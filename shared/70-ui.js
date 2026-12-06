@@ -6503,6 +6503,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ui_bookGo = whenReady;
         const q = ui_bookQueue.splice(0);
         if (q.length) whenReady(q[q.length - 1]);
+        // REFS_CHECK_486 (the user, 6.12.2026 17:32: the check of every source link against the library - "3. נכון": before every release):
+        // the tables and helpers that turn a reference into a book and a line, for tools/refs-collect.mjs (a test hook; nothing reads it here)
+        try { window.__TM_REFS = { BASE: ui_BASE, PAGES: ui_PAGES, CM: OTZ_CM, V: ui_V, P: ui_P, MI: ui_MI, RB: ui_RB, MN: ui_MN, sef: ui_sefToOtz }; } catch (_) {}
         ctx.ui.reading = { go: (d) => ui_bookEvent(d), target: (book, ch, v) => readTarget({ book, ch, v }), lineToVerse: ui_lineToVerse,
           press: pressTarget, toast: tmToast, open: openSource, linked: null };   // 2.0.2: press / toast / open / linked - for 72-words.js
       }
