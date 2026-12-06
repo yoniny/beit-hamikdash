@@ -18,7 +18,11 @@
 #       every release, links to releases/download/v<version>/beit-hamikdash-<version>.html. Run it AFTER main is pushed (the tag is made
 #       on main). Run again, it replaces the files and the notes.
 set -e
-REPO=yoniny/beit-rishon
+REPO=yoniny/beit-hamikdash
+# NEW_HOME_485 (6.12.2026): the repository moved to yoniny/beit-hamikdash. The single HTML files given out up to 4.8.5 read their update
+# from yoniny/beit-rishon (unified/update-check.js of their day) - a small public repository of that name, with a README that points
+# here; the branch html is pushed to both, so those files keep finding the new version
+OLD=yoniny/beit-rishon
 DIR="${REPO_DIR:-/home/claude/beit-rishon}"
 TRAILER="${TRAILER:-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01ERwCyzXVQFiuZdHM1MCRZn}"
@@ -52,13 +56,15 @@ case "$cmd" in
     fi
     TREE=$(printf '%s\n' "$ROWS" | git mktree)
     C=$(git commit-tree "$TREE" -m "html $VER — הקובץ לצפייה בלי אוצריא, לכפתור ״בדיקת עדכונים״" -m "$TRAILER")
-    git push -f origin "$C:refs/heads/html"
+    for R in "$REPO" "$OLD"; do git push -f "https://github.com/$R" "$C:refs/heads/html"; done
     # the check: what the button will read (a query string passes the cache of raw.githubusercontent.com)
     sleep 3
-    GOT=$(curl -sS "https://raw.githubusercontent.com/$REPO/html/version.txt?t=$(date +%s)")
-    [ "$(echo "$GOT" | head -1)" = "$VER" ] || { echo "version.txt on GitHub: $GOT"; exit 1; }
-    curl -sS -o "$T/back.html" "https://raw.githubusercontent.com/$REPO/html/beit-hamikdash.html?t=$(date +%s)"
-    [ "$(sha256sum "$T/back.html" | cut -d' ' -f1)" = "$SHA" ] || { echo "the file on GitHub differs"; exit 1; }
+    for R in "$REPO" "$OLD"; do
+      GOT=$(curl -sS "https://raw.githubusercontent.com/$R/html/version.txt?t=$(date +%s)")
+      [ "$(echo "$GOT" | head -1)" = "$VER" ] || { echo "version.txt on GitHub ($R): $GOT"; exit 1; }
+      curl -sS -o "$T/back.html" "https://raw.githubusercontent.com/$R/html/beit-hamikdash.html?t=$(date +%s)"
+      [ "$(sha256sum "$T/back.html" | cut -d' ' -f1)" = "$SHA" ] || { echo "the file on GitHub differs ($R)"; exit 1; }
+    done
     echo "html: $VER ($SIZE bytes, $SHA) - OK"
     ;;
   release)

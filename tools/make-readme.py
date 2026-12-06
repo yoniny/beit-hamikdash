@@ -1,4 +1,4 @@
-# tools/make-readme.py — README.md of yoniny/beit-rishon, written anew at every release (UPDATE_DOWNLOAD_210, 14.11.2026; the user:
+# tools/make-readme.py — README.md of yoniny/beit-hamikdash (until 6.12.2026 yoniny/beit-rishon - NEW_HOME_485), written anew at every release (UPDATE_DOWNLOAD_210, 14.11.2026; the user:
 # "רק שיעודכן כל פעם מחדש, תכניס ל-MD"). The plugin's page in the store and the link in the single HTML file lead to the repository,
 # and its first screen is this file: what the plugin is, where to get it with Otzaria and without it, and what is new.
 #
@@ -13,10 +13,10 @@ from urllib.parse import quote
 NAME = f"בית המקדש - לצפייה בלי אוצריא - גרסה {ver}.html"   # the version in the name (the user: "תוסיף לשם הHTML את שם הגרסה")
 # the file's page on the branch html (tools/publish-release.sh html): GitHub's "Download raw file" button saves it by its own name.
 # (releases are refused from Claude's session - HTTP 403 - and "Releases" beside the page still shows an old file of 4.11.2026)
-DL = "https://github.com/yoniny/beit-rishon/blob/html/" + quote(NAME)
+DL = "https://github.com/yoniny/beit-hamikdash/blob/html/" + quote(NAME)
 # OTZ_PUBLIC_485 (the user, 6.12.2026: "את קובץ האוצפלאגין אתה לא יכול לשים כגלוי?"): the plugin's own file, on the same branch
 PKG = f"בית-המקדש-{ver}.otzplugin"
-DL2 = "https://github.com/yoniny/beit-rishon/blob/html/" + quote(PKG)
+DL2 = "https://github.com/yoniny/beit-hamikdash/blob/html/" + quote(PKG)
 text = f"""<div dir="rtl">
 
 # בית המקדש — מודל תלת־ממדי
@@ -44,7 +44,6 @@ text = f"""<div dir="rtl">
 - זה קובץ אחד. פותחים אותו בדפדפן: כרום, אדג׳ או פיירפוקס. אין צורך בהתקנה.
 - שם הקובץ: ״{NAME}״.
 - בתוך הקובץ, במסך הבחירה (המסך הראשון, שבו בוחרים בית), בסרגל העליון, יש כפתור ״בדיקת עדכונים״. הוא בודק אם יצאה גרסה חדשה, ומוריד ושומר אותה.
-- שימו לב: ב״Releases״ שבצד הדף מופיעה גרסה ישנה מאוד, של בית ראשון בלבד. הגרסה העדכנית — בקישור שלמעלה.
 
 ## מה חדש בגרסה {ver}
 

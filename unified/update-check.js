@@ -7,7 +7,9 @@
 // the line and the download button open in a small window under it.
 // UPDATE_DOWNLOAD_210 (the user, 14.11.2026: "האם הכפתור בדיקת עדכונים יוצר דיאלוג הורדה ושמירה?" — "בודאי מה חשבת לעצמך? זה נועד
 // לעזור לאנשים שאין להם אוצריא ומשתמשים רק בקובץ הזה"): when a newer version exists, a second button downloads the new file and saves it.
-// Where the new file is: the branch "html" of yoniny/beit-rishon holds two files only - beit-hamikdash.html (this file, of the newest
+// NEW_HOME_485 (6.12.2026): the repository is yoniny/beit-hamikdash. The files given out up to 4.8.5 still ask yoniny/beit-rishon -
+// a small public repository of that name keeps the same branch "html" for them (tools/publish-release.sh pushes it to both).
+// Where the new file is: the branch "html" of yoniny/beit-hamikdash holds two files only - beit-hamikdash.html (this file, of the newest
 // version) and version.txt (three lines: the version, the file's size in bytes, its SHA-256). tools/publish-html.sh replaces that branch
 // at every release, before main is pushed. raw.githubusercontent.com answers with "Access-Control-Allow-Origin: *", so a page opened from
 // the disk may read it. If version.txt cannot be read (no such branch yet), the check falls back to the version of the published plugin
@@ -18,7 +20,7 @@
 // Nothing is asked before the first click, and nothing is sent but the requests themselves.
 (function () {
   "use strict";
-  var VER = "__PLUGIN_VERSION__", REPO = "yoniny/beit-rishon";
+  var VER = "__PLUGIN_VERSION__", REPO = "yoniny/beit-hamikdash";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/";
   var VTXT = RAW + "html/version.txt", HTML = RAW + "html/beit-hamikdash.html";
   var MAN = RAW + "main/unified-plugin/manifest.json";   // 2.0.2: the published folder of the unified plugin

@@ -4228,8 +4228,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             // where it is downloaded - the address written out, so it serves a page on paper too
             cr.appendChild(document.createTextNode(" · להורדת התוסף: "));
             const gh = document.createElement("a");
-            gh.href = "https://github.com/yoniny/beit-rishon";
-            gh.textContent = "github.com/yoniny/beit-rishon";
+            gh.href = "https://github.com/yoniny/beit-hamikdash";   // NEW_HOME_485: the repository's new address (6.12.2026)
+            gh.textContent = "github.com/yoniny/beit-hamikdash";
             cr.appendChild(gh);
             // PRINT_RIGHTS_482 (the user's decision 13 א, 2.12.2026, after the check against the plugin-writing rules of
             // Hadabadra/Prayer-pointA, branch otzaria-plugin-skill: "בכל ייצוא או הדפסה: ״כל הזכויות שמורות״ וקישורים לתוסף בחנות
