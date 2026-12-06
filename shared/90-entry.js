@@ -3525,7 +3525,17 @@
       F.lightsIn = on;
       for (const L of F.lights) { if (on) scene.add(L); else scene.remove(L); }
     };
+    // a presentation that turns the sky and gives the model's own day back at its end (55-tamid.js leaveWorld) leaves the chosen hour
+    // unseen: when no demonstration or presentation runs and the sky's sun is not the hour's, the hour is put back
+    const demoBusy = () => {
+      try {
+        if ((ctx.shared.demoStops || []).some((d) => d && typeof d.running === "function" && d.running())) return true;
+        const T = ctx.shared.tour;
+        return !!(T && typeof T.state === "function" && T.state().running);
+      } catch (_) { return false; }
+    };
     const fireStep = (t) => {
+      if (S.on && sky.material.uniforms.sunPosition.value.distanceToSquared(S.dir) > 1e-10 && !demoBusy()) apply();
       const k = nightK();
       if (k <= 0.001) {
         if (F.seen) { for (const s of F.glows) s.visible = false; lightsIn(false); F.seen = 0; }
