@@ -3213,6 +3213,411 @@
     (ctx.shared.soundStops || (ctx.shared.soundStops = [])).push(cut);
     ctx.shared.sfxCut = cut;   // (stopDemos and demoPause above: a stop or a pause cuts what sounds now)
   })();
+  // ===== DAYNIGHT_486 (the user, 6.12.2026: "אולי כדאי להוסיף מצב לילה/24 שעות"; "תעשה בסבב הזה גם את מצב לילה"; "שלב 3 כולל";
+  // "239. א הכל ב. הכל ג. לפי שעות רגילות - זריחה ב6"; "240. כמה שיותר"; "241. כן"): THE HOUR OF THE DAY - the sun, the sky, the
+  // shadows, the moon and the stars, and at night the fires. ctx.shared.daytime = { on, hours, set(h), off(), nightK(), fires: { lights,
+  // setLights(on) } } - the bar's tool "יום ולילה" (70-ui.js) moves it.
+  //   THE SUN'S PATH: one great circle through the east (sunrise 6:00) and the west (sunset 18:00), tilted to the south so that at 10:00 the
+  //   sun stands exactly where the model's sun always stood (sunDir: 36 degrees up, south-east) - so "יום" as it always was is 10:00, and
+  //   the noon is about 43 degrees up (a day of the cold half of the year in Jerusalem: a model choice; the equinox would be 58). The hours
+  //   are even, 12 of the day and 12 of the night (the user: "לפי שעות רגילות - זריחה ב6").
+  //   THE LIGHT by the sun's height: the night, the dawn's grey, the dawn and the morning as the Second House's presentations' (55-payis.js
+  //   NIGHT, tuned with the user, NIGHT_CLEAR_208: a clear night where the places are seen), and from the height of 10:00 up the model's
+  //   own day, untouched. Under the horizon the one directional light is the moon's (full, against the sun - a model choice: rises at
+  //   sunset, sets at sunrise), with its shadows; the environment's light is dimmed by a copy of its map, multiplied (envScale): the same
+  //   shaders, no compiling. Nothing is touched until the hour is first moved, and "חזרה ליום" gives every value back as it was.
+  //   THE FIRES (FIRES_486): what burns in the model is found by itself - the additive flames (the altar's fire, the lamps' fire, torches,
+  //   candles) and the glowing ones (an emissive orange) - and grouped by place (4 amot); at night each group gets a glow round it, and the
+  //   three nearest the eye a real light on the stones round them (ctx.shared.daytime.fires.setLights(false): without them). The real
+  //   lights' shaders are compiled beforehand, in parallel, against a copy of the scene's lights (renderer.compileAsync with a target
+  //   scene), so the first night does not stop; by day they are taken out of the scene (the day draws exactly as before).
+  var ent_dn = (() => {
+    const H0 = 10, D0 = sunDir, DEG = Math.PI / 180;
+    const len0 = D0.length();
+    const T0 = Math.acos(Math.max(-1, Math.min(1, D0.x / len0))), BETA = Math.atan2(D0.z, D0.y);
+    const dirAt = (h, out) => {
+      if (Math.abs(h - H0) < 1e-9) return out.copy(D0);
+      const t = T0 + (h - H0) * Math.PI / 12;
+      return out.set(Math.cos(t), Math.sin(t) * Math.cos(BETA), Math.sin(t) * Math.sin(BETA));
+    };
+    const hemi = scene.children.find((o) => o.isHemisphereLight) || null;
+    const DAY = { sunI: sun.intensity, sunC: sun.color.getHex(), hemI: hemi ? hemi.intensity : 0, hemC: hemi ? hemi.color.getHex() : 0,
+      gndC: hemi ? hemi.groundColor.getHex() : 0, fog: scene.fog ? scene.fog.color.getHex() : 0, exp: renderer.toneMappingExposure, env: 1 };
+    const EL0 = Math.asin(D0.y / len0) / DEG;
+    const KEYS = [
+      { el: -16, sunI: 0.5, sunC: 0x8fa6d8, hemI: 1.35, hemC: 0x7f8fc4, gndC: 0x3d4668, fog: 0x0a0f1c, exp: 1.0, env: 0 },
+      { el: -11, sunI: 0.5, sunC: 0x94a9d8, hemI: 1.35, hemC: 0x7f8fc4, gndC: 0x3d4668, fog: 0x121829, exp: 1.0, env: 0 },
+      { el: -7, sunI: 0.55, sunC: 0x9fb0d8, hemI: 1.35, hemC: 0x8494c4, gndC: 0x424a6a, fog: 0x1a2238, exp: 1.0, env: 0 },
+      { el: -2, sunI: 0.7, sunC: 0xffd9b0, hemI: 1.3, hemC: 0xa0a6c0, gndC: 0x5a5a68, fog: 0x4a4a58, exp: 0.95, env: 0.08 },
+      { el: 9, sunI: 1.5, sunC: 0xffe2bd, hemI: 0.62, hemC: 0xa9b3c8, gndC: 0x4a4436, fog: 0x8d8f98, exp: 0.9, env: 0.75 },
+      Object.assign({ el: EL0 }, DAY)
+    ];
+    const cA = new Color(), cB = new Color();
+    const mix = (a, b, k) => cA.setHex(a).lerp(cB.setHex(b), k).getHex();
+    const paramsAt = (el) => {
+      if (el >= EL0) return DAY;
+      if (el <= KEYS[0].el) return KEYS[0];
+      let i = 1;
+      while (KEYS[i].el < el) i++;
+      const A = KEYS[i - 1], B = KEYS[i], k = (el - A.el) / (B.el - A.el), L = (a, b) => a + (b - a) * k;
+      return { sunI: L(A.sunI, B.sunI), sunC: mix(A.sunC, B.sunC, k), hemI: L(A.hemI, B.hemI), hemC: mix(A.hemC, B.hemC, k), gndC: mix(A.gndC, B.gndC, k),
+        fog: mix(A.fog, B.fog, k), exp: L(A.exp, B.exp), env: L(A.env, B.env) };
+    };
+    const S = { on: false, h: H0, dir: new Vector3(), moon: new Vector3(), el: EL0, listeners: [] };
+    // ----- the environment's light, multiplied: a copy of its map (the same size and kind - the shaders stay), drawn when the factor changes
+    let envRT = null, envQ = null, envK = 1;
+    const envScale = (k) => {
+      k = Math.max(0, Math.min(1, k));
+      if (k >= 0.999) { if (scene.environment !== ent_envRT.texture) scene.environment = ent_envRT.texture; envK = 1; return; }
+      try {
+        if (!envRT) {
+          envRT = ent_envRT.clone();
+          const m = new ShaderMaterial({
+            glslVersion: GLSL3, depthTest: false, depthWrite: false, toneMapped: false,
+            uniforms: { src: { value: ent_envRT.texture }, k: { value: 1 } },
+            vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
+            fragmentShader: "precision highp float; uniform sampler2D src; uniform float k; out vec4 o; void main(){ vec4 c = texelFetch(src, ivec2(gl_FragCoord.xy), 0); o = vec4(c.rgb * k, c.a); }"
+          });
+          const q = new Mesh(new PlaneGeometry(2, 2), m);
+          q.frustumCulled = false;
+          envQ = { scene: new Scene(), cam: new OrthographicCamera(-1, 1, 1, -1, 0, 1), m };
+          envQ.scene.add(q);
+        }
+        if (Math.abs(k - envK) > 1e-4 || scene.environment !== envRT.texture) {
+          envQ.m.uniforms.k.value = k;
+          const prev = renderer.getRenderTarget(), ac = renderer.autoClear;
+          renderer.autoClear = false;
+          renderer.setRenderTarget(envRT);
+          renderer.render(envQ.scene, envQ.cam);
+          renderer.setRenderTarget(prev);
+          renderer.autoClear = ac;
+          envK = k;
+        }
+        scene.environment = envRT.texture;
+      } catch (e) { console.warn("[daytime] environment:", e && e.message); }
+    };
+    // ----- the stars and the moon (follow the eye: no parallax), seen by the night's depth
+    const sky2 = new Group();
+    sky2.name = "tm-nightSky";
+    sky2.userData.noPick = true;
+    let stars = null, moon = null, dome = null;
+    const nightSky = () => {
+      if (stars) return;
+      const N = 1800, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+      let seed = 4861;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < N; i++) {
+        const y = 0.02 + 0.98 * Math.pow(rnd(), 0.8), a = rnd() * Math.PI * 2, r = Math.sqrt(1 - y * y);
+        pos[i * 3] = r * Math.cos(a) * 2400; pos[i * 3 + 1] = y * 2400; pos[i * 3 + 2] = r * Math.sin(a) * 2400;
+        const b = 0.35 + 0.65 * Math.pow(rnd(), 2.2), w = rnd();
+        col[i * 3] = b * (w < 0.15 ? 0.85 : 1); col[i * 3 + 1] = b * 0.95; col[i * 3 + 2] = b * (w > 0.85 ? 0.8 : 1);
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new BufferAttribute(pos, 3));
+      g.setAttribute("color", new BufferAttribute(col, 3));
+      stars = new Points(g, new PointsMaterial({ size: 1.7, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+      stars.frustumCulled = false;
+      stars.raycast = () => {};
+      stars.renderOrder = -5;
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 128;
+      const c = cv.getContext("2d");
+      const gr = c.createRadialGradient(64, 64, 40, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,250,235,0.55)"); gr.addColorStop(1, "rgba(255,250,235,0)");
+      c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+      c.beginPath(); c.arc(64, 64, 40, 0, Math.PI * 2); c.fillStyle = "#f4f0e2"; c.fill();
+      c.fillStyle = "rgba(150,150,140,0.35)";
+      for (const [x, y, r] of [[52, 52, 11], [74, 58, 8], [60, 76, 9], [80, 76, 5], [46, 70, 5]]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+      const tx = new CanvasTexture(cv);
+      tx.colorSpace = SRGBColorSpace;
+      moon = new Sprite(new SpriteMaterial({ map: tx, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+      moon.scale.setScalar(110);
+      moon.frustumCulled = false;
+      moon.raycast = () => {};
+      moon.renderOrder = -4;
+      // the night's sky: the sky's shader is black under the horizon - a dome of a deep blue, lighter toward the horizon, is added to it
+      // by the night's depth (model choice: the colours)
+      dome = new Mesh(new SphereGeometry(2650, 32, 16), new ShaderMaterial({
+        side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, toneMapped: false,
+        uniforms: { k: { value: 0 } },
+        vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: "uniform float k; varying vec3 vD; void main(){ float y = clamp(vD.y, 0.0, 1.0); vec3 c = mix(vec3(0.075, 0.095, 0.16), vec3(0.018, 0.026, 0.06), pow(y, 0.55)); gl_FragColor = vec4(c * k, 1.0); }"
+      }));
+      dome.frustumCulled = false;
+      dome.raycast = () => {};
+      dome.renderOrder = -6;
+      sky2.add(dome);
+      sky2.add(stars);
+      sky2.add(moon);
+      scene.add(sky2);
+    };
+    // ----- the hour
+    const apply = () => {
+      const h = S.h, dir = dirAt(h, S.dir), el = Math.asin(Math.max(-1, Math.min(1, dir.y / dir.length()))) / DEG;
+      S.el = el;
+      sky.material.uniforms.sunPosition.value.copy(dir);
+      const P = paramsAt(el);
+      S.moon.copy(dir).negate();
+      const dip = Math.min(1, Math.abs(el + 4) / 3);
+      let I = P.sunI;
+      if (el > -4) { sun.position.copy(dir).multiplyScalar(700); I *= el >= EL0 ? 1 : dip; }
+      else { sun.position.copy(S.moon).multiplyScalar(700); I *= dip * Math.max(0, Math.min(1, S.moon.y / 0.12)); }
+      sun.intensity = I;
+      sun.color.setHex(P.sunC);
+      if (hemi) { hemi.intensity = P.hemI; hemi.color.setHex(P.hemC); hemi.groundColor.setHex(P.gndC); }
+      if (scene.fog) scene.fog.color.setHex(P.fog);
+      renderer.toneMappingExposure = P.exp;
+      envScale(P.env);
+      if (el < 0) nightSky();
+      try { if (ctx && typeof ctx.requestRender === "function") ctx.requestRender(); } catch (_) {}
+      for (const f of S.listeners) { try { f(S); } catch (_) {} }
+    };
+    const restore = () => {
+      sky.material.uniforms.sunPosition.value.copy(D0);
+      sun.position.copy(D0).multiplyScalar(700);
+      sun.intensity = DAY.sunI; sun.color.setHex(DAY.sunC);
+      if (hemi) { hemi.intensity = DAY.hemI; hemi.color.setHex(DAY.hemC); hemi.groundColor.setHex(DAY.gndC); }
+      if (scene.fog) scene.fog.color.setHex(DAY.fog);
+      renderer.toneMappingExposure = DAY.exp;
+      envScale(1);
+      S.el = EL0;
+      try { if (ctx && typeof ctx.requestRender === "function") ctx.requestRender(); } catch (_) {}
+      for (const f of S.listeners) { try { f(S); } catch (_) {} }
+    };
+    // how dark it is now, by the sky's own sun (so a presentation that turns the sky - 55-payis.js NIGHT - gets the fires too): 0 by day,
+    // 1 from about 8 degrees under the horizon
+    const nightK = () => {
+      const p = sky.material.uniforms.sunPosition.value, el = Math.asin(Math.max(-1, Math.min(1, p.y / (p.length() || 1)))) / DEG;
+      return Math.max(0, Math.min(1, (2 - el) / 10));
+    };
+    // ----- FIRES_486
+    const F = { groups: [], scanAt: -1e9, glows: [], glowTex: null, lights: [], lightsIn: false, useLights: true, ready: false, compiling: false, seen: 0 };
+    try { F.useLights = localStorage.getItem("tm.night.lights") !== "0"; } catch (_) {}
+    const WARM = (c) => !!c && c.r > 0.75 && c.g > 0.25 && c.g < 0.9 && c.b < 0.45;
+    const texWarm = new WeakMap();   // a white additive picture is a fire when the picture itself is orange (the torches' flames and halos)
+    const warmTex = (t) => {
+      if (!t || !t.image) return false;
+      if (texWarm.has(t)) return texWarm.get(t);
+      let w = false;
+      try {
+        const c = document.createElement("canvas");
+        c.width = c.height = 8;
+        const g = c.getContext("2d");
+        g.drawImage(t.image, 0, 0, 8, 8);
+        const d = g.getImageData(0, 0, 8, 8).data;
+        let r = 0, gg = 0, b = 0, a = 0;
+        for (let i = 0; i < d.length; i += 4) { const al = d[i + 3] / 255; r += d[i] * al; gg += d[i + 1] * al; b += d[i + 2] * al; a += al; }
+        if (a > 0.5) w = WARM({ r: r / a / 255, g: gg / a / 255, b: b / a / 255 });
+      } catch (_) {}
+      texWarm.set(t, w);
+      return w;
+    };
+    const isFire = (o, m) => {
+      if (!m || m.visible === false) return false;
+      if (m.blending === AdditiveBlending) return m.isShaderMaterial || WARM(m.color) || (m.map && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99 && warmTex(m.map));
+      return !!(m.emissive && m.emissiveIntensity >= 1.4 && WARM(m.emissive) && (m.transparent || o.isInstancedMesh));
+    };
+    const skipUnder = (o) => { for (let q = o; q; q = q.parent) if (q === sky2 || q.name === "heleneShamshit" || (q.userData && q.userData.noFire)) return true; return false; };
+    const v1 = new Vector3(), v2 = new Vector3(), m1 = new Matrix4(), bx = new Box3();
+    const scan = () => {
+      const pts = [];
+      scene.updateMatrixWorld();
+      scene.traverse((o) => {
+        if (!(o.isMesh || o.isSprite || o.isPoints) || o === sky) return;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        if (!ms.some((m) => isFire(o, m)) || skipUnder(o)) return;
+        const g = o.geometry;
+        if (o.isInstancedMesh) {
+          if (!g.boundingBox) g.computeBoundingBox();
+          g.boundingBox.getCenter(v2);
+          for (let i = 0; i < Math.min(o.count, 400); i++) {
+            o.getMatrixAt(i, m1);
+            if (Math.abs(m1.elements[5]) < 1e-4 && Math.abs(m1.elements[0]) < 1e-4) continue;   // put out (scale 0)
+            const lp = v2.clone().applyMatrix4(m1);
+            v1.copy(lp).applyMatrix4(o.matrixWorld);
+            if (v1.y < -20) continue;   // parked under the ground
+            pts.push({ o, lp, w: v1.clone(), inst: i });
+          }
+        } else if (o.isPoints && g && g.attributes.position) {
+          const a = g.attributes.position, step = Math.max(1, Math.floor(a.count / 60));
+          for (let i = 0; i < a.count; i += step) { const lp = new Vector3().fromBufferAttribute(a, i); pts.push({ o, lp, w: lp.clone().applyMatrix4(o.matrixWorld) }); }
+        } else {
+          let lp = new Vector3();
+          if (o.isMesh && g) { if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getCenter(lp); }
+          pts.push({ o, lp, w: lp.clone().applyMatrix4(o.matrixWorld) });
+        }
+      });
+      const groups = [];
+      for (const p of pts) {
+        let best = null, bd = 16;
+        for (const G of groups) { const d = G.c.distanceToSquared(p.w); if (d < bd) { bd = d; best = G; } }
+        if (best) { best.pts.push(p); best.c.multiplyScalar(best.pts.length - 1).add(p.w).multiplyScalar(1 / best.pts.length); }
+        else groups.push({ pts: [p], c: p.w.clone(), seed: groups.length * 1.7 + 0.3 });
+      }
+      for (const G of groups) {
+        bx.makeEmpty();
+        for (const p of G.pts) bx.expandByPoint(p.w);
+        G.ext = bx.getSize(v1).length();
+        G.n = G.pts.length;
+        G.objs = [...new Set(G.pts.map((p) => p.o))];
+        G.w = new Vector3();
+        G.vis = false;
+        G.d = 1e9;
+      }
+      F.groups = groups;
+      F.scanAt = performance.now();
+    };
+    const visUp = (o) => { for (let q = o; q; q = q.parent) { if (q.visible === false) return false; if (q === scene) return true; } return false; };
+    const glowTex = () => {
+      if (F.glowTex) return F.glowTex;
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 128;
+      const c = cv.getContext("2d"), gr = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,214,150,0.9)"); gr.addColorStop(0.18, "rgba(255,170,80,0.55)"); gr.addColorStop(0.5, "rgba(255,120,40,0.16)"); gr.addColorStop(1, "rgba(255,90,20,0)");
+      c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+      F.glowTex = new CanvasTexture(cv);
+      F.glowTex.colorSpace = SRGBColorSpace;
+      return F.glowTex;
+    };
+    const glowAt = (i) => {
+      while (F.glows.length <= i) {
+        const s = new Sprite(new SpriteMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, opacity: 0 }));
+        s.raycast = () => {};
+        s.userData.noPick = true;
+        s.renderOrder = 6;
+        s.visible = false;
+        sky2.add(s);
+        F.glows.push(s);
+      }
+      return F.glows[i];
+    };
+    // the real lights: made once, their shaders compiled against a copy of the scene's lights, then in the scene only while it is dark
+    const lightsReady = () => {
+      if (F.ready || F.compiling || !F.useLights) return F.ready;
+      F.compiling = true;
+      for (let i = 0; i < 3; i++) { const L = new PointLight(0xff9a48, 0, 55, 2); L.castShadow = false; L.userData.noPick = true; F.lights.push(L); }
+      try {
+        const twin = new Scene();
+        twin.fog = scene.fog;
+        twin.environment = scene.environment;
+        for (const L of F.lights) twin.add(L.clone());
+        // compile(scene, camera, target) lights the scene's materials with the scene's lights AND the target's - here the three only.
+        // Every material keeps each program it was given (three.js: materialProperties.programs), so the day's are not lost; ready =
+        // every program of every material compiled (the main frames go on with the day's meanwhile)
+        const mats = renderer.compile(scene, camera, twin), t0 = performance.now();
+        const poll = () => {
+          let all = true;
+          if (performance.now() - t0 < 30000) {
+            for (const m of mats) {
+              const pr = renderer.properties.get(m).programs;
+              if (pr) for (const p of pr.values()) { if (p && typeof p.isReady === "function" && !p.isReady()) { all = false; break; } }
+              if (!all) break;
+            }
+          }
+          if (all) { F.ready = true; F.compiling = false; } else setTimeout(poll, 60);
+        };
+        setTimeout(poll, 30);
+      } catch (e) { console.warn("[daytime] fire lights:", e && e.message); F.ready = true; F.compiling = false; }
+      return false;
+    };
+    const lightsIn = (on) => {
+      if (on === F.lightsIn) return;
+      F.lightsIn = on;
+      for (const L of F.lights) { if (on) scene.add(L); else scene.remove(L); }
+    };
+    const fireStep = (t) => {
+      const k = nightK();
+      if (k <= 0.001) {
+        if (F.seen) { for (const s of F.glows) s.visible = false; lightsIn(false); F.seen = 0; }
+        if (stars) { stars.visible = false; moon.visible = false; dome.visible = false; }
+        return;
+      }
+      F.seen = 1;
+      if (!sky2.parent) nightSky();
+      const now = performance.now();
+      if (now - F.scanAt > 3500) scan();
+      sky2.position.copy(camera.position);
+      if (dome) { dome.visible = k > 0.01; dome.material.uniforms.k.value = k; }
+      if (stars) {
+        const ks = Math.max(0, Math.min(1, (nightK() - 0.35) / 0.5));
+        stars.visible = ks > 0.01;
+        stars.material.opacity = ks;
+        const md = S.on ? S.moon : v1.copy(sky.material.uniforms.sunPosition.value).normalize().negate();
+        moon.visible = ks > 0.01 && md.y > -0.03;
+        moon.material.opacity = Math.min(1, ks * 1.2);
+        moon.position.copy(md).normalize().multiplyScalar(2200);
+      }
+      const cp = camera.position, time = t * 0.001;
+      let gi = 0;
+      for (const G of F.groups) {
+        G.vis = false;
+        G.w.set(0, 0, 0);
+        let n = 0;
+        for (const p of G.pts) {
+          if (!visUp(p.o)) continue;
+          if (p.inst != null) { p.o.getMatrixAt(p.inst, m1); if (Math.abs(m1.elements[5]) < 1e-4 && Math.abs(m1.elements[0]) < 1e-4) continue; }
+          v2.copy(p.lp).applyMatrix4(p.o.matrixWorld);
+          G.w.add(v2);
+          n++;
+        }
+        if (!n) continue;
+        G.w.multiplyScalar(1 / n);
+        G.vis = true;
+        G.d = G.w.distanceTo(cp);
+        const fl = 0.82 + 0.1 * Math.sin(time * 7.3 + G.seed) + 0.08 * Math.sin(time * 13.1 + G.seed * 2.3);
+        G.fl = fl;
+        const s = glowAt(gi++);
+        s.visible = true;
+        s.position.copy(G.w).sub(sky2.position);
+        const sz = Math.min(40, 2.6 + 1.8 * Math.sqrt(n) + G.ext * 0.9);
+        s.scale.set(sz, sz, 1);
+        s.material.opacity = k * 0.62 * fl;
+      }
+      for (let i = gi; i < F.glows.length; i++) F.glows[i].visible = false;
+      // the three nearest groups in sight of the eye (within 160 amot) light the stones round them
+      if (F.useLights && lightsReady()) {
+        const near = F.groups.filter((G) => G.vis && G.d < 160).sort((a, b) => a.d - b.d).slice(0, F.lights.length);
+        lightsIn(near.length > 0);
+        F.lights.forEach((L, i) => {
+          const G = near[i];
+          if (!G) { L.intensity = 0; return; }
+          L.position.copy(G.w);
+          L.position.y += 0.6;
+          const big = Math.min(1, (G.n + G.ext) / 14);
+          L.distance = 22 + 50 * big;
+          L.intensity = k * (14 + 110 * big) * G.fl;
+        });
+      } else lightsIn(false);
+    };
+    ctx.animated.push(fireStep);
+    // ----- the interface
+    const api = {
+      get on() { return S.on; },
+      get hours() { return S.h; },
+      get el() { return S.el; },
+      DAY_HOUR: H0,
+      // h: 0..24 (fractions of an hour); the first call takes the model's light over until off()
+      set(h) {
+        h = ((+h % 24) + 24) % 24;
+        if (!isFinite(h)) return;
+        S.h = h;
+        S.on = true;
+        apply();
+      },
+      off() { if (!S.on) return; S.on = false; S.h = H0; restore(); },
+      nightK,
+      sunEl: (h) => { const d = dirAt(h, v1); return Math.asin(Math.max(-1, Math.min(1, d.y / d.length()))) / DEG; },
+      listen(f) { if (typeof f === "function") S.listeners.push(f); },
+      fires: {
+        get lights() { return F.useLights; },
+        setLights(on) { F.useLights = !!on; try { localStorage.setItem("tm.night.lights", on ? "1" : "0"); } catch (_) {} if (!on) lightsIn(false); },
+        groups: () => F.groups.map((G) => ({ x: G.w.x, y: G.w.y, z: G.w.z, n: G.n, vis: G.vis })),
+        state: () => ({ groups: F.groups.length, lightsIn: F.lightsIn, ready: F.ready, glows: F.glows.filter((s) => s.visible).length })
+      }
+    };
+    ctx.shared.daytime = api;
+    return api;
+  })();
   document.addEventListener("click", (ev) => {
     const t = ev.target && ev.target.closest ? ev.target.closest("button, input, select, [role='button'], .tm-op a") : null;
     // TOUR_SOFT_204 (the user, 12.11.2026 02:14): closing a floating card, folding it, folding the panel - no command, the demonstration goes on

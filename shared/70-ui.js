@@ -402,6 +402,25 @@
     };
     return spr;
   }
+  // DAYNIGHT_486 (stage 3 - the user, 6.12.2026: "239. א הכל ב. הכל ג. לפי שעות רגילות - זריחה ב6"): THE DAY'S AND THE NIGHT'S EVENTS of the
+  // bar's "יום ולילה" (buildUI), in both houses. h - the hour (a model choice: twelve even hours a day, sunrise at 6; "בשמונה ומחצה" =
+  // 14:30), place - the place's name in [בית ראשון, בית שני] (null: the eye stays), sound - [the sound (90-entry.js SOUNDS_300), after ms],
+  // text - the card: the words of the sources as the plugin already quotes them (read in the user's library in earlier rounds), refs -
+  // the sources' links (book, line; tools/refs-check.py reads them in the library). q - the quote still to be read in the library and put
+  // in (the card shows the source's link meanwhile).
+  var DN_EVENTS = [
+    { h: 4.25, title: "הממונה בא — מי שרוצה לתרום את המזבח", place: ["מזבח הנחושת", "המזבח"], text: "״מִי שֶׁהוּא רוֹצֶה לִתְרֹם אֶת הַמִּזְבֵּחַ, מַשְׁכִּים וְטוֹבֵל עַד שֶׁלֹּא יָבֹא הַמְמֻנֶּה. וְכִי בְאֵיזוֹ שָׁעָה הַמְמֻנֶּה בָא. לֹא כָל הָעִתִּים שָׁווֹת, פְּעָמִים שֶׁהוּא בָא מִקְרִיאַת הַגֶּבֶר, אוֹ סָמוּךְ לוֹ מִלְּפָנָיו אוֹ מִלְּאַחֲרָיו. הַמְמֻנֶּה בָא וְדוֹפֵק עֲלֵיהֶם, וְהֵם פָּתְחוּ לוֹ. אָמַר לָהֶן, מִי שֶׁטָּבַל יָבֹא וְיָפִיס. הֵפִיסוּ, זָכָה מִי שֶׁזָּכָה״ (תמיד א, ב).", refs: [["תמיד א, ב", { book: 88, index: 3 }]] },
+    { h: 4.5, title: "תרומת הדשן", place: ["מזבח הנחושת", "המזבח"], q: "yoma18", text: "זמן תרומת המזבח בכל יום — במשנה (יומא א, ח).\nומעשה התרומה: ״נָטַל מַחְתַּת הַכֶּסֶף וְעָלָה לְרֹאשׁ הַמִּזְבֵּחַ, וּפִנָּה אֶת הַגֶּחָלִים הֵילָךְ וְהֵילָךְ, חָתָה מִן הַמְאֻכָּלוֹת הַפְּנִימִיּוֹת, וְיָרַד. הִגִּיעַ לָרִצְפָה, הָפַךְ פָּנָיו לַצָּפוֹן, הָלַךְ לְמִזְרָחוֹ שֶׁל כֶּבֶשׁ כְּעֶשֶׂר אַמּוֹת. צָבַר אֶת הַגֶּחָלִים עַל גַּבֵּי הָרִצְפָה רָחוֹק מִן הַכֶּבֶשׁ שְׁלשָׁה טְפָחִים, מְקוֹם שֶׁנּוֹתְנִין מֻרְאוֹת הָעוֹף וְדִּשּׁוּן מִזְבֵּחַ הַפְּנִימִי וְהַמְּנוֹרָה״ (תמיד א, ד).", refs: [["יומא א, ח", { book: 55, index: 9 }], ["תמיד א, ד", { book: 88, index: 5 }]] },
+    { h: 5.333333, title: "ברקאי — האיר פני כל המזרח", place: null, text: "״אָמַר לָהֶם הַמְמֻנֶּה, צְאוּ וּרְאוּ אִם הִגִּיעַ זְמַן הַשְּׁחִיטָה. אִם הִגִּיעַ, הָרוֹאֶה אוֹמֵר, בַּרְקַאי. מַתְיָא בֶן שְׁמוּאֵל אוֹמֵר, הֵאִיר פְּנֵי כָל הַמִּזְרָח. עַד שֶׁהוּא בְחֶבְרוֹן, וְהוּא אוֹמֵר, הֵין״ (תמיד ג, ב).\nובלשון הרמב״ם: ״וְאֵימָתַי זְמַן שְׁחִיטָתָן. שֶׁל בֹּקֶר שׁוֹחֲטִין אוֹתוֹ קֹדֶם שֶׁתַּעֲלֶה הַחַמָּה מִשֶּׁיֵּאוֹר פְּנֵי כָּל מִזְרָח״ (רמב״ם תמידין א, ב).", refs: [["תמיד ג, ב", { book: 88, index: 14 }], ["רמב״ם תמידין א, ב", { book: 344, index: 4 }]] },
+    { h: 5.416667, title: "שלוש תקיעות לפתיחת שערי העזרה", place: ["שערי חצר הכהנים", "שער ניקנור"], sound: [["trumpets", 600]], text: "״בכל יום היו שם עשרים ואחת תקיעות במקדש, שלש לפתיחת שערים״ (סוכה ה, ה); ״כשפותחים שערי העזרה היו תוקעים תקיעה תרועה תקיעה״ (ברטנורא סוכה ה, ה).\nבמודל — קול החצוצרות: תקיעה, תרועה, תקיעה.", refs: [["סוכה ה, ה", { book: 56, index: 55 }], ["ברטנורא סוכה ה, ה", { book: 588, index: 257 }]] },
+    { h: 5.666667, title: "פתיחת השער הגדול", place: ["פתח ההיכל ודלתותיו", "השער הגדול — ארבע הדלתות"], sound: [["bigGate", 900]], text: "״נָטַל אֶת הַמַּפְתֵּחַ וּפָתַח אֶת הַפִּשְׁפָּשׁ, נִכְנַס לַתָּא, וּמִן הַתָּא אֶל הַהֵיכָל, עַד שֶׁהוּא מַגִּיעַ לַשַּׁעַר הַגָּדוֹל. הִגִּיעַ לַשַּׁעַר הַגָּדוֹל, הֶעֱבִיר אֶת הַנֶּגֶר וְאֶת הַפּוֹתְחוֹת וּפְתָחוֹ. לֹא הָיָה שׁוֹחֵט הַשּׁוֹחֵט, עַד שֶׁשּׁוֹמֵעַ קוֹל שַׁעַר הַגָּדוֹל שֶׁנִּפְתָּח״ (תמיד ג, ז).\n״מִירִיחוֹ הָיוּ שׁוֹמְעִין קוֹל שַׁעַר הַגָּדוֹל שֶׁנִּפְתָּח״ (תמיד ג, ח).", refs: [["תמיד ג, ז", { book: 88, index: 19 }], ["תמיד ג, ח", { book: 88, index: 20 }]] },
+    { h: 5.75, title: "הטבת הנרות", place: ["מנורת משה ועשר המנורות", "המנורה"], text: "״מִי שֶׁזָּכָה בְדִשּׁוּן הַמְּנוֹרָה, נִכְנַס וּמָצָא שְׁנֵי נֵרוֹת מִזְרָחִיִּים דּוֹלְקִים, מְדַשֵּׁן אֶת הַשְּׁאָר וּמַנִּיחַ אֶת אֵלּוּ דּוֹלְקִין בִּמְקוֹמָן. מְצָאָן שֶׁכָּבוּ, מְדַשְּׁנָן וּמַדְלִיקָן מִן הַדּוֹלְקִים, וְאַחַר כָּךְ מְדַשֵּׁן אֶת הַשְּׁאָר. וְאֶבֶן הָיְתָה לִפְנֵי הַמְּנוֹרָה וּבָהּ שָׁלשׁ מַעֲלוֹת, שֶׁעָלֶיהָ הַכֹּהֵן עוֹמֵד וּמֵטִיב אֶת הַנֵּרוֹת. וְהִנִּיחַ אֶת הַכּוּז עַל מַעֲלָה שְׁנִיָּה וְיָצָא״ (תמיד ג, ט).\nואחר כך: ״מִי שֶׁזָּכָה בְדִשּׁוּן הַמְּנוֹרָה, נִכְנַס וּמָצָא שְׁנֵי נֵרוֹת מִזְרָחִיִּים דּוֹלְקִין, מְדַשֵּׁן אֶת הַמִּזְרָחִי, וּמַנִּיחַ אֶת הַמַּעֲרָבִי דוֹלֵק, שֶׁמִּמֶּנּוּ הָיָה מַדְלִיק אֶת הַמְּנוֹרָה בֵּין הָעַרְבַּיִם. מְצָאוֹ שֶׁכָּבָה, מְדַשְּׁנוֹ וּמַדְלִיקוֹ מִמִּזְבַּח הָעוֹלָה. נָטַל אֶת הַכּוּז מִמַּעֲלָה שְׁנִיָּה, וְהִשְׁתַּחֲוָה וְיָצָא״ (תמיד ו, א).", refs: [["תמיד ג, ט", { book: 88, index: 21 }], ["תמיד ו, א", { book: 88, index: 34 }]] },
+    { h: 14.5, title: "תמיד של בין הערבים — בשמונה ומחצה", place: ["מזבח הנחושת", "המזבח"], q: "pesachim51", text: "זמן שחיטת התמיד של בין הערבים — במשנה (פסחים ה, א).\nבמודל: שמונה שעות ומחצה מן הזריחה (שתים עשרה שעות ליום, הזריחה ב־6) — 14:30.", refs: [] },
+    { h: 17, title: "הדלקת הנרות — מערב עד בקר", place: ["מנורת משה ועשר המנורות", "המנורה"], q: "shemot", text: "הדלקת הנרות בין הערבים, ודלקן מערב עד בקר — בפסוקים (שמות ל, ח; כז, כא).", refs: [["שמות ל, ח", { book: 2, index: 885 }], ["שמות כז, כא", { book: 2, index: 785 }]] },
+    { h: 18.833333, title: "צאת הכוכבים — הכהנים נכנסים לאכול בתרומתן", place: null, q: "berachot11", text: "זמן קריאת שמע של ערבית, משעה שהכהנים נכנסים לאכול בתרומתן — במשנה (ברכות א, א).", refs: [] },
+    { h: 21, title: "בית המוקד — הזקנים ישנים, והמפתחות בידם", place: [null, "בית המוקד"], text: "״בִּשְׁלשָׁה מְקוֹמוֹת הַכֹּהֲנִים שׁוֹמְרִים בְּבֵית הַמִּקְדָּשׁ. בְּבֵית אַבְטִינָס, בְּבֵית הַנִּיצוֹץ וּבְבֵית הַמּוֹקֵד. בֵּית אַבְטִינָס וּבֵית הַנִּיצוֹץ הָיוּ עֲלִיּוֹת, וְהָרוֹבִים שׁוֹמְרִים שָׁם. בֵּית הַמּוֹקֵד, כִּפָּה, וּבַיִת גָּדוֹל הָיָה, מֻקָּף רוֹבָדִים שֶׁל אֶבֶן, וְזִקְנֵי בֵית אָב יְשֵׁנִים שָׁם, וּמַפְתְּחוֹת הָעֲזָרָה בְּיָדָם. וּפִרְחֵי כְהֻנָּה אִישׁ כִּסְתּוֹ בָאָרֶץ. לֹא הָיוּ יְשֵׁנִים בְּבִגְדֵי קֹדֶשׁ, אֶלָּא פוֹשְׁטִין וּמְקַפְּלִין וּמַנִּיחִים אוֹתָן תַּחַת רָאשֵׁיהֶן, וּמִתְכַּסִּין בִּכְסוּת עַצְמָן״ (תמיד א, א).\n״ארע קרי לאחד מהן, יוצא והולך לו במסבה ההולכת תחת הבירה, והנרות דולקין מכאן ומכאן, עד שהוא מגיע לבית הטבילה. ומדורה היתה שם, ובית כסא של כבוד״ (תמיד א, א).", refs: [["תמיד א, א", { book: 88, index: 2 }]] },
+    { h: 23, title: "השמירה — ״ואבוקות דולקין לפניו״", place: ["הר הבית והחצר הגדולה", "הר הבית"], text: "״והלוים בעשרים ואחד מקום. חמשה, על חמשה שערי הר הבית. ארבעה, על ארבע פנותיו מתוכו. חמשה, על חמשה שערי העזרה. ארבעה, על ארבע פנותיה מבחוץ. ואחד בלשכת הקרבן, ואחד בלשכת הפרכת, ואחד לאחורי בית הכפרת״ (מידות א, א).\n״אִישׁ הַר הַבַּיִת הָיָה מְחַזֵּר עַל כָּל מִשְׁמָר וּמִשְׁמָר, וַאֲבוּקוֹת דּוֹלְקִין לְפָנָיו, וְכָל מִשְׁמָר שֶׁאֵינוֹ עוֹמֵד, אוֹמֵר לוֹ אִישׁ הַר הַבַּיִת, שָׁלוֹם עָלֶיךָ. נִכָּר שֶׁהוּא יָשֵׁן, חוֹבְטוֹ בְמַקְלוֹ. וּרְשׁוּת הָיָה לוֹ לִשְׂרֹף אֶת כְּסוּתוֹ. וְהֵם אוֹמְרִים, מַה קּוֹל בָּעֲזָרָה. קוֹל בֶּן לֵוִי לוֹקֶה וּבְגָדָיו נִשְׂרָפִין, שֶׁיָּשֵׁן לוֹ עַל מִשְׁמָרוֹ. רַבִּי אֱלִיעֶזֶר בֶּן יַעֲקֹב אוֹמֵר, פַּעַם אַחַת מָצְאוּ אֶת אֲחִי אִמָּא יָשֵׁן, וְשָׂרְפוּ אֶת כְּסוּתוֹ״ (מידות א, ב).", refs: [["מידות א, א", { book: 89, index: 2 }], ["מידות א, ב", { book: 89, index: 3 }]] }
+  ];
   //@@slot UI_ARK_TXT
   function ui_makeLabelSprite(text, size) {
     const font = '600 48px "Segoe UI", Arial', fontSmall = '600 28px "Segoe UI", Arial';
@@ -754,7 +773,8 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-nav #tm-nav-ruler{order:2}
 #tm-nav #tm-nav-cut{order:3}
 #tm-nav #tm-nav-walls{order:4}
-#tm-nav #tm-nav-vr{order:5}
+#tm-nav #tm-nav-time{order:5}
+#tm-nav #tm-nav-vr{order:6}
 #tm-nav .walker{display:flex;flex-direction:column;align-items:center}
 #tm-nav .walker img,#tm-nav .walker svg{display:block;height:44px;width:auto;position:relative;z-index:1}
 #tm-nav .walker svg{width:30px}
@@ -822,6 +842,20 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-nav .tm-pop .seg button{height:40px;padding:0 6px;border:0;background:transparent;color:var(--tm-ui-ink);font:600 13px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap}
 #tm-nav .tm-pop .seg button:hover{background:rgba(201,168,76,.18)}
 #tm-nav .tm-pop .seg button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font-weight:700}
+#tm-nav #tm-pop-time{gap:9px}
+#tm-nav #tm-pop-time .dn-now{display:flex;align-items:baseline;gap:10px}
+#tm-nav #tm-pop-time .dn-now b{font-size:26px;font-weight:700;color:var(--tm-ui-title);direction:ltr;font-variant-numeric:tabular-nums}
+#tm-nav #tm-pop-time .dn-now span{font-size:14px;color:var(--tm-ui-dim)}
+#tm-nav #tm-pop-time .dn-ticks{position:relative;height:12px;margin:0 7px}
+#tm-nav #tm-pop-time .dn-ticks .dot{position:absolute;top:1px;width:9px;height:9px;margin-right:-4.5px;padding:0;border-radius:50%;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-title);cursor:pointer}
+#tm-nav #tm-pop-time .dn-ticks .dot:hover{transform:scale(1.35)}
+#tm-nav #tm-pop-time .dn-ev{display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow-y:auto;scrollbar-width:thin}
+#tm-nav #tm-pop-time .dn-ev .opt{padding:5px 8px;gap:10px;border-radius:9px;cursor:pointer;font:inherit}
+#tm-nav #tm-pop-time .dn-ev .hr{flex:none;font-size:12.5px;font-weight:700;color:var(--tm-ui-title);direction:ltr;font-variant-numeric:tabular-nums}
+#tm-nav #tm-pop-time .dn-ev .nm{font-size:13px;font-weight:600;white-space:normal}
+#tm-nav #tm-pop-time .dn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px}
+#tm-nav #tm-pop-time .dn-row label{display:flex;align-items:center;gap:4px;cursor:pointer}
+#tm-nav #tm-pop-time .dn-row .cls{margin-inline-start:auto}
 #tm-nav .tm-hint{padding:10px 14px;border-radius:14px;background:rgba(var(--tm-ui-rgb),.9);font-size:13px;line-height:1.5;text-align:center;cursor:pointer;backdrop-filter:blur(6px)}
 #tm-nav .tm-hint.open{display:block}
 .tm-pill{position:fixed;z-index:28;display:none;left:0;top:0;transform:translate(-50%,-50%);padding:4px 11px;border-radius:14px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-title);font:12px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap;direction:rtl;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
@@ -4036,11 +4070,14 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         let off = false;
         try { off = localStorage.getItem("tm.sound.off") === "1"; } catch (_) {}
         ctx.shared.soundOff = off;
-        const inpS = toggleRow("קולות בהדגמות", !off, (on) => {
+        const soundSet = (on) => {
           ctx.shared.soundOff = !on;
           try { localStorage.setItem("tm.sound.off", on ? "0" : "1"); } catch (_) {}
           if (!on) { for (const f of (Array.isArray(ctx.shared.soundStops) ? ctx.shared.soundStops : [])) { try { f(); } catch (_) {} } }
-        });
+          if (inpS && inpS.checked !== !!on) inpS.checked = !!on;
+        };
+        const inpS = toggleRow("קולות בהדגמות", !off, (on) => soundSet(on));
+        ctx.shared.soundSet = soundSet;   // DAYNIGHT_486: the same switch from the bar's "יום ולילה"
         // SOUND_SYNC_211 (the function review, F2-09): the key was read once, at load - with both houses open, silencing one left the
         // other sounding. Now each house reads it again when the other writes it ("storage") and when it is shown again.
         const syncS = () => {
@@ -4206,6 +4243,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           "״מד אמות״: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות. אחרי הנקודה הראשונה קו חי נמתח ממנה אל העכבר, עם המרחק. [[Shift]] מוחזק — קו ישר: גובה בלבד או רוחב בלבד. מדידה שהסתיימה נשארת על המודל, ולחיצה נוספת מתחילה מדידה חדשה לצידה; ״נקה״ מוחק את כולן. [[Esc]] — סיום.",
           "בתוך ההיכל: כשאתה רחוק — הגרירה מסובבת את המבט סביבך. ליד כלי — הגרירה מסתובבת סביב הכלי.",
           "״קירות שקופים״: קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף. בוחרים: כבוי, חומות החצר, או גם קירות הבניין; ו״עד איזה מרחק ממך״. ב״גם קירות הבניין״, בתוך בניין, כשמסתובבים סביב כלי — המבט יכול לצאת דרך קירות החדר; בלי זה הוא נשאר בתוך החדר.",
+          "״יום ולילה״: מזיזים את השעה, ורואים את המקדש בכל שעה ביממה — השמש והצללים, הזריחה והשקיעה, ובלילה הירח, הכוכבים והאש. ברשימה — אירועי היום והלילה לפי המקורות (תרומת הדשן, ברקאי, פתיחת השער הגדול ועוד): לחיצה מעבירה לשעה שלו ולמקומו, ופותחת כרטיס עם המקורות. ״חזרה ליום״ — האור הרגיל.",
           "״↺ חזרה למצב רגיל״ — מופיע ליד סרגל הכלים אחרי שפתחת משהו במודל (גג, קיר, חתך). לחיצה עליו סוגרת את כל מה שנפתח. את השיטות שבחרת הוא אינו משנה.",
           "בסרגל העליון: ״מצגת״ — סיור מודרך, שלב אחר שלב. ״הדפסה״ — מדפיסה את התמונה ואת כרטיס ההסבר. ״דיווח״ — לשלוח הערה או תיקון."
         ]);
@@ -5621,6 +5659,151 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         });
         paintFade();
         ctx.shared.fadeState.repaint = paintFade;
+        // ----- DAYNIGHT_486: "יום ולילה" - the hour of the day (ctx.shared.daytime, 90-entry.js), and the day's and the night's events -----
+        // A slider of the 24 hours (a quarter of an hour a step; the right end midnight, as the line is read), the hour and its part of the
+        // day, the events on a strip under it and in a list (DN_EVENTS: the hour - a model choice -, the place, the words of the sources
+        // and their links; a click turns the hour to it, flies to its place and opens its card; the gate's and the trumpets' sounds with
+        // their events), "אור האש על הסביבה" (the fires' real lights), "קולות" (the same switch as "קולות בהדגמות") and "חזרה ליום".
+        // "↺ חזרה למצב רגיל" gives the day back too (the registry entry "daytime", without a pill).
+        const DN = ctx.shared.daytime;
+        if (DN) {
+          const dnBtn = document.createElement("button");
+          dnBtn.type = "button";
+          dnBtn.id = "tm-nav-time";
+          tip(dnBtn, "יום ולילה: השעה במקדש — השמש והצללים, הירח והכוכבים, והאש בלילה; ואירועי היום והלילה לפי המקורות.");
+          dressTool(dnBtn, barSvg('<path d="M15.2 3.8a8 8 0 1 0 5 13.3A6.6 6.6 0 0 1 15.2 3.8z"/><path d="M5 3.5v2.2M3.9 4.6h2.2M19.5 20v1.6M18.7 20.8h1.6"/>'), "יום ולילה");
+          dnBtn.setAttribute("aria-haspopup", "dialog");
+          dnBtn.setAttribute("aria-expanded", "false");
+          nav.appendChild(dnBtn);
+          const dnPop = mkPop("tm-pop-time", "יום ולילה", "השעה במקדש: השמש והצללים, הירח והכוכבים, והאש שבלילה.");
+          dnPop.btn = dnBtn;
+          dnBtn.addEventListener("click", () => popSet(dnPop, popOpen !== dnPop));
+          const hm = (h) => { const m = Math.round(((h % 24) + 24) % 24 * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+          const partOf = (h) => {
+            const el = DN.sunEl(h);
+            if (el < -12) return "לילה";
+            if (el < -1) return h < 12 ? "לפני הזריחה" : "אחרי השקיעה";
+            if (el < 3) return h < 12 ? "זריחה" : "שקיעה";
+            return h < 9.5 ? "בוקר" : h < 11.5 ? "לפני הצהריים" : h < 12.5 ? "צהריים" : h < 16 ? "אחר הצהריים" : "לפני השקיעה";
+          };
+          const now = document.createElement("div");
+          now.className = "dn-now";
+          const nowT = document.createElement("b"), nowP = document.createElement("span");
+          now.appendChild(nowT); now.appendChild(nowP);
+          dnPop.el.appendChild(now);
+          const slW = document.createElement("div");
+          slW.className = "sl";
+          const slR = document.createElement("input");
+          slR.type = "range";
+          slR.id = "tm-dn-hour";
+          slR.min = "0"; slR.max = "96"; slR.step = "1";
+          slR.setAttribute("aria-label", "השעה");
+          const ticks = document.createElement("div");
+          ticks.className = "dn-ticks";
+          const ends = document.createElement("div");
+          ends.className = "ends";
+          for (const t of ["חצות", "06:00", "12:00", "18:00", "חצות"]) { const s = document.createElement("span"); s.textContent = t; ends.appendChild(s); }
+          slW.appendChild(slR); slW.appendChild(ticks); slW.appendChild(ends);
+          dnPop.el.appendChild(slW);
+          const list = document.createElement("div");
+          list.className = "dn-ev";
+          dnPop.el.appendChild(list);
+          const note = document.createElement("div");
+          note.className = "sub";
+          note.textContent = "השעה של כל אירוע — בחירת מודל, לפי המקורות שבכרטיס (שתים עשרה שעות ליום: הזריחה ב־6, השקיעה ב־18).";
+          dnPop.el.appendChild(note);
+          const row = document.createElement("div");
+          row.className = "dn-row";
+          const chk = (label, get, set, tipText) => {
+            const lb = document.createElement("label");
+            const c = document.createElement("input");
+            c.type = "checkbox";
+            c.checked = !!get();
+            c.addEventListener("change", () => set(c.checked));
+            lb.appendChild(c);
+            lb.appendChild(document.createTextNode(" " + label));
+            tip(lb, tipText);
+            row.appendChild(lb);
+            return () => { c.checked = !!get(); };
+          };
+          const syncLights = chk("אור האש על הסביבה", () => DN.fires.lights, (on) => DN.fires.setLights(on),
+            "בלילה — שלוש האשות הקרובות אליך מאירות את האבנים שסביבן (במחשב חלש אפשר לכבות: נשאר רק הזוהר שסביב האש).");
+          const syncSound = chk("קולות", () => !ctx.shared.soundOff, (on) => { if (typeof ctx.shared.soundSet === "function") ctx.shared.soundSet(on); else ctx.shared.soundOff = !on; },
+            "קול השער הגדול והחצוצרות באירועים שלהם (אותו מתג כמו ״קולות בהדגמות״).");
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "cls";
+          back.textContent = "חזרה ליום";
+          tip(back, "המודל חוזר לאורו הרגיל (השמש של 10:00).");
+          back.addEventListener("click", () => { dnAnim = null; DN.off(); paint(); });
+          row.appendChild(back);
+          dnPop.el.appendChild(row);
+          // the hour, smoothly to the event's (forward round the clock), a second and a half
+          let dnAnim = null;
+          const goHour = (h1) => {
+            const h0 = DN.hours;
+            let d = ((h1 - h0) % 24 + 24) % 24;
+            if (d > 20) d -= 24;   // a little back, not a whole day round
+            dnAnim = { h0, d, t0: performance.now(), dur: Math.min(1800, 500 + Math.abs(d) * 120) };
+          };
+          ctx.animated.push(() => {
+            if (!dnAnim) return;
+            const k = Math.min(1, (performance.now() - dnAnim.t0) / dnAnim.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            DN.set(dnAnim.h0 + dnAnim.d * e);
+            if (k >= 1) dnAnim = null;
+            paint();
+          });
+          const paint = () => {
+            const h = DN.on ? DN.hours : DN.DAY_HOUR;
+            nowT.textContent = hm(h);
+            nowP.textContent = DN.on ? partOf(h) : "יום — כרגיל";
+            if (document.activeElement !== slR) slR.value = String(Math.round(h * 4) % 96);
+            slR.setAttribute("aria-valuetext", hm(h) + " — " + partOf(h));
+            back.disabled = !DN.on;
+            dnBtn.classList.toggle("lit", !!DN.on);
+          };
+          slR.addEventListener("input", () => { dnAnim = null; DN.set((+slR.value || 0) / 4); paint(); });
+          const evPlay = (ev) => {
+            popSet(dnPop, false);   // the view and the card are seen whole (the bar's button opens it again)
+            goHour(ev.h);
+            const ix = window.__tmHouse === "sheni" ? 1 : window.__tmHouse === "rishon" ? 0 : (placeBtnByT["השער הגדול — ארבע הדלתות"] ? 1 : 0);
+            const name = ev.place ? ev.place[ix] : null;
+            let t = null;
+            try { t = name && typeof ctx.shared.findPlace === "function" ? ctx.shared.findPlace(name) : null; } catch (_) { t = null; }
+            const b = t ? placeBtnByT[t] : null;
+            if (b) { const d = b.closest && b.closest("details"); if (d) d.open = true; b.click(); }
+            setTimeout(() => {
+              xcardOpen(hm(ev.h) + " — " + ev.title, ev.text, ev.refs);
+              if (ev.sound && typeof ctx.shared.sfx === "function") {
+                for (const [name2, at, o] of ev.sound) setTimeout(() => { try { ctx.shared.sfx(name2, o || {}); } catch (_) {} }, at);
+              }
+            }, b ? 120 : 0);
+          };
+          for (const ev of DN_EVENTS) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "opt";
+            const t1 = document.createElement("span"), t2 = document.createElement("span");
+            t1.className = "hr"; t1.textContent = hm(ev.h);
+            t2.className = "nm"; t2.textContent = ev.title;
+            b.appendChild(t1); b.appendChild(t2);
+            tip(b, ev.title + " — " + hm(ev.h) + " (בחירת מודל)");
+            b.addEventListener("click", () => evPlay(ev));
+            list.appendChild(b);
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "dot";
+            dot.style.right = (ev.h / 24 * 100).toFixed(2) + "%";
+            dot.setAttribute("aria-label", hm(ev.h) + " " + ev.title);
+            tip(dot, hm(ev.h) + " — " + ev.title);
+            dot.addEventListener("click", () => evPlay(ev));
+            ticks.appendChild(dot);
+          }
+          dnPop.onOpen = () => { paint(); syncLights(); syncSound(); };
+          DN.listen(() => { if (popOpen === dnPop) paint(); else dnBtn.classList.toggle("lit", !!DN.on); });
+          (ctx.shared.modelButtons || (ctx.shared.modelButtons = [])).push({ id: "daytime", label: "", anchor: null, get: () => DN.on, set: (v) => { if (!v) { dnAnim = null; DN.off(); paint(); } } });
+          paint();
+        }
         // "↺ חזרה למצב רגיל" (until 4.8.0 "↺ החזר הכל") - beside the tools while anything of the on-model buttons is on (the registry below)
         resetAllBtn = document.createElement("button");
         resetAllBtn.type = "button";
@@ -5628,7 +5811,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         resetAllBtn.textContent = "↺ חזרה למצב רגיל";
         tip(resetAllBtn, "מחזיר את המודל למצבו הרגיל: סוגר את כל מה שנפתח או הוסר בכפתורים שעל המודל (הבית, קירות היציע, האולם, הנסרים, החתך והתצוגות שעל המודל) ומחזיר את הענן.");
         bar.appendChild(resetAllBtn);
-        for (const id of ["tm-nav-walk", "tm-nav-ruler", "tm-nav-cut", "tm-nav-walls", "tm-nav-vr"]) { const e = nav.querySelector("#" + id); if (e) nav.appendChild(e); }   // the keyboard's order as the eye's
+        for (const id of ["tm-nav-walk", "tm-nav-ruler", "tm-nav-cut", "tm-nav-walls", "tm-nav-time", "tm-nav-vr"]) { const e = nav.querySelector("#" + id); if (e) nav.appendChild(e); }   // the keyboard's order as the eye's
         document.body.appendChild(bar);
         // ----- the place of the two (barPlace): on every change of the window, the panel, the tools or the strip -----
         // The tools stand at the middle of the view's foot beside the panel (its left edge, while it is shown), right of the compass. Where
