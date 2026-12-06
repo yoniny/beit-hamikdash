@@ -260,7 +260,9 @@
       const q = KID.flatSpot(i), fw = [Math.sin(q.yaw), Math.cos(q.yaw)], rt = [-Math.cos(q.yaw), Math.sin(q.yaw)], L = KLAY();
       let y0 = F;   // KIYOR_PLACE_470: the floor where he stands (on the steps, amid them or by the altar)
       if (L && typeof SH.floorY === "function") { const fy = SH.floorY(q.p[0], Math.max(F, L.hB) + 2.4, q.p[1]); if (isFinite(fy) && fy > F - 1 && fy < F + 8) y0 = fy; }
-      const T = [q.p[0] + fw[0] * 0.3, y0 + 1.05, q.p[1] + fw[1] * 0.3];
+      // KIDD_LOW_486 (the user, 7.12.2026 00:22, with a picture of the reading of R. Yose: "הכתובית חוסמת"): the eye looks at his hands on his
+      // feet (0.35 over the floor), not at his bowed back (1.05) - his hands and feet came out at the picture's foot, under the caption
+      const T = [q.p[0] + fw[0] * 0.3, y0 + 0.35, q.p[1] + fw[1] * 0.3];
       const E = kidEye(q, y0, [q.p[0] + rt[0] * 5.6 + fw[0] * 0.7, y0 + 2.3, q.p[1] + rt[1] * 5.6 + fw[1] * 0.7], T, fw, rt);   // KID_CLEAR_470
       const K0 = base || [[0, E, T]], at = (t) => { const v = camKey(K0, t); return [t, v[0], v[1]]; };
       return K0.filter((k) => k[0] < sec0).concat([at(sec0), [sec0 + 0.8, E, T], [sec1 - 0.8, E, T], at(sec1)], K0.filter((k) => k[0] > sec1));
@@ -4223,12 +4225,14 @@
         const d = document.createElement("div");
         d.id = "tm-kidd-cap";
         d.setAttribute("dir", "rtl");
-        Object.assign(d.style, { position: "fixed", left: "50%", bottom: "64px", transform: "translateX(-50%)", maxWidth: "min(820px, 78vw)",
-          background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
-          borderRadius: "10px", zIndex: "40", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)", display: "none" });
+        // KIDD_CAP_SMALL_486 (the user, 7.12.2026 00:37: "בעיקר תקטין את הכתובית" - it hid the hands and the feet): a smaller letter, a narrower
+        // box, lower and lighter; the chips smaller (until now 17px, up to 820px wide, 64px over the foot)
+        Object.assign(d.style, { position: "fixed", left: "50%", bottom: "54px", transform: "translateX(-50%)", maxWidth: "min(520px, 56vw)",
+          background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.72)", color: "#f4ead0", font: "13px/1.4 var(--font-main, inherit)", padding: "4px 12px",
+          borderRadius: "8px", zIndex: "40", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)", display: "none" });
         KD.txt = document.createElement("div");
         KD.chips = document.createElement("div");
-        Object.assign(KD.chips.style, { display: "flex", gap: "0.4rem", justifyContent: "center", marginTop: "0.35rem", font: "13px/1.3 var(--font-main, inherit)" });
+        Object.assign(KD.chips.style, { display: "flex", gap: "0.35rem", justifyContent: "center", marginTop: "0.2rem", font: "11px/1.25 var(--font-main, inherit)" });
         for (const [k, lab] of [["tk", "תנא קמא והרמב״ם"], ["ryose", "ר׳ יוסי בר׳ יהודה — וחבירו מסייעו"]]) {
           const b = document.createElement("button");
           b.type = "button"; b.textContent = lab; b.dataset.k = k;

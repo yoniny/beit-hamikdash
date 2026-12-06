@@ -4379,5 +4379,63 @@
     // WALK_SEEN_484: the house's own start of a walk, for a far view whose point is not what is seen (90-entry.js ent_walkModeSet) -
     // the same open court before the altar, facing it
     ctx2.shared.walkHome = [80, 9.5, -Math.PI / 2];
+    // KOTEL_486 (the user, 6.12.2026: "איפה היה הכותל? והאם אפשר לעשות הדגשה/הבלטה של זה בצבע צף וכד' כמתג?"; then: "יש מח' בין הרדבז
+    // לשאר האם היה הכותל של העזרה או של הר הבית / רק בבית שני"): the western wall in a floating colour, by the reading of the row
+    // "הכותל המערבי" (70-ui.slots.js sh101): "har" - the mount's western wall, all of it (which part of it is left, the model does not
+    // say); "azara" - the court's western wall, behind the kapporet. A see-through box a little larger than the wall, its edges, a slow
+    // pulse and a label over it; nothing to click, no wall to fade or to stop the eye. ctx2.shared.kotel = { on, k, set(k), show(on),
+    // listen(f) }; ctx2.shared.features.kotel - every way of lighting it (the place, a reading, the switch) lights it for thirty seconds
+    // and it goes off by itself (the UI's autoOff; the user, 6.12.2026 23:59: "30 שני' ונכבה").
+    {
+      const KG = new Group();
+      KG.name = "kotel486";
+      KG.userData.noPickTree = true;
+      KG.visible = false;
+      ctx2.root.add(KG);
+      const COL = 0x14e4ff, E = 0.35;
+      const mkWall = (x0, x1, y0, y1, z0, z1) => {
+        const G = new Group();
+        const geo = new BoxGeometry(x1 - x0 + 2 * E, y1 - y0 + 2 * E, z1 - z0 + 2 * E);
+        const fill = new Mesh(geo, new MeshBasicMaterial({ color: COL, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        const edge = new LineSegments(new EdgesGeometry(geo), new LineBasicMaterial({ color: 0xd8fbff, transparent: true, opacity: 0.95 }));
+        for (const o of [fill, edge]) { o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.userData.noFade = true; o.userData.noPick = true; o.raycast = () => {}; o.renderOrder = 3; G.add(o); }
+        G.userData.fill = fill.material; G.userData.edge = edge.material;
+        KG.add(G);
+        return G;
+      };
+      const T2 = 2.5;   // half the walls' thickness (the mount's and the court's: five amot)
+      // the mount's western wall from its foot outside (the valley) to its top, corner to corner; the court's from its floor to its top
+      const gH = mkWall(CO.harW - T2, CO.harW + T2, -30, 27, CO.harN - T2, CO.harS + T2);
+      const gA = mkWall(CO.azW - T2, CO.azW + T2, LV.AZ, 40, CO.azN - T2, CO.azS + T2);
+      gH.visible = gA.visible = false;
+      ctx2.layers = ctx2.layers || {};
+      ctx2.layers.kotelHar = gH; ctx2.layers.kotelAzara = gA;
+      ctx2.labels.push({ text: "הכותל המערבי — לשיטה שהוא כותל הר הבית", x: CO.harW, y: 36, z: 82, size: 6.5, box: true, onTop: true, far: 2500, layer: "kotelHar" });
+      ctx2.labels.push({ text: "הכותל המערבי — לשיטה שהוא כותל העזרה, בשם הרדב״ז", x: CO.azW, y: 47, z: 0, size: 3.2, box: true, onTop: true, far: 2500, layer: "kotelAzara" });
+      const L = [];
+      const K = {
+        on: false, k: "har",
+        paint() {
+          KG.visible = this.on;
+          gH.visible = this.on && this.k === "har";
+          gA.visible = this.on && this.k === "azara";
+          if (ctx2.requestRender) ctx2.requestRender();
+          for (const f of L) { try { f(this); } catch (_) {} }
+        },
+        set(k) { this.k = k === "azara" ? "azara" : "har"; this.paint(); return this.k; },
+        show(on) { this.on = !!on; this.paint(); return this.on; },
+        listen(f) { if (typeof f === "function") L.push(f); }
+      };
+      ctx2.shared.kotel = K;
+      ctx2.shared.features = ctx2.shared.features || {};
+      ctx2.shared.features.kotel = { key: "kotel", secs: 30, isOn: () => K.on, on: () => K.show(true), off: () => K.show(false) };
+      // "↺ חזרה למצב רגיל" turns it off (an entry without a pill)
+      (Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = [])).push({ id: "kotel", label: "", anchor: null, get: () => K.on, set: (v) => { if (!v) K.show(false); } });
+      if (ctx2.animated) ctx2.animated.push((t) => {
+        if (!K.on) return;
+        const s = 0.5 + 0.5 * Math.sin((t || 0) / 1000 * Math.PI);   // a slow pulse, two seconds round
+        for (const G of [gH, gA]) { if (!G.visible) continue; G.userData.fill.opacity = 0.36 + 0.2 * s; G.userData.edge.opacity = 0.6 + 0.4 * s; }
+      });
+    }
   }
 

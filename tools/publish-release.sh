@@ -10,6 +10,9 @@
 #       (and the same file under its versioned Hebrew name - one blob - for README.md's link)
 #       OTZ_PUBLIC_485 (the user, 6.12.2026 05:08: "את קובץ האוצפלאגין אתה לא יכול לשים כגלוי?"): with the .otzplugin, the branch holds it
 #       too, as בית-המקדש-<version>.otzplugin - README.md's second download link (a release, its natural place, is refused - below)
+#       UPDATE_OTZ_486 (the user, 7.12.2026: the same update button inside Otzaria, downloading the .otzplugin): the same blob also as
+#       beit-hamikdash.otzplugin (a fixed address - the one the manifest's network.allowlist names), and version.txt gets two more lines:
+#       its size and its SHA-256 (the files given out until now read the first three lines only)
 #   sh tools/publish-release.sh release <version> <standalone.html> <file.otzplugin> <notes.md>
 #       NOTE (14.11.2026): from Claude's session GitHub refuses releases ("HTTP 403: Creating, editing, or deleting releases is not
 #       permitted for this session type") - README.md links to the branch html instead; the step is kept for a session that may.
@@ -25,7 +28,7 @@ REPO=yoniny/beit-hamikdash
 OLD=yoniny/beit-rishon
 DIR="${REPO_DIR:-/home/claude/beit-rishon}"
 TRAILER="${TRAILER:-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01ERwCyzXVQFiuZdHM1MCRZn}"
+Claude-Session: https://claude.ai/code/session_01ERwCyyP8Kgwu66JMwL8EwW}"
 cmd="$1"; VER="$2"; HTML="$3"
 echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "bad version: $VER"; exit 1; }
 [ -f "$HTML" ] || { echo "no file: $HTML"; exit 1; }
@@ -42,7 +45,12 @@ case "$cmd" in
       PV=$(python3 -I -c 'import sys, zipfile, json; print(json.loads(zipfile.ZipFile(sys.argv[1]).read("manifest.json"))["version"])' "$PKG")
       [ "$PV" = "$VER" ] || { echo "the .otzplugin is version $PV, not $VER"; exit 1; }
     fi
-    printf '%s\n%s\n%s\n' "$VER" "$SIZE" "$SHA" > "$T/version.txt"
+    if [ -n "$PKG" ]; then
+      PSIZE=$(stat -c %s "$PKG"); PSHA=$(sha256sum "$PKG" | cut -d' ' -f1)
+      printf '%s\n%s\n%s\n%s\n%s\n' "$VER" "$SIZE" "$SHA" "$PSIZE" "$PSHA" > "$T/version.txt"
+    else
+      printf '%s\n%s\n%s\n' "$VER" "$SIZE" "$SHA" > "$T/version.txt"
+    fi
     cd "$DIR"
     H1=$(git hash-object -w "$T/beit-hamikdash.html")
     H2=$(git hash-object -w "$T/version.txt")
@@ -52,7 +60,7 @@ case "$cmd" in
     ROWS=$(printf '100644 blob %s\tbeit-hamikdash.html\n100644 blob %s\tversion.txt\n100644 blob %s\t%s' "$H1" "$H2" "$H1" "$NAME")
     if [ -n "$PKG" ]; then
       H3=$(git hash-object -w "$PKG")
-      ROWS=$(printf '%s\n100644 blob %s\t%s' "$ROWS" "$H3" "בית-המקדש-$VER.otzplugin")
+      ROWS=$(printf '%s\n100644 blob %s\t%s\n100644 blob %s\tbeit-hamikdash.otzplugin' "$ROWS" "$H3" "בית-המקדש-$VER.otzplugin" "$H3")
     fi
     TREE=$(printf '%s\n' "$ROWS" | git mktree)
     C=$(git commit-tree "$TREE" -m "html $VER — הקובץ לצפייה בלי אוצריא, לכפתור ״בדיקת עדכונים״" -m "$TRAILER")
@@ -64,6 +72,10 @@ case "$cmd" in
       [ "$(echo "$GOT" | head -1)" = "$VER" ] || { echo "version.txt on GitHub ($R): $GOT"; exit 1; }
       curl -sS -o "$T/back.html" "https://raw.githubusercontent.com/$R/html/beit-hamikdash.html?t=$(date +%s)"
       [ "$(sha256sum "$T/back.html" | cut -d' ' -f1)" = "$SHA" ] || { echo "the file on GitHub differs ($R)"; exit 1; }
+      if [ -n "$PKG" ]; then
+        curl -sS -o "$T/back.otzplugin" "https://raw.githubusercontent.com/$R/html/beit-hamikdash.otzplugin?t=$(date +%s)"
+        [ "$(sha256sum "$T/back.otzplugin" | cut -d' ' -f1)" = "$PSHA" ] || { echo "the .otzplugin on GitHub differs ($R)"; exit 1; }
+      fi
     done
     echo "html: $VER ($SIZE bytes, $SHA) - OK"
     ;;

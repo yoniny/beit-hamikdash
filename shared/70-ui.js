@@ -3979,6 +3979,18 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       toggleRow("תוויות", true, (on) => {
         labelGroup.visible = on;
       });
+      // KOTEL_486 (the user, 6.12.2026: "הדגשה/הבלטה של זה בצבע צף וכד' כמתג"; then, 23:59: "30 שני' ונכבה"): the western wall in a
+      // floating colour, by the reading of the row "הכותל המערבי" - on: thirty seconds and it goes off by itself (the box follows it);
+      // off: at once (the Second Temple only: ctx.shared.kotel, 30-courts.js)
+      if (ctx.shared.kotel && typeof ctx.shared.kotel.show === "function") {
+        const K = ctx.shared.kotel, F = (ctx.shared.features || {}).kotel;
+        const inpK = toggleRow("הכותל המערבי — הדגשה בצבע צף", K.on, (on) => {
+          if (on && F) { autoOff.run(F); return; }
+          try { autoOff.cancel("kotel"); } catch (_) {}
+          K.show(on);
+        });
+        K.listen(() => { inpK.checked = !!K.on; });
+      }
       const setAutoRotate = (on) => {
         if (ctx.controls) {
           ctx.controls.autoRotate = !!on;

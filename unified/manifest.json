@@ -19,11 +19,15 @@
     "search.fulltext.read",
     "reader.toolbar",
     "app.startup_contributions",
-    "search.field_actions"
+    "search.field_actions",
+    "network.access"
   ],
   "network": {
-    "enabled": false,
-    "allowlist": []
+    "enabled": true,
+    "allowlist": [
+      "https://raw.githubusercontent.com/yoniny/beit-hamikdash/html/version.txt",
+      "https://raw.githubusercontent.com/yoniny/beit-hamikdash/html/beit-hamikdash.otzplugin"
+    ]
   },
   "contributes": {
     "toolTab": {

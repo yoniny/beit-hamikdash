@@ -1,5 +1,12 @@
-// update-check.js — ONLY in the single HTML file ("בית המקדש - לצפייה בלי אוצריא.html"); it is never part of the plugin (inside Otzaria
-// the store updates the plugin). The user (10.11.2026): "בקובץ ה-HTML בלבד! הוסף מתג בסוף התפריט עם בדיקת עדכונים מגיט".
+// update-check.js — the button "בדיקת עדכונים" of the choice screen. Until 4.8.5 ONLY in the single HTML file ("בית המקדש - לצפייה בלי
+// אוצריא.html"; the user, 10.11.2026: "בקובץ ה-HTML בלבד! הוסף מתג בסוף התפריט עם בדיקת עדכונים מגיט").
+// UPDATE_OTZ_486 (the user, 7.12.2026 00:18: "בתוסף באוצריא אני רוצה שיהיה את אותו הכפתור של בדיקת עדכונים כמו בHTML, ורק שיוריד את
+// הקובץ אוצפלאגין"; 00:36: "269. כן" - the network opened to two addresses only): in the plugin too. Inside Otzaria the page may not reach
+// the network by itself: version.txt is read through Otzaria (network.fetchStream) and the new .otzplugin is saved by Otzaria into the
+// Downloads folder (network.download); the manifest allows these two addresses only (unified/manifest.json "network.allowlist"), and
+// Otzaria's own list must hold them too (plugin_network_allowlist.txt of Otzaria/otzaria, branch dev) - until it does Otzaria answers
+// error.forbidden, and the button says so. The file is installed from Otzaria's plugins' settings (otzaria://open/sdk); the store may
+// bring the same version by itself.
 // 2.0.18 (the user, 17.11.2026: "במקום זה [סרגל משלו במסך הבחירה] יהיה גם כפתור בדיקת העדכונים ולא כמו שהוא עכשיו בתוך התפריט"; of
 // Otzaria: "רק בקובץ ה-HTML"): tools/build-unified.mjs writes it into the CHOICE SCREEN of that file, and it builds the button, its
 // line and the download button in the screen's own bar (#uni-bar-web, unified/shell.html); until 2.0.17 it was written into each
@@ -24,15 +31,59 @@
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/";
   var VTXT = RAW + "html/version.txt", HTML = RAW + "html/beit-hamikdash.html";
   var MAN = RAW + "main/unified-plugin/manifest.json";   // 2.0.2: the published folder of the unified plugin
+  var OTZF = RAW + "html/beit-hamikdash.otzplugin";       // UPDATE_OTZ_486: the newest .otzplugin, its size and SHA-256 - lines 4 and 5 of version.txt
+  var OTZ = typeof window.Otzaria !== "undefined" && !!window.Otzaria && typeof window.Otzaria.call === "function";
   var PAGE = "https://github.com/" + REPO + "#readme";
   // 2.0.10 (the user: "תוסיף לשם הHTML את שם הגרסה"): the name offered for the new file carries ITS version - the old file is not overwritten unasked
   function fileName(v) { return "בית המקדש - לצפייה בלי אוצריא - גרסה " + v + ".html"; }
+  function otzName(v) { return "בית-המקדש-" + v + ".otzplugin"; }   // UPDATE_OTZ_486: as the store's file
+  // UPDATE_OTZ_486: why Otzaria refused, in words
+  function otzWhy(e) {
+    var c = String((e && e.code) || "");
+    if (/forbidden/.test(c)) return "אוצריא עדיין לא אישרה לתוסף לפנות לכתובת הזאת";
+    if (/permission/.test(c)) return "התוסף לא קיבל הרשאת רשת באוצריא";
+    if (/unknown_method/.test(c)) return "גרסת אוצריא שלפניך אינה תומכת בזה";
+    return "אין חיבור לרשת, או שהאתר אינו זמין";
+  }
   function cmp(a, b) {
     a = String(a).split("."); b = String(b).split(".");
     for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; }
     return 0;
   }
+  // UPDATE_OTZ_486: the text of an allowed address, read by Otzaria (network.fetchStream: the answer's head, then the body in pieces)
+  function otzErr(e) {
+    var x = new Error((e && (e.message || e.code)) || "otzaria");
+    x.code = (e && e.code) || "";
+    return x;
+  }
+  function otzText(u) {
+    return Promise.resolve().then(function () {
+      var s = window.Otzaria.call("network.fetchStream", { url: u, timeoutMs: 30000 });
+      return Promise.resolve(s);
+    }).then(function (s) {
+      if (s && s.success === false) throw otzErr(s.error);
+      if (s && s.success === true && s.data && s.data[Symbol.asyncIterator]) s = s.data;
+      if (!s || typeof s[Symbol.asyncIterator] !== "function") throw new Error("no stream");
+      var it = s[Symbol.asyncIterator](), text = "";
+      function next() {
+        return it.next().then(function (x) {
+          if (x.done) return text;
+          var c = x.value || {};
+          if (c.type === "response") { if (!c.ok) throw new Error("HTTP " + c.status); }
+          else if (c.type === "data") text += String(c.body || "");
+          return next();
+        });
+      }
+      return next();
+    }).catch(function (e) {
+      if (e && e.code) throw e;
+      var x = new Error(e && e.message || "otzaria");
+      x.code = /forbidden/i.test(String(e && e.message)) ? "error.forbidden" : /permission/i.test(String(e && e.message)) ? "error.permission_denied" : "";
+      throw x;
+    });
+  }
   function getText(u) {
+    if (OTZ) return otzText(u + "?t=" + Date.now());
     return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.text();
@@ -43,8 +94,11 @@
     return getText(VTXT).then(function (t) {
       var w = String(t).trim().split(/\s+/);
       if (!/^\d+\.\d+\.\d+$/.test(w[0] || "") || !(+w[1] > 100000)) throw new Error("bad version.txt");
+      // UPDATE_OTZ_486: in Otzaria the file is the .otzplugin (lines 4-5; a version.txt without them - the link only)
+      if (OTZ) return { v: w[0], size: +w[3] || 0, sha: /^[0-9a-f]{64}$/.test(w[4] || "") ? w[4] : "", file: +w[3] > 10000 };
       return { v: w[0], size: +w[1], sha: /^[0-9a-f]{64}$/.test(w[2] || "") ? w[2] : "", file: true };
-    }).catch(function () {
+    }).catch(function (e) {
+      if (OTZ) throw e;
       return getText(MAN).then(function (t) {
         var v = String((JSON.parse(t) || {}).version || "");
         if (!/^\d+\.\d+\.\d+$/.test(v)) throw new Error("no version");
@@ -109,7 +163,7 @@
     var b = document.createElement("button");
     b.type = "button";
     b.id = "tm-upd";
-    b.title = "בודק ב־GitHub אם פורסמה גרסה חדשה של הקובץ";
+    b.title = OTZ ? "בודק ב־GitHub אם פורסמה גרסה חדשה של התוסף" : "בודק ב־GitHub אם פורסמה גרסה חדשה של הקובץ";
     b.setAttribute("aria-label", "בדיקת עדכונים");
     b.appendChild(icon());
     var lbl = document.createElement("span");
@@ -147,9 +201,10 @@
       var d = document.createElement("button");
       d.type = "button";
       d.id = "tm-upd-get";
-      d.textContent = "הורדת הגרסה החדשה ושמירה";
-      d.title = "מוריד את הקובץ החדש (" + mb(info.size) + " מגה־בייט) ושואל היכן לשמור אותו";
-      d.addEventListener("click", function () { save(info, d); });
+      d.textContent = OTZ ? "הורדת הגרסה החדשה" : "הורדת הגרסה החדשה ושמירה";
+      d.title = OTZ ? "מוריד את קובץ התוסף החדש (" + mb(info.size) + " מגה־בייט) לתיקיית ההורדות"
+        : "מוריד את הקובץ החדש (" + mb(info.size) + " מגה־בייט) ושואל היכן לשמור אותו";
+      d.addEventListener("click", function () { if (OTZ) saveOtz(info, d); else save(info, d); });
       pop.insertBefore(d, x);
     }
     function failed(e) {
@@ -157,6 +212,34 @@
       out.appendChild(link("להוריד מדף התוסף ב־GitHub"));
       out.appendChild(document.createTextNode("."));
       shown();
+    }
+    // UPDATE_OTZ_486: Otzaria downloads the .otzplugin into the Downloads folder (network.download; a file of that name is not
+    // overwritten - Otzaria adds " (1)"); then the way to install it: Otzaria's plugins' settings
+    function saveOtz(info, d) {
+      if (busy) return;
+      busy = true;
+      d.disabled = true;
+      say("מוריד…");
+      Promise.resolve().then(function () {
+        return window.Otzaria.call("network.download", { url: OTZF, filename: otzName(info.v) });
+      }).then(function (r) {
+        if (!r || r.success === false) throw otzErr(r && r.error);
+        var p = (r.data && r.data.path) || "";
+        out.textContent = "";
+        out.appendChild(document.createTextNode("הקובץ ירד" + (p ? ": «" + p + "»" : " לתיקיית ההורדות") + ". כדי להתקין — פתח את "));
+        var a = document.createElement("a");
+        a.href = "otzaria://open/sdk";
+        a.textContent = "ניהול התוספים של אוצריא";
+        out.appendChild(a);
+        out.appendChild(document.createTextNode(" והתקן משם את הקובץ."));
+        shown();
+      }).catch(function (e) {
+        out.textContent = "ההורדה לא הצליחה (" + otzWhy(e) + "). ";
+        out.appendChild(link("להוריד מדף התוסף ב־GitHub"));
+        out.appendChild(document.createTextNode("."));
+        shown();
+        d.disabled = false;
+      }).then(function () { busy = false; });
     }
     document.addEventListener("keydown", function (e) { if ((e.key === "Escape" || e.key === "Esc") && !pop.hidden && !busy) pop.hidden = true; });
     function save(info, d) {
@@ -206,8 +289,8 @@
       latest().then(function (info) {
         if (cmp(info.v, VER) > 0) offer(info);
         else say("הגרסה שלפניך (" + VER + ") היא העדכנית.");
-      }).catch(function () {
-        say("הבדיקה לא הצליחה: אין חיבור לרשת, או שהאתר אינו זמין. הגרסה שלפניך: " + VER);
+      }).catch(function (e) {
+        say("הבדיקה לא הצליחה: " + (OTZ ? otzWhy(e) : "אין חיבור לרשת, או שהאתר אינו זמין") + ". הגרסה שלפניך: " + VER);
       }).then(function () { b.disabled = false; });
     });
     box.appendChild(b);

@@ -203,7 +203,16 @@ for (const h of ['rishon', 'sheni']) {
 }
 fs.writeFileSync(path.join(P, 'house-bridge.js'), bridge, 'utf8');
 fs.writeFileSync(path.join(P, 'lib.js'), houses.rishon.lib, 'utf8');   // LIB_SHARED_486
-fs.writeFileSync(path.join(P, 'index.html'), shell(false), 'utf8');
+// UPDATE_OTZ_486 (the user, 7.12.2026 00:18: "בתוסף באוצריא אני רוצה שיהיה את אותו הכפתור של בדיקת עדכונים כמו בHTML, ורק שיוריד את הקובץ
+// אוצפלאגין"; 00:36 "269. כן" - the network opened to the two addresses of the branch html only): unified/update-check.js goes into the
+// plugin's choice screen too; in Otzaria it reads version.txt and downloads the .otzplugin through Otzaria (network.fetchStream,
+// network.download), in the one-file HTML as before
+{
+  const page0 = shell(false);
+  if (page0.split('</body>').length !== 2) throw new Error('shell.html: one </body> expected');
+  const upd0 = '<script>' + read(path.join(U, 'update-check.js')).split('__PLUGIN_VERSION__').join(version).replace(/<\/script/gi, '<\\/script') + '</script>';
+  fs.writeFileSync(path.join(P, 'index.html'), page0.replace('</body>', () => upd0 + '\n</body>'), 'utf8');
+}
 fs.writeFileSync(path.join(P, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 execFileSync('rsvg-convert', ['-w', '256', '-h', '256', path.join(U, 'icon.svg'), '-o', path.join(P, 'icon', 'icon.png')]);
 try { execFileSync('convert', [path.join(P, 'icon', 'icon.png'), '-strip', path.join(P, 'icon', 'icon.png')]); } catch (_) {}
