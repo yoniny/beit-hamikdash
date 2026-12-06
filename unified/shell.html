@@ -499,6 +499,7 @@ __BACKGROUND_SVG__
       }
       if (evt === "theme.changed") { try { window.__tmApplyTheme(p); } catch (_) {} }
       if (ROUTED[evt]) {
+        if (evt === "plugin.page_opened" && placeParam(p)) { openPlace(placeParam(p)); return; }   // DEEP_PLACE_486
         routeOf(evt, p).then(function (h) { if (h) toHouse(h, evt, p); });
         return;
       }
@@ -558,11 +559,68 @@ __BACKGROUND_SVG__
   }
   // SAME_PLACE_B2 (fix-b2, 22.11.2026 - the user's decision 15): "אותו מקום בבית השני" - show the house and hand it the place's title
   var placeWait = {};
-  function sendPlace(h, title) {
+  function sendPlace(h, title, find, other) {   // DEEP_PLACE_486: find - a name to look for, not an exact title; other - the other house may be asked
     if (!CFG.houses[h]) return;
     show(h);
-    if (helloed[h]) send(h, { tm: "place", title: title });
-    else placeWait[h] = title;
+    var m = { tm: "place", title: title, find: !!find, other: !!other };
+    if (helloed[h]) send(h, m);
+    else placeWait[h] = m;
+  }
+  // DEEP_PLACE_486 (the user, 6.12.2026: "228. כן" - עיניים למקרא's guide of the Temple's vessels links to this plugin, and it opened
+  // without the place): another plugin opens this one AT A PLACE BY ITS NAME -
+  //   plugin.openOther({ pluginId: "com.beit-hamikdash.rishon-3d-model", param: { place: "המנורה", house: "rishon" } })
+  // house: "rishon" / "sheni" (also "ראשון" / "שני", "בית ראשון" / "בית שני"). Without it, the house whose places' titles (CFG.houses[h].
+  // places: unified/places.json, written by tools/places-index.mjs) match the name better - by the house's own rules (70-ui.js findPlace)
+  // - then the one whose sources hold the name's words more (the words index), then the house in view, the last one, or בית ראשון. The
+  // house looks for the name among its places (70-ui.js, tm-place-find); not found there, it asks the other house when no house was
+  // named, and a name neither holds goes to the search section of the second house as words.
+  function nrmPlace(s) {   // as 70-ui.js findPlace: no nikud, marks or punctuation, no article ה at a word's head
+    return String(s == null ? "" : s).replace(/־/g, " ").replace(/[\u0591-\u05C7]/g, "").replace(/[׳״'"`]/g, "").replace(/[()\[\],.:;!?־–—-]+/g, " ")
+      .replace(/\s+/g, " ").trim().split(" ").map(function (w) { return w.length > 2 && w[0] === "ה" ? w.slice(1) : w; }).join(" ");
+  }
+  function placeRank(name, titles) {   // -> [level 0..5, -score] of the best title (lower is better), or null
+    var Q = nrmPlace(name), best = null, WM = window.__tmWordsMatch;
+    if (!Q) return null;
+    var WS = String(name).replace(/[\u0591-\u05C7]/g, "").replace(/[׳״'"`]/g, "").replace(/[^0-9A-Za-zא-ת]+/g, " ").trim().split(" ").filter(function (w) { return w.length >= 3; });
+    (titles || []).forEach(function (t) {
+      var T = nrmPlace(t), head = nrmPlace(String(t).split(" — ")[0]), sc = 0;
+      var lvl = T === Q ? 0 : head === Q ? 1 : T.indexOf(Q + " ") === 0 ? 2 : (" " + T + " ").indexOf(" " + Q + " ") >= 0 ? 3 : 9;
+      if (lvl === 9 && typeof WM === "function") {
+        sc = WM(t, name) || 0;
+        if (sc) lvl = 4;
+        else if (WS.length) {   // level 5, as 70-ui.js findPlace: at least half of the name's words of three letters or more
+          var m = 0, s = 0;
+          WS.forEach(function (w) { var x = WM(t, w) || 0; if (x) { m++; s += x; } });
+          if (m && m * 2 >= WS.length) { lvl = 5; sc = m * 10 + s; }
+        }
+      }
+      if (lvl === 9) return;
+      if (!best || lvl < best[0] || (lvl === best[0] && -sc < best[1])) best = [lvl, -sc];
+    });
+    return best;
+  }
+  function placeParam(p) {
+    var q = p && typeof p === "object" ? p.param : null;
+    if (typeof q === "string") { try { q = JSON.parse(q); } catch (_) { q = null; } }
+    return q && typeof q === "object" && typeof q.place === "string" && q.place.trim() ? q : null;
+  }
+  function houseNamed(x) {
+    var t = normT(x).toLowerCase().replace(/^בית\s+/, "");
+    return t === "rishon" || t === "ראשון" ? "rishon" : t === "sheni" || t === "שני" ? "sheni" : null;
+  }
+  function openPlace(q) {
+    var place = String(q.place).replace(/\s+/g, " ").trim().slice(0, 120);
+    var h = houseNamed(q.house), named = !!h;
+    if (!h) {
+      var rr = placeRank(place, CFG.houses.rishon.places), rs = placeRank(place, CFG.houses.sheni.places);
+      if (rr && (!rs || rr[0] < rs[0] || (rr[0] === rs[0] && rr[1] < rs[1]))) h = "rishon";
+      else if (rs && (!rr || rs[0] < rr[0] || (rs[0] === rr[0] && rs[1] < rr[1]))) h = "sheni";
+    }
+    if (!h) {
+      var nr = countWords("rishon", place), ns = countWords("sheni", place);
+      h = ns > nr ? "sheni" : nr > ns ? "rishon" : (current !== "home" ? current : lastHouse || "rishon");
+    }
+    sendPlace(h, place, true, !named);
   }
   function sendWords(h, q) {
     if (!CFG.houses[h]) return;
@@ -705,13 +763,13 @@ __BACKGROUND_SVG__
       else send(h, { tm: "result", id: d.id, ok: false, error: { message: "no Otzaria" } });
     } else if (d.tm === "switch") {
       if (typeof d.words === "string" && d.words && CFG.houses[d.to]) sendWords(d.to, d.words);   // 2.0.2: the other house, the same words
-      else if (typeof d.place === "string" && d.place && CFG.houses[d.to]) sendPlace(d.to, d.place);   // SAME_PLACE_B2: the other house, at a place
+      else if (typeof d.place === "string" && d.place && CFG.houses[d.to]) sendPlace(d.to, d.place, !!d.find, false);   // SAME_PLACE_B2: the other house, at a place (DEEP_PLACE_486: or a name it may hold)
       else show(d.to);
     } else if (d.tm === "hello") {
       send(h, { tm: "visible", visible: current === h });
       helloed[h] = true;
       if (wordsWait[h]) { send(h, { tm: "words", detail: wordsWait[h] }); wordsWait[h] = null; }
-      if (placeWait[h]) { send(h, { tm: "place", title: placeWait[h] }); placeWait[h] = null; }
+      if (placeWait[h]) { send(h, placeWait[h]); placeWait[h] = null; }
     }
   });
 
@@ -725,8 +783,11 @@ __BACKGROUND_SVG__
     f.setAttribute("allow", "fullscreen; clipboard-write");
     frames[h] = f;
     if (CFG.standalone) {
-      var src = document.getElementById("src-" + h);
-      f.srcdoc = src ? src.value : "";
+      var src = document.getElementById("src-" + h), lib = document.getElementById("src-lib");
+      var doc = src ? src.value : "";
+      // LIB_SHARED_486: three.js is in this file once (src-lib) - it goes into each house's page here, where the page has its mark
+      if (lib) doc = doc.replace("/*__TM_LIB__*/", function () { return lib.value; });
+      f.srcdoc = doc;
     } else {
       f.src = CFG.houses[h].page;
     }
@@ -915,7 +976,7 @@ __BACKGROUND_SVG__
   })();
 
   // for the headless tests
-  window.__tmShell = { show: show, current: function () { return current; }, frames: frames, fieldAction: onFieldAction, countWords: countWords, refOf: refOf, routeOf: routeOf };
+  window.__tmShell = { openPlace: openPlace, placeParam: placeParam, show: show, current: function () { return current; }, frames: frames, fieldAction: onFieldAction, countWords: countWords, refOf: refOf, routeOf: routeOf };
 })();
 </script>
 </body>

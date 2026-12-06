@@ -76,6 +76,7 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('bad version ' + version);
 
 // ---------- the two houses ----------
 const NAMES = { rishon: 'בית ראשון', sheni: 'בית שני' };
+const LIB_TAG = '<script src="./lib.js"></script>', LIB_TAG_ROOT = '<script src="../lib.js"></script>';
 const BASE_BOOKS = { rishon: [10, 39], sheni: [89, 337] };   // the books each house reads by its own table (ui_READ): I Kings, II Chronicles; Middot, the Rambam
 const houses = {};
 // the houses' base books with their titles and the lines their places are mapped from (unified/base-books.json, written by
@@ -87,6 +88,10 @@ for (const h of ['rishon', 'sheni']) {
   const html = read(path.join(dir, 'index.html'));
   const bundle = read(path.join(dir, 'bundle.js'));
   if (!html.includes('<script src="./bundle.js"></script>')) throw new Error(h + ': index.html does not load ./bundle.js as expected');
+  // LIB_SHARED_486 (tools/lib-split.mjs): three.js is the house's lib.js, loaded by its page before bundle.js
+  if (!fs.existsSync(path.join(dir, 'lib.js'))) throw new Error(h + ': no lib.js beside bundle.js (LIB_SHARED_486: build the house with the build of 4.8.6 or later)');
+  if (html.split(LIB_TAG).length !== 2 || html.indexOf(LIB_TAG) > html.indexOf('<script src="./bundle.js"></script>')) throw new Error(h + ': index.html must load ./lib.js once, before ./bundle.js');
+  const lib = read(path.join(dir, 'lib.js'));
   const st = (m.contributes && m.contributes.startup) || {};
   const items = (st.toolbarItems || []).map((t) => t.id);
   // the book ids in the toolbar programs' conditions ("reader.book.id" == N). 2.0.2: the button shows in 77 books of each house (the
@@ -100,10 +105,21 @@ for (const h of ['rishon', 'sheni']) {
   const books = BASE_BOOKS[h];
   for (const b of books) if (!listed.includes(b)) throw new Error(h + ': the manifest does not show the button in its own book ' + b);
   log(h + ': the button shows in ' + listed.length + ' books');
-  houses[h] = { dir, manifest: m, html, bundle, cfg: { name: NAMES[h], version: m.version, page: h + '/index.html', items, books, base: BASE[h] } };
+  houses[h] = { dir, manifest: m, html, bundle, lib, cfg: { name: NAMES[h], version: m.version, page: h + '/index.html', items, books, base: BASE[h] } };
   for (const b of books) if (!houses[h].cfg.base.some((x) => x.id === b)) throw new Error(h + ': the words table has no base book ' + b);
   log(h + ': ' + m.name + ' ' + m.version + ', buttons ' + items.join(',') + ', books ' + books.join(','));
 }
+// DEEP_PLACE_486: the titles of each house's places (unified/places.json, tools/places-index.mjs) - the shell's first guess of the house
+// that holds a name another plugin asks for (unified/shell.html openPlace)
+{
+  const pf = path.join(U, 'places.json');
+  const PL = fs.existsSync(pf) ? JSON.parse(read(pf)) : {};
+  for (const h of ['rishon', 'sheni']) houses[h].cfg.places = Array.isArray(PL[h]) ? PL[h] : [];
+  log('places by name: ' + houses.rishon.cfg.places.length + ' + ' + houses.sheni.cfg.places.length + ' titles' + (fs.existsSync(pf) ? '' : ' (no unified/places.json: node tools/places-index.mjs dist-unified/plugin)'));
+}
+// LIB_SHARED_486: one lib.js for both houses - the two builds make it from the same source with the same options
+if (houses.rishon.lib !== houses.sheni.lib) throw new Error('the houses\' lib.js differ (LIB_SHARED_486): build both from the same shared/00-lib.js and tools');
+log('lib.js (three.js), one copy for both houses: ' + Buffer.byteLength(houses.rishon.lib) + ' bytes');
 // ---------- 2.0.4: one button in the books ----------
 const BOOKS = JSON.parse(read(path.join(U, 'books.json')));
 const UNI_ITEM = { title: 'פתח בתוסף בית המקדש', icon: 'building_24_regular',
@@ -173,7 +189,7 @@ function houseHtml(h) {
   const i = html.indexOf('<meta charset="UTF-8">');
   if (i < 0) throw new Error(h + ': no <meta charset> in index.html');
   const at = i + '<meta charset="UTF-8">'.length;
-  return html.slice(0, at) + '\n' + BRIDGE_TAG + html.slice(at);
+  return (html.slice(0, at) + '\n' + BRIDGE_TAG + html.slice(at)).replace(LIB_TAG, LIB_TAG_ROOT);   // LIB_SHARED_486: at the plugin's root
 }
 
 // ---------- the plugin folder ----------
@@ -186,6 +202,7 @@ for (const h of ['rishon', 'sheni']) {
   fs.writeFileSync(path.join(P, h, 'bundle.js'), houses[h].bundle, 'utf8');
 }
 fs.writeFileSync(path.join(P, 'house-bridge.js'), bridge, 'utf8');
+fs.writeFileSync(path.join(P, 'lib.js'), houses.rishon.lib, 'utf8');   // LIB_SHARED_486
 fs.writeFileSync(path.join(P, 'index.html'), shell(false), 'utf8');
 fs.writeFileSync(path.join(P, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 execFileSync('rsvg-convert', ['-w', '256', '-h', '256', path.join(U, 'icon.svg'), '-o', path.join(P, 'icon', 'icon.png')]);
@@ -205,6 +222,7 @@ fs.writeFileSync(path.join(P, '.otzignore'), "# the store's packer leaves *.md o
 for (const f of fs.readdirSync(P, { recursive: true })) if (/\.md$/i.test(String(f)) && String(f) !== 'DEV_NOTES.md') throw new Error('a .md file in the plugin folder: ' + f + ' (NOTES_PRIVATE_485: none may be published)');
 if (fs.readFileSync(path.join(P, 'DEV_NOTES.md'), 'utf8') !== NOTES_STUB) throw new Error('DEV_NOTES.md in the plugin folder is not the two lines (NOTES_PRIVATE_485)');
 execFileSync('node', ['--check', path.join(P, 'house-bridge.js')], { stdio: 'inherit' });
+execFileSync('node', ['--check', path.join(P, 'lib.js')], { stdio: 'inherit' });
 // 2.0.2: the store's validator must be able to read every file (tools/safe-lines.mjs --check: its own search for regular-expression
 // literals, timed; a file on which it does not come back fails the build here and not in the store's run)
 {
@@ -223,7 +241,7 @@ log('plugin folder: ' + P);
 if (!argv.includes('--no-pack')) {
   const zip = path.join(out, 'בית-המקדש-' + version + '.otzplugin');
   if (fs.existsSync(zip)) fs.unlinkSync(zip);
-  execFileSync('zip', ['-r', '-X', '-9', '-q', zip, 'manifest.json', 'index.html', 'house-bridge.js', 'icon', 'rishon', 'sheni', 'DEV_NOTES.md'], { cwd: P, stdio: 'inherit' });   // NOTES_PRIVATE_485: DEV_NOTES.md - the two lines
+  execFileSync('zip', ['-r', '-X', '-9', '-q', zip, 'manifest.json', 'index.html', 'house-bridge.js', 'lib.js', 'icon', 'rishon', 'sheni', 'DEV_NOTES.md'], { cwd: P, stdio: 'inherit' });   // NOTES_PRIVATE_485: DEV_NOTES.md - the two lines
   log('packed: ' + zip + ' (' + fs.statSync(zip).size + ' bytes)');
 }
 
@@ -237,8 +255,13 @@ if (!argv.includes('--no-pack')) {
     // 10.11.2026 (the user: "בקובץ ה-HTML בלבד! הוסף מתג בסוף התפריט עם בדיקת עדכונים מגיט"): unified/update-check.js goes into this file only
     doc = doc.replace(BRIDGE_TAG, () => inlineScript(bridge));
     doc = doc.replace('<script src="./bundle.js"></script>', () => inlineScript(houses[h].bundle));
+    // LIB_SHARED_486: three.js is held once in this file (the textarea src-lib); the choice screen puts it into the house's page in
+    // place of this mark when it makes the house's frame (unified/shell.html, frameFor)
+    if (doc.split(LIB_TAG_ROOT).length !== 2) throw new Error(h + ': the page does not load ../lib.js once');
+    doc = doc.replace(LIB_TAG_ROOT, () => '<script>/*__TM_LIB__*/</script>');
     parts += '<textarea id="src-' + h + '" hidden aria-hidden="true">' + esc(doc) + '</textarea>\n';
   }
+  parts += '<textarea id="src-lib" hidden aria-hidden="true">' + esc(houses.rishon.lib.replace(/<\/script/gi, '<\\/script')) + '</textarea>\n';
   // 2.0.10 (the user, 14.11.2026: "תוסיף לשם הHTML את שם הגרסה")
   const file = path.join(out, 'בית המקדש - לצפייה בלי אוצריא - גרסה ' + version + '.html');
   // 2.0.18 (the user: "במקום זה יהיה גם כפתור בדיקת העדכונים ולא כמו שהוא עכשיו בתוך התפריט"): unified/update-check.js goes into the

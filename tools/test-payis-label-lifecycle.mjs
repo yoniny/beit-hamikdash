@@ -13,7 +13,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const baselineRef = '695456732c1d93db67268d13b7367cca76783aee';
 const baselineRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'beit-payis-baseline-'));
 const sprites = ctx => ctx.scene.getObjectByName('payisDemo').children.filter(o => o.isSprite);
-const visible = ctx => JSON.parse(JSON.stringify(sprites(ctx).filter(s => s.visible).map(s => ({
+// LAZY_LABELS_486: a label's picture is painted when it is first drawn (70-ui.js, lbl_lazy) - here, where nothing is drawn, it is painted for the comparison
+const visible = ctx => JSON.parse(JSON.stringify(sprites(ctx).filter(s => s.visible).map(s => (s.userData.lblMake && s.userData.lblMake(), s)).map(s => ({
   position: s.position.toArray(), scale: s.scale.toArray(), rotation: s.rotation.toArray(),
   renderOrder: s.renderOrder, depthTest: s.material.depthTest, depthWrite: s.material.depthWrite,
   transparent: s.material.transparent, opacity: s.material.opacity, color: s.material.color.getHex(),

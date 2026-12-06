@@ -136,6 +136,13 @@
       if (d.visible) { try { window.focus(); } catch (_) {} }
     } else if (d.tm === "place") {
       // SAME_PLACE_B2: the shell hands the place asked from the other house; 70-ui.js opens it (or finds window.__tmPlace when it is built)
+      // DEEP_PLACE_486: d.find - a name another plugin asked for (unified/shell.html, openPlace): 70-ui.js looks for it among the places
+      if (d.find) {
+        var fd = { name: d.title || "", other: !!d.other };   // other: the other house may still be asked (no house was named)
+        window.__tmPlaceFind = fd;
+        try { window.dispatchEvent(new CustomEvent("tm-place-find", { detail: fd })); } catch (_) {}
+        return;
+      }
       window.__tmPlace = d.title || null;
       try { window.dispatchEvent(new CustomEvent("tm-place", { detail: d.title })); } catch (_) {}
     } else if (d.tm === "words") {
@@ -153,6 +160,8 @@
   // other house at a place of it, by its title; this house's name for the UI
   window.__tmHouse = HOUSE;
   window.__tmGoPlace = function (title) { post({ tm: "switch", to: OTHER, place: String(title) }); };
+  // DEEP_PLACE_486: a name another plugin asked for, not found here - the other house is asked (once: it gets no "other")
+  window.__tmFindOther = function (name) { post({ tm: "switch", to: OTHER, place: String(name), find: true }); };
 
   // ---------- 3. the buttons in the top bar ----------
   var NAMES = { rishon: "בית ראשון", sheni: "בית שני" };

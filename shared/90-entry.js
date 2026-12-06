@@ -26,36 +26,33 @@
     // 1.0.1-L (L.89): the bracket of a source in a clearly smaller font, 28 of 48 px (ui_labelText, 70-ui.js), so that a long label takes less of the view
     const font = '600 48px "Segoe UI",Arial', fontSmall = '600 28px "Segoe UI",Arial';
     const pad = 26;
-    const cv = document.createElement("canvas");
-    let c = cv.getContext("2d");
     // LABEL_NO_SRC_501 (the user, 30.11.2026: the small source brackets in the floating titles - "אפשר לראות את זה בכרטיסיה"): the title
     // carries no source; the card keeps all of them. ui_stripSrc takes only a source's bracket (a measure in brackets stays), and a title
     // that is nothing but a bracket stays whole.
-    const lt = ui_labelText(c, ui_stripSrc(text), font, fontSmall);
+    // LAZY_LABELS_486 (70-ui.js, lbl_lazy): measured now on a shared canvas; its own canvas is painted when the label is first drawn
+    const lt = ui_labelText(lbl_S().mctx, ui_stripSrc(text), font, fontSmall);
     const tw = Math.max(8, Math.ceil(lt.w));
-    cv.width = tw + pad * 2;
-    cv.height = 48 + pad * 2;
-    c = cv.getContext("2d");
-    if (l && l.box) {   // a rounded dark plate with a gold rim, so that the number reads on the stone of the altar
-      const r = 22, x0 = 6, y0 = 10, x1 = cv.width - 6, y1 = cv.height - 10;
-      c.beginPath();
-      c.moveTo(x0 + r, y0); c.lineTo(x1 - r, y0); c.quadraticCurveTo(x1, y0, x1, y0 + r); c.lineTo(x1, y1 - r); c.quadraticCurveTo(x1, y1, x1 - r, y1);
-      c.lineTo(x0 + r, y1); c.quadraticCurveTo(x0, y1, x0, y1 - r); c.lineTo(x0, y0 + r); c.quadraticCurveTo(x0, y0, x0 + r, y0); c.closePath();
-      c.fillStyle = typeof l.box === "string" ? l.box : "rgba(24,16,6,.86)";
-      c.fill();
-      // MEASURES_211: a plate may carry its own rim colour (l.rim) - the colour of the line it names (the altar's measures)
-      c.lineWidth = typeof l.rim === "string" ? 9 : 4;
-      c.strokeStyle = typeof l.rim === "string" ? l.rim : "rgba(243,220,154,.9)";
-      c.stroke();
-    }
-    lt.draw(c, cv.width - pad, cv.height / 2);
-    const tex = new CanvasTexture(cv);
-    tex.colorSpace = SRGBColorSpace;
-    tex.anisotropy = 4;
-    const spr = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthTest: !(l && l.onTop), depthWrite: false }));
+    const W = tw + pad * 2, H = 48 + pad * 2;
+    const paint = (c) => {
+      if (l && l.box) {   // a rounded dark plate with a gold rim, so that the number reads on the stone of the altar
+        const r = 22, x0 = 6, y0 = 10, x1 = W - 6, y1 = H - 10;
+        c.beginPath();
+        c.moveTo(x0 + r, y0); c.lineTo(x1 - r, y0); c.quadraticCurveTo(x1, y0, x1, y0 + r); c.lineTo(x1, y1 - r); c.quadraticCurveTo(x1, y1, x1 - r, y1);
+        c.lineTo(x0 + r, y1); c.quadraticCurveTo(x0, y1, x0, y1 - r); c.lineTo(x0, y0 + r); c.quadraticCurveTo(x0, y0, x0 + r, y0); c.closePath();
+        c.fillStyle = typeof l.box === "string" ? l.box : "rgba(24,16,6,.86)";
+        c.fill();
+        // MEASURES_211: a plate may carry its own rim colour (l.rim) - the colour of the line it names (the altar's measures)
+        c.lineWidth = typeof l.rim === "string" ? 9 : 4;
+        c.strokeStyle = typeof l.rim === "string" ? l.rim : "rgba(243,220,154,.9)";
+        c.stroke();
+      }
+      lt.draw(c, W - pad, H / 2);
+    };
+    const spr = new Sprite(new SpriteMaterial({ map: null, transparent: true, depthTest: !(l && l.onTop), depthWrite: false }));
+    lbl_lazy(spr, W, H, paint);
     //@@slot makeLabelSprite2-2
-    const hAmot = (size || 4) * cv.height / 48;
-    spr.scale.set(hAmot * cv.width / cv.height, hAmot, 1);
+    const hAmot = (size || 4) * H / 48;
+    spr.scale.set(hAmot * W / H, hAmot, 1);
     return spr;
   }
   // ===== 1.0.1-K: the load measurements. ent_load.loading is true until the overlay goes: the animation loop renders nothing meanwhile =====

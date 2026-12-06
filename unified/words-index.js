@@ -96,4 +96,9 @@
     for (var i = 0; i < P.length; i++) if (wordsFind(P[i], q)) n++;
     return n;
   };
+  // DEEP_PLACE_486: the score of the words of q in one title (0: not all of them) - the shell's match of a place's name (shell.html placeRank)
+  window.__tmWordsMatch = function (text, q) {
+    var w = wordsNorm(q), r = w ? wordsFind(wordsPrep(text), w) : null;
+    return r ? r.score : 0;
+  };
 })();

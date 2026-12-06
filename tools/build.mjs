@@ -43,6 +43,14 @@ const out = path.join(plugin, 'bundle.js');
 // 2.0.2: every code line ends with " //" (tools/safe-lines.mjs: the store's validator hangs on a line where a division follows "]"
 // and no other "/" comes after it), and the validator's own search is timed on the result (in a child process: a bad line never returns)
 const { safeLines } = await import('./safe-lines.mjs');
+// the minifier's options - of the bundle and of lib.js (LIB_SHARED_486: the same as tools/build-sheni.mjs's MINIFY, so that both houses'
+// lib.js come out the same)
+const LIB_MINIFY = {
+  compress: { passes: 2, keep_infinity: true, pure_getters: false, unsafe: false },
+  mangle: { keep_classnames: false, keep_fnames: false },
+  format: { comments: /@license|@preserve/i, ascii_only: false, max_line_len: 4000 },
+  sourceMap: false
+};
 const checkLines = () => {
   execFileSync('node', [path.join(root, 'tools', 'safe-lines.mjs'), '--check', out], { stdio: 'inherit', timeout: 120000 });
 };
@@ -52,12 +60,7 @@ if (noMin) {
   log('plugin/bundle.js written READABLE (--no-min): ' + code.length + ' chars');
 } else {
   const { minify } = await import('terser');
-  const res = await minify(code, {
-    compress: { passes: 2, keep_infinity: true, pure_getters: false, unsafe: false },
-    mangle: { keep_classnames: false, keep_fnames: false },
-    format: { comments: /@license|@preserve/i, ascii_only: false, max_line_len: 4000 },
-    sourceMap: false
-  });
+  const res = await minify(code, LIB_MINIFY);
   if (!res.code) throw new Error('terser produced no code');
   const safe = safeLines(res.code);
   fs.writeFileSync(out, safe.code, 'utf8');
@@ -65,6 +68,23 @@ if (noMin) {
   checkLines();
   log('plugin/bundle.js: ' + safe.added + ' line ends closed with // (safe-lines.mjs)');
   log('plugin/bundle.js minified: ' + code.length + ' -> ' + res.code.length + ' chars');
+}
+// 4b. LIB_SHARED_486: lib.js - three.js for both houses (tools/lib-split.mjs), minified with the bundle's options; tools/build-unified.mjs
+// keeps one copy of it at the plugin's root (the Second House's build writes the same file, byte for byte)
+{
+  const { libText } = await import('./lib-split.mjs');
+  const libOut = path.join(plugin, 'lib.js');
+  let lib = libText();
+  if (!noMin) {
+    const { minify } = await import('terser');
+    const r = await minify(lib, LIB_MINIFY);
+    if (!r.code) throw new Error('terser produced no code for lib.js');
+    lib = r.code;
+  }
+  fs.writeFileSync(libOut, safeLines(lib).code, 'utf8');
+  execFileSync('node', ['--check', libOut], { stdio: 'inherit' });
+  execFileSync('node', [path.join(root, 'tools', 'safe-lines.mjs'), '--check', libOut], { stdio: 'inherit', timeout: 120000 });
+  log('plugin/lib.js: ' + fs.statSync(libOut).size + ' bytes');
 }
 // 5. index.html
 const html = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');

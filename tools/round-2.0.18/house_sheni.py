@@ -19,6 +19,14 @@ html = open(os.path.join(R, 'unified-plugin', 'sheni', 'index.html'), encoding='
 tag = '\n<script src="../house-bridge.js"></script>'
 assert html.count(tag) == 1, 'the bridge line'
 html = html.replace(tag, '')
+# LIB_SHARED_486 (4.8.6): three.js is lib.js, loaded before bundle.js - the house's own folder holds it beside the bundle (./lib.js); in
+# the unified plugin it is at the root (../lib.js, written so by tools/build-unified.mjs). A page from before 4.8.6 has neither.
+lib_here, lib_root, bun = '<script src="./lib.js"></script>', '<script src="../lib.js"></script>', '<script src="./bundle.js"></script>'
+html = html.replace(lib_root, lib_here)
+if lib_here not in html:
+    assert html.count(bun) == 1, 'the bundle line'
+    html = html.replace(bun, lib_here + '\n' + bun)
+assert html.count(lib_here) == 1 and html.index(lib_here) < html.index(bun), 'lib.js once, before bundle.js'
 html, n = re.subn(r'<span id="version">v[\d.]+</span>', '<span id="version">v' + ver + '</span>', html)
 assert n == 1, 'the version in the bar'
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)

@@ -24,6 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { safeLines } from './safe-lines.mjs';
 import { houseText, verifyHouse } from './house-slots.mjs';
+import { houseLibPart, libText } from './lib-split.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SRC = path.join(root, 'sheni', 'src');
@@ -53,6 +54,12 @@ export function readParts(dir = SRC) {
     return { f, text };
   });
   if (own) verifyHouse('sheni', root);   // every file of shared/ and sheni/src/slots/ was read
+  // LIB_SHARED_486 (tools/lib-split.mjs): three.js is lib.js, one file for both houses; in place of 00-lib.js the bundle holds its first
+  // part (the IIFE's opening, the plugin's clock) and takes from lib.js the library's names its modules mention
+  if (own) {
+    const lib = parts.find((p) => p.f === '00-lib.js');
+    lib.text = houseLibPart(parts.filter((p) => p.f !== '00-lib.js' && p.f !== 'header.txt').map((p) => p.text).join(''), 'sheni');
+  }
   return parts;
 }
 export const joinParts = (parts) => parts.map((p) => p.text).join('') + TAIL;
@@ -136,6 +143,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // index.html and manifest.json (and bundle.js copied from `min`) - house_sheni.py, as in the chain of 3.0.0-3.0.6
     execFileSync('python3', ['-I', path.join(root, 'tools', 'round-2.0.18', 'house_sheni.py'), min, ver, path.resolve(opt('--house'))], { stdio: 'inherit' });
     execFileSync('node', [path.join(root, 'tools', 'safe-lines.mjs'), '--check', path.join(path.resolve(opt('--house')), 'bundle.js')], { stdio: 'inherit', timeout: 120000 });
+    // LIB_SHARED_486: lib.js beside it (the First House's build writes the same file, byte for byte; build-unified.mjs keeps one)
+    {
+      const r = await minify(libText(), MINIFY);
+      if (!r.code) throw new Error('terser produced no code for lib.js');
+      const libOut = path.join(path.resolve(opt('--house')), 'lib.js');
+      fs.writeFileSync(libOut, safeLines(r.code).code, 'utf8');
+      execFileSync('node', ['--check', libOut], { stdio: 'inherit' });
+      execFileSync('node', [path.join(root, 'tools', 'safe-lines.mjs'), '--check', libOut], { stdio: 'inherit', timeout: 120000 });
+      log('lib.js: ' + fs.statSync(libOut).size + ' bytes');
+    }
     log('the house folder: ' + path.resolve(opt('--house')) + ' (בית שני ' + ver + ')');
   }
   log('done in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');

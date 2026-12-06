@@ -336,24 +336,83 @@
       }
     };
   }
+  // LAZY_LABELS_486 (the user, 6.12.2026: "224. בצע"): A FLOATING LABEL'S PICTURE IS PAINTED WHEN THE LABEL IS FIRST DRAWN, AND LET GO WHEN
+  // IT IS NOT SEEN FOR A WHILE. Measured on 4.8.5: Beit Rishon made 360 label pictures while loading (about 108 MB on the graphics card),
+  // Beit Sheni 630 (about 220 MB), and about 40-50 of them are seen at once. Now a label carries one shared empty picture (1 x 1, clear - the
+  // same shader as a painted one) until its first frame in view (the sprite's onBeforeRender: three.js calls it only for a label in the
+  // view, near enough and with its layer on); its picture - the same canvas and the same painting as before - is made then, a few labels a
+  // frame at most (LBL.budget ms; the loop draws on, the rest come in the next frames), and is let go 30 s after the label was last drawn
+  // (a hidden house's labels too). The label's size is measured when it is made, on one shared canvas, so its scale is known from the start.
+  var LBL = null;
+  function lbl_S() {
+    if (LBL) return LBL;
+    LBL = { ph: null, mctx: null, live: new Set(), frame: -1, spent: 0, budget: 6, keep: 30000, made: 0, dropped: 0 };
+    const cv = document.createElement("canvas");
+    cv.width = 1;
+    cv.height = 1;
+    LBL.ph = new CanvasTexture(cv);
+    LBL.ph.colorSpace = SRGBColorSpace;
+    LBL.mctx = document.createElement("canvas").getContext("2d");
+    try { setInterval(lbl_sweep, 5000); } catch (_) {}
+    return LBL;
+  }
+  function lbl_sweep() {
+    if (!LBL) return;
+    const now = performance.now();
+    for (const st of LBL.live) if (now - st.seen > LBL.keep) st.drop();
+  }
+  // spr: a new label (its material without a picture); w, h: its canvas's size; paint(c): paints it on that canvas
+  function lbl_lazy(spr, w, h, paint) {
+    const S = lbl_S(), mat = spr.material, st = { tex: null, seen: 0, drop: null };
+    mat.map = S.ph;
+    const make = () => {
+      if (st.tex) return st.tex;
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = h;
+      paint(cv.getContext("2d"));
+      const tex = new CanvasTexture(cv);
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = 4;
+      st.tex = tex;
+      mat.map = tex;
+      S.live.add(st);
+      S.made++;
+      return tex;
+    };
+    st.drop = () => {
+      const t = st.tex;
+      if (!t) return;
+      st.tex = null;
+      S.live.delete(st);
+      S.dropped++;
+      if (mat.map === t) mat.map = S.ph;
+      t.dispose();
+    };
+    spr.userData.lblMake = make;   // (the tests: the picture now)
+    spr.onBeforeRender = (r) => {
+      st.seen = performance.now();
+      if (st.tex) return;
+      const f = r && r.info && r.info.render ? r.info.render.frame : -1;
+      if (f !== S.frame) { S.frame = f; S.spent = 0; }
+      if (S.spent >= S.budget) return;
+      const t0 = performance.now();
+      make();
+      S.spent += performance.now() - t0;
+    };
+    return spr;
+  }
   //@@slot UI_ARK_TXT
   function ui_makeLabelSprite(text, size) {
     const font = '600 48px "Segoe UI", Arial', fontSmall = '600 28px "Segoe UI", Arial';
     const pad = 26;
-    const cv = document.createElement("canvas");
-    let c = cv.getContext("2d");
-    const lt = ui_labelText(c, ui_stripSrc(text), font, fontSmall);
+    const lt = ui_labelText(lbl_S().mctx, ui_stripSrc(text), font, fontSmall);   // LAZY_LABELS_486: measured now, painted when first drawn
     const tw = Math.max(8, Math.ceil(lt.w));
-    cv.width = tw + pad * 2;
-    cv.height = 48 + pad * 2;
-    c = cv.getContext("2d");
-    lt.draw(c, cv.width - pad, cv.height / 2);
-    const tex = new CanvasTexture(cv);
-    tex.colorSpace = SRGBColorSpace;
-    tex.anisotropy = 4;
-    const spr = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
-    const hAmot = (size || 4) * cv.height / 48;
-    spr.scale.set(hAmot * cv.width / cv.height, hAmot, 1);
+    const W = tw + pad * 2, H = 48 + pad * 2;
+    const spr = new Sprite(new SpriteMaterial({ map: null, transparent: true, depthTest: true, depthWrite: false }));
+    lbl_lazy(spr, W, H, (c) => lt.draw(c, W - pad, H / 2));
+    const hAmot = (size || 4) * H / 48;
+    spr.scale.set(hAmot * W / H, hAmot, 1);
     return spr;
   }
   // UI_UNIFY_A2 (the user's decision 55/15): the Second Temple's source links in both houses - a bare "ch, m" after a named citation goes to
@@ -6349,6 +6408,58 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const goPlace = (t) => { const b = placeBtnByT[t]; if (!b) return false; const d = b.closest && b.closest("details"); if (d) d.open = true; b.click(); return true; };
         window.addEventListener("tm-place", (e) => { const t = e && e.detail; window.__tmPlace = null; if (t) setTimeout(() => goPlace(String(t)), 60); });
         if (window.__tmPlace) { const t = String(window.__tmPlace); window.__tmPlace = null; setTimeout(() => goPlace(t), 400); }
+        // DEEP_PLACE_486 (the user, 6.12.2026: "228. כן"): a place asked BY ITS NAME by another plugin (unified/shell.html, openPlace;
+        // house-bridge.js: the event "tm-place-find", or window.__tmPlaceFind when it came before this point). The name is looked for among
+        // the panel's places and views, compared without nikud, marks and punctuation and without the article ה of each word: first a
+        // title that is the name, then a title whose part before " — " is the name, then one that begins with it, then one that holds it
+        // as whole words, and last one that holds every word of it by the words search's own matcher (72-words.js wordsFind: the
+        // prefixes, the endings and the spellings with and without ו / י - "מנורה" finds "מנורת משה") - of the first kind found, the
+        // best match (a place before a view, then the shortest title); and when no title holds all its words, one that holds at least
+        // half of its words of three letters or more, the most of them first. Found: it opens as its own button opens it. Not found: when the
+        // other plugin named no house and the other house was not asked yet, the other house is asked (house-bridge.js
+        // window.__tmFindOther); otherwise the house's search section (72-words.js) shows the name's words in the house's sources.
+        const nrm = (s) => String(s == null ? "" : s).replace(/־/g, " ").replace(/[\u0591-\u05C7]/g, "").replace(/[׳״'"`]/g, "").replace(/[()\[\],.:;!?־–—-]+/g, " ")
+          .replace(/\s+/g, " ").trim().split(" ").map((w) => (w.length > 2 && w[0] === "ה" ? w.slice(1) : w)).join(" ");
+        const findPlace = (name) => {
+          const Q = nrm(name);
+          if (!Q) return null;
+          const cands = [];
+          for (const t of Object.keys(placeBtnByT)) cands.push({ t, b: placeBtnByT[t], view: 0 });
+          for (const v of ui_VIEWS) if (v && v.label && viewBtnByKey[v.key]) cands.push({ t: v.label, b: viewBtnByKey[v.key], view: 1 });
+          const W = typeof wordsFind === "function" && typeof wordsPrep === "function" && typeof wordsNorm === "function" ? wordsNorm(name) : "";
+          const WS = W ? W.split(" ").filter((w) => w.length >= 3) : [];   // the name's words of three letters or more (level 5)
+          let best = null;
+          for (const c of cands) {
+            const T = nrm(c.t), head = nrm(String(c.t).split(" — ")[0]);
+            let lvl = T === Q ? 0 : head === Q ? 1 : T.indexOf(Q + " ") === 0 ? 2 : (" " + T + " ").indexOf(" " + Q + " ") >= 0 ? 3 : 9, sc = 0;
+            if (lvl === 9 && W) {
+              const P = wordsPrep(c.t), r = wordsFind(P, W);
+              if (r) { lvl = 4; sc = r.score; }
+              else if (WS.length) {   // level 5: at least half of the name's longer words (a name with a word no title has: "ארון הברית")
+                let m = 0, s = 0;
+                for (const w of WS) { const x = wordsFind(P, w); if (x) { m++; s += x.score; } }
+                if (m && m * 2 >= WS.length) { lvl = 5; sc = m * 10 + s; }
+              }
+            }
+            if (lvl === 9) continue;
+            const k = [lvl, -sc, c.view, c.t.length];
+            let better = !best;
+            for (let i = 0; !better && i < k.length; i++) { if (k[i] !== best.k[i]) { better = k[i] < best.k[i]; break; } }
+            if (better) best = { c, k };
+          }
+          return best ? best.c : null;
+        };
+        const goFind = (name, other) => {
+          const c = findPlace(name);
+          if (c) { const d = c.b.closest && c.b.closest("details"); if (d) d.open = true; c.b.click(); return true; }
+          if (other && typeof window.__tmFindOther === "function") { window.__tmFindOther(String(name)); return false; }
+          try { window.dispatchEvent(new CustomEvent("tm-words", { detail: { q: String(name) } })); } catch (_) {}
+          return false;
+        };
+        ctx.shared.findPlace = (name) => { const c = findPlace(name); return c ? c.t : null; };   // (the tests)
+        const fromFind = (d) => (d && typeof d === "object" ? [String(d.name || ""), !!d.other] : [String(d || ""), false]);
+        window.addEventListener("tm-place-find", (e) => { const [t, o] = fromFind(e && e.detail); window.__tmPlaceFind = null; if (t) setTimeout(() => goFind(t, o), 60); });
+        if (window.__tmPlaceFind) { const [t, o] = fromFind(window.__tmPlaceFind); window.__tmPlaceFind = null; if (t) setTimeout(() => goFind(t, o), 400); }
       }
       ctx.ui = {
         topbarAdd,            // 1.1.0: (el, order, icon, label) - a button into the top bar (75-tour.js: the presentation button)
