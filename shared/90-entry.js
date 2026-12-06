@@ -2658,6 +2658,21 @@
     }
     return false;
   };
+  // ROOF_BACK_486 (the user's recording, 7.12.2026 00:20: "תראה מה קורה כשלוחצים על מתג שנפגש עם קיר/חומה" - from לשכת העץ, seen from
+  // just over the chambers' roofs, to לשכת בית האבן: the roofs came back at the click, right before the eye, and the picture was all
+  // stone until the flight had left them): is the eye within d amot of one of the pieces (their boxes, cached as camUnder's)
+  ctx.shared.camNear = (list, d) => {
+    if (!list || !list.length) return false;
+    if (!list.__boxes || list.__boxes.n !== list.length) {
+      const bs = [];
+      for (const o of list) { try { if (o) bs.push(new Box3().setFromObject(o)); } catch (_) {} }
+      bs.n = list.length;
+      list.__boxes = bs;
+    }
+    const p = camera.position;
+    for (const b of list.__boxes) if (!b.isEmpty() && b.distanceToPoint(p) < d) return true;
+    return false;
+  };
   ctx.shared.openFor = (id, ms) => {
     const b = (ctx.shared.modelButtons || []).find((x) => x && x.id === id);
     if (!b) return false;
@@ -2723,7 +2738,17 @@
         clearTimeout(T[id]);
         T[id] = 0;
         const b = (ctx.shared.modelButtons || []).find((x) => x && x.id === id);
-        try { if (b && b.get()) b.set(false); } catch (_) {}
+        // ROOF_BACK_486: a button that says the eye is next to its pieces (near()) puts them back only when the flight has taken the
+        // eye away from them (asked every half second, up to eight seconds); the next place may open them again meanwhile (openFor)
+        try {
+          if (b && b.get()) {
+            if (typeof b.near === "function" && b.near()) {
+              let n = 0;
+              const later = () => { T[id] = 0; try { if (!b.get()) return; if (++n < 16 && b.near()) { T[id] = setTimeout(later, 500); return; } b.set(false); } catch (_) {} };
+              T[id] = setTimeout(later, 500);
+            } else b.set(false);
+          }
+        } catch (_) {}
       }
     }
     const S = ctx.shared.__secT;

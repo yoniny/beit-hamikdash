@@ -13,13 +13,36 @@
     {
       const MB = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
       let on = false;
+      // EXEDRA_OPEN_486: the exedras' meshes (57-add208.js builds them after this module), gathered once at the first question
+      let EXM = null;
+      const exMeshes = () => {
+        if (EXM && EXM.length) return EXM;
+        EXM = [];
+        for (const nm of ["exedraRambam", "exedraBartenura"]) { const o = ctx2.root.getObjectByName(nm); if (o) o.traverse((q) => { if (q.isMesh) EXM.push(q); }); }
+        return EXM;
+      };
       MB.push({
         id: "crt-lishkot-roofs", label: "פתח את הלשכות", labelOn: "סגור את הלשכות", removal: true, maxDist: 500,
         title: "מסיר את גגות הלשכות, בית המוקד והשערים שסביב העזרה כדי לראות את פנים הלשכות. כלי צפייה בלבד.",
         anchor: () => (ctx2.camera && ctx2.camera.position.z < 0 ? [-18, 36.5, -67.5] : [2, 28.5, 67.5]),   // the dome of בית המוקד (north) or the roof of לשכת הפרוה (south)
         get: () => on,
-        set: (v) => { on = !!v; for (const m of ctx2.lishkotCut) m.visible = !on; },
-        under: () => !!(ctx2.shared.camUnder && ctx2.shared.camUnder(ctx2.lishkotCut))   // 1.9.2: not closed over the eye (the user's recording)
+        // EXEDRA_OPEN_486 (the user's recording, 7.12.2026 00:20, "תראה מה קורה כשלוחצים על מתג שנפגש עם קיר/חומה" - לשכת הגולה and
+        // לשכת העץ from above: the exedra's covering before the chambers stood between the eye and the room, fading in and out): with the
+        // roofs the exedras go too, and come back as they were - as the south's fronts (crt-south-front: "שלא יהיה מוסתר באכסדראות וכד'
+        // מבט נקי כמו בכל לשכה"); each button keeps its own note of what it found (lrVis / sfVis), so the two may overlap
+        set: (v) => {
+          v = !!v; const was = on; on = v;
+          for (const m of ctx2.lishkotCut) m.visible = !on;
+          if (was === on) return;
+          for (const nm of ["exedraRambam", "exedraBartenura"]) {
+            const o = ctx2.root.getObjectByName(nm); if (!o) continue;
+            if (on) { o.userData.lrVis = o.visible; o.visible = false; } else if (o.userData.lrVis !== undefined) { o.visible = o.userData.lrVis; delete o.userData.lrVis; }
+          }
+        },
+        // 1.9.2: not closed over the eye (the user's recording); EXEDRA_OPEN_486: nor over what the eye looks at under an exedra's covering
+        // (לשכת הגולה's well: the covering came back over it at the fifteenth second)
+        under: () => !!(ctx2.shared.camUnder && (ctx2.shared.camUnder(ctx2.lishkotCut) || ctx2.shared.camUnder(exMeshes()))),
+        near: () => !!(ctx2.shared.camNear && (ctx2.shared.camNear(ctx2.lishkotCut, 30) || ctx2.shared.camNear(exMeshes(), 30)))   // ROOF_BACK_486: back only when the eye has gone
       });
     }
     ctx2.root.add(g);
@@ -3820,6 +3843,7 @@
         title: "מסיר את הכתלים הצפוניים של לשכת המלח, של לשכת הפרוה ושל לשכת המדיחין, שמצד העזרה (ובמדיחין גם את הכותל המזרחי, שמצד המסיבה), ואת האכסדראות, כדי לראות את כל הלשכה. כלי צפייה בלבד; נסגר מעצמו.",
         anchor: () => null,
         get: () => on,
+        near: () => !!(ctx2.shared.camNear && ctx2.shared.camNear(SOUTH_FRONT, 30)),   // ROOF_BACK_486
         set: (v) => {   // (the user: "שלא יהיה מוסתר באכסדראות וכד' מבט נקי כמו בכל לשכה" - the exedras, before the rooms' fronts, go too, and come back as they were)
           v = !!v; if (v === on) return; on = v;
           for (const m of SOUTH_FRONT) m.visible = !on;

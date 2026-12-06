@@ -343,7 +343,8 @@
         anchor: () => null,
         get: () => on,
         set: (v) => { on = !!v; for (const m of ctx2.ulamOpenCut) m.visible = !(on || front || ctx2.shared.ulamCeiling.mode === "none"); if (ctx2.shared.__ulamTopMarks) ctx2.shared.__ulamTopMarks(on); },   // ULAMVIEW_211: the frames of the reading on the top
-        under: () => !!(ctx2.shared.camUnder && ctx2.shared.camUnder(ctx2.ulamOpenCut))   // 1.9.2
+        under: () => !!(ctx2.shared.camUnder && ctx2.shared.camUnder(ctx2.ulamOpenCut)),   // 1.9.2
+        near: () => !!(ctx2.shared.camNear && ctx2.shared.camNear(ctx2.ulamOpenCut, 30))   // ROOF_BACK_486: back only when the eye has gone
       });
       // 1.9.2 (the user: "הוסף מתג צף פתח את האולם כמו בבית ראשון (גם במיקום המתג)"; "דווקא בכפתור אני רוצה שהוא יציג את האולם במבט
       // ממורכז (כהשלמה לברירת מחדל שהיא מלמעלה)"): THE BUTTON "פתח את האולם", as the First Temple plugin's ui-ulam - on the ulam's front
