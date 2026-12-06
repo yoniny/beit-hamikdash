@@ -1,0 +1,2 @@
+# the store's packer leaves *.md out; this one file (two lines) is kept, to overwrite the older one of the same name
+!DEV_NOTES.md

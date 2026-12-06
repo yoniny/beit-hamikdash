@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בית המקדש</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    /* PALETTE_B_472 (the user, 1.12.2026 20:23: "הכל עובר לדוגמא ב" - warm dark stone-brown with gold, "like a museum hall in the
+       evening"): the plugin's own colours, the same in every theme of Otzaria - the two bars too (until 4.7.1 they took the theme's
+       colours, and the boxes were navy). The theme's typography still applies (applyTheme, below: its fonts and its reading size).
+       Otzaria's names (--color-*) hold the same palette: the store's design check asks for them, and a house's code that uses them
+       (90-entry.js: the demonstration's buttons in the top bar) gets the bar's colours. */
+    --tm-bar:#2f241a;--tm-bar-ink:#f0e4c8;--tm-bar-dim:#c4b28c;--tm-bar-line:#4a3a29;--tm-bar-btn:rgba(201,168,76,.14);
+    --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-bar-edge:rgba(201,168,76,.7);--tm-bar-knob:#5a4733;--tm-body:#1c150f;
+    --color-primary:var(--tm-bar-gold);--color-on-primary:var(--tm-bar-on-gold);
+    --color-surface-container-high:var(--tm-bar);--color-surface-container-highest:#3a2c1f;
+    --color-surface:var(--tm-body);--color-on-surface:var(--tm-bar-ink);--color-on-surface-variant:var(--tm-bar-dim);
+    --color-surface-container:#251c14;--color-outline:var(--tm-bar-line);
+    --color-primary-subtle:var(--tm-bar-btn);
+    --font-main:'Frank Ruhl Libre','David',serif;--font-ui:'Segoe UI',Arial,sans-serif;--font-size-base:18px;--line-height:1.5;
+    --radius-md:12px;--radius-lg:16px;--radius-pill:999px;
+    --topbar-h:56px;
+    /* the choice screen's own colours: an evening picture (palette ב), and what stands on it. They are variables, as the store's design
+       check asks (DESIGN_GUIDE.md: no literal colours in the rules; 11.11.2026 - the store refused the update because of them). */
+    --tm-night:#160f0a;--tm-title:#f8e6bc;--tm-gold:#f2d48a;
+    --tm-ink:#f0e4c8;--tm-ink-soft:#e0d0ae;--tm-ink-dim:#c4b28c;--tm-ink-note:#f0e4c8;
+    --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
+    --tm-shade-title:rgba(0,0,0,.8);--tm-shade-card:rgba(8,5,2,.5);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(8,5,2,.5);
+  }
+  @media(max-width:600px){:root{--topbar-h:44px}}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-main);font-size:var(--font-size-base);line-height:var(--line-height);direction:rtl}
+  html,body{background:var(--tm-body);color:var(--tm-bar-ink)}
+
+  /* the choice screen: its own bar (as the houses' bar), the picture of the house, two big buttons */
+  #home{position:fixed;inset:0;z-index:2;transition:opacity .25s}
+  #home.off{opacity:0;pointer-events:none}
+  header.topbar{
+    position:absolute;top:0;left:0;right:0;z-index:3;height:var(--topbar-h);
+    background:var(--tm-bar);border-bottom:1px solid var(--tm-bar-line);
+    box-shadow:0 1px 0 var(--tm-bar-btn);
+    padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-family:var(--font-ui);user-select:none
+  }
+  header.topbar .title{min-width:0;font-size:16px;font-weight:600;color:var(--tm-bar-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.topbar #version{font-size:12px;color:var(--tm-bar-dim);white-space:nowrap;opacity:.9}
+  #scene{position:absolute;top:var(--topbar-h);left:0;right:0;bottom:0;overflow:hidden;background:var(--tm-night)}
+  #scene > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #pick{
+    position:absolute;left:0;right:0;bottom:6%;z-index:2;
+    display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 16px
+  }
+  /* PICK_FIT_472 (the scan of 4.7.1: in a window of 800 x 600 with Otzaria's reading size 36 the heading "בית המקדש" rose under the top
+     bar - the block grows upward from its foot): its letters follow the reading size, but none is larger than a share of the window's
+     height (vh) - at the usual sizes nothing changes, in a short window with big letters the block fits under the bar */
+  #pick h1{
+    font-family:var(--font-main);font-weight:700;font-size:min(2.1rem,7vh);line-height:1.2;color:var(--tm-title);
+    text-shadow:0 2px 14px var(--tm-shade-title)
+  }
+  #pick .row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+  .house{
+    width:300px;max-width:42vw;min-height:116px;padding:18px 20px;border-radius:var(--radius-lg);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+    background:var(--tm-card);border:1.5px solid var(--color-primary);color:var(--tm-ink);
+    box-shadow:0 10px 30px var(--tm-shade-card);backdrop-filter:blur(3px);
+    font-family:var(--font-main);transition:background .15s,transform .15s,box-shadow .15s
+  }
+  .house:hover,.house:focus-visible{background:var(--tm-card-hover);transform:translateY(-2px);box-shadow:0 14px 34px var(--tm-shade-hover);outline:none}
+  .house .name{font-size:min(1.65rem,5.2vh);font-weight:700;color:var(--tm-gold);line-height:1.15}
+  .house .sub{font-size:min(1rem,3.4vh);color:var(--tm-ink-soft);line-height:1.35}
+  .house .back{font-family:var(--font-ui);font-size:min(0.78rem,2.6vh);color:var(--tm-ink-dim);opacity:0;transition:opacity .2s}
+  .house.visited .back{opacity:1}
+  #rights{margin:2px 0 0;padding:8px 18px;border-radius:var(--radius-lg);font-family:var(--font-main);font-size:min(1.12rem,3.6vh);line-height:1.4;color:var(--tm-ink);background:var(--tm-card);border:1.5px solid var(--color-primary);text-align:center;box-shadow:0 6px 20px var(--tm-shade-card)}
+  #rights b{font-size:min(1.45rem,4.6vh);font-weight:800;color:var(--tm-gold);margin-inline-end:6px}
+  @media(max-width:640px){#rights{font-size:min(.98rem,3.6vh)}#rights b{font-size:min(1.2rem,4.6vh)}}
+  #rights{cursor:pointer}
+  #rights:hover,#rights:focus-visible{background:var(--tm-card-hover);outline:none}
+  #lic{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-main);font-size:min(0.95rem,3.2vh,4vw);line-height:1.65}
+  #lic[hidden]{display:none}
+  /* BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the switch of the VR and, in the one-file
+     HTML, the update check stand in this bar, at its left beside "מה חדש" and the version - always in sight (until 4.7.1: in the bar at
+     the foot of the screen). The bar keeps one line of a fixed size, as the houses' bar (DESIGN_GUIDE.md: px only in a top bar's
+     selector): Otzaria's reading size does not grow it (the button "מה חדש" grows with it up to 15 px). A narrower window gets shorter
+     labels, then signs only (their full names stay in their titles). */
+  header.topbar .tb-l{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  header.topbar .tb-l .grp{display:flex;align-items:center}
+  header.topbar .tb-l .grp[hidden]{display:none}
+  header.topbar #news-btn{font-family:var(--font-ui);font-size:min(0.82rem,15px);font-weight:600;padding:4px 14px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
+  header.topbar #news-btn:hover,header.topbar #news-btn:focus-visible{filter:brightness(1.12);outline:none}
+  header.topbar .ls,header.topbar .lm{display:none}
+  /* the two are pills, as the houses' bar buttons (index.html header.topbar .tm-topbtn) */
+  header.topbar label.sw,header.topbar #tm-upd{
+    display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
+    background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);
+    font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s
+  }
+  header.topbar label.sw{position:relative;padding:0 12px 0 10px}
+  header.topbar label.sw:hover{background:var(--tm-card-hover)}
+  header.topbar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  header.topbar label.sw .knob{position:relative;flex:0 0 auto;width:30px;height:17px;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
+  header.topbar label.sw .knob::after{content:"";position:absolute;top:2.5px;inset-inline-start:2.5px;width:12px;height:12px;border-radius:50%;
+    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
+  header.topbar label.sw input:checked + .knob{background:var(--color-primary)}
+  header.topbar label.sw input:checked + .knob::after{inset-inline-start:15.5px;background:var(--color-on-primary)}
+  header.topbar label.sw input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
+  header.topbar label.sw small{font-size:11px;font-weight:400;color:var(--tm-bar-dim)}
+  header.topbar label.sw.na{cursor:default;opacity:0.55}
+  header.topbar label.sw.na:hover{background:var(--tm-bar-btn)}
+  header.topbar #tm-upd:hover,header.topbar #tm-upd:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
+  header.topbar #tm-upd[disabled]{opacity:0.6;cursor:default}
+  header.topbar #tm-upd svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  /* the update check's answer (unified/update-check.js): a small window under the bar, at its left end - the bar keeps its one line */
+  header.topbar #tm-upd-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:max-content;max-width:min(30em,calc(100vw - 16px));
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 14px 10px 40px;box-sizing:border-box;
+    background:var(--tm-card-note);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
+    color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default;user-select:text}
+  header.topbar #tm-upd-pop[hidden]{display:none}
+  header.topbar #tm-upd-pop .out a{color:var(--tm-gold)}
+  header.topbar #tm-upd-pop .x{position:absolute;top:7px;left:9px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--color-primary);
+    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:11px var(--font-ui);line-height:1;cursor:pointer}
+  header.topbar #tm-upd-pop .x:hover,header.topbar #tm-upd-pop .x:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
+  header.topbar #tm-upd-get{height:28px;padding:0 14px;border-radius:var(--radius-pill);border:0;background:var(--color-primary);color:var(--color-on-primary);
+    font:600 12.5px var(--font-ui);cursor:pointer;white-space:nowrap}
+  header.topbar #tm-upd-get:hover,header.topbar #tm-upd-get:focus-visible{filter:brightness(1.12);outline:none}
+  header.topbar #tm-upd-get[disabled]{opacity:0.6;cursor:default}
+  @media(max-width:900px){header.topbar label.sw .lf{display:none}header.topbar label.sw .lm{display:inline}}
+  @media(max-width:720px){header.topbar label.sw small{display:none}header.topbar #tm-upd .lbl{display:none}header.topbar #tm-upd{padding:0 9px}}
+  @media(max-width:600px){
+    header.topbar{padding:0 10px;gap:8px}
+    header.topbar .title{font-size:14px}
+    header.topbar .tb-l{gap:7px}
+    header.topbar #news-btn{padding:4px 11px}
+    header.topbar #news-btn .lf{display:none}
+    header.topbar #news-btn .ls{display:inline}
+    header.topbar label.sw,header.topbar #tm-upd{height:30px}
+  }
+  #news{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-ui);font-size:min(0.9rem,3.1vh,3.9vw);line-height:1.6}
+  #news[hidden]{display:none}
+  #news > h2{flex:0 0 auto;font-family:var(--font-main);font-size:1.55em;line-height:1.3;color:var(--tm-gold);margin:0 0 8px}
+  #news .body{flex:1 1 auto;min-height:0;overflow:auto;padding-inline-end:6px}
+  #news .big{font-family:var(--font-main);font-size:1.6em;font-weight:800;color:var(--tm-gold);text-align:center;border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);padding:8px 12px;margin:2px 0 12px}
+  #news h3{font-family:var(--font-main);font-size:1.2em;color:var(--tm-gold);margin:14px 0 6px}
+  #news ul{list-style:disc;padding-inline-start:20px;margin:0 0 6px}
+  #news ul ul{list-style:circle;margin:4px 0 2px}
+  #news li{margin:0 0 5px}
+  #news b{color:var(--tm-gold)}
+  #news .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+  #news .foot span{font-size:0.85em;color:var(--tm-ink-dim)}
+  #news .foot button{font-family:var(--font-ui);font-size:0.95em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
+  #lic .body{flex:1 1 auto;min-height:0;overflow:auto;padding-inline-end:6px}
+  #lic h2{font-size:1.5em;line-height:1.3;color:var(--tm-gold);margin:4px 0 10px}
+  #lic h3{font-size:1.15em;color:var(--tm-gold);margin:14px 0 6px}
+  #lic p{margin:0 0 8px}
+  #lic ol{margin:0 0 8px;padding-inline-start:22px}
+  #lic li{margin:0 0 4px}
+  #lic hr{border:0;border-top:1px solid var(--color-primary);opacity:.5;margin:14px 0}
+  #lic b{color:var(--tm-gold)}
+  #lic .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-family:var(--font-ui)}
+  #lic .foot span{font-size:0.8em;color:var(--tm-ink-dim)}
+  #lic button{font-family:var(--font-ui);font-size:0.9em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
+  #lic button:hover,#lic button:focus-visible{filter:brightness(1.12);outline:none}
+  @media(max-width:640px){
+    #pick h1{font-size:min(1.6rem,7vh)}
+    #pick .row{flex-direction:column;align-items:center;gap:12px}
+    .house{width:min(320px,86vw);max-width:none;min-height:92px;padding:12px 16px}
+    .house .name{font-size:min(1.35rem,5.2vh)}
+  }
+  @media(max-height:520px){#pick{bottom:3%;gap:10px}#pick h1{font-size:min(1.4rem,7vh)}.house{min-height:80px;padding:10px 14px}}
+
+  /* 2.0.2: the one-time note about the unified plugin (the user: "במסך הבחירה באופן חד פעמי! הסבר על האיחוד של התוסף").
+     Its text follows the reader's font size (--font-size-base: Otzaria hands 16-36, 25 by default; DESIGN_GUIDE.md), but never grows
+     beyond what the window can hold (the vh and vw limits); everything inside is in em of that size, the width too, so the lines break
+     in the same places at every size. The list scrolls inside if it still does not fit, and the button stays in sight. */
+  #uni-note{
+    position:absolute;z-index:5;top:18px;left:50%;transform:translateX(-50%);width:min(47em,calc(100% - 28px));
+    max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;
+    background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);
+    box-shadow:0 14px 40px var(--tm-shade-note);padding:16px 20px 14px;color:var(--tm-ink-note);font-family:var(--font-ui);
+    font-size:min(0.8rem,3vh,3.8vw);line-height:1.6
+  }
+  #uni-note[hidden]{display:none}
+  #uni-note h2{flex:0 0 auto;font-family:var(--font-main);font-size:1.55em;line-height:1.3;color:var(--tm-gold);margin-bottom:8px}
+  #uni-note ul{flex:1 1 auto;min-height:0;overflow:auto;list-style:disc;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+  #uni-note li{flex:0 0 auto}
+  #uni-note b{color:var(--tm-gold)}
+  #uni-note .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+  #uni-note .foot span{font-size:0.87em;color:var(--tm-ink-dim)}
+  #uni-note button{
+    font-family:var(--font-ui);font-size:0.97em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;
+    background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap
+  }
+  #uni-note button:hover,#uni-note button:focus-visible{filter:brightness(1.12);outline:none}
+  @media(max-width:640px){#uni-note{top:8px;max-height:calc(100% - 16px);padding:12px 14px;font-size:min(0.75rem,3vh,3.8vw)}#uni-note h2{font-size:1.45em}}
+  /* a short message at the bottom of the choice screen (the search field's button pressed with no words) */
+  #uni-msg{position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(560px,calc(100% - 28px));
+    background:var(--tm-card-msg);border:1px solid var(--color-primary);border-radius:var(--radius-md);padding:8px 14px;
+    color:var(--tm-ink-note);font-family:var(--font-ui);font-size:min(0.75rem,3vh,3.8vw);line-height:1.5;text-align:center}
+  #uni-msg[hidden]{display:none}
+
+  /* 2.0.18 (the user, 17.11.2026: "כל הוספ[ות] כפתורים... שקיימים כבר תן למשתמש אפשרות לביטול שלהם מתוך התוסף. מקום השליטה יהיה במסך
+     הבחירה סרגל קשיח משלו... במקום זה יהיה גם כפתור בדיקת העדכונים ולא כמו שהוא עכשיו בתוך התפריט"; "אני מתכוון להגדרות בתוך
+     אוצריא, כמו הוספת פקדים"; "בהגדרות יש 'כפתורים באוצריא' — אפשר להסתיר כל כפתור שהתוסף מוסיף לאוצריא בנפרד, בלי לבטל הרשאה"):
+     THE CHOICE SCREEN'S OWN BAR, at its foot. In Otzaria - "כפתורים באוצריא": a switch for each button the plugin puts into
+     Otzaria (the switch writes the plugin's storage; the button's `when` in the manifest reads it, and Otzaria hides or shows it at once,
+     the plugin open or not - no permission is touched). In the one-file HTML - "בדיקת עדכונים" (unified/update-check.js; until 2.0.17 at
+     the end of each house's menu). Elsewhere (the plugin's page in a browser) - no bar. */
+  :root{--uni-bar-h:2.05rem}   /* BAR_NARROW_460 (the user 26.11.2026: "תצר קצת את הסרגל - לא נשאר מקום לסרגל הבחירה"): was 2.9rem */
+  /* BAR_TOP_472: the VR's switch and the update check went up to the top bar; this bar holds "כפתורים באוצריא" (in Otzaria only), and
+     hides where it is empty (the script below) */
+  #uni-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;min-height:var(--uni-bar-h);
+    background:var(--tm-bar);border-top:1px solid var(--tm-bar-line);box-shadow:0 -1px 0 var(--tm-bar-btn);
+    color:var(--tm-bar-ink);font-family:var(--font-ui);font-size:min(0.64rem,2.1vh,2.7vw);line-height:1.25;
+    display:flex;align-items:center;justify-content:center;gap:0.5em 1.4em;flex-wrap:wrap;padding:0.18em 0.8em;user-select:none}
+  #uni-bar[hidden],#uni-bar .grp[hidden]{display:none}
+  #uni-bar .grp{display:flex;align-items:center;gap:0.4em 1.2em;flex-wrap:wrap;justify-content:center}
+  #uni-bar .lbl{font-weight:600;color:var(--tm-bar-dim)}
+  #uni-bar label.sw{position:relative;display:inline-flex;align-items:center;gap:0.5em;cursor:pointer}
+  #uni-bar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  #uni-bar .knob{position:relative;flex:0 0 auto;width:2.3em;height:1.25em;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
+  #uni-bar .knob::after{content:"";position:absolute;top:0.17em;inset-inline-start:0.17em;width:0.91em;height:0.91em;border-radius:50%;
+    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
+  #uni-bar input:checked + .knob{background:var(--color-primary)}
+  #uni-bar input:checked + .knob::after{inset-inline-start:1.22em;background:var(--color-on-primary)}
+  #uni-bar input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
+  #uni-bar label.sw.na{cursor:default;opacity:0.55}
+  #uni-bar small{font-size:0.9em;color:var(--tm-bar-dim)}
+  html.uni-bar-on #pick{bottom:calc(6% + var(--uni-bar-h))}
+  html.uni-bar-on #uni-msg{bottom:calc(14px + var(--uni-bar-h))}
+  html.uni-bar-on #uni-note{max-height:calc(100% - 36px - var(--uni-bar-h))}
+  /* a small window with a big reading font: the title of the screen is in the bar above it, the houses come down */
+  @media(max-width:640px) and (max-height:700px){html.uni-bar-on #pick{bottom:calc(2% + var(--uni-bar-h))}html.uni-bar-on #pick h1{display:none}}
+
+  /* the houses: each in its own frame, both kept alive while the plugin is open */
+  iframe.house-frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;z-index:1;
+    background:var(--tm-body);visibility:hidden;opacity:0;transition:opacity .25s}
+  iframe.house-frame.on{visibility:visible;opacity:1;z-index:4}
+</style>
+<script>
+// the theme before the first paint (the same cache the houses use), then the real one from plugin.boot / theme.changed
+// PALETTE_B_472 (the user, 1.12.2026: "הכל עובר לדוגמא ב"): of the theme only its typography is applied - the fonts and the reading size;
+// the colours are the plugin's own (palette ב, :root above), the same in every theme of Otzaria
+(function(){
+  var KEY='tm-theme-v1';
+  function applyTheme(theme){
+    if(!theme||typeof theme!=='object')return false;
+    var r=document.documentElement;
+    if(theme.typography){
+      var t=theme.typography;
+      if(t.fontFamily)r.style.setProperty('--font-main','\''+t.fontFamily+'\',\'David\',serif');
+      if(t.uiFontFamily)r.style.setProperty('--font-ui','\''+t.uiFontFamily+'\',\'Segoe UI\',Arial,sans-serif');
+      if(t.fontSize)r.style.setProperty('--font-size-base',t.fontSize+'px');
+    }
+    return true;
+  }
+  try{var c=localStorage.getItem(KEY);if(c)applyTheme(JSON.parse(c))}catch(_){}
+  window.__tmApplyTheme=applyTheme;
+})();
+</script>
+</head>
+<body>
+<div id="home">
+  <header class="topbar"><div class="title">בית המקדש</div><div class="tb-l">
+    <div class="grp" id="uni-bar-vr" hidden>
+      <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בסרגל הכלים שבתחתית כל בית הכפתור ״משקפת״. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr" aria-label="מציאות מדומה — VR (ניסיוני)"><span class="knob" aria-hidden="true"></span><span><span class="lf">מציאות מדומה — VR</span><span class="lm">VR</span> <small>(ניסיוני)</small></span></label>
+    </div>
+    <div class="grp" id="uni-bar-web" hidden></div>
+    <button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news"><span class="lf">מה חדש בגרסה __PLUGIN_VERSION__</span><span class="ls">מה חדש</span></button><span id="version">v__PLUGIN_VERSION__</span>
+  </div></header>
+  <div id="scene">
+__BACKGROUND_SVG__
+    <div id="uni-note" role="dialog" aria-labelledby="uni-note-t" hidden>
+      <h2 id="uni-note-t">התוסף אוחד: שני בתי המקדש בתוסף אחד</h2>
+      <ul>
+        <li><b>בית ראשון ובית שני — בתוסף אחד.</b> בוחרים בית במסך הזה. בסרגל העליון של כל בית יש כפתור מעבר לבית האחר וכפתור חזרה למסך הזה, וכל בית נשאר במקום שבו עזבתם.</li>
+        <li><b>חיפוש לפי מילים</b> — בסוף התפריט של כל בית: כותבים מילה מן הפסוק (מלכים א, דברי הימים ב) או מן המשנה ומן הרמב״ם (מידות, הלכות בית הבחירה), ומגיעים אל מקומה במודל.</li>
+        <li class="otz"><b>כפתור בחיפוש של אוצריא</b> — כותבים מילה בשדה החיפוש של אוצריא, לוחצים על כפתור ״בית המקדש״ שבתוך השדה, והתוסף נפתח במקומות שהמילה מדברת בהם.</li>
+        <li class="otz"><b>כפתור בעוד ספרים</b> — לא רק במלכים, בדברי הימים, במידות וברמב״ם: גם במפרשיהם, ביומא, בזבחים, במנחות, בתמיד ובעשרות ספרים נוספים. הכפתור פותח את הבית במקום שהשורה שלפניכם מקושרת אליו.</li>
+        <li>שאר החידושים — בחלון <b>״מה חדש״</b> שנפתח בכל בית.</li>
+      </ul>
+      <div class="foot"><span>ההודעה הזאת מוצגת פעם אחת.</span><button type="button" id="uni-note-ok">הבנתי</button></div>
+    </div>
+    <div id="news" role="dialog" aria-modal="true" aria-label="מה חדש בגרסה __PLUGIN_VERSION__" hidden>
+      <h2>מה חדש בגרסה __PLUGIN_VERSION__</h2>
+      <div class="body">__UNIFIED_NEWS_HTML__</div>
+      <div class="foot"><span>אפשר לפתוח שוב בכפתור ״מה חדש״ שבסרגל העליון.</span><button type="button" id="news-close">סגירה</button></div>
+    </div>
+    <div id="lic" role="dialog" aria-modal="true" aria-label="רישיון ותנאי שימוש" hidden>
+      <div class="body">__LICENSE_HTML__</div>
+      <div class="foot"><span>הרישיון המלא נמצא גם במאגר: github.com/yoniny/beit-rishon</span><button type="button" id="lic-close">סגירה</button></div>
+    </div>
+    <div id="uni-msg" role="status" hidden></div>
+    <div id="pick">
+      <h1>בית המקדש</h1>
+      <div class="row">
+        <button type="button" class="house" id="pick-rishon" data-house="rishon">
+          <span class="name">בית ראשון</span>
+          <span class="sub">כפירוש רש״י על ספר מלכים</span>
+          <span class="back">חוזר למקום שבו עזבת</span>
+        </button>
+        <button type="button" class="house" id="pick-sheni" data-house="sheni">
+          <span class="name">בית שני</span>
+          <span class="sub">לפי מסכת מידות והרמב״ם</span>
+          <span class="back">חוזר למקום שבו עזבת</span>
+        </button>
+      </div>
+      <button type="button" id="rights" aria-haspopup="dialog" aria-controls="lic" title="פתיחת הרישיון"><b>כל הזכויות שמורות.</b> אין לשנות את התוסף. לפרטים: לחץ</button>
+    </div>
+  </div>
+  <footer id="uni-bar" hidden>
+    <div class="grp" id="uni-bar-otz" hidden>
+      <span class="lbl">כפתורים באוצריא:</span>
+      <label class="sw" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="knob" aria-hidden="true"></span><span>בסרגל הספר</span></label>
+      <label class="sw na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש <small>(מאוצריא 0.9.99)</small></span></label>
+    </div>
+  </footer>
+</div>
+<!--__HOUSE_SOURCES__-->
+<script>/*__WORDS_INDEX__*/</script>
+<script>
+(function () {
+  "use strict";
+  // ---------- configuration (written by tools/build-unified.mjs) ----------
+  var CFG = /*__CONFIG__*/{
+    standalone: false,
+    houses: {
+      rishon: { name: "בית ראשון", version: "0.0.0", page: "rishon/index.html", items: ["open-beit-rishon"], books: [10, 39], base: [{ id: 10, t: "מלכים א", w: [[186, 377]] }, { id: 39, t: "דברי הימים ב", w: [[39, 198]] }] },
+      sheni:  { name: "בית שני",   version: "0.0.0", page: "sheni/index.html",  items: ["open-beit-sheni"],  books: [89, 337], base: [{ id: 89, t: "משנה מדות", w: [[2, 39]] }, { id: 337, t: "משנה תורה, הלכות בית הבחירה", w: [[3, 146]] }] }
+    },
+    common: {}
+  }/*__END_CONFIG__*/;
+  var HOUSES = ["rishon", "sheni"];
+  var OTZ = typeof window.Otzaria !== "undefined" && !!window.Otzaria && typeof window.Otzaria.on === "function";
+  var ROUTED = { "reader.toolbar_item_clicked": 1, "plugin.page_opened": 1 };
+
+  var home = document.getElementById("home");
+  var frames = {};            // house -> iframe
+  var current = "home";
+  var subs = { rishon: {}, sheni: {} };    // house -> {event: true}
+  var queued = { rishon: [], sheni: [] };  // routed events waiting for the house to subscribe
+  var boot = null;
+  var noteMaybe = null;       // 2.0.2: the one-time note's "show if not seen yet" (set below)
+
+  function send(h, msg) {
+    var f = frames[h];
+    if (!f || !f.contentWindow) return;
+    try { f.contentWindow.postMessage(msg, "*"); }
+    catch (_) {
+      try { f.contentWindow.postMessage(JSON.parse(JSON.stringify(msg)), "*"); } catch (__) {}
+    }
+  }
+  // plugin.boot as the house expects it: its own version (the "what's new" window and the version in its bar)
+  function bootFor(h) {
+    if (!boot) return null;
+    var p;
+    try { p = JSON.parse(JSON.stringify(boot)); } catch (_) { p = {}; for (var k in boot) p[k] = boot[k]; }
+    p.plugin = p.plugin || {};
+    p.plugin.version = CFG.houses[h].version;
+    p.plugin.unifiedVersion = boot.plugin && boot.plugin.version;
+    return p;
+  }
+  function deliver(h, evt, payload) {
+    if (subs[h][evt]) send(h, { tm: "event", evt: evt, payload: evt === "plugin.boot" ? bootFor(h) : payload });
+  }
+
+  // ---------- which house an event of a book belongs to ----------
+  // 2.0.4: ONE button in the books, "פתח בתוסף בית המקדש" (the user, 11.11.2026: "אם יש ספרים הנמצאים בשתי הבתים תאחד ותסיר
+  // כפתורים"): two toolbar items of one title on two disjoint lists of books (Otzaria's limit is 77 books an item), so the item
+  // says nothing about the house. The house is chosen by the BOOK: each house's own books (CFG.houses[h].books), and in a book of
+  // both houses (CFG.common) by the links of the line being read - the house whose base books are linked nearest to the line; no
+  // link near it -> the house written for the book. The event goes on to the house with ITS item's id (a house knows its button).
+  var ALL_ITEMS = [];
+  HOUSES.forEach(function (h) { ALL_ITEMS = ALL_ITEMS.concat(CFG.houses[h].items || []); });
+  function num(x) { return typeof x === "number" && isFinite(x) ? x : typeof x === "string" && /^\d+$/.test(x) ? +x : null; }
+  function normT(t) { return String(t == null ? "" : t).replace(/[֑-ׇ]/g, "").replace(/[׳״'"`]/g, "").replace(/\s+/g, " ").trim(); }
+  // the reading position of an event (or of its param): the item, the book's id and title, the line
+  function readingOf(d) {
+    var r = { item: null, id: null, title: "", index: null }, cands = [d];
+    if (d && typeof d === "object" && d.param && typeof d.param === "object") cands.push(d.param);
+    for (var i = 0; i < cands.length; i++) {
+      var o = cands[i];
+      if (!o || typeof o !== "object") continue;
+      var it = o.itemId || o.toolbarItemId || o.id;
+      if (r.item == null && typeof it === "string" && ALL_ITEMS.indexOf(it) >= 0) r.item = it;
+      var uid = /^id:(\d+)$/.exec(String(o.currentBookUid || o.bookUid || ""));
+      if (r.id == null && uid) r.id = +uid[1];
+      var keys = ["currentId", "currentBookId", "bookId", "currentBook", "book"];
+      for (var k = 0; k < keys.length && r.id == null; k++) {
+        var v = o[keys[k]];
+        if (v && typeof v === "object") v = v.id;
+        r.id = num(v);
+      }
+      var tk = ["currentBook", "currentBookId", "bookId", "title"];
+      for (var t = 0; t < tk.length && !r.title; t++) {
+        var s = o[tk[t]];
+        if (typeof s === "string" && s && !/^(?:id:)?\d+$/.test(s)) r.title = s;
+      }
+      var ik = ["currentIndex", "index", "lineIndex"];
+      for (var x = 0; x < ik.length && r.index == null; x++) r.index = num(o[ik[x]]);
+    }
+    return r;
+  }
+  function houseOfBook(id) {
+    if (id == null) return null;
+    for (var j = 0; j < HOUSES.length; j++) if ((CFG.houses[HOUSES[j]].books || []).indexOf(id) >= 0) return HOUSES[j];
+    return null;
+  }
+  function linksOf(r) { return r && r.success !== false && r.data && Array.isArray(r.data.links) ? r.data.links : []; }
+  function inLines(b, line) { for (var i = 0; i < b.w.length; i++) if (line >= b.w[i][0] && line <= b.w[i][1]) return true; return false; }
+  // a book of both houses: the house whose base books are linked nearest to the line (the distances as in the houses' own search,
+  // 72-words.js: first the links going out of the lines around it; then, for a book that is only linked TO, the base books' links
+  // into it) - null when no link is within thirty lines, or the two are as near
+  function houseByLinks(rd) {
+    var NEAR = 30, i = rd.index, best = { rishon: Infinity, sheni: Infinity }, titles = [], owner = {};
+    HOUSES.forEach(function (h) { (CFG.houses[h].base || []).forEach(function (b) { titles.push(b.t); owner[normT(b.t)] = { h: h, b: b }; }); });
+    var ask = function (params) {
+      try { return Promise.resolve(window.Otzaria.call("library.getLinks", params)).catch(function () { return null; }); }
+      catch (_) { return Promise.resolve(null); }
+    };
+    var verdict = function () {
+      var r = best.rishon, s = best.sheni;
+      return Math.min(r, s) > NEAR || r === s ? null : r < s ? "rishon" : "sheni";
+    };
+    return ask({ bookUid: "id:" + rd.id, startLine: Math.max(0, i - NEAR), endLine: i + NEAR, targetTitles: titles }).then(function (r1) {
+      linksOf(r1).forEach(function (L) {
+        var o = owner[normT(L.targetTitle)], src = +L.sourceLine;
+        if (!o || !inLines(o.b, +L.targetLine)) return;
+        var d = src >= i ? src - i : (i - src) * 1.5 + 0.5;
+        if (d < best[o.h]) best[o.h] = d;
+      });
+      if (Math.min(best.rishon, best.sheni) <= 3 || !rd.title) return verdict();
+      var jobs = [];
+      HOUSES.forEach(function (h) {
+        (CFG.houses[h].base || []).forEach(function (b) {
+          b.w.forEach(function (w) {
+            jobs.push(ask({ bookUid: "id:" + b.id, startLine: w[0], endLine: w[1], targetTitles: [rd.title] }).then(function (r2) {
+              linksOf(r2).forEach(function (L) {
+                var tl = +L.targetLine, te = L.targetLineEnd != null ? +L.targetLineEnd : tl;
+                var d = i >= tl && i <= te ? 0 : tl <= i ? i - te : (tl - i) * 1.5 + 0.5;
+                if (d < best[h]) best[h] = d;
+              });
+            }));
+          });
+        });
+      });
+      return Promise.all(jobs).then(verdict);
+    });
+  }
+  var decided = {};   // "book:line" -> { at, p }: one click is told twice (the toolbar's event and plugin.page_opened) - one answer for both
+  function routeOf(evt, d) {   // -> a promise of the house (or of null: stay where we are)
+    var rd = readingOf(d);
+    var own = houseOfBook(rd.id);
+    if (own) return Promise.resolve(own);
+    var pref = rd.id != null && CFG.common ? CFG.common[rd.id] : null;
+    if (pref && CFG.houses[pref]) {
+      var key = rd.id + ":" + rd.index, now = Date.now(), c = decided[key];
+      if (c && now - c.at < 4000) return c.p;
+      var p = !OTZ || rd.index == null ? Promise.resolve(pref) : Promise.race([
+        houseByLinks(rd),
+        new Promise(function (res) { setTimeout(function () { res(null); }, 3500); })
+      ]).then(function (h) { return h || pref; }, function () { return pref; });
+      decided[key] = { at: now, p: p };
+      return p;
+    }
+    if (rd.item) {   // a book the lists do not hold (an older manifest's): the item's own house, as until 2.0.3
+      for (var j = 0; j < HOUSES.length; j++) if (CFG.houses[HOUSES[j]].items.indexOf(rd.item) >= 0) return Promise.resolve(HOUSES[j]);
+    }
+    return Promise.resolve(current === "home" ? null : current);
+  }
+  // the event as the house expects it: with its own button's id
+  function retarget(p, h) {
+    var q;
+    try { q = JSON.parse(JSON.stringify(p)); } catch (_) { return p; }
+    var own = CFG.houses[h].items[0];
+    [q, q && q.param].forEach(function (o) {
+      if (!o || typeof o !== "object") return;
+      ["itemId", "toolbarItemId"].forEach(function (k) { if (typeof o[k] === "string" && ALL_ITEMS.indexOf(o[k]) >= 0) o[k] = own; });
+    });
+    return q;
+  }
+  function toHouse(h, evt, p) {
+    var q = retarget(p, h);
+    show(h);
+    if (subs[h][evt]) deliver(h, evt, q);
+    else { queued[h].push([evt, q]); if (queued[h].length > 4) queued[h].shift(); }
+  }
+
+  // ---------- the real SDK (the top frame only) ----------
+  var hooked = {};
+  function hook(evt) {
+    if (!OTZ || hooked[evt]) return;
+    hooked[evt] = true;
+    window.Otzaria.on(evt, function (p) {
+      if (evt === "plugin.boot") {
+        boot = p;
+        try { if (p && p.theme && window.__tmApplyTheme(p.theme)) {} } catch (_) {}
+        HOUSES.forEach(function (h) { deliver(h, evt); });
+        return;
+      }
+      if (evt === "theme.changed") { try { window.__tmApplyTheme(p); } catch (_) {} }
+      if (ROUTED[evt]) {
+        routeOf(evt, p).then(function (h) { if (h) toHouse(h, evt, p); });
+        return;
+      }
+      HOUSES.forEach(function (h) { deliver(h, evt, p); });
+    });
+  }
+  ["plugin.boot", "theme.changed", "reader.toolbar_item_clicked", "plugin.page_opened"].forEach(hook);
+
+  // ---------- 2.0.2: the plugin's button inside Otzaria's search field (manifest: startup.searchFieldActions) ----------
+  // The user: "גם הוספת כפתור בשורת החיפוש" / "אני רוצה גם חיפוש בתוך אוצריא". A click on the button opens this page (the plugin has no
+  // background app) and delivers search.fieldAction.invoked with the field's text. The words are counted in both houses' sources
+  // (window.__tmWordsCount: the index written by the build - no house is loaded for it), the house with more of them opens with the
+  // words in its search section (72-words.js), and it offers the other house's results. The session of the field is ended at once:
+  // nothing is written back into Otzaria's field.
+  // 2.0.4: the button also shows in Otzaria's "find a source" field (the manifest: fields fullText, findRef - the user, 11.11.2026:
+  // "כפתור החיפוש בתוכנת אוצריא לא מופיע"; a field shows three plugins' buttons, and his full-text field had six before ours). What is
+  // written there is a reference, not words: "מדות ב ג", "מלכים א פרק ו", "בית הבחירה ה, יב". A reference to one of the houses' four
+  // base books opens its house at that place, as the books' button does on that line (the house reads currentRef: ui_refToVerse).
+  var helloed = { rishon: false, sheni: false }, wordsWait = { rishon: null, sheni: null }, lastHouse = null;
+  var REF_BOOKS = [   // the base books as people write them (compared without marks and commas); the longer names first
+    ["משנה תורה הלכות בית הבחירה", 337], ["רמבם הלכות בית הבחירה", 337], ["רמבם בית הבחירה", 337], ["הלכות בית הבחירה", 337], ["בית הבחירה", 337],
+    ["משנה מידות", 89], ["משנה מדות", 89], ["מסכת מידות", 89], ["מסכת מדות", 89], ["מידות", 89], ["מדות", 89],
+    ["דברי הימים ב", 39], ["דהי ב", 39], ["מלכים א", 10]
+  ];
+  var REF_CHAPTERS = { 337: 8, 89: 5, 39: 36, 10: 22 };   // the books' chapters: "מדות אמה" is words, not chapter 46
+  var GEM = { "א": 1, "ב": 2, "ג": 3, "ד": 4, "ה": 5, "ו": 6, "ז": 7, "ח": 8, "ט": 9, "י": 10, "כ": 20, "ל": 30, "מ": 40, "נ": 50, "ס": 60, "ע": 70, "פ": 80, "צ": 90, "ק": 100, "ר": 200, "ש": 300, "ת": 400 };
+  function numOf(w) {
+    if (/^\d{1,3}$/.test(w)) return +w;
+    if (!/^[א-ת]{1,3}$/.test(w)) return 0;
+    var n = 0;
+    for (var i = 0; i < w.length; i++) n += GEM[w[i]] || 0;
+    return n;
+  }
+  function lettersOf(n) {   // 1..399 in letters, no marks (15 = טו, 16 = טז)
+    var L = [[300, "ש"], [200, "ר"], [100, "ק"], [90, "צ"], [80, "פ"], [70, "ע"], [60, "ס"], [50, "נ"], [40, "מ"], [30, "ל"], [20, "כ"], [10, "י"], [9, "ט"], [8, "ח"], [7, "ז"], [6, "ו"], [5, "ה"], [4, "ד"], [3, "ג"], [2, "ב"], [1, "א"]], s = "";
+    for (var i = 0; i < L.length; i++) while (n >= L[i][0]) { if (n === 15 || n === 16) { s += n === 15 ? "טו" : "טז"; n = 0; break; } s += L[i][1]; n -= L[i][0]; }
+    return s;
+  }
+  function refOf(text) {   // -> { house, id, title, ch, v } or null (not a reference to a base book: the text is words)
+    var t = normT(text).replace(/[,.:;()\[\]־–-]+/g, " ").replace(/\s+/g, " ").trim();
+    for (var i = 0; i < REF_BOOKS.length; i++) {
+      var a = REF_BOOKS[i][0];
+      if (t.indexOf(a + " ") !== 0) continue;
+      var rest = t.slice(a.length).trim().split(" ").filter(function (w) { return w && ["פרק", "פסוק", "משנה", "הלכה"].indexOf(w) < 0; });
+      var ch = rest.length ? numOf(rest[0]) : 0, v = rest.length > 1 ? numOf(rest[1]) : 0;
+      if (!ch || ch > REF_CHAPTERS[REF_BOOKS[i][1]] || rest.length > 2 || (rest.length > 1 && !v)) return null;
+      for (var j = 0; j < HOUSES.length; j++) {
+        var base = CFG.houses[HOUSES[j]].base || [];
+        for (var k = 0; k < base.length; k++) if (base[k].id === REF_BOOKS[i][1]) return { house: HOUSES[j], id: base[k].id, title: base[k].t, ch: ch, v: v };
+      }
+      return null;
+    }
+    return null;
+  }
+  function countWords(h, q) {
+    try { return typeof window.__tmWordsCount === "function" ? window.__tmWordsCount(h, q) || 0 : 0; } catch (_) { return 0; }
+  }
+  // SAME_PLACE_B2 (fix-b2, 22.11.2026 - the user's decision 15): "אותו מקום בבית השני" - show the house and hand it the place's title
+  var placeWait = {};
+  function sendPlace(h, title) {
+    if (!CFG.houses[h]) return;
+    show(h);
+    if (helloed[h]) send(h, { tm: "place", title: title });
+    else placeWait[h] = title;
+  }
+  function sendWords(h, q) {
+    if (!CFG.houses[h]) return;
+    var o = h === "rishon" ? "sheni" : "rishon";
+    var detail = { q: q, other: { house: o, name: CFG.houses[o].name, n: countWords(o, q) } };
+    show(h);
+    if (helloed[h]) send(h, { tm: "words", detail: detail });
+    else wordsWait[h] = detail;
+  }
+  var msgTimer = 0;
+  function message(text) {
+    var m = document.getElementById("uni-msg");
+    if (!m) return;
+    m.textContent = text;
+    m.hidden = false;
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { m.hidden = true; }, 9000);
+  }
+  function onFieldAction(p) {
+    if (!p || typeof p !== "object") return;
+    var text = String(p.text == null ? "" : p.text);
+    if (typeof p.selectionStart === "number" && typeof p.selectionEnd === "number" && p.selectionEnd > p.selectionStart) {
+      text = text.slice(p.selectionStart, p.selectionEnd);
+    }
+    text = text.replace(/\s+/g, " ").trim().slice(0, 120);
+    if (p.sessionId != null) {
+      try { Promise.resolve(window.Otzaria.call("search.endFieldSession", { sessionId: p.sessionId })).catch(function () {}); } catch (_) {}
+    }
+    if (!text) {
+      show("home");
+      message(p.field === "findRef"
+        ? "כותבים מראה מקום בשדה של אוצריא — למשל ״מדות ב ג״ או ״מלכים א ו״ — ואז לוחצים על הכפתור ״בית המקדש״ שבשדה, והתוסף מראה את המקום במודל."
+        : "כותבים מילה בשדה החיפוש של אוצריא, ואז לוחצים על הכפתור ״בית המקדש״ שבשדה — והתוסף מראה את מקומה במודל.");
+      return;
+    }
+    var rf = refOf(text);
+    if (rf) {   // a reference: the house of that book, at the place of that verse / mishnah (the house's own table of the reading)
+      toHouse(rf.house, "reader.toolbar_item_clicked", { itemId: CFG.houses[rf.house].items[0], currentId: rf.id, currentBook: rf.title,
+        currentRef: rf.title + " פרק " + lettersOf(rf.ch) + (rf.v ? " פסוק " + lettersOf(rf.v) : "") });
+      return;
+    }
+    var nr = countWords("rishon", text), ns = countWords("sheni", text);
+    var h = ns > nr ? "sheni" : nr > ns ? "rishon" : (current !== "home" ? current : lastHouse || "rishon");
+    sendWords(h, text);
+  }
+  if (OTZ) {
+    try { window.Otzaria.on("search.fieldAction.invoked", onFieldAction); } catch (_) {}
+  }
+
+  // PRINT_TOP_480 (the user, 1.12.2026 23:25, with two PDFs: the print cut the picture in the middle; the PDF put the explanation under
+  // the picture and cut it at the page's foot; both showed a scroll bar): Otzaria prints and saves THIS page - the shell - so a house's
+  // print page (its own document, its @media print) came out as the iframe's box: the screen's size, the frame's scroll bar, one page.
+  // Now the house hands its print page with the call (house-bridge.js), and it is printed here, in the shell's own document: everything
+  // else hidden, the name and the picture on the first page, the explanation from the second (70-ui.js .pg2), no scroll bar. The rules
+  // are put in by this script (a print page with ink on white), as the house's own print rules are (70-ui.js ui_CSS).
+  var PRINT_CSS = "#tm-pshell{display:none}\n@media print{\n" +
+    "html.tm-printing,html.tm-printing body{background:#fff !important;color:#000 !important;width:auto !important;height:auto !important;min-height:0 !important;overflow:visible !important;position:static !important}\n" +
+    "html.tm-printing body>*:not(#tm-pshell){display:none !important}\n" +
+    "html.tm-printing *::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}\n" +
+    "html.tm-printing #tm-pshell{display:block !important;position:static !important}\n" +
+    "#tm-pshell #tm-print{display:block !important;direction:rtl;text-align:right;color:#000;font:11pt/1.5 'Segoe UI',Arial,sans-serif}\n" +
+    "#tm-pshell #tm-print h1{font-size:15pt;font-weight:700;margin:0 0 3mm}\n" +
+    "#tm-pshell #tm-print img{display:block;max-width:100%;max-height:170mm;margin:0 auto;object-fit:contain;break-inside:avoid}\n" +
+    "#tm-pshell #tm-print .h2{font-size:13pt;font-weight:700;margin:0 0 2mm}\n" +
+    "#tm-pshell #tm-print .tt{font-size:12pt;font-weight:700;margin:0 0 1mm}\n" +
+    "#tm-pshell #tm-print .tx{white-space:pre-line}\n" +
+    "#tm-pshell #tm-print .tx .p{display:block;margin-top:1.4mm}\n" +
+    "#tm-pshell #tm-print .tx .p:first-child{margin-top:0}\n" +
+    "#tm-pshell #tm-print .tm-src{font-size:.8em;opacity:1}\n" +
+    "#tm-pshell #tm-print .cr{font-size:9pt;color:#555;margin:3mm 0 0}\n" +
+    "#tm-pshell #tm-print .cr a,#tm-pshell #tm-print .rs a{color:#000}\n" +
+    "#tm-pshell #tm-print .pg2{break-before:page;page-break-before:always}\n" +
+    "#tm-pshell #tm-print .rs{margin-top:2mm;font-size:9.5pt;color:#333}\n}\n";
+  function printPage(html) {
+    var old = document.getElementById("tm-pshell");
+    if (old) old.remove();
+    var st = document.getElementById("tm-pshell-css");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "tm-pshell-css";
+      st.textContent = PRINT_CSS;
+      document.head.appendChild(st);
+    }
+    var box = document.createElement("div");
+    box.id = "tm-pshell";
+    box.innerHTML = html;   // the house's own page: built by 70-ui.js from its texts (textContent) and the view's picture
+    document.body.appendChild(box);
+    document.documentElement.classList.add("tm-printing");
+    var img = box.querySelector("img");
+    var dec = img && typeof img.decode === "function" ? img.decode().catch(function () {}) : Promise.resolve();
+    return {
+      ready: Promise.race([dec, new Promise(function (r) { setTimeout(r, 1500); })]),
+      drop: function () {
+        if (box.parentNode) box.remove();
+        document.documentElement.classList.remove("tm-printing");
+      }
+    };
+  }
+  function callFor(h, d) {
+    var method = d.method, params = d.params;
+    // a report says which house it came from
+    if (method === "feedback.report" && params && typeof params.details === "string") {
+      params.details = "[" + CFG.houses[h].name + " " + CFG.houses[h].version + "] " + params.details;
+    }
+    var pr = (method === "ui.print" || method === "ui.exportPdf") && typeof d.printHtml === "string" && d.printHtml ? printPage(d.printHtml) : null;
+    if (pr) { pr.ready.then(function () { callNow(h, d, method, params, pr); }); return; }
+    callNow(h, d, method, params, null);
+  }
+  function callNow(h, d, method, params, pr) {
+    var p;
+    try { p = Promise.resolve(window.Otzaria.call(method, params)); }
+    catch (e) { p = Promise.reject(e); }
+    if (pr) p.then(pr.drop, pr.drop);
+    p.then(function (value) {
+      send(h, { tm: "result", id: d.id, ok: true, value: value === undefined ? null : value });
+    }, function (err) {
+      var e = { message: String((err && err.message) || err) };
+      if (err && typeof err === "object") {
+        ["code", "name", "details"].forEach(function (k) { if (err[k] != null) { try { e[k] = JSON.parse(JSON.stringify(err[k])); } catch (_) {} } });
+      }
+      send(h, { tm: "result", id: d.id, ok: false, error: e });
+    });
+  }
+
+  // ---------- messages from the houses ----------
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || typeof d !== "object" || typeof d.tm !== "string") return;
+    var h = d.tmHouse;
+    if (!frames[h] || e.source !== frames[h].contentWindow) return;
+    if (d.tm === "on") {
+      subs[h][d.evt] = true;
+      hook(d.evt);
+      if (d.evt === "plugin.boot" && boot) deliver(h, "plugin.boot");
+      var rest = [];
+      queued[h].forEach(function (q) { if (q[0] === d.evt) deliver(h, q[0], q[1]); else rest.push(q); });
+      queued[h] = rest;
+    } else if (d.tm === "call") {
+      if (OTZ) callFor(h, d);
+      else send(h, { tm: "result", id: d.id, ok: false, error: { message: "no Otzaria" } });
+    } else if (d.tm === "switch") {
+      if (typeof d.words === "string" && d.words && CFG.houses[d.to]) sendWords(d.to, d.words);   // 2.0.2: the other house, the same words
+      else if (typeof d.place === "string" && d.place && CFG.houses[d.to]) sendPlace(d.to, d.place);   // SAME_PLACE_B2: the other house, at a place
+      else show(d.to);
+    } else if (d.tm === "hello") {
+      send(h, { tm: "visible", visible: current === h });
+      helloed[h] = true;
+      if (wordsWait[h]) { send(h, { tm: "words", detail: wordsWait[h] }); wordsWait[h] = null; }
+      if (placeWait[h]) { send(h, { tm: "place", title: placeWait[h] }); placeWait[h] = null; }
+    }
+  });
+
+  // ---------- showing a house / the choice screen ----------
+  function frameFor(h) {
+    if (frames[h]) return frames[h];
+    var f = document.createElement("iframe");
+    f.className = "house-frame";
+    f.name = "tm-house:" + h + ":" + (OTZ ? "otz" : "web");
+    f.title = CFG.houses[h].name;
+    f.setAttribute("allow", "fullscreen; clipboard-write");
+    frames[h] = f;
+    if (CFG.standalone) {
+      var src = document.getElementById("src-" + h);
+      f.srcdoc = src ? src.value : "";
+    } else {
+      f.src = CFG.houses[h].page;
+    }
+    document.body.appendChild(f);
+    return f;
+  }
+  function show(to) {
+    if (to !== "home" && !CFG.houses[to]) return;
+    if (to === current) return;
+    current = to;
+    if (to === "home") {
+      home.classList.remove("off");
+      var b = document.getElementById("pick-" + (HOUSES.filter(function (h) { return frames[h]; })[0] || "rishon"));
+      try { b && b.focus({ preventScroll: true }); } catch (_) {}
+      if (noteMaybe) noteMaybe();
+      if (newsMaybe) setTimeout(newsMaybe, 400);
+    } else {
+      frameFor(to);
+      lastHouse = to;
+      home.classList.add("off");
+      var btn = document.getElementById("pick-" + to);
+      if (btn) btn.classList.add("visited");
+    }
+    HOUSES.forEach(function (h) {
+      var f = frames[h];
+      if (!f) return;
+      var on = h === to;
+      f.classList.toggle("on", on);
+      send(h, { tm: "visible", visible: on });
+      if (on) { try { f.focus(); } catch (_) {} }
+    });
+  }
+  var noteClosedAt = 0;   // 2.0.2: when the one-time note was closed by its own button (a double click there must not open the house under it)
+  Array.prototype.forEach.call(document.querySelectorAll(".house"), function (b) {
+    b.addEventListener("click", function () { if (Date.now() - noteClosedAt < 500) return; show(b.getAttribute("data-house")); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (current !== "home") return;
+    if (e.key === "1") show("rishon");
+    else if (e.key === "2") show("sheni");
+  });
+  // ---------- the license: the banner "כל הזכויות שמורות" opens LICENSE.md's own text (the user, 22.11.2026: "שהבאנר יוביל לרישיון במלל שלו") ----------
+  (function () {
+    var btn = document.getElementById("rights"), dlg = document.getElementById("lic"), x = document.getElementById("lic-close");
+    if (!btn || !dlg || !x) return;
+    var close = function () { if (dlg.hidden) return; dlg.hidden = true; try { btn.focus({ preventScroll: true }); } catch (_) {} };
+    btn.addEventListener("click", function () { dlg.hidden = false; var b = dlg.querySelector(".body"); if (b) b.scrollTop = 0; try { x.focus({ preventScroll: true }); } catch (_) {} });
+    x.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    document.addEventListener("pointerdown", function (e) { if (!dlg.hidden && !dlg.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
+  })();
+  // ---------- the unified plugin's "מה חדש" on the choice screen (the user, 22.11.2026: "את המה חדש של המאוחד שים במסך הבחירה") ----------
+  // Opened by the top bar's button; and once per version by itself, on the choice screen, when the one-time note is not showing.
+  var newsMaybe = null;
+  (function () {
+    var KEY = "tm.unified.news.seen", VER = "__PLUGIN_VERSION__";
+    var dlg = document.getElementById("news"), btn = document.getElementById("news-btn"), x = document.getElementById("news-close");
+    if (!dlg || !btn || !x) return;
+    var seenLs = function () { try { return localStorage.getItem(KEY) === VER; } catch (_) { return false; } };
+    var mark = function () {
+      try { localStorage.setItem(KEY, VER); } catch (_) {}
+      if (OTZ) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: KEY, value: VER })).catch(function () {}); } catch (_) {} }
+    };
+    var show = function () { dlg.hidden = false; var b = dlg.querySelector(".body"); if (b) b.scrollTop = 0; try { x.focus({ preventScroll: true }); } catch (_) {} };
+    var close = function () { if (dlg.hidden) return; dlg.hidden = true; mark(); };
+    btn.addEventListener("click", function () { if (dlg.hidden) show(); else close(); });
+    x.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    Array.prototype.forEach.call(document.querySelectorAll(".house"), function (b) { b.addEventListener("click", close); });
+    var allowed = false;
+    newsMaybe = function () {
+      var note = document.getElementById("uni-note");
+      // NEWS_SHARED_441 (the user 25.11.2026: "מה חדש במסך הבחירה מוצג רק כשיש חדש במשהו משותף לשתי הבתים"): by itself only when this
+      // version's news has a part for both houses (tools/build-unified.mjs: "### בשני הבתים"); a house's own news opens in that house
+      if (!__UNIFIED_NEWS_SHARED__ || !allowed || seenLs() || current !== "home" || !dlg.hidden || (note && !note.hidden)) return;
+      show();
+    };
+    if (seenLs()) return;
+    var done = false;
+    var decide = function (v) { if (done) return; done = true; if (v === VER) { try { localStorage.setItem(KEY, VER); } catch (_) {} } else { allowed = true; setTimeout(function () { if (newsMaybe) newsMaybe(); }, 300); } };
+    if (!OTZ) { decide(null); return; }
+    try {
+      Promise.resolve(window.Otzaria.call("storage.get", { key: KEY })).then(function (r) { decide(r && r.success !== false ? r.data : null); }, function () { decide(null); });
+    } catch (_) { decide(null); }
+    setTimeout(function () { decide(null); }, 1200);
+  })();
+  // ---------- 2.0.2: the one-time note about the unified plugin ----------
+  // Shown on the choice screen until it is closed ("הבנתי") or a house is chosen while it shows; remembered in Otzaria's plugin
+  // storage (storage.get / storage.set) and in localStorage (the only store outside Otzaria) - either one saying "seen" is enough.
+  (function () {
+    var KEY = "tm.unified.note", note = document.getElementById("uni-note"), okBtn = document.getElementById("uni-note-ok");
+    // NOTE_OFF_420 (the user, 24.11.2026: "זה מיותר, בגרסה הסופית להסיר"): the note is no longer shown
+    if (note) note.hidden = true;
+    if (true) return;
+    if (!note || !okBtn) return;
+    if (!OTZ) Array.prototype.forEach.call(note.querySelectorAll("li.otz"), function (li) { li.style.display = "none"; });
+    var ls = function () { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+    var seen = function () {
+      try { localStorage.setItem(KEY, "1"); } catch (_) {}
+      if (OTZ) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: KEY, value: "1" })).catch(function () {}); } catch (_) {} }
+    };
+    var allowed = false;   // set once the stores were asked and none says "seen"
+    var close = function () {
+      if (note.hidden) return;
+      note.hidden = true;
+      seen();
+    };
+    var open = function () {
+      if (!allowed || !note.hidden || ls() || current !== "home") return;
+      note.hidden = false;
+      try { okBtn.focus({ preventScroll: true }); } catch (_) {}
+    };
+    noteMaybe = open;   // the plugin may open straight into a house (a book's button): the note waits for the choice screen
+    var dismiss = function () { if (note.hidden) return; noteClosedAt = Date.now(); close(); if (newsMaybe) setTimeout(newsMaybe, 300); };
+    okBtn.addEventListener("click", dismiss);
+    note.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Esc" || e.key === "Enter") { e.stopPropagation(); dismiss(); } });
+    Array.prototype.forEach.call(document.querySelectorAll(".house"), function (b) { b.addEventListener("click", close); });
+    if (ls()) return;
+    if (!OTZ) { allowed = true; open(); return; }
+    var done = false;
+    var decide = function (v) { if (done) return; done = true; if (v) { try { localStorage.setItem(KEY, "1"); } catch (_) {} } else { allowed = true; open(); } };
+    try {
+      Promise.resolve(window.Otzaria.call("storage.get", { key: KEY })).then(function (r) {
+        decide(!!(r && r.success !== false && r.data));
+      }, function () { decide(false); });
+    } catch (_) { decide(false); }
+    setTimeout(function () { decide(false); }, 1200);   // no answer: the note shows (localStorage alone decides the next time)
+  })();
+
+  // ---------- 2.0.18: the choice screen's own bar ----------
+  // In Otzaria - a switch for each button the plugin puts into Otzaria. A switch writes the plugin's storage (storage.set, the baseline
+  // permission); the button's `when` in the manifest ({"storage": {"key": ..., "notEquals": false}} - tools/build-unified.mjs) reads it,
+  // and Otzaria hides or shows the button at once, also while the plugin is closed. Never written = shown. The search field's button can
+  // carry `when` only from Otzaria 0.9.99 (docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה"): its switch is shown, off limits,
+  // until then (the user, 17.11.2026: "להוסיף כשתצא 0.9.99"). In the one-file HTML - the update check (unified/update-check.js fills
+  // #uni-bar-web; the user: "רק בקובץ ה-HTML").
+  // BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the update check (#uni-bar-web) and the
+  // VR's switch (#uni-bar-vr) stand in the TOP bar now, beside "מה חדש" and the version; this bar keeps "כפתורים באוצריא" alone, and
+  // it hides where none of its groups shows (the one-file HTML, the page in a browser)
+  var BAR_KEYS = { reader: "tm.ui.readerButton" };
+  (function () {
+    var bar = document.getElementById("uni-bar"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");
+    if (!bar || !otz || !web) return;
+    if (OTZ) otz.hidden = false;
+    else if (CFG.standalone) web.hidden = false;
+    // VR_470 (the user, 1.12.2026: "ברירת מחדל כבוי - ורק עם הרשאה בתפריט מסך הבחירה נדלק"; "6. כן"): the switch that allows the
+    // experimental VR in the houses (localStorage "tm.vr.allow" - the houses read it, 90-entry.js ent_vrAllowed). Where the browser has no
+    // WebXR (as Otzaria's window may not) it stands off and closed, and says where VR can be had: the HTML for viewing without Otzaria
+    var vrG = document.getElementById("uni-bar-vr"), vrCb = document.getElementById("set-vr"), vrL = document.getElementById("set-vr-l");
+    if (vrG && vrCb) {
+      vrG.hidden = !(OTZ || CFG.standalone);
+      var hasXR = !!(navigator.xr && typeof navigator.xr.isSessionSupported === "function");
+      try { vrCb.checked = localStorage.getItem("tm.vr.allow") === "1"; } catch (_) {}
+      if (!hasXR) {
+        vrCb.checked = false; vrCb.disabled = true; if (vrL) { vrL.classList.add("na"); vrL.title = OTZ ? "מציאות מדומה (ניסיוני): החלון של אוצריא אינו תומך במשקפת מציאות מדומה. אפשר להשתמש בה בקובץ ה־HTML ״לצפייה בלי אוצריא״, בדפדפן שתומך ב־WebXR." : "מציאות מדומה (ניסיוני): הדפדפן הזה אינו תומך במשקפת מציאות מדומה (WebXR)."; }
+      } else {
+        navigator.xr.isSessionSupported("immersive-vr").then(function (ok) { if (!ok && vrL) vrL.title += " — לא נמצאה כאן משקפת מציאות מדומה."; }, function () {});
+      }
+      vrCb.addEventListener("change", function () { try { localStorage.setItem("tm.vr.allow", vrCb.checked ? "1" : "0"); } catch (_) {} });
+    }
+    bar.hidden = !Array.prototype.some.call(bar.querySelectorAll(".grp"), function (g) { return !g.hidden; });
+    var root = document.documentElement;
+    root.classList.toggle("uni-bar-on", !bar.hidden);
+    var fit = function () { if (!bar.hidden && bar.offsetHeight) root.style.setProperty("--uni-bar-h", bar.offsetHeight + "px"); };
+    window.addEventListener("resize", fit);
+    setTimeout(fit, 0);
+    setTimeout(fit, 800);
+    if (!OTZ) return;
+    [{ id: "set-reader", key: BAR_KEYS.reader }].forEach(function (s) {
+      var cb = document.getElementById(s.id);
+      if (!cb) return;
+      try {
+        Promise.resolve(window.Otzaria.call("storage.get", { key: s.key })).then(function (r) {
+          if (r && r.success !== false) cb.checked = r.data !== false;
+        }, function () {});
+      } catch (_) {}
+      cb.addEventListener("change", function () {
+        var on = cb.checked;
+        try {
+          Promise.resolve(window.Otzaria.call("storage.set", { key: s.key, value: on })).then(function (r) {
+            if (r && r.success === false) cb.checked = !on;
+          }, function () { cb.checked = !on; });
+        } catch (_) { cb.checked = !on; }
+      });
+    });
+  })();
+
+  // for the headless tests
+  window.__tmShell = { show: show, current: function () { return current; }, frames: frames, fieldAction: onFieldAction, countWords: countWords, refOf: refOf, routeOf: routeOf };
+})();
+</script>
+</body>
+</html>
