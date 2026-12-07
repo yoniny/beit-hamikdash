@@ -57,6 +57,62 @@
     zHouseS: 35,
     HOUSE_W: 70
   };
+  // WARP_487 (the user, 7.12.2026 23:35, "309 ודאי ש ב'" - reply 309 ב: "להרחיק את כל ארבעת כותלי העזרה החוצה, 2.5 אמות כל אחד. כך 187 על
+  // 135 יהיו פנויים מכותל לכותל"; 23:54, "327. כמו ישראל" - reply 327 א: עזרת נשים too, 135 x 135 from wall to wall): THE COURTS MEASURED
+  // BETWEEN THE WALLS, as the Rambam, Beit HaBechirah 5:12 (337:87): "ארך העזרה מן המזרח למערב קפ"ז... מכתל מערבי של עזרה עד כתל ההיכל אחת
+  // עשרה אמה... מקום דריסת רגלי ישראל... אחת עשרה אמה" (and Boaz on Middot 5:1, 1329:25, on the Bartenura's "לחלל עם עובי הכותל": "לא זכיתי
+  // להולמו"). Until 4.8.6 the 187 x 135 (and the women's court's 135 x 135) ran between the walls' centre lines (the walls 5 thick), so
+  // half a wall stood inside every measure - Ezrat Yisrael 8.5 amot of floor (the user, 7.12.2026 23:27: "האחת עשרה אמה של עזרת ישראל הם
+  // כולל הכותל המזרחי"). The model is still BUILT on those numbers (CO and every module's figures: what stands inside a court keeps its
+  // place, measured from the old centre lines = the new inner faces), and is SHOWN moved: 58-warp.js moves what stands from a wall's old
+  // inner face outwards - the wall, its gates, what lies beyond it - by WARP.d at the point: the court's walls 2.5 amot out each; the
+  // women's court's east wall and all east of it 7.5 (2.5 + its own 5); the far ground of the Mount takes it back before the porticoes
+  // (they stay). The step from 0 to 2.5 is a strip of an amah and a half, an amah and a half inside the old inner face (so a wall's coping
+  // and cornice, which reach out over the court up to an amah, move with it; floors there stretch over the strip). ROOMS: what
+  // stands against a wall and reaches into the court (בית המוקד, the north row, the south row, פנחס המלביש and עושי חביתין, the women's
+  // court's four corner chambers) moves whole with that wall (dx / dz: the move on that axis; null - the strip's), with what is in it.
+  // WARP.d(x, z, out, soft, noRooms): out = [dx, dz] at the point as built (soft: a moving figure - a room's move fades over 2.5 amot
+  // outside it, so he does not jump at its door; noRooms: the strips alone - a floor across a room's edge); WARP.p([x, y, z]) -> the shown point; WARP.v(v) moves a Vector3 in place. WARP.on false: as before.
+  var WARP = (function () {
+    const KX = [[-113.5, 0], [-107, -2.5], [-89.5, -2.5], [-88, 0], [88, 0], [89.5, 2.5], [223, 2.5], [224.5, 7.5], [262, 7.5], [305, 0]];
+    const KZ = [[-132, 0], [-112, -2.5], [-63.5, -2.5], [-62, 0], [62, 0], [63.5, 2.5], [112, 2.5], [280, 0]];
+    const ROOMS = [
+      { n: "בית המוקד", x0: -34.5, x1: -1.5, z0: -81, z1: -53, dx: null, dz: -2.5 },
+      { n: "העץ, הגולה והגזית", x0: 69.5, x1: 92, z0: -81, z1: -50, dx: null, dz: -2.5 },
+      { n: "הפרוה, המדיחין והמלח", x0: 70, x1: 92, z0: 50, z1: 67, dx: null, dz: 2.5 },
+      { n: "לשכת חשאים", x0: -16.5, x1: -7.5, z0: 56.5, z1: 66.5, dx: null, dz: 2.5 },
+      { n: "פנחס המלביש", x0: 85.5, x1: 92.5, z0: -30, z1: -16, dx: 2.5, dz: null },   // (with the way before its door: the officer stands there)
+      { n: "עושי חביתין", x0: 85.5, x1: 92.5, z0: 16, z1: 30, dx: 2.5, dz: null },
+      { n: "לשכת המצורעים", x0: 95.5, x1: 136.5, z0: -66.5, z1: -24.5, dx: 2.5, dz: -2.5 },
+      { n: "לשכת השמנים", x0: 95.5, x1: 136.5, z0: 24.5, z1: 66.5, dx: 2.5, dz: 2.5 },
+      { n: "לשכת העצים", x0: 185.5, x1: 226.5, z0: -66.5, z1: -24.5, dx: 7.5, dz: -2.5 },
+      { n: "לשכת הנזירים", x0: 185.5, x1: 226.5, z0: 24.5, z1: 66.5, dx: 7.5, dz: 2.5 }
+    ];
+    const SOFT = 2.5;
+    const lin = (K, v) => {
+      if (v <= K[0][0] || v >= K[K.length - 1][0]) return 0;
+      for (let i = 1; i < K.length; i++) if (v <= K[i][0]) { const a = K[i - 1], b = K[i]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); }
+      return 0;
+    };
+    const W = {
+      on: true, KX, KZ, ROOMS, SOFT,
+      d(x, z, out, soft, noRooms) {
+        out = out || [0, 0];
+        if (!W.on) { out[0] = 0; out[1] = 0; return out; }
+        let dx = lin(KX, x), dz = lin(KZ, z);
+        if (!noRooms) for (const R of ROOMS) {
+          const ex = Math.max(R.x0 - x, 0, x - R.x1), ez = Math.max(R.z0 - z, 0, z - R.z1);
+          const w = ex === 0 && ez === 0 ? 1 : soft ? Math.max(0, 1 - Math.hypot(ex, ez) / SOFT) : 0;
+          if (w > 0) { if (R.dx != null) dx += (R.dx - dx) * w; if (R.dz != null) dz += (R.dz - dz) * w; break; }
+        }
+        out[0] = dx; out[1] = dz;
+        return out;
+      },
+      p(a) { const o = W.d(a[0], a[2]); return [a[0] + o[0], a[1], a[2] + o[1]]; },
+      v(v) { const o = W.d(v.x, v.z); v.x += o[0]; v.z += o[1]; return v; }
+    };
+    return W;
+  })();
   function hash(n) {
     const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
     return x - Math.floor(x);
@@ -237,13 +293,18 @@
       }
     };
   }
+  // ALTAR_WHITE_487 (the user, 7.12.2026: "המזבח צריך להיות לבן, כי כך מפורש במשנה במידות שהיו מלבנים אותו בסיד"): the altar's and the
+  // ramp's stones whitewashed - Middot 3:4 (89:22): "אחד אבני הכבש ואחד אבני המזבח... ומלבנים אותן פעמים בשנה, אחת בפסח ואחת בחג";
+  // Bartenura (643:140): "ומלבנים אותן. בסיד, פעמים בשנה"; the Rambam, Beit HaBechirah 1:16 (337:18): "ומלבנין את המזבח פעמים בשנה בפסח
+  // ובחג". A lime white with the stones' faint patches under it (until 4.8.6 the field stone "#9d8d6d"); everything of M2.altarStone - the
+  // body, the yesod, the sovev, the horns, the ramp and the small ramps
   function altarDraw(ctx2, s) {
-    ctx2.fillStyle = "#9d8d6d";
+    ctx2.fillStyle = "#ebe6d8";
     ctx2.fillRect(0, 0, s, s);
-    const cb = hex2rgb("#9d8d6d");
+    const cb = hex2rgb("#ebe6d8");
     for (let i = 0; i < 320; i++) {
-      const t = (hash(i * 3.7) - 0.5) * 0.34;
-      ctx2.fillStyle = css(mix(cb, t > 0 ? [235, 226, 200] : [58, 48, 32], Math.abs(t)));
+      const t = (hash(i * 3.7) - 0.5) * 0.2;
+      ctx2.fillStyle = css(mix(cb, t > 0 ? [252, 250, 244] : [176, 168, 150], Math.abs(t)));
       const x = hash(i * 13) * s, y = hash(i * 29) * s, r = 4 + hash(i) * 16;
       ctx2.beginPath();
       for (let a = 0; a < 8; a++) {

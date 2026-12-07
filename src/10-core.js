@@ -273,13 +273,17 @@
       }
     };
   }
+  // ALTAR_WHITE_487 (the user, 7.12.2026 23:35, of the whitewashed altar: "גם בבית ראשון (חוץ משיטת האברבנאל)"): the altar of stone and
+  // its ramps whitewashed - the Rambam, Beit HaBechirah 1:16 (337:18): "ומלבנין את המזבח פעמים בשנה בפסח ובחג" (and Middot 3:4, of the
+  // Second Temple: "ומלבנים אותן פעמים בשנה"; Bartenura: "בסיד"). A lime white with the stones' faint patches under it (until 4.8.6 the
+  // field stone "#9d8d6d"); Abarbanel's look - plated with bronze - is not of this stone and stays as it was (40-altar.js, "מראה המזבח")
   function altarDraw(ctx2, s) {
-    ctx2.fillStyle = "#9d8d6d";
+    ctx2.fillStyle = "#ebe6d8";
     ctx2.fillRect(0, 0, s, s);
-    const cb = hex2rgb("#9d8d6d");
+    const cb = hex2rgb("#ebe6d8");
     for (let i = 0; i < 320; i++) {
-      const t = (hash(i * 3.7) - 0.5) * 0.34;
-      ctx2.fillStyle = css(mix(cb, t > 0 ? [235, 226, 200] : [58, 48, 32], Math.abs(t)));
+      const t = (hash(i * 3.7) - 0.5) * 0.2;
+      ctx2.fillStyle = css(mix(cb, t > 0 ? [252, 250, 244] : [176, 168, 150], Math.abs(t)));
       const x = hash(i * 13) * s, y = hash(i * 29) * s, r = 4 + hash(i) * 16;
       ctx2.beginPath();
       for (let a = 0; a < 8; a++) {

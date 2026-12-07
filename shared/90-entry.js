@@ -1651,7 +1651,13 @@
     for (const k in F) {
       const w = F[k];
       if (!w || !Array.isArray(w.walk) || !Array.isArray(w.pos) || !Array.isArray(w.target)) continue;
-      if (Math.hypot(p.x - w.pos[0], p.y - w.pos[1], p.z - w.pos[2]) < 4 && Math.hypot(q.x - w.target[0], q.y - w.target[1], q.z - w.target[2]) < 4) return w.walk;
+      // WARP_487: the view's numbers are the house's own; the eye stands where they are shown (ctx.shared.warpP), and so does the walk
+      const wp = typeof ctx.shared.warpP === "function" ? ctx.shared.warpP : null, P = wp ? wp(w.pos) : w.pos, T = wp ? wp(w.target) : w.target;
+      if (Math.hypot(p.x - P[0], p.y - P[1], p.z - P[2]) < 4 && Math.hypot(q.x - T[0], q.y - T[1], q.z - T[2]) < 4) {
+        if (!wp) return w.walk;
+        const a = wp([w.walk[0], 0, w.walk[1]]);
+        return [a[0], a[2]].concat(w.walk.slice(2));
+      }
     }
     return null;
   }
@@ -2100,6 +2106,9 @@
     cam_drag = null;
   };
   function flyTo(pos, target, dur, opts) {
+    // WARP_487: a flight to a house's own numbers (its places, views, demonstrations) goes to where the house SHOWS them - Beit Sheni draws
+    // its courts moved out (sheni 58-warp.js; ctx.shared.warpP); a flight back to where the eye itself stood (opts.rendered) is not moved again
+    if (ctx && ctx.shared && typeof ctx.shared.warpP === "function" && !(opts && opts.rendered)) { pos = ctx.shared.warpP(pos); target = ctx.shared.warpP(target); }
     // CAM_RESET_N8: a far flight (the Shiloach spring, 600 amot) takes longer than a near one, not 1.6 s for any distance
     if (dur == null) { const far = camera.position.distanceTo(new Vector3(...pos)); dur = Math.max(1600, Math.min(3600, 1000 + 9 * far)); }
     cam_killInertia();   // CAM_219 (2): the glide of a drag just before is spent where it stands

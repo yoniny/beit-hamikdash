@@ -1060,7 +1060,9 @@
         const L = (p, q, j) => p[j] + (q[j] - p[j]) * u;
         if (cam && !R.free) {
           cam.position.set(L(a[1], b[1], 0), L(a[1], b[1], 1), L(a[1], b[1], 2));
+          WARP.v(cam.position);   // WARP_487: the keys are the house's numbers - the eye goes where they are shown
           let lx = L(a[2], b[2], 0), ly = L(a[2], b[2], 1), lz = L(a[2], b[2], 2);
+          { const w0 = WARP.d(lx, lz); lx += w0[0]; lz += w0[1]; }
           if (R.blend) {   // DEMO_PAUSE_207: after a pause, from where the viewer left the eye to the demonstration's, in 0.9 s
             const w = ease(Math.min(1, (performance.now() - R.blend.at) / 900)), P0 = R.blend.pos, T0 = R.blend.tg;
             cam.position.set(P0[0] + (cam.position.x - P0[0]) * w, P0[1] + (cam.position.y - P0[1]) * w, P0[2] + (cam.position.z - P0[2]) * w);

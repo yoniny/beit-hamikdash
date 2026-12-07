@@ -34,7 +34,7 @@
     const YESOD_LEVI_MAT = AS.clone();   // YESOD_211
     YESOD_LEVI_MAT.color.setRGB(0.86, 0.66, 0.6);
     const SOVEV_MAT = AS.clone();   // SOVEV_211
-    SOVEV_MAT.color.multiplyScalar(1.16);
+    SOVEV_MAT.color.multiplyScalar(0.88);   // ALTAR_WHITE_487: on the whitewashed altar a little greyer (paler was 1.16), so the step still reads
     const sikra = M2.plaster.clone();
     sikra.color.set(9318179);
     const bandY = F + 4.925;

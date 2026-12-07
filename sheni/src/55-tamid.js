@@ -220,7 +220,7 @@
         // (NIGHT_VIEWS_209: up above the hall first - straight on to the high eye, the way passed ten amot over the house's roof)
         [12, [-18, 150, -60], [-18, 15, -45]],
         [15, [10, 210, 150], [0, 16, 0]], [23, [10, 210, 150], [0, 16, 0]],
-        [27, [87, 21.6, 27.4], [87, 15.4, 17.2]], [34, [87, 21.6, 27.4], [87, 15.4, 17.2]]],   // CHAV_IN_420 (the user 24.11.2026: "מבט מבפנים ולא מבחוץ - לא רואים כלום"): from inside the chavitin makers' chamber (its roof open), out through its door to the meeting; until now from above the chambers' roofs
+        [27, [88.5, 21.6, 27.4], [88.5, 15.4, 17.2]], [34, [88.5, 21.6, 27.4], [88.5, 15.4, 17.2]]],   // (SMALL_ROOMS_487: x 88.5, the chamber's middle - 87 until 4.8.6)   // CHAV_IN_420 (the user 24.11.2026: "מבט מבפנים ולא מבחוץ - לא רואים כלום"): from inside the chavitin makers' chamber (its roof open), out through its door to the meeting; until now from above the chambers' roofs
       dam: () => [[0, V3(52, 30, -40), V3(56, 17, -10)], [4, V3(77, 27, -41), V3(68, 18, -17)], [8, V3(77, 27, -41), V3(68, 18, -17)],   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
         [10.5, V3(30, 36, -32), V3(42, 18, 0)], [13, V3(26, 26, 30), V3(40, 18, 12)], [20, V3(26, 26, 30), V3(40, 18, 12)]]
     };
@@ -1693,7 +1693,7 @@
        CSE: A(68.4, 32.6), RF_E: A(64.8, 42.1), RF: A(55.5, 41.6), RT: A(55.5, 11.6),
       TOP_S: A(55.5, 8.4), RF_W: A(46.6, 42.1), RFW2: A(49.6, 41.9), RFE2: A(61.4, 41.9), CSW: A(41.6, 30), CSW_N: A(41.4, 14.4), STB_S: [38.4, 48.6], STB_N: [38.4, -12],
       ST_C: [30, -1], LAV: [24.6, 52.6], UL_D: [15, 0], UL: [8, 0], G_OUT: [2.6, 0], G_IN: [-6.2, 0], HEI: [-22, 0], WK: [3.4, -19],
-      ISR: [92, 0], DUCH: [83.6, 0], UL_NE: [18.6, -52.2], CV_D: [87, 15.6], ST_NE: [34.4, -51.0], ST_SE: [34.4, 51.0]
+      ISR: [92, 0], DUCH: [83.6, 0], UL_NE: [18.6, -52.2], CV_D: [88.5, 15.6], ST_NE: [34.4, -51.0], ST_SE: [34.4, 51.0]
     });
     // ROUTER_BLOCK_215: the north lane passes the ulam's platform (it reaches z -51) by the corner UL_NE, not across its edge
     const EDGES = [["MN_OUT", "MN_IN"], ["MN_IN", "MK_C"], ["MK_C", "MS_IN"], ["MS_IN", "MS_OUT"], ["MS_OUT", "CN_W"], ["CN_W", "UL_NE"], ["UL_NE", "ST_NE"], ["ST_NE", "CN"], ["CN", "NL"], ["NL", "GZ_OUT"],
@@ -1711,7 +1711,7 @@
     const BLK = [[-83, 1.5, -35.6, 35.6], [1, 17.9, -51.6, 51.6], [17.5, 33.9, -50.4, 50.4],
       ...[[-65, -28.5], [-19.5, -14.6], [-9.4, -5.6], [5.6, 9.4], [14.6, 19.5], [28.5, 65]].map(([z0, z1]) => [89.6, 91.4, z0 - 0.4, z1 + 0.4]),
       // CHAMBERS_EAST_N2: the chambers of the court of Israel (30-courts.js): Pinchas's, the chavitin makers', the Madichin, the Parvah, the salt
-      [82, 91.7, -28.9, -19.1], [82, 91.7, 19.1, 28.9], [71.5, 91.7, 54.6, 65.7], [73.4, 81.2, 48.9, 55],   // SOUTH_SMALL_430: the three of the south in their row (x 72..91) and the mesibah's stair with its landing before them (until now the column of CHAMBERS_EAST_N2)
+      [85.6, 91.7, -28.9, -19.1], [85.6, 91.7, 19.1, 28.9], [71.5, 91.7, 54.6, 65.7], [73.4, 81.2, 48.9, 55],   // SOUTH_SMALL_430: the three of the south in their row (x 72..91) and the mesibah's stair with its landing before them (until now the column of CHAMBERS_EAST_N2)
       // NORTH_CHAMBERS_N2: the three northern chambers, one building (30-courts.js): the Gazit hall x 76..91, the Golah and the Etz x 70.8..76
       [70.3, 91.7, -80.5, -53.4]];
     const inBlk = (p) => BLK.some(([x0, x1, z0, z1]) => p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1);
@@ -2172,9 +2172,9 @@
     // choice: the lanes; the walk is quick). In the Rambam's order the stage begins with the knock and the waking (6:1).
     // KLI_SHIR_211: they meet before the chavitin chamber's door (through the court's east wall at z 24, the bar shura broken there) - the
     // ends were at x 92.4, inside the wall's thickness (x 91..96), and the third of the east group stood on the bar shura (x 90..91)
-    const EAST = [[-14, -52.4], [36, -51.2], [62, -50.6], [74.5, -47], [75.4, -20], [75.4, 14.4], [85.0, 16.2]];   // CHAMBERS_EAST_N2: the lane x 74.5..75.4 and the end before the door in the chamber's north wall (z 19.5)
+    const EAST = [[-14, -52.4], [36, -51.2], [62, -50.6], [74.5, -47], [75.4, -20], [75.4, 14.4], [86.6, 16.2]];   // (SMALL_ROOMS_487: the end x 86.6 and 89.0 - before the door's middle, x 88.5; 85.0 and 87.4 until 4.8.6)   // CHAMBERS_EAST_N2: the lane x 74.5..75.4 and the end before the door in the chamber's north wall (z 19.5)
     const WEST = [[-22, -52.4], [-80, -52.4], [-88.4, -44], [-88.4, 44], [-80, 53.6], [16, 53.6], [44.5, 54.2],   // PLATFORM_215: z 53.6 (52.2 until 2.0.14 - the third, 1.4 inside, walked in the ulam's platform)
-      [66, 54.2], [73, 46], [75.4, 28], [75.4, 14.8], [87.4, 16.2]];
+      [66, 54.2], [73, 46], [75.4, 28], [75.4, 14.8], [89.0, 16.2]];
     SC.patrol = (a) => {
       const night = a.prev === "moked" || a.prev === "gevini";   // (the Rambam's order; NIGHT_WATCH_305)
       a.roofs(0, 9);
@@ -2224,7 +2224,7 @@
       a.tag("b1", "״שלום״", 28.6, 35);
       a.tag("b3", "״הכל שלום״", 29.6, 36.5);
       a.roofs(26, 1e9);   // CHAV_IN_420: the chambers' roofs open for the eye inside
-      a.at("cv", 87, 20.5, Math.PI, 31);   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
+      a.at("cv", 88.5, 20.5, Math.PI, 31);   // (SMALL_ROOMS_487: x 88.5, the door's middle - 87 until 4.8.6)   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
       a.tag("cv", "עושי חביתין", 31);
       a.set("torches", [0, 0], 33.6);
       a.gone("torch1", 33.6); a.gone("torch2", 33.6);
@@ -2340,8 +2340,8 @@
       a.go("b2", [86.0, 16.4], 3, 21, { yaw: Math.PI });   // CHAMBERS_EAST_N2: before the door in the chamber's north wall (x 87, z 19.5) - north of it, their backs to the door
       a.go("b4", [87.8, 16.4], 3.6, 21.6, { yaw: Math.PI });
       // (in the Rambam's order the lots were cast in the hall of hewn stone after the search: the two who carried the torches come too)
-      a.go("b1", [85.0, 16.2], 3.3, 21.3, { yaw: Math.PI });
-      a.go("b3", [87.4, 16.2], 3.9, 21.9, { yaw: Math.PI });
+      a.go("b1", [86.6, 16.2], 3.3, 21.3, { yaw: Math.PI });
+      a.go("b3", [89.0, 16.2], 3.9, 21.9, { yaw: Math.PI });
     };
     const TAP = [0.55, 0.95, 1.35, 1.75].map((f) => [ACX + Math.cos(f * Math.PI) * 4.6, ACZ + Math.sin(f * Math.PI) * 4.6]);   // round the heap, clear of the pyre
     const B4 = ["b1", "b2", "b3", "b4"];
@@ -4069,7 +4069,7 @@
           FOL.blocked = !found;
         }
       }
-      if (FOL.blocked) { fv.set(v[0][0], v[0][1], v[0][2]); fw.set(v[1][0], v[1][1], v[1][2]); }
+      if (FOL.blocked) { fv.set(v[0][0], v[0][1], v[0][2]); fw.set(v[1][0], v[1][1], v[1][2]); WARP.v(fv); WARP.v(fw); }   // WARP_487: the stage's view as shown
       const k = jump ? 1 : 1 - Math.exp(-dts / 0.3);
       FOL.tg.lerp(fw, k); FOL.cam.lerp(fv, k);
       ctx2.camera.position.copy(FOL.cam);
@@ -4102,7 +4102,7 @@
       // the moving eye of a stage (CAMK), after the slide's own flight (sec > 0) and never while the viewer holds the presentation
       const ck = CAMK[list[i]];
       if (ck && sec > 0.02 && !tourHeld() && ctx2.camera && ctx2.controls) {
-        const [p, t] = camKey(ck(o), sec);
+        const [p0, t0] = camKey(ck(o), sec), p = WARP.p(p0), t = WARP.p(t0);   // WARP_487: the key's numbers, as shown
         ctx2.camera.position.set(p[0], p[1], p[2]);
         ctx2.controls.target.set(t[0], t[1], t[2]);
         // CAM_219 (the audit): aimed in this very frame - it is written after controls.update(), and a key past the polar limit (the

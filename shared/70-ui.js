@@ -5322,7 +5322,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             const w = ctx.shared.walkMode;
             if (w && w.on && typeof w.set === "function") w.set(false);
             cutAim = { p: p.slice(), at: tgt.slice() };
-            try { realFly(pos, tgt); } catch (_) {}
+            try { realFly(pos, tgt, undefined, { rendered: true }); } catch (_) {}   // WARP_487: a point of the picture, not of the house's numbers
           };
           const cutPick = (axis) => {
             const S = ctx.shared.section;
@@ -6193,8 +6193,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             // CAM_RESET_N8: the roof's own timer (30 s) puts the eye back where it was only if it is still where the roof's view left it - a
             // reader who has gone on to another card is not pulled back to the view of a minute ago
             let stay = false;
-            if (auto && back) { try { const f = revealView(id); const near = (a, b2, r) => Math.hypot(a[0] - b2[0], a[1] - b2[1], a[2] - b2[2]) < r; stay = !(f && near(ctx.camera.position.toArray(), f.pos, 40) && near(ctx.controls.target.toArray(), f.target, 40)); } catch (_) {} }
-            if (back && !stay) realFly(back.pos, back.target);
+            if (auto && back) { try { const f0 = revealView(id), wp = typeof ctx.shared.warpP === "function" ? ctx.shared.warpP : null, f = f0 && wp ? { pos: wp(f0.pos), target: wp(f0.target) } : f0; const near = (a, b2, r) => Math.hypot(a[0] - b2[0], a[1] - b2[1], a[2] - b2[2]) < r; stay = !(f && near(ctx.camera.position.toArray(), f.pos, 40) && near(ctx.controls.target.toArray(), f.target, 40)); } catch (_) {} }
+            if (back && !stay) realFly(back.pos, back.target, undefined, { rendered: true });   // WARP_487: where the eye was - already as shown
           }
         };
         // the renderer
@@ -6368,7 +6368,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (w && w.on) w.set(false);
             //@@slot buildUI.after-S
           } catch (_) {}
-          if (first) realFly(first.pos, first.target);
+          if (first) realFly(first.pos, first.target, undefined, { rendered: true });   // WARP_487: where the eye was - already as shown
         });
         // PILL_FREE_210 (the outside review, 14.11.2026: a pill under the places' panel or under the floating card could not be pressed - 23
         // of 108 pills seen in בית ראשון, 8 of 34 in בית שני): a pill whose place falls under the panel (#tm-panel) or the card (#tm-xcard)

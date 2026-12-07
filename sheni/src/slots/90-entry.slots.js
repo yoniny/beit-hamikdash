@@ -251,6 +251,7 @@
       { name: "payis.js", build: typeof buildPayis === "function" ? buildPayis : async () => {} },   // 1.9.5: the lotteries' demonstration (55-payis.js); built hidden
       { name: "tamid.js", build: typeof buildTamid === "function" ? buildTamid : async () => {} },   // 2.0.7: the morning's service (55-tamid.js; built on its first use)
       { name: "add208.js", build: typeof buildAdd208 === "function" ? buildAdd208 : async () => {} },   // ADD_208 (57-add208.js): the chandelier and the tablet, the shofarot, Beit HaEven, the ulam's courses, the lepers' door
+      { name: "warp.js", build: typeof buildWarp === "function" ? buildWarp : async () => {} },   // WARP_487 (58-warp.js): the courts shown 187 x 135 from wall to wall; before the interface
       { name: "ui.js", build: buildUI },
       { name: "tour.js", build: typeof buildTour === "function" ? buildTour : async () => {} }   // 1.2.0: the presentation (75-tour.js); after ui.js, it uses ctx.ui
 //@@end initModules
@@ -263,6 +264,7 @@
       "מכין את הדגמת הפייסות",
       "מכין את סדר העבודה",
       "מוסיף את הנברשת, השופרות והלשכות",
+      "מעמיד את הכתלים במקומם",
 //@@end initModules-2
 //@@begin guardCamera.lo
         // CAM_219 (4): not in walk mode - there the eye keeps its height over the floor under ITSELF (cam_walkFloor); the target's floor

@@ -412,7 +412,9 @@
     // z -54..-28.5 and -19.5..19.5 (between the two chambers of the gate - the way to the gate), and south of the Madichin not at all
     // (the alley of the mesibah, the Parvah's door opens onto it)
     const DUCH = { z0: -54, z1: 55 };
-    DUCH.segs = [[-54, -28.5], [-19.5, 19.5], [28.5, 55]];   // SOUTH_ROW_N4: on to the salt chamber's face (the Madichin no longer stands there)
+    // SMALL_ROOMS_487: the gate's two chambers are five amot deep from the east wall now (x 86..91 as built) and the duchan (x 82.5..85)
+    // runs whole before them, z -54..55 (until 4.8.6 in three pieces: [-54, -28.5], [-19.5, 19.5], [28.5, 55] - the chambers stood on it)
+    DUCH.segs = [[-54, 55]];   // SOUTH_ROW_N4: on to the salt chamber's face (the Madichin no longer stands there)
     DUCH.w = DUCH.z1 - DUCH.z0; DUCH.z = (DUCH.z0 + DUCH.z1) / 2;
     ctx2.shared.duchanSpan = DUCH;
     for (const [dz0, dz1] of DUCH.segs) {
@@ -626,7 +628,7 @@
         ["12 · בית גרמו — לחם הפנים", "בית גרמו — על מעשה לחם הפנים", "p", -8.15, -60.65, 16, 0, -1, [10, 0, 0]],
         ["13 · בית אבטינס — הקטורת", "בית אבטינס — על מעשה הקטורת", "p", WATER_X, 67.5, 40.9, 0, 1, [0, 0, 0]],
         ["14 · אלעזר — הפרוכות", "אלעזר — על הפרוכות", "p", -27.5, -45, 16, HPI, 0, [-10, 0, 6]],
-        ["15 · פנחס — המלבוש", "פנחס — על המלבוש", "k", 100.4, -24, 13.5, -HPI, 1, [14, 0, -6]]   // OFFICER15_211 (the refuter, R-13): on HIS chamber's floor (13.5) - the chamber was raised over the instruments' chamber and he had stayed below, among the lyres
+        ["15 · פנחס — המלבוש", "פנחס — על המלבוש", "k", CO.azE - 5, -17.8, 13.5, Math.PI, 1, [-6, 0, 6]]   // SMALL_ROOMS_487: before his chamber's door (its middle x 88.5 as built), his face to it (until 4.8.6 x 100.4, z -24 - over the instruments' chamber, outside the court)   // OFFICER15_211 (the refuter, R-13): on HIS chamber's floor (13.5) - the chamber was raised over the instruments' chamber and he had stayed below, among the lyres
       ];
       const RIM = { k: "#e2a400", l: "#c0552f", i: "#3f9a55", p: "#6f93c4" }, ROBES = { k: 0xf1ede2, l: 0x8f8468, i: 0x6b5a3e, p: 0x56606e };
       const mDisc = { k: new MeshBasicMaterial({ color: 0xe2a400 }), l: new MeshBasicMaterial({ color: 0xa8452a }), i: new MeshBasicMaterial({ color: 0x3f9a55 }), p: new MeshBasicMaterial({ color: 0x5f84b8 }) };
@@ -1816,7 +1818,7 @@
         const dro = doors.find((dr) => dr.dx === nx && dr.dz === nz);
         if (dro) {
           const dof = dro.off || 0;   // CHAMBERS_EAST_N2: the door's middle, off the wall's middle (along the wall)
-          const FC = (opts && opts.frontCut) || null, fc = (m) => { if (FC && m) FC.push(m); return m; };   // FRONT_CUT_441: the door's wall, to be taken away by a card
+          const FC = (opts && !opts.cutOnly && opts.frontCut) || null, fc = (m) => { if (FC && m) FC.push(m); return m; };   // FRONT_CUT_441: the door's wall, to be taken away by a card (PINCHAS_VIEW_487: not with opts.cutOnly)
           for (const [a0, a1] of [[-along / 2, dof - DW / 2], [dof + DW / 2, along / 2]]) {
             const segW = a1 - a0, ctr = (a0 + a1) / 2;
             if (segW > 1e-3) fc(H2.box(g, nx ? T : segW, h, nx ? segW : T, M2.stoneLight, wx + (nx ? 0 : ctr), y0, wz + (nx ? ctr : 0)));
@@ -1830,12 +1832,14 @@
           leaf.rotation.y = (nx ? -nx : nz) * 0.6;   // ajar, into the room
           leaf.castShadow = leaf.receiveShadow = true;
           leaf.userData.walkDoor = true;   // WALK_DOOR_480
-          g.add(leaf); ctx2.lishkotCut.push(leaf); if (opts && opts.frontCut) opts.frontCut.push(leaf);   // LEAF_CUT_420: the user (24.11.2026, the views from above): the leaf ajar covered the room
+          g.add(leaf); ctx2.lishkotCut.push(leaf); if (opts && opts.frontCut && !opts.cutOnly) opts.frontCut.push(leaf);   // LEAF_CUT_420: the user (24.11.2026, the views from above): the leaf ajar covered the room
         } else {
           const sw = H2.box(g, nx ? T : along, h, nx ? along : T, M2.stoneLight, wx, y0, wz);
           // MADICHIN_CUT_441 (the user's decision 1ב, 26.11.2026: the eye stays where it was, and the wall before it is cut): opts.cutWalls -
           // more walls (by their outer normal) that the card's front cut takes away with the door's wall
           if (opts && opts.frontCut && opts.cutWalls && opts.cutWalls.some(([ax, az]) => ax === nx && az === nz)) opts.frontCut.push(sw);
+          // PINCHAS_VIEW_487: opts.cutOnly - only these walls (by their outer normal) are the card's front cut
+          if (opts && opts.frontCut && opts.cutOnly && opts.cutOnly.some(([ax, az]) => ax === nx && az === nz)) opts.frontCut.push(sw);
         }
       };
       sideWall(1, 0); sideWall(-1, 0); sideWall(0, 1); sideWall(0, -1);
@@ -2122,26 +2126,29 @@
       // KLI_SHIR_211: the door is now in the WEST wall (to the court; 2.0.1 and before - the east wall, to the women's court): the cupboard
       // stands against the east wall, clear of the windows' panel on the north side (its length 4.6, until 2.0.1 6.4 against the west wall), and
       // the rail of the hanging tunics runs east-west along the south side - the way in from the door stays free
-      const shelfX = cx + 2.7, CZ = cz + 0.8, CL = 4.6;   // PINCHAS_195: in the room, its back on the wall's inner face (cx + 3.3), not inside the wall
+      // SMALL_ROOMS_487: the room 9 x 5 (its inside x +-3.9, z +-1.9 in this frame, the door at -x): the cupboard on the end wall, the
+      // windows' panel along the -z side, the rail along the +z side, the table under the windows - a way of an amah and a half between
+      const shelfX = cx + 3.25, CZ = cz, CL = 3.4;   // PINCHAS_195: in the room, its back on the end wall's inner face (cx + 3.9), not inside the wall
       // PINCHAS_195 (the presentations' scan, 11.11.2026: the cupboard was one solid box, and the garments on its shelves were inside
       // it - never seen): the cupboard is a back and two sides, open to the room and from above
       const cupDark = new MeshStandardMaterial({ color: 0x4a2f1d, roughness: 0.9 });   // dark, so that the white garments are seen against it
       H2.box(g, 0.14, 4.2, CL, cupDark, shelfX + 0.53, y, CZ);
       for (const ez of [-CL / 2 + 0.06, CL / 2 - 0.06]) H2.box(g, 1.2, 4.2, 0.12, cupDark, shelfX, y, CZ + ez);
       for (const sy of [0.9, 1.9, 2.9, 3.9]) H2.box(g, 1.3, 0.12, CL + 0.1, M2.cedar, shelfX - 0.05, y + sy, CZ);
-      for (let i = 0; i < 4; i++) for (const sy of [0.98, 1.98]) H2.box(g, 0.9, 0.35, 1, linenMat, shelfX - 0.1, y + sy, CZ - 1.75 + i * 1.17);   // folded tunics and breeches
-      for (let i = 0; i < 5; i++) H2.cyl(g, 0.32, 0.36, 0.42, linenMat, shelfX - 0.1, y + 2.98, CZ - 1.84 + i * 0.92, 12);                       // the hats
+      for (let i = 0; i < 3; i++) for (const sy of [0.98, 1.98]) H2.box(g, 0.9, 0.35, 1, linenMat, shelfX - 0.1, y + sy, CZ - 1.17 + i * 1.17);   // folded tunics and breeches
+      for (let i = 0; i < 4; i++) H2.cyl(g, 0.32, 0.36, 0.42, linenMat, shelfX - 0.1, y + 2.98, CZ - 1.38 + i * 0.92, 12);                       // the hats
       const beltCols = [0x3b5fa8, 0x8a2f6b, 0xb3262e, 0xf2ecdc];   // the belts in colours - a model choice (whether a common priest's belt was of kilayim is a dispute, Yoma 12b; not drawn as a reading)
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 4; i++) {
         const bm = new MeshStandardMaterial({ color: beltCols[i % 4], roughness: 0.9 });
-        H2.box(g, 0.9, 0.12, 0.8, bm, shelfX - 0.1, y + 3.98, CZ - 1.84 + i * 0.92);
+        H2.box(g, 0.9, 0.12, 0.8, bm, shelfX - 0.1, y + 3.98, CZ - 1.38 + i * 0.92);
       }
-      const RZ = cz + 2.75 * Math.sign(cz || 1) * -1;   // the rail's line: along the room's side away from the windows (the south side for this room)
-      // (the room's west 2.5 amot, x < cx - 2, are inside the court's east wall - 5 thick, x 91..96: nothing stands there)
-      H2.box(g, 3.0, 0.25, 0.25, M2.cedar, cx - 0.1, y + 5.2, RZ);                          // the rail, the tunics hanging from it
-      for (const lx of [-1.4, 1.4]) H2.box(g, 0.25, 5.2, 0.25, M2.cedar, cx - 0.1 + lx, y, RZ);
-      for (let i = 0; i < 3; i++) H2.box(g, 0.85, 3.8, 0.2, linenMat, cx - 1.0 + i * 0.9, y + 1.3, RZ);
-      lbl("בגדי כהונה — כתונת, מכנסים, אבנט ומגבעת", cx, y + 9, cz, 0.85);   // NOTE 9 (U-57, 1): smaller - the walls cut it at both ends
+      // the rail's line: along the room's side away from the windows (SMALL_ROOMS_487: 1.45 from the middle; 2.75 until 4.8.6); PINCHAS_VIEW_487:
+      // the west side (-z here), and lower (its top 4.55 over the floor, 5.45 until 4.8.6) - under the view of the windows, which looks over it
+      const RZ = cz - 1.45;
+      H2.box(g, 3.0, 0.25, 0.25, M2.cedar, cx - 0.6, y + 4.3, RZ);                          // the rail, the tunics hanging from it
+      for (const lx of [-1.4, 1.4]) H2.box(g, 0.25, 4.3, 0.25, M2.cedar, cx - 0.6 + lx, y, RZ);
+      for (let i = 0; i < 3; i++) H2.box(g, 0.85, 3.2, 0.2, linenMat, cx - 1.5 + i * 0.9, y + 0.95, RZ);
+      lbl("בגדי כהונה — כתונת, מכנסים, אבנט ומגבעת", cx + 2.9, y + 4.7, cz, 0.85);   // PINCHAS_VIEW_487: over the cupboard (until 4.8.6 in the room's middle, 9 high - before the windows)   // NOTE 9 (U-57, 1): smaller - the walls cut it at both ends
       // PINCHAS_WINDOWS_211 (stage ב, point 38; the user: V, "+ table with a white garment"): the Rambam, Klei HaMikdash 8:8-9 (338:130-131):
       // "וששה ותשעים חלון היו במקדש להניח בהן הבגדים ארבעה חלונות לכל משמר. ושם כל משמר כתוב על חלונותיו. וכלן סתומות... כל המכנסים
       // בחלון אחד וכתוב עליו מכנסים. וכל האבנטים בחלון אחד וכתוב עליו אבנט. וכן המצנפות כלן בחלון אחד. והכתנות כלן בחלון אחד". Their
@@ -2188,16 +2195,17 @@
         const tx = new CanvasTexture(cv);
         tx.colorSpace = SRGBColorSpace;
         tx.anisotropy = 4;
-        const pw = 6.0, ph = 4.0;
+        const pw = 5.6, ph = 4.0;   // (SMALL_ROOMS_487: 6.0 until 4.8.6)
         const panel = new Mesh(new PlaneGeometry(pw, ph), new MeshStandardMaterial({ map: tx, roughness: 0.85 }));
-        panel.position.set(cx + 0.9, y + 5.9 + ph / 2, cz - 2.2);   // before the north side's inner face (a block stands there 1 amah into the room), facing the room (+z)
+        panel.position.set(cx + 0.95, y + 5.9 + ph / 2, cz + 1.8);   // PINCHAS_VIEW_487: before the +z side's inner face (cz + 1.9) - the world's east - facing the room (-z)
+        panel.rotation.y = Math.PI;
         panel.userData.noPick = true;
         g.add(panel);
-        H2.box(g, pw + 0.3, 0.18, 0.2, M2.cedar, cx + 0.9, y + 5.75, cz - 2.13);         // a ledge under the windows
-        lbl("ששה ותשעים חלון — ארבעה לכל משמר (רמב״ם כלי המקדש ח, ח–ט)", cx, y + 11.2, cz - 1.6, 0.8);   // NOTE 9: the window's edge cut its first words
+        H2.box(g, pw + 0.3, 0.18, 0.2, M2.cedar, cx + 0.95, y + 5.75, cz + 1.73);        // a ledge under the windows
+        lbl("ששה ותשעים חלון — ארבעה לכל משמר (רמב״ם כלי המקדש ח, ח–ט)", cx + 0.95, y + 10.6, cz + 1.2, 0.8);   // NOTE 9: the window's edge cut its first words
         ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (scan 1, finding 5): a caption of the room's inside - not from afar, where it lay on the chamber's own name (ten views)
         // the table by the door (KLI_SHIR_211: the door west - the table east of the way in, under the windows), a white tunic folded on it
-        const tX = cx - 0.1, tZ = cz - 1.5;
+        const tX = cx - 0.6, tZ = cz + 1.2;   // (SMALL_ROOMS_487: cx - 0.1, cz - 1.5 until 4.8.6; PINCHAS_VIEW_487: under the windows, on the +z side)
         H2.box(g, 1.7, 0.12, 1.1, M2.cedar, tX, y + 1.35, tZ);
         for (const [lx, lz] of [[-0.7, -0.42], [0.7, -0.42], [-0.7, 0.42], [0.7, 0.42]]) H2.box(g, 0.12, 1.35, 0.12, M2.cedar, tX + lx, y, tZ + lz);
         H2.box(g, 1.0, 0.16, 0.75, linenMat, tX, y + 1.47, tZ);
@@ -2218,22 +2226,25 @@
       // mouth to the room (west), the table and the loaves along the north side, the way in from the door free (until 2.0.1: the door east,
       // the stove by the west wall)
       {
-        const ovX = cx + 1.75, ovZ = cz - 1.7;   // (the room's west 2.5 amot, x < cx - 2, are inside the court's east wall: nothing stands there)
-        const ovG = new CylinderGeometry(1.3, 1.5, 2.2, 28, 1, true); ovG.translate(0, 1.1, 0);
+        // SMALL_ROOMS_487: the room 9 x 5 (inside x +-3.9, z +-1.9 in this frame, the door at -x): the oven at the end, smaller (its outer
+        // radius 1.25 at the foot, 1.5 until 4.8.6), the stove beside it along the +z side, the marble table along the -z side by the door,
+        // the jar and the flour along the +z side; a way of an amah from the door between them
+        const ovX = cx + 2.55, ovZ = cz - 0.55;
+        const ovG = new CylinderGeometry(1.08, 1.25, 2.2, 28, 1, true); ovG.translate(0, 1.1, 0);
         const ovOut = new Mesh(ovG, clay); ovOut.position.set(ovX, y, ovZ); ovOut.castShadow = ovOut.receiveShadow = true; g.add(ovOut);   // the oven's outer face
         const inMat = new MeshStandardMaterial({ color: 0x6b4428, roughness: 1, side: BackSide });
-        const inG = new CylinderGeometry(1.02, 1.2, 2.2, 28, 1, true); inG.translate(0, 1.1, 0);
+        const inG = new CylinderGeometry(0.84, 1.0, 2.2, 28, 1, true); inG.translate(0, 1.1, 0);
         const ovIn = new Mesh(inG, inMat); ovIn.position.set(ovX, y, ovZ); ovIn.receiveShadow = true; g.add(ovIn);                    // its inner face
-        const rimG = new RingGeometry(1.02, 1.3, 28); rimG.rotateX(-Math.PI / 2);
+        const rimG = new RingGeometry(0.84, 1.08, 28); rimG.rotateX(-Math.PI / 2);
         const rimM = new Mesh(rimG, clay); rimM.position.set(ovX, y + 2.2, ovZ); g.add(rimM);                                             // its lip
-        const emb = new Mesh(new CircleGeometry(1.15, 24), new MeshStandardMaterial({ color: 0x3a1a0c, emissive: 0xb8440f, emissiveIntensity: 0.9, roughness: 1 }));
+        const emb = new Mesh(new CircleGeometry(0.95, 24), new MeshStandardMaterial({ color: 0x3a1a0c, emissive: 0xb8440f, emissiveIntensity: 0.9, roughness: 1 }));
         emb.geometry.rotateX(-Math.PI / 2); emb.position.set(ovX, y + 0.35, ovZ); g.add(emb);                                           // the embers at its bottom
         // a loaf on the inner wall - on the side away from the room's south (where the eye comes from), so that it shows over the lip
         const lw = new Mesh(new CylinderGeometry(0.36, 0.36, 0.07, 14), sackMat);
         lw.geometry.rotateX(Math.PI / 2);
         const ang = Math.atan2(0.35, -0.94);   // its direction from the oven's middle: north, a little east
-        lw.position.set(ovX + Math.sin(ang) * 1.04, y + 1.45, ovZ + Math.cos(ang) * 1.04); lw.rotation.y = ang; g.add(lw);
-        const sx = cx + 2.55, sz = cz + 1.3, brick = M2.stone || clay;
+        lw.position.set(ovX + Math.sin(ang) * 0.87, y + 1.45, ovZ + Math.cos(ang) * 0.87); lw.rotation.y = ang; g.add(lw);
+        const sx = cx + 0.9, sz = cz + 1.3, brick = M2.stone || clay;
         H2.box(g, 1.1, 1.2, 1.1, brick, sx, y, sz);                                          // the stove
         H2.box(g, 0.05, 0.32, 0.75, darkMat, sx - 0.56, y + 0.28, sz);                       // its fire's mouth, to the room
         const fireM = new MeshBasicMaterial({ color: 0xff7a1a });
@@ -2254,8 +2265,8 @@
           // CHAVITIN_KOHEN_211 (the review, S2-02; the user, 15.11.2026 18:12: "כהן וציין בכרטיס לד.הימים"): the makers are PRIESTS - the
           // Mefaresh on Tamid 28a (2105:144), of "העמידו עושי חבתים": "מאותן כהנים עושי חביתים"; the Levite of I Chronicles 9:31
           // ("ומתתיה מן הלוים... באמונה על מעשה החבתים") is the one appointed over the work - both are said in the card. Until this fix: a Levite.
-          PPc.crowd(chavBake, [[cx - 0.3, cz - 0.7, Math.atan2(ovX - cx + 0.3, ovZ - cz + 0.7)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
-          PPc.crowd(chavFry, [[sx - 1.3, sz - 1.0, Math.atan2(1.3, 1.0)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
+          PPc.crowd(chavBake, [[cx + 0.6, cz - 0.4, Math.atan2(ovX - cx - 0.6, ovZ - cz + 0.4)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
+          PPc.crowd(chavFry, [[sx - 1.3, sz - 0.9, Math.atan2(1.3, 0.9)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
         } catch (_) {}
         // BAKE_LABEL_441 (the user 26.11.2026, a picture of it cut at the picture's edge: "תווית האפיה למרכז יותר"): half way from the oven to the room's middle, and low - just over the oven's lip and the maker's head (a high label, seen from above from near, is thrown far out toward the picture's edge: until this fix it stood 5.6 amot high)
         ctx2.labels.push({ text: "1 · אפייה", x: (ovX + cx) / 2, y: y + 3.0, z: (ovZ + cz) / 2, size: 0.6, box: true, rim: "#c98a3c", layer: "chavBake" },
@@ -2266,10 +2277,11 @@
       }
       // the marble table and the twelve loaves (KLI_SHIR_211: along the north side, west of the oven - three piles of four; until 2.0.1 a longer
       // table across the room's south part, the loaves in two rows)
-      H2.box(g, 2.0, 0.2, 1.4, M2.marble, cx - 0.9, y + 1.3, cz - 2.45); for (const lx of [-0.82, 0.82]) for (const lz of [-0.55, 0.55]) H2.box(g, 0.18, 1.3, 0.18, M2.marble, cx - 0.9 + lx, y, cz - 2.45 + lz);
-      for (let i = 0; i < 12; i++) H2.cyl(g, 0.3, 0.3, 0.1, sackMat, cx - 0.9 + (Math.floor(i / 4) - 1) * 0.63, y + 1.5 + (i % 4) * 0.1, cz - 2.45, 12);   // the twelve loaves
-      H2.cyl(g, 0.35, 0.5, 1.2, clay, cx - 0.4, y, cz + 1.75, 12);                          // the oil jar
-      H2.cyl(g, 0.6, 0.7, 1.3, sackMat, cx + 0.9, y, cz + 1.55, 10);                         // the flour
+      // (SMALL_ROOMS_487: the table at cx - 1.6, cz - 1.15 - until 4.8.6 cx - 0.9, cz - 2.45; the jar and the flour at the +z side, by the door)
+      H2.box(g, 2.0, 0.2, 1.4, M2.marble, cx - 1.6, y + 1.3, cz - 1.15); for (const lx of [-0.82, 0.82]) for (const lz of [-0.55, 0.55]) H2.box(g, 0.18, 1.3, 0.18, M2.marble, cx - 1.6 + lx, y, cz - 1.15 + lz);
+      for (let i = 0; i < 12; i++) H2.cyl(g, 0.3, 0.3, 0.1, sackMat, cx - 1.6 + (Math.floor(i / 4) - 1) * 0.63, y + 1.5 + (i % 4) * 0.1, cz - 1.15, 12);   // the twelve loaves
+      H2.cyl(g, 0.35, 0.5, 1.2, clay, cx - 2.9, y, cz + 1.35, 12);                          // the oil jar
+      H2.cyl(g, 0.6, 0.7, 1.3, sackMat, cx - 1.6, y, cz + 1.2, 10);                          // the flour
       lbl("חביתי כהן גדול — שתים עשרה חלות על מחבת", cx, y + 13, cz, 1.2);   // CHAVITIN_211: 13 over the floor (9 until 2.0.1) - over the eye of the views inside
       ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (finding 5): as the windows' caption in לשכת פנחס המלביש - not from afar (ten views)
     };
@@ -3993,6 +4005,19 @@
       // -78.5: past the podium's edge and the soreg's line; its roof at 27, lower than the other two). Now inside the court, the
       // north-west part of the one building - see there.
     }
+    // PINCHAS_VIEW_487: the west wall of לשכת פנחס המלביש, taken away while its view is shown (the place's button opens it for 15 s)
+    const PIN_FRONT = [];
+    {
+      let on = false;
+      (Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = [])).push({
+        id: "crt-pinchas-front", label: "פתח את כותל הלשכה", labelOn: "סגור את כותל הלשכה", removal: true, maxDist: 120,
+        title: "מסיר את הכותל המערבי של לשכת פנחס המלביש, שמצד עזרת ישראל, כדי לראות את חלונות המשמרות שבתוכה. כלי צפייה בלבד.",
+        anchor: () => null,
+        get: () => on,
+        near: () => !!(ctx2.shared.camNear && ctx2.shared.camNear(PIN_FRONT, 30)),   // ROOF_BACK_486
+        set: (v) => { v = !!v; if (v === on) return; on = v; for (const m of PIN_FRONT) m.visible = !on; }
+      });
+    }
     // 1.4.0: the two chambers of the Nikanor gate (Middot 1:4: "אחת לשכת פנחס המלביש ואחת לשכת עושי חביתין"), one at each side of the gate, in the east wall's line
     // KLI_SHIR_211 (the user, 15.11.2026 13:32: "לשכת כלי שיר בשני הצדדים מתחת לשתי הלשכות פנחס/חביתין בהתאמה"): "ולשכות היו תחת עזרת
     // ישראל, ופתוחות לעזרת הנשים, ששם הלוים נותנים כנורות ונבלים ומצלתים וכל כלי שיר" (Middot 2:6; book 89, line 17). Under each of the
@@ -4005,7 +4030,16 @@
       // משמאלו"): the two stand in the court of Israel, against the east wall, x 82.5..91.5 - not in the women's court (x 93.5..102.5, as
       // until now); the door in the wall toward the gate (they were furnished with the door west): the Pinchas chamber's (north) in its
       // south wall, the chavitin makers' (south) in its north wall - the way between them, z -19.5..19.5, leads to the gate
-      rotated(87, sz * 24, sz < 0 ? HP : -HP, () => room(87, sz * 24, 9, 9, 12, LV.AZ, { dx: -1, dz: 0 }, name, 28, sz < 0 ? F_PINCHAS : F_CHAVITIN));
+      // SMALL_ROOMS_487 (the user, 7.12.2026 23:27: "לשכות פינחס המלביש ולשכת עושי חביתין... צריך להקטין כי בודאי הם היו קטנות יותר ולא היו
+      // חוסמות את כל המעבר בעזרת ישראל, כרגע הם על כל הרוחב של עזרת ישראל והדוכן. לדעתי צריך להוריד אותם לחצי ממה שהם היום ולהשאירם על
+      // רוחב כחמש אמות, אולי יהיה צריך גם להצר את הכתלים שלהם"): five amot deep from the east wall's inner face (x 86..91 as built - shown
+      // 88.5..93.5, WARP_487: the room moves with the wall), nine long, the walls 0.6 thick (1.2 until 4.8.6, the room 9 x 9 over the whole
+      // court of Israel and the duchan, x 82.5..91.5). The sizes - the user's model choice; no source gives them.
+      // PINCHAS_VIEW_487 (the user, 8.12.2026 00:21: "בלשכת המלביש המבט צריך להראות את התא של כולם! ולא שום דבר אחר"): the windows of all
+      // the watches on the room's EAST long side, facing the court; the place's view looks at them straight, from over the duchan, through
+      // the room's west wall - taken away while the view is shown (the pill "crt-pinchas-front", PIN_FRONT)
+      rotated(CO.azE - 2.5 - 2.5, sz * 24, sz < 0 ? HP : -HP, () => room(CO.azE - 2.5 - 2.5, sz * 24, 9, 5, 12, LV.AZ, { dx: -1, dz: 0 }, name, 28, sz < 0 ? F_PINCHAS : F_CHAVITIN,
+        sz < 0 ? { T: 0.6, doorW: 2.4, frontCut: PIN_FRONT, cutOnly: [[0, -1]] } : { T: 0.6, doorW: 2.4 }));
       // KLI_DEEP_211: twenty long (it was nine, all of it east of the court's wall), 0.4 lower than the court's floor - its ceiling is
       // two slabs: under the floor strip of the court of Israel (top 13.35, the strip lies on it), and under the wall's doorway and the
       // chamber above (top 13.5). The depth (to the duchan's line, x 82.5) - model choice.
