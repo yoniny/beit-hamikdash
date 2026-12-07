@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "com.beit-hamikdash.rishon-3d-model",
   "name": "בית המקדש",
-  "version": "4.8.5",
+  "version": "4.8.6",
   "description": "המקדש כמו שלמדת, ולא כמו שדמיינת: שני הבתים בתלת־ממד, לפי רש״י, מסכת מידות והרמב״ם. המחלוקות במתג, והמקורות — בלחיצה, באוצריא.",
   "author": "יוני מאיר ויוסי כהן (Yossi Cohen), shalomke",
-  "homepage": "https://github.com/yoniny/beit-rishon",
+  "homepage": "https://github.com/yoniny/beit-hamikdash",
   "icon": "icon/icon.png",
   "entrypoint": "index.html",
   "minAppVersion": "0.9.98.1",
@@ -19,11 +19,15 @@
     "search.fulltext.read",
     "reader.toolbar",
     "app.startup_contributions",
-    "search.field_actions"
+    "search.field_actions",
+    "network.access"
   ],
   "network": {
-    "enabled": false,
-    "allowlist": []
+    "enabled": true,
+    "allowlist": [
+      "https://raw.githubusercontent.com/yoniny/beit-hamikdash/html/version.txt",
+      "https://raw.githubusercontent.com/yoniny/beit-hamikdash/html/beit-hamikdash.otzplugin"
+    ]
   },
   "contributes": {
     "toolTab": {
