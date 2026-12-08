@@ -4119,7 +4119,13 @@
       applyProps();
       bloodFx();   // BLOOD_THROW_A2
       if (!TM.solo) applySky(skyAt(list, i, sec));   // KIDD_SOLO_441: the kiddush's own demonstration keeps the model's day untouched
-      if (SH.demoHour) { try { if (TM.solo) SH.demoHour.clear(); else SH.demoHour.set(hourAt(list, i, sec), (DATA.stages[list[i]] || {}).title || ""); } catch (_) {} }   // DEMO_HOUR_487
+      if (SH.demoHour) {   // DEMO_HOUR_487; DN_SCENE_487: a stage played from the day's list (SH.stageHour) - from that event's hour, going on as here
+        try {
+          const ov = SH.stageHour && SH.stageHour.id === list[i] ? SH.stageHour : null;
+          if (TM.solo) SH.demoHour.clear();
+          else SH.demoHour.set(ov ? (ov.h + hourAt(list, i, sec) - hourAt(list, i, 0) + 24) % 24 : hourAt(list, i, sec), (DATA.stages[list[i]] || {}).title || "");
+        } catch (_) {}
+      }
       // the moving eye of a stage (CAMK), after the slide's own flight (sec > 0) and never while the viewer holds the presentation
       const ck = CAMK[list[i]];
       if (ck && sec > 0.02 && !tourHeld() && ctx2.camera && ctx2.controls) {

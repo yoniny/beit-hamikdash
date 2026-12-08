@@ -5873,7 +5873,14 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               const ix = TMd && typeof TMd.list === "function" ? TMd.list().indexOf(ev.stage) : -1;
               if (TR && typeof TR.start === "function" && ix >= 0) {
                 goHour(ev.h);
-                try { if (TR.start("tamid") !== false) { if (typeof TR.only === "function") TR.only([ix]); if (typeof TR.goto === "function") TR.goto(ix); return; } } catch (e) { console.warn("[daynight] stage:", e && e.message); }
+                try {
+                  if (TR.start("tamid") !== false) {
+                    ctx.shared.stageHour = { id: ev.stage, h: ev.h };   // the stage's clock from the event's own hour (55-tamid.js; cleared by the next start)
+                    if (typeof TR.only === "function") TR.only([ix]);
+                    if (typeof TR.goto === "function") TR.goto(ix);
+                    return;
+                  }
+                } catch (e) { console.warn("[daynight] stage:", e && e.message); }
               }
             }
             goHour(ev.h);

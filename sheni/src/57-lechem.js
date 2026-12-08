@@ -116,7 +116,8 @@
     // the hands: hanging, or under a thing held before him (half-width w, its bottom at height y, d before him)
     const handsRest = (F) => { if (F.hold === "rest") return; F.hold = "rest"; for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]); };
     const handsUnder = (F, w, y, d) => { const k = w + ":" + y + ":" + d; if (F.hold === k) return; F.hold = k; for (const sd of [1, -1]) armTo(F.arms[sd], new Vector3(sd * w, y - 0.03, d), Q_UP[sd], "flat", POLE_HOLD[sd]); };
-    // ---- the tags over the figures: "משמר נכנס" / "משמר יוצא"
+    // ---- the tags over the figures: "משמר נכנס" / "משמר יוצא" - of one size on the screen, near or far (about 100 x 25 pixels), hidden
+    // behind a wall like the figure under it
     const tagTex = (text, bg) => {
       const c = document.createElement("canvas"); c.width = 256; c.height = 64;
       const x = c.getContext("2d");
@@ -125,7 +126,7 @@
       const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
     };
     const TAG = { in: null, out: null };
-    const mkTag = (F) => { const s = new Sprite(new SpriteMaterial({ map: TAG.in, depthTest: false, transparent: true })); s.scale.set(1.1, 0.275, 1); s.position.set(0, 4.3, 0); s.renderOrder = 40; s.userData.noPick = true; F.G.add(s); F.tag = s; };
+    const mkTag = (F) => { const s = new Sprite(new SpriteMaterial({ map: TAG.in, depthTest: true, depthWrite: false, transparent: true, sizeAttenuation: false })); s.scale.set(0.12, 0.03, 1); s.position.set(0, 4.3, 0); s.renderOrder = 40; s.userData.noPick = true; F.G.add(s); F.tag = s; };
     // ---- the loaves and the spoons: the table's own (45-vessels.js breadKit), cut into the two rows and the two spoons
     const BK = SH.breadKit || null;
     const split = (geo, axis) => {   // the triangles of a merged geometry by the side of their middle along `axis`, each half moved to its own middle
@@ -198,8 +199,9 @@
       for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = [[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [T.walk + 3.5, 38, -4.6 + (i - 6) * 1.2], [T.walk + 10.5, 17, -4.6 + (i - 6) * 1.2], [T.walk + 14.5, 6, -1.8], [T.walk + 16.5, -2, 3 + (i - 6)], [T.walk + 18.5, -8, 3.5 + (i - 6)], [T.walk + 26, tx + sx * 0.75, nS2], [T.ex1 + 0.6, tx + sx * 0.75, nS2], [T.spx, tx + sx * 0.32, nS], [T.spx1, tx + sx * 0.32, nS], [T.out, tx + sx * 0.75, nS2], [T.out + 4, -14, 5 + (i - 6)], [T.out + 7, -4, 5 + (i - 6)], [T.gold - 1, 4 + sx * 0.7, 10.7], [T.gold1, 4 + sx * 0.7, 10.7]];
       // the musaf's priest with the two spoons: from the ramp's foot up to the altar's top (the Second House's ramp: x 47.5 .. 63.5, its foot at 58)
       R.musaf = [[T.musaf, 55.5, 61], [T.musaf + 3, 55.5, 57], [T.musaf + 12, 55.5, 27.5], [T.musaf1, 55.5, 24.5]];
-      // the dividing: the incoming north of the altar, the outgoing south of it (east of the ramp) - two rows each
-      const N = [[66, -15], [68, -15], [70, -15], [66, -16.6], [68, -16.6], [70, -16.6]], S = [[71, 31], [73, 31], [75, 31], [71, 32.6], [73, 32.6], [75, 32.6]];
+      // the dividing: the incoming north of the altar - east of the rings, clear of the benches (seen from above) - the outgoing south of it
+      // (east of the ramp) - two rows each
+      const N = [[69, -28], [71, -28], [73, -28], [70, -29.6], [72, -29.6], [74, -29.6]], S = [[70, 31], [72, 31], [74, 31], [71, 32.6], [73, 32.6], [75, 32.6]];   // the second row between the first's
       R.divIn = N; R.divOut = S;
     };
     const along = (pts, t) => {   // [x, z, yaw, moving]
@@ -226,8 +228,9 @@
       if (!D.f) return;
       const sh = SH.lechemWho && SH.lechemWho.mode === "shmuel";
       // Rashi: the eight of the incoming watch; the school of Shmuel: two of each watch in each four
-      D.f.forEach((F, i) => { const inc = !sh || i % 2 === 0; F.tag.material.map = inc ? TAG.in : TAG.out; F.inc = inc; });
-      D.extra.forEach((F, i) => { F.tag.material.map = i < 3 ? TAG.in : TAG.out; });
+      // one tag over each four when all are of one watch (Rashi), each figure's own when the watches are mixed (the school of Shmuel)
+      D.f.forEach((F, i) => { const inc = !sh || i % 2 === 0; F.tag.material.map = inc ? TAG.in : TAG.out; F.inc = inc; F.tag.visible = sh || i % 4 === 0; });
+      D.extra.forEach((F, i) => { F.tag.material.map = i < 3 ? TAG.in : TAG.out; F.tag.visible = i === 0 || i === 3; });
       D.musaf.tag.material.map = TAG.in;   // "משמרה הנכנסת עושה ... ובזיכין" (Sukkah 56b)
       for (const F of [...D.f, ...D.extra, D.musaf]) F.tag.material.needsUpdate = true;
     };
@@ -343,8 +346,10 @@
     const keys = () => {
       const tz = TBL.z, tx = TBL.x, ty = tTop();
       const P = (a) => (typeof WARP !== "undefined" && WARP.p ? WARP.p(a) : a);
+      const fM = (z) => floorAt(55.5, z, 40) || 17, fD = (x, z) => floorAt(x, z, 40) || 16.5;   // the ramp's floor under the musaf's priest; the court's
       return [
-        [T.fri, P([-8.4, 27.5, -58.3]), P([-7.6, 17.2, -62.2])], [T.fri2 - 0.5, P([-8.4, 27.5, -58.3]), P([-7.6, 17.2, -62.2])],   // the place's own view (70-ui.slots.js)
+        // the bakers' chamber (its roof off): the oven, the baker, the shelves of the loaves (seen in a picture)
+        [T.fri, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.5, P([1, 30, -50]), P([-7, 18.5, -62.5])],
         [T.fri2, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.dawn - 0.5, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])],
         [T.dawn, P([150, 58, 60]), P([55, 16, 0])], [T.gazit - 0.5, P([150, 58, 60]), P([55, 16, 0])],
         [T.gazit, P([83.5, 62, -50]), P([83.5, 15, -66.5])], [T.win - 0.5, P([83.5, 62, -50]), P([83.5, 15, -66.5])],
@@ -353,8 +358,12 @@
         [T.marble - 1, P([10, 26, -15]), P([4, 23.5, -8])], [T.lift + 1, P([10, 26, -15]), P([4, 23.5, -8])],
         [T.at - 3, P([tx + 7, ty + 3.2, tz + 4]), P([tx, ty, tz])], [T.spx1 + 1, P([tx + 6, ty + 3, tz + 1.5]), P([tx, ty - 0.3, tz])],
         [T.out + 4, P([12, 26, 15]), P([4, 23.5, 8])], [T.gold1 + 0.5, P([12, 26, 15]), P([4, 23.5, 8])],
-        [T.musaf, P([70, 30, 48]), P([55.5, 22, 34])], [T.musaf + 10, P([69, 33, 38]), P([55.5, 24.5, 26])], [T.musaf1, P([68, 34, 30]), P([55.5, 25.5, 18])],
-        [T.div, P([86, 40, 8]), P([68, 17, 8])], [T.div1, P([86, 40, 8]), P([68, 17, 8])],
+        // the musaf's priest followed up the ramp (the eye beside him and behind, its look on him), then the frankincense on the fire
+        [T.musaf, P([66, fM(61) + 8, 72]), P([55.5, fM(61) + 1.5, 61])], [T.musaf + 3, P([66, fM(57) + 8, 68]), P([55.5, fM(57) + 1.5, 57])],
+        [T.musaf + 12, P([67, fM(27.5) + 8, 39]), P([55.5, fM(27.5) + 1.5, 27.5])], [T.musaf1, P([67, fM(24.5) + 9, 34]), P([55.5, fM(15) + 1, 16])],
+        // the dividing: the incoming north of the altar, then the outgoing south of it
+        [T.div, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])], [T.div + 6, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])],
+        [T.div + 8, P([86, fD(73, 31.8) + 10, 46]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])], [T.div1, P([86, fD(73, 31.8) + 10, 46]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
         [T.eve, P([160, 70, 70]), P([50, 16, 0])], [T.end, P([160, 70, 70]), P([50, 16, 0])]
       ];
     };

@@ -1477,6 +1477,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         mode = M;
         speed = opts && opts.speed > 0 ? opts.speed : userSpeed;
         onlyIx = null;
+        ctx.shared.stageHour = null;   // DN_SCENE_487: a stage played from the day's list keeps that event's hour (70-ui.js) - not a new run
         //@@slot start
         openMenu(false);
         if (!slides.length) return false;
