@@ -2066,6 +2066,9 @@
         plankG.visible = demoOn;
       };
       sync();
+      // HAKHEL_488: the planks for another demonstration of the festival (57-hakhel.js - Hakhel is in the festival's first day of the
+      // intermediate days, when the balconies stand: "שהנשים רואות מלמעלן")
+      SH.eznGezuztra = { set(on) { demoOn = !!on; sync(); }, get on() { return demoOn; }, SPANS, YB, DEP };
       lbl("הזיזים — לגזוזטרא של שמחת בית השואבה (תפארת ישראל, סוכה ה, ב)", 161, YB + 4.2, WN + 3, 1.3, "eznZizim");
       // ---- the demonstration's group (built at its first start) ----
       const DG = grp("simchaShoeva", false);
@@ -3573,8 +3576,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // the hind's hock), the step's phase, the upper's radii]
       const OXLEG = [[0.3, 1.74, 1.0, 0.9, 0.8, 1, 0.25, 0.3], [-0.3, 1.74, 1.0, 0.9, 0.8, 1, 0.75, 0.3], [0.3, 1.86, -1.15, 1.0, 0.83, -1, 0.0, 0.38], [-0.3, 1.86, -1.15, 1.0, 0.83, -1, 0.5, 0.38]];
       const OXG = { HOOF: 0.13, STR: 1.1, LIFT: 0.22, DUTY: 0.55, STRIDE: 1.6, FMAX: 2.0, NECK: V3k(0, 2.05, 1.2) };
-      const oxBuild = () => {
-        const G = new Group(), P = new Group(), HG = new Group(); G.add(P); P.add(HG); BG.add(G); G.visible = false; G.name = "bikkurimOx";
+      const oxBuild = (opt) => {   // PARAH_488: opt { parent, name, red, plain } - the red heifer (57-parah.js): a red hide, plain horns, no wreath
+        opt = opt || {};
+        const G = new Group(), P = new Group(), HG = new Group(); G.add(P); P.add(HG); (opt.parent || BG).add(G); G.visible = false; G.name = opt.name || "bikkurimOx";
         HG.position.copy(OXG.NECK);
         // OX_LOOK_488 (the user, 8.12.2026 13:46: "השור ממש לא אמיתי"; 14:11: "תתקן גם את מראה השור!"): a hide of short hair - a canvas
         // of fine strokes along the body, lighter and darker, as its map and its bump - in the brown of the land's oxen, the legs below the
@@ -3589,11 +3593,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           }
           c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t;
         };
-        const hideT = hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
+        const hideT = opt.red ? hairTex("#8e3a1e", "#5e2210", "#b0522c", 7) : hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = opt.red ? hairTex("#5e2414", "#3a160c", "#7e3a20", 11) : hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
         hideT.repeat.set(3, 5); legT.repeat.set(2, 3);
         const hide = new MeshStandardMaterial({ color: 0xffffff, map: hideT, bumpMap: hideT, bumpScale: 0.6, roughness: 0.82 }), dark = new MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.9 });
         const legHide = new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });
-        const gold = new MeshStandardMaterial({ color: 0xd8b04a, metalness: 0.9, roughness: 0.25 }), olive = new MeshStandardMaterial({ color: 0x5f7a3a, roughness: 0.7 });
+        const gold = opt.plain ? new MeshStandardMaterial({ color: 0xd8ccb2, roughness: 0.5 }) : new MeshStandardMaterial({ color: 0xd8b04a, metalness: 0.9, roughness: 0.25 }), olive = new MeshStandardMaterial({ color: 0x5f7a3a, roughness: 0.7 });
         const add = (par, geo, m, at) => { const o = new Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
         const H = (v) => v.clone().sub(OXG.NECK);   // a point of the head's group (its pivot the neck's root)
         // the body: across, at each z - the back's height, the belly's, the half breadth
@@ -3620,7 +3624,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           horn.scale.set(sd, 1, 1);
         }
         // the wreath of olive round the head at the horns' roots ("ועטרת של זית בראשו")
-        { const C = H(V3k(0, 2.07, 2.03)), q = new Quaternion().setFromUnitVectors(V3k(0, 0, 1), hax), w = V3k(1, 0, 0).applyQuaternion(q), v2 = V3k(0, 1, 0).applyQuaternion(q);
+        if (!opt.plain) { const C = H(V3k(0, 2.07, 2.03)), q = new Quaternion().setFromUnitVectors(V3k(0, 0, 1), hax), w = V3k(1, 0, 0).applyQuaternion(q), v2 = V3k(0, 1, 0).applyQuaternion(q);
           const wr = add(HG, new TorusGeometry(0.245, 0.04, 8, 28), olive, C); wr.quaternion.copy(q);
           const lg = new SphereGeometry(1, 8, 5).scale(0.03, 0.06, 0.11);
           for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, lf = add(HG, lg, olive, C.clone().addScaledVector(w, Math.cos(a) * 0.255).addScaledVector(v2, Math.sin(a) * 0.255)); lf.quaternion.copy(q); lf.rotateZ(a); lf.rotateX(0.5); } }
@@ -3639,6 +3643,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         });
         return { G, P, HG, TL, legs, visible: false };
       };
+      SH.oxBuild = (opt) => oxBuild(Object.assign({ parent: ctx2.root }, opt || {}));   // PARAH_488: the heifer of 57-parah.js; SH.oxLegs (below) stands it
+      // PARAH_488: its legs set by hand (oxPose is the bikkurim way's): each upper bone swung by sw[i] (radians, forward +), the lower after it;
+      // the hooves where they come down
+      SH.oxLegs = (o, sw, bend) => { for (let i = 0; i < 4; i++) { const L = o.legs[i], a = (sw && sw[i]) || 0, b2 = a + ((bend && bend[i]) || 0) * (L.hy > 1.8 ? 1 : -1);
+        L.up.position.copy(L.hip); L.up.rotation.set(a, 0, 0); const K = L.hip.clone().add(new Vector3(0, -L.a * Math.cos(a), L.a * Math.sin(a)));
+        L.kn.position.copy(K); L.lo.position.copy(K); L.lo.rotation.set(b2, 0, 0); const F = K.clone().add(new Vector3(0, -L.b * Math.cos(b2), L.b * Math.sin(b2)));
+        L.hf.position.set(F.x, F.y - OXG.HOOF, F.z); L.hf.rotation.set(0, 0, 0); } };
       // ---- its way: A - up the ramp before them (straight, x -0.4; two and a half seconds before them), in through the gate, hidden at z 329;
       // C - from then, one smooth way from the women's court's gate to its place, through the middle of the duchan's opening (the Levites
       // stand at its two sides); its pace by the floor. The floor along each way: every amah, and where it changes every fifth of one; each
