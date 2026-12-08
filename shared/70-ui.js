@@ -172,17 +172,23 @@
     }
     return { plain, segs };
   }
+  // CARD_BIG_500 (המשתמש, 9.12.2026: "589. תכתוב בכרטיס בבולד ובגדול"): פסקה בכרטיס שמתחילה ב"@גדול " - באותיות גדולות ובמסגרת,
+  // כשורה הגדולה של "מה חדש" (ui_newsFill). ui_bigOff - הסימן יוצא מכל מקום אחר שבו הטקסט נקרא (החיפוש, ההדפסה)
+  const UI_BIG = "@גדול ";
+  const ui_bigOff = (t) => String(t == null ? "" : t).split("\n").map((x) => (x.indexOf(UI_BIG) === 0 ? x.slice(UI_BIG.length) : x)).join("\n");
   function ui_fillRich(el, text, link, fold) {
     el.textContent = "";
-    el.__raw = String(text == null ? "" : text);
+    const lines0 = String(text == null ? "" : text).split("\n"), bigP = new Set();
+    lines0.forEach((x, i) => { if (x.indexOf(UI_BIG) === 0) bigP.add(i); });
+    el.__raw = ui_bigOff(text);
     const R = ui_richSegs(el.__raw);
-    let p = document.createElement("span");
-    p.className = "p";
+    let p = document.createElement("span"), pi = 0;
+    p.className = bigP.has(0) ? "p big" : "p";
     el.appendChild(p);
     for (const sg of R.segs) {
       if (sg.p) {
         p = document.createElement("span");
-        p.className = "p";
+        p.className = bigP.has(++pi) ? "p big" : "p";
         el.appendChild(p);
         continue;
       }
@@ -230,7 +236,7 @@
   }
   function ui_richHTML(text) {
     const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return ui_richSegs(text).segs.map((sg) => (sg.p ? "<br>" : sg.src ? '<span class="tm-src">' + esc(sg.src.t) + "</span>" : sg.b ? "<b>" + esc(sg.t) + "</b>" : esc(sg.t))).join("");
+    return ui_richSegs(ui_bigOff(text)).segs.map((sg) => (sg.p ? "<br>" : sg.src ? '<span class="tm-src">' + esc(sg.src.t) + "</span>" : sg.b ? "<b>" + esc(sg.t) + "</b>" : esc(sg.t))).join("");
   }
   // 1.1.0 (the user: "תסיר מקורות מעץ התפריט - שישארו רק בכרטיסים"): a label for the tree - the source brackets out (ui_srcRuns), the
   // dashes and spaces that led to them tidied; the full title stays on the item (the card, the presentation, the search)
@@ -935,6 +941,7 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-xcard .tm-more,#tm-card .tm-more{display:block;width:100%;box-sizing:border-box;text-align:center;margin:8px 0 6px;background:var(--tm-ui-btn);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-ink);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit}
 #tm-xcard .tm-more:hover,#tm-card .tm-more:hover{background:rgba(201,168,76,.3)}
 #tm-xcard .b .p:first-child,#tm-card .b .p:first-child{margin-top:0}
+#tm-xcard .b .p.big,#tm-card .b .p.big{font-size:1.2em;line-height:1.45;margin:6px 0 8px;padding:7px 10px;border:2px solid #e0b84f;border-radius:8px;background:rgba(224,184,79,.14)}
 #tm-xcard .b b,#tm-card .b b{font-weight:700;color:var(--tm-ui-title)}
 #tm-xcard .o,#tm-card .o{flex:none;max-height:40vh;overflow-y:auto;overscroll-behavior:contain;margin-top:5px;padding-top:4px;border-top:1px solid var(--tm-ui-line);font-size:11px;line-height:1.5;color:var(--tm-ui-dim)}
 #tm-xcard.min .o{display:none}
@@ -2638,7 +2645,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const words = q.split(" ").filter(Boolean);
           const one = (w0) => { const n0 = norm(w0); return words.some((w) => (near ? wordHit(n0, w) : n0.includes(w))); };
           const all = (x) => (near ? textHit(x, q) : exactHit(norm(x), q));
-          const pieces = String(tx).replace(/\*\*/g, "").split(/\n+|(?<=[.:;!?])\s+/).map((x) => x.trim()).filter(Boolean);   // (** - the card's bold marks)
+          const pieces = ui_bigOff(tx).replace(/\*\*/g, "").split(/\n+|(?<=[.:;!?])\s+/).map((x) => x.trim()).filter(Boolean);   // (** - the card's bold marks)
           const best = pieces.find(all) || pieces.find((x) => x.split(/\s+/).some(one)) || pieces[0] || "";
           let toks = best.split(/\s+/);
           const at = Math.max(0, toks.findIndex(one));

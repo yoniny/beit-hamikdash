@@ -1029,37 +1029,138 @@
       // colours and the parting's measure - model choices
       const NT = NECK_UP[NECK_UP.length - 1], NQ = NECK_UP[NECK_UP.length - 2];
       const nd = new Vector3(0, NT[0] - NQ[0], NT[1] - NQ[1]).normalize(), nv = new Vector3(0, -nd.z, nd.y);
-      const site = new Vector3(0, NT[0], NT[1]).addScaledVector(nd, -0.07);
       const orient = (m, n) => { m.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), n); };
       const skinM = new MeshStandardMaterial({ color: 0xd9ab9c, roughness: 0.8 }), cutM = new MeshStandardMaterial({ color: 0x5a0a0c, roughness: 0.45 }), meatM = new MeshStandardMaterial({ color: 0x6e1c19, roughness: 0.7 });
-      const patch = new Mesh(new SphereGeometry(1, 16, 8).scale(0.085, 0.06, 0.016), skinM);
-      patch.position.copy(site).addScaledVector(nv, NT[3] + 0.012); orient(patch, nv); patch.visible = false; body.add(patch);
-      const gash = new Mesh(new SphereGeometry(1, 14, 6).scale(0.075, 0.011, 0.01), cutM);
-      gash.position.copy(site).addScaledVector(nv, NT[3] + 0.022); orient(gash, nv); gash.visible = false; body.add(gash);
-      const face = new Mesh(new CircleGeometry(NT[2] * 0.86, 20), meatM);
-      face.position.set(0, NT[0], NT[1]).addScaledVector(nd, 0.012); orient(face, nd); face.visible = false; body.add(face);
-      const ring = new Mesh(new TorusGeometry(NT[2] * 0.84, 0.008, 6, 20), cutM);
-      ring.position.copy(face.position).addScaledVector(nd, 0.004); orient(ring, nd); ring.visible = false; body.add(ring);
+      const bloodM = new MeshStandardMaterial({ color: 0x7a0a0c, roughness: 0.35 }), stainM = new MeshStandardMaterial({ color: 0x580b0c, roughness: 0.55 });
+      // LAMB_CUT_500 (המשתמש, 9.12.2026 01:13: "קו ההפרדה צריך להיות כזה שמציג באופן ברור שנשחטו שני הסימנים (ולא רק פס דקיק - צריך
+      // להיות על רוב הצוואר) כמו"כ השפרצה של דם, בין היתר על כל האזור"): מקום השחיטה בראש הצוואר, היכן שהראש נפרד מעט. הכול על קשת
+      // סביב הצוואר, ממרכז הגרון לשני הצדדים, על רוב היקפו (בלי העורף):
+      //  - pluck: פס עור למקום הסכין, והצמר התלוש נשאר במקומו משני צדיו (LAMB_WOOL_500: בכורות ג, ג "ובלבד שלא יזיזנו ממקומו");
+      //  - cut: החתך - פס אדום כהה שגדל מן הגרון לצדדים;
+      //  - sep: הראש נפרד מעט, ובחתך נראים שני הסימנים חתוכים - הקנה (טבעת בהירה) והוושט (ורוד, מאחוריו);
+      //  - הדם: שפריץ מן החתך (o.tt - הזמן, לתנועתו; o.spurt, או לבד בשעת החתך וההיפרדות), וכתמים על הצמר סביב ועל הרצפה שמתחת.
+      // היקף הקשת, רוחב הפס, גודל התלתלים, צבעי הדם, מידת השפריץ ומקום הכתמים - בחירות מודל
+      const RX = NT[2] + 0.024, RY = NT[3] + 0.024, ARC = Math.PI * 1.45, A0 = -Math.PI / 2;
+      const ringG = new Group();
+      ringG.position.set(0, NT[0], NT[1]).addScaledVector(nd, -0.02); orient(ringG, nd); body.add(ringG);
+      const site = ringG.position.clone().addScaledVector(nv, RY);   // the throat's middle on the cut
+      const NAPE = ringG.position.clone().addScaledVector(nv, -(NT[3] - 0.01));   // the hinge: the nape, not cut
+      const onArc = (a, dz = 0, out = 0) => new Vector3(Math.cos(a) * (RX + out), Math.sin(a) * (RY + out), dz);   // (in ringG: -Y the throat, Z along the neck)
+      // segments of the arc from the throat outward, both sides by turns (k: 0 the middle) - shown by a share 0..1
+      const SEG = 9, segA = (k) => { const h = Math.ceil(k / 2) * (k % 2 ? 1 : -1); return A0 + (h * ARC) / SEG; };
+      const band = (r, mat, dz = 0) => {
+        const out = [];
+        for (let k = 0; k < SEG; k++) {
+          const a = segA(k), w = ARC / SEG / 2 + 0.02, pts = [];
+          for (let j = 0; j <= 6; j++) pts.push(onArc(a - w + (2 * w * j) / 6, dz));
+          const m = new Mesh(new TubeGeometry(new CatmullRomCurve3(pts), 8, r, 6, false), mat);
+          m.visible = false; ringG.add(m); out.push(m);
+        }
+        return out;
+      };
+      const showShare = (arr, u) => arr.forEach((m, k) => { m.visible = u > 0.02 && k < Math.max(1, Math.ceil(u * arr.length)); });
+      const strip = band(0.012, skinM, 0), gash = band(0.016, cutM, 0);
+      gash.forEach((m) => m.scale.set(0.8, 0.8, 1));   // (החתך שקוע בצמר, ולא טבעת שיושבת עליו)
+      const patch = strip[0];   // (kept by name)
+      // the plucked wool on both sides of the strip, along the arc
+      const woolM = new MeshStandardMaterial({ color: WOOL, roughness: 0.97, metalness: 0, bumpMap: bump, bumpScale: 1.4 });
+      const tufts = [];
+      for (const sd of [-1, 1]) for (let k = 0; k < SEG; k++) {
+        const tg = new Group(), a0 = segA(k);
+        for (let j = 0; j < 3; j++) {
+          const r = 0.011 + ((k * 7 + j * 3 + (sd > 0 ? 2 : 0)) % 5) * 0.0018;
+          const b = new Mesh(new SphereGeometry(1, 9, 6).scale(r * 1.5, r, r * 0.45), woolM);
+          b.position.copy(onArc(a0 + (j - 1) * (ARC / SEG / 3), sd * (0.02 + ((k + j) % 3) * 0.004), -0.004));
+          b.rotation.set(0, 0, a0 + ((k * 11 + j) % 7 - 3) * 0.15);
+          tg.add(b);
+        }
+        tg.visible = false; ringG.add(tg); tufts.push(tg);
+      }
+      const tuftsS = [0, 1].map((h) => tufts.slice(h * SEG, h * SEG + SEG));
+      // the cut's face, seen when the head parts: the meat, its rim, and the two signs cut - the windpipe (a pale ring, nearer the throat)
+      // and the gullet (pink, behind it)
+      // (המשתמש, 01:25: "עדיין נראה מנותק"): פני החתך והשפה שלהם רק על הקשת שנחתכה - מן הגרון לצדדים, בלי העורף; ובעורף גשר של
+      // צמר בין הצוואר לראש, שהם מחוברים בו
+      const face = new Mesh(new CircleGeometry(NT[2] * 0.95, 26, A0 - ARC / 2, ARC), meatM);
+      face.position.set(0, NT[0], NT[1]).addScaledVector(nd, 0.006); orient(face, nd); face.scale.set(1, (NT[3] * 0.95) / (NT[2] * 0.95), 1); face.visible = false; body.add(face);
+      const ring = new Mesh(new TorusGeometry(NT[2] * 0.93, 0.01, 6, 24, ARC), cutM);
+      ring.rotation.z = A0 - ARC / 2;
+      const ringP = new Group(); ringP.position.copy(face.position).addScaledVector(nd, 0.003); orient(ringP, nd); ringP.scale.copy(face.scale); ringP.add(ring); body.add(ringP);
+      ring.visible = false; ringP.visible = false;   // (בלי שפה בולטת סביב פני החתך - נראתה כטבעת)
+      let bridge = null;
+      { const pts = [], B = (2 * Math.PI - ARC) / 2 + 0.25;   // the nape's bridge: the arc not cut, and a little over its ends
+        for (let j = 0; j <= 10; j++) pts.push(onArc(Math.PI / 2 - B + (2 * B * j) / 10, 0.025, -0.01));
+        const br = new Mesh(new TubeGeometry(new CatmullRomCurve3(pts), 14, 0.05, 8, false), woolM);
+        br.scale.set(1, 1, 0.8); br.visible = false; ringG.add(br); bridge = br; }
+      const signs = new Group();
+      signs.position.copy(face.position); orient(signs, nd); signs.visible = false; body.add(signs);
+      const kane = new Mesh(new TorusGeometry(0.03, 0.011, 8, 18), new MeshStandardMaterial({ color: 0xece0d2, roughness: 0.55 }));
+      kane.position.set(0, -NT[3] * 0.52, 0.012); signs.add(kane);
+      const kaneIn = new Mesh(new CircleGeometry(0.022, 14), new MeshStandardMaterial({ color: 0x2a0806, roughness: 0.9 }));
+      kaneIn.position.set(0, -NT[3] * 0.52, 0.009); signs.add(kaneIn);
+      const veshet = new Mesh(new TorusGeometry(0.02, 0.01, 8, 16), new MeshStandardMaterial({ color: 0xc8766f, roughness: 0.5 }));
+      veshet.scale.set(1.25, 0.75, 1); veshet.position.set(0, -NT[3] * 0.12, 0.01); signs.add(veshet);
+      // the blood: the stream down (o.bleed, as until now), the spurt's drops (in g's frame - the world's up), the stains on the wool round
+      // the cut and on the floor under it
       const stream = new Mesh(new CylinderGeometry(0.014, 0.022, 1, 8).translate(0, -0.5, 0), new MeshStandardMaterial({ color: 0x6e0c0c, roughness: 0.3 }));
       stream.visible = false; g.add(stream);
-      const _s = new Vector3();
-      // set({ pose: "stand" | "walk" | "bound", ph, pluck 0..1, cut 0..1, sep 0..1, bleed: the stream's length (0 - none) })
+      const drops = Array.from({ length: 18 }, (_, k) => { const m = new Mesh(new SphereGeometry(0.011 + (k % 4) * 0.003, 6, 5), bloodM); m.visible = false; g.add(m); return m; });
+      const stains = [];
+      for (let k = 0; k < 14; k++) {   // on the wool: along the cut and down the throat and the chest (in ringG)
+        const a = A0 + ((k % 7) - 3) * 0.32 + ((k * 5) % 3 - 1) * 0.06, dz = -0.03 - (k < 7 ? 0 : 0.07 + ((k * 3) % 4) * 0.025), r = 0.016 + ((k * 7) % 5) * 0.004;
+        const m = new Mesh(new SphereGeometry(1, 8, 5).scale(r * (1.0 + (k % 3) * 0.3), r * (0.55 + ((k * 2) % 3) * 0.18), 0.003), stainM);
+        m.position.set(Math.cos(a) * (RX - 0.02 + -dz * 0.18), Math.sin(a) * (RY - 0.02 + -dz * 0.26), dz);   // (on the neck's surface, which widens toward the body)
+        m.lookAt(m.position.clone().multiply(new Vector3(2, 2, 1)));   // (its flat face out from the neck)
+        m.rotateZ(k * 1.3);
+        m.visible = false; ringG.add(m); stains.push(m);
+      }
+      const floorSt = Array.from({ length: 8 }, (_, k) => { const r = 0.03 + (k % 4) * 0.018; const m = new Mesh(new CircleGeometry(r, 12), stainM); m.rotation.x = -Math.PI / 2; m.visible = false; g.add(m); return m; });
+      const _s = new Vector3(), _d = new Vector3(), _e = new Vector3(), _q0 = new Quaternion();
+      // set({ pose: "stand" | "walk" | "bound", ph, pluck 0..1, cut 0..1, sep 0..1, bleed: the stream's length (0 - none), tt: the time (the
+      // spurt's motion), spurt 0..1 (when not given: while the cut ends and the head parts), stain 0..1 (when not given: by sep) })
       // bound - on its side, the legs together, held (Tamid 4:1 "מעקדין אותו"; Bartenura 634:135 "היד עם הרגל, כעקדת יצחק")
       const set = (o = {}) => {
         const pose = o.pose || "stand";
-        if (pose === "bound") { body.rotation.set(0, 0, -Math.PI / 2); body.position.set(-0.3, 0.32, 0); legs.forEach((lg, i) => { lg.rotation.x = i < 2 ? 0.58 : -0.58; }); head.rotation.set(-0.4, 0, 0); }   // (the forelegs back, the hind legs forward - the hooves together under the belly; until now apart)
+        if (pose === "bound") { body.rotation.set(0, 0, -Math.PI / 2); body.position.set(-0.3, 0.32, 0); legs.forEach((lg, i) => { lg.rotation.x = i < 2 ? 0.58 : -0.58; }); head.rotation.set(-0.4, 0, 0); }   // (the forelegs back, the hind legs forward - the hooves together under the belly)
         else { body.rotation.set(0, 0, 0); body.position.set(0, 0, 0); const w = pose === "walk" ? Math.sin(o.ph || 0) * 0.45 : 0; legs.forEach((lg, i) => { lg.rotation.x = i === 0 || i === 3 ? w : -w; }); head.rotation.set(0, 0, 0); }
-        const pl = o.pluck || 0, ct = o.cut || 0, sp = o.sep || 0, bl = o.bleed || 0;
-        patch.visible = pl > 0.02; patch.scale.setScalar(Math.max(0.02, pl));
-        gash.visible = ct > 0.02; gash.scale.set(Math.max(0.02, ct), 1, 1);
-        face.visible = ring.visible = sp > 0.02;
-        head.position.set(HEAD_UP[0], HEAD_UP[1], HEAD_UP[2]).addScaledVector(nd, 0.07 * sp).addScaledVector(nv, 0.035 * sp);
-        head.rotation.x += -0.5 * sp;
+        const pl = o.pluck || 0, ct = o.cut || 0, sp = o.sep || 0, bl = o.bleed || 0, tt = o.tt != null ? o.tt : 0;
+        showShare(strip, ct > 0.98 ? 0 : pl);
+        tuftsS.forEach((a) => showShare(a, sp > 0.02 ? 0 : pl));   // (מן ההיפרדות - בלי התלתלים: אלה שבצד הראש היו נשארים באוויר)
+        showShare(gash, ct);
+        face.visible = signs.visible = bridge.visible = sp > 0.02;
+        // (המשתמש, 01:21: "פה הראש כבר התנתק ממש"): העורף אינו נחתך, ולכן הראש נפתח מעט כציר סביב העורף - רק בצד הגרון נפער החתך.
+        // הזווית - בחירת מודל
+        { const th = -0.22 * sp, c = Math.cos(th), sn = Math.sin(th), py = NAPE.y, pz = NAPE.z, y0 = HEAD_UP[1] - py, z0 = HEAD_UP[2] - pz;
+          head.position.set(HEAD_UP[0], py + y0 * c - z0 * sn, pz + y0 * sn + z0 * c); head.rotation.x += th; }
+        body.updateMatrix();
+        _q0.setFromRotationMatrix(body.matrix);
         stream.visible = bl > 0.02;
-        if (stream.visible) { body.updateMatrix(); _s.copy(site).addScaledVector(nv, NT[3]).applyMatrix4(body.matrix); stream.position.copy(_s); stream.scale.set(1, bl, 1); }
+        if (stream.visible) { _s.copy(site).applyMatrix4(body.matrix); stream.position.copy(_s); stream.scale.set(1, bl, 1); }
+        // the spurt: from the throat out, in jets that fall (in g's frame: y up)
+        const spK = o.spurt != null ? o.spurt : Math.min(1, Math.max(0, (ct - 0.55) / 0.3)) * (1 - 0.75 * sp);
+        _s.copy(site).applyMatrix4(body.matrix);
+        _d.copy(nv).applyQuaternion(_q0);
+        _e.set(1, 0, 0).applyQuaternion(_q0);
+        drops.forEach((m, k) => {
+          const on = spK > 0.02 && k < Math.ceil(spK * drops.length);
+          m.visible = on;
+          if (!on) return;
+          const ph = (tt * 1.7 + k * 0.137) % 1, side = ((k * 7) % 9 - 4) / 4, v = 1.1 + (k % 3) * 0.35, tau = ph * 0.42;
+          m.position.copy(_s).addScaledVector(_d, v * tau).addScaledVector(_e, side * 0.5 * tau);
+          m.position.y += 0.6 * tau - 4.9 * tau * tau;
+          if (m.position.y < 0.01) m.position.y = 0.01;
+        });
+        // the stains: on the wool round the cut, and on the floor under the throat
+        const stK = o.stain != null ? o.stain : Math.min(1, sp * 1.4);
+        stains.forEach((m, k) => { m.visible = stK > 0.02 && k < Math.ceil(stK * stains.length); });
+        floorSt.forEach((m, k) => {
+          m.visible = stK > 0.1 && k < Math.ceil(stK * floorSt.length);
+          if (!m.visible) return;
+          m.position.set(_s.x + _d.x * (0.15 + (k % 4) * 0.12) + ((k * 5) % 3 - 1) * 0.12, 0.006 + k * 0.0004, _s.z + _d.z * (0.15 + (k % 4) * 0.12) + ((k * 3) % 3 - 1) * 0.1);
+        });
       };
       // the throat's place in the lamb's own frame (g: only turned about the upright) - for the vessel under it
-      const throatL = (out) => { body.updateMatrix(); return out.copy(site).addScaledVector(nv, NT[3]).applyMatrix4(body.matrix); };
+      const throatL = (out) => { body.updateMatrix(); return out.copy(site).applyMatrix4(body.matrix); };
       return { g, body, head, legs, set, throatL };
     };
     return LAMB_KIT = { mat, pose, build };

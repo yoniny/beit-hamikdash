@@ -3393,8 +3393,8 @@
   //   THE LIGHT by the sun's height: the night, the dawn's grey, the dawn and the morning as the Second House's presentations' (55-payis.js
   //   NIGHT, tuned with the user, NIGHT_CLEAR_208: a clear night where the places are seen), and from the height of 10:00 up the model's
   //   own day, untouched. Under the horizon the one directional light is the moon's (full, against the sun - a model choice: rises at
-  //   sunset, sets at sunrise), with its shadows; the environment's light is dimmed by a copy of its map, multiplied (envScale): the same
-  //   shaders, no compiling. Nothing is touched until the hour is first moved, and "חזרה ליום" gives every value back as it was.
+  //   sunset, sets at sunrise), with its shadows; the environment's light is dimmed (envScale - ENV_FADE_500: אור הסביבה נחלש עד
+  //   מחציתו, environmentIntensity). Nothing is touched until the hour is first moved, and "חזרה ליום" gives every value back as it was.
   //   THE FIRES (FIRES_486): what burns in the model is found by itself - the additive flames (the altar's fire, the lamps' fire, torches,
   //   candles) and the glowing ones (an emissive orange) - and grouped by place (4 amot); at night each group gets a glow round it, and the
   //   three nearest the eye a real light on the stones round them (ctx.shared.daytime.fires.setLights(false): without them). The real
@@ -3441,18 +3441,15 @@
     // height of 10:00 (measured: the picture with the copy and the picture with a black map of the same kind are the same, 17:30 and
     // 22:00), whatever k. Kept as it was seen - black, the same pictures - without the refused draw: the copy is only made (once; WebGL
     // gives a new target zeros) and given. (Following k - a brighter evening and night than until now - is a question of the look)
-    let envRT = null;
+    // ENV_FADE_500 (המשתמש, 9.12.2026 01:07: "614. ב" - להפעיל את ההחלשה ההדרגתית של אור הסביבה, בחצי עוצמה): אור הסביבה נחלש עם
+    // השמש לפי KEYS (env: 1 ביום, 0.75 בגובה 9, 0.08 בשקיעה, 0 בלילה), אבל רק עד מחציתו - בלילה חצי מאור היום, והמקומות שבצל נראים.
+    // דרך scene.environmentIntensity (three.js r187) - בלי עותק של המפה (שנפסל בדפדפן, F12), והמפה עצמה נשארת. מידת החצי - בחירת מודל
+    const ENV_NIGHT = 0.5;
     const envScale = (k) => {
       k = Math.max(0, Math.min(1, k));
-      if (k >= 0.999) { if (scene.environment !== ent_envRT.texture) scene.environment = ent_envRT.texture; return; }
       try {
-        if (!envRT) {
-          envRT = ent_envRT.clone();
-          const prev = renderer.getRenderTarget();
-          renderer.setRenderTarget(envRT);   // its faces and levels made on the card, zeros
-          renderer.setRenderTarget(prev);
-        }
-        scene.environment = envRT.texture;
+        if (scene.environment !== ent_envRT.texture) scene.environment = ent_envRT.texture;
+        scene.environmentIntensity = k >= 0.999 ? 1 : ENV_NIGHT + (1 - ENV_NIGHT) * k;
       } catch (e) { console.warn("[daytime] environment:", e && e.message); }
     };
     // ----- the stars and the moon (follow the eye: no parallax), seen by the night's depth

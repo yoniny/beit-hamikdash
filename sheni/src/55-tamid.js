@@ -53,8 +53,8 @@
         text: "מי שזכה בשחיטה תולה את הטלה באונקלי שבעמודים הננסין, מפשיט עד החזה, ומנתח אותו אבר אבר; כל אבר ניתן למי שזכה בו, כסדר המשנה. העמוד והאונקלי, ומי מן הכהנים מפשיט — בחירת מודל.",
         refs: [["תמיד ד, ב", "Mishnah_Tamid.4.2"], ["תמיד ד, ג", "Mishnah_Tamid.4.3"]], lamps: null };
       for (const o of Object.keys(DATA.orders || {})) { const L = DATA.orders[o], i = L.indexOf("dam"); if (i >= 0 && L.indexOf("hefshet") < 0) L.splice(i + 1, 0, "hefshet"); }
-      if (DATA.stages.akedah) { DATA.stages.akedah.text = "הטלה נעקד בטבעת השנייה שבקרן הצפונית מערבית (רמב״ם תמידין א, יא: ״של בית המטבחים״); איזו מן הטבעות היא השנייה — בחירת מודל. לפני השחיטה השוחט תולש את הצמר המסובך שבצוואר: ״תחת צמר מסובך מהו? תיקו״ (חולין ל:); הרמ״א (יורה דעה כד, ח): ״וכן יש ליזהר בכבשים שיש להם צמר מסובך בצואריהם לתלוש הצמר המסובך שלא יבא לידי חלדה״. השחיטה — בשלב הבא.";
-        DATA.stages.akedah.caps.push([5.4, "לפני השחיטה — תולשים את הצמר המסובך שבצוואר (חולין ל:; רמ״א יורה דעה כד, ח)"]); DATA.stages.akedah.refs = (DATA.stages.akedah.refs || []).concat([["חולין ל:", { book: 132, index: 873 }], ["שו״ע יורה דעה כד, ח", { book: 383, index: 184 }]]); }
+      if (DATA.stages.akedah) { DATA.stages.akedah.text = "הטלה נעקד בטבעת השנייה שבקרן הצפונית מערבית (רמב״ם תמידין א, יא: ״של בית המטבחים״); איזו מן הטבעות היא השנייה — בחירת מודל. לפני השחיטה השוחט תולש את הצמר המסובך שבצוואר: ״תחת צמר מסובך מהו? תיקו״ (חולין ל:); הרמ״א (יורה דעה כד, ח): ״וכן יש ליזהר בכבשים שיש להם צמר מסובך בצואריהם לתלוש הצמר המסובך שלא יבא לידי חלדה״. ובקדשים — ״עושה מקום בקופיץ מכאן ומכאן ותולש השער, ובלבד שלא יזיזנו ממקומו״ (בכורות ג, ג); ולכן הצמר התלוש נשאר במקומו משני צדי הסכין. השחיטה — בשלב הבא.";
+        DATA.stages.akedah.caps.push([5.4, "לפני השחיטה — תולשים את הצמר המסובך שבצוואר (חולין ל:; רמ״א יורה דעה כד, ח)"]); DATA.stages.akedah.refs = (DATA.stages.akedah.refs || []).concat([["חולין ל:", { book: 132, index: 873 }], ["שו״ע יורה דעה כד, ח", { book: 383, index: 184 }], ["בכורות ג, ג", { book: 83, index: 22 }], ["ברטנורא בכורות ג, ג", { book: 636, index: 96 }]]); }
       if (DATA.stages.evarim) DATA.stages.evarim.text = DATA.stages.evarim.text.replace("(אינם מוצגים)", "(בשלב הקודם)");
     }
     const F = LV.KOH, MK = 13.5, HEI = LV.HEI, ACX = 55.5, ACZ = -3.5, TOP0 = F + 9;
@@ -3693,7 +3693,7 @@
       L.g.rotation.y = s.yaw;
       // bound: on its side, the legs west, held together (model choice for "ופניו למערב"); LAMB_SHECHITA_488: the kit's set - the wool
       // plucked, the cut, the head parted, the blood (s.pluck, s.cut, s.sep, s.bleed)
-      L.set({ pose: s.pose, ph: s.ph, pluck: s.pluck, cut: s.cut, sep: s.sep, bleed: s.bleed });
+      L.set({ pose: s.pose, ph: s.ph, pluck: s.pluck, cut: s.cut, sep: s.sep, bleed: s.bleed, tt: W.secNow || 0 });   // LAMB_CUT_500: הזמן - לתנועת השפריץ
     };
     // TAMID_HEFSHET_488: the hook - on the second of the western pillars (the Bartenura's layout, 40-altar.js colXs; which pillar - a
     // model choice), its place moving with the slaughter place (R. Yose's reading)
@@ -4019,7 +4019,7 @@
       K.sun.color.setRGB(lerp(0.55, 1, sk), lerp(0.66, 0.93, sk), lerp(1, 0.8, sk));
       K.hemi.intensity = K.hemiInt * lerp(1.15, 0.72, dark);   // LIGHT_UP_420 (the user 24.11.2026: "צריך קצת יותר תאורה"): 1 .. 0.5 until now
       ctx2.renderer.toneMappingExposure = K.exposure * lerp(1.1, 0.78, dark);   // LIGHT_UP_420: 1 .. 0.6 until now
-      ctx2.scene.environment = K.env;
+      ctx2.scene.environment = K.env; ctx2.scene.environmentIntensity = 1;   // ENV_FADE_500: שמיים משלה, ואור הסביבה במלואו (כעד עכשיו)
       if (ctx2.scene.fog) ctx2.scene.fog.color.copy(SKYC.fogN).lerp(SKYC.fog.setHex(K.fogColor), day);
     };
     // DEMO_HOUR_487 (the user, 8.12.2026 00:29: "תוסיף שעון לפי שלב"): the hour of each stage - the hours of the day's and the night's
@@ -4090,7 +4090,7 @@
         if (saved && saved.sunCol) K.sun.color.copy(saved.sunCol);
         K.hemi.intensity = K.hemiInt;
         ctx2.renderer.toneMappingExposure = K.exposure;
-        ctx2.scene.environment = K.env;
+        ctx2.scene.environment = K.env; ctx2.scene.environmentIntensity = 1;   // ENV_FADE_500: שמיים משלה, ואור הסביבה במלואו (כעד עכשיו)
         if (ctx2.scene.fog) ctx2.scene.fog.color.setHex(K.fogColor);
       }
       ctx2.scene.background = saved ? saved.bg : null;
@@ -4227,6 +4227,7 @@
       }
       if (fnc(TM.qa)) { try { TM.qa(API(1e9, "qa", null)); } catch (e) { console.warn("[tamid] qa:", e && e.message); } }
       for (const id in W.figs) applyFig(W.figs[id]);
+      W.secNow = sec;
       applyLamb();
       applyHung();   // TAMID_HEFSHET_488
       applyWorld();

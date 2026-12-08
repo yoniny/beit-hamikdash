@@ -76,7 +76,17 @@
       D.king = kohen(0, "hakhelKing", 0x4b2a52);
       D.tr = [kohen(3, "hakhelTrumpet1", null), kohen(6, "hakhelTrumpet2", null)];
       D.hp = null;
-      try { if (o.hpKit) { const F = o.hpKit().figure(); F.g.visible = false; G.add(F.g); D.hp = F; } } catch (e) { console.warn("[hakhel] hp", e && e.message); }
+      // HP_ONE_500 (המשתמש, 9.12.2026: "609. תחליט... לא את שניהם ביחד"; 00:57: "הרמבן הוא דעת יחיד, הוא צריך להיות מוצג רק כמתג (לא
+      // בהקהל) השיטה השניה היא העיקרית"): הדמות נבנית עם שתי השיטות של המצנפת ושל האפוד, ועד עכשיו שתיהן נראו כאן יחד. בהקהל אין מתג,
+      // ולכן רק השיטה העיקרית: המצנפת של רש״י והאפוד של רש״י (ברירת המחדל של המתגים)
+      try {
+        if (o.hpKit) {
+          const F = o.hpKit().figure(); F.g.visible = false; G.add(F.g); D.hp = F;
+          const gb = F.garb || {};
+          if (gb.mitz) { for (const q of gb.mitz.rashi || []) q.visible = true; for (const q of gb.mitz.ramban || []) q.visible = false; }
+          if (gb.ephod) { if (gb.ephod.rashi) gb.ephod.rashi.visible = true; if (gb.ephod.rambam) gb.ephod.rambam.visible = false; }
+        }
+      } catch (e) { console.warn("[hakhel] hp", e && e.message); }
       // the crown on the king's head (as the crowns of the windows, 50-heichal.js ATAROT_488)
       const crownG = (() => { const parts = [new CylinderGeometry(0.2, 0.19, 0.14, 24, 1, true)]; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; parts.push(new ConeGeometry(0.03, 0.09, 6).translate(Math.cos(a) * 0.2, 0.11, Math.sin(a) * 0.2)); } return mergeGeometries(parts.map((q) => q.index ? q.toNonIndexed() : q)); })();
       const goldDS = goldM.clone(); goldDS.side = DoubleSide;
