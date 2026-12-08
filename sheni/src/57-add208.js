@@ -3155,6 +3155,16 @@
             else if (run) { cut.push(run); run = null; }
           }
           if (run) cut.push(run);
+          // a thin thing (a ring of the slaughter place, 0.2 thick) between two of the samples: at its own middle and its quarters
+          for (const q of OB) {
+            const b = q.b;
+            if (b.max.x < x - RW / 2 || b.min.x > x + RW / 2 || b.max.z - b.min.z > 3) continue;
+            const zl0 = b.min.z - dzW, zl1 = b.max.z - dzW;
+            if (zl1 < Z0 || zl0 > zE) continue;
+            let hit = false;
+            for (const f of [0.5, 0.25, 0.75]) { const zz = b.min.z + (b.max.z - b.min.z) * f; for (const xx of [x, x - RW / 2 + 0.005, x + RW / 2 - 0.005, (Math.max(b.min.x, x - RW / 2) + Math.min(b.max.x, x + RW / 2)) / 2]) if (blockedAt([q], xx, zz)) { hit = true; break; } if (hit) break; }
+            if (hit) cut.push([zl0 - 0.15, zl1 + 0.15]);
+          }
         }
         cut.sort((a, b) => a[0] - b[0]);
         let z = Z0;

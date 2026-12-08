@@ -3710,6 +3710,12 @@
       },
       shut: (h, at) => h >= NG.SHUT || h < at,
       busy,   // CLOCK_487 (70-ui.js): the computer's clock waits while a demonstration turns the sky
+      // LECHEM_487: a demonstration that shuts the gates itself (the doors of the evening, 57-lechem.js) - while it runs (t 1 open, 0 shut);
+      // the hour takes them back from there when it ends
+      demoPose(t) {
+        if (!NG.items) NG.items = collect();
+        for (const it of NG.items) if (it.t !== t) { it.t = t; try { it.pose(ease(t)); } catch (_) {} }
+      },
       state: () => (NG.items || []).map((it) => Math.round(it.t * 100) / 100),
       info: () => ({ held: NG.held, items: NG.items ? NG.items.length : null, ticks: NG.ticks || 0 }),
       get SHUT() { return NG.SHUT; }

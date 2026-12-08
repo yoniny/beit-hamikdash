@@ -16,7 +16,7 @@
     if (!WARP.on || !ctx2 || !ctx2.root) return;
     const root = ctx2.root;
     const tv = new Vector3(), tw = new Vector3(), m3 = new Matrix3(), m4 = new Matrix4(), dd = [0, 0], d2 = [0, 0];
-    const UNITS = new WeakSet(), DONE = new WeakSet(), ST = new WeakMap(), BAKEDG = new WeakSet(), BAKED = [];
+    const UNITS = new WeakSet(), DONE = new WeakSet(), ST = new WeakMap(), BAKEDG = new WeakSet(), BAKED = [], FIGS = new Set();
     const ident3 = (e) => Math.abs(e[0] - 1) < 1e-9 && Math.abs(e[5] - 1) < 1e-9 && Math.abs(e[10] - 1) < 1e-9 && Math.abs(e[1]) < 1e-9 && Math.abs(e[2]) < 1e-9
       && Math.abs(e[4]) < 1e-9 && Math.abs(e[6]) < 1e-9 && Math.abs(e[8]) < 1e-9 && Math.abs(e[9]) < 1e-9;
     const toLocal = (v, P) => { if (P && !ident3(P.matrixWorld.elements)) v.applyMatrix3(m3.setFromMatrix4(P.matrixWorld).invert()); return v; };
@@ -74,6 +74,7 @@
       const dx = b.max.x - b.min.x, dz = b.max.z - b.min.z, dy = b.max.y - b.min.y, isG = !(o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight);
       const small = !(o.isSprite || o.isLight) && Math.max(dx, dz) <= 3, fig = isG && small && dy >= 2 && dy <= 5 && Math.max(dx, dz) <= 2.6;   // BENCH_FEET_487
       ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, small, fig, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0] });
+      if (fig) FIGS.add(o);   // WALL_PASS_487: the checks' list of the figures (ctx2.shared.warp.figs)
       o.updateMatrix = U;
       o.updateMatrix();
     }
@@ -227,5 +228,5 @@
         if (o.geometry && o.geometry !== o.__wGeo && !BAKEDG.has(o.geometry)) { try { o.__wShared = true; o.updateWorldMatrix(true, false); const b = boxOf(o); if (b) bake(o, b); } catch (_) {} }
       }
     });
-    ctx2.shared.warp = { on: () => WARP.on, units: () => UNITS, flush, classify };
+    ctx2.shared.warp = { on: () => WARP.on, units: () => UNITS, flush, classify, figs: () => [...FIGS].filter((o) => o.parent) };
   }

@@ -836,6 +836,7 @@
     breadMat.side = DoubleSide;   // SHOWBREAD_SHAPE_211: the boat loaf is a shell
     ctx2.shared.breadKit = { geo: tableGeo.bread, geoB: tableGeo.breadB, mat: breadMat, top: TBL_TOP };   // BREAD_205: the same loaves go on the ulam's marble table (50-heichal.js)
     const tblIncense = int_inst(g, tableGeo.incense, incenseMat, tM, false);
+    ctx2.shared.tableKit = { TBL, FL, TOP: TBL_TOP, bread: tblBread, spoons: tblSpoons, incense: tblIncense };   // LECHEM_487: the demonstration of the showbread (57-lechem.js) hides these while its own loaves are shown
     // the menorah, its stone and its flames
     const menBody = int_inst(g, menorahGeo.body, METALS.gold.men, [int_part(MEN.x, FL, MEN.z, MEN.rot, 0, 0, 0)]);
     const menStone = int_inst(g, menorahGeo.steps, MM.marble, [int_part(MEN.x, FL, MEN.z, MEN.rot, 0, 0, 0)]);

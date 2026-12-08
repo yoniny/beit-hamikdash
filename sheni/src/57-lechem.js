@@ -1,0 +1,403 @@
+  // plugin/js/lechem.js
+  // ===== Beit Sheni 4.8.7 (LECHEM_487): THE SHOWBREAD AND THE CHANGING OF THE WATCHES ON SHABBAT =====
+  // The user, 7.12.2026 23:35 ("לחם הפונים וחילוף המשמרות אני רוצה. תגיד לי בדיוק, תחפש מקורות"); the stages and their sources were sent
+  // to him (322), all read in his library, and approved: 323 "מאושר" (the model choices), 324 (23:52): "א: מתג" (who are the eight -
+  // Rashi, Sukkah 56b: the incoming watch "מסלקין ומסדרין לחם הפנים"; the Tanna of the school of Shmuel there: "ארבעה כהנים היו נכנסין
+  // שם, שנים ממשמרה זו, ושנים ממשמרה זו"), "ב: מתג" (the Tanna Kamma / R. Yose, Menachot 11:7), "ג: V" (Bilgah - the Mishnah's line
+  // only), "ד: כן כמו שצריך" (the Friday stage). The order of the day is the Rambam's (Temidin uMusafin 6:11: the two spoons of frankincense
+  // burnt with the musafin, before the musafin's wine). The stages:
+  //  א. Friday - the chamber of the showbread's makers (Middot 1:6; Menachot 11:2 "לישתן ועריכתן בחוץ, ואפיתן בפנים"; 11:9) and the
+  //     reeds (11:6 "נכנס מערב שבת ושומטן ונותנן לארכו של שלחן");
+  //  ב. dawn - the outgoing watch (Sukkah 56b; Tosefta Sukkah 4:12; Rashi there on the doors; Tamid 7:4 "מזמור שיר ליום השבת");
+  //  ג. the chamber of hewn stone - the Shabbat blessing (Berachot 12a; the Rambam 6:4);
+  //  ד. the windows of the garments (the Rambam, Klei HaMikdash 8:8) - in the chamber of Pinchas;
+  //  ה. the new bread - four go in with two rows and two spoons, four before them (Menachot 11:7); on the marble table of the ulam as it
+  //     comes in (the Mishnah there; the Bartenura; Yachin);
+  //  ו. "טפחו של זה כנגד טפחו של זה" - the incoming in the north, their faces south; the outgoing in the south (11:7); R. Yose (a switch);
+  //  ז. the old bread on the golden table of the ulam (11:7; the Bartenura "עד שיקטרו בזיכים");
+  //  ח. the musafin and the two spoons (Num 28:9; the Rambam 6:3, 6:11; the song "האזינו", 6:9);
+  //  ט. the dividing - "הנכנסין חולקין בצפון, והיוצאין בדרום" (Sukkah 5:8; 56b; the Rambam 5:3; R. Yehuda; Bilgah);
+  //  י. towards evening - the incoming watch's Tamid, "אז ישיר" (the Rambam 6:9), and the doors shut by the incoming (Rashi, above).
+  // MODEL CHOICES (approved, 323): the marble table north of the heichal's door and the golden south (as they stand since 1.1.0); the
+  // spoons a small bowl on a foot; the dividing in the court north and south of the altar; the loaves' form as the table's reading. And
+  // these (said in the captions): the hours of the stages; where each of the eight stands at the table (the stacks' bearers at its
+  // long side, the spoons' after them, between the stacks); that the musaf's priest is seen only from the ramp's foot; the figures' tags.
+  async function buildLechem(ctx2) {
+    const { M: M2, LV } = ctx2;
+    const SH = ctx2.shared;
+    if (!ctx2.root) return;
+    const LD = { built: false, run: false, saved: null };
+    // ---- the two switches (324 א, ב): read by the demonstration whenever it runs
+    SH.lechemWho = SH.lechemWho || { mode: "rashi", set(m) { this.mode = m === "shmuel" ? "shmuel" : "rashi"; if (LD.built) paintTags(); return this.mode; } };
+    SH.lechemOrder = SH.lechemOrder || { mode: "tk", set(m) { this.mode = m === "yose" ? "yose" : "tk"; return this.mode; } };
+    const G = new Group();
+    G.name = "lechemDemo";
+    G.visible = false;
+    G.userData.noPickTree = true;   // NOPICK_TREE_470: its figures and loaves are no floor and no target
+    ctx2.root.add(G);
+    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+    // ---- the floor under a point: the house as drawn (not this demonstration), from above the point's level
+    const ray = new Raycaster(), RDN = new Vector3(0, -1, 0), FLC = new Map();
+    const floorAt = (x, z, from) => {
+      const k = Math.round(x * 4) + "," + Math.round(z * 4) + "," + Math.round(from || 40);
+      if (FLC.has(k)) return FLC.get(k);
+      ray.set(new Vector3(x, (from || 40), z), RDN); ray.near = 0; ray.far = 60; ray.camera = ctx2.camera;
+      let y = null;
+      const hs = ray.intersectObjects(ctx2.root.children, true);
+      for (const h of hs) {
+        const o = h.object;
+        if (!o.isMesh || o.isSprite) continue;
+        let ok = true;
+        for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
+        if (!ok) continue;
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && o.userData.fade))) continue;
+        if (o.userData && (o.userData.walkDoor || o.userData.label)) continue;
+        y = h.point.y; break;
+      }
+      FLC.set(k, y);
+      return y;
+    };
+    // ---- the figures: the kit's priest (the robe, the face, hand.js's hands), the arms solved to where the hands must be (as the first
+    // fruits' bringer and priest, 57-add208.js HANDS_K)
+    const KK = SH.priestKit;
+    if (!KK || !KK.handWr) { console.warn("[lechem] no priest kit"); return; }
+    const KF = (() => {
+      const FS = KK.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => KK.white(q);
+      return { FS, up: KK.UP * FS, fo: KK.FORE * FS, sx: KK.SH_X * FS, sy: KK.SH_Y * FS,
+        upG: sc(mergeGeometries([W1(KK.sph(0.07, 0.07, 0.07, 14, 10)), W1(KK.at(new CylinderGeometry(0.07, 0.058, KK.UP, 14), 0, -KK.UP / 2, 0)), W1(KK.at(KK.sph(0.058, 0.058, 0.058, 12, 8), 0, -KK.UP, 0))]), FS),
+        foG: sc(W1(KK.at(new CylinderGeometry(0.056, 0.046, KK.FORE, 14), 0, -KK.FORE / 2, 0)), FS),
+        footG: { 1: sc(KK.footGeo(1).translate(-0.1, 0, 0), FS), "-1": sc(KK.footGeo(-1).translate(0.1, 0, 0), FS) },
+        neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0) };
+    })();
+    const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _w = new Vector3();
+    const arm = (lean, sd, m) => {
+      const up = new Mesh(KF.upG, m), fo = new Mesh(KF.foG, m), hd = new Mesh(KK.handWr(sd, "rest"), KK.mHand);
+      for (const o of [up, fo, hd]) { o.castShadow = true; o.userData.noPick = true; lean.add(o); }
+      const S0 = new Vector3(sd * KF.sx, KF.sy, 0); up.position.copy(S0);
+      return { sd, S0, up, fo, hd, pose: "rest", E: new Vector3(), W: new Vector3() };
+    };
+    const armTo = (A, W, q, pose, pole) => {
+      if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; }
+      const a = KF.up, b = KF.fo;
+      _a.subVectors(W, A.S0); const D = _a.length() || 1e-6; _a.multiplyScalar(1 / D);
+      const Dc = Math.min(D, a + b - 1e-4), ca = clamp((a * a + Dc * Dc - b * b) / (2 * a * Dc), -1, 1);
+      _n.copy(pole).addScaledVector(_a, -pole.dot(_a)).normalize();
+      A.E.copy(A.S0).addScaledVector(_a, a * ca).addScaledVector(_n, a * Math.sqrt(Math.max(0, 1 - ca * ca)));
+      A.W.copy(A.S0).addScaledVector(_a, Dc);
+      A.up.quaternion.setFromUnitVectors(DOWN, _w.subVectors(A.E, A.S0).normalize());
+      A.fo.position.copy(A.E);
+      A.fo.quaternion.setFromUnitVectors(DOWN, _w.subVectors(A.W, A.E).normalize());
+      A.hd.position.copy(A.W);
+      if (q) A.hd.quaternion.copy(q); else A.hd.quaternion.copy(A.fo.quaternion);
+    };
+    const POLE_HANG = { 1: new Vector3(0.25, 0, -1).normalize(), "-1": new Vector3(-0.25, 0, -1).normalize() };
+    const POLE_HOLD = { 1: new Vector3(0.45, -1, -0.25).normalize(), "-1": new Vector3(-0.45, -1, -0.25).normalize() };
+    const hangW = (A) => A.S0.clone().add(new Vector3(A.sd * 0.07, -(KF.up + KF.fo) * 0.985, 0.1));
+    const handQ = (sd, F, N) => {
+      const Fh = new Vector3(0, -1, 0), Nh = new Vector3(-sd * Math.sin(0.95), 0, -Math.cos(0.95)), Bh = new Vector3().crossVectors(Fh, Nh);
+      const Fn = F.clone().normalize(), Nt = N.clone().addScaledVector(Fn, -N.dot(Fn)).normalize(), Bt = new Vector3().crossVectors(Fn, Nt);
+      return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
+    };
+    const Q_UP = { 1: handQ(1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)), "-1": handQ(-1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)) };   // palms up, fingers forward
+    const fig = (n, name) => {
+      const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || "";
+      const add = (par, geo, m) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
+      add(S, KK.gRobeBody, KK.mRobe);
+      add(S, KF.neckG, KK.mSkin);
+      const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
+      hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
+      add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg);
+      const fl = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
+      const F = { G: g, L: lean, arms: { 1: arm(lean, 1, KK.mRobe), "-1": arm(lean, -1, KK.mRobe) }, hold: null };
+      for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]);
+      return F;
+    };
+    // the hands: hanging, or under a thing held before him (half-width w, its bottom at height y, d before him)
+    const handsRest = (F) => { if (F.hold === "rest") return; F.hold = "rest"; for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]); };
+    const handsUnder = (F, w, y, d) => { const k = w + ":" + y + ":" + d; if (F.hold === k) return; F.hold = k; for (const sd of [1, -1]) armTo(F.arms[sd], new Vector3(sd * w, y - 0.03, d), Q_UP[sd], "flat", POLE_HOLD[sd]); };
+    // ---- the tags over the figures: "משמר נכנס" / "משמר יוצא"
+    const tagTex = (text, bg) => {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 64;
+      const x = c.getContext("2d");
+      x.fillStyle = bg; x.beginPath(); if (x.roundRect) x.roundRect(2, 2, 252, 60, 18); else x.rect(2, 2, 252, 60); x.fill();
+      x.fillStyle = "#fff"; x.font = "bold 34px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl"; x.fillText(text, 128, 34);
+      const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
+    };
+    const TAG = { in: null, out: null };
+    const mkTag = (F) => { const s = new Sprite(new SpriteMaterial({ map: TAG.in, depthTest: false, transparent: true })); s.scale.set(1.1, 0.275, 1); s.position.set(0, 4.3, 0); s.renderOrder = 40; s.userData.noPick = true; F.G.add(s); F.tag = s; };
+    // ---- the loaves and the spoons: the table's own (45-vessels.js breadKit), cut into the two rows and the two spoons
+    const BK = SH.breadKit || null;
+    const split = (geo, axis) => {   // the triangles of a merged geometry by the side of their middle along `axis`, each half moved to its own middle
+      if (!geo) return null;
+      const g = geo.index ? geo.toNonIndexed() : geo.clone(), P = g.attributes.position, n = P.count / 3, names = Object.keys(g.attributes);
+      const halves = [[], []];
+      for (let t = 0; t < n; t++) { let c = 0; for (let j = 0; j < 3; j++) c += P.getComponent(t * 3 + j, axis); halves[c / 3 < 0 ? 0 : 1].push(t); }
+      return halves.map((tris) => {
+        const o = new BufferGeometry();
+        for (const nm of names) { const A = g.attributes[nm], arr = new A.array.constructor(tris.length * 3 * A.itemSize); tris.forEach((t, i) => { for (let j = 0; j < 3 * A.itemSize; j++) arr[i * 3 * A.itemSize + j] = A.array[t * 3 * A.itemSize + j]; }); o.setAttribute(nm, new BufferAttribute(arr, A.itemSize)); }
+        o.computeBoundingBox();
+        const cx = (o.boundingBox.min.x + o.boundingBox.max.x) / 2, cz = (o.boundingBox.min.z + o.boundingBox.max.z) / 2;
+        o.translate(-cx, -o.boundingBox.min.y, -cz);   // its foot at 0, its middle over 0
+        o.computeBoundingBox(); o.computeBoundingSphere();
+        return o;
+      });
+    };
+    const D = {};
+    const build = () => {
+      if (LD.built) return;
+      LD.built = true;
+      TAG.in = tagTex("משמר נכנס", "rgba(40,90,170,0.92)");
+      TAG.out = tagTex("משמר יוצא", "rgba(170,100,20,0.92)");
+      // the eight at the table: 0,1 - the new rows; 2,3 - the new spoons; 4,5 - who take the old rows; 6,7 - the old spoons
+      D.f = []; for (let i = 0; i < 8; i++) { const F = fig(i + 3, "lechemPriest" + i); mkTag(F); D.f.push(F); }
+      // the watches at the dividing - three more of each, standing
+      D.extra = []; for (let i = 0; i < 6; i++) { const F = fig(i + 11, "lechemWatch" + i); mkTag(F); D.extra.push(F); }
+      D.musaf = fig(17, "lechemMusaf"); mkTag(D.musaf);
+      // the rows (stacks of six) and the spoons
+      const bA = BK ? split(BK.geo, 0) : null, bB = BK && BK.geoB ? split(BK.geoB, 0) : null;
+      const shaped = (m, i) => { if (bA && bB && SH.breadShape && typeof SH.breadShape.shaped === "function") { try { SH.breadShape.shaped(m, bA[i], bB[i]); } catch (_) {} } };
+      const rowMesh = (i) => { const m = new Mesh(bA ? bA[i] : new BoxGeometry(0.83, 0.33 * 6, 1), BK ? BK.mat : new MeshStandardMaterial({ color: 0xa2612d })); m.castShadow = true; m.userData.noPick = true; shaped(m, i); G.add(m); return m; };
+      D.rows = { nw: [rowMesh(0), rowMesh(1)], old: [rowMesh(0), rowMesh(1)] };
+      const gold = new MeshStandardMaterial({ color: 0xffdc86, metalness: 0.85, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.45 });
+      const white = new MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.95 });
+      const spoon = () => {
+        const g = new Group();
+        const cup = new Mesh(new LatheGeometry([[0, 0], [0.062, 0], [0.07, 0.02], [0.058, 0.08], [0.07, 0.14], [0.066, 0.15], [0.058, 0.15], [0.052, 0.03], [0, 0.03]].map((q) => new Vector2(q[0], q[1])), 14), gold);
+        const mound = new Mesh(new SphereGeometry(0.052, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), white); mound.scale.set(1, 0.55, 1); mound.position.y = 0.13;
+        for (const o of [cup, mound]) { o.castShadow = true; o.userData.noPick = true; g.add(o); }
+        g.userData.mound = mound;
+        G.add(g); return g;
+      };
+      D.sp = { nw: [spoon(), spoon()], old: [spoon(), spoon()] };
+      // the smoke of the frankincense on the altar
+      D.smoke = new Mesh(new SphereGeometry(0.6, 12, 8), new MeshBasicMaterial({ color: 0xdcd6cc, transparent: true, opacity: 0, depthWrite: false }));
+      D.smoke.userData.noPick = true; G.add(D.smoke);
+      paintTags();
+    };
+    // ---- the places (the model's numbers; the house, the ulam and the court here are not moved by WARP_487)
+    const TK = SH.tableKit || null;
+    const TBL = TK ? TK.TBL : { x: -37, z: -7 }, SX = 3.5 / 6, SPX = 0.08;
+    const tTop = () => (TK ? TK.FL + TK.TOP : (floorAt(TBL.x, TBL.z + 1.6, 40) || 22.4) + 1.5);
+    const ULAM = { marble: [4, -8], gold: [4, 8], top: () => (floorAt(4, -9.6, 40) || 22) + 1.74 };
+    // ---- the timeline (the written seconds; the screen's are SH.demoSlow times longer)
+    const T = { fri: 0, fri2: 11, dawn: 21, gazit: 31, win: 40, walk: 49, marble: 66, lift: 72, inh: 75, at: 88, ex: 90, ex1: 98, spx: 99, spx1: 105, out: 106, gold: 116, gold1: 120, musaf: 121, musaf1: 137, div: 138, div1: 152, eve: 153, doors: 160, end: 168 };
+    const rY = () => SH.lechemOrder && SH.lechemOrder.mode === "yose";
+    // the routes: [[t, x, z], ...] - each figure walks from point to point between the times; faces where it goes (or `face` when it stands)
+    const N0 = [44, -14];
+    const R = {};
+    const routes = () => {
+      const tz = TBL.z, tx = TBL.x, nN = tz - 0.5 - 0.62, nS = tz + 0.5 + 0.62, nN2 = nN - 0.9, nS2 = nS + 0.9;
+      const inDoor = [[-2, -2.4], [-8, -2.6]];
+      // the new rows' bearers
+      for (const [i, sx] of [[0, -1], [1, 1]]) R[i] = [[T.walk, N0[0] + i * 1.2, N0[1] - 1.5], [T.walk + 3, 38, -12 + i * 1.2], [T.walk + 11, 17, -12 + i * 1.2], [T.walk + 15, 8, -10.2], [T.marble, 4 + sx * SX, -9.55], [T.lift, 4 + sx * SX, -9.55], [T.lift + 3, 0, -2.6 - i * 0.9], ...inDoor.map(([x, z], k) => [T.lift + 4 + k * 1.6, x, z - i * 0.9]), [T.inh + 5, -24, -9.3], [T.at - 1, tx + sx * SX, nN], [T.ex1 + 1, tx + sx * SX, nN], [T.out, tx + sx * SX, nN2], [T.out + 4, -14, -4 - i], [T.out + 8, -2, -3 - i], [T.out + 12, 12, -4 - i * 1.2], [T.gold1, 36, -10 - i * 1.2]];
+      // the new spoons' bearers: after them, then into the middle
+      for (const [i, sx] of [[2, -1], [3, 1]]) R[i] = [[T.walk, N0[0] + 2.4, N0[1] - 1.5 + (i - 2) * 1.2], [T.walk + 4, 38, -9.6 + (i - 2) * 1.2], [T.walk + 12, 17, -9.6 + (i - 2) * 1.2], [T.walk + 16, 8, -11.2], [T.marble, 4 + sx * 0.7, -10.7], [T.lift, 4 + sx * 0.7, -10.7], [T.lift + 3.5, 0, -4.4 - (i - 2) * 0.9], ...inDoor.map(([x, z], k) => [T.lift + 4.5 + k * 1.6, x, z - 1.8 - (i - 2) * 0.9]), [T.inh + 6, -24, -10.2], [T.at, tx + sx * 0.75, nN2], [T.ex1 + 0.6, tx + sx * 0.75, nN2], [T.spx, tx + sx * 0.32, nN], [T.spx1, tx + sx * 0.32, nN], [T.out, tx + sx * 0.75, nN2], [T.out + 4, -14, -6 - (i - 2)], [T.out + 8, -2, -5 - (i - 2)], [T.out + 12, 12, -6 - (i - 2) * 1.2], [T.gold1, 36, -6 - (i - 2) * 1.2]];
+      // those who take the old: before them, to the south side
+      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = [[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [T.walk + 3, 38, -7 + (i - 4) * 1.2], [T.walk + 10, 17, -7 + (i - 4) * 1.2], [T.walk + 14, 6, -4], [T.walk + 16, -2, 1 + (i - 4)], [T.walk + 18, -8, 1.5 + (i - 4)], [T.walk + 26, tx + sx * SX, nS], [T.ex1 + 1, tx + sx * SX, nS], [T.out, tx + sx * SX, nS2], [T.out + 4, -14, 3 + (i - 4)], [T.out + 7, -4, 3 + (i - 4)], [T.gold - 1, 4 + sx * SX, 9.55], [T.gold1, 4 + sx * SX, 9.55]];
+      for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = [[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [T.walk + 3.5, 38, -4.6 + (i - 6) * 1.2], [T.walk + 10.5, 17, -4.6 + (i - 6) * 1.2], [T.walk + 14.5, 6, -1.8], [T.walk + 16.5, -2, 3 + (i - 6)], [T.walk + 18.5, -8, 3.5 + (i - 6)], [T.walk + 26, tx + sx * 0.75, nS2], [T.ex1 + 0.6, tx + sx * 0.75, nS2], [T.spx, tx + sx * 0.32, nS], [T.spx1, tx + sx * 0.32, nS], [T.out, tx + sx * 0.75, nS2], [T.out + 4, -14, 5 + (i - 6)], [T.out + 7, -4, 5 + (i - 6)], [T.gold - 1, 4 + sx * 0.7, 10.7], [T.gold1, 4 + sx * 0.7, 10.7]];
+      // the musaf's priest with the two spoons: from the ramp's foot up to the altar's top (the Second House's ramp: x 47.5 .. 63.5, its foot at 58)
+      R.musaf = [[T.musaf, 55.5, 61], [T.musaf + 3, 55.5, 57], [T.musaf + 12, 55.5, 27.5], [T.musaf1, 55.5, 24.5]];
+      // the dividing: the incoming north of the altar, the outgoing south of it (east of the ramp) - two rows each
+      const N = [[66, -15], [68, -15], [70, -15], [66, -16.6], [68, -16.6], [70, -16.6]], S = [[71, 31], [73, 31], [75, 31], [71, 32.6], [73, 32.6], [75, 32.6]];
+      R.divIn = N; R.divOut = S;
+    };
+    const along = (pts, t) => {   // [x, z, yaw, moving]
+      if (!pts || !pts.length) return null;
+      if (t <= pts[0][0]) { const b = pts[1] || pts[0]; return [pts[0][1], pts[0][2], Math.atan2(b[1] - pts[0][1], b[2] - pts[0][2]), false]; }
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (t <= b[0]) {
+          const u = b[0] > a[0] ? (t - a[0]) / (b[0] - a[0]) : 1, dx = b[1] - a[1], dz = b[2] - a[2], mv = Math.hypot(dx, dz) > 0.05;
+          return [a[1] + dx * u, a[2] + dz * u, mv ? Math.atan2(dx, dz) : null, mv];
+        }
+      }
+      const z = pts[pts.length - 1]; return [z[1], z[2], null, false];
+    };
+    const putFig = (F, x, z, yaw, from) => {
+      const y = floorAt(x, z, from || 40);
+      F.G.position.set(x, y != null ? y : LV.KOH, z);
+      if (yaw != null) F.G.rotation.y = yaw;
+      F.G.visible = true;
+    };
+    // the incoming face south (+z) at the table and the outgoing north; at the tables of the ulam, the bearers face the table
+    const FACE = { n: 0, s: Math.PI };
+    const paintTags = () => {
+      if (!D.f) return;
+      const sh = SH.lechemWho && SH.lechemWho.mode === "shmuel";
+      // Rashi: the eight of the incoming watch; the school of Shmuel: two of each watch in each four
+      D.f.forEach((F, i) => { const inc = !sh || i % 2 === 0; F.tag.material.map = inc ? TAG.in : TAG.out; F.inc = inc; });
+      D.extra.forEach((F, i) => { F.tag.material.map = i < 3 ? TAG.in : TAG.out; });
+      D.musaf.tag.material.map = TAG.in;   // "משמרה הנכנסת עושה ... ובזיכין" (Sukkah 56b)
+      for (const F of [...D.f, ...D.extra, D.musaf]) F.tag.material.needsUpdate = true;
+    };
+    // ---- a thing held before a figure (its frame) or lying at a place
+    const holdAt = (obj, F, d, y) => { obj.visible = true; _w.set(0, y, d).applyEuler(F.G.rotation); obj.position.set(F.G.position.x + _w.x, F.G.position.y + y, F.G.position.z + _w.z); obj.rotation.set(0, F.G.rotation.y, 0); };
+    const lieAt = (obj, x, y, z) => { obj.visible = true; obj.position.set(x, y, z); obj.rotation.set(0, 0, 0); };
+    const HOLD_Y = 1.62, HOLD_D = 0.62;
+    // ---- the frame: everything by the clock
+    const hideTable = (on) => {   // the table's own loaves and spoons (45-vessels.js), and the loaves on the marble table of the ulam
+      if (!TK) return;
+      for (const m of [TK.bread, TK.spoons, TK.incense]) if (m) m.visible = !on;
+      const ub = ctx2.root.getObjectByName("ulam-table-bread"); if (ub) ub.visible = !on;
+    };
+    const apply = (t) => {
+      if (!LD.built) return;
+      const top = tTop(), uTop = ULAM.top(), tx = TBL.x, tz = TBL.z;
+      // the eight
+      for (let i = 0; i < 8; i++) {
+        const F = D.f[i], pts = R[i];
+        if (t < T.walk || t > T.div) { F.G.visible = false; continue; }
+        const p = along(pts, t);
+        let yaw = p[2];
+        // standing: by the table in the heichal (the incoming south, the outgoing north), at the tables of the ulam (toward the table)
+        if (!p[3]) {
+          const atTbl = Math.abs(p[0] - tx) < 2 && Math.abs(p[1] - tz) < 3.2, atU = Math.abs(p[0] - 4) < 2 && Math.abs(Math.abs(p[1]) - 8) < 3.4;
+          if (atTbl) yaw = p[1] < tz ? FACE.n : FACE.s;
+          else if (atU) yaw = p[1] < 0 ? FACE.n : FACE.s;
+          else if (yaw == null) yaw = F.G.rotation.y;
+        }
+        putFig(F, p[0], p[1], yaw);
+      }
+      // the rows: the new - carried by 0 and 1, on the marble table while it cools, on the table in the heichal; the old - on the table,
+      // taken by 4 and 5, on the golden table of the ulam, then to the dividing
+      const yose = rY(), exA = T.ex, exB = yose ? T.ex + 3.5 : T.ex1, inA = yose ? T.ex + 4.5 : T.ex, inB = T.ex1;
+      for (let k = 0; k < 2; k++) {
+        const nw = D.rows.nw[k], od = D.rows.old[k], sx = k === 0 ? -1 : 1, bearer = D.f[k], taker = D.f[4 + k];
+        // the new
+        if (t < T.walk) nw.visible = false;
+        else if (t < T.marble) { holdAt(nw, bearer, HOLD_D, HOLD_Y); handsUnder(bearer, 0.36, HOLD_Y, HOLD_D); }
+        else if (t < T.lift) { lieAt(nw, 4 + sx * SX, uTop, ULAM.marble[1]); handsRest(bearer); }
+        else if (t < inA) { holdAt(nw, bearer, HOLD_D, HOLD_Y); handsUnder(bearer, 0.36, HOLD_Y, HOLD_D); }
+        else if (t < inB) {   // slid in from the north, "טפחו של זה כנגד טפחו של זה"
+          const u = sm((t - inA) / (inB - inA)), z0 = tz - 1.05, y0 = bearer.G.position.y + HOLD_Y;
+          lieAt(nw, tx + sx * SX, y0 + (top - y0) * Math.min(1, u * 2.2), z0 + (tz - z0) * u);
+          handsUnder(bearer, 0.36, nw.position.y - bearer.G.position.y, Math.max(0.3, nw.position.z - bearer.G.position.z - 0.35));
+        } else { lieAt(nw, tx + sx * SX, top, tz); handsRest(bearer); }
+        // the old
+        if (t < exA) lieAt(od, tx + sx * SX, top, tz);
+        else if (t < exB) {   // drawn south, into the takers' hands
+          const u = sm((t - exA) / (exB - exA)), y1 = taker.G.position.y + HOLD_Y;
+          lieAt(od, tx + sx * SX, top + (y1 - top) * Math.max(0, u * 2.2 - 1.2), tz + 1.05 * u);
+          od.rotation.y = Math.PI; handsUnder(taker, 0.36, od.position.y - taker.G.position.y, Math.max(0.3, Math.abs(od.position.z - taker.G.position.z) - 0.35));
+        } else if (t < T.gold) { holdAt(od, taker, HOLD_D, HOLD_Y); handsUnder(taker, 0.36, HOLD_Y, HOLD_D); }
+        else if (t < T.div) { lieAt(od, 4 + sx * SX, uTop, ULAM.gold[1]); handsRest(taker); }
+        else if (t < T.div1 + 2) { const W = k === 0 ? D.extra[0] : D.extra[3]; holdAt(od, W, HOLD_D, HOLD_Y); handsUnder(W, 0.36, HOLD_Y, HOLD_D); }
+        else od.visible = false;
+        if (t > T.div1 + 2 || t < T.walk) { if (t >= T.div) { /* gone with the watches */ } }
+      }
+      // the spoons: the new carried by 2 and 3, set between the rows; the old taken by 6 and 7, on the golden table, then to the altar
+      const spA = yose ? T.spx + 3 : T.spx, spB = T.spx1;
+      for (let k = 0; k < 2; k++) {
+        const nw = D.sp.nw[k], od = D.sp.old[k], sx = k === 0 ? -1 : 1, br = D.f[2 + k], tk = D.f[6 + k];
+        if (t < T.walk) nw.visible = false;
+        else if (t < spA) { holdAt(nw, br, 0.5, HOLD_Y - 0.05); handsUnder(br, 0.09, HOLD_Y - 0.05, 0.5); }
+        else if (t < spB) { const u = sm((t - spA) / (spB - spA)), y0 = br.G.position.y + HOLD_Y - 0.05; lieAt(nw, tx + sx * SPX, y0 + (top - y0) * u, tz - 0.55 * (1 - u)); if (u > 0.9) handsRest(br); else handsUnder(br, 0.09, nw.position.y - br.G.position.y, Math.max(0.3, nw.position.z - br.G.position.z)); }
+        else { lieAt(nw, tx + sx * SPX, top, tz); handsRest(br); }
+        const oA = T.spx, oB = yose ? T.spx + 2.5 : T.spx1;
+        if (t < oA) lieAt(od, tx + sx * SPX, top, tz);
+        else if (t < oB) { const u = sm((t - oA) / (oB - oA)), y1 = tk.G.position.y + HOLD_Y - 0.05; lieAt(od, tx + sx * SPX, top + (y1 - top) * u, tz + 0.55 * u); handsUnder(tk, 0.09, od.position.y - tk.G.position.y, Math.max(0.3, tk.G.position.z - od.position.z)); }
+        else if (t < T.gold) { holdAt(od, tk, 0.5, HOLD_Y - 0.05); handsUnder(tk, 0.09, HOLD_Y - 0.05, 0.5); }
+        else if (t < T.musaf) { lieAt(od, 4 + sx * SPX, uTop, ULAM.gold[1]); handsRest(tk); }
+        else if (t < T.musaf1 - 1.5) { holdAt(od, D.musaf, 0.5, HOLD_Y - 0.05); od.position.x += sx * 0.12; handsUnder(D.musaf, 0.2, HOLD_Y - 0.05, 0.5); }
+        else { od.visible = false; }
+        od.userData.mound.visible = t < T.musaf1 - 1.5;
+      }
+      // the musaf's priest
+      if (t >= T.musaf && t < T.musaf1 + 2) { const p = along(R.musaf, t); putFig(D.musaf, p[0], p[1], p[2] != null ? p[2] : Math.PI, 40); if (t >= T.musaf1 - 1.5) handsRest(D.musaf); }
+      else D.musaf.G.visible = false;
+      // the smoke of the frankincense
+      { const u = (t - (T.musaf1 - 1.5)) / 4, s = D.smoke;
+        if (u > 0 && u < 1) { s.visible = true; s.material.opacity = 0.55 * (1 - u); const y0 = (floorAt(55.5, 15, 40) || 25) + 0.8; s.position.set(55.5, y0 + u * 6, 15); s.scale.setScalar(1 + u * 3); } else s.visible = false; }
+      // the watches at the dividing
+      for (let i = 0; i < 6; i++) {
+        const F = D.extra[i];
+        if (t < T.div || t > T.eve) { F.G.visible = false; continue; }
+        const [x, z] = (i < 3 ? R.divIn : R.divOut)[i % 3 + (i < 3 ? 0 : 0)];
+        putFig(F, x, z, i < 3 ? Math.PI : 0);
+        if (i !== 0 && i !== 3) handsRest(F);
+      }
+    };
+    // ---- the gates at the end: the incoming watch shuts them (Rashi, Sukkah 56b) - through the gates of the hour (90-entry.js), held
+    const gates = (t) => { const NG = SH.nightGates; if (NG && typeof NG.demoPose === "function") NG.demoPose(t < T.doors ? 1 : 1 - sm((t - T.doors) / 4)); };
+    // ---- the hour of each stage (DEMO_HOUR_487; model choices): Friday afternoon, the dawn, the morning, the musaf, the dividing, the evening
+    const HOURS = [[T.fri, 14, "ערב שבת"], [T.dawn, 5.4, "שחר"], [T.gazit, 6.1, "לשכת הגזית"], [T.win, 6.3, "חלונות הבגדים"], [T.walk, 7, "הכנסת הלחם"], [T.musaf, 8.5, "המוספין והבזיכין"], [T.div, 9.5, "חלוקת הלחם"], [T.eve, 14.5, "תמיד של בין הערבים"], [T.doors, 17.8, "נעילת הדלתות"]];
+    const hourAt = (t) => { let h = HOURS[0]; for (const q of HOURS) if (t >= q[0]) h = q; return h; };
+    // ---- the captions and the eye
+    const caps = () => [
+      [T.fri, "ערב שבת. ״דרומית מזרחית, היא היתה לשכת עושי לחם הפנים״ (מידות א, ו); ״לישתן ועריכתן בחוץ, ואפיתן בפנים״ (מנחות יא, ב); ״נאפה בערב שבת, ונאכל בשבת״ (מנחות יא, ט)"],
+      [T.fri2, "״לא סדור קנים ולא נטילתן דוחה את השבת, אלא נכנס מערב שבת ושומטן ונותנן לארכו של שלחן״ (מנחות יא, ו)"],
+      [T.dawn, "שבת בשחר. ״משמרה היוצאת עושה תמיד של שחר ומוספין, משמרה הנכנסת עושה תמיד של בין הערבים ובזיכין״ (סוכה נו:); ״בשבת היו אומרים מזמור שיר ליום השבת״ (תמיד ז, ד)"],
+      [T.gazit, "בלשכת הגזית: ״ובשבת מוסיפין ברכה אחת למשמר היוצא... משמר היוצא אומר למשמר הנכנס: מי ששכן את שמו בבית הזה, הוא ישכין ביניכם אהבה ואחוה ושלום וריעות״ (ברכות יב.)"],
+      [T.win, "בלשכת פנחס המלביש: ״וכשיכנסו אנשי משמר לעבודה בשבת שלהן פותחין חלונותיהן... וכשיצאו מחזירין הבגדים לחלונותיהן וסותמין״ (רמב״ם כלי המקדש ח, ח)"],
+      [T.walk, "״ארבעה כהנים נכנסין, שנים בידם שני סדרים, ושנים בידם שני בזיכים. וארבעה מקדימין לפניהם, שנים לטל שני סדרים, ושנים לטל שני בזיכים״ (מנחות יא, ז)" + (SH.lechemWho && SH.lechemWho.mode === "shmuel" ? " — לתנא דבי שמואל: ״שנים ממשמרה זו, ושנים ממשמרה זו״ (סוכה נו:)" : " — לרש״י: המשמר הנכנס ״מסלקין ומסדרין לחם הפנים״ (סוכה נו:)")],
+      [T.marble, "״על של שיש נותנים לחם הפנים בכניסתו״ (מנחות יא, ז) — ברטנורא: ״להראות שמעלין בקדש״; יכין: ״כדי שיתקררו מחום הטבעי של האפייה״"],
+      [T.at, rY() ? "רבי יוסי: ״אפלו אלו נוטלין ואלו מניחין, אף זו היתה תמיד״ (מנחות יא, ז); ״אפילו סילק את הישנה שחרית וסידר את החדשה ערבית — אין בכך כלום״ (מנחות צט:)" : "״המכניסים עומדים בצפון, ופניהם לדרום. המוציאין עומדים בדרום, ופניהם לצפון. אלו מושכין ואלו מניחין, וטפחו של זה כנגד טפחו של זה, שנאמר לפני תמיד״ (מנחות יא, ז); ברטנורא: ״ועד שלא יגביהו מן השלחן אלו מניחין״"],
+      [T.spx, "ושני הבזיכים: ״ושנים בידם שני בזיכים״ (מנחות יא, ז). מקום עמידתם ליד השלחן — בחירת מודל"],
+      [T.out, "״יצאו ונתנו על השלחן של זהב שהיה באולם״ (מנחות יא, ז) — ברטנורא: ״עד שיקטרו בזיכים״"],
+      [T.musaf, "המוספין: ״וביום השבת שני כבשים בני שנה תמימם״ (במדבר כח, ט). ״בשבת מקטירין את שני בזיכי לבונה עם המוספין, קדם נסוך היין של מוספין״ (רמב״ם תמידים ומוספין ו, יא); השיר: ״במוספי שבת אומרים שירת האזינו״ (שם ו, ט)"],
+      [T.div, "״הנכנסין חולקין בצפון, והיוצאין בדרום. בלגה לעולם חולקת בדרום, וטבעתה קבועה, וחלונה סתומה״ (סוכה ה, ח); ״הנכנס נוטל שש, והיוצא נוטל שש. רבי יהודה אומר, הנכנס נוטל שבע״ (שם) — ברטנורא: ״בשכר הגפת דלתות... ואין הלכה כרבי יהודה״"],
+      [T.eve, "בין הערבים: המשמר הנכנס עושה את התמיד; ״במנחה של שבת אומר אז ישיר משה״ (רמב״ם תמידים ומוספין ו, ט)"],
+      [T.doors, "״שמשמר הנכנס מגיף הדלתות ערבית שפתח אותן משמר היוצא״ (רש״י סוכה נו:). השעות, מקומות העמידה והדמויות — בחירת מודל"]
+    ];
+    const keys = () => {
+      const tz = TBL.z, tx = TBL.x, ty = tTop();
+      const P = (a) => (typeof WARP !== "undefined" && WARP.p ? WARP.p(a) : a);
+      return [
+        [T.fri, P([-8.4, 27.5, -58.3]), P([-7.6, 17.2, -62.2])], [T.fri2 - 0.5, P([-8.4, 27.5, -58.3]), P([-7.6, 17.2, -62.2])],   // the place's own view (70-ui.slots.js)
+        [T.fri2, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.dawn - 0.5, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])],
+        [T.dawn, P([150, 58, 60]), P([55, 16, 0])], [T.gazit - 0.5, P([150, 58, 60]), P([55, 16, 0])],
+        [T.gazit, P([83.5, 62, -50]), P([83.5, 15, -66.5])], [T.win - 0.5, P([83.5, 62, -50]), P([83.5, 15, -66.5])],
+        [T.win, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])], [T.walk - 0.5, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])],
+        [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([40, 30, -26]), P([26, 19, -11])],
+        [T.marble - 1, P([10, 26, -15]), P([4, 23.5, -8])], [T.lift + 1, P([10, 26, -15]), P([4, 23.5, -8])],
+        [T.at - 3, P([tx + 7, ty + 3.2, tz + 4]), P([tx, ty, tz])], [T.spx1 + 1, P([tx + 6, ty + 3, tz + 1.5]), P([tx, ty - 0.3, tz])],
+        [T.out + 4, P([12, 26, 15]), P([4, 23.5, 8])], [T.gold1 + 0.5, P([12, 26, 15]), P([4, 23.5, 8])],
+        [T.musaf, P([70, 30, 48]), P([55.5, 22, 34])], [T.musaf + 10, P([69, 33, 38]), P([55.5, 24.5, 26])], [T.musaf1, P([68, 34, 30]), P([55.5, 25.5, 18])],
+        [T.div, P([86, 40, 8]), P([68, 17, 8])], [T.div1, P([86, 40, 8]), P([68, 17, 8])],
+        [T.eve, P([160, 70, 70]), P([50, 16, 0])], [T.end, P([160, 70, 70]), P([50, 16, 0])]
+      ];
+    };
+    // ---- start, stop
+    const W = () => SH.walk;
+    const leave = () => {
+      if (!LD.saved) return;
+      LD.saved = null;
+      G.visible = false;
+      hideTable(false);
+      if (SH.demoHour) SH.demoHour.clear();
+    };
+    const finish = () => { LD.run = false; leave(); };
+    const start = () => {
+      const Wk = W();
+      if (!Wk) return false;
+      if (typeof SH.stopDemos === "function") SH.stopDemos("lechemDemo");
+      build(); FLC.clear(); routes(); paintTags();
+      LD.saved = { at: Date.now() };
+      if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", (T.walk + 2) * 1000 * (SH.demoSlow || 1.5)); } catch (_) {} }   // the bread's chamber, the Gazit and Pinchas' roofs
+      hideTable(true);
+      G.visible = true;
+      LD.run = true;
+      apply(0);
+      Wk.run(keys(), caps(), finish);
+      return true;
+    };
+    const stop = () => { if (!LD.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
+    ctx2.animated.push(() => {
+      if (!LD.run) return;
+      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
+      apply(t); gates(t);
+      if (t >= T.win && t < T.walk && !LD.front && SH.openFor) { LD.front = true; try { SH.openFor("crt-pinchas-front", (T.walk - T.win + 2) * 1000 * (SH.demoSlow || 1.5)); } catch (_) {} }   // Pinchas' chamber: its front wall off, the windows seen
+      if (t < T.win) LD.front = false;
+      if (SH.demoHour) { const h = hourAt(t); SH.demoHour.set(h[1], h[2], true); }
+    });
+    const walkEntry = () => (SH.demoStops || []).find((d) => d.id === "walk");
+    (SH.demoStops || (SH.demoStops = [])).push({
+      id: "lechemDemo", running: () => LD.run, stop,
+      pause: () => { const w = walkEntry(); if (w) w.pause(); },
+      resume: () => { const w = walkEntry(); if (w) w.resume(); },
+      paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
+      restart: () => { stop(); start(); }
+    });
+    SH.lechemDemo = { start, stop, T, D, at: (t) => { build(); routes(); FLC.clear(); G.visible = true; hideTable(true); apply(t); }, done: () => { G.visible = false; hideTable(false); } };
+  }
