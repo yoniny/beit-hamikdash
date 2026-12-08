@@ -1473,8 +1473,8 @@
         // to its landing, and the way in, move with it (DWX); from the house of study's south-west corner east along the mount, south of it
         const DWX = ((SH.southGates && SH.southGates.water) || 44) - 44, WX = (x) => x + DWX;
         // (SHL_CORNER_487 - the demonstrations' check: the procession, two abreast, cut the mount's study hall's corner (x 29, z 105) between
-        // [25.5, 108] and [31, 98.5]; now straight on past its north side first)
-        const BP = [[OUT.xs[iDiv], OUT.zs[iDiv]], [-3.85, 290], [-4.6, 280], [-7, 268], [6, 230], [20, 180], [24.5, 140], [25.5, 108], [25.8, 104.3], [31, 98.5], [39, 94.5]].concat(DWX > 4 ? [[WX(43.8) - 10, 92]] : [], [[WX(43.8), 91], [WX(43.8), 84], [WX(43.8), 79],
+        // [25.5, 108] and [31, 98.5], and its second file walked along the hall's west face; now a little further west, and past its north side first)
+        const BP = [[OUT.xs[iDiv], OUT.zs[iDiv]], [-3.85, 290], [-4.6, 280], [-7, 268], [6, 230], [20, 180], [23.3, 140], [24.2, 108], [24.4, 101.5], [31, 98.5], [39, 94.5]].concat(DWX > 4 ? [[WX(43.8) - 10, 92]] : [], [[WX(43.8), 91], [WX(43.8), 84], [WX(43.8), 79],
           [WX(44.8), 77.4], [WX(48), 76.9], [WX(58), 76.9], [WX(64), 76.9], [WX(66.6), 76.0], [WX(67.6), 74.4], [WX(67.0), 72.8], [WX(65.4), 72.05], [WX(63.5), 72.0], [WX(56), 72.0], [WX(49.5), 72.0],
           [WX(46.5), 72.0], [WX(44), 72.0]]);   // WATER_GATE_N4: the Water Gate now stands at x 44, opposite the altar (30-courts.js; the way from the soreg's opening to the landing as before, 62 amot east)
         const BACK = mkLeg("back", rev.concat(denseOf(BP).slice(1)), FLOOR(sf[0], sf[1], 20));
