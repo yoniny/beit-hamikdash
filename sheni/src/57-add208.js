@@ -3255,7 +3255,9 @@
     // women's court and the Shushan gate), west along its north, and out by the Tadi gate. The way between the courts and the walls, its
     // pace - model choices.
     {
-      const EY = 3.2, Y = LV.HAR + EY, RPw = SH.chuldaRamp || { zf: 364.5, yf: -28, yAt: (z) => -28 * Math.min(1, Math.max(0, (z - 335) / 29.5)) };
+      // PILGRIM_FIG_488 (the user, 8.12.2026 13:48: "תוסיף אדם שעולה לרגל (כרעיון של מצב הליכה)"): a pilgrim walks before the eye (90-entry.js
+      // ctx.shared.demoWalker), and the eye goes over his head - 4.6 over the floor (3.2 until now), as walk mode's eye behind its walker
+      const EY = 4.6, Y = LV.HAR + EY, RPw = SH.chuldaRamp || { zf: 364.5, yf: -28, yAt: (z) => -28 * Math.min(1, Math.max(0, (z - 335) / 29.5)) };
       const KEYS = [   // (up the ramp before the gate - CHULDA_RAMPS_B2)
         [0, [0, RPw.yf + EY, RPw.zf + 8], [0, RPw.yAt(RPw.zf - 24) + EY, RPw.zf - 24]], [6, [0, RPw.yAt(352) + EY, 352], [0, EY, 330]], [9, [0, Y, 334], [0, Y, 300]],
         [12, [0, Y, 296], [0, Y, 272]], [15, [14, Y, 270], [80, Y, 270]], [22, [140, Y, 270], [220, Y, 262]],
@@ -3273,7 +3275,7 @@
         [61, "ויוצאים בשער הטדי — דרך שמאל; המסלול בין העזרות לחומות והקצב — בחירת מודל"]
       ];
       const PW = { run: false };
-      const finish = () => { PW.run = false; const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
+      const finish = () => { PW.run = false; if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
       const start = () => {
         const Wk = SH.walk;
         if (!Wk) return false;
@@ -3287,6 +3289,7 @@
         if (SH.viewLimits) SH.viewLimits.include([0, RPw.yf - 2, RPw.zf + 12]);
         PW.camLow0 = SH.camLow; SH.camLow = RPw.yf - 3;
         PW.run = true;
+        if (SH.demoWalker) SH.demoWalker.set(true, { ahead: 3.8 });   // PILGRIM_FIG_488
         Wk.run(KEYS, CAPS, finish);
         return true;
       };
@@ -3572,12 +3575,28 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const oxBuild = () => {
         const G = new Group(), P = new Group(), HG = new Group(); G.add(P); P.add(HG); BG.add(G); G.visible = false; G.name = "bikkurimOx";
         HG.position.copy(OXG.NECK);
-        const hide = new MeshStandardMaterial({ color: 0x74482a, roughness: 0.85 }), dark = new MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.9 });
+        // OX_LOOK_488 (the user, 8.12.2026 13:46: "השור ממש לא אמיתי"; 14:11: "תתקן גם את מראה השור!"): a hide of short hair - a canvas
+        // of fine strokes along the body, lighter and darker, as its map and its bump - in the brown of the land's oxen, the legs below the
+        // knee and the muzzle darker; a rise at the withers and the hip bones' points; the nostrils. Until now one flat colour
+        const hairTex = (base, dk, lt, seed) => {
+          const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d");
+          c.fillStyle = base; c.fillRect(0, 0, 256, 256); let q = seed; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+          for (let k = 0; k < 5200; k++) {
+            const x = rn() * 256, y = rn() * 256, l = 3 + rn() * 6, a = 1.45 + (rn() - 0.5) * 0.5;
+            c.strokeStyle = rn() < 0.55 ? dk : lt; c.globalAlpha = 0.18 + rn() * 0.3; c.lineWidth = 0.7 + rn() * 0.9;
+            for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { c.beginPath(); c.moveTo(x + ox, y + oy); c.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); c.stroke(); }
+          }
+          c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t;
+        };
+        const hideT = hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
+        hideT.repeat.set(3, 5); legT.repeat.set(2, 3);
+        const hide = new MeshStandardMaterial({ color: 0xffffff, map: hideT, bumpMap: hideT, bumpScale: 0.6, roughness: 0.82 }), dark = new MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.9 });
+        const legHide = new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });
         const gold = new MeshStandardMaterial({ color: 0xd8b04a, metalness: 0.9, roughness: 0.25 }), olive = new MeshStandardMaterial({ color: 0x5f7a3a, roughness: 0.7 });
         const add = (par, geo, m, at) => { const o = new Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
         const H = (v) => v.clone().sub(OXG.NECK);   // a point of the head's group (its pivot the neck's root)
         // the body: across, at each z - the back's height, the belly's, the half breadth
-        { const TOP = [[-1.75, 2.12], [-1.45, 2.38], [-0.9, 2.44], [0, 2.42], [0.6, 2.48], [1.0, 2.6], [1.35, 2.5], [1.65, 2.2]];
+        { const TOP = [[-1.75, 2.12], [-1.45, 2.4], [-1.2, 2.47], [-0.9, 2.43], [0, 2.41], [0.6, 2.5], [0.95, 2.66], [1.2, 2.66], [1.45, 2.48], [1.65, 2.2]];   // OX_LOOK_488: the hip bones' rise (-1.2), the withers (0.95 - 1.2)
           const BOT = [[-1.75, 1.95], [-1.45, 1.58], [-0.9, 1.32], [0, 1.2], [0.8, 1.14], [1.25, 1.26], [1.65, 1.66]];
           const WID = [[-1.75, 0.3], [-1.35, 0.5], [-0.6, 0.6], [0, 0.63], [0.7, 0.57], [1.2, 0.5], [1.65, 0.36]];
           const g = new SphereGeometry(1, 36, 24), p = g.attributes.position;
@@ -3592,6 +3611,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const HA = V3k(0, 2.12, 2.0), HB = V3k(0, 1.42, 2.42), hax = HB.clone().sub(HA).normalize();
         add(HG, blob(H(HA), H(HB), 0.25, 0.16, 0.25, 0.17, UPk, 0.65), hide);
         add(HG, new SphereGeometry(1, 16, 12).scale(0.17, 0.14, 0.15), dark, H(V3k(0, 1.41, 2.45)));
+        for (const sd of [1, -1]) { const ns = add(HG, new SphereGeometry(1, 10, 8).scale(0.035, 0.025, 0.02), new MeshStandardMaterial({ color: 0x120a06, roughness: 0.6 }), H(V3k(sd * 0.07, 1.43, 2.585))); ns.castShadow = false; }   // OX_LOOK_488: the nostrils
         for (const sd of [1, -1]) {
           add(HG, new SphereGeometry(0.04, 10, 8), dark, H(V3k(sd * 0.215, 1.94, 2.17)));                     // the eyes
           const ear = add(HG, new SphereGeometry(1, 12, 8).scale(0.16, 0.05, 0.085), hide, H(V3k(sd * 0.32, 2.03, 2.05))); ear.rotation.z = -sd * 0.35;
@@ -3612,7 +3632,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // (the upper bone thick with its muscle, narrowing to the knee; the knee as broad as the bones on both sides of it - no ball)
           const up = add(P, blob(V3k(0, 0.22, 0), V3k(0, -a - 0.05, 0), ru, 0.1, ru * 0.7, 0.092, V3k(0, 0, 1), 0.5, 18, 14, 2.4), hide);
           const kn = add(P, new SphereGeometry(1, 14, 10).scale(0.098, 0.1, 0.108), hide);
-          const lo = add(P, blob(V3k(0, 0.06, 0), V3k(0, -b - 0.02, 0), 0.094, 0.075, 0.086, 0.07, V3k(0, 0, 1), 0.6, 14, 10), hide);
+          const lo = add(P, blob(V3k(0, 0.06, 0), V3k(0, -b - 0.02, 0), 0.094, 0.075, 0.086, 0.07, V3k(0, 0, 1), 0.6, 14, 10), legHide);   // OX_LOOK_488: darker below the knee
           const hf = add(P, new CylinderGeometry(0.075, 0.098, OXG.HOOF + 0.01, 12).translate(0, (OXG.HOOF + 0.01) / 2, 0), dark);
           return { x, hy, z, a, b, up, kn, lo, hf, hip: V3k(x, hy, z), K: new Vector3(), F: new Vector3(), short: 0, gy: 0, lift: 0, foot: new Vector3() };
         });
@@ -3643,7 +3663,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             [[xT, zo], [xT + 2, zo - 0.7], [g - 1.5, 73.5]], oxTail(g, false))); }   // SOUTH_SMALL_430: the new tail
         return (this._p = [[g - 0.6, 98], [g - 0.6, 88], [g - 0.5, 83], [g + 0.2, 80.6], [g + 3, 79.1], [g + 8, 79], [xb - 10, 79], [xb - 3, 78.9], [xb, 79], [xb + 1.3, 78.4], [xb + 1.9, 77.1], [xb + 1.3, 75.8], [xb, 75.2], [xb - 10, 75.2], [g + 5, 75.2], [g + 1.4, 74.6], [g + 0.4, 73], [g - 0.2, 70], [g, 66], [g + 4, 59.5], [g + 14, 57], [(g + 14 + xe) / 2, 57], [xe, 55.5]]);
       } };
-      const oxGround = (x, z) => { const y = fnc2(SH.floorY) ? SH.floorY(x, 20.5, z) : -Infinity; return isFinite(y) ? y : hAt(x, z, 21); };
+      // OX_WARP_488 (the user, 8.12.2026 13:40 - two pictures: "למה הוא קופץ מעל השער?"; 13:46: "הוא קופץ ומדלג על כל השערים"): the floor under
+      // the ox where its point is SHOWN (58-warp.js floorYH), as the people's since WARP_FLOOR_487 - it was asked at the house's numbers, and
+      // since the courts' walls moved out (WARP_487) it walked in the air beside the beasts' ramp (the floor there 10, the ramp's 4.25) and
+      // leapt where its old floor met the shown one
+      const oxGround = (x, z) => { const y = fnc2(SH.floorYH) ? SH.floorYH(x, 20.5, z) : fnc2(SH.floorY) ? SH.floorY(x, 20.5, z) : -Infinity; return isFinite(y) ? y : hAt(x, z, 21); };
       const oxProf = (Pf, L) => {
         const N = Math.ceil(L), H1 = [], K2 = [];
         for (let i = 0; i <= N; i++) { const [x, z] = Pf(Math.min(L, i)); H1.push(oxGround(x, z)); }
@@ -3749,7 +3773,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const tb = oxTables(), S2 = oxS(t);
         o.G.visible = !!S2.w && t < T.end + 5; o.visible = o.G.visible;
         if (!o.G.visible) return;
-        const W2 = oxWay(tb, S2.w), Pr = W2.P, [cx, cz] = W2.pt(S2.s), yaw = W2.yaw(S2.s);
+        // OX_WARP_488: drawn where its point is SHOWN (WARP.h) - the ox is not one of the warp's units (it stood at the house's numbers,
+        // beside the moved ramp); its floor is the shown one too (oxGround)
+        const W2 = oxWay(tb, S2.w), Pr = W2.P, ptS = (s0) => { const q = W2.pt(s0); return typeof WARP !== "undefined" && WARP.h ? WARP.h(q[0], q[1]) : q; }, [cx, cz] = ptS(S2.s), yaw = W2.yaw(S2.s);
         const ti = Math.min(tb.PH.length - 1, Math.max(0, Math.floor(t * 120))), ph = tb.PH[ti] || 0, k = tb.AMP[ti] || 0;
         // the body: on the floor averaged under its fore and hind hooves, pitched with it, and as much lower as the slope asks (its legs stay
         // upright: on a slope the hips stand higher over the floor by 1/cos - so the body comes down by that, and by half the step's rise and
@@ -3794,13 +3820,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             gy = stp ? h0 + dh * (dh > 0 ? sm2(Math.min(1, u * 1.7)) : sm2(Math.max(0, (u - 0.4) / 0.6))) : Pr.hAtS(sh);
             lift = (OXG.LIFT * Math.min(1, A0 / 0.8) + (stp ? 0.25 * Math.abs(dh) : 0)) * Math.sin(Math.PI * u) * (stp ? 1 : Math.min(1, A0 / 0.3));
           }
-          let [px, pz] = W2.pt(sh), yw = W2.yaw(sh), wx = px + Math.cos(yw) * L.x, wz = pz - Math.sin(yw) * L.x;
+          let [px, pz] = ptS(sh), yw = W2.yaw(sh), wx = px + Math.cos(yw) * L.x, wz = pz - Math.sin(yw) * L.x;
           // where the leg cannot reach (the step's end on a change of slope), the hoof is drawn in toward under the hip along the floor
           const reach = (x, y, z) => o.P.worldToLocal(_ox.v.set(x, y + OXG.HOOF, z)).distanceTo(L.hip) <= L.a + L.b - 0.002;
           if (!reach(wx, gy + lift, wz)) {
             const s1 = S2.s + Lz; let lo = 0, hi = 1;
-            for (let it = 0; it < 7; it++) { const m = (lo + hi) / 2, s3 = sh + (s1 - sh) * m, [qx, qz] = W2.pt(s3), y3 = Pr.hAtS(s3 + Pr.off(s3)); if (reach(qx + Math.cos(yw) * L.x, y3 + lift, qz - Math.sin(yw) * L.x)) hi = m; else lo = m; }
-            sh = sh + (s1 - sh) * hi; sh += Pr.off(sh); [px, pz] = W2.pt(sh); wx = px + Math.cos(yw) * L.x; wz = pz - Math.sin(yw) * L.x; if (lift < 0.01 || !Pr.edges.length) gy = Pr.hAtS(sh);
+            for (let it = 0; it < 7; it++) { const m = (lo + hi) / 2, s3 = sh + (s1 - sh) * m, [qx, qz] = ptS(s3), y3 = Pr.hAtS(s3 + Pr.off(s3)); if (reach(qx + Math.cos(yw) * L.x, y3 + lift, qz - Math.sin(yw) * L.x)) hi = m; else lo = m; }
+            sh = sh + (s1 - sh) * hi; sh += Pr.off(sh); [px, pz] = ptS(sh); wx = px + Math.cos(yw) * L.x; wz = pz - Math.sin(yw) * L.x; if (lift < 0.01 || !Pr.edges.length) gy = Pr.hAtS(sh);
           }
           L.gy = gy; L.lift = lift; L.foot.set(wx, gy + lift, wz); L.sh = sh;
           // two bones from the hip to the fetlock over the hoof, the knee forward (the fore) or back (the hind's hock)
@@ -4073,9 +4099,17 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         };
         const bringer = KF ? kFig("worker", 0x7a5a2e, 3, "bikkurimBringer") : fig("worker", 0x7a5a2e, 1.4, "bikkurimBringer", 1);   // HANDS_K: the kit's figure, his arms moving
         const myBasket = basket(true); BG.add(myBasket);
-        const comps = [0x3e5a7a, 0x6a3e3e, 0x4a6a3e, 0x5a4a6a].map((c, i) => { const f = fig("worker", c, i === 3 ? 1.05 : 1.4, "bikkurimCompanion", i % 3); const b2 = basket(true);   /* the user's decision 123: "הגוזלות שעל גבי הסלים" (ג, ה) on every basket */ b2.position.set(-0.3, i === 3 ? 1.85 : 2.45, -0.05); b2.scale.setScalar(i === 3 ? 0.75 : 1); f.L.add(b2); return f; });
-        const flute = fig("worker", 0x2e4a5a, 1.4, "bikkurimFlute", 2);
-        { const pm = new Mesh(new CylinderGeometry(0.02, 0.028, 0.5, 8), new MeshStandardMaterial({ color: 0xc8b07a, roughness: 0.6 })); pm.rotation.x = 1.15; pm.position.set(0, 2.05, 0.32); flute.L.add(pm); }
+        // BIK_KIT_488 (the user, 8.12.2026 13:40, a picture: "למה האנשים פה לא נכנסו לקוד הלבוש והמראה של כל המודל?"): the companions, the
+        // piper, the officers and the craftsmen - the kit's figures too (the robe, the face, the hands, the kippah), as the bringer; until now
+        // the crowd's plain figures. A companion's right hand up to the basket on his shoulder; the piper's two hands on the pipe
+        const kPose = (F, sd, W, pose) => { if (F && F.arms && F.arms[sd]) armTo(F.arms[sd], W, null, pose || "grip", POLE_HOLD[sd]); };
+        const kOr = (kind, robe, s2, name, tone) => { if (!KF) return fig(kind, robe, s2, name, tone); const F = kFig(kind, robe, 4 + (tone || 0) * 3 + name.length, name); if (s2 && s2 < 1.3) F.G.scale.setScalar(s2 / 1.4); return F; };
+        const comps = [0x3e5a7a, 0x6a3e3e, 0x4a6a3e, 0x5a4a6a].map((c, i) => { const f = kOr("worker", c, i === 3 ? 1.05 : 1.4, "bikkurimCompanion", i % 3); const b2 = basket(true);   /* the user's decision 123: "הגוזלות שעל גבי הסלים" (ג, ה) on every basket */
+          if (f.arms) { b2.position.set(-0.36, 2.5, -0.06); kPose(f, -1, new Vector3(-0.42, 2.36, 0.16), "grip"); } else { b2.position.set(-0.3, i === 3 ? 1.85 : 2.45, -0.05); b2.scale.setScalar(i === 3 ? 0.75 : 1); }
+          f.L.add(b2); return f; });
+        const flute = kOr("worker", 0x2e4a5a, 1.4, "bikkurimFlute", 2);
+        { const pm = new Mesh(new CylinderGeometry(0.02, 0.028, 0.5, 8), new MeshStandardMaterial({ color: 0xc8b07a, roughness: 0.6 })); pm.rotation.x = 1.15; pm.position.set(0, flute.arms ? 2.62 : 2.05, flute.arms ? 0.3 : 0.32); flute.L.add(pm);
+          if (flute.arms) { kPose(flute, 1, new Vector3(0.05, 2.48, 0.42), "grip"); kPose(flute, -1, new Vector3(-0.05, 2.36, 0.5), "grip"); } }
         const priest = KF ? kFig("kohen", 0, 1, "bikkurimPriest") : fig("kohen", 0xf1ede2, 1.4, "bikkurimPriest", 1);   // HANDS_K
         // OX_B2 (the user's decision 123 a; Bikkurim 3:3, 50:28: "והשור הולך לפניהם, וקרניו מצופות זהב, ועטרת של זית בראשו"): an ox before them,
         // its horns overlaid with gold and a wreath of olive on its head; it goes before them up the ramp, to the gate. Its form - a model choice.
@@ -4088,9 +4122,22 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // BIK_PLUS_487 (378 ב, ד): the priest who takes the doves off the basket in the court (3:5); outside, at the ramp's foot, the officers who
         // go out to meet them and the craftsmen who stand before them and greet them (3:3) - their number, dress and places model choices
         const dovePr = KF ? kFig("kohen", 0, 2, "bikkurimDovePriest") : fig("kohen", 0xf1ede2, 1.4, "bikkurimDovePriest", 2);
-        const offs = [0x2c3a5c, 0x4a2a32, 0x30383a].map((c, i) => fig("worker", c, 1.4, "bikkurimOfficer", (i + 1) % 3));
-        const crafts = [0x6a5a3e, 0x5a6a4a, 0x7a4e36, 0x54585e].map((c, i) => fig("worker", c, 1.4, "bikkurimCraftsman", i % 3));
-        D = { bringer, myBasket, comps, flute, priest, lev, ox, dovePr, offs, crafts };
+        const offs = [0x2c3a5c, 0x4a2a32, 0x30383a].map((c, i) => kOr("worker", c, 1.4, "bikkurimOfficer", (i + 1) % 3));
+        const crafts = [0x6a5a3e, 0x5a6a4a, 0x7a4e36, 0x54585e].map((c, i) => kOr("worker", c, 1.4, "bikkurimCraftsman", i % 3));
+        // BIK_GREET_488 (the user, 8.12.2026 14:11: "אלו שמקבלים את פני המביאים צריך שיודגש שהם מקבלים פנים... אולי תעשה כתובית בדומה לזו
+        // של אופה החביתין"): a plate over each group, as the Tamid's figures' (55-tamid.js tagMat) - who they are and what they do
+        const greetTag = (text) => {
+          const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
+          c.font = font; const w = Math.ceil(c.measureText(text).width) + 36; cv.width = w; cv.height = fs + 26; c.font = font;
+          c.fillStyle = "rgba(42,32,22,0.84)"; const r = 14, h = cv.height;
+          c.beginPath(); c.moveTo(r, 0); c.lineTo(w - r, 0); c.quadraticCurveTo(w, 0, w, r); c.lineTo(w, h - r); c.quadraticCurveTo(w, h, w - r, h); c.lineTo(r, h); c.quadraticCurveTo(0, h, 0, h - r); c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.fill();
+          c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(text, w / 2, h / 2 + 2);
+          const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+          const sp = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.renderOrder = 45; sp.center.set(0.5, 0); sp.scale.set(0.62 * w / h, 0.62, 1); sp.visible = false; sp.userData.noPick = true; BG.add(sp);
+          return sp;
+        };
+        const tagOffs = greetTag("הפחות, הסגנים והגזברים — יוצאים לקראתם"), tagCrafts = greetTag("בעלי האומניות — ״אחינו... באתם לשלום״");
+        D = { bringer, myBasket, comps, flute, priest, lev, ox, dovePr, offs, crafts, tagOffs, tagCrafts };
         return D;
       };
       const wayNow = (t) => { const W = SW(); let cur = null; for (const w of W) if (t >= w[1] - 0.01) cur = w; return cur; };
@@ -4222,9 +4269,19 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           d.offs.forEach((F, i) => {
             if (!show) { F.G.visible = false; return; }
             const xs = -3.4 - i * 1.5, zE = RPb.zf + 1.0 + (i % 2) * 0.8, zS = RPb.zf - 26 - i * 1.6, u = sm2(clamp2((tt - 5.4 - i * 0.25) / 3.6, 0, 1)), z = lerp2(zS, zE, u);
-            standAt(F, xs, z, u < 1 ? 0 : Math.PI / 2, u > 0 && u < 1, t);
-            if (u >= 1) F.G.rotation.y = angLerp(0, yawTo(F, BR.G.position.x, BR.G.position.z), sm2(clamp2((tt - 9.2) / 0.6, 0, 1)));
+            standAt(F, xs, z, 0, u > 0 && u < 1, t);
+            // BIK_GREET_488: down the ramp toward them (their faces to them all the way), and at its foot turned to the bringer, a bow and
+            // the right hand out to him
+            F.G.rotation.y = u < 1 ? 0 : angLerp(0, yawTo(F, BR.G.position.x, BR.G.position.z), sm2(clamp2((tt - 9.0) / 0.5, 0, 1)));
+            const gr = tt > 9.2 && tt < 12 ? Math.sin(Math.PI * clamp2((tt - 9.2) / 2.8, 0, 1)) : 0;
+            if (F.L) F.L.rotation.x = 0.16 * gr;
+            if (F.arms) blendArm(F.arms[-1], gr, new Vector3(-0.2, 1.95, 0.62), null, POLE_HOLD[-1], "rest");
           });
+          {   // the plates: over the officers as they come down and stand; over the craftsmen as they greet
+            const T1 = d.tagOffs, T2 = d.tagCrafts, o0 = d.offs[1] && d.offs[1].G, c0 = d.crafts[1] && d.crafts[1].G;
+            T1.visible = show && tt > 5.6 && !!o0 && o0.visible; if (T1.visible) T1.position.set(o0.position.x, o0.position.y + 3.9, o0.position.z);
+            T2.visible = show && tt > 8.6 && !!c0 && c0.visible; if (T2.visible) T2.position.set(c0.position.x + 0.8, c0.position.y + 3.9, c0.position.z + 0.75);
+          }
           d.crafts.forEach((F, i) => {
             if (!show) { F.G.visible = false; return; }
             const x = 3.6 + (i % 2) * 1.6, z = RPb.zf + 2.6 + i * 1.5;
@@ -4366,8 +4423,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
                 : (() => { const { ex, rf } = BKW.geo(), { xT, xf } = rf;   // BIKKURIM_WAY_420: the soreg's opening, along the chel, the ramp's foot, up the ramp
                   const d = ex > xf ? -1 : 1;   // DALK_TYT_440: ahead of him - west when the Delek is east of the foot
                   return [[T.ezn0, [ex + d * 12, 14, 112], [ex, 3, 88]], [T.ezn0 + 1.5, [ex + d * 22, 16, 104], [ex + d * 6, 3, 80]], [T.ezn0 + 5, [xf - d * 2, 18, 104], [xf - d * 8, 3, 79]], [T.ezn0 + 9, [xf + 12, 22, 104], [xf + 4, 4, 77]], [T.ezn0 + 13, [xf + 34, 24, 104], [xf + 30, 9, 76]], [T.ezn1 - 4, [xT + 4, 26, 102], [xT - 4, 13, 75]]]; })()),
-              [T.ezn1 - 2, [g + 18, 26, 102], [g + 5, 12, 75]], [T.ezn1, [g + 14, 24, 96], [g + 2, 14, 72]], [T.steps1, [g + 12, 24, 92], [g + 1.3, 15, 68]], [T.nik, [x0 - 25, 46, 106], [x0, 17, 63]],
-              [T.nik + 2.6, [bx(0.3) - 8, 46, 104], [bx(0.3), 17, 61]], [T.nik + 5.2, [bx(0.62) - 8, 46, 104], [bx(0.62), 17, 60]]].concat((() => {   // BIK_PLUS_487: then to where the doves are taken (378 ד)
+              [T.ezn1 - 2, [g + 18, 26, 102], [g + 5, 12, 75]], [T.ezn1, [g + 14, 24, 96], [g + 2, 14, 72]],
+              // BIK_IN_488 (the user, 8.12.2026 13:46, a recording: "צריך טיפול של המבט אחרי הכניסה לעזרה, המבט עצמו לא נכנס"): the eye goes in
+              // after them - behind them at the gate's mouth, through the gate at a man's height, and into the court along the south lane,
+              // a little above them (until now it stayed outside, high over the south wall, and the gate's building stood between)
+              [T.steps1 - 0.6, [g + 6, 21, 80], [g + 1.3, 16.5, 70]], [T.steps1 + 0.6, [g + 1.3, 18.9, 74.6], [g + 1.3, 17.2, 64]],
+              [T.nik - 0.2, [g + 1.3, 19.4, 68.4], [g + 3.6, 17.2, 59.5]], [T.nik + 1.0, [x0 - 3.2, 21.2, 63.6], [x0 + 3.6, 17, 59]],
+              [T.nik + 2.6, [bx(0.3) - 4.5, 21.4, 64], [bx(0.3) + 2.5, 17, 59.6]], [T.nik + 5.2, [bx(0.62) - 4.5, 21.6, 64], [bx(0.62) + 2.5, 17, 59]]].concat((() => {   // BIK_PLUS_487: then to where the doves are taken (378 ד)
                 const W2 = wayNow(T.dove), q = W2 ? at2(W2[0], clamp2((T.dove - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [38.3, 45, Math.PI], y = hAt(q[0], q[1], 30);
                 const E = [q[0] + 4.2, y + 3.6, q[1] + 4.8], L = [q[0] + 0.2, y + 2.1, q[1] + 0.3];   // (nearer: the doves were too small to see)
                 return [[T.dove - 0.5, E, L], [T.dove + 1.7, E, L]]; })()); })(),
@@ -4455,7 +4517,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const wk = () => (SH.demoStops || []).find((q2) => q2.id === "walk");
       (SH.demoStops || (SH.demoStops = [])).push({ id: "bikkurimDemo", running: () => BK.run, stop, pause: () => { const w = wk(); if (w) w.pause(); }, resume: () => { const w = wk(); if (w) w.resume(); }, paused: () => { const w = wk(); return !!(w && w.paused()); }, restart: () => { stop(); start(); } });
       // CHIP_KEEPS_DEMO_T: setReading while it runs - on from the same second, at most from the reading (until now: from the start)
-      SH.bikkurim = { start, stop, at: (t) => { build(); T = mkT(BK.reading); prime(); BK.pre = t < 0 ? BIK_PRE : 0; BG.visible = true; apply(t); },
+      SH.bikkurim = { start, stop, at: (t) => { build(); T = mkT(BK.reading); prime(); BK.pre = t < 0 ? BIK_PRE : 0; BG.visible = true; apply(t); }, get T() { return T; }, from: (t) => startFrom(t),   // (from: the checks' way to run it from a moment)
         // BIK_PLUS_487 (378 ו): "העשירים מביאים בכוריהם בקלתות של כסף ושל זהב, והעניים... בסלי נצרים של ערבה קלופה" - the switch (sh104); while it runs, from the end's moment
         get wealth() { return BK.wealth; }, setWealth: (m) => { const w = m === "rich" ? "rich" : "poor"; if (w === BK.wealth) return w; BK.wealth = w; if (BK.run && BK.focus) { focus(BK.focus.part); } else if (BK.run) { const Wk = SH.walk, now = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0) - (BK.pre || 0); stop(); startFrom(Math.max(0, Math.min(now, T.epi - 1.5))); } return w; }, keys, get reading() { return BK.reading; }, get off() { return BK.run ? BK.off || 0 : 0; }, get _k() { return { D, T, OXW, SW, KH: KF ? kHold() : null, kHoldOf, LIP, wallR }; }, get wave() { return KW.way; }, setWave: (m) => { const was = KW.way, r = setWave(m); if (BK.run && BK.focus && was !== r) focus(BK.focus.part); return r; }, focus,   /* HANDS_K: for the checks */ setReading: (r) => { BK.reading = r === "rj" ? "rj" : "tk"; if (BK.run && BK.focus) { focus(BK.focus.part); } else if (BK.run) { const Wk = SH.walk, now = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0) - (BK.pre || 0); stop(); startFrom(Math.max(0, Math.min(now, T.read0))); } return BK.reading; }, get on() { return BK.run; } };
     }

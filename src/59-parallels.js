@@ -505,7 +505,9 @@
     // engine of 50-heichal.js (ctx.shared.walk); the eye 3.2 over the floor. The way and the pace - model choices; the order is the
     // Mishnah's, said in the Second Temple's days (the card says so).
     {
-      const EY = 3.2, Y = LV2.HAR + EY;
+      // PILGRIM_FIG_488 (the user, 8.12.2026 13:48: "תוסיף אדם שעולה לרגל (כרעיון של מצב הליכה)"): a pilgrim walks before the eye (90-entry.js
+      // ctx.shared.demoWalker), and the eye goes over his head - 4.6 over the floor (3.2 until now), as walk mode's eye behind its walker
+      const EY = 4.6, Y = LV2.HAR + EY;
       const KEYS = [
         // RAMP13_420 (the user's "ג"): up the king's winding ascent (60-palace.js) - from the king's court's gate west along its lower run, round
         // its landing, east along its upper run to the landing at the gate, and in
@@ -528,6 +530,7 @@
       const PW = { run: false, saved: null };
       const finish = () => {
         PW.run = false;
+        if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false);   // PILGRIM_FIG_488
         const sv = PW.saved;
         if (sv && sv.lg) sv.lg.visible = sv.labels;
         if (sv && sv.view && ctx.shared.viewLimits) ctx.shared.viewLimits.set(sv.view);
@@ -544,6 +547,7 @@
         if (ctx.shared.fadeState) ctx.shared.fadeState.on = false;   // at a man's eye nothing is see-through: the gates he walks through stay whole
         if (ctx.shared.viewLimits) for (const k of KEYS) { ctx.shared.viewLimits.include(k[1]); ctx.shared.viewLimits.include(k[2]); }
         PW.run = true;
+        if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { ahead: 3.8 });   // PILGRIM_FIG_488
         Wk.run(KEYS, CAPS, finish);
         return true;
       };

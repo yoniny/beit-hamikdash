@@ -360,6 +360,11 @@
         [T.win, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])], [T.walk - 0.5, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])],
         [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([40, 30, -26]), P([26, 19, -11])],
         [T.marble - 1, P([10, 26, -15]), P([4, 23.5, -8])], [T.lift + 1, P([10, 26, -15]), P([4, 23.5, -8])],
+        // LECHEM_GATE_488 (the user, 8.12.2026 13:25, a recording: "נתקע בקיר" - from the marble table into the house the eye went through
+        // the house's front wall north of the great gate): onto the gate's line in the ulam, in through the gate (|z| < 4.4, x 1.7 .. -6.5)
+        // at a man's eye, after the bearers, and then to the table
+        [T.inh - 0.6, P([8.5, LV.HEI + 3.6, -0.8]), P([-6, LV.HEI + 2.6, -2.2])], [T.inh + 2.2, P([-3.5, LV.HEI + 3.5, -0.9]), P([-18, LV.HEI + 2.4, -4])],
+        [T.inh + 5.5, P([-14, LV.HEI + 3.8, -1.6]), P([tx, ty, tz])],
         [T.at - 3, P([tx + 7, ty + 3.2, tz + 4]), P([tx, ty, tz])], [T.spx1 + 1, P([tx + 6, ty + 3, tz + 1.5]), P([tx, ty - 0.3, tz])],
         [T.out + 4, P([12, 26, 15]), P([4, 23.5, 8])], [T.gold1 + 0.5, P([12, 26, 15]), P([4, 23.5, 8])],
         // the musaf's priest followed up the ramp (the eye beside him and behind, its look on him), then the frankincense on the fire

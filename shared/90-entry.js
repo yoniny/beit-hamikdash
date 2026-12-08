@@ -748,31 +748,33 @@
     if (sl < len * 0.15 || wall(sx, sz, sl)) return;
     d.set(sx, 0, sz);
   }
-  // MESIBAH_WALK_488 (the user, 8.12.2026: "431. תקן מסיבה" - walk mode could not go up the winding stair to the Parvah's roof: the eye
-  // stuck at its foot, or walked off it): on a winding stair (ctx.shared.walkSpirals - its centre, its floors, the steps' middle radius) the
-  // step walked is laid along the stair - up when the view looks up it, down when it looks down - at a stair's pace, the eye drawn to the
-  // steps' middle, and the view turns with the stair. Off its first and last steps one walks freely (onto the landing, off the foot).
-  // d is changed in place; the angle turned (radians about the up axis), or 0 if no stair is under the eye
-  function ent_walkSpiral(p, d, dt) {
+  // MESIBAH_WALK_488 (the user, 8.12.2026: "431. תקן מסיבה" - walk mode could not go up the winding stair to the Parvah's roof: the
+  // walker stuck at its foot, or walked off it): on a winding stair (ctx.shared.walkSpirals - its centre, its floors, the steps' middle
+  // radius) the walker's step is laid along the stair - up or down - at a stair's pace, drawn to the steps' middle, and he turns with
+  // the stair. Which way: as he walks along it; when he walks across it (onto its first step from the side, or onto its last from the
+  // landing) - up from below, down from above. Off its first and last steps he walks freely (onto the landing, off the foot).
+  // (x, z, fy) - the walker's feet; d (his step, changed in place); dtMs. Returns his heading along the stair (yaw), or NaN
+  function ent_walkSpiral(x, z, fy, d, dtMs) {
     const L = ctx.shared.walkSpirals;
-    if (!L || !L.length) return 0;
-    const fy = Number.isFinite(cam_wf.fy) ? cam_wf.fy : p.y - ent_wm.eye;
+    if (!L || !L.length) return NaN;
+    let out = NaN;
     for (const S of L) {
       if (!S.cS) { const w = ctx.shared.warpP, c = typeof w === "function" ? w([S.x, S.y0, S.z]) : [S.x, S.y0, S.z]; S.cS = [c[0], c[2]]; }   // (the house moved its walls after it was built)
-      const rx = p.x - S.cS[0], rz = p.z - S.cS[1], r = Math.hypot(rx, rz);
-      if (r > S.r1 || fy < S.y0 + 0.2 || fy > S.y1 - 0.1) continue;
+      const rx = x - S.cS[0], rz = z - S.cS[1], r = Math.hypot(rx, rz);
+      if (r > S.r1 || !(fy >= S.y0 + 0.2) || fy > S.y1 - 0.1) { S.dir = 0; continue; }
+      if (!S.dir) S.dir = fy < (S.y0 + S.y1) / 2 ? 1 : -1;
       const a = Math.atan2(-rz, rx), tx = -Math.sin(a), tz = -Math.cos(a);   // a step at angle a points (cos a, -sin a); up the stair is (tx, tz)
-      let s = d.x * tx + d.z * tz;
-      const cap = S.v * dt / 1000;
-      if (Math.abs(s) > cap) s = Math.sign(s) * cap;
-      const pull = (S.rm - r) * Math.min(1, dt / 120) / Math.max(r, 1e-3);
+      const dl = Math.hypot(d.x, d.z);
+      if (!(dl > 1e-9)) return NaN;
+      const s0 = (d.x * tx + d.z * tz) / dl;
+      if (Math.abs(s0) >= 0.3) S.dir = s0 > 0 ? 1 : -1;
+      const s = S.dir * Math.min(dl, S.v * dtMs / 1000);
+      const pull = (S.rm - r) * Math.min(1, dtMs / 120) / Math.max(r, 1e-3);
       d.set(tx * s + rx * pull, 0, tz * s + rz * pull);
-      let da = Math.atan2(-(rz + d.z), rx + d.x) - a;
-      while (da > Math.PI) da -= 2 * Math.PI;
-      while (da < -Math.PI) da += 2 * Math.PI;
-      return da || 1e-9;
+      out = Math.atan2(S.dir * tx, S.dir * tz);
+      break;
     }
-    return 0;
+    return out;
   }
   function ent_walkStep() {
     const W = ent_walk, now = performance.now(), dt = Math.min(50, ent_view.dt);
@@ -804,11 +806,9 @@
     // rule cam_walkFloor climbs by) - two level rays along the step, at 1.3 over the floor and at the eye's height, a body's width (a third
     // of an amah) beyond the step. A wall turns the step along it (one walks along a wall), and stops it if the way along is barred too.
     // A step of a stair (half an amah) and a ramp are climbed as before; the figures are not in the list (noPick).
-    const spin = ent_wm.on ? ent_walkSpiral(p, d, dt) : 0;   // MESIBAH_WALK_488
     if (ent_wm.on) ent_walkWall(p, d);
     p.add(d);
     q.add(d);
-    if (spin) { const v = W.spv || (W.spv = new Vector3()); v.copy(q).sub(p).applyAxisAngle(W.up || (W.up = new Vector3(0, 1, 0)), spin); q.copy(p).add(v); }
     if (ent_wm.on) cam_walkFloor(dt);   // CAM_219 (4)
     cam_decideSoon(400);
   }
@@ -989,6 +989,48 @@
   function ent_walkOpen(x, y, z) {
     const top = cam_floorY({ x, y: y + 60, z }, ent_solids(true));
     return !(Number.isFinite(top) && top > y + 0.3) && !ent_roofed(new Vector3(x, y + ent_wm.eye, z));
+  }
+  // PILGRIM_FIG_488 (the user, 8.12.2026 13:48: "עולה רגל תוסיף אדם שעולה לרגל (כרעיון של מצב הליכה)"): a pilgrim before the eye of the
+  // pilgrim's walk, in both houses - the people kit's figure (an Israelite in a brown robe), his feet on the floor ahead of the eye
+  // along its look, his face the way the eye goes, a little sway as he walks; the walk's eye stands over his head (the keys, the
+  // modules). ctx.shared.demoWalker.set(on, { ahead }) - the module turns him on with its walk and off at its end
+  var ent_pw = { on: false, g: null, ahead: 3.6, fy: NaN, last: null, walked: 0, rayAt: -1e9 };
+  function ent_pwFig() {
+    if (ent_pw.g) return ent_pw.g;
+    const g = new Group(); g.name = "tm-pilgrim"; g.visible = false;
+    try { if (typeof tm_people === "function") tm_people(ctx).crowd(g, [[0, 0, 0]], { y: 0, s: 1.45, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 1, exact: true, name: "tm-pilgrim-man" }); } catch (_) {}
+    if (!g.children.length) {   // (without the kit: a plain robe and a head)
+      const m = new MeshStandardMaterial({ color: 0x6e5034, roughness: 0.9 }), sk = new MeshStandardMaterial({ color: 0xc89b7b, roughness: 0.8 });
+      const b = new Mesh(new LatheGeometry([[0.01, 0], [0.58, 0], [0.5, 0.6], [0.42, 1.6], [0.4, 2.3], [0.28, 2.6], [0.01, 2.62]].map(([r, y]) => new Vector2(r, y)), 18), m); g.add(b);
+      const h = new Mesh(new SphereGeometry(0.26, 14, 10), sk); h.position.y = 2.9; g.add(h);
+    }
+    g.userData.noPickTree = true; g.traverse((o) => { o.userData.noPick = true; });
+    scene.add(g); ent_pw.g = g;
+    return g;
+  }
+  function ent_pwStep() {
+    const g = ent_pwFig(), p = camera.position, q = controls.target;
+    let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz);
+    if (!(L > 1e-6)) return;
+    dx /= L; dz /= L;
+    const x = p.x + dx * ent_pw.ahead, z = p.z + dz * ent_pw.ahead, now = performance.now();
+    if (now - ent_pw.rayAt > 60 || !Number.isFinite(ent_pw.fy)) {
+      ent_pw.rayAt = now;
+      const y = cam_floorY({ x, y: p.y + 0.5, z }, ent_solids("floor"));
+      if (Number.isFinite(y) && y > p.y - 12) ent_pw.fy = Number.isFinite(ent_pw.fy) ? ent_pw.fy + (y - ent_pw.fy) * 0.5 : y;
+      else if (!Number.isFinite(ent_pw.fy)) ent_pw.fy = p.y - 4.6;
+    }
+    const last = ent_pw.last || (ent_pw.last = [x, z]), moved = Math.hypot(x - last[0], z - last[1]);
+    last[0] = x; last[1] = z; ent_pw.walked += moved;
+    g.position.set(x, ent_pw.fy + Math.abs(Math.sin(ent_pw.walked * 2.6)) * 0.03, z);
+    g.rotation.y = Math.atan2(dx, dz);
+    g.rotation.z = moved > 1e-4 ? Math.sin(ent_pw.walked * 2.6) * 0.035 : 0;
+    g.visible = true;
+  }
+  function ent_pwSet(on, o) {
+    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.last = null;
+    if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
+    if (!on && ent_pw.g) ent_pw.g.visible = false;
   }
   function ent_walkerFig() {   // a man in a plain robe and a head covering, facing +z; his eye at ent_wm.eye; noPick - no ray, no click
     if (ent_wm.fig) return ent_wm.fig;
@@ -1633,7 +1675,10 @@
       const L = d.length();
       if (L > 1e-6) {
         const ux = d.x / L, uz = d.z / L, want = pace * dt;   // WALK_CLIMB_472: the way he presses, before the walls turn it
-        moved = ent_walkerMove(d.multiplyScalar(want / L));
+        d.multiplyScalar(want / L);
+        const hd = ent_walkSpiral(W.x, W.z, W.fy, d, dt * 1000);   // MESIBAH_WALK_488: on a winding stair, along it
+        moved = ent_walkerMove(d);
+        if (Number.isFinite(hd)) { let dy = hd - W.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; W.yaw += dy * (1 - Math.exp(-dt * 1000 / 160)); }
         if (moved < want * 0.2) {   // held against a face
           W.pushT = (W.pushT || 0) + dt * 1000;
           if (W.pushT >= 330 && (ent_walkerClimb(ux, uz) || ent_walkerHop(ux, uz))) { W.pushT = 0; moved = 0.45; }   // WALK_HOP_212: no ledge to climb - a small object is hopped over
@@ -2616,6 +2661,7 @@
   ctx.shared.batch = { stats: () => ent_batch.stats(), off: () => ent_batch.off(), list: () => ent_batch.B.batches.map((b) => b.mesh), undoAt: (i) => ent_batch.undo(ent_batch.B.batches[i]) };   // BATCH_R15 (list, undoAt - for the tests)
   if (ctx.shared.walkMode) ctx.shared.walkMode.nudge = ent_walkNudge;   // WALK_FLOOR_A2 (4): 70-ui.js zoomBy, in walk mode
   if (ctx.shared.walkMode) ctx.shared.walkMode.turnPulse = ent_walkTurnPulse;   // TURN_DIR_NZR: 70-ui.js orbitBy, in walk mode
+  ctx.shared.demoWalker = { set: ent_pwSet, get on() { return ent_pw.on; } };   // PILGRIM_FIG_488: the pilgrim's walk (both houses)
   // ZOOM_EASE_NZR: 70-ui.js zoomHold (the + / − buttons and keys) and zoomBy; held - for the tests
   ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
@@ -4250,6 +4296,14 @@
     }
     return now - I.last > 2000 ? 2 : 1;
   }
+  // REPORT_TYPE_488 (a report of 8.12.2026 through the Otzaria library: "הכתיבה בדיווח איטית וזה כותב כל אות 2 שניות"): while a text
+  // field of the interface has the focus - the report's form, the search - the model is drawn once a second. Every key woke the full
+  // rate (IDLE_THROTTLE_441, the keydown above), and on a weak machine a frame of a large view took the time of a letter
+  // (only while the keys come: 2.5 seconds after the last, the full rate again - a flight after a search's pick is drawn whole)
+  var ent_typeT = -1e9, ent_typeKey = -1e9;
+  function ent_typeField(a) { if (!a) return false; const tg = a.tagName; return tg === "TEXTAREA" || (tg === "INPUT" && /^(text|search|email|)$/i.test(a.type || "")) || !!a.isContentEditable; }
+  try { window.addEventListener("keydown", (e) => { if (ent_typeField(e.target)) ent_typeKey = performance.now(); }, { capture: true, passive: true }); } catch (_) {}
+  function ent_typing() { return performance.now() - ent_typeKey < 2500 && ent_typeField(document.activeElement); }
   renderer.setAnimationLoop((tRaf) => {
     // SKIP_FLY_441: the loop's moments in the plugin's own clock (tm_clock, 00-lib.js) - the clock the flights, the demonstrations and the
     // camera's decisions are set by (performance.now() inside the plugin). The browser's frame time (tRaf) is the real clock, which a
@@ -4257,6 +4311,7 @@
     // below 0), and at another speed it ran at the wrong pace
     const t = performance.now();
     if (ent_load.loading || !ent_isVisible()) return;   // nothing is drawn behind the loading overlay or by a hidden house/tab
+    if (ent_typing()) { if (t - ent_typeT < 1000) return; ent_typeT = t; }   // REPORT_TYPE_488
     if (ent_idleStride() > 1 && (++ent_idle.n & 1)) { ent_idle.skipped++; return; }   // IDLE_THROTTLE_441
     if (flyAnim) {
       // DEMO_PAUSE_FLY_420 (the scan of 4.2.0: the doors' demonstration paused while its camera was flying - the flight went on to its end):
@@ -4296,6 +4351,7 @@
     }
     guardCamera();
     }
+    if (ent_pw.on) { try { ent_pwStep(); } catch (_) {} }   // PILGRIM_FIG_488
     try { tm_waterTick(t, scene); } catch (_) {}   // WATER_420
     for (const fn of ctx.animated) {
       try {

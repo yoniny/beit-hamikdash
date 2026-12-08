@@ -23,6 +23,33 @@
   // MODEL CHOICES (380, approved): about 60 in a group and a lamb to each ten (an illustration, not a number); four rows of priests, two of
   // silver and two of gold, from the place of slaughter to the altar's northern base; the slaughter, the hanging and the flaying shown at a
   // few companies only; the hours of the stages; where the companies stand, the Levites, the hooks used, the bowl of the parts.
+  // ===== 4.8.8 (the user, 8.12.2026 13:27, 449: "המזרקים לא באמת עוברים בידים של הכהנים והדם לא נזרק אלא עף באויר מעצמו. אשמח שתטפל
+  // בזה עד הסוף"; 13:38, 450-454): PESACH_PASS_488 - the bowl goes truly from hand to hand. Each priest holds one bowl; the head of the row
+  // receives the blood (he turns to the slain lamb and holds his bowl to it); then each two neighbours turn to each other: the one nearer
+  // the altar holds his empty bowl in his right hand, takes the full one from his fellow's two hands with his left, and then gives him the
+  // empty ("ומקבל את המלא ומחזיר את הריקן" - the full first); the last turns to the altar, lifts the bowl and throws with his arms - the
+  // blood leaves the bowl at the throw and flies to the altar's wall over the yesod and runs down onto it (or, in the pouring, he steps to
+  // the yesod, brings the bowl over it to the wall and pours). Each row all silver or all gold - "לא היו מעורבין" (5:5; the Bartenura:
+  // "דהכי שפיר טפי"); the bowls pointed beneath (shared/frag/mizrak.js - the Bartenura: "ותחתיהם חדים"). PESACH_HANG_488 (450): the lamb
+  // hung on a hook of the low pillars - the Bartenura (5:9): "ובעמודים - שהיו קבועין בבית המטבחיים בעזרה עמודים קטנים נקראים ננסים" - by
+  // its hind legs' hocks, head down (Tamid 4:2: "לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו"; the Bartenura on 5:9: "ותולה
+  // אותו בגידי ארכובותיו"), and flayed from above downward ("היה מפשיט ויורד עד שהוא מגיע לחזה", Tamid 4:2): the fleece goes and the
+  // flesh shows beneath it. PESACH_STICK_488 (452): the stick on two shoulders, the lamb hung from it and flayed (on Shabbat too - the
+  // Bartenura on 5:9: "ואין הלכה כרבי אליעזר, שמותר לטלטל אותן המקלות, דאין שבות במקדש"). PESACH_OUT_488 (454): each company goes out
+  // with its lamb in its skin on a man's back - Pesachim 65b (106:2008): "תנא: כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו. אמר רב
+  // עיליש: טייעות". PESACH_SLOW_488 (451: "הכל מורץ מדי שם תאט את זה"): the whole demonstration slower, each stage seen.
+  // PESACH_ROAST_488 (460: "תראה גם את הצליה של הקרבן - זהירות! צריך דיוק ממש!"; 464: "א: מתג ב: מאושר ג: השפוד צריך להיות לאורך
+  // התנור לא ע"י קורה אלא כמין ווים שתופסים אותו בתוך (!) התנור"): THE ROASTING - after the washing (on Shabbat after dark), outside the
+  // mount by the foot of the Chulda gates' way (the place approved, 464 ב). Pesachim 7:1 (53:56): "כיצד צולין את הפסח, מביאין שפוד של
+  // רמון, תוחבו מתוך פיו עד בית נקובתו, ונותן את כרעיו ואת בני מעיו לתוכו, דברי רבי יוסי הגלילי. רבי עקיבא אומר, כמין בשול הוא זה, אלא
+  // תולין חוצה לו" - the switch (sh107; 464 א); the Bartenura (589:318, 320): "ולא שאר עצים, דמפקי מיא... ובשפוד של מתכת לא"; "תוחבן
+  // בשפוד למעלה מפיו של טלה. והלכה כרבי עקיבא" - the lamb hangs its mouth up, the legs and the entrails on the spit above its mouth; the
+  // Rambam (Korban Pesach 8:10, 350:105): "תוחבו מתוך פיו עד בית נקובתו בשפוד של עץ ותולהו לתוך התנור והאש למטה ותולה כרעיו ובני מעיו
+  // בתנור חוצה לו... ושפוד של רמון היו בוררין לצליתו כדי שלא יזרק את מימיו ויבשלהו"; 7:2: "נגע בחרסו של תנור, יקלוף את מקומו" (the
+  // Rambam 8:11 "מפני שהוא צלי החרס") - the lamb in the oven's middle, far from its sides; whole (the Rambam 10:11). The spit along the
+  // oven, held by hooks inside it (464 ג). MODEL CHOICES: the oven's form and size, the hooks, the fire, the place, the men, the colours.
+  // MODEL CHOICES (4.8.8): ten priests in a row, 2.1 amot apart; which hand holds which bowl; how they turn and lean; the hook's height
+  // (the middle of three); the owner who carries, hangs and flays; when each stage comes and what the eye watches.
   async function buildPesach(ctx2) {
     const { M: M2, LV } = ctx2;
     const SH = ctx2.shared;
@@ -31,6 +58,7 @@
     // ---- the two switches (399, 405): read by the demonstration whenever it runs
     SH.pesachDay = SH.pesachDay || { mode: "chol", set(m) { this.mode = m === "shabbat" ? "shabbat" : "chol"; return this.mode; } };
     SH.pesachBlood = SH.pesachBlood || { mode: "zerika", set(m) { this.mode = m === "shefika" ? "shefika" : "zerika"; return this.mode; } };
+    SH.pesachRoast = SH.pesachRoast || { mode: "akiva", set(m) { this.mode = m === "yossi" ? "yossi" : "akiva"; return this.mode; } };   // PESACH_ROAST_488 (464 א)
     const G = new Group();
     G.name = "pesachDemo";
     G.visible = false;
@@ -38,6 +66,8 @@
     ctx2.root.add(G);
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u;
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));
+    const seg = (u, a, b) => clamp((u - a) / Math.max(1e-6, b - a), 0, 1);   // the share of u between a and b
+    const lerpA = (a, b, u) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * u; };
     // ---- the floor under a point of the house's numbers, as shown (WARP_FLOOR_487), not this demonstration
     const ray = new Raycaster(), RDN = new Vector3(0, -1, 0), FLC = new Map();
     const floorAt = (x, z, from) => {
@@ -62,7 +92,14 @@
     };
     const F = LV.KOH;   // the priests' court's floor (16)
     const fl = (x, z) => { const y = floorAt(x, z, 30); return y == null ? F : y; };
-    // ---- the kit's priests (as the showbread's, 57-lechem.js): the robe, the face, hand.js's hands, the arms solved to the hands' places
+    // PESACH_PASS_488: the benches' rows lift whatever stands over them where it is drawn (58-warp.js BENCH_FEET_487) - a priest on a row
+    // and the bowl in his hand over the channel beside it would part; the bowl is set by its holder's lift, not its own
+    const liftH = (x, z) => {
+      const B = SH.benches; if (!B || !B.on || typeof B.liftAt !== "function") return 0;
+      const w = typeof SH.warpP === "function" ? SH.warpP([x, F, z]) : [x, F, z];
+      return B.liftAt(w[0], w[2], F) || 0;
+    };
+    // ---- the kit's figures (as the showbread's, 57-lechem.js): the robe, the face, hand.js's hands, the arms solved to the hands' places
     const KK = SH.priestKit;
     if (!KK || !KK.handWr) { console.warn("[pesach] no priest kit"); return; }
     const KF = (() => {
@@ -71,7 +108,10 @@
         upG: sc(mergeGeometries([W1(KK.sph(0.07, 0.07, 0.07, 14, 10)), W1(KK.at(new CylinderGeometry(0.07, 0.058, KK.UP, 14), 0, -KK.UP / 2, 0)), W1(KK.at(KK.sph(0.058, 0.058, 0.058, 12, 8), 0, -KK.UP, 0))]), FS),
         foG: sc(W1(KK.at(new CylinderGeometry(0.056, 0.046, KK.FORE, 14), 0, -KK.FORE / 2, 0)), FS),
         footG: { 1: sc(KK.footGeo(1).translate(-0.1, 0, 0), FS), "-1": sc(KK.footGeo(-1).translate(0.1, 0, 0), FS) },
-        neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0) };
+        neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0),
+        // the Israelite's kippah (as the bikkurim's, 57-add208.js HANDS_K)
+        kipG: (() => { try { return W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.99), -0.14), 0, KK.HEAD_Y + 0.002, -0.004)); } catch (_) { return null; } })(),
+        kipM: new MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.9 }) };
     })();
     const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _w = new Vector3(), _v = new Vector3();
     const arm = (lean, sd, m) => {
@@ -103,23 +143,42 @@
       return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
     };
     const Q_UP = { 1: handQ(1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)), "-1": handQ(-1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)) };   // palms up, fingers forward
-    const kohen = (n, name) => {
+    // PESACH_PASS_488: the palms up and turned in a little - the two hands hold the pointed bowl between them, under its sides
+    const Q_CUP = { 1: handQ(1, new Vector3(0, 0.12, 1), new Vector3(-0.6, 1, 0)), "-1": handQ(-1, new Vector3(0, 0.12, 1), new Vector3(0.6, 1, 0)) };
+    // the palms forward and down a little (flaying: the hands on the hanging lamb)
+    const Q_WORK = { 1: handQ(1, new Vector3(0, -0.3, 1), new Vector3(-0.3, 0, 1)), "-1": handQ(-1, new Vector3(0, -0.3, 1), new Vector3(0.3, 0, 1)) };
+    // a figure of the kit: a priest (robe null - his garments, the head's tefillin) or an Israelite in his robe's colour, with a kippah
+    const kohen = (n, name, robe) => {
       const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || "";
       const add = (par, geo, m) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
-      add(S, KK.gRobeBody, KK.mRobe);
+      const priest = robe == null, robeM = priest ? KK.mRobe : new MeshStandardMaterial({ color: robe, vertexColors: true, roughness: 0.92 });
+      add(S, KK.gRobeBody, robeM);
       add(S, KF.neckG, KK.mSkin);
       const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
       hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
-      add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg);
+      if (priest) { add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
+      else if (KF.kipG) add(S, KF.kipG, KF.kipM);
       const fl2 = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl2.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
-      const K = { G: g, L: lean, arms: { 1: arm(lean, 1, KK.mRobe), "-1": arm(lean, -1, KK.mRobe) }, hold: null };
+      const K = { G: g, L: lean, arms: { 1: arm(lean, 1, robeM), "-1": arm(lean, -1, robeM) }, hold: null, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 } };
       for (const sd of [1, -1]) armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]);
       return K;
     };
     // the hands: hanging, or palms up before him (a bowl in them)
     const handsRest = (K) => { if (K.hold === "rest") return; K.hold = "rest"; for (const sd of [1, -1]) armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]); };
     const handsBowl = (K, y, d, w) => { const key = "b" + y.toFixed(2) + d.toFixed(2); if (K.hold === key) return; K.hold = key; for (const sd of [1, -1]) armTo(K.arms[sd], new Vector3(sd * (w || 0.16), y, d), Q_UP[sd], "flat", POLE_HOLD[sd]); };
-    const putK = (K, x, z, yaw, walking, t) => { const y = fl(x, z); K.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.03 : 0), z); K.G.rotation.y = yaw; K.G.visible = true; };
+    const putK = (K, x, z, yaw, walking, t) => { const y = fl(x, z); K.st = { x, y, z, yaw, lean: 0 }; K.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.03 : 0), z); K.G.rotation.y = yaw; K.L.rotation.x = 0; K.G.visible = true; };
+    // PESACH_PASS_488: where he stands - his feet (x, z), his face (yaw: 0 to +z, PI/2 to the east) and his lean forward from the feet;
+    // a point of the house in his lean's frame and back (as three.js draws him: the turn about y, then the lean about his x)
+    const stand = (K, x, z, yaw, lean) => { const y = fl(x, z); K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; K.hold = null; };
+    const toL = (K, P, out) => {
+      const s = K.st, c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = P.x - s.x, dy = P.y - s.y, dz = P.z - s.z;
+      const x1 = c * dx - sn * dz, z1 = sn * dx + c * dz, cl = Math.cos(s.lean), sl = Math.sin(s.lean);
+      return (out || new Vector3()).set(x1, dy * cl + z1 * sl, -dy * sl + z1 * cl);
+    };
+    const toW = (K, p, out) => {
+      const s = K.st, cl = Math.cos(s.lean), sl = Math.sin(s.lean), y1 = p.y * cl - p.z * sl, z1 = p.y * sl + p.z * cl, c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
+      return (out || new Vector3()).set(s.x + p.x * c + z1 * sn, s.y + y1, s.z - p.x * sn + z1 * c);
+    };
     // ---- the materials
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o || {}));
     const silverM = std(0xe4e8ee, { metalness: 0.55, roughness: 0.22, emissive: 0x5a6068, emissiveIntensity: 0.35, side: DoubleSide });   // (as the Tamid's bowl, MIZRAK_SILVER_A2)
@@ -127,60 +186,202 @@
     const bloodM = std(0x6e0c0c, { roughness: 0.35, transparent: true, opacity: 0.95 });
     const waterM = std(0x8fb6d6, { roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0, depthWrite: false });
     const woodM = M2.cedar || std(0x8a5a32, { roughness: 0.8 });
+    // PESACH_HANG_488: the flesh under the fleece - the meat's red, its grain and the white of the fat (a canvas, as the Tamid's limbs)
+    const meatM = (() => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d");
+      c.fillStyle = "#a8463c"; c.fillRect(0, 0, 128, 128); let q = 91; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+      for (let k = 0; k < 80; k++) { c.strokeStyle = "#c6625a"; c.globalAlpha = 0.25 + rn() * 0.3; c.lineWidth = 0.6 + rn() * 1.4; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); for (let x = 0; x <= 132; x += 12) c.lineTo(x, y0 + (rn() - 0.5) * 6); c.stroke(); }
+      for (let k = 0; k < 30; k++) { c.fillStyle = "#f2e4cc"; c.globalAlpha = 0.35 + rn() * 0.45; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 1 + rn() * 6, 0.6 + rn() * 2, rn() * 3, 0, Math.PI * 2); c.fill(); }
+      c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(3, 3);
+      return std(0xffffff, { roughness: 0.5, map: t });
+    })();
     //@@include mizrak
     let D = null;
-    // ===== THE PLAN (house numbers; the court's floor 16): the altar's north face at z -7 (its base, the yesod); the rings' place z -15 ..
-    // -39 (40-altar.js RINGS_305), the tables z -43 .. -47, the pillars with their hooks beyond; the Nikanor gate in the east (x 88)
+    // ===== THE PLAN (house numbers; the court's floor 16): the altar's north face at z -7 (its base, the yesod - an amah out from the
+    // altar's wall at -6, an amah high, 40-altar.js buildBody); the rings' place z -15 .. -39 (40-altar.js RINGS_305), the tables z -43 ..
+    // -47, the pillars with their hooks beyond; the Nikanor gate in the east (x 88)
     const ROWS = [{ x: 44, metal: "silver" }, { x: 48, metal: "silver" }, { x: 56, metal: "gold" }, { x: 60, metal: "gold" }];
     // the altar's north face: z -7 in its place by Middot (the row "מקום המזבח" moves it - 40-altar.js altarPlace)
     const altarN = () => { const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; return -7 + (dz - 12.5); };
-    const NP = 8, DZP = 3.3;   // eight priests in a row, the last 2.6 from the altar's base; 3.3 apart
+    const NP = 10, DZP = 2.1;   // PESACH_PASS_488: ten priests in a row, 2.1 apart - two neighbours' hands meet between them
     let Z_END = -9.6;
     const rowZ = (i) => Z_END - i * DZP;   // i 0 - at the altar ... NP - 1 - the row's head, by the place of slaughter
     let Z_HEAD = rowZ(NP - 1);
     const GATE = [91, 0];   // just inside the Nikanor gate
-    const HOOKS = [[43.5, -51.3], [49, -51.3], [54.5, -51.3], [60, -51.3]];   // the pillars' hooks (40-altar.js colXs; the pillars' south face z -51.7)
+    // PESACH_HANG_488: the low pillars (40-altar.js colXs, nanZs - the Bartenura's layout, the default; the demonstration shows it while it
+    // runs, as the lottery's, 55-payis.js) - the south row's hooks on their south faces, the middle of three (2.6 over the floor)
+    const NAN_X = [43.5, 49, 54.5, 60], NAN_Z = -52.5, HOOK_Y = 2.6;
+    const hookAt = (i) => { const sz = SH.slaughterZ || 0; return [NAN_X[i], F + HOOK_Y + 0.05, NAN_Z + 0.4 + 0.34 - 0.04 + sz]; };
     const STICKS = [[66.5, -52], [36.5, -52]];   // the two companies with a stick on two shoulders - by the court's north wall
     const LEV_Z = [-15.2, -12.8, -10.4, -8, 8, 10.4, 12.8, 15.2];   // the Levites on the duchan (x 82.5 .. 85), a way left between them for the companies
-    // ---- the timeline (written seconds; the walk runs it 1.5 times slower): the opening, three groups, the washing, the end
-    const CY = [{ t0: 5, len: 30, full: true }, { t0: 35, len: 18 }, { t0: 53, len: 18 }];
-    const T = { open: 0, wash0: 71, wash1: 78, end0: 78, end: 88 };
+    // ---- the timeline (written seconds; the walk runs it 1.5 times slower): the opening, three groups, the washing, the end.
+    // PESACH_SLOW_488: each stage in its own time - the blood (the head receives, nine hand-overs, the throw), then the hanging and the
+    // flaying, the parts, the going out with the lamb on the back; the second and third groups the same, the eye with them less
+    const RCV = 2.2, SW = 1.5, THR = 2.6;   // the head's receiving; one hand-over between two; the throw (or the pour)
+    const PASS_LEN = RCV + (NP - 1) * SW + THR;   // a row's blood from the slaughter to the altar
+    const CY = [{ t0: 5, full: true }, { t0: 0 }, { t0: 0 }];
     const cyc = (c) => {   // a group's moments
       const t0 = c.t0, f = !!c.full;
-      return { t0, enter1: t0 + (f ? 5 : 4), lock: t0 + (f ? 5 : 4), slay: t0 + (f ? 6 : 4.5), pass0: t0 + (f ? 7.5 : 5.5), pass1: t0 + (f ? 18 : 11), hang0: t0 + (f ? 17 : 10.5), hang1: t0 + (f ? 21 : 13),
-        emu0: f ? t0 + 18 : -1, emu1: f ? t0 + 26 : -1, exit0: t0 + (f ? 26 : 14), exit1: t0 + c.len };
+      const enter1 = t0 + (f ? 7 : 5.5), lock = enter1, slay = lock + (f ? 2.5 : 1.5), pass0 = slay;
+      const pass1 = slay + 1.2 + PASS_LEN;   // (the fourth row's lamb is slain 1.2 after the first's)
+      const hang0 = f ? pass1 - 0.5 : slay + 3.5;   // the owners take the lambs to the hooks (in the first group after the blood is seen)
+      const own1 = hang0 + 1.5 + OWN_LEN;   // the last owner done
+      const emu0 = f ? hang0 + 1.5 + OWN.flay1 : -1, emu1 = f ? emu0 + 8 : -1;
+      const exit0 = Math.max(f ? emu1 + 0.5 : pass1 + 0.5, own1 + 0.3);
+      return { t0, enter1, lock, slay, pass0, pass1, hang0, hang1: own1, emu0, emu1, exit0, exit1: exit0 + 6.5 };
     };
-    const C = CY.map(cyc);
+    // an owner's moments from his start (each lamb of the hooks; PESACH_HANG_488): he takes the slain lamb, carries it to his pillar,
+    // hangs it, flays it from the hocks down to the chest, takes out the parts, and puts it in its skin on his back and goes back
+    const OWN = { take: 0.8, walk1: 5.2, hang1: 6.4, flay1: 14.4, parts1: 15.6, wrap1: 17, back1: 22 };
+    const OWN_LEN = OWN.back1;
+    let C = [];
+    const relay = () => {   // the groups one after another
+      C = [];
+      let t = CY[0].t0;
+      for (const c of CY) { c.t0 = t; const q = cyc(c); C.push(q); t = q.exit1 + 0.5; }
+    };
+    relay();
+    const T = { open: 0, wash0: 0, wash1: 0, end0: 0, end: 0 };
+    const relayT = () => { const last = C[C.length - 1]; T.wash0 = last.exit1 + 0.5; T.wash1 = T.wash0 + 8; T.roast0 = T.wash1 + 0.6; T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
+    relayT();
     const cycAt = (t) => { for (let i = C.length - 1; i >= 0; i--) if (t >= C[i].t0) return i; return -1; };
     // ---- the hour of each stage (DEMO_HOUR_487; model choices): the Tamid at 13:30 (5:1), the groups from 14:30, the washing at 17:00; on
     // Shabbat they wait until dark
     const hourAt = (t) => {
       const sh = SH.pesachDay.mode === "shabbat";
-      const A = [[0, 13.5], [C[0].t0, 14.5], [C[1].t0, 15.33], [C[2].t0, 16.17], [T.wash0, 17], [T.end0, 17.25], [T.end, sh ? 18.4 : 17.5]];
+      const A = [[0, 13.5], [C[0].t0, 14.5], [C[1].t0, 15.33], [C[2].t0, 16.17], [T.wash0, 17], [T.wash1, 17.25], [T.roast0, sh ? 18.6 : 17.4], [T.end, sh ? 18.9 : 17.75]];
       let i = 0; while (i < A.length - 2 && t >= A[i + 1][0]) i++;
       const a = A[i], b = A[i + 1]; return a[1] + (b[1] - a[1]) * clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+    };
+    // ---- the lamb hung by its hocks, head down (PESACH_HANG_488): the lamb kit's jointed lamb (10-core.js lambKit build) - the body turned
+    // head down, the hind legs up along it to the hook, the forelegs hanging down by the head. Two of it at one place: the fleece (cut away
+    // from above as he flays - a plane in the world, the renderer's own clipping) over the flesh (the same lamb in the meat's colour, a
+    // hair smaller). Its origin at the hook: the two hocks there
+    let LK = null;
+    const hungLamb = (name) => {
+      const H = new Group(); H.name = name || "pesachHung"; H.visible = false; G.add(H);
+      const cut = new Plane(new Vector3(0, -1, 0), 1e4);
+      const mk = (mat, s) => {
+        const b = LK.build(), g = b.g; g.rotation.x = Math.PI / 2;
+        b.legs[2].rotation.x = b.legs[3].rotation.x = Math.PI / 2;   // the hind legs up along the back of the body (to the hook)
+        b.legs[2].position.x = 0.07; b.legs[3].position.x = -0.07;   // the two hocks together on one hook
+        b.legs[0].rotation.x = b.legs[1].rotation.x = -Math.PI / 2 + 0.25;   // the forelegs down by the head
+        b.head.rotation.x = -0.35;
+        g.traverse((o) => { if (o.isMesh) { o.material = mat; o.userData.noPick = true; o.castShadow = true; } });
+        g.scale.setScalar(s);
+        const W2 = new Group(); W2.add(g); H.add(W2);
+        // the hocks' middle (the legH loft's hock: 0.37 down it, 0.085 back) to the group's origin
+        W2.updateMatrixWorld(true);
+        const hk = new Vector3(), a = b.legs[2].localToWorld(new Vector3(0, -0.37, -0.085)), c = b.legs[3].localToWorld(new Vector3(0, -0.37, -0.085));
+        hk.addVectors(a, c).multiplyScalar(0.5); W2.worldToLocal(hk);
+        g.position.sub(hk);
+        return { W: W2, g, b };
+      };
+      const fleeceM = LK.mat.clone(); fleeceM.clippingPlanes = [cut]; fleeceM.clipShadows = true;
+      const meat = mk(meatM, 0.975), fleece = mk(fleeceM, 1);
+      return { H, cut, meat, fleece, len: 1.75 };
+    };
+    // the cut's height: u 0 - all the fleece on, 1 - flayed to the chest (Tamid 4:2 "עד שהוא מגיע לחזה"); from the hooves above the hook
+    const flayTo = (L, u) => {
+      L.H.updateWorldMatrix(true, false);
+      const top = _v.setFromMatrixPosition(L.H.matrixWorld).y + 0.32;
+      L.cut.constant = u <= 0 ? 1e4 : top - u * L.len;
+    };
+    // ===== PESACH_ROAST_488: the oven, its fire, the hooks in it, the spit, the lamb, the men (see the header)
+    const ROAST_AT = () => { const RP = SH.chuldaRamp || { zf: 364.5 }; return [13, RP.zf + 7.5]; };   // by the foot of the western Chulda gate's way (464 ב)
+    // (its ground: far under the court - the way's foot is 54 amot under the mount; the ray from over it)
+    const roastY = () => { const RP = SH.chuldaRamp || { yf: -28 }, [rx, rz] = ROAST_AT(), y = floorAt(rx, rz, RP.yf + 25); return y == null ? RP.yf : y; };
+    const OV = { H: 2.9, R0: 1.0, R1: 0.8, TH: 0.13 };   // the oven: its height, its breadth below and at its mouth, its wall (to a man's eyes)
+    const OV_YH = OV.H - 0.26, OV_MOUTH = OV_YH - 0.46;   // the hooks' height; the lamb's mouth (on the spit, under the legs and entrails)
+    const buildRoast = () => {
+      const R = { g: new Group() }; R.g.name = "pesachRoast"; R.g.visible = false; G.add(R.g);
+      const clayM = std(0xa8754e, { roughness: 0.95 }), sootM = std(0x2b1e16, { roughness: 1, side: DoubleSide }), ironM = std(0x4f545c, { roughness: 0.45, metalness: 0.55 });
+      const add = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; o.userData.noPick = true; (par || R.g).add(o); return o; };
+      // the oven: a jar of clay, open above - its outside to the rim, and its inside, black with the soot
+      add(new LatheGeometry([[0.001, 0], [OV.R0, 0], [OV.R0 + 0.05, 0.6], [(OV.R0 + OV.R1) / 2 + 0.07, OV.H * 0.62], [OV.R1 + 0.03, OV.H - 0.1], [OV.R1, OV.H], [OV.R1 - OV.TH, OV.H]].map(([r, y]) => new Vector2(r, y)), 40), clayM);
+      add(new LatheGeometry([[OV.R1 - OV.TH, OV.H - 0.001], [OV.R1 - OV.TH + 0.03, OV.H - 0.12], [(OV.R0 + OV.R1) / 2 - OV.TH + 0.07, OV.H * 0.62], [OV.R0 - OV.TH + 0.02, 0.6], [OV.R0 - OV.TH, 0.1], [0.001, 0.1]].map(([r, y]) => new Vector2(r, y)), 40), sootM);
+      // the fire below (the Rambam 8:10 "והאש למטה"): the coals, a few small flames, and their light up the oven
+      const coalM = new MeshStandardMaterial({ color: 0x3a1a0c, emissive: 0xd0480f, emissiveIntensity: 1.3, roughness: 1 });
+      const bedM = new MeshStandardMaterial({ color: 0x2a1408, emissive: 0x7a2406, emissiveIntensity: 0.9, roughness: 1 });
+      { const bed = add(new CircleGeometry(OV.R0 - OV.TH - 0.02, 24).rotateX(-Math.PI / 2), bedM); bed.position.y = 0.12; bed.castShadow = false; }   // the embers' bed
+      for (let k = 0; k < 26; k++) { const a = k * 2.4, r = 0.08 + (k % 7) * 0.1; const m = add(new SphereGeometry(0.045 + (k % 3) * 0.015, 7, 5), coalM); m.castShadow = false; m.scale.y = 0.55; m.position.set(Math.cos(a) * r, 0.15, Math.sin(a) * r); }
+      const flameM = new MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.75, depthWrite: false });
+      R.flames = []; for (let k = 0; k < 6; k++) { const f = new Mesh(new ConeGeometry(0.08, 0.42, 8).translate(0, 0.21, 0), flameM); const a = k * 1.1; f.position.set(Math.cos(a) * 0.24, 0.2, Math.sin(a) * 0.24); f.userData.noPick = true; R.g.add(f); R.flames.push(f); }
+      R.light = new PointLight(0xff8a3a, 0, 5, 1.6); R.light.position.set(0, 0.75, 0); R.g.add(R.light);
+      // the hooks (464 ג): two of iron out of the oven's inside under its mouth, their ends round the spit - it hangs along the oven
+      const rIn = OV.R1 - OV.TH + 0.04;
+      for (const sd of [1, -1]) add(new TubeGeometry(new CatmullRomCurve3([new Vector3(sd * (rIn + 0.03), OV_YH + 0.06, 0), new Vector3(sd * rIn * 0.6, OV_YH + 0.01, 0), new Vector3(sd * 0.12, OV_YH - 0.02, 0), new Vector3(sd * 0.05, OV_YH - 0.05, sd * 0.05), new Vector3(-sd * 0.035, OV_YH - 0.06, sd * 0.02)]), 16, 0.022, 6, false), ironM);
+      // the spit of pomegranate wood (7:1), from over the hooks down through the lamb from its mouth to its tail's end
+      const yTop = OV_YH + 0.2, yBot = OV_MOUTH - 1.5;
+      add(new CylinderGeometry(0.028, 0.024, yTop - yBot, 10).translate(0, (yTop + yBot) / 2, 0), std(0x6b4330, { roughness: 0.85 }));
+      // the lamb: the kit's lamb, flayed (the meat's colour, browning as it roasts), its mouth up on the spit, its shanks off (the legs to the
+      // knees: "כרעיו"), its legs laid along its body; turned so that its mouth and its tail's end are on the spit's line
+      R.meat = meatM.clone(); R.meat.color = new Color(0xffffff);
+      const b = LK.build(), g = b.g; g.traverse((o) => { if (o.isMesh) { o.material = R.meat; o.userData.noPick = true; o.castShadow = true; } });
+      for (const L of b.legs) { L.rotation.x = Math.PI / 2; L.scale.set(1, 0.5, 1); }
+      b.head.rotation.x = -0.45;   // its head along the neck, the mouth forward (to the spit)
+      const W2 = new Group(); W2.add(g); R.g.add(W2);
+      W2.updateMatrixWorld(true);
+      const mouth = b.head.localToWorld(new Vector3(0, -0.03, 0.36)), tail = g.localToWorld(new Vector3(0, 0.8, -0.58));
+      W2.worldToLocal(mouth); W2.worldToLocal(tail);
+      const dir = new Vector3().subVectors(mouth, tail).normalize(), q = new Quaternion().setFromUnitVectors(dir, new Vector3(0, 1, 0));
+      g.quaternion.premultiply(q); g.position.applyQuaternion(q);
+      W2.updateMatrixWorld(true);
+      const m2 = b.head.localToWorld(new Vector3(0, -0.03, 0.36)); W2.worldToLocal(m2);
+      const S = 0.8; W2.scale.setScalar(S); g.position.sub(m2);   // (a yearling, a little smaller than the chamber's - it hangs free in the oven, over the fire)
+      W2.position.set(0, OV_MOUTH, 0);
+      R.lamb = W2;
+      // R. Akiva's "תולין חוצה לו" (the Bartenura: "תוחבן בשפוד למעלה מפיו של טלה"): the four shanks and the entrails on the spit over its mouth
+      R.out = new Group(); R.g.add(R.out);
+      const hoofM = std(0x2e2620, { roughness: 0.6 });
+      for (let k = 0; k < 4; k++) {
+        const sh = new Group(), a = k * Math.PI / 2 + 0.4;
+        add(new CylinderGeometry(0.026, 0.036, 0.28, 8).translate(0, -0.14, 0), R.meat, sh); const hf = add(new ConeGeometry(0.03, 0.06, 6), hoofM, sh); hf.position.y = -0.31; hf.rotation.z = Math.PI;
+        sh.position.set(Math.cos(a) * 0.03, OV_YH - 0.06 - (k % 2) * 0.04, Math.sin(a) * 0.03); sh.rotation.set(0, a, 0.32); R.out.add(sh);   // pierced on the spit under the hooks, hanging
+      }
+      const coil = []; for (let k = 0; k <= 40; k++) { const a = k * 0.55, y = OV_MOUTH + 0.07 + k * 0.0016; coil.push(new Vector3(Math.cos(a) * 0.1, y + Math.sin(k * 0.9) * 0.015, Math.sin(a) * 0.1)); }
+      add(new TubeGeometry(new CatmullRomCurve3(coil), 80, 0.03, 8, false), std(0xc49184, { roughness: 0.55 }), R.out);
+      // the men: the owner by the oven, looking in; his company round it (the crowd's figures)
+      R.man = kohen(70, "pesachRoaster", 0x5a4632);
+      R.co = new Group(); R.g.add(R.co);
+      tm_people(ctx2).crowd(R.co, [[-3.1, -1.6, 1.1], [-3.4, 0.4, 1.45], [-2.5, 2.6, 2.3], [-0.4, 3.4, 3.0], [-3.0, -3.0, 0.75]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: 0x4a5a3e, tone: (j) => j % 3, name: "pesachRoastCompany" });
+      return R;
     };
     // ---- the build (on the first run)
     const build = () => {
       if (D) return D;
       D = {};
-      const LK = ctx2.H.lambKit();
+      LK = ctx2.H.lambKit();
       const lambG = D.lambG = { stand: LK.pose("stand"), lie: LK.pose("lie") };
       const lamb = () => { const m = new Mesh(lambG.stand, LK.mat); m.castShadow = true; m.userData.noPick = true; G.add(m); m.visible = false; return m; };
-      // the rows of priests, their bowls before them
+      // the rows of priests, each with his bowl (PESACH_PASS_488: one bowl in each priest's hands; held at its middle - grip 0.5)
       D.rows = ROWS.map((R, ri) => {
         const P = [];
         for (let i = 0; i < NP; i++) { const K = kohen(ri * NP + i + 3, "pesachPriest"); P.push(K); }
         const mat = R.metal === "gold" ? goldM : silverM;
-        const full = [], empty = [];
-        for (let k = 0; k < 3; k++) { const b = tm_mizrak(mat, { r: 0.15, bloodMat: bloodM, seg: 24 }); b.userData.blood && (b.userData.blood.visible = true); G.add(b); full.push(b); b.visible = false; }
-        for (let k = 0; k < 3; k++) { const b = tm_mizrak(mat, { r: 0.15, seg: 24 }); G.add(b); empty.push(b); b.visible = false; }
-        return { x: R.x, mat, P, full, empty };
+        const bowls = [];
+        for (let k = 0; k < NP; k++) {
+          const b = tm_mizrak(mat, { r: 0.15, grip: 0.5, bloodMat: bloodM, seg: 24 }); b.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); G.add(b); bowls.push(b); b.visible = false;
+          const bl = b.userData.blood; if (bl) { bl.position.y += 0.12 * b.userData.H; bl.scale.setScalar(0.92 / 0.8); }   // full - near its lip, seen from the side too
+        }
+        return { x: R.x, mat, P, bowls };
       });
       // the drops of the throwing (zerika) and the stream of the pouring (shefika), one set to each row's end
-      const dropG = new SphereGeometry(0.045, 8, 6);
-      D.drops = ROWS.map(() => { const a = []; for (let k = 0; k < 10; k++) { const m = new Mesh(dropG, bloodM); m.visible = false; m.userData.noPick = true; G.add(m); a.push(m); } return a; });
-      D.streams = ROWS.map(() => { const m = new Mesh(new CylinderGeometry(0.025, 0.035, 1, 8), bloodM); m.visible = false; m.userData.noPick = true; G.add(m); return m; });
+      const dropG = new SphereGeometry(0.036, 8, 6);
+      D.drops = ROWS.map(() => { const a = []; for (let k = 0; k < 12; k++) { const m = new Mesh(dropG, bloodM); m.visible = false; m.userData.noPick = true; G.add(m); a.push(m); } return a; });
+      D.streams = ROWS.map(() => { const m = new Mesh(new CylinderGeometry(0.022, 0.032, 1, 8).translate(0, -0.5, 0), bloodM); m.visible = false; m.userData.noPick = true; G.add(m); return m; });
+      // the blood on the altar's wall where it struck, running down onto the yesod (a streak: a canvas - dark at the strike and down its run)
+      const streakM = (() => {
+        const cv = document.createElement("canvas"); cv.width = 64; cv.height = 128; const c = cv.getContext("2d");
+        const gr = c.createRadialGradient(32, 26, 2, 32, 26, 26); gr.addColorStop(0, "rgba(110,12,12,0.95)"); gr.addColorStop(1, "rgba(110,12,12,0)");
+        c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
+        for (const [x0, w] of [[24, 5], [31, 7], [39, 4]]) { const g2 = c.createLinearGradient(0, 24, 0, 128); g2.addColorStop(0, "rgba(110,12,12,0.9)"); g2.addColorStop(1, "rgba(100,10,10,0.75)"); c.fillStyle = g2; c.fillRect(x0, 24, w, 104); }
+        const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace;
+        return new MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.35, polygonOffset: true, polygonOffsetFactor: -2 });
+      })();
+      D.stains = ROWS.map(() => { const m = new Mesh(new PlaneGeometry(0.34, 0.6).translate(0, -0.3, 0), streakM); m.visible = false; m.userData.noPick = true; G.add(m); return m; });
+      const poolM = new MeshStandardMaterial({ color: 0x6a0c0c, roughness: 0.3, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+      D.pools = ROWS.map(() => { const m = new Mesh(new CircleGeometry(0.2, 16).rotateX(-Math.PI / 2), poolM); m.visible = false; m.userData.noPick = true; m.scale.set(1.4, 1, 0.8); G.add(m); return m; });   // and on the yesod's top
       // the companies: ten in two files, a lamb before them; four at the rows' heads, two in the east of the court
       const PP = tm_people(ctx2);
       const ROBES = [0x5a4632, 0x3e4a5a, 0x4a5a3e, 0x6a3e3e, 0x584a6a, 0x46586a];
@@ -188,23 +389,34 @@
         const g = new Group(); G.add(g); g.visible = false; g.name = "pesachCompany";
         const pts = []; for (let r = 0; r < 5; r++) for (const sx of [-0.65, 0.65]) pts.push([sx, -r * 1.05, 0]);
         PP.crowd(g, pts, { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: c, tone: (j) => (i + j) % 3, name: "pesachCompany" + i });
-        return { g, lamb: lamb(), y: null };
+        // PESACH_OUT_488: the eastern two's lamb in its skin on the back of the first of them, as they go out (65b "ומפשיל לאחוריו")
+        const back = new Mesh(lambG.lie, LK.mat); back.castShadow = true; back.userData.noPick = true; back.visible = false;
+        back.position.set(-0.65, 2.05, -0.42); back.rotation.set(0, Math.PI / 2, -0.25); g.add(back);
+        return { g, lamb: lamb(), back, y: null };
       });
-      // the two of a stick: two men side by side, the stick on a shoulder of each, the lamb hung from it
+      // PESACH_HANG_488: the four owners (the kit's Israelites, in their companies' colours) and their lambs - carried, hung, flayed
+      D.own = [0, 1, 2, 3].map((i) => {
+        const K = kohen(60 + i, "pesachOwner", ROBES[i]);
+        const L = hungLamb("pesachHung" + i);
+        const carry = new Mesh(lambG.lie, LK.mat); carry.castShadow = true; carry.userData.noPick = true; carry.visible = false; G.add(carry);
+        const back = new Mesh(lambG.lie, LK.mat); back.castShadow = true; back.userData.noPick = true; back.visible = false; G.add(back);
+        return { K, L, carry, back };
+      });
+      // the two of a stick: two men side by side, the stick on a shoulder of each, the lamb hung from it by its hocks and flayed
       D.st = STICKS.map((p, i) => {
         const g = new Group(); G.add(g); g.visible = false;
         PP.crowd(g, [[-0.9, 0, 0], [0.9, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[(i + 3) % ROBES.length], tone: () => 1, name: "pesachStick" });
         const stick = new Mesh(new CylinderGeometry(0.035, 0.035, 2.6, 8).rotateZ(Math.PI / 2), woodM); stick.position.set(0, 2.72, 0.08); stick.castShadow = true; g.add(stick);
-        const lb = new Mesh(lambG.lie, LK.mat); lb.rotation.set(-Math.PI / 2, 0, 0); lb.position.set(0, 1.9, 0.15); lb.userData.noPick = true; g.add(lb);
-        return { g, p };
+        const L = hungLamb("pesachStickLamb" + i); G.remove(L.H); g.add(L.H); L.H.position.set(0, 2.72 - 0.06, 0.08); L.H.rotation.y = Math.PI; L.H.visible = true;
+        return { g, p, L };
       });
-      // the lambs on the pillars' hooks (four companies' lambs, after the slaughter)
-      D.hung = HOOKS.map(() => { const m = new Mesh(lambG.lie, LK.mat); m.visible = false; m.userData.noPick = true; m.rotation.set(-Math.PI / 2, 0, 0); G.add(m); return m; });
+      // the lambs on the hooks of the eastern... (none: the four hooks' lambs are the owners')
       // the parts' bowl (5:10 "נתנו במגיס" - the Bartenura: "בקערה") and its priest
       { const bg = new Group(), bw = new Mesh(new LatheGeometry([[0.001, 0], [0.22, 0], [0.32, 0.06], [0.36, 0.16], [0.34, 0.17], [0.3, 0.08], [0.2, 0.03], [0.001, 0.03]].map(([r, y]) => new Vector2(r, y)), 20), silverM);
         bg.add(bw); for (let k = 0; k < 5; k++) { const p = new Mesh(new SphereGeometry(0.07 + 0.02 * (k % 2), 8, 6), std(k % 2 ? 0xe8e0c8 : 0x9a2a2a, { roughness: 0.6 })); p.position.set(Math.cos(k * 1.3) * 0.12, 0.12, Math.sin(k * 1.3) * 0.12); bg.add(p); }
         bg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); bg.visible = false; G.add(bg); D.bowl = bg; }
       D.emu = kohen(40, "pesachPartsPriest");
+      D.roast = buildRoast();
       D.smoke = new Mesh(new SphereGeometry(0.6, 10, 8), std(0xd8d8d8, { transparent: true, opacity: 0, depthWrite: false })); D.smoke.userData.noPick = true; D.smoke.visible = false; G.add(D.smoke);
       // the Levites on the duchan (Arachin 2:3; "קראו את ההלל" - 5:7, the Rambam 1:11 "קוראים הלויים את ההלל")
       D.lev = new Group(); G.add(D.lev);
@@ -220,16 +432,172 @@
     const TARGET = (i) => i < 4 ? [ROWS[i].x, Z_HEAD - 2.6, 0] : i === 4 ? [80, -22, Math.PI / 2 + 0.6] : [80, 22, Math.PI / 2 - 0.6];
     const WAY = (i) => { const tg = TARGET(i), g = [GATE[0], GATE[1] + (i % 2 ? 1.4 : -1.4)], d = [81, g[1]];   // over the duchan between the Levites
       return i < 4 ? [g, d, [77.2, -14], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };
+    const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
     const along = (P, u) => {   // [x, z, yaw] at a share u of the way P
-      let L = 0; const seg = []; for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(l); L += l; }
+      let L = 0; const sg = []; for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); sg.push(l); L += l; }
       let d = clamp(u, 0, 1) * L;
-      for (let i = 1; i < P.length; i++) { const l = seg[i - 1]; if (d <= l || i === P.length - 1) { const f = l > 0 ? clamp(d / l, 0, 1) : 0, a = P[i - 1], b = P[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[0] - a[0], b[1] - a[1])]; } d -= l; }
+      for (let i = 1; i < P.length; i++) { const l = sg[i - 1]; if (d <= l || i === P.length - 1) { const f = l > 0 ? clamp(d / l, 0, 1) : 0, a = P[i - 1], b = P[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[0] - a[0], b[1] - a[1])]; } d -= l; }
       const z = P[P.length - 1]; return [z[0], z[1], 0];
     };
+    // PESACH_HANG_488: an owner's way from his lamb (before his company, at the row's head) to his pillar: between his company's two files
+    // (the row's line, between the rings' columns x 42, 46 ... 62), past the last rings, across to the gap between the tables, through
+    // it, to the pillar. He stands by the lamb's east side from when the company stands in its place
+    const GAPX = [46.25, 51.75, 57.25, 62.4];
+    const OWN_WAY = (i) => { const tg = TARGET(i), h = hookAt(i); return [[tg[0] + 0.95, tg[1] + 1.0], [tg[0], tg[1] + 0.35], [tg[0], -38.6], [GAPX[i], -39.6], [GAPX[i], -47.6], [h[0], h[2] + 1.05]]; };
     const coPut = (c, i, x, z, yaw, walking, t) => {
       const yF = fl(x, z);
       c.y = c.y == null || !walking ? yF : c.y + (yF - c.y) * 0.25;   // (eased over a step's height - the duchan's steps, the court's)
       c.g.position.set(x, c.y + (walking ? Math.abs(Math.sin(t * 8 + i)) * 0.03 : 0), z); c.g.rotation.y = yaw; c.g.visible = true;
+    };
+    // ===== PESACH_PASS_488: THE BOWLS FROM HAND TO HAND
+    // where a bowl is held, from its middle (grip 0.5), in its holder's frame: two hands under its two sides, or one hand under its point
+    const HOLD2 = { 1: new Vector3(0.09, -0.045, -0.075), "-1": new Vector3(-0.09, -0.045, -0.075) }, HOLD1 = new Vector3(0, -0.235, -0.07);
+    const REST = new Vector3(0, 1.74, 0.5);   // the bowl before him, at rest (in his frame)
+    const _p = new Vector3(), _p2 = new Vector3(), _l = new Vector3(), _l2 = new Vector3(), _t = new Vector3(), _t2 = new Vector3();
+    // his hands on a bowl at the world point P: "two" - both hands; sd - that hand alone (the other hanging or elsewhere: `other`)
+    const handOn = (K, sd, P, kind) => {
+      toL(K, P, _l);
+      if (kind === "two") armTo(K.arms[sd], _l2.copy(_l).add(HOLD2[sd]), Q_CUP[sd], "flat", POLE_HOLD[sd]);
+      else armTo(K.arms[sd], _l2.copy(_l).add(HOLD1), Q_UP[sd], "flat", POLE_HOLD[sd]);
+    };
+    const handFree = (K, sd, lp) => { if (lp) armTo(K.arms[sd], lp, Q_UP[sd], "flat", POLE_HOLD[sd]); else armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]); };
+    // a bowl at the world point P (upright, or tipped forward by tilt about its holder's side axis), set by its holder's lift
+    const bowlAt = (b, P, K, tilt, yaw) => {
+      b.visible = true;
+      const lf = K ? liftH(K.st.x, K.st.z) - liftH(P.x, P.z) : 0;
+      b.position.set(P.x, P.y + lf, P.z);
+      b.rotation.set(tilt || 0, yaw || 0, 0, "YXZ");
+    };
+    // the point of a bowl held at rest by K, and the point at his frame's p
+    const ptL = (K, x, y, z, out) => toW(K, _p.set(x, y, z), out || new Vector3());
+    // the yaw from K's feet to a world point
+    const yawTo = (x, z, P) => Math.atan2(P.x - x, P.z - z);
+    // the frame of one row at time tau from its lamb's slaughter: each priest's stance, his hands, the bowls
+    const M = new Vector3(), Pa = new Vector3(), Pb = new Vector3();
+    const rowFrame = (R, ri, tau, pour, shown) => {
+      const x = R.x, E = Math.PI / 2;   // facing east
+      const full = []; for (let j = 0; j < NP; j++) full[j] = false;
+      // who is busy now: the head receiving (tau 0 .. RCV), the hand-over k (priests NP-1-k and NP-2-k), the last's throw
+      let mode = "idle", k = -1, u = 0;
+      if (tau >= 0 && tau < RCV) { mode = "rcv"; u = tau / RCV; }
+      else if (tau >= RCV && tau < RCV + (NP - 1) * SW) { mode = "swap"; k = Math.floor((tau - RCV) / SW); u = (tau - RCV - k * SW) / SW; }
+      else if (tau >= RCV + (NP - 1) * SW && tau < PASS_LEN) { mode = "throw"; u = (tau - RCV - (NP - 1) * SW) / THR; }
+      // where the full bowl is (between the stages): with the head from the middle of his receiving, then down the row
+      let fullAt = -1;
+      if (mode === "rcv" && u > 0.55) fullAt = NP - 1;
+      else if (mode === "swap") fullAt = NP - 1 - k;   // (during the hand-over: its giver - its path is drawn below)
+      else if (mode === "throw") fullAt = 0;
+      for (let j = 0; j < NP; j++) {
+        const K = R.P[j], b = R.bowls[j], z = rowZ(j);
+        const busy = (mode === "rcv" && j === NP - 1) || (mode === "swap" && (j === NP - 1 - k || j === NP - 2 - k)) || (mode === "throw" && j === 0);
+        if (busy) continue;
+        stand(K, x, z, E, 0);
+        const P = ptL(K, REST.x, REST.y, REST.z, Pa);
+        bowlAt(b, P, K, 0, E);
+        for (const sd of [1, -1]) handOn(K, sd, P, "two");
+        if (b.userData.blood) b.userData.blood.visible = j === fullAt;
+      }
+      const dr = D.drops[ri], st = D.streams[ri], sn = D.stains[ri];
+      for (const m of dr) m.visible = false; st.visible = false;
+      // the blood on the wall: from the throw (or the pour) until the group's going out (drawn by the caller's `stain`)
+      if (mode === "rcv") {   // the head turns to his slain lamb (north of him), bends and holds his bowl to its neck; the blood in it
+        const j = NP - 1, K = R.P[j], b = R.bowls[j], z = rowZ(j), turn = sm(seg(u, 0, 0.25)) * (1 - sm(seg(u, 0.78, 1))), bend = sm(seg(u, 0.12, 0.35)) * (1 - sm(seg(u, 0.7, 0.92)));
+        stand(K, x, z, lerpA(E, Math.PI, turn), 0.34 * bend);
+        const P = ptL(K, 0, lerp(REST.y, 1.32, bend), lerp(REST.z, 0.8, bend), Pa);
+        bowlAt(b, P, K, 0, K.st.yaw);
+        for (const sd of [1, -1]) handOn(K, sd, P, "two");
+        if (b.userData.blood) b.userData.blood.visible = u > 0.55;
+      } else if (mode === "swap") {
+        const jb = NP - 1 - k, ja = jb - 1, B = R.P[jb], A = R.P[ja], bF = R.bowls[jb], bE = R.bowls[ja];
+        const zb = rowZ(jb), za = rowZ(ja);
+        // the meeting point: between them, a little before them (east), at the hands' height
+        M.set(x + 0.32, fl(x, (za + zb) / 2) + 1.86, (za + zb) / 2);
+        const tf = u < 0.5 ? sm(seg(u, 0, 0.2)) : 1 - sm(seg(u, 0.64, 0.86));   // turned to each other, leaning in
+        const yB = yawTo(x, zb, M), yA = yawTo(x, za, M);
+        stand(B, x, zb, lerpA(E, yB, tf), 0.17 * tf);
+        stand(A, x, za, lerpA(E, yA, tf), 0.17 * tf);
+        // the full: in B's two hands (rest -> ready -> the meeting point), taken by A's left hand at 0.40, drawn to his left, then his rest
+        const restB = ptL(B, REST.x, REST.y, REST.z, new Vector3()), readyB = ptL(B, 0, 1.82, 0.6, new Vector3());
+        const leftA = ptL(A, 0.2, 1.74, 0.5, new Vector3()), restA = ptL(A, REST.x, REST.y, REST.z, new Vector3());
+        const rightA = ptL(A, -0.32, 1.52, 0.34, new Vector3());   // the empty in his right hand, aside
+        let Pf;
+        if (u < 0.2) Pf = Pa.lerpVectors(restB, readyB, sm(seg(u, 0, 0.2)));
+        else if (u < 0.4) Pf = Pa.lerpVectors(readyB, M, sm(seg(u, 0.2, 0.38)));
+        else if (u < 0.52) Pf = Pa.lerpVectors(M, leftA, sm(seg(u, 0.42, 0.52)));
+        else Pf = Pa.lerpVectors(leftA, restA, sm(seg(u, 0.6, 0.84)));
+        const holderF = u < 0.41 ? B : A;
+        bowlAt(bF, Pf, holderF, 0, holderF.st.yaw);
+        if (bF.userData.blood) bF.userData.blood.visible = true;
+        // the empty: A's rest -> his right hand aside -> the meeting point (after the full has left it) -> B's two hands -> B's rest
+        const restA0 = restA, restB2 = restB;
+        let Pe;
+        if (u < 0.2) Pe = Pb.lerpVectors(restA0, rightA, sm(seg(u, 0, 0.2)));
+        else if (u < 0.46) Pe = Pb.copy(rightA);
+        else if (u < 0.6) Pe = Pb.lerpVectors(rightA, M, sm(seg(u, 0.46, 0.58)));
+        else Pe = Pb.lerpVectors(M, restB2, sm(seg(u, 0.64, 0.86)));
+        const holderE = u < 0.61 ? A : B;
+        bowlAt(bE, Pe, holderE, 0, holderE.st.yaw);
+        if (bE.userData.blood) bE.userData.blood.visible = false;
+        // B's hands: on the full until he lets it go (0.41), then out to the meeting point for the empty, on it from 0.58
+        if (u < 0.41) { for (const sd of [1, -1]) handOn(B, sd, Pf, "two"); }
+        else if (u < 0.58) { const w = sm(seg(u, 0.42, 0.56)); for (const sd of [1, -1]) { toL(B, M, _l); const lp = _l2.copy(_l).add(HOLD2[sd]); const lp0 = toL(B, readyB, new Vector3()).add(HOLD2[sd]); armTo(B.arms[sd], lp0.lerp(lp, w), Q_CUP[sd], "flat", POLE_HOLD[sd]); } }
+        else { for (const sd of [1, -1]) handOn(B, sd, Pe, "two"); }
+        // A's left: from the rest's hold out to the meeting point (under the full's point), with it to his left, then the two-hand hold
+        if (u < 0.2) { handOn(A, 1, Pe, "two"); }
+        else if (u < 0.38) { const w = sm(seg(u, 0.2, 0.36)); toL(A, M, _l); const lp = _l2.copy(_l).add(HOLD1); const lp0 = toL(A, ptL(A, 0.14, 1.78, 0.55, _p2), new Vector3()); armTo(A.arms[1], lp0.lerp(lp, w), Q_UP[1], "flat", POLE_HOLD[1]); }
+        else if (u < 0.56) handOn(A, 1, Pf, "one");
+        else handOn(A, 1, Pf, "two");
+        // A's right: under the empty (with the left until 0.2, then alone) - out to the meeting point - back to the full's two-hand hold
+        if (u < 0.2) handOn(A, -1, Pe, "two");
+        else if (u < 0.61) handOn(A, -1, Pe, "one");
+        else if (u < 0.7) { const w = sm(seg(u, 0.61, 0.7)); toL(A, Pe, _l); const lp0 = _l2.copy(_l).add(HOLD1); const lp = toL(A, Pf, new Vector3()).add(HOLD2[-1]); armTo(A.arms[-1], lp0.lerp(lp, w), Q_UP[-1], "flat", POLE_HOLD[-1]); }
+        else handOn(A, -1, Pf, "two");
+      } else if (mode === "throw") {
+        const K = R.P[0], b = R.bowls[0], zA = altarN(), yW = F + 1;   // the yesod's top; its face at zA, the altar's wall an amah in
+        if (!pour) {
+          // he turns to the altar (south), lifts the bowl to his chest, swings his arms forward and up - the blood leaves at 0.43 - and
+          // back, and turns again to the east
+          const turn = sm(seg(u, 0, 0.18)) * (1 - sm(seg(u, 0.82, 1)));
+          stand(K, x, Z_END, lerpA(E, 0, turn), 0.12 * sm(seg(u, 0.3, 0.42)) * (1 - sm(seg(u, 0.55, 0.75))));
+          const lift = sm(seg(u, 0.12, 0.3)), swing = sm(seg(u, 0.3, 0.43)), back = sm(seg(u, 0.5, 0.78));
+          const lp = _t.set(0, lerp(lerp(REST.y, 2.02, lift), 2.28, swing), lerp(lerp(REST.z, 0.3, lift), 0.86, swing));
+          lp.lerp(REST, back);
+          const tilt = 1.15 * swing * (1 - back);
+          const P = toW(K, lp, Pa);
+          bowlAt(b, P, K, tilt, K.st.yaw);
+          for (const sd of [1, -1]) handOn(K, sd, P, "two");
+          if (b.userData.blood) b.userData.blood.visible = u < 0.43;
+          // the drops: from the bowl's lip at the throw, in an arc to the altar's wall over the yesod, then running down to it
+          const v = seg(u, 0.43, 0.62);
+          if (u >= 0.43 && u < 0.9) {
+            const lip = toW(K, _t2.set(0, lp.y + 0.2, lp.z + 0.1), Pb), ly = liftH(K.st.x, K.st.z);
+            dr.forEach((m, jj) => {
+              const vj = clamp(v * 1.25 - jj * 0.02, 0, 1), sx = ((jj % 4) - 1.5) * 0.06, sy = (Math.floor(jj / 4) - 1) * 0.05;
+              const hx = x + sx, hy = yW + 0.55 + sy, hz = zA + 1 - 0.05;
+              let px = lerp(lip.x, hx, vj), py = lerp(lip.y + ly, hy, vj) + 0.45 * 4 * vj * (1 - vj), pz = lerp(lip.z, hz, vj);
+              if (vj >= 1) { const run = seg(u, 0.62 + jj * 0.008, 0.88); py = lerp(hy, yW + 0.03, run); pz = hz + 0.02 * run; }
+              m.visible = vj > 0; m.position.set(px, py - liftH(px, pz), pz);
+            });
+          }
+        } else {
+          // the pouring: he steps to the yesod, brings the bowl over it near the wall, tips it - a stream onto the yesod - and steps back
+          const go = sm(seg(u, 0, 0.3)) * (1 - sm(seg(u, 0.78, 1))), turn = sm(seg(u, 0, 0.12)) * (1 - sm(seg(u, 0.86, 1)));
+          const zS = lerp(Z_END, zA - 0.62, go);
+          const reach = sm(seg(u, 0.3, 0.42)) * (1 - sm(seg(u, 0.68, 0.8)));
+          stand(K, x, zS, lerpA(E, 0, turn), 0.2 * reach);
+          const lp = _t.set(0, lerp(REST.y, 1.62, reach), lerp(REST.z, 0.92, reach));
+          const tip = 1.75 * sm(seg(u, 0.44, 0.56)) * (1 - sm(seg(u, 0.64, 0.74)));
+          const P = toW(K, lp, Pa);
+          bowlAt(b, P, K, tip, K.st.yaw);
+          for (const sd of [1, -1]) handOn(K, sd, P, "two");
+          if (b.userData.blood) b.userData.blood.visible = u < 0.54;
+          if (u > 0.5 && u < 0.64) {
+            const lip = toW(K, _t2.set(0, lp.y + 0.12, lp.z + 0.2), Pb), top = lip.y + liftH(K.st.x, K.st.z) - liftH(lip.x, lip.z);
+            st.visible = true; st.position.set(lip.x, top, lip.z); st.scale.set(1, Math.max(0.02, top - (yW + 0.01)), 1);
+          }
+        }
+      }
+      return mode;
     };
     // ---- the frame: everything by the clock t
     const apply = (t) => {
@@ -251,74 +619,99 @@
       // the companies
       const stays3 = sh && ci === 2;
       d.co.forEach((co, i) => {
+        co.back.visible = false;
         if (!c || t >= T.end && !stays3) { co.g.visible = false; co.lamb.visible = false; return; }
         const P = WAY(i), tg = TARGET(i);
         const inU = (t - (c.t0 + i * 0.35)) / ((c.enter1 - c.t0) - 1.75);
         let x, z, yaw, walking = false;
         const leaving = t >= c.exit0 && !(stays3 && t < T.end0 + 6);
-        const outU = leaving ? (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / 3.2 : 0;
+        const outU = leaving ? (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / 4.5 : 0;
         if (leaving) { if (outU >= 1) { co.g.visible = false; co.lamb.visible = false; return; } const q = along(P, 1 - clamp(outU, 0, 1)); x = q[0]; z = q[1]; yaw = q[2] + Math.PI; walking = outU > 0; if (outU <= 0) { x = tg[0]; z = tg[1]; yaw = tg[2]; } }
         else if (inU < 1) { if (inU <= 0) { co.g.visible = false; co.lamb.visible = false; return; } const q = along(P, inU); x = q[0]; z = q[1]; yaw = q[2]; walking = true; }
         else { x = tg[0]; z = tg[1]; yaw = tg[2]; }
         coPut(co, i, x, z, yaw, walking, t);
-        // the lamb: before the first man while they walk and stand; the four at the rows' heads - slaughtered (lying), then taken to a hook
+        // the lamb: before the first man while they walk and stand; the four at the rows' heads slain (lying) until the owner takes it
         const L = co.lamb, fx = Math.sin(yaw), fz = Math.cos(yaw);
-        // (the two in the east too - PESACH_LAMBS_487: their lambs go to the sticks, "כל מי שאין לו מקום לתלות", 5:9)
         const slain = t >= c.slay + i * 0.4;
+        const taken = i < 4 ? t >= c.hang0 + i * 0.5 + OWN.take : t >= c.hang0 + 0.8;
         if (!slain) { L.geometry = d.lambG.stand; L.position.set(x + fx * 1.4, co.y, z + fz * 1.4); L.rotation.set(0, yaw, 0); L.visible = true; }
-        else if (t < (i < 4 ? c.hang0 + i * 0.5 : c.hang0 + 0.8)) { L.geometry = d.lambG.lie; L.position.set(tg[0], fl(tg[0], tg[1] + 1.6), tg[1] + 1.6); L.rotation.set(0, Math.PI / 2, 0); L.visible = true; }
+        else if (!taken) { L.geometry = d.lambG.lie; L.position.set(tg[0], fl(tg[0], tg[1] + 1.0), tg[1] + 1.0); L.rotation.set(0, 0, 0); L.visible = true; }   // (its neck to the row's head priest, who receives the blood)
         else L.visible = false;
+        // the eastern two: their lamb in its skin on a back as they go out (the stick's two carry it until then)
+        if (i >= 4 && leaving) co.back.visible = true;
       });
-      // the lambs on the hooks: from the hanging on, until the company goes out
-      d.hung.forEach((m, i) => {
-        const on = c && t >= c.hang0 + i * 0.5 && t < c.exit0 + 0.2 + i * 0.3;
-        m.visible = !!on; if (!on) return;
-        const [hx, hz] = HOOKS[i], u = win(t, c.hang0 + i * 0.5, c.hang0 + i * 0.5 + 0.8);
-        m.position.set(hx, F + lerp(0.6, 1.55, u), hz + 0.3); m.rotation.set(-Math.PI / 2 * u, 0, 0);
+      // the owners (PESACH_HANG_488): each takes his slain lamb, carries it to his pillar, hangs it on the hook, flays it, takes out the
+      // parts, puts it in its skin on his back and goes back to his company - and goes out behind it
+      d.own.forEach((o, i) => {
+        const K = o.K, L = o.L;
+        o.carry.visible = false; o.back.visible = false; L.H.visible = false;
+        if (!c) { K.G.visible = false; return; }
+        const s0 = c.hang0 + i * 0.5, s = t - s0, Pw = OWN_WAY(i), h = hookAt(i), tg = TARGET(i);
+        const leaving = t >= c.exit0 && !(stays3 && t < T.end0 + 6);
+        if (leaving) {   // behind his company, on its way out, the lamb on his back
+          const P = WAY(i), Lw = pathLen(P), outU = (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / 4.5 - 6.2 / Lw;
+          if (outU >= 1) { K.G.visible = false; return; }
+          const q = along(P, 1 - clamp(outU, 0, 1)), first = outU <= 0, bl = sm(clamp(outU / 0.04, 0, 1));
+          const qx = first ? Pw[0][0] : lerp(Pw[0][0], q[0], bl), qz = first ? Pw[0][1] : lerp(Pw[0][1], q[1], bl);
+          putK(K, qx, qz, first ? 0 : q[2] + Math.PI, !first, t); handsRest(K);
+          o.back.visible = true; backOn(o.back, K);
+          return;
+        }
+        if (s < 0) {   // beside his company's front from when it stands in its place
+          if (t < c.enter1 + i * 0.35 + 0.4) { K.G.visible = false; return; }
+          putK(K, Pw[0][0], Pw[0][1], 0, false, t); handsRest(K); return;
+        }
+        if (s < OWN.take) {   // from before his company to his lamb, and he lifts it
+          const w = sm(s / OWN.take), bend = Math.sin(Math.PI * w);
+          putK(K, Pw[0][0], Pw[0][1], -Math.PI / 2, false, t); K.st.lean = 0.3 * bend; K.L.rotation.x = K.st.lean;
+          for (const sd of [1, -1]) armTo(K.arms[sd], _l.set(sd * 0.22, lerp(1.58, 1.05, bend), lerp(0.52, 0.75, bend)), Q_UP[sd], "flat", POLE_HOLD[sd]);
+          o.carry.visible = w > 0.4; carryOn(o.carry, K);
+        } else if (s < OWN.walk1) {   // he carries it in his arms to his pillar
+          const q = along(Pw, sm((s - OWN.take) / (OWN.walk1 - OWN.take)));
+          putK(K, q[0], q[1], q[2], true, t); handsCarry(K);
+          o.carry.visible = true; carryOn(o.carry, K);
+        } else if (s < OWN.hang1) {   // he lifts it to the hook - by its hocks
+          const w = sm((s - OWN.walk1) / (OWN.hang1 - OWN.walk1));
+          putK(K, h[0], h[2] + 1.05, Math.PI, false, t);
+          L.H.visible = true; L.H.position.set(h[0], h[1] - 0.9 * (1 - w), h[2] + 0.35 * (1 - w)); L.H.rotation.set(0, Math.PI, 0); flayTo(L, 0);
+          for (const sd of [1, -1]) armTo(K.arms[sd], toL(K, _p.set(h[0] + sd * 0.12, h[1] - 0.25 - 0.9 * (1 - w), h[2] + 0.1), _l), Q_WORK[sd], "flat", POLE_HOLD[sd]);
+        } else if (s < OWN.parts1) {   // he flays it from the hocks down (Tamid 4:2 "היה מפשיט ויורד"), then tears it and takes out the parts
+          putK(K, h[0], h[2] + 1.05, Math.PI, false, t);
+          L.H.visible = true; L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(0, Math.PI, 0);
+          const fu = clamp((s - OWN.hang1) / (OWN.flay1 - OWN.hang1), 0, 1); flayTo(L, sm(fu));
+          const yH = h[1] - 0.15 - fu * L.len * 0.95, wob = Math.sin(s * 7) * 0.06;
+          for (const sd of [1, -1]) armTo(K.arms[sd], toL(K, _p.set(h[0] + sd * (0.16 + wob * sd), yH + (sd > 0 ? wob : -wob), h[2] + 0.22), _l), Q_WORK[sd], "flat", POLE_HOLD[sd]);
+        } else if (s < OWN.wrap1) {   // he takes it down and puts it in its skin (65b "נותן פסחו בעורו")
+          const w = sm((s - OWN.parts1) / (OWN.wrap1 - OWN.parts1));
+          putK(K, h[0], h[2] + 1.05, Math.PI, false, t);
+          if (w < 0.5) { L.H.visible = true; L.H.position.set(h[0], h[1] - 0.6 * w, h[2]); flayTo(L, 1); }
+          else { o.back.visible = true; backOn(o.back, K); }
+          for (const sd of [1, -1]) armTo(K.arms[sd], _l.set(sd * 0.22, lerp(2.0, 2.45, w), lerp(0.6, -0.05, w)), Q_UP[sd], "flat", POLE_HOLD[sd]);
+        } else {   // and back to his company with it on his back ("ומפשיל לאחוריו")
+          const q = along(Pw, 1 - sm(clamp((s - OWN.wrap1) / (OWN.back1 - OWN.wrap1), 0, 1)));
+          const done = s >= OWN.back1;
+          putK(K, done ? Pw[0][0] : q[0], done ? Pw[0][1] : q[1], done ? 0 : q[2] + Math.PI, !done, t);
+          handsRest(K); o.back.visible = true; backOn(o.back, K);
+        }
       });
-      // the two of a stick (who had no place on a hook), in the hanging's time
+      // the two of a stick (who had no place on a hook), from the hanging's time: the lamb hung from the stick by its hocks and flayed
       d.st.forEach((s, i) => {
-        const on = c && t >= c.hang0 + 0.8 && t < c.exit0 + 0.6;
+        const on = c && t >= c.hang0 + 0.8 && t < c.exit0;
         s.g.visible = !!on; if (!on) return;
         s.g.position.set(s.p[0], fl(s.p[0], s.p[1]), s.p[1]); s.g.rotation.y = 0;
+        const fu = clamp((t - (c.hang0 + 0.8 + OWN.hang1 - OWN.walk1)) / (OWN.flay1 - OWN.hang1), 0, 1);
+        flayTo(s.L, sm(fu));
       });
-      // the rows: the priests stand along them, faced east, their hands before them; the bowls go from hand to hand - the full toward the
-      // altar, the empty back ("ומקבל את המלא ומחזיר את הריקן"); the last throws (or pours) at the base and gives the empty back
-      const passing = c && t >= c.pass0 && t < c.pass1;
-      const PER = 3.2;   // a bowl from the row's head to the altar, in seconds
+      // the rows: the priests stand along them, faced east, each with his bowl; the blood from hand to hand (rowFrame)
       d.rows.forEach((R, ri) => {
-        R.P.forEach((K, i) => {
-          let z = rowZ(i), x = R.x;
-          // the last, at the altar: in the pouring he steps to the base with each bowl and back
-          if (i === 0 && pour && passing) { const ph = ((t - c.pass0 - ri * 0.25) / PER * 1) % 1; const k = ph > 0.72 ? Math.sin(Math.PI * clamp((ph - 0.72) / 0.28, 0, 1)) : 0; z = lerp(Z_END, -7.9, k); }
-          putK(K, x, z, Math.PI / 2, false, t);
-          handsBowl(K, 1.55, 0.42, 0.16);
-        });
-        const nF = R.full.length;
-        for (let k = 0; k < nF; k++) {
-          const bF = R.full[k], bE = R.empty[k];
-          if (!passing) { bF.visible = bE.visible = false; continue; }
-          const ph = ((t - c.pass0 - ri * 0.25) / PER + k / nF) % 1;   // 0 at the head, 1 at the altar
-          const zF = lerp(Z_HEAD, Z_END, Math.min(1, ph / 0.72)), zE = lerp(Z_END, Z_HEAD, clamp((ph - 0.2) / 0.75, 0, 1));
-          const yH = fl(R.x, zF) + 1.62;
-          bF.visible = ph < 0.8; bF.position.set(R.x + 0.42, yH, zF); bF.rotation.set(0, 0, 0);
-          bE.visible = ph > 0.2 && ph < 0.95; bE.position.set(R.x + 0.62, fl(R.x, zE) + 1.58, zE); bE.rotation.set(0, 0, 0);
-          if (bF.userData.blood) bF.userData.blood.visible = true;
-          // the throw / the pour: at ph 0.72 .. 0.84 for the bowl at the end
-          if (ph >= 0.72 && ph < 0.9) {
-            const u = clamp((ph - 0.72) / 0.12, 0, 1), y0 = fl(R.x, Z_END) + 1.65, wy = F + 1.15;   // the base's side (the yesod an amah high; just over it)
-            if (!pour) {
-              bF.rotation.set(-0.9 * Math.sin(Math.PI * u), 0, 0);
-              d.drops[ri].forEach((m, j) => { const v = clamp(u * 1.3 - j * 0.035, 0, 1); m.visible = v > 0 && v < 1; m.position.set(R.x + 0.42 + (j % 3 - 1) * 0.04, lerp(y0, wy, v) + 0.6 * Math.sin(Math.PI * v), lerp(Z_END + 0.3, -7.05, v)); });
-              d.streams[ri].visible = false;
-            } else {
-              bF.position.z = -7.9 + 0.35; bF.rotation.set(-1.25 * Math.sin(Math.PI * Math.min(1, u * 1.2)), 0, 0);
-              const s = d.streams[ri], top = bF.position.y + 0.1, bot = wy - 0.1; s.visible = u > 0.15 && u < 0.85; s.scale.set(1, Math.max(0.01, top - bot), 1); s.position.set(R.x + 0.42, (top + bot) / 2, -7.15);
-              d.drops[ri].forEach((m) => { m.visible = false; });
-            }
-          } else if (k === 0) { d.drops[ri].forEach((m) => { m.visible = false; }); d.streams[ri].visible = false; }
-        }
-        if (!passing) { d.drops[ri].forEach((m) => { m.visible = false; }); d.streams[ri].visible = false; }
+        const tau = c ? t - (c.slay + ri * 0.4) : -1;
+        rowFrame(R, ri, tau, pour, true);
+        // the blood on the altar's wall, from the throw until the group goes out
+        const sn = d.stains[ri], pl = d.pools[ri], thrT = c ? c.slay + ri * 0.4 + RCV + (NP - 1) * SW : 0, since = c ? t - (thrT + THR * (pour ? 0.55 : 0.6)) : -1;
+        const keep = !!c && since > 0 && t < c.exit0, zA = altarN(), y0 = F + 1;
+        sn.visible = keep && !pour; pl.visible = keep;
+        if (sn.visible) { const run = clamp(since / (THR * 0.3), 0, 1); sn.position.set(R.x, y0 + 0.56, zA + 1 - 0.012); sn.rotation.set(0, Math.PI, 0); sn.scale.set(1, 0.3 + 0.62 * run, 1); }
+        if (pl.visible) { const g2 = clamp(since / (THR * 0.3), 0.2, 1); pl.position.set(R.x, y0 + 0.012, zA + (pour ? 0.62 : 0.86)); pl.scale.set(1.4 * g2, 1, 0.8 * g2); }
       });
       // the parts: a priest with the bowl round the altar's east side, up the ramp, and the smoke on the fire (the first group only)
       {
@@ -331,8 +724,7 @@
           const u = clamp((t - c.emu0) / (c.emu1 - c.emu0 - 1.2), 0, 1), q = along(P, u);
           putK(K, q[0], q[1], u < 1 ? q[2] : Math.PI, u > 0 && u < 1, t);
           handsBowl(K, 1.5, 0.42, 0.2);
-          K.G.updateMatrixWorld(true);
-          d.bowl.position.copy(K.L.localToWorld(_v.set(0, 1.5, 0.42))); d.bowl.rotation.y = K.G.rotation.y;
+          d.bowl.position.copy(toW(K, _p.set(0, 1.5, 0.42), _p2)); d.bowl.rotation.y = K.G.rotation.y;
         }
         const su = c && c.emu0 > 0 ? (t - (c.emu1 - 1.0)) / 4 : -1;
         d.smoke.visible = su > 0 && su < 1;
@@ -342,67 +734,136 @@
       d.lev.visible = !!c && t < T.wash0;
       // the washing: the water over the court and away
       { const u = (t - T.wash0) / (T.wash1 - T.wash0); d.water.visible = u > 0 && u < 1; if (d.water.visible) d.water.material.opacity = 0.42 * Math.sin(Math.PI * u); }
+      // PESACH_ROAST_488: the roasting - the lamb in the oven from the start, browning; the switch: the shanks and the entrails on the spit
+      // over its mouth (R. Akiva) or inside it (R. Yossi HaGlili - not seen)
+      {
+        const R = d.roast, on = t >= T.roast0 - 1.5 && t < T.end + 0.5;
+        R.g.visible = on; R.man.G.visible = false;
+        if (on) {
+          const [rx, rz] = ROAST_AT(), y = roastY();
+          R.g.position.set(rx, y, rz);
+          const u = clamp((t - T.roast0) / (T.roast1 - T.roast0), 0, 1);
+          R.meat.color.setRGB(lerp(1, 0.62, u), lerp(1, 0.42, u), lerp(1, 0.3, u));
+          R.out.visible = SH.pesachRoast.mode !== "yossi";
+          R.light.intensity = 2.6 + 0.6 * Math.sin(t * 13) * Math.sin(t * 7.3);
+          R.flames.forEach((f, k) => { f.scale.set(1, 0.75 + 0.35 * Math.abs(Math.sin(t * (6 + k) + k)), 1); });
+          putK(R.man, rx - 1.55, rz + 0.55, Math.atan2(1.55, -0.55), false, t); R.man.G.position.y = y; R.man.st.y = y;
+          R.man.L.rotation.x = 0.12; R.man.st.lean = 0.12;
+          for (const sd of [1, -1]) armTo(R.man.arms[sd], hangW(R.man.arms[sd]), null, "rest", POLE_HANG[sd]);
+          R.man.hold = null;
+        }
+      }
     };
+    // the lamb carried in the owner's arms (lying across them, before his chest), and on his back in its skin (across his shoulders)
+    const handsCarry = (K) => { for (const sd of [1, -1]) armTo(K.arms[sd], _l.set(sd * 0.24, 1.58, 0.52), Q_UP[sd], "flat", POLE_HOLD[sd]); K.hold = null; };
+    const carryOn = (m, K) => { const P = toW(K, _p.set(0, 1.46, 0.56), _p2); m.position.copy(P); m.rotation.set(0, K.st.yaw + Math.PI / 2, 0); m.scale.setScalar(0.92); };
+    const backOn = (m, K) => { const P = toW(K, _p.set(0, 2.08, -0.42), _p2); m.position.copy(P); m.rotation.set(0, K.st.yaw + Math.PI / 2, -0.2); m.scale.setScalar(0.9); };
     // ---- the captions and the eye (the walk shows the keys where the courts are shown, 50-heichal.js)
     const caps = () => {
       const sh = SH.pesachDay.mode === "shabbat", pour = SH.pesachBlood.mode === "shefika";
+      const c0 = C[0], thr0 = c0.slay + RCV + (NP - 1) * SW;
       const L = [
         [0, "ערב פסח. ״בערבי פסחים נשחט (התמיד) בשבע ומחצה וקרב בשמונה ומחצה... והפסח אחריו״ (פסחים ה, א). השעות — בחירת מודל"],
-        [C[0].t0, "״הפסח נשחט בשלש כתות... נכנסה כת הראשונה, נתמלאת העזרה, נעלו דלתות העזרה. תקעו, הריעו ותקעו״ (פסחים ה, ה)"],
-        [C[0].lock + 0.8, "״הכהנים עומדים שורות שורות, ובידיהם בזיכי כסף ובזיכי זהב. שורה שכלה כסף כסף, ושורה שכלה זהב זהב... ולא היו לבזיכין שולים, שמא יניחום ויקרש הדם״ (ה, ה); הרמב״ם: ״מזרקי כסף ומזרקי זהב... כדי שיהיה להם נוי״ (קרבן פסח א, יג). ארבע שורות — בחירת מודל"],
-        [C[0].pass0, pour ? "״שחט ישראל וקבל הכהן, נותנו לחברו וחברו לחברו, ומקבל את המלא ומחזיר את הריקן״ (ה, ו); הרמב״ם: ״שופכו שפיכה אחת כנגד היסוד״ (קרבן פסח א, יד) — כרבי ישמעאל; רש״י (פסחים סד:): ״בשפיכה — בנחת מקריב הכלי לכותל המזבח״" : "״שחט ישראל וקבל הכהן, נותנו לחברו וחברו לחברו, ומקבל את המלא ומחזיר את הריקן. כהן הקרוב אצל המזבח זורקו זריקה אחת כנגד היסוד״ (ה, ו) — ״מאן תנא פסח בזריקה? רבי יוסי הגלילי היא״ (פסחים סד:); רש״י: ״למרחוק״"],
-        [C[0].pass0 + 5, "״קראו את ההלל. אם גמרו — שנו, ואם שנו — שלשו, אף על פי שלא שלשו מימיהם״ (ה, ז); הרמב״ם: ״וכל זמן שהן שוחטין ומקריבין קוראים הלויים את ההלל... על כל קריאה וקריאה תוקעין שלש תקיעות בחצוצרות, תקיעה תרועה ותקיעה״ (א, יא—יב)"],
-        [C[0].hang0, "״כיצד תולין ומפשיטין? אנקליות של ברזל היו קבועים בכתלים ובעמודים, שבהן תולין ומפשיטין. וכל מי שאין לו מקום לתלות ולהפשיט, מקלות דקים חלקים היו שם, ומניח על כתפו ועל כתף חברו, ותולה ומפשיט״ (ה, ט)"],
-        [C[0].emu0 + 1.2, "״קרעו והוציא אמוריו, נתנו במגיס והקטירן על גבי המזבח״ (ה, י) — ברטנורא: ״במגיס — בקערה״; הרמב״ם: ״ומוציא את האימורין ונותנן בכלי ומולחן ומקטירן הכהן על גבי המזבח״ (א, יד)"],
-        [C[0].exit0, sh ? "בשבת: ״יצתה כת הראשונה וישבה לה בהר הבית״ (פסחים סד:) — ברטנורא: ״בשבת קאמר, שאין יכולין להוליך פסחיהן״" : "״יצתה כת ראשונה, ונכנסה כת שניה״ (פסחים סד.); השל״ה: ״גמרו להקריב, פותחין העזרה. יצאה כת א׳, נכנס כת ב׳, נועלין דלתות העזרה״; ובחול — המאירי: ״תיכף שהיה ענין ההקרבה נעשה היו יוצאין וצולין את פסחיהם״"],
+        [c0.t0, "״הפסח נשחט בשלש כתות... נכנסה כת הראשונה, נתמלאת העזרה, נעלו דלתות העזרה. תקעו, הריעו ותקעו״ (פסחים ה, ה)"],
+        [c0.lock + 0.8, "״הכהנים עומדים שורות שורות, ובידיהם בזיכי כסף ובזיכי זהב. שורה שכולה כסף כסף, ושורה שכולה זהב זהב. לא היו מעורבין. ולא היו לבזיכין שולים, שמא יניחום ויקרש הדם״ (ה, ה); ברטנורא: ״רחבים היו מלמעלה ותחתיהם חדים״. ארבע שורות — בחירת מודל"],
+        [c0.slay, "״שחט ישראל וקבל הכהן״ (ה, ו) — הכהן שבראש השורה מקבל את הדם בבזיך"],
+        [c0.slay + RCV + 0.2, "״נותנו לחברו וחברו לחברו, ומקבל את המלא ומחזיר את הריקן״ (ה, ו) — מקבל את המלא תחילה, ואחר כך מחזיר את הריקן"],
+        [thr0 - 1.2, pour ? "הרמב״ם: ״שופכו שפיכה אחת כנגד היסוד״ (קרבן פסח א, יד); רש״י (פסחים סד:): ״בשפיכה — בנחת מקריב הכלי לכותל המזבח״" : "״כהן הקרוב אצל המזבח זורקו זריקה אחת כנגד היסוד״ (ה, ו) — ״מאן תנא פסח בזריקה? רבי יוסי הגלילי היא״ (פסחים סד:); רש״י: ״למרחוק״"],
+        [thr0 + THR + 0.6, "״קראו את ההלל. אם גמרו — שנו, ואם שנו — שלשו, אף על פי שלא שלשו מימיהם״ (ה, ז); הרמב״ם: ״וכל זמן שהן שוחטין ומקריבין קוראים הלויים את ההלל... על כל קריאה וקריאה תוקעין שלש תקיעות בחצוצרות, תקיעה תרועה ותקיעה״ (א, יא—יב)"],
+        [c0.hang0 + 0.3, "״כיצד תולין ומפשיטין? אנקליות של ברזל היו קבועים בכתלים ובעמודים, שבהן תולין ומפשיטין״ (ה, ט); ברטנורא: ״ובעמודים — שהיו קבועין בבית המטבחיים בעזרה עמודים קטנים נקראים ננסים״"],
+        [c0.hang0 + OWN.walk1, "״לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו. היה מפשיט ויורד עד שהוא מגיע לחזה״ (תמיד ד, ב); ובפסח — ברטנורא: ״ותולה אותו בגידי ארכובותיו״ (פסחים ה, ט)"],
+        [c0.hang0 + OWN.hang1 + 3.5, "״וכל מי שאין לו מקום לתלות ולהפשיט, מקלות דקים חלקים היו שם, ומניח על כתפו ועל כתף חברו, ותולה ומפשיט״ (ה, ט) — וכן בשבת: ״ואין הלכה כרבי אליעזר, שמותר לטלטל אותן המקלות, דאין שבות במקדש״ (ברטנורא)"],
+        [c0.emu0 + 0.3, "״קרעו והוציא אמוריו, נתנו במגיס והקטירן על גבי המזבח״ (ה, י) — ברטנורא: ״במגיס — בקערה״; הרמב״ם: ״ומוציא את האימורין ונותנן בכלי ומולחן ומקטירן הכהן על גבי המזבח״ (א, יד)"],
+        [c0.exit0 - 1.5, "״יצתה כת ראשונה וכו׳. תנא: כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו. אמר רב עיליש: טייעות״ (פסחים סה:)"],
+        [c0.exit0 + 2.5, sh ? "בשבת: ״יצתה כת הראשונה וישבה לה בהר הבית״ (פסחים סד:) — ברטנורא: ״בשבת קאמר, שאין יכולין להוליך פסחיהן״" : "״יצתה כת ראשונה, ונכנסה כת שניה״ (פסחים סד.); השל״ה: ״גמרו להקריב, פותחין העזרה. יצאה כת א׳, נכנס כת ב׳, נועלין דלתות העזרה״; ובחול — המאירי: ״תיכף שהיה ענין ההקרבה נעשה היו יוצאין וצולין את פסחיהם״"],
         [C[1].lock + 0.4, "״כמעשה הראשונה כך מעשה השניה והשלישית״ (ה, ז)"],
-        [C[1].exit0, sh ? "בשבת: ״שניה בחיל״ (פסחים סד:) — ברטנורא: ״בחיל — בין הסורג לחומת העזרה של נשים״" : "״יצתה שניה, נכנסה שלישית״ (ה, ז) — פותחין את העזרה, ונועלין אחר הנכנסים"],
+        [C[1].exit0, sh ? "בשבת: ״שניה בחיל״ (פסחים סד:) — ברטנורא: ״בחיל — בין הסורג לחומת העזרה של נשים״" : "״יצתה שניה, נכנסה שלישית״ (ה, ז) — פותחין את העזרה, ונועלין אחר הנכנסים; וכל כת יוצאת ופסחה על גבה"],
         [C[2].lock + 0.4, "״רבי יהודה אומר: מימיהם של כת שלישית לא הגיעו לאהבתי כי ישמע ה׳, מפני שעמה מועטין״ (ה, ז)"],
-        [C[2].exit0, sh ? "בשבת: ״והשלישית במקומה עומדת״ (פסחים סד:); הרמב״ם: ״והשלישית עומדין במקומן בעזרה, ושוהים הכל עד מוצאי שבת״ (א, יז)" : "״יצאת שלישית״ — וצולין את פסחיהם (המאירי)"],
+        [C[2].exit0, sh ? "בשבת: ״והשלישית במקומה עומדת״ (פסחים סד:); הרמב״ם: ״והשלישית עומדין במקומן בעזרה, ושוהים הכל עד מוצאי שבת״ (א, יז)" : "״יצאת שלישית״ — ופסחה על גבה, וצולין את פסחיהם (המאירי)"],
         [T.wash0, sh ? "״ורוחצין את העזרה בשבת, שאין אסור שבות במקדש״ (רמב״ם קרבן פסח א, טז); במשנה: ״אלא שהכהנים מדיחים את העזרה שלא ברצון חכמים״ (ה, ח)" : "״שלמה כת שלישית ויצאת — רוחצים את העזרה״ (רמב״ם קרבן פסח א, טו)"],
-        [T.end0, sh ? "״חשכה — יצאו וצלו את פסחיהן״ (ה, י) — ברטנורא: ״שאין צליית הפסח דוחה את השבת״. מספר האנשים, השורות, מקומות העמידה והשעות — בחירת מודל" : "בחול כל כת יוצאת מיד וצולה (המאירי פסחים סד.). מספר האנשים, השורות, מקומות העמידה והשעות — בחירת מודל"]
+        [T.roast0 - 1.2, (sh ? "״חשכה — יצאו וצלו את פסחיהן״ (ה, י) — ברטנורא: ״שאין צליית הפסח דוחה את השבת״. " : "") + "״כיצד צולין את הפסח? מביאין שפוד של רמון, תוחבו מתוך פיו עד בית נקובתו״ (פסחים ז, א); ברטנורא: ״ולא שאר עצים, דמפקי מיא... ובשפוד של מתכת לא... דחם מקצתו חם כולו״"],
+        [T.roast0 + 4.5, SH.pesachRoast.mode === "yossi" ? "״ונותן את כרעיו ואת בני מעיו לתוכו, דברי רבי יוסי הגלילי״ (ז, א)" : "״רבי עקיבא אומר: כמין בישול הוא זה, אלא תולין חוצה לו״ (ז, א); ברטנורא: ״תוחבן בשפוד למעלה מפיו של טלה. והלכה כרבי עקיבא״"],
+        [T.roast0 + 9, "הרמב״ם (קרבן פסח ח, י): ״תוחבו מתוך פיו עד בית נקובתו בשפוד של עץ ותולהו לתוך התנור והאש למטה... ושפוד של רמון היו בוררין לצליתו כדי שלא יזרק את מימיו ויבשלהו״"],
+        [T.roast0 + 13.5, "״נגע בחרסו של תנור, יקלוף את מקומו״ (ז, ב) — הרמב״ם: ״מפני שהוא צלי החרס״ (ח, יא). לכן הוא תלוי באמצע התנור, רחוק מדפנותיו"],
+        [T.end0, "מספר האנשים, השורות, מקומות העמידה, הבעלים שתולים ומפשיטים, צורת התנור, הווים שבו, מקום הצלייה והשעות — בחירת מודל"]
       ];
       return L.sort((a, b) => a[0] - b[0]);
     };
     const keys = () => {
-      const c0 = C[0], c1 = C[1], c2 = C[2];
-      // (the rows seen from the north-east, clear of the altar; the going out seen from the rows' heads toward the gate - PESACH_CAMS_487)
-      const wide = [[118, 64, 52], [44, 16, -8]], gate = [[70, 30, 24], [86, 16, 0]], rows = [[76, 26, -42], [52, 17, -20]], altarEnd = [[68, 23, -18], [51, 17.5, -9]], hooks = [[68, 25, -34], [52, 18.5, -50]];
+      const c0 = C[0], c1 = C[1], c2 = C[2], thr0 = c0.slay + RCV + (NP - 1) * SW;
+      // PESACH_SLOW_488: the eye close to the hands - along the second row (silver, x 48) from its east, at its head; then down it after the
+      // bowl; the altar's end for the throw; the pillars for the hanging and the flaying; the sticks; the going out at the gate
+      const wide = [[118, 64, 52], [44, 16, -8]], gate = [[70, 30, 24], [86, 16, 0]];
+      const hx = 48, zH = Z_HEAD, zE = Z_END;
+      const head = [[hx + 4.0, F + 4.1, zH + 1.4], [hx + 0.2, F + 1.6, zH - 0.7]];
+      const mid1 = [[hx + 3.8, F + 4.0, rowZ(5) + 1.4], [hx + 0.3, F + 1.8, rowZ(6)]];
+      const mid2 = [[hx + 3.8, F + 4.0, rowZ(2) + 1.4], [hx + 0.3, F + 1.8, rowZ(3)]];
+      const altarEnd = [[hx + 4.6, F + 4.2, zE - 3.2], [hx - 0.2, F + 1.7, zE + 1.4]];
+      const altarWide = [[68, 23, -18], [51, 17.5, -9]];
+      const hooks = [[hx + 2.4, F + 3.4, -46.2], [hx + 0.6, F + 1.9, -51.6]], hooksWide = [[62, 24, -38], [52, 17.5, -51]];
+      const sticks = [[64.5, F + 3.6, -46.5], [66.5, F + 1.9, -52]];
       const ex = [[64, 30, -38], [86, 16, -4]];
       return [
         [0, ...wide], [3.5, ...wide],
         [c0.t0 + 0.8, ...gate], [c0.lock - 0.6, ...gate],
-        [c0.lock + 0.6, ...wide], [c0.pass0 - 0.4, ...rows], [c0.pass0 + 4, ...rows],
-        [c0.pass0 + 5, ...altarEnd], [c0.hang0 - 0.4, ...altarEnd],
-        [c0.hang0 + 0.4, ...hooks], [c0.emu0 + 1.0, ...hooks],
-        [c0.emu0 + 2.2, [80, 31, 33], [57, 20, 40]], [c0.emu1 - 0.6, [80, 31, 33], [57, 21.5, 34]],
-        [c0.exit0 + 0.4, ...ex], [c1.t0 + 2, ...ex],
-        [c1.lock + 0.4, ...wide], [c1.pass0 + 0.4, ...rows], [c1.pass0 + 3.2, ...altarEnd], [c1.exit0 - 0.2, ...altarEnd],
-        [c1.exit0 + 0.6, ...ex], [c2.t0 + 2, ...ex],
-        [c2.lock + 0.4, ...rows], [c2.pass0 + 3, ...altarEnd], [c2.exit0, ...altarEnd],
-        [c2.exit0 + 1, ...wide], [T.wash0 + 0.5, [100, 50, 44], [46, 16, 0]], [T.end0, [100, 50, 44], [46, 16, 0]], [T.end, ...wide]
+        [c0.lock + 0.6, ...wide],
+        [c0.slay - 1.0, ...head], [c0.slay + RCV + SW * 1.2, ...head],
+        [c0.slay + RCV + SW * 3.2, ...mid1], [c0.slay + RCV + SW * 4.6, ...mid1],
+        [c0.slay + RCV + SW * 6.2, ...mid2], [c0.slay + RCV + SW * 7.4, ...mid2],
+        [thr0 - 0.4, ...altarEnd], [thr0 + THR + 0.6, ...altarEnd], [thr0 + THR + 2.2, ...altarWide], [c0.hang0 + 0.2, ...altarWide],
+        [c0.hang0 + 2.0, ...hooksWide], [c0.hang0 + OWN.walk1 - 0.4, ...hooksWide],
+        [c0.hang0 + OWN.walk1 + 0.6, ...hooks], [c0.hang0 + OWN.hang1 + 3.2, ...hooks],
+        [c0.hang0 + OWN.hang1 + 4.2, ...sticks], [c0.hang0 + OWN.flay1 - 0.6, ...sticks],
+        [c0.emu0 + 1.6, [80, 31, 33], [57, 20, 40]], [c0.emu1 - 0.6, [80, 31, 33], [57, 21.5, 34]],
+        [c0.exit0 - 1.8, ...hooksWide], [c0.exit0 + 0.6, ...ex], [c1.t0 + 2, ...ex],
+        [c1.lock + 0.4, ...wide], [c1.slay + 1, ...head], [c1.slay + RCV + SW * 2.5, ...mid1], [c1.slay + PASS_LEN - THR - 0.5, ...altarEnd], [c1.slay + PASS_LEN + 1.5, ...altarEnd],
+        [c1.exit0 - 0.5, ...hooksWide], [c1.exit0 + 0.8, ...ex], [c2.t0 + 2, ...ex],
+        [c2.lock + 0.4, ...wide], [c2.slay + 1, ...mid1], [c2.slay + PASS_LEN - THR - 0.5, ...altarWide], [c2.exit0, ...altarWide],
+        [c2.exit0 + 1, ...ex], [T.wash0 + 0.5, [100, 50, 44], [46, 16, 0]], [T.wash1, [100, 50, 44], [46, 16, 0]],
+        // PESACH_ROAST_488: over the mount to the oven, by it, and over its mouth - the spit, the hooks, the lamb in the fire's light
+        ...(() => { const [rx, rz] = ROAST_AT(), y = roastY(); return [
+          [T.wash1 + 1.6, [rx + 40, y + 70, rz - 40], [rx, y + 1, rz]],
+          [T.roast0, [rx + 5.5, y + 4.6, rz + 5.0], [rx, y + 1.6, rz]], [T.roast0 + 4.2, [rx + 5.0, y + 4.4, rz + 4.4], [rx, y + 1.7, rz]],
+          [T.roast0 + 6.0, [rx + 1.25, y + 4.7, rz + 1.45], [rx, y + 1.35, rz - 0.05]], [T.roast0 + 13.0, [rx + 1.1, y + 4.6, rz + 1.3], [rx, y + 1.2, rz]],
+          [T.roast0 + 14.5, [rx + 3.6, y + 3.6, rz + 3.4], [rx, y + 1.5, rz]], [T.end0, [rx + 3.8, y + 3.8, rz + 3.6], [rx, y + 1.5, rz]],
+          [T.end, [rx + 9, y + 7, rz + 9], [rx, y + 1.5, rz]]]; })()
       ];
     };
     // ---- sounds: the trumpets when the gates are shut (5:5) and at each reading of the Hallel (the Rambam 1:12)
-    const BLASTS = () => { const a = []; for (const c of C) { a.push(c.lock + 0.2); a.push(c.pass0 + 0.6); if (c.pass1 - c.pass0 > 8) a.push(c.pass0 + 6); } return a; };
+    const BLASTS = () => { const a = []; for (const c of C) { a.push(c.lock + 0.2); a.push(c.pass0 + 0.6); if (c.pass1 - c.pass0 > 8) a.push(c.pass0 + 9); } return a; };
     let sndT = -1;
     // ---- start, stop
     const W = () => SH.walk;
     const leave = () => {
       if (!PS.saved) return;
+      const sv = PS.saved;
       PS.saved = null;
       G.visible = false;
       const NG = SH.nightGates; if (NG && typeof NG.release === "function") { try { NG.release(); } catch (_) {} }
       if (SH.demoHour) SH.demoHour.clear();
+      if (sv.slaughter && SH.slaughterLayout) { try { SH.slaughterLayout.set(sv.slaughter); } catch (_) {} }   // PESACH_HANG_488: the layout given back
+      if ("camLow0" in sv) { if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; }   // PESACH_ROAST_488
     };
     const finish = () => { PS.run = false; sndT = -1; leave(); };
+    const prime = () => {
+      build(); FLC.clear();
+      Z_END = altarN() - 2.6; Z_HEAD = rowZ(NP - 1);
+      relay(); relayT();
+      if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;   // the fleece cut away as he flays
+      // PESACH_HANG_488: the pillars as the Bartenura (their hooks where the owners hang the lambs); and where they stand (R. Yose's place)
+      const SL = SH.slaughterLayout, sg = ctx2.root.getObjectByName ? ctx2.root.getObjectByName("slaughter-place") : null;
+      SH.slaughterZ = sg ? sg.position.z : 0;
+      return SL && SL.current !== "bartenura" ? SL.current : null;
+    };
     const start = () => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("pesachDemo");
-      build(); FLC.clear();
-      Z_END = altarN() - 2.6; Z_HEAD = rowZ(NP - 1);
-      PS.saved = { at: Date.now() };
+      const old = prime();
+      if (old) SH.slaughterLayout.set("bartenura");
+      try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {}   // PESACH_ROAST_488
+      PS.saved = { at: Date.now(), slaughter: old, camLow0: SH.camLow };
+      { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }   // PESACH_ROAST_488: the eye down to the oven, far under the mount
       G.visible = true;
       PS.run = true;
       apply(0);
@@ -426,5 +887,7 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { stop(); start(); }
     });
-    SH.pesachDemo = { start, stop, T, C, at: (t) => { build(); FLC.clear(); Z_END = altarN() - 2.6; Z_HEAD = rowZ(NP - 1); G.visible = true; apply(t); }, done: () => { G.visible = false; leave(); } };
+    SH.pesachDemo = { start, stop, get T() { return T; }, get C() { return C; }, at: (t) => { prime(); G.visible = true; { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; } try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {} apply(t); }, done: () => { G.visible = false; leave(); },
+      // (for the checks: the moments of the first group's blood)
+      marks: () => { const c0 = C[0]; return { slay: c0.slay, rcv: RCV, sw: SW, thr: THR, np: NP, throw0: c0.slay + RCV + (NP - 1) * SW, hang0: c0.hang0, own: OWN, emu0: c0.emu0, exit0: c0.exit0, end: T.end }; } };
   }

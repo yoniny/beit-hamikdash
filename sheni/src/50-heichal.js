@@ -1782,6 +1782,7 @@
         // the walk's written second now, from its own start (after the lead-in)
         now() { if (!S) return -1; const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW; return (S.soft ? pw(S.soft.ts, S.soft.src, t) : t) - LEAD; },   // DEMO_PAUSE_207: stands while paused
         stop,
+        seek(t) { if (S && !S.soft) S.t0 = (S.pausedAt != null ? S.pausedAt : performance.now()) - (t + LEAD) * 1000 * SLOW; },   // (the checks' way to a moment: SEEK_488)
         get on() { return !!S; }
       };
       ctx2.shared.walk = W;
