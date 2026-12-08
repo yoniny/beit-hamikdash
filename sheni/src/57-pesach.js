@@ -203,6 +203,7 @@
     const ROWS = [{ x: 44, metal: "silver" }, { x: 48, metal: "silver" }, { x: 56, metal: "gold" }, { x: 60, metal: "gold" }];
     // the altar's north face: z -7 in its place by Middot (the row "מקום המזבח" moves it - 40-altar.js altarPlace)
     const altarN = () => { const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; return -7 + (dz - 12.5); };
+    const BLOOD_D = 0.9;   // PESACH_BLOOD_488: the blood's height at the end ("עד ארכובותיהם"; under the benches' top, an amah)
     const NP = 10, DZP = 2.1;   // PESACH_PASS_488: ten priests in a row, 2.1 apart - two neighbours' hands meet between them
     let Z_END = -9.6;
     const rowZ = (i) => Z_END - i * DZP;   // i 0 - at the altar ... NP - 1 - the row's head, by the place of slaughter
@@ -424,6 +425,42 @@
       { const yD = fl(83.8, 10); PP.crowd(D.lev, LEV_Z.map((z) => [83.8, z, -Math.PI / 2]), { y: yD, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "pesachLevites" }); }
       // the water of the washing: over the priests' court's floor
       D.water = new Mesh(new PlaneGeometry(64, 112).rotateX(-Math.PI / 2), waterM); D.water.position.set(44, F + 0.04, 0); D.water.renderOrder = 3; D.water.userData.noPick = true; D.water.visible = false; G.add(D.water);
+      // PESACH_BLOOD_488 (a report the user sent, 8.12.2026 17:54: "אתם עושים דוכנים שיעמדו כשהדם ממלא את העזרה אבל לא עושים בקרבן פסח שהדם
+      // באמת ממלא"): the court plugged and its floor under the blood - Pesachim 65b (106:2002): "למה פוקקין את העזרה? אמרו לו: שבח הוא לבני
+      // אהרן שילכו עד ארכובותיהם בדם"; Rashi (2162:3076): "את נקב חומת העזרה שהדמים המתערבין באמה יוצאים בו לחוץ, והיו פוקקין אותו בכל
+      // ערבי פסחים". It rises with the groups to under the benches' top (an amah - BENCH_HIGH_488; "דמסגי אאיצטבי", 106:2006), and goes
+      // with the washing. Its height and how it rises - model choices (the user's answer: "דם עד 0.9")
+      // (492, the user 18:15: "לא יכול להיות שהצבע יהיה אדום בלבד, צריך הדמיה של דם, דהיינו ניגר ולא יציב"): a liquid - darker and lighter
+      // streaks that flow slowly (its colour map), small moving ripples (its normal map, the other way), the gloss of a wet surface
+      const bloodLiquid = (() => {
+        const N = 128, TAU2 = Math.PI * 2, W = [];
+        let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+        for (let k = 0; k < 9; k++) W.push([1 + Math.floor(rnd() * 3), Math.floor(rnd() * 7) - 3, 0.5 + rnd() * 0.8, rnd() * TAU2]);   // (whole frequencies - the tile repeats seamlessly)
+        const H = new Float32Array(N * N), S2 = new Float32Array(N * N);
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          let h = 0, st = 0;
+          for (const [fx, fy, a, ph] of W) h += a * Math.sin(TAU2 * (fy * x + fx * 3 * y) / N + ph);
+          for (let k = 0; k < 4; k++) st += Math.sin(TAU2 * ((k + 1) * x / N + (k % 2 ? 1 : -1) * y / N) + k * 1.7) / (k + 1);
+          H[y * N + x] = h; S2[y * N + x] = st;
+        }
+        const cv = document.createElement("canvas"), nv = document.createElement("canvas"); cv.width = cv.height = nv.width = nv.height = N;
+        const cx = cv.getContext("2d"), nx = nv.getContext("2d"), ci = cx.createImageData(N, N), ni = nx.createImageData(N, N);
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          const i = y * N + x, u = 0.5 + 0.28 * S2[i], q = 4 * i;
+          ci.data[q] = 52 + 70 * u; ci.data[q + 1] = 4 + 8 * u; ci.data[q + 2] = 6 + 9 * u; ci.data[q + 3] = 255;
+          const dx = H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N], dy = H[((y + 1) % N) * N + x] - H[((y + N - 1) % N) * N + x];
+          const l = Math.hypot(dx * 0.5, dy * 0.5, 1);
+          ni.data[q] = 128 + 127 * (-dx * 0.5 / l); ni.data[q + 1] = 128 + 127 * (-dy * 0.5 / l); ni.data[q + 2] = 128 + 127 / l; ni.data[q + 3] = 255;
+        }
+        cx.putImageData(ci, 0, 0); nx.putImageData(ni, 0, 0);
+        const map = new CanvasTexture(cv), nrm = new CanvasTexture(nv);
+        map.colorSpace = SRGBColorSpace;
+        for (const t of [map, nrm]) { t.wrapS = t.wrapT = RepeatWrapping; }
+        map.repeat.set(5, 10); nrm.repeat.set(9, 18);
+        return new MeshStandardMaterial({ map, normalMap: nrm, color: 0xffffff, roughness: 0.26, metalness: 0.0, envMapIntensity: 0.4, transparent: true, opacity: 0.96 });
+      })();
+      D.flood = new Mesh(new PlaneGeometry(65.5, 134).rotateX(-Math.PI / 2), bloodLiquid);
+      D.flood.position.set(43.75, F + 0.02, 0); D.flood.renderOrder = 2; D.flood.userData.noPick = true; D.flood.visible = false; G.add(D.flood);
       PS.built = true;
       return D;
     };
@@ -735,6 +772,18 @@
       d.lev.visible = !!c && t < T.wash0;
       // the washing: the water over the court and away
       { const u = (t - T.wash0) / (T.wash1 - T.wash0); d.water.visible = u > 0 && u < 1; if (d.water.visible) d.water.material.opacity = 0.42 * Math.sin(Math.PI * u); }
+      // PESACH_BLOOD_488: the blood over the floor - from the first group's blood to the third's going out, to 0.9; the washing takes it away
+      if (d.flood) {
+        const c0 = C[0], c2 = C[2], up = c0 ? clamp((t - c0.slay - RCV) / Math.max(1, c2.exit0 - c0.slay - RCV), 0, 1) : 0, down = clamp((t - T.wash0) / ((T.wash1 - T.wash0) * 0.7), 0, 1);
+        const lv = BLOOD_D * up * (1 - down);
+        d.flood.visible = !!c0 && lv > 0.02;
+        if (d.flood.visible) {
+          d.flood.position.y = F + lv;
+          const m = d.flood.material;   // it flows: the streaks one way, the ripples another, and the ripples' strength breathes
+          if (m.map) m.map.offset.set(t * 0.011, t * 0.004);
+          if (m.normalMap) { m.normalMap.offset.set(-t * 0.021, t * 0.013); const k = 0.55 + 0.25 * Math.sin(t * 1.3); m.normalScale.set(k, k); }
+        }
+      }
       // PESACH_ROAST_488: the roasting - the lamb in the oven from the start, browning; the switch: the shanks and the entrails on the spit
       // over its mouth (R. Akiva) or inside it (R. Yossi HaGlili - not seen)
       {
@@ -778,6 +827,8 @@
         [c0.exit0 - 1.5, "״יצתה כת ראשונה וכו׳. תנא: כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו. אמר רב עיליש: טייעות״ (פסחים סה:)"],
         [c0.exit0 + 2.5, sh ? "בשבת: ״יצתה כת הראשונה וישבה לה בהר הבית״ (פסחים סד:) — ברטנורא: ״בשבת קאמר, שאין יכולין להוליך פסחיהן״" : "״יצתה כת ראשונה, ונכנסה כת שניה״ (פסחים סד.); השל״ה: ״גמרו להקריב, פותחין העזרה. יצאה כת א׳, נכנס כת ב׳, נועלין דלתות העזרה״; ובחול — המאירי: ״תיכף שהיה ענין ההקרבה נעשה היו יוצאין וצולין את פסחיהם״"],
         [C[1].lock + 0.4, "״כמעשה הראשונה כך מעשה השניה והשלישית״ (ה, ז)"],
+        [C[1].slay + 2, "״למה פוקקין את העזרה? אמרו לו: שבח הוא לבני אהרן שילכו עד ארכובותיהם בדם״ (פסחים סה:) — רש״י: ״את נקב חומת העזרה, שהדמים המתערבין באמה יוצאים בו לחוץ, והיו פוקקין אותו בכל ערבי פסחים״"],
+        [C[1].slay + 8.5, "״בהולכת אברים לכבש ובהולכת דם, מיהא היכי אזלי? דמסגי אאיצטבי״ (פסחים סה:) — רש״י (זבחים לה.): ״איצטבאות גבוהין היו שם בנין אבנים, ואינן חוצצין, דמן הרצפה הן״. גובה הדם וקצב עלייתו — בחירת מודל"],
         [C[1].exit0, sh ? "בשבת: ״שניה בחיל״ (פסחים סד:) — ברטנורא: ״בחיל — בין הסורג לחומת העזרה של נשים״" : "״יצתה שניה, נכנסה שלישית״ (ה, ז) — פותחין את העזרה, ונועלין אחר הנכנסים; וכל כת יוצאת ופסחה על גבה"],
         [C[2].lock + 0.4, "״רבי יהודה אומר: מימיהם של כת שלישית לא הגיעו לאהבתי כי ישמע ה׳, מפני שעמה מועטין״ (ה, ז)"],
         [C[2].exit0, sh ? "בשבת: ״והשלישית במקומה עומדת״ (פסחים סד:); הרמב״ם: ״והשלישית עומדין במקומן בעזרה, ושוהים הכל עד מוצאי שבת״ (א, יז)" : "״יצאת שלישית״ — ופסחה על גבה, וצולין את פסחיהם (המאירי)"],

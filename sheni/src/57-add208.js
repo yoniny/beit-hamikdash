@@ -3083,7 +3083,8 @@
     await tm_yield();   // LOAD_SLICE_R10
     {
       const BG = grp("highBenches", true);   // BENCHES_ON (the user 24.11.2026: the "without" option cancelled - the benches always shown, as Chalamish describes)
-      const F = LV.KOH, RW = 0.7, RH = 0.5, GAP = 0.75;   // BENCH_THIN_420 (the user 24.11.2026: "תדקק קצת את האיצטבאות בעובי שלהן"): 0.7 (1 until now)
+      const F = LV.KOH, RW = 0.7, RH = 1.0, GAP = 0.75;   // BENCH_HIGH_488 (the user, 8.12.2026 18:01: "אצטבאות אמה, דם עד 0.9"): an amah high (half an amah until now) - over the blood of Pesach eve, which rose "עד ארכובותיהם" (57-pesach.js PESACH_BLOOD_488)
+        // BENCH_THIN_420 (the user 24.11.2026: "תדקק קצת את האיצטבאות בעובי שלהן"): 0.7 (1 until now)
       // KIYOR_PLACE_470 (the user, 1.12.2026: "שים לב שהכיור לא נתקע באיצטבא - אם כן תסיר במיקום זה את האיצטבא"): the rows are cut
       // round the laver's well, its base and its machine wherever they stand (40-altar.js relayout -> SH.benchesCut, world rects; here in the altar's frame)
       // BENCH_CLEAR_487 (the check of 8.12.2026 - the user, 01:48: "תוודא ששום דבר לא נתקע באצטבאות, כולל המסיבה, כולל הכל"): besides
