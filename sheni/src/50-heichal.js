@@ -1578,7 +1578,7 @@
       const wW = [], bW = [], dW = [], pW = [];
       for (const z of [-5, 5]) { wW.push(m4(-71.55, WY, z, 0, -Math.PI / 2, 0)); bW.push(m4(-71.55 + 3.9, WY, z, 0, -Math.PI / 2, 0)); dW.push(m4(-71.55, HW_Y1 + 0.1, z, 0, -Math.PI / 2, 0)); pW.push(m4(-64.85, WY, z, 0, Math.PI / 2, 0)); }
       instMesh(g, winG, winMat, wW, false); instMesh(g, backG, backMat, bW, false); DOMES.push(instMesh(g, domeG, domeM, dW, false)); instMesh(g, pG, dayM, pW, false);
-      ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, כד)", x: -24, y: 62.5, z: 37, size: 1.3 });
+      ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, ג, אות כד)", x: -24, y: 62.5, z: 37, size: 1.3 });   // FABLE_FIX_500 (F7): the mishnah and the letter, as the cards
       // ATAROT_488 (the user, 8.12.2026 19:08, of his sources on Middot 3:8 "ורואין את העטרת": "לכתוב את המקורות ולהוסיף מתג"; 19:14 "רק
       // לחלם ולטוביה - כתוב מפורש!"): TWO READINGS of the crowns in the windows (the row sh112; ctx2.shared.atarot.set("geonim" | "rashi")).
       // The default - the domes above: Tosafot Gittin 7a (1917:93) and the Mordechai, Berachot 100-101 (Kovetz Shitot Kamai 7545:8681) in the
