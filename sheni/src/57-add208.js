@@ -3781,7 +3781,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // upright: on a slope the hips stand higher over the floor by 1/cos - so the body comes down by that, and by half the step's rise and
         // a little for the steps' noses, so the hind hoof reaches back down the slope); each hoof's place under its hip
         const gF = Pr.gS(S2.s + 1.0), gH = Pr.gS(S2.s - 1.15), th = Math.atan2(gF - gH, 2.15), cT = Math.cos(th), sT = Math.sin(th), A0 = tb.STRd[Math.min(tb.STRd.length - 1, Math.max(0, Math.floor(t * 120)))] || 0;
-        const sl3 = (d2) => Math.atan(Math.abs(Pr.gS(S2.s + d2 + 0.3) - Pr.gS(S2.s + d2 - 0.3)) / 0.6), thd = Math.max(Math.abs(th), Math.min(0.75, Math.max(sl3(-1.15), sl3(1.0)))), cD = Math.cos(thd), sD = Math.sin(thd);
+        const sl3 = (d2) => Math.atan(Math.abs(Pr.gS(S2.s + d2 + 0.3) - Pr.gS(S2.s + d2 - 0.3)) / 0.6), thd = Math.max(Math.abs(th), Math.min(0.75, Math.max(sl3(-1.15), sl3(1.0))) * Math.min(1, Math.abs(th) / 0.35)), cD = Math.cos(thd), sD = Math.sin(thd);   // OX_LOOK_488: the hooves' own slope only as the body pitches - on the flat before a flight it crouched by an amah
         // SOUTH_SMALL_430: a step's face (the court gates' steps, an amah high) read as a slope of 59 degrees and sank the body by an amah and more - its rump
         // and its tail under the floor at the Bechorot gate's threshold; no more than a stair's 43 here
         let yC = (gF * 1.15 + gH * 1.0) / 2.15 - 1.8 * (1 / cD - 1) - 0.5 * A0 * sD / cD - 0.25 * sD / 0.7071;
