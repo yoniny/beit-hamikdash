@@ -1571,13 +1571,34 @@
         pN.push(m4(x, WY, -9.35, 0, 0, 0)); pS.push(m4(x, WY, 9.35, 0, Math.PI, 0));
       }
       const pG = new PlaneGeometry(1.1, 1.1);
-      instMesh(g, winG, winMat, wN, false); instMesh(g, backG, backMat, bN, false); instMesh(g, domeG, domeM, dN, false); instMesh(g, pG, dayM, pN, false);
-      cut.push(instMesh(g, winG, winMat, wS, false), instMesh(g, backG, backMat, bS, false), instMesh(g, domeG, domeM, dS, false), instMesh(g, pG, dayM, pS, false));
+      const DOMES = [];   // ATAROT_488: the domes - the Geonim and Yachin; hidden in Rashi's reading (below)
+      instMesh(g, winG, winMat, wN, false); instMesh(g, backG, backMat, bN, false); DOMES.push(instMesh(g, domeG, domeM, dN, false)); instMesh(g, pG, dayM, pN, false);
+      cut.push(instMesh(g, winG, winMat, wS, false), instMesh(g, backG, backMat, bS, false), DOMES[DOMES.push(instMesh(g, domeG, domeM, dS, false)) - 1], instMesh(g, pG, dayM, pS, false));
       // the Holy of Holies' west wall: two
       const wW = [], bW = [], dW = [], pW = [];
       for (const z of [-5, 5]) { wW.push(m4(-71.55, WY, z, 0, -Math.PI / 2, 0)); bW.push(m4(-71.55 + 3.9, WY, z, 0, -Math.PI / 2, 0)); dW.push(m4(-71.55, HW_Y1 + 0.1, z, 0, -Math.PI / 2, 0)); pW.push(m4(-64.85, WY, z, 0, Math.PI / 2, 0)); }
-      instMesh(g, winG, winMat, wW, false); instMesh(g, backG, backMat, bW, false); instMesh(g, domeG, domeM, dW, false); instMesh(g, pG, dayM, pW, false);
-      ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים, ועל כל חלון כיפה מוזהבת (יכין, מידות ד, כד)", x: -24, y: 62.5, z: 37, size: 1.3 });
+      instMesh(g, winG, winMat, wW, false); instMesh(g, backG, backMat, bW, false); DOMES.push(instMesh(g, domeG, domeM, dW, false)); instMesh(g, pG, dayM, pW, false);
+      ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, כד)", x: -24, y: 62.5, z: 37, size: 1.3 });
+      // ATAROT_488 (the user, 8.12.2026 19:08, of his sources on Middot 3:8 "ורואין את העטרת": "לכתוב את המקורות ולהוסיף מתג"; 19:14 "רק
+      // לחלם ולטוביה - כתוב מפורש!"): TWO READINGS of the crowns in the windows (the row sh112; ctx2.shared.atarot.set("geonim" | "rashi")).
+      // The default - the domes above: Tosafot Gittin 7a (1917:93) and the Mordechai, Berachot 100-101 (Kovetz Shitot Kamai 7545:8681) in the
+      // Geonim's name, "כעין כיפות מוזהבות שעושין בחלונות"; Yachin (819:465, 526). Rashi on Zechariah 6:14 (3677:191): "והעטרות תהיינה
+      // בהיכל ה׳ לזכרון טוב לחלם ולטוביה אשר התנדבו הכסף והזהב. ואותן עטרות היו תלויות בחלונות בגבה ההיכל" (and so the Radak 3544:250,
+      // the Metzudat David 3331:260, the Malbim 3375:158, the Meiri 6033:56) - the crowns themselves hang in the windows: two (the user's
+      // word - the two who gave), of gold and of silver. MODEL CHOICES: in the two windows nearest the ulam, the gold one south and the silver
+      // north; their size; the chain they hang by
+      {
+        const silverM = new MeshStandardMaterial({ color: 0xe2e6ec, metalness: 0.85, roughness: 0.25 }), goldM2 = M2.gold.clone();
+        const crownG = (() => { const parts = [new CylinderGeometry(0.42, 0.4, 0.3, 28, 1, true)]; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; parts.push(new ConeGeometry(0.06, 0.2, 6).translate(Math.cos(a) * 0.42, 0.25, Math.sin(a) * 0.42)); parts.push(new SphereGeometry(0.035, 8, 6).translate(Math.cos(a) * 0.42, 0.37, Math.sin(a) * 0.42)); } parts.push(new TorusGeometry(0.41, 0.03, 6, 28).rotateX(Math.PI / 2).translate(0, -0.15, 0)); return mergeGeometries(parts.map((q) => q.index ? q.toNonIndexed() : q)); })();
+        const CR = new Group(); CR.name = "heichalAtarot"; CR.visible = false; g.add(CR);
+        const xC = XH[XH.length - 1];
+        for (const [z, m] of [[16.05 - 1.7, goldM2], [-16.05 + 1.7, silverM]]) {
+          const c = new Mesh(crownG, m); c.position.set(xC, WY - 0.35, z); c.castShadow = true; CR.add(c);
+          const ch = new Mesh(new CylinderGeometry(0.02, 0.02, HW_Y1 - (WY - 0.35) - 0.15, 6), m); ch.position.set(xC, (HW_Y1 + WY - 0.2) / 2, z); CR.add(ch);
+          if (z > 0) cut.push(c, ch);
+        }
+        ctx2.shared.atarot = { mode: "geonim", set(k) { this.mode = k === "rashi" ? "rashi" : "geonim"; const on = this.mode === "rashi"; for (const d of DOMES) d.visible = !on; CR.visible = on; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
+      }
     }
     H2.box(g, 6, 85, 1.1, M2.marble, -2, F, -35);
     H2.box(g, 60.3, 0.06, 18.6, M2.marble, -34.71, F + 0.01, 0);
