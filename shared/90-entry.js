@@ -3455,7 +3455,8 @@
       return Math.max(0, Math.min(1, (2 - el) / 10));
     };
     // ----- FIRES_486
-    const F = { groups: [], scanAt: -1e9, glows: [], glowTex: null, lights: [], lightsIn: false, useLights: true, ready: false, compiling: false, seen: 0 };
+    const F = { groups: [], scanAt: -1e9, glows: [], glowTex: null, lights: [], lightsIn: false, useLights: true, ready: false, compiling: false, seen: 0,
+      lamp: { on: false, p: new Vector3(), d: 48, i: 95 } };   // NIGHT_DEMO_487: the demonstration's lamp (fires.lamp below) - the last of the real lights
     try { F.useLights = localStorage.getItem("tm.night.lights") !== "0"; } catch (_) {}
     const WARM = (c) => !!c && c.r > 0.75 && c.g > 0.25 && c.g < 0.9 && c.b < 0.45;
     const texWarm = new WeakMap();   // a white additive picture is a fire when the picture itself is orange (the torches' flames and halos)
@@ -3650,9 +3651,13 @@
       for (let i = gi; i < F.glows.length; i++) F.glows[i].visible = false;
       // the three nearest groups in sight of the eye (within 160 amot) light the stones round them
       if (F.useLights && lightsReady()) {
-        const near = F.groups.filter((G) => G.vis && G.d < 160).sort((a, b) => a.d - b.d).slice(0, F.lights.length);
-        lightsIn(near.length > 0);
+        const lamp = F.lamp.on ? F.lamp : null, nF = F.lights.length - (lamp ? 1 : 0);
+        const near = F.groups.filter((G) => G.vis && G.d < 160).sort((a, b) => a.d - b.d).slice(0, nF);
+        lightsIn(near.length > 0 || !!lamp);
         F.lights.forEach((L, i) => {
+          // NIGHT_DEMO_487: a night demonstration's place lit round where the eye looks (a warm light, as of torches); no new light - the
+          // last of the three fires' lights (their shaders are ready), so the first night of a demonstration does not stop to compile
+          if (lamp && i === F.lights.length - 1) { L.position.copy(lamp.p); L.distance = lamp.d; L.intensity = k * lamp.i; return; }
           const G = near[i];
           if (!G) { L.intensity = 0; return; }
           L.position.copy(G.w);
@@ -3685,6 +3690,7 @@
       fires: {
         get lights() { return F.useLights; },
         setLights(on) { F.useLights = !!on; try { localStorage.setItem("tm.night.lights", on ? "1" : "0"); } catch (_) {} if (!on) lightsIn(false); },
+        lamp(on, p) { F.lamp.on = !!on; if (on && p) F.lamp.p.copy(p); },   // NIGHT_DEMO_487 (ent_demoHour)
         groups: () => F.groups.map((G) => ({ x: G.w.x, y: G.w.y, z: G.w.z, n: G.n, vis: G.vis })),
         state: () => ({ groups: F.groups.length, lightsIn: F.lightsIn, ready: F.ready, glows: F.glows.filter((s) => s.visible).length })
       }
@@ -3772,18 +3778,31 @@
       get cur() { return S.cur; },
       hm
     };
+    // NIGHT_DEMO_487 (the user's 407, 8.12.2026 07:25: "אולי אפשר להאיר נקודתית ואת הכל להחשיך?"): a demonstration whose stage is at night
+    // and has no night of its own (the immersion at 01:00, the laver by night, the golden lamps, the going out of Pesach on Shabbat) is
+    // shown at its hour - dark - and a warm light lies round the place the eye looks at (the lamp above), so its figures are seen; a stage of
+    // the day as before (the model's day, 10:00, when "יום ולילה" shows a night). When it ends, the hour is given back as it was
+    const _lp = new Vector3();
     ctx.animated.push(() => {
       const DN = ctx.shared.daytime, G = ctx.shared.nightGates;
       const busy = !!(G && typeof G.busy === "function" && G.busy());
-      if (busy && !S.was) { S.was = true; S.saved = DN && DN.on ? DN.hours : null; S.lit = false; }
-      if (busy && !S.lit && DN && DN.on) {
-        const NK = ctx.shared.nightKit;
-        if (!(NK && NK.on) && typeof DN.sunEl === "function" && DN.sunEl(DN.hours) < 3) { S.lit = true; DN.set(DN.DAY_HOUR); }
+      const lamp = (on) => { try { if (DN && DN.fires && typeof DN.fires.lamp === "function") { if (on && ctx.controls) { _lp.copy(ctx.controls.target); _lp.y += 5; } DN.fires.lamp(on, _lp); } } catch (_) {} };
+      if (busy && !S.was) { S.was = true; S.saved = DN && DN.on ? DN.hours : null; S.wasOn = !!(DN && DN.on); S.lit = false; S.dark = -1; }
+      if (busy && DN && typeof DN.sunEl === "function") {
+        const NK = ctx.shared.nightKit, own = !!(NK && NK.on), c = S.cur;
+        if (!own && c && c.model !== false && DN.sunEl(c.h) < 3) {
+          if (S.dark < 0 || Math.abs(c.h - S.dark) > 0.02) { S.dark = c.h; S.lit = true; DN.set(c.h); }
+          lamp(true);
+        } else {
+          lamp(false);
+          if (S.dark >= 0) { S.dark = -1; DN.set(DN.DAY_HOUR); }
+          else if (!S.lit && !own && DN.on && DN.sunEl(DN.hours) < 3) { S.lit = true; DN.set(DN.DAY_HOUR); }
+        }
       }
       if (!busy && S.was) {
-        S.was = false; S.cur = null;
-        if (S.lit && DN && S.saved != null) DN.set(S.saved);
-        S.lit = false; S.saved = null;
+        S.was = false; S.cur = null; lamp(false);
+        if (S.lit && DN) { if (S.saved != null) DN.set(S.saved); else if (!S.wasOn) DN.off(); }
+        S.lit = false; S.saved = null; S.dark = -1;
       }
     });
     ctx.shared.demoHour = api;
