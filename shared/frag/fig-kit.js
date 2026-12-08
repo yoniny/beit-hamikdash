@@ -1,0 +1,116 @@
+  // ===== FIG_KIT_488: THE FIGURES' KIT of the demonstrations - one text for both houses (the Second House's 57-parah.js and 57-hakhel.js,
+  // the First House's 61-hakhel.js; until 4.8.8 57-pesach.js's own copy). tm_figKit(ctx2, KK, G): KK - the priest kit (shared/frag/
+  // priest-kit.js: the Second House's SH.priestKit, the First House's ark_kit()); G - the demonstration's group (its floor's rays pass by it).
+  // The floor under a point (fl), the kit's figures (kohen: a priest in his four, or an Israelite in his robe's colour with a kippah; o.sc a
+  // child's size, o.beard), their arms solved to the hands' places (reach, reachL), their places (stand, toW, toL), and ways (way, along, walkK)
+  function tm_figKit(ctx2, KK, G) {
+    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, u) => a + (b - a) * u;
+    // ---- the floor under a point of the house's numbers, as shown (as 57-pesach.js), from a given height
+    const ray = new Raycaster(), RDN = new Vector3(0, -1, 0), FLC = new Map();
+    const floorAt = (x, z, from, far) => {
+      const k = Math.round(x * 2) + "," + Math.round(z * 2) + "," + Math.round(from);
+      if (FLC.has(k)) return FLC.get(k);
+      const q0 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x, z) : [x, z];
+      ray.set(new Vector3(q0[0], from, q0[1]), RDN); ray.near = 0; ray.far = far || 80; ray.camera = ctx2.camera;
+      let y = null;
+      for (const h of ray.intersectObjects(ctx2.root.children, true)) {
+        const o = h.object;
+        if (!o.isMesh || o.isSprite) continue;
+        let ok = true;
+        for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
+        if (!ok) continue;
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && o.userData.fade))) continue;
+        if (o.userData && (o.userData.walkDoor || o.userData.label)) continue;
+        y = h.point.y; break;
+      }
+      FLC.set(k, y);
+      return y;
+    };
+    const fl = (x, z, from, far) => { const y = floorAt(x, z, from == null ? 30 : from, far); return y == null ? 0 : y; };
+    // ---- the kit's figures (as 57-pesach.js): the robe, the face, the hands, the arms solved to the hands' places; o.sc - a child's size
+    if (!KK || !KK.handWr) { console.warn("[parah] no priest kit"); return null; }
+    const KF = (() => {
+      const FS = KK.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => KK.white(q);
+      return { FS, up: KK.UP * FS, fo: KK.FORE * FS, sx: KK.SH_X * FS, sy: KK.SH_Y * FS,
+        upG: sc(mergeGeometries([W1(KK.sph(0.07, 0.07, 0.07, 14, 10)), W1(KK.at(new CylinderGeometry(0.07, 0.058, KK.UP, 14), 0, -KK.UP / 2, 0)), W1(KK.at(KK.sph(0.058, 0.058, 0.058, 12, 8), 0, -KK.UP, 0))]), FS),
+        foG: sc(W1(KK.at(new CylinderGeometry(0.056, 0.046, KK.FORE, 14), 0, -KK.FORE / 2, 0)), FS),
+        footG: { 1: sc(KK.footGeo(1).translate(-0.1, 0, 0), FS), "-1": sc(KK.footGeo(-1).translate(0.1, 0, 0), FS) },
+        neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0),
+        kipG: (() => { try { return W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.99), -0.14), 0, KK.HEAD_Y + 0.002, -0.004)); } catch (_) { return null; } })(),
+        kipM: new MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.9 }) };
+    })();
+    const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _w = new Vector3();
+    const arm = (lean, sd, m) => {
+      const up = new Mesh(KF.upG, m), fo = new Mesh(KF.foG, m), hd = new Mesh(KK.handWr(sd, "rest"), KK.mHand);
+      for (const o of [up, fo, hd]) { o.castShadow = true; o.userData.noPick = true; lean.add(o); }
+      const S0 = new Vector3(sd * KF.sx, KF.sy, 0); up.position.copy(S0);
+      return { sd, S0, up, fo, hd, pose: "rest", E: new Vector3(), W: new Vector3() };
+    };
+    const armTo = (A, W, q, pose, pole) => {
+      if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; }
+      const a = KF.up, b = KF.fo;
+      _a.subVectors(W, A.S0); const D = _a.length() || 1e-6; _a.multiplyScalar(1 / D);
+      const Dc = Math.min(D, a + b - 1e-4), ca = clamp((a * a + Dc * Dc - b * b) / (2 * a * Dc), -1, 1);
+      _n.copy(pole).addScaledVector(_a, -pole.dot(_a)).normalize();
+      A.E.copy(A.S0).addScaledVector(_a, a * ca).addScaledVector(_n, a * Math.sqrt(Math.max(0, 1 - ca * ca)));
+      A.W.copy(A.S0).addScaledVector(_a, Dc);
+      A.up.quaternion.setFromUnitVectors(DOWN, _w.subVectors(A.E, A.S0).normalize());
+      A.fo.position.copy(A.E);
+      A.fo.quaternion.setFromUnitVectors(DOWN, _w.subVectors(A.W, A.E).normalize());
+      A.hd.position.copy(A.W);
+      if (q) A.hd.quaternion.copy(q); else A.hd.quaternion.copy(A.fo.quaternion);
+    };
+    const POLE_HANG = { 1: new Vector3(0.25, 0, -1).normalize(), "-1": new Vector3(-0.25, 0, -1).normalize() };
+    const POLE_HOLD = { 1: new Vector3(0.45, -1, -0.25).normalize(), "-1": new Vector3(-0.45, -1, -0.25).normalize() };
+    const hangW = (A) => A.S0.clone().add(new Vector3(A.sd * 0.07, -(KF.up + KF.fo) * 0.985, 0.1));
+    const RH = -1, LH = 1;   // his right hand (to -x of his own frame, his face to +z) and his left
+    const kohen = (n, name, robe, o) => {
+      o = o || {};
+      const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || ""; g.visible = false;
+      const add = (par, geo, m) => { const q = new Mesh(geo, m); q.castShadow = true; q.userData.noPick = true; par.add(q); return q; };
+      const priest = robe == null, robeM = priest ? KK.mRobe : new MeshStandardMaterial({ color: robe, vertexColors: true, roughness: 0.92 });
+      add(S, KK.gRobeBody, robeM);
+      add(S, KF.neckG, KK.mSkin);
+      const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n, o.beard ? { beard: o.beard } : undefined);
+      hg.traverse((q) => { if (q.isMesh) q.userData.noPick = true; });
+      if (priest) { add(S, KK.gSash, (ctx2.shared.tamid && ctx2.shared.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; }
+      else if (KF.kipG) add(S, KF.kipG, KF.kipM);
+      const fl2 = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl2.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
+      const sc = o.sc || 1; g.scale.setScalar(sc);
+      const K = { G: g, L: lean, sc, arms: { 1: arm(lean, 1, robeM), "-1": arm(lean, -1, robeM) }, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 } };
+      rest(K);
+      return K;
+    };
+    const rest = (K, sd) => { for (const s of sd ? [sd] : [1, -1]) armTo(K.arms[s], hangW(K.arms[s]), null, "rest", POLE_HANG[s]); };
+    // where he stands: his feet (x, y, z), his face (yaw: 0 to +z, PI/2 to +x) and his lean forward; a point of the house in his frame and back
+    const stand = (K, x, y, z, yaw, lean) => { K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; };
+    const toL = (K, P, out) => {
+      const s = K.st, c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = P.x - s.x, dy = P.y - s.y, dz = P.z - s.z;
+      const x1 = c * dx - sn * dz, z1 = sn * dx + c * dz, cl = Math.cos(s.lean), sl = Math.sin(s.lean), k = 1 / K.sc;
+      return (out || new Vector3()).set(x1 * k, (dy * cl + z1 * sl) * k, (-dy * sl + z1 * cl) * k);
+    };
+    const toW = (K, p, out) => {
+      const s = K.st, k = K.sc, px = p.x * k, py = p.y * k, pz = p.z * k, cl = Math.cos(s.lean), sl = Math.sin(s.lean), y1 = py * cl - pz * sl, z1 = py * sl + pz * cl, c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
+      return (out || new Vector3()).set(s.x + px * c + z1 * sn, s.y + y1, s.z - px * sn + z1 * c);
+    };
+    const reach = (K, sd, Pw, pose, q) => armTo(K.arms[sd], toL(K, Pw), q || null, pose || "rest", POLE_HOLD[sd]);
+    const reachL = (K, sd, x, y, z, pose) => armTo(K.arms[sd], new Vector3(x, y, z), null, pose || "rest", POLE_HOLD[sd]);   // in his own frame
+    const handW = (K, sd, out) => toW(K, K.arms[sd].W, out);
+    // a point of the house in a yaw's frame: (right/left a, up y, forward f) from (x, z)
+    const fwd = (x, z, yaw, f, a) => [x + Math.sin(yaw) * f + Math.cos(yaw) * (a || 0), z + Math.cos(yaw) * f - Math.sin(yaw) * (a || 0)];
+    // ---- a way (points [x, z]) and a place along it
+    const way = (pts) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, L, len: L[L.length - 1] }; };
+    const along = (P, s) => {
+      s = clamp(s, 0, P.len); let i = 0; while (i < P.L.length - 2 && s > P.L[i + 1]) i++;
+      const a = P.pts[i], b = P.pts[i + 1], u = (s - P.L[i]) / Math.max(1e-6, P.L[i + 1] - P.L[i]);
+      return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), Math.atan2(b[0] - a[0], b[1] - a[1])];
+    };
+    // walking along a way from t0 at v amot a second (from: the floor's ray height); he stands at its end
+    const walkK = (K, P, t, t0, v, from, yaw1) => {
+      const s = (t - t0) * v, q = along(P, s), mv = s > 0 && s < P.len, y = fl(q[0], q[1], from, 120);
+      stand(K, q[0], y + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0), q[1], !mv && yaw1 != null ? yaw1 : q[2], 0);
+      return mv;
+    };
+    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW };
+  }
