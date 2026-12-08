@@ -1013,7 +1013,7 @@
   // pilgrim's walk, in both houses - the people kit's figure (an Israelite in a brown robe), his feet on the floor ahead of the eye
   // along its look, his face the way the eye goes, a little sway as he walks; the walk's eye stands over his head (the keys, the
   // modules). ctx.shared.demoWalker.set(on, { ahead }) - the module turns him on with its walk and off at its end
-  var ent_pw = { on: false, g: null, ahead: 3.6, fy: NaN, last: null, walked: 0, rayAt: -1e9 };
+  var ent_pw = { on: false, g: null, ahead: 3.6, fy: NaN, last: null, walked: 0, rayAt: -1e9, wallAt: -1e9, wallD: Infinity };
   function ent_pwFig() {
     if (ent_pw.g) return ent_pw.g;
     const g = new Group(); g.name = "tm-pilgrim"; g.visible = false;
@@ -1032,7 +1032,19 @@
     let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz);
     if (!(L > 1e-6)) return;
     dx /= L; dz /= L;
-    const x = p.x + dx * ent_pw.ahead, z = p.z + dz * ent_pw.ahead, now = performance.now();
+    const now = performance.now();
+    // (its check: at a wall or a gate's pier before the eye he stood inside it) a wall between the eye and his place - he stands before
+    // it, and where it is at the eye he is not shown; the ray an amah under the eye (over the steps of a stair ahead)
+    if (now - ent_pw.wallAt > 60) {
+      ent_pw.wallAt = now;
+      const ray = ent_pw.ray || (ent_pw.ray = new Raycaster()), o = ent_pw.o || (ent_pw.o = new Vector3()), u = ent_pw.u || (ent_pw.u = new Vector3());
+      ray.set(o.set(p.x, p.y - 1, p.z), u.set(dx, 0, dz)); ray.near = 0; ray.far = ent_pw.ahead + 0.7; ray.camera = camera;
+      let h = null; try { h = ent_intersect.first(ray, ent_solids("floor")); } catch (_) {}
+      ent_pw.wallD = h ? h.distance : Infinity;
+    }
+    const ah = Math.min(ent_pw.ahead, ent_pw.wallD - 0.7);
+    if (ah < 1.2) { g.visible = false; ent_pw.last = null; return; }
+    const x = p.x + dx * ah, z = p.z + dz * ah;
     if (now - ent_pw.rayAt > 60 || !Number.isFinite(ent_pw.fy)) {
       ent_pw.rayAt = now;
       const y = cam_floorY({ x, y: p.y + 0.5, z }, ent_solids("floor"));
