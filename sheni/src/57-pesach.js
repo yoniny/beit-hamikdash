@@ -874,7 +874,7 @@
         const w = ((t - p0) * 1.6) % 1, out = Math.sin(w * Math.PI);
         _hl.set(th.x + 0.02, th.y + 0.06, th.z + 0.3);
         _hr.set(th.x + 0.05 + out * 0.3, th.y + 0.03 + out * 0.2, th.z - 0.03);
-        if (t < p1) { tf.visible = out > 0.25; tf.position.copy(_hr); }
+        // (FABLE_SCAN_500 F14: the plucked wool is not shown thrown aside - Bechorot 3:3 "ובלבד שלא יזיזנו ממקומו"; asked of the user)
       } else {   // the knife across the throat
         const u = sm(clamp((t - k0) / (sl - k0), 0, 1)), up = 1 - sm(clamp((t - sl) / 0.7, 0, 1));
         _hl.set(th.x + 0.02, th.y + 0.06, th.z + 0.3);
@@ -927,7 +927,7 @@
       const wide = [[118, 64, 52], [44, 16, -8]], gate = [[70, 30, 24], [86, 16, 0]];
       const hx = 48, zH = Z_HEAD, zE = Z_END;
       const head = [[hx + 4.0, F + 4.1, zH + 1.4], [hx + 0.2, F + 1.6, zH - 0.7]];
-      const near = [[hx - 1.7, F + 2.1, zH - 2.4], [hx + 0.7, F + 0.5, zH - 0.95]];   // PESACH_SHECHITA_488: the second row's lamb, bound, close
+      const near = [[hx - 1.2, F + 4.2, zH - 1.5], [hx + 0.7, F + 0.4, zH - 0.9]];   // (FABLE_SCAN_500 F15: higher - over the company's heads, not beside them)   // PESACH_SHECHITA_488: the second row's lamb, bound, close
       const mid1 = [[hx + 3.8, F + 4.0, rowZ(5) + 1.4], [hx + 0.3, F + 1.8, rowZ(6)]];
       const mid2 = [[hx + 3.8, F + 4.0, rowZ(2) + 1.4], [hx + 0.3, F + 1.8, rowZ(3)]];
       const altarEnd = [[hx + 4.6, F + 4.2, zE - 3.2], [hx - 0.2, F + 1.7, zE + 1.4]];

@@ -33,6 +33,30 @@
         for (const o of Object.keys(DATA.orders || {})) { const L = DATA.orders[o], i = L.indexOf("evarim"); if (i >= 0 && L.indexOf("melach") < 0) L.splice(i + 1, 0, "melach"); }
       }
     }
+    // TAMID_HEFSHET_488 (the user, 8.12.2026 21:30-21:38: "תוסיף שחיטה גם בעבודת הבוקר"; "תוסיף גם הפשט"; "564. ב" - all of Tamid 4:2-4:3,
+    // the limbs given to those who won them): a stage of its own, "hefshet", after "dam" in both orders; its captions the Mishnah's words as
+    // the library has them (Tamid 4:2, 88:24; 4:3, 88:25), "..." where words are left out. The slaughter itself in "akedah" (the wool
+    // plucked) and "dam" (the cut; the head parted a little; the blood into the mizrak) - TAMID_SHECHITA_488
+    if (DATA.stages && DATA.stages.dam && !DATA.stages.hefshet) {
+      const M42 = "לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו. היה מפשיט ויורד עד שהוא מגיע לחזה. הגיע לחזה, חתך את הראש ונתנו למי שזכה בו. חתך את הכרעים ונתנן למי שזכה בהן. מרק את ההפשט, קרע את הלב והוציא את דמו. חתך את הידים ונתנן למי שזכה בהן. עלה לרגל הימנית, חתכה ונתנה למי שזכה בה, ושתי ביצים עמה. קרעו, ונמצא כלו גלוי לפניו. נטל את הפדר ונתנו על בית שחיטת הראש מלמעלן. נטל את הקרבים ונתנן למי שזכה בהם להדיחן. והכרס מדיחין אותה בבית מדיחין כל צרכה. והקרבים מדיחין אותן שלשה פעמים במעוטה, על שלחנות של שיש שבין העמודים";
+      const M43 = "נטל את הסכין והפריש את הראה מן הכבד, ואצבע הכבד מן הכבד, ולא היה מזיזה ממקומה. נקב את החזה ונתנו למי שזכה בו. עלה לדפן הימנית, היה חותך ויורד עד השדרה, ולא היה נוגע בשדרה, עד שהוא מגיע לשתי צלעות רכות. חתכה ונתנה למי שזכה בה, והכבד תלויה בה. בא לו לגרה, והניח בה שתי צלעות מכאן ושתי צלעות מכאן. חתכה ונתנה למי שזכה בה, והקנה והלב והראה תלוים בה. בא לו לדפן השמאלית... חתכה ונתנה למי שזכה בה, והשדרה עמה, והטחול תלוי בה... בא לו לעקץ, חותכו ונתנו למי שזכה בו, והאליה ואצבע הכבד ושתי כליות עמו. נטל רגל השמאלי ונתנה למי שזכה בה";
+      DATA.stages.hefshet = { id: "hefshet", title: "ההפשט והניתוח", dur: 46, v: [{ lbl: "תמיד ד, ב", w: M42 }, { lbl: "תמיד ד, ג", w: M43 }], vr: [],
+        caps: [[0.5, "״לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו״ (תמיד ד, ב)"], [3.4, "״היה מפשיט ויורד עד שהוא מגיע לחזה״"],
+          [10.4, "״הגיע לחזה, חתך את הראש ונתנו למי שזכה בו״"], [13.2, "״חתך את הכרעים ונתנן למי שזכה בהן. מרק את ההפשט״"],
+          [18.6, "״קרע את הלב והוציא את דמו״"], [20.6, "״חתך את הידים ונתנן למי שזכה בהן״"], [23.4, "״עלה לרגל הימנית, חתכה ונתנה למי שזכה בה, ושתי ביצים עמה״"],
+          [26.2, "״קרעו, ונמצא כלו גלוי לפניו. נטל את הפדר ונתנו על בית שחיטת הראש מלמעלן. נטל את הקרבים ונתנן למי שזכה בהם להדיחן״"],
+          [30.2, "״נטל את הסכין והפריש את הראה מן הכבד, ואצבע הכבד מן הכבד... נקב את החזה ונתנו למי שזכה בו״ (תמיד ד, ג)"],
+          [33.4, "״עלה לדפן הימנית, היה חותך ויורד עד השדרה... חתכה ונתנה למי שזכה בה, והכבד תלויה בה״"],
+          [35.8, "״בא לו לגרה... חתכה ונתנה למי שזכה בה, והקנה והלב והראה תלוים בה״"],
+          [38.4, "״בא לו לדפן השמאלית... חתכה ונתנה למי שזכה בה, והשדרה עמה, והטחול תלוי בה״"],
+          [41.4, "״בא לו לעקץ, חותכו ונתנו למי שזכה בו, והאליה ואצבע הכבד ושתי כליות עמו. נטל רגל השמאלי ונתנה למי שזכה בה״"]],
+        text: "מי שזכה בשחיטה תולה את הטלה באונקלי שבעמודים הננסין, מפשיט עד החזה, ומנתח אותו אבר אבר; כל אבר ניתן למי שזכה בו, כסדר המשנה. העמוד והאונקלי, ומי מן הכהנים מפשיט — בחירת מודל.",
+        refs: [["תמיד ד, ב", "Mishnah_Tamid.4.2"], ["תמיד ד, ג", "Mishnah_Tamid.4.3"]], lamps: null };
+      for (const o of Object.keys(DATA.orders || {})) { const L = DATA.orders[o], i = L.indexOf("dam"); if (i >= 0 && L.indexOf("hefshet") < 0) L.splice(i + 1, 0, "hefshet"); }
+      if (DATA.stages.akedah) { DATA.stages.akedah.text = "הטלה נעקד בטבעת השנייה שבקרן הצפונית מערבית (רמב״ם תמידין א, יא: ״של בית המטבחים״); איזו מן הטבעות היא השנייה — בחירת מודל. לפני השחיטה השוחט תולש את הצמר המסובך שבצוואר: ״תחת צמר מסובך מהו? תיקו״ (חולין ל:); הרמ״א (יורה דעה כד, ח): ״וכן יש ליזהר בכבשים שיש להם צמר מסובך בצואריהם לתלוש הצמר המסובך שלא יבא לידי חלדה״. השחיטה — בשלב הבא.";
+        DATA.stages.akedah.caps.push([5.4, "לפני השחיטה — תולשים את הצמר המסובך שבצוואר (חולין ל:; רמ״א יורה דעה כד, ח)"]); DATA.stages.akedah.refs = (DATA.stages.akedah.refs || []).concat([["חולין ל:", { book: 132, index: 873 }], ["שו״ע יורה דעה כד, ח", { book: 383, index: 184 }]]); }
+      if (DATA.stages.evarim) DATA.stages.evarim.text = DATA.stages.evarim.text.replace("(אינם מוצגים)", "(בשלב הקודם)");
+    }
     const F = LV.KOH, MK = 13.5, HEI = LV.HEI, ACX = 55.5, ACZ = -3.5, TOP0 = F + 9;
     const SH = ctx2.shared;
     const KID = {};   // KIDDUSH_FOOT_213: the raised leg, the hand's place on the foot, the priest's spots and the stream (below)
@@ -152,6 +176,7 @@
       lamps5: menView,
       akedah: () => [[54, 25, -10], [42, 16.5, -25]],
       dam: () => CAMK.dam()[0].slice(1),
+      hefshet: () => [[45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]],   // TAMID_HEFSHET_488: the hook and the line of those who come for their limbs
       evarim: () => [V3(34, 46, 40), V3(50, 18, 32)],
       melach: () => [V3(37.8, 22.6, 34.9), V3(48.6, 19.2, 35.5)],   // SALT_STAGE_S2: from the west, a little above - the nine in their row on the ramp's lower half, the parts before them
       shema: () => GZV,
@@ -1058,7 +1083,32 @@
         const L = ctx2.H.lambKit().build();
         L.g.visible = false;
         group.add(L.g);
-        return { g: L.g, body: L.body, legs: L.legs, head: L.head, set: L.set, throatL: L.throatL, st: null };
+        L.set({ pose: "bound" }); const thL = L.throatL(new Vector3()); L.set({});   // TAMID_SHECHITA_488: the throat's place, bound (the lamb's frame)
+        return { g: L.g, body: L.body, legs: L.legs, head: L.head, set: L.set, throatL: L.throatL, thL, st: null };
+      })();
+      // TAMID_HEFSHET_488: the lamb hung by its hocks on a hook of the pillars (as the Passover's, 57-pesach.js PESACH_HANG_488) - the
+      // fleece over the flesh, cut away from above as he flays (a plane in the world, the renderer's own clipping); the head, the forelegs
+      // and the right hind leg hidden as each is cut off and given
+      const hung = (() => {
+        const H = new Group(); H.visible = false; group.add(H);
+        const cut = new Plane(new Vector3(0, -1, 0), 1e4), LKt = ctx2.H.lambKit(), meatM = std(0x9c3a32, { roughness: 0.55 });
+        const mk = (mat, sc) => {
+          const b = LKt.build(), g = b.g; g.rotation.x = Math.PI / 2;
+          b.legs[2].rotation.x = b.legs[3].rotation.x = Math.PI / 2;
+          b.legs[2].position.x = 0.07; b.legs[3].position.x = -0.07;
+          b.legs[0].rotation.x = b.legs[1].rotation.x = -Math.PI / 2 + 0.25;
+          b.head.rotation.x = -0.35;
+          g.traverse((o) => { if (o.isMesh) { o.material = mat; o.userData.noPick = true; o.castShadow = true; } });
+          g.scale.setScalar(sc);
+          const W2 = new Group(); W2.add(g); H.add(W2);
+          W2.updateMatrixWorld(true);
+          const hk = new Vector3(), a1 = b.legs[2].localToWorld(new Vector3(0, -0.37, -0.085)), a2 = b.legs[3].localToWorld(new Vector3(0, -0.37, -0.085));
+          hk.addVectors(a1, a2).multiplyScalar(0.5); W2.worldToLocal(hk);
+          g.position.sub(hk);
+          return { W: W2, g, b };
+        };
+        const fleeceM = LKt.mat.clone(); fleeceM.clippingPlanes = [cut]; fleeceM.clipShadows = true;
+        return { H, cut, meat: mk(meatM, 0.975), fleece: mk(fleeceM, 1), len: 1.75 };
       })();
       // ---- the vessels and the other things: each a prop, in the world or held at a figure's grip
       const props = {};
@@ -1576,7 +1626,7 @@
         tagCache.set(key, v);
         return v;
       };
-      return { group, altarG, MAT, G, figs, hp: hpGarb, piles, lamb, props, sleepers, L1, L2, modelGez, blood, tagMat, paths: new Map(), routes: new Map(), night: NW,   // NIGHT_WATCH_305
+      return { group, altarG, MAT, G, figs, hp: hpGarb, piles, lamb, hung, props, sleepers, L1, L2, modelGez, blood, tagMat, paths: new Map(), routes: new Map(), night: NW,   // NIGHT_WATCH_305
         hands: KG ? KG.hands : null, gripAt: KG ? KG.gripAt : null, ring: KG ? KG.ring : null,   // HAND_A2; HAND_GRIP_A2
         handMid: KG && SH.priestKit && SH.priestKit.handWr ? (() => { const m = {}; return (kind, side) => m[kind + side] || (m[kind + side] = SH.priestKit.handWr(side, kind, true)); })() : null };
     }
@@ -1882,7 +1932,9 @@
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
       N.kiyorLit = 0;   // KIYOR_LIGHT_S2
+      resetHung();
     };
+    const resetHung = () => Object.assign(N, { hung: 0, flay: 0, hHead: 0, hFore: 0, hRH: 0, p1h: 1, p1l: 1 });   // TAMID_HEFSHET_488
     const snap = () => { for (const id in W.figs) { const s = W.figs[id].st, o = S0[id]; o.vis = s.vis; o.x = s.x; o.z = s.z; o.yaw = s.yaw; } };
     // the script API of one stage at its second `tau` (every call does nothing before its own time)
     const API = (tau, id, prevId) => {
@@ -1952,6 +2004,8 @@
           if (q.yaw != null) W.lamb.st.yaw = u < 1 || yawEnd == null ? q.yaw : yawEnd;
         },
         lambGone(t) { if (tau >= t) W.lamb.st.vis = false; },
+        // TAMID_SHECHITA_488: the lamb's pluck / cut / sep / bleed (10-core.js LAMB_SHECHITA_488) from v0 to v1 between two times
+        lambSet(key, v0, v1, t0, t1) { if (tau < t0) return; const u = clamp((tau - t0) / Math.max(0.01, t1 - t0), 0, 1); W.lamb.st[key] = lerp(v0, v1, smooth(u)); },
         fx(name, t) { N.fx.push([id, name, t]); },   // a sound at its second (play() sounds it when the clock passes it)
         roofs(t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) N.roofs = true; }
       };
@@ -2569,10 +2623,25 @@
       a.tag("s1", "השוחט", 9);
       a.hold("s1", "knife", "R", 3.4);   // KNIFE_A2
       a.pose("s1", "hold", 3.6);
+      // TAMID_SHECHITA_488: before the slaughter the wool is plucked from the place of the cut (Chullin 30b; the Rema, YD 24:8) - the
+      // slaughterer bowed over its neck (the knife in his hand - KNIFE_A2)
+      a.pose("s1", "rub", 5.2, 9.8);
+      a.lambSet("pluck", 0, 1, 5.6, 9.4);
+      a.tag("s1", "תולש את הצמר שבצוואר", 5.2, 9.8);
     };
     SC.dam = (a) => {
       const [rx, rz] = RING2;
       a.lamb(rx, rz - 0.9, 0, 0, "bound");
+      // TAMID_SHECHITA_488: "שחט השוחט, וקבל המקבל" - the knife across the throat (bowed over it), the head parted a little, the blood
+      // running into the mizrak; the receiver down on his knees by the neck, the mizrak under it (the kit has no knees: the figure lowered
+      // as it is, its robe to the floor), until he rises and goes to the horn (his walk from 2.2, below)
+      const th = [rx + W.lamb.thL.x, rz - 0.9 + W.lamb.thL.z];
+      a.at("s2", th[0] - 0.42, th[1] + 0.5, Math.PI * 0.82, 0, { y: floorAt(th[0], th[1]) - 0.85, pose: "hold" });
+      a.pose("s1", "rub", 0, 1.2);
+      a.lambSet("cut", 0, 1, 0.2, 0.9);
+      a.lambSet("sep", 0, 1, 0.9, 1.6);
+      a.lambSet("bleed", 0, 0.2, 0.9, 1.1);
+      a.lambSet("bleed", 0.2, 0, 1.8, 2.1);
       a.set("mizrak", 1, 1.6);
       const ne = A(72.4, -20.4), sw = A(38.2, 13.6), ys = A(41.4, 13.9);
       a.walk("s2", [a.from("s2", [rx - 0.9, rz + 1.2]), [rx - 0.6, -9.6], A(71.6, -21.4), ne], 2.2, 5.6, { hold: true, yaw: -Math.PI / 4 });
@@ -2586,6 +2655,42 @@
       a.blood("ys", 16.6, 18.6);
       a.set("mizrak", 0, 18.6);
       a.tag("s2", "הזורק", 0.5);
+    };
+    // TAMID_HEFSHET_488: the hanging, the flaying and the cutting (Tamid 4:2-4:3) - the slaughterer (s1) carries the slain lamb from the
+    // ring to the hook and hangs it by its hock, flays it down to the chest, and cuts it limb by limb; each of the nine comes to him for
+    // the limb he won, in the Mishnah's order, and goes back to wait in a row south of the pillars (the next stage brings them to their row
+    // by the altar). The first: the head, then the right hind leg; the second: the forelegs; the sixth: the entrails in their dish (the
+    // cleaning, "על שלחנות של שיש שבין העמודים", not shown); the fourth: the breast, then the neck; the fifth: the two flanks; the third:
+    // the tail with the fat tail, and the left hind leg. The times of each - model choices
+    SC.hefshet = (a) => {
+      const [rx, rz] = RING2, h = HOOK(), hx = h[0], hz = h[2], at = [hx + 0.85, hz + 0.75], to = [hx + 1.5, hz + 1.9];   // (he stands by the lamb's side, east of it - it is seen)
+      a.lamb(rx, rz - 0.9, 0, 0, "bound");
+      a.lambGone(2.7);
+      a.set("hung", 1, 2.7);
+      a.ramp("flay", 0, 0.62, 3.4, 10);
+      a.set("hHead", 1, 10.6);
+      a.ramp("flay", 0.62, 1, 14, 18.2);
+      a.set("hFore", 1, 20.8);
+      a.set("hRH", 1, 23.6);
+      a.set("hung", 0, 42.2);
+      a.set("p1h", 0, 0); a.set("p1l", 0, 0); a.set("p1h", 1, 10.6); a.set("p1l", 1, 23.6);
+      a.gone("mizrak", 0);
+      a.walk("s1", [a.from("s1", [rx + 1.5, rz - 1.1]), [rx + 1.8, rz - 4], at], 0.2, 2.7, { carry: true, yaw: -Math.PI / 2 - 0.5 });
+      a.pose("s1", "place", 3.2, 42.4);
+      a.tag("s1", "מפשיט ומנתח", 3.2, 42.4);
+      const ROW = (i) => [44.4 + i * 1.3, hz + 6.2];
+      const give = (k, p, i, t, back = true) => {
+        a.go(k, to, t - 2.4, t - 0.4, { yaw: Math.PI + 0.9 });
+        a.hold(k, p, "R", t);
+        if (back) a.walk(k, [to, ROW(i)], t + 0.5, t + 2.6, { carry: true, yaw: Math.PI });
+      };
+      give("s5", "p1", 0, 10.6, false); a.walk("s5", [to, [hx + 1.6, hz + 2.6]], 11.1, 12.2, { carry: true, yaw: Math.PI + 0.6 }); give("s5", "p1", 0, 23.6);
+      give("s6", "p2", 1, 20.8);
+      give("s10", "p6", 5, 26.2);
+      give("s8", "p4", 3, 30.2, false); a.walk("s8", [to, [hx + 2.2, hz + 2.4]], 30.7, 31.8, { carry: true, yaw: Math.PI + 0.6 }); give("s8", "p4", 3, 35.8);
+      give("s9", "p5", 4, 33.4, false); a.walk("s9", [to, [hx + 2.6, hz + 3.2]], 33.9, 35, { carry: true, yaw: Math.PI + 0.6 }); give("s9", "p5", 4, 38.4);
+      give("s7", "p3", 2, 41.4);
+      for (const [k, w, t0, t1] of [["s5", "הראש", 10.6, 13], ["s5", "הרגל הימנית", 23.6, 26], ["s6", "שתי הידים", 20.8, 23.2], ["s10", "הקרבים", 26.2, 28.6], ["s8", "החזה", 30.2, 32.6], ["s9", "הדפן הימנית", 33.4, 35.6], ["s8", "הגרה", 35.8, 38.2], ["s9", "הדפן השמאלית", 38.4, 40.8], ["s7", "העוקץ והאליה, והרגל השמאלית", 41.4, 44]]) a.tag(k, w, t0, t1);
     };
     // the nine in a row with the limbs (4:3), to the lower half of the ramp, its west side, and salt (Rambam 6:3)
     const NINE = ["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13"];
@@ -3590,6 +3695,23 @@
       // plucked, the cut, the head parted, the blood (s.pluck, s.cut, s.sep, s.bleed)
       L.set({ pose: s.pose, ph: s.ph, pluck: s.pluck, cut: s.cut, sep: s.sep, bleed: s.bleed });
     };
+    // TAMID_HEFSHET_488: the hook - on the second of the western pillars (the Bartenura's layout, 40-altar.js colXs; which pillar - a
+    // model choice), its place moving with the slaughter place (R. Yose's reading)
+    const HOOK = () => { const sg = ctx2.root.getObjectByName ? ctx2.root.getObjectByName("slaughter-place") : null, sz = sg ? sg.position.z : 0; return [49, F + 2.65, -52.5 + 0.7 + sz]; };
+    const _hgV = new Vector3();
+    let clipOn = false;
+    const applyHung = () => {
+      const L = W.hung; if (!L) return;
+      const P1 = W.props.p1 && W.props.p1.o; if (P1 && P1.children.length >= 2) { P1.children[0].visible = N.p1h > 0.5; P1.children[1].visible = N.p1l > 0.5; }
+      L.H.visible = N.hung > 0.5;
+      if (!L.H.visible) { if (clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; clipOn = false; } return; }
+      const h = HOOK(); L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(-0.17, Math.PI, 0);
+      if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) { ctx2.renderer.localClippingEnabled = true; clipOn = true; }
+      L.H.updateWorldMatrix(true, false);
+      const top = _hgV.setFromMatrixPosition(L.H.matrixWorld).y + 0.32;
+      L.cut.constant = N.flay <= 0 ? 1e4 : top - N.flay * L.len;
+      for (const q of [L.meat.b, L.fleece.b]) { q.head.visible = !(N.hHead > 0.5); q.legs[0].visible = q.legs[1].visible = !(N.hFore > 0.5); q.legs[3].visible = !(N.hRH > 0.5); }
+    };
     const QA = new Quaternion(), QB = new Quaternion(), EU = new Euler();
     const _taT = new Vector3(), _taP = new Vector3(), _taD = new Vector3(), _taUp = new Vector3(0, 1, 0);   // TORCH_AIM_441
     // HAND_GRIP_A2 (the coordinator, on 53: "באחיזת כלי, האצבעות עוטפות את הידית, בלי לחדור לתוכה ובלי רווח"): a vessel held by its
@@ -4106,6 +4228,7 @@
       if (fnc(TM.qa)) { try { TM.qa(API(1e9, "qa", null)); } catch (e) { console.warn("[tamid] qa:", e && e.message); } }
       for (const id in W.figs) applyFig(W.figs[id]);
       applyLamb();
+      applyHung();   // TAMID_HEFSHET_488
       applyWorld();
       applyProps();
       bloodFx();   // BLOOD_THROW_A2
