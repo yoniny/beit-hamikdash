@@ -3,7 +3,7 @@
   // text for both houses; its sources and stages: sheni/src/57-hakhel.js); here, the First House's place. The bimah in the middle of the
   // outer court (20-mount.js WC: x 93.5..228.5, z +-67.5, its floor 3 above the Mount) - the court Rashi calls "עזרת נשים" (Rashi on
   // I Kings 6:36, 3673:307: "וקורא אותה פנימית, לפי שהיתה לפנים מעזרת נשים"), as the Rambam's "באמצע עזרת נשים" (Chagigah 3:4) in
-  // the Second House; the Kuntres Zecher LaMikdash (7503:58): "מצות הקהל שהיתה לה עיקר בזמן הבית הראשון לכל הפחות".
+  // the Second House; the Kuntres Zecher LaMikdash (7503:58): "למצות הקהל שהיתה לה עיקר בזמן הבית הראשון לכל הפחות".
   // MODEL CHOICES: the place; the women in the court's east part, far from the eye, a space between them and the men; the rest as there.
   //@@include fig-kit
   //@@include hakhel

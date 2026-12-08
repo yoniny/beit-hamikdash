@@ -819,7 +819,7 @@
         [c0.lock + 0.8, "״הכהנים עומדים שורות שורות, ובידיהם בזיכי כסף ובזיכי זהב. שורה שכולה כסף כסף, ושורה שכולה זהב זהב. לא היו מעורבין. ולא היו לבזיכין שולים, שמא יניחום ויקרש הדם״ (ה, ה); ברטנורא: ״רחבים היו מלמעלה ותחתיהם חדים״. ארבע שורות — בחירת מודל"],
         [c0.slay, "״שחט ישראל וקבל הכהן״ (ה, ו) — הכהן שבראש השורה מקבל את הדם בבזיך"],
         [c0.slay + RCV + 0.2, "״נותנו לחברו וחברו לחברו, ומקבל את המלא ומחזיר את הריקן״ (ה, ו) — מקבל את המלא תחילה, ואחר כך מחזיר את הריקן"],
-        [thr0 - 1.2, pour ? "הרמב״ם: ״שופכו שפיכה אחת כנגד היסוד״ (קרבן פסח א, יד); רש״י (פסחים סד:): ״בשפיכה — בנחת מקריב הכלי לכותל המזבח״" : "״כהן הקרוב אצל המזבח זורקו זריקה אחת כנגד היסוד״ (ה, ו) — ״מאן תנא פסח בזריקה? רבי יוסי הגלילי היא״ (פסחים סד:); רש״י: ״למרחוק״"],
+        [thr0 - 1.2, pour ? "הרמב״ם: ״שופכו שפיכה אחת כנגד היסוד״ (קרבן פסח א, יד); רש״י (פסחים סד:): ״בשפיכה — בנחת מקריב הכלי לכותל המזבח״" : "״כהן הקרוב אצל המזבח זורקו זריקה אחת כנגד היסוד״ (ה, ו) — ״מאן תנא פסח בזריקה? אמר רב חסדא: רבי יוסי הגלילי היא״ (פסחים סד:); רש״י: ״למרחוק״"],
         [thr0 + THR + 0.6, "״קראו את ההלל. אם גמרו — שנו, ואם שנו — שלשו, אף על פי שלא שלשו מימיהם״ (ה, ז); הרמב״ם: ״וכל זמן שהן שוחטין ומקריבין קוראים הלויים את ההלל... על כל קריאה וקריאה תוקעין שלש תקיעות בחצוצרות, תקיעה תרועה ותקיעה״ (א, יא—יב)"],
         [c0.hang0 + 0.3, "״כיצד תולין ומפשיטין? אנקליות של ברזל היו קבועים בכתלים ובעמודים, שבהן תולין ומפשיטין״ (ה, ט); ברטנורא: ״ובעמודים — שהיו קבועין בבית המטבחיים בעזרה עמודים קטנים נקראים ננסים״"],
         [c0.hang0 + OWN.walk1, "״לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו. היה מפשיט ויורד עד שהוא מגיע לחזה״ (תמיד ד, ב); ובפסח — ברטנורא: ״ותולה אותו בגידי ארכובותיו״ (פסחים ה, ט)"],
@@ -896,6 +896,8 @@
       if (SH.demoHour) SH.demoHour.clear();
       if (sv.slaughter && SH.slaughterLayout) { try { SH.slaughterLayout.set(sv.slaughter); } catch (_) {} }   // PESACH_HANG_488: the layout given back
       if ("camLow0" in sv) { if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; }   // PESACH_ROAST_488
+      if (sv.view && SH.viewLimits) { try { SH.viewLimits.set(sv.view); } catch (_) {} }   // FABLE_SCAN_500 F2: the view's limits as before the demonstration (they stayed widened to the oven)
+      if (sv.clip === false && ctx2.renderer) ctx2.renderer.localClippingEnabled = false;
     };
     const finish = () => { PS.run = false; sndT = -1; leave(); };
     const prime = () => {
@@ -914,8 +916,8 @@
       if (typeof SH.stopDemos === "function") SH.stopDemos("pesachDemo");
       const old = prime();
       if (old) SH.slaughterLayout.set("bartenura");
+      PS.saved = { at: Date.now(), slaughter: old, camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null, clip: ctx2.renderer ? ctx2.renderer.localClippingEnabled : null };   // FABLE_SCAN_500 F2: kept before the include, given back in leave
       try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {}   // PESACH_ROAST_488
-      PS.saved = { at: Date.now(), slaughter: old, camLow0: SH.camLow };
       { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }   // PESACH_ROAST_488: the eye down to the oven, far under the mount
       G.visible = true;
       PS.run = true;
@@ -925,6 +927,8 @@
     };
     const stop = () => { if (!PS.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
+      // FABLE_SCAN_500 F1: with the switch on the Sabbath (sh105), the priests without tefillin (the user's rule: none on Shabbat)
+      { const TO = SH.tefOff || (SH.tefOff = new Set()); if ((PS.run || G.visible) && SH.pesachDay && SH.pesachDay.mode === "shabbat") TO.add("pesach"); else TO.delete("pesach"); }
       if (!PS.run) return;
       const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
       try { apply(t); } catch (e) { if (!PS.warned) { PS.warned = true; console.warn("[pesach]", e && e.message); } }
