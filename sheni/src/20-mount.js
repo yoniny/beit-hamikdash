@@ -854,6 +854,11 @@
       const RGH = new Group(), RGP = new Group();
       RG.add(RGH); RG.add(RGP);
       RGP.visible = false;
+      // ROOF_LEVEL_488 (the user, 8.12.2026 19:42, of a forwarded report (466) and the question 474: "תשווה את הגובה לעזרה"): in the reading
+      // "in the name of Rav Chaim Kanievsky" the mount's roof is at the height of the courts' walls' top (40) - one level with the women's
+      // court's roof (EZN_ROOF_B2, below); its columns as tall (the reading "all" - as before, 23.5)
+      const YK = 40;
+      { const colsK = H2.colonnade(RGP, pos, { height: 22 + (YK - 23.5), rShaft: 1.15, mat: M2.marble, style: "corinthian" }); colsK.userData.noPick = true; }
       const SKY = [];
       {
         const IXa = -96 - 8, IXb = 231 + 8, IZa = -70 - 8, IZb = 70 + 8;
@@ -865,7 +870,7 @@
       }
       const curbMats = [[], []];   // identical opaque boards; roof slabs stay separately sortable
       const slab = (x0, x1, z0, z1) => {
-        const m = new Mesh(new BoxGeometry(x1 - x0, 0.7, z1 - z0), roofM); m.position.set((x0 + x1) / 2, 23.5, (z0 + z1) / 2); m.userData.noPick = true; m.renderOrder = 6; RGP.add(m);
+        const m = new Mesh(new BoxGeometry(x1 - x0, 0.7, z1 - z0), roofM); m.position.set((x0 + x1) / 2, YK + 0.35, (z0 + z1) / 2); m.userData.noPick = true; m.renderOrder = 6; RGP.add(m);   // ROOF_LEVEL_488: at the court's height
         // the same slab with its skylights: a shape with square holes, extruded 0.7
         const holes = SKY.filter(([x, z]) => x - 5 > x0 && x + 5 < x1 && z - 5 > z0 && z + 5 < z1);
         const sh = new Shape();
@@ -937,7 +942,7 @@
         set(m) {
           this.mode = m === "all" ? "all" : m === "kanievsky" ? "kanievsky" : "sides";
           RG.visible = this.mode !== "sides";
-          RGH.visible = this.mode === "all"; RGP.visible = this.mode === "kanievsky"; LSG.visible = this.mode === "all";
+          RGH.visible = this.mode === "all"; RGP.visible = this.mode === "kanievsky"; LSG.visible = this.mode === "all"; cols.visible = this.mode === "all";   // ROOF_LEVEL_488: the taller columns with the roof at 40
           EZ.visible = this.mode === "kanievsky";
           ctx2.shared.eznRoof.on = EZ.visible;
           const L = ctx2.shared.simchaLamps;
