@@ -1058,7 +1058,7 @@
         const L = ctx2.H.lambKit().build();
         L.g.visible = false;
         group.add(L.g);
-        return { g: L.g, body: L.body, legs: L.legs, head: L.head, st: null };
+        return { g: L.g, body: L.body, legs: L.legs, head: L.head, set: L.set, throatL: L.throatL, st: null };
       })();
       // ---- the vessels and the other things: each a prop, in the world or held at a figure's grip
       const props = {};
@@ -3586,18 +3586,9 @@
       if (!s.vis) return;
       L.g.position.set(s.x, s.y, s.z);
       L.g.rotation.y = s.yaw;
-      if (s.pose === "bound") {   // on its side, the legs west, held together (model choice for "ופניו למערב")
-        L.body.rotation.z = -HP;
-        L.body.position.set(-0.3, 0.32, 0);
-        L.legs.forEach((lg, i) => { lg.rotation.x = i < 2 ? -0.5 : 0.5; });
-        L.head.rotation.set(-0.4, 0, 0);
-      } else {
-        L.body.rotation.z = 0;
-        L.body.position.set(0, 0, 0);
-        const w = s.pose === "walk" ? Math.sin(s.ph) * 0.45 : 0;
-        L.legs.forEach((lg, i) => { lg.rotation.x = i === 0 || i === 3 ? w : -w; });
-        L.head.rotation.set(0, 0, 0);
-      }
+      // bound: on its side, the legs west, held together (model choice for "ופניו למערב"); LAMB_SHECHITA_488: the kit's set - the wool
+      // plucked, the cut, the head parted, the blood (s.pluck, s.cut, s.sep, s.bleed)
+      L.set({ pose: s.pose, ph: s.ph, pluck: s.pluck, cut: s.cut, sep: s.sep, bleed: s.bleed });
     };
     const QA = new Quaternion(), QB = new Quaternion(), EU = new Euler();
     const _taT = new Vector3(), _taP = new Vector3(), _taD = new Vector3(), _taUp = new Vector3(0, 1, 0);   // TORCH_AIM_441

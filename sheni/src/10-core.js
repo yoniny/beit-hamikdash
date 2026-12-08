@@ -800,7 +800,7 @@
       return lp(lp(lp(h3(xi, yi, zi), h3(xi + 1, yi, zi), xf), lp(h3(xi, yi + 1, zi), h3(xi + 1, yi + 1, zi), xf), yf),
         lp(lp(h3(xi, yi, zi + 1), h3(xi + 1, yi, zi + 1), xf), lp(h3(xi, yi + 1, zi + 1), h3(xi + 1, yi + 1, zi + 1), xf), yf), zf);
     };
-    const WOOL = 0xf0e9da, FACE = 0xebe1d3, MUZ = 0xe2c7b9, NOSE = 0xb58a83, EARC = 0xe6d2c5, LEG = 0xe8decd, HOOF = 0x3b322c, EYE = 0x16110d;
+    const WOOL = 0xf0e9da, FACE = 0xebe1d3, MUZ = 0xe2c7b9, NOSE = 0xb58a83, EARC = 0xe6d2c5, LEG = 0xe8decd, HOOF = 0x3b322c, EYE = 0x16110d, HORN = 0xc9b99c;
     // a tube through rings [x, y, z, rx, ry, colour, wool?]; rx lies along `ux` (the side), ry across it and the tube's line
     const loft = (rings, o = {}) => {
       const seg = o.seg || 14, ux = o.ux || [1, 0, 0], amp = o.amp == null ? 0.052 : o.amp, n = rings.length;
@@ -892,13 +892,33 @@
     }
     const xf = (g, px, py, pz, rx = 0, ry = 0, rz = 0) => { const q = g.clone(); q.applyMatrix4(new Matrix4().compose(new Vector3(px, py, pz), new Quaternion().setFromEuler(new Euler(rx, ry, rz, "YXZ")), new Vector3(1, 1, 1))); return q; };
     // ---- the parts
-    const trunk = (cy, flat) => loft([
-      [0, cy - 0.01, -0.57, 0.02, 0.02, WOOL, 1], [0, cy - 0.01, -0.53, 0.13, 0.15 * flat, WOOL, 1], [0, cy - 0.02, -0.45, 0.21, 0.235 * flat, WOOL, 1],
-      [0, cy - 0.03, -0.3, 0.245, 0.275 * flat, WOOL, 1], [0, cy - 0.04, -0.12, 0.252, 0.287 * flat, WOOL, 1], [0, cy - 0.04, 0.08, 0.246, 0.286 * flat, WOOL, 1],
-      [0, cy - 0.03, 0.26, 0.236, 0.28 * flat, WOOL, 1], [0, cy - 0.01, 0.4, 0.2, 0.25 * flat, WOOL, 1], [0, cy + 0.01, 0.5, 0.14, 0.19 * flat, WOOL, 1], [0, cy + 0.03, 0.56, 0.03, 0.04, WOOL, 1]
-    ], { seg: 28 });
+    // LAMB_BODY_488 (the user, 8.12.2026 20:24: "כל הטלה לא נראה אמיתי, המבנה של הגוף שלו. תנסה לסדר את זה"): until now the trunk was a
+    // round sausage - as deep above as below, pointed at both ends - and the legs came out of its bottom as sticks. Now the animal's
+    // build: a straight back (a little higher at the withers), a deep chest and brisket that the belly rises from toward the flank, a
+    // broad blunt rump; the shoulders and the haunches - the thigh, "the leg" - as masses of their own on the trunk's sides, down to the
+    // elbow and the stifle, the legs coming out of them; a thick short neck that sinks into the shoulders; a tail that hangs to the hocks.
+    // Each ring: [z, the top over cy, the bottom under it, the half breadth] (the measures - model choices, by a lamb's build)
+    const TRUNK_P = [[-0.63, -0.02, -0.1, 0.04], [-0.6, 0.08, -0.2, 0.15], [-0.55, 0.17, -0.25, 0.21], [-0.47, 0.24, -0.27, 0.245], [-0.36, 0.27, -0.27, 0.255],
+      [-0.2, 0.28, -0.25, 0.265], [-0.02, 0.28, -0.28, 0.27], [0.16, 0.285, -0.31, 0.26], [0.3, 0.29, -0.32, 0.235], [0.42, 0.28, -0.29, 0.2],
+      [0.5, 0.26, -0.23, 0.16], [0.56, 0.22, -0.12, 0.1], [0.6, 0.17, -0.02, 0.04]];
+    const trunk = (cy, flat) => loft(TRUNK_P.map(([z, t, b, hw]) => [0, cy + (t + b) / 2 * flat, z, hw, (t - b) / 2 * flat, WOOL, 1]), { seg: 28 });
+    // the shoulders and the haunches (k: how high they stand - 1 standing, less lying)
+    const quarters = (cy, k) => {
+      const P = [];
+      for (const s1 of [-1, 1]) {
+        P.push(blob(WOOL, 0.11, 0.21 * k, 0.15, s1 * 0.14, cy - 0.12 * k, 0.3, true));    // the shoulder, from the withers' side down to the elbow
+        P.push(blob(WOOL, 0.13, 0.23 * k, 0.19, s1 * 0.13, cy - 0.14 * k, -0.4, true));   // the haunch - the thigh, down to the stifle
+      }
+      return mergeGeometries(P);
+    };
     const neck = (pts) => loft(pts.map(([y, z, rx, ry]) => [0, y, z, rx, ry, WOOL, 1]), { seg: 18, amp: 0.038 });
-    const tail = (cy) => loft([[0, cy + 0.08, -0.5, 0.045, 0.045, WOOL, 1], [0, cy + 0.02, -0.59, 0.055, 0.05, WOOL, 1], [0, cy - 0.12, -0.63, 0.047, 0.042, WOOL, 1], [0, cy - 0.24, -0.62, 0.02, 0.02, WOOL, 1]], { seg: 10, amp: 0.02 });
+    // LAMB_TAIL_488 (the user, 8.12.2026): the fat tail - the ALYAH - broad and heavy, hanging from the rump toward the hocks, rounded below
+    // (Tamid 4:3, 88:25: "בא לו לעקץ, חותכו ונתנו למי שזכה בו, והאליה ואצבע הכבד ושתי כליות עמו... העקץ בימינו, והאליה מדלדלת בין
+    // אצבעותיו"). Until now a thin woolly tail. Its breadth, length and form - model choices, by the fat-tailed sheep of the land.
+    // k: how far it hangs (1 standing; lying, it is shorter and rests behind on the floor)
+    const tail = (cy, k = 1) => loft([[0, cy + 0.14, -0.585, 0.1, 0.05], [0, cy + 0.06, -0.625, 0.135, 0.06], [0, cy - 0.06 * k, -0.64 - 0.05 * (1 - k), 0.155, 0.064],
+      [0, cy - 0.18 * k, -0.64 - 0.12 * (1 - k), 0.165, 0.066], [0, cy - 0.28 * k, -0.63 - 0.2 * (1 - k), 0.15, 0.06], [0, cy - 0.34 * k, -0.615 - 0.25 * (1 - k), 0.11, 0.048],
+      [0, cy - 0.37 * k, -0.6 - 0.27 * (1 - k), 0.04, 0.02]].map((r) => [...r, WOOL, 1]), { seg: 18, amp: 0.022 });
     const headGeo = (() => {
       const P = [];
       P.push(loft([[0, 0, -0.07, 0.03, 0.03, FACE], [0, 0.005, -0.03, 0.082, 0.088, FACE], [0, 0.008, 0.03, 0.098, 0.103, FACE], [0, 0.002, 0.1, 0.094, 0.098, FACE],
@@ -906,22 +926,27 @@
         [0, -0.038, 0.362, 0.02, 0.022, NOSE]], { seg: 14 }));
       P.push(blob(WOOL, 0.09, 0.052, 0.098, 0, 0.074, 0.004, true));                                  // the wool of the poll
       for (const s1 of [-1, 1]) {
-        // an ear: a leaf out to the side, a little down and back; its breadth along the head
-        P.push(loft([[s1 * 0.07, 0.05, -0.012, 0.016, 0.014, EARC], [s1 * 0.105, 0.046, -0.018, 0.036, 0.013, EARC], [s1 * 0.16, 0.03, -0.03, 0.043, 0.011, EARC],
-          [s1 * 0.205, 0.008, -0.044, 0.03, 0.008, EARC], [s1 * 0.228, -0.006, -0.05, 0.006, 0.004, EARC]], { seg: 8, ux: [0, 0, 1] }));
+        // an ear: a broad leaf out to the side and hanging down along the cheek (LAMB_BODY_488: until now straight out, like a horn); its
+        // breadth along the head
+        P.push(loft([[s1 * 0.072, 0.048, -0.014, 0.018, 0.014, EARC], [s1 * 0.108, 0.034, -0.016, 0.036, 0.013, EARC], [s1 * 0.142, 0.002, -0.01, 0.046, 0.012, EARC],
+          [s1 * 0.162, -0.048, 0.0, 0.044, 0.011, EARC], [s1 * 0.17, -0.092, 0.01, 0.03, 0.009, EARC], [s1 * 0.172, -0.118, 0.016, 0.008, 0.005, EARC]], { seg: 8, ux: [0, 0, 1] }));
+        // LAMB_HORNS_488: a young ram's small horns, from the poll back and out and down a little (Tamid 4:3, 88:25: "הראש בימינו, וחוטמו
+        // כלפי זרועו, וקרניו בין אצבעותיו" - the head has horns; their size and turn - model choices)
+        P.push(loft([[s1 * 0.042, 0.072, 0.025, 0.024, 0.022, HORN], [s1 * 0.07, 0.094, 0.002, 0.021, 0.019, HORN], [s1 * 0.1, 0.092, -0.026, 0.017, 0.016, HORN],
+          [s1 * 0.122, 0.07, -0.036, 0.014, 0.013, HORN], [s1 * 0.13, 0.044, -0.024, 0.011, 0.01, HORN], [s1 * 0.126, 0.028, -0.002, 0.007, 0.007, HORN], [s1 * 0.118, 0.026, 0.014, 0.003, 0.003, HORN]], { seg: 8, ux: [0, 1, 0] }));
         P.push(blob(EYE, 0.0165, 0.0175, 0.0165, s1 * 0.084, 0.022, 0.104, false));                  // the eye
         P.push(blob(EYE, 0.007, 0.0055, 0.006, s1 * 0.017, -0.03, 0.358, false));                    // the nostril
       }
       return mergeGeometries(P);
     })();
-    const legF = loft([[0, 0, 0, 0.085, 0.095, WOOL, 1], [0, -0.1, 0.005, 0.072, 0.08, WOOL, 1], [0, -0.2, 0.01, 0.05, 0.056, LEG], [0, -0.3, 0.012, 0.04, 0.044, LEG],
+    const legF = loft([[0, 0.04, 0, 0.1, 0.11, WOOL, 1], [0, -0.08, 0.004, 0.09, 0.098, WOOL, 1], [0, -0.17, 0.008, 0.074, 0.08, WOOL, 1], [0, -0.235, 0.01, 0.058, 0.062, WOOL, 1], [0, -0.27, 0.011, 0.045, 0.048, LEG], [0, -0.3, 0.012, 0.04, 0.044, LEG],
       [0, -0.335, 0.018, 0.044, 0.05, LEG], [0, -0.37, 0.012, 0.034, 0.038, LEG], [0, -0.5, 0.005, 0.03, 0.034, LEG], [0, -0.545, 0, 0.038, 0.042, LEG],
       [0, -0.57, 0.012, 0.033, 0.038, LEG], [0, -0.585, 0.02, 0.042, 0.05, HOOF], [0, -0.62, 0.028, 0.046, 0.056, HOOF]], { seg: 10, amp: 0.018 });
-    const legH = loft([[0, 0, 0, 0.1, 0.13, WOOL, 1], [0, -0.12, -0.01, 0.085, 0.11, WOOL, 1], [0, -0.24, -0.04, 0.055, 0.068, LEG], [0, -0.33, -0.075, 0.04, 0.048, LEG],
+    const legH = loft([[0, 0.04, 0, 0.11, 0.14, WOOL, 1], [0, -0.1, 0.004, 0.1, 0.128, WOOL, 1], [0, -0.2, -0.026, 0.082, 0.1, WOOL, 1], [0, -0.265, -0.05, 0.062, 0.072, WOOL, 1], [0, -0.3, -0.064, 0.048, 0.054, LEG], [0, -0.33, -0.075, 0.04, 0.048, LEG],
       [0, -0.37, -0.085, 0.042, 0.05, LEG], [0, -0.41, -0.07, 0.033, 0.038, LEG], [0, -0.54, -0.045, 0.03, 0.034, LEG], [0, -0.585, -0.04, 0.038, 0.042, LEG],
       [0, -0.61, -0.028, 0.033, 0.038, LEG], [0, -0.625, -0.02, 0.042, 0.05, HOOF], [0, -0.66, -0.012, 0.046, 0.056, HOOF]], { seg: 10, amp: 0.02 });
     const FX = 0.13, FY = 0.62, FZ = 0.3, HX = 0.14, HY = 0.66, HZ = -0.33, CY = 0.83;
-    const NECK_UP = [[CY + 0.05, 0.36, 0.17, 0.2], [CY + 0.15, 0.5, 0.14, 0.165], [CY + 0.25, 0.6, 0.115, 0.135], [CY + 0.33, 0.66, 0.1, 0.112]];
+    const NECK_UP = [[CY + 0.0, 0.34, 0.18, 0.23], [CY + 0.12, 0.47, 0.155, 0.19], [CY + 0.23, 0.57, 0.13, 0.155], [CY + 0.32, 0.64, 0.11, 0.125]];   // LAMB_BODY_488: thicker, from the shoulders
     const HEAD_UP = [0, CY + 0.36, 0.68];
     // ---- the whole lamb in one pose, as one geometry (for the chamber's many)
     const poses = {};
@@ -930,7 +955,7 @@
       const P = [];
       if (name === "lie") {
         const cy = 0.34;
-        P.push(trunk(cy, 0.93), tail(cy - 0.02));
+        P.push(trunk(cy, 0.93), tail(cy - 0.02, 0.5), quarters(cy, 0.62));
         P.push(neck([[cy + 0.07, 0.36, 0.17, 0.2], [cy + 0.19, 0.48, 0.14, 0.165], [cy + 0.3, 0.57, 0.115, 0.135], [cy + 0.38, 0.62, 0.1, 0.112]]));
         P.push(xf(headGeo, 0, cy + 0.41, 0.64, 0.42, 0.25, 0));
         for (const s1 of [-1, 1]) {
@@ -942,7 +967,7 @@
             [s1 * 0.245, 0.048, 0.0, 0.044, 0.05, HOOF], [s1 * 0.245, 0.048, 0.04, 0.02, 0.024, HOOF]], { seg: 8, amp: 0.015 }));
         }
       } else {
-        P.push(trunk(CY, 1), tail(CY));
+        P.push(trunk(CY, 1), tail(CY), quarters(CY, 1));
         if (name === "graze") {
           P.push(neck([[CY + 0.03, 0.4, 0.17, 0.2], [CY - 0.1, 0.56, 0.135, 0.155], [CY - 0.27, 0.69, 0.108, 0.122], [CY - 0.4, 0.76, 0.094, 0.104]]));
           P.push(xf(headGeo, 0, CY - 0.43, 0.775, 1.22, 0, 0));
@@ -976,7 +1001,7 @@
     bump.wrapS = bump.wrapT = RepeatWrapping;
     const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0, bumpMap: bump, bumpScale: 1.4 });
     // ---- the lamb of the service, with its joints: g > body (the trunk, the neck, the tail) > head, legs[4] (fore +x, fore -x, hind +x, hind -x)
-    const bodyGeo = mergeGeometries([trunk(CY, 1), tail(CY), neck(NECK_UP)]);
+    const bodyGeo = mergeGeometries([trunk(CY, 1), tail(CY), neck(NECK_UP), quarters(CY, 1)]);
     const build = () => {
       const g = new Group(), body = new Group();
       g.add(body);
@@ -996,7 +1021,46 @@
         body.add(lg);
         legs.push(lg);
       }
-      return { g, body, head, legs };
+      // LAMB_SHECHITA_488 (the user, 8.12.2026 21:30-21:49: "להעקיד"; "הוא צריך קצת להיפרד"; "לפני השחיטה היו מסירים את הצמר בצוואר
+      // עיין חולין"): the throat at the slaughter. The wool plucked from the place - the bare skin seen (Chullin 30b, 132:873 "תחת צמר
+      // מסובך מהו? תיקו"; the Rema, YD 24:8, 383:184 "יש ליזהר בכבשים שיש להם צמר מסובך בצואריהם לתלוש הצמר המסובך שלא יבא לידי
+      // חלדה"); the cut across the throat; the head parted a little from the neck, the cut's face seen between them; the blood running
+      // down from it. In the body's frame: the neck's top and its way (NECK_UP), the throat's side down and forward of it. Their sizes,
+      // colours and the parting's measure - model choices
+      const NT = NECK_UP[NECK_UP.length - 1], NQ = NECK_UP[NECK_UP.length - 2];
+      const nd = new Vector3(0, NT[0] - NQ[0], NT[1] - NQ[1]).normalize(), nv = new Vector3(0, -nd.z, nd.y);
+      const site = new Vector3(0, NT[0], NT[1]).addScaledVector(nd, -0.07);
+      const orient = (m, n) => { m.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), n); };
+      const skinM = new MeshStandardMaterial({ color: 0xd9ab9c, roughness: 0.8 }), cutM = new MeshStandardMaterial({ color: 0x5a0a0c, roughness: 0.45 }), meatM = new MeshStandardMaterial({ color: 0x6e1c19, roughness: 0.7 });
+      const patch = new Mesh(new SphereGeometry(1, 16, 8).scale(0.085, 0.06, 0.016), skinM);
+      patch.position.copy(site).addScaledVector(nv, NT[3] + 0.012); orient(patch, nv); patch.visible = false; body.add(patch);
+      const gash = new Mesh(new SphereGeometry(1, 14, 6).scale(0.075, 0.011, 0.01), cutM);
+      gash.position.copy(site).addScaledVector(nv, NT[3] + 0.022); orient(gash, nv); gash.visible = false; body.add(gash);
+      const face = new Mesh(new CircleGeometry(NT[2] * 0.86, 20), meatM);
+      face.position.set(0, NT[0], NT[1]).addScaledVector(nd, 0.012); orient(face, nd); face.visible = false; body.add(face);
+      const ring = new Mesh(new TorusGeometry(NT[2] * 0.84, 0.008, 6, 20), cutM);
+      ring.position.copy(face.position).addScaledVector(nd, 0.004); orient(ring, nd); ring.visible = false; body.add(ring);
+      const stream = new Mesh(new CylinderGeometry(0.014, 0.022, 1, 8).translate(0, -0.5, 0), new MeshStandardMaterial({ color: 0x6e0c0c, roughness: 0.3 }));
+      stream.visible = false; g.add(stream);
+      const _s = new Vector3();
+      // set({ pose: "stand" | "walk" | "bound", ph, pluck 0..1, cut 0..1, sep 0..1, bleed: the stream's length (0 - none) })
+      // bound - on its side, the legs together, held (Tamid 4:1 "מעקדין אותו"; Bartenura 634:135 "היד עם הרגל, כעקדת יצחק")
+      const set = (o = {}) => {
+        const pose = o.pose || "stand";
+        if (pose === "bound") { body.rotation.set(0, 0, -Math.PI / 2); body.position.set(-0.3, 0.32, 0); legs.forEach((lg, i) => { lg.rotation.x = i < 2 ? 0.58 : -0.58; }); head.rotation.set(-0.4, 0, 0); }   // (the forelegs back, the hind legs forward - the hooves together under the belly; until now apart)
+        else { body.rotation.set(0, 0, 0); body.position.set(0, 0, 0); const w = pose === "walk" ? Math.sin(o.ph || 0) * 0.45 : 0; legs.forEach((lg, i) => { lg.rotation.x = i === 0 || i === 3 ? w : -w; }); head.rotation.set(0, 0, 0); }
+        const pl = o.pluck || 0, ct = o.cut || 0, sp = o.sep || 0, bl = o.bleed || 0;
+        patch.visible = pl > 0.02; patch.scale.setScalar(Math.max(0.02, pl));
+        gash.visible = ct > 0.02; gash.scale.set(Math.max(0.02, ct), 1, 1);
+        face.visible = ring.visible = sp > 0.02;
+        head.position.set(HEAD_UP[0], HEAD_UP[1], HEAD_UP[2]).addScaledVector(nd, 0.07 * sp).addScaledVector(nv, 0.035 * sp);
+        head.rotation.x += -0.5 * sp;
+        stream.visible = bl > 0.02;
+        if (stream.visible) { body.updateMatrix(); _s.copy(site).addScaledVector(nv, NT[3]).applyMatrix4(body.matrix); stream.position.copy(_s); stream.scale.set(1, bl, 1); }
+      };
+      // the throat's place in the lamb's own frame (g: only turned about the upright) - for the vessel under it
+      const throatL = (out) => { body.updateMatrix(); return out.copy(site).addScaledVector(nv, NT[3]).applyMatrix4(body.matrix); };
+      return { g, body, head, legs, set, throatL };
     };
     return LAMB_KIT = { mat, pose, build };
   }

@@ -80,6 +80,25 @@
       // the crown on the king's head (as the crowns of the windows, 50-heichal.js ATAROT_488)
       const crownG = (() => { const parts = [new CylinderGeometry(0.2, 0.19, 0.14, 24, 1, true)]; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; parts.push(new ConeGeometry(0.03, 0.09, 6).translate(Math.cos(a) * 0.2, 0.11, Math.sin(a) * 0.2)); } return mergeGeometries(parts.map((q) => q.index ? q.toNonIndexed() : q)); })();
       const goldDS = goldM.clone(); goldDS.side = DoubleSide;
+      // HAKHEL_TAGS_488 (the user, 8.12.2026 21:49: "תוסיף שלט על כל אלו שבבימה שיהיה ניכר מה כל אחד"): a name tag over each one on the
+      // bimah - as the tags of the morning's service (55-tamid.js tagMat): a dark plate, light letters, drawn over everything, its foot
+      // over the head; it goes with him and is hidden with him
+      const tagMat = (text) => {
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
+        c.font = font;
+        const w = Math.ceil(c.measureText(text).width) + 36, h = fs + 26;
+        cv.width = w; cv.height = h; c.font = font;
+        c.fillStyle = "rgba(42,32,22,0.84)";
+        const r = 14;
+        c.beginPath(); c.moveTo(r, 0); c.lineTo(w - r, 0); c.quadraticCurveTo(w, 0, w, r); c.lineTo(w, h - r); c.quadraticCurveTo(w, h, w - r, h); c.lineTo(r, h); c.quadraticCurveTo(0, h, 0, h - r); c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.fill();
+        c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl";
+        c.fillText(text, w / 2, h / 2 + 2);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+        return { m: new SpriteMaterial({ map: tx, depthTest: false, transparent: true }), aspect: w / h };
+      };
+      const TAG_H = 0.46;
+      const mkTag = (text) => { const v = tagMat(text), sp = new Sprite(v.m); sp.renderOrder = 45; sp.center.set(0.5, 0); sp.scale.set(TAG_H * v.aspect, TAG_H, 1); sp.visible = false; G.add(sp); return sp; };
+      D.tags = { chz: mkTag("חזן הכנסת"), rosh: mkTag("ראש הכנסת"), seg: mkTag("הסגן"), hp: mkTag("כהן גדול"), king: mkTag("המלך"), tr: [mkTag("תוקע בחצוצרה"), mkTag("תוקע בחצוצרה")] };
       const crownY = (KK.HEAD_Y + KK.HR[1] * 0.62) * KF.FS;
       D.crown = mk(crownG, goldDS, D.king.L); D.crown.position.set(0, crownY, -0.01);
       // the seated king (the people kit's figure on a bench) with his crown, for the reading sitting. HAKHEL_SIT_488 (the user, 20:06: "ב:
@@ -95,6 +114,7 @@
         // the middle of the highest part's box: that is the hair with the beard, and the crown went forward, before the face - the user, 20:22)
         g.traverse((m) => { if (!m.isMesh || m === cr || !m.geometry) return; let b; if (m.isInstancedMesh) { m.computeBoundingBox(); b = m.boundingBox.clone(); } else { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); b = m.geometry.boundingBox.clone(); } b.applyMatrix4(m.matrixWorld); bb.union(b); });
         cr.position.set(0, !bb.isEmpty() && Number.isFinite(bb.max.y) ? bb.max.y - 0.13 : 3.0, 0.3);
+        g.userData.top = cr.position.y + 0.14;   // HAKHEL_TAGS_488: the name tag stands over the crown
         return g;
       };
       // HAKHEL_HANDLES_488 (the user, 20:29: "הכתר מעל הראש של המלך. הידיים של המלך בעצי-חיים התחתונים. הם לא בגוף הספר, לא מעליו, לא
@@ -244,6 +264,7 @@
     const hideAll = () => {
       for (const K of [D.chz, D.rosh, D.seg, D.king, ...D.tr]) K.G.visible = false;
       if (D.hp) D.hp.g.visible = false;
+      if (D.tags) for (const sp of [D.tags.chz, D.tags.rosh, D.tags.seg, D.tags.hp, D.tags.king, ...D.tags.tr]) sp.visible = false;
       D.kingSitH.visible = D.kingSitTo.visible = D.kingSitTc.visible = false; D.scroll.visible = false; for (const t of D.trumpets) t.visible = false;
     };
     const holdF = (K, f) => { reachL(K, RH, -0.2, KF.sy - 0.45 + f, 0.42, "grip"); reachL(K, LH, 0.2, KF.sy - 0.45 + f, 0.42, "grip"); };
@@ -332,6 +353,15 @@
         scrollLie(opn);
         if (kingStanding) { const lean = t < T.layT + 1.2 || (t > T.bless0 - 1 && t < T.bless0 + 0.4) ? 0.3 : 0.12; D.king.L.rotation.x = D.king.st.lean = lean;
           const hz = opn ? 0.5 : 0.135; reach(D.king, RH, handleAt(-1, hz, _p, 0.7), "grip"); reach(D.king, LH, handleAt(-1, -hz, _q, 0.7), "grip"); }
+      }
+      // HAKHEL_TAGS_488: each one's name over his head, where he is now
+      if (D.tags) {
+        const top = D.crown ? D.crown.position.y + 0.32 : 3.2;
+        const put = (sp, x, yy, z) => { sp.position.set(x, yy, z); sp.visible = true; };
+        // (each a little higher than his neighbour, so that the tags of the five standing side by side do not cover one another)
+        [[D.chz, D.tags.chz, 0], [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z); });
+        if (D.hp && D.hp.g.visible && D.hp.st) put(D.tags.hp, D.hp.st.x, D.hp.st.y + top + 0.95, D.hp.st.z);
+        for (const KS of [D.kingSitH, D.kingSitTo, D.kingSitTc]) if (KS.visible) put(D.tags.king, KS.position.x + Math.sin(KS.rotation.y) * 0.42, KS.position.y + (KS.userData.top || 3) + 0.18, KS.position.z + Math.cos(KS.rotation.y) * 0.42);
       }
     };
     // ===== THE CAPTIONS and THE EYE

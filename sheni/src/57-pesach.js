@@ -223,13 +223,16 @@
     const CY = [{ t0: 5, full: true }, { t0: 0 }, { t0: 0 }];
     const cyc = (c) => {   // a group's moments
       const t0 = c.t0, f = !!c.full;
-      const enter1 = t0 + (f ? 7 : 5.5), lock = enter1, slay = lock + (f ? 2.5 : 1.5), pass0 = slay;
+      // PESACH_SHECHITA_488: before the slaughter - the lamb bound, the wool plucked from its neck, the cut (until now 2.5 / 1.5 from the
+      // doors' locking to the slaughter, and the lamb only lay down)
+      const enter1 = t0 + (f ? 7 : 5.5), lock = enter1, slay = lock + (f ? 9 : 4.6), pass0 = slay;
+      const bind = lock + (f ? 1.2 : 0.6), pluck0 = lock + (f ? 3.4 : 1.6), pluck1 = slay - (f ? 2.0 : 1.2), cut0 = slay - (f ? 1.1 : 0.7);
       const pass1 = slay + 1.2 + PASS_LEN;   // (the fourth row's lamb is slain 1.2 after the first's)
       const hang0 = f ? pass1 - 0.5 : slay + 3.5;   // the owners take the lambs to the hooks (in the first group after the blood is seen)
       const own1 = hang0 + 1.5 + OWN_LEN;   // the last owner done
       const emu0 = f ? hang0 + 1.5 + OWN.flay1 : -1, emu1 = f ? emu0 + 8 : -1;
       const exit0 = Math.max(f ? emu1 + 0.5 : pass1 + 0.5, own1 + 0.3);
-      return { t0, enter1, lock, slay, pass0, pass1, hang0, hang1: own1, emu0, emu1, exit0, exit1: exit0 + 6.5 };
+      return { t0, enter1, lock, slay, pass0, pass1, hang0, hang1: own1, emu0, emu1, exit0, exit1: exit0 + 6.5, bind, pluck0, pluck1, cut0 };
     };
     // an owner's moments from his start (each lamb of the hooks; PESACH_HANG_488): he takes the slain lamb, carries it to his pillar,
     // hangs it, flays it from the hocks down to the chest, takes out the parts, and puts it in its skin on his back and goes back
@@ -246,6 +249,8 @@
     const relayT = () => { const last = C[C.length - 1]; T.wash0 = last.exit1 + 0.5; T.wash1 = T.wash0 + 8; T.roast0 = T.wash1 + 0.6; T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
     relayT();
     const cycAt = (t) => { for (let i = C.length - 1; i >= 0; i--) if (t >= C[i].t0) return i; return -1; };
+    const curC = (t) => { const i = cycAt(t); return i >= 0 ? C[i] : null; };
+    let tNow = 0;
     // ---- the hour of each stage (DEMO_HOUR_487; model choices): the Tamid at 13:30 (5:1), the groups from 14:30, the washing at 17:00; on
     // Shabbat they wait until dark
     const hourAt = (t) => {
@@ -356,6 +361,17 @@
       LK = ctx2.H.lambKit();
       const lambG = D.lambG = { stand: LK.pose("stand"), lie: LK.pose("lie") };
       const lamb = () => { const m = new Mesh(lambG.stand, LK.mat); m.castShadow = true; m.userData.noPick = true; G.add(m); m.visible = false; return m; };
+      // PESACH_SHECHITA_488: the jointed lamb of the kit for the slaughter (10-core.js LAMB_SHECHITA_488: bound, the wool plucked, the cut,
+      // the head parted a little, the blood); the throat's place in its frame, bound
+      const jlamb = () => { const L = LK.build(); L.g.visible = false; L.g.traverse((o) => { o.userData.noPick = true; }); G.add(L.g); return L; };
+      { const L0 = LK.build(); L0.set({ pose: "bound" }); D.throatL = L0.throatL(new Vector3()); }
+      // the knife (its form - a model choice): a blade and a handle, its edge down
+      { const kg = new Group(), blade = new Mesh(new BoxGeometry(0.4, 0.05, 0.008).translate(0.2, 0, 0), new MeshStandardMaterial({ color: 0xcfd3d6, metalness: 0.85, roughness: 0.25 }));
+        kg.add(blade); const hd = new Mesh(new CylinderGeometry(0.022, 0.024, 0.16, 8).rotateZ(Math.PI / 2).translate(-0.08, 0, 0), woodM); kg.add(hd);
+        kg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); kg.visible = false; D.knives = [kg]; for (let k = 1; k < 4; k++) D.knives.push(kg.clone()); for (const k of D.knives) G.add(k); }
+      // a tuft of the plucked wool in his hand; the blood from the cut to the bowl
+      { const tg2 = new SphereGeometry(0.045, 8, 6), tm = new MeshStandardMaterial({ color: 0xf0e9da, roughness: 1 }); D.tufts = [0, 1, 2, 3].map(() => { const m = new Mesh(tg2, tm); m.visible = false; m.userData.noPick = true; G.add(m); return m; }); }
+      { const sg = new CylinderGeometry(0.016, 0.024, 1, 8).translate(0, -0.5, 0); D.cutStreams = [0, 1, 2, 3].map(() => { const m = new Mesh(sg, bloodM); m.visible = false; m.userData.noPick = true; G.add(m); return m; }); }
       // the rows of priests, each with his bowl (PESACH_PASS_488: one bowl in each priest's hands; held at its middle - grip 0.5)
       D.rows = ROWS.map((R, ri) => {
         const P = [];
@@ -394,7 +410,7 @@
         // PESACH_OUT_488: the eastern two's lamb in its skin on the back of the first of them, as they go out (65b "ומפשיל לאחוריו")
         const back = new Mesh(lambG.lie, LK.mat); back.castShadow = true; back.userData.noPick = true; back.visible = false;
         back.position.set(-0.65, 2.05, -0.42); back.rotation.set(0, Math.PI / 2, -0.25); g.add(back);
-        return { g, lamb: lamb(), back, y: null };
+        return { g, lamb: lamb(), jl: jlamb(), back, y: null };
       });
       // PESACH_HANG_488: the four owners (the kit's Israelites, in their companies' colours) and their lambs - carried, hung, flayed
       D.own = [0, 1, 2, 3].map((i) => {
@@ -517,7 +533,8 @@
       const full = []; for (let j = 0; j < NP; j++) full[j] = false;
       // who is busy now: the head receiving (tau 0 .. RCV), the hand-over k (priests NP-1-k and NP-2-k), the last's throw
       let mode = "idle", k = -1, u = 0;
-      if (tau >= 0 && tau < RCV) { mode = "rcv"; u = tau / RCV; }
+      if (tau >= -1.1 && tau < 0) { mode = "pre"; u = (tau + 1.1) / 1.1; }   // PESACH_SHECHITA_488: he comes down to the neck before the cut
+      else if (tau >= 0 && tau < RCV) { mode = "rcv"; u = tau / RCV; }
       else if (tau >= RCV && tau < RCV + (NP - 1) * SW) { mode = "swap"; k = Math.floor((tau - RCV) / SW); u = (tau - RCV - k * SW) / SW; }
       else if (tau >= RCV + (NP - 1) * SW && tau < PASS_LEN) { mode = "throw"; u = (tau - RCV - (NP - 1) * SW) / THR; }
       // where the full bowl is (between the stages): with the head from the middle of his receiving, then down the row
@@ -527,7 +544,7 @@
       else if (mode === "throw") fullAt = 0;
       for (let j = 0; j < NP; j++) {
         const K = R.P[j], b = R.bowls[j], z = rowZ(j);
-        const busy = (mode === "rcv" && j === NP - 1) || (mode === "swap" && (j === NP - 1 - k || j === NP - 2 - k)) || (mode === "throw" && j === 0);
+        const busy = ((mode === "rcv" || mode === "pre") && j === NP - 1) || (mode === "swap" && (j === NP - 1 - k || j === NP - 2 - k)) || (mode === "throw" && j === 0);
         if (busy) continue;
         stand(K, x, z, E, 0);
         const P = ptL(K, REST.x, REST.y, REST.z, Pa);
@@ -538,13 +555,24 @@
       const dr = D.drops[ri], st = D.streams[ri], sn = D.stains[ri];
       for (const m of dr) m.visible = false; st.visible = false;
       // the blood on the wall: from the throw (or the pour) until the group's going out (drawn by the caller's `stain`)
-      if (mode === "rcv") {   // the head turns to his slain lamb (north of him), bends and holds his bowl to its neck; the blood in it
-        const j = NP - 1, K = R.P[j], b = R.bowls[j], z = rowZ(j), turn = sm(seg(u, 0, 0.25)) * (1 - sm(seg(u, 0.78, 1))), bend = sm(seg(u, 0.12, 0.35)) * (1 - sm(seg(u, 0.7, 0.92)));
-        stand(K, x, z, lerpA(E, Math.PI, turn), 0.34 * bend);
-        const P = ptL(K, 0, lerp(REST.y, 1.32, bend), lerp(REST.z, 0.8, bend), Pa);
+      const cs = D.cutStreams[ri]; if (cs) cs.visible = false;
+      if (mode === "rcv" || mode === "pre") {   // the head goes to his slain lamb (north of him), bends and holds his bowl under its neck; the blood in it
+        // PESACH_SHECHITA_488: from before the cut - a step to the neck, the bowl down under the throat, the blood running into it from the
+        // cut (until now the bowl at his chest's height, 0.8 before him, after the slaughter)
+        const j = NP - 1, K = R.P[j], b = R.bowls[j], z = rowZ(j);
+        const go = mode === "pre" ? sm(u) : 1 - sm(seg(u, 0.72, 1)), bend = mode === "pre" ? sm(seg(u, 0.3, 1)) : 1 - sm(seg(u, 0.62, 0.9));
+        const th = throatAt(ri, _th, tNow), low = Pb.set(th.x - 0.13, fl(th.x, th.z) + 0.05, th.z + 0.14);
+        const sx = lerp(x, low.x - 0.05, go), sz = lerp(z, low.z + 0.62, go);
+        stand(K, sx, sz, lerpA(E, yawTo(sx, sz, low), sm(Math.min(1, go * 1.6))), 0.3 * bend);
+        crouch(K, 0.95 * bend);   // down on his knees to the lamb on the floor (the robe to the floor - the kit has no knees)
+        const rest = ptL(K, REST.x, REST.y, REST.z, Pa), P = rest.lerp(low, bend);
         bowlAt(b, P, K, 0, K.st.yaw);
         for (const sd of [1, -1]) handOn(K, sd, P, "two");
-        if (b.userData.blood) b.userData.blood.visible = u > 0.55;
+        if (b.userData.blood) b.userData.blood.visible = mode === "rcv" && u > 0.25;
+        if (cs && mode === "rcv" && u < 0.62) {   // the blood from the cut into the bowl
+          const tgt = _w.copy(P).add(_v.set(0, 0.06, 0)), dir = _n.copy(tgt).sub(th), len = dir.length();
+          cs.position.copy(th); cs.quaternion.setFromUnitVectors(DOWN, dir.normalize()); cs.scale.set(1, len, 1); cs.visible = true;
+        }
       } else if (mode === "swap") {
         const jb = NP - 1 - k, ja = jb - 1, B = R.P[jb], A = R.P[ja], bF = R.bowls[jb], bE = R.bowls[ja];
         const zb = rowZ(jb), za = rowZ(ja);
@@ -642,6 +670,7 @@
       const d = build();
       const sh = SH.pesachDay.mode === "shabbat", pour = SH.pesachBlood.mode === "shefika";
       const ci = cycAt(t), c = ci >= 0 ? C[ci] : null;
+      tNow = t;   // PESACH_SHECHITA_488: for the throat's place in rowFrame
       // the gates: open until a group is in, shut (and the trumpets) while it is inside; open for its going out and the next one's coming in
       {
         let open = 1;
@@ -657,7 +686,7 @@
       // the companies
       const stays3 = sh && ci === 2;
       d.co.forEach((co, i) => {
-        co.back.visible = false;
+        co.back.visible = false; co.jl.g.visible = false;
         if (!c || t >= T.end && !stays3) { co.g.visible = false; co.lamb.visible = false; return; }
         const P = WAY(i), tg = TARGET(i);
         const inU = (t - (c.t0 + i * 0.35)) / ((c.enter1 - c.t0) - 1.75);
@@ -669,12 +698,19 @@
         else { x = tg[0]; z = tg[1]; yaw = tg[2]; }
         coPut(co, i, x, z, yaw, walking, t);
         // the lamb: before the first man while they walk and stand; the four at the rows' heads slain (lying) until the owner takes it
-        const L = co.lamb, fx = Math.sin(yaw), fz = Math.cos(yaw);
-        const slain = t >= c.slay + i * 0.4;
+        const L = co.lamb, J = co.jl, fx = Math.sin(yaw), fz = Math.cos(yaw), dt = i * 0.4;
+        const bound = t >= c.bind + dt;
         const taken = i < 4 ? t >= c.hang0 + i * 0.5 + OWN.take : t >= c.hang0 + 0.8;
-        if (!slain) { L.geometry = d.lambG.stand; L.position.set(x + fx * 1.4, co.y, z + fz * 1.4); L.rotation.set(0, yaw, 0); L.visible = true; }
-        else if (!taken) { L.geometry = d.lambG.lie; L.position.set(tg[0], fl(tg[0], tg[1] + 1.0), tg[1] + 1.0); L.rotation.set(0, 0, 0); L.visible = true; }   // (its neck to the row's head priest, who receives the blood)
-        else L.visible = false;
+        if (!bound) { L.geometry = d.lambG.stand; L.position.set(x + fx * 1.4, co.y, z + fz * 1.4); L.rotation.set(0, yaw, 0); L.visible = true; }
+        else if (!taken) {
+          // PESACH_SHECHITA_488: bound on its side before the row's head priest (its neck to him, who receives the blood); the wool plucked
+          // from the place of the cut (not on the Sabbath - the user's question 589, until he answers); the cut; the head parted a little
+          L.visible = false;
+          const lz = tg[1] + 1.0, lift = LIFT(i, t, c); J.g.position.set(tg[0], fl(tg[0], lz) + LIFT_Y * lift, lz); J.g.rotation.set(-LIFT_A * lift, 0, 0); J.g.visible = true;
+          const pl = SH.pesachDay.mode === "shabbat" ? 0 : sm(clamp((t - (c.pluck0 + dt)) / (c.pluck1 - c.pluck0), 0, 1));
+          const ct = sm(clamp((t - (c.cut0 + dt)) / (c.slay - c.cut0), 0, 1)), sp = sm(clamp((t - (c.slay + dt)) / 0.7, 0, 1));
+          J.set({ pose: "bound", pluck: pl, cut: ct, sep: sp });
+        } else L.visible = false;
         // the eastern two: their lamb in its skin on a back as they go out (the stick's two carry it until then)
         if (i >= 4 && leaving) co.back.visible = true;
       });
@@ -695,8 +731,10 @@
           o.back.visible = true; backOn(o.back, K);
           return;
         }
+        d.knives[i].visible = false; d.tufts[i].visible = false;
         if (s < 0) {   // beside his company's front from when it stands in its place
           if (t < c.enter1 + i * 0.35 + 0.4) { K.G.visible = false; return; }
+          if (t >= c.bind + i * 0.4 - 0.8 && t < c.slay + i * 0.4 + 0.9) { ownerSlay(K, i, t, c); return; }   // PESACH_SHECHITA_488
           putK(K, Pw[0][0], Pw[0][1], 0, false, t); handsRest(K); return;
         }
         if (s < OWN.take) {   // from before his company to his lamb, and he lifts it
@@ -809,6 +847,44 @@
     const handsCarry = (K) => { for (const sd of [1, -1]) armTo(K.arms[sd], _l.set(sd * 0.24, 1.58, 0.52), Q_UP[sd], "flat", POLE_HOLD[sd]); K.hold = null; };
     const carryOn = (m, K) => { const P = toW(K, _p.set(0, 1.46, 0.56), _p2); m.position.copy(P); m.rotation.set(0, K.st.yaw + Math.PI / 2, 0); m.scale.setScalar(0.92); };
     const backOn = (m, K) => { const P = toW(K, _p.set(0, 2.08, -0.42), _p2); m.position.copy(P); m.rotation.set(0, K.st.yaw + Math.PI / 2, -0.2); m.scale.setScalar(0.9); };
+    // PESACH_SHECHITA_488: the throat of company i's bound lamb (house numbers); "שחט ישראל" (5:6) - the owner, east of its neck, facing
+    // west: he binds it, the left hand on its head, the right plucks the wool from the place and throws it aside, then the knife across the
+    // throat (lying on its side, the throat's breadth is up and down); he stands up as the blood runs. His place and his hands - model choices
+    const _th = new Vector3(), _hr = new Vector3(), _hl = new Vector3();
+    // down to the floor: the figure lowered as it is (its robe reaches the floor; the feet under it) - its house numbers too, for its hands
+    const crouch = (K, h) => { if (!(h > 0)) return; K.st.y -= h; K.G.position.y -= h; };
+    // the owner lifts its front by the head from a little before the cut, until the blood is received (the throat over the bowl; until the
+    // bowl, held in the priest's hands, can be under it) - turned about its middle, raised so that its hind part stays on the floor
+    const LIFT_A = 0, LIFT_Y = 0;   // (lifted, it looked sitting up - the lamb stays on the floor, and the men go down to it)
+    const LIFT = (i, t, c) => { const dt = i * 0.4; return sm(clamp((t - (c.cut0 + dt - 0.9)) / 0.7, 0, 1)) * (1 - sm(clamp((t - (c.slay + dt + RCV * 0.7)) / 0.8, 0, 1))); };
+    const throatAt = (i, out, t) => {
+      const tg = TARGET(i), lz = tg[1] + 1.0, T0 = D.throatL, c = curC(t), a = c ? LIFT(i, t, c) : 0, ca = Math.cos(LIFT_A * a), sa = Math.sin(LIFT_A * a);
+      // rotation about x by -LIFT_A*a: y' = y cos + z sin, z' = -y sin + z cos
+      return out.set(tg[0] + T0.x, fl(tg[0], lz) + LIFT_Y * a + T0.y * ca + T0.z * sa, lz - T0.y * sa + T0.z * ca);
+    };
+    const ownerSlay = (K, i, t, c) => {
+      const dt = i * 0.4, th = throatAt(i, _th, t), b0 = c.bind + dt, p0 = c.pluck0 + dt, p1 = c.pluck1 + dt, k0 = c.cut0 + dt, sl = c.slay + dt;
+      putK(K, th.x + 0.8, th.z - 0.15, -Math.PI / 2, false, t);
+      const bend = sm(clamp((t - (b0 - 0.8)) / 0.6, 0, 1)) * (1 - sm(clamp((t - sl - 0.2) / 0.6, 0, 1)));
+      K.st.lean = 0.42 * bend; K.L.rotation.x = K.st.lean; crouch(K, 0.85 * bend);
+      const kn = D.knives[i], tf = D.tufts[i], shab = SH.pesachDay.mode === "shabbat";
+      if (t < p0 || (shab && t < k0)) {   // binding it, the hands at its legs and its neck
+        _hr.set(th.x - 0.25, th.y - 0.05, th.z - 0.45); _hl.set(th.x - 0.1, th.y + 0.02, th.z + 0.25);
+      } else if (t < k0) {   // the wool plucked: the left hand on the head, the right at the throat and out
+        const w = ((t - p0) * 1.6) % 1, out = Math.sin(w * Math.PI);
+        _hl.set(th.x + 0.02, th.y + 0.06, th.z + 0.3);
+        _hr.set(th.x + 0.05 + out * 0.3, th.y + 0.03 + out * 0.2, th.z - 0.03);
+        if (t < p1) { tf.visible = out > 0.25; tf.position.copy(_hr); }
+      } else {   // the knife across the throat
+        const u = sm(clamp((t - k0) / (sl - k0), 0, 1)), up = 1 - sm(clamp((t - sl) / 0.7, 0, 1));
+        _hl.set(th.x + 0.02, th.y + 0.06, th.z + 0.3);
+        _hr.set(th.x + 0.14 + (1 - up) * 0.3, th.y + 0.13 - 0.24 * u + (1 - up) * 0.4, th.z - 0.02);
+        kn.visible = true; kn.position.copy(_hr); kn.rotation.set(0, Math.PI, -0.5 + 0.7 * u);   // (the blade from his hand west over the throat, its edge to it)
+      }
+      armTo(K.arms[1], toL(K, _hl, _l), Q_WORK[1], "flat", POLE_HOLD[1]);
+      armTo(K.arms[-1], toL(K, _hr, _l2), Q_WORK[-1], "flat", POLE_HOLD[-1]);
+      K.hold = "slay";
+    };
     // ---- the captions and the eye (the walk shows the keys where the courts are shown, 50-heichal.js)
     const caps = () => {
       const sh = SH.pesachDay.mode === "shabbat", pour = SH.pesachBlood.mode === "shefika";
@@ -817,7 +893,9 @@
         [0, "ערב פסח. ״בערבי פסחים נשחט (התמיד) בשבע ומחצה וקרב בשמונה ומחצה... והפסח אחריו״ (פסחים ה, א). השעות — בחירת מודל"],
         [c0.t0, "״הפסח נשחט בשלש כתות... נכנסה כת הראשונה, נתמלאת העזרה, נעלו דלתות העזרה. תקעו, הריעו ותקעו״ (פסחים ה, ה)"],
         [c0.lock + 0.8, "״הכהנים עומדים שורות שורות, ובידיהם בזיכי כסף ובזיכי זהב. שורה שכולה כסף כסף, ושורה שכולה זהב זהב. לא היו מעורבין. ולא היו לבזיכין שולים, שמא יניחום ויקרש הדם״ (ה, ה); ברטנורא: ״רחבים היו מלמעלה ותחתיהם חדים״. ארבע שורות — בחירת מודל"],
-        [c0.slay, "״שחט ישראל וקבל הכהן״ (ה, ו) — הכהן שבראש השורה מקבל את הדם בבזיך"],
+        [c0.bind - 0.3, "בהדגמה — הפסח נעקד כתמיד: ״לא היו כופתין את הטלה, אלא מעקדין אותו״ (תמיד ד, א); ברטנורא: ״היד עם הרגל, כעקדת יצחק״"],
+        ...(sh ? [] : [[c0.pluck0, "לפני השחיטה תולשים את הצמר המסובך שבצוואר: ״תחת צמר מסובך מהו? תיקו״ (חולין ל:); הרמ״א (יורה דעה כד, ח): ״וכן יש ליזהר בכבשים שיש להם צמר מסובך בצואריהם לתלוש הצמר המסובך שלא יבא לידי חלדה״"]]),
+        [c0.cut0, "״שחט ישראל וקבל הכהן״ (ה, ו) — הבעלים שוחט, והכהן שבראש השורה מקבל את הדם בבזיך"],
         [c0.slay + RCV + 0.2, "״נותנו לחברו וחברו לחברו, ומקבל את המלא ומחזיר את הריקן״ (ה, ו) — מקבל את המלא תחילה, ואחר כך מחזיר את הריקן"],
         [thr0 - 1.2, pour ? "הרמב״ם: ״שופכו שפיכה אחת כנגד היסוד״ (קרבן פסח א, יד); רש״י (פסחים סד:): ״בשפיכה — בנחת מקריב הכלי לכותל המזבח״" : "״כהן הקרוב אצל המזבח זורקו זריקה אחת כנגד היסוד״ (ה, ו) — ״מאן תנא פסח בזריקה? אמר רב חסדא: רבי יוסי הגלילי היא״ (פסחים סד:); רש״י: ״למרחוק״"],
         [thr0 + THR + 0.6, "״קראו את ההלל. אם גמרו — שנו, ואם שנו — שלשו, אף על פי שלא שלשו מימיהם״ (ה, ז); הרמב״ם: ״וכל זמן שהן שוחטין ומקריבין קוראים הלויים את ההלל... על כל קריאה וקריאה תוקעין שלש תקיעות בחצוצרות, תקיעה תרועה ותקיעה״ (א, יא—יב)"],
@@ -849,6 +927,7 @@
       const wide = [[118, 64, 52], [44, 16, -8]], gate = [[70, 30, 24], [86, 16, 0]];
       const hx = 48, zH = Z_HEAD, zE = Z_END;
       const head = [[hx + 4.0, F + 4.1, zH + 1.4], [hx + 0.2, F + 1.6, zH - 0.7]];
+      const near = [[hx - 1.7, F + 2.1, zH - 2.4], [hx + 0.7, F + 0.5, zH - 0.95]];   // PESACH_SHECHITA_488: the second row's lamb, bound, close
       const mid1 = [[hx + 3.8, F + 4.0, rowZ(5) + 1.4], [hx + 0.3, F + 1.8, rowZ(6)]];
       const mid2 = [[hx + 3.8, F + 4.0, rowZ(2) + 1.4], [hx + 0.3, F + 1.8, rowZ(3)]];
       const altarEnd = [[hx + 4.6, F + 4.2, zE - 3.2], [hx - 0.2, F + 1.7, zE + 1.4]];
@@ -860,7 +939,8 @@
         [0, ...wide], [3.5, ...wide],
         [c0.t0 + 0.8, ...gate], [c0.lock - 0.6, ...gate],
         [c0.lock + 0.6, ...wide],
-        [c0.slay - 1.0, ...head], [c0.slay + RCV + SW * 1.2, ...head],
+        [c0.bind - 0.2, ...near], [c0.slay + 1.6, ...near],
+        [c0.slay + 2.6, ...head], [c0.slay + RCV + SW * 1.2, ...head],
         [c0.slay + RCV + SW * 3.2, ...mid1], [c0.slay + RCV + SW * 4.6, ...mid1],
         [c0.slay + RCV + SW * 6.2, ...mid2], [c0.slay + RCV + SW * 7.4, ...mid2],
         [thr0 - 0.4, ...altarEnd], [thr0 + THR + 0.6, ...altarEnd], [thr0 + THR + 2.2, ...altarWide], [c0.hang0 + 0.2, ...altarWide],
@@ -914,9 +994,10 @@
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("pesachDemo");
+      const clip0 = ctx2.renderer ? ctx2.renderer.localClippingEnabled : null;   // FABLE_SCAN_500 R1: read before prime() turns it on
       const old = prime();
       if (old) SH.slaughterLayout.set("bartenura");
-      PS.saved = { at: Date.now(), slaughter: old, camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null, clip: ctx2.renderer ? ctx2.renderer.localClippingEnabled : null };   // FABLE_SCAN_500 F2: kept before the include, given back in leave
+      PS.saved = { at: Date.now(), slaughter: old, camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null, clip: clip0 };   // FABLE_SCAN_500 F2: kept before the include, given back in leave
       try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {}   // PESACH_ROAST_488
       { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }   // PESACH_ROAST_488: the eye down to the oven, far under the mount
       G.visible = true;
