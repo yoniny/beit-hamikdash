@@ -1771,7 +1771,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         if (tn - hrAt > 250 || tn < hrAt) {   // DEMO_HOUR_487
           hrAt = tn;
           const DH = ctx.shared.demoHour, c = running && DH ? DH.cur : null, txt = c ? "🕐 " + DH.hm(c.h) : "";
-          if (elHr.textContent !== txt) { elHr.textContent = txt; elHr.style.display = c ? "" : "none"; elHr.title = c ? "השעה בשלב הזה" + (c.model ? " (בחירת דגם)" : "") : ""; }
+          if (elHr.textContent !== txt) { elHr.textContent = txt; elHr.style.display = c ? "" : "none"; elHr.title = c ? "השעה בשלב הזה" + (c.model ? " (בחירת מודל)" : "") : ""; }   // FABLE_FIX_500 (F6): "בחירת מודל", as everywhere in the plugin (the word of the hours was another)
         }
         if (!running) return;
         const cf = confirmOpen();

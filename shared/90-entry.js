@@ -3152,7 +3152,7 @@
         const txt = c ? "🕐 " + DH.hm(c.h) : "";
         if (lH.textContent !== txt) lH.textContent = txt;
         lH.style.display = c ? "" : "none";
-        const tt = c ? "השעה בשלב הזה" + (c.label ? " — " + c.label : "") + (c.model ? " (בחירת דגם)" : "") : "";
+        const tt = c ? "השעה בשלב הזה" + (c.label ? " — " + c.label : "") + (c.model ? " (בחירת מודל)" : "") : "";   // FABLE_FIX_500 (F6): "בחירת מודל", as everywhere in the plugin (the word of the hours was another)
         if (lH.title !== tt) lH.title = tt;
       }
     };
@@ -3433,34 +3433,24 @@
         fog: mix(A.fog, B.fog, k), exp: L(A.exp, B.exp), env: L(A.env, B.env) };
     };
     const S = { on: false, h: H0, dir: new Vector3(), moon: new Vector3(), el: EL0, listeners: [] };
-    // ----- the environment's light, multiplied: a copy of its map (the same size and kind - the shaders stay), drawn when the factor changes
-    let envRT = null, envQ = null, envK = 1;
+    // ----- the environment's light under the day's height: a target of the same size and kind as its map (the shaders stay)
+    // FABLE_FIX_500 (the scan's F12: "WebGL: INVALID_OPERATION: bindTexture: textures can not be used with multiple targets" at every
+    // change of the hour): the map of this three.js (r187) is a cube map with its levels (PMREMGenerator: a cube render target), and the
+    // copy "multiplied by k" read it as a flat picture (sampler2D, texelFetch) into one face of the copy - the browser refused to bind it,
+    // the draw drew nothing, and the copy stayed black. So since DAYNIGHT_486 the environment's light was NONE at every hour under the
+    // height of 10:00 (measured: the picture with the copy and the picture with a black map of the same kind are the same, 17:30 and
+    // 22:00), whatever k. Kept as it was seen - black, the same pictures - without the refused draw: the copy is only made (once; WebGL
+    // gives a new target zeros) and given. (Following k - a brighter evening and night than until now - is a question of the look)
+    let envRT = null;
     const envScale = (k) => {
       k = Math.max(0, Math.min(1, k));
-      if (k >= 0.999) { if (scene.environment !== ent_envRT.texture) scene.environment = ent_envRT.texture; envK = 1; return; }
+      if (k >= 0.999) { if (scene.environment !== ent_envRT.texture) scene.environment = ent_envRT.texture; return; }
       try {
         if (!envRT) {
           envRT = ent_envRT.clone();
-          const m = new ShaderMaterial({
-            glslVersion: GLSL3, depthTest: false, depthWrite: false, toneMapped: false,
-            uniforms: { src: { value: ent_envRT.texture }, k: { value: 1 } },
-            vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
-            fragmentShader: "precision highp float; uniform sampler2D src; uniform float k; out vec4 o; void main(){ vec4 c = texelFetch(src, ivec2(gl_FragCoord.xy), 0); o = vec4(c.rgb * k, c.a); }"
-          });
-          const q = new Mesh(new PlaneGeometry(2, 2), m);
-          q.frustumCulled = false;
-          envQ = { scene: new Scene(), cam: new OrthographicCamera(-1, 1, 1, -1, 0, 1), m };
-          envQ.scene.add(q);
-        }
-        if (Math.abs(k - envK) > 1e-4 || scene.environment !== envRT.texture) {
-          envQ.m.uniforms.k.value = k;
-          const prev = renderer.getRenderTarget(), ac = renderer.autoClear;
-          renderer.autoClear = false;
-          renderer.setRenderTarget(envRT);
-          renderer.render(envQ.scene, envQ.cam);
+          const prev = renderer.getRenderTarget();
+          renderer.setRenderTarget(envRT);   // its faces and levels made on the card, zeros
           renderer.setRenderTarget(prev);
-          renderer.autoClear = ac;
-          envK = k;
         }
         scene.environment = envRT.texture;
       } catch (e) { console.warn("[daytime] environment:", e && e.message); }
@@ -3908,6 +3898,17 @@
         S.was = false; S.cur = null; lamp(false);
         if (S.lit && DN) { if (S.saved != null) DN.set(S.saved); else if (!S.wasOn) DN.off(); }
         S.lit = false; S.saved = null; S.dark = -1;
+      }
+      // FABLE_FIX_500 (the scan's F3; the user's rule: no tefillin by night): the hour of "יום ולילה" (and "לפי השעה במחשב") wrote no
+      // reason into ctx.shared.tefOff, so the figures of the model (the chambers' priests and Levites, the kit's priests) kept their
+      // tefillin at a night hour - and so did a demonstration shown dark at its hour (NIGHT_DEMO_487) that has no reason of its own. Now,
+      // once a frame: while the sun of the hour shown is under the horizon (the model's night: sunset 18:00, sunrise 6:00) the reason
+      // "night" stands, and the readers (55-payis.js, 59-parallels.js, the people kit's tefOK) hide them. Not while a demonstration brings
+      // its own night (ctx.shared.nightKit: the lotteries, the morning service, the Shiloach) - its own reasons give them back with its dawn
+      {
+        const TO = ctx.shared.tefOff || (ctx.shared.tefOff = new Set()), NK = ctx.shared.nightKit;
+        const nt = !!(DN && DN.on && typeof DN.sunEl === "function" && !(NK && NK.on) && DN.sunEl(DN.hours) < 0);
+        if (nt) TO.add("night"); else TO.delete("night");
       }
     });
     ctx.shared.demoHour = api;
