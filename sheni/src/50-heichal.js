@@ -1901,7 +1901,8 @@
       };
       const toLocal = (a, p, out) => {   // a point of the world in his own frame
         const dx = p[0] - a.g0.position.x, dz = p[2] - a.g0.position.z, c = Math.cos(a.yaw), sn = Math.sin(a.yaw);
-        return out.set(dx * c - dz * sn, p[1] - a.g0.position.y - a.lean.position.y, dx * sn + dz * c);
+        const ly = p[1] - a.g0.position.y - a.lean.position.y, lz = dx * sn + dz * c, th = a.lean.rotation.x;   // YK_KK_488: his bow (o.lean) - the point in the bowed frame
+        return th ? out.set(dx * c - dz * sn, ly * Math.cos(th) + lz * Math.sin(th), -ly * Math.sin(th) + lz * Math.cos(th)) : out.set(dx * c - dz * sn, ly, lz);
       };
       const pose = (o) => {
         const a = A || build();
@@ -1924,6 +1925,7 @@
         a.g0.position.set(o.x, o.y, o.z);
         a.g0.rotation.y = a.yaw;
         a.lean.position.y = Math.abs(Math.cos(a.ph)) * 0.035 * wk;
+        a.lean.rotation.x = o.lean || 0;   // YK_KK_488: a bow from the feet (forward)
         a.fl.position.z = 0.17 * sw * wk;
         a.fr.position.z = -0.17 * sw * wk;
         const hold = o.base === "hold";
@@ -4352,7 +4354,7 @@
           noP(H2.lathe(l, [[0, 0], [0.06, 0], [0.13, 0.07], [0.145, 0.085], [0.12, 0.085], [0.05, 0.03], [0, 0.03]], M2.gold, 0, -0.07, 0.3, 16));
           const heap = part(l, new SphereGeometry(0.11, 12, 8), incM, 0, 0.02, 0.3);
           heap.scale.set(1, 0.55, 1);
-          return { r, l };
+          return { r, l, heap };
         };
         const E = (x, h) => F + houseRise(Math.min(-4.5, x)) + h;
         const NORTH = Math.PI, WESTY = -Math.PI / 2;
@@ -4474,6 +4476,120 @@
           for (let i = 0; i + 1 < pts.length; i++) if (t <= pts[i + 1][0]) { const a = pts[i], b = pts[i + 1], u = (t - a[0]) / Math.max(1e-6, b[0] - a[0]); return [t, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, b[3]]; }
           return pts[pts.length - 1];
         };
+        // ===== YK_KK_488 (the user, 8.12.2026 17:50: "בהדגמת הכהן הגדול - אני רוצה שתוסיף גם את מה שהוא עשה בתוך קה"ק בדיוק!"; 18:01, his
+        // answer: "הענן יורד מעצמו בהדגמה"): INSIDE THE HOLY OF HOLIES, in the Rambam's order (Avodat Yom HaKippurim 4:1; 342:32): "הגיע לארון
+        // נותן המחתה בין שני הבדים ובבית שני שלא היה ארון היה מניחה על אבן השתיה. ואוחז שפת הכף בראשי אצבעותיו או בשניו. ומערה הקטרת בגודלו
+        // לתוך חפניו עד שמחזירה למלא חפניו כשהיתה. וזו היא עבודה קשה שבמקדש. וצובר את הקטרת על גבי הגחלים בידו לפנים במחתה. כדי שתהיה הקטרת
+        // קרובה לארון ורחוקה מפניו שלא יכוה. וממתין שם עד שיתמלא הבית עשן ויצא. והוא מהלך אחורנית מעט מעט פניו לקדש ואחוריו להיכל עד שיצא מן
+        // הפרכת. ומתפלל שם בהיכל אחר שיצא תפלה קצרה"; the Mishnah (Yoma 5:1, 55:38): "הגיע לצפון, הופך פניו לדרום, מהלך לשמאלו עם הפרכת עד
+        // שהוא מגיע לארון". The cloud goes as he comes in (and comes back at the end), the eye goes in after him, the smoke fills the room, and
+        // he goes out backward the way he came in - until now he was hidden there. MODEL CHOICES: where he stands before the stone, where the
+        // pan and the spoon lie on it, the smoke's look, the eye's places and the times.
+        const KKX = { stone: -61.5, stand: -59.0 }, KK_TOP = FY(KKX.stone) + 0.2;
+        const KKG = new Group(); KKG.name = "ykInside"; KKG.visible = false; g.add(KKG);
+        const panPut = new Group(); KKG.add(panPut);
+        pan(panPut, goldRed, 0.4, 0.13, 0.46, 0.02, 0, 0, 0);
+        part(panPut, new BoxGeometry(0.34, 0.05, 0.4), coalM, 0, 0.045, 0);
+        part(panPut, new BoxGeometry(0.045, 0.035, 0.95), goldRed, 0, 0.1, 0.7);   // the long handle (toward him)
+        panPut.rotation.y = Math.PI / 2; panPut.position.set(KKX.stone + 0.5, KK_TOP, 0);
+        const spoonPut = new Group(); KKG.add(spoonPut);
+        part(spoonPut, new BoxGeometry(0.035, 0.03, 0.3), M2.gold, 0, 0.02, -0.14);
+        noP(H2.lathe(spoonPut, [[0, 0], [0.06, 0], [0.13, 0.07], [0.145, 0.085], [0.12, 0.085], [0.05, 0.03], [0, 0.03]], M2.gold, 0, 0, 0.08, 16));
+        spoonPut.rotation.y = Math.PI / 2; spoonPut.position.set(KKX.stone + 0.4, KK_TOP, 0.62);
+        const heapOn = part(KKG, new SphereGeometry(0.11, 12, 8), incM, KKX.stone + 0.36, KK_TOP + 0.08, 0);   // "לפנים במחתה" - on its far side
+        const handful = part(KKG, new SphereGeometry(0.1, 12, 8), incM, 0, 0, 0); handful.scale.set(1, 0.6, 1);
+        const smokeM = new MeshLambertMaterial({ color: 0xcfcac0, emissive: 0x34322e, transparent: true, opacity: 0, depthWrite: false });
+        const SMK = [];
+        { let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, geo = new IcosahedronGeometry(1, 2);
+          for (let i = 0; i < 46; i++) { const m = noP(new Mesh(geo, smokeM)); m.renderOrder = 8; KKG.add(m); SMK.push({ m, d: rnd() * 4.5, r: 1.6 + rnd() * 2.3, to: [-64 + rnd() * 17.5, 1 + rnd() * 17, -8.6 + rnd() * 17.2] }); } }
+        const lin = (pts, v, t0) => { const o = [[t0, pts[0][0], pts[0][1]]]; for (let i = 1; i < pts.length; i++) o.push([o[i - 1][0] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / v, pts[i][0], pts[i][1]]); return o; };
+        const INS = {};
+        const C_PUT = "הרמב״ם: ״הגיע לארון נותן המחתה בין שני הבדים, ובבית שני שלא היה ארון היה מניחה על אבן השתיה״ (עבודת יום הכפורים ד, א)";
+        const C_SPOON = "״ואוחז שפת הכף בראשי אצבעותיו או בשניו, ומערה הקטרת בגודלו לתוך חפניו, עד שמחזירה למלא חפניו כשהיתה. וזו היא עבודה קשה שבמקדש״ (שם)";
+        const C_HEAP = "״וצובר את הקטרת על גבי הגחלים בידו לפנים במחתה, כדי שתהיה הקטרת קרובה לארון ורחוקה מפניו, שלא יכוה״ (שם)";
+        const C_WAIT = "״וממתין שם עד שיתמלא הבית עשן, ויצא. והוא מהלך אחורנית מעט מעט, פניו לקדש ואחוריו להיכל, עד שיצא מן הפרכת״ (שם)";
+        const C_PRAY = "״וכך היה מתפלל: יהי רצון מלפניך ה׳ אלהינו, שאם תהיה שנה זו שחונה תהיה גשומה, ולא יסור שבט מבית יהודה, ולא יהיו עמך בית ישראל צריכין לפרנסה, ואל תכנס לפניך תפלת עוברי דרכים״ (שם)";
+        for (const k of Object.keys(PATH)) {
+          const P = PATH[k], s0 = P[P.length - 1][0], E0 = [P[P.length - 1][1], P[P.length - 1][2]], sg = Math.abs(E0[1]) < 1 ? 0 : Math.sign(E0[1]);
+          const ST = [KKX.stand, 0], wayIn = sg ? [E0, [-47.2, sg * 0.8], ST] : [E0, ST];   // along the parochet, then to the stone
+          const tin = lin(wayIn, 2.4, s0), tArr = tin[tin.length - 1][0];
+          const b0 = [BACK[k][0][1], BACK[k][0][2]], wayOut = wayIn.slice().reverse();   // back to the parochet, and back along his way in to where he was seen again
+          for (let i = P.length - 1; i > 0; i--) {
+            const a = [P[i][1], P[i][2]], b = [P[i - 1][1], P[i - 1][2]], vx = b[0] - a[0], vz = b[1] - a[1], L2 = vx * vx + vz * vz;
+            const u = L2 > 1e-9 ? ((b0[0] - a[0]) * vx + (b0[1] - a[1]) * vz) / L2 : -1;
+            if (u >= 0 && u <= 1 && Math.hypot(a[0] + vx * u - b0[0], a[1] + vz * u - b0[1]) < 0.35) { wayOut.push(b0); break; }
+            wayOut.push(b);
+          }
+          const I = { s0, sg, tin, tArr, rel: tArr + 1.6, pl1: tArr + 3, hp0: tArr + 8, pour: tArr + 9.6, hp1: tArr + 11.5, wt1: tArr + 17 };
+          I.out = lin(wayOut, 1.6, I.wt1); I.b0t = I.out[I.out.length - 1][0];
+          I.tOpen = (I.out.find((q) => q[1] > -46.0) || I.out[I.out.length - 1])[0];
+          INS[k] = I;
+          // the times after it move on; the eye goes in after him and comes out as he reaches the parochet
+          const shf = I.b0t - BACK[k][0][0];
+          BACK[k] = BACK[k].map((q) => [q[0] + shf, q[1], q[2], q[3]]);
+          const K = KEYS[k], hf = HOLD_FROM[k] != null ? HOLD_FROM[k] : HOLD_FROM.two, iH = K.findIndex((q) => q[0] === hf), HK = K[iH];
+          const ez = sg > 0 ? -6.8 : 6.8, es = Math.sign(ez);
+          const IA = [[-47.6, E(-47.6, 4.6), ez], [-55, E(-55, 1.6), -es]], IB = [[-55.6, E(-55.6, 3.9), es * 3.8], [-60.4, E(-60.4, 1.0), -es * 0.2]], IC = [[-47.6, E(-47.6, 5.6), ez], [-56, E(-56, 2.0), -es * 0.5]];
+          const tc = Math.min(I.tOpen, I.b0t) - 0.3;
+          const inK = [[hf + 0.5, HK[1], HK[2]], [hf + 0.55, IA[0], IA[1]], [I.tArr - 0.6, IB[0], IB[1]], [I.hp1, IB[0], IB[1]], [I.hp1 + 2.4, IC[0], IC[1]], [tc, IC[0], IC[1]], [tc + 0.05, HK[1], HK[2]]];
+          const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
+          KEYS[k] = K.slice(0, iH + 1).concat(inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
+          { const L = KEYS[k][KEYS[k].length - 1]; KEYS[k].push([L[0] + 6, L[1], L[2]]); }   // (his short prayer, with its caption)
+          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.pour + 0.6, C_HEAP], [I.hp1 + 1.8, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
+        }
+        const kkUI = () => ctx2.ui || null;
+        const kkReset = () => {
+          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; smokeM.opacity = 0;
+          if (props) { props.r.visible = true; props.l.visible = true; if (props.heap) props.heap.visible = true; }
+          if (Y.cloudOff) { Y.cloudOff = false; const U = kkUI(); if (U && typeof U.setCloud === "function") U.setCloud(true); }
+        };
+        const insidePose = (t) => {
+          const I = INS[Y.mode] || INS.two, ST = KKX.stand, y0 = FY(ST), WEST = -Math.PI / 2;
+          if (!Y.cloudOff) { const U = kkUI(); if (U && typeof U.setCloud === "function") { U.setCloud(false); Y.cloudOff = true; } }
+          KKG.visible = true;
+          const pr = props, bell = (u) => Math.sin(Math.PI * Math.min(1, Math.max(0, u)));
+          // the things: the pan on the stone, the incense in the spoon / in his hands / on the coals, the spoon by the pan, the smoke
+          panPut.visible = t >= I.rel; if (panPut.visible) panPut.position.y = KK_TOP + Math.max(0, 0.35 * (1 - (t - I.rel) / 0.4));
+          if (pr) { pr.r.visible = t < I.rel; pr.heap.visible = t < I.pl1 + 2.2; }
+          spoonPut.visible = t >= I.hp0 + 0.6;
+          heapOn.visible = t >= I.pour + 0.8; if (heapOn.visible) heapOn.scale.set(1.3, 0.5, 1.3);
+          const hfOn = t >= I.pl1 + 2.0 && t < I.pour + 0.8;
+          handful.visible = hfOn;
+          const s = t - (I.pour + 0.6), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];
+          smokeM.opacity = s > 0 ? 0.74 * Math.min(1, s / 5) : 0;
+          for (const P of SMK) {
+            const u = s > 0 ? Math.min(1, Math.max(0, (s - P.d) / 3.4)) : 0, e = u * u * (3 - 2 * u);
+            P.m.visible = u > 0;
+            if (u > 0) { P.m.position.set(ho[0] + (P.to[0] - ho[0]) * e, ho[1] + (FY(P.to[0]) + P.to[1] - ho[1]) * e, ho[2] + (P.to[2] - ho[2]) * e); P.m.scale.setScalar(0.25 + (P.r - 0.25) * e); }
+          }
+          // he
+          if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }
+          if (t >= I.wt1) {   // back, his face to the Holy of Holies
+            const p = at(I.out, t), q = at(I.out, t + 0.05), mv = Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4;
+            KOH.pose({ x: p[1], y: FY(p[1]), z: p[2], yaw: mv ? Math.atan2(p[1] - q[1], p[2] - q[2]) : WEST, white: true });
+            return [p[1], p[2]];
+          }
+          const o = { x: ST, y: y0, z: 0, yaw: WEST, white: true, snap: true };
+          if (t < I.pl1) {   // he bends and sets the pan down on the stone
+            const b = bell((t - I.tArr) / 3);
+            o.lean = 0.62 * b; o.base = "carry"; o.props = { r: t < I.rel ? pr.r : null, l: pr.l };
+            o.armR = { p: [ST - 0.8 - 0.6 * b, y0 + 1.9 - 1.0 * b, -0.18], w: 1 };
+          } else if (t < I.hp0) {   // the spoon's rim in his fingertips: the incense into his hands
+            const u = (t - I.pl1) / 5;
+            o.lean = 0.08; o.base = "hold"; o.props = { r: null, l: pr.l };
+            o.armR = { p: [ST - 0.55, y0 + 1.82, -0.06], w: 1 }; o.armL = { p: [ST - 0.52, y0 + 1.97 - 0.08 * bell(u * 2), 0.13], w: 1 };
+            handful.position.set(ST - 0.62, y0 + 1.86, 0.03);
+          } else if (t < I.hp1) {   // he bends and heaps it on the coals - on the far side of the pan
+            const u = (t - I.hp0) / (I.hp1 - I.hp0), b = bell(u);
+            o.lean = 0.6 * b; o.base = "hold"; o.props = { r: null, l: t < I.hp0 + 0.6 ? pr.l : null };
+            const hy = y0 + 1.85 - 0.95 * b;
+            o.armR = { p: [ST - 0.7 - 0.75 * b, hy, -0.07], w: 1 }; o.armL = { p: [ST - 0.7 - 0.75 * b, hy + 0.05, 0.09], w: 1 };
+            const fall = Math.min(1, Math.max(0, (t - I.pour) / 0.8));
+            handful.position.set(ST - 0.75 - 0.75 * b + (ho[0] - (ST - 0.75 - 0.75 * b)) * fall, hy - 0.05 + (ho[1] - hy + 0.05) * fall, 0.01);
+          } else { o.base = "rest"; }   // he waits until the house is full of smoke
+          KOH.pose(o);
+          return [ST, 0];
+        };
         // YK_SOLOMON_215 (the user, 16.11.2026 21:43: "אפשרות ב"): Solomon's ten vessels (the row "שולחנות שלמה ומנורותיו") are hidden
         // while he walks - his way stays as it is - and back at the end (45-vessels.js, solomonVessels.hold)
         const solHold = (on) => { const S = ctx2.shared.solomonVessels; if (S && typeof S.hold === "function") { try { S.hold(on); } catch (_) {} } };
@@ -4499,6 +4615,7 @@
           if (Y.t0 < 0) return;
           Y.t0 = -1;
           KOH.hide();
+          kkReset();   // YK_KK_488
           kohSteps(-1);   // SOUNDS_300 (item 7)
           if (Y.solSaved) meirSol(false); else solHold(false);   // MEIR_TABLES_305
           { const PF = ctx2.shared.parochetFold; if (PF) PF.near(null); }   // PAROCHET_217
@@ -4509,6 +4626,7 @@
           { const pc = ctx2.shared.parochotCount; Y.mode = pc && (pc.mode === "one" || pc.mode === "meir" || pc.mode === "rashba") ? pc.mode : "two"; }   // MEIR_218, RASHBA_304
           if (Y.mode === "meir") meirSol(true); else solHold(true);   // MEIR_TABLES_305
           if (!props) props = mkProps();
+          kkReset();   // YK_KK_488
           DW.run(KEYS[Y.mode], CAPS[Y.mode], () => Y.stop(true));
           Y.t0 = performance.now();
           Y.sndT = null;   // SOUNDS_300 (item 8): the hiss at C_IN's second of this reading, once a run (the animation below)
@@ -4522,12 +4640,12 @@
           const t = DW.now(), P = PATH[Y.mode], B = BACK[Y.mode], tin = P[P.length - 1][0];
           if (Y.solSaved) { const TD = ctx2.shared.tableDir, want = t >= MEIR_EW_T ? "ew" : "ns"; if (TD && TD.current !== want) { try { TD.set(want); } catch (_) {} } }   // MEIR_TABLES_305
           let hp = null;
-          if (t <= tin + 0.45) {
+          if (t <= tin) {   // YK_KK_488 (+0.45 until now - he went on behind the parochet before he was hidden)
             const p = at(P, Math.max(0, t)), o = { x: p[1], y: FY(p[1]), z: p[2], base: "carry", white: true, props };
             if (t <= 0.05) o.yaw = Math.atan2(P[1][1] - P[0][1], P[1][2] - P[0][2]); else { const q = at(P, t + 0.05); if (Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4) o.yaw = Math.atan2(q[1] - p[1], q[2] - p[2]); }
             KOH.pose(o);
             hp = [p[1], p[2]];
-          } else if (t < B[0][0]) KOH.hide();
+          } else if (t < B[0][0]) hp = insidePose(t);   // YK_KK_488 (until now: hidden)
           else { const p = at(B, t); KOH.pose({ x: p[1], y: FY(p[1]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true }); hp = [p[1], p[2]]; }
           // PAROCHET_217: in the Rid's reading the corner by him opens to him - and to the eye that goes after him - and closes behind
           const PF = ctx2.shared.parochetFold, cp = ctx2.camera && ctx2.camera.position;
@@ -4548,7 +4666,7 @@
         const ANC = [-40.5, FY(-40.5) + 8.2, 0];
         MBy.push({
           id: "hei-yk-entry", label: "הדגמה: הכהן הגדול נכנס בקטורת", labelOn: "עצור את ההדגמה", maxDist: 60,
-          title: "ביום הכיפורים: הכהן הגדול, המחתה בימינו והכף בשמאלו, מהלך בהיכל עד שמגיע לבין שתי הפרוכות (יומא ה, א) — בדרך שנבחרה במתג ״הפרוכות ודרך הכהן הגדול״. המבט אינו נכנס לקודש הקדשים.",
+          title: "ביום הכיפורים: הכהן הגדול, המחתה בימינו והכף בשמאלו, מהלך בהיכל עד שמגיע לבין שתי הפרוכות (יומא ה, א) — בדרך שנבחרה במתג ״הפרוכות ודרך הכהן הגדול״; ובקודש הקדשים — המחתה על אבן השתייה, הקטורת בחפניו ועל הגחלים, והבית מתמלא עשן (רמב״ם עבודת יום הכפורים ד, א).",
           anchor: () => { const p = ctx2.camera && ctx2.camera.position; return p && p.x < -4.5 && p.x > -46 && Math.abs(p.z) < 10 && p.y > F && p.y < F + 46 ? ANC : null; },
           get: () => Y.t0 >= 0,
           set: (on) => { if (on) Y.start(); else Y.stop(); }
