@@ -4498,10 +4498,18 @@
         spoonPut.rotation.y = Math.PI / 2; spoonPut.position.set(KKX.stone + 0.4, KK_TOP, 0.62);
         const heapOn = part(KKG, new SphereGeometry(0.11, 12, 8), incM, KKX.stone + 0.36, KK_TOP + 0.08, 0);   // "לפנים במחתה" - on its far side
         const handful = part(KKG, new SphereGeometry(0.1, 12, 8), incM, 0, 0, 0); handful.scale.set(1, 0.6, 1);
-        const smokeM = new MeshLambertMaterial({ color: 0xcfcac0, emissive: 0x34322e, transparent: true, opacity: 0, depthWrite: false });
+        const smokeM = (() => {   // soft puffs (as the Holy of Holies' cloud, KK_CLOUD_488)
+          const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+          const c = cv.getContext("2d");
+          let sd = 9; const r2 = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+          for (let i = 0; i < 9; i++) { const x = 64 + (r2() - 0.5) * 44, y = 64 + (r2() - 0.5) * 34, R = 26 + r2() * 22, gr = c.createRadialGradient(x, y, 2, x, y, R);
+            gr.addColorStop(0, "rgba(255,255,255,0.34)"); gr.addColorStop(0.55, "rgba(255,255,255,0.18)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); }
+          const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace;
+          return new SpriteMaterial({ map: t, color: 0xd6d1c8, transparent: true, opacity: 0, depthWrite: false });
+        })();
         const SMK = [];
-        { let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, geo = new IcosahedronGeometry(1, 2);
-          for (let i = 0; i < 46; i++) { const m = noP(new Mesh(geo, smokeM)); m.renderOrder = 8; KKG.add(m); SMK.push({ m, d: rnd() * 4.5, r: 1.6 + rnd() * 2.3, to: [-64 + rnd() * 17.5, 1 + rnd() * 17, -8.6 + rnd() * 17.2] }); } }
+        { let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+          for (let i = 0; i < 90; i++) { const m = new Sprite(smokeM); m.raycast = () => {}; m.userData.noPick = true; m.renderOrder = 8; KKG.add(m); SMK.push({ m, d: rnd() * 4.5, r: 2.4 + rnd() * 3.2, to: [-64 + rnd() * 17.5, 1 + rnd() * 17, -8.6 + rnd() * 17.2] }); } }
         const lin = (pts, v, t0) => { const o = [[t0, pts[0][0], pts[0][1]]]; for (let i = 1; i < pts.length; i++) o.push([o[i - 1][0] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / v, pts[i][0], pts[i][1]]); return o; };
         const INS = {};
         const C_PUT = "הרמב״ם: ״הגיע לארון נותן המחתה בין שני הבדים, ובבית שני שלא היה ארון היה מניחה על אבן השתיה״ (עבודת יום הכפורים ד, א)";
@@ -4556,11 +4564,11 @@
           const hfOn = t >= I.pl1 + 2.0 && t < I.pour + 0.8;
           handful.visible = hfOn;
           const s = t - (I.pour + 0.6), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];
-          smokeM.opacity = s > 0 ? 0.74 * Math.min(1, s / 5) : 0;
+          smokeM.opacity = s > 0 ? 0.95 * Math.min(1, s / 5) : 0;
           for (const P of SMK) {
             const u = s > 0 ? Math.min(1, Math.max(0, (s - P.d) / 3.4)) : 0, e = u * u * (3 - 2 * u);
             P.m.visible = u > 0;
-            if (u > 0) { P.m.position.set(ho[0] + (P.to[0] - ho[0]) * e, ho[1] + (FY(P.to[0]) + P.to[1] - ho[1]) * e, ho[2] + (P.to[2] - ho[2]) * e); P.m.scale.setScalar(0.25 + (P.r - 0.25) * e); }
+            if (u > 0) { P.m.position.set(ho[0] + (P.to[0] - ho[0]) * e, ho[1] + (FY(P.to[0]) + P.to[1] - ho[1]) * e, ho[2] + (P.to[2] - ho[2]) * e); { const z2 = 0.5 + (P.r * 2.2 - 0.5) * e; P.m.scale.set(z2, z2 * 0.82, 1); } }
           }
           // he
           if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }

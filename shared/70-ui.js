@@ -2762,7 +2762,23 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const cloud = new Group();
       cloud.name = "tm-kk-cloud";
       uiGroup.add(cloud);
-      const cloudMat = new MeshLambertMaterial({ color: 15856631, emissive: 5593704, transparent: true, opacity: 0.96 });
+      // KK_CLOUD_488 (the user, 8.12.2026 18:30: "יש דרך לעשות את הענן של קה"ק באופן כללי יותר נורמלי?"): soft puffs - sprites with a
+      // feathered round texture, many of them, each half see-through and in three greys: dense in its middle, soft at its edges (until now
+      // 72 white balls). The same bounds, the same fading, the same question before it is taken away
+      const cloudTex = (() => {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+        const c = cv.getContext("2d");
+        let sd = 3; const r2 = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+        for (let i = 0; i < 9; i++) {   // a few soft lumps make one puff (not a perfect disc)
+          const x = 64 + (r2() - 0.5) * 44, y = 64 + (r2() - 0.5) * 34, R = 26 + r2() * 22;
+          const gr = c.createRadialGradient(x, y, 2, x, y, R);
+          gr.addColorStop(0, "rgba(255,255,255,0.34)"); gr.addColorStop(0.55, "rgba(255,255,255,0.18)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+        }
+        const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; return t;
+      })();
+      const cloudMats = [0xfcfbf9, 0xf0eeea, 0xe3e0db].map((c) => new SpriteMaterial({ map: cloudTex, color: c, transparent: true, opacity: 0.96, depthWrite: false }));
+      const cloudMat = { get opacity() { return cloudMats[0].opacity; }, set opacity(v) { for (const m of cloudMats) m.opacity = v; } };
       const IcoGeo = (ctx.THREE && ctx.THREE.IcosahedronGeometry) || (typeof IcosahedronGeometry !== "undefined" ? IcosahedronGeometry : null);
       const cloudGeo = IcoGeo ? new IcoGeo(1, 3) : new SphereGeometry(1, 10, 8);
       {
@@ -2776,12 +2792,14 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         // 1.2.2 (the scan): the puffs stay under the devir's own ceiling (F + 20, 50-heichal.js sec. 8) - they rose to 41, into the gold room
         // above the devir, which has its own button now
         const HALF = 9, Y0 = KKF + 1, Y1 = KKF + 19.5, SWAY = 0.7, SWAY_Y = 0.5;
-        for (let i = 0; i < 72; i++) {
-          const pf = new Mesh(cloudGeo, cloudMat);
-          const r = 3 + rnd() * 2;                              // scaled radius 3.45..5.75 in x/z, 2.7..4.5 in y
-          pf.scale.set(r * 1.15, r * 0.9, r * 1.15);
-          const sp = Math.max(0, HALF - r * 1.15 - SWAY);       // allowed centre spread in x/z for this puff
-          const hy = r * 0.9 + SWAY_Y;                          // vertical half-extent incl. the sway
+        for (let i = 0; i < 170; i++) {   // KK_CLOUD_488
+          const pf = new Sprite(cloudMats[i % 3]);
+          const sz = 5.5 + rnd() * 4.5, r = sz * 0.34;          // its seen radius (the texture fades out before its edge)
+          pf.scale.set(sz, sz * 0.82, 1);
+          pf.raycast = () => {};                                // (no ray stops at it)
+          pf.renderOrder = 9;
+          const sp = Math.max(0, HALF - r - SWAY);              // allowed centre spread in x/z for this puff
+          const hy = r * 0.82 + SWAY_Y;                         // vertical half-extent incl. the sway
           pf.position.set(
             KKC.x + (rnd() - 0.5) * 2 * sp,
             Y0 + hy + rnd() * Math.max(0, Y1 - Y0 - 2 * hy),
