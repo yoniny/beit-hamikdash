@@ -261,9 +261,10 @@
         coPut(co, i, x, z, yaw, walking, t);
         // the lamb: before the first man while they walk and stand; the four at the rows' heads - slaughtered (lying), then taken to a hook
         const L = co.lamb, fx = Math.sin(yaw), fz = Math.cos(yaw);
-        const slain = i < 4 && t >= c.slay + i * 0.4;
+        // (the two in the east too - PESACH_LAMBS_487: their lambs go to the sticks, "כל מי שאין לו מקום לתלות", 5:9)
+        const slain = t >= c.slay + i * 0.4;
         if (!slain) { L.geometry = d.lambG.stand; L.position.set(x + fx * 1.4, co.y, z + fz * 1.4); L.rotation.set(0, yaw, 0); L.visible = true; }
-        else if (t < c.hang0 + i * 0.5) { L.geometry = d.lambG.lie; L.position.set(tg[0], fl(tg[0], tg[1] + 1.6), tg[1] + 1.6); L.rotation.set(0, Math.PI / 2, 0); L.visible = true; }
+        else if (t < (i < 4 ? c.hang0 + i * 0.5 : c.hang0 + 0.8)) { L.geometry = d.lambG.lie; L.position.set(tg[0], fl(tg[0], tg[1] + 1.6), tg[1] + 1.6); L.rotation.set(0, Math.PI / 2, 0); L.visible = true; }
         else L.visible = false;
       });
       // the lambs on the hooks: from the hanging on, until the company goes out
