@@ -748,6 +748,32 @@
     if (sl < len * 0.15 || wall(sx, sz, sl)) return;
     d.set(sx, 0, sz);
   }
+  // MESIBAH_WALK_488 (the user, 8.12.2026: "431. תקן מסיבה" - walk mode could not go up the winding stair to the Parvah's roof: the eye
+  // stuck at its foot, or walked off it): on a winding stair (ctx.shared.walkSpirals - its centre, its floors, the steps' middle radius) the
+  // step walked is laid along the stair - up when the view looks up it, down when it looks down - at a stair's pace, the eye drawn to the
+  // steps' middle, and the view turns with the stair. Off its first and last steps one walks freely (onto the landing, off the foot).
+  // d is changed in place; the angle turned (radians about the up axis), or 0 if no stair is under the eye
+  function ent_walkSpiral(p, d, dt) {
+    const L = ctx.shared.walkSpirals;
+    if (!L || !L.length) return 0;
+    const fy = Number.isFinite(cam_wf.fy) ? cam_wf.fy : p.y - ent_wm.eye;
+    for (const S of L) {
+      if (!S.cS) { const w = ctx.shared.warpP, c = typeof w === "function" ? w([S.x, S.y0, S.z]) : [S.x, S.y0, S.z]; S.cS = [c[0], c[2]]; }   // (the house moved its walls after it was built)
+      const rx = p.x - S.cS[0], rz = p.z - S.cS[1], r = Math.hypot(rx, rz);
+      if (r > S.r1 || fy < S.y0 + 0.2 || fy > S.y1 - 0.1) continue;
+      const a = Math.atan2(-rz, rx), tx = -Math.sin(a), tz = -Math.cos(a);   // a step at angle a points (cos a, -sin a); up the stair is (tx, tz)
+      let s = d.x * tx + d.z * tz;
+      const cap = S.v * dt / 1000;
+      if (Math.abs(s) > cap) s = Math.sign(s) * cap;
+      const pull = (S.rm - r) * Math.min(1, dt / 120) / Math.max(r, 1e-3);
+      d.set(tx * s + rx * pull, 0, tz * s + rz * pull);
+      let da = Math.atan2(-(rz + d.z), rx + d.x) - a;
+      while (da > Math.PI) da -= 2 * Math.PI;
+      while (da < -Math.PI) da += 2 * Math.PI;
+      return da || 1e-9;
+    }
+    return 0;
+  }
   function ent_walkStep() {
     const W = ent_walk, now = performance.now(), dt = Math.min(50, ent_view.dt);
     if (flyAnim || ent_load.loading || cam_drag) { W.v = 0; return; }
@@ -778,9 +804,11 @@
     // rule cam_walkFloor climbs by) - two level rays along the step, at 1.3 over the floor and at the eye's height, a body's width (a third
     // of an amah) beyond the step. A wall turns the step along it (one walks along a wall), and stops it if the way along is barred too.
     // A step of a stair (half an amah) and a ramp are climbed as before; the figures are not in the list (noPick).
+    const spin = ent_wm.on ? ent_walkSpiral(p, d, dt) : 0;   // MESIBAH_WALK_488
     if (ent_wm.on) ent_walkWall(p, d);
     p.add(d);
     q.add(d);
+    if (spin) { const v = W.spv || (W.spv = new Vector3()); v.copy(q).sub(p).applyAxisAngle(W.up || (W.up = new Vector3(0, 1, 0)), spin); q.copy(p).add(v); }
     if (ent_wm.on) cam_walkFloor(dt);   // CAM_219 (4)
     cam_decideSoon(400);
   }

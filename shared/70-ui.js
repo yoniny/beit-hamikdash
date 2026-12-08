@@ -5812,6 +5812,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             try { localStorage.setItem("tm.night.clock", on ? "1" : "0"); } catch (_) {}
             clockOn(on);
             if (on) { goHour(clockHour()); CLK.follow = true; }
+            // CLOCK_OFF_488 (the user, 8.12.2026 13:21: "אם מכבים את תצוגה לפי שעת המחשב שיחזור מיד לשעה 10 בבוקר"): unticked, the model is at
+            // once in its own day - 10:00, as "חזרה ליום" (until now it stayed at the computer's hour, the clock only stopped)
+            else { dnAnim = null; DN.off(); }
             paint();
           }, "השעה במקדש כשעה במחשב, והיא מתקדמת עם השעון. בדגם הזריחה תמיד ב־6 והשקיעה ב־18. הזזת השעה ביד, או לחיצה על אירוע, עוצרות את השעון עד שתסמנו שוב.");
           const syncLights = chk("אור האש על הסביבה", () => DN.fires.lights, (on) => DN.fires.setLights(on),

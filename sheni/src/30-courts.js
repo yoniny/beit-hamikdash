@@ -3993,7 +3993,9 @@
       // roof's north-west corner)
       const SX = 76.5, SZ = 52, PER = 12, Y0 = LV.KOH, YT = 30.7, N = 43, RISE = (YT - Y0) / N, A0 = Math.PI;   // SOUTH_ROW_N4: between the two rooms, the first step west (to the Madichin's door), the last east (to the Parvah's roof)
       const stairG = new Group();   // 1.9.2: the steps, the posts and the handrail - instanced at the end (93 pieces -> 4 draws)
-      ctx2.shared.mesibahFoot = { x0: SX - 2.75, x1: SX + 4.25, z0: SZ - 2.75, z1: 55 };   // SOUTH_SMALL_430: the stair and its landing, before the Madichin and the Parvah (57-add208.js: the exedras stop at it)
+      ctx2.shared.mesibahFoot = { x0: SX - 2.75, x1: SX + 4.25, z0: SZ - 2.75, z1: 55 };
+      // MESIBAH_WALK_488: walk mode goes up and down it along its steps (shared/90-entry.js ent_walkSpiral) - the steps' middle at 1.45, a stair's pace
+      ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([{ x: SX, z: SZ, y0: Y0, y1: YT, r1: 2.75, rm: 1.45, v: 3.2 }]);   // SOUTH_SMALL_430: the stair and its landing, before the Madichin and the Parvah (57-add208.js: the exedras stop at it)
       g.add(stairG);
       H2.cyl(g, 0.45, 0.45, YT - Y0 + 0.7, M2.stoneSmooth, SX, Y0, SZ, 12);
       for (let i = 0; i < N; i++) {
