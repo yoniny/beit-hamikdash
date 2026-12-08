@@ -322,7 +322,9 @@
         const K = d.emu, on = c && c.emu0 > 0 && t >= c.emu0 && t < c.emu1 + 1.5;
         K.G.visible = !!on; d.bowl.visible = !!on;
         if (on) {
-          const P = [[64, -44], [74, -36], [75, 30], [66, 58.5], [55.5, 58.5], [55.5, 27]];   // round the altar's east side to the ramp's foot (z 55), up it
+          // PESACH_CAMS_487: seen from where he comes round the altar's east side to the ramp's foot (z 55), and up it - the way from the
+          // slaughter place (150 amot) is not walked in the picture: at a walk it would take the whole group's time
+          const P = [[68, 50], [63, 57.5], [55.5, 57.5], [55.5, 27]];
           const u = clamp((t - c.emu0) / (c.emu1 - c.emu0 - 1.2), 0, 1), q = along(P, u);
           putK(K, q[0], q[1], u < 1 ? q[2] : Math.PI, u > 0 && u < 1, t);
           handsBowl(K, 1.5, 0.42, 0.2);
@@ -370,7 +372,7 @@
         [c0.lock + 0.6, ...wide], [c0.pass0 - 0.4, ...rows], [c0.pass0 + 4, ...rows],
         [c0.pass0 + 5, ...altarEnd], [c0.hang0 - 0.4, ...altarEnd],
         [c0.hang0 + 0.4, ...hooks], [c0.emu0 + 1.0, ...hooks],
-        [c0.emu0 + 2.4, [92, 30, 8], [74, 17, 20]], [c0.emu0 + 5.6, [86, 27, 52], [61, 18, 46]], [c0.emu1 - 0.6, [68, 34, 40], [55.5, 25, 22]],
+        [c0.emu0 + 2.2, [80, 31, 33], [57, 20, 40]], [c0.emu1 - 0.6, [80, 31, 33], [57, 21.5, 34]],
         [c0.exit0 + 0.4, ...ex], [c1.t0 + 2, ...ex],
         [c1.lock + 0.4, ...wide], [c1.pass0 + 0.4, ...rows], [c1.pass0 + 3.2, ...altarEnd], [c1.exit0 - 0.2, ...altarEnd],
         [c1.exit0 + 0.6, ...ex], [c2.t0 + 2, ...ex],

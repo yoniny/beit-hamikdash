@@ -4322,7 +4322,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
                 const W2 = wayNow(T.dove), q = W2 ? at2(W2[0], clamp2((T.dove - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [38.3, 45, Math.PI], y = hAt(q[0], q[1], 30);
                 const E = [q[0] + 7.5, y + 6.2, q[1] + 8.5], L = [q[0] + 0.6, y + 2.3, q[1] - 0.5];
                 return [[T.dove - 0.5, E, L], [T.dove + 1.7, E, L]]; })()); })(),
-          [T.corner - 0.5, [31.5, 21.5, C[1] + 7], [C[0], 17.2, C[1]]],
+          [T.corner - 0.5, [C[0] - 0.4, 22.5, C[1] + 8.7], [C[0] - 0.4, 17.4, C[1] + 0.2]],   // BIK_PLUS_487: from the south, clear of the laver's machine (until now from the south-west, through it)
           // HANDS_K: the waving from his left side, at the hands' height - the four hands under the basket, the two men whole to the waist
           ...(KF ? (() => { const yE = 2.62, fx = Math.sin(yE), fz = Math.cos(yE), lx = Math.cos(yE), lz = -Math.sin(yE), bx = 38.3 + fx * 0.78, bz = 15 + WZ + dz + fz * 0.78, y0 = hAt(38.3, 15 + WZ + dz, 30);
             const E = [bx + lx * 3.7, y0 + 1.8, bz + lz * 3.7], Lk = [bx, y0 + 2.05, bz];
