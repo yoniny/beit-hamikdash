@@ -884,6 +884,7 @@
     const gatesNight = (on) => {
       if (on === !!GT.saved) return;
       if (on) {
+        if (SH.nightGates) SH.nightGates.release();   // GATES_HOUR_487 (90-entry.js): the hour's shut gates open before they are saved
         GT.saved = [];
         ctx2.scene.traverse((o) => {
           if (!o.userData || !o.userData.tmDoors || o.children.length < 2) return;

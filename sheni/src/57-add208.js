@@ -398,11 +398,25 @@
           const d = z1 - z0, zc = (z0 + z1) / 2;
           const xs = [];
           for (let x = x0; x < x1 - 1e-6; x += 1) xs.push([x, Math.min(x + 1, x1)]);
+          // BENCH_ZONES_487 (the bench check of 8.12.2026: the patches and their borders lay inside the court's benches, under their
+          // tops): over the rows (SH.benches.rects) a patch lies on the rows' top - the strip is cut along z where the rows begin and end
+          const RS = (SH.benches && typeof SH.benches.rects === "function" && SH.benches.on) ? SH.benches.rects() : [];
+          const spans = (a, b, za, zb) => {   // [[z0, z1, lift] ...] along a strip x a..b
+            let r0 = Infinity, r1 = -Infinity, top = 0;
+            for (const r of RS) if (r[1] > a && r[0] < b && r[3] > za && r[2] < zb) { r0 = Math.min(r0, r[2]); r1 = Math.max(r1, r[3]); top = Math.max(top, r[4] - Y); }
+            if (!(top > 0) || r1 <= r0) return [[za, zb, 0]];
+            const out = [], c0 = Math.max(za, r0), c1 = Math.min(zb, r1);
+            if (c0 > za + 1e-3) out.push([za, c0, 0]);
+            out.push([c0, c1, top]);
+            if (zb > c1 + 1e-3) out.push([c1, zb, 0]);
+            return out;
+          };
+          const liftAt = (a, b, zz) => { for (const [s0, s1, t] of spans(a, b, z0, z1)) if (zz >= s0 - 1e-3 && zz <= s1 + 1e-3) return t; return 0; };
           xs.forEach(([a, b], i) => {
             const w = b - a, xc = (a + b) / 2, y = flat ? Y : floorAt(xc);
-            const p0 = piece(n++, pm); p0.material = pm; p0.scale.set(w, 0.04, d); p0.position.set(xc, y + 0.08, zc);
-            for (const zz of [z0, z1]) { const b2 = piece(n++, fm); b2.material = fm; b2.scale.set(w, 0.22, 0.45); b2.position.set(xc, y + 0.13, zz); }
-            if (i === 0 || i === xs.length - 1) { const b3 = piece(n++, fm); b3.material = fm; b3.scale.set(0.45, 0.22, d); b3.position.set(i === 0 ? a : b, y + 0.13, zc); }
+            for (const [s0, s1, t] of spans(a, b, z0, z1)) { const p0 = piece(n++, pm); p0.material = pm; p0.scale.set(w, 0.04, s1 - s0); p0.position.set(xc, y + t + 0.08, (s0 + s1) / 2); }
+            for (const zz of [z0, z1]) { const b2 = piece(n++, fm); b2.material = fm; b2.scale.set(w, 0.22, 0.45); b2.position.set(xc, y + liftAt(a, b, zz) + 0.13, zz); }
+            if (i === 0 || i === xs.length - 1) { const xe = i === 0 ? a : b; for (const [s0, s1, t] of spans(xe - 0.23, xe + 0.23, z0, z1)) { const b3 = piece(n++, fm); b3.material = fm; b3.scale.set(0.45, 0.22, s1 - s0); b3.position.set(xe, y + t + 0.13, (s0 + s1) / 2); } }
           });
           for (let i = n; i < pool.length; i++) pool[i].visible = false;
         } };
@@ -3058,16 +3072,90 @@
       const F = LV.KOH, RW = 0.7, RH = 0.5, GAP = 0.75;   // BENCH_THIN_420 (the user 24.11.2026: "תדקק קצת את האיצטבאות בעובי שלהן"): 0.7 (1 until now)
       // KIYOR_PLACE_470 (the user, 1.12.2026: "שים לב שהכיור לא נתקע באיצטבא - אם כן תסיר במיקום זה את האיצטבא"): the rows are cut
       // round the laver's well, its base and its machine wherever they stand (40-altar.js relayout -> SH.benchesCut, world rects; here in the altar's frame)
+      // BENCH_CLEAR_487 (the check of 8.12.2026 - the user, 01:48: "תוודא ששום דבר לא נתקע באצטבאות, כולל המסיבה, כולל הכל"): besides
+      // the cuts written below, a row stops wherever anything else of the house stands on the floor in its way - found by rays down
+      // through the row (both faces), every quarter amah and at its two edges: the small ramps and the walk to the yesod (40-altar.js, by
+      // their reading), the tables, the vessels, whatever a reading puts there. Found again every time the rows are built (the laver's
+      // layout calls SH.benchesCut on every change of the readings that move things there). Not the figures (they stand ON the rows).
+      const OBS = { rc: new Raycaster(), o: new Vector3(), d: new Vector3(0, -1, 0), bb: new Box3() };
+      const obstacles = (dzW) => {
+        const list = [];
+        try {
+          ctx2.root.updateMatrixWorld(true);
+          ctx2.root.traverse((o) => {
+            if (o === BG || (o.userData && o.userData.noPickTree)) return;   // the rows themselves; a demonstration's figures and props
+            if (!o.isMesh || o.isSprite || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+            for (let q = o; q; q = q.parent) { if (q.visible === false || q === BG || q.name === "northZones" || q.name === "tm-measure") return; }   // (the zones' patches lie ON the rows - BENCH_ZONES_487)
+            const g = o.geometry;
+            if (!g.boundingBox) g.computeBoundingBox();
+            const boxes = [];
+            if (o.isInstancedMesh) {   // each copy (the rings of the slaughter place, by their reading)
+              if (o.count > 600) return;
+              const m4 = new Matrix4();
+              for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); boxes.push(g.boundingBox.clone().applyMatrix4(m4)); }
+            } else boxes.push(OBS.bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld).clone());
+            for (const b of boxes) {
+              if (b.max.x < 29.5 || b.min.x > 76.5 || b.max.z < -30.5 + dzW || b.min.z > 46 + dzW) continue;   // the rows' reach (Z0 .. Z1 below, in the altar's frame)
+              if (b.max.y < F + 0.02 || b.min.y > F + RH + 0.05) continue;   // above the rows, or under the floor
+              if (b.max.x - b.min.x > 40 && b.max.z - b.min.z > 40) continue;   // the floors and the courts' great merged walls
+              list.push({ o, b });
+            }
+          });
+        } catch (_) {}
+        return list;
+      };
+      const blockedAt = (L, x, z) => {   // anything of L in the row's volume at (x, z): a ray down from over the row to the floor
+        for (const q of L) {
+          const b = q.b;
+          if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z) continue;
+          const ms = Array.isArray(q.o.material) ? q.o.material : [q.o.material], sides = ms.map((m) => m && m.side);
+          ms.forEach((m) => { if (m) m.side = DoubleSide; });
+          try {
+            OBS.rc.set(OBS.o.set(x, F + RH + 0.04, z), OBS.d); OBS.rc.near = 0; OBS.rc.far = RH + 0.035;
+            const hs = []; q.o.raycast(OBS.rc, hs);
+            if (hs.length) return true;
+            if (b.min.y < F + 0.02 && b.max.y > F + RH + 0.04) {   // a solid that rises through the row's top: is the point inside it? (an odd count of faces above)
+              OBS.rc.set(OBS.o.set(x, F + RH + 0.04, z), OBS.d.set(0, 1, 0)); OBS.rc.far = b.max.y - F + 1;
+              const up = []; q.o.raycast(OBS.rc, up); OBS.d.set(0, -1, 0);
+              if (up.length % 2 === 1) return true;
+            }
+          } finally { ms.forEach((m, i) => { if (m) m.side = sides[i]; }); OBS.d.set(0, -1, 0); }
+        }
+        return false;
+      };
       const rowsGeo = (extra) => {
       const parts = [];
-      const Z0 = -14.4, Z1 = 45.5;   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
+      const APc = SH.altarPlace, dzW = APc && APc.dz && typeof APc.dz[APc.current] === "number" ? APc.dz[APc.current] : 12.5;   // BENCH_CLEAR_487
+      const OB = obstacles(dzW);
+      // BENCHES_TO_ALTAR_487 (the user, 7.12.2026 23:54: "איצטבאות אלו ע״כ התחילו בבית המטבחים והגיעו עד לקרנות המזבח לצורך ההזייה, וגם עד
+      // לכבש לצורך העלאת אברים לכבש. אז צריך להאריך אותם בהתאם"; Pesachim 65b: "בהולכת אברים לכבש ובהולכת דם, מיהא היכי אזלי? דמסגי
+      // אאיצטבי"): the rows begin at the slaughter place - half an amah before its rings (world z -17.9; the rings' ground stays smooth,
+      // BENCH_RINGS_420) - and reach the altar's base all round, its corners too (until 4.8.6 they began at -14.4 here, world -1.9:
+      // nothing between the rings and the altar's north face). The reading - the user's
+      const Z0 = -29.9, Z1 = 45.5;   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
+      // BENCH_ULAM_487 (the check of 8.12.2026 - the user, 01:48: "תוודא ששום דבר לא נתקע באצטבאות... כולל הכל"): the rows west of the
+      // ulam's lowest step stood inside the twelve steps (the steps solid to the floor - 40-altar.js PROF, 50-heichal.js): Bartenura's
+      // steps end at 36.5, Tiferet Yisrael's at 38.5, the Rambam's at 23.5 (39.5 less the flat before them). The rows begin east of them,
+      // by the reading chosen (built again with it: 40-altar.js's layout calls SH.benchesCut on every change of ulamSteps)
+      const UF = { bartenura: 3, tiferet: 1, rambam: 16 }, um = SH.ulamSteps && UF[SH.ulamSteps.mode] != null ? SH.ulamSteps.mode : "bartenura", ULAM_FOOT = 39.5 - UF[um];
       for (let x = 30 + RW / 2; x <= 75.5; x += RW + GAP) {   // BENCH_DUCHAN_420 (the user 24.11.2026: "לא יתכן שבקריאת החזו״א יהיו אצטבאות על הדוכן"): to x 75.5 - the Chazon Ish's chamber of the duchan opens at 76.5 (80 until now)
+        if (x - RW / 2 < ULAM_FOOT + 0.1) continue;   // BENCH_ULAM_487
         const cut = [];
         if (x > 38.6 && x < 72.4) cut.push([-20.4, 12.6]);   // the altar's base (and its yesod)
         if (x > 45.6 && x < 65.4) cut.push([12.4, Z1]);     // the ramp and its little ramps - SOUTH_SMALL_430 (the user 25.11.2026: "אין מקום לרדת מהכבש"): and south of its foot nothing - the way down from it to the south wall is free (until now short rows, 43.6..45.5, stood a step from its foot)
         if (x > 38.5 && x < 45.6) cut.push([12.4, 20.5]);    // the shitin's corner and the tables west of the ramp
         if (x > 33 && x < 38.6) cut.push([5.5, 21]);       // BENCH_CORNER_420 (the user 24.11.2026: "כהן באוויר - הנפה בשתי הקריאות" - the bikkurim's priest and bringer stood half on a row at the south-west corner): the corner's ground free, where the first fruits are waved and set down
         for (const q of extra || []) if (Math.abs(q.x - x) < q.w / 2 + RW / 2) cut.push([q.z - q.d / 2, q.z + q.d / 2]);
+        {   // BENCH_CLEAR_487: what else stands in this row's way
+          const zE = x > 71.6 ? 34.5 : Z1, done = cut.slice();
+          let run = null;
+          for (let zl = Z0; zl <= zE + 1e-6; zl += 0.25) {
+            const hit = OB.length && !done.some((c) => zl > c[0] - 0.01 && zl < c[1] + 0.01) && (blockedAt(OB, x, zl + dzW) || blockedAt(OB, x - RW / 2 + 0.005, zl + dzW) || blockedAt(OB, x + RW / 2 - 0.005, zl + dzW));
+            if (hit) { if (!run) run = [zl - 0.3, zl + 0.3]; else run[1] = zl + 0.3; }
+            else if (run) { cut.push(run); run = null; }
+          }
+          if (run) cut.push(run);
+        }
         cut.sort((a, b) => a[0] - b[0]);
         let z = Z0;
         // SOUTH_SMALL_430: east of the altar (x 72 on) the rows end before the mesibah's stair and the chambers of the south (now there, x 72..91,
@@ -3081,7 +3169,11 @@
       return mergeGeometries(parts);
       };
       const bm = new Mesh(rowsGeo([]), M2.stoneLight); bm.receiveShadow = bm.castShadow = true; BG.add(bm);
+      // BENCH_CLEAR_487: the rows found again after a chip of "שיטות ומחלוקות" (a reading may set something in their way - the rings)
+      let lastCut = [];
+      document.addEventListener("click", (e) => { const t = e.target; if (t && t.closest && t.closest("#tm-ops .tm-op button")) setTimeout(() => { try { SH.benchesCut(lastCut); } catch (_) {} }, 200); }, true);
       SH.benchesCut = (rects) => {
+        lastCut = rects || [];
         const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5;
         const old = bm.geometry; bm.geometry = rowsGeo((rects || []).map((q) => ({ x: q.x, z: q.z - dz, w: q.w + 0.3, d: q.d + 0.3 }))); if (old) old.dispose();
       };
@@ -3097,7 +3189,39 @@
           if (lg) for (const spr of lg.children) if ((spr.userData && spr.userData.label === lb) || (Math.abs(spr.position.x - lb.x) < 1e-3 && Math.abs(spr.position.z - oz) < 1e-3)) { spr.position.z = lb.z; break; }
         }
       };
-      SH.benches = { get on() { return BG.visible; }, set(on) { BG.visible = !!on; follow(); return BG.visible; } };
+      // BENCH_FEET_487 (the user, 8.12.2026 01:52: "תעלה את רגלי הכהנים מעל האצטבא"; Pesachim 65b "דמסגי אאיצטבי" - they walk ON the
+      // rows): the rows as the screen draws them (the altar's place, the laver's cuts, the courts' warp - from the mesh itself), and
+      // liftAt(x, z): the rows' height where a foot (x - 0.2 .. x + 0.2) stands on one, else 0. 58-warp.js lifts by it every figure, and
+      // whatever moves (the lamb, the limbs, the vessels in the hands), that stands over a row - in every demonstration and reading.
+      const RV = { key: "", list: [], bb: null, ver: 0 };
+      const rects = () => {
+        const g = bm.geometry, pa = g && g.attributes && g.attributes.position;
+        if (!pa || !BG.visible) return null;
+        bm.updateWorldMatrix(true, false);
+        const e = bm.matrixWorld.elements, key = g.uuid + ":" + pa.version + ":" + e[12].toFixed(3) + ":" + e[13].toFixed(3) + ":" + e[14].toFixed(3);
+        if (key === RV.key) return RV;
+        RV.key = key; RV.list = []; RV.ver++;
+        const v = new Vector3(), bb = [Infinity, Infinity, -Infinity, -Infinity];
+        for (let i = 0; i + 24 <= pa.count; i += 24) {   // a box of the merged rows: 24 points
+          let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, y1 = -Infinity;
+          for (let j = i; j < i + 24; j++) {
+            v.fromBufferAttribute(pa, j).applyMatrix4(bm.matrixWorld);
+            if (v.x < x0) x0 = v.x; if (v.x > x1) x1 = v.x; if (v.z < z0) z0 = v.z; if (v.z > z1) z1 = v.z; if (v.y > y1) y1 = v.y;
+          }
+          RV.list.push([x0, x1, z0, z1, y1]);
+          bb[0] = Math.min(bb[0], x0); bb[1] = Math.min(bb[1], z0); bb[2] = Math.max(bb[2], x1); bb[3] = Math.max(bb[3], z1);
+        }
+        RV.bb = bb;
+        return RV;
+      };
+      const liftAt = (x, z, y) => {
+        const R = rects();
+        if (!R || !R.bb || x < R.bb[0] - 0.3 || x > R.bb[2] + 0.3 || z < R.bb[1] || z > R.bb[3]) return 0;
+        if (y != null && (y < F - 0.5 || y > F + 6)) return 0;   // on the court's floor only (not a priest on the altar, the ramp, a roof)
+        for (const r of R.list) if (z >= r[2] && z <= r[3] && x + 0.2 >= r[0] && x - 0.2 <= r[1]) return r[4] - F;
+        return 0;
+      };
+      SH.benches = { get on() { return BG.visible; }, set(on) { BG.visible = !!on; follow(); return BG.visible; }, RH, liftAt, rects: () => (rects() || { list: [] }).list, get ver() { rects(); return RV.ver; } };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (BG.visible) follow(); });
     }
     // ---------- PILGRIM_B2 (fix-b2, 22.11.2026 - the user's decisions 19 and 29: "מסלול עולה רגל בגובה העין — כברטנורא"): THE PILGRIM'S

@@ -303,6 +303,18 @@
       mnt_gatePortal(g, Object.assign({ axis: "x", gx, gz: CO2.azS, inward: -1, fadeWith: wallS.stone }, portal)); // doors swing north, into the court
     }
     mnt_gatePortal(g, Object.assign({ axis: "z", gx: CO2.azE, gz: 0, inward: 1, fadeWith: wallE.stone }, portal)); // doors swing west, into the court
+    // GATES_HOUR_487 (90-entry.js; the user's "מאושר", 8.12.2026 01:07): with "יום ולילה" on, the leaves of every gate portal (the courts'
+    // and the Mount's - mnt_gatePortal, userData.tmLeaf) are shut at night and open at 5:40, the hour of the event "פתיחת השערים — והם על
+    // המפתח" (I Chr 9:27 "וְהֵם עַל־הַמַּפְתֵּחַ וְלַבֹּקֶר לַבֹּקֶר"); the closing at 18:00 - a model choice.
+    (ctx.shared.gateCollectors || (ctx.shared.gateCollectors = [])).push(() => {
+      const out = [];
+      (ctx.scene || ctx.root).traverse((o) => {
+        if (!o.userData || !o.userData.tmLeaf) return;
+        const a = o.rotation.y;
+        out.push({ at: 5.666667, pose: (t) => { o.rotation.y = a * t; } });
+      });
+      return out;
+    });
 
     // ---------- steps ----------
     // 12 steps (6 rise) outside each north / south gate, from the great court (LV.HAR = 0) up to the podium edge (LV.AZ = 6): model choice.

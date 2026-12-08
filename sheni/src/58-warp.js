@@ -24,6 +24,11 @@
     // ---- the eye
     ctx2.shared.warpP = (a) => (Array.isArray(a) ? WARP.p(a) : a && a.isVector3 ? WARP.v(a.clone()) : a);
     ctx2.shared.warpV = (v) => WARP.v(v);
+    // BENCH_FEET_487 (the user, 8.12.2026 01:52: "תעלה את רגלי הכהנים מעל האצטבא"): a figure (a group 2 to 5 amot high, no wider than
+    // 2.6), and whatever small thing moves (the lamb, the limbs, the bowls), that stands over a row of the court's benches is drawn on its
+    // top - the rows' height where its foot stands (57-add208.js SH.benches.liftAt, the rows as drawn); between the rows, on the floor
+    const BEN = () => ctx2.shared.benches || null;
+    const tf = new Vector3();
     // ---- what moves as one: its matrix with the move at its anchor (live)
     function U() {
       this.matrix.compose(this.position, this.quaternion, this.scale);
@@ -31,13 +36,20 @@
       if (s && WARP.on) {
         const p = this.position, P = this.parent, pe = P ? P.matrixWorld.elements : null, c = s.ck;
         if (!s.moved && (p.x !== s.p0[0] || p.y !== s.p0[1] || p.z !== s.p0[2])) s.moved = true;
-        if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || (pe && (c[3] !== pe[12] || c[4] !== pe[13] || c[5] !== pe[14] || c[6] !== pe[0] || c[7] !== pe[2] || c[8] !== pe[8]))) {
-          c[0] = p.x; c[1] = p.y; c[2] = p.z;
+        const B = s.small && (s.fig || s.moved) ? BEN() : null, bv = B ? B.ver : 0;
+        if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[9] !== bv || (pe && (c[3] !== pe[12] || c[4] !== pe[13] || c[5] !== pe[14] || c[6] !== pe[0] || c[7] !== pe[2] || c[8] !== pe[8]))) {
+          c[0] = p.x; c[1] = p.y; c[2] = p.z; c[9] = bv;
           if (pe) { c[3] = pe[12]; c[4] = pe[13]; c[5] = pe[14]; c[6] = pe[0]; c[7] = pe[2]; c[8] = pe[8]; }
           tv.set(p.x + s.e[0], p.y + s.e[1], p.z + s.e[2]);
           if (P) tv.applyMatrix4(P.matrixWorld);
           WARP.d(tv.x, tv.z, dd, s.moved);
-          toLocal(tv.set(dd[0], 0, dd[1]), P);
+          let lift = 0;
+          if (B && B.on && typeof B.liftAt === "function") {   // BENCH_FEET_487: where its own origin (the feet) is drawn
+            tf.set(p.x, p.y, p.z);
+            if (P) tf.applyMatrix4(P.matrixWorld);
+            lift = B.liftAt(tf.x + dd[0], tf.z + dd[1], tf.y) || 0;
+          }
+          toLocal(tv.set(dd[0], lift, dd[1]), P);
           s.dl[0] = tv.x; s.dl[1] = tv.y; s.dl[2] = tv.z;
         }
         const m = this.matrix.elements;
@@ -59,7 +71,9 @@
         az = c0 * c1 < 0 ? cz : Math.abs(c1) > Math.abs(c0) ? b.max.z : Math.abs(c0) > Math.abs(c1) ? b.min.z : cz;
       }
       toLocal(tv.set(ax - tw.x, 0, az - tw.z), P);
-      ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0] });
+      const dx = b.max.x - b.min.x, dz = b.max.z - b.min.z, dy = b.max.y - b.min.y, isG = !(o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight);
+      const small = !(o.isSprite || o.isLight) && Math.max(dx, dz) <= 3, fig = isG && small && dy >= 2 && dy <= 5 && Math.max(dx, dz) <= 2.6;   // BENCH_FEET_487
+      ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, small, fig, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0] });
       o.updateMatrix = U;
       o.updateMatrix();
     }

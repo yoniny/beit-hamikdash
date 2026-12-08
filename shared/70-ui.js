@@ -409,17 +409,33 @@
   // the sources' links (book, line; tools/refs-check.py reads them in the library). Pesachim 5:1, Berachot 1:1, Exodus 30:8 and 27:21
   // and Yoma 1:8 were read in the user's library for this round (6.12.2026; the divine name as ה׳).
   var DN_EVENTS = [
-    { h: 4.25, title: "הממונה בא — מי שרוצה לתרום את המזבח", place: ["מזבח הנחושת", "המזבח"], text: "״מִי שֶׁהוּא רוֹצֶה לִתְרֹם אֶת הַמִּזְבֵּחַ, מַשְׁכִּים וְטוֹבֵל עַד שֶׁלֹּא יָבֹא הַמְמֻנֶּה. וְכִי בְאֵיזוֹ שָׁעָה הַמְמֻנֶּה בָא. לֹא כָל הָעִתִּים שָׁווֹת, פְּעָמִים שֶׁהוּא בָא מִקְרִיאַת הַגֶּבֶר, אוֹ סָמוּךְ לוֹ מִלְּפָנָיו אוֹ מִלְּאַחֲרָיו. הַמְמֻנֶּה בָא וְדוֹפֵק עֲלֵיהֶם, וְהֵם פָּתְחוּ לוֹ. אָמַר לָהֶן, מִי שֶׁטָּבַל יָבֹא וְיָפִיס. הֵפִיסוּ, זָכָה מִי שֶׁזָּכָה״ (תמיד א, ב).", refs: [["תמיד א, ב", { book: 88, index: 3 }]] },
-    { h: 4.5, title: "תרומת הדשן", place: ["מזבח הנחושת", "המזבח"], text: "״בְּכָל יוֹם תּוֹרְמִין אֶת הַמִּזְבֵּחַ בִּקְרִיאַת הַגֶּבֶר אוֹ סָמוּךְ לוֹ, בֵּין לְפָנָיו בֵּין לְאַחֲרָיו. בְּיוֹם הַכִּפּוּרִים מֵחֲצוֹת, וּבָרְגָלִים מֵאַשְׁמוּרָה הָרִאשׁוֹנָה, וְלֹא הָיְתָה קְרִיאַת הַגֶּבֶר מַגַּעַת עַד שֶׁהָיְתָה עֲזָרָה מְלֵאָה מִיִּשְׂרָאֵל״ (יומא א, ח).\nומעשה התרומה: ״נָטַל מַחְתַּת הַכֶּסֶף וְעָלָה לְרֹאשׁ הַמִּזְבֵּחַ, וּפִנָּה אֶת הַגֶּחָלִים הֵילָךְ וְהֵילָךְ, חָתָה מִן הַמְאֻכָּלוֹת הַפְּנִימִיּוֹת, וְיָרַד. הִגִּיעַ לָרִצְפָה, הָפַךְ פָּנָיו לַצָּפוֹן, הָלַךְ לְמִזְרָחוֹ שֶׁל כֶּבֶשׁ כְּעֶשֶׂר אַמּוֹת. צָבַר אֶת הַגֶּחָלִים עַל גַּבֵּי הָרִצְפָה רָחוֹק מִן הַכֶּבֶשׁ שְׁלשָׁה טְפָחִים, מְקוֹם שֶׁנּוֹתְנִין מֻרְאוֹת הָעוֹף וְדִּשּׁוּן מִזְבֵּחַ הַפְּנִימִי וְהַמְּנוֹרָה״ (תמיד א, ד).", refs: [["יומא א, ח", { book: 55, index: 9 }], ["תמיד א, ד", { book: 88, index: 5 }]] },
-    { h: 5.333333, title: "ברקאי — האיר פני כל המזרח", place: null, text: "״אָמַר לָהֶם הַמְמֻנֶּה, צְאוּ וּרְאוּ אִם הִגִּיעַ זְמַן הַשְּׁחִיטָה. אִם הִגִּיעַ, הָרוֹאֶה אוֹמֵר, בַּרְקַאי. מַתְיָא בֶן שְׁמוּאֵל אוֹמֵר, הֵאִיר פְּנֵי כָל הַמִּזְרָח. עַד שֶׁהוּא בְחֶבְרוֹן, וְהוּא אוֹמֵר, הֵין״ (תמיד ג, ב).\nובלשון הרמב״ם: ״וְאֵימָתַי זְמַן שְׁחִיטָתָן. שֶׁל בֹּקֶר שׁוֹחֲטִין אוֹתוֹ קֹדֶם שֶׁתַּעֲלֶה הַחַמָּה מִשֶּׁיֵּאוֹר פְּנֵי כָּל מִזְרָח״ (רמב״ם תמידין א, ב).", refs: [["תמיד ג, ב", { book: 88, index: 14 }], ["רמב״ם תמידין א, ב", { book: 344, index: 4 }]] },
-    { h: 5.416667, title: "שלוש תקיעות לפתיחת שערי העזרה", place: ["שערי חצר הכהנים", "שער ניקנור"], sound: [["trumpets", 600]], text: "״בכל יום היו שם עשרים ואחת תקיעות במקדש, שלש לפתיחת שערים״ (סוכה ה, ה); ״כשפותחים שערי העזרה היו תוקעים תקיעה תרועה תקיעה״ (ברטנורא סוכה ה, ה).\nבמודל — קול החצוצרות: תקיעה, תרועה, תקיעה.", refs: [["סוכה ה, ה", { book: 56, index: 55 }], ["ברטנורא סוכה ה, ה", { book: 588, index: 257 }]] },
-    { h: 5.666667, title: "פתיחת השער הגדול", place: ["פתח ההיכל ודלתותיו", "השער הגדול — ארבע הדלתות"], sound: [["bigGate", 900]], text: "״נָטַל אֶת הַמַּפְתֵּחַ וּפָתַח אֶת הַפִּשְׁפָּשׁ, נִכְנַס לַתָּא, וּמִן הַתָּא אֶל הַהֵיכָל, עַד שֶׁהוּא מַגִּיעַ לַשַּׁעַר הַגָּדוֹל. הִגִּיעַ לַשַּׁעַר הַגָּדוֹל, הֶעֱבִיר אֶת הַנֶּגֶר וְאֶת הַפּוֹתְחוֹת וּפְתָחוֹ. לֹא הָיָה שׁוֹחֵט הַשּׁוֹחֵט, עַד שֶׁשּׁוֹמֵעַ קוֹל שַׁעַר הַגָּדוֹל שֶׁנִּפְתָּח״ (תמיד ג, ז).\n״מִירִיחוֹ הָיוּ שׁוֹמְעִין קוֹל שַׁעַר הַגָּדוֹל שֶׁנִּפְתָּח״ (תמיד ג, ח).", refs: [["תמיד ג, ז", { book: 88, index: 19 }], ["תמיד ג, ח", { book: 88, index: 20 }]] },
-    { h: 5.75, title: "הטבת הנרות", place: ["מנורת משה ועשר המנורות", "המנורה"], text: "״מִי שֶׁזָּכָה בְדִשּׁוּן הַמְּנוֹרָה, נִכְנַס וּמָצָא שְׁנֵי נֵרוֹת מִזְרָחִיִּים דּוֹלְקִים, מְדַשֵּׁן אֶת הַשְּׁאָר וּמַנִּיחַ אֶת אֵלּוּ דּוֹלְקִין בִּמְקוֹמָן. מְצָאָן שֶׁכָּבוּ, מְדַשְּׁנָן וּמַדְלִיקָן מִן הַדּוֹלְקִים, וְאַחַר כָּךְ מְדַשֵּׁן אֶת הַשְּׁאָר. וְאֶבֶן הָיְתָה לִפְנֵי הַמְּנוֹרָה וּבָהּ שָׁלשׁ מַעֲלוֹת, שֶׁעָלֶיהָ הַכֹּהֵן עוֹמֵד וּמֵטִיב אֶת הַנֵּרוֹת. וְהִנִּיחַ אֶת הַכּוּז עַל מַעֲלָה שְׁנִיָּה וְיָצָא״ (תמיד ג, ט).\nואחר כך: ״מִי שֶׁזָּכָה בְדִשּׁוּן הַמְּנוֹרָה, נִכְנַס וּמָצָא שְׁנֵי נֵרוֹת מִזְרָחִיִּים דּוֹלְקִין, מְדַשֵּׁן אֶת הַמִּזְרָחִי, וּמַנִּיחַ אֶת הַמַּעֲרָבִי דוֹלֵק, שֶׁמִּמֶּנּוּ הָיָה מַדְלִיק אֶת הַמְּנוֹרָה בֵּין הָעַרְבַּיִם. מְצָאוֹ שֶׁכָּבָה, מְדַשְּׁנוֹ וּמַדְלִיקוֹ מִמִּזְבַּח הָעוֹלָה. נָטַל אֶת הַכּוּז מִמַּעֲלָה שְׁנִיָּה, וְהִשְׁתַּחֲוָה וְיָצָא״ (תמיד ו, א).", refs: [["תמיד ג, ט", { book: 88, index: 21 }], ["תמיד ו, א", { book: 88, index: 34 }]] },
-    { h: 14.5, title: "תמיד של בין הערבים — בשמונה ומחצה", place: ["מזבח הנחושת", "המזבח"], text: "״תָּמִיד נִשְׁחָט בִּשְׁמֹנֶה וּמֶחֱצָה וְקָרֵב בְּתֵשַׁע וּמֶחֱצָה״ (פסחים ה, א).\nבמודל: שמונה שעות ומחצה מן הזריחה (שתים עשרה שעות ליום, הזריחה ב־6) — 14:30.", refs: [["פסחים ה, א", { book: 53, index: 38 }]] },
-    { h: 17, title: "הדלקת הנרות — מערב עד בקר", place: ["מנורת משה ועשר המנורות", "המנורה"], text: "״וּבְהַעֲלֹ֨ת אַהֲרֹ֧ן אֶת־הַנֵּרֹ֛ת בֵּ֥ין הָעַרְבַּ֖יִם יַקְטִירֶ֑נָּה קְטֹ֧רֶת תָּמִ֛יד לִפְנֵ֥י ה׳ לְדֹרֹתֵיכֶֽם״ (שמות ל, ח).\n״בְּאֹ֣הֶל מוֹעֵד֩ מִח֨וּץ לַפָּרֹ֜כֶת אֲשֶׁ֣ר עַל־הָעֵדֻ֗ת יַעֲרֹךְ֩ אֹת֨וֹ אַהֲרֹ֧ן וּבָנָ֛יו מֵעֶ֥רֶב עַד־בֹּ֖קֶר לִפְנֵ֣י ה׳ חֻקַּ֤ת עוֹלָם֙ לְדֹ֣רֹתָ֔ם מֵאֵ֖ת בְּנֵ֥י יִשְׂרָאֵֽל״ (שמות כז, כא).", refs: [["שמות ל, ח", { book: 2, index: 885 }], ["שמות כז, כא", { book: 2, index: 785 }]] },
-    { h: 18.833333, title: "צאת הכוכבים — הכהנים נכנסים לאכול בתרומתן", place: null, text: "״מֵאֵימָתַי קוֹרִין אֶת שְׁמַע בְּעַרְבִית. מִשָּׁעָה שֶׁהַכֹּהֲנִים נִכְנָסִים לֶאֱכֹל בִּתְרוּמָתָן״ (ברכות א, א).", refs: [["ברכות א, א", { book: 40, index: 2 }]] },
-    { h: 21, title: "בית המוקד — הזקנים ישנים, והמפתחות בידם", place: [null, "בית המוקד"], text: "״בִּשְׁלשָׁה מְקוֹמוֹת הַכֹּהֲנִים שׁוֹמְרִים בְּבֵית הַמִּקְדָּשׁ. בְּבֵית אַבְטִינָס, בְּבֵית הַנִּיצוֹץ וּבְבֵית הַמּוֹקֵד. בֵּית אַבְטִינָס וּבֵית הַנִּיצוֹץ הָיוּ עֲלִיּוֹת, וְהָרוֹבִים שׁוֹמְרִים שָׁם. בֵּית הַמּוֹקֵד, כִּפָּה, וּבַיִת גָּדוֹל הָיָה, מֻקָּף רוֹבָדִים שֶׁל אֶבֶן, וְזִקְנֵי בֵית אָב יְשֵׁנִים שָׁם, וּמַפְתְּחוֹת הָעֲזָרָה בְּיָדָם. וּפִרְחֵי כְהֻנָּה אִישׁ כִּסְתּוֹ בָאָרֶץ. לֹא הָיוּ יְשֵׁנִים בְּבִגְדֵי קֹדֶשׁ, אֶלָּא פוֹשְׁטִין וּמְקַפְּלִין וּמַנִּיחִים אוֹתָן תַּחַת רָאשֵׁיהֶן, וּמִתְכַּסִּין בִּכְסוּת עַצְמָן״ (תמיד א, א).\n״ארע קרי לאחד מהן, יוצא והולך לו במסבה ההולכת תחת הבירה, והנרות דולקין מכאן ומכאן, עד שהוא מגיע לבית הטבילה. ומדורה היתה שם, ובית כסא של כבוד״ (תמיד א, א).", refs: [["תמיד א, א", { book: 88, index: 2 }]] },
-    { h: 23, title: "השמירה — ״ואבוקות דולקין לפניו״", place: ["הר הבית והחצר הגדולה", "הר הבית"], text: "״והלוים בעשרים ואחד מקום. חמשה, על חמשה שערי הר הבית. ארבעה, על ארבע פנותיו מתוכו. חמשה, על חמשה שערי העזרה. ארבעה, על ארבע פנותיה מבחוץ. ואחד בלשכת הקרבן, ואחד בלשכת הפרכת, ואחד לאחורי בית הכפרת״ (מידות א, א).\n״אִישׁ הַר הַבַּיִת הָיָה מְחַזֵּר עַל כָּל מִשְׁמָר וּמִשְׁמָר, וַאֲבוּקוֹת דּוֹלְקִין לְפָנָיו, וְכָל מִשְׁמָר שֶׁאֵינוֹ עוֹמֵד, אוֹמֵר לוֹ אִישׁ הַר הַבַּיִת, שָׁלוֹם עָלֶיךָ. נִכָּר שֶׁהוּא יָשֵׁן, חוֹבְטוֹ בְמַקְלוֹ. וּרְשׁוּת הָיָה לוֹ לִשְׂרֹף אֶת כְּסוּתוֹ. וְהֵם אוֹמְרִים, מַה קּוֹל בָּעֲזָרָה. קוֹל בֶּן לֵוִי לוֹקֶה וּבְגָדָיו נִשְׂרָפִין, שֶׁיָּשֵׁן לוֹ עַל מִשְׁמָרוֹ. רַבִּי אֱלִיעֶזֶר בֶּן יַעֲקֹב אוֹמֵר, פַּעַם אַחַת מָצְאוּ אֶת אֲחִי אִמָּא יָשֵׁן, וְשָׂרְפוּ אֶת כְּסוּתוֹ״ (מידות א, ב).", refs: [["מידות א, א", { book: 89, index: 2 }], ["מידות א, ב", { book: 89, index: 3 }]] }
+    { only: "sheni", h: 4.25, title: "הממונה בא — מי שרוצה לתרום את המזבח", place: ["מזבח הנחושת", "המזבח"], text: "״מִי שֶׁהוּא רוֹצֶה לִתְרֹם אֶת הַמִּזְבֵּחַ, מַשְׁכִּים וְטוֹבֵל עַד שֶׁלֹּא יָבֹא הַמְמֻנֶּה. וְכִי בְאֵיזוֹ שָׁעָה הַמְמֻנֶּה בָא. לֹא כָל הָעִתִּים שָׁווֹת, פְּעָמִים שֶׁהוּא בָא מִקְרִיאַת הַגֶּבֶר, אוֹ סָמוּךְ לוֹ מִלְּפָנָיו אוֹ מִלְּאַחֲרָיו. הַמְמֻנֶּה בָא וְדוֹפֵק עֲלֵיהֶם, וְהֵם פָּתְחוּ לוֹ. אָמַר לָהֶן, מִי שֶׁטָּבַל יָבֹא וְיָפִיס. הֵפִיסוּ, זָכָה מִי שֶׁזָּכָה״ (תמיד א, ב).", refs: [["תמיד א, ב", { book: 88, index: 3 }]] },
+    { only: "sheni", h: 4.5, title: "תרומת הדשן", place: ["מזבח הנחושת", "המזבח"], text: "״בְּכָל יוֹם תּוֹרְמִין אֶת הַמִּזְבֵּחַ בִּקְרִיאַת הַגֶּבֶר אוֹ סָמוּךְ לוֹ, בֵּין לְפָנָיו בֵּין לְאַחֲרָיו. בְּיוֹם הַכִּפּוּרִים מֵחֲצוֹת, וּבָרְגָלִים מֵאַשְׁמוּרָה הָרִאשׁוֹנָה, וְלֹא הָיְתָה קְרִיאַת הַגֶּבֶר מַגַּעַת עַד שֶׁהָיְתָה עֲזָרָה מְלֵאָה מִיִּשְׂרָאֵל״ (יומא א, ח).\nומעשה התרומה: ״נָטַל מַחְתַּת הַכֶּסֶף וְעָלָה לְרֹאשׁ הַמִּזְבֵּחַ, וּפִנָּה אֶת הַגֶּחָלִים הֵילָךְ וְהֵילָךְ, חָתָה מִן הַמְאֻכָּלוֹת הַפְּנִימִיּוֹת, וְיָרַד. הִגִּיעַ לָרִצְפָה, הָפַךְ פָּנָיו לַצָּפוֹן, הָלַךְ לְמִזְרָחוֹ שֶׁל כֶּבֶשׁ כְּעֶשֶׂר אַמּוֹת. צָבַר אֶת הַגֶּחָלִים עַל גַּבֵּי הָרִצְפָה רָחוֹק מִן הַכֶּבֶשׁ שְׁלשָׁה טְפָחִים, מְקוֹם שֶׁנּוֹתְנִין מֻרְאוֹת הָעוֹף וְדִּשּׁוּן מִזְבֵּחַ הַפְּנִימִי וְהַמְּנוֹרָה״ (תמיד א, ד).", refs: [["יומא א, ח", { book: 55, index: 9 }], ["תמיד א, ד", { book: 88, index: 5 }]] },
+    { only: "sheni", h: 5.333333, title: "ברקאי — האיר פני כל המזרח", place: null, text: "״אָמַר לָהֶם הַמְמֻנֶּה, צְאוּ וּרְאוּ אִם הִגִּיעַ זְמַן הַשְּׁחִיטָה. אִם הִגִּיעַ, הָרוֹאֶה אוֹמֵר, בַּרְקַאי. מַתְיָא בֶן שְׁמוּאֵל אוֹמֵר, הֵאִיר פְּנֵי כָל הַמִּזְרָח. עַד שֶׁהוּא בְחֶבְרוֹן, וְהוּא אוֹמֵר, הֵין״ (תמיד ג, ב).\nובלשון הרמב״ם: ״וְאֵימָתַי זְמַן שְׁחִיטָתָן. שֶׁל בֹּקֶר שׁוֹחֲטִין אוֹתוֹ קֹדֶם שֶׁתַּעֲלֶה הַחַמָּה מִשֶּׁיֵּאוֹר פְּנֵי כָּל מִזְרָח״ (רמב״ם תמידין א, ב).", refs: [["תמיד ג, ב", { book: 88, index: 14 }], ["רמב״ם תמידין א, ב", { book: 344, index: 4 }]] },
+    { only: "sheni", h: 5.416667, title: "שלוש תקיעות לפתיחת שערי העזרה", place: ["שערי חצר הכהנים", "שער ניקנור"], sound: [["trumpets", 600]], text: "״בכל יום היו שם עשרים ואחת תקיעות במקדש, שלש לפתיחת שערים״ (סוכה ה, ה); ״כשפותחים שערי העזרה היו תוקעים תקיעה תרועה תקיעה״ (ברטנורא סוכה ה, ה).\nבמודל — קול החצוצרות: תקיעה, תרועה, תקיעה. השערים עצמם נפתחים אחר השער הגדול (05:42).", refs: [["סוכה ה, ה", { book: 56, index: 55 }], ["ברטנורא סוכה ה, ה", { book: 588, index: 257 }]] },
+    { only: "sheni", h: 5.666667, title: "פתיחת השער הגדול", place: ["פתח ההיכל ודלתותיו", "השער הגדול — ארבע הדלתות"], sound: [["bigGate", 900]], text: "״נָטַל אֶת הַמַּפְתֵּחַ וּפָתַח אֶת הַפִּשְׁפָּשׁ, נִכְנַס לַתָּא, וּמִן הַתָּא אֶל הַהֵיכָל, עַד שֶׁהוּא מַגִּיעַ לַשַּׁעַר הַגָּדוֹל. הִגִּיעַ לַשַּׁעַר הַגָּדוֹל, הֶעֱבִיר אֶת הַנֶּגֶר וְאֶת הַפּוֹתְחוֹת וּפְתָחוֹ. לֹא הָיָה שׁוֹחֵט הַשּׁוֹחֵט, עַד שֶׁשּׁוֹמֵעַ קוֹל שַׁעַר הַגָּדוֹל שֶׁנִּפְתָּח״ (תמיד ג, ז).\n״מִירִיחוֹ הָיוּ שׁוֹמְעִין קוֹל שַׁעַר הַגָּדוֹל שֶׁנִּפְתָּח״ (תמיד ג, ח).", refs: [["תמיד ג, ז", { book: 88, index: 19 }], ["תמיד ג, ח", { book: 88, index: 20 }]] },
+    // GATES_HOUR_487 (the user, 8.12.2026 01:07: "מאושר" to 360-361; his sources of 01:04 - Tamid 1:1 and Yachin there, read in his
+    // library, 818:54; Shekalim 5:1 54:31): the court's gates open after the great gate (90-entry.js GATES_HOUR_487 shuts and opens them)
+    { only: "sheni", h: 5.7, title: "פתיחת שאר השערים — אחר השער הגדול", place: ["שערי חצר הכהנים", "שער ניקנור"], sound: [["creak", 700]], text: "״בָּא וְיָשַׁב לוֹ אֵצֶל אֶחָיו הַכֹּהֲנִים עַד שֶׁהַשְּׁעָרִים נִפְתָּחִים״ (תמיד א, א); ״נ״ל שלא היו פותחין שום שער, עד בששומעין שנפתח שער הגדול [כלקמן פ״ג מ״ז], אז פותחין כל השערים״ (יכין תמיד א, כו).\nבמודל: השער הגדול נפתח ב־05:40, ושאר השערים שתי דקות אחריו (בחירת דגם). במצב ״יום ולילה״ השערים נעולים מ־18:00 ועד שעה זו.", refs: [["תמיד א, א", { book: 88, index: 2 }], ["יכין תמיד א (אות כו)", { book: 818, index: 54 }]] },
+    { only: "sheni", h: 5.75, title: "הטבת הנרות", place: ["מנורת משה ועשר המנורות", "המנורה"], text: "״מִי שֶׁזָּכָה בְדִשּׁוּן הַמְּנוֹרָה, נִכְנַס וּמָצָא שְׁנֵי נֵרוֹת מִזְרָחִיִּים דּוֹלְקִים, מְדַשֵּׁן אֶת הַשְּׁאָר וּמַנִּיחַ אֶת אֵלּוּ דּוֹלְקִין בִּמְקוֹמָן. מְצָאָן שֶׁכָּבוּ, מְדַשְּׁנָן וּמַדְלִיקָן מִן הַדּוֹלְקִים, וְאַחַר כָּךְ מְדַשֵּׁן אֶת הַשְּׁאָר. וְאֶבֶן הָיְתָה לִפְנֵי הַמְּנוֹרָה וּבָהּ שָׁלשׁ מַעֲלוֹת, שֶׁעָלֶיהָ הַכֹּהֵן עוֹמֵד וּמֵטִיב אֶת הַנֵּרוֹת. וְהִנִּיחַ אֶת הַכּוּז עַל מַעֲלָה שְׁנִיָּה וְיָצָא״ (תמיד ג, ט).\nואחר כך: ״מִי שֶׁזָּכָה בְדִשּׁוּן הַמְּנוֹרָה, נִכְנַס וּמָצָא שְׁנֵי נֵרוֹת מִזְרָחִיִּים דּוֹלְקִין, מְדַשֵּׁן אֶת הַמִּזְרָחִי, וּמַנִּיחַ אֶת הַמַּעֲרָבִי דוֹלֵק, שֶׁמִּמֶּנּוּ הָיָה מַדְלִיק אֶת הַמְּנוֹרָה בֵּין הָעַרְבַּיִם. מְצָאוֹ שֶׁכָּבָה, מְדַשְּׁנוֹ וּמַדְלִיקוֹ מִמִּזְבַּח הָעוֹלָה. נָטַל אֶת הַכּוּז מִמַּעֲלָה שְׁנִיָּה, וְהִשְׁתַּחֲוָה וְיָצָא״ (תמיד ו, א).", refs: [["תמיד ג, ט", { book: 88, index: 21 }], ["תמיד ו, א", { book: 88, index: 34 }]] },
+    { only: "sheni", h: 14.5, title: "תמיד של בין הערבים — בשמונה ומחצה", place: ["מזבח הנחושת", "המזבח"], text: "״תָּמִיד נִשְׁחָט בִּשְׁמֹנֶה וּמֶחֱצָה וְקָרֵב בְּתֵשַׁע וּמֶחֱצָה״ (פסחים ה, א).\nבמודל: שמונה שעות ומחצה מן הזריחה (שתים עשרה שעות ליום, הזריחה ב־6) — 14:30.", refs: [["פסחים ה, א", { book: 53, index: 38 }]] },
+    { only: "sheni", h: 17, title: "הדלקת הנרות — מערב עד בקר", place: ["מנורת משה ועשר המנורות", "המנורה"], text: "״וּבְהַעֲלֹ֨ת אַהֲרֹ֧ן אֶת־הַנֵּרֹ֛ת בֵּ֥ין הָעַרְבַּ֖יִם יַקְטִירֶ֑נָּה קְטֹ֧רֶת תָּמִ֛יד לִפְנֵ֥י ה׳ לְדֹרֹתֵיכֶֽם״ (שמות ל, ח).\n״בְּאֹ֣הֶל מוֹעֵד֩ מִח֨וּץ לַפָּרֹ֜כֶת אֲשֶׁ֣ר עַל־הָעֵדֻ֗ת יַעֲרֹךְ֩ אֹת֨וֹ אַהֲרֹ֧ן וּבָנָ֛יו מֵעֶ֥רֶב עַד־בֹּ֖קֶר לִפְנֵ֣י ה׳ חֻקַּ֤ת עוֹלָם֙ לְדֹ֣רֹתָ֔ם מֵאֵ֖ת בְּנֵ֥י יִשְׂרָאֵֽל״ (שמות כז, כא).", refs: [["שמות ל, ח", { book: 2, index: 885 }], ["שמות כז, כא", { book: 2, index: 785 }]] },
+    { only: "sheni", h: 18, title: "נעילת השערים", place: ["שערי חצר הכהנים", "שער ניקנור"], sound: [["creak", 700]], text: "״בֶּן גֶּבֶר עַל נְעִילַת שְׁעָרִים״ (שקלים ה, א).\nבמודל: השערים ננעלים ב־18:00, והשער הגדול של ההיכל עמהם — השעה בחירת דגם. בבוקר נפתח השער הגדול ב־05:40, ושאר השערים אחריו.", refs: [["שקלים ה, א", { book: 54, index: 31 }]] },
+    { only: "sheni", h: 18.833333, title: "צאת הכוכבים — הכהנים נכנסים לאכול בתרומתן", place: null, text: "״מֵאֵימָתַי קוֹרִין אֶת שְׁמַע בְּעַרְבִית. מִשָּׁעָה שֶׁהַכֹּהֲנִים נִכְנָסִים לֶאֱכֹל בִּתְרוּמָתָן״ (ברכות א, א).", refs: [["ברכות א, א", { book: 40, index: 2 }]] },
+    { only: "sheni", h: 21, title: "בית המוקד — הזקנים ישנים, והמפתחות בידם", place: [null, "בית המוקד"], text: "״בִּשְׁלשָׁה מְקוֹמוֹת הַכֹּהֲנִים שׁוֹמְרִים בְּבֵית הַמִּקְדָּשׁ. בְּבֵית אַבְטִינָס, בְּבֵית הַנִּיצוֹץ וּבְבֵית הַמּוֹקֵד. בֵּית אַבְטִינָס וּבֵית הַנִּיצוֹץ הָיוּ עֲלִיּוֹת, וְהָרוֹבִים שׁוֹמְרִים שָׁם. בֵּית הַמּוֹקֵד, כִּפָּה, וּבַיִת גָּדוֹל הָיָה, מֻקָּף רוֹבָדִים שֶׁל אֶבֶן, וְזִקְנֵי בֵית אָב יְשֵׁנִים שָׁם, וּמַפְתְּחוֹת הָעֲזָרָה בְּיָדָם. וּפִרְחֵי כְהֻנָּה אִישׁ כִּסְתּוֹ בָאָרֶץ. לֹא הָיוּ יְשֵׁנִים בְּבִגְדֵי קֹדֶשׁ, אֶלָּא פוֹשְׁטִין וּמְקַפְּלִין וּמַנִּיחִים אוֹתָן תַּחַת רָאשֵׁיהֶן, וּמִתְכַּסִּין בִּכְסוּת עַצְמָן״ (תמיד א, א).\n״ארע קרי לאחד מהן, יוצא והולך לו במסבה ההולכת תחת הבירה, והנרות דולקין מכאן ומכאן, עד שהוא מגיע לבית הטבילה. ומדורה היתה שם, ובית כסא של כבוד״ (תמיד א, א).", refs: [["תמיד א, א", { book: 88, index: 2 }]] },
+    { only: "sheni", h: 23, title: "השמירה — ״ואבוקות דולקין לפניו״", place: ["הר הבית והחצר הגדולה", "הר הבית"], text: "״והלוים בעשרים ואחד מקום. חמשה, על חמשה שערי הר הבית. ארבעה, על ארבע פנותיו מתוכו. חמשה, על חמשה שערי העזרה. ארבעה, על ארבע פנותיה מבחוץ. ואחד בלשכת הקרבן, ואחד בלשכת הפרכת, ואחד לאחורי בית הכפרת״ (מידות א, א).\n״אִישׁ הַר הַבַּיִת הָיָה מְחַזֵּר עַל כָּל מִשְׁמָר וּמִשְׁמָר, וַאֲבוּקוֹת דּוֹלְקִין לְפָנָיו, וְכָל מִשְׁמָר שֶׁאֵינוֹ עוֹמֵד, אוֹמֵר לוֹ אִישׁ הַר הַבַּיִת, שָׁלוֹם עָלֶיךָ. נִכָּר שֶׁהוּא יָשֵׁן, חוֹבְטוֹ בְמַקְלוֹ. וּרְשׁוּת הָיָה לוֹ לִשְׂרֹף אֶת כְּסוּתוֹ. וְהֵם אוֹמְרִים, מַה קּוֹל בָּעֲזָרָה. קוֹל בֶּן לֵוִי לוֹקֶה וּבְגָדָיו נִשְׂרָפִין, שֶׁיָּשֵׁן לוֹ עַל מִשְׁמָרוֹ. רַבִּי אֱלִיעֶזֶר בֶּן יַעֲקֹב אוֹמֵר, פַּעַם אַחַת מָצְאוּ אֶת אֲחִי אִמָּא יָשֵׁן, וְשָׂרְפוּ אֶת כְּסוּתוֹ״ (מידות א, ב).", refs: [["מידות א, א", { book: 89, index: 2 }], ["מידות א, ב", { book: 89, index: 3 }]] },
+    // DN_RISHON_487 (the user, 8.12.2026 00:32: "התפריט של מצב יום ולילה בבית ראשון לא מותאם לבית"; the list proposed in 351 - from the
+    // verses, read in his library - "מאושר", 00:36): the First Temple's own events; the Second's (above, from the Mishnah) are its only
+    { only: "rishon", h: 4.25, title: "תרומת הדשן", place: ["מזבח הנחושת", null], text: "״הִוא הָעֹלָה עַל מוֹקְדָה עַל־הַמִּזְבֵּחַ כׇּל־הַלַּיְלָה עַד־הַבֹּקֶר״ (ויקרא ו, ב); ״וְהֵרִים אֶת־הַדֶּשֶׁן אֲשֶׁר תֹּאכַל הָאֵשׁ אֶת־הָעֹלָה עַל־הַמִּזְבֵּחַ וְשָׂמוֹ אֵצֶל הַמִּזְבֵּחַ״ (ויקרא ו, ג).", refs: [["ויקרא ו, ב", { book: 3, index: 119 }], ["ויקרא ו, ג", { book: 3, index: 120 }]] },
+    { only: "rishon", h: 5.333333, title: "עצים על המזבח — ״בבקר בבקר״", place: ["מזבח הנחושת", null], text: "״וְהָאֵשׁ עַל־הַמִּזְבֵּחַ תּוּקַד־בּוֹ לֹא תִכְבֶּה וּבִעֵר עָלֶיהָ הַכֹּהֵן עֵצִים בַּבֹּקֶר בַּבֹּקֶר״ (ויקרא ו, ה).", refs: [["ויקרא ו, ה", { book: 3, index: 122 }]] },
+    { only: "rishon", h: 5.666667, title: "פתיחת השערים — ״והם על המפתח״", place: ["שערי חצר הכהנים", null], sound: [["creak", 700]], text: "״וּסְבִיבוֹת בֵּית־הָאֱלֹהִים יָלִינוּ כִּי־עֲלֵיהֶם מִשְׁמֶרֶת וְהֵם עַל־הַמַּפְתֵּחַ וְלַבֹּקֶר לַבֹּקֶר״ (דברי הימים א ט, כז).\nבמודל: במצב ״יום ולילה״ השערים נעולים בלילה, מ־18:00 (בחירת דגם), ונפתחים בשעה זו.", refs: [["דברי הימים א ט, כז", { book: 38, index: 399 }]] },
+    { only: "rishon", h: 5.75, title: "הטבת הנרות והקטורת", place: ["מנורת משה ועשר המנורות", null], text: "״וְהִקְטִיר עָלָיו אַהֲרֹן קְטֹרֶת סַמִּים בַּבֹּקֶר בַּבֹּקֶר בְּהֵיטִיבוֹ אֶת־הַנֵּרֹת יַקְטִירֶנָּה״ (שמות ל, ז).", refs: [["שמות ל, ז", { book: 2, index: 884 }]] },
+    { only: "rishon", h: 6.0, title: "עולת הבוקר", place: ["מזבח הנחושת", null], text: "״אֶת־הַכֶּבֶשׂ אֶחָד תַּעֲשֶׂה בַבֹּקֶר״ (במדבר כח, ד); ובבית שלמה: ״וּמַקְטִרִים לַה׳ עֹלוֹת בַּבֹּקֶר־בַּבֹּקֶר וּבָעֶרֶב־בָּעֶרֶב״ (דברי הימים ב יג, יא).", refs: [["במדבר כח, ד", { book: 4, index: 1005 }], ["דברי הימים ב יג, יא", { book: 39, index: 283 }]] },
+    { only: "rishon", h: 6.166667, title: "שיר הלויים בבוקר", place: ["מקום הלויים המשוררים", null], text: "״וְלַעֲמֹד בַּבֹּקֶר בַּבֹּקֶר לְהֹדוֹת וּלְהַלֵּל לַה׳ וְכֵן לָעָרֶב״ (דברי הימים א כג, ל).", refs: [["דברי הימים א כג, ל", { book: 38, index: 785 }]] },
+    { only: "rishon", h: 14.5, title: "עולת בין הערבים", place: ["מזבח הנחושת", null], text: "״וְאֵת הַכֶּבֶשׂ הַשֵּׁנִי תַּעֲשֶׂה בֵּין הָעַרְבָּיִם״ (במדבר כח, ד).", refs: [["במדבר כח, ד", { book: 4, index: 1005 }]] },
+    { only: "rishon", h: 17, title: "הדלקת הנרות — ״בערב בערב״", place: ["מנורת משה ועשר המנורות", null], text: "״וּמְנוֹרַת הַזָּהָב וְנֵרֹתֶיהָ לְבָעֵר בָּעֶרֶב בָּעֶרֶב״ (דברי הימים ב יג, יא); ״יַעֲרֹךְ אֹתוֹ אַהֲרֹן וּבָנָיו מֵעֶרֶב עַד־בֹּקֶר לִפְנֵי ה׳״ (שמות כז, כא).", refs: [["דברי הימים ב יג, יא", { book: 39, index: 283 }], ["שמות כז, כא", { book: 2, index: 785 }]] },
+    { only: "rishon", h: 21, title: "השוערים לנים סביב הבית", place: ["משמרות השוערים", null], text: "״וּסְבִיבוֹת בֵּית־הָאֱלֹהִים יָלִינוּ כִּי־עֲלֵיהֶם מִשְׁמֶרֶת וְהֵם עַל־הַמַּפְתֵּחַ״ (דברי הימים א ט, כז).", refs: [["דברי הימים א ט, כז", { book: 38, index: 399 }]] },
+    { only: "rishon", h: 23, title: "המשוררים — ״יומם ולילה״", place: ["מקום הלויים המשוררים", null], text: "המשוררים, ראשי האבות ללויים: ״כִּי־יוֹמָם וָלַיְלָה עֲלֵיהֶם בַּמְּלָאכָה״ (דברי הימים א ט, לג).", refs: [["דברי הימים א ט, לג", { book: 38, index: 405 }]] }
   ];
   //@@slot UI_ARK_TXT
   function ui_makeLabelSprite(text, size) {
@@ -1341,7 +1357,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           HID[i] = HID[HID.length - 1];
           HID.pop();
         };
-        let last = -1e9, fadeSig = "", fadeSame = 0;
+        let last = -1e9, fadeSig = "", fadeSame = 0, lastBlocked = new Set();
         ctx.animated.push(function(t) {
           if (t - last > 140) {
             last = t;
@@ -1358,7 +1374,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               let ps = false; try { ps = typeof ctx.camPass === "function" && !!ctx.camPass(); } catch (_) {}
               const sig = fs.on && !fadeHeld ? cp0.x + "," + cp0.y + "," + cp0.z + "," + tg0.x + "," + tg0.y + "," + tg0.z + "," + fs.dist + "," + !!fs.hide + "," + ps : "off";
               if (sig === fadeSig && sig !== "off" && ++fadeSame < 7) fadeSkip = true; else { fadeSig = sig; fadeSame = 0; } }
-            const blocked = new Set();
+            // FADE_FLICKER_487 (the user's recording, 8.12.2026 00:32, Beit Rishon at 05:25, "עדיין יש בעיות עם חומות שמשתקפות"): with
+            // the eye standing still, the six ticks out of seven that skip the rays (FADE_STILL_R14) began with an empty set - every wall
+            // went whole again, and the seventh tick faded it anew: the wall before the eye blinked, about once a second. The skipped
+            // ticks keep the last tick's set, as that note meant
+            const blocked = fadeSkip ? lastBlocked : new Set();
+            if (!fadeSkip) lastBlocked = blocked;
             if (!fadeSkip) { hideBlocked.clear(); hideDeep.clear(); }
             const FADE_DIST = typeof fs.dist === "number" && fs.dist > 0 ? fs.dist : 120;   // a wall fades only within this many amot of the camera
             if (fs.on && !fadeHeld && !fadeSkip) {
@@ -4663,9 +4684,45 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             // 1.0.2 (fix): the screen in plain Hebrew; the code (error.conflict, error.internal ...) goes to the console
             const code = res && res.error ? res.error.code || res.error.message || "" : "";
             if (code) console.warn("[ui.js] feedback.report: " + code);
-            tmToast(code === "error.conflict" ? "הדיווח לא נשלח: חלון אישור אחר פתוח" : "הדיווח לא נשלח, נסו שוב מאוחר יותר");
+            if (code === "error.conflict") tmToast("הדיווח לא נשלח: חלון אישור אחר פתוח");
+            else if (repKeep({ details, reportType: kind })) {   // REPORT_KEEP_487: kept, and sent again by itself later
+              tmToast("הדיווח לא נשלח, ונשמר. הוא יישלח מעצמו כשיחזור החיבור");
+              ta.value = "";
+              clearHouse();
+              closeDlg();
+            } else tmToast("הדיווח לא נשלח, נסו שוב מאוחר יותר");
           }
         });
+        // REPORT_KEEP_487 (the user, 7.12.2026 23:35: "תוסיף דיווח שמירה כשאין חיבור"): Otzaria keeps by itself a report it cannot send
+        // ("queued" - "יישלח כשיהיה חיבור"); a report it refused otherwise (no connection where it does not keep, an error) is kept here,
+        // in this viewer's storage (up to five; the page works the same without it), and sent again by itself - half a minute after the
+        // page opens and whenever the browser says the connection is back. Sent or kept by Otzaria - it leaves the list; cancelled in
+        // Otzaria's own window - it leaves the list too (the reader decided); failed again - it stays.
+        const REP_KEY = "tm-report-pending";
+        const repList = () => { try { const v = JSON.parse(window.localStorage.getItem(REP_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+        const repSave = (L) => { try { if (L.length) window.localStorage.setItem(REP_KEY, JSON.stringify(L.slice(-5))); else window.localStorage.removeItem(REP_KEY); return true; } catch (_) { return false; } };
+        const repKeep = (r) => { const L = repList(); L.push(Object.assign({ at: Date.now() }, r)); return repSave(L) && repList().length > 0; };
+        let repBusy = false;
+        const repFlush = async () => {
+          if (repBusy || !(window.Otzaria && typeof window.Otzaria.call === "function")) return;
+          const L = repList();
+          if (!L.length) return;
+          repBusy = true;
+          const left = [];
+          let sent = 0;
+          for (const r of L) {
+            let res = null;
+            try { res = await window.Otzaria.call("feedback.report", { details: r.details, reportType: r.reportType }); } catch (_) { res = null; }
+            const st = typeof res === "string" ? res : res && typeof res.data === "string" ? res.data : null;
+            if (st === "sent" || st === "queued") sent++;
+            else if (st !== "cancelled") left.push(r);
+          }
+          repSave(left);
+          repBusy = false;
+          if (sent) tmToast(sent === 1 ? "דיווח שנשמר — נשלח" : sent + " דיווחים שנשמרו — נשלחו");
+        };
+        setTimeout(() => { repFlush(); }, 30000);
+        window.addEventListener("online", () => { setTimeout(() => { repFlush(); }, 3000); });
       }
       // ===== 1.0.1-K: custom tooltips (the user: "בריחוף על כפתורי המצפן צריך להיות הסבר מה הם עושים") =====
       // Any element with data-tip - or a title, moved into data-tip on the first hover so the browser's own tooltip does not double it
@@ -5724,6 +5781,18 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           note.className = "sub";
           note.textContent = "השעה של כל אירוע — בחירת מודל, לפי המקורות שבכרטיס (שתים עשרה שעות ליום: הזריחה ב־6, השקיעה ב־18).";
           dnPop.el.appendChild(note);
+          // CLOCK_487 (the user, 8.12.2026 01:21: "יש סיכוי שהתוסף יזהה את השעה מהמחשב ולפי זה יקבע כברירת מחדל את מצב התצוגה?"; to the
+          // three ways of 365, 01:29: "ב"): THE COMPUTER'S HOUR. "לפי השעה במחשב" - on by default (kept per viewer, "tm.night.clock"): the
+          // model opens at the computer's own hour and goes on with its clock (the minute, while no demonstration or presentation runs -
+          // they turn the sky themselves). The model's day stays its own: sunrise at 6 and sunset at 18 (239: "לפי שעות רגילות"). A hand on
+          // the hour - the slider, an event, "חזרה ליום" - leaves the clock for this visit (the switch shows it); "↺ חזרה למצב רגיל" gives
+          // the clock back when the switch is on (the registry entry "daytime" counts only an hour set by hand).
+          const CLK = { pref: true, follow: false, last: 0 };
+          try { CLK.pref = localStorage.getItem("tm.night.clock") !== "0"; } catch (_) {}
+          const clockHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
+          const clockBusy = () => { try { const G = ctx.shared.nightGates; return !!(G && typeof G.busy === "function" && G.busy()); } catch (_) { return false; } };
+          const clockOn = (on) => { CLK.follow = !!on; CLK.last = 0; if (typeof syncClock === "function") syncClock(); };
+          let syncClock = null;
           const row = document.createElement("div");
           row.className = "dn-row";
           const chk = (label, get, set, tipText) => {
@@ -5738,6 +5807,13 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             row.appendChild(lb);
             return () => { c.checked = !!get(); };
           };
+          syncClock = chk("לפי השעה במחשב", () => CLK.follow, (on) => {
+            CLK.pref = !!on;
+            try { localStorage.setItem("tm.night.clock", on ? "1" : "0"); } catch (_) {}
+            clockOn(on);
+            if (on) { goHour(clockHour()); CLK.follow = true; }
+            paint();
+          }, "השעה במקדש כשעה במחשב, והיא מתקדמת עם השעון. בדגם הזריחה תמיד ב־6 והשקיעה ב־18. הזזת השעה ביד, או לחיצה על אירוע, עוצרות את השעון עד שתסמנו שוב.");
           const syncLights = chk("אור האש על הסביבה", () => DN.fires.lights, (on) => DN.fires.setLights(on),
             "בלילה — שלוש האשות הקרובות אליך מאירות את האבנים שסביבן (במחשב חלש אפשר לכבות: נשאר רק הזוהר שסביב האש).");
           const syncSound = chk("קולות", () => !ctx.shared.soundOff, (on) => { if (typeof ctx.shared.soundSet === "function") ctx.shared.soundSet(on); else ctx.shared.soundOff = !on; },
@@ -5747,7 +5823,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           back.className = "cls";
           back.textContent = "חזרה ליום";
           tip(back, "המודל חוזר לאורו הרגיל (השמש של 10:00).");
-          back.addEventListener("click", () => { dnAnim = null; DN.off(); paint(); });
+          back.addEventListener("click", () => { dnAnim = null; clockOn(false); DN.off(); paint(); });
           row.appendChild(back);
           dnPop.el.appendChild(row);
           // the hour, smoothly to the event's (forward round the clock), a second and a half
@@ -5758,6 +5834,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (d > 20) d -= 24;   // a little back, not a whole day round
             dnAnim = { h0, d, t0: performance.now(), dur: Math.min(1800, 500 + Math.abs(d) * 120) };
           };
+          ctx.animated.push(() => {   // CLOCK_487: the computer's minute
+            if (!CLK.follow || dnAnim) return;
+            const now = performance.now();
+            if (now - CLK.last < 15000 && CLK.last) return;
+            CLK.last = now;
+            if (clockBusy()) return;
+            const h = clockHour();
+            const sd = (((h - DN.hours + 12) % 24) + 24) % 24 - 12;   // the clock's step since the last, signed (round midnight)
+            if (!DN.on || Math.abs(sd) > 0.004) { DN.set(h); paint(); }
+          });
           ctx.animated.push(() => {
             if (!dnAnim) return;
             const k = Math.min(1, (performance.now() - dnAnim.t0) / dnAnim.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -5768,15 +5854,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const paint = () => {
             const h = DN.on ? DN.hours : DN.DAY_HOUR;
             nowT.textContent = hm(h);
-            nowP.textContent = DN.on ? partOf(h) : "יום — כרגיל";
+            nowP.textContent = DN.on ? partOf(h) + (CLK.follow ? " · לפי השעה במחשב" : "") : "יום — כרגיל";
             if (document.activeElement !== slR) slR.value = String(Math.round(h * 4) % 96);
             slR.setAttribute("aria-valuetext", hm(h) + " — " + partOf(h));
             back.disabled = !DN.on;
             dnBtn.classList.toggle("lit", !!DN.on);
           };
-          slR.addEventListener("input", () => { dnAnim = null; DN.set((+slR.value || 0) / 4); paint(); });
+          slR.addEventListener("input", () => { dnAnim = null; clockOn(false); DN.set((+slR.value || 0) / 4); paint(); });
           const evPlay = (ev) => {
             popSet(dnPop, false);   // the view and the card are seen whole (the bar's button opens it again)
+            clockOn(false);   // CLOCK_487
             goHour(ev.h);
             const ix = window.__tmHouse === "sheni" ? 1 : window.__tmHouse === "rishon" ? 0 : (placeBtnByT["השער הגדול — ארבע הדלתות"] ? 1 : 0);
             const name = ev.place ? ev.place[ix] : null;
@@ -5791,7 +5878,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               }
             }, b ? 120 : 0);
           };
+          // DN_RISHON_487: each house its own events (ev.only)
+          const dnHouse = window.__tmHouse === "sheni" || window.__tmHouse === "rishon" ? window.__tmHouse : (placeBtnByT["השער הגדול — ארבע הדלתות"] ? "sheni" : "rishon");
           for (const ev of DN_EVENTS) {
+            if (ev.only && ev.only !== dnHouse) continue;
             const b = document.createElement("button");
             b.type = "button";
             b.className = "opt";
@@ -5811,9 +5901,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             dot.addEventListener("click", () => evPlay(ev));
             ticks.appendChild(dot);
           }
-          dnPop.onOpen = () => { paint(); syncLights(); syncSound(); };
+          dnPop.onOpen = () => { paint(); syncClock(); syncLights(); syncSound(); };
           DN.listen(() => { if (popOpen === dnPop) paint(); else dnBtn.classList.toggle("lit", !!DN.on); });
-          (ctx.shared.modelButtons || (ctx.shared.modelButtons = [])).push({ id: "daytime", label: "", anchor: null, get: () => DN.on, set: (v) => { if (!v) { dnAnim = null; DN.off(); paint(); } } });
+          (ctx.shared.modelButtons || (ctx.shared.modelButtons = [])).push({ id: "daytime", label: "", anchor: null, get: () => DN.on && !CLK.follow,
+            set: (v) => { if (!v) { dnAnim = null; if (CLK.pref) { clockOn(true); DN.set(clockHour()); } else { clockOn(false); DN.off(); } paint(); } } });
+          ctx.shared.daytimeClock = { get follow() { return CLK.follow; }, get pref() { return CLK.pref; }, set: (on) => { clockOn(on); if (on) DN.set(clockHour()); paint(); }, hour: clockHour };
+          if (CLK.pref) { clockOn(true); DN.set(clockHour()); }   // CLOCK_487: the model opens at the computer's hour
           paint();
         }
         // "↺ חזרה למצב רגיל" (until 4.8.0 "↺ החזר הכל") - beside the tools while anything of the on-model buttons is on (the registry below)

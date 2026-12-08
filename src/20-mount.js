@@ -196,6 +196,7 @@
         tr(H2.box(leaf, lt, doorH, pw, doorMat, 0, 0, -s * (pw / 2 + 0.05)));
       }
       leaf.rotation.y = s * ajar * inward;
+      leaf.userData.tmLeaf = true;   // GATES_HOUR_487: the hour shuts it (rotation 0) at night - 30-courts.js, 90-entry.js
       parent.add(leaf);
       leaves.push(leaf);
     }

@@ -3909,6 +3909,25 @@
       ctx2.scene.environment = K.env;
       if (ctx2.scene.fog) ctx2.scene.fog.color.copy(SKYC.fogN).lerp(SKYC.fog.setHex(K.fogColor), day);
     };
+    // DEMO_HOUR_487 (the user, 8.12.2026 00:29: "תוסיף שעון לפי שלב"): the hour of each stage - the hours of the day's and the night's
+    // events ("יום ולילה", 70-ui.js DN_EVENTS: the appointee 4:15, the ashes 4:30, Barkai 5:20, the great gate 5:40; the Shema at sunrise,
+    // 6:00 - as the sky above, skyAt) where the order has those stages, the first stage at 3:30 and the last at 6:45; the stages between
+    // them evenly, and the clock goes on through each stage. All model choices (twelve even hours a day, sunrise at 6)
+    const HOUR_ANCHOR = { lot1: 4.25, terumah: 4.5, barkai: 5 + 20 / 60, gate: 5 + 40 / 60, shema: 6 };
+    const hourAt = (list, i, sec) => {
+      const pts = [];   // [index, hour]
+      pts.push([0, 3.5]);
+      list.forEach((id, k) => { if (HOUR_ANCHOR[id] != null && k > 0 && k < list.length - 1) pts.push([k, HOUR_ANCHOR[id]]); });
+      pts.push([list.length - 1, 6.75]);
+      pts.sort((a, b) => a[0] - b[0]);
+      const st = DATA.stages[list[i]] || { dur: 1 }, u = clamp(sec / Math.max(1, st.dur), 0, 1), x = i + u;
+      for (let k = 0; k + 1 < pts.length; k++) {
+        const [a, ha] = pts[k], [b, hb] = pts[k + 1];
+        const last = k + 2 === pts.length;
+        if (x >= a && (x <= b || last)) return b > a ? ha + (hb - ha) * Math.min(1, (x - a) / (b - a)) : ha;
+      }
+      return 6.75;
+    };
     const skyAt = (list, i, sec) => {
       if (TM.solo) return 3.0;   // KIDD_DAY_441 (the user 25.11.2026: "קידוש ידיים ורגלים - כהדגמה נפרדת חייב להיות באור יום ממש וללא העלאת המכונני"): the kiddush's own run in full day
       const kB = list.indexOf("barkai");
@@ -3986,6 +4005,7 @@
     const chelGate = (u) => {
       if (u < 0) { if (CG.o && CG.r0) { CG.o.children[0].rotation.y = CG.r0[0]; CG.o.children[1].rotation.y = CG.r0[1]; } CG.o = CG.r0 = CG.cur = null; return; }
       if (!CG.o) {
+        if (SH.nightGates) SH.nightGates.release();   // GATES_HOUR_487: the hour's shut gates open before their places are saved
         const P0 = SH.mokedGates && SH.mokedGates.mode === "adjacent" ? [-2.5, -73.3] : [-18, -77];
         let best = null, bd = 2.5;
         const v = new Vector3();
@@ -4099,6 +4119,7 @@
       applyProps();
       bloodFx();   // BLOOD_THROW_A2
       if (!TM.solo) applySky(skyAt(list, i, sec));   // KIDD_SOLO_441: the kiddush's own demonstration keeps the model's day untouched
+      if (SH.demoHour) { try { if (TM.solo) SH.demoHour.clear(); else SH.demoHour.set(hourAt(list, i, sec), (DATA.stages[list[i]] || {}).title || ""); } catch (_) {} }   // DEMO_HOUR_487
       // the moving eye of a stage (CAMK), after the slide's own flight (sec > 0) and never while the viewer holds the presentation
       const ck = CAMK[list[i]];
       if (ck && sec > 0.02 && !tourHeld() && ctx2.camera && ctx2.controls) {

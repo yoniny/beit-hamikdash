@@ -21,6 +21,11 @@
 // at every release, before main is pushed. raw.githubusercontent.com answers with "Access-Control-Allow-Origin: *", so a page opened from
 // the disk may read it. If version.txt cannot be read (no such branch yet), the check falls back to the version of the published plugin
 // (unified-plugin/manifest.json on main) and offers the link only.
+// UPDATE_BROWSER_487 (the user, 7.12.2026 23:35: "בבדיקת עדכונים באוצריה, במקום כפתור הורדה, תעשה העתקת קישור ופתיחה בדפדפן. ככה המנהלים
+// יאשרו את זה"; 23:43: "312. רק פתיחת דפדפן"): inside Otzaria the new .otzplugin is no longer downloaded by Otzaria (network.download,
+// its address left the manifest's allowlist): a button "פתיחה בדפדפן" asks Otzaria to open its address in the browser (app.openUrl,
+// the permission "app.open_url"), and the browser downloads it. The check still reads version.txt (network.fetchStream, the one address
+// left in the allowlist); where Otzaria does not allow even that, the same button is offered at once - the newest file, unchecked.
 // The save: showSaveFilePicker (Chrome, Edge) is called first, in the click itself (it needs the click), then the file is downloaded, its
 // size and SHA-256 are checked, and only then written - a broken download never replaces a good file. Where the browser has no such
 // dialog (Firefox, Safari) or refuses it, the file is handed to the browser as an ordinary download (an <a download>), after the same checks.
@@ -198,13 +203,23 @@
         out.appendChild(link("להורדה מדף התוסף ב־GitHub"));
         return;
       }
+      if (OTZ) { browserBtn(); return; }
       var d = document.createElement("button");
       d.type = "button";
       d.id = "tm-upd-get";
-      d.textContent = OTZ ? "הורדת הגרסה החדשה" : "הורדת הגרסה החדשה ושמירה";
-      d.title = OTZ ? "מוריד את קובץ התוסף החדש (" + mb(info.size) + " מגה־בייט) לתיקיית ההורדות"
-        : "מוריד את הקובץ החדש (" + mb(info.size) + " מגה־בייט) ושואל היכן לשמור אותו";
-      d.addEventListener("click", function () { if (OTZ) saveOtz(info, d); else save(info, d); });
+      d.textContent = "הורדת הגרסה החדשה ושמירה";
+      d.title = "מוריד את הקובץ החדש (" + mb(info.size) + " מגה־בייט) ושואל היכן לשמור אותו";
+      d.addEventListener("click", function () { save(info, d); });
+      pop.insertBefore(d, x);
+    }
+    // UPDATE_BROWSER_487: the button that opens the newest .otzplugin in the browser (Otzaria's app.openUrl); the browser downloads it
+    function browserBtn() {
+      var d = document.createElement("button");
+      d.type = "button";
+      d.id = "tm-upd-get";
+      d.textContent = "פתיחה בדפדפן";
+      d.title = "פותח בדפדפן את קובץ התוסף החדש, והדפדפן מוריד אותו לתיקיית ההורדות";
+      d.addEventListener("click", function () { openOtz(d); });
       pop.insertBefore(d, x);
     }
     function failed(e) {
@@ -213,20 +228,17 @@
       out.appendChild(document.createTextNode("."));
       shown();
     }
-    // UPDATE_OTZ_486: Otzaria downloads the .otzplugin into the Downloads folder (network.download; a file of that name is not
-    // overwritten - Otzaria adds " (1)"); then the way to install it: Otzaria's plugins' settings
-    function saveOtz(info, d) {
+    // UPDATE_BROWSER_487: the browser opens the .otzplugin's address and downloads it; then the way to install it: Otzaria's plugins' settings
+    function openOtz(d) {
       if (busy) return;
       busy = true;
       d.disabled = true;
-      say("מוריד…");
       Promise.resolve().then(function () {
-        return window.Otzaria.call("network.download", { url: OTZF, filename: otzName(info.v) });
+        return window.Otzaria.call("app.openUrl", { url: OTZF });
       }).then(function (r) {
-        if (!r || r.success === false) throw otzErr(r && r.error);
-        var p = (r.data && r.data.path) || "";
+        if (!r || r.success === false || r.data === false) throw otzErr(r && r.error);
         out.textContent = "";
-        out.appendChild(document.createTextNode("הקובץ ירד" + (p ? ": «" + p + "»" : " לתיקיית ההורדות") + ". כדי להתקין — פתח את "));
+        out.appendChild(document.createTextNode("הקובץ נפתח בדפדפן, ויורד לתיקיית ההורדות. כדי להתקין — פתח את "));
         var a = document.createElement("a");
         a.href = "otzaria://open/sdk";
         a.textContent = "ניהול התוספים של אוצריא";
@@ -234,12 +246,10 @@
         out.appendChild(document.createTextNode(" והתקן משם את הקובץ."));
         shown();
       }).catch(function (e) {
-        out.textContent = "ההורדה לא הצליחה (" + otzWhy(e) + "). ";
-        out.appendChild(link("להוריד מדף התוסף ב־GitHub"));
-        out.appendChild(document.createTextNode("."));
+        var c = String((e && e.code) || "");
+        out.textContent = "לא הצלחתי לפתוח את הדפדפן (" + (/permission/.test(c) ? "התוסף לא קיבל באוצריא הרשאה לפתוח קישורים" : /unknown_method/.test(c) ? "גרסת אוצריא שלפניך אינה תומכת בזה" : "אוצריא לא פתחה את הקישור") + "). הקישור לקובץ: " + OTZF;
         shown();
-        d.disabled = false;
-      }).then(function () { busy = false; });
+      }).then(function () { busy = false; d.disabled = false; });
     }
     document.addEventListener("keydown", function (e) { if ((e.key === "Escape" || e.key === "Esc") && !pop.hidden && !busy) pop.hidden = true; });
     function save(info, d) {
@@ -290,7 +300,8 @@
         if (cmp(info.v, VER) > 0) offer(info);
         else say("הגרסה שלפניך (" + VER + ") היא העדכנית.");
       }).catch(function (e) {
-        say("הבדיקה לא הצליחה: " + (OTZ ? otzWhy(e) : "אין חיבור לרשת, או שהאתר אינו זמין") + ". הגרסה שלפניך: " + VER);
+        say("הבדיקה לא הצליחה: " + (OTZ ? otzWhy(e) : "אין חיבור לרשת, או שהאתר אינו זמין") + ". הגרסה שלפניך: " + VER + (OTZ ? ". אפשר לפתוח בדפדפן את הגרסה האחרונה שפורסמה." : ""));
+        if (OTZ) browserBtn();   // UPDATE_BROWSER_487: the newest file, unchecked
       }).then(function () { b.disabled = false; });
     });
     box.appendChild(b);

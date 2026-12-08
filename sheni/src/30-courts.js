@@ -1780,16 +1780,40 @@
     goldLeaves.castShadow = goldLeaves.receiveShadow = true;
     goldLeaves.userData.walkDoor = true;   // WALK_DOOR_480
     g.add(goldLeaves);
+    let jLeaves = null;
+    const J_ROWS = [[156, -67.5, HP - 0.35, HP], [166, -67.5, -HP + 0.35, -HP], [156, 67.5, HP + 0.35, HP], [166, 67.5, -HP - 0.35, -HP]];   // [x, z, open, shut]
     {
       const Jm = [];
-      for (const [x, z, a] of [[156, -67.5, HP - 0.35], [166, -67.5, -HP + 0.35], [156, 67.5, HP + 0.35], [166, 67.5, -HP - 0.35]]) { const m = new Matrix4().makeRotationY(a); m.setPosition(x, 6, z); Jm.push(m); }
-      const jLeaves = new InstancedMesh(leafGeo, goldDoor, Jm.length);
+      for (const [x, z, a] of J_ROWS) { const m = new Matrix4().makeRotationY(a); m.setPosition(x, 6, z); Jm.push(m); }
+      jLeaves = new InstancedMesh(leafGeo, goldDoor, Jm.length);
       Jm.forEach((m, i) => jLeaves.setMatrixAt(i, m));
       jLeaves.instanceMatrix.needsUpdate = true;
       jLeaves.castShadow = jLeaves.receiveShadow = true;
       jLeaves.userData.walkDoor = true;   // WALK_DOOR_480
       eznJ.add(jLeaves);
     }
+    // GATES_HOUR_487 (90-entry.js; the user's "מאושר", 8.12.2026 01:07): what the hour shuts in this house - every gate drawn with leaves
+    // (10-core.js doors, userData.tmDoors - as the lotteries' night, 55-payis.js, finds them), the women's court's eastern gate and
+    // Josephus' side gates (the instanced leaves above), and the great gate of the heichal (50-heichal.js greatGate.pose, while its own
+    // demonstration does not run). Yachin on Tamid 1:1 (818:54): no gate before the great gate - it at 5:40 (the event "פתיחת השער
+    // הגדול"), all the others at 5:42 (a model choice: two minutes after it).
+    (ctx2.shared.gateCollectors || (ctx2.shared.gateCollectors = [])).push(() => {
+      const out = [], AT = 5.7, m4 = new Matrix4();
+      ctx2.scene.traverse((o) => {
+        if (!o.userData || !o.userData.tmDoors || o.children.length < 2) return;
+        const a0 = o.children[0].rotation.y, a1 = o.children[1].rotation.y;
+        out.push({ at: AT, pose: (t) => { o.children[0].rotation.y = a0 * t; o.children[1].rotation.y = Math.PI + (a1 - Math.PI) * t; } });
+      });
+      const inst = (im, rows) => ({ at: AT, pose: (t) => {
+        rows.forEach(([x, y, z, ao, as], i) => { m4.makeRotationY(as + (ao - as) * t); m4.setPosition(x, y, z); im.setMatrixAt(i, m4); });
+        im.instanceMatrix.needsUpdate = true;
+      } });
+      out.push(inst(goldLeaves, [[228.5, 6, -5, -1.1, 0], [228.5, 6, 5, Math.PI + 1.1, Math.PI]]));
+      if (jLeaves) out.push(inst(jLeaves, J_ROWS.map(([x, z, ao, as]) => [x, 6, z, ao, as])));
+      const GG = ctx2.shared.greatGate;
+      if (GG && typeof GG.pose === "function") out.push({ at: 5.666667, pose: (t) => { if (!(GG.t0 >= 0)) GG.pose(t); } });
+      return out;
+    });
     const bz = (geo, x, z, a) => {
       const m = new Mesh(geo, M2.bronze);
       m.position.set(x, 13.5, z);
@@ -2160,6 +2184,10 @@
         const W24 = ["יהויריב", "ידעיה", "חרם", "שערים", "מלכיה", "מימן", "הקוץ", "אביה", "ישוע", "שכניהו", "אלישיב", "יקים", "חפה", "ישבאב", "בלגה", "אמר", "חזיר", "הפצץ", "פתחיה", "יחזקאל", "יכין", "גמול", "דליהו", "מעזיהו"];
         ctx2.shared.watches24 = W24;   // WINDOW_NAMES_H: the one list of the watches' names (also the knives' windows, 50-heichal.js)
         const KINDS = ["מכנסים", "כתונת", "מצנפת", "אבנט"];
+        // WINDOWS_ALL_487 (the user, 8.12.2026 00:29: "תוסיף לכל המשמרות את הבגדים, למה אל?"; on the answer - the Rambam's "וכלן סתומות" -
+        // 00:33, "344. ב"): the panel drawn twice - as the Rambam (the watch at work open, the rest closed), and with all the windows open,
+        // the garments in all of them, for the pill "פתח את כל החלונות" (a viewing tool only, fifteen seconds; ctx2.shared.pinchasWindows)
+        const drawWindows = (allOpen) => {
         const cv = document.createElement("canvas"); cv.width = 1536; cv.height = 1024;
         const c2 = cv.getContext("2d");
         c2.fillStyle = "#cdbb98"; c2.fillRect(0, 0, 1536, 1024);
@@ -2174,7 +2202,7 @@
             // אנשי משמר לעבודה בשבת שלהן פותחין חלונותיהן כל ימי שבתן ונוטלין הכלים. וכשיצאו מחזירין הבגדים לחלונותיהן וסותמין": the four
             // windows of ONE watch stand open - the first, Yehoyariv (which watch - a model choice): the hollow, the white garments in
             // it, and its door swung aside
-            if (i === 0) {
+            if (i === 0 || allOpen) {
               c2.fillStyle = "#24160a"; c2.fillRect(dx, dy, 104, 84);                                   // the open window's hollow
               c2.fillStyle = "#f3efe4"; c2.fillRect(dx + 14, dy + 42, 76, 34);                          // the folded garments in it
               c2.strokeStyle = "#b9b19b"; c2.lineWidth = 2; c2.strokeRect(dx + 14, dy + 42, 76, 34);
@@ -2195,12 +2223,31 @@
         const tx = new CanvasTexture(cv);
         tx.colorSpace = SRGBColorSpace;
         tx.anisotropy = 4;
+        return tx;
+        };
+        const tx = drawWindows(false);
+        let txAll = null;   // drawn on the first use
         const pw = 5.6, ph = 4.0;   // (SMALL_ROOMS_487: 6.0 until 4.8.6)
         const panel = new Mesh(new PlaneGeometry(pw, ph), new MeshStandardMaterial({ map: tx, roughness: 0.85 }));
         panel.position.set(cx + 0.95, y + 5.9 + ph / 2, cz + 1.8);   // PINCHAS_VIEW_487: before the +z side's inner face (cz + 1.9) - the world's east - facing the room (-z)
         panel.rotation.y = Math.PI;
         panel.userData.noPick = true;
         g.add(panel);
+        {
+          let on = false;
+          const W = ctx2.shared.pinchasWindows = { t: 0, get: () => on, set(v) {   // open: fifteen seconds, then closed again by itself (the user's "ב")
+            v = !!v; if (W.t) { clearTimeout(W.t); W.t = 0; }
+            if (v) W.t = setTimeout(() => { W.t = 0; W.set(false); }, 15000);
+            if (v === on) return on; on = v; if (on && !txAll) txAll = drawWindows(true); panel.material.map = on ? txAll : tx; panel.material.needsUpdate = true; return on; } };
+          (Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = [])).push({
+            id: "crt-pinchas-windows", label: "פתח את כל החלונות", labelOn: "סגור את החלונות", removal: false, maxDist: 60,
+            title: "כלי צפייה בלבד; לפי הרמב״ם כולן סתומות, חוץ מחלונות המשמר העובד (כלי המקדש ח, ח)",
+            anchor: () => null,
+            get: () => on,
+            near: () => !!(ctx2.shared.camNear && ctx2.shared.camNear([panel], 30)),
+            set: (v) => W.set(v)
+          });
+        }
         H2.box(g, pw + 0.3, 0.18, 0.2, M2.cedar, cx + 0.95, y + 5.75, cz + 1.73);        // a ledge under the windows
         lbl("ששה ותשעים חלון — ארבעה לכל משמר (רמב״ם כלי המקדש ח, ח–ט)", cx + 0.95, y + 10.6, cz + 1.2, 0.8);   // NOTE 9: the window's edge cut its first words
         ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (scan 1, finding 5): a caption of the room's inside - not from afar, where it lay on the chamber's own name (ten views)

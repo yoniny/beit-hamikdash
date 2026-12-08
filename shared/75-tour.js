@@ -860,6 +860,10 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       box.id = "tm-tour-box";
       const hd = mk("div", "hd", null, box);
       const elPart = mk("span", "part", "", hd), elNum = mk("span", "num", "", hd);
+      // DEMO_HOUR_487 (the user, 8.12.2026 00:29: "תוסיף שעון לפי שלב"): the hour of the stage, when the presentation gives one
+      // (ctx.shared.demoHour, 90-entry.js), beside the slide's number
+      const elHr = mk("span", "num", "", hd);
+      elHr.style.display = "none";
       // TOUR_FOLD_420 (the user 24.11.2026: "למה אין קיפול בכרטיס של עבודת הבוקר?"): a fold, as the cards' - the text and the readings fold
       // away, the title, the numbers and the buttons stay
       { const fb = mk("button", "fold", "▴", hd); fb.type = "button"; fb.title = "קיפול"; fb.setAttribute("aria-label", "קיפול");
@@ -1758,10 +1762,16 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         if (/^(Arrow(Up|Down|Left|Right)|PageUp|PageDown|\+|-|=)$/.test(e.key || "")) userInteract();
       }, true);
       // ---- the clock: a ctx.animated hook (no interval), frozen while paused, held, waiting for the dialog or hidden ----
+      let hrAt = 0;
       ctx.animated.push(function(t) {
         const tn = typeof t === "number" && isFinite(t) ? t : now();
         const dt = lastT ? Math.min(500, Math.max(0, tn - lastT)) : 0;
         lastT = tn;
+        if (tn - hrAt > 250 || tn < hrAt) {   // DEMO_HOUR_487
+          hrAt = tn;
+          const DH = ctx.shared.demoHour, c = running && DH ? DH.cur : null, txt = c ? "🕐 " + DH.hm(c.h) : "";
+          if (elHr.textContent !== txt) { elHr.textContent = txt; elHr.style.display = c ? "" : "none"; elHr.title = c ? "השעה בשלב הזה" + (c.model ? " (בחירת דגם)" : "") : ""; }
+        }
         if (!running) return;
         const cf = confirmOpen();
         if (cf) cfSeenAt = now();

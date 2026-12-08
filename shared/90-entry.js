@@ -2796,7 +2796,7 @@
     const tourOn = () => { const T = ctx.shared.tour; try { const s = T && fnc(T.state) ? T.state() : null; return !!(s && s.running); } catch (_) { return false; } };
     const live = () => ctx.shared.demoStops.filter((d) => { try { return fnc(d.pause) && d.running(); } catch (_) { return false; } });
     const isPaused = (d) => { try { return fnc(d.paused) && !!d.paused(); } catch (_) { return false; } };
-    let el = null, bP = null, bR = null, bS = null, bBk = null, bFw = null, bSl = null, bFa = null, lR = null, shown = false;
+    let el = null, bP = null, bR = null, bS = null, bBk = null, bFw = null, bSl = null, bFa = null, lR = null, lH = null, shown = false;
     const RATES = [0.5, 0.75, 1, 1.5, 2, 3], E = { v: 0, last: 0 };   // DEMO_BAR_N1: the speeds; E - the time a demonstration with no walk has run (the clock's ms), to keep "אחורה" from going before its start
     const press = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); try { fn(); } catch (_) {} paint(); };
     const mk = (txt, title, fn) => {
@@ -2835,6 +2835,11 @@
       bFa = mk("מהר יותר", "מאיץ את ההדגמה. הקולות שנקבעו מראש נפסקים.", () => speed(1));
       lR = document.createElement("span");
       Object.assign(lR.style, { color: "#f4ead0", font: "clamp(0.58rem, 0.46rem + 0.42vw, 0.7rem)/1.2 var(--font-main, inherit)", minWidth: "2.2em", textAlign: "center", whiteSpace: "nowrap" });
+      // DEMO_HOUR_487 (the user, 8.12.2026 00:29: "תוסיף שעון לפי שלב"): the hour of the stage that runs (ctx.shared.demoHour, set by the
+      // demonstration; a model choice where no source gives it - its tooltip says so)
+      lH = document.createElement("span");
+      Object.assign(lH.style, { color: "#f4ead0", font: "600 clamp(0.6rem, 0.48rem + 0.45vw, 0.74rem)/1.2 var(--font-main, inherit)", textAlign: "center", whiteSpace: "nowrap", display: "none", padding: "0 0.3em" });
+      row1.insertBefore(lH, row1.firstChild);
       row2.appendChild(bBk); row2.appendChild(bFw); row2.appendChild(bSl); row2.appendChild(lR); row2.appendChild(bFa);
       el.appendChild(row1); el.appendChild(row2);
       for (const b of [bR, bS, bBk, bFw, bSl, bFa]) if (b) b.setAttribute("data-full", b.textContent);
@@ -2864,6 +2869,7 @@
         ? { background: "var(--color-primary-subtle, rgba(201,168,76,0.16))", color: "var(--color-on-surface, #2b2416)", border: "0.07em solid var(--color-primary, #c9a84c)", fontWeight: "600" }
         : { background: "rgba(201,168,76,0.16)", color: "#f4ead0", border: "0.07em solid rgba(201,168,76,0.55)", fontWeight: "" });
       if (lR) lR.style.color = on ? "var(--color-on-surface, #2b2416)" : "#f4ead0";
+      if (lH) lH.style.color = on ? "var(--color-on-surface, #2b2416)" : "#f4ead0";
     };
     // BAR_DOCK_441 (the user 25.11.2026, with a picture of the bar over the model: "לא סכמנו שפס ההדגמה עובר לסרגל?" - "פס ההדגמה לא עבר
     // בכל ההדגמות"): in a window narrower than about 1250 (or with larger letters) the top bar's free left part was narrower than the bar, and
@@ -3020,6 +3026,14 @@
       bP.title = any ? "השהיית ההדגמה. אפשר להסתובב ולהסתכל, ואחר כך להמשיך מאותו רגע." : "ממשיך את ההדגמה מהרגע שבו נעצרה.";
       const rs = L.some((d) => fnc(d.restart));
       bR.style.display = rs ? "" : "none";
+      {   // DEMO_HOUR_487
+        const DH = ctx.shared.demoHour, c = DH && DH.cur;
+        const txt = c ? "🕐 " + DH.hm(c.h) : "";
+        if (lH.textContent !== txt) lH.textContent = txt;
+        lH.style.display = c ? "" : "none";
+        const tt = c ? "השעה בשלב הזה" + (c.label ? " — " + c.label : "") + (c.model ? " (בחירת דגם)" : "") : "";
+        if (lH.title !== tt) lH.title = tt;
+      }
     };
     ctx.shared.demoPause = () => { const L = live(); for (const d of L) if (!isPaused(d)) { try { d.pause(); } catch (_) {} } paint();
       if (L.length && typeof ctx.shared.sfxCut === "function") ctx.shared.sfxCut();   // SOUNDS_300: a pause is silent at once
@@ -3660,6 +3674,97 @@
       }
     };
     ctx.shared.daytime = api;
+    return api;
+  })();
+  // ===== GATES_HOUR_487 (the user, 8.12.2026 01:07: "מאושר" to 360-361 - his sources of 01:04: Tamid 1:1 "בא וישב לו אצל אחיו הכהנים
+  // עד שהשערים נפתחים"; Yachin there (818:54) "שלא היו פותחין שום שער, עד בששומעין שנפתח שער הגדול [כלקמן פ"ג מ"ז], אז פותחין כל
+  // השערים"): THE GATES BY THE HOUR. With "יום ולילה" on, the gates that each house finds (ctx.shared.gateCollectors: functions that
+  // return [{ at, pose(t) }] - t 1 open as the model draws it, 0 shut) are shut from 18:00 (a model choice; Ben Gever "על נעילת שערים",
+  // Shekalim 5:1) until their own hour of opening, `at` (the Second House: the great gate of the heichal at 5:40 - its event - and every
+  // other gate after it, at 5:42; the First: all at 5:40, its event "פתיחת השערים"). Off - and as the model always was - they stand open.
+  // A demonstration or a presentation (the registry of 90-entry.js; not the continuous features) owns the gates while it runs: they are
+  // given back open at once (release() - called also by the presentations that shut gates themselves, before they save them: the
+  // lotteries' night, 55-payis.js), and the hour takes them again when it ends - so the water-drawing's night (Sukkah 5:4) has them
+  // open: "וברגלים מאשמורה הראשונה, ולא היתה קריאת הגבר מגעת עד שהיתה עזרה מלאה מישראל" (Yoma 1:8). The leaves swing in 2.5 seconds.
+  var ent_gates = (() => {
+    const NG = { items: null, held: false, SHUT: 18, SWING: 2.5 };
+    const collect = () => {
+      const out = [];
+      for (const f of ctx.shared.gateCollectors || []) { try { for (const it of f() || []) if (it && typeof it.pose === "function") out.push(Object.assign(it, { t: 1 })); } catch (e) { console.warn("[gates]", e && e.message); } }
+      return out;
+    };
+    const busy = () => {
+      try {
+        if ((ctx.shared.demoStops || []).some((d) => d && !d.continuous && typeof d.running === "function" && d.running())) return true;
+        const T = ctx.shared.tour;
+        return !!(T && typeof T.state === "function" && T.state().running);
+      } catch (_) { return false; }
+    };
+    const ease = (t) => t * t * (3 - 2 * t);
+    const api = {
+      // every gate open at once, and the hour lets them be until no demonstration runs
+      release() {
+        NG.held = true;
+        if (!NG.items) return;
+        for (const it of NG.items) if (it.t !== 1) { it.t = 1; try { it.pose(1); } catch (_) {} }
+      },
+      shut: (h, at) => h >= NG.SHUT || h < at,
+      busy,   // CLOCK_487 (70-ui.js): the computer's clock waits while a demonstration turns the sky
+      state: () => (NG.items || []).map((it) => Math.round(it.t * 100) / 100),
+      info: () => ({ held: NG.held, items: NG.items ? NG.items.length : null, ticks: NG.ticks || 0 }),
+      get SHUT() { return NG.SHUT; }
+    };
+    let last = 0;
+    ctx.animated.push(() => {
+      const now = performance.now(), dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      const DN = ctx.shared.daytime;
+      NG.ticks = (NG.ticks || 0) + 1;
+      if (!DN) return;
+      if (!NG.items) { if (!DN.on) return; NG.items = collect(); NG.snap = true; }   // the first time (the model opened at night): at once, no swing
+      if (busy()) { if (!NG.held) api.release(); return; }
+      NG.held = false;
+      const on = DN.on, h = DN.hours, k = NG.snap ? 1 : dt / NG.SWING;
+      NG.snap = false;
+      for (const it of NG.items) {
+        const tg = on && api.shut(h, it.at) ? 0 : 1;
+        if (it.t === tg) continue;
+        it.t = tg > it.t ? Math.min(tg, it.t + k) : Math.max(tg, it.t - k);
+        try { it.pose(ease(it.t)); } catch (_) {}
+      }
+    });
+    ctx.shared.nightGates = api;
+    return api;
+  })();
+  // ===== DEMO_HOUR_487 (the user, 8.12.2026 00:29: "תוסיף שעון לפי שלב"; and 01:29 "ב" - the model opens at the computer's hour): A
+  // DEMONSTRATION AT ITS OWN HOUR. ctx.shared.demoHour.set(h, label, model) - the hour of the stage that runs, shown in the demonstration's
+  // bar (cleared when no demonstration runs). The light: a demonstration that brings its own night (the night kit of the Second House's
+  // presentations) has it; any other one, begun while "יום ולילה" shows a night or a twilight, runs by day (10:00, the model's own day)
+  // and the hour comes back as it was when it ends - a demonstration of the day is not seen in the dark.
+  var ent_demoHour = (() => {
+    const S = { cur: null, was: false, saved: null, lit: false };
+    const hm = (h) => { const m = Math.round(((h % 24) + 24) % 24 * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+    const api = {
+      set(h, label, model) { if (typeof h !== "number" || !isFinite(h)) { S.cur = null; return; } S.cur = { h: ((h % 24) + 24) % 24, label: label || "", model: model !== false }; },
+      clear() { S.cur = null; },
+      get cur() { return S.cur; },
+      hm
+    };
+    ctx.animated.push(() => {
+      const DN = ctx.shared.daytime, G = ctx.shared.nightGates;
+      const busy = !!(G && typeof G.busy === "function" && G.busy());
+      if (busy && !S.was) { S.was = true; S.saved = DN && DN.on ? DN.hours : null; S.lit = false; }
+      if (busy && !S.lit && DN && DN.on) {
+        const NK = ctx.shared.nightKit;
+        if (!(NK && NK.on) && typeof DN.sunEl === "function" && DN.sunEl(DN.hours) < 3) { S.lit = true; DN.set(DN.DAY_HOUR); }
+      }
+      if (!busy && S.was) {
+        S.was = false; S.cur = null;
+        if (S.lit && DN && S.saved != null) DN.set(S.saved);
+        S.lit = false; S.saved = null;
+      }
+    });
+    ctx.shared.demoHour = api;
     return api;
   })();
   document.addEventListener("click", (ev) => {
