@@ -694,6 +694,7 @@
       cam(14.5, [79, 47.5, -57], [120, 39.5, -61]);
       sky(9, "alot", "heir");   // BARKAI_LIGHT_306 (the lotteries' demonstration): the east lit by the call ("ברקאי") - until 2.0.14 "alot" to "barkai" (dark)
       t += 15;
+      S.barkaiAt = t;   // DEMO_HOUR_487: the call's second (05:20)
       cap(0, "״אם הגיע, הרואה אומר, ברקאי״ (תמיד ג, ב) — ברטנורא: ״האיר והבריק השחר״");
       sky(0, "heir");   // BARKAI_LIGHT_306: held through "האיר פני כל המזרח"
       t += 6;
@@ -972,6 +973,12 @@
       const R = RUN;
       if (!R) return;
       const S = R.S, t = R.hold >= 0 ? R.hold : (performance.now() - R.t0) / 1000;
+      // DEMO_HOUR_487 (the user, 8.12.2026 06:16: "376. מאושר"): the appointee knocks at 04:15, "ברקאי" at 05:20 (the day's list) - model choices
+      if (SH.demoHour) {
+        const kn = S.knock || 0, bk = S.barkaiAt || 0;
+        const h = t < kn ? 4.25 - (kn - t) / 600 : bk > kn && t < bk ? 4.25 + (5 + 20 / 60 - 4.25) * (t - kn) / (bk - kn) : 5 + 20 / 60 + (t - bk) / 400;
+        SH.demoHour.set(h, t < kn ? "הממונה בא" : t < bk ? "הפייסות" : "ברקאי", true);
+      }
       // (the place's click opens its card after it starts the run - so a moment later)
       if (!R.card && performance.now() - R.w0 > 350) R.card = cardFold(true) ? 2 : 1;
       gatesStep(S, t);

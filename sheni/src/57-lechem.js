@@ -409,5 +409,23 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { stop(); start(); }
     });
+    // DEMO_HOUR_487 (the user, 8.12.2026 06:16: "376. מאושר, למצות ערבה תעשה בערך ב8:00 בבוקר (היה לאחר התפילה שהיתה בנץ) הכהן גדול
+    // בקטורת צריך להיות ב10:00"): the demonstrations of one hour, and the laver's three parts (the evening 18:00, the night 23:00, the morning
+    // 04:20 - before the hands' washing and the ashes); all model choices. The rejoicing, the water's libation and the lotteries set theirs
+    // by their stages (57-add208.js, 55-payis.js); the Tamid and the showbread their own
+    {
+      const ONE = [["mes-tevila-demo", 1, "הכהן יורד לבית הטבילה"], ["hei-pish-demo", 5 + 36 / 60, "הכניסה בפשפש"], ["hei-gate-demo", 5 + 40 / 60, "פתיחת השער הגדול"],
+        ["aravahDemo", 8, "מצות ערבה — אחר התפילה"], ["hei-yk-entry", 10, "הכהן הגדול בקטורת"], ["simcha-lamps", 19, "המנורות של זהב"]];
+      const runs = (id) => (SH.demoStops || []).some((d) => d && d.id === id && typeof d.running === "function" && (() => { try { return d.running(); } catch (_) { return false; } })());
+      ctx2.animated.push(() => {
+        const DH = SH.demoHour; if (!DH) return;
+        if (runs("alt-mukhni-demo")) {
+          const L = ctx2.layers || {}, mo = L.mukhniMorning && L.mukhniMorning.visible, ni = L.mukhniNight && L.mukhniNight.visible;
+          DH.set(mo ? 4 + 20 / 60 : ni ? 23 : 18, mo ? "המוכני — בבוקר" : ni ? "המוכני — בלילה" : "המוכני — בערב", true);
+          return;
+        }
+        for (const [id, h, lb] of ONE) if (runs(id)) { DH.set(h, lb, true); return; }
+      });
+    }
     SH.lechemDemo = { start, stop, T, D, at: (t) => { build(); routes(); FLC.clear(); G.visible = true; hideTable(true); apply(t); }, done: () => { G.visible = false; hideTable(false); } };
   }

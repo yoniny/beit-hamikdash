@@ -1934,6 +1934,8 @@
         if (!SHL.run) { sndT = -1; return; }
         const Wk = SH.walk, t = Wk && fnc(Wk.now) ? Math.max(0, Wk.now()) : 0;
         try { apply(t); } catch (e) { console.warn("[shiloach]", e && e.message); }
+        // DEMO_HOUR_487 (376): they go out 04:45, the pouring 05:55 (with the limbs of the morning's Tamid) - model choices
+        if (SH.demoHour && T && T.pour0 > 0) SH.demoHour.set(t <= T.pour0 ? 4.75 + (5 + 55 / 60 - 4.75) * t / T.pour0 : 5 + 55 / 60 + (t - T.pour0) / 240, t < T.pour0 - 1 ? "ניסוך המים — היציאה לשילוח" : "ניסוך המים", true);
         try {
           if (sndT >= 0 && t > sndT && fnc(SH.sfx)) {
             if (sndT < 0.8 && t >= 0.8) SH.sfx("trumpets");   // the opening, at the Nikanor gate
@@ -2620,6 +2622,14 @@
         const t = tNow();
         if (t >= TEND) { stop(); return; }
         apply(t);
+        // DEMO_HOUR_487 (the user, 8.12.2026 06:16: "376. מאושר"): the night's hours by its stages - model choices: "במוצאי יום טוב הראשון"
+        // (5:2) 18:45; the lamps 19:00; the dances 20:00; the Levites 23:00; Rabban Shimon ben Gamliel 01:00; the cock's crow 04:30 - and on
+        if (SH.demoHour) {
+          const A = [[0, 18.75, "מוצאי יום טוב"], [L0, 19, "המנורות"], [DZ, 20, "הריקודים"], [LVS, 23, "הלויים על המעלות"], [RS, 25, "רבן שמעון בן גמליאל"], [TD, 28.5, "קריאת הגבר"], [TEND, 29.1, "קריאת הגבר"]];
+          let i = 0; while (i < A.length - 2 && t >= A[i + 1][0]) i++;
+          const a = A[i], b = A[i + 1], u = Math.max(0, Math.min(1, (t - a[0]) / Math.max(1e-3, b[0] - a[0])));
+          SH.demoHour.set(a[1] + (b[1] - a[1]) * u, a[2], true);
+        }
         while (D.fl < FLY.length && t >= FLY[D.fl][0]) { const f = FLY[D.fl++]; try { if (fnc(ctx2.flyTo)) ctx2.flyTo(f[1], f[2], 1800); } catch (_) {} }
         // the trumpets and the cymbals, each once a run (SOUNDS_300)
         if (fnc(SH.sfx) && D.snd < t) {
@@ -3433,7 +3443,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // Bartenura: "סלי עניים נתנים לכהנים, וקלתות של עשירים מחזירים להן"); then he goes out (until now at once after the bow). T.dove - the
       // doves taken off his basket in the court (3:5)
       const mkT = (r) => { const T0 = T0R(), C = T0.corner, o = Object.assign({}, T0, r === "rj" ? { wave0: C + 2.4, wave1: C + 7.2, put: C + 9.2, bow0: C + 9.8, bow1: C + 11.2 } : { wave0: C + 4.0, wave1: C + 8.8, put: C + 10.0, bow0: C + 10.6, bow1: C + 12.0 });
-        const E = o.bow1 + 0.2; return Object.assign(o, { epi: E, lift0: E + 1.3, lift1: E + 2.1, ret0: E + 2.4, ret1: E + 3.2, exit0: E + 3.6, end: E + 6.8, dove: o.walk0 + 5.0 }); };
+        const E = o.bow1 + 0.2; return Object.assign(o, { epi: E, lift0: E + 1.3, lift1: E + 2.1, ret0: E + 2.4, ret1: E + 3.2, exit0: E + 3.6, end: E + 6.8, dove: o.walk0 + 6.0 }); };
       BK.reading = "tk";
       let T = mkT(BK.reading);
       const lerp2 = (a, b, u) => a + (b - a) * u, clamp2 = (v, a, b) => Math.max(a, Math.min(b, v)), sm2 = (u) => u * u * (3 - 2 * u);
@@ -4133,7 +4143,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         put(d.myBasket, rich ? WMt.gold : WMt.willow);   // "קלתות של כסף ושל זהב" - the Bartenura: "קפות מצפות כסף וזהב"; "סלי נצרים של ערבה קלופה"
         d.comps.forEach((F, i) => { const B = F.L.children.find((o) => o.userData && o.userData.walls); put(B, rich ? (i % 2 ? WMt.silver : WMt.gold) : WMt.willow); });
       };
-      const _pv = new Vector3(), _pq = new Quaternion();
+      const _pv = new Vector3(), _pq = new Quaternion(), PS2 = { dpAt: null };
       const yawTo = (F, x, z) => Math.atan2(x - F.G.position.x, z - F.G.position.z);
       const angLerp = (a, b2, u) => { const d2 = Math.atan2(Math.sin(b2 - a), Math.cos(b2 - a)); return a + d2 * u; };
       const standAt = (F, x, z, yaw, walking, t) => { const y = z > RPb.zf - 0.5 ? hAt(x, z, RPb.yf + 4) : z > 330 ? RPb.yAt(z) : hAt(x, z, 30); F.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = true; };
@@ -4182,13 +4192,18 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           if (DV) { DV.position.set(0, 0, 0); DV.rotation.set(0, 0, 0); DV.visible = true; }
           if (!onP) { DP.G.visible = false; if (DV && t >= T.read0 + 0.4) DV.visible = false; }
           else {
-            // where he is at td: his way's point, and the basket's side (his left: the basket on the right shoulder at x -0.3 of his frame)
-            const W2 = wayNow(td), q0 = W2 ? at2(W2[0], clamp2((td - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [b.x, b.z, b.yaw];
-            const yw = q0[2], sx = -Math.cos(yw), sz = Math.sin(yw);   // his frame's -x in the world
-            const px = q0[0] + sx * 1.3, pz = q0[1] + sz * 1.3, fx = q0[0] + sx * 3.4 + Math.sin(yw) * 1.5, fz = q0[1] + sz * 3.4 + Math.cos(yw) * 1.5;
-            const u = sm2(clamp2((t - (td - 2.2)) / 1.8, 0, 1)), x = lerp2(fx, px, u), z = lerp2(fz, pz, u);
-            standAt(DP, x, z, u < 1 ? Math.atan2(px - fx, pz - fz) : yawTo({ G: { position: { x, z } } }, q0[0], q0[1]), u > 0 && u < 1, t);
-            if (u >= 1) DP.G.rotation.y = Math.atan2(q0[0] - x, q0[1] - z);
+            // BIK_PLUS_487: he comes up behind him (the doves hang at the basket's back) and walks after him a moment, takes them, and
+            // stands with them as he goes on; till then he waited at the lane's side
+            const fw = [Math.sin(b.yaw), Math.cos(b.yaw)], sd = [-Math.cos(b.yaw), Math.sin(b.yaw)];   // his forward and his frame's -x (the basket's side)
+            const W2 = wayNow(td - 1.6), q0 = W2 ? at2(W2[0], clamp2((td - 1.6 - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [b.x, b.z, b.yaw];
+            const wait = [q0[0] - Math.cos(q0[2]) * 2.6, q0[1] + Math.sin(q0[2]) * 2.6];   // at the basket's side of the lane, where he will pass
+            const behind = (bx, bz) => [bx - fw[0] * 1.05 + sd[0] * 0.3, bz - fw[1] * 1.05 + sd[1] * 0.3];
+            let x, z, yw, walking;
+            if (t < td - 1.6) { x = wait[0]; z = wait[1]; yw = Math.atan2(q0[0] - x, q0[1] - z); walking = false; }
+            else if (t < td + 0.6) { const u = sm2(clamp2((t - (td - 1.6)) / 0.7, 0, 1)), bh = behind(b.x, b.z); x = lerp2(wait[0], bh[0], u); z = lerp2(wait[1], bh[1], u); yw = b.yaw; walking = true; }
+            else { if (!PS2.dpAt || PS2.dpAt.td !== td) { const bh = behind(b.x, b.z); PS2.dpAt = { td, x: bh[0], z: bh[1], yaw: b.yaw }; } x = PS2.dpAt.x; z = PS2.dpAt.z; yw = PS2.dpAt.yaw; walking = false; }
+            if (t < td + 0.6) PS2.dpAt = null;
+            standAt(DP, x, z, yw, walking, t);
             DP.G.updateMatrixWorld(true);
             const hs = sm(td - 0.5, td), hy = lerp2(2.05, 1.62, sm(td + 0.8, td + 1.6));
             palmsUp(DP, hs, hy, 0.42);
@@ -4303,7 +4318,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
                   const d = ex > xf ? -1 : 1;   // DALK_TYT_440: ahead of him - west when the Delek is east of the foot
                   return [[T.ezn0, [ex + d * 12, 14, 112], [ex, 3, 88]], [T.ezn0 + 1.5, [ex + d * 22, 16, 104], [ex + d * 6, 3, 80]], [T.ezn0 + 5, [xf - d * 2, 18, 104], [xf - d * 8, 3, 79]], [T.ezn0 + 9, [xf + 12, 22, 104], [xf + 4, 4, 77]], [T.ezn0 + 13, [xf + 34, 24, 104], [xf + 30, 9, 76]], [T.ezn1 - 4, [xT + 4, 26, 102], [xT - 4, 13, 75]]]; })()),
               [T.ezn1 - 2, [g + 18, 26, 102], [g + 5, 12, 75]], [T.ezn1, [g + 14, 24, 96], [g + 2, 14, 72]], [T.steps1, [g + 12, 24, 92], [g + 1.3, 15, 68]], [T.nik, [x0 - 25, 46, 106], [x0, 17, 63]],
-              [T.nik + 2.6, [bx(0.3) - 8, 46, 104], [bx(0.3), 17, 61]], [T.nik + 5.2, [bx(0.62) - 8, 46, 104], [bx(0.62), 17, 60]], [T.nik + 7.4, [bx(0.9) - 8, 46, 100], [bx(0.9), 17, 58]]]; })(),
+              [T.nik + 2.6, [bx(0.3) - 8, 46, 104], [bx(0.3), 17, 61]], [T.nik + 5.2, [bx(0.62) - 8, 46, 104], [bx(0.62), 17, 60]]].concat((() => {   // BIK_PLUS_487: then to where the doves are taken (378 ד)
+                const W2 = wayNow(T.dove), q = W2 ? at2(W2[0], clamp2((T.dove - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [38.3, 45, Math.PI], y = hAt(q[0], q[1], 30);
+                const E = [q[0] + 7.5, y + 6.2, q[1] + 8.5], L = [q[0] + 0.6, y + 2.3, q[1] - 0.5];
+                return [[T.dove - 0.5, E, L], [T.dove + 1.7, E, L]]; })()); })(),
           [T.corner - 0.5, [31.5, 21.5, C[1] + 7], [C[0], 17.2, C[1]]],
           // HANDS_K: the waving from his left side, at the hands' height - the four hands under the basket, the two men whole to the waist
           ...(KF ? (() => { const yE = 2.62, fx = Math.sin(yE), fz = Math.cos(yE), lx = Math.cos(yE), lz = -Math.sin(yE), bx = 38.3 + fx * 0.78, bz = 15 + WZ + dz + fz * 0.78, y0 = hAt(38.3, 15 + WZ + dz, 30);
@@ -4355,8 +4373,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         BK.off = off;
         BK.pre = off ? 0 : BIK_PRE;   // BIK_PLUS_487: the intro only from the start
         BG.visible = true; BK.run = true; apply(off - BK.pre);
-        if (!off) { const sh = (a) => a.map(([t2, ...r2]) => [t2 + BIK_PRE].concat(r2)); Wk.run(introKeys().concat(sh(keys().filter((k) => k[0] <= endAt))), introCaps().concat(sh(caps().filter((c) => c[0] <= endAt))), finish); return true; }
-        const K = keys(), C = caps();
+        const capsT = () => caps().slice().sort((a, b) => a[0] - b[0]);   // BIK_PLUS_487: in the order of their time
+        if (!off) { const sh = (a) => a.map(([t2, ...r2]) => [t2 + BIK_PRE].concat(r2)); Wk.run(introKeys().concat(sh(keys().filter((k) => k[0] <= endAt))), introCaps().concat(sh(capsT().filter((c) => c[0] <= endAt))), finish); return true; }
+        const K = keys(), C = capsT();
         let i0 = 0, c0 = 0;
         for (let i = 0; i < K.length; i++) if (K[i][0] <= off) i0 = i;
         for (let i = 0; i < C.length; i++) if (C[i][0] <= off) c0 = i;

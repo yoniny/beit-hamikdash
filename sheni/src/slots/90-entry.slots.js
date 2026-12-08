@@ -251,7 +251,8 @@
       { name: "payis.js", build: typeof buildPayis === "function" ? buildPayis : async () => {} },   // 1.9.5: the lotteries' demonstration (55-payis.js); built hidden
       { name: "tamid.js", build: typeof buildTamid === "function" ? buildTamid : async () => {} },   // 2.0.7: the morning's service (55-tamid.js; built on its first use)
       { name: "add208.js", build: typeof buildAdd208 === "function" ? buildAdd208 : async () => {} },   // ADD_208 (57-add208.js): the chandelier and the tablet, the shofarot, Beit HaEven, the ulam's courses, the lepers' door
-      { name: "lechem.js", build: typeof buildLechem === "function" ? buildLechem : async () => {} },   // LECHEM_487 (57-lechem.js): the showbread and the watches on Shabbat (built on its first use)
+      { name: "lechem.js", build: typeof buildLechem === "function" ? buildLechem : async () => {} },
+      { name: "pesach.js", build: typeof buildPesach === "function" ? buildPesach : async () => {} },   // PESACH_487 (57-pesach.js): the Passover offering   // LECHEM_487 (57-lechem.js): the showbread and the watches on Shabbat (built on its first use)
       { name: "warp.js", build: typeof buildWarp === "function" ? buildWarp : async () => {} },   // WARP_487 (58-warp.js): the courts shown 187 x 135 from wall to wall; before the interface
       { name: "ui.js", build: buildUI },
       { name: "tour.js", build: typeof buildTour === "function" ? buildTour : async () => {} }   // 1.2.0: the presentation (75-tour.js); after ui.js, it uses ctx.ui
