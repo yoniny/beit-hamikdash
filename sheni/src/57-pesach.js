@@ -215,9 +215,11 @@
       return D;
     };
     // ---- where a company stands and by which way it comes and goes (from the gate, round the altar's east side, to its place)
-    const TARGET = (i) => i < 4 ? [ROWS[i].x, Z_HEAD - 2.6, 0] : i === 4 ? [76, -24, Math.PI / 2 + 0.6] : [76, 24, Math.PI / 2 - 0.6];
+    // (PESACH_BENCH_487 - the demonstrations' check: the court's benches run north-south up to x 75.65 - the companies stand and walk east of
+    // them, whole: until now the eastern ones and the way at x 76 stood in the last row)
+    const TARGET = (i) => i < 4 ? [ROWS[i].x, Z_HEAD - 2.6, 0] : i === 4 ? [80, -22, Math.PI / 2 + 0.6] : [80, 22, Math.PI / 2 - 0.6];
     const WAY = (i) => { const tg = TARGET(i), g = [GATE[0], GATE[1] + (i % 2 ? 1.4 : -1.4)], d = [81, g[1]];   // over the duchan between the Levites
-      return i < 4 ? [g, d, [76, -14], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };
+      return i < 4 ? [g, d, [77.2, -14], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };
     const along = (P, u) => {   // [x, z, yaw] at a share u of the way P
       let L = 0; const seg = []; for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(l); L += l; }
       let d = clamp(u, 0, 1) * L;
@@ -325,7 +327,7 @@
         if (on) {
           // PESACH_CAMS_487: seen from where he comes round the altar's east side to the ramp's foot (z 55), and up it - the way from the
           // slaughter place (150 amot) is not walked in the picture: at a walk it would take the whole group's time
-          const P = [[68, 50], [63, 57.5], [55.5, 57.5], [55.5, 27]];
+          const P = [[73, 60.5], [55.5, 60.5], [55.5, 27]];   // (south of the benches' ends, z 58 - PESACH_BENCH_487)
           const u = clamp((t - c.emu0) / (c.emu1 - c.emu0 - 1.2), 0, 1), q = along(P, u);
           putK(K, q[0], q[1], u < 1 ? q[2] : Math.PI, u > 0 && u < 1, t);
           handsBowl(K, 1.5, 0.42, 0.2);
