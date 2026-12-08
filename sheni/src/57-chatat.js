@@ -104,16 +104,26 @@
     // ---- the times (seconds)
     const T = { up0: 1.0, horn: [15.2, 27.2, 39.2, 51.2], gift: 4.4, down0: 56.0, pour0: 79.0, pour1: 82.0, bird0: 82.5, melika0: 84.0, melika1: 86.5, haza0: 86.8, haza1: 89.0, mitz0: 89.3, mitz1: 93.0, end: 97 };
     const ORDER = ["se", "ne", "nw", "sw"];
+    const V_DOWN = 4.6;
+    // the times now: the way down is as long as the reading makes it (round the sovev in Rashi's) - the pouring and the bird after it
+    const times = () => {
+      const A = AL(), PDn = hw(A, ways(A).down), need = PDn.len / V_DOWN + 0.6, off = Math.max(0, need - (T.pour0 - T.down0));
+      const T2 = Object.assign({}, T); for (const k of ["pour0", "pour1", "bird0", "melika0", "melika1", "haza0", "haza1", "mitz0", "mitz1", "end"]) T2[k] = T[k] + off;
+      return T2;
+    };
     // the ways, in the altar's frame (x, local z)
     const ways = (A) => {
       const ex = 64.59 + A.RX, exH = ex + A.SDX, wx = 46.41 + A.RX, wxH = wx - A.SDX;
       const corner = { se: [A.sE, A.sS], ne: [A.sE, A.sN], nw: [A.sW, A.sN], sw: [A.sW, A.sS] };
-      const up = [[55.5 + A.RX, 45 + A.RZ], [55.8 + A.RX, A.ZT + 1.1], [ex, A.ZT], [ex, A.ZJ], [exH, A.ZH], [exH + 0.1, A.sS + 0.25], corner.se];
+      // FABLE_SCAN_500 F17: across to the small ramp inside its piece along the big ramp (ZJ .. ZT) - not at its south end, where it begins (the feet fell to the floor)
+      const up = [[55.5 + A.RX, 45 + A.RZ], [55.8 + A.RX, A.ZT - 1.0], [ex, A.ZT - 1.4], [ex, A.ZJ], [exH, A.ZH], [exH + 0.1, A.sS + 0.25], corner.se];
       const round = [[corner.se, corner.ne], [corner.ne, corner.nw], [corner.nw, corner.sw]];
       const f = (A.ZJ - (12.6 + A.RZ)) / (A.ZJ - A.ZH), px = 44.41 + A.RX;
+      // FABLE_SCAN_500 F18: in Rashi's reading the south sovev is closed by the big ramp's head (it stands over it, a hair from the altar) - the
+      // way down from the south-west horn is back round the sovev to the small ramp in the east (the question asked of the user, 604)
       const down = A.tos
-        ? [corner.sw, [wxH, A.sS + 0.25], [wxH, A.ZH], [wx, A.ZJ], [wx, A.ZT], [px, A.ZT], [px, A.ZJ], [px - A.SDX * f + 0.2, 12.6 + A.RZ + 0.5]]
-        : [corner.sw, [exH - 0.2, A.sS], [exH, A.ZH], [ex, A.ZJ], [ex, A.ZT], [56 + A.RX, A.ZT + 1.6], [48.3 + A.RX, 36.5 + A.RZ], [A.x0 + 1.4, 12.6 + A.RZ + 0.6]];
+        ? [corner.sw, [wxH, A.sS + 0.25], [wxH, A.ZH], [wx, A.ZJ], [wx, A.ZT - 0.35], [px, A.ZT - 0.35], [px, A.ZJ], [px - A.SDX * f + 0.2, 12.6 + A.RZ + 0.5]]
+        : [corner.sw, corner.nw, corner.ne, corner.se, [exH + 0.1, A.sS + 0.25], [exH, A.ZH], [ex, A.ZJ], [ex, A.ZT - 1.4], [56 + A.RX, A.ZT - 1.0], [48.3 + A.RX, 36.5 + A.RZ], [A.x0 + 1.4, 12.6 + A.RZ + 0.6]];
       return { up, round, down, corner };
     };
     // the house's points of a way
@@ -121,14 +131,17 @@
     const yawTo = (x, z, px, pz) => Math.atan2(px - x, pz - z);
     // walking along P from t0 at v amot a second; the floor's ray from over the altar
     const walkOn = (K, P, t, t0, v, yaw1) => {
-      const s = (t - t0) * v, q = along(P, s), mv = s > 0 && s < P.len, y = fl(q[0], q[1], F + 14, 30);
+      const s = (t - t0) * v, q = along(P, s), mv = s > 0 && s < P.len;
+      let y = fl(q[0], q[1], F + 14, 30);
+      // (a narrow cleft under his feet, both its sides higher - the hair between two walks: he steps over it)
+      for (const [dx, dz] of [[0.35, 0], [0, 0.35]]) { const a = fl(q[0] - dx, q[1] - dz, F + 14, 30), b = fl(q[0] + dx, q[1] + dz, F + 14, 30); if (a - y > 0.8 && b - y > 0.8) y = Math.min(a, b); }
       stand(K, q[0], y + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.03 : 0), q[1], !mv && yaw1 != null ? yaw1 : q[2], 0);
       return mv;
     };
-    const V_UP = 3.0, V_ROUND = 4.2, V_DOWN = 4.0;
+    const V_UP = 3.0, V_ROUND = 4.2;
     // ---- one frame
     const apply = (t) => {
-      const d = build(), A = AL(), WY = ways(A), K1 = d.k1, K2 = d.k2;
+      const d = build(), A = AL(), WY = ways(A), K1 = d.k1, K2 = d.k2, T = times();
       for (const k of ORDER) for (const m of d.marks[k]) m.visible = false;
       d.stream.visible = d.pool.visible = false; d.spots.visible = d.streak.visible = d.bpool.visible = false; d.bird.g.visible = false; d.bird.cut.visible = false;
       // ---- the first priest: up, round the four horns, down to the yesod
@@ -201,20 +214,20 @@
       d.tag2.visible = K2.G.visible; d.tag2.position.set(K2.st.x, K2.st.y + top1, K2.st.z);
     };
     // ===== THE CAPTIONS and THE EYE
-    const caps = () => [
+    const caps = () => { const T = times(); return [
       [0, "״חטאות הצבור והיחיד... ודמן טעון ארבע מתנות על ארבע קרנות. כיצד. עלה בכבש ופנה לסובב, ובא לו לקרן דרומית מזרחית, מזרחית צפונית, צפונית מערבית, מערבית דרומית״ (זבחים ה, ג)"],
       [6.5, "הרמב״ם (מעשה הקרבנות ה, י): ״עולה בכבש ופונה לימינו ומהלך על הסובב ונותן בקרן דרומית מזרחית תחלה״ — מן השליש התחתון של הכבש הגדול אל הכבש הקטן שבמזרחו, ובו עד הסובב"],
       [T.horn[0], "״וטובל אצבעו הימנית הסמוכה לגודל בדם. וסומך באצבעו הגדולה מכאן ובגודל מכאן ומחטא ויורד כנגד חדה של קרן עד שיכלה כל הדם שבאצבעו״ (רמב״ם, מעשה הקרבנות ה, ז) — ״מחצי מזבח ולמעלה״"],
       [T.horn[0] + T.gift - 0.4, "״וכשגומר הנתינה על הקרן מקנח אצבעו בשפת המזרק. ואחר כך טובל פעם שניה״ (ה, ח) — ומהלך על הסובב לקרן הבאה"],
       [T.horn[1], "הקרן השנייה — מזרחית צפונית"], [T.horn[2], "הקרן השלישית — צפונית מערבית"], [T.horn[3], "הקרן הרביעית — מערבית דרומית"],
-      [T.down0, "״ועל יסוד אותה הקרן שהשלים בה המתנות הוא שופך שירי הדם... זה יסוד דרומי״ (ה, י); ״שירי הדם היה שופך על יסוד דרומי״ (זבחים ה, ג)" + (SH.ramps && SH.ramps.tosafot ? " — יורד בכבש שבמערב: ״לירידה, שבו יורדין מן המזבח להוליך בו שירים ליסוד דרומי״ (לחם שמים)" : "")],
+      [T.down0, "״ועל יסוד אותה הקרן שהשלים בה המתנות הוא שופך שירי הדם... זה יסוד דרומי״ (ה, י); ״שירי הדם היה שופך על יסוד דרומי״ (זבחים ה, ג)" + (SH.ramps && SH.ramps.tosafot ?  " — יורד בכבש שבמערב: ״לירידה, שבו יורדין מן המזבח להוליך בו שירים ליסוד דרומי״ (לחם שמים, בית הבחירה ב, יד)" : " — הסובב הדרומי סגור בראש הכבש הגדול, ולכן חוזר סביב הסובב אל הכבש הקטן שבמזרח (בחירת מודל)")],
       [T.bird0, "״חטאת העוף נעשית למטה, וחטאת בהמה למעלה. עולת העוף נעשית למעלה, ועולת הבהמה למטה״ (קינים א, א)"],
       [T.melika0, "״כיצד אוחז חטאת העוף בשעת מליקה. אוחז שתי רגליה בין שתי אצבעותיו ושתי אגפיה בין שתי אצבעותיו. ומותח צוארה אל רחב שתי אצבעותיו ומולק״ (רמב״ם ז, ח)"],
       [T.haza0, "״מולק אותה בקרן דרומית מערבית... ויורד בצפרנו עד שיחתך הסימנין או רב אחד מהן ואינו מבדיל הראש מן הגוף... ומזה מדמה על קיר המזבח למטה מאמצעו״ (ז, ו) — למטה מחוט הסיקרא"],
       [T.mitz0, "״ושירי הדם מתמצים על היסוד״ (ז, ו) — המיצוי על היסוד שלמטה, והסובב למעלה, מעל חוט הסיקרא"]
-    ];
+    ]; };
     const keys = () => {
-      const A = AL(), V = (x, y, lz) => H(A, x, y, lz);
+      const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = times();
       // at each horn the eye stands out beside him, on his right (the hand that gives), a little above: his arm, the horn and its edge seen
       const WY = ways(A), side = (k) => { const c = WY.corner[k], h = A.horns[k], th = Math.atan2(h[0] - c[0], h[1] - c[1]), rx = -Math.cos(th), rz = Math.sin(th), o = A.out[k];
         return [V(c[0] + rx * 5.2 + o[0] * 1.6, F + 10.6, c[1] + rz * 5.2 + o[1] * 1.6), V(h[0] + o[0] * 0.3, F + 9.0, h[1] + o[1] * 0.3)]; };
@@ -263,5 +276,5 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { stop(); start(); }
     });
-    SH.chatatDemo = { start, stop, get T() { return T; }, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
+    SH.chatatDemo = { start, stop, get T() { return times(); }, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
   }
