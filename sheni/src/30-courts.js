@@ -455,7 +455,7 @@
       H2.box(duchanCI, 2, 1.5, 16, M2.stoneSmooth, x0 + 1, 14.5, CIH.z);                      // the bima, against the west face
       H2.stairs(duchanCI, { width: 16, totalRise: 1.5, steps: 3, dir: "W", x: x0 + 3.5, y: 14.5, z: CIH.z, tread: 0.5 });
       for (const zc of [z0 + 2, z1 - 2]) H2.stairs(duchanCI, { width: 4, totalRise: 1.5, steps: 3, dir: "W", x: x0 + 1.5, y: 14.5, z: zc, tread: 0.5 });   // up to the priests' court
-      for (const sg of [-1, 1]) H2.box(duchanCI, 3.02, 2.5, 1, M2.stoneSmooth, 84.01, 13.5, 64.5 * sg).name = "barShura";   // bar shura runs on to the podium's face
+      H2.box(duchanCI, 3.02, 2.5, 1, M2.stoneSmooth, 84.01, 13.5, 64.5).name = "barShura";   // GAZIT_DOOR_487: the south one only - in the north the duchan runs to the Gazit's south face (z -54); this piece stood inside the hall   // bar shura runs on to the podium's face
       ctx2.labels.push(
         { text: "לשכת הדוכן — כנוסה בעזרת הכהנים, רצפתה אמה מעל עזרת ישראל (חזון איש)", x: CIH.x, y: 19.6, z: CIH.z, size: 1.6, layer: "duchanChazonIsh" },
         { text: "הדוכן — בימה ללויים", x: x0 + 1, y: 17.6, z: CIH.z, size: 1.1, layer: "duchanChazonIsh" },
@@ -1606,11 +1606,13 @@
     // with the floor and nothing of it is seen, so nothing is drawn there. One amah thick - a model choice.
     {
       const bs = (x0, x1, z0, z1) => { const m = H2.box(g, x1 - x0, 2.5, z1 - z0, M2.stoneSmooth, (x0 + x1) / 2, 13.5, (z0 + z1) / 2); m.name = "barShura"; return m; };
-      for (const [z0, z1] of [[-65, -28.5], [-19.5, -14.6], [-9.4, -5.6], [5.6, 9.4], [14.6, 19.5], [28.5, 65]]) bs(90, 91, z0, z1);   // CHAMBERS_EAST_N2: broken where the two chambers of the gate stand against the wall (z -28.5..-19.5, 19.5..28.5); KLI_SHIR_211: at the doors (z +-24) until now
+      for (const [z0, z1] of [[-53, -28.5], [-19.5, -14.6], [-9.4, -5.6], [5.6, 9.4], [14.6, 19.5], [28.5, 65]]) bs(90, 91, z0, z1);   // CHAMBERS_EAST_N2: broken where the two chambers of the gate stand against the wall (z -28.5..-19.5, 19.5..28.5); KLI_SHIR_211: at the doors (z +-24) until now
       for (const sg of [-1, 1]) {   // DUCHAN_GAP_A2: to the step's east face (x 85)
-        // GAZIT_DOOR_487 (the user's 427 "א", 8.12.2026 08:52): in the north, broken before the Gazit's door to the holy (x 87..89.5, below) -
-        // as before the gates; until now the lotteries' priests went into the hall through this low wall
-        if (sg < 0) { bs(85.02, 86.9, -65, -64); bs(89.6, 90, -65, -64); }
+        // GAZIT_DOOR_487 (the user's 427 "א", 8.12.2026 08:52): in the north, the court of Israel ends at the Gazit's south face (z -54 - the
+        // hall stands in the corner, x 76..91, z -54..-79.6): the low wall runs before it, broken before its door to the holy (x 87..89.5) - as
+        // before the gates. Until now it ran on the court's old wall line, z -65..-64 (and the east one from -65), inside the hall - through
+        // the lotteries' ring
+        if (sg < 0) { bs(85.02, 86.9, -54, -53); bs(89.6, 90, -54, -53); }
         else bs(85.02, 90, 64, 65);
       }
       lbl("בר שורא — חומה קטנה לפנים מן החומה (רש״י פסחים פו.)", 89.4, 17.6, 38, 1.2);
