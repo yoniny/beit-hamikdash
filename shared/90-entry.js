@@ -3909,6 +3909,17 @@
         if (S.lit && DN) { if (S.saved != null) DN.set(S.saved); else if (!S.wasOn) DN.off(); }
         S.lit = false; S.saved = null; S.dark = -1;
       }
+      // FABLE_FIX_500 (the scan's F3; the user's rule: no tefillin by night): the hour of "יום ולילה" (and "לפי השעה במחשב") wrote no
+      // reason into ctx.shared.tefOff, so the figures of the model (the chambers' priests and Levites, the kit's priests) kept their
+      // tefillin at a night hour - and so did a demonstration shown dark at its hour (NIGHT_DEMO_487) that has no reason of its own. Now,
+      // once a frame: while the sun of the hour shown is under the horizon (the model's night: sunset 18:00, sunrise 6:00) the reason
+      // "night" stands, and the readers (55-payis.js, 59-parallels.js, the people kit's tefOK) hide them. Not while a demonstration brings
+      // its own night (ctx.shared.nightKit: the lotteries, the morning service, the Shiloach) - its own reasons give them back with its dawn
+      {
+        const TO = ctx.shared.tefOff || (ctx.shared.tefOff = new Set()), NK = ctx.shared.nightKit;
+        const nt = !!(DN && DN.on && typeof DN.sunEl === "function" && !(NK && NK.on) && DN.sunEl(DN.hours) < 0);
+        if (nt) TO.add("night"); else TO.delete("night");
+      }
     });
     ctx.shared.demoHour = api;
     return api;
