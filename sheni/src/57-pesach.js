@@ -282,6 +282,7 @@
       return { H, cut, meat, fleece, len: 1.75 };
     };
     // the cut's height: u 0 - all the fleece on, 1 - flayed to the chest (Tamid 4:2 "עד שהוא מגיע לחזה"); from the hooves above the hook
+    const HANG_TILT = -0.17;   // PESACH_HANG_488: from the hook's tip the body leans a little off the pillar (it lay against the post and the stone under it)
     const flayTo = (L, u) => {
       L.H.updateWorldMatrix(true, false);
       const top = _v.setFromMatrixPosition(L.H.matrixWorld).y + 0.32;
@@ -431,7 +432,7 @@
     // them, whole: until now the eastern ones and the way at x 76 stood in the last row)
     const TARGET = (i) => i < 4 ? [ROWS[i].x, Z_HEAD - 2.6, 0] : i === 4 ? [80, -22, Math.PI / 2 + 0.6] : [80, 22, Math.PI / 2 - 0.6];
     const WAY = (i) => { const tg = TARGET(i), g = [GATE[0], GATE[1] + (i % 2 ? 1.4 : -1.4)], d = [81, g[1]];   // over the duchan between the Levites
-      return i < 4 ? [g, d, [77.2, -14], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };
+      return i < 4 ? [g, d, [77.6, -19], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };   // (PESACH_BENCH_488: east of the benches' last rows, x 72..75.7, and round their south end, -17.4)
     const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
     const along = (P, u) => {   // [x, z, yaw] at a share u of the way P
       let L = 0; const sg = []; for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); sg.push(l); L += l; }
@@ -673,11 +674,11 @@
         } else if (s < OWN.hang1) {   // he lifts it to the hook - by its hocks
           const w = sm((s - OWN.walk1) / (OWN.hang1 - OWN.walk1));
           putK(K, h[0], h[2] + 1.05, Math.PI, false, t);
-          L.H.visible = true; L.H.position.set(h[0], h[1] - 0.9 * (1 - w), h[2] + 0.35 * (1 - w)); L.H.rotation.set(0, Math.PI, 0); flayTo(L, 0);
+          L.H.visible = true; L.H.position.set(h[0], h[1] - 0.9 * (1 - w), h[2] + 0.35 * (1 - w)); L.H.rotation.set(HANG_TILT, Math.PI, 0); flayTo(L, 0);
           for (const sd of [1, -1]) armTo(K.arms[sd], toL(K, _p.set(h[0] + sd * 0.12, h[1] - 0.25 - 0.9 * (1 - w), h[2] + 0.1), _l), Q_WORK[sd], "flat", POLE_HOLD[sd]);
         } else if (s < OWN.parts1) {   // he flays it from the hocks down (Tamid 4:2 "היה מפשיט ויורד"), then tears it and takes out the parts
           putK(K, h[0], h[2] + 1.05, Math.PI, false, t);
-          L.H.visible = true; L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(0, Math.PI, 0);
+          L.H.visible = true; L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(HANG_TILT, Math.PI, 0);
           const fu = clamp((s - OWN.hang1) / (OWN.flay1 - OWN.hang1), 0, 1); flayTo(L, sm(fu));
           const yH = h[1] - 0.15 - fu * L.len * 0.95, wob = Math.sin(s * 7) * 0.06;
           for (const sd of [1, -1]) armTo(K.arms[sd], toL(K, _p.set(h[0] + sd * (0.16 + wob * sd), yH + (sd > 0 ? wob : -wob), h[2] + 0.22), _l), Q_WORK[sd], "flat", POLE_HOLD[sd]);
