@@ -435,5 +435,9 @@
         for (const [id, h, lb] of ONE) if (runs(id)) { DH.set(h, lb, true); return; }
       });
     }
+    // LECHEM_TEF_488 (the user, 8.12.2026 21:08: "בהדגמה של לחם הפנים וחילוף המשמרות, הכהנים עם תפילין, ובשבת אין לובשים תפילין"; his
+    // rule, 22.11.2026: none on Shabbat, a festival, its middle days, nor by night): the priests' tefillin hidden while this Sabbath's
+    // demonstration is shown (SH.tefOff - 55-payis.js hides the kit's; the people kit's tefOK). It was built without it
+    ctx2.animated.push(() => { const TO = SH.tefOff || (SH.tefOff = new Set()); if (LD.run || G.visible) TO.add("lechem"); else TO.delete("lechem"); });
     SH.lechemDemo = { start, stop, T, D, at: (t) => { build(); routes(); FLC.clear(); G.visible = true; hideTable(true); apply(t); }, done: () => { G.visible = false; hideTable(false); } };
   }

@@ -2053,6 +2053,43 @@
           }
         }
       }
+      // HAKHEL_488 (the user, 8.12.2026 19:35: "תעמיד על הגזוזטראות - ואם כך תוסיף נשים גם בהדגמת שמחת בית השואבה"): THE WOMEN on the north
+      // and the south balconies - "והתקינו שיהו נשים יושבות מלמעלה ואנשים מלמטה" (Sukkah 51b, 108:1323): a bench along the wall, a row sitting
+      // on it and a row standing before them at the railing, girls among them; in the people kit's "woman" (her dress to the feet, long sleeves,
+      // a kerchief over all her hair), as plain figures only (minLv 1), far from every eye of the demonstrations (the two priests' way and the
+      // dancers keep to the court's middle). Built when the planks are first shown (this demonstration, and Hakhel - 57-hakhel.js).
+      // MODEL CHOICES: their number, rows and colours. HAKHEL_EAST_488 (the user, 20:20, of Hakhel: "פה אין נשים"; 20:48: "תוסיף גם
+      // בגזוזתרה המזרחית" - in the rejoicing too): on the east balcony too (eastW); in the rejoicing the eye that follows the two priests
+      // to the east gate keeps 18 amot behind them there (OFF below), so that it stays 20 amot and more from them (the user's rule)
+      let womenB = false;
+      const eastW = new Group(); eastW.visible = false; plP.e.add(eastW);
+      const women = () => {
+        if (womenB) return;
+        womenB = true;
+        let PPw = null;
+        try { PPw = tm_people(ctx2); } catch (_) { return; }
+        const COLW = [0x2c3440, 0x3b2f2a, 0x2a2a2e, 0x34402f, 0x40342c, 0x463a4e, 0x30383a, 0x3e3a32];
+        let ci = 0;
+        for (const S of SPANS) {
+          const X = S.ax === "x", L = S.b - S.a, yaw = X ? (S.n > 0 ? 0 : Math.PI) : (S.n > 0 ? Math.PI / 2 : -Math.PI / 2), y = YB + 0.22, par = X ? plP[S.part] : eastW;
+          const P = (u, off) => (X ? [u, S.w + S.n * off] : [S.w + S.n * off, u]);   // (along the span, out from the wall)
+          const bench = new Mesh(X ? new BoxGeometry(L - 0.4, 0.9, 0.5) : new BoxGeometry(0.5, 0.9, L - 0.4), wood);
+          { const q = P((S.a + S.b) / 2, 0.4); bench.position.set(q[0], y + 0.45, q[1]); } bench.castShadow = true;
+          par.add(noP(bench));
+          const rows = [[], [], []], stand = [], girls = [];
+          let i = 0;
+          for (let u = S.a + 0.6; u < S.b - 0.5; u += 0.8, i++) {
+            rows[i % 3].push([...P(u, 0.42), yaw]);
+            if (i % 5 === 2) girls.push([...P(u + 0.4, 2.6), yaw]); else stand.push([...P(u + 0.4, 2.55), yaw]);
+          }
+          try {
+            for (let k = 0; k < 3; k++) if (rows[k].length) PPw.crowd(par, rows[k], { y: y + 0.9, s: 1.35, pose: "bench", seat: 0.9, fwd: 0.22, kind: "woman", robe: COLW[ci++ % COLW.length], name: "eznWomen", minLv: 1 });
+            const st = stand;
+            for (let k = 0; k < 3; k++) { const part = st.filter((_, j) => j % 3 === k); if (part.length) PPw.crowd(par, part, { y, s: 1.35, pose: "stand", kind: "woman", robe: COLW[ci++ % COLW.length], name: "eznWomen", minLv: 1 }); }
+            if (girls.length) PPw.crowd(par, girls, { y, s: 0.9, pose: "stand", kind: "woman", robe: COLW[ci++ % COLW.length], name: "eznWomen", minLv: 1 });
+          } catch (e) { console.warn("[women]", e && e.message); }
+        }
+      };
       // which spans stand: Josephus's gates in the middle of the north and the south walls cut those balconies; Rabbenu Shemaya's low
       // east wall (20-mount.js / 30-courts.js, the layer ewShemayaEzn) has no corbels; the planks only while the demonstration runs
       let demoOn = false, syncK = "";
@@ -2064,11 +2101,13 @@
         zizP.k.visible = !j; zizP.j.visible = j; zizP.e.visible = !lowE;
         plP.k.visible = !j; plP.j.visible = j; plP.e.visible = !lowE;
         plankG.visible = demoOn;
+        if (demoOn) women();
+        eastW.visible = demoOn;
       };
       sync();
       // HAKHEL_488: the planks for another demonstration of the festival (57-hakhel.js - Hakhel is in the festival's first day of the
       // intermediate days, when the balconies stand: "שהנשים רואות מלמעלן")
-      SH.eznGezuztra = { set(on) { demoOn = !!on; sync(); }, get on() { return demoOn; }, SPANS, YB, DEP };
+      SH.eznGezuztra = { set(on) { demoOn = !!on; syncK = ""; sync(); }, get on() { return demoOn; }, SPANS, YB, DEP };
       lbl("הזיזים — לגזוזטרא של שמחת בית השואבה (תפארת ישראל, סוכה ה, ב)", 161, YB + 4.2, WN + 3, 1.3, "eznZizim");
       // ---- the demonstration's group (built at its first start) ----
       const DG = grp("simchaShoeva", false);
@@ -2659,7 +2698,7 @@
         const FOL0 = TD - 0.05, FOL1 = TEND;   // to the end: the closing words are said by them at the gate (the wide closing view - from the wall's far side - hid them)
         for (let i = FLY.length - 1; i >= 0; i--) if (FLY[i][0] >= TD && FLY[i][0] < FOL1) FLY.splice(i, 1);   // the follow replaces them
         // [the clock, the eye's offset from the pair (x along the way east, up, z to the south)]
-        const OFF = [[TD, [12, 8, 8]], [TD + 19.9, [12, 8, 8]], [TD + 25.5, [2, 8, 12]], [TD + 30.5, [-10, 8, 9]], [TD + 40, [-10, 8, 9]], [TD + 47, [-20, 13, 13]]];   // high enough to see them over the people
+        const OFF = [[TD, [12, 8, 8]], [TD + 19.9, [12, 8, 8]], [TD + 25.5, [2, 8, 12]], [TD + 30.5, [-18, 8, 8]], [TD + 40, [-18, 8, 8]], [TD + 47, [-22, 13, 13]]];   // HAKHEL_EAST_488: at the gate 18 behind them (until now 10) - 20 amot and more from the women on the east balcony   // high enough to see them over the people
         const offAt = (t) => {
           if (t <= OFF[0][0]) return OFF[0][1];
           for (let i = 0; i + 1 < OFF.length; i++) if (t <= OFF[i + 1][0]) { const a = OFF[i], b = OFF[i + 1], u = ss(a[0], b[0], t); return a[1].map((v, q) => v + (b[1][q] - v) * u); }

@@ -240,6 +240,13 @@
       o.c = 0.88 + 0.12 * e;
     });
     const kippah = (ws, hs) => shade(at(rot(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, ws || 10, hs || 3, 0, TAU, 0, 0.99), -0.14), 0, 0.002, -0.004), 0.45);
+    // HAKHEL_488 (the user, 8.12.2026 17:57: "את הנשים תעשה מרחוק כך שלא יוצג ממש / כמובן שהנשים יהיו צנועות ממש"; 18:08: "לא, אל תעשה רדיד"):
+    // kind "woman" - the dress (the robe, to the feet) and its sleeves (the arms, to the wrists) in the crowd's colour, and a kerchief over all
+    // the hair: the crown down to the forehead, and round the ears and down the back of the neck; no beard. For the Hakhel's crowd only,
+    // seen from afar (57-hakhel.js keeps the eye away)
+    const kerchief = (ws, hs) => mergeGeometries([
+      shade(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, ws, hs, 0, TAU, 0, Math.PI * 0.41), 0, 0.004, -0.008), 0.72),
+      shade(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, ws, hs, Math.PI * 0.8, Math.PI * 1.4, Math.PI * 0.4, Math.PI * 0.43), 0, 0.004, -0.008), 0.68)]);
     const kippahBack = (ws, hs) => shade(at(rot(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, ws || 10, hs || 3, 0, TAU, 0, 0.9), -0.55), 0, 0.002, -0.006), 0.45);   // TEFILLIN_A2: the Levite's
     // ---------- the body: the robe's breadth and depth at each height of a standing man (the priest's table); a sitting man is
     // the table from OFF up, with the lap before it
@@ -438,13 +445,13 @@
         }
         return { bare: mergeGeometries(bare), shoe: mergeGeometries(shoe) };
       })();
-      cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kippah(14, 3)));
+      cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
       // nearest the eye (crowd: `close`). The beards as until now: the young a short one; the students none, their peyot; the others
       // three lengths (their ends where they were: face.js's length is from the chin)
       const F2 = (g) => headT(g.clone());
-      const beards = kind === "student" ? [["none", 0, 0]] : young ? [["short", 0, 2.0]] : [["full", 0.167, 1.1], ["full", 0.107, 3.3], ["full", 0.057, 5.2]];
+      const beards = kind === "student" || kind === "woman" ? [["none", 0, 0]] : young ? [["short", 0, 2.0]] : [["full", 0.167, 1.1], ["full", 0.107, 3.3], ["full", 0.057, 5.2]];
       const rgba = (q) => { const c = q.attributes.color, a = new Float32Array(c.count * 4); for (let i = 0; i < c.count; i++) { a[i * 4] = c.getX(i); a[i * 4 + 1] = c.getY(i); a[i * 4 + 2] = c.getZ(i); a[i * 4 + 3] = 1; } q.setAttribute("color", new Float32BufferAttribute(a, 4)); return q; };   // (face.js's hair has an alpha)
       const hairOf = (d) => beards.map(([b, len, w2]) => mergeGeometries([F2(FACE.hair({ d, len, w2, beard: b }))].concat(kind === "student" ? peyot().map((q) => rgba(headT(q))) : [])));
       let closeG = null;   // (the full face is made only when one of the crowd first comes near the eye)
@@ -471,7 +478,7 @@
         if (!noArms) ms.push(skinPart(at(sph(0.04, 0.017, 0.1, 4, 3), W[0] - sd * 0.02, W[1] - 0.02, W[2] + 0.1)));   // HAND_A2: as long as the near one
       }
       if (pose === "stand" && kind === "scribe") ms.push(shade(flatUV(at(rot(new BoxGeometry(0.21, 0.016, 0.27), -0.5), 0.01, 1.455, 0.37), 0.92, 0.86), 1));
-      mc.push(headT(kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kippah(10, 2)));
+      mc.push(headT(kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
       const avM = kind === "kohen" ? avnet(seated ? -OFF : 0, 16, 9) : null;   // AVNET_305
       {
         const k = new SphereGeometry(1, 10, 6), p = k.attributes.position;
@@ -483,7 +490,7 @@
       if (kind === "student") {
         mh.push(headT(shade(sph(HR[0] * HS, HR[1] * HS, HR[2] * HS, 8, 2, 0, TAU, 0, 0.8), 0.92)));
         for (const sd of [-1, 1]) mh.push(headT(shade(at(sph(0.015, 0.07, 0.018, 4, 3), sd * 0.123, -0.05, 0.05), 0.95)));
-      } else mh.push(headT(beard(young ? 0.05 : 0.2, 2.2, 8, 3)));
+      } else if (kind !== "woman") mh.push(headT(beard(young ? 0.05 : 0.2, 2.2, 8, 3)));
       const mid = { cloth: mergeGeometries(mc), skin: mergeGeometries(ms), hair: mergeGeometries(mh), avnet: avM };
       // from afar: the robe, the head and the kippah, plain
       const cR = robeCol == null ? new Color(0x26262c) : new Color(robeCol).multiplyScalar(0.9), cS = new Color(0xcfa07a), cK = robeCol == null ? new Color(0x121215) : new Color(robeCol).multiplyScalar(0.97), far = [];
@@ -496,7 +503,7 @@
         } else far.push(tint(at(sph(0.36, 0.12, 0.27, 6, 3), 0, 0.07, 0.17), cR));
       }
       far.push(tint(at(sph(HR[0], HR[1], HR[2], 6, 4), 0, HY, 0), cS));
-      far.push(tint(at(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, 6, 2, 0, TAU, 0, 0.92), 0, HY, -0.004), cK));
+      far.push(kind === "woman" ? tint(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, 6, 3, 0, TAU, 0, Math.PI * 0.62), 0, HY, -0.008), cR) : tint(at(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, 6, 2, 0, TAU, 0, 0.92), 0, HY, -0.004), cK));
       const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" ? tefG(HY) : null, feet };   // TEFILLIN_A2; FACE_E: head, close; FEET_484: feet
       if (mum && mum.warp) {   // MUMIN_W: every part of the figure moved alike - near, mid and far, and the full face when it is made
         const f = mum.warp;

@@ -171,6 +171,7 @@
       { name: "ark.js", build: buildArk },   // ARK_GATES_208 (58-ark.js): "דבקו שערים" - the ark brought into the devir
       { name: "parallels.js", build: buildParallels },   // PARALLELS_C (fix-c, 59-parallels.js): the counterparts of the Second Temple's places
       { name: "palace.js", build: buildPalace },
+      { name: "hakhel.js", build: buildHakhel },   // HAKHEL_488 (61-hakhel.js): the king's reading, in the outer court
       { name: "ui.js", build: buildUI },
       { name: "tour.js", build: buildTour }   // 1.0.1-H: the presentation (75-tour.js); after ui.js, it uses ctx.ui
 //@@end initModules

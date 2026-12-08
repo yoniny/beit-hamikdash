@@ -3572,7 +3572,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const placeList = [];
       const viewKeySet = new Set(ui_VIEWS.map((v) => v.key));
       // DEMOS_GROUP_300 (the user, 18.11.2026: "והייתי מוסיף קטגוריה נפרדת להדגמות"): the house's demonstrations together, in a group of
-      // their own at the head of the panel, "הדגמות" (ui_demosList, the house's own list). Each starts as its own button does - a place's
+      // their own, "הדגמות" (ui_demosList, the house's own list) - at the end of the subjects (MENU_ORDER_488; until 4.8.7 at the head). Each starts as its own button does - a place's
       // (the same item: its camera and its card) or the pill's on the model (its own flight; the card is the pill's tooltip) - and has
       // no slide of its own in the presentation (noTour: each already has its place there)
       try {
@@ -3609,7 +3609,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           delete it.noButton;
           D.push(it);
         }
-        if (D.length) PLACES.unshift(["הדגמות", D]);
+        if (D.length) PLACES.push(["הדגמות", D]);   // MENU_ORDER_488 (the user, 8.12.2026 20:18: "והדגמות בסוף") - after the subjects, before "שיטות ומחלוקות"
       } catch (_) {}
       for (const [gname, items] of PLACES) {
         const det = document.createElement("details");
