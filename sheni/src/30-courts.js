@@ -2108,6 +2108,7 @@
       roof.material = roof.material.clone();
       roof.material.transparent = true; roof.material.opacity = 0.38; roof.material.depthWrite = false;
       roof.castShadow = false;
+      roof.userData.walkThin = true;   // MESIBAH_WALK_488: walk mode stands on it all the same (90-entry.js ent_solids) - up the mesibah onto the roof
       lbl("בית הטבילה שעל הגג — לכהן גדול ביום הכיפורים", tx, ry + 4.4, tz, 1.2);
       lbl("מולחין עורות קדשים", cx, y + 8.2, cz, 1.3);
     };
@@ -3992,10 +3993,13 @@
       // meeting (x 76.5, z 52) - from the Madichin's door (3 amot south of its first step) to the Parvah's roof (its landing runs on south to the
       // roof's north-west corner)
       const SX = 76.5, SZ = 52, PER = 12, Y0 = LV.KOH, YT = 30.7, N = 43, RISE = (YT - Y0) / N, A0 = Math.PI;   // SOUTH_ROW_N4: between the two rooms, the first step west (to the Madichin's door), the last east (to the Parvah's roof)
+      // MESIBAH_WALK_488: the railing's last posts, which stood up through the landing, are left off (the landing to the Parvah's roof, 54.4 -
+      // the roof, half-clear, from 54.3: F_PARVAH)
+      const LAND_Z1 = 54.4, LAND_X0 = SX + 1.0, onLand = (x, z) => x > LAND_X0 - 0.1 && z > SZ - 1.15 && z < LAND_Z1;
       const stairG = new Group();   // 1.9.2: the steps, the posts and the handrail - instanced at the end (93 pieces -> 4 draws)
       ctx2.shared.mesibahFoot = { x0: SX - 2.75, x1: SX + 4.25, z0: SZ - 2.75, z1: 55 };
       // MESIBAH_WALK_488: walk mode goes up and down it along its steps (shared/90-entry.js ent_walkSpiral) - the steps' middle at 1.45, a stair's pace
-      ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([{ x: SX, z: SZ, y0: Y0, y1: YT, r1: 2.75, rm: 1.45, v: 3.2 }]);   // SOUTH_SMALL_430: the stair and its landing, before the Madichin and the Parvah (57-add208.js: the exedras stop at it)
+      ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([{ x: SX, z: SZ, y0: Y0, y1: YT, r1: 2.75, rm: 1.45, v: 3.2, out: [SX + 2.6, LAND_Z1 + 0.5] }]);   // out: up at its top, on along the landing to the roof   // SOUTH_SMALL_430: the stair and its landing, before the Madichin and the Parvah (57-add208.js: the exedras stop at it)
       g.add(stairG);
       H2.cyl(g, 0.45, 0.45, YT - Y0 + 0.7, M2.stoneSmooth, SX, Y0, SZ, 12);
       for (let i = 0; i < N; i++) {
@@ -4004,19 +4008,22 @@
         st.geometry.translate(1.45, 0, 0);
         st.rotation.y = a;
       }
-      H2.box(g, 3.2, 0.7, 54.4 - (SZ - 1.1), M2.stoneSmooth, SX + 2.6, YT - 0.7, (SZ - 1.1 + 54.4) / 2);   // the landing to the Parvah's roof (SOUTH_SMALL_430: on to its north edge, 54.3)
+      H2.box(g, 3.2, 0.7, LAND_Z1 - (SZ - 1.1), M2.stoneSmooth, SX + 2.6, YT - 0.7, (SZ - 1.1 + LAND_Z1) / 2);   // the landing to the Parvah's roof (SOUTH_SMALL_430: on to its north edge, 54.3)
       // 1.9.1 (the user: "את המדרגות בלשכת הפרוה, כדאי לעשות עם מעקה וכדו, הם נראות ממש מפחיד"): a railing on the stair's outer edge -
       // a post on every step and a handrail from post to post (cedar; height 1.1 - model choice), and two posts on the landing
       {
         const RR = 2.55, RH = 1.1, rail = M2.cedar, tops = [];
         for (let i = 0; i < N; i++) {
           const a = A0 + i * Math.PI * 2 / PER, x = SX + Math.cos(a) * RR, z = SZ - Math.sin(a) * RR, y = Y0 + (i + 1) * RISE;
+          if (onLand(x, z)) { tops.push(null); continue; }   // MESIBAH_WALK_488
           H2.box(stairG, 0.12, RH, 0.12, rail, x, y, z);
           tops.push(new Vector3(x, y + RH, z));
         }
         const up = new Vector3(0, 1, 0);
         for (let i = 0; i + 1 < tops.length; i++) {
-          const a = tops[i], b = tops[i + 1], len = a.distanceTo(b);
+          const a = tops[i], b = tops[i + 1];
+          if (!a || !b) continue;
+          const len = a.distanceTo(b);
           const seg = new Mesh(new CylinderGeometry(0.07, 0.07, len, 6), rail);
           seg.position.copy(a).add(b).multiplyScalar(0.5);
           seg.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize());
@@ -4024,7 +4031,7 @@
           stairG.add(seg);
         }
         H2.box(g, 3.2, 0.12, 0.12, rail, SX + 2.6, YT + RH - 0.06, SZ - 1.05);   // SOUTH_SMALL_430: the landing's rails - north and east (it runs on south to the roof)
-        H2.box(g, 0.12, 0.12, 54.4 - (SZ - 1.1), rail, SX + 4.14, YT + RH - 0.06, (SZ - 1.1 + 54.4) / 2);
+        H2.box(g, 0.12, 0.12, LAND_Z1 - (SZ - 1.1), rail, SX + 4.14, YT + RH - 0.06, (SZ - 1.1 + LAND_Z1) / 2);
         H2.instancify(stairG);   // 1.9.2
       }
       lbl("מסיבה לגג בית הפרוה", SX, YT + 3, SZ - 1, 1.3);

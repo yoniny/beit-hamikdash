@@ -361,6 +361,7 @@
         if (o.isMesh && !o.userData.noPick && !(o.geometry && o.geometry.type === "BoxGeometry" && o.scale.x > 1000)) {
           const m = Array.isArray(o.material) ? o.material[0] : o.material;
           const thin = !!(m && m.transparent && m.opacity < 0.5);
+          if (thin && o.userData.walkThin && !off && m.visible !== false) floor.push(o);   // MESIBAH_WALK_488: a half-clear floor that is walked on (the Parvah's roof) - the walk's floor only
           if (m && m.visible !== false && (!thin || o.userData.fade)) {
             roof.push(o);
             // 1.0.2 (fix): a wall that the fade loop shows see-through is no wall for the camera's move (as in 1.0.1: one zooms through a faded
@@ -759,8 +760,26 @@
     if (!L || !L.length) return NaN;
     let out = NaN;
     for (const S of L) {
-      if (!S.cS) { const w = ctx.shared.warpP, c = typeof w === "function" ? w([S.x, S.y0, S.z]) : [S.x, S.y0, S.z]; S.cS = [c[0], c[2]]; }   // (the house moved its walls after it was built)
+      if (!S.cS) {   // (the house moved its walls after it was built)
+        const w = ctx.shared.warpP, wp = (p) => (typeof w === "function" ? w(p) : p), c = wp([S.x, S.y0, S.z]);
+        S.cS = [c[0], c[2]];
+        if (S.out) { const o = wp([S.out[0], S.y1, S.out[1]]); S.oS = [o[0], o[2]]; }
+      }
       const rx = x - S.cS[0], rz = z - S.cS[1], r = Math.hypot(rx, rz);
+      // MESIBAH_WALK_488 (its check: up at the top he walked on along the stair's turn, off the landing's edge, and fell): come up onto its
+      // top, he is turned to its landing and walked along it (S.out) - until he is there, steps off it, or turns back
+      if (S.oS && (S.top || (S.dir === 1 && fy > S.y1 - 0.1 && r <= S.r1))) {
+        const ex = S.oS[0] - x, ez = S.oS[1] - z, el = Math.hypot(ex, ez), dl = Math.hypot(d.x, d.z);
+        S.dir = 0;
+        if (el > 0.35 && dl > 1e-9 && fy > S.y1 - 0.5 && (d.x * ex + d.z * ez) / (dl * el) > -0.7) {
+          S.top = true;
+          d.set((ex / el) * dl, 0, (ez / el) * dl);
+          out = Math.atan2(ex, ez);
+          break;
+        }
+        S.top = false;
+        continue;
+      }
       if (r > S.r1 || !(fy >= S.y0 + 0.2) || fy > S.y1 - 0.1) { S.dir = 0; continue; }
       if (!S.dir) S.dir = fy < (S.y0 + S.y1) / 2 ? 1 : -1;
       const a = Math.atan2(-rz, rx), tx = -Math.sin(a), tz = -Math.cos(a);   // a step at angle a points (cos a, -sin a); up the stair is (tx, tz)
@@ -1678,7 +1697,7 @@
         d.multiplyScalar(want / L);
         const hd = ent_walkSpiral(W.x, W.z, W.fy, d, dt * 1000);   // MESIBAH_WALK_488: on a winding stair, along it
         moved = ent_walkerMove(d);
-        if (Number.isFinite(hd)) { let dy = hd - W.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; W.yaw += dy * (1 - Math.exp(-dt * 1000 / 160)); }
+        if (Number.isFinite(hd) && Number.isFinite(W.yaw)) { const dy = Math.atan2(Math.sin(hd - W.yaw), Math.cos(hd - W.yaw)); W.yaw += dy * (1 - Math.exp(-dt * 1000 / 160)); }
         if (moved < want * 0.2) {   // held against a face
           W.pushT = (W.pushT || 0) + dt * 1000;
           if (W.pushT >= 330 && (ent_walkerClimb(ux, uz) || ent_walkerHop(ux, uz))) { W.pushT = 0; moved = 0.45; }   // WALK_HOP_212: no ledge to climb - a small object is hopped over
