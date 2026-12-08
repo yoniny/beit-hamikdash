@@ -2922,17 +2922,20 @@
       // neither closed nor folded while the demonstration ran, and a press there changed its speed): an explanation card at the left
       // (#tm-xcard) - the row starts at the card's right when it fits before the panel (or the window's edge); where it does not, the card
       // goes below the row (70-ui.js placeXCard)
-      let left = r.left + 8;
+      // BAR_MIDDLE_487 (the user, 8.12.2026 07:27, a picture of this row at the left: "למה זה בשמאל ולא מתחת לסרגל (באמצע)"): the row stands
+      // in the middle, under the top bar's middle - between the card (when it is open at the left) and the panel; until now at the left
+      const w = el.offsetWidth || 220;
+      const pn = document.getElementById("tm-panel"), pr = pn && pn.style.display !== "none" ? pn.getBoundingClientRect() : null;
+      let x0 = r.left + 8, x1 = (pr && pr.width > 0 && pr.left > r.left + w ? pr.left : r.right) - 8;
       const xc = document.getElementById("tm-xcard");
       if (xc && xc.style.display !== "none") {
-        const q = xc.getBoundingClientRect(), w = el.offsetWidth || 220;
-        if (q.width > 0 && q.left < left + w && q.top < r.bottom + 4 + h) {
-          const pn = document.getElementById("tm-panel"), pr = pn && pn.style.display !== "none" ? pn.getBoundingClientRect() : null;
-          const room = (pr && pr.width > 0 && pr.left > q.right ? pr.left : window.innerWidth) - 8;
-          if (q.right + 8 + w <= room) left = q.right + 8;
+        const q = xc.getBoundingClientRect();
+        if (q.width > 0 && q.top < r.bottom + 4 + h && q.right > x0) {
+          if (q.right + 8 + w <= x1) x0 = q.right + 8;
           else if (fnc(ctx.shared.xcardPlace)) ctx.shared.xcardPlace();
         }
       }
+      const left = Math.max(x0, Math.min(x1 - w, r.left + (r.width - w) / 2));
       el.style.left = Math.round(left) + "px"; el.style.top = Math.round(r.bottom + 4) + "px"; el.style.bottom = "auto";
       rowAt("row");
       return true;

@@ -3994,7 +3994,50 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const fig = (kind, robe, s2, name, tone) => { const G = new Group(), L = new Group(); G.add(L); BG.add(G); PP.crowd(L, [[0, 0, 0]], { y: 0, s: s2 || 1.4, pose: "stand", kind, robe, tone: () => tone || 1, exact: true, avnet: kind === "kohen" ? undefined : false, name }); G.visible = false; return { G, L }; };
         const wick = new MeshStandardMaterial({ color: 0x9c7440, roughness: 0.9 });
         const basketG = new LatheGeometry([[0.001, 0], [0.22, 0], [0.3, 0.12], [0.34, 0.3], [0.36, 0.34], [0.33, 0.34], [0.3, 0.13], [0.2, 0.03], [0.001, 0.03]].map(([r, y]) => new Vector2(r, y)), 18);
-        const fruitM = [0x5a2a6a, 0xa8202c, 0x6b8a2a, 0xc98a2a, 0x3a1a4a].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.55 }));
+        // BIK_FRUIT_487 (the user, 8.12.2026 07:26: "את הפירות של הביכורים אני רוצה אמיתיים!"; 414 ב - the fruits only, no ears of grain):
+        // the fruits in their own shapes and sizes (until now coloured balls) - clusters of grapes, figs, pomegranates with their crown,
+        // olives, dates ("תאנה שבכרה, אשכול שבכר, רמון שבכר", Bikkurim 3:1; of the seven kinds, 1:3). Each one geometry, its parts coloured
+        // by vertex (one material); the kinds, the counts and the places in the basket - model choices
+        const fruitMat = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5 });
+        const _tc = new Color();
+        const tint = (g, c, v) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), P = g.attributes.position;   // v(y) -> a colour by height, or one colour
+          for (let i = 0; i < n; i++) { _tc.set(typeof v === "function" ? v(P.getY(i)) : c); a[i * 3] = _tc.r; a[i * 3 + 1] = _tc.g; a[i * 3 + 2] = _tc.b; }
+          g.setAttribute("color", new Float32BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute("uv"); return g; };
+        const mix = (c0, c1, u) => new Color(c0).lerp(new Color(c1), Math.max(0, Math.min(1, u))).getHex();
+        const FK = {
+          // a pomegranate: a round, slightly flat body, the crown on its top (a short neck and six points)
+          pom: (r, c) => { const P = [tint(new SphereGeometry(r, 16, 12).scale(1, 0.9, 1), 0, (y) => mix(c, 0x6e1218, (r * 0.9 - y) / (1.8 * r) * 0.6))];
+            P.push(tint(new CylinderGeometry(r * 0.26, r * 0.3, r * 0.3, 10).translate(0, r * 0.98, 0), 0x7a2a22));
+            for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; P.push(tint(new ConeGeometry(r * 0.1, r * 0.34, 5).translate(0, r * 0.17, 0).rotateZ(0.5).rotateY(a).translate(Math.cos(a) * r * 0.2, r * 1.1, -Math.sin(a) * r * 0.2), 0x6a241c)); }
+            return mergeGeometries(P); },
+          // a fig: round below, narrowing to its neck and stalk; purple below, greener at the neck
+          fig: (s, c0, c1) => { const pr = [[0.001, 0], [0.5, 0.04], [0.85, 0.16], [1, 0.36], [0.92, 0.55], [0.62, 0.74], [0.34, 0.88], [0.2, 0.97], [0.001, 1]].map(([x, y]) => new Vector2(x * 0.046 * s, y * 0.1 * s));
+            return mergeGeometries([tint(new LatheGeometry(pr, 12), 0, (y) => mix(c0, c1, y / (0.1 * s) * 1.2 - 0.3)), tint(new CylinderGeometry(0.004 * s, 0.006 * s, 0.022 * s, 5).translate(0, 0.108 * s, 0), 0x6b5a32)]); },
+          // a cluster of grapes: berries in rings, wide at the stalk and narrowing to a point; the stalk on top (it lies along its own -y)
+          grapes: (br, rows, c, seed) => { let q2 = seed; const r2 = () => (q2 = (q2 * 1664525 + 1013904223) >>> 0) / 4294967296; const P = [];
+            for (let j = 0; j < rows; j++) { const ring = Math.max(1, Math.round((rows - j) * 1.15)), R0 = br * 1.15 * (rows - j) / 2.2, y = -j * br * 1.55;
+              for (let k = 0; k < ring; k++) { const a = k / ring * Math.PI * 2 + j * 0.7, cc = mix(c, 0xffffff, r2() * 0.12 - 0.02);
+                P.push(tint(new SphereGeometry(br * (0.9 + r2() * 0.2), 8, 6).scale(1, 1.12, 1).translate(Math.cos(a) * R0, y, Math.sin(a) * R0), cc)); } }
+            P.push(tint(new CylinderGeometry(br * 0.18, br * 0.25, br * 3, 5).translate(0, br * 2, 0), 0x5e4a2a));
+            return mergeGeometries(P); },
+          // an olive: a small oval
+          olive: (c) => tint(new SphereGeometry(0.019, 8, 6).scale(1, 1.38, 1), c),
+          // a date: longer, amber-brown, glossy
+          date: (c) => tint(new SphereGeometry(0.021, 8, 6).scale(1, 2.0, 1), c)
+        };
+        const fruitG = {
+          pom: [FK.pom(0.085, 0xb3262c), FK.pom(0.078, 0xa21f2b), FK.pom(0.09, 0xc0392b)],
+          fig: [FK.fig(1, 0x4a2147, 0x7c6a3e), FK.fig(1.1, 0x5a2a52, 0x8a7a44), FK.fig(0.95, 0x6c7a34, 0x9aa858)],
+          grapes: [FK.grapes(0.019, 7, 0x3a1c48, 11), FK.grapes(0.018, 6, 0x4a2156, 23), FK.grapes(0.019, 7, 0x9fae4c, 37)],
+          olive: [FK.olive(0x4f5a26), FK.olive(0x2e2633), FK.olive(0x6a6a2c)],
+          date: [FK.date(0x8a4a1c), FK.date(0x7a3a16), FK.date(0x9c5a22)]
+        };
+        // their places on the heap (x, y, z in the basket; rx, rz - how it lies); a dark heap under them fills the basket below its rim
+        const FRUIT_AT = [["pom", 0, -0.08, 0.37, -0.1, 0.2, 0.1], ["pom", 1, 0.13, 0.36, 0.05, -0.15, 0.3], ["pom", 2, -0.12, 0.355, 0.15, 0.1, -0.25],
+          ["grapes", 0, 0.06, 0.39, -0.14, 1.45, 0.4], ["grapes", 1, -0.17, 0.37, -0.04, 1.5, -0.9], ["grapes", 2, 0.02, 0.385, 0.16, 1.4, 2.2],
+          ["fig", 0, 0.16, 0.34, -0.12, 0.3, 0.2], ["fig", 1, -0.03, 0.385, 0.03, -0.2, 0.1], ["fig", 2, 0.2, 0.33, 0.12, 0.25, -0.4], ["fig", 0, -0.21, 0.33, 0.12, -0.3, 0.3], ["fig", 1, 0.08, 0.36, 0.22, 0.4, 0.2]];
+        const SMALL_AT = [["olive", 0.1, 0.395, -0.02, 7], ["olive", -0.06, 0.39, -0.2, 6], ["date", -0.2, 0.355, -0.16, 6], ["date", 0.22, 0.34, -0.02, 5]];
+        const heapG = new SphereGeometry(0.3, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.22, 1).translate(0, 0.3, 0), heapM = new MeshStandardMaterial({ color: 0x3a2a26, roughness: 0.8 });
         const doveM = new MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.7 });
         let q = 3333; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
         // BIK_PLUS_487 (378 ג, ו; 398 "ברור שא׳"): the first fruits a group of their own (FR - the rich man's are taken out of his kalat); the
@@ -4002,13 +4045,17 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // הסלים ממש, שלא יטנפום"; until now they sat on its top), each by a cord from the rim, at the basket's back (-z: away from his face);
         // the decoration round its outside (DC - 3:3 "ועטרו את בכוריהם", 3:9; under the rim, clear of the hands that hold it there); its
         // walls (silver, gold or peeled willow - 3:8)
-        const decoG = [new SphereGeometry(0.042, 8, 6), new SphereGeometry(0.05, 8, 6).scale(1, 1.25, 1), new SphereGeometry(0.058, 10, 8)];
-        const decoM = [0x4b2160, 0x6f7f34, 0xa3262f].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.55 }));
+        const decoG = [FK.grapes(0.014, 4, 0x4b2160, 51), FK.fig(0.8, 0x6f7f34, 0x93a052), FK.pom(0.05, 0xa3262f)];   // BIK_FRUIT_487: in their shapes too
+        const decoM = [fruitMat, fruitMat, fruitMat];
         const cordM = new MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.9 });
         const basket = (doves) => {
           const B = new Group(); const bm = new Mesh(basketG, wick); bm.castShadow = true; B.add(bm);
           const FR = new Group(); FR.name = "bikFruits"; B.add(FR);
-          for (let i = 0; i < 16; i++) { const a = rr() * 6.28, r = rr() * 0.24, f = new Mesh(new SphereGeometry(0.05 + rr() * 0.04, 8, 6), fruitM[i % fruitM.length]); f.position.set(Math.cos(a) * r, 0.33 + rr() * 0.07, Math.sin(a) * r); FR.add(f); }
+          { const hp = new Mesh(heapG, heapM); FR.add(hp);
+            const ry = rr() * 6.28;   // (each basket its heap turned another way)
+            for (const [k, v, x, y, z, rx, rz] of FRUIT_AT) { const f = new Mesh(fruitG[k][v], fruitMat); f.position.set(x, y, z); f.rotation.set(rx, rr() * 6.28, rz); f.castShadow = true; FR.add(f); }
+            for (const [k, x, y, z, n] of SMALL_AT) for (let i = 0; i < n; i++) { const a = rr() * 6.28, d = rr() * 0.045, f = new Mesh(fruitG[k][i % 3], fruitMat); f.position.set(x + Math.cos(a) * d, y + rr() * 0.012, z + Math.sin(a) * d); f.rotation.set(1.3 + rr() * 0.5, rr() * 6.28, rr() * 0.6); FR.add(f); }
+            FR.rotation.y = ry; }
           let lip; { lip = new Mesh(new TorusGeometry(LIP.R, LIP.r, 10, 48).rotateX(Math.PI / 2).translate(0, LIP.y, 0), wick); lip.castShadow = true; B.add(lip); }   // HANDS_K: the rolled rim ("ואוחזו בשפתותיו")
           const DV = new Group(); DV.name = "bikDoves"; B.add(DV);
           if (doves) for (const sx of [-0.11, 0.11]) {
@@ -4320,7 +4367,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               [T.ezn1 - 2, [g + 18, 26, 102], [g + 5, 12, 75]], [T.ezn1, [g + 14, 24, 96], [g + 2, 14, 72]], [T.steps1, [g + 12, 24, 92], [g + 1.3, 15, 68]], [T.nik, [x0 - 25, 46, 106], [x0, 17, 63]],
               [T.nik + 2.6, [bx(0.3) - 8, 46, 104], [bx(0.3), 17, 61]], [T.nik + 5.2, [bx(0.62) - 8, 46, 104], [bx(0.62), 17, 60]]].concat((() => {   // BIK_PLUS_487: then to where the doves are taken (378 ד)
                 const W2 = wayNow(T.dove), q = W2 ? at2(W2[0], clamp2((T.dove - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [38.3, 45, Math.PI], y = hAt(q[0], q[1], 30);
-                const E = [q[0] + 7.5, y + 6.2, q[1] + 8.5], L = [q[0] + 0.6, y + 2.3, q[1] - 0.5];
+                const E = [q[0] + 4.2, y + 3.6, q[1] + 4.8], L = [q[0] + 0.2, y + 2.1, q[1] + 0.3];   // (nearer: the doves were too small to see)
                 return [[T.dove - 0.5, E, L], [T.dove + 1.7, E, L]]; })()); })(),
           [T.corner - 0.5, SO[0], SO[1]],   // BIK_PLUS_487: from the south, clear of the laver's machine (until now from the south-west, through it)
           // HANDS_K: the waving from his left side, at the hands' height - the four hands under the basket, the two men whole to the waist
@@ -4329,7 +4376,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             const E = [bx - lx * 3.7, y0 + 2.4, bz - lz * 3.7], Lk = [bx, y0 + 2.05, bz];
             return [[T.wave0 - 0.2, E, Lk], [T.wave1 + 0.4, E, Lk], [T.put, SO[0], SO[1]]]; })()
             : [[T.wave0 + 0.6, SO[0], SO[1]], [T.put, SO[0], SO[1]]]),
-          [T.bow1, SO[0], SO[1]], [T.exit0 - 0.2, SO[0], SO[1]], [T.end, [C[0] + 1, 24, C[1] + 13], [C[0], 17, C[1] + 8]]
+          [T.bow1, SO[0], SO[1]], [T.exit0 - 0.2, SO[0], SO[1]], [T.end, [C[0] - 0.4, 24.5, C[1] + 8.4], [C[0] - 0.2, 17.2, C[1] + 0.5]]   /* (higher; the laver stands just south of SO) */
         ]; };
       const caps = () => [
         [0, "״והשור הולך לפניהם, וקרניו מצופות זהב, ועטרת של זית בראשו״ (ביכורים ג, ג); ״החליל מכה לפניהם עד שמגיעין להר הבית״ (ג, ד) — עולים בכבש שלפני שער חולדה"],
