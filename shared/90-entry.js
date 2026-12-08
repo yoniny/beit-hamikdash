@@ -2796,7 +2796,7 @@
     const tourOn = () => { const T = ctx.shared.tour; try { const s = T && fnc(T.state) ? T.state() : null; return !!(s && s.running); } catch (_) { return false; } };
     const live = () => ctx.shared.demoStops.filter((d) => { try { return fnc(d.pause) && d.running(); } catch (_) { return false; } });
     const isPaused = (d) => { try { return fnc(d.paused) && !!d.paused(); } catch (_) { return false; } };
-    let el = null, bP = null, bR = null, bS = null, bBk = null, bFw = null, bSl = null, bFa = null, lR = null, lH = null, shown = false;
+    let el = null, bP = null, bR = null, bS = null, bBk = null, bFw = null, bSl = null, bFa = null, lR = null, lH = null, lP = null, shown = false;
     const RATES = [0.5, 0.75, 1, 1.5, 2, 3], E = { v: 0, last: 0 };   // DEMO_BAR_N1: the speeds; E - the time a demonstration with no walk has run (the clock's ms), to keep "אחורה" from going before its start
     const press = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); try { fn(); } catch (_) {} paint(); };
     const mk = (txt, title, fn) => {
@@ -2842,6 +2842,12 @@
       row1.insertBefore(lH, row1.firstChild);
       row2.appendChild(bBk); row2.appendChild(bFw); row2.appendChild(bSl); row2.appendChild(lR); row2.appendChild(bFa);
       el.appendChild(row1); el.appendChild(row2);
+      // DEMO_PROGRESS_487 (the user's 341: "פס התקדמות"): a thin line along the bar's foot - how much of the demonstration has gone (its walk:
+      // ctx.shared.walk.frac); none for a demonstration with no walk
+      lP = document.createElement("div");
+      Object.assign(lP.style, { position: "absolute", right: "0", bottom: "0", height: "0.16rem", width: "0", borderRadius: "0.1rem", background: "#c9a84c", pointerEvents: "none", display: "none" });
+      lP.setAttribute("aria-hidden", "true");
+      el.appendChild(lP);   // (the bar is fixed always - docked or not: the line lies along its own foot)
       for (const b of [bR, bS, bBk, bFw, bSl, bFa]) if (b) b.setAttribute("data-full", b.textContent);
       el.style.zIndex = "60";   // BAR_TOP_420: over the top bar
       document.body.appendChild(el);
@@ -3026,6 +3032,13 @@
       bP.title = any ? "השהיית ההדגמה. אפשר להסתובב ולהסתכל, ואחר כך להמשיך מאותו רגע." : "ממשיך את ההדגמה מהרגע שבו נעצרה.";
       const rs = L.some((d) => fnc(d.restart));
       bR.style.display = rs ? "" : "none";
+      {   // DEMO_PROGRESS_487
+        const W = ctx.shared.walk, f = W && W.on && fnc(W.frac) ? W.frac() : -1;
+        const pw = f >= 0 ? (f * 100).toFixed(1) + "%" : "";
+        if (lP.style.width !== pw) lP.style.width = pw || "0";
+        lP.style.display = f >= 0 ? "" : "none";
+        el.title = f >= 0 ? "ההדגמה — " + Math.round(f * 100) + "% עברו" : "";
+      }
       {   // DEMO_HOUR_487
         const DH = ctx.shared.demoHour, c = DH && DH.cur;
         const txt = c ? "🕐 " + DH.hm(c.h) : "";

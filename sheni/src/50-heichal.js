@@ -1769,6 +1769,12 @@
           for (const x of T) if (x < t - 1.5) pv = x;
           return (pv - t) * 1000 * SLOW;
         },
+        // DEMO_PROGRESS_487 (the user's 341: a progress bar): how much of the walk has gone, 0..1 (the lead-in is its start); -1 with no walk
+        frac() {
+          if (!S) return -1;
+          const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW, end = S.keys[S.keys.length - 1][0];
+          return end > 0 ? Math.max(0, Math.min(1, t / end)) : 0;
+        },
         // the walk's written second now, from its own start (after the lead-in)
         now() { if (!S) return -1; const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW; return (S.soft ? pw(S.soft.ts, S.soft.src, t) : t) - LEAD; },   // DEMO_PAUSE_207: stands while paused
         stop,
