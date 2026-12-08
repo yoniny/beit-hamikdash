@@ -807,7 +807,7 @@
     // asked of the model itself (SH.floorY - a downward ray on the floors, from a little over the nominal level), and the nominal level is
     // only the fallback
     const groundAt = (x, z, nominal) => {
-      let y = typeof SH.floorY === "function" ? SH.floorY(x, nominal + 1.5, z) : -Infinity;
+      let y = typeof SH.floorYH === "function" ? SH.floorYH(x, nominal + 1.5, z) : typeof SH.floorY === "function" ? SH.floorY(x, nominal + 1.5, z) : -Infinity;   // WARP_FLOOR_487: as shown
       if (!isFinite(y) || Math.abs(y - nominal) > 3) y = nominal;
       return y;
     };

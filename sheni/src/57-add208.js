@@ -75,7 +75,7 @@
         return best ? best.point.clone() : fallback;
       }
     };
-    const groundAt = (x, z, from, fallback) => { const p = castFrom([x, from, z], [0, -1, 0], null); return p ? p.y : fallback; };
+    const groundAt = (x, z, from, fallback) => { const q = typeof WARP !== "undefined" && WARP.h ? WARP.h(x, z) : [x, z], p = castFrom([q[0], from, q[1]], [0, -1, 0], null); return p ? p.y : fallback; };   // WARP_FLOOR_487: where (x, z) is shown
     SH.__add208QA = { groundAt, castFrom };   // for the checks
 
     // ---------- 1+2. HELENE'S CHANDELIER AND TABLET (Yoma 3:10) ----------
@@ -849,7 +849,7 @@
       const fnc = (f) => typeof f === "function";
       const smooth = (u) => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
       const altDz = () => { const AP = SH.altarPlace; return AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; };
-      const groundY = (x, z, from) => { const y = fnc(SH.floorY) ? SH.floorY(x, from == null ? 40 : from, z) : -Infinity; return isFinite(y) ? y : -28; };
+      const groundY = (x, z, from) => { const y = fnc(SH.floorYH) ? SH.floorYH(x, from == null ? 40 : from, z) : fnc(SH.floorY) ? SH.floorY(x, from == null ? 40 : from, z) : -Infinity; return isFinite(y) ? y : -28; };   // WARP_FLOOR_487: as shown
       // ---- always: the pool, its stream and the path (built when the terrain is there: on the first frame)
       const SG = new Group();
       SG.name = "shiloach";
@@ -1370,7 +1370,8 @@
         out.sort((p, q) => p.i - q.i);
         return out.map((e) => e.o);
       };
-      const rayFloor = (x, z, from) => {   // the first solid under (x, from, z) near the courts (the solids' list built once)
+      const rayFloor = (x0, z0, from) => {   // the first solid under (x, from, z) near the courts (the solids' list built once)
+        const q0 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x0, z0) : [x0, z0], x = q0[0], z = q0[1];   // WARP_FLOOR_487: where the point is shown
         if (!RS.list) {
           RS.list = [];
           ctx2.root.updateMatrixWorld(true);
@@ -1395,7 +1396,7 @@
           let ok = true; for (let q = h.object; q; q = q.parent) if (q.visible === false) { ok = false; break; }
           if (ok) return h.point.y;
         }
-        const g = groundY(x, z, from);
+        const g = groundY(x0, z0, from);
         return isFinite(g) ? g : 0;
       };
       // the spring's rocks and its pool's bank are a floor too (its builder marks them noPick; its plants and its water are not)
@@ -2656,7 +2657,8 @@
           if (!p) return null;
           const o = offAt(t), ex = p[0] + o[0], ez = p[2] + o[2];
           const ey = Math.max(p[1] + o[1], stepY(ex, ez, ridSteps()) + 2.2);
-          return [[ex, ey, ez], [p[0] + o[0] * 0.12, p[1] + 1.8, p[2]]];
+          const wq = fnc(SH.warpP) ? SH.warpP : (a) => a;   // WARP_FLOOR_487: the pair's numbers are the house's - the eye where they are shown
+          return [wq([ex, ey, ez]), wq([p[0] + o[0] * 0.12, p[1] + 1.8, p[2]])];
         };
         if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
           const now = performance.now(), dt = Math.min(0.25, Math.max(0, (now - (F.lt || now)) / 1000));
@@ -2872,7 +2874,7 @@
           const a = P1[i], b = P1[(i + 1) % P1.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3));
           for (let k = 0; k < n; k++) {
             const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n;
-            let y = F; try { const f = typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}   // (on the steps, and up onto a row of the benches where the way crosses one - "דמסגי אאיצטבי")
+            let y = F; try { const f = typeof SH.floorYH === "function" ? SH.floorYH(x, F + 3.2, z + dz) : typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}   // (on the steps, and up onto a row of the benches where the way crosses one - "דמסגי אאיצטבי")
             P.push([x, z, y]);
           }
         }
@@ -3426,7 +3428,12 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const T0R = (() => { const o = Object.assign({}, T0), sh = SH.chelSteps && SH.chelSteps.mode === "around" ? 0 : 7, P = mountP(); let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
         const mt = Math.max(0, Math.round((L / MOUNT_V - (T0.ezn0 - T0.take - 0.2)) * 10) / 10);
         o.ezn0 += mt; for (const k of ["ezn1", "steps1", "nik", "walk0", "corner", "read0"]) o[k] += sh + mt; return o; });
-      const mkT = (r) => { const T0 = T0R(), C = T0.corner; return Object.assign({}, T0, r === "rj" ? { wave0: C + 2.4, wave1: C + 7.2, put: C + 9.2, bow0: C + 9.8, bow1: C + 11.2, end: C + 13.6 } : { wave0: C + 4.0, wave1: C + 8.8, put: C + 10.0, bow0: C + 10.6, bow1: C + 12.0, end: C + 14.4 }); };
+      // BIK_PLUS_487 (the user, 8.12.2026 06:12: "378. להוסיף הכל" - the seven additions of 378): after the bow, the end of Bikkurim 3:8 - the
+      // priest takes the poor man's basket with its fruits, or the rich man's fruits out of his kalat, and the kalat goes back to him (the
+      // Bartenura: "סלי עניים נתנים לכהנים, וקלתות של עשירים מחזירים להן"); then he goes out (until now at once after the bow). T.dove - the
+      // doves taken off his basket in the court (3:5)
+      const mkT = (r) => { const T0 = T0R(), C = T0.corner, o = Object.assign({}, T0, r === "rj" ? { wave0: C + 2.4, wave1: C + 7.2, put: C + 9.2, bow0: C + 9.8, bow1: C + 11.2 } : { wave0: C + 4.0, wave1: C + 8.8, put: C + 10.0, bow0: C + 10.6, bow1: C + 12.0 });
+        const E = o.bow1 + 0.2; return Object.assign(o, { epi: E, lift0: E + 1.3, lift1: E + 2.1, ret0: E + 2.4, ret1: E + 3.2, exit0: E + 3.6, end: E + 6.8, dove: o.walk0 + 5.0 }); };
       BK.reading = "tk";
       let T = mkT(BK.reading);
       const lerp2 = (a, b, u) => a + (b - a) * u, clamp2 = (v, a, b) => Math.max(a, Math.min(b, v)), sm2 = (u) => u * u * (3 - 2 * u);
@@ -3476,7 +3483,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // the lane's points (made for the gate at x -48: east 8 amot from the gate, then to x 30) took him east to 39.3, back west to 30 and
           // east again - now straight on from the gate toward the corner
           [(tyt() ? [[g + 1.3, 59.2]].concat(g > 40 ? [[39.4, 58.6], [38.3, 58.4], [38.3, 57.5]] : [[38, 57.5]]) : g + 9.3 < 30 ? [[g + 1.3, 64], [g + 9.3, 61.5], [30, 61.5], [38, 57.5]] : g + 3.3 < 38 ? [[g + 1.3, 64], [g + 1.3, 60.6], [38, 57.5]]   /* DOOR_LEAF_441: straight on north past the open leaves (the east one's free edge at g+2.6, z 61), then to the corner - until now across the leaf */  : [[g + 1.3, 64], [g + 0.8, 60.6], [39.4, 58.6], [38.3, 58.4], [38.3, 57.5]])   /* SOUTH_SMALL_430: the gate east of x 38 - straight west, south of the ramp's foot and of the benches' ends (z 58), then into the gap between two rows (x 37.95..38.7) */.concat([[38.3, 52], A(38.3, 16.2), A(38.3, 15.0 + WZ)]), T.nik, T.corner,   /* SOUTH_SMALL_430: x 38.3 - the middle of the gap between the rows (37.95..38.7); at 38 his shoulder was in the row */ "floor", 2.62],
-          [[A(38.3, 15.0 + WZ), A(38.3, 17), A(38.3, 39.5)].concat(g > 40 ? [[38.3, 57.5], [40, 58.6], [44, 59.4]] : [[38, 57.5], [34, 61.5]]), T.bow1 + 0.2, T.end, "floor"]   /* DALK_TYT_440: north of the ox's stand (38.5, 60.3) */   // SOUTH_SMALL_430: out of the rows, toward his gate (east of x 38)
+          [[A(38.3, 15.0 + WZ), A(38.3, 17), A(38.3, 39.5)].concat(g > 40 ? [[38.3, 57.5], [40, 58.6], [44, 59.4]] : [[38, 57.5], [34, 61.5]]), T.exit0, T.end, "floor"]   /* DALK_TYT_440: north of the ox's stand (38.5, 60.3) */   // SOUTH_SMALL_430: out of the rows, toward his gate (east of x 38)
         ]; };
       const hCache = new Map();
       // STEPS_TYT_420 (the user: "את הדגמת הביכורים בשיטת התפאי - שיעלו על המדרגות, מה הבעיה?"): in Tiferet Yisrael's reading of the chel's twelve
@@ -3603,7 +3610,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // C - from then, one smooth way from the women's court's gate to its place, through the middle of the duchan's opening (the Levites
       // stand at its two sides); its pace by the floor. The floor along each way: every amah, and where it changes every fifth of one; each
       // step's edge found to a hundredth (four halvings); between them a straight line (the ramp)
-      const OXA = { x: -0.4, z0: 357.8, v: 5.58, zh: 329, zs: 366 };
+      // BIK_PLUS_487: from just before them at the ramp's foot (RPb.zf; until now from z 357.8 - the old ramp's foot, before the ramp was made
+      // longer: far up it, out of sight as they set out), at their pace - at the gate of Chulda when they come to it (T.gate)
+      const OXA = (() => { const zf = typeof RPb.zf === "number" ? RPb.zf : 364.5, z0 = zf - 1.5, zh = 329; return { x: -0.4, z0, v: (z0 - zh) / 6.2, zh, zs: zf + 3 }; })();
       // BIKKURIM_N9: the ox's way C - from the mount, through the soreg's opening (x -48), up the Bechorot gate's animal ramp (30-courts.js: its lower run z 78.6 from x -47 east to the turn
       // at x -20, the upper run z 75.6 back west, up to the landing at 13.5), over the landing and through the gate into the priests' court, east along the south
       // lane (z 57, the bringer's z 61.5) to where it stands - x 24, z 55.5 - south-west of the altar, between the gate and the ramp of the altar. Until now: from the women's court through Nikanor's gate
@@ -3978,11 +3987,28 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const fruitM = [0x5a2a6a, 0xa8202c, 0x6b8a2a, 0xc98a2a, 0x3a1a4a].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.55 }));
         const doveM = new MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.7 });
         let q = 3333; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+        // BIK_PLUS_487 (378 ג, ו; 398 "ברור שא׳"): the first fruits a group of their own (FR - the rich man's are taken out of his kalat); the
+        // doves HUNG BEHIND the basket (DV - the Bartenura, Bikkurim 3:5: "שהיו תולים מאחורי הסלים של בכורים תורים ובני יונים, ולא על גבי
+        // הסלים ממש, שלא יטנפום"; until now they sat on its top), each by a cord from the rim, at the basket's back (-z: away from his face);
+        // the decoration round its outside (DC - 3:3 "ועטרו את בכוריהם", 3:9; under the rim, clear of the hands that hold it there); its
+        // walls (silver, gold or peeled willow - 3:8)
+        const decoG = [new SphereGeometry(0.042, 8, 6), new SphereGeometry(0.05, 8, 6).scale(1, 1.25, 1), new SphereGeometry(0.058, 10, 8)];
+        const decoM = [0x4b2160, 0x6f7f34, 0xa3262f].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.55 }));
+        const cordM = new MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.9 });
         const basket = (doves) => {
           const B = new Group(); const bm = new Mesh(basketG, wick); bm.castShadow = true; B.add(bm);
-          for (let i = 0; i < 16; i++) { const a = rr() * 6.28, r = rr() * 0.24, f = new Mesh(new SphereGeometry(0.05 + rr() * 0.04, 8, 6), fruitM[i % fruitM.length]); f.position.set(Math.cos(a) * r, 0.33 + rr() * 0.07, Math.sin(a) * r); B.add(f); }
-          { const lip = new Mesh(new TorusGeometry(LIP.R, LIP.r, 10, 48).rotateX(Math.PI / 2).translate(0, LIP.y, 0), wick); lip.castShadow = true; B.add(lip); }   // HANDS_K: the rolled rim ("ואוחזו בשפתותיו")
-          if (doves) for (const sx of [-0.1, 0.12]) { const d = new Mesh(new SphereGeometry(0.07, 10, 8), doveM); d.scale.set(1.5, 0.9, 0.9); d.position.set(sx, 0.47, 0.02); B.add(d); const h = new Mesh(new SphereGeometry(0.035, 8, 6), doveM); h.position.set(sx + 0.1, 0.52, 0.02); B.add(h); }
+          const FR = new Group(); FR.name = "bikFruits"; B.add(FR);
+          for (let i = 0; i < 16; i++) { const a = rr() * 6.28, r = rr() * 0.24, f = new Mesh(new SphereGeometry(0.05 + rr() * 0.04, 8, 6), fruitM[i % fruitM.length]); f.position.set(Math.cos(a) * r, 0.33 + rr() * 0.07, Math.sin(a) * r); FR.add(f); }
+          let lip; { lip = new Mesh(new TorusGeometry(LIP.R, LIP.r, 10, 48).rotateX(Math.PI / 2).translate(0, LIP.y, 0), wick); lip.castShadow = true; B.add(lip); }   // HANDS_K: the rolled rim ("ואוחזו בשפתותיו")
+          const DV = new Group(); DV.name = "bikDoves"; B.add(DV);
+          if (doves) for (const sx of [-0.11, 0.11]) {
+            const zb = -(wallR(0.16) + 0.075), d = new Mesh(new SphereGeometry(0.07, 10, 8), doveM); d.scale.set(0.9, 1.45, 0.9); d.position.set(sx, 0.15, zb); DV.add(d);   // hung by its feet: its body along the cord
+            const h = new Mesh(new SphereGeometry(0.035, 8, 6), doveM); h.position.set(sx, 0.04, zb - 0.01); DV.add(h);
+            const cd = new Mesh(new CylinderGeometry(0.005, 0.005, 0.13, 5), cordM); cd.position.set(sx, 0.29, (zb - LIP.R) / 2 - 0.01); cd.rotation.x = 0.35; DV.add(cd);
+          }
+          const DC = new Group(); DC.name = "bikDeco"; DC.visible = false; B.add(DC);
+          for (let i = 0; i < 15; i++) { const k = i % 3, a = (i + 0.5 * (k === 1)) / 15 * Math.PI * 2, y = 0.09 + 0.07 * ((i * 7) % 3) / 2, rr0 = wallR(y) + [0.035, 0.04, 0.05][k], f = new Mesh(decoG[k], decoM[k]); f.position.set(Math.cos(a) * rr0, y, Math.sin(a) * rr0); f.userData.y0 = y; DC.add(f); }
+          B.userData.walls = [bm, lip]; B.userData.fruits = FR; B.userData.doves = DV; B.userData.deco = DC;
           B.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
           return B;
         };
@@ -4000,7 +4026,12 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const lev = new Group(); BG.add(lev); lev.visible = false;
         { const yD = groundAt(86.3, 6, 20, 15.5), LZ = [-10.8, -8.4, -6, -3.6, 3.6, 6, 8.4, 10.8];
           PP.crowd(lev, LZ.map((z) => [86.3, z, Math.PI / 2]), { y: yD, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "bikkurimLevites" }); }
-        D = { bringer, myBasket, comps, flute, priest, lev, ox };
+        // BIK_PLUS_487 (378 ב, ד): the priest who takes the doves off the basket in the court (3:5); outside, at the ramp's foot, the officers who
+        // go out to meet them and the craftsmen who stand before them and greet them (3:3) - their number, dress and places model choices
+        const dovePr = KF ? kFig("kohen", 0, 2, "bikkurimDovePriest") : fig("kohen", 0xf1ede2, 1.4, "bikkurimDovePriest", 2);
+        const offs = [0x2c3a5c, 0x4a2a32, 0x30383a].map((c, i) => fig("worker", c, 1.4, "bikkurimOfficer", (i + 1) % 3));
+        const crafts = [0x6a5a3e, 0x5a6a4a, 0x7a4e36, 0x54585e].map((c, i) => fig("worker", c, 1.4, "bikkurimCraftsman", i % 3));
+        D = { bringer, myBasket, comps, flute, priest, lev, ox, dovePr, offs, crafts };
         return D;
       };
       const wayNow = (t) => { const W = SW(); let cur = null; for (const w of W) if (t >= w[1] - 0.01) cur = w; return cur; };
@@ -4091,12 +4122,128 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           blendArm(PR.arms[sd], sP, Wl, ql, POLE_HOLD[sd], H.pP[sd]);
         }
       };
+      // ===== BIK_PLUS_487: the additions' frame (after the old one has placed everything)
+      BK.wealth = "poor";
+      const WMt = { willow: new MeshStandardMaterial({ color: 0xd8c9a3, roughness: 0.92 }), gold: new MeshStandardMaterial({ color: 0xd2ab3e, metalness: 0.85, roughness: 0.3 }), silver: new MeshStandardMaterial({ color: 0xd9dade, metalness: 0.9, roughness: 0.26 }) };
+      let wealthPainted = null;
+      const paintWealth = (d) => {
+        if (wealthPainted === BK.wealth) return;
+        wealthPainted = BK.wealth;
+        const rich = BK.wealth === "rich", put = (B, m) => { for (const o of (B && B.userData.walls) || []) o.material = m; };
+        put(d.myBasket, rich ? WMt.gold : WMt.willow);   // "קלתות של כסף ושל זהב" - the Bartenura: "קפות מצפות כסף וזהב"; "סלי נצרים של ערבה קלופה"
+        d.comps.forEach((F, i) => { const B = F.L.children.find((o) => o.userData && o.userData.walls); put(B, rich ? (i % 2 ? WMt.silver : WMt.gold) : WMt.willow); });
+      };
+      const _pv = new Vector3(), _pq = new Quaternion();
+      const yawTo = (F, x, z) => Math.atan2(x - F.G.position.x, z - F.G.position.z);
+      const angLerp = (a, b2, u) => { const d2 = Math.atan2(Math.sin(b2 - a), Math.cos(b2 - a)); return a + d2 * u; };
+      const standAt = (F, x, z, yaw, walking, t) => { const y = z > RPb.zf - 0.5 ? hAt(x, z, RPb.yf + 4) : z > 330 ? RPb.yAt(z) : hAt(x, z, 30); F.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = true; };
+      // the hands of a figure of the kit before its chest, palms up (as the waving's "b": the fingers forward)
+      const palmsUp = (F, s, y, d0) => {
+        if (!F.arms) return;
+        for (const sd of [1, -1]) {
+          const q2 = handQ(sd, new Vector3(-sd * Math.sin(0.06), 0, Math.cos(0.06)), new Vector3(-sd * Math.sin(0.14), Math.cos(0.14), 0));
+          blendArm(F.arms[sd], s, new Vector3(sd * 0.16, y, d0), q2, POLE_HOLD[sd], "flat");
+        }
+      };
+      const plus = (d, b, t) => {
+        paintWealth(d);
+        const MB = d.myBasket, BR = d.bringer, dz = altDzB(), sm = (a, b2) => sm2(clamp2((t - a) / (b2 - a), 0, 1));
+        // ג: the decoration - "הגיעו קרוב לירושלים, שלחו לפניהם ועטרו את בכוריהם": round each basket, one fruit after another (the intro's
+        // seconds -9 .. -6), and so to the end; a run from a later moment (a chip) - there already
+        const baskets = [MB].concat(d.comps.map((F) => F.L.children.find((o) => o.userData && o.userData.deco)).filter(Boolean));
+        for (const B of baskets) {
+          const DC = B.userData.deco; if (!DC) continue;
+          const u0 = BK.pre ? (t + BK.pre - 3.6) / 3.0 : 1;
+          DC.visible = u0 > 0;
+          DC.children.forEach((f, i) => { const u = clamp2(u0 * 1.4 - i / DC.children.length * 0.4, 0, 1); f.scale.setScalar(Math.max(0.001, sm2(u))); });
+        }
+        // ב: the officers come down the ramp to meet them and stand at its foot, west of the way up; the craftsmen stand east of it, toward them
+        {
+          const tt = BK.pre ? t + BK.pre : 99, show = BK.pre > 0 && t < 7.5;
+          d.offs.forEach((F, i) => {
+            if (!show) { F.G.visible = false; return; }
+            const xs = -3.4 - i * 1.5, zE = RPb.zf + 1.0 + (i % 2) * 0.8, zS = RPb.zf - 26 - i * 1.6, u = sm2(clamp2((tt - 5.4 - i * 0.25) / 3.6, 0, 1)), z = lerp2(zS, zE, u);
+            standAt(F, xs, z, u < 1 ? 0 : Math.PI / 2, u > 0 && u < 1, t);
+            if (u >= 1) F.G.rotation.y = angLerp(0, yawTo(F, BR.G.position.x, BR.G.position.z), sm2(clamp2((tt - 9.2) / 0.6, 0, 1)));
+          });
+          d.crafts.forEach((F, i) => {
+            if (!show) { F.G.visible = false; return; }
+            const x = 3.6 + (i % 2) * 1.6, z = RPb.zf + 2.6 + i * 1.5;
+            standAt(F, x, z, -Math.PI / 2, false, t);
+            F.G.rotation.y = yawTo(F, BR.G.position.x, BR.G.position.z);
+            if (F.L) F.L.rotation.x = tt > 9.4 && tt < 11 ? 0.18 * Math.sin(Math.PI * clamp2((tt - 9.4) / 1.6, 0, 1)) : 0;   // a little bow as he greets them
+          });
+        }
+        // ד: in the court the doves are taken off the back of his basket: a priest steps to his side (the basket's side) as he comes; they go
+        // up into his hands, and he stands with them ("היו עולות")
+        {
+          const DP = d.dovePr, DV = MB.userData.doves, td = T.dove;
+          const onP = t >= td - 2.2 && t < T.read0 + 0.4;
+          if (DV) { DV.position.set(0, 0, 0); DV.rotation.set(0, 0, 0); DV.visible = true; }
+          if (!onP) { DP.G.visible = false; if (DV && t >= T.read0 + 0.4) DV.visible = false; }
+          else {
+            // where he is at td: his way's point, and the basket's side (his left: the basket on the right shoulder at x -0.3 of his frame)
+            const W2 = wayNow(td), q0 = W2 ? at2(W2[0], clamp2((td - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [b.x, b.z, b.yaw];
+            const yw = q0[2], sx = -Math.cos(yw), sz = Math.sin(yw);   // his frame's -x in the world
+            const px = q0[0] + sx * 1.3, pz = q0[1] + sz * 1.3, fx = q0[0] + sx * 3.4 + Math.sin(yw) * 1.5, fz = q0[1] + sz * 3.4 + Math.cos(yw) * 1.5;
+            const u = sm2(clamp2((t - (td - 2.2)) / 1.8, 0, 1)), x = lerp2(fx, px, u), z = lerp2(fz, pz, u);
+            standAt(DP, x, z, u < 1 ? Math.atan2(px - fx, pz - fz) : yawTo({ G: { position: { x, z } } }, q0[0], q0[1]), u > 0 && u < 1, t);
+            if (u >= 1) DP.G.rotation.y = Math.atan2(q0[0] - x, q0[1] - z);
+            DP.G.updateMatrixWorld(true);
+            const hs = sm(td - 0.5, td), hy = lerp2(2.05, 1.62, sm(td + 0.8, td + 1.6));
+            palmsUp(DP, hs, hy, 0.42);
+            if (DV && t >= td) {   // the doves: from the basket's back into his hands (0.6 s, a little arc), and there - their middle on his palms
+              const k = sm(td, td + 0.6);
+              MB.updateMatrixWorld(true);
+              const c = _pv.set(0, 0.15, -(wallR(0.16) + 0.075)), end = MB.worldToLocal(DP.L.localToWorld(new Vector3(0, hy + 0.06, 0.44))).sub(c);
+              DV.position.set(0, 0, 0).lerp(end, k); DV.position.y += 0.25 * Math.sin(Math.PI * k);
+            }
+          }
+        }
+        // ה: "התקינו שיהו מקרין": the priest at the corner faces him while he reads (he reads after him)
+        if (d.priest.G.visible && t >= T.read0 - 0.3 && t < T.wave0 - 1.6) {
+          const PR = d.priest, f0 = PR.G.rotation.y, f1 = yawTo(PR, BR.G.position.x, BR.G.position.z);
+          PR.G.rotation.y = angLerp(f0, f1, sm(T.read0 - 0.3, T.read0 + 0.4) * (1 - sm(T.wave0 - 2.2, T.wave0 - 1.6)));
+        }
+        // ו: the end - the poor man's basket with its fruits to the priest; the rich man's fruits out of his kalat into the priest's hands, and
+        // the kalat back to him; then he goes out (T.exit0) - with his kalat, or without his basket
+        {
+          const PR = d.priest, FR = MB.userData.fruits, rich = BK.wealth === "rich";
+          if (FR) { FR.position.set(0, 0, 0); FR.visible = true; }
+          if (t >= T.epi && t < T.end && PR.G.visible !== undefined) {
+            const pF = new Vector3(40.0, hAt(40.0, 13.15 + dz, 30), 13.15 + dz);
+            const w0 = [38.2, 11.2 + dz], st = [pF.x - 0.95, pF.z - 0.55], go = sm(T.epi, T.lift0 - 0.2);
+            const x = lerp2(w0[0], st[0], go), z = lerp2(w0[1], st[1], go);
+            standAt(PR, x, z, go < 1 ? angLerp(0.35, Math.atan2(pF.x - x, pF.z - z), go) : Math.atan2(pF.x - x, pF.z - z), go > 0 && go < 1, t);
+            PR.G.updateMatrixWorld(true);
+            const up = sm(T.lift0, T.lift1), hold = PR.L.localToWorld(new Vector3(0, 1.53, 0.5));   // (the basket's foot on his palms)
+            if (PR.arms) palmsUp(PR, sm(T.lift0 - 0.5, T.lift0), lerp2(0.75, 1.55, up), lerp2(0.62, 0.5, up));
+            if (!rich) {   // the basket itself up into his hands
+              MB.position.copy(pF).lerp(hold, up); MB.rotation.y = PR.G.rotation.y; MB.visible = true;
+            } else {
+              MB.position.copy(pF); MB.visible = true;
+              if (FR) { MB.updateMatrixWorld(true); const w = MB.localToWorld(new Vector3(0, 0, 0)).lerp(hold.clone().sub(new Vector3(0, 0.3, 0)), up); FR.position.copy(MB.worldToLocal(w)); }
+              // the kalat to him: up from the floor into his left hand at his side, and so out
+              const kk = sm(T.ret0, T.ret1);
+              if (kk > 0) {
+                BR.G.updateMatrixWorld(true);
+                const sideW = BR.G.localToWorld(new Vector3(0.42, 1.05, 0.12));
+                MB.position.copy(pF).lerp(sideW, kk); MB.position.y += 0.35 * Math.sin(Math.PI * kk); MB.rotation.y = BR.G.rotation.y;
+                if (FR) { MB.updateMatrixWorld(true); FR.position.copy(MB.worldToLocal(hold.clone().sub(new Vector3(0, 0.3, 0)))); }
+                if (BR.arms) blendArm(BR.arms[1], kk, new Vector3(0.42, 1.05 + LIP.y, 0.12), hangOf(BR.arms[1]).q, POLE_HANG[1], "rest");
+              }
+            }
+          }
+          if (t >= T.end) { if (FR) FR.visible = !rich; }
+        }
+      };
       const apply = (t) => {
         const d = build(), W = SW(), cur = wayNow(t) || W[0];
         const b = placeF(d.bringer, cur[0], cur[1], cur[2], cur[3], Math.min(t, cur[2]), cur[4], 0, 0);
         d.bringer.L.rotation.x = 0;
         // the companions: behind him on the ramp and through the women's court; in Israel's court they stand
         d.comps.forEach((F, i) => {
+          if (t < 0) { standAt(F, (i % 2 ? 1 : -1) * 1.1, RPb.zf + 5 + 1.3 + Math.floor(i / 2) * 1.4, Math.PI, false, t); return; }   // BIK_PLUS_487: the intro - beside and behind him, not two in one place
           // BIKKURIM_N9: they follow him over the mount to the soreg's opening and wait there, in the chel's outer side, on the mount's level
           // ("יש לו רשות לתתם לעבדו וקרובו בכל הדרך עד שמגיע להר הבית")
           const lag = 0.7 + i * 0.55, tt = t - lag, w = wayNow(Math.min(tt, T.ezn0 - 0.02)) || W[0];
@@ -4129,12 +4276,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         } else { const [px, pz] = [40.0, 13.15 + altDzB()]; MB.position.set(px, hAt(px, pz, 30), pz); MB.visible = t < T.end + 5; }
         // he bows
         if (t >= T.bow0 && t < T.bow1) d.bringer.L.rotation.x = 0.55 * Math.sin(Math.PI * clamp2((t - T.bow0) / (T.bow1 - T.bow0), 0, 1));
-        if (d.bringer.arms && KF) { kApply(d, b, t); d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1; return; }   // HANDS_K: the basket, the hands, the priest
+        if (d.bringer.arms && KF) { kApply(d, b, t); d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1; plus(d, b, t); return; }   // HANDS_K: the basket, the hands, the priest
         // the priest: waiting at the corner, then before him for the waving
         { const dz = altDzB(), on = t >= T.nik - 1 && t < T.end; d.priest.G.visible = on;
           if (on) { const wv = t >= T.wave0 - 0.4 && t < T.put, px = wv ? b.x + Math.sin(b.yaw) * 1.05 : 38.2, pz = wv ? b.z + Math.cos(b.yaw) * 1.05 : 11.2 + dz;
             d.priest.G.position.set(px, hAt(px, pz, 30), pz); d.priest.G.rotation.y = wv ? b.yaw + Math.PI : 0.35; } }
         d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1;
+        plus(d, b, t);
       };
       const keys = () => { const dz = altDzB(), C = [39.4, 13.8 + dz];
         return [
@@ -4162,7 +4310,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             const E = [bx + lx * 3.7, y0 + 1.8, bz + lz * 3.7], Lk = [bx, y0 + 2.05, bz];
             return [[T.wave0 - 0.2, E, Lk], [T.wave1 + 0.4, E, Lk], [T.put, [32, 20.5, C[1] + 2.2], [C[0] - 0.4, 17.4, C[1] + 0.4]]]; })()
             : [[T.wave0 + 0.6, [32, 20.5, C[1] + 2.2], [C[0] - 0.7, 17.8, C[1] + 0.7]], [T.put, [32, 20.5, C[1] + 2.2], [C[0] - 0.4, 17.4, C[1] + 0.4]]]),
-          [T.bow1, [32.5, 21, C[1] + 3.5], [C[0], 17.4, C[1]]], [T.end, [30, 24, C[1] + 12], [39, 17, C[1] + 10]]
+          [T.bow1, [32.5, 21, C[1] + 3.5], [C[0], 17.4, C[1]]], [T.exit0 - 0.2, [32.5, 21, C[1] + 3.5], [C[0], 17.4, C[1]]], [T.end, [30, 24, C[1] + 12], [39, 17, C[1] + 10]]
         ]; };
       const caps = () => [
         [0, "״והשור הולך לפניהם, וקרניו מצופות זהב, ועטרת של זית בראשו״ (ביכורים ג, ג); ״החליל מכה לפניהם עד שמגיעין להר הבית״ (ג, ד) — עולים בכבש שלפני שער חולדה"],
@@ -4170,13 +4318,27 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         [T.gate, "״הגיעו להר הבית, אפלו אגריפס המלך נוטל הסל על כתפו ונכנס, עד שמגיע לעזרה״ (ביכורים ג, ד)"],   // QUOTES_Q: ביכורים ג, ד (50:29): 'אפלו'
         [T.take + 2.6, "על פני הר הבית אל שער הבכורות שבדרום העזרה — הוא והשור עולים יחד בכבש לבהמות (כבש לבהמות — מפי הגר״ח קניבסקי, כפי שהובא בחלמיש); ״הגוזלות שעל גבי הסלים, היו עולות״ (ביכורים ג, ה)"],
         [T.nik, "״הגיע לעזרה ודברו הלוים בשיר, ארוממך ה׳ כי דליתני ולא שמחת איבי לי״ (ביכורים ג, ד)"],
+        [T.dove - 0.6, "״הגוזלות שעל גבי הסלים, היו עולות. ומה שבידם, נותנים לכהנים״ (ביכורים ג, ה); הברטנורא: ״שהיו תולים מאחורי הסלים... ולא על גבי הסלים ממש, שלא יטנפום. והן קרבין עולות״; ״ומה שבידם״ — לרמב״ם הגוזלות שבידם, ולברטנורא הבכורים שבידם. הכהן המקבל, ומקומו — בחירת מודל"],
         [T.nik + 1.4, "השור נכנס עמם לעזרה ועומד — ״וכשם שטעונין תנופה כך טעונין קרבן שלמים״ (רמב״ם ביכורים ג, יב); הדרך בעזרה, ומקום עמידתו — בחירת מודל"],
-        [T.read0, BK.reading === "rj" ? "״עודהו הסל על כתפו, קורא מהגדתי היום לה׳ אלהיך... רבי יהודה אומר עד ארמי אבד אבי״ (ביכורים ג, ו) — לרבי יהודה" : "״עודהו הסל על כתפו, קורא מהגדתי היום לה׳ אלהיך, עד שגומר כל הפרשה״ (ביכורים ג, ו) — לתנא קמא"],
+        [T.read0, BK.reading === "rj" ? "״עודהו הסל על כתפו, קורא מהגדתי היום לה׳ אלהיך... רבי יהודה אומר עד ארמי אבד אבי״ (ביכורים ג, ו) — לרבי יהודה; ״התקינו שיהו מקרין את מי שיודע ואת מי שאינו יודע״ (ג, ז) — הכהן מקרא לפניו, והוא חוזר אחריו (מי המקרא — בחירת מודל)" : "״עודהו הסל על כתפו, קורא מהגדתי היום לה׳ אלהיך, עד שגומר כל הפרשה״ (ביכורים ג, ו) — לתנא קמא; ״התקינו שיהו מקרין את מי שיודע ואת מי שאינו יודע״ (ג, ז) — הכהן מקרא לפניו, והוא חוזר אחריו (מי המקרא — בחירת מודל)"],
         [T.wave0 - 0.4, BK.reading === "rj" ? "״הגיע לארמי אבד אבי, מוריד הסל מעל כתפו ואוחזו בשפתותיו, וכהן מניח ידו תחתיו ומניפו, וקורא מארמי אבד אבי עד שהוא גומר כל הפרשה״ (ביכורים ג, ו)" : "״מוריד הסל מעל כתפו ואוחזו בשפתותיו, וכהן מניח ידו תחתיו ומניפו״ (ביכורים ג, ו) — לתנא קמא, אחרי שגמר את הפרשה"],
         [T.put - 0.2, "״ומניחו בצד המזבח בקרן דרומית מערבית בדרומה של קרן, וישתחוה ויצא״ (רמב״ם ביכורים ג, יב)"],
-        [T.bow1 + 0.4, "הדרך, הקצב, השור, הסל ופירותיו והמלווים — בחירת מודל"]
+        [T.epi + 0.4, BK.wealth === "rich" ? "״העשירים מביאים בכוריהם בקלתות של כסף ושל זהב... והסלים והבכורים נתנין לכהנים״ (ביכורים ג, ח); הברטנורא: ״וקלתות של עשירים מחזירים להן״ — הפירות לכהן, והקלת חוזרת לבעליה (איך מוציאים את הפירות — בחירת מודל)" : "״והעניים מביאין אותם בסלי נצרים של ערבה קלופה, והסלים והבכורים נתנין לכהנים״ (ביכורים ג, ח); הברטנורא: ״סלי עניים נתנים לכהנים... מכאן אמרו בתר עניא אזלא עניותא״"],
+        [T.exit0 + 0.2, "״וחכמים אומרים, נותנין אותם לאנשי משמר, והם מחלקין ביניהם, כקדשי המקדש״ (ביכורים ג, יב). הדרך, הקצב, השור, הסל ופירותיו, העיטור, המלווים, היוצאים לקראתם ומקומם — בחירת מודל"]
       ];
-      const finish = () => { BK.run = false; BK.focus = null; BG.visible = false; const sv = BK.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (BK.camLow0 === undefined) delete SH.camLow; else SH.camLow = BK.camLow0; BK.saved = null; };
+      // BIK_PLUS_487 (378 א, ב, ג): THE INTRO - BIK_PRE written seconds before the old start, at the ramp's foot: "ולמשכים היה הממונה אומר"
+      // (3:2); the decoration of the baskets (3:3, 3:9); the officers come out to meet them and the craftsmen greet them (3:3). Its time is
+      // the demonstration's negative seconds (apply(t < 0)); a run from a later moment (a chip, the reading's switch) has none (BK.pre 0)
+      const BIK_PRE = 12.5;
+      const introKeys = () => { const yf = RPb.yf, zf = RPb.zf;
+        return [[0, [16, yf + 7, zf + 22], [0, yf + 1.6, zf + 4]], [3.2, [16, yf + 7, zf + 22], [0, yf + 1.6, zf + 4]],
+          [6.4, [4.5, yf + 4.0, zf + 10], [0, yf + 2.2, zf + 5.2]], [8.4, [13, yf + 6.5, zf + 16], [-2.5, yf + 2.4, zf - 2]], [BIK_PRE - 0.3, [13, yf + 6.5, zf + 16], [-2, yf + 2, zf + 1]]]; };
+      const introCaps = () => [
+        [0, "״ולמשכים היה הממונה אומר, קומו ונעלה ציון אל בית ה׳ אלהינו״ (ביכורים ג, ב)"],
+        [3.4, "״הגיעו קרוב לירושלים, שלחו לפניהם ועטרו את בכוריהם״ (ביכורים ג, ג). ״רבי שמעון בן ננס אומר, מעטרין את הבכורים חוץ משבעת המינים. רבי עקיבא אומר, אין מעטרין את הבכורים אלא משבעת המינים״ (ג, ט); הברטנורא: ״והלכה כרבי עקיבא״. צורת העיטור — בחירת מודל"],
+        [7.6, "״הפחות, הסגנים והגזברים יוצאים לקראתם... וכל בעלי אמניות שבירושלים עומדים לפניהם ושואלין בשלומם, אחינו אנשי המקום פלוני, באתם לשלום״ (ביכורים ג, ג). המקום, מספרם ולבושם — בחירת מודל"]
+      ];
+      const finish = () => { BK.run = false; BK.pre = 0; BK.focus = null; BG.visible = false; const sv = BK.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (BK.camLow0 === undefined) delete SH.camLow; else SH.camLow = BK.camLow0; BK.saved = null; };
       // CHIP_KEEPS_DEMO_T (fix-t, 23.11.2026; the coordinator: "מותר להתחיל מחדש מהשלב הרלוונטי (הקריאה), לא מההתחלה"): the run may begin
       // at a second of its timeline (BK.off) - the walk's keys and captions from there, shifted to its start; setReading uses it below
       const startFrom = (off0, end0) => {
@@ -4191,8 +4353,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         T = mkT(BK.reading);
         const off = off0 > 0 ? off0 : 0, endAt = end0 > 0 ? end0 : 1e9;   // BIK_FOCUS_G4: endAt - a short demonstration of one part only (SH.bikkurim.focus)
         BK.off = off;
-        BG.visible = true; BK.run = true; apply(off);
-        if (!off) { Wk.run(keys().filter((k) => k[0] <= endAt), caps().filter((c) => c[0] <= endAt), finish); return true; }
+        BK.pre = off ? 0 : BIK_PRE;   // BIK_PLUS_487: the intro only from the start
+        BG.visible = true; BK.run = true; apply(off - BK.pre);
+        if (!off) { const sh = (a) => a.map(([t2, ...r2]) => [t2 + BIK_PRE].concat(r2)); Wk.run(introKeys().concat(sh(keys().filter((k) => k[0] <= endAt))), introCaps().concat(sh(caps().filter((c) => c[0] <= endAt))), finish); return true; }
         const K = keys(), C = caps();
         let i0 = 0, c0 = 0;
         for (let i = 0; i < K.length; i++) if (K[i][0] <= off) i0 = i;
@@ -4208,21 +4371,24 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         if (BK.run && BK.focus && BK.focus.part === part && performance.now() - BK.focus.t < 400) return true;   // the chip's own switch just started it
         if (BK.run) { const Wk0 = SH.walk; if (Wk0 && Wk0.on) Wk0.stop(); else finish(); }
         T = mkT(BK.reading);
-        const a = part === "wave" ? T.wave0 - 1.8 : T.read0 - 0.8, z = part === "wave" ? T.wave1 + 0.9 : T.put + 0.6;
+        // BIK_PLUS_487: "end" - from the bow to his going out (the rich man's kalat, or the poor man's basket - sh104)
+        const a = part === "wave" ? T.wave0 - 1.8 : part === "end" ? T.bow0 - 0.4 : T.read0 - 0.8, z = part === "wave" ? T.wave1 + 0.9 : part === "end" ? T.end : T.put + 0.6;
         const ok = startFrom(Math.max(0, a), z); if (ok) BK.focus = { part, t: performance.now() }; return ok;
       };
       const stop = () => { if (!BK.run) return; const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); else finish(); };
       let sndB = -1;
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
         if (!BK.run) { sndB = -1; return; }
-        const Wk = SH.walk, t = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0);   // CHIP_KEEPS_DEMO_T: + BK.off
+        const Wk = SH.walk, t = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0) - (BK.pre || 0);   // CHIP_KEEPS_DEMO_T: + BK.off; BIK_PLUS_487: - the intro
         try { apply(t); } catch (e) { if (!BK.warned) { BK.warned = true; console.warn("[bikkurim]", e && e.message); } }
         sndB = t;
       });
       const wk = () => (SH.demoStops || []).find((q2) => q2.id === "walk");
       (SH.demoStops || (SH.demoStops = [])).push({ id: "bikkurimDemo", running: () => BK.run, stop, pause: () => { const w = wk(); if (w) w.pause(); }, resume: () => { const w = wk(); if (w) w.resume(); }, paused: () => { const w = wk(); return !!(w && w.paused()); }, restart: () => { stop(); start(); } });
       // CHIP_KEEPS_DEMO_T: setReading while it runs - on from the same second, at most from the reading (until now: from the start)
-      SH.bikkurim = { start, stop, at: (t) => { build(); T = mkT(BK.reading); prime(); BG.visible = true; apply(t); }, keys, get reading() { return BK.reading; }, get off() { return BK.run ? BK.off || 0 : 0; }, get _k() { return { D, T, OXW, SW, KH: KF ? kHold() : null, kHoldOf, LIP, wallR }; }, get wave() { return KW.way; }, setWave: (m) => { const was = KW.way, r = setWave(m); if (BK.run && BK.focus && was !== r) focus(BK.focus.part); return r; }, focus,   /* HANDS_K: for the checks */ setReading: (r) => { BK.reading = r === "rj" ? "rj" : "tk"; if (BK.run && BK.focus) { focus(BK.focus.part); } else if (BK.run) { const Wk = SH.walk, now = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0); stop(); startFrom(Math.min(now, T.read0)); } return BK.reading; }, get on() { return BK.run; } };
+      SH.bikkurim = { start, stop, at: (t) => { build(); T = mkT(BK.reading); prime(); BK.pre = t < 0 ? BIK_PRE : 0; BG.visible = true; apply(t); },
+        // BIK_PLUS_487 (378 ו): "העשירים מביאים בכוריהם בקלתות של כסף ושל זהב, והעניים... בסלי נצרים של ערבה קלופה" - the switch (sh104); while it runs, from the end's moment
+        get wealth() { return BK.wealth; }, setWealth: (m) => { const w = m === "rich" ? "rich" : "poor"; if (w === BK.wealth) return w; BK.wealth = w; if (BK.run && BK.focus) { focus(BK.focus.part); } else if (BK.run) { const Wk = SH.walk, now = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0) - (BK.pre || 0); stop(); startFrom(Math.max(0, Math.min(now, T.epi - 1.5))); } return w; }, keys, get reading() { return BK.reading; }, get off() { return BK.run ? BK.off || 0 : 0; }, get _k() { return { D, T, OXW, SW, KH: KF ? kHold() : null, kHoldOf, LIP, wallR }; }, get wave() { return KW.way; }, setWave: (m) => { const was = KW.way, r = setWave(m); if (BK.run && BK.focus && was !== r) focus(BK.focus.part); return r; }, focus,   /* HANDS_K: for the checks */ setReading: (r) => { BK.reading = r === "rj" ? "rj" : "tk"; if (BK.run && BK.focus) { focus(BK.focus.part); } else if (BK.run) { const Wk = SH.walk, now = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0) - (BK.pre || 0); stop(); startFrom(Math.max(0, Math.min(now, T.read0))); } return BK.reading; }, get on() { return BK.run; } };
     }
     // ---------- AQUEDUCTS_B2 (fix-b2, 22.11.2026 - the user's decisions 170 and 171 a): THE TWO WATER CHANNELS ----------
     // (1) the channel under the court from the shitin to the Kidron - Middot 3:2 (89:20): "ובקרן מערבית דרומית היו שני נקבים, כמין שני

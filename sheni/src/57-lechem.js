@@ -41,7 +41,8 @@
     const floorAt = (x, z, from) => {
       const k = Math.round(x * 4) + "," + Math.round(z * 4) + "," + Math.round(from || 40);
       if (FLC.has(k)) return FLC.get(k);
-      ray.set(new Vector3(x, (from || 40), z), RDN); ray.near = 0; ray.far = 60; ray.camera = ctx2.camera;
+      const q0 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x, z) : [x, z];   // WARP_FLOOR_487: the floor where (x, z) is shown
+      ray.set(new Vector3(q0[0], (from || 40), q0[1]), RDN); ray.near = 0; ray.far = 60; ray.camera = ctx2.camera;
       let y = null;
       const hs = ray.intersectObjects(ctx2.root.children, true);
       for (const h of hs) {
@@ -345,7 +346,7 @@
     ];
     const keys = () => {
       const tz = TBL.z, tx = TBL.x, ty = tTop();
-      const P = (a) => (typeof WARP !== "undefined" && WARP.p ? WARP.p(a) : a);
+      const P = (a) => a;   // (WARP_FLOOR_487: the walk itself shows the keys where they are shown - 50-heichal.js)
       const fM = (z) => floorAt(55.5, z, 40) || 17, fD = (x, z) => floorAt(x, z, 40) || 16.5;   // the ramp's floor under the musaf's priest; the court's
       return [
         // the bakers' chamber (its roof off): the oven, the baker, the shelves of the loaves (seen in a picture)

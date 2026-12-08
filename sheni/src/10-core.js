@@ -109,6 +109,12 @@
         return out;
       },
       p(a) { const o = W.d(a[0], a[2]); return [a[0] + o[0], a[1], a[2] + o[1]]; },
+      // WARP_FLOOR_487 (the wall check of 8.12.2026: the Bikkurim's bringer walked on the Mount's ground between the beasts' ramp's two runs - his
+      // floor was asked at his own numbers, and the ramp is shown 2.5 amot south of them): the plan point (x, z) of the house's numbers where it
+      // is SHOWN - as a moving figure is drawn (soft) - for a ray asked about the model as shown; [x, z] as they are until the warp is applied
+      // (WARP.shown, 58-warp.js: everything built before it stands at its own numbers)
+      shown: false,
+      h(x, z) { if (!W.on || !W.shown) return [x, z]; const o = W.d(x, z, null, true); return [x + o[0], z + o[1]]; },
       v(v) { const o = W.d(v.x, v.z); v.x += o[0]; v.z += o[1]; return v; }
     };
     return W;

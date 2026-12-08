@@ -1743,7 +1743,11 @@
           const cam = ctx2.camera, c = ctx2.controls;
           const k0 = [0, cam ? cam.position.toArray() : keys[0][1], c && c.target ? c.target.toArray() : keys[0][2]];
           if (cam && cam.isPerspectiveCamera) { fov0 = cam.fov; setFov(66); }
-          let K = [k0].concat(keys.map(([t, eye, look]) => [t + LEAD, eye, look])), wp = (t) => t, soft = null;
+          // WARP_FLOOR_487 (the wall check of 8.12.2026): the keys are the house's numbers - the eye and its look where they are SHOWN (the
+          // courts measured between the walls, 58-warp.js: ctx2.shared.warpP), as a place's flight (90-entry.js flyTo); until now the eye
+          // stood at the numbers themselves, 2.5 to 7.5 amot from what it looks at beyond the courts' walls (opt.shown: given as shown)
+          const wq = !(opt && opt.shown) && typeof ctx2.shared.warpP === "function" ? ctx2.shared.warpP : (a) => a;
+          let K = [k0].concat(keys.map(([t, eye, look]) => [t + LEAD, wq(eye), wq(look)])), wp = (t) => t, soft = null;
           if (opt && opt.soft) {   // WALK_SOFT_204
             const cnt = opt.count === undefined ? K.length - 1 : Math.min(K.length - 1, opt.count);   // (K has the lead-in's key before the walk's)
             soft = softPlan(K, (opt.from || 0) + LEAD, cnt);
@@ -3474,7 +3478,8 @@
         for (let i = 0; i < B.SHOTS.length; i++) if (t >= B.SHOTS[i][0] && t < B.SHOTS[i][1]) { si = i; break; }
         const S = B.SHOTS[si], cut = si !== D.shot;
         D.shot = si;
-        const e = S[2](t), want = S[3] ? S[3](t, o) : [o.p[0], o.p[1] + 2.45, o.p[2]];
+        const wq = typeof ctx2.shared.warpP === "function" ? ctx2.shared.warpP : (a) => a;   // WARP_FLOOR_487: the house's numbers - the eye where they are shown
+        const e = wq(S[2](t)), want = wq(S[3] ? S[3](t, o) : [o.p[0], o.p[1] + 2.45, o.p[2]]);
         const nowMs = performance.now(), dt = D.lastMs ? Math.min(0.25, (nowMs - D.lastMs) / 1000) : 0;
         D.lastMs = nowMs;
         if (cut || !D.look) D.look = want.slice();

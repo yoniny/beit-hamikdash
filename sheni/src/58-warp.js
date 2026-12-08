@@ -228,5 +228,8 @@
         if (o.geometry && o.geometry !== o.__wGeo && !BAKEDG.has(o.geometry)) { try { o.__wShared = true; o.updateWorldMatrix(true, false); const b = boxOf(o); if (b) bake(o, b); } catch (_) {} }
       }
     });
+    WARP.shown = true;   // WARP_FLOOR_487: from now on a floor asked at the house's numbers is asked where they are shown (WARP.h)
+    // the floor under a point of the house's numbers, as shown (the demonstrations' figures stand at their own numbers and are drawn moved)
+    ctx2.shared.floorYH = (x, y, z) => { const q = WARP.h(x, z); return typeof ctx2.shared.floorY === "function" ? ctx2.shared.floorY(q[0], y, q[1]) : -Infinity; };
     ctx2.shared.warp = { on: () => WARP.on, units: () => UNITS, flush, classify, figs: () => [...FIGS].filter((o) => o.parent) };
   }

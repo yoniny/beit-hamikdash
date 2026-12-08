@@ -1659,7 +1659,7 @@
       const key = Math.round(x * 4) + "," + Math.round(z * 4) + "," + (hint == null ? "n" : Math.round(hint * 2));
       let y = floorCache.get(key);
       if (y !== undefined) return y;
-      y = fnc(SH.floorY) ? SH.floorY(x, (hint == null ? F : hint) + 2.2, z) : -Infinity;
+      y = fnc(SH.floorYH) ? SH.floorYH(x, (hint == null ? F : hint) + 2.2, z) : fnc(SH.floorY) ? SH.floorY(x, (hint == null ? F : hint) + 2.2, z) : -Infinity;   // WARP_FLOOR_487: as shown
       if (hint == null) { if (!isFinite(y)) y = MK; }
       else if (!(isFinite(y) && Math.abs(y - hint) < 3.2)) y = hint;
       floorCache.set(key, y);
