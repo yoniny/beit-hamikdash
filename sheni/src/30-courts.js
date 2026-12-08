@@ -1607,7 +1607,12 @@
     {
       const bs = (x0, x1, z0, z1) => { const m = H2.box(g, x1 - x0, 2.5, z1 - z0, M2.stoneSmooth, (x0 + x1) / 2, 13.5, (z0 + z1) / 2); m.name = "barShura"; return m; };
       for (const [z0, z1] of [[-65, -28.5], [-19.5, -14.6], [-9.4, -5.6], [5.6, 9.4], [14.6, 19.5], [28.5, 65]]) bs(90, 91, z0, z1);   // CHAMBERS_EAST_N2: broken where the two chambers of the gate stand against the wall (z -28.5..-19.5, 19.5..28.5); KLI_SHIR_211: at the doors (z +-24) until now
-      for (const sg of [-1, 1]) bs(85.02, 90, sg < 0 ? -65 : 64, sg < 0 ? -64 : 65);   // DUCHAN_GAP_A2: to the step's east face (x 85)
+      for (const sg of [-1, 1]) {   // DUCHAN_GAP_A2: to the step's east face (x 85)
+        // GAZIT_DOOR_487 (the user's 427 "א", 8.12.2026 08:52): in the north, broken before the Gazit's door to the holy (x 87..89.5, below) -
+        // as before the gates; until now the lotteries' priests went into the hall through this low wall
+        if (sg < 0) { bs(85.02, 86.9, -65, -64); bs(89.6, 90, -65, -64); }
+        else bs(85.02, 90, 64, 65);
+      }
       lbl("בר שורא — חומה קטנה לפנים מן החומה (רש״י פסחים פו.)", 89.4, 17.6, 38, 1.2);
     }
     // 1.1.0: the stone lintels (shkufot, Middot 2:3) of the six north/south Azara gates (threshold y 13.5 -> lintel at 33.5), of the
