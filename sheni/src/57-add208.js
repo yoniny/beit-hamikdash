@@ -4299,7 +4299,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1;
         plus(d, b, t);
       };
-      const keys = () => { const dz = altDzB(), C = [39.4, 13.8 + dz];
+      const keys = () => { const dz = altDzB(), C = [39.4, 13.8 + dz], SO = [[C[0] - 0.4, 22.5, C[1] + 8.7], [C[0] - 0.4, 17.4, C[1] + 0.2]];   // (SO - the corner from the south)
         return [
           [0, [22, RPb.yf + 5, RPb.zf + 18], [0, RPb.yf + 1.5, RPb.zf + 2]], [2.2, [20, RPb.yAt(RPb.zf - 12) + 5, RPb.zf - 4], [0, RPb.yAt(RPb.zf - 18) + 1.5, RPb.zf - 18]], [3.4, [20, RPb.yAt(RPb.zf - 28) + 5, RPb.zf - 22], [0, RPb.yAt(RPb.zf - 34) + 1.5, RPb.zf - 36]], [T.gate - 0.4, [12, 6, 352], [0, 2, 338]],
           [T.take + 0.2, [4, 5, 343], [0, 3, 333]],   // (MOUNT_SEEN_430: nearer the gate's middle - the eye goes in through the opening after them, not through the wall beside it)
@@ -4322,13 +4322,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
                 const W2 = wayNow(T.dove), q = W2 ? at2(W2[0], clamp2((T.dove - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [38.3, 45, Math.PI], y = hAt(q[0], q[1], 30);
                 const E = [q[0] + 7.5, y + 6.2, q[1] + 8.5], L = [q[0] + 0.6, y + 2.3, q[1] - 0.5];
                 return [[T.dove - 0.5, E, L], [T.dove + 1.7, E, L]]; })()); })(),
-          [T.corner - 0.5, [C[0] - 0.4, 22.5, C[1] + 8.7], [C[0] - 0.4, 17.4, C[1] + 0.2]],   // BIK_PLUS_487: from the south, clear of the laver's machine (until now from the south-west, through it)
+          [T.corner - 0.5, SO[0], SO[1]],   // BIK_PLUS_487: from the south, clear of the laver's machine (until now from the south-west, through it)
           // HANDS_K: the waving from his left side, at the hands' height - the four hands under the basket, the two men whole to the waist
           ...(KF ? (() => { const yE = 2.62, fx = Math.sin(yE), fz = Math.cos(yE), lx = Math.cos(yE), lz = -Math.sin(yE), bx = 38.3 + fx * 0.78, bz = 15 + WZ + dz + fz * 0.78, y0 = hAt(38.3, 15 + WZ + dz, 30);
-            const E = [bx + lx * 3.7, y0 + 1.8, bz + lz * 3.7], Lk = [bx, y0 + 2.05, bz];
-            return [[T.wave0 - 0.2, E, Lk], [T.wave1 + 0.4, E, Lk], [T.put, [32, 20.5, C[1] + 2.2], [C[0] - 0.4, 17.4, C[1] + 0.4]]]; })()
-            : [[T.wave0 + 0.6, [32, 20.5, C[1] + 2.2], [C[0] - 0.7, 17.8, C[1] + 0.7]], [T.put, [32, 20.5, C[1] + 2.2], [C[0] - 0.4, 17.4, C[1] + 0.4]]]),
-          [T.bow1, [32.5, 21, C[1] + 3.5], [C[0], 17.4, C[1]]], [T.exit0 - 0.2, [32.5, 21, C[1] + 3.5], [C[0], 17.4, C[1]]], [T.end, [30, 24, C[1] + 12], [39, 17, C[1] + 10]]
+            // BIK_PLUS_487: from his RIGHT side (the left one was in the laver's machine); the putting down and the bowing from the south
+            const E = [bx - lx * 3.7, y0 + 2.4, bz - lz * 3.7], Lk = [bx, y0 + 2.05, bz];
+            return [[T.wave0 - 0.2, E, Lk], [T.wave1 + 0.4, E, Lk], [T.put, SO[0], SO[1]]]; })()
+            : [[T.wave0 + 0.6, SO[0], SO[1]], [T.put, SO[0], SO[1]]]),
+          [T.bow1, SO[0], SO[1]], [T.exit0 - 0.2, SO[0], SO[1]], [T.end, [C[0] + 1, 24, C[1] + 13], [C[0], 17, C[1] + 8]]
         ]; };
       const caps = () => [
         [0, "״והשור הולך לפניהם, וקרניו מצופות זהב, ועטרת של זית בראשו״ (ביכורים ג, ג); ״החליל מכה לפניהם עד שמגיעין להר הבית״ (ג, ד) — עולים בכבש שלפני שער חולדה"],
