@@ -468,17 +468,8 @@
     };
     smallRamps.sovevWest.visible = smallRamps.yesodT.visible = false;
     for (const [k, m] of Object.entries(smallRamps)) m.name = "smallRamp_" + k;
-    // SOVEV_RAMP_501 (יוני, 9.12.2026: ״לא צבעת אותו בלבן״; 18:17: ״למה לבן ל30 שני׳... הוא צריך תמיד להיות לבן!״; ״כל התיקונים
-    // שרלוונטיים גם לבית ראשון נכנסים גם שם״): הכבשים הקטנים העולים לסובב - שממזרח לכבש הגדול, ושל התוספות שממערב לו - לבנים תמיד,
-    // בכל המזבחות ובכל שיטות היסוד (smallRT נבנים להלן: לכן הצביעה בתמונה הראשונה). עד 18:17 - לבן צף ל־30 שניות בלחיצה בתפריט
-    {
-      const SOV_WHITE = new MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.92 });
-      const SOV = /^smallRamp_(yoseS|s)ovev(East|West)$|^smallRampRT_.+_sovev(East|West)$/;
-      const paint = () => g.traverse((o) => { if (SOV.test(o.name || "")) o.traverse((m) => { if (m.isMesh) m.material = SOV_WHITE; }); });
-      paint();
-      let painted = false;
-      if (Array.isArray(ctx.animated)) ctx.animated.push(() => { if (!painted) { painted = true; paint(); } });
-    }
+    // SOVEV_RAMP_501 (18:17: ״הוא צריך תמיד להיות לבן!״; 18:23: ״שים לב שהכבש לא בצבע של המזבח למרות ששניהם לבנים״): הלבן הוא חומר
+    // המזבח עצמו - כל הכבשים בחומר AS, שהוא חומר הגוף (BR) בדיוק, כמו שהם נבנים; בלי צביעה משלהם
     // 1.3.7 R. TAM'S READING (RTM, above): no yesod under the ramps. The big ramp floats over the sovev only and stands on the floor from
     // the wall's face; R. Chaim's air is then the sovev's amah and a quarter (as in the Second Temple model). The small ramps to the
     // sovev lose the step over the yesod; the one to the yesod runs ASKEW from the big ramp's side to the one amah of yesod in the

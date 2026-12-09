@@ -543,8 +543,8 @@
     // SOVEV_RAMP_501 (יוני, 9.12.2026: ״לא צבעת אותו בלבן״; 18:17: ״למה לבן ל30 שני׳... הוא צריך תמיד להיות לבן!״): הכבשים הקטנים
     // העולים לסובב - שממזרח לכבש הגדול, ושל התוספות שממערב לו (להלן, sov3) - לבנים תמיד, בכל אחד משני המזבחות. (עד 18:17 - לבן צף ל־30
     // שניות בלחיצה על ״כבש העלייה לסובב״ שבתפריט; הכפתור עכשיו רק מראה אותו)
-    const SOV_WHITE = new MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.92 });
-    for (const k of ["def", "yose"]) for (const m of sovR[k].children) m.material = SOV_WHITE;
+    // 18:23 (״שים לב שהכבש לא בצבע של המזבח למרות ששניהם לבנים״; ״הכבש ליסוד צריך להיות ג״כ לבן״): הלבן הוא סיד המזבח עצמו - כל
+    // הכבשים, הגדול, לסובב וליסוד, בחומר של גוף המזבח (AS), כמו שהם נבנים. (בין 18:17 ל־18:23 - לבן חלק משלו, שונה מן המזבח)
     // 1.8.1 (the user: "הכבש ליסוד לא מחובר לכלום"): it began at the ramp's very foot, at the floor, and rose to the yesod - a loose plank.
     // Rashi (Zevachim 62b): "והפונה ליסוד יוצא למערבו... ומתחיל לצאת בשיפולו של כבש רחוק מן המזבח כדי שיהא נוח לשפע ולירד ליסוד" - it
     // leaves the lower part of the big ramp, far from the altar, and slopes DOWN gently to the yesod. Now: out of the big ramp's west side where
@@ -553,8 +553,10 @@
     // 1.9.1 (the user: "מה זה? איך הוא קשור לכבש ולמה הוא נראה כך?"): a walk, not a wall - its top a lighter paving with a kerb on each
     // side, so that it reads as the path it is; R. Yose's altar has its own path (strip28), to its own corner of the yesod
     // 1.9.2 (the user: "כבש ליסוד — אפשר" - to make it stand out): its paving warm and a little lit, its kerbs dark, its name on a plate
-    const pathMat = new MeshStandardMaterial({ color: 0xe3b866, roughness: 0.8, emissive: 0x3a2508, emissiveIntensity: 0.6 });
-    const kerbMat = new MeshStandardMaterial({ color: 0x5a4a38, roughness: 0.9 });
+    // SOVEV_RAMP_501 (18:23: ״הכבש ליסוד צריך להיות ג״כ לבן״): הריצוף בחומר המזבח, והאבנים שבצדיו בגוון של הסובב - עד 18:23 ריצוף חם
+    // ומואר ואבני צד כהות (1.9.2, ״כבש ליסוד — אפשר״, כדי שיבלוט)
+    const pathMat = AS;
+    const kerbMat = SOVEV_MAT;
     const yesodPath = (x1, z1, h1, x2, z2, h2, grp) => {
       strip(x1, z1, h1, x2, z2, h2, 1.4, grp);
       const L = Math.hypot(x2 - x1, z2 - z1), ang = Math.atan2(z2 - z1, x2 - x1), slope = Math.atan2(h2 - h1, L);
@@ -602,7 +604,6 @@
     sov3.yose.visible = false;
     ramp3.add(sov3.def); ramp3.add(sov3.yose);
     for (const k of ["def", "yose"]) sovRamp(47.51 - SRW2, 47.51, -SOV_DX[k], sov3[k]);
-    for (const k of ["def", "yose"]) for (const m of sov3[k].children) m.material = SOV_WHITE;   // SOVEV_RAMP_501: לבן תמיד
     ctx2.layers.altarRamp3 = ramp3;
     ctx2.shared.__smallRampsY = (y) => { sovR.def.visible = sov3.def.visible = !y; sovR.yose.visible = sov3.yose.visible = !!y; };
     const rubD = new Group(), rubT = new Group();   // the rubuva: in the big ramp's west face - and, with the third ramp there, in that ramp's
