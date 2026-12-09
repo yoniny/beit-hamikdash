@@ -304,7 +304,7 @@
     const OV_YH = OV.H - 0.26, OV_MOUTH = OV_YH - 0.46;   // the hooks' height; the lamb's mouth (on the spit, under the legs and entrails)
     const buildRoast = () => {
       const R = { g: new Group() }; R.g.name = "pesachRoast"; R.g.visible = false; G.add(R.g);
-      const clayM = std(0xa8754e, { roughness: 0.95 }), sootM = std(0x2b1e16, { roughness: 1, side: DoubleSide }), ironM = std(0x4f545c, { roughness: 0.45, metalness: 0.55 });
+      const clayM = R.clayM = std(0xa8754e, { roughness: 0.95 }), sootM = R.sootM = std(0x2b1e16, { roughness: 1, side: DoubleSide }), ironM = std(0x4f545c, { roughness: 0.45, metalness: 0.55 });
       const add = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; o.userData.noPick = true; (par || R.g).add(o); return o; };
       // the oven: a jar of clay, open above - its outside to the rim, and its inside, black with the soot
       add(new LatheGeometry([[0.001, 0], [OV.R0, 0], [OV.R0 + 0.05, 0.6], [(OV.R0 + OV.R1) / 2 + 0.07, OV.H * 0.62], [OV.R1 + 0.03, OV.H - 0.1], [OV.R1, OV.H], [OV.R1 - OV.TH, OV.H]].map(([r, y]) => new Vector2(r, y)), 40), clayM);
@@ -350,6 +350,12 @@
       }
       const coil = []; for (let k = 0; k <= 40; k++) { const a = k * 0.55, y = OV_MOUTH + 0.07 + k * 0.0016; coil.push(new Vector3(Math.cos(a) * 0.1, y + Math.sin(k * 0.9) * 0.015, Math.sin(a) * 0.1)); }
       add(new TubeGeometry(new CatmullRomCurve3(coil), 80, 0.03, 8, false), std(0xc49184, { roughness: 0.55 }), R.out);
+      // PESACH_ROAST_VIEW_501: רבי יוסי הגלילי - ״ונותן את כרעיו ואת בני מעיו לתוכו״: הכרעים ובני המעיים בתוך גופו של הטלה, סביב השפוד
+      // (במבט מלמעלה הטלה שקוף למחצה, והם נראים בתוכו). מקומם בתוכו - בחירת מודל
+      R.inside = new Group(); R.inside.visible = false; R.g.add(R.inside);
+      { const coil2 = []; for (let k = 0; k <= 46; k++) { const a = k * 0.6, y = OV_MOUTH - 0.3 - k * 0.0085; coil2.push(new Vector3(Math.cos(a) * 0.075, y + Math.sin(k * 0.9) * 0.012, Math.sin(a) * 0.075)); }
+        add(new TubeGeometry(new CatmullRomCurve3(coil2), 90, 0.028, 8, false), std(0xc49184, { roughness: 0.55 }), R.inside);
+        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, sh = new Group(); add(new CylinderGeometry(0.024, 0.032, 0.26, 8).translate(0, -0.13, 0), std(0xb2705a, { roughness: 0.7 }), sh); sh.position.set(Math.cos(a) * 0.13, OV_MOUTH - 0.42 - (k % 2) * 0.12, Math.sin(a) * 0.13); sh.rotation.set(0, a, 0.12); R.inside.add(sh); } }
       // the men: the owner by the oven, looking in; his company round it (the crowd's figures)
       R.man = kohen(70, "pesachRoaster", 0x5a4632);
       R.co = new Group(); R.g.add(R.co);
@@ -1141,12 +1147,40 @@
       SH.slaughterZ = sg ? sg.position.z : 0;
       return SL && SL.current !== "bartenura" ? SL.current : null;
     };
+    // PESACH_ROAST_VIEW_501 (יוני, 9.12.2026 20:15: ״בשיטות ר' יוסי ור״ע לגבי הצליה, במקום הדגמה קצרה תעשה פשוט מבט מלמעלה שמסביר את
+    // ההבדל״): התנור לבדו, צלוי, מלמעלה - רבי עקיבא: הכרעים ובני המעיים על השפוד מעל פיו של הטלה (״תולין חוצה לו״); רבי יוסי הגלילי: בתוכו
+    // (הטלה שקוף למחצה, והם נראים בתוכו). לשלושים שניות (SH.features.pesachRoastView), ומתחלף עם השיטה שנבחרה
+    const RV = { on: false, hid: null };
+    const roastView = () => {
+      const d = build(), R = d.roast;
+      const glass = (on) => { for (const m of [R.clayM, R.sootM]) if (m.transparent !== on) { m.transparent = on; m.opacity = on ? 0.3 : 1; m.depthWrite = !on; m.needsUpdate = true; } };   // (the oven's wall as glass: the lamb in it seen)
+      if (!RV.on) {
+        glass(false);
+        if (RV.hid) { for (const [c, v] of RV.hid) c.visible = v; RV.hid = null; }
+        R.out.visible = true; R.inside.visible = false; if (R.meat.transparent) { R.meat.transparent = false; R.meat.opacity = 1; R.meat.depthWrite = true; R.meat.needsUpdate = true; }
+        if (!PS.run) G.visible = false;
+        return;
+      }
+      if (!RV.hid) RV.hid = G.children.map((c) => [c, c.visible]);
+      for (const c of G.children) c.visible = c === R.g;
+      G.visible = true; R.g.visible = true;
+      const [rx, rz] = ROAST_AT(), y = roastY(); R.g.position.set(rx, y, rz);
+      R.meat.color.setRGB(0.62, 0.42, 0.3); R.light.intensity = 2.6;
+      const yo = SH.pesachRoast.mode === "yossi";
+      R.out.visible = !yo; R.inside.visible = yo; glass(true);
+      if (R.meat.transparent !== yo) { R.meat.transparent = yo; R.meat.opacity = yo ? 0.38 : 1; R.meat.depthWrite = !yo; R.meat.needsUpdate = true; }
+    };
+    SH.features = SH.features || {};
+    SH.features.pesachRoastView = { key: "pesachRoastView", secs: 30, isOn: () => RV.on, on: () => { if (PS.run) return; RV.on = true; roastView(); }, off: () => { RV.on = false; roastView(); } };
+    { const S0 = SH.pesachRoast, set0 = S0.set.bind(S0); S0.set = (m) => { const r = set0(m); if (RV.on) roastView(); return r; }; }
+    SH.pesachRoastView = { eye: () => { const [rx, rz] = ROAST_AT(), y = roastY(); return [[rx + 2.0, y + OV.H + 1.5, rz + 2.0], [rx, y + OV_MOUTH - 0.35, rz]]; } };
     //@@include demo-seg
     // DEMO_SEG_501: start(a, b) - הקטע שבין a ל־b בלבד (PS.off: הזמן שנוסף לשעון ההליכה); start() - כל ההדגמה
     const start = (a, b) => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("pesachDemo");
+      if (RV.on) { RV.on = false; roastView(); }   // (PESACH_ROAST_VIEW_501: the view gives way to the demonstration)
       PS.off = a > 0 ? a : 0; PS.segB = b > 0 ? b : 0;
       const clip0 = ctx2.renderer ? ctx2.renderer.localClippingEnabled : null;   // FABLE_SCAN_500 R1: read before prime() turns it on
       const old = prime();
