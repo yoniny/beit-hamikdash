@@ -2656,6 +2656,28 @@
     const DX = TRK_X;
     const devVar = {};
     const devParts = {};   // ARK_GATES_208 (58-ark.js): each reading's door leaves (their hinges) and its curtain, for the demonstration
+    // DEVIR_NUM_501 (יוני, 9.12.2026: ״תוסיף מספור לקווים ב־2 השיטות״; ״9א הקווים״): הקווים הזוהרים ומספרים 1–5 - בשתי הקריאות של
+    // רש״י. ״ואני אומר״ (pent): חמש הצלעות של כל מזוזה (״חמשה צלעות היו למזוזות... ואינו מדבר לא במפתן ולא במשקוף״); ״כך שמעתי״
+    // (five): חמשת החלקים, כסדר לשונו - ״המפתן האחד, והמזוזות מכאן ומכאן שתים הרי שלש, והמשקוף שעליו עשוי כשתים״. שניהם דולקים ביחד
+    // (ctx.shared.devirPentEdges), וכל אחד נראה רק בקריאה שלו. צורת המספרים וגודלם - בחירת מודל
+    const devEdgeGroups = [];
+    const devEdgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: false });
+    const devNumSprite = (n) => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 96; const c = cv.getContext("2d");
+      c.fillStyle = "rgba(42,32,22,0.88)"; c.beginPath(); c.arc(48, 48, 44, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "#fff6c0"; c.lineWidth = 5; c.stroke();
+      c.fillStyle = "#fff6c0"; c.font = "700 58px 'Segoe UI', Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(n), 48, 52);
+      const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+      const sp = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.renderOrder = 6; sp.scale.set(0.85, 0.85, 1);
+      sp.userData.noPick = true; sp.raycast = int_noRaycast; return sp;
+    };
+    const devEdgesOf = (eg, meshes) => {
+      for (const o of meshes) {
+        const ln = new LineSegments(new EdgesGeometry(o.geometry, 20), devEdgeMat);
+        ln.userData.src = o; ln.position.copy(o.position); ln.rotation.copy(o.rotation); ln.scale.copy(o.scale);
+        ln.renderOrder = 5; ln.userData.noPick = true; ln.raycast = int_noRaycast; eg.add(ln);
+      }
+    };
     const buildDevirDoorway = (key) => {
       const vg = new Group();
       vg.name = "devir-door-" + key;
@@ -2729,14 +2751,24 @@
             ln.raycast = int_noRaycast;
             eg.add(ln);
           }
+          // DEVIR_NUM_501: 1–5 על חמש הצלעות של כל מזוזה, זו מעל זו, מעט מחוץ לכל צלע; מן הצלע שאל ההיכל (+x), סביב
+          for (const s of [-1, 1]) {
+            const cz = s * INT_DEVIR_HOLE / 2 - s * INT_PENT_APO, V = [];
+            for (let k = 0; k < 5; k++) { const th = (s < 0 ? -Math.PI / 2 : Math.PI / 2) + Math.PI / 5 + k * 2 * Math.PI / 5; V.push([DX + Math.cos(th) * INT_PENT_R, cz + Math.sin(th) * INT_PENT_R]); }
+            const faces = V.map((v, k) => { const w = V[(k + 1) % 5], mx = (v[0] + w[0]) / 2, mz = (v[1] + w[1]) / 2, dx = mx - DX, dz = mz - cz, d = Math.hypot(dx, dz); return { mx, mz, nx: dx / d, nz: dz / d, a: Math.atan2(-s * dz, dx) }; });
+            faces.sort((p, q) => ((p.a + 2 * Math.PI) % (2 * Math.PI)) - ((q.a + 2 * Math.PI) % (2 * Math.PI)));
+            faces.forEach((f, i) => { const sp = devNumSprite(i + 1); sp.scale.set(0.75, 0.75, 1); sp.position.set(f.mx + f.nx * 0.28, F + 2.4 + i * 1.75, f.mz + f.nz * 0.28); eg.add(sp); });   // (one above the other, each by its side - so that they do not hide each other)
+          }
           vg.add(eg);
-          ctx.shared.devirPentEdges = { on: false, set(v) { this.on = !!v; eg.visible = !!v; } };
+          devEdgeGroups.push(eg);
+          ctx.shared.devirPentEdges = { on: false, set(v) { this.on = !!v; for (const q of devEdgeGroups) q.visible = !!v; } };
         }
       } else {
         // square posts 1 x 1 (section: model choice), 0.1 proud of both faces; threshold 0.25 high (model choice; Rashi on 6:34 "חור המפתן"),
         // as deep as the wall (x -44.5..-43.5: review H2-INT-GEO-4 - it no longer runs through the bottom of the parochet)
-        for (const s of [-1, 1]) H.box(vg, TRK_T + 0.2, INT_DEVIR_DOOR_H, 1, s < 0 ? goldPostNorth : M.gold, DX, F, s * (INT_DEVIR_CLEAR / 2 + 0.5));
-        H.box(vg, TRK_T, 0.25, INT_DEVIR_CLEAR + 2, M.gold, DX, F, 0);
+        const fiveParts = [];   // DEVIR_NUM_501: in Rashi's order - the threshold, the two posts, the lintel's two beams
+        const posts5 = [-1, 1].map((s) => H.box(vg, TRK_T + 0.2, INT_DEVIR_DOOR_H, 1, s < 0 ? goldPostNorth : M.gold, DX, F, s * (INT_DEVIR_CLEAR / 2 + 0.5)));
+        fiveParts.push(H.box(vg, TRK_T, 0.25, INT_DEVIR_CLEAR + 2, M.gold, DX, F, 0));
         // the lintel "עשוי כשתים": two beams 0.6 x 1.4 leaning on each other over the posts - a gable: each rises from its post's top (y 24) to
         // the apex 2.2 higher at the centre, 0.2 proud of both wall faces (model choice, see above); they sit on the wall face above the doorway.
         // Review H2-INT-GEO-1: the rotation sign was inverted (the beams formed a V hanging into the doorway) - now +s: the north beam (s -1)
@@ -2746,6 +2778,20 @@
           const beam = H.box(vg, TRK_T + 0.4, 0.6, len, M.gold, 0, 0, 0);
           beam.position.set(DX, F + INT_DEVIR_DOOR_H + rise / 2 + 0.3, s * half / 2);
           beam.rotation.x = s * Math.atan2(rise, half);
+          fiveParts.push(beam);
+        }
+        // DEVIR_NUM_501: the edges of the five parts and their numbers - 1 the threshold, 2 and 3 the posts (from the heichal: the right, the
+        // north, first - as Hebrew is read), 4 and 5 the lintel's two beams; each number a little toward the heichal (+x) from its part
+        {
+          const lintel = fiveParts.splice(1, 2), order = [fiveParts[0], posts5[0], posts5[1], lintel[0], lintel[1]];
+          const eg5 = new Group(); eg5.name = "devir-five-edges"; eg5.visible = false;
+          devEdgesOf(eg5, order);
+          const at = [[DX + 0.75, F + 0.55, 0], [DX + 0.75, F + INT_DEVIR_DOOR_H * 0.45, -(INT_DEVIR_CLEAR / 2 + 0.5)], [DX + 0.75, F + INT_DEVIR_DOOR_H * 0.45, INT_DEVIR_CLEAR / 2 + 0.5],
+            [DX + 0.75, F + INT_DEVIR_DOOR_H + 1.5, -half / 2], [DX + 0.75, F + INT_DEVIR_DOOR_H + 1.5, half / 2]];
+          at.forEach((p, i) => { const sp = devNumSprite(i + 1); sp.position.set(p[0], p[1], p[2]); eg5.add(sp); });
+          vg.add(eg5);
+          devEdgeGroups.push(eg5);
+          if (ctx.shared.devirPentEdges) eg5.visible = !!ctx.shared.devirPentEdges.on;
         }
       }
       // two doors of olive wood (6:31 "דלתות עצי שמן"), each 3 wide x 12 high x 0.25 (thickness: model choice), hung on the posts; carved
