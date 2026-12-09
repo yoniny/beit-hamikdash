@@ -1052,7 +1052,9 @@
           // Rashi's first reading, lights the five sides of the posts and the lintel (ctx.shared.devirPentEdges) for those 15 s
           { t: "פתח הדביר (מזוזות חמישית) — שני ביאורי רש״י", view: "devirDoor", key: "devirDoor",
             feature: { key: "devirDoorView",
-              isOn: () => !!(ctx.shared.incenseSmoke && ctx.shared.incenseSmoke.on === false),
+              // DEVIR_EDGES_501 (יוני, 9.12.2026: ״בתוסף של אוצריא ההשתקפות של המזוזות החמישית משום מה לא מוצגת״): ״דלוק״ רק כשגם הקווים
+              // דולקים. עד עכשיו נבדק רק העשן: אם העשן כבר כבה (המבט של ״הפרוכת״ מכבה אותו לחמש־עשרה שניות), הלחיצה לא הדליקה את הקווים
+              isOn: () => { const S = ctx.shared.incenseSmoke, E = ctx.shared.devirPentEdges; return !!(S && S.on === false) && (!E || !!E.on); },
               on: () => { const S = ctx.shared.incenseSmoke, E = ctx.shared.devirPentEdges; if (S) S.set(false); if (E) E.set(true); },
               off: () => { const S = ctx.shared.incenseSmoke, E = ctx.shared.devirPentEdges; if (S) S.set(true); if (E) E.set(false); } } },
           // 1.0.1-K (K.4; the user: "על הפרוכת איור נשרים מצד ההיכל ואריות מצד קה"ק"): two faces; flyPoints.parochet / parochetDevir
@@ -2939,9 +2941,10 @@
             fly: () => {
               const dg = ctx.shared.devirGold;
               if (dg && dg.mode === "radak") { try { setCutaway(false); ctx.shared.sectionFor("z", 0, 15000); } catch (_) {} fly([-54, 24, 46], [-54, 22, 0]); return; }
+              // DEVIR_EDGES_501: אותה התכונה ואותו השעון של המקום ״פתח הדביר״ (המפתח devirDoorView), ולא שעון נפרד שכיבה את הקווים באמצע
               const S = ctx.shared.incenseSmoke, E = ctx.shared.devirPentEdges;
-              try { if (S) S.set(false); if (E) E.set(true); } catch (_) {}
-              clearTimeout(dg.tmr); dg.tmr = setTimeout(() => { try { if (S) S.set(true); if (E) E.set(false); } catch (_) {} }, 15000);
+              autoOff.run({ key: "devirDoorView", isOn: () => !!(S && S.on === false) && (!E || !!E.on),
+                on: () => { if (S) S.set(false); if (E) E.set(true); }, off: () => { if (S) S.set(true); if (E) E.set(false); } });
               fly([-10, 17, 0], [-43.5, 16, 0]);
             }
           });
