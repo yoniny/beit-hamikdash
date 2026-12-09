@@ -3601,14 +3601,17 @@
     beamG.rotateZ(Math.PI / 2);
     instMesh(g, beamG, M2.cedar, [-30, -15, 0, 15, 30].map((z) => m4(7, 60.5, z)));
     ctx2.labels.push({ text: "כלונסות של ארז — שלא יבעט", x: 7, y: 61.8, z: -15, size: 1.1 });
-    const chainG = new CylinderGeometry(0.07, 0.07, 24, 8);
-    instMesh(
-      g,
-      chainG,
-      M2.gold,
-      [m4(7, 52, -21), m4(7, 52, 21), m4(7, 52, -25), m4(7, 52, 25)],
-      false
-    );
+    // ULAM_CHAINS_501 (מכתב שהעביר יוני, 9.12.2026: ״שרשרות משמע שהם היו כשלשלת... שיורדות עד לגובה אדם״): השרשרות - שלשלאות של
+    // חוליות, מן התקרה (64) עד גובה אדם מעל רצפת האולם (25; הרצפה 22). יכין (מידות ג, ח, אות עד, 819:461): ״והשרשרות משולשלות מהתקרה
+    // למטה לתוך האולם״; (אות עה, 819:463): ״מפסגין בהשרשרות הללו עד נגד העטרות״. עד 5.0.0: ארבעה מוטות ישרים, 40..64 - אי אפשר היה
+    // לטפס בהם. מספרן, מקומן וגודל החוליות - בחירות מודל
+    {
+      const LINK = 0.36, TOP = 64, BOT = 25, n = Math.round((TOP - BOT) / LINK);
+      const linkG = new TorusGeometry(0.15, 0.035, 6, 14); linkG.scale(1, 1.55, 1);
+      const mats = [];
+      for (const z of [-25, -21, 21, 25]) for (let k = 0; k < n; k++) mats.push(m4(7, TOP - (k + 0.5) * LINK, z, 0, k % 2 ? Math.PI / 2 : 0, 0));
+      instMesh(g, linkG, M2.gold, mats, false);
+    }
     // 1.3.0: the menorah, the table and the golden altar are built by 45-vessels.js (the First Temple plugin's models, one of each)
     // 1.9.3: the parochot stand on the sloping floor (shorter by its rise there), and THE INNER PAROCHET'S HEAD IS BENT a little toward
     // the Holy of Holies (the user, of the kuntres, point 26: "עשה כך") - Sukkah 7b "ורבנן? ההוא דניכוף ביה פורתא, דמחזי כסכך" (108, line
