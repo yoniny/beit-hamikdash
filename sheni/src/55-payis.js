@@ -243,6 +243,9 @@
     const syncCar = () => { for (const x of [T1, T2, T3, T4]) x.userData.carrier.visible = x.visible; };
     const MARK = new Mesh(new SphereGeometry(0.14, 10, 8), mMark);
     MARK.visible = false;
+    // MARK_WARP_501 (יוני: ״כל מדי הספירה של הכהנים (הנקודה הצהובה בכל הפייסות) לא מעל הכהנים״): מקום הנקודה נלקח מן האצבע כפי שהיא
+    // מוצגת (localToWorld - כבר מוזזת ב־WARP), ולכן היא אינה יחידה של ההזזה; עד עכשיו הוזזה שוב, שתיים וחצי אמות מן הכהן
+    MARK.userData.noWarp = true;
     g.add(MARK);
     // two ladders for the watcher: from the court of Israel to the Gazit's roof, and from the roof to the top of the east wall
     const ladder = (x0, y0, z0, x1, y1, z1) => {
@@ -765,6 +768,8 @@
     const stripes = (on) => { for (const m of SASHES) m.material = on ? mSashDyed : mSashWhite; };
     // ---------- the runner
     let RUN = null;
+    // PAYIS_PACE_501 (יוני, 9.12.2026: ״היא גם קצת איטית״): כל ההדגמה מהירה ברבע - שנייה של התסריט היא 0.8 שנייה (הסדר והכתוביות כמו שהיו)
+    const PACE = 1.25;
     const P = SH.payis = {
       reading: "tamid",   // LOTS_LINK_207 (the user, 12.11.2026 20:28: "אביי"): the default is the order of the Mishnah - the first lottery in Beit HaMoked
       // PAYIS_GARMENTS: the avnet of an ordinary priest - "rambam" (as Rabbi: embroidered with dyed wool) | "butz" (R. Elazar b. R. Shimon: white)
@@ -781,9 +786,9 @@
       // tests: the state at a second of the script, the clock held there
       at(sec, free) { if (!RUN) start(); RUN.hold = Math.max(0, sec); RUN.free = !!free; RUN.evI = 0; resetFigures(); step(); return RUN ? RUN.S.dur : 0; },
       dur() { return RUN ? RUN.S.dur : build(this.reading).dur; },
-      now() { return RUN ? (RUN.hold >= 0 ? RUN.hold : (performance.now() - RUN.t0) / 1000) : -1; },   // DEMO_PAUSE_207 (tests: the run's second)
+      now() { return RUN ? (RUN.hold >= 0 ? RUN.hold : (performance.now() - RUN.t0) / 1000 * PACE) : -1; },   // DEMO_PAUSE_207 (tests: the run's second)
       // run on from a second of the script (tests; a skip, if the interface ever offers one)
-      seek(sec) { if (!RUN) start(); RUN.hold = -1; RUN.free = false; RUN.t0 = performance.now() - Math.max(0, sec) * 1000; RUN.evI = 0; RUN.sec = -1; resetFigures(); step(); },
+      seek(sec) { if (!RUN) start(); RUN.hold = -1; RUN.free = false; RUN.t0 = performance.now() - Math.max(0, sec) * 1000 / PACE; RUN.evI = 0; RUN.sec = -1; resetFigures(); step(); },
       // tests: the captions and the cameras with their seconds
       timeline() { const S = RUN ? RUN.S : build(this.reading); return { dur: S.dur, caps: S.caps.map((c) => [Math.round(c[0] * 10) / 10, c[1]]), cams: S.cams.map((c) => [Math.round(c[0] * 10) / 10, c[1], c[2]]), sky: S.sky.map((c) => [Math.round(c[0] * 10) / 10, c[1], c[2] || ""]) }; }
     };
@@ -838,7 +843,11 @@
     // המוקד לעזרה", 1:3; R. Yehuda, Middot 1:7 - the model's own wicket stands half under the court's floor, so the night draws
     // its own at the floor). With the day, and when it stops, every leaf is as it was.
     const GT = { saved: null, chel: null, court: null, wk: null }, gv = new Vector3();
-    const doorsOf = (x, z) => {
+    // GATES_WARP_501 (יוני, 9.12.2026: ״הם נכנסים בתוך הדלת - במקום שהיא תיפתח!״; ״הם יוצאים שוב דרך הקיר של הפשפש, והדלת של הפשפש לא
+    // נפתחת״): השערים מוזזים (WARP_487 - בית המוקד שתיים וחצי אמות צפונה), והחיפוש היה במספרי הבית - שני השערים לא נמצאו (2.5 מהם,
+    // והחיפוש עד 2.5), לא נפתחו, והפשפש לא נוצר. עכשיו החיפוש במקום המוצג
+    const doorsOf = (x0, z0) => {
+      const q = typeof WARP !== "undefined" && WARP.p ? WARP.p([x0, 0, z0]) : [x0, 0, z0], x = q[0], z = q[2];
       let best = null, bd = 2.5;
       ctx2.scene.traverse((o) => {
         if (!o.userData || !o.userData.tmDoors || o.children.length < 2) return;
@@ -972,7 +981,7 @@
     function step() {
       const R = RUN;
       if (!R) return;
-      const S = R.S, t = R.hold >= 0 ? R.hold : (performance.now() - R.t0) / 1000;
+      const S = R.S, t = R.hold >= 0 ? R.hold : (performance.now() - R.t0) / 1000 * PACE;
       // DEMO_HOUR_487 (the user, 8.12.2026 06:16: "376. מאושר"): the appointee knocks at 04:15, "ברקאי" at 05:20 (the day's list) - model choices
       if (SH.demoHour) {
         const kn = S.knock || 0, bk = S.barkaiAt || 0;
@@ -1089,12 +1098,12 @@
     // DEMO_PAUSE_207 (the user, 12.11.2026 20:34: "ההדגמה של הפייסות היא 4 דקות. אדם שעצר צריך להתחיל מההתחלה. יש סיכוי להשהות"): a press on
     // the model pauses the run (90-entry.js) - the clock stands at its second (hold), the eye is free; resume() goes on from that second,
     // the eye coming back to the demonstration's in under a second (blend); until 2.0.7 a press ended it
-    const pauseRun = () => { const R = RUN; if (!R || R.paused != null || R.hold >= 0) return; R.paused = (performance.now() - R.t0) / 1000; R.hold = R.paused; R.free = true; };
+    const pauseRun = () => { const R = RUN; if (!R || R.paused != null || R.hold >= 0) return; R.paused = (performance.now() - R.t0) / 1000 * PACE; R.hold = R.paused; R.free = true; };
     const resumeRun = () => {
       const R = RUN;
       if (!R || R.paused == null) return;
       const t = R.paused;
-      R.paused = null; R.hold = -1; R.free = false; R.t0 = performance.now() - t * 1000;
+      R.paused = null; R.hold = -1; R.free = false; R.t0 = performance.now() - t * 1000 / PACE;
       const cam = ctx2.camera, oc = ctx2.controls;
       if (cam && oc && oc.target) R.blend = { pos: cam.position.toArray(), tg: oc.target.toArray(), at: performance.now() };
     };

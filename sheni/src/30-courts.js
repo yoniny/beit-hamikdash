@@ -2991,9 +2991,12 @@
       // themselves (Tamid 1:1 with the Rambam's commentary; Shabbat 20a): a stone ring, logs and a flame in the middle of the hall; and in the
       // north-west chamber the steps going down to the bath (Tamid 1:1 "ומסיבה היתה תחת הבירה... ויורד וטובל")
       {
-        H2.ring(g, 2.4, 0.35, M2.stoneSmooth, X, FL + 0.25, Z);
-        H2.cyl(g, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z);
-        for (let i = 0; i < 6; i++) { const lg = H2.cyl(g, 0.22, 0.22, 3, M2.cedar, X, FL - 0.95 + (i % 2) * 0.45, Z); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
+        // HEARTH_ONE_501 (יוני, 9.12.2026: ״העצים לא מתחת לאש״): הטבעת, הגחלים והעצים בקבוצה אחת, שמוזזת כיחידה אחת (58-warp.js) - עד עכשיו
+        // כל עץ הוזז לבדו, ובהדגמת הפייסות נראו העצים בצד המדורה
+        const hearth = new Group(); hearth.name = "mokedHearth"; g.add(hearth);
+        H2.ring(hearth, 2.4, 0.35, M2.stoneSmooth, X, FL + 0.25, Z);
+        H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z);
+        for (let i = 0; i < 6; i++) { const lg = H2.cyl(hearth, 0.22, 0.22, 3, M2.cedar, X, FL - 0.95 + (i % 2) * 0.45, Z); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
         // 1.9.1 (the user: "בבית המוקד כדאי לעשות אש אמיתית"): the two cones are gone - the hearth burns with the altar's live flames (the
         // shader of 40-altar.js, made there for this place: ctx2.shared.mokedFire = { x, y, z }); the light flickers as before
         ctx2.shared.mokedFire = { x: X, y: FL + 0.4, z: Z };
