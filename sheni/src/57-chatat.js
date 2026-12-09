@@ -643,13 +643,15 @@
       const saltV = [V(P.step[0] + 1.9, yS + 4.4, P.step[1] - 3.3), V(P.salt[0] + 0.3, yS + 2.7, P.step[1])];   // from the north-east, above: his arm and the heap
       const below = [V(P.knee.wall + 4.6, F + 6.6, P.knee.z + 4.4), V(P.knee.wall, F + 4.9, P.knee.z - 0.3)];   // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
       const fire = [V(P.pyre[0] + 8, F + 15.5, P.pyre[1] + 9.5), V(P.pyre[0] + 2.5, F + 10.5, P.pyre[1] + 3.5)];
+      const high = [V(P.c[0] + 4.2, yS + 6.2, P.c[1] - 0.6), V(P.c[0] - 0.2, yS + 2.0, P.c[1] - 0.9)];   // high, outside the corner (the way between the close eyes)
       const tripV = [V(84, F + 24, 44), V(57, F + 3, 18)];   // the whole altar and the ramp, from the south-east, high
       const desh = [V(P.stand[0] + 5.5, F + 6.5, P.stand[1] + 6.5), V(P.deshen[0] + 0.5, F + 1.0, P.deshen[1] - 0.5)];
+      // (מן הכריעה אל המלח, ומן השסיעה אל המלח - דרך מבט גבוה מחוץ לקרן: בדרך הישרה העין עברה דרך הכהן)
       return [[0, ...foot], [3.5, ...foot], [8, ...ramp], [T.at - 3, ...ramp], [T.at - 0.6, ...close], [T.sep + 0.1, ...close], [T.kn0 + 0.7, ...below], [T.kn1, ...below],   // (הכריעה נראית מבחוץ: מלמעלה, בתחילתה, הכהן נראה כשוכב)
         [T.hk1 + 0.6, ...below],
-        [T.hs0 + 0.2, ...saltV], [T.hs1 - 0.3, ...saltV], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.2, ...close], [T.cr1, ...close],
+        [T.kn3 + 0.1, ...high], [T.hs0 + 0.6, ...saltV], [T.hs1 - 0.3, ...saltV], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.2, ...close], [T.cr1, ...close],
         [T.d0 + 1.2, ...tripV], [T.d1 - 1.0, ...tripV], [T.p0 - 0.2, ...desh], [T.p1, ...desh], [T.u0 + 1.0, ...tripV], [T.u1 - 0.8, ...tripV],
-        [T.sh0 - 0.6, ...close], [T.bs0 + 0.2, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
+        [T.sh0 - 0.6, ...close], [T.sh1 + 0.1, ...close], [T.bs0 + 0.2, ...high], [T.bs0 + 0.9, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
     };
     const leaveO = () => {
       if (!OF.saved) return;
@@ -688,6 +690,6 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { stopO(); startO(); }
     });
-    SH.olatOfDemo = { start: () => startO(0), focus: (part) => { const T = otimes(); stopO(); return startO(part === "crop" ? T.cr0 - 2.5 : 0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyO(t); return okeys(); }, D: () => DO,
+    SH.olatOfDemo = { keys: () => okeys(), start: () => startO(0), focus: (part) => { const T = otimes(); stopO(); return startO(part === "crop" ? T.cr0 - 2.5 : 0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyO(t); return okeys(); }, D: () => DO,
       set: (k, v) => { if (k in OF && typeof v === "string") OF[k] = v; return OF[k]; } };
   }

@@ -1588,6 +1588,11 @@
       const wW = [], bW = [], dW = [], pW = [];
       for (const z of [-5, 5]) { wW.push(m4(-71.55, WY, z, 0, -Math.PI / 2, 0)); bW.push(m4(-71.55 + 3.9, WY, z, 0, -Math.PI / 2, 0)); dW.push(m4(-71.55, HW_Y1 + 0.1, z, 0, -Math.PI / 2, 0)); pW.push(m4(-64.85, WY, z, 0, Math.PI / 2, 0)); }
       instMesh(g, winG, winMat, wW, false); instMesh(g, backG, backMat, bW, false); DOMES.push(instMesh(g, domeG, domeM, dW, false)); instMesh(g, pG, dayM, pW, false);
+      // YACHIN_WIN_501: the two windows of the gate's wall toward the ulam (the wall itself - gateWall, below, with their holes): the reveal
+      // on its ulam face (x 1.5), the dark back, the dome over each on the ulam's side (with DOMES), the square of daylight inside
+      { const wE = [], bE = [], dE = [], pE = [];
+        for (const z of [-2.75, 2.75]) { wE.push(m4(1.55, WY, z, 0, Math.PI / 2, 0)); bE.push(m4(1.55 - 3.9, WY, z, 0, Math.PI / 2, 0)); dE.push(m4(1.55, HW_Y1 + 0.1, z, 0, Math.PI / 2, 0)); pE.push(m4(-4.56, WY, z, 0, -Math.PI / 2, 0)); }
+        instMesh(g, winG, winMat, wE, false); instMesh(g, backG, backMat, bE, false); DOMES.push(instMesh(g, domeG, domeM, dE, false)); instMesh(g, pG, dayM, pE, false); }
       ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, ג, אות כד)", x: -24, y: 62.5, z: 37, size: 1.3 });   // FABLE_FIX_500 (F7): the mishnah and the letter, as the cards
       // ATAROT_488 (the user, 8.12.2026 19:08, of his sources on Middot 3:8 "ורואין את העטרת": "לכתוב את המקורות ולהוסיף מתג"; 19:14 "רק
       // לחלם ולטוביה - כתוב מפורש!"): TWO READINGS of the crowns in the windows (the row sh112; ctx2.shared.atarot.set("geonim" | "rashi")).
@@ -1607,7 +1612,22 @@
           const ch = new Mesh(new CylinderGeometry(0.02, 0.02, HW_Y1 - (WY - 0.35) - 0.15, 6), m); ch.position.set(xC, (HW_Y1 + WY - 0.2) / 2, z); CR.add(ch);
           if (z > 0) cut.push(c, ch);
         }
-        ctx2.shared.atarot = { mode: "geonim", set(k) { this.mode = k === "rashi" ? "rashi" : "geonim"; const on = this.mode === "rashi"; for (const d of DOMES) d.visible = !on; CR.visible = on; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
+        // ATAROT_MS_501 (יוני, 9.12.2026 23:19: ״תוסיף את השיטת מלאכת שלמה״): THE THIRD READING - מלאכת שלמה (מידות ג, ח, 1210:137):
+        // ״ושרשרות של זהב היו קבועות בתקרות האולם ותלויות למטה באולם שאוחזין בהם פרחי כהונה ומפסגין ועולין ליהנות בהדר העטרות שעשו חלם
+        // וחבריו... בחלונות עליית האולם״ (וכעין זה ברבנו שמעיה, 645:120) - העטרות בחלונות האולם: שתיים, של זהב ושל כסף, תלויות מבפנים
+        // בשני החלונות העליונים של חזית האולם (54..60) שליד השרשרות (z ±24.6; השרשרות ב־±21, ±25), ובחלון - זכוכית כמו מבחוץ. ״עליית
+        // האולם״ - במודל חלקו העליון של חלל האולם, תחת תקרתו; המקום והגודל - בחירות מודל
+        const MS = new Group(); MS.name = "ulamAtarot"; MS.visible = false; g.add(MS);
+        { const paneI = new MeshStandardMaterial({ color: 0x31414d, roughness: 0.08, metalness: 0.35, transparent: true, opacity: 0.88, emissive: 0x0b1218 });
+          for (const [z, m] of [[24.6, goldM2], [-24.6, silverM]]) {
+            const pn = new Mesh(new BoxGeometry(0.1, 6, 4), paneI); pn.position.set(12.44, 57, z); MS.add(pn);
+            for (const [dy, dz, h, w] of [[3.2, 0, 0.4, 4.8], [-3.2, 0, 0.4, 4.8], [0, 2.2, 6, 0.4], [0, -2.2, 6, 0.4]]) { const f = new Mesh(new BoxGeometry(0.3, h, w), M2.stoneSmooth || M2.marble); f.position.set(12.35, 57 + dy, z + dz); MS.add(f); }
+            const c = new Mesh(crownG, m); c.position.set(11.9, 57.4, z); c.castShadow = true; MS.add(c);
+            const ch = new Mesh(new CylinderGeometry(0.02, 0.02, 59.6 - 57.75, 6), m); ch.position.set(11.9, (59.6 + 57.75) / 2, z); MS.add(ch);
+            const hk = new Mesh(new BoxGeometry(0.55, 0.08, 0.08), m); hk.position.set(12.15, 59.6, z); MS.add(hk);
+          }
+          MS.traverse((o) => { if (o.isMesh) { o.userData.noPick = true; const UF = ctx2.shared.__ulamFrontCut; if (Array.isArray(UF)) UF.push(o); } }); }
+        ctx2.shared.atarot = { mode: "geonim", set(k) { this.mode = k === "rashi" ? "rashi" : k === "ms" ? "ms" : "geonim"; for (const d of DOMES) d.visible = this.mode === "geonim"; CR.visible = this.mode === "rashi"; MS.visible = this.mode === "ms"; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
       }
     }
     H2.box(g, 6, 85, 1.1, M2.marble, -2, F, -35);
@@ -1649,18 +1669,18 @@
     const lineS = H2.box(g, 61, 40, 0.6, lineMat, -35, F, 9.68);
     H2.box(g, 0.6, 40, 18.76, lineMat, -65.18, F, 0);
     cut.push(lineS);
-    const gateWall = H2.wall(g, {   // 1.9.1: kept - R. Yehuda's way (below) puts a passage in its north jamb while it is shown
-      axis: "z",
-      length: 20,
-      height: 85,
-      thickness: 6,
-      mat: M2.gold,
-      occlude: false,
-      cx: -1.5,
-      cz: 0,
-      y: F,
-      openings: [{ center: 0, width: 10, height: 20 }]
-    });
+    // YACHIN_WIN_501 (מכתב שהעביר יוני, 9.12.2026; יוני: ״בגדול זה בן אדם צודק, אז תעבור על המקורות ותתקן״): יכין (מידות ג, ח, אות עה,
+    // 819:463): ״מפסגין בהשרשרות הללו עד נגד העטרות שממעל לחלונות ההיכל שהיו תחת תקרת האולם. שהרי תקרת האולם ממעל לחלל ההיכל
+    // וחלונותיו״; (אות עו, 819:465): ״היו כיפות מוזהבות ממעל להחלונות של היכל בחוץ... וכן מוכח דאם העטרות בפנים ההיכל היו, האיך
+    // כשיפסגו באולם יהיו יכולים לראות העטרות שבפנים״ - לכן חלונות ההיכל שהעטרות מעליהם פונים אל האולם: שני חלונות בכותל שבין ההיכל
+    // לאולם, מעל פתח ההיכל (גובהם כחלונות שמעל התאים), וכיפה מוזהבת מעל כל אחד מצד האולם (ATAROT_488, DOMES). עד 5.0.0 החלונות היו רק
+    // בכותלי הצפון והדרום, ומתוך האולם לא נראו. מספרם, מקומם וגודלם - בחירות מודל. הכותל: ארבע אמות מבחוץ (צד האולם) עם החלונות, ושתיים
+    // מבפנים שלמות, כשאר חלונות ההיכל
+    const GWIN_Z = [-2.75, 2.75], GWIN_Y = 55.75;   // the windows' centres (z) and their bottom (y; 3 x 2.5, as the windows over the cells)
+    const gateWall = new Group(); g.add(gateWall);   // 1.9.1: kept - R. Yehuda's way (below) puts a passage in its north jamb while it is shown
+    H2.wall(gateWall, { axis: "z", length: 20, height: 85, thickness: 2, mat: M2.gold, occlude: false, cx: -3.5, cz: 0, y: F, openings: [{ center: 0, width: 10, height: 20 }] });
+    H2.wall(gateWall, { axis: "z", length: 20, height: 85, thickness: 4, mat: M2.gold, occlude: false, cx: -0.5, cz: 0, y: F,
+      openings: [{ center: 0, width: 10, height: 20 }, ...GWIN_Z.map((z) => ({ center: -z, width: 3, height: 2.5, y0: GWIN_Y - F }))] });   // (axis z: the shape's x is -z)
     // BEHIND_DOORS_306 (a report sent on to the user, 20.11.2026; the user: "רק בבית שני"): "והפנימיות נפתחות לתוך הבית לכסות אחר
     // הדלתות, שכל הבית טוח בזהב, חוץ מאחר הדלתות" (Middot 4:1). The gate wall was all gold; now its inner face beside the doorway -
     // from the doorway to the side walls' liners, the doors' height (Tiferet Yisrael there: "חוץ מאותן ה' אמות מזה ומזה לדלתות

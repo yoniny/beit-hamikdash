@@ -595,7 +595,7 @@
     // WALL_NOTCH_420: a plain opening is a notch in the outline, not a hole whose bottom lies on the wall's bottom - such a hole left a face of
     // no thickness across the opening at the wall's foot (seen from below as a sheet, and found by the walkers' rays as a floor: in Tiferet
     // Yisrael's reading of the chel the steps go up under the court's gates)
-    const notch = openings.filter((o) => !o.gable && !o.arched && o.width > 0).sort((p, q) => (p.center || 0) - (q.center || 0));
+    const notch = openings.filter((o) => !o.gable && !o.arched && !(o.y0 > 0) && o.width > 0).sort((p, q) => (p.center || 0) - (q.center || 0));
     shape.moveTo(-length / 2, 0);
     for (const o of notch) { const c0 = (o.center || 0) - o.width / 2, c1 = (o.center || 0) + o.width / 2; shape.lineTo(c0, 0); shape.lineTo(c0, o.height); shape.lineTo(c1, o.height); shape.lineTo(c1, 0); }
     shape.lineTo(length / 2, 0);
@@ -621,11 +621,12 @@
         p.lineTo(hc + w2, straight);
         p.absarc(hc, straight, w2, 0, Math.PI, false);
         p.lineTo(hc - w2, 0);
-      } else {
-        p.moveTo(hc - w2, 0);
-        p.lineTo(hc + w2, 0);
-        p.lineTo(hc + w2, hh);
-        p.lineTo(hc - w2, hh);
+      } else {   // (YACHIN_WIN_501: o.y0 - a raised opening, its bottom o.y0 over the wall's foot - a window)
+        const b0 = o.y0 > 0 ? o.y0 : 0;
+        p.moveTo(hc - w2, b0);
+        p.lineTo(hc + w2, b0);
+        p.lineTo(hc + w2, b0 + hh);
+        p.lineTo(hc - w2, b0 + hh);
         p.closePath();
       }
       shape.holes.push(p);
