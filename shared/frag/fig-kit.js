@@ -108,7 +108,10 @@
     };
     // walking along a way from t0 at v amot a second (from: the floor's ray height); he stands at its end
     const walkK = (K, P, t, t0, v, from, yaw1) => {
-      const s = (t - t0) * v, q = along(P, s), mv = s > 0 && s < P.len, y = fl(q[0], q[1], from, 120);
+      // FABLE_SCAN_500 F22 (הסריקה האחרונה, 9.12.2026): הקרן אל הרצפה יוצאת מגובה from. בהר המשחה (from 160) היא הגיעה רק עד גובה 40,
+      // והקרקע שם נמוכה מזה - לא נמצאה רצפה, והכהן השורף הועמד בגובה 0, מתחת לאדמה (כשהקיף את המערכה להצית אותה, וכשעמד ושמר).
+      // מגובה כזה הקרן ארוכה יותר (260, כמו בהעמדת הזקנים שם)
+      const s = (t - t0) * v, q = along(P, s), mv = s > 0 && s < P.len, y = fl(q[0], q[1], from, from > 100 ? 260 : 120);
       stand(K, q[0], y + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0), q[1], !mv && yaw1 != null ? yaw1 : q[2], 0);
       return mv;
     };
