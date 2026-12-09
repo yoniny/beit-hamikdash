@@ -20,14 +20,18 @@
   // THE ORDER OF THE DEMONSTRATION: the fine flour's whole way (its making by its owner - an Israelite, "כשרים בזר" - at a table in the
   // court, the bringing to the priest, the bringing near at the south-west corner, the handful, its vessel, the frankincense on it, the
   // salt and the fire on the altar's top); then the four baked ones, each its own making only, at the same table, the pan and the oven
-  // beside it, their vessels left in a row - "and the rest as the fine flour's" (the caption).
-  // MODEL CHOICES: the table, the brazier and the oven, their places (south-west of the altar, by the corner of the bringing near), the
-  // vessels' forms, the loaves' and the pieces' size, the gestures, the times and the eye.
+  // beside it - "and the rest as the fine flour's" (the caption).
+  // MODEL CHOICES (MENACHOT_REBUILD_501, יוני 9.12.2026 19:10: ״הכל בורח, הכהן הולך אחורה על הכבש, אין סימטריה, אין חשיבה גיאומטרית...
+  // ידיים לא מחוברות, ידיים מסוכלות״): העמדה על ציר המזבח והכבש, לפני רגלי הכבש - השולחן במרכז, הכירה משמאל בעל המנחה והתנור מימינו,
+  // במרחק שווה; על השולחן: הקערה של הבלילה באמצע, כד השמן מימין וכד המים (הפושרין) משמאל, הסל של הסלת ומחתת הלבונה מאחור משני הצדדים,
+  // וכלי השרת שבעבודה באמצע מאחור. גובה השולחן, הכירה והתנור - כך שהידיים מגיעות אליהם (בדיקה: כל יד מגיעה אל מקומה, לא מאחורי הגב
+  // ולא בשיכול ידיים). הדמויות פונות לכיוון ההליכה. מן העמדה אל קרן המזבח ואל רגלי הכבש - מעבר של המצלמה (הדרך שם בין הספסלים צרה).
+  // המקומות, הצורות, התנועות, הזמנים והמבט - בחירות של המודל.
   //@@include fig-kit
   async function buildMenachot(ctx2) {
     const SH = ctx2.shared;
     if (!ctx2.root || !SH.priestKit || typeof tm_figKit !== "function") return;
-    const MN = { run: false, saved: null, kem: "rambam", off: 0, segB: 0 };
+    const MN = { run: false, saved: null, kem: "rambam", off: 0, segB: 0, chk: null, ct: 0 };
     const G = new Group();
     G.name = "menachotDemo";
     G.visible = false;
@@ -35,18 +39,21 @@
     ctx2.root.add(G);
     const FK = tm_figKit(ctx2, SH.priestKit, G);
     if (!FK) return;
-    const { fl, FLC, KF, kohen, rest, stand, reach, way, along, RH, LH, handW } = FK;
+    const { fl, FLC, KF, kohen, rest, stand, reach, toL, toW, fwd, RH, LH, handW, hangW } = FK;
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u;
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));
+    const ang = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+    const angLerp = (a, b, u) => a + ang(b - a) * u;
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const F = LV.KOH, TOP = F + 9;
     const goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
     const silverM = std(0xd9dde3, { metalness: 0.85, roughness: 0.25 }), copperM = std(0xa0643a, { metalness: 0.6, roughness: 0.45 });
-    const ironM = std(0x3a3a3e, { metalness: 0.6, roughness: 0.5 }), woodM = std(0x7a5634, { roughness: 0.85 });
+    const ironM = std(0x3a3a3e, { metalness: 0.6, roughness: 0.5 }), woodM = std(0x7a5634, { roughness: 0.85 }), clayM = std(0xb98457, { roughness: 0.9 });
     const flourM = std(0xf3efe4, { roughness: 0.95 }), oilM = std(0xd9b43c, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 });
+    const waterM = std(0xbfd8e6, { roughness: 0.1, transparent: true, opacity: 0.6 }), mixM = std(0xeadba0, { roughness: 0.9 });
     const doughM = std(0xe9dcbc, { roughness: 0.9 }), frankM = std(0xf7f4ea, { roughness: 0.5 }), coalM = std(0xff6a1a, { emissive: 0xff4a10, emissiveIntensity: 0.9 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
-    const _p = new Vector3(), _q = new Vector3(), _w = new Vector3();
+    const _p = new Vector3(), _w = new Vector3();
     // the hand turned so that its fingers go along F and its palm looks toward N, in the figure's own frame (as 57-chatat.js handQl)
     const handQl = (sd, F2, N) => {
       const Fh = new Vector3(0, -1, 0), Nh = new Vector3(-sd * Math.sin(0.95), 0, -Math.cos(0.95)), Bh = new Vector3().crossVectors(Fh, Nh);
@@ -64,82 +71,85 @@
     // ---- the vessels (a profile turned round the vertical: [radius, height] from the bottom)
     const lathe = (pts, seg) => new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), seg || 28);
     const bowlG = (r, h) => lathe([[0, 0], [r * 0.55, 0], [r * 0.62, 0.012], [r * 0.9, h * 0.55], [r, h], [r * 0.97, h], [r * 0.86, h * 0.55], [r * 0.5, 0.025], [0, 0.025]]);
+    // ---- המידות: השולחן (גובה הדף, אורכו ורחבו), הכירה, התנור, הכלים
+    const TT = 1.6, TW = 3.2, TD = 1.1, PAN_Y = 1.45, OVEN_H = 1.5;
+    const R_KLI = 0.2, R_MIX = 0.26, R_BSK = 0.24;
+    const JUG_NECK = 0.2, JUG_MOUTH = 0.27;
     let D = null;
     const build = () => {
       if (D) return D;
       D = {};
       D.owner = kohen(3, "minchaOwner", 0x5b4a3a);
       D.priest = kohen(14, "minchaPriest");
-      // the table, the brazier with its two pans, the oven
+      // השולחן
       D.table = new Group(); G.add(D.table);
-      { const top = mk(new BoxGeometry(2.6, 0.08, 1.05), woodM, D.table); top.position.y = 1.21;
-        for (const [x, z] of [[-1.2, -0.42], [1.2, -0.42], [-1.2, 0.42], [1.2, 0.42]]) { const l = mk(new BoxGeometry(0.08, 1.2, 0.08), woodM, D.table); l.position.set(x, 0.6, z); } }
-      // the brazier under the pans (18:39: ״למה הוא נראה כמו פנס?״ - until then a tall drum with a glowing top): a wide, low copper basin
-      // on three legs, its coals within - black, some of them glowing
+      { const top = mk(new BoxGeometry(TW, 0.08, TD), woodM, D.table); top.position.y = TT - 0.04;
+        for (const [x, z] of [[-TW / 2 + 0.1, -TD / 2 + 0.08], [TW / 2 - 0.1, -TD / 2 + 0.08], [-TW / 2 + 0.1, TD / 2 - 0.08], [TW / 2 - 0.1, TD / 2 - 0.08]]) { const l = mk(new BoxGeometry(0.08, TT - 0.08, 0.08), woodM, D.table); l.position.set(x, (TT - 0.08) / 2, z); }
+        for (const z of [-TD / 2 + 0.08, TD / 2 - 0.08]) { const b = mk(new BoxGeometry(TW - 0.2, 0.06, 0.04), woodM, D.table); b.position.set(0, 0.35, z); } }
+      // הכירה: קערת נחושת רחבה על שלוש רגליים, הגחלים בתוכה; המחבת והמרחשת על שפתה (PAN_Y)
       D.brazier = new Group(); G.add(D.brazier);
-      { const bm = copperM.clone(); bm.side = DoubleSide;
-        const b = mk(lathe([[0, 0], [0.22, 0], [0.4, 0.12], [0.46, 0.24], [0.48, 0.25], [0.45, 0.25], [0.38, 0.13], [0.21, 0.02], [0, 0.02]], 28), bm, D.brazier); b.position.y = 0.62;
-        // BRAZIER_LEGS_501 (the user, 18:54: "שים לב שהרגליים... באמת מחוברות אליו"): each leg from under the basin's bottom (r 0.24, where
-        // its wall is y 0.633 - the leg's top a little into it) out and down to the floor (r 0.4), a small foot under it; a ring between them
+      { const bm = copperM.clone(), by = PAN_Y - 0.25; bm.side = DoubleSide;
+        const b = mk(lathe([[0, 0], [0.22, 0], [0.4, 0.12], [0.46, 0.24], [0.48, 0.25], [0.45, 0.25], [0.38, 0.13], [0.21, 0.02], [0, 0.02]], 28), bm, D.brazier); b.position.y = by;
+        // (כל רגל מתחת לקרקעית הקערה - r 0.24, ראשה בתוך הדופן - אל הרצפה, r 0.42; כף קטנה תחתיה; טבעת ביניהן)
+        const top = (a) => new Vector3(Math.cos(a) * 0.24, by + 0.03, Math.sin(a) * 0.24), bot = (a) => new Vector3(Math.cos(a) * 0.42, 0.02, Math.sin(a) * 0.42);
         for (let k = 0; k < 3; k++) {
-          const a = k * Math.PI * 2 / 3 + 0.4, top = new Vector3(Math.cos(a) * 0.24, 0.66, Math.sin(a) * 0.24), bot = new Vector3(Math.cos(a) * 0.4, 0.02, Math.sin(a) * 0.4);
-          const dv = top.clone().sub(bot), len = dv.length(), l = mk(new CylinderGeometry(0.03, 0.035, len, 8), copperM, D.brazier);
-          l.position.copy(top).add(bot).multiplyScalar(0.5); l.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dv.normalize());
-          const ft = mk(new CylinderGeometry(0.05, 0.055, 0.03, 10), copperM, D.brazier); ft.position.set(bot.x, 0.015, bot.z);
+          const a = k * Math.PI * 2 / 3 + Math.PI / 2, T0 = top(a), B0 = bot(a);
+          const dv = T0.clone().sub(B0), len = dv.length(), l = mk(new CylinderGeometry(0.03, 0.035, len, 8), copperM, D.brazier);
+          l.position.copy(T0).add(B0).multiplyScalar(0.5); l.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dv.normalize());
+          const ft = mk(new CylinderGeometry(0.05, 0.055, 0.03, 10), copperM, D.brazier); ft.position.set(B0.x, 0.015, B0.z);
         }
-        { const rg = mk(new TorusGeometry(0.34, 0.014, 6, 30), copperM, D.brazier); rg.rotation.x = Math.PI / 2; rg.position.y = 0.26; }   // (at y 0.26 the legs are at r 0.34)
+        { const yr = 0.45, rr = 0.42 - 0.18 * (yr - 0.02) / (by + 0.01), rg = mk(new TorusGeometry(rr, 0.014, 6, 30), copperM, D.brazier); rg.rotation.x = Math.PI / 2; rg.position.y = yr; }
         const coalBlk = std(0x1c1714, { roughness: 0.95 });
-        for (let k = 0; k < 34; k++) { const a = k * 2.39996, r = 0.34 * Math.sqrt((k + 0.5) / 34), q = mk(new DodecahedronGeometry(0.045 + (k % 3) * 0.01, 0), k % 3 === 0 ? coalM : coalBlk, D.brazier); q.position.set(Math.cos(a) * r, 0.72 + (k % 4) * 0.012, Math.sin(a) * r); q.rotation.set(k, k * 0.7, 0); q.castShadow = false; } }
-      // מחבת: flat, without a rim; מרחשת: deep, with a rim ("יש לה שפה")
-      D.machavat = mk(lathe([[0, 0], [0.36, 0], [0.37, 0.025], [0, 0.025]]), ironM, D.brazier); D.machavat.position.y = 0.87;
-      D.marcheshet = mk(lathe([[0, 0], [0.3, 0], [0.34, 0.16], [0.355, 0.16], [0.31, 0.015], [0, 0.015]]), ironM, D.brazier); D.marcheshet.material = ironM.clone(); D.marcheshet.material.side = DoubleSide; D.marcheshet.position.y = 0.87;
-      // the oven: "ותנור של מקדש של מתכת היה" - a metal drum, open above, the fire within
-      // (18:39) an oven's own form: wide below and narrowing up, open above, a small door for the fire at its foot; of metal (12:23), dark
+        for (let k = 0; k < 34; k++) { const a = k * 2.39996, r = 0.34 * Math.sqrt((k + 0.5) / 34), q = mk(new DodecahedronGeometry(0.045 + (k % 3) * 0.01, 0), k % 3 === 0 ? coalM : coalBlk, D.brazier); q.position.set(Math.cos(a) * r, by + 0.1 + (k % 4) * 0.012, Math.sin(a) * r); q.rotation.set(k, k * 0.7, 0); q.castShadow = false; } }
+      // מחבת: שטוחה, בלי שפה; מרחשת: עמוקה, ״יש לה שפה״ - שתיהן רחבות מפי הכירה ויושבות עליה
+      D.machavat = mk(lathe([[0, 0], [0.5, 0], [0.51, 0.025], [0, 0.025]]), ironM, D.brazier); D.machavat.position.y = PAN_Y;
+      D.marcheshet = mk(lathe([[0, 0], [0.42, 0], [0.5, 0.16], [0.515, 0.16], [0.43, 0.015], [0, 0.015]]), ironM, D.brazier); D.marcheshet.material = ironM.clone(); D.marcheshet.material.side = DoubleSide; D.marcheshet.position.y = PAN_Y;
+      // התנור: ״ותנור של מקדש של מתכת היה״ - רחב למטה וצר למעלה, פתוח מלמעלה, פתח קטן לאש בתחתיתו
       D.oven = new Group(); G.add(D.oven);
-      { const om = std(0x5b4636, { metalness: 0.55, roughness: 0.55 }); om.side = DoubleSide;
-        mk(lathe([[0.56, 0], [0.55, 0.3], [0.48, 0.7], [0.36, 1.02], [0.3, 1.1], [0.27, 1.1], [0.33, 1.0], [0.45, 0.7], [0.52, 0.3], [0.53, 0]], 30), om, D.oven);
-        const r = mk(new TorusGeometry(0.285, 0.025, 8, 24), om, D.oven); r.rotation.x = Math.PI / 2; r.position.y = 1.1;
+      { const om = std(0x5b4636, { metalness: 0.55, roughness: 0.55 }); om.side = DoubleSide; const H = OVEN_H;
+        mk(lathe([[0.56, 0], [0.55, 0.27 * H], [0.48, 0.63 * H], [0.36, 0.92 * H], [0.3, H], [0.27, H], [0.33, 0.91 * H], [0.45, 0.63 * H], [0.52, 0.27 * H], [0.53, 0]], 30), om, D.oven);
+        const r = mk(new TorusGeometry(0.285, 0.025, 8, 24), om, D.oven); r.rotation.x = Math.PI / 2; r.position.y = H;
         const door = mk(new PlaneGeometry(0.24, 0.2), std(0x110b08, { roughness: 1, emissive: 0xff5a10, emissiveIntensity: 0.55 }), D.oven); door.position.set(0, 0.16, 0.565); door.rotation.x = -0.03;
         const c = mk(new CylinderGeometry(0.46, 0.46, 0.06, 18), coalM, D.oven); c.position.y = 0.06; }
-      // the owner's silver basket of flour (קלתות של כסף), the oil's jug (a log), the mixing vessel, the vessels of service (gold), the frankincense's cup
+      // הכלים: סל הסלת של כסף (״קלתות של כסף״), כד השמן (לוג), כד המים, קערת הבלילה, כלי השרת (זהב), מחתת הלבונה, הכלי של הקמץ
       const fillOf = (r, m) => { const f = mk(new CylinderGeometry(r, r * 0.8, 1, 24), m); f.visible = false; return f; };
-      D.basket = mk(bowlG(0.24, 0.17), silverM); D.basketFill = fillOf(0.2, flourM);
-      D.jug = new Group(); G.add(D.jug);
-      mk(lathe([[0, 0], [0.07, 0], [0.1, 0.09], [0.09, 0.17], [0.045, 0.22], [0.05, 0.27], [0.042, 0.27], [0.036, 0.22], [0, 0.22]]), copperM, D.jug);
-      D.mixer = mk(bowlG(0.26, 0.15), copperM); D.mixFill = fillOf(0.2, flourM);
+      D.basket = mk(bowlG(R_BSK, 0.17), silverM); D.basketFill = mk(new CylinderGeometry(0.2, 0.15, 1, 24), flourM, D.basket); D.basketFill.visible = false;
+      const jug = (m) => { const g = new Group(); G.add(g); mk(lathe([[0, 0], [0.07, 0], [0.1, 0.09], [0.09, 0.17], [0.045, 0.22], [0.05, JUG_MOUTH], [0.042, JUG_MOUTH], [0.036, 0.22], [0, 0.22]]), m, g); return g; };
+      D.jug = jug(copperM); D.wjug = jug(clayM);
+      D.mixer = mk(bowlG(R_MIX, 0.15), copperM); D.mixFill = mk(new CylinderGeometry(0.21, 0.15, 1, 24), flourM, D.mixer); D.mixFill.visible = false;
       D.kli = []; D.kliFill = []; D.pieces = []; D.frank = [];
       for (let i = 0; i < 5; i++) {
-        D.kli.push(mk(bowlG(0.24, 0.13), goldM));
-        D.kliFill.push(fillOf(0.19, i === 0 ? flourM : doughM));
-        const P = new Group(); G.add(P); D.pieces.push(P);
-        for (let j = 0; j < 24; j++) { const q = mk(new BoxGeometry(0.045, 0.02, 0.035), std(0xd8b46c, { roughness: 0.85 }), P); const a = j * 2.39996, r = 0.03 + 0.14 * Math.sqrt((j + 0.5) / 24); q.position.set(Math.cos(a) * r, 0.03 + (j % 3) * 0.012, Math.sin(a) * r); q.rotation.y = a; }
+        const k = mk(bowlG(R_KLI, 0.12), goldM); D.kli.push(k);
+        const f = mk(new CylinderGeometry(0.16, 0.12, 1, 24), i === 0 ? mixM : doughM, k); f.visible = false; D.kliFill.push(f);
+        const P = new Group(); k.add(P); D.pieces.push(P);
+        for (let j = 0; j < 24; j++) { const q = mk(new BoxGeometry(0.04, 0.018, 0.032), std(0xd8b46c, { roughness: 0.85 }), P); const a = j * 2.39996, r = 0.02 + 0.12 * Math.sqrt((j + 0.5) / 24); q.position.set(Math.cos(a) * r, 0.03 + (j % 3) * 0.012, Math.sin(a) * r); q.rotation.y = a; }
         P.visible = false;
-        const Fr = new Group(); G.add(Fr); D.frank.push(Fr);
+        const Fr = new Group(); Fr.position.y = 0.1; k.add(Fr); D.frank.push(Fr);
         for (let j = 0; j < 9; j++) { const q = mk(new SphereGeometry(0.018, 6, 4), frankM, Fr); q.position.set((j % 3 - 1) * 0.022, 0.012 + Math.floor(j / 3) * 0.012, (Math.floor(j / 3) - 1) * 0.02); }
         Fr.visible = false;
       }
-      D.frankCup = mk(bowlG(0.08, 0.06), goldM); D.frankHeap = new Group(); G.add(D.frankHeap);
-      for (let j = 0; j < 12; j++) { const q = mk(new SphereGeometry(0.016, 6, 4), frankM, D.frankHeap); q.position.set(((j * 37) % 7 - 3) * 0.012, 0.03 + (j % 4) * 0.01, ((j * 53) % 7 - 3) * 0.012); }
-      D.handful = mk(new SphereGeometry(1, 10, 8).scale(0.05, 0.035, 0.045), std(0xeadfa6, { roughness: 0.8 })); D.handful.visible = false;   // the handful (קמץ): flour and oil
-      D.cup = mk(bowlG(0.13, 0.08), goldM);   // the vessel of service for the handful
-      D.cupFill = fillOf(0.1, std(0xeadfa6, { roughness: 0.8 }));
-      D.cupFrank = new Group(); G.add(D.cupFrank);
-      for (let j = 0; j < 8; j++) { const q = mk(new SphereGeometry(0.016, 6, 4), frankM, D.cupFrank); q.position.set((j % 3 - 1) * 0.02, 0.07 + Math.floor(j / 3) * 0.01, ((j * 3) % 3 - 1) * 0.02); }
+      D.frankCup = mk(bowlG(0.09, 0.06), goldM);
+      for (let j = 0; j < 12; j++) { const q = mk(new SphereGeometry(0.016, 6, 4), frankM, D.frankCup); q.position.set(((j * 37) % 7 - 3) * 0.011, 0.03 + (j % 4) * 0.01, ((j * 53) % 7 - 3) * 0.011); }
+      D.pinch = mk(new SphereGeometry(0.022, 6, 5), frankM); D.pinch.visible = false;   // (הלבונה, או המלח, בין האצבעות)
+      D.handful = mk(new SphereGeometry(1, 10, 8).scale(0.05, 0.035, 0.045), std(0xeadfa6, { roughness: 0.8 })); D.handful.visible = false;   // הקמץ: סלת ושמן
+      D.cup = mk(bowlG(0.13, 0.08), goldM);   // כלי השרת של הקמץ
+      D.cupFill = mk(new CylinderGeometry(0.1, 0.08, 0.04, 18), std(0xeadfa6, { roughness: 0.8 }), D.cup); D.cupFill.position.y = 0.045; D.cupFill.visible = false;
+      D.cupFrank = new Group(); D.cup.add(D.cupFrank);
+      for (let j = 0; j < 8; j++) { const q = mk(new SphereGeometry(0.016, 6, 4), frankM, D.cupFrank); q.position.set((j % 3 - 1) * 0.02, 0.075 + Math.floor(j / 3) * 0.01, ((j * 3) % 3 - 1) * 0.02); }
       D.cupFrank.visible = false;
       D.salt = mk(new SphereGeometry(0.03, 6, 5), std(0xffffff, { roughness: 0.4 })); D.salt.visible = false;
-      // the dough, the loaves (ten to a tenth, 13:10), the wafers
+      // הבצק, החלות (עשר לעשרון - יג, י), הרקיקין
       D.dough = mk(new SphereGeometry(1, 16, 12), doughM); D.dough.visible = false;
       D.loaves = []; D.wafers = [];
       for (let j = 0; j < 10; j++) {
-        D.loaves.push(mk(new CylinderGeometry(0.075, 0.08, 0.04, 14), doughM.clone()));
+        D.loaves.push(mk(new CylinderGeometry(0.075, 0.08, 0.035, 14), doughM.clone()));
         D.wafers.push(mk(new CylinderGeometry(0.085, 0.085, 0.012, 16), doughM.clone()));
       }
       for (const q of D.loaves.concat(D.wafers)) q.visible = false;
-      // the streams: the oil from the jug, the flour from the basket
-      D.oilS = mk(new CylinderGeometry(0.012, 0.016, 1, 6).translate(0, -0.5, 0), oilM); D.oilS.castShadow = false; D.oilS.visible = false;
+      // הזרמים: השמן והמים מן הכד, הסלת מן הסל, הבלילה מן הקערה
+      D.stream = mk(new CylinderGeometry(0.012, 0.016, 1, 6).translate(0, -0.5, 0), oilM); D.stream.castShadow = false; D.stream.visible = false;
       D.flourS = mk(new CylinderGeometry(0.03, 0.045, 1, 8).translate(0, -0.5, 0), flourM); D.flourS.castShadow = false; D.flourS.visible = false;
-      D.fly = mk(new SphereGeometry(0.05, 8, 6), std(0xeadfa6, { roughness: 0.8 })); D.fly.visible = false;   // the handful on its way to the fire
-      // the name tags (as 57-chatat.js)
+      D.fly = mk(new SphereGeometry(0.05, 8, 6), std(0xeadfa6, { roughness: 0.8 })); D.fly.visible = false;   // הקמץ בדרכו אל האש
       const tagMat = (text) => {
         const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
         c.font = font; const w = Math.ceil(c.measureText(text).width) + 36, h = fs + 26; cv.width = w; cv.height = h; c.font = font;
@@ -152,282 +162,421 @@
       D.tagO = tagMat("בעל המנחה"); D.tagP = tagMat("כהן");
       return D;
     };
-    // ---- the places (the altar's frame: x, local z; the house's z = local z + A.D)
-    const PL = (A) => {
-      // (the table south-west of the ramp's foot, in the open floor there: between the altar and the ulam stand the laver, the mukhni and
-      // its pit; the priest goes by the strip between them and the ramp, x 43.6, to the corner)
-      const TX = 38.5 + A.RX, TZ = 46.5 + A.RZ;
-      // the silver table west of the ramp, "על של כסף כלי שרת" (Shekalim 6:4; 40-altar.js rampTables: by the south-west corner, as the Ra'avad):
-      // there he sets the vessel down and takes the handful from it, the cup of service taken into his hand ("ואין מקדישין הקמץ בכלי שעל גבי קרקע")
-      const RT = SH.rampTables, SVt = RT && RT.silver ? RT.silver : [40, 18.2], sTop = RT && RT.top ? RT.top : 1.5;
-      const SX = SVt[0] + A.RX, SZ = SVt[1] + A.RZ;
-      return {
-        SX, SZ, STOP: sTop, SPX: SX - 1.25, SPZ: SZ,                      // the silver table; where he stands before it (to its west, facing east)
-        TX, TZ, OX: TX - 0.2, OZ: TZ + 0.95,                           // the table; the owner before it (to its south), facing it
-        WX: TX - 1.9, WZ: TZ + 0.95,                                     // where the priest waits for it, west of the owner
-        TOC: [[TX - 1.9, TZ + 0.95], [43.6 + A.RX, TZ + 0.2], [43.6 + A.RX, A.z1 + 3.5], [A.x0 - 0.7, A.z1 + 1.7]],   // his way to the corner
-        BX: TX + 2.25, BZ: TZ,                                           // the brazier with the pans
-        VX: TX + 3.75, VZ: TZ,                                           // the oven: east of the brazier, on the floor (north of it the low walls' ends - it stood on one)
-        PX: A.x0 - 0.7, PZ: A.z1 + 1.7,                                  // the priest at the south-west corner, facing it (off the pit's cover west of it)
-        CX: A.x0, CZ: A.z1,                                              // the corner itself (the yesod's corner: its edge)
-        // his way: south along the ramp's west side, round its foot, up by its east side ("כל העולים למזבח עולין דרך ימין", as the
-        // morning's priests in 55-tamid.js, x 60.9), on the top to the salt (40-altar.js SALT_HEAP_A2: x ACX - 4.3, z 6.9) and to the great
-        // pyre's west side (40-altar.js GP: x 59.7..64.2, z ACZ + 4.5)
-        RAMP: [[SX - 1.25, SZ], [SX - 1.25, SZ + 1.6], [43.6 + A.RX, SZ + 1.8], [43.6 + A.RX, 46.2 + A.RZ], [60.9 + A.RX, 46.2 + A.RZ], [60.9 + A.RX, 41.9 + A.RZ]],
-        UP: [[60.9 + A.RX, 41.9 + A.RZ], [60.9 + A.RX, 12.2 + A.RZ], [52.6 + A.RX, 7.6 + A.RZ]],
-        FIRE: [[52.6 + A.RX, 7.6 + A.RZ], [58.6 + A.RX, 1.0 + A.RZ]],
-        SALT: [51.2 + A.RX, 6.9 + A.RZ], PYRE: [61.9 + A.RX, 1.0 + A.RZ]
+    // ---- המקומות, בעולם. העמדה - על ציר המזבח והכבש (x 55.5), לפני רגלי הכבש ובין האכסדרה (z 61) לבין הכבש; קרן המזבח, שלחן הכסף
+    // והכבש - עם המזבח (A.D, RX, RZ)
+    const PL = () => {
+      const A = AL(), Z = A.D, RX = A.RX, RZ = A.RZ;
+      const SX0 = 55.5 + RX, OZ = 59.9, TZc = OZ - 0.32 - TD / 2;
+      const RT = SH.rampTables, SV = RT && RT.silver ? RT.silver : [40, 18.2], STOP = RT && RT.top ? RT.top : 1.5;
+      const CX = A.x0, CZ = A.z1 + Z, SVx = SV[0] + RX, SVz = SV[1] + RZ + Z;
+      const SALT = [51.2 + RX, 6.9 + RZ + Z], SAL0 = [52.6 + RX, 7.6 + RZ + Z], sd = Math.hypot(SAL0[0] - SALT[0], SAL0[1] - SALT[1]);
+      return { A, Z, SX0, OZ, TZc, OWN: [SX0, OZ], PRH: [SX0, TZc - TD / 2 - 0.32], BR: [SX0 - 2.8, TZc], OV: [SX0 + 2.8, TZc],
+        CX, CZ, PC: [CX - 0.95, CZ + 1.05], AIS: [CX - 1.1, CZ + 6.8], SVx, SVz, STOP, SVP: [SVx - 1.25, SVz],
+        RAMPX: 60.9 + RX, FOOT: 41.9 + RZ + Z, TOPZ: 12.2 + RZ + Z,
+        SALT, SALTP: [SALT[0] + (SAL0[0] - SALT[0]) / sd * 1.3, SALT[1] + (SAL0[1] - SALT[1]) / sd * 1.3], FIREP: [58.6 + RX, 1.0 + RZ + Z], PYRE: [61.9 + RX, 1.0 + RZ + Z] };
+    };
+    const FL = (x, z) => fl(x, z, F + 14, 30);
+    // ---- הזמנים (שניות ההדגמה). מנחת הסלת; אחריה ארבע האפויות, כל אחת BK משלה
+    const T = { enter: 0, arrive: 4.0, put: 4.2, oil1: 5.8, flour: 8.2, oil2: 11.0, mix: 12.9, toKli: 15.5, pour: 18.2, frank: 20.1, pin: 18.6,
+      carry: 22.0, give: 23.4, pass: 24.4, leave: 25.6, cut1: 27.6, near: 30.6, touch: 31.4, down: 33.8, set: 36.6, cup: 37.8, aside: 38.8,
+      kometz: 40.0, intoCup: 41.6, gather: 42.8, walk: 44.8, top: 64, salt: 64.3, toFire: 67.5, atFire: 72, burn: 72.4, rest: 74.4, b: [78, 103, 128, 153], bLen: 25, end: 178 };
+    const BK = { oil1: 0.3, flour: 1.9, oil2: 4.1, water: 5.5, knead: 6.9, lift: 9.2, go: 9.8, shape: 11.8, bake: 13.8, collect: 16.0, back: 17.4,
+      anoint: 19.3, brk: 19.4, brkW: 21.8, pour: 21.2, frank: 22.6, frankW: 23.4, done: 24.6 };
+    const NAMES = ["מנחת הסלת", "מנחת המחבת", "מנחת המרחשת", "מנחת מאפה תנור — חלות", "מנחת מאפה תנור — רקיקין"];
+    // ---- מסלול של דמות: קטעים. {t0, t1, at, y0, y1} - עומד (ופונה מ־y0 אל y1); {t0, t1, path, y0, y1} - הולך לאורך הקו, בהאצה ובהאטה,
+    // ופניו לכיוון ההליכה (מן הנקודה שלפניו אל זו שאחריו - בפינה הוא פונה בהדרגה); בתחילת ההליכה הוא פונה אליה מ־y0, ובסופה אל y1
+    const mkWay = (pts) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, L, len: L[L.length - 1] }; };
+    const posOn = (W, s) => { s = clamp(s, 0, W.len); let i = 0; while (i < W.L.length - 2 && s > W.L[i + 1]) i++; const a = W.pts[i], b = W.pts[i + 1], u = (s - W.L[i]) / Math.max(1e-6, W.L[i + 1] - W.L[i]); return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; };
+    const track = (segs) => {
+      // (בהליכה: קודם פונה במקומו אל כיוון הדרך, הולך, ובסוף פונה במקומו אל y1 - כך הוא אף פעם לא הולך הצדה או אחורה; y0 null - כבר פונה לדרך)
+      for (const s of segs) if (s.path) {
+        s.W = mkWay(s.path);
+        const P0 = s.path[0], P1 = s.path[1], Pn = s.path[s.path.length - 1], Pm = s.path[s.path.length - 2];
+        s.d0 = Math.atan2(P1[0] - P0[0], P1[1] - P0[1]); s.d1 = Math.atan2(Pn[0] - Pm[0], Pn[1] - Pm[1]);
+        if (s.y0 == null) s.y0 = s.d0;
+        if (s.y1 == null) s.y1 = s.d1;
+        const tIn = Math.min(0.6, Math.abs(ang(s.d0 - s.y0)) / Math.PI * 0.9), tOut = Math.min(0.6, Math.abs(ang(s.y1 - s.d1)) / Math.PI * 0.9);
+        s.w0 = s.t0 + tIn; s.w1 = s.t1 - tOut;
+      }
+      return (t) => {
+        let s = segs[0];
+        for (const q of segs) if (t >= q.t0) s = q;
+        if (s.at) { const dur = Math.max(1e-3, s.t1 - s.t0), ti = clamp(t - s.t0, 0, dur); return { x: s.at[0], z: s.at[1], yaw: angLerp(s.y0, s.y1, sm(ti / dur)), mv: 0, s: 0 }; }
+        const W = s.W;
+        if (t < s.w0) { const p = W.pts[0]; return { x: p[0], z: p[1], yaw: angLerp(s.y0, s.d0, sm((t - s.t0) / Math.max(1e-3, s.w0 - s.t0))), mv: 0, s: 0 }; }
+        if (t > s.w1) { const p = W.pts[W.pts.length - 1]; return { x: p[0], z: p[1], yaw: angLerp(s.d1, s.y1, sm((t - s.w1) / Math.max(1e-3, s.t1 - s.w1))), mv: 0, s: W.len }; }
+        const dur = Math.max(1e-3, s.w1 - s.w0), ti = clamp(t - s.w0, 0, dur), ta = Math.min(0.4, dur / 3), v = W.len / (dur - ta);
+        const d = ti < ta ? v * ti * ti / (2 * ta) : ti > dur - ta ? W.len - v * (dur - ti) * (dur - ti) / (2 * ta) : v * (ti - ta / 2);
+        const p = posOn(W, d), a = posOn(W, d - 0.35), b = posOn(W, d + 0.35);
+        const yaw = Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4 ? Math.atan2(b[0] - a[0], b[1] - a[1]) : s.d0;
+        return { x: p[0], z: p[1], yaw, mv: ti > 0 && ti < dur ? 1 : 0, s: d };
       };
     };
-    // ---- the times
-    const T = {
-      s1: 0, arrive: 2.2, oil1: 6.0, flour: 8.0, oil2: 10.0, mix: 11.4, toKli: 14.0, pour: 15.6, frank: 17.0, carry: 18.6, give: 20.6,
-      near: 31.4, down: 35.0, aside: 37.4, kometz: 38.6, intoCup: 40.6, gather: 42.0, walk: 43.8, salt: 67.0, burn: 70.0, rest: 72.4,
-      b: [75, 96, 117, 138], bLen: 21, end: 161
+    // the timeline and the two figures' ways - made at the start (the altar's place and measures)
+    const TRK = { owner: null, priest: null, key: "" };
+    const mkPlan = () => {
+      const P = PL(), key = [P.SX0, P.CX, P.CZ, P.SVx, P.SVz, P.FOOT].join(",");
+      if (TRK.key === key) return P;
+      TRK.key = key;
+      const len = (pts) => mkWay(pts).len;
+      const rampPts = [[P.RAMPX, Math.max(P.FOOT + 2.6, P.PRH[1] - 1.2)], [P.RAMPX, P.TOPZ], P.SALTP];
+      T.top = T.walk + 0.3 + len(rampPts) / 2.1;
+      T.salt = T.top + 0.3; T.toFire = T.salt + 3.2; T.atFire = T.toFire + len([P.SALTP, P.FIREP]) / 1.9; T.burn = T.atFire + 0.4; T.rest = T.burn + 2.0;
+      const b0 = Math.ceil(T.rest + 3.4);
+      T.b = [b0, b0 + T.bLen, b0 + 2 * T.bLen, b0 + 3 * T.bLen]; T.end = b0 + 4 * T.bLen;
+      const N = Math.PI, E = Math.PI / 2, Wst = -Math.PI / 2, S = 0;
+      // בעל המנחה: בא ממערב לאורך האכסדרה, ועומד לפני השולחן; באפויות - אל הכירה (משמאלו) או אל התנור (מימינו), וחוזר
+      const os = [{ t0: 0, t1: T.arrive, path: [[P.SX0 - 6.5, P.OZ], P.OWN], y0: null, y1: N }];
+      let tp = T.arrive;
+      for (let i = 0; i < 4; i++) {
+        const b = T.b[i], FX = i >= 2 ? P.OV[0] : P.BR[0], FZ = i >= 2 ? P.OV[1] + 0.74 : P.BR[1] + 0.68;   // (close to it: he bends over it a little only)
+        os.push({ t0: tp, t1: b + BK.go, at: P.OWN, y0: N, y1: N },
+          { t0: b + BK.go, t1: b + BK.shape - 0.2, path: [P.OWN, [FX, FZ]], y0: N, y1: N },
+          { t0: b + BK.shape - 0.2, t1: b + BK.back, at: [FX, FZ], y0: N, y1: N },
+          { t0: b + BK.back, t1: b + BK.anoint - 0.1, path: [[FX, FZ], P.OWN], y0: N, y1: N });
+        tp = b + BK.anoint - 0.1;
+      }
+      os.push({ t0: tp, t1: T.end + 5, at: P.OWN, y0: N, y1: N });
+      TRK.owner = track(os);
+      // הכהן: בא מצפון־מזרח אל מול בעל המנחה (מעבר לשולחן), לוקח ממנו, ופונה ללכת; (מעבר) - בא דרומה מן הקרן, מגיש, הולך אל שלחן
+      // הכסף וקומץ; (מעבר) - עולה בכבש בצד ימין (המזרחי), אל המלח, ואל האש
+      const cy = yawTo(P.PC[0], P.PC[1], P.CX, P.CZ), sy = yawTo(P.SALTP[0], P.SALTP[1], P.SALT[0], P.SALT[1]), fy = yawTo(P.FIREP[0], P.FIREP[1], P.PYRE[0], P.PYRE[1]);
+      TRK.priest = track([
+        { t0: T.pin, t1: T.carry + 0.4, path: [[P.SX0 + 5.0, P.PRH[1] - 2.6], [P.SX0 + 1.2, P.PRH[1] - 0.5], P.PRH], y0: null, y1: S },
+        { t0: T.carry + 0.4, t1: T.leave, at: P.PRH, y0: S, y1: S },
+        { t0: T.leave, t1: T.leave + 3.6, path: [P.PRH, [P.SX0 - 0.5, P.PRH[1] - 0.35], [P.SX0 - 7, P.PRH[1] - 0.35]], y0: S, y1: Wst },
+        { t0: T.cut1, t1: T.near, path: [P.AIS, [P.AIS[0] + 0.05, P.PC[1] + 1.6], P.PC], y0: null, y1: cy },
+        { t0: T.near, t1: T.down, at: P.PC, y0: cy, y1: cy },
+        { t0: T.down, t1: T.set - 0.2, path: [P.PC, [P.PC[0], P.PC[1] + 1.0], P.SVP], y0: cy, y1: E },
+        { t0: T.set - 0.2, t1: T.walk, at: P.SVP, y0: E, y1: E },
+        { t0: T.walk, t1: T.top, path: rampPts, y0: null, y1: sy },
+        { t0: T.top, t1: T.toFire, at: P.SALTP, y0: sy, y1: sy },
+        { t0: T.toFire, t1: T.atFire, path: [P.SALTP, P.FIREP], y0: sy, y1: fy },
+        { t0: T.atFire, t1: T.end + 5, at: P.FIREP, y0: fy, y1: fy }]);
+      return P;
     };
-    // the five: the fine flour's vessel 0; the four baked ones 1..4 (מחבת, מרחשת, חלות, רקיקין)
-    const NAMES = ["מנחת הסלת", "מנחת המחבת", "מנחת המרחשת", "מנחת מאפה תנור — חלות", "מנחת מאפה תנור — רקיקין"];
-    // a baked one's own times (u: seconds from its start)
-    const BK = { oil1: 0.6, flour: 1.6, oil2: 2.6, mix: 3.2, knead: 5.0, shape: 7.2, bake: 9.0, bakeEnd: 12.6, anoint: 12.8, anointEnd: 14.6, brk: 14.8, brkEnd: 16.8, pour: 17.0, frank: 18.4, done: 19.6 };
-    // ---- one frame
-    const putAt = (o, x, y, z, ry) => { o.position.set(x, y, z); if (ry != null) o.rotation.set(0, ry, 0); };
-    const fill = (f, x, y, z, h) => { f.visible = h > 0.004; if (f.visible) { f.position.set(x, y + h / 2, z); f.scale.set(1, h, 1); } };
+    // ---- הדמות במקומה, וידיה: נקודה במסגרת שלה (a לשמאלו, h גובה מרגליו, f לפניו) לפי המסלול (q); ההטיה הקטנה ביותר שבה כל יד מגיעה
+    const OPq = (q, a, h, f, y0) => { const [x, z] = fwd(q.x, q.z, q.yaw, f, a); return new Vector3(x, (y0 != null ? y0 : FL(q.x, q.z)) + h, z); };
+    const SHX = KF.sx, SHY = KF.sy, ARM = (KF.up + KF.fo) * 0.985;
+    const reachOk = (pts, L) => { const c = Math.cos(L), s = Math.sin(L); for (const [sd, a, h, f] of pts) { const dx = a - sd * SHX, dy = h - SHY * c, dz = f - SHY * s; if (dx * dx + dy * dy + dz * dz > ARM * ARM) return false; } return true; };
+    const leanFor = (pts) => { if (reachOk(pts, 0)) return 0; if (!reachOk(pts, 0.5)) return 0.5; let a = 0, b = 0.5; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (reachOk(pts, m)) b = m; else a = m; } return b + 0.01; };
+    // R: יד אל נקודה; בבדיקה (MN.chk) - נרשם כל מקום שהיד לא הגיעה אליו, יד מאחורי הגב, ויד שעוברת לצד השני (שיכול ידיים)
+    const R = (K, sd, P, pose, q) => {
+      reach(K, sd, P, pose, q);
+      if (MN.chk) {
+        const h = handW(K, sd, _w), dd = h.distanceTo(P), L = toL(K, P, _p), who = K === D.owner ? "owner" : "priest";
+        if (dd > 0.04) MN.chk.push([+MN.ct.toFixed(2), who, sd, "far", +dd.toFixed(2)]);
+        const fz = (P.x - K.st.x) * Math.sin(K.st.yaw) + (P.z - K.st.z) * Math.cos(K.st.yaw);   // (behind his body, not his leaning chest)
+        if (fz < 0.05) MN.chk.push([+MN.ct.toFixed(2), who, sd, "behind", +fz.toFixed(2)]);
+      }
+    };
+    // where the hand hangs at rest (the kit's hangW), in the house
+    const restW = (q, sd) => OPq(q, sd * (SHX + 0.07), SHY - 0.985 * (KF.up + KF.fo), 0.1);
+    // pose: the figure on its way (a little step's rise while it walks), leaning as its hands need, its hands (H: [sd, P, pose, q]); the rest hang
+    // (drop: he goes down on his knees so far - the robe hides them - to what lies low, as the heap of salt)
+    const pose = (K, q, H, lean0, drop) => {
+      const y = FL(q.x, q.z) - (drop || 0) + (q.mv ? 0.016 * Math.abs(Math.sin(q.s * Math.PI / 0.85)) : 0);
+      stand(K, q.x, y, q.z, q.yaw, 0);
+      let L = lean0 || 0;
+      if (H.length) {
+        // the lean the hands need where they are going, as much as they have gone there (a hand still coming bends him only so far)
+        const Hn = H.filter((h) => !h[1]._loc && !h[1]._nl), pts = Hn.map(([sd, P]) => { const l = toL(K, P, _p); return [sd, l.x, l.y, l.z]; }), gmax = Hn.length ? Math.max(...Hn.map((h) => (h[1]._g != null ? sm(h[1]._g) : 1))) : 0;
+        if (pts.length) L = Math.max(L, leanFor(pts) * gmax);
+      }
+      stand(K, q.x, y, q.z, q.yaw, L);
+      rest(K);
+      const tg = H.map(([sd, P]) => (P._loc ? toW(K, P._loc, new Vector3()) : P._g != null ? new Vector3().lerpVectors(toW(K, hangW(K.arms[sd]), new Vector3()), P, sm(P._g)) : P));
+      H.forEach(([sd, , ps, qq], j) => R(K, sd, tg[j], ps || "grip", qq));
+      // (in the check: the hands crossed - the right one left of the left one; or one far over to the other side)
+      if (MN.chk) {
+        const loc = H.map(([sd], j) => [sd, toL(K, tg[j], new Vector3()).x]);
+        const l = loc.find((v) => v[0] === LH), r = loc.find((v) => v[0] === RH), who = K === D.owner ? "owner" : "priest";
+        if (l && r && l[1] < r[1] - 0.02) MN.chk.push([+MN.ct.toFixed(2), who, 0, "cross", +(l[1] - r[1]).toFixed(2)]);
+        for (const [sd, x] of loc) if (sd * x < -0.32) MN.chk.push([+MN.ct.toFixed(2), who, sd, "over", +x.toFixed(2)]);
+      }
+    };
+    // an object's place: at P, turned with yaw, then tipped about its own z (sideways: + to the figure's right) and x (+ forward); a point of it
+    const place = (o, P, yaw, tz, tx) => { o.position.copy(P); o.rotation.set(0, yaw, 0); if (tz) o.rotateZ(tz); if (tx) o.rotateX(tx); o.updateMatrix(); return o; };
+    const ptOf = (o, x, y, z) => new Vector3(x, y, z).applyMatrix4(o.matrix);
+    // a hand moving from rest to a point, staying, and back (g: 0..1 to it, 1..0 back)
+    // a point in the figure's own frame (with his lean): where it is as he leant the frame before (for what goes to it); the mark _loc - pose()
+    // puts the hand there after this frame's lean (a thing held while he bends goes down with him, and not behind him)
+    const OPl = (K, q, a, h, f) => { const st = K.st, near = st && Math.hypot(st.x - q.x, st.z - q.z) < 0.5, L = near && st.lean ? st.lean : 0, c = Math.cos(L), sn = Math.sin(L), y1 = h * c - f * sn, z1 = h * sn + f * c, [x, z] = fwd(q.x, q.z, q.yaw, z1, a); const v = new Vector3(x, (near ? st.y : FL(q.x, q.z)) + y1, z); v._loc = new Vector3(a, h, f); return v; };
+    // (the mark _g: pose() blends it from where the hand hangs - in the figure's own frame, as he leans - to P)
+    const NL = (v) => { v._nl = true; return v; };   // (a hand that does not bend him: at the fire his bending is set by the time, not by where his hand is)
+    const toward = (q, sd, P, g) => { if (g >= 1) return P; const v = P.clone(); v._g = clamp(g, 0, 1); return v; };
+    // ===== ONE FRAME
     const apply = (t) => {
-      const d = build(), A = AL(), P = PL(A), Z = A.D, Fl = (x, z) => fl(x, z + Z, F + 14, 30);
-      const TY = Fl(P.TX, P.TZ), tTop = TY + 1.25;
-      d.table.position.set(P.TX, TY, P.TZ + Z);
-      d.brazier.position.set(P.BX, Fl(P.BX, P.BZ), P.BZ + Z);
-      d.oven.position.set(P.VX, Fl(P.VX, P.VZ), P.VZ + Z);
+      const d = build(), P = mkPlan(); MN.ct = t;
       const O = d.owner, K = d.priest;
-      // the table's places (x offsets): the basket, the mixer, the oil, the frankincense; the five vessels' row along its back edge
-      const at = (dx, dz) => [P.TX + dx, P.TZ + dz + Z];
-      const [bx, bz] = at(-0.95, 0.12), [mx, mz] = at(-0.25, 0.1), [jx, jz] = at(0.95, -0.25), [fx, fz] = at(0.95, 0.2);
-      const rowAt = (i) => at(-1.0 + 0.5 * i, -0.33);
-      const kliAt = (i) => (i === 0 ? at(0.38, 0.08) : at(0.38, 0.08));
+      const y0 = FL(P.SX0, P.OZ);
+      d.table.position.set(P.SX0, y0, P.TZc); d.table.rotation.set(0, 0, 0);
+      d.brazier.position.set(P.BR[0], FL(P.BR[0], P.BR[1]), P.BR[1]);
+      d.oven.position.set(P.OV[0], FL(P.OV[0], P.OV[1]), P.OV[1]);
       // reset what each frame decides
-      for (const q of [d.basketFill, d.mixFill, d.oilS, d.flourS, d.dough, d.handful, d.salt, d.fly, d.cupFill, d.cupFrank]) q.visible = false;
+      for (const q of [d.basketFill, d.mixFill, d.stream, d.flourS, d.dough, d.handful, d.salt, d.fly, d.cupFill, d.cupFrank, d.pinch]) q.visible = false;
       for (const q of d.loaves.concat(d.wafers)) q.visible = false;
-      for (let i = 0; i < 5; i++) { d.kliFill[i].visible = false; d.pieces[i].visible = false; d.frank[i].visible = false; }
+      for (let i = 0; i < 5; i++) { d.kliFill[i].visible = false; d.pieces[i].visible = false; d.frank[i].visible = false; d.kli[i].visible = false; }
       d.machavat.visible = d.marcheshet.visible = false;
-      // ---- which part: the fine flour (s = 0) or a baked one (s = 1..4, u its own time)
+      // ---- which part: the fine flour (s 0) or a baked one (s 1..4, u its own time)
       let s = 0, u = t;
       for (let i = 0; i < 4; i++) if (t >= T.b[i]) { s = i + 1; u = t - T.b[i]; }
-      const ow = (x, z, yaw, lean) => stand(O, x, Fl(x, z - Z), z, yaw, lean || 0);
-      // ---- THE OWNER
-      // he comes with the silver basket (2.2 s before), stands at the table; after the fine flour's giving he is back at the table
-      const OW = way([[P.OX - 5, P.OZ + 4 + Z], [P.OX, P.OZ + Z]]);
-      rest(O);
-      // the vessels' resting places: the basket on the table (once he has put it down), the jug, the frankincense's cup, the mixer
-      putAt(d.basket, bx, tTop, bz); putAt(d.jug, jx, tTop, jz, 0); putAt(d.frankCup, fx, tTop, fz); putAt(d.mixer, mx, tTop, mz);
-      d.frankHeap.position.set(fx, tTop, fz);
-      for (let i = 0; i < 5; i++) { const [rx, rz] = i === 0 ? kliAt(0) : rowAt(i); putAt(d.kli[i], rx, tTop, rz); d.kli[i].visible = true; }
-      const hold = (o, sd, dy, fwd) => { const h = handW(O, sd, _w); const yw = O.st.yaw; o.position.set(h.x + Math.sin(yw) * (fwd || 0), h.y + (dy || 0), h.z + Math.cos(yw) * (fwd || 0)); };
-      const pourJug = (tx, tz, tyTop, on) => {   // the jug in his right hand, tipped over (tx, tz); its stream down to tyTop
-        const hy = tTop + 0.55;
-        reach(O, RH, _q.set(tx + 0.12, hy, tz), "grip");
-        hold(d.jug, RH, -0.2, 0); d.jug.rotation.set(0, O.st.yaw, 0); d.jug.rotateX(1.9 * on);
-        if (on > 0.6) { const lip = d.jug.localToWorld(_p.set(0, 0.27, 0)); d.oilS.visible = true; d.oilS.position.copy(lip); d.oilS.scale.set(1, Math.max(0.02, lip.y - tyTop), 1); }
+      // ---- the owner's table, in his frame as he stands before it: a to his left, d from the near edge (its top TT)
+      const qO = TRK.owner(t), qT = { x: P.SX0, z: P.OZ, yaw: Math.PI };
+      const TP = (a, dd, h) => OPq(qT, a, TT + (h || 0), 0.32 + dd, y0);
+      const AT = { basket: [0.5, 0.82], mixer: [0, 0.35], jug: [-0.62, 0.3], wjug: [0.62, 0.3], frankCup: [-0.5, 0.82], kli: [0, 0.82] };
+      const SLOT = [null, [1.2, 0.82], [-1.2, 0.82], [1.2, 0.3], [-1.2, 0.3]];
+      place(d.basket, TP(...AT.basket), Math.PI); place(d.mixer, TP(...AT.mixer), Math.PI); place(d.jug, TP(...AT.jug), Math.PI); place(d.wjug, TP(...AT.wjug), Math.PI);
+      place(d.frankCup, TP(...AT.frankCup), Math.PI);
+      const H = [];   // the owner's hands this frame
+      let lean0 = 0;
+      // the jug (one hand): from its place to above a point of the table, tipped toward the other hand (k: 0 rest .. 1 pour), the stream to y
+      const jugAct = (J, sd, from, tgt, t0, t1, m, hb, he, wig) => {
+        const g1 = win(t, t0, t0 + 0.45), g2 = win(t, t0 + 0.45, t0 + 0.95), tilt = 1.75 * win(t, t0 + 0.95, t0 + 1.3) * (1 - win(t, t1 - 0.85, t1 - 0.55)), g4 = win(t, t1 - 0.55, t1 - 0.15), gr = win(t, t1 - 0.15, t1 + 0.25);
+        const th = sd === RH ? -tilt : tilt;   // (the right hand tips it to his left, the left to his right)
+        const mouthA = (sd === RH ? 1 : -1) * JUG_MOUTH * Math.sin(1.75);
+        const P1 = new Vector3().lerpVectors(TP(from[0], from[1]), TP(tgt[0] - mouthA * 0.92 + (wig ? wig(t) : 0), tgt[1], hb || 0.38), sm(g2) * (1 - sm(g4)));
+        place(J, P1, Math.PI, th);
+        const neck = ptOf(J, 0, JUG_NECK, 0);
+        if (t < t1 + 0.25) H.push([sd, gr > 0 ? toward(qO, sd, neck, 1 - gr) : toward(qO, sd, neck, g1), "grip"]);
+        if (tilt > 1.5) { const lip = ptOf(J, 0, JUG_MOUTH, 0), yS = TP(tgt[0], tgt[1], he || 0.04).y; d.stream.visible = true; d.stream.material = m; d.stream.position.copy(lip); d.stream.scale.set(1, Math.max(0.02, lip.y - yS), 1); }
       };
-      const flourFrom = (tx, tz, tyTop, on) => {   // the basket in his left hand, tipped over (tx, tz)
-        reach(O, LH, _q.set(tx - 0.18, tTop + 0.5, tz), "grip");
-        hold(d.basket, LH, -0.2, 0.05); d.basket.rotation.set(0, O.st.yaw, 0); d.basket.rotateZ(-1.5 * on);
-        if (on > 0.5) { const lip = d.basket.localToWorld(_p.set(0.22, 0.15, 0)); d.flourS.visible = true; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - tyTop), 1); }
+      // a two-handed vessel (its side points ±w at height hw), from a place to a place, tipped (tz sideways, tx forward)
+      const twoAct = (o, w, hw, yaw, Pa, Pb, g, tz, tx, gIn, gOut) => {
+        place(o, new Vector3().lerpVectors(Pa, Pb, sm(g)), yaw, tz, tx);
+        const L = ptOf(o, w, hw, 0), Rr = ptOf(o, -w, hw, 0);
+        H.push([LH, toward(qO, LH, L, gIn), "grip"], [RH, toward(qO, RH, Rr, gIn), "grip"]);
+        if (gOut > 0) { H[H.length - 2][1] = toward(qO, LH, L, 1 - gOut); H[H.length - 1][1] = toward(qO, RH, Rr, 1 - gOut); }
       };
-      const basketRest = (h) => { if (h > 0.004 && Math.abs(d.basket.position.x - bx) < 1e-3 && Math.abs(d.basket.position.z - bz) < 1e-3) fill(d.basketFill, bx, tTop + 0.02, bz, h); };
-      const mixIn = (x, z, ph) => reach(O, RH, _q.set(x + Math.cos(ph) * 0.08, tTop + 0.12, z + Math.sin(ph) * 0.08), "point");
-      // ======= the fine flour (s = 0)
+      const mixLevel = (h, m) => { if (h > 0.004) { d.mixFill.visible = true; d.mixFill.material = m; d.mixFill.position.set(0, 0.025 + h / 2, 0); d.mixFill.scale.set(1, h, 1); } };
+      const kliLevel = (i, h, m) => { if (h > 0.004) { const f = d.kliFill[i]; f.visible = true; if (m) f.material = m; f.position.set(0, 0.025 + h / 2, 0); f.scale.set(1, h, 1); } };
+      const basketLevel = (h) => { if (h > 0.004) { d.basketFill.visible = true; d.basketFill.position.set(0, 0.025 + h / 2, 0); d.basketFill.scale.set(1, h, 1); } };
+      // the frankincense: a pinch from its cup (right hand) onto a vessel
+      const frankAct = (i, t0) => {
+        const cupP = TP(AT.frankCup[0], AT.frankCup[1], 0.08), kP = d.kli[i].position.clone().add(new Vector3(0, 0.16, 0));
+        const g1 = win(t, t0, t0 + 0.4), g2 = win(t, t0 + 0.5, t0 + 0.9), gr = win(t, t0 + 1.0, t0 + 1.4);
+        const hp = new Vector3().lerpVectors(cupP, kP, sm(g2));
+        if (t < t0 + 1.4) { H.push([RH, gr > 0 ? toward(qO, RH, hp, 1 - gr) : toward(qO, RH, hp, g1), "fist"]); if (g1 >= 1 && g2 < 1) { d.pinch.visible = true; d.pinch.position.copy(handW(O, RH, _w)); } }
+        if (t >= t0 + 0.9) d.frank[i].visible = true;
+      };
+      // ======= the fine flour (s 0)
       if (s === 0) {
-        if (t < T.arrive) { const mv = (t - 0) * 2.6; const q = along(OW, mv); stand(O, q[0], Fl(q[0], q[1] - Z), q[1], q[2], 0); reach(O, LH, _q.set(q[0] + Math.sin(q[2]) * 0.35, Fl(q[0], q[1] - Z) + 1.35, q[1] + Math.cos(q[2]) * 0.35), "grip"); hold(d.basket, LH, -0.22, 0.05); d.basket.rotation.set(0, q[2], 0); fill(d.basketFill, d.basket.position.x, d.basket.position.y + 0.02, d.basket.position.z, 0.11); }
-        else if (t < T.carry) {
-          ow(P.OX, P.OZ + Z, Math.PI, 0.12);
-          const full = 0.09;
-          // "ונותן שמן בכלי" - the first oil into the mixer
-          if (t >= T.oil1 && t < T.flour) pourJug(mx, mz, tTop + 0.03, win(t, T.oil1, T.oil1 + 0.6) * (1 - win(t, T.flour - 0.5, T.flour)));
-          // "ואחר כך נותן עליו את הסלת"
-          if (t >= T.flour && t < T.oil2) flourFrom(mx, mz, tTop + 0.04, win(t, T.flour, T.flour + 0.5) * (1 - win(t, T.oil2 - 0.4, T.oil2)));
-          else basketRest(t < T.flour ? 0.11 : 0);
-          // "ואחר כך נותן שמן אחר על הסלת ובולל הסלת בו"
-          if (t >= T.oil2 && t < T.mix) pourJug(mx, mz, tTop + 0.08, win(t, T.oil2, T.oil2 + 0.4) * (1 - win(t, T.mix - 0.3, T.mix)));
-          if (t >= T.mix && t < T.toKli) mixIn(mx, mz, t * 7);
-          const inMix = t < T.toKli ? full * win(t, T.flour + 0.4, T.oil2) : full * (1 - win(t, T.toKli, T.toKli + 1.2));
-          if (t >= T.flour) fill(d.mixFill, mx, tTop + 0.02, mz, inMix);
-          if (t >= T.oil2 + 0.4) d.mixFill.material = d.kliFill[1].material;   // (oiled: the flour turns yellowish)
-          else d.mixFill.material = flourM;
-          // "ואחר כך נותנה בכלי שרת" - from the mixer into the gold vessel
-          const [kx, kz] = kliAt(0);
-          if (t >= T.toKli && t < T.pour) { reach(O, LH, _q.set(mx, tTop + 0.35, mz - 0.05), "grip"); hold(d.mixer, LH, -0.18, 0.04); d.mixer.rotation.set(0, O.st.yaw, 0); d.mixer.rotateZ(-1.2 * win(t, T.toKli, T.toKli + 0.6)); if (t > T.toKli + 0.5) { d.flourS.visible = true; d.flourS.material = d.kliFill[1].material; const lip = d.mixer.localToWorld(_p.set(0.24, 0.14, 0)); d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - tTop - 0.05), 1); } }
-          else d.flourS.material = flourM;
-          if (t >= T.toKli + 0.5) fill(d.kliFill[0], kx, tTop + 0.02, kz, 0.08 * win(t, T.toKli + 0.5, T.pour - 0.2));
-          if (t >= T.toKli + 0.5) d.kliFill[0].material = d.kliFill[1].material;
-          // "וצק לתוכה שמן" - the oil poured on it in the vessel
-          if (t >= T.pour && t < T.frank) pourJug(kx, kz, tTop + 0.1, win(t, T.pour, T.pour + 0.4) * (1 - win(t, T.frank - 0.3, T.frank)));
-          // "ונותן עליה לבונתה" - the frankincense from its cup onto it
-          if (t >= T.frank) { const g = win(t, T.frank, T.frank + 1.2); reach(O, RH, _q.set(lerp(fx, kx, g), tTop + 0.22, lerp(fz, kz, g)), "grip"); if (g > 0.95) { d.frank[0].visible = true; d.frank[0].position.set(kx, tTop + 0.1, kz); } }
-        } else if (t < T.give) {
-          // he gives it to the priest who waits beside him ("ומוליכה אצל כהן"): he turns to him, the vessel in his two hands
-          const g = win(t, T.carry, T.carry + 0.8), yw = Math.PI + (-Math.PI / 2 - Math.PI) * g;
-          ow(P.OX, P.OZ + Z, Math.PI - Math.PI / 2 * g, 0);
-          const [kx, kz] = kliAt(0), cx = lerp(kx, P.OX - 0.5, g), cz = lerp(kz, P.OZ + Z, g), cy = tTop + 0.05 + 0.1 * g;
-          reach(O, LH, _q.set(cx, cy, cz + 0.2), "grip"); reach(O, RH, _q.set(cx, cy, cz - 0.2), "grip");
-          putAt(d.kli[0], cx, cy - 0.04, cz); fill(d.kliFill[0], cx, cy - 0.02, cz, 0.08); d.frank[0].visible = true; d.frank[0].position.set(cx, cy + 0.06, cz);
-        } else ow(P.OX, P.OZ + Z, Math.PI, 0);   // at the table again
-      }
-      // ---- THE PRIEST (the fine flour's way)
-      {
-        const pyw = yawTo(P.PX, P.PZ, P.CX, P.CZ);
-        const ps = (x, z, yaw, lean) => stand(K, x, Fl(x, z), z + Z, yaw, lean || 0);
-        rest(K);
-        const RW = way(P.RAMP.concat(P.UP.slice(1)).map(([x, z]) => [x, z + Z])), FW = way(P.FIRE.map(([x, z]) => [x, z + Z]));
-        const cupHold = () => { const h = handW(K, LH, _w); putAt(d.cup, h.x, h.y - 0.16, h.z); return d.cup.position; };
-        const cupOnFloor = () => putAt(d.cup, P.SX + 0.15, Fl(P.SPX, P.SPZ) + P.STOP + 0.005, P.SZ + Z - 0.45);   // (on the silver table until he takes it)
-        K.G.visible = s === 0 && t < T.rest + 1.5;
+        const k0 = d.kli[0]; k0.visible = true;
+        let kliPos = TP(...AT.kli), kliYaw = Math.PI, kliHeld = false;
+        // he comes with the silver basket in his two hands, sets it down on the table (its back left)
+        if (t < T.put + 1.2) {
+          const carry = OPq(qO, 0, 1.78, 0.42), g = win(t, T.put, T.put + 1.0);
+          twoAct(d.basket, R_BSK + 0.01, 0.1, qO.yaw, carry, TP(...AT.basket), g, 0, 0, 1, win(t, T.put + 0.8, T.put + 1.2));
+          if (g < 1) d.basket.rotation.y = qO.yaw;
+          basketLevel(0.11);
+        } else basketLevel(t < T.flour + 1.2 ? 0.11 : 0.07);
+        // ״ונותן שמן בכלי״ - the oil into the mixing bowl
+        if (t >= T.oil1 && t < T.oil1 + 2.2) jugAct(d.jug, RH, AT.jug, AT.mixer, T.oil1, T.oil1 + 2.0, oilM);
+        // ״ואחר כך נותן עליו את הסלת״ - the basket over the bowl, tipped toward his right
+        if (t >= T.flour && t < T.flour + 2.6) {
+          const g1 = win(t, T.flour, T.flour + 0.4), g2 = win(t, T.flour + 0.45, T.flour + 0.95), tilt = 1.45 * win(t, T.flour + 0.95, T.flour + 1.3) * (1 - win(t, T.flour + 1.9, T.flour + 2.1)), g4 = win(t, T.flour + 2.1, T.flour + 2.35), go = win(t, T.flour + 2.35, T.flour + 2.6);
+          twoAct(d.basket, R_BSK + 0.01, 0.1, Math.PI, TP(...AT.basket), TP(0.27, 0.36, 0.5), g2 * (1 - g4), tilt, 0, g1, go);
+          if (t > T.flour + 1.6) basketLevel(0.11 - 0.04 * win(t, T.flour + 1.2, T.flour + 1.9)); else if (t < T.flour + 1.2) basketLevel(0.11);
+          if (tilt > 1.3) { const lip = ptOf(d.basket, -R_BSK, 0.17, 0); d.flourS.visible = true; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.35, 0.06).y), 1); }
+        }
+        if (t >= T.oil2 && t < T.oil2 + 1.8) jugAct(d.jug, RH, AT.jug, AT.mixer, T.oil2, T.oil2 + 1.6, oilM);
+        // ״ובולל הסלת בו״ - the right hand round in the bowl, the left on its rim
+        if (t >= T.mix && t < T.mix + 2.2) {
+          const g = win(t, T.mix, T.mix + 0.35), gr = win(t, T.mix + 1.85, T.mix + 2.2), ph = (t - T.mix) * 7, c = TP(0, 0.35, 0.1);
+          const hp = new Vector3(c.x + Math.cos(ph) * 0.08, c.y, c.z + Math.sin(ph) * 0.08), rim = TP(R_MIX + 0.01, 0.35, 0.15);
+          H.push([RH, gr > 0 ? toward(qO, RH, hp, 1 - gr) : toward(qO, RH, hp, g), "rest"], [LH, gr > 0 ? toward(qO, LH, rim, 1 - gr) : toward(qO, LH, rim, g), "grip"]);
+        }
+        // the bowl's level: the oil, the flour on it, the oil again (yellowish, mixed); poured out into the vessel of service
+        const lvl = t < T.oil1 + 1.2 ? 0 : t < T.flour + 1.2 ? 0.015 : t < T.toKli + 1.0 ? 0.015 + 0.06 * win(t, T.flour + 1.2, T.flour + 1.9) : 0.075 * (1 - win(t, T.toKli + 1.0, T.toKli + 1.6));
+        mixLevel(lvl, t < T.oil2 + 1.0 ? flourM : mixM);
+        // ״ואחר כך נותנה בכלי שרת״ - the bowl in his two hands, over the vessel, tipped forward
+        if (t >= T.toKli && t < T.toKli + 2.4) {
+          const g1 = win(t, T.toKli, T.toKli + 0.4), g2 = win(t, T.toKli + 0.45, T.toKli + 0.95), tilt = 1.3 * win(t, T.toKli + 0.95, T.toKli + 1.25) * (1 - win(t, T.toKli + 1.7, T.toKli + 1.9)), g4 = win(t, T.toKli + 1.9, T.toKli + 2.2), go = win(t, T.toKli + 2.2, T.toKli + 2.4);
+          twoAct(d.mixer, R_MIX + 0.01, 0.09, Math.PI, TP(...AT.mixer), TP(0, 0.6, 0.45), g2 * (1 - g4), 0, tilt, g1, go);
+          if (tilt > 1.1) { const lip = ptOf(d.mixer, 0, 0.15, R_MIX); d.flourS.visible = true; d.flourS.material = mixM; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.82, 0.1).y), 1); }
+        }
+        if (t >= T.toKli + 1.0) kliLevel(0, 0.07 * win(t, T.toKli + 1.0, T.toKli + 1.7), mixM);
+        // ״וצק לתוכה שמן״
+        if (t >= T.pour && t < T.pour + 1.8) jugAct(d.jug, RH, AT.jug, AT.kli, T.pour, T.pour + 1.6, oilM);
+        // ״ונותן עליה לבונתה״
+        place(k0, kliPos, kliYaw);
+        if (t >= T.frank && t < T.carry) frankAct(0, T.frank);
+        // ״ומוליכה אצל כהן״: he lifts it to before him, and over the table into the priest's hands
+        if (t >= T.carry && t < T.pass + 0.6) {
+          const g1 = win(t, T.carry, T.carry + 0.35), g2 = win(t, T.carry + 0.4, T.carry + 1.1), g3 = win(t, T.give, T.pass), go = win(t, T.pass, T.pass + 0.6);
+          const Pa = TP(...AT.kli), Pb = TP(0, 0.22, 0.32), Pc = TP(0, 0.55, 0.35);
+          const at = g3 > 0 ? new Vector3().lerpVectors(Pb, Pc, sm(g3)) : new Vector3().lerpVectors(Pa, Pb, sm(g2));
+          if (t < T.pass) { twoAct(k0, R_KLI + 0.01, 0.07, Math.PI, at, at, 1, 0, 0, g1, 0); kliHeld = true; }
+          else { place(k0, Pc, 0); const L = ptOf(k0, -R_KLI - 0.01, 0.07, 0), Rr = ptOf(k0, R_KLI + 0.01, 0.07, 0); H.push([LH, toward(qO, LH, ptOf(k0, -R_KLI - 0.01, 0.07, 0), 1 - go), "grip"], [RH, toward(qO, RH, ptOf(k0, R_KLI + 0.01, 0.07, 0), 1 - go), "grip"]); kliPos = Pc; kliYaw = 0; void L; void Rr; }
+        }
+        if (t < T.pass) kliLevel(0, t >= T.toKli + 1.0 ? 0.07 : 0, mixM);
+        // ---- THE PRIEST (only the fine flour's way)
+        K.G.visible = t >= T.pin && t < T.rest + 1.6;
         if (K.G.visible) {
-          const TW = way(P.TOC.map(([x, z]) => [x, z + Z]));
-          if (t < T.give) { ps(P.WX, P.WZ, Math.PI / 2); cupOnFloor(); if (t > T.carry + 0.6) { const c = d.kli[0].position; reach(K, LH, _q.set(c.x, c.y + 0.06, c.z + 0.2), "grip"); reach(K, RH, _q.set(c.x, c.y + 0.06, c.z - 0.2), "grip"); } }
-          else if (t < T.near - 0.4) {
-            // he carries it to the south-west corner ("והכהן מוליכה אצל המזבח")
-            const sw = (t - T.give) * TW.len / (T.near - 0.4 - T.give), q = along(TW, sw), mv = sw < TW.len;
-            stand(K, q[0], Fl(q[0], q[1] - Z) + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.03 : 0), q[1], q[2], 0);
-            const yw = q[2], cx = q[0] + Math.sin(yw) * 0.45, cz = q[1] + Math.cos(yw) * 0.45, cy = K.st.y + 1.25;
-            reach(K, LH, _q.set(cx + Math.cos(yw) * 0.2, cy, cz - Math.sin(yw) * 0.2), "grip"); reach(K, RH, _q.set(cx - Math.cos(yw) * 0.2, cy, cz + Math.sin(yw) * 0.2), "grip");
-            putAt(d.kli[0], cx, cy - 0.04, cz); fill(d.kliFill[0], cx, cy - 0.02, cz, 0.08); d.frank[0].visible = true; d.frank[0].position.set(cx, cy + 0.06, cz);
-            cupOnFloor();
+          const qK = TRK.priest(t), HK = [], post = [];
+          const tabY = FL(P.SVP[0], P.SVP[1]) + P.STOP;
+          const carryP = () => OPq(qK, 0, 1.92, 0.44);
+          const SVk = new Vector3(P.SVx - 0.45, tabY, P.SVz + 0.28), SVc = new Vector3(P.SVx - 0.45, tabY, P.SVz - 0.3);
+          let kP = null;
+          // the cup: on the silver table; from T.cup in his left hand, by its rim; it goes with his hand (and tips over the fire at the end)
+          const inHand = t >= T.cup + 0.8, tipC = t >= T.burn ? 1.6 * win(t, T.burn, T.burn + 0.5) * (1 - win(t, T.burn + 1.2, T.burn + 1.8)) : 0;
+          let cupP = SVc.clone(), cupYaw = Math.PI / 2;
+          if (t >= T.cup) { cupYaw = qK.yaw; cupP = inHand ? OPl(K, qK, 0.26, 1.86, 0.46) : new Vector3().lerpVectors(SVc, OPq(qK, 0.26, 1.86, 0.46), sm(win(t, T.cup + 0.45, T.cup + 0.8))); }
+          place(d.cup, cupP, cupYaw, 0, tipC);
+          if (inHand) HK.push([LH, OPl(K, qK, 0.41, 1.91, 0.46), "grip"]);
+          else if (t >= T.cup) HK.push([LH, toward(qK, LH, ptOf(d.cup, 0.15, 0.05, 0), win(t, T.cup, T.cup + 0.4)), "grip"]);
+          if (inHand) post.push(() => { const h = handW(K, LH, new Vector3()); place(d.cup, new Vector3(), cupYaw, 0, tipC); const off = ptOf(d.cup, 0.15, 0.05, 0); place(d.cup, h.sub(off), cupYaw, 0, tipC); cupP = d.cup.position.clone(); });
+          if (t < T.pass) { if (t >= T.give) { const g = win(t, T.give, T.pass); place(k0, k0.position, Math.PI); HK.push([LH, toward(qK, LH, ptOf(k0, -R_KLI - 0.01, 0.07, 0), g), "grip"], [RH, toward(qK, RH, ptOf(k0, R_KLI + 0.01, 0.07, 0), g), "grip"]); } }
+          else if (t < T.cut1) { const g = win(t, T.pass, T.pass + 0.9); kP = new Vector3().lerpVectors(TP(0, 0.55, 0.35), carryP(), sm(g)); }
+          else if (t < T.set) {
+            kP = carryP();
+            // ״ומגישה בקרן דרומית מערבית כנגד חדה של קרן״: the vessel to the corner's edge, and back
+            if (t >= T.touch && t < T.down) { const tc = new Vector3(P.CX - 0.16, FL(P.PC[0], P.PC[1]) + 1.55, P.CZ + 0.16), g = win(t, T.touch, T.touch + 0.8) * (1 - win(t, T.down - 1.0, T.down - 0.2)); kP = new Vector3().lerpVectors(carryP(), tc, sm(g)); }
+            if (t >= T.set - 0.2) { const g = win(t, T.set - 0.2, T.set + 0.7); kP = new Vector3().lerpVectors(carryP(), SVk, sm(g)); }
+          } else kP = SVk.clone();
+          if (kP) {
+            place(k0, kP, qK.yaw); kliPos = kP; kliYaw = qK.yaw;
+            const gOut = win(t, T.set + 0.7, T.set + 1.1);
+            if (gOut < 1) HK.push([LH, toward(qK, LH, ptOf(k0, R_KLI + 0.01, 0.07, 0), 1 - gOut), "grip"], [RH, toward(qK, RH, ptOf(k0, -R_KLI - 0.01, 0.07, 0), 1 - gOut), "grip"]);
           }
-          else if (t < T.walk) {
-            // he brings it near the corner's edge ("ומגישה בקרן דרומית מערבית כנגד חדה של קרן"); then to the silver table: the vessel on it,
-            // his cup in his left hand, his right - the frankincense aside, the handful, into the cup, the frankincense gathered onto it
-            const atTable = t >= T.down + 1.6;
-            const toTab = way([[P.PX, P.PZ + Z], [P.SPX, P.SPZ + Z]]);
-            if (t < T.down) ps(P.PX, P.PZ, pyw, 0.2 * win(t, T.near, T.near + 1) * (1 - win(t, T.down - 0.8, T.down)));
-            else if (!atTable) { const q = along(toTab, (t - T.down) * toTab.len / 1.6); stand(K, q[0], Fl(q[0], q[1] - Z), q[1], q[2], 0); }
-            else ps(P.SPX, P.SPZ, Math.PI / 2, 0.1);
-            const c = new Vector3(), yw = K.st.yaw, tabY = Fl(P.SPX, P.SPZ) + P.STOP + 0.005;
-            if (t < T.near) c.set(K.st.x + Math.sin(yw) * 0.45, K.st.y + 1.25, K.st.z + Math.cos(yw) * 0.45);
-            else if (t < T.down) { const g = win(t, T.near, T.near + 1.6) * (1 - win(t, T.down - 1.0, T.down - 0.2)); c.set(lerp(K.st.x + Math.sin(yw) * 0.45, P.CX - 0.2, g), lerp(K.st.y + 1.25, F + 1.08, g), lerp(K.st.z + Math.cos(yw) * 0.45, P.CZ + Z + 0.2, g)); }
-            else if (!atTable) c.set(K.st.x + Math.sin(yw) * 0.45, K.st.y + 1.25, K.st.z + Math.cos(yw) * 0.45);
-            else { const g = win(t, T.down + 1.6, T.down + 2.3); c.set(lerp(K.st.x + 0.45, P.SX - 0.1, g), lerp(K.st.y + 1.25, tabY, g), lerp(K.st.z, P.SZ + Z + 0.2, g)); }
-            const onTable = atTable && t >= T.down + 2.3;
-            putAt(d.kli[0], c.x, c.y - (onTable ? 0 : 0.04), c.z);
-            const kometzTaken = t >= T.kometz + 0.8;
-            fill(d.kliFill[0], c.x, c.y + (onTable ? 0.02 : -0.02), c.z, kometzTaken ? 0.065 : 0.08);
-            const fy = c.y + (onTable ? 0.1 : 0.06);
-            if (t < T.aside) { d.frank[0].visible = true; d.frank[0].position.set(c.x, fy, c.z); }
-            else if (t < T.gather) { d.frank[0].visible = true; d.frank[0].position.set(c.x + 0.12, fy - 0.01, c.z - 0.06); }   // "ומסלק את כל לבונתה לצד אחד"
-            const cupOnTable = () => putAt(d.cup, P.SX + 0.15, tabY, P.SZ + Z - 0.45);
-            if (!onTable) { reach(K, LH, _q.set(c.x + Math.cos(yw) * 0.2, c.y + 0.05, c.z - Math.sin(yw) * 0.2), "grip"); reach(K, RH, _q.set(c.x - Math.cos(yw) * 0.2, c.y + 0.05, c.z + Math.sin(yw) * 0.2), "grip"); cupOnTable(); }
-            else {
-              const hasCup = t >= T.aside - 0.8;
-              if (hasCup) { const g = win(t, T.aside - 0.8, T.aside); reach(K, LH, _q.set(lerp(P.SX + 0.15, c.x - 0.12, g), lerp(tabY + 0.12, tabY + 0.2, g), lerp(P.SZ + Z - 0.45, c.z - 0.4, g)), "grip"); cupHold(); } else { cupOnTable(); rest(K, LH); }
-              const cp = d.cup.position;
-              if (t < T.aside) rest(K, RH);
-              else if (t < T.kometz) reach(K, RH, _q.set(c.x + 0.1 * win(t, T.aside, T.kometz), c.y + 0.12, c.z), "rest");
-              // KEMITZAH_501 (יוני, 9.12.2026, שאלה 6: ״א״): the hand of the handful by the reading chosen (MN.kem) - the Rambam (the default):
-              // "כדרך שקומץ כל האדם פושט אצבעותיו על פס ידו וקומץ" (13:13) - the whole hand closed round it ("grip"); Rashi and the Bartenura:
-              // "חופה שלש אצבעותיו על פס ידו וקומץ" (Menachot 11a, 131:353,355) - the three fingers from the ring finger folded on the palm
-              // ("fist"), and then "הופך גב ידו למטה כדי שלא יפול מן הקומץ כלום" (Rashi 11a, 2186:436): the palm up as it goes to the cup
-              else if (t < T.intoCup) { const g = win(t, T.kometz, T.kometz + 0.8), rs = MN.kem === "rashi", up = rs ? win(t, T.kometz + 0.9, T.kometz + 1.5) : 0; reach(K, RH, _q.set(c.x - 0.03, c.y + 0.14 - 0.04 * Math.sin(g * Math.PI) + 0.05 * up, c.z + 0.03), g > 0.5 ? (rs ? "fist" : "grip") : "rest", up > 0.05 ? handQl(RH, new Vector3(0.2, -0.15, 1), new Vector3(0, 1, 0)) : undefined); if (g > 0.5) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + 0.1 * up, h.z); } }
-              else if (t < T.gather) { const g = win(t, T.intoCup, T.intoCup + 0.9), rs = MN.kem === "rashi"; const h0 = _p.set(c.x, c.y + 0.16, c.z); reach(K, RH, _q.set(lerp(h0.x, cp.x, g), lerp(h0.y, cp.y + 0.16, g), lerp(h0.z, cp.z, g)), g < 0.9 ? (rs ? "fist" : "grip") : "rest", rs && g < 0.75 ? handQl(RH, new Vector3(0.2, -0.15, 1), new Vector3(0, 1, 0)) : undefined); if (g < 0.9) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + (rs && g < 0.75 ? 0.1 : 0), h.z); } }
-              else { const g = win(t, T.gather, T.gather + 1.2); reach(K, RH, _q.set(lerp(c.x + 0.12, cp.x, g), lerp(c.y + 0.12, cp.y + 0.14, g), lerp(c.z - 0.06, cp.z, g)), "grip"); if (g < 0.95) { d.frank[0].visible = true; d.frank[0].position.set(lerp(c.x + 0.12, cp.x, g), lerp(fy - 0.01, cp.y + 0.06, g), lerp(c.z - 0.06, cp.z, g)); } }
-              if (t >= T.intoCup + 0.8) fill(d.cupFill, cp.x, cp.y + 0.01, cp.z, 0.05);
-              if (t >= T.gather + 1.1) { d.cupFrank.visible = true; d.cupFrank.position.copy(cp); }
-            }
-          } else {
-            // the vessel's remainder stays on the silver table ("והשאר נאכל לכהנים"); he goes up with the cup, salts it, puts it on the fire
-            { const tabY = Fl(P.SPX, P.SPZ) + P.STOP + 0.005, bx = P.SX - 0.1, bz = P.SZ + Z + 0.2; putAt(d.kli[0], bx, tabY, bz); fill(d.kliFill[0], bx, tabY + 0.02, bz, 0.065); }
-            const sWalk = (t - T.walk) * RW.len / (T.salt - T.walk - 0.4), onFire = t >= T.burn - 1.4;
-            const q = onFire ? along(FW, (t - (T.burn - 1.4)) * FW.len / 1.2) : along(RW, Math.min(sWalk, RW.len)), mv = onFire ? t < T.burn - 0.2 : sWalk < RW.len;   // (at his pace, to the salt in time; then to the pyre)
-            let yaw = q[2];
-            const saltT = t >= T.salt && t < T.burn, burnT = t >= T.burn;
-            if (saltT) { const S2 = P.SALT; yaw = yawTo(q[0], q[1], S2[0], S2[1] + Z); }
-            if (burnT) yaw = yawTo(q[0], q[1], P.PYRE[0], P.PYRE[1] + Z);
-            stand(K, q[0], fl(q[0], q[1], F + 14, 30) + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.03 : 0), q[1], yaw, saltT ? 0.3 * win(t, T.salt, T.salt + 0.6) * (1 - win(t, T.burn - 0.6, T.burn)) : 0);
-            reach(K, LH, _q.set(q[0] + Math.sin(yaw) * 0.42 + Math.cos(yaw) * 0.15, K.st.y + 1.35, q[1] + Math.cos(yaw) * 0.42 - Math.sin(yaw) * 0.15), "grip");
-            const cp = cupHold();
-            fill(d.cupFill, cp.x, cp.y + 0.01, cp.z, 0.05); d.cupFrank.visible = !burnT || t < T.burn + 0.5; d.cupFrank.position.copy(cp);
-            if (saltT) {
-              // "ומולחו": a pinch from the heap of salt on the altar's top onto the handful
-              const g = (t - T.salt) / (T.burn - T.salt), S2 = [P.SALT[0], TOP + 0.35, P.SALT[1] + Z];
-              const k = g < 0.45 ? win(g, 0, 0.45) : 1 - win(g, 0.55, 1);
-              reach(K, RH, _q.set(lerp(cp.x, S2[0], k), lerp(cp.y + 0.15, S2[1], k), lerp(cp.z, S2[2], k)), "fist");
-              if (g > 0.4 && g < 0.95) { d.salt.visible = true; const h = handW(K, RH, _w); d.salt.position.set(h.x, h.y - 0.06, h.z); }
-            } else if (burnT) {
-              // "ונותנו על גבי האשים מכלי שרת" - the cup tipped: the handful flies onto the pyre
-              const g = win(t, T.burn, T.burn + 1.4), py = [P.PYRE[0], TOP + 1.6, P.PYRE[1] + Z];
-              d.cup.rotation.set(0, yaw, 0); d.cup.rotateX(1.6 * win(t, T.burn, T.burn + 0.5));
-              if (g > 0.2 && g < 0.98) { const u2 = (g - 0.2) / 0.78; d.fly.visible = true; d.fly.position.set(lerp(cp.x, py[0], u2), lerp(cp.y + 0.1, py[1], u2) + Math.sin(u2 * Math.PI) * 0.8, lerp(cp.z, py[2], u2)); }
-              if (g > 0.2) d.cupFill.visible = false, d.cupFrank.visible = false;
-              rest(K, RH);
-            } else rest(K, RH);
+          // at the silver table: the frankincense aside; the handful; into the cup; the frankincense gathered onto it
+          const kometzTaken = t >= T.kometz + 0.8, fy = kliPos.y + 0.12, rs = MN.kem === "rashi", palmUp = () => handQl(RH, new Vector3(0.2, -0.15, 1), new Vector3(0, 1, 0));
+          if (t >= T.aside && t < T.walk) {
+            const c = SVk;
+            if (t < T.kometz) { const g = win(t, T.aside, T.aside + 0.4), g2 = win(t, T.aside + 0.45, T.aside + 0.95); HK.push([RH, toward(qK, RH, new Vector3(c.x + 0.02 + 0.08 * sm(g2), fy + 0.02, c.z - 0.05 * sm(g2)), g), "rest"]); }
+            // KEMITZAH_501: the Rambam (13:13) "פושט אצבעותיו על פס ידו וקומץ" - the whole hand closed on it; Rashi and the Bartenura: "חופה
+            // שלש אצבעותיו על פס ידו" - three fingers folded, and "הופך גב ידו למטה" (Rashi 11a) - the palm up as it goes to the cup
+            else if (t < T.intoCup) { const g = win(t, T.kometz, T.kometz + 0.8), up = rs ? win(t, T.kometz + 0.9, T.kometz + 1.5) : 0; HK.push([RH, new Vector3(c.x - 0.03, fy + 0.02 - 0.04 * Math.sin(g * Math.PI) + 0.05 * up, c.z + 0.03), g > 0.5 ? (rs ? "fist" : "grip") : "rest", up > 0.05 ? palmUp() : undefined]); if (g > 0.5) post.push(() => { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + 0.1 * up, h.z); }); }
+            else if (t < T.gather) { const g = win(t, T.intoCup, T.intoCup + 0.9); HK.push([RH, new Vector3().lerpVectors(new Vector3(c.x, fy + 0.04, c.z), cupP.clone().add(new Vector3(0, 0.16, 0)), sm(g)), g < 0.9 ? (rs ? "fist" : "grip") : "rest", rs && g < 0.75 ? palmUp() : undefined]); if (g < 0.9) post.push(() => { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + (rs && g < 0.75 ? 0.1 : 0), h.z); }); }
+            else { const g = win(t, T.gather, T.gather + 1.0), gr = win(t, T.gather + 1.1, T.gather + 1.5), a0 = new Vector3(c.x + 0.1, fy + 0.03, c.z - 0.05), a1 = cupP.clone().add(new Vector3(0, 0.14, 0)); HK.push([RH, toward(qK, RH, new Vector3().lerpVectors(a0, a1, sm(g)), 1 - gr), "fist"]); if (g > 0.05 && g < 0.95) post.push(() => { d.pinch.visible = true; d.pinch.position.copy(handW(K, RH, _w)); }); }
           }
-        } else { d.cup.visible = s === 0; }
-        d.cup.visible = K.G.visible;
+          // the frankincense on the vessel: on it, then aside, then gone (gathered)
+          if (t < T.gather + 0.2) { d.frank[0].visible = true; d.frank[0].position.set(t >= T.aside + 0.95 ? 0.1 : 0, 0.1, t >= T.aside + 0.95 ? -0.04 : 0); }
+          kliLevel(0, kometzTaken ? 0.055 : 0.07, mixM);
+          if (t >= T.intoCup + 0.8) d.cupFill.visible = true;
+          if (t >= T.gather + 1.0) d.cupFrank.visible = true;
+          if (t >= T.salt && t < T.toFire) {
+            // ״ומולחו״: a pinch from the heap of salt on the altar's top onto the handful (he bends to the heap, the cup in his hand with him)
+            const hx = lerp(P.SALTP[0], P.SALT[0], 0.42), hz = lerp(P.SALTP[1], P.SALT[1], 0.42), hp0 = cupP.clone().add(new Vector3(0, 0.15, 0)), heap = new Vector3(hx, FL(hx, hz) + 0.06, hz);
+            const g1 = win(t, T.salt, T.salt + 0.8) * (1 - win(t, T.salt + 1.3, T.salt + 2.1)), gr = win(t, T.salt + 2.4, T.salt + 2.9);
+            HK.push([RH, toward(qK, RH, new Vector3().lerpVectors(hp0, heap, sm(g1)), t < T.salt + 0.5 ? win(t, T.salt, T.salt + 0.5) : 1 - gr), "fist"]);
+            if (t > T.salt + 0.9 && t < T.salt + 2.3) post.push(() => { d.salt.visible = true; d.salt.position.copy(handW(K, RH, _w)).add(new Vector3(0, -0.04, 0)); });
+          }
+          if (t >= T.burn) {
+            // ״ונותנו על גבי האשים מכלי שרת״: the cup tipped forward, the handful flies onto the pyre
+            const g = win(t, T.burn, T.burn + 1.4), py = new Vector3(P.PYRE[0], TOP + 1.6, P.PYRE[1]);
+            post.push(() => { if (g > 0.2 && g < 0.98) { const u2 = (g - 0.2) / 0.78; d.fly.visible = true; d.fly.position.set(lerp(cupP.x, py.x, u2), lerp(cupP.y + 0.1, py.y, u2) + Math.sin(u2 * Math.PI) * 0.8, lerp(cupP.z, py.z, u2)); } });
+            if (g > 0.2) { d.cupFill.visible = false; d.cupFrank.visible = false; }
+          }
+          const dropS = t >= T.salt && t < T.toFire ? 0.75 * win(t, T.salt, T.salt + 0.7) * (1 - win(t, T.salt + 2.2, T.salt + 2.9)) : 0;
+          pose(K, qK, HK, 0, dropS);
+          for (const f of post) f();
+          d.cup.visible = true;
+        } else d.cup.visible = false;
+        // the owner, after the giving: at the table, his hands down
+        pose(O, qO, H, lean0);
+        if (!kliHeld && t < T.carry) place(k0, TP(...AT.kli), Math.PI);
       }
-      // ======= the four baked ones (s = 1..4): each at the table, its pan or the oven, then its vessel in the row
+      // ======= the four baked ones (s 1..4): the mixing, the water, the kneading; the brazier (משמאלו) or the oven (מימינו); back; the breaking
       if (s > 0) {
+        d.cup.visible = false; K.G.visible = false;
         const i = s, oven = i >= 3, wafers = i === 4, pan = i === 1 ? d.machavat : i === 2 ? d.marcheshet : null;
         if (pan) pan.visible = true;
         const bread = wafers ? d.wafers : d.loaves;
-        const [kx, kz] = kliAt(i);
-        // the earlier ones' vessels in their row, ready
-        for (let j = 1; j < i; j++) { const [rx, rz] = rowAt(j); putAt(d.kli[j], rx, tTop, rz); d.pieces[j].visible = true; d.pieces[j].position.set(rx, tTop + 0.02, rz); d.frank[j].visible = true; d.frank[j].position.set(rx, tTop + 0.09, rz); }
-        putAt(d.kli[i], kx, tTop, kz);
-        // where he stands: at the table; at the brazier or the oven while it bakes
-        const atFire = u >= BK.shape + 0.6 && u < BK.bakeEnd + 0.4;
-        const FXZ = oven ? [P.VX, P.VZ] : [P.BX, P.BZ];
-        if (!atFire) ow(P.OX, P.OZ + Z, Math.PI, 0.12);
-        else ow(FXZ[0] - 0.2, FXZ[1] + 0.9 + Z, Math.PI, 0.18);
-        // the mixing (13:6 "נותן השמן בכלי ונותן עליו הסלת. ונותן על הסלת שמן אחר ובולל"; the wafers: "לש את הסלת בפושרין" - no oil before)
-        if (!wafers) {
-          if (u >= BK.oil1 && u < BK.flour) pourJug(mx, mz, tTop + 0.03, win(u, BK.oil1, BK.oil1 + 0.3) * (1 - win(u, BK.flour - 0.3, BK.flour)));
-          if (u >= BK.flour && u < BK.oil2) flourFrom(mx, mz, tTop + 0.04, win(u, BK.flour, BK.flour + 0.3) * (1 - win(u, BK.oil2 - 0.3, BK.oil2)));
-          if (u >= BK.oil2 && u < BK.mix) pourJug(mx, mz, tTop + 0.08, win(u, BK.oil2, BK.oil2 + 0.2) * (1 - win(u, BK.mix - 0.2, BK.mix)));
-        } else if (u >= BK.flour && u < BK.mix) flourFrom(mx, mz, tTop + 0.04, win(u, BK.flour, BK.flour + 0.3) * (1 - win(u, BK.mix - 0.3, BK.mix)));
-        if (u < BK.flour) basketRest(0.11);
-        if (u >= BK.mix && u < BK.knead) mixIn(mx, mz, u * 8);
-        if (u >= BK.flour && u < BK.knead) { fill(d.mixFill, mx, tTop + 0.02, mz, 0.09 * win(u, BK.flour + 0.3, BK.oil2)); d.mixFill.material = wafers ? flourM : d.kliFill[1].material; }
-        // the kneading, with warm water ("לשה בפושרין"): the dough in his two hands on the table; the deep pan's soft, the pan's hard (13:7)
-        if (u >= BK.knead && u < BK.shape + 0.6) {
-          const kp = Math.sin(u * 9) * 0.5 + 0.5, soft = i === 2;
-          d.dough.visible = true; d.dough.position.set(mx, tTop + 0.09, mz + 0.05);
-          d.dough.scale.set(0.16 * (1 + 0.12 * kp * (soft ? 1.6 : 1)), 0.09 * (1 - 0.2 * kp), 0.14);
-          if (u >= BK.shape) d.dough.scale.multiplyScalar(1 - win(u, BK.shape, BK.shape + 0.6));
-          reach(O, RH, _q.set(mx - 0.08, tTop + 0.18 + 0.05 * (1 - kp), mz + 0.05), "rest"); reach(O, LH, _q.set(mx + 0.08, tTop + 0.18 + 0.05 * kp, mz + 0.05), "rest");
+        // the earlier ones' vessels at the table's ends (put there while the eye is at the fire); this one's at the back, in the middle
+        for (let j = 1; j < i; j++) { const k = d.kli[j]; k.visible = true; const sl = j === i - 1 && u < BK.shape ? AT.kli : SLOT[j]; place(k, TP(sl[0], sl[1]), Math.PI); d.pieces[j].visible = true; d.frank[j].visible = true; }
+        const kw = d.kli[i]; kw.visible = u >= BK.shape || i === 1; place(kw, TP(...AT.kli), Math.PI);
+        basketLevel(0.07 - 0.012 * (i - 1) - (u >= BK.flour + 1.2 ? 0.012 : 0));
+        // the mixing: the oil, the flour, the oil (the wafers: the flour alone - "לש את הסלת בפושרין")
+        if (!wafers && u >= BK.oil1 && u < BK.oil1 + 1.6) jugAct(d.jug, RH, AT.jug, AT.mixer, T.b[i - 1] + BK.oil1, T.b[i - 1] + BK.oil1 + 1.4, oilM);
+        if (u >= BK.flour && u < BK.flour + 2.0) {
+          const t0 = T.b[i - 1] + BK.flour, g1 = win(t, t0, t0 + 0.35), g2 = win(t, t0 + 0.4, t0 + 0.8), tilt = 1.45 * win(t, t0 + 0.8, t0 + 1.1) * (1 - win(t, t0 + 1.4, t0 + 1.6)), g4 = win(t, t0 + 1.6, t0 + 1.8), go = win(t, t0 + 1.8, t0 + 2.0);
+          twoAct(d.basket, R_BSK + 0.01, 0.1, Math.PI, TP(...AT.basket), TP(0.27, 0.36, 0.5), g2 * (1 - g4), tilt, 0, g1, go);
+          if (tilt > 1.3) { const lip = ptOf(d.basket, -R_BSK, 0.17, 0); d.flourS.visible = true; d.flourS.material = flourM; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.35, 0.06).y), 1); }
         }
-        // ten loaves to a tenth (13:10): on the pan, or in the oven; then baked, golden
-        const baked = win(u, BK.bake + 0.5, BK.bakeEnd);
-        if (u >= BK.shape && u < BK.brkEnd) {
-          const n = clamp(Math.floor((u - BK.shape) / 0.16) + 1, 0, 10);
-          for (let j = 0; j < 10; j++) {
-            const q = bread[j];
-            if (j >= n || (u >= BK.brk && j < Math.floor((u - BK.brk) / (BK.brkEnd - BK.brk) * 10))) continue;
-            q.visible = true;
-            const a = j * 2.39996, r = 0.04 + 0.21 * Math.sqrt((j + 0.5) / 10);
-            let x, y, z;
-            if (u < BK.shape + 1.2 || u >= BK.bakeEnd + 0.2) { x = mx + Math.cos(a) * r * 1.4; y = tTop + 0.02; z = mz + Math.sin(a) * r * 1.4 - 0.05; }   // on the table
-            else if (pan) { const p0 = pan.getWorldPosition(_p); x = p0.x + Math.cos(a) * r; y = p0.y + 0.04; z = p0.z + Math.sin(a) * r; }
-            else { const o0 = d.oven.position, b = j * Math.PI / 5; x = o0.x + Math.cos(b) * 0.33; y = o0.y + 0.5 + (j % 2) * 0.13; z = o0.z + Math.sin(b) * 0.33; q.rotation.set(0, -b, Math.PI / 2 - 0.3); q.position.set(x, y, z); q.material.color.setRGB(lerp(0.91, 0.82, baked), lerp(0.86, 0.6, baked), lerp(0.74, 0.32, baked)); continue; }   // (on the oven's inner wall, round it)
-            q.position.set(x, y, z); q.rotation.set(0, 0, 0);
-            q.material.color.setRGB(lerp(0.91, 0.82, baked), lerp(0.86, 0.6, baked), lerp(0.74, 0.32, baked));
+        if (!wafers && u >= BK.oil2 && u < BK.oil2 + 1.4) jugAct(d.jug, RH, AT.jug, AT.mixer, T.b[i - 1] + BK.oil2, T.b[i - 1] + BK.oil2 + 1.2, oilM);
+        // ״לשה בפושרין״: the water from its jug (his left hand), then the kneading with his two hands
+        if (u >= BK.water && u < BK.water + 1.4) jugAct(d.wjug, LH, AT.wjug, AT.mixer, T.b[i - 1] + BK.water, T.b[i - 1] + BK.water + 1.2, waterM);
+        const mixH = u < BK.flour + 1.0 ? (wafers ? 0 : 0.012) : u < BK.knead ? 0.07 : 0;
+        mixLevel(mixH, u < BK.oil2 + 0.8 || wafers ? flourM : mixM);
+        if (u >= BK.knead && u < BK.lift) {
+          const kp = Math.sin((u - BK.knead) * 8) * 0.5 + 0.5, g = win(u, BK.knead, BK.knead + 0.35), c = TP(0, 0.35, 0.12);
+          d.dough.visible = true; d.dough.position.set(c.x, c.y - 0.02, c.z); d.dough.scale.set(0.15 * (1 + 0.1 * kp * (i === 2 ? 1.6 : 1)), 0.08 * (1 - 0.18 * kp), 0.14);
+          H.push([LH, toward(qO, LH, TP(0.09, 0.35, 0.14 + 0.05 * kp), g), "rest"], [RH, toward(qO, RH, TP(-0.09, 0.35, 0.14 + 0.05 * (1 - kp)), g), "rest"]);
+        }
+        // (his bending at the fire: by the time alone - down as he lays them, up while they bake, down as he takes them, up as he goes)
+        if (u >= BK.shape && u < BK.back + 0.3) { const Lf = oven ? 0.34 : 0.24; lean0 = Lf * (win(u, BK.shape, BK.shape + 0.45) * (1 - win(u, BK.bake - 0.1, BK.bake + 0.35)) + win(u, BK.collect - 0.35, BK.collect + 0.1) * (1 - win(u, BK.back - 0.15, BK.back + 0.25))); }
+        // the dough in his two hands, to the brazier or the oven
+        const doughAt = (q) => OPq(q, 0, 1.86, 0.42);
+        if (u >= BK.lift && u < BK.shape + 0.1) {
+          const g = win(u, BK.lift, BK.lift + 0.5), dp = new Vector3().lerpVectors(TP(0, 0.35, 0.12), doughAt(qO), sm(g));
+          d.dough.visible = true; d.dough.position.copy(dp); d.dough.scale.set(0.14, 0.1, 0.13);
+          H.push([LH, dp.clone().add(new Vector3(0, 0.02, 0)).addScaledVector(new Vector3(Math.cos(qO.yaw), 0, -Math.sin(qO.yaw)), 0.12), "grip"], [RH, dp.clone().add(new Vector3(0, 0.02, 0)).addScaledVector(new Vector3(Math.cos(qO.yaw), 0, -Math.sin(qO.yaw)), -0.12), "grip"]);
+        }
+        let doughHand = false;
+        // the places of the ten on the pan (round its middle) or on the oven's wall (just under its mouth, round it)
+        const spot = (j) => {
+          // (על המחבת: סביב נקודה קרובה אליו מעט, עד 0.24 מן האמצע; בתנור: על הדופן שמולו ומשני צדיו, מתחת לפיו - כדי שיגיע בלי להיכנס לתוכם)
+          if (pan) { const a = j * 2.39996, r = 0.04 + 0.2 * Math.sqrt((j + 0.5) / 10), b = d.brazier.position; return { p: new Vector3(b.x + Math.cos(a) * r, b.y + PAN_Y + 0.045, b.z + 0.08 + Math.sin(a) * r), rot: null }; }
+          const o = d.oven.position, a = Math.PI / 2 + (j - 4.5) * 0.21, r = 0.29 + (j % 2) * 0.015; return { p: new Vector3(o.x + Math.cos(a) * r, o.y + OVEN_H - 0.1 - (j % 2) * 0.05, o.z + Math.sin(a) * r), rot: -a };
+        };
+        const baked = win(u, BK.bake + 0.3, BK.collect - 0.2);
+        const col = (q) => q.material.color.setRGB(lerp(0.91, 0.84, baked), lerp(0.86, 0.62, baked), lerp(0.74, 0.34, baked));
+        // shaping onto the pan / the oven's wall: the dough in his left hand, his right takes from it and lays each one down
+        if (u >= BK.shape && u < BK.collect) {
+          const k = u < BK.bake ? clamp((u - BK.shape - 0.3) / (BK.bake - BK.shape - 0.45) * 10, 0, 10) : 10, n = clamp(Math.floor(k), 0, 10);
+          const dHand = OPl(O, qO, 0.4, 1.78, 0.36);
+          if (u < BK.bake) {
+            d.dough.visible = n < 10; doughHand = true; const sc = 0.14 * Math.cbrt(Math.max(0.05, 1 - n / 10)); d.dough.scale.set(sc, sc * 0.75, sc * 0.95);
+            const j = Math.min(9, n), fr = k - n, sp = spot(j).p, toSp = fr < 0.5 ? sm(fr * 2) : sm((1 - fr) * 2);
+            H.push([LH, dHand, "grip"], [RH, NL(new Vector3().lerpVectors(dHand.clone().add(new Vector3(0, 0.05, 0)), sp.clone().add(new Vector3(0, 0.05, 0)), toSp)), "rest"]);
           }
+          for (let j = 0; j < n; j++) { const q = bread[j], S2 = spot(j); q.visible = true; q.position.copy(S2.p); if (S2.rot != null) q.rotation.set(0, S2.rot, Math.PI / 2 - 0.25); else q.rotation.set(0, 0, 0); col(q); }
         }
-        if (atFire) { const fp = oven ? d.oven.position : d.brazier.position; reach(O, RH, _q.set(fp.x - 0.1, fp.y + (oven ? 1.3 : 1.15), fp.z + 0.12), "rest"); }
-        // the wafers anointed after the baking ("ויראה לי שאחר אפיה מושח אותם"; "מושחן וחוזר ומושחן")
-        if (wafers && u >= BK.anoint && u < BK.anointEnd) {
-          const j = Math.floor((u - BK.anoint) / (BK.anointEnd - BK.anoint) * 20) % 10, q = d.wafers[j];
-          reach(O, RH, _q.set(q.position.x + 0.04 * Math.sin(u * 14), tTop + 0.07, q.position.z), "rest");
-          for (const w of d.wafers) if (w.visible) w.material.color.setRGB(0.86, 0.68, 0.34);
+        // the baked ones taken up, one by one, into his left hand (a pile); back to the table; (the wafers: anointed, twice); broken into the vessel
+        const b0 = wafers ? BK.brkW : BK.brk, bEnd = b0 + 1.4;
+        let pileN = 0, brokeN = 0, hL = null, hR = null;
+        if (u >= BK.collect && u < bEnd + 0.5) {
+          const k = clamp((u - BK.collect - 0.1) / (BK.back - BK.collect - 0.5) * 10, 0, 10), n = Math.floor(k);
+          const hold = u < BK.back ? OPl(O, qO, 0.4, 1.78, 0.36) : OPq(qO, 0.2, 1.82, 0.4), overV = TP(0.1, 0.82, 0.32), overT = TP(0.12, 0.5, 0.36);
+          pileN = u < BK.back ? n : 10;
+          brokeN = u >= b0 ? clamp(Math.floor((u - b0) / 1.4 * 10), 0, 10) : 0;
+          // his left hand: holding the pile; over the table (the wafers, to be anointed); over the vessel; then down
+          hL = hold;
+          if (wafers && u >= BK.anoint - 0.15) hL = new Vector3().lerpVectors(hold, overT, sm(win(u, BK.anoint - 0.15, BK.anoint + 0.25)));
+          if (u >= b0 - 0.4) hL = new Vector3().lerpVectors(wafers ? overT : hold, overV, sm(win(u, b0 - 0.4, b0)));
+          if (u >= bEnd) hL = toward(qO, LH, overV, 1 - win(u, bEnd, bEnd + 0.4));
+          H.push([LH, hL, "grip"]);
+          const pileTop = hL.clone().add(new Vector3(0, 0.03 + Math.ceil(Math.max(0, pileN - brokeN) / 4) * (wafers ? 0.014 : 0.032), 0));
+          if (u < BK.back) {
+            // his right hand: from the pile to the next one on the pan / the oven's wall, and back with it
+            const j = Math.min(9, n), fr = k - n, sp = spot(j).p, toSp = fr < 0.5 ? sm(fr * 2) : sm((1 - fr) * 2);
+            if (n < 10) hR = NL(new Vector3().lerpVectors(pileTop.clone().add(new Vector3(0, 0.03, 0)), sp.clone().add(new Vector3(0, 0.04, 0)), toSp));
+            for (let j2 = n; j2 < 10; j2++) { const q = bread[j2], S2 = spot(j2); q.visible = true; q.position.copy(S2.p); if (S2.rot != null) q.rotation.set(0, S2.rot, Math.PI / 2 - 0.25); else q.rotation.set(0, 0, 0); col(q); }
+          }
+          // ״ויראה לי שאחר אפיה מושח אותם״ - ״מושחן וחוזר ומושחן״: the oil over the pile, from side to side and back
+          if (wafers && u >= BK.anoint && u < b0 - 0.4) jugAct(d.jug, RH, AT.jug, [0.12, 0.5], T.b[i - 1] + BK.anoint, T.b[i - 1] + b0 - 0.45, oilM, 0.78, 0.51, (tt) => 0.07 * Math.sin((tt - T.b[i - 1] - BK.anoint) * 4.2));
+          // the breaking: ״כופל החלה לשנים והשנים לארבעה ומבדיל״ - his right hand from the pile into the vessel, piece after piece
+          if (u >= b0 && u < bEnd + 0.4) {
+            const ph = ((u - b0) * 10 / 1.4) % 1, kP = kw.position.clone().add(new Vector3(0, 0.14, 0)), pt = pileTop.clone().add(new Vector3(0, 0.03, 0));
+            const P2 = u < bEnd ? new Vector3().lerpVectors(pt, kP, ph < 0.5 ? sm(ph * 2) : sm((1 - ph) * 2)) : kP;
+            hR = u < b0 + 0.3 ? toward(qO, RH, P2, win(u, b0, b0 + 0.3)) : u >= bEnd ? toward(qO, RH, kP, 1 - win(u, bEnd, bEnd + 0.4)) : P2;
+          }
+          if (hR) H.push([RH, hR, "grip"]);
         }
-        // the breaking: each loaf folded in two and in four ("כופל החלה לשנים והשנים לארבעה ומבדיל"), the pieces into the gold vessel
-        if (u >= BK.brk && u < BK.brkEnd) { const g = (u - BK.brk) / (BK.brkEnd - BK.brk); reach(O, RH, _q.set(lerp(mx, kx, (g * 10) % 1), tTop + 0.14, lerp(mz, kz, (g * 10) % 1)), "grip"); reach(O, LH, _q.set(mx + 0.1, tTop + 0.14, mz), "grip"); }
-        const pc = win(u, BK.brk, BK.brkEnd);
-        if (pc > 0.02) { d.pieces[i].visible = true; d.pieces[i].position.set(kx, tTop + 0.02, kz); d.pieces[i].scale.set(1, Math.max(0.1, pc), 1); }
-        // the oil poured on the pieces (the pan and the deep pan: "ויוצק עליה שאר השמן"; not the loaves: "ואין בה יציקת שמן")
-        if ((i === 1 || i === 2) && u >= BK.pour && u < BK.frank) pourJug(kx, kz, tTop + 0.08, win(u, BK.pour, BK.pour + 0.3) * (1 - win(u, BK.frank - 0.3, BK.frank)));
-        if (u >= BK.frank) { const g = win(u, BK.frank, BK.frank + 1.0); reach(O, RH, _q.set(lerp(fx, kx, g), tTop + 0.22, lerp(fz, kz, g)), "grip"); if (g > 0.95) { d.frank[i].visible = true; d.frank[i].position.set(kx, tTop + 0.09, kz); } }
-        if (u >= BK.done) { const [rx, rz] = rowAt(i), g = win(u, BK.done, BK.done + 1.0); const x = lerp(kx, rx, g), z = lerp(kz, rz, g); putAt(d.kli[i], x, tTop, z); d.pieces[i].position.set(x, tTop + 0.02, z); d.frank[i].position.set(x, tTop + 0.09, z); }
+        // the oil on the pieces (the pan and the deep pan: "ויוצק עליה שאר השמן"; the loaves: "ואין בה יציקת שמן"); the frankincense
+        if ((i === 1 || i === 2) && u >= BK.pour && u < BK.pour + 1.4) jugAct(d.jug, RH, AT.jug, AT.kli, T.b[i - 1] + BK.pour, T.b[i - 1] + BK.pour + 1.2, oilM);
+        const fT = wafers ? BK.frankW : BK.frank;
+        if (u >= fT) frankAct(i, T.b[i - 1] + fT);
+        pose(O, qO, H, lean0);
+        // the dough, the pile - on his left hand as it came to be; the pieces in the vessel
+        if (doughHand) d.dough.position.copy(handW(O, LH, new Vector3())).add(new Vector3(0, 0.05, 0));
+        if (pileN > 0) { const sp0 = handW(O, LH, new Vector3()).add(new Vector3(0, 0.03, 0)); for (let j = brokeN; j < pileN; j++) { const q = bread[j], k2 = j - brokeN, ly = Math.floor(k2 / 4), a = (k2 % 4) * Math.PI / 2 + ly * 0.8, r = ly === 2 ? 0.02 : 0.045; q.visible = true; q.rotation.set((k2 % 2 ? 0.12 : -0.12), j * 0.7, 0); q.position.set(sp0.x + Math.cos(a) * r, sp0.y + ly * (wafers ? 0.014 : 0.032), sp0.z + Math.sin(a) * r); col(q); } }   // (a low heap in his palm, four to a layer)
+        const pc = win(u, b0, bEnd);
+        if (pc > 0.02) { d.pieces[i].visible = true; d.pieces[i].scale.set(1, Math.max(0.15, pc), 1); }
+        // the fine flour's vessel went with the priest
+        d.kli[0].visible = false;
       }
-      // the fine flour's vessel, from the second part on: back in the row, as a sign (the priest has burnt its handful)
-      if (s > 0) { const [rx, rz] = rowAt(0); putAt(d.kli[0], rx, tTop, rz); fill(d.kliFill[0], rx, tTop + 0.02, rz, 0.065); d.kliFill[0].material = d.kliFill[1].material; }
       // the tags
       const top = 3.25;
       d.tagO.visible = O.G.visible; d.tagO.position.set(O.st.x, O.st.y + top, O.st.z);
@@ -440,7 +589,7 @@
       [T.oil1, "״ונותן שמן בכלי. ואחר כך נותן עליו את הסלת. ואחר כך נותן שמן אחר על הסלת ובולל הסלת בו״ (יג, ה)"],
       [T.toKli, "״ואחר כך נותנה בכלי שרת וצק לתוכה שמן... ונותן עליה לבונתה״ (יג, ה)"],
       [T.carry, "״ומוליכה אצל כהן. והכהן מוליכה אצל המזבח ומגישה בקרן דרומית מערבית כנגד חדה של קרן ודיו״ (יג, יב)"],
-      [T.down, "״שנים במערב הכבש, אחד של שיש ואחד של כסף... על של כסף כלי שרת״ (שקלים ו, ד) — הכלי על שלחן הכסף, והכלי של הקמץ בידו: ״ואין מקדישין הקמץ בכלי שעל גבי קרקע״ (יב, יג)"],
+      [T.set, "״שנים במערב הכבש, אחד של שיש ואחד של כסף... על של כסף כלי שרת״ (שקלים ו, ד) — הכלי על שלחן הכסף, והכלי של הקמץ בידו: ״ואין מקדישין הקמץ בכלי שעל גבי קרקע״ (יב, יג)"],
       MN.kem === "rashi"
         ? [T.aside, "רש״י והברטנורא: ״חופה שלש אצבעותיו על פס ידו וקומץ״ (מנחות יא.); ״זו קמיצה — ממנה מתחיל הקומץ מאותו אצבע שאצל הקטנה״; ״הופך גב ידו למטה כדי שלא יפול מן הקומץ כלום״ (רש״י שם); ובמחבת ובמרחשת ״מוחק בגודלו מלמעלה ובאצבעו קטנה מלמטה, וזו היא עבודה קשה שבמקדש״"]
         : [T.aside, "״ומסלק את כל לבונתה לצד אחד וקומץ ממקום שנתרבה שמנה״ (יג, יב); ״כדרך שקומץ כל האדם פושט אצבעותיו על פס ידו וקומץ״ (יג, יג)"],
@@ -456,24 +605,40 @@
       [T.b[3] + BK.done, "״ונותן הפתיתין לכלי שרת ונותן עליה שמנה ולבונתה ומוליכה אצל כהן״ (יג, יב) — ומכאן ואילך בכל אחת כמנחת הסלת: הגשה, קמיצה, מליחה והקטרה"]
     ];
     const keys = () => {
-      const A = AL(), P = PL(A), Z = A.D, V = (x, y, lz) => [x, y, lz + Z];
-      const tbl = [V(P.TX - 0.5, F + 3.2, P.TZ - 3.3), V(P.TX + 0.2, F + 1.2, P.TZ + 0.5)];   // the table from the north: his face, his hands (the brazier and the oven aside)
-      const far = [V(P.TX + 9, F + 9, P.TZ - 8), V(P.TX + 0.5, F + 1.2, P.TZ + 0.5)];
-      const give = [V(P.TX - 1.0, F + 3.0, P.TZ - 3.4), V(P.TX - 1.1, F + 1.3, P.TZ + 0.9)];
-      const walkC = [V(A.x0 - 6, F + 11, A.z1 + 34), V(43.6 + A.RX, F + 1.5, A.z1 + 14)];
-      const corner = [V(P.PX + 3.4, F + 2.7, P.PZ + 2.4), V(P.CX - 0.35, F + 1.1, P.CZ + 0.45)];   // the bringing near, from the south-east of him
-      const silv = [V(P.SX + 3.0, F + 3.1, P.SZ + 1.8), V(P.SX - 0.5, F + 1.6, P.SZ)];        // the handful at the silver table, from across it (his face, his hands)
-      const pan = [V(P.BX - 0.5, F + 3.1, P.BZ - 2.5), V(P.BX - 0.1, F + 1.0, P.BZ + 0.2)];   // (from the north, over the low walls: his face, the pan; the oven east of the brazier, out of the frame)
-      const ov = [V(P.VX + 1.5, F + 4.4, P.VZ - 1.3), V(P.VX - 0.05, F + 0.8, P.VZ)];   // (from above: the loaves inside the oven)
-      const rampW = [V(A.x0 - 9, F + 15, A.z1 + 38), V(A.x0 + 12, F + 2.5, A.z1 + 20)], rampE = [V(78 + A.RX, F + 13, 38 + A.RZ), V(61 + A.RX, F + 5, 24 + A.RZ)];
-      const top = [V(A.x0 + 8, TOP + 6.5, 16 + A.RZ), V(A.x0 + 16, TOP + 1.0, 4 + A.RZ)];
-      const fire = [V(A.x0 + 15.5, TOP + 3.6, 8.5 + A.RZ), V(A.x0 + 20.5, TOP + 1.2, 1.0 + A.RZ)];
-      const K = [[0, ...far], [T.arrive + 0.4, ...tbl], [T.carry - 0.4, ...tbl], [T.carry + 0.4, ...give], [T.give + 0.8, ...give], [T.give + 2.4, ...walkC], [T.near - 1.6, ...walkC], [T.near - 0.2, ...corner], [T.down + 0.4, ...corner], [T.down + 1.6, ...silv], [T.walk + 0.6, ...silv], [T.walk + 2.2, ...rampW], [T.walk + 11.8, ...rampW], [T.walk + 13.4, ...rampE], [T.salt - 2.6, ...rampE], [T.salt - 1.2, ...top], [T.burn - 1.6, ...top], [T.burn - 0.2, ...fire], [T.rest + 1.4, ...fire]];
+      const P = mkPlan(), V = (x, y, z) => [x, y, z];
+      const y0 = FL(P.SX0, P.OZ), yC = FL(P.PC[0], P.PC[1]);
+      const open = [V(P.SX0 - 8.5, y0 + 5.0, P.OZ - 6.2), V(P.SX0 - 2.8, y0 + 1.6, P.OZ)];
+      const front = [V(P.SX0, y0 + 3.6, P.OZ - 4.1), V(P.SX0, y0 + 1.55, P.OZ - 0.45)];
+      const close = [V(P.SX0, y0 + 3.35, P.OZ - 3.45), V(P.SX0, y0 + 2.05, P.OZ - 0.55)];   // (his face in the frame, and the table)
+      const prof = [V(P.SX0 + 5.2, y0 + 3.0, P.TZc - 1.6), V(P.SX0, y0 + 1.85, P.TZc)];   // (from the north-east, over the oven's side - not through it)
+      const corner = [V(P.CX - 3.8, yC + 4.2, P.CZ - 2.2), V(P.CX - 0.6, yC + 1.2, P.CZ + 1.2)];   // (from the north-west, over the yesod's corner and its two holes)
+      const silv = [V(P.SVx + 2.3, yC + 3.4, P.SVz + 2.3), V(P.SVx - 0.9, yC + 1.75, P.SVz)];
+      const brz = [V(P.BR[0] - 2.5, y0 + 3.5, P.OZ - 2.9), V(P.BR[0], y0 + 1.5, P.OZ - 0.7)];   // (the brazier from the north-west and the oven from the north-east - the one the mirror of the other)
+      const ovn = [V(P.OV[0] + 2.5, y0 + 3.7, P.OZ - 2.9), V(P.OV[0], y0 + 1.45, P.OZ - 0.75)];
+      // on the ramp: ahead of him and to the east, looking back at his face; at the top - the salt and the fire
+      const q = (tt) => TRK.priest(tt), rampAt = (tt, ahead, side, up) => { const p = q(tt), y = FL(p.x, p.z); return [V(p.x + side, y + up, p.z - ahead), V(p.x, y + 1.5, p.z)]; };
+      const sd2 = [P.SALT[0] - P.SALTP[0], P.SALT[1] - P.SALTP[1]], sn = Math.hypot(...sd2), su = [sd2[0] / sn, sd2[1] / sn];
+      const salt = [V(P.SALT[0] + su[0] * 1.6 - su[1] * 1.2, TOP + 2.7, P.SALT[1] + su[1] * 1.6 + su[0] * 1.2), V(P.SALTP[0], TOP + 1.3, P.SALTP[1])];   // (beyond the heap: his face, his hand in it)
+      const fire = [V(P.FIREP[0] - 1.2, TOP + 6.2, P.FIREP[1] + 6.4), V(P.FIREP[0] - 0.2, TOP + 1.1, P.FIREP[1] + 1.4)];   // (high, from the south: over the heap of ash - his way, the pyre, the throw)   // (from the south: his way from the salt to the pyre, his side and the throw)   // (south of him: his side, the pyre, the throw)
+      const mx = (P.SALTP[0] + P.FIREP[0]) / 2, mz = (P.SALTP[1] + P.FIREP[1]) / 2, fireA = [V(mx - 1.2, TOP + 6.2, mz + 6.4), V(mx - 0.2, TOP + 1.1, mz + 1.4)];   // (the same eye, over his way's middle)
+      const K = [], key = (tt, A) => K.push([tt, A[0], A[1]]);
+      const cut = (tt, A, B) => { key(tt - 0.02, A); key(tt, A); key(tt + 0.03, B); key(tt + 0.05, B); };
+      key(0, open); key(T.arrive - 0.6, open); key(T.arrive + 0.8, front); key(T.oil1 - 0.4, front); key(T.oil1 + 0.3, close); key(T.frank + 1.0, close);
+      key(T.carry - 0.3, prof); key(T.cut1 - 0.1, prof);
+      cut(T.cut1, prof, corner);
+      key(T.down + 0.8, corner); key(T.set - 0.4, silv); key(T.walk - 0.4, silv);
+      const r0 = rampAt(T.walk + 0.2, 6.0, 4.0, 3.4), r1 = rampAt((T.walk + T.top) / 2, 6.5, 4.3, 3.6), r2 = rampAt(T.top - 2.6, 6.0, 3.6, 3.6);
+      cut(T.walk, silv, r0);
+      key((T.walk + T.top) / 2, r1); key(T.top - 2.6, r2); key(T.top + 0.6, salt); key(T.toFire + 0.15, salt);
+      cut(T.toFire + 0.2, salt, fireA);
+      key(T.atFire - 0.2, fire);
+      key(T.rest + 2.4, fire);
+      cut(T.b[0] - 0.6, fire, front);
       for (let i = 0; i < 4; i++) {
-        const b = T.b[i], ov4 = i >= 2;
-        K.push([b + 0.2, ...tbl], [b + BK.shape + 0.4, ...tbl], [b + BK.shape + 1.2, ...(ov4 ? ov : pan)], [b + BK.bakeEnd - 0.2, ...(ov4 ? ov : pan)], [b + BK.bakeEnd + 0.6, ...tbl], [b + T.bLen - 0.2, ...tbl]);
+        const b = T.b[i], fc = i >= 2 ? ovn : brz;
+        key(b + 0.6, close); key(b + BK.go - 0.2, close); key(b + BK.shape + 0.2, fc); key(b + BK.back - 0.1, fc); key(b + BK.back + 1.5, close); key(b + T.bLen - 0.2, close);
       }
-      K.push([T.end, ...tbl]);
+      key(T.end, front);
       return K;
     };
     // ===== START, STOP
@@ -493,7 +658,7 @@
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("menachotDemo");
       MN.off = a > 0 ? a : 0; MN.segB = b > 0 ? b : 0;
-      build(); FLC.clear();
+      build(); FLC.clear(); TRK.key = ""; mkPlan();
       let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
       MN.saved = { lg, labels: lg ? lg.visible : true };
       if (lg) lg.visible = false;
@@ -504,7 +669,7 @@
       else Wk.run(keys(), caps(), finish);
       return true;
     };
-    const PARTS = { kemitzah: () => [T.aside - 1.4, T.walk + 0.6] };
+    const PARTS = { kemitzah: () => { mkPlan(); return [T.set - 0.2, T.walk + 0.6]; } };
     const focus = (part) => { const P = PARTS[part]; if (!P) return start(); const [a, b] = P(); return start(a, b); };
     const stop = () => { if (!MN.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
@@ -522,5 +687,12 @@
       restart: () => { const a = MN.off, b = MN.segB; stop(); start(a, b); }
     });
     SH.menachotKemitzah = { get mode() { return MN.kem; }, set(m) { MN.kem = m === "rashi" ? "rashi" : "rambam"; return MN.kem; } };
-    SH.menachotDemo = { start: () => start(), focus, stop, T, BK, fl: (x, z) => fl(x, z, F + 14, 30), AL, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
+    SH.menachotDemo = { start: () => start(), focus, stop, T, BK, fl: (x, z) => FL(x, z), AL, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
+    // (הבדיקות: קרן בעולם - מה היא פוגשת ראשון; המידות; המקומות; ובדיקת רגע: הידיים, וכיוון ההליכה מול הפנים)
+    { const RC = new Raycaster();
+      SH.menachotDemo.dbg = { KF, P: () => mkPlan(), A: AL, track: (t) => { mkPlan(); return { owner: TRK.owner(t), priest: TRK.priest(t) }; },
+        check: (t) => { build(); G.visible = true; MN.chk = []; try { apply(t); } finally { const c = MN.chk; MN.chk = null; return c; } },
+        ray: (o, dv, far, skipG) => { RC.set(new Vector3(...o), new Vector3(...dv).normalize()); RC.near = 0; RC.far = far || 100; RC.camera = ctx2.camera; const out = [];
+          for (const h of RC.intersectObjects(ctx2.root.children, true)) { const q0 = h.object; if (!q0.isMesh) continue; let ok = true; const nm = []; for (let q = q0; q; q = q.parent) { if (q.visible === false) { ok = false; break; } if (skipG && q === G) { ok = false; break; } if (nm.length < 5) nm.push(q.name || q.type); } if (!ok) continue; const m = Array.isArray(q0.material) ? q0.material[0] : q0.material; if (m && m.visible === false) continue; out.push([+h.distance.toFixed(2), +h.point.y.toFixed(2), nm.join("<")]); if (out.length >= 4) break; }
+          return out; } }; }
   }

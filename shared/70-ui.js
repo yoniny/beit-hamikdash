@@ -2561,9 +2561,13 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             d.style.display = has ? saved.get(d).display : "none";
             if (has) d.open = true;
           }
-          for (const r of panel.querySelectorAll("#tm-ops .tm-op")) {
+          // OPS_IN_501 (יוני, 9.12.2026 20:15: ״התפריט הזה לא נפתח!״): גם השורות של ״הדגמות — שיטות״ (שבתוך קבוצת ״הדגמות״, מחוץ לטבלה) -
+          // שורה בלי התאמה יוצאת, ולא נשארת כותרת בלי כפתורים; ולחיצה על הכותרת של שורה מראה את כל הכפתורים שלה
+          for (const r of panel.querySelectorAll("#tm-ops .tm-op, .tm-ops-in .tm-op")) {
             if (!saved.has(r)) saved.set(r, { display: r.style.display });
             r.style.display = Array.from(r.querySelectorAll(ITEMS)).some((b) => b.style.display !== "none") ? saved.get(r).display : "none";
+            const cap = r.querySelector(".cap");
+            if (cap && !cap.dataset.tmOpen) { cap.dataset.tmOpen = "1"; cap.style.cursor = "pointer"; cap.addEventListener("click", () => { for (const b of r.querySelectorAll(ITEMS)) if (b.style.display === "none") b.style.display = ""; }); }
           }
           none.style.display = total ? "none" : "block";
         };
