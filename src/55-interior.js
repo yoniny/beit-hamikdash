@@ -2662,9 +2662,11 @@
     // (ctx.shared.devirPentEdges), וכל אחד נראה רק בקריאה שלו. צורת המספרים וגודלם - בחירת מודל
     const devEdgeGroups = [];
     const devEdgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: false });
-    const devNumSprite = (n) => {
+    // each side its own colour (the face's tint and its number's disc), so that the number is read with its face
+    const DEV_COL = [null, "#c0392b", "#2e6fd8", "#1f9d55", "#e08a1e", "#8e44ad"];
+    const devNumSprite = (n, col) => {
       const cv = document.createElement("canvas"); cv.width = cv.height = 96; const c = cv.getContext("2d");
-      c.fillStyle = "rgba(42,32,22,0.88)"; c.beginPath(); c.arc(48, 48, 44, 0, Math.PI * 2); c.fill();
+      c.fillStyle = col || "rgba(42,32,22,0.88)"; c.beginPath(); c.arc(48, 48, 44, 0, Math.PI * 2); c.fill();
       c.strokeStyle = "#fff6c0"; c.lineWidth = 5; c.stroke();
       c.fillStyle = "#fff6c0"; c.font = "700 58px 'Segoe UI', Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(n), 48, 52);
       const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
@@ -2741,7 +2743,7 @@
           eg.visible = false;
           const edgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: false });
           for (const o of vg.children) {
-            if (!o.isMesh || !o.geometry) continue;
+            if (!o.isMesh || !o.geometry || o.name === "devir-piers") continue;   // DEVIR_NUM_501: the posts and the lintel only - not the wall's pieces round the hole
             const ln = new LineSegments(new EdgesGeometry(o.geometry, 20), edgeMat);
             ln.userData.src = o;
             ln.position.copy(o.position);
@@ -2751,13 +2753,23 @@
             ln.raycast = int_noRaycast;
             eg.add(ln);
           }
-          // DEVIR_NUM_501: 1–5 על חמש הצלעות של כל מזוזה, זו מעל זו, מעט מחוץ לכל צלע; מן הצלע שאל ההיכל (+x), סביב
+          // DEVIR_NUM_501 (יוני, 22:17 ו־22:32; תשובה 26): 1–5 על אמצע כל צלע של כל מזוזה, זה מעל זה - 1 הצלע שאל ההיכל (מולך), 2 שאל
+          // הדביר (נגדך, צד הפרוכת), 3 ו־4 שני צדי החוד שאל אמצע הפתח (3 בצד הדביר, 4 בצד ההיכל), 5 הצלע שצמודה לקצה הכותל (נראית דרכו)
           for (const s of [-1, 1]) {
             const cz = s * INT_DEVIR_HOLE / 2 - s * INT_PENT_APO, V = [];
             for (let k = 0; k < 5; k++) { const th = (s < 0 ? -Math.PI / 2 : Math.PI / 2) + Math.PI / 5 + k * 2 * Math.PI / 5; V.push([DX + Math.cos(th) * INT_PENT_R, cz + Math.sin(th) * INT_PENT_R]); }
-            const faces = V.map((v, k) => { const w = V[(k + 1) % 5], mx = (v[0] + w[0]) / 2, mz = (v[1] + w[1]) / 2, dx = mx - DX, dz = mz - cz, d = Math.hypot(dx, dz); return { mx, mz, nx: dx / d, nz: dz / d, a: Math.atan2(-s * dz, dx) }; });
-            faces.sort((p, q) => ((p.a + 2 * Math.PI) % (2 * Math.PI)) - ((q.a + 2 * Math.PI) % (2 * Math.PI)));
-            faces.forEach((f, i) => { const sp = devNumSprite(i + 1); sp.scale.set(0.75, 0.75, 1); sp.position.set(f.mx + f.nx * 0.28, F + 2.4 + i * 1.75, f.mz + f.nz * 0.28); eg.add(sp); });   // (one above the other, each by its side - so that they do not hide each other)
+            V.forEach((v, k) => {
+              const w = V[(k + 1) % 5], mx = (v[0] + w[0]) / 2, mz = (v[1] + w[1]) / 2, dx = mx - DX, dz = mz - cz, d = Math.hypot(dx, dz), nx = dx / d, nz = dz / d;
+              const wall = Math.abs(nx) < 0.1, nose = !wall && nz * -s > 0.5, n = wall ? 5 : nose ? (nx < 0 ? 3 : 4) : nx > 0 ? 1 : 2;
+              const sp = devNumSprite(n, DEV_COL[n]); sp.scale.set(0.66, 0.66, 1);
+              sp.position.set(mx + nx * (wall ? -0.05 : 0.06), F + 3.6 + (n - 1) * 1.25, mz + nz * (wall ? -0.05 : 0.06)); eg.add(sp);
+              // the face itself tinted in its colour (a thin plane just off it; the side against the wall - seen through the wall, fainter)
+              const side = Math.hypot(w[0] - v[0], w[1] - v[1]), ph = INT_DEVIR_DOOR_H;
+              const pm = new MeshBasicMaterial({ color: DEV_COL[n], transparent: true, opacity: wall ? 0.3 : 0.6, depthWrite: false, depthTest: !wall, side: DoubleSide });
+              const pl = new Mesh(new PlaneGeometry(side * 0.96, ph * 0.98), pm);
+              pl.position.set(mx + nx * 0.012, F + ph / 2, mz + nz * 0.012); pl.rotation.y = Math.atan2(nx, nz);
+              pl.renderOrder = 4; pl.userData.noPick = true; pl.raycast = int_noRaycast; eg.add(pl);
+            });
           }
           vg.add(eg);
           devEdgeGroups.push(eg);
@@ -3573,7 +3585,9 @@
       // lintel at the top (y 24..25.54), the swellings of the staffs at the bottom (y ~12.9); K.5: [-28, 22, 3] -> [-43.3, 19, 0]. From the
       // south-east (z 6.5): the incense column stands on the axis before the curtain (x -39), so from the axis it crossed the curtain's middle;
       // now it crosses its south third (2.3 from the middle at the curtain), and the middle with the swellings and the eagles is clear
-      devirDoor: { pos: [-24.5, 20.6, 0], target: [-43.4, 19.2, 0] },   // 1.2.0 (the user): centred on the axis; the smoke is hidden by the place
+      // DEVIR_NUM_501 (יוני, 22:32: ״אתה צריך שהמצלמה תעמוד איפה שהשולחנות״): from the tables' side (north), a little to the side and up -
+      // the south post's two nose faces and its face to the heichal seen, and the north post's face to the heichal
+      devirDoor: { pos: [-33.5, 20.2, -8.2], target: [-43.6, 17.6, 1.2] },
       // the carved north wall, close: a palm between two pairs of cherubim (the palm at x -14, the pairs at -16.5 and -11.5). 1.0.1-L (L.31):
       // back at K.5's view - the wall-layers window now spans x -21.5..-9.5 around it, but it is an option (default all gold, and a place that
       // switches it on switches it off again, L.27); with the layers on, this view shows the window
