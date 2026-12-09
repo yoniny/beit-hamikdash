@@ -41,6 +41,13 @@
     const bloodM = std(0x6a0a0c, { roughness: 0.35 }), goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
     const _p = new Vector3(), _q = new Vector3(), _r = new Vector3(), _c = new Vector3(), _s = new Vector3();
+    // NAIL_501: the hand turned so that its fingers go along F and its palm looks toward N, in the figure's own frame (as arm-k.js handQ:
+    // the hand's frame - the fingers down, the palm toward (-sd sin 0.95, 0, -cos 0.95))
+    const handQl = (sd, F, N) => {
+      const Fh = new Vector3(0, -1, 0), Nh = new Vector3(-sd * Math.sin(0.95), 0, -Math.cos(0.95)), Bh = new Vector3().crossVectors(Fh, Nh);
+      const Fn = F.clone().normalize(), Nt = N.clone().addScaledVector(Fn, -N.dot(Fn)).normalize(), Bt = new Vector3().crossVectors(Fn, Nt);
+      return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
+    };
     const BIRD_S = 1.6;
     // ---- the altar's measures now (40-altar.js): its place (SH.altarPlace, z), the Mishnah's or R. Yose's first (28), the small ramps' reading
     const AL = () => {
@@ -60,6 +67,28 @@
       D = {};
       D.k1 = kohen(11, "chatatPriest");
       D.k2 = kohen(12, "chatatBirdPriest");
+      // NAIL_501 (יוני, 9.12.2026: ״הגדלת ציפורן לכהן המולק?״; ״ב, אצבע״): ״קוצץ ויורד בצפרן ממול ערף״ (רמב״ם מעשה הקרבנות ו, כג,
+      // 341:111); ״ויורד בצפרנו״ (ז, ו, 341:118). הציפורן של האצבע שליד האגודל ביד ימין - גדולה, כדי שתיראה (גודלה - בחירת מודל):
+      // לוח דק על גב קצה האצבע, ובולט מעט מעבר לה. מקומה - מן היד עצמה בתנוחת "point" (הנקודה הנמוכה ביותר - קצה האצבע; גב היד -
+      // הפוך מכף היד, shared/frag/arm-k.js handQ), והיא נראית רק במליקה (בה היד בתנוחה הזאת)
+      try {
+        const hd = D.k2.arms[RH].hd, KK = SH.priestKit, gP = KK && typeof KK.handWr === "function" ? KK.handWr(RH, "point") : null;
+        if (hd && gP) {
+          const pa = gP.attributes.position, v = new Vector3(), Tp = new Vector3(0, 1e9, 0);
+          let y0 = -1e9;
+          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.y < Tp.y) Tp.copy(v); if (v.y > y0) y0 = v.y; }
+          const Hl = y0 - Tp.y, r = 0.074 * Hl, C = new Vector3(); let n = 0;
+          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.distanceTo(Tp) < 2.6 * r) { C.add(v); n++; } }
+          C.multiplyScalar(1 / Math.max(1, n));
+          const dir = Tp.clone().sub(C).normalize(), back = new Vector3(RH * Math.sin(0.95), 0, Math.cos(0.95));
+          back.addScaledVector(dir, -back.dot(dir)).normalize();
+          const nail = new Mesh(new SphereGeometry(1, 14, 8).scale(r * 0.95, r * 0.28, r * 1.9), new MeshStandardMaterial({ color: 0xead7c6, roughness: 0.35 }));
+          nail.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(back, dir), back, dir));
+          nail.position.copy(Tp).addScaledVector(dir, -0.35 * r).addScaledVector(back, 0.78 * r);
+          nail.castShadow = false; nail.userData.noPick = true; nail.visible = false; nail.name = "melikaNail";
+          hd.add(nail); D.nail = nail; D.HL = Tp.length();
+        }
+      } catch (_) { D.nail = null; }
       // the mizrak (shared/frag/mizrak.js): its blood within. MIZRAK_ROD_501: נאחז בקצה הידית (at: "rod")
       D.mz = tm_mizrak(goldM, { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 });
       D.mz.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
@@ -203,7 +232,16 @@
         reach(K2, LH, _q.set(bx - 0.1 * BIRD_S, by - 0.05 * BIRD_S, bzz + 0.12 * BIRD_S), "grip");
         const b = d.bird; b.g.visible = true; b.g.position.set(bx, by, bzz); b.g.rotation.set(0, Math.PI / 2, 0);
         // BIRD_SEEN_501: במליקה היד הימנית מעל העורף, והאצבע יורדת אליו מלמעלה (״ויורד בצפרנו״) - פרק היד מעליו ומעט אליו
-        if (t >= T.melika0 - 0.3 && t < T.melika1 + 0.2) { b.g.updateMatrixWorld(true); const nape = b.g.localToWorld(_s.set(0, 0.11, 0.1)); reach(K2, RH, _q.set(nape.x - 0.08, nape.y + 0.14, nape.z + 0.02), "point"); }
+        if (D.nail) D.nail.visible = t >= T.melika0 - 0.3 && t < T.melika1 + 0.2;   // NAIL_501
+        // NAIL_501: the finger down to the nape - the hand turned so (the fingers down and a little forward, the palm toward him, the nail
+        // toward the bird's head), the wrist above the nape by the hand's length, so that the fingertip is on it. (Until now the hand was
+        // not turned: the finger went on along the forearm, up into the air)
+        if (t >= T.melika0 - 0.3 && t < T.melika1 + 0.2) {
+          b.g.updateMatrixWorld(true); const nape = b.cut.localToWorld(_s.set(0, 0.012, 0));   // (the cut's place on the nape - the fingertip on it)
+          const yw = K2.st.yaw, cy = Math.cos(yw), sy = Math.sin(yw), Fl = _r.set(0, -0.96, 0.28).normalize();
+          const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (D.HL || 0.3) * 0.94;
+          reach(K2, RH, _q.copy(nape).addScaledVector(Fw, -L), "point", handQl(RH, Fl, new Vector3(0, 0.25, -1)));
+        }
         // "ויורד בצפרנו עד שיחתך הסימנין... ואינו מבדיל" - the head bent back from the nape, still on
         const mel = win(t, T.melika0, T.melika1); b.neck.rotation.x = 0.9 * mel; b.cut.visible = mel > 0.3;
         // "ומזה מדמה על קיר המזבח למטה מאמצעו" - spots on the wall under the red line

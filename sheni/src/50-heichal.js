@@ -1324,6 +1324,7 @@
     // facade's with the front (ulamFrontCut), the south side's with the house's cutaway (cut). mkRing builds a ring at a height - the
     // roof's (112) and the one over the Abarbanel's twenty amot (132, below).
     const KO_SETS = [], KO_IRON = new MeshStandardMaterial({ color: 0x55585e, metalness: 0.55, roughness: 0.5 });   // KO_SHAPE_441
+    const KO_GOLD = M2.gold || new MeshStandardMaterial({ color: 0xd2ab3e, metalness: 0.85, roughness: 0.3 }), KO_LEAD = new MeshStandardMaterial({ color: 0x6d7076, metalness: 0.4, roughness: 0.6 });   // KO_JOSEPHUS_501
     const parTK = new Group(), parRY = new Group();
     g.add(parTK);
     g.add(parRY);
@@ -1359,12 +1360,18 @@
         // thickness, the nails' spacing and the figures' form - model choices.
         const bG = new BoxGeometry(1, 1, 0.08), nG = new ConeGeometry(0.05, 1, 4, 1, true);
         bG.translate(0, 0.5, 0); nG.translate(0, 0.5, 0);
+        // KO_JOSEPHUS_501 (יוני, 9.12.2026: ״תשנה לזהב ותכתוב שזה יוסף בן מתתיהו״; 17:20: ״התכוונתי לכליא עורב בדומה למסך הבחירה ולא
+        // שפיצים על כל הגג״): "josephus" - ״ועל ראש כפתו היו נעוצים ווי זהב מוחדים״ (מלחמת היהודים ה, ה, ו, 3137:657); ״השפודים אשר על
+        // גג ההיכל עם קרקעיותיהם העשויות עופרת״ (ו, ה, א, 3137:742): שורה של ווי זהב על ראש המעקה, סביב, כל אחד על בסיס עופרת - כתמונת
+        // מסך הבחירה (unified/background.svg). מקומם, גובהם (אמה) וצפיפותם (אחד לאמה) - בחירת מודל. (עד כאן - ווי זהב על כל שטח הגג)
+        const jG = new ConeGeometry(0.11, 1, 8, 1); jG.translate(0, 0.12 + 0.5, 0);
+        const lG = new CylinderGeometry(0.15, 0.18, 0.12, 10); lG.translate(0, 0.06, 0);
         for (const [grp, sl] of segs) {
-          const gBl = new Group(), gNa = new Group();
-          gBl.name = "ko-blade"; gNa.name = "ko-nails"; gNa.visible = false;
-          grp.add(gBl, gNa);
-          KO_SETS.push([gBl, "rambam"], [gNa, "rashi"]);
-          const bm = [], nm = [];
+          const gBl = new Group(), gNa = new Group(), gJo = new Group();
+          gBl.name = "ko-blade"; gNa.name = "ko-nails"; gJo.name = "ko-gold"; gNa.visible = gJo.visible = false;
+          grp.add(gBl, gNa, gJo);
+          KO_SETS.push([gBl, "rambam"], [gNa, "rashi"], [gJo, "josephus"]);
+          const bm = [], nm = [], jm = [];
           for (const l of sl) {
             const dx = l.x2 - l.x1, dz = l.z2 - l.z1, L = Math.hypot(dx, dz);
             const mm = new Matrix4().makeRotationY(-Math.atan2(dz, dx));
@@ -1373,9 +1380,12 @@
             bm.push(mm);
             const n = Math.max(2, Math.floor(L / 0.5) + 1);
             for (let i = 0; i < n; i++) { const t = i / (n - 1); for (const off of [-0.22, 0.22]) { const ox = -dz / (L || 1) * off, oz = dx / (L || 1) * off; nm.push(m4(l.x1 + dx * t + ox, l.y, l.z1 + dz * t + oz)); } }
+            const nj = Math.max(2, Math.round(L) + 1);   // KO_JOSEPHUS_501: one to an amah, in the parapet's middle
+            for (let i = 0; i < nj; i++) { const t = i / (nj - 1); jm.push(m4(l.x1 + dx * t, l.y, l.z1 + dz * t)); }
           }
           const ib = instMesh(gBl, bG, KO_IRON, bm, false), inl = instMesh(gNa, nG, KO_IRON, nm, false);
-          ib.userData.noPick = inl.userData.noPick = true;
+          const ij = instMesh(gJo, jG, KO_GOLD, jm, false), il = instMesh(gJo, lG, KO_LEAD, jm, false);
+          ib.userData.noPick = inl.userData.noPick = ij.userData.noPick = il.userData.noPick = true;
         }
       }
       if (lists) {
@@ -1429,23 +1439,8 @@
         for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.3, st = new Mesh(new PlaneGeometry(0.3, 1.6), cloth); st.position.set(x + Math.cos(a) * 0.8, y + 4.15, z + Math.sin(a) * 0.8); st.rotation.y = -a; st.userData.noPick = true; gA.add(st); }
       }
     };
-    // KO_JOSEPHUS_501 (יוני, 9.12.2026: ״תשנה לזהב ותכתוב שזה יוסף בן מתתיהו״): ״ועל ראש כפתו היו נעוצים ווי זהב מוחדים״ (מלחמת
-    // היהודים ה, ה, ו); ״השפודים אשר על גג ההיכל עם קרקעיותיהם העשויות עופרת״ (ו, ה, א) - שפודי זהב על כל שטח הגג, כל אחד על בסיס
-    // עופרת; על המעקה אין כלום. גובהם אמה, ואחד לאמה - בחירת מודל
-    const KO_GOLD = M2.gold || new MeshStandardMaterial({ color: 0xd2ab3e, metalness: 0.85, roughness: 0.3 }), KO_LEAD = new MeshStandardMaterial({ color: 0x6d7076, metalness: 0.4, roughness: 0.6 });
-    const koGold = (parent, y) => {
-      const gJ = new Group(); gJ.name = "ko-roof-gold"; gJ.visible = false; parent.add(gJ);
-      KO_SETS.push([gJ, "josephus"]);
-      const sG = new ConeGeometry(0.045, 1, 6, 1); sG.translate(0, 0.58, 0);
-      const lG = new CylinderGeometry(0.13, 0.16, 0.08, 8); lG.translate(0, 0.04, 0);
-      const mats = [];
-      for (const [x0, x1, z0, z1] of [[-82.95, 0.95, -35.45, 35.45], [0.95, 17.65, -50.15, 50.15]]) for (let x = x0 + 0.5; x < x1; x += 1) for (let z = z0 + 0.5; z < z1; z += 1) mats.push(m4(x, y + 0.02, z));
-      const a1 = instMesh(gJ, sG, KO_GOLD, mats, false), a2 = instMesh(gJ, lG, KO_LEAD, mats, false); a1.userData.noPick = a2.userData.noPick = true;
-    };
     koRoof(parTK, 112);
     koRoof(h120TK, 132);
-    koGold(parTK, 112);
-    koGold(h120TK, 132);
     ctx2.shared.kalaOrevShape = { mode: "rambam", set(m) { this.mode = ["rashi", "aruch", "josephus"].includes(m) ? m : "rambam"; for (const [o, k] of KO_SETS) o.visible = k === this.mode; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
     const applyTop = () => {
       const ry = ctx2.shared.parapet.mode === "yehuda", hi = h120.visible;
