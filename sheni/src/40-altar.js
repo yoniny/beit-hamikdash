@@ -540,6 +540,27 @@
     sovR.yose.visible = false;
     rampG.add(sovR.def); rampG.add(sovR.yose);
     for (const k of ["def", "yose"]) sovRamp(63.49, 63.49 + SRW2, SOV_DX[k], sovR[k]);   // east of the big ramp (Rashi; and Tosafot)
+    // SOVEV_RAMP_501 (יוני, 9.12.2026: ״כפתור התפריט צריך להיות להציג את הכבש הימני״; ״לא צבעת אותו בלבן״): הכבש שממזרח לכבש הגדול,
+    // העולה לסובב, נצבע בלבן צף (נראה גם דרך מה שלפניו) כשלוחצים על ״כבש העלייה לסובב״ שבתפריט, ל־30 שניות. אותה צורה בדיוק, לכל
+    // אחד משני המזבחות (התווית ״כבש לסובב״ כבר עומדת עליו)
+    {
+      const glM = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false });
+      const glE = new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false });
+      const gl = { def: new Group(), yose: new Group() }, glAll = new Group();
+      glAll.visible = false;
+      for (const k of ["def", "yose"]) {
+        for (const m of sovR[k].children) {
+          const q = new Mesh(m.geometry, glM); q.renderOrder = 14; q.userData.noPick = true; gl[k].add(q);
+          const e = new LineSegments(new EdgesGeometry(m.geometry, 30), glE); e.renderOrder = 15; gl[k].add(e);
+        }
+        glAll.add(gl[k]);
+      }
+      rampG.add(glAll);
+      ctx2.layers.sovevRampGlow = glAll;
+      const sync = () => { gl.def.visible = sovR.def.visible; gl.yose.visible = sovR.yose.visible; };
+      ctx2.shared.features = ctx2.shared.features || {};
+      ctx2.shared.features.sovevRamp = { key: "sovevRamp", secs: 30, isOn: () => glAll.visible, on: () => { sync(); glAll.visible = true; }, off: () => { glAll.visible = false; } };
+    }
     // 1.8.1 (the user: "הכבש ליסוד לא מחובר לכלום"): it began at the ramp's very foot, at the floor, and rose to the yesod - a loose plank.
     // Rashi (Zevachim 62b): "והפונה ליסוד יוצא למערבו... ומתחיל לצאת בשיפולו של כבש רחוק מן המזבח כדי שיהא נוח לשפע ולירד ליסוד" - it
     // leaves the lower part of the big ramp, far from the altar, and slopes DOWN gently to the yesod. Now: out of the big ramp's west side where
