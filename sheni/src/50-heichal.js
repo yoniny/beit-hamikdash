@@ -1080,30 +1080,42 @@
       const CR = ctx2.shared.cellsReading, set0 = CR.set;
       CR.set = function(key) { const r = set0.call(this, key); if (KG.visible) { try { apply(); } catch (_) {} } return r; };
     }
-    const HW_X = [-60.5, -50.5, -39, -31.5, -24, -16.5, -9], HW_Y0 = 55.75, HW_Y1 = 58.25;   // HEI_WINDOWS_488: the windows over the cells' roofs (west to east; their openings 3 x 2.5 - as the upper storey's)
+    const HW_X = [-60.5, -50.5, -39, -31.5, -24, -16.5, -9], HW_Y0 = 55.75, HW_Y1 = 58.25;
+    // HOUSE_NARROW_501 (מכתב שהעביר יוני, 9.12.2026; יוני: ״בגדול זה בן אדם צודק, אז תעבור על המקורות ותתקן״; ״עכשיו, לפני הפרסום״):
+    // מעל גגי התאים הבית רחב שלושים ושתיים - עשרים, ושני כתלים של שש. יכין (מידות ד, ג, אות כד, 819:526): ״גובה כל ג׳ דיוטות התאים...
+    // היה נמוך הרבה מגובה רווח ההיכל... כדי שלמעלה מגגי התאים העליונים יהיו חלונות ההיכל. שוב היה כותל החיצונה של התאים שמקיף כל התאים...
+    // ובאותו כותל היו חלונות התאים״; בועז (ד, ג, 1329:22): ״וכי אפשר שיהיו גגי התאים גבוהים יותר מהכיור שסביב להיכל, דא״כ לא היה יופי
+    // הכיור נראה בחוץ כלל. ותו א״כ לאיה היו חלונות ההיכל פונות״. עד 5.0.0 (1.3.0, ״תעשה כמו בבית ראשון״, בלי מקור): כותל חיצוני ומסה
+    // מעליו עד הגג, ברוחב שבעים, ומעל הגגות מעבר מקורה. עכשיו: הכותל החיצוני עד גגי התאים (52) ומעליו מעקה (52..54, גובהו - בחירת מודל);
+    // כותלי הבית מעל התאים גלויים, באורך הבית (x -71.5..1.5); חלונות העלייה (״וחלונות העלייה של היכל״, שם) - בכותלי הבית, בשתי שורות
+    // (70, 95), כנגד חלונות ההיכל (מקומם - בחירת מודל); הגג, פס הזהב, המעקה וכלה עורב - ברוחב הזה
+    const HN_X0 = -71.5, HN_L = 1.5 - HN_X0, HN_C = (HN_X0 + 1.5) / 2, AW_Y = [70, 95];   // the house over the cells: x -71.5..1.5; the aliyah's windows' centres   // HEI_WINDOWS_488: the windows over the cells' roofs (west to east; their openings 3 x 2.5 - as the upper storey's)
     // the common walls: the mesibah's (in the south: בית הורדת המים) outer wall, 30..35, from the house's floor (22) to the cells' roof,
     // and the walk's outer wall over it (64..72); the north ones go with the mesibah's pill
     for (const s of [-1, 1]) {
-      const mw = wallBox(84, 30, 5, -40.5, 22, s * 32.5, s), mu = wallBox(84, 8, 5, -40.5, 52, s * 32.5, s);   // HEI_WINDOWS_488: 22..52 and 52..60 (to 64 and 72 until now)
+      const mw = wallBox(84, 30, 5, -40.5, 22, s * 32.5, s), mu = wallBox(84, 2, 5, -40.5, 52, s * 32.5, s);   // HOUSE_NARROW_501: 22..52, and a parapet 52..54 (until 5.0.0 the walk's wall 52..60)
       nonRambam.add(mw);   // 1.9.1: the Rambam's reading has its own double wall there
       outerWalls.push(mw, mu);
       if (s < 0) (ctx2.mesibahCut = ctx2.mesibahCut || []).push(mw, mu);
       // the house's wall over the cells (52..64, the windows' band) and the upper storey's (z 10..16); HEI_WINDOWS_488: from 52 (64), its outer
       // four amot open where the windows are (the splayed reveals and their dark backs, below), the inner two whole
-      wallBox(84, 55, 2, -40.5, 52, s * 11, s);
-      wallBox(84, HW_Y0 - 52, 4, -40.5, 52, s * 14, s); wallBox(84, 107 - HW_Y1, 4, -40.5, HW_Y1, s * 14, s);
-      { let x0 = -82.5; for (const x of HW_X) { wallBox(x - 1.5 - x0, HW_Y1 - HW_Y0, 4, (x0 + x - 1.5) / 2, HW_Y0, s * 14, s); x0 = x + 1.5; } wallBox(1.5 - x0, HW_Y1 - HW_Y0, 4, (x0 + 1.5) / 2, HW_Y0, s * 14, s); }
-      for (let x = -79; x <= -2 + 0.01; x += 7) outerWalls.push(wallBox(2, 12, 5, x, 60, s * 32.5, s));   // HEI_WINDOWS_488: piers from the walk's wall to the mass over it (60..72) - the walk lit, the windows seen (model choice)
-      outerWalls.push(wallBox(84, 35, 19, -40.5, 72, s * 25.5, s));             // the mass above the walk (16..35, 72..107)
+      wallBox(HN_L, 55, 2, HN_C, 52, s * 11, s);
+      // its outer four amot: whole, and open at the windows' bands - the house's (HW_Y0..HW_Y1) and the aliyah's two (AW_Y, 2.5 high)
+      { const bands = [[HW_Y0, HW_Y1, HW_X]]; for (const y of AW_Y) bands.push([y - 1.25, y + 1.25, HW_X]);
+        let y0 = 52;
+        for (const [b0, b1, xs] of bands) {
+          wallBox(HN_L, b0 - y0, 4, HN_C, y0, s * 14, s);
+          let x0 = HN_X0; for (const x of xs) { wallBox(x - 1.5 - x0, b1 - b0, 4, (x0 + x - 1.5) / 2, b0, s * 14, s); x0 = x + 1.5; } wallBox(1.5 - x0, b1 - b0, 4, (x0 + 1.5) / 2, b0, s * 14, s);
+          y0 = b1;
+        }
+        wallBox(HN_L, 107 - y0, 4, HN_C, y0, s * 14, s); }
     }
     // the west: the upper storey's west wall, the walk's outer wall and the mass above it, the walk's floor (the cells' roof)
     await tm_yield();   // LOAD_SLICE_R10
     H2.box(cellsG, 2, 55, 20, M2.marble, -66.5, 52, 0);   // HEI_WINDOWS_488: from 52 (64); the outer four amot open at the Holy of Holies' two west windows
     H2.box(cellsG, 4, HW_Y0 - 52, 20, M2.marble, -69.5, 52, 0); H2.box(cellsG, 4, 107 - HW_Y1, 20, M2.marble, -69.5, HW_Y1, 0);
     for (const [z0, z1] of [[-10, -6.5], [-3.5, 3.5], [6.5, 10]]) H2.box(cellsG, 4, HW_Y1 - HW_Y0, z1 - z0, M2.marble, -69.5, HW_Y0, (z0 + z1) / 2);
-    outerWalls.push(H2.box(cellsG, 5, 8, 60, M2.marble, -80, 52, 0));            // x -82.5..-77.5, z -30..30 (was 42 long), 52..60 (HEI_WINDOWS_488: 64..72)
-    for (let z = -28; z <= 28 + 0.01; z += 7) outerWalls.push(H2.box(cellsG, 5, 12, 2, M2.marble, -80, 60, z));   // HEI_WINDOWS_488: its piers (60..72)
-    outerWalls.push(H2.box(cellsG, 17, 35, 20, M2.marble, -74, 72, 0));          // the mass above (72..107)
+    outerWalls.push(H2.box(cellsG, 5, 2, 60, M2.marble, -80, 52, 0));            // x -82.5..-77.5, z -30..30: HOUSE_NARROW_501 - a parapet 52..54 (until 5.0.0 the walk's wall 52..60, its piers and a mass over them to 107)
     H2.box(cellsG, 6, 0.3, 60, M2.marble, -74.5, 51.75, 0);                      // the west walk's floor (z -30..30; HEI_WINDOWS_488: 63.75 until now)
     for (const m of cutS) cut.push(m);
     ctx2.labels.push(
@@ -1298,9 +1310,11 @@
       const CH = 2, OUT = 0.15, TOP = 110.5;   // the house's top: the gold band (110.5; the 100 amot are counted from the court's floor, 16)
       for (let y = F; y + CH <= TOP + 0.01; y += 2 * CH) {
         const y1 = y + CH;
-        band(parts.keep, -82.5, 1.5, -35 - OUT, -35, y, y1);              // the house's north face
-        band(parts.cutS, -82.5, 1.5, 35, 35 + OUT, y, y1);                // its south face (into the cutaway)
-        band(parts.keep, -82.5 - OUT, -82.5, -35, 35, y, y1);             // its west face
+        // HOUSE_NARROW_501: up to the cells' roofs (52) on the cells' outer wall, over it on the house's own walls (|z| 16, x -71.5)
+        const lo = y1 <= 52.01, HZ = lo ? 35 : 16, HX = lo ? -82.5 : HN_X0;
+        band(parts.keep, HX, 1.5, -HZ - OUT, -HZ, y, y1);                 // the house's north face
+        band(parts.cutS, HX, 1.5, HZ, HZ + OUT, y, y1);                   // its south face (into the cutaway)
+        band(parts.keep, HX - OUT, HX, -HZ, HZ, y, y1);                   // its west face
         band(parts.keep, 1.5, 17.5, -50 - OUT, -50, y, y1);               // the ulam's north end
         band(parts.cutS, 1.5, 17.5, 50, 50 + OUT, y, y1);                 // its south end
         band(parts.front, 17.5, 17.5 + OUT, -50, -10, y, y1);             // the ulam's front, beside its opening (20 wide, 40 high)
@@ -1342,10 +1356,11 @@
         return segs.get(grp);
       };
       // the west side, whole, with both its corners
-      piece(parent, -83.85, -82.95, -36.35, 36.35).push({ x1: -83.4, z1: -35.9, x2: -83.4, z2: 35.9, y: y0 + h });
+      // HOUSE_NARROW_501: the ring round the narrow house (its faces |z| 16, x -71.5; the band's edge 1.5 out) - until 5.0.0 round the 70
+      piece(parent, -72.85, -71.95, -17.35, 17.35).push({ x1: -72.4, z1: -16.9, x2: -72.4, z2: 16.9, y: y0 + h });
       for (const [sg, gB, gU] of [[-1, parent, gUN], [1, gS, gUS]]) {
-        piece(gB, -82.95, 1.85, sg * 35.45, sg * 36.35).push({ x1: -81.4, z1: sg * 35.9, x2: 1.4, z2: sg * 35.9, y: y0 + h });       // the house's side, from the west parapet to the wing's return
-        piece(gU, 0.95, 1.85, sg * 36.35, sg * 50.15).push({ x1: 1.4, z1: sg * 37.9, x2: 1.4, z2: sg * 48.6, y: y0 + h });             // the return over the wing's west face
+        piece(gB, -71.95, 1.85, sg * 16.45, sg * 17.35).push({ x1: -70.4, z1: sg * 16.9, x2: 1.4, z2: sg * 16.9, y: y0 + h });       // the house's side, from the west parapet to the wing's return
+        piece(gU, 0.95, 1.85, sg * 17.35, sg * 50.15).push({ x1: 1.4, z1: sg * 18.9, x2: 1.4, z2: sg * 48.6, y: y0 + h });             // the return over the wing's west face
         piece(gU, 0.95, 12.5, sg * 50.15, sg * 51.05).push({ x1: 1.4, z1: sg * 50.6, x2: 11.4, z2: sg * 50.6, y: y0 + h });            // the ulam's end
         piece(gF, 12.5, 17.65, sg * 50.15, sg * 51.05).push({ x1: 13.4, z1: sg * 50.6, x2: 17.4, z2: sg * 50.6, y: y0 + h });          // ... and its part over the facade's wall
       }
@@ -1408,9 +1423,9 @@
     // 1.9.5: on the house's own plan (the house 70 wide, the ulam 100), from the roof's gold band up twenty amot, a gold band and a
     // ring of the parapet's reading over it (132..136 - the hundred and twenty with the parapet, as the Mishnah's hundred). Until 1.9.4
     // a block 100 x 70 stood on the old parapet's top (115) with parapets of its own to 138, the eastern one hanging over the wings.
-    H2.box(h120, 84, 18.5, 70, M2.marble, -40.5, 112, 0);
+    H2.box(h120, HN_L, 18.5, 32, M2.marble, HN_C, 112, 0);   // HOUSE_NARROW_501: on the narrow house (until 5.0.0 84 x 70)
     H2.box(h120, 16, 18.5, 100, M2.marble, 9.5, 112, 0);
-    H2.box(h120, 84.78, 1.5, 73, M2.gold, -41.61, 130.5, 0);
+    H2.box(h120, 0.78 - (HN_X0 - 1.5), 1.5, 35, M2.gold, (0.78 + HN_X0 - 1.5) / 2, 130.5, 0);
     H2.box(h120, 17.9, 1.5, 102.4, M2.gold, 9.75, 130.5, 0);
     const h120TK = new Group(), h120RY = new Group();
     h120.add(h120TK); h120.add(h120RY);
@@ -1424,14 +1439,14 @@
       gN.name = "ko-roof-nails"; gA.name = "ko-roof-figures"; gN.visible = gA.visible = false;
       parent.add(gN, gA);
       KO_SETS.push([gN, "rashi"], [gA, "aruch"]);
-      const rects = [[-82.95, 0.95, -35.45, 35.45], [0.95, 17.65, -50.15, 50.15]];
+      const rects = [[-71.95, 0.95, -16.45, 16.45], [0.95, 17.65, -50.15, 50.15]];   // HOUSE_NARROW_501 (until 5.0.0 the house's part 70 wide)
       for (const [x0, x1, z0, z1] of rects) { const pl = H2.box(gN, x1 - x0, 0.1, z1 - z0, KO_IRON, (x0 + x1) / 2, y, (z0 + z1) / 2); pl.castShadow = false; pl.userData.noPick = true; }
       const nG = new ConeGeometry(0.05, 1, 4, 1, true); nG.translate(0, 0.5, 0);
       const mats = [];
       for (const [x0, x1, z0, z1] of rects) for (let x = x0 + 0.35; x < x1; x += 0.7) for (let z = z0 + 0.35; z < z1; z += 0.7) mats.push(m4(x, y + 0.1, z));
       const inl = instMesh(gN, nG, KO_IRON, mats, false); inl.userData.noPick = true;
       const wood = new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 }), cloth = new MeshStandardMaterial({ color: 0x7a1f1f, roughness: 0.95, side: DoubleSide });
-      for (const [x, z] of [[-70, -20], [-70, 20], [-45, -20], [-45, 20], [-20, -20], [-20, 20], [9, -38], [9, 38]]) {
+      for (const [x, z] of [[-64, -9], [-64, 9], [-42, -9], [-42, 9], [-20, -9], [-20, 9], [9, -38], [9, 38]]) {   // HOUSE_NARROW_501: on the narrow roof
         // (no cross-bar: a pole, a round cap on it and six strips of cloth hanging round its top, each turned its own way)
         const pole = H2.box(gA, 0.25, 5, 0.25, wood, x, y, z);
         const cap = new Mesh(new CylinderGeometry(0.9, 0.9, 0.15, 16), wood); cap.position.set(x, y + 5.05, z);
@@ -1534,12 +1549,12 @@
         { text: "העלייה — ארבעים אמה", x: -35, y: 90, z: 0, size: 2 },
         { text: "לולין לבית קודש הקדשים", x: -55.5, y: 69, z: 0, size: 1.1 },
         { text: "ראשי פספסין — בין הקודש לקודש הקדשים", x: -45, y: 69.6, z: -9, size: 1 },
-        { text: "פתח העלייה — פתוח לדרום, ושני כלונסות של ארז", x: -30, y: 76, z: 36.5, size: 1.2 }
+        { text: "פתח העלייה — פתוח לדרום, ושני כלונסות של ארז", x: -30, y: 76, z: 18.5, size: 1.2 }
       );
     }
     await tm_yield();   // LOAD_SLICE_R10
-    H2.box(g, 83, 3.5, 68, M2.marble, -40, 107, 0);   // ceiling layers of the upper storey (107..112; the top 1.5 is the gold band)
-    H2.box(g, 84.78, 1.5, 73, M2.gold, -41.61, 110.5, 0);
+    H2.box(g, HN_L, 3.5, 32, M2.marble, HN_C, 107, 0);   // ceiling layers of the upper storey (107..112; the top 1.5 is the gold band). HOUSE_NARROW_501: over the house only (32 wide; until 5.0.0 68 x 83)
+    H2.box(g, 0.78 - (HN_X0 - 1.5), 1.5, 35, M2.gold, (0.78 + HN_X0 - 1.5) / 2, 110.5, 0);   // (its edge 1.5 out, as before: until 5.0.0 84.78 x 73)
     // 1.4.0 (the user): the parapet in two readings (Middot 4:6) - ctx2.shared.parapet: "tk" - three amot of maakeh and one amah of kalah
     // orev, the spikes (112..116); "yehuda" - "לא היה כלה עורב עולה מן המדה, אלא ארבע אמות היה מעקה": four amot, no spikes (112..116)
     // 1.4.0: the drawn storey lines and cells of 1.0.x are gone - the cells are built above
@@ -1552,13 +1567,15 @@
     winMat.side = DoubleSide;
     const backG = new PlaneGeometry(1, 1);
     const backMat = new MeshStandardMaterial({ color: 1445897, roughness: 1, side: DoubleSide });
+    // HOUSE_NARROW_501: the upper storey's windows now stand in the house's own walls (|z| 16, at the windows of the house's columns,
+    // HW_X), not in the outer mass at |z| 35 (gone) - "וחלונות העלייה של היכל" (Yachin, Middot 4:3, 24; 819:526)
     const winN = [], winS = [], backN = [], backS = [];
-    for (let x = -76; x <= -6 + 0.01; x += 10) {
-      for (const yy of [70, 95]) {
-        winN.push(m4(x, yy, -35.05, 0, Math.PI, 0));
-        winS.push(m4(x, yy, 35.05, 0, 0, 0));
-        backN.push(m4(x, yy, -35.05 + 3.9, 0, Math.PI, 0));
-        backS.push(m4(x, yy, 35.05 - 3.9, 0, 0, 0));
+    for (const x of HW_X) {
+      for (const yy of AW_Y) {
+        winN.push(m4(x, yy, -16.05, 0, Math.PI, 0));
+        winS.push(m4(x, yy, 16.05, 0, 0, 0));
+        backN.push(m4(x, yy, -16.05 + 3.9, 0, Math.PI, 0));
+        backS.push(m4(x, yy, 16.05 - 3.9, 0, 0, 0));
       }
     }
     instMesh(g, winG, winMat, winN, false);
@@ -1593,7 +1610,7 @@
       { const wE = [], bE = [], dE = [], pE = [];
         for (const z of [-2.75, 2.75]) { wE.push(m4(1.55, WY, z, 0, Math.PI / 2, 0)); bE.push(m4(1.55 - 3.9, WY, z, 0, Math.PI / 2, 0)); dE.push(m4(1.55, HW_Y1 + 0.1, z, 0, Math.PI / 2, 0)); pE.push(m4(-4.56, WY, z, 0, -Math.PI / 2, 0)); }
         instMesh(g, winG, winMat, wE, false); instMesh(g, backG, backMat, bE, false); DOMES.push(instMesh(g, domeG, domeM, dE, false)); instMesh(g, pG, dayM, pE, false); }
-      ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, ג, אות כד)", x: -24, y: 62.5, z: 37, size: 1.3 });   // FABLE_FIX_500 (F7): the mishnah and the letter, as the cards
+      ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, ג, אות כד)", x: -24, y: 62.5, z: 19, size: 1.3 });   // FABLE_FIX_500 (F7): the mishnah and the letter, as the cards
       // ATAROT_488 (the user, 8.12.2026 19:08, of his sources on Middot 3:8 "ורואין את העטרת": "לכתוב את המקורות ולהוסיף מתג"; 19:14 "רק
       // לחלם ולטוביה - כתוב מפורש!"): TWO READINGS of the crowns in the windows (the row sh112; ctx2.shared.atarot.set("geonim" | "rashi")).
       // The default - the domes above: Tosafot Gittin 7a (1917:93) and the Mordechai, Berachot 100-101 (Kovetz Shitot Kamai 7545:8681) in the
