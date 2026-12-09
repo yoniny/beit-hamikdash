@@ -1429,9 +1429,24 @@
         for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.3, st = new Mesh(new PlaneGeometry(0.3, 1.6), cloth); st.position.set(x + Math.cos(a) * 0.8, y + 4.15, z + Math.sin(a) * 0.8); st.rotation.y = -a; st.userData.noPick = true; gA.add(st); }
       }
     };
+    // KO_JOSEPHUS_501 (יוני, 9.12.2026: ״תשנה לזהב ותכתוב שזה יוסף בן מתתיהו״): ״ועל ראש כפתו היו נעוצים ווי זהב מוחדים״ (מלחמת
+    // היהודים ה, ה, ו); ״השפודים אשר על גג ההיכל עם קרקעיותיהם העשויות עופרת״ (ו, ה, א) - שפודי זהב על כל שטח הגג, כל אחד על בסיס
+    // עופרת; על המעקה אין כלום. גובהם אמה, ואחד לאמה - בחירת מודל
+    const KO_GOLD = M2.gold || new MeshStandardMaterial({ color: 0xd2ab3e, metalness: 0.85, roughness: 0.3 }), KO_LEAD = new MeshStandardMaterial({ color: 0x6d7076, metalness: 0.4, roughness: 0.6 });
+    const koGold = (parent, y) => {
+      const gJ = new Group(); gJ.name = "ko-roof-gold"; gJ.visible = false; parent.add(gJ);
+      KO_SETS.push([gJ, "josephus"]);
+      const sG = new ConeGeometry(0.045, 1, 6, 1); sG.translate(0, 0.58, 0);
+      const lG = new CylinderGeometry(0.13, 0.16, 0.08, 8); lG.translate(0, 0.04, 0);
+      const mats = [];
+      for (const [x0, x1, z0, z1] of [[-82.95, 0.95, -35.45, 35.45], [0.95, 17.65, -50.15, 50.15]]) for (let x = x0 + 0.5; x < x1; x += 1) for (let z = z0 + 0.5; z < z1; z += 1) mats.push(m4(x, y + 0.02, z));
+      const a1 = instMesh(gJ, sG, KO_GOLD, mats, false), a2 = instMesh(gJ, lG, KO_LEAD, mats, false); a1.userData.noPick = a2.userData.noPick = true;
+    };
     koRoof(parTK, 112);
     koRoof(h120TK, 132);
-    ctx2.shared.kalaOrevShape = { mode: "rambam", set(m) { this.mode = ["rashi", "aruch"].includes(m) ? m : "rambam"; for (const [o, k] of KO_SETS) o.visible = k === this.mode; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
+    koGold(parTK, 112);
+    koGold(h120TK, 132);
+    ctx2.shared.kalaOrevShape = { mode: "rambam", set(m) { this.mode = ["rashi", "aruch", "josephus"].includes(m) ? m : "rambam"; for (const [o, k] of KO_SETS) o.visible = k === this.mode; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
     const applyTop = () => {
       const ry = ctx2.shared.parapet.mode === "yehuda", hi = h120.visible;
       parTK.visible = !ry && !hi; parRY.visible = ry && !hi;

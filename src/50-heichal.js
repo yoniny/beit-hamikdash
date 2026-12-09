@@ -2737,6 +2737,42 @@
       return true;
     };
     ctx.shared.pillarCapital = pillarCapital;
+    // YB_MEASURE_501 (יוני, 9.12.2026: ״תוסיף לי מתג שמודד מעצמו את גובה העמודים (יכין ובועז), וממילא בטל מתג יכין ובועז מקרוב״): פסי
+    // מדידה ליד שני העמודים, מצד החוץ של כל אחד - גובה העמוד, גובה הכותרת, והגובה עד ראש הכותרת - במידות שבמודל, לפי שיטת הכותרות
+    // שבתוקף (רש״י: העמוד נכנס בכותרת שתי אמות; מלבי״ם: הכותרת על ראש העמוד). פסים אדומים ושמות, נראים גם דרך כותלי האולם. הפריט
+    // ״יכין ובועז — מדידת הגובה״ שבתפריט מדליק אותם. עובי הפסים ומקומם - בחירת מודל
+    {
+      const red = new MeshBasicMaterial({ color: 0xd8322a, depthTest: false, depthWrite: false, transparent: true });
+      const bar = new BoxGeometry(1, 1, 1);
+      const MG = { rashi: new Group(), malbim: new Group() };
+      MG.rashi.visible = MG.malbim.visible = false;
+      g.add(MG.rashi, MG.malbim);
+      ctx.layers.ybMeasureRashi = MG.rashi;
+      ctx.layers.ybMeasureMalbim = MG.malbim;
+      const amot = (v) => { const n = +v.toFixed(2); return n === 1 ? "אמה אחת" : n + " אמות"; };
+      const piece = (grp, x, y, z, sx, sy, sz) => { const m = new Mesh(bar, red); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.renderOrder = 30; m.userData.noPick = true; grp.add(m); };
+      const dim = (grp, layer, x, z, y0, y1, side, name) => {
+        piece(grp, x, (y0 + y1) / 2, z, 0.12, y1 - y0, 0.12);                  // the line
+        for (const y of [y0, y1]) piece(grp, x, y, z, 0.12, 0.12, 0.9);       // its two ends
+        ctx.labels.push({ text: name + " — " + amot(y1 - y0), x, y: (y0 + y1) / 2, z: z + side * 0.4, size: 1.05, layer, onTop: true, box: true });
+      };
+      const R = { rashi: { x: PX, cap: [YB_C0, YB_TOP], r: YB.rMax || 2.7 }, malbim: { x: PX + (E - HE), cap: [YB_SH1, YB_SH1 + 5], r: 2.655 } };
+      for (const k of ["rashi", "malbim"]) {
+        const q = R[k], layer = k === "rashi" ? "ybMeasureRashi" : "ybMeasureMalbim";
+        for (const sd of [1, -1]) {
+          const z0 = sd * (PZ + q.r);
+          dim(MG[k], layer, q.x, z0 + sd * 0.8, F, YB_SH1, sd, "העמוד");
+          dim(MG[k], layer, q.x, z0 + sd * 2.0, q.cap[0], q.cap[1], sd, "הכותרת");
+          dim(MG[k], layer, q.x, z0 + sd * 3.2, F, q.cap[1], sd, "עד ראש הכותרת");
+        }
+      }
+      let on = false;
+      const sync = () => { MG.rashi.visible = on && pillarCapital.current !== "malbim"; MG.malbim.visible = on && pillarCapital.current === "malbim"; };
+      const set0 = pillarCapital.set;
+      pillarCapital.set = (key) => { const r = set0(key); sync(); return r; };
+      ctx.shared.features = ctx.shared.features || {};
+      ctx.shared.features.ybMeasure = { key: "ybMeasure", secs: 60, isOn: () => on, on: () => { on = true; sync(); }, off: () => { on = false; sync(); } };
+    }
     // ---- the yatzia section (FIXES K 0.5f): ctx.shared.yatziaSection = { on, set(on) }, and its own pill on the model (0.5b) ----
     // 1.0.1-L (FIXES L.43): the pill that switches the section ON also turns the camera to it, square-on (flyPoints.yatziaSection, through
     // ctx.ui.fly - the UI's fly, which asks before entering the devir - or ctx.flyTo); the place "חתך היציע" flies there by its own view and

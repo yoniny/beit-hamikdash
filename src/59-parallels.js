@@ -2341,7 +2341,8 @@
         setForm(f) { ML.form = f === "tel" ? "tel" : "plaza"; applyMillo(); return ML.form; },
         setTime(t) { ML.time = t === "before" || t === "hezekiah" ? t : "after"; applyMillo(); return ML.time; },
         get fortress() { return ML.fortress; }, setFortress(f) { ML.fortress = f === "rashi" ? "rashi" : "sep"; applyMillo(); return ML.fortress; },
-        at: () => [MILLO_C.x, gyAt(MILLO_C.x, MILLO_C.z), MILLO_C.z]
+        at: () => [MILLO_C.x, gyAt(MILLO_C.x, MILLO_C.z), MILLO_C.z],
+        poolAt: () => (ML.poolAt ? [ML.poolAt[0], gyAt(ML.poolAt[0], ML.poolAt[1]), ML.poolAt[1]] : null)   // HEZEKIAH_VIEW_501: המקוה שבין שתי החומות
       };
       applyMillo();
       (ctx.shared.features = ctx.shared.features || {}).irDavid = { key: "irDavid", timed: false, isOn: () => IR.visible, on: () => setLayer(true), off: () => setLayer(false) };

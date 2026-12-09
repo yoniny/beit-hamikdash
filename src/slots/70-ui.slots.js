@@ -376,6 +376,7 @@
     // through the doorway is the grid's "יכין ובועז" (yachinBoazFull); the in-doorway camera stays as a place
     yachinBoaz: ui_YB_BODY + "\nבמודל: המבט מפתח האולם, והאולם סגור; ״פתח את האולם״ שעל המודל מסיר את חזיתו ואת גגו, לצפייה בלבד. ראו ״כותרת העמוד״ בלוח.",
     // (L.58, verify-heichal.md: the ulam stays closed; the camera far from the north-east, where the doorway frames Yachin whole; Boaz by dragging, or the place "בועז — מרחוק")
+    yachinBoazMeasure: ui_YB_BODY + "\nבמודל: פסי מדידה אדומים ליד שני העמודים, מצד החוץ של כל אחד: גובה העמוד, גובה הכותרת, והגובה מן הרצפה עד ראש הכותרת — במידות שבמודל, לפי שיטת הכותרות שבתוקף (רש״י או מלבי״ם). הם נראים גם דרך כותלי האולם, והאולם נפתח לשלושים שניות.",
     yachinBoazFull: ui_YB_BODY + "\nבמודל: המבט מרחוק, מן החצר, והאולם סגור. בעד פתח האולם (עשר על עשרים ושתיים) ובין דלתותיו הפתוחות נראה יכין בשלמותו, מן הרצפה ועד ראש הכותרת — **עשרים ואחת אמה** — כנגד חזית האולם, המעלות והמזבח, כדי שייראה גודלו.\nשני העמודים יחד אינם נראים בשלמותם מבחוץ: הם עומדים בתוך האולם משני צדי הפתח, והפתח רוחבו עשר. גררו את המבט סביב הפתח אל הדרום־מזרח — ונראה בועז. ״פתח את האולם״ שעל המודל מסיר את חזיתו ואת גגו, לצפייה בלבד; אז נראים שניהם בשלמותם במבט ״האולם״. ראו גם ״יכין ובועז״ ו״כותרת העמוד״ בלוח.",
     heichalDoor: "פתח ההיכל (מלכים א ו, לג–לה): מזוזות עצי שמן מרובעות (״מאת רבעית״ — רש״י ותרגום), ושתי דלתות ברושים מגולפות כרובים, תמורות ופרחים ומצופות זהב.\nבמודל: מידות הפתח (עשר על עשרים) — בחירת מודל.",
     // 1.0.1-K (K.5, the addendum D): the carvings after the book are the default look; the layers are an option; the floor; the smoke
@@ -412,7 +413,8 @@
     palace: [["מלכים א ז, א", ui_V(10, 7, 1)], ["ז, ב", ui_V(10, 7, 2)], ["ז, ח", ui_V(10, 7, 8)], ["ז, יב", ui_V(10, 7, 12)],
       ["י, ה", ui_V(10, 10, 5)], ["ח, א", ui_V(10, 8, 1)], ["ירמיהו כו, י", ui_V(13, 26, 10)], ["ירמיהו כב, א", ui_V(13, 22, 1)], ["מלכים ב יא, יט", ui_V(11, 11, 19)]] // 1.0.1: the placement basis (FIXES F.3); 1.0.1-K: II Kings in Otzaria (review Q2-7)
   };
-  ui_REFS.yachinBoazFull = ui_REFS.yachinBoaz;   // 1.0.1-L (L.58): the far view shares the pillars' sources
+  ui_REFS.yachinBoazFull = ui_REFS.yachinBoaz;
+  ui_REFS.yachinBoazMeasure = ui_REFS.yachinBoaz;   // YB_MEASURE_501   // 1.0.1-L (L.58): the far view shares the pillars' sources
   // 1.0.1-L: ONE phone rule for the JS and the CSS (the brief: "the 639 px media rule"): a window up to this many px wide is a phone -
   // the panel starts closed and closes after a choice, the explanation card is a bottom sheet, the nav row hides its captions
 //@@end ui_YB_BODY
@@ -870,7 +872,9 @@
           // ("אופן בתוך אופן", the book's small lying wheel, בעל צורת הבית's rods) lives on in the label "אופן בתוך אופן (רש״י ז, לג)" and in
           // "השלמות" ("המכונות — האופנים, הכיור וההדגמה")
           // 1.0.1-L (L.58): the in-doorway camera of K.1 stays as a place; the grid's "יכין ובועז" is the far view (yachinBoazFull)
-          { t: "יכין ובועז", view: "yachinBoaz", key: "yachinBoaz" },
+          // YB_MEASURE_501 (יוני, 9.12.2026: ״תוסיף לי מתג שמודד מעצמו את גובה העמודים (יכין ובועז), וממילא בטל מתג יכין ובועז מקרוב״ - ״כן״):
+          // במקום המבט מתוך פתח האולם - המבט מרחוק, האולם פתוח ל־30 שניות, ופסי המדידה של שני העמודים לדקה (50-heichal.js)
+          { t: "יכין ובועז — מדידת הגובה", view: "yachinBoazFull", key: "yachinBoazMeasure", feature: (ctx.shared.features || {})["ybMeasure"] || null, action: () => { if (ctx.shared.openFor) ctx.shared.openFor("ui-ulam", 30000); } },
           // 1.0.1-L (L.45, the user: "כפתור יכין ובועז אמור להראותם בשלמותם"; L.58 "תשאיר סגור"): on the axis the open doors hide most of both pillars
           // (the passage between the leaves is 9.3), but from the side ONE whole pillar stands in the doorway: the camera in the court, 15.5 off the
           // axis on the far side, looks through the passage at the shaft's near face (ray-tested; model choice)
@@ -1472,7 +1476,7 @@
         // DOUBLES_482 (the user's decision 61, 3.12.2026: "לאחד" - four buttons for Yachin and Boaz): one button, "יכין ובועז" (its
         // title until now ended "— מבט מפתח האולם"); the three other views - Yachin and Boaz each through the doorway, Boaz from afar -
         // keep their cards (under their titles in the one card); in the presentation the one slide moves among their views (174 -> 171 slides)
-        "יכין — מבעד לפתח, לכל גובהו": "יכין ובועז", "בועז — מבעד לפתח, לכל גובהו": "יכין ובועז", "בועז — מרחוק": "יכין ובועז",
+        "יכין — מבעד לפתח, לכל גובהו": "יכין ובועז — מדידת הגובה", "בועז — מבעד לפתח, לכל גובהו": "יכין ובועז — מדידת הגובה", "בועז — מרחוק": "יכין ובועז — מדידת הגובה",
         // 1.3.5 (the user: "בדיקה שאין כפולות"): the inner court had two buttons with one view since 1.3.3 (its zone's place, and the view) - one now
         "חצר הכהנים": "החצר הפנימית — חצר הכהנים",
         "38 תאים (רש״י ו, ו ממדות ד, ג)": "היציע והתאים",
@@ -1492,7 +1496,7 @@
         "המכונות — שלוש מסגרות בכל צד והציורים": "המכונות מקרוב",
         "ברזי הכיורות": "המכונות מקרוב",
         "כיור משה — שני הברזים": "כיור משה",
-        "מקום יכין ובועז בתוך האולם": "יכין ובועז",
+        "מקום יכין ובועז בתוך האולם": "יכין ובועז — מדידת הגובה",
         "צורת כותרות יכין ובועז (רש״י ז, יח, כציור הספר)": "כותרת העמוד — שבכה, רימונים ושושנים",
         "חלוני ההיכל: שישה בכל צד": "חלוני שקופים אטומים",
         "דוגמת הגילופים (ו, יח; ו, כט)": "גילופי הקירות — כרובים, תמורות, פטורי ציצים, פקעים",
@@ -1555,7 +1559,7 @@
           // the east, the Levites' place east of the altar, the Sea and its oxen in the north, the altar and what is on it, its south-west
           // corner and the ramp in the south, the laver and the bases, the view from the house's door, the pillars
           "המזבח וכלי הנחושת": ["קו ציר הבית", "מקום הלויים המשוררים", "הים של שלמה", "שנים עשר הבקר", "מזבח הנחושת", "מידות המזבח", "היסוד, הסובב וחוט הסיקרא", "השיתין",
-            "הכבש", "עולים במזרח ויורדים במערב — הכבש", "כיור משה", "עשר המכונות והכיורות", "המכונות מקרוב", "מפתח ההיכל אל המזבח", "יכין ובועז",
+            "הכבש", "עולים במזרח ויורדים במערב — הכבש", "כיור משה", "עשר המכונות והכיורות", "המכונות מקרוב", "מפתח ההיכל אל המזבח", "יכין ובועז — מדידת הגובה",
             "יכין — מבעד לפתח", "בועז — מבעד לפתח", "בועז — מרחוק", "כותרת העמוד"],
           "הבית מבחוץ": ["המעלות אל הבית", "האולם ובית החליפות", "פתח האולם ודלתותיו", "שולחנות האולם", "פשפשי בית החליפות", "הבית (בית ה׳)", "חלוני שקופים אטומים", "בית דילפא",
             "גג הבית ותקרותיו", "העליות", "הלול שאחורי בית הכפורת", "קודש הקדשים מבחוץ", "גנת הוורדים"],
@@ -1826,7 +1830,7 @@
           "רצפת חצר הכהנים", "לשכת הגזית", "בית המטבחים", "בית המטבחים — מקרוב", "ארון יהוידע אצל המזבח", "בין האולם ולמזבח"]],
         ["המזבח וכלי הנחושת", ["קו ציר הבית", "מקום הלויים המשוררים", "הים של שלמה", "שנים עשר הבקר", "מזבח הנחושת", "חלקי יהודה ובנימין", "מידות המזבח",
           "היסוד, הסובב וחוט הסיקרא", "השיתין", "הכבש", "עולים במזרח ויורדים במערב — הכבש", "כבש העלייה לסובב", "שולחן החלבים", "שלוש המחתות",
-          "מצות ערבה — הדגמה", "כיור משה", "עשר המכונות והכיורות", "המכונות מקרוב", "מפתח ההיכל אל המזבח", "יכין ובועז",
+          "מצות ערבה — הדגמה", "כיור משה", "עשר המכונות והכיורות", "המכונות מקרוב", "מפתח ההיכל אל המזבח", "יכין ובועז — מדידת הגובה",
           "יכין — מבעד לפתח", "בועז — מבעד לפתח", "בועז — מרחוק", "כותרת העמוד"]],
         ["הבית מבחוץ והיציע", ["המעלות אל הבית", "האולם ובית החליפות", "פתח האולם ודלתותיו", "שולחנות האולם", "בית החליפות — חלונות הסכינים", "פשפשי בית החליפות",
           "הבית (בית ה׳)", "חלוני שקופים אטומים", "היציע והתאים", "חתך היציע", "פתח התאים והלולים", "הליכה בלולים — הדגמה", "בית דילפא", "גג הבית ותקרותיו",
@@ -1845,7 +1849,7 @@
         heichalSouth: "היציע והתאים", ulamInside: "האולם ובית החליפות", heichalDoor: "פתח ההיכל ודלתותיו", kodesh: "ההיכל", devirDoor: "פתח הדביר (מזוזות חמישית) — שני ביאורי רש״י",
         aliyot: "העליות (רש״י דה״י ג, ד)", palace: "החצר הגדולה",
         // 1.1.0 (the user: no doubles): the last three of the grid too - the grid keeps "מבט כללי" alone
-        heichalFront: "הבית (בית ה׳)", yachinBoazFull: "יכין ובועז", kodeshHakodashim: "קודש הקדשים — הדביר" };
+        heichalFront: "הבית (בית ה׳)", yachinBoazFull: "יכין ובועז — מדידת הגובה", kodeshHakodashim: "קודש הקדשים — הדביר" };
 //@@end buildUI.after-PLACES
 //@@begin buildUI.after-b
               // DEMO_FLY_301 (the user, 18.11.2026: "ואני גם לב שכנראה בעוד הדגמות"): a pill whose own switch leaves the view where it is
@@ -2149,7 +2153,9 @@
             if (k === "rambam" && yrd && yrd.mode === "rambam") yrd.set("rashi");
             setLayer("ulamRambam", k === "rambam");
           },
-          fly: (k) => { if (k === "rambam") fly([60, 60, 130], [-35, 25, 30]); else flyView("heichalFront"); },
+          // ULAM_TOP_501 (יוני, 9.12.2026: ״אני רוצה שיציג מלמעלה כדי שיראה ההבדל בין רש״י להרמב״ם״): בשתי השיטות - מלמעלה, מעט מדרום־מזרח:
+          // רוחב האולם מול רוחב הבית, והבליטה לכל אורכו (או בית החליפות שבצדי האולם)
+          fly: () => { fly([14, 128, 40], [-14, 18, 0]); },
           disabled: !ctx.layers.ulamRambam
         });
         layerMarks.ulamRambam = (on) => ulamRow.mark(on ? "rambam" : "rashi");
@@ -2312,7 +2318,9 @@
         });
         // PARALLELS_C (fix-c, decisions 151 א, 152 א): the Millo's two rows (59-parallels.js, section 12) - its time and its form
         if (ctx.shared.millo) {
-          const ML2 = ctx.shared.millo, mFly = () => { if (ctx.shared.irDavid) ctx.shared.irDavid.set(true); setLayer("irDavid", true); const p = ML2.at(); fly([p[0] - 40, p[1] + 34, p[2] + 46], [p[0] + 2, p[1] + 3, p[2]]); };
+          // HEZEKIAH_VIEW_501 (יוני, 9.12.2026: ״בימי חזקיהו המבט לא מציג את 2 החומות אלא רק 1״): בימי חזקיהו - מלמעלה וממערב, מעל המקוה
+          // שבין החומות: שתי החומות זו לצד זו, והמקוה ביניהן (עד כאן המבט היה לאורך החומות, והחיצונה הסתירה את הפנימית)
+          const ML2 = ctx.shared.millo, mFly = () => { if (ctx.shared.irDavid) ctx.shared.irDavid.set(true); setLayer("irDavid", true); const p = ML2.at(), q = ML2.time === "hezekiah" && typeof ML2.poolAt === "function" ? ML2.poolAt() : null; if (q) { fly([q[0] - 38, q[1] + 44, q[2] + 20], [q[0] + 4, q[1] + 1, q[2] - 2]); return; } fly([p[0] - 40, p[1] + 34, p[2] + 46], [p[0] + 2, p[1] + 3, p[2]]); };
           opRow({
             id: "c2", short: "עיר דוד והמלוא — לפני שלמה, אחריו, או בימי חזקיהו", cardFly: true, cap: "עיר דוד והמלוא — לפני שלמה, אחריו, או בימי חזקיהו",
             refs: [["מלכים א ט, כד", { book: 10, index: 367 }], ["רש״י מלכים א ט, כד", { book: 3673, index: 579 }], ["מלכים א יא, כז", { book: 10, index: 429 }], ["סנהדרין קא:", { book: 125, index: 3958 }], ["מלבי״ם מלכים א ט, כד", { book: 3394, index: 580 }], ["דברי הימים ב לב, ה", { book: 39, index: 718 }], ["מצודת דוד דברי הימים ב לב, ה", { book: 3318, index: 1617 }], ["ישעיהו כב, יא", { book: 12, index: 431 }], ["רש״י ישעיהו כב, יא", { book: 3686, index: 1417 }], ["אברבנאל ישעיהו כב, יא", { book: 3566, index: 744 }], ["מלבי״ם דברי הימים ב לב, ה", { book: 3364, index: 936 }]],
