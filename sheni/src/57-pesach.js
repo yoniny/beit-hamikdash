@@ -214,6 +214,7 @@
     const NAN_X = [43.5, 49, 54.5, 60], NAN_Z = -52.5, HOOK_Y = 2.6;
     const hookAt = (i) => { const sz = SH.slaughterZ || 0; return [NAN_X[i], F + HOOK_Y + 0.05, NAN_Z + 0.4 + 0.34 - 0.04 + sz]; };
     const STICKS = [[66.5, -52], [36.5, -52]];   // the two companies with a stick on two shoulders - by the court's north wall
+    const STICK_Y = 2.42, STICK_Z = 0.33;   // STICK_SHOULDERS_501: on the shoulders' top, beside the heads (the kit's figure at 1.4: the shoulder at about 2.45)
     const LEV_Z = [-15.2, -12.8, -10.4, -8, 8, 10.4, 12.8, 15.2];   // the Levites on the duchan (x 82.5 .. 85), a way left between them for the companies
     // ---- the timeline (written seconds; the walk runs it 1.5 times slower): the opening, three groups, the washing, the end.
     // PESACH_SLOW_488: each stage in its own time - the blood (the head receives, nine hand-overs, the throw), then the hanging and the
@@ -423,9 +424,13 @@
       // the two of a stick: two men side by side, the stick on a shoulder of each, the lamb hung from it by its hocks and flayed
       D.st = STICKS.map((p, i) => {
         const g = new Group(); G.add(g); g.visible = false;
-        PP.crowd(g, [[-0.9, 0, 0], [0.9, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[(i + 3) % ROBES.length], tone: () => 1, name: "pesachStick" });
-        const stick = new Mesh(new CylinderGeometry(0.035, 0.035, 2.6, 8).rotateZ(Math.PI / 2), woodM); stick.position.set(0, 2.72, 0.08); stick.castShadow = true; g.add(stick);
-        const L = hungLamb("pesachStickLamb" + i); G.remove(L.H); g.add(L.H); L.H.position.set(0, 2.72 - 0.06, 0.08); L.H.rotation.y = Math.PI; L.H.visible = true;
+        // STICK_SHOULDERS_501 (יוני, 9.12.2026 20:12: ״זה יוצא להם מהאזניים״ - המקל עבר בגובה הראש, בין שניים שעמדו זה ליד זה): ״מניח על כתפו
+        // ועל כתף חבירו״ (ה, ט) - השניים עומדים זה מול זה, והמקל מונח על הכתף הימנית של האחד ועל השמאלית של חברו (שתיהן באותו צד), בגובה
+        // הכתף ובצדי הראשים; הטלה תלוי באמצע, ביניהם
+        PP.crowd(g, [[-0.95, 0, Math.PI / 2], [0.95, 0, -Math.PI / 2]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[(i + 3) % ROBES.length], tone: () => 1, name: "pesachStick", exact: true });
+        const SY = STICK_Y, SZ = STICK_Z;
+        const stick = new Mesh(new CylinderGeometry(0.035, 0.035, 2.9, 8).rotateZ(Math.PI / 2), woodM); stick.position.set(0, SY, SZ); stick.castShadow = true; g.add(stick);
+        const L = hungLamb("pesachStickLamb" + i); G.remove(L.H); g.add(L.H); L.H.position.set(0, SY - 0.06, SZ); L.H.rotation.y = Math.PI; L.H.visible = true;
         return { g, p, L };
       });
       // the lambs on the hooks of the eastern... (none: the four hooks' lambs are the owners')
@@ -463,7 +468,7 @@
         const cx = cv.getContext("2d"), nx = nv.getContext("2d"), ci = cx.createImageData(N, N), ni = nx.createImageData(N, N);
         for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
           const i = y * N + x, u = 0.5 + 0.28 * S2[i], q = 4 * i;
-          ci.data[q] = 52 + 70 * u; ci.data[q + 1] = 4 + 8 * u; ci.data[q + 2] = 6 + 9 * u; ci.data[q + 3] = 255;
+          ci.data[q] = 74 + 16 * u; ci.data[q + 1] = 5 + 3 * u; ci.data[q + 2] = 8 + 3 * u; ci.data[q + 3] = 255;   // (BLOOD_POOL_501: עמום, בלי פסים - לא בד)
           const dx = H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N], dy = H[((y + 1) % N) * N + x] - H[((y + N - 1) % N) * N + x];
           const l = Math.hypot(dx * 0.5, dy * 0.5, 1);
           ni.data[q] = 128 + 127 * (-dx * 0.5 / l); ni.data[q + 1] = 128 + 127 * (-dy * 0.5 / l); ni.data[q + 2] = 128 + 127 / l; ni.data[q + 3] = 255;
@@ -472,11 +477,25 @@
         const map = new CanvasTexture(cv), nrm = new CanvasTexture(nv);
         map.colorSpace = SRGBColorSpace;
         for (const t of [map, nrm]) { t.wrapS = t.wrapT = RepeatWrapping; }
-        map.repeat.set(5, 10); nrm.repeat.set(9, 18);
-        return new MeshStandardMaterial({ map, normalMap: nrm, color: 0xffffff, roughness: 0.26, metalness: 0.0, envMapIntensity: 0.4, transparent: true, opacity: 0.96 });
+        map.repeat.set(3, 6); nrm.repeat.set(14, 28);
+        // BLOOD_POOL_501 (יוני, 9.12.2026 20:12: ״הדם בעזרה (כת ג') נראה יותר כמו שטיח״; 20:19 ״כן״ להצעה): נוזל - אדום כהה ועמוק; משטח רטוב
+        // ומבריק (ציפוי שקוף, חספוס נמוך) שמחזיר את השמים ואת השמש; אדוות קטנות שזזות; בשוליים השכבה דקה ושקופה (alphaMap - שפה לא ישרה)
+        const am = document.createElement("canvas"); am.width = 64; am.height = 128; const ac = am.getContext("2d"), ai = ac.createImageData(64, 128);
+        for (let y = 0; y < 128; y++) for (let x = 0; x < 64; x++) {
+          const e = Math.min(x, 63 - x, y / 2, (127 - y) / 2), wob = 1.2 * Math.sin(y * 0.37) + 0.9 * Math.sin(x * 0.53 + 1.3) + 0.6 * Math.sin((x + y) * 0.21);
+          const a = Math.max(0, Math.min(1, (e - 0.6 + wob * 0.35) / 2.2)), q = 4 * (y * 64 + x);
+          ai.data[q] = ai.data[q + 1] = ai.data[q + 2] = Math.round(255 * (0.35 + 0.65 * a)); ai.data[q + 3] = 255;
+        }
+        ac.putImageData(ai, 0, 0);
+        const alphaMap = new CanvasTexture(am);
+        return new MeshPhysicalMaterial({ map, normalMap: nrm, normalScale: new Vector2(0.45, 0.45), alphaMap, color: 0xffffff, roughness: 0.08, metalness: 0.0,
+          clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.35, specularIntensity: 1, transparent: true, opacity: 0.97, depthWrite: false });
       })();
       D.flood = new Mesh(new PlaneGeometry(65.5, 134).rotateX(-Math.PI / 2), bloodLiquid);
       D.flood.position.set(43.75, F + 0.02, 0); D.flood.renderOrder = 2; D.flood.userData.noPick = true; D.flood.visible = false; G.add(D.flood);
+      // BLOOD_POOL_501: עיגולי אדווה סביב רגליו של כל מי שעומד או הולך בדם - טבעות שמתרחבות ונמוגות (מי שעומד: אחת לזמן; מי שהולך: בכל צעד)
+      { const rg = new RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), rm = new MeshBasicMaterial({ color: 0xb04a4a, transparent: true, opacity: 0.5, depthWrite: false });
+        D.rings = []; for (let k = 0; k < 96; k++) { const m = new Mesh(rg, rm.clone()); m.visible = false; m.renderOrder = 3; m.userData.noPick = true; G.add(m); D.rings.push(m); } }
       PS.built = true;
       return D;
     };
@@ -922,8 +941,32 @@
           d.flood.position.y = F + lv;
           const m = d.flood.material;   // it flows: the streaks one way, the ripples another, and the ripples' strength breathes
           if (m.map) m.map.offset.set(t * 0.011, t * 0.004);
-          if (m.normalMap) { m.normalMap.offset.set(-t * 0.021, t * 0.013); const k = 0.55 + 0.25 * Math.sin(t * 1.3); m.normalScale.set(k, k); }
+          if (m.normalMap) { m.normalMap.offset.set(-t * 0.021, t * 0.013); const k = 0.26 + 0.08 * Math.sin(t * 1.3); m.normalScale.set(k, k); }
         }
+        // the ripples: by the time alone (a seek shows the same) - each figure its own phase; one walking leaves them behind him
+        let ri2 = 0;
+        if (d.flood.visible && d.rings) {
+          const figs = [];
+          for (const R of d.rows) for (const K of R.P) figs.push(K);
+          for (const o of d.own) figs.push(o.K);
+          if (d.emu) figs.push(d.emu);
+          const yS = F + lv + 0.012;
+          figs.forEach((K, fi) => {
+            if (!K.G.visible || !K.st) return;
+            const x = K.G.position.x, z = K.G.position.z;
+            if (Math.abs(x - 43.75) > 32 || Math.abs(z) > 66) return;
+            const lp = K._rp, mv = lp && lp.t < t && t - lp.t < 0.3 ? Math.hypot(x - lp.x, z - lp.z) / (t - lp.t) : 0, vx = mv > 0.2 ? (x - lp.x) / (t - lp.t) : 0, vz = mv > 0.2 ? (z - lp.z) / (t - lp.t) : 0;
+            K._rp = { x, z, t };
+            const per = mv > 0.2 ? 0.42 : 1.7, life = mv > 0.2 ? 1.1 : 1.5, off = (fi * 0.618) % 1 * per;
+            for (let j = 0; ; j++) {
+              const age = ((t - off) % per + per) % per + j * per;
+              if (age >= life || ri2 >= d.rings.length) break;
+              const m = d.rings[ri2++], u = age / life, r = 0.22 + 0.55 * u;
+              m.visible = true; m.position.set(x - vx * age, yS, z - vz * age); m.scale.set(r, 1, r); m.material.opacity = 0.42 * (1 - u) * (1 - u);
+            }
+          });
+        }
+        if (d.rings) for (let k = ri2; k < d.rings.length; k++) d.rings[k].visible = false;
       }
       // PESACH_ROAST_488: the roasting - the lamb in the oven from the start, browning; the switch: the shanks and the entrails on the spit
       // over its mouth (R. Akiva) or inside it (R. Yossi HaGlili - not seen)
