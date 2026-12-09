@@ -2789,44 +2789,76 @@
       const matOf = (c) => mats[c] || (mats[c] = new MeshBasicMaterial({ color: c }));
       const plate = (grp, x0, x1, z0, z1, c) => { const m = new Mesh(unitB, matOf(c)); m.scale.set(Math.abs(x1 - x0), 0.2, Math.abs(z1 - z0)); m.position.set((x0 + x1) / 2, CT_Y, (z0 + z1) / 2); m.userData.noPick = true; grp.add(m); return m; };
       const lbl = (layer, text, x, z, size, box) => ctx.labels.push({ text, x, y: CT_Y + 0.7, z, size, layer, onTop: true, box: box || "rgba(24,16,6,.84)" });
+      // (17:55: ״המבט צריך להיות כזה שמעל כל תא מוצג המספרים שלו כדי שלא יהיה בריחה בהבנה״) the numbers WRITTEN FLAT on the cell's place,
+      // inside it (h - the letters' height, at most 0.7 of the cell's breadth): along a cell long from north to south the writing runs along it
+      const txt = (grp, text, cx, cz, h, alongZ) => {
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 64, font = "700 " + fs + "px 'Segoe UI', Arial, sans-serif";
+        c.font = font; const w = Math.ceil(c.measureText(text).width) + 20, hh = fs + 18; cv.width = w; cv.height = hh; c.font = font;
+        c.fillStyle = "#22160a"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(text, w / 2, hh / 2 + 2);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 4;
+        const m = new Mesh(new PlaneGeometry(h * w / hh, h), new MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }));
+        m.rotation.set(-Math.PI / 2, 0, alongZ ? Math.PI / 2 : 0); m.position.set(cx, CT_Y + 0.13, cz); m.renderOrder = 3; m.userData.noPick = true; grp.add(m);
+      };
       // the cells of each storey, as [x0, x1, z0, z1, label x, label z], in their order (north, west, south)
       const rashiCells = (k) => {
         const out = [], zo = 10 + [7, 6, 5][k];
-        for (let i = nCh - 1; i >= 0; i--) { const x0 = RUN0 + i * (chL + PT); out.push([x0, x0 + chL, -TA_IN, -zo, x0 + chL / 2, -19.5]); }
+        for (let i = nCh - 1; i >= 0; i--) { const x0 = RUN0 + i * (chL + PT); out.push([x0, x0 + chL, -TA_IN, -zo, x0 + chL / 2, -19.5, 5, false]); }
         const wxk = DW - [7, 6, 5][k];
-        if (k < 2) for (const [a, b] of [[-TA_IN, -8], [-7, 7], [8, TA_IN]]) out.push([XW_IN, wxk, a, b, (XW_IN + wxk) / 2, (a + b) / 2]);
-        else for (const [a, b, lz] of [[-TA_IN, -0.5, -15], [0.5, TA_IN, 15]]) out.push([XW_IN, wxk, a, b, (XW_IN + DW - 7) / 2, lz]);
-        for (let i = 0; i < nCh; i++) { const x0 = RUN0 + i * (chL + PT); out.push([x0, x0 + chL, zo, TA_IN, x0 + chL / 2, 19.5]); }
+        if (k < 2) for (const [a, b] of [[-TA_IN, -8], [-7, 7], [8, TA_IN]]) out.push([XW_IN, wxk, a, b, (XW_IN + DW - 7) / 2, (a + b) / 2, 5, true]);
+        else for (const [a, b, lz] of [[-TA_IN, -0.5, -15], [0.5, TA_IN, 15]]) out.push([XW_IN, wxk, a, b, (XW_IN + DW - 7) / 2, lz, 5, true]);
+        for (let i = 0; i < nCh; i++) { const x0 = RUN0 + i * (chL + PT); out.push([x0, x0 + chL, zo, TA_IN, x0 + chL / 2, 19.5, 5, false]); }
         return out;
       };
       const rambamCells = (k) => {
         const out = [], IN = 10, XI = DW, XE = KE, XWE = YW, STR = [[1, 5], [6, 12], [13, 16], [17, 20], [21, 24]], top = k === 2;
         const xw = (i, a) => (i >= 3 ? XWE + 1 : top ? XI : XI - a + 1);
-        // (the long strips' numbers stepped along them, so that they do not cover each other)
-        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, -(IN + b), -(IN + a), XE - 7 - i * 10, -(IN + (a + b) / 2)]));
-        if (top) { out.push([XI - 8.5, XI - 1, -(IN + 16), IN + 16, XI - 3, -9]); out.push([XI - 16, XI - 9.5, -(IN + 16), IN + 16, XI - 14.5, 9]); }
-        else STR.slice(0, 3).forEach(([a, b], i) => out.push([XI - b, XI - a, -(IN + b), IN + b, XI - (a + b) / 2, (i - 1) * 9]));
-        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, IN + a, IN + b, XE - 7 - i * 10, IN + (a + b) / 2]));
+        // (each strip's numbers in its middle; the top storey's two west cells named on the outer strips under them)
+        const mx = (i, a) => ((i >= 3 ? XWE + 1 : XI - a + 1) + XE) / 2;   // (the same place on every storey - the top's inner strips are longer)
+        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, -(IN + b), -(IN + a), mx(i, a), -(IN + (a + b) / 2), b - a, false]));
+        if (top) { out.push([XI - 8.5, XI - 1, -(IN + 16), IN + 16, XI - 3, 0, 4, true]); out.push([XI - 16, XI - 9.5, -(IN + 16), IN + 16, XI - 14.5, 0, 3, true]); }
+        else STR.slice(0, 3).forEach(([a, b]) => out.push([XI - b, XI - a, -(IN + b), IN + b, XI - (a + b) / 2, 0, b - a, true]));
+        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, IN + a, IN + b, mx(i, a), IN + (a + b) / 2, b - a, false]));
         return out;
       };
       for (const rd of ["rashi", "rambam"]) {
         const grp = CTG[rd], layer = "cellsTop_" + rd, at = new Map();
-        let n = 0;
+        // 17:58 (״למה המספור לא לגובה?״): the numbers go UP - in each place the lowest, the middle and the top one after another
+        // ("1 · 2 · 3"), and place after place from the north, round the west, to the south (the places in the lowest storey's order)
         for (let k = 0; k < 3; k++) {
           const cells = rd === "rashi" ? rashiCells(k) : rambamCells(k);
-          cells.forEach(([x0, x1, z0, z1, lx, lz], j) => {
-            n++;
+          cells.forEach(([x0, x1, z0, z1, lx, lz, br, alongZ], j) => {
             if (k === 0) plate(grp, x0, x1, z0, z1, PAL[j % PAL.length]);   // the lowest storey's places (the others are over them)
             const key = Math.round(lx * 2) + ":" + Math.round(lz * 2);
-            if (!at.has(key)) at.set(key, { x: lx, z: lz, ns: [] });
-            at.get(key).ns.push(n);
+            if (!at.has(key)) at.set(key, { x: lx, z: lz, br, alongZ, c: 0 });
+            at.get(key).c++;
           });
         }
-        for (const v of at.values()) lbl(layer, v.ns.join(" · "), v.x, v.z, 2.5);
+        let n = 0;
+        for (const v of at.values()) { const ns = []; for (let q = 0; q < v.c; q++) ns.push(++n); txt(grp, ns.join(" · "), v.x, v.z, Math.min(2.6, 0.7 * v.br), v.alongZ); }
         lbl(layer, (rd === "rashi" ? "התאים לשיטת רש״י" : "התאים לשיטת הרמב״ם") + " — בכל מקום: התחתון · האמצעי · העליון", (YW + KE) / 2, -(rd === "rashi" ? 34 : 41), 3.4, "rgba(60,30,10,.9)");
       }
       let on = false;
-      const sync = () => { const YR = ctx.shared.yatziaReading, rb = !!(YR && YR.mode === "rambam"); CTG.rashi.visible = on && !rb; CTG.rambam.visible = on && rb; if (ctx.requestRender) ctx.requestRender(); };
+      // ״כשהכל מוסר״: while the view is on, whatever stands above the cells' roof within the house's place (its walls, its roof, the upper
+      // storeys, the gold within; not the ulam) is put aside, so that from above nothing covers a cell; each is given back as it was (only those this hid)
+      const hidden = [], _bx = new Box3();
+      const clear = (go) => {
+        if (go) {
+          if (hidden.length) return;
+          const R = ctx.root;
+          R.updateMatrixWorld(true);
+          R.traverse((o) => {
+            if (!(o.isMesh || o.isInstancedMesh) || !o.visible || o.userData.noCTop || o.isSprite) return;
+            for (let q = o; q && q !== R; q = q.parent) if (q === CTG.rashi || q === CTG.rambam || q.name === "labels") return;
+            if (!o.geometry) return;
+            if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); _bx.copy(o.boundingBox); }   // (all its instances)
+            else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _bx.copy(o.geometry.boundingBox); }
+            _bx.applyMatrix4(o.matrixWorld);
+            // (only what stands within the house's own place - its walls, roof and upper storeys, and the gold within - not the ulam, not the courts)
+            if (_bx.max.y > YRT + 0.6 && _bx.min.x < KE - 0.5 && _bx.min.x > YW - 6 && _bx.max.x < KE + 7 && _bx.min.z > -45 && _bx.max.z < 45) { o.visible = false; hidden.push(o); }
+          });
+        } else { for (const o of hidden) o.visible = true; hidden.length = 0; }
+      };
+      const sync = () => { const YR = ctx.shared.yatziaReading, rb = !!(YR && YR.mode === "rambam"); CTG.rashi.visible = on && !rb; CTG.rambam.visible = on && rb; clear(on); if (ctx.requestRender) ctx.requestRender(); };
       const YR = ctx.shared.yatziaReading;
       if (YR) { const set0 = YR.set.bind(YR); YR.set = (m) => { const r = set0(m); sync(); return r; }; }
       ctx.shared.features = ctx.shared.features || {};
