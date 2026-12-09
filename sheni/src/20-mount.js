@@ -143,7 +143,7 @@
     //  "piskei" - Piskei Tosafot (Middot 8) as written, "כותל מזרחי גבוה שש אמות" (so the Rashash read it): the whole wall 6, the gate a
     //    gatehouse 20 wide, 23 high (model choice, so that the gate does not hang in the air);
     //  "chok" - the Chok Natan's reading of the Piskei Tosafot: six amot over the gate, along the whole east - 26.
-    // Ezekiel's measures are NOT a source here (the user: Ezekiel is the Third Temple). Every piece is an occluder; the gate's trim, the
+    // מידות יחזקאל — מקור כאן רק דרך רש״י ורד״ק (יחזקאל מ, ה), שקושרים את הכותל הנמוך למידות ב, ד (EW_ONE_501). Every piece is an occluder; the gate's trim, the
     // emblem, the foundation and the pilasters follow the active reading's gate piece (userData.fadeWith, switched in set()).
     //  "shemaya" (1.9.1, the user: "ר' שמעיה צייר") - Rabbenu Shemaya: the low wall is the chel's eastern wall, about ten amot (drawn on
     //    the women's court's east wall line - 30-courts.js, ctx2.shared.eznEastWall); the Mount's wall stays high, 27.
@@ -174,16 +174,14 @@
     ctx2.layers.ewPiskei = ewG.piskei;
     ctx2.layers.ewChok = ewG.chok;
     ctx2.layers.ewShemaya = ewG.shemaya;
-    // EW_EZEKIEL_B2 (fix-b2, 22.11.2026 - the user's decision 72 (ד)): the six amot again, as a reading of its own in the name of Ezekiel (40:5,
-    // 14:1058: "והנה חומה מחוץ לבית סביב סביב וביד האיש קנה המדה שש אמות באמה וטפח... וקומה קנה אחד") - drawn as the Piskei Tosafot's
-    // (the wall six amot high, the gate a gatehouse); two layers that only tell the labels which of the two is meant
-    const ewPL = new Group(), ewEL = new Group(); ewEL.visible = false;
-    ctx2.layers.ewPiskeiL = ewPL; ctx2.layers.ewEzekielL = ewEL;
+    // EW_ONE_501 (9.12.2026, יוני: "יחזקאל ותוס' הם אותה שיטה לאחד"): השיטה ״בשם יחזקאל״ (EW_EZEKIEL_B2, 22.11.2026) אוחדה
+    // עם שיטת פסקי התוספות. המקור: רש״י ביחזקאל מ, ה (3684:2027): "וזהו היא קומה חיצונה, שהיא סביב הר הבית, והיא היתה נמוכה,
+    // כמו ששנינו (מדות ב:ד)"; ורד״ק שם (3531:3109): "ועולי גולה עשו הבנין כדמות שראוהו בבנין יחזקאל העתיד בקצת הדברים".
+    // שיטה אחת ותווית אחת. שתי שכבות התוויות הוסרו.
     ctx2.labels.push(
       { text: "הכותל שעל גבי שער שושן נמוך — הרמב״ם", x: CO.harE + 6, y: 31, z: 22, size: 2.2, layer: "ewRambam" },
       { text: "כל כותל המזרח מעט יותר מעשרים — תפארת ישראל", x: CO.harE + 6, y: 27, z: 40, size: 2.2, layer: "ewTiferet" },
-      { text: "כותל מזרחי גבוה שש אמות — פסקי תוספות", x: CO.harE + 6, y: 10, z: 40, size: 2.2, layers: ["ewPiskei", "ewPiskeiL"] },
-      { text: "חומה — קנה אחד, שש אמות (יחזקאל מ, ה) — בשם יחזקאל", x: CO.harE + 6, y: 10, z: 40, size: 2.2, layers: ["ewPiskei", "ewEzekielL"] },
+      { text: "כותל מזרחי גבוה שש אמות — פסקי תוספות ויחזקאל", x: CO.harE + 6, y: 10, z: 40, size: 2.2, layer: "ewPiskei" },
       { text: "שש אמות מעל השער — פסקי תוספות לחק נתן", x: CO.harE + 6, y: 30, z: 40, size: 2.2, layer: "ewChok" }
     );
     const wallW = H2.wall(g, {
@@ -280,10 +278,9 @@
       ctx2.shared.eastWall = {
         mode: "rambam",
         set(m) {
-          this.mode = ["tiferet", "piskei", "chok", "shemaya", "ezekiel"].includes(m) ? m : "rambam";
-          const dm = this.mode === "ezekiel" ? "piskei" : this.mode;   // EW_EZEKIEL_B2: drawn as the Piskei Tosafot's
+          this.mode = ["tiferet", "piskei", "chok", "shemaya"].includes(m) ? m : "rambam";
+          const dm = this.mode;   // EW_ONE_501: שיטת יחזקאל היא שיטת פסקי התוספות
           for (const k of Object.keys(ewG)) ewG[k].visible = k === dm;
-          ewPL.visible = this.mode === "piskei"; ewEL.visible = this.mode === "ezekiel";
           for (const o of followers) o.userData.fadeWith = ewGate[dm];
           if (pilE) pilE.visible = dm !== "piskei";
           if (typeof ctx2.shared.eznEastWall === "function") ctx2.shared.eznEastWall(this.mode === "shemaya");
