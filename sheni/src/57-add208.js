@@ -3690,8 +3690,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // PARAH_488: its legs set by hand (oxPose is the bikkurim way's): each upper bone swung by sw[i] (radians, forward +), the lower after it;
       // the hooves where they come down
       SH.oxLegs = (o, sw, bend) => { for (let i = 0; i < 4; i++) { const L = o.legs[i], a = (sw && sw[i]) || 0, b2 = a + ((bend && bend[i]) || 0) * (L.hy > 1.8 ? 1 : -1);
-        L.up.position.copy(L.hip); L.up.rotation.set(a, 0, 0); const K = L.hip.clone().add(new Vector3(0, -L.a * Math.cos(a), L.a * Math.sin(a)));
-        L.kn.position.copy(K); L.lo.position.copy(K); L.lo.rotation.set(b2, 0, 0); const F = K.clone().add(new Vector3(0, -L.b * Math.cos(b2), L.b * Math.sin(b2)));
+        // LEGS_501 (יוני, 9.12.2026: ״הרגליים של הפרה מנותקות מהפרה, זה קורה בכל ההליכה״): העצם נוטה אל הברך ואל הפרסה שחושבו -
+        // סיבוב של a סביב x מטה את (0, -1, 0) אל (0, -cos a, -sin a), ולכן הסיבוב הוא -a. עד עכשיו העצמות נטו לצד אחד, והברכיים
+        // והפרסות עמדו בצד השני
+        L.up.position.copy(L.hip); L.up.rotation.set(-a, 0, 0); const K = L.hip.clone().add(new Vector3(0, -L.a * Math.cos(a), L.a * Math.sin(a)));
+        L.kn.position.copy(K); L.lo.position.copy(K); L.lo.rotation.set(-b2, 0, 0); const F = K.clone().add(new Vector3(0, -L.b * Math.cos(b2), L.b * Math.sin(b2)));
         L.hf.position.set(F.x, F.y - OXG.HOOF, F.z); L.hf.rotation.set(0, 0, 0); } };
       // ---- its way: A - up the ramp before them (straight, x -0.4; two and a half seconds before them), in through the gate, hidden at z 329;
       // C - from then, one smooth way from the women's court's gate to its place, through the middle of the duchan's opening (the Levites
@@ -3713,8 +3716,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         { const { ex, rf } = BKW.geo(), { xT, xf, zi } = rf, zo = zi + 1.7;   // RAMP_RAIL_440: was zi + 2.3 - the ox's flank (its box from the lane -0.3 to +1.0) ran through the outer rail (z zi+2.88) on the whole ramp; now its box ends 0.16 short of it   // BIKKURIM_WAY_420: the outer lane, before him
           const W = ex > xf;   // DALK_TYT_440: the Delek east of the ramp's foot - west along the chel, past the foot, round and up
           const E = ex > 32;   // GATES_APART_440: the way over the mount by where the opening is (as the bringer's, mountP), the way in the chel by the ramp's foot (W)
-          return (this._p = OM.concat(E ? [[-4.0, 280], [-6.4, 268], [6.6, 230], [20.6, 180], [25.1, 140], [26.1, 108], [29.2, 102], [ex - 1.4, 101]] : [[-4.4, 280], [ex - 1.4, 106]], [[ex - 1.4, 98], [ex - 1.4, 88], [ex - 1.4, 83], [ex - 0.6, 80.2]],
-            W ? [[ex - 2, 79.3], [xf - 1.5, 79.3], [xf - 3.2, 78.9], [xf - 4.2, 77.8], [xf - 3.6, 76.7], [xf - 2, zo]] : [[ex + 2, 79.3], [xf - 3, 79.3], [xf - 1.6, 78.8], [xf - 0.9, 78], [xf - 0.2, zo + 0.3], [xf + 1.5, zo]],
+          // OX_SOREG_501 (יוני, 9.12.2026: ״השור חותך את הסורג״, ״הוא עובר את הגדר״): בפתח הסורג השור הולך באמצע הפתח (היה 1.4 אמה ממערב
+          // לאמצעו - צלעו בעמוד שבשפת הפתח), ופונה רק כשאחוריו בתוך החיל, ובחיל בנתיב z 78.65 (היה 79.3 - חצי אמה מן הסורג, ועמודיו בולטים ממנו 0.28)
+          return (this._p = OM.concat(E ? [[-4.0, 280], [-6.4, 268], [6.6, 230], [20.6, 180], [25.1, 140], [26.1, 108], [29.2, 102], [ex - 0.2, 101]] : [[-4.4, 280], [ex - 0.2, 106]], [[ex - 0.2, 98], [ex - 0.2, 88], [ex - 0.2, 83], [ex - 0.3, 79.4]],
+            W ? [[ex - 1.6, 78.7], [ex - 3.5, 78.65], [xf - 1.5, 78.65], [xf - 2.9, 78.4], [xf - 3.9, 77.6], [xf - 3.6, 76.7], [xf - 2, zo]] : [[ex + 1.6, 78.7], [ex + 3.5, 78.65], [xf - 3, 78.65], [xf - 1.6, 78.3], [xf - 0.9, 77.8], [xf - 0.2, zo + 0.3], [xf + 1.5, zo]],
             [[xT, zo], [xT + 2, zo - 0.7], [g - 1.5, 73.5]], oxTail(g, false))); }   // SOUTH_SMALL_430: the new tail
         return (this._p = [[g - 0.6, 98], [g - 0.6, 88], [g - 0.5, 83], [g + 0.2, 80.6], [g + 3, 79.1], [g + 8, 79], [xb - 10, 79], [xb - 3, 78.9], [xb, 79], [xb + 1.3, 78.4], [xb + 1.9, 77.1], [xb + 1.3, 75.8], [xb, 75.2], [xb - 10, 75.2], [g + 5, 75.2], [g + 1.4, 74.6], [g + 0.4, 73], [g - 0.2, 70], [g, 66], [g + 4, 59.5], [g + 14, 57], [(g + 14 + xe) / 2, 57], [xe, 55.5]]);
       } };
@@ -3808,7 +3813,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         return (OXC.tab = { curve, L, n, ds, X, Z, V, Tm, PA, PC, PH, AMP, STRd, vAt, tA, top15 });
       };
       const fnc2 = (f) => typeof f === "function";
-      const _ox = { q: new Quaternion(), q2: new Quaternion(), v: new Vector3(), v2: new Vector3(), m: new Matrix4(), Y: new Vector3(0, 1, 0), D: new Vector3(0, -1, 0) };
+      const _ox = { q: new Quaternion(), q2: new Quaternion(), v: new Vector3(), v2: new Vector3(), t3: new Vector3(), m: new Matrix4(), Y: new Vector3(0, 1, 0), D: new Vector3(0, -1, 0) };
       // the ox's state at t: its way (A, C or hidden), how far along it (s), how fast; each way's point and heading at s
       const oxWay = (tb, w) => w === "A" ? { P: tb.PA, pt: (s0) => [OXA.x, OXA.zs - s0], yaw: () => Math.PI }
         : { P: tb.PC, pt: (s0) => { const f = s0 / tb.ds, i = Math.max(0, Math.min(tb.n - 1, Math.floor(f))), u = f - i; return [tb.X[i] + (tb.X[i + 1] - tb.X[i]) * u, tb.Z[i] + (tb.Z[i + 1] - tb.Z[i]) * u]; },   // (beyond its ends - straight on)
@@ -3864,40 +3869,50 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const At = (tt) => tb.STRd[Math.min(tb.STRd.length - 1, Math.max(0, Math.floor(tt * 120)))] || 0;
         const dlOf = (u0) => u0 < OXG.DUTY ? 0.5 - u0 / OXG.DUTY : -0.5 + sm2((u0 - OXG.DUTY) / (1 - OXG.DUTY));
         const at3 = (L, ph3, end) => { const tl = phInv(tb, ph3), S3 = oxS(tl); if (S3.w !== S2.w) return null; const th3 = Math.atan2(Pr.gS(S3.s + 1.0) - Pr.gS(S3.s - 1.15), 2.15), raw = S3.s + L.z * Math.cos(th3) - L.hy * Math.sin(th3) + (end ? -0.5 : 0.5) * At(tl); return { raw, at: raw + Pr.off(raw) }; };
+        // LEGS_501: רגל עומדת שאינה מגיעה אל הרצפה (בראש מדרגות, כשהרצפה יורדת) - הגוף יורד כדי חסרונה, עד שליש אמה, והרגליים
+        // מחושבות שוב; עד עכשיו הפרסה נשארה עד חצי אמה באוויר
+        const legsPass = () => {
         OXLEG.forEach((LG, i) => {
-          const L = o.legs[i], Ph = ph + LG[6], c = Math.floor(Ph), u0 = Ph - c, Lz = L.z * cT - L.hy * sT, raw = S2.s + Lz + dlOf(u0) * A0, own = { raw, at: raw + Pr.off(raw) };
-          const l0 = at3(L, c - LG[6], false) || own;
-          let sh, gy, lift = 0;
-          if (stand || u0 < OXG.DUTY) { sh = raw + (l0.at - l0.raw); for (const e of Pr.edges) if (Math.abs(e - l0.at) < 2) { const sd = l0.at >= e ? 1 : -1; if (sd * (sh - e) < 0.12) sh = e + sd * 0.12; } gy = Pr.hAtS(sh); }   // (it does not slide over a step's edge)
-          else {
-            const u = (u0 - OXG.DUTY) / (1 - OXG.DUTY), e = sm2(u), k0 = at3(L, c + OXG.DUTY - LG[6], true) || own, l1 = at3(L, c + 1 - LG[6], false) || own;
-            sh = raw + (l0.at - l0.raw) * (1 - e) + (l1.at - l1.raw) * e;
-            const a0 = k0.raw + (l0.at - l0.raw), h0 = Pr.hAtS(a0), h1 = Pr.hAtS(l1.at), dh = h1 - h0, stp = Pr.edges.some((e) => (e - a0) * (e - l1.at) < 0);
-            // over a step's edge: up early or down late, lifted the more; on the flat or a smooth slope: along it
-            gy = stp ? h0 + dh * (dh > 0 ? sm2(Math.min(1, u * 1.7)) : sm2(Math.max(0, (u - 0.4) / 0.6))) : Pr.hAtS(sh);
-            lift = (OXG.LIFT * Math.min(1, A0 / 0.8) + (stp ? 0.25 * Math.abs(dh) : 0)) * Math.sin(Math.PI * u) * (stp ? 1 : Math.min(1, A0 / 0.3));
-          }
-          let [px, pz] = ptS(sh), yw = W2.yaw(sh), wx = px + Math.cos(yw) * L.x, wz = pz - Math.sin(yw) * L.x;
-          // where the leg cannot reach (the step's end on a change of slope), the hoof is drawn in toward under the hip along the floor
-          const reach = (x, y, z) => o.P.worldToLocal(_ox.v.set(x, y + OXG.HOOF, z)).distanceTo(L.hip) <= L.a + L.b - 0.002;
-          if (!reach(wx, gy + lift, wz)) {
-            const s1 = S2.s + Lz; let lo = 0, hi = 1;
-            for (let it = 0; it < 7; it++) { const m = (lo + hi) / 2, s3 = sh + (s1 - sh) * m, [qx, qz] = ptS(s3), y3 = Pr.hAtS(s3 + Pr.off(s3)); if (reach(qx + Math.cos(yw) * L.x, y3 + lift, qz - Math.sin(yw) * L.x)) hi = m; else lo = m; }
-            sh = sh + (s1 - sh) * hi; sh += Pr.off(sh); [px, pz] = ptS(sh); wx = px + Math.cos(yw) * L.x; wz = pz - Math.sin(yw) * L.x; if (lift < 0.01 || !Pr.edges.length) gy = Pr.hAtS(sh);
-          }
-          L.gy = gy; L.lift = lift; L.foot.set(wx, gy + lift, wz); L.sh = sh;
-          // two bones from the hip to the fetlock over the hoof, the knee forward (the fore) or back (the hind's hock)
-          const T3 = o.P.worldToLocal(_ox.v.set(wx, gy + lift + OXG.HOOF, wz)), d3 = _ox.v2.subVectors(T3, L.hip), D0 = d3.length() || 1e-6;
-          d3.multiplyScalar(1 / D0);
-          const Dc = Math.min(D0, L.a + L.b - 1e-4), ca = clamp2((L.a * L.a + Dc * Dc - L.b * L.b) / (2 * L.a * Dc), -1, 1), pole = new Vector3(0, 0.5, LG[5]).addScaledVector(d3, -(0.5 * d3.y + LG[5] * d3.z)).normalize();   // (bent much, the knee comes up - not down onto the step)
-          L.K.copy(L.hip).addScaledVector(d3, L.a * ca).addScaledVector(pole, L.a * Math.sqrt(Math.max(0, 1 - ca * ca)));
-          L.F.copy(L.hip).addScaledVector(d3, Dc); L.short = D0 - Dc;
-          L.up.position.copy(L.hip); L.up.quaternion.setFromUnitVectors(_ox.D, _ox.v.subVectors(L.K, L.hip).normalize());
-          L.kn.position.copy(L.K);
-          L.lo.position.copy(L.K); L.lo.quaternion.setFromUnitVectors(_ox.D, _ox.v.subVectors(L.F, L.K).normalize());
-          L.hf.quaternion.copy(qInv).multiply(_ox.q2.setFromAxisAngle(_ox.Y, yw));
-          L.hf.position.copy(o.P.worldToLocal(_ox.v.set(wx, gy + lift, wz)));
-        });
+            const L = o.legs[i], Ph = ph + LG[6], c = Math.floor(Ph), u0 = Ph - c, Lz = L.z * cT - L.hy * sT, raw = S2.s + Lz + dlOf(u0) * A0, own = { raw, at: raw + Pr.off(raw) };
+            const l0 = at3(L, c - LG[6], false) || own;
+            let sh, gy, lift = 0;
+            if (stand || u0 < OXG.DUTY) { sh = raw + (l0.at - l0.raw); for (const e of Pr.edges) if (Math.abs(e - l0.at) < 2) { const sd = l0.at >= e ? 1 : -1; if (sd * (sh - e) < 0.12) sh = e + sd * 0.12; } gy = Pr.hAtS(sh); }   // (it does not slide over a step's edge)
+            else {
+              const u = (u0 - OXG.DUTY) / (1 - OXG.DUTY), e = sm2(u), k0 = at3(L, c + OXG.DUTY - LG[6], true) || own, l1 = at3(L, c + 1 - LG[6], false) || own;
+              sh = raw + (l0.at - l0.raw) * (1 - e) + (l1.at - l1.raw) * e;
+              const a0 = k0.raw + (l0.at - l0.raw), h0 = Pr.hAtS(a0), h1 = Pr.hAtS(l1.at), dh = h1 - h0, stp = Pr.edges.some((e) => (e - a0) * (e - l1.at) < 0);
+              // over a step's edge: up early or down late, lifted the more; on the flat or a smooth slope: along it
+              gy = stp ? h0 + dh * (dh > 0 ? sm2(Math.min(1, u * 1.7)) : sm2(Math.max(0, (u - 0.4) / 0.6))) : Pr.hAtS(sh);
+              lift = (OXG.LIFT * Math.min(1, A0 / 0.8) + (stp ? 0.25 * Math.abs(dh) : 0)) * Math.sin(Math.PI * u) * (stp ? 1 : Math.min(1, A0 / 0.3));
+            }
+            let [px, pz] = ptS(sh), yw = W2.yaw(sh), wx = px + Math.cos(yw) * L.x, wz = pz - Math.sin(yw) * L.x;
+            // where the leg cannot reach (the step's end on a change of slope), the hoof is drawn in toward under the hip along the floor
+            const reach = (x, y, z) => o.P.worldToLocal(_ox.v.set(x, y + OXG.HOOF, z)).distanceTo(L.hip) <= L.a + L.b - 0.002;
+            if (!reach(wx, gy + lift, wz)) {
+              const s1 = S2.s + Lz; let lo = 0, hi = 1;
+              for (let it = 0; it < 7; it++) { const m = (lo + hi) / 2, s3 = sh + (s1 - sh) * m, [qx, qz] = ptS(s3), y3 = Pr.hAtS(s3 + Pr.off(s3)); if (reach(qx + Math.cos(yw) * L.x, y3 + lift, qz - Math.sin(yw) * L.x)) hi = m; else lo = m; }
+              sh = sh + (s1 - sh) * hi; sh += Pr.off(sh); [px, pz] = ptS(sh); wx = px + Math.cos(yw) * L.x; wz = pz - Math.sin(yw) * L.x; if (lift < 0.01 || !Pr.edges.length) gy = Pr.hAtS(sh);
+            }
+            L.gy = gy; L.lift = lift; L.foot.set(wx, gy + lift, wz); L.sh = sh;
+            // two bones from the hip to the fetlock over the hoof, the knee forward (the fore) or back (the hind's hock)
+            const T3 = _ox.t3.copy(o.P.worldToLocal(_ox.v.set(wx, gy + lift + OXG.HOOF, wz))), d3 = _ox.v2.subVectors(T3, L.hip), D0 = d3.length() || 1e-6;
+            d3.multiplyScalar(1 / D0);
+            const Dc = Math.min(D0, L.a + L.b - 1e-4), ca = clamp2((L.a * L.a + Dc * Dc - L.b * L.b) / (2 * L.a * Dc), -1, 1), pole = new Vector3(0, 0.5, LG[5]).addScaledVector(d3, -(0.5 * d3.y + LG[5] * d3.z)).normalize();   // (bent much, the knee comes up - not down onto the step)
+            L.K.copy(L.hip).addScaledVector(d3, L.a * ca).addScaledVector(pole, L.a * Math.sqrt(Math.max(0, 1 - ca * ca)));
+            L.F.copy(L.hip).addScaledVector(d3, Dc); L.short = D0 - Dc;
+            L.up.position.copy(L.hip); L.up.quaternion.setFromUnitVectors(_ox.D, _ox.v.subVectors(L.K, L.hip).normalize());
+            L.kn.position.copy(L.K);
+            L.lo.position.copy(L.K); L.lo.quaternion.setFromUnitVectors(_ox.D, _ox.v.subVectors(L.F, L.K).normalize());
+            L.hf.quaternion.copy(qInv).multiply(_ox.q2.setFromAxisAngle(_ox.Y, yw));
+            // LEGS_501 (יוני: ״רגליים מנותקות זה גם בהדגמה של הביכורים״): פרסה שהרגל אינה מגיעה אליה - בקצה הרגל, ולא במקום שאליו כוונה.
+            // עד עכשיו העצם נעצר באורכו, והפרסה צוירה במקומה שעל הרצפה - מנותקת מן הרגל
+            L.hf.position.copy(o.P.worldToLocal(_ox.v.set(wx, gy + lift, wz))).sub(T3).add(L.F);
+          });
+          let ms = 0; for (const L of o.legs) if (L.lift < 0.01) ms = Math.max(ms, L.short || 0);
+          return ms;
+        };
+        const msh = legsPass();
+        if (msh > 0.03) { o.G.position.y -= Math.min(msh, 0.35); o.G.updateMatrixWorld(true); legsPass(); }
       };
       // OX_K end
       // ===== HANDS_K (fix-k, 23.11.2026 - the user via the coordinator: "ידי הכהן מתחת ידי הבעלים, ושניהם מתחת לסל"; Bikkurim 3:6, 50:31:
@@ -4155,7 +4170,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           return B;
         };
         const bringer = KF ? kFig("worker", 0x7a5a2e, 3, "bikkurimBringer") : fig("worker", 0x7a5a2e, 1.4, "bikkurimBringer", 1);   // HANDS_K: the kit's figure, his arms moving
-        const myBasket = basket(true); BG.add(myBasket);
+        // BASKET_WARP_501 (יוני, 9.12.2026: ״מפה ועד הכניסה הסל לא נמצא בידים שלו - בורח״): מקום הסל נקבע מן המקום המוצג של הדמויות
+        // (matrixWorld, שכבר מוזז ב־WARP), ועד עכשיו הוזז הסל שוב כיחידה של ההזזה - שתיים וחצי אמות דרומה, מן ההר ועד הכניסה לעזרה
+        const myBasket = basket(true); myBasket.userData.noWarp = true; BG.add(myBasket);
         // BIK_KIT_488 (the user, 8.12.2026 13:40, a picture: "למה האנשים פה לא נכנסו לקוד הלבוש והמראה של כל המודל?"): the companions, the
         // piper, the officers and the craftsmen - the kit's figures too (the robe, the face, the hands, the kippah), as the bringer; until now
         // the crowd's plain figures. A companion's right hand up to the basket on his shoulder; the piper's two hands on the pipe
@@ -4172,6 +4189,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // its horns overlaid with gold and a wreath of olive on its head; it goes before them up the ramp, to the gate. Its form - a model choice.
         // OX_K: built again (oxBuild, above)
         const ox = oxBuild();
+        // OX_NOWARP_501 (יוני: ״השור חותך את הסורג״, ״רגליים מנותקות זה גם בהדגמה של הביכורים״): השור מצויר במקום המוצג (OX_WARP_488 -
+        // ptS), ולכן אינו יחידה של ההזזה. עד עכשיו ההזזה (58-warp.js) הוסיפה לגופו עוד שתיים וחצי אמות דרומה, מן ההר ועד הכניסה לעזרה:
+        // הגוף בתוך הסורג, והפרסות - שמקומן נקבע בעולם - נשארו במקומן, רחוק מן הרגליים. מסומן לפני שההזזה ממיינת אותו (בפריים הבא)
+        ox.G.traverse((q) => { q.userData.noWarp = true; });
         // the Levites on the duchan (Arachin 2:3 and the Mishnah's "ודברו הלוים בשיר"), their faces to the people (east)
         const lev = new Group(); BG.add(lev); lev.visible = false;
         { const yD = groundAt(86.3, 6, 20, 15.5), LZ = [-10.8, -8.4, -6, -3.6, 3.6, 6, 8.4, 10.8];
@@ -4576,7 +4597,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const wk = () => (SH.demoStops || []).find((q2) => q2.id === "walk");
       (SH.demoStops || (SH.demoStops = [])).push({ id: "bikkurimDemo", running: () => BK.run, stop, pause: () => { const w = wk(); if (w) w.pause(); }, resume: () => { const w = wk(); if (w) w.resume(); }, paused: () => { const w = wk(); return !!(w && w.paused()); }, restart: () => { stop(); start(); } });
       // CHIP_KEEPS_DEMO_T: setReading while it runs - on from the same second, at most from the reading (until now: from the start)
-      SH.bikkurim = { start, stop, at: (t) => { build(); T = mkT(BK.reading); prime(); BK.pre = t < 0 ? BIK_PRE : 0; BG.visible = true; apply(t); }, get T() { return T; }, from: (t) => startFrom(t),   // (from: the checks' way to run it from a moment)
+      SH.bikkurim = { start, stop, at: (t) => { build(); T = mkT(BK.reading); prime(); BK.pre = t < 0 ? BIK_PRE : 0; BG.visible = true; apply(t); }, get T() { return T; }, get D() { return D; }, from: (t) => startFrom(t),   // (D: הבדיקות - הדמויות, השור והסל)   // (from: the checks' way to run it from a moment)
         // BIK_PLUS_487 (378 ו): "העשירים מביאים בכוריהם בקלתות של כסף ושל זהב, והעניים... בסלי נצרים של ערבה קלופה" - the switch (sh104); while it runs, from the end's moment
         get wealth() { return BK.wealth; }, setWealth: (m) => { const w = m === "rich" ? "rich" : "poor"; if (w === BK.wealth) return w; BK.wealth = w; if (BK.run && BK.focus) { focus(BK.focus.part); } else if (BK.run) { const Wk = SH.walk, now = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0) - (BK.pre || 0); stop(); startFrom(Math.max(0, Math.min(now, T.epi - 1.5))); } return w; }, keys, get reading() { return BK.reading; }, get off() { return BK.run ? BK.off || 0 : 0; }, get _k() { return { D, T, OXW, SW, KH: KF ? kHold() : null, kHoldOf, LIP, wallR }; }, get wave() { return KW.way; }, setWave: (m) => { const was = KW.way, r = setWave(m); if (BK.run && BK.focus && was !== r) focus(BK.focus.part); return r; }, focus,   /* HANDS_K: for the checks */ setReading: (r) => { BK.reading = r === "rj" ? "rj" : "tk"; if (BK.run && BK.focus) { focus(BK.focus.part); } else if (BK.run) { const Wk = SH.walk, now = (Wk && typeof Wk.now === "function" ? Math.max(0, Wk.now()) : 0) + (BK.off || 0) - (BK.pre || 0); stop(); startFrom(Math.max(0, Math.min(now, T.read0))); } return BK.reading; }, get on() { return BK.run; } };
     }
