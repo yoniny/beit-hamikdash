@@ -3699,7 +3699,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // step's edge found to a hundredth (four halvings); between them a straight line (the ramp)
       // BIK_PLUS_487: from just before them at the ramp's foot (RPb.zf; until now from z 357.8 - the old ramp's foot, before the ramp was made
       // longer: far up it, out of sight as they set out), at their pace - at the gate of Chulda when they come to it (T.gate)
-      const OXA = (() => { const zf = typeof RPb.zf === "number" ? RPb.zf : 364.5, z0 = zf - 1.5, zh = 329; return { x: -0.4, z0, v: (z0 - zh) / 6.2, zh, zs: zf + 3 }; })();
+      const OXA = (() => { const zf = typeof RPb.zf === "number" ? RPb.zf : 364.5, z0 = zf - 2.5, zh = 329; return { x: -0.4, z0, v: (z0 - zh) / 6.2, zh, zs: zf + 3 }; })();   // OX_STAND_501: אמה אחת יותר במעלה הכבש (היה zf - 1.5) - בפתיחה רגליו האחוריות עמדו על שפת הכבש, ונפלו אל מחוץ לו
       // BIKKURIM_N9: the ox's way C - from the mount, through the soreg's opening (x -48), up the Bechorot gate's animal ramp (30-courts.js: its lower run z 78.6 from x -47 east to the turn
       // at x -20, the upper run z 75.6 back west, up to the landing at 13.5), over the landing and through the gate into the priests' court, east along the south
       // lane (z 57, the bringer's z 61.5) to where it stands - x 24, z 55.5 - south-west of the altar, between the gate and the ramp of the altar. Until now: from the women's court through Nikanor's gate
@@ -3831,11 +3831,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // OX_WARP_488: drawn where its point is SHOWN (WARP.h) - the ox is not one of the warp's units (it stood at the house's numbers,
         // beside the moved ramp); its floor is the shown one too (oxGround)
         const W2 = oxWay(tb, S2.w), Pr = W2.P, ptS = (s0) => { const q = W2.pt(s0); return typeof WARP !== "undefined" && WARP.h ? WARP.h(q[0], q[1]) : q; }, [cx, cz] = ptS(S2.s), yaw = W2.yaw(S2.s);
-        const ti = Math.min(tb.PH.length - 1, Math.max(0, Math.floor(t * 120))), ph = tb.PH[ti] || 0, k = tb.AMP[ti] || 0;
+        // OX_STAND_501 (יוני: ״בפתיחת הבאת הביכורים השור עומד על הכבש מקופל, ורגליו האחוריות באוויר״): בפתיחה (t < 0) השור עומד במקומו -
+        // רגליו ישרות, כל פרסה תחת הירך שלה ועל הרצפה. עד עכשיו עמד כל הפתיחה קפוא באמצע צעד
+        const stand = t < 0, ti = Math.min(tb.PH.length - 1, Math.max(0, Math.floor(t * 120))), ph = stand ? 0 : tb.PH[ti] || 0, k = stand ? 0 : tb.AMP[ti] || 0;
         // the body: on the floor averaged under its fore and hind hooves, pitched with it, and as much lower as the slope asks (its legs stay
         // upright: on a slope the hips stand higher over the floor by 1/cos - so the body comes down by that, and by half the step's rise and
         // a little for the steps' noses, so the hind hoof reaches back down the slope); each hoof's place under its hip
-        const gF = Pr.gS(S2.s + 1.0), gH = Pr.gS(S2.s - 1.15), th = Math.atan2(gF - gH, 2.15), cT = Math.cos(th), sT = Math.sin(th), A0 = tb.STRd[Math.min(tb.STRd.length - 1, Math.max(0, Math.floor(t * 120)))] || 0;
+        const gF = Pr.gS(S2.s + 1.0), gH = Pr.gS(S2.s - 1.15), th = Math.atan2(gF - gH, 2.15), cT = Math.cos(th), sT = Math.sin(th), A0 = stand ? 0 : tb.STRd[Math.min(tb.STRd.length - 1, Math.max(0, Math.floor(t * 120)))] || 0;
         const sl3 = (d2) => Math.atan(Math.abs(Pr.gS(S2.s + d2 + 0.3) - Pr.gS(S2.s + d2 - 0.3)) / 0.6), thd = Math.max(Math.abs(th), Math.min(0.75, Math.max(sl3(-1.15), sl3(1.0))) * Math.min(1, Math.abs(th) / 0.35)), cD = Math.cos(thd), sD = Math.sin(thd);   // OX_LOOK_488: the hooves' own slope only as the body pitches - on the flat before a flight it crouched by an amah
         // SOUTH_SMALL_430: a step's face (the court gates' steps, an amah high) read as a slope of 59 degrees and sank the body by an amah and more - its rump
         // and its tail under the floor at the Bechorot gate's threshold; no more than a stair's 43 here
@@ -3866,7 +3868,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           const L = o.legs[i], Ph = ph + LG[6], c = Math.floor(Ph), u0 = Ph - c, Lz = L.z * cT - L.hy * sT, raw = S2.s + Lz + dlOf(u0) * A0, own = { raw, at: raw + Pr.off(raw) };
           const l0 = at3(L, c - LG[6], false) || own;
           let sh, gy, lift = 0;
-          if (u0 < OXG.DUTY) { sh = raw + (l0.at - l0.raw); for (const e of Pr.edges) if (Math.abs(e - l0.at) < 2) { const sd = l0.at >= e ? 1 : -1; if (sd * (sh - e) < 0.12) sh = e + sd * 0.12; } gy = Pr.hAtS(sh); }   // (it does not slide over a step's edge)
+          if (stand || u0 < OXG.DUTY) { sh = raw + (l0.at - l0.raw); for (const e of Pr.edges) if (Math.abs(e - l0.at) < 2) { const sd = l0.at >= e ? 1 : -1; if (sd * (sh - e) < 0.12) sh = e + sd * 0.12; } gy = Pr.hAtS(sh); }   // (it does not slide over a step's edge)
           else {
             const u = (u0 - OXG.DUTY) / (1 - OXG.DUTY), e = sm2(u), k0 = at3(L, c + OXG.DUTY - LG[6], true) || own, l1 = at3(L, c + 1 - LG[6], false) || own;
             sh = raw + (l0.at - l0.raw) * (1 - e) + (l1.at - l1.raw) * e;

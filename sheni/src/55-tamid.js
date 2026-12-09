@@ -1927,7 +1927,7 @@
       W.lamb.st = { vis: false, x: 0, y: 0, z: 0, yaw: 0, pose: "stand", ph: 0 };
       for (const id in W.props) { const p = W.props[id]; if (!p.st) p.st = {}; Object.assign(p.st, { vis: false, fig: null, hand: "R", x: 0, y: 0, z: 0, ry: 0, rx: 0 }); }
       Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, smoke: 0,
-        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
+        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
@@ -2629,6 +2629,7 @@
       a.lambSet("pluck", 0, 1, 5.6, 9.4);
       a.tag("s1", "תולש את הצמר שבצוואר", 5.2, 9.8);
     };
+    const MZU = { dx: -0.725, dz: 0.621, dy: 1.26 };   // MIZRAK_UNDER_501: מקום המקבל ליד הצוואר (נמדד כך שפי המזרק יהיה תחת החתך)
     SC.dam = (a) => {
       const [rx, rz] = RING2;
       a.lamb(rx, rz - 0.9, 0, 0, "bound");
@@ -2636,7 +2637,10 @@
       // running into the mizrak; the receiver down on his knees by the neck, the mizrak under it (the kit has no knees: the figure lowered
       // as it is, its robe to the floor), until he rises and goes to the horn (his walk from 2.2, below)
       const th = [rx + W.lamb.thL.x, rz - 0.9 + W.lamb.thL.z];
-      a.at("s2", th[0] - 0.42, th[1] + 0.5, Math.PI * 0.82, 0, { y: floorAt(th[0], th[1]) - 0.85, pose: "hold" });
+      // MIZRAK_UNDER_501: המקבל נמוך יותר (היה 0.85 בתוך הרצפה), והמזרק נוטה אל הצוואר כל זמן הקבלה - פיו תחת החתך
+      a.at("s2", th[0] + MZU.dx, th[1] + MZU.dz, Math.PI * 0.82, 0, { y: floorAt(th[0], th[1]) - MZU.dy, pose: "hold" });
+      a.ramp("mzTilt", 0, 1, 0, 0.45);
+      a.ramp("mzTilt", 1, 0, 1.95, 2.2);
       a.pose("s1", "rub", 0, 1.2);
       a.lambSet("cut", 0, 1, 0.2, 0.9);
       a.lambSet("sep", 0, 1, 0.9, 1.6);
@@ -3736,6 +3740,13 @@
         _hX.set(0, -1, 0).applyQuaternion(A2.wr.quaternion).applyQuaternion(_hQE);
         const lh = Math.hypot(_hA.x, _hA.z), wf = clamp(1 - lh / 0.6, 0, 1);
         _hQ.setFromAxisAngle(_hUp, Math.atan2(_hA.x + _hX.x * wf, _hA.z + _hX.z * wf) - Math.atan2(_hD.x, _hD.z));
+        // MIZRAK_UNDER_501 (יוני: ״בעבודת הבוקר, בשלב הדם, המזרק מעט מעל החתך ולא ממש תחתיו״): בקבלת הדם המזרק נוטה סביב היד -
+        // הצד הרחוק למטה, והפה פונה אל הצוואר - כדי שיהיה תחת החתך. הצוואר של הטלה העקוד גבוה מן הרצפה פחות מגובה המזרק, ולכן
+        // מזרק זקוף אינו יכול לעמוד תחתיו. N.mzTilt בין 0 ל־1; הנטייה המלאה 55 מעלות (בחירת מודל)
+        if (p === W.props.mizrak && N.mzTilt > 0) {
+          _hY.copy(_hD).applyQuaternion(_hQ).setY(0);
+          if (_hY.lengthSq() > 1e-8) { _hY.normalize(); _hZ.crossVectors(_hUp, _hY).normalize(); _hQ.premultiply(QA.setFromAxisAngle(_hZ, N.mzTilt * 0.96)); }
+        }
         _hW.copy(_hD).applyQuaternion(_hQ).applyQuaternion(QB.copy(_hQE).invert());   // the handle's way in the elbow's frame
         A2.wr.quaternion.setFromUnitVectors(AX, _hW);
       } else {

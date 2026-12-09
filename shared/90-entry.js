@@ -2730,8 +2730,11 @@
           const el = document.getElementById(id);
           if (!el || el.style.display === "none") continue;
           if (el.dataset.mw0 == null) el.dataset.mw0 = el.style.maxWidth || "";
-          const left = free ? Math.round(free / 2) + "px" : "50%";
-          const mw = free ? "min(" + (el.dataset.mw0 || "760px") + ", " + Math.max(160, Math.round(free - 24)) + "px)" : el.dataset.mw0;
+          // CAP_MIDDLE_501 (יוני, 9.12.2026 14:28: ״את פס הכתובית תמרכז״): הכתובית באמצע החלון גם כשהלוח פתוח - ורוחבה עד שפת הלוח
+          // משני צדי האמצע. רק כשאין כך מקום ל־320 פיקסלים - באמצע החלק שמשמאל ללוח, כמו עד עכשיו
+          const half = free ? Math.round(2 * (free - W / 2) - 24) : 0, mid = !free || half >= 320;
+          const left = mid ? "50%" : Math.round(free / 2) + "px";
+          const mw = !free ? el.dataset.mw0 : "min(" + (el.dataset.mw0 || "760px") + ", " + (mid ? half : Math.max(160, Math.round(free - 24))) + "px)";
           if (el.style.left !== left) el.style.left = left;
           if (el.style.maxWidth !== mw) el.style.maxWidth = mw;
           // CAP_OVER_BAR_482 (seen in the pictures of 2.12.2026: since the new bottom bar, BAR_480, a demonstration's caption - 64 px
@@ -2945,7 +2948,10 @@
       lH = document.createElement("span");
       Object.assign(lH.style, { color: "#f4ead0", font: "600 clamp(0.6rem, 0.48rem + 0.45vw, 0.74rem)/1.2 var(--font-main, inherit)", textAlign: "center", whiteSpace: "nowrap", display: "none", padding: "0 0.3em" });
       row1.insertBefore(lH, row1.firstChild);
-      row2.appendChild(bBk); row2.appendChild(bFw); row2.appendChild(bSl); row2.appendChild(lR); row2.appendChild(bFa);
+      // SPEED_METER_501 (יוני, 9.12.2026 14:28: ״תוסיף מד מהירות (*1, 1.5 וכן הלאה) בפס ההדגמות (אחרי הפלוס)״): מד המהירות אחרי ה־+,
+      // וגלוי תמיד - גם בפס המצומצם שבסרגל העליון (עד עכשיו עמד בין − ל־+, והוסתר בפס המצומצם)
+      lR.title = "מהירות ההדגמה"; lR.setAttribute("aria-live", "polite");
+      row2.appendChild(bBk); row2.appendChild(bFw); row2.appendChild(bSl); row2.appendChild(bFa); row2.appendChild(lR);
       el.appendChild(row1); el.appendChild(row2);
       // DEMO_PROGRESS_487 (the user's 341: "פס התקדמות"): a thin line along the bar's foot - how much of the demonstration has gone (its walk:
       // ctx.shared.walk.frac); none for a demonstration with no walk
@@ -2988,7 +2994,7 @@
     // hidden, smaller signs) there; the free part at the right, between the buttons and the title; and last - one row just under the top
     // bar at its left, over the card - never at the foot of the picture
     const compact = (on) => {
-      if (lR) lR.style.display = on ? "none" : "";
+      if (lR) lR.style.minWidth = on ? "1.8em" : "2.2em";   // SPEED_METER_501: המד נשאר גלוי גם בפס המצומצם
       for (const b of el.querySelectorAll("button")) b.style.fontSize = on ? "0.85em" : "";
     };
     // DEMO_BAR_CARD_470: where the bar stands - "" (not shown), "dock" (in the top bar), "row" (in its row under it); a change places the card
