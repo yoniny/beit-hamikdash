@@ -1038,28 +1038,36 @@
     if (now - ent_pw.wallAt > 60) {
       ent_pw.wallAt = now;
       const ray = ent_pw.ray || (ent_pw.ray = new Raycaster()), o = ent_pw.o || (ent_pw.o = new Vector3()), u = ent_pw.u || (ent_pw.u = new Vector3());
-      ray.set(o.set(p.x, p.y - 1, p.z), u.set(dx, 0, dz)); ray.near = 0; ray.far = ent_pw.ahead + 0.7; ray.camera = camera;
+      // PILGRIM_UP_501: the ray a little under the eye (not an amah under it) - on a steep stair or ramp ahead its steps rose into the low
+      // ray, and he vanished all the way up; a wall or a pier still meets this ray
+      ray.set(o.set(p.x, p.y - 0.35, p.z), u.set(dx, 0, dz)); ray.near = 0; ray.far = ent_pw.ahead + 0.7; ray.camera = camera;
       let h = null; try { h = ent_intersect.first(ray, ent_solids("floor")); } catch (_) {}
       ent_pw.wallD = h ? h.distance : Infinity;
     }
     const ah = Math.min(ent_pw.ahead, ent_pw.wallD - 0.7);
     if (ah < 1.2) { g.visible = false; ent_pw.last = null; return; }
     const x = p.x + dx * ah, z = p.z + dz * ah;
+    // PILGRIM_SMOOTH_501 (״הקפיצות בהליכה״): the floor under him - the mean of three points along his way (half an amah behind, under him,
+    // half an amah ahead: a stair's steps read as its slope), and he follows it smoothly every frame (a time constant of a sixth of a
+    // second), not by half-steps every 60 ms; and no hop of his own as he walks - the sway only
     if (now - ent_pw.rayAt > 60 || !Number.isFinite(ent_pw.fy)) {
       ent_pw.rayAt = now;
-      const y = cam_floorY({ x, y: p.y + 0.5, z }, ent_solids("floor"));
-      if (Number.isFinite(y) && y > p.y - 12) ent_pw.fy = Number.isFinite(ent_pw.fy) ? ent_pw.fy + (y - ent_pw.fy) * 0.5 : y;
-      else if (!Number.isFinite(ent_pw.fy)) ent_pw.fy = p.y - 4.6;
+      let sum = 0, n = 0;
+      for (const f of [-0.5, 0, 0.5]) { const y = cam_floorY({ x: x + dx * f, y: p.y + 0.5, z: z + dz * f }, ent_solids("floor")); if (Number.isFinite(y) && y > p.y - 12) { sum += y; n++; } }
+      if (n) ent_pw.fyT = sum / n;
+      else if (!Number.isFinite(ent_pw.fyT)) ent_pw.fyT = p.y - 4.6;
     }
+    { const dt = Math.min(0.1, Math.max(0, (now - (ent_pw.tf || now)) / 1000)); ent_pw.tf = now;
+      ent_pw.fy = Number.isFinite(ent_pw.fy) ? ent_pw.fy + (ent_pw.fyT - ent_pw.fy) * (1 - Math.exp(-dt / 0.17)) : ent_pw.fyT; }
     const last = ent_pw.last || (ent_pw.last = [x, z]), moved = Math.hypot(x - last[0], z - last[1]);
     last[0] = x; last[1] = z; ent_pw.walked += moved;
-    g.position.set(x, ent_pw.fy + Math.abs(Math.sin(ent_pw.walked * 2.6)) * 0.03, z);
+    g.position.set(x, ent_pw.fy, z);
     g.rotation.y = Math.atan2(dx, dz);
     g.rotation.z = moved > 1e-4 ? Math.sin(ent_pw.walked * 2.6) * 0.035 : 0;
     g.visible = true;
   }
   function ent_pwSet(on, o) {
-    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.last = null;
+    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.last = null;
     if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
     if (!on && ent_pw.g) ent_pw.g.visible = false;
   }

@@ -2690,20 +2690,24 @@
       trkPiers(vg, holeW, pent ? INT_DEVIR_HOLE : 0).name = "devir-piers";   // 1.0.1-L (L.32): Rashi's reading - the lintel fills the band's hole
       const fixed = vg.children.slice();                             // 1.3.7: the wall's own pieces - all that is added after them goes up DOOR_UP (below)
       if (pent) {
+        // MIKRA_POST_501 (יוני, 9.12.2026 22:37–22:41, עם ציור ״מקרא מפורש״ ולשונו: ״חמשה צלעות היו לכל אחת משתי המזוזות... ולא
+        // היתה המזוזה מרובעת... אלא מחומשת״; ״לשנות כמקרא מפורש... אין דרך אחרת להסביר״): כל מזוזה - מרובעת, ופינתה שבין הצד שאל
+        // ההיכל לצד שאל הפתח קטומה באלכסון; הקטימה היא הצלע החמישית. מן ההיכל רואים שלוש: הצד שאל ההיכל, הקטימה והצד שאל הפתח. עד
+        // 5.0.0: מחומש שווה צלעות שקודקודו אל הפתח. המידות כמו קודם: מן קצה הכותל (|z| 4.54) עד שפת הפתח (|z| 3.0, רוחב הפתח 6),
+        // ובולטת 0.31 משני פני הכותל (x DX ± 0.81); הקטימה - 0.45 על כל צלע (מידתה - כציור, בקירוב)
+        const POST_HX = INT_PENT_R * Math.cos(Math.PI / 10), POST_CUT = 0.45;   // 0.809: half its depth (x); the cut's legs
+        const postPlan = (s) => {   // the plan (x, z) of the post on side s (-1 north, +1 south): wall side, devir side, opening side, the cut, heichal side
+          const zj = s * INT_DEVIR_HOLE / 2, zo = s * INT_DEVIR_CLEAR / 2;
+          return [[DX - POST_HX, zj], [DX - POST_HX, zo], [DX + POST_HX - POST_CUT, zo], [DX + POST_HX, zo + s * POST_CUT], [DX + POST_HX, zj]];
+        };
         const pentShape = (zJamb, s) => {
-          // s = -1: north post (jamb at z < 0, vertex toward +z); s = +1: south post. Shape coords (x, -z), see the rotation below.
-          const cz = zJamb - s * INT_PENT_APO;
           const sh = new Shape();
-          for (let k = 0; k < 5; k++) {
-            const th = (s < 0 ? -Math.PI / 2 : Math.PI / 2) + Math.PI / 5 + k * 2 * Math.PI / 5;
-            const px = DX + Math.cos(th) * INT_PENT_R, pz = cz + Math.sin(th) * INT_PENT_R;
-            if (k === 0) sh.moveTo(px, -pz); else sh.lineTo(px, -pz);
-          }
+          postPlan(s).forEach(([px, pz], k) => { if (k === 0) sh.moveTo(px, -pz); else sh.lineTo(px, -pz); });
           sh.closePath();
           return sh;
         };
-        // 1.0.1-L (L.32): the posts rise LINT_SEAT more, into the lintel, up to the line of its widest edges (their tops are hidden in it)
-        const LINT_SEAT = INT_PENT_R * (1 - Math.sin(Math.PI / 10));   // 0.588: from the lintel's lower vertex up to its widest edges
+        // the lintel sits on the posts (their tops at y 24 - its flat underside)
+        const LINT_SEAT = 0;
         for (const s of [-1, 1]) {
           const geo = new ExtrudeGeometry(pentShape(s * INT_DEVIR_HOLE / 2, s), { depth: INT_DEVIR_DOOR_H + LINT_SEAT, bevelEnabled: false });
           geo.rotateX(-Math.PI / 2);      // extrusion -> +y, shape y -> -z (so the shape's -z becomes world z)
@@ -2717,17 +2721,11 @@
         // מדבר לא במפתן ולא במשקוף") - he does not deny a lintel, the verse just does not speak of it; the lintel itself is in the verse for
         // Radak ("האיל הוא הסף העליון והמזוזות הם אשר מפה ומפה אשר הסף סמוך עליהם... שהיתה המזוזה חמש צלעות זו לפנים מזו וכן המזוזה
         // האחרת וכן האיל"), Ralbag ("שהאיל והוא הסף אשר על הפתח") and Malbim ("בין האיל ר"ל המשקוף ובין המזוזות"). MODEL CHOICE: a beam in
-        // the posts' material (gold over olive wood) whose section is the posts' pentagon (Radak: "וכן האיל"), turned like them - its side of
-        // 1 (the wall's thickness) against the wall above it, its vertex toward the opening (down): y 24 .. 25.54, across the whole hole
-        // (9.08, between the jambs) and resting on the posts; it stands 0.31 proud of both faces of the wall at its widest, as the posts do.
-        // The doorway's clear height stays 12 (the vertex at y 24); the parochet and the doors below it are unchanged.
+        // the posts' material whose section is the posts' (Radak: "וכן האיל"), turned like them - MIKRA_POST_501: its wall side up, its side
+        // toward the opening down (y 24, flat), its cut on the heichal side below; y 24 .. 25.54, across the whole hole (9.08, between the jambs)
         {
-          const ls = new Shape(), yc = F + INT_DEVIR_DOOR_H + INT_PENT_R;   // the pentagon's centre (x DX, y 24.85)
-          for (let k = 0; k < 5; k++) {
-            const th = -Math.PI / 2 + k * 2 * Math.PI / 5;               // k 0: the lower vertex; k 2, 3: the top side (against the wall)
-            const px = DX + Math.cos(th) * INT_PENT_R, py = yc + Math.sin(th) * INT_PENT_R;
-            if (k === 0) ls.moveTo(px, py); else ls.lineTo(px, py);
-          }
+          const ls = new Shape(), y0 = F + INT_DEVIR_DOOR_H, y1 = y0 + (INT_DEVIR_HOLE - INT_DEVIR_CLEAR) / 2;
+          [[DX - POST_HX, y1], [DX - POST_HX, y0], [DX + POST_HX - POST_CUT, y0], [DX + POST_HX, y0 + POST_CUT], [DX + POST_HX, y1]].forEach(([px, py], k) => { if (k === 0) ls.moveTo(px, py); else ls.lineTo(px, py); });
           ls.closePath();
           const lg = new ExtrudeGeometry(ls, { depth: INT_DEVIR_HOLE, bevelEnabled: false });
           lg.translate(0, 0, -INT_DEVIR_HOLE / 2);                      // along z, from jamb to jamb
@@ -2755,25 +2753,37 @@
           }
           // DEVIR_NUM_501 (יוני, 22:17 ו־22:32; תשובה 26): 1–5 על אמצע כל צלע של כל מזוזה, זה מעל זה - 1 הצלע שאל ההיכל (מולך), 2 שאל
           // הדביר (נגדך, צד הפרוכת), 3 ו־4 שני צדי החוד שאל אמצע הפתח (3 בצד הדביר, 4 בצד ההיכל), 5 הצלע שצמודה לקצה הכותל (נראית דרכו)
+          // MIKRA_POST_501: 1 אל ההיכל, 2 אל הדביר, 3 אל הפתח, 4 הקטימה, 5 צמודה לקצה הכותל (נראית דרכו) - כל מספר על אמצע צלעו, זה
+          // מעל זה, וכל צלע בצבע של המספר שלה
           for (const s of [-1, 1]) {
-            const cz = s * INT_DEVIR_HOLE / 2 - s * INT_PENT_APO, V = [];
-            for (let k = 0; k < 5; k++) { const th = (s < 0 ? -Math.PI / 2 : Math.PI / 2) + Math.PI / 5 + k * 2 * Math.PI / 5; V.push([DX + Math.cos(th) * INT_PENT_R, cz + Math.sin(th) * INT_PENT_R]); }
-            V.forEach((v, k) => {
-              const w = V[(k + 1) % 5], mx = (v[0] + w[0]) / 2, mz = (v[1] + w[1]) / 2, dx = mx - DX, dz = mz - cz, d = Math.hypot(dx, dz), nx = dx / d, nz = dz / d;
-              const wall = Math.abs(nx) < 0.1, nose = !wall && nz * -s > 0.5, n = wall ? 5 : nose ? (nx < 0 ? 3 : 4) : nx > 0 ? 1 : 2;
+            const V = postPlan(s);   // wall-devir corner, devir-opening, opening-cut, cut-heichal, heichal-wall
+            const sides = [[V[0], V[1], 2], [V[1], V[2], 3], [V[2], V[3], 4], [V[3], V[4], 1], [V[4], V[0], 5]];
+            for (const [v, w, n] of sides) {
+              const mx = (v[0] + w[0]) / 2, mz = (v[1] + w[1]) / 2, ex = w[0] - v[0], ez = w[1] - v[1], len = Math.hypot(ex, ez);
+              let nx = ez / len, nz = -ex / len; if ((mx - DX) * nx + (mz - s * (INT_DEVIR_HOLE + INT_DEVIR_CLEAR) / 4) * nz < 0) { nx = -nx; nz = -nz; }   // (outward)
+              const wall = n === 5;
               const sp = devNumSprite(n, DEV_COL[n]); sp.scale.set(0.66, 0.66, 1);
               sp.position.set(mx + nx * (wall ? -0.05 : 0.06), F + 3.6 + (n - 1) * 1.25, mz + nz * (wall ? -0.05 : 0.06)); eg.add(sp);
-              // the face itself tinted in its colour (a thin plane just off it; the side against the wall - seen through the wall, fainter)
-              const side = Math.hypot(w[0] - v[0], w[1] - v[1]), ph = INT_DEVIR_DOOR_H;
+              const ph = INT_DEVIR_DOOR_H;
               const pm = new MeshBasicMaterial({ color: DEV_COL[n], transparent: true, opacity: wall ? 0.3 : 0.6, depthWrite: false, depthTest: !wall, side: DoubleSide });
-              const pl = new Mesh(new PlaneGeometry(side * 0.96, ph * 0.98), pm);
+              const pl = new Mesh(new PlaneGeometry(len * 0.96, ph * 0.98), pm);
               pl.position.set(mx + nx * 0.012, F + ph / 2, mz + nz * 0.012); pl.rotation.y = Math.atan2(nx, nz);
               pl.renderOrder = 4; pl.userData.noPick = true; pl.raycast = int_noRaycast; eg.add(pl);
-            });
+            }
           }
           vg.add(eg);
           devEdgeGroups.push(eg);
-          ctx.shared.devirPentEdges = { on: false, set(v) { this.on = !!v; for (const q of devEdgeGroups) q.visible = !!v; } };
+          // MIKRA_POST_501: while the sides are lit, the parochet is see-through - it hangs on the heichal's face of the wall, and the posts'
+          // side to the opening and most of the cut stand behind it
+          const curtainSee = (v) => {
+            const seen = new Set();
+            for (const k in devParts) for (const c of devParts[k].curtain) for (const m of (Array.isArray(c.material) ? c.material : [c.material])) {
+              if (!m || seen.has(m)) continue; seen.add(m);
+              if (m.userData.op0 == null) m.userData.op0 = { t: m.transparent, o: m.opacity, d: m.depthWrite };
+              const o0 = m.userData.op0; m.transparent = v ? true : o0.t; m.opacity = v ? 0.28 : o0.o; m.depthWrite = v ? false : o0.d; m.needsUpdate = true;
+            }
+          };
+          ctx.shared.devirPentEdges = { on: false, set(v) { this.on = !!v; for (const q of devEdgeGroups) q.visible = !!v; try { curtainSee(!!v); } catch (_) {} if (ctx.requestRender) ctx.requestRender(); } };
         }
       } else {
         // square posts 1 x 1 (section: model choice), 0.1 proud of both faces; threshold 0.25 high (model choice; Rashi on 6:34 "חור המפתן"),
@@ -2813,7 +2823,7 @@
       // The pivot axis per reading (review H2-INT-GEO-3/4, model choice): "pent" - half a leaf thickness off the pentagon's west face, under
       // the wall's soffit (x -44.35, |z| 3.12), so the leaf hangs on its post; "five" - just west of the square post's corner and of the
       // threshold (x -44.66, |z| 3), so the open leaf clears both
-      const PIV_X = pent ? DX - 0.35 : DX - 0.66, PIV_Z = pent ? 3.12 : INT_DEVIR_CLEAR / 2;
+      const PIV_X = pent ? DX - 0.35 : DX - 0.66, PIV_Z = pent ? INT_DEVIR_CLEAR / 2 - 0.13 : INT_DEVIR_CLEAR / 2;   // (MIKRA_POST_501: the posts' face to the opening at |z| 3 - the pivot just off it)
       parts.pivZ = PIV_Z;
       for (const s of [-1, 1]) {
         const hinge = new Group();
