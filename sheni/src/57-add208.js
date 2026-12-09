@@ -2387,11 +2387,57 @@
         }
         // ---- Rabban Shimon ben Gamliel: in the middle; eight torches; the kidah (a group that tilts about his feet)
         {
+          // KIDAH_501 (יוני, 9.12.2026 - שאלה 9: ״בודאי״; 17:22: ״קידה היא הופכת את הגוף למעין U הפוכה״): הקידה כרש״י (סוכה נג.,
+          // 2163:2537-2539): ״שני גודליו - של שתי ידיו ונשען עליהן עד ששוחה ונושק את הרצפה״; ״קידה על אפים אין לו להשתטח להגיע לארץ
+          // גופו אלא פניו בלבד״; ״כשזוקף גופו מאליו ואינו נשען על ידיו בחזקה לדחוף גופו למעלה נמצא כל אונס זקיפתו על מתניו״. במודל:
+          // רגליו במקומן ונוטות מעט קדימה, הוא שוחה במתניו עד שפניו נוגעות ברצפה, הגב למעלה - כ־U הפוכה; שתי ידיו קפוצות על הרצפה
+          // תחת כתפיו, ונשען עליהן; וזוקף. לכן לדמות זרועות (shared/frag/arm-k.js, כמו ההולכים בערבה), וכיפוף במתניים (KD_BEND, להלן).
+          // עד כאן הדמות כולה נטתה מן הרגליים כמקל, ובתחתית כמעט שכבה על הרצפה, בלי ידיים
+          //@@include arm-k
           const G = new Group(), Tl = new Group(); DG.add(G); G.add(Tl);
-          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, name: "simchaRSBG" });
+          const AKr = tm_armK(SH.priestKit);
+          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: AKr ? 1.4 : 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, name: "simchaRSBG", arms: AKr ? false : undefined });   // (1.4 - the arms' measure, as the walkers in the aravah)
+          let arms = null;
+          if (AKr) {
+            const sm3 = new MeshStandardMaterial({ color: 0x24324e, vertexColors: true, roughness: 0.9 });
+            arms = { 1: AKr.arm(Tl, 1, sm3), "-1": AKr.arm(Tl, -1, sm3) };
+            for (const sd of [1, -1]) { const A = arms[sd]; A.S00 = A.S0.clone(); for (const o of [A.u, A.f, A.h]) o.userData.kdP = true; }   // (the arms: placed by setArm, not bent)
+          }
+          // KD_BEND: the bend, in the figure's own frame (its feet at 0, its face to +z, before the crowd's scale - KS): all of it leans
+          // forward from the feet by kdB, and above the waist (kdW; in a band of +-0.12, so that the robe folds round) it bends forward by
+          // kdA more. In the vertex shader of its own copies of the crowd's materials (each mesh's, the first time it is met - the near
+          // faces of FACE_E are made later), the former shader-change of a material (face.js hair) kept. The bend's angles: at its bottom
+          // the legs lean KB1 and the face (1.075 over the waist, 0.14 before the head's middle) touches the floor - KA1 solved for it
+          const KS = AKr ? 1.4 : 1.45, KW = 1.0, KB1 = 0.5, KU = { kdA: { value: 0 }, kdB: { value: 0 }, kdW: { value: KW } };
+          let KA1 = 0;
+          { let lo = Math.PI / 2, hi = Math.PI; const f = (ph) => Math.cos(KB1) * KW + 1.075 * Math.cos(ph) - 0.14 * Math.sin(ph);
+            for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } KA1 = (lo + hi) / 2 - KB1; }
+          const kdGLSL = "uniform float kdA;\nuniform float kdB;\nuniform float kdW;\nmat3 kdRx(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }\nfloat kdWt(float y) { return smoothstep(kdW - 0.12, kdW + 0.12, y); }\n";
+          const kdPatch = (root) => root.traverse((o) => {
+            if (!o.isMesh || o.userData.kdP) return;
+            o.userData.kdP = true;
+            const one = (m) => {
+              const m2 = m.clone(), prev = m.onBeforeCompile, key = typeof m.customProgramCacheKey === "function" ? m.customProgramCacheKey() : "";
+              m2.onBeforeCompile = (sh, rr) => {
+                if (typeof prev === "function") prev.call(m2, sh, rr);
+                Object.assign(sh.uniforms, KU);
+                sh.vertexShader = kdGLSL + sh.vertexShader
+                  .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n\tobjectNormal = kdRx(kdB) * kdRx(kdA * kdWt(position.y)) * objectNormal;")
+                  .replace("#include <begin_vertex>", "#include <begin_vertex>\n\t{ vec3 kdP = vec3(0.0, kdW, 0.0); transformed = kdRx(kdB) * (kdRx(kdA * kdWt(transformed.y)) * (transformed - kdP) + kdP); }");
+              };
+              m2.customProgramCacheKey = () => "kidah501|" + key;
+              return m2;
+            };
+            o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+          });
+          kdPatch(Tl);
+          // a point of the figure's own frame bent as the shader bends it, in Tl's frame (the arms' shoulders)
+          const kdAt = (v, out) => { out.set(v.x / KS, v.y / KS, v.z / KS); const w = ss(KW - 0.12, KW + 0.12, out.y), a = KU.kdA.value * w, b = KU.kdB.value;
+            let y = out.y - KW, z = out.z, c = Math.cos(a), sn = Math.sin(a); [y, z] = [y * c - z * sn, y * sn + z * c]; y += KW;
+            c = Math.cos(b); sn = Math.sin(b); [y, z] = [y * c - z * sn, y * sn + z * c]; return out.set(out.x * KS, y * KS, z * KS); };
           const tor = [];
           for (let k = 0; k < 8; k++) { const t = torch(k % 2 === 0, 1.9); G.add(t); tor.push(t); }
-          B.rsbg = { G, Tl, tor };
+          B.rsbg = { G, Tl, tor, AK: AKr, arms, KU, KA1, KB1, KS, kdPatch, kdAt };
         }
         // ---- the two priests with the trumpets (white garments, the hat and the sash) - MUSICIANS_305: "ושתי חצוצרות בידיהן" (5:4):
         // the trumpet in both hands, to the mouth while they blow (MUS above; each priest a set of one, in his own group)
@@ -2485,7 +2531,7 @@
       // the eye: flights fired by the clock (the viewer may look round between them)
       const FLY = [[0, [252, 88, 96], [161, 14, 0]], [3.4, [173, 26, -24], [158, 22, -64]], [L0 + 0.2, [176, 32, 40], [141, 30, -20]],   /* FABLE_SCAN_500 F9: z 44 -> 40, the eye over 20 amot from the women on the south balcony */
         [L0 + 8.5, [152, 58, -7], [141, 51, -20]], [L0 + 15.8, [215, 60, 80], [161, 30, 0]], [DZ, [178, 13.5, 11], [161, 8.5, 0]], [DZ + 8.5, [146, 12.5, -9], [161, 8.5, 0]],
-        [DZ + 27.5, [172, 20, -26], [161, 8, 0]], [LVS, [129, 16, 13], [104, 11, 0]], [RS, [177, 12, 12], [161, 9.4, 0]], [RS + 5.4, [146, 11.5, 9], [161, 8.6, 0]],
+        [DZ + 27.5, [172, 20, -26], [161, 8, 0]], [LVS, [129, 16, 13], [104, 11, 0]], [RS, [177, 12, 12], [161, 9.4, 0]], [RS + 5.4, [165.2, 9.3, 5.4], [161.3, 6.9, 0]],   /* KIDAH_501: from the side, near - the bend seen (until now from 15 amot, behind the dancers) */
         [TD, [126, 19, 15], [97, 14, 0]], [TD + 19.5, [172, 17, 24], [128, 9, 0]],
         [TD + 27, [204, 16, 23], [182, 9, 0]], [TD + 33, [196, 12.5, 9], [223, 9.5, 0]], [TD + 42.5, [252, 70, 92], [161, 12, 0]]];
       // the two priests' way (the screen's x; their feet on the steps by stepY): the upper gate, the tenth step, the court, the east gate
@@ -2566,8 +2612,26 @@
           r.G.rotation.y = (Math.PI / 2 + 0.9 * Math.sin(0.5 * t) * (t > RS && t < RS + 5.5 ? 1 : 0.25)) * (1 - wst) - (Math.PI / 2) * wst;
           for (const tg of r.tor) tg.visible = jug > 0.02;
           if (jug > 0.02) { juggle(r.tor, t, 2.4, 0.9, 1); for (const tg of r.tor) tg.scale.setScalar(jug); }
-          const kd = ss(RS + 6.3, RS + 7.6, t) * (1 - ss(RS + 8.5, RS + 9.8, t));
-          r.Tl.rotation.x = 1.38 * kd;
+          const kd = ss(RS + 6.3, RS + 7.6, t) * (1 - ss(RS + 8.5, RS + 9.8, t));   // KIDAH_501: the bend (KD_BEND), not the whole figure tilted
+          r.KU.kdA.value = r.KA1 * kd; r.KU.kdB.value = r.KB1 * kd;
+          if (kd > 0.001) r.kdPatch(r.Tl);   // (a near face made since)
+          if (r.arms && r.AK) {
+            // the arms: hanging (and while he juggles, before him); in the kidah the hands go down to the floor under his bent shoulders,
+            // closed, the knuckles down, and he leans on them
+            for (const sd of [1, -1]) {
+              const A = r.arms[sd], a = r.AK, S0 = r.kdAt(A.S00, A.S0);
+              A.u.position.copy(S0);
+              // while he juggles: the hands before him, at the torches' throw (juggle: x +-0.42, y 2.0, z 0.42), each up as it throws
+              const jp = Math.sin(2 * Math.PI * (2.4 * t * 0.5) + (sd > 0 ? 0 : Math.PI));
+              const hang = new Vector3(S0.x + sd * 0.06, S0.y - 1.0, S0.z + 0.12).lerp(new Vector3(sd * 0.42, 1.82 + 0.08 * jp, 0.36), jug);
+              const fl0 = new Vector3(sd * 0.42, 0.15, S0.z + 0.22);   // (0.15 over the floor: the wrist over the fist)
+              const w = ss(0.2, 0.85, kd), W = hang.clone().lerp(fl0, w);
+              const dn = new Vector3(0, -1, 0.15), back = new Vector3(-sd * 0.25, 0, -1);
+              const F0 = new Vector3(0, -1, 0).lerp(new Vector3(0, 0.25, 1), jug), N0 = new Vector3(-sd, 0, 0.3).lerp(new Vector3(0, 1, 0), jug);
+              const q = a.handQ(sd, F0.lerp(dn, w), N0.lerp(back, w));
+              a.setArm(A, W, q, w > 0.5 ? "fist" : "rest", new Vector3(sd * 0.4, 0, -1).lerp(new Vector3(sd, 0.3, 0.1), w).normalize());   // (the elbows out to the sides on the floor)
+            }
+          }
         }
         // the Levites of the steps' reading; the two priests
         const rid = ridSteps();
