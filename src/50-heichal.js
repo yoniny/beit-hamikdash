@@ -2773,6 +2773,68 @@
       ctx.shared.features = ctx.shared.features || {};
       ctx.shared.features.ybMeasure = { key: "ybMeasure", secs: 60, isOn: () => on, on: () => { on = true; sync(); }, off: () => { on = false; sync(); } };
     }
+    // CELLS_TOP_501 (יוני, 9.12.2026, שאלה 2: ״ב, רק במבט מלמעלה״; ״אולי כדאי לעשות מס׳ גם לשיטת רש״י (להוסיף מתג מבט מלמעלה כשהכל
+    // מוסר ורואים את כל התאים)״): THE CELLS FROM ABOVE - the three storeys' plans side by side, high over the house (y CT_Y), each cell a
+    // plate of its own colour with its number (1-38: each storey from the north, round the west, to the south - the order a model choice),
+    // the house's inside a grey plate, the walls the dark ground under them; the plans of the reading in force (ctx.shared.yatziaReading -
+    // Rashi's chambers or the Rambam's strips, both as they are built here, sec. 4 / 4b); the lowest storey at the east (the right of the
+    // screen, as the Hebrew reads), the top at the west. ctx.shared.features.cellsTop (the menu's "התאים — מבט מלמעלה"); the house below
+    // stays as it is - the plans are a drawing over it, on a plate of their own
+    {
+      const CT_Y = 140, SX = [92, 0, -92], CTG = { rashi: new Group(), rambam: new Group() };
+      for (const k of ["rashi", "rambam"]) { CTG[k].visible = false; CTG[k].name = "cellsTop-" + k; ctx.root.add(CTG[k]); ctx.layers["cellsTop_" + k] = CTG[k]; }
+      const unitB = new BoxGeometry(1, 1, 1);
+      const PAL = [0xe8b4a0, 0xa9cfe0, 0xc6dca2, 0xeed59a, 0xc9b6e2, 0x9fd8c8, 0xf0b9cf, 0xd9c7a3, 0xb3c7f0, 0xe2cf9e, 0xa8d4a8, 0xf2c49b, 0xc0c8d4];
+      const mats = {};
+      const matOf = (c) => mats[c] || (mats[c] = new MeshBasicMaterial({ color: c }));
+      const plate = (grp, x0, x1, z0, z1, y, c) => { const m = new Mesh(unitB, matOf(c)); m.scale.set(Math.abs(x1 - x0), 0.2, Math.abs(z1 - z0)); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.userData.noPick = true; grp.add(m); return m; };
+      const lbl = (layer, text, x, z, size, box) => ctx.labels.push({ text, x, y: CT_Y + 0.6, z, size, layer, onTop: true, box: box || false });
+      // the cells of each storey, as [x0, x1, z0, z1], in their order (north, west, south)
+      const rashiCells = (k) => {
+        const out = [], zo = 10 + [7, 6, 5][k];
+        for (let i = nCh - 1; i >= 0; i--) { const x0 = RUN0 + i * (chL + PT); out.push([x0, x0 + chL, -TA_IN, -zo]); }
+        const wxk = DW - [7, 6, 5][k], wz = k < 2 ? [[-TA_IN, -8], [-7, 7], [8, TA_IN]] : [[-TA_IN, -0.5], [0.5, TA_IN]];
+        for (const [a, b] of wz) out.push([XW_IN, wxk, a, b]);
+        for (let i = 0; i < nCh; i++) { const x0 = RUN0 + i * (chL + PT); out.push([x0, x0 + chL, zo, TA_IN]); }
+        return out;
+      };
+      const rambamCells = (k) => {
+        const out = [], IN = 10, XI = DW, XE = KE, XWE = YW, STR = [[1, 5], [6, 12], [13, 16], [17, 20], [21, 24]], top = k === 2;
+        const xw = (i, a) => (i >= 3 ? XWE + 1 : top ? XI : XI - a + 1);
+        // (the numbers of the long strips stepped along them, and the west cells' up and down, so that they do not cover each other)
+        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, -(IN + b), -(IN + a), XE - 7 - i * 10]));
+        if (top) { out.push([XI - 8.5, XI - 1, -(IN + 16), IN + 16, null, -7]); out.push([XI - 16, XI - 9.5, -(IN + 16), IN + 16, null, 7]); }
+        else STR.slice(0, 3).forEach(([a, b], i) => out.push([XI - b, XI - a, -(IN + b), IN + b, null, (i - 1) * 9]));
+        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, IN + a, IN + b, XE - 7 - i * 10]));
+        return out;
+      };
+      const NAMES = ["הקומה התחתונה", "הקומה האמצעית", "הקומה העליונה"];
+      for (const rd of ["rashi", "rambam"]) {
+        const grp = CTG[rd], layer = "cellsTop_" + rd, ext = rd === "rashi" ? 27 : 35;
+        plate(grp, YW + SX[2] - 8, KE + SX[0] + 8, -ext - 16, ext + 8, CT_Y - 0.3, 0xefe6d2);   // the drawing's ground
+        let n = 0;
+        for (let k = 0; k < 3; k++) {
+          const sx = SX[k], cells = rd === "rashi" ? rashiCells(k) : rambamCells(k);
+          plate(grp, YW + sx, KE + sx, -ext, ext, CT_Y - 0.1, 0x5b5248);   // the walls: the dark under the cells
+          plate(grp, DW + sx, KE + sx, -10, 10, CT_Y, 0xb9b3a8);           // the house inside
+          lbl(layer, "הבית", (DW + KE) / 2 + sx, 0, 3.2);
+          const n0 = n + 1;
+          cells.forEach(([x0, x1, z0, z1, lx, lz]) => {
+            n++;
+            plate(grp, x0 + sx, x1 + sx, z0, z1, CT_Y, PAL[(n - 1) % PAL.length]);
+            lbl(layer, String(n), (lx != null ? lx : (x0 + x1) / 2) + sx, lz != null ? lz : (z0 + z1) / 2, 2.7, "rgba(24,16,6,.82)");
+          });
+          lbl(layer, NAMES[k] + " — תאים " + n0 + " עד " + n, (YW + KE) / 2 + sx, -ext - 7, 3.3, "rgba(24,16,6,.86)");
+        }
+        lbl(layer, rd === "rashi" ? "התאים לשיטת רש״י — מבט מלמעלה" : "התאים לשיטת הרמב״ם — מבט מלמעלה", (YW + KE) / 2 + SX[1], ext + 5, 4.6, "rgba(60,30,10,.88)");
+      }
+      let on = false;
+      const sync = () => { const YR = ctx.shared.yatziaReading, rb = !!(YR && YR.mode === "rambam"); CTG.rashi.visible = on && !rb; CTG.rambam.visible = on && rb; if (ctx.requestRender) ctx.requestRender(); };
+      const YR = ctx.shared.yatziaReading;
+      if (YR) { const set0 = YR.set.bind(YR); YR.set = (m) => { const r = set0(m); sync(); return r; }; }
+      ctx.shared.features = ctx.shared.features || {};
+      ctx.shared.features.cellsTop = { key: "cellsTop", secs: 90, isOn: () => on, on: () => { on = true; sync(); }, off: () => { on = false; sync(); } };
+    }
     // ---- the yatzia section (FIXES K 0.5f): ctx.shared.yatziaSection = { on, set(on) }, and its own pill on the model (0.5b) ----
     // 1.0.1-L (FIXES L.43): the pill that switches the section ON also turns the camera to it, square-on (flyPoints.yatziaSection, through
     // ctx.ui.fly - the UI's fly, which asks before entering the devir - or ctx.flyTo); the place "חתך היציע" flies there by its own view and
