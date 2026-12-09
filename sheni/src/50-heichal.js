@@ -1080,6 +1080,108 @@
       const CR = ctx2.shared.cellsReading, set0 = CR.set;
       CR.set = function(key) { const r = set0.call(this, key); if (KG.visible) { try { apply(); } catch (_) {} } return r; };
     }
+    // CELLS_TOP_SH_501 (יוני, 10.12.2026, 70א: ״נכון, ביקשתי מספור גם בית שני״): THE CELLS FROM ABOVE, as in the first house
+    // (CELLS_TOP_501, src/50-heichal.js): over the cells' roof (52) each cell's place a plate of its own colour, and its numbers written flat
+    // in it - in each place the lowest, the middle and the top one after another ("1 · 2 · 3"), place after place from the north (east to
+    // west), round the west (north to south), to the south (west to east); the order a model choice. In the west the top storey has two
+    // cells ("ושבמערב, שלשה על גבי שלשה, ושנים על גביהן", Middot 4:3): each is named at the place of the outer ones under it. The reading in
+    // force (ctx2.shared.cellsReading): the Rambam's strips (rambamCells) or the other readings' cells - each by its own breadth (hw, cw). While
+    // the view is on, whatever stands above the cells' roof within the house's place is put aside. ctx2.shared.features.cellsTop (the menu's
+    // "התאים — מבט מלמעלה")
+    {
+      const CT_Y = 52.2, CTG = {}, unitB = new BoxGeometry(1, 1, 1);
+      const PAL = [0xe8b4a0, 0xa9cfe0, 0xc6dca2, 0xeed59a, 0xc9b6e2, 0x9fd8c8, 0xf0b9cf, 0xd9c7a3, 0xb3c7f0, 0xe2cf9e, 0xa8d4a8, 0xf2c49b, 0xc0c8d4];
+      const mats = {}, matOf = (c) => mats[c] || (mats[c] = new MeshBasicMaterial({ color: c }));
+      const plate = (grp, x0, x1, z0, z1, c) => { const m = new Mesh(unitB, matOf(c)); m.scale.set(Math.abs(x1 - x0), 0.2, Math.abs(z1 - z0)); m.position.set((x0 + x1) / 2, CT_Y, (z0 + z1) / 2); m.userData.noPick = true; grp.add(m); };
+      const txt = (grp, text, cx, cz, h, alongZ) => {
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 64, font = "700 " + fs + "px 'Segoe UI', Arial, sans-serif";
+        c.font = font; const w = Math.ceil(c.measureText(text).width) + 20, hh = fs + 18; cv.width = w; cv.height = hh; c.font = font;
+        c.fillStyle = "#22160a"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(text, w / 2, hh / 2 + 2);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 4;
+        const m = new Mesh(new PlaneGeometry(h * w / hh, h), new MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }));
+        m.rotation.set(-Math.PI / 2, 0, alongZ ? Math.PI / 2 : 0); m.position.set(cx, CT_Y + 0.13, cz); m.renderOrder = 3; m.userData.noPick = true; grp.add(m);
+      };
+      // a storey's cells, [x0, x1, z0, z1, label x, label z, breadth, along z], in their order (north, west, south)
+      const genCells = (R, k) => {
+        const hw = (R.hw || [6])[0], cw = (R.cw || [5])[0], zi = 10 + hw, zo = zi + cw, xi = -65.5 - hw, xo = xi - cw, out = [];
+        for (let i = 0; i < 5; i++) { const cx = CELL_CX[i]; out.push([cx - 6.7, cx + 6.7, -zo, -zi, cx, -(zi + zo) / 2, cw, false]); }
+        const zs = [-zo, -zo / 3, zo / 3, zo];
+        for (const j of k < 2 ? [0, 1, 2] : [0, 2]) out.push([xo, xi, zs[j], zs[j + 1], (xo + xi) / 2, (zs[j] + zs[j + 1]) / 2, cw, true]);
+        for (let i = 4; i >= 0; i--) { const cx = CELL_CX[i]; out.push([cx - 6.7, cx + 6.7, zi, zo, cx, (zi + zo) / 2, cw, false]); }
+        return out;
+      };
+      const rmCells = (k) => {   // the Rambam's strips (rambamCells below: the walls of an amah, the strips 4, 6, 3, 3, 3; the inner three turn round the west)
+        const out = [], IN = 10, XI = -65.5, XE = -4.5, XWE = -82.5, STR = [[1, 5], [6, 12], [13, 16], [17, 20], [21, 24]], top = k === 2;
+        const xw = (i, a) => (i >= 3 ? XWE + 1 : top ? XI : XI - a + 1);
+        const mx = (i, a) => ((i >= 3 ? XWE + 1 : XI - a + 1) + XE) / 2;
+        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, -(IN + b), -(IN + a), mx(i, a), -(IN + (a + b) / 2), b - a, false]));
+        if (top) { out.push([XI - 8.5, XI - 1, -(IN + 16), IN + 16, XI - 3, 0, 4, true]); out.push([XI - 16, XI - 9.5, -(IN + 16), IN + 16, XI - 14.5, 0, 3, true]); }
+        else STR.slice(0, 3).forEach(([a, b]) => out.push([XI - b, XI - a, -(IN + b), IN + b, XI - (a + b) / 2, 0, b - a, true]));
+        STR.forEach(([a, b], i) => out.push([xw(i, a), XE, IN + a, IN + b, mx(i, a), IN + (a + b) / 2, b - a, false]));
+        return out;
+      };
+      const build = (key) => {
+        if (CTG[key]) return CTG[key];
+        const grp = new Group(), R = CELLS_R[key] || CELLS_R.raavad, at = new Map();
+        grp.visible = false; grp.name = "cellsTop-" + key; g.add(grp);
+        for (let k = 0; k < 3; k++) {
+          (R.rambam ? rmCells(k) : genCells(R, k)).forEach(([x0, x1, z0, z1, lx, lz, br, alongZ], j) => {
+            if (k === 0) plate(grp, x0, x1, z0, z1, PAL[j % PAL.length]);   // the lowest storey's places (the others are over them)
+            const kk = Math.round(lx * 2) + ":" + Math.round(lz * 2);
+            if (!at.has(kk)) at.set(kk, { x: lx, z: lz, br, alongZ, c: 0 });
+            at.get(kk).c++;
+          });
+        }
+        let n = 0;
+        for (const v of at.values()) { const ns = []; for (let q = 0; q < v.c; q++) ns.push(++n); txt(grp, ns.join(" · "), v.x, v.z, Math.min(2.6, 0.7 * v.br), v.alongZ); }
+        return (CTG[key] = grp);
+      };
+      ctx2.labels.push({ text: "שלושים ושמונה התאים — בכל מקום: התחתון · האמצעי · העליון", x: -40, y: CT_Y + 0.8, z: -36, size: 3.2, layer: "cellsTopSh", onTop: true, box: "rgba(60,30,10,.9)" });
+      const lblG = new Group(); lblG.visible = false; g.add(lblG); ctx2.layers.cellsTopSh = lblG;
+      let on = false;
+      const hidden = [], _bx = new Box3();
+      const clear = (go) => {
+        if (go) {
+          if (hidden.length) return;
+          const RT = ctx2.root;
+          RT.updateMatrixWorld(true);
+          RT.traverse((o) => {
+            if (!(o.isMesh || o.isInstancedMesh) || !o.visible || o.isSprite || !o.geometry) return;
+            for (let q = o; q && q !== RT; q = q.parent) if ((q.name && q.name.indexOf("cellsTop-") === 0) || q.name === "labels") return;
+            if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); _bx.copy(o.boundingBox); }
+            else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _bx.copy(o.geometry.boundingBox); }
+            _bx.applyMatrix4(o.matrixWorld);
+            // (only what stands within the house's place over the cells - its walls, roof, the aliyah, the walk's parapets; not the ulam)
+            if (_bx.max.y > CT_Y + 0.4 && _bx.min.x > -90 && _bx.max.x < 2.2 && _bx.min.z > -42 && _bx.max.z < 42) { o.visible = false; hidden.push(o); }
+          });
+        } else { for (const o of hidden) o.visible = true; hidden.length = 0; }
+      };
+      const sync = () => {
+        const CR = ctx2.shared.cellsReading, key = (CR && CR.mode) || "raavad";
+        if (on) build(key);
+        for (const k in CTG) CTG[k].visible = on && k === key;
+        lblG.visible = on;
+        clear(on);
+        if (ctx2.requestRender) ctx2.requestRender();
+      };
+      { const CR = ctx2.shared.cellsReading, set1 = CR.set; CR.set = function(key) { const r = set1.call(this, key); if (on) { clear(false); sync(); } return r; }; }
+      ctx2.shared.features = ctx2.shared.features || {};
+      ctx2.shared.features.cellsTop = { key: "cellsTop", secs: 90, isOn: () => on, on: () => { on = true; sync(); }, off: () => { on = false; sync(); } };
+      // (as CELLS_CLEAN_211: while the view is on, the labels that are not its own are put aside - a far label stood large over the cells)
+      if (Array.isArray(ctx2.animated)) {
+        let lgc = null, last = false;
+        ctx2.animated.push(() => {
+          if (!on && !last) return;
+          if (!lgc) { try { lgc = ctx2.scene.getObjectByName("labels"); } catch (_) { lgc = null; } }
+          if (!lgc) return;
+          for (const spr of lgc.children) {
+            const L = spr.userData.layers, hide = on && !(L && L.indexOf("cellsTopSh") >= 0);
+            if (spr.material && spr.material.visible === hide) spr.material.visible = !hide;
+          }
+          last = on;
+        });
+      }
+    }
     const HW_X = [-60.5, -50.5, -39, -31.5, -24, -16.5, -9], HW_Y0 = 55.75, HW_Y1 = 58.25;
     // HOUSE_NARROW_501 (מכתב שהעביר יוני, 9.12.2026; יוני: ״בגדול זה בן אדם צודק, אז תעבור על המקורות ותתקן״; ״עכשיו, לפני הפרסום״):
     // מעל גגי התאים הבית רחב שלושים ושתיים - עשרים, ושני כתלים של שש. יכין (מידות ד, ג, אות כד, 819:526): ״גובה כל ג׳ דיוטות התאים...

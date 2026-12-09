@@ -2411,17 +2411,23 @@
     };
     const TAP = [0.55, 0.95, 1.35, 1.75].map((f) => [ACX + Math.cos(f * Math.PI) * 4.6, ACZ + Math.sin(f * Math.PI) * 4.6]);   // round the heap, clear of the pyre
     const B4 = ["b1", "b2", "b3", "b4"];
+    // KIYOR_BRO_501 (יוני, 10.12.2026, עם תמונה מגרסה 5.0: ״האחים, הבעיה היתה שהם נשארו במקום הישן של הכיור״): "רצו וקדשו ידיהם
+    // ורגליהם מן הכיור" (Tamid 2:1) - until now the four stood in a row at a fixed place (x 23..27, z 52.8 - the laver's place before
+    // KIYOR_PLACE_470), their arms forward, with no laver and no water. Now at the laver where it stands, at four of its spouts on the side
+    // they come from (the east), each as at the twelve (KID.flatSpot: his place, his bow, the water on his hands). Which spouts - model choice
+    const BRO_SP = [2, 1, 0, 11];
     SC.tapuach = (a) => {
       B4.forEach((k, i) => {
-        const w = [23.2 + i * 1.3, 52.8];
-        a.go(k, w, 0, 6.4, { yaw: 0 });   // PACE_215 / BROTHERS_215: from the chavitin chamber, running (4.4 s until 2.0.14)
-        a.pose(k, "wash", 6.6, 8.8);
+        const q = KID.flatSpot(BRO_SP[i]), w = q.p;
+        a.go(k, w, 0, 6.4, { yaw: q.yaw });   // PACE_215 / BROTHERS_215: from the chavitin chamber, running (4.4 s until 2.0.14)
+        a.pose(k, "kiddush", 6.6, 8.8);
         a.hold(k, "tool" + (i + 1), "R", 9.0);
         const c = A(TAP[i][0], TAP[i][1]);
-        a.walk(k, [w, ...route(w, A(58.0 + i * 0.9, 41.4)).slice(1), A(58.2 + i * 0.9, 12.2), c], 9.1, 14.3, { hold: true, yaw: Math.atan2(ACX - TAP[i][0], ACZ - TAP[i][1]) });   // EAST_UP_211
+        a.walk(k, avoidKiyor([w, ...route(w, A(58.0 + i * 0.9, 41.4)).slice(1), A(58.2 + i * 0.9, 12.2), c]), 9.1, 14.3, { hold: true, yaw: Math.atan2(ACX - TAP[i][0], ACZ - TAP[i][1]) });   // EAST_UP_211
         a.pose(k, "shovel", 14.5, 21);
       });
       a.ramp("tap", 1, 1.28, 15, 21);
+      a.set("kidWater", 4, 6.8); a.set("kidWater", 0, 8.8);   // KIYOR_BRO_501: the water at their four spouts
       a.fx("water", 6.9); a.fx("coals", 15.2); a.fx("coals", 18.2);   // SOUND_211
       a.tag("b1", "האחים", 1, 8);
       // MAARACHOT2_211: "האברין והפדרין שלא נתאכלו מבערב, סונקין אותם לצדדי המזבח" (Tamid 2:1) - before the ash goes up to the heap
@@ -4038,7 +4044,7 @@
       chelGate(N.chelG);   // CHEL_GATE_215
       if (SH.mukhni && fnc(SH.mukhni.pose)) { try { SH.mukhni.pose(TM.solo ? 0 : 5.6 * N.mukhni, null); } catch (_) {} }   // KIDD_SOLO_UP_441 (the scan of 4.5.0): in the kiddush's own demonstration the laver stands up on its base, the well covered - it was left sunk in the well (the night's state), and the lid off
       {   // KIYOR_A2: 1 - the west spout (the winner), 12 - all twelve; built again when the laver's size changed
-        const sz = SH.kiyorSize ? SH.kiyorSize.mode : "", want = N.kidWater >= 12 ? "all" : N.kidWater > 0 ? "one" : "";
+        const sz = SH.kiyorSize ? SH.kiyorSize.mode : "", want = N.kidWater >= 12 ? "all" : N.kidWater === 4 ? "four" : N.kidWater > 0 ? "one" : "";
         if (want && (!W.kidWater || W.kidWater.userData.k !== want + sz)) {
           if (W.kidWater) {
             W.group.remove(W.kidWater);
@@ -4048,7 +4054,7 @@
             W.kidWater.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); materials.add(o.material); } });
             for (const material of materials) material.dispose();
           }
-          try { W.kidWater = KID.water(want === "all" ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [6]); W.kidWater.userData.k = want + sz; } catch (_) { W.kidWater = null; }
+          try { W.kidWater = KID.water(want === "all" ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : want === "four" ? BRO_SP : [6]); W.kidWater.userData.k = want + sz; } catch (_) { W.kidWater = null; }
         }
         if (W.kidWater) { W.kidWater.visible = !!want; if (want) KID.waterAt(W.kidWater); }   // KIDDUSH_WATER_A2
       }
