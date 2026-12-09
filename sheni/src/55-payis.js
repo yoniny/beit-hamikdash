@@ -525,7 +525,8 @@
       if (adj) { cam(3.2, [22, 24, -93], [7, 9, -74]); cam(6.2, [14, 30, -90], [0, 13, -74]); cam(8.9, camMokedIn[0], camMokedIn[1], 0.01); }   // his flight, his landing and the gate; a cut into the house
       cap(0.6, reading === "tamid" ? "״הממנה בא ודופק עליהם, והם פתחו לו״ (תמיד א, ב) — בבית המוקד, בלילה"
         : "רמב״ם (תמידין ו, א): ״סמוך לעלות השחר יבוא הממנה שעל הפיסות ויקיש על העזרה ופותחין לו״");
-      ev(1, () => { T1.visible = true; T1.userData.light.intensity = 26; MEM.visible = true; });
+      ev(1, () => { MEM.visible = true; });
+      ev(1.1, () => { T1.visible = true; T1.userData.light.intensity = 26; });   // PAYIS_SHORT_501 (its check): when his way begins (1.05) - not a moment before, elsewhere
       // PAYIS_STAIRS_212 (the user, 16.11.2026 02:52, a picture of the appointed one and the torch before a wall: "הוא לא עולה במדרגות",
       // "פייסות"): since CHEL_211 (30-courts.js) the chel is at the mount's level and the house's gate to the chel is reached by a flight
       // of 27 steps along its north face, from the soreg's opening at x 3.5 (20-mount.js) - rising westwards from x 1.5 (0) to x -12
@@ -580,9 +581,12 @@
       // PAYIS_STAIRS_212: from the landing (13.5) through the gate and up the five steps inside it (z -76.5..-74, to the floor's 16)
       const inMem = tyt ? (adj ? [[-12.3, Y, -73.3], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, S6, -78.5], [-18.9, S6, -77.6], [-18.9, Y, -67.4], [-22.4, Y, -67]]) : adj ? [[-7.5, Y, -73.3], [-7.6, Y, -69.2], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, YM, -78.5], [-18.9, YM, -76.6], [-19.4, Y, -74.0], [-22.6, Y, -72.6], [-22.6, Y, -68.2], [-22.4, Y, -67]];
       const inTor = tyt ? (adj ? [[-11.8, Y, -72.0], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, S6, -78.75], [-17.2, S6, -77.6], [-16.6, Y, -67.4], [-13.9, Y, -67]]) : adj ? [[-7.0, Y, -71.6], [-7.2, Y, -68.6], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, YM, -78.75], [-17.2, YM, -76.6], [-16.6, Y, -74.0], [-13.9, Y, -72.6], [-13.9, Y, -68.2], [-13.9, Y, -67]];
+      // PAYIS_JUMP_501 (its check: the last leg, to the ring, took a fifth of the time - 12 amot a second): the time by the legs' lengths
       const walkIn = (o, pts, end, t0, d) => {
-        const n = pts.length;
-        track(o, pts.map((p, i) => [t0 + d * 0.8 * i / (n - 1), p[0], p[1], p[2]]).concat([[t0 + d, end[0], end[1], end[2]]]));
+        const all = pts.concat([end]), L = [0];
+        for (let i = 1; i < all.length; i++) L.push(L[i - 1] + Math.hypot(all[i][0] - all[i - 1][0], all[i][2] - all[i - 1][2]) + 0.3);
+        const tot = L[L.length - 1] || 1;
+        track(o, all.map((p, i) => [t0 + d * L[i] / tot, p[0], p[1], p[2]]));
       };
       if (reading === "tamid") {
         t = 9;
@@ -596,8 +600,6 @@
         const d1 = lottery(MK, N, 4, 60, 0, { ring: T_RING + " — תפארת ישראל: בחצי בית המוקד שבקודש", hat: T_HAT, fingers: T_FING, num: numTxt("שישים"), count: "מונה והולך: ", win: "״הפיסו, זכה מי שזכה״ (תמיד א, ב) — " + T_WIN }, ["תורם את המזבח"]);
         t += d1;
         clearWins(0);
-        // ===== the torches round the court
-        cap(0, "״נטל את המפתח ופתח את הפשפש, ונכנס מבית המוקד לעזרה, ונכנסו אחריו ושתי אבוקות של אור בידם״ (תמיד א, ג)");
       } else {
         if (!adj) {   // they open for him and he goes in (PAYIS_STAIRS_212: up the five steps inside the gate, to the floor's 16)
           if (tyt) {   // MOKED_TYT_WAY_451: up the twenty steps inside the gate
@@ -609,45 +611,19 @@
           }
         }
         t = 9;
-        cap(0, "״ומבלשין את כל העזרה״ (רמב״ם) — ״ושתי אבוקות של אור בידם״ (תמיד א, ג)");
       }
-      // out through the house's gate to the court; two companies, a torch before each, round the court to the Nicanor gate (the
-      // chamber of the griddle-cakes' makers is beside it): the one by the north and the east, the other behind the house and by the south
-      ev(-0.01, () => { for (const f of K) f.visible = false; MEM.visible = false; T1.visible = T2.visible = true; T1.userData.light.intensity = T2.userData.light.intensity = 30; });
-      cam(2.4, camMokedS[0], camMokedS[1]);
-      // through the wicket in the east leaf of the shut gate (Middot 1:7 "פשפש קטן היה לו, שבו נכנסין לבלש את העזרה"): x -15.45, z -57.4
-      const W1 = 2.6, P0 = 4.8;   // the second the first torch passes the wicket; the second the companies part
-      S.wicketAt = t + W1 - 1.1;
-      // (PAYIS_STAIRS_212: the house is one floor at 16 since FLOOR_211 - these went at 13.5, under its floor, until 2.1.2)
-      const s1 = reading === "tamid" ? [[0, -13.95, Y, -59.8]] : [[0, -17.2, Y, -73.6], [1.2, -13.9, Y, -68.4], [1.5, -13.9, Y, -67]];
-      const s2 = reading === "tamid" ? [[0.5, -16.5, Y, -62.5]] : [[0.5, -16.4, Y, -72.6], [1.7, -13.9, Y, -68.4], [2, -13.9, Y, -67]];
-      const pathE = s1.concat([[W1, -15.45, Y, -57.4], [W1 + 0.7, -14.6, Y, -55.4], [P0 - 0.6, -13.6, Y, -54.2], [P0, -13.6, Y, -54.2], [P0 + 3.4, 20, Y, -50], [P0 + 6.8, 58, Y, -49], [P0 + 8.8, 80, Y, -44],
-        [P0 + 12, 81, Y, 14]]);
-      const pathW = s2.concat([[W1 + 0.5, -15.45, Y, -57.4], [W1 + 1.2, -16.4, Y, -55.4], [P0 - 0.3, -17.6, Y, -54.2], [P0, -17.6, Y, -54.2], [P0 + 1.4, -60, Y, -52], [P0 + 2.3, -88, Y, -44], [P0 + 5.2, -88, Y, 44],
-        [P0 + 6.6, -40, Y, 52], [P0 + 8.6, 26, Y, 52], [P0 + 9.2, 45, Y, 54.5], [P0 + 9.9, 66, Y, 54.5], [P0 + 12, 81, Y, 22]]);
-      track(T1, pathE);
-      track(T2, pathW);
-      // three priests walk behind each torch (the same way, a little later)
-      [pathE, pathW].forEach((p, w) => {
-        for (let j = 0; j < 3; j++) {
-          const f = K[w * 3 + j], lag = 0.35 + j * 0.3;
-          ev(0, () => { f.visible = true; f.userData.hand.visible = false; });
-          track(f, p.map((k) => [k[0] + lag, k[1] + (j - 1) * 0.5, k[2], k[3] + (j - 1) * 0.4]));
-          ev(P0 + 15.2, () => { f.visible = false; });
-        }
-      });
-      cap(P0 - 0.2, "״ונחלקו לשתי כתות, אלו הולכים באכסדרא דרך המזרח, ואלו הולכים באכסדרא דרך המערב״ (תמיד א, ג)");
-      cam(P0 + 2.5, camCourt[0], camCourt[1], 0.01, fovCourt);   // a cut: the way there goes through the heichal or over its gold roof
-      cam(P0 + 11.4, camMeet[0], camMeet[1]);
-      cap(P0 + 12.2, "״הגיעו אלו ואלו, אמרו שלום, הכל שלום״ (תמיד א, ג)");
-      t += P0 + 15.4;
+      // PAYIS_SHORT_501 (יוני, 10.12.2026, 95: ״תוציא את כל ה6״): the wicket and the two companies with the torches ("הכל שלום"), the terumah,
+      // the pyres, "צאו וראו" and "ברקאי", and the passage of the garments and the avnet - all shown now in the morning's service (55-tamid.js,
+      // its stages patrol, terumah, maarachah, barkai; the avnet - its row and its card) - are left out of the lotteries' demonstration
+      // (4:13 until now); between the lotteries a line of the caption says what was there. The lotteries themselves are as they were
+      ev(-0.01, () => { for (const f of K) f.visible = false; MEM.visible = false; T1.visible = T2.visible = false; });
+      cam(2.2, camGazit[0], camGazit[1], 2.2);
+      cap(0, reading === "tamid" ? "בינתיים: פתיחת הפשפש, בדיקת העזרה בשתי כתות, תרומת הדשן והמערכות — בהדגמת ״סדר עבודת הבוקר״"
+        : "בינתיים: בדיקת העזרה בשתי כתות — בהדגמת ״סדר עבודת הבוקר״");
+      t += 4.6;
       if (reading === "tamid") {
-        cap(0, "״מי שזכה לתרם את המזבח, הוא יתרם את המזבח… מהלך לאור המערכה״ (תמיד א, ד)");
-        cam(1, camAltar[0], camAltar[1], 0.01);   // a cut: the straight way goes through the fire
-        toAltar(12);
-        t += 12;
         cap(0, "״הציתו שתי המערכות באש, וירדו ובאו להם ללשכת הגזית״ (תמיד ב, ה)");
-        t += 4;
+        t += 3.6;
       }
       // ===== the Gazit hall: the first two lotteries (the Rambam) or the second alone (the Mishnah's order)
       ev(0, () => { T1.visible = T2.visible = false; T3.visible = T4.visible = true; T3.userData.light.intensity = T4.userData.light.intensity = 20; CAR[2].position.set(88.2, FYG, -72.4); CAR[3].position.set(88.2, FYG, -60.2); face(CAR[2], 83.5, -66.3); face(CAR[3], 83.5, -66.3); syncCar(); ELDER.visible = true; });
@@ -678,65 +654,28 @@
         t += 4.2;
         clearWins(0);
       }
-      if (reading !== "tamid") {
-        cap(0, "רמב״ם (תמידין ו, א): ״ומתחיל זה שזכה בתרומת הדשן ותורם על הסדר שאמרנו״");
-        ev(0, () => { for (const f of K) f.visible = false; MEM.visible = false; });
-        cam(3, camAltar[0], camAltar[1]);
-        toAltar(12);
-        t += 12;
-      }
-      // ===== "צאו וראו": the watcher goes up; the east lights
-      ev(0, () => { for (const f of K) f.visible = false; MEM.visible = true; WATCH.visible = true; T3.visible = T4.visible = false; });
-      cap(0, "״אמר להם הממנה, צאו וראו אם הגיע זמן השחיטה״ (תמיד ג, ב)");
-      // DUCHAN_GAP_A2 (fix-a2): the duchan stands against the priests' court now (x 82.5..85, 30-courts.js) - the officer on the priests'
-      // court's edge, the watcher down the duchan's steps (until then both stood in the air, over the ditch that lay at x 82.5..85.5)
-      track(MEM, [[0, 82.2, Y, -50.6], [1, 82.2, Y, -50.6]], [89.4, -51.4]);
-      cam(2.6, [70, 30, -30], [89, 24, -55]);
-      track(WATCH, [[0, 82.3, Y, -50.4], [0.7, 84.5, 14.5, -50.6], [1.1, 85.5, 13.5, -50.7], [2, 89.4, 13.5, -51], [7, 89.4, RY, -54.9], [9, 90.3, RY, WZ], [12.6, 91.6, WY, WZ], [13.6, WX, WY, WZ]], [WX + 40, WZ]);
-      cap(5, "להיכן יצאו? רש״י: ״על החומה או על הגג״; ״הרואה - זה שעלה לגג״. ברטנורא: ״על מקום גבוה שהיה להם במקדש״");
-      cam(9.5, [72, 40, -40], [92, 36, -60]);
-      cam(14.5, [79, 47.5, -57], [120, 39.5, -61]);
-      sky(9, "alot", "heir");   // BARKAI_LIGHT_306 (the lotteries' demonstration): the east lit by the call ("ברקאי") - until 2.0.14 "alot" to "barkai" (dark)
-      t += 15;
-      S.barkaiAt = t;   // DEMO_HOUR_487: the call's second (05:20)
-      cap(0, "״אם הגיע, הרואה אומר, ברקאי״ (תמיד ג, ב) — ברטנורא: ״האיר והבריק השחר״");
-      sky(0, "heir");   // BARKAI_LIGHT_306: held through "האיר פני כל המזרח"
-      t += 6;
-      cap(0, "״מתתיא בן שמואל אומר, האיר פני כל המזרח עד שבחברון. והוא אומר הן״ (יומא ג, א)");
-      cam(6.5, [77, 49.5, -52], [124, 38.5, -62]);
-      sky(6.5, "heir", "morning");
-      t += 8;
+
+      // PAYIS_SHORT_501: "צאו וראו" and "ברקאי" - in the morning's service; the sky goes on to the morning, and the hour to 05:20
+      ev(0, () => { for (const f of K) f.visible = false; MEM.visible = false; T3.visible = T4.visible = false; });
+      cap(0, reading === "tamid" ? "בינתיים: ״צאו וראו אם הגיע זמן השחיטה״, ו״ברקאי״ — בהדגמת ״סדר עבודת הבוקר״"
+        : "בינתיים: תרומת הדשן, ״צאו וראו אם הגיע זמן השחיטה״, ו״ברקאי״ — בהדגמת ״סדר עבודת הבוקר״");
+      sky(0, "alot", "heir");
+      sky(4.4, "heir", "morning");
+      S.barkaiAt = t + 2;   // DEMO_HOUR_487
+      t += 4.6;
       // ===== the day: the third and the fourth lotteries, in the Gazit
       S.dayAt = t;
       cap(0, "אחרי שחיטת התמיד, זריקת דמו והעלאת האברים לכבש — ״וירדו ובאו להם ללשכת הגזית, לקרות את שמע״ (תמיד ד, ג)");
       sky(4.5, "morning");
       cam(3.2, camGazit[0], camGazit[1]);
-      ev(0.2, () => { WATCH.visible = false; MEM.visible = true; ELDER.visible = true; });
+      ev(0.2, () => { WATCH.visible = false; ELDER.visible = true; });
+      ev(1.2, () => { MEM.visible = true; });   // PAYIS_SHORT_501 (its check): at the door when his way in begins
       enterRing(GZ, [88.25, FYG, -57.6], NEW, 1.2, 3.6);
       track(MEM, [[1.2, 88.25, FYG, -57.4], [4.6, GZ.x, GZ.y, GZ.z]]);
       t += 5.4;
-      // PAYIS_GARMENTS (the user, 12.11.2026: "תוסיף כרטיס שמדבר על הבגדים ... מביא את המחלוקות ... בצורה ברורה"): the garments from near, by day.
-      // PAYIS_AVNET_PASS (the user, 00:31: "מתגים במצגת לא עושים עוד מצגת, אלא עושים משהו בתוך המצגת כזה, בהבלעה"): the avnet as the reading
-      // chosen in the row "אבנטו של כהן הדיוט", then for a few seconds as the other reading, with its source, and back
-      // (PAYIS_FIGURE4: from inside the ring, east of the appointed one - two of the priests face the camera)
-      // GARMENTS_EYE_470 (the scan of 1.12.2026: the key was drawn for the earlier, wider ring - since NORTH_CHAMBERS_N2 the ring is smaller and
-      // in the hall's narrower holy half, and the eye, west of its middle looking further west, saw the hall's partition with the ring at
-      // the frame's foot): inside the present ring, on its east side, looking west across it at the appointed one - from GZ, so that a later
-      // move of the ring takes the view with it
-      cam(2.2, [GZ.x + 1.6, FYG + 2.4, GZ.z + 0.4], [GZ.x - 0.6, FYG + 1.2, GZ.z - 0.2], 2.2);
-      {
-        const dyed = P.avnet !== "butz";
-        ev(0, () => stripes(dyed));
-        cap(0, dyed ? "רמב״ם (כלי המקדש ח, א): ״בגדי כהן הדיוט הם ארבעה כלים כתנת ומכנסים ומגבעות ואבנט. וארבעתן של פשתן לבנים וחוטן כפול ששה. והאבנט לבדו רקום בצמר״"
-          : "רמב״ם (כלי המקדש ח, א): ״בגדי כהן הדיוט הם ארבעה כלים כתנת ומכנסים ומגבעות ואבנט. וארבעתן של פשתן לבנים וחוטן כפול ששה״");
-        cap(7, "האבנט — נחלקו בו (יומא יב:): ״אבנטו של כהן הדיוט, רבי ורבי אלעזר ברבי שמעון, חד אמר: של כלאים, וחד אמר: של בוץ״");
-        ev(12.5, () => stripes(!dyed));
-        cap(12.5, dyed ? "״וחד אמר: של בוץ״ — של פשתן לבדו (רמב״ם ח, יג: ״הוא הפשתים והוא הבוץ״)"
-          : "״חד אמר: של כלאים״ — וכן הרמב״ם (ח, א): ״והאבנט לבדו רקום בצמר״");
-        ev(17.5, () => stripes(dyed));
-        cap(17.5, dyed ? "ובחזרה לשיטה שנבחרה — הרמב״ם: ״והאבנט לבדו רקום בצמר״" : "ובחזרה לשיטה שנבחרה — ״של בוץ״");
-        t += 20.5;
-      }
+      // PAYIS_SHORT_501: the passage of the garments and the avnet (PAYIS_GARMENTS, PAYIS_AVNET_PASS, 20.5 s) - out; the avnet of the reading
+      // chosen stays on the priests
+      ev(0, () => stripes(P.avnet !== "butz"));
       cam(2.6, camGazit[0], camGazit[1], 2.4);
       {
         cam(15.5, camGazitNear[0], camGazitNear[1]);
@@ -747,7 +686,21 @@
       }
       ev(0, () => { for (let i = 0; i < NEW; i++) { K[i].userData.robe = mRobe; K[i].userData.body.material = mRobe; } });
       cam(3, camGazit[0], camGazit[1]);
-      enterRing(GZ, [88.25, FYG, -57.6], N, 0.2, 3.8);
+      // PAYIS_JUMP_501 (the open item of 4.8.7, 14 ד: "קפיצות של הקבוצה כולה"): the new ones of the third lottery, in the ring, were taken
+      // to the door at once and walked in again with the rest (enterRing) - now they stay and step to their places in the larger ring, and
+      // only the others come in from the door
+      K.forEach((f, i) => {
+        if (i >= NEW) return;
+        const a0 = ringAt(GZ, i, NEW), a1 = ringAt(GZ, i, N);
+        track(f, [[0.2, a0[0], a0[1], a0[2]], [2.2, a1[0], a1[1], a1[2]]], [GZ.x, GZ.z]);
+      });
+      K.forEach((f, i) => {
+        if (i < NEW) return;
+        if (i >= N) { ev(0.2, () => { f.visible = false; }); return; }
+        const p = ringAt(GZ, i, N), s0 = 0.2 + (i / N) * 3.8 * 0.5, D = [88.25 + (i % 3 - 1) * 0.5, FYG, -57.6 + (i % 2) * 0.4];
+        ev(0.2, () => { f.visible = true; f.userData.hand.visible = false; f.userData.body.material = f.userData.robe; f.userData.hat.position.set(0, HAT_Y, 0); });
+        track(f, [[0.2, D[0], D[1], D[2]], [s0, D[0], D[1], D[2]], [s0 + 1.9, p[0], p[1], p[2]]], [GZ.x, GZ.z]);
+      });
       t += 4.4;
       {
         cam(15.5, camGazit13[0], camGazit13[1]);
@@ -1113,8 +1066,8 @@
     SH.demoStops.push({ id: "payis-garments", running: () => !!GAR, stop: () => garmentsOff() });
     const MB = Array.isArray(SH.modelButtons) ? SH.modelButtons : (SH.modelButtons = []);
     MB.push({
-      id: "crt-payis-demo", label: "הדגמה: ארבעת הפייסות ו״ברקאי״", labelOn: "עצור את ההדגמה", maxDist: 170,
-      title: "סדר הבוקר במקדש, בלילה שהופך ליום, בכתוביות מלשון המשנה: ארבעת הפייסות לפי סדרם, ו״צאו וראו אם הגיע זמן השחיטה״ — בשיטה שנבחרה במתג (״הפייס הראשון — היכן ומתי״). בלי קול.",
+      id: "crt-payis-demo", label: "הדגמה: ארבעת הפייסות", labelOn: "עצור את ההדגמה", maxDist: 170,
+      title: "סדר הבוקר במקדש, בלילה שהופך ליום, בכתוביות מלשון המשנה: ארבעת הפייסות לפי סדרם — בשיטה שנבחרה במתג (״הפייס הראשון — היכן ומתי״). בלי קול.",
       anchor: () => {
         if (RUN) return null;   // while it runs the fixed button under the model stops it
         const p = ctx2.camera && ctx2.camera.position;
