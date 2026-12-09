@@ -4214,9 +4214,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const blendArm = (A, s, W, q, pole, pose) => {
         const h = hangOf(A);
         if (s <= 0) { armTo(A, h.W, null, "rest", POLE_HANG[A.sd]); return; }
-        kV2.copy(h.W).lerp(W, s); kQ2.copy(h.q).slerp(q, s);
+        // FABLE_SCAN_500 F21 (הסריקה האחרונה, 9.12.2026): q יכול להיות null (היד המושטת של הפחות בפתיחה, BIK_GREET_488) - אז כף היד
+        // לפי הזרוע, כמו ביד התלויה. עד עכשיו נזרקה כאן שגיאה, וכל שאר ההדגמה לא עודכן באותן שתי שניות וחצי
+        kV2.copy(h.W).lerp(W, s); if (q) kQ2.copy(h.q).slerp(q, s);
         kV.copy(POLE_HANG[A.sd]).lerp(pole, s).normalize();
-        armTo(A, kV2, kQ2, s > 0.5 ? pose || "flat" : "rest", kV);
+        armTo(A, kV2, q ? kQ2 : null, s > 0.5 ? pose || "flat" : "rest", kV);
       };
       // the hold now: the chosen way's, or - for half a second after the switch (sh96, from the card too, while it runs) - eased from the other
       const holdNow = () => {
