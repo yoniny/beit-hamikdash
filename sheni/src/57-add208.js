@@ -1354,17 +1354,73 @@
       // of the courts): the solids indexed once by their boxes on an 8-amot grid - a ray straight down meets only those whose box stands
       // over its point and within its 60 amot; the same hits, in the same order. A solid that moved since (a door, the laver, new instances)
       // or got another geometry is tested every time from then on, as before
+      // LIB_STUTTER_501 (יוני: ״הדגמת הניסוך מגמגמת״; נמדד: כ־90% מן הזמן של הצעדים ליד שער חולדה - בקרניים אל עצמים משוכפלים שהקופסה
+      // שלהם רחבה מ־400 אמות, ולכן נבדקו בכל קרן, כל העותקים שבהם): עצם משוכפל נרשם ברשת לפי הקופסה של כל עותק שלו; הקרן בודקת רק את
+      // העותקים שעומדים מתחת לנקודה. עצם שזז או השתנה - נבדק מאז כולו, כמו קודם
       const rsBox = (o) => { const g = o.geometry; let b; if (o.isInstancedMesh) { o.computeBoundingBox(); b = o.boundingBox.clone(); } else { g.computeBoundingBox(); b = g.boundingBox.clone(); } return b.applyMatrix4(o.matrixWorld); };
       const rsKey = (o) => [o.geometry, o.isInstancedMesh ? o.instanceMatrix.version + ":" + o.count : 0];
+      const RSM = { m: new Matrix4(), mesh: new Mesh(), hits: [] };
+      // LIB_STUTTER_501: עצם גדול ממשולשים רבים (האכסדראות - אלפי משולשים בעצם אחד): משולשיו במקום שהם עומדים בו, ברשת של 4 אמות;
+      // הקרן יורדת תמיד ישר למטה, ולכן נבדקים רק המשולשים שבמשבצת שלה - הפגיעה כשל three.js (גם הצד של החומר: קדמי, אחורי או שניהם)
+      const rsTri = (o) => {
+        const g = o.geometry, m = o.material, P = g.attributes && g.attributes.position;
+        if (!P || Array.isArray(m) || !m || g.morphAttributes && g.morphAttributes.position) return null;
+        const ix = g.index, n0 = Math.max(0, g.drawRange.start), n1 = Math.min(ix ? ix.count : P.count, g.drawRange.start + g.drawRange.count);
+        const nt = Math.floor((n1 - n0) / 3);
+        if (nt < 200) return null;
+        const W = o.matrixWorld, flip = W.determinant() < 0, T = new Float32Array(nt * 9), V = new Vector3(), map = new Map();
+        for (let t = 0; t < nt; t++) {
+          let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+          for (let k = 0; k < 3; k++) {
+            const vi = ix ? ix.getX(n0 + t * 3 + k) : n0 + t * 3 + k;
+            V.fromBufferAttribute(P, vi).applyMatrix4(W);
+            T[t * 9 + k * 3] = V.x; T[t * 9 + k * 3 + 1] = V.y; T[t * 9 + k * 3 + 2] = V.z;
+            x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); z0 = Math.min(z0, V.z); z1 = Math.max(z1, V.z);
+          }
+          for (let cx = Math.floor((x0 - 1e-3) / 4); cx <= Math.floor((x1 + 1e-3) / 4); cx++) for (let cz = Math.floor((z0 - 1e-3) / 4); cz <= Math.floor((z1 + 1e-3) / 4); cz++) { const kk = cx + "," + cz; let L = map.get(kk); if (!L) map.set(kk, L = []); L.push(t); }
+        }
+        return { T, map, flip, side: m.side === DoubleSide ? 2 : m.side === 1 ? 1 : 0 };   // (1 - BackSide)
+      };
+      // a ray straight down from (x, y0, z), at most `far` long: the hits on the triangles of one object (as Ray.intersectTriangle does it)
+      const rsTriHits = (e, x, y0, z, far, out) => {
+        const G = e.tg, L = G.map.get(Math.floor(x / 4) + "," + Math.floor(z / 4)); if (!L) return;
+        const T = G.T;
+        for (const t of L) {
+          const j = t * 9, ax = T[j], ay = T[j + 1], az = T[j + 2], bx = T[j + 3] - ax, by = T[j + 4] - ay, bz = T[j + 5] - az, cx = T[j + 6] - ax, cy = T[j + 7] - ay, cz = T[j + 8] - az;
+          let ny = bz * cx - bx * cz; if (G.flip) ny = -ny;   // the normal's height (in the object's own winding)
+          if (ny === 0 || G.side === 0 && ny < 0 || G.side === 1 && ny > 0) continue;
+          const px = x - ax, pz = z - az, den = bx * cz - bz * cx;   // the point on the triangle's ground plan: a + u b + v c
+          if (den === 0) continue;
+          const u = (px * cz - pz * cx) / den, v = (bx * pz - bz * px) / den;
+          if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9) continue;
+          const y = ay + u * by + v * cy, d = y0 - y;
+          if (d < 0 || d > far) continue;
+          out.push({ distance: d, point: new Vector3(x, y, z), object: e.o });
+        }
+      };
       const rsNear = (x, z, from) => {
         const IX = RS.ix || (RS.ix = (() => {
           const I = { map: new Map(), always: [], ents: [], frame: -1 };
+          const put = (e, b) => { for (let cx = Math.floor(b.min.x / 8); cx <= Math.floor(b.max.x / 8); cx++) for (let cz = Math.floor(b.min.z / 8); cz <= Math.floor(b.max.z / 8); cz++) { const kk = cx + "," + cz; let L = I.map.get(kk); if (!L) I.map.set(kk, L = []); L.push(e); } };
           RS.list.forEach((o, i) => {
             let b = null; try { b = rsBox(o); } catch (_) { b = null; }
             const e = { o, i, b, m: o.matrixWorld.elements.slice(), k: rsKey(o), dyn: !b || b.isEmpty() };
             I.ents.push(e);
-            if (e.dyn || b.max.x - b.min.x > 400 || b.max.z - b.min.z > 400) { e.dyn = true; I.always.push(e); return; }
-            for (let cx = Math.floor(b.min.x / 8); cx <= Math.floor(b.max.x / 8); cx++) for (let cz = Math.floor(b.min.z / 8); cz <= Math.floor(b.max.z / 8); cz++) { const kk = cx + "," + cz; let L = I.map.get(kk); if (!L) I.map.set(kk, L = []); L.push(e); }
+            if (e.dyn) { I.always.push(e); return; }
+            if (o.isInstancedMesh && o.count > 1) {   // each copy by its own box
+              const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+              for (let j = 0; j < o.count; j++) {
+                o.getMatrixAt(j, RSM.m); RSM.m.premultiply(o.matrixWorld);
+                const bj = g.boundingBox.clone().applyMatrix4(RSM.m);
+                const sub = { p: e, i, j, b: bj, w: RSM.m.clone() };
+                if (bj.max.x - bj.min.x > 400 || bj.max.z - bj.min.z > 400) { e.dyn = true; I.always.push(e); return; }   // (a copy as wide as the mount: the whole as before)
+                put(sub, bj);
+              }
+              return;
+            }
+            if (b.max.x - b.min.x > 400 || b.max.z - b.min.z > 400) { e.dyn = true; I.always.push(e); return; }
+            e.tg = rsTri(o);
+            put(e, b);
           });
           return I;
         })());
@@ -1378,11 +1434,28 @@
             if (!same) { e.dyn = true; IX.always.push(e); }
           }
         }
-        const out = [], E = 1e-3, L = IX.map.get(Math.floor(x / 8) + "," + Math.floor(z / 8)) || [];
-        for (const e of L) { if (e.dyn) continue; const b = e.b; if (x >= b.min.x - E && x <= b.max.x + E && z >= b.min.z - E && z <= b.max.z + E && b.max.y >= from - 60 - E && b.min.y <= from + E) out.push(e); }
-        for (const e of IX.always) out.push(e);
-        out.sort((p, q) => p.i - q.i);
-        return out.map((e) => e.o);
+        const objs = [], subs = [], tris = [], E = 1e-3, L = IX.map.get(Math.floor(x / 8) + "," + Math.floor(z / 8)) || [];
+        for (const e of L) {
+          const pe = e.p || e; if (pe.dyn) continue;
+          const b = e.b; if (x >= b.min.x - E && x <= b.max.x + E && z >= b.min.z - E && z <= b.max.z + E && b.max.y >= from - 60 - E && b.min.y <= from + E) (e.p ? subs : e.tg ? tris : objs).push(e);
+        }
+        for (const e of IX.always) objs.push(e);
+        objs.sort((p, q) => p.i - q.i);
+        return { objs: objs.map((e) => e.o), subs, tris };
+      };
+      // the hits of a ray: the whole objects (three.js), and the copies one by one (as InstancedMesh.raycast does for each of its copies)
+      const rsHits = (rc, near) => {
+        const H = rc.intersectObjects(near.objs, false);
+        if (near.tris.length) { const o = rc.ray.origin; for (const e of near.tris) rsTriHits(e, o.x, o.y, o.z, rc.far, H); }
+        if (!near.subs.length && !near.tris.length) return H;
+        const T = RSM.mesh;
+        for (const sb of near.subs) {
+          const o = sb.p.o; T.geometry = o.geometry; T.material = o.material; T.matrixWorld.copy(sb.w);
+          RSM.hits.length = 0; T.raycast(rc, RSM.hits);
+          for (const h of RSM.hits) { h.object = o; h.instanceId = sb.j; H.push(h); }
+        }
+        H.sort((p, q) => p.distance - q.distance);
+        return H;
       };
       const rayFloor = (x0, z0, from) => {   // the first solid under (x, from, z) near the courts (the solids' list built once)
         const q0 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x0, z0) : [x0, z0], x = q0[0], z = q0[1];   // WARP_FLOOR_487: where the point is shown
@@ -1406,7 +1479,7 @@
           });
         }
         RS.rc.set(RS.o.set(x, from, z), RS.d); RS.rc.far = 60;
-        for (const h of RS.rc.intersectObjects(rsNear(x, z, from), false)) {
+        for (const h of rsHits(RS.rc, rsNear(x, z, from))) {
           let ok = true; for (let q = h.object; q; q = q.parent) if (q.visible === false) { ok = false; break; }
           if (ok) return h.point.y;
         }
@@ -1956,6 +2029,9 @@
         D2.DG.visible = true;
         SHL.run = true;
         apply(0);
+        // LIB_STUTTER_501: החומרים של מה שיופיע בהמשך ההדגמה (הנרות, הכד, המים, הניסוך) מהודרים כבר עכשיו, ברקע ובמקביל - ולא ברגע
+        // שהם מופיעים, שבו כל הידור עצר את התנועה
+        try { const R = ctx2.renderer; if (R && typeof R.compileAsync === "function") R.compileAsync(D2.DG, ctx2.camera, ctx2.scene).catch(() => {}); } catch (_) {}   // (של ההדגמה בלבד, עם האורות של הסצנה)
         Wk.run(keys(), capsOf(), finish);
         return true;
       };
