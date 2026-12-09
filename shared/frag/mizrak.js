@@ -39,6 +39,8 @@
         for (const ch of g.children) ch.position.sub(off);
         g.userData.R = R;
         g.userData.H = H;
+        g.userData.rodA = a;   // MIZRAK_ROD_501: זווית הידית מעל האופק, ואורכה (fig-kit.js holdMz)
+        g.userData.rodL = L;
         g.userData.rimY = H + y0 - off.y;
         g.userData.lip = (ang) => new Vector3(Math.sin(ang) * R, H + y0, Math.cos(ang) * R).sub(off);
         return g;

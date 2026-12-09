@@ -115,5 +115,44 @@
       stand(K, q[0], y + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0), q[1], !mv && yaw1 != null ? yaw1 : q[2], 0);
       return mv;
     };
-    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW };
+    // MIZRAK_ROD_501 (יוני, 9.12.2026: ״המזרק יוצא מהידים... למה הוא לא מחזיק את המזרק בידית? בשביל מה היא נועדה? תקן בכל ההדגמות״):
+    // יד סגורה סביב ידית דקה. C - מרכז הטבעת של היד הסגורה, ax - כיוון הידית דרך הטבעת (מן הזרת אל האצבע), wd - הכיוון מן הטבעת
+    // אל פרק היד; הכול במסגרת של הדמות. מחזירה את מרכז הטבעת בעולם, כפי שהזרוע הגיעה אליו
+    const _hq = new Quaternion(), _hm = new Matrix4(), _hm2 = new Matrix4(), _ha = new Vector3(), _hw = new Vector3(), _hx = new Vector3(), _hg = new Vector3(), _hc = new Vector3();
+    const RING = {};
+    const ringOf = (sd, pose) => { const k = sd + pose; if (!RING[k]) { const G = KK.handAt(sd, pose), A = KK.handAt(sd, pose + "Ax").normalize(), W = G.clone().negate(); W.addScaledVector(A, -W.dot(A)).normalize(); RING[k] = { G, A, W, M: new Matrix4().makeBasis(A, W, new Vector3().crossVectors(A, W)).transpose() }; } return RING[k]; };
+    const holdAt = (K, sd, C, ax, wd, pose, out) => {
+      pose = pose || "fist";
+      if (!KK.handAt) { reachL(K, sd, C.x, C.y, C.z, pose); return handW(K, sd, out); }
+      const R = ringOf(sd, pose);
+      _ha.copy(ax).normalize(); _hw.copy(wd).addScaledVector(_ha, -wd.dot(_ha));
+      if (_hw.lengthSq() < 1e-6) _hw.set(0, 1, 0).addScaledVector(_ha, -_ha.y);
+      _hw.normalize();
+      _hm.makeBasis(_ha, _hw, _hx.crossVectors(_ha, _hw)).multiply(_hm2.copy(R.M));
+      _hq.setFromRotationMatrix(_hm);
+      _hg.copy(R.G).applyQuaternion(_hq);
+      armTo(K.arms[sd], _hc.copy(C).sub(_hg), _hq, pose, POLE_HOLD[sd]);
+      return toW(K, _hc.copy(K.arms[sd].W).add(_hg), out || new Vector3());
+    };
+    // מזרק (shared/frag/mizrak.js, at: "rod") ביד אחת, בידית. C - מקום היד במסגרת הדמות; psi - כיוון הידית מן היד אל הכלי, סביב
+    // הציר האנכי (0 - לפניו, חיובי - לשמאלו); gam - הטיית הפה קדימה, סביב ציר הרוחב (0 - זקוף); s - מקום האחיזה לאורך הידית (1 - בקצה,
+    // 0 - בשפה); wd - הכיוון מן היד אל פרק היד (ברירת מחדל: למעלה). המזרק נשאר במקום שבו היד הגיעה. מחזירה את מרכז הפה בעולם
+    const _me = new Euler(), _mq = new Quaternion(), _mq2 = new Quaternion(), _mAx = new Vector3(), _mWd = new Vector3(), _mP = new Vector3(), _mL0 = new Vector3(), _mL1 = new Vector3();
+    const holdMz = (K, sd, mz, C, psi, gam, s, wd, out) => {
+      const U = mz.userData, a = U.rodA != null ? U.rodA : Math.atan2(0.42, 1), L = U.rodL || 2 * (U.R || 0.15), sh = 1 - (s == null ? 1 : s);
+      _me.set(0, Math.PI / 2 + (psi || 0), gam || 0, "YXZ"); _mq.setFromEuler(_me);
+      _mAx.set(-Math.cos(a), -Math.sin(a), 0).applyQuaternion(_mq);   // הידית מן הקצה אל השפה, במסגרת של הדמות
+      holdAt(K, sd, C, _mAx, wd || _mWd.set(0, 1, 0), "fist", _mP);
+      _me.set(K.st.lean || 0, K.st.yaw, 0, "YXZ"); _mq2.setFromEuler(_me);
+      mz.quaternion.copy(_mq2).multiply(_mq);
+      _mAx.applyQuaternion(_mq2);
+      mz.position.copy(_mP).addScaledVector(_mAx, -sh * L);   // (מקום הקצה: אחורה לאורך הידית ממקום היד)
+      mz.updateMatrixWorld(true);
+      if (!U.lip) return out ? out.copy(mz.position) : null;
+      _mL0.copy(U.lip(0)).add(_mL1.copy(U.lip(Math.PI))).multiplyScalar(0.5);
+      return mz.localToWorld(out ? out.copy(_mL0) : _mL0.clone());
+    };
+    // מקום על שפת המזרק בעולם (a - סביב הציר, מ־+z; -PI/2 - השפה הקדמית, אל הכלי מן היד)
+    const mzLip = (mz, a, out) => { mz.updateMatrixWorld(true); return mz.localToWorld((out || new Vector3()).copy(mz.userData.lip(a))); };
+    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
   }

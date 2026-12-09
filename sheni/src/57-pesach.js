@@ -379,7 +379,7 @@
         const mat = R.metal === "gold" ? goldM : silverM;
         const bowls = [];
         for (let k = 0; k < NP; k++) {
-          const b = tm_mizrak(mat, { r: 0.15, grip: 0.5, bloodMat: bloodM, seg: 24 }); b.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); G.add(b); bowls.push(b); b.visible = false;
+          const b = tm_mizrak(mat, { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 }); b.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); G.add(b); bowls.push(b); b.visible = false;   // MIZRAK_ROD_501: נאחז בקצה הידית
           const bl = b.userData.blood; if (bl) { bl.position.y += 0.12 * b.userData.H; bl.scale.setScalar(0.92 / 0.8); }   // full - near its lip, seen from the side too
         }
         return { x: R.x, mat, P, bowls };
@@ -504,139 +504,222 @@
       c.g.position.set(x, c.y + (walking ? Math.abs(Math.sin(t * 8 + i)) * 0.03 : 0), z); c.g.rotation.y = yaw; c.g.visible = true;
     };
     // ===== PESACH_PASS_488: THE BOWLS FROM HAND TO HAND
-    // where a bowl is held, from its middle (grip 0.5), in its holder's frame: two hands under its two sides, or one hand under its point
-    const HOLD2 = { 1: new Vector3(0.09, -0.045, -0.075), "-1": new Vector3(-0.09, -0.045, -0.075) }, HOLD1 = new Vector3(0, -0.235, -0.07);
-    const REST = new Vector3(0, 1.74, 0.5);   // the bowl before him, at rest (in his frame)
+    // MIZRAK_ROD_501 (יוני, 9.12.2026: ״המזרק יוצא מהידים... למה הוא לא מחזיק את המזרק בידית? בשביל מה היא נועדה? תקן בכל ההדגמות
+    // (קרבן פסח ועוד)״): כל בזך נאחז בידית שלו, ביד אחת סגורה סביבה. עד כאן הוא היה מונח בשתי הידיים, תחת צדיו.
+    //   - המלא תמיד ביד ימין: בקבלה, בהולכה מיד ליד ובזריקה. הריקן ביד שמאל.
+    //   - במסירה שני הכהנים פונים זה אל זה. הידית עוברת ביניהם לרוחב, ושתי הידיים עליה: הנותן במקום שבו הוא אוחז, והמקבל במקום
+    //     האחר - אחד בקצה הידית, והשני קרוב לשפה. לכן מקום האחיזה מתחלף מכהן לכהן בשורה (SFULL, SEMPTY). רק אחרי שהמקבל סגר את
+    //     ידו, הנותן מרפה.
+    //   - הראשון בשורה מעביר את הבזך הריק מיד שמאל לימין לפני השחיטה. האחרון, אחרי הזריקה, מחזיר אותו ליד שמאל.
+    // המקומות, הזמנים והתנועות - בחירת מודל
+    const HOLD_Y = 1.66;
+    const C_REST = { 1: new Vector3(0.16, HOLD_Y, 0.32), "-1": new Vector3(-0.16, HOLD_Y, 0.32) };   // יד האוחזת לפניו, במסגרת שלו
+    const SFULL = (j) => (j % 2 ? 0.3 : 0.97), SEMPTY = (j) => (j % 2 ? 0.97 : 0.3);
+    // כיוון הידית מן היד אל הכלי (0 - לפניו, חיובי - לשמאלו): במנוחה הכלי לפני גופו; במסירה הידית לרוחב, אל הצד שמעבר ליד
+    const psiRest = (sd, s) => (s > 0.6 ? 1 : -1) * -sd * 0.6, psiPass = (sd, s) => (s > 0.6 ? 1 : -1) * -sd * Math.PI / 2;
+    const UPV = new Vector3(0, 1, 0);
     const _p = new Vector3(), _p2 = new Vector3(), _l = new Vector3(), _l2 = new Vector3(), _t = new Vector3(), _t2 = new Vector3();
-    // his hands on a bowl at the world point P: "two" - both hands; sd - that hand alone (the other hanging or elsewhere: `other`)
-    const handOn = (K, sd, P, kind) => {
-      toL(K, P, _l);
-      if (kind === "two") armTo(K.arms[sd], _l2.copy(_l).add(HOLD2[sd]), Q_CUP[sd], "flat", POLE_HOLD[sd]);
-      else armTo(K.arms[sd], _l2.copy(_l).add(HOLD1), Q_UP[sd], "flat", POLE_HOLD[sd]);
+    const _hq = new Quaternion(), _hm = new Matrix4(), _ha = new Vector3(), _hw = new Vector3(), _hx = new Vector3(), _hg = new Vector3(), _hc = new Vector3();
+    const _me = new Euler(), _mq = new Quaternion(), _mq2 = new Quaternion(), _mAx = new Vector3(), _mP = new Vector3(), _mC = new Vector3(), _mO = new Vector3();
+    const RING = {};
+    const ringOf = (sd) => { if (!RING[sd]) { const G0 = KK.handAt(sd, "fist"), A0 = KK.handAt(sd, "fistAx").normalize(), W0 = G0.clone().negate(); W0.addScaledVector(A0, -W0.dot(A0)).normalize(); RING[sd] = { G: G0, M: new Matrix4().makeBasis(A0, W0, new Vector3().crossVectors(A0, W0)).transpose() }; } return RING[sd]; };
+    // יד סגורה סביב הידית: C - מרכז הטבעת שלה, ax - כיוון הידית (אל הכלי), wd - הכיוון אל פרק היד; הכול במסגרת של הדמות
+    const holdAtK = (K, sd, C, ax, wd) => {
+      const R = ringOf(sd);
+      _ha.copy(ax).normalize(); _hw.copy(wd).addScaledVector(_ha, -wd.dot(_ha));
+      if (_hw.lengthSq() < 1e-6) _hw.set(0, 0, -1).addScaledVector(_ha, -_ha.z);
+      _hw.normalize();
+      _hm.makeBasis(_ha, _hw, _hx.crossVectors(_ha, _hw)).multiply(R.M);
+      _hq.setFromRotationMatrix(_hm);
+      _hg.copy(R.G).applyQuaternion(_hq);
+      armTo(K.arms[sd], _hc.copy(C).sub(_hg), _hq, "fist", POLE_HOLD[sd]);
     };
-    const handFree = (K, sd, lp) => { if (lp) armTo(K.arms[sd], lp, Q_UP[sd], "flat", POLE_HOLD[sd]); else armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]); };
-    // a bowl at the world point P (upright, or tipped forward by tilt about its holder's side axis), set by its holder's lift
-    const bowlAt = (b, P, K, tilt, yaw) => {
-      b.visible = true;
-      const lf = K ? liftH(K.st.x, K.st.z) - liftH(P.x, P.z) : 0;
-      b.position.set(P.x, P.y + lf, P.z);
-      b.rotation.set(tilt || 0, yaw || 0, 0, "YXZ");
+    // מרכז הטבעת של היד בעולם, כפי שהזרוע הגיעה
+    const ringW = (K, sd, out) => toW(K, _hc.copy(ringOf(sd).G).applyQuaternion(K.arms[sd].hd.quaternion).add(K.arms[sd].W), out);
+    const rodL = (b, out) => out.set(-Math.cos(b.userData.rodA), -Math.sin(b.userData.rodA), 0);   // הידית מן הקצה אל השפה, במסגרת הכלי
+    const rimL = (b) => { const U = b.userData; if (!U.rim0) U.rim0 = U.lip(0).add(U.lip(Math.PI)).multiplyScalar(0.5); return U.rim0; };
+    // הסיבוב של הכלי: סביב האנך לפי פני האוחז ו־psi, והטיית הפה קדימה gam (בלי הטיית הגוף שלו: הכלי לא נוטה עמו)
+    const bowlQ = (K, psi, gam, out) => { _me.set(0, K.st.yaw + Math.PI / 2 + psi, gam || 0, "YXZ"); return out.setFromEuler(_me); };
+    // כיוון בעולם אל מסגרת הגוף הנוטה שלו
+    const dirL = (K, v) => { _me.set(K.st.lean || 0, K.st.yaw, 0, "YXZ"); _mq2.setFromEuler(_me).invert(); return v.applyQuaternion(_mq2); };
+    // אחרי שהכלי הועמד: נשמר מקומו בלי ההגבהה של הספסלים (P0), ומוגבה כמו האוחז (PESACH_PASS_488). מחזיר את מרכז הפה ואת השפה הקדמית
+    const BR = { rim: new Vector3(), lip: new Vector3() };
+    const finishB = (b, K) => {
+      const U = b.userData; b.visible = true;
+      b.updateMatrixWorld(true);
+      b.localToWorld(BR.rim.copy(rimL(b)));
+      b.localToWorld(BR.lip.copy(U.lip(-Math.PI / 2)));
+      (U.P0 || (U.P0 = new Vector3())).copy(b.position);
+      b.position.y += K ? liftH(K.st.x, K.st.z) - liftH(b.position.x, b.position.z) : 0;
+      return BR;
     };
-    // the point of a bowl held at rest by K, and the point at his frame's p
-    const ptL = (K, x, y, z, out) => toW(K, _p.set(x, y, z), out || new Vector3());
-    // the yaw from K's feet to a world point
+    // הכלי ביד sd של K, שמרכז הטבעת שלה ב־C (במסגרת שלו), במקום האחיזה s לאורך הידית (1 - בקצה)
+    const holdB = (K, sd, b, C, psi, gam, s) => {
+      const U = b.userData;
+      bowlQ(K, psi, gam, _mq);
+      dirL(K, rodL(b, _mAx).applyQuaternion(_mq));
+      holdAtK(K, sd, C, _mAx, UPV);
+      ringW(K, sd, _mP);
+      b.quaternion.copy(_mq);
+      rodL(b, _mAx).applyQuaternion(_mq);
+      b.position.copy(_mP).addScaledVector(_mAx, -(1 - s) * U.rodL);
+      return finishB(b, K);
+    };
+    // היד שאוחזת בכלי שכבר עומד במקומו, במקום s; w < 1 - היד בדרך אליו, מן המקום C0
+    const gripB = (K, sd, b, s, w, C0) => {
+      const U = b.userData;
+      rodL(b, _mAx).applyQuaternion(b.quaternion);
+      _mP.copy(U.P0).addScaledVector(_mAx, (1 - s) * U.rodL);
+      toL(K, _mP, _mC);
+      if (w != null && w < 1 && C0) _mC.lerpVectors(C0, _mC, w);
+      holdAtK(K, sd, _mC, dirL(K, _mAx), UPV);
+    };
+    // מקום היד שמביא את מרכז הפה אל R (בעולם)
+    const handFor = (K, b, R, psi, gam, s, out) => {
+      const U = b.userData;
+      bowlQ(K, psi, gam, _mq);
+      _mO.copy(rimL(b)).addScaledVector(rodL(b, _mAx), -(1 - s) * U.rodL).applyQuaternion(_mq);   // מן היד אל הפה, בעולם
+      return toL(K, _mC.copy(R).sub(_mO), out);
+    };
+    // מקום היד של הנותן במסירה: שתי האחיזות סביב M
+    const passC = (Gv, b, sG, sR, psi, Mw, out) => {
+      bowlQ(Gv, psi, 0, _mq); rodL(b, _mAx).applyQuaternion(_mq);
+      return toL(Gv, _mP.copy(Mw).addScaledVector(_mAx, (sR - sG) / 2 * b.userData.rodL), out);
+    };
+    // כיוון הכלי (סביב האנך) ביחס לפני K, מסיבובו בעולם
+    const psiOf = (K, b) => { rodL(b, _mAx).applyQuaternion(b.quaternion); return Math.atan2(_mAx.x, _mAx.z) - K.st.yaw; };
+    const handFree = (K, sd) => armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]);
+    const FREE = { 1: new Vector3(0.22, 1.4, 0.22), "-1": new Vector3(-0.22, 1.4, 0.22) };   // יד שבאה לאחוז, מתחילת דרכה
+    const lerpV = (a, b2, w, out) => out.lerpVectors(a, b2, w);
+    // the yaw from (x, z) to a world point
     const yawTo = (x, z, P) => Math.atan2(P.x - x, P.z - z);
+    const _c1 = new Vector3(), _c2 = new Vector3(), _c3 = new Vector3();
     // the frame of one row at time tau from its lamb's slaughter: each priest's stance, his hands, the bowls
     const M = new Vector3(), Pa = new Vector3(), Pb = new Vector3();
     const rowFrame = (R, ri, tau, pour, shown) => {
       const x = R.x, E = Math.PI / 2;   // facing east
-      const full = []; for (let j = 0; j < NP; j++) full[j] = false;
       // who is busy now: the head receiving (tau 0 .. RCV), the hand-over k (priests NP-1-k and NP-2-k), the last's throw
       let mode = "idle", k = -1, u = 0;
-      if (tau >= -1.1 && tau < 0) { mode = "pre"; u = (tau + 1.1) / 1.1; }   // PESACH_SHECHITA_488: he comes down to the neck before the cut
+      if (tau >= -2.4 && tau < -1.1) { mode = "xfer"; u = (tau + 2.4) / 1.3; }   // MIZRAK_ROD_501: הבזך הריק עובר ליד ימין
+      else if (tau >= -1.1 && tau < 0) { mode = "pre"; u = (tau + 1.1) / 1.1; }   // PESACH_SHECHITA_488: he comes down to the neck before the cut
       else if (tau >= 0 && tau < RCV) { mode = "rcv"; u = tau / RCV; }
       else if (tau >= RCV && tau < RCV + (NP - 1) * SW) { mode = "swap"; k = Math.floor((tau - RCV) / SW); u = (tau - RCV - k * SW) / SW; }
       else if (tau >= RCV + (NP - 1) * SW && tau < PASS_LEN) { mode = "throw"; u = (tau - RCV - (NP - 1) * SW) / THR; }
-      // where the full bowl is (between the stages): with the head from the middle of his receiving, then down the row
-      let fullAt = -1;
-      if (mode === "rcv" && u > 0.55) fullAt = NP - 1;
-      else if (mode === "swap") fullAt = NP - 1 - k;   // (during the hand-over: its giver - its path is drawn below)
-      else if (mode === "throw") fullAt = 0;
       for (let j = 0; j < NP; j++) {
         const K = R.P[j], b = R.bowls[j], z = rowZ(j);
-        const busy = ((mode === "rcv" || mode === "pre") && j === NP - 1) || (mode === "swap" && (j === NP - 1 - k || j === NP - 2 - k)) || (mode === "throw" && j === 0);
+        const busy = ((mode === "rcv" || mode === "pre" || mode === "xfer") && j === NP - 1) || (mode === "swap" && (j === NP - 1 - k || j === NP - 2 - k)) || (mode === "throw" && j === 0);
         if (busy) continue;
+        // at rest: his empty bowl in his left hand, before him
         stand(K, x, z, E, 0);
-        const P = ptL(K, REST.x, REST.y, REST.z, Pa);
-        bowlAt(b, P, K, 0, E);
-        for (const sd of [1, -1]) handOn(K, sd, P, "two");
-        if (b.userData.blood) b.userData.blood.visible = j === fullAt;
+        const s = SEMPTY(j);
+        holdB(K, 1, b, C_REST[1], psiRest(1, s), 0, s);
+        handFree(K, -1);
+        if (b.userData.blood) b.userData.blood.visible = false;
       }
       const dr = D.drops[ri], st = D.streams[ri], sn = D.stains[ri];
       for (const m of dr) m.visible = false; st.visible = false;
       // the blood on the wall: from the throw (or the pour) until the group's going out (drawn by the caller's `stain`)
       const cs = D.cutStreams[ri]; if (cs) cs.visible = false;
-      if (mode === "rcv" || mode === "pre") {   // the head goes to his slain lamb (north of him), bends and holds his bowl under its neck; the blood in it
+      if (mode === "xfer") {
+        // MIZRAK_ROD_501: יד ימין באה אל הידית (במקום האחר), נסגרת, ויד שמאל מרפה; הבזך עובר לפניו, ביד ימין
+        const j = NP - 1, K = R.P[j], b = R.bowls[j], z = rowZ(j), sE = SEMPTY(j), sF = SFULL(j);
+        stand(K, x, z, E, 0);
+        if (u < 0.45) {
+          holdB(K, 1, b, C_REST[1], psiRest(1, sE), 0, sE);
+          gripB(K, -1, b, sF, sm(seg(u, 0.05, 0.42)), FREE[-1]);
+        } else {
+          const w = sm(seg(u, 0.5, 0.95));
+          // (מאיפה: מקום ימין על הבזך כשהוא במנוחה ביד שמאל)
+          holdB(K, 1, b, C_REST[1], psiRest(1, sE), 0, sE); gripB(K, -1, b, sF); const c0 = toL(K, ringW(K, -1, _c3), _c1), p0 = psiOf(K, b);
+          holdB(K, -1, b, lerpV(c0, C_REST[-1], w, _c2), lerpA(p0, psiRest(-1, sF), w), 0, sF);
+          handFree(K, 1);
+        }
+        if (b.userData.blood) b.userData.blood.visible = false;
+      } else if (mode === "rcv" || mode === "pre") {   // the head goes to his slain lamb (north of him), bends and holds his bowl under its neck; the blood in it
         // PESACH_SHECHITA_488: from before the cut - a step to the neck, the bowl down under the throat, the blood running into it from the
-        // cut (until now the bowl at his chest's height, 0.8 before him, after the slaughter)
-        const j = NP - 1, K = R.P[j], b = R.bowls[j], z = rowZ(j);
+        // cut (until now the bowl at his chest's height, 0.8 before him, after the slaughter). MIZRAK_ROD_501: ביד ימין, בידית; הפה
+        // נוטה אל הצוואר
+        const j = NP - 1, K = R.P[j], b = R.bowls[j], z = rowZ(j), sF = SFULL(j);
         const go = mode === "pre" ? sm(u) : 1 - sm(seg(u, 0.72, 1)), bend = mode === "pre" ? sm(seg(u, 0.3, 1)) : 1 - sm(seg(u, 0.62, 0.9));
-        const th = throatAt(ri, _th, tNow), low = Pb.set(th.x - 0.13, fl(th.x, th.z) + 0.05, th.z + 0.14);
+        const th = throatAt(ri, _th, tNow), low = Pb.set(th.x - 0.06, th.y - 0.1, th.z + 0.12);
         const sx = lerp(x, low.x - 0.05, go), sz = lerp(z, low.z + 0.62, go);
         stand(K, sx, sz, lerpA(E, yawTo(sx, sz, low), sm(Math.min(1, go * 1.6))), 0.3 * bend);
         crouch(K, 0.95 * bend);   // down on his knees to the lamb on the floor (the robe to the floor - the kit has no knees)
-        const rest = ptL(K, REST.x, REST.y, REST.z, Pa), P = rest.lerp(low, bend);
-        bowlAt(b, P, K, 0, K.st.yaw);
-        for (const sd of [1, -1]) handOn(K, sd, P, "two");
+        const gam = 0.75 * bend, psi = lerp(psiRest(-1, sF), 0, bend);
+        const C = lerpV(C_REST[-1], handFor(K, b, low, psi, gam, sF, _c1), bend, _c2);
+        const BRr = holdB(K, -1, b, C, psi, gam, sF);
+        handFree(K, 1);
         if (b.userData.blood) b.userData.blood.visible = mode === "rcv" && u > 0.25;
         if (cs && mode === "rcv" && u < 0.62) {   // the blood from the cut into the bowl
-          const tgt = _w.copy(P).add(_v.set(0, 0.06, 0)), dir = _n.copy(tgt).sub(th), len = dir.length();
+          const tgt = _w.copy(BRr.rim), dir = _n.copy(tgt).sub(th), len = dir.length();
           cs.position.copy(th); cs.quaternion.setFromUnitVectors(DOWN, dir.normalize()); cs.scale.set(1, len, 1); cs.visible = true;
         }
       } else if (mode === "swap") {
         const jb = NP - 1 - k, ja = jb - 1, B = R.P[jb], A = R.P[ja], bF = R.bowls[jb], bE = R.bowls[ja];
         const zb = rowZ(jb), za = rowZ(ja);
         // the meeting point: between them, a little before them (east), at the hands' height
-        M.set(x + 0.32, fl(x, (za + zb) / 2) + 1.86, (za + zb) / 2);
+        M.set(x + 0.32, fl(x, (za + zb) / 2) + 1.84, (za + zb) / 2);
         const tf = u < 0.5 ? sm(seg(u, 0, 0.2)) : 1 - sm(seg(u, 0.64, 0.86));   // turned to each other, leaning in
         const yB = yawTo(x, zb, M), yA = yawTo(x, za, M);
         stand(B, x, zb, lerpA(E, yB, tf), 0.17 * tf);
         stand(A, x, za, lerpA(E, yA, tf), 0.17 * tf);
-        // the full: in B's two hands (rest -> ready -> the meeting point), taken by A's left hand at 0.40, drawn to his left, then his rest
-        const restB = ptL(B, REST.x, REST.y, REST.z, new Vector3()), readyB = ptL(B, 0, 1.82, 0.6, new Vector3());
-        const leftA = ptL(A, 0.2, 1.74, 0.5, new Vector3()), restA = ptL(A, REST.x, REST.y, REST.z, new Vector3());
-        const rightA = ptL(A, -0.32, 1.52, 0.34, new Vector3());   // the empty in his right hand, aside
-        let Pf;
-        if (u < 0.2) Pf = Pa.lerpVectors(restB, readyB, sm(seg(u, 0, 0.2)));
-        else if (u < 0.4) Pf = Pa.lerpVectors(readyB, M, sm(seg(u, 0.2, 0.38)));
-        else if (u < 0.52) Pf = Pa.lerpVectors(M, leftA, sm(seg(u, 0.42, 0.52)));
-        else Pf = Pa.lerpVectors(leftA, restA, sm(seg(u, 0.6, 0.84)));
-        const holderF = u < 0.41 ? B : A;
-        bowlAt(bF, Pf, holderF, 0, holderF.st.yaw);
+        const sFB = SFULL(jb), sFA = SFULL(ja), sEA = SEMPTY(ja), sEB = SEMPTY(jb);
+        // ---- the full, in the right hands: B lifts it to the meeting point; A's right closes on the handle; B lets go; A draws it to his
+        // right, aside, while the empty goes to B; then before him
+        const pPB = psiPass(-1, sFB), passB = passC(B, bF, sFB, sFA, pPB, M, _c3);
+        if (u < 0.41) {
+          const w1 = sm(seg(u, 0, 0.2)), w2 = sm(seg(u, 0.2, 0.38));
+          const C = u < 0.2 ? lerpV(C_REST[-1], _c1.set(-0.08, HOLD_Y + 0.12, 0.48), w1, _c2) : lerpV(_c1.set(-0.08, HOLD_Y + 0.12, 0.48), passB, w2, _c2);
+          holdB(B, -1, bF, C, lerpA(psiRest(-1, sFB), pPB, u < 0.2 ? 0.4 * w1 : 0.4 + 0.6 * w2), 0, sFB);
+          if (u < 0.2) handFree(A, -1); else gripB(A, -1, bF, sFA, sm(seg(u, 0.22, 0.39)), FREE[-1]);
+        } else {
+          // where B gave it: its place then, held now by A
+          holdB(B, -1, bF, passB, pPB, 0, sFB); gripB(A, -1, bF, sFA);
+          const c0 = toL(A, ringW(A, -1, _c3), _c1), p0 = psiOf(A, bF);
+          const aside = _c2.set(-0.34, HOLD_Y - 0.08, 0.22);
+          let C, psi;
+          if (u < 0.64) { const w = sm(seg(u, 0.42, 0.54)); C = lerpV(c0, aside, w, _t); psi = lerpA(p0, psiRest(-1, sFA), w); }
+          else { const w = sm(seg(u, 0.66, 0.86)); C = lerpV(aside, C_REST[-1], w, _t); psi = psiRest(-1, sFA); }
+          holdB(A, -1, bF, C, psi, 0, sFA);
+          handFree(B, -1);
+        }
         if (bF.userData.blood) bF.userData.blood.visible = true;
-        // the empty: A's rest -> his right hand aside -> the meeting point (after the full has left it) -> B's two hands -> B's rest
-        const restA0 = restA, restB2 = restB;
-        let Pe;
-        if (u < 0.2) Pe = Pb.lerpVectors(restA0, rightA, sm(seg(u, 0, 0.2)));
-        else if (u < 0.46) Pe = Pb.copy(rightA);
-        else if (u < 0.6) Pe = Pb.lerpVectors(rightA, M, sm(seg(u, 0.46, 0.58)));
-        else Pe = Pb.lerpVectors(M, restB2, sm(seg(u, 0.64, 0.86)));
-        const holderE = u < 0.61 ? A : B;
-        bowlAt(bE, Pe, holderE, 0, holderE.st.yaw);
+        // ---- the empty, in the left hands: A holds it aside (to his left, low) while the full comes; then to the meeting point; B's left
+        // closes on it; A lets go; B draws it to his rest
+        const pPA = psiPass(1, sEA), passA = passC(A, bE, sEA, sEB, pPA, M, _c3);
+        if (u < 0.61) {
+          const asideL = _c1.set(0.36, HOLD_Y - 0.22, 0.16);
+          let C, psi;
+          if (u < 0.46) { const w = sm(seg(u, 0, 0.2)); C = lerpV(C_REST[1], asideL, w, _c2); psi = psiRest(1, sEA); }
+          else { const w = sm(seg(u, 0.46, 0.58)); C = lerpV(asideL, passA, w, _c2); psi = lerpA(psiRest(1, sEA), pPA, w); }
+          holdB(A, 1, bE, C, psi, 0, sEA);
+          if (u < 0.44) handFree(B, 1); else gripB(B, 1, bE, sEB, sm(seg(u, 0.44, 0.59)), FREE[1]);
+        } else {
+          holdB(A, 1, bE, passA, pPA, 0, sEA); gripB(B, 1, bE, sEB);
+          const c0 = toL(B, ringW(B, 1, _c3), _c1), p0 = psiOf(B, bE), w = sm(seg(u, 0.63, 0.86));
+          holdB(B, 1, bE, lerpV(c0, C_REST[1], w, _c2), lerpA(p0, psiRest(1, sEB), w), 0, sEB);
+          handFree(A, 1);
+        }
         if (bE.userData.blood) bE.userData.blood.visible = false;
-        // B's hands: on the full until he lets it go (0.41), then out to the meeting point for the empty, on it from 0.58
-        if (u < 0.41) { for (const sd of [1, -1]) handOn(B, sd, Pf, "two"); }
-        else if (u < 0.58) { const w = sm(seg(u, 0.42, 0.56)); for (const sd of [1, -1]) { toL(B, M, _l); const lp = _l2.copy(_l).add(HOLD2[sd]); const lp0 = toL(B, readyB, new Vector3()).add(HOLD2[sd]); armTo(B.arms[sd], lp0.lerp(lp, w), Q_CUP[sd], "flat", POLE_HOLD[sd]); } }
-        else { for (const sd of [1, -1]) handOn(B, sd, Pe, "two"); }
-        // A's left: from the rest's hold out to the meeting point (under the full's point), with it to his left, then the two-hand hold
-        if (u < 0.2) { handOn(A, 1, Pe, "two"); }
-        else if (u < 0.38) { const w = sm(seg(u, 0.2, 0.36)); toL(A, M, _l); const lp = _l2.copy(_l).add(HOLD1); const lp0 = toL(A, ptL(A, 0.14, 1.78, 0.55, _p2), new Vector3()); armTo(A.arms[1], lp0.lerp(lp, w), Q_UP[1], "flat", POLE_HOLD[1]); }
-        else if (u < 0.56) handOn(A, 1, Pf, "one");
-        else handOn(A, 1, Pf, "two");
-        // A's right: under the empty (with the left until 0.2, then alone) - out to the meeting point - back to the full's two-hand hold
-        if (u < 0.2) handOn(A, -1, Pe, "two");
-        else if (u < 0.61) handOn(A, -1, Pe, "one");
-        else if (u < 0.7) { const w = sm(seg(u, 0.61, 0.7)); toL(A, Pe, _l); const lp0 = _l2.copy(_l).add(HOLD1); const lp = toL(A, Pf, new Vector3()).add(HOLD2[-1]); armTo(A.arms[-1], lp0.lerp(lp, w), Q_UP[-1], "flat", POLE_HOLD[-1]); }
-        else handOn(A, -1, Pf, "two");
       } else if (mode === "throw") {
         const K = R.P[0], b = R.bowls[0], zA = altarN(), yW = F + 1;   // the yesod's top; its face at zA, the altar's wall an amah in
+        const sF = SFULL(0), sE = SEMPTY(0);
+        let BRr = null;
         if (!pour) {
-          // he turns to the altar (south), lifts the bowl to his chest, swings his arms forward and up - the blood leaves at 0.43 - and
-          // back, and turns again to the east
+          // he turns to the altar (south), lifts the bowl to his chest, swings his arm forward and up - the blood leaves at 0.43 - and
+          // back, and turns again to the east. MIZRAK_ROD_501: ביד ימין, בידית; בתנופה הפה נוטה קדימה, אל המזבח
           const turn = sm(seg(u, 0, 0.18)) * (1 - sm(seg(u, 0.82, 1)));
           stand(K, x, Z_END, lerpA(E, 0, turn), 0.12 * sm(seg(u, 0.3, 0.42)) * (1 - sm(seg(u, 0.55, 0.75))));
           const lift = sm(seg(u, 0.12, 0.3)), swing = sm(seg(u, 0.3, 0.43)), back = sm(seg(u, 0.5, 0.78));
-          const lp = _t.set(0, lerp(lerp(REST.y, 2.02, lift), 2.28, swing), lerp(lerp(REST.z, 0.3, lift), 0.86, swing));
-          lp.lerp(REST, back);
-          const tilt = 1.15 * swing * (1 - back);
-          const P = toW(K, lp, Pa);
-          bowlAt(b, P, K, tilt, K.st.yaw);
-          for (const sd of [1, -1]) handOn(K, sd, P, "two");
+          const C = _c1.set(lerp(-0.16, -0.06, lift), lerp(lerp(HOLD_Y, 1.98, lift), 2.22, swing), lerp(lerp(0.32, 0.26, lift), 0.66, swing));
+          C.lerp(C_REST[-1], back);
+          const psi = lerpA(psiRest(-1, sF), 0, lift * (1 - back)), gam = 1.25 * swing * (1 - back);
+          BRr = holdB(K, -1, b, C, psi, gam, sF);
           if (b.userData.blood) b.userData.blood.visible = u < 0.43;
           // the drops: from the bowl's lip at the throw, in an arc to the altar's wall over the yesod, then running down to it
           const v = seg(u, 0.43, 0.62);
           if (u >= 0.43 && u < 0.9) {
-            const lip = toW(K, _t2.set(0, lp.y + 0.2, lp.z + 0.1), Pb), ly = liftH(K.st.x, K.st.z);
+            const lip = _t2.copy(BRr.lip), ly = liftH(K.st.x, K.st.z);
             dr.forEach((m, jj) => {
               const vj = clamp(v * 1.25 - jj * 0.02, 0, 1), sx = ((jj % 4) - 1.5) * 0.06, sy = (Math.floor(jj / 4) - 1) * 0.05;
               const hx = x + sx, hy = yW + 0.55 + sy, hz = zA + 1 - 0.05;
@@ -651,15 +734,22 @@
           const zS = lerp(Z_END, zA - 0.62, go);
           const reach = sm(seg(u, 0.3, 0.42)) * (1 - sm(seg(u, 0.68, 0.8)));
           stand(K, x, zS, lerpA(E, 0, turn), 0.2 * reach);
-          const lp = _t.set(0, lerp(REST.y, 1.62, reach), lerp(REST.z, 0.92, reach));
-          const tip = 1.75 * sm(seg(u, 0.44, 0.56)) * (1 - sm(seg(u, 0.64, 0.74)));
-          const P = toW(K, lp, Pa);
-          bowlAt(b, P, K, tip, K.st.yaw);
-          for (const sd of [1, -1]) handOn(K, sd, P, "two");
+          const C = lerpV(C_REST[-1], _c1.set(-0.08, 1.52, 0.62), reach, _c2);
+          const tip = 1.6 * sm(seg(u, 0.44, 0.56)) * (1 - sm(seg(u, 0.64, 0.74)));
+          BRr = holdB(K, -1, b, C, lerpA(psiRest(-1, sF), 0, reach), tip, sF);
           if (b.userData.blood) b.userData.blood.visible = u < 0.54;
           if (u > 0.5 && u < 0.64) {
-            const lip = toW(K, _t2.set(0, lp.y + 0.12, lp.z + 0.2), Pb), top = lip.y + liftH(K.st.x, K.st.z) - liftH(lip.x, lip.z);
+            const lip = BRr.lip, top = lip.y + liftH(K.st.x, K.st.z) - liftH(lip.x, lip.z);
             st.visible = true; st.position.set(lip.x, top, lip.z); st.scale.set(1, Math.max(0.02, top - (yW + 0.01)), 1);
+          }
+        }
+        // MIZRAK_ROD_501: מן 0.8, יד שמאל אוחזת בבזך הריק (במקום האחר), יד ימין מרפה, והבזך עובר למנוחה ביד שמאל
+        if (u >= 0.8) {
+          gripB(K, 1, b, sE, sm(seg(u, 0.8, 0.88)), FREE[1]);
+          if (u >= 0.88) {
+            const c0 = toL(K, ringW(K, 1, _c3), _c1), p0 = psiOf(K, b), w = sm(seg(u, 0.9, 1));
+            holdB(K, 1, b, lerpV(c0, C_REST[1], w, _c2), lerpA(p0, psiRest(1, sE), w), 0, sE);
+            handFree(K, -1);
           }
         }
       }

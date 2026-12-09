@@ -33,14 +33,15 @@
     ctx2.root.add(G);
     const FK = tm_figKit(ctx2, SH.priestKit, G);
     if (!FK) return;
-    const { fl, FLC, KF, kohen, rest, stand, toW, reach, reachL, handW, way, along, RH, LH } = FK;
+    const { fl, FLC, KF, kohen, rest, stand, toW, reach, way, along, RH, LH, holdMz, mzLip } = FK;
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u;
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const F = LV.KOH;
     const bloodM = std(0x6a0a0c, { roughness: 0.35 }), goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
-    const _p = new Vector3(), _q = new Vector3(), _r = new Vector3();
+    const _p = new Vector3(), _q = new Vector3(), _r = new Vector3(), _c = new Vector3(), _s = new Vector3();
+    const BIRD_S = 1.6;
     // ---- the altar's measures now (40-altar.js): its place (SH.altarPlace, z), the Mishnah's or R. Yose's first (28), the small ramps' reading
     const AL = () => {
       const P = SH.altarPlace, D = P && P.dz && P.dz[P.current] != null ? P.dz[P.current] : 12.5;
@@ -59,8 +60,8 @@
       D = {};
       D.k1 = kohen(11, "chatatPriest");
       D.k2 = kohen(12, "chatatBirdPriest");
-      // the mizrak (shared/frag/mizrak.js): its blood within, held at its middle
-      D.mz = tm_mizrak(goldM, { r: 0.15, grip: 0.5, bloodMat: bloodM, seg: 24 });
+      // the mizrak (shared/frag/mizrak.js): its blood within. MIZRAK_ROD_501: נאחז בקצה הידית (at: "rod")
+      D.mz = tm_mizrak(goldM, { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 });
       D.mz.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
       G.add(D.mz);
       const bl = D.mz.userData.blood; if (bl) bl.visible = true;
@@ -72,6 +73,7 @@
       D.stream = mk(new CylinderGeometry(0.02, 0.03, 1, 8).translate(0, -0.5, 0), bloodM); D.stream.castShadow = false;
       D.pool = mk(new CircleGeometry(0.28, 18).rotateX(-Math.PI / 2), bloodM); D.pool.castShadow = false;
       // the bird (a turtledove or a young pigeon; its form - a model choice): its body along +z, its head and neck forward; the head on a pivot
+      // BIRD_SEEN_501 (יוני: ״לא רואים את העוף שהוא ממצה״): העוף גדול פי 1.6 (גודלו - בחירת מודל), ומבט קרוב אליו (keys)
       { const g = new Group(), grey = std(0x8f8f96, { roughness: 0.85 }), dark = std(0x5e5e66, { roughness: 0.85 }), pink = std(0xc58a86, { roughness: 0.7 });
         mk(new SphereGeometry(1, 14, 10).scale(0.085, 0.08, 0.15), grey, g);
         for (const s of [-1, 1]) { const w = mk(new SphereGeometry(1, 10, 8).scale(0.03, 0.06, 0.14), dark, g); w.position.set(s * 0.075, 0.015, -0.02); }
@@ -82,7 +84,7 @@
         const hd = mk(new SphereGeometry(0.042, 10, 8), grey, neck); hd.position.set(0, 0.075, 0.05);
         const bk = mk(new ConeGeometry(0.012, 0.035, 6).rotateX(Math.PI / 2), dark, neck); bk.position.set(0, 0.07, 0.095);
         const cut = mk(new SphereGeometry(1, 8, 6).scale(0.03, 0.008, 0.02), bloodM, neck); cut.position.set(0, 0.06, 0.0); cut.visible = false;
-        g.visible = false; G.add(g);
+        g.scale.setScalar(BIRD_S); g.visible = false; G.add(g);
         D.bird = { g, neck, cut }; }
       // its blood on the wall below the red line (the spots of the sprinkling) and its streak down to the yesod (the pressing)
       D.spots = mk(new CircleGeometry(0.16, 14), bloodM); D.spots.castShadow = false; D.spots.visible = false;
@@ -158,10 +160,9 @@
       else { phase = "pour"; const e = WY.down[WY.down.length - 1], yb = [A.x0 + 1.5, A.z1 - 0.5], bk = win(t, T.pour1 + 0.4, T.pour1 + 1.6) * 1.6, ex = e[0] + bk * 0.25, ez = e[1] + bk;   // (and a step back after it)
         stand(K1, ex, fl(ex, ez + A.D, F + 14, 30), ez + A.D, yawTo(e[0], e[1], yb[0], yb[1]), 0.12 * win(t, T.pour0, T.pour0 + 0.6) * (1 - win(t, T.pour1, T.pour1 + 0.4))); }
       // the mizrak in his left hand, before him; his right hand: at rest, or dipping, giving on the horn's edge, wiping on the rim
-      reachL(K1, LH, 0.2, KF.sy - 0.55, 0.42, "grip");
-      const mzP = handW(K1, LH, _p).add(_q.set(0, 0.02, 0));
-      d.mz.position.copy(mzP); d.mz.rotation.set(0, K1.st.yaw, 0);
-      const rim = _r.copy(mzP).add(_q.set(0, 0.17, 0));
+      // MIZRAK_ROD_501: ביד שמאל, בקצה הידית; הכלי לפניו, אל אמצע גופו. בשפיכה הפה נוטה קדימה, אל היסוד (עד כ־70 מעלות), וחוזר
+      const T0 = times(), gam = phase === "pour" ? 1.2 * win(t, T0.pour0, T0.pour0 + 0.8) * (1 - win(t, T0.pour1 + 0.1, T0.pour1 + 0.7)) : 0;
+      const rim = holdMz(K1, LH, d.mz, _c.set(0.2, KF.sy - 0.5 + 0.1 * gam, 0.3 + 0.08 * gam), -0.5, gam, 1, null, _r);
       if (phase === "gift") {
         const k = ORDER[hk], hc = A.horns[k], so = A.out[k], ex = hc[0] + so[0] * 0.05, ez = hc[1] + so[1] * 0.05 + A.D;
         const top = F + 9.95, bot = F + 9.1;
@@ -183,12 +184,14 @@
       // the remainder poured on the yesod's south (in the south-west corner, "יסוד דרומי")
       const yb = H(A, A.x0 + 1.5, F + 1.0, A.z1 - 0.5);
       if (phase === "pour") {
-        const u = win(t, T.pour0, T.pour0 + 0.8);
-        d.mz.rotation.set(-1.1 * u, K1.st.yaw, 0, "YXZ");
-        if (t > T.pour0 + 0.6 && t < T.pour1 + 0.3) { const tip = _q.copy(d.mz.position).add(new Vector3(Math.sin(K1.st.yaw) * 0.16, 0.12, Math.cos(K1.st.yaw) * 0.16)); d.stream.visible = true; d.stream.position.copy(tip); d.stream.scale.set(1, Math.max(0.05, tip.y - (yb[1] + 0.02)), 1); d.stream.rotation.set(0, 0, 0); }
+        // MIZRAK_ROD_501: הדם יוצא מן השפה הקדמית (הרחוקה מן היד) ונופל על היסוד שתחתיה; השלולית שם
+        const lip = mzLip(d.mz, -Math.PI / 2, _q), pz = clamp(lip.z, A.z1 + A.D - 0.92, A.z1 + A.D - 0.08), land = _s.set(lip.x, yb[1] + 0.02, pz);
+        if (!CH.pool) CH.pool = new Vector3();
+        if (t < T.pour0 + 0.85) CH.pool.copy(land);
+        if (t > T.pour0 + 0.6 && t < T.pour1 + 0.3) { const dir = land.clone().sub(lip), len = dir.length(); d.stream.visible = true; d.stream.position.copy(lip); d.stream.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), dir.normalize()); d.stream.scale.set(1, Math.max(0.05, len), 1); }
         if (d.mz.userData.blood) d.mz.userData.blood.visible = t < T.pour1;
       } else if (d.mz.userData.blood) d.mz.userData.blood.visible = true;
-      if (t > T.pour0 + 0.8) { d.pool.visible = true; d.pool.position.set(yb[0], yb[1] + 0.012, yb[2]); const g = win(t, T.pour0 + 0.8, T.pour1); d.pool.scale.set(0.3 + 0.7 * g, 1, 0.3 + 0.7 * g); }
+      if (t > T.pour0 + 0.8) { const pp = CH.pool || _s.set(yb[0], yb[1] + 0.02, yb[2]); d.pool.visible = true; d.pool.position.set(pp.x, yb[1] + 0.012, pp.z); const g = win(t, T.pour0 + 0.8, T.pour1); d.pool.scale.set(0.3 + 0.7 * g, 1, 0.3 + 0.7 * g); }
       // ---- the second priest, the bird, at the south-west corner below - on the floor west of the yesod, his face east to the wall
       const wx = A.x0 + 1.0, bz = A.z1 - 3.4, kx = A.x0 - 0.65;   // the wall's face (over the west yesod) and the place by the corner
       stand(K2, kx, fl(kx, bz + A.D, F + 14, 30), bz + A.D, Math.PI / 2, t >= T.haza0 ? 0.18 : 0);
@@ -196,10 +199,11 @@
       if (t >= T.bird0 - 3) {
         // the bird in his left hand (its legs and wings between his fingers), its neck stretched forward; his right hand at its nape
         const hold = t < T.haza0 ? 0 : t < T.mitz0 ? win(t, T.haza0, T.haza0 + 0.6) : 1, press = win(t, T.mitz0, T.mitz0 + 0.8);
-        const bx = lerp(lerp(kx + 0.55, wx - 0.32, hold), wx - 0.12, press), by = F + lerp(lerp(2.45, 2.75, hold), 2.35, press), bzz = bz + A.D;
-        reach(K2, LH, _q.set(bx - 0.1, by - 0.05, bzz + 0.12), "grip");
-        if (t >= T.melika0 && t < T.melika1) reach(K2, RH, _q.set(bx + 0.06, by + 0.09, bzz), "point");
+        const bx = lerp(lerp(kx + 0.6, wx - 0.4, hold), wx - 0.2, press), by = F + lerp(lerp(2.45, 2.75, hold), 2.35, press), bzz = bz + A.D;
+        reach(K2, LH, _q.set(bx - 0.1 * BIRD_S, by - 0.05 * BIRD_S, bzz + 0.12 * BIRD_S), "grip");
         const b = d.bird; b.g.visible = true; b.g.position.set(bx, by, bzz); b.g.rotation.set(0, Math.PI / 2, 0);
+        // BIRD_SEEN_501: במליקה היד הימנית מעל העורף, והאצבע יורדת אליו מלמעלה (״ויורד בצפרנו״) - פרק היד מעליו ומעט אליו
+        if (t >= T.melika0 - 0.3 && t < T.melika1 + 0.2) { b.g.updateMatrixWorld(true); const nape = b.g.localToWorld(_s.set(0, 0.11, 0.1)); reach(K2, RH, _q.set(nape.x - 0.08, nape.y + 0.14, nape.z + 0.02), "point"); }
         // "ויורד בצפרנו עד שיחתך הסימנין... ואינו מבדיל" - the head bent back from the nape, still on
         const mel = win(t, T.melika0, T.melika1); b.neck.rotation.x = 0.9 * mel; b.cut.visible = mel > 0.3;
         // "ומזה מדמה על קיר המזבח למטה מאמצעו" - spots on the wall under the red line
@@ -211,7 +215,7 @@
       // the tags over their heads
       const top1 = 3.25;
       d.tag1.visible = K1.G.visible; d.tag1.position.set(K1.st.x, K1.st.y + top1, K1.st.z);
-      d.tag2.visible = K2.G.visible; d.tag2.position.set(K2.st.x, K2.st.y + top1, K2.st.z);
+      d.tag2.visible = K2.G.visible && t < T.bird0 + 0.9; d.tag2.position.set(K2.st.x, K2.st.y + top1, K2.st.z);   // (BIRD_SEEN_501: לא במבט הקרוב, שבו השלט מסתיר)
     };
     // ===== THE CAPTIONS and THE EYE
     const caps = () => { const T = times(); return [
@@ -233,9 +237,11 @@
         return [V(c[0] + rx * 5.2 + o[0] * 1.6, F + 10.6, c[1] + rz * 5.2 + o[1] * 1.6), V(h[0] + o[0] * 0.3, F + 9.0, h[1] + o[1] * 0.3)]; };
       const ramp = [V(77, F + 15, 33), V(59, F + 3, 27)], se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
       const down = [V(A.x0 + 4, F + 26, A.z1 + 36), V(A.x0 + 16, F + 3, A.z1 + 8)], low = [V(A.x0 - 9.5, F + 5.6, A.z1 + 2.2), V(A.x0 + 1.2, F + 3.6, A.z1 - 3.2)];   // (the bird's blood below the red line, the sovev over it)
+      // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
+      const bird = [V(A.x0 - 2.6, F + 3.7, A.z1 - 3.4 - 2.9), V(A.x0 + 0.35, F + 2.2, A.z1 - 3.4)];
       return [[0, ...ramp], [T.horn[0] - 3, ...ramp], [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
         [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
-        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.end, ...low]];
+        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.1, ...bird], [T.end, ...bird]];
     };
     // ===== START, STOP
     const W = () => SH.walk;
