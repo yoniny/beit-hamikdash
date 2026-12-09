@@ -28,6 +28,7 @@
     const CH = { run: false, saved: null };
     const G = new Group();
     G.name = "chatatDemo";
+    //@@include blood-kit
     G.visible = false;
     G.userData.noPickTree = true;
     ctx2.root.add(G);
@@ -38,7 +39,7 @@
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const F = LV.KOH;
-    const bloodM = std(0x6a0a0c, { roughness: 0.35 }), goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
+    const BKt = tm_bloodKit(G), bloodM = BKt.mat, goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
     const _p = new Vector3(), _q = new Vector3(), _r = new Vector3(), _c = new Vector3(), _s = new Vector3();
     // NAIL_501: the hand turned so that its fingers go along F and its palm looks toward N, in the figure's own frame (as arm-k.js handQ:
@@ -97,10 +98,15 @@
       // the blood on each horn's edge: two narrow strips on the two outer faces at the corner, growing down as his finger goes
       D.marks = {};
       const markG = new PlaneGeometry(0.11, 1).translate(0, -0.5, 0);
-      for (const k of ["se", "ne", "nw", "sw"]) { D.marks[k] = [mk(markG, bloodM), mk(markG, bloodM)]; for (const m of D.marks[k]) { m.castShadow = false; m.visible = false; } }
+      // BLOOD_KIT_501: כל סימן - תמונה של דם שנמשח באצבע ונזל (לא פס צבוע)
+      const markG2 = new PlaneGeometry(0.15, 1).translate(0, -0.5, 0);
+      let mi = 0;
+      for (const k of ["se", "ne", "nw", "sw"]) { D.marks[k] = [mk(markG2, BKt.dmat("run", 11 + mi++)), mk(markG2, BKt.dmat("run", 11 + mi++))]; for (const m of D.marks[k]) { m.castShadow = false; m.visible = false; m.renderOrder = 4; } }
+      void markG;
       // the remainder: its stream and its pool on the yesod
-      D.stream = mk(new CylinderGeometry(0.02, 0.03, 1, 8).translate(0, -0.5, 0), bloodM); D.stream.castShadow = false;
-      D.pool = mk(new CircleGeometry(0.28, 18).rotateX(-Math.PI / 2), bloodM); D.pool.castShadow = false;
+      // BLOOD_KIT_501: השפיכה כטיפות; השלולית על היסוד - צורה לא סגלגלה ומבריקה
+      D.drip = BKt.drops(48);
+      D.pool = BKt.decal("pool", 0.7, 0.7, 3, true);
       // the bird (a turtledove or a young pigeon; its form - a model choice): its body along +z, its head and neck forward; the head on a pivot
       // BIRD_SEEN_501 (יוני: ״לא רואים את העוף שהוא ממצה״): העוף גדול פי 1.6 (גודלו - בחירת מודל), ומבט קרוב אליו (keys)
       { const g = new Group(), grey = std(0x8f8f96, { roughness: 0.85 }), dark = std(0x5e5e66, { roughness: 0.85 }), pink = std(0xc58a86, { roughness: 0.7 });
@@ -116,9 +122,10 @@
         g.scale.setScalar(BIRD_S); g.visible = false; G.add(g);
         D.bird = { g, neck, cut }; }
       // its blood on the wall below the red line (the spots of the sprinkling) and its streak down to the yesod (the pressing)
-      D.spots = mk(new CircleGeometry(0.16, 14), bloodM); D.spots.castShadow = false; D.spots.visible = false;
-      D.streak = mk(new PlaneGeometry(0.07, 1).translate(0, -0.5, 0), bloodM); D.streak.castShadow = false; D.streak.visible = false;
-      D.bpool = mk(new CircleGeometry(0.16, 14).rotateX(-Math.PI / 2), bloodM); D.bpool.castShadow = false; D.bpool.visible = false;
+      // BLOOD_KIT_501: ההזאה - כתם וטיפות שניתזו על הקיר; המיצוי - נזילות לאורך הקיר אל היסוד; ושם - שלולית קטנה
+      D.spots = BKt.decal("splash", 0.46, 0.46, 5);
+      D.streak = mk(new PlaneGeometry(0.2, 1).translate(0, -0.5, 0), BKt.dmat("run", 7)); D.streak.castShadow = false; D.streak.visible = false; D.streak.renderOrder = 4;
+      D.bpool = BKt.decal("pool", 0.4, 0.4, 9, true);
       // the name tags (as the Hakhel's, HAKHEL_TAGS_488)
       const tagMat = (text) => {
         const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
@@ -174,7 +181,7 @@
     const apply = (t) => {
       const d = build(), A = AL(), WY = ways(A), K1 = d.k1, K2 = d.k2, T = times();
       for (const k of ORDER) for (const m of d.marks[k]) m.visible = false;
-      d.stream.visible = d.pool.visible = false; d.spots.visible = d.streak.visible = d.bpool.visible = false; d.bird.g.visible = false; d.bird.cut.visible = false;
+      d.drip.begin(); d.pool.visible = false; d.spots.visible = d.streak.visible = d.bpool.visible = false; d.bird.g.visible = false; d.bird.cut.visible = false;
       // ---- the first priest: up, round the four horns, down to the yesod
       const PU = hw(A, WY.up), PD = hw(A, WY.down);
       let phase = "up", hk = -1, hu = 0;
@@ -216,11 +223,11 @@
         // MIZRAK_ROD_501: הדם יוצא מן השפה הקדמית (הרחוקה מן היד) ונופל על היסוד שתחתיה; השלולית שם
         const lip = mzLip(d.mz, -Math.PI / 2, _q), pz = clamp(lip.z, A.z1 + A.D - 0.92, A.z1 + A.D - 0.08), land = _s.set(lip.x, yb[1] + 0.02, pz);
         if (!CH.pool) CH.pool = new Vector3();
-        if (t < T.pour0 + 0.85) CH.pool.copy(land);
-        if (t > T.pour0 + 0.6 && t < T.pour1 + 0.3) { const dir = land.clone().sub(lip), len = dir.length(); d.stream.visible = true; d.stream.position.copy(lip); d.stream.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), dir.normalize()); d.stream.scale.set(1, Math.max(0.05, len), 1); }
+        if (t < T.pour0 + 0.85 || !CH.poolSet) { CH.pool.copy(land); CH.poolSet = true; }   // (BLOOD_KIT_501: a segment that starts after the pour finds its place too)
+        if (t > T.pour0 + 0.6 && t < T.pour1 + 0.3) d.drip.stream(lip, land, t, { n: 18, r: 0.02 });   // BLOOD_KIT_501
         if (d.mz.userData.blood) d.mz.userData.blood.visible = t < T.pour1;
       } else if (d.mz.userData.blood) d.mz.userData.blood.visible = true;
-      if (t > T.pour0 + 0.8) { const pp = CH.pool || _s.set(yb[0], yb[1] + 0.02, yb[2]); d.pool.visible = true; d.pool.position.set(pp.x, yb[1] + 0.012, pp.z); const g = win(t, T.pour0 + 0.8, T.pour1); d.pool.scale.set(0.3 + 0.7 * g, 1, 0.3 + 0.7 * g); }
+      if (t > T.pour0 + 0.8) { const pp = CH.poolSet ? CH.pool : _s.set(yb[0], yb[1] + 0.02, yb[2]); d.pool.visible = true; d.pool.position.set(pp.x, yb[1] + 0.012, pp.z); const g = win(t, T.pour0 + 0.8, T.pour1); d.pool.scale.set(0.3 + 0.7 * g, 1, 0.3 + 0.7 * g); }
       // ---- the second priest, the bird, at the south-west corner below - on the floor west of the yesod, his face east to the wall
       const wx = A.x0 + 1.0, bz = A.z1 - 3.4, kx = A.x0 - 0.65;   // the wall's face (over the west yesod) and the place by the corner
       stand(K2, kx, fl(kx, bz + A.D, F + 14, 30), bz + A.D, Math.PI / 2, t >= T.haza0 ? 0.18 : 0);
@@ -252,6 +259,7 @@
       } else K2.G.visible = t >= T.down0;   // (he waits by the corner from when the first goes down)
       // the tags over their heads
       const top1 = 3.25;
+      d.drip.end();
       d.tag1.visible = K1.G.visible; d.tag1.position.set(K1.st.x, K1.st.y + top1, K1.st.z);
       d.tag2.visible = K2.G.visible && t < T.bird0 + 0.9; d.tag2.position.set(K2.st.x, K2.st.y + top1, K2.st.z);   // (BIRD_SEEN_501: לא במבט הקרוב, שבו השלט מסתיר)
     };
@@ -297,7 +305,7 @@
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("chatatDemo");
-      build(); FLC.clear();
+      build(); FLC.clear(); CH.poolSet = false;
       let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
       CH.saved = { lg, labels: lg ? lg.visible : true };
       if (lg) lg.visible = false;

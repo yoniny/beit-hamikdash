@@ -183,7 +183,8 @@
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o || {}));
     const silverM = std(0xe4e8ee, { metalness: 0.55, roughness: 0.22, emissive: 0x5a6068, emissiveIntensity: 0.35, side: DoubleSide });   // (as the Tamid's bowl, MIZRAK_SILVER_A2)
     const goldM = M2.gold || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
-    const bloodM = std(0x6e0c0c, { roughness: 0.35, transparent: true, opacity: 0.95 });
+    //@@include blood-kit
+    const BKp = tm_bloodKit(G), bloodM = BKp.mat;   // BLOOD_KIT_501: הדם - רטוב ומבריק; השפיכה כטיפות; השלולית והנזילה כתמונות של דם
     const waterM = std(0x8fb6d6, { roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0, depthWrite: false });
     const woodM = M2.cedar || std(0x8a5a32, { roughness: 0.8 });
     // PESACH_HANG_488: the flesh under the fleece - the meat's red, its grain and the white of the fat (a canvas, as the Tamid's limbs)
@@ -388,7 +389,8 @@
       // the drops of the throwing (zerika) and the stream of the pouring (shefika), one set to each row's end
       const dropG = new SphereGeometry(0.036, 8, 6);
       D.drops = ROWS.map(() => { const a = []; for (let k = 0; k < 12; k++) { const m = new Mesh(dropG, bloodM); m.visible = false; m.userData.noPick = true; G.add(m); a.push(m); } return a; });
-      D.streams = ROWS.map(() => { const m = new Mesh(new CylinderGeometry(0.022, 0.032, 1, 8).translate(0, -0.5, 0), bloodM); m.visible = false; m.userData.noPick = true; G.add(m); return m; });
+      D.streams = ROWS.map(() => ({ visible: false }));   // BLOOD_KIT_501: (the pouring's stream - drops, D.pd)
+      D.pd = BKp.drops(260);
       // the blood on the altar's wall where it struck, running down onto the yesod (a streak: a canvas - dark at the strike and down its run)
       const streakM = (() => {
         const cv = document.createElement("canvas"); cv.width = 64; cv.height = 128; const c = cv.getContext("2d");
@@ -398,9 +400,10 @@
         const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace;
         return new MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.35, polygonOffset: true, polygonOffsetFactor: -2 });
       })();
-      D.stains = ROWS.map(() => { const m = new Mesh(new PlaneGeometry(0.34, 0.6).translate(0, -0.3, 0), streakM); m.visible = false; m.userData.noPick = true; G.add(m); return m; });
+      D.stains = ROWS.map((_, i) => { const m = new Mesh(new PlaneGeometry(0.4, 0.6).translate(0, -0.3, 0), BKp.dmat("run", 30 + i)); m.visible = false; m.userData.noPick = true; m.renderOrder = 4; G.add(m); return m; });   // BLOOD_KIT_501
+      void streakM;
       const poolM = new MeshStandardMaterial({ color: 0x6a0c0c, roughness: 0.3, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-      D.pools = ROWS.map(() => { const m = new Mesh(new CircleGeometry(0.2, 16).rotateX(-Math.PI / 2), poolM); m.visible = false; m.userData.noPick = true; m.scale.set(1.4, 1, 0.8); G.add(m); return m; });   // and on the yesod's top
+      D.pools = ROWS.map((_, i) => { const m = BKp.decal("pool", 0.5, 0.5, 20 + i, true); m.scale.set(1.4, 1, 0.8); return m; });   // and on the yesod's top (BLOOD_KIT_501)
       // the companies: ten in two files, a lamb before them; four at the rows' heads, two in the east of the court
       const PP = tm_people(ctx2);
       const ROBES = [0x5a4632, 0x3e4a5a, 0x4a5a3e, 0x6a3e3e, 0x584a6a, 0x46586a];
@@ -683,7 +686,7 @@
         if (b.userData.blood) b.userData.blood.visible = mode === "rcv" && u > 0.25;
         if (cs && mode === "rcv" && u < 0.62) {   // the blood from the cut into the bowl
           const tgt = _w.copy(BRr.rim), dir = _n.copy(tgt).sub(th), len = dir.length();
-          cs.position.copy(th); cs.quaternion.setFromUnitVectors(DOWN, dir.normalize()); cs.scale.set(1, len, 1); cs.visible = true;
+          D.pd.stream(th, tgt, tau, { n: 10, r: 0.016, splash: false }); void len;   // BLOOD_KIT_501: מן הצוואר אל הבזך - כטיפות
         }
       } else if (mode === "swap") {
         const jb = NP - 1 - k, ja = jb - 1, B = R.P[jb], A = R.P[ja], bF = R.bowls[jb], bE = R.bowls[ja];
@@ -771,7 +774,7 @@
           if (b.userData.blood) b.userData.blood.visible = u < 0.54;
           if (u > 0.5 && u < 0.64) {
             const lip = BRr.lip, top = lip.y + liftH(K.st.x, K.st.z) - liftH(lip.x, lip.z);
-            st.visible = true; st.position.set(lip.x, top, lip.z); st.scale.set(1, Math.max(0.02, top - (yW + 0.01)), 1);
+            D.pd.stream(_t2.set(lip.x, top, lip.z), _w.set(lip.x + 0.04, yW + 0.01, lip.z), tau, { n: 16, r: 0.02 });   // BLOOD_KIT_501: כטיפות
           }
         }
         // MIZRAK_ROD_501: מן 0.8, יד שמאל אוחזת בבזך הריק (במקום האחר), יד ימין מרפה, והבזך עובר למנוחה ביד שמאל
@@ -789,6 +792,7 @@
     // ---- the frame: everything by the clock t
     const apply = (t) => {
       const d = build();
+      if (d.pd) d.pd.begin();   // BLOOD_KIT_501
       const sh = SH.pesachDay.mode === "shabbat", pour = SH.pesachBlood.mode === "shefika";
       const ci = cycAt(t), c = ci >= 0 ? C[ci] : null;
       tNow = t;   // PESACH_SHECHITA_488: for the throat's place in rowFrame
@@ -910,6 +914,7 @@
         if (sn.visible) { const run = clamp(since / (THR * 0.3), 0, 1); sn.position.set(R.x, y0 + 0.56, zA + 1 - 0.012); sn.rotation.set(0, Math.PI, 0); sn.scale.set(1, 0.3 + 0.62 * run, 1); }
         if (pl.visible) { const g2 = clamp(since / (THR * 0.3), 0.2, 1); pl.position.set(R.x, y0 + 0.012, zA + (pour ? 0.62 : 0.86)); pl.scale.set(1.4 * g2, 1, 0.8 * g2); }
       });
+      if (d.pd) d.pd.end();
       // the parts: a priest with the bowl round the altar's east side, up the ramp, and the smoke on the fire (the first group only)
       {
         const K = d.emu, on = c && c.emu0 > 0 && t >= c.emu0 && t < c.emu1 + 1.5;

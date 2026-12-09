@@ -1553,7 +1553,7 @@
       bmark("ys", 1.4, 0.9, 41.2, F + 0.55, 12.515, 0, "drip", 6);   // the runs down the yesod's south face (its face z 12.5)
       blood.corner = { ne: [70.5, F + 3.1, -18.5], sw: [40.5, F + 3.1, 11.5], ys: [41.2, F + 1.03, 12.0] };   // where the throw strikes (altarG's frame)
       { // the jet and its drops (instanced), the poured stream (pieces of a tube)
-        const bm = new MeshStandardMaterial({ color: 0x6a080b, emissive: 0x3a0305, emissiveIntensity: 1, roughness: 0.2, metalness: 0 });   // (its own glow a little: red, not black, in the dawn's shade)
+        const bm = new MeshPhysicalMaterial({ color: 0x6a080b, emissive: 0x3a0305, emissiveIntensity: 1, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08 });   // (BLOOD_KIT_501: wet)   // (its own glow a little: red, not black, in the dawn's shade)
         const drops = new InstancedMesh(new SphereGeometry(1, 8, 6), bm, 72);
         drops.frustumCulled = false; drops.count = 0; drops.userData.noPick = true; group.add(drops);
         const pour = [];
@@ -3968,7 +3968,7 @@
               put(T.x + dx * sp * q, T.y + (0.6 * bhash(i, 6)) * q - 2.6 * q * q, T.z + dz * sp * q, 0.018 + 0.015 * bhash(i, 7));
             }
           }
-          if (v < 0.42) {   // the jet's body: a tube along the arc behind its head
+          if (false) {   // (BLOOD_KIT_501: no tube - the jet is its drops alone, as the user asked: ״כטיפות ולא סתם צבע אדום״)
             const head = Math.min(1, v / 0.3), tail = Math.max(0, (v - 0.2) / 0.3);
             for (let s2 = 0; s2 < 6; s2++) {
               const pa = lerp(tail, head, s2 / 6), pb = lerp(tail, head, (s2 + 1) / 6), at = (pp) => [lerp(src.x, T.x, pp), lerp(src.y, T.y, pp) + Math.sin(Math.PI * pp) * 0.45, lerp(src.z, T.z, pp)];
@@ -3980,7 +3980,8 @@
         if (v > 0.02 && v < 0.92) {   // the remainder poured out: a stream from the lip down to the yesod
           const c = W.blood.corner.ys, T = W.altarG.localToWorld(_bv[1].set(c[0], c[1], c[2]));
           const at = (t) => [lerp(src.x, T.x, t), src.y - (src.y - T.y) * t * t, lerp(src.z, T.z, t)];
-          for (let s2 = 0; s2 < 8; s2++) { const m = B.pour[s2]; seg(m, at(s2 / 8), at((s2 + 1) / 8)); m.scale.x = m.scale.z = 0.022 + 0.012 * (s2 / 8); m.visible = true; }
+          // BLOOD_KIT_501: the poured remainder as drops falling one after another (faster as they fall), not a tube
+          for (let i = 0; i < 20; i++) { const ph = ((v * 8.8 + i / 20) % 1 + 1) % 1, P = at(ph); put(P[0] + (bhash(i, 11) - 0.5) * 0.012, P[1], P[2] + (bhash(i, 12) - 0.5) * 0.012, 0.015 + 0.007 * bhash(i, 13)); }
           for (let i = 0; i < 10; i++) { const ph = (v * 9 + bhash(i, 8)) % 1, a = bhash(i, 9) * 6.283, d = 0.1 + 0.35 * ph; put(T.x + Math.cos(a) * d, T.y + 0.25 * Math.sin(Math.PI * ph), T.z + Math.sin(a) * d, 0.014 + 0.01 * bhash(i, 10)); }
         }
       }

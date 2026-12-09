@@ -64,7 +64,8 @@
     // ---- the materials
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const stoneM = std(0xb8b0a0, { roughness: 0.85 }), stoneDk = std(0x8e877a, { roughness: 0.9 }), ashM = std(0x6f6a66, { roughness: 1 }), charM = std(0x1d1916, { roughness: 1 });
-    const bloodM = std(0x6e0c0c, { roughness: 0.3 }), waterM = std(0x7fa9c4, { roughness: 0.1, metalness: 0.1 }), boardM = std(0x8a6a44, { roughness: 0.85 });
+    //@@include blood-kit
+    const BKr = tm_bloodKit(G), bloodM = BKr.mat, waterM = std(0x7fa9c4, { roughness: 0.1, metalness: 0.1 }), boardM = std(0x8a6a44, { roughness: 0.85 });
     const ropeM = std(0xb69a62, { roughness: 0.95 }), hyssopM = std(0x6f8a3c, { roughness: 0.8 }), scarletM = std(0xb0182a, { roughness: 0.85 }), cedarM = std(0x9a4e2c, { roughness: 0.7 });
     const bladeM = std(0xd8dde2, { metalness: 0.8, roughness: 0.25 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
@@ -197,7 +198,7 @@
       { const b = mk(new BoxGeometry(0.03, 0.42, 0.06), bladeM, D.knife); b.position.y = 0.3; const h = mk(new CylinderGeometry(0.03, 0.03, 0.16, 8), boardM, D.knife); h.position.y = 0.02; }
       D.palm = mk(new SphereGeometry(0.075, 10, 6).scale(1, 0.25, 1), bloodM);
       D.bdrops = [0, 1, 2, 3, 4].map(() => mk(new SphereGeometry(0.028, 6, 4), bloodM));
-      D.flow = mk(new CylinderGeometry(0.02, 0.012, 1, 6), bloodM);
+      D.flow = mk(new CylinderGeometry(0.02, 0.012, 1, 6), bloodM); D.fdrops = BKr.drops(24);   // BLOOD_KIT_501: (the flow into the palm - drops)
       // PARAH_CUT_501 (יוני, 9.12.2026: ״כשיש שחיטה צריך לראות שחיטה. משהו קורה לבהמה, משפריץ דם״): החתך בצוואר הפרה, והדם הניתז ממנו
       // בתחילת הקבלה (עד כאן רק הסכין והזרם אל כף היד). צורתם - בחירת מודל
       D.gash = mk(new SphereGeometry(1, 12, 6).scale(0.15, 0.05, 0.035), bloodM); D.gash.visible = false;
@@ -298,6 +299,10 @@
     const cupIn = (K, cup, ash) => { handW(K, LH, _p); cup.position.set(_p.x, _p.y - 0.05, _p.z); cup.visible = true; if (ash != null) { D.cupW.position.set(_p.x, _p.y + 0.13, _p.z); D.cupW.visible = true; D.cupAsh.position.set(_p.x, _p.y + 0.14, _p.z); D.cupAsh.visible = ash; } };
     const holdCup = (K) => reachL(K, LH, 0.16, KF.sy - 0.55, 0.36, "flat");
     const apply = (t) => {
+      if (D && D.fdrops) D.fdrops.begin();
+      try { applyIn(t); } finally { if (D && D.fdrops) D.fdrops.end(); }
+    };
+    const applyIn = (t) => {
       if (!D || !P0) return;
       hideAll();
       const A = P0, yose = SH.parahYose.mode === "yose", yTake = yose || SH.parahYose.mode === "rambam";   // (the filling as Rabbi Yose; the taking as he and the Rambam)
@@ -480,7 +485,7 @@
             else { const g = win(t, T.rcv + 1.6, T.sp0 - 0.3); reach(K, RH, _p.set(lerp(throat.x + 0.25, cupL.x, g), lerp(throat.y - 0.28, cupL.y + 0.08, g), lerp(throat.z - 0.05, cupL.z, g)), "flat"); reach(K, LH, cupL, "flat"); }
             const hand = !yehuda || t < T.rcv + 1.6 ? (yehuda ? RH : LH) : LH;
             handW(K, hand, _p); D.palm.position.set(_p.x, _p.y + 0.03, _p.z); D.palm.visible = true; D.palm.scale.setScalar(0.3 + 0.7 * f);
-            if (f < 1) { rodSet(D.flow, _r.set(throat.x, throat.y - 0.05, throat.z), _p); }
+            if (f < 1) { D.fdrops.stream(_r.set(throat.x, throat.y - 0.05, throat.z), _p.clone().add(new Vector3(0, 0.03, 0)), t, { n: 10, r: 0.018, splash: false }); }   // BLOOD_KIT_501: כטיפות
             // PARAH_CUT_501: the spurt in the first moment, beside the flow into the palm
             const su = t - T.rcv;
             if (su < 1.3) D.spurt.forEach((m, k) => { const ph = (su * 1.6 + k * 0.11) % 1, a = (k % 5 - 2) * 0.18, v = 1.4 + (k % 3) * 0.3; m.position.set(throat.x + 0.1 + Math.sin(a) * v * ph * 0.4, throat.y + 0.05 + 0.5 * ph - 1.6 * ph * ph, throat.z + 0.05 + v * ph * 0.45); m.visible = m.position.y > dk + 0.05; });
