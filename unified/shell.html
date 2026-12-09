@@ -28,7 +28,10 @@
     --tm-ink:#f0e4c8;--tm-ink-soft:#e0d0ae;--tm-ink-dim:#c4b28c;--tm-ink-note:#f0e4c8;
     --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
     --tm-shade-title:rgba(0,0,0,.8);--tm-shade-card:rgba(8,5,2,.5);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(8,5,2,.5);
+    --tm-sel:rgba(128,128,128,.4);   /* SELECT_501: צבע הסימון - אפור כמו בוורד, ולא הכחול של הדפדפן */
   }
+  html,body{user-select:none;-webkit-user-select:none}
+  ::selection{background:var(--tm-sel);color:inherit}
   @media(max-width:600px){:root{--topbar-h:44px}}
   html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-main);font-size:var(--font-size-base);line-height:var(--line-height);direction:rtl}
   html,body{background:var(--tm-body);color:var(--tm-bar-ink)}
@@ -124,6 +127,36 @@
     font:600 12.5px var(--font-ui);cursor:pointer;white-space:nowrap}
   header.topbar #tm-upd-get:hover,header.topbar #tm-upd-get:focus-visible{filter:brightness(1.12);outline:none}
   header.topbar #tm-upd-get[disabled]{opacity:0.6;cursor:default}
+  /* FEEDBACK_BAR_501 (יוני, 9.12.2026: ״יש מקום לכפתור משוב בסרגל השקיח?״ - ״כמו דיווח שמגיע אלי, למייל דרך ספרית אוצריא״): באוצריא
+     בלבד. כפתור כמו של בדיקת העדכונים, ומתחת לסרגל טופס קטן: הסוג, הטקסט, ״שליחה״ (feedback.report של אוצריא) */
+  header.topbar #tm-fb{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
+    background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s}
+  header.topbar #tm-fb:hover,header.topbar #tm-fb:focus-visible,header.topbar #tm-fb[aria-expanded="true"]{background:var(--color-primary);color:var(--color-on-primary);outline:none}
+  header.topbar #tm-fb svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  header.topbar #tm-fb-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:min(26em,calc(100vw - 16px));box-sizing:border-box;
+    display:flex;flex-direction:column;gap:9px;padding:10px 14px 12px;
+    background:var(--tm-card-note);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
+    color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default}
+  header.topbar #tm-fb-pop[hidden]{display:none}
+  header.topbar #tm-fb-pop .hd{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13.5px;color:var(--tm-gold)}
+  header.topbar #tm-fb-pop .x{width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--color-primary);
+    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:11px var(--font-ui);line-height:1;cursor:pointer}
+  header.topbar #tm-fb-pop .kinds{display:flex;gap:6px;flex-wrap:wrap}
+  header.topbar #tm-fb-pop .kinds button{height:26px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--tm-bar-edge);
+    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:600 12px var(--font-ui);cursor:pointer}
+  header.topbar #tm-fb-pop .kinds button.on{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
+  header.topbar #tm-fb-pop textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:6.5em;max-height:40vh;padding:7px 9px;
+    border-radius:var(--radius-md);border:1px solid var(--tm-bar-edge);background:var(--color-surface-container);color:var(--tm-ink);font:13px/1.5 var(--font-ui)}
+  header.topbar #tm-fb-pop textarea:focus{outline:2px solid var(--color-primary);outline-offset:0}
+  header.topbar #tm-fb-pop textarea::placeholder{color:var(--tm-ink-dim)}
+  header.topbar #tm-fb-pop .ft{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  header.topbar #tm-fb-pop .st{font-size:11.5px;color:var(--tm-ink-dim)}
+  header.topbar #tm-fb-pop .go{flex:0 0 auto;height:28px;padding:0 18px;border-radius:var(--radius-pill);border:0;background:var(--color-primary);color:var(--color-on-primary);
+    font:600 12.5px var(--font-ui);cursor:pointer}
+  header.topbar #tm-fb-pop .x:hover,header.topbar #tm-fb-pop .x:focus-visible,header.topbar #tm-fb-pop .kinds button:hover,
+  header.topbar #tm-fb-pop .go:hover,header.topbar #tm-fb-pop .go:focus-visible{filter:brightness(1.12);outline:none}
+  header.topbar #tm-fb-pop .go[disabled]{opacity:0.6;cursor:default}
+  @media(max-width:720px){header.topbar #tm-fb .lbl{display:none}header.topbar #tm-fb{padding:0 9px}}
   @media(max-width:900px){header.topbar label.sw .lf{display:none}header.topbar label.sw .lm{display:inline}}
   @media(max-width:720px){header.topbar label.sw small{display:none}header.topbar #tm-upd .lbl{display:none}header.topbar #tm-upd{padding:0 9px}}
   @media(max-width:600px){
@@ -263,6 +296,15 @@
   <header class="topbar"><div class="title">בית המקדש</div><div class="tb-l">
     <div class="grp" id="uni-bar-vr" hidden>
       <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בסרגל הכלים שבתחתית כל בית הכפתור ״משקפת״. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr" aria-label="מציאות מדומה — VR (ניסיוני)"><span class="knob" aria-hidden="true"></span><span><span class="lf">מציאות מדומה — VR</span><span class="lm">VR</span> <small>(ניסיוני)</small></span></label>
+    </div>
+    <div class="grp" id="uni-bar-fb" hidden>
+      <button type="button" id="tm-fb" aria-haspopup="dialog" aria-controls="tm-fb-pop" title="שליחת הערה למפתח התוסף, דרך אוצריא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span class="lbl">משוב</span></button>
+      <div id="tm-fb-pop" role="dialog" aria-label="משוב למפתח" hidden>
+        <div class="hd">משוב למפתח<button type="button" class="x" title="סגירה" aria-label="סגירה">✕</button></div>
+        <div class="kinds" role="radiogroup" aria-label="סוג ההערה"><button type="button" role="radio" data-k="content" aria-checked="false">טעות במקור</button><button type="button" role="radio" data-k="bug" aria-checked="false">תקלה</button><button type="button" role="radio" data-k="other" aria-checked="true" class="on">הצעה</button><button type="button" role="radio" data-k="thanks" aria-checked="false">תודה</button></div>
+        <textarea rows="5" maxlength="4500" placeholder="מה רצית לומר? אם זו טעות — באיזה מקום במודל, ומה המקור."></textarea>
+        <div class="ft"><span class="st" aria-live="polite">אוצריא תציג את ההודעה לאישור לפני השליחה.</span><button type="button" class="go">שליחה</button></div>
+      </div>
     </div>
     <div class="grp" id="uni-bar-web" hidden></div>
     <button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news"><span class="lf">מה חדש בגרסה __PLUGIN_VERSION__</span><span class="ls">מה חדש</span></button><span id="version">v__PLUGIN_VERSION__</span>
@@ -824,6 +866,13 @@ __BACKGROUND_SVG__
   Array.prototype.forEach.call(document.querySelectorAll(".house"), function (b) {
     b.addEventListener("click", function () { if (Date.now() - noteClosedAt < 500) return; show(b.getAttribute("data-house")); });
   });
+  // SELECT_501: במסך הבחירה Ctrl+A אינו מסמן כלום (רק בשדה כתיבה הוא פועל כרגיל)
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "a" || e.key === "A" || e.code === "KeyA")) {
+      var ae = document.activeElement;
+      if (!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable))) e.preventDefault();
+    }
+  }, true);
   document.addEventListener("keydown", function (e) {
     if (current !== "home") return;
     if (e.key === "1") show("rishon");
@@ -927,6 +976,57 @@ __BACKGROUND_SVG__
   // BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the update check (#uni-bar-web) and the
   // VR's switch (#uni-bar-vr) stand in the TOP bar now, beside "מה חדש" and the version; this bar keeps "כפתורים באוצריא" alone, and
   // it hides where none of its groups shows (the one-file HTML, the page in a browser)
+  // FEEDBACK_BAR_501 (יוני, 9.12.2026: ״יש מקום לכפתור משוב בסרגל השקיח?״ - ״כמו דיווח שמגיע אלי, למייל דרך ספרית אוצריא״): המשוב של
+  // מסך הבחירה, באוצריא בלבד. נשלח ב־feedback.report של אוצריא: בלי הרשאה; אוצריא מציגה חלון אישור משלה, ושומרת בעצמה הודעה שאינה
+  // יכולה לשלוח (״queued״). בראש ההודעה: שנשלחה ממסך הבחירה, והגרסאות. THANKS_501 (יוני, 21:08: ״תוסיף גם בדיווח וגם במשוב אפשרות
+  // לכתוב תודה!״): ״תודה״ נשלחת כסוג ״other״, ובראש הפרטים ״[תודה]״.
+  function feedbackForm() {
+    var btn = document.getElementById("tm-fb"), pop = document.getElementById("tm-fb-pop");
+    if (!btn || !pop) return;
+    var ta = pop.querySelector("textarea"), go = pop.querySelector(".go"), st = pop.querySelector(".st"), x = pop.querySelector(".x");
+    var kinds = pop.querySelectorAll(".kinds button"), kind = "other", hint = st.textContent;
+    Array.prototype.forEach.call(kinds, function (k) {
+      k.addEventListener("click", function () {
+        kind = k.getAttribute("data-k");
+        Array.prototype.forEach.call(kinds, function (o) { o.classList.toggle("on", o === k); o.setAttribute("aria-checked", o === k ? "true" : "false"); });
+      });
+    });
+    function open(on) {
+      pop.hidden = !on;
+      btn.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) { st.textContent = hint; try { ta.focus(); } catch (_) {} }
+    }
+    btn.addEventListener("click", function () { open(pop.hidden); });
+    ta.addEventListener("input", function () { if (st.textContent !== hint && !go.disabled) st.textContent = hint; });
+    x.addEventListener("click", function () { open(false); });
+    pop.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); open(false); try { btn.focus(); } catch (_) {} } });
+    go.addEventListener("click", function () {
+      var text = ta.value.trim();
+      if (!text) { st.textContent = "כתבו קודם מה לומר."; try { ta.focus(); } catch (_) {} return; }
+      var ver = "__PLUGIN_VERSION__", H = CFG.houses;
+      var details = ((kind === "thanks" ? "[תודה]\n" : "") + "[מסך הבחירה, תוסף " + ver + "]\n\n" + text + "\n\n---\nבית ראשון " + H.rishon.version + " · בית שני " + H.sheni.version).slice(0, 5000);
+      go.disabled = true;
+      st.textContent = "ממתין לאישור באוצריא...";
+      var done = function (res) {
+        go.disabled = false;
+        var r = typeof res === "string" ? res : res && typeof res.data === "string" ? res.data : null;
+        if (r === "sent" || r === "queued") {
+          ta.value = "";
+          open(false);
+          message(r === "sent" ? "ההערה נשלחה. תודה!" : "אין כרגע חיבור. ההערה תישלח מעצמה כשיחזור החיבור.");
+        } else if (r === "cancelled") {
+          st.textContent = "השליחה בוטלה. הטקסט נשאר כאן.";
+        } else {
+          var code = res && res.error ? res.error.code || res.error.message || "" : "";
+          if (code) console.warn("[shell] feedback.report: " + code);
+          st.textContent = code === "error.conflict" ? "חלון אישור אחר פתוח באוצריא. סגרו אותו ונסו שוב." : "ההערה לא נשלחה. הטקסט נשאר כאן; נסו שוב מאוחר יותר.";
+        }
+      };
+      try {
+        Promise.resolve(window.Otzaria.call("feedback.report", { details: details, reportType: kind === "thanks" ? "other" : kind })).then(done, function (e) { done({ error: { message: e && e.message ? e.message : String(e) } }); });
+      } catch (e) { done({ error: { message: String(e) } }); }
+    });
+  }
   var BAR_KEYS = { reader: "tm.ui.readerButton" };
   (function () {
     var bar = document.getElementById("uni-bar"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");
@@ -950,6 +1050,8 @@ __BACKGROUND_SVG__
       }
       vrCb.addEventListener("change", function () { try { localStorage.setItem("tm.vr.allow", vrCb.checked ? "1" : "0"); } catch (_) {} });
     }
+    var fbG = document.getElementById("uni-bar-fb");
+    if (fbG && OTZ && typeof window.Otzaria.call === "function") { fbG.hidden = false; feedbackForm(); }
     bar.hidden = !Array.prototype.some.call(bar.querySelectorAll(".grp"), function (g) { return !g.hidden; });
     var root = document.documentElement;
     root.classList.toggle("uni-bar-on", !bar.hidden);

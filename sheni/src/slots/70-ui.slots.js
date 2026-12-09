@@ -1711,7 +1711,7 @@
           onPick: (k) => { const S = ctx.shared.pesachRoast; if (S && typeof S.set === "function") S.set(k === "o1" ? "yossi" : "akiva"); },
           // PESACH_ROAST_VIEW_501 (יוני, 9.12.2026 20:15: ״במקום הדגמה קצרה תעשה פשוט מבט מלמעלה שמסביר את ההבדל (ממילא עובר בתפריט לשיטות
           // ומח' ולא הדגמות)״): התנור מלמעלה, בשיטה שנבחרה, לשלושים שניות; השורה בקבוצה ״סדר העבודה ובגדי הכהנים״
-          fly: () => { const F = (ctx.shared.features || {}).pesachRoastView, V = ctx.shared.pesachRoastView; if (F) autoOff.run(F); if (V) { const [e, g] = V.eye(); fly(e, g); } }
+          fly: () => { const F = (ctx.shared.features || {}).pesachRoastView, V = ctx.shared.pesachRoastView; if (F) autoOff.run(F); if (V) { const [e, g] = V.eye(); fly(e, g, undefined, { rendered: true }); } }   // (ROAST_TOP_501: נקודות התמונה כמו שהיא, בלי ההזזה של WARP_487 שעיוותה את הזווית)
         });
         opRow({   // HAKHEL_488 (the user, 8.12.2026 19:34: "תוסיף מתג")
           id: "sh113", short: "הקהל — המלך קורא יושב או עומד", cardFly: true,

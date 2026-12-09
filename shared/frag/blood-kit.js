@@ -1,3 +1,4 @@
+      // HOUSES: sheni (בבית ראשון אין הדגמה עם דם; tools/house-slots.mjs, FRAG_HOUSES_501)
       // ===== BLOOD_KIT_501 (יוני, 9.12.2026 19:22: ״הדם צריך להיות דם ממש (כטיפות ולא סתם צבע אדום)״; 19:23 ״גם פה״): הדם של ההדגמות,
       // קטע משותף (שורת include ״blood-kit״, בתוך הפונקציה של ההדגמה). tm_bloodKit(par) -> { mat, dmat(kind, seed), decal(kind, w, h, seed, flat), drops(n) }:
       //   mat - דם: אדום כהה, רטוב ומבריק (ציפוי שקוף);

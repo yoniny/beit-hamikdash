@@ -662,6 +662,28 @@
       if ((e.key === "Escape" || e.key === "Esc") && typeof ui_barEsc === "function" && ui_barEsc()) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
   } catch (_) {}
+  // SELECT_501 (יוני, 9.12.2026 20:27: ״אפשר לסמן את הטקסט בקונטרול A, או בגרירה עם העכבר, זה שובר את כל הנראות... ולתת אפשרות לסמן רק קטעים
+  // רלוונטים להעתקה. וגם אותם לא בכחול כמו דפדפן אלא אפור כמו וורד״): הסימון חסום בכל הדף (ui_CSS), חוץ מגוף הכרטיס, הכתובית של ההדגמה,
+  // תוצאות החיפוש בכרטיסיות ושדות הכתיבה; Ctrl+A מסמן רק את הקטע שהסימון (או הלחיצה) בתוכו, ובשאר המקומות אינו עושה דבר
+  try {
+    const SEL_OK = "#tm-card .b, #tm-xcard .b, #tm-walk-cap, #tm-csearch-res, .tm-sel-ok";
+    let lastIn = null;
+    // לחיצה מחוץ לקטעים שמותר לסמן מבטלת את הסימון הקודם (כמו בכל תוכנה), ו־Ctrl+A אחריה אינו מסמן כלום
+    window.addEventListener("pointerdown", (e) => {
+      const t = e.target, el = t && t.closest ? t.closest(SEL_OK) : null;
+      lastIn = el || false;
+      if (!el && !(t && t.closest && t.closest("input, textarea"))) { try { const s = window.getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); } catch (_) {} }
+    }, true);
+    window.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || !(e.key === "a" || e.key === "A" || e.code === "KeyA")) return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable)) return;
+      e.preventDefault();
+      const sel = window.getSelection(), an = sel && sel.anchorNode, at = an ? (an.nodeType === 1 ? an : an.parentElement) : null;
+      const box = lastIn === false ? null : lastIn && lastIn.isConnected ? lastIn : at && at.closest ? at.closest(SEL_OK) : null;
+      if (box && sel) { const r = document.createRange(); r.selectNodeContents(box); sel.removeAllRanges(); sel.addRange(r); }
+    }, true);
+  } catch (_) {}
   // 1.0.2: #tm-panel and #tm-xcard start 9 px below the fixed top bar of index.html (--topbar-h: 56 px, 44 px in a narrow window), as below the old 47 px header
   var ui_AUTO_OFF_S = 15;   // 1.0.1-L (L.27): a feature a PLACE switched on goes off by itself after this many seconds
   // 1.0.2 (C): the window "מה חדש" - shown once for this version (ver = manifest.json's version); short plain Hebrew, one line a feature
@@ -936,6 +958,9 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-xcard .b{user-select:text;-webkit-user-select:text}
 #tm-panel,#tm-topbar,#tm-nav,.tm-pill,#tm-xcard .h,#tm-xcard .r,#tm-help,#tm-news .x{user-select:none;-webkit-user-select:none}
 #tm-xcard .b{user-select:text;-webkit-user-select:text}
+html,body{user-select:none;-webkit-user-select:none}
+#tm-card .b,#tm-xcard .b,#tm-walk-cap,#tm-csearch-res,input,textarea,.tm-sel-ok{user-select:text;-webkit-user-select:text}
+::selection{background:rgba(128,128,128,.4);color:inherit}
 #tm-xcard .b{white-space:pre-line}
 #tm-xcard .b,#tm-card .b{line-height:1.5}
 #tm-xcard .b .p,#tm-card .b .p{display:block;margin-top:3px}
@@ -1015,6 +1040,7 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-report .t{font-weight:700;color:var(--tm-ui-title);margin-bottom:6px;font-size:13.5px}
 #tm-report .ty{display:flex;gap:5px;margin-bottom:7px}
 #tm-report .ty button,#tm-report .b button{flex:1;padding:5px 6px;border-radius:7px;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);cursor:pointer;font:12px 'Segoe UI',Arial,sans-serif}
+#tm-report .ty button{white-space:nowrap;flex:1 1 auto;padding-inline:4px}
 #tm-report .ty button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
 #tm-report textarea{width:100%;box-sizing:border-box;height:110px;resize:vertical;padding:6px 8px;border-radius:7px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-field-rgb),.9);color:var(--tm-ui-title);font:12.5px/1.5 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}
 #tm-report textarea:focus{border-color:var(--tm-ui-title)}
@@ -4573,22 +4599,24 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // small form: the kind, the text and "שלח"; the details get the version, the view or the open card, the camera and the readings now
       // chosen. Outside Otzaria (no window.Otzaria.call: the standalone HTML file, a browser) there is no link. =====
       if (typeof window.Otzaria !== "undefined" && window.Otzaria && typeof window.Otzaria.call === "function") {
-        const RT = [["content", "טעות במקור"], ["bug", "תקלה"], ["other", "הצעה"]];
+        // THANKS_501 (יוני, 9.12.2026 21:08: ״תוסיף גם בדיווח וגם במשוב אפשרות לכתוב תודה!״): ״תודה״ - באוצריא אין סוג כזה, ולכן הוא
+        // נשלח כ״other״, ובראש הפרטים ״[תודה]״
+        const RT = [["content", "טעות במקור"], ["bug", "תקלה"], ["other", "הצעה"], ["thanks", "תודה"]];
         const link = document.createElement("button");
         link.type = "button";
         link.id = "tm-report-link";
         link.textContent = "דיווח";
-        link.title = "דיווח על טעות או תקלה";
+        link.title = "דיווח למפתח: טעות, תקלה, הצעה או תודה";
         topbarAdd(link, 40, "report", "דיווח");
         const dlg = document.createElement("div");
         dlg.id = "tm-report";
         dlg.setAttribute("role", "dialog");
-        dlg.setAttribute("aria-label", "דיווח על טעות או תקלה");
+        dlg.setAttribute("aria-label", "דיווח למפתח");
         const box = document.createElement("div");
         box.className = "box";
         const hd = document.createElement("div");
         hd.className = "t";
-        hd.textContent = "דיווח על טעות או תקלה";
+        hd.textContent = "דיווח למפתח";   // (THANKS_501: עכשיו גם הצעה ותודה, ולא רק טעות או תקלה)
         const ty = document.createElement("div");
         ty.className = "ty";
         let kind = "content";
@@ -4705,10 +4733,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           }
           send.disabled = true;
           const hName = (HOUSES.find((h) => h[0] === house) || [null, ""])[1];
-          const details = ("הבית: " + hName + "\n\n" + text + "\n\n---\n" + context()).slice(0, 5000);
+          const rType = kind === "thanks" ? "other" : kind;   // (THANKS_501)
+          const details = ((kind === "thanks" ? "[תודה]\n" : "") + "הבית: " + hName + "\n\n" + text + "\n\n---\n" + context()).slice(0, 5000);
           let res = null;
           try {
-            res = await window.Otzaria.call("feedback.report", { details, reportType: kind });
+            res = await window.Otzaria.call("feedback.report", { details, reportType: rType });
           } catch (e) {
             res = { success: false, error: { message: e && e.message ? e.message : String(e) } };
           }
@@ -4726,7 +4755,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             const code = res && res.error ? res.error.code || res.error.message || "" : "";
             if (code) console.warn("[ui.js] feedback.report: " + code);
             if (code === "error.conflict") tmToast("הדיווח לא נשלח: חלון אישור אחר פתוח");
-            else if (repKeep({ details, reportType: kind })) {   // REPORT_KEEP_487: kept, and sent again by itself later
+            else if (repKeep({ details, reportType: rType })) {   // REPORT_KEEP_487: kept, and sent again by itself later
               tmToast("הדיווח לא נשלח, ונשמר. הוא יישלח מעצמו כשיחזור החיבור");
               ta.value = "";
               clearHouse();

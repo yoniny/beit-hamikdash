@@ -1173,7 +1173,9 @@
     SH.features = SH.features || {};
     SH.features.pesachRoastView = { key: "pesachRoastView", secs: 30, isOn: () => RV.on, on: () => { if (PS.run) return; RV.on = true; roastView(); }, off: () => { RV.on = false; roastView(); } };
     { const S0 = SH.pesachRoast, set0 = S0.set.bind(S0); S0.set = (m) => { const r = set0(m); if (RV.on) roastView(); return r; }; }
-    SH.pesachRoastView = { eye: () => { const [rx, rz] = ROAST_AT(), y = roastY(); return [[rx + 2.0, y + OV.H + 1.5, rz + 2.0], [rx, y + OV_MOUTH - 0.35, rz]]; } };
+    // ROAST_TOP_501 (יוני, 9.12.2026 21:08: ״המבט של הצליה צריך להיות ממש מלמעלה כך שיראו את ההבדל בגובה של הצליה״): המבט כמעט ישר
+    // מלמעלה אל פי התנור (נטייה של כעשר מעלות בלבד) - רבי עקיבא: הכרעים ובני המעיים למעלה, על השפוד מעל הטלה; רבי יוסי הגלילי: בתוכו
+    SH.pesachRoastView = { eye: () => { const [rx, rz] = ROAST_AT(), y = roastY(); return [[rx + 0.55, y + OV.H + 2.7, rz + 0.55], [rx, y + OV_MOUTH - 0.6, rz]]; } };
     //@@include demo-seg
     // DEMO_SEG_501: start(a, b) - הקטע שבין a ל־b בלבד (PS.off: הזמן שנוסף לשעון ההליכה); start() - כל ההדגמה
     const start = (a, b) => {

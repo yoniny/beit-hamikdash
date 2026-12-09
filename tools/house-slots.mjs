@@ -99,7 +99,10 @@ export function houseText(house, file, root = ROOT) {
 export function verifyHouse(house, root = ROOT) {
   const dir = path.join(root, HOUSES[house]), used = USED[house], missing = [];
   const list = (d, re) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => re.test(f)).map((f) => path.join(d, f)) : []);
-  for (const f of [...list(path.join(dir, 'slots'), /\.slots\.js$/), ...list(path.join(root, 'shared'), /\.js$/), ...list(path.join(root, 'shared', 'frag'), /\.js$/)])
+  // FRAG_HOUSES_501: קטע ששורתו הראשונה ״// HOUSES: <בית> ...״ שייך לבית ההוא בלבד (shared/frag/blood-kit.js - הדם של ההדגמות
+  // בבית שני; בבית ראשון אין), והבנייה של הבית האחר אינה צריכה לקרוא אותו
+  const own = (f) => { const m = /^\s*\/\/ HOUSES: ([a-z ,]+)/.exec(fs.readFileSync(f, 'utf8').split('\n', 1)[0]); return !m || m[1].split(/[ ,]+/).includes(house); };
+  for (const f of [...list(path.join(dir, 'slots'), /\.slots\.js$/), ...list(path.join(root, 'shared'), /\.js$/), ...list(path.join(root, 'shared', 'frag'), /\.js$/).filter(own)])
     if (!used.has(path.resolve(f))) missing.push(path.relative(root, f));
   if (missing.length) throw new Error(house + ': files that the build did not read (a slots file of a module that is not shared, a piece no //@@include brings in, or a shared module not in the build order): ' + missing.join(', '));
 }
