@@ -1933,6 +1933,10 @@
       const stop = () => { if (!SHL.run) return; const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); else finish(); };
       let sndT = -1;
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
+        // FABLE_SCAN_500 F20 (הסריקה האחרונה, 9.12.2026): בלי תפילין בהדגמת ניסוך המים - חג הסוכות, והיציאה לשילוח בלילה (הכלל של
+        // המשתמש: אין תפילין בשבת, ביום טוב, בחול המועד ובלילה). עד עכשיו הלוי שעל המעיין נראה בתפילין. כמו בבית ראשון
+        // (59-parallels.js, "shiloach1"): הסיבה "shiloach" ב-SH.tefOff כל זמן שההדגמה רצה או מוצגת
+        { const TO = SH.tefOff || (SH.tefOff = new Set()); if (SHL.run || (SHL.D && SHL.D.DG && SHL.D.DG.visible)) TO.add("shiloach"); else TO.delete("shiloach"); }
         if (!SHL.run) { sndT = -1; return; }
         const Wk = SH.walk, t = Wk && fnc(Wk.now) ? Math.max(0, Wk.now()) : 0;
         try { apply(t); } catch (e) { console.warn("[shiloach]", e && e.message); }
