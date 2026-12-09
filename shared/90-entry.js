@@ -3556,6 +3556,29 @@
       sky2.add(moon);
       scene.add(sky2);
     };
+    // NIGHT_EMISSIVE_501 (נשאר מ־5.0.0: ״בלילה חלק מן האבנים והזהב נשארים בהירים כמו ביום״): the materials that glow by themselves - the
+    // gold (emissive 0x5a400f), the bronze, and the stones given a little light of their own for the day's shadows - kept that glow at
+    // night. Now it goes down with the night (to 15% at full night); what burns (the fires' test, isFire) and what is not of the model
+    // (the night's sky, the plate of Helene - skipUnder) is not touched. A material made later is found at the next hour's move (a scan
+    // at most every 2 seconds); "חזרה ליום" gives each its own back
+    const EM = { at: -1e9, list: [], seen: new Set() };
+    const emScan = () => {
+      const now = performance.now();
+      if (now - EM.at < 2000) return;
+      EM.at = now;
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+          if (!m || EM.seen.has(m) || !m.emissive || m.isMeshBasicMaterial || m.emissive.getHex() === 0) continue;
+          let skip = false; try { skip = isFire(o, m) || skipUnder(o); } catch (_) {}
+          if (skip) continue;
+          EM.seen.add(m);
+          if (m.userData.dnEm0 == null) m.userData.dnEm0 = m.emissiveIntensity;
+          EM.list.push(m);
+        }
+      });
+    };
+    const emDim = (f) => { for (const m of EM.list) m.emissiveIntensity = m.userData.dnEm0 * f; };
     // ----- the hour
     const apply = () => {
       const h = S.h, dir = dirAt(h, S.dir), el = Math.asin(Math.max(-1, Math.min(1, dir.y / dir.length()))) / DEG;
@@ -3573,6 +3596,7 @@
       if (scene.fog) scene.fog.color.setHex(P.fog);
       renderer.toneMappingExposure = P.exp;
       envScale(P.env);
+      try { emScan(); emDim(1 - 0.85 * Math.max(0, Math.min(1, (2 - el) / 10))); } catch (e) { console.warn("[daytime] emissive:", e && e.message); }   // NIGHT_EMISSIVE_501
       if (el < 0) nightSky();
       try { if (ctx && typeof ctx.requestRender === "function") ctx.requestRender(); } catch (_) {}
       for (const f of S.listeners) { try { f(S); } catch (_) {} }
@@ -3585,6 +3609,7 @@
       if (scene.fog) scene.fog.color.setHex(DAY.fog);
       renderer.toneMappingExposure = DAY.exp;
       envScale(1);
+      emDim(1);   // NIGHT_EMISSIVE_501
       S.el = EL0;
       try { if (ctx && typeof ctx.requestRender === "function") ctx.requestRender(); } catch (_) {}
       for (const f of S.listeners) { try { f(S); } catch (_) {} }
