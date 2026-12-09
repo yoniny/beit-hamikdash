@@ -484,6 +484,18 @@
     // (PESACH_BENCH_487 - the demonstrations' check: the court's benches run north-south up to x 75.65 - the companies stand and walk east of
     // them, whole: until now the eastern ones and the way at x 76 stood in the last row)
     const TARGET = (i) => i < 4 ? [ROWS[i].x, Z_HEAD - 2.6, 0] : i === 4 ? [80, -22, Math.PI / 2 + 0.6] : [80, 22, Math.PI / 2 - 0.6];
+    // RING_NECK_501 (יוני, 9.12.2026: ״הטלה לא נכנס בטבעת, זה אותה בעיה גם בקורבן פסח״): הטלה העקוד של כל שורה שוכב כשצווארו בתוך
+    // הטבעת הקרובה (ממערב לראש השורה, בין עמודות הטבעות) - כמו התמיד (55-tamid.js RING_NECK_501): הטבעת עומדת, הצוואר עובר בה מצפון
+    // לדרום, הראש מעבר לה. ברטנורא (מידות ג, ה): ״שמכניסים בהן צוואר הבהמה בשעת שחיטה״. שתי הכתות שבמזרח - בלי טבעות, כמו עד כאן
+    const RING_NEAR = (x, z) => {
+      const RL = SH.ringsLayout, md = RL ? RL.current : "six4";
+      let best = [x, z], bd = 1e9;
+      const put = (rx, rz) => { const d = Math.hypot(rx - x, rz - z); if (d < bd) { bd = d; best = [rx, rz]; } };
+      if (md === "four6") { for (let a = 0; a < 4; a++) for (let b = 0; b < 6; b++) put(42 + a * 20 / 3, -17 - b * 4); }
+      else for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) put(42 + a * 4, -18 - b * 6);
+      return best;
+    };
+    const LAMB_P = (i) => { const tg = TARGET(i); if (i >= 4) return [tg[0], tg[1] + 1.0]; const r = RING_NEAR(tg[0] - 2, tg[1] + 1.0); return [r[0] - 0.75, r[1] - 0.48]; };
     const WAY = (i) => { const tg = TARGET(i), g = [GATE[0], GATE[1] + (i % 2 ? 1.4 : -1.4)], d = [81, g[1]];   // over the duchan between the Levites
       return i < 4 ? [g, d, [77.6, -19], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };   // (PESACH_BENCH_488: east of the benches' last rows, x 72..75.7, and round their south end, -17.4)
     const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
@@ -497,7 +509,7 @@
     // (the row's line, between the rings' columns x 42, 46 ... 62), past the last rings, across to the gap between the tables, through
     // it, to the pillar. He stands by the lamb's east side from when the company stands in its place
     const GAPX = [46.25, 51.75, 57.25, 62.4];
-    const OWN_WAY = (i) => { const tg = TARGET(i), h = hookAt(i); return [[tg[0] + 0.95, tg[1] + 1.0], [tg[0], tg[1] + 0.35], [tg[0], -38.6], [GAPX[i], -39.6], [GAPX[i], -47.6], [h[0], h[2] + 1.05]]; };
+    const OWN_WAY = (i) => { const tg = TARGET(i), h = hookAt(i), lp = LAMB_P(i); return [[lp[0] + 0.95, lp[1]], [tg[0], tg[1] + 0.35], [tg[0], -38.6], [GAPX[i], -39.6], [GAPX[i], -47.6], [h[0], h[2] + 1.05]]; };
     const coPut = (c, i, x, z, yaw, walking, t) => {
       const yF = fl(x, z);
       c.y = c.y == null || !walking ? yF : c.y + (yF - c.y) * 0.25;   // (eased over a step's height - the duchan's steps, the court's)
@@ -796,7 +808,7 @@
           // PESACH_SHECHITA_488: bound on its side before the row's head priest (its neck to him, who receives the blood); the wool plucked
           // from the place of the cut (not on the Sabbath - the user's question 589, until he answers); the cut; the head parted a little
           L.visible = false;
-          const lz = tg[1] + 1.0, lift = LIFT(i, t, c); J.g.position.set(tg[0], fl(tg[0], lz) + LIFT_Y * lift, lz); J.g.rotation.set(-LIFT_A * lift, 0, 0); J.g.visible = true;
+          const [lx2, lz] = LAMB_P(i), lift = LIFT(i, t, c); J.g.position.set(lx2, fl(lx2, lz) + LIFT_Y * lift, lz); J.g.rotation.set(-LIFT_A * lift, 0, 0); J.g.visible = true;
           const pl = SH.pesachDay.mode === "shabbat" ? 0 : sm(clamp((t - (c.pluck0 + dt)) / (c.pluck1 - c.pluck0), 0, 1));
           const ct = sm(clamp((t - (c.cut0 + dt)) / (c.slay - c.cut0), 0, 1)), sp = sm(clamp((t - (c.slay + dt)) / 0.7, 0, 1));
           J.set({ pose: "bound", pluck: pl, cut: ct, sep: sp, tt: t + i * 0.31 });   // (LAMB_CUT_500: tt - the spurt's motion)
@@ -948,9 +960,9 @@
     const LIFT_A = 0, LIFT_Y = 0;   // (lifted, it looked sitting up - the lamb stays on the floor, and the men go down to it)
     const LIFT = (i, t, c) => { const dt = i * 0.4; return sm(clamp((t - (c.cut0 + dt - 0.9)) / 0.7, 0, 1)) * (1 - sm(clamp((t - (c.slay + dt + RCV * 0.7)) / 0.8, 0, 1))); };
     const throatAt = (i, out, t) => {
-      const tg = TARGET(i), lz = tg[1] + 1.0, T0 = D.throatL, c = curC(t), a = c ? LIFT(i, t, c) : 0, ca = Math.cos(LIFT_A * a), sa = Math.sin(LIFT_A * a);
+      const [lx2, lz] = LAMB_P(i), T0 = D.throatL, c = curC(t), a = c ? LIFT(i, t, c) : 0, ca = Math.cos(LIFT_A * a), sa = Math.sin(LIFT_A * a);
       // rotation about x by -LIFT_A*a: y' = y cos + z sin, z' = -y sin + z cos
-      return out.set(tg[0] + T0.x, fl(tg[0], lz) + LIFT_Y * a + T0.y * ca + T0.z * sa, lz - T0.y * sa + T0.z * ca);
+      return out.set(lx2 + T0.x, fl(lx2, lz) + LIFT_Y * a + T0.y * ca + T0.z * sa, lz - T0.y * sa + T0.z * ca);
     };
     const ownerSlay = (K, i, t, c) => {
       const dt = i * 0.4, th = throatAt(i, _th, t), b0 = c.bind + dt, p0 = c.pluck0 + dt, p1 = c.pluck1 + dt, k0 = c.cut0 + dt, sl = c.slay + dt;
@@ -1017,7 +1029,8 @@
       const wide = [[118, 64, 52], [44, 16, -8]], gate = [[70, 30, 24], [86, 16, 0]];
       const hx = 48, zH = Z_HEAD, zE = Z_END;
       const head = [[hx + 4.0, F + 4.1, zH + 1.4], [hx + 0.2, F + 1.6, zH - 0.7]];
-      const near = [[hx - 1.2, F + 4.2, zH - 1.5], [hx + 0.7, F + 0.4, zH - 0.9]];   // (FABLE_SCAN_500 F15: higher - over the company's heads, not beside them)   // PESACH_SHECHITA_488: the second row's lamb, bound, close
+      const L1 = LAMB_P(1), T1 = [L1[0] + D.throatL.x, L1[1] + D.throatL.z];   // RING_NECK_501: the second row's lamb by its ring - the neck in it, the cut and the bowl
+      const near = [[T1[0] - 0.5, F + 3.9, T1[1] - 2.5], [T1[0], F + 0.35, T1[1]]];   // (FABLE_SCAN_500 F15: higher - over the company's heads, not beside them)   // PESACH_SHECHITA_488: the second row's lamb, bound, close
       const mid1 = [[hx + 3.8, F + 4.0, rowZ(5) + 1.4], [hx + 0.3, F + 1.8, rowZ(6)]];
       const mid2 = [[hx + 3.8, F + 4.0, rowZ(2) + 1.4], [hx + 0.3, F + 1.8, rowZ(3)]];
       const altarEnd = [[hx + 4.6, F + 4.2, zE - 3.2], [hx - 0.2, F + 1.7, zE + 1.4]];
