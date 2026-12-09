@@ -1451,7 +1451,7 @@
         if (ar && ar.info && ar.info.rashi) {
           const keys = Array.isArray(ar.keys) ? ar.keys : ["rashi", "tosafot"];
           // SOVEV_RAMP_501 (יוני, בבית שני: ״כפתור התפריט צריך להיות להציג את הכבש הימני. בתוך הכרטיס, רש״י ותוספות, אז הוא מציג צד שמאל״):
-          // הכבש שממזרח לכבש הגדול, צבוע לבן ל־30 שניות (40-altar.js); בכרטיס - שתי השיטות, והלחיצה עליהן עפה אל הצד המערבי
+          // הכבש שממזרח לכבש הגדול, הכבשים לסובב לבנים תמיד (18:17) (40-altar.js); בכרטיס - שתי השיטות, והלחיצה עליהן עפה אל הצד המערבי
           EXTRAS.push({ t: "כבש העלייה לסובב", feature: (ctx.shared.features || {})["sovevRamp"] || null, tg: () => [64.6, 9.5, 22 + altarShift()], cam: () => [84, 22, 46 + altarShift()],
             info: keys.map((k) => String(ar.info[k] || "")).filter(Boolean).join(" "),
             refs: joinRefs(keys.map((k) => ar.refs && ar.refs[k])) });

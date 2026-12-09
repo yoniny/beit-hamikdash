@@ -256,6 +256,7 @@
       { name: "parah.js", build: typeof buildParah === "function" ? buildParah : async () => {} },   // PARAH_488 (57-parah.js): the burning of the red heifer
       { name: "hakhel.js", build: typeof buildHakhel === "function" ? buildHakhel : async () => {} },
       { name: "chatat.js", build: typeof buildChatat === "function" ? buildChatat : async () => {} },   // CHATAT_488 (57-chatat.js): the chatat's blood above and the bird's below   // HAKHEL_488 (57-hakhel.js): the king's reading
+      { name: "menachot.js", build: typeof buildMenachot === "function" ? buildMenachot : async () => {} },   // MENACHOT_501 (57-menachot.js): the five meal-offerings of a vow and a gift
       { name: "warp.js", build: typeof buildWarp === "function" ? buildWarp : async () => {} },   // WARP_487 (58-warp.js): the courts shown 187 x 135 from wall to wall; before the interface
       { name: "ui.js", build: buildUI },
       { name: "tour.js", build: typeof buildTour === "function" ? buildTour : async () => {} }   // 1.2.0: the presentation (75-tour.js); after ui.js, it uses ctx.ui

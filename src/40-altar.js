@@ -468,35 +468,16 @@
     };
     smallRamps.sovevWest.visible = smallRamps.yesodT.visible = false;
     for (const [k, m] of Object.entries(smallRamps)) m.name = "smallRamp_" + k;
-    // SOVEV_RAMP_501 (יוני, 9.12.2026, בבית שני: ״כפתור התפריט צריך להיות להציג את הכבש הימני״; ״לא צבעת אותו בלבן״; ״כל התיקונים
-    // שרלוונטיים גם לבית ראשון נכנסים גם שם״): הכבש הקטן שממזרח לכבש הגדול, העולה לסובב, נצבע בלבן צף (נראה גם דרך מה שלפניו) כשלוחצים
-    // על ״כבש העלייה לסובב״ שבתפריט, ל־30 שניות - זה שמוצג עכשיו, לפי המזבח ולפי שיטת היסוד
+    // SOVEV_RAMP_501 (יוני, 9.12.2026: ״לא צבעת אותו בלבן״; 18:17: ״למה לבן ל30 שני׳... הוא צריך תמיד להיות לבן!״; ״כל התיקונים
+    // שרלוונטיים גם לבית ראשון נכנסים גם שם״): הכבשים הקטנים העולים לסובב - שממזרח לכבש הגדול, ושל התוספות שממערב לו - לבנים תמיד,
+    // בכל המזבחות ובכל שיטות היסוד (smallRT נבנים להלן: לכן הצביעה בתמונה הראשונה). עד 18:17 - לבן צף ל־30 שניות בלחיצה בתפריט
     {
-      const glM = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false });
-      const glE = new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false });
-      const EAST = /^smallRamp_(yoseS|s)ovevEast$|^smallRampRT_.+_sovevEast$/;
-      const glTag = new Group();
-      glTag.visible = false;
-      g.add(glTag);
-      ctx.layers.sovevRampGlow = glTag;
-      ctx.labels.push({ text: "כבש העלייה לסובב", x: RX1 + SRW / 2 + 0.9, y: F + RTOP(ZT) + 3.2, z: (ZT + ZS) / 2, size: 1.4, layer: "sovevRampGlow", onTop: true, box: true });
-      let made = [];
-      const shown = (o) => { for (let q = o; q; q = q.parent) if (q.visible === false) return false; return true; };
-      const clear = () => { for (const q of made) if (q.parent) q.parent.remove(q); made = []; };
-      ctx.shared.features = ctx.shared.features || {};
-      ctx.shared.features.sovevRamp = { key: "sovevRamp", secs: 30, isOn: () => glTag.visible,
-        on: () => {
-          clear();
-          const hits = [];
-          g.traverse((o) => { if (EAST.test(o.name || "") && shown(o)) hits.push(o); });
-          for (const h of hits) h.traverse((m) => {
-            if (!m.isMesh || made.includes(m)) return;
-            const q = new Mesh(m.geometry, glM); q.renderOrder = 14; q.userData.noPick = true; m.add(q); made.push(q);
-            const e = new LineSegments(new EdgesGeometry(m.geometry, 30), glE); e.renderOrder = 15; m.add(e); made.push(e);
-          });
-          glTag.visible = true;
-        },
-        off: () => { clear(); glTag.visible = false; } };
+      const SOV_WHITE = new MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.92 });
+      const SOV = /^smallRamp_(yoseS|s)ovev(East|West)$|^smallRampRT_.+_sovev(East|West)$/;
+      const paint = () => g.traverse((o) => { if (SOV.test(o.name || "")) o.traverse((m) => { if (m.isMesh) m.material = SOV_WHITE; }); });
+      paint();
+      let painted = false;
+      if (Array.isArray(ctx.animated)) ctx.animated.push(() => { if (!painted) { painted = true; paint(); } });
     }
     // 1.3.7 R. TAM'S READING (RTM, above): no yesod under the ramps. The big ramp floats over the sovev only and stands on the floor from
     // the wall's face; R. Chaim's air is then the sovev's amah and a quarter (as in the Second Temple model). The small ramps to the
