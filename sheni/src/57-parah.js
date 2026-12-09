@@ -106,7 +106,8 @@
           for (const dz of [-1.1, 0, 1.1]) { const b = mk(new BoxGeometry(2.14, 0.06, 0.18), stoneDk, o.P); b.position.set(0, 2.86, -0.2 + dz); b.material = boardM; }
           // the child sitting on the door (the people's kit, cross-legged), a stone cup in his hands
           const rc = new Group(); rc.position.set(0, 2.84, -0.25); o.P.add(rc);
-          try { tm_people(ctx2).crowd(rc, [[0, 0, 0]], { y: 0, s: 0.85, pose: "ground", kind: "student", exact: true, name: "parahRider" + i, feet: "bare" }); } catch (e) { console.warn("[parah] rider", e && e.message); }
+          // RIDERS_501 (יוני: ״כשהם יורדים הם פתאום משתנים - לא אותן דמויות״): the rider in the robe's colour of the child who walks (D.C1 / D.C2)
+          try { tm_people(ctx2).crowd(rc, [[0, 0, 0]], { y: 0, s: 0.85, pose: "ground", kind: "student", exact: true, name: "parahRider" + i, feet: "bare", robe: i ? 0xbcc6cf : 0xd6ccb4 }); } catch (e) { console.warn("[parah] rider", e && e.message); }
           const cup = mk(cupG, stoneM, rc); cup.position.set(0, 0.2, 0.26);
           return { o, rc, cup };
         });
@@ -197,6 +198,10 @@
       D.palm = mk(new SphereGeometry(0.075, 10, 6).scale(1, 0.25, 1), bloodM);
       D.bdrops = [0, 1, 2, 3, 4].map(() => mk(new SphereGeometry(0.028, 6, 4), bloodM));
       D.flow = mk(new CylinderGeometry(0.02, 0.012, 1, 6), bloodM);
+      // PARAH_CUT_501 (יוני, 9.12.2026: ״כשיש שחיטה צריך לראות שחיטה. משהו קורה לבהמה, משפריץ דם״): החתך בצוואר הפרה, והדם הניתז ממנו
+      // בתחילת הקבלה (עד כאן רק הסכין והזרם אל כף היד). צורתם - בחירת מודל
+      D.gash = mk(new SphereGeometry(1, 12, 6).scale(0.15, 0.05, 0.035), bloodM); D.gash.visible = false;
+      D.spurt = Array.from({ length: 10 }, () => { const m = mk(new SphereGeometry(0.024, 6, 4), bloodM); m.visible = false; return m; });
       // ---- the lit bundle (אליתות - short thick pieces; חריות - palm branches), the cedar, the hyssop and the scarlet
       D.lite = new Group(); G.add(D.lite);
       D.liteA = new Group(); D.lite.add(D.liteA); D.liteC = new Group(); D.lite.add(D.liteC);
@@ -250,7 +255,7 @@
     const CHAR = new Color(0x1a120c), GLOW = new Color(0xff5a1a);
     const burnSet = (list, b, g) => { for (const m of list) { if (!m.userData.c0) continue; m.color.copy(m.userData.c0).lerp(CHAR, b); if (m.emissive && m.userData.e0) { m.emissive.copy(m.userData.e0).lerp(GLOW, g); m.emissiveIntensity = 1; } } };
     // ===== THE TIMES (the walk's written seconds)
-    const T = { be0: 0, shl0: 13, fill0: 17, fill1: 27, shlGo: 30, mt0: 35, mtWalk: 37, urn0: 45, thr: 47, hit: 50, take: 52.5, spr0: 65, out0: 76, olv0: 98, lay: 103, tev0: 108, tev1: 113.5, pyre0: 119, lift0: 126, lift1: 129, climb0: 130, slay0: 133.5, rcv: 135.5, sp0: 139, spD: 2.2, wipe1: 155, desc0: 156.6, light0: 160, ins: 166, out1: 167.5, burst: 181, step: 182.5, bundle: 185, decl: 187, wrap: 196, thr2: 197, ashT: 202, beat0: 202.5, div0: 220, carry: 228, end: 238 };
+    const T = { be0: 0, shl0: 13, fill0: 17, fill1: 27, shlGo: 30, mt0: 35, mtWalk: 37, urn0: 45, thr: 47, hit: 50, take: 52.5, spr0: 65, out0: 76, olv0: 98, lay: 103, tev0: 108, tev1: 113.5, pyre0: 119, lift0: 126, lift1: 129, climb0: 130, slay0: 133.5, rcv: 135.5, sp0: 139, spD: 2.0, wipe1: 155, desc0: 156.6, light0: 160, ins: 166, out1: 167.5, burst: 181, step: 182.5, bundle: 185, decl: 187, wrap: 196, thr2: 197, ashT: 202, beat0: 202.5, div0: 220, carry: 228, end: 238 };
     let P0 = null;   // the measured places (prime)
     const measure = () => {
       const O = OLV(), top = fl(O.x, O.z, 160, 260);
@@ -285,7 +290,8 @@
       if (D.cow) D.cow.G.visible = false;
       for (const x of D.oxen || []) x.o.G.visible = false;
       for (const k of ["beV", "cup1", "cup2", "cupW", "cupAsh", "hyssop", "urn", "ram", "ramRope", "stick", "olv", "knife", "palm", "flow", "lite", "bundle", "sight", "split", "sieve"]) if (D[k]) D[k].visible = false;
-      for (const a of [D.drops, D.ropes, D.ashFall, D.bdrops, D.beaters.map((b) => b.g), D.jars]) for (const o of a) o.visible = false;
+      for (const a of [D.drops, D.ropes, D.ashFall, D.bdrops, D.beaters.map((b) => b.g), D.jars, D.spurt]) for (const o of a) o.visible = false;
+      if (D.gash) D.gash.visible = false;
       D.small.visible = false;
     };
     // a cup held in the left hand, its water and (when given) the ash on it
@@ -322,7 +328,9 @@
           X.rc.visible = !down; X.cup.visible = !down && !(yose && t > T.fill0 && t < T.fill1);
           if (down) {
             // he goes down by the ox's side to the water, dips the cup and comes back (MODEL CHOICE: the way)
-            const side = fwd(ox, oz, oy, 0.4, i ? -1.6 : 1.6), edge = fwd(ox, oz, oy, 4.6, i ? -0.6 : 0.6), P2 = way([side, edge]);
+            // SHILOACH_501 (יוני, 9.12.2026: ״הם פונים ימינה במקום שמאלה לכיוון השילוח״): the oxen stand with their backs to the pool - he goes
+            // down by his ox's outer side and back to the water's edge (until now forward, away from it)
+            const side = fwd(ox, oz, oy, -0.2, i ? -1.6 : 1.6), edge = [lerp(px, ox, 0.42), lerp(pz, oz, 0.42)], P2 = way([side, edge]);
             const u = t - T.fill0, mid = (T.fill1 - T.fill0) / 2, s2 = u < mid - 1.2 ? u * 1.3 : u < mid + 1.2 ? P2.len : P2.len - (u - mid - 1.2) * 1.3;
             const q2 = along(P2, s2), at = s2 >= P2.len - 0.01, yy = fl(q2[0], q2[1], 40, 160);
             stand(K, q2[0], yy + (at ? 0 : Math.abs(Math.sin(t * 8)) * 0.03), q2[1], at ? oy : u < mid ? q2[2] : q2[2] + Math.PI, at ? 0.35 : 0);
@@ -333,7 +341,7 @@
             // Rabbi Yose: from his place he lets the cup down on a rope, fills it and draws it up
             const u = (t - T.fill0) / (T.fill1 - T.fill0), dn = u < 0.4 ? u / 0.4 : u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
             X.rc.updateMatrixWorld(true); _p.set(0, 0.35, 0.3).applyMatrix4(X.rc.matrixWorld);
-            const wtr = fwd(ox, oz, oy, 4.3, i ? -0.4 : 0.4); _q.set(lerp(_p.x, wtr[0], dn), lerp(_p.y, A.shlY + 0.15, dn), lerp(_p.z, wtr[1], dn));
+            const wtr = [lerp(px, ox, 0.42), lerp(pz, oz, 0.42)]; _q.set(lerp(_p.x, wtr[0], dn), lerp(_p.y, A.shlY + 0.15, dn), lerp(_p.z, wtr[1], dn));   // SHILOACH_501: to the water behind him
             rodSet(D.ropes[i], _p, _q); cup.position.copy(_q).y -= 0.12; cup.visible = true;
           }
         });
@@ -447,11 +455,16 @@
         } else if (t < T.climb0) {
           const P = way([[TX + 0.6, TZ - 5.2], [X0 + 5.6, Z0 - 6.5], [X0 + 5.6, Z0 - 1.2]]); walkK(K, P, t, T.tev1, 1.9, 160, -Math.PI / 2); rest(K);
         } else if (t < T.slay0) {
-          // up the ladder
-          const f = win(t, T.climb0, T.slay0 - 0.4), x = lerp(X0 + 3.6, pe[0], f), y = lerp(Y, dk, f);
-          stand(K, x, y, lerp(Z0 - 0.3, pe[1], f), -Math.PI / 2, 0); reachL(K, RH, -0.25, KF.sy + 0.3 - (Math.sin(t * 6) * 0.2), 0.42, "grip"); reachL(K, LH, 0.25, KF.sy + 0.3 + Math.sin(t * 6) * 0.2, 0.42, "grip");
+          // up the ladder. LADDER_501 (יוני, 9.12.2026: ״הוא נכנס בתוך הסולם״): on its face, east of its rungs (the ladder leans west: its foot
+          // at x 3.55, its head at 2.35 over the deck), his hands on its two rails; at its head he steps over onto the deck (until now he
+          // went straight to his place on the deck, through the rungs)
+          const LX = (y) => X0 + 3.55 - 1.2 * clamp((y - Y) / (D.deckY + 0.6), 0, 1), f = win(t, T.climb0, T.slay0 - 1.3), y = lerp(Y, dk, f), g = win(t, T.slay0 - 1.3, T.slay0 - 0.3);
+          const x = lerp(LX(y) + 0.42, pe[0], g), z = lerp(Z0, pe[1], g), wob = Math.sin(t * 6) * 0.2, yh = y + KF.sy + 0.1;
+          stand(K, x, y, z, -Math.PI / 2, 0.08);
+          if (g < 0.5) { reach(K, RH, _p.set(LX(yh + wob) + 0.04, yh + wob, Z0 - 0.45), "grip"); reach(K, LH, _q.set(LX(yh - wob) + 0.04, yh - wob, Z0 + 0.45), "grip"); } else rest(K);
         } else if (t < T.desc0) {
           stand(K, pe[0], dk, pe[1], -Math.PI / 2 + 0.25, 0.12);
+          if (t >= T.rcv) { D.gash.visible = true; D.gash.position.set(X0 + 0.2, dk + 0.75, Z0 + 1.85); D.gash.scale.set(0.15, 0.05, 0.035); }
           const yehuda = SH.parahRecv.mode === "yehuda", throat = _r.set(X0 + 0.15, dk + 0.75, Z0 + 1.85);
           const cupL = toW(K, _q.set(0.16, KF.sy - 0.5, 0.42)), cupR = toW(K, new Vector3(-0.14, KF.sy - 0.48, 0.44));
           if (t < T.rcv) {
@@ -459,6 +472,7 @@
             const f = (t - T.slay0) / (T.rcv - T.slay0);
             reach(K, RH, _p.set(throat.x + 0.1, throat.y + 0.05, throat.z - 0.25 + 0.5 * sm(f)), "grip"); reach(K, LH, _q.set(throat.x + 0.25, throat.y - 0.25, throat.z - 0.05), "flat");
             handW(K, RH, _p); D.knife.position.copy(_p); D.knife.rotation.set(Math.PI / 2, 0, 0.3); D.knife.visible = true;
+            if (f > 0.35) { D.gash.visible = true; D.gash.position.set(throat.x + 0.05, throat.y, throat.z); D.gash.scale.set(0.15 * sm((f - 0.35) / 0.65), 0.05, 0.035); }
           } else if (t < T.sp0) {
             const f = win(t, T.rcv, T.rcv + 1.5);
             if (!yehuda) { reach(K, LH, _q.set(throat.x + 0.25, throat.y - 0.28, throat.z - 0.05), "flat"); rest(K, RH); }
@@ -467,6 +481,9 @@
             const hand = !yehuda || t < T.rcv + 1.6 ? (yehuda ? RH : LH) : LH;
             handW(K, hand, _p); D.palm.position.set(_p.x, _p.y + 0.03, _p.z); D.palm.visible = true; D.palm.scale.setScalar(0.3 + 0.7 * f);
             if (f < 1) { rodSet(D.flow, _r.set(throat.x, throat.y - 0.05, throat.z), _p); }
+            // PARAH_CUT_501: the spurt in the first moment, beside the flow into the palm
+            const su = t - T.rcv;
+            if (su < 1.3) D.spurt.forEach((m, k) => { const ph = (su * 1.6 + k * 0.11) % 1, a = (k % 5 - 2) * 0.18, v = 1.4 + (k % 3) * 0.3; m.position.set(throat.x + 0.1 + Math.sin(a) * v * ph * 0.4, throat.y + 0.05 + 0.5 * ph - 1.6 * ph * ph, throat.z + 0.05 + v * ph * 0.45); m.visible = m.position.y > dk + 0.05; });
           } else {
             // seven sprinklings toward the Holy of Holies: the finger dipped in the left palm, the blood shaken westward, the finger wiped on the
             // heifer (the Rambam 3:2); at the end the hand wiped on her (3:9)
@@ -483,14 +500,18 @@
               if (u > 0.8 && u < 1.6) D.bdrops.forEach((d, i) => { const g = (u - 0.8) / 0.8; d.position.set(up.x - g * 4.5 - i * 0.12, up.y + g * 0.6 - g * g * 1.6, up.z + (i - 2) * 0.08); d.visible = true; });
             } else {
               const g = win(t, T.sp0 + 7 * T.spD, T.wipe1);
-              reach(K, RH, _p.set(X0 + 0.6, dk + 0.9, Z0 - 0.2), "flat"); if (t > T.sp0 + 7 * T.spD + 0.6) reach(K, LH, _q.set(X0 + 0.6, dk + 0.85 + g * 0.1, Z0 + 0.3), "flat");
+              const rub = Math.sin(t * 7) * 0.16;   // WIPE_501 (יוני: ״לא רואים שהוא מקנח בגוף הפרה״): to and fro on her flank
+              reach(K, RH, _p.set(X0 + 0.6 + rub, dk + 0.9, Z0 - 0.2), "flat"); if (t > T.sp0 + 7 * T.spD + 0.6) reach(K, LH, _q.set(X0 + 0.6 - rub, dk + 0.85 + g * 0.1, Z0 + 0.3), "flat");
             }
             D.sight.visible = t < T.wipe1; if (D.sight.visible) { const eye = toW(K, new Vector3(0, KF.sy + 0.42, 0.1)), door = O.door ? new Vector3(O.door[0], O.door[1], O.door[2]) : new Vector3(1.65, 30, 0); rodSet(D.sightL, eye.clone().lerp(door, 3.5 / eye.distanceTo(door)), door); }
           }
         } else if (t < T.light0 + 0.5) {
           // down the ladder; the helper hands him the lit bundle
-          const f = win(t, T.desc0, T.light0 - 0.5), x = lerp(pe[0], X0 + 3.6, f), y = lerp(dk, Y, f);
-          stand(K, x, y, lerp(pe[1], Z0 - 0.3, f), Math.PI / 2 * (f > 0.95 ? 1 : -1), 0); reachL(K, RH, -0.25, KF.sy + 0.3 - Math.sin(t * 6) * 0.2, 0.42, "grip"); reachL(K, LH, 0.25, KF.sy + 0.3 + Math.sin(t * 6) * 0.2, 0.42, "grip");
+          // LADDER_501: down its face, his face to it (west), the hands on the rails
+          const LX = (y) => X0 + 3.55 - 1.2 * clamp((y - Y) / (D.deckY + 0.6), 0, 1), g = win(t, T.desc0, T.desc0 + 0.9), f = win(t, T.desc0 + 0.9, T.light0 - 0.5), y = lerp(dk, Y, f);
+          const x = lerp(pe[0], LX(y) + 0.42, g), z = lerp(pe[1], Z0, g), wob = Math.sin(t * 6) * 0.2, yh = y + KF.sy + 0.1;
+          stand(K, x, y, z, f > 0.95 ? Math.PI / 2 : -Math.PI / 2, 0.08);
+          if (g > 0.5 && f < 0.95) { reach(K, RH, _p.set(LX(yh + wob) + 0.04, yh + wob, Z0 - 0.45), "grip"); reach(K, LH, _q.set(LX(yh - wob) + 0.04, yh - wob, Z0 + 0.45), "grip"); } else rest(K);
         } else if (t < T.out1) {
           // round the pyre in the pit to its face (west); the bundle put in at the face's window
           const P = way([[X0 + 3.95, Z0 - 0.3], [X0 + 3.95, Z0 + 3.9], [X0 - 3.95, Z0 + 3.9], [X0 - 3.95, Z0 + 0.4]]), mv = walkK(K, P, t, T.light0 + 0.5, 1.6, 160, Math.PI / 2);
@@ -554,7 +575,11 @@
             stand(H, X0 + dx, Y, Z0 + dz, yaw, 0.18);
             const k = (u * 1.25 + ph * 0.5) % 1, lift = k < 0.6 ? sm(k / 0.6) : 1 - sm((k - 0.6) / 0.15);
             reachL(H, RH, -0.05, KF.sy - 0.6 + lift * 0.75, 0.42 + lift * 0.05, "grip"); reachL(H, LH, 0.05, KF.sy - 0.7 + lift * 0.75, 0.4, "grip");
-            const B = D.beaters[i]; handW(H, RH, _p); handW(H, LH, _q); B.g.position.copy(_p).lerp(_q, 0.5); B.g.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(Math.sin(yaw), 1.6 - lift * 2.8, Math.cos(yaw)).normalize()); B.g.visible = true;
+            // BEAT_501 (יוני, 9.12.2026: ״המקלות לא באמת מכות באפר״): the stick raised back over his shoulder, and at the stroke its end down
+            // on the ash, between him and the heap's middle (until now it pointed up when his hands were low, and down when they were raised)
+            const B = D.beaters[i]; handW(H, RH, _p); handW(H, LH, _q); B.g.position.copy(_p).lerp(_q, 0.5);
+            const hit = _r.set(X0 + dx * 0.32, Y + 0.28, Z0 + dz * 0.32).sub(B.g.position).normalize(), upv = new Vector3(-Math.sin(yaw) * 0.35, 1, -Math.cos(yaw) * 0.35).normalize();
+            B.g.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), upv.lerp(hit, 1 - lift).normalize()); B.g.visible = true;
             B.hd.visible = ish; B.hs.visible = ish; B.st.visible = !ish;
           });
         }
@@ -630,16 +655,24 @@
       const out1 = [[E - 13, 4.4, -5.5], [E + 6, 2.0, 0]], out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
       const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 2.2, TZ - 6.5]], lay = [[TX + 7.5, Y + 3.8, TZ - 4.2], [TX + 1.0, Y + 2.5, TZ - 6.9]];
       const pyreW = [[X0 + 13, Y + 7.5, Z0 + 13], [X0, Y + 2.8, Z0]], lift = [[X0 + 12, Y + 5.5, Z0 + 8], [X0 + 1, Y + 3.2, Z0 + 0.5]];
-      const slay = [[X0 + 4.2, dk + 3.4, Z0 + 4.4], [X0 + 0.4, dk + 0.9, Z0 + 0.8]], spr = [[X0 + 5.5, dk + 4.4, Z0 + 2.2], [X0 - 30, dk - 4, Z0 - 0.5]], sprFar = [[X0 + 9, dk + 8, Z0 + 9], [X0 - 300, dk - 30, Z0]];
+      // PARAH_CUT_501: the slaughter and the receiving from the south-west, low - the throat, the knife, the palm (until now over his back);
+      // WIPE_501: the wiping from the north-east, by her flank (he stands south-east of her)
+      const slay = [[X0 - 2.6, dk + 2.3, Z0 + 4.6], [X0 + 0.25, dk + 0.7, Z0 + 1.6]], wipe = [[X0 + 2.8, dk + 2.4, Z0 - 2.9], [X0 + 0.6, dk + 0.85, Z0 - 0.1]], spr = [[X0 + 5.5, dk + 4.4, Z0 + 2.2], [X0 - 30, dk - 4, Z0 - 0.5]], sprFar = [[X0 + 9, dk + 8, Z0 + 9], [X0 - 300, dk - 30, Z0]];
       const light = [[X0 - 11, Y + 4.5, Z0 + 7], [X0 - 3, Y + 1.2, Z0 + 1]], fire = [[X0 + 16, Y + 8, Z0 - 12], [X0, Y + 4, Z0]], decl = [[X0 + 13, Y + 4.6, Z0 - 8.5], [X0 + 5.5, Y + 2.6, Z0 - 2]];
       const beat = [[X0 + 7, Y + 5, Z0 + 7], [X0, Y + 0.6, Z0 + 0.8]], div = [[X0 + 9, Y + 6, Z0 + 11], [X0 - 1, Y + 1, Z0 + 3]], end = [[X0 + 22, Y + 14, Z0 + 16], [X0 - 60, Y - 12, Z0]];
       const cut = (t, a, b) => [[t - 0.05, ...a], [t, ...b]];   // a cut between far places: the eye stays, and is at once at the next
+      // OUT_FOLLOW_501 (יוני: ״יש פה איזה בריחה של קטע שלא מוצג כלום״ - ב״לא היתה פרה רוצה לצאת״): the eye goes with the heifer along the
+      // ramp, ahead of her and to the side, looking back at her (the place of the going out, below: x = E - 20 + 4.2 + 2.1 (t - out0 - 1)); until now it stood
+      // ahead of her on the empty ramp
+      const cowX = (t) => E - 20 + 4.2 + 2.1 * Math.max(0, t - T.out0 - 1), follow = [];
+      const gateOut = [[E + 12, 6.2, -5.8], [E - 3, 1.8, 0]];   // (on the ramp, outside the gate, looking back at it as she comes out)
+      for (let t = T.out0 + 9.5; t <= T.olv0 - 0.6 + 1e-6; t += 2) follow.push([t, [cowX(t) + 9, 6.2, -5.8], [cowX(t) - 0.5, 1.7, 0.3]]);   // (ahead of her, looking back: behind her the gate's walls)
       return [
         [0, ...beIn], [T.shl0 - 0.6, ...beIn], ...cut(T.shl0, beIn, pool), [T.fill0 - 0.5, ...pool], [T.fill0 + 1.5, ...pool2], [T.fill1 + 1, ...pool2], [T.mt0 - 0.6, ...pool],
         ...cut(T.mt0, pool, mt), [T.urn0 - 0.6, ...mt], ...cut(T.urn0, mt, urn), [T.thr - 0.3, ...urn], [T.hit + 0.5, ...urn2], [T.take + 3, ...urn2], [T.spr0 - 0.6, ...urn],
-        ...cut(T.spr0, urn, beOut), [T.out0 - 0.6, ...beOut], ...cut(T.out0, beOut, out1), [T.out0 + 6, ...out1], [T.out0 + 13, ...out2], [T.olv0 - 0.6, ...out3],
+        ...cut(T.spr0, urn, beOut), [T.out0 - 0.6, ...beOut], ...cut(T.out0, beOut, out1), [T.out0 + 3.5, ...out1], ...cut(T.out0 + 3.6, out1, gateOut), [T.out0 + 8, ...gateOut], ...follow,
         ...cut(T.olv0, out3, olv), [T.lay - 0.5, ...olv], [T.lay + 0.6, ...lay], [T.tev1 - 0.5, ...lay], [T.pyre0, ...pyreW], [T.lift0 - 0.5, ...pyreW], [T.lift0 + 0.8, ...lift], [T.climb0 + 2.5, ...lift],
-        [T.slay0 + 0.4, ...slay], [T.sp0 - 0.3, ...slay], [T.sp0 + 1.2, ...spr], [T.sp0 + 3 * T.spD, ...spr], [T.sp0 + 4.5 * T.spD, ...sprFar], [T.sp0 + 6.2 * T.spD, ...sprFar], [T.wipe1, ...slay], [T.desc0 + 2.5, ...lift],
+        [T.slay0 + 0.4, ...slay], [T.sp0 - 0.3, ...slay], [T.sp0 + 1.2, ...spr], [T.sp0 + 3 * T.spD, ...spr], [T.sp0 + 4.5 * T.spD, ...sprFar], [T.sp0 + 6.2 * T.spD, ...sprFar], [T.sp0 + 7 * T.spD + 0.1, ...wipe], [T.wipe1 + 0.4, ...wipe], [T.desc0 + 2.5, ...lift],
         [T.light0 + 3.5, ...light], [T.ins + 1.5, ...light], [T.out1 + 3, ...fire], [T.burst - 1, ...fire], [T.burst + 2, ...decl], [T.thr2 + 2, ...decl], [T.ashT - 0.6, ...fire],
         [T.beat0 + 1, ...beat], [T.div0 - 0.5, ...beat], [T.div0 + 2, ...div], [T.end - 4, ...div], [T.end, ...end]
       ];
