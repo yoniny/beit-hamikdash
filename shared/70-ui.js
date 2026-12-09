@@ -7071,17 +7071,27 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
             return 0;
           };
-          const known = !!newsSince && UI_NEWS_VERS.some((v) => v[0] === newsSince);
-          // 1.2.1 (the user): only THIS version's list, whatever was seen before (the older lists stay in the table for the record)
-          const vers = UI_NEWS_VERS.filter((v) => v[0] === ver);
-          void known;
-          t.textContent = "מה חדש בגרסה " + ver;   // 4.7.0: only this version is kept (UI_NEWS_VERS)
+          // NEWS_SINCE_501 (יוני, 10.12.2026: ״יש סיכוי שהמה חדש יזהה מה היה מותקן למתקין עכשיו״ - ״בצע״): the version seen last
+          // (newsSince, from the plugin's storage) - everything new since it, each version under its own heading, the newest first; a first
+          // install, or the bar's button - this version alone (as since 1.2.1). UI_NEWS_VERS: [the house's version, its list, the plugin's
+          // version for the heading]; UI_NEWS_FLOOR - the house's version before the oldest list kept: one older than it was given
+          // more versions than are kept here - a line says so
+          const vOk = (v) => typeof v === "string" && /^\d+(\.\d+){1,2}$/.test(v);
+          const since = vOk(newsSince) && cmpV(newsSince, ver) < 0 ? newsSince : null;
+          let vers = since ? UI_NEWS_VERS.filter((v) => cmpV(v[0], since) > 0 && cmpV(v[0], ver) <= 0) : UI_NEWS_VERS.filter((v) => v[0] === ver);
+          if (!vers.length) vers = UI_NEWS_VERS.filter((v) => v[0] === ver);
+          vers = vers.slice().sort((x, y) => cmpV(y[0], x[0]));
+          const floor = typeof UI_NEWS_FLOOR === "string" ? UI_NEWS_FLOOR : null;
+          const older = !!since && !!floor && cmpV(since, floor) < 0;
+          const lab = (v) => (v && v[2]) || (v && v[0]) || ver;
+          t.textContent = vers.length > 1 ? "מה חדש מאז הגרסה שהייתה מותקנת" : "מה חדש בגרסה " + lab(vers[0]);
           const ul = document.createElement("ul");
-          for (const [vv, its] of vers) {
+          for (const vEnt of vers) {
+            const its = vEnt[1];
             if (vers.length > 1) {
               const lh = document.createElement("li");
               lh.className = "v";
-              lh.textContent = "גרסה " + vv;
+              lh.textContent = "גרסה " + lab(vEnt);
               ul.appendChild(lh);
             }
             for (const s2 of its) {
@@ -7090,6 +7100,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               ul.appendChild(li);
             }
           }
+          if (older) { const lo = document.createElement("li"); lo.className = "v"; lo.textContent = "ועוד שינויים בגרסאות קודמות"; ul.appendChild(lo); }   // NEWS_SINCE_501
           const bb = document.createElement("div");
           bb.className = "b";
           const ok = document.createElement("button");
@@ -7171,7 +7182,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           show(ver);
         };
         setTimeout(tick, 800);
-        ctx.ui.news = { items: UI_NEWS.items.slice(), ver: UI_NEWS.ver, show: () => show(UI_NEWS.ver) };   // for the checks
+        ctx.ui.news = { items: UI_NEWS.items.slice(), ver: UI_NEWS.ver, show: () => show(UI_NEWS.ver), showSince: (v) => { newsSince = v; show(UI_NEWS.ver); } };   // for the checks (NEWS_SINCE_501: showSince)
         // 1.1.0: "מה חדש" in the top bar - until the news of this version was seen once (markSeen removes it; the user)
         if (lsSeen() !== UI_NEWS.ver) {
           const nb = document.createElement("button");

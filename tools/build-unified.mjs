@@ -32,7 +32,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 function newsHtml(md) {   // ### heading, - item, two-space - sub-item, "@גדול " a line in large letters in a frame, **bold**
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const inl = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  const out = []; let depth = 0;
+  const out = []; let depth = 0, sec = false;
   const setDepth = (d) => { while (depth < d) { out.push('<ul>'); depth++; } while (depth > d) { out.push('</ul>'); depth--; } };
   for (const raw of md.replace(/\r/g, '').split('\n')) {
     if (!raw.trim()) continue;
@@ -40,11 +40,18 @@ function newsHtml(md) {   // ### heading, - item, two-space - sub-item, "@גדו
     if ((m = raw.match(/^(\s*)-\s+(.*)$/))) { setDepth(m[1].length >= 2 ? 2 : 1); out.push('<li>' + inl(m[2]) + '</li>'); continue; }
     setDepth(0);
     const l = raw.trim();
-    if ((m = l.match(/^###\s+(.*)$/))) out.push('<h3>' + inl(m[1]) + '</h3>');
+    if ((m = l.match(/^###\s+(.*)$/))) {
+      // NEWS_SINCE_501: a heading that names a version opens its section (<section data-ver>) - the choice screen shows only the versions
+      // after the one that was installed (unified/shell.html)
+      const vm = m[1].match(/גרסה\s+(\d+\.\d+\.\d+)/);
+      if (vm) { if (sec) out.push('</section>'); out.push('<section data-ver="' + vm[1] + '">'); sec = true; }
+      out.push('<h3>' + inl(m[1]) + '</h3>');
+    }
     else if (l.indexOf('@גדול ') === 0) out.push('<div class="big">' + inl(l.slice('@גדול '.length)) + '</div>');
     else out.push('<p>' + inl(l) + '</p>');
   }
   setDepth(0);
+  if (sec) out.push('</section>');
   return out.join('\n');
 }
 function licenseHtml(md) {

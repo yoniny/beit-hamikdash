@@ -900,7 +900,21 @@ __BACKGROUND_SVG__
       try { localStorage.setItem(KEY, VER); } catch (_) {}
       if (OTZ) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: KEY, value: VER })).catch(function () {}); } catch (_) {} }
     };
-    var show = function () { dlg.hidden = false; var b = dlg.querySelector(".body"); if (b) b.scrollTop = 0; try { x.focus({ preventScroll: true }); } catch (_) {} };
+    // NEWS_SINCE_501 (יוני, 10.12.2026: ״יש סיכוי שהמה חדש יזהה מה היה מותקן למתקין עכשיו״ - ״בצע״): opened by itself, only the versions
+    // after the one seen last (prev, from the stores) - the news is cut by version (<section data-ver>, tools/build-unified.mjs); a first
+    // install - this version alone; the bar's button - all of it. Older than FLOOR (the version before the oldest kept) - a line says more was
+    var prev = null, FLOOR = "4.8.6";
+    var cmpV = function (a, b) { var x = String(a).split("."), y = String(b).split("."); for (var i = 0; i < 3; i++) { var d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
+    var cut = function (auto) {
+      var secs = dlg.querySelectorAll("section[data-ver]"), since = auto && /^\d+\.\d+\.\d+$/.test(String(prev || "")) && cmpV(prev, VER) < 0 ? prev : null;
+      Array.prototype.forEach.call(secs, function (sc) { var v = sc.getAttribute("data-ver"); sc.hidden = !auto ? false : since ? !(cmpV(v, since) > 0 && cmpV(v, VER) <= 0) : v !== VER; });
+      var on = Array.prototype.filter.call(secs, function (sc) { return !sc.hidden; });
+      if (secs.length && !on.length) Array.prototype.forEach.call(secs, function (sc) { sc.hidden = sc.getAttribute("data-ver") !== VER; });
+      var old = dlg.querySelector(".news-older");
+      if (!old) { old = document.createElement("p"); old.className = "news-older"; old.textContent = "ועוד שינויים בגרסאות קודמות"; var bd = dlg.querySelector(".body"); if (bd) bd.appendChild(old); }
+      old.hidden = !(since && cmpV(since, FLOOR) < 0);
+    };
+    var show = function (auto) { cut(auto === true); dlg.hidden = false; var b = dlg.querySelector(".body"); if (b) b.scrollTop = 0; try { x.focus({ preventScroll: true }); } catch (_) {} };
     var close = function () { if (dlg.hidden) return; dlg.hidden = true; mark(); };
     btn.addEventListener("click", function () { if (dlg.hidden) show(); else close(); });
     x.addEventListener("click", close);
@@ -912,16 +926,17 @@ __BACKGROUND_SVG__
       // NEWS_SHARED_441 (the user 25.11.2026: "מה חדש במסך הבחירה מוצג רק כשיש חדש במשהו משותף לשתי הבתים"): by itself only when this
       // version's news has a part for both houses (tools/build-unified.mjs: "### בשני הבתים"); a house's own news opens in that house
       if (!__UNIFIED_NEWS_SHARED__ || !allowed || seenLs() || current !== "home" || !dlg.hidden || (note && !note.hidden)) return;
-      show();
+      show(true);
     };
     if (seenLs()) return;
     var done = false;
-    var decide = function (v) { if (done) return; done = true; if (v === VER) { try { localStorage.setItem(KEY, VER); } catch (_) {} } else { allowed = true; setTimeout(function () { if (newsMaybe) newsMaybe(); }, 300); } };
-    if (!OTZ) { decide(null); return; }
+    var decide = function (v) { if (done) return; done = true; if (typeof v === "string" && v) prev = v; if (v === VER) { try { localStorage.setItem(KEY, VER); } catch (_) {} } else { allowed = true; setTimeout(function () { if (newsMaybe) newsMaybe(); }, 300); } };
+    var lsV = null; try { lsV = localStorage.getItem(KEY); } catch (_) {}   // NEWS_SINCE_501: the version seen last, also outside Otzaria
+    if (!OTZ) { decide(lsV); return; }
     try {
-      Promise.resolve(window.Otzaria.call("storage.get", { key: KEY })).then(function (r) { decide(r && r.success !== false ? r.data : null); }, function () { decide(null); });
-    } catch (_) { decide(null); }
-    setTimeout(function () { decide(null); }, 1200);
+      Promise.resolve(window.Otzaria.call("storage.get", { key: KEY })).then(function (r) { decide(r && r.success !== false && r.data ? r.data : lsV); }, function () { decide(lsV); });
+    } catch (_) { decide(lsV); }
+    setTimeout(function () { decide(lsV); }, 1200);
   })();
   // ---------- 2.0.2: the one-time note about the unified plugin ----------
   // Shown on the choice screen until it is closed ("הבנתי") or a house is chosen while it shows; remembered in Otzaria's plugin
