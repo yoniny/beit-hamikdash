@@ -2158,10 +2158,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       };
       const autoOff = {
         seconds: ui_AUTO_OFF_S,
-        arm: (key, off, btn, secs) => {
+        arm: (key, off, btn, secs, keep) => {
           autoClear(key);
           const S = secs > 0 ? secs : ui_AUTO_OFF_S;   // AUTO30_242: a feature may ask for its own seconds (F.secs)
-          const a = { off, left: S, badge: null, timer: 0, tick: 0 };
+          const a = { off, left: S, badge: null, timer: 0, tick: 0, keep: !!keep };   // ZONE_KEEP_501: keep - לחיצה על דבר אחר אינה מכבה אותו
           if (btn) {
             a.badge = document.createElement("span");
             a.badge.className = "tm-cnt";
@@ -2190,11 +2190,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           if (!F || typeof F.on !== "function") return;
           const armed = AUTO.has(F.key), was = !!F.isOn();
           if (!was) F.on();
-          if (F.timed !== false && typeof F.off === "function" && (!was || armed)) autoOff.arm(F.key, F.off, btn, F.secs);
+          if (F.timed !== false && typeof F.off === "function" && (!was || armed)) autoOff.arm(F.key, F.off, btn, F.secs, F.keep);
         },
         // "↺ החזר הכל": what the timers would have switched off goes back now, and no timer stays
-        flush: () => {
+        // ZONE_KEEP_501 (יוני, 9.12.2026: ״שהצבע הצף בעזרת ישראל ועזרת כהנים וגם בין האולם למזבח לא יכבה גם אם לוחצים על משהו אחר, כי
+        // לפעמים אני רוצה להשוות בין העזרות״; ״שים לו טיימר (לכל אחת מהן) של 30 שני' וכיבוי אוט'״): תכונה שמסומנת keep אינה כבה בלחיצה על
+        // מקום, שורה או מבט אחר - רק בשעון שלה, או ב״↺ החזר הכל״ (flush(true))
+        flush: (all) => {
           for (const [k, a] of Array.from(AUTO.entries())) {
+            if (a.keep && all !== true) continue;
             autoClear(k);
             try { a.off(); } catch (_) {}
           }
@@ -6487,7 +6491,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           return scr;
         };
         const resetAll = () => {
-          autoOff.flush();   // 1.0.1-L (L.27): what a place switched on goes back now (the tables of the ulam have no pill), and no timer stays
+          autoOff.flush(true);   // 1.0.1-L (L.27): what a place switched on goes back now (the tables of the ulam have no pill), and no timer stays
           try { placeLeave({}); } catch (_) {}   // VIEW_LEAVE_211: and the place's own layer or untimed feature
           uiPlaceCtx = null;   // PILL_SCOPE_N8
           for (const b of MB.slice()) {

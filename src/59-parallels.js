@@ -264,7 +264,7 @@
       fit();
       watchers.push(fit);
       let on = false;
-      ctx.shared.features.zoneUlamAltar = { key: "zoneUlamAltar", isOn: () => on, on: () => { on = true; fit(); ZG.visible = true; }, off: () => { on = false; ZG.visible = false; } };
+      ctx.shared.features.zoneUlamAltar = { key: "zoneUlamAltar", secs: 30, keep: true, isOn: () => on, on: () => { on = true; fit(); ZG.visible = true; }, off: () => { on = false; ZG.visible = false; } };   // ZONE_KEEP_501 (70-ui.js)
       ctx.shared.ulamAltar = { get x1() { return base().yw; } };
     }
 

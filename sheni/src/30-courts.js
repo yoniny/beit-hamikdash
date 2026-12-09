@@ -4152,6 +4152,7 @@
         g.add(grp);
         ctx2.layers[key] = grp;
         ctx2.shared.features[key] = { key, isOn: () => grp.visible, on: () => { grp.visible = true; }, off: () => { grp.visible = false; } };
+        if (key !== "zoneAzarah") Object.assign(ctx2.shared.features[key], { secs: 30, keep: true });   // ZONE_KEEP_501 (70-ui.js): לא כבה בלחיצה אחרת, וכבה מעצמו אחרי 30 שניות
         ctx2.labels.push({ text, x: (x0 + x1) / 2, y: y + 2.5, z: (z0 + z1) / 2, size: size || 3, layer: key });
       };
       zone("zoneAzarah", -93.5, 93.5, -67.5, 67.5, 13.5, 0x3aa0ff, "העזרה — 187 על 135 (מידות ה, א)", 4);
@@ -4190,7 +4191,7 @@
         };
         let mode = "wide", on = false;
         const apply = () => { if (mode === "narrow") fit(); wide.visible = on && mode === "wide"; narrow.visible = on && mode === "narrow"; };
-        ctx2.shared.features.zoneUlamAltar = { key: "zoneUlamAltar", isOn: () => on, on: () => { on = true; apply(); }, off: () => { on = false; apply(); } };
+        ctx2.shared.features.zoneUlamAltar = { key: "zoneUlamAltar", secs: 30, keep: true, isOn: () => on, on: () => { on = true; apply(); }, off: () => { on = false; apply(); } };   // ZONE_KEEP_501
         ctx2.shared.ulamAltarZone = { get mode() { return mode; }, set(m) { mode = m === "narrow" ? "narrow" : "wide"; apply(); return mode; } };
       }
       zone("zoneEzn", 93.5, 228.5, -67.5, 67.5, 6, 0xc07aff, "עזרת נשים — 135 על 135 (מידות ב, ה)", 4);

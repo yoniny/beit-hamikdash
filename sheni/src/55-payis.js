@@ -386,6 +386,7 @@
       Object.assign(capTxt.style, { background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
         borderRadius: "10px", textAlign: "center", boxShadow: "0 2px 10px rgba(0,0,0,0.35)" });
       capEl.appendChild(stopEl);
+      stopEl.style.display = "none";   // STOP_PILL_501 (יוני, 9.12.2026: ״את המתג השני צריך להסיר, זה תעצור את ההדגמה, כי כבר יש עצור בפס ההדגמות״)
       capEl.appendChild(capTxt);
       document.body.appendChild(capEl);
     };
