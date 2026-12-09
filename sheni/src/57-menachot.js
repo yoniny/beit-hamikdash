@@ -79,7 +79,15 @@
       D.brazier = new Group(); G.add(D.brazier);
       { const bm = copperM.clone(); bm.side = DoubleSide;
         const b = mk(lathe([[0, 0], [0.22, 0], [0.4, 0.12], [0.46, 0.24], [0.48, 0.25], [0.45, 0.25], [0.38, 0.13], [0.21, 0.02], [0, 0.02]], 28), bm, D.brazier); b.position.y = 0.62;
-        for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3 + 0.4, l = mk(new CylinderGeometry(0.03, 0.035, 0.66, 8), copperM, D.brazier); l.position.set(Math.cos(a) * 0.3, 0.33, Math.sin(a) * 0.3); l.rotation.set(Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18); }
+        // BRAZIER_LEGS_501 (the user, 18:54: "שים לב שהרגליים... באמת מחוברות אליו"): each leg from under the basin's bottom (r 0.24, where
+        // its wall is y 0.633 - the leg's top a little into it) out and down to the floor (r 0.4), a small foot under it; a ring between them
+        for (let k = 0; k < 3; k++) {
+          const a = k * Math.PI * 2 / 3 + 0.4, top = new Vector3(Math.cos(a) * 0.24, 0.66, Math.sin(a) * 0.24), bot = new Vector3(Math.cos(a) * 0.4, 0.02, Math.sin(a) * 0.4);
+          const dv = top.clone().sub(bot), len = dv.length(), l = mk(new CylinderGeometry(0.03, 0.035, len, 8), copperM, D.brazier);
+          l.position.copy(top).add(bot).multiplyScalar(0.5); l.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dv.normalize());
+          const ft = mk(new CylinderGeometry(0.05, 0.055, 0.03, 10), copperM, D.brazier); ft.position.set(bot.x, 0.015, bot.z);
+        }
+        { const rg = mk(new TorusGeometry(0.34, 0.014, 6, 30), copperM, D.brazier); rg.rotation.x = Math.PI / 2; rg.position.y = 0.26; }   // (at y 0.26 the legs are at r 0.34)
         const coalBlk = std(0x1c1714, { roughness: 0.95 });
         for (let k = 0; k < 34; k++) { const a = k * 2.39996, r = 0.34 * Math.sqrt((k + 0.5) / 34), q = mk(new DodecahedronGeometry(0.045 + (k % 3) * 0.01, 0), k % 3 === 0 ? coalM : coalBlk, D.brazier); q.position.set(Math.cos(a) * r, 0.72 + (k % 4) * 0.012, Math.sin(a) * r); q.rotation.set(k, k * 0.7, 0); q.castShadow = false; } }
       // מחבת: flat, without a rim; מרחשת: deep, with a rim ("יש לה שפה")
@@ -159,7 +167,7 @@
         WX: TX - 1.9, WZ: TZ + 0.95,                                     // where the priest waits for it, west of the owner
         TOC: [[TX - 1.9, TZ + 0.95], [43.6 + A.RX, TZ + 0.2], [43.6 + A.RX, A.z1 + 3.5], [A.x0 - 0.7, A.z1 + 1.7]],   // his way to the corner
         BX: TX + 2.25, BZ: TZ,                                           // the brazier with the pans
-        VX: TX + 2.25, VZ: TZ - 1.35,                                    // the oven
+        VX: TX + 3.75, VZ: TZ,                                           // the oven: east of the brazier, on the floor (north of it the low walls' ends - it stood on one)
         PX: A.x0 - 0.7, PZ: A.z1 + 1.7,                                  // the priest at the south-west corner, facing it (off the pit's cover west of it)
         CX: A.x0, CZ: A.z1,                                              // the corner itself (the yesod's corner: its edge)
         // his way: south along the ramp's west side, round its foot, up by its east side ("כל העולים למזבח עולין דרך ימין", as the
@@ -455,7 +463,7 @@
       const walkC = [V(A.x0 - 6, F + 11, A.z1 + 34), V(43.6 + A.RX, F + 1.5, A.z1 + 14)];
       const corner = [V(P.PX + 3.4, F + 2.7, P.PZ + 2.4), V(P.CX - 0.35, F + 1.1, P.CZ + 0.45)];   // the bringing near, from the south-east of him
       const silv = [V(P.SX + 3.0, F + 3.1, P.SZ + 1.8), V(P.SX - 0.5, F + 1.6, P.SZ)];        // the handful at the silver table, from across it (his face, his hands)
-      const pan = [V(P.BX + 2.4, F + 3.0, P.BZ + 1.9), V(P.BX - 0.2, F + 1.0, P.BZ)];   // (from the south-east: the oven, north of it, not between)
+      const pan = [V(P.BX - 0.5, F + 3.1, P.BZ - 2.5), V(P.BX - 0.1, F + 1.0, P.BZ + 0.2)];   // (from the north, over the low walls: his face, the pan; the oven east of the brazier, out of the frame)
       const ov = [V(P.VX + 1.5, F + 4.4, P.VZ - 1.3), V(P.VX - 0.05, F + 0.8, P.VZ)];   // (from above: the loaves inside the oven)
       const rampW = [V(A.x0 - 9, F + 15, A.z1 + 38), V(A.x0 + 12, F + 2.5, A.z1 + 20)], rampE = [V(78 + A.RX, F + 13, 38 + A.RZ), V(61 + A.RX, F + 5, 24 + A.RZ)];
       const top = [V(A.x0 + 8, TOP + 6.5, 16 + A.RZ), V(A.x0 + 16, TOP + 1.0, 4 + A.RZ)];

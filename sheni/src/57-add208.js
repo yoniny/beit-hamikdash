@@ -1162,7 +1162,21 @@
           const fm = new Mesh(new CylinderGeometry(0.026, 0.034, 0.62, 8), reed);   // from his mouth forward and down (he faces west, -x)
           fm.position.set(86.3 - 0.17 - 0.19, (isFinite(yD) ? yD : 15.5) + 1.86 - 0.25, LZ[i]); fm.rotation.z = -0.64; fm.castShadow = true; fm.userData.noPick = true; duch.add(fm);
         }
-        Object.assign(D2, { w, wjug, wwine, sg, sud, shit, watch, fol, lev, duch });
+        // LIB_TAGS_501 (המשתמש: "תוסיף מעליהם שלט... מנסך היין ומנסך המים"): שלט מעל כל אחד משני הכהנים, כשלטי הביכורים
+        const libTag = (text) => {
+          const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
+          c.font = font; const tw = Math.ceil(c.measureText(text).width) + 36; cv.width = tw; cv.height = fs + 26; c.font = font;
+          const r = 14, h = cv.height;
+          c.fillStyle = "rgba(42,32,22,0.84)";
+          c.beginPath(); c.moveTo(r, 0); c.lineTo(tw - r, 0); c.quadraticCurveTo(tw, 0, tw, r); c.lineTo(tw, h - r); c.quadraticCurveTo(tw, h, tw - r, h); c.lineTo(r, h); c.quadraticCurveTo(0, h, 0, h - r); c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.fill();
+          c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(text, tw / 2, h / 2 + 2);
+          const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+          const sp = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.renderOrder = 45; sp.center.set(0.5, 0); sp.scale.set(0.55 * tw / h, 0.55, 1); sp.visible = false; sp.userData.noPick = true;
+          DG.add(sp);
+          return sp;
+        };
+        const tagWater = libTag("מנסך המים"), tagWine = libTag("מנסך היין");
+        Object.assign(D2, { w, wjug, wwine, sg, sud, shit, watch, fol, lev, duch, tagWater, tagWine });
       };
       const buildDemo = () => {
         if (SHL.D) return SHL.D;
@@ -1666,6 +1680,7 @@
       const NIGHT_G = { shlN: { el: -16, az: 0.15, sunI: 0.9, sunC: 0xa8bce8, hemI: 2.4, hemC: 0x97a8dc, gndC: 0x5a6590, fog: 0x101830, exp: 1.3 },
         shlA: { el: -11, az: 0.15, sunI: 0.95, sunC: 0xa8bce8, hemI: 2.3, hemC: 0x97a8dc, gndC: 0x5d6690, fog: 0x18203a, exp: 1.25 },
         shlH: { el: -2, az: 0.15, sunI: 1.1, sunC: 0xffd9b0, hemI: 2.0, hemC: 0xa8aec8, gndC: 0x6a6a78, fog: 0x4a4a58, exp: 1.15 } };   // (the dawn no darker than the night before it)
+      const LIB_TAG_H = 3.25;
       const apply = (t) => {
         const D2 = buildDemo(), L = SHL.L, p = D2.p;
         if (!L || !TL) return;
@@ -1683,6 +1698,8 @@
         p.g.visible = t < T.end;
         placeFig(p, st.leg, st.s, yaw, st.v, st.dist, 0, true);
         p.lean.rotation.x = 0;
+        // LIB_TAGS_501: the plates over the two priests (above the head, the figure's own height)
+        if (D2.tagWater) { D2.tagWater.visible = p.g.visible; D2.tagWater.position.set(p.g.position.x, p.g.position.y + LIB_TAG_H, p.g.position.z); }
         // filling under the spring's stream (the flask upright, its mouth under the spout)
         let fillK = 0, pourK = 0;
         if (t >= T.fill0 && t < T.back0) {
@@ -1787,6 +1804,18 @@
             mv = st.leg === L.IN && sw > 0 && sw < L.WINE.len - 1e-3;
           const qw = L.WINE.at(sw), yawW = sw >= L.WINE.len - 1e-3 ? angTo(qw[2], 0, smooth(clamp((t - T.top1) / 0.8, 0, 1))) : qw[2];
           placeFig(w2, L.WINE, sw, yawW, mv ? st.v : 0, st.dist + 0.7, 0, true);
+          // (his plate from when the water's priest comes near the ramp's foot - before that he waits far off, and the plate showed through the walls)
+          if (D2.tagWine) { D2.tagWine.visible = w2.g.visible && t < T.end && st.leg === L.IN && st.s > L.S_FOOT - 15; D2.tagWine.position.set(w2.g.position.x, w2.g.position.y + LIB_TAG_H, w2.g.position.z); }
+          // side by side on the ramp and at the bowls the two plates fell one on the other: pushed apart across the eye, each to its own side
+          const A1 = D2.tagWater, B1 = D2.tagWine, cam = ctx2.camera;
+          if (A1 && B1 && A1.visible && B1.visible && cam) {
+            const R = V1.setFromMatrixColumn(cam.matrixWorld, 0).normalize(), dA = A1.position.dot(R), dB = B1.position.dot(R);
+            const need = (A1.scale.x + B1.scale.x) / 2 + 0.2, gap = Math.abs(dA - dB);
+            if (gap < need) {
+              const sg2 = dA - dB !== 0 ? Math.sign(dA - dB) : Math.sign(p.g.position.dot(R) - w2.g.position.dot(R)) || 1, k = (need - gap) / 2;
+              A1.position.addScaledVector(R, sg2 * k); B1.position.addScaledVector(R, -sg2 * k);
+            }
+          }
           const pk = smooth(clamp((t - T.pour0) / 0.6, 0, 1)) * (1 - smooth(clamp((t - T.pour1) / 0.6, 0, 1)));
           if (pk > 0) { setArm(w2.R, ARM.carry.map((v, i) => lerp(v, ARM.pour[i], pk)), -1); w2.lean.rotation.x = POUR_LEAN * pk; } else w2.lean.rotation.x = 0;
           w2.g.updateMatrixWorld(true);
