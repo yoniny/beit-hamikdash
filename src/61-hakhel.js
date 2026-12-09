@@ -6,6 +6,7 @@
   // the Second House; the Kuntres Zecher LaMikdash (7503:58): "למצות הקהל שהיתה לה עיקר בזמן הבית הראשון לכל הפחות".
   // MODEL CHOICES: the place; the women in the court's east part, far from the eye, a space between them and the men; the rest as there.
   //@@include fig-kit
+  //@@include demo-seg
   //@@include hakhel
   async function buildHakhel(ctx) {
     if (typeof ark_kit !== "function") return;

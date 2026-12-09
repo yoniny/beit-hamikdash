@@ -2843,7 +2843,9 @@
           options: [["o0", "יושב — ״וקורא יושב״", "לשון המשנה (סוטה ז, ח): ״והמלך עומד ומקבל וקורא יושב״.\n**הרמב״ם** (חגיגה ג, ג): ״וקורא כשהוא יושב, ואם קרא מעמד הרי זה משבח״; (ג, ד): ״והמלך מקבלו כשהוא עומד, ואם רצה ישב״.\nבהדגמה: מקבל עומד, ויושב לקרוא."],
             ["o1", "עומד — ״ואם קרא מעמד הרי זה משבח״", "**הרמב״ם** (חגיגה ג, ג): ״וקורא כשהוא יושב, ואם קרא מעמד הרי זה משבח״. ובמשנה (סוטה ז, ח): ״אגריפס המלך עמד וקבל וקרא עומד, ושבחוהו חכמים״.\nבהדגמה: מקבל וקורא עומד."]],
           current: "o0",
-          onPick: (k) => { const S = ctx.shared.hakhelKing; if (S && typeof S.set === "function") S.set(k === "o1" ? "stand" : "sit"); }
+          onPick: (k) => { const S = ctx.shared.hakhelKing; if (S && typeof S.set === "function") S.set(k === "o1" ? "stand" : "sit"); },
+          // DEMO_SEG_501 (יוני: ״כמו בביכורים, הוא מדגים רק את החלק של השינוי״): הלחיצה מריצה רק את הקטע של המחלוקת, בשיטה שנבחרה
+          fly: () => { const H = ctx.shared.hakhelDemo; if (H && typeof H.focus === "function") H.focus("king"); }
         });
         // 1.3.7 (as the Second Temple model 1.9.5; the user: "9. מקומן אפשרות ג"): the place of the lesser court "על פתח הר הבית" -
         // ctx.shared.lesserPlace (30-courts.js). Every quote from the user's library (Sanhedrin 11:2: book 73, line 78; Rashi 86b:

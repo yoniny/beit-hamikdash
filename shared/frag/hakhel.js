@@ -423,10 +423,12 @@
       if (SH.demoHour) SH.demoHour.clear();
     };
     const finish = () => { HK.run = false; sndT = -1; leave(); };
-    const start = () => {
+    // DEMO_SEG_501 (tm_seg - shared/frag/demo-seg.js, נכלל בשני הבתים לפני קטע הקהל): start(a, b) - הקטע שבין a ל־b בלבד (HK.off: הזמן שנוסף לשעון ההליכה); start() - כל ההדגמה
+    const start = (a, b) => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("hakhelDemo");
+      HK.off = a > 0 ? a : 0; HK.segB = b > 0 ? b : 0;
       build();
       let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
       HK.saved = { lg, labels: lg ? lg.visible : true, planks: !!(o.women && o.women.on()) };
@@ -434,14 +436,17 @@
       if (o.women) o.women.show(true);   // (the Second House: the balconies and the women on them)
       G.visible = true;
       HK.run = true;
-      apply(0);
-      Wk.run(keys(), caps(), finish);
+      apply(HK.off);
+      if (HK.off || b > 0) { const sg = tm_seg(keys(), caps(), HK.off, b > 0 ? b : T.end); Wk.run(sg.K, sg.C, finish); }
+      else Wk.run(keys(), caps(), finish);
       return true;
     };
+    // the king's part alone (sh113 / hakhelKing): he receives the book and reads - seated or standing
+    const focus = (part) => part === "king" ? start(T.recv - 3, T.read0 + 6) : start();
     const stop = () => { if (!HK.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
       if (!HK.run) return;
-      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
+      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0) + (HK.off || 0);
       try { apply(t); } catch (e) { if (!HK.warned) { HK.warned = true; console.warn("[hakhel]", e && e.message); } }
       if (SH.demoHour) SH.demoHour.set(10, "הקהל — מוצאי יום טוב הראשון של חג");
       if (sndT >= 0 && t > sndT && t - sndT < 1 && typeof SH.sfx === "function") { for (const b of BLASTS) if (sndT < b && t >= b) { try { SH.sfx("trumpets"); } catch (_) {} } }
@@ -457,7 +462,7 @@
       pause: () => { const w = walkEntry(); if (w) w.pause(); },
       resume: () => { const w = walkEntry(); if (w) w.resume(); },
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
-      restart: () => { stop(); start(); }
+      restart: () => { const a = HK.off, b = HK.segB; stop(); start(a, b); }
     });
-    SH.hakhelDemo = { start, stop, get T() { return T; }, at: (t) => { build(); G.visible = true; if (o.women) o.women.show(true); apply(t); return keys(); }, D: () => D };
+    SH.hakhelDemo = { start: () => start(), focus, stop, get T() { return T; }, at: (t) => { build(); G.visible = true; if (o.women) o.women.show(true); apply(t); return keys(); }, D: () => D };
   }

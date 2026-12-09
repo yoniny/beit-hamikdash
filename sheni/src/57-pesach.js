@@ -246,7 +246,7 @@
     };
     relay();
     const T = { open: 0, wash0: 0, wash1: 0, end0: 0, end: 0 };
-    const relayT = () => { const last = C[C.length - 1]; T.wash0 = last.exit1 + 0.5; T.wash1 = T.wash0 + 8; T.roast0 = T.wash1 + 0.6; T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
+    const relayT = () => { const last = C[C.length - 1]; T.wash0 = last.exit1 + 0.5; T.wash1 = T.wash0 + 8; T.roast0 = T.wash1 + 3.2;   /* DEMO_SEG_501: אחרי המבט מעל ההר (wash1 + 1.6) - עד כאן המפתח שלו בא אחרי מפתח התנור */ T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
     relayT();
     const cycAt = (t) => { for (let i = C.length - 1; i >= 0; i--) if (t >= C[i].t0) return i; return -1; };
     const curC = (t) => { const i = cycAt(t); return i >= 0 ? C[i] : null; };
@@ -1080,10 +1080,13 @@
       SH.slaughterZ = sg ? sg.position.z : 0;
       return SL && SL.current !== "bartenura" ? SL.current : null;
     };
-    const start = () => {
+    //@@include demo-seg
+    // DEMO_SEG_501: start(a, b) - הקטע שבין a ל־b בלבד (PS.off: הזמן שנוסף לשעון ההליכה); start() - כל ההדגמה
+    const start = (a, b) => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("pesachDemo");
+      PS.off = a > 0 ? a : 0; PS.segB = b > 0 ? b : 0;
       const clip0 = ctx2.renderer ? ctx2.renderer.localClippingEnabled : null;   // FABLE_SCAN_500 R1: read before prime() turns it on
       const old = prime();
       if (old) SH.slaughterLayout.set("bartenura");
@@ -1092,16 +1095,19 @@
       { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }   // PESACH_ROAST_488: the eye down to the oven, far under the mount
       G.visible = true;
       PS.run = true;
-      apply(0);
-      Wk.run(keys(), caps(), finish);
+      apply(PS.off);
+      if (PS.off || b > 0) { const sg = tm_seg(keys(), caps(), PS.off, b > 0 ? b : T.end); Wk.run(sg.K, sg.C, finish); }
+      else Wk.run(keys(), caps(), finish);
       return true;
     };
+    // the roasting alone (sh107: the legs and the innards hung outside it, or put inside it)
+    const focus = (part) => part === "roast" ? start(T.roast0 - 0.3, T.roast0 + 10) : start();
     const stop = () => { if (!PS.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
       // FABLE_SCAN_500 F1: with the switch on the Sabbath (sh105), the priests without tefillin (the user's rule: none on Shabbat)
       { const TO = SH.tefOff || (SH.tefOff = new Set()); if ((PS.run || G.visible) && SH.pesachDay && SH.pesachDay.mode === "shabbat") TO.add("pesach"); else TO.delete("pesach"); }
       if (!PS.run) return;
-      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
+      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0) + (PS.off || 0);
       try { apply(t); } catch (e) { if (!PS.warned) { PS.warned = true; console.warn("[pesach]", e && e.message); } }
       if (SH.demoHour) SH.demoHour.set(hourAt(t), t < C[0].t0 ? "התמיד של בין הערבים" : t < T.wash0 ? "שחיטת הפסח — כת " + ["ראשונה", "שניה", "שלישית"][Math.max(0, cycAt(t))] : t < T.end0 ? "רחיצת העזרה" : "", true);
       if (sndT >= 0 && t > sndT && t - sndT < 1 && typeof SH.sfx === "function") { for (const b of BLASTS()) if (sndT < b && t >= b) { try { SH.sfx("trumpets"); } catch (_) {} } }
@@ -1113,9 +1119,9 @@
       pause: () => { const w = walkEntry(); if (w) w.pause(); },
       resume: () => { const w = walkEntry(); if (w) w.resume(); },
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
-      restart: () => { stop(); start(); }
+      restart: () => { const a = PS.off, b = PS.segB; stop(); start(a, b); }
     });
-    SH.pesachDemo = { start, stop, get T() { return T; }, get C() { return C; }, at: (t) => { prime(); G.visible = true; { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; } try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {} apply(t); }, done: () => { G.visible = false; leave(); },
+    SH.pesachDemo = { start: () => start(), focus, stop, get T() { return T; }, get C() { return C; }, at: (t) => { prime(); G.visible = true; { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; } try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {} apply(t); }, done: () => { G.visible = false; leave(); },
       // (for the checks: the moments of the first group's blood)
       marks: () => { const c0 = C[0]; return { slay: c0.slay, rcv: RCV, sw: SW, thr: THR, np: NP, throw0: c0.slay + RCV + (NP - 1) * SW, hang0: c0.hang0, own: OWN, emu0: c0.emu0, exit0: c0.exit0, end: T.end }; } };
   }

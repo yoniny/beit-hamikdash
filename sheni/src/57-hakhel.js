@@ -16,6 +16,7 @@
   // The demonstration itself is shared/frag/hakhel.js (tm_hakhel - one text for both houses); here, the Second House's place.
   // MODEL CHOICES: the bimah's size, height, steps and seat; where each stands; the scroll's form; the king's robe and crown; the
   // trumpeters; the people's number and places; the women on the balconies; the moments of each stage and what the eye watches.
+  //@@include demo-seg
   //@@include hakhel
   async function buildHakhel(ctx2) {
     const SH = ctx2.shared;

@@ -716,26 +716,27 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-panel .tm-opt .bb{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #tm-panel .tm-opt button{font-size:11.5px;padding:4px 3px}
 #tm-ops{margin-top:4px;border:1px solid var(--tm-ui-line);border-radius:8px;padding:4px 7px 2px;background:rgba(201,168,76,.05)}
-#tm-ops .tm-op{padding:5px 0 6px;border-bottom:1px dashed rgba(201,168,76,.22)}
-#tm-ops .tm-op:last-child{border-bottom:0}
-#tm-ops .tm-op .cap{display:block;font-size:11.5px;font-weight:600;color:var(--tm-ui-ink);margin-bottom:2px}
-#tm-ops .tm-op .src{display:block;font-size:10px;color:var(--tm-ui-dim);margin-bottom:4px;line-height:1.5}
-#tm-ops .tm-op .src a,#tm-panel .tm-src a{color:var(--tm-ui-title);text-decoration:none;border-bottom:1px dotted rgba(243,220,154,.6);margin-left:5px;cursor:pointer}
-#tm-ops .tm-op .src a:hover,#tm-panel .tm-src a:hover{color:#fff2c8}
-#tm-ops .tm-op .bb{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-#tm-ops .tm-op .bb.c3{grid-template-columns:1fr 1fr 1fr}
-#tm-ops .tm-op .bb.one{grid-template-columns:1fr}
-#tm-ops .tm-op button{background:var(--tm-ui-btn);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-ink);border-radius:6px;padding:4px 3px;font:11px 'Segoe UI',Arial,sans-serif;cursor:pointer;line-height:1.3}
-#tm-ops .tm-op button:hover{background:rgba(201,168,76,.28)}
-#tm-ops .tm-op button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
-#tm-ops .tm-op button:disabled{opacity:.45;cursor:default}
-#tm-ops details.tm-opg{border-bottom:1px solid rgba(201,168,76,.2)}
-#tm-ops details.tm-opg:last-child{border-bottom:0}
-#tm-ops details.tm-opg>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--tm-ui-ink);padding:6px 0 5px}
-#tm-ops details.tm-opg>summary:hover{color:#fff2c8}
-#tm-ops details.tm-opg[open]>summary{color:var(--tm-ui-title)}
-#tm-ops details.tm-opg>summary .n{font-weight:400;font-size:10.5px;color:var(--tm-ui-dim);margin-right:5px}
-#tm-ops .tm-opg-b{margin:0 4px 7px 0;padding-right:8px;border-right:2px solid rgba(201,168,76,.28)}
+#tm-ops .tm-op,.tm-ops-in .tm-op{padding:5px 0 6px;border-bottom:1px dashed rgba(201,168,76,.22)}
+#tm-ops .tm-op:last-child,.tm-ops-in .tm-op:last-child{border-bottom:0}
+#tm-ops .tm-op .cap,.tm-ops-in .tm-op .cap{display:block;font-size:11.5px;font-weight:600;color:var(--tm-ui-ink);margin-bottom:2px}
+#tm-ops .tm-op .src,.tm-ops-in .tm-op .src{display:block;font-size:10px;color:var(--tm-ui-dim);margin-bottom:4px;line-height:1.5}
+#tm-ops .tm-op .src a,.tm-ops-in .tm-op .src a,#tm-panel .tm-src a{color:var(--tm-ui-title);text-decoration:none;border-bottom:1px dotted rgba(243,220,154,.6);margin-left:5px;cursor:pointer}
+#tm-ops .tm-op .src a:hover,.tm-ops-in .tm-op .src a:hover,#tm-panel .tm-src a:hover{color:#fff2c8}
+#tm-ops .tm-op .bb,.tm-ops-in .tm-op .bb{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#tm-ops .tm-op .bb.c3,.tm-ops-in .tm-op .bb.c3{grid-template-columns:1fr 1fr 1fr}
+#tm-ops .tm-op .bb.one,.tm-ops-in .tm-op .bb.one{grid-template-columns:1fr}
+#tm-ops .tm-op button,.tm-ops-in .tm-op button{background:var(--tm-ui-btn);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-ink);border-radius:6px;padding:4px 3px;font:11px 'Segoe UI',Arial,sans-serif;cursor:pointer;line-height:1.3}
+#tm-ops .tm-op button:hover,.tm-ops-in .tm-op button:hover{background:rgba(201,168,76,.28)}
+#tm-ops .tm-op button.on,.tm-ops-in .tm-op button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
+#tm-ops .tm-op button:disabled,.tm-ops-in .tm-op button:disabled{opacity:.45;cursor:default}
+#tm-ops details.tm-opg,.tm-ops-in details.tm-opg{border-bottom:1px solid rgba(201,168,76,.2)}
+#tm-ops details.tm-opg:last-child,.tm-ops-in details.tm-opg:last-child{border-bottom:0}
+#tm-ops details.tm-opg>summary,.tm-ops-in details.tm-opg>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--tm-ui-ink);padding:6px 0 5px}
+#tm-ops details.tm-opg>summary:hover,.tm-ops-in details.tm-opg>summary:hover{color:#fff2c8}
+#tm-ops details.tm-opg[open]>summary,.tm-ops-in details.tm-opg[open]>summary{color:var(--tm-ui-title)}
+#tm-ops details.tm-opg>summary .n,.tm-ops-in details.tm-opg>summary .n{font-weight:400;font-size:10.5px;color:var(--tm-ui-dim);margin-right:5px}
+#tm-ops .tm-opg-b,.tm-ops-in .tm-opg-b{margin:0 4px 7px 0;padding-right:8px;border-right:2px solid rgba(201,168,76,.28)}
+details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);border-radius:8px;padding:2px 7px;margin-top:2px}
 #tm-panel label.row{display:flex;align-items:center;gap:7px;margin:5px 0;cursor:pointer;user-select:none;flex-wrap:wrap}
 #tm-panel label.row input{accent-color:#c9a84c;margin:0}
 #tm-panel label.row input:disabled+span{color:#7d7560}
@@ -3987,7 +3988,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           if (rows.length) lists.push([name, rows]);
         }
         const rest = OPS.filter((r) => r && !used.has(r));
-        if (rest.length) lists.push(["עוד", rest]);
+        // DEMO_SEG_501 (יוני, 9.12.2026: ״הדגמות - שיטות (גם בית ראשון) ואולי כדאי שיהיה בתוך תת תפריט של ההדגמות״): השורות שאינן בשום
+        // קבוצה הן השיטות שבתוך ההדגמות - כל אחת מריצה את הקטע שלה; שם הקבוצה ״הדגמות — שיטות״, והיא עומדת בסוף קבוצת ״הדגמות״ שבתפריט
+        if (rest.length) lists.push(["הדגמות — שיטות", rest]);
         OPS.length = 0;
         for (const [name, rows] of lists) {
           const det = document.createElement("details");
@@ -4009,6 +4012,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           sm.appendChild(cnt);
           det.appendChild(sm);
           det.appendChild(body);
+          if (name === "הדגמות — שיטות") {
+            const dg = [...document.querySelectorAll("details.tm-pl")].find((x) => x.firstElementChild && x.firstElementChild.textContent === "הדגמות");
+            const box = dg && dg.querySelector(":scope > div");
+            if (box) { const wrap = document.createElement("div"); wrap.className = "tm-ops-in"; wrap.appendChild(det); box.appendChild(wrap); continue; }
+          }
           opsBox.appendChild(det);
         }
       }

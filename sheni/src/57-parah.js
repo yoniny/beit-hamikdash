@@ -658,10 +658,13 @@
     };
     const finish = () => { PR.run = false; leave(); };
     const prime = () => { build(); FLC.clear(); P0 = measure(); };
-    const start = () => {
+    //@@include demo-seg
+    // DEMO_SEG_501: start(a, b) - הקטע שבין a ל־b בלבד (PR.off: הזמן שנוסף לשעון ההליכה); start() - כל ההדגמה
+    const start = (a, b) => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("parahDemo");
+      PR.off = a > 0 ? a : 0; PR.segB = b > 0 ? b : 0;
       prime();
       let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
       const GP = SH.gateParochot;
@@ -672,14 +675,18 @@
       { const lo = P0.shlY - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }
       G.visible = true;
       PR.run = true;
-      apply(0);
-      Wk.run(keys(), caps(), finish);
+      apply(PR.off);
+      if (PR.off || b > 0) { const sg = tm_seg(keys(), caps(), PR.off, b > 0 ? b : T.end); Wk.run(sg.K, sg.C, finish); }
+      else Wk.run(keys(), caps(), finish);
       return true;
     };
+    // the part of each dispute alone (sh108 - sh111), in the reading chosen
+    const PARTS = { recv: () => [T.slay0 - 1.5, T.sp0 + 2.5], fire: () => [T.desc0 - 0.6, T.ins + 2.5], beat: () => [T.beat0 - 1, T.div0 - 0.5], yose: () => [T.shl0 - 1, T.take + 3.5] };
+    const focus = (part) => { const P = PARTS[part]; if (!P) return start(); const [a, b] = P(); return start(a, b); };
     const stop = () => { if (!PR.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
       if (!PR.run) return;
-      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
+      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0) + (PR.off || 0);
       try { apply(t); } catch (e) { if (!PR.warned) { PR.warned = true; console.warn("[parah]", e && e.message); } }
     });
     const walkEntry = () => (SH.demoStops || []).find((q) => q.id === "walk");
@@ -688,7 +695,7 @@
       pause: () => { const w = walkEntry(); if (w) w.pause(); },
       resume: () => { const w = walkEntry(); if (w) w.resume(); },
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
-      restart: () => { stop(); start(); }
+      restart: () => { const a = PR.off, b = PR.segB; stop(); start(a, b); }
     });
-    SH.parahDemo = { start, stop, get T() { return T; }, at: (t) => { prime(); G.visible = true; apply(t); return keys(); }, keys: () => { prime(); return keys(); }, P: () => P0, D: () => D };
+    SH.parahDemo = { start: () => start(), focus, stop, get T() { return T; }, at: (t) => { prime(); G.visible = true; apply(t); return keys(); }, keys: () => { prime(); return keys(); }, P: () => P0, D: () => D };
   }
