@@ -1053,6 +1053,7 @@
         ...(sh ? [] : [[c0.pluck0, "לפני השחיטה תולשים את הצמר המסובך שבצוואר: ״תחת צמר מסובך מהו? תיקו״ (חולין ל:); הרמ״א (יורה דעה כד, ח): ״וכן יש ליזהר בכבשים שיש להם צמר מסובך בצואריהם לתלוש הצמר המסובך שלא יבא לידי חלדה״"], [c0.pluck0 + 1.6, "ובקדשים: ״עושה מקום בקופיץ מכאן ומכאן ותולש השער, ובלבד שלא יזיזנו ממקומו״ (בכורות ג, ג) — פס צר למקום הסכין, והצמר התלוש נשאר משני צדיו"]]),
         [c0.cut0, "״שחט ישראל וקבל הכהן״ (ה, ו) — הבעלים שוחט, והכהן שבראש השורה מקבל את הדם בבזיך"],
         [c0.slay + RCV + 0.2, "״נותנו לחברו וחברו לחברו, ומקבל את המלא ומחזיר את הריקן״ (ה, ו) — מקבל את המלא תחילה, ואחר כך מחזיר את הריקן"],
+        [c0.slay + RCV + SW * 5.9, "שורה של בזיכי זהב: ״ושורה שכולה זהב זהב״ (ה, ה)"],   // GOLD_ROW_501: (the eye on the gold row - keys, mid2)
         [thr0 - 1.2, pour ? "הרמב״ם: ״שופכו שפיכה אחת כנגד היסוד״ (קרבן פסח א, יד); רש״י (פסחים סד:): ״בשפיכה — בנחת מקריב הכלי לכותל המזבח״" : "״כהן הקרוב אצל המזבח זורקו זריקה אחת כנגד היסוד״ (ה, ו) — ״מאן תנא פסח בזריקה? אמר רב חסדא: רבי יוסי הגלילי היא״ (פסחים סד:); רש״י: ״למרחוק״"],
         [thr0 + THR + 0.6, "״קראו את ההלל. אם גמרו — שנו, ואם שנו — שלשו, אף על פי שלא שלשו מימיהם״ (ה, ז); הרמב״ם: ״וכל זמן שהן שוחטין ומקריבין קוראים הלויים את ההלל... על כל קריאה וקריאה תוקעין שלש תקיעות בחצוצרות, תקיעה תרועה ותקיעה״ (א, יא—יב)"],
         [c0.hang0 + 0.3, "״כיצד תולין ומפשיטין? אנקליות של ברזל היו קבועים בכתלים ובעמודים, שבהן תולין ומפשיטין״ (ה, ט); ברטנורא: ״ובעמודים — שהיו קבועין בבית המטבחיים בעזרה עמודים קטנים נקראים ננסים״"],
@@ -1086,7 +1087,10 @@
       const L1 = LAMB_P(1), T1 = [L1[0] + D.throatL.x, L1[1] + D.throatL.z];   // RING_NECK_501: the second row's lamb by its ring - the neck in it, the cut and the bowl
       const near = [[T1[0] - 0.5, F + 3.9, T1[1] - 2.5], [T1[0], F + 0.35, T1[1]]];   // (FABLE_SCAN_500 F15: higher - over the company's heads, not beside them)   // PESACH_SHECHITA_488: the second row's lamb, bound, close
       const mid1 = [[hx + 3.8, F + 4.0, rowZ(5) + 1.4], [hx + 0.3, F + 1.8, rowZ(6)]];
-      const mid2 = [[hx + 3.8, F + 4.0, rowZ(2) + 1.4], [hx + 0.3, F + 1.8, rowZ(3)]];
+      // GOLD_ROW_501 (יוני, 9.12.2026: ״למה תוך כדי ההדגמה של הספלים לא רואים את הספלי זהב?... אולי צריך לעשות שורה-שורה״): המבט
+      // עובר משורה של כסף (x 48) לשורה של זהב (x 56), מצד מערב שלה (בין השורות) - ״שורה שכולה כסף כסף, ושורה שכולה זהב זהב״
+      const gx = ROWS.find((r) => r.metal === "gold").x;
+      const mid2 = [[gx - 2.3, F + 5.0, rowZ(2) + 1.7], [gx - 0.1, F + 1.6, rowZ(3)]];   // (higher: over the tables by the rows)
       const altarEnd = [[hx + 4.6, F + 4.2, zE - 3.2], [hx - 0.2, F + 1.7, zE + 1.4]];
       const altarWide = [[68, 23, -18], [51, 17.5, -9]];
       const hooks = [[hx + 2.4, F + 3.4, -46.2], [hx + 0.6, F + 1.9, -51.6]], hooksWide = [[62, 24, -38], [52, 17.5, -51]];
@@ -1218,7 +1222,7 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { const a = PS.off, b = PS.segB; stop(); start(a, b); }
     });
-    SH.pesachDemo = { start: () => start(), focus, stop, get T() { return T; }, get C() { return C; }, at: (t) => { prime(); G.visible = true; { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; } try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {} apply(t); }, done: () => { G.visible = false; leave(); },
+    SH.pesachDemo = { start: () => start(), focus, stop, get T() { return T; }, get C() { return C; }, keys: () => keys(), at: (t) => { prime(); G.visible = true; { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; } try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {} apply(t); }, done: () => { G.visible = false; leave(); },
       // (for the checks: the moments of the first group's blood)
       marks: () => { const c0 = C[0]; return { slay: c0.slay, rcv: RCV, sw: SW, thr: THR, np: NP, throw0: c0.slay + RCV + (NP - 1) * SW, hang0: c0.hang0, own: OWN, emu0: c0.emu0, exit0: c0.exit0, end: T.end }; } };
   }
