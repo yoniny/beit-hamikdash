@@ -694,21 +694,22 @@
         const thr = () => { const V = ctx.shared.throneVersion; if (V && V.current === "pesukim" && typeof V.set === "function") V.set("targumSheni"); };
         return [
           // MENU_149_D: the City of David first (agent C's spring; its demonstration only with the spring, 59-parallels.js), then along the route
-          ...(ctx.shared.shiloach1 ? [{ t: "ניסוך המים מן השילוח", place: "ניסוך המים מן השילוח — הדגמה" }] : []),   // only with the spring (59-parallels.js, SPRING_C)
-          { t: "עליית המלך לכסא", place: "עליית המלך לכסא" },   // DEMO_CARD_S1: as the place itself - its card (which says the button moves to Esther Rabbah's throne), its feature and its camera (until now: the pill, with Targum Sheni's throne)
+          // DEMOS_SUB_501 (יוני: לפי מעגל השנה): sub-groups - יום חול, חגים, שאר; the comments that stood between the items:
           // WIT_REFS_S2 (the user's note 15, the coordinator's word): the two sources its card quotes, at the lines where their words are (checked in
           // the library: Targum Sheni 3237:17 - line 13 is the head of 1:2 -, Pnei Acherim 274:116)
-          { t: "עדי השקר — הכסא מרעיש", pill: "palaceThroneWitnesses", layer: "palace", run: thr, fly: "throneSteps", refs: [["תרגום שני לאסתר א, ב", { book: 3237, index: 17 }], ["פנים אחרים נוסח ב", { book: 274, index: 116 }]] },   // DEMO_FLY_301
           // PARALLELS_C (fix-c, 59-parallels.js): the demonstrations of the Second Temple's places, in this house's building
-          { t: "הליכת עולה רגל — בגובה העיניים", place: "הליכת עולה רגל — בגובה העיניים (ברטנורא)" },
-          { t: "הקהל", place: "הקהל — הדגמה" },   // HAKHEL_488 (61-hakhel.js)
-          { t: "מצות ערבה", place: "מצות ערבה — הדגמה" },   // NAMES_482
-          { t: "המכונה מביאה את הכיור — לקידוש ידיים ורגליים ולהדחת העולה", pill: "mechonaDemo", card: "הדגמת המכונה — המסלול והמים" },   // DEMO_CARD_S1
-          { t: "הליכה בלולים", pill: "hei-lulim-demo", card: "הליכה בלולים — הדגמה" },   // NAMES_482   // DEMO_CARD_S1
-          { t: "פתיחת דלתות ההיכל", place: "פתיחת דלתות ההיכל — הדגמה" },
-          { t: "הכנסת הארון — ״דבקו שערים״", pill: "arkGatesDemo", card: "הכנסת הארון — ״דבקו שערים״ (הדגמה)" },
           // OMANIN_461 (the user 26.11.2026): the craftsmen lowered in boxes into the devir (58-ark.js) - its sources checked in the library
-          { t: "הורדת האומנין בתיבות לקודש הקדשים", pill: "omaninDemo", refs: [["משנה מדות ד, ה", { book: 89, index: 32 }], ["פסחים כו.", { book: 106, index: 774 }], ["תוספתא כלים בבא קמא א, ט", { book: 225, index: 10 }], ["רמב״ם בית הבחירה ד, יג", { book: 337, index: 74 }], ["רמב״ם בית הבחירה ז, כג", { book: 337, index: 133 }], ["דברי הימים ב כט, טז", ui_V(39, 29, 16)]] }   // DEMO_CARD_S1
+          { t: "המכונה מביאה את הכיור — לקידוש ידיים ורגליים ולהדחת העולה", sub: "יום חול", pill: "mechonaDemo", card: "הדגמת המכונה — המסלול והמים" },   // DEMO_CARD_S1
+          { t: "פתיחת דלתות ההיכל", sub: "יום חול", place: "פתיחת דלתות ההיכל — הדגמה" },
+          { t: "הליכת עולה רגל — בגובה העיניים", sub: "חגים", place: "הליכת עולה רגל — בגובה העיניים (ברטנורא)" },
+          ...(ctx.shared.shiloach1 ? [{ t: "ניסוך המים מן השילוח", sub: "חגים", place: "ניסוך המים מן השילוח — הדגמה" }] : []),   // only with the spring (59-parallels.js, SPRING_C)
+          { t: "מצות ערבה", sub: "חגים", place: "מצות ערבה — הדגמה" },   // NAMES_482
+          { t: "הקהל", sub: "חגים", place: "הקהל — הדגמה" },   // HAKHEL_488 (61-hakhel.js)
+          { t: "עליית המלך לכסא", sub: "שאר", place: "עליית המלך לכסא" },   // DEMO_CARD_S1: as the place itself - its card (which says the button moves to Esther Rabbah's throne), its feature and its camera (until now: the pill, with Targum Sheni's throne)
+          { t: "עדי השקר — הכסא מרעיש", sub: "שאר", pill: "palaceThroneWitnesses", layer: "palace", run: thr, fly: "throneSteps", refs: [["תרגום שני לאסתר א, ב", { book: 3237, index: 17 }], ["פנים אחרים נוסח ב", { book: 274, index: 116 }]] },   // DEMO_FLY_301
+          { t: "הליכה בלולים", sub: "שאר", pill: "hei-lulim-demo", card: "הליכה בלולים — הדגמה" },   // NAMES_482   // DEMO_CARD_S1
+          { t: "הכנסת הארון — ״דבקו שערים״", sub: "שאר", pill: "arkGatesDemo", card: "הכנסת הארון — ״דבקו שערים״ (הדגמה)" },
+          { t: "הורדת האומנין בתיבות לקודש הקדשים", sub: "שאר", pill: "omaninDemo", refs: [["משנה מדות ד, ה", { book: 89, index: 32 }], ["פסחים כו.", { book: 106, index: 774 }], ["תוספתא כלים בבא קמא א, ט", { book: 225, index: 10 }], ["רמב״ם בית הבחירה ד, יג", { book: 337, index: 74 }], ["רמב״ם בית הבחירה ז, כג", { book: 337, index: 133 }], ["דברי הימים ב כט, טז", ui_V(39, 29, 16)]] }   // DEMO_CARD_S1
 //@@end altarShift
 //@@begin buildUI.after-PLACES
         ["הר הבית והחצרות", [

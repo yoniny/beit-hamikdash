@@ -740,32 +740,34 @@
       // without the word "הדגמה"
       function ui_demosList() {
         return [
-          { t: "ניסוך המים מן השילוח", place: "ניסוך המים מן השילוח — הדגמה" },   // SHILOACH_305
+          // DEMOS_SUB_501 (יוני: לפי מעגל השנה): sub-groups - יום חול, שבת, חגים (by the year, from Nisan), קרבנות, שאר; the comments that stood between the items:
           // DEMOS_205_T (fix-t; the user's decision 205: "אותן אני צריך גם בתוך התפריט, שהוא בעצם לימוד נושא" - every demonstration in
           // "הדגמות" and in its subject, as in the First Temple): the pilgrim's walk and the first fruits, from the mount's gates inwards
-          { t: "הליכת עולה רגל — בגובה העיניים", place: "הליכת עולה רגל — בגובה העיניים (ברטנורא)" },
-          { t: "הבאת ביכורים", place: "הבאת ביכורים — הדגמה" },
-          { t: "שמחת בית השואבה", place: "שמחת בית השואבה — הדגמה" },   // SIMCHA_304 (until 2.0.12: the lamps alone - their place stays)
-          { t: "מנורות של זהב — שמחת בית השואבה", place: "מנורות של זהב — שמחת בית השואבה" },   // DEMOLIST_305: the lamps alone, kept (the user, 23:49); NAME_484 (the user's decision 76, 5.12.2026 19:10: "לאחד"): the place's own name here too (until 4.8.3 "הדלקת מנורות הזהב בעזרת נשים")
-          { t: "הכהן יורד לבית הטבילה", pill: "mes-tevila-demo", card: "המסיבה ובית הטבילה" },   // DEMO_CARD_S1
-          { t: "ארבעת הפייסות ו״ברקאי״", place: "ארבעת הפייסות ו״ברקאי״ — הדגמה" },
-          { t: "סדר עבודת הבוקר", pill: "tamid-demo", card: "סדר עבודת הבוקר — הדגמה (מסכת תמיד)" },   // DEMO_CARD_S1
-          { t: "מצות ערבה", place: "מצות ערבה — הדגמה" },   // DEMOS_205_T: at the altar, before the laver (as in the subject's group)
-          { t: "המוכני — הכיור יורד לבור ועולה", pill: "alt-mukhni-demo", card: "הדגמת המוכני — הכיור יורד לבור ועולה" },   // DEMO_CARD_S1
-          { t: "קידוש ידיים ורגליים מן הכיור", place: "קידוש ידיים ורגליים מן הכיור — הדגמה" },   // KIDD_DEMO_430
-          { t: "הליכה במסיבה", place: "הליכה במסיבה — הדגמה" },
-          { t: "הכניסה בפשפש", pill: "hei-pish-demo", card: "פשפשי ההיכל" },   // DEMO_CARD_S1
-          { t: "שערי העזרה — סיבוב סביב כל השערים", place: "שערי העזרה — סיבוב סביב כל השערים (הדגמה)" },   // GATES_DEMO_451
-          { t: "פתיחת השער הגדול", place: "פתיחת השער הגדול — הדגמה" },
-          { t: "לחם הפנים וחילוף המשמרות בשבת", place: "לחם הפנים וחילוף המשמרות בשבת — הדגמה" },   // LECHEM_487
-          { t: "קרבן פסח", place: "קרבן פסח — הדגמה" },   // PESACH_487
-          { t: "שריפת הפרה", place: "שריפת הפרה — הדגמה" },   // PARAH_488
-          { t: "הקהל", place: "הקהל — הדגמה" },   // HAKHEL_488
-          { t: "דם החטאת — למעלה ולמטה", place: "דם החטאת — הדגמה" },   // CHATAT_488
-          { t: "עולת העוף", place: "עולת העוף — הדגמה" },   // OLAT_OF_501
-          { t: "הכהן הגדול נכנס בקטורת", place: "הכהן הגדול נכנס בקטורת — הדגמה" },
           // OMANIN_461 (the user 26.11.2026): the craftsmen lowered in boxes into the Holy of Holies (55-payis.js, shared/frag/omanin.js)
-          { t: "הורדת האומנין בתיבות לקודש הקדשים", pill: "omaninDemo", refs: [["משנה מדות ד, ה", { book: 89, index: 32 }], ["פסחים כו.", { book: 106, index: 774 }], ["תוספתא כלים בבא קמא א, ט", { book: 225, index: 10 }], ["רמב״ם בית הבחירה ד, יג", { book: 337, index: 74 }], ["רמב״ם בית הבחירה ז, כג", { book: 337, index: 133 }], ["דברי הימים ב כט, טז", ui_V(39, 29, 16)]] }
+          { t: "הכהן יורד לבית הטבילה", sub: "יום חול", pill: "mes-tevila-demo", card: "המסיבה ובית הטבילה" },   // DEMO_CARD_S1
+          { t: "ארבעת הפייסות ו״ברקאי״", sub: "יום חול", place: "ארבעת הפייסות ו״ברקאי״ — הדגמה" },
+          { t: "סדר עבודת הבוקר", sub: "יום חול", pill: "tamid-demo", card: "סדר עבודת הבוקר — הדגמה (מסכת תמיד)" },   // DEMO_CARD_S1
+          { t: "המוכני — הכיור יורד לבור ועולה", sub: "יום חול", pill: "alt-mukhni-demo", card: "הדגמת המוכני — הכיור יורד לבור ועולה" },   // DEMO_CARD_S1
+          { t: "קידוש ידיים ורגליים מן הכיור", sub: "יום חול", place: "קידוש ידיים ורגליים מן הכיור — הדגמה" },   // KIDD_DEMO_430
+          { t: "הכניסה בפשפש", sub: "יום חול", pill: "hei-pish-demo", card: "פשפשי ההיכל" },   // DEMO_CARD_S1
+          { t: "פתיחת השער הגדול", sub: "יום חול", place: "פתיחת השער הגדול — הדגמה" },
+          { t: "לחם הפנים וחילוף המשמרות בשבת", sub: "שבת", place: "לחם הפנים וחילוף המשמרות בשבת — הדגמה" },   // LECHEM_487
+          { t: "הליכת עולה רגל — בגובה העיניים", sub: "חגים", place: "הליכת עולה רגל — בגובה העיניים (ברטנורא)" },
+          { t: "קרבן פסח", sub: "חגים", place: "קרבן פסח — הדגמה" },   // PESACH_487
+          { t: "הבאת ביכורים", sub: "חגים", place: "הבאת ביכורים — הדגמה" },
+          { t: "הכהן הגדול נכנס בקטורת", sub: "חגים", place: "הכהן הגדול נכנס בקטורת — הדגמה" },
+          { t: "ניסוך המים מן השילוח", sub: "חגים", place: "ניסוך המים מן השילוח — הדגמה" },   // SHILOACH_305
+          { t: "שמחת בית השואבה", sub: "חגים", place: "שמחת בית השואבה — הדגמה" },   // SIMCHA_304 (until 2.0.12: the lamps alone - their place stays)
+          { t: "מנורות של זהב — שמחת בית השואבה", sub: "חגים", place: "מנורות של זהב — שמחת בית השואבה" },   // DEMOLIST_305: the lamps alone, kept (the user, 23:49); NAME_484 (the user's decision 76, 5.12.2026 19:10: "לאחד"): the place's own name here too (until 4.8.3 "הדלקת מנורות הזהב בעזרת נשים")
+          { t: "מצות ערבה", sub: "חגים", place: "מצות ערבה — הדגמה" },   // DEMOS_205_T: at the altar, before the laver (as in the subject's group)
+          { t: "הקהל", sub: "חגים", place: "הקהל — הדגמה" },   // HAKHEL_488
+          { t: "המנחות — חמשת הסוגים", sub: "קרבנות", place: "המנחות — חמשת הסוגים (הדגמה)" },   // DEMOS_SUB_501: it was not in the list
+          { t: "דם החטאת — למעלה ולמטה", sub: "קרבנות", place: "דם החטאת — הדגמה" },   // CHATAT_488
+          { t: "עולת העוף", sub: "קרבנות", place: "עולת העוף — הדגמה" },   // OLAT_OF_501
+          { t: "הליכה במסיבה", sub: "שאר", place: "הליכה במסיבה — הדגמה" },
+          { t: "שערי העזרה — סיבוב סביב כל השערים", sub: "שאר", place: "שערי העזרה — סיבוב סביב כל השערים (הדגמה)" },   // GATES_DEMO_451
+          { t: "שריפת הפרה", sub: "שאר", place: "שריפת הפרה — הדגמה" },   // PARAH_488
+          { t: "הורדת האומנין בתיבות לקודש הקדשים", sub: "שאר", pill: "omaninDemo", refs: [["משנה מדות ד, ה", { book: 89, index: 32 }], ["פסחים כו.", { book: 106, index: 774 }], ["תוספתא כלים בבא קמא א, ט", { book: 225, index: 10 }], ["רמב״ם בית הבחירה ד, יג", { book: 337, index: 74 }], ["רמב״ם בית הבחירה ז, כג", { book: 337, index: 133 }], ["דברי הימים ב כט, טז", ui_V(39, 29, 16)]] }
 //@@end altarShift
 //@@begin buildUI.after-PLACES
         ["שערי הר הבית וחצרות", [

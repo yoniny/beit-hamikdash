@@ -758,6 +758,7 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-ops details.tm-opg[open]>summary,.tm-ops-in details.tm-opg[open]>summary{color:var(--tm-ui-title)}
 #tm-ops details.tm-opg>summary .n,.tm-ops-in details.tm-opg>summary .n{font-weight:400;font-size:10.5px;color:var(--tm-ui-dim);margin-right:5px}
 #tm-ops .tm-opg-b,.tm-ops-in .tm-opg-b{margin:0 4px 7px 0;padding-right:8px;border-right:2px solid rgba(201,168,76,.28)}
+details.tm-pl .tm-pl-sub .tm-opg-b{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0 6px}
 details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);border-radius:8px;padding:2px 7px;margin-top:2px}
 #tm-panel label.row{display:flex;align-items:center;gap:7px;margin:5px 0;cursor:pointer;user-select:none;flex-wrap:wrap}
 #tm-panel label.row input{accent-color:#c9a84c;margin:0}
@@ -3647,6 +3648,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             };
           }
           if (d.layer) it.layer = d.layer;
+          if (d.sub) it.sub = d.sub;   // DEMOS_SUB_501: its sub-group in "הדגמות"
           it.noTour = true;
           delete it.noButton;
           D.push(it);
@@ -3716,7 +3718,22 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             for (const o of placeBtns) o.classList.remove("on");
             pb.classList.add("on");
           });
-          box.appendChild(pb);
+          // DEMOS_SUB_501 (יוני: תפריט ההדגמות לפי מעגל השנה - יום חול, שבת, חגים, קרבנות, שאר; ״הדגמות — שיטות״ בסוף): a demonstration
+          // with a sub-group goes into it - a group inside "הדגמות", as "הדגמות — שיטות", in the order the house's list gives them
+          if (it.sub) {
+            box.__subs = box.__subs || {};
+            let sb = box.__subs[it.sub];
+            if (!sb) {
+              const wrap = document.createElement("div"); wrap.className = "tm-ops-in tm-pl-sub";
+              const d2 = document.createElement("details"); d2.className = "tm-opg";
+              const s2 = document.createElement("summary"); s2.textContent = it.sub;
+              const cn = document.createElement("span"); cn.className = "n"; s2.appendChild(cn);
+              const b2 = document.createElement("div"); b2.className = "tm-opg-b";
+              d2.appendChild(s2); d2.appendChild(b2); wrap.appendChild(d2); box.appendChild(wrap);
+              sb = box.__subs[it.sub] = { b: b2, cn, n: 0 };
+            }
+            sb.b.appendChild(pb); sb.n++; sb.cn.textContent = "(" + sb.n + ")";
+          } else box.appendChild(pb);
           placeBtns.push(pb);
           if (!placeBtnByT[it.t]) { placeBtnByT[it.t] = pb; placeItemByT[it.t] = it; }   // 1.0.1-J: for the presentation (ctx.ui.placeButton)
           placeList.push({ title: it.t, group: gname, view: it.view && viewKeySet.has(it.view) ? it.view : null,
