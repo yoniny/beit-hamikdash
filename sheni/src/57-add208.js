@@ -2403,16 +2403,17 @@
             arms = { 1: AKr.arm(Tl, 1, sm3), "-1": AKr.arm(Tl, -1, sm3) };
             for (const sd of [1, -1]) { const A = arms[sd]; A.S00 = A.S0.clone(); for (const o of [A.u, A.f, A.h]) o.userData.kdP = true; }   // (the arms: placed by setArm, not bent)
           }
-          // KD_BEND: the bend, in the figure's own frame (its feet at 0, its face to +z, before the crowd's scale - KS): all of it leans
-          // forward from the feet by kdB, and above the waist (kdW; in a band of +-0.12, so that the robe folds round) it bends forward by
-          // kdA more. In the vertex shader of its own copies of the crowd's materials (each mesh's, the first time it is met - the near
+          // KD_BEND: the bend, in the figure's own frame (its feet at 0, its face to +z, before the crowd's scale - KS): above the waist
+          // (kdW) it bends forward by kdA, in a band of +-KBD - a round bend at the waist only (17:50: ״לא היה כיפוף כלל בגוף שלו... ממש
+          // עיגול במתנים וכל הגוף משני הצדדים ישר״): the legs straight and plumb (kdB 0 - until 17:50 they leant forward half a radian, and
+          // the bend was sharp, as a V), the body straight from the waist to the head. In the vertex shader of its own copies of the crowd's materials (each mesh's, the first time it is met - the near
           // faces of FACE_E are made later), the former shader-change of a material (face.js hair) kept. The bend's angles: at its bottom
           // the legs lean KB1 and the face (1.075 over the waist, 0.14 before the head's middle) touches the floor - KA1 solved for it
-          const KS = AKr ? 1.4 : 1.45, KW = 1.0, KB1 = 0.5, KU = { kdA: { value: 0 }, kdB: { value: 0 }, kdW: { value: KW } };
+          const KS = AKr ? 1.4 : 1.45, KW = 1.0, KB1 = 0, KBD = 0.26, KU = { kdA: { value: 0 }, kdB: { value: 0 }, kdW: { value: KW } };
           let KA1 = 0;
           { let lo = Math.PI / 2, hi = Math.PI; const f = (ph) => Math.cos(KB1) * KW + 1.075 * Math.cos(ph) - 0.14 * Math.sin(ph);
             for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } KA1 = (lo + hi) / 2 - KB1; }
-          const kdGLSL = "uniform float kdA;\nuniform float kdB;\nuniform float kdW;\nmat3 kdRx(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }\nfloat kdWt(float y) { return smoothstep(kdW - 0.12, kdW + 0.12, y); }\n";
+          const kdGLSL = "uniform float kdA;\nuniform float kdB;\nuniform float kdW;\nmat3 kdRx(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }\nfloat kdWt(float y) { return smoothstep(kdW - " + KBD + ", kdW + " + KBD + ", y); }\n";
           const kdPatch = (root) => root.traverse((o) => {
             if (!o.isMesh || o.userData.kdP) return;
             o.userData.kdP = true;
@@ -2432,7 +2433,7 @@
           });
           kdPatch(Tl);
           // a point of the figure's own frame bent as the shader bends it, in Tl's frame (the arms' shoulders)
-          const kdAt = (v, out) => { out.set(v.x / KS, v.y / KS, v.z / KS); const w = ss(KW - 0.12, KW + 0.12, out.y), a = KU.kdA.value * w, b = KU.kdB.value;
+          const kdAt = (v, out) => { out.set(v.x / KS, v.y / KS, v.z / KS); const w = ss(KW - KBD, KW + KBD, out.y), a = KU.kdA.value * w, b = KU.kdB.value;
             let y = out.y - KW, z = out.z, c = Math.cos(a), sn = Math.sin(a); [y, z] = [y * c - z * sn, y * sn + z * c]; y += KW;
             c = Math.cos(b); sn = Math.sin(b); [y, z] = [y * c - z * sn, y * sn + z * c]; return out.set(out.x * KS, y * KS, z * KS); };
           const tor = [];
