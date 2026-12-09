@@ -674,7 +674,7 @@
         "שמחת בית השואבה — הדגמה": ["sh60", "sh70"],   // the blowing on the way to the east gate; the lamps
         "קרבן פסח — הדגמה": ["sh105", "sh106", "sh107"], "עולת העוף — הדגמה": ["sh115"], "שריפת הפרה — הדגמה": ["sh7", "sh90", "sh108", "sh109", "sh110", "sh111"], "הקהל — הדגמה": ["sh113"], "המנחות — חמשת הסוגים (הדגמה)": ["sh114"], "דם החטאת — הדגמה": ["sh25", "sh17"],   // PESACH_487: a weekday or Shabbat; throwing or pouring; PESACH_ROAST_488: the legs and the entrails in the roasting
         "לחם הפנים וחילוף המשמרות בשבת — הדגמה": ["sh102", "sh103", "sh46"],   // LECHEM_487: who are the eight; the order at the table; LECHEM_SHAPE_488 (447): the loaf's form - every loaf of the demonstration follows it (the chamber's, the rows', the tables')
-        "סדר עבודת הבוקר — הדגמה (מסכת תמיד)": ["sh22", "sh43", "sh13", "sh80", "sh69"],   // the order, the lamps, the avnet, the mitre, the ephod
+        "סדר עבודת הבוקר — הדגמה (מסכת תמיד)": ["sh22", "sh61", "sh43", "sh13", "sh80", "sh69"],   // the order, "שלום עליך" (TAMID_OPTS_ORDER_501), the lamps, the avnet, the mitre, the ephod
         "לשכת העצים": ["sh5", "sh97w"]   // WOOD_ONLY_G10
       });
       // CHIP_KEEPS_DEMO_T (fix-t): how a row changes while its demonstration runs (a chip on its card: 70-ui.js pickFromCard) - the rows
