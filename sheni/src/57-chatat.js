@@ -331,4 +331,362 @@
       restart: () => { stop(); start(); }
     });
     SH.chatatDemo = { start, stop, get T() { return times(); }, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
+
+    // ===== OLAT_OF_501 (יוני, 9.12.2026: ״לא הדגמת את עולת העוף״): עולת העוף - כולה למעלה, בקרן דרומית מזרחית =====
+    // המקורות, כפי שנקראו בספרייה שלו: משנה זבחים ו, ה (80:40); הרמב״ם מעשה הקרבנות ו, כ–כג (341:108–111); ברטנורא שם (639:242–250);
+    // הגמרא זבחים סה. (130:2212, ״וממצה מדמה על קיר המזבח. אם עשאה למטה מרגליו, אפילו אמה – כשרה״) ורש״י שם (2191:3105, 3145);
+    // תמיד א, ד (88:5) - בית הדשן: ״מקום שנותנין מראות העוף״, במזרח הכבש (ההדגמה של התמיד: ערמת הדשן ב־64.05, 32.4).
+    // תשובותיו (22:05): 11 ״צריך להיות באמה מתחת״ - המיצוי על הקיר שמתחת לסובב, מעל החוט (״אם עשאה למטה מרגליו, אפילו אמה״): כורע
+    // בשפת הסובב, מתכופף ושולח ידיו מטה, והדם נוזל בקיר אל הבליטה שלמטה (רש״י נד.); 12 ״מתג״ - OF.crop: ״hand״ (הרמב״ם: ״בידו״) או
+    // ״knife״ (ברטנורא: ״קודר בו כמין ארבה״) - השורה sh115; 13 ״ב״ - יורד, מניח בבית הדשן וחוזר; 16 ״ב״ - הדרך כולה, ״עולין דרך ימין,
+    // ומקיפין ויורדין דרך שמאל״ (זבחים ו, ג), מהר פי שלושה; 14 ״א״ - ערמת המלח שבראש המזבח עברה אל הקרן (40-altar.js SALT_SE_501).
+    // בחירות מודל: היכן עומד וכורע, התנועות, הזמנים, המבט, צורת העוף והסכין.
+    const OF = { run: false, saved: null, mitz: "below", crop: "hand", warned: false };
+    const VF = 3 * V_ROUND;   // (16 ב: the way down and back, three times as fast)
+    const GO = new Group();
+    GO.name = "olatOfDemo";
+    GO.visible = false;
+    GO.userData.noPickTree = true;
+    ctx2.root.add(GO);
+    const FKO = tm_figKit(ctx2, SH.priestKit, GO);
+    const BKo = tm_bloodKit(GO);
+    const mkO = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || GO).add(o); return o; };
+    let DO = null;
+    const buildO = () => {
+      if (DO) return DO;
+      DO = {};
+      DO.k = FKO.kohen(13, "olatOfPriest");
+      // הציפורן (כמו NAIL_501 של המולק בחטאת)
+      try {
+        const hd = DO.k.arms[RH].hd, KK = SH.priestKit, gP = KK && typeof KK.handWr === "function" ? KK.handWr(RH, "point") : null;
+        if (hd && gP) {
+          const pa = gP.attributes.position, v = new Vector3(), Tp = new Vector3(0, 1e9, 0);
+          let y0 = -1e9;
+          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.y < Tp.y) Tp.copy(v); if (v.y > y0) y0 = v.y; }
+          const Hl = y0 - Tp.y, r = 0.074 * Hl, C = new Vector3(); let n = 0;
+          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.distanceTo(Tp) < 2.6 * r) { C.add(v); n++; } }
+          C.multiplyScalar(1 / Math.max(1, n));
+          const dir = Tp.clone().sub(C).normalize(), back = new Vector3(RH * Math.sin(0.95), 0, Math.cos(0.95));
+          back.addScaledVector(dir, -back.dot(dir)).normalize();
+          const nail = new Mesh(new SphereGeometry(1, 14, 8).scale(r * 0.95, r * 0.28, r * 1.9), new MeshStandardMaterial({ color: 0xead7c6, roughness: 0.35 }));
+          nail.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(back, dir), back, dir));
+          nail.position.copy(Tp).addScaledVector(dir, -0.35 * r).addScaledVector(back, 0.78 * r);
+          nail.castShadow = false; nail.userData.noPick = true; nail.visible = false;
+          hd.add(nail); DO.nail = nail; DO.HL = Tp.length();
+        }
+      } catch (_) { DO.nail = null; }
+      // העוף: הגוף (בכף שמאל) והראש - שני חלקים, כי ״ומבדיל״; הכנפיים על צירים (השסע פותח אותן); המוראה, העור והנוצה שכנגדה ובני
+      // המעיים - חלק אחד שיוצא מן הגוף; וכתם דם בבית המליקה של כל חלק
+      const grey = std(0x8f8f96, { roughness: 0.85 }), dark = std(0x5e5e66, { roughness: 0.85 }), pink = std(0xc58a86, { roughness: 0.7 }), gut = std(0xb0656a, { roughness: 0.55 });
+      const body = new Group(), head = new Group();
+      mkO(new SphereGeometry(1, 14, 10).scale(0.085, 0.08, 0.15), grey, body);
+      const wings = [-1, 1].map((sd) => { const w = new Group(); w.position.set(sd * 0.06, 0.04, 0.04); body.add(w); const m = mkO(new SphereGeometry(1, 10, 8).scale(0.03, 0.06, 0.14), dark, w); m.position.set(sd * 0.015, -0.025, -0.06); return w; });
+      const tl = mkO(new BoxGeometry(0.09, 0.015, 0.14), dark, body); tl.position.set(0, 0.01, -0.19);
+      for (const sd of [-1, 1]) { const lg = mkO(new CylinderGeometry(0.006, 0.006, 0.08, 5), pink, body); lg.position.set(sd * 0.03, -0.09, -0.02); }
+      mkO(new CylinderGeometry(0.03, 0.035, 0.05, 8).rotateX(0.5).translate(0, 0.045, 0.13), grey, body);   // the stump of the neck
+      const cutB = mkO(new CircleGeometry(0.03, 12), BKo.mat, body); cutB.position.set(0, 0.066, 0.145); cutB.rotation.set(-1.07, 0, 0); cutB.visible = false;
+      const cleft = mkO(new PlaneGeometry(0.02, 0.2), BKo.mat, body); cleft.position.set(0, 0.081, -0.01); cleft.rotation.x = -Math.PI / 2; cleft.visible = false;
+      const crop = new Group(); crop.position.set(0, -0.035, 0.1); body.add(crop);
+      mkO(new SphereGeometry(0.03, 10, 8), pink, crop);
+      const skin = mkO(new SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, 1.1).scale(0.045, 0.02, 0.045), grey, crop); skin.rotation.x = Math.PI; skin.position.y = -0.018;
+      const guts = mkO(new TorusGeometry(0.022, 0.007, 6, 14, 4.4), gut, crop); guts.position.set(0, -0.02, -0.035); guts.rotation.set(1.2, 0, 0.4);
+      mkO(new CylinderGeometry(0.03, 0.035, 0.04, 8).rotateX(0.5).translate(0, 0.01, 0.0), grey, head);
+      const hs = mkO(new SphereGeometry(0.042, 10, 8), grey, head); hs.position.set(0, 0.045, 0.035);
+      const bk = mkO(new ConeGeometry(0.012, 0.035, 6).rotateX(Math.PI / 2), dark, head); bk.position.set(0, 0.04, 0.08);
+      const cutH = mkO(new CircleGeometry(0.03, 12), BKo.mat, head); cutH.position.set(0, -0.012, -0.012); cutH.rotation.set(Math.PI - 1.07, 0, 0); cutH.visible = false;
+      const salt = new MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.8 });
+      const sH = mkO(new SphereGeometry(0.05, 8, 6), salt, head); sH.position.set(0, 0.0, 0.01); sH.scale.set(1, 0.5, 1); sH.visible = false;
+      const sB = mkO(new SphereGeometry(1, 10, 6).scale(0.09, 0.03, 0.15), salt, body); sB.position.set(0, 0.07, 0); sB.visible = false;
+      for (const o of [body, head]) { o.scale.setScalar(BIRD_S); o.visible = false; GO.add(o); }
+      DO.b = { body, head, wings, cutB, cutH, cleft, crop, sH, sB };
+      // הדם על הקיר: נזילה ממקום המיצוי (כמו המיצוי בחטאת); ובמיצוי שמתחת לסובב - עד הבליטה שלמטה ושם שלולית קטנה
+      DO.run1 = mkO(new PlaneGeometry(0.22, 1).translate(0, -0.5, 0), BKo.dmat("run", 21)); DO.run2 = mkO(new PlaneGeometry(0.22, 1).translate(0, -0.5, 0), BKo.dmat("run", 22));
+      for (const m of [DO.run1, DO.run2]) { m.castShadow = false; m.visible = false; m.renderOrder = 4; }
+      DO.pool = BKo.decal("pool", 0.45, 0.45, 23, true);
+      DO.drip = BKo.drops(30);
+      // (14 א: the salt - the altar's own heap on its top, by the south-east horn: 40-altar.js SALT_SE_501)
+      DO.saltHeap = new Group(); GO.add(DO.saltHeap);
+      // הסכין (12 ב, ברטנורא): להב ונצב; צורתה וגודלה - בחירת מודל
+      { const kn = new Group(), steel = new MeshStandardMaterial({ color: 0xc9ccd2, metalness: 0.85, roughness: 0.3 }), wood = std(0x6b4a2b, { roughness: 0.8 });
+        const bl = mkO(new BoxGeometry(0.035, 0.006, 0.22).translate(0, 0, 0.13), steel, kn); bl.castShadow = false;
+        mkO(new CylinderGeometry(0.018, 0.018, 0.12, 8).rotateX(Math.PI / 2).translate(0, 0, -0.03), wood, kn);
+        kn.visible = false; GO.add(kn); DO.knife = kn; }
+      // בית הדשן: ערמה קטנה של דשן במקום (כמו בהדגמת התמיד - ״צבר את הגחלים... מקום שנותנין מראות העוף״); גודלה - בחירת מודל
+      DO.ash = mkO(new SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.55, 0.3, 0.55), std(0x77716a, { roughness: 1 }));
+      DO.ash.visible = false;
+      // השלטים (כמו בחטאת)
+      const tagO = (text) => {
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
+        c.font = font; const w = Math.ceil(c.measureText(text).width) + 36, h = fs + 26; cv.width = w; cv.height = h; c.font = font;
+        c.fillStyle = "rgba(42,32,22,0.84)"; const r = 14;
+        c.beginPath(); c.moveTo(r, 0); c.lineTo(w - r, 0); c.quadraticCurveTo(w, 0, w, r); c.lineTo(w, h - r); c.quadraticCurveTo(w, h, w - r, h); c.lineTo(r, h); c.quadraticCurveTo(0, h, 0, h - r); c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.fill();
+        c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(text, w / 2, h / 2 + 2);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+        const sp = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.renderOrder = 45; sp.center.set(0.5, 0); sp.scale.set(0.46 * w / h, 0.46, 1); sp.visible = false; GO.add(sp); return sp;
+      };
+      DO.tagK = tagO("כהן — עולת העוף"); DO.tagA = tagO("בית הדשן"); DO.tagC = tagO("המראה והנוצה"); DO.tagH = tagO("הראש — על גבי האשים"); DO.tagB = tagO("הגוף — על גבי האשים");
+      return DO;
+    };
+    // ---- the places (the altar's frame, as ways(); H() to the house's)
+    const OPL = (A) => {
+      const c = ways(A).corner.se, hc = A.horns.se, sz = A.z1 - 4.9;   // (the heap: 40-altar.js SALT_SE_501 - x 69.1, z 7.6 by the Mishnah's altar)
+      return { c, hc, salt: [69.1, sz], step: [69.95, sz],   // he stands on the east sovev, his face to the heap over him
+        // 11: he kneels at the sovev's edge, his face east, bent over it; his hands down on the wall under the sovev, 0.5 north of the corner
+        knee: { z: c[1] - 0.1, root: 68.3, drop: 0.75, lean: 1.1, wall: 70.5 },
+        deshen: [64.05 + A.RX, 32.4 + A.RZ],   // ״מקום שנותנין מראות העוף״ (the Tamid's heap)
+        stand: [65.4 + A.RX, 34.1 + A.RZ],   // where he stands to put them there
+        pyre: [61.9 + A.RX, 1.0 + A.RZ] };   // the great pyre (40-altar.js GP; 57-menachot.js PYRE)
+    };
+    // 13 ב / 16 ב: the way down - round the sovev from the south-east horn (״ומקיפין״) and down by the chatat's way (״ויורדין דרך שמאל״),
+    // on the floor round the ramp's foot to Beit HaDeshen; the way back - up the ramp's east half (״עולין דרך ימין״) and the small ramp
+    const oways = (A) => {
+      const WY = ways(A), P = OPL(A), d = WY.down;
+      const cut = A.tos ? d.length : d.length - 1;   // (Rashi's: not the last step to the yesod - he goes on round the ramp's foot)
+      const down = [WY.corner.se, WY.corner.ne, WY.corner.nw, ...d.slice(0, cut), [44.3 + A.RX, 46.2 + A.RZ], [64.9 + A.RX, 46.1 + A.RZ], P.stand];
+      const up = [P.stand, [61.6 + A.RX, 45.2 + A.RZ], [60.6 + A.RX, A.ZT - 1.0], ...WY.up.slice(2)];
+      return { down, up };
+    };
+    // ---- the times
+    const OT0 = { up0: 1.0 };
+    const otimes = () => {
+      const A = AL(), PU = hw(A, ways(A).up), at = OT0.up0 + PU.len / V_UP, OW = oways(A);
+      const T = { up0: OT0.up0, at };
+      T.mel0 = at + 1.6; T.mel1 = T.mel0 + 3.2; T.sep = T.mel1 + 0.7;
+      T.kn0 = T.sep + 0.3; T.kn1 = T.kn0 + 1.4;   // he kneels at the edge
+      T.mitz0 = T.kn1; T.mitz1 = T.mitz0 + 3.6;   // the blood of the body and of the head, on the wall under the sovev
+      T.hk0 = T.mitz1 + 0.3; T.hk1 = T.hk0 + 2.2;   // the head's cut pressed to the wall
+      T.kn2 = T.hk1 + 0.2; T.kn3 = T.kn2 + 1.4;   // he stands up
+      T.hs0 = T.kn3 + 0.3; T.hs1 = T.hs0 + 2.8;   // to the salt and back
+      T.ht0 = T.hs1 + 0.4; T.ht1 = T.ht0 + 1.5;   // the head thrown on the fires
+      T.cr0 = T.ht1 + 1.2; T.cr1 = T.cr0 + 3.6;   // the crop, the skin, the feathers and the entrails out
+      T.d0 = T.cr1 + 0.5; T.d1 = T.d0 + hw(A, OW.down).len / VF;   // down to Beit HaDeshen
+      T.p0 = T.d1 + 0.2; T.p1 = T.p0 + 2.2;   // put there
+      T.u0 = T.p1 + 0.2; T.u1 = T.u0 + hw(A, OW.up).len / VF;   // and back up to the corner
+      T.sh0 = T.u1 + 1.0; T.sh1 = T.sh0 + 3.0;   // split by its wings
+      T.bs0 = T.sh1 + 0.5; T.bs1 = T.bs0 + 2.8;   // salted
+      T.bt0 = T.bs1 + 0.4; T.bt1 = T.bt0 + 1.7;   // thrown on the fires
+      T.end = T.bt1 + 4.0;
+      return T;
+    };
+    // a throw: from P0 to P1 in u (0..1), its top h over the higher end
+    const arc = (P0, P1, u, h, out) => { const y = lerp(P0.y, P1.y, u) + 4 * h * u * (1 - u); return out.set(lerp(P0.x, P1.x, u), y, lerp(P0.z, P1.z, u)); };
+    const _o1 = new Vector3(), _o2 = new Vector3(), _o3 = new Vector3(), _o4 = new Vector3(), _o5 = new Vector3(), _qa = new Quaternion(), _qb = new Quaternion(), _e1 = new Euler();
+    // the bird's body held in his left hand: where it is (P), its yaw and pitch; the hand under it, behind its wings
+    const holdBody = (K, P, yaw, pitch) => {
+      const b = DO.b; b.body.visible = true; b.body.position.copy(P); b.body.rotation.set(pitch || 0, yaw, 0, "YXZ");
+      b.body.updateMatrixWorld(true);
+      reach(K, LH, b.body.localToWorld(_o4.set(-0.04, -0.07, -0.08)), "grip");
+    };
+    // the head on the neck (before it is cut off): from the body's frame, bent back by `bend`
+    const headOnBody = (bend) => {
+      const b = DO.b; b.body.updateMatrixWorld(true);
+      b.head.position.copy(b.body.localToWorld(_o3.set(0, 0.06, 0.15)));
+      b.body.getWorldQuaternion(_qa); _qb.setFromEuler(_e1.set(-0.5 + 0.9 * bend, 0, 0)); b.head.quaternion.copy(_qa).multiply(_qb);
+      b.head.visible = true;
+    };
+    const applyO = (t) => {
+      const d = buildO(), A = AL(), WY = ways(A), K = d.k, T = otimes(), P = OPL(A), OW = oways(A), b = d.b, KN = P.knee;
+      const Hp = (x, y, lz, out) => (out || new Vector3()).set(x, y, lz + A.D);
+      const yS = fl(P.c[0], P.c[1] + A.D, F + 14, 30);   // the sovev's walk under him
+      d.drip.begin();
+      for (const o of [d.run1, d.run2]) o.visible = false;
+      d.pool.visible = false; b.cutB.visible = b.cutH.visible = b.cleft.visible = b.sH.visible = b.sB.visible = false; d.knife.visible = false;
+      for (const w of b.wings) w.rotation.set(0, 0, 0);
+      if (b.crop.parent !== b.body) b.body.add(b.crop);
+      b.crop.position.set(0, -0.035, 0.1); b.crop.rotation.set(0, 0, 0); b.crop.scale.setScalar(1); b.crop.visible = true;
+      // ---- where he is: up the ramp; at the corner (his face to the horn); kneeling at the edge; at the salt; down and back
+      // at the corner his face is outward, to the south-east (his back to the horn): the bird before him over the sovev's edge, seen from the court
+      const yawC = Math.PI / 4, yawW = -Math.PI / 2, yawE = Math.PI / 2;
+      const kn = win(t, T.kn0, T.kn1) * (1 - win(t, T.kn2, T.kn3));   // 0 standing .. 1 kneeling
+      const atStep = win(t, T.hs0, T.hs0 + 0.8) * (1 - win(t, T.hs1 - 0.8, T.hs1)) + win(t, T.bs0, T.bs0 + 0.8) * (1 - win(t, T.bs1 - 0.8, T.bs1));
+      let trip = 0;   // 1 while he is away (down, at Beit HaDeshen, back)
+      if (t < T.at) walkOn(K, hw(A, WY.up), t, T.up0, V_UP);
+      else if (t >= T.d0 && t < T.p0) { trip = 1; walkOn(K, hw(A, OW.down), t, T.d0, VF); }
+      else if (t >= T.p0 && t < T.u0) { trip = 1; const st = P.stand, dz = yawTo(st[0], st[1], P.deshen[0] + 0.55, P.deshen[1]); stand(K, st[0], fl(st[0], st[1] + A.D, F + 3, 10), st[1] + A.D, dz, 0.42 * win(t, T.p0 + 0.2, T.p0 + 0.8) * (1 - win(t, T.p1 - 0.6, T.p1))); }
+      else if (t >= T.u0 && t < T.u1) { trip = 1; walkOn(K, hw(A, OW.up), t, T.u0, VF); }
+      else if (kn > 0) {
+        // the kneeling: his root sinks (KN.drop) and he bends forward from it (KN.lean), his face east; the robe below the walk is hidden in the sovev
+        const sx = lerp(P.c[0], KN.root, kn), sz = lerp(P.c[1], KN.z, kn), yw = lerp(yawC, yawE, sm(kn * 1.6));
+        stand(K, sx, yS - KN.drop * kn, sz + A.D, yw, KN.lean * kn);
+      } else {
+        const sx = lerp(P.c[0], P.step[0], atStep), sz = lerp(P.c[1], P.step[1], atStep), yw = atStep > 0.01 ? lerp(yawC, yawW, atStep) : yawC;
+        stand(K, sx, fl(sx, sz + A.D, F + 14, 30), sz + A.D, yw, Math.max(0.1 * win(t, T.mel0 - 0.6, T.mel0), 0.12 * atStep));
+      }
+      rest(K);
+      const S = K.st, fw = (f, up, side, out) => FKO.toW(K, (out || _o1).set(side || 0, up, f), out || _o1);   // a point in his own frame (x: his left)
+      // ---- the parts of the bird
+      const sepd = t >= T.sep, bend = win(t, T.mel0 + 0.6, T.mel1);
+      // the wall under the sovev, on its east face, north of the corner (its face x = 70.5; the sovev's slab over it to 70.66)
+      const wallY = F + 5.47, wz = KN.z + A.D;
+      let bodyP = fw(0.42, KF.sy - 0.5, 0.1, new Vector3()), yawB = S.yaw + 0.25, pitchB = 0;
+      if (t >= T.mel0 - 0.6 && t < T.kn0) { const u = win(t, T.mel0 - 0.6, T.mel0); bodyP.lerp(fw(0.46, KF.sy - 0.12, -0.02, _o3), u); yawB = S.yaw + 0.25 * (1 - u) - 0.1 * u; }
+      // 11: the body's neck (its cut) pressed to the wall under his feet - the body upright, its neck down and in to the wall, his hand outside the slab
+      const press = (z0) => _o5.set(KN.wall + 0.24, wallY + 0.17, z0);
+      const mz = win(t, T.mitz0 - 0.6, T.mitz0 + 0.5) * (1 - win(t, T.hk1 - 0.4, T.kn2 + 0.4));
+      if (kn > 0.01 && t < T.kn3) { bodyP.lerp(press(wz - 0.3), mz); yawB = lerp(yawB, -Math.PI / 2, mz); pitchB = -1.25 * mz; }
+      const bsalt = win(t, T.bs0 + 0.6, T.bs0 + 1.3) * (1 - win(t, T.bs1 - 1.3, T.bs1 - 0.6));
+      const heapTop = Hp(P.salt[0] + 0.25, F + 9.3, P.salt[1], _o2);
+      if (t >= T.bs0 && t < T.bs1) bodyP.lerp(_o3.copy(heapTop).add(_o4.set(0.05, 0.2, 0.22)), bsalt);
+      if (t < T.bt0) { holdBody(K, bodyP, yawB, pitchB); b.body.scale.setScalar(BIRD_S); }
+      else {
+        rest(K, LH);
+        const u = clamp((t - T.bt0) / (T.bt1 - T.bt0), 0, 1), P1 = Hp(P.pyre[0], F + 11.4, P.pyre[1], _o3);
+        b.body.visible = t < T.bt1 + 1.4; b.body.position.copy(arc(bodyP, P1, u, 2.2, _o4)); b.body.rotation.set(-u * 6, yawB + u * 3, 0);
+        b.body.scale.setScalar(BIRD_S * Math.max(0.01, 1 - win(t, T.bt1 + 0.2, T.bt1 + 1.4)));
+      }
+      // the head: on the neck; in his right hand; thrown on the fires
+      let headInHand = false;
+      if (!sepd) headOnBody(bend);
+      else if (t < T.ht0) headInHand = true;
+      else {
+        const u = clamp((t - T.ht0) / (T.ht1 - T.ht0), 0, 1), P0 = FKO.handW(K, RH, _o3).clone(), P1 = Hp(P.pyre[0], F + 11.4, P.pyre[1], _o4);
+        if (t < T.ht1 + 1.4) { b.head.visible = true; b.head.position.copy(arc(OF.h0 || P0, P1, u, 2.4, _o1)); b.head.rotation.set(u * 7, 0, u * 3); b.head.scale.setScalar(BIRD_S * Math.max(0.01, 1 - win(t, T.ht1 + 0.2, T.ht1 + 1.4))); }
+        else b.head.visible = false;
+      }
+      if (t < T.ht0 + 0.01) b.head.scale.setScalar(BIRD_S);
+      // ---- his right hand
+      if (t >= T.mel0 - 0.3 && t < T.sep + 0.05) {
+        // the melikah: the nail down at the nape (NAIL_501), from above the neck
+        b.head.updateMatrixWorld(true); const nape = b.head.localToWorld(_o3.set(0, 0.02, -0.02));
+        const yw = S.yaw, cy = Math.cos(yw), sy = Math.sin(yw), Fl = _r.set(0, -0.96, 0.28).normalize();
+        const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (d.HL || 0.3) * 0.94;
+        reach(K, RH, _q.copy(nape).addScaledVector(Fw, -L), "point", handQl(RH, Fl, new Vector3(0, 0.25, -1)));
+        if (d.nail) d.nail.visible = true;
+      } else {
+        if (d.nail) d.nail.visible = false;
+        if (headInHand) {
+          // the head in his right hand: beside the body; down at the wall (its cut - the mitzui, and ״והקיף בית מליקתו למזבח״); at the salt; up to throw
+          let hp = fw(0.4, KF.sy - 0.5, -0.32, new Vector3());
+          const hk = win(t, T.mitz0 - 0.6, T.mitz0 + 0.5) * (1 - win(t, T.hk1 - 0.4, T.kn2 + 0.4));
+          if (kn > 0.01 && t < T.kn3) hp.lerp(press(wz + 0.32), hk);
+          const hsu = win(t, T.hs0 + 0.6, T.hs0 + 1.3) * (1 - win(t, T.hs1 - 1.3, T.hs1 - 0.6));
+          if (t >= T.hs0 && t < T.hs1) hp.lerp(_o3.copy(heapTop).add(_o4.set(0.05, 0.12, -0.18)), hsu);
+          const wind = win(t, T.hs1, T.ht0);
+          if (wind > 0) hp.lerp(fw(0.1, KF.sy + 0.45, -0.35, _o3), wind);
+          b.head.visible = true; b.head.position.copy(hp); b.head.scale.setScalar(BIRD_S);
+          // its cut toward the wall while it is pressed (the head upside down, its cut east-west to the wall), else held up
+          b.head.rotation.set(Math.PI * 0.85 - 1.1 * hk, kn > 0.01 ? -Math.PI / 2 : S.yaw, 0, "YXZ");
+          b.head.updateMatrixWorld(true);
+          reach(K, RH, b.head.localToWorld(_o4.set(0, 0.0, -0.03)), "grip");
+          if (t >= T.hs1) OF.h0 = (OF.h0 || new Vector3()).copy(hp);
+        } else if (t >= T.cr0 - 0.6 && t < T.d0) {
+          // the crop with the skin and the feathers over it, and the entrails that come with it. 12: by hand (the Rambam: ״בידו״), or the
+          // knife round it first (the Bartenura: ״קודר בו כמין ארבה״) - two turns round the crop, then out by hand
+          b.body.updateMatrixWorld(true);
+          const at0 = b.body.localToWorld(_o3.set(0, -0.06, 0.1)).clone(), knf = OF.crop === "knife", cut1 = T.cr0 + (knf ? 1.8 : 0.8), pull = win(t, cut1, T.cr1 - 0.4);
+          let hp = at0.clone();
+          if (knf && t < cut1) { const a = (t - T.cr0) / 1.8 * Math.PI * 4; b.body.localToWorld(hp.set(0.045 * Math.cos(a), -0.075, 0.1 + 0.045 * Math.sin(a))); }
+          else if (t >= cut1) { hp.add(_o4.set(0, -0.12 * pull, 0)); hp.addScaledVector(_o1.copy(fw(1, 0, 0, _o1)).sub(FKO.toW(K, _o4.set(0, 0, 0), new Vector3())).normalize(), -0.25 * pull); if (b.crop.parent !== GO) GO.attach(b.crop); b.crop.position.copy(hp); b.crop.scale.setScalar(BIRD_S); }
+          reach(K, RH, hp, "grip");
+          if (knf) { FKO.handW(K, RH, _o4); d.knife.visible = true; d.knife.position.copy(_o4); d.knife.lookAt(at0); }
+        } else if (trip) {
+          // he carries them in his right hand, down, and puts them on the heap (bending), and goes back up with his hands free of them
+          if (b.crop.parent !== GO) GO.attach(b.crop);
+          const putU = win(t, T.p0 + 0.6, T.p0 + 1.4), gy = fl(P.deshen[0] + 0.55, P.deshen[1] + A.D, F + 3, 10), onHeap = Hp(P.deshen[0] + 0.55, gy + 0.3, P.deshen[1], _o3);
+          if (t < T.p0 + 1.4) {
+            const hp = fw(0.38, KF.sy - 0.75, -0.3, _o4).lerp(_o1.copy(onHeap).add(_o5.set(0, 0.06, 0)), putU);
+            reach(K, RH, hp, "grip"); b.crop.position.copy(hp).add(_o5.set(0, -0.05, 0)); b.crop.scale.setScalar(BIRD_S);
+          } else { rest(K, RH); b.crop.position.copy(onHeap); b.crop.rotation.set(0.3, 1.1, 0); b.crop.scale.setScalar(BIRD_S); }
+        } else if (t >= T.sh0 - 0.5 && t < T.sh1 + 0.3) {
+          // ״ושסע אתו בכנפיו״ - ״בידו בלא סכין״: his right hand at the far wing, the wings drawn apart; the body not parted (״לא יבדיל״)
+          b.body.updateMatrixWorld(true);
+          reach(K, RH, b.body.localToWorld(_o3.set(-0.1, 0.05, 0.0)), "grip");
+        } else rest(K, RH);
+      }
+      // after it was put there, the crop lies on Beit HaDeshen
+      if (t >= T.u0) { const gy = fl(P.deshen[0] + 0.55, P.deshen[1] + A.D, F + 3, 10); if (b.crop.parent !== GO) GO.attach(b.crop); b.crop.position.copy(Hp(P.deshen[0] + 0.55, gy + 0.3, P.deshen[1], _o1)); b.crop.rotation.set(0.3, 1.1, 0); b.crop.scale.setScalar(BIRD_S); }
+      // the wings apart, the split on the back
+      const spl = win(t, T.sh0, T.sh1 - 0.8);
+      if (t >= T.sh0) { b.wings[0].rotation.z = -1.1 * spl; b.wings[1].rotation.z = 1.1 * spl; b.cleft.visible = spl > 0.2; b.cleft.scale.set(1 + 2 * spl, 1, 1); }
+      // the blood: the cuts; on the wall under the sovev, down to the ledge (Rashi, Zevachim 54a); a little pool on it
+      b.cutB.visible = sepd; b.cutH.visible = sepd;
+      if (t >= T.mitz0 + 0.3) {
+        const g = win(t, T.mitz0 + 0.3, T.hk1 + 1.5), y0 = wallY + 0.05, y1 = F + 0.62, len = Math.max(0.02, (y0 - y1) * g);
+        d.run1.visible = d.run2.visible = true;
+        d.run1.position.set(KN.wall + 0.004, y0, wz - 0.3); d.run1.rotation.set(0, Math.PI / 2, 0); d.run1.scale.set(1, len, 1);
+        d.run2.position.set(KN.wall + 0.004, y0, wz + 0.3); d.run2.rotation.set(0, Math.PI / 2, 0); d.run2.scale.set(1, Math.max(0.02, len * win(t, T.mitz0 + 0.8, T.hk1 + 2.0) / Math.max(1e-3, g)), 1);
+        if (g > 0.95) { d.pool.visible = true; d.pool.position.set(KN.wall + 0.16, y1 + 0.012, wz); d.pool.scale.setScalar(0.6 + 0.4 * win(t, T.hk1 + 1.5, T.hk1 + 3)); }
+      }
+      if (t >= T.hs0 + 1.2) b.sH.visible = true;
+      if (t >= T.bs0 + 1.2) b.sB.visible = t < T.bt1 + 1.4;
+      // Beit HaDeshen, and the tags
+      { const gy = fl(P.deshen[0], P.deshen[1] + A.D, F + 3, 10); d.ash.visible = true; d.ash.position.copy(Hp(P.deshen[0] + 0.55, gy, P.deshen[1], _o1));
+        d.tagA.visible = t >= T.cr0 - 1 && t < T.u0 + 2; d.tagA.position.set(d.ash.position.x, gy + 1.0, d.ash.position.z); }
+      d.tagK.visible = t < T.at - 1 || (trip > 0 && !(t >= T.p0 - 0.4 && t < T.u0 + 0.6)); d.tagK.position.set(S.x, S.y + 3.25, S.z);
+      d.tagC.visible = t >= T.d0 && t < T.u0 + 2; if (d.tagC.visible) { b.crop.getWorldPosition(_o1); d.tagC.position.set(_o1.x, _o1.y + 0.45, _o1.z); }
+      d.tagH.visible = t >= T.ht0 && t < T.ht1 + 1.6; if (d.tagH.visible) { b.head.getWorldPosition(_o1); d.tagH.position.set(_o1.x, _o1.y + 0.35, _o1.z); }
+      d.tagB.visible = t >= T.bt0 && t < T.bt1 + 1.6; if (d.tagB.visible) { b.body.getWorldPosition(_o1); d.tagB.position.set(_o1.x, _o1.y + 0.4, _o1.z); }
+      d.drip.end();
+    };
+    // ===== THE CAPTIONS and THE EYE
+    const ocaps = () => { const T = otimes(), knf = OF.crop === "knife"; return [
+      [0, "״עולת העוף כיצד היתה נעשית. עלה בכבש ופנה לסובב, בא לו לקרן דרומית מזרחית״ (זבחים ו, ה). ברטנורא: ״לפי שעולת העוף נעשית למעלה, דלא כתיב בעולת העוף יסוד, אלא בחטאת העוף בלבד״"],
+      [T.at - 1.5, "ברטנורא: ״בא לו לקרן דרומית מזרחית. לפי שהיא קרובה לבית הדשן ששם משליך המראה והנוצה״"],
+      [T.mel0, "״היה מולק את ראשה ממול ערפה ומבדיל״ (זבחים ו, ה). הרמב״ם (מעשה הקרבנות ו, כג): ״כיצד מולקין. קוצץ ויורד בצפרן ממול ערף״; ״וצריך לחתך שני הסימנים בעולה כשהוא יורד״"],
+      [T.sep, "״ומבדיל. ואם לא הבדיל פסולה״ (הרמב״ם ו, כ)"],
+      [T.kn0, "״וממצה את דמה על קיר המזבח״ (זבחים ו, ה); ״וממצה דם הראש ודם הגוף על קיר המזבח למעלה מן החוט שבאמצע המזבח״ (הרמב״ם ו, כ). בברייתא (זבחים סה.): ״אם עשאה למטה מרגליו, אפילו אמה – כשרה״; רש״י: ״שהחוט למטה מן הסובב אמה״"],
+      [T.mitz1 - 1.2, "הדם יורד בקיר אל הבליטה: רש״י (זבחים נד.): ״עשוי כמין בליטה קטנה כנגד אותה הקרן לקבל בה דם עולת העוף שלא יפול לארץ״"],
+      [T.hk0, "״נטל את הראש, והקיף בית מליקתו למזבח״. ברטנורא: ״מקרב ודוחק בית המליקה בקיר המזבח כדי שיתמצה הדם״"],
+      [T.hs0, "״וספגו במלח, וזרקו על גבי האשים״ (זבחים ו, ה). המלח: ״בראשו של מזבח – ששם מולחין הקומץ והלבונה והקטורת... ועולת העוף״ (מנחות כא:)"],
+      [T.cr0, knf ? "״בא לו לגוף והסיר את המראה ואת הנוצה ואת בני מעים היוצאים עמה, והשליכן לבית הדשן״. ברטנורא: ״מראה. זפק״; ״נוצה. קודר בו כמין ארבה ונוטל כל העור והנוצה שכנגד הזפק עם הזפק ומשליך״"
+        : "״בא לו לגוף והסיר את המראה ואת הנוצה ואת בני מעים היוצאים עמה, והשליכן לבית הדשן״. הרמב״ם (ו, כא): ״והסיר את המראה והעור שעליה בידו עם הנוצה ואת בני מעים היוצאין עמה ומשליכן לבית הדשן״"],
+      [T.d0, "״כל העולים למזבח, עולין דרך ימין, ומקיפין ויורדין דרך שמאל״ (זבחים ו, ג) — מקיף את הסובב ויורד אל בית הדשן. ההליכה מוצגת מהר פי שלושה"],
+      [T.p0 - 0.6, "בית הדשן — ״מקום שנותנין מראות העוף ודשון מזבח הפנימי והמנורה״ (תמיד א, ד), במזרח הכבש"],
+      [T.u0, "וחוזר — ״עולין דרך ימין״: בצד המזרחי של הכבש, אל הקרן. ההליכה מוצגת מהר פי שלושה"],
+      [T.sh0, "״שסע ולא הבדיל. ואם הבדיל, כשר״ (זבחים ו, ה). הרמב״ם (ו, כב): ״״ושסע אתו בכנפיו״. בידו בלא סכין״. ברטנורא: ״שסע. את העוף בין אגפים ולא היה מבדיל״"],
+      [T.bs0, "״וספגו במלח, וזרקו על גבי האשים״ (זבחים ו, ה)"]
+    ]; };
+    const okeys = () => {
+      const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = otimes(), P = OPL(A), yS = F + 6.0;
+      const foot = [V(67, F + 12.5, 45), V(56, F + 2.2, 38.5)], ramp = [V(79, F + 13, 33), V(68, F + 5, 20)];   // (the small ramp, up to the sovev)
+      const close = [V(P.c[0] + 2.1, yS + 2.75, P.c[1] + 2.5), V(P.c[0] + 0.3, yS + 1.95, P.c[1] + 0.3)];   // before him, outside the corner, a little above: his face, his hands, the bird
+      const saltV = [V(P.step[0] + 1.9, yS + 4.4, P.step[1] - 3.3), V(P.salt[0] + 0.3, yS + 2.7, P.step[1])];   // from the north-east, above: his arm and the heap
+      const below = [V(P.knee.wall + 4.6, F + 6.6, P.knee.z + 4.4), V(P.knee.wall, F + 4.9, P.knee.z - 0.3)];   // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
+      const fire = [V(P.pyre[0] + 8, F + 15.5, P.pyre[1] + 9.5), V(P.pyre[0] + 2.5, F + 10.5, P.pyre[1] + 3.5)];
+      const tripV = [V(84, F + 24, 44), V(57, F + 3, 18)];   // the whole altar and the ramp, from the south-east, high
+      const desh = [V(P.stand[0] + 5.5, F + 6.5, P.stand[1] + 6.5), V(P.deshen[0] + 0.5, F + 1.0, P.deshen[1] - 0.5)];
+      return [[0, ...foot], [3.5, ...foot], [8, ...ramp], [T.at - 3, ...ramp], [T.at - 0.6, ...close], [T.kn0 + 0.2, ...close], [T.kn1, ...below], [T.hk1 + 0.6, ...below],
+        [T.hs0 + 0.2, ...saltV], [T.hs1 - 0.3, ...saltV], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.2, ...close], [T.cr1, ...close],
+        [T.d0 + 1.2, ...tripV], [T.d1 - 1.0, ...tripV], [T.p0 - 0.2, ...desh], [T.p1, ...desh], [T.u0 + 1.0, ...tripV], [T.u1 - 0.8, ...tripV],
+        [T.sh0 - 0.6, ...close], [T.bs0 + 0.2, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
+    };
+    const leaveO = () => {
+      if (!OF.saved) return;
+      const sv = OF.saved; OF.saved = null;
+      GO.visible = false;
+      if (sv.lg) sv.lg.visible = sv.labels;
+      if (SH.demoHour) SH.demoHour.clear();
+    };
+    const finishO = () => { OF.run = false; leaveO(); };
+    const startO = (from) => {
+      const Wk = W();
+      if (!Wk || !FKO) return false;
+      if (typeof SH.stopDemos === "function") SH.stopDemos("olatOfDemo");
+      buildO(); FKO.FLC.clear(); FLC.clear(); OF.h0 = OF.c0 = null;
+      let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
+      OF.saved = { lg, labels: lg ? lg.visible : true };
+      if (lg) lg.visible = false;
+      GO.visible = true;
+      OF.run = true;
+      applyO(0);
+      Wk.run(okeys(), ocaps(), finishO);
+      if (from > 0 && typeof Wk.seek === "function") Wk.seek(from);   // OLAT_OF_501: the switch (sh115) - from just before the crop
+      return true;
+    };
+    const stopO = () => { if (!OF.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finishO(); };
+    ctx2.animated.push(() => {
+      if (!OF.run) return;
+      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
+      try { applyO(t); } catch (e) { if (!OF.warned) { OF.warned = true; console.warn("[olatOf]", e && e.message); } }
+      if (SH.demoHour) SH.demoHour.set(10, "עולת העוף");
+    });
+    (SH.demoStops || (SH.demoStops = [])).push({
+      id: "olatOfDemo", running: () => OF.run, stop: stopO,
+      pause: () => { const w = walkEntry(); if (w) w.pause(); },
+      resume: () => { const w = walkEntry(); if (w) w.resume(); },
+      paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
+      restart: () => { stopO(); startO(); }
+    });
+    SH.olatOfDemo = { start: () => startO(0), focus: (part) => { const T = otimes(); stopO(); return startO(part === "crop" ? T.cr0 - 2.5 : 0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyO(t); return okeys(); }, D: () => DO,
+      set: (k, v) => { if (k in OF && typeof v === "string") OF[k] = v; return OF[k]; } };
   }
