@@ -135,18 +135,23 @@
       // (the table south-west of the ramp's foot, in the open floor there: between the altar and the ulam stand the laver, the mukhni and
       // its pit; the priest goes by the strip between them and the ramp, x 43.6, to the corner)
       const TX = 38.5 + A.RX, TZ = 46.5 + A.RZ;
+      // the silver table west of the ramp, "על של כסף כלי שרת" (Shekalim 6:4; 40-altar.js rampTables: by the south-west corner, as the Ra'avad):
+      // there he sets the vessel down and takes the handful from it, the cup of service taken into his hand ("ואין מקדישין הקמץ בכלי שעל גבי קרקע")
+      const RT = SH.rampTables, SVt = RT && RT.silver ? RT.silver : [40, 18.2], sTop = RT && RT.top ? RT.top : 1.5;
+      const SX = SVt[0] + A.RX, SZ = SVt[1] + A.RZ;
       return {
+        SX, SZ, STOP: sTop, SPX: SX - 1.25, SPZ: SZ,                      // the silver table; where he stands before it (to its west, facing east)
         TX, TZ, OX: TX - 0.2, OZ: TZ + 0.95,                           // the table; the owner before it (to its south), facing it
         WX: TX - 1.9, WZ: TZ + 0.95,                                     // where the priest waits for it, west of the owner
-        TOC: [[TX - 1.9, TZ + 0.95], [43.6 + A.RX, TZ + 0.2], [43.6 + A.RX, A.z1 + 3.5], [A.x0 - 1.15, A.z1 + 1.15]],   // his way to the corner
+        TOC: [[TX - 1.9, TZ + 0.95], [43.6 + A.RX, TZ + 0.2], [43.6 + A.RX, A.z1 + 3.5], [A.x0 - 0.7, A.z1 + 1.7]],   // his way to the corner
         BX: TX + 2.25, BZ: TZ,                                           // the brazier with the pans
         VX: TX + 2.25, VZ: TZ - 1.35,                                    // the oven
-        PX: A.x0 - 1.15, PZ: A.z1 + 1.15,                                // the priest at the south-west corner, facing it
+        PX: A.x0 - 0.7, PZ: A.z1 + 1.7,                                  // the priest at the south-west corner, facing it (off the pit's cover west of it)
         CX: A.x0, CZ: A.z1,                                              // the corner itself (the yesod's corner: its edge)
         // his way: south along the ramp's west side, round its foot, up by its east side ("כל העולים למזבח עולין דרך ימין", as the
         // morning's priests in 55-tamid.js, x 60.9), on the top to the salt (40-altar.js SALT_HEAP_A2: x ACX - 4.3, z 6.9) and to the great
         // pyre's west side (40-altar.js GP: x 59.7..64.2, z ACZ + 4.5)
-        RAMP: [[A.x0 - 1.15, A.z1 + 1.15], [43.6 + A.RX, A.z1 + 3.5], [43.6 + A.RX, 46.2 + A.RZ], [60.9 + A.RX, 46.2 + A.RZ], [60.9 + A.RX, 41.9 + A.RZ]],
+        RAMP: [[SX - 1.25, SZ], [SX - 1.25, SZ + 1.6], [43.6 + A.RX, SZ + 1.8], [43.6 + A.RX, 46.2 + A.RZ], [60.9 + A.RX, 46.2 + A.RZ], [60.9 + A.RX, 41.9 + A.RZ]],
         UP: [[60.9 + A.RX, 41.9 + A.RZ], [60.9 + A.RX, 12.2 + A.RZ], [52.6 + A.RX, 7.6 + A.RZ]],
         FIRE: [[52.6 + A.RX, 7.6 + A.RZ], [58.6 + A.RX, 1.0 + A.RZ]],
         SALT: [51.2 + A.RX, 6.9 + A.RZ], PYRE: [61.9 + A.RX, 1.0 + A.RZ]
@@ -252,8 +257,7 @@
         rest(K);
         const RW = way(P.RAMP.concat(P.UP.slice(1)).map(([x, z]) => [x, z + Z])), FW = way(P.FIRE.map(([x, z]) => [x, z + Z]));
         const cupHold = () => { const h = handW(K, LH, _w); putAt(d.cup, h.x, h.y - 0.16, h.z); return d.cup.position; };
-        const cupOnFloor = () => putAt(d.cup, P.PX + 0.65, Fl(P.PX + 0.65, P.PZ + 0.35), P.PZ + 0.35 + Z);
-        const bowlFloor = [P.PX + 0.35, Fl(P.PX + 0.35, P.PZ - 0.55), P.PZ - 0.55 + Z];
+        const cupOnFloor = () => putAt(d.cup, P.SX + 0.15, Fl(P.SPX, P.SPZ) + P.STOP + 0.005, P.SZ + Z - 0.45);   // (on the silver table until he takes it)
         K.G.visible = s === 0 && t < T.rest + 1.5;
         if (K.G.visible) {
           const TW = way(P.TOC.map(([x, z]) => [x, z + Z]));
@@ -268,35 +272,42 @@
             cupOnFloor();
           }
           else if (t < T.walk) {
-            // he takes it, brings it near the corner's edge, sets it on the floor, takes his cup, the handful, the frankincense
-            ps(P.PX, P.PZ, pyw, t >= T.near && t < T.down ? 0.25 * win(t, T.near, T.near + 1) * (1 - win(t, T.down - 0.8, T.down)) : t >= T.down && t < T.walk ? 0.55 * win(t, T.down, T.down + 0.8) * (1 - win(t, T.walk - 1.2, T.walk - 0.2)) : 0);
-            const c = new Vector3(), yw = K.st.yaw;
-            let onFloor = false;
-            if (t < T.near) c.set(P.PX + Math.sin(yw) * 0.45, Fl(P.PX, P.PZ) + 1.25, P.PZ + Z + Math.cos(yw) * 0.45);
-            else if (t < T.down) { const g = win(t, T.near, T.near + 1.6) * (1 - win(t, T.down - 1.0, T.down - 0.2)); c.set(lerp(P.PX + Math.sin(yw) * 0.45, P.CX - 0.2, g), lerp(Fl(P.PX, P.PZ) + 1.25, F + 1.08, g), lerp(P.PZ + Z + Math.cos(yw) * 0.45, P.CZ + Z + 0.2, g)); }
-            else { const g = win(t, T.down, T.down + 1.0); c.set(lerp(P.PX + Math.sin(yw) * 0.45, bowlFloor[0], g), lerp(Fl(P.PX, P.PZ) + 1.25, bowlFloor[1], g), lerp(P.PZ + Z + Math.cos(yw) * 0.45, bowlFloor[2], g)); onFloor = g > 0.98; }
-            putAt(d.kli[0], c.x, c.y - 0.04, c.z);
+            // he brings it near the corner's edge ("ומגישה בקרן דרומית מערבית כנגד חדה של קרן"); then to the silver table: the vessel on it,
+            // his cup in his left hand, his right - the frankincense aside, the handful, into the cup, the frankincense gathered onto it
+            const atTable = t >= T.down + 1.6;
+            const toTab = way([[P.PX, P.PZ + Z], [P.SPX, P.SPZ + Z]]);
+            if (t < T.down) ps(P.PX, P.PZ, pyw, 0.2 * win(t, T.near, T.near + 1) * (1 - win(t, T.down - 0.8, T.down)));
+            else if (!atTable) { const q = along(toTab, (t - T.down) * toTab.len / 1.6); stand(K, q[0], Fl(q[0], q[1] - Z), q[1], q[2], 0); }
+            else ps(P.SPX, P.SPZ, Math.PI / 2, 0.1);
+            const c = new Vector3(), yw = K.st.yaw, tabY = Fl(P.SPX, P.SPZ) + P.STOP + 0.005;
+            if (t < T.near) c.set(K.st.x + Math.sin(yw) * 0.45, K.st.y + 1.25, K.st.z + Math.cos(yw) * 0.45);
+            else if (t < T.down) { const g = win(t, T.near, T.near + 1.6) * (1 - win(t, T.down - 1.0, T.down - 0.2)); c.set(lerp(K.st.x + Math.sin(yw) * 0.45, P.CX - 0.2, g), lerp(K.st.y + 1.25, F + 1.08, g), lerp(K.st.z + Math.cos(yw) * 0.45, P.CZ + Z + 0.2, g)); }
+            else if (!atTable) c.set(K.st.x + Math.sin(yw) * 0.45, K.st.y + 1.25, K.st.z + Math.cos(yw) * 0.45);
+            else { const g = win(t, T.down + 1.6, T.down + 2.3); c.set(lerp(K.st.x + 0.45, P.SX - 0.1, g), lerp(K.st.y + 1.25, tabY, g), lerp(K.st.z, P.SZ + Z + 0.2, g)); }
+            const onTable = atTable && t >= T.down + 2.3;
+            putAt(d.kli[0], c.x, c.y - (onTable ? 0 : 0.04), c.z);
             const kometzTaken = t >= T.kometz + 0.8;
-            fill(d.kliFill[0], c.x, c.y - 0.02, c.z, kometzTaken ? 0.065 : 0.08);
-            if (t < T.aside) { d.frank[0].visible = true; d.frank[0].position.set(c.x, c.y + 0.06, c.z); }
-            else if (t < T.gather) { d.frank[0].visible = true; d.frank[0].position.set(c.x + 0.12, c.y + 0.05, c.z - 0.06); }   // "ומסלק את כל לבונתה לצד אחד"
-            if (!onFloor) { reach(K, LH, _q.set(c.x + Math.cos(yw) * 0.2, c.y + 0.05, c.z - Math.sin(yw) * 0.2), "grip"); reach(K, RH, _q.set(c.x - Math.cos(yw) * 0.2, c.y + 0.05, c.z + Math.sin(yw) * 0.2), "grip"); cupOnFloor(); }
+            fill(d.kliFill[0], c.x, c.y + (onTable ? 0.02 : -0.02), c.z, kometzTaken ? 0.065 : 0.08);
+            const fy = c.y + (onTable ? 0.1 : 0.06);
+            if (t < T.aside) { d.frank[0].visible = true; d.frank[0].position.set(c.x, fy, c.z); }
+            else if (t < T.gather) { d.frank[0].visible = true; d.frank[0].position.set(c.x + 0.12, fy - 0.01, c.z - 0.06); }   // "ומסלק את כל לבונתה לצד אחד"
+            const cupOnTable = () => putAt(d.cup, P.SX + 0.15, tabY, P.SZ + Z - 0.45);
+            if (!onTable) { reach(K, LH, _q.set(c.x + Math.cos(yw) * 0.2, c.y + 0.05, c.z - Math.sin(yw) * 0.2), "grip"); reach(K, RH, _q.set(c.x - Math.cos(yw) * 0.2, c.y + 0.05, c.z + Math.sin(yw) * 0.2), "grip"); cupOnTable(); }
             else {
-              // the cup in his left hand; his right: the frankincense aside, the handful, into the cup, the frankincense gathered onto it
-              const hasCup = t >= T.aside - 0.6;
-              if (hasCup) { reach(K, LH, _q.set(c.x - 0.3, c.y + 0.55, c.z + 0.25), "grip"); cupHold(); } else cupOnFloor();
+              const hasCup = t >= T.aside - 0.8;
+              if (hasCup) { const g = win(t, T.aside - 0.8, T.aside); reach(K, LH, _q.set(lerp(P.SX + 0.15, c.x - 0.12, g), lerp(tabY + 0.12, tabY + 0.2, g), lerp(P.SZ + Z - 0.45, c.z - 0.4, g)), "grip"); cupHold(); } else { cupOnTable(); rest(K, LH); }
               const cp = d.cup.position;
               if (t < T.aside) rest(K, RH);
-              else if (t < T.kometz) reach(K, RH, _q.set(c.x + 0.1 * win(t, T.aside, T.kometz), c.y + 0.08, c.z), "rest");
-              else if (t < T.intoCup) { const g = win(t, T.kometz, T.kometz + 0.8); reach(K, RH, _q.set(c.x - 0.03, c.y + 0.1 - 0.04 * Math.sin(g * Math.PI), c.z + 0.03), g > 0.5 ? "fist" : "rest"); if (g > 0.5) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06, h.z); } }
-              else if (t < T.gather) { const g = win(t, T.intoCup, T.intoCup + 0.9); const h0 = _p.set(c.x, c.y + 0.12, c.z); reach(K, RH, _q.set(lerp(h0.x, cp.x, g), lerp(h0.y, cp.y + 0.16, g), lerp(h0.z, cp.z, g)), g < 0.9 ? "fist" : "rest"); if (g < 0.9) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06, h.z); } }
-              else { const g = win(t, T.gather, T.gather + 1.2); reach(K, RH, _q.set(lerp(c.x + 0.12, cp.x, g), lerp(c.y + 0.08, cp.y + 0.14, g), lerp(c.z - 0.06, cp.z, g)), "grip"); if (g < 0.95) { d.frank[0].visible = true; d.frank[0].position.set(lerp(c.x + 0.12, cp.x, g), lerp(c.y + 0.05, cp.y + 0.06, g), lerp(c.z - 0.06, cp.z, g)); } else d.cupFrank.visible = true; }
+              else if (t < T.kometz) reach(K, RH, _q.set(c.x + 0.1 * win(t, T.aside, T.kometz), c.y + 0.12, c.z), "rest");
+              else if (t < T.intoCup) { const g = win(t, T.kometz, T.kometz + 0.8); reach(K, RH, _q.set(c.x - 0.03, c.y + 0.14 - 0.04 * Math.sin(g * Math.PI), c.z + 0.03), g > 0.5 ? "fist" : "rest"); if (g > 0.5) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06, h.z); } }
+              else if (t < T.gather) { const g = win(t, T.intoCup, T.intoCup + 0.9); const h0 = _p.set(c.x, c.y + 0.16, c.z); reach(K, RH, _q.set(lerp(h0.x, cp.x, g), lerp(h0.y, cp.y + 0.16, g), lerp(h0.z, cp.z, g)), g < 0.9 ? "fist" : "rest"); if (g < 0.9) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06, h.z); } }
+              else { const g = win(t, T.gather, T.gather + 1.2); reach(K, RH, _q.set(lerp(c.x + 0.12, cp.x, g), lerp(c.y + 0.12, cp.y + 0.14, g), lerp(c.z - 0.06, cp.z, g)), "grip"); if (g < 0.95) { d.frank[0].visible = true; d.frank[0].position.set(lerp(c.x + 0.12, cp.x, g), lerp(fy - 0.01, cp.y + 0.06, g), lerp(c.z - 0.06, cp.z, g)); } }
               if (t >= T.intoCup + 0.8) fill(d.cupFill, cp.x, cp.y + 0.01, cp.z, 0.05);
               if (t >= T.gather + 1.1) { d.cupFrank.visible = true; d.cupFrank.position.copy(cp); }
             }
           } else {
-            // the bowl's remainder stays on the floor ("והשאר נאכל לכהנים"); he goes up with the cup, salts it, puts it on the fire
-            putAt(d.kli[0], bowlFloor[0], bowlFloor[1] - 0.04, bowlFloor[2]); fill(d.kliFill[0], bowlFloor[0], bowlFloor[1] - 0.02, bowlFloor[2], 0.065);
+            // the vessel's remainder stays on the silver table ("והשאר נאכל לכהנים"); he goes up with the cup, salts it, puts it on the fire
+            { const tabY = Fl(P.SPX, P.SPZ) + P.STOP + 0.005, bx = P.SX - 0.1, bz = P.SZ + Z + 0.2; putAt(d.kli[0], bx, tabY, bz); fill(d.kliFill[0], bx, tabY + 0.02, bz, 0.065); }
             const sWalk = (t - T.walk) * RW.len / (T.salt - T.walk - 0.4), onFire = t >= T.burn - 1.4;
             const q = onFire ? along(FW, (t - (T.burn - 1.4)) * FW.len / 1.2) : along(RW, Math.min(sWalk, RW.len)), mv = onFire ? t < T.burn - 0.2 : sWalk < RW.len;   // (at his pace, to the salt in time; then to the pyre)
             let yaw = q[2];
@@ -368,8 +379,8 @@
             let x, y, z;
             if (u < BK.shape + 1.2 || u >= BK.bakeEnd + 0.2) { x = mx + Math.cos(a) * r * 1.4; y = tTop + 0.02; z = mz + Math.sin(a) * r * 1.4 - 0.05; }   // on the table
             else if (pan) { const p0 = pan.getWorldPosition(_p); x = p0.x + Math.cos(a) * r; y = p0.y + 0.04; z = p0.z + Math.sin(a) * r; }
-            else { const o0 = d.oven.position; x = o0.x + Math.cos(a) * r * 0.9; y = o0.y + 0.55 + (j % 3) * 0.18; z = o0.z + Math.sin(a) * r * 0.9; }   // (within the oven - seen from above)
-            q.position.set(x, y, z);
+            else { const o0 = d.oven.position, b = j * Math.PI / 5; x = o0.x + Math.cos(b) * 0.335; y = o0.y + 0.62 + (j % 2) * 0.22; z = o0.z + Math.sin(b) * 0.335; q.rotation.set(0, -b, Math.PI / 2); q.position.set(x, y, z); q.material.color.setRGB(lerp(0.91, 0.82, baked), lerp(0.86, 0.6, baked), lerp(0.74, 0.32, baked)); continue; }   // (on the oven's inner wall, round it)
+            q.position.set(x, y, z); q.rotation.set(0, 0, 0);
             q.material.color.setRGB(lerp(0.91, 0.82, baked), lerp(0.86, 0.6, baked), lerp(0.74, 0.32, baked));
           }
         }
@@ -403,7 +414,7 @@
       [T.oil1, "״ונותן שמן בכלי. ואחר כך נותן עליו את הסלת. ואחר כך נותן שמן אחר על הסלת ובולל הסלת בו״ (יג, ה)"],
       [T.toKli, "״ואחר כך נותנה בכלי שרת וצק לתוכה שמן... ונותן עליה לבונתה״ (יג, ה)"],
       [T.carry, "״ומוליכה אצל כהן. והכהן מוליכה אצל המזבח ומגישה בקרן דרומית מערבית כנגד חדה של קרן ודיו״ (יג, יב)"],
-      [T.down, "״וקומצין מכלי שעל גבי קרקע. ואין מקדישין הקמץ בכלי שעל גבי קרקע״ (יב, יג)"],
+      [T.down, "״שנים במערב הכבש, אחד של שיש ואחד של כסף... על של כסף כלי שרת״ (שקלים ו, ד) — הכלי על שלחן הכסף, והכלי של הקמץ בידו: ״ואין מקדישין הקמץ בכלי שעל גבי קרקע״ (יב, יג)"],
       [T.aside, "״ומסלק את כל לבונתה לצד אחד וקומץ ממקום שנתרבה שמנה״ (יג, יב); ״כדרך שקומץ כל האדם פושט אצבעותיו על פס ידו וקומץ״ (יג, יג)"],
       [T.intoCup, "״ונותן הקמץ לכלי שרת ומקדשו בכלי שרת... ומלקט את כל לבונתה ונותנה על הקמץ שבכלי״ (יג, יב)"],
       [T.walk, "״ומעלהו על המזבח ומולחו. ונותנו על גבי האשים מכלי שרת״ (יג, יב)"],
@@ -418,17 +429,18 @@
     ];
     const keys = () => {
       const A = AL(), P = PL(A), Z = A.D, V = (x, y, lz) => [x, y, lz + Z];
-      const tbl = [V(P.TX + 2.8, F + 3.3, P.TZ - 3.0), V(P.TX + 0.3, F + 1.2, P.TZ + 0.3)];   // the table from the north-east: his face, his hands
+      const tbl = [V(P.TX - 0.5, F + 3.2, P.TZ - 3.3), V(P.TX + 0.2, F + 1.2, P.TZ + 0.5)];   // the table from the north: his face, his hands (the brazier and the oven aside)
       const far = [V(P.TX + 9, F + 9, P.TZ - 8), V(P.TX + 0.5, F + 1.2, P.TZ + 0.5)];
       const give = [V(P.TX - 1.0, F + 3.0, P.TZ - 3.4), V(P.TX - 1.1, F + 1.3, P.TZ + 0.9)];
       const walkC = [V(A.x0 - 6, F + 11, A.z1 + 34), V(43.6 + A.RX, F + 1.5, A.z1 + 14)];
-      const corner = [V(P.PX + 3.4, F + 2.7, P.PZ + 2.4), V(P.CX - 0.35, F + 1.1, P.CZ + 0.45)];   // the bringing near and the handful, from the south-east of him
-      const pan = [V(P.BX + 1.6, F + 3.1, P.BZ - 2.6), V(P.BX - 0.3, F + 1.1, P.BZ + 0.2)];
-      const ov = [V(P.VX + 1.8, F + 3.6, P.VZ - 2.4), V(P.VX, F + 1.0, P.VZ)];
+      const corner = [V(P.PX + 3.4, F + 2.7, P.PZ + 2.4), V(P.CX - 0.35, F + 1.1, P.CZ + 0.45)];   // the bringing near, from the south-east of him
+      const silv = [V(P.SX + 3.0, F + 3.1, P.SZ + 1.8), V(P.SX - 0.5, F + 1.6, P.SZ)];        // the handful at the silver table, from across it (his face, his hands)
+      const pan = [V(P.BX + 2.4, F + 3.0, P.BZ + 1.9), V(P.BX - 0.2, F + 1.0, P.BZ)];   // (from the south-east: the oven, north of it, not between)
+      const ov = [V(P.VX + 1.5, F + 4.4, P.VZ - 1.3), V(P.VX - 0.05, F + 0.8, P.VZ)];   // (from above: the loaves inside the oven)
       const rampW = [V(A.x0 - 9, F + 15, A.z1 + 38), V(A.x0 + 12, F + 2.5, A.z1 + 20)], rampE = [V(78 + A.RX, F + 13, 38 + A.RZ), V(61 + A.RX, F + 5, 24 + A.RZ)];
       const top = [V(A.x0 + 8, TOP + 6.5, 16 + A.RZ), V(A.x0 + 16, TOP + 1.0, 4 + A.RZ)];
       const fire = [V(A.x0 + 15.5, TOP + 3.6, 8.5 + A.RZ), V(A.x0 + 20.5, TOP + 1.2, 1.0 + A.RZ)];
-      const K = [[0, ...far], [T.arrive + 0.4, ...tbl], [T.carry - 0.4, ...tbl], [T.carry + 0.4, ...give], [T.give + 0.8, ...give], [T.give + 2.4, ...walkC], [T.near - 1.6, ...walkC], [T.near - 0.2, ...corner], [T.walk + 0.6, ...corner], [T.walk + 2.2, ...rampW], [T.walk + 11.8, ...rampW], [T.walk + 13.4, ...rampE], [T.salt - 2.6, ...rampE], [T.salt - 1.2, ...top], [T.burn - 1.6, ...top], [T.burn - 0.2, ...fire], [T.rest + 1.4, ...fire]];
+      const K = [[0, ...far], [T.arrive + 0.4, ...tbl], [T.carry - 0.4, ...tbl], [T.carry + 0.4, ...give], [T.give + 0.8, ...give], [T.give + 2.4, ...walkC], [T.near - 1.6, ...walkC], [T.near - 0.2, ...corner], [T.down + 0.4, ...corner], [T.down + 1.6, ...silv], [T.walk + 0.6, ...silv], [T.walk + 2.2, ...rampW], [T.walk + 11.8, ...rampW], [T.walk + 13.4, ...rampE], [T.salt - 2.6, ...rampE], [T.salt - 1.2, ...top], [T.burn - 1.6, ...top], [T.burn - 0.2, ...fire], [T.rest + 1.4, ...fire]];
       for (let i = 0; i < 4; i++) {
         const b = T.b[i], ov4 = i >= 2;
         K.push([b + 0.2, ...tbl], [b + BK.shape + 0.4, ...tbl], [b + BK.shape + 1.2, ...(ov4 ? ov : pan)], [b + BK.bakeEnd - 0.2, ...(ov4 ? ov : pan)], [b + BK.bakeEnd + 0.6, ...tbl], [b + T.bLen - 0.2, ...tbl]);
