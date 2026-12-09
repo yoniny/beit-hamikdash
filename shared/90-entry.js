@@ -3569,16 +3569,19 @@
       scene.traverse((o) => {
         if (!o.isMesh) return;
         for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
-          if (!m || EM.seen.has(m) || !m.emissive || m.isMeshBasicMaterial || m.emissive.getHex() === 0) continue;
+          if (!m || EM.seen.has(m) || m.isMeshBasicMaterial) continue;
+          const em = !!(m.emissive && m.emissive.getHex() !== 0), env = !!m.envMap;   // (a material with an envMap of its own does not take the scene's environmentIntensity - it kept the day's reflection at night)
+          if (!em && !env) continue;
           let skip = false; try { skip = isFire(o, m) || skipUnder(o); } catch (_) {}
           if (skip) continue;
           EM.seen.add(m);
-          if (m.userData.dnEm0 == null) m.userData.dnEm0 = m.emissiveIntensity;
+          if (em && m.userData.dnEm0 == null) m.userData.dnEm0 = m.emissiveIntensity;
+          if (env && m.userData.dnEnv0 == null) m.userData.dnEnv0 = m.envMapIntensity;
           EM.list.push(m);
         }
       });
     };
-    const emDim = (f) => { for (const m of EM.list) m.emissiveIntensity = m.userData.dnEm0 * f; };
+    const emDim = (f, fe) => { for (const m of EM.list) { if (m.userData.dnEm0 != null) m.emissiveIntensity = m.userData.dnEm0 * f; if (m.userData.dnEnv0 != null) m.envMapIntensity = m.userData.dnEnv0 * (fe == null ? 1 : fe); } };
     // ----- the hour
     const apply = () => {
       const h = S.h, dir = dirAt(h, S.dir), el = Math.asin(Math.max(-1, Math.min(1, dir.y / dir.length()))) / DEG;
@@ -3596,7 +3599,7 @@
       if (scene.fog) scene.fog.color.setHex(P.fog);
       renderer.toneMappingExposure = P.exp;
       envScale(P.env);
-      try { emScan(); emDim(1 - 0.85 * Math.max(0, Math.min(1, (2 - el) / 10))); } catch (e) { console.warn("[daytime] emissive:", e && e.message); }   // NIGHT_EMISSIVE_501
+      try { const pe = Math.max(0, Math.min(1, P.env)); emScan(); emDim(1 - 0.85 * Math.max(0, Math.min(1, (2 - el) / 10)), pe >= 0.999 ? 1 : ENV_NIGHT + (1 - ENV_NIGHT) * pe); } catch (e) { console.warn("[daytime] emissive:", e && e.message); }   // NIGHT_EMISSIVE_501 (and the own envMaps, as the scene's environment)
       if (el < 0) nightSky();
       try { if (ctx && typeof ctx.requestRender === "function") ctx.requestRender(); } catch (_) {}
       for (const f of S.listeners) { try { f(S); } catch (_) {} }
@@ -3609,7 +3612,7 @@
       if (scene.fog) scene.fog.color.setHex(DAY.fog);
       renderer.toneMappingExposure = DAY.exp;
       envScale(1);
-      emDim(1);   // NIGHT_EMISSIVE_501
+      emDim(1, 1);   // NIGHT_EMISSIVE_501
       S.el = EL0;
       try { if (ctx && typeof ctx.requestRender === "function") ctx.requestRender(); } catch (_) {}
       for (const f of S.listeners) { try { f(S); } catch (_) {} }
