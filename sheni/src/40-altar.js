@@ -397,7 +397,7 @@
       // מחוץ למקום הילוך רגלי הכהנים), מוארכת לאורך שפת המזבח; מן הסובב מושיט ידו אליה (עולת העוף, 57-chatat.js), ומן הראש - מקום
       // הילוך הכהנים שלידה (קומץ המנחה, 57-menachot.js). עד 5.0.0 עמדה בדרום, ליד ראש הכבש (ACX - 4.3, 6.9), רחבה שתי אמות וחצי.
       // מקומה וצורתה - בחירת מודל
-      { const hs = heap(mv, ACX + 13.45, F + 9, 7.6, 0.38, 5); hs.scale.set(1, 1.25, 2.6); }   // on the altar's top, north of the south-east horn
+      { const hs = heap(mv, ACX + 13.6, F + 9, 7.6, 0.38, 5); hs.scale.set(0.75, 1.25, 2.6); }   // on the altar's top, north of the south-east horn, by its east edge (69.1; the edge 69.5)
       // strewn on the face, the length of the ramp: a scatter of small grains (one instanced mesh)
       const gg = new SphereGeometry(0.035, 4, 3), N = 260, grains = new InstancedMesh(gg, SM, N), m4 = new Matrix4(), ps = new Vector3(), one = new Vector3(1, 1, 1), q0 = new Quaternion();
       let seed = 7;
@@ -408,7 +408,7 @@
       const saltInfo = "**המלח** (מנחות כא:): ״נמצאת אתה אומר, בשלשה מקומות המלח נתונה: בלשכת המלח, ועל גבי הכבש, ובראשו של מזבח. בלשכת המלח – ששם מולחין עורות קדשים, על גבי הכבש – ששם מולחים את האברים, בראשו של מזבח – ששם מולחין הקומץ והלבונה והקטורת, ומנחת כהנים ומנחת כהן משיח ומנחת נסכים, ועולת העוף״; וכן ברמב״ם (איסורי המזבח ה, יג).\nועוד (עירובין קד.): ״בוזקין מלח על גבי כבש בשביל שלא יחליקו״ — ובגמרא: ״בהולכת עצים למערכה, דלאו עבודה היא״.\nבמודל: ערמת מלח על הכבש, בחציו המערבי סמוך לראשו; ערמה בראש המזבח, סמוך לשפתו הדרומית; ומעט מלח פזור על פני הכבש. גודל הערמות ומקומן — בחירת מודל.";
       const saltRefs = [["מנחות כא:", { book: 131, index: 727 }], ["רמב״ם איסורי המזבח ה, יג", { book: 339, index: 80 }], ["עירובין קד.", { book: 105, index: 3801 }], ["עירובין קד. — בהולכת עצים", { book: 105, index: 3807 }]];
       ctx2.labels.push({ text: "מלח — ״על גבי הכבש, ששם מולחים את האברים״ (מנחות כא:)", x: ACX - 6.6, y: F + RAMP_H(14.4) + 2.1, z: 14.4, size: 0.9, moveWithAltar: true, info: saltInfo, refs: saltRefs },
-        { text: "מלח — ״ובראשו של מזבח״ (מנחות כא:)", x: ACX + 13.45, y: F + 10.9, z: 7.6, size: 0.9, moveWithAltar: true, info: saltInfo, refs: saltRefs });   // SALT_SE_501
+        { text: "מלח — ״ובראשו של מזבח״ (מנחות כא:)", x: ACX + 13.6, y: F + 10.9, z: 7.6, size: 0.9, moveWithAltar: true, info: saltInfo, refs: saltRefs });   // SALT_SE_501
     }
     const RAMP_HEADS = { hair: 10.6, tosafot: 11.0, chaim: 11.75 };
     // 1.9.3 (the user, of the kuntres, point 10: "חריצין"): THE THREE ROVDIN - R. Hai Gaon (Beit Yosef OC 123; 3900 line 2000): "ובין כבש

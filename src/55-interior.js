@@ -2662,8 +2662,6 @@
     // (ctx.shared.devirPentEdges), וכל אחד נראה רק בקריאה שלו. צורת המספרים וגודלם - בחירת מודל
     const devEdgeGroups = [];
     const devEdgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: false });
-    // each side its own colour (the face's tint and its number's disc), so that the number is read with its face
-    const DEV_COL = [null, "#c0392b", "#2e6fd8", "#1f9d55", "#e08a1e", "#8e44ad"];
     const devNumSprite = (n, col) => {
       const cv = document.createElement("canvas"); cv.width = cv.height = 96; const c = cv.getContext("2d");
       c.fillStyle = col || "rgba(42,32,22,0.88)"; c.beginPath(); c.arc(48, 48, 44, 0, Math.PI * 2); c.fill();
@@ -2754,7 +2752,7 @@
           // DEVIR_NUM_501 (יוני, 22:17 ו־22:32; תשובה 26): 1–5 על אמצע כל צלע של כל מזוזה, זה מעל זה - 1 הצלע שאל ההיכל (מולך), 2 שאל
           // הדביר (נגדך, צד הפרוכת), 3 ו־4 שני צדי החוד שאל אמצע הפתח (3 בצד הדביר, 4 בצד ההיכל), 5 הצלע שצמודה לקצה הכותל (נראית דרכו)
           // MIKRA_POST_501: 1 אל ההיכל, 2 אל הדביר, 3 אל הפתח, 4 הקטימה, 5 צמודה לקצה הכותל (נראית דרכו) - כל מספר על אמצע צלעו, זה
-          // מעל זה, וכל צלע בצבע של המספר שלה
+          // מעל זה
           for (const s of [-1, 1]) {
             const V = postPlan(s);   // wall-devir corner, devir-opening, opening-cut, cut-heichal, heichal-wall
             const sides = [[V[0], V[1], 2], [V[1], V[2], 3], [V[2], V[3], 4], [V[3], V[4], 1], [V[4], V[0], 5]];
@@ -2762,13 +2760,9 @@
               const mx = (v[0] + w[0]) / 2, mz = (v[1] + w[1]) / 2, ex = w[0] - v[0], ez = w[1] - v[1], len = Math.hypot(ex, ez);
               let nx = ez / len, nz = -ex / len; if ((mx - DX) * nx + (mz - s * (INT_DEVIR_HOLE + INT_DEVIR_CLEAR) / 4) * nz < 0) { nx = -nx; nz = -nz; }   // (outward)
               const wall = n === 5;
-              const sp = devNumSprite(n, DEV_COL[n]); sp.scale.set(0.66, 0.66, 1);
+              // (יוני, 22:53: ״הצבעים... לא נעימים, תחזיר למצב הקודם ללא צבעים ומספור שחור״ - בלי משטחי הצבע, והמספרים בעיגול כהה)
+              const sp = devNumSprite(n); sp.scale.set(0.66, 0.66, 1);
               sp.position.set(mx + nx * (wall ? -0.05 : 0.06), F + 3.6 + (n - 1) * 1.25, mz + nz * (wall ? -0.05 : 0.06)); eg.add(sp);
-              const ph = INT_DEVIR_DOOR_H;
-              const pm = new MeshBasicMaterial({ color: DEV_COL[n], transparent: true, opacity: wall ? 0.3 : 0.6, depthWrite: false, depthTest: !wall, side: DoubleSide });
-              const pl = new Mesh(new PlaneGeometry(len * 0.96, ph * 0.98), pm);
-              pl.position.set(mx + nx * 0.012, F + ph / 2, mz + nz * 0.012); pl.rotation.y = Math.atan2(nx, nz);
-              pl.renderOrder = 4; pl.userData.noPick = true; pl.raycast = int_noRaycast; eg.add(pl);
             }
           }
           vg.add(eg);
