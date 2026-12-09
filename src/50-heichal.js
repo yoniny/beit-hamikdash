@@ -786,7 +786,7 @@
       // foot, 1 east of the first step's end; a key at every step, so the spline keeps to the ring (model choices)
       const LAG = 3, RE = 1.9, EYE = 3.0, FOOT = [LUL_X + LUL_R + 1, stepTop(0) + EYE, LUL_Z];
       const eyeAt = (s) => (s < LAG ? FOOT : onRing(s - LAG, RE, EYE));
-      const lookAt = (s) => { const p = onRing(s, 1.45, 0.3); p[1] = stepTop(Math.min(s, 23)) + 0.3; return p; };   // his feet: the light and his step above the captions
+      const lookAt = (s) => { const p = onRing(s, 1.45, 0.3); p[1] = stepTop(Math.min(s, 23)) + 1.9; return p; };   // WALKER_KOHEN_501: the priest's chest (until now his feet - the light - and his step above the captions)
       for (let s2 = 0; s2 <= 24; s2++) {
         keys.push([tOf(s2), eyeAt(s2), lookAt(s2)]);
         if (s2 === 11) keys.push([tOf(11) + PAUSE, eyeAt(11), lookAt(11)]);   // "על התיכנה": the pause on the middle storey
@@ -806,9 +806,11 @@
       const mk = new Group();
       mk.visible = false;
       yrG.add(mk);
+      const LW = { ok: false, x: 0, y: 0, z: 0, yaw: 0 }, _lw = new Vector3();   // WALKER_KOHEN_501: where the priest walks
       { const b = new Mesh(new SphereGeometry(0.32, 16, 12), lit); b.position.y = 1.0; b.renderOrder = 30; mk.add(b);
         const d = new Mesh(new CylinderGeometry(0.55, 0.55, 0.06, 24), lit); d.position.y = 0.05; d.renderOrder = 30; mk.add(d);
         const st = new Mesh(new CylinderGeometry(0.06, 0.06, 0.9, 8), lit); st.position.y = 0.5; st.renderOrder = 30; mk.add(st); }
+      for (const c of mk.children) c.visible = false;   // WALKER_KOHEN_501: the priest walks there now, not the light
       let lOn = false, tStart = 0, secWas = null, dimsWas = null;
       const secOn = () => {
         const Y = ctx.shared.yatziaSection, dl = ctx.layers && ctx.layers.yatziaDims;
@@ -821,9 +823,12 @@
         if (Y && secWas === false && Y.on) Y.set(false);
         secWas = dimsWas = null;
       };
-      const finish = () => { lOn = false; mk.visible = false; secBack(); };
+      const finish = () => { lOn = false; mk.visible = false; secBack(); if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false); };
       ctx.shared.lulimDemo = () => {
         if (!W) return;
+        // WALKER_KOHEN_501 (יוני: ״וכן עליה בלולים בבית ראשון״): a priest walks before the eye, as in the walk mode
+        // he stands where the light stood (its place on the ring, its step), his face along his way; the light is not shown
+        if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { kind: "kohen", at: () => (lOn && mk.visible && LW.ok ? [LW.x, LW.y, LW.z, LW.yaw] : null) });
         const YR = ctx.shared.yatziaReading;
         if (YR && YR.mode !== "rashi" && typeof YR.set === "function") YR.set("rashi");
         lOn = true;
@@ -835,9 +840,12 @@
         if (!lOn) return;
         const t = W.now ? W.now() : (performance.now() - tStart) / 1000 / SLOW, s2 = sAt(t);   // DEMO_PAUSE_207: on the walk's clock (it stands in a pause)
         mk.visible = s2 >= 0;
+        LW.ok = false;
         if (s2 < 0) return;
-        if (s2 <= 23) { const p = onRing(s2, 1.45, 0); mk.position.set(p[0], p[1], p[2]); }
-        else { const f = Math.min(1, (s2 - 23) / 1.5); mk.position.set(LUL_X + 1.45 + 1.6 * f, stepTop(23), LUL_Z); }
+        if (s2 <= 23) { const p = onRing(s2, 1.45, 0); mk.position.set(p[0], p[1], p[2]); const th = s2 * Math.PI / 6; LW.yaw = Math.atan2(-Math.sin(th), Math.cos(th)); }
+        else { const f = Math.min(1, (s2 - 23) / 1.5); mk.position.set(LUL_X + 1.45 + 1.6 * f, stepTop(23), LUL_Z); LW.yaw = Math.PI / 2; }
+        // WALKER_KOHEN_501: the priest's place - the light's, in the world (the light itself hidden: its parts, below)
+        { const wp = mk.getWorldPosition(_lw); LW.x = wp.x; LW.y = wp.y; LW.z = wp.z; LW.ok = true; }
       });
       (ctx.shared.demoStops || []).push({ id: "hei-lulim-demo", running: () => lOn, stop: () => ctx.shared.lulimStop() });
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];

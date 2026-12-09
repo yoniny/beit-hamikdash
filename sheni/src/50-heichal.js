@@ -1499,9 +1499,14 @@
       // HOUSE_NARROW_501: the door through the house's south wall (AD; the dark plate in it, a little in), the cedar posts before it, and
       // from the top of the south steps (x -32, 67) a bridge east along them and in to the door ("גשר... עולה בשפוע עד פתח העלייה",
       // Yachin 4:24) - its form and thickness, model choices. (Until 5.0.0 the door was a plate on the outer mass's face, z 35.1)
-      cut.push(H2.box(g, 3, 8, 0.3, dk, AD.x, 67, 12.2),   // (with the south wall in the cutaway - until now they stayed in the air there)
-        H2.box(g, 0.5, 36, 0.5, M2.cedar, AD.x - 2.5, 67, 16.8),
-        H2.box(g, 0.5, 36, 0.5, M2.cedar, AD.x + 2.5, 67, 16.8));
+      // HOUSE_NARROW_501: the two cedar posts INSIDE the aliyah by its door, joined by rungs, up to its roof - Yachin (Middot 4:5, 44;
+      // 819:564): ״בעליה סמוך לפתח מבפנים היו כלונסאות של ארז, שמחוברות בשליבות״; R. Shemaya (645:142): ״ובפתחה של עלייה בפנים... היו
+      // שני כלונסות זקופות למעלה כלפי גג הבית ובין הכלונסות שליבות שבהן עולין לגגה של עלייה״ (until 5.0.0 outside the door, without
+      // rungs). Their distance, thickness and the rungs' spacing - model choices
+      cut.push(H2.box(g, 3, 8, 0.3, dk, AD.x, 67, 12.2));   // (with the south wall in the cutaway - until now it stayed in the air there)
+      { const PZ = 9.2;
+        H2.box(g, 0.5, 40, 0.5, M2.cedar, AD.x - 2.5, 67, PZ); H2.box(g, 0.5, 40, 0.5, M2.cedar, AD.x + 2.5, 67, PZ);
+        for (let y = 68; y < 107; y += 1.2) H2.box(g, 4.5, 0.18, 0.22, M2.cedar, AD.x, y, PZ); }
       cut.push(H2.box(g, AD.x1 + 0.4 - (-32), 1, 3, M2.marble, (AD.x1 + 0.4 - 32) / 2, 66, 28.5), H2.box(g, AD.x1 - AD.x0 + 0.8, 1, 11, M2.marble, AD.x, 66, 21.5));
       // 1.9.1 (the user: "פתח העלייה לא ברור — שים צבע צף"): the doorway glows for 15 s (the feature aliyahDoor) - an amber plate in it
       // and a frame round it, drawn over the wall
@@ -2172,6 +2177,7 @@
       const stopM = (fromWalk, done) => {
         if (!mOn) return;
         mOn = false;
+        if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false);   // WALKER_KOHEN_501
         const F2 = glowF(), AO = ctx2.ui && ctx2.ui.autoOff;
         if (F2 && done && AO && typeof AO.arm === "function") AO.arm(F2.key, () => F2.off(), null);
         else if (F2) F2.off();
@@ -2185,7 +2191,10 @@
         mOn = true;
         const keys = rb ? MW.rambam : MW.stairs;
         let done = false;
-        DW.run(keys.concat(DOOR_OUT), rb ? MC.rambam : MC.stairs, () => stopM(true, done), [[DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
+        // WALKER_KOHEN_501 (יוני: ״הליכה במסיבה תעשה כמו מצב הליכה (כהן)״): a priest walks before the eye, as in the walk mode; at the
+        // door (the walk's last key) he goes in - not shown - and the eye goes out to the door's view
+        if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(true, { ahead: 3.4, kind: "kohen" });
+        DW.run(keys.concat(DOOR_OUT), rb ? MC.rambam : MC.stairs, () => stopM(true, done), [[keys[keys.length - 1][0], () => { if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false); }], [DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
           { soft: true, count: keys.length });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
       };
       ctx2.shared.mesibahStop = () => stopM(false);

@@ -1014,21 +1014,35 @@
   // along its look, his face the way the eye goes, a little sway as he walks; the walk's eye stands over his head (the keys, the
   // modules). ctx.shared.demoWalker.set(on, { ahead }) - the module turns him on with its walk and off at its end
   var ent_pw = { on: false, g: null, ahead: 3.6, fy: NaN, last: null, walked: 0, rayAt: -1e9, wallAt: -1e9, wallD: Infinity };
-  function ent_pwFig() {
-    if (ent_pw.g) return ent_pw.g;
-    const g = new Group(); g.name = "tm-pilgrim"; g.visible = false;
-    try { if (typeof tm_people === "function") tm_people(ctx).crowd(g, [[0, 0, 0]], { y: 0, s: 1.45, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 1, exact: true, name: "tm-pilgrim-man" }); } catch (_) {}
+  // WALKER_KOHEN_501 (יוני, 10.12.2026: ״הליכה במסיבה תעשה כמו מצב הליכה (כהן) וכן עליה בלולים בבית ראשון״): a second figure - a
+  // priest in his robe, the people kit's "kohen" - for the walks in the house (the mesibah, the lulim); o.kind of demoWalker.set
+  function ent_pwFig(kind) {
+    const K = kind === "kohen" ? "kohen" : "pilgrim";
+    ent_pw.figs = ent_pw.figs || {};
+    if (ent_pw.figs[K]) return (ent_pw.g = ent_pw.figs[K]);
+    const g = new Group(); g.name = K === "kohen" ? "tm-walk-kohen" : "tm-pilgrim"; g.visible = false;
+    try { if (typeof tm_people === "function") tm_people(ctx).crowd(g, [[0, 0, 0]], K === "kohen" ? { y: 0, s: 1.45, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "tm-walk-kohen-man" } : { y: 0, s: 1.45, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 1, exact: true, name: "tm-pilgrim-man" }); } catch (_) {}
     if (!g.children.length) {   // (without the kit: a plain robe and a head)
       const m = new MeshStandardMaterial({ color: 0x6e5034, roughness: 0.9 }), sk = new MeshStandardMaterial({ color: 0xc89b7b, roughness: 0.8 });
       const b = new Mesh(new LatheGeometry([[0.01, 0], [0.58, 0], [0.5, 0.6], [0.42, 1.6], [0.4, 2.3], [0.28, 2.6], [0.01, 2.62]].map(([r, y]) => new Vector2(r, y)), 18), m); g.add(b);
       const h = new Mesh(new SphereGeometry(0.26, 14, 10), sk); h.position.y = 2.9; g.add(h);
     }
     g.userData.noPickTree = true; g.traverse((o) => { o.userData.noPick = true; });
-    scene.add(g); ent_pw.g = g;
+    scene.add(g); ent_pw.figs[K] = ent_pw.g = g;
     return g;
   }
   function ent_pwStep() {
-    const g = ent_pwFig(), p = camera.position, q = controls.target;
+    const g = ent_pwFig(ent_pw.kind), p = camera.position, q = controls.target;
+    // WALKER_KOHEN_501: a walk that knows where he is (o.at: [x, y, z, yaw] or null) puts him there - the lulim's ring, where "ahead along
+    // the look" falls inside the column
+    if (ent_pw.at) {
+      let r = null; try { r = ent_pw.at(); } catch (_) {}
+      if (!r) { g.visible = false; ent_pw.last = null; return; }
+      const last = ent_pw.last || (ent_pw.last = [r[0], r[2]]), moved = Math.hypot(r[0] - last[0], r[2] - last[1]);
+      last[0] = r[0]; last[1] = r[2]; ent_pw.walked += moved;
+      g.position.set(r[0], r[1], r[2]); g.rotation.y = r[3]; g.rotation.z = moved > 1e-4 ? Math.sin(ent_pw.walked * 2.6) * 0.035 : 0; g.visible = true;
+      return;
+    }
     let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz);
     if (!(L > 1e-6)) return;
     dx /= L; dz /= L;
@@ -1040,7 +1054,9 @@
       const ray = ent_pw.ray || (ent_pw.ray = new Raycaster()), o = ent_pw.o || (ent_pw.o = new Vector3()), u = ent_pw.u || (ent_pw.u = new Vector3());
       // PILGRIM_UP_501: the ray a little under the eye (not an amah under it) - on a steep stair or ramp ahead its steps rose into the low
       // ray, and he vanished all the way up; a wall or a pier still meets this ray
-      ray.set(o.set(p.x, p.y - 0.35, p.z), u.set(dx, 0, dz)); ray.near = 0; ray.far = ent_pw.ahead + 0.7; ray.camera = camera;
+      // WALKER_KOHEN_501: along the look's rise (a stair ahead - the mesibah's: the flat ray met its steps and he vanished all the way up)
+      const sy = Math.min(0.7, Math.max(-0.15, (q.y - p.y) / L));
+      ray.set(o.set(p.x, p.y - 0.35, p.z), u.set(dx, sy, dz).normalize()); ray.near = 0; ray.far = (ent_pw.ahead + 0.7) * Math.hypot(1, sy); ray.camera = camera;
       let h = null; try { h = ent_intersect.first(ray, ent_solids("floor")); } catch (_) {}
       ent_pw.wallD = h ? h.distance : Infinity;
     }
@@ -1069,6 +1085,9 @@
   function ent_pwSet(on, o) {
     ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.last = null;
     if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
+    if (on) ent_pw.kind = o && o.kind === "kohen" ? "kohen" : "pilgrim";   // WALKER_KOHEN_501
+    ent_pw.at = on && o && typeof o.at === "function" ? o.at : null;
+    for (const k in (ent_pw.figs || {})) if (!on || k !== ent_pw.kind) ent_pw.figs[k].visible = false;
     if (!on && ent_pw.g) ent_pw.g.visible = false;
   }
   function ent_walkerFig() {   // a man in a plain robe and a head covering, facing +z; his eye at ent_wm.eye; noPick - no ray, no click
