@@ -117,7 +117,7 @@
       camAt: (i, sec, o) => { const ck = CAMK[TM.list(o)[i]]; return ck ? camKey(ck(o || TM.order), sec) : null; },   // (tests: the moving eye)
       figAt: (k) => (W && W.figs[k] ? Object.assign({}, W.figs[k].st) : null),   // (tests: where a figure stands)
       figKeys: () => (W ? Object.keys(W.figs) : []),   // (tests: the figures' names - the path check against the table and the walls)
-      figObj: (k) => (W && W.figs[k]) || null,   // HANDS_K (tests: the figure itself - its hands and feet at kiddush)
+      figObj: (k) => (W && (k === "lamb" ? W.lamb : W.figs[k])) || null,   // (RING_NECK_501: גם הטלה, לבדיקות)   // HANDS_K (tests: the figure itself - its hands and feet at kiddush)
       kidEyes: () => Array.from(kidEyeMemo.entries()).map(([k, v]) => [k, v.how, v.E]),   // KID_CLEAR_470 (tests: the kiddush's side eye chosen, by layout)
       qaClear: (e, t) => {   // TAMID_QA_207 (tests: is the line from the target to the eye free of the model's solids?)
         const o = new Vector3(t[0], t[1], t[2]), d = new Vector3(e[0] - t[0], e[1] - t[1], e[2] - t[2]), len = d.length();
@@ -246,8 +246,12 @@
         [12, [-18, 150, -60], [-18, 15, -45]],
         [15, [10, 210, 150], [0, 16, 0]], [23, [10, 210, 150], [0, 16, 0]],
         [27, [88.5, 21.6, 27.4], [88.5, 15.4, 17.2]], [34, [88.5, 21.6, 27.4], [88.5, 15.4, 17.2]]],   // (SMALL_ROOMS_487: x 88.5, the chamber's middle - 87 until 4.8.6)   // CHAV_IN_420 (the user 24.11.2026: "מבט מבפנים ולא מבחוץ - לא רואים כלום"): from inside the chavitin makers' chamber (its roof open), out through its door to the meeting; until now from above the chambers' roofs
-      dam: () => [[0, V3(52, 30, -40), V3(56, 17, -10)], [4, V3(77, 27, -41), V3(68, 18, -17)], [8, V3(77, 27, -41), V3(68, 18, -17)],   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
-        [10.5, V3(30, 36, -32), V3(42, 18, 0)], [13, V3(26, 26, 30), V3(40, 18, 12)], [20, V3(26, 26, 30), V3(40, 18, 12)]]
+      // DAM_VIEW_501 (יוני, 9.12.2026: ״תוסיף שחיטה ממש גם בעבודת הבוקר, שרואים כמו קורבן פסח, חתך, דם״; ״בזריקה בדרום מערב, מוכני
+      // מסתיר, צריך למצוא מבט חדש״): מקרוב, ממזרח לטבעת - החתך, הדם והמזרק תחתיו - עד שהמקבל קם; אחר כך הקרן המזרחית צפונית כמו
+      // שהיה; בקרן המערבית דרומית ובשפיכה על היסוד הדרומי - מדרום־מערב ומלמעלה, מעל הכיור והמוכני (הם עומדים ממש ממערב לקרן)
+      dam: () => { const [lx, lz] = LAMB_AT(), th = [lx + 0.743, lz + 0.745], rE = [th[0] + 2.7, F + 2.2, th[1] + 2.3], rT = [th[0] - 0.35, F + 0.35, th[1] - 0.2];
+        return [[0, rE, rT], [2.3, rE, rT], [4.6, V3(77, 27, -41), V3(68, 18, -17)], [8, V3(77, 27, -41), V3(68, 18, -17)],   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
+          [10.0, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [13.4, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [14.6, V3(31, 35, 22.5), V3(41, 17.2, 13.6)], [20, V3(31, 35, 22.5), V3(41, 17.2, 13.6)]]; }
     };
     // KIDDUSH_VIEW_K (fix-k, 23.11.2026 - the user: "הזווית לא נכונה. אני רוצה שיראו איך הוא מקדש ממש"; the coordinator: from the side - the
     // whole figure, the tap, and the right hand flat on the back of the right foot): while he sanctifies, the eye goes to his right side -
@@ -1927,7 +1931,7 @@
       W.lamb.st = { vis: false, x: 0, y: 0, z: 0, yaw: 0, pose: "stand", ph: 0 };
       for (const id in W.props) { const p = W.props[id]; if (!p.st) p.st = {}; Object.assign(p.st, { vis: false, fig: null, hand: "R", x: 0, y: 0, z: 0, ry: 0, rx: 0 }); }
       Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, smoke: 0,
-        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
+        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
@@ -1971,6 +1975,9 @@
         pose(k, p, t0, t1 = 1e9) { if (tau >= t0 && tau < t1) { const f = fig(k); f.st.pose = p; f.st.t = tau - t0; f.st.tl = t1 - tau; } },
         // LAMPS_HANDS_219: at lamp i of the menorah from t0 to t1 - the hand on its side at its wick's mouth (applyFig, trimArm)
         trim(k, i, t0, t1) { if (tau >= t0 && tau < t1) { const f = fig(k); f.st.pose = "trim"; f.st.lamp = i; f.st.t = tau - t0; f.st.tl = t1 - tau; } },
+        // WORK_HANDS_501: from t0 to t1 his hands at points of the world - fn(tau) -> { R: [x, y, z], L: [x, y, z], lean } (one of them may be
+        // missing: that arm as he stands); applyFig, workArm
+        work(k, fn, t0, t1) { if (tau >= t0 && tau < t1) { const f = fig(k); f.st.pose = "work"; f.st.wk = fn(tau); f.st.t = tau - t0; f.st.tl = t1 - tau; } },
         face(k, yaw, t) { if (tau >= t) fig(k).st.yaw = yaw; },
         hide(k, t = 0) { if (tau >= t) fig(k).st.vis = false; },
         // TAG_SRC_470 (the scan of 1.12.2026; the user's answer, 1.12.2026): the figures' tags carry no source brackets - as the labels on
@@ -2537,8 +2544,12 @@
       // LAMB_CUP_451 (the user 26.11.2026, a picture: "אין פה דלי של זהב והכהן לא משקה את הטלה"): "משקין את התמיד בכוס של זהב" (Tamid 3:4) -
       // when the lamb has stopped, the one with the golden cup comes to its head, his face to it, and holds the cup at its mouth (until now he
       // stood two amot away and offered the air). Where he stands - model choice
-      a.go("s2", [-15.3, -51.2], 12.5, 13.4, { yaw: -HP });   // (the lamb stops at -17.4 facing east - 10-core.js lambKit: the head at +z, 0.68 out; its muzzle at about -16.5)
-      a.pose("s2", "water", 13.5, 17.5);
+      a.go("s2", [-15.6, -51.25], 12.5, 13.4, { yaw: -HP });   // (the lamb stops at -17.4 facing east - 10-core.js lambKit: the head at +z, 0.68 out; its muzzle at about -16.5)
+      // CUP_MOUTH_501 (יוני, 9.12.2026: ״הכוס של זהב היא מעל הראש של הטלה״): הוא כורע מול הטלה (הדמות מונמכת, כמו המקבל), ויד ימין
+      // עם הכוס לפני פיו - לא מעל ראשו. גובה הפה (כאמה מן הרצפה) - לפי הטלה של הערכה
+      a.at("s2", -15.6, -51.25, -HP, 13.45, { y: floorAt(-15.6, -51.25) - 0.45 });
+      a.work("s2", () => ({ R: [-16.27, floorAt(-16.4, -51.4) + 0.98, -51.32], lean: 0.22 }), 13.5, 17.5);
+      a.at("s2", -15.6, -51.25, -HP, 17.6);
       a.go("b1", [-16.6, -53.8], 0, 9.5, { yaw: -HP });
       a.hold("b1", "torch1", "R", 9.5);
       a.set("torches", [1, 0], 9.5);
@@ -2611,12 +2622,16 @@
       a.walk("s4", [w.stand, w.ap, w.pre, [-29, 3], [-6, 1.4], [10.6, 2.6]], 26.5, 29.6, { yaw: HP });
       a.tag("s4", "מטיב חמש נרות", 6, 21);
     };
+    // RING_NECK_501 (יוני, 9.12.2026: ״הטלה לא נכנס בטבעת״): הטלה העקוד שוכב כך שצווארו עובר בתוך הטבעת השנייה - הטבעת עומדת
+    // (מישורה ממזרח למערב), והצוואר עובר בה מצפון לדרום; הראש מעבר לה, בדרום (״ראשו לדרום״), והגוף בצפון. ברטנורא (מידות ג, ה):
+    // ״שמכניסים בהן צוואר הבהמה בשעת שחיטה״. עד כאן הטלה שכב 0.8 אמה ממזרח לטבעת. LAMB_AT - מקומו; כל העומדים סביבו זזים עמו
+    const LAMB_AT = () => [RING2[0] - 0.75, RING2[1] - 0.48];
     SC.akedah = (a) => {
-      const [rx, rz] = RING2;
-      a.lamb(rx, rz - 0.9, 0, 0, "bound");   // "ראשו לדרום ופניו למערב" - the head at the ring, the body north of it
-      [["s5", 40.6, rz - 0.8, HP], ["s6", 40.6, rz - 1.9, HP], ["s7", 40.7, rz - 3, HP], ["s8", 41.6, rz - 3.9, 0], ["s9", 42.8, rz - 3.9, 0], ["s10", 44, rz - 3.4, -HP * 0.6]]
+      const [rx, rz] = RING2, [lx, lz] = LAMB_AT(), ox = lx - rx, oz = lz - (rz - 0.9);
+      a.lamb(lx, lz, 0, 0, "bound");   // "ראשו לדרום ופניו למערב" - the neck in the ring, the head south of it, the body north of it
+      [["s5", 40.6 + ox, rz - 0.8 + oz, HP], ["s6", 40.6 + ox, rz - 1.9 + oz, HP], ["s7", 40.7 + ox, rz - 3 + oz, HP], ["s8", 41.6 + ox, rz - 3.9 + oz, 0], ["s9", 42.8 + ox, rz - 3.9 + oz, 0], ["s10", 44 + ox, rz - 3.4 + oz, -HP * 0.6]]
         .forEach(([k, x, z, yaw], i) => { a.go(k, [x, z], 0.3 + i * 0.15, 3.6 + i * 0.15, { yaw }); a.pose(k, "hold", 4 + i * 0.1); });
-      a.go("s1", [rx + 1.5, rz - 1.1], 0.8, 3.2, { yaw: -HP });   // "השוחט עומד במזרח ופניו למערב"
+      a.go("s1", [rx + 1.5 + ox, rz - 1.1 + oz], 0.8, 3.2, { yaw: -HP });   // "השוחט עומד במזרח ופניו למערב"
       a.go("s2", [rx - 0.9, rz + 1.2], 0, 8, { yaw: Math.PI * 0.8 });
       a.hold("s2", "mizrak", "R", 8.2);
       a.tag("s2", "המקבל — הזורק", 9);
@@ -2631,12 +2646,12 @@
     };
     const MZU = { dx: -0.725, dz: 0.621, dy: 1.26 };   // MIZRAK_UNDER_501: מקום המקבל ליד הצוואר (נמדד כך שפי המזרק יהיה תחת החתך)
     SC.dam = (a) => {
-      const [rx, rz] = RING2;
-      a.lamb(rx, rz - 0.9, 0, 0, "bound");
+      const [rx, rz] = RING2, [lx, lz] = LAMB_AT();
+      a.lamb(lx, lz, 0, 0, "bound");
       // TAMID_SHECHITA_488: "שחט השוחט, וקבל המקבל" - the knife across the throat (bowed over it), the head parted a little, the blood
       // running into the mizrak; the receiver down on his knees by the neck, the mizrak under it (the kit has no knees: the figure lowered
       // as it is, its robe to the floor), until he rises and goes to the horn (his walk from 2.2, below)
-      const th = [rx + W.lamb.thL.x, rz - 0.9 + W.lamb.thL.z];
+      const th = [lx + W.lamb.thL.x, lz + W.lamb.thL.z];
       // MIZRAK_UNDER_501: המקבל נמוך יותר (היה 0.85 בתוך הרצפה), והמזרק נוטה אל הצוואר כל זמן הקבלה - פיו תחת החתך
       a.at("s2", th[0] + MZU.dx, th[1] + MZU.dz, Math.PI * 0.82, 0, { y: floorAt(th[0], th[1]) - MZU.dy, pose: "hold" });
       a.ramp("mzTilt", 0, 1, 0, 0.45);
@@ -2668,7 +2683,8 @@
     // the tail with the fat tail, and the left hind leg. The times of each - model choices
     SC.hefshet = (a) => {
       const [rx, rz] = RING2, h = HOOK(), hx = h[0], hz = h[2], at = [hx + 0.85, hz + 0.75], to = [hx + 1.5, hz + 1.9];   // (he stands by the lamb's side, east of it - it is seen)
-      a.lamb(rx, rz - 0.9, 0, 0, "bound");
+      const [lx, lz] = LAMB_AT();
+      a.lamb(lx, lz, 0, 0, "bound");
       a.lambGone(2.7);
       a.set("hung", 1, 2.7);
       a.ramp("flay", 0, 0.62, 3.4, 10);
@@ -2679,8 +2695,23 @@
       a.set("hung", 0, 42.2);
       a.set("p1h", 0, 0); a.set("p1l", 0, 0); a.set("p1h", 1, 10.6); a.set("p1l", 1, 23.6);
       a.gone("mizrak", 0);
-      a.walk("s1", [a.from("s1", [rx + 1.5, rz - 1.1]), [rx + 1.8, rz - 4], at], 0.2, 2.7, { carry: true, yaw: -Math.PI / 2 - 0.5 });
-      a.pose("s1", "place", 3.2, 42.4);
+      a.walk("s1", [a.from("s1", [lx + 2.25, lz - 0.62]), [rx + 1.8, rz - 4], at], 0.2, 2.7, { carry: true, yaw: -Math.PI / 2 - 0.5 });
+      // FLAY_HANDS_501 (יוני, 9.12.2026: ״בהפשט, הידיים מחבקות את הטלה במקום להפשיט אותו, וגם אותו דבר הסכין, בכלל לא נמצא אחרי הטלה״):
+      // יד ימין עם הסכין על הטלה התלוי, בקו שבו העור נפרד (הוא יורד עם ההפשט), ויד שמאל מושכת את העור מעליו; בין ההפשטות - הסכין
+      // במקום האבר שהוא מנתח עכשיו (הראש למטה, הרגליים האחוריות למעלה). הגבהים - בחירת מודל
+      {
+        const yTop = 2.97, yL = 1.75;   // the flaying's line: from the hook's height + 0.32 down the lamb's length (applyHung)
+        const KN = [[3.2, yTop], [3.4, yTop], [10.0, yTop - 0.62 * yL], [10.6, 1.25], [12.6, 1.4], [13.2, 1.4], [14.0, yTop - 0.62 * yL], [18.2, yTop - yL],
+          [20.2, 1.5], [20.8, 1.5], [23.0, 2.75], [23.6, 2.75], [25.6, 2.0], [26.2, 2.0], [29.6, 1.6], [30.2, 1.6], [32.8, 2.1], [33.4, 2.1], [35.2, 1.35],
+          [35.8, 1.35], [37.8, 2.1], [38.4, 2.1], [40.8, 2.8], [42.4, 2.8]];
+        const knY = (t) => { for (let i = 1; i < KN.length; i++) if (t <= KN[i][0]) { const [t0, y0] = KN[i - 1], [t1, y1] = KN[i]; return y0 + (y1 - y0) * clamp((t - t0) / Math.max(1e-3, t1 - t0), 0, 1); } return KN[KN.length - 1][1]; };
+        const ux = at[0] - hx, uz = at[1] - hz, ul = Math.hypot(ux, uz) || 1, U = [ux / ul, uz / ul], Vv = [-U[1], U[0]];
+        a.work("s1", (tau) => {
+          const y = F + knY(tau), w = Math.sin(tau * 5.5) * 0.05;
+          return { R: [hx + U[0] * 0.22 + Vv[0] * (0.05 + w), y - 0.02, hz + U[1] * 0.22 + Vv[1] * (0.05 + w)],
+            L: [hx + U[0] * 0.27 - Vv[0] * 0.13, y + 0.12, hz + U[1] * 0.27 - Vv[1] * 0.13], lean: 0.12 };
+        }, 3.2, 42.4);
+      }
       a.tag("s1", "מפשיט ומנתח", 3.2, 42.4);
       const ROW = (i) => [44.4 + i * 1.3, hz + 6.2];
       const give = (k, p, i, t, back = true) => {
@@ -2988,7 +3019,7 @@
       a.go("sg", A(46.0, 40.0), 1, 13, { yaw: -HP });
       { const tb = tableAt("marble"); a.go("tr1", [tb[0] - 1.3, tb[1] - 0.4], 1.5, 13.5, { yaw: HP }); a.go("tr2", [tb[0] - 1.3, tb[1] + 0.4], 2, 13.8, { yaw: HP }); }
     };
-    const SFALIM_POUR = [44.4, 7.45];   // SFALIM_303: where the priest of the libations stands to pour into the wine's bowl (40-altar.js: x 43.95, z 9.4) - the jug in his right hand, west of him and 1.95 before him, over its middle
+    const SFALIM_POUR = [44.15, 8.3];   // POUR_JUG_501: קרוב יותר (היה 44.4, 7.45), כדי שפי הכד הנוטה יהיה מעל הספל   // SFALIM_303: where the priest of the libations stands to pour into the wine's bowl (40-altar.js: x 43.95, z 9.4) - the jug in his right hand, west of him and 1.95 before him, over its middle
     SC.nesachim = (a) => {
       // the wine at the south-west horn (the libation bowls there); the deputy on the horn with the flags; two priests with silver
       // trumpets on the marble table (the table of the fats, Rambam 2:15), then beside Ben Arza at the duchan (model choice: its middle)
@@ -3022,7 +3053,11 @@
       a.at("ba", ba[0], ba[1], HP, 0);   // LEVITES_EAST_A2: Ben Arza, a Levite - his face to the people too
       a.walk("tr1", [[tb[0], tb[1] - 0.38], ...route(sw1, [ba[0] - 0.2, ba[1] - 1.8])], 10.4, 20.4, { hold: true, yaw: -HP });   // PACE_215: to 13.8 until 2.0.14 (they blow there at 21)
       a.walk("tr2", [[tb[0], tb[1] + 0.38], ...route(sw2, [ba[0] - 0.2, ba[1] + 1.8])], 10.4, 20.4, { hold: true, yaw: -HP });
-      a.pose("s13", "pour", 13, 17);
+      // POUR_JUG_501: יד ימין עם הכד מעל ספל היין, קרוב לגופו; הכד נוטה, ופיו מעל הספל; הזרם יורד ממנו אל הספל
+      { const wb0 = A(43.95, 9.4);
+        a.work("s13", () => ({ R: [wb0[0] + 0.02, TOP0 + 1.42, wb0[1] - 0.47], lean: 0.2 }), 12.8, 17.2); }
+      a.ramp("jugTilt", 0, 1, 13.3, 13.85);
+      a.ramp("jugTilt", 1, 0, 16.55, 17.0);
       a.fx("pour", 13.3);   // SOUND_211: the wine
       { const wb = A(43.95, 9.4), ws = A(43.95, 9.4 + 0.69);   // SPOUT_SHORT_441: the hole (40-altar.js HZ)   // LIBATION_441: into the wine's bowl (40-altar.js BX[1], BZ), and out by its spout to the hole (HZ)
         a.put("wineFall", wb[0], TOP0 + 0.1, wb[1], 13.8); a.gone("wineFall", 16.6);
@@ -3209,6 +3244,14 @@
       const q = SH.menorah.lampPos(s.lamp), c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = q[0] - s.x, dz = q[2] - s.z;
       const lx = dx * c - dz * sn, lz = dx * sn + dz * c, side = lx > 0.05 ? 1 : -1, A = f.A, WY = f.bend ? f.bend.position.y : 0;
       return { side, arm: reach([side * A.sx, A.sy - WY, 0], [lx, q[1] - s.y - WY, lz - 0.12], A.up, A.fo + gripDown(), side) };
+    };
+    // WORK_HANDS_501: an arm to a point of the world (as trimArm to a lamp): the side's shoulder to the closed hand's middle
+    const workArm = (f, s, side, q, ln) => {
+      const c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = q[0] - s.x, dz = q[2] - s.z;
+      const lx = dx * c - dz * sn, lz0 = dx * sn + dz * c, A = f.A, WY = f.bend ? f.bend.position.y : 0;
+      // (the body leans forward about the feet by ln: the point in the leaning body's frame)
+      const cl = Math.cos(ln || 0), sl = Math.sin(ln || 0), ly0 = q[1] - s.y, ly = ly0 * cl + lz0 * sl, lz = -ly0 * sl + lz0 * cl;
+      return reach([side * A.sx, A.sy - WY, 0], [lx, ly - WY, lz - 0.12], A.up, A.fo + gripDown(), side);
     };
     const kidReach = (f) => {
       if (f.kidArms) return f.kidArms;
@@ -3457,6 +3500,13 @@
         else if ((p === "sit" || p === "doze" || p === "situp" || p === "wake") && f.legs && f.bend && f.A && SH.priestKit) {   // NIGHT_SIT_305
           const q = sitPose(f, s, p, t);
           R = q.R; Lv = q.L; bendA = q.bend; bendZ = q.bz; headA = q.head; sitU = q.u; lean = q.lean; sitZ = q.shift;
+        }
+        else if (p === "work" && f.A && s.wk) {   // WORK_HANDS_501
+          const tl = s.tl == null ? 9 : s.tl, u = smooth(clamp(t / 0.4, 0, 1)) * smooth(clamp(tl / 0.3, 0, 1));
+          const mix = (q, w) => [lerp(q[0], w[0], u), lerp(q[1], w[1], u), lerp(q[2], w[2], u)];
+          lean = (s.wk.lean || 0) * u;
+          if (s.wk.R) R = mix(POSES.stand[0], workArm(f, s, -1, s.wk.R, lean));
+          if (s.wk.L) Lv = mix(POSES.stand[1], workArm(f, s, 1, s.wk.L, lean));
         }
         else if (p === "trim" && f.A && SH.menorah && fnc(SH.menorah.lampPos)) {   // LAMPS_HANDS_219: the hand to the lamp and back, the other arm as he stands
           const H = trimArm(f, s), tl = s.tl == null ? 9 : s.tl, u = smooth(clamp(t / 0.4, 0, 1)) * smooth(clamp(tl / 0.3, 0, 1));
@@ -3870,7 +3920,10 @@
           }
           if (p.upright) {   // vessels stay upright whatever the arm does
             gp.getWorldQuaternion(QA);
-            EU.set(0, f.g.rotation.y + (p.grip.r[1] || 0), 0);   // MUSICIANS_305: and its own turn
+            // POUR_JUG_501 (יוני, 9.12.2026: ״הוא לא מנסך באמת״): כד היין נוטה בניסוך - פיו קדימה ולמטה, אל ספל היין (N.jugTilt, 0..1:
+            // עד 110 מעלות), סביב ציר הרוחב של המחזיק
+            const jt = id === "p9" && N.jugTilt > 0 ? N.jugTilt * 1.92 : 0;
+            EU.set(jt, f.g.rotation.y + (p.grip.r[1] || 0), 0, "YXZ");   // MUSICIANS_305: and its own turn
             QB.setFromEuler(EU);
             o.quaternion.copy(QA.invert()).multiply(QB);
           }
