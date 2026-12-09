@@ -3407,7 +3407,7 @@
         // floor - y: the bench's top (until now y: the floor, and they sank into the benches to the waist); their arms are drawn here: the left
         // hand on the table, the right one goes from the bowl to the mouth with a piece of meat or of matzah, and back, each at his own time
         const SEAT = 0.9, SC = 1.4, FW = 0.3;
-        tm_people(ctx2).crowd(SG2, seats, { y: F + SEAT, s: SC, pose: "bench", seat: SEAT, kind: "kohen", robe: 0xf1ede2, tone: (i) => i % 3, fwd: FW, shadow: true, arms: false, exact: true, name: "azaraSeated" });
+        tm_people(ctx2).crowd(SG2, seats, { y: F + SEAT, s: SC, pose: "bench", seat: SEAT, kind: "kohen", robe: 0xf1ede2, tone: (i) => i % 3, fwd: FW, shadow: true, arms: false, exact: true, name: "azaraSeated", maxLv: 0 });   // DRESS_501
         const sleeveM = new MeshStandardMaterial({ color: 0xf1ede2, roughness: 0.85 }), skinM = new MeshStandardMaterial({ color: 0xc99a74, roughness: 0.7 });
         const limbG = new CylinderGeometry(1, 0.85, 1, 8, 1).translate(0, 0.5, 0), handG = new SphereGeometry(1, 10, 8), UPV = new Vector3(0, 1, 0);
         const seg = (m, a, b2, r) => { const d = new Vector3().subVectors(b2, a), L2 = d.length(); m.position.copy(a); m.quaternion.setFromUnitVectors(UPV, d.normalize()); m.scale.set(r, L2, r); };

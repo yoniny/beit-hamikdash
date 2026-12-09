@@ -770,6 +770,8 @@
         nd.master.gain.setValueAtTime(nd.master.gain.value, t);
         nd.master.gain.linearRampToValueAtTime(0, t + 0.15);
         for (const o of nd.srcs) { try { o.stop(t + 0.2); } catch (e) {} }
+        // AUDIO_IDLE_501: המנוע מושהה אחרי שהקול נגמר (start מחזיר אותו)
+        const ac = this.ac; setTimeout(() => { try { if (!this.nodes && ac && ac.state === "running") ac.suspend(); } catch (_) {} }, 600);
       } catch (e) {}
     }
   };

@@ -1349,6 +1349,8 @@
             if (ctx.shared && ctx.shared.soundOff) return null;   // SOUND_211: the settings' row "קולות בהדגמות"
             if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
             if (ac.state === "suspended") { try { ac.resume(); } catch (_) {} }
+            // AUDIO_IDLE_501: מושהה חמש שניות אחרי הקול האחרון (שלא ימנע מן המחשב לישון)
+            clearTimeout(A.idle); A.idle = setTimeout(() => { try { if (ac && ac.state === "running") ac.suspend(); } catch (_) {} }, 5000);
             return ac;
           };
           const noise = (a, sec) => { const b = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * sec)), a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };

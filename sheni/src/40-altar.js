@@ -2365,7 +2365,8 @@
       const exSet = (off) => { for (const nm of ["exedraRambam", "exedraBartenura"]) { const o = ctx2.root && ctx2.root.getObjectByName(nm); if (!o) continue;
         if (off) { o.userData.mkVis = o.visible; o.visible = false; } else if (o.userData.mkVis !== undefined) { o.visible = o.userData.mkVis; delete o.userData.mkVis; } } };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { const want = M.t0 >= 0; if (want !== exOff) { exOff = want; exSet(want); } }); }
-    (ctx2.shared.demoStops || (ctx2.shared.demoStops = [])).push({ id: "alt-mukhni-demo", running: () => M.t0 >= 0, stop: () => M.stop(),
+    (ctx2.shared.demoStops || (ctx2.shared.demoStops = [])).push({ id: "alt-mukhni-demo", barFoot: true, running: () => M.t0 >= 0, stop: () => M.stop(),   // BAR_FOOT_501: פס ההדגמות בתחתית המסך (90-entry.js)
+     
       pause: () => M.pause(), resume: () => M.resume(), paused: () => M.paused(), restart: () => M.demo() });   // 1.9.2; MUKHNI_PAUSE_G16
     ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
     // KIYOR_VIEW_S2 (the user: "מבט לא נכון. לדעתי צריך מהכיוון השני, לראות גם את הכיור וגם את המוכני"): from the south-west - the toothed

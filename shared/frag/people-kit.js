@@ -652,7 +652,7 @@
           flagAll();
         }
       };
-      LOD.push({ near, mid, far, anchor, parent, R: R * 1.0, lv: 1, k: o.lodK > 0 ? o.lodK : 1, min: o.minLv | 0, tef, close, feet });   // PEOPLE_LOD_304: lodK, minLv (this house's copy); TEFILLIN_A2; FACE_E: close; FEET_484: feet
+      LOD.push({ near, mid, far, anchor, parent, R: R * 1.0, lv: 1, k: o.lodK > 0 ? o.lodK : 1, min: o.minLv | 0, max: o.maxLv >= 0 ? o.maxLv : 2, tef, close, feet });   // DRESS_501: maxLv - קהל שתמיד בדמות המלאה (0)   // PEOPLE_LOD_304: lodK, minLv (this house's copy); TEFILLIN_A2; FACE_E: close; FEET_484: feet
       // MUSICIANS_305: the crowd's handle - its level of detail, and a figure moved (its matrix: place, turn, scale)
       const lodE = LOD[LOD.length - 1], allIm = [cloth, skin, fm, mCl, mSk, mHr].concat(avN ? [avN, avD] : [], tef ? [tef] : []).filter(Boolean);   // AVNET_305, TEFILLIN_A2
       let disposed = false;
@@ -759,6 +759,7 @@
         else if (lv === 1) lv = d < 20 ? 0 : d > 132 ? 2 : 1;
         else lv = d < 20 ? 0 : d < 110 ? 1 : 2;
         if (lv < e.min) lv = e.min;   // PEOPLE_LOD_304: a crowd that never takes the full figure (minLv 1)
+        if (lv > e.max) lv = e.max;   // DRESS_501 (יוני: ״יש להם קוד לבוש״): קהל קטן של כהנים קרוב לעין - תמיד בבגדי כהונה, לא בדמות הפשוטה
         if (lv !== e.lv || e.near.visible !== (lv === 0) || e.mid.visible !== (lv === 1)) { e.lv = lv; e.near.visible = lv === 0; e.mid.visible = lv === 1; e.far.visible = lv === 2; }
         if (e.tef && lv === 0) e.tef.visible = tefOK();   // TEFILLIN_A2
         if (e.close && lv === 0) e.close.update(cam, f);   // FACE_E: the nearest figures' full face

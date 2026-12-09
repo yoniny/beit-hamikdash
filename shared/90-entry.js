@@ -3052,7 +3052,11 @@
       return true;
     };
     const place = () => {
-      try { if (placeTop()) return; el.style.top = "auto"; } catch (_) {}
+      // BAR_FOOT_501 (יוני, 9.12.2026: ״באופן חריג! תעביר את פס ההדגמות במוכני לתחתית המסך כי הוא מסתיר את המוכני עצמו״): הדגמה שמסומנת
+      // barFoot (המוכני - 40-altar.js) - הפס למטה, כמו בחלון צר; כל השאר - בסרגל העליון
+      const foot = live().some((d) => d && d.barFoot);
+      if (foot) { if (docked) dock(false); compact(false); rowAt(""); el.style.top = "auto"; }
+      else try { if (placeTop()) return; el.style.top = "auto"; } catch (_) {}
       try {
         const c = document.getElementById("tm-compass"), n = document.getElementById("tm-nav");
         let top = window.innerHeight - 102, left = 12;
@@ -3330,10 +3334,22 @@
         for (let i = 0; i < dur * 2.5; i++) noise(a, t + i * 0.4, 0.05, 0.6 * k, "bandpass", 900, 6, 0.004, 0.04);
       }
     };
+    // AUDIO_IDLE_501 (יוני, 9.12.2026: ״כשהתוסף פתוח המחשב לא עובר למצב שינה ואפי' לא נכבה המסך, למה?״): מנוע הקולות נשאר פעיל (״running״)
+    // מן הקול הראשון ועד סגירת התוסף - Windows יכול לראות בזה ניגון. עכשיו הוא מושהה (suspend) שתי שניות אחרי שאין קול, וכשהבית מוסתר;
+    // הקול הבא מחזיר אותו (A: resume). הזמן - בשעון האמיתי (Date), לא בשעון ההדגמה
+    let busyUntil = 0;
+    setInterval(() => {
+      try {
+        if (!ac || ac.state !== "running") return;
+        const loud = Array.from(loops).some((L) => L.level > 0.02);
+        if ((!loud && Date.now() > busyUntil) || window.__tmHouseVisible === false) ac.suspend();
+      } catch (_) {}
+    }, 2000);
     ctx.shared.sfx = (name, o) => {
       o = o || {};
       const fn = make[name], a = fn ? A() : null;
       if (!a) return;
+      busyUntil = Math.max(busyUntil, Date.now() + ((+o.at || 0) + Math.max(3, +o.dur || 0) + 2) * 1000);
       try { fn(a, a.currentTime + Math.max(0, +o.at || 0) + 0.02, (LEVEL[name] || 0.05) * (o.gain == null ? 1 : +o.gain), o); } catch (_) {}
     };
     ctx.shared.sfxLoop = (name) => {
