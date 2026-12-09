@@ -1090,7 +1090,20 @@
     // כותלי הבית מעל התאים גלויים, באורך הבית (x -71.5..1.5); חלונות העלייה (״וחלונות העלייה של היכל״, שם) - בכותלי הבית, בשתי שורות
     // (70, 95), כנגד חלונות ההיכל (מקומם - בחירת מודל); הגג, פס הזהב, המעקה וכלה עורב - ברוחב הזה
     const HN_X0 = -71.5, HN_L = 1.5 - HN_X0, HN_C = (HN_X0 + 1.5) / 2, AW_Y = [70, 95];   // the house over the cells: x -71.5..1.5; the aliyah's windows' centres
-    const AD = { x0: -29.25, x1: -26.25, y0: 67, y1: 75, x: -27.75 };   // HOUSE_NARROW_501: the aliyah's door in the house's south wall (between the windows at x -31.5 and -24)   // HEI_WINDOWS_488: the windows over the cells' roofs (west to east; their openings 3 x 2.5 - as the upper storey's)
+    // ALIYAH_DOOR_501 (יוני, 10.12.2026, שאלה 66: ״מתג״): THE ALIYAH'S DOOR IN TWO READINGS, in the house's south wall (3 x 8, 67..75):
+    //   yachin  - Yachin (Middot 4:3, 24; 819:526): ״והגשר הזה עולה בשפוע עד פתח העלייה של ההיכל, והפתח הזה היה סמוך לקרן דרומית מזרחית של
+    //             ההיכל מבחוץ״ - by the house's south-east corner (x -4), the steps rising along all the south roofs to it;
+    //   shemaya - R. Shemaya (Middot 4:5; 645:142): ״היכל מעל גגות התאים עד שהוא מגיע בבין קדש הקדשים ובין ההיכל ושם פתח לעליות״ - by
+    //             the line between the heichal and the Holy of Holies (x -45); the Meiri there (6033:68): ״ומהלך קצת בדרום״.
+    // Both doorways are cut in the wall; the one not chosen is filled. Each its steps (from the south-west corner, x -74, y 52, to its
+    // door's west side, 67), its bridge in to the door, its dark plate and the cedar posts inside. Until now one door at x -27.75 (no source)
+    // (the aliyah's room ends at x -4.5, the house's east wall, and the aliyah's window at x -9 ends at -7.5: the Yachin door at -7..-4,
+    // the nearest to the corner it can be; its cedar posts west of it, pc. Distances - model choices)
+    // (the R. Shemaya door: its west side on the line x -45 - on the line itself stand the pispasin's heads and the aliyah's parochot, and
+    // its posts east of it; model choices)
+    const ADS = { yachin: { x0: -7, x1: -4, x: -5.5, pc: -9.5 }, shemaya: { x0: -45, x1: -42, x: -43.5, pc: -39.5 } };
+    for (const k in ADS) Object.assign(ADS[k], { y0: 67, y1: 75, xe: ADS[k].x0 });
+    const ADK = { mode: "yachin", parts: {} };   // HEI_WINDOWS_488: the windows over the cells' roofs (west to east; their openings 3 x 2.5 - as the upper storey's)
     // the common walls: the mesibah's (in the south: בית הורדת המים) outer wall, 30..35, from the house's floor (22) to the cells' roof,
     // and the walk's outer wall over it (64..72); the north ones go with the mesibah's pill
     for (const s of [-1, 1]) {
@@ -1102,15 +1115,18 @@
       // four amot open where the windows are (the splayed reveals and their dark backs, below), the inner two whole
       // HOUSE_NARROW_501: in the south wall the aliyah's door (AD, 3 x 8, 67..75 - "שפתחה של עלייה פתוח לדרום", 4:5) goes through both
       // layers: a piece that meets it is built round it (until 5.0.0 the door was drawn on the outer mass, at |z| 35)
-      const wb = (w, h, d, x, y, z) => {
+      const cutAround = (w, h, d, x, y, z, R) => {   // ALIYAH_DOOR_501: round each doorway in R
         const x0 = x - w / 2, x1 = x + w / 2, y1 = y + h;
-        if (s < 0 || x1 <= AD.x0 || x0 >= AD.x1 || y1 <= AD.y0 || y >= AD.y1) { wallBox(w, h, d, x, y, z, s); return; }
-        if (AD.x0 > x0) wallBox(AD.x0 - x0, h, d, (x0 + AD.x0) / 2, y, z, s);
-        if (x1 > AD.x1) wallBox(x1 - AD.x1, h, d, (AD.x1 + x1) / 2, y, z, s);
-        const a0 = Math.max(x0, AD.x0), a1 = Math.min(x1, AD.x1);
-        if (AD.y0 > y) wallBox(a1 - a0, AD.y0 - y, d, (a0 + a1) / 2, y, z, s);
-        if (y1 > AD.y1) wallBox(a1 - a0, y1 - AD.y1, d, (a0 + a1) / 2, AD.y1, z, s);
+        const r = R.find((q) => !(x1 <= q.x0 || x0 >= q.x1 || y1 <= q.y0 || y >= q.y1));
+        if (!r) { if (w > 1e-6 && h > 1e-6) wallBox(w, h, d, x, y, z, s); return; }
+        const rest = R.filter((q) => q !== r);
+        if (r.x0 > x0) cutAround(r.x0 - x0, h, d, (x0 + r.x0) / 2, y, z, rest);
+        if (x1 > r.x1) cutAround(x1 - r.x1, h, d, (r.x1 + x1) / 2, y, z, rest);
+        const a0 = Math.max(x0, r.x0), a1 = Math.min(x1, r.x1);
+        if (r.y0 > y) cutAround(a1 - a0, r.y0 - y, d, (a0 + a1) / 2, y, z, rest);
+        if (y1 > r.y1) cutAround(a1 - a0, y1 - r.y1, d, (a0 + a1) / 2, r.y1, z, rest);
       };
+      const wb = (w, h, d, x, y, z) => cutAround(w, h, d, x, y, z, s < 0 ? [] : [ADS.yachin, ADS.shemaya]);
       wb(HN_L, 55, 2, HN_C, 52, s * 11);
       // its outer four amot: whole, and open at the windows' bands - the house's (HW_Y0..HW_Y1) and the aliyah's two (AW_Y, 2.5 high)
       { const bands = [[HW_Y0, HW_Y1, HW_X]]; for (const y of AW_Y) bands.push([y - 1.25, y + 1.25, HW_X]);
@@ -1146,7 +1162,7 @@
       cut.push(H2.box(cellsG, 72, 0.3, 14, pathMat, -40.5, 51.75, 23));
       // HEI_WINDOWS_488: from the roofs (52) up to the aliyah's door (67) - steps along the south walk, from its west end eastward to the door
       // (the Yachin, 4:24: "שוב מתחלת גשר משתפע ממערב למזרח, ממעל לגגי תאים הדרומיים... והגשר הזה עולה בשפוע עד פתח העלייה"); thirty of half an amah
-      { const sg = new Group(); cellsG.add(sg); H2.stairs(sg, { width: 3, totalRise: 15, steps: 30, dir: "E", x: -74, y: 52, z: 28.5, tread: 42 / 30 }); sg.traverse((m) => { if (m.isMesh) cut.push(m); }); }               // the south walk's floor, to the aliyah's door (1.9.0: into the cutaway itself)
+      // (ALIYAH_DOOR_501: the steps are built with the door, one flight a reading - below)               // the south walk's floor, to the aliyah's door (1.9.0: into the cutaway itself)
       ctx2.labels.push({ text: "על גגות התאים — למערב ולדרום, עד פתח העלייה", x: -74.5, y: 57, z: 0, size: 1.2 });
       // the mesibah's outer wall is its own list and pill (ctx2.mesibahCut) so the passage can be seen from the north
       ctx2.mesibahCut = ctx2.mesibahCut || [];
@@ -1214,9 +1230,12 @@
       const R1 = 52.6, R2 = 53.5;   // HEI_WINDOWS_488 (64.6, 65.5); the south steps up to the door (67)
       const WAYS_M = [
         { grp: rbG, pts: [[-6.5, 23.6, -28.5], [-80, 23.6, -28.5]] },                                                   // in his cell, westward
-        { grp: rbG, pts: [[-80, R1, -28.5], [-80, R1, 28.5], [-74, R1, 28.5], [-32, R1 + 15, 28.5], [AD.x, 67.6, 28.5], [AD.x, 67.6, 16.6]] },   // HOUSE_NARROW_501: over the bridge to the door                     // on the roofs
-        { grp: stG, pts: [[-5.5, 24, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5], [-32, R2 + 15, 28.5], [AD.x, 68.2, 28.5], [AD.x, 68.2, 16.6]] }
       ];
+      for (const k in ADS) {   // ALIYAH_DOOR_501: on the roofs, up the steps and over the bridge to the door of the reading
+        const A = ADS[k];
+        WAYS_M.push({ grp: rbG, door: k, pts: [[-80, R1, -28.5], [-80, R1, 28.5], [-74, R1, 28.5], [A.xe, R1 + 15, 28.5], [A.x, 67.6, 28.5], [A.x, 67.6, 16.6]] },
+          { grp: stG, door: k, pts: [[-5.5, 24, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5], [A.xe, R2 + 15, 28.5], [A.x, 68.2, 28.5], [A.x, 68.2, 16.6]] });
+      }
       const chevM = new MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false });
       const chevG = new ConeGeometry(0.5, 1.3, 3);
       const SPACING = 5, SPEED = 5;   // amot between chevrons; amot a second
@@ -1245,6 +1264,8 @@
         const off = ((performance.now() - t0m) / 1000) * SPEED;
         for (const W of WAYS_M) {
           if (!W.grp.visible) continue;
+          W.inst.visible = !W.door || W.door === ADK.mode;   // ALIYAH_DOOR_501
+          if (!W.inst.visible) continue;
           for (let i = 0; i < W.n; i++) {
             const s2 = (i * (W.len / W.n) + off) % W.len;
             let sg = W.seg[0];
@@ -1497,17 +1518,30 @@
       ctx2.__pispMid = instMesh(g, pg, M2.cedar, [-4, -2, 0, 2, 4].map((z) => m4(-45, 67.6, z)), false);
       // the storey's door to the south (4:5) and the two cedar posts by it, by which one climbs to its roof
       // HOUSE_NARROW_501: the door through the house's south wall (AD; the dark plate in it, a little in), the cedar posts before it, and
-      // from the top of the south steps (x -32, 67) a bridge east along them and in to the door ("גשר... עולה בשפוע עד פתח העלייה",
+      // from the top of the south steps (ALIYAH_DOOR_501: at the door's west side, 67) a bridge east along them and in to the door ("גשר... עולה בשפוע עד פתח העלייה",
       // Yachin 4:24) - its form and thickness, model choices. (Until 5.0.0 the door was a plate on the outer mass's face, z 35.1)
       // HOUSE_NARROW_501: the two cedar posts INSIDE the aliyah by its door, joined by rungs, up to its roof - Yachin (Middot 4:5, 44;
       // 819:564): ״בעליה סמוך לפתח מבפנים היו כלונסאות של ארז, שמחוברות בשליבות״; R. Shemaya (645:142): ״ובפתחה של עלייה בפנים... היו
       // שני כלונסות זקופות למעלה כלפי גג הבית ובין הכלונסות שליבות שבהן עולין לגגה של עלייה״ (until 5.0.0 outside the door, without
       // rungs). Their distance, thickness and the rungs' spacing - model choices
-      cut.push(H2.box(g, 3, 8, 0.3, dk, AD.x, 67, 12.2));   // (with the south wall in the cutaway - until now it stayed in the air there)
-      { const PZ = 9.2;
-        H2.box(g, 0.5, 40, 0.5, M2.cedar, AD.x - 2.5, 67, PZ); H2.box(g, 0.5, 40, 0.5, M2.cedar, AD.x + 2.5, 67, PZ);
-        for (let y = 68; y < 107; y += 1.2) H2.box(g, 4.5, 0.18, 0.22, M2.cedar, AD.x, y, PZ); }
-      cut.push(H2.box(g, AD.x1 + 0.4 - (-32), 1, 3, M2.marble, (AD.x1 + 0.4 - 32) / 2, 66, 28.5), H2.box(g, AD.x1 - AD.x0 + 0.8, 1, 11, M2.marble, AD.x, 66, 21.5));
+      // ALIYAH_DOOR_501: all this once for each reading of the door's place (ADS), shown by the switch aliyahDoorPlace; the other's
+      // doorway filled (plug). The steps from the south-west corner (x -74, y 52) to the door's west side, a rise of 15 in 30 steps
+      for (const k in ADS) {
+        const A = ADS[k], dg = new Group(), sg = new Group(), plug = new Group();
+        g.add(dg); cellsG.add(sg); cellsG.add(plug);
+        cut.push(H2.box(dg, 3, 8, 0.3, dk, A.x, 67, 12.2));   // (with the south wall in the cutaway - until now it stayed in the air there)
+        { const PZ = 9.2;
+          H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc - 2.5, 67, PZ); H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc + 2.5, 67, PZ);
+          for (let y = 68; y < 107; y += 1.2) H2.box(dg, 4.5, 0.18, 0.22, M2.cedar, A.pc, y, PZ); }
+        H2.stairs(sg, { width: 3, totalRise: 15, steps: 30, dir: "E", x: -74, y: 52, z: 28.5, tread: (A.xe + 74) / 30 });
+        H2.box(sg, A.x1 + 0.4 - A.xe, 1, 3, M2.marble, (A.x1 + 0.4 + A.xe) / 2, 66, 28.5);
+        H2.box(sg, A.x1 - A.x0 + 0.8, 1, 11, M2.marble, A.x, 66, 21.5);
+        sg.traverse((m) => { if (m.isMesh) cut.push(m); });
+        cut.push(H2.box(plug, A.x1 - A.x0, A.y1 - A.y0, 6, M2.marble, A.x, A.y0, 13));
+        ADK.parts[k] = { dg, sg, plug };
+      }
+      ctx2.layers.aliyahDoorY = ADK.parts.yachin.dg;
+      ctx2.layers.aliyahDoorS = ADK.parts.shemaya.dg;
       // 1.9.1 (the user: "פתח העלייה לא ברור — שים צבע צף"): the doorway glows for 15 s (the feature aliyahDoor) - an amber plate in it
       // and a frame round it, drawn over the wall
       {
@@ -1515,11 +1549,11 @@
         grp.visible = false;
         const pm = new MeshBasicMaterial({ color: 0xffb21a, transparent: true, opacity: 0.5, depthWrite: false });
         const plate = new Mesh(new BoxGeometry(3, 8, 0.1), pm);
-        plate.position.set(AD.x, 71, 16.35);
+        plate.position.set(0, 71, 16.35);   // ALIYAH_DOOR_501: the group goes to the door of the reading (grp.position.x)
         plate.userData.noPick = true;
         grp.add(plate);
         const fm = new MeshBasicMaterial({ color: 0xff9a00 });
-        for (const [w, h, x, y] of [[4, 0.45, AD.x, 75.25], [4, 0.45, AD.x, 66.75], [0.45, 8.9, AD.x - 1.8, 71], [0.45, 8.9, AD.x + 1.8, 71]]) {
+        for (const [w, h, x, y] of [[4, 0.45, 0, 75.25], [4, 0.45, 0, 66.75], [0.45, 8.9, -1.8, 71], [0.45, 8.9, 1.8, 71]]) {
           const b2 = new Mesh(new BoxGeometry(w, h, 0.22), fm);
           b2.position.set(x, y, 16.45);
           b2.userData.noPick = true;
@@ -1527,6 +1561,15 @@
         }
         g.add(grp);
         ctx2.layers.aliyahDoor = grp;
+        // ALIYAH_DOOR_501: the switch of the door's place (the card's row "פתח העלייה — מקומו")
+        const setDoor = (m) => {
+          if (!ADS[m]) return;
+          ADK.mode = m;
+          for (const k in ADK.parts) { const P = ADK.parts[k], on = k === m; P.dg.visible = on; P.sg.visible = on; P.plug.visible = !on; }
+          grp.position.x = ADS[m].x;
+        };
+        ctx2.shared.aliyahDoorPlace = { get mode() { return ADK.mode; }, set: setDoor, at: (m) => ADS[m || ADK.mode] };
+        setDoor(ADK.mode);
         ctx2.shared.features = ctx2.shared.features || {};
         ctx2.shared.features.aliyahDoor = { key: "aliyahDoor", isOn: () => grp.visible, on: () => { grp.visible = true; }, off: () => { grp.visible = false; } };
       }
@@ -1570,7 +1613,9 @@
         { text: "העלייה — ארבעים אמה", x: -35, y: 90, z: 0, size: 2 },
         { text: "לולין לבית קודש הקדשים", x: -55.5, y: 69, z: 0, size: 1.1 },
         { text: "ראשי פספסין — בין הקודש לקודש הקדשים", x: -45, y: 69.6, z: -9, size: 1 },
-        { text: "פתח העלייה — פתוח לדרום, ושני כלונסות של ארז", x: -27.75, y: 77, z: 18.5, size: 1.2 }
+        // ALIYAH_DOOR_501: over the door of each reading, with its group
+        { text: "פתח העלייה — פתוח לדרום, ושני כלונסות של ארז", x: ADS.yachin.x, y: 77, z: 18.5, size: 1.2, layer: "aliyahDoorY" },
+        { text: "פתח העלייה — פתוח לדרום, ושני כלונסות של ארז", x: ADS.shemaya.x, y: 77, z: 18.5, size: 1.2, layer: "aliyahDoorS" }
       );
     }
     await tm_yield();   // LOAD_SLICE_R10
@@ -2127,41 +2172,39 @@
     {
       const Y0 = 22, ys = (x) => Y0 + ((-4.5 - x) / 72) * 30 + 3.4;   // the eye over the step at x (HEI_WINDOWS_488: a rise of 30, 42 until now)
       const RW = 55.1;                                                  // the eye on the roofs (the walk's floor 51.9; 67.1 until now)
-      const yS = (x) => RW + Math.min(15, Math.max(0, (x + 74) / 42 * 15));   // HEI_WINDOWS_488: on the south steps up to the door
-      const ROOF = [
-        [17.0, [-79.5, RW, 26.5], [-79.5, RW - 0.6, 45]],
-        [18.0, [-78.0, RW, 28.5], [-50, yS(-50) - 0.6, 28.5]],
-        [20.6, [-60.0, yS(-60), 28.5], [-36, yS(-36) - 0.4, 28.5]],
-        [23.5, [-34.0, yS(-34), 28.5], [-20, yS(-34) - 0.1, 28.5]],
-        // DOOR_OUT_470 (the scan of 1.12.2026: the walk ended with the eye INSIDE the walk's outer wall, 3.5 amot from the back of the
-        // doorway's dark plate - a black field filling the picture - and the doorway's floating colour went out at once): the doorway is
-        // drawn in the house's outer face (z 35, 67..75), beyond the walk's outer wall (z 30..35, 64..72) and under the mass over the walk
-        // (72..107), so from the walk itself it is not seen. He walks on to its place (x -30) and stops; then the eye goes out round its
-        // west side to its own view from the south (the place "פתח העלייה ופנים העלייה"): the doorway whole, with its frame and its two
-        // cedar posts (DOOR_OUT, the look on the doorway). The floating colour stays its 15 seconds after the end (stopM)
-        [25.0, [AD.x, yS(-32), 27.0], [AD.x, yS(-32) - 0.6, 10]],   // HOUSE_NARROW_501: on the bridge, turning to the door (in the house's wall, z 16)
-        [27.0, [AD.x, yS(-32), 21.0], [AD.x, yS(-32) - 0.8, 10]]
-      ];
-      const DOOR_OUT = [
-        [29.0, [AD.x - 8, 73.0, 30.0], [AD.x, 71.0, 16.1]],
-        [31.5, [AD.x, 76.5, 45.0], [AD.x, 71.0, 16.1]]
-      ];
-      const MW = {
+      // ALIYAH_DOOR_501: the roofs' walk, the steps and the bridge, to the door of the reading (A); about 8 amot a second on the steps
+      const roofOf = (A) => {
+        const run = A.xe + 74, yS = (x) => RW + Math.min(15, Math.max(0, (x + 74) / run * 15));
+        const xm = (-74 + A.xe) / 2, xt = A.xe - 2, t1 = 18 + (xm + 78) / 8, t2 = 18 + (xt + 78) / 8, yT = yS(A.xe);
+        return {
+          roof: [
+            [17.0, [-79.5, RW, 26.5], [-79.5, RW - 0.6, 45]],
+            [18.0, [-78.0, RW, 28.5], [xm, yS(xm) - 0.6, 28.5]],
+            [t1, [xm, yS(xm), 28.5], [xt, yS(xt) - 0.4, 28.5]],
+            [t2, [xt, yS(xt), 28.5], [xt + 14, yT - 0.1, 28.5]],
+            [t2 + 1.5, [A.x, yT, 27.0], [A.x, yT - 0.6, 10]],   // on the bridge, turning to the door (in the house's wall, z 16)
+            [t2 + 3.5, [A.x, yT, 21.0], [A.x, yT - 0.8, 10]]
+          ],
+          out: [[t2 + 5.5, [A.x - 8, 73.0, 30.0], [A.x, 71.0, 16.1]], [t2 + 8.0, [A.x, 76.5, 45.0], [A.x, 71.0, 16.1]]]
+        };
+      };
+      const MWof = (A) => { const R = roofOf(A); return {
+        out: R.out,
         stairs: [
           [0.0, [-6.0, ys(-6.0), -28.5], [-20, ys(-20) + 0.6, -28.5]],
           [1.5, [-8.0, ys(-8.0), -28.5], [-22, ys(-22) + 0.6, -28.5]],
           [10.5, [-74.5, ys(-74.5), -28.5], [-90, ys(-74.5) + 1.5, -28.5]],
           [11.8, [-79.0, RW, -27.0], [-79.5, RW - 0.6, 0]],
           [13.2, [-79.4, RW, -17.0], [-79.5, RW - 0.6, 6]]
-        ].concat(ROOF),
+        ].concat(R.roof),
         rambam: [
           [0.0, [-6.5, Y0 + 3.2, -28.5], [-30, Y0 + 3.5, -28.5]],
           [9.0, [-77.5, Y0 + 3.2, -28.5], [-95, Y0 + 3.5, -28.5]],
           [10.2, [-79.5, Y0 + 4.0, -28.5], [-79.5, 50, -26.5]],
           [12.2, [-80.0, RW + 0.4, -28.0], [-79.5, RW - 0.6, 0]],
           [13.6, [-79.6, RW, -18.0], [-79.5, RW - 0.6, 6]]
-        ].concat(ROOF)
-      };
+        ].concat(R.roof)
+      }; };
       const C0 = "״ומסבה היתה עולה מקרן מזרחית צפונית לקרן צפונית מערבית, שבה היו עולים לגגות התאים״ (מידות ד, ה)";
       const C1 = "״היה עולה במסבה ופניו למערב. הלך על כל פני הצפון, עד שהוא מגיע למערב״";
       const C2 = "״הגיע למערב, והפך פניו לדרום. הלך כל פני מערב עד שהוא מגיע לדרום״";
@@ -2189,7 +2232,7 @@
         if (F2 && AO && typeof AO.cancel === "function") AO.cancel(F2.key);   // DOOR_OUT_470: a timer from before - not in the middle of this walk
         if (F2) F2.on();
         mOn = true;
-        const keys = rb ? MW.rambam : MW.stairs;
+        const MW = MWof(ADS[ADK.mode]), DOOR_OUT = MW.out, keys = rb ? MW.rambam : MW.stairs;   // ALIYAH_DOOR_501
         let done = false;
         // WALKER_KOHEN_501 (יוני: ״הליכה במסיבה תעשה כמו מצב הליכה (כהן)״): a priest walks before the eye, as in the walk mode; at the
         // door (the walk's last key) he goes in - not shown - and the eye goes out to the door's view

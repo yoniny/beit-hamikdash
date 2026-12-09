@@ -2331,8 +2331,10 @@
         // KIDD_HELP_T_441 (the user 25.11.2026: "קידוש - ר' יוסי לא רואים כהן מסייע"): in Rabbi Yose b. R. Yehuda's reading the first one too -
         // his hands one on the other over his feet, one foot on the other - is held by a fellow ("וחבירו מסייעו", Zevachim 19b): b1, at his side
         // away from the laver, his face to him, his hands on his side and back (as at the twelve). Where he comes from - model choice
-        const side = [W8.p[0] - Math.cos(W8.yaw) * 0.55 - Math.sin(W8.yaw) * 0.45, W8.p[1] + Math.sin(W8.yaw) * 0.55 - Math.cos(W8.yaw) * 0.45];
-        a.go("b1", side, 9.0, 15.2, { yaw: faceTo(side, W8.p) });
+        // KIDD_HELP_501 (יוני, 10.12.2026: ״הכהן המסייע עומד הפוך... הוא עומד לכיוון המצלמה״): at his right, level with his waist, his face
+        // and his bow straight to him (across his facing), his hands on his bowed back
+        const side = [W8.p[0] - Math.cos(W8.yaw) * 0.7 + Math.sin(W8.yaw) * 0.15, W8.p[1] + Math.sin(W8.yaw) * 0.7 + Math.cos(W8.yaw) * 0.15];
+        a.go("b1", side, 9.0, 15.2, { yaw: W8.yaw + Math.PI / 2 });
         a.pose("b1", "support", 15.8, 19.6);
         a.tag("t", "מסובב את הגלגל ומעלה את הכיור; ואחר כך מקדש — ״מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״, ״וחבירו מסייעו״", 9.6, 19.6);
         a.tag("b1", "״וחבירו מסייעו״ — לרבי יוסי ברבי יהודה", 15.8, 19.6);
@@ -2355,8 +2357,11 @@
         // decision 120 b, via the coordinator: "חבר אחד בלבד, אצל הכהן שבדד העליון. שאר האחד עשר מקדשים בלי חבר מצויר") - until now a
         // fellow for each of the twelve. Who he is and where he stands - model choices
         {
-          const q = KID.flatSpot(0), side = [q.p[0] - Math.cos(q.yaw) * 0.55 - Math.sin(q.yaw) * 0.45, q.p[1] + Math.sin(q.yaw) * 0.55 - Math.cos(q.yaw) * 0.45];   // KIDD_HELP_T_441: a little behind him, not between him and the eye
-          a.go("b1", side, 0.4, 7.6, { yaw: faceTo(side, q.p) });   // KIDD_HELP_T_441: his face to the one he holds
+          // KIDD_HELP_501 (יוני, 10.12.2026: ״הכהן המסייע עומד הפוך במקום שפניו והכיפוף יהיו לכיון הכהן הוא עומד לכיוון המצלמה״): until now
+          // at his right and a little behind, his face to the feet of the one he held - from the eye he stood beyond him, his face to it.
+          // Now at his right, level with his waist, his face and his bow straight to him (across his facing), his hands on his bowed back
+          const q = KID.flatSpot(0), side = [q.p[0] - Math.cos(q.yaw) * 0.7 + Math.sin(q.yaw) * 0.15, q.p[1] + Math.sin(q.yaw) * 0.7 + Math.cos(q.yaw) * 0.15];
+          a.go("b1", side, 0.4, 7.6, { yaw: q.yaw + Math.PI / 2 });
           a.pose("b1", "support", 8.4, 15.4);
         }
         a.tag("b1", "״וחבירו מסייעו״ — לרבי יוסי ברבי יהודה", 8.6, 15.4);

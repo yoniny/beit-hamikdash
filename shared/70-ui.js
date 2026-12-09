@@ -3625,13 +3625,17 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         for (const d of list) {
           let it = null;
           if (d.place) {
-            for (const [, its] of PLACES) { const o = its.find((x) => x && x.t === d.place); if (o) { it = Object.assign({}, o, { t: d.t }); break; } }
+            // DEMOS_ONLY_501 (יוני, 10.12.2026: ״תוציא הדגמות מהנושאים״): a demonstration stands in "הדגמות" only - its item in its subject
+            // keeps no button of its own (noButton: its slide in the presentation and its place for the other buttons stay); d.keepSubject -
+            // a place that is not only a demonstration (the lamps of the Simchat Beit HaShoeva) stays in its subject too
+            for (const [, its] of PLACES) { const o = its.find((x) => x && x.t === d.place); if (o) { it = Object.assign({}, o, { t: d.t }); if (!d.keepSubject) o.noButton = true; break; } }
           } else {
             it = { t: d.t };
             // DEMO_CARD_S1 (scan 1, finding 10; the user's decision): a pill's demonstration opens the card of its own place (d.card) - its
             // text and its sources, as the demonstrations started by a place do; the action stays the pill's (its own flight, not the place's)
             let src = null;
             if (d.card) for (const [, its] of PLACES) { const o = its.find((x) => x && x.t === d.card); if (o) { src = o; break; } }
+            if (src && !d.keepSubject && /הדגמ/.test(d.card)) src.noButton = true;   // DEMOS_ONLY_501: a card that is itself the demonstration's place
             if (src) { for (const k of ["info", "refs", "key", "more"]) if (src[k] != null) it[k] = src[k]; }
             else Object.defineProperty(it, "info", { get: () => { const b = pillOf(d.pill); return (b && b.title) || ""; }, enumerable: true });
             if (!src && Array.isArray(d.refs)) it.refs = d.refs;   // WIT_REFS_S2: a pill's demonstration with no place of its own - its own sources (d.refs)
