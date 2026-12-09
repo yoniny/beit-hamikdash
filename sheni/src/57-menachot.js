@@ -27,7 +27,7 @@
   async function buildMenachot(ctx2) {
     const SH = ctx2.shared;
     if (!ctx2.root || !SH.priestKit || typeof tm_figKit !== "function") return;
-    const MN = { run: false, saved: null };
+    const MN = { run: false, saved: null, kem: "rambam", off: 0, segB: 0 };
     const G = new Group();
     G.name = "menachotDemo";
     G.visible = false;
@@ -47,6 +47,12 @@
     const doughM = std(0xe9dcbc, { roughness: 0.9 }), frankM = std(0xf7f4ea, { roughness: 0.5 }), coalM = std(0xff6a1a, { emissive: 0xff4a10, emissiveIntensity: 0.9 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
     const _p = new Vector3(), _q = new Vector3(), _w = new Vector3();
+    // the hand turned so that its fingers go along F and its palm looks toward N, in the figure's own frame (as 57-chatat.js handQl)
+    const handQl = (sd, F2, N) => {
+      const Fh = new Vector3(0, -1, 0), Nh = new Vector3(-sd * Math.sin(0.95), 0, -Math.cos(0.95)), Bh = new Vector3().crossVectors(Fh, Nh);
+      const Fn = F2.clone().normalize(), Nt = N.clone().addScaledVector(Fn, -N.dot(Fn)).normalize(), Bt = new Vector3().crossVectors(Fn, Nt);
+      return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
+    };
     // ---- the altar's measures now (as 57-chatat.js AL): its place (z), the Mishnah's or R. Yose's first
     const AL = () => {
       const P = SH.altarPlace, D = P && P.dz && P.dz[P.current] != null ? P.dz[P.current] : 12.5;
@@ -68,17 +74,25 @@
       D.table = new Group(); G.add(D.table);
       { const top = mk(new BoxGeometry(2.6, 0.08, 1.05), woodM, D.table); top.position.y = 1.21;
         for (const [x, z] of [[-1.2, -0.42], [1.2, -0.42], [-1.2, 0.42], [1.2, 0.42]]) { const l = mk(new BoxGeometry(0.08, 1.2, 0.08), woodM, D.table); l.position.set(x, 0.6, z); } }
+      // the brazier under the pans (18:39: ״למה הוא נראה כמו פנס?״ - until then a tall drum with a glowing top): a wide, low copper basin
+      // on three legs, its coals within - black, some of them glowing
       D.brazier = new Group(); G.add(D.brazier);
-      { const b = mk(new CylinderGeometry(0.42, 0.36, 0.95, 20, 1, true), copperM, D.brazier); b.position.y = 0.475; b.material.side = DoubleSide;
-        const c = mk(new CylinderGeometry(0.38, 0.38, 0.06, 18), coalM, D.brazier); c.position.y = 0.86; }
+      { const bm = copperM.clone(); bm.side = DoubleSide;
+        const b = mk(lathe([[0, 0], [0.22, 0], [0.4, 0.12], [0.46, 0.24], [0.48, 0.25], [0.45, 0.25], [0.38, 0.13], [0.21, 0.02], [0, 0.02]], 28), bm, D.brazier); b.position.y = 0.62;
+        for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3 + 0.4, l = mk(new CylinderGeometry(0.03, 0.035, 0.66, 8), copperM, D.brazier); l.position.set(Math.cos(a) * 0.3, 0.33, Math.sin(a) * 0.3); l.rotation.set(Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18); }
+        const coalBlk = std(0x1c1714, { roughness: 0.95 });
+        for (let k = 0; k < 34; k++) { const a = k * 2.39996, r = 0.34 * Math.sqrt((k + 0.5) / 34), q = mk(new DodecahedronGeometry(0.045 + (k % 3) * 0.01, 0), k % 3 === 0 ? coalM : coalBlk, D.brazier); q.position.set(Math.cos(a) * r, 0.72 + (k % 4) * 0.012, Math.sin(a) * r); q.rotation.set(k, k * 0.7, 0); q.castShadow = false; } }
       // מחבת: flat, without a rim; מרחשת: deep, with a rim ("יש לה שפה")
-      D.machavat = mk(lathe([[0, 0], [0.36, 0], [0.37, 0.025], [0, 0.025]]), ironM, D.brazier); D.machavat.position.y = 0.97;
-      D.marcheshet = mk(lathe([[0, 0], [0.3, 0], [0.34, 0.16], [0.355, 0.16], [0.31, 0.015], [0, 0.015]]), ironM, D.brazier); D.marcheshet.material = ironM.clone(); D.marcheshet.material.side = DoubleSide; D.marcheshet.position.y = 0.97;
+      D.machavat = mk(lathe([[0, 0], [0.36, 0], [0.37, 0.025], [0, 0.025]]), ironM, D.brazier); D.machavat.position.y = 0.87;
+      D.marcheshet = mk(lathe([[0, 0], [0.3, 0], [0.34, 0.16], [0.355, 0.16], [0.31, 0.015], [0, 0.015]]), ironM, D.brazier); D.marcheshet.material = ironM.clone(); D.marcheshet.material.side = DoubleSide; D.marcheshet.position.y = 0.87;
       // the oven: "ותנור של מקדש של מתכת היה" - a metal drum, open above, the fire within
+      // (18:39) an oven's own form: wide below and narrowing up, open above, a small door for the fire at its foot; of metal (12:23), dark
       D.oven = new Group(); G.add(D.oven);
-      { const o = mk(new CylinderGeometry(0.4, 0.46, 1.15, 22, 1, true), copperM.clone(), D.oven); o.material.side = DoubleSide; o.position.y = 0.575;
-        const r = mk(new TorusGeometry(0.4, 0.03, 8, 22), copperM, D.oven); r.rotation.x = Math.PI / 2; r.position.y = 1.15;
-        const c = mk(new CylinderGeometry(0.36, 0.36, 0.06, 18), coalM, D.oven); c.position.y = 0.12; }
+      { const om = std(0x5b4636, { metalness: 0.55, roughness: 0.55 }); om.side = DoubleSide;
+        mk(lathe([[0.56, 0], [0.55, 0.3], [0.48, 0.7], [0.36, 1.02], [0.3, 1.1], [0.27, 1.1], [0.33, 1.0], [0.45, 0.7], [0.52, 0.3], [0.53, 0]], 30), om, D.oven);
+        const r = mk(new TorusGeometry(0.285, 0.025, 8, 24), om, D.oven); r.rotation.x = Math.PI / 2; r.position.y = 1.1;
+        const door = mk(new PlaneGeometry(0.24, 0.2), std(0x110b08, { roughness: 1, emissive: 0xff5a10, emissiveIntensity: 0.55 }), D.oven); door.position.set(0, 0.16, 0.565); door.rotation.x = -0.03;
+        const c = mk(new CylinderGeometry(0.46, 0.46, 0.06, 18), coalM, D.oven); c.position.y = 0.06; }
       // the owner's silver basket of flour (קלתות של כסף), the oil's jug (a log), the mixing vessel, the vessels of service (gold), the frankincense's cup
       const fillOf = (r, m) => { const f = mk(new CylinderGeometry(r, r * 0.8, 1, 24), m); f.visible = false; return f; };
       D.basket = mk(bowlG(0.24, 0.17), silverM); D.basketFill = fillOf(0.2, flourM);
@@ -299,8 +313,12 @@
               const cp = d.cup.position;
               if (t < T.aside) rest(K, RH);
               else if (t < T.kometz) reach(K, RH, _q.set(c.x + 0.1 * win(t, T.aside, T.kometz), c.y + 0.12, c.z), "rest");
-              else if (t < T.intoCup) { const g = win(t, T.kometz, T.kometz + 0.8); reach(K, RH, _q.set(c.x - 0.03, c.y + 0.14 - 0.04 * Math.sin(g * Math.PI), c.z + 0.03), g > 0.5 ? "fist" : "rest"); if (g > 0.5) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06, h.z); } }
-              else if (t < T.gather) { const g = win(t, T.intoCup, T.intoCup + 0.9); const h0 = _p.set(c.x, c.y + 0.16, c.z); reach(K, RH, _q.set(lerp(h0.x, cp.x, g), lerp(h0.y, cp.y + 0.16, g), lerp(h0.z, cp.z, g)), g < 0.9 ? "fist" : "rest"); if (g < 0.9) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06, h.z); } }
+              // KEMITZAH_501 (יוני, 9.12.2026, שאלה 6: ״א״): the hand of the handful by the reading chosen (MN.kem) - the Rambam (the default):
+              // "כדרך שקומץ כל האדם פושט אצבעותיו על פס ידו וקומץ" (13:13) - the whole hand closed round it ("grip"); Rashi and the Bartenura:
+              // "חופה שלש אצבעותיו על פס ידו וקומץ" (Menachot 11a, 131:353,355) - the three fingers from the ring finger folded on the palm
+              // ("fist"), and then "הופך גב ידו למטה כדי שלא יפול מן הקומץ כלום" (Rashi 11a, 2186:436): the palm up as it goes to the cup
+              else if (t < T.intoCup) { const g = win(t, T.kometz, T.kometz + 0.8), rs = MN.kem === "rashi", up = rs ? win(t, T.kometz + 0.9, T.kometz + 1.5) : 0; reach(K, RH, _q.set(c.x - 0.03, c.y + 0.14 - 0.04 * Math.sin(g * Math.PI) + 0.05 * up, c.z + 0.03), g > 0.5 ? (rs ? "fist" : "grip") : "rest", up > 0.05 ? handQl(RH, new Vector3(0.2, -0.15, 1), new Vector3(0, 1, 0)) : undefined); if (g > 0.5) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + 0.1 * up, h.z); } }
+              else if (t < T.gather) { const g = win(t, T.intoCup, T.intoCup + 0.9), rs = MN.kem === "rashi"; const h0 = _p.set(c.x, c.y + 0.16, c.z); reach(K, RH, _q.set(lerp(h0.x, cp.x, g), lerp(h0.y, cp.y + 0.16, g), lerp(h0.z, cp.z, g)), g < 0.9 ? (rs ? "fist" : "grip") : "rest", rs && g < 0.75 ? handQl(RH, new Vector3(0.2, -0.15, 1), new Vector3(0, 1, 0)) : undefined); if (g < 0.9) { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + (rs && g < 0.75 ? 0.1 : 0), h.z); } }
               else { const g = win(t, T.gather, T.gather + 1.2); reach(K, RH, _q.set(lerp(c.x + 0.12, cp.x, g), lerp(c.y + 0.12, cp.y + 0.14, g), lerp(c.z - 0.06, cp.z, g)), "grip"); if (g < 0.95) { d.frank[0].visible = true; d.frank[0].position.set(lerp(c.x + 0.12, cp.x, g), lerp(fy - 0.01, cp.y + 0.06, g), lerp(c.z - 0.06, cp.z, g)); } }
               if (t >= T.intoCup + 0.8) fill(d.cupFill, cp.x, cp.y + 0.01, cp.z, 0.05);
               if (t >= T.gather + 1.1) { d.cupFrank.visible = true; d.cupFrank.position.copy(cp); }
@@ -379,7 +397,7 @@
             let x, y, z;
             if (u < BK.shape + 1.2 || u >= BK.bakeEnd + 0.2) { x = mx + Math.cos(a) * r * 1.4; y = tTop + 0.02; z = mz + Math.sin(a) * r * 1.4 - 0.05; }   // on the table
             else if (pan) { const p0 = pan.getWorldPosition(_p); x = p0.x + Math.cos(a) * r; y = p0.y + 0.04; z = p0.z + Math.sin(a) * r; }
-            else { const o0 = d.oven.position, b = j * Math.PI / 5; x = o0.x + Math.cos(b) * 0.335; y = o0.y + 0.62 + (j % 2) * 0.22; z = o0.z + Math.sin(b) * 0.335; q.rotation.set(0, -b, Math.PI / 2); q.position.set(x, y, z); q.material.color.setRGB(lerp(0.91, 0.82, baked), lerp(0.86, 0.6, baked), lerp(0.74, 0.32, baked)); continue; }   // (on the oven's inner wall, round it)
+            else { const o0 = d.oven.position, b = j * Math.PI / 5; x = o0.x + Math.cos(b) * 0.33; y = o0.y + 0.5 + (j % 2) * 0.13; z = o0.z + Math.sin(b) * 0.33; q.rotation.set(0, -b, Math.PI / 2 - 0.3); q.position.set(x, y, z); q.material.color.setRGB(lerp(0.91, 0.82, baked), lerp(0.86, 0.6, baked), lerp(0.74, 0.32, baked)); continue; }   // (on the oven's inner wall, round it)
             q.position.set(x, y, z); q.rotation.set(0, 0, 0);
             q.material.color.setRGB(lerp(0.91, 0.82, baked), lerp(0.86, 0.6, baked), lerp(0.74, 0.32, baked));
           }
@@ -415,7 +433,9 @@
       [T.toKli, "״ואחר כך נותנה בכלי שרת וצק לתוכה שמן... ונותן עליה לבונתה״ (יג, ה)"],
       [T.carry, "״ומוליכה אצל כהן. והכהן מוליכה אצל המזבח ומגישה בקרן דרומית מערבית כנגד חדה של קרן ודיו״ (יג, יב)"],
       [T.down, "״שנים במערב הכבש, אחד של שיש ואחד של כסף... על של כסף כלי שרת״ (שקלים ו, ד) — הכלי על שלחן הכסף, והכלי של הקמץ בידו: ״ואין מקדישין הקמץ בכלי שעל גבי קרקע״ (יב, יג)"],
-      [T.aside, "״ומסלק את כל לבונתה לצד אחד וקומץ ממקום שנתרבה שמנה״ (יג, יב); ״כדרך שקומץ כל האדם פושט אצבעותיו על פס ידו וקומץ״ (יג, יג)"],
+      MN.kem === "rashi"
+        ? [T.aside, "רש״י והברטנורא: ״חופה שלש אצבעותיו על פס ידו וקומץ״ (מנחות יא.); ״זו קמיצה — ממנה מתחיל הקומץ מאותו אצבע שאצל הקטנה״; ״הופך גב ידו למטה כדי שלא יפול מן הקומץ כלום״ (רש״י שם); ובמחבת ובמרחשת ״מוחק בגודלו מלמעלה ובאצבעו קטנה מלמטה, וזו היא עבודה קשה שבמקדש״"]
+        : [T.aside, "״ומסלק את כל לבונתה לצד אחד וקומץ ממקום שנתרבה שמנה״ (יג, יב); ״כדרך שקומץ כל האדם פושט אצבעותיו על פס ידו וקומץ״ (יג, יג)"],
       [T.intoCup, "״ונותן הקמץ לכלי שרת ומקדשו בכלי שרת... ומלקט את כל לבונתה ונותנה על הקמץ שבכלי״ (יג, יב)"],
       [T.walk, "״ומעלהו על המזבח ומולחו. ונותנו על גבי האשים מכלי שרת״ (יג, יב)"],
       [T.rest, "״כל המנחות הקרבות לגבי המזבח נקמצות ומקטיר הקמץ כלו על גבי המזבח והשאר נאכל לכהנים״ (יב, ט)"],
@@ -458,24 +478,30 @@
       if (SH.demoHour) SH.demoHour.clear();
     };
     const finish = () => { MN.run = false; leave(); };
-    const start = () => {
+    //@@include demo-seg
+    // DEMO_SEG_501: start(a, b) - the part between a and b alone (MN.off: added to the walk's clock); start() - the whole
+    const start = (a, b) => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("menachotDemo");
+      MN.off = a > 0 ? a : 0; MN.segB = b > 0 ? b : 0;
       build(); FLC.clear();
       let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
       MN.saved = { lg, labels: lg ? lg.visible : true };
       if (lg) lg.visible = false;
       G.visible = true;
       MN.run = true;
-      apply(0);
-      Wk.run(keys(), caps(), finish);
+      apply(MN.off);
+      if (MN.off || b > 0) { const sg = tm_seg(keys(), caps(), MN.off, b > 0 ? b : T.end); Wk.run(sg.K, sg.C, finish); }
+      else Wk.run(keys(), caps(), finish);
       return true;
     };
+    const PARTS = { kemitzah: () => [T.aside - 1.4, T.walk + 0.6] };
+    const focus = (part) => { const P = PARTS[part]; if (!P) return start(); const [a, b] = P(); return start(a, b); };
     const stop = () => { if (!MN.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
       if (!MN.run) return;
-      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
+      const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0) + (MN.off || 0);
       try { apply(t); } catch (e) { if (!MN.warned) { MN.warned = true; console.warn("[menachot]", e && e.message); } }
       if (SH.demoHour) SH.demoHour.set(10, "המנחות");
     });
@@ -485,7 +511,8 @@
       pause: () => { const w = walkEntry(); if (w) w.pause(); },
       resume: () => { const w = walkEntry(); if (w) w.resume(); },
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
-      restart: () => { stop(); start(); }
+      restart: () => { const a = MN.off, b = MN.segB; stop(); start(a, b); }
     });
-    SH.menachotDemo = { start, stop, T, BK, fl: (x, z) => fl(x, z, F + 14, 30), AL, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
+    SH.menachotKemitzah = { get mode() { return MN.kem; }, set(m) { MN.kem = m === "rashi" ? "rashi" : "rambam"; return MN.kem; } };
+    SH.menachotDemo = { start: () => start(), focus, stop, T, BK, fl: (x, z) => fl(x, z, F + 14, 30), AL, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
   }

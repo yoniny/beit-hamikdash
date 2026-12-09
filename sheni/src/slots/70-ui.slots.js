@@ -672,7 +672,7 @@
       // (sh41), the incense (sh47, sh56), the willows (sh71), the first fruits (sh76; HANDS_K: and the waving, sh96 - the user's decision 207)
       Object.assign(UI_OPS_P, {
         "שמחת בית השואבה — הדגמה": ["sh60", "sh70"],   // the blowing on the way to the east gate; the lamps
-        "קרבן פסח — הדגמה": ["sh105", "sh106", "sh107"], "שריפת הפרה — הדגמה": ["sh7", "sh90", "sh108", "sh109", "sh110", "sh111"], "הקהל — הדגמה": ["sh113"], "דם החטאת — הדגמה": ["sh25", "sh17"],   // PESACH_487: a weekday or Shabbat; throwing or pouring; PESACH_ROAST_488: the legs and the entrails in the roasting
+        "קרבן פסח — הדגמה": ["sh105", "sh106", "sh107"], "שריפת הפרה — הדגמה": ["sh7", "sh90", "sh108", "sh109", "sh110", "sh111"], "הקהל — הדגמה": ["sh113"], "המנחות — חמשת הסוגים (הדגמה)": ["sh114"], "דם החטאת — הדגמה": ["sh25", "sh17"],   // PESACH_487: a weekday or Shabbat; throwing or pouring; PESACH_ROAST_488: the legs and the entrails in the roasting
         "לחם הפנים וחילוף המשמרות בשבת — הדגמה": ["sh102", "sh103", "sh46"],   // LECHEM_487: who are the eight; the order at the table; LECHEM_SHAPE_488 (447): the loaf's form - every loaf of the demonstration follows it (the chamber's, the rows', the tables')
         "סדר עבודת הבוקר — הדגמה (מסכת תמיד)": ["sh22", "sh43", "sh13", "sh80", "sh69"],   // the order, the lamps, the avnet, the mitre, the ephod
         "לשכת העצים": ["sh5", "sh97w"]   // WOOD_ONLY_G10
@@ -1722,6 +1722,17 @@
           onPick: (k) => { const S = ctx.shared.hakhelKing; if (S && typeof S.set === "function") S.set(k === "o1" ? "stand" : "sit"); },
           // DEMO_SEG_501 (יוני: ״כמו בביכורים, הוא מדגים רק את החלק של השינוי״): הלחיצה מריצה רק את הקטע של המחלוקת, בשיטה שנבחרה
           fly: () => { const H = ctx.shared.hakhelDemo; if (H && typeof H.focus === "function") H.focus("king"); }
+        });
+        opRow({   // KEMITZAH_501 (יוני, 9.12.2026 18:11: ״יש לדעתי, מלא שיטות בקמיצה תבדוק היטב״; שאלה 6: ״א״): 57-menachot.js
+          id: "sh114", short: "המנחות — הקמיצה", cardFly: true,
+          cap: "המנחות — הקמיצה",
+          refs: [["רמב״ם מעשה הקרבנות יג, יג", {"book": 341, "index": 244}], ["פיה״מ לרמב״ם מנחות א, ב", {"book": 577, "index": 6}], ["מנחות יא.", {"book": 131, "index": 353}], ["רש״י מנחות יא.", {"book": 2186, "index": 439}], ["רש״י מנחות יא. (הופך גב ידו)", {"book": 2186, "index": 436}], ["ברטנורא מנחות א, ב", {"book": 635, "index": 21}], ["תוי״ט מנחות א, ב", {"book": 950, "index": 25}], ["כסף משנה יג, יג", {"book": 4257, "index": 683}], ["לחם משנה יג, יג", {"book": 4032, "index": 173}]],
+          options: [["o0", "הרמב״ם — כדרך שקומץ כל האדם", "**הרמב״ם** (מעשה הקרבנות יג, יג): ״כיצד קומצין מנחות הנקמצות. כדרך שקומץ כל האדם פושט אצבעותיו על פס ידו וקומץ. קמץ בראשי אצבעותיו או מן הצדדין לא יקטיר ואם הקטיר הרצה״. ובפירוש המשניות (מנחות א, ב): ״מלא קמצו כדקמצי אינשי... ונדחה דבר האומר שהוא מן העבודות הקשות״.\nבמודל (ברירת המחדל): כל היד נסגרת על הסלת, בלי מחיקה.", [["רמב״ם מעשה הקרבנות יג, יג", {"book": 341, "index": 244}], ["פיה״מ לרמב״ם מנחות א, ב", {"book": 577, "index": 6}]]],
+            ["o1", "רש״י והברטנורא — שלש אצבעות על פס היד", "הגמרא (מנחות יא.): ״חופה שלש אצבעותיו על פס ידו וקומץ. במחבת ובמרחשת, מוחק בגודלו מלמעלה ובאצבעו קטנה מלמטה, וזו היא עבודה קשה שבמקדש״.\n**רש״י** שם: ״זו קמיצה — ממנה מתחיל הקומץ מאותו אצבע שאצל הקטנה״; ״דלאחר שקמץ הופך גב ידו למטה כדי שלא יפול מן הקומץ כלום״.\n**ברטנורא** (מנחות א, ב): ״מכניס צדי אצבעותיו בקמח ומכניס הקמח לתוך ידו ומוחק באצבע קטנה שלא יצא הקמח חוץ לקמיצה ומוחק בגודל שלא יצא הקמח חוץ לאצבע... ואני אומר שאין פרוש כדקמצי אינשי אלא שמכניס צדי אצבעותיו בקמח... אבל אינו נוטל קמח אלא מלא שלש אצבעותיו על פס ידו ולא יותר... וכן פרשוה כל רבותי״. **תוספות יום טוב** שם: ״וסתמא דמלתא ה״ה מאפה תנור״.\nבמודל: שלוש האצבעות נכפפות על פס היד, ואחר כך גב היד למטה. המחיקה בגודל ובזרת — במחבת ובמרחשת, ונאמרת בכתובית.", [["מנחות יא.", {"book": 131, "index": 353}], ["רש״י מנחות יא.", {"book": 2186, "index": 439}], ["רש״י מנחות יא. (הופך גב ידו)", {"book": 2186, "index": 436}], ["ברטנורא מנחות א, ב", {"book": 635, "index": 21}], ["תוי״ט מנחות א, ב", {"book": 950, "index": 25}]]]],
+          current: "o0",
+          onPick: (k) => { const S = ctx.shared.menachotKemitzah; if (S && typeof S.set === "function") S.set(k === "o1" ? "rashi" : "rambam"); },
+          // DEMO_SEG_501: the part of the handful alone, in the reading chosen
+          fly: () => { const M = ctx.shared.menachotDemo; if (M && typeof M.focus === "function") M.focus("kemitzah"); }
         });
         opRow({   // ATAROT_488 (the user, 8.12.2026 19:08: "לכתוב את המקורות ולהוסיף מתג"; 19:14: "רק לחלם ולטוביה")
           id: "sh112", short: "חלונות ההיכל — העטרות", cardFly: true,
