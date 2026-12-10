@@ -2076,7 +2076,7 @@
     window.addEventListener("resize", () => { if (ent_wm.on) { ent_walkerPipSize(); ent_walkerPadPlace(); } });
   }
   //@@slot after-ent_walkModeSet-note
-  var ent_sec = { on: false, axis: "z", v: 0, plane: new Plane(new Vector3(0, 0, -1), 0), sides: new Map(), key: "", caps: new Set(), capMat: new Map() };   // SECTION_CAPS_502: key, caps, capMat
+  var ent_sec = { on: false, axis: "z", v: 0, plane: new Plane(new Vector3(0, 0, -1), 0), sides: new Map(), key: "", capKey: "", capT: 0, caps: new Set(), capMat: new Map(), capOf: new WeakMap() };   // SECTION_CAPS_502
   function ent_sectionMaterial(m) {
     if (!m || m.isShaderMaterial || m.isSpriteMaterial) return;
     const P = ent_sec.plane;
@@ -2111,12 +2111,15 @@
     return c;
   }
   var ent_capInv = new Matrix4();
+  // (the scan of 10.12.2026, 1-3: the state is kept beside the mesh, in ent_sec.capOf - nothing written on its userData, which the
+  // batches (BATCH_R15) compare and clone() copies through JSON; a part drawn in a batch (its layer moved away) gets no lid; the lids are
+  // built for ent_sec.capKey, which follows the plane a fifth of a second after it stops - while it moves they are hidden)
   function ent_sectionCap(o) {
-    const key = ent_sec.key;
-    if (o.userData.__capK === key && o.userData.__capM === o.material) return;   // (a material swapped - the walls' fade - is looked at again)
-    o.userData.__capK = key; o.userData.__capM = o.material;
-    if (o.userData.__cap) { o.remove(o.userData.__cap); o.userData.__cap.geometry.dispose(); o.userData.__cap = null; }
-    if (o.isInstancedMesh || o.userData.__secCap || o.userData.noCap || Array.isArray(o.material)) return;
+    const key = ent_sec.capKey, st = ent_sec.capOf.get(o);
+    if (st && st.k === key && st.m === o.material) return;   // (a material swapped - the walls' fade - is looked at again)
+    if (st && st.cap) { o.remove(st.cap); st.cap.geometry.dispose(); }
+    ent_sec.capOf.set(o, { k: key, m: o.material, cap: null });
+    if (!key || o.isInstancedMesh || o.layers.mask !== 1 || (o.userData && (o.userData.__secCap || o.userData.noCap)) || Array.isArray(o.material)) return;
     const g = o.geometry, m = o.material, P = ent_sec.plane;
     // (the boxes in the mesh's own coordinates: a BoxGeometry's one, or the merged boxes of the First Temple's walls - hei_boxMesh,
     // userData.boxes = [[x0, x1, y0, y1, z0, z1], ...])
@@ -2153,14 +2156,16 @@
     const cap = new Mesh(geo, cm);
     cap.userData.noPick = true; cap.userData.__secCap = true; cap.userData.noCap = true;
     cap.castShadow = false; cap.receiveShadow = true;
+    cap.clone = () => { const e = new Object3D(); e.visible = false; return e; };   // (a copy of the box - the ark's demo clones its parts - does not take the lid)
     o.add(cap);
-    o.userData.__cap = cap;
+    ent_sec.capOf.get(o).cap = cap;
     ent_sec.caps.add(o);
   }
   function ent_sectionCapsOff() {
-    for (const o of ent_sec.caps) { const c = o.userData.__cap; if (c) { o.remove(c); c.geometry.dispose(); } o.userData.__cap = null; o.userData.__capK = null; }
+    for (const o of ent_sec.caps) { const st = ent_sec.capOf.get(o); if (st && st.cap) { o.remove(st.cap); st.cap.geometry.dispose(); } ent_sec.capOf.delete(o); }
     ent_sec.caps.clear();
   }
+  function ent_sectionCapsHide() { for (const o of ent_sec.caps) { const st = ent_sec.capOf.get(o); if (st && st.cap) st.cap.visible = false; } }
   function ent_sectionObject(o) {
     //@@slot ent_sectionApply-note
     if (o.isMesh && ent_sec.on) ent_sectionCap(o);   // SECTION_CAPS_502
@@ -2201,8 +2206,16 @@
     try { document.documentElement.classList.toggle("tm-section", on); } catch (_) {}
     if (ctx && ctx.shared && ctx.shared.section) Object.assign(ctx.shared.section, { on: ent_sec.on, axis: ent_sec.axis, v: ent_sec.v });
     // SECTION_CAPS_502: the lids follow the plane (its key: the normal and the constant, set by the slot above); off - all removed
-    if (!ent_sec.on) { ent_sectionCapsOff(); ent_sec.key = ""; }
-    else { const k2 = P.normal.x.toFixed(3) + "," + P.normal.y.toFixed(3) + "," + P.normal.z.toFixed(3) + "," + P.constant.toFixed(3); if (k2 !== ent_sec.key) { ent_sec.key = k2; ent_sec.dirty = true; ent_sectionApply(true); } }
+    if (!ent_sec.on) { clearTimeout(ent_sec.capT); ent_sectionCapsOff(); ent_sec.key = ent_sec.capKey = ""; }
+    else {
+      const k2 = P.normal.x.toFixed(3) + "," + P.normal.y.toFixed(3) + "," + P.normal.z.toFixed(3) + "," + P.constant.toFixed(3);
+      if (k2 !== ent_sec.key) {
+        ent_sec.key = k2;
+        ent_sectionCapsHide();
+        clearTimeout(ent_sec.capT);
+        ent_sec.capT = setTimeout(() => { if (!ent_sec.on || ent_sec.key !== k2) return; ent_sec.capKey = k2; ent_sec.dirty = true; ent_sectionApply(true); }, 200);
+      }
+    }
     //@@slot ent_sectionSet-2
   }
   // 1.0.1-H (the user: "נתקע ולא מסתובב נכון"): pointer safety for the embedded webview. OrbitControls (r160) captures the pointer on

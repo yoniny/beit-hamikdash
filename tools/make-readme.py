@@ -9,6 +9,8 @@ import sys
 
 ver, v1, v2, date, news_p, out = sys.argv[1:7]
 news = open(news_p, encoding="utf-8").read().strip()
+# README_BIG_502 (the scan of 10.12.2026, 12): "@גדול " - the plugin's own mark of a line in large letters - is a quote block on GitHub
+news = "\n".join(("> " + l[len("@גדול "):]) if l.startswith("@גדול ") else l for l in news.split("\n"))
 from urllib.parse import quote
 NAME = f"בית המקדש - לצפייה בלי אוצריא - גרסה {ver}.html"   # the version in the name (the user: "תוסיף לשם הHTML את שם הגרסה")
 # the file's page on the branch html (tools/publish-release.sh html): GitHub's "Download raw file" button saves it by its own name.

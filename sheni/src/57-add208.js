@@ -1885,7 +1885,7 @@
             const R = V1.setFromMatrixColumn(cam.matrixWorld, 0).normalize(), dA = A1.position.dot(R), dB = B1.position.dot(R);
             const need = (A1.scale.x + B1.scale.x) / 2 + 0.2, gap = Math.abs(dA - dB);
             if (gap < need) {
-              const sg2 = dA - dB !== 0 ? Math.sign(dA - dB) : Math.sign(p.g.position.dot(R) - w2.g.position.dot(R)) || 1, k = (need - gap) / 2;
+              const sg2 = dA - dB !== 0 ? Math.sign(dA - dB) : Math.sign(D2.p.g.position.dot(R) - w2.g.position.dot(R)) || 1, k = (need - gap) / 2;   // (the scan of 10.12.2026: D2.p, the water's priest - `p` was not defined here)
               A1.position.addScaledVector(R, sg2 * k); B1.position.addScaledVector(R, -sg2 * k);
             }
           }

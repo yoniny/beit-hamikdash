@@ -1463,9 +1463,12 @@
       const MES_YM = (RF) => (RF + 67) / 2;   // R. Yehosef's west flight's top
       ctx2.shared.__MES = MES;
       MES.apply = () => {
-        const on = new Set(MES.by[MES.mode] || []);
+        // (the scan of 10.12.2026, 4: in the Rambam's cells the mesibah is his lowest cell - the flights to the door and the roof's opening
+        // are as in the slope's reading, whatever is chosen here; the choice comes back with another reading of the cells)
+        const CRm = ctx2.shared.cellsReading, eff = CRm && CRm.mode === "rambam" ? "ramp" : MES.mode;
+        const on = new Set(MES.by[eff] || []);
         for (const k in MES.by) for (const gq of MES.by[k]) gq.visible = on.has(gq);
-        for (const m of MES.notSpiral) m.visible = MES.mode !== "spiral";
+        for (const m of MES.notSpiral) m.visible = eff !== "spiral";
         for (const f of MES.onChange) { try { f(MES.mode); } catch (_) {} }
         if (ctx2.requestRender) ctx2.requestRender();
       };
@@ -1923,7 +1926,10 @@
         cut.push(H2.box(plug, A.x1 - A.x0, A.y1 - A.y0, 6, M2.marble, A.x, A.y0, 13));
         ADK.parts[k] = { dg, sg, plug };
       }
-      if (ctx2.shared.__MES) ctx2.shared.__MES.apply();   // MESIBAH_READ_502: the default reading's flights (the south ones are built just above)
+      if (ctx2.shared.__MES) {   // MESIBAH_READ_502: the default reading's flights (the south ones are built just above); and with each reading of the cells
+        ctx2.shared.__MES.apply();
+        if (ctx2.shared.cellsReading && Array.isArray(ctx2.shared.cellsReading.onChange)) ctx2.shared.cellsReading.onChange.push(() => ctx2.shared.__MES.apply());
+      }
       ctx2.layers.aliyahDoorY = ADK.parts.yachin.dg;
       ctx2.layers.aliyahDoorS = ADK.parts.shemaya.dg;
       // 1.9.1 (the user: "פתח העלייה לא ברור — שים צבע צף"): the doorway glows for 15 s (the feature aliyahDoor) - an amber plate in it
@@ -2685,7 +2691,7 @@
       // MESIBAH_READ_502: the reading's own words (the card cites them; the library's text, letter by letter)
       const CRAMP = "״והיה כעין כבש בצד צפון מההיכל. והכבש הזאת מתחלת להשתפע ועולה״ (תפארת ישראל, יכין, מידות ד, אות לח)";
       const CSPI = "״פי' מסיבה בנין כמין עמוד חלול עשוי כמו מעלות סביב והעולה בו עולה דרך היקף״ (כסף משנה, בית הבחירה ד, יב)";
-      const CY1 = "״כמין מדרגה היתה עולה ממזרח למערב לאורך התאים״ (רבי יהוסף, במלאכת שלמה, מידות ד, ה)";
+      const CY1 = "״כמין מדרגה היחה עולה ממזרח למערב לאורך התאים״ (רבי יהוסף, במלאכת שלמה, מידות ד, ה)";
       const CY2 = "״עשה בראשה מדרגה אחרת שהיא הולכת מצפון לדרום ואותה המדרגה לא היתה אלא שלש אמות כרוחב המסבה״ (שם)";
       const CY3 = "״ואח\"כ בראש אותה המדרגה עשה מדרגה אחרת ממערב למזרח״ (שם)";
       const MC = {

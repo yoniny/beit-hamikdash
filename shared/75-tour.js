@@ -1347,6 +1347,23 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         const t = th[rt.thenI++];
         const r2 = pick(t.go);
         if (!r2) return;
+        // TOUR_THEN_FEAT_502 (the scan of 10.12.2026, 5): a stop that is a place does what the place's button does - its own feature on (the
+        // cells from above: the colours, and what stands over the roofs put aside; a zone lit) until the next stop or the slide's end, and
+        // with act: true its action too (a roof opened to look down into a chamber; held to the slide's end, holdAuto). Until now a stop only flew
+        try {
+          if (rt.thenOff) { rt.thenOff(); rt.thenOff = null; }
+          const c2 = r2.c, p2 = c2 && c2.place ? placeByTitle(c2.place) : null;
+          if (p2) {
+            const F = placeOwnFeat(p2);
+            if (F && fnc(F.isOn) && fnc(F.on) && !F.isOn()) {
+              F.on();
+              const off = () => { try { if (fnc(F.off) && F.isOn()) F.off(); } catch (_) {} };
+              rt.thenOff = off;
+              rt.undo.push(off);
+            }
+            if (c2.act) { const A = placeAct(p2); if (A) call(A); }
+          }
+        } catch (_) {}
         // 1.0.1-L (L.88): a stop may switch its feature on, for the rest of the slide; the slide's added sentence comes with it
         if (r2.c.f && !rt.feat && featureOn(rt, r2.c.f)) {
           rt.feat = true;
