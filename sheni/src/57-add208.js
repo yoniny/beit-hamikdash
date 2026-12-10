@@ -3475,21 +3475,27 @@
       // PILGRIM_FIG_488 (the user, 8.12.2026 13:48: "תוסיף אדם שעולה לרגל (כרעיון של מצב הליכה)"): a pilgrim walks before the eye (90-entry.js
       // ctx.shared.demoWalker), and the eye goes over his head - 4.6 over the floor (3.2 until now), as walk mode's eye behind its walker
       const EY = 4.6, Y = LV.HAR + EY, RPw = SH.chuldaRamp || { zf: 364.5, yf: -28, yAt: (z) => -28 * Math.min(1, Math.max(0, (z - 335) / 29.5)) };
+      // PILGRIM_RAMP_502 (יוני, 10.12.2026: ״עולה רגל... עדיין הוא נראה כקופץ ועדיין לא מוצג מהכבש אלא רק מהשער ממש״): the ramp is
+      // 163 amot long since it slopes an amah in three (RAMP13_420) - the walk went up it in six seconds (25 amot a second: he seemed to
+      // leap), and between its foot and its head the eye looked up at the gate, so the pilgrim (an amah and a half under the eye, ahead)
+      // was under the picture's foot. Now four keys along the ramp, the eye 4.6 over it and its look along it (an amah in three), eleven
+      // seconds; the rest five seconds later
+      const RK = (z) => [[0, RPw.yAt(z) + EY, z], [0, RPw.yAt(z - 24) + EY, z - 24]];
       const KEYS = [   // (up the ramp before the gate - CHULDA_RAMPS_B2)
-        [0, [0, RPw.yf + EY, RPw.zf + 8], [0, RPw.yAt(RPw.zf - 24) + EY, RPw.zf - 24]], [6, [0, RPw.yAt(352) + EY, 352], [0, EY, 330]], [9, [0, Y, 334], [0, Y, 300]],
-        [12, [0, Y, 296], [0, Y, 272]], [15, [14, Y, 270], [80, Y, 270]], [22, [140, Y, 270], [220, Y, 262]],
-        [28, [262, Y, 250], [298, Y, 196]], [34, [298, Y, 150], [298, Y, 60]], [40, [298, Y, 40], [290, Y, -10]],
-        [46, [298, Y, -70], [292, Y, -120]], [52, [262, Y, -126], [180, Y, -126]], [59, [130, Y, -126], [60, Y, -132]],
-        [64, [58, Y, -146], [55, Y + 2, -170]], [67, [55, Y, -158], [55, Y + 3, -180]]
+        [0, [0, RPw.yf + EY, RPw.zf + 8], [0, RPw.yAt(RPw.zf - 24) + EY, RPw.zf - 24]], [4, ...RK(RPw.zf - 52)], [8, ...RK(RPw.zf - 104)], [11, [0, RPw.yAt(352) + EY, 352], [0, EY, 330]], [14, [0, Y, 334], [0, Y, 300]],
+        [17, [0, Y, 296], [0, Y, 272]], [20, [14, Y, 270], [80, Y, 270]], [27, [140, Y, 270], [220, Y, 262]],
+        [33, [262, Y, 250], [298, Y, 196]], [39, [298, Y, 150], [298, Y, 60]], [45, [298, Y, 40], [290, Y, -10]],
+        [51, [298, Y, -70], [292, Y, -120]], [57, [262, Y, -126], [180, Y, -126]], [64, [130, Y, -126], [60, Y, -132]],
+        [69, [58, Y, -146], [55, Y + 2, -170]], [72, [55, Y, -158], [55, Y + 3, -180]]
       ];
       const CAPS = [
         [0, "״כל הנכנסין להר הבית נכנסין דרך ימין ומקיפין ויוצאין דרך שמאל״ (מידות ב, ב)"],
-        [5, "״כגון הנכנסים דרך שערי חלדה שהן מן הימין, מקיפין דרך שער הטדי״ (ברטנורא שם)"],
-        [13, "נכנסים בשער חולדה ופונים לימין — מזרחה"],
-        [30, "צפונה, לאורך המזרח — מול עזרת נשים ושער שושן"],
-        [44, "״חוץ ממי שארעו דבר, שהוא מקיף לשמאל. מה לך מקיף לשמאל — שאני אבל: השוכן בבית הזה ינחמך״ (מידות ב, ב)"],   // QUOTES_Q: מידות ב, ב (89:13): 'שארעו'
-        [53, "מערבה, לאורך הצפון"],
-        [61, "ויוצאים בשער הטדי — דרך שמאל; המסלול בין העזרות לחומות והקצב — בחירת מודל"]
+        [10, "״כגון הנכנסים דרך שערי חלדה שהן מן הימין, מקיפין דרך שער הטדי״ (ברטנורא שם)"],
+        [18, "נכנסים בשער חולדה ופונים לימין — מזרחה"],
+        [35, "צפונה, לאורך המזרח — מול עזרת נשים ושער שושן"],
+        [49, "״חוץ ממי שארעו דבר, שהוא מקיף לשמאל. מה לך מקיף לשמאל — שאני אבל: השוכן בבית הזה ינחמך״ (מידות ב, ב)"],   // QUOTES_Q: מידות ב, ב (89:13): 'שארעו'
+        [58, "מערבה, לאורך הצפון"],
+        [66, "ויוצאים בשער הטדי — דרך שמאל; המסלול בין העזרות לחומות והקצב — בחירת מודל"]
       ];
       const PW = { run: false };
       const finish = () => { PW.run = false; if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
