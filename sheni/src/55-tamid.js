@@ -4688,7 +4688,13 @@
         a.tag("s2", "״וכליל לאשים״", 20.4, 25.8);
       };
       // ---- the shelamim: in the south of the altar (answer ד), the waving east of it (ה)
-      const SS = () => A(44.2, 17.6);
+      // SHL_EAST_502 (יוני, 10.12.2026: ״הבעלים מדלג על הכבש בניסיון לשוחטו (אולי תמצא מקום נקי בלי אלמנטים שיכולים לתקוע?)״; ״כשהם
+      // הולכים לכיוון התנופה, פתאום רואים את הבעלים והכהן נתקעים בכבש״): the shelamim are slaughtered east of the altar, in the open court
+      // between it and the duchan, a little south of the waving - ״שחיטתן בכל מקום בעזרה״ (זבחים ה, ז). Until now south of it, by the small
+      // ramp to the sovev (x 46.4), the owner walking over it; and the way to the waving ran along the altar's south face, through the big ramp.
+      // Now the priest goes round the altar by the north (״ומקיפין״ is the altar's own; here only a way on the court's floor), the
+      // owner's few steps are on the open floor. The place and the ways - model choices
+      const SS = () => A(78.5, 7.5);
       stg("shlS", "שלמים — סמיכה ושחיטה", 14, [[0.2, KC.z57], [3.2, KC.smk], [8.4, KC.tkf], [9.8, KC.zar]]);
       SC.shlS = (a) => { dayAltar(a); const [lx, lz] = SS(); leanSlay(a, lx, lz, [lx + 3.0, lz + 6.0], [lx - 4.0, lz + 5.5]); };
       stg("shlD", "שלמים — הזריקה", 19.5, [[0.2, KC.zrk], [13.4, KC.shir]]);
@@ -4697,46 +4703,50 @@
         a.lamb(lx, lz, 0, 0, "bound");
         ownStay(a);
         a.hold("s2", "mizrak", "R", 0);
-        throws(a, (p) => [p, A(38.4, 14.6), A(38.2, -21.2), A(71.6, -21.4), A(72.4, -20.4)], (ne) => [ne, A(71.6, -21.4), A(38.2, -21.2), A(38.2, 13.6)]);
+        throws(a, (p) => [p, A(75.6, 6.0), A(75.6, -21.6), A(72.4, -20.4)], (ne) => [ne, A(71.6, -21.4), A(38.2, -21.2), A(38.2, 13.6)]);   // SHL_EAST_502
       };
-      stg("shlT", "שלמים — התנופה", 22, [[0.2, KC.im], [4.0, KC.tnf], [10.0, KC.how]]);
+      stg("shlT", "שלמים — התנופה", 28.2, [[0.2, KC.im], [10.2, KC.tnf], [16.2, KC.how]]);
       SC.shlT = (a) => {
         const [lx, lz] = SS(), O = A(77.6, -3.0), Kp = A(76.5, -3.0), Y = F + 1.85;   // (the hands before the chest - the figures are some 3.4 amot tall)
         a.lamb(lx, lz, 0, 0, "bound");
         a.lambGone(1.2);
-        a.walk("own", [a.from("own", [lx + 1.5, lz - 0.2]), A(44.4, 13.4), A(73.6, 13.4), A(74.6, -2.6), O], 0.2, 5.6, { yaw: -HP });
-        a.walk("s2", [a.from("s2", A(41.4, 13.9)), A(44.0, 13.4), A(73.2, 13.0), A(74.0, -3.4), Kp], 0.4, 5.8, { yaw: HP });
-        a.hold("own", "tnf", "R", 6.2);
+        // SHL_EAST_502: the owner a few steps north, on the open floor; the priest from the south-west corner (the remainder on the yesod) round
+        // the altar by the west and the north (the big ramp blocks the south), brisk
+        a.walk("own", [a.from("own", [lx + 1.5, lz - 0.2]), A(79.4, 2.0), O], 0.2, 4.2, { yaw: -HP });
+        a.walk("s2", [a.from("s2", A(41.4, 13.9)), A(38.3, 13.6), A(38.2, -21.4), A(73.8, -21.8), A(75.4, -9.0), Kp], 0.4, 12.0, { yaw: HP });
+        a.hold("own", "tnf", "R", 12.4);
         // the waving: forth and back, then up and down - twice; the owner's hands round the portion, the priest's under them
-        const wv = (tau) => { const u = tau - 6.4, cyc = 3.2, k = Math.floor(u / cyc) % 2, ph = (u % cyc) / cyc * Math.PI * 2, d = Math.sin(ph) * 0.28;
+        const wv = (tau) => { const u = tau - 12.6, cyc = 3.2, k = Math.floor(u / cyc) % 2, ph = (u % cyc) / cyc * Math.PI * 2, d = Math.sin(ph) * 0.28;
           return k === 0 ? [d, 0] : [0, d]; };
         const hw = twoDim("tnf").half;   // TWO_HANDS_502: the owner's hands at the portion's sides (until now 0.16 - inside it), the priest's under them
-        a.work("own", (tau) => { const [dx, dy] = wv(tau), cx = O[0] - 0.55 - dx, cz = O[1]; return { R: [cx, Y + dy + 0.06, cz - hw], L: [cx, Y + dy + 0.06, cz + hw], lean: 0.05 }; }, 6.4, 19.2);
-        a.work("s2", (tau) => { const [dx, dy] = wv(tau), cx = O[0] - 0.55 - dx, cz = O[1]; return { R: [cx, Y + dy - 0.1, cz + hw + 0.03], L: [cx, Y + dy - 0.1, cz - hw - 0.03], lean: 0.05 }; }, 6.4, 19.2);
-        a.tag("own", "הבעלים — האימורים, החזה והשוק על ידיו", 6.2, 19.2);
-        a.tag("s2", "כהן — ידיו תחת ידי הבעלים, ומניף", 6.2, 19.2);
-        a.gone("tnf", 19.6);
-        a.hold("s2", "eim", "R", 19.6);
-        a.pose("s2", "carry", 19.6);
+        a.work("own", (tau) => { const [dx, dy] = wv(tau), cx = O[0] - 0.55 - dx, cz = O[1]; return { R: [cx, Y + dy + 0.06, cz - hw], L: [cx, Y + dy + 0.06, cz + hw], lean: 0.05 }; }, 12.6, 25.4);
+        a.work("s2", (tau) => { const [dx, dy] = wv(tau), cx = O[0] - 0.55 - dx, cz = O[1]; return { R: [cx, Y + dy - 0.1, cz + hw + 0.03], L: [cx, Y + dy - 0.1, cz - hw - 0.03], lean: 0.05 }; }, 12.6, 25.4);
+        a.tag("own", "הבעלים — האימורים, החזה והשוק על ידיו", 12.4, 25.4);
+        a.tag("s2", "כהן — ידיו תחת ידי הבעלים, ומניף", 12.4, 25.4);
+        a.gone("tnf", 25.8);
+        a.hold("s2", "eim", "R", 25.8);
+        a.pose("s2", "carry", 25.8);
       };
-      stg("shlE", "שלמים — האימורים על המזבח", 15, [[0.2, "האימורים — על האש שעל המזבח"], [10.6, KC.eat]]);
+      stg("shlE", "שלמים — האימורים על המזבח", 18.4, [[0.2, "האימורים — על האש שעל המזבח"], [14.0, KC.eat]]);
       SC.shlE = (a) => {
         a.hold("s2", "eim", "R", 0);
-        a.walk("s2", [a.from("s2", A(76.5, -3.0)), A(73.4, 13.2), A(60.2, 41.7), A(60.0, 26), A(59.8, 12.2), UPTOP], 0, 7.6, { carry: true, yaw: Math.PI });
-        a.pose("s2", "throw", 7.8, 8.6);
-        a.fly("eim", FIRE(), 8.0, 8.7, 1.2);
-        a.gone("eim", 8.9);
-        a.fx("hiss", 8.8);
-        a.walk("s2", [UPTOP, A(51.4, 12.2), A(51.2, 36)], 9.4, 13.4, { yaw: -HP });
+        // SHL_EAST_502: from the waving south, east of the small ramp and Beit HaDeshen, to the big ramp's foot, and up (until now across them)
+        a.walk("s2", [a.from("s2", A(76.5, -3.0)), A(75.6, 13.6), A(71.4, 47.0), A(60.2, 46.4), A(60.0, 26), A(59.8, 12.2), UPTOP], 0, 11.0, { carry: true, yaw: Math.PI });
+        a.pose("s2", "throw", 11.2, 12.0);
+        a.fly("eim", FIRE(), 11.4, 12.1, 1.2);
+        a.gone("eim", 12.3);
+        a.fx("hiss", 12.2);
+        a.walk("s2", [UPTOP, A(51.4, 12.2), A(51.2, 36)], 12.8, 16.8, { yaw: -HP });
         const q = A(77.6, -3.0); a.at("own", q[0], q[1], -HP, 0);
         a.hold("own", "tnf", "R", 0.2); a.pose("own", "carry", 0.2);
-        a.tag("own", "הבעלים — הבשר נאכל בכל העיר", 10.6, 15);
+        a.tag("own", "הבעלים — הבשר נאכל בכל העיר", 14.0, 18.4);
       };
       // ---- the beast's chatat, whole (38: "הסמיכה והשחיטה לפני הדם, והאימורים והאכילה אחריו"): the leaning, the slaughter in the north
       // and the receiving here (a ewe - "כל חטאת יחיד נקבה", the Rambam, Maaseh HaKorbanot 1:15; the lamb kit's form, a model choice); the
       // blood on the four horns - the chatat's own demonstration (57-chatat.js, its beast's part); then the fats on the fire, and the
       // priests eating at their table in the court (57-add208.js, AZARA_SEAT_B2). Zevachim 5:3 (80:29)
-      stg("chtS", "חטאת — סמיכה ושחיטה", 22, [[0.2, "״שחיטתן בצפון, וקבול דמן בכלי שרת בצפון״ (זבחים ה, ג)"], [3.2, KC.smk], [8.4, KC.tkf], [9.8, KC.zar], [14.2, "הכהן עם המזרק — אל הכבש"]]);
+      // CHT_KIND_502 (יוני, 10.12.2026: ״חטאת זה בכשבה או שעירה... לפחות הוסף לכתובית״): the Rambam's words (341:17), and what is drawn here
+      stg("chtS", "חטאת — סמיכה ושחיטה", 22, [[0.2, "״שחיטתן בצפון, וקבול דמן בכלי שרת בצפון״ (זבחים ה, ג). חטאת יחיד — כשבה או שעירה: ״כל חטאת יחיד נקבה... ואינה באה מן הבקר״ (רמב״ם, מעשה הקרבנות א, טו); כאן — כשבה"], [3.2, KC.smk], [8.4, KC.tkf], [9.8, KC.zar], [14.2, "הכהן עם המזרק — אל הכבש"]]);
       SC.chtS = (a) => {
         dayAltar(a);
         const [lx, lz] = LAMB_AT();
@@ -4756,7 +4766,7 @@
         a.fx("hiss", 10.8);
       };
       CAMK.chtS = () => CAMK.olahS().concat([[15.2, [30, F + 10, -24], [38.4, F + 1, -14]], [17.4, [28, F + 15, 8], [38.4, F + 1, 20]], [19.8, V3(30, F + 15, 52), V3(44.5, F + 1, 42)], [22, V3(70, F + 12, 50), V3(55.5, F + 1, 44)]]);
-      CAMK.chtE = () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [4, V3(36, F + 8, 50), V3(48, F + 1, 40)]].concat([[8.4, V3(70, TOP + 7, 24), V3(59, TOP + 1, 8)], [11.0, V3(68, TOP + 6, 18), V3(60.5, TOP + 1, 3)],
+      CAMK.chtE = () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [4, V3(46, F + 22, 48), V3(47, F + 1, 37)], [6.4, V3(71, F + 10, 47), V3(60, F + 3, 38)]].concat([[8.0, V3(68, TOP + 6, 22), V3(59, TOP + 1, 8)], [9.6, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)], [11.4, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)],   // FIRE_NEAR_502
         [12.4, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]], [22, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]]]);
       VIEW.chtS = VIEW.olahS; VIEW.chtE = () => [V3(33, F + 5, 22), V3(41, F + 0.5, 14)];
       const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlT", "shlE"], cht: ["chtS"], chtE: ["chtE"] };
@@ -4764,7 +4774,9 @@
       // the moving eye of each stage (its keys: [second, eye, target]) - by the deed, near (the follow eye lost him on the long walks)
       const thr = () => [[5.0, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)], [7.4, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)],
         [10.6, V3(31, F + 5, 20), V3(38.5, F + 1.5, 12.5)], [13.0, V3(31, F + 5, 20), V3(39.5, F + 1, 13.5)], [14.6, V3(36.5, F + 5.0, 17.7), V3(41.3, F + 1.6, 12.1)], [18.6, V3(36.5, F + 5.0, 17.7), V3(41.3, F + 1.6, 12.1)]];   // (YESOD_POUR_502, יוני: ״לא רואים את השפיכה ליסוד״ - המבט נחסם בגלגל של המוכני; עכשיו מדרום־מערב, אל אמת היסוד)
-      const up = (t0) => [[t0, V3(70, TOP + 7, 24), V3(59, TOP + 1, 8)], [t0 + 2.6, V3(68, TOP + 6, 18), V3(60.5, TOP + 1, 3)], [t0 + 7, V3(68, TOP + 6, 18), V3(60.5, TOP + 1, 3)]];
+      // FIRE_NEAR_502 (יוני, 10.12.2026: ״לא רואים את הקרבת כל האברים בחטאת״): the eye on the altar's top nearer - the priest at the ramp's
+      // head and the pyre before him, some nine amot away (until now from 70, TOP + 7, 24: the parts flew small)
+      const up = (t0) => [[t0, V3(68, TOP + 6, 22), V3(59, TOP + 1, 8)], [t0 + 2.6, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)], [t0 + 7, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)]];
       // KORBAN_VIEW_502 (יוני, 10.12.2026: ״שתנה למבט מהצד שיראו על מה הוא סומך״): הסמיכה מן הצד (מצפון לראש, בגובה הידיים), והשחיטה
       // מדרום־מזרח, נמוך - הסכין על הגרון, החתך והמזרק שתחתיו. עד כאן מאחורי הבעלים ומעליו. המקומות - בחירות מודל
       const lsCam = (lx, lz) => { const hd = headAt(lx, lz, -HP), tl = (W && W.lamb && W.lamb.thL) || { x: 0.74, z: 0.75 }, th = [lx + tl.x, lz + tl.z], fy = floorAt(lx, lz);
@@ -4776,14 +4788,16 @@
         olahE: () => [[0, [45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [30, F + 10, 22], [38.4, F + 1, 28]],
           [7.5, [31, F + 9, 40], [40, F + 1, 37]],   // KIYOR_CAM_502 (יוני, 10.12.2026: המצלמה ב־58 בתוך עצם כתום): מן 6.4 אל 8.6 עברה בתוך הכלי שליד המזבח (x 36.5-39.9, z 34.5-37.9) - עכשיו ממערב לו
           [8.6, V3(43, F + 5, 38), V3(48.4, F + 0.8, 32.7)], [15.4, V3(43, F + 4.4, 37), V3(48.4, F + 0.6, 32.7)]].concat(up(19.2)),
-        shlS: () => { const [lx, lz] = SS(), C2 = lsCam(lx, lz); return [[0, V3(50.5, F + 5, 24), V3(44.4, F + 0.8, 17.4)], [2.4, V3(50.5, F + 5, 24), V3(44.4, F + 0.8, 17.4)], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, V3(48.8, F + 3, 21.6), V3(44.6, F + 0.4, 17.6)]]; },
-        shlD: () => [[0, V3(50, F + 5, 24), V3(44, F + 1, 17)], [3.4, V3(30, F + 9, -8), V3(38.2, F + 1, -12)]].concat(thr()),
-        shlT: () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [3.2, V3(68, F + 9, 26), V3(74, F + 1, 12)], [5.8, V3(77.2, F + 3.6, 4.6), V3(77.1, F + 2.0, -3)], [22, V3(77.2, F + 3.6, 4.6), V3(77.1, F + 2.0, -3)]],
-        shlE: () => [[0, V3(77.2, F + 3.6, 4.6), V3(77.1, F + 2.0, -3)], [3.2, V3(72, F + 9, 30), V3(64, F + 2, 16)]].concat(up(6.2)).concat([[11.6, V3(84, F + 5, 3), V3(77.6, F + 1.2, -3)], [15, V3(84, F + 5, 3), V3(77.6, F + 1.2, -3)]])
+        // SHL_EAST_502: the eyes after the place (east of the altar) and the ways round it
+        shlS: () => { const [lx, lz] = SS(), C2 = lsCam(lx, lz), o = [[lx + 6.3, F + 5, lz + 6.4], [lx + 0.2, F + 0.8, lz - 0.2]]; return [[0, ...o], [2.4, ...o], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, [lx + 4.6, F + 3, lz + 4], [lx + 0.4, F + 0.4, lz]]]; },
+        shlD: () => { const [lx, lz] = SS(); return [[0, [lx + 5.8, F + 5, lz + 6.4], [lx - 0.2, F + 1, lz - 0.6]], [3.4, V3(85, F + 9, -10), V3(75.6, F + 1, -14)]].concat(thr()); },
+        shlT: () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [2.6, V3(25, F + 16, 10), V3(38.2, F + 1, 0)], [6.4, V3(56, F + 15, -36), V3(56, F + 1, -21.6)], [9.6, V3(86, F + 9, -16), V3(75.4, F + 1, -8)],
+          [12.0, V3(77.2, F + 3.6, 4.6), V3(77.1, F + 2.0, -3)], [28.2, V3(77.2, F + 3.6, 4.6), V3(77.1, F + 2.0, -3)]],
+        shlE: () => [[0, V3(77.2, F + 3.6, 4.6), V3(77.1, F + 2.0, -3)], [3.4, V3(86, F + 10, 30), V3(73, F + 1, 28)], [7.0, V3(76, F + 22, 32), V3(64, F + 1, 45)]].concat(up(9.6)).concat([[15.0, V3(84, F + 5, 3), V3(77.6, F + 1.2, -3)], [18.4, V3(84, F + 5, 3), V3(77.6, F + 1.2, -3)]])
       });
       Object.assign(VIEW, {
         olahS: () => [[54, 25, -10], [42, 16.5, -25]], olahD: () => [V3(80, 40, -45), V3(55, 18, 0)], olahF: () => [[45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]],
-        olahE: () => [V3(34, 46, 40), V3(52, 20, 26)], shlS: () => [V3(30, 26, 30), V3(44, 16.5, 17.6)], shlD: () => [V3(80, 40, -45), V3(55, 18, 0)],
+        olahE: () => [V3(34, 46, 40), V3(52, 20, 26)], shlS: () => [V3(92, 26, 24), V3(78.5, 16.5, 7.5)], shlD: () => [V3(80, 40, -45), V3(55, 18, 0)],
         shlT: () => [V3(77, 24, 16), V3(77, 17, -3)], shlE: () => [V3(82, 46, 42), V3(57, 24, 8)]
       });
       // the runner (as the kiddush's own, below): its clock, its captions, its stop
@@ -4865,6 +4879,7 @@
       SH.olahDemo = api("olah");
       SH.shelamimDemo = api("shl");
       SH.chatatFullDemo = api("cht");
+      SH.chatatEndDemo = api("chtE");   // (בדיקות: האימורים והאכילה לבדם)
     }
     // KIDD_SOLO_441 (the user 25.11.2026: "קידוש כהדגמה - צור הדגמה חדשה לגמרי ולא כחלק מעבודת הבוקר (שים לב, שבעבודת הבוקר, לא מוצג בטעות
     // אור יום)"): THE KIDDUSH'S OWN DEMONSTRATION - not a run of the presentation of the morning's service (until now: the presentation started

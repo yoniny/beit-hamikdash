@@ -221,10 +221,12 @@
       const yb = H(A, A.x0 + 1.5, F + 1.0, A.z1 - 0.5);
       if (phase === "pour") {
         // MIZRAK_ROD_501: הדם יוצא מן השפה הקדמית (הרחוקה מן היד) ונופל על היסוד שתחתיה; השלולית שם
-        const lip = mzLip(d.mz, -Math.PI / 2, _q), pz = clamp(lip.z, A.z1 + A.D - 0.92, A.z1 + A.D - 0.08), land = _s.set(lip.x, yb[1] + 0.02, pz);
+        // YESOD_POUR_502 (יוני, 10.12.2026: ״השפיכה לא ליסוד ממש אלא קצת ימינה״): the stream lands on the south yesod's own amah (x0+1 .. x0+2,
+        // ״ואוכל בדרום אמה אחת״) - until now wherever the lip was over in x (east of it)
+        const lip = mzLip(d.mz, -Math.PI / 2, _q), pz = clamp(lip.z, A.z1 + A.D - 0.92, A.z1 + A.D - 0.08), land = _s.set(clamp(lip.x, A.x0 + 1.12, A.x0 + 1.88), yb[1] + 0.02, pz);
         if (!CH.pool) CH.pool = new Vector3();
         if (t < T.pour0 + 0.85 || !CH.poolSet) { CH.pool.copy(land); CH.poolSet = true; }   // (BLOOD_KIT_501: a segment that starts after the pour finds its place too)
-        if (t > T.pour0 + 0.6 && t < T.pour1 + 0.3) d.drip.stream(lip, land, t, { n: 18, r: 0.02 });   // BLOOD_KIT_501
+        if (t > T.pour0 + 0.6 && t < T.pour1 + 0.3 && !CH.birdOnly) d.drip.stream(lip, land, t, { n: 18, r: 0.02 });   // BLOOD_KIT_501
         if (d.mz.userData.blood) d.mz.userData.blood.visible = t < T.pour1;
       } else if (d.mz.userData.blood) d.mz.userData.blood.visible = true;
       if (t > T.pour0 + 0.8) { const pp = CH.poolSet ? CH.pool : _s.set(yb[0], yb[1] + 0.02, yb[2]); d.pool.visible = true; d.pool.position.set(pp.x, yb[1] + 0.012, pp.z); const g = win(t, T.pour0 + 0.8, T.pour1); d.pool.scale.set(0.3 + 0.7 * g, 1, 0.3 + 0.7 * g); }
@@ -261,6 +263,10 @@
       const top1 = 3.25;
       d.drip.end();
       d.tag1.visible = K1.G.visible; d.tag1.position.set(K1.st.x, K1.st.y + top1, K1.st.z);
+      if (CH.birdOnly) {   // OF_CHATAT_502: inside the bird's demonstration (below) - the second priest and his bird alone
+        K1.G.visible = false; d.tag1.visible = false; if (d.mz) d.mz.visible = false; d.pool.visible = false;
+        for (const k of ORDER) for (const m of d.marks[k]) m.visible = false;
+      }
       d.tag2.visible = K2.G.visible && t < T.bird0 + 0.9; d.tag2.position.set(K2.st.x, K2.st.y + top1, K2.st.z);   // (BIRD_SEEN_501: לא במבט הקרוב, שבו השלט מסתיר)
     };
     // ===== THE CAPTIONS and THE EYE
@@ -424,6 +430,9 @@
         const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
         const sp = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.renderOrder = 45; sp.center.set(0.5, 0); sp.scale.set(0.46 * w / h, 0.46, 1); sp.visible = false; GO.add(sp); return sp;
       };
+      // OF_CHATAT_502: the comparison's two signs, over the two corners (large: seen from afar)
+      DO.tagUp = tagO("עולת העוף — למעלה, בקרן דרומית מזרחית"); DO.tagDn = tagO("חטאת העוף — למטה, בקרן מערבית דרומית");
+      for (const t of [DO.tagUp, DO.tagDn]) t.scale.multiplyScalar(3.2);
       DO.tagK = tagO("כהן — עולת העוף"); DO.tagA = tagO("בית הדשן"); DO.tagC = tagO("המראה והנוצה"); DO.tagH = tagO("הראש — על גבי האשים"); DO.tagB = tagO("הגוף — על גבי האשים");
       return DO;
     };
@@ -432,7 +441,12 @@
       const c = ways(A).corner.se, hc = A.horns.se, sz = A.z1 - 4.9;   // (the heap: 40-altar.js SALT_SE_501 - x 69.1, z 7.6 by the Mishnah's altar)
       return { c, hc, salt: [69.1, sz], step: [69.95, sz],   // he stands on the east sovev, his face to the heap over him
         // 11: he kneels at the sovev's edge, his face east, bent over it; his hands down on the wall under the sovev, 0.5 north of the corner
-        knee: { z: c[1] - 0.1, root: 68.3, drop: 0.75, lean: 1.1, wall: 70.5 },
+        // OF_KNEE_502 (יוני, 10.12.2026: ״כשהוא ממצא דמה, תראה שהוא בתוך המזבח״): the figure has no knees - it tilts whole from its feet,
+        // and its lower part is hidden in the sovev. Until now (root 68.3, drop 0.75, lean 1.1) its body came out of the walk at x 69.8 nearly
+        // lying, his shoulders 0.35 over the walk and still over it (70.46) - as one sunk in the altar. Now it comes out of the walk at x 70.0
+        // (the walk: 69.5 - the upper altar's face - to 70.66), more upright (52 degrees), his shoulders over the edge (70.8) and 0.62 over
+        // the walk: as one kneeling at the edge and bending over it, his hands down on the wall under the sovev
+        knee: { z: c[1] - 0.1, root: 68.88, drop: 0.885, lean: 0.9, wall: 70.5 },
         deshen: [64.05 + A.RX, 32.4 + A.RZ],   // ״מקום שנותנין מראות העוף״ (the Tamid's heap)
         stand: [65.4 + A.RX, 34.1 + A.RZ],   // where he stands to put them there
         pyre: [61.9 + A.RX, 1.0 + A.RZ] };   // the great pyre (40-altar.js GP; 57-menachot.js PYRE)
@@ -518,8 +532,9 @@
       const sepd = t >= T.sep, bend = win(t, T.mel0 + 0.6, T.mel1);
       // the wall under the sovev, on its east face, north of the corner (its face x = 70.5; the sovev's slab over it to 70.66)
       const wallY = F + 5.47, wz = KN.z + A.D;
-      let bodyP = fw(0.42, KF.sy - 0.5, 0.1, new Vector3()), yawB = S.yaw + 0.25, pitchB = 0;
-      if (t >= T.mel0 - 0.6 && t < T.kn0) { const u = win(t, T.mel0 - 0.6, T.mel0); bodyP.lerp(fw(0.46, KF.sy - 0.12, -0.02, _o3), u); yawB = S.yaw + 0.25 * (1 - u) - 0.1 * u; }
+      // OF_HOLD_502 (יוני, 10.12.2026: ״העוף, היד והיונה נתקעת בתוך הבן אדם״): the bird before him, clear of his robe - 0.6 before his middle (0.42 until now)
+      let bodyP = fw(0.6, KF.sy - 0.48, 0.1, new Vector3()), yawB = S.yaw + 0.25, pitchB = 0;
+      if (t >= T.mel0 - 0.6 && t < T.kn0) { const u = win(t, T.mel0 - 0.6, T.mel0); bodyP.lerp(fw(0.64, KF.sy - 0.16, -0.02, _o3), u); yawB = S.yaw + 0.25 * (1 - u) - 0.1 * u; }
       // 11: the body's neck (its cut) pressed to the wall under his feet - the body upright, its neck down and in to the wall, his hand outside the slab
       const press = (z0) => _o5.set(KN.wall + 0.24, wallY + 0.17, z0);
       const mz = win(t, T.mitz0 - 0.6, T.mitz0 + 0.5) * (1 - win(t, T.hk1 - 0.4, T.kn2 + 0.4));
@@ -653,10 +668,42 @@
         [T.d0 + 1.2, ...tripV], [T.d1 - 1.0, ...tripV], [T.p0 - 0.2, ...desh], [T.p1, ...desh], [T.u0 + 1.0, ...tripV], [T.u1 - 0.8, ...tripV],
         [T.sh0 - 0.6, ...close], [T.sh1 + 0.1, ...close], [T.bs0 + 0.2, ...high], [T.bs0 + 0.9, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
     };
+    // ===== OF_CHATAT_502 (יוני, 10.12.2026: ״צריך גם הדגמה לחטאת העוף. תכניס את זה, עולת העוף, חטאת העוף, בסלש כזה, באותה הדגמה, שיראו
+    // שם את ההבדל... אפילו עם שלטים, וזה ברור מאוד״): after the olat ha'of, in the same demonstration, the chatat ha'of - the bird's part of
+    // the chatat's demonstration (its second priest, at the south-west corner below; CH.birdOnly: without the first priest, his mizrak and
+    // the horns' blood), on its own clock. Between them the altar's south from afar, and two signs over the two corners; the captions set the
+    // two side by side in the Mishnah's words (זבחים ו, ד-ה; קינים א, א - read in his library, 80:39-40, 90:2); at the end the two signs
+    // again, and the differences in short. The view from afar and the times - model choices
+    const OC = { BR: 4.5, LEAD: 0.2, SUM: 7.0 };
+    const ctimesOC = () => { const T = otimes(), C = times(), c0 = C.bird0 - OC.LEAD, cs = T.end + OC.BR, ce = cs + (C.end - c0); return { T, C, c0, cs, ce, end: ce + OC.SUM }; };
+    const applyOC = (t) => {
+      const X = ctimesOC(), d = buildO();
+      if (t <= X.T.end) { G.visible = false; CH.birdOnly = false; applyO(t); d.tagUp.visible = d.tagDn.visible = false; return; }
+      applyO(X.T.end);
+      const dc = build(); G.visible = true; CH.birdOnly = true;
+      apply(X.c0 + clamp(t - X.cs, 0, X.C.end - X.c0));
+      const S = d.k.st, K2 = dc.k2.st, sg = t < X.cs + 0.4 || t > X.ce + 0.8;
+      d.tagUp.visible = sg; d.tagUp.position.set(S.x, S.y + 3.6, S.z);
+      d.tagDn.visible = sg; d.tagDn.position.set(K2.x, K2.y + 3.6, K2.z);
+      if (sg) dc.tag2.visible = false;
+    };
+    const okeysOC = () => {
+      const X = ctimesOC(), A = AL(), V = (x, y, lz) => H(A, x, y, lz), sh = X.cs - X.c0;
+      const wide = [V(60.5, F + 26, A.z1 + 27), V(60.5, F + 3, A.z1 - 4)];   // the altar's south, high over the big ramp (it stands between the two corners): both corners
+      const ck = keys().filter((k) => k[0] >= X.c0 - 1e-6).map((k) => [k[0] + sh, k[1], k[2]]);
+      return okeys().concat([[X.T.end + 1.4, ...wide], [X.cs - 0.6, ...wide]], ck, [[X.ce + 1.4, ...wide], [X.end, ...wide]]);
+    };
+    const ocapsOC = () => {
+      const X = ctimesOC(), sh = X.cs - X.c0, C = X.C;
+      const cc = caps().filter((c) => c[0] > C.bird0 + 0.01).map((c) => [c[0] + sh, c[1]]);
+      return ocaps().concat([[X.T.end + 0.6, "״חטאת העוף נעשית למטה, וחטאת בהמה למעלה. עולת העוף נעשית למעלה, ועולת הבהמה למטה״ (קינים א, א) — ועכשיו חטאת העוף: למטה, בקרן מערבית דרומית"]],
+        cc, [[C.mitz1 + sh, "״אין למזבח אלא דמה, וכלה לכהנים״ (זבחים ו, ד). ובעולת העוף: ״וספגו במלח, וזרקו על גבי האשים״ (ו, ה)"],
+        [X.ce + 0.6, "ההבדלים, בקיצור — עולת העוף: למעלה, בקרן דרומית מזרחית; מבדיל את הראש; ממצה את דמה על הקיר; הראש והגוף על האשים. חטאת העוף: למטה, בקרן מערבית דרומית; אינו מבדיל; מזה מדמה על הקיר, והשירים מתמצים על היסוד; אין למזבח אלא דמה, וכולה לכהנים"]]);
+    };
     const leaveO = () => {
       if (!OF.saved) return;
       const sv = OF.saved; OF.saved = null;
-      GO.visible = false;
+      GO.visible = false; G.visible = false; CH.birdOnly = false;
       if (sv.lg) sv.lg.visible = sv.labels;
       if (SH.demoHour) SH.demoHour.clear();
     };
@@ -671,8 +718,9 @@
       if (lg) lg.visible = false;
       GO.visible = true;
       OF.run = true;
-      applyO(0);
-      Wk.run(okeys(), ocaps(), finishO);
+      build(); FLC.clear(); CH.poolSet = false; G.visible = false;   // OF_CHATAT_502
+      applyOC(0);
+      Wk.run(okeysOC(), ocapsOC(), finishO);
       if (from > 0 && typeof Wk.seek === "function") Wk.seek(from);   // OLAT_OF_501: the switch (sh115) - from just before the crop
       return true;
     };
@@ -680,8 +728,8 @@
     ctx2.animated.push(() => {
       if (!OF.run) return;
       const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
-      try { applyO(t); } catch (e) { if (!OF.warned) { OF.warned = true; console.warn("[olatOf]", e && e.message); } }
-      if (SH.demoHour) SH.demoHour.set(10, "עולת העוף");
+      try { applyOC(t); } catch (e) { if (!OF.warned) { OF.warned = true; console.warn("[olatOf]", e && e.message); } }
+      if (SH.demoHour) SH.demoHour.set(10, t > otimes().end ? "חטאת העוף" : "עולת העוף");
     });
     (SH.demoStops || (SH.demoStops = [])).push({
       id: "olatOfDemo", running: () => OF.run, stop: stopO,
@@ -690,6 +738,6 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { stopO(); startO(); }
     });
-    SH.olatOfDemo = { keys: () => okeys(), start: () => startO(0), focus: (part) => { const T = otimes(); stopO(); return startO(part === "crop" ? T.cr0 - 2.5 : 0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyO(t); return okeys(); }, D: () => DO,
+    SH.olatOfDemo = { keys: () => okeysOC(), start: () => startO(0), CT: () => ctimesOC(), focus: (part) => { const T = otimes(); stopO(); return startO(part === "crop" ? T.cr0 - 2.5 : 0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyOC(t); return okeysOC(); }, D: () => DO,
       set: (k, v) => { if (k in OF && typeof v === "string") OF[k] = v; return OF[k]; } };
   }
