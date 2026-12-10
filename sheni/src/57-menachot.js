@@ -60,6 +60,11 @@
       const Fn = F2.clone().normalize(), Nt = N.clone().addScaledVector(Fn, -N.dot(Fn)).normalize(), Bt = new Vector3().crossVectors(Fn, Nt);
       return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
     };
+    // KEMITZAH_502: הקמץ בתוך היד - לפני כף היד, תחת האצבעות הכפופות (במסגרת של היד: hand.js, מסובב כ־handRaw), וסיבובו עם היד
+    // HOLD_RING_502: כף היד השמאלית פתוחה ופונה למעלה (הבצק, ערמת האפויות), במסגרת הנטייה של הדמות
+    const palmUpL = (K) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -(K.st.lean || 0)).multiply(handQl(LH, new Vector3(-0.1, -0.15, 1), new Vector3(0, 1, 0)));
+    const palmFw = (q) => { const c = Math.cos(q.yaw), s2 = Math.sin(q.yaw); return new Vector3(-0.1 * c + s2, -0.15, 0.1 * s2 + c).normalize(); };   // (אותה כף יד, בעולם: מן הפרק אל האצבעות)
+    const KMZ_LUMP = new Vector3(0.01, -0.085, -0.032).applyAxisAngle(new Vector3(0, 1, 0), RH * 0.95).multiplyScalar(KF.FS), KMZ_Q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), RH * 0.95);
     // ---- the altar's measures now (as 57-chatat.js AL): its place (z), the Mishnah's or R. Yose's first
     const AL = () => {
       const P = SH.altarPlace, D = P && P.dz && P.dz[P.current] != null ? P.dz[P.current] : 12.5;
@@ -263,10 +268,17 @@
     const reachOk = (pts, L) => { const c = Math.cos(L), s = Math.sin(L); for (const [sd, a, h, f] of pts) { const dx = a - sd * SHX, dy = h - SHY * c, dz = f - SHY * s; if (dx * dx + dy * dy + dz * dz > ARM * ARM) return false; } return true; };
     const leanFor = (pts) => { if (reachOk(pts, 0)) return 0; if (!reachOk(pts, 0.5)) return 0.5; let a = 0, b = 0.5; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (reachOk(pts, m)) b = m; else a = m; } return b + 0.01; };
     // R: יד אל נקודה; בבדיקה (MN.chk) - נרשם כל מקום שהיד לא הגיעה אליו, יד מאחורי הגב, ויד שעוברת לצד השני (שיכול ידיים)
+    // HOLD_RING_502 (יוני, 10.12.2026: ״כל הכלים במנחות של הבעלים לא תפוסים טוב בידים לאורך כל ההדגמה״): עד כאן פרק היד הגיע אל
+    // הנקודה שבה אוחזים בכלי (צוואר הכד, שפת הקערה), והאצבעות הסגורות היו כשתי עשיריות אמה הלאה ממנה - הכלי ריחף ליד היד. עכשיו
+    // ביד סגורה (grip) מרכז הטבעת של האצבעות מגיע אל הנקודה (פעמיים: היד מכוונת לפי האמה); ומה שמונח ביד - במקום הטבעת או על כף היד
+    const ringW = (K, sd, pose, out) => { const A = K.arms[sd], KK = SH.priestKit; const v = KK && KK.handAt ? KK.handAt(sd, pose || "grip").applyQuaternion(A.hd.quaternion).add(A.hd.position) : A.hd.position.clone(); return toW(K, v, out || new Vector3()); };
     const R = (K, sd, P, pose, q) => {
+      if (typeof q === "function") q = q(K);
       reach(K, sd, P, pose, q);
+      const ring = pose === "grip" && !P._wr && SH.priestKit && SH.priestKit.handAt;
+      if (ring) { const tg = P.clone(); for (let i = 0; i < 2; i++) { tg.add(_p.copy(P).sub(ringW(K, sd, "grip", _w))); reach(K, sd, tg, pose, q); } }
       if (MN.chk) {
-        const h = handW(K, sd, _w), dd = h.distanceTo(P), L = toL(K, P, _p), who = K === D.owner ? "owner" : "priest";
+        const h = ring ? ringW(K, sd, "grip", _w) : handW(K, sd, _w), dd = h.distanceTo(P), L = toL(K, P, _p), who = K === D.owner ? "owner" : "priest";
         if (dd > 0.04) MN.chk.push([+MN.ct.toFixed(2), who, sd, "far", +dd.toFixed(2)]);
         const fz = (P.x - K.st.x) * Math.sin(K.st.yaw) + (P.z - K.st.z) * Math.cos(K.st.yaw);   // (behind his body, not his leaning chest)
         if (fz < 0.05) MN.chk.push([+MN.ct.toFixed(2), who, sd, "behind", +fz.toFixed(2)]);
@@ -358,7 +370,7 @@
         const cupP = TP(AT.frankCup[0], AT.frankCup[1], 0.08), kP = d.kli[i].position.clone().add(new Vector3(0, 0.16, 0));
         const g1 = win(t, t0, t0 + 0.4), g2 = win(t, t0 + 0.5, t0 + 0.9), gr = win(t, t0 + 1.0, t0 + 1.4);
         const hp = new Vector3().lerpVectors(cupP, kP, sm(g2));
-        if (t < t0 + 1.4) { H.push([RH, gr > 0 ? toward(qO, RH, hp, 1 - gr) : toward(qO, RH, hp, g1), "fist"]); if (g1 >= 1 && g2 < 1) { d.pinch.visible = true; d.pinch.position.copy(handW(O, RH, _w)); } }
+        if (t < t0 + 1.4) { H.push([RH, gr > 0 ? toward(qO, RH, hp, 1 - gr) : toward(qO, RH, hp, g1), "fist"]); if (g1 >= 1 && g2 < 1) { d.pinch.visible = true; d.pinch.position.copy(ringW(O, RH, "fist", _w)); } }
         if (t >= t0 + 0.9) d.frank[i].visible = true;
       };
       // ======= the fine flour (s 0)
@@ -427,7 +439,7 @@
           place(d.cup, cupP, cupYaw, 0, tipC);
           if (inHand) HK.push([LH, OPl(K, qK, 0.41, 1.91, 0.46), "grip"]);
           else if (t >= T.cup) HK.push([LH, toward(qK, LH, ptOf(d.cup, 0.15, 0.05, 0), win(t, T.cup, T.cup + 0.4)), "grip"]);
-          if (inHand) post.push(() => { const h = handW(K, LH, new Vector3()); place(d.cup, new Vector3(), cupYaw, 0, tipC); const off = ptOf(d.cup, 0.15, 0.05, 0); place(d.cup, h.sub(off), cupYaw, 0, tipC); cupP = d.cup.position.clone(); });
+          if (inHand) post.push(() => { const h = ringW(K, LH, "grip"); place(d.cup, new Vector3(), cupYaw, 0, tipC); const off = ptOf(d.cup, 0.15, 0.05, 0); place(d.cup, h.sub(off), cupYaw, 0, tipC); cupP = d.cup.position.clone(); });
           if (t < T.pass) { if (t >= T.give) { const g = win(t, T.give, T.pass); place(k0, k0.position, Math.PI); HK.push([LH, toward(qK, LH, ptOf(k0, -R_KLI - 0.01, 0.07, 0), g), "grip"], [RH, toward(qK, RH, ptOf(k0, R_KLI + 0.01, 0.07, 0), g), "grip"]); } }
           else if (t < T.cut1) { const g = win(t, T.pass, T.pass + 0.9); kP = new Vector3().lerpVectors(TP(0, 0.55, 0.35), carryP(), sm(g)); }
           else if (t < T.set) {
@@ -442,27 +454,67 @@
             if (gOut < 1) HK.push([LH, toward(qK, LH, ptOf(k0, R_KLI + 0.01, 0.07, 0), 1 - gOut), "grip"], [RH, toward(qK, RH, ptOf(k0, -R_KLI - 0.01, 0.07, 0), 1 - gOut), "grip"]);
           }
           // at the silver table: the frankincense aside; the handful; into the cup; the frankincense gathered onto it
-          const kometzTaken = t >= T.kometz + 0.8, fy = kliPos.y + 0.12, rs = MN.kem === "rashi", palmUp = () => handQl(RH, new Vector3(0.2, -0.15, 1), new Vector3(0, 1, 0));
-          if (t >= T.aside && t < T.walk) {
-            const c = SVk;
-            if (t < T.kometz) { const g = win(t, T.aside, T.aside + 0.4), g2 = win(t, T.aside + 0.45, T.aside + 0.95); HK.push([RH, toward(qK, RH, new Vector3(c.x + 0.02 + 0.08 * sm(g2), fy + 0.02, c.z - 0.05 * sm(g2)), g), "rest"]); }
-            // KEMITZAH_501: the Rambam (13:13) "פושט אצבעותיו על פס ידו וקומץ" - the whole hand closed on it; Rashi and the Bartenura: "חופה
-            // שלש אצבעותיו על פס ידו" - three fingers folded, and "הופך גב ידו למטה" (Rashi 11a) - the palm up as it goes to the cup
-            else if (t < T.intoCup) { const g = win(t, T.kometz, T.kometz + 0.8), up = rs ? win(t, T.kometz + 0.9, T.kometz + 1.5) : 0; HK.push([RH, new Vector3(c.x - 0.03, fy + 0.02 - 0.04 * Math.sin(g * Math.PI) + 0.05 * up, c.z + 0.03), g > 0.5 ? (rs ? "fist" : "grip") : "rest", up > 0.05 ? palmUp() : undefined]); if (g > 0.5) post.push(() => { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + 0.1 * up, h.z); }); }
-            else if (t < T.gather) { const g = win(t, T.intoCup, T.intoCup + 0.9); HK.push([RH, new Vector3().lerpVectors(new Vector3(c.x, fy + 0.04, c.z), cupP.clone().add(new Vector3(0, 0.16, 0)), sm(g)), g < 0.9 ? (rs ? "fist" : "grip") : "rest", rs && g < 0.75 ? palmUp() : undefined]); if (g < 0.9) post.push(() => { d.handful.visible = true; const h = handW(K, RH, _w); d.handful.position.set(h.x, h.y - 0.06 + (rs && g < 0.75 ? 0.1 : 0), h.z); }); }
-            else { const g = win(t, T.gather, T.gather + 1.0), gr = win(t, T.gather + 1.1, T.gather + 1.5), a0 = new Vector3(c.x + 0.1, fy + 0.03, c.z - 0.05), a1 = cupP.clone().add(new Vector3(0, 0.14, 0)); HK.push([RH, toward(qK, RH, new Vector3().lerpVectors(a0, a1, sm(g)), 1 - gr), "fist"]); if (g > 0.05 && g < 0.95) post.push(() => { d.pinch.visible = true; d.pinch.position.copy(handW(K, RH, _w)); }); }
+          // KEMITZAH_502 (יוני, 10.12.2026: ״בשתי הקריאות התפיסה לא נכונה והקמיצה ממש לא ברורה״): עד כאן היד נלחצה אל הסלת מלמעלה
+          // וגב היד למעלה, האצבעות יצאו דרך דופן הכלי, והקמץ היה כדור ליד פרק היד, לא בתוכה. עכשיו, בשתי הקריאות, כפירוש רש״י ל״כדקמצי
+          // אינשי״ (מנחות יא:, רש״י 2186:451): ״מכניס צדי אצבעותיו ודוחק בקמח והקמח נכנס בתוך ידו״ - והכסף משנה (4257:683) מביא אותו
+          // ללשון הרמב״ם ״כדרך שקומץ כל האדם״; והברטנורא (635:21) לאותה לשון במשנה ״פושט את אצבעותיו על פס ידו״: ״מכניס צדי אצבעותיו
+          // בקמח ומכניס הקמח לתוך ידו״. לא ״בראשי אצבעותיו... ופס ידו כלפי קמח״ ולא ״מן הצדדין״ (גב היד על הקמח) - ״דכל הני אבעיא לן
+          // בגמרא ועלו בתיקו״ (תוספות יום טוב, 950:25). היד על צדה, הזרת למטה, נכנסת אל הסלת ונסגרת - לרמב״ם כל האצבעות (kmz5), לרש״י
+          // שלש, והקטנה והאגודל ישרות (kmz3, hand.js); הקמץ בתוך היד; לרש״י ״הופך גב ידו למטה כדי שלא יפול מן הקומץ כלום״ (רש״י
+          // 2186:436). ולכלי שבידו השמאלית - היד נהפכת ונפתחת, והקמץ נופל לתוכו. המקומות, הזמנים והזוויות - בחירות מודל
+          const kometzTaken = t >= T.kometz + 0.85, rs = MN.kem === "rashi";
+          if (t >= T.aside && t < T.gather) {
+            const yS = 0.095, kL = (x, y, z) => ptOf(k0, x, y, z), cy = Math.cos(qK.yaw), sy = Math.sin(qK.yaw);
+            const toWd = (v) => new Vector3(v.x * cy + v.z * sy, v.y, -v.x * sy + v.z * cy).normalize();   // (מסגרתו - x לשמאלו, z לפניו - אל העולם)
+            const SIDE = [new Vector3(-0.1, -0.35, 1), new Vector3(1, 0, 0)], UPP = [new Vector3(0.12, -0.12, 1), new Vector3(0, 1, 0)], DWN = [new Vector3(0, -0.45, 1), new Vector3(0.15, -1, 0.1)];
+            const mixD = (A, B, u) => [new Vector3().lerpVectors(A[0], B[0], u), new Vector3().lerpVectors(A[1], B[1], u)];
+            let Pm, FN, ps = "flat", lump = 0, drop = -1, g0 = 1;
+            if (t < T.kometz) {
+              // ״ומסלק את כל לבונתה לצד אחד״: כף היד למטה, קצות האצבעות ליד הלבונה, ודוחף אותה לשמאלו - בתוך הכלי
+              const g2 = win(t, T.aside + 0.45, T.aside + 0.95), up = win(t, T.aside + 1.0, T.kometz);
+              g0 = win(t, T.aside, T.aside + 0.4); FN = [new Vector3(0.3, -0.55, 1), new Vector3(0, -1, 0.3)];
+              Pm = kL(-0.07 + 0.1 * g2, yS + 0.03 + 0.1 * up, -0.02 * g2).addScaledVector(toWd(FN[0]), -0.2);
+              ps = "flat";
+            } else if (t < T.intoCup) {
+              // הקמיצה: היד מסתובבת על צדה מעל הסלת, נכנסת בה, נסגרת, ועולה עם הקמץ (לרש״י - נהפכת, גב היד למטה)
+              const gDn = win(t, T.kometz + 0.3, T.kometz + 0.65), gUp = win(t, T.kometz + 0.95, T.kometz + 1.4), gTn = rs ? gUp : 0;
+              FN = t < T.kometz + 0.3 ? mixD([new Vector3(0.3, -0.55, 1), new Vector3(0, -1, 0.3)], SIDE, win(t, T.kometz, T.kometz + 0.3)) : mixD(SIDE, UPP, gTn);
+              Pm = kL(-0.05, lerp(yS + 0.17, yS + 0.02, gDn) + 0.2 * gUp, -0.06);
+              ps = t < T.kometz + 0.68 ? "flat" : t < T.kometz + 0.78 ? "rest" : (rs ? "kmz3" : "kmz5");
+              lump = t >= T.kometz + 0.78 ? 1 : 0;
+            } else {
+              // ״ונותן הקמץ לכלי שרת״: מעל הכלי שבשמאלו, היד נהפכת ונפתחת, והקמץ נופל לתוכו
+              const gGo = win(t, T.intoCup, T.intoCup + 0.6), gRel = win(t, T.intoCup + 0.55, T.intoCup + 0.8), open = t >= T.intoCup + 0.8, gAw = win(t, T.intoCup + 1.0, T.gather);
+              const from = kL(-0.05, yS + 0.22, -0.06), over = cupP.clone().add(new Vector3(0, 0.2, 0));
+              FN = mixD(rs ? UPP : SIDE, DWN, gRel);
+              Pm = new Vector3().lerpVectors(from, over, sm(gGo)).add(new Vector3(0, 0.08 * gAw, 0));
+              ps = open ? "open" : (rs ? "kmz3" : "kmz5"); lump = open ? 0 : 1; drop = open ? win(t, T.intoCup + 0.8, T.intoCup + 1.05) : -1;
+            }
+            const Fw = toWd(FN[0]), wrist = Pm.clone().addScaledVector(Fw, -0.12 * KF.FS / 1.4);   // (פרק היד - מאחורי אמצע כף היד)
+            HK.push([RH, toward(qK, RH, wrist, g0), ps]);
+            post.push(() => {
+              const tg = g0 < 1 ? new Vector3().lerpVectors(toW(K, hangW(K.arms[RH]), new Vector3()), wrist, sm(g0)) : wrist;
+              R(K, RH, tg, ps, new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -(K.st.lean || 0)).multiply(handQl(RH, FN[0], FN[1])));
+              const hd = K.arms[RH].hd; K.G.updateMatrixWorld(true);
+              if (lump) { d.handful.visible = true; d.handful.position.copy(hd.localToWorld(KMZ_LUMP.clone())); hd.getWorldQuaternion(d.handful.quaternion).multiply(KMZ_Q); d.handful.scale.set(1.1, 1.57, 0.76); }
+              else if (drop >= 0 && drop < 1) { d.handful.visible = true; const a0 = hd.localToWorld(KMZ_LUMP.clone()), a1 = cupP.clone().add(new Vector3(0, 0.06, 0)); d.handful.position.lerpVectors(a0, a1, drop * drop); d.handful.scale.set(1.1, 1.2, 0.9); }
+            });
+          }
+          if (t >= T.gather && t < T.walk) {
+            const c = SVk, fy = kliPos.y + 0.12;
+            { const g = win(t, T.gather, T.gather + 1.0), gr = win(t, T.gather + 1.1, T.gather + 1.5), a0 = new Vector3(c.x + 0.1, fy + 0.03, c.z - 0.05), a1 = cupP.clone().add(new Vector3(0, 0.14, 0)); HK.push([RH, toward(qK, RH, new Vector3().lerpVectors(a0, a1, sm(g)), 1 - gr), "fist"]); if (g > 0.05 && g < 0.95) post.push(() => { d.pinch.visible = true; d.pinch.position.copy(ringW(K, RH, "fist", _w)); }); }
           }
           // the frankincense on the vessel: on it, then aside, then gone (gathered)
-          if (t < T.gather + 0.2) { d.frank[0].visible = true; d.frank[0].position.set(t >= T.aside + 0.95 ? 0.1 : 0, 0.1, t >= T.aside + 0.95 ? -0.04 : 0); }
+          if (t < T.gather + 0.2) { const gF = win(t, T.aside + 0.45, T.aside + 0.95); d.frank[0].visible = true; d.frank[0].position.set(0.1 * gF, 0.1, -0.02 * gF); }   // (KEMITZAH_502: עם האצבעות, לא בקפיצה)
           kliLevel(0, kometzTaken ? 0.055 : 0.07, mixM);
-          if (t >= T.intoCup + 0.8) d.cupFill.visible = true;
+          if (t >= T.intoCup + 1.0) d.cupFill.visible = true;   // (KEMITZAH_502: כשהקמץ נופל לתוכו)
           if (t >= T.gather + 1.0) d.cupFrank.visible = true;
           if (t >= T.salt && t < T.toFire) {
             // ״ומולחו״: a pinch from the heap of salt on the altar's top onto the handful (he bends to the heap, the cup in his hand with him)
-            const hx = lerp(P.SALTP[0], P.SALT[0], 0.75), hz = lerp(P.SALTP[1], P.SALT[1], 0.75), hp0 = cupP.clone().add(new Vector3(0, 0.15, 0)), heap = new Vector3(hx, FL(hx, hz) + 0.06, hz);
+            const hx = lerp(P.SALTP[0], P.SALT[0], 0.8), hz = lerp(P.SALTP[1], P.SALT[1], 0.8), hp0 = cupP.clone().add(new Vector3(0, 0.15, 0)), heap = new Vector3(hx, FL(hx, hz) + 0.3, hz);   // (HOLD_RING_502: על פני הערמה, בצדה הקרוב - לא בגובה הרצפה, שהיד לא הגיעה אליו)
             const g1 = win(t, T.salt, T.salt + 0.8) * (1 - win(t, T.salt + 1.3, T.salt + 2.1)), gr = win(t, T.salt + 2.4, T.salt + 2.9);
             HK.push([RH, toward(qK, RH, new Vector3().lerpVectors(hp0, heap, sm(g1)), t < T.salt + 0.5 ? win(t, T.salt, T.salt + 0.5) : 1 - gr), "fist"]);
-            if (t > T.salt + 0.9 && t < T.salt + 2.3) post.push(() => { d.salt.visible = true; d.salt.position.copy(handW(K, RH, _w)).add(new Vector3(0, -0.04, 0)); });
+            if (t > T.salt + 0.9 && t < T.salt + 2.3) post.push(() => { d.salt.visible = true; d.salt.position.copy(ringW(K, RH, "fist", _w)); });
           }
           if (t >= T.burn) {
             // ״ונותנו על גבי האשים מכלי שרת״: the cup tipped forward, the handful flies onto the pyre
@@ -470,7 +522,7 @@
             post.push(() => { if (g > 0.2 && g < 0.98) { const u2 = (g - 0.2) / 0.78; d.fly.visible = true; d.fly.position.set(lerp(cupP.x, py.x, u2), lerp(cupP.y + 0.1, py.y, u2) + Math.sin(u2 * Math.PI) * 0.8, lerp(cupP.z, py.z, u2)); } });
             if (g > 0.2) { d.cupFill.visible = false; d.cupFrank.visible = false; }
           }
-          const dropS = t >= T.salt && t < T.toFire ? 0.75 * win(t, T.salt, T.salt + 0.7) * (1 - win(t, T.salt + 2.2, T.salt + 2.9)) : 0;
+          const dropS = t >= T.salt && t < T.toFire ? 0.9 * win(t, T.salt, T.salt + 0.7) * (1 - win(t, T.salt + 2.2, T.salt + 2.9)) : 0;
           pose(K, qK, HK, 0, dropS);
           for (const f of post) f();
           d.cup.visible = true;
@@ -531,7 +583,7 @@
           if (u < BK.bake) {
             d.dough.visible = n < 10; doughHand = true; const sc = 0.14 * Math.cbrt(Math.max(0.05, 1 - n / 10)); d.dough.scale.set(sc, sc * 0.75, sc * 0.95);
             const j = Math.min(9, n), fr = k - n, sp = spot(j).p, toSp = fr < 0.5 ? sm(fr * 2) : sm((1 - fr) * 2);
-            H.push([LH, dHand, "grip"], [RH, NL(new Vector3().lerpVectors(dHand.clone().add(new Vector3(0, 0.05, 0)), sp.clone().add(new Vector3(0, 0.05, 0)), toSp)), "rest"]);
+            H.push([LH, dHand, "flat", palmUpL], [RH, NL(new Vector3().lerpVectors(dHand.clone().addScaledVector(palmFw(qO), 0.12 * KF.FS / 1.4).add(new Vector3(0, 0.08, 0)), sp.clone().add(new Vector3(0, 0.05, 0)), toSp)), "rest"]);
           }
           for (let j = 0; j < n; j++) { const q = bread[j], S2 = spot(j); q.visible = true; q.position.copy(S2.p); if (S2.rot != null) q.rotation.set(0, S2.rot, Math.PI / 2 - 0.25); else q.rotation.set(0, 0, 0); col(q); }
         }
@@ -548,8 +600,8 @@
           if (wafers && u >= BK.anoint - 0.15) hL = new Vector3().lerpVectors(hold, overT, sm(win(u, BK.anoint - 0.15, BK.anoint + 0.25)));
           if (u >= b0 - 0.4) hL = new Vector3().lerpVectors(wafers ? overT : hold, overV, sm(win(u, b0 - 0.4, b0)));
           if (u >= bEnd) hL = toward(qO, LH, overV, 1 - win(u, bEnd, bEnd + 0.4));
-          H.push([LH, hL, "grip"]);
-          const pileTop = hL.clone().add(new Vector3(0, 0.03 + Math.ceil(Math.max(0, pileN - brokeN) / 4) * (wafers ? 0.014 : 0.032), 0));
+          H.push([LH, hL, "flat", palmUpL]);   // (HOLD_RING_502: הערמה על כף היד, לא ביד סגורה)
+          const pileTop = hL.clone().addScaledVector(palmFw(qO), 0.12 * KF.FS / 1.4).add(new Vector3(0, 0.03 + Math.ceil(Math.max(0, pileN - brokeN) / 4) * (wafers ? 0.014 : 0.032), 0));
           if (u < BK.back) {
             // his right hand: from the pile to the next one on the pan / the oven's wall, and back with it
             const j = Math.min(9, n), fr = k - n, sp = spot(j).p, toSp = fr < 0.5 ? sm(fr * 2) : sm((1 - fr) * 2);
@@ -572,8 +624,8 @@
         if (u >= fT) frankAct(i, T.b[i - 1] + fT);
         pose(O, qO, H, lean0);
         // the dough, the pile - on his left hand as it came to be; the pieces in the vessel
-        if (doughHand) d.dough.position.copy(handW(O, LH, new Vector3())).add(new Vector3(0, 0.05, 0));
-        if (pileN > 0) { const sp0 = handW(O, LH, new Vector3()).add(new Vector3(0, 0.03, 0)); for (let j = brokeN; j < pileN; j++) { const q = bread[j], k2 = j - brokeN, ly = Math.floor(k2 / 4), a = (k2 % 4) * Math.PI / 2 + ly * 0.8, r = ly === 2 ? 0.02 : 0.045; q.visible = true; q.rotation.set((k2 % 2 ? 0.12 : -0.12), j * 0.7, 0); q.position.set(sp0.x + Math.cos(a) * r, sp0.y + ly * (wafers ? 0.014 : 0.032), sp0.z + Math.sin(a) * r); col(q); } }   // (a low heap in his palm, four to a layer)
+        if (doughHand) d.dough.position.copy(ringW(O, LH, "flat")).add(new Vector3(0, 0.06, 0));   // (HOLD_RING_502: על כף היד הפתוחה)
+        if (pileN > 0) { const sp0 = ringW(O, LH, "flat").add(new Vector3(0, 0.025, 0)); for (let j = brokeN; j < pileN; j++) { const q = bread[j], k2 = j - brokeN, ly = Math.floor(k2 / 4), a = (k2 % 4) * Math.PI / 2 + ly * 0.8, r = ly === 2 ? 0.02 : 0.045; q.visible = true; q.rotation.set((k2 % 2 ? 0.12 : -0.12), j * 0.7, 0); q.position.set(sp0.x + Math.cos(a) * r, sp0.y + ly * (wafers ? 0.014 : 0.032), sp0.z + Math.sin(a) * r); col(q); } }   // (a low heap in his palm, four to a layer)
         const pc = win(u, b0, bEnd);
         if (pc > 0.02) { d.pieces[i].visible = true; d.pieces[i].scale.set(1, Math.max(0.15, pc), 1); }
         // the fine flour's vessel went with the priest

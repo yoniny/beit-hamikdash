@@ -277,11 +277,38 @@
       o.P.position.set(0, mv ? Math.abs(Math.sin(ph * Math.PI * 2)) * 0.03 : 0, 0); o.P.rotation.set(0, 0, 0); o.HG.rotation.set(mv ? Math.sin(ph * Math.PI * 4) * 0.04 : 0.05, 0, 0);
       if (typeof SH.oxLegs === "function") SH.oxLegs(o, PH.map((p) => (mv ? 0.3 * Math.sin((ph + p) * Math.PI * 2) : 0)), PH.map((p) => (mv ? Math.max(0, Math.sin((ph + p) * Math.PI * 2 + 1.3)) * 0.55 : 0)));
     };
+    // PARAH_THROAT_502 (יוני, 10.12.2026: ״בשתי הקריאות (כנראה שהרחקת א הפרה וזה התרחק מהכהן)״ - הדם נטף מכף היד אל העצים): עד כאן
+    // ״הגרון״ היה נקודה קבועה באוויר (X0 + 0.15), כאמה וחצי ממזרח לצוואר, והכהן עמד עוד אמה ורבע ממזרח לה, זקוף; ידו לא הגיעה אליה,
+    // והטיפות ירדו מכף היד אל העצים. עכשיו הגרון הוא נקודה על הצוואר עצמו (בקבוצת הראש: בצד התחתון של הצוואר, סמוך לראש), והחתך, הסכין,
+    // כף היד, הזרם והשפריץ יוצאים ממנו. הכהן כורע ממזרח לצווארה (״כהן עומד במזרח ופניו למערב״ - ג, ט), נוטה מעליו וידיו בגרון; אחרי
+    // הקבלה הוא קם וחוזר למקומו להזאות. הראש מוטה פחות אל החזה (PT.r; היה 0.75), כדי שהגרון לא ייבלע בחזה; פניה עדיין למערב.
+    // r - הטיית הראש; th - החתך, pa - כף היד, בקבוצת הראש; kd, ka - מקום הכהן מן הגרון (לרוחב הצוואר ולאורכו); lean, cr - נטייתו וכריעתו.
+    // כולם בחירות מודל
+    const PT = { r: 0.45, th: [-0.19, -0.31, 0.6], pa: [-0.16, -0.43, 0.72], kd: 1.6, ka: -0.4, lean: 0.5, cr: 0.7, yo: 0 };
+    const TH = { th: new Vector3(), n: new Vector3(), tg: new Vector3(), pa: new Vector3(), s: new Vector3(), a: new Vector3(), pk: [0, 0], yk: 0 };
+    const throatSet = () => {
+      const o = D.cow; o.G.updateMatrixWorld(true); const M = o.HG.matrixWorld;
+      TH.th.set(PT.th[0], PT.th[1], PT.th[2]).applyMatrix4(M); TH.pa.set(PT.pa[0], PT.pa[1], PT.pa[2]).applyMatrix4(M);
+      // הניצב והמשיק בחתך: חתך הצוואר שם - אליפסה (57-add208.js, הצוואר: מ־(0, 0, 0) עד (0, -0.1, 0.92), חצי עומקו מ־0.45 עד 0.3, חצי רוחבו מ־0.33 עד 0.24)
+      const u = clamp(PT.th[2] / 0.92, 0, 1), rv = 0.45 - 0.15 * u, rw = 0.33 - 0.09 * u, nx = PT.th[0] / (rw * rw), ny = (PT.th[1] + 0.1 * u) / (rv * rv);
+      TH.n.set(nx, ny, 0).normalize().transformDirection(M); TH.tg.set(ny, -nx, 0).normalize().transformDirection(M);
+      // גב הצוואר (הצד שאליו הכהן): ה־y של קבוצת הראש, שטוח
+      TH.s.set(0, 1, 0).transformDirection(M); TH.s.y = 0; TH.s.normalize();
+      const ax = -TH.s.z, az = TH.s.x, px = TH.th.x + TH.s.x * PT.kd + ax * PT.ka, pz = TH.th.z + TH.s.z * PT.kd + az * PT.ka;   // (ka - לאורך הצוואר; שלילי - אל הגוף)
+      TH.a.set(ax, 0, az); TH.pk = [px, pz]; TH.yk = Math.atan2(TH.th.x - px, TH.th.z - pz) + PT.yo;
+      return TH;
+    };
+    const crouchK = (K, h) => { if (!(h > 0)) return; K.st.y -= h; K.G.position.y -= h; };   // (כבפסח: הגוף יורד כמו שהוא; הכותונת מגיעה עד הרצפה)
+    const _kx = new Vector3(), _ky = new Vector3(), _kz = new Vector3(), _km = new Matrix4();
+    const basisQ = (q, X, Y, Z) => q.setFromRotationMatrix(_km.makeBasis(X, Y, Z));
+    // כף היד המקבלת: שטוחה, האצבעות אל מחוץ לצוואר ומעט למטה (לא כהמשך האמה - כך נכנסו האצבעות בדלדול שתחת הצוואר); ברבע של קבוצת הנטייה שלו
+    const _qW = new Quaternion(), _qL = new Quaternion(), _eK = new Euler(), _dH = new Vector3(), DOWN_ = new Vector3(0, -1, 0);
+    const palmQ = (K) => { _dH.set(-TH.s.x, -0.3, -TH.s.z).normalize(); _qW.setFromUnitVectors(DOWN_, _dH); return _qL.setFromEuler(_eK.set(K.st.lean, K.st.yaw, 0, "YXZ")).invert().multiply(_qW); };
     // the heifer bound and lying on her left side, her back to the east, her head to the south, her face turned west (3:9)
     const cowLie = (x, y, z, b) => {
       const o = D.cow; if (!o) return;
       o.G.position.set(x, y, z); o.G.rotation.set(0, 0, 0); o.G.visible = true;
-      o.P.rotation.set(0, 0, -Math.PI / 2); o.P.position.set(-1.85, 0.62, 0); o.HG.rotation.set(0.75, 0, 0);
+      o.P.rotation.set(0, 0, -Math.PI / 2); o.P.position.set(-1.85, 0.62, 0); o.HG.rotation.set(PT.r, 0, 0);
       if (typeof SH.oxLegs === "function") SH.oxLegs(o, [-0.85, -0.85, 0.9, 0.9], [0.9, 0.9, 0.9, 0.9]);
       const s = 1 - 0.55 * (b || 0); o.P.scale.set(s, 1 - 0.4 * (b || 0), 1);
     };
@@ -464,31 +491,37 @@
           // at x 3.55, its head at 2.35 over the deck), his hands on its two rails; at its head he steps over onto the deck (until now he
           // went straight to his place on the deck, through the rungs)
           const LX = (y) => X0 + 3.55 - 1.2 * clamp((y - Y) / (D.deckY + 0.6), 0, 1), f = win(t, T.climb0, T.slay0 - 1.3), y = lerp(Y, dk, f), g = win(t, T.slay0 - 1.3, T.slay0 - 0.3);
-          const x = lerp(LX(y) + 0.42, pe[0], g), z = lerp(Z0, pe[1], g), wob = Math.sin(t * 6) * 0.2, yh = y + KF.sy + 0.1;
-          stand(K, x, y, z, -Math.PI / 2, 0.08);
+          const TT = throatSet(), x = lerp(LX(y) + 0.42, TT.pk[0], g), z = lerp(Z0, TT.pk[1], g), wob = Math.sin(t * 6) * 0.2, yh = y + KF.sy + 0.1;   // PARAH_THROAT_502: אל מקומו ליד הצוואר
+          stand(K, x, y, z, lerp(-Math.PI / 2, TT.yk, g), 0.08);
           if (g < 0.5) { reach(K, RH, _p.set(LX(yh + wob) + 0.04, yh + wob, Z0 - 0.45), "grip"); reach(K, LH, _q.set(LX(yh - wob) + 0.04, yh - wob, Z0 + 0.45), "grip"); } else rest(K);
         } else if (t < T.desc0) {
-          stand(K, pe[0], dk, pe[1], -Math.PI / 2 + 0.25, 0.12);
-          if (t >= T.rcv) { D.gash.visible = true; D.gash.position.set(X0 + 0.2, dk + 0.75, Z0 + 1.85); D.gash.scale.set(0.15, 0.05, 0.035); }
-          const yehuda = SH.parahRecv.mode === "yehuda", throat = _r.set(X0 + 0.15, dk + 0.75, Z0 + 1.85);
+          // PARAH_THROAT_502: כורע ליד הצוואר מן השחיטה עד סוף הקבלה; קם וחוזר למקומו (pe) לפני ההזאות
+          const TT = throatSet(), up = win(t, T.sp0 - 0.9, T.sp0 - 0.1), kn = t < T.sp0 - 0.9 ? win(t, T.slay0, T.slay0 + 0.5) : 1 - up;
+          stand(K, lerp(TT.pk[0], pe[0], up), dk, lerp(TT.pk[1], pe[1], up), lerp(TT.yk, -Math.PI / 2 + 0.25, up), 0.12 + (PT.lean - 0.12) * kn); crouchK(K, PT.cr * kn);
+          const yehuda = SH.parahRecv.mode === "yehuda", throat = TT.th;
+          if (t >= T.rcv) { D.gash.visible = true; D.gash.position.copy(throat); basisQ(D.gash.quaternion, TT.tg, _ky.crossVectors(TT.n, TT.tg), TT.n); D.gash.scale.set(1, 0.4, 0.55); }
           const cupL = toW(K, _q.set(0.16, KF.sy - 0.5, 0.42)), cupR = toW(K, new Vector3(-0.14, KF.sy - 0.48, 0.44));
           if (t < T.rcv) {
-            // the slaughter: the knife in his right hand at the throat; the left palm under it (or, Rabbi Yehuda: the right receives)
-            const f = (t - T.slay0) / (T.rcv - T.slay0);
-            reach(K, RH, _p.set(throat.x + 0.1, throat.y + 0.05, throat.z - 0.25 + 0.5 * sm(f)), "grip"); reach(K, LH, _q.set(throat.x + 0.25, throat.y - 0.25, throat.z - 0.05), "flat");
-            handW(K, RH, _p); D.knife.position.copy(_p); D.knife.rotation.set(Math.PI / 2, 0, 0.3); D.knife.visible = true;
-            if (f > 0.35) { D.gash.visible = true; D.gash.position.set(throat.x + 0.05, throat.y, throat.z); D.gash.scale.set(0.15 * sm((f - 0.35) / 0.65), 0.05, 0.035); }
+            // the slaughter: the knife in his right hand across the throat, drawn to and fro; the left palm under it (or, Rabbi Yehuda: the right receives)
+            const f = (t - T.slay0) / (T.rcv - T.slay0), saw = f > 0.3 ? Math.sin((f - 0.3) * Math.PI * 4) * 0.07 : 0;
+            // (היד הימנית מצפון לשמאלית - פניו למערב; הלהב מן היד אל מעבר לחתך, על פני הצוואר)
+            reach(K, RH, _p.copy(throat).addScaledVector(TT.tg, 0.28 + saw).addScaledVector(TT.a, -0.15).addScaledVector(TT.n, 0.07), "grip"); reach(K, LH, TT.pa, "flat", palmQ(K));
+            handW(K, RH, _p); D.knife.position.copy(_p); _ky.copy(throat).addScaledVector(TT.tg, -0.16).addScaledVector(TT.n, 0.02).sub(_p).normalize(); _kz.copy(TT.n).addScaledVector(_ky, -TT.n.dot(_ky)).normalize(); _kx.crossVectors(_ky, _kz); basisQ(D.knife.quaternion, _kx, _ky, _kz); D.knife.visible = true;
+            if (f > 0.35) { D.gash.visible = true; D.gash.position.copy(throat); basisQ(D.gash.quaternion, TT.tg, _ky.crossVectors(TT.n, TT.tg), TT.n); D.gash.scale.set(Math.max(0.05, sm((f - 0.35) / 0.65)), 0.4, 0.55); }
           } else if (t < T.sp0) {
-            const f = win(t, T.rcv, T.rcv + 1.5);
-            if (!yehuda) { reach(K, LH, _q.set(throat.x + 0.25, throat.y - 0.28, throat.z - 0.05), "flat"); rest(K, RH); }
-            else if (t < T.rcv + 1.6) { reach(K, RH, _q.set(throat.x + 0.25, throat.y - 0.28, throat.z - 0.05), "flat"); rest(K, LH); }
-            else { const g = win(t, T.rcv + 1.6, T.sp0 - 0.3); reach(K, RH, _p.set(lerp(throat.x + 0.25, cupL.x, g), lerp(throat.y - 0.28, cupL.y + 0.08, g), lerp(throat.z - 0.05, cupL.z, g)), "flat"); reach(K, LH, cupL, "flat"); }
-            const hand = !yehuda || t < T.rcv + 1.6 ? (yehuda ? RH : LH) : LH;
-            handW(K, hand, _p); D.palm.position.set(_p.x, _p.y + 0.03, _p.z); D.palm.visible = true; D.palm.scale.setScalar(0.3 + 0.7 * f);
-            if (f < 1) { D.fdrops.stream(_r.set(throat.x, throat.y - 0.05, throat.z), _p.clone().add(new Vector3(0, 0.03, 0)), t, { n: 10, r: 0.018, splash: false }); }   // BLOOD_KIT_501: כטיפות
-            // PARAH_CUT_501: the spurt in the first moment, beside the flow into the palm
+            const f = win(t, T.rcv, T.rcv + 1.5), back = t >= T.sp0 - 0.9;
+            if (back) { reach(K, LH, cupL, "flat"); rest(K, RH); }
+            else if (!yehuda) { reach(K, LH, TT.pa, "flat", palmQ(K)); rest(K, RH); }
+            else if (t < T.rcv + 1.6) { reach(K, RH, TT.pa, "flat", palmQ(K)); rest(K, LH); }
+            else { const g = win(t, T.rcv + 1.6, T.sp0 - 1.0); reach(K, RH, _p.set(lerp(TT.pa.x, cupL.x, g), lerp(TT.pa.y, cupL.y + 0.08, g), lerp(TT.pa.z, cupL.z, g)), "flat"); reach(K, LH, cupL, "flat"); }
+            const hand = back || !yehuda || t >= T.rcv + 1.6 ? LH : RH;
+            handW(K, hand, _p); if (!back && !(yehuda && t >= T.rcv + 1.6)) _p.addScaledVector(_dH, 0.07);   // (PARAH_THROAT_502: אמצע כף היד השטוחה, לא פרק היד)
+            D.palm.position.set(_p.x, _p.y + 0.03, _p.z); D.palm.visible = true; D.palm.scale.setScalar(0.3 + 0.7 * f);
+            if (f < 1) { D.fdrops.stream(_r.copy(throat).addScaledVector(TT.n, 0.03), _p.clone().add(new Vector3(0, 0.03, 0)), t, { n: 10, r: 0.018, splash: false }); }   // BLOOD_KIT_501: כטיפות
+            // PARAH_CUT_501: the spurt in the first moment, beside the flow into the palm (PARAH_THROAT_502: out of the cut, along its normal)
             const su = t - T.rcv;
-            if (su < 1.3) D.spurt.forEach((m, k) => { const ph = (su * 1.6 + k * 0.11) % 1, a = (k % 5 - 2) * 0.18, v = 1.4 + (k % 3) * 0.3; m.position.set(throat.x + 0.1 + Math.sin(a) * v * ph * 0.4, throat.y + 0.05 + 0.5 * ph - 1.6 * ph * ph, throat.z + 0.05 + v * ph * 0.45); m.visible = m.position.y > dk + 0.05; });
+            // (PARAH_THROAT_502: גם הוא אל כף היד, בקשת קטנה מן החתך - הדם כולו בכף; עד כאן ניתז לצדדים וירד אל העצים)
+            if (su < 1.3) D.spurt.forEach((m, k) => { const ph = (su * 1.6 + k * 0.11) % 1, a = (k % 5 - 2) * 0.05, hh = 0.12 + (k % 3) * 0.05; m.position.copy(throat).lerp(_p, ph).addScaledVector(TT.n, 4 * hh * ph * (1 - ph)).addScaledVector(TT.tg, a * Math.sin(ph * Math.PI)); m.visible = true; });
           } else {
             // seven sprinklings toward the Holy of Holies: the finger dipped in the left palm, the blood shaken westward, the finger wiped on the
             // heifer (the Rambam 3:2); at the end the hand wiped on her (3:9)
@@ -660,9 +693,10 @@
       const out1 = [[E - 13, 4.4, -5.5], [E + 6, 2.0, 0]], out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
       const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 2.2, TZ - 6.5]], lay = [[TX + 7.5, Y + 3.8, TZ - 4.2], [TX + 1.0, Y + 2.5, TZ - 6.9]];
       const pyreW = [[X0 + 13, Y + 7.5, Z0 + 13], [X0, Y + 2.8, Z0]], lift = [[X0 + 12, Y + 5.5, Z0 + 8], [X0 + 1, Y + 3.2, Z0 + 0.5]];
-      // PARAH_CUT_501: the slaughter and the receiving from the south-west, low - the throat, the knife, the palm (until now over his back);
+      // PARAH_CUT_501: the slaughter and the receiving (until 5.0.1 from the south-west, low; until then over his back - now: PARAH_THROAT_502 below);
       // WIPE_501: the wiping from the north-east, by her flank (he stands south-east of her)
-      const slay = [[X0 - 2.6, dk + 2.3, Z0 + 4.6], [X0 + 0.25, dk + 0.7, Z0 + 1.6]], wipe = [[X0 + 2.8, dk + 2.4, Z0 - 2.9], [X0 + 0.6, dk + 0.85, Z0 - 0.1]], spr = [[X0 + 5.5, dk + 4.4, Z0 + 2.2], [X0 - 30, dk - 4, Z0 - 0.5]], sprFar = [[X0 + 9, dk + 8, Z0 + 9], [X0 - 300, dk - 30, Z0]];
+      // PARAH_THROAT_502: ממערב, מעט מצפון ולמעלה - הכהן מול המצלמה, הסכין, החתך וכף היד שתחתיו (הגרון כ־X0 - 0.76, dk + 0.75, Z0 + 1.33)
+      const slay = [[X0 - 2.5, dk + 2.05, Z0 + 0.85], [X0 - 0.65, dk + 0.95, Z0 + 1.4]], wipe = [[X0 + 2.8, dk + 2.4, Z0 - 2.9], [X0 + 0.6, dk + 0.85, Z0 - 0.1]], spr = [[X0 + 5.5, dk + 4.4, Z0 + 2.2], [X0 - 30, dk - 4, Z0 - 0.5]], sprFar = [[X0 + 9, dk + 8, Z0 + 9], [X0 - 300, dk - 30, Z0]];
       const light = [[X0 - 11, Y + 4.5, Z0 + 7], [X0 - 3, Y + 1.2, Z0 + 1]], fire = [[X0 + 16, Y + 8, Z0 - 12], [X0, Y + 4, Z0]], decl = [[X0 + 13, Y + 4.6, Z0 - 8.5], [X0 + 5.5, Y + 2.6, Z0 - 2]];
       const beat = [[X0 + 7, Y + 5, Z0 + 7], [X0, Y + 0.6, Z0 + 0.8]], div = [[X0 + 9, Y + 6, Z0 + 11], [X0 - 1, Y + 1, Z0 + 3]], end = [[X0 + 22, Y + 14, Z0 + 16], [X0 - 60, Y - 12, Z0]];
       const cut = (t, a, b) => [[t - 0.05, ...a], [t, ...b]];   // a cut between far places: the eye stays, and is at once at the next

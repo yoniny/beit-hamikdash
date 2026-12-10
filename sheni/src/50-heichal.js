@@ -685,19 +685,46 @@
     const wallBox = (w, h, d, x, y, z, s, keep) => { const m = H2.box(cellsG, w, h, d, M2.marble, x, y, z); if (s > 0 && !keep) cutS.push(m); return m; };
     const dark = new MeshStandardMaterial({ color: 0x15110b, roughness: 1 });
     const unitBox = new BoxGeometry(1, 1, 1);
+    // CELLS_LOW_502 (יוני, 10.12.2026: ״תאים מול האוטם״; 111 (6)): the lower storey of the cells stands opposite the otem - six amot, from
+    // the court's floor to the heichal's (the Raavad, Hasagot 4:9; the Tosafot Yom Tov on Middot 4:3 for the Rambam and the R"B; the
+    // Tiferet Yisrael; Maasei LaMelech 4:11) - the middle storey level with the heichal, with its door and the pishpesh; the roof stays (52):
+    // the storeys 6, 15, 15 as the Raavad's. In every reading, by ctx2.shared.cellsLower ("otem" | "floor" - the Yad Ramah, Bava Batra 61a:
+    // "ביציע התחתונה ששוה קרקעה לקרקע ההיכל" - the storeys from the heichal's floor, 22..32..42..52); in R. Shemaya's reading of the otem
+    // (a threshold - none under the house) always from the floor. st and otem of the seven are set by cellsLowApply below
+    // CELLS_SPLIT_502 (יוני, 10.12.2026, 160 א–ג, 163 א, 182, 188): the readings' breadths only (hw - the house's wall, cw - the cell, ow - the
+    // cell's outer wall; three storeys). The storeys' heights are of the heights row (HT_ST below), the same for every reading; the west and
+    // the north / south are chosen apart (W_KEYS, N_KEYS): the west band is built of the west reading, the north and south rows of theirs
+    // (the corners: x of the west reading, z of the north / south one). "rambam" - his own drawing, the whole house (rambamCells)
     const CELLS_R = {
-      rashi: { st: [22, 32, 42, 52], hw: [6, 5, 4], cw: [5, 6, 7], ow: [6, 6, 6] },
-      ri: { st: [22, 32, 42, 52], hw: [7, 6, 5], cw: [5, 6, 7], ow: [5, 5, 5] },
-      riB: { st: [22, 32, 42, 52], hw: [6.5, 6, 5.5], cw: [5, 6, 7], ow: [5.5, 5, 4.5], len: [5, 6, 7] },
-      riC: { st: [22, 32, 42, 52], hw: [6, 6, 6], cw: [6, 6, 6], ow: [5, 5, 5] },   // CELLS_RIC_S2 (the user's decision 196 א): the Har HaMoriah
-      rybm: { st: [22, 32, 42, 52], hw: [6, 6, 6], cw: [5, 6, 7], ow: [5, 5, 5], shift: true },
-      habachur: { st: [22, 32, 42, 52], hw: [6, 6, 6], cw: [6, 6, 6], ow: [5, 5, 5], len: [5, 6, 7], along: true },
-      rid: { st: [22, 32, 42, 52], hw: [6, 6, 5], cw: [6, 6, 7], ow: [5, 5, 5], pil: true },
-      raavad: { st: [16, 22, 37, 52], hw: [7, 6, 6], cw: [5, 6, 6], ow: [5, 5, 5], otem: true },
-      rambam: { st: [22, 32, 42, 52], rambam: true }   // 1.9.1: his own drawings (rambamCells below)
+      rashi: { hw: [6, 5, 4], cw: [5, 6, 7], ow: [6, 6, 6] },
+      ri: { hw: [7, 6, 5], cw: [5, 6, 7], ow: [5, 5, 5] },
+      riB: { hw: [6.5, 6, 5.5], cw: [5, 6, 7], ow: [5.5, 5, 4.5], len: [5, 6, 7] },
+      riC: { hw: [6, 6, 6], cw: [6, 6, 6], ow: [5, 5, 5] },   // CELLS_RIC_S2 (the user's decision 196 א): the Har HaMoriah; 5.0.2: in the west one with habachur (160 א 4)
+      rybm: { hw: [6, 6, 6], cw: [5, 6, 7], ow: [5, 5, 5], shift: true },
+      habachur: { hw: [6, 6, 6], cw: [6, 6, 6], ow: [5, 5, 5], len: [5, 6, 7], along: true },
+      rid: { hw: [6, 6, 5], cw: [6, 6, 7], ow: [5, 5, 5], pil: true },
+      raavad: { hw: [7, 6, 6], cw: [5, 6, 6], ow: [5, 5, 5] },
+      rambam: { rambam: true }   // 1.9.1: his own drawings (rambamCells below); 5.0.2 (188): in the menu again
     };
+    const W_KEYS = ["ri", "rybm", "riB", "habachur", "rid", "rambam"], N_KEYS = ["ri", "rashi", "rid", "rambam"];
+    // the storeys (the floors of the three and the roof's top): "tyt" - the Raavad, and the Tosafot Yom Tov for the Rambam and the R"B (Middot
+    // 4:4, 948:161: "היתה בגובה ו' אמות ומסתמא מדה וקצב אחת לשלשת הדיוטאוות"), six each from the court's floor, the lower opposite the otem;
+    // "yr" - the Yad Ramah (7576:668: "שכשעלה כותל ההיכל חמש אמות שהוא שיעור קומת התא"; "ביציע התחתונה ששוה קרקעה לקרקע ההיכל") and Rashi
+    // (I Kings 6:6, 3673:220: "קומת התא חמש אמות"), five each from the heichal's floor. In R. Shemaya's otem (none under the house) - "yr"
+    const HT_ST = { tyt: [16, 22, 28, 34], yr: [22, 27, 32, 37] };
+    // the Rambam's (176, 182): "tyt" - the Tosafot Yom Tov, as above; "ml" - the Maasei LaMelech's first (4:11, 4304:339): the cells within
+    // the house's wall from the depth ("הי' התא שבכותל היכל בעומק הקרקע"; 4:11 "ואח"כ בנו הכותל בקרקע חלול בגובה ה' אמות דכשעלה אמה אחת"),
+    // 17..32, the rest on the otem's floor, five each to fifteen ("שאר התאים דלא הי' גובהם רק ט"ו אמות... נבנו על קרקע האוטם שוה לקרקע
+    // היכל"), 22..37; in the west the house's wall holds two cells only ("אבל התאים שבכותל מערבי לא הי' רק שניים זה ע"ג זה"); "ml2" - his
+    // second ("והנה אי נאמר שגם בשאר התאים בדיוטא תחתונה היו נגד האוטם בעומק הקרקע"), all 17..32. h - the strip in the house's wall, o - the others
+    const HT_RM = { tyt: { h: [16, 22, 28, 34], o: [16, 22, 28, 34] }, ml: { h: [17, 22, 27, 32], o: [22, 27, 32, 37], ml: true }, ml2: { h: [17, 22, 27, 32], o: [17, 22, 27, 32], ml: true }, yr: { h: [22, 27, 32, 37], o: [22, 27, 32, 37] } };
+    const HTS = { mode: "tyt", rmode: "tyt" };
+    const shemayaOn = () => !!(ctx2.shared.otem && ctx2.shared.otem.mode === "shemaya");
+    const htKey = () => (shemayaOn() ? "yr" : HTS.mode);             // the other readings' heights now
+    const rmKey = () => (shemayaOn() ? "yr" : HTS.rmode);            // the Rambam's
+    const ST_NOW = () => HT_ST[htKey()];
     // the labels of each reading, at the section (text, y, z); tools/rows_190.py maps them to the reading's card
-    const CELLS_LBL = {"rashi": [["צורת התאים — רש״י והר״ש", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 5", 29.0, -18.5], ["כותל התא 6", 26.4, -24.0], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 5", 45.6, -12.5], ["התא 6", 43.0, -18.0], ["כותל התא 6", 40.4, -24.0], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 4", 59.6, -12.0], ["התא 7", 57.0, -17.5], ["כותל התא 6", 54.4, -24.0], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "ri": [["צורת התאים — ר״י, פירוש ראשון", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 7", 31.6, -13.5], ["התא 5", 29.0, -19.5], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 5", 59.6, -12.5], ["התא 7", 57.0, -18.5], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "riB": [["צורת התאים — ר״י, פירוש שני", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6½", 31.6, -13.25], ["התא 5 על 5", 29.0, -19.0], ["כותל התא 5½", 26.4, -24.25], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6 על 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 5½", 59.6, -12.75], ["התא 7 על 7", 57.0, -19.0], ["כותל התא 4½", 54.4, -24.75], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "riC": [["צורת התאים — ר״י, פירוש שלישי", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 6", 29.0, -19.0], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 6", 59.6, -13.0], ["התא 6", 57.0, -19.0], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "rybm": [["צורת התאים — ר׳ יצחק בר מרדכי", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 5", 29.0, -18.5], ["כותל התא 5", 26.4, -23.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 6", 59.6, -13.0], ["התא 7", 57.0, -19.5], ["כותל התא 5", 54.4, -25.5], ["השורה העליונה — 6", 34.5, -24], ["השורה העליונה — 7", 48.5, -25.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "habachur": [["צורת התאים — ר׳ יצחק הבחור", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 6, אורכו 5", 29.0, -19.0], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6, אורכו 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 6", 59.6, -13.0], ["התא 6, אורכו 7", 57.0, -19.0], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "rid": [["צורת התאים — תוספות רי״ד", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["כותל של אמה", 24.5, -16.5], ["התא 5", 29.0, -19.5], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 5", 59.6, -12.5], ["התא 7", 57.0, -18.5], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "rambam": [["צורת התאים — הרמב״ם, כציורו", 65.5, -22.5], ["קומה תחתונה", 29.0, -47], ["קומה אמצעית", 43.0, -47], ["קומה עליונה", 57.0, -47], ["תא — כותל ההיכל 6", 33.5, -13.0], ["תא — התא 6", 30.5, -19.0], ["תא — כותל התא 5", 27.5, -24.5], ["תא — המסבה 3", 24.5, -28.5], ["תא — כותל המסבה 5", 33.5, -32.5], ["יציע חמש", 25.0, -37.5], ["רובד שש", 36.9, -38.0], ["יציע שש", 40.0, -38.0], ["רובד שבע", 50.9, -38.5], ["יציע שבע", 54.0, -38.5]], "raavad": [["צורת התאים — הרמב״ם (כדברי הראב״ד והתוי״ט)", 63.6, -22.5], ["כנגד האוטם", 19.0, -40], ["כותל ההיכל 7", 21.6, -13.5], ["התא 5", 19.0, -19.5], ["כותל התא 5", 16.4, -24.5], ["קומה אמצעית", 32.5, -40], ["כותל ההיכל 6", 35.1, -13.0], ["התא 6", 32.5, -19.0], ["כותל התא 5", 29.9, -24.5], ["קומה עליונה", 53.5, -40], ["כותל ההיכל 6", 56.1, -13.0], ["התא 6", 53.5, -19.0], ["כותל התא 5", 50.9, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]]};
+    const CELLS_LBL = {"rashi": [["צורת התאים — רש״י והר״ש", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 5", 29.0, -18.5], ["כותל התא 6", 26.4, -24.0], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 5", 45.6, -12.5], ["התא 6", 43.0, -18.0], ["כותל התא 6", 40.4, -24.0], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 4", 59.6, -12.0], ["התא 7", 57.0, -17.5], ["כותל התא 6", 54.4, -24.0], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "ri": [["צורת התאים — ר״י בתוספות, היד רמ״ה והראב״ד", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 7", 31.6, -13.5], ["התא 5", 29.0, -19.5], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 5", 59.6, -12.5], ["התא 7", 57.0, -18.5], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "riB": [["צורת התאים — ר״י, פירוש שני", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6½", 31.6, -13.25], ["התא 5 על 5", 29.0, -19.0], ["כותל התא 5½", 26.4, -24.25], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6 על 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 5½", 59.6, -12.75], ["התא 7 על 7", 57.0, -19.0], ["כותל התא 4½", 54.4, -24.75], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "riC": [["צורת התאים — ר״י, פירוש שלישי", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 6", 29.0, -19.0], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 6", 59.6, -13.0], ["התא 6", 57.0, -19.0], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "rybm": [["צורת התאים — ר׳ יצחק בר מרדכי", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 5", 29.0, -18.5], ["כותל התא 5", 26.4, -23.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 6", 59.6, -13.0], ["התא 7", 57.0, -19.5], ["כותל התא 5", 54.4, -25.5], ["השורה העליונה — 6", 34.5, -24], ["השורה העליונה — 7", 48.5, -25.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "habachur": [["צורת התאים — ר׳ יצחק הבחור", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["התא 6, אורכו 5", 29.0, -19.0], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6, אורכו 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 6", 59.6, -13.0], ["התא 6, אורכו 7", 57.0, -19.0], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "rid": [["צורת התאים — תוספות רי״ד", 63.6, -22.5], ["קומה תחתונה", 29.0, -40], ["כותל ההיכל 6", 31.6, -13.0], ["כותל של אמה", 24.5, -16.5], ["התא 5", 29.0, -19.5], ["כותל התא 5", 26.4, -24.5], ["קומה אמצעית", 43.0, -40], ["כותל ההיכל 6", 45.6, -13.0], ["התא 6", 43.0, -19.0], ["כותל התא 5", 40.4, -24.5], ["קומה עליונה", 57.0, -40], ["כותל ההיכל 5", 59.6, -12.5], ["התא 7", 57.0, -18.5], ["כותל התא 5", 54.4, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]], "rambam": [["צורת התאים — הרמב״ם, כציורו", 65.5, -22.5], ["קומה תחתונה", 29.0, -47], ["קומה אמצעית", 43.0, -47], ["קומה עליונה", 57.0, -47], ["תא — כותל ההיכל 6", 33.5, -13.0], ["תא — התא 6", 30.5, -19.0], ["תא — כותל התא 5", 27.5, -24.5], ["תא — המסבה 3", 24.5, -28.5], ["תא — כותל המסבה 5", 33.5, -32.5], ["יציע חמש", 25.0, -37.5], ["רובד שש", 36.9, -38.0], ["יציע שש", 40.0, -38.0], ["רובד שבע", 50.9, -38.5], ["יציע שבע", 54.0, -38.5]], "raavad": [["צורת התאים — הרמב״ם (כדברי הראב״ד והתוי״ט)", 63.6, -22.5], ["כנגד האוטם", 19.0, -40], ["כותל ההיכל 7", 21.6, -13.5], ["התא 5", 19.0, -19.5], ["כותל התא 5", 16.4, -24.5], ["קומה אמצעית", 32.5, -40], ["כותל ההיכל 6", 35.1, -13.0], ["התא 6", 32.5, -19.0], ["כותל התא 5", 29.9, -24.5], ["קומה עליונה", 53.5, -40], ["כותל ההיכל 6", 56.1, -13.0], ["התא 6", 53.5, -19.0], ["כותל התא 5", 50.9, -24.5], ["המסבה 3", 60, -28.5], ["כותל המסבה 5", 30, -32.5]]};
     // HEI_WINDOWS_488 (the user, 8.12.2026 17:50, of a forwarded report: "475. בהחלט להוסיף הכל"): the cells' storeys ten amot each (22..32..42..52;
     // fourteen until now - 22..36..50..64), so that their roofs stand under the heichal's forty and its windows over them - the Yachin on
     // Middot 4:24 (819:526): "גגי התאים העליונים היה למטה מהמ' אמה, כדי שלמעלה מגגי התאים העליונים יהיו חלונות ההיכל... אולם כותלי ההיכל
@@ -714,18 +741,23 @@
       const secLayer = new Group();
       Object.defineProperty(secLayer, "visible", { get: () => { const S = ctx2.shared.section; return !!(S && S.on && S.axis === "x" && Math.abs(S.v - CUT_X) < 4); }, set: () => {} });
       ctx2.layers.cellsSection = secLayer;
+      // CELLS_SPLIT_502: the west reading's section - across the house at z -3, through the west band (ctx2.shared.cellsReading.flyW)
+      const secLayerW = new Group();
+      Object.defineProperty(secLayerW, "visible", { get: () => { const S = ctx2.shared.section; return !!(S && S.on && S.axis === "z" && Math.abs(S.v + 3) < 4); }, set: () => {} });
+      ctx2.layers.cellsSectionW = secLayerW;
     }
     // CELLS_CLEAN_211: while the cells' section shows, the labels that are not its own are put aside (names of far gates and chambers stood
     // among the numbers). By the sprite's MATERIAL, not its own visibility - the interface's label loop sets that every frame.
     if (Array.isArray(ctx2.animated)) {
       let lgc = null, last = false;
       ctx2.animated.push(() => {
-        const CS = ctx2.layers.cellsSection, on = !!(CS && CS.visible);
+        const CS = ctx2.layers.cellsSection, CW = ctx2.layers.cellsSectionW, onN = !!(CS && CS.visible), onW = !onN && !!(CW && CW.visible), on = onN || onW;
         if (!on && !last) return;
         if (!lgc) { try { lgc = ctx2.scene.getObjectByName("labels"); } catch (_) { lgc = null; } }
         if (!lgc) return;
+        const keep = onN ? "cellsSection" : "cellsSectionW";
         for (const spr of lgc.children) {
-          const L = spr.userData.layers, hide = on && !(L && L.indexOf("cellsSection") >= 0);
+          const L = spr.userData.layers, hide = on && !(L && L.indexOf(keep) >= 0);
           if (spr.material && spr.material.visible === hide) spr.material.visible = !hide;
         }
         last = on;
@@ -746,30 +778,58 @@
       ctx2.layers.mesibahPlan = mp;
       ctx2.labels.push({ text: "המסבה — התא התחתון שברצועה זו (פירוש המשניות לרמב״ם)", x: -43.5, y: F + 6, z: -28.5, size: 1.6, layer: "mesibahPlan" });
     }
+    // CELLS_LOW_502: the seven readings whose lower storey follows ctx2.shared.cellsLower (the Raavad's stands opposite the otem in his own
+    // words; the Rambam's strips have their own); their labels' heights from the storeys 22..32..42..52 to 16..22..37..52
+    // CELLS_SPLIT_502: the parts built, one for each west reading, north / south reading and heights ("w|n|h"; the Rambam's "rambam|rambam|r"
+    // + his heights) - each built when first shown
     const cellParts = {};
-    for (const key of Object.keys(CELLS_R)) {
+    const partOf = (ck) => {
+      if (cellParts[ck]) return cellParts[ck];
       const grp = new Group(), south = new Group();
       grp.visible = false;
       grp.add(south);
       cellsG.add(grp);
-      ctx2.layers["cells_" + key] = grp;
-      cellParts[key] = { grp, south, built: false };
-      // CELLS_CLEAN_211 (the user, 14.11.2026, of the row "צורת התאים": the drawings, the cards and the chips are a jumble - "רק המספרים
-      // השונים, מודגשים ובצבע"): a number that is NOT the Mishnah's plain one - the heichal's wall 6 and the cell's wall 5 (Middot 4:7),
-      // the cells 5, 6, 7 from below (4:4) - stands on a dark plate with a red rim, and so do the two things only one reading has (the
-      // Rid's wall of an amah, R. Yitzchak bar Mordechai's upper rows); every other label is plain and smaller, and the title too.
-      // So what a reading changes is seen at a glance. (The Rambam's own drawings - "rambam" - keep their labels as they were.)
-      let storey = -1;
-      for (const [text, y, z] of CELLS_LBL[key]) {
-        if (/^(קומה|כנגד האוטם)/.test(text)) storey++;
-        const title = text.indexOf("צורת התאים") === 0, small = text.indexOf("תא — ") === 0;
-        const mH = /^כותל ההיכל (\S+)$/.exec(text), mO = /^כותל התא (\S+)$/.exec(text), mC = /^התא (\d+)/.exec(text);
-        const hot = key !== "rambam" && !!((mH && mH[1] !== "6") || (mO && mO[1] !== "5") || (mC && storey >= 0 && storey <= 2 && +mC[1] !== [5, 6, 7][storey]) || /^(כותל של אמה|השורה העליונה)/.test(text));
-        const rec = { text, x: CUT_X + 0.6, y, z, size: title ? 3.4 : small ? 2.3 : key === "rambam" ? 3 : hot ? 3 : 2.4, layers: ["cells_" + key, "cellsSection"] };   // 1.9.1: the Rambam's five strips, smaller
-        if (hot) { rec.box = true; rec.rim = "#e0562f"; rec.onTop = true; }
-        ctx2.labels.push(rec);
+      return (cellParts[ck] = { grp, south, built: false });
+    };
+    // the labels: the north / south reading's at its section (x -38, "cellsSection"), the west reading's at the west section (z -3,
+    // "cellsSectionW"; x for the breadth: -55.5 - |z|, no mesibah there); one set for each heights - the old lines (22..32..42..52) to its storeys
+    const TITLE_N = { ri: "צורת התאים בצפון ובדרום — ר״י בתוספות, היד רמ״ה והראב״ד", rashi: "צורת התאים בצפון ובדרום — רש״י, הר״ש והרא״ש", rid: "צורת התאים בצפון ובדרום — תוספות רי״ד", rambam: "צורת התאים — הרמב״ם, כציורו" };
+    const TITLE_W = { ri: "צורת התאים במערב — ר״י בתוספות, היד רמ״ה והראב״ד; וכן רש״י, הר״ש והרא״ש", rybm: "צורת התאים במערב — ר׳ יצחק בר מרדכי", riB: "צורת התאים במערב — ר״י, ״אי נמי״", habachur: "צורת התאים במערב — ר״י ״עוד״ ור׳ יצחק הבחור", rid: "צורת התאים במערב — תוספות רי״ד", rambam: "צורת התאים — הרמב״ם, כציורו" };
+    const remapY = (y, st) => {
+      if (y >= 52) return Math.round((st[3] + (y - 52)) * 10) / 10;
+      const k = y < 32 ? 0 : y < 42 ? 1 : 2, f = (y - [22, 32, 42][k]) / 10;
+      return Math.round((st[k] + f * (st[k + 1] - st[k])) * 10) / 10;
+    };
+    ctx2.layers = ctx2.layers || {};
+    const CRm = () => ctx2.shared.cellsReading || { mode: "ri", ns: "ri" };
+    for (const key of N_KEYS) ctx2.layers["cellsN_" + key] = { get visible() { return CRm().ns === key; } };
+    for (const key of W_KEYS) ctx2.layers["cellsW_" + key] = { get visible() { return CRm().mode === key; } };
+    for (const hk of Object.keys(HT_ST)) ctx2.layers["cellsHt_" + hk] = { get visible() { return CRm().mode !== "rambam" && htKey() === hk; } };
+    for (const rk of Object.keys(HT_RM)) ctx2.layers["cellsHtR_" + rk] = { get visible() { return CRm().mode === "rambam" && rmKey() === rk; } };
+    const pushSet = (key, side) => {
+      const rows = CELLS_LBL[key] || [], rb = key === "rambam", hts = rb ? Object.keys(HT_RM) : Object.keys(HT_ST);
+      for (const hk of hts) {
+        let storey = -1;
+        for (const [text0, y, z] of rows) {
+          if (/^(קומה|כנגד האוטם)/.test(text0)) storey++;
+          const title = text0.indexOf("צורת התאים") === 0, small = text0.indexOf("תא — ") === 0;
+          if (side === "w" && (/מסבה/.test(text0) || (rb && !title))) continue;   // the west: no mesibah; the Rambam's west - his title only
+          const text = title ? (side === "w" ? TITLE_W : TITLE_N)[key] : text0;
+          const mH = /^כותל ההיכל (\S+)$/.exec(text), mO = /^כותל התא (\S+)$/.exec(text), mC = /^התא (\d+)/.exec(text);
+          const hot = !rb && !!((mH && mH[1] !== "6") || (mO && mO[1] !== "5") || (mC && storey >= 0 && storey <= 2 && +mC[1] !== [5, 6, 7][storey]) || /^(כותל של אמה|השורה העליונה)/.test(text));
+          const st = rb ? (Math.abs(z) < 16 && !/^קומה/.test(text) ? HT_RM[hk].h : HT_RM[hk].o) : HT_ST[hk];
+          const yy = remapY(y, st);
+          const rec = side === "w"
+            ? { text, x: /^קומה/.test(text) ? -88 : -55.5 - Math.abs(z), y: yy, z: -2.4, layers: ["cellsW_" + key, "cellsSectionW", (rb ? "cellsHtR_" : "cellsHt_") + hk] }
+            : { text, x: CUT_X + 0.6, y: yy, z, layers: ["cellsN_" + key, "cellsSection", (rb ? "cellsHtR_" : "cellsHt_") + hk] };
+          rec.size = title ? 3.4 : small ? 2.3 : rb ? 3 : hot ? 3 : 2.4;   // 1.9.1: the Rambam's five strips, smaller
+          if (hot) { rec.box = true; rec.rim = "#e0562f"; rec.onTop = true; }
+          ctx2.labels.push(rec);
+        }
       }
-    }
+    };
+    for (const key of N_KEYS) pushSet(key, "n");
+    for (const key of W_KEYS) pushSet(key, "w");
     // ===== 1.9.1 (the user: "איורי התאים כפי שהבאת מקאפח"; and before it "כך תעשה"): THE RAMBAM'S CELLS, by his own drawings in the
     // Commentary on the Mishnah (Middot 4:3, Kafih's edition from the autograph - the page images checked; the library's translation, book
     // 573 line 51): "כבר אמרנו בתמיד שתא נקראת ההרחקה שיש בין שתי הכתלים... תמצא בצפון חמשה הרחקות והם כותל מסבה ומסבה וכותל התא והתא
@@ -792,77 +852,119 @@
     const nonRambam = new Group();   // the common pieces the Rambam's reading replaces: the mesibah's staircase and the outer wall 30..35
     cellsG.add(nonRambam);
     ctx2.layers.nonRambamCells = nonRambam;
-    const rambamCells = (P, boxXZ, inst, doors, doorsS, outer, PART) => {
-      const ST = [22, 32, 42, 52];   // HEI_WINDOWS_488 (36, 50, 64 until now)
-      const yb = (k) => (k === 0 ? ST[0] : ST[k] - 1), yt = (k) => (k < 2 ? ST[k + 1] - 1 : ST[3]);
+    const rambamCells = (P, boxXZ, inst, doors, doorsS, outer, PART, RH) => {
+      // CELLS_SPLIT_502 (176, 182): the storeys by the Rambam's heights (HT_RM): SH - the strip within the house's wall (and its walls), SO -
+      // the others; ML - the Maasei LaMelech's (in the west the house's wall holds two cells; the top storey's two over the outer strips)
+      const SH = RH.h, SO = RH.o, ML = !!RH.ml, same = SH.every((v, i) => v === SO[i]);
+      const yb = (S, k) => (k === 0 ? S[0] : S[k] - 1), yt = (S, k) => (k < 2 ? S[k + 1] - 1 : S[3]);
       const WALLS = [[0, 1], [5, 6], [12, 13], [16, 17], [20, 21], [24, 25]];   // offsets from the inner face (|z| 10; x -65.5 in the west)
       const STRIPS = [[1, 5], [6, 12], [13, 16], [17, 20], [21, 24]];             // the five cells; the inner three turn round the west
       const XE = -4.5, XWE = -82.5, IN = 10, XI = -65.5, DOOR_X = -31;          // the doors in the long walls: off the section at -38
+      const SoS = (j) => (j === 0 ? SH : SO);                                    // a strip's storeys
+      // a door from a strip of the others' storey k into the house's wall strip - where one of its storeys holds it (the ML: one storey down)
+      const inH = (y0, y1) => [0, 1, 2].some((j) => y0 >= yb(SH, j) - 1e-6 && y1 <= (j < 2 ? SH[j + 1] - 1 : SH[3] - 1) + 1e-6);
       for (const s of [-1, 1]) {
         const Z = (a, b) => (s < 0 ? [-(IN + b), -(IN + a)] : [IN + a, IN + b]);
         const D = s > 0 ? doorsS : doors;
         for (let k = 0; k < 3; k++) {
-          const y0 = yb(k), y1 = yt(k), top = k === 2;
+          const top = k === 2;
           WALLS.forEach(([a, b], i) => {
-            // the inner four walls reach the west leg's outer face; on the top storey the middle two stop at the house's west face
+            // the inner four walls reach the west leg's outer face; on the top storey (his drawing) the middle two stop at the house's west face
             let xw = i < 4 ? XI - b : XWE;
-            if (top && (i === 1 || i === 2)) xw = XI - 1;
-            const m = boxXZ(s, xw, XE, y0, y1, ...Z(a, b), i === 0 || i === 5 ? undefined : PART);
+            if (top && !ML && (i === 1 || i === 2)) xw = XI - 1;
+            const S = i === 0 ? SH : SO;
+            const m = boxXZ(s, xw, XE, yb(S, k), yt(S, k), ...Z(a, b), i === 0 || i === 5 ? undefined : PART);
             if (i === 5 && m) outer.push(m);
-            if (i > 0 && i < 5) inst(D, DOOR_X, ST[k] + 1.5, s * (IN + (a + b) / 2), 1.6, 3, b - a + 0.1);   // the door between two cells
+            if (i === 1 && k === 0 && SH[0] < SO[0]) boxXZ(s, xw, XE, SH[0], SO[0], ...Z(a, b), PART);   // ML: below the others' cells, beside the house wall's
+            if (i > 1 && i < 5) inst(D, DOOR_X, SO[k] + 1.5, s * (IN + (a + b) / 2), 1.6, 3, b - a + 0.1);   // the door between two cells
+            if (i === 1 && inH(SO[k], SO[k] + 3)) inst(D, DOOR_X, SO[k] + 1.5, s * (IN + (a + b) / 2), 1.6, 3, b - a + 0.1);
           });
-          // the corner partitions: a north / south cell of an inner strip ends where the west cell begins (on the top storey: at the house's west face)
-          STRIPS.slice(0, 3).forEach(([a, b]) => { const xc = top ? XI - 1 : XI - a; boxXZ(s, xc, xc + 1, y0, y1, ...Z(a, b), PART); });
-          boxXZ(s, XWE, XWE + 1, y0, y1, ...Z(17, 25), PART);   // the outer two strips' west end (they do not turn)
-          boxXZ(s, XE - 1, XE, y0, y1, ...Z(17, 25), PART);     // and their east end (the house's front wall reaches |z| 27)
+          // the corner partitions: a north / south cell of an inner strip ends where the west cell begins (on the top storey of his drawing: at
+          // the house's west face)
+          STRIPS.slice(0, 3).forEach(([a, b], j) => { const xc = top && !ML ? XI - 1 : XI - a, S = SoS(j); boxXZ(s, xc, xc + 1, yb(S, k), yt(S, k), ...Z(a, b), PART); });
+          boxXZ(s, XWE, XWE + 1, yb(SO, k), yt(SO, k), ...Z(17, 25), PART);   // the outer two strips' west end (they do not turn)
+          boxXZ(s, XE - 1, XE, yb(SO, k), yt(SO, k), ...Z(17, 25), PART);     // and their east end (the house's front wall reaches |z| 27)
           if (k < 2) {
-            STRIPS.forEach(([a, b]) => inst(D, DOOR_X - 9, ST[k + 1] - 0.25, s * (IN + (a + b) / 2), 1.2, 0.6, Math.min(1.2, b - a - 0.4)));   // the door up
-            boxXZ(s, XWE, XE, ST[k + 1] - 0.5, ST[k + 1], ...Z(0, 25));                                                                   // the floor above
+            STRIPS.forEach(([a, b], j) => inst(D, DOOR_X - 9, SoS(j)[k + 1] - 0.25, s * (IN + (a + b) / 2), 1.2, 0.6, Math.min(1.2, b - a - 0.4)));   // the door up
+            if (same) boxXZ(s, XWE, XE, SO[k + 1] - 0.5, SO[k + 1], ...Z(0, 25));                                                                // the floor above
+            else { boxXZ(s, XI, XE, SH[k + 1] - 0.5, SH[k + 1], ...Z(0, 6)); boxXZ(s, XWE, XE, SO[k + 1] - 0.5, SO[k + 1], ...Z(6, 25)); }
           }
         }
-        boxXZ(s, XWE, XE, ST[3] - 1, ST[3] - 0.25, ...Z(0, 25));   // the cells' roof (under the walk)
+        if (same) boxXZ(s, XWE, XE, SO[3] - 1, SO[3] - 0.25, ...Z(0, 25));   // the cells' roof (under the walk)
+        else {
+          boxXZ(s, XWE, XE, SO[3] - 1, SO[3] - 0.25, ...Z(6, 25));
+          boxXZ(s, XI, XE, SH[3] - 1, SO[3], ...Z(0, 6));                     // ML: the house's wall whole over its cells, to the others' roof
+        }
       }
-      // the west band (x -65.5 .. -82.5): the inner four walls' west legs; on the top storey two cells, the line between them at x -74
-      for (let k = 0; k < 3; k++) {
-        const y0 = yb(k), y1 = yt(k), top = k === 2;
-        WALLS.slice(0, 4).forEach(([a, b], i) => {
-          if (top && (i === 1 || i === 2)) return;
-          const m = boxXZ(-1, XI - b, XI - a, y0, y1, -(IN + a), IN + a, i === 0 || i === 3 ? undefined : PART);
-          if (i === 3 && m) outer.push(m);
-          if (!top && (i === 1 || i === 2)) inst(doors, XI - (a + b) / 2, ST[k] + 1.5, 0, b - a + 0.1, 3, 1.6);
-        });
-        if (top) {
-          boxXZ(-1, -74.5, -73.5, y0, y1, -(IN + 16), IN + 16, PART);
-          inst(doors, -74, ST[k] + 1.5, 0, 1.1, 3, 1.6);
-        } else STRIPS.slice(0, 3).forEach(([a, b]) => inst(doors, XI - (a + b) / 2, ST[k + 1] - 0.25, 7, Math.min(1.2, b - a - 0.4), 0.6, 1.2));
-        if (k < 2) boxXZ(-1, XWE, XI, ST[k + 1] - 0.5, ST[k + 1], -IN, IN);
+      // the west band (x -65.5 .. -82.5): the inner four walls' west legs
+      if (!ML) {
+        // his drawing: on the top storey two cells, the line between them at x -74
+        for (let k = 0; k < 3; k++) {
+          const y0 = yb(SO, k), y1 = yt(SO, k), top = k === 2;
+          WALLS.slice(0, 4).forEach(([a, b], i) => {
+            if (top && (i === 1 || i === 2)) return;
+            const m = boxXZ(-1, XI - b, XI - a, y0, y1, -(IN + a), IN + a, i === 0 || i === 3 ? undefined : PART);
+            if (i === 3 && m) outer.push(m);
+            if (!top && (i === 1 || i === 2)) inst(doors, XI - (a + b) / 2, SO[k] + 1.5, 0, b - a + 0.1, 3, 1.6);
+          });
+          if (top) {
+            boxXZ(-1, -74.5, -73.5, y0, y1, -(IN + 16), IN + 16, PART);
+            inst(doors, -74, SO[k] + 1.5, 0, 1.1, 3, 1.6);
+          } else STRIPS.slice(0, 3).forEach(([a, b]) => inst(doors, XI - (a + b) / 2, SO[k + 1] - 0.25, 7, Math.min(1.2, b - a - 0.4), 0.6, 1.2));
+          if (k < 2) boxXZ(-1, XWE, XI, SO[k + 1] - 0.5, SO[k + 1], -IN, IN);
+        }
+        boxXZ(-1, XWE, XI, SO[3] - 1, SO[3] - 0.25, -IN, IN);
+      } else {
+        // the Maasei LaMelech (4:11): "אבל התאים שבכותל מערבי לא הי' רק שניים זה ע"ג זה אחד בדיוטא תחתונה בקרקע ואחד עלי' תוך כותל היכל";
+        // "בעליונה שלא היו רק שניים א"כ עמדו אלו שניים על ב' התאים החיצונים" - the house's wall: two cells, then whole; the outer two strips three
+        const hTop = yt(SH, 1);                                                      // the top of the house wall's second cell
+        boxXZ(-1, XI - 1, XI, SH[0], hTop, -IN, IN);                                 // its inner face
+        boxXZ(-1, XI - 6, XI - 5, SH[0], hTop, -(IN + 5), IN + 5, PART);             // between it and the cell
+        boxXZ(-1, XI - 6, XI, hTop, SO[3], -(IN + 6), IN + 6);                       // whole above, to the roof
+        boxXZ(-1, XI - 6, XI, SH[1] - 0.5, SH[1], -IN, IN);                           // its floor between the two
+        inst(doors, XI - 3, SH[1] - 0.25, 7, 1.2, 0.6, 1.2);                          // the door up
+        const m3 = boxXZ(-1, XI - 13, XI - 12, SO[0], SO[3], -(IN + 12), IN + 12, PART);   // between the two outer strips
+        const m4 = boxXZ(-1, XI - 17, XI - 16, SO[0], SO[3], -(IN + 16), IN + 16);         // the outer face
+        if (m4) outer.push(m4);
+        void m3;
+        for (let k = 0; k < 3; k++) {
+          inst(doors, XI - 12.5, SO[k] + 1.5, 0, 1.1, 3, 1.6);                                            // between the outer two
+          if (inH(SO[k], SO[k] + 3) && SO[k] + 3 <= hTop) inst(doors, XI - 5.5, SO[k] + 1.5, 0, 1.1, 3, 1.6);   // into the house wall's cell
+          if (k < 2) {
+            for (const [a, b] of STRIPS.slice(1, 3)) inst(doors, XI - (a + b) / 2, SO[k + 1] - 0.25, 7, Math.min(1.2, b - a - 0.4), 0.6, 1.2);
+            boxXZ(-1, XWE, XI - 6, SO[k + 1] - 0.5, SO[k + 1], -IN, IN);
+          }
+        }
+        boxXZ(-1, XWE, XI - 6, SO[3] - 1, SO[3] - 0.25, -IN, IN);
       }
-      boxXZ(-1, XWE, XI, ST[3] - 1, ST[3] - 0.25, -IN, IN);
-      // the yatzi'im: three galleries outside the mesibah's wall (|z| 35; x -82.5 in the west), the lowest 5, the middle 6, the top 7
+      // the yatzi'im: three galleries outside the mesibah's wall (|z| 35; x -82.5 in the west), the lowest 5, the middle 6, the top 7 - at the
+      // others' storeys
       const GW = [5, 6, 7], GX1 = 1.5, GO = 35, rail = M2.stoneLight || M2.marble;   // the east end: the wings' back face (x 1.5)
       for (const s of [-1, 1]) {
         const Zg = (a, b) => (s < 0 ? [-(GO + b), -(GO + a)] : [GO + a, GO + b]);
-        boxXZ(s, XWE - GW[0], GX1, 16, 22, ...Zg(0, GW[0]));   // the plinth of the lowest gallery (as the otem, 6 over the court)
+        if (SO[0] > 16.01) boxXZ(s, XWE - GW[0], GX1, 16, SO[0], ...Zg(0, GW[0]));   // the plinth of the lowest gallery (up to its floor)
         for (let k = 0; k < 3; k++) {
-          const w = GW[k], y = ST[k];
+          const w = GW[k], y = SO[k];
           if (k > 0) boxXZ(s, XWE - w, GX1, y - 1, y, ...Zg(0, w));         // the רובד: the slab of 6, of 7
           boxXZ(s, XWE - w, GX1, y, y + 1.2, ...Zg(w - 0.3, w), rail);       // the railing on its edge
         }
       }
-      boxXZ(-1, XWE - GW[0], XWE, 16, 22, -GO, GO);                           // the west galleries (the north and south ones reach round the corners)
+      if (SO[0] > 16.01) boxXZ(-1, XWE - GW[0], XWE, 16, SO[0], -GO, GO);    // the west galleries (the north and south ones reach round the corners)
       for (let k = 0; k < 3; k++) {
-        const w = GW[k], y = ST[k];
+        const w = GW[k], y = SO[k];
         if (k > 0) boxXZ(-1, XWE - w, XWE, y - 1, y, -GO, GO);
         boxXZ(-1, XWE - w, XWE - w + 0.3, y, y + 1.2, -(GO + w), GO + w, rail);
       }
     };
     await tm_yield();   // LOAD_SLICE_R10
     const otemBlockRef = otemBlock;   // the common otem block - hidden for the readings whose lower storey stands in it
-    const buildCells = (key) => {
-      const R = CELLS_R[key], P = cellParts[key];
-      if (P.built) return;
+    // CELLS_SPLIT_502: ck = "west|north-south|heights" (the Rambam's "rambam|rambam|r:" + his heights' key)
+    const buildCells = (ck) => {
+      const [wk, nk, hk] = ck.split("|"), P = partOf(ck);
+      if (P.built) return P;
       P.built = true;
-      const ST = R.st, hw = R.hw, cw = R.cw, ow = R.ow;
+      const Rw = CELLS_R[wk] || CELLS_R.ri, Rn = CELLS_R[nk] || CELLS_R.ri;
+      const ST = Rw.rambam ? HT_RM[hk.slice(2)].o : HT_ST[hk];
       const beams = [], beamsS = [], doors = [], doorsS = [], outer = [];
       const boxXZ = (s, x0, x1, y0, y1, z0, z1, mat) => {
         if (x1 - x0 < 0.01 || y1 - y0 < 0.01 || z1 - z0 < 0.01) return null;
@@ -872,11 +974,30 @@
       const inst = (list, cx, cy, cz, sx, sy, sz) => list.push(m4(cx, cy, cz, 0, 0, 0, sx, sy, sz));
       const yb = (k) => (k === 0 ? ST[0] : ST[k] - 1), yt = (k) => (k < 2 ? ST[k + 1] - 1 : ST[3]);
       rambamBody: {
-      if (R.rambam) { rambamCells(P, boxXZ, inst, doors, doorsS, outer, PART); break rambamBody; }   // 1.9.1
+      if (Rw.rambam) {   // 1.9.1
+        const RH = HT_RM[hk.slice(2)] || HT_RM.tyt;
+        rambamCells(P, boxXZ, inst, doors, doorsS, outer, PART, RH);
+        // his cells opposite the otem (176, 182): the common block gives way; the house's inner otem, under the front wall, and solid under
+        // each strip up to its lowest floor
+        const lo = Math.min(RH.h[0], RH.o[0]);
+        if (lo < 21.99) {
+          boxXZ(-1, -65.5, 1, 16, 22, -10, 10);
+          for (const s of [-1, 1]) {
+            H2.box(P.grp, 5.5, 6, 26, M2.marble, -1.75, 16, s * 23);                                    // x -4.5..1, |z| 10..36
+            const Zs = (a, b2) => (s < 0 ? [-b2, -a] : [a, b2]);
+            if (lo > 16.01) boxXZ(s, -82.5, -4.5, 16, lo, ...Zs(10, 35));
+            if (RH.o[0] > lo + 0.01) boxXZ(s, -82.5, -4.5, lo, RH.o[0], ...Zs(16, 35));
+          }
+          if (lo > 16.01) boxXZ(-1, -82.5, -65.5, 16, lo, -10, 10);
+          if (RH.o[0] > lo + 0.01) boxXZ(-1, -82.5, -71.5, lo, RH.o[0], -16, 16);
+        }
+        break rambamBody;
+      }
+      const hw = Rn.hw, cw = Rn.cw, ow = Rn.ow, R = Rn;                    // the north and south rows: of their reading
       const A = (k) => 10 + hw[k], B = (k) => 10 + hw[k] + cw[k], O = (k) => B(k) + ow[k];
-      const xW = (k) => -65.5 - hw[k];                                   // the line of the west wall's outer face
-      const xOut = (k) => -65.5 - hw[k] - cw[k] - ow[k];                 // the west band's outer face (-82.5; rybm -81.5, -82.5, -83.5)
-      const Lx = (k) => (R.len ? R.len[k] : 11.4), Lz = (k, n) => (R.len ? R.len[k] : n === 3 ? 44 / 3 - 2 : 20);
+      const xW = (k) => -65.5 - Rw.hw[k];                                 // the line of the west wall's outer face (of the west reading)
+      const xOut = (k) => -65.5 - Rw.hw[k] - Rw.cw[k] - Rw.ow[k];        // the west band's outer face (-82.5; rybm -81.5, -82.5, -83.5)
+      const Lx = (k) => (Rn.len ? Rn.len[k] : 11.4), Lz = (k, n) => (Rw.len ? Rw.len[k] : n === 3 ? 44 / 3 - 2 : 20);
       for (const s of [-1, 1]) {
         const Z = (a, b) => (s < 0 ? [-b, -a] : [a, b]);
         const D = s > 0 ? doorsS : doors, BM = s > 0 ? beamsS : beams;
@@ -886,10 +1007,11 @@
           // the north-east cell's two doors made real openings in the storey of the pishpesh (the floor F) - in the cell's east end wall in
           // line with the pishpesh (z 17.5..20.5), and in the house's wall at x -7.6..-5.4 (his way at -6.5); 6.2 high. Until now only the
           // pishpesh went through, and he walked through two solid walls. Their width and height - model choices
-          const pishK = s < 0 && y0 <= F + 0.01 && F + 6.2 <= y1;
+          // CELLS_SPLIT_502 (יוני, 212): as high as the storey allows (its ceiling's beams a quarter over it) - 4.75 in six amot, 3.75 in five
+          const DH = Math.min(6.2, y1 - F - 0.25), pishK = s < 0 && y0 <= F + 0.01 && DH >= 3.5;
           if (pishK) {
             boxXZ(s, xW(k), -7.6, y0, y1, ...Z(10, A(k))); boxXZ(s, -5.4, -4.5, y0, y1, ...Z(10, A(k)));
-            boxXZ(s, -7.6, -5.4, y0, F, ...Z(10, A(k))); boxXZ(s, -7.6, -5.4, F + 6.2, y1, ...Z(10, A(k)));
+            boxXZ(s, -7.6, -5.4, y0, F, ...Z(10, A(k))); boxXZ(s, -7.6, -5.4, F + DH, y1, ...Z(10, A(k)));
           } else
           boxXZ(s, xW(k), -4.5, y0, y1, ...Z(10, A(k)));                                       // the house's wall
           if (R.pil && k === 0) boxXZ(s, xW(0), -4.5, ST[0], ST[1] - 1, ...Z(A(0), A(0) + 1));   // RID: the wall of one amah
@@ -906,7 +1028,7 @@
             if (pishK && i === 0) {   // PISH_DOORS_420: the end wall's door, in line with the pishpesh
               const za = Math.max(A(k), 17.5), zb = Math.min(B(k), 20.5);
               boxXZ(s, p0, p1, y0, y1, ...Z(A(k), za), PART); boxXZ(s, p0, p1, y0, y1, ...Z(zb, B(k)), PART);
-              boxXZ(s, p0, p1, y0, F, ...Z(za, zb), PART); boxXZ(s, p0, p1, F + 6.2, y1, ...Z(za, zb), PART);
+              boxXZ(s, p0, p1, y0, F, ...Z(za, zb), PART); boxXZ(s, p0, p1, F + DH, y1, ...Z(za, zb), PART);
               return;
             }
             boxXZ(s, p0, p1, y0, y1, ...Z(A(k), B(k)), PART);
@@ -929,10 +1051,10 @@
       }
       // the west band: three, three and two cells between z -B and B (the corners are theirs)
       for (let k = 0; k < 3; k++) {
-        const y0 = yb(k), y1 = yt(k), n = k < 2 ? 3 : 2, x0 = xW(k), x1 = x0 - cw[k], bz = B(k);
+        const y0 = yb(k), y1 = yt(k), n = k < 2 ? 3 : 2, x0 = xW(k), x1 = x0 - Rw.cw[k], bz = B(k);
         boxXZ(-1, x0, -65.5, y0, y1, -10, 10);                                               // the house's west wall (the corners are the north / south walls')
-        if (R.pil && k === 0) boxXZ(-1, x0 - 1, x0, ST[0], ST[1] - 1, -bz, bz);
-        if (R.shift && k < 2) {
+        if (Rw.pil && k === 0) boxXZ(-1, x0 - 1, x0, ST[0], ST[1] - 1, -bz, bz);
+        if (Rw.shift && k < 2) {
           outer.push(boxXZ(-1, xOut(k), x1, y0, ST[k + 1] - 2, -bz, bz));
           outer.push(boxXZ(-1, x1 - 6 - k, x1, ST[k + 1] - 2, ST[k + 1] - 1, -bz, bz));
         } else outer.push(boxXZ(-1, xOut(k), x1, y0, y1, -bz, bz));
@@ -945,28 +1067,31 @@
           if (i > 0 && i < n) inst(doors, (x0 + x1) / 2, ST[k] + 1.5, (p0 + p1) / 2, 1.6, 3, p1 - p0 + 0.1);
         });
         if (k < 2) {
-          const xa = xW(k + 1), xb = xa - cw[k + 1], yS = ST[k + 1], n1 = k + 1 < 2 ? 3 : 2, bz1 = B(k + 1);
+          const xa = xW(k + 1), xb = xa - Rw.cw[k + 1], yS = ST[k + 1], n1 = k + 1 < 2 ? 3 : 2, bz1 = B(k + 1);
           for (const c of CELL_WZ[n1]) inst(doors, (xa + xb) / 2, yS - 0.5, c, 1.2, 1.04, 1.2);
           boxXZ(-1, Math.min(xb, x1), xa, yS - 0.5, yS, -Math.max(bz, bz1), Math.max(bz, bz1));
-          if (R.along) {
+          if (Rw.along) {
             const L1 = Lz(k + 1, n1);
             for (const c of CELL_WZ[n]) for (let xx = xb + 0.5; xx < xa - 0.2; xx += 1) inst(beams, xx, yS - 0.75, c, 0.5, 0.5, Math.min(L1, L + 1));
           } else {
-            const xs = R.pil && k === 0 ? x0 : xa, xe = R.shift ? x1 - 1 : Math.min(x1, xb) - 0.5;
+            const xs = Rw.pil && k === 0 ? x0 : xa, xe = Rw.shift ? x1 - 1 : Math.min(x1, xb) - 0.5;
             for (const [z0, z1] of cells) for (let zz = z0 + 0.75; zz < z1 - 0.2; zz += 1.5) inst(beams, (xs + xe) / 2, yS - 0.75, zz, xs - xe, 0.5, 0.5);
           }
         }
       }
-      boxXZ(-1, xW(2) - cw[2], xW(2), ST[3] - 1, ST[3] - 0.25, -B(2), B(2));
+      boxXZ(-1, xW(2) - Rw.cw[2], xW(2), ST[3] - 1, ST[3] - 0.25, -B(2), B(2));
       // the Raavad: the lower storey stands in the otem - the common block gives way, these pieces stay (the house's inner otem, the strip
       // under the front wall, the rims under the mesibah and outside the west band)
-      if (R.otem) {
+      if (ST[0] < 21.99) {
+        // CELLS_LOW_502: from the reading's own outer faces (O(0), xOut(0)) - the Raavad's 27 and -82.5 as before; R. Yitzchak bar
+        // Mordechai's 26 and -81.5
+        const o0 = O(0), xo = xOut(0);
         boxXZ(-1, -65.5, 1, 16, 22, -10, 10);
         for (const s of [-1, 1]) {
           H2.box(P.grp, 5.5, 6, 26, M2.marble, -1.75, 16, s * 23);                    // x -4.5..1, |z| 10..36
-          H2.box(P.grp, 79, 6, 9, M2.marble, -44, 16, s * 31.5);                       // x -83.5..-4.5, |z| 27..36
+          H2.box(P.grp, 79, 6, 36 - o0, M2.marble, -44, 16, s * (o0 + 36) / 2);        // x -83.5..-4.5, |z| O(0)..36
         }
-        boxXZ(-1, -83.5, -82.5, 16, 22, -27, 27);
+        boxXZ(-1, -83.5, xo, 16, 22, -o0, o0);
       }
       }   // rambamBody
       const im = (parent, list, mat) => { if (list.length) instMesh(parent, unitBox, mat, list, false); };
@@ -976,25 +1101,55 @@
       im(P.south, doorsS, dark);
       // the house's outer faces (Herod) and the cutaway: at the first build into the lists below; later straight into the live ones
       for (const m of outer) if (m) (ctx2.herodAdd ? ctx2.herodAdd(m) : outerWalls.push(m));
-      if (Array.isArray(ctx2.cutaway) && ctx2.cutawayReady) { P.south.visible = ctx2.cutaway.length ? ctx2.cutaway[0].visible !== false : true; ctx2.cutaway.push(P.south); } else cutS.push(P.south);
+      if (Array.isArray(ctx2.cutaway) && ctx2.cutawayReady) { P.south.visible = ctx2.cutaway.length ? ctx2.cutaway[0].visible !== false : true; if (!ctx2.cutaway.includes(P.south)) ctx2.cutaway.push(P.south); } else if (!cutS.includes(P.south)) cutS.push(P.south);   // CELLS_LOW_502: built again - once
     };
     await tm_yield();   // LOAD_SLICE_R10
+    // CELLS_SPLIT_502 (160 א–ב, 163 א, 188): the reading of the west (mode) and of the north and south (ns) - apart; the Rambam's drawing is
+    // of the whole house (chosen in either, both are "rambam"; another chosen in one, the other back to "ri" if it was his). The heights
+    // (ctx2.shared.cellsHeights below) are of all. Each change shows the part of the three (cellParts, built when first shown); the hooks
+    // (onChange) follow it: the vessels' cell, the cells from above
+    const ckNow = (CR) => (CR.mode === "rambam" ? "rambam|rambam|r:" + rmKey() : CR.mode + "|" + CR.ns + "|" + htKey());
     ctx2.shared.cellsReading = {
-      mode: "raavad", keys: Object.keys(CELLS_R), cutX: CUT_X,   // 1.9.3 (the user, 20:16): the Rambam as the Tosafot Yom Tov reads him (4:3) - the lowest storey opposite the otem, as the Raavad; his drawings ("rambam") are no longer in the table
-      set(key) {
-        if (!CELLS_R[key]) key = "raavad";
-        buildCells(key);
-        this.mode = key;
-        for (const k of Object.keys(cellParts)) cellParts[k].grp.visible = k === key;
-        if (otemBlockRef) otemBlockRef.visible = !CELLS_R[key].otem;
-        nonRambam.visible = !CELLS_R[key].rambam;   // 1.9.1
+      mode: "ri", ns: "ri", keys: W_KEYS.slice(), nsKeys: N_KEYS.slice(), cutX: CUT_X, onChange: [],
+      roof() { return this.mode === "rambam" ? HT_RM[rmKey()].o[3] : HT_ST[htKey()][3]; },
+      low() { return this.mode === "rambam" ? Math.min(HT_RM[rmKey()].h[0], HT_RM[rmKey()].o[0]) : HT_ST[htKey()][0]; },
+      apply() {
+        const ck = ckNow(this);
+        buildCells(ck);
+        for (const k of Object.keys(cellParts)) cellParts[k].grp.visible = k === ck;
+        if (otemBlockRef) otemBlockRef.visible = this.low() > 21.99;
+        nonRambam.visible = this.mode !== "rambam";   // 1.9.1
+        ctx2.shared.__cellsRoof = this.roof();   // ROOF_502
+        try { roofShow(); } catch (_) {}
         try { NEDOOR.ready(); } catch (_) {}
         try { LULHOLE.ready(); } catch (_) {}   // 1.9.3: and the lul behind the Kaporet   // 1.9.2: the door of the north-east cell is cut in the new reading's walls too
+        for (const f of this.onChange) { try { f(); } catch (_) {} }
+        if (ctx2.requestRender) ctx2.requestRender();
+      },
+      set(key) {
+        if (!CELLS_R[key] || W_KEYS.indexOf(key) < 0) key = "ri";
+        if (key === "rambam") this.mode = this.ns = "rambam";
+        else { this.mode = key; if (this.ns === "rambam") this.ns = "ri"; }
+        this.apply();
+        return this.mode;
+      },
+      setNS(key) {
+        if (!CELLS_R[key] || N_KEYS.indexOf(key) < 0) key = "ri";
+        if (key === "rambam") this.mode = this.ns = "rambam";
+        else { this.ns = key; if (this.mode === "rambam") this.mode = "ri"; }
+        this.apply();
+        return this.ns;
       }
     };
-    buildCells("raavad");   // 1.9.3: the default reading (the others are built when first chosen)
-    cellParts.raavad.grp.visible = true;
-    nonRambam.visible = true;
+    // the storeys' heights (176, 182, 207, 208): mode - of the other readings ("tyt" | "yr"), rmode - of the Rambam's ("tyt" | "ml" | "ml2");
+    // in R. Shemaya's otem both "yr" (htKey, rmKey); sync() after the otem's reading changes
+    ctx2.shared.cellsHeights = {
+      get mode() { return HTS.mode; }, get rmode() { return HTS.rmode; },
+      set(m) { HTS.mode = HT_ST[m] ? m : "tyt"; ctx2.shared.cellsReading.apply(); return HTS.mode; },
+      setR(m) { HTS.rmode = HT_RM[m] && m !== "yr" ? m : "tyt"; ctx2.shared.cellsReading.apply(); return HTS.rmode; },
+      sync() { ctx2.shared.cellsReading.apply(); }
+    };
+    ctx2.shared.cellsReading.apply();   // 1.9.3: the default (the others are built when first chosen); CELLS_MERGE_502: "ri"
     // ===== KELIM_211 (the user, 14.11.2026, of the place "לשכת הכלים": "מה הוא מציג?"; "אמורה להציג את מה שהיה בה"): until now the
     // place showed a label over the cells and the house cut across. Now: THE NINETY-THREE VESSELS - "נכנסו ללשכת הכלים, והוציאו משם
     // תשעים ושלשה כלי כסף וכלי זהב" (Tamid 3:4) - stand on three stepped shelves in ONE CELL, the middle one of the north side, in its
@@ -1037,10 +1192,11 @@
         SH_Y.forEach((y, r) => H2.box(KG, 0.08, y - (r ? SH_Y[r - 1] : 0), SH_D[r], M2.cedar, x, r ? SH_Y[r - 1] : 0, SH_D[r] / 2));
       }
       // the cell by the reading: its floor, the height of the cut (just under the beams of the floor above) and its two long walls
-      const geo = () => {
-        const key = ctx2.shared.cellsReading.mode, R = CELLS_R[key] || CELLS_R.raavad;
-        if (R.rambam) return { y0: 22, yCut: 34.96, zIn: -23, zOut: -26 };
-        return { y0: R.st[0], yCut: R.st[1] - 1.04, zIn: -(10 + R.hw[0]), zOut: -(10 + R.hw[0] + R.cw[0]) };
+      const geo = () => {   // CELLS_SPLIT_502: the north side's reading, and the heights
+        const CRk = ctx2.shared.cellsReading, R = CELLS_R[CRk.ns] || CELLS_R.ri;
+        if (R.rambam) { const SO = HT_RM[rmKey()].o; return { y0: SO[0], yCut: SO[1] - 1.04, zIn: -23, zOut: -26 }; }
+        const ST = HT_ST[htKey()];
+        return { y0: ST[0], yCut: ST[1] - 1.04, zIn: -(10 + R.hw[0]), zOut: -(10 + R.hw[0] + R.cw[0]) };
       };
       const kLbl = { text: "תשעים ושלושה כלי כסף וכלי זהב (תמיד ג, ד)", x: CX2, y: 20.3, z: -21.6, size: 1.05, box: true, onTop: true, layer: "kelim" };
       ctx2.labels.push(kLbl);
@@ -1077,8 +1233,7 @@
           if (S && typeof S.set === "function" && prevSec) { S.set(prevSec.on, prevSec.axis, prevSec.v); prevSec = null; }
         } };
       // another reading of the cells chosen while the vessels show: they move to the new cell, and the cut with them
-      const CR = ctx2.shared.cellsReading, set0 = CR.set;
-      CR.set = function(key) { const r = set0.call(this, key); if (KG.visible) { try { apply(); } catch (_) {} } return r; };
+      ctx2.shared.cellsReading.onChange.push(() => { if (KG.visible) apply(); });   // CELLS_SPLIT_502: any change - a reading, the heights
     }
     // CELLS_TOP_SH_501 (יוני, 10.12.2026, 70א: ״נכון, ביקשתי מספור גם בית שני״): THE CELLS FROM ABOVE, as in the first house
     // (CELLS_TOP_501, src/50-heichal.js): over the cells' roof (52) each cell's place a plate of its own colour, and its numbers written flat
@@ -1089,7 +1244,8 @@
     // the view is on, whatever stands above the cells' roof within the house's place is put aside. ctx2.shared.features.cellsTop (the menu's
     // "התאים — מבט מלמעלה")
     {
-      const CT_Y = 52.2, CTG = {}, unitB = new BoxGeometry(1, 1, 1);
+      let CT_Y = 34.2;   // ROOF_502: over the cells' roof - set by sync from ctx2.shared.__cellsRoof (34 or 37; 52 until 5.0.2)
+      const CTG = {}, unitB = new BoxGeometry(1, 1, 1);
       const PAL = [0xe8b4a0, 0xa9cfe0, 0xc6dca2, 0xeed59a, 0xc9b6e2, 0x9fd8c8, 0xf0b9cf, 0xd9c7a3, 0xb3c7f0, 0xe2cf9e, 0xa8d4a8, 0xf2c49b, 0xc0c8d4];
       const mats = {}, matOf = (c) => mats[c] || (mats[c] = new MeshBasicMaterial({ color: c }));
       const plate = (grp, x0, x1, z0, z1, c) => { const m = new Mesh(unitB, matOf(c)); m.scale.set(Math.abs(x1 - x0), 0.2, Math.abs(z1 - z0)); m.position.set((x0 + x1) / 2, CT_Y, (z0 + z1) / 2); m.userData.noPick = true; grp.add(m); };
@@ -1102,30 +1258,32 @@
         m.rotation.set(-Math.PI / 2, 0, alongZ ? Math.PI / 2 : 0); m.position.set(cx, CT_Y + 0.13, cz); m.renderOrder = 3; m.userData.noPick = true; grp.add(m);
       };
       // a storey's cells, [x0, x1, z0, z1, label x, label z, breadth, along z], in their order (north, west, south)
-      const genCells = (R, k) => {
-        const hw = (R.hw || [6])[0], cw = (R.cw || [5])[0], zi = 10 + hw, zo = zi + cw, xi = -65.5 - hw, xo = xi - cw, out = [];
+      const genCells = (Rw, Rn, k) => {   // CELLS_SPLIT_502: the north and south of theirs, the west of its own
+        const zi = 10 + Rn.hw[0], zo = zi + Rn.cw[0], xi = -65.5 - Rw.hw[0], xo = xi - Rw.cw[0], cw = Rn.cw[0], cwW = Rw.cw[0], out = [];
         for (let i = 0; i < 5; i++) { const cx = CELL_CX[i]; out.push([cx - 6.7, cx + 6.7, -zo, -zi, cx, -(zi + zo) / 2, cw, false]); }
         const zs = [-zo, -zo / 3, zo / 3, zo];
-        for (const j of k < 2 ? [0, 1, 2] : [0, 2]) out.push([xo, xi, zs[j], zs[j + 1], (xo + xi) / 2, (zs[j] + zs[j + 1]) / 2, cw, true]);
+        for (const j of k < 2 ? [0, 1, 2] : [0, 2]) out.push([xo, xi, zs[j], zs[j + 1], (xo + xi) / 2, (zs[j] + zs[j + 1]) / 2, cwW, true]);
         for (let i = 4; i >= 0; i--) { const cx = CELL_CX[i]; out.push([cx - 6.7, cx + 6.7, zi, zo, cx, (zi + zo) / 2, cw, false]); }
         return out;
       };
-      const rmCells = (k) => {   // the Rambam's strips (rambamCells below: the walls of an amah, the strips 4, 6, 3, 3, 3; the inner three turn round the west)
-        const out = [], IN = 10, XI = -65.5, XE = -4.5, XWE = -82.5, STR = [[1, 5], [6, 12], [13, 16], [17, 20], [21, 24]], top = k === 2;
+      const rmCells = (k, ML) => {   // the Rambam's strips (rambamCells below: the walls of an amah, the strips 4, 6, 3, 3, 3; the inner three turn round the west)
+        const out = [], IN = 10, XI = -65.5, XE = -4.5, XWE = -82.5, STR = [[1, 5], [6, 12], [13, 16], [17, 20], [21, 24]], top = k === 2 && !ML;
         const xw = (i, a) => (i >= 3 ? XWE + 1 : top ? XI : XI - a + 1);
         const mx = (i, a) => ((i >= 3 ? XWE + 1 : XI - a + 1) + XE) / 2;
         STR.forEach(([a, b], i) => out.push([xw(i, a), XE, -(IN + b), -(IN + a), mx(i, a), -(IN + (a + b) / 2), b - a, false]));
         if (top) { out.push([XI - 8.5, XI - 1, -(IN + 16), IN + 16, XI - 3, 0, 4, true]); out.push([XI - 16, XI - 9.5, -(IN + 16), IN + 16, XI - 14.5, 0, 3, true]); }
-        else STR.slice(0, 3).forEach(([a, b]) => out.push([XI - b, XI - a, -(IN + b), IN + b, XI - (a + b) / 2, 0, b - a, true]));
+        else STR.slice(0, 3).forEach(([a, b], j) => { if (!(ML && k === 2 && j === 0)) out.push([XI - b, XI - a, -(IN + b), IN + b, XI - (a + b) / 2, 0, b - a, true]); });   // ML: in the west the house wall's two
         STR.forEach(([a, b], i) => out.push([xw(i, a), XE, IN + a, IN + b, mx(i, a), IN + (a + b) / 2, b - a, false]));
         return out;
       };
-      const build = (key) => {
+      const build = (key0) => {
+        const key = key0 + "@" + CT_Y;   // ROOF_502: a group for each roof
         if (CTG[key]) return CTG[key];
-        const grp = new Group(), R = CELLS_R[key] || CELLS_R.raavad, at = new Map();
+        const [wk, nk, hk] = key0.split("|"), Rw = CELLS_R[wk] || CELLS_R.ri, Rn = CELLS_R[nk] || CELLS_R.ri, ML = !!(Rw.rambam && HT_RM[hk.slice(2)] && HT_RM[hk.slice(2)].ml);
+        const grp = new Group(), R = Rw, at = new Map();
         grp.visible = false; grp.name = "cellsTop-" + key; g.add(grp);
         for (let k = 0; k < 3; k++) {
-          (R.rambam ? rmCells(k) : genCells(R, k)).forEach(([x0, x1, z0, z1, lx, lz, br, alongZ], j) => {
+          (R.rambam ? rmCells(k, ML) : genCells(Rw, Rn, k)).forEach(([x0, x1, z0, z1, lx, lz, br, alongZ], j) => {
             if (k === 0) plate(grp, x0, x1, z0, z1, PAL[j % PAL.length]);   // the lowest storey's places (the others are over them)
             const kk = Math.round(lx * 2) + ":" + Math.round(lz * 2);
             if (!at.has(kk)) at.set(kk, { x: lx, z: lz, br, alongZ, c: 0 });
@@ -1136,7 +1294,7 @@
         for (const v of at.values()) { const ns = []; for (let q = 0; q < v.c; q++) ns.push(++n); txt(grp, ns.join(" · "), v.x, v.z, Math.min(2.6, 0.7 * v.br), v.alongZ); }
         return (CTG[key] = grp);
       };
-      ctx2.labels.push({ text: "שלושים ושמונה התאים — בכל מקום: התחתון · האמצעי · העליון", x: -40, y: CT_Y + 0.8, z: -36, size: 3.2, layer: "cellsTopSh", onTop: true, box: "rgba(60,30,10,.9)" });
+      for (const RF of [32, 34, 37]) ctx2.labels.push({ text: "שלושים ושמונה התאים — בכל מקום: התחתון · האמצעי · העליון", x: -40, y: RF + 1, z: -36, size: 3.2, layers: ["cellsTopSh", "cellsRoof" + RF], onTop: true, box: "rgba(60,30,10,.9)" });
       const lblG = new Group(); lblG.visible = false; g.add(lblG); ctx2.layers.cellsTopSh = lblG;
       let on = false;
       const hidden = [], _bx = new Box3();
@@ -1157,14 +1315,15 @@
         } else { for (const o of hidden) o.visible = true; hidden.length = 0; }
       };
       const sync = () => {
-        const CR = ctx2.shared.cellsReading, key = (CR && CR.mode) || "raavad";
+        const CR = ctx2.shared.cellsReading, key = ckNow(CR);   // CELLS_SPLIT_502: the part shown (west | north and south | heights)
+        CT_Y = CR.roof() + 0.2;   // ROOF_502
         if (on) build(key);
-        for (const k in CTG) CTG[k].visible = on && k === key;
+        for (const k in CTG) CTG[k].visible = on && k === key + "@" + CT_Y;
         lblG.visible = on;
         clear(on);
         if (ctx2.requestRender) ctx2.requestRender();
       };
-      { const CR = ctx2.shared.cellsReading, set1 = CR.set; CR.set = function(key) { const r = set1.call(this, key); if (on) { clear(false); sync(); } return r; }; }
+      ctx2.shared.cellsReading.onChange.push(() => { if (on) { clear(false); sync(); } });   // CELLS_SPLIT_502: a reading or the heights
       ctx2.shared.features = ctx2.shared.features || {};
       ctx2.shared.features.cellsTop = { key: "cellsTop", secs: 90, isOn: () => on, on: () => { on = true; sync(); }, off: () => { on = false; sync(); } };
       // (as CELLS_CLEAN_211: while the view is on, the labels that are not its own are put aside - a far label stood large over the cells)
@@ -1206,11 +1365,29 @@
     const ADS = { yachin: { x0: -7, x1: -4, x: -5.5, pc: -9.5 }, shemaya: { x0: -45, x1: -42, x: -43.5, pc: -39.5 } };
     for (const k in ADS) Object.assign(ADS[k], { y0: 67, y1: 75, xe: ADS[k].x0 });
     const ADK = { mode: "yachin", parts: {} };   // HEI_WINDOWS_488: the windows over the cells' roofs (west to east; their openings 3 x 2.5 - as the upper storey's)
+    // ROOF_502 (יוני, 10.12.2026: ״אתה עושה את זה 6 או 5... לפי השיטות, אין בחירות מודל בדברים האלה״; ״אתה עושה מתג בין היד רמה
+    // לתוספות יום טוב״): THE CELLS' ROOF by the storeys' height of the reading chosen - the Tosafot Yom Tov (Middot 4:4): ״היתה בגובה ו'
+    // אמות ומסתמא מדה וקצב אחת לשלשת הדיוטאוות״, from the court's floor opposite the otem, the roof at 34; the Yad Ramah (Bava Batra 61a):
+    // ״שכשעלה כותל ההיכל חמש אמות שהוא שיעור קומת התא״, from the heichal's floor, the roof at 37 (until 5.0.2 ten amot a storey, the roof at
+    // 52 - a model choice). Everything that stands on the roof or reaches it - the outer walls, the parapets, the house's walls over the
+    // cells, the walks, the mesibah's steps - is built once for each roof (ROOFS), in its own group, shown by ctx2.shared.cellsLower
+    const ROOFS = [32, 34, 37], roofG = {}, roofGN = {};   // CELLS_SPLIT_502: 32 - the Maasei LaMelech's second for the Rambam
+    const curRoof = () => (ROOFS.indexOf(ctx2.shared.__cellsRoof) >= 0 ? ctx2.shared.__cellsRoof : 34);
+    const ROOF_VAR = [];   // [group, its roof] - each shown with its roof (roofShow)
+    const roofShow = () => { const c = curRoof(); for (const [gr, rf] of ROOF_VAR) gr.visible = rf === c; };
+    for (const RF of ROOFS) {
+      roofG[RF] = new Group(); roofG[RF].name = "cellsRoof" + RF; cellsG.add(roofG[RF]); ROOF_VAR.push([roofG[RF], RF]);
+      roofGN[RF] = new Group(); nonRambam.add(roofGN[RF]); ROOF_VAR.push([roofGN[RF], RF]);
+      ctx2.layers["cellsRoof" + RF] = { get visible() { return curRoof() === RF; } };
+    }
+    roofShow();
+    const wallBoxIn = (P, w, h, d, x, y, z, s) => { const m = H2.box(P, w, h, d, M2.marble, x, y, z); if (s > 0) cutS.push(m); return m; };
+    for (const RF of ROOFS) {
+    const RG = roofG[RF], RGN = roofGN[RF];
     // the common walls: the mesibah's (in the south: בית הורדת המים) outer wall, 30..35, from the house's floor (22) to the cells' roof,
     // and the walk's outer wall over it (64..72); the north ones go with the mesibah's pill
     for (const s of [-1, 1]) {
-      const mw = wallBox(84, 30, 5, -40.5, 22, s * 32.5, s), mu = wallBox(84, 2, 5, -40.5, 52, s * 32.5, s);   // HOUSE_NARROW_501: 22..52, and a parapet 52..54 (until 5.0.0 the walk's wall 52..60)
-      nonRambam.add(mw);   // 1.9.1: the Rambam's reading has its own double wall there
+      const mw = wallBoxIn(RGN, 84, RF - 22, 5, -40.5, 22, s * 32.5, s), mu = wallBoxIn(RG, 84, 2, 5, -40.5, RF, s * 32.5, s);   // HOUSE_NARROW_501: 22..the roof, and a parapet over it (until 5.0.0 the walk's wall 52..60); ROOF_502: RF   // 1.9.1: the Rambam's reading has its own double wall there
       outerWalls.push(mw, mu);
       if (s < 0) (ctx2.mesibahCut = ctx2.mesibahCut || []).push(mw, mu);
       // the house's wall over the cells (52..64, the windows' band) and the upper storey's (z 10..16); HEI_WINDOWS_488: from 52 (64), its outer
@@ -1220,7 +1397,7 @@
       const cutAround = (w, h, d, x, y, z, R) => {   // ALIYAH_DOOR_501: round each doorway in R
         const x0 = x - w / 2, x1 = x + w / 2, y1 = y + h;
         const r = R.find((q) => !(x1 <= q.x0 || x0 >= q.x1 || y1 <= q.y0 || y >= q.y1));
-        if (!r) { if (w > 1e-6 && h > 1e-6) wallBox(w, h, d, x, y, z, s); return; }
+        if (!r) { if (w > 1e-6 && h > 1e-6) wallBoxIn(RG, w, h, d, x, y, z, s); return; }
         const rest = R.filter((q) => q !== r);
         if (r.x0 > x0) cutAround(r.x0 - x0, h, d, (x0 + r.x0) / 2, y, z, rest);
         if (x1 > r.x1) cutAround(x1 - r.x1, h, d, (r.x1 + x1) / 2, y, z, rest);
@@ -1229,10 +1406,10 @@
         if (y1 > r.y1) cutAround(a1 - a0, y1 - r.y1, d, (a0 + a1) / 2, r.y1, z, rest);
       };
       const wb = (w, h, d, x, y, z) => cutAround(w, h, d, x, y, z, s < 0 ? [] : [ADS.yachin, ADS.shemaya]);
-      wb(HN_L, 55, 2, HN_C, 52, s * 11);
+      wb(HN_L, 107 - RF, 2, HN_C, RF, s * 11);
       // its outer four amot: whole, and open at the windows' bands - the house's (HW_Y0..HW_Y1) and the aliyah's two (AW_Y, 2.5 high)
       { const bands = [[HW_Y0, HW_Y1, HW_X]]; for (const y of AW_Y) bands.push([y - 1.25, y + 1.25, HW_X]);
-        let y0 = 52;
+        let y0 = RF;
         for (const [b0, b1, xs] of bands) {
           wb(HN_L, b0 - y0, 4, HN_C, y0, s * 14);
           let x0 = HN_X0; for (const x of xs) { wb(x - 1.5 - x0, b1 - b0, 4, (x0 + x - 1.5) / 2, b0, s * 14); x0 = x + 1.5; } wb(1.5 - x0, b1 - b0, 4, (x0 + 1.5) / 2, b0, s * 14);
@@ -1242,30 +1419,32 @@
     }
     // the west: the upper storey's west wall, the walk's outer wall and the mass above it, the walk's floor (the cells' roof)
     await tm_yield();   // LOAD_SLICE_R10
-    H2.box(cellsG, 2, 55, 20, M2.marble, -66.5, 52, 0);   // HEI_WINDOWS_488: from 52 (64); the outer four amot open at the Holy of Holies' two west windows
-    H2.box(cellsG, 4, HW_Y0 - 52, 20, M2.marble, -69.5, 52, 0); H2.box(cellsG, 4, 107 - HW_Y1, 20, M2.marble, -69.5, HW_Y1, 0);
+    H2.box(RG, 2, 107 - RF, 20, M2.marble, -66.5, RF, 0);   // HEI_WINDOWS_488: from the roof; the outer four amot open at the Holy of Holies' two west windows
+    H2.box(RG, 4, HW_Y0 - RF, 20, M2.marble, -69.5, RF, 0);
+    outerWalls.push(H2.box(RG, 5, 2, 60, M2.marble, -80, RF, 0));            // x -82.5..-77.5, z -30..30: HOUSE_NARROW_501 - a parapet over the roof (until 5.0.0 the walk's wall 52..60, its piers and a mass over them to 107)
+    H2.box(RG, 6, 0.3, 60, M2.marble, -74.5, RF - 0.25, 0);                      // the west walk's floor (z -30..30)
+    ctx2.labels.push({ text: "התאים — שלושים ושמונה, בשלוש קומות", x: -40, y: RF + 2.5, z: 36.5, size: 1.6, layer: "cellsRoof" + RF });
+    }   // ROOF_502: the roofs
+    H2.box(cellsG, 4, 107 - HW_Y1, 20, M2.marble, -69.5, HW_Y1, 0);
     for (const [z0, z1] of [[-10, -6.5], [-3.5, 3.5], [6.5, 10]]) H2.box(cellsG, 4, HW_Y1 - HW_Y0, z1 - z0, M2.marble, -69.5, HW_Y0, (z0 + z1) / 2);
-    outerWalls.push(H2.box(cellsG, 5, 2, 60, M2.marble, -80, 52, 0));            // x -82.5..-77.5, z -30..30: HOUSE_NARROW_501 - a parapet 52..54 (until 5.0.0 the walk's wall 52..60, its piers and a mass over them to 107)
-    H2.box(cellsG, 6, 0.3, 60, M2.marble, -74.5, 51.75, 0);                      // the west walk's floor (z -30..30; HEI_WINDOWS_488: 63.75 until now)
     for (const m of cutS) cut.push(m);
-    ctx2.labels.push(
-      { text: "התאים — שלושים ושמונה, בשלוש קומות", x: -40, y: 54.5, z: 36.5, size: 1.6 },
-      { text: "בית הורדת המים", x: -20, y: 30, z: 28.5, size: 1.1 }
-    );
+    ctx2.labels.push({ text: "בית הורדת המים", x: -20, y: 28, z: 28.5, size: 1.1 });
     // the mesibah: the sloped passage in the north (z 26..29), from the north-east corner (y 22) to the cells' roof at the north-west (y 64)
     {
       // 1.5.0 (the user: "המסיבה תבדוק טוב ותאייר מחדש"): a STAIRCASE in the passage (z 26..29), 84 steps of half an amah (Middot 2:3 "כל
       // המעלות שהיו שם רום מעלה חצי אמה"), from the north-east corner (y 22) up to the cells' roof at the north-west (y 64) - and from there
       // the walk on the cells' roofs: "הגיע למערב והפך פניו לדרום, הלך על כל פני מערב עד שהוא מגיע לדרום; הגיע לדרום והפך פניו למזרח, היה
       // מהלך בדרום עד שהוא מגיע לפתחה של עליה" (4:5) - a paved path with a low parapet along the west and the south roofs to the door
-      H2.stairs(nonRambam, { width: 3, totalRise: 30, steps: 60, dir: "W", x: -4.5, y: 22, z: -28.5, tread: 72 / 60 });   // HEI_WINDOWS_488: 60 steps to 52 (84 to 64)   // 1.9.1: not in the Rambam's reading   // 1.9.0: z 27..30 (was 26..29)
+      for (const RF of ROOFS) { const n = Math.round((RF - 22) * 2); H2.stairs(roofGN[RF], { width: 3, totalRise: RF - 22, steps: n, dir: "W", x: -4.5, y: 22, z: -28.5, tread: 72 / n }); }   // ROOF_502: to the roof   // HEI_WINDOWS_488: 60 steps to 52 (84 to 64)   // 1.9.1: not in the Rambam's reading   // 1.9.0: z 27..30 (was 26..29)
       const pathMat = M2.marble.clone(); pathMat.color.multiplyScalar(0.92);
-      H2.box(cellsG, 72, 0.3, 14, pathMat, -40.5, 51.75, -23);                        // the north walk's floor (the cells' roof, z 16..30; 1.9.0: was 16..29)
-      cut.push(H2.box(cellsG, 72, 0.3, 14, pathMat, -40.5, 51.75, 23));
+      for (const RF of ROOFS) {   // ROOF_502
+        H2.box(roofG[RF], 72, 0.3, 14, pathMat, -40.5, RF - 0.25, -23);                        // the north walk's floor (the cells' roof, z 16..30; 1.9.0: was 16..29)
+        cut.push(H2.box(roofG[RF], 72, 0.3, 14, pathMat, -40.5, RF - 0.25, 23));
+      }
       // HEI_WINDOWS_488: from the roofs (52) up to the aliyah's door (67) - steps along the south walk, from its west end eastward to the door
       // (the Yachin, 4:24: "שוב מתחלת גשר משתפע ממערב למזרח, ממעל לגגי תאים הדרומיים... והגשר הזה עולה בשפוע עד פתח העלייה"); thirty of half an amah
       // (ALIYAH_DOOR_501: the steps are built with the door, one flight a reading - below)               // the south walk's floor, to the aliyah's door (1.9.0: into the cutaway itself)
-      ctx2.labels.push({ text: "על גגות התאים — למערב ולדרום, עד פתח העלייה", x: -74.5, y: 57, z: 0, size: 1.2 });
+      for (const RF of ROOFS) ctx2.labels.push({ text: "על גגות התאים — למערב ולדרום, עד פתח העלייה", x: -74.5, y: RF + 5, z: 0, size: 1.2, layer: "cellsRoof" + RF });
       // the mesibah's outer wall is its own list and pill (ctx2.mesibahCut) so the passage can be seen from the north
       ctx2.mesibahCut = ctx2.mesibahCut || [];
       // (1.9.0: the mesibah's outer wall and the walk's wall over it are pushed where they are built, with the cells)
@@ -1312,31 +1491,40 @@
       };
       const rbG = new Group(), stG = new Group();
       mg.add(rbG, stG);
-      addBody(rbG, 76, 13, 3, -43.5, 28.5, -28.5);                                         // the Rambam's: the lowest cell of the strip
-      addBody(stG, Math.hypot(72, 30), 4, 3, -40.5, 39.3, -28.5, -Math.atan2(30, 72));   // HEI_WINDOWS_488 (42 and 45.3)      // the others': the sloped way, 4 over the steps
+      const rbK = {};   // CELLS_SPLIT_502: the Rambam's - the lowest cell of the strip, by his heights
+      for (const rk of Object.keys(HT_RM)) {
+        const SO = HT_RM[rk].o, y0 = SO[0], y1 = SO[1] - 1;
+        rbK[rk] = new Group(); rbG.add(rbK[rk]);
+        addBody(rbK[rk], 76, y1 - y0, 3, -43.5, y0, -28.5);
+      }
+      const stR = {};   // ROOF_502: the sloped way to each roof
+      for (const RF of ROOFS) { const H = RF - 22; stR[RF] = new Group(); stG.add(stR[RF]); addBody(stR[RF], Math.hypot(72, H), 4, 3, -40.5, 22 + H / 2 + 2.3, -28.5, -Math.atan2(H, 72)); }   // the others': the sloped way, 4 over the steps
       ctx2.layers.mesibahGlow = mg;
       ctx2.layers.mesibahGlowRB = rbG;
       ctx2.layers.mesibahGlowST = stG;
       ctx2.labels.push(
-        { text: "המסבה", x: -43.5, y: 37.5, z: -31, size: 2.2, layers: ["mesibahGlow", "mesibahGlowRB"], onTop: true, box: true },
-        { text: "המסבה", x: -40.5, y: 43, z: -31, size: 2.2, layers: ["mesibahGlow", "mesibahGlowST"], onTop: true, box: true }
+        ...Object.keys(HT_RM).map((rk) => ({ text: "המסבה", x: -43.5, y: HT_RM[rk].o[1] + 1.5, z: -31, size: 2.2, layers: ["mesibahGlow", "mesibahGlowRB", "cellsHtR_" + rk], onTop: true, box: true })),
+        ...ROOFS.map((RF) => ({ text: "המסבה", x: -40.5, y: 22 + (RF - 22) / 2 + 6, z: -31, size: 2.2, layers: ["mesibahGlow", "mesibahGlowST", "cellsRoof" + RF], onTop: true, box: true }))
       );
       // the dotted climb of the Rambam's reading, at the strip's west end
-      const dash = new Line(new BufferGeometry().setFromPoints([new Vector3(-80, 23.6, -28.5), new Vector3(-80, 52.6, -28.5)]),
-        new LineDashedMaterial({ color: 0xff9a00, dashSize: 1.3, gapSize: 1.0, transparent: true, opacity: 0.95, depthTest: false }));
-      dash.computeLineDistances();
-      dash.renderOrder = 15;
-      dash.userData.noPick = true;
-      rbG.add(dash);
-      // the ways of the chevrons: [points, the reading's group]
-      const R1 = 52.6, R2 = 53.5;   // HEI_WINDOWS_488 (64.6, 65.5); the south steps up to the door (67)
-      const WAYS_M = [
-        { grp: rbG, pts: [[-6.5, 23.6, -28.5], [-80, 23.6, -28.5]] },                                                   // in his cell, westward
-      ];
-      for (const k in ADS) {   // ALIYAH_DOOR_501: on the roofs, up the steps and over the bridge to the door of the reading
-        const A = ADS[k];
-        WAYS_M.push({ grp: rbG, door: k, pts: [[-80, R1, -28.5], [-80, R1, 28.5], [-74, R1, 28.5], [A.xe, R1 + 15, 28.5], [A.x, 67.6, 28.5], [A.x, 67.6, 16.6]] },
-          { grp: stG, door: k, pts: [[-5.5, 24, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5], [A.xe, R2 + 15, 28.5], [A.x, 68.2, 28.5], [A.x, 68.2, 16.6]] });
+      const WAYS_M = [];   // the ways of the chevrons: [points, the reading's group]
+      for (const rk of Object.keys(HT_RM)) {
+        const SO = HT_RM[rk].o, yw = SO[0] + 1.6;
+        const dash = new Line(new BufferGeometry().setFromPoints([new Vector3(-80, yw, -28.5), new Vector3(-80, SO[3] + 0.6, -28.5)]),
+          new LineDashedMaterial({ color: 0xff9a00, dashSize: 1.3, gapSize: 1.0, transparent: true, opacity: 0.95, depthTest: false }));
+        dash.computeLineDistances();
+        dash.renderOrder = 15;
+        dash.userData.noPick = true;
+        rbK[rk].add(dash);
+        WAYS_M.push({ grp: rbK[rk], pts: [[-6.5, yw, -28.5], [-80, yw, -28.5]] });                                      // in his cell, westward
+      }
+      for (const RF of ROOFS) {   // ROOF_502: on each roof
+        const R1 = RF + 0.6, R2 = RF + 1.5;
+        for (const k in ADS) {   // ALIYAH_DOOR_501: on the roofs, up the steps and over the bridge to the door of the reading
+          const A = ADS[k];
+          WAYS_M.push({ grp: rbG, door: k, rf: RF, pts: [[-80, R1, -28.5], [-80, R1, 28.5], [-74, R1, 28.5], [A.xe, 67.6, 28.5], [A.x, 67.6, 28.5], [A.x, 67.6, 16.6]] },
+            { grp: stG, door: k, rf: RF, pts: [[-5.5, 24, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5], [A.xe, 68.2, 28.5], [A.x, 68.2, 28.5], [A.x, 68.2, 16.6]] });
+        }
       }
       const chevM = new MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false });
       const chevG = new ConeGeometry(0.5, 1.3, 3);
@@ -1363,10 +1551,12 @@
         const R = ctx2.shared.cellsReading, rb = !R || R.mode === "rambam";
         rbG.visible = rb;
         stG.visible = !rb;
+        for (const rk in rbK) rbK[rk].visible = rmKey() === rk;   // CELLS_SPLIT_502
+        for (const RF of ROOFS) stR[RF].visible = RF === curRoof();   // ROOF_502
         const off = ((performance.now() - t0m) / 1000) * SPEED;
         for (const W of WAYS_M) {
-          if (!W.grp.visible) continue;
-          W.inst.visible = !W.door || W.door === ADK.mode;   // ALIYAH_DOOR_501
+          if (!W.grp.visible || (W.grp.parent && !W.grp.parent.visible)) continue;
+          W.inst.visible = (!W.door || W.door === ADK.mode) && (!W.rf || W.rf === curRoof());   // ALIYAH_DOOR_501; ROOF_502
           if (!W.inst.visible) continue;
           for (let i = 0; i < W.n; i++) {
             const s2 = (i * (W.len / W.n) + off) % W.len;
@@ -1443,22 +1633,28 @@
       const parts = { keep: [], cutS: [], front: [] };
       const band = (list, x0, x1, z0, z1, y0, y1) => { const geo = new BoxGeometry(Math.max(0.05, x1 - x0), y1 - y0, Math.max(0.05, z1 - z0)); geo.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); list.push(geo); };
       const CH = 2, OUT = 0.15, TOP = 110.5;   // the house's top: the gold band (110.5; the 100 amot are counted from the court's floor, 16)
+      // ROOF_502: the house's three faces once for each roof (the course that meets it - on the cells' outer wall or on the house's own)
+      const facesOf = {}; for (const RF of ROOFS) facesOf[RF] = { keep: [], cutS: [] };
       for (let y = F; y + CH <= TOP + 0.01; y += 2 * CH) {
         const y1 = y + CH;
-        // HOUSE_NARROW_501: up to the cells' roofs (52) on the cells' outer wall, over it on the house's own walls (|z| 16, x -71.5)
-        const lo = y1 <= 52.01, HZ = lo ? 35 : 16, HX = lo ? -82.5 : HN_X0;
-        band(parts.keep, HX, 1.5, -HZ - OUT, -HZ, y, y1);                 // the house's north face
-        band(parts.cutS, HX, 1.5, HZ, HZ + OUT, y, y1);                   // its south face (into the cutaway)
-        band(parts.keep, HX - OUT, HX, -HZ, HZ, y, y1);                   // its west face
+        // HOUSE_NARROW_501: up to the cells' roofs on the cells' outer wall, over it on the house's own walls (|z| 16, x -71.5)
+        for (const RF of ROOFS) {
+          const lo = y1 <= RF + 0.01, HZ = lo ? 35 : 16, HX = lo ? -82.5 : HN_X0, P = facesOf[RF];
+          band(P.keep, HX, 1.5, -HZ - OUT, -HZ, y, y1);                 // the house's north face
+          band(P.cutS, HX, 1.5, HZ, HZ + OUT, y, y1);                   // its south face (into the cutaway)
+          band(P.keep, HX - OUT, HX, -HZ, HZ, y, y1);                   // its west face
+        }
         band(parts.keep, 1.5, 17.5, -50 - OUT, -50, y, y1);               // the ulam's north end
         band(parts.cutS, 1.5, 17.5, 50, 50 + OUT, y, y1);                 // its south end
         band(parts.front, 17.5, 17.5 + OUT, -50, -10, y, y1);             // the ulam's front, beside its opening (20 wide, 40 high)
         band(parts.front, 17.5, 17.5 + OUT, 10, 50, y, y1);
         if (y >= F + 40) band(parts.front, 17.5, 17.5 + OUT, -10, 10, y, y1);
       }
-      const mk = (list) => { const m = new Mesh(mergeGeometries(list), M2.marble); m.castShadow = true; m.receiveShadow = true; m.userData.noPick = true; RG.add(m); return m; };
+      const mk = (list, par) => { const m = new Mesh(mergeGeometries(list), M2.marble); m.castShadow = true; m.receiveShadow = true; m.userData.noPick = true; (par || RG).add(m); return m; };
       mk(parts.keep);
       cut.push(mk(parts.cutS));
+      for (const RF of ROOFS) { const sub = new Group(); RG.add(sub); ROOF_VAR.push([sub, RF]); mk(facesOf[RF].keep, sub); cut.push(mk(facesOf[RF].cutS, sub)); }
+      roofShow();
       ulamFrontCut.push(mk(parts.front));
       ctx2.labels.push({ text: "״אפיק שפה ועייל שפה״ — שורה של אבנים נכנסה ושורה יוצאה (בבא בתרא ד.; רש״י סוכה נא:)", x: 20, y: F + 70, z: -40, size: 2.4, layer: "herodRelief" });
       ctx2.shared.herodRelief = { on: false, set(v) { this.on = !!v; RG.visible = this.on; if (ctx2.requestRender) ctx2.requestRender(); return this.on; } };
@@ -1635,7 +1831,11 @@
         { const PZ = 9.2;
           H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc - 2.5, 67, PZ); H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc + 2.5, 67, PZ);
           for (let y = 68; y < 107; y += 1.2) H2.box(dg, 4.5, 0.18, 0.22, M2.cedar, A.pc, y, PZ); }
-        H2.stairs(sg, { width: 3, totalRise: 15, steps: 30, dir: "E", x: -74, y: 52, z: 28.5, tread: (A.xe + 74) / 30 });
+        for (const RF of ROOFS) {   // ROOF_502: from each roof up to the door (67)
+          const sr = new Group(), n = Math.round((67 - RF) * 2);
+          sg.add(sr); ROOF_VAR.push([sr, RF]);
+          H2.stairs(sr, { width: 3, totalRise: 67 - RF, steps: n, dir: "E", x: -74, y: RF, z: 28.5, tread: (A.xe + 74) / n });
+        }
         H2.box(sg, A.x1 + 0.4 - A.xe, 1, 3, M2.marble, (A.x1 + 0.4 + A.xe) / 2, 66, 28.5);
         H2.box(sg, A.x1 - A.x0 + 0.8, 1, 11, M2.marble, A.x, 66, 21.5);
         sg.traverse((m) => { if (m.isMesh) cut.push(m); });
@@ -1881,8 +2081,9 @@
       openings: [{ center: 0, width: 10, height: 20, y0: OT_H }, ...GWIN_Z.map((z) => ({ center: -z, width: 3, height: 2.5, y0: GWIN_Y - F }))] });
     const otemG = new Group(); otemG.visible = false; otemG.name = "otem-shemaya"; g.add(otemG);
     H2.box(otemG, 6, OT_H, 10, M2.marble, -1.5, F, 0);   // the threshold, x -4.5..1.5
-    H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "W", x: 7.5, y: F, z: 0, tread: 0.5 });     // in the ulam, up westward to it
-    H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "E", x: -10.5, y: F, z: 0, tread: 0.5 });   // in the heichal, from it down westward
+    // STAIRS_MARBLE_502 (יוני, 10.12.2026: ״מדרגות בשיש״): of the threshold's marble (until now the default grey stone)
+    H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "W", x: 7.5, y: F, z: 0, tread: 0.5, mat: M2.marble });     // in the ulam, up westward to it
+    H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "E", x: -10.5, y: F, z: 0, tread: 0.5, mat: M2.marble });   // in the heichal, from it down westward
     ctx2.labels.push({ text: "האוטם — המפתן, שש אמות (רבנו שמעיה)", x: 4, y: F + OT_H + 2.5, z: 6.5, size: 1.1, layer: "otemShemaya" });
     ctx2.layers.otemShemaya = otemG;
     const otemSet = (m) => {
@@ -1892,6 +2093,7 @@
       gateWall.visible = !OTK.on && !tun; gateWallS.visible = OTK.on && !tun;
       if (tun && ctx2.shared.pishTunnel) ctx2.shared.pishTunnel(true);   // OTEM_501: R. Yehuda's way of the reading chosen
       for (const nm of ["great-gate", "behind-doors"]) { const o = g.getObjectByName(nm); if (o) o.position.y = OTK.on ? OT_H : 0; }
+      if (ctx2.shared.cellsHeights) ctx2.shared.cellsHeights.sync();   // CELLS_LOW_502: no otem under the house - the cells from the heichal's floor
       // OTEM_501: a demonstration through the doorway that runs - again from its start, in the reading chosen (its ways and its eyes
       // are of its start)
       try {
@@ -2319,11 +2521,12 @@
     // he does not say how one went up (the dotted line of the floating colour) - and walks on. A button on the model at the mesibah's foot,
     // and a place of the tree. The eye's height (3.2-3.4 over the floor or the step), the timing - model choices.
     {
-      const Y0 = 22, ys = (x) => Y0 + ((-4.5 - x) / 72) * 30 + 3.4;   // the eye over the step at x (HEI_WINDOWS_488: a rise of 30, 42 until now)
-      const RW = 55.1;                                                  // the eye on the roofs (the walk's floor 51.9; 67.1 until now)
+      // ROOF_502: by the roof of the heights chosen (curRoof: 34 or 37; 52 until 5.0.2) - read when the walk starts
+      const Y0 = 22, ys = (x) => Y0 + ((-4.5 - x) / 72) * (curRoof() - 22) + 3.4;   // the eye over the step at x
+      let RW = 37.1;                                                    // the eye on the roofs (3.1 over the walk's floor) - set by MWof
       // ALIYAH_DOOR_501: the roofs' walk, the steps and the bridge, to the door of the reading (A); about 8 amot a second on the steps
       const roofOf = (A) => {
-        const run = A.xe + 74, yS = (x) => RW + Math.min(15, Math.max(0, (x + 74) / run * 15));
+        const run = A.xe + 74, RS = 67 - curRoof(), yS = (x) => RW + Math.min(RS, Math.max(0, (x + 74) / run * RS));
         const xm = (-74 + A.xe) / 2, xt = A.xe - 2, t1 = 18 + (xm + 78) / 8, t2 = 18 + (xt + 78) / 8, yT = yS(A.xe);
         return {
           roof: [
@@ -2337,7 +2540,7 @@
           out: [[t2 + 5.5, [A.x - 8, 73.0, 30.0], [A.x, 71.0, 16.1]], [t2 + 8.0, [A.x, 76.5, 45.0], [A.x, 71.0, 16.1]]]
         };
       };
-      const MWof = (A) => { const R = roofOf(A); return {
+      const MWof = (A) => { RW = curRoof() + 3.1; const R = roofOf(A), rY0 = HT_RM[rmKey()].o[0]; return {   // CELLS_SPLIT_502: his lowest floor
         out: R.out,
         stairs: [
           [0.0, [-6.0, ys(-6.0), -28.5], [-20, ys(-20) + 0.6, -28.5]],
@@ -2347,9 +2550,9 @@
           [13.2, [-79.4, RW, -17.0], [-79.5, RW - 0.6, 6]]
         ].concat(R.roof),
         rambam: [
-          [0.0, [-6.5, Y0 + 3.2, -28.5], [-30, Y0 + 3.5, -28.5]],
-          [9.0, [-77.5, Y0 + 3.2, -28.5], [-95, Y0 + 3.5, -28.5]],
-          [10.2, [-79.5, Y0 + 4.0, -28.5], [-79.5, 50, -26.5]],
+          [0.0, [-6.5, rY0 + 3.2, -28.5], [-30, rY0 + 3.5, -28.5]],
+          [9.0, [-77.5, rY0 + 3.2, -28.5], [-95, rY0 + 3.5, -28.5]],
+          [10.2, [-79.5, rY0 + 4.0, -28.5], [-79.5, RW + 10, -26.5]],
           [12.2, [-80.0, RW + 0.4, -28.0], [-79.5, RW - 0.6, 0]],
           [13.6, [-79.6, RW, -18.0], [-79.5, RW - 0.6, 6]]
         ].concat(R.roof)
@@ -2415,6 +2618,14 @@
         new Plane(new Vector3(0, 1, 0), -B.y1), new Plane(new Vector3(0, 0, -1), B.z0), new Plane(new Vector3(0, 0, 1), -B.z1)];
       const box = new Box3(new Vector3(B.x0, B.y0, B.z0), new Vector3(B.x1, B.y1, B.z1));
       let meshes = null, on = true, built = false;
+      // CELLS_SPLIT_502 (212): as high as the storey of the floor F allows (its ceiling's beams a quarter over it) - of the north reading's
+      // heights, or of the Rambam's strip in the house's wall
+      const fit = () => {
+        const CRk = ctx2.shared.cellsReading, S = CRk && CRk.mode === "rambam" ? HT_RM[rmKey()].h : HT_ST[htKey()];
+        let top = F + 6;
+        for (let k = 0; k < 3; k++) { const y0 = k === 0 ? S[0] : S[k] - 1, y1 = k < 2 ? S[k + 1] - 1 : S[3] - 1; if (y0 <= F + 0.01 && y1 >= F + 3.5) top = Math.min(F + 6, y1 - 0.25); }
+        B.y1 = top; planes[3].constant = -top; box.max.y = top;
+      };
       const find = () => {
         meshes = [];
         const bb = new Box3();
@@ -2440,7 +2651,7 @@
         }
         if (on && ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;
       });
-      return { set(v) { on = !!v; }, ready() { built = true; meshes = null; }, get on() { return on; } };
+      return { set(v) { on = !!v; }, ready() { built = true; meshes = null; fit(); }, get on() { return on; }, get top() { return B.y1; } };
     })();
     // 1.9.3 (the user, of the kuntres, point 11: "שניהם כברירת מחדל"): THE LUL BEHIND THE KAPORET - Zevachim 55b "לול קטן היה אחורי בית
     // הכפורת, גבוה שמונה אמות; כדי להכשיר את העזרה לאכילת קדשי קדשים, ולשחיטת קדשים קלים" (130, line 1924); Rashi (2191, line 2702):
@@ -2451,18 +2662,36 @@
     // material has one set of planes; the clone keeps the door's and the lul's apart, and follows a swap of the mesh's material).
     await tm_yield();   // LOAD_SLICE_R10
     const LULHOLE = (() => {
-      const B = { x0: -82.7, x1: -65.3, y0: F + 5, y1: F + 13, z0: -1, z1: 1 };
+      // CELLS_SPLIT_502 (יוני, 213: ״יש מקור לגובה? אם לא תתאים״; 217: ״תגדיל ל־4״): four wide - the Tiferet Yisrael (Middot 4, Yachin 28,
+      // 819:534): ״[ומסתמא היה רחבו ד' אמות כדי שיהא עליו שם פתח]״; no door (there: ״נ" דמדלא היה לו דלת״); its sill on the Holy of Holies'
+      // floor at its west end (no source - a model choice), its head eight over it (״גבוה שמונה אמות״), or the cells' roof if lower
+      const B = { x0: -82.7, x1: -65.3, y0: F, y1: F + 8, z0: -2, z1: 2 };
       const planes = [new Plane(new Vector3(-1, 0, 0), B.x0), new Plane(new Vector3(1, 0, 0), -B.x1), new Plane(new Vector3(0, -1, 0), B.y0),
         new Plane(new Vector3(0, 1, 0), -B.y1), new Plane(new Vector3(0, 0, -1), B.z0), new Plane(new Vector3(0, 0, 1), -B.z1)];
       const box = new Box3(new Vector3(B.x0, B.y0, B.z0), new Vector3(B.x1, B.y1, B.z1));
       const clones = new Map();
       let meshes = null, built = false;
       // the openings' reveals (the walls are hollow boxes): thin plates just outside the box, in the two walls' thickness
+      const sides = [], sills = [], heads = [];
       for (const [xc, len] of [[-68.5, 6], [-80, 5]]) {
-        for (const m of [H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, -1.03), H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, 1.03),
-          H2.box(g, len, 0.04, 2.1, M2.marble, xc, B.y0 - 0.05, 0), H2.box(g, len, 0.04, 2.1, M2.marble, xc, B.y1 + 0.01, 0)]) m.userData.noHole = true;
+        for (const m of [H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, -2.03), H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, 2.03)]) { m.userData.noHole = true; sides.push(m); }
+        const sl = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y0 - 0.05, 0), hd = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y1 + 0.01, 0);
+        sl.userData.noHole = hd.userData.noHole = true; sills.push(sl); heads.push(hd);
       }
-      ctx2.labels.push({ text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: -84.6, y: F + 14.6, z: 0, size: 1.2 });
+      const lulL = { text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: -84.6, y: F + 9.6, z: 0, size: 1.2 };
+      ctx2.labels.push(lulL);
+      // its height now: the sill on the Holy of Holies' floor at its west end (the floor's slope, houseRise), the head eight over it - under the roof
+      const fit = () => {
+        const CRk = ctx2.shared.cellsReading, roof = CRk && CRk.roof ? CRk.roof() : 34;
+        const y0 = F + houseRise(-65.4), y1 = Math.min(y0 + 8, roof);
+        B.y0 = y0; B.y1 = y1; planes[2].constant = y0; planes[3].constant = -y1; box.min.y = y0; box.max.y = y1;
+        const h = y1 - y0 + 0.04;
+        for (const m of sides) { m.scale.y = h / 8.04; m.position.y = y0 - 0.02 + h / 2; }
+        for (const m of sills) m.position.y = y0 - 0.05 + 0.02;
+        for (const m of heads) m.position.y = y1 + 0.01 + 0.02;
+        lulL.y = y1 + 1.6;
+        try { const lg = ctx2.scene.getObjectByName("labels"), sp = lg && lg.children.find((q) => q.userData && q.userData.label === lulL); if (sp) sp.position.y = lulL.y; } catch (_) {}
+      };
       const find = () => {
         meshes = [];
         const bb = new Box3();
@@ -2491,7 +2720,7 @@
         for (const c of clones.values()) if (c.clippingPlanes !== planes) { c.clippingPlanes = planes; c.clipIntersection = true; c.needsUpdate = true; }   // after a section
         if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;
       });
-      return { ready() { built = true; meshes = null; } };
+      return { ready() { built = true; meshes = null; fit(); } };
     })();
     // THE FOUR DOORS OF THE GREAT GATE (Middot 4:1, book 89 line 28): "וארבע דלתות היו לו, שתים בפנים ושתים בחוץ... החיצונות נפתחות לתוך
     // הפתח לכסות עביו של כתל, והפנימיות נפתחות לתוך הבית לכסות אחר הדלתות... רבי יהודה אומר, בתוך הפתח היו עומדות, וכמין אצטרמיטה היו,
@@ -5228,6 +5457,7 @@
           if (on === HOUSE_SLOPE.on) return this.current;
           HOUSE_SLOPE.on = on;
           apply(on);
+          try { LULHOLE.ready(); } catch (_) {}   // CELLS_SPLIT_502: the lul's sill on the floor
           const grp = ctx2.root.getObjectByName("labels");
           for (const l of lowL) {
             const dy = (on ? 1 : -1) * rise(l.x);
@@ -5245,6 +5475,6 @@
     }
     NEDOOR.ready();   // 1.9.2: the house is whole - the door of the north-east cell finds the pieces it cuts
     LULHOLE.ready();   // 1.9.3
-    ctx2.shared.cellsReading.set("raavad");   // 1.9.3: the default reading whole - its cells stand where the common otem block gives way
+    ctx2.shared.cellsReading.set("ri");   // CELLS_MERGE_502 (was "raavad");  1.9.3: the default reading whole - its cells stand where the common otem block gives way
   }
 

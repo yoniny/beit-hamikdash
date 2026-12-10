@@ -2750,30 +2750,56 @@
     // שבתוקף (רש״י: העמוד נכנס בכותרת שתי אמות; מלבי״ם: הכותרת על ראש העמוד). פסים אדומים ושמות, נראים גם דרך כותלי האולם. הפריט
     // ״יכין ובועז — מדידת הגובה״ שבתפריט מדליק אותם. עובי הפסים ומקומם - בחירת מודל
     {
-      const red = new MeshBasicMaterial({ color: 0xd8322a, depthTest: false, depthWrite: false, transparent: true });
-      const bar = new BoxGeometry(1, 1, 1);
+      // YB_RULER_502 (יוני, 10.12.2026 17:22, תמונת העמוד והפסים לצדו: ״פה המד לא נמצא מעל העמוד ואפי׳ לא משתוה בגובה אני רוצה מד בדיוק כמו
+      // המד של הסרגל!״): המדידה כמו ״מד אמות״ (shared/70-ui.js: mLine, mMark, .tm-measure-tag) - קו אדום דק במסגרת לבנה, בעובי קבוע על
+      // המסך, נקודה אדומה בטבעת לבנה בכל קצה, והאורך בתווית אדומה כהה על הקו; ועל העמוד עצמו, צמוד לפניו שאל החצר (מזרח), מגובה לגובה.
+      // שלושת הקווים בשלוש פאות של העמוד (30 מעלות זו מזו), שלא יכסו זה את זה; התוויות בגבהים שונים מעט (בין 28% ל־72% מן הקו), שלא
+      // ייפלו זו על זו. עד כאן תיבות אדומות עבות 0.8-3.2 מחוץ לעמוד (נראו על כותל האולם, והקצוות לא השתוו לעמוד במבט)
       const MG = { rashi: new Group(), malbim: new Group() };
       MG.rashi.visible = MG.malbim.visible = false;
       g.add(MG.rashi, MG.malbim);
       ctx.layers.ybMeasureRashi = MG.rashi;
       ctx.layers.ybMeasureMalbim = MG.malbim;
+      const M_RED = 0xe53935, M_WHITE = 0xffffff, mat = (c) => new MeshBasicMaterial({ color: c, depthTest: false, depthWrite: false, transparent: true });
+      const matW = mat(M_WHITE), matR = mat(M_RED), cyl = new CylinderGeometry(1, 1, 1, 12, 1, true), sph = new SphereGeometry(1, 16, 12);
+      const MK = [], TAGS = [];   // { m, f, len } - their thickness each frame, as the ruler's; { grp, p, txt, el } - the labels
+      const piece = (grp, geo, m2, order, f, len, x, y, z) => { const m = new Mesh(geo, m2); m.renderOrder = order; m.userData.noPick = true; m.position.set(x, y, z); grp.add(m); MK.push({ m, f, len }); return m; };
       const amot = (v) => { const n = +v.toFixed(2); return n === 1 ? "אמה אחת" : n + " אמות"; };
-      const piece = (grp, x, y, z, sx, sy, sz) => { const m = new Mesh(bar, red); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.renderOrder = 30; m.userData.noPick = true; grp.add(m); };
-      const dim = (grp, layer, x, z, y0, y1, side, name) => {
-        piece(grp, x, (y0 + y1) / 2, z, 0.12, y1 - y0, 0.12);                  // the line
-        for (const y of [y0, y1]) piece(grp, x, y, z, 0.12, 0.12, 0.9);       // its two ends
-        ctx.labels.push({ text: name + " — " + amot(y1 - y0), x, y: (y0 + y1) / 2, z: z + side * 0.4, size: 1.05, layer, onTop: true, box: true });
+      const dim = (grp, x, z, y0, y1, name, lk) => {
+        piece(grp, cyl, matW, 996, 0.0045, y1 - y0, x, (y0 + y1) / 2, z);   // the line: white under, red over
+        piece(grp, cyl, matR, 997, 0.0028, y1 - y0, x, (y0 + y1) / 2, z);
+        for (const y of [y0, y1]) { piece(grp, sph, matW, 998, 0.0085, 0, x, y, z); piece(grp, sph, matR, 999, 0.006, 0, x, y, z); }   // its two ends
+        TAGS.push({ grp, p: new Vector3(x, y0 + (y1 - y0) * lk, z), txt: name + " — " + amot(y1 - y0), el: null });   // the ruler's own label (below)
       };
-      const R = { rashi: { x: PX, cap: [YB_C0, YB_TOP], r: YB.rMax || 2.7 }, malbim: { x: PX + (E - HE), cap: [YB_SH1, YB_SH1 + 5], r: 2.655 } };
+      const R = { rashi: { x: PX, cap: [YB_C0, YB_TOP], rc: YB.rMax || YB.bellyR }, malbim: { x: PX + (E - HE), cap: [YB_SH1, YB_SH1 + 5], rc: 2.655 } };
+      const at = (q, sd, deg, r) => { const a = (deg * Math.PI) / 180; return [q.x + Math.cos(a) * r, sd * PZ + sd * Math.sin(a) * r]; };   // on the pillar's face, deg from the east, outward
       for (const k of ["rashi", "malbim"]) {
-        const q = R[k], layer = k === "rashi" ? "ybMeasureRashi" : "ybMeasureMalbim";
+        const q = R[k];
         for (const sd of [1, -1]) {
-          const z0 = sd * (PZ + q.r);
-          dim(MG[k], layer, q.x, z0 + sd * 0.8, F, YB_SH1, sd, "העמוד");
-          dim(MG[k], layer, q.x, z0 + sd * 2.0, q.cap[0], q.cap[1], sd, "הכותרת");
-          dim(MG[k], layer, q.x, z0 + sd * 3.2, F, q.cap[1], sd, "עד ראש הכותרת");
+          // (the two pillars' labels at other heights - in the view from the court the two stand nearly one behind the other)
+          { const [x, z] = at(q, sd, -30, YB.shaftR + 0.05); dim(MG[k], x, z, F, YB_SH1, "העמוד", sd > 0 ? 0.4 : 0.28); }
+          { const [x, z] = at(q, sd, 0, q.rc + 0.05); dim(MG[k], x, z, F, q.cap[1], "עד ראש הכותרת", sd > 0 ? 0.6 : 0.72); }
+          { const [x, z] = at(q, sd, 30, q.rc + 0.05); dim(MG[k], x, z, q.cap[0], q.cap[1], "הכותרת", 0.5); }
         }
       }
+      const _mp = new Vector3();
+      // the labels: the ruler's (.tm-measure-tag, shared/70-ui.js MEASURE_MANY_482) - a small dark red plate of a constant size on the screen,
+      // over its point of the line; hidden behind the eye, outside the view, and when the measuring is off
+      let tagsOn = false;
+      (ctx.animated = ctx.animated || []).push(() => {   // the ruler's thickness: a constant part of the distance from the eye
+        const any = MG.rashi.visible || MG.malbim.visible;
+        if (!any && !tagsOn) return;
+        tagsOn = any;
+        const cp = ctx.camera.position, rc = ctx.renderer.domElement.getBoundingClientRect();
+        if (any) for (const o of MK) { if (!o.m.parent.visible) continue; o.m.getWorldPosition(_mp); const r = Math.max(0.02, cp.distanceTo(_mp) * o.f); if (o.len) o.m.scale.set(r, o.len, r); else o.m.scale.set(r, r, r); }
+        for (const t of TAGS) {
+          let on = any && t.grp.visible;
+          if (on) { _mp.copy(t.p); t.grp.localToWorld(_mp); _mp.project(ctx.camera); on = _mp.z > -1 && _mp.z < 1 && Math.abs(_mp.x) < 1 && Math.abs(_mp.y) < 1; }
+          if (on && !t.el) { t.el = document.createElement("div"); t.el.className = "tm-measure-tag"; t.el.setAttribute("aria-hidden", "true"); t.el.textContent = t.txt; document.body.appendChild(t.el); }
+          if (on) { const x = rc.left + (_mp.x + 1) / 2 * rc.width, y = rc.top + (1 - _mp.y) / 2 * rc.height; t.el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px) translate(-50%,-135%)"; }
+          if (t.el) { const ds = on ? "block" : "none"; if (t.el.style.display !== ds) t.el.style.display = ds; }
+        }
+      });
       let on = false;
       const sync = () => { MG.rashi.visible = on && pillarCapital.current !== "malbim"; MG.malbim.visible = on && pillarCapital.current === "malbim"; };
       const set0 = pillarCapital.set;

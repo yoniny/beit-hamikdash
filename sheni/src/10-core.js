@@ -1116,9 +1116,10 @@
         m.visible = false; ringG.add(m); stains.push(m);
       }
       const floorSt = Array.from({ length: 8 }, (_, k) => { const r = 0.03 + (k % 4) * 0.018; const m = new Mesh(new CircleGeometry(r, 12), stainM); m.rotation.x = -Math.PI / 2; m.visible = false; g.add(m); return m; });
-      const _s = new Vector3(), _d = new Vector3(), _e = new Vector3(), _q0 = new Quaternion();
+      const _s = new Vector3(), _d = new Vector3(), _e = new Vector3(), _q0 = new Quaternion(), _dn = new Vector3(0, -1, 0);
       // set({ pose: "stand" | "walk" | "bound", ph, pluck 0..1, cut 0..1, sep 0..1, bleed: the stream's length (0 - none), tt: the time (the
-      // spurt's motion), spurt 0..1 (when not given: while the cut ends and the head parts), stain 0..1 (when not given: by sep) })
+      // spurt's motion), spurt 0..1 (when not given: while the cut ends and the head parts), stain 0..1 (when not given: by sep), vessel, into
+      // (MIZRAK_ALL_502, above) })
       // bound - on its side, the legs together, held (Tamid 4:1 "מעקדין אותו"; Bartenura 634:135 "היד עם הרגל, כעקדת יצחק")
       const set = (o = {}) => {
         const pose = o.pose || "stand";
@@ -1135,17 +1136,30 @@
           head.position.set(HEAD_UP[0], py + y0 * c - z0 * sn, pz + y0 * sn + z0 * c); head.rotation.x += th; }
         body.updateMatrix();
         _q0.setFromRotationMatrix(body.matrix);
+        // MIZRAK_ALL_502 (יוני, 10.12.2026: ״בהדגמת הקרבנות נראה שאחר השחיטה הדם נשפך על הריצפה... הדם צריך כולו להשפך לתוך המזרק שבידו
+        // של הכהן״): o.vessel - הדם מתקבל בכלי: אין כתמים על הרצפה ואין ניתוז אל הרצפה; o.into - פי הכלי, במסגרת של g: הזרם הולך אל
+        // תוכו, והניתוז נזרק אליו בקשת קטנה. בלי כלי בפיו (לפני הקבלה ואחריה) - אין ניתוז. בלי vessel - כמו שהיה
+        const ves = !!o.vessel, into = o.into || null;
         stream.visible = bl > 0.02;
-        if (stream.visible) { _s.copy(site).applyMatrix4(body.matrix); stream.position.copy(_s); stream.scale.set(1, bl, 1); }
+        if (stream.visible) {
+          _s.copy(site).applyMatrix4(body.matrix); stream.position.copy(_s); stream.quaternion.identity(); stream.scale.set(1, bl, 1);
+          if (into) { _e.subVectors(into, _s); const dl = _e.length(); if (dl > 1e-4) { stream.quaternion.setFromUnitVectors(_dn, _e.multiplyScalar(1 / dl)); stream.scale.set(1, dl * Math.min(1, bl / 0.2), 1); } }
+        }
         // the spurt: from the throat out, in jets that fall (in g's frame: y up)
         const spK = o.spurt != null ? o.spurt : Math.min(1, Math.max(0, (ct - 0.55) / 0.3)) * (1 - 0.75 * sp);
         _s.copy(site).applyMatrix4(body.matrix);
         _d.copy(nv).applyQuaternion(_q0);
         _e.set(1, 0, 0).applyQuaternion(_q0);
         drops.forEach((m, k) => {
-          const on = spK > 0.02 && k < Math.ceil(spK * drops.length);
+          const on = spK > 0.02 && k < Math.ceil(spK * drops.length) && (!ves || !!into);
           m.visible = on;
           if (!on) return;
+          if (into) {   // (MIZRAK_ALL_502: מן החתך החוצה, ובקשת אל פי הכלי - קצת מפוזר בתוך הפה)
+            const u = (tt * 1.7 + k * 0.137) % 1, w = 1 - u, j = ((k * 5) % 7 - 3) * 0.012, j2 = ((k * 3) % 5 - 2) * 0.012;
+            _e.copy(_s).addScaledVector(_d, 0.1 + (k % 3) * 0.03); _e.y += 0.05;
+            m.position.set(w * w * _s.x + 2 * u * w * _e.x + u * u * (into.x + j), w * w * _s.y + 2 * u * w * _e.y + u * u * into.y, w * w * _s.z + 2 * u * w * _e.z + u * u * (into.z + j2));
+            return;
+          }
           const ph = (tt * 1.7 + k * 0.137) % 1, side = ((k * 7) % 9 - 4) / 4, v = 1.1 + (k % 3) * 0.35, tau = ph * 0.42;
           m.position.copy(_s).addScaledVector(_d, v * tau).addScaledVector(_e, side * 0.5 * tau);
           m.position.y += 0.6 * tau - 4.9 * tau * tau;
@@ -1155,7 +1169,7 @@
         const stK = o.stain != null ? o.stain : Math.min(1, sp * 1.4);
         stains.forEach((m, k) => { m.visible = stK > 0.02 && k < Math.ceil(stK * stains.length); });
         floorSt.forEach((m, k) => {
-          m.visible = stK > 0.1 && k < Math.ceil(stK * floorSt.length);
+          m.visible = !ves && stK > 0.1 && k < Math.ceil(stK * floorSt.length);
           if (!m.visible) return;
           m.position.set(_s.x + _d.x * (0.15 + (k % 4) * 0.12) + ((k * 5) % 3 - 1) * 0.12, 0.006 + k * 0.0004, _s.z + _d.z * (0.15 + (k % 4) * 0.12) + ((k * 3) % 3 - 1) * 0.1);
         });

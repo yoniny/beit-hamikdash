@@ -635,7 +635,7 @@
     const yawTo = (x, z, P) => Math.atan2(P.x - x, P.z - z);
     const _c1 = new Vector3(), _c2 = new Vector3(), _c3 = new Vector3();
     // the frame of one row at time tau from its lamb's slaughter: each priest's stance, his hands, the bowls
-    const M = new Vector3(), Pa = new Vector3(), Pb = new Vector3();
+    const M = new Vector3(), Pa = new Vector3(), Pb = new Vector3(), _pin = new Vector3();
     const rowFrame = (R, ri, tau, pour, shown) => {
       const x = R.x, E = Math.PI / 2;   // facing east
       // who is busy now: the head receiving (tau 0 .. RCV), the hand-over k (priests NP-1-k and NP-2-k), the last's throw
@@ -694,6 +694,9 @@
           const tgt = _w.copy(BRr.rim), dir = _n.copy(tgt).sub(th), len = dir.length();
           D.pd.stream(th, tgt, tau, { n: 10, r: 0.016, splash: false }); void len;   // BLOOD_KIT_501: מן הצוואר אל הבזך - כטיפות
         }
+        // MIZRAK_ALL_502: הניתוז שבחתך - אל פי הבזך (הטלה צויר לפני השורות; כאן שוב, עם פי הבזך)
+        const J2 = mode === "rcv" && D.co[ri] ? D.co[ri].jl : null;
+        if (J2 && J2.lastSet && J2.g.visible) { J2.g.updateMatrixWorld(true); J2.set(Object.assign({}, J2.lastSet, { into: J2.g.worldToLocal(_pin.copy(BRr.rim)) })); }
       } else if (mode === "swap") {
         const jb = NP - 1 - k, ja = jb - 1, B = R.P[jb], A = R.P[ja], bF = R.bowls[jb], bE = R.bowls[ja];
         const zb = rowZ(jb), za = rowZ(ja);
@@ -840,7 +843,9 @@
           const [lx2, lz] = LAMB_P(i), lift = LIFT(i, t, c); J.g.position.set(lx2, fl(lx2, lz) + LIFT_Y * lift, lz); J.g.rotation.set(-LIFT_A * lift, 0, 0); J.g.visible = true;
           const pl = SH.pesachDay.mode === "shabbat" ? 0 : sm(clamp((t - (c.pluck0 + dt)) / (c.pluck1 - c.pluck0), 0, 1));
           const ct = sm(clamp((t - (c.cut0 + dt)) / (c.slay - c.cut0), 0, 1)), sp = sm(clamp((t - (c.slay + dt)) / 0.7, 0, 1));
-          J.set({ pose: "bound", pluck: pl, cut: ct, sep: sp, tt: t + i * 0.31 });   // (LAMB_CUT_500: tt - the spurt's motion)
+          // (MIZRAK_ALL_502, 10-core.js: הדם מתקבל בבזך - אין כתמים ואין ניתוז על הרצפה; ובשעת הקבלה - אל פי הבזך, מ־rowFrame)
+          J.lastSet = { pose: "bound", pluck: pl, cut: ct, sep: sp, tt: t + i * 0.31, vessel: true };
+          J.set(J.lastSet);   // (LAMB_CUT_500: tt - the spurt's motion)
         } else L.visible = false;
         // the eastern two: their lamb in its skin on a back as they go out (the stick's two carry it until then)
         if (i >= 4 && leaving) co.back.visible = true;
@@ -1202,7 +1207,13 @@
       return true;
     };
     // the roasting alone (sh107: the legs and the innards hung outside it, or put inside it)
-    const focus = (part) => part === "roast" ? start(T.roast0 - 0.3, T.roast0 + 10) : start();
+    const focus = (part) => {
+      if (part === "roast") return start(T.roast0 - 0.3, T.roast0 + 10);
+      // PESACH_BLOOD_FOCUS_502 (יוני, 10.12.2026 16:28: ״אמור להביא רק את החלק הזה בהדגמה כמו בביכורים״): sh106 - הזריקה או השפיכה של
+      // הקבוצה הראשונה, בשיטה שנבחרה: מן הבזך שמגיע אל הכהן הקרוב אצל המזבח, ועד אחרי הזריקה (או השפיכה) של ארבע השורות
+      if (part === "blood") { relay(); const c0 = C[0], t0 = c0.slay + RCV + (NP - 1) * SW; return start(t0 - 2.5, t0 + 0.4 * 3 + THR + 1.0); }   // (עד לפני שהמבט עובר אל העמודים)
+      return start();
+    };
     const stop = () => { if (!PS.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
       // FABLE_SCAN_500 F1: with the switch on the Sabbath (sh105), the priests without tefillin (the user's rule: none on Shabbat)
