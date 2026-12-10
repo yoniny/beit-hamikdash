@@ -1866,6 +1866,34 @@
     H2.wall(gateWall, { axis: "z", length: 20, height: 85, thickness: 2, mat: M2.gold, occlude: false, cx: -3.5, cz: 0, y: F, openings: [{ center: 0, width: 10, height: 20 }] });
     H2.wall(gateWall, { axis: "z", length: 20, height: 85, thickness: 4, mat: M2.gold, occlude: false, cx: -0.5, cz: 0, y: F,
       openings: [{ center: 0, width: 10, height: 20 }, ...GWIN_Z.map((z) => ({ center: -z, width: 3, height: 2.5, y0: GWIN_Y - F }))] });   // (axis z: the shape's x is -z)
+    // OTEM_501 (יוני, 10.12.2026, 112: ״א״ - מתג ״האוטם״): R. Shemaya (Middot 4:6, 645:146): ״האוטם שש אמות. המפתן גבוה מהארץ שש אמה בבנין
+    // אטום חומה סתומה וצריך לומר מעלות היו באולם שמהן עולים על המפתן ומורדות בהיכל לירד בהן מהמפתן״ - as the Maasei LaMelech (Beit
+    // HaBechirah 4:3, 4304:315) brings it in the name of another book: ״שהקרקע האולם וההיכל כולו בשוה אלא שהמפתן הזה הי׳ מפסיק ביניהן כמו
+    // מחיצה״. So: the floors as they are; in the gateway a threshold of solid building six amot high (its depth the wall's six, its breadth
+    // the gateway's ten); steps in the ulam up to it and in the heichal down from it (twelve of half an amah each side); the gateway's twenty
+    // from the threshold up, its doors with it (the great gate, "great-gate", and the bare marble behind them). The default - the base
+    // under the whole house (the Yachin, 4:6, 819:580; the Tosafot Yom Tov there, 948:174), as until now. The steps' number and depth,
+    // and the walls' height (not raised) - model choices
+    const OT_H = 6, OTK = { on: false };
+    const gateWallS = new Group(); gateWallS.visible = false; g.add(gateWallS);
+    H2.wall(gateWallS, { axis: "z", length: 20, height: 85, thickness: 2, mat: M2.gold, occlude: false, cx: -3.5, cz: 0, y: F, openings: [{ center: 0, width: 10, height: 20, y0: OT_H }] });
+    H2.wall(gateWallS, { axis: "z", length: 20, height: 85, thickness: 4, mat: M2.gold, occlude: false, cx: -0.5, cz: 0, y: F,
+      openings: [{ center: 0, width: 10, height: 20, y0: OT_H }, ...GWIN_Z.map((z) => ({ center: -z, width: 3, height: 2.5, y0: GWIN_Y - F }))] });
+    const otemG = new Group(); otemG.visible = false; otemG.name = "otem-shemaya"; g.add(otemG);
+    H2.box(otemG, 6, OT_H, 10, M2.marble, -1.5, F, 0);   // the threshold, x -4.5..1.5
+    H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "W", x: 7.5, y: F, z: 0, tread: 0.5 });     // in the ulam, up westward to it
+    H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "E", x: -10.5, y: F, z: 0, tread: 0.5 });   // in the heichal, from it down westward
+    ctx2.labels.push({ text: "האוטם — המפתן, שש אמות (רבנו שמעיה)", x: 4, y: F + OT_H + 2.5, z: 6.5, size: 1.1, layer: "otemShemaya" });
+    ctx2.layers.otemShemaya = otemG;
+    const otemSet = (m) => {
+      OTK.on = m === "shemaya";
+      otemG.visible = OTK.on;
+      const tun = ctx2.shared.__pishTunnelOn;
+      gateWall.visible = !OTK.on && !tun; gateWallS.visible = OTK.on && !tun;
+      for (const nm of ["great-gate", "behind-doors"]) { const o = g.getObjectByName(nm); if (o) o.position.y = OTK.on ? OT_H : 0; }
+      if (ctx2.requestRender) ctx2.requestRender();
+    };
+    ctx2.shared.otem = { get mode() { return OTK.on ? "shemaya" : "base"; }, set: otemSet };
     // BEHIND_DOORS_306 (a report sent on to the user, 20.11.2026; the user: "רק בבית שני"): "והפנימיות נפתחות לתוך הבית לכסות אחר
     // הדלתות, שכל הבית טוח בזהב, חוץ מאחר הדלתות" (Middot 4:1). The gate wall was all gold; now its inner face beside the doorway -
     // from the doorway to the side walls' liners, the doors' height (Tiferet Yisrael there: "חוץ מאותן ה' אמות מזה ומזה לדלתות
@@ -2922,7 +2950,9 @@
       ctx2.shared.pishTunnel = (on) => {
         on = !!on;
         tunG.visible = on;
-        if (gateWall) gateWall.visible = !on;
+        ctx2.shared.__pishTunnelOn = on;   // OTEM_501: the gate's wall of the reading chosen
+        if (gateWall) gateWall.visible = !on && !OTK.on;
+        if (gateWallS) gateWallS.visible = !on && OTK.on;
         if (ctx2.__pishBodyN) ctx2.__pishBodyN.visible = !on;
       };
     }
