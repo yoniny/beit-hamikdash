@@ -1112,6 +1112,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const setYatziaCut = function(on) {
         yatziaOpen = !!on;
         applyHidden();
+        // YATZIA_TOP_502: a house that shows something more while the chambers are open (the First Temple's Rambam strips from above)
+        if (ctx.shared && typeof ctx.shared.onYatziaCut === "function") { try { ctx.shared.onYatziaCut(yatziaOpen); } catch (_) {} }
       };
       const setUlamCut = function(on) {
         ulamOpen = !!on;
@@ -6258,7 +6260,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             p[2] = side === 0 ? zf : side === 1 ? -zf : 0;
             return p;
           },
-          get: () => yatziaOpen, set: (on) => setYatziaCut(on)
+          // YATZIA_TOP_502: the pill itself (not "↺ החזר הכל" or a slide) may also move the eye (ctx.shared.yatziaPillFly)
+          get: () => yatziaOpen, set: (on) => { setYatziaCut(on); if (ctx.shared && typeof ctx.shared.yatziaPillFly === "function") { try { ctx.shared.yatziaPillFly(!!on); } catch (_) {} } }
         });
         // the ulam: its front wall with the doorway, and its roof (ctx.ulamCut) - seen from the east
         if (has(ctx.ulamCut)) reg({

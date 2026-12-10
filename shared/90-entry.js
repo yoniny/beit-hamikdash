@@ -2076,7 +2076,7 @@
     window.addEventListener("resize", () => { if (ent_wm.on) { ent_walkerPipSize(); ent_walkerPadPlace(); } });
   }
   //@@slot after-ent_walkModeSet-note
-  var ent_sec = { on: false, axis: "z", v: 0, plane: new Plane(new Vector3(0, 0, -1), 0), sides: new Map() };
+  var ent_sec = { on: false, axis: "z", v: 0, plane: new Plane(new Vector3(0, 0, -1), 0), sides: new Map(), key: "", caps: new Set(), capMat: new Map() };   // SECTION_CAPS_502: key, caps, capMat
   function ent_sectionMaterial(m) {
     if (!m || m.isShaderMaterial || m.isSpriteMaterial) return;
     const P = ent_sec.plane;
@@ -2088,8 +2088,82 @@
     m.side = DoubleSide;
     m.needsUpdate = true;
   }
+  // SECTION_CAPS_502 (יוני, 10.12.2026 19:29: ״כותל התא לא יכול גלוי (לא ניכר שהוא כותל) צריך לסגור אותו תמיד!״): until now a wall the
+  // section cut showed as an empty shell (its inner faces, DoubleSide) - now every box the plane goes through gets a lid on the cut: a
+  // quad of its cross-section, a child of the box (so it is shown and hidden with it), a hundredth of an amah on the kept side, in the
+  // box's own material a little darker (so the cut reads as a cut). Only plain opaque boxes (BoxGeometry, not instanced, not transparent,
+  // no clipping of their own - the holes cut by planes stay open); built when the plane moves and for boxes that appear while it is on
+  // (ent_sectionApply), removed when the section goes off
+  function ent_capMat(m) {
+    let c = ent_sec.capMat.get(m);
+    if (c === undefined) {
+      c = null;
+      if (m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshBasicMaterial) &&
+        !m.transparent && m.opacity >= 1 && m.visible !== false && m.depthTest !== false && !m.wireframe) {
+        c = m.clone();
+        if (c.color) c.color.multiplyScalar(0.8);
+        c.side = DoubleSide;
+        c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -1;
+        c.userData = Object.assign({}, c.userData, { __secCap: true });
+      }
+      ent_sec.capMat.set(m, c);
+    }
+    return c;
+  }
+  var ent_capInv = new Matrix4();
+  function ent_sectionCap(o) {
+    const key = ent_sec.key;
+    if (o.userData.__capK === key && o.userData.__capM === o.material) return;   // (a material swapped - the walls' fade - is looked at again)
+    o.userData.__capK = key; o.userData.__capM = o.material;
+    if (o.userData.__cap) { o.remove(o.userData.__cap); o.userData.__cap.geometry.dispose(); o.userData.__cap = null; }
+    if (o.isInstancedMesh || o.userData.__secCap || o.userData.noCap || Array.isArray(o.material)) return;
+    const g = o.geometry, m = o.material, P = ent_sec.plane;
+    // (the boxes in the mesh's own coordinates: a BoxGeometry's one, or the merged boxes of the First Temple's walls - hei_boxMesh,
+    // userData.boxes = [[x0, x1, y0, y1, z0, z1], ...])
+    const UB = o.userData.boxes;
+    if (!g || !m || !(g.type === "BoxGeometry" || (Array.isArray(UB) && UB.length))) return;
+    if (m.clippingPlanes && m.clippingPlanes.some((q) => q !== P)) return;
+    const cm = ent_capMat(m);
+    if (!cm) return;
+    let L;
+    if (g.type === "BoxGeometry") { if (!g.boundingBox) g.computeBoundingBox(); const q = g.boundingBox; L = [[q.min.x, q.max.x, q.min.y, q.max.y, q.min.z, q.max.z]]; }
+    else L = UB;
+    o.updateWorldMatrix(true, false);
+    const lp = P.clone().applyMatrix4(ent_capInv.copy(o.matrixWorld).invert()), n = lp.normal;
+    const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)], i = a[0] >= a[1] && a[0] >= a[2] ? 0 : a[1] >= a[2] ? 1 : 2;
+    if (a[i] < 0.999) return;   // only a plane square to the box
+    const ni = n.getComponent(i), at = -lp.constant / ni, j = (i + 1) % 3, k = (i + 2) % 3, x = at + Math.sign(ni) * 0.01;
+    const pos = [], nor = [], uv = [], idx = [];
+    for (const B of L) {
+      if (!(at > B[2 * i] + 1e-3 && at < B[2 * i + 1] - 1e-3)) continue;
+      const j0 = B[2 * j], j1 = B[2 * j + 1], k0 = B[2 * k], k1 = B[2 * k + 1], v0 = pos.length / 3;
+      for (const [u, w] of [[j0, k0], [j1, k0], [j1, k1], [j0, k1]]) {
+        const pq = [0, 0, 0], nq = [0, 0, 0];
+        pq[i] = x; pq[j] = u; pq[k] = w; nq[i] = -Math.sign(ni);
+        pos.push(...pq); nor.push(...nq); uv.push((u - j0) / 4, (w - k0) / 4);
+      }
+      idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3);
+    }
+    if (!idx.length) return;
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+    geo.setAttribute("normal", new BufferAttribute(new Float32Array(nor), 3));
+    geo.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+    geo.setIndex(idx);
+    const cap = new Mesh(geo, cm);
+    cap.userData.noPick = true; cap.userData.__secCap = true; cap.userData.noCap = true;
+    cap.castShadow = false; cap.receiveShadow = true;
+    o.add(cap);
+    o.userData.__cap = cap;
+    ent_sec.caps.add(o);
+  }
+  function ent_sectionCapsOff() {
+    for (const o of ent_sec.caps) { const c = o.userData.__cap; if (c) { o.remove(c); c.geometry.dispose(); } o.userData.__cap = null; o.userData.__capK = null; }
+    ent_sec.caps.clear();
+  }
   function ent_sectionObject(o) {
     //@@slot ent_sectionApply-note
+    if (o.isMesh && ent_sec.on) ent_sectionCap(o);   // SECTION_CAPS_502
     if (!(o.isMesh || o.isLine || o.isPoints) || !o.material) return;
     if (Array.isArray(o.material)) { for (const m of o.material) ent_sectionMaterial(m); }
     else ent_sectionMaterial(o.material);
@@ -2126,6 +2200,9 @@
     }
     try { document.documentElement.classList.toggle("tm-section", on); } catch (_) {}
     if (ctx && ctx.shared && ctx.shared.section) Object.assign(ctx.shared.section, { on: ent_sec.on, axis: ent_sec.axis, v: ent_sec.v });
+    // SECTION_CAPS_502: the lids follow the plane (its key: the normal and the constant, set by the slot above); off - all removed
+    if (!ent_sec.on) { ent_sectionCapsOff(); ent_sec.key = ""; }
+    else { const k2 = P.normal.x.toFixed(3) + "," + P.normal.y.toFixed(3) + "," + P.normal.z.toFixed(3) + "," + P.constant.toFixed(3); if (k2 !== ent_sec.key) { ent_sec.key = k2; ent_sec.dirty = true; ent_sectionApply(true); } }
     //@@slot ent_sectionSet-2
   }
   // 1.0.1-H (the user: "נתקע ולא מסתובב נכון"): pointer safety for the embedded webview. OrbitControls (r160) captures the pointer on

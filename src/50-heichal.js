@@ -2897,7 +2897,38 @@
           });
         } else { for (const o of hidden) o.visible = true; hidden.length = 0; }
       };
-      const sync = () => { const YR = ctx.shared.yatziaReading, rb = !!(YR && YR.mode === "rambam"); CTG.rashi.visible = on && !rb; CTG.rambam.visible = on && rb; clear(on); if (ctx.requestRender) ctx.requestRender(); };
+      // YATZIA_TOP_502 (יוני, 10.12.2026 19:32: ״אני ביקשתי שיוצג התא (בלחיצה על הסרת קירוי התאים) מלמעלה בכדי שיוצג ההבדל בינו לבין
+      // רש״י״; 267, 15:00: ״לא רואים את המבט של התאים מלמעלה ברמב״ם״): in the Rambam's reading, while the chambers are open (the pill
+      // "הסר את קירות היציע" takes his outer wall and roof), the TOP STOREY'S CELLS are named from above - "תא" written on each strip's
+      // floor (until 19:40 also a translucent plate of its colour) - so that his cell, the whole space between two walls along a side, is seen against Rashi's
+      // short chambers; what stands over the roof within the house's place is put aside meanwhile (as the view "התאים — מבט מלמעלה"),
+      // and the pill itself takes the eye above the house, looking down. Colours, the label and the view - model choices
+      const RBT = new Group();
+      RBT.name = "yatziaRambamTop";
+      RBT.visible = false;
+      g.add(RBT);
+      ctx.layers.yatziaRbTop = RBT;
+      {
+        const RBC2 = [0xe0806a, 0x6aa8d8, 0x8cc26a, 0xe6b84c, 0xb08ad8], WC = [0xf0b9cf, 0x9fd8c8];
+        const yF = SY[2] + 0.06, cells = rambamCells(2);
+        let w = 0;
+        // (19:40: ״במבט הזה תוריד את הצבע הצף״ - the plates are gone; the word "תא" on each strip's floor stays)
+        void RBC2; void WC; void w;
+        cells.forEach(([x0, x1, z0, z1, lx, lz, br, alongZ]) => {
+          txt(RBT, "תא", lx, lz, Math.min(2.4, 0.7 * br), alongZ);
+          RBT.children[RBT.children.length - 1].position.y = yF + 0.12;
+        });
+        ctx.labels.push({ text: "לשיטת הרמב״ם — כל רצועה שבין שני כתלים היא תא אחד, לאורך כל הצד (כאן: הקומה העליונה)", x: (YW + KE) / 2, y: YRT + 3, z: -44, size: 3, layer: "yatziaRbTop", onTop: true, box: "rgba(60,30,10,.9)" });
+      }
+      let rbOpen = false;
+      const rbTopOn = () => { const YR = ctx.shared.yatziaReading; return rbOpen && !!(YR && YR.mode === "rambam"); };
+      ctx.shared.onYatziaCut = (v) => { rbOpen = !!v; sync(); };
+      ctx.shared.yatziaPillFly = (v) => {
+        if (!v || !rbTopOn()) return;
+        const fly = ctx.ui && typeof ctx.ui.fly === "function" ? ctx.ui.fly : typeof ctx.flyTo === "function" ? ctx.flyTo : null;
+        if (fly) fly([(YW + KE) / 2, 150, 3], [(YW + KE) / 2, SY[2], 0]);   // (almost straight down - from aside the thin walls hide the far strips)
+      };
+      const sync = () => { const YR = ctx.shared.yatziaReading, rb = !!(YR && YR.mode === "rambam"); CTG.rashi.visible = on && !rb; CTG.rambam.visible = on && rb; RBT.visible = !on && rbTopOn(); clear(on || rbTopOn()); if (ctx.requestRender) ctx.requestRender(); };
       const YR = ctx.shared.yatziaReading;
       if (YR) { const set0 = YR.set.bind(YR); YR.set = (m) => { const r = set0(m); sync(); return r; }; }
       ctx.shared.features = ctx.shared.features || {};

@@ -684,8 +684,8 @@
     const outerWalls = [];   // the house's outer faces (the Herod material swap below)
     const wallBox = (w, h, d, x, y, z, s, keep) => { const m = H2.box(cellsG, w, h, d, M2.marble, x, y, z); if (s > 0 && !keep) cutS.push(m); return m; };
     const dark = new MeshStandardMaterial({ color: 0x15110b, roughness: 1 });
-    const seamM = M2.marble.clone();   // XTRA_AMAH_502: הקו בין כותל התא לאמה הנוספת - השיש עצמו, כהה מעט (שחור נראה כפתח, ובלילה גם אפור רגיל)
-    seamM.color.multiplyScalar(0.62);
+    const seamM = M2.marble.clone();   // XTRA_AMAH_502: הקו בין כותל התא לאמה הנוספת - השיש עצמו, כהה (שחור נראה כפתח, ובלילה גם אפור רגיל)
+    seamM.color.multiplyScalar(0.45);
     const unitBox = new BoxGeometry(1, 1, 1);
     // CELLS_LOW_502 (יוני, 10.12.2026: ״תאים מול האוטם״; 111 (6)): the lower storey of the cells stands opposite the otem - six amot, from
     // the court's floor to the heichal's (the Raavad, Hasagot 4:9; the Tosafot Yom Tov on Middot 4:3 for the Rambam and the R"B; the
@@ -1021,8 +1021,12 @@
           if (R.shift && k < 2) {
             boxXZ(s, xOut(k), -4.5, y0, ST[k + 1] - 2, ...Z(B(k), O(k)));                       // the cell's outer wall
             boxXZ(s, xOut(k), -4.5, ST[k + 1] - 2, ST[k + 1] - 1, ...Z(B(k), B(k) + 6 + k));     // its top course, 6 and 7
+          } else if (R.xtra) {   // XTRA_AMAH_502: כותל התא חמש, הקו, והאמה הנוספת - שלוש קופסאות זו בצד זו (כך גם פני החתך שלהן נפרדים, SECTION_CAPS_502)
+            const zl = O(k) - R.xtra;
+            boxXZ(s, xOut(k), -4.5, y0, y1, ...Z(B(k), zl - 0.03));
+            boxXZ(s, xOut(k) - 0.03, -4.47, y0, y1 + 0.03, ...Z(zl - 0.03, zl + 0.03), seamM);
+            boxXZ(s, xOut(k), -4.5, y0, y1, ...Z(zl + 0.03, O(k)));
           } else boxXZ(s, xOut(k), -4.5, y0, y1, ...Z(B(k), O(k)));
-          if (R.xtra) boxXZ(s, xOut(k) - 0.03, -4.47, y0, y1 + 0.03, ...Z(O(k) - R.xtra - 0.03, O(k) - R.xtra + 0.03), seamM);   // XTRA_AMAH_502: הקו בין חמש האמות לאמה הנוספת
           // the partitions of the five cells (a door in each one between two cells) and the end pieces
           const L = Lx(k), cells = CELL_CX.map((c) => [c - L / 2, c + L / 2]);
           const pieces = [[cells[0][1], -4.5]];
