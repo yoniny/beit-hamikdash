@@ -508,24 +508,26 @@
       // PILGRIM_FIG_488 (the user, 8.12.2026 13:48: "תוסיף אדם שעולה לרגל (כרעיון של מצב הליכה)"): a pilgrim walks before the eye (90-entry.js
       // ctx.shared.demoWalker), and the eye goes over his head - 4.6 over the floor (3.2 until now), as walk mode's eye behind its walker
       const EY = 4.6, Y = LV2.HAR + EY;
+      // PILGRIM_EAST_502 (יוני, 10.12.2026: ״לא יכול להיות שהוא נכנס דרך הכבש מבית המלך״; 269: ״ג״): in by the eastern gate of the Mount,
+      // up its ramp (20-mount.js: 84 amot, an amah in three, from the ground to the wall's face), and to the right - north - along the east,
+      // west along the north, and out by the northern gate (Tadi). Until now up the king's winding ascent (RAMP13_420, the user's "ג" then).
+      // The eye 4.6 over the ramp and its look along it; the way and the pace - model choices
+      const MR = ctx.shared.mountRamps || { run: 84, rise: 28, wallFace: { E: 355.5 } }, WE = MR.wallFace.E, RUN = MR.run, GY = LV2.HAR - MR.rise;
+      const rY = (x) => LV2.HAR - Math.min(RUN, Math.max(0, x - WE)) / 3;   // the ramp's surface over x (0 at the wall's face, out to RUN)
+      const RK = (x) => [[x, rY(x) + EY, 0], [x - 24, rY(x - 24) + EY, 0]];
       const KEYS = [
-        // RAMP13_420 (the user's "ג"): up the king's winding ascent (60-palace.js) - from the king's court's gate west along its lower run, round
-        // its landing, east along its upper run to the landing at the gate, and in
-        [0, [104, -10 + EY, 351], [84, -5 + EY, 348]], [1.6, [89, -6.97 + EY, 348], [77, -4.97 + EY, 343]], [3.0, [79, -4.97 + EY, 344], [92, -2 + EY, 339.5]],
-        [4.6, [93, -1.63 + EY, 339.5], [103, Y, 337]], [5.8, [103, Y, 338], [103, Y, 316]], [7, [103, Y, 320], [126, Y, 314]],
-        [10, [128, Y, 313], [200, Y, 311]], [18, [252, Y, 311], [318, Y, 292]], [24, [314, Y, 272], [318, Y, 200]],
-        [31, [318, Y, 140], [318, Y, 60]], [37, [318, Y, 22], [348, Y, 0]], [41, [318, Y, -18], [318, Y, -100]],
-        [47, [314, Y, -128], [250, Y, -140]], [55, [190, Y, -141], [120, Y, -145]], [61, [116, Y, -148], [103, Y + 2, -170]],
-        [65, [103, Y, -158], [103, Y + 3, -190]], [68, [103, Y, -171], [103, Y - 8, -215]]
+        [0, [WE + RUN + 8, GY + EY, 0], [WE + RUN - 16, rY(WE + RUN - 16) + EY, 0]], [4, ...RK(WE + RUN - 28)], [8, ...RK(WE + 30)], [11, [WE + 3, Y, 0], [WE - 22, Y, 0]],
+        [14, [WE - 16, Y, 0], [318, Y, -40]], [18, [318, Y, -22], [318, Y, -100]],
+        [24, [314, Y, -128], [250, Y, -140]], [32, [190, Y, -141], [120, Y, -145]], [38, [116, Y, -148], [103, Y + 2, -170]],
+        [42, [103, Y, -158], [103, Y + 3, -190]], [45, [103, Y, -171], [103, Y - 8, -215]]
       ];
       const CAPS = [
         [0, "״כל הנכנסין להר הבית נכנסין דרך ימין ומקיפין ויוצאין דרך שמאל״ (מידות ב, ב)"],
-        [4, "״כגון הנכנסים דרך שערי חלדה שהן מן הימין, מקיפין דרך שער הטדי״ (ברטנורא שם)"],
-        [8, "נכנסים בשער הדרומי — שער חולדה — ופונים לימין, מזרחה"],
-        [25, "צפונה, לאורך המזרח — מול החצר החיצונה והשער המזרחי"],
-        [40, "״חוץ ממי שארעו דבר, שהוא מקיף לשמאל. מה לך מקיף לשמאל — שאני אבל, השוכן בבית הזה ינחמך״ (מידות ב, ב)"],
-        [48, "מערבה, לאורך הצפון"],
-        [60, "ויוצאים בשער הצפוני — שער טדי — דרך שמאל. המשנה נאמרה בימי הבית השני; המסלול בבית ראשון — בחירת מודל"]
+        [5, "ברטנורא שם: ״כגון הנכנסים דרך שערי חלדה שהן מן הימין, מקיפין דרך שער הטדי״. כאן — בכבש שלפני השער המזרחי"],
+        [12, "נכנסים בשער המזרחי ופונים לימין — צפונה, לאורך המזרח"],
+        [19, "״חוץ ממי שארעו דבר, שהוא מקיף לשמאל. מה לך מקיף לשמאל — שאני אבל, השוכן בבית הזה ינחמך״ (מידות ב, ב)"],
+        [25, "מערבה, לאורך הצפון"],
+        [37, "ויוצאים בשער הצפוני — שער טדי — דרך שמאל. המשנה נאמרה בימי הבית השני; המסלול בבית ראשון והשער שנכנסים בו — בחירת מודל"]
       ];
       const PW = { run: false, saved: null };
       const finish = () => {
