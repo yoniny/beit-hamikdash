@@ -688,9 +688,9 @@
     // CELLS_LOW_502 (יוני, 10.12.2026: ״תאים מול האוטם״; 111 (6)): the lower storey of the cells stands opposite the otem - six amot, from
     // the court's floor to the heichal's (the Raavad, Hasagot 4:9; the Tosafot Yom Tov on Middot 4:3 for the Rambam and the R"B; the
     // Tiferet Yisrael; Maasei LaMelech 4:11) - the middle storey level with the heichal, with its door and the pishpesh; the roof stays (52):
-    // the storeys 6, 15, 15 as the Raavad's. In every reading, by ctx2.shared.cellsLower ("otem" | "floor" - the Yad Ramah, Bava Batra 61a:
-    // "ביציע התחתונה ששוה קרקעה לקרקע ההיכל" - the storeys from the heichal's floor, 22..32..42..52); in R. Shemaya's reading of the otem
-    // (a threshold - none under the house) always from the floor. st and otem of the seven are set by cellsLowApply below
+    // (5.0.2: no more ctx2.shared.cellsLower - the storeys' heights are of ctx2.shared.cellsHeights, below: "tyt" 16..22..28..34 opposite the
+    // otem, "yr" - the Yad Ramah, Bava Batra 61a: "ביציע התחתונה ששוה קרקעה לקרקע ההיכל" - 22..27..32..37 from the heichal's floor; in
+    // R. Shemaya's reading of the otem - a threshold, none under the house - always "yr")
     // CELLS_SPLIT_502 (יוני, 10.12.2026, 160 א–ג, 163 א, 182, 188): the readings' breadths only (hw - the house's wall, cw - the cell, ow - the
     // cell's outer wall; three storeys). The storeys' heights are of the heights row (HT_ST below), the same for every reading; the west and
     // the north / south are chosen apart (W_KEYS, N_KEYS): the west band is built of the west reading, the north and south rows of theirs
@@ -778,8 +778,7 @@
       ctx2.layers.mesibahPlan = mp;
       ctx2.labels.push({ text: "המסבה — התא התחתון שברצועה זו (פירוש המשניות לרמב״ם)", x: -43.5, y: F + 6, z: -28.5, size: 1.6, layer: "mesibahPlan" });
     }
-    // CELLS_LOW_502: the seven readings whose lower storey follows ctx2.shared.cellsLower (the Raavad's stands opposite the otem in his own
-    // words; the Rambam's strips have their own); their labels' heights from the storeys 22..32..42..52 to 16..22..37..52
+    // CELLS_LOW_502 / CELLS_SPLIT_502: the labels' heights follow the storeys of ctx2.shared.cellsHeights (and the Rambam's of his own row)
     // CELLS_SPLIT_502: the parts built, one for each west reading, north / south reading and heights ("w|n|h"; the Rambam's "rambam|rambam|r"
     // + his heights) - each built when first shown
     const cellParts = {};
@@ -1370,7 +1369,8 @@
     // אמות ומסתמא מדה וקצב אחת לשלשת הדיוטאוות״, from the court's floor opposite the otem, the roof at 34; the Yad Ramah (Bava Batra 61a):
     // ״שכשעלה כותל ההיכל חמש אמות שהוא שיעור קומת התא״, from the heichal's floor, the roof at 37 (until 5.0.2 ten amot a storey, the roof at
     // 52 - a model choice). Everything that stands on the roof or reaches it - the outer walls, the parapets, the house's walls over the
-    // cells, the walks, the mesibah's steps - is built once for each roof (ROOFS), in its own group, shown by ctx2.shared.cellsLower
+    // cells, the walks, the mesibah's steps - is built once for each roof (ROOFS), in its own group, shown by the roof of the reading and
+    // the heights in force (ctx2.shared.__cellsRoof, set by ctx2.shared.cellsReading.apply)
     const ROOFS = [32, 34, 37], roofG = {}, roofGN = {};   // CELLS_SPLIT_502: 32 - the Maasei LaMelech's second for the Rambam
     const curRoof = () => (ROOFS.indexOf(ctx2.shared.__cellsRoof) >= 0 ? ctx2.shared.__cellsRoof : 34);
     const ROOF_VAR = [];   // [group, its roof] - each shown with its roof (roofShow)
