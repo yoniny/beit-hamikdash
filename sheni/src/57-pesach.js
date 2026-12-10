@@ -248,7 +248,7 @@
     };
     relay();
     const T = { open: 0, wash0: 0, wash1: 0, end0: 0, end: 0 };
-    const relayT = () => { const last = C[C.length - 1]; T.wash0 = last.exit1 + 0.5; T.wash1 = T.wash0 + 8; T.roast0 = T.wash1 + 3.2;   /* DEMO_SEG_501: אחרי המבט מעל ההר (wash1 + 1.6) - עד כאן המפתח שלו בא אחרי מפתח התנור */ T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
+    const relayT = () => { const last = C[C.length - 1]; T.wash0 = last.exit1 + 0.5; T.wash1 = T.wash0 + 11;   /* AZARA_WASH_502: 11 (8 עד כאן) - הפשיטה, ואחריה פתיחת הנקב */ T.roast0 = T.wash1 + 3.2;   /* DEMO_SEG_501: אחרי המבט מעל ההר (wash1 + 1.6) - עד כאן המפתח שלו בא אחרי מפתח התנור */ T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
     relayT();
     const cycAt = (t) => { for (let i = C.length - 1; i >= 0; i--) if (t >= C[i].t0) return i; return -1; };
     const curC = (t) => { const i = cycAt(t); return i >= 0 ? C[i] : null; };
@@ -454,7 +454,18 @@
       D.lev = new Group(); G.add(D.lev);
       { const yD = fl(83.8, 10); PP.crowd(D.lev, LEV_Z.map((z) => [83.8, z, -Math.PI / 2]), { y: yD, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "pesachLevites" }); }
       // the water of the washing: over the priests' court's floor
-      D.water = new Mesh(new PlaneGeometry(64, 112).rotateX(-Math.PI / 2), waterM); D.water.position.set(44, F + 0.04, 0); D.water.renderOrder = 3; D.water.userData.noPick = true; D.water.visible = false; G.add(D.water);
+      // AZARA_WASH_502 (יוני, 10.12.2026, 245: ״שאמת המים מהלכת בעזרה, הכוונה היא שזה כל היום סגור, ועם יכולת להלך. כשפוקקים, זה פושט
+      // והולך. יש לנו דרך לעשות את זה״): Rashi, Pesachim 64a (2162:3014): ״שאמת המים מהלכת בעזרה וכשהן רוצין להדיח העזרה פוקקין את נקב
+      // יציאתה והמים פושטין והולכין על גדותיה ומדיחין את כל העזרה שרצפה של שיש היתה כולה ואחר כך פותחין הנקב והמים יוצאים״. The amah
+      // as the model has it (57-add208.js AMAH_FLOW_420: covered, under the court's floor, from the shitin to the south wall's foot) - its
+      // hole plugged all the eve (Rashi 65b, 2162:3076, PESACH_BLOOD_488): the water comes up at the amah's mouth by the shitin and spreads
+      // over the whole floor, over the blood; then the hole is opened and all of it goes out by it, the water drawing back to the south
+      // wall where the amah leaves the court. Where it comes up, how fast it spreads and goes - model choices. A mask (washMask) on its
+      // own material: a disc from the mouth that grows, and one round the hole that shrinks
+      D.washCv = document.createElement("canvas"); D.washCv.width = 128; D.washCv.height = 224;
+      D.washTx = new CanvasTexture(D.washCv);
+      const wM2 = waterM.clone(); wM2.alphaMap = D.washTx; wM2.color.set(0x7fb0d8); wM2.emissive = wM2.emissive || null;
+      D.water = new Mesh(new PlaneGeometry(64, 112).rotateX(-Math.PI / 2), wM2); D.water.position.set(44, F + 0.04, 0); D.water.renderOrder = 3; D.water.userData.noPick = true; D.water.visible = false; G.add(D.water);
       // PESACH_BLOOD_488 (a report the user sent, 8.12.2026 17:54: "אתם עושים דוכנים שיעמדו כשהדם ממלא את העזרה אבל לא עושים בקרבן פסח שהדם
       // באמת ממלא"): the court plugged and its floor under the blood - Pesachim 65b (106:2002): "למה פוקקין את העזרה? אמרו לו: שבח הוא לבני
       // אהרן שילכו עד ארכובותיהם בדם"; Rashi (2162:3076): "את נקב חומת העזרה שהדמים המתערבין באמה יוצאים בו לחוץ, והיו פוקקין אותו בכל
@@ -946,12 +957,35 @@
       // the Levites: on the duchan through the groups
       d.lev.visible = !!c && t < T.wash0;
       // the washing: the water over the court and away
-      { const u = (t - T.wash0) / (T.wash1 - T.wash0); d.water.visible = u > 0 && u < 1; if (d.water.visible) d.water.material.opacity = 0.42 * Math.sin(Math.PI * u); }
+      // AZARA_WASH_502: 0 .. 0.5 the water comes up at the amah's mouth (by the shitin) and spreads over the floor; 0.5 the hole is opened;
+      // 0.55 .. 1 all draws back to the south wall's foot, where the amah leaves the court, and goes out
+      const wU = (t - T.wash0) / (T.wash1 - T.wash0), wSp = clamp(wU / 0.5, 0, 1), wDr = clamp((wU - 0.55) / 0.45, 0, 1);
+      { d.water.visible = wU > 0 && wU < 1;
+        if (d.water.visible) {
+          const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5;
+          const mx = 40, mz = 24.55 - 12.5 + dz, hx = 42, hz = 57.5;   // the amah's mouth by the shitin; its hole at the south wall's foot
+          const cv = d.washCv, c = cv.getContext("2d"), W2 = cv.width, H2 = cv.height, px = (x) => (x - 12) / 64 * W2, py = (z) => (z + 56) / 112 * H2, sc = W2 / 64;
+          c.globalCompositeOperation = "source-over"; c.fillStyle = "#000"; c.fillRect(0, 0, W2, H2);
+          const r1 = 4 + 128 * sm(wSp), g1 = c.createRadialGradient(px(mx), py(mz), 0, px(mx), py(mz), r1 * sc);
+          g1.addColorStop(0, "#fff"); g1.addColorStop(Math.max(0.05, 1 - 4 / r1), "#fff"); g1.addColorStop(1, "#000");
+          c.fillStyle = g1; c.fillRect(0, 0, W2, H2);
+          if (wDr > 0) {   // what is still there: within a shrinking reach of the hole
+            const r2 = Math.max(0.5, 130 * (1 - sm(wDr))), g2 = c.createRadialGradient(px(hx), py(hz), 0, px(hx), py(hz), r2 * sc);
+            g2.addColorStop(0, "#fff"); g2.addColorStop(Math.max(0.05, 1 - 5 / r2), "#fff"); g2.addColorStop(1, "#000");
+            c.globalCompositeOperation = "multiply"; c.fillStyle = g2; c.fillRect(0, 0, W2, H2); c.globalCompositeOperation = "source-over";
+          }
+          d.washTx.needsUpdate = true;
+          d.water.material.opacity = 0.66;
+          // the water over the blood mixes with it: from clear blue to a reddish brown as it covers the floor; so it goes out by the hole
+          d.water.material.color.setRGB(lerp(0.5, 0.56, sm(wSp)), lerp(0.69, 0.33, sm(wSp)), lerp(0.85, 0.32, sm(wSp)));
+        }
+      }
       // PESACH_BLOOD_488: the blood over the floor - in the third group (the user, 18:19: "הדם, צריך להיות רק לאחר הכת השלישית (רק אז היו כמויות
       // של דם)"), from its blood to its going out, to 0.9; the washing takes it away
       if (d.flood) {
-        const c0 = C[0], c2 = C[2], up = c0 ? clamp((t - c2.slay - RCV) / Math.max(1, c2.exit0 - c2.slay - RCV), 0, 1) : 0, down = clamp((t - T.wash0) / ((T.wash1 - T.wash0) * 0.7), 0, 1);
+        const c0 = C[0], c2 = C[2], up = c0 ? clamp((t - c2.slay - RCV) / Math.max(1, c2.exit0 - c2.slay - RCV), 0, 1) : 0, down = sm((wU - 0.36) / 0.18);   // AZARA_WASH_502: the blood stays until the water is over it, and goes with it (mixed in it - its colour)
         const lv = BLOOD_D * up * (1 - down);
+        if (d.water.visible) d.water.position.y = F + Math.max(0.04, lv + 0.03);   // AZARA_WASH_502: over the blood
         d.flood.visible = !!c0 && lv > 0.02;
         if (d.flood.visible) {
           d.flood.position.y = F + lv;
@@ -1074,6 +1108,9 @@
         [C[2].lock + 0.4, "״רבי יהודה אומר: מימיהם של כת שלישית לא הגיעו לאהבתי כי ישמע ה׳, מפני שעמה מועטין״ (ה, ז)"],
         [C[2].exit0, sh ? "בשבת: ״והשלישית במקומה עומדת״ (פסחים סד:); הרמב״ם: ״והשלישית עומדין במקומן בעזרה, ושוהים הכל עד מוצאי שבת״ (א, יז)" : "״יצאת שלישית״ — ופסחה על גבה, וצולין את פסחיהם (המאירי)"],
         [T.wash0, sh ? "״ורוחצין את העזרה בשבת, שאין אסור שבות במקדש״ (רמב״ם קרבן פסח א, טז); במשנה: ״אלא שהכהנים מדיחים את העזרה שלא ברצון חכמים״ (ה, ח)" : "״שלמה כת שלישית ויצאת — רוחצים את העזרה״ (רמב״ם קרבן פסח א, טו)"],
+        // AZARA_WASH_502: how they washed it - Rashi, Pesachim 64a (2162:3014), word for word
+        [T.wash0 + 1.4, "״אמת המים מהלכת בעזרה וכשהן רוצין להדיח העזרה פוקקין את נקב יציאתה והמים פושטין והולכין על גדותיה ומדיחין את כל העזרה״ (רש״י פסחים סד.)"],
+        [T.wash0 + 0.5 * (T.wash1 - T.wash0), "״ואחר כך פותחין הנקב והמים יוצאים״ (רש״י שם) — במודל: בנקב שבו אמת המים יוצאת מן העזרה, ליד הכותל הדרומי"],
         [T.roast0 - 1.2, (sh ? "״חשכה — יצאו וצלו את פסחיהן״ (ה, י) — ברטנורא: ״שאין צליית הפסח דוחה את השבת״. " : "") + "״כיצד צולין את הפסח? מביאין שפוד של רמון, תוחבו מתוך פיו עד בית נקובתו״ (פסחים ז, א); ברטנורא: ״ולא שאר עצים, דמפקי מיא... ובשפוד של מתכת לא... דחם מקצתו חם כולו״"],
         [T.roast0 + 4.5, SH.pesachRoast.mode === "yossi" ? "״ונותן את כרעיו ואת בני מעיו לתוכו, דברי רבי יוסי הגלילי״ (ז, א)" : "״רבי עקיבא אומר: כמין בישול הוא זה, אלא תולין חוצה לו״ (ז, א); ברטנורא: ״תוחבן בשפוד למעלה מפיו של טלה. והלכה כרבי עקיבא״"],
         [T.roast0 + 9, "הרמב״ם (קרבן פסח ח, י): ״תוחבו מתוך פיו עד בית נקובתו בשפוד של עץ ותולהו לתוך התנור והאש למטה... ושפוד של רמון היו בוררין לצליתו כדי שלא יזרק את מימיו ויבשלהו״"],
