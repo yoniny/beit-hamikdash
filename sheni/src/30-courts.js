@@ -1818,7 +1818,9 @@
       out.push(inst(goldLeaves, [[228.5, 6, -5, -1.1, 0], [228.5, 6, 5, Math.PI + 1.1, Math.PI]]));
       if (jLeaves) out.push(inst(jLeaves, J_ROWS.map(([x, z, ao, as]) => [x, 6, z, ao, as])));
       const GG = ctx2.shared.greatGate;
-      if (GG && typeof GG.pose === "function") out.push({ at: 5.666667, pose: (t) => { if (!(GG.t0 >= 0)) GG.pose(t); } });
+      // PISH_SHUT_501 (found in checking R. Shemaya's threshold, 10.12.2026): nor while the wicket's walk keeps the four doors shut for
+      // their own opening (walkHold) - at night the hour's release() opened them under the priest's feet as he came to open them
+      if (GG && typeof GG.pose === "function") out.push({ at: 5.666667, pose: (t) => { if (!(GG.t0 >= 0) && !GG.walkHold) GG.pose(t); } });
       return out;
     });
     const bz = (geo, x, z, a) => {

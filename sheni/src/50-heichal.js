@@ -1890,10 +1890,29 @@
       otemG.visible = OTK.on;
       const tun = ctx2.shared.__pishTunnelOn;
       gateWall.visible = !OTK.on && !tun; gateWallS.visible = OTK.on && !tun;
+      if (tun && ctx2.shared.pishTunnel) ctx2.shared.pishTunnel(true);   // OTEM_501: R. Yehuda's way of the reading chosen
       for (const nm of ["great-gate", "behind-doors"]) { const o = g.getObjectByName(nm); if (o) o.position.y = OTK.on ? OT_H : 0; }
+      // OTEM_501: a demonstration through the doorway that runs - again from its start, in the reading chosen (its ways and its eyes
+      // are of its start)
+      try {
+        const SH = ctx2.shared, run = (id) => (SH.demoStops || []).some((d) => d && d.id === id && typeof d.running === "function" && d.running());
+        if (run("hei-pish-demo") && typeof SH.pishpeshDemo === "function") SH.pishpeshDemo();
+        else if (run("hei-gate-demo") && SH.greatGate) SH.greatGate.demo(SH.greatGate.mode);
+        if (run("hei-yk-entry") && SH.ykEntry && typeof SH.ykEntry.start === "function") SH.ykEntry.start();
+      } catch (_) {}
       if (ctx2.requestRender) ctx2.requestRender();
     };
-    ctx2.shared.otem = { get mode() { return OTK.on ? "shemaya" : "base"; }, set: otemSet };
+    // OTEM_501 (יוני, 10.12.2026: ״טיפלת בפתיחת הדלתות בשיטה שלו?״): the floor's rise over the threshold and its steps, in R. Shemaya's
+    // reading (0 elsewhere, and in the other) - the threshold x -4.5..1.5, six amot; its steps, twelve of half an amah, in the heichal
+    // x -10.5..-4.5 and in the ulam 1.5..7.5 (as drawn above); all ten amot wide (|z| <= 5). For the demonstrations' figures and the morning order's
+    const otemRise = (x, z) => {
+      if (!OTK.on || Math.abs(z) > 5) return 0;
+      if (x >= -4.5 && x <= 1.5) return OT_H;
+      if (x > -10.5 && x < -4.5) return Math.min(OT_H, (Math.floor((x + 10.5) / 0.5) + 1) * 0.5);
+      if (x > 1.5 && x < 7.5) return Math.min(OT_H, (Math.floor((7.5 - x) / 0.5) + 1) * 0.5);
+      return 0;
+    };
+    ctx2.shared.otem = { get mode() { return OTK.on ? "shemaya" : "base"; }, set: otemSet, rise: otemRise };
     // BEHIND_DOORS_306 (a report sent on to the user, 20.11.2026; the user: "רק בבית שני"): "והפנימיות נפתחות לתוך הבית לכסות אחר
     // הדלתות, שכל הבית טוח בזהב, חוץ מאחר הדלתות" (Middot 4:1). The gate wall was all gold; now its inner face beside the doorway -
     // from the doorway to the side walls' liners, the doors' height (Tiferet Yisrael there: "חוץ מאותן ה' אמות מזה ומזה לדלתות
@@ -2662,6 +2681,39 @@
           [17.6, [-10.5, YE, 0], [-31, F + 4.5, 0]]
         ]
       };
+      // OTEM_501: the walk's keys in R. Shemaya's reading (model choices): the doorway's keys six amot up, with the threshold; the Tanna
+      // Kamma's priest opens the inner doors from the heichal standing on its steps (the eye over the steps beside him), and steps down
+      // them as the doors come toward him; at the end the eye stays on the threshold looking in, and the priest goes down the steps ahead
+      // of it and north, out of its frame (GEND: two seconds more)
+      const WALKK_OT = {
+        tk: [
+          [0.0, [-15, F + 7.0, 1.0], [-4.8, F + 8.4, -0.3]],
+          [1.2, [-8.2, F + 8.0, 3.4], [-5.3, F + 8.2, -0.8]],
+          [3.8, [-8.4, F + 8.0, 3.4], [-5.3, F + 8.4, -0.8]],
+          [4.8, [-13, F + 16, 8.5], [-6.2, F + 8.0, -1.2]],
+          [8.4, [-13, F + 16, 8.0], [-6.0, F + 8.0, -1.2]],
+          [9.4, [-3.6, F + 16, 4.0], [-0.8, F + 10, -1.2]],
+          [13.0, [-3.6, F + 16, 4.0], [-0.8, F + 10, -1.2]],
+          [14.6, [-2.4, F + 9.2, 0], [-2.4, F + 10.0, -6]],
+          [16.0, [-2.6, F + 9.2, 0], [-12, F + 5.0, 0]],
+          [17.6, [-2.6, F + 9.2, 0], [-14, F + 4.5, 0.5]],
+          [19.6, [-2.6, F + 9.2, 0], [-14, F + 4.5, 0.5]]
+        ],
+        yehuda: [
+          [0.0, [-3.4, F + 9.2, 1.0], [1.0, F + 9.0, -0.3]],
+          [1.2, [-2.9, F + 9.0, 3.1], [0.2, F + 8.2, -0.8]],
+          [3.8, [-3.0, F + 9.0, 3.1], [0.1, F + 8.4, -0.8]],
+          [4.8, [-3.0, F + 17, 4.0], [0.0, F + 10.5, -1.0]],
+          [8.6, [-3.0, F + 17, 4.0], [0.0, F + 10.5, -1.0]],
+          [9.4, [-0.8, F + 17, 4.0], [-3.0, F + 10.5, -1.0]],
+          [13.0, [-0.9, F + 17, 4.0], [-3.0, F + 10.5, -1.0]],
+          [14.8, [-1.5, F + 9.8, 3.6], [-1.5, F + 10.0, -5.6]],
+          [16.4, [-3.6, F + 9.2, 0.6], [-13, F + 5.0, 0]],
+          [17.6, [-3.8, F + 9.2, 0.3], [-15, F + 4.5, 0]],
+          [19.6, [-3.8, F + 9.2, 0.3], [-15, F + 4.5, 0]]
+        ]
+      };
+      const GEND = () => (OTK.on ? 19.6 : 17.6);
       const WALKC = {
         tk: [[0, "״הגיע לשער הגדול, העביר את הנגר ואת הפותחות ופתחו״ (תמיד ג, ז)"], [4.2, "״והפנימיות נפתחות לתוך הבית לכסות אחר הדלתות״ (מידות ד, א)"],
              [9.0, "״החיצונות נפתחות לתוך הפתח לכסות עביו של כתל״ (מידות ד, א)"], [13.2, "״מיריחו היו שומעין קול שער הגדול שנפתח״ (תמיד ג, ח)"]],
@@ -2673,10 +2725,13 @@
       // window.AudioContext - the bundle's own AudioContext is three.js's wrapper class
       const SFX = (() => {
         let ac = null;
+        // SFX_QUIET_501 (the final scan's run: "AudioContext is closed" - a suspend or resume still pending when a stop closed the context
+        // rejected its promise, which try/catch does not catch): their promises' failures are let be
+        const quiet = (pr) => { if (pr && typeof pr.catch === "function") pr.catch(() => {}); return pr; };
         const A = () => {
           if (ctx2.shared.soundOff) return null;   // SOUND_211: the settings' row "קולות בהדגמות"
           if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
-          if (ac.state === "suspended") { try { ac.resume(); } catch (_) {} }
+          if (ac.state === "suspended") { try { quiet(ac.resume()); } catch (_) {} }
           return ac;
         };
         const noise = (a, sec) => { const b = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * sec)), a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
@@ -2702,9 +2757,9 @@
             // the thud as it comes to rest
             const th = a.createOscillator(); th.type = "sine"; th.frequency.setValueAtTime(58, t + dur); th.frequency.exponentialRampToValueAtTime(32, t + dur + 0.35);
             th.connect(env(a, t + dur, 0.8, 0.01, 0.5)); th.start(t + dur); th.stop(t + dur + 0.6); },
-          stop() { try { if (ac) ac.close(); } catch (_) {} ac = null; },
-          suspend() { try { if (ac && ac.state === "running") ac.suspend(); } catch (_) {} },   // DEMO_PAUSE_207
-          resume() { try { if (ac && ac.state === "suspended") ac.resume(); } catch (_) {} }
+          stop() { try { if (ac) quiet(ac.close()); } catch (_) {} ac = null; },
+          suspend() { try { if (ac && ac.state === "running") quiet(ac.suspend()); } catch (_) {} },   // DEMO_PAUSE_207
+          resume() { try { if (ac && ac.state === "suspended") quiet(ac.resume()); } catch (_) {} }
         };
       })();
       const G = ctx2.shared.greatGate = {
@@ -2732,7 +2787,7 @@
           if (cut && S && typeof S.set === "function" && !(S.on && S.axis === "z" && S.v === 0.2)) { S.set(true, "z", 0.2); if (ctx2.shared.sectionPaint) ctx2.shared.sectionPaint(); this.cut = true; }
           else if (!cut && S && S.on && typeof S.set === "function") { S.set(false); if (ctx2.shared.sectionPaint) ctx2.shared.sectionPaint(); }
         },
-        walkKeys: (k) => WALKK[k === "yehuda" ? "yehuda" : "tk"],
+        walkKeys: (k) => (OTK.on ? WALKK_OT : WALKK)[k === "yehuda" ? "yehuda" : "tk"],   // OTEM_501
         walkCaps: (k) => WALKC[k === "yehuda" ? "yehuda" : "tk"],
         // 1.9.2 (the user: "ההדגמה מציגה בכל פעם רק את א' מן השיטות ורק במעבר למתג השיטה השניה מוצגת ההדגמה הרלוונטית לו (כמו בכסא
         // שלמה)"): the reading now chosen only; a chip of the row chooses and runs. `walk` false: the doors alone (the pishpesh's walk leads in)
@@ -2744,7 +2799,7 @@
           // lead-in flight (DW.LEAD) from wherever the camera was, so the demonstration's clock starts after it (until now the doors moved
           // 1.4 s before the eye came to them); `walk` false (the pishpesh's walk calls it at the right moment): at once
           const lead = walk !== false ? DW.LEAD * SLOW : 0;
-          if (walk !== false) DW.run(WALKK[this.mode], WALKC[this.mode]);
+          if (walk !== false) DW.run(this.walkKeys(this.mode), WALKC[this.mode]);   // OTEM_501: the keys of the reading of the threshold
           this.t0 = performance.now() + lead * 1000;
           this.play = true;
           // the sound, scheduled from the click (a user gesture): the key, the bar, then the two pairs
@@ -2824,6 +2879,11 @@
       // when it ended): from the doorway he goes in and turns north along the inside of the east wall, to its north-east corner (x -5.4,
       // z -8.6) - behind the doorway's north side for an eye in the gate or the ulam - before the end (17.6). His face follows his way
       // there (kohGate). His way - a model choice, as before.
+      // OTEM_501: in R. Shemaya's reading - from the threshold down the heichal's steps, and north beside them (out of the eye's frame)
+      const KT_OT = {};
+      // (the Tanna Kamma's: on the step under the doors he comes nearer to the bar - it is half an amah higher over his feet than on the floor)
+      for (const k of ["tk", "yehuda"]) KT_OT[k] = KT[k].filter((q) => q[0] < 13.0).map((q) => (k === "tk" && (q[0] === 3.15 || q[0] === 3.5) ? [q[0], -5.15, q[2]] : q))
+        .concat([[13.0, -2.6, 0], [13.6, -4.2, -0.3], [17.2, -10.9, -0.8], [18.4, -11.6, -4.6], [19.6, -10.9, -8.6]]);
       const ktrk = (pts, t) => {
         if (t <= pts[0][0]) return [pts[0][1], pts[0][2]];
         for (let i = 0; i + 1 < pts.length; i++) if (t <= pts[i + 1][0]) { const u = (t - pts[i][0]) / Math.max(1e-6, pts[i + 1][0] - pts[i][0]); return [pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * u]; }
@@ -2841,23 +2901,26 @@
       };
       function kohGate(e, k) {
         const clamp = (u) => Math.min(1, Math.max(0, u));
-        const Lk = LOCK[k], yk = k === "yehuda", p = ktrk(KT[k], e), east = Math.PI / 2, west = -Math.PI / 2;
+        const TR = (OTK.on ? KT_OT : KT)[k], Lk = LOCK[k], yk = k === "yehuda", p = ktrk(TR, e), east = Math.PI / 2, west = -Math.PI / 2;
         let yaw = yk ? (e < 8.2 ? east : west) : (e < 13.0 ? east : west);
         if (e > 13.0) {   // KOH_EXIT_302: on his way in, his face along it (as far as the track turns; at its end he keeps the last)
-          const a2 = ktrk(KT[k], Math.min(e, 17.5) - 0.25), b2 = ktrk(KT[k], Math.min(e, 17.5) + 0.25);
+          const a2 = ktrk(TR, Math.min(e, GEND() - 0.1) - 0.25), b2 = ktrk(TR, Math.min(e, GEND() - 0.1) + 0.25);
           if (Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) > 1e-3) yaw = Math.atan2(b2[0] - a2[0], b2[1] - a2[1]);
         }
-        const o = { x: p[0], y: F, z: p[1], yaw, base: e < 3.0 ? "hold" : "rest", key: e < 1.0 ? true : null };
+        // OTEM_501: in R. Shemaya's reading he stands on the threshold or on its steps (otemRise); the lock and the bar rose with the doors
+        // (their numbers - the doors' frame)
+        const dY = OTK.on ? OT_H : 0;
+        const o = { x: p[0], y: F + otemRise(p[0], p[1]), z: p[1], yaw, base: e < 3.0 ? "hold" : "rest", key: e < 1.0 ? true : null };
         // the key: toward the lock, in (1.5-2.3), turned (2.3-2.9), out and away
         const px = (yk ? 0.955 : -4.545) - KOH.KEYL - 0.02;
         if (e >= 1.0 && e < 3.15) {
           const w = Math.min(clamp((e - 1.0) / 0.4), 1 - clamp((e - 2.95) / 0.2)), kin = ease(clamp((e - 1.5) / 0.8)), kout = ease(clamp((e - 2.9) / 0.15));
-          o.armR = { p: [px - 0.3 * (1 - kin + kout), Lk.y + 0.04 * (1 - kin), Lk.z], w };
+          o.armR = { p: [px - 0.3 * (1 - kin + kout), Lk.y + dY + 0.04 * (1 - kin), Lk.z], w };
           o.key = { dir: [1, 0, 0], turn: (Math.PI / 2) * ease(clamp((e - 2.3) / 0.6)) };
         }
         // the bar: both hands to it, up and back with it, until it is put by
         if (e >= 2.98 && e < 4.2) {
-          const w = Math.min(clamp((e - 2.98) / 0.22), 1 - clamp((e - 3.95) / 0.22)), bx = bar.position.x - 0.22, by = bar.position.y - 0.04;
+          const w = Math.min(clamp((e - 2.98) / 0.22), 1 - clamp((e - 3.95) / 0.22)), bx = bar.position.x - 0.22, by = bar.position.y - 0.04 + dY;
           o.armR = { p: [bx, by, p[1] + 0.3], w };
           o.armL = { p: [bx, by, p[1] - 0.3], w };
           o.key = null;
@@ -2869,7 +2932,9 @@
           o.armL = { p: fe ? n : s2, w };
           o.armR = { p: fe ? s2 : n, w };
         };
-        if (yk) { pull("outer", 4.3, 5.1); pull("inner", 9.0, 9.9); } else { pull("inner", 4.25, 5.2); pull("outer", 9.0, 10.25); }
+        // OTEM_501: on the heichal's steps the inner doors' edges go out of his reach as he steps down from them - he lets them go sooner
+        if (yk) { pull("outer", 4.3, 5.1); pull("inner", 9.0, 9.9); } else { pull("inner", 4.25, dY ? 4.55 : 5.2); pull("outer", 9.0, 10.25); }
+        if (dY) for (const a of [o.armR, o.armL]) if (a && a.p) a.w *= clamp((4.4 - (a.p[1] - o.y)) / 0.3);   // (and nothing beyond his reach)
         KOH.pose(o);
       }
       ctx2.animated.push(() => {
@@ -2886,7 +2951,7 @@
           if (e0 != null && e > e0 && e - e0 < 1 && typeof SH.sfx === "function") for (const s of [4.2, 9.0]) if (e0 < s && e >= s) SH.sfx("bigGate");
         } catch (_) {}
         const q = G.seq;
-        if (e > 17.6) { G.stop(); if (q && q.back) G.set(q.back); }
+        if (e > GEND()) { G.stop(); if (q && q.back) G.set(q.back); }   // OTEM_501: GEND
       });
       // 1.9.1 (the user: "כפתור על הכיור להדגמה וכן בכל מקום שיש הדגמה כפתור כמו בבית ראשון"): the button on the model, over the doorway - on
       // the ulam's side, or the heichal's when the camera is inside
@@ -2947,9 +3012,40 @@
       bx(GD, -4.5, 1.5, F + 20, F + 85, -5, 5);
       bx(GD, -4.5, 1.5, F, F + 85, 5, 10);
       tunG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
+      // OTEM_501 (יוני, 10.12.2026, of R. Yehuda's way in R. Shemaya's reading: "א" - the way rises): between the two gates stands the
+      // threshold, six amot ("המפתן גבוה מהארץ שש אמה", R. Shemaya on Middot 4:6), so the way in the wall's thickness rises to it. Where
+      // in the way its steps are is not written - drawn along all of it (model choice): twelve of half an amah, each an amah deep, from
+      // z -17 to -5; its ceiling six amot over each step
+      const tunGO = new Group();
+      tunGO.visible = false;
+      g.add(tunGO);
+      {
+        const bo = (mat, x0, x1, y0, y1, z0, z1) => H2.box(tunGO, x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, y0, (z0 + z1) / 2);
+        bo(MW, X0, X1, F, F + 42, -27.3, -20.5);
+        bo(MW, X0, X1, F + TH, F + 42, -20.5, -17.5);
+        bo(MW, TW1, X1, F, F + 42, -17.5, -10.2);
+        bo(MW, X0, TW0, F, F + 42, -17.5, -10.2);
+        bo(GD, TW1, 1.5, F, F + 85, -10, -5);
+        bo(GD, -4.5, TW0, F, F + 85, -10, -5);
+        bo(MW, TW0, TW1, F + TH, F + 42, -17.5, -17.0);   // over the landing at the turn
+        for (let i = 0; i < 12; i++) {
+          const z0 = -17 + i, z1 = z0 + 1, h = (i + 1) * 0.5;
+          bo(MW, TW0, TW1, F, F + h, z0, z1);   // the step
+          for (const [a, b, mat, top] of [[-17.5, -10.2, MW, 42], [-10, -5, GD, 85]]) {
+            const za = Math.max(z0, a), zb = Math.min(z1, b);
+            if (zb - za > 1e-3) bo(mat, TW0, TW1, F + h + TH, F + top, za, zb);   // the ceiling over it
+          }
+        }
+        bo(GD, -4.5, 1.5, F + OT_H + 20, F + 85, -5, 5);   // the lintel over the raised doorway
+        bo(GD, -4.5, 1.5, F, F + 85, 5, 10);
+      }
+      tunGO.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
+      // the way's floor in R. Shemaya's reading (0 outside it): its steps, and the threshold beyond them
+      ctx2.shared.__tunRise = (x, z) => (OTK.on && x > TW0 && x < TW1 && z >= -17 && z < -5 ? (Math.floor(z + 17) + 1) * 0.5 : 0);
       ctx2.shared.pishTunnel = (on) => {
         on = !!on;
-        tunG.visible = on;
+        tunG.visible = on && !OTK.on;
+        tunGO.visible = on && OTK.on;   // OTEM_501
         ctx2.shared.__pishTunnelOn = on;   // OTEM_501: the gate's wall of the reading chosen
         if (gateWall) gateWall.visible = !on && !OTK.on;
         if (gateWallS) gateWallS.visible = !on && OTK.on;
@@ -3339,6 +3435,31 @@
             [10.6, [-3.4, YW, 1.0], [1.0, F + 3.0, -0.3]]      // WALK_END_211
           ]
         };
+        // OTEM_501: the Sages' way in R. Shemaya's reading - out of the cell's door he goes west to the foot of the heichal's steps and up
+        // them to the inner doors' lock ("ומורדות בהיכל לירד בהן מהמפתן", R. Shemaya on Middot 4:6): PW_OD seconds more; the eye beside
+        // him, then behind him as he goes up (model choices)
+        const PW_OD = 3.8;
+        const PWALK_OT = [
+          [8.3, [-6.5, YW, -9.7], [-10, F + 3, -4]],
+          [9.6, [-7.5, YW, -7.0], [-11, F + 3, -2]],
+          [11.2, [-15, F + 5, 3.5], [-8.5, F + 4.5, -0.5]],
+          [13.0, [-15, F + 6, 2.0], [-6.5, F + 7, -0.5]],
+          [14.4, [-15, F + 7.0, 1.0], [-4.8, F + 8.4, -0.3]]
+        ];
+        // R. Yehuda's: the way in the wall rises (__tunRise) - his walk from the turn into it (LT + 2.7) to its end (LT + 6.8) PWY_OD
+        // seconds longer, and the eye on the way's steps as he is (3.2 over them)
+        const PWY_OD = 1.6, PWY_A = LT + 2.7, PWY_L = 4.1;
+        const pwY = () => OTK.on && D.mode === "yehuda";
+        const pwOt = () => OTK.on && D.mode !== "yehuda";
+        const pwEnd = () => PW_END + (pwOt() ? PW_OD : pwY() ? PWY_OD : 0);
+        const pwStretch = (t) => t + PWY_OD * Math.min(1, Math.max(0, (t - PWY_A) / PWY_L));   // (a time on the walk's absolute clock)
+        const pwRise = (x, z) => { const tr = ctx2.shared.__tunRise; return Math.max(otemRise(x, z), tr ? tr(x, z) : 0); };
+        const pwKeys = () => {
+          if (pwOt()) return PWALK0.rabbanan.filter((q) => q[0] <= 7.8).concat(PWALK_OT);
+          if (!pwY()) return PWALK0[D.mode];
+          const sh = LT - 0.8;   // the keys' own seconds -> the walk's (shiftK below)
+          return PWALK0.yehuda.map(([t, e2, l2]) => [pwStretch(t + sh) - sh, [e2[0], e2[1] + pwRise(e2[0], e2[2]), e2[2]], [l2[0], l2[1] + pwRise(l2[0], l2[2]), l2[2]]]);
+        };
         const PCAP = {
           rabbanan: [[0, "״נטל את המפתח ופתח את הפשפש, ונכנס להתא, ומהתא להיכל״ (מידות ד, ב)"],
                      [4.4, "בקרן מזרחית צפונית: ״אחד לתא מן הימין, ואחד לתא שעל גביו, ואחד למסבה, ואחד לפשפש, ואחד להיכל״ (מידות ד, ג)"]],
@@ -3356,6 +3477,8 @@
           yehuda: [[LT + 1.5, 2.0, -19], [LT + 2.3, -1.0, -19], [LT + 2.7, -1.5, -18.2], [LT + 3.8, -1.5, -14.6], [LT + 4.4, -1.5, -12.6], [LT + 6.8, -1.5, -4.2], [LT + 7.6, -0.9, -2.0],
                    [LT + 8.2, -0.1, -1.05]]
         };
+        const KWAY_OT = [[LT + 1.5, 2.0, -19], [LT + 2.4, -2.0, -19], [LT + 3.0, -5.0, -19.1], [LT + 3.4, -6.5, -18.6], [LT + 4.0, -6.5, -16.0], [LT + 5.0, -6.5, -13.0], [LT + 7.0, -6.5, -7.5],
+                         [LT + 8.8, -11.0, -5.8], [LT + 10.4, -11.0, -1.05], [LT + 13.0, -5.6, -1.05]];   // OTEM_501
         const kE = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * u)), k01 = (t, a2, b2) => Math.min(1, Math.max(0, (t - a2) / (b2 - a2)));
         const kline = (pts, t) => {
           if (t <= pts[0][0]) return [pts[0][1], pts[0][2]];
@@ -3366,7 +3489,7 @@
         const kvw = new Vector3();
         const kohWicket = (t) => {
           if (t <= LT) { KOH.pose(PL.koh(t)); return; }
-          const way = KWAY[D.mode], end = way[way.length - 1], o = { y: F, base: "hold", key: true };
+          const way = pwOt() ? KWAY_OT : pwY() ? KWAY.yehuda.map(([t, x, z]) => [pwStretch(t), x, z]) : KWAY[D.mode], end = way[way.length - 1], o = { y: F, base: "hold", key: true };
           if (t < LT + 1.5) {
             const s0 = PL.koh(LT), u = kE(k01(t, LT, LT + 0.55)), v = k01(t, LT + 0.55, LT + 1.5), d = doorN();
             o.x = s0.x + (2.45 - s0.x) * u - 0.45 * v;
@@ -3377,6 +3500,7 @@
             const p = kline(way, t);
             o.x = p[0];
             o.z = p[1];
+            if (OTK.on) o.y = F + pwRise(o.x, o.z);   // OTEM_501: up the heichal's steps (the Sages), up the way in the wall (R. Yehuda)
             if (t >= end[0] - 0.05) o.yaw = Math.PI / 2;   // at the lock: his face to the doors
           }
           KOH.pose(o);
@@ -3395,14 +3519,15 @@
           capG.forEach((c) => (c.visible = false));
           root.visible = false;
           const G = ctx2.shared.greatGate, gk = D.mode === "yehuda" ? "yehuda" : "tk";
-          if (G) { G.stop(); G.set(gk); G.prep(false); D.gateShut = true; }   // the four doors shut before he comes (1.9.3: gateShut - put back if the walk is stopped before their turn)
+          if (G) { G.stop(); G.set(gk); G.prep(false); D.gateShut = true; G.walkHold = true; }   // PISH_SHUT_501: walkHold (30-courts.js)   // the four doors shut before he comes (1.9.3: gateShut - put back if the walk is stopped before their turn)
           if (doorN()) doorN().rotation.y = 0;
-          const tail = G ? G.walkKeys(gk).slice(1).map(([t, e2, l2]) => [t + PW_END, e2, l2]) : [];
-          const tcap = G ? G.walkCaps(gk).map(([t, txt]) => [t + PW_END, txt]) : [];
+          const PWE = pwEnd();   // OTEM_501
+          const tail = G ? G.walkKeys(gk).slice(1).map(([t, e2, l2]) => [t + PWE, e2, l2]) : [];
+          const tcap = G ? G.walkCaps(gk).map(([t, txt]) => [t + PWE, txt]) : [];
           // 1.9.2: first the keys, in the reading chosen in the row "המפתח שיורד לאמת השחי" (PL), then the old walk from the door on
           const lm = PL.mode, lc = LOCK_CAM[lm];
           PL.walking();
-          const keys = [PWALK0[D.mode][0], [1.0, lc[0], lc[1]], [LT - 0.2, lc[0], lc[1]]].concat(shiftK(PWALK0[D.mode].slice(1), LT - 0.8));
+          const keys = [PWALK0[D.mode][0], [1.0, lc[0], lc[1]], [LT - 0.2, lc[0], lc[1]]].concat(shiftK(pwKeys().slice(1), LT - 0.8));
           const caps = [[0, "״ושני מפתחות, אחד יורד לאמת השחי ואחד פותח כיון״ (תמיד ג, ו)"]].concat(LOCK_CAP[lm], shiftK(PCAP[D.mode].map(([t, x]) => [t, x, null]), LT - 0.8).map(([t, x]) => [t, x]));
           D.t0 = performance.now() + DW.LEAD * SLOW * 1000;
           if (G && G.sfx) {
@@ -3411,7 +3536,7 @@
           }
           D.sndT = null;   // SOUNDS_300 (item 10): the wicket's own sound, on the walk's clock (the animation below) - before it the gate's scrape, timed here at LT + 0.25
           DW.run(keys.concat(tail), caps.concat(tcap), () => ctx2.shared.pishpeshStop(true),
-            [[PW_END, () => { D.gateShut = false; if (G) { D.gateRun = true; G.demo(gk, false); } }]], { soft: true, from: LT + 0.4, count: keys.length });   // WALK_SOFT_204: the walk's own legs; the gate's views after them as written
+            [[PWE, () => { D.gateShut = false; if (G) { G.walkHold = false; D.gateRun = true; G.demo(gk, false); } }]], { soft: true, from: LT + 0.4, count: keys.length });   // WALK_SOFT_204: the walk's own legs; the gate's views after them as written
         };
         ctx2.shared.pishpeshDemoBoth = () => ctx2.shared.pishpeshDemo();   // (1.9.1's name: the chosen way now)
         DEMO_STOPS.push({ id: "hei-pish-demo", running: () => D.t0 >= 0, stop: () => ctx2.shared.pishpeshStop(),
@@ -3434,6 +3559,7 @@
           // sounds, timed ahead. A stop of the walk now stops the doors it started, and every sound still to come
           if (!fromWalk) { if (D.gateRun && G && G.t0 >= 0) G.stop(); if (G && G.sfx) G.sfx.stop(); }
           D.gateRun = false;
+          if (G) G.walkHold = false;   // PISH_SHUT_501
           if (D.gateShut) { D.gateShut = false; if (G && !(G.t0 >= 0)) G.stop(); }
           if (!(G && G.t0 >= 0)) KOH.hide();   // KOHEN_ACTOR_211
           if (!fromWalk) DW.stop();
@@ -4450,7 +4576,8 @@
     await tm_yield();   // LOAD_SLICE_R10
     {
       ctx2.shared.features = ctx2.shared.features || {};
-      const FY = (x) => F + houseRise(x);
+      // SCAN_501 (6): with z - over R. Shemaya's threshold's steps too (his way starts on them, x -7.5: otemRise, 0 in the other reading)
+      const FY = (x, z) => F + houseRise(x) + (z == null ? 0 : otemRise(x, z));
       const lblY = (text, x, y, z, size, layers, rim) => ctx2.labels.push({ text, x, y, z, size, box: true, rim: rim || "#e2a400", onTop: true, far: 260, layers });
       const feat = (key, grp, also) => { ctx2.shared.features[key] = { key, timed: false, isOn: () => grp.visible, on: () => { grp.visible = true; if (also) also(true); }, off: () => { grp.visible = false; if (also) also(false); } }; };
       const noP = (m) => { m.userData.noPick = true; return m; };
@@ -4890,10 +5017,10 @@
             if (u > 0) { P.m.position.set(ho[0] + (P.to[0] - ho[0]) * e, ho[1] + (FY(P.to[0]) + P.to[1] - ho[1]) * e, ho[2] + (P.to[2] - ho[2]) * e); { const z2 = 0.5 + (P.r * 2.2 - 0.5) * e; P.m.scale.set(z2, z2 * 0.82, 1); } }
           }
           // he
-          if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }
+          if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }
           if (t >= I.wt1) {   // back, his face to the Holy of Holies
             const p = at(I.out, t), q = at(I.out, t + 0.05), mv = Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4;
-            KOH.pose({ x: p[1], y: FY(p[1]), z: p[2], yaw: mv ? Math.atan2(p[1] - q[1], p[2] - q[2]) : WEST, white: true });
+            KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: mv ? Math.atan2(p[1] - q[1], p[2] - q[2]) : WEST, white: true });
             return [p[1], p[2]];
           }
           const o = { x: ST, y: y0, z: 0, yaw: WEST, white: true, snap: true };
@@ -4954,7 +5081,9 @@
           if (Y.mode === "meir") meirSol(true); else solHold(true);   // MEIR_TABLES_305
           if (!props) props = mkProps();
           kkReset();   // YK_KK_488
-          DW.run(KEYS[Y.mode], CAPS[Y.mode], () => Y.stop(true));
+          // SCAN_501 (6): in R. Shemaya's reading the first eyes stand over the threshold's steps (x -5.6..-11) - up with them
+          const otK = (K2) => (OTK.on ? K2.map((q) => [q[0], [q[1][0], q[1][1] + otemRise(q[1][0], q[1][2]), q[1][2]], [q[2][0], q[2][1] + otemRise(q[2][0], q[2][2]), q[2][2]]].concat(q.slice(3))) : K2);
+          DW.run(otK(KEYS[Y.mode]), CAPS[Y.mode], () => Y.stop(true));
           Y.t0 = performance.now();
           Y.sndT = null;   // SOUNDS_300 (item 8): the hiss at C_IN's second of this reading, once a run (the animation below)
           Y.tIn = ((CAPS[Y.mode] || []).find((c) => c[1] === C_IN) || [1e9])[0];
@@ -4968,12 +5097,12 @@
           if (Y.solSaved) { const TD = ctx2.shared.tableDir, want = t >= MEIR_EW_T ? "ew" : "ns"; if (TD && TD.current !== want) { try { TD.set(want); } catch (_) {} } }   // MEIR_TABLES_305
           let hp = null;
           if (t <= tin) {   // YK_KK_488 (+0.45 until now - he went on behind the parochet before he was hidden)
-            const p = at(P, Math.max(0, t)), o = { x: p[1], y: FY(p[1]), z: p[2], base: "carry", white: true, props };
+            const p = at(P, Math.max(0, t)), o = { x: p[1], y: FY(p[1], p[2]), z: p[2], base: "carry", white: true, props };
             if (t <= 0.05) o.yaw = Math.atan2(P[1][1] - P[0][1], P[1][2] - P[0][2]); else { const q = at(P, t + 0.05); if (Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4) o.yaw = Math.atan2(q[1] - p[1], q[2] - p[2]); }
             KOH.pose(o);
             hp = [p[1], p[2]];
           } else if (t < B[0][0]) hp = insidePose(t);   // YK_KK_488 (until now: hidden)
-          else { const p = at(B, t); KOH.pose({ x: p[1], y: FY(p[1]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true }); hp = [p[1], p[2]]; }
+          else { const p = at(B, t); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true }); hp = [p[1], p[2]]; }
           // PAROCHET_217: in the Rid's reading the corner by him opens to him - and to the eye that goes after him - and closes behind
           const PF = ctx2.shared.parochetFold, cp = ctx2.camera && ctx2.camera.position;
           if (PF) PF.near([hp, cp ? [cp.x, cp.z] : null]);

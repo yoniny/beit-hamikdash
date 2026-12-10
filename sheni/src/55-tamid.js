@@ -268,7 +268,7 @@
     const kidEye = (q, y0, E0, T, fw, rt) => {
       const sh = SH.sightHit;
       if (!fnc(sh) || !fnc(SH.floorY)) return E0;
-      const L = KLAY(), key = [q.p[0].toFixed(2), q.p[1].toFixed(2), q.yaw.toFixed(3), y0.toFixed(2), L ? L.key : "", altDz(), SH.ulamSteps && SH.ulamSteps.mode].join("|");
+      const L = KLAY(), key = [q.p[0].toFixed(2), q.p[1].toFixed(2), q.yaw.toFixed(3), y0.toFixed(2), L ? L.key : "", altDz(), SH.ulamSteps && SH.ulamSteps.mode, SH.otem && SH.otem.mode].join("|");
       if (kidEyeMemo.has(key)) return kidEyeMemo.get(key).E;
       const pts = [T, [q.p[0], y0 + 0.2, q.p[1]], [q.p[0] - fw[0] * 0.1, y0 + 1.9, q.p[1] - fw[1] * 0.1]];   // his hands, his feet, his head
       const top = (E) => { const g = SH.floorY(E[0], E[1] + 8, E[2]); return isFinite(g) ? g : -Infinity; };
@@ -1705,6 +1705,8 @@
       for (const w of R[1]) { h += 0.5; if (x >= sx - w) return h; sx -= w; }
       return 6;
     };
+    // OTEM_501: R. Shemaya's threshold (six amot, in the great gate) and its steps, in the ulam and in the heichal (50-heichal.js) - 0 in the other reading
+    const otR = (x, z) => (SH.otem && fnc(SH.otem.rise) ? SH.otem.rise(x, z) : 0);
     const hintY = (x, z) => {
       const lz = z - D;
       if (x > -34 && x < -2 && z > -77.5 && z < -57.5) {
@@ -1721,8 +1723,8 @@
       if (x > 41 && x < 70 && lz > -18 && lz < 11) return TOP;                                               // the altar's top
       if (x > 47.5 && x < 63.5 && lz >= 10.5 && lz < 42.6) return F + 9 * (42.6 - lz) / 32;                 // the ramp
       if (x > 17.5 && x <= 39.5 && Math.abs(z) <= 50) return F + stepsH(x);                                  // the ulam's steps (KIYOR_FIT_470: by the reading in force)
-      if (x > 1.5 && x <= 17.5 && Math.abs(z) <= 50) return HEI;                                            // the ulam
-      if (x <= 1.5 && x > -82.5 && Math.abs(z) <= 35) return HEI + houseRise(x);                            // the house
+      if (x > 1.5 && x <= 17.5 && Math.abs(z) <= 50) return HEI + otR(x, z);                               // the ulam (OTEM_501: the threshold's steps)
+      if (x <= 1.5 && x > -82.5 && Math.abs(z) <= 35) return HEI + houseRise(x) + otR(x, z);               // the house (OTEM_501: the threshold, its steps)
       if (x > 85) return MK + (SH.israelLift ? SH.israelLift() : 0);                                                                                 // the court of Israel (DUCHAN_GAP_A2: the duchan x 82.5..85)
       return F;
     };
@@ -4316,7 +4318,7 @@
       i = clamp(i | 0, 0, list.length - 1);
       const d = altDz(), top = TOP0 + topLift();
       if (d !== D || top !== TOP) { D = d; TOP = top; floorCache.clear(); W.paths.clear(); W.routes.clear(); }
-      { const kk = ((KLAY() || {}).key || "") + "|" + (SH.ulamSteps && SH.ulamSteps.mode); if (kk !== W.kLayKey) { W.kLayKey = kk; floorCache.clear(); W.paths.clear(); W.routes.clear(); } }   // KIYOR_FIT_470: the laver's layout or the steps changed
+      { const kk = ((KLAY() || {}).key || "") + "|" + (SH.ulamSteps && SH.ulamSteps.mode) + "|" + (SH.otem && SH.otem.mode); if (kk !== W.kLayKey) { W.kLayKey = kk; floorCache.clear(); W.paths.clear(); W.routes.clear(); } }   // KIYOR_FIT_470: the laver's layout or the steps changed
       resetState();
       for (let k = 0; k <= i; k++) {
         const id = list[k], st = DATA.stages[id], fn = SC[id];
@@ -4702,7 +4704,8 @@
         ensure(); applyGarb();
         TM.solo = true; TM.active = true; W.group.visible = true;
         enterWorld();
-        KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = "";
+        if (k !== "chtE") KB.whole = k;   // SCAN_501 (3): the demonstration as a whole - the chatat's last part is of "cht"
+        KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = ""; KB.seatDone = false;
         capK().style.display = "";
         try { const v = VIEW[ORD[k][0]](), p = WARP.p(v[0]), t = WARP.p(v[1]); ctx2.camera.position.set(p[0], p[1], p[2]); ctx2.controls.target.set(t[0], t[1], t[2]); } catch (_) {}
         play("korban_" + k, 0, 0);
@@ -4711,7 +4714,10 @@
         if (KB.chain) {
           const C2 = SH.chatatDemo, ent = (SH.demoStops || []).find((q) => q.id === "chatatDemo"), Wk = SH.walk;
           const T2 = C2 && C2.T, now2 = Wk && fnc(Wk.now) ? Wk.now() : 0, on = !!(ent && ent.running());
+          if (on) KB.chainLast = now2;
           if (on && T2 && now2 >= T2.bird0 - 0.3) { try { C2.stop(); } catch (_) {} }
+          // SCAN_501 (4): its walk stopped from outside before its end (not by the chain, not at its end) - no going on to the fats
+          if (!on && performance.now() - KB.chainT > 1500 && T2 && !(KB.chainLast >= T2.bird0 - 2)) { KB.chain = null; return; }
           if (!on || (T2 && now2 >= T2.bird0 - 0.3)) { const nx = KB.chain; KB.chain = null; if (on || performance.now() - KB.chainT > 1500) startK(nx); }
           return;
         }
@@ -4719,11 +4725,12 @@
         const now = KB.pausedAt != null ? KB.pausedAt : performance.now(), sec = (now - KB.t0) / 1000 / slowK(), Dk = total(KB.run), [i, s2] = stageAt(KB.run, Math.min(sec, Dk));
         play("korban_" + KB.run, i, s2);
         // the chatat: its own demonstration of the blood between the two (its beast's part - until its bird), then the fats and the table
-        if (KB.run === "chtE" && s2 >= 12.2 && !KB.seat) { const F2 = seatF(); if (F2 && fnc(F2.on)) { try { F2.on(); KB.seat = true; } catch (_) {} } }
+        // SCAN_501 (8): turned on by the demonstration only if it was off - and so off at its end only then (KB.seatDone: once a run)
+        if (KB.run === "chtE" && s2 >= 12.2 && !KB.seat && !KB.seatDone) { const F2 = seatF(); KB.seatDone = true; if (F2 && fnc(F2.on) && !(fnc(F2.isOn) && F2.isOn())) { try { F2.on(); KB.seat = true; } catch (_) {} } }
         if (KB.run === "cht" && sec >= Dk) {
           const C2 = SH.chatatDemo;
           stopK(true);
-          if (C2 && fnc(C2.start) && C2.start()) { KB.chain = "chtE"; KB.chainT = performance.now(); }
+          if (C2 && fnc(C2.start) && C2.start()) { KB.chain = "chtE"; KB.chainT = performance.now(); KB.chainLast = 0; }
           return;
         }
         const caps = DATA.stages[ORD[KB.run][i]].caps || [];
@@ -4732,11 +4739,14 @@
         if (c !== KB.last) { KB.last = c; capK().textContent = c; }
         if (sec > Dk + 4) stopK();
       });
+      // SCAN_501 (2, 3): while the chain runs the chatat's blood (its own demonstration, its own entry) - its pause is that entry's (this
+      // one stood "running and not paused", so the button paused again and never resumed); "again" - the whole demonstration from its start
+      const chEnt = () => (SH.demoStops || []).find((q) => q.id === "chatatDemo");
       (SH.demoStops || (SH.demoStops = [])).push({ id: "korban-demo", running: () => !!KB.run || !!KB.chain, stop: () => stopK(),
         pause: () => { if (KB.run && KB.pausedAt == null) KB.pausedAt = performance.now(); },
         resume: () => { if (KB.pausedAt == null) return; KB.t0 += performance.now() - KB.pausedAt; KB.pausedAt = null; },
-        paused: () => KB.pausedAt != null,
-        restart: () => { if (KB.run) startK(KB.run); } });
+        paused: () => { if (KB.chain && !KB.run) { const e2 = chEnt(); return !!(e2 && fnc(e2.paused) && e2.paused()); } return KB.pausedAt != null; },
+        restart: () => { const k = KB.whole || KB.run; if (KB.run || KB.chain) startK(k); } });
       const api = (k) => ({ start: () => startK(k), stop: stopK, get on() { return KB.run === k; }, dur: () => total(k),
         seek(t) { if (KB.run === k) KB.t0 = (KB.pausedAt != null ? KB.pausedAt : performance.now()) - t * 1000 * slowK(); } });
       SH.olahDemo = api("olah");
