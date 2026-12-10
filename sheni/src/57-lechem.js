@@ -187,6 +187,11 @@
     const rY = () => SH.lechemOrder && SH.lechemOrder.mode === "yose";
     // the routes: [[t, x, z], ...] - each figure walks from point to point between the times; faces where it goes (or `face` when it stands)
     const N0 = [44, -14];
+    // LECHEM_EW_502 (יוני, 10.12.2026: ״ההכנסה של לחם הפנים בשבת אינה נכונה טכנית (היה צריך להיכנס ממזרח למערב אין סיכוי מצפון לדרום)״):
+    // the rows slide along the table's length - the old drawn off its west end, the new pushed in from its east end after them, ״וטפחו
+    // של זה כנגד טפחו של זה״ (Menachot 11:7) - all four rows one line moving west by EW; until now across it, from north to south. The
+    // bearers walk beside their rows (the new north of the table, the old south of it). The distance - model choice
+    const EW = 4 * (3.5 / 6);
     const R = {};
     const routes = () => {
       const tz = TBL.z, tx = TBL.x, nN = tz - 0.5 - 0.62, nS = tz + 0.5 + 0.62, nN2 = nN - 0.9, nS2 = nS + 0.9;
@@ -195,11 +200,11 @@
       // east end of the tables in the ulam (their west end is a step from the house's face) (until now: through the altar's corner, the opening's side, the marble table and the gate's posts)
       const inDoor = [[-2, -2.4], [-8, -2.6]];
       // the new rows' bearers
-      for (const [i, sx] of [[0, -1], [1, 1]]) R[i] = [[T.walk, N0[0] + i * 1.2, N0[1] - 1.5], [T.walk + 3, 38.4, -15.6 + i * 1.2], [T.walk + 11, 17, -8.6 + i * 1.2], [T.walk + 15, 8, -10.2], [T.marble, 4 + sx * SX, -9.55], [T.lift, 4 + sx * SX, -9.55], [T.lift + 1, 5.9 + i * 0.9, -9.55], [T.lift + 2, 5.9 + i * 0.9, -6], [T.lift + 3, 0, i === 0 ? -2.4 : -1.5], ...inDoor.map(([x, z], k) => [T.lift + 4 + k * 1.6, x, z + (i === 0 ? 0 : 0.9)]), [T.inh + 5, -24, -7.8], [T.at - 1, tx + sx * SX, nN], [T.ex1 + 1, tx + sx * SX, nN], [T.out, tx + sx * SX, nN2], [T.out + 4, -14, -1.5 - i * 0.9], [T.out + 8, -2, -1.5 - i * 0.9], [T.out + 12, 12, -4 - i * 1.2], [T.gold1, 36, -10 - i * 1.2]];
+      for (const [i, sx] of [[0, -1], [1, 1]]) R[i] = [[T.walk, N0[0] + i * 1.2, N0[1] - 1.5], [T.walk + 3, 38.4, -15.6 + i * 1.2], [T.walk + 11, 17, -8.6 + i * 1.2], [T.walk + 15, 8, -10.2], [T.marble, 4 + sx * SX, -9.55], [T.lift, 4 + sx * SX, -9.55], [T.lift + 1, 5.9 + i * 0.9, -9.55], [T.lift + 2, 5.9 + i * 0.9, -6], [T.lift + 3, 0, i === 0 ? -2.4 : -1.5], ...inDoor.map(([x, z], k) => [T.lift + 4 + k * 1.6, x, z + (i === 0 ? 0 : 0.9)]), [T.inh + 5, -24, -7.8], [T.at - 1, tx + sx * SX + EW, nN], [T.ex - 0.1 + (rY() ? 4.6 : 0), tx + sx * SX + EW, nN], [T.ex1, tx + sx * SX, nN], [T.ex1 + 1, tx + sx * SX, nN], [T.out, tx + sx * SX, nN2], [T.out + 4, -14, -1.5 - i * 0.9], [T.out + 8, -2, -1.5 - i * 0.9], [T.out + 12, 12, -4 - i * 1.2], [T.gold1, 36, -10 - i * 1.2]];
       // the new spoons' bearers: after them, then into the middle
       for (const [i, sx] of [[2, -1], [3, 1]]) R[i] = [[T.walk, N0[0] + 2.4, N0[1] - 1.5 + (i - 2) * 1.2], [T.walk + 4, 38.4, -13.2 + (i - 2) * 1.2], [T.walk + 12, 17, -6.2 + (i - 2) * 1.2], [T.walk + 16, 8, -11.2], [T.marble, 4 + sx * 0.7, -10.7], [T.lift, 4 + sx * 0.7, -10.7], [T.lift + 1.5, 6.6 + (i - 2) * 0.9, -10.7], [T.lift + 2.6, 7.2 + (i - 2) * 0.9, -6.6], [T.lift + 3.5, 0, i === 2 ? -4.2 : -3.3], ...inDoor.map(([x, z], k) => [T.lift + 4.5 + k * 1.6, x, z - 0.9 - (3 - i) * 0.9]), [T.inh + 6, -24.6, -9.0], [T.at, tx + sx * 0.75, nN2], [T.ex1 + 0.6, tx + sx * 0.75, nN2], [T.spx, tx + sx * 0.32, nN], [T.spx1, tx + sx * 0.32, nN], [T.out, tx + sx * 0.75, nN2], [T.out + 4, -14, -3.3 - (i - 2) * 0.9], [T.out + 8, -2, -3.3 - (i - 2) * 0.9], [T.out + 12, 12, -6 - (i - 2) * 1.2], [T.gold1, 36, -6 - (i - 2) * 1.2]];
       // those who take the old: before them, to the south side; out through the gate, then round the gold table's west side, one after the other
-      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = [[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [T.walk + 3, 38.4, -10.6 + (i - 4) * 1.2], [T.walk + 10, 17, -3.6 + (i - 4) * 1.2], [T.walk + 14, 6, -4], [T.walk + 16, -2, 1 + (i - 4)], [T.walk + 18, -8, 1.5 + (i - 4)], [T.walk + 26, tx + sx * SX, nS], [T.ex1 + 1, tx + sx * SX, nS], [T.out, tx + sx * SX, nS2], [T.out + 3.2, -14, 1.5 + (i - 4) * 0.9], [T.out + 5, -4, 1.5 + (i - 4) * 0.9], [T.out + 6, 2.6, 1.5 + (i - 4) * 0.9], [T.out + 7, 5.9 + (i - 4) * 0.9, 6], [T.out + 8, 5.9 + (i - 4) * 0.9, 9.55], [T.gold - 1, 4 + sx * SX, 9.55], [T.gold1, 4 + sx * SX, 9.55]];
+      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = [[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [T.walk + 3, 38.4, -10.6 + (i - 4) * 1.2], [T.walk + 10, 17, -3.6 + (i - 4) * 1.2], [T.walk + 14, 6, -4], [T.walk + 16, -2, 1 + (i - 4)], [T.walk + 18, -8, 1.5 + (i - 4)], [T.walk + 26, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS], [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1, tx + sx * SX - EW, nS], [T.out, tx + sx * SX - EW, nS2], [T.out + 3.2, -14, 1.5 + (i - 4) * 0.9], [T.out + 5, -4, 1.5 + (i - 4) * 0.9], [T.out + 6, 2.6, 1.5 + (i - 4) * 0.9], [T.out + 7, 5.9 + (i - 4) * 0.9, 6], [T.out + 8, 5.9 + (i - 4) * 0.9, 9.55], [T.gold - 1, 4 + sx * SX, 9.55], [T.gold1, 4 + sx * SX, 9.55]];
       for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = [[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [T.walk + 3.5, 38.4, -8.2 + (i - 6) * 1.2], [T.walk + 10.5, 17, -1.2 + (i - 6) * 1.2], [T.walk + 14.5, 6, -1.8], [T.walk + 16.5, -2, 3 + (i - 6)], [T.walk + 18.5, -8, 3.5 + (i - 6)], [T.walk + 26, tx + sx * 0.75, nS2], [T.ex1 + 0.6, tx + sx * 0.75, nS2], [T.spx, tx + sx * 0.32, nS], [T.spx1, tx + sx * 0.32, nS], [T.out, tx + sx * 0.75, nS2], [T.out + 3.2, -14, 3.3 + (i - 6) * 0.9], [T.out + 5, -4, 3.3 + (i - 6) * 0.9], [T.out + 6, 2.6, 3.3 + (i - 6) * 0.9], [T.out + 7, 7.7 + (i - 6) * 0.9, 6], [T.out + 8, 7.7 + (i - 6) * 0.9, 10.7], [T.gold - 1, 4 + sx * 0.7, 10.7], [T.gold1, 4 + sx * 0.7, 10.7]];
       // the musaf's priest with the two spoons: from the ramp's foot up to the altar's top (the Second House's ramp: x 47.5 .. 63.5, its foot at 58)
       R.musaf = [[T.musaf, 55.5, 61], [T.musaf + 3, 55.5, 57], [T.musaf + 12, 55.5, 27.5], [T.musaf1, 55.5, 24.5]];
@@ -259,7 +264,7 @@
         let yaw = p[2];
         // standing: by the table in the heichal (the incoming south, the outgoing north), at the tables of the ulam (toward the table)
         if (!p[3]) {
-          const atTbl = Math.abs(p[0] - tx) < 2 && Math.abs(p[1] - tz) < 3.2, atU = Math.abs(p[0] - 4) < 2 && Math.abs(Math.abs(p[1]) - 8) < 3.4;
+          const atTbl = Math.abs(p[0] - tx) < 3.6 && Math.abs(p[1] - tz) < 3.2, atU = Math.abs(p[0] - 4) < 2 && Math.abs(Math.abs(p[1]) - 8) < 3.4;
           if (atTbl) yaw = p[1] < tz ? FACE.n : FACE.s;
           else if (atU) yaw = p[1] < 0 ? FACE.n : FACE.s;
           else if (yaw == null) yaw = F.G.rotation.y;
@@ -276,16 +281,16 @@
         else if (t < T.marble) { holdAt(nw, bearer, HOLD_D, HOLD_Y); handsUnder(bearer, 0.36, HOLD_Y, HOLD_D); }
         else if (t < T.lift) { lieAt(nw, 4 + sx * SX, uTop, ULAM.marble[1]); handsRest(bearer); }
         else if (t < inA) { holdAt(nw, bearer, HOLD_D, HOLD_Y); handsUnder(bearer, 0.36, HOLD_Y, HOLD_D); }
-        else if (t < inB) {   // slid in from the north, "טפחו של זה כנגד טפחו של זה"
-          const u = sm((t - inA) / (inB - inA)), z0 = tz - 1.05, y0 = bearer.G.position.y + HOLD_Y;
-          lieAt(nw, tx + sx * SX, y0 + (top - y0) * Math.min(1, u * 2.2), z0 + (tz - z0) * u);
-          handsUnder(bearer, 0.36, nw.position.y - bearer.G.position.y, Math.max(0.3, nw.position.z - bearer.G.position.z - 0.35));
+        else if (t < inB) {   // LECHEM_EW_502: pushed in from the east end, along the table, "טפחו של זה כנגד טפחו של זה"
+          const u = sm((t - inA) / (inB - inA)), y0 = bearer.G.position.y + HOLD_Y;
+          lieAt(nw, tx + sx * SX + EW * (1 - u), y0 + (top - y0) * Math.min(1, u * 4), tz);
+          handsUnder(bearer, 0.36, nw.position.y - bearer.G.position.y, Math.max(0.3, Math.abs(nw.position.z - bearer.G.position.z) - 0.35));
         } else { lieAt(nw, tx + sx * SX, top, tz); handsRest(bearer); }
         // the old
         if (t < exA) lieAt(od, tx + sx * SX, top, tz);
-        else if (t < exB) {   // drawn south, into the takers' hands
+        else if (t < exB) {   // LECHEM_EW_502: drawn west along the table, off its west end, into the takers' hands
           const u = sm((t - exA) / (exB - exA)), y1 = taker.G.position.y + HOLD_Y;
-          lieAt(od, tx + sx * SX, top + (y1 - top) * Math.max(0, u * 2.2 - 1.2), tz + 1.05 * u);
+          lieAt(od, tx + sx * SX - EW * u, top + (y1 - top) * Math.max(0, u * 2.2 - 1.2), tz + 1.05 * Math.max(0, u * 2.2 - 1.2));
           od.rotation.y = Math.PI; handsUnder(taker, 0.36, od.position.y - taker.G.position.y, Math.max(0.3, Math.abs(od.position.z - taker.G.position.z) - 0.35));
         } else if (t < T.gold) { holdAt(od, taker, HOLD_D, HOLD_Y); handsUnder(taker, 0.36, HOLD_Y, HOLD_D); }
         else if (t < T.div) { lieAt(od, 4 + sx * SX, uTop, ULAM.gold[1]); handsRest(taker); }
