@@ -2094,75 +2094,247 @@
   // box's own material a little darker (so the cut reads as a cut). Only plain opaque boxes (BoxGeometry, not instanced, not transparent,
   // no clipping of their own - the holes cut by planes stay open); built when the plane moves and for boxes that appear while it is on
   // (ent_sectionApply), removed when the section goes off
-  function ent_capMat(m) {
-    let c = ent_sec.capMat.get(m);
-    if (c === undefined) {
-      c = null;
-      if (m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshBasicMaterial) &&
-        !m.transparent && m.opacity >= 1 && m.visible !== false && m.depthTest !== false && !m.wireframe) {
-        c = m.clone();
-        if (c.color) c.color.multiplyScalar(0.8);
-        c.side = DoubleSide;
-        c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -1;
-        c.userData = Object.assign({}, c.userData, { __secCap: true });
-      }
-      ent_sec.capMat.set(m, c);
+  // CAP_TIER_502 (סריקת Fable, 10.12.2026: ״כתם שחור מנוקד״ בתא, בחתך): קופסה קטנה שבתוך קופסה גדולה - פתח שבתוך כותל - נתנה מכסה
+  // באותו המישור של מכסה הכותל, והשניים נלחמו זה בזה. עתה לכל מכסה דרגה לפי שטחו: הקטן קודם (דוחפים אותו מעט יותר אל העין)
+  // (CAP_ANY_502: התנאים נבדקים בכל קריאה, ורק השכפול נשמר. עד כאן נשמר גם ״אין״ לכל דרגה, ודרגה שנבדקה בזמן שהחומר היה שקוף
+  // נתנה מכסה בלי חומר - והציור נפל)
+  function ent_capMat(m, tier) {
+    tier = tier | 0;
+    if (!(m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshBasicMaterial) &&
+      !m.transparent && m.opacity >= 1 && m.visible !== false && m.depthTest !== false && !m.wireframe)) return null;
+    let mm = ent_sec.capMat.get(m);
+    if (!mm) { mm = []; mm.k = (ent_sec.capMatN = (ent_sec.capMatN || 0) + 1) % 4; ent_sec.capMat.set(m, mm); }
+    let c = mm[tier];
+    if (!c) {
+      c = m.clone();
+      if (c.color) c.color.multiplyScalar(0.8);
+      c.side = DoubleSide;
+      // CAP_TIER_502; CAP_ANY_502: ובתוך הדרגה - קפיצה קטנה לכל חומר (0-3), כדי ששני גופים חופפים מחומרים שונים לא יילחמו זה בזה
+      c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -1 - 4 * tier - mm.k;
+      c.userData = Object.assign({}, c.userData, { __secCap: true });
+      mm[tier] = c;
     }
     return c;
   }
-  var ent_capInv = new Matrix4();
   // (the scan of 10.12.2026, 1-3: the state is kept beside the mesh, in ent_sec.capOf - nothing written on its userData, which the
   // batches (BATCH_R15) compare and clone() copies through JSON; a part drawn in a batch (its layer moved away) gets no lid; the lids are
   // built for ent_sec.capKey, which follows the plane a fifth of a second after it stops - while it moves they are hidden)
-  function ent_sectionCap(o) {
-    const key = ent_sec.capKey, st = ent_sec.capOf.get(o);
-    if (st && st.k === key && st.m === o.material) return;   // (a material swapped - the walls' fade - is looked at again)
-    if (st && st.cap) { o.remove(st.cap); st.cap.geometry.dispose(); }
-    ent_sec.capOf.set(o, { k: key, m: o.material, cap: null });
-    if (!key || o.isInstancedMesh || o.layers.mask !== 1 || (o.userData && (o.userData.__secCap || o.userData.noCap)) || Array.isArray(o.material)) return;
-    const g = o.geometry, m = o.material, P = ent_sec.plane;
-    // (the boxes in the mesh's own coordinates: a BoxGeometry's one, or the merged boxes of the First Temple's walls - hei_boxMesh,
-    // userData.boxes = [[x0, x1, y0, y1, z0, z1], ...])
-    const UB = o.userData.boxes;
-    if (!g || !m || !(g.type === "BoxGeometry" || (Array.isArray(UB) && UB.length))) return;
-    if (m.clippingPlanes && m.clippingPlanes.some((q) => q !== P)) return;
-    const cm = ent_capMat(m);
-    if (!cm) return;
-    let L;
-    if (g.type === "BoxGeometry") { if (!g.boundingBox) g.computeBoundingBox(); const q = g.boundingBox; L = [[q.min.x, q.max.x, q.min.y, q.max.y, q.min.z, q.max.z]]; }
-    else L = UB;
-    o.updateWorldMatrix(true, false);
-    const lp = P.clone().applyMatrix4(ent_capInv.copy(o.matrixWorld).invert()), n = lp.normal;
+  // CAP_ANY_502 (יוני, 10.12.2026 21:50-21:52: ״רואים את כל הבית פתאום מכוסה... רצפת הבית מיושרת או משופעת... צריך לבדוק״; ״כל מקום
+  // שיש חתך ויש כותל, הכותל צריך להיות סגור״): עד כאן נסגרה רק קופסה פשוטה שהמישור ניצב לה. עתה:
+  // (1) כל גוף סגור אחר (כותל משוך עם פתחים, טריז הרצפה המשופעת, עמוד, קופסה נטויה): צורת החתך שלו מחושבת מן המשולשים - הקטעים שהמישור
+  //     חותך בהם, מחוברים ללולאות; לולאה שבתוך לולאה היא חור (פתח שבכותל נשאר פתוח). גוף שאינו סגור (לולאה שאינה נסגרת) - בלי מכסה;
+  // (2) חלק קטן שמצויר באיחוד (BATCH_R15): המכסה שלו נתלה על מש האיחוד, במקום החלק, ולא עליו (כדי שהאיחוד לא יתבטל);
+  // (3) גוף שזז או שהשתנה (דלת בהדגמה, הרצפה המשופעת) - המכסה שלו נבנה מחדש;
+  // (4) מש של העתקים (עמודים, קורות) - כל העתק לחוד
+  var ent_capPn = new Vector3();
+  function ent_capSig(o) { const e = o.matrixWorld.elements; return e[0] + e[1] * 3 + e[2] * 5 + e[4] * 7 + e[5] * 11 + e[6] * 13 + e[8] * 17 + e[9] * 19 + e[10] * 23 + e[12] * 29 + e[13] * 31 + e[14] * 37 + (o.isInstancedMesh ? o.instanceMatrix.version * 41 + o.count * 43 : 0); }
+  // צורת החתך של גוף סגור במישור lp (במערכת של הגוף): { tris - משולשים בשני ממדים, על בסיס המישור; area; u, w - הבסיס }, או null
+  function ent_capSection(g, lp) {
+    const PA = g.attributes && g.attributes.position;
+    if (!PA || PA.itemSize !== 3 || (g.morphAttributes && Object.keys(g.morphAttributes).some((q) => g.morphAttributes[q].length))) return null;
+    const I = g.index, nV = PA.count, nT = Math.floor((I ? I.count : nV) / 3);
+    if (!nT || nT > 60000) return null;
+    const n = lp.normal, c = lp.constant, d = new Float64Array(nV);
+    let dmin = Infinity, dmax = -Infinity;
+    for (let v = 0; v < nV; v++) { let q = n.x * PA.getX(v) + n.y * PA.getY(v) + n.z * PA.getZ(v) + c; if (dmin > q) dmin = q; if (dmax < q) dmax = q; if (Math.abs(q) < 1e-7) q = 1e-7; d[v] = q; }
+    if (dmax < 1e-3 || dmin > -1e-3) return null;   // המישור אינו עובר בו
+    // בסיס המישור
+    const u = Math.abs(n.x) < 0.9 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0);
+    u.sub(n.clone().multiplyScalar(u.dot(n))).normalize();
+    const w = new Vector3().crossVectors(n, u);
+    // הנקודה שבה צלע חוצה את המישור: מחושבת תמיד מאותו הקצה (הנמוך ב־x, y, z), כדי ששני המשולשים של צלע אחת ייתנו נקודה אחת בדיוק
+    const xp = (a, b) => {
+      const ax = PA.getX(a), ay = PA.getY(a), az = PA.getZ(a), bx = PA.getX(b), by = PA.getY(b), bz = PA.getZ(b);
+      if (ax > bx || (ax === bx && (ay > by || (ay === by && az > bz)))) return xp(b, a);
+      const t = d[a] / (d[a] - d[b]), X = ax + (bx - ax) * t, Y = ay + (by - ay) * t, Z = az + (bz - az) * t;
+      return [X * u.x + Y * u.y + Z * u.z, X * w.x + Y * w.y + Z * w.z];
+    };
+    const pts = [], keyOf = new Map(), adj = [];
+    const vid = (p) => { const k = p[0].toFixed(5) + "," + p[1].toFixed(5); let i = keyOf.get(k); if (i === undefined) { i = pts.length; keyOf.set(k, i); pts.push(p); adj.push([]); } return i; };
+    const segs = [];
+    for (let t = 0; t < nT; t++) {
+      const A = I ? I.getX(3 * t) : 3 * t, B = I ? I.getX(3 * t + 1) : 3 * t + 1, C = I ? I.getX(3 * t + 2) : 3 * t + 2;
+      const sa = d[A] > 0, sb = d[B] > 0, sc = d[C] > 0;
+      if (sa === sb && sb === sc) continue;
+      let L0, L1, L2;
+      if (sa !== sb && sa !== sc) { L0 = A; L1 = B; L2 = C; } else if (sb !== sa && sb !== sc) { L0 = B; L1 = C; L2 = A; } else { L0 = C; L1 = A; L2 = B; }
+      const i0 = vid(xp(L0, L1)), i1 = vid(xp(L0, L2));
+      if (i0 === i1) continue;
+      const si = segs.length; segs.push([i0, i1]); adj[i0].push(si); adj[i1].push(si);
+      if (segs.length > 200000) return null;
+    }
+    if (!segs.length) return null;
+    // הלולאות
+    const used = new Uint8Array(segs.length), loops = [];
+    for (let s0 = 0; s0 < segs.length; s0++) {
+      if (used[s0]) continue;
+      used[s0] = 1;
+      const start = segs[s0][0], loop = [start];
+      let cur = segs[s0][1], guard = 0;
+      while (cur !== start) {
+        loop.push(cur);
+        let nx = -1;
+        for (const si of adj[cur]) if (!used[si]) { nx = si; break; }
+        if (nx < 0 || ++guard > 200000) return null;   // לא נסגרה - משטח פתוח: בלי מכסה
+        used[nx] = 1;
+        cur = segs[nx][0] === cur ? segs[nx][1] : segs[nx][0];
+      }
+      if (loop.length >= 3) loops.push(loop.map((i) => new Vector2(pts[i][0], pts[i][1])));
+    }
+    if (!loops.length) return null;
+    const area2 = (L) => { let a = 0; for (let i = 0, j = L.length - 1; i < L.length; j = i++) a += (L[j].x - L[i].x) * (L[j].y + L[i].y); return a / 2; };
+    const inside = (p, L) => { let r = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[i], b = L[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) r = !r; } return r; };
+    const info = loops.map((L) => ({ L, A: Math.abs(area2(L)), depth: 0, holes: [], par: -1 })).filter((q) => q.A > 1e-6);
+    info.sort((p, q) => q.A - p.A);
+    for (let i = 0; i < info.length; i++) {
+      const p = info[i].L[0].clone().lerp(info[i].L[1], 0.5);
+      for (let j = 0; j < i; j++) if (inside(p, info[j].L)) { info[i].depth++; info[i].par = j; }   // (האחרונה שנמצאה - הקטנה שסביבה)
+    }
+    const tris = [];
+    let area = 0;
+    for (let i = 0; i < info.length; i++) if (info[i].depth % 2 === 0) {
+      const holes = info.filter((q) => q.depth === info[i].depth + 1 && q.par === i).map((q) => q.L);
+      let faces;
+      try { faces = ShapeUtils.triangulateShape(info[i].L.slice(), holes.map((h) => h.slice())); } catch (_) { faces = null; }
+      if (!faces || !faces.length) continue;
+      const all = info[i].L.concat(...holes);
+      // כל משולש בכיוון השעון בבסיס (u, w) - פניו אל ‎-n, אל העין שבצד החתוך (חומר דו־צדדי מהפך את הנורמל של פאה אחורית, והמכסה נראה כהה)
+      for (const f of faces) {
+        const A = all[f[0]], B = all[f[1]], C = all[f[2]], cr = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+        if (cr > 0) tris.push(A.x, A.y, C.x, C.y, B.x, B.y); else tris.push(A.x, A.y, B.x, B.y, C.x, C.y);
+      }
+      area += info[i].A - holes.reduce((sum, h) => sum + Math.abs(area2(h)), 0);
+    }
+    if (!tris.length) return null;
+    return { tris, area, u, w };
+  }
+  // the section of one body (in its own coordinates; M - its matrix in the world): { pos, nor, uv - not indexed; area - in the world } or null
+  // (UB: the merged boxes of the First Temple's walls - hei_boxMesh, userData.boxes = [[x0, x1, y0, y1, z0, z1], ...])
+  var ent_capM3 = new Matrix3(), ent_capInvB = new Matrix4();
+  function ent_capBody(g, UB, M) {
+    const P = ent_sec.plane;
+    const lp = P.clone().applyMatrix4(ent_capInvB.copy(M).invert()), n = lp.normal;
+    // מהר: התיבה של הגוף כולה בצד אחד של המישור - אין מה לסגור; וגוף ענק (קרקע, שמים) - לא
+    if (!g.boundingBox) g.computeBoundingBox();
+    const q = g.boundingBox;
+    if (q.isEmpty()) return null;
+    let lo = Infinity, hi = -Infinity;
+    for (const X of [q.min.x, q.max.x]) for (const Y of [q.min.y, q.max.y]) for (const Z of [q.min.z, q.max.z]) { const dd = n.x * X + n.y * Y + n.z * Z + lp.constant; if (lo > dd) lo = dd; if (hi < dd) hi = dd; }
+    if (hi < 1e-3 || lo > -1e-3) return null;
+    ent_capM3.setFromMatrix4(M);
+    if (q.getSize(ent_capPn).applyMatrix3(ent_capM3).length() > 1500) return null;
+    // CAP_PLAN_502 (יוני, 10.12.2026 22:16: ״לא לכסות את המבט של התאים״): בחתך אופקי (מבט מלמעלה) נסגרים רק גופים עומדים - כתלים,
+    // עמודים. גוף שוכב - רצפה, תקרה, גג, קורה רחבה - אינו נסגר: חתך שעובר בתקרה לא יכסה את התא שמתחתיו
+    if (Math.abs(P.normal.y) > 0.9) {
+      const e = M.elements, sx = q.max.x - q.min.x, sy = q.max.y - q.min.y, sz = q.max.z - q.min.z;
+      const wx = Math.abs(e[0]) * sx + Math.abs(e[4]) * sy + Math.abs(e[8]) * sz, wy = Math.abs(e[1]) * sx + Math.abs(e[5]) * sy + Math.abs(e[9]) * sz, wz = Math.abs(e[2]) * sx + Math.abs(e[6]) * sy + Math.abs(e[10]) * sz;
+      if (wy < Math.min(wx, wz)) return null;
+    }
+    const sc = Math.cbrt(Math.abs(ent_capM3.determinant())) || 1;
     const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)], i = a[0] >= a[1] && a[0] >= a[2] ? 0 : a[1] >= a[2] ? 1 : 2;
-    if (a[i] < 0.999) return;   // only a plane square to the box
+    const isBox = g.type === "BoxGeometry" || (Array.isArray(UB) && UB.length);
+    const pos = [], nor = [], uv = [];
+    if (!isBox || a[i] < 0.999) {   // CAP_ANY_502 (1): כל גוף סגור אחר, או קופסה שהמישור אינו ניצב לה
+      if (Array.isArray(UB) && UB.length) return null;   // (הקופסאות המאוחדות חופפות זו את זו - החתך שלהן היה נקרא כחורים)
+      const S = ent_capSection(g, lp);
+      if (!S) return null;
+      // מאית אמה (בעולם) אל הצד הנשאר
+      ent_capM3.transpose();
+      const kk = ent_capPn.copy(P.normal).applyMatrix3(ent_capM3).length() || 1, eps = 0.01 / kk;
+      const p0 = n.clone().multiplyScalar(-lp.constant + eps), nv = S.tris.length / 2;
+      for (let v = 0; v < nv; v++) {
+        const x = S.tris[2 * v], y = S.tris[2 * v + 1];
+        pos.push(p0.x + S.u.x * x + S.w.x * y, p0.y + S.u.y * x + S.w.y * y, p0.z + S.u.z * x + S.w.z * y);
+        nor.push(-n.x, -n.y, -n.z);
+        uv.push(x / 4, y / 4);
+      }
+      return { pos, nor, uv, area: S.area * sc * sc };
+    }
+    const L = g.type === "BoxGeometry" ? [[q.min.x, q.max.x, q.min.y, q.max.y, q.min.z, q.max.z]] : UB;
     const ni = n.getComponent(i), at = -lp.constant / ni, j = (i + 1) % 3, k = (i + 2) % 3, x = at + Math.sign(ni) * 0.01;
-    const pos = [], nor = [], uv = [], idx = [];
+    // CAP_TIER_502: השטח של המכסה הקטן שבגוף (ביחידות העולם)
+    let area = Infinity;
     for (const B of L) {
       if (!(at > B[2 * i] + 1e-3 && at < B[2 * i + 1] - 1e-3)) continue;
-      const j0 = B[2 * j], j1 = B[2 * j + 1], k0 = B[2 * k], k1 = B[2 * k + 1], v0 = pos.length / 3;
-      for (const [u, w] of [[j0, k0], [j1, k0], [j1, k1], [j0, k1]]) {
+      const j0 = B[2 * j], j1 = B[2 * j + 1], k0 = B[2 * k], k1 = B[2 * k + 1];
+      const C = [[j0, k0], [j1, k0], [j1, k1], [j0, k1]], ord = ni > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];   // (CAP_ANY_502: הפנים אל העין)
+      for (const t of ord) {
         const pq = [0, 0, 0], nq = [0, 0, 0];
-        pq[i] = x; pq[j] = u; pq[k] = w; nq[i] = -Math.sign(ni);
-        pos.push(...pq); nor.push(...nq); uv.push((u - j0) / 4, (w - k0) / 4);
+        pq[i] = x; pq[j] = C[t][0]; pq[k] = C[t][1]; nq[i] = -Math.sign(ni);
+        pos.push(...pq); nor.push(...nq); uv.push((C[t][0] - j0) / 4, (C[t][1] - k0) / 4);
       }
-      idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3);
+      area = Math.min(area, (j1 - j0) * (k1 - k0) * sc * sc);
     }
-    if (!idx.length) return;
+    return pos.length ? { pos, nor, uv, area } : null;
+  }
+  var ent_capMi = new Matrix4(), ent_capMw = new Matrix4(), ent_capNi = new Matrix3(), ent_capV3 = new Vector3();
+  function ent_sectionCap(o) {
+    const key = ent_sec.capKey, st = ent_sec.capOf.get(o);
+    const tr = !!(o.material && !Array.isArray(o.material) && (o.material.transparent || o.material.opacity < 1 || o.material.visible === false));
+    if (st && st.k === key && st.m === o.material && st.tr === tr && st.mask === o.layers.mask && (!key || st.w === ent_capSig(o))) return;   // (חומר שהוחלף - דהיית הכתלים -, חלק שיצא מן האיחוד, גוף שזז: נבדק מחדש)
+    if (st && st.cap) { if (st.cap.parent) st.cap.parent.remove(st.cap); st.cap.geometry.dispose(); }
+    ent_sec.capOf.set(o, { k: key, m: o.material, tr, cap: null, mask: o.layers.mask, w: ent_capSig(o) });   // (tr: חומר שנעשה שקוף - המכסה יורד)
+    if (!key || o.isSkinnedMesh || (o.userData && (o.userData.__secCap || o.userData.noCap || o.userData.tmBatch)) || Array.isArray(o.material)) return;
+    // CAP_ANY_502 (2): היכן תלוי המכסה - על המש עצמו, או (חלק שבאיחוד) על מש האיחוד, במקומו של החלק
+    let host = o;
+    if (o.layers.mask !== 1) {
+      const b = ent_batch && ent_batch.B.partOf ? ent_batch.B.partOf.get(o) : null;
+      if (!b || b.done || !b.mesh.parent) return;
+      host = b.mesh;
+    }
+    const g = o.geometry, m = o.material, P = ent_sec.plane, UB = o.userData.boxes;
+    if (!g || !m) return;
+    if (m.clippingPlanes && m.clippingPlanes.some((q) => q !== P)) return;
+    if ((ent_sec.sides.has(m) ? ent_sec.sides.get(m) : m.side) === BackSide || !ent_capMat(m, 0)) return;   // (כיפה או שמים, מבפנים; הצד המקורי - החתך הופך הכל לדו־צדדי)
+    o.updateWorldMatrix(true, false);
+    let R = null;
+    if (!o.isInstancedMesh) R = ent_capBody(g, UB, o.matrixWorld);
+    else {
+      // CAP_ANY_502 (4): מש של העתקים (עמודים, קורות, אבנים) - כל העתק לחוד, והכל במכסה אחד שתלוי על המש
+      const N = o.count;
+      if (!(N > 0 && N <= 6000)) return;
+      if (!o.boundingSphere) o.computeBoundingSphere();
+      if (o.boundingSphere) { ent_capV3.copy(o.boundingSphere.center).applyMatrix4(o.matrixWorld); if (Math.abs(P.distanceToPoint(ent_capV3)) > o.boundingSphere.radius * 1.8 + 1) return; }
+      const pos = [], nor = [], uv = [];
+      let area = Infinity;
+      for (let t = 0; t < N; t++) {
+        o.getMatrixAt(t, ent_capMi);
+        ent_capMw.multiplyMatrices(o.matrixWorld, ent_capMi);
+        const B = ent_capBody(g, null, ent_capMw);
+        if (!B) continue;
+        ent_capNi.getNormalMatrix(ent_capMi);
+        for (let v = 0; v < B.pos.length; v += 3) {
+          ent_capV3.set(B.pos[v], B.pos[v + 1], B.pos[v + 2]).applyMatrix4(ent_capMi); pos.push(ent_capV3.x, ent_capV3.y, ent_capV3.z);
+          ent_capV3.set(B.nor[v], B.nor[v + 1], B.nor[v + 2]).applyMatrix3(ent_capNi).normalize(); nor.push(ent_capV3.x, ent_capV3.y, ent_capV3.z);
+        }
+        uv.push(...B.uv);
+        area = Math.min(area, B.area);
+        if (pos.length > 600000) break;
+      }
+      if (pos.length) R = { pos, nor, uv, area };
+    }
+    if (!R) return;
     const geo = new BufferGeometry();
-    geo.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
-    geo.setAttribute("normal", new BufferAttribute(new Float32Array(nor), 3));
-    geo.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
-    geo.setIndex(idx);
+    geo.setAttribute("position", new BufferAttribute(new Float32Array(R.pos), 3));
+    geo.setAttribute("normal", new BufferAttribute(new Float32Array(R.nor), 3));
+    geo.setAttribute("uv", new BufferAttribute(new Float32Array(R.uv), 2));
+    // CAP_TIER_502: 30 אמה רבועה ומעלה - דרגה 0; 8 - 1; 2 - 2; פחות - 3
+    ent_capHang(o, host, geo, ent_capMat(m, R.area >= 30 ? 0 : R.area >= 8 ? 1 : R.area >= 2 ? 2 : 3));
+  }
+  function ent_capHang(o, host, geo, cm) {
+    if (!cm) { geo.dispose(); return; }
     const cap = new Mesh(geo, cm);
     cap.userData.noPick = true; cap.userData.__secCap = true; cap.userData.noCap = true;
     cap.castShadow = false; cap.receiveShadow = true;
+    cap.raycast = () => {};   // (העכבר, המדידה וקרני העין אינם פוגעים בו)
     cap.clone = () => { const e = new Object3D(); e.visible = false; return e; };   // (a copy of the box - the ark's demo clones its parts - does not take the lid)
-    o.add(cap);
+    if (host !== o) { o.updateMatrix(); cap.matrixAutoUpdate = false; cap.matrix.copy(o.matrix); }   // CAP_ANY_502 (2): במקום החלק, על מש האיחוד
+    host.add(cap);
     ent_sec.capOf.get(o).cap = cap;
     ent_sec.caps.add(o);
   }
   function ent_sectionCapsOff() {
-    for (const o of ent_sec.caps) { const st = ent_sec.capOf.get(o); if (st && st.cap) { o.remove(st.cap); st.cap.geometry.dispose(); } ent_sec.capOf.delete(o); }
+    for (const o of ent_sec.caps) { const st = ent_sec.capOf.get(o); if (st && st.cap) { if (st.cap.parent) st.cap.parent.remove(st.cap); st.cap.geometry.dispose(); } ent_sec.capOf.delete(o); }
     ent_sec.caps.clear();
   }
   function ent_sectionCapsHide() { for (const o of ent_sec.caps) { const st = ent_sec.capOf.get(o); if (st && st.cap) st.cap.visible = false; } }
@@ -2189,6 +2361,9 @@
     if (Number.isFinite(v)) ent_sec.v = v;
     const P = ent_sec.plane;
     //@@slot ent_sectionSet
+    // CUT_OFFSET_502 (סריקת Fable, 10.12.2026): המישור עצמו זז במעט (0.0137 אמה אל הצד הנשאר) - פאה שעומדת במספר עגול (מחיצה, קורה,
+    // כותל) כבר לא תעמוד בדיוק על מישור החתך ותהבהב. המספר שבמתג ובתפריט (ctx.shared.section.v) כמות שהוא
+    P.constant += 0.0137;
     if (on !== ent_sec.on) {
       ent_sec.on = on;
       renderer.localClippingEnabled = on || renderer.localClippingEnabled;
@@ -4397,7 +4572,7 @@
   // or geometry, was taken out or marked by some code - its whole batch is undone at once and for good, and the parts are drawn again by
   // themselves. ctx.shared.batch = { stats(), off() } (off - every batch undone).
   var ent_batch = (() => {
-    const B = { batches: [], merged: 0, parts: 0, undone: 0, ran: false, timer: 0 };
+    const B = { batches: [], merged: 0, parts: 0, undone: 0, ran: false, timer: 0, partOf: new WeakMap() };   // CAP_ANY_502: partOf - האיחוד של כל חלק (בשביל מכסי החתך)
     const HIDE_LAYER = 31, CELL = 32;
     const sigOf = (g) => { if (g.morphAttributes && Object.keys(g.morphAttributes).some((k) => g.morphAttributes[k].length)) return null; const ks = Object.keys(g.attributes).sort(); if (!ks.includes("position")) return null; return (g.index ? "i" : "n") + ks.map((k) => { const a = g.attributes[k]; if (a.isInterleavedBufferAttribute || a.isGLBufferAttribute) return "X"; return k + a.itemSize + (a.normalized ? "n" : "") + a.array.constructor.name; }).join(","); };
     const snap = (o) => ({ px: o.position.x, py: o.position.y, pz: o.position.z, qx: o.quaternion.x, qy: o.quaternion.y, qz: o.quaternion.z, qw: o.quaternion.w, sx: o.scale.x, sy: o.scale.y, sz: o.scale.z, vis: o.visible, mat: o.material, geo: o.geometry, par: o.parent, ud: Object.keys(o.userData).length, ch: o.children.length, name: o.name });
@@ -4450,6 +4625,7 @@
           // part's copy gets the part's own layers back
           for (const it of b.parts) { it.o.layers.set(HIDE_LAYER); const m0 = it.mask; it.o.clone = function (rec) { const c = Object3D.prototype.clone.call(this, rec); c.layers.mask = m0; return c; }; }
           B.batches.push(b); B.merged += L.length;
+          for (const it of b.parts) B.partOf.set(it.o, b);   // CAP_ANY_502
         } catch (e) { for (const q of geos) try { q.dispose(); } catch (_) {} console.warn("[batch] group:", e && e.message); }
       }
       B.ms = Math.round(performance.now() - t0);

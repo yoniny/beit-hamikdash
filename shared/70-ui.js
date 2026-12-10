@@ -317,6 +317,9 @@
   // the label's text on a 2D canvas: the bracket in a clearly smaller font (28 of 48 px), so that a long label takes less of the view.
   // ui_labelText(c, text, font, fontSmall) measures and returns { w, draw(c, right, y) }, drawn from the right edge, right to left.
   function ui_labelText(c, text, font, fontSmall) {
+    // HALF_BIDI_502 (סריקת Fable, 10.12.2026): מספר עם חצי (״5½״) נצייר בכיוון שמאל־לימין. בלי זה, החצי עבר לשמאל הספרה, ונקרא ״½5״.
+    // סימני LRM מקיפים אותו, ולכן הוא נצייר כמות שהוא. הטקסט עצמו (המפתח של הכרטיס) אינו משתנה.
+    text = String(text == null ? "" : text).replace(/\d+½/g, (m) => "‎" + m + "‎");
     const runs = ui_srcRuns(text);
     let w = 0;
     for (const r of runs) {

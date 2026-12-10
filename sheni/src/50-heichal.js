@@ -824,10 +824,11 @@
           const st = rb ? (Math.abs(z) < 16 && !/^קומה/.test(text) ? HT_RM[hk].h : HT_RM[hk].o) : HT_ST[hk];
           const yy = remapY(y, st);
           const rec = side === "w"
-            ? { text, x: /^קומה/.test(text) ? -88 : -55.5 - Math.abs(z), y: yy, z: -2.4, layers: ["cellsW_" + key, "cellsSectionW", (rb ? "cellsHtR_" : "cellsHt_") + hk] }
+            ? { text, x: /^קומה/.test(text) ? -88 : -55.5 - Math.abs(z), y: yy, z: -1.4, layers: ["cellsW_" + key, "cellsSectionW", (rb ? "cellsHtR_" : "cellsHt_") + hk] }   // SECTION_W_502: החתך במערב ב־z ‎-1.9 (היה ‎-3), התוויות לפניו
             : { text, x: CUT_X + 0.6, y: yy, z, layers: ["cellsN_" + key, "cellsSection", (rb ? "cellsHtR_" : "cellsHt_") + hk] };
           rec.size = title ? 3.4 : small ? 2.3 : rb ? 3 : hot ? 3 : 2.4;   // 1.9.1: the Rambam's five strips, smaller
           if (hot) { rec.box = true; rec.rim = "#e0562f"; rec.onTop = true; }
+          if (title) rec.onTop = true;   // CELLS_TITLE_TOP_502 (סריקת Fable, 10.12.2026): הכותרת נבלעה מאחורי הכותל החתוך - עתה היא מעל הכל
           ctx2.labels.push(rec);
         }
       }

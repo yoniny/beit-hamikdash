@@ -2914,8 +2914,13 @@
         let w = 0;
         // (19:40: ״במבט הזה תוריד את הצבע הצף״ - the plates are gone; the word "תא" on each strip's floor stays)
         void RBC2; void WC; void w;
+        // RBT_SHIFT_502 (סריקת Fable, 10.12.2026: ברצועות הצפון החיצוניות לא נראה ״תא״): מן העין שמעל הבית, הכותל הקרוב של רצועה צרה
+        // הסתיר את מרכזה. לכן האות קטנה מעט, ומוזזת אל הכותל הרחוק - הרחק ממרכז הבית
+        const cx0 = (YW + KE) / 2;
         cells.forEach(([x0, x1, z0, z1, lx, lz, br, alongZ]) => {
-          txt(RBT, "תא", lx, lz, Math.min(2.4, 0.7 * br), alongZ);
+          const h = Math.min(2.4, 0.55 * br), sh = Math.max(0, br / 2 - h / 2 - 0.15);
+          if (alongZ) lx += Math.sign(lx - cx0) * sh; else lz += Math.sign(lz) * sh;
+          txt(RBT, "תא", lx, lz, h, alongZ);
           RBT.children[RBT.children.length - 1].position.y = yF + 0.12;
         });
         ctx.labels.push({ text: "לשיטת הרמב״ם — כל רצועה שבין שני כתלים היא תא אחד, לאורך כל הצד (כאן: הקומה העליונה)", x: (YW + KE) / 2, y: YRT + 3, z: -44, size: 3, layer: "yatziaRbTop", onTop: true, box: "rgba(60,30,10,.9)" });
@@ -2926,7 +2931,7 @@
       ctx.shared.yatziaPillFly = (v) => {
         if (!v || !rbTopOn()) return;
         const fly = ctx.ui && typeof ctx.ui.fly === "function" ? ctx.ui.fly : typeof ctx.flyTo === "function" ? ctx.flyTo : null;
-        if (fly) fly([(YW + KE) / 2, 150, 3], [(YW + KE) / 2, SY[2], 0]);   // (almost straight down - from aside the thin walls hide the far strips)
+        if (fly) fly([(YW + KE) / 2, 190, 3], [(YW + KE) / 2, SY[2], 0]);   // RBT_SHIFT_502: גבוה יותר (מ־150), שהכתלים יסתירו פחות   // (almost straight down - from aside the thin walls hide the far strips)
       };
       const sync = () => { const YR = ctx.shared.yatziaReading, rb = !!(YR && YR.mode === "rambam"); CTG.rashi.visible = on && !rb; CTG.rambam.visible = on && rb; RBT.visible = !on && rbTopOn(); clear(on || rbTopOn()); if (ctx.requestRender) ctx.requestRender(); };
       const YR = ctx.shared.yatziaReading;
