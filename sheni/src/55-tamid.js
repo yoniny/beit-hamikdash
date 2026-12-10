@@ -4594,7 +4594,7 @@
       };
       stg("shlT", "שלמים — התנופה", 22, [[0.2, KC.im], [4.0, KC.tnf], [10.0, KC.how]]);
       SC.shlT = (a) => {
-        const [lx, lz] = SS(), O = A(77.6, -3.0), Kp = A(76.5, -3.0), Y = F + 2.2;   // (the hands before the chest - the figures are some 3.4 amot tall)
+        const [lx, lz] = SS(), O = A(77.6, -3.0), Kp = A(76.5, -3.0), Y = F + 1.85;   // (the hands before the chest - the figures are some 3.4 amot tall)
         a.lamb(lx, lz, 0, 0, "bound");
         a.lambGone(1.2);
         a.walk("own", [a.from("own", [lx + 1.5, lz - 0.2]), A(44.4, 13.4), A(73.6, 13.4), A(74.6, -2.6), O], 0.2, 5.6, { yaw: -HP });
@@ -4624,7 +4624,32 @@
         a.hold("own", "tnf", "R", 0.2); a.pose("own", "carry", 0.2);
         a.tag("own", "הבעלים — הבשר נאכל בכל העיר", 10.6, 15);
       };
-      const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlT", "shlE"] };
+      // ---- the beast's chatat, whole (38: "הסמיכה והשחיטה לפני הדם, והאימורים והאכילה אחריו"): the leaning, the slaughter in the north
+      // and the receiving here (a ewe - "כל חטאת יחיד נקבה", the Rambam, Maaseh HaKorbanot 1:15; the lamb kit's form, a model choice); the
+      // blood on the four horns - the chatat's own demonstration (57-chatat.js, its beast's part); then the fats on the fire, and the
+      // priests eating at their table in the court (57-add208.js, AZARA_SEAT_B2). Zevachim 5:3 (80:29)
+      stg("chtS", "חטאת — סמיכה ושחיטה", 22, [[0.2, "״שחיטתן בצפון, וקבול דמן בכלי שרת בצפון״ (זבחים ה, ג)"], [3.2, KC.smk], [8.4, KC.tkf], [9.8, KC.zar], [14.2, "הכהן עם המזרק — אל הכבש"]]);
+      SC.chtS = (a) => {
+        const [lx, lz] = LAMB_AT();
+        leanSlay(a, lx, lz, [lx + 5.5, lz + 4.5], [lx - 4.0, lz + 4.0]);
+        a.walk("s2", [a.from("s2", [lx - 1, lz + 1]), [38.4, -10], [38.4, 26], A(44.5, 20), A(44.5, 46.5), A(55.5, 45.0)], 14.0, 21.6, { hold: true, yaw: Math.PI });
+        a.tag("s2", "כהן — המזרק בידו", 14.0, 21.6);
+      };
+      stg("chtE", "חטאת — האימורים והאכילה", 22, [[0.2, "האימורים — על האש שעל המזבח"], [12.4, "״ונאכלין לפנים מן הקלעים לזכרי כהנה בכל מאכל ליום ולילה עד חצות״ (זבחים ה, ג)"]]);
+      SC.chtE = (a) => {
+        a.at("s2", ...A(41.4, 14.6), Math.PI, 0);
+        a.hold("s2", "eim", "R", 0.6);
+        a.walk("s2", [A(41.4, 14.6), A(44.5, 20), A(44.5, 46.5), A(60.2, 46.0), A(60.0, 26), A(59.8, 12.2), UPTOP], 0.8, 9.6, { carry: true, yaw: Math.PI });
+        a.pose("s2", "throw", 9.8, 10.6);
+        a.fly("eim", FIRE(), 10.0, 10.7, 1.2);
+        a.gone("eim", 10.9);
+        a.fx("hiss", 10.8);
+      };
+      CAMK.chtS = () => CAMK.olahS().concat([[15.2, [30, F + 10, -24], [38.4, F + 1, -14]], [17.4, [28, F + 15, 8], [38.4, F + 1, 20]], [19.8, V3(30, F + 15, 52), V3(44.5, F + 1, 42)], [22, V3(70, F + 12, 50), V3(55.5, F + 1, 44)]]);
+      CAMK.chtE = () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [4, V3(36, F + 8, 50), V3(48, F + 1, 40)]].concat([[8.4, V3(70, TOP + 7, 24), V3(59, TOP + 1, 8)], [11.0, V3(68, TOP + 6, 18), V3(60.5, TOP + 1, 3)],
+        [12.4, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]], [22, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]]]);
+      VIEW.chtS = VIEW.olahS; VIEW.chtE = () => [V3(33, F + 5, 22), V3(41, F + 0.5, 14)];
+      const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlT", "shlE"], cht: ["chtS"], chtE: ["chtE"] };
       for (const k in ORD) DATA.orders["korban_" + k] = ORD[k];
       // the moving eye of each stage (its keys: [second, eye, target]) - by the deed, near (the follow eye lost him on the long walks)
       const thr = () => [[5.0, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)], [7.4, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)],
@@ -4661,7 +4686,10 @@
         document.body.appendChild(d);
         return (KB.cap = d);
       };
-      const stopK = () => {
+      const seatF = () => (SH.features || {}).azaraSeating;
+      const stopK = (keepChain) => {
+        if (!keepChain) KB.chain = null;
+        if (KB.seat) { KB.seat = false; const F2 = seatF(); if (F2 && fnc(F2.off)) try { F2.off(); } catch (_) {} }
         if (!KB.run) return;
         KB.run = null; KB.pausedAt = null;
         if (TM.active && TM.solo) { TM.active = false; leaveWorld(); }
@@ -4680,16 +4708,31 @@
         play("korban_" + k, 0, 0);
       };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
+        if (KB.chain) {
+          const C2 = SH.chatatDemo, ent = (SH.demoStops || []).find((q) => q.id === "chatatDemo"), Wk = SH.walk;
+          const T2 = C2 && C2.T, now2 = Wk && fnc(Wk.now) ? Wk.now() : 0, on = !!(ent && ent.running());
+          if (on && T2 && now2 >= T2.bird0 - 0.3) { try { C2.stop(); } catch (_) {} }
+          if (!on || (T2 && now2 >= T2.bird0 - 0.3)) { const nx = KB.chain; KB.chain = null; if (on || performance.now() - KB.chainT > 1500) startK(nx); }
+          return;
+        }
         if (!KB.run) return;
         const now = KB.pausedAt != null ? KB.pausedAt : performance.now(), sec = (now - KB.t0) / 1000 / slowK(), Dk = total(KB.run), [i, s2] = stageAt(KB.run, Math.min(sec, Dk));
         play("korban_" + KB.run, i, s2);
+        // the chatat: its own demonstration of the blood between the two (its beast's part - until its bird), then the fats and the table
+        if (KB.run === "chtE" && s2 >= 12.2 && !KB.seat) { const F2 = seatF(); if (F2 && fnc(F2.on)) { try { F2.on(); KB.seat = true; } catch (_) {} } }
+        if (KB.run === "cht" && sec >= Dk) {
+          const C2 = SH.chatatDemo;
+          stopK(true);
+          if (C2 && fnc(C2.start) && C2.start()) { KB.chain = "chtE"; KB.chainT = performance.now(); }
+          return;
+        }
         const caps = DATA.stages[ORD[KB.run][i]].caps || [];
         let c = caps.length ? caps[0][1] : "";
         for (const q of caps) if (q[0] <= s2) c = q[1];
         if (c !== KB.last) { KB.last = c; capK().textContent = c; }
         if (sec > Dk + 4) stopK();
       });
-      (SH.demoStops || (SH.demoStops = [])).push({ id: "korban-demo", running: () => !!KB.run, stop: stopK,
+      (SH.demoStops || (SH.demoStops = [])).push({ id: "korban-demo", running: () => !!KB.run || !!KB.chain, stop: () => stopK(),
         pause: () => { if (KB.run && KB.pausedAt == null) KB.pausedAt = performance.now(); },
         resume: () => { if (KB.pausedAt == null) return; KB.t0 += performance.now() - KB.pausedAt; KB.pausedAt = null; },
         paused: () => KB.pausedAt != null,
@@ -4698,6 +4741,7 @@
         seek(t) { if (KB.run === k) KB.t0 = (KB.pausedAt != null ? KB.pausedAt : performance.now()) - t * 1000 * slowK(); } });
       SH.olahDemo = api("olah");
       SH.shelamimDemo = api("shl");
+      SH.chatatFullDemo = api("cht");
     }
     // KIDD_SOLO_441 (the user 25.11.2026: "קידוש כהדגמה - צור הדגמה חדשה לגמרי ולא כחלק מעבודת הבוקר (שים לב, שבעבודת הבוקר, לא מוצג בטעות
     // אור יום)"): THE KIDDUSH'S OWN DEMONSTRATION - not a run of the presentation of the morning's service (until now: the presentation started
