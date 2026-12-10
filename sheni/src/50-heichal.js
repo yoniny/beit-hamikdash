@@ -331,7 +331,7 @@
     }
     // "vault" - Rashi (the default); "none" - the Tosafot RID (Yoma 52a): "האולם לא הי' אלא כותל אחד... ובינו ובין ההיכל הי' אויר מגולה ולא
     // הי' שם תקרה ולא כיפה" - the ceiling, the building over it and the cap are not there (as when the ulam's roof is opened)
-    ctx2.shared.ulamCeiling = { mode: "vault", set(m) { this.mode = m === "none" ? "none" : "vault"; for (const v of ulamVaults) v.visible = this.mode === "vault"; if (ctx2.shared.__ulamRoofApply) ctx2.shared.__ulamRoofApply(); return this.mode; } };
+    ctx2.shared.ulamCeiling = { mode: "vault", set(m) { this.mode = m === "none" ? "none" : "vault"; for (const v of ulamVaults) v.visible = this.mode === "vault"; if (ctx2.shared.__ulamRoofApply) ctx2.shared.__ulamRoofApply(); if (ctx2.shared.__chainsApply) ctx2.shared.__chainsApply(); return this.mode; } };   // CHAINS_RID_502
     {
       const MB = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
       let on = false;
@@ -342,7 +342,7 @@
         title: "מסיר את תקרת האולם ואת הבניין שמעליה, כדי לראות מלמעלה את פנים האולם. כלי צפייה בלבד; נסגר מעצמו.",
         anchor: () => null,
         get: () => on,
-        set: (v) => { on = !!v; for (const m of ctx2.ulamOpenCut) m.visible = !(on || front || ctx2.shared.ulamCeiling.mode === "none"); if (ctx2.shared.__ulamTopMarks) ctx2.shared.__ulamTopMarks(on); },   // ULAMVIEW_211: the frames of the reading on the top
+        set: (v) => { on = !!v; for (const m of ctx2.ulamOpenCut) m.visible = !(on || ctx2.shared.ulamCeiling.mode === "none"); if (ctx2.shared.__ulamTopMarks) ctx2.shared.__ulamTopMarks(on); },   // CHAINS_CEIL_502   // ULAMVIEW_211: the frames of the reading on the top
         under: () => !!(ctx2.shared.camUnder && ctx2.shared.camUnder(ctx2.ulamOpenCut)),   // 1.9.2
         near: () => !!(ctx2.shared.camNear && ctx2.shared.camNear(ctx2.ulamOpenCut, 30))   // ROOF_BACK_486: back only when the eye has gone
       });
@@ -351,20 +351,21 @@
       // over its doorway, seen from the east; it takes away the front with its dress and the ceiling, and the eye stands before the ulam,
       // in its middle (70-ui.js REVEAL "hei-ulam-front"). A viewing tool only.
       let front = false;
-      ctx2.shared.__ulamRoofApply = () => { for (const m of ctx2.ulamOpenCut) m.visible = !(on || front || ctx2.shared.ulamCeiling.mode === "none"); };   // 1.9.3
+      // CHAINS_CEIL_502 (יוני, 10.12.2026 20:12: ״כשמסירים את קיר האולם, רואים שהשרשרות לא מחוברות לתקרה״): "פתח את האולם" takes away the
+      // front only - the ceiling stays, and the chains hang from it (״קבועות בתקרת האולם״); until now the ceiling went with the front
+      ctx2.shared.__ulamRoofApply = () => { for (const m of ctx2.ulamOpenCut) m.visible = !(on || ctx2.shared.ulamCeiling.mode === "none"); };   // 1.9.3
       const A_TOP = [15, 116.8, 0], A_FRONT = [18.3, 66.5, 0], A_OPEN = [18.3, 57.5, 0];   // reused: no allocation per frame
       ctx2.shared.__ulamFrontCut = ulamFrontCut;   // (for the checks)
       MB.push({
         id: "hei-ulam-front", label: "פתח את האולם", labelOn: "סגור את האולם", removal: true, maxDist: 150,   // 1.9.3: 150 (it showed from Nikanor's gate, 179 away)
-        title: "מסיר את חזית האולם ואת תקרתו, ומעמיד את המבט מול האולם, באמצעו: גפן הזהב, שני השולחנות, השרשרות, קורות הארז ופתח ההיכל. כלי צפייה בלבד — לאולם לא היו דלתות (מידות ב, ג).",
+        title: "מסיר את חזית האולם (התקרה נשארת, והשרשרות תלויות בה), ומעמיד את המבט מול האולם, באמצעו: גפן הזהב, שני השולחנות, השרשרות, קורות הארז ופתח ההיכל. כלי צפייה בלבד — לאולם לא היו דלתות (מידות ב, ג).",
         // over the front's top from above (the place's view), else on its face over the doorway from the east; with the front taken away,
         // a little lower (where the doorway's head was), so that "סגור את האולם" stands in the centred view and not over its top edge
         anchor: () => { const c = ctx2.camera; if (!c) return null; if (c.position.y > 100) return A_TOP; return c.position.x > 17 ? (front ? A_OPEN : A_FRONT) : null; },
         get: () => front,
         set: (v) => {
           front = !!v;
-          for (const m of ulamFrontCut) m.visible = !front;
-          for (const m of ctx2.ulamOpenCut) m.visible = !(on || front || ctx2.shared.ulamCeiling.mode === "none");
+          for (const m of ulamFrontCut) m.visible = !front;   // CHAINS_CEIL_502: the ceiling stays
         },
         under: () => !!(ctx2.shared.camUnder && ctx2.shared.camUnder(ctx2.ulamOpenCut))
       });
@@ -4337,7 +4338,17 @@
       const linkG = new TorusGeometry(0.15, 0.035, 6, 14); linkG.scale(1, 1.55, 1);
       const mats = [];
       for (const z of [-25, -21, 21, 25]) for (let k = 0; k < n; k++) mats.push(m4(7, TOP - (k + 0.5) * LINK, z, 0, k % 2 ? Math.PI / 2 : 0, 0));
-      instMesh(g, linkG, M2.gold, mats, false);
+      const chV = instMesh(g, linkG, M2.gold, mats, false);
+      // CHAINS_RID_502 (יוני, 10.12.2026 20:17, 319.3: ״א״): in the Tosafot RID's ulam (no ceiling - ulamCeiling "none") the chains hang from the
+      // ceiling of the ulam's doorway - Tosafot RID, Yoma 52a: ״ומאי דתנן התם ושרשראות של זהב היו קבועות בתקרת האולם... נ״ל על תקרת הפתח של
+      // אולם הוא אומר״: from the doorway's head (F + 40, Middot 3:7 ״גבהו ארבעים אמה״) in the front wall's thickness (x 12.5..17.5) down to a
+      // man's height. Their number and places across the doorway - model choices
+      const TOPR = F + 40, nR = Math.round((TOPR - BOT) / LINK), matsR = [];
+      for (const z of [-8, -5, 5, 8]) for (let k = 0; k < nR; k++) matsR.push(m4(15, TOPR - (k + 0.5) * LINK, z, 0, k % 2 ? Math.PI / 2 : 0, 0));
+      const chR = instMesh(g, linkG, M2.gold, matsR, false);
+      const apply = () => { const rid = !!(ctx2.shared.ulamCeiling && ctx2.shared.ulamCeiling.mode === "none"); if (chV) chV.visible = !rid; if (chR) chR.visible = rid; };
+      ctx2.shared.__chainsApply = apply;
+      apply();
     }
     // 1.3.0: the menorah, the table and the golden altar are built by 45-vessels.js (the First Temple plugin's models, one of each)
     // 1.9.3: the parochot stand on the sloping floor (shorter by its rise there), and THE INNER PAROCHET'S HEAD IS BENT a little toward
