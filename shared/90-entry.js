@@ -1058,7 +1058,7 @@
       const sy = Math.min(0.7, Math.max(-0.15, (q.y - p.y) / L));
       ray.set(o.set(p.x, p.y - 0.35, p.z), u.set(dx, sy, dz).normalize()); ray.near = 0; ray.far = (ent_pw.ahead + 0.7) * Math.hypot(1, sy); ray.camera = camera;
       let h = null; try { h = ent_intersect.first(ray, ent_solids("floor")); } catch (_) {}
-      ent_pw.wallD = h ? h.distance : Infinity;
+      ent_pw.wallD = h ? h.distance : Infinity; ent_pw.wallObj = h ? h.object : null;
     }
     const ah = Math.min(ent_pw.ahead, ent_pw.wallD - 0.7);
     if (ah < 1.2) { g.visible = false; ent_pw.last = null; return; }
@@ -2719,7 +2719,7 @@
   ctx.shared.batch = { stats: () => ent_batch.stats(), off: () => ent_batch.off(), list: () => ent_batch.B.batches.map((b) => b.mesh), undoAt: (i) => ent_batch.undo(ent_batch.B.batches[i]) };   // BATCH_R15 (list, undoAt - for the tests)
   if (ctx.shared.walkMode) ctx.shared.walkMode.nudge = ent_walkNudge;   // WALK_FLOOR_A2 (4): 70-ui.js zoomBy, in walk mode
   if (ctx.shared.walkMode) ctx.shared.walkMode.turnPulse = ent_walkTurnPulse;   // TURN_DIR_NZR: 70-ui.js orbitBy, in walk mode
-  ctx.shared.demoWalker = { set: ent_pwSet, get on() { return ent_pw.on; } };   // PILGRIM_FIG_488: the pilgrim's walk (both houses)
+  ctx.shared.demoWalker = { set: ent_pwSet, get on() { return ent_pw.on; }, dbg: () => ent_pw };   // PILGRIM_FIG_488: the pilgrim's walk (both houses)
   // ZOOM_EASE_NZR: 70-ui.js zoomHold (the + / − buttons and keys) and zoomBy; held - for the tests
   ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470

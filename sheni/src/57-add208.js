@@ -3512,7 +3512,7 @@
         if (SH.viewLimits) SH.viewLimits.include([0, RPw.yf - 2, RPw.zf + 12]);
         PW.camLow0 = SH.camLow; SH.camLow = RPw.yf - 3;
         PW.run = true;
-        if (SH.demoWalker) SH.demoWalker.set(true, { ahead: 3.8 });   // PILGRIM_FIG_488
+        if (SH.demoWalker) SH.demoWalker.set(true, { ahead: 6.0 });   // PILGRIM_FIG_488; WALKER_SEEN_502 (יוני, 10.12.2026, בית ראשון: ״שם לא מוצג הולך כלל״): 6 לפני העין (3.8 עד כאן) - בשדה הראייה (48 מעלות) ראשו היה בשולי התמונה התחתונים, ובבית ראשון מתחתם
         Wk.run(KEYS, CAPS, finish);
         return true;
       };

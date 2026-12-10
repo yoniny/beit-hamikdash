@@ -183,7 +183,11 @@
     // the near level, black, hidden by night or on a festival: the reasons in ctx.shared.tefOff, the High Priest's Yom Kippur and the
     // night of the water-drawing (tefOK). The Levite's cap is set back for it (kippahBack).
     const mTefP = new MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.92, envMapIntensity: 0.15 });   // TEF_MATTE_A2: black and matte (as priest-kit.js)
-    const tefG = (HY) => tm_tefRosh({ HR, headR, TY: 0.1, TB: 0.04, ends: false, low: true }).translate(0, HY, 0);   // TEF_ROSH_A2: shared/frag/strap.js - the strap from behind the box
+    // TEF_ENDS_CROWD_502 (יוני, 10.12.2026, תמונת כהן מאחור: ״אין רוצעות לתפילין, תבדוק שזו לא תקלה כללית״): the crowds' head tefillin had
+    // no hanging ends (ends: false) - and so every figure of this kit: the crowds' priests and Levites, and the walker in his robe (90-entry.js
+    // WALKER_KOHEN_501, the mesibah's and the lulim's walks). Now the two ends as the priests' (priest-kit.js tefOn), behind the neck, over
+    // the shoulders and down before him; in the near level only, as the box
+    const tefG = (HY) => tm_tefRosh({ HR, headR, TY: 0.1, TB: 0.04, ends: true, low: true }).translate(0, HY, 0);   // TEF_ROSH_A2: shared/frag/strap.js - the strap from behind the box
     const tefOK = () => { const S = ctx.shared || {}; return !(S.tefOff && S.tefOff.size) && !(S.ykEntry && S.ykEntry.on) && !(S.simchaShoeva && S.simchaShoeva.on); };
     // AVNET_305 (the user, 19.11.2026 23:36: "יש בעיה עם האבנט של הכהנים בשמחת בית השואבה הוא לא מה שיצרנו כבר"): the avnet of the
     // lottery's priest (55-payis.js AVNET_211) - one band at the elbows' height ("כנגד אצילי ידיו", Klei HaMikdash 10:1), three turns
