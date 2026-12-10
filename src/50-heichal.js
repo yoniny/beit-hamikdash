@@ -997,10 +997,15 @@
         ctx.layers.yatziaDimsRb = gR;
         const XL = X0 + 1, NY0 = SY[0] + 2.35;
         const M47 = [["6", "כותל ההיכל", 0, 6], ["6", "התא", 6, 12], ["5", "כותל התא", 12, 17], ["3", "המסבה", 17, 20], ["5", "כותל המסבה", 20, 25]];
-        for (const [n, name, a, b] of M47) {
-          layerLabel(gR, n, XL, NY0, IN + (a + b) / 2, 2.2, { dim: "rbStrip" });
-          layerLabel(gR, name, XL, SY[0] + 0.9, IN + (a + b) / 2, 1.0, { dim: "rbStrip" });
-        }
+        // RB_STRIP_COLOR_502 (יוני, 10.12.2026: ״תוסיף צבע צף״ - 294: ״כן״, כפי שהבנתי): כל רצועה בצבע שקוף משלה, צף על פני החתך (מרצפת
+        // הקומה התחתונה עד גג התאים), ומסגרת תוויותיה באותו צבע - כמו הצבעים הצפים של מידות המזבח בבית שני (MEASURES_211). הצבעים - בחירת מודל
+        const RBC = ["#e0806a", "#6aa8d8", "#8cc26a", "#e6b84c", "#b08ad8"];
+        M47.forEach(([n, name, a, b], i) => {
+          const pm = new Mesh(new PlaneGeometry(b - a - 0.08, YRT - SY[0]), new MeshBasicMaterial({ color: RBC[i], transparent: true, opacity: 0.34, depthWrite: false, side: DoubleSide }));
+          pm.rotation.y = Math.PI / 2; pm.position.set(X0 + 0.12, (SY[0] + YRT) / 2, IN + (a + b) / 2); pm.renderOrder = 6; pm.userData.noPick = true; gR.add(pm);
+          layerLabel(gR, n, XL, NY0, IN + (a + b) / 2, 2.2, { dim: "rbStrip", box: "rgba(24,16,6,.86)", rim: RBC[i] });
+          layerLabel(gR, name, XL, SY[0] + 0.9, IN + (a + b) / 2, 1.0, { dim: "rbStrip", box: "rgba(24,16,6,.86)", rim: RBC[i] });
+        });
         const GWS = [5, 6, 7];
         for (let k = 0; k < 3; k++) layerLabel(gR, "יציע " + GWS[k], XL, SY[k] + 2.35, 35 + GWS[k] / 2, 1.5, { dim: "rbGallery" });
         layerLabel(gR, "רובד 6", XL, SY[1] - 0.5, 35 + 6 + 0.9, 0.9, { dim: "rbGallery" });
