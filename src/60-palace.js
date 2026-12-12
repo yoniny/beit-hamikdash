@@ -362,7 +362,15 @@
   // Gold vessels (10:21 "וכל כלי בית יער הלבנון זהב סגור"; "וכל כלי משקה המלך שלמה זהב"): a jug, a goblet, a bowl and a plate (lathe
   // profiles in amot; their forms: model choice, as the book "צורת הכלים והמגינים להמחשה בלבד")
   function pal_vesselGeos() {
-    const L = (pts) => new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), 8);
+    // KING_VESSELS_503 (הערות יוני 12.2026, 45: ״כלי המלך שבביתו משום מה מתערבים עם חומר השלחנות, ונראה שיש לכלוך בכלים״): עד כאן
+    // כל כלי היה דופן אחת בלי עובי, ותוכו — הצד האחורי שלה — נראה כהה, ובו השתקפות השולחן. עכשיו לכל כלי דופן בעובי 0.025: הקו עולה
+    // מבחוץ עד השפה, ויורד מבפנים עד קרקעית פנימית, כך שהתוך הוא זהב מואר כמו החוץ
+    const L = (pts) => {
+      const T = 0.025, out = pts.map(([r, y]) => new Vector2(r, y)), inn = [];
+      for (let i = pts.length - 1; i >= 1; i--) inn.push(new Vector2(Math.max(0.001, pts[i][0] - T), Math.max(T, pts[i][1])));
+      inn.push(new Vector2(0, T));
+      return new LatheGeometry(out.concat(inn), 16);
+    };
     return {
       jug: L([[0, 0], [0.16, 0], [0.24, 0.12], [0.27, 0.36], [0.2, 0.6], [0.09, 0.74], [0.09, 0.88], [0.15, 0.96]]),
       goblet: L([[0, 0], [0.15, 0], [0.13, 0.04], [0.035, 0.1], [0.035, 0.3], [0.13, 0.38], [0.18, 0.56]]),
@@ -3731,6 +3739,8 @@
     kFurn.push({ x: 69, y: FL, z: 384.5, w: 6, h: 0.5, d: 12 });                   // the dais (model choice)
     table(kFurn, 70.5, FL + 0.5, 384.5, 2, 7, 1.5);                                // the king's table (x 69.5..71.5, all four legs on the dais)
     kGold.push({ x: 67.4, y: FL + 0.5, z: 384.5, w: 1.4, h: 1.0, d: 1.4 }, { x: 66.6, y: FL + 0.5, z: 384.5, w: 0.2, h: 2.8, d: 1.4 });    // the king's chair: seat, back
+    // KING_ARMS_503 (הערות יוני 12.2026, 45: ״הוסף ידיות לכסא המלך בביתו״): שתי ידיות — עמוד קדמי ומשענת עליו, מן הגב עד שפת המושב (בחירת מודל)
+    for (const sz of [-0.62, 0.62]) kGold.push({ x: 68.0, y: FL + 1.5, z: 384.5 + sz, w: 0.14, h: 0.55, d: 0.14 }, { x: 67.38, y: FL + 2.05, z: 384.5 + sz, w: 1.38, h: 0.1, d: 0.22 });
     putVessels(g, 70.5, FL + 2.0, 384.5, "z", 6, 5, 0.35);
     for (const tz of [379.5, 389.5]) {
       table(kFurn, 83, FL, tz, 18, 2.5, 1.5);
