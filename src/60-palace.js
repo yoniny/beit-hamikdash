@@ -3543,71 +3543,130 @@
       const rnd = (n) => hash(n * 12.9898 + 4.1414);
       const GMAT = {};
       const gm = (k, color, extra) => GMAT[k] || (GMAT[k] = new MeshStandardMaterial(Object.assign({ color, roughness: 0.85 }, extra || {})));
+      // REAL_TREES_503 (יוני, 13.12.2026 01:14: ״קירוי העץ מוציא את הפירות החוצה; אם תעשה עצים אמתיים ממילא לא יהיה קירוי כזה, והפירות
+      // יוצגו במקומם הטבעי״): כל עץ — גזע, ענפים ראשיים, ענפים משניים וזרדים; על הזרדים עלים בודדים בצורת המין ובגודלו; הפרי תלוי על
+      // הזרד, בתוך העלווה. h: גובה הגזע; spread: נטיית הענפים מן הזקיפות; up: משיכתם למעלה; L0: אורך הענף הראשי; leaf: [אורך, רוחב, צבע];
+      // per: עלים לזרד; fruit: [צבע, רדיוס, גובה (יחס), סוג]; fp: חלק הזרדים שיש בהם פרי
       const SP = {
-        gefen: { name: "גפן", leaf: 0x557F2C, fruit: 0x4A2350, arbor: true },
-        teena: { name: "תאנה", h: 1.5, R: 2.4, sy: 0.72, leaf: 0x3F6E2A, fruit: 0x6E3C5C, fr: [0.1, 0.12], n: 34, stems: 3 },
-        rimon: { name: "רימון", h: 0.9, R: 1.6, sy: 0.95, leaf: 0x4E7D2E, fruit: 0xB3202C, fr: [0.15, 0.15], n: 26, stems: 4 },
-        zayit: { name: "זית", h: 1.4, R: 2.2, sy: 0.8, leaf: 0x8C9C7A, fruit: 0x2C2A24, fr: [0.055, 0.07], n: 90, twist: true, sparse: true },
+        gefen: { name: "גפן", arbor: true, leaf: [0.34, 0.32, 0x5A842E, "lobed"], fruit: [0x4A2350] },
+        teena: { name: "תאנה", h: 1.2, stems: 3, spread: 0.85, up: 0.35, L0: 2.1, leaf: [0.4, 0.34, 0x3F6E2A, "lobed"], per: 9, fruit: [0x6E3C5C, 0.1, 1.25, "sit"], fp: 0.75 },
+        rimon: { name: "רימון", h: 0.5, stems: 4, spread: 0.6, up: 0.55, L0: 1.6, leaf: [0.13, 0.045, 0x4E7D2E], per: 26, fruit: [0xB3202C, 0.15, 1.0, "hang"], fp: 0.55 },
+        zayit: { name: "זית", h: 1.3, stems: 1, twist: true, spread: 0.95, up: 0.3, L0: 2.0, leaf: [0.13, 0.03, 0x76875F], per: 30, fruit: [0x2C2A24, 0.05, 1.3, "bunch"], fp: 0.8 },
         tamar: { name: "תמר", palm: true },
-        tapuach: { name: "תפוח", h: 1.5, R: 2.0, sy: 0.9, leaf: 0x4F8A34, fruit: 0xC4282C, fr: [0.13, 0.12], n: 40 },
-        etrog: { name: "אתרוג", h: 0.9, R: 1.5, sy: 1.0, leaf: 0x2F5A24, fruit: 0xE9C935, fr: [0.13, 0.2], n: 16 },
-        shaked: { name: "שקד", h: 1.6, R: 1.9, sy: 0.85, leaf: 0xF2DCE3, fruit: 0, n: 0, sparse: true },
-        charuv: { name: "חרוב", h: 1.2, R: 2.5, sy: 0.75, leaf: 0x2E5223, fruit: 0x4B2E1A, pods: true, n: 34 },
-        egoz: { name: "אגוז", h: 2.1, R: 2.6, sy: 0.82, leaf: 0x5F903B, fruit: 0x6E9B3C, fr: [0.15, 0.15], n: 28 },
-        tut: { name: "תות", h: 1.6, R: 2.1, sy: 0.85, leaf: 0x4A7A2C, fruit: 0x3A1232, fr: [0.07, 0.12], n: 46 },
-        pilpel: { name: "פלפלין", h: 1.3, R: 1.6, sy: 1.1, leaf: 0x46702C, fruit: 0xC6301E, fr: [0.05, 0.05], n: 80, clusters: true },
+        tapuach: { name: "תפוח", h: 1.3, stems: 1, spread: 0.8, up: 0.4, L0: 1.9, leaf: [0.15, 0.08, 0x4F8A34], per: 18, fruit: [0xC4282C, 0.12, 0.95, "hang"], fp: 0.7 },
+        etrog: { name: "אתרוג", h: 0.7, stems: 2, spread: 0.7, up: 0.45, L0: 1.4, leaf: [0.17, 0.08, 0x2F5A24], per: 16, fruit: [0xE9C935, 0.12, 1.55, "hang"], fp: 0.45 },
+        shaked: { name: "שקד", h: 1.4, stems: 1, spread: 0.7, up: 0.6, L0: 1.9, leaf: [0.07, 0.07, 0xF4DFE6, "blossom"], per: 30, fruit: null, fp: 0 },
+        charuv: { name: "חרוב", h: 1.1, stems: 1, spread: 1.0, up: 0.25, L0: 2.3, leaf: [0.11, 0.08, 0x2E5223], per: 26, fruit: [0x4B2E1A, 0.035, 0, "pod"], fp: 0.8 },
+        egoz: { name: "אגוז", h: 1.9, stems: 1, spread: 0.85, up: 0.35, L0: 2.4, leaf: [0.26, 0.08, 0x5F903B], per: 14, fruit: [0x6E9B3C, 0.15, 1.0, "hang"], fp: 0.6 },
+        tut: { name: "תות", h: 1.4, stems: 1, spread: 0.9, up: 0.3, L0: 2.0, leaf: [0.17, 0.14, 0x4A7A2C], per: 14, fruit: [0x3A1232, 0.06, 1.8, "bunch"], fp: 0.8 },
+        pilpel: { name: "פלפלין", h: 1.1, stems: 1, spread: 0.75, up: 0.2, L0: 1.6, droop: true, leaf: [0.12, 0.03, 0x46702C], per: 28, fruit: [0xC6301E, 0.045, 1.0, "string"], fp: 0.7 },
       };
       const geos = {};
+      // a leaf: a flat blade from its base p along d (unit), facing n (unit) - "lobed" (fig, vine) has three lobes; "blossom" five petals
+      const leafAdd = (P, p, d, n, Lf, Wf, kind) => {
+        const sx = n[1] * d[2] - n[2] * d[1], sy = n[2] * d[0] - n[0] * d[2], sz = n[0] * d[1] - n[1] * d[0];   // across the blade
+        const pt = (u, v) => [p[0] + d[0] * u + sx * v, p[1] + d[1] * u + sy * v, p[2] + d[2] * u + sz * v];
+        const tri = (A, B, C) => P.push(...A, ...B, ...C);
+        if (kind === "blossom") { const c0 = pt(0.02, 0); for (let k = 0; k < 5; k++) { const a1 = k * 1.2566, a2 = a1 + 0.9; tri(c0, pt(0.02 + Lf * Math.cos(a1), Wf * Math.sin(a1)), pt(0.02 + Lf * Math.cos(a2), Wf * Math.sin(a2))); } return; }
+        if (kind === "lobed") {
+          const b0 = pt(0, 0), m = pt(Lf * 0.45, 0);
+          for (const [u, v] of [[Lf, 0], [Lf * 0.55, Wf * 0.5], [Lf * 0.55, -Wf * 0.5]]) { const tip = pt(u, v); tri(b0, pt(u * 0.5 + v * 0.35, v * 0.6 + Wf * 0.12), tip); tri(b0, tip, pt(u * 0.5 - v * 0.35, v * 0.6 - Wf * 0.12)); }
+          tri(b0, m, pt(Lf * 0.2, Wf * 0.3)); tri(b0, pt(Lf * 0.2, -Wf * 0.3), m);
+          return;
+        }
+        const b0 = pt(0, 0), l = pt(Lf * 0.4, Wf * 0.5), t = pt(Lf, 0), r = pt(Lf * 0.4, -Wf * 0.5);
+        tri(b0, l, t); tri(b0, t, r);
+      };
+      const LEAF_K = 2.1;   // the leaves a half larger than life, so that the crown reads from the garden's view (model choice)
+      const nrm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
       const spGeo = (k) => {
         if (geos[k]) return geos[k];
-        const o = SP[k], t = pal_fig(), c = pal_fig(), f = pal_fig();
-        let hasF = false;
+        const o = SP[k], t = pal_fig(), f = pal_fig(), LP = [];
+        let hasF = false, seed = 1;
+        const rr = () => rnd(seed++ + k.length * 97);
         if (o.palm) {
           const pp = pal_palmParts();
           return (geos[k] = { trunk: pp.trunk, crown: pp.fronds, fruit: pp.dates, palm: pp.top });
         }
-        if (o.arbor) {   // a vine on a booth: four posts, beams and laths, leaves over the top and grape clusters hanging under it
+        const leafGeo = () => { const lg = new BufferGeometry(); lg.setAttribute("position", new BufferAttribute(new Float32Array(LP), 3)); lg.computeVertexNormals(); return lg; };
+        if (o.arbor) {   // a vine on a booth: four posts, beams and laths; the vine's branches run over the laths, its leaves on them, the clusters hang under
           for (const [px, pz] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) t.rod(0.08, 0.07, px, 0, pz, px, 2.6, pz, 6);
           for (const pz of [-1.5, 1.5]) t.rod(0.07, 0.07, -1.7, 2.6, pz, 1.7, 2.6, pz, 5);
           for (let i = -3; i <= 3; i++) t.rod(0.04, 0.04, i * 0.5, 2.68, -1.7, i * 0.5, 2.68, 1.7, 4);
-          t.path(0.1, 0.05, [[1.5, 0, 1.5], [1.35, 0.9, 1.6], [1.55, 1.8, 1.4], [1.4, 2.65, 1.5]], 6);   // the stock, twisting up a post
-          t.path(0.09, 0.05, [[-1.5, 0, -1.5], [-1.4, 1.0, -1.65], [-1.6, 1.9, -1.4], [-1.45, 2.65, -1.5]], 6);
-          for (let i = 0; i < 46; i++) { const x = (rnd(i) - 0.5) * 3.6, z = (rnd(i + 70) - 0.5) * 3.6; c.ell(0.42, 0.13, 0.36, x, 2.82 + 0.12 * rnd(i + 9), z, 0.3 * (rnd(i + 3) - 0.5), 0.3 * (rnd(i + 5) - 0.5), rnd(i + 7) * 6.28, 6, 4); }
-          for (let k2 = 0; k2 < 12; k2++) {
-            const cx = (rnd(k2 + 200) - 0.5) * 3, cz = (rnd(k2 + 300) - 0.5) * 3;
-            for (let j = 0; j < 14; j++) { const lay = Math.floor(j / 4), r = 0.12 * (1 - lay * 0.22), a2 = j * 2.4; f.ell(0.075, 0.075, 0.075, cx + r * Math.cos(a2), 2.5 - lay * 0.13, cz + r * Math.sin(a2), 0, 0, 0, 6, 4); }
+          t.path(0.1, 0.05, [[1.5, 0, 1.5], [1.35, 0.9, 1.6], [1.55, 1.8, 1.4], [1.4, 2.7, 1.5]], 6);
+          t.path(0.09, 0.05, [[-1.5, 0, -1.5], [-1.4, 1.0, -1.65], [-1.6, 1.9, -1.4], [-1.45, 2.7, -1.5]], 6);
+          for (let c = 0; c < 6; c++) {   // canes over the top
+            const z0 = -1.4 + c * 0.56, pts = [];
+            for (let i = 0; i <= 6; i++) pts.push([-1.6 + i * 0.53, 2.76 + 0.05 * Math.sin(i + c), z0 + 0.12 * Math.sin(i * 1.7 + c)]);
+            t.path(0.03, 0.015, pts, 4);
+            for (let i = 0; i < 18; i++) {
+              const q = pts[Math.floor(rr() * 6)], az = rr() * 6.283;
+              leafAdd(LP, [q[0] + 0.15 * Math.cos(az), q[1] + 0.02, q[2] + 0.15 * Math.sin(az)], nrm3([Math.cos(az), 0.25, Math.sin(az)]), nrm3([0.15 * (rr() - 0.5), 1, 0.15 * (rr() - 0.5)]), o.leaf[0] * (0.8 + 0.4 * rr()), o.leaf[1], "lobed");
+            }
+          }
+          for (let k2 = 0; k2 < 14; k2++) {   // the clusters, hanging under the canes
+            const cx = (rr() - 0.5) * 2.9, cz = (rr() - 0.5) * 2.9;
+            f.rod(0.012, 0.012, cx, 2.74, cz, cx, 2.6, cz, 3);
+            for (let j = 0; j < 16; j++) { const lay = Math.floor(j / 4), r = 0.11 * (1 - lay * 0.2), a2 = j * 2.4; f.ell(0.06, 0.06, 0.06, cx + r * Math.cos(a2), 2.56 - lay * 0.1, cz + r * Math.sin(a2), 0, 0, 0, 6, 4); }
             hasF = true;
           }
-          return (geos[k] = { trunk: t.geo(), crown: c.geo(), fruit: hasF ? f.geo() : null });
+          return (geos[k] = { trunk: t.geo(), crown: leafGeo(), fruit: hasF ? f.geo() : null });
         }
-        const H0 = o.h, R = o.R, cy = H0 + R * o.sy * 0.8;
-        const nSt = o.stems || 1;
-        for (let i = 0; i < nSt; i++) {   // the trunk (or the stems), and branches into the crown
-          const a2 = i * 2.4 + 0.5, sp2 = nSt > 1 ? 0.35 : 0;
-          if (o.twist) t.path(0.36, 0.2, [[0, 0, 0], [0.18, H0 * 0.4, -0.1], [-0.12, H0 * 0.8, 0.15], [0.05, H0 + 0.2, 0]], 7);
-          else t.rod(nSt > 1 ? 0.12 : 0.24, nSt > 1 ? 0.09 : 0.17, 0, 0, 0, sp2 * Math.cos(a2), H0 + 0.25, sp2 * Math.sin(a2), 7);
+        // the skeleton: the trunk (or stems), then main branches, branches and twigs; on every twig its leaves, and on some its fruit
+        const twig = (p, d, L) => {
+          const e = [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L];
+          t.rod(0.018, 0.01, ...p, ...e, 3);
+          for (let i = 0, nl = o.per; i < nl; i++) {   // leaves along the twig and round its end, each turned out and a little up
+            const u = 0.25 + 0.75 * rr(), az = rr() * 6.283;
+            const q = [p[0] + d[0] * L * u, p[1] + d[1] * L * u, p[2] + d[2] * L * u];
+            const dir = nrm3([d[0] * 0.5 + Math.cos(az), d[1] * 0.5 + (o.droop ? -0.5 : 0.15) + 0.4 * (rr() - 0.5), d[2] * 0.5 + Math.sin(az)]);
+            const nn = nrm3([-dir[0] * dir[1], 1 - dir[1] * dir[1] + 0.2, -dir[2] * dir[1]]);
+            leafAdd(LP, q, dir, nn, LEAF_K * o.leaf[0] * (0.75 + 0.5 * rr()), LEAF_K * o.leaf[1] * (0.8 + 0.4 * rr()), o.leaf[3]);
+          }
+          if (o.fruit && rr() < o.fp) {   // the fruit: on its stalk, under the twig, among the leaves
+            const [, fr, fh, kind] = o.fruit, u = 0.55 + 0.4 * rr(), q = [p[0] + d[0] * L * u, p[1] + d[1] * L * u, p[2] + d[2] * L * u];
+            if (kind === "pod") for (let j = 0; j < 3; j++) { const ox = 0.06 * (j - 1); f.path(fr, fr * 0.7, [[q[0] + ox, q[1], q[2]], [q[0] + ox + 0.03, q[1] - 0.18, q[2] + 0.02], [q[0] + ox + 0.08, q[1] - 0.36, q[2] + 0.05]], 4); }
+            else if (kind === "bunch") for (let j = 0; j < 5; j++) f.ell(fr, fr * fh, fr, q[0] + 0.05 * Math.cos(j * 1.3), q[1] - 0.04 - 0.03 * j, q[2] + 0.05 * Math.sin(j * 1.3), 0, 0, 0, 4, 3);
+            else if (kind === "string") for (let j = 0; j < 9; j++) f.ell(fr, fr, fr, q[0] + 0.03 * Math.sin(j), q[1] - 0.05 - j * 0.045, q[2] + 0.03 * Math.cos(j), 0, 0, 0, 4, 2);
+            else if (kind === "sit") f.ell(fr, fr * fh, fr, q[0], q[1] - fr * 0.6, q[2], 0, 0, 0, 6, 4);
+            else { const sl = 0.06 + fr * 0.4; f.rod(0.01, 0.01, ...q, q[0], q[1] - sl, q[2], 3); f.ell(fr, fr * fh, fr, q[0], q[1] - sl - fr * fh * 0.9, q[2], 0, 0, 0, 7, 5);
+              if (k === "rimon") { const yb = q[1] - sl - fr * fh * 1.85; f.rod(0.045, 0.06, q[0], yb + 0.02, q[2], q[0], yb - 0.06, q[2], 6); }   // the pomegranate's crown, at its bottom
+            }
+            hasF = true;
+          }
+        };
+        const branch = (p, d, L, r, lvl) => {
+          const e = [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L];
+          t.rod(r, r * 0.65, ...p, ...e, lvl ? 5 : 7);
+          const kids = lvl === 0 ? 3 : 3;
+          for (let i = 0; i < kids; i++) {
+            const az = rr() * 6.283, sp = o.spread * (0.6 + 0.5 * rr());
+            let nd = nrm3([d[0] + Math.sin(sp) * Math.cos(az), d[1] + o.up - (o.droop && lvl ? 0.35 : 0), d[2] + Math.sin(sp) * Math.sin(az)]);
+            const at = 0.55 + 0.45 * rr(), q = [p[0] + d[0] * L * at, p[1] + d[1] * L * at, p[2] + d[2] * L * at];
+            if (lvl < 2) branch(q, nd, L * 0.6, r * 0.6, lvl + 1);
+            else twig(q, nd, L * 0.7);
+          }
+          twig(e, d, L * 0.45);
+        };
+        const stems = o.stems || 1;
+        for (let s2 = 0; s2 < stems; s2++) {
+          const az0 = s2 * 6.283 / stems + 0.4, lean = stems > 1 ? 0.25 : 0;
+          const top = [lean * Math.cos(az0) * o.h, o.h, lean * Math.sin(az0) * o.h];
+          if (o.twist) t.path(0.34, 0.22, [[0, 0, 0], [0.2, o.h * 0.35, -0.12], [-0.15, o.h * 0.7, 0.16], top], 7);
+          else t.rod(stems > 1 ? 0.12 : 0.22, stems > 1 ? 0.09 : 0.16, 0, 0, 0, ...top, 7);
+          const nMain = stems > 1 ? 2 : 4;
+          for (let i = 0; i < nMain; i++) {
+            const az = az0 + i * 6.283 / nMain + 0.3 * rr();
+            branch(top, nrm3([Math.sin(o.spread) * Math.cos(az), Math.cos(o.spread) + o.up * 0.5, Math.sin(o.spread) * Math.sin(az)]), o.L0 * (0.85 + 0.3 * rr()), stems > 1 ? 0.08 : 0.12, 0);
+          }
         }
-        for (let i = 0; i < 4; i++) { const a2 = i * 1.57 + 0.4; t.rod(0.12, 0.05, 0, H0, 0, 0.55 * R * Math.cos(a2), cy, 0.55 * R * Math.sin(a2), 5); }
-        const blobs = o.sparse ? 9 : 7;   // the crown: lumps round its heart
-        c.ell(R * 0.78, R * o.sy * 0.78, R * 0.78, 0, cy, 0, 0, 0, 0, 10, 7);
-        for (let i = 0; i < blobs; i++) {
-          const a2 = i * 6.283 / blobs + rnd(i) * 0.5, el = (rnd(i + 11) - 0.35) * 0.9, rr = R * (0.42 + 0.12 * rnd(i + 21));
-          c.ell(rr, rr * o.sy, rr, 0.55 * R * Math.cos(a2) * Math.cos(el), cy + 0.55 * R * o.sy * Math.sin(el), 0.55 * R * Math.sin(a2) * Math.cos(el), 0, 0, 0, 8, 6);
-        }
-        for (let i = 0; i < o.n; i++) {   // the fruit on the crown's skin, mostly round its middle and lower half (where it is seen)
-          const a2 = rnd(i + 400) * 6.283, el = -0.75 + 1.25 * rnd(i + 500), rr = R * 0.97;
-          const x = rr * Math.cos(a2) * Math.cos(el), y = cy + rr * o.sy * Math.sin(el), z = rr * Math.sin(a2) * Math.cos(el);
-          if (o.pods) f.rod(0.04, 0.03, x, y, z, x * 1.03, y - 0.42, z * 1.03, 4);
-          else if (o.clusters) for (let j = 0; j < 6; j++) f.ell(o.fr[0], o.fr[1], o.fr[0], x + 0.06 * Math.cos(j * 2), y - 0.05 * j, z + 0.06 * Math.sin(j * 2), 0, 0, 0, 5, 3);
-          else f.ell(o.fr[0], o.fr[1], o.fr[0], x * 1.02, y, z * 1.02, 0, 0, 0, 7, 5);
-          hasF = true;
-        }
-        return (geos[k] = { trunk: t.geo(), crown: c.geo(), fruit: hasF ? f.geo() : null });
+        const lg = leafGeo();
+        return (geos[k] = { trunk: t.geo(), crown: lg, fruit: hasF ? f.geo() : null, topY: (() => { lg.computeBoundingBox(); return lg.boundingBox.max.y; })() });
       };
       const items = {};
       const plant = (k, x, z, i, named) => {
-        (items[k] = items[k] || []).push({ x, y: Y + 0.3, z, s: 0.9 + 0.2 * rnd(i * 7.3 + 1), ry: rnd(i + 900) * 6.283 });
-        if (named) ctx.labels.push({ text: SP[k].name, x, y: Y + 0.3 + (SP[k].palm ? 6.4 : SP[k].arbor ? 4.2 : SP[k].h + SP[k].R * SP[k].sy * 1.6 + 1.0), z, size: 2, far: 70, layer: "palace" });
+        (items[k] = items[k] || []).push({ x, y: Y + 0.3, z, s: (SP[k].palm || SP[k].arbor ? 1 : 1.35) * (0.9 + 0.2 * rnd(i * 7.3 + 1)), ry: rnd(i + 900) * 6.283 });
+        if (named) ctx.labels.push({ text: SP[k].name, x, y: Y + 0.3 + (SP[k].palm ? 6.4 : SP[k].arbor ? 4.0 : (spGeo(k).topY || 4) * 1.35 + 0.9), z, size: 2, far: 70, layer: "palace" });
       };
       const KEYS = Object.keys(SP);
       // the west bed's four columns nearest the way (x 59.6..87.5, three rows each): one of each kind, named - the low ones in the front
@@ -3624,7 +3683,7 @@
       for (const k of KEYS) {
         if (!items[k]) continue;
         const G = spGeo(k), o = SP[k];
-        const leafM = o.palm ? gm("palmLeaf", 0x4F8034, { side: DoubleSide, emissive: 0x20361A, emissiveIntensity: 0.6 }) : gm("leaf_" + k, o.leaf, o.arbor ? { side: DoubleSide } : undefined);
+        const leafM = o.palm ? gm("palmLeaf", 0x4F8034, { side: DoubleSide, emissive: 0x20361A, emissiveIntensity: 0.6 }) : gm("leaf_" + k, o.leaf[2], { side: DoubleSide, roughness: 0.8 });
         if (o.palm) {   // the palm's crown stands on its leaning trunk's top
           pal_instanced(g, G.trunk, gm("palmBark", 0x8C6A42, { roughness: 0.95 }), items[k]).name = "gardenTrunk_" + k;
           const top = items[k].map((it) => ({ x: it.x + G.palm[0] * it.s * Math.cos(it.ry), y: it.y + G.palm[1] * it.s, z: it.z - G.palm[0] * it.s * Math.sin(it.ry), s: it.s, ry: it.ry }));
@@ -3634,7 +3693,7 @@
         }
         pal_instanced(g, G.trunk, barkM, items[k]).name = "gardenTrunk_" + k;
         pal_instanced(g, G.crown, leafM, items[k]).name = "gardenCrown_" + k;
-        if (G.fruit) pal_instanced(g, G.fruit, gm("fruit_" + k, o.fruit, { roughness: 0.55 }), items[k]).name = "gardenFruit_" + k;
+        if (G.fruit) pal_instanced(g, G.fruit, gm("fruit_" + k, o.fruit[0], { roughness: 0.55 }), items[k]).name = "gardenFruit_" + k;
       }
       lbl("הגן (קהלת ב, ה)", X, Y + 6, GZC, 4);   // 1.0.1-L: was "הגן והבריכה (קהלת ב, ה–ו)" over the pool (z 429.5); now over the way between the beds
     }
