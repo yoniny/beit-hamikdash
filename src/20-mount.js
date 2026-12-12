@@ -769,12 +769,26 @@
         mode: "two",   // YEHOYADA_ONE_211: "two" (the Malbim), "gate" / "altar" (Rashi's one chest, by the verse of Chronicles / of Kings)
         setMode(m) { this.mode = m === "gate" || m === "altar" ? m : "two"; yhOut.visible = this.mode !== "altar"; yhIn.visible = this.mode !== "gate";
           fM.visible = this.mode === "two"; fRG.visible = this.mode === "gate"; fRA.visible = this.mode === "altar"; return this.mode; } };
+      // YEHOYADA_BOTH_503 (הערות יוני 12.2026, 56): במבט ״המלבי״ם — שני ארונות״ (בתפריט השיטות) הארונות קטנים מאוד מגובה כזה — מעל כל
+      // ארון עמוד זהב דק וחץ אליו, ל־20 שניות (ctx.shared.yehoyada.pins())
+      {
+        const PG = new Group(); PG.name = "yehoyadaPins"; PG.visible = false; yh.add(PG);
+        const pm = new MeshBasicMaterial({ color: 0xf2c94c });
+        for (const [px, py, pz] of [[R.x, WC.y + R.h, R.z], [YI.x, LV.AZ + R.h, YI.z]]) {
+          const st = new Mesh(new CylinderGeometry(0.35, 0.35, 16, 10), pm); st.position.set(px, py + 4 + 8, pz); PG.add(st);
+          const cn = new Mesh(new ConeGeometry(1.6, 3.2, 14), pm); cn.rotation.x = Math.PI; cn.position.set(px, py + 2.2, pz); PG.add(cn);
+          for (const m of [st, cn]) m.userData.noPick = true;
+        }
+        let pinT = 0;
+        ctx.shared.yehoyada.pins = (ms = 20000) => { PG.visible = true; clearTimeout(pinT); pinT = setTimeout(() => { PG.visible = false; }, ms); };
+      }
+      ctx.shared.yehoyada.setMode("altar");   // YEHOYADA_RASHI_503 (הערות יוני 12.2026, 4): ברירת המחדל — רש״י, ארון אחד אצל המזבח
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
       ctx.shared.modelButtons.push({
         id: "mnt-yehoyada",
         label: "הצג את ארון יהוידע (בימי יואש)",
         labelOn: "הסתר את ארון יהוידע",
-        title: "שני ארונות, כמלבי״ם: אחד אצל המזבח — ״ויתן אתו אצל המזבח מימין בבוא איש בית ה׳״ (מלכים ב יב, י), ואחד בשער — ״ויתנהו בשער בית ה׳ חוצה״ (דברי הימים ב כד, ח). בימי שלמה עוד לא היו — לכן אינם מוצגים כברירת מחדל.",
+        title: "לרש״י — ארון אחד, אצל המזבח: ״ויתן אתו אצל המזבח מימין בבוא איש בית ה׳״ (מלכים ב יב, י). למלבי״ם — שניים: עוד אחד בשער, ״ויתנהו בשער בית ה׳ חוצה״ (דברי הימים ב כד, ח). בימי שלמה עוד לא היו — לכן אינם מוצגים כברירת מחדל.",
         anchor: [YI.x, LV.AZ + 3.2, YI.z],
         maxDist: 140,
         get: () => yh.visible,

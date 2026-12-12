@@ -730,7 +730,7 @@
       avnet: "rambam",
       setAvnet(m) { this.avnet = m === "butz" ? "butz" : "rambam"; stripes(this.avnet === "rambam"); if (RUN) stop(); return this.avnet; },
       // three priests stand before the altar for `ms` (fifteen seconds), by day, to be seen from near: face, side and back
-      garments(ms) { garmentsOn(ms || 15000); },
+      garments(ms) { garmentsOn(ms || 30000); },
       get garmentsOn() { return !!GAR; },
       setReading(m) { this.reading = m === "tamid" ? "tamid" : "rambam"; if (RUN) stop(); return this.reading; },
       get on() { return !!RUN; },

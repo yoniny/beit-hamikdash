@@ -2247,7 +2247,7 @@
           let on = false;
           const W = ctx2.shared.pinchasWindows = { t: 0, get: () => on, set(v) {   // open: fifteen seconds, then closed again by itself (the user's "ב")
             v = !!v; if (W.t) { clearTimeout(W.t); W.t = 0; }
-            if (v) W.t = setTimeout(() => { W.t = 0; W.set(false); }, 15000);
+            if (v) W.t = setTimeout(() => { W.t = 0; W.set(false); }, 30000);
             if (v === on) return on; on = v; if (on && !txAll) txAll = drawWindows(true); panel.material.map = on ? txAll : tx; panel.material.needsUpdate = true; return on; } };
           (Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = [])).push({
             id: "crt-pinchas-windows", label: "פתח את כל החלונות", labelOn: "סגור את החלונות", removal: false, maxDist: 60,

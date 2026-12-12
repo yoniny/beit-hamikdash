@@ -688,7 +688,7 @@
     }, true);
   } catch (_) {}
   // 1.0.2: #tm-panel and #tm-xcard start 9 px below the fixed top bar of index.html (--topbar-h: 56 px, 44 px in a narrow window), as below the old 47 px header
-  var ui_AUTO_OFF_S = 15;   // 1.0.1-L (L.27): a feature a PLACE switched on goes off by itself after this many seconds
+  var ui_AUTO_OFF_S = 30;   // 1.0.1-L (L.27): a feature a PLACE switched on goes off by itself after this many seconds; TIMER_30_503 (הערות יוני 12.2026, 67: ״כל מקום שהטיימר היום ל־15 שני׳ תאריך ל־30״; ״בשניהם״): 30, היה 15
   // 1.0.2 (C): the window "מה חדש" - shown once for this version (ver = manifest.json's version); short plain Hebrew, one line a feature
   var UI_NEWS = {
     //@@slot UI_NEWS
@@ -855,6 +855,7 @@ details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);bor
 #tm-measure-out .shift.nohover{display:none}
 /* MEASURE_MANY_482: each finished measuring's length, on its line; the strip's "נקה" */
 .tm-measure-tag{position:fixed;left:0;top:0;z-index:29;display:none;padding:2px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.4);background:rgba(120,16,12,.88);color:#fff;font:700 13px/19px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tm-measure-tag.sm{padding:1px 6px;border-radius:7px;font-size:11px;line-height:15px}
 #tm-measure-out button.clr{display:none;margin-inline-start:6px}
 #tm-measure-out button.clr.on{display:inline-block}
 #tm-measure-live{position:fixed;left:0;top:0;z-index:40;display:none;padding:3px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(20,12,4,.84);color:#fff;font:700 14px/20px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -896,6 +897,10 @@ details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);bor
 #tm-nav #tm-pop-time .dn-now b{font-size:26px;font-weight:700;color:var(--tm-ui-title);direction:ltr;font-variant-numeric:tabular-nums}
 #tm-nav #tm-pop-time .dn-now span{font-size:14px;color:var(--tm-ui-dim)}
 #tm-nav #tm-pop-time .dn-ticks{position:relative;height:12px;margin:0 7px}
+#tm-nav #tm-pop-time .sl{position:relative;padding-top:15px}
+#tm-nav #tm-pop-time .dn-ten{position:absolute;top:0;right:calc(7px + (100% - 14px) * 0.41667);transform:translateX(50%);padding:0 3px;border:0;background:transparent;color:var(--tm-ui-title);font:700 11.5px 'Segoe UI',Arial,sans-serif;line-height:13px;cursor:pointer;direction:ltr}
+#tm-nav #tm-pop-time .dn-ten::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-3px;border:3px solid transparent;border-top-color:var(--tm-ui-title)}
+#tm-nav #tm-pop-time .dn-ten:hover{text-decoration:underline}
 #tm-nav #tm-pop-time .dn-ticks .dot{position:absolute;top:1px;width:9px;height:9px;margin-right:-4.5px;padding:0;border-radius:50%;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-title);cursor:pointer}
 #tm-nav #tm-pop-time .dn-ticks .dot:hover{transform:scale(1.35)}
 #tm-nav #tm-pop-time .dn-ev{display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow-y:auto;scrollbar-width:thin}
@@ -1170,6 +1175,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       }
       uiGroup.add(labelGroup);
       for (const spr of labelGroup.children) spr.userData.base = spr.scale.clone();
+      //@@slot buildUI.LBL_K
       ctx.animated.push(function() {
         if (!labelGroup.visible) return;   // all label state is refreshed before the first frame after re-enabling it
         const cp = ctx.camera.position;
@@ -1184,7 +1190,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // (as a large place name from afar; its letters - about 3%), nor shrinks below its size from afar; from its usual distance
           // (d / 170 >= kMin) nothing changes. (9% was tried: the oven's label in לשכת עושי לחם הפנים stayed too large.)
           const kCap = (0.05 * 2 * d * tanHalf) / (sz || 1);
-          const k = Math.min(1.5, Math.max(d / 170, Math.min(kMin, kCap)));
+          const k = Math.min(1.5, Math.max(d / 170, Math.min(kMin, kCap))) * LBL_K;
           spr.scale.set(spr.userData.base.x * k, spr.userData.base.y * k, 1);
           // 1.3.7 / 1.9.5: a label may name its own reach (`far`, amot) - the captions of a switch that is looked at from the whole
           // Mount's view (the gatekeepers' sides); without it the reach goes by the label's size, as before
@@ -5868,7 +5874,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const ends = document.createElement("div");
           ends.className = "ends";
           for (const t of ["חצות", "06:00", "12:00", "18:00", "חצות"]) { const s = document.createElement("span"); s.textContent = t; ends.appendChild(s); }
-          slW.appendChild(slR); slW.appendChild(ticks); slW.appendChild(ends);
+          // HOUR_TEN_503 (הערות יוני 12.2026, 1: ״להוסיף בסרגל השעות את השעה 10 בבוקר״): השעה 10:00 — ״יום״ של המודל — מסומנת מעל
+          // הסרגל, במקומה (40 מתוך 96, מימין), ולחיצה עליה מעמידה את השעה על 10:00
+          const ten = document.createElement("button");
+          ten.type = "button";
+          ten.className = "dn-ten";
+          ten.textContent = "10:00";
+          ten.title = "10:00 בבוקר — מצב היום הרגיל של המודל";
+          ten.addEventListener("click", () => { slR.value = "40"; slR.dispatchEvent(new Event("input")); });
+          slW.appendChild(ten); slW.appendChild(slR); slW.appendChild(ticks); slW.appendChild(ends);
           dnPop.el.appendChild(slW);
           const list = document.createElement("div");
           list.className = "dn-ev";
@@ -6369,7 +6383,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (!b.get()) return;
             try { revealPress(b, true); } catch (err) { console.warn("[ui.js] roof timer " + b.id + ":", err && err.message); }
             frame(true);
-          }, 30000));
+          }, (ROOF_MS && ROOF_MS[b.id]) || 30000));   // ROOF_45_503: זמן משלו לכפתור (ROOF_MS בחריץ של הבית)
         };
         const revealGo = (id) => {
           const f = revealView(id);

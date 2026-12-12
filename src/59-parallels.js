@@ -210,6 +210,12 @@
         else {   // the house of study: an open roof - bare beams across, so that the inside is seen (a model choice)
           for (let i = 0; i < 6; i++) H2.box(SY, 0.5, 0.5, D + 1.2, M2.cedar, X - W / 2 + 0.3 + i * ((W - 0.6) / 5), LV2.HAR + HH, Z);
           for (const sd of [-1, 1]) H2.box(SY, W + 1.2, 0.5, 0.6, M2.stone, X, LV2.HAR + HH, Z + sd * (D / 2 + 0.3));
+          // HAR_ROOF_503 (הערות יוני 12.2026, 3: ״גג לבית הכנסת ובית המדרש שנפתח בלחיצה על מבט זה״): גג סגור על הקורות; הכפתור של המקום
+          // פותח אותו (התכונה <name>Roof — כל זמן שהמקום פתוח, ועוד חצי דקה), כמו קירוי הלשכות
+          const roof = H2.box(SY, W + 1.2, 0.6, D + 1.2, M2.stone, X, LV2.HAR + HH + 0.5, Z);
+          roof.name = name + "Roof";
+          let open = false;
+          (ctx.shared.features || (ctx.shared.features = {}))[name + "Roof"] = { key: name + "Roof", secs: 30, isOn: () => open, on: () => { open = true; roof.visible = false; }, off: () => { open = false; roof.visible = true; } };
         }
         H2.box(SY, W, 0.2, D, M2.paveFine, X, LV2.HAR + 0.02, Z);                                // the floor
         const dark = new MeshBasicMaterial({ color: 0x1d1610 });
@@ -279,13 +285,11 @@
     {
       const TG = new Group();
       TG.name = "rampTables";
-      const silver = M2.bronze.clone();
-      silver.color.set(0xcccccc);
-      silver.color.set(0xe2e4e8);
-      silver.metalness = 0.55;
-      silver.roughness = 0.32;
-      silver.emissive = new Color(0x2a2a2e);
-      silver.emissiveIntensity = 0.5;
+      const silver = M2.bronze.clone();   // TABLES_VIEW_503: הכסף כבבית שני — מתכת כסופה, ולא לבן כשיש
+      silver.emissiveIntensity = 0;
+      silver.color.set(13421772);
+      silver.metalness = 0.9;
+      silver.roughness = 0.3;
       const TW = 1.2, TD = 1.6, LEG = 1.25, TT = 0.25;
       const MB = [ACX - 15.4, 13.6], SV = [ACX - 15.4, 15.8];   // x 39.6 (the yesod's west face at 43), z 13.6 / 15.8 (its south face at 12): off the view of the small ramps (flyPoints.mizbeachRamps)
       const mkTable = (mat, tx, tz) => {
@@ -1679,7 +1683,7 @@
       // least D0); at the south-western corner the ground goes down to the pool's level (the spring and the pool below). Model choices.
       const GR = { crestN: -11.0, crestS: -16.5, relN: 3.0, relS: 1.0, minSpan: 1.5, NT: 5, RS: 10, D0: 6, Dk: 2.0 };   // the spine's height north/south; the brow over the valley north/south
       const MILLO_C = { x: 16, z: 722, w: 28, d: 44 };   // inside the city's west wall, at its north end - the nearest to Pharaoh's daughter's house (model choice)
-      const ML = { form: "plaza", time: "after", fortress: "sep", built: false, parts: null,
+      const ML = { form: "plaza", time: "before", fortress: "sep", built: false, parts: null,   // MILLO_BEFORE_503 (הערות יוני 12.2026, 53 א): ברירת המחדל — לפני שלמה
         fort: { x0: 92, x1: 160, z0: 704, z1: 762 },   // the fortress of Zion: in the city's upper part (model choice)
         towerAt: [154, 710], davidAt: [62, 790] };     // its tower; David's house (model choice)
       const stoneM = M2.stoneLight || M2.stone, earthM = new MeshStandardMaterial({ color: 0xa48a62, roughness: 1 }), floorM = new MeshStandardMaterial({ color: 0xc2ab84, roughness: 1 });
@@ -2202,15 +2206,19 @@
           seg(outer, ax - off, az, bx - off, bz - 8, WH - 1, WT, true); seg(outer, cx2 - off, cz2, ax - off, az, WH - 1, WT, true);
           seg(outer, bx - off, bz - 8, bx + 30, bz - 8, WH - 1, WT, true);
           const pz = MILLO_C.z + 14, px = ax + (bx - ax) * (pz - az) / (bz - az) - off / 2;   // midway between the two walls
-          const pool = new Mesh(new BoxGeometry(9, 0.3, 22), tm_water(new MeshStandardMaterial({ color: 0x2f6a9a, roughness: 0.15, metalness: 0.1 }), { scale: 1.4 }));   // WATER_420 (a little deeper: the sky is drawn in it now)
+          const pool = new Mesh(new BoxGeometry(8, 0.3, 22), tm_water(new MeshStandardMaterial({ color: 0x2f6a9a, roughness: 0.15, metalness: 0.1 }), { scale: 1.4 }));   // WATER_420 (a little deeper: the sky is drawn in it now)
           // CITY_BUILD_482 (the user, 2.12.2026 23:59: "עיר דוד במצב הליכה מציג את הבתים באוויר"): the WATER_420 note above was put (4.2.0) in the
           // middle of this line, and everything after it on the line became part of the note - "const pgy = ..." and the pool's placing. So
           // the next line threw "pgy is not defined", and the city's build stopped here, every time, since 4.2.0: no pool, none of what is
           // built after it (the tower, the tombs, David's house, the tent), no ML.cityParts (the rows of the opinions could not show or
           // hide the city's parts), no channel - and no userData.walkFloor on the ground (WALK_CITY_N7, at the end of the build), so in
           // walk mode the walker stood on the mount's rock, ten amot under the city's ground, and saw the houses from below, in the air.
-          const pgy = Math.max(groundAt(px - 5, pz), groundAt(px + 5, pz), groundAt(px, pz)); pool.position.set(px, pgy + 0.25, pz); pool.userData.noPick = true; pool.userData.walkNot = true; outer.add(pool);
-          for (const [dx, dz, lx, lz] of [[-5, 0, 0.8, 23.6], [5, 0, 0.8, 23.6], [0, -11.4, 10.6, 0.8], [0, 11.4, 10.6, 0.8]]) H2.box(outer, lx, 4.2, lz, M2.stoneLight || M2.stone, px + dx, pgy - 3.6, pz + dz);
+          // POOL_ALIGN_503 (הערות יוני 12.2026, 53: ״המקוה נכנס קצת בחומה״): המקוה מסובב לכיוון החומות (עד כאן עמד לאורך ציר z, והחומות
+          // נטויות, וקצותיו נכנסו בהן), ורוחבו שמונה (היה תשע)
+          const pgy = Math.max(groundAt(px - 5, pz), groundAt(px + 5, pz), groundAt(px, pz));
+          const PGp = new Group(); PGp.position.set(px, 0, pz); PGp.rotation.y = Math.atan2(bx - ax, bz - az); outer.add(PGp);
+          pool.position.set(0, pgy + 0.25, 0); pool.userData.noPick = true; pool.userData.walkNot = true; PGp.add(pool);
+          for (const [dx, dz, lx, lz] of [[-4.5, 0, 0.8, 23.6], [4.5, 0, 0.8, 23.6], [0, -11.4, 9.8, 0.8], [0, 11.4, 9.8, 0.8]]) H2.box(PGp, lx, 4.2, lz, M2.stoneLight || M2.stone, dx, pgy - 3.6, dz);
           ML.poolAt = [px, pz];
         }
         // towers on the wall (in Rashi's reading - the whole city a fortress, Rashi II Sam 5:6 "מצודת ציון נקראה יבוס")

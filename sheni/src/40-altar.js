@@ -2710,12 +2710,12 @@
         }
         // ONK_TIMER_211 (the function review, F1-01): through the UI's autoOff when it is there, so that the next place, chip or view ends it
         const AO = ctx2.ui && ctx2.ui.autoOff;
-        if (AO && typeof AO.arm === "function") AO.arm("onkliot", () => glowSet(false)); else ON.timer = setTimeout(() => glowSet(false), 15000);
+        if (AO && typeof AO.arm === "function") AO.arm("onkliot", () => glowSet(false)); else ON.timer = setTimeout(() => glowSet(false), 30000);
       };
       const MB = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
       MB.push({
         id: "alt-onkliot", label: "האונקליות", labelOn: "כבה את הסימון", maxDist: 70,
-        title: "״ואנקליות של ברזל היו קבועין בהם, ושלשה סדרים היו לכל אחד ואחד, שבהם תולין״ (מידות ג, ה) — המבט מתקרב, והאונקליות מסומנות בצבע צף ל־15 שניות, בשיטה שנבחרה במתג ״בית המטבחים — העמודים והאונקליות״.",
+        title: "״ואנקליות של ברזל היו קבועין בהם, ושלשה סדרים היו לכל אחד ואחד, שבהם תולין״ (מידות ג, ה) — המבט מתקרב, והאונקליות מסומנות בצבע צף ל־30 שניות, בשיטה שנבחרה במתג ״בית המטבחים — העמודים והאונקליות״.",
         anchor: () => null,   // ONKLIOT_PILL_461 (the user 26.11.2026: "אונקליות כפתור לא רלוונטי תסיר"): no pill on the model; the place and the menu keep it
         get: () => ON.on,
         set: (on) => ctx2.shared.onkliot(!!on)

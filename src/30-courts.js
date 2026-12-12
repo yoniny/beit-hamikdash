@@ -898,12 +898,12 @@
           const fly = ctx.ui && typeof ctx.ui.fly === "function" ? ctx.ui.fly : typeof ctx.flyTo === "function" ? ctx.flyTo : null;
           // from the south, over the tables: all the pillars (SLAUGHTER_SPLIT_211: the Gra's row, which runs north-south, from the west)
           if (fly && !noFly) { if (ctx.shared.slaughterLayout.current === "gra") fly([scx - 17, AZ + 10, -47], [scx, AZ + 2.2, -50.5]); else fly([scx, AZ + 10.5, -30], [scx, AZ + 2.5, -50]); }   // RINGS_OFF_482: with the rows
-          ON.timer = setTimeout(() => glowSet(false), 15000);
+          ON.timer = setTimeout(() => glowSet(false), 30000);
         };
         ctx.shared.modelButtons = ctx.shared.modelButtons || [];
         ctx.shared.modelButtons.push({
           id: "crt-onkliot", label: "האונקליות", labelOn: "כבה את הסימון", maxDist: 70,
-          title: "״ואנקליות של ברזל היו קבועין בהם, ושלשה סדרים היו לכל אחד ואחד, שבהם תולין״ (מדות ג, ה) — המבט מתקרב, והאונקליות מסומנות בצבע צף ל־15 שניות, בשיטה שנבחרה במתג ״בית המטבחים״.",
+          title: "״ואנקליות של ברזל היו קבועין בהם, ושלשה סדרים היו לכל אחד ואחד, שבהם תולין״ (מדות ג, ה) — המבט מתקרב, והאונקליות מסומנות בצבע צף ל־30 שניות, בשיטה שנבחרה במתג ״בית המטבחים״.",
           anchor: () => null,   // ONKLIOT_PILL_461 (the user 26.11.2026: "אונקליות כפתור לא רלוונטי תסיר"): no pill on the model; the place and the menu keep it
           get: () => ON.on,
           set: (on) => ctx.shared.onkliot(!!on)

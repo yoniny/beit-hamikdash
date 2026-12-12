@@ -564,6 +564,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       // a list of { cam, tg } | { fp } | { place } - and its slide flies to each in its turn, the slide's time shared between them
       // TOUR_ENGINE_204C (the helper's scan, 11.11.2026): the list may be a function; an entry may be { pos, target } (the
       // gatekeepers' place wrote it so and its cameras never ran); `extra`: further entries the engine adds (mergedCams)
+      const tour_THEN_DUR = 2500, tour_VIEW_MS = 6000;   // TOUR_SLOW_503
       const placeThen = (p, extra) => {
         let own = p && p.item ? p.item.tourThen : null;
         if (fnc(own)) own = call(own);
@@ -574,7 +575,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           .filter((t) => t && (t.fp || t.place || (t.cam && t.tg)));
         if (!L.length) return null;
         const share = 1 / (L.length + 1);
-        return L.map((t, i) => ({ go: [t.fp ? { fp: t.fp } : t.place ? { place: t.place } : { pos: t.cam, target: t.tg }], at: (i + 1) * share, dur: t.dur || 1500 }));
+        return L.map((t, i) => ({ go: [t.fp ? { fp: t.fp } : t.place ? { place: t.place } : { pos: t.cam, target: t.tg }], at: (i + 1) * share, dur: t.dur || tour_THEN_DUR }));
       };
       // TOUR_VIEWS_205: a reading's own further views (row.tourThen[key], a list of { cam, tg }): the slide of a dispute moves among
       // the places it speaks of, as a place's slide does
@@ -582,7 +583,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         const L = ((row && row.tourThen && row.tourThen[key]) || []).filter((t) => t && t.cam && t.tg);
         if (!L.length) return null;
         const share = 1 / (L.length + 1);
-        return L.map((t, i) => ({ go: [{ pos: t.cam, target: t.tg }], at: (i + 1) * share, dur: t.dur || 1500 }));
+        return L.map((t, i) => ({ go: [{ pos: t.cam, target: t.tg }], at: (i + 1) * share, dur: t.dur || tour_THEN_DUR }));
       };
       const placeSlide = (p, groupCam, prevPlace) => {
         const f = placeFeat(p), k = camKey(p), go = f === "kelim" ? tour_KELIM_GO.slice() : [];   // 1.0.1-L (L.88): the panel's own camera there is for the card beside its panel
@@ -963,7 +964,9 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         // a slide's time goes by the chosen pace alone, in every mode - no longer by the length of its text (9 to 45 seconds until
         // 2.0.4); a slide of several views gets no less than three seconds a view (told to the user 12:20)
         const base = speed >= 1.3 ? 12000 : speed <= 0.75 ? 7000 : 10000;
-        return Math.max(base, (1 + (Array.isArray(s.then) ? s.then.length : 0)) * 3000);
+        // TOUR_SLOW_503 (הערות יוני 12.2026, 2 ב: ״התזוזה שבתוך השקופית מהירה מדי, ולא מספיקים לראות״): כל מבט בשקופית — לפחות
+        // שש שניות (היו שלוש), והמעבר אליו — שתי שניות וחצי (היה שנייה וחצי)
+        return Math.max(base, (1 + (Array.isArray(s.then) ? s.then.length : 0)) * tour_VIEW_MS);
       };
       const setBtn = () => {
         if (fnc(U.setTopBtn)) call(U.setTopBtn, btn, running ? "stop" : "play", running ? "עצור" : "מצגת");
@@ -1837,8 +1840,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
             const th = rt.s.then, n = th ? th.length - rt.thenI : 0;
             if (n > 0) {
               rt.thenAbs = [];
-              for (let j = rt.thenI; j < th.length; j++) rt.thenAbs[j] = elapsed + 300 + (j - rt.thenI) * 3000;
-              total = Math.max(total, elapsed + 300 + n * 3000);
+              for (let j = rt.thenI; j < th.length; j++) rt.thenAbs[j] = elapsed + 300 + (j - rt.thenI) * tour_VIEW_MS;
+              total = Math.max(total, elapsed + 300 + n * tour_VIEW_MS);
             } else total = Math.max(total, elapsed + 2000);
           }
           if (!demo) {

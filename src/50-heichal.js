@@ -1395,9 +1395,9 @@
         { text: "שולחן הזהב (מנחות צט.)", x: lx, y: ly, z: TB_Z, size: 1, layer: "ulamTables" }
       );
       const ulamTables = {
-        current: "ryby",   // 1.1.0: no "none" any more
-        keys: ["ryby", "mishnah"],
-        names: { ryby: "רבי יוסי ברבי יהודה — כסף וזהב", mishnah: "המשנה — שיש וזהב" },
+        current: "mishnah",   // TK_FIRST_503 (הערות יוני 12.2026, 59): תנא קמא — ברירת המחדל (עד כאן ר׳ יוסי בר׳ יהודה)
+        keys: ["mishnah", "ryby"],
+        names: { mishnah: "תנא קמא — שיש וזהב", ryby: "רבי יוסי ברבי יהודה — כסף וזהב" },
         set: null,
         // 1.3.3: where the entry table stands (55-interior.js puts the twelve loaves on it - "על של שיש נותנין לחם הפנים בכניסתו")
         entry: { x: TB_X0 + TB_L / 2, z: -TB_Z, floor: F, top: F + TB_H },
@@ -1413,6 +1413,7 @@
         return true;
       };
       ctx.shared.ulamTables = ulamTables;
+      ulamTables.set("mishnah");   // TK_FIRST_503
     }
 
     // ============================================================ 7. Yachin and Boaz (יכין ובועז) ============================================================
@@ -2782,9 +2783,11 @@
         const q = R[k];
         for (const sd of [1, -1]) {
           // (the two pillars' labels at other heights - in the view from the court the two stand nearly one behind the other)
-          { const [x, z] = at(q, sd, -30, YB.shaftR + 0.05); dim(MG[k], x, z, F, YB_SH1, "העמוד", sd > 0 ? 0.4 : 0.28); }
-          { const [x, z] = at(q, sd, 0, q.rc + 0.05); dim(MG[k], x, z, F, q.cap[1], "עד ראש הכותרת", sd > 0 ? 0.6 : 0.72); }
-          { const [x, z] = at(q, sd, 30, q.rc + 0.05); dim(MG[k], x, z, q.cap[0], q.cap[1], "הכותרת", 0.5); }
+          // YB_SIDES_503 (הערות יוני 12.2026, 21: ״התוויות חוסמות את הראות של העמודים — אולי צריך לשים אותן כסרגל קטן בשני צדי העמודים״):
+          // הקווים לצד העמוד ולא על פניו — ״העמוד״ בצד הפנימי (אל הפתח), ״עד ראש הכותרת״ ו״הכותרת״ בצד החיצוני; התוויות קטנות יותר
+          dim(MG[k], q.x, sd * (PZ - q.rc - 0.7), F, YB_SH1, "העמוד", sd > 0 ? 0.45 : 0.3);
+          dim(MG[k], q.x, sd * (PZ + q.rc + 0.7), F, q.cap[1], "עד ראש הכותרת", sd > 0 ? 0.55 : 0.4);
+          dim(MG[k], q.x, sd * (PZ + q.rc + 1.9), q.cap[0], q.cap[1], "הכותרת", 0.5);
         }
       }
       const _mp = new Vector3();
@@ -2800,7 +2803,7 @@
         for (const t of TAGS) {
           let on = any && t.grp.visible;
           if (on) { _mp.copy(t.p); t.grp.localToWorld(_mp); _mp.project(ctx.camera); on = _mp.z > -1 && _mp.z < 1 && Math.abs(_mp.x) < 1 && Math.abs(_mp.y) < 1; }
-          if (on && !t.el) { t.el = document.createElement("div"); t.el.className = "tm-measure-tag"; t.el.setAttribute("aria-hidden", "true"); t.el.textContent = t.txt; document.body.appendChild(t.el); }
+          if (on && !t.el) { t.el = document.createElement("div"); t.el.className = "tm-measure-tag sm"; t.el.setAttribute("aria-hidden", "true"); t.el.textContent = t.txt; document.body.appendChild(t.el); }
           if (on) { const x = rc.left + (_mp.x + 1) / 2 * rc.width, y = rc.top + (1 - _mp.y) / 2 * rc.height; t.el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px) translate(-50%,-135%)"; }
           if (t.el) { const ds = on ? "block" : "none"; if (t.el.style.display !== ds) t.el.style.display = ds; }
         }

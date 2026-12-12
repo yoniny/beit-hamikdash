@@ -628,7 +628,9 @@
       };
       ctx.shared.flyPoints = ctx.shared.flyPoints || {};
       // from the east, close, a little over the top: the ramp's head, the air and the altar's face side by side (follows the altar's place)
-      ctx.shared.flyPoints.rampGap = { pos: [ACX + 17.5, F + AH + 3.2, ACZ + S / 2 + 1.6], target: [ACX + 3, F + AH - 1.4, ACZ + S / 2 + 1.1] };
+      // RAMPGAP_FAR_503 (הערות יוני 12.2026, 58: ״במבט אויר של המזבח צריך שהמבט יתרחק קצת שיראו את ההבדל לכל גובה המזבח״): רחוק יותר
+      // ונמוך יותר, לאורך הרווח — מראש המזבח עד הרצפה בתוך התמונה (עד כאן — סמוך לראש בלבד)
+      ctx.shared.flyPoints.rampGap = { pos: [ACX + 33, F + AH * 0.85, ACZ + S / 2 + 1.5], target: [ACX + 2, F + AH * 0.45, ACZ + S / 2 + 1.1] };
     }
     ctx.layers = ctx.layers || {};
     ctx.layers.altarDefG = defG;
@@ -661,7 +663,9 @@
     // with its ring (Middot 3:3) and the silver bowls on the top (Sukkah 4:9) are the Second Temple's ("והם קלטו אותו הבור לתוך המזבח")
     // and are gone from here. The pit's size (r 0.6, a wet trail from the corner) - model choices.
     {
-      const PR = 0.6, PX = SHX - PR + 0.05, PZ = SHZ + PR - 0.05, PD = 1.6;
+      // SHITIN_CLEAR_503 (הערות יוני 12.2026, 17: ״השיתין קצת מסתתרים תחת כבש היסוד״): הבור זז אמה ומחצה מערבה מן הקרן — מחוץ לכבש
+      // היסוד שבשיטת התוספות (שיורד מן הקרן דרומה), ועדיין סמוך לקרן; השובל הרטוב נמשך מן הקרן אליו
+      const PR = 0.6, PX = SHX - PR - 0.9, PZ = SHZ + PR + 0.2, PD = 1.6;
       const holeMat = new MeshBasicMaterial({ color: 0x0b0907, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const disc = new Mesh(new CircleGeometry(PR, 32).rotateX(-Math.PI / 2), holeMat);
       disc.position.set(PX, F + 0.012, PZ);
@@ -677,9 +681,10 @@
       rim.position.set(PX, F + 0.02, PZ);
       shitinG.add(rim);
       const wet = new MeshBasicMaterial({ color: 0x3a2a1c, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-      const trail = new Mesh(new PlaneGeometry(0.35, 1).rotateX(-Math.PI / 2), wet);   // "ויורדין מן המזבח ולרצפה ושותתין שם" - the wet trail into it
-      trail.position.set(SHX + 0.1, F + 0.008, SHZ - 0.05);
-      trail.rotation.y = Math.PI / 4;
+      const tdx = PX - SHX, tdz = PZ - SHZ, tl = Math.hypot(tdx, tdz);
+      const trail = new Mesh(new PlaneGeometry(0.35, tl).rotateX(-Math.PI / 2), wet);   // "ויורדין מן המזבח ולרצפה ושותתין שם" - the wet trail into it
+      trail.position.set(SHX + tdx / 2, F + 0.008, SHZ + tdz / 2);
+      trail.rotation.y = Math.atan2(tdx, tdz);
       shitinG.add(trail);
     }
     // 1.3.3 (the user: "ספלים — להוסיף בשיטות"): THE TWO BOWLS OF THE LIBATIONS - a completion from the Mishnah, as the shitin beside them
@@ -1281,17 +1286,18 @@
           (MEASL[key] || (MEASL[key] = [])).push(rec);
         });
         // the height: a line up the north-east corner, outside the yesod, with its ticks at the yesod (1), the sovev (6) and the top (10)
-        const hx = ACX + W0 / 2 + 2.6, hz = ACZ - W0 / 2 - 2.6;
-        const hm = new MeshBasicMaterial({ color: 0x1e3a8a });
-        const post = new Mesh(new BoxGeometry(0.3, AH, 0.3), hm);
+        // ALTAR_RULER_503 (הערות יוני 12.2026, 13: ״סרגל גובה המזבח אמור להיות צמוד למזבח וגם יותר נאה וסולידי״): קו דק אדום כהה, צמוד
+        // לפינה (חצי אמה מחוץ ליסוד; היה אמתיים וחצי, ועמוד כחול עבה), ובכל גובה — נקודה לבנה ובה אדומה, כמו ב״מד אמות״; התוויות קטנות וסמוכות
+        const hx = ACX + W0 / 2 + 1.5, hz = ACZ - W0 / 2 - 1.5;
+        const hm = new MeshBasicMaterial({ color: 0x9b1c1c }), hw = new MeshBasicMaterial({ color: 0xffffff });
+        const post = new Mesh(new CylinderGeometry(0.09, 0.09, AH, 12), hm);
         post.position.set(hx, F + AH / 2, hz); post.userData.noPick = true; grp.add(post);
-        for (const [hy, txt, what] of [[YS, amotTxt(YS), "גובה היסוד"], [SVH, amotTxt(SVH), "הסובב — מן הרצפה"], [AH, amotTxt(AH), "קומתו — ״ועשר אמות קומתו״"]]) {
-          const tick = new Mesh(new BoxGeometry(1.4, 0.16, 0.16), hm);
-          tick.position.set(hx - 0.5, F + hy, hz); tick.userData.noPick = true; grp.add(tick);
-          ctx.labels.push({ text: txt, x: hx + 1.4, y: F + hy + 0.5, z: hz - 1.0, size: 1.3, box: true, layers: ["altarMeasures", "altarM_" + key, "altarMside"], title: what, info: INFO[key], refs: REFS });   // MEASURES_211: 1.3 (2.2) - from the side view the post stands near the eye
+        for (const [hy, txt, what] of [[0.04, null, null], [YS, amotTxt(YS), "גובה היסוד"], [SVH, amotTxt(SVH), "הסובב — מן הרצפה"], [AH, amotTxt(AH), "קומתו — ״ועשר אמות קומתו״"]]) {
+          const d0 = new Mesh(new SphereGeometry(0.26, 14, 10), hw); d0.position.set(hx, F + hy, hz); d0.userData.noPick = true; grp.add(d0);
+          const d1 = new Mesh(new SphereGeometry(0.19, 14, 10), hm); d1.position.set(hx, F + hy, hz); d1.userData.noPick = true; d1.renderOrder = 1; grp.add(d1);
+          const tick = new Mesh(new BoxGeometry(0.8, 0.07, 0.07), hm); tick.position.set(hx - 0.3, F + hy, hz + 0.3); tick.rotation.y = Math.PI / 4; tick.userData.noPick = true; grp.add(tick);
+          if (txt) ctx.labels.push({ text: txt, x: hx + 0.9, y: F + hy + 0.35, z: hz - 0.6, size: 1.0, box: true, layers: ["altarMeasures", "altarM_" + key, "altarMside"], title: what, info: INFO[key], refs: REFS });   // MEASURES_211: 1.3 (2.2) - from the side view the post stands near the eye
         }
-        const bot = new Mesh(new BoxGeometry(1.4, 0.16, 0.16), hm);
-        bot.position.set(hx - 0.5, F + 0.06, hz); bot.userData.noPick = true; grp.add(bot);
       }
       // measLayout - MEAS_SCREEN_211 (the user, 15.11.2026, of the plates seen from above: "שים לב לבריחה של הכרטיסיות" - they stood at the
       // picture's foot, under the bar; and of the ladder beside the altar: "זה עדיף, רק יותר צמוד למזבח"): the plates of the reading that
@@ -1362,7 +1368,9 @@
           // line up; until now beside the outline in the picture
           const W0 = READ[key].w[0];
           let h = 0; for (const s2 of S) if (s2.scale.y > h) h = s2.scale.y;
-          const gap = 1.12 * h, Y = READ[key].y;
+          // ALTAR_LADDER_503 (הערות יוני 12.2026, 14: ״את רשימת המידות של המזבח קצת להאריך שתתפרס יותר על פני המזבח לגובה״): הרווח בין
+          // הלוחות גדל עד שהסולם מגיע קרוב לראש המזבח (לא יותר מפי שניים מגובה לוח; עד כאן — צמודים)
+          const Y = READ[key].y, gap = L.length > 1 ? Math.max(1.12 * h, Math.min(2.2 * h, (AH - 0.4 - h) / (L.length - 1))) : h;
           // along the north face: its middle, or the nearest eighth of it that the places' panel and the card leave free (the west first)
           const R = freeRect();
           let xC = ACX;

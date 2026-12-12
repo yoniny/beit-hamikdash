@@ -3098,7 +3098,7 @@
       } catch (_) {}
       T[id] = again ? setTimeout(close, 4000) : 0;
     };
-    T[id] = setTimeout(close, ms || 15000);
+    T[id] = setTimeout(close, ms || 30000);
     return true;
   };
   //@@slot after-root-note
@@ -3119,7 +3119,7 @@
         if (ctx.shared.sectionPaint) try { ctx.shared.sectionPaint(); } catch (_) {}
       }
     };
-    S.t = setTimeout(close, ms || 15000);
+    S.t = setTimeout(close, ms || 30000);
     return true;
   };
   // FADE_HOLD_211 (the user, 15.11.2026, the row of the eastern wall's height: "החומות משתקפות, ואי אפשר לראות את גובה החומה אם היא
