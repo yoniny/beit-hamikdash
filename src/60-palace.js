@@ -1179,20 +1179,38 @@
       t.rod(r * 0.84, r * 1.14, lean(y0), y0, 0, lean(y1), y1, 0, 10);   // every ring flares upward: the leaf bases' rim
     }
     t.ell(0.2, 0.16, 0.2, lean(HT), HT + 0.02, 0, 0, 0, 0, 10, 6);        // the crown's heart
+    // REAL_PALM_503 (הערות יוני 12.2026, 43: ״את עצי הדקל בהדגמת כסא שלמה בכל השיטות הרלוונטיות תעשה עצי דקל אמתיים!״): כל כף — שדרה
+    // מקושתת, ולאורכה עשרות עלעלים צרים וארוכים משני צדיה, נטויים מעלה בצורת V, קצרים בראש הכף ובסופה, והקצה צונח; שלושים כפות בשלוש
+    // קומות (העליונות זקופות, האמצעיות נטויות, התחתונות תלויות), כפי שנראה דקל תמר. עד כאן — להב שטוח משונן לכל כף
     const FP = [], FI = [];
-    const frond = (az, elev, L, W, droop) => {   // a feathered blade: the midrib and two edges that go in and out (the leaflets), a little folded
-      const S = 12, ca = Math.cos(az), sa = Math.sin(az), base = FP.length / 3;
-      for (let i = 0; i <= S; i++) {
-        const tt = i / S, u = 0.12 + L * tt * Math.cos(elev), v = L * tt * Math.sin(elev) - droop * L * tt * tt;
-        const w = W * Math.pow(Math.sin(Math.PI * (0.07 + 0.9 * tt)), 0.75) * (i % 2 ? 1 : 0.6);
-        const cx = u * ca, cz = u * sa;
-        FP.push(cx - w * sa, v - 0.3 * w, cz + w * ca, cx, v, cz, cx + w * sa, v - 0.3 * w, cz - w * ca);
-        if (i < S) { const a = base + 3 * i; FI.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); }
+    const frond = (az, elev, L, droop, nL) => {   // the rachis from the crown's foot out and down; leaflets along it, pairs
+      const ca = Math.cos(az), sa = Math.sin(az);
+      const at = (tt) => { const u = 0.1 + L * tt * Math.cos(elev), v = L * tt * Math.sin(elev) - droop * L * tt * tt; return [u * ca, v, u * sa]; };
+      const nrm = (tt) => { const d = 0.02, a = at(Math.max(0, tt - d)), b = at(Math.min(1, tt + d)); const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1; return [dx / l, dy / l, dz / l]; };
+      const side = [-sa, 0, ca];   // across the frond, horizontal
+      for (let k = 0; k < nL; k++) {
+        const tt = 0.1 + 0.88 * (k + 0.5) / nL, p0 = at(tt), tg = nrm(tt);
+        const len = 0.5 * Math.pow(Math.sin(Math.PI * (0.06 + 0.9 * tt)), 0.7) * (0.85 + 0.3 * hs(k * 7 + az * 13));
+        const wid = 0.035;
+        for (const sd of [-1, 1]) {
+          // the leaflet's direction: out to the side, up (the V), and a little forward along the rachis
+          const up = 0.55 - 0.35 * tt, fw = 0.35;
+          let dx = side[0] * sd + tg[0] * fw, dy = up + tg[1] * fw, dz = side[2] * sd + tg[2] * fw;
+          const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l;
+          const tip = [p0[0] + dx * len, p0[1] + dy * len - 0.12 * len * len, p0[2] + dz * len];
+          const b = FP.length / 3;
+          FP.push(p0[0] - tg[0] * wid, p0[1] - tg[1] * wid, p0[2] - tg[2] * wid, p0[0] + tg[0] * wid, p0[1] + tg[1] * wid, p0[2] + tg[2] * wid,
+            (p0[0] + tip[0]) / 2 + tg[0] * wid * 0.8, (p0[1] + tip[1]) / 2 + tg[1] * wid * 0.8 + 0.01, (p0[2] + tip[2]) / 2 + tg[2] * wid * 0.8, tip[0], tip[1], tip[2]);
+          FI.push(b, b + 1, b + 2, b, b + 2, b + 3);
+        }
       }
+      // the rachis itself: a thin strip, 12 steps
+      const b0 = FP.length / 3;
+      for (let i = 0; i <= 12; i++) { const tt = i / 12, p0 = at(tt), w = 0.025 * (1 - 0.7 * tt); FP.push(p0[0] - side[0] * w, p0[1], p0[2] - side[2] * w, p0[0] + side[0] * w, p0[1], p0[2] + side[2] * w); if (i < 12) { const a = b0 + 2 * i; FI.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     };
-    for (let i = 0; i < 7; i++) frond(i * 2 * Math.PI / 7 + 0.3, 0.95 + 0.25 * hs(i), 1.7 + 0.3 * hs(i + 9), 0.2, 0.5);
-    for (let i = 0; i < 10; i++) frond(i * 2 * Math.PI / 10 + 0.1, 0.42 + 0.3 * hs(i + 20), 2.25 + 0.3 * hs(i + 30), 0.24, 0.6);
-    for (let i = 0; i < 9; i++) frond(i * 2 * Math.PI / 9 + 0.55, -0.05 + 0.28 * hs(i + 40), 2.1 + 0.3 * hs(i + 50), 0.22, 0.48);
+    for (let i = 0; i < 8; i++) frond(i * 2 * Math.PI / 8 + 0.3, 0.85 + 0.15 * hs(i), 1.45 + 0.25 * hs(i + 9), 0.4, 24);
+    for (let i = 0; i < 12; i++) frond(i * 2 * Math.PI / 12 + 0.1, 0.5 + 0.25 * hs(i + 20), 2.5 + 0.35 * hs(i + 30), 0.55, 36);
+    for (let i = 0; i < 10; i++) frond(i * 2 * Math.PI / 10 + 0.55, 0.0 + 0.25 * hs(i + 40), 2.3 + 0.3 * hs(i + 50), 0.6, 34);
     const fg = new BufferGeometry();
     fg.setAttribute("position", new BufferAttribute(new Float32Array(FP), 3));
     fg.setIndex(FI);

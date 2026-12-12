@@ -123,7 +123,11 @@
   var tour_MODES = [
     { key: "topics", label: "לפי הנושאים", desc: "כל המבטים וכל המקומות לפי סדר הלוח, כסא שלמה לפי כל מדרש, ובסוף ממש השיטות הנוספות שבתפריט, תחת ״שיטות ומחלוקות״." },
     { key: "continuous", label: "רציפה", desc: "אותן שקופיות ברצף, בתנועה איטית ובלולאה עד לעצירה." },
-    { key: "verses", label: "לפי סדר הפסוקים במלכים", desc: "מלכים א ו–ז; ח, א–יא; ח, סב–סו; י, יח–כ — הפסוקים המנוקדים, כל אחד במקומו במודל, עם רש״י והמפרשים." }
+    { key: "verses", label: "לפי סדר הפסוקים במלכים", desc: "מלכים א ו–ז; ח, א–יא; ח, סב–סו; י, יח–כ — הפסוקים המנוקדים, כל אחד במקומו במודל, עם רש״י והמפרשים." },
+    // KELIM_TOUR_503 (הערות יוני 12.2026, 41: ״תוסיף הדגמה של הכלים אחד אחרי השני לפי הסדר, שיטות תוך כדי הסדר ולא בסוף, בה כל כלי יוצג
+    // בגדול ובמבט יחיד; הזמן — תחשב כמה זמן לוקח להביט בכל כלי ולהבין אותו״): הכלים שבסוף פרק ז, כסדר הפסוקים (ז, מ–נ), כל כלי בשקופית
+    // משלו, מקרוב; דברי המפרשים עליו — באותה שקופית; זמן השקופית לפי אורך הדברים (kelimSlides, buildTour.after-btn)
+    { key: "kelim", label: "הכלים — אחד אחרי השני", desc: "כלי הבית שבסוף פרק ז, כסדר הפסוקים: כל כלי מקרוב, במבט אחד, ודברי המפרשים עליו באותה שקופית." },
 //@@end tour_VIEWS
 //@@begin tour_VIEW_GROUP
   // 1.0.1-L (L.50): the group of a view that no place of the panel flies to (a fragment of the group's name; else the previous view's group)
@@ -492,7 +496,29 @@
         return { kind: "verse", part: 2, d, ch: d.v[0], title: d.t, sub: (d.compl ? "השלמה — על מלכים א " : "מלכים א ") + vRange(d.v), text: d.kelim ? ctx.shared.kelim.info : d.x, xf: d.xf || "", refs: refs.filter((x) => x[1]),
 //@@end verseSlides
 //@@begin buildTour.after-btn
-      tip(btn, "מצגת: בחירה בין מצגת לפי הנושאים, מצגת רציפה, או מצגת לפי סדר הפסוקים במלכים");
+      tip(btn, "מצגת: בחירה בין מצגת לפי הנושאים, מצגת רציפה, מצגת לפי סדר הפסוקים במלכים, או הכלים אחד אחרי השני");
+      // KELIM_TOUR_503: the slides of the mode "kelim" - ctx.shared.kelim.items in their order (bronze, 7:40-45), then the three built in the
+      // house (the golden altar and the table, 7:48; the menorot, 7:49), then the gold ones (7:49-50). Each from near (2.2 up, 6.5 south of
+      // its middle), the exhibit on ("f": "kelim"). Its time: 5 s and a second for every 12 letters of its text, 9 s to 30 s (slide.ms)
+      const kelimSlides = () => {
+        const K = ctx.shared.kelim;
+        if (!K || !Array.isArray(K.items)) return [];
+        const msOf = (t) => Math.max(9000, Math.min(30000, 5000 + String(t || "").replace(/[^א-ת]/g, "").length / 12 * 1000));
+        const one = (it) => {
+          const a = it.fly && it.fly.target ? it.fly.target : it.anchor;
+          const text = it.text || "";
+          return { kind: "place", part: 0, group: "הכלים", title: it.name, sub: it.verse || "", text, refs: linkRefs(it.refs || []), ms: msOf(text),
+            go: [{ pos: [a[0], a[1] + 2.2, a[2] + 6.5], target: [a[0], a[1], a[2]], f: "kelim" }], out: tour_OUT };
+        };
+        const built = [["מזבח הזהב", "מלכים א ז, מח", "incenseAltar"], ["שולחן משה ועשרה השולחנות", "מלכים א ז, מח", "shulchanot"], ["מנורת משה ועשר המנורות", "מלכים א ז, מט", "menorot"]].map(([t, v, fp]) => {
+          const p = call(U.place, t) || {};
+          const text = p.info || "";
+          return { kind: "place", part: 0, group: "הכלים", title: t, sub: v, text, refs: linkRefs(p.refs || []), ms: msOf(text), go: [{ fp }], out: tour_OUT };
+        });
+        const bronze = K.items.filter((it) => /נחו?שת/.test(it.metal || "") || /ז, מ[;\s]|ז, מה/.test(it.verse || "") && !/זהב/.test(it.metal || ""));
+        const gold = K.items.filter((it) => bronze.indexOf(it) < 0);
+        return bronze.map(one).concat(built, gold.map(one));
+      };
 //@@end buildTour.after-btn
 //@@begin buildTour.elOpts
 //@@end buildTour.elOpts
@@ -523,7 +549,7 @@
         for (const [row, key] of sv.rows) setRow(row, key);
 //@@end restore
 //@@begin start
-        slides = M.key === "verses" ? verseSlides() : topicSlides();
+        slides = M.key === "verses" ? verseSlides() : M.key === "kelim" ? kelimSlides() : topicSlides();
 //@@end start
 //@@begin start-2
         // TOUR_DEFAULT_207: the row's own default (row.current) - a row may begin with another reading than its first (2.0.7: the first lottery,
@@ -533,12 +559,12 @@
 //@@begin start-3
 //@@end start-3
 //@@begin showEnd
-        elPart.textContent = mode.key === "verses" ? "לפי סדר הפסוקים" : "לפי הנושאים";
+        elPart.textContent = mode.key === "verses" ? "לפי סדר הפסוקים" : mode.key === "kelim" ? "הכלים, אחד אחרי השני" : "לפי הנושאים";
 //@@end showEnd
 //@@begin finish
 //@@end finish
 //@@begin plan.list
-        const list = M.key === "verses" ? verseSlides() : topicSlides();
+        const list = M.key === "verses" ? verseSlides() : M.key === "kelim" ? kelimSlides() : topicSlides();
 //@@end plan.list
 //@@begin retamid
 //@@end retamid

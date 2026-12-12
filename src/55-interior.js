@@ -2694,10 +2694,13 @@
         // ההיכל לצד שאל הפתח קטומה באלכסון; הקטימה היא הצלע החמישית. מן ההיכל רואים שלוש: הצד שאל ההיכל, הקטימה והצד שאל הפתח. עד
         // 5.0.0: מחומש שווה צלעות שקודקודו אל הפתח. המידות כמו קודם: מן קצה הכותל (|z| 4.54) עד שפת הפתח (|z| 3.0, רוחב הפתח 6),
         // ובולטת 0.31 משני פני הכותל (x DX ± 0.81); הקטימה - 0.45 על כל צלע (מידתה - כציור, בקירוב)
-        const POST_HX = INT_PENT_R * Math.cos(Math.PI / 10), POST_CUT = 0.45;   // 0.809: half its depth (x); the cut's legs
-        const postPlan = (s) => {   // the plan (x, z) of the post on side s (-1 north, +1 south): wall side, devir side, opening side, the cut, heichal side
+        // POINT_POST_503 (הערות יוני 12.2026, 33, ותשובתו: ״כן... לפתח (מזוזה מקבילה)... מחליפה, כך נוצר מחומש״, עם ציור): הצד שאל
+        // הפתח מחודד — שתי צלעות משופעות שנפגשות בחוד שפונה אל אמצע הפתח, אל המזוזה שמולה; עם הצד שאל ההיכל, הצד שאל הדביר והצד
+        // שצמוד לכותל — חמש צלעות. עומק החוד (0.7) — בחירת מודל. עד כאן: הפינה שבין הצד שאל ההיכל לצד שאל הפתח קטומה
+        const POST_HX = INT_PENT_R * Math.cos(Math.PI / 10), POST_AP = 0.7;   // 0.809: half its depth (x); how far the point stands out of the corners
+        const postPlan = (s) => {   // the plan (x, z) of the post on side s (-1 north, +1 south): wall-devir, devir side's end, the point, heichal side's end, heichal-wall
           const zj = s * INT_DEVIR_HOLE / 2, zo = s * INT_DEVIR_CLEAR / 2;
-          return [[DX - POST_HX, zj], [DX - POST_HX, zo], [DX + POST_HX - POST_CUT, zo], [DX + POST_HX, zo + s * POST_CUT], [DX + POST_HX, zj]];
+          return [[DX - POST_HX, zj], [DX - POST_HX, zo + s * POST_AP], [DX, zo], [DX + POST_HX, zo + s * POST_AP], [DX + POST_HX, zj]];
         };
         const pentShape = (zJamb, s) => {
           const sh = new Shape();
@@ -2724,7 +2727,7 @@
         // toward the opening down (y 24, flat), its cut on the heichal side below; y 24 .. 25.54, across the whole hole (9.08, between the jambs)
         {
           const ls = new Shape(), y0 = F + INT_DEVIR_DOOR_H, y1 = y0 + (INT_DEVIR_HOLE - INT_DEVIR_CLEAR) / 2;
-          [[DX - POST_HX, y1], [DX - POST_HX, y0], [DX + POST_HX - POST_CUT, y0], [DX + POST_HX, y0 + POST_CUT], [DX + POST_HX, y1]].forEach(([px, py], k) => { if (k === 0) ls.moveTo(px, py); else ls.lineTo(px, py); });
+          [[DX - POST_HX, y1], [DX - POST_HX, y0 + POST_AP], [DX, y0], [DX + POST_HX, y0 + POST_AP], [DX + POST_HX, y1]].forEach(([px, py], k) => { if (k === 0) ls.moveTo(px, py); else ls.lineTo(px, py); });
           ls.closePath();
           const lg = new ExtrudeGeometry(ls, { depth: INT_DEVIR_HOLE, bevelEnabled: false });
           lg.translate(0, 0, -INT_DEVIR_HOLE / 2);                      // along z, from jamb to jamb
@@ -3483,18 +3486,7 @@
         int_inst(open, dot, new MeshStandardMaterial({ color: 0xE3B13A, roughness: 0.6 }), hearts, false);
         int_inst(open, dot, new MeshStandardMaterial({ color: 0x5C8A3C, roughness: 0.6, emissive: 0x16240c, emissiveIntensity: 0.5 }), leaves, false);
         int_inst(open, dot, new MeshStandardMaterial({ color: 0x9DB86A, roughness: 0.55, emissive: 0x20280f, emissiveIntensity: 0.4 }), almonds, false);
-        const LBL = 0.27;
-        ctx.labels.push(
-          { text: "שני לחות האבנים (ח, ט)", x: ARK_X, y: ay + 0.95, z: -2.45, size: LBL, layer: "arkInside" },
-          { text: "תחתיהם: שברי הלוחות (מנחות צט.)", x: ARK_X, y: ay + 0.65, z: -2.6, size: LBL, layer: "arkInside" },
-          { text: "השם וכל כינויו (בבא בתרא יד:)", x: ARK_X - 0.62, y: ay + 1.62, z: -0.17, size: LBL, layer: "arkInside" },
-          { text: "ספר התורה (בבא בתרא יד.)", x: ARK_X - 0.3, y: ay + 1.6, z: 1.85, size: LBL, layer: "arkInside" },
-          { text: "הארגז (שמואל א ו, ח)", x: ARK_X, y: FL + 0.75, z: 2.1, size: LBL, layer: "arkInside" },
-          { text: "העמודים (בבא בתרא יד.)", x: -57.1, y: FL + 1, z: -1.05, size: LBL, layer: "arkInside" },
-          { text: "צנצנת המן (שמות טז, לג)", x: -56.72, y: FL + 0.42, z: -0.2, size: LBL, layer: "arkInside" },
-          { text: "צלוחית שמן המשחה (יומא נב:)", x: -56.95, y: FL + 0.72, z: 0.82, size: LBL, layer: "arkInside" },
-          { text: "מקל אהרן ושקדיה ופרחיה (יומא נב:)", x: -55.8, y: FL + 0.2, z: 0.2, size: LBL, layer: "arkInside" }
-        );
+        // ARK_TAGS_503: the nine small labels that stood here (LBL 0.27, layer "arkInside") went - they did not stand over the things; the tags below
         ctx.shared.arkInside = {
           on: false,
           set(v) {                                                       // never automatic: only from the pill (and the UI's own slide, which restores it)
@@ -3503,6 +3495,33 @@
             arkLid.visible = !this.on;
           }
         };
+        // ARK_TAGS_503 (הערות יוני 12.2026, 39: ״הוספת תוויות מעל כל האלמנטים במבט כל מה שבתוך הארון — לשתי השיטות״): כל זמן שהארון פתוח
+        // — תווית קטנה מעל כל דבר, צמודה אליו (לפי מקומו בפועל: היא זזה עם הארון ועם השיטה — ספר התורה בתוך הארון או על הארגז); התוויות
+        // הקטנות שעל המודל (LBL) לא עמדו על הדברים ונראו רק מקרוב
+        {
+          const TAGS = [["ark-tablet", "שני לוחות האבנים"], ["ark-broken-tablets", "שברי הלוחות"], ["ark-name-parchment", "השם וכל כינויו"], ["ark-torah-scroll", "ספר התורה"],
+            ["ark-argaz", "הארגז ששיגרו פלשתים"], ["ark-amudim", "עמודי הכסף"], ["ark-silver-post", "העמודים"], ["ark-manna-jar", "צנצנת המן"], ["ark-oil-flask", "צלוחית שמן המשחה"], ["ark-aaron-staff", "מקל אהרן"]];
+          const els = [], bb = new Box3(), pv = new Vector3();
+          let objs = null;
+          const seenUp = (o) => { for (let q = o; q; q = q.parent) if (q.visible === false) return false; return true; };
+          (ctx.animated = ctx.animated || []).push(() => {
+            const on = !!ctx.shared.arkInside.on;
+            if (!on) { for (const e of els) if (e && e.style.display !== "none") e.style.display = "none"; return; }
+            if (!objs) objs = TAGS.map(([n]) => { const L = []; ctx.root.traverse((o) => { if (o.name === n) L.push(o); }); return L; });
+            const rc = ctx.renderer.domElement.getBoundingClientRect();
+            TAGS.forEach(([, txt], i) => {
+              const o = (objs[i] || []).find(seenUp);
+              let el = els[i];
+              if (!o) { if (el) el.style.display = "none"; return; }
+              if (!el) { el = els[i] = document.createElement("div"); el.className = "tm-measure-tag sm"; el.setAttribute("aria-hidden", "true"); el.textContent = txt; document.body.appendChild(el); }
+              bb.setFromObject(o); if (bb.isEmpty()) { el.style.display = "none"; return; }
+              bb.getCenter(pv); pv.y = bb.max.y + 0.06; pv.project(ctx.camera);
+              const vis = pv.z > -1 && pv.z < 1 && Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1;
+              el.style.display = vis ? "block" : "none";
+              if (vis) el.style.transform = "translate(" + Math.round(rc.left + (pv.x + 1) / 2 * rc.width) + "px," + Math.round(rc.top + (1 - pv.y) / 2 * rc.height) + "px) translate(-50%,-120%)";
+            });
+          });
+        }
         const arkInsideAnchor = [ARK_X + ARK_W / 2 + 0.1, ay + ARK_H * 0.5, 0];
         ARK_REF.anchor = arkInsideAnchor;   // ARK_PLACE_D: moved with the ark
         ctx.shared.modelButtons.push({
@@ -3612,8 +3631,9 @@
       traksinTop: { pos: [-30, 36, 3], target: [-43.4, 31, 0] },            // the traksin above the doorway, from the heichal (its face at x -43.5)
       // its eagles, from the heichal (over the golden altar). 1.0.1-L (L.54): a little lower, so that the swellings of the staffs' ends are in
       // the frame with the eagles (K: [-35.5, 18.2, 2.6] -> [-43.4, 17.6, 0])
-      parochet: { pos: [-35.5, 17.2, 2.8], target: [-43.4, 16.2, 0] },
-      parochetDevir: { pos: [-50.5, 17.6, 2.2], target: [-44, 17.6, 0] },  // 1.0.1-K: its lions, from inside the devir (between the open doors)
+      // PAROCHET_MID_503 (הערות יוני 12.2026, 35: ״מבט פרוכת מב׳ הצדדים צריך להיות ממורכז״): מול אמצע הפרוכת (z 0), בגובה אמצעה
+      parochet: { pos: [-24, 18.5, 0.01], target: [-43.4, 18, 0] },
+      parochetDevir: { pos: [-53.5, 18.5, 0.01], target: [-44, 18, 0] },  // 1.0.1-K: its lions, from inside the devir (between the open doors)
       // the stepped window in the north wall and the floor before it - 1.0.1-L (L.14): FRONTALLY, from 0.5 inside the south skin: the whole
       // window (y 12..26) and the floor's staircase (z -10..-5.2) fill the height of the view (vertical field 48 deg, 90-entry.js)
       wallLayers: { pos: [WL.x0 + WL.w / 2, 20.4, HW - SKIN - 0.5], target: [WL.x0 + WL.w / 2, 17.86, -HW] }

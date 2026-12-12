@@ -780,6 +780,7 @@
           for (const m of [st, cn]) m.userData.noPick = true;
         }
         let pinT = 0;
+        ctx.shared.yehoyada.pinsOn = () => PG.visible;
         ctx.shared.yehoyada.pins = (ms = 20000) => { PG.visible = true; clearTimeout(pinT); pinT = setTimeout(() => { PG.visible = false; }, ms); };
       }
       ctx.shared.yehoyada.setMode("altar");   // YEHOYADA_RASHI_503 (הערות יוני 12.2026, 4): ברירת המחדל — רש״י, ארון אחד אצל המזבח

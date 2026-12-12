@@ -1085,7 +1085,8 @@
         label: "משמרות השוערים (דברי הימים א כו)",
         labelOn: "הסתר את משמרות השוערים",
         title: "עשרים ואחד הלויים שבמשמרות השוערים, במקומות המשנה (מדות א, א) כפי שהגמרא לומדת אותם מן הפסוק (תמיד כז.), בחלוקת הרא״ש לרוחות. שלושה בגוון חיוור: מקומם בבית ראשון לא נתפרש.",
-        anchor: [CO2.azE + 4, AZ + 30, 0],
+        // PINS_CLEAR_503 (יוני, 13.12.2026: ״במלבים הארון השני מוסתר ע״י המתג של משמרות השוערים״): בזמן סימון ארונות יהוידע — לא מוצג
+        anchor: () => (ctx.shared.yehoyada && typeof ctx.shared.yehoyada.pinsOn === "function" && ctx.shared.yehoyada.pinsOn() ? null : [CO2.azE + 4, AZ + 30, 0]),
         get occlude() { return gk.visible ? false : undefined; },   // TOUR_FIX_137: while it is off a wall hides it (it showed inside the heichal)
         get maxDist() { return gk.visible ? 5000 : 320; },
         get: () => gk.visible,
