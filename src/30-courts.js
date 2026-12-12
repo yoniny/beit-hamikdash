@@ -873,7 +873,7 @@
       ctx.shared.slaughterLayout = {
         current: "book",
         keys: ["book", "meiri", "raavyah", "gra"],
-        names: { book: "כציור הספר — חתיכת ארז על כל עמוד", meiri: "המאירי — קורות מעמוד לעמוד", raavyah: "הראבי״ה — שורה אחת ממזרח למערב, והשולחנות לפניה", gra: "הגר״א — שורה אחת מצפון לדרום, שולחן בין עמוד לעמוד" },
+        names: { book: "ברטנורא — חתיכת ארז על כל עמוד", meiri: "המאירי — קורות מעמוד לעמוד", raavyah: "הראבי״ה — שורה אחת ממזרח למערב, והשולחנות לפניה", gra: "הגר״א — שורה אחת מצפון לדרום, שולחן בין עמוד לעמוד" },
         set(key) {
           if (!layG[key]) return this.current;
           this.current = key;
