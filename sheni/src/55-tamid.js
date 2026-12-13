@@ -2344,7 +2344,12 @@
     KID.flatSpot = (i, d = KID_DX) => {
       const I = KIY(), o = I.spouts[i] || { a: -HP, p: [I.x, F, I.z - I.R] }, ua = [Math.sin(o.a), Math.cos(o.a)];
       const rh = Math.hypot(o.p[0] - I.x, o.p[2] - I.z) + d, yaw = o.a + Math.PI - KID_PH, fw = [Math.sin(yaw), Math.cos(yaw)], hz = (SH.priestKit && SH.priestKit.kidHZ) || 0.29;
-      return { p: [I.x + ua[0] * rh - fw[0] * hz, I.z + ua[1] * rh - fw[1] * hz], yaw };
+      const P = [I.x + ua[0] * rh - fw[0] * hz, I.z + ua[1] * rh - fw[1] * hz];
+      // STEPS_KIYOR_503 (הערות יוני 12.2026, ב2 44; הסריקה 48: לתפארת ישראל, הכיור באמצע המעלות, ושלושה מן הכהנים עמדו על רצפת העזרה שמתחת
+      // לקצה המעלות): כשהכיור על מעלות האולם (x 17.5..39.5, |z| עד 50), מי שמקומו יוצא מן המעלות מתקרב אל הכיור עד שהוא עליהן - ידיו קרובות
+      // יותר אל הדד (עד 0.9 במקום 2.0), והזרם הולך אחר ידיו (KID.waterAt)
+      if (d > 0.95 && I.x > 17.5 && I.x < 39.5 && Math.abs(I.z) < 50 && (Math.abs(P[1]) > 49.4 || P[0] > 39.3 || P[0] < 17.7)) return KID.flatSpot(i, Math.max(0.9, d - 0.25));
+      return { p: P, yaw };
     };
     // west of the drum's handles (40-altar.js: until 4.6.2 the post x 17.4, z 58.05, the handles at x 16.05 - the spot [15.15, 57.15]);
     // KIYOR_PLACE_470: by the machine wherever it stands (ctx2.shared.kiyorLayout.C)
