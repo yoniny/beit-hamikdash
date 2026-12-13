@@ -1797,7 +1797,7 @@
           current: "o0",
           onPick: (k) => { const S = ctx.shared.atarot; if (S && typeof S.set === "function") S.set(k === "o1" ? "rashi" : k === "o2" ? "ms" : "geonim"); },
           // ATAROT_MS_501: the eye inside the ulam - the gate's windows and their domes (the Yachin), or the crowns in the ulam's windows by the chains
-          fly: () => { const m = ctx.shared.atarot && ctx.shared.atarot.mode; if (m === "ms") fly([7.5, 51, 15.5], [12.4, 57, 24.6]); else if (m === "geonim") fly([11.5, 46, 9], [1.5, 57, 0]); else fly([-9, 64, 44], [-9, 57, 14]); }
+          fly: () => { const m = ctx.shared.atarot && ctx.shared.atarot.mode; if (m === "ms") fly([5.2, 57.6, 16.6], [12.4, 57, 24.6]); else if (m === "geonim") fly([-13, 60.5, 31], [-13, 57.5, 16]); else fly([-9, 58, 27], [-9, 56.6, 14.35]); }   /* ATAROT_VIEW_503 (הערות יוני 12.2026, ב2 33: ״למה הוא מציג מלמטה ולא מבט ממורכז? ... רש״י לא מציג כלום״ - העין עמדה מחוץ לכותל הדרומי, והעטרה שבחלון, בתוך עובי הכותל, לא נראתה): מבחוץ, מול החלון, בגובהו, ממורכז - והעטרה של רש״י נראית בתוך החלון (מבפנים החלונות צרים, ״שקופים אטומים״); של מלאכת שלמה מתוך האולם */
         });
         opRow({   // ALIYAH_DOOR_501 (יוני, 10.12.2026: ״66 מתג״): מקום פתח העלייה בכותל הדרום
           id: "sh116", short: "פתח העלייה — מקומו", cardFly: true,
