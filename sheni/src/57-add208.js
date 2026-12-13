@@ -3883,7 +3883,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           }
           c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t;
         };
-        const hideT = opt.red ? hairTex("#8e3a1e", "#5e2210", "#b0522c", 7) : hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = opt.red ? hairTex("#5e2414", "#3a160c", "#7e3a20", 11) : hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
+        const hideT = opt.red ? hairTex("#8e3a1e", "#5e2210", "#b0522c", 7) : hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = opt.red ? hairTex("#6e2c18", "#461a0e", "#8a4224", 11) : hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
         hideT.repeat.set(3, 5); legT.repeat.set(2, 3);
         const hide = new MeshStandardMaterial({ color: 0xffffff, map: hideT, bumpMap: hideT, bumpScale: 0.6, roughness: 0.82 }), dark = new MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.9 });
         const legHide = new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });
@@ -3904,14 +3904,48 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         add(HG, blob(H(V3k(0, 2.05, 1.2)), H(V3k(0, 1.95, 2.12)), 0.45, 0.3, 0.33, 0.24, UPk, 0.75), hide);
         add(HG, blob(H(V3k(0, 1.55, 1.3)), H(V3k(0, 1.64, 2.05)), 0.27, 0.13, 0.08, 0.07, UPk, 0.7), hide);
         const HA = V3k(0, 2.12, 2.0), HB = V3k(0, 1.42, 2.42), hax = HB.clone().sub(HA).normalize();
-        add(HG, blob(H(HA), H(HB), 0.25, 0.16, 0.25, 0.17, UPk, 0.65), hide);
-        add(HG, new SphereGeometry(1, 16, 12).scale(0.17, 0.14, 0.15), dark, H(V3k(0, 1.41, 2.45)));
-        for (const sd of [1, -1]) { const ns = add(HG, new SphereGeometry(1, 10, 8).scale(0.035, 0.025, 0.02), new MeshStandardMaterial({ color: 0x120a06, roughness: 0.6 }), H(V3k(sd * 0.07, 1.43, 2.585))); ns.castShadow = false; }   // OX_LOOK_488: the nostrils
-        for (const sd of [1, -1]) {
-          add(HG, new SphereGeometry(0.04, 10, 8), dark, H(V3k(sd * 0.215, 1.94, 2.17)));                     // the eyes
-          const ear = add(HG, new SphereGeometry(1, 12, 8).scale(0.16, 0.05, 0.085), hide, H(V3k(sd * 0.32, 2.03, 2.05))); ear.rotation.z = -sd * 0.35;
-          const horn = add(HG, taper([V3k(0, 0, 0), V3k(0.2, 0.06, 0.02), V3k(0.33, 0.22, 0.07), V3k(0.36, 0.42, 0.14)], 0.055, 0.02, 14), gold, H(V3k(sd * 0.15, 2.16, 2.0)));
-          horn.scale.set(sd, 1, 1);
+        // COW_REAL_503 (דיווח מאוצריא, 13.12.2026: ״למה הפרה מומצאת ולא חיקויו של פרה אמיתית... זה נראה גרוע״; יוני: ״תעשה״): עד עכשיו הראש -
+        // ביצה חלקה, אף כדור שחור ועיניים כנקודות, כבובת בד. עכשיו הראש כראש בקר: מצח שטוח ורחב בין הקרניים ובין העיניים, הלחיים יורדות
+        // ומצרות אל הלוע, והלוע רחב וקהה; כרית האף לחה, כהה וורדרדה, ובה שני נחיריים; העיניים בצדי הראש, בולטות מעט, ועפעף מעליהן; האוזניים
+        // עלים דקים פתוחים לצדדים, ובהירות מבפנים; ולפרה (red) קרניים קצרות של עגלה. צורת הראש ומידותיו - בחירת מודל
+        { // the skull: along the head's axis (0 the poll, 1 the muzzle's end), its breadth and its depth, a boxy section (flat forehead and cheeks)
+          const HW = [[0, 0.2], [0.12, 0.27], [0.28, 0.285], [0.45, 0.23], [0.65, 0.18], [0.82, 0.165], [0.95, 0.17], [1, 0.12]];
+          const HD = [[0, 0.17], [0.12, 0.24], [0.28, 0.27], [0.45, 0.25], [0.65, 0.21], [0.82, 0.19], [0.95, 0.17], [1, 0.11]];
+          const HO = [[0, 0.03], [0.3, 0], [0.6, -0.02], [1, -0.02]];   // the section's middle a little under the axis toward the jaw
+          const A = H(HA).add(hax.clone().multiplyScalar(-0.06)), B = H(HB).add(hax.clone().multiplyScalar(0.08)), L = A.distanceTo(B), ax = B.clone().sub(A).normalize();
+          const w = new Vector3().crossVectors(UPk, ax).normalize(), v = new Vector3().crossVectors(ax, w).normalize(), Pp = new Vector3();
+          const g = new SphereGeometry(1, 30, 22), pp = g.attributes.position;
+          for (let k = 0; k < pp.count; k++) {
+            const x = pp.getX(k), y = pp.getY(k), z = pp.getZ(k), r = Math.sqrt(Math.max(0, 1 - y * y)), t = (1 - y) / 2;
+            const ang = Math.atan2(z, x), c = Math.cos(ang), sn = Math.sin(ang), e = 0.55;   // a superellipse: |c|^e, |s|^e - squarer
+            const sx = Math.sign(c) * Math.pow(Math.abs(c), e), sz = Math.sign(sn) * Math.pow(Math.abs(sn), e), f = Math.pow(r, 0.55);
+            const bw = spl1(HW, t), bd = spl1(HD, t), off = spl1(HO, t);
+            Pp.copy(A).addScaledVector(ax, t * L).addScaledVector(w, sx * f * bw).addScaledVector(v, (sz * f + off / Math.max(bd, 1e-3)) * bd);
+            pp.setXYZ(k, Pp.x, Pp.y, Pp.z);
+          }
+          g.computeVertexNormals(); add(HG, seamless(g), hide);
+          // the muzzle's pad (moist, dark rose-brown) over the end, and the nostrils in it; the line of the mouth under it
+          const padM = new MeshStandardMaterial({ color: 0x4a2e2a, roughness: 0.35 }), holeM = new MeshStandardMaterial({ color: 0x120806, roughness: 0.6 });
+          const tip = B.clone().addScaledVector(ax, -0.05);
+          const pad = add(HG, new SphereGeometry(1, 18, 12).scale(0.17, 0.12, 0.07), padM, tip); pad.quaternion.setFromUnitVectors(V3k(0, 0, 1), ax);
+          for (const sd of [1, -1]) { const ns = add(HG, new SphereGeometry(1, 10, 8).scale(0.04, 0.026, 0.02), holeM, tip.clone().addScaledVector(w, sd * 0.075).addScaledVector(v, 0.02).addScaledVector(ax, 0.055)); ns.quaternion.copy(pad.quaternion); ns.rotateZ(sd * 0.5); ns.castShadow = false; }
+          const mo = add(HG, new SphereGeometry(1, 12, 6).scale(0.13, 0.008, 0.03), holeM, tip.clone().addScaledVector(v, -0.11).addScaledVector(ax, -0.02)); mo.quaternion.copy(pad.quaternion); mo.castShadow = false;
+          // the eyes: at the broadest, on the sides, a little forward; the lid over each
+          const eyeM = new MeshStandardMaterial({ color: 0x1a0e08, roughness: 0.18 });
+          for (const sd of [1, -1]) {
+            const E = A.clone().addScaledVector(ax, 0.3 * L).addScaledVector(w, sd * 0.262).addScaledVector(v, 0.05);
+            add(HG, new SphereGeometry(1, 12, 10).scale(0.048, 0.042, 0.05), eyeM, E);
+            const lid = add(HG, new SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.062, 0.05, 0.062), hide, E.clone().addScaledVector(w, -sd * 0.006)); lid.quaternion.setFromUnitVectors(V3k(0, 1, 0), v.clone().addScaledVector(w, sd * 0.6).normalize());
+            // the ear: a thin leaf out to the side, under and behind the horn, its inside lighter
+            const earM = opt.red ? new MeshStandardMaterial({ color: 0x9a5a44, roughness: 0.85 }) : new MeshStandardMaterial({ color: 0x8a6650, roughness: 0.85 });
+            const ec = A.clone().addScaledVector(ax, 0.02 * L).addScaledVector(w, sd * 0.4).addScaledVector(v, 0.06);
+            const ear = add(HG, new SphereGeometry(1, 14, 8).scale(0.21, 0.022, 0.085), hide, ec); ear.rotation.set(0.35, sd * 0.35, -sd * 0.3);
+            const ein = add(HG, new SphereGeometry(1, 12, 6).scale(0.16, 0.012, 0.06), earM, ec.clone().addScaledVector(v, 0.014)); ein.rotation.copy(ear.rotation);
+            // the horn: from the poll's corner out and up; the heifer's short (a young cow), the ox's longer; pale with a darker tip
+            const hs = opt.red ? 0.62 : 1;
+            const horn = add(HG, taper([V3k(0, 0, 0), V3k(0.2 * hs, 0.06 * hs, 0.02), V3k(0.33 * hs, 0.22 * hs, 0.07 * hs), V3k(0.36 * hs, 0.42 * hs, 0.14 * hs)], 0.06, 0.02, 14), gold, A.clone().addScaledVector(w, sd * 0.17).addScaledVector(v, 0.13).addScaledVector(ax, 0.04));
+            horn.scale.set(sd, 1, 1);
+          }
         }
         // the wreath of olive round the head at the horns' roots ("ועטרת של זית בראשו")
         if (!opt.plain) { const C = H(V3k(0, 2.07, 2.03)), q = new Quaternion().setFromUnitVectors(V3k(0, 0, 1), hax), w = V3k(1, 0, 0).applyQuaternion(q), v2 = V3k(0, 1, 0).applyQuaternion(q);
@@ -3925,10 +3959,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // the legs: the upper bone, the knee, the lower to the fetlock, the hoof (stands on the floor)
         const legs = OXLEG.map(([x, hy, z, a, b, , , ru]) => {
           // (the upper bone thick with its muscle, narrowing to the knee; the knee as broad as the bones on both sides of it - no ball)
-          const up = add(P, blob(V3k(0, 0.22, 0), V3k(0, -a - 0.05, 0), ru, 0.1, ru * 0.7, 0.092, V3k(0, 0, 1), 0.5, 18, 14, 2.4), hide);
-          const kn = add(P, new SphereGeometry(1, 14, 10).scale(0.098, 0.1, 0.108), hide);
-          const lo = add(P, blob(V3k(0, 0.06, 0), V3k(0, -b - 0.02, 0), 0.094, 0.075, 0.086, 0.07, V3k(0, 0, 1), 0.6, 14, 10), legHide);   // OX_LOOK_488: darker below the knee
-          const hf = add(P, new CylinderGeometry(0.075, 0.098, OXG.HOOF + 0.01, 12).translate(0, (OXG.HOOF + 0.01) / 2, 0), dark);
+          const up = add(P, blob(V3k(0, 0.38, 0), V3k(0, -a - 0.04, 0), ru * 1.12, 0.098, ru * 0.78, 0.09, V3k(0, 0, 1), 0.5, 18, 14, 2.6), hide);   // COW_REAL_503: its top deeper in the body, fuller - not a hanging sausage
+          const kn = add(P, new SphereGeometry(1, 14, 10).scale(0.084, 0.088, 0.092), legHide);   // COW_REAL_503: a smaller knee, inside the bones' ends (it showed as a ring)
+          const lo = add(P, blob(V3k(0, 0.1, 0), V3k(0, -b - 0.02, 0), 0.096, 0.07, 0.086, 0.066, V3k(0, 0, 1), 0.6, 14, 10), legHide);   // OX_LOOK_488: darker below the knee
+          // COW_REAL_503: the hoof cloven - two halves with a narrow gap between them, and the fetlock's tuft of hair over them (until now one round cup)
+          const hf = new Group(); P.add(hf);
+          for (const sd of [1, -1]) { const hh = add(hf, new CylinderGeometry(0.05, 0.062, OXG.HOOF + 0.01, 10, 1, false, 0, Math.PI).translate(0, (OXG.HOOF + 0.01) / 2, 0), dark); hh.rotation.y = sd > 0 ? 0 : Math.PI; hh.position.x = sd * 0.008; hh.scale.set(1, 1, 1.25); }
+          add(hf, new SphereGeometry(1, 10, 8).scale(0.07, 0.05, 0.075), legHide, V3k(0, OXG.HOOF + 0.03, -0.005));
           return { x, hy, z, a, b, up, kn, lo, hf, hip: V3k(x, hy, z), K: new Vector3(), F: new Vector3(), short: 0, gy: 0, lift: 0, foot: new Vector3() };
         });
         return { G, P, HG, TL, legs, visible: false };
@@ -4920,7 +4957,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             AQ.add(sillW);
             const RP = [];
             const wz = (u) => Math.sin(u * 5.3 + 0.4) * 1.6 + Math.sin(u * 14.1 + 1.3) * 0.5;
-            for (let k = 0; k <= 40; k++) { const u = k / 40, x = ex + 1.85 + u * 70; RP.push([x, EXZ + wz(u) - wz(0) * (1 - Math.min(1, u * 8))]); }   // (from the sill's lip, in line with it - until now 0.5 aside and 0.2 under it: the water seemed to run away beside the sill)
+            for (let k = 0; k <= 40; k++) { const u = k / 40, x = ex + 1.85 + u * 70; RP.push([x, EXZ + wz(u) - wz(0) * (1 - Math.min(1, u * 8))]); }
+            // KIDRON_REACH_503 (דיווח מאוצריא, 13.12.2026: ״למה אמת המים נעצרת באמצע ולא תגיע באמת לנחל קדרון? לפחות עד סוף הנראה בתוסף״;
+            // יוני: ״תעשה״): המים ״יוצאין לנחל קדרון״ (מידות ג, ב) - עד עכשיו נעצרו על המדרון, 70 אמה מן הכותל. עכשיו הם יורדים עד קרקעית
+            // הנחל שבמודל (x ~500, z 300) ומשם בתוך הנחל דרומה, עד המקום הנמוך שלו שבשטח המודל (z ~650), ושם הם נאספים. מהלך הנחל - בחירת מודל
+            { const last = RP[RP.length - 1];
+              for (let k = 1; k <= 12; k++) { const u = k / 12; RP.push([last[0] + (488 - last[0]) * u, last[1] + (EXZ + 4 - last[1]) * u + Math.sin(u * Math.PI) * 1.2]); }
+              for (let k = 1; k <= 8; k++) { const a = -Math.PI / 2 + (k / 8) * (Math.PI / 2); RP.push([488 + 12 * Math.cos(a), EXZ + 16 + 12 * Math.sin(a)]); }   // the bend into the valley (east to south)
+              for (let k = 1; k <= 18; k++) { const u = k / 18; RP.push([500 + Math.sin(u * 7.3) * 3, EXZ + 16 + u * 334]); } }   // (from the sill's lip, in line with it - until now 0.5 aside and 0.2 under it: the water seemed to run away beside the sill)
             const rill = tm_waterRibbon(RP, { width: (u) => (0.3 + 0.5 * Math.min(1, u * 4)) * (1 + (0.22 * Math.sin(u * 37) + 0.12 * Math.sin(u * 83 + 2)) * Math.min(1, u * 10)), ground: (x, z, f) => { const gy = groundAt(x, z, yX + 6, f == null ? yX - 0.7 : f), k = (x - ex - 1.85) / 0.35; return k < 1 ? yX - 0.53 + (gy - yX + 0.53) * Math.max(0, k) : gy; }, lift: 0.04, speed: 1.6, scale: 0.4, alpha: (u) => Math.min(1, (1 - u) / 0.1) });   // (it sinks into the valley's ground at its end, not cut)
             AQ.add(rill);
             const fo = new Mesh(new CircleGeometry(0.42, 18).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0xeef6fb, roughness: 0.5, transparent: true, opacity: 0.55, depthWrite: false }));   // a little foam where it comes off the sill

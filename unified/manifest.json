@@ -223,7 +223,13 @@
           "fields": [
             "fullText",
             "findRef"
-          ]
+          ],
+          "when": {
+            "storage": {
+              "key": "tm.ui.searchButton",
+              "notEquals": false
+            }
+          }
         }
       ]
     }

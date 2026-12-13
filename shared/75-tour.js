@@ -1702,6 +1702,15 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           if (cur && cur.anim) cur.anim.scrolled = true;
         }, { passive: true });
       }
+      // REPORT_PAUSE_503: paused for the report window - back on its way when the window closes (sent or cancelled)
+      let repPaused = false;
+      setInterval(() => {
+        if (!repPaused) return;
+        const d = document.getElementById("tm-report");
+        if (d && d.style.display === "flex") return;
+        repPaused = false;
+        if (running && paused) setPaused(false);
+      }, 300);
       // F4 / UX6: any pointer on the model, the nav buttons, the model's pills or the panel = the user takes over; the wheel outside the
       // banner and the panel too. Not the tour's own elements, not the cloud dialog; synthetic pointer events (90-entry.js) are ignored
       document.addEventListener("pointerdown", (e) => {
@@ -1712,6 +1721,12 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         // TOUR_SOFT_204 (the user, 12.11.2026 02:14: "סגירת כרטיס צף או קיפול במצגת או בכל הדגמה אינה נחשבת פקודה"): closing a floating
         // card, folding it, folding a group of the panel or the panel itself - not the user taking over
         if (t && t.closest && t.closest("#tm-xcard .x, #tm-card .x, .tm-rt, #tm-burger, summary")) return;
+        // REPORT_PAUSE_503 (דיווח מאוצריא, 13.12.2026: ״שליחת דיווח תוך כדי מצגת עוצרת את המצגת ויוצאת ממנה... למה ששליחת דיווח לא תעצור
+        // את המצגת ובסיום ימשיך״): הדיווח אינו ״המשתמש לוקח את ההגה״ - המצגת עוצרת במקומה כשנפתח חלון הדיווח, וממשיכה מאותו מקום כשהוא נסגר
+        if (t && t.closest && t.closest("#tm-report-link, #tm-report")) {
+          if (!paused) { setPaused(true); repPaused = true; }
+          return;
+        }
         downPtrs.add(e.pointerId);   // tour-6: held while it is down
         userInteract();
       }, true);
