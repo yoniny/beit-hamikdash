@@ -400,7 +400,9 @@
           if (r.width > 40 && r.width < window.innerWidth * 0.6) { if (r.left > window.innerWidth / 2) x1 = r.left; else x0 = r.right; }
         }
       } catch (_) {}
-      try {
+      // CAP_STEADY_503 (הערות יוני 12.2026, ב2 42: ״הכתוביות כל הזמן מנסות לברוח הצידה, וחוזרות לאמצע — צריך שיהיו תמיד באמצע״): הכרטיס הצף
+      // אינו מזיז אותן עוד (עד כאן, כשנפתח ונסגר, הן קפצו הצידה וחזרו); רק הלוח הקבוע קובע את אמצע החלק של המודל
+      if (false) try {
         const xc = document.getElementById("tm-xcard");
         if (shown(xc) && !xc.classList.contains("min")) {
           const r = xc.getBoundingClientRect();
