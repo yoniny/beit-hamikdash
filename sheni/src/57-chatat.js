@@ -34,6 +34,16 @@
     ctx2.root.add(G);
     const FK = tm_figKit(ctx2, SH.priestKit, G);
     if (!FK) return;
+    // NITZ_KOHEN_503 (יוני, 13.12.2026, על שומרי עליית שער הניצוץ: ״איך זה נראה כהנים?״): עד עכשיו ישבו שם שלוש דמויות פשוטות של ההמון,
+    // שנראו כחרוטים. עכשיו - שלושה כהנים בבגדי הכהונה, הדמויות המלאות של ההדגמות (SH.priestKit), עומדים לפני הספסל שבעלייה. העלייה נבנית
+    // ב־30-courts.js לפני שערכת הכהנים קיימת, ולכן הם נבנים כאן ונוספים לקבוצת השומרים (נראים רק בשעת לילה, כמוה). עמידתם ומקומם - בחירת מודל
+    try {
+      const NG = ctx2.layers && ctx2.layers.nitzotzGuards;
+      if (NG) {
+        const FKN = tm_figKit(ctx2, SH.priestKit, NG);
+        if (FKN) [[-81, -65.9, Math.PI - 0.25], [-78, -66.3, Math.PI], [-75, -65.9, Math.PI + 0.25]].forEach(([x, z, yaw], i) => { const K = FKN.kohen(i + 3, "nitzotzKohenFull"); FKN.stand(K, x, 40.9, z, yaw); });
+      }
+    } catch (_) {}
     const { fl, FLC, KF, kohen, rest, stand, toW, reach, way, along, RH, LH, holdMz, mzLip } = FK;
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u;
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));

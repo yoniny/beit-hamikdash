@@ -1173,20 +1173,26 @@
     // the storeys' heights (176, 182, 207, 208): mode - of the other readings ("tyt" | "yr"), rmode - of the Rambam's ("tyt" | "ml" | "ml2");
     // in R. Shemaya's otem both "yr" (htKey, rmKey); sync() after the otem's reading changes
     // HEIGHT_SLIDE_503 (הערות יוני 12.2026, ב2 32 ב: ״צריך שיוצג בבירור ההבדל בין שיטות הגובה״ - לבחירתו, ״א״): בבחירת שיטת גובה מן הכרטיס הקומות
-    // מחליקות לאט (שלוש שניות) מגובהן לשיטה הקודמת אל גובהן החדש, וקווים אדומים סביב הבית מסמנים את רצפות הקומות לשיטה הקודמת - בזמן התנועה ועוד
+    // מחליקות לאט (שלוש שניות) מגובהן לשיטה הקודמת אל גובהן החדש, ורצפות התאים מודגשות בזהב (HS_GLOW_503) - בזמן התנועה ועוד
     // ארבע שניות אחריה (כמו המזבח, ALTAR_SLIDE_503)
     const hsLv = () => { const CR = ctx2.shared.cellsReading; if (CR && CR.mode === "rambam") { const R = HT_RM[shemayaOn() ? "yr" : HTS.rmode] || HT_RM.tyt; return R.o; } return HT_ST[shemayaOn() ? "yr" : HTS.mode] || HT_ST.tyt; };
-    // HS_GHOST_503 (יוני, 13.12.2026, על הקווים: ״מה הקווים מראים?״): עד עכשיו - קווים דקים סביב הבית, שנראו מבעד לכל דבר ובמבט החתוך
-    // חצו את התמונה באלכסון בלי פשר. עכשיו - רצפות התאים עצמן, בגובהן לשיטה הקודמת: העתק אדום שקוף של כל רצפה (כל לוח אופקי דק בתאים
-    // שבגובה רצפה של השיטה החדשה), מוזז אל גובה אותה רצפה בשיטה הקודמת, ותווית אחת. כך נראה בתוך התאים עצמם היכן היתה כל רצפה
+    // HS_GHOST_503 (13.12.2026): בתחילה - קווים אדומים סביב הבית, אחר כך - העתק אדום של הרצפות בגובה הקודם. שניהם לא נשארו; ראה HS_GLOW_503
     const hsG = new Group(); hsG.visible = false; hsG.name = "cellsHeightGhost"; ctx2.scene.add(hsG);
-    const hsM = new MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.16, depthWrite: false, side: DoubleSide }), hsE = new LineBasicMaterial({ color: 0xff2a1a });
-    ctx2.labels.push({ text: "אדום — רצפות התאים לשיטה הקודמת", x: -40, y: 0, z: -24, size: 1.1, box: true, rim: "#ff2a1a", layer: "cellsHeightGhost" });
-    const hsL = ctx2.labels[ctx2.labels.length - 1];
+    // HS_GLOW_503 (יוני, 13.12.2026, על ההעתק האדום: ״לא מוצא חן בעיני... אולי מספיק להבליט את רצפת התאים?״; ואחר כך, על ההדגשה של כל
+    // הרצפה לכל אורכה: ״למה זה צריך להיות משוך כלפי החוצה? שים את זה בולט בנקודה שם, מה אני צריך לראות?״): מה שצריך לראות - כמה עלתה או
+    // ירדה כל רצפה. לכן בכל קומה רק קטע קצר של שפת הרצפה, בנקודה הקרובה ביותר למקום שאליו מסתכלים, צבוע זהב, וזז עם התאים; ולידו תווית:
+    // ״רצפת הקומה האמצעית — עלתה חמש אמות״. נראה בזמן התנועה ועוד ארבע שניות, ודוהה
+    const hsM = new MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: 0.92, depthWrite: false }), hsE = new LineBasicMaterial({ color: 0xfff1a8, transparent: true, opacity: 1 });
+    const HS_NAMES = ["רצפת הקומה התחתונה", "רצפת הקומה האמצעית", "רצפת הקומה העליונה"];
+    const HS_NUM = ["", "אמה אחת", "שתי אמות", "שלוש אמות", "ארבע אמות", "חמש אמות", "שש אמות", "שבע אמות", "שמונה אמות", "תשע אמות", "עשר אמות"];
+    const hsTags = [];
+    const hsTagClear = () => { for (const t of hsTags) { try { t.el.remove(); } catch (_) {} } hsTags.length = 0; };
     const hsBuild = (grp, lv0, lv1) => {
-      for (const c of hsG.children.slice()) { hsG.remove(c); }
+      for (const c of hsG.children.slice()) { hsG.remove(c); if (c.geometry) c.geometry.dispose(); }
+      hsTagClear();
       grp.updateMatrixWorld(true);
-      const bb = new Box3(); let top = null;
+      const tg = ctx2.controls && ctx2.controls.target ? ctx2.controls.target.clone() : new Vector3(-40, 20, -24);
+      const bb = new Box3(), best = [null, null, null];
       grp.traverse((o) => {
         if (!o.isMesh || o.isInstancedMesh || !o.geometry) return;
         let v = true; for (let q = o; q && q !== grp; q = q.parent) if (!q.visible) { v = false; break; } if (!v) return;
@@ -1194,29 +1200,57 @@
         if (bb.isEmpty() || bb.max.y - bb.min.y > 1.3 || (bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) < 4) return;   // a thin, wide slab
         const k = lv1.findIndex((h) => Math.abs(bb.max.y - h) < 0.7);
         if (k < 0 || k > 2) return;   // the three floors (not the roof)
-        const m = new Mesh(o.geometry, hsM); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.matrix.elements[13] += lv0[k] - lv1[k]; m.renderOrder = 8; m.userData.noPick = true;
-        hsG.add(m);
-        const e = new LineSegments(new EdgesGeometry(o.geometry), hsE); e.matrixAutoUpdate = false; e.matrix.copy(m.matrix); e.userData.noPick = true; hsG.add(e);
-        if (!top || bb.max.y + lv0[k] - lv1[k] > top.y) top = { x: (bb.min.x + bb.max.x) / 2, y: bb.max.y + lv0[k] - lv1[k], z: (bb.min.z + bb.max.z) / 2 };
+        const d = bb.distanceToPoint(tg);
+        if (!best[k] || d < best[k].d) best[k] = { d, b: bb.clone() };
       });
-      return top;
+      best.forEach((B, k) => {
+        if (!B) return;
+        const b = B.b, cx = Math.min(Math.max(tg.x, b.min.x), b.max.x), cz = Math.min(Math.max(tg.z, b.min.z), b.max.z);
+        const wx = Math.min(b.max.x - b.min.x, 2.2), wz = Math.min(b.max.z - b.min.z, 2.2);
+        const x = Math.min(Math.max(cx, b.min.x + wx / 2), b.max.x - wx / 2), z = Math.min(Math.max(cz, b.min.z + wz / 2), b.max.z - wz / 2);
+        const geo = new BoxGeometry(wx + 0.12, b.max.y - b.min.y + 0.16, wz + 0.12);
+        const m = new Mesh(geo, hsM); m.position.set(x, (b.min.y + b.max.y) / 2, z); m.renderOrder = 8; m.userData.noPick = true; hsG.add(m);
+        const e = new LineSegments(new EdgesGeometry(geo), hsE); e.position.copy(m.position); e.userData.noPick = true; hsG.add(e);
+        const dd = Math.round(lv1[k] - lv0[k]), n = Math.abs(dd);
+        const el = document.createElement("div");
+        el.textContent = HS_NAMES[k] + " — " + (dd === 0 ? "לא זזה" : (dd > 0 ? "עלתה " : "ירדה ") + (HS_NUM[n] || n + " אמות"));
+        el.setAttribute("aria-hidden", "true");
+        el.style.cssText = "position:fixed;left:0;top:0;z-index:30;pointer-events:none;white-space:nowrap;direction:rtl;font:600 13px/1.3 system-ui,sans-serif;color:#2a1c00;background:#ffc21a;border:1px solid #fff1a8;border-radius:7px;padding:2px 9px;box-shadow:0 1px 4px rgba(0,0,0,.45);display:none";
+        document.body.appendChild(el);
+        hsTags.push({ el, m });
+      });
+      return null;
     };
     ctx2.layers.cellsHeightGhost = hsG;
-    const HS = { t0: -1, g: null, dy: 0, off: 0 };
+    const HS = { t0: -1, g: null, dy: 0, off: 0, f0: -1 };
     const hsStart = (lv0) => {
       const lv1 = hsLv(), ck = ckNow(ctx2.shared.cellsReading), P = cellParts[ck];
       if (!P || Math.abs(lv1[0] - lv0[0]) < 1e-3) return;
-      if (HS.g) HS.g.position.y = 0; P.grp.position.y = 0;
-      { const tp = hsBuild(P.grp, lv0, lv1); if (tp) { hsL.x = tp.x; hsL.y = tp.y + 1.2; hsL.z = tp.z; try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === hsL) sp.position.set(hsL.x, hsL.y, hsL.z); } catch (_) {} } }
-      hsG.visible = true; clearTimeout(HS.off);
+      if (HS.g) HS.g.position.y = 0; P.grp.position.y = 0; hsG.position.y = 0;
+      hsBuild(P.grp, lv0, lv1);
+      hsG.visible = true; clearTimeout(HS.off); HS.f0 = -1; hsM.opacity = 0.92; hsE.opacity = 1;
       if (HS.g && HS.g !== P.grp) HS.g.position.y = 0;
-      HS.g = P.grp; HS.dy = lv0[0] - lv1[0]; HS.t0 = performance.now(); P.grp.position.y = HS.dy;
+      HS.g = P.grp; HS.dy = lv0[0] - lv1[0]; HS.t0 = performance.now(); P.grp.position.y = HS.dy; hsG.position.y = HS.dy;
     };
     if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
+      if (HS.f0 >= 0) {   // דהייה, שנייה וחצי, אחרי ארבע שניות של עמידה
+        const f = (performance.now() - HS.f0) / 1500;
+        if (f >= 1) { HS.f0 = -1; hsG.visible = false; hsM.opacity = 0.92; hsE.opacity = 1; hsTagClear(); } else if (f > 0) { hsM.opacity = 0.92 * (1 - f); hsE.opacity = 1 - f; for (const t of hsTags) t.el.style.opacity = String(1 - f); }
+        if (ctx2.requestRender) ctx2.requestRender();
+      }
+      if (hsTags.length && ctx2.camera) {   // the tags follow their marks on the screen
+        const el0 = ctx2.renderer ? ctx2.renderer.domElement : document.querySelector("canvas"), rc = el0.getBoundingClientRect(), v = new Vector3();
+        for (const t of hsTags) {
+          t.m.getWorldPosition(v); v.y += 0.9; v.project(ctx2.camera);
+          const on = hsG.visible && v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1;
+          t.el.style.display = on ? "block" : "none";
+          if (on) t.el.style.transform = "translate(" + Math.round(rc.left + (v.x + 1) / 2 * rc.width) + "px," + Math.round(rc.top + (1 - v.y) / 2 * rc.height) + "px) translate(-50%,-100%)";
+        }
+      }
       if (HS.t0 < 0 || !HS.g) return;
       const u = Math.min(1, (performance.now() - HS.t0) / 3000), e = u * u * (3 - 2 * u);
-      HS.g.position.y = HS.dy * (1 - e);
-      if (u >= 1) { HS.t0 = -1; HS.g.position.y = 0; HS.off = setTimeout(() => { hsG.visible = false; }, 4000); }
+      HS.g.position.y = HS.dy * (1 - e); hsG.position.y = HS.g.position.y;
+      if (u >= 1) { HS.t0 = -1; HS.g.position.y = 0; hsG.position.y = 0; HS.f0 = performance.now() + 4000; }
     });
     ctx2.shared.cellsHeights = {
       get mode() { return HTS.mode; }, get rmode() { return HTS.rmode; },

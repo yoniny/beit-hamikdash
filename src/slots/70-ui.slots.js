@@ -2518,8 +2518,9 @@
               const stem = new Mesh(new CylinderGeometry(0.13, 0.13, 1.4, 10), am); stem.position.y = 1.1 + 0.7; m.add(stem);
               for (const o of [cone, stem]) { o.renderOrder = 991; o.userData.noPick = true; o.name = "tm-hi-mark"; }
               m.geometry = { dispose() {} }; m.material = { dispose() { am.dispose(); } };
+              if (q.scale) m.scale.setScalar(q.scale);   // YESOD_GOLD_503: חץ גדול
               m.position.copy(c); S.g0.add(m);
-              q.box = new Box3(c.clone(), c.clone().add(new Vector3(0, 2.5, 0)));
+              q.box = new Box3(c.clone(), c.clone().add(new Vector3(0, 2.5 * (q.scale || 1), 0)));
             } else {
               q.box.getSize(sz); c = q.box.getCenter(new Vector3());
               m = new Mesh(new BoxGeometry(sz.x + 0.3, sz.y + 0.3, sz.z + 0.3), new MeshBasicMaterial({ color: q.color, transparent: true, opacity: 0.5, depthTest: false, depthWrite: false }));
@@ -2551,23 +2552,17 @@
               // YESOD_ARROW_503 (יוני, 13.12.2026: ״כאן אין יסוד למה הוא באויר, תעשה חץ אדום קטן מיקום המדויק״): לרבינו תם — חץ אדום קטן
               // שחודו על הרצפה, באמצע המקום שבו עומד היסוד לתוספות; לתוספות — היסוד עצמו מסומן בזהב
               const mid = best.getCenter(new Vector3()); mid.y = best.min.y;
-              // YESOD_SEE_503 (יוני, 13.12.2026: ״היסוד בדרום לתוס׳ למה לא רואים את היסוד עצמו - מי צריך קו צף? תראה את היסוד ממש!״): לתוספות
-              // - במקום התיבה הזוהרת שנראתה מבעד לכבש, הכבשים שמעל היסוד נעשים שקופים לשלושים שניות, ורואים את אבן היסוד עצמה, ועליה התווית
+              // YESOD_SEE_503 (13.12.2026): בתחילה הכבשים שמעל היסוד נעשו שקופים. יוני: ״לא לשקף את הכבש במבט היסוד בדרום מקס׳ תוסיף חץ (בצבע
+              // בעז׳) מעליו״ - YESOD_GOLD_503: הכבש נשאר כמות שהוא, וחץ זהב גדול עומד מעליו, וחודו על פני הכבש, ממש מעל אמצע היסוד שתחתיו
+              let at = mid.clone();
               if (on) {
-                const ow = [], ob = new Box3();
-                ctx.scene.traverse((o) => {
-                  if (!o.isMesh || !o.visible || !o.material || Array.isArray(o.material) || o.name === "tm-hi-mark") return;
-                  try { ob.setFromObject(o); } catch (_) { return; }
-                  if (ob.isEmpty() || ob.max.y <= best.max.y + 0.05 || ob.min.y > best.max.y + 12) return;   // above the yesod's top, the ramps' height
-                  if (ob.max.x < best.min.x || ob.min.x > best.max.x || ob.max.z < best.min.z - 0.3 || ob.min.z > best.max.z + 0.3) return;
-                  if (ob.max.z - ob.min.z > 40 || ob.max.x - ob.min.x > 40) return;   // not the court's floor or walls
-                  const g2 = o.material.clone(); g2.transparent = true; g2.opacity = 0.22; g2.depthWrite = false;
-                  ow.push([o, o.material, o.castShadow]); o.material = g2; o.castShadow = false;
-                });
-                const back = () => { for (const [o, m0, cs] of ow) { if (o.material !== m0) { o.material.dispose(); o.material = m0; o.castShadow = cs; } } ow.length = 0; if (ctx.requestRender) ctx.requestRender(); };
-                clearTimeout(yesodMark.tmr); if (yesodMark.back) yesodMark.back(); yesodMark.back = back; yesodMark.tmr = setTimeout(back, 30000);
+                try {
+                  const T = ctx.THREE, rc = new T.Raycaster(new Vector3(mid.x, best.max.y + 40, mid.z + 0.0), new Vector3(0, -1, 0), 0, 60);
+                  const hits = rc.intersectObjects(ctx.scene.children, true).filter((h) => h.object.isMesh && h.object.name !== "tm-hi-mark" && !(h.object.userData && h.object.userData.noPick) && (() => { for (let q = h.object; q; q = q.parent) if (!q.visible) return false; return true; })());
+                  if (hits.length && hits[0].point.y > best.max.y - 0.05) at = hits[0].point.clone();
+                } catch (_) {}
               }
-              hiMarks([on ? { box: best, tagOnly: true, text: "היסוד שבדרום — לתוספות (הכבש שקוף)" } : { arrow: true, at: mid, color: 0xe53935, text: "כאן אין יסוד — לרבינו תם" }]);
+              hiMarks([on ? { arrow: true, at, color: 0xffc21a, scale: 2.2, text: "כאן, מתחת לכבש — היסוד שבדרום (לתוספות)" } : { arrow: true, at: mid, color: 0xe53935, text: "כאן אין יסוד — לרבינו תם" }]);
             };
 
             opRow({

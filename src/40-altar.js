@@ -1081,12 +1081,15 @@
       lay.visible = false;
       g.add(lay);
       ctx.layers.altarProfile = lay;
-      // on the east side, which the altar's fly point (from the south-east) sees: each beside its own step, 1.6 out (checked in a render)
+      // on the east side, which the altar's fly point (from the south-east) sees: each beside its own step, 1.6 out (checked in a render) - the yesod's: YESOD_LBL_503
       // 1.3.2: one set for each reading of the altar (the layers of its body - defG / yoseG)
-      for (const [ex, zn, L] of [[XE, ZN, "altarDefG"], [YXE, YZN, "altarYoseG"]]) ctx.labels.push(
+      // YESOD_LBL_503 (יוני, 13.12.2026: ״בכרטיס המחלוקת היסוד מופיע במזרח, וצריך להיות בדרום״): תווית ״היסוד״ עמדה בצד המזרחי, ליד הקרן
+      // הצפונית - שם יש רק אמה אחת של יסוד. עכשיו - על היסוד שבדרום, בקרן הדרומית המערבית, מערבה לכבש: שם יש יסוד בשתי השיטות (לתוספות - כל
+      // הדרום; לרבינו תם - ״ואוכל בדרום אמה אחת״), ושם מסתכל מבט הכרטיס (mizbeachSW)
+      for (const [ex, zn, xw, zs, L] of [[XE, ZN, XW, ZS, "altarDefG"], [YXE, YZN, YXW, YZS, "altarYoseG"]]) ctx.labels.push(
         { text: "הסובב", x: ex + 1.6, y: F + SVH + 1.2, z: ACZ - 3, size: 2.2, layers: ["altarProfile", L], info: PROFILE.sovev.info, refs: PROFILE.sovev.refs },
         { text: "חוט הסיקרא", x: ex + 1.6, y: F + AH / 2 - 0.9, z: ACZ + 3, size: 2, layers: ["altarProfile", L], info: PROFILE.redLine.info, refs: PROFILE.redLine.refs },
-        { text: "היסוד", x: ex + 1.6, y: F + 1.6, z: zn - 0.5, size: 2.2, layers: ["altarProfile", L], info: PROFILE.yesod.info, refs: PROFILE.yesod.refs }
+        { text: "היסוד", x: xw + 0.6, y: F + 1.8, z: zs + 1.8, size: 2.2, layers: ["altarProfile", L], info: PROFILE.yesod.info, refs: PROFILE.yesod.refs }
       );
       // 1.3.5: the three rovdin's label over the ramp's head, in each reading of the altar
       const ROVDIN = {
@@ -1467,7 +1470,7 @@
       // (drawn for 15 s by the row - the four amot show as the strip between the line and the altar), the east face, and the foot
       // of the south-east corner, where the south yesod ends or is not
       ctx.shared.flyPoints.mizbeachSE = { pos: [ACX + 37, F + 24, ACZ - 12], target: [ACX + 5, F + 1, ACZ + 2] };
-      ctx.shared.flyPoints.yesodSouth = { pos: [ACX + 25, F + 9, ACZ + 33], target: [ACX - 2, F + 0.6, ACZ + 11.5] };   // YESOD_SEE_503: מדרום־מזרח, נמוך - פני המזבח הדרומיים והיסוד שלרגליהם, מבעד לכבש השקוף
+      ctx.shared.flyPoints.yesodSouth = { pos: [ACX + 25, F + 14, ACZ + 36], target: [ACX - 2, F + 3, ACZ + 12] };   // YESOD_SEE_503: מדרום־מזרח - פני המזבח הדרומיים, הכבש וחץ הזהב שמעליו (YESOD_GOLD_503)
       const FPK = ["mizbeach", "mizbeachSW", "mizbeachSE", "mizbeachRamps", "shitin", "mizbeachTop", "mizbeachMeasures", "sfalim", "leviim", "rampGap"];   // 1.3.3: the measures' view too
       const fp0 = {};
       for (const k of FPK) if (ctx.shared.flyPoints[k]) fp0[k] = { pos: ctx.shared.flyPoints[k].pos.slice(), target: ctx.shared.flyPoints[k].target.slice() };

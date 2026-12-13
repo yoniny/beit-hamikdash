@@ -2827,30 +2827,57 @@
         // "לשכת החותמות" by the names' reading - the north-west (reading a) or the north-east, beside the altar's stones (reading b):
         // "ארבעה חותמות היו במקדש, וכתוב עליהן, עגל, זכר, גדי, חוטא" (Shekalim 5:3; book 54, line 33) - four trays on a table by the
         // wall, in each a few tokens, its word over it. Ben Azzai's five ("וארמית כתוב עליהן ... חוטא דל, וחוטא עשיר") are told in
-        // the card, not drawn. MODEL CHOICES: the table, the trays, the tokens' look (clay discs), their place in the room.
+        // the card, not drawn. MODEL CHOICES: the table, the trays, the tokens' look (SEALS_KLAF_503: פיסות קלף), their place in the room.
         {
-          const clayS = new MeshStandardMaterial({ color: 0xb98a5e, roughness: 0.9 }), trayM = new MeshStandardMaterial({ color: 0x6a4a30, roughness: 0.85 });
+          const trayM = new MeshStandardMaterial({ color: 0x6a4a30, roughness: 0.85 });
           const WORDS = ["עגל", "זכר", "גדי", "חוטא"];
-          const sealsAt = (par, tx, tz, lay) => {
-            H2.box(par, 0.9, 0.1, 3.0, M2.cedar, tx, FL + 1.2, tz);
-            for (const sx2 of [-1, 1]) for (const sz2 of [-1, 1]) H2.box(par, 0.1, 1.2, 0.1, M2.cedar, tx + sx2 * 0.36, FL, tz + sz2 * 1.38);
+          const slipG = new BoxGeometry(0.5, 0.008, 0.35), slipMs = {};
+          const slipM = (w) => {   // SEALS_KLAF_503: פיסת קלף - הכתוב שעליה בדיו, וטביעת חותם הגזבר בפינה
+            if (slipMs[w]) return slipMs[w];
+            const cv = document.createElement("canvas"); cv.width = 170; cv.height = 120; const c = cv.getContext("2d");
+            c.fillStyle = "#e9dbb4"; c.fillRect(0, 0, 170, 120);
+            c.strokeStyle = "rgba(120,90,40,.35)"; c.lineWidth = 3; c.strokeRect(2, 2, 166, 116);
+            c.fillStyle = "#2a1c10"; c.font = "bold 50px 'Frank Ruhl Libre','David',serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(w, 95, 52);
+            c.fillStyle = "#8e2a1c"; c.beginPath(); c.arc(30, 92, 17, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = "#5e160c"; c.lineWidth = 2; c.beginPath(); c.arc(30, 92, 11, 0, Math.PI * 2); c.stroke();
+            const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+            return (slipMs[w] = new MeshStandardMaterial({ color: 0xffffff, map: tx, roughness: 0.92 }));
+          };
+          // SEALS_BIG_503 (יוני, 13.12.2026: ״תגדיל את החותמות לדלפק גדול ונראה היטב בעין (תעביר את זה מיקום - יש לך מספיק מקום)״): עד עכשיו
+          // שולחן צר (0.9 על 3) צמוד לכותל, ובו מגשים קטנים. עכשיו - דלפק ארז גדול, שש אמות וחצי לאורך ואמה ושמונה טפחים לרוחב, בחלקה הצפוני של
+          // הלשכה המוגדלת, באמצע רוחבה (הרחק מפי הירידה לבית הטבילה שבדרום הלשכה הצפונית־מערבית, ומערימת האבנים שבאמצע הצפונית־מזרחית); עליו
+          // ארבעה מגשים גדולים, בכל אחד עשרות חותמות, ומעל כל אחד שמו באותיות גדולות. גודל הדלפק, מקומו וצורת החותמות - בחירת מודל
+          const sealsAt = (par, cx, cz, lay) => {
+            const tz = cz - 5.6, L = 6.5, Dp = 1.8, Ht = 1.3;
+            H2.box(par, L, 0.14, Dp, M2.cedar, cx, FL + Ht - 0.14, tz);                                  // the top
+            H2.box(par, L - 0.3, Ht - 0.14, Dp - 0.5, M2.cedar, cx, FL, tz);                            // the body
+            H2.box(par, L - 0.1, 0.12, Dp - 0.3, M2.cedar, cx, FL, tz);                                 // the plinth
             WORDS.forEach((w, i) => {
-              const z = tz - 1.05 + i * 0.7;
-              H2.box(par, 0.62, 0.05, 0.5, trayM, tx, FL + 1.3, z);
-              for (let k = 0; k < 7; k++) H2.cyl(par, 0.085, 0.085, 0.03, clayS, tx - 0.16 + (k % 3) * 0.16, FL + 1.35 + Math.floor(k / 3) * 0.03, z - 0.1 + ((k * 2) % 3) * 0.1, 10);
-              ctx2.labels.push({ text: w, x: tx, y: FL + 1.95, z, size: 0.42, far: 34, layers: lay });
+              const x = cx - 2.4 + i * 1.6;
+              H2.box(par, 1.36, 0.08, 1.4, trayM, x, FL + Ht, tz);
+              for (const sx2 of [-1, 1]) H2.box(par, 0.05, 0.12, 1.4, trayM, x + sx2 * 0.66, FL + Ht + 0.08, tz);
+              for (const sz2 of [-1, 1]) H2.box(par, 1.36, 0.12, 0.05, trayM, x, FL + Ht + 0.08, tz + sz2 * 0.68);
+              // SEALS_KLAF_503 (יוני, 13.12.2026, ״7. א״): החותמות - פיסות קלף קטנות, ״חתיכת קלף קטן מחותם בחותם הגזבר״ (תפארת ישראל, יכין
+              // שקלים ה, כג; 768:396); על כל אחת הכתוב שעליה, ובפינתה טביעת חותם אדומה. עד עכשיו - דסקיות חרס, בלי מקור. ארבע ערימות בכל מגש;
+              // גודל הפיסות, הכתב ומספרן - בחירת מודל
+              const sm = slipM(w);
+              for (let pk = 0; pk < 4; pk++) for (let k = 0; k < 7; k++) {
+                const sl = new Mesh(slipG, sm); sl.position.set(x - 0.3 + (pk % 2) * 0.6 + (((k * 7) % 5) - 2) * 0.012, FL + Ht + 0.1 + k * 0.012, tz - 0.31 + Math.floor(pk / 2) * 0.62 + (((k * 3) % 5) - 2) * 0.012);
+                sl.rotation.y = (((k * 5 + pk * 3) % 7) - 3) * 0.06; sl.castShadow = true; sl.userData.noPick = true; par.add(sl);
+              }
+              ctx2.labels.push({ text: w, x, y: FL + Ht + 0.9, z: tz, size: 0.8, box: true, far: 70, layers: lay });
             });
-            ctx2.labels.push({ text: "ארבעה חותמות — עגל, זכר, גדי, חוטא (שקלים ה, ג)", x: tx, y: FL + 3.3, z: tz, size: 0.72, layers: lay });
+            ctx2.labels.push({ text: "ארבעה חותמות — עגל, זכר, גדי, חוטא (שקלים ה, ג)", x: cx, y: FL + 3.8, z: tz, size: 1.0, layers: lay });
           };
           const [nwX, nwZ] = chC(-1, -1), [neX, neZ] = chC(1, -1);
           const sA = new Group();
           tamA.add(sA);
-          sealsAt(sA, nwX - RMX + 0.6, nwZ, ["mokedTamidA"]);
+          sealsAt(sA, nwX, nwZ, ["mokedTamidA"]);
           for (const [gate, dx] of [[mokedDef, 0], [mokedRosh, -6.5]]) {
             const sB = new Group();
             Object.defineProperty(sB, "visible", { get: () => gate.visible, set: () => {} });
             tamB.add(sB);
-            sealsAt(sB, neX + dx + RMX - 0.6, neZ, ["mokedTamidB", gate === mokedDef ? "mokedDef" : "mokedRosh"]);
+            sealsAt(sB, neX + dx, neZ, ["mokedTamidB", gate === mokedDef ? "mokedDef" : "mokedRosh"]);
           }
         }
         setTimeout(() => {   // (the controls are made after the courts)
@@ -3003,11 +3030,24 @@
           }
           H2.box(rM, 1.9, 0.8, 1.4, M2.stoneSmooth, at(1.9), FL, zc);                                       // the stone to go up by from the floor
         }
+        const TERR = [];
         for (const [sx2, sz2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {   // the corner chambers' roofs: three terraces against the long wall
           // MOKED_NORTH_503 (יוני, 13.12.2026: ״חסר מילוי הלשכות (כנראה נתקע בקירות ההפרדה)״): הטרסות שעל גג הלשכות הצפוניות - אל הכותל
           // הצפוני החדש (ZN + 1); עד עכשיו נשארו בקו הישן (z -76.5), באמצע הלשכה המוגדלת, וכיסו את החותמות ואת אבני המזבח שבה
           const [cx, cz] = chC(sx2, sz2), par = (sx2 > 0 && sz2 < 0) ? rRne : rR, wz = sz2 > 0 ? Z + D / 2 - 1 : ZN + 1;
-          for (let k = 0; k < 3; k++) H2.box(par, 2 * RMX, 1, 2.4 - 0.8 * k, M2.stoneSmooth, cx, FL + CHH + 0.3 + k, wz - sz2 * (2.4 - 0.8 * k) / 2);
+          for (let k = 0; k < 3; k++) TERR.push(H2.box(par, 2 * RMX, 1, 2.4 - 0.8 * k, M2.stoneSmooth, cx, FL + CHH + 0.3 + k, wz - sz2 * (2.4 - 0.8 * k) / 2));
+        }
+        // TERR_GLASS_503 (יוני, 13.12.2026, ״3. א״): כשפותחים את הלשכות (״פתח את הלשכות״, גם מן הכרטיסים) - הטרסות שעל גגות הלשכות שקופות,
+        // שלא יסתירו את מה שבתוכן (החותמות, אבני המזבח, הטבילה); כשסוגרים - חוזרות
+        {
+          let gl = false; const TG = M2.stoneSmooth.clone(); TG.transparent = true; TG.opacity = 0.18; TG.depthWrite = false;
+          const pill = () => (ctx2.shared.modelButtons || []).find((b) => b && b.id === "crt-lishkot-roofs");
+          ctx2.animated.push(() => {
+            const R = pill(), v = !!(R && R.get && R.get());
+            if (v === gl) return; gl = v;
+            for (const o of TERR) if (o && o.isMesh) { o.material = v ? TG : M2.stoneSmooth; o.castShadow = !v; }
+            if (ctx2.requestRender) ctx2.requestRender();
+          });
         }
         ctx2.shared.rovdinGeo = { FL, wxW: X - (W / 2 - 1), wxE: X + (W / 2 - 1), d0: 4.5, ds: 0.6, n: 5, z0: Z - 2.4, z1: Z + 2.4, NY0, NDEP, zc };   // SLEEPERS_N3: for the morning service's sleepers and the walkers' floor (55-tamid.js)
         ctx2.shared.rovdin = { mode: "rosh", set(m) { this.mode = m === "mefaresh" ? "mefaresh" : "rosh"; rR.visible = rRne.visible = this.mode === "rosh"; rM.visible = this.mode === "mefaresh"; if (typeof ctx2.shared.sleepersNow === "function") ctx2.shared.sleepersNow(); return this.mode; } };   // SLEEPERS_N3: the elders of the morning service move with it
@@ -4291,14 +4331,16 @@
         const NG = new Group(); NG.name = "nitzotzGuards"; NG.visible = false; g.add(NG);
         try {
           const PPn = tm_people(ctx2);
-          PPn.crowd(NG, [[-81, -64.4, Math.PI], [-78, -64.4, Math.PI], [-75, -64.4, Math.PI]], { y: 40.9, s: 1.4, pose: "bench", seat: 1.0, kind: "kohen", robe: 0xf1ede2, tone: (i) => i % 3, shadow: true, fwd: 0.3, exact: true, name: "nitzotzKohen", feet: "bare" });
+          // NITZ_KOHEN_503: הכהנים שבעלייה - הדמויות המלאות, ב־57-chatat.js (עד עכשיו כאן שלוש דמויות פשוטות של ההמון, יושבות על הספסל)
           PPn.crowd(NG, [[-79.7, -65.4, HP * 0.6], [-76.3, -65.4, -HP * 0.6]],   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "levi", tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });
         } catch (_) {}
         { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -65.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // a torch by the Levites
         ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -65.5, size: 0.9, layer: "nitzotzGuards" });
         ctx2.layers = ctx2.layers || {}; ctx2.layers.nitzotzGuards = NG;
         const TO = () => ctx2.shared.tefOff;
-        ctx2.animated.push(() => { const t = TO(); const v = !!(t && t.has && t.has("night")); if (NG.visible !== v) { NG.visible = v; if (ctx2.requestRender) ctx2.requestRender(); } });
+        // NITZ_FORCE_503 (הבדיקה: בבחירת המקום ״לפי השעה במחשב״ חזר מיד, והמבט נשאר ביום, בלי השומרים): המבט מראה אותם לזמן קצוב בכל שעה
+        let NGF = 0; ctx2.shared.nitzGuardsFor = (ms) => { NGF = performance.now() + (ms || 40000); };
+        ctx2.animated.push(() => { const t = TO(); const v = !!(t && t.has && t.has("night")) || performance.now() < NGF; if (NG.visible !== v) { NG.visible = v; if (ctx2.requestRender) ctx2.requestRender(); } });
       }
     }
     // 1.5.0 (the user: "לא ברור איפה העזרה, גם לא עזרת ישראל וגם לא עזרת כהנים"): ZONES - a translucent patch and a bright frame on the floor,
