@@ -1722,9 +1722,20 @@
         }
         band(parts.keep, 1.5, 17.5, -50 - OUT, -50, y, y1);               // the ulam's north end
         band(parts.cutS, 1.5, 17.5, 50, 50 + OUT, y, y1);                 // its south end
-        band(parts.front, 17.5, 17.5 + OUT, -50, -10, y, y1);             // the ulam's front, beside its opening (20 wide, 40 high)
-        band(parts.front, 17.5, 17.5 + OUT, 10, 50, y, y1);
-        if (y >= F + 40) band(parts.front, 17.5, 17.5 + OUT, -10, 10, y, y1);
+        // RELIEF_WIN_503 (הערות יוני 12.2026, ב2 52: ״שורה נכנסת ושורה יוצאת — נכנס גם לתוך החלונות וחוסם אותם באמצע״): בחזית האולם השורה
+        // הבולטת נקטעת כנגד כל חלון ומסגרתו (החלונות - ULAM_GLASS_420 למעלה: אותן עמודות ושורות)
+        const WCOLS = [[18.6, 4], [24.6, 4], [30.6, 4], [37, 2], [42, 2], [46.75, 1.6]], WROWS = [26, 40, 54, 68, 82, 96], WWH = 6;
+        const frontBand = (z0, z1) => {
+          const gaps = [];
+          for (const yb of WROWS) { if (yb + WWH + 0.4 <= y || yb - 0.4 >= y1) continue; for (const sd of [-1, 1]) for (const [zc, WW] of WCOLS) { if (yb < 72 && zc - WW / 2 - 0.4 < 15.4) continue; const a = sd * zc - WW / 2 - 0.4, b = sd * zc + WW / 2 + 0.4; if (b > z0 && a < z1) gaps.push([Math.max(z0, a), Math.min(z1, b)]); } }
+          gaps.sort((p, q) => p[0] - q[0]);
+          let zz = z0;
+          for (const [a, b] of gaps) { if (a - zz > 0.05) band(parts.front, 17.5, 17.5 + OUT, zz, a, y, y1); zz = Math.max(zz, b); }
+          if (z1 - zz > 0.05) band(parts.front, 17.5, 17.5 + OUT, zz, z1, y, y1);
+        };
+        frontBand(-50, -10);             // the ulam's front, beside its opening (20 wide, 40 high)
+        frontBand(10, 50);
+        if (y >= F + 40) frontBand(-10, 10);
       }
       const mk = (list, par) => { const m = new Mesh(mergeGeometries(list), M2.marble); m.castShadow = true; m.receiveShadow = true; m.userData.noPick = true; (par || RG).add(m); return m; };
       mk(parts.keep);
