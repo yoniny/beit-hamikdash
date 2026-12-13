@@ -1567,7 +1567,7 @@
           // RESOUND_503 (הערות יוני, א 50): מה שנשאר מן הקולות, מן השנייה שבה ההדגמה עומדת - אחרי ״המשך״, ״קדימה״ ו״אחורה״
           resound: () => {
             if (D.t0 < 0) return;
-            const SLr = (ctx.shared && ctx.shared.demoSlow) || 1.5, e = (performance.now() - D.t0) / 1000 / SLr;
+            const SLd = (ctx.shared && ctx.shared.demoSlow) || 1.5, e = (performance.now() - D.t0) / 1000 / SLd, SLr = SLd / ((typeof tm_clock !== "undefined" && tm_clock.rate) || 1);   // (the sound in real seconds: the bar's speed)
             SFX.stop();
             const keyOn = !ctx.shared.potot || ctx.shared.potot.current === "rashi";
             if (keyOn && e < 1.1) SFX.click((1.1 - e) * SLr);
