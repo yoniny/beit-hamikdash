@@ -459,7 +459,8 @@
     const DXD = XE - (RX1 + SRW) - 0.05;               // 1.70: the east ramp's head ends by the altar's south-east corner
     const smallRamps = {
       // east of the big ramp, from its third up to the sovev, turning east (0.01 into the big ramp at the third, so that no seam shows)
-      sovevEast: two(RX1 - 0.01, RX1 + SRW, ZT, RTOP, ZS, sovP2(ZS, true), ZS + GAP, DXD, rampDefG),
+      // DESHEN_PLACE_503: מתחיל כשש עשיריות אמה למעלה מן השליש (30.75 במקום 31.33), שמקום הדשן (להלן) לא ייגע בו - כבבית שני
+      sovevEast: two(RX1 - 0.01, RX1 + SRW, ZT - 0.58, RTOP, ZS, sovP2(ZS, true), ZS + GAP, DXD, rampDefG),
       // west of it, down to the southern yesod: from 2 amot to the yesod's top, 1 amah
       yesod: prism(RX0 - SRW, RX0 + 0.01, [[ZS + YS + GAP, 0], [BRZ, 0], [BRZ, 2], [ZS + YS + GAP, YS]], AS, rampDefG),
       // Tosafot: the third ramp, to the sovev, turning west - and the walk to the yesod outside it, along it
@@ -551,7 +552,7 @@
       const YRT = (z) => (AH - 0.02) * (44 - z) / 32, YBRZ = 44 - 2 * 32 / (AH - 0.02);
       rampMain.yose = mainRamp(rampYoseG, ACZ + YT / 2, YZS, 44, YRT);   // 1.3.5: the three readings of the air (above)
       const ZTY = 44 - 32 / 3, DXY = YXE - (RX1 + SRW) - 0.05;   // SMALL_RAMPS3_211: its ramp's third; 3.70 to its south-east corner
-      smallRamps.yoseSovevEast = two(RX1 - 0.01, RX1 + SRW, ZTY, YRT, YZS, sovP2(YZS, true), YZS + GAP, DXY, rampYoseG);
+      smallRamps.yoseSovevEast = two(RX1 - 0.01, RX1 + SRW, ZTY - 0.58, YRT, YZS, sovP2(YZS, true), YZS + GAP, DXY, rampYoseG);
       smallRamps.yoseYesod = prism(RX0 - SRW, RX0 + 0.01, [[YZS + YS + GAP, 0], [YBRZ, 0], [YBRZ, 2], [YZS + YS + GAP, YS]], AS, rampYoseG);
       smallRamps.yoseSovevWest = two(RX0 - SRW, RX0 + 0.01, ZTY, YRT, YZS, sovP2(YZS, true), YZS + GAP, -DXY, rampYoseG);
       smallRamps.yoseYesodT = two(RX0 - 2 * SRW, RX0 - SRW + 0.01, ZTY, yesTop(YZS, ZTY, YRT(ZTY)), YZS, yesP2(YZS), YZS + GAP, -DXY, rampYoseG);
@@ -979,6 +980,34 @@
       m.position.set(ACX, TOP + 0.05, ACZ);
       m.castShadow = m.receiveShadow = true;
       g.add(m);
+      // DESHEN_PLACE_503 (יוני, 13.12.2026: ״תוסיף מודל דשן בשתי הבתים ותראה גם ריבוע שיציג את מקום הדשן״): מקום הדשן שבמזרח הכבש.
+      // בבית ראשון אין מקור למקומו ולמידתו - הוא שם כבבית שני: תמיד א, ד (88:5): ״הלך למזרחו של כבש כעשר אמות. צבר את הגחלים על גבי
+      // הרצפה רחוק מן הכבש שלשה טפחים״; רש״י זבחים סד. (2191:3083): ״עשר אמות ממקום שכלה הכבש״. ערמה קטנה של אותו אפר, עשר אמות מסוף
+      // הכבש, ושוליה המערביים שלושה טפחים ממזרח לו; וריבוע אמה וחצי סביבה. בקבוצת הכבש של כל קריאה (במזבח של ר׳ יוסי הכבש שתי אמות
+      // דרומה). המקום, גודל הערמה וגודל הריבוע - בחירת מודל
+      {
+        const qm = new MeshStandardMaterial({ color: 0x8a2a1c, roughness: 0.9 });
+        const place = (grp, foot) => {
+          const DX = RX1 + 0.5 + 0.55, DZ = foot - 10, Q0 = RX1 + 0.5, Q1 = Q0 + 1.5, QZ0 = DZ - 0.75, QZ1 = DZ + 0.75, QW = 0.08;
+          const dh = new Mesh(new SphereGeometry(1, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), ashMat);
+          dh.scale.set(0.55, 0.3, 0.5);
+          dh.position.set(DX, F + 0.01, DZ);
+          dh.castShadow = dh.receiveShadow = true;
+          grp.add(dh);
+          for (const [x0, x1, z0, z1] of [[Q0, Q1, QZ0, QZ0 + QW], [Q0, Q1, QZ1 - QW, QZ1], [Q0, Q0 + QW, QZ0, QZ1], [Q1 - QW, Q1, QZ0, QZ1]]) {
+            const b = new Mesh(new BoxGeometry(x1 - x0, 0.03, z1 - z0), qm);
+            b.position.set((x0 + x1) / 2, F + 0.015, (z0 + z1) / 2);
+            b.userData.noPick = true;
+            grp.add(b);
+          }
+          return [DX, DZ];
+        };
+        const [dx, dz] = place(rampDefG, 42);
+        place(rampYoseG, 44);
+        const info = "**מקום הדשן** — לשון המשנה (תמיד א, ד), בבית שני: ״הגיע לרצפה, הפך פניו לצפון, הלך למזרחו של כבש כעשר אמות. צבר את הגחלים על גבי הרצפה רחוק מן הכבש שלשה טפחים, מקום שנותנין מראות העוף ודשון מזבח הפנימי והמנורה״.\n**רש״י** (זבחים סד.): ״ומתקרב למזבח עשר אמות ממקום שכלה הכבש דהיינו רחוק מעל ראש המזבח כ\"ב אמה״.\n**הרמב״ם** (תמידים ומוספין ב, יב): ״ומהלך בארץ למזרח הכבש כמו עשר אמות כלפי הצפון. וצובר את הגחלים שחתה על גבי הרצפה רחוק מן הכבש שלשה טפחים״.\n**במודל:** בבית ראשון אין מקור למקום הזה ולמידתו; הוא שם כבבית שני — עשר אמות מסוף הכבש, ושולי הערמה שלושה טפחים ממזרח לכבש. הריבוע האדום מסמן את המקום. המקום, גודל הערמה וגודל הריבוע — בחירת מודל.";
+        ctx.labels.push({ text: "מקום הדשן", x: dx + 0.4, y: F + 1.6, z: dz, size: 0.9, info,
+          refs: [["תמיד א, ד", { book: 88, index: 5 }], ["רש״י זבחים סד.", { book: 2191, index: 3083 }], ["רמב״ם תמידים ומוספין ב, יב", { book: 344, index: 27 }]] });
+      }
     } catch (e) {
       console.warn("[altar] ash heap skipped", e);
     }

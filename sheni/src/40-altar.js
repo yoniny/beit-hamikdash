@@ -539,12 +539,16 @@
     const ZJ = ZT - 4, HJ = RAMP_H(ZJ);
     const SOV_P1 = [[ZJ, 0], [ZT, 0], [ZT, HT], [ZJ, HJ]];
     const SOV_P2 = [[SZL, 0], [ZJ, 0], [ZJ, HJ], [SZE, SHE], [SZE, SYY], [SZL, SYY]];
-    const sovRamp = (xa, xb, dx, grp) => { zPrism(xa, xb, SOV_P1, grp); return shearX(zPrism(xa, xb, SOV_P2, grp), ZJ, SZE, dx); };
+    // DESHEN_PLACE_503 (יוני, 13.12.2026, ״מיקום הערמה - ב״): הכבש הקטן שממזרח לכבש הגדול מתחיל עכשיו ב־ZTE, כשש עשיריות אמה למעלה
+    // מן השליש (31.35 במקום 31.93), כדי שמקום הדשן יעמוד עשר אמות בדיוק מסוף הכבש (תמיד א, ד) ולא ייגע בו; של התוספות שממערב - כמות שהיה
+    const ZTE = 31.35;
+    const sovPolys = (zt) => { const zj = zt - 4; return [[[zj, 0], [zt, 0], [zt, RAMP_H(zt)], [zj, RAMP_H(zj)]], [[SZL, 0], [zj, 0], [zj, RAMP_H(zj)], [SZE, SHE], [SZE, SYY], [SZL, SYY]], zj]; };
+    const sovRamp = (xa, xb, dx, grp, zt = ZT) => { const [p1, p2, zj] = zt === ZT ? [SOV_P1, SOV_P2, ZJ] : sovPolys(zt); zPrism(xa, xb, p1, grp); return shearX(zPrism(xa, xb, p2, grp), zj, SZE, dx); };
     const SOV_DX = { def: 4.6, yose: 2.6 };          // how far the head turns (R. Yose's sovev ends 2 amot short on each side)
     const sovR = { def: new Group(), yose: new Group() };
     sovR.yose.visible = false;
     rampG.add(sovR.def); rampG.add(sovR.yose);
-    for (const k of ["def", "yose"]) sovRamp(63.49, 63.49 + SRW2, SOV_DX[k], sovR[k]);   // east of the big ramp (Rashi; and Tosafot)
+    for (const k of ["def", "yose"]) sovRamp(63.49, 63.49 + SRW2, SOV_DX[k], sovR[k], ZTE);   // east of the big ramp (Rashi; and Tosafot)
     // SOVEV_RAMP_501 (יוני, 9.12.2026: ״לא צבעת אותו בלבן״; 18:17: ״למה לבן ל30 שני׳... הוא צריך תמיד להיות לבן!״): הכבשים הקטנים
     // העולים לסובב - שממזרח לכבש הגדול, ושל התוספות שממערב לו (להלן, sov3) - לבנים תמיד, בכל אחד משני המזבחות. (עד 18:17 - לבן צף ל־30
     // שניות בלחיצה על ״כבש העלייה לסובב״ שבתפריט; הכפתור עכשיו רק מראה אותו)
@@ -1762,6 +1766,33 @@
       heap.scale.set(4, 1.5, 4);
       heap.position.set(ACX, TOP + 1, ACZ);
       table.add(heap);
+      // DESHEN_PLACE_503 (יוני, 13.12.2026: ״תוסיף מודל דשן... ותראה גם ריבוע שיציג את מקום הדשן״; ״מיקום הערמה - ב״): מקום הדשן שבמזרח
+      // הכבש - תמיד א, ד (88:5): ״הלך למזרחו של כבש כעשר אמות. צבר את הגחלים על גבי הרצפה רחוק מן הכבש שלשה טפחים, מקום שנותנין מראות
+      // העוף ודשון מזבח הפנימי והמנורה״; רש״י זבחים סד. (2191:3083): ״עשר אמות ממקום שכלה הכבש״. ערמה קטנה של אותו אפר שחור, מרכזה
+      // עשר אמות מסוף הכבש (z 32.6; סופו ב־42.6), ושוליה המערביים שלושה טפחים ממזרח לכבש (x 64.0; הכבש עד 63.5). סביבה ריבוע שמסמן את
+      // המקום, אמה וחצי על אמה וחצי. גודל הערמה וגודל הריבוע - בחירת מודל. בקבוצת הכבשים, כדי שיזוזו עם הכבש
+      {
+        const DX = 64.6, DZ = 32.6, DR = 0.55, Q0 = 64.0, Q1 = 65.5, QZ0 = DZ - 0.75, QZ1 = DZ + 0.75, QW = 0.08;
+        ctx2.shared.deshenPlace = { x: DX, z: DZ, r: DR };
+        const dg = new Group();
+        dg.name = "deshen-place";
+        rampG.add(dg);
+        const dh = new Mesh(new SphereGeometry(1, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), ashMat);
+        dh.scale.set(DR, 0.3, DR * 0.92);
+        dh.position.set(DX, F + 0.01, DZ);
+        dh.castShadow = dh.receiveShadow = true;
+        dg.add(dh);
+        const qm = new MeshStandardMaterial({ color: 0x8a2a1c, roughness: 0.9 });
+        for (const [x0, x1, z0, z1] of [[Q0, Q1, QZ0, QZ0 + QW], [Q0, Q1, QZ1 - QW, QZ1], [Q0, Q0 + QW, QZ0, QZ1], [Q1 - QW, Q1, QZ0, QZ1]]) {
+          const b = new Mesh(new BoxGeometry(x1 - x0, 0.03, z1 - z0), qm);
+          b.position.set((x0 + x1) / 2, F + 0.015, (z0 + z1) / 2);
+          b.userData.noPick = true;
+          dg.add(b);
+        }
+        const deshenInfo = "**מקום הדשן** — לשון המשנה (תמיד א, ד): ״הגיע לרצפה, הפך פניו לצפון, הלך למזרחו של כבש כעשר אמות. צבר את הגחלים על גבי הרצפה רחוק מן הכבש שלשה טפחים, מקום שנותנין מראות העוף ודשון מזבח הפנימי והמנורה״.\n**רש״י** (זבחים סד.): ״ומתקרב למזבח עשר אמות ממקום שכלה הכבש דהיינו רחוק מעל ראש המזבח כ\"ב אמה״.\n**הרמב״ם** (תמידים ומוספין ב, יב): ״ומהלך בארץ למזרח הכבש כמו עשר אמות כלפי הצפון. וצובר את הגחלים שחתה על גבי הרצפה רחוק מן הכבש שלשה טפחים״.\n**במודל:** הערמה עשר אמות מסוף הכבש, ושוליה שלושה טפחים ממזרח לכבש. הריבוע האדום מסמן את המקום. גודל הערמה וגודל הריבוע — בחירת מודל.";
+        ctx2.labels.push({ text: "מקום הדשן", x: DX + 0.4, y: F + 1.6, z: DZ, size: 0.9, moveWithAltar: true, info: deshenInfo,
+          refs: [["תמיד א, ד", { book: 88, index: 5 }], ["רש״י זבחים סד.", { book: 2191, index: 3083 }], ["רמב״ם תמידים ומוספין ב, יב", { book: 344, index: 27 }]] });
+      }
       {
         const band = new Shape();
         band.moveTo(-12, -12); band.lineTo(12, -12); band.lineTo(12, 12); band.lineTo(-12, 12); band.closePath();

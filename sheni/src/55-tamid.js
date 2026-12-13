@@ -2449,12 +2449,12 @@
       a.fx("coals", 11.2);   // SOUND_211
       a.set("coalsS", 1, 13);
       a.walk("t", [SC0, A(60.8, 9.0), A(68.0, 9.0), A(68.0, -16.0), A(43.0, -16.0), A(43.0, 9.0), A(51.2, 9.4)], 14.2, 22.0, { hold: true, yaw: 0 });   // CIRCUIT_304: the priests' walk
-      a.walk("t", [A(51.2, 9.4), A(51.2, 12.2), A(50.6, 40.6), A(55.5, 42.2), A(64.4, 42.3), A(64.4, 33.4)], 22.2, 29.4, { hold: true, yaw: Math.PI });
+      a.walk("t", [A(51.2, 9.4), A(51.2, 12.2), A(50.6, 40.6), A(55.5, 42.2), A(64.6, 42.3), A(64.6, 33.95)], 22.2, 29.4, { hold: true, yaw: Math.PI });
       a.pose("t", "pour", 29.8, 32.4);
       a.fx("coals", 30.2);   // SOUND_211
       a.set("coalsS", 0, 31.4);
-      a.putA("ashHeap", 64.05, 32.4, 31.2);
-      a.putA("machtaS", 65.3, 34.3, 33.4, 0.4);
+      a.putA("ashHeap", 64.6, 32.6, 31.2);   // DESHEN_PLACE_503: במקום הדשן - עשר אמות מסוף הכבש, ושוליה שלושה טפחים ממנו (עד עכשיו 64.05, 32.4 - נגעה בכבש)
+      a.putA("machtaS", 65.55, 34.5, 33.4, 0.4);
       a.tag("t", "תרומת הדשן", 1, 14.1);
       a.tag("t", "מקיף את כל המזבח — ״ומקיפין, ויורדין דרך שמאל״", 14.2, 22.1);   // CIRCUIT_304
       a.tag("t", "יורד במערב הכבש, ומקיף את רגלו אל מזרח הכבש", 22.2, 29.5);
@@ -2509,7 +2509,7 @@
       // SALT_A2 (the user's decision 51): before the wood goes up - "בוזקין מלח על גבי כבש בשביל שלא יחליקו" (Eruvin 104a, 105:3801), "בהולכת
       // עצים למערכה" (3807); the salt strewn on the ramp is the altar's own (40-altar.js SALT_A2) - here it is said
       a.tag("t", "״בוזקין מלח על גבי כבש בשביל שלא יחליקו״ — בהולכת עצים למערכה", 0.2, 3.6);
-      const tp = T_PYRE(), t0 = a.from("t", A(64.4, 33.4));
+      const tp = T_PYRE(), t0 = a.from("t", A(64.6, 33.95));
       a.walk("t", [t0, A(64.6, 42.3), A(60.9, 41.9)], 0.3, 2.0, { yaw: -HP });
       a.hold("t", "carryT", "R", 2.1);
       a.walk("t", [A(60.9, 41.9), A(60.9, 12.2), tp], 2.3, 6.0, { carry: true, yaw: Math.PI });
@@ -3060,7 +3060,7 @@
       [["s3", "teni"], ["s4", "kuz"]].forEach(([k, p], i) => {
         // ASH_PLACE_215: the two lanes across the ramp's foot lie north of its edge (z 55.2, where the chambers begin - until 2.0.14 the
         // second walked in their wall), and the two stand south of the small ramp (x 63.5..65.7, to z 44.4 - the first stood in it)
-        const ap = A(65.25, 32.95 + i * 1.25), st = a.from(k, [19.2, i ? 4.6 : -4.6]);
+        const ap = A(65.7, 33.55 + i * 1.1), st = a.from(k, [19.2, i ? 4.6 : -4.6]);
         a.hold(k, p, "R", 0);
         a.walk(k, [...route(st, A(46.6, 42.0 - i * 0.7)), A(55.5, 41.6 - i * 0.7), A(64.6, 41.9 - i * 0.7), A(66.0, 39.6), ap], 0.4 + i * 0.5, 10.6 + i * 0.5, { hold: true, yaw: -HP });
         a.pose(k, "pour", 11.2 + i * 0.4, 14.0);
