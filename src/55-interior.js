@@ -3670,11 +3670,13 @@
       // לימינו, ומקום היה שם אמה על אמה, וטבלא של שיש, וטבעת היתה קבועה בה. וכשהוא מגביהה, נוטל עפר מתחתיה ונותן כדי שיראה על המים״; רש״י (טו:)
       // ״לאחזה בטבעתה ולהגביהה מבין הרצפה״. הכפתור מגביה את הטבלא בטבעתה ומטה אותה הצידה, ומתחתיה נראה העפר; אחרי 30 שניות היא חוזרת.
       // הגובה, הנטייה ועומק העפר — בחירת מודל
-      const dirt = new MeshStandardMaterial({ color: 0x6b4a2e, roughness: 1 });
-      const pit = H.box(g, 0.98, 0.012, 0.98, dirt, sx, F + 0.004, sz); pit.name = "sotahDust";
-      for (let i = 0; i < 7; i++) { const c = new Mesh(new SphereGeometry(0.09 + 0.05 * ((i * 37) % 5) / 5, 8, 6), dirt); c.scale.y = 0.45; c.position.set(sx - 0.3 + (i % 3) * 0.3, F + 0.03, sz - 0.25 + Math.floor(i / 3) * 0.25); c.name = "sotahDust"; g.add(c); }
       const slab = g.getObjectByName("sotahSlab"), ring = g.getObjectByName("sotahRing");
       const base = slab && ring ? { sy: slab.position.y, ry: ring.position.y, rz: ring.position.z } : null;
+      // (הבדיקה בעין: העפר נראה כבור שחור - הוא עמד על F, מתחת לרצפה המשופעת; עכשיו בגובה תחתית הטבלא, ובגוון עפר בהיר)
+      const DY = (base ? base.sy : F) + 0.08;   // the floor's top by the slab (its top F + 0.11)
+      const dirt = new MeshStandardMaterial({ color: 0x8c6a46, roughness: 1 });
+      const pit = H.box(g, 0.96, 0.03, 0.96, dirt, sx, DY - 0.02, sz); pit.name = "sotahDust";
+      for (let i = 0; i < 16; i++) { const r1 = Math.sin(i * 12.9898) * 43758.5453, r2 = Math.sin(i * 78.233) * 12543.21, j1 = r1 - Math.floor(r1), j2 = r2 - Math.floor(r2); const c = new Mesh(new SphereGeometry(0.05 + 0.08 * j1, 8, 6), dirt); c.scale.set(1, 0.3 + 0.2 * j2, 0.8 + 0.4 * j2); c.rotation.y = j1 * 6; c.position.set(sx - 0.36 + 0.72 * j2, DY + 0.01, sz - 0.36 + 0.72 * j1); c.name = "sotahDust"; g.add(c); }
       const SD = { on: false };
       const setLift = (on) => {
         SD.on = !!on;
