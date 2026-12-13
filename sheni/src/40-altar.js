@@ -2802,31 +2802,46 @@
       const base = mine.map((l) => l.z);
       const fp0 = { pos: ctx2.shared.flyPoints.mizbeach.pos.slice(), target: ctx2.shared.flyPoints.mizbeach.target.slice() };
       // RASHI_PLACE_503 (הערות יוני 12.2026, ב2 18: ״שיטת רש״י למיקום המזבח לא מבואר... אולי אין הבדל?״): ההבדל שתי אמות - רש״י (יומא טז:): ״הרי מן
-      // המזבח לצפון ס״ב ומחצה״; הרמב״ם (ה, טו): ״ששים ומחצה״. בבחירה באחת משתיהן מן הכרטיס, 30 שניות, קווי מתאר אדומים של גוף המזבח במקומו לשיטה
-      // האחרת, ותווית ״שתי אמות״
+      // המזבח לצפון ס״ב ומחצה״; הרמב״ם (ה, טו): ״ששים ומחצה״. ALTAR_SLIDE_503 (יוני, 13.12.2026: ״תשנה אותו בצורה שהמזבח זז למקומו, אבל נכר שהוא
+      // באמת זז״): בבחירת שיטה מן הכרטיס המזבח מחליק לאט אל מקומו החדש (שלוש שניות), וקווי מתאר אדומים נשארים במקום שממנו יצא - בזמן התנועה
+      // ועוד ארבע שניות אחריה
       const ghostG = new Group(); ghostG.visible = false; g.add(ghostG); ctx2.layers.altarGhost = ghostG;
       { const gm = new LineBasicMaterial({ color: 0xff3b30, depthTest: false, transparent: true });
         const box = new LineSegments(new EdgesGeometry(new BoxGeometry(32, 10, 32)), gm); box.renderOrder = 9; box.position.set(ACX, F + 5, 0); ghostG.add(box); ghostG.userData.box = box; }
-      let ghostT = 0;
-      ctx2.labels.push({ text: "מקום גוף המזבח לשיטה האחרת — שתי אמות", x: ACX, y: F + 16, z: 0, size: 1.6, box: true, rim: "#ff3b30", layer: "altarGhost", far: 260, ghostLabel: true });
+      const ghostL = { text: "כאן עמד המזבח לשיטה הקודמת", x: ACX, y: F + 16, z: 0, size: 1.6, box: true, rim: "#ff3b30", layer: "altarGhost", far: 260 };
+      ctx2.labels.push(ghostL);
+      let slide = null, ghostT = 0;
+      if (ctx2.animated) ctx2.animated.push(() => {
+        if (!slide) return;
+        const u = Math.min(1, (performance.now() - slide.t0) / slide.ms), e = u * u * (3 - 2 * u);
+        if (u < 1) PLACE.set(slide.key, slide.a + (slide.b - slide.a) * e);
+        else { const k = slide.key; slide = null; PLACE.set(k); clearTimeout(ghostT); ghostT = setTimeout(() => { ghostG.visible = false; }, 4000); }
+      });
       const PLACE = {
         current: "middot",
-        showOther(key) {   // RASHI_PLACE_503
-          if (key !== "middot" && key !== "rashi") { ghostG.visible = false; return; }
-          const oz = ACZ + this.dz[key === "rashi" ? "middot" : "rashi"];
+        slideTo(key) {   // ALTAR_SLIDE_503
+          if (!(key in this.dz)) return false;
+          const a = slide ? mv.position.z : this.dz[this.current], b = this.dz[key];
+          if (Math.abs(b - a) < 1e-3) { this.set(key); return true; }
+          const oz = ACZ + a;   // the old place of the body's centre
           ghostG.userData.box.position.z = oz;
-          const L = ctx2.labels.find((l) => l.ghostLabel); if (L) { L.z = oz; try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === L) sp.position.z = oz; } catch (_) {} }
-          ghostG.visible = true; clearTimeout(ghostT); ghostT = setTimeout(() => { ghostG.visible = false; }, 30000);
+          ghostL.z = oz;
+          try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === ghostL) { sp.position.z = oz; break; } } catch (_) {}
+          ghostG.visible = true; clearTimeout(ghostT);
+          this.current = key;
+          slide = { key, a, b, t0: performance.now(), ms: 3000 };
+          return true;
         },
         keys: ["middot", "rashi", "middle", "north"],
         // 1.5.0 (the user, after my error: 48 ignored "the rest" - the posts' and tables' places): the body's north face 60.5 from the north
         // wall (Rambam 5:15 "מכותל צפוני של עזרה עד כותל המזבח ששים ומחצה"; Yoma 16b "רובא דמזבח בדרום") -> centre z +9 (dz 12.5);
         // Rashi Yoma 16b: 62.5 -> +11; R. Yehuda: centred on the axis; R. Yose: the whole body north of the axis
         dz: { middot: 12.5, rashi: 14.5, middle: -ACZ, north: -16 - ACZ },
-        set(key) {
+        set(key, dzNow) {   // ALTAR_SLIDE_503: dzNow - a passing place during the slide (labels and body only)
           if (!(key in this.dz)) return false;
-          this.current = key;
-          const dz = this.dz[key];
+          const sliding = typeof dzNow === "number";
+          if (!sliding) this.current = key;
+          const dz = sliding ? dzNow : this.dz[key];
           mv.position.z = dz;
           mv.updateMatrixWorld(true);
           if (ctx2.shared.sfalimSee) ctx2.shared.sfalimSee.refresh();   // SFALIM_303: the glass corner with the altar
@@ -2843,6 +2858,7 @@
           const f = ctx2.shared.flyPoints.mizbeach;
           f.pos = [fp0.pos[0], fp0.pos[1], fp0.pos[2] + dz];
           f.target = [fp0.target[0], fp0.target[1], fp0.target[2] + dz];
+          if (sliding) return true;
           // 1.9.2 (the user: "טבעות לר' יוסי שורה אחת בלבד"): for R. Yose, whose whole altar is in the north (Zevachim 58a "כוליה מזבח בצפון
           // קאי"), the 24 amot of rings have no room - one row of six, 8 amot from the altar's north face (-32) as the Mishnah's distance
           // (z -42), and the tables and the pillars after it, five amot further north (model choices: no source gives his slaughter place).
