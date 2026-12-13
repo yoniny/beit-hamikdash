@@ -4253,19 +4253,20 @@
         const grp = new Group();
         grp.visible = false;
         grp.name = "zoneDuchan";
-        const pm = new MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0.38, depthWrite: false });
+        // DUCHAN_COLOR_503 (הערות יוני 12.2026, ב2 1): צבע תכלת־טורקיז, שלא יתחלף בכתום של עזרת כהנים; ומעל שאר האזורים (renderOrder)
+        const pm = new MeshBasicMaterial({ color: 0x19d3c5, transparent: true, opacity: 0.5, depthWrite: false });
         const steps = [[84, 85, 13.5, 14.5], [83.5, 84, 13.5, 15], [83, 83.5, 13.5, 15.5], [82.5, 83, 13.5, 16]];   // [x0, x1, y0, y1]
         for (const [dz0, dz1] of DUCH.segs) for (const [x0, x1, y0, y1] of steps) {   // CHAMBERS_EAST_N2: the pieces of the step
           const m = new Mesh(new BoxGeometry(x1 - x0 + 0.04, y1 - y0 + 0.06, dz1 - dz0), pm);   // DUCHAN_GAZIT_A2
           m.position.set((x0 + x1) / 2, (y0 + y1) / 2 + 0.03, (dz0 + dz1) / 2);
-          m.userData.noPick = true;
+          m.userData.noPick = true; m.renderOrder = 6;
           grp.add(m);
         }
-        const fm = new MeshBasicMaterial({ color: 0xffa21a });
+        const fm = new MeshBasicMaterial({ color: 0x0a9f94 });
         for (const [dz0, dz1] of DUCH.segs) for (const [x, y] of [[85, 14.55], [82.5, 16.05]]) { const b = new Mesh(new BoxGeometry(0.25, 0.22, dz1 - dz0), fm); b.position.set(x, y, (dz0 + dz1) / 2); b.userData.noPick = true; grp.add(b); }
         g.add(grp);
         ctx2.layers.zoneDuchan = grp;
-        ctx2.shared.features.zoneDuchan = { key: "zoneDuchan", isOn: () => grp.visible, on: () => { grp.visible = true; }, off: () => { grp.visible = false; } };
+        ctx2.shared.features.zoneDuchan = { key: "zoneDuchan", secs: 30, keep: true, isOn: () => grp.visible, on: () => { grp.visible = true; }, off: () => { grp.visible = false; } };   // DUCHAN_COLOR_503 (ב2 1, ב): אינו כבה בלחיצה על אזור אחר — כשאר האזורים (ZONE_KEEP_501)
         ctx2.labels.push({ text: "דוכן הלויים — מעלה של אמה ושלוש מעלות של חצי אמה", x: 83.5, y: 19.5, z: 0, size: 2, layer: "zoneDuchan" });   // CHAMBERS_EAST_N2: z 0 (30 until now - inside the Madichin)
       }
     }
