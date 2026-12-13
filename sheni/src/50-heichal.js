@@ -5142,7 +5142,7 @@
         MG.visible = false;
         g.add(MG);
         ctx2.layers.machtot = MG;
-        const MX = 39.0, MY = AZ, MZ = [18.4, 20.0, 21.6];
+        const MX = 39.0, MY = AZ, MZ = [15.4, 17.0, 18.6];   // PANS_OFF_LID_503 (הערות יוני 12.2026, ב2 24: ״היום זה יושב על מכסה הכיור״ - מכסה הבור של המוכני, x 35.1..39.5, z 20.8..25.1): שלוש אמות צפונה ממנו
         // (the pans lie along x, their handles to the west)
         const one = (z, mat, w, d, h, th, handle, coals, ring) => {
           const q = new Group();
