@@ -3017,7 +3017,7 @@
   // of the open panel, their width kept within it (not at phone width, where the panel is a sheet); with the panel closed as they were.
   // Looked at every 300 ms while one shows
   {
-    const CAPS = ["tm-walk-cap", "tm-mes-cap", "tm-kidd-cap", "tm-payis-cap", "tm-simcha-cap", "tm-korban-cap"];   // (+ tm-korban-cap: הסריקה 12.2026, ב2 36 - כתובית הקרבנות ישבה על סרגל הכלים)
+    const CAPS = ["tm-walk-cap", "tm-mes-cap", "tm-kidd-cap", "tm-payis-cap", "tm-simcha-cap", "tm-korban-cap", "tm-aravah-cap"];   // (+ tm-korban-cap: הסריקה 12.2026, ב2 36 - כתובית הקרבנות ישבה על סרגל הכלים)
     setInterval(() => {
       try {
         const W = window.innerWidth || 0, pn = document.getElementById("tm-panel");

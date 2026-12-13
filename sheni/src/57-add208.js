@@ -3167,16 +3167,52 @@
       // ROUND_HOLD_470 (the scan of 1.12.2026, V-B-25: a reading's slide that turned it on stood two minutes - the engine's cap - for an
       // endless circuit): continuous, as Beit Rishon's, with roundLeft() - the seconds left of the present circuit (the way's length at the
       // walkers' pace), so that a slide of the presentation shows one circuit
-      (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => SH.features.aravah.off(),
+      // ARAVAH_CAP_503 (הסריקה 12.2026, ב2 32: ״מצלמה קבועה, בלי כתובית ובלי פס התקדמות״): פס ההתקדמות - חלק ההקפה שעבר (frac); כתובית בלשון
+      // המשנה, לפי חלקי ההקפה; והמבט - כשההדגמה נפתחת מן התפריט או מן הכרטיס, המצלמה מקיפה את המזבח עם המקיפים (סיבוב אחד, לאט), ואז נשארת
+      let acap = null;
+      const acapEl = () => {
+        if (acap) return acap;
+        acap = document.createElement("div"); acap.id = "tm-aravah-cap"; acap.setAttribute("dir", "rtl");
+        Object.assign(acap.style, { position: "fixed", left: "50%", bottom: "64px", transform: "translateX(-50%)", maxWidth: "min(820px, 78vw)",
+          background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
+          borderRadius: "10px", zIndex: "40", pointerEvents: "none", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)", display: "none" });
+        document.body.appendChild(acap); return acap;
+      };
+      const ACAPS = [
+        [0, "״מצות ערבה כיצד, מקום היה למטה מירושלים, ונקרא מוצא... ובאין וזוקפין אותן בצדי המזבח, וראשיהן כפופין על גבי המזבח״ (סוכה ד, ה)"],
+        [0.34, "״תקעו והריעו ותקעו. בכל יום מקיפין את המזבח פעם אחת, ואומרים, אנא ה׳ הושיעה נא, אנא ה׳ הצליחה נא״ (סוכה ד, ה)"],
+        [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
+      const aFrac = () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? (((t % per) + per) % per) / per : 0; };
+      let camT0 = -1;
+      SH.aravah.tour = () => { camT0 = performance.now(); };   // the place's and the card's start (70-ui.slots.js): one slow circuit of the eye
+      const camStep = () => {
+        if (camT0 < 0) return;
+        const C = ctx2.camera, CT = ctx2.controls;
+        if (!C || !CT) return;
+        if (typeof ctx2.camFlying === "function" && ctx2.camFlying()) { camT0 = performance.now(); return; }   // after the place's flight
+        const u = (performance.now() - camT0) / 1000 / 70;   // seventy seconds round
+        if (u >= 1) { camT0 = -1; return; }
+        // the eye's arc: from the north-east, through the east, to the south-east and back (never west of the altar - the ulam and the house stand there)
+        const dz = altDz(), cx = 55.5, cz = -3.5 + dz, a = -1.75 + 3.5 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), R = 31;
+        const p = SH.warpP ? SH.warpP([cx + R * Math.cos(a), F + 26, cz + R * Math.sin(a)]) : [cx + R * Math.cos(a), F + 26, cz + R * Math.sin(a)];
+        const q = SH.warpP ? SH.warpP([cx, F + 6, cz]) : [cx, F + 6, cz];
+        C.position.set(p[0], p[1], p[2]); CT.target.set(q[0], q[1], q[2]);
+      };
+      const stopCam = () => { camT0 = -1; };
+      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, stopCam, true);   // the user takes the eye
+      (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => { stopCam(); if (acap) acap.style.display = "none"; SH.features.aravah.off(); },
+        frac: () => (AG.visible ? aFrac() : -1),
         roundLeft: () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? Math.max(0, per - (((t % per) + per) % per)) : 0; },
         pause: () => { if (AG.visible && AR.pausedAt == null) AR.pausedAt = performance.now(); },
         resume: () => { if (AR.pausedAt == null) return; AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; },
         paused: () => AR.pausedAt != null,
         restart: () => { SH.features.aravah.off(); SH.features.aravah.on(); } });
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
-        if (!AG.visible) return;
+        if (!AG.visible) { if (acap && acap.style.display !== "none") acap.style.display = "none"; camT0 = -1; return; }
         sync();
         pose();
+        { const f = aFrac(); let txt = ""; for (const [t0, tx] of ACAPS) if (f >= t0) txt = tx; const el = acapEl(); if (el.textContent !== txt) el.textContent = txt; if (el.style.display !== "block") el.style.display = "block"; }   // ARAVAH_CAP_503
+        camStep();
       });
     }
     // ---------- EXEDRA_B2 (fix-b2, 22.11.2026 - the user's decisions 59 and 65): THE EXEDRAS ROUND THE COURT ----------
@@ -3467,8 +3503,17 @@
         const R = rects();
         if (!R || !R.bb || x < R.bb[0] - 0.3 || x > R.bb[2] + 0.3 || z < R.bb[1] || z > R.bb[3]) return 0;
         if (y != null && (y < F - 0.5 || y > F + 6)) return 0;   // on the court's floor only (not a priest on the altar, the ramp, a roof)
-        for (const r of R.list) if (z >= r[2] && z <= r[3] && x + 0.2 >= r[0] && x - 0.2 <= r[1]) return r[4] - F;
-        return 0;
+        // STEP_SOFT_503 (הערות יוני 12.2026, ב2 22: ״בכרטיס הדמויות מקפצות על הפספסים במקום ללכת״): עד עכשיו הגובה קפץ כולו ברגע שהרגל עברה את
+        // שפת השורה; עכשיו הוא עולה ויורד לאורך 0.9 אמה לפני השפה ואחריה - כמי שעולה במדרגה ויורד ממנה
+        const RW = 0.9;
+        let best = 0;
+        for (const r of R.list) {
+          if (z < r[2] - RW || z > r[3] + RW || x + 0.2 < r[0] - RW || x - 0.2 > r[1] + RW) continue;
+          const dx = Math.max(0, r[0] - (x + 0.2), (x - 0.2) - r[1]), dzz = Math.max(0, r[2] - z, z - r[3]), d = Math.hypot(dx, dzz);
+          const u = d <= 0 ? 1 : Math.max(0, 1 - d / RW), h = (r[4] - F) * u * u * (3 - 2 * u);
+          if (h > best) best = h;
+        }
+        return best;
       };
       SH.benches = { get on() { return BG.visible; }, set(on) { BG.visible = !!on; follow(); return BG.visible; }, RH, liftAt, rects: () => (rects() || { list: [] }).list, get ver() { rects(); return RV.ver; } };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (BG.visible) follow(); });
