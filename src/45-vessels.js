@@ -1635,6 +1635,9 @@
       const bow = o.mode === 2 ? 1 : o.mode === 0 ? 0 : Math.max(0, Math.min(1, 1 - (wk.p.len - o.s) / 1.2));
       q.lean.rotation.x = 0.45 * bow;
       wkPose(q, o.s, o.mode === 2 || o.mode === 0 ? 0 : 1 - bow, POUR_HOLD, bow);
+      // ORGANS_HELD_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 1: איברי העולה נראו באוויר לפני שהכהן הגיע אליהם, ואחרי שהלך): הם נראים רק
+      // כשהוא עומד במקומו, כפוף עליהם (mode 2)
+      if (kidd.organs) kidd.organs.visible = o.mode === 2;
     };
     let sprites = null, spriteTries = 0;           // the UI's sprites of the part labels (sprite.userData.label), looked up a few times
     const findSprites = () => {
