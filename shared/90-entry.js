@@ -1069,10 +1069,15 @@
     if (now - ent_pw.rayAt > 60 || !Number.isFinite(ent_pw.fy)) {
       ent_pw.rayAt = now;
       let sum = 0, n = 0;
-      for (const f of [-0.5, 0, 0.5]) { const y = cam_floorY({ x: x + dx * f, y: p.y + 0.5, z: z + dz * f }, ent_solids("floor")); if (Number.isFinite(y) && y > p.y - 12) { sum += y; n++; } }
+      // PILGRIM_FLOAT_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 8: על הכבש העולה להר הבית הוא הלך בגובה קבוע, עד 28 אמות מעל הכבש):
+      // הרצפה נחפשת עד 40 אמות מתחת לעין (12 עד כאן - כשהעין גבוהה מעל הכבש לא נמצאה, והוא נשאר בגובה ״העין פחות 4.6״); ואם אין רצפה
+      // כלל - אינו מוצג, ולא מרחף
+      for (const f of [-0.5, 0, 0.5]) { const y = cam_floorY({ x: x + dx * f, y: p.y + 0.5, z: z + dz * f }, ent_solids("floor")); if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; } }
+      ent_pw.noFloor = !n;
       if (n) ent_pw.fyT = sum / n;
       else if (!Number.isFinite(ent_pw.fyT)) ent_pw.fyT = p.y - 4.6;
     }
+    if (ent_pw.noFloor) { g.visible = false; ent_pw.last = null; return; }
     { const dt = Math.min(0.1, Math.max(0, (now - (ent_pw.tf || now)) / 1000)); ent_pw.tf = now;
       ent_pw.fy = Number.isFinite(ent_pw.fy) ? ent_pw.fy + (ent_pw.fyT - ent_pw.fy) * (1 - Math.exp(-dt / 0.17)) : ent_pw.fyT; }
     const last = ent_pw.last || (ent_pw.last = [x, z]), moved = Math.hypot(x - last[0], z - last[1]);
