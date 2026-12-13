@@ -270,6 +270,12 @@
       const yo = groundAt(86, -96, 60, LV.HAR);
       chamber(beOut, 81, 91, -101, -91, yo, "s", "לשכת בית האבן — לתוספות, חוץ לעזרה");
       SH.beitEvenOut = { y: yo, at: [86, yo, -96] };
+      // BEIT_EVEN_KOHEN_503 (הערות יוני 12.2026, ב2 9: ״שים בה כהן, כמו בלשכת פרהדרין״): ״שבעת ימים קדם לשרפת הפרה מפרישין כהן השורף את
+      // הפרה מביתו, ללשכה שעל פני הבירה, צפונה מזרחה, ובית אבן היתה נקראת״ (פרה ג, א) — הכהן יושב בלשכה, בשתי השיטות; מקומו ותנוחתו — בחירת מודל
+      for (const [grp2, yy, zz] of [[beIn, yU, -62.5], [beOut, yo, -96]]) {
+        try { tm_people(ctx2).crowd(grp2, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
+        H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // a bench by the wall
+      }
     }
     SH.beitEven = {
       mode: "rashi",
