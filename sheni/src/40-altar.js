@@ -2801,8 +2801,23 @@
       const mine = ctx2.labels.filter((l) => MOVE_TEXTS.has(l.text) || l.moveWithAltar);   // 1.8.1: the measures' numbers too
       const base = mine.map((l) => l.z);
       const fp0 = { pos: ctx2.shared.flyPoints.mizbeach.pos.slice(), target: ctx2.shared.flyPoints.mizbeach.target.slice() };
+      // RASHI_PLACE_503 (הערות יוני 12.2026, ב2 18: ״שיטת רש״י למיקום המזבח לא מבואר... אולי אין הבדל?״): ההבדל שתי אמות - רש״י (יומא טז:): ״הרי מן
+      // המזבח לצפון ס״ב ומחצה״; הרמב״ם (ה, טו): ״ששים ומחצה״. בבחירה באחת משתיהן מן הכרטיס, 30 שניות, קווי מתאר אדומים של גוף המזבח במקומו לשיטה
+      // האחרת, ותווית ״שתי אמות״
+      const ghostG = new Group(); ghostG.visible = false; g.add(ghostG); ctx2.layers.altarGhost = ghostG;
+      { const gm = new LineBasicMaterial({ color: 0xff3b30, depthTest: false, transparent: true });
+        const box = new LineSegments(new EdgesGeometry(new BoxGeometry(32, 10, 32)), gm); box.renderOrder = 9; box.position.set(ACX, F + 5, 0); ghostG.add(box); ghostG.userData.box = box; }
+      let ghostT = 0;
+      ctx2.labels.push({ text: "מקום גוף המזבח לשיטה האחרת — שתי אמות", x: ACX, y: F + 16, z: 0, size: 1.6, box: true, rim: "#ff3b30", layer: "altarGhost", far: 260, ghostLabel: true });
       const PLACE = {
         current: "middot",
+        showOther(key) {   // RASHI_PLACE_503
+          if (key !== "middot" && key !== "rashi") { ghostG.visible = false; return; }
+          const oz = ACZ + this.dz[key === "rashi" ? "middot" : "rashi"];
+          ghostG.userData.box.position.z = oz;
+          const L = ctx2.labels.find((l) => l.ghostLabel); if (L) { L.z = oz; try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === L) sp.position.z = oz; } catch (_) {} }
+          ghostG.visible = true; clearTimeout(ghostT); ghostT = setTimeout(() => { ghostG.visible = false; }, 30000);
+        },
         keys: ["middot", "rashi", "middle", "north"],
         // 1.5.0 (the user, after my error: 48 ignored "the rest" - the posts' and tables' places): the body's north face 60.5 from the north
         // wall (Rambam 5:15 "מכותל צפוני של עזרה עד כותל המזבח ששים ומחצה"; Yoma 16b "רובא דמזבח בדרום") -> centre z +9 (dz 12.5);
