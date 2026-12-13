@@ -4182,6 +4182,22 @@
       });
       H2.box(g, 3, 6, 0.35, M2.cedar, -70, 13.5, -74.9).userData.walkDoor = true;   // the gate's own door to the chel, beside it (model choice; WALK_DOOR_480)
       lbl("עליית שער הניצוץ — הכהנים שומרים מלמעלה", -78, 51, -67.5, 1.5);
+      // NITZ_GUARDS_503 (הערות יוני 12.2026, ב2 15: ״עלית שער הניצוץ, תוסיף את השומרים במצב לילה — גם לוים למטה וגם כהנים למעלה״): ״שהכהנים
+      // שומרים מלמעלן והלוים מלמטן״ (מידות א, ה). שלושה כהנים יושבים על הספסל שבעלייה, ושני לויים עומדים בשער שתחתיה, זה מול זה. נראים רק
+      // בשעת לילה של ״יום ולילה״ (הסיבה "night" ב־tefOff, כשהשמש תחת האופק; לא בלילה של הדגמה, שיש לה שומרים משלה). מספרם ומקומם — בחירת מודל
+      {
+        const NG = new Group(); NG.name = "nitzotzGuards"; NG.visible = false; g.add(NG);
+        try {
+          const PPn = tm_people(ctx2);
+          PPn.crowd(NG, [[-81, -64.4, Math.PI], [-78, -64.4, Math.PI], [-75, -64.4, Math.PI]], { y: 40.9, s: 1.4, pose: "bench", seat: 1.0, kind: "kohen", robe: 0xf1ede2, tone: (i) => i % 3, shadow: true, fwd: 0.3, exact: true, name: "nitzotzKohen", feet: "bare" });
+          PPn.crowd(NG, [[-81.8, -71.5, HP], [-74.2, -71.5, -HP]], { y: 13.5, s: 1.45, pose: "stand", kind: "levi", tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });
+        } catch (_) {}
+        NG.add(Object.assign(new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })), { position: new Vector3(-73.4, 16.6, -71.5) }));   // a torch by the Levites
+        ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 20.5, z: -71.5, size: 0.9, layer: "nitzotzGuards" });
+        ctx2.layers = ctx2.layers || {}; ctx2.layers.nitzotzGuards = NG;
+        const TO = () => ctx2.shared.tefOff;
+        ctx2.animated.push(() => { const t = TO(); const v = !!(t && t.has && t.has("night")); if (NG.visible !== v) { NG.visible = v; if (ctx2.requestRender) ctx2.requestRender(); } });
+      }
     }
     // 1.5.0 (the user: "לא ברור איפה העזרה, גם לא עזרת ישראל וגם לא עזרת כהנים"): ZONES - a translucent patch and a bright frame on the floor,
     // lit for 15 s by its place (ctx2.shared.features), each with its label (layer = the zone's key). The measures: Middot 5:1 from the east -
