@@ -3106,8 +3106,10 @@
           // now stands lower and nearer (he is seen whole, at the doors, as they open round him)
           [4.8, [-13, F + 12, 8.5], [-6.2, F + 4.5, -1.2]],
           [8.4, [-13, F + 12, 8.0], [-6.0, F + 4.5, -1.2]],
-          [9.4, [-3.6, F + 10, 4.0], [-0.8, F + 4, -1.2]],
-          [13.0, [-3.6, F + 10, 4.0], [-0.8, F + 4, -1.2]],
+          // GATE_LEAF_EYE_503 (הסריקה 12.2026, ב2 17: ״המצלמה בתוך כנף הדלת״ בשעת ״החיצונות נפתחות לתוך הפתח״): העין שהייתה בגובה עשר, בתוך מהלך הכנף
+          // החיצונה הנפתחת אל הפתח, עומדת מעל ראשי הדלתות (עשרים) ומביטה למטה
+          [9.4, [-3.2, F + 21.5, 3.2], [-0.8, F + 4, -1.2]],
+          [13.0, [-3.2, F + 21.5, 3.2], [-0.8, F + 4, -1.2]],
           [14.6, [-2.4, YE, 0], [-2.4, F + 4.0, -6]],
           [16.0, [-2.6, YE, 0], [-12, F + 4.0, 0]],
           [17.6, [-2.6, YE, 0], [-14, F + 4.0, 0.5]]
@@ -3118,8 +3120,8 @@
           [3.8, [-3.0, YE - 0.2, 3.1], [0.1, F + 2.4, -0.8]],
           [4.8, [-3.0, F + 11, 4.0], [0.0, F + 4.5, -1.0]],     // GATE_EYE_G12: lower and nearer, the priest seen whole between the doors
           [8.6, [-3.0, F + 11, 4.0], [0.0, F + 4.5, -1.0]],
-          [9.4, [-0.8, F + 11, 4.0], [-3.0, F + 4.5, -1.0]],
-          [13.0, [-0.9, F + 11, 4.0], [-3.0, F + 4.5, -1.0]],
+          [9.4, [-1.0, F + 21.5, 3.2], [-3.0, F + 4.5, -1.0]],   // GATE_LEAF_EYE_503
+          [13.0, [-1.0, F + 21.5, 3.2], [-3.0, F + 4.5, -1.0]],
           [14.8, [-1.5, YE + 0.6, 3.6], [-1.5, F + 4.0, -5.6]],
           [16.4, [-6.0, YE, 0.6], [-24, F + 4.5, 0]],
           [17.6, [-10.5, YE, 0], [-31, F + 4.5, 0]]
@@ -3136,8 +3138,8 @@
           [3.8, [-8.4, F + 8.0, 3.4], [-5.3, F + 8.4, -0.8]],
           [4.8, [-13, F + 16, 8.5], [-6.2, F + 8.0, -1.2]],
           [8.4, [-13, F + 16, 8.0], [-6.0, F + 8.0, -1.2]],
-          [9.4, [-3.6, F + 16, 4.0], [-0.8, F + 10, -1.2]],
-          [13.0, [-3.6, F + 16, 4.0], [-0.8, F + 10, -1.2]],
+          [9.4, [-3.2, F + 27.5, 3.2], [-0.8, F + 10, -1.2]],   // GATE_LEAF_EYE_503
+          [13.0, [-3.2, F + 27.5, 3.2], [-0.8, F + 10, -1.2]],
           [14.6, [-2.4, F + 9.2, 0], [-2.4, F + 10.0, -6]],
           [16.0, [-2.6, F + 9.2, 0], [-12, F + 5.0, 0]],
           [17.6, [-2.6, F + 9.2, 0], [-14, F + 4.5, 0.5]],
@@ -3149,8 +3151,8 @@
           [3.8, [-3.0, F + 9.0, 3.1], [0.1, F + 8.4, -0.8]],
           [4.8, [-3.0, F + 17, 4.0], [0.0, F + 10.5, -1.0]],
           [8.6, [-3.0, F + 17, 4.0], [0.0, F + 10.5, -1.0]],
-          [9.4, [-0.8, F + 17, 4.0], [-3.0, F + 10.5, -1.0]],
-          [13.0, [-0.9, F + 17, 4.0], [-3.0, F + 10.5, -1.0]],
+          [9.4, [-1.0, F + 27.5, 3.2], [-3.0, F + 10.5, -1.0]],   // GATE_LEAF_EYE_503
+          [13.0, [-1.0, F + 27.5, 3.2], [-3.0, F + 10.5, -1.0]],
           [14.8, [-1.5, F + 9.8, 3.6], [-1.5, F + 10.0, -5.6]],
           [16.4, [-3.6, F + 9.2, 0.6], [-13, F + 5.0, 0]],
           [17.6, [-3.8, F + 9.2, 0.3], [-15, F + 4.5, 0]],
@@ -3951,6 +3953,7 @@
           KOH.pose(o);
         };
         ctx2.shared.pishpeshDemo = (mode) => {
+          D.lastMode = mode;   // PISH_RESTART_503
           // SCAN2_S4 (the final scan, item 1: a chip of "המפתח שיורד לאמת השחי" / "הדרך מן הפשפש לשער הגדול" on the running demonstration's
           // card left the camera walking alone, without the priest, until the great gate): a run that goes on is stopped HERE, before the
           // new one is set - until now DW.run below stopped the old walk, and its end (pishpeshStop(true)) came after D.t0 of the new run
@@ -3988,7 +3991,10 @@
           // DEMO_PAUSE_207: the keys' and the bar's sounds wait (the gate's audio context); its clock is the walk's (DW.now stands), or its own
           pause: () => { if (D.t0 < 0 || D.pausedAt != null) return; D.pausedAt = performance.now(); const G = ctx2.shared.greatGate; if (G && G.sfx && G.sfx.suspend) G.sfx.suspend(); },
           resume: () => { if (D.pausedAt == null) return; if (!DW.on) D.t0 += performance.now() - D.pausedAt; D.pausedAt = null; const G = ctx2.shared.greatGate; if (G && G.sfx && G.sfx.resume) G.sfx.resume(); },
-          paused: () => D.pausedAt != null });
+          paused: () => D.pausedAt != null,
+          // PISH_RESTART_503 (הסריקה 12.2026, ב2 53: ״׳מההתחלה׳ לא עובד בהכניסה בפשפש״): until now only the walk's own restart ran - the eye went back and
+          // the priest, the doors and the captions did not; now the whole demonstration, from its start (pishpeshDemo stops the run that goes on)
+          restart: () => { ctx2.shared.pishpeshDemo(D.lastMode); } });
         ctx2.shared.pishpeshStop = (fromWalk) => {
           D.seq = null; D.t0 = -1; D.pausedAt = null; mk.visible = false; capG.forEach((c) => (c.visible = false));   // DEMO_PAUSE_207: D.pausedAt
           kohSteps(-1);   // SOUNDS_300 (item 10)

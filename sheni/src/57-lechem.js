@@ -361,11 +361,13 @@
       return [
         // the bakers' chamber (its roof off): the oven, the baker, the shelves of the loaves (seen in a picture)
         [T.fri, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.5, P([1, 30, -50]), P([-7, 18.5, -62.5])],
-        [T.fri2, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.dawn - 0.5, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])],
+        // LECHEM_EYE_503 (הסריקה 12.2026, ב2 22: ״המצלמה בתוך קיר/עמוד״): the cut into the house - a twentieth of a second, not half a second through its walls
+        [T.fri2 - 0.47, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.42, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.37, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.fri2, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.dawn - 0.5, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])],
         [T.dawn, P([150, 58, 60]), P([55, 16, 0])], [T.gazit - 0.5, P([150, 58, 60]), P([55, 16, 0])],
         [T.gazit, P([83.5, 74, -46]), P([83.5, 15, -73])], [T.win - 0.5, P([83.5, 74, -46]), P([83.5, 15, -73])],   // GAZIT_NORTH_503: the hall longer to the north
         [T.win, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])], [T.walk - 0.5, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])],
-        [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([40, 30, -26]), P([26, 19, -11])],
+        // LECHEM_EYE_503 (031: the bearers hidden behind the ulam's wall): the eye on the opening's line (|z| < 9.4), looking in
+        [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([38, 28, -8]), P([18, 19, -8])],
         [T.marble - 1, P([10, 26, -15]), P([4, 23.5, -6.9])], [T.lift + 1, P([10, 26, -15]), P([4, 23.5, -6.9])],
         // LECHEM_GATE_488 (the user, 8.12.2026 13:25, a recording: "נתקע בקיר" - from the marble table into the house the eye went through
         // the house's front wall north of the great gate): onto the gate's line in the ulam, in through the gate (|z| < 4.4, x 1.7 .. -6.5)
@@ -373,9 +375,12 @@
         [T.inh - 0.6, P([8.5, LV.HEI + 3.6, -0.8]), P([-6, LV.HEI + 2.6, -2.2])], [T.inh + 2.2, P([-3.5, LV.HEI + 3.5, -0.9]), P([-18, LV.HEI + 2.4, -4])],
         [T.inh + 5.5, P([-14, LV.HEI + 3.8, -1.6]), P([tx, ty, tz])],
         [T.at - 3, P([tx + 7, ty + 3.2, tz + 4]), P([tx, ty, tz])], [T.spx1 + 1, P([tx + 6, ty + 3, tz + 1.5]), P([tx, ty - 0.3, tz])],
+        // LECHEM_EYE_503 (055: the eye through the gate's leaf): out the way it came in - through the great gate's middle, at a man's eye
+        [T.out + 1.2, P([-3.5, LV.HEI + 3.5, -0.9]), P([8.5, LV.HEI + 2.6, 0])], [T.out + 2.6, P([8.5, LV.HEI + 3.6, 0]), P([12, LV.HEI + 2, 6])],
         [T.out + 4, P([12, 26, 15]), P([4, 23.5, 6.9])], [T.gold1 + 0.5, P([12, 26, 15]), P([4, 23.5, 6.9])],
         // the musaf's priest followed up the ramp (the eye beside him and behind, its look on him), then the frankincense on the fire
-        [T.musaf, P([66, fM(61) + 8, 72]), P([55.5, fM(61) + 1.5, 61])], [T.musaf + 3, P([66, fM(57) + 8, 68]), P([55.5, fM(57) + 1.5, 57])],
+        // LECHEM_EYE_503 (062-063: the eye in the south wall's thickness, z 72 / 68): from the south-west, in the court
+        [T.musaf, P([39, fM(61) + 8, 63]), P([55.5, fM(61) + 1.5, 61])], [T.musaf + 3, P([40, fM(57) + 8, 60]), P([55.5, fM(57) + 1.5, 57])],
         [T.musaf + 12, P([67, fM(27.5) + 8, 39]), P([55.5, fM(27.5) + 1.5, 27.5])], [T.musaf1, P([67, fM(24.5) + 9, 34]), P([55.5, fM(15) + 1, 16])],
         // the dividing: the incoming north of the altar, then the outgoing south of it
         // SOUTH_SEEN_503 (הערות יוני 12.2026, ב2 46; הסריקה 21: ״לא רואים את היציאה לדרום״): הצפון 5 שניות, והדרום - קרוב יותר (12 עד כאן) וארוך יותר (8 שניות)

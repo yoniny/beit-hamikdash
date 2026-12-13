@@ -120,9 +120,17 @@
       ];
       const keysNow = () => {
         const lw = workY(), UF = G.upFloor || G.ceil + 0.35;
+        // OMANIN_CUT_503 (הסריקה 12.2026, ב2 44: ״המצלמה עוברת דרך התקרה״): from the upper room to the Holy of Holies and back the eye went through the
+        // ceiling's slab, half the picture white; now it looks down the lul from above while the box goes down, and is CUT below (a twentieth of a
+        // second) at the descent's middle - and on the way up, cut back above
+        const tc = T.down0 + (T.down1 - T.down0) * 0.45, tu = T.up0 + 3 + (T.up1 - T.up0 - 3) * 0.55;
         return [[0, [XL - 5, UF + 4, 6], [XL, UF + 1.5, ZB]], [T.down0 - 0.5, [XL - 5, UF + 4, 6], [XL, UF + 1.5, ZB]],
+          [tc - 0.1, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]], [tc - 0.05, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]],   // (each side of a cut held twice: the curve does not run on through the slab)
+          [tc, [XL - 4, lw + 4, -1], [XL, lw + 2.2, ZB]], [tc + 0.05, [XL - 4, lw + 4, -1], [XL, lw + 2.2, ZB]],
           [T.down1, [XL - 4, lw + 4, -1], [XL, lw + 2.2, ZB]], [T.work0 + 3, [XL - 3, lw + 3, -2.5], [XL, lw + 2.6, ZB]],
           [T.work1, [XL - 3, lw + 3, -2.5], [XL, lw + 2.6, ZB]], [T.up0 + 3, [XL - 6, lw + 6, 13], [XL, lw + 6, ZB]],
+          [tu - 0.1, [XL - 6, lw + 6, 13], [XL, lw + 7, ZB]], [tu - 0.05, [XL - 6, lw + 6, 13], [XL, lw + 7, ZB]],
+          [tu, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]], [tu + 0.05, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]],
           [T.up1, [XL - 5, UF + 4, 6], [XL, UF + 1.5, ZB]], [T.end, [XL - 5, UF + 4, 6], [XL, UF + 1.5, ZB]]];
       };
       const W = () => ctx.shared.walk;
