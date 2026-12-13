@@ -1344,8 +1344,16 @@
           const sh = new Mesh(new CylinderGeometry(0.12, 0.12, 2.2, 8), rm); sh.position.set(ACX + sx * HT, Y + 2.8, ACZ + sz * HT); sh.renderOrder = 9; rvG.add(sh);
           const tip = new Mesh(new ConeGeometry(0.35, 0.8, 12), rm); tip.rotation.x = Math.PI; tip.position.set(ACX + sx * HT, Y + 1.3, ACZ + sz * HT); tip.renderOrder = 9; rvG.add(tip);
         }
+        // RAAVAD_GHOST_503 (יוני, 13.12.2026, על המבט: ״לא ברור מה התקטן״): קו־רפאים של הקרן במקומה לשאר השיטות - אמה על אמה, צמודה
+        // לשפת המזבח - ותווית; כך נראה ממה זזה הקרן ולאן (הרצועה האדומה היא שני הטפחים שביניהם)
+        const gm = new LineBasicMaterial({ color: 0xff2a1a, depthTest: false, transparent: true, opacity: 0.95 });
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          const gh = new LineSegments(new EdgesGeometry(new BoxGeometry(1, 1, 1)), gm);
+          gh.position.set(ACX + sx * (HT - 0.5), TOP + 0.5, ACZ + sz * (HT - 0.5)); gh.renderOrder = 10; rvG.add(gh);
+        }
       }
       ctx2.layers.altarRaavadHorns = rvG;
+      ctx2.labels.push({ text: "קו אדום — מקום הקרן לשאר השיטות, על שפת המזבח", x: ACX + 13.2, y: TOP + 2.4, z: ACZ - 15.6, size: 1.0, box: true, rim: "#ff2a1a", layer: "altarRaavadHorns", moveWithAltar: true });   // RAAVAD_GHOST_503
       ctx2.labels.push({ text: "הקרן — שני טפחים פנימה משפת המזבח (ראב״ד)", x: ACX + 14.2, y: TOP + 5.2, z: ACZ - 14.2, size: 1.3, box: true, rim: "#ff2a1a", layer: "altarRaavadHorns", moveWithAltar: true, far: 120 });
       ctx2.shared.altarMeasures = { mode: "mishnah", set(k) {
         this.mode = k in READ ? k : "mishnah";
@@ -1766,7 +1774,7 @@
       heap.scale.set(4, 1.5, 4);
       heap.position.set(ACX, TOP + 1, ACZ);
       table.add(heap);
-      // DESHEN_PLACE_503 (יוני, 13.12.2026: ״תוסיף מודל דשן... ותראה גם ריבוע שיציג את מקום הדשן״; ״מיקום הערמה - ב״): מקום הדשן שבמזרח
+      // DESHEN_PLACE_503 (יוני, 13.12.2026, 15:25: ״לא יכול להיות ערמת דשן ליד הכבש כי הרי כתוב שהי נבלע הדשן תעשה רק ריבוע עם שלט מקום הדשן״ - בלי ערמה קבועה; קודם: ״תוסיף מודל דשן... ותראה גם ריבוע שיציג את מקום הדשן״; ״מיקום הערמה - ב״): מקום הדשן שבמזרח
       // הכבש - תמיד א, ד (88:5): ״הלך למזרחו של כבש כעשר אמות. צבר את הגחלים על גבי הרצפה רחוק מן הכבש שלשה טפחים, מקום שנותנין מראות
       // העוף ודשון מזבח הפנימי והמנורה״; רש״י זבחים סד. (2191:3083): ״עשר אמות ממקום שכלה הכבש״. ערמה קטנה של אותו אפר שחור, מרכזה
       // עשר אמות מסוף הכבש (z 32.6; סופו ב־42.6), ושוליה המערביים שלושה טפחים ממזרח לכבש (x 64.0; הכבש עד 63.5). סביבה ריבוע שמסמן את
@@ -1777,11 +1785,6 @@
         const dg = new Group();
         dg.name = "deshen-place";
         rampG.add(dg);
-        const dh = new Mesh(new SphereGeometry(1, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), ashMat);
-        dh.scale.set(DR, 0.3, DR * 0.92);
-        dh.position.set(DX, F + 0.01, DZ);
-        dh.castShadow = dh.receiveShadow = true;
-        dg.add(dh);
         const qm = new MeshStandardMaterial({ color: 0x8a2a1c, roughness: 0.9 });
         for (const [x0, x1, z0, z1] of [[Q0, Q1, QZ0, QZ0 + QW], [Q0, Q1, QZ1 - QW, QZ1], [Q0, Q0 + QW, QZ0, QZ1], [Q1 - QW, Q1, QZ0, QZ1]]) {
           const b = new Mesh(new BoxGeometry(x1 - x0, 0.03, z1 - z0), qm);
@@ -1789,8 +1792,8 @@
           b.userData.noPick = true;
           dg.add(b);
         }
-        const deshenInfo = "**מקום הדשן** — לשון המשנה (תמיד א, ד): ״הגיע לרצפה, הפך פניו לצפון, הלך למזרחו של כבש כעשר אמות. צבר את הגחלים על גבי הרצפה רחוק מן הכבש שלשה טפחים, מקום שנותנין מראות העוף ודשון מזבח הפנימי והמנורה״.\n**רש״י** (זבחים סד.): ״ומתקרב למזבח עשר אמות ממקום שכלה הכבש דהיינו רחוק מעל ראש המזבח כ\"ב אמה״.\n**הרמב״ם** (תמידים ומוספין ב, יב): ״ומהלך בארץ למזרח הכבש כמו עשר אמות כלפי הצפון. וצובר את הגחלים שחתה על גבי הרצפה רחוק מן הכבש שלשה טפחים״.\n**במודל:** הערמה עשר אמות מסוף הכבש, ושוליה שלושה טפחים ממזרח לכבש. הריבוע האדום מסמן את המקום. גודל הערמה וגודל הריבוע — בחירת מודל.";
-        ctx2.labels.push({ text: "מקום הדשן", x: DX + 0.4, y: F + 1.6, z: DZ, size: 0.9, moveWithAltar: true, info: deshenInfo,
+        const deshenInfo = "**מקום הדשן** — לשון המשנה (תמיד א, ד): ״הגיע לרצפה, הפך פניו לצפון, הלך למזרחו של כבש כעשר אמות. צבר את הגחלים על גבי הרצפה רחוק מן הכבש שלשה טפחים, מקום שנותנין מראות העוף ודשון מזבח הפנימי והמנורה״.\n**רש״י** (זבחים סד.): ״ומתקרב למזבח עשר אמות ממקום שכלה הכבש דהיינו רחוק מעל ראש המזבח כ\"ב אמה״.\n**הרמב״ם** (תמידים ומוספין ב, יב): ״ומהלך בארץ למזרח הכבש כמו עשר אמות כלפי הצפון. וצובר את הגחלים שחתה על גבי הרצפה רחוק מן הכבש שלשה טפחים״.\n**במודל:** הריבוע האדום מסמן את המקום: עשר אמות מסוף הכבש, ושוליו שלושה טפחים ממזרח לכבש. אין בו ערמה קבועה, כי הדשן נבלע במקומו. גודל הריבוע — בחירת מודל.";
+        ctx2.labels.push({ text: "מקום הדשן", x: DX + 0.15, y: F + 1.3, z: DZ, size: 1.2, box: true, rim: "#8a2a1c", moveWithAltar: true, info: deshenInfo,
           refs: [["תמיד א, ד", { book: 88, index: 5 }], ["רש״י זבחים סד.", { book: 2191, index: 3083 }], ["רמב״ם תמידים ומוספין ב, יב", { book: 344, index: 27 }]] });
       }
       {

@@ -2508,7 +2508,9 @@
           const sz = new Vector3();
           for (const q of list) {
             let m, c;
-            if (q.arrow) {   // a small arrow, its tip on the point q.at (YESOD_ARROW_503)
+            if (q.tagOnly) {   // YESOD_SEE_503: only the tag over the box - the thing itself is seen (no glowing box)
+              c = q.box.getCenter(new Vector3()); m = new Group(); m.geometry = { dispose() {} }; m.material = { dispose() {} }; S.g0.add(m);
+            } else if (q.arrow) {   // a small arrow, its tip on the point q.at (YESOD_ARROW_503)
               c = q.at.clone();
               const am = new MeshBasicMaterial({ color: q.color, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false });
               m = new Group();
@@ -2549,7 +2551,23 @@
               // YESOD_ARROW_503 (יוני, 13.12.2026: ״כאן אין יסוד למה הוא באויר, תעשה חץ אדום קטן מיקום המדויק״): לרבינו תם — חץ אדום קטן
               // שחודו על הרצפה, באמצע המקום שבו עומד היסוד לתוספות; לתוספות — היסוד עצמו מסומן בזהב
               const mid = best.getCenter(new Vector3()); mid.y = best.min.y;
-              hiMarks([on ? { box: best, color: 0xf2c94c, text: "כאן היסוד שבדרום — לתוספות" } : { arrow: true, at: mid, color: 0xe53935, text: "כאן אין יסוד — לרבינו תם" }]);
+              // YESOD_SEE_503 (יוני, 13.12.2026: ״היסוד בדרום לתוס׳ למה לא רואים את היסוד עצמו - מי צריך קו צף? תראה את היסוד ממש!״): לתוספות
+              // - במקום התיבה הזוהרת שנראתה מבעד לכבש, הכבשים שמעל היסוד נעשים שקופים לשלושים שניות, ורואים את אבן היסוד עצמה, ועליה התווית
+              if (on) {
+                const ow = [], ob = new Box3();
+                ctx.scene.traverse((o) => {
+                  if (!o.isMesh || !o.visible || !o.material || Array.isArray(o.material) || o.name === "tm-hi-mark") return;
+                  try { ob.setFromObject(o); } catch (_) { return; }
+                  if (ob.isEmpty() || ob.max.y <= best.max.y + 0.05 || ob.min.y > best.max.y + 12) return;   // above the yesod's top, the ramps' height
+                  if (ob.max.x < best.min.x || ob.min.x > best.max.x || ob.max.z < best.min.z - 0.3 || ob.min.z > best.max.z + 0.3) return;
+                  if (ob.max.z - ob.min.z > 40 || ob.max.x - ob.min.x > 40) return;   // not the court's floor or walls
+                  const g2 = o.material.clone(); g2.transparent = true; g2.opacity = 0.22; g2.depthWrite = false;
+                  ow.push([o, o.material, o.castShadow]); o.material = g2; o.castShadow = false;
+                });
+                const back = () => { for (const [o, m0, cs] of ow) { if (o.material !== m0) { o.material.dispose(); o.material = m0; o.castShadow = cs; } } ow.length = 0; if (ctx.requestRender) ctx.requestRender(); };
+                clearTimeout(yesodMark.tmr); if (yesodMark.back) yesodMark.back(); yesodMark.back = back; yesodMark.tmr = setTimeout(back, 30000);
+              }
+              hiMarks([on ? { box: best, tagOnly: true, text: "היסוד שבדרום — לתוספות (הכבש שקוף)" } : { arrow: true, at: mid, color: 0xe53935, text: "כאן אין יסוד — לרבינו תם" }]);
             };
 
             opRow({

@@ -1177,17 +1177,22 @@
     // ארבע שניות אחריה (כמו המזבח, ALTAR_SLIDE_503)
     const hsLv = () => { const CR = ctx2.shared.cellsReading; if (CR && CR.mode === "rambam") { const R = HT_RM[shemayaOn() ? "yr" : HTS.rmode] || HT_RM.tyt; return R.o; } return HT_ST[shemayaOn() ? "yr" : HTS.mode] || HT_ST.tyt; };
     const hsG = new Group(); hsG.visible = false; cellsG.add(hsG);
-    { const lm = new LineBasicMaterial({ color: 0xff2a1a, depthTest: false, transparent: true });
-      for (let i = 0; i < 4; i++) { const geo = new BufferGeometry().setFromPoints([new Vector3(-82.5, 0, -35.2), new Vector3(1.5, 0, -35.2), new Vector3(1.5, 0, 35.2), new Vector3(-82.5, 0, 35.2), new Vector3(-82.5, 0, -35.2)]); const ln = new Line(geo, lm); ln.renderOrder = 9; hsG.add(ln); } }
-    ctx2.labels.push({ text: "רצפות הקומות לשיטה הקודמת", x: -40, y: 0, z: -36.5, size: 1.3, box: true, rim: "#ff2a1a", layer: "cellsHeightGhost" });
-    const hsL = ctx2.labels[ctx2.labels.length - 1];
+    // HS_BANDS_503 (יוני, 13.12.2026, על הקווים: ״מה הקווים מראים?״): עד עכשיו - קווים דקים סביב הבית, שנראו מבעד לכל דבר (depthTest
+    // false), ובמבט החתוך חצו את התמונה באלכסון בלי פשר. עכשיו - פס אדום על פני הכתלים שבחוץ (צפון, דרום ומערב), נראה רק היכן שהכותל
+    // נראה, ותווית לכל פס: איזו רצפה הוא מסמן. ארבעת הגבהים (HT_ST): רצפות שלוש הקומות וראש הגג
+    { const bm = new MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.9 });
+      for (let i = 0; i < 4; i++) { const b = new Group(); hsG.add(b);
+        for (const [w, d, x, z] of [[84.4, 0.16, -40.5, -35.32], [84.4, 0.16, -40.5, 35.32], [0.16, 70.8, -82.62, 0]]) { const m = new Mesh(new BoxGeometry(w, 0.32, d), bm); m.position.set(x, 0, z); m.userData.noPick = true; b.add(m); } } }
+    const HS_NM = ["רצפת הקומה התחתונה", "רצפת הקומה האמצעית", "רצפת הקומה העליונה", "ראש גג התאים"];
+    for (let i = 0; i < 4; i++) ctx2.labels.push({ text: "פס אדום — " + HS_NM[i] + " לשיטה הקודמת", x: -12, y: 0, z: -36.6, size: 0.95, box: true, rim: "#ff2a1a", layer: "cellsHeightGhost" });
+    const hsLs = ctx2.labels.slice(-4);
     ctx2.layers.cellsHeightGhost = hsG;
     const HS = { t0: -1, g: null, dy: 0, off: 0 };
     const hsStart = (lv0) => {
       const lv1 = hsLv(), ck = ckNow(ctx2.shared.cellsReading), P = cellParts[ck];
       if (!P || Math.abs(lv1[0] - lv0[0]) < 1e-3) return;
       hsG.children.forEach((ln, i) => { ln.position.y = lv0[i]; });
-      hsL.y = lv0[3] + 1.5; try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === hsL) sp.position.y = hsL.y; } catch (_) {}
+      hsLs.forEach((L, i) => { L.y = lv0[i] + 0.9; }); try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) { const L = sp.userData && sp.userData.label; if (L && hsLs.includes(L)) sp.position.y = L.y; } } catch (_) {}
       hsG.visible = true; clearTimeout(HS.off);
       if (HS.g && HS.g !== P.grp) HS.g.position.y = 0;
       HS.g = P.grp; HS.dy = lv0[0] - lv1[0]; HS.t0 = performance.now(); P.grp.position.y = HS.dy;

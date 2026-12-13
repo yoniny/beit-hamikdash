@@ -3675,13 +3675,31 @@
       // (הבדיקה בעין: העפר נראה כבור שחור - הוא עמד על F, מתחת לרצפה המשופעת; עכשיו בגובה תחתית הטבלא, ובגוון עפר בהיר)
       const DY = (base ? base.sy : F) + 0.08;   // the floor's top by the slab (its top F + 0.11)
       const dirt = new MeshStandardMaterial({ color: 0x8c6a46, roughness: 1 });
-      const pit = H.box(g, 0.96, 0.03, 0.96, dirt, sx, DY - 0.02, sz); pit.name = "sotahDust";
-      for (let i = 0; i < 16; i++) { const r1 = Math.sin(i * 12.9898) * 43758.5453, r2 = Math.sin(i * 78.233) * 12543.21, j1 = r1 - Math.floor(r1), j2 = r2 - Math.floor(r2); const c = new Mesh(new SphereGeometry(0.05 + 0.08 * j1, 8, 6), dirt); c.scale.set(1, 0.3 + 0.2 * j2, 0.8 + 0.4 * j2); c.rotation.y = j1 * 6; c.position.set(sx - 0.36 + 0.72 * j2, DY + 0.01, sz - 0.36 + 0.72 * j1); c.name = "sotahDust"; g.add(c); }
+      // SOTAH_DUST2_503 (יוני, 13.12.2026: ״העפר בסוטה, צריך להיות לאחר הרמת הטבלה, ב: צריך שיהיה עפר ממש״): העפר בקבוצה משלו, שנראית
+      // רק כשהטבלא מוגבהת (עד עכשיו שש עשרה גושים חומים נראו גם על הטבלא הסגורה); ובמקום הגושים - עפר ממש: גומה, ובה תל נמוך של מאות
+      // גרגרים בגוני עפר, גבוה באמצע ונמוך בשוליים. מספר הגרגרים, גודלם וגוניהם - בחירת מודל
+      const dustG = new Group(); dustG.name = "sotahDustG"; dustG.visible = false; g.add(dustG);
+      const pit = H.box(dustG, 0.96, 0.03, 0.96, new MeshStandardMaterial({ color: 0x5e4630, roughness: 1 }), sx, DY - 0.02, sz); pit.name = "sotahDust";
+      {
+        const NG = 900, gg = new IcosahedronGeometry(1, 0), gm = new InstancedMesh(gg, new MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), NG);
+        const m4 = new Matrix4(), ps = new Vector3(), sc = new Vector3(), q = new Quaternion(), e = new Euler(), col = new Color();
+        const TONES = [0x8c6a46, 0x7a5a3a, 0x9b7a52, 0x6b4e33, 0xa88a62, 0x5c4430];
+        let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        for (let i = 0; i < NG; i++) {
+          const x = (rnd() - 0.5) * 0.9, z = (rnd() - 0.5) * 0.9, d = Math.min(1, Math.hypot(x, z) / 0.5), hgt = 0.09 * (1 - d * d) + 0.01;
+          const r = 0.012 + rnd() * 0.022;
+          m4.compose(ps.set(sx + x, DY + 0.005 + rnd() * hgt, sz + z), q.setFromEuler(e.set(rnd() * 3, rnd() * 3, rnd() * 3)), sc.set(r, r * (0.6 + rnd() * 0.5), r));
+          gm.setMatrixAt(i, m4); gm.setColorAt(i, col.setHex(TONES[Math.floor(rnd() * TONES.length)]));
+        }
+        gm.userData.noPick = true; gm.name = "sotahDust";
+        dustG.add(gm);
+      }
       const SD = { on: false };
       const setLift = (on) => {
         SD.on = !!on;
         if (!base) return;
         const up = SD.on ? 0.85 : 0, tilt = SD.on ? -0.55 : 0;
+        dustG.visible = SD.on;   // SOTAH_DUST2_503: העפר רק כשהטבלא מוגבהת
         slab.position.y = base.sy + up; slab.rotation.x = tilt;
         ring.position.y = base.ry + up + (SD.on ? 0.2 : 0); ring.rotation.x = tilt;
         if (ctx.requestRender) ctx.requestRender();
