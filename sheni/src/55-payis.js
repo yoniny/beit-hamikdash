@@ -411,8 +411,9 @@
           if (y1 - y0 >= 300 && r.bottom > window.innerHeight - 190) { x0 = y0; x1 = y1; }
         }
       } catch (_) {}
-      capEl.style.left = Math.round((x0 + x1) / 2) + "px";
-      capEl.style.maxWidth = Math.max(240, Math.min(820, x1 - x0 - 40)) + "px";
+      // CAP_STEADY_503: את מקומה קובע מעתה רק הכלל המשותף (90-entry.js CAP_FREE_470 ו־CAP_MIDDLE_501, כל 300 מ״ש) - שני החישובים, זה
+      // ״אמצע החלק שמשמאל ללוח״ וזה ״אמצע החלון״, החליפו זה את זה, והכתובית קפצה 115 פיקסלים הצידה וחזרה (הסריקה, ב2 14)
+      if (!capEl.style.left) capEl.style.left = "50%";
     };
     const caption = (text) => {
       capBuild();

@@ -3029,9 +3029,14 @@
           if (el.dataset.mw0 == null) el.dataset.mw0 = el.style.maxWidth || "";
           // CAP_MIDDLE_501 (יוני, 9.12.2026 14:28: ״את פס הכתובית תמרכז״): הכתובית באמצע החלון גם כשהלוח פתוח - ורוחבה עד שפת הלוח
           // משני צדי האמצע. רק כשאין כך מקום ל־320 פיקסלים - באמצע החלק שמשמאל ללוח, כמו עד עכשיו
-          const half = free ? Math.round(2 * (free - W / 2) - 24) : 0, mid = !free || half >= 320;
-          const left = mid ? "50%" : Math.round(free / 2) + "px";
-          const mw = !free ? el.dataset.mw0 : "min(" + (el.dataset.mw0 || "760px") + ", " + (mid ? half : Math.max(160, Math.round(free - 24))) + "px)";
+          // CAP_CARD_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 10: הכתובית עלתה על פינת הכרטיס הצף, על כפתור ״הצג מקורות״): כרטיס פתוח
+          // משמאל מצר אותה משני צדי האמצע - עד שפתו; ורק כשאין כך מקום ל־320 פיקסלים - באמצע החלק שבין הכרטיס ללוח
+          let cL = 0;
+          try { const xc = document.getElementById("tm-xcard"); if (xc && xc.style.display !== "none" && !xc.classList.contains("min")) { const r = xc.getBoundingClientRect(); if (r.width > 0 && r.right < W * 0.5 && r.bottom > (window.innerHeight || 0) - 220) cL = r.right; } } catch (_) {}
+          const R0 = free || W, halfP = free ? Math.round(2 * (free - W / 2) - 24) : 100000, halfC = cL ? Math.round(2 * (W / 2 - cL) - 24) : 100000;
+          const half = Math.min(halfP, halfC), mid = half >= 320;
+          const left = mid ? "50%" : Math.round((cL + R0) / 2) + "px";
+          const mw = !free && !cL ? el.dataset.mw0 : "min(" + (el.dataset.mw0 || "760px") + ", " + (mid ? half : Math.max(160, Math.round(R0 - cL - 24))) + "px)";
           if (el.style.left !== left) el.style.left = left;
           if (el.style.maxWidth !== mw) el.style.maxWidth = mw;
           // CAP_OVER_BAR_482 (seen in the pictures of 2.12.2026: since the new bottom bar, BAR_480, a demonstration's caption - 64 px
