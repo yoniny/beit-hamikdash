@@ -1336,6 +1336,10 @@
           grp, lanterns,
           apply(N) {
             LG.visible = N.lanterns > 0.5;
+            // CHEL_FLOOR_503: the lanterns and the guards' stones of "y 0" - on the floor under them, found once, when they are first shown
+            if (LG.visible && !this.__floored) { this.__floored = true; const fy = (x, z) => { const y = fnc(SH.floorYH) ? SH.floorYH(x, 20, z) : fnc(SH.floorY) ? SH.floorY(x, 20, z) : NaN; return isFinite(y) && y < 19 ? y : null; };
+              lanterns.forEach((L) => { const p = L.g.position; if (p.y === 0) { const y = fy(p.x, p.z); if (y != null) p.y = y; } });
+              for (const st of stones.children) { const y = fy(st.position.x, st.position.z); if (y != null) st.position.y = y; } }
             const pair = LG.visible ? LPAIR[N.lantA | 0] : null;
             lights.forEach((l, i) => { if (pair) { const p = lanterns[pair[i]].g.position; l.position.set(p.x, p.y + 2.85, p.z); l.intensity = 16; } else l.intensity = 0; });
             lanterns[1].fl.visible = !(N.ltorchOut > 0.5);
@@ -2108,7 +2112,10 @@
     // עם יד על הפה וכד', והמלל בכתובית)... את בן בבי שמכה אותם (תעשה אחד ער ואחד ישן - ובישן הכאה)"; 23:26: "2. כתפא"י", "3. ב"; 23:49:
     // "שלום עליך - א"). Every figure walks the chel on its own floor (y 0: hintY gives the court's there), between the court's wall
     // (z -74.25, x -96.75) and the soreg (z -80, x -100). The places of the posts, the lanterns and the ways - model choices.
-    const ON_CHEL = (pts) => pts.map((p) => [p[0], p[1], 0]);
+    // CHEL_FLOOR_503 (הסריקה 12.2026, ב2 2–3; הודעת החנות על בן בבי): ״y 0״ היה גובה החיל לפני שנבנו שתים עשרה מעלותיו (CHEL_RING_420) -
+    // השומרים ישבו ועמדו שלוש אמות ויותר בתוך האבן, ובן בבי הלך בתוכה. עכשיו כל אחד על פני הרצפה שתחתיו, הנמצאת מלמעלה
+    const CHY = (x, z) => { const y = fnc(SH.floorYH) ? SH.floorYH(x, 20, z) : fnc(SH.floorY) ? SH.floorY(x, 20, z) : NaN; return isFinite(y) && y < 19 ? y : 3.1; };
+    const ON_CHEL = (pts) => pts.map((p) => [p[0], p[1], CHY(p[0], p[1])]);
     const NWP = { gk: [-41.6, -75.9], gn: [-71.6, -75.8], gc: [-97.9, -76.0], gp: [-97.7, -6.0], cloak: [-70.4, -76.2] }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
     const faceTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
     const upAt = (p, yaw) => [p[0] + 0.62 * Math.sin(yaw), p[1] + 0.62 * Math.cos(yaw)];   // NIGHT_SIT_305: where he stands up (SIT.step before the stone)
@@ -2117,18 +2124,18 @@
       const GM = TM.shalom === "gemara";   // the row "״שלום עליך״": the guard says it (the Gemara, Tamid 27b; the Rambam) - or the officer (the Mishnah)
       a.set("lanterns", 1, 0);
       a.set("lantA", 1, 0);
-      a.at("gc", NWP.gc[0], NWP.gc[1], -2.36, 0, { y: 0 });   // the north-west corner's guard, awake, at his post all night
+      a.at("gc", NWP.gc[0], NWP.gc[1], -2.36, 0, { y: CHY(NWP.gc[0], NWP.gc[1]) });   // the north-west corner's guard, awake, at his post all night
       // NIGHT_SIT_305: the guards on their stones - the gate of the offering's awake, the gate of the spark's and the one behind the
       // house of the kaporet asleep, wrapped in their cloaks
-      a.at("gk", NWP.gk[0], NWP.gk[1], Math.PI, 0, { y: 0, pose: "sit" });
-      a.at("gn", NWP.gn[0], NWP.gn[1], Math.PI, 0, { y: 0, pose: "doze" });
+      a.at("gk", NWP.gk[0], NWP.gk[1], Math.PI, 0, { y: CHY(NWP.gk[0], NWP.gk[1]), pose: "sit" });
+      a.at("gn", NWP.gn[0], NWP.gn[1], Math.PI, 0, { y: CHY(NWP.gn[0], NWP.gn[1]), pose: "doze" });
       a.cloak("gn", 0, 21.0);   // CLOAK_S2: on him until he throws it (16.4 until now)
-      a.at("gp", NWP.gp[0], NWP.gp[1], -HP, 0, { y: 0, pose: "doze" });
+      a.at("gp", NWP.gp[0], NWP.gp[1], -HP, 0, { y: CHY(NWP.gp[0], NWP.gp[1]), pose: "doze" });
       a.cloak("gp", 0);
       // ---- Ish Har HaBayit (Middot 1:2): along the north chel, westward
       const p0 = [-36.5, -78.0], p1 = [-40.4, -78.0], p2 = [-69.8, -77.9], p3 = [-70.6, -77.3];
       a.hold("ihb", "stick", "R", 0);
-      a.at("ihb", p0[0], p0[1], -HP, 0, { y: 0 });
+      a.at("ihb", p0[0], p0[1], -HP, 0, { y: CHY(p0[0], p0[1]) });
       a.walk("ihb", ON_CHEL([p0, p1]), 0.8, 2.6, { yaw: faceTo(p1, NWP.gk) });
       a.tag("ihb", "איש הר הבית", 0.6, 26);
       // the guard of the gate of the offering is awake: he sees him by the lantern's light and rises (Tiferet Yisrael: "כדי שכשהשומר ער,
@@ -2136,7 +2143,7 @@
       a.face("gk", faceTo(NWP.gk, p1), 2.4);
       a.pose("gk", "situp", 2.4, 3.3);
       const gkU = upAt(NWP.gk, faceTo(NWP.gk, p1));
-      a.at("gk", gkU[0], gkU[1], faceTo(NWP.gk, p1), 3.3, { y: 0 });
+      a.at("gk", gkU[0], gkU[1], faceTo(NWP.gk, p1), 3.3, { y: CHY(gkU[0], gkU[1]) });
       if (GM) { a.pose("gk", "hail", 3.6, 5.6); a.tag("gk", "״איש הר הבית, שלום עליך״", 3.6, 6.2); }
       a.walk("ihb", ON_CHEL([p1, [-55, -78.2], p2]), 6.4, 11.2, { yaw: faceTo(p2, NWP.gn) });
       a.face("gk", Math.PI, 7.5);
@@ -2180,7 +2187,7 @@
       a.fly("cloakN", [NWP.cloak[0] - 0.9, 0.02, NWP.cloak[1] + 0.5], 21.0, 21.6, 0.5);
       a.ramp("cloakFire", 0.24, 0.5, 21.6, 22.4);
       const gnU = upAt(NWP.gn, faceTo(NWP.gn, p3));
-      a.at("gn", gnU[0], gnU[1], faceTo(NWP.gn, p3), 21.5, { y: 0 });
+      a.at("gn", gnU[0], gnU[1], faceTo(NWP.gn, p3), 21.5, { y: CHY(gnU[0], gnU[1]) });
       a.walk("gn", ON_CHEL([gnU, [-72.6, -76.6]]), 21.6, 22.4, { yaw: faceTo([-72.6, -76.6], [NWP.cloak[0] - 0.9, NWP.cloak[1] + 0.5]) });
       // the torch back to the lantern
       a.fx("torch", 21.2);
@@ -2193,7 +2200,7 @@
       a.set("lantA", 2, 26.0);
       const b0 = [-91.0, -78.2], b1 = [-99.2, -78.4], b2 = [-99.1, -8.2], b3 = [-98.9, -6.9];
       a.hold("bbv", "pakia", "R", 26.0);
-      a.at("bbv", b0[0], b0[1], -HP, 26.0, { y: 0 });
+      a.at("bbv", b0[0], b0[1], -HP, 26.0, { y: CHY(b0[0], b0[1]) });
       a.tag("bbv", "בן בבי — על הפקיע", 26.0, 46);
       a.walk("bbv", ON_CHEL([b0, b1]), 26.4, 28.6, { yaw: faceTo(b1, NWP.gc) });
       a.face("gc", faceTo(NWP.gc, b1), 27.8);
@@ -2206,7 +2213,7 @@
       a.face("gp", faceTo(NWP.gp, b3), 39.6);
       a.pose("gp", "wake", 39.6, 40.6);
       const gpU = upAt(NWP.gp, faceTo(NWP.gp, b3));
-      a.at("gp", gpU[0], gpU[1], faceTo(NWP.gp, b3), 40.6, { y: 0 });
+      a.at("gp", gpU[0], gpU[1], faceTo(NWP.gp, b3), 40.6, { y: CHY(gpU[0], gpU[1]) });
     };
     // Gevini the herald (the Bartenura on Tamid 3:8: "כהן ששמו גביני, שהיה מכריז בכל בוקר בבית המקדש"; the Yachin there: "מכריז בכל
     // בוקר בהר הבית לפני שער בית המוקד הסגור" - on the landing, as in the officers' layer, GEVINI_211): up the flight, his hands about
