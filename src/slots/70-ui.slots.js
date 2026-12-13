@@ -2581,7 +2581,7 @@
               current: rt.current || "tosafot",
               onPick: (k) => { rt.set(k); },
               fly: () => {   // the house's axis drawn for 15 s, as the row "מקום המזבח": the altar's north face against it
-                flyView("mizbeachSE");
+                flyView(rt.current === "rtam" ? "mizbeachSE" : "yesodSouth");   // YESOD_SEE_503: לתוספות - אל היסוד שבדרום עצמו
                 // YESOD_MARK_503 (הערות יוני 12.2026, 12: ״יסוד בדרום לתוס׳ לא ניכר איפה היסוד... וממילא לא ניכר שלר״ת איננו״): היסוד שבדרום
                 // עומד תחת הכבש. ל־15 שניות — מקומו מסומן בתיבה זוהרת שנראית דרך הכבש: זהב ״כאן היסוד שבדרום — תוספות״, או אדום ״כאן אין
                 // יסוד — רבינו תם״, ותווית על הסימון

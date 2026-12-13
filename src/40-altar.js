@@ -1467,6 +1467,7 @@
       // (drawn for 15 s by the row - the four amot show as the strip between the line and the altar), the east face, and the foot
       // of the south-east corner, where the south yesod ends or is not
       ctx.shared.flyPoints.mizbeachSE = { pos: [ACX + 37, F + 24, ACZ - 12], target: [ACX + 5, F + 1, ACZ + 2] };
+      ctx.shared.flyPoints.yesodSouth = { pos: [ACX + 25, F + 9, ACZ + 33], target: [ACX - 2, F + 0.6, ACZ + 11.5] };   // YESOD_SEE_503: מדרום־מזרח, נמוך - פני המזבח הדרומיים והיסוד שלרגליהם, מבעד לכבש השקוף
       const FPK = ["mizbeach", "mizbeachSW", "mizbeachSE", "mizbeachRamps", "shitin", "mizbeachTop", "mizbeachMeasures", "sfalim", "leviim", "rampGap"];   // 1.3.3: the measures' view too
       const fp0 = {};
       for (const k of FPK) if (ctx.shared.flyPoints[k]) fp0[k] = { pos: ctx.shared.flyPoints[k].pos.slice(), target: ctx.shared.flyPoints[k].target.slice() };
