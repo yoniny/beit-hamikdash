@@ -1581,7 +1581,7 @@
       // the dotted climb of the Rambam's reading, at the strip's west end
       const WAYS_M = [];   // the ways of the chevrons: [points, the reading's group]
       for (const rk of Object.keys(HT_RM)) {
-        const SO = HT_RM[rk].o, yw = SO[0] + 1.6;
+        const SO = HT_RM[rk].o, yw = SO[0] + 0.45;   // CHEV_FLOOR_503 (הערות יוני 12.2026, ב2 34: ״החצים שיהיו ברצפה לאורך כל ההדגמה״; הסריקה, 41: הם ריחפו בגובה הראש) - על הרצפה
         const dash = new Line(new BufferGeometry().setFromPoints([new Vector3(-80, yw, -28.5), new Vector3(-80, SO[3] + 0.6, -28.5)]),
           new LineDashedMaterial({ color: 0xff9a00, dashSize: 1.3, gapSize: 1.0, transparent: true, opacity: 0.95, depthTest: false }));
         dash.computeLineDistances();
@@ -1591,19 +1591,20 @@
         WAYS_M.push({ grp: rbK[rk], pts: [[-6.5, yw, -28.5], [-80, yw, -28.5]] });                                      // in his cell, westward
       }
       for (const RF of ROOFS) {   // ROOF_502: on each roof
-        const R1 = RF + 0.6, R2 = RF + 1.5;
+        const R1 = RF + 0.45, R2 = RF + 0.45;   // CHEV_FLOOR_503
         for (const k in ADS) {   // ALIYAH_DOOR_501: on the roofs, up the steps and over the bridge to the door of the reading
           const A = ADS[k];
-          const YM2 = (RF + 67) / 2 + 1.5, door3 = [[A.xe, 68.2, 28.5], [A.x, 68.2, 28.5], [A.x, 68.2, 16.6]];
-          const helix = []; for (let i = 0; i <= (RF - 22) * 2; i++) { const th = i * Math.PI / 6; helix.push([-6 + 1.0 * Math.cos(th), 22.9 + i * 0.5, -28.5 + 1.0 * Math.sin(th)]); }
+          const YM2 = (RF + 67) / 2 + 0.45, door3 = [[A.xe, 67.6, 28.5], [A.x, 67.6, 28.5], [A.x, 67.6, 16.6]];   // CHEV_FLOOR_503
+          const helix = []; for (let i = 0; i <= (RF - 22) * 2; i++) { const th = i * Math.PI / 6; helix.push([-6 + 1.0 * Math.cos(th), 22.95 + i * 0.5, -28.5 + 1.0 * Math.sin(th)]); }
           WAYS_M.push({ grp: rbG, door: k, rf: RF, pts: [[-80, R1, -28.5], [-80, R1, 28.5], [-74, R1, 28.5], [A.xe, 67.6, 28.5], [A.x, 67.6, 28.5], [A.x, 67.6, 16.6]] },
-            { grp: stG, door: k, rf: RF, mode: "ramp", pts: [[-5.5, 24, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5]].concat(door3) },
+            { grp: stG, door: k, rf: RF, mode: "ramp", pts: [[-5.5, 22.45, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5]].concat(door3) },
             { grp: stG, door: k, rf: RF, mode: "spiral", pts: helix.concat([[-6, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5]], door3) },
-            { grp: stG, door: k, rf: RF, mode: "yehosef", pts: [[-5.5, 24, -28.5], [-76.5, R2, -28.5], [-74.5, R2, -27], [-74.5, YM2, 25.5], [-74.5, YM2, 28.5], [-73, YM2, 28.5]].concat(door3) });
+            { grp: stG, door: k, rf: RF, mode: "yehosef", pts: [[-5.5, 22.45, -28.5], [-76.5, R2, -28.5], [-74.5, R2, -27], [-74.5, YM2, 25.5], [-74.5, YM2, 28.5], [-73, YM2, 28.5]].concat(door3) });
         }
       }
       const chevM = new MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false });
       const chevG = new ConeGeometry(0.5, 1.3, 3);
+      ctx2.shared.__mesGlowM = { bodyM, edgeM, chevM };   // CHEV_FLOOR_503: the walk hides the bodies and lets the priest hide the chevrons (below, mesibahDemo)
       const SPACING = 5, SPEED = 5;   // amot between chevrons; amot a second
       const UPY = new Vector3(0, 1, 0), qv = new Quaternion(), mm = new Matrix4(), dv = new Vector3(), pv = new Vector3(), one = new Vector3(1, 1, 1);
       for (const W of WAYS_M) {
@@ -2720,6 +2721,7 @@
       const stopM = (fromWalk, done) => {
         if (!mOn) return;
         mOn = false;
+        { const GM = ctx2.shared.__mesGlowM; if (GM) { GM.bodyM.visible = GM.edgeM.visible = true; GM.chevM.depthTest = false; GM.chevM.needsUpdate = true; } }   // CHEV_FLOOR_503
         if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false);   // WALKER_KOHEN_501
         const F2 = glowF(), AO = ctx2.ui && ctx2.ui.autoOff;
         if (F2 && done && AO && typeof AO.arm === "function") AO.arm(F2.key, () => F2.off(), null);
@@ -2732,6 +2734,9 @@
         if (F2 && AO && typeof AO.cancel === "function") AO.cancel(F2.key);   // DOOR_OUT_470: a timer from before - not in the middle of this walk
         if (F2) F2.on();
         mOn = true;
+        // CHEV_FLOOR_503 (הערות יוני 12.2026, ב2 34: ״הכהן יוצג תמיד, ויוצג נורמלי״): בזמן ההליכה הגוף הצף בצבע הענבר אינו מוצג (הכהן הלך בתוכו,
+        // צבוע), והחצים שעל הרצפה נסתרים מאחורי הכהן (עד כאן צוירו מעל גופו)
+        { const GM = ctx2.shared.__mesGlowM; if (GM) { GM.bodyM.visible = GM.edgeM.visible = false; GM.chevM.depthTest = true; GM.chevM.needsUpdate = true; } }
         const MW = MWof(ADS[ADK.mode]), MM = (ctx2.shared.__MES || {}).mode || "ramp";   // ALIYAH_DOOR_501; MESIBAH_READ_502
         const DOOR_OUT = !rb && MM === "yehosef" ? MW.yehosef.out : MW.out;
         const keys = rb ? MW.rambam : MM === "spiral" ? MW.spiral : MM === "yehosef" ? MW.yehosef.keys : MW.stairs;
@@ -2739,10 +2744,22 @@
         let done = false;
         // WALKER_KOHEN_501 (יוני: ״הליכה במסיבה תעשה כמו מצב הליכה (כהן)״): a priest walks before the eye, as in the walk mode; at the
         // door (the walk's last key) he goes in - not shown - and the eye goes out to the door's view
-        if (ctx2.shared.demoWalker && (rb || MM !== "spiral")) ctx2.shared.demoWalker.set(true, { ahead: 3.4, kind: "kohen" });   // (not in the spiral's narrow turns)
+        // WALKER_ALWAYS_503 (הערות יוני 12.2026, ב2 34: ״הכהן יוצג תמיד, ויוצג נורמלי! לא מרחף״): גם בשיטת המסבה הלולית - הכהן הולך על
+        // המעלות שסביב העמוד, שתי מעלות וחצי לפני העין (עד כאן לא הוצג שם כלל), ומראש הלולים - כבכל ההליכות. ובשיטת הרמב״ם, בעלייה מן
+        // התא אל הגגות, שהרמב״ם לא פירש איך היתה - אינו מוצג (עד כאן ״עלה פתאום למעלה״), והכיתוב אומר שלא פירש
+        const W5 = ctx2.shared.demoWalker, tSp = Math.round((curRoof() - 22) * 2) * 0.25;
+        if (W5 && !rb && MM === "spiral") W5.set(true, { kind: "kohen", at: () => {
+          const t = DW.now(); if (!(t >= 0) || t > tSp) return null;
+          const sN = Math.min(Math.round((curRoof() - 22) * 2), t / 0.25 + 2.5), th = sN * Math.PI / 6;
+          return [-6 + Math.cos(th), 22 + sN * 0.5, -28.5 + Math.sin(th), Math.atan2(-Math.sin(th), Math.cos(th))];
+        } });
+        else if (W5) W5.set(true, { ahead: 3.4, kind: "kohen" });
         // (the spiral: its three amot are closed all round - the mesibah's outer wall is opened while the eye goes round, so one sees out)
         if (!rb && MM === "spiral" && ctx2.shared.openFor) ctx2.shared.openFor("hei-mesibah", Math.round((curRoof() - 22) * 2) * 250 + 2500);
-        DW.run(keys.concat(DOOR_OUT), caps, () => stopM(true, done), [[keys[keys.length - 1][0], () => { if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false); }], [DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
+        const evX = [];   // WALKER_ALWAYS_503
+        if (!rb && MM === "spiral") evX.push([tSp + 0.2, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
+        if (rb) evX.push([9.2, () => { if (mOn && W5) W5.set(false); }], [12.6, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
+        DW.run(keys.concat(DOOR_OUT), caps, () => stopM(true, done), [...evX, [keys[keys.length - 1][0], () => { if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false); }], [DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
           { soft: true, count: keys.length });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
       };
       ctx2.shared.mesibahStop = () => stopM(false);
