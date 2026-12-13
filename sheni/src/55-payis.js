@@ -1008,6 +1008,7 @@
       }
       caption(line);
       { const sec = Math.floor(Math.min(t, S.dur)); if (R.sec !== sec) { R.sec = sec; stopShow(true, sec, S.dur); } }
+      R.frac = S.dur > 0 ? Math.max(0, Math.min(1, t / S.dur)) : -1;   // DEMO_FRAC_503 (הסריקה, ב2 15: פס ההתקדמות לא זז)
       for (const f of K) if (f.userData.arrow.visible) f.userData.arrow.position.y = ARROW_Y + 0.09 * Math.sin(t * 4 + f.id);
       // the flames flicker
       for (const x of [T1, T2, T3, T4]) if (x.visible) x.userData.flame.scale.y = 0.85 + 0.25 * Math.sin(t * 9 + x.id);
@@ -1064,7 +1065,7 @@
       if (cam && oc && oc.target) R.blend = { pos: cam.position.toArray(), tg: oc.target.toArray(), at: performance.now() };
     };
     (SH.demoStops || (SH.demoStops = [])).push({ id: "crt-payis-demo", running: () => !!RUN, stop: () => { if (!KEEP) stop(); },
-      pause: pauseRun, resume: resumeRun, paused: () => !!(RUN && RUN.paused != null), restart: () => start() });
+      pause: pauseRun, resume: resumeRun, paused: () => !!(RUN && RUN.paused != null), restart: () => start(), frac: () => (RUN && typeof RUN.frac === "number" ? RUN.frac : -1) });
     SH.demoStops.push({ id: "payis-garments", running: () => !!GAR, stop: () => garmentsOff() });
     const MB = Array.isArray(SH.modelButtons) ? SH.modelButtons : (SH.modelButtons = []);
     MB.push({
