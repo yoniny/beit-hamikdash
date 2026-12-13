@@ -2402,6 +2402,20 @@
       }
       lbl("מלבן בני לוי — ״עץ מרובע ארוך מורכב על שני נצבים״ (רמב״ם, פירוש המשניות כלים יח, ג)", xM + 0.6, y + 4.3, cz, 0.75);
       for (const dx of [4.2, 7.0]) { const k = harpG(); k.position.set(xW + dx, y, inZ(2.3)); k.rotation.y = sg > 0 ? 0 : Math.PI; tmp.add(k); }   // two harps by the long wall on the steps' side
+      // KLI_FULL_503 (הערות יוני 12.2026, ב2 8: ״לשכת כלי השיר — תוסיף מלא כלי שיר שהיו במקדש״): כמניין המשנה (ערכין ב, ג–ה) — ״אין פוחתין
+      // משני נבלין ולא מוסיפין על ששה. אין פוחתין משני חלילין ולא מוסיפין על שנים עשר... ולא היה מכה באבוב של נחשת אלא באבוב של קנה״;
+      // ״אין פוחתין מתשעה כנורות... והצלצל לבד״. עוד מלבן שני ועליו שישה כנורות (שנים עשר בסך הכול), ארבעה נבלים נוספים (שישה), ומדף ועליו
+      // שנים עשר חלילים של קנה. מקומם וצורתם — בחירת מודל
+      const xM2 = xW + 1.6;
+      for (const sd of [-1, 1]) H2.box(g, 0.2, 3.2, 0.2, M2.cedar, xM2, y, cz + sd * 2.95);
+      H2.box(g, 0.22, 0.22, 6.3, M2.cedar, xM2, y + 2.98, cz);
+      for (let i = 0; i < 6; i++) { const z = cz - 2.125 + i * 0.85; H2.box(g, 0.05, 0.12, 0.05, M2.bronze, xM2, y + 2.86, z); const k = lyreG(); k.position.set(xM2, y + 1.7, z); k.rotation.z = 0.03; tmp.add(k); }
+      for (const dx of [9.6, 12.2, 14.8, 17.2]) { const k = harpG(); k.position.set(xW + dx, y, inZ(2.3)); k.rotation.y = sg > 0 ? 0 : Math.PI; tmp.add(k); }
+      { const rX = xW + 11, rZ = inZ(-1.9), reedM = new MeshStandardMaterial({ color: 0xc8b47a, roughness: 0.7 });
+        H2.box(g, 3.2, 0.1, 0.7, M2.cedar, rX, y + 1.1, rZ); for (const lx of [-1.45, 1.45]) H2.box(g, 0.1, 1.1, 0.6, M2.cedar, rX + lx, y, rZ);
+        for (let i = 0; i < 12; i++) { const f = new Mesh(new CylinderGeometry(0.035, 0.04, 0.85, 8), reedM); f.rotation.z = HP; f.position.set(rX, y + 1.2 + 0.04 * (i % 2), rZ - 0.28 + (i % 6) * 0.11); f.position.x += Math.floor(i / 6) * 0.95 - 0.47; tmp.add(f); }
+        lbl("״אין פוחתין משני חלילין ולא מוסיפין על שנים עשר״ (ערכין ב, ג)", rX, y + 2.4, rZ, 0.7); }
+      lbl("״אין פוחתין מתשעה כנורות, ומוסיפין עד לעולם״ (ערכין ב, ה)", xM2 + 0.6, y + 4.0, cz + 1.8, 0.7);
       bake211(tmp, g);
       // a table with the cymbals - two pairs - by the opening
       const tX = xE - 2.9, tZ = inZ(-1.0);
