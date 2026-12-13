@@ -2349,6 +2349,7 @@
       // לקצה המעלות): כשהכיור על מעלות האולם (x 17.5..39.5, |z| עד 50), מי שמקומו יוצא מן המעלות מתקרב אל הכיור עד שהוא עליהן - ידיו קרובות
       // יותר אל הדד (עד 0.9 במקום 2.0), והזרם הולך אחר ידיו (KID.waterAt)
       if (d > 0.95 && I.x > 17.5 && I.x < 39.5 && Math.abs(I.z) < 50 && (Math.abs(P[1]) > 49.4 || P[0] > 39.3 || P[0] < 17.7)) return KID.flatSpot(i, Math.max(0.9, d - 0.25));
+      if (I.x > 17.5 && I.x < 39.5 && Math.abs(I.z) < 50) { P[1] = Math.max(-49.4, Math.min(49.4, P[1])); P[0] = Math.max(17.7, Math.min(39.3, P[0])); }   // (and if even so - at the steps' edge)
       return { p: P, yaw };
     };
     // west of the drum's handles (40-altar.js: until 4.6.2 the post x 17.4, z 58.05, the handles at x 16.05 - the spot [15.15, 57.15]);
