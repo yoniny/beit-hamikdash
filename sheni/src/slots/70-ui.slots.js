@@ -2126,7 +2126,7 @@
           // MEAS_RAAVAD_470 (the scan of 1.12.2026: the Ra'avad's reading flew to a view from above, south of the altar's middle - its front,
           // where the frames and the plates are not shown since MEAS_BEHIND_470 - and the user saw a plain altar): the other readings' view
           // from the north-east ([56, 74, 19] -> [55.5, 24, 9] until now)
-          fly: (k) => { const c = {"o0": [[84, 28.5, -24], [56.5, 20.5, 8]], "o1": [[84, 28.5, -24], [56.5, 20.5, 8]], "o2": [[84, 28.5, -24], [56.5, 20.5, 8]], "o3": [[84, 28.5, -24], [56.5, 20.5, 8]], "o4": [[84, 28.5, -24], [56.5, 20.5, 8]]}[k]; if (c && c[0] && c[1]) fly(ui_altarCam(ctx, c[0], "body"), ui_altarCam(ctx, c[1], "body")); }
+          fly: (k) => { const c = {"o0": [[84, 28.5, -24], [56.5, 20.5, 8]], "o1": [[84, 28.5, -24], [56.5, 20.5, 8]], "o2": [[84, 28.5, -24], [56.5, 20.5, 8]], "o3": [[84, 28.5, -24], [56.5, 20.5, 8]], "o4": [[75.5, 37, -11], [69.3, 25.3, -4.8]]}[k]; if (c && c[0] && c[1]) fly(ui_altarCam(ctx, c[0], "body"), ui_altarCam(ctx, c[1], "body")); }   /* RAAVAD_HORNS_503: o4 - from above, close to the north-east horn: the red strip of the two handbreadths between the edge and the horn */
         });
         // KARKOV_A2 (fix-a2; the user's decisions 1-2): the karkov of beauty - Rabbi (the default) or R. Yose b. R. Yehuda (40-altar.js)
         if (ctx.shared.karkov) opRow({

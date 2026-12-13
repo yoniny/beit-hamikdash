@@ -1327,9 +1327,26 @@
         o.position.z = on ? -15.5 * (1 - k) : 0;
         o.updateMatrixWorld(true);
       };
+      // RAAVAD_HORNS_503 (הערות יוני 12.2026, ב2 19 ב: ״בראב״ד הראה איך הקרנות נכנסות פנימה (אולי ע״י חץ ומבט מלמעלה)״): השגות הראב״ד: ״הארבעה טפחים הם
+      // כניסת הקרנות מדפני המזבח״; תפארת ישראל (מידות ג, א): ״העמידום רחוקים ב׳ טפחים משפת המזבח לכל צד״. בכל אחת מארבע הקרנות - רצועה אדומה על ראש המזבח,
+      // ברוחב שני טפחים, בין שפת המזבח ובין הקרן (שני צדי הפינה), חץ אדום מלמעלה אל הפינה, ותווית; נראים בשיטת הראב״ד בלבד, בכל מבט (גם מלמעלה)
+      const rvG = new Group(); rvG.visible = false; outline.add(rvG);
+      {
+        const rm = new MeshBasicMaterial({ color: 0xff2a1a, depthTest: false, transparent: true }), HT = (28 + 4 * T6) / 2, IN = 14, LEN = 3.2, Y = TOP + 0.14;
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          const cx = ACX + sx * (HT + IN) / 2, cz = ACZ + sz * (HT + IN) / 2;
+          const a = new Mesh(new BoxGeometry(HT - IN, 0.05, LEN), rm); a.position.set(cx, Y, ACZ + sz * (HT - LEN / 2)); a.renderOrder = 9; rvG.add(a);   // along x's edge
+          const b = new Mesh(new BoxGeometry(LEN, 0.05, HT - IN), rm); b.position.set(ACX + sx * (HT - LEN / 2), Y, cz); b.renderOrder = 9; rvG.add(b);
+          const sh = new Mesh(new CylinderGeometry(0.12, 0.12, 2.2, 8), rm); sh.position.set(ACX + sx * HT, Y + 2.8, ACZ + sz * HT); sh.renderOrder = 9; rvG.add(sh);
+          const tip = new Mesh(new ConeGeometry(0.35, 0.8, 12), rm); tip.rotation.x = Math.PI; tip.position.set(ACX + sx * HT, Y + 1.3, ACZ + sz * HT); tip.renderOrder = 9; rvG.add(tip);
+        }
+      }
+      ctx2.layers.altarRaavadHorns = rvG;
+      ctx2.labels.push({ text: "הקרן — שני טפחים פנימה משפת המזבח (ראב״ד)", x: ACX + 14.2, y: TOP + 5.2, z: ACZ - 14.2, size: 1.3, box: true, rim: "#ff2a1a", layer: "altarRaavadHorns", moveWithAltar: true, far: 120 });
       ctx2.shared.altarMeasures = { mode: "mishnah", set(k) {
         this.mode = k in READ ? k : "mishnah";
         for (const key of Object.keys(groups)) groups[key].visible = key === this.mode;
+        rvG.visible = this.mode === "raavad";   // RAAVAD_HORNS_503
         outline.visible = true;
         const y = this.mode === "yose";
         body32.visible = path32.visible = !y;
