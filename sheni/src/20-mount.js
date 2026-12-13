@@ -841,7 +841,7 @@
       const pos = [], seen = new Set();
       // NOTE 10 (U-58): no column within six amot of the eye of the row "הסורג — שלוש עשרה הפרצות" (82, 94) or of its line of sight -
       // one stood right before it and filled the view when both rows were chosen. BREACH13_D: and of its new eye (-30, 100) and line of sight
-      const EYES = [[82, 94], [76, 87], [-30, 100], [-39, 90]], nearEye = (x, z) => EYES.some(([ex, ez]) => Math.hypot(x - ex, z - ez) < 6);
+      const EYES = [[82, 94], [76, 87], [-30, 100], [-39, 90], [-22, -100], [-30, -90]], nearEye = (x, z) => EYES.some(([ex, ez]) => Math.hypot(x - ex, z - ez) < 6);
       const put = (x, z) => { const k = Math.round(x) + "," + Math.round(z); if (seen.has(k) || inSoreg(x, z) || nearEye(x, z)) return; seen.add(k); pos.push({ x, z }); };
       for (let d = 34; d < 260; d += 24) {                                          // a ring every 24 amot, in from the side colonnades
         const x0 = W0 + d, x1 = E0 - d, z0 = N0 + d, z1 = S0 - (d - 34);

@@ -1452,7 +1452,11 @@
     for (const [grp, extra, extraN] of [[g7, false, null], [g13, true, NASHIM_X], [g13r, true, SHIR_R_X]]) {
       const opsN = ops(gN).concat([{ center: 79, width: 20, height: 16 }, { center: 65.5, width: 2, height: 9.5 }], extraN != null ? [small(extraN)] : []);   // 1.9.5 THREE_CHAMBERS_195: the hall in the north-east (centre 60, 22 wide until 1.9.4) and the wood chamber's door to the Hel
       wallPart(grp, -96, MW0 - 1, opsN);   // ROVDIN_NICHES_N2: ends at the hall's west wall's OUTER face (-34): the hall's own wall (one amah, with the niches cut into it) stands there - until now the two overlapped
-      wallPart(grp, MW1 + 1, 96, opsN);   // 1.8.0: the wall is open over בית המוקד's hall (its own walls close it)
+      // GAZIT_OPEN_503 (יוני, 13.12.2026: ״לגבי לשכת הגזית ובית המוקד - תבדוק שגג החומה לא מסתיר אותן, צריך שיקוף מלא ממש״): החומה נשברת גם מעל אולם
+      // לשכת הגזית (x 76..91) - כותליו שלו סוגרים אותו, כמו בבית המוקד; עד עכשיו עבר מעליו גשר של חומה (29.5..40) עם הכרכוב והשיניים, ובמבט מלמעלה
+      // הסתיר את חצי האולם. ממערב לו - פתח לשכת העץ אל החיל בעובי החומה (x 73.5..75.5, 9.5 גובה; עד עכשיו בתוך הפתח הגדול שתחת האולם)
+      wallPart(grp, MW1 + 1, 76, opsN.concat([{ center: 74.5, width: 2, height: 9.5 }]));   // 1.8.0: the wall is open over בית המוקד's hall (its own walls close it)
+      wallPart(grp, 91, 96, opsN);
       H2.wall(grp, { axis: "x", length: 192, height: 26.5, thickness: 5, mat: M2.stone, cx: 0, cz: 67.5, y: 13.5, openings: ops(gS).concat(extra ? [small(SMALL_X)] : []) });
       if (!extra) H2.wall(grp, { axis: "z", length: 135, height: 26.5, thickness: 5, mat: M2.stone, cx: -93.5, cz: 0, y: 13.5, openings: [] });
       else {   // WEST2_D
@@ -1636,13 +1640,15 @@
     gN.forEach(([n, x]) => lbl(n, x, 35.5, -70.5, 3.2));
     gS.forEach(([n, x]) => lbl(n, x, 35.5, 70.5, 3.2));
     H2.occ(H2.box(g, MW0 + 97, 0.9, 6.5, M2.stoneLight, (MW0 - 97) / 2, 40, -67.5));   // 1.9.1: west and east of Beit HaMoked's strip
-    H2.occ(H2.box(g, 97 - MW1, 0.9, 6.5, M2.stoneLight, (MW1 + 97) / 2, 40, -67.5));
+    H2.occ(H2.box(g, 76 - MW1, 0.9, 6.5, M2.stoneLight, (MW1 + 76) / 2, 40, -67.5));   // GAZIT_OPEN_503: and none over the Gazit hall (x 76..91)
+    H2.occ(H2.box(g, 97 - 91, 0.9, 6.5, M2.stoneLight, (91 + 97) / 2, 40, -67.5));
     for (const xw of [MW0 - 0.5, MW1 + 0.5]) H2.box(g, 1, 2.5, 5, M2.stone, xw, 37.5, -67.5);   // ROVDIN_NICHES_N2: the court wall now ends at the hall's outer face - closes the gap over the hall's end walls (37.5..40)
     H2.occ(H2.box(g, 194, 0.9, 6.5, M2.stoneLight, 0, 40, 67.5));
     H2.occ(H2.box(g, 6.5, 0.9, 137, M2.stoneLight, -93.5, 40, 0));
     H2.occ(H2.box(g, 6.5, 0.9, 137, M2.stoneLight, 93.5, 40, 0));
     H2.crenellate(g, { x1: -94, z1: -67.5, x2: MW0 - 0.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });
-    H2.crenellate(g, { x1: MW1 + 0.5, z1: -67.5, x2: 94, z2: -67.5, y: 40.9, mat: M2.stoneLight });
+    H2.crenellate(g, { x1: MW1 + 0.5, z1: -67.5, x2: 75.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });   // GAZIT_OPEN_503
+    H2.crenellate(g, { x1: 91.5, z1: -67.5, x2: 94, z2: -67.5, y: 40.9, mat: M2.stoneLight });
     { const cut = [[WATER_X - 6.9, WATER_X + 7.6]];   // AVTINAS_WEST_440: the room and the bath, both on the Water Gate   // SOUTH_SMALL_430: no merlons through Avtinas' upper room and the bath beside it (they stood in both)
       let x0 = -94; for (const [a, b] of cut) { if (a - x0 > 1.4) H2.crenellate(g, { x1: x0, z1: 67.5, x2: a, z2: 67.5, y: 40.9, mat: M2.stoneLight }); x0 = Math.max(x0, b); }
       H2.crenellate(g, { x1: x0, z1: 67.5, x2: 94, z2: 67.5, y: 40.9, mat: M2.stoneLight }); }

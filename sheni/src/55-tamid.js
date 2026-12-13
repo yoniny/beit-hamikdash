@@ -2337,7 +2337,7 @@
       a.tag("b1", "״שלום״", 28.6, 35);
       a.tag("b3", "״הכל שלום״", 29.6, 36.5);
       a.roofs(26, 1e9);   // CHAV_IN_420: the chambers' roofs open for the eye inside
-      a.at("cv", 88.5, 20.5, Math.PI, 31);   // (SMALL_ROOMS_487: x 88.5, the door's middle - 87 until 4.8.6)   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
+      a.at("cv", 88.5, 18.7, Math.PI, 31);   // CHAV_DOOR_503 (הסריקה 12.2026, ב2 6: ״עושי חביתין בתוך עמוד״): z 18.7 - before the door, in the court of Israel; at 20.5 he stood inside the door's leaf, ajar inward   // (SMALL_ROOMS_487: x 88.5, the door's middle - 87 until 4.8.6)   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
       a.tag("cv", "עושי חביתין", 31);
       a.set("torches", [0, 0], 33.6);
       a.gone("torch1", 33.6); a.gone("torch2", 33.6);

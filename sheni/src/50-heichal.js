@@ -1172,10 +1172,36 @@
     };
     // the storeys' heights (176, 182, 207, 208): mode - of the other readings ("tyt" | "yr"), rmode - of the Rambam's ("tyt" | "ml" | "ml2");
     // in R. Shemaya's otem both "yr" (htKey, rmKey); sync() after the otem's reading changes
+    // HEIGHT_SLIDE_503 (הערות יוני 12.2026, ב2 32 ב: ״צריך שיוצג בבירור ההבדל בין שיטות הגובה״ - לבחירתו, ״א״): בבחירת שיטת גובה מן הכרטיס הקומות
+    // מחליקות לאט (שלוש שניות) מגובהן לשיטה הקודמת אל גובהן החדש, וקווים אדומים סביב הבית מסמנים את רצפות הקומות לשיטה הקודמת - בזמן התנועה ועוד
+    // ארבע שניות אחריה (כמו המזבח, ALTAR_SLIDE_503)
+    const hsLv = () => { const CR = ctx2.shared.cellsReading; if (CR && CR.mode === "rambam") { const R = HT_RM[shemayaOn() ? "yr" : HTS.rmode] || HT_RM.tyt; return R.o; } return HT_ST[shemayaOn() ? "yr" : HTS.mode] || HT_ST.tyt; };
+    const hsG = new Group(); hsG.visible = false; cellsG.add(hsG);
+    { const lm = new LineBasicMaterial({ color: 0xff2a1a, depthTest: false, transparent: true });
+      for (let i = 0; i < 4; i++) { const geo = new BufferGeometry().setFromPoints([new Vector3(-82.5, 0, -35.2), new Vector3(1.5, 0, -35.2), new Vector3(1.5, 0, 35.2), new Vector3(-82.5, 0, 35.2), new Vector3(-82.5, 0, -35.2)]); const ln = new Line(geo, lm); ln.renderOrder = 9; hsG.add(ln); } }
+    ctx2.labels.push({ text: "רצפות הקומות לשיטה הקודמת", x: -40, y: 0, z: -36.5, size: 1.3, box: true, rim: "#ff2a1a", layer: "cellsHeightGhost" });
+    const hsL = ctx2.labels[ctx2.labels.length - 1];
+    ctx2.layers.cellsHeightGhost = hsG;
+    const HS = { t0: -1, g: null, dy: 0, off: 0 };
+    const hsStart = (lv0) => {
+      const lv1 = hsLv(), ck = ckNow(ctx2.shared.cellsReading), P = cellParts[ck];
+      if (!P || Math.abs(lv1[0] - lv0[0]) < 1e-3) return;
+      hsG.children.forEach((ln, i) => { ln.position.y = lv0[i]; });
+      hsL.y = lv0[3] + 1.5; try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === hsL) sp.position.y = hsL.y; } catch (_) {}
+      hsG.visible = true; clearTimeout(HS.off);
+      if (HS.g && HS.g !== P.grp) HS.g.position.y = 0;
+      HS.g = P.grp; HS.dy = lv0[0] - lv1[0]; HS.t0 = performance.now(); P.grp.position.y = HS.dy;
+    };
+    if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
+      if (HS.t0 < 0 || !HS.g) return;
+      const u = Math.min(1, (performance.now() - HS.t0) / 3000), e = u * u * (3 - 2 * u);
+      HS.g.position.y = HS.dy * (1 - e);
+      if (u >= 1) { HS.t0 = -1; HS.g.position.y = 0; HS.off = setTimeout(() => { hsG.visible = false; }, 4000); }
+    });
     ctx2.shared.cellsHeights = {
       get mode() { return HTS.mode; }, get rmode() { return HTS.rmode; },
-      set(m) { HTS.mode = HT_ST[m] ? m : "tyt"; ctx2.shared.cellsReading.apply(); return HTS.mode; },
-      setR(m) { HTS.rmode = HT_RM[m] && m !== "yr" ? m : "tyt"; ctx2.shared.cellsReading.apply(); return HTS.rmode; },
+      set(m) { const lv0 = hsLv(); HTS.mode = HT_ST[m] ? m : "tyt"; ctx2.shared.cellsReading.apply(); hsStart(lv0); return HTS.mode; },
+      setR(m) { const lv0 = hsLv(); HTS.rmode = HT_RM[m] && m !== "yr" ? m : "tyt"; ctx2.shared.cellsReading.apply(); hsStart(lv0); return HTS.rmode; },
       sync() { ctx2.shared.cellsReading.apply(); }
     };
     ctx2.shared.cellsReading.apply();   // 1.9.3: the default (the others are built when first chosen); CELLS_MERGE_502: "ri"
