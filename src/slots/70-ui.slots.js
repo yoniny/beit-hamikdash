@@ -3280,7 +3280,7 @@
 //@@end buildUI.REVEAL
 //@@begin cam
           "ui-house": { cam: () => ({ pos: [-30, 100, 50], target: [-30, 14, -1] }) },                          // from the south and above: over the chambers' roof, into the opened house
-          "ui-yatzia": { cam: () => ({ pos: [-112, 36, 66], target: [-52, 20, 16] }) },                         // from the south-west: the south and the west chambers without their walls
+          "ui-yatzia": { cam: () => { const YR = ctx.shared.yatziaReading, T = ctx.shared.yatziaTopPose; if (YR && YR.mode === "rambam" && T) return T; return { pos: [-112, 36, 66], target: [-52, 20, 16] }; } },   // YATZIA_TOP_503 (הערות יוני 12.2026, 60: ״בשיטת הרמב״ם... שתציג מלמעלה וכך נבחין בנראות התאים והבדל מרש״י״): הטיסה של הטבלה הזו באה אחרי זו של הכפתור, ודרסה אותה                         // from the south-west: the south and the west chambers without their walls
           "ui-ulam": { cam: () => ({ pos: [62, 34, 16], target: [8, 23, 0] }) },                                // from the east, over the altar: יכין ובועז and the door of the heichal
           // the user's own example: from above. The roof's height follows the reading (fp forestRoof)
           "ui-boards": { cam: () => { const t = resolveFp("forestRoof").target; return { pos: [t[0] - 8, t[1] + 128, t[2] + 40], target: [t[0], t[1] - 6, t[2] - 3] }; } },

@@ -2931,6 +2931,7 @@
       let rbOpen = false;
       const rbTopOn = () => { const YR = ctx.shared.yatziaReading; return rbOpen && !!(YR && YR.mode === "rambam"); };
       ctx.shared.onYatziaCut = (v) => { rbOpen = !!v; sync(); };
+      ctx.shared.yatziaTopPose = { pos: [(YW + KE) / 2, 190, 3], target: [(YW + KE) / 2, SY[2], 0] };   // YATZIA_TOP_503: גם טבלת ההצגה (REVEAL) של הכפתור משתמשת בו
       ctx.shared.yatziaPillFly = (v) => {
         if (!v || !rbTopOn()) return;
         const fly = ctx.ui && typeof ctx.ui.fly === "function" ? ctx.ui.fly : typeof ctx.flyTo === "function" ? ctx.flyTo : null;
