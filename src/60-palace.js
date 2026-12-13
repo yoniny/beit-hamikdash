@@ -3019,6 +3019,9 @@
           try {
             let k = 0;
             if (sil.visible) for (let j = 1; j <= 6; j++) if (sil.position.y >= stepY(j) - 0.12) k = j;
+            // ASCENT_CLICK_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 13: באסתר רבה לא נשמע קול כלל - צללית המלך אינה נראית שם, והמעלה לא
+            // נמצאה): לפי השעון, מעלה בכל SP שניות של הגרסה (כפי שהיא כתובה למטה: תרגום שני 4, אסתר רבה 6, בית המדרש 7)
+            else { const SPV = { targumSheni: 4, estherRabbah: 6, beitHamidrash: 7 }[throneVersion.current]; if (SPV) k = Math.min(6, Math.floor(t / SPV + 0.35)); }
             if (k > sndK) { sndK = k; if (typeof ctx.shared.sfx === "function") ctx.shared.sfx("click"); }
           } catch (_) {}
         }
