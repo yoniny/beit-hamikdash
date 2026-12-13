@@ -5338,7 +5338,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         for (let k = 0; k < 3; k++) {
           const bx = UX0 + 11 + k * 12, bz = -232.6; basket(Wa, 1.15, bx, UY, bz);
           for (let h = 0; h < 4; h++) sph(Wa, mCloth[(h + k) % 5], 0.22, 0.13, 0.18, bx - 0.15 + (h % 2) * 0.3, UY + 0.4 + Math.floor(h / 2) * 0.1, bz - 0.12 + (h % 2) * 0.22);
-          cyl(Wa, mWoodD, 0.04, 0.06, 1.2, UX0 + 10.3 + k * 12, UY + 0.55, -231.6, 6, 0.35);
+          cyl(Wa, mWoodD, 0.04, 0.06, 1.2, UX0 + 5.7 + k * 12, UY + 0.55, -234.35, 6, 0.35);   // SHUK_WASH3_503: the beating stick at the trough's west end, its far side (it stood where the wringer sits)
           jar(Wa, mClay, 1.2, UX0 + 5.3 + k * 12, UY, -230.2);
         }
         for (const bx of [UX0 + 11.6, UX0 + 35.6]) { basket(Wa, 1.0, bx, UY, -224.8); for (let h = 0; h < 3; h++) box(Wa, mCloth[(h + 2) % 5], bx - 0.3, bx + 0.3, UY + 0.33 + h * 0.05, UY + 0.37 + h * 0.05, -225.05, -224.55); }
@@ -5436,7 +5436,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // עומד ליד החבל ואוחז בבגד התלוי. הזרועות - זרועות נעות של ערכת הדמויות (PP.rig), כל יד במקומה. תנוחותיהם - בחירת מודל
           const LRB = 0x8a8070, LRB2 = 0x6a6252, M4w = new Matrix4(), Qw = new Quaternion(), Vw = new Vector3(), SCw = new Vector3(1.4, 1.4, 1.4), YAw = new Vector3(0, 1, 0);
           const armed = (pts, pose, robe, tone, hands) => {   // a crowd without its own arms, and arms set to their hands' places (figure units)
-            PP.crowd(Ag, pts, { y: UY, s: 1.4, pose, kind: "worker", robe, tone: () => tone, exact: true, arms: false, name: "shukLaunderer" });
+            PP.crowd(Ag, pts, { y: UY, s: 1.4, pose, kind: "gentile", robe, tone: () => 2 + (tone > 1 ? 1 : 0), exact: true, arms: false, name: "shukLaunderer" });   // GENTILE_503: ״כובסין נכרים״ - no kippah, the hair over the head
+            // their tunics girt up with a rope (the workman's way, the robe hitched; model choice) - a rope round the waist, its end hanging
+            const ropeM = std(0x7a6a4e, { roughness: 0.95 });
+            for (const p0 of pts) { if (pose !== "stand") continue; const rg = new Mesh(new TorusGeometry(0.19 * 1.4, 0.024, 6, 18), ropeM); rg.rotation.x = Math.PI / 2; rg.position.set(p0[0], UY + 1.42, p0[1]); rg.userData.noPick = true; Ag.add(rg);
+              const en = new Mesh(new CylinderGeometry(0.02, 0.02, 0.5, 5), ropeM); en.position.set(p0[0] + Math.sin(p0[2] + 0.6) * 0.3, UY + 1.18, p0[1] + Math.cos(p0[2] + 0.6) * 0.3); en.userData.noPick = true; Ag.add(en); }
             const R = PP.rig(Ag, pts.length, { robe, skin: () => tone });
             pts.forEach((p, i) => {
               Qw.setFromAxisAngle(YAw, p[2]); M4w.compose(Vw.set(p[0], UY, p[1]), Qw, SCw);
@@ -5445,12 +5449,30 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             R.done();
           };
           const SHG = 0.72;   // the shoulders' height of the seated figure (its own units)
-          const washers = []; for (let k = 0; k < 3; k++) { const cx2 = UX0 + 8 + k * 12; washers.push([cx2 - 0.6, -231.0, Math.PI], [cx2 + 0.6, -234.6, 0]); }
-          armed(washers, "ground", LRB, 1, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.16, 0.33, 0.52]]);
+          // SHUK_WASH3_503 (הבדיקה של 14.12: ידי היושבים היו על שפת השקת, לא במים): בכל שקת כובס עומד בתוך המים ודורך את הבגדים, ובידיו
+          // שולי הבגד שבמים; ולידה כובס יושב סוחט בגד בשתי ידיו. (הכובסים דרכו את הבגדים במים - בחירת מודל)
+          const treaders = [], wringers = []; for (let k = 0; k < 3; k++) { const cx2 = UX0 + 8 + k * 12; treaders.push([cx2 - 0.9, -232.8, k % 2 ? Math.PI : 0]); wringers.push([cx2 + 2.6, -230.6, Math.PI]); }
+          const YT2 = UY + 0.12;   // the trough's floor - the treaders stand on it, the water to their shins
+          PP.crowd(Ag, treaders, { y: YT2, s: 1.4, pose: "stand", kind: "gentile", robe: LRB2, tone: () => 2, exact: true, arms: false, name: "shukLaunderer" });
+          { const R2 = PP.rig(Ag, treaders.length, { robe: LRB2, skin: () => 2 });
+            treaders.forEach((p, i) => { Qw.setFromAxisAngle(YAw, p[2]); M4w.compose(Vw.set(p[0], YT2, p[1]), Qw, SCw);
+              for (const sd of [1, -1]) { const S = [sd * 0.245, 1.718, 0], W = [sd * 0.17, 1.0, 0.34], E = new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.04, (S[2] + W[2]) / 2 - 0.05); R2.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }
+              // the garment from his two hands down into the water before him
+              const c = Math.cos(p[2]), n2 = Math.sin(p[2]), hy = YT2 + 1.0 * 1.4, wy = UY + 0.43, L2 = hy - wy;
+              // a soft sheet: from between his hands it falls, bellying forward, into the water and lies on it before him (not a board)
+              const sg = new PlaneGeometry(0.66, 1, 6, 12), SP = sg.attributes.position;
+              for (let k = 0; k < SP.count; k++) { const u = SP.getY(k) + 0.5, x = SP.getX(k), down = Math.min(1, (1 - u) * 1.25), yy = hy - 0.02 - down * L2, zz = 0.5 + Math.sin(down * Math.PI) * 0.16 + Math.max(0, (1 - u) * 1.25 - 1) * 1.1 + 0.03 * Math.sin(x * 19 + u * 7); SP.setXYZ(k, x * (1 + 0.25 * down), Math.max(wy + 0.005, yy), zz); }
+              sg.computeVertexNormals();
+              const gm = new Mesh(sg, new MeshStandardMaterial({ color: mCloth[(i + 1) % 5].color, roughness: 0.95, side: DoubleSide })); gm.rotation.y = p[2]; gm.position.set(p[0], 0, p[1]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); });
+            R2.done(); }
+          armed(wringers, "ground", LRB, 1, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.06, 0.52, 0.4]]);
+          for (const [fx, fz, fy] of wringers) { const c = Math.cos(fy), n3 = Math.sin(fy); const twG = new CylinderGeometry(0.075, 0.085, 0.7, 8, 10), TP = twG.attributes.position; for (let k = 0; k < TP.count; k++) { const y = TP.getY(k), a = y * 9, x = TP.getX(k), z = TP.getZ(k); TP.setXYZ(k, x * Math.cos(a) - z * Math.sin(a) * 0.6, y, x * Math.sin(a) + z * Math.cos(a) * 0.6); } twG.computeVertexNormals();   // twisted as it is wrung
+            const tw = new Mesh(twG, mCloth[2]); tw.rotation.z = Math.PI / 2; tw.rotation.y = fy; tw.position.set(fx + n3 * 0.4 * 1.4, UY + 0.52 * 1.4 + 0.02, fz + c * 0.4 * 1.4); tw.userData.noPick = true; Ag.add(tw);   // the twisted garment between his hands
+            for (const dd of [-1, 1]) { const dr = new Mesh(new BoxGeometry(0.16, 0.34, 0.025), mCloth[2]); dr.rotation.y = fy; dr.position.set(fx + n3 * 0.4 * 1.4 + Math.cos(fy) * dd * 0.4, UY + 0.52 * 1.4 - 0.16, fz + c * 0.4 * 1.4 - Math.sin(fy) * dd * 0.4); dr.userData.noPick = true; Ag.add(dr); } }   // its ends hanging
           const folders = [[UX0 + 12.95, -224.8, -Math.PI / 2], [UX0 + 36.95, -224.8, -Math.PI / 2]];
           armed(folders, "ground", LRB2, 2, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.17, 0.36, 0.34]]);
           for (const [fx, fz, fy] of folders) { const c3 = Math.cos(fy), n3 = Math.sin(fy); const gm = new Mesh(new BoxGeometry(0.62, 0.05, 0.36).rotateY(fy).translate(fx + n3 * 0.34 * 1.4, UY + 0.34 * 1.4 - 0.05, fz + c3 * 0.34 * 1.4), mCloth[3]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); }   // the garment in his hands
-          armed([[UX0 + 19.3, -240.5, Math.PI]], "stand", LRB, 1, (sd) => [[sd * 0.245, 1.718, 0], [sd * 0.2, 1.86, 0.33]]);   // the garment on the line: x UX0+18.2..20.4, y UY+1.8..3.4
+          armed([[UX0 + 20.3, -240.55, Math.PI]], "stand", LRB, 1, (sd) => [[sd * 0.245, 1.718, 0], [sd * 0.3, 1.52, 0.33]]);   // SHUK_WASH3_503: the garment on the line - its middle x UX0+20.3 (6.5 + 3 * 4.6), 2.2 wide, y UY+1.8..3.4, z -241: his hands on its two sides
         } catch (e) { console.warn("[shuk] people", e && e.message); }
         // the labels: on the ground of each market
         for (const L of LBLS) { const gx = L.k === "elyon" ? UY : gAt(L.x, L.z); L.y = gx + L.dy; }
