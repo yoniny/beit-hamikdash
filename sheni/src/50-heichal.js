@@ -3485,7 +3485,8 @@
     // and gold (on its way out), inside the Ulam by the Heichal entrance. Size (2 x 1 amot like the shulchan) and sides (marble north, gold south): MODEL CHOICES.
     // 1.9.1 (the user: "שלחנות האולם תגדיל קצת ותן להם מבט יותר ברור"): 2.4 x 1.2, 1.6 high (model choice), with a rim; on the marble
     // table the twelve loaves in two rows of six, as they come in (the size of the loaves - model choice)
-    for (const [zz, mat] of [[-8, M2.marble], [8, M2.gold]]) {
+    // ULAM_NEAR_503 (הערות יוני 12.2026, ב2 27): קרובים יותר לפתח ההיכל (רוחבו עשר) - z ±6.9 במקום ±8 (בחירת מודל)
+    for (const [zz, mat] of [[-6.9, M2.marble], [6.9, M2.gold]]) {
       for (const dx of [-1.05, 1.05]) for (const dz of [-0.48, 0.48]) H2.box(g, 0.18, 1.6, 0.18, mat, 4 + dx, F, zz + dz);
       H2.box(g, 2.4, 0.14, 1.2, mat, 4, F + 1.6, zz);
       for (const s2 of [-1, 1]) { H2.box(g, 2.4, 0.12, 0.08, mat, 4, F + 1.74, zz + s2 * 0.56); H2.box(g, 0.08, 0.12, 1.2, mat, 4 + s2 * 1.16, F + 1.74, zz); }
@@ -3496,7 +3497,7 @@
       // golden table inside; their base on the marble board (its top at F + 1.74). As in the First House plugin since 1.3.3.
       // How they lay on the marble table is not written: a model choice (said in the card).
       const BK = ctx2.shared.breadKit;
-      if (BK) { const br = instMesh(g, BK.geo, BK.mat, [new Matrix4().makeTranslation(4, F + 1.74 - BK.top, -8)], true); br.name = "ulam-table-bread"; if (BK.geoB && ctx2.shared.breadShape) ctx2.shared.breadShape.shaped(br, BK.geo, BK.geoB); }   // SHOWBREAD_SHAPE_211
+      if (BK) { const br = instMesh(g, BK.geo, BK.mat, [new Matrix4().makeTranslation(4, F + 1.74 - BK.top, -6.9)], true); br.name = "ulam-table-bread"; if (BK.geoB && ctx2.shared.breadShape) ctx2.shared.breadShape.shaped(br, BK.geo, BK.geoB); }   // SHOWBREAD_SHAPE_211
     }
     ctx2.labels.push({ text: "שלחן השיש — לחם הפנים בכניסתו", x: 4, y: F + 4.8, z: -8, size: 1.2 }, { text: "שלחן הזהב — ביציאתו", x: 4, y: F + 4.8, z: 8, size: 1.2 });
     // 1.1.0: the two pishpeshin (wickets) of the great gate (Middot 4:2; Rambam 4:6), one north and one south of it, on the east face of the

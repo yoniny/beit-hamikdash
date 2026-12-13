@@ -3947,9 +3947,11 @@
       };
       const zO = -7.9 - (ZF + WT);   // the origin's z of a chamber whose front wall's outer face stands at z -7.9, north of the way to the gate
       // before Nikanor's gate ("על פתח העזרה"): on the women's court's floor, north-east of the fifteen steps, its door to the south
-      lesserChamber(117 + HX + WT, LV.EZN, -27.5 - (ZB - WT), "סנהדרי קטנה — על פתח העזרה (סנהדרין יא, ב)");
+      // LESSER_WALL_503 (הערות יוני 12.2026, ב2 2: ״סנהדרי קטנה נתקעת בקיר״): הכותל הצפוני של לשכה זו נכנס אמה ומחצה בכותל שמאחוריה (פניו ב־z -26.3) -
+      // הוזזה דרומה עד שגבה צמוד לו; ושל ״פתח הר הבית״ לרש״י - הסורג (x 248.5, ופנייתו מזרחה ב־z -14 עד x 256) עבר בתוכה: הוזזה מזרחה, מחוץ לסורג
+      lesserChamber(117 + HX + WT, LV.EZN, -26.2 - (ZB - WT), "סנהדרי קטנה — על פתח העזרה (סנהדרין יא, ב)");
       // "על פתח הר הבית": Rashi's - by the women's court's east gate, outside the soreg, north of the way in; the plain reading's - inside the Shushan gate
-      const lA = lesserChamber(242 + HX + WT, 0, zO, "סנהדרי קטנה — על פתח הר הבית (סנהדרין יא, ב; רש״י)");
+      const lA = lesserChamber(257.5 + HX + WT, 0, zO, "סנהדרי קטנה — על פתח הר הבית (סנהדרין יא, ב; רש״י)");
       const lAL = ctx2.labels[ctx2.labels.length - 1];
       const lM = lesserChamber(332.2 - HX - WT, 0, zO, "סנהדרי קטנה — על פתח הר הבית, בשער המזרחי (סנהדרין יא, ב)");
       const lML = ctx2.labels[ctx2.labels.length - 1];
