@@ -3063,6 +3063,10 @@
       fascia: { S: 0 }                            // flush on the south, where אולם העמודים' roof abuts (1.0.1: 0.1 inside it)
     });
     fh.roof.name = "metzudotRoofSlab";
+    // MALBIM_NOROOF_503 (יוני, 13.12.2026: ״א״ — להוריד את גג האבן): בשיטה זו הלוחות הם הגג, ״ולהניח עליהם התקרה״ (מלבי״ם ז, ב), ובין לוח
+    // ללוח אויר (ז, ג) — נראה גם מלמעלה. גג האבן השטוח שהיה כאן (בחירת מודל, בלי מקור) אינו נבנה עוד
+    fh.roof.visible = false;
+    if (fh.roof.parent) fh.roof.parent.remove(fh.roof);
     fh.fasciaS.name = "metzudotFasciaS";
     fh.fasciaN.name = "metzudotFasciaN";
     // "הטפחות" (I Kings 7:9; Radak: the stones on which the beam ends rest protrude a tefach from the wall inside and outside): a ledge
@@ -3109,7 +3113,11 @@
     }
     pal_instanced(forestMetzudot, H.uvWorldBox(new BoxGeometry(2.5, 1, 32.5), 2.5, 1, 32.5), M.cedar, beams).name = "metzudotBeams";
     // the ceiling of cedar boards seen from below, 15 per bay, each 3 1/3 wide (Malbim on 7:3: 15 boards across the 50), 0.5 thick
-    const metzBoards45 = boardsCut(pal_instanced(forestMetzudot, H.uvWorldBox(new BoxGeometry(10 / 3 - 0.12, 0.5, 30), 10 / 3 - 0.12, 0.5, 30), boardMat, boards));
+    // MALBIM_GAPS_503 (יוני, 13.12.2026: ״ב״ — רווח פתוח בין הלוחות): המלבי״ם (ז, ג) ״עד שבחמשים אמה היו ט״ו נסרים, וי״ל שהיו נסרים
+    // עבים כ״א ג׳ אמות וחמשית אמה, או שהיה אויר בין כל א׳ וא׳״ — במודל האפשרות השנייה: כל לוח שתי אמות וחצי, כרוחב הכרותה שתחתיו, וביניהם
+    // אויר של חמישה שישיות אמה (עד כאן — לוחות צמודים, רווח 0.12)
+    const MB_W = 2.5;
+    const metzBoards45 = boardsCut(pal_instanced(forestMetzudot, H.uvWorldBox(new BoxGeometry(MB_W, 0.5, 30), MB_W, 0.5, 30), boardMat, boards));
     metzBoards45.name = "metzudotBoards45";
     // the removable roofing of this reading (ctx.forestBoardsCut): its 45 boards, the stone roof slab and the two fascia beams
     boardsCut([fh.roof, fh.fasciaS, fh.fasciaN]);

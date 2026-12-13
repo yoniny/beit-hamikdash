@@ -474,20 +474,70 @@
     // choice in both wings (removed from 50-heichal.js). The windows' size, height and places - model choices.
     {
       const F = LV2.HEI, XF = CO2.xHouseE;   // 12; the wing room's west face, x 2.5
-      const nDark = new MeshBasicMaterial({ color: 0x17110b });
+      // CHALIFOT_B2_503 (הערות יוני 12.2026, ותשובתו: ״בית החליפות... חלונות כמו בב2 עם שמות המשמרות״): החלונות כמו בבית שני —
+      // מסגרת עמוקה, שני מדפים ועליהם סכיני שחיטה (חלקם בנדן), ושלט אבן קטן מעל כל חלון ועליו שם המשמר (דברי הימים א כד, ז–יח, כסדר
+      // הגורלות). הסדר — כמו בבית שני (הכרעת יוני שם): לעומד מולם, מימין לשמאל ומלמעלה למטה, השורה העליונה 1–8, השנייה 9–16, השלישית
+      // 17–24. חלונה של בלגה פתוח כאן: ״קבעו את טבעתה וסתמו את חלונה״ — בימי בית שני (ראה למעלה). המידות והסידור — בחירת מודל
+      const W24 = ["יהויריב", "ידעיה", "חרם", "שערים", "מלכיה", "מימן", "הקוץ", "אביה", "ישוע", "שכניהו", "אלישיב", "יקים", "חפה", "ישבאב", "בלגה", "אמר", "חזיר", "הפצץ", "פתחיה", "יחזקאל", "יכין", "גמול", "דליהו", "מעזיהו"];
+      ctx.shared.watches24 = W24;
+      const WIN_WALL = [[8, 7, 6, 5, 4, 3, 2, 1], [16, 15, 14, 13, 12, 11, 10, 9], [24, 23, 22, 21, 20, 19, 18, 17]];
+      const nDark = new MeshBasicMaterial({ color: 0x3a2d20 });
       const bladeM = new MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.85, roughness: 0.3 });
       const handleM = new MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.8 });
+      const sheathM = new MeshStandardMaterial({ color: 0x2b1d12, roughness: 0.7 });
       const frameM = M2.stoneSmooth;
-      const tmp = new Group();
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
-        const z = -18.2 - c * 2.3, y = F + 2.4 + r * 1.3, x = XF + 0.02;
-        const d = new Mesh(new PlaneGeometry(0.8, 0.8), nDark); d.position.set(x, y, z); d.rotation.y = Math.PI / 2; tmp.add(d);
-        for (const [fz, fy, fw, fh] of [[0, 0.46, 1.0, 0.12], [0, -0.46, 1.0, 0.12], [-0.46, 0, 0.12, 0.8], [0.46, 0, 0.12, 0.8]]) {
-          const f = new Mesh(new BoxGeometry(0.1, fh, fw), frameM); f.position.set(XF + 0.05, y + fy, z + fz); tmp.add(f);
+      const plateM = (() => {
+        const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
+        const g2 = cv.getContext("2d");
+        g2.direction = "rtl"; g2.textAlign = "center"; g2.textBaseline = "middle";
+        for (let i = 0; i < 24; i++) {
+          const gx = (i % 4) * 256, gy = Math.floor(i / 4) * 64;
+          g2.fillStyle = "#d9cba6"; g2.fillRect(gx, gy, 256, 64);
+          g2.strokeStyle = "#8c7650"; g2.lineWidth = 4; g2.strokeRect(gx + 3, gy + 3, 250, 58);
+          g2.fillStyle = "#33240f"; g2.font = "bold 44px 'David','Frank Ruhl Libre','Times New Roman',serif";
+          g2.fillText(W24[i], gx + 128, gy + 34);
         }
-        for (const sz of [-0.18, 0.12]) {   // two knives lying in the window, their handles to the north
-          const b = new Mesh(new BoxGeometry(0.07, 0.012, 0.34), bladeM); b.position.set(XF + 0.07, y - 0.36, z + sz + 0.08); tmp.add(b);
-          const h = new Mesh(new BoxGeometry(0.05, 0.03, 0.14), handleM); h.position.set(XF + 0.07, y - 0.36, z + sz - 0.16); tmp.add(h);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 8;
+        return new MeshStandardMaterial({ map: tx, roughness: 0.85 });
+      })();
+      const PL_W = 1.0, PL_H = 0.22, PL_DY = 0.65;
+      const plates = [];
+      const tmp = new Group();
+      // the windows on the wing room's west face (x XF), facing east: for one standing before them, the left is the south (c 0, z -18.2)
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
+        const z = -18.2 - c * 2.3, y = F + 2.4 + r * 1.3, k = r * 8 + c;
+        const wi = WIN_WALL[2 - r][c] - 1;
+        { const q = new PlaneGeometry(PL_W, PL_H), uv = q.attributes.uv, cx = wi % 4, cy = Math.floor(wi / 4);
+          for (let j = 0; j < uv.count; j++) uv.setXY(j, (cx + uv.getX(j)) / 4, (8 - cy - 1 + uv.getY(j)) / 8);
+          q.rotateY(Math.PI / 2); plates.push(q.translate(XF + 0.03, y + PL_DY, z)); }
+        const d = new Mesh(new PlaneGeometry(0.8, 0.8), nDark); d.position.set(XF + 0.02, y, z); d.rotation.y = Math.PI / 2; tmp.add(d);
+        // the reveal 0.3 deep, two shelves; [along the wall, up, width along, height, depth, out from the face]
+        for (const [fz, fy, fw, fh, fd, fx] of [[0, 0.46, 1.0, 0.12, 0.3, 0.15], [0, -0.46, 1.0, 0.12, 0.3, 0.15], [-0.46, 0, 0.12, 0.8, 0.3, 0.15], [0.46, 0, 0.12, 0.8, 0.3, 0.15], [0, -0.07, 0.8, 0.035, 0.24, 0.13], [0, -0.30, 0.8, 0.035, 0.24, 0.13]]) {
+          const f = new Mesh(new BoxGeometry(fd, fh, fw), frameM); f.position.set(XF + fx, y + fy, z - fz); tmp.add(f);
+        }
+        for (const [sy, n] of [[-0.07, 2], [-0.30, 3]]) for (let q = 0; q < n; q++) {   // the knives lie along the wall, side by side
+          const kx = XF + (0.05 + (n === 3 ? 0.05 + q * 0.055 : 0.07 + q * 0.09));
+          const ky = y + sy + 0.0175, sz0 = z + 0.36 - ((k + q) % 2) * 0.04, sheath = (k + q) % 3 === 0;
+          const bl = new Mesh(new BoxGeometry(0.012, 0.05, 0.5), sheath ? sheathM : bladeM); bl.position.set(kx, ky + 0.025, sz0 - 0.25); tmp.add(bl);
+          const tip = new Mesh(new BoxGeometry(0.012, 0.03, 0.06), sheath ? sheathM : bladeM); tip.position.set(kx, ky + 0.015, sz0 - 0.53); tmp.add(tip);
+          if (!sheath) { const sp = new Mesh(new BoxGeometry(0.012, 0.012, 0.5), bladeM); sp.position.set(kx, ky + 0.056, sz0 - 0.25); tmp.add(sp); }
+          const h = new Mesh(new BoxGeometry(0.03, 0.04, 0.17), handleM); h.position.set(kx, ky + 0.02, sz0 + 0.085); tmp.add(h);
+        }
+      }
+      { const pm = new Mesh(mergeGeometries(plates), plateM); pm.userData.noPick = true; tmp.add(pm); }
+      // CHALIFOT_BANDS_503 (יוני, 13.12.2026: ״תעשה את כולו כרותות ארזים — נראה לי שהוא מוגדר כחלק מן האולם״): הכותל שבו החלונות
+      // (פני הכותל המזרחי של הבית בתוך חדר האגף) היה בחלקו z ±16..±27 אבן חלקה; עכשיו גם בו טור כרתת ארזים על כל שלושה טורי גזית, כמו
+      // כל האולם (מלכים א ז, יב ״ולאלם הבית״; מצודת דוד, רלב״ג, מלבי״ם, רד״ק שם), בשני האגפים. הטור נקטע מול החלונות
+      { const winZ = []; for (let c = 0; c < 8; c++) winZ.push(-18.2 - c * 2.3);
+        for (const sgn of [-1, 1]) for (let yb = F + 3; yb < F + 34; yb += 4) {
+          const cuts = yb === F + 3 && sgn < 0 ? winZ.filter((z) => z > -27.4).map((z) => sgn * -1 * -z).map((z) => [Math.abs(z) - 0.52, Math.abs(z) + 0.52]) : [];
+          let a0 = 16;
+          const segs = [];
+          for (const [c0, c1] of cuts.sort((p, q) => p[0] - q[0])) { if (c0 > a0) segs.push([a0, c0]); a0 = c1; }
+          if (a0 < 27) segs.push([a0, 27]);
+          for (const [z0, z1] of segs) {
+            const bb = new Mesh(new BoxGeometry(0.06, 1, z1 - z0), M2.cedar); bb.position.set(XF + 0.03, yb + 0.5, sgn * (z0 + z1) / 2); tmp.add(bb);
+          }
         }
       }
       const WG = new Group();
