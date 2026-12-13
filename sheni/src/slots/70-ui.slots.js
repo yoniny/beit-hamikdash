@@ -829,8 +829,10 @@
           // cards of the shitin and of the channel (the same citations); its way under the floor and its depth - model choices, as there
           { t: "אמת המים — בעזרה, מן השיתין אל הכותל", hideLabels: true, feature: (ctx.shared.features || {})["aqueductMouth"] || null,   // MOUTH_N12 (the user: only the amah's mouth, very close, nothing else): the mouth's own ghosts, no labels
 
-            tg: () => { const A = ctx.shared.aqueducts; if (A) A.build(); const s0 = A && A.R.shitin; return s0 ? [s0[0], s0[1] - 0.9, s0[2]] : [40, 13, 24.5]; },
-            cam: () => { const A = ctx.shared.aqueducts; if (A) A.build(); const s0 = A && A.R.shitin; return s0 ? [s0[0] - 1.5, s0[1] + 1.5, s0[2] + 1.9] : [38.5, 15, 26.5]; },
+            // AQ_MOVE_503 (הערות יוני 12.2026, ב2 23: ״1: חתוך 2: אם מיקום המזבח השתנה לא רואים אותה״): המבט הולך אחר מקום המזבח הנבחר עכשיו (נבנה פעם
+            // אחת, במקומו של אז - R.dz0), ומעט רחוק יותר
+            tg: () => { const A = ctx.shared.aqueducts; if (A) A.build(); const s0 = A && A.R.shitin, AP = ctx.shared.altarPlace, dzN = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5, sh = s0 && typeof A.R.dz0 === "number" ? dzN - A.R.dz0 : 0; return s0 ? [s0[0], s0[1] - 0.9, s0[2] + sh] : [40, 13, 24.5]; },
+            cam: () => { const A = ctx.shared.aqueducts; if (A) A.build(); const s0 = A && A.R.shitin, AP = ctx.shared.altarPlace, dzN = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5, sh = s0 && typeof A.R.dz0 === "number" ? dzN - A.R.dz0 : 0; return s0 ? [s0[0] - 2.3, s0[1] + 2.3, s0[2] + 3.0 + sh] : [38.5, 15, 26.5]; },
             info: "לשון המשנה (מדות ג, ב): ״ובקרן מערבית דרומית היו שני נקבים, כמין שני חטמין דקין, שהדמים הנתנין על יסוד מערבי ועל יסוד דרומי, יורדין בהן ומתערבין באמה, ויוצאין לנחל קדרון״.\n" +
               "**הרמב״ם** (בית הבחירה ב, יא): ״ובקרן מערבית דרומית היו שני נקבים כמין שני חטמין דקין. והן הנקראין שיתין שהדמים יורדין בהן ומתערבין באותה הקרן באמה ויוצאין לנחל קדרון״.\n" +
               "**במודל:** תעלה מקורה מתחת לרצפת העזרה — מן השיתין שבקרן המערבית־הדרומית של המזבח דרומה אל כותל העזרה, ויורדת ביסודו; משם מתחת להר הבית אל היציאה שבחומה המזרחית (ראו ״אמת המים — היציאה לנחל קדרון״). כשהמקום נבחר, מוצג מקרוב רק פתח האמה מתחת לשיתין, נראה מבעד לרצפה (המשך התעלה — בכרטיס ״אמת המים — היציאה לנחל קדרון״). מסלול התעלה מתחת לרצפה, עומקה וצורתה — בחירת מודל: המשנה אומרת רק ״ומתערבין באמה, ויוצאין לנחל קדרון״.",

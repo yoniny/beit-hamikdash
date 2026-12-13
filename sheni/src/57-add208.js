@@ -4826,7 +4826,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         { const ring = new Mesh(new TorusGeometry(0.42, 0.07, 6, 18), stoneM); ring.rotation.x = Math.PI / 2; ring.position.set(sx, F0 - 0.08, sz); ring.userData.noPick = true; AQ.add(ring); ghost(ring, XRK); }   // MOUTH_N12: the amah's mouth under the shitin, a ring seen through the floor
         nK1 = XRK.length;   // the first ghosts (the shaft and the ring) are the mouth's own; the rest of the way is the Kidron card's
         line(K2, 1.1, 0.9, stoneM, XRK);
-        R.shitin = [sx, F0, sz]; R.wallIn = K2[2].slice();   // AZARA_AQ_H: for the place "אמת המים — בעזרה" (the shaft under the shitin, and where it goes down in the court wall's foundation)
+        R.shitin = [sx, F0, sz]; R.dz0 = dz; R.wallIn = K2[2].slice();   // AZARA_AQ_H: for the place "אמת המים — בעזרה" (the shaft under the shitin, and where it goes down in the court wall's foundation)
         // AMAH_FLOW_420 (the user 25.11.2026 01:07: "בתיקון המים אתה צריך לקחת בחשבון את אמת המים בעזרה"): the water in it is ONE running
         // stream, from the shitin down through the court and under the mount to the Kidron, its ripples carried toward the Kidron - and so in
         // its ghost (the Kidron card's look through the ground); until now a still strip in seven straight pieces
