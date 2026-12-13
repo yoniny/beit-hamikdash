@@ -1998,8 +1998,10 @@
     const F_GOLAH = (cx, cz, y, roof, k = 1) => {   // "בור קבוע והגלגל נתון עליו, ומשם מספיקים מים לכל העזרה" (Middot 5:4); 1.9.5: k - its size (1 until 1.9.4)
       const wh = k < 1 ? 4.2 : 5.2;   // the wheel's height over the floor
       H2.ring(g, 2.2 * k, 0.55 * k, M2.stoneSmooth, cx, y + 0.3 * k, cz);
-      H2.cyl(g, 1.75 * k, 1.75 * k, 0.9, darkMat, cx, y - 0.45, cz);
-      H2.cyl(g, 1.7 * k, 1.7 * k, 0.1, water, cx, y - 0.05, cz);
+      // GOLAH_WATER_503 (הערות יוני 12.2026, ב2 11: ״לשכת בור הגולה — צריך שיהיה בור במים כדברי המשנה״): המים היו בתוך גליל כהה סגור
+      // (ראשו מעליהם) ולא נראו. עכשיו הבור פתוח: דופן כהה בלי מכסה, והמים בתוכו, מעט מתחת לשפת האבן — ״בור קבוע... ומשם מספיקים מים לכל העזרה״
+      { const wall = new Mesh(new CylinderGeometry(1.66 * k, 1.66 * k, 0.6, 28, 1, true), darkMat.clone()); wall.material.side = DoubleSide; wall.position.set(cx, y + 0.3, cz); g.add(wall);
+        const pool = new Mesh(new CircleGeometry(1.64 * k, 32), water); pool.rotation.x = -HP; pool.position.set(cx, y + 0.42 * k, cz); pool.name = "golahWater"; g.add(pool); }
       wheelAt(cx, y + wh, cz, 1.4 * k, 1.45 * k);
       H2.cyl(g, 0.04, 0.04, wh - 1, cedarDark, cx + 1.2 * k, y + 1, cz);   // the rope, from the bucket to the wheel
       H2.cyl(g, 0.45 * Math.sqrt(k), 0.38 * Math.sqrt(k), 0.7, M2.bronze, cx + 1.2 * k, y + 0.35, cz);   // the bucket
