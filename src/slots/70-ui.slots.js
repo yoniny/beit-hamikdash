@@ -611,7 +611,10 @@
           const sec = m && typeof m.elapsed === "function" ? m.elapsed() : 0, wasP = !!(m && m.paused);
           row.onPick(key);
           if (m && key !== "pesukim" && typeof m.start === "function" && m.start()) {
-            if (sec > 0 && typeof m.seek === "function") m.seek(sec);
+            // SWITCH_AFTER_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 14: מעבר גרסה אחרי שהמלך כבר ישב הציג אותו יושב, ואחר כך הכסא התרוקן):
+            // אם העלייה בגרסה הקודמת כבר עברה את רובה - הגרסה החדשה מתחילה מתחילתה
+            const nd = typeof m.duration === "number" ? m.duration : 0;
+            if (sec > 0 && typeof m.seek === "function" && !(nd > 0 && sec > nd * 0.8)) m.seek(sec);
             if (wasP && typeof m.pause === "function") m.pause();
           }
         }
