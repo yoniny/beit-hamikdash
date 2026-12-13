@@ -456,6 +456,7 @@
         for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = 1 + 0.035 * Math.sin(x * 61 + z * 37) * Math.cos(y * 43 + x * 19); P.setXYZ(i, x * f, y * f, z * f); }
         q.computeVertexNormals(); return shade(at(q, 0, 0.006, -0.012), 0.9); };
       if (kind !== "gentile") cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
+      else cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): under the hair's cap, a dark one in the robe's stuff - the strands' texture cuts the cap away (alphaTest) as it grows small with distance, and the head looked bald
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
       // nearest the eye (crowd: `close`). The beards as until now: the young a short one; the students none, their peyot; the others
