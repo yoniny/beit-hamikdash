@@ -21,6 +21,17 @@
   async function buildHakhel(ctx2) {
     const SH = ctx2.shared;
     if (!SH.priestKit) return;
+    // LESSER_BIG_503 (the user, 13.12.2026: "לבדוק הכל"): no one of the crowd inside a lesser Sanhedrin's chamber - by where the chamber IS DRAWN
+    // and where the man will be drawn (the courts measured between the walls move both, each by its own place: 58-warp.js; a box in the
+    // numbers as built missed the men by the chamber's back, 2.5 amot off); both chambers on the Mount (the crowd is built once)
+    const LB = [];
+    const inLesser = (x, z) => {
+      if (!LB.length && Array.isArray(SH.lesserGroups)) for (const o of SH.lesserGroups) { const v = o.visible; o.visible = true; o.updateWorldMatrix(true, true); const b = new Box3().setFromObject(o); o.visible = v; if (!b.isEmpty()) LB.push(b); }
+      const P = [[x, z]];   // the man where built (a crowd drawn as one piece is not moved) and where the courts' measure moves him
+      try { if (typeof WARP === "object" && WARP && WARP.on && typeof WARP.d === "function") { const d = WARP.d(x, z, [0, 0]); P.push([x + d[0], z + d[1]]); } } catch (_) {}
+      for (const b of LB) for (const [wx, wz] of P) if (wx > b.min.x - 0.7 && wx < b.max.x + 0.7 && wz > b.min.z - 0.7 && wz < b.max.z + 0.7) return true;
+      return false;
+    };
     return tm_hakhel(ctx2, {
       house: "sheni", KK: SH.priestKit, hpKit: SH.hpKit, CX: 161, CZ: 0, Y0: 6, floorFrom: 20,
       // the women's court between its walls (10-core.js: 97.5 .. 224.6, z -63.6 .. 63.6 inside), without its four corner chambers, the lesser
@@ -30,15 +41,16 @@
       free: (x, z) => {
         if (x < 97.5 || x > 224.6 || z < -63.6 || z > 63.6) return false;
         if ((x < 134.8 || x > 187.2) && Math.abs(z) > 26.3) return false;
-        if (x > 115.8 && x < 137.6 && z > -28.6 && z < -13.2) return false;
+        if (inLesser(x, z)) return false;   // LESSER_BIG_503: the lesser Sanhedrin's chamber, full size
         if (Math.hypot(x - 96, z) < 24.6) return false;
-        const L = SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[141, -20], [181, -20], [141, 20], [181, 20]];
+        const L = SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[152, -20], [170, -20], [152, 20], [170, 20]];
         for (const [mx, mz] of L) if (Math.hypot(x - mx, z - mz) < 3.2) return false;
         const C = SH.eznRoof && SH.eznRoof.on && Array.isArray(SH.eznRoof.cols) ? SH.eznRoof.cols : [];
         for (const [cx, cz] of C) if (Math.hypot(x - cx, z - cz) < 1.9) return false;
         return true;
       },
-      outer: { rect: [248, 336, -110, 110], skip: (x, z) => Math.abs(z) < 5 && x < 300 },   // the Mount, east of the chel
+      // LESSER_BIG_503: and not inside the lesser Sanhedrin's chamber on the Mount - Rashi's (x 257.5..283) or the plain reading's (306.7..332.2), z -26.5..-7
+      outer: { rect: [248, 336, -110, 110], skip: (x, z) => (Math.abs(z) < 5 && x < 300) || inLesser(x, z) },   // the Mount, east of the chel
       women: { show: (on) => { if (SH.eznGezuztra) SH.eznGezuztra.set(on); }, on: () => !!(SH.eznGezuztra && SH.eznGezuztra.on) }   // the balconies (57-add208.js)
     });
   }

@@ -1763,7 +1763,7 @@
       const lz = z - D;
       if (x > -30 && x < -6 && z > -77.5 && z < -57.5) return "moked";
       if (x > -34 && x < 9 && z <= -77.5) return "mokedN";
-      if (x > 68.8 && x < 89.2 && z > -78.2 && z < -55.8) return "gazit";   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
+      if (x > 68.8 && x < 89.2 && z > -93.2 && z < -55.8) return "gazit";   // GAZIT_NORTH_503: the hall reaches z -93 now   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
       if (x > 39.4 && x < 71.6 && lz > -19.6 && lz < 12.6) return "top";
       if (x >= 47.5 && x <= 63.5 && lz >= 12.6 && lz < 42.7) return "ramp";
       if (x <= -4.5 && Math.abs(z) < 10.5) return "heichal";

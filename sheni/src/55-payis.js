@@ -157,7 +157,7 @@
       const cap = new Mesh(gCap, mElder);
       cap.position.y = 1.645;
       ELDER.add(cap);
-      ELDER.position.set(81.7, FYG, -67);   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
+      ELDER.position.set(83.05, FYG, ctx2.shared.gazitNorth != null ? (ctx2.shared.gazitNorth + 1.6 + 3 - 56) / 2 - 0.5 : -67);   // GAZIT_NORTH_503: on the chord's middle, before the students' rows (the hall longer to the north, the half oval's middle at z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
       ELDER.scale.setScalar(FS);
       g.add(ELDER);
     }

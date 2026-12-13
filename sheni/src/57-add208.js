@@ -609,7 +609,9 @@
       // Each place-and-form is a set of its own, built when first shown (SET), and the demonstration below runs the set shown.
       const MG = grp("simchaMenorot", false);
       const Y0 = LV.EZN, RB = 5.6;
-      const SPOT = { mid: [[141, -20], [181, -20], [141, 20], [181, 20]], corner: [[106.5, -54.5], [205, -48], [124.5, 49.5], [201.5, 53.5]] };
+      // LESSER_BIG_503 (יוני, 13.12.2026, לשאלה על הסנהדרין שעל פתח העזרה: ״ב״): ״באמצע״ - אחת עשרה אמה פנימה, אל מרכז עזרת נשים (x 141 / 181 עד עכשיו), כדי שהלשכה
+      // של הסנהדרין שעל פתח העזרה תגדל בין המעלות (חצי הדיסק התחתון - רדיוס 22) ובין המנורה (סולמותיה והכהנים - 6.5 סביבה). המקום - בחירת מודל (כמו קודם)
+      const SPOT = { mid: [[152, -20], [170, -20], [152, 20], [170, 20]], corner: [[106.5, -54.5], [205, -48], [124.5, 49.5], [201.5, 53.5]] };
       const SROT = { mid: [0, 0, 0, 0], corner: [0, Math.PI / 4, 0, 0] };
       const FORM = {
         rashi: { HH: 50, CUPR: 1.7, TOPY: Y0 + 50 - 1.0, cupS: 1 },
@@ -2267,7 +2269,7 @@
       };
       // the golden lamps (above) - SIMCHA_LAMPS_B2: where they stand now (in the court, or in the corner chambers with the roofing "in the
       // name of Rav Chaim Kanievsky"); the crowd is laid out round them, and laid out again when they move (B.crowdKey)
-      const lampSpots = () => (SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[141, -20], [181, -20], [141, 20], [181, 20]]);
+      const lampSpots = () => (SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[152, -20], [170, -20], [152, 20], [170, 20]]);
       const lampKey = () => JSON.stringify(lampSpots()) + "|" + (SH.eznRoof && SH.eznRoof.on ? "r" : "");
       const DR = 8.2, NDANCE = 14;
       // ---- MUSICIANS_305 (the user, 21:08: "צריך גם לעשות את הלוויים מנגנים... אם הם מנגנים, לא יכולים לעמוד כמו פסלים"; 21:10:
@@ -2641,8 +2643,8 @@
         [TD + 46.5, "״אלא הכי אמרי: המה משתחוים קדמה, ואנו ליה — אנחנו מודים, ועינינו ליה מיחלות״ (סוכה נג:)"]];
       const TEND = TD + 51;
       // the eye: flights fired by the clock (the viewer may look round between them)
-      const FLY = [[0, [252, 88, 96], [161, 14, 0]], [3.4, [173, 26, -24], [158, 22, -64]], [L0 + 0.2, [176, 32, 40], [141, 30, -20]],   /* FABLE_SCAN_500 F9: z 44 -> 40, the eye over 20 amot from the women on the south balcony */
-        [L0 + 8.5, [152, 58, -7], [141, 51, -20]], [L0 + 15.8, [215, 60, 80], [161, 30, 0]], [DZ, [178, 13.5, 11], [161, 8.5, 0]], [DZ + 8.5, [146, 12.5, -9], [161, 8.5, 0]],
+      const FLY = [[0, [252, 88, 96], [161, 14, 0]], [3.4, [173, 26, -24], [158, 22, -64]], [L0 + 0.2, [187, 32, 40], [152, 30, -20]],   /* FABLE_SCAN_500 F9: z 44 -> 40, the eye over 20 amot from the women on the south balcony */
+        [L0 + 8.5, [163, 58, -7], [152, 51, -20]], [L0 + 15.8, [215, 60, 80], [161, 30, 0]], [DZ, [178, 13.5, 11], [161, 8.5, 0]], [DZ + 8.5, [146, 12.5, -9], [161, 8.5, 0]],
         [DZ + 27.5, [172, 20, -26], [161, 8, 0]], [LVS, [129, 16, 13], [104, 11, 0]], [RS, [177, 12, 12], [161, 9.4, 0]], [RS + 5.4, [165.2, 9.3, 5.4], [161.3, 6.9, 0]],   /* KIDAH_501: from the side, near - the bend seen (until now from 15 amot, behind the dancers) */
         [TD, [126, 19, 15], [97, 14, 0]], [TD + 19.5, [172, 17, 24], [128, 9, 0]],
         [TD + 27, [204, 16, 23], [182, 9, 0]], [TD + 33, [196, 12.5, 9], [223, 9.5, 0]], [TD + 42.5, [252, 70, 92], [161, 12, 0]]];

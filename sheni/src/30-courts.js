@@ -3725,16 +3725,20 @@
       // the door to the Hel in the west (as it was); the door to the Azara in the east half of the south wall; the bronze strip in the
       // floor runs north-south on the hall's middle line (x 79). (Until this change, in the 1.9.5 working build only, the hall was
       // divided by the court wall's line: the row in the north part, the Tosafot Yeshanim's "חציה בנויה בקדש וחציה בנויה בחול".)
+      // GAZIT_NORTH_503 (יוני, 13.12.2026: ״להגדיל את דמויות הסנהדרין והתלמידים לגודל נורמלי״ - ״תגדיל רק לכיון צפון ואת הסורג במיקום זה תעביר אחריו״ - ״אם
+      // הלשכה רחבה יותר ממילא החיל במיקום זה גם הולך צפונה יותר ולא גדל״; יומא כה. (107:580): ״לשכת הגזית כמין בסילקי גדולה היתה״; הרמב״ם בית הבחירה ה, ט
+      // (337:84) על בית המוקד: ״בצד העזרה בצפונה מבחוץ בין העזרה והחיל״ - החיל מתחיל אחרי הבניין): הלשכה ארוכה GN אמות יותר לצפון (פניה הצפוניים
+      // מבפנים ב־‎-93, ‎-78 עד עכשיו), הדיינים והתלמידים בגודל רגיל, הפתח לחיל בקצה הצפוני של הכותל המערבי, והסורג עשר אמות מצפון לה (20-mount.js)
+      const GN = 15, NZ = -78 - GN;   // the hall's north inner face
+      ctx2.shared.gazitNorth = NZ - 1.6;   // its north outer face (20-mount.js: the soreg ten amot after it)
       const HX0 = 76, HX1 = 91, HZS = -54;   // NORTH_CHAMBERS_N2: x 76..91 (67..91 until now) - see the block below   // the hall's outer faces: west, east (the court's east wall's inner face) and south; north -79.6, as before
-      wb(HX0 + 2, HX1 - 2, 13.5, FY + 0.02, -78, HZS - 2, M2.pave); // floor (flush with the court of the priests; a hair above the duchan's top step, which runs under it)
-      wb(HX0, HX1, 13.5, 29.5, -79.6, -78); // north wall (towards the Hel)
-      wb(HX1 - 2, HX1, 13.5, 29.5, -78, HZS - 2); // east end
-      // west end with the door to the Hel (z -77..-74, 7.5 high) - five steps down outside, to the Hel's pavement
-      wb(HX0, HX0 + 2, 13.5, 29.5, -78, -77);
-      wb(HX0, HX0 + 2, 13.5, 29.5, -74, HZS - 2);
-      wb(HX0, HX0 + 2, 13.5, FY, -77, -74);
-      wb(HX0, HX0 + 2, 23.5, 29.5, -77, -74);
-      stairsR(g, { width: 3, totalRise: FY, steps: Math.round(FY / 0.5), dir: "E", x: HX0 - FY, y: 0, z: -75.5, tread: 0.5 }).userData.chelFlight = true;   // CHEL_211: down westwards along the wall, to the chel's floor - GAZIT_FLOOR_B2: 27 steps (32 until now) (five steps to the podium's ledge until 2.0.1); the Tosafot Yom Tov: "ובפתחה לחול מעלות"   // RING_MERGE_420: a chamber's steps merge with the chel's
+      wb(HX0 + 2, HX1 - 2, 13.5, FY + 0.02, NZ, HZS - 2, M2.pave); // floor (flush with the court of the priests; a hair above the duchan's top step, which runs under it)
+      wb(HX0, HX1, 13.5, 29.5, NZ - 1.6, NZ); // north wall (towards the Hel)
+      wb(HX1 - 2, HX1, 13.5, 29.5, NZ, HZS - 2); // east end
+      // west end with the door to the Hel - GAZIT_NORTH_503: at its north end (z NZ..NZ+3, 10 high), north of the judges' bench (z -77..-74 until now)
+      wb(HX0, HX0 + 2, 13.5, 29.5, NZ + 3, HZS - 2);
+      wb(HX0, HX0 + 2, 23.5, 29.5, NZ, NZ + 3);
+      stairsR(g, { width: 3, totalRise: FY, steps: Math.round(FY / 0.5), dir: "E", x: HX0 - FY, y: 0, z: NZ + 1.5, tread: 0.5 }).userData.chelFlight = true;   // CHEL_211: down westwards along the wall, to the chel's floor - GAZIT_FLOOR_B2: 27 steps (32 until now) (five steps to the podium's ledge until 2.0.1); the Tosafot Yom Tov: "ובפתחה לחול מעלות"   // RING_MERGE_420: a chamber's steps merge with the chel's
       // south wall with the door to the Azara (between two pillars of the colonnade, in the court of the priests)
       const KD0 = 87.0, KD1 = 89.5;   // GAZIT_MEIRI_195: in the hall's EAST half; GAZIT_FLOOR_B2: over the court of Israel, at the new floor's height (79.75..82.25 - over the priests' podium - until now)
       wb(HX0, KD0, 13.5, 29.5, HZS - 2, HZS);
@@ -3744,13 +3748,13 @@
       // ONE LEVEL ROOF FOR THE THREE: Middot 5:4 (89, line 39) "וגג שלשתן שוה"; Rashi, Yoma 19a (2157, line 596): "קירוי אחד
       // לשלשתן"; the Yachin (819, line 681): "שאלו הג' לשכות לא היתה אחת גבוה מחבירתה". The hall's gable (until 1.9.4) is gone; this
       // slab and the two chambers' (below) are one level and one stone.
-      const ceil = wb(HX0 - 0.8, HX1 + 0.8, 29.5, 30.4, -80.2, HZS + 0.7, M2.stoneSmooth);
+      const ceil = wb(HX0 - 0.8, HX1 + 0.8, 29.5, 30.4, NZ - 2.2, HZS + 0.7, M2.stoneSmooth);
       ctx2.lishkotCut.push(ceil);
       // the hall reaches the soreg's line, 2.1 amot past the podium's edge (z -77.5): a foundation under that part, down to the
       // mount's floor (until 1.9.4 its north wall hung in the air there)
-      wb(HX0, HX1, 0, 13.5, -79.6, -70, M2.stone);   // CHEL_211: under the whole outer part (the podium ends at the wall's face)
+      wb(HX0, HX1, 0, 13.5, NZ - 1.6, -70, M2.stone);   // GAZIT_NORTH_503: under the part in the Hel, to the north wall   // CHEL_211: under the whole outer part (the podium ends at the wall's face)
       // the line between the holy (east) and the unconsecrated (west) - a bronze strip in the floor, on the hall's middle line (GAZIT_MEIRI_195)
-      wb(83.38, 83.62, FY + 0.02, FY + 0.06, -78, HZS - 2, M2.bronze);
+      wb(83.38, 83.62, FY + 0.02, FY + 0.06, NZ, HZS - 2, M2.bronze);
       // --- 1.9.3 (the user, of the kuntres, point 12: "כן להגדיל"; 21:30: "תקטין את הדיינים"): THE SEVENTY-ONE IN ONE ROW - Sanhedrin 4:3
       // "סנהדרין היתה כחצי גרן עגלה, כדי שיהו רואין זה את זה" (73, line 26); Rashi 36b (2180, line 1777): "בעגולה היו יושבין כדי שיהו כולן
       // רואין זה את זה, לפי שאם היו יושבין בשורה אין פני הראשונים רואין זה את זה". Until 1.9.2 they sat in five tiers. Now one row on one
@@ -3761,7 +3765,7 @@
       // GAZIT_MEIRI_195: the half oval opens EAST - its ends on the line x = CX (just west of the middle line), its back to the west
       // wall; EA = its half-length north-south, EB = its depth westwards. North of its end a way two amot wide is left along the
       // north wall, from the door to the Hel (west end, z -77..-74) into the hall
-      const CX = 83.5, CZ = -67, EA = 8.6, EB = 4.8;   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
+      const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2 - 0.5, EA = 16, EB = 4.8;   // GAZIT_NORTH_503: the half oval 32 long (17.2 until now), north of it the way from the door (3 amot)   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
       const PPG = tm_people(ctx2);   // PEOPLE_KIT_204: sitting men in black robes and kippot (until 2.0.3: pegs with a ball for a head)
       // n points evenly spaced by length on the half-oval (a, b), from t0 to t1 (radians; 0 = north end, PI = south end; PI / 2 = the west point)
       const ovalPts = (a, b, n, t0, t1) => {
@@ -3783,7 +3787,7 @@
         sh.lineTo(-(EA - 0.4), 0);
         sh.absellipse(0, 0, EA - 0.4, EB - 0.4, Math.PI, 0, true, 0);
         sh.lineTo(EA + 0.45, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: 0.45, bevelEnabled: false, curveSegments: 48 });
+        const geo = new ExtrudeGeometry(sh, { depth: 0.64, bevelEnabled: false, curveSegments: 64 });   // GAZIT_NORTH_503: a seat for a man of full size
         geo.rotateX(-Math.PI / 2);
         geo.rotateY(Math.PI / 2);   // GAZIT_MEIRI_195: the bulge to the west (it was to the north)
         const bench = new Mesh(geo, M2.cedar);
@@ -3793,26 +3797,26 @@
       }
       // PEOPLE_KIT_204: the seventy-one, each one's face to the row's inner side; the Nasi in the middle (a little larger); the beards
       // white by him, grey further and black-brown at the row's two ends ("יושבין לפניו כפי שניהם וכפי מעלתם", the Rambam, Sanhedrin 1:3)
-      PPG.crowd(g, PPG.facing(ovalPts(EA, EB, 71, 0, Math.PI), [CX, CZ], false), { y: FY + 0.45, s: 0.62, pose: "bench", seat: 0.45, kind: "judge", tone: PPG.age(71), big: 35, shadow: true, fwd: 0.22 });
+      PPG.crowd(g, PPG.facing(ovalPts(EA, EB, 71, 0, Math.PI), [CX, CZ], false), { y: FY + 0.64, s: 1, pose: "bench", seat: 0.64, kind: "judge", tone: PPG.age(71), big: 35, shadow: true, fwd: 0.3 });
       const fi = 71;
       const stRound = new Group(), stStraight = new Group();
       stStraight.visible = false;
       g.add(stRound); g.add(stStraight);
       // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 01:42)
-      PPG.crowd(stRound, [[7.0, 3.9], [5.95, 3.05], [4.9, 2.2]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: 0.58, pose: "ground", kind: "student", shadow: true });
-      PPG.crowd(stStraight, [1.7, 3.0, 4.3].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ - 6.6 + i * 0.6, -Math.PI / 2])), { y: FY, s: 0.58, pose: "ground", kind: "student", shadow: true });
+      PPG.crowd(stRound, [[14, 3.6], [12, 2.65], [10, 1.7]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: 1, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: full size; the inner row 1.7 from the chord - the elder of the lots (55-payis.js) sits on the chord's middle before it
+      PPG.crowd(stStraight, [1.3, 2.5, 3.7].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ - 11 + i * 1.0, -Math.PI / 2])), { y: FY, s: 1, pose: "ground", kind: "student", shadow: true });
       ctx2.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; return this.mode; } };
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
-      PPG.crowd(g, [-2.4, 2.4].map((sx) => [CX - 0.7, CZ + sx, -Math.PI / 2]), { y: FY, s: 0.62, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
+      PPG.crowd(g, [-10, 10].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: 1, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_NORTH_503: before the rows' two ends (on the chord - the students fill the middle)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
       lbl("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8);
       lbl("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1);
-      lbl("סופרי הדיינין", CX - 0.7, 19.6, CZ, 1);
+      lbl("סופרי הדיינין", CX + 0.5, 19.6, CZ + 10, 1);
       lbl("שלוש שורות של תלמידי חכמים", CX - 3.3, 18.4, CZ + 3.4, 1);
       lbl("חצי החול — במערב", 80.5, 17.4, HZS - 3.4, 1.2);      // GAZIT_MEIRI_195 (one label "גבול קודש | חול" on the old east-west line before)
       lbl("חצי הקודש — במזרח", 86.3, 17.4, HZS - 3.4, 1.2);
       lbl("פתח לקודש", (KD0 + KD1) / 2, 25, HZS + 0.1, 1.5);
-      lbl("פתח לחול", HX0 - 0.2, 25, -75.5, 1.5);
-      lbl("מקום הפייס", 86.3, 19, CZ, 1.2);
+      lbl("פתח לחול", HX0 - 0.2, 25, NZ + 1.5, 1.5);
+      lbl("מקום הפייס", 86.3, 19, -67, 1.2);   // GAZIT_NORTH_503: the payis ring stays (55-payis.js GZ)
       ctx2.shared.sanhedrin = { seats: fi };
     }
     // ===== 1.9.5 (THREE_CHAMBERS_195): THE TWO CHAMBERS BEHIND THE HALL - west of it, x 61.8..67, INSIDE the court (z -65..-54), under
@@ -3906,31 +3910,40 @@
     // chambers' exact places, their size, walls, doors and the figures - model choices (the cards say so).
     {
       const PPL = tm_people(ctx2);   // PEOPLE_KIT_204: the same figures as the Great Sanhedrin's
-      const R = 7.5, WT = 1, WH2 = 7, HX = R + 0.45 + 0.6, ZB = -(R + 0.45 + 0.6), ZF = 2.65;   // the room inside: x -HX..HX, z ZB..ZF (the half circle's centre at 0, its open side to +z, the door there)
+      // LESSER_BIG_503 (יוני, 13.12.2026: ״להגדיל את דמויות הסנהדרין והתלמידים לגודל נורמלי, נרחיב את הלשכה״ - ״תעשה כך גם בסנהדראות הקטנות״): הדמויות בגודל
+      // רגיל (הדיינים 0.7 והתלמידים 0.6 עד עכשיו), וכל מידות הלשכה גדלו פי LK. הלשכה שעל פתח העזרה גדלה מזרחה ודרומה (גבה נשאר צמוד ללשכת הפינה, וכותלה
+      // המערבי במקומו); של רש״י - מזרחה; של פשט המשנה - מערבה. גודל הלשכות - בחירת מודל (לא נמצא מקור)
+      const LK = 1 / 0.7;
+      const WT = 1;
+      let R, WH2, HX, ZB, ZF, CK;   // LESSER_BIG_503: set per chamber (dims(k)) - k: the figures' and the room's scale (1 - the full size)
+      const dims = (k) => { CK = k; R = 7.5 * k; WH2 = 7 + 1.5 * (k - 1) / (LK - 1); HX = R + 0.45 + 0.6; ZB = -(R + 0.45 + 0.6); ZF = 2.65 * k; };
+      dims(LK);   // the room inside: x -HX..HX, z ZB..ZF (the half circle's centre at 0, its open side to +z, the door there)
       const arcPts = (r, n, a0, a1) => Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / n; return [r * Math.cos(a), -r * Math.sin(a)]; });
       const rounds = [], straights = [];
       const lesserChamber = (cx, y, cz, name) => {
         const lg2 = new Group();
+        (ctx2.shared.lesserGroups || (ctx2.shared.lesserGroups = [])).push(lg2);   // LESSER_BIG_503: for the demonstrations' crowds (57-hakhel.js) - where it is drawn
         lg2.position.set(cx, y, cz);
         g.add(lg2);
         // the judges' bench - half a ring - and the twenty-three on it
         const sh = new Shape();
-        sh.absarc(0, 0, R + 0.42, 0, Math.PI, false); sh.lineTo(-(R - 0.42), 0); sh.absarc(0, 0, R - 0.42, Math.PI, 0, true); sh.lineTo(R + 0.42, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: 0.45, bevelEnabled: false, curveSegments: 32 });
+        const BH = 0.45 * CK / 0.7, BW = 0.42 + 0.13 * (CK - 1) / (LK - 1);   // the bench's height and half-breadth for the figures' scale
+        sh.absarc(0, 0, R + BW, 0, Math.PI, false); sh.lineTo(-(R - BW), 0); sh.absarc(0, 0, R - BW, Math.PI, 0, true); sh.lineTo(R + BW, 0);
+        const geo = new ExtrudeGeometry(sh, { depth: BH, bevelEnabled: false, curveSegments: 40 });   // LESSER_BIG_503: a seat for a man of full size
         geo.rotateX(-Math.PI / 2);   // the shape's y is the model's -z (the arc to the back wall); the bench rises 0.45 from the floor
         const bench = new Mesh(geo, M2.cedar);
         bench.position.set(0, 0, 0);
         bench.castShadow = bench.receiveShadow = true;
         lg2.add(bench);
-        PPL.crowd(lg2, PPL.facing(arcPts(R, 23, 0, Math.PI), [0, 0], false), { y: 0.45, s: 0.7, pose: "bench", seat: 0.45, kind: "judge", tone: PPL.age(23), big: 11, shadow: true, fwd: 0.2 });
+        PPL.crowd(lg2, PPL.facing(arcPts(R, 23, 0, Math.PI), [0, 0], false), { y: BH, s: 0.7 * CK, pose: "bench", seat: BH, kind: "judge", tone: PPL.age(23), big: 11, shadow: true, fwd: 0.28 });
         // the two scribes, standing before them, one at the right and one at the left (Sanhedrin 4:3)
-        PPL.crowd(lg2, [[-2.2, 1.3, Math.PI], [2.2, 1.3, Math.PI]], { y: 0, s: 0.7, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
+        PPL.crowd(lg2, [[-2.2 * CK, 1.3 * CK, Math.PI], [2.2 * CK, 1.3 * CK, Math.PI]], { y: 0, s: 0.7 * CK, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
         // the three rows of students (4:4): round, on the ground (Rashi 37a) / straight (the Yad Ramah)
         const stR = new Group(), stS = new Group();
         stS.visible = false;
         lg2.add(stR); lg2.add(stS);
-        PPL.crowd(stR, [6.15, 4.95, 3.75].flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: 0, s: 0.6, pose: "ground", kind: "student", shadow: true });
-        PPL.crowd(stS, [1.3, 2.5, 3.7].flatMap((dz) => Array.from({ length: 23 }, (_, i) => [-5.5 + i * 0.5, -dz, Math.PI])), { y: 0, s: 0.6, pose: "ground", kind: "student", shadow: true });
+        PPL.crowd(stR, [6.15, 4.95, 3.75].map((r) => r * CK).flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: 0, s: CK > 1 ? 1 : 0.6, pose: "ground", kind: "student", shadow: true });
+        PPL.crowd(stS, [1.3, 2.5, 3.7].map((d) => d * CK).flatMap((dz) => Array.from({ length: 23 }, (_, i) => [(-5.5 + i * 0.5) * CK, -dz, Math.PI])), { y: 0, s: CK > 1 ? 1 : 0.6, pose: "ground", kind: "student", shadow: true });
         rounds.push(stR); straights.push(stS);
         // the chamber: three whole walls, the front one with its door (3 wide, 5 high), and the roof
         const xo = HX + WT, w = 2 * xo, zc = (ZB + ZF) / 2, d = ZF - ZB;
@@ -3949,7 +3962,10 @@
       // before Nikanor's gate ("על פתח העזרה"): on the women's court's floor, north-east of the fifteen steps, its door to the south
       // LESSER_WALL_503 (הערות יוני 12.2026, ב2 2: ״סנהדרי קטנה נתקעת בקיר״): הכותל הצפוני של לשכה זו נכנס אמה ומחצה בכותל שמאחוריה (פניו ב־z -26.3) -
       // הוזזה דרומה עד שגבה צמוד לו; ושל ״פתח הר הבית״ לרש״י - הסורג (x 248.5, ופנייתו מזרחה ב־z -14 עד x 256) עבר בתוכה: הוזזה מזרחה, מחוץ לסורג
-      lesserChamber(117 + HX + WT, LV.EZN, -26.2 - (ZB - WT), "סנהדרי קטנה — על פתח העזרה (סנהדרין יא, ב)");
+      // LESSER_BIG_503: full size too (the user: "ב") - west of it the fifteen steps' half discs (steps15Round: the lowest 22 in radius round x 98.5 -
+      // at the chamber's front, z -8.65, it reaches x 118.7), east the golden lamp of the rejoicing, moved eleven amot inward for it (57-add208.js SPOT
+      // "mid": x 152, z -20; its ladders' feet and young priests 6.5 round it): x 119.2..144.7 (117..136 until now)
+      lesserChamber(119.2 + HX + WT, LV.EZN, -26.2 - (ZB - WT), "סנהדרי קטנה — על פתח העזרה (סנהדרין יא, ב)");
       // "על פתח הר הבית": Rashi's - by the women's court's east gate, outside the soreg, north of the way in; the plain reading's - inside the Shushan gate
       const lA = lesserChamber(257.5 + HX + WT, 0, zO, "סנהדרי קטנה — על פתח הר הבית (סנהדרין יא, ב; רש״י)");
       const lAL = ctx2.labels[ctx2.labels.length - 1];
