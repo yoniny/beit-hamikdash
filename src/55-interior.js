@@ -1496,6 +1496,9 @@
         const apply = (e) => {
           const keyOn = !ctx.shared.potot || ctx.shared.potot.current === "rashi";
           if (heiKey && heiKey.userData.turn) heiKey.userData.turn.rotation.z = keyOn ? (Math.PI / 2) * ease((e - 1.0) / 0.8) : 0;
+          // KEY_OUT_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 6: כשהדלת הצפונית נפתחה פנימה, המפתח הבולט מן המנעול נכנס לגופו של הכהן): אחרי
+          // הסיבוב הוא נוטל את המפתח מן המנעול (0.15 שנייה לפני שידו עוברת אל הדלת), והמפתח שב למקומו בסוף ההדגמה
+          if (heiKey) heiKey.visible = keyOn && e < 1.95;
           pose((e - 2.2) / 4.8);
           try { priestAt(e, keyOn && !!heiKey); } catch (_) {}   // DOORS_PRIEST_302 (after pose(): the leaves where they are now)
           const stage = e < 2.0 && keyOn ? 0 : e < 9.5 ? 1 : -1;
@@ -1557,7 +1560,7 @@
           stop() {
             SFX.stop();   // SFX_STOP_205
             this.pausedAt = null; this.__fly = false;
-            clearTimeout(this.__wide); clearTimeout(this.__mid); this.t0 = -1; pose(1); if (heiKey && heiKey.userData.turn) heiKey.userData.turn.rotation.z = 0; if (PR.w) PR.w.g.visible = false; capG.forEach((c) => (c.visible = false)); }
+            clearTimeout(this.__wide); clearTimeout(this.__mid); this.t0 = -1; pose(1); if (heiKey && heiKey.userData.turn) heiKey.userData.turn.rotation.z = 0; if (heiKey) heiKey.visible = !ctx.shared.potot || ctx.shared.potot.current === "rashi"; if (PR.w) PR.w.g.visible = false; capG.forEach((c) => (c.visible = false)); }
         };
         (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "int-doors-demo", running: () => D.t0 >= 0, stop: () => D.stop(),
           pause: () => D.pause(), resume: () => D.resume(), paused: () => D.pausedAt !== null, restart: () => { D.stop(); D.demo(true); } });   // 1.3.4: any switch stops it
