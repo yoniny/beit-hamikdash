@@ -1152,7 +1152,7 @@
         PP.crowd(lev, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "shiloachLevite" });
         {
           const wood = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), str = new MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.4 });
-          const L = new Group(); L.position.set(0.05, 1.25, 0.38); L.rotation.x = -0.25; lev.add(L);
+          const L = new Group(); L.position.set(0.0, 1.95, 0.72); L.rotation.x = -0.35; L.scale.setScalar(1.8); lev.add(L);   /* LEVI_LYRE_503 (יוני, 13.12.2026, על בית ראשון: ״אין לו כינור וגם אינו נראה כלוי״ - כאן כמותו): הכינור לפני החזה, גדול פי 1.8; עד עכשיו בגובה המותניים, בתוך הגלימה */
           const arm = (sx) => { const c = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(sx * 0.12, 0, 0), new Vector3(sx * 0.2, 0.25, 0), new Vector3(sx * 0.16, 0.5, 0)]), 8, 0.02, 5, false), wood); L.add(c); };
           arm(-1); arm(1);
           const bar = new Mesh(new CylinderGeometry(0.018, 0.018, 0.4, 6).rotateZ(Math.PI / 2), wood); bar.position.y = 0.5; L.add(bar);

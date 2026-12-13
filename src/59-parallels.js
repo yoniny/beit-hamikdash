@@ -1173,7 +1173,7 @@
           PP.crowd(lev, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "shiloachLevite1" });
           {
             const wood = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), str = new MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.4 });
-            const LY = new Group(); LY.position.set(0.05, 1.25, 0.38); LY.rotation.x = -0.25; lev.add(LY);
+            const LY = new Group(); LY.position.set(0.0, 1.95, 0.72); LY.rotation.x = -0.35; LY.scale.setScalar(1.8); lev.add(LY);   /* LEVI_LYRE_503 (יוני, 13.12.2026: ״אין לו כינור וגם אינו נראה כלוי״): הכינור היה בגובה המותניים ובתוך הגלימה - נסתר; עכשיו לפני החזה, גדול פי 1.8 */
             const armL = (sx) => { const c = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(sx * 0.12, 0, 0), new Vector3(sx * 0.2, 0.25, 0), new Vector3(sx * 0.16, 0.5, 0)]), 8, 0.02, 5, false), wood); LY.add(c); };
             armL(-1); armL(1);
             const bar = new Mesh(new CylinderGeometry(0.018, 0.018, 0.4, 6).rotateZ(Math.PI / 2), wood); bar.position.y = 0.5; LY.add(bar);
@@ -1485,6 +1485,10 @@
           S2 = clamp(S2, 0, Math.max(0, L - 1.6 - F.rank));
           const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), yaw = qq[2];
           let x = qq[0] + Math.cos(yaw) * F.side, z = qq[1] - Math.sin(yaw) * F.side;
+          // LIB_RAIL_503 (יוני, הערה 51 ו־13.12.2026: ״עוברות במעקה״): על הכבש שלפני השער המערבי של הר הבית (רחבו 14, ציר z 0, x -233.5..-149.5)
+          // השורות החיצוניות, בפנייה שבסופו, יצאו אל המעקה (z ±7) - נשארות בתוכו, 1.2 מן המעקה
+          if (x < -149 && x > -236) z = clamp(z, -5.8, 5.8);
+          else if (x <= -137 && x >= -149) z = clamp(z, -3.4, 3.4);   // LIB_GATE_503: ובשער עצמו - בין כנפיו הפתוחות (z ±5), גם בפנייה שלפניו
           let ry = t >= w.t[1] && w.endYaw != null && w === wp ? w.endYaw : yaw, near = w.stairs ? lerp(w.stairs[0], w.stairs[1], u) + 1 : w.terrain ? 60 : 4;
           if (atK > 0) {
             const row = i % 8, k = Math.floor(i / 8), ph = (-45 + 50 * (k + 0.5 * (row % 2)) / 13.5) * Math.PI / 180, r = 5.5 + row * 1.1;   // six rows, before the cliff, clear of the pool and of the eye across it
@@ -1598,6 +1602,7 @@
       ];
       const tefOn = (on) => { const TO = ctx.shared.tefOff || (ctx.shared.tefOff = new Set()); if (on) TO.add("shiloach1"); else TO.delete("shiloach1"); };
       const finish = () => {
+        wideGate(false);   // LIB_GATE_503
         SHL.run = false;
         if (SHL.D) { SHL.D.DG.visible = false; if (SHL.D.duch) SHL.D.duch.visible = false; }
         if (SHL.night) { NIGHT.end(); SHL.night = false; }
@@ -1611,6 +1616,18 @@
         if (sv && sv.fade != null && ctx.shared.fadeState) ctx.shared.fadeState.on = sv.fade;
         if (SHL.camLow != null) ctx.shared.camLow = SHL.camLow; else delete ctx.shared.camLow;
         SHL.saved = null;
+      };
+      const LSLOW = 1.9;   // LIB_SLOW_503
+      // LIB_GATE_503 (יוני, הערה 51: ״עוברים בתוך מעקות ודלתות״): כנפי השער המערבי של הר הבית ״פתוחים״ רק מעט (20.mount.js: ajar 0.2 ו־0.38 -
+      // ״כאילו נדחפו זה עתה״), והשיירה עברה דרכם, בדרך החוצה ובחזרה. בזמן ההדגמה הם פתוחים לגמרי, ואחריה חוזרים כשהיו
+      const WG = { saved: null };
+      const wideGate = (on) => {
+        if (on) {
+          if (WG.saved) return;
+          WG.saved = [];
+          const v = new Vector3();
+          ctx.root.traverse((o) => { if (!o.userData || !o.userData.tmLeaf || !o.userData.walkDoor) return; o.getWorldPosition(v); if (v.x < -140 && v.x > -156 && Math.abs(v.z) < 8) { WG.saved.push([o, o.rotation.y]); o.rotation.y = (o.rotation.y < 0 ? -1 : 1) * 1.45; } });
+        } else if (WG.saved) { for (const [o, r] of WG.saved) o.rotation.y = r; WG.saved = null; }
       };
       const start = () => {
         const T00 = performance.now();
@@ -1630,8 +1647,11 @@
         try { const t0 = performance.now(); buildRoute(D2); SHL.routeMs = performance.now() - t0; } catch (e) { console.warn("[parallels] shiloach route", e && e.message); }   // ROUTE_CROWD
         D2.DG.visible = true;
         SHL.run = true;
+        wideGate(true);   // LIB_GATE_503
         apply(0);
-        Wk.run(keys(), caps, finish);
+        // LIB_SLOW_503 (הערות יוני, 51: ״ההדגמה כולה מורצת מדי ולא נעימה לעין״; 13.12.2026, ״2. ב״ - הליכה רצופה, רק לאט יותר): כל זמני
+        // ההדגמה - המבט, הכתוביות, הדמויות והמים - פי LSLOW (עד עכשיו 84.6 שניות כתובות, כשתי דקות; עכשיו כארבע)
+        Wk.run(keys().map((k) => [k[0] * LSLOW].concat(k.slice(1))), caps.map((c) => [c[0] * LSLOW].concat(c.slice(1))), finish);
         SHL.startMs = performance.now() - T00;
         return true;
       };
@@ -1639,7 +1659,7 @@
       let sndT = -1;
       ctx.animated.push(() => {
         if (!SHL.run) { sndT = -1; return; }
-        const Wk = ctx.shared.walk, t = Wk && fnc(Wk.now) ? Math.max(0, Wk.now()) : 0;
+        const Wk = ctx.shared.walk, t = Wk && fnc(Wk.now) ? Math.max(0, Wk.now()) / LSLOW : 0;   // LIB_SLOW_503
         try { apply(t); } catch (e) { console.warn("[parallels] shiloach", e && e.message); }
         try {
           if (sndT >= 0 && t > sndT && fnc(ctx.shared.sfx)) {
