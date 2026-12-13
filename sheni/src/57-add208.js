@@ -3886,7 +3886,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const hideT = opt.red ? hairTex("#8e3a1e", "#5e2210", "#b0522c", 7) : hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = opt.red ? hairTex("#6e2c18", "#461a0e", "#8a4224", 11) : hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
         hideT.repeat.set(3, 5); legT.repeat.set(2, 3);
         const hide = new MeshStandardMaterial({ color: 0xffffff, map: hideT, bumpMap: hideT, bumpScale: 0.6, roughness: 0.82 }), dark = new MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.9 });
-        const legHide = new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });
+        const legHide = opt.red ? hide : new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });   // COW_REAL_503: the heifer's legs in her hide's colour
         const gold = opt.plain ? new MeshStandardMaterial({ color: 0xd8ccb2, roughness: 0.5 }) : new MeshStandardMaterial({ color: 0xd8b04a, metalness: 0.9, roughness: 0.25 }), olive = new MeshStandardMaterial({ color: 0x5f7a3a, roughness: 0.7 });
         const add = (par, geo, m, at) => { const o = new Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
         const H = (v) => v.clone().sub(OXG.NECK);   // a point of the head's group (its pivot the neck's root)
@@ -3957,9 +3957,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         add(TL, taper([V3k(0, 0, 0), V3k(0, -0.12, -0.18), V3k(0, -0.62, -0.22), V3k(0, -1.22, -0.18)], 0.045, 0.025, 12), hide);
         add(TL, new SphereGeometry(1, 10, 8).scale(0.07, 0.16, 0.07), dark, V3k(0, -1.3, -0.18));
         // the legs: the upper bone, the knee, the lower to the fetlock, the hoof (stands on the floor)
+        // COW_REAL_503 (יוני: ״שפר רגליים״): ולפרה (red) - הרגל כולה בצבע העור (בהדגמת הפרה נראתה כשני חלקים בשני צבעים, כבובת עץ); ראש
+        // הרגל רחב מלפנים לאחור ונכנס עמוק בגוף, והיא מצרה בהדרגה עד הברך (כשריר), ולא נתלית מן הגוף כנקניק
         const legs = OXLEG.map(([x, hy, z, a, b, , , ru]) => {
           // (the upper bone thick with its muscle, narrowing to the knee; the knee as broad as the bones on both sides of it - no ball)
-          const up = add(P, blob(V3k(0, 0.38, 0), V3k(0, -a - 0.04, 0), ru * 1.12, 0.098, ru * 0.78, 0.09, V3k(0, 0, 1), 0.5, 18, 14, 2.6), hide);   // COW_REAL_503: its top deeper in the body, fuller - not a hanging sausage
+          const up = add(P, blob(V3k(0, 0.5, 0), V3k(0, -a - 0.04, 0), ru * 1.4, 0.098, ru * 0.82, 0.09, V3k(0, 0, 1), 0.55, 18, 14, 1.25), hide);   // COW_REAL_503: its top deep in the body and broad front to back, narrowing evenly to the knee
           const kn = add(P, new SphereGeometry(1, 14, 10).scale(0.084, 0.088, 0.092), legHide);   // COW_REAL_503: a smaller knee, inside the bones' ends (it showed as a ring)
           const lo = add(P, blob(V3k(0, 0.1, 0), V3k(0, -b - 0.02, 0), 0.096, 0.07, 0.086, 0.066, V3k(0, 0, 1), 0.6, 14, 10), legHide);   // OX_LOOK_488: darker below the knee
           // COW_REAL_503: the hoof cloven - two halves with a narrow gap between them, and the fetlock's tuft of hair over them (until now one round cup)
