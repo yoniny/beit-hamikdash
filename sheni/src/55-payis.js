@@ -432,7 +432,8 @@
     // ---------- the places
     const GZ = { x: 86.25, z: -67, r: 2.4, y: FYG };   // NORTH_CHAMBERS_N2: the holy half is 5.5 wide now (10 until now): the ring, r 2.4 (3.9 until now)                       // the ring in the Gazit's east half ("פייס במזרחה")
     const refreshFYG = () => { FYG = FYG0 + (ctx2.shared.israelLift ? ctx2.shared.israelLift() : 0); GZ.y = FYG; ELDER.position.y = FYG; };
-    const MK = { x: -18, z: -61.6, r: 3.0, y: LV.KOH };   // FLOOR_211: clear of the hearth, whose southern half now stands on the one floor (z -62.6, r 3.3 until 2.0.1)                 // the ring in Beit HaMoked's holy half (the Tiferet Yisrael)
+    const MK = { x: -18, z: -61.6, r: 2.7, y: LV.KOH };   // HEARTH_RING_503 (יוני, 13.12.2026: ״יש כהן בתוך המדורה״): r 2.7 - הצפוניים שבעיגול עמדו על שפת המדורה (-64.6; שפתה ב־-64.75), עכשיו חצי אמה ממנה; והדרומיים חצי אמה מן הכותל
+      // FLOOR_211: clear of the hearth, whose southern half now stands on the one floor (z -62.6, r 3.3 until 2.0.1)                 // the ring in Beit HaMoked's holy half (the Tiferet Yisrael)
     const ringAt = (R, i, n) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [R.x + R.r * Math.cos(a), R.y, R.z + R.r * Math.sin(a)]; };
     const ROLES = ["שוחט", "זורק", "מדשן מזבח הפנימי", "מדשן את המנורה", "הראש והרגל", "שתי הידים", "העקץ והרגל", "החזה והגרה", "שתי הדפנות", "הקרבים", "הסלת", "החבתין", "היין"];
     // ---------- the script: built for the reading, in seconds. Parts: cams [t, eye, look, move?] (t = the second the camera ARRIVES; it
@@ -582,8 +583,8 @@
       // into the house, round the hearth, up to its holy half
       // (FLOOR_211: the house is one floor, at the court's level - five steps inside each gate come up to it from the landing)
       // PAYIS_STAIRS_212: from the landing (13.5) through the gate and up the five steps inside it (MOKED_NORTH_503: z -86.5..-84, עד הרצפה שבגובה 16 - הפנים הצפוניים עשר אמות צפונה יותר)
-      const inMem = tyt ? (adj ? [[-12.3, Y, -73.3], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, S6, -88.5], [-18.9, S6, -87.6], [-18.9, Y, -77.4], [-18.9, Y, -67.4], [-22.4, Y, -67]]) : adj ? [[-7.5, Y, -73.3], [-7.6, Y, -69.2], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, YM, -88.5], [-18.9, YM, -86.6], [-19.4, Y, -84.0], [-22.6, Y, -80.6], [-22.6, Y, -68.2], [-22.4, Y, -67]];   // MOKED_NORTH_503
-      const inTor = tyt ? (adj ? [[-11.8, Y, -72.0], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, S6, -88.75], [-17.2, S6, -87.6], [-17.2, Y, -77.4], [-16.6, Y, -67.4], [-13.9, Y, -67]]) : adj ? [[-7.0, Y, -71.6], [-7.2, Y, -68.6], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, YM, -88.75], [-17.2, YM, -86.6], [-16.6, Y, -84.0], [-13.9, Y, -80.6], [-13.9, Y, -68.2], [-13.9, Y, -67]];
+      const inMem = tyt ? (adj ? [[-12.3, Y, -73.3], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, S6, -88.5], [-18.9, S6, -87.6], [-18.9, Y, -77.4], [-22.6, Y, -75.2], [-22.6, Y, -68.2], [-22.4, Y, -67]])   /* HEARTH_RING_503: סביב המדורה ממערב, ולא דרכה */ : adj ? [[-7.5, Y, -73.3], [-7.6, Y, -69.2], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, YM, -88.5], [-18.9, YM, -86.6], [-19.4, Y, -84.0], [-22.6, Y, -80.6], [-22.6, Y, -68.2], [-22.4, Y, -67]];   // MOKED_NORTH_503
+      const inTor = tyt ? (adj ? [[-11.8, Y, -72.0], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, S6, -88.75], [-17.2, S6, -87.6], [-17.2, Y, -77.4], [-13.9, Y, -75.2], [-13.9, Y, -68.2], [-13.9, Y, -67]])   /* HEARTH_RING_503: ממזרח */ : adj ? [[-7.0, Y, -71.6], [-7.2, Y, -68.6], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, YM, -88.75], [-17.2, YM, -86.6], [-16.6, Y, -84.0], [-13.9, Y, -80.6], [-13.9, Y, -68.2], [-13.9, Y, -67]];
       // PAYIS_JUMP_501 (its check: the last leg, to the ring, took a fifth of the time - 12 amot a second): the time by the legs' lengths
       const walkIn = (o, pts, end, t0, d) => {
         const all = pts.concat([end]), L = [0];

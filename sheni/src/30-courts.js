@@ -3004,7 +3004,9 @@
           H2.box(rM, 1.9, 0.8, 1.4, M2.stoneSmooth, at(1.9), FL, zc);                                       // the stone to go up by from the floor
         }
         for (const [sx2, sz2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {   // the corner chambers' roofs: three terraces against the long wall
-          const [cx, cz] = chC(sx2, sz2), par = (sx2 > 0 && sz2 < 0) ? rRne : rR, wz = Z + sz2 * (D / 2 - 1);
+          // MOKED_NORTH_503 (יוני, 13.12.2026: ״חסר מילוי הלשכות (כנראה נתקע בקירות ההפרדה)״): הטרסות שעל גג הלשכות הצפוניות - אל הכותל
+          // הצפוני החדש (ZN + 1); עד עכשיו נשארו בקו הישן (z -76.5), באמצע הלשכה המוגדלת, וכיסו את החותמות ואת אבני המזבח שבה
+          const [cx, cz] = chC(sx2, sz2), par = (sx2 > 0 && sz2 < 0) ? rRne : rR, wz = sz2 > 0 ? Z + D / 2 - 1 : ZN + 1;
           for (let k = 0; k < 3; k++) H2.box(par, 2 * RMX, 1, 2.4 - 0.8 * k, M2.stoneSmooth, cx, FL + CHH + 0.3 + k, wz - sz2 * (2.4 - 0.8 * k) / 2);
         }
         ctx2.shared.rovdinGeo = { FL, wxW: X - (W / 2 - 1), wxE: X + (W / 2 - 1), d0: 4.5, ds: 0.6, n: 5, z0: Z - 2.4, z1: Z + 2.4, NY0, NDEP, zc };   // SLEEPERS_N3: for the morning service's sleepers and the walkers' floor (55-tamid.js)
