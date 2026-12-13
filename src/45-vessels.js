@@ -1703,7 +1703,8 @@
         st.tau += dt * (st.homing ? 3 : 1 / ((ctx.shared && ctx.shared.demoSlow) || 1.5));   // 1.3.4 (the user: "כל ההדגמות יותר איטיות"); homing stays quick
         if (jmp && st.running) st.tau = Math.max(0, st.tau + jmp / 1000 / ((ctx.shared && ctx.shared.demoSlow) || 1.5));
         if (st.tau >= TL.total) {
-          if (st.homing) { st.tau = 0; st.homing = false; } else st.tau -= TL.total;
+          // MECHONA_ONCE_503 (הערות יוני 12.2026, 19: ״לאחר נסיעת המכונות פעם אחת מלאה, נעצרות אוטומטית ללא המשך נוסף״): בסוף הסיבוב — עוצרת במקומה (עד כאן — סיבוב אחר סיבוב)
+          st.tau = 0; st.homing = false; st.running = false;
         }
         poseAt(st.tau, np);
         const dx = np.x - pose.x, dz = np.z - pose.z;
