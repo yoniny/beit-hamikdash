@@ -1369,7 +1369,7 @@
     // the jet passes through his left arm or the kutonet - measured over all sides and distances in both readings (2.0 out, 45 degrees:
     // its axis 0.059 / 0.051 from him). He faces north-east (YW82), south-east of the base, west of the pit and north of the ramp's
     // tables. Until now he faced north, the base at his left, his hands 0.9 east of the tap's mouth (4.05 up). Model choice
-    const YW82 = 3 * Math.PI / 4, JET_DX = 2.0;
+    const YW82 = 3 * Math.PI / 4, JET_DX = 2.45;   // WHEEL_CLEAR_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 2: בכפיפה גבו ואגנו נגעו בגלגל הקדמי, 0.63 מן הבסיס): עוד 0.45 מן המכונה
     const kidWater = { made: false, drip: [], film: [] };
     const handW = (w, A2, out) => { const KG = ark_kitArms(); return A2.wr ? A2.wr.localToWorld(out.set(0, -0.064 * ark_kit().FS, 0)) : A2.el.localToWorld(out.set(0, -(KG.P.fo + 0.064 * ark_kit().FS), 0.01)); };
     const kidInit = (w) => {   // where he stands: his hands (fully bowed) under the stream - found once (G15: also for the place his walk ends at, kidSpot below)
