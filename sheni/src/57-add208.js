@@ -5037,9 +5037,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
     // מרחקו מן העיר, צורתו וגודלו - בחירת מודל
     await tm_yield();
     {
-      const DG = new Group(); DG.name = "beitHadeshen"; ctx2.root.add(DG); DG.userData.noPickTree = true;
+      const DG = new Group(); DG.name = "beitHadeshen"; ctx2.root.add(DG);   // DESHEN_WALK_503: בלי noPickTree - כל חלק הוא רצפה להולך (walkFloor), ולא עובר דרכו
       const ashM = new MeshStandardMaterial({ color: 0xa9a49a, roughness: 1 }), ashD = new MeshStandardMaterial({ color: 0x77726a, roughness: 1 }), stoneM2 = new MeshStandardMaterial({ color: 0x8e8270, roughness: 0.95 }), charM = new MeshStandardMaterial({ color: 0x231a14, roughness: 0.9 });
-      const mkD = (geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; o.userData.noPick = true; DG.add(o); return o; };
+      const mkD = (geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; o.userData.noPick = true; o.userData.walkFloor = true; DG.add(o); return o; };
       // (in the group's own frame: the ground under it is y 0 - the group is set on the ground where it stands)
       const heap = new SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2); heap.scale(7, 2.2, 5.5);
       mkD(heap, ashM, -6, -0.15, 0);                                            // the heap of ash poured ("שפך הדשן")
@@ -5065,6 +5065,267 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       };
       let lastTry = 0;
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (placedFor === DS.mode || typeof SH.floorY !== "function") return; const now = performance.now(); if (now - lastTry < 700) return; lastTry = now; place(); });
+    }
+    // SHUK_503 (יוני, 13.12.2026: ״מה עם שווקים וכד' שמוסיפים ענין לירושלים?״; ההכרעות: 38 א - בבית שני בלבד; 39 א - בכיוון המזרח, כנחמיה
+    // ג, לב והמלבי״ם, ״לא חייב להיות צמוד לחומה המזרחית אלא זה הכיוון״; 40 - הכל; 41 א - שכבה במתג, כבויה; 42 - גברים בלבד): שווקי
+    // ירושלים. המקורות (בספרייה): נחמיה ג, לב ״ובין עלית הפנה לשער הצאן החזיקו הצרפים והרכלים״; נחמיה ג, ח ״חנניה בן־הרקחים״; מלבי״ם
+    // נחמיה ג, א ״שער הצאן היה באמצע מזרח״; עירובין קא. ״מעשה בשוק של פטמים שהיה בירושלים, ושהיו נועלין ומניחין את המפתח בחלון שעל
+    // גבי הפתח. רבי יוסי אומר: שוק של צמרים הוה״ (רש״י: ״פטמין - קצבים״, ״נועלין - פתח חנותן ... והמנעול למעלה מעשרה״); שקלים ז, ב
+    // ״מעות שנמצאו לפני סוחרי בהמה״ (ברטנורא: ״שלא בשוק הבהמות״, ״ששוקי ירושלים עשויים להתכבד בכל יום״); שקלים ח, א ״חוץ משל שוק
+    // העליון״ (ברטנורא: ״לפי שכובסין נכרים היו מצויין שם״; ״ואית דאמרי, לפי ששוק העליון לא היתה דריסת הרגל מצויה שם״).
+    // במזרח הר הבית יורדת הקרקע מיד אל נחל קדרון, ומחוץ לחומה המזרחית אין עיר; לכן השווקים מצפון לפינה המזרחית־צפונית של הר הבית,
+    // בקרקע המישורית שם, ושוק הבהמות בקצה המזרחי - בחירת מודל. סדר השווקים, צורת החנויות, הסחורה, הדמויות ומספרן - בחירת מודל.
+    // השכבה נבנית רק בפעם הראשונה שהיא מוצגת (אין לה מחיר בטעינה), והיא כבויה עד שבוחרים בה.
+    {
+      const SK = new Group(); SK.name = "shukYerushalayim"; SK.visible = false; SK.userData.noWarp = true; ctx2.root.add(SK);   // (outside the Mount: the courts' WARP is not theirs - 58-warp.js)
+      ctx2.layers = ctx2.layers || {}; ctx2.layers.shukYerushalayim = SK;
+      const SKO = SH.shukOpt = { ptm: "butchers", elyon: "wash", built: false, set(k, v) { this[k] = v; apply(); return v; }, spots: {} };
+      const LBLS = [
+        ["all", "שווקי ירושלים", 250, -232, 4.2, 12],
+        ["rok", "הרקחים", 185, -244, 2.4, 9],
+        ["tzor", "הצורפים", 227, -220, 2.4, 9],
+        ["roch", "הרוכלים", 269, -244, 2.4, 9],
+        ["ptm", "שוק של פטמים (קצבים) — לרבי יוסי: שוק של צמרים", 311, -220, 2.2, 9],
+        ["bhm", "שוק הבהמות — סוחרי בהמה", 350, -255, 2.4, 8],
+        ["elyon", "השוק העליון", 135, -234, 2.4, 11]
+      ].map(([k, text, x, z, size, dy]) => { const L = { text, x, y: -27 + dy, z, size, layer: "shukYerushalayim", k, dy }; ctx2.labels.push(L); return L; });
+      let parts = null;
+      const apply = () => {
+        if (!parts) return;
+        parts.butch.visible = SKO.ptm !== "wool"; parts.wool.visible = SKO.ptm === "wool";
+        parts.wash.visible = SKO.elyon !== "quiet";
+        if (ctx2.requestRender) ctx2.requestRender();
+      };
+      const build = () => {
+        SKO.built = true;
+        const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o || {}));
+        const mStone = (M2 && M2.stone) || std(0xc2b08e), mStoneD = (M2 && M2.stoneLight) || std(0xa8977a), mWood = (M2 && M2.cedar) || std(0x7a5a3a), mWoodD = std(0x4e3826), mRoof = (M2 && M2.cedar) || std(0x9c8a6c), mDark = std(0x231c17, { roughness: 1 });   // SHUK_REAL_503: the model's own hewn stone and cedar (their textures by world amot)
+        const mClay = std(0x9b5a3a), mBronze = std(0x8c6a32, { metalness: 0.7, roughness: 0.4 }), mGold = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
+        const mMeat = std(0x8a2d25, { roughness: 0.7 }), mFat = std(0xd9c3a3), mWool = std(0xe9e3d2, { roughness: 1 }), mWoolG = std(0x9d968a, { roughness: 1 });
+        const mWater = std(0x5f7f8a, { roughness: 0.2, metalness: 0.1 }), mCloth = [0x7a3b2e, 0x3f5a6e, 0x8a7a3e, 0x5c4a6a, 0xe0d6c0].map((c) => std(c, { side: DoubleSide }));
+        const mSpice = [0xb5462a, 0xd9a520, 0x6b4a2a, 0x5f7a3a].map((c) => std(c));
+        const mGlow = new MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff6a10, emissiveIntensity: 1.2 });
+        // every height from the shown ground (the terrain's own mesh), read before anything of the market stands
+        const gAt = (x, z) => { const y = groundAt(x, z, 40, NaN); return isFinite(y) ? y : -28; };
+        const solid = {}, goods = {};
+        const addTo = (bag, m, q) => { (bag.get(m) || bag.set(m, []).get(m)).push(q); };
+        const S = new Map(), Gd = new Map(), Bu = new Map(), Wo = new Map(), Wa = new Map();
+        const box = (bag, m, x0, x1, y0, y1, z0, z1) => { const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0), q = new BoxGeometry(w, h, d); if (H2 && typeof H2.uvWorldBox === "function") H2.uvWorldBox(q, w, h, d); addTo(bag, m, q.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); };
+        const cyl = (bag, m, r0, r1, h, x, y, z, seg, rx, rz) => { const q = new CylinderGeometry(r0, r1, h, seg || 12); if (rx) q.rotateX(rx); if (rz) q.rotateZ(rz); addTo(bag, m, q.translate(x, y, z)); };
+        const sph = (bag, m, sx, sy, sz, x, y, z) => addTo(bag, m, new SphereGeometry(1, 12, 8).scale(sx, sy, sz).translate(x, y, z));
+        // SHUK_REAL_503: a jar as a jar (a lathe: a narrow foot, a full belly, a neck and a lip) and a woven basket (a lathe, its wall
+        // striped by a woven texture); their measures in amot
+        const JAR = [[0, 0], [0.09, 0], [0.12, 0.05], [0.22, 0.22], [0.25, 0.36], [0.22, 0.5], [0.11, 0.62], [0.08, 0.7], [0.1, 0.74], [0.085, 0.76]].map(([r, y]) => new Vector2(r, y));
+        const jar = (bag, m, k, x, y, z) => addTo(bag, m, new LatheGeometry(JAR, 14).scale(k, k, k).translate(x, y, z));
+        const wv = document.createElement("canvas"); wv.width = 64; wv.height = 64; { const g2 = wv.getContext("2d"); g2.fillStyle = "#8a6a3e"; g2.fillRect(0, 0, 64, 64); for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) { g2.fillStyle = (r + k) % 2 ? "#a7834e" : "#6e5230"; g2.fillRect(k * 8 + 1, r * 8 + 1, 6, 6); } }
+        const wvT = new CanvasTexture(wv); wvT.wrapS = wvT.wrapT = 1000; wvT.repeat.set(6, 2);
+        const mBasket = new MeshStandardMaterial({ map: wvT, roughness: 0.95, side: DoubleSide });
+        const BASK = [[0.32, 0], [0.4, 0.04], [0.5, 0.3], [0.52, 0.34], [0.49, 0.34], [0.46, 0.06], [0, 0.06]].map(([r, y]) => new Vector2(r, y));
+        const basket = (bag, k, x, y, z) => addTo(bag, mBasket, new LatheGeometry(BASK, 18).scale(k, k, k).translate(x, y, z));
+        const MEAT = [[0, 0], [0.07, -0.02], [0.1, -0.12], [0.2, -0.35], [0.27, -0.62], [0.25, -0.85], [0.15, -1.02], [0, -1.06]].map(([r, y]) => new Vector2(r, y));
+        const mMeat2 = std(0x9b3a2c, { roughness: 0.6 });
+        const SACK = [[0, 0], [0.46, 0.02], [0.55, 0.3], [0.52, 0.9], [0.3, 1.2], [0.14, 1.32], [0.2, 1.42], [0.1, 1.48], [0, 1.48]].map(([r, y]) => new Vector2(r, y));
+        const sk = document.createElement("canvas"); sk.width = sk.height = 64; { const g2 = sk.getContext("2d"); g2.fillStyle = "#b9a47c"; g2.fillRect(0, 0, 64, 64); g2.strokeStyle = "rgba(90,70,40,0.35)"; for (let k = 0; k < 64; k += 3) { g2.beginPath(); g2.moveTo(k, 0); g2.lineTo(k, 64); g2.stroke(); g2.beginPath(); g2.moveTo(0, k); g2.lineTo(64, k); g2.stroke(); } }
+        const skT = new CanvasTexture(sk); skT.wrapS = skT.wrapT = 1000; skT.repeat.set(4, 3);
+        const mSack = new MeshStandardMaterial({ map: skT, roughness: 1 });
+        const flush = (bag, par, pick) => { for (const [m, qs] of bag) { const o = new Mesh(mergeGeometries(qs), m); o.castShadow = true; o.receiveShadow = true; if (!pick) o.userData.noPick = true; par.add(o); } };
+        // ---- the paving: a stone floor that follows the ground (every vertex 0.2 over it), its edge a low kerb
+        // (two pieces: the street with its two rows of shops, and the animals' market at its east end - added last: the heights below are
+        // read from the ground, not from it)
+        {
+          const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d");
+          c2.fillStyle = "#a89a7c"; c2.fillRect(0, 0, 256, 256);
+          for (let r = 0; r < 8; r++) for (let k = 0; k < 7; k++) { const off = (r % 2) * 21; const v = 168 + ((r * 7 + k * 13) % 5) * 8; c2.fillStyle = `rgb(${v},${v - 12},${v - 38})`; c2.fillRect(k * 43 + off - 21 + 2, r * 32 + 2, 39, 28); }
+          const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = 1000;
+          const pM = new MeshStandardMaterial({ map: tx, roughness: 0.95 });
+          SKO.pave = [];
+          const pave = (X0, X1, Z0, Z1) => {
+            const NX = Math.ceil((X1 - X0) / 4), NZ = Math.ceil((Z1 - Z0) / 4);
+            const pg = new PlaneGeometry(X1 - X0, Z1 - Z0, NX, NZ).rotateX(-Math.PI / 2), P = pg.attributes.position, uv = pg.attributes.uv;
+            for (let i = 0; i < P.count; i++) { const x = P.getX(i) + (X0 + X1) / 2, z = P.getZ(i) + (Z0 + Z1) / 2; P.setXYZ(i, x, gAt(x, z) + 0.2, z); uv.setXY(i, x / 8, z / 8); }
+            pg.computeVertexNormals();
+            const o = new Mesh(pg, pM); o.name = "shukPaving"; o.receiveShadow = true; SKO.pave.push(o);
+          };
+          pave(112, 366, -253, -211); pave(330, 366, -296, -253);
+        }
+        // ---- the shops: two rows along the street (x 164..332, the street z -239..-225), four markets of four shops a side
+        const W = 10.5, D = 9, HT = 6, T = 0.5;
+        const shop = (x0, zf, f, kind, i, j) => {   // f +1: the north row (its front at zf, the shop to -z, facing +z); -1: the south row
+          const x1 = x0 + W, zb = zf - f * D, zi = (a) => zf - f * a;   // zi(a): a amot in from the front
+          const gy = Math.max(gAt(x0, zf), gAt(x1, zf), gAt(x0, zb), gAt(x1, zb)), fl = gy + 0.35, base = Math.min(gAt(x0, zf), gAt(x1, zf), gAt(x0, zb), gAt(x1, zb)) - 1.2;
+          box(S, mStoneD, x0 + 0.1, x1 - 0.1, base, fl, Math.min(zf, zb), Math.max(zf, zb));                                  // the floor
+          box(S, mStone, x0, x1, base, fl + HT, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));                             // the back wall
+          for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, base, fl + HT, Math.min(zf, zb), Math.max(zf, zb));         // the side walls
+          const ov = kind === "ptm" ? 1.6 : 0.4, ry = ((i * 7 + j * 3) % 3) * 0.3;   // (each shop's roof a little higher or lower than its neighbour's)
+          for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, fl + HT, fl + HT + ry, Math.min(zf, zb), Math.max(zf, zb));
+          box(S, mStone, x0, x1, fl + HT, fl + HT + ry, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));
+          box(S, mRoof, x0 + 0.04, x1 - 0.04, fl + HT + ry, fl + HT + ry + 0.4, Math.min(zb, zf + f * ov), Math.max(zb, zf + f * ov));    // the roof (over the door of a shut shop - a shade)
+          for (let k = 0; k < 5; k++) { const bx = x0 + 1 + k * (W - 2) / 4; box(S, mWoodD, bx - 0.14, bx + 0.14, fl + HT + ry - 0.32, fl + HT + ry, Math.min(zb, zf + f * 0.3), Math.max(zb, zf + f * 0.3)); }   // the beams' ends under it
+          const cx = (x0 + x1) / 2;
+          if (kind === "ptm") {
+            // the shop's front: a wall with a door; over the door a small window, ״המפתח בחלון שעל גבי הפתח״ - some shut, with the key in it
+            const dx0 = cx - 1.2, dx1 = cx + 1.2, DH = 4.4, wz0 = Math.min(zf, zf - f * T), wz1 = Math.max(zf, zf - f * T);
+            box(S, mStone, x0 + T, dx0, base, fl + HT, wz0, wz1); box(S, mStone, dx1, x1 - T, base, fl + HT, wz0, wz1);
+            box(S, mStone, dx0, dx1, fl + DH, fl + 4.9, wz0, wz1);                                       // the lintel
+            box(S, mStone, dx0, cx - 0.45, fl + 4.9, fl + 5.6, wz0, wz1); box(S, mStone, cx + 0.45, dx1, fl + 4.9, fl + 5.6, wz0, wz1);   // round the window
+            box(S, mStone, dx0, dx1, fl + 5.6, fl + HT, wz0, wz1);
+            box(S, mWoodD, cx - 0.45, cx + 0.45, fl + 4.9, fl + 5.6, Math.min(zf - f * 0.42, zf - f * 0.5), Math.max(zf - f * 0.42, zf - f * 0.5));   // the window's back (a niche in the wall)
+            box(S, mStoneD, cx - 0.6, cx + 0.6, fl + 4.8, fl + 4.9, Math.min(zf - f * 0.42, zf + f * 0.22), Math.max(zf - f * 0.42, zf + f * 0.22));   // its sill, a little out of the wall
+            box(S, mWoodD, dx0 - 0.08, dx1 + 0.08, fl + DH, fl + DH + 0.12, Math.min(zf, zf + f * 0.1), Math.max(zf, zf + f * 0.1));
+            const shut = (i + j) % 3 === 1;
+            const leaf = new Mesh(new BoxGeometry(2.4, DH - 0.05, 0.14).translate(1.2, (DH - 0.05) / 2, 0), mWood); leaf.castShadow = true;
+            leaf.position.set(dx0, fl, zf - f * 0.3); leaf.rotation.y = shut ? 0 : f * 1.75; SKP.add(leaf);
+            if (shut) {   // the key, lying in the window over the door
+              const kg = new Group(); kg.position.set(cx, fl + 4.9, zf - f * 0.12); kg.rotation.y = 0.25; SKP.add(kg);
+              const mKey = std(0xb38b42, { metalness: 0.75, roughness: 0.35, emissive: 0x2a1a06 });
+              const rg = new Mesh(new TorusGeometry(0.15, 0.04, 8, 18), mKey); rg.rotation.x = Math.PI / 2; rg.position.set(-0.33, 0.04, 0); kg.add(rg);
+              const sh2 = new Mesh(new CylinderGeometry(0.035, 0.035, 0.5, 8).rotateZ(Math.PI / 2), mKey); sh2.position.set(0.07, 0.04, 0); kg.add(sh2);
+              const bt = new Mesh(new BoxGeometry(0.1, 0.07, 0.2), mKey); bt.position.set(0.28, 0.04, 0.08); kg.add(bt);
+              for (const o of kg.children) { o.userData.noPick = true; o.castShadow = true; }
+              SKO.spots.key = SKO.spots.key || [cx, fl + 4.95, zf - f * 0.2, f];
+            }
+            // the goods, two ways (the dispute): the butchers' meat on hooks under a beam, and their block - or the wool sellers' bales
+            box(Bu, mWoodD, x0 + 1, x1 - 1, fl + 4.0, fl + 4.25, zi(3.2), zi(3.5));
+            // SHUK_REAL_503: a quarter hung by its shank - narrow at the hook, full below, a bone's end at the top - not a ball
+            for (let k = 0; k < 4; k++) {
+              const hx = x0 + 2.2 + k * 2.0, kk = 0.85 + (k % 3) * 0.12;
+              cyl(Bu, mBronze, 0.02, 0.02, 0.45, hx, fl + 3.78, zi(3.35), 5);
+              addTo(Bu, k % 2 ? mMeat : mMeat2, new LatheGeometry(MEAT, 12).scale(kk, kk, kk * 0.75).translate(hx, fl + 3.55, zi(3.35)));
+              cyl(Bu, mFat, 0.045, 0.05, 0.16, hx, fl + 3.58, zi(3.35), 8);
+            }
+            cyl(Bu, mWood, 0.55, 0.6, 1.1, x0 + 2.2, fl + 0.55, zi(6.5), 14);
+            // SHUK_REAL_503: the wool in sacks of coarse cloth tied at the neck, fleeces heaped on them
+            for (let k = 0; k < 4; k++) { const bx = x0 + 2.05 + k * 2.1, bz = (zi(7.6) + zi(5.8)) / 2, kk = 1 + (k % 2) * 0.15; addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(kk, kk, kk).translate(bx, fl, bz)); sph(Wo, k % 2 ? mWoolG : mWool, 0.42, 0.16, 0.36, bx + 0.1, fl + 1.42 * kk, bz); }
+            for (let k = 0; k < 3; k++) sph(Wo, mWool, 0.9, 0.5, 0.8, x0 + 2.5 + k * 2.8, fl + 0.4, zi(3.6));
+            return;
+          }
+          // an open front: a counter, a way in at its side; over it a cloth awning, its colour by the shop
+          { const a = 0.32, L = 2.4, aw = new BoxGeometry(W - 0.8, 0.05, L).rotateX(f * a); addTo(Gd, mCloth[(i * 3 + j) % 5], aw.translate((x0 + x1) / 2, fl + HT - 0.45 - Math.sin(a) * L / 2, zf + f * (0.3 + Math.cos(a) * L / 2))); }
+          const cz0 = Math.min(zf, zf - f * 1.0), cz1 = Math.max(zf, zf - f * 1.0);
+          box(S, mStoneD, x0 + T, x1 - T - 2.6, base, fl + 1.6, cz0, cz1);   // (1.6: the walker's knee-high ray meets it - he does not step into it)
+          const top = fl + 1.6, czm = zf - f * 0.5;
+          if (kind === "rok") {
+            for (let k = 0; k < 3; k++) jar(Gd, mClay, 0.85 + (k % 2) * 0.2, x0 + 1.4 + k * 0.9, top, czm);
+            cyl(Gd, mStoneD, 0.32, 0.26, 0.3, x0 + 4.6, top + 0.15, czm, 14); cyl(Gd, mWoodD, 0.05, 0.06, 0.55, x0 + 4.65, top + 0.45, czm, 6, 0, 0.4);
+            for (let k = 0; k < 4; k++) { const bx = x0 + 1.4 + k * 1.6, bz = zf + f * 1.0, by = gAt(bx, bz) + 0.2; basket(Gd, 1.0, bx, by, bz); addTo(Gd, mSpice[k], new ConeGeometry(0.46, 0.38, 14).translate(bx, by + 0.5, bz)); }
+            for (const sy of [2.2, 3.4]) { box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + sy, fl + sy + 0.1, zi(D - 1.1), zi(D - 0.5)); for (let k = 0; k < 7; k++) jar(Gd, k % 3 ? mClay : mStoneD, 0.55, x0 + 1.3 + k * 1.25, fl + sy + 0.1, zi(D - 0.8)); }
+          } else if (kind === "tzor") {
+            cyl(Gd, mClay, 0.6, 0.7, 1.2, x1 - 1.6, fl + 0.6, zi(D - 1.5), 14); cyl(Gd, mGlow, 0.5, 0.5, 0.06, x1 - 1.6, fl + 1.22, zi(D - 1.5), 14);
+            cyl(Gd, mWoodD, 0.32, 0.36, 0.8, cx, fl + 0.4, zi(5), 12); box(Gd, mDark, cx - 0.35, cx + 0.35, fl + 0.8, fl + 1.1, zi(5.18), zi(4.82));
+            for (let k = 0; k < 6; k++) { const q = new TorusGeometry(0.1, 0.03, 6, 14).rotateX(Math.PI / 2); addTo(Gd, mGold, q.translate(x0 + 1.2 + k * 0.85, top + 0.04, czm)); }
+            for (let k = 0; k < 4; k++) cyl(Gd, mGold, 0.08, 0.1, 0.24, x0 + 1.5 + k * 1.4, top + 0.12, czm + f * 0.2, 10);
+          } else {   // the peddlers: baskets, bolts of cloth, bundles
+            for (let k = 0; k < 3; k++) basket(Gd, 0.7, x0 + 1.4 + k * 1.3, top, czm);
+            for (let k = 0; k < 4; k++) addTo(Gd, mCloth[(k + i) % 5], new CylinderGeometry(0.22, 0.22, 1.6, 10).rotateZ(Math.PI / 2).translate(cx + 0.2, fl + 2.3 + k * 0.48, zi(D - 0.9)));
+            box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + 2.0, fl + 2.06, zi(D - 1.2), zi(D - 0.5));
+            for (let k = 0; k < 2; k++) { const bx = x1 - 1.6 - k * 1.2, bz = zf + f * 0.9; sph(Gd, mCloth[(k + 2 + i) % 5], 0.5, 0.42, 0.45, bx, gAt(bx, bz) + 0.62, bz); }
+          }
+          SKO.spots.merchants.push([cx - 1.2, zf - f * 2.0, f > 0 ? 0 : Math.PI, fl]);   // the merchant, behind the counter, his face to the street
+        };
+        const SKP = new Group(); SKP.name = "shukShops"; SK.add(SKP);
+        SKO.spots.merchants = [];
+        const KINDS = ["rok", "tzor", "roch", "ptm"];
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x0 = 164 + j * 42 + i * W; shop(x0, -239, 1, KINDS[j], i, j); shop(x0, -225, -1, KINDS[j], i + 1, j); }
+        // ---- the upper market: a terrace three amot over the street, at its west end, with steps down to it
+        const UX0 = 114, UX1 = 156, UZ0 = -262, UZ1 = -204;
+        const ug = Math.max(gAt(UX0, UZ0), gAt(UX1, UZ0), gAt(UX0, UZ1), gAt(UX1, UZ1)), UY = ug + 3.2;
+        box(S, mStoneD, UX0, UX1, ug - 1.5, UY, UZ0, UZ1);
+        for (let k = 0; k < 6; k++) { const sx = UX1 + k * 1.0; box(S, mStoneD, sx, sx + 1.0, ug - 1.5, UY - (k + 1) * (UY - gAt(UX1 + 6, -232) - 0.2) / 6.5, -239, -225); }
+        for (let i = 0; i < 3; i++) {   // three shops each side, their fronts to the terrace's middle
+          for (const [zf, f] of [[-249, 1], [-217, -1]]) {
+            const x0 = UX0 + 1 + i * 13.2, x1 = x0 + 12.6, zb = zf - f * 12;
+            box(S, mStone, x0, x1, UY, UY + 5.5, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));
+            for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, UY, UY + 5.5, Math.min(zf, zb), Math.max(zf, zb));
+            box(S, mRoof, x0 - 0.1, x1 + 0.1, UY + 5.5, UY + 5.95, Math.min(zb, zf + f * 1.4), Math.max(zb, zf + f * 1.4));
+          }
+        }
+        // the launderers (the Bartenura's first explanation): stone troughs with water, and garments hung on lines to dry
+        for (let k = 0; k < 3; k++) {   // (hollow: a floor, four sides, and the water in it)
+          const tx0 = UX0 + 6 + k * 12, z0 = -234.5, z1 = -231.5;
+          box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.25, z0, z1);
+          box(Wa, mStone, tx0, tx0 + 4, UY, UY + 1.0, z0, z0 + 0.25); box(Wa, mStone, tx0, tx0 + 4, UY, UY + 1.0, z1 - 0.25, z1);
+          box(Wa, mStone, tx0, tx0 + 0.25, UY, UY + 1.0, z0, z1); box(Wa, mStone, tx0 + 3.75, tx0 + 4, UY, UY + 1.0, z0, z1);
+          box(Wa, mWater, tx0 + 0.25, tx0 + 3.75, UY + 0.8, UY + 0.84, z0 + 0.25, z1 - 0.25);
+        }
+        for (let k = 0; k < 4; k++) { const lx = UX0 + 4 + k * 10; for (const lz of [-241, -223]) cyl(Wa, mWoodD, 0.08, 0.1, 3.6, lx, UY + 1.8, lz, 6); }
+        for (const lz of [-241, -223]) { cyl(Wa, mWoodD, 0.025, 0.025, 30, UX0 + 19, UY + 3.4, lz, 4, 0, Math.PI / 2); for (let k = 0; k < 6; k++) addTo(Wa, mCloth[(k + (lz > -232 ? 2 : 0)) % 5], new PlaneGeometry(2.2, 1.6).translate(UX0 + 6.5 + k * 4.6, UY + 2.6, lz)); }
+        // ---- the animals' market, at the east end: three pens of posts and rails (a way in from the street), sheep and cattle
+        const pen = (x0, x1, z0, z1, gapAt) => {
+          const post = (x, z) => cyl(S, mWoodD, 0.12, 0.14, 1.9, x, gAt(x, z) + 0.75, z, 6);
+          const rail = (xa, za, xb, zb2) => { for (const h of [0.6, 1.3]) { const len = Math.hypot(xb - xa, zb2 - za), mx = (xa + xb) / 2, mz = (za + zb2) / 2; addTo(S, mWood, new BoxGeometry(len, 0.12, 0.1).rotateY(-Math.atan2(zb2 - za, xb - xa)).translate(mx, gAt(mx, mz) + h, mz)); } };
+          const side = (xa, za, xb, zb2, gap) => {
+            const n = Math.max(1, Math.round(Math.hypot(xb - xa, zb2 - za) / 2.5));
+            for (let k = 0; k <= n; k++) post(xa + (xb - xa) * k / n, za + (zb2 - za) * k / n);
+            for (let k = 0; k < n; k++) { if (gap && k === Math.floor(n / 2)) continue; rail(xa + (xb - xa) * k / n, za + (zb2 - za) * k / n, xa + (xb - xa) * (k + 1) / n, za + (zb2 - za) * (k + 1) / n); }
+          };
+          side(x0, z0, x1, z0, gapAt === "n"); side(x1, z0, x1, z1, gapAt === "e"); side(x1, z1, x0, z1, gapAt === "s"); side(x0, z1, x0, z0, gapAt === "w");
+        };
+        pen(336, 362, -292, -266, "w"); pen(336, 348, -258, -244, "s"); pen(352, 362, -258, -244, "s");
+        box(S, mStone, 340, 348, gAt(344, -283) - 0.6, gAt(344, -283) + 0.8, -284.5, -283);   // a trough
+        box(S, mWater, 340.2, 347.8, gAt(344, -283) + 0.7, gAt(344, -283) + 0.74, -284.3, -283.2);
+        flush(S, SK, true); flush(Gd, SK, false);
+        const Bg = new Group(); Bg.name = "shukButchers"; SK.add(Bg); flush(Bu, Bg, false);
+        const Wg = new Group(); Wg.name = "shukWool"; SK.add(Wg); flush(Wo, Wg, false);
+        const Ag = new Group(); Ag.name = "shukLaunderers"; SK.add(Ag); flush(Wa, Ag, false);
+        parts = { butch: Bg, wool: Wg, wash: Ag };
+        // the sheep (the lambs' kit, grown): standing, grazing and lying, in the two western pens
+        try {
+          const LK = ctx2.H.lambKit(), rnd = (() => { let q = 5031213; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; })();
+          const spots = [];
+          const fill = (x0, x1, z0, z1, n) => { let tries = 0; while (n > 0 && tries++ < 400) { const x = x0 + 2.2 + rnd() * (x1 - x0 - 4.4), z = z0 + 2.2 + rnd() * (z1 - z0 - 4.4); if (spots.some((p) => Math.hypot(p[0] - x, p[1] - z) < 2.2)) continue; spots.push([x, z, rnd() * Math.PI * 2, ["stand", "graze", "lie"][Math.floor(rnd() * 3)]]); n--; } };
+          fill(336, 362, -292, -266, 16); fill(336, 348, -258, -244, 6);
+          const M4 = new Matrix4(), Q = new Quaternion(), V = new Vector3(), Sc = new Vector3(1.6, 1.6, 1.6), YA = new Vector3(0, 1, 0);
+          for (const ps of ["stand", "graze", "lie"]) {
+            const my = spots.filter((p) => p[3] === ps); if (!my.length) continue;
+            const im = new InstancedMesh(LK.pose(ps), LK.mat, my.length); im.castShadow = true; im.userData.noPick = true; im.name = "shukSheep";
+            my.forEach((p, k) => { Q.setFromAxisAngle(YA, p[2]); M4.compose(V.set(p[0], gAt(p[0], p[1]) + 0.2, p[1]), Q, Sc); im.setMatrixAt(k, M4); });
+            im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); SK.add(im);
+          }
+        } catch (e) { console.warn("[shuk] sheep", e && e.message); }
+        // the cattle (the bikkurim ox's build), three in the eastern pen
+        try {
+          if (typeof SH.oxBuild === "function") [[357, -255.5, 0.1], [357.5, -250.5, Math.PI - 0.2], [356.5, -246.5, 0.25]].forEach(([x, z, yaw], k) => {
+            const o = SH.oxBuild({ parent: SK, name: "shukOx" + k, plain: true });
+            o.G.visible = true; o.G.position.set(x, gAt(x, z) + 0.2, z); o.G.rotation.y = yaw + Math.PI / 2;
+            if (typeof SH.oxLegs === "function") SH.oxLegs(o, [0, 0, 0, 0], [0, 0, 0, 0]);
+            try { o.G.updateMatrixWorld(true); const bb = new Box3().setFromObject(o.G); o.G.position.y += gAt(x, z) + 0.2 - bb.min.y; } catch (_) {}   // (the hooves on the paving, not in it)
+          });
+        } catch (e) { console.warn("[shuk] cattle", e && e.message); }
+        // ---- the people (men only - the user's rule): a merchant in each open shop, buyers in the street and at the pens
+        try {
+          // (each colour of robe a crowd of its own - the kit gives a crowd one robe; the figures' heights each its own: the 4th number)
+          const PP = tm_people(ctx2), RB = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x5c4250, 0x7a6a50, 0x2f3a46, 0x6b3f2e];
+          const mer = SKO.spots.merchants;
+          const byC = new Map(); mer.forEach((m, i) => { const k = i % 5; (byC.get(k) || byC.set(k, []).get(k)).push([m[0], m[1], m[2], m[3]]); });
+          let n = 0;
+          for (const [k, pts] of byC) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukMerchant" });
+          n = 5;
+          const buyers = [], at = (x, z, yaw) => buyers.push([x, z, yaw]);
+          for (let j = 0; j < 3; j++) { const x = 170 + j * 42; at(x + 3, -236.4, Math.PI); at(x + 15, -236.6, Math.PI); at(x + 25, -227.8, 0); at(x + 34, -228.0, 0); at(x + 9, -232, Math.PI / 2); }
+          at(302, -234.5, Math.PI); at(318, -229, 0.4);
+          at(333, -262, Math.PI / 2); at(333.5, -268, Math.PI / 2); at(345, -241.5, Math.PI); at(350, -240.8, Math.PI); at(358, -241, Math.PI + 0.3);
+          const gB = new Map(); buyers.forEach((b, i) => { const k = 3 + (i % 5); (gB.get(k) || gB.set(k, []).get(k)).push([b[0], b[1], b[2], gAt(b[0], b[1]) + 0.2]); });
+          for (const [k, pts] of gB) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukBuyer" });
+          PP.crowd(Ag, [[UX0 + 8, -230, Math.PI], [UX0 + 20.5, -230.2, Math.PI]], { y: UY, s: 1.4, pose: "stand", kind: "worker", robe: 0x8a8070, tone: () => 1, name: "shukLaunderer" });
+        } catch (e) { console.warn("[shuk] people", e && e.message); }
+        // the labels: on the ground of each market
+        for (const L of LBLS) { const gx = L.k === "elyon" ? UY : gAt(L.x, L.z); L.y = gx + L.dy; }
+        try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) { const L = sp.userData && sp.userData.label; if (L && LBLS.includes(L)) sp.position.set(L.x, L.y, L.z); } } catch (_) {}
+        SKO.spots.upperY = UY; SKO.spots.groundY = gAt(250, -232);
+        for (const o of SKO.pave) SK.add(o);
+        apply();
+      };
+      SKO.build = () => { if (!SKO.built) { try { build(); } catch (e) { console.warn("[shuk] build", e && e.message); } } };
+      if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (SK.visible && !SKO.built) SKO.build(); });
+      // the switch (a model button) near the Mount's north-east corner
+      SH.modelButtons = SH.modelButtons || [];
+      SH.modelButtons.push({
+        id: "shuk-yerushalayim", label: "הצג את שווקי ירושלים", labelOn: "הסתר את שווקי ירושלים", maxDist: 700,
+        title: "שווקי ירושלים מצפון־מזרח להר הבית: הרקחים, הצורפים, הרוכלים, שוק של פטמים (או של צמרים), שוק הבהמות והשוק העליון. מקומם וצורתם - בחירת מודל.",
+        anchor: () => [250, (SKO.spots.groundY || -27.8) + 14, -232],
+        get: () => SK.visible,
+        set: (on) => { if (ctx2.ui && typeof ctx2.ui.setLayer === "function") ctx2.ui.setLayer("shukYerushalayim", !!on); else SK.visible = !!on; if (on) SKO.build(); if (ctx2.requestRender) ctx2.requestRender(); }
+      });
     }
     // ORDER_B2 (fix-b2, 22.11.2026 - the user's decisions 16 and 24: "בסדר היום" in the Second Temple's cards): a place -> the stage of the
     // morning service done in it (55-tamid.js, its stages' ids); the card's link starts the presentation "סדר עבודת הבוקר" at that stage

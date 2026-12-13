@@ -192,7 +192,7 @@
     root.updateMatrixWorld(true);
     // ---- what comes later: sorted before the frame that would draw it
     const Q = new Set();
-    const inScope = (p) => { for (let q = p; q; q = q.parent) { if (UNITS.has(q)) return false; if (q === root) return true; } return false; };
+    const inScope = (p) => { for (let q = p; q; q = q.parent) { if (UNITS.has(q) || (q.userData && q.userData.noWarp)) return false; if (q === root) return true; } return false; };   // SHUK_WARP_503: noWarp on a group covers what is added to it later (שווקי ירושלים, מחוץ להר הבית: the move of the courts is not theirs)
     const add0 = Object3D.prototype.add;
     Object3D.prototype.add = function (...a) {
       const r = add0.apply(this, a);

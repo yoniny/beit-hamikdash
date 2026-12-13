@@ -62,6 +62,21 @@
             if (ft) ft.position.set(sd * 0.12 * FS, fy, LAPD - 0.02);
             FKN.reachL(K, sd, sd * 0.15 * FS, kneeY + 0.06, LAPD - 0.12);   // the hand on the knee
           }
+          // NITZ_HEM_503 (סריקת ההדגמות, 13.12.2026: ״כפות הרגליים 1.09 אמות מתחת לרצפה״): הכתונת של הכהן העומד, כשהגוף הורד אל הספסל, ירדה
+          // בשוליה 0.44 אמה אל תוך הרצפה. עכשיו - כל חלק שיורד מתחת לרצפה מוגבל מעט מעליה (בתוך הספסל, שם הוא מוסתר)
+          try {
+            K.G.updateWorldMatrix(true, true);
+            const vW = new Vector3(), inv = new Matrix4();
+            K.G.traverse((m) => {
+              if (!m.isMesh || !m.geometry || !m.geometry.attributes.position) return;
+              const P0 = m.geometry.attributes.position; let low = false;
+              for (let j = 0; j < P0.count; j++) { vW.fromBufferAttribute(P0, j).applyMatrix4(m.matrixWorld); if (vW.y < FLR - 0.01) { low = true; break; } }
+              if (!low) return;
+              const gq = m.geometry.clone(), P = gq.attributes.position; inv.copy(m.matrixWorld).invert();
+              for (let j = 0; j < P.count; j++) { vW.fromBufferAttribute(P, j).applyMatrix4(m.matrixWorld); if (vW.y < FLR + 0.03) { vW.y = FLR + 0.03; vW.applyMatrix4(inv); P.setXYZ(j, vW.x, vW.y, vW.z); } }
+              P.needsUpdate = true; gq.computeBoundingBox(); gq.computeBoundingSphere(); m.geometry = gq;
+            });
+          } catch (_) {}
         });
         // NITZ_MODE_503: הישנים - על הרצפה, בבגדי עצמם (שמיכה על הגוף, כמו זקני בית אב בבית המוקד), וכנגד ראשו של כל אחד בגדי כהונתו מקופלים:
         // הכתונת, האבנט כרוך עליה, והמגבעת. מקומם בעלייה, צבעי הבגדים וצורת הקיפול - בחירת מודל
