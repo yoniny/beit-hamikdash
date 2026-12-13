@@ -1101,7 +1101,12 @@
       // and the right hind leg hidden as each is cut off and given
       const hung = (() => {
         const H = new Group(); H.visible = false; group.add(H);
-        const cut = new Plane(new Vector3(0, -1, 0), 1e4), LKt = ctx2.H.lambKit(), meatM = std(0x9c3a32, { roughness: 0.55 });
+        const cut = new Plane(new Vector3(0, -1, 0), 1e4), LKt = ctx2.H.lambKit(), meatM = (() => {   // MEAT_ALL_503 (יוני: ״אולי טפל בכל הבשר שיש במודל?״): the flayed lamb's flesh - the grain of the muscle and the white of the fat, not one smooth red (it looked plastic)
+          const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"); c.fillStyle = "#8e2c25"; c.fillRect(0, 0, 128, 128); let q = 53; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+          for (let k = 0; k < 90; k++) { c.strokeStyle = "#b44a3e"; c.globalAlpha = 0.25 + rn() * 0.3; c.lineWidth = 0.6 + rn() * 1.4; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); for (let x = 0; x <= 132; x += 12) c.lineTo(x, y0 + (rn() - 0.5) * 6); c.stroke(); }
+          for (let k = 0; k < 34; k++) { c.fillStyle = "#efe0c6"; c.globalAlpha = 0.35 + rn() * 0.45; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 1 + rn() * 6, 0.6 + rn() * 2, rn() * 3, 0, Math.PI * 2); c.fill(); }
+          c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(3, 3);
+          return std(0xffffff, { roughness: 0.42, map: t, bumpMap: t, bumpScale: 0.6 }); })();
         const mk = (mat, sc) => {
           const b = LKt.build(), g = b.g; g.rotation.x = Math.PI / 2;
           b.legs[2].rotation.x = b.legs[3].rotation.x = Math.PI / 2;
@@ -1416,8 +1421,9 @@
           for (let k = 0; k < 90; k++) { c.strokeStyle = fib; c.globalAlpha = 0.25 + rn() * 0.3; c.lineWidth = 0.6 + rn() * 1.4; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); for (let x = 0; x <= 132; x += 12) c.lineTo(x, y0 + Math.sin(x * 0.05 + k) * 3 + (rn() - 0.5) * 2); c.stroke(); }
           for (let k = 0; k < 26; k++) { c.fillStyle = fat; c.globalAlpha = 0.35 + rn() * 0.45; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 1 + rn() * 5, 0.6 + rn() * 1.6, rn() * 3, 0, Math.PI * 2); c.fill(); }
           c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(2, 2); return t; };
-        const mMeat = std(0xffffff, { roughness: 0.48, map: meatTex("#9c3a32", "#c2584c", "#f2e2cc") }), mMeat2 = std(0xffffff, { roughness: 0.45, map: meatTex("#b2483e", "#d0705e", "#f4e6d2") });
-        const mFat = std(0xffffff, { roughness: 0.5, map: meatTex("#efe2c8", "#e2cfae", "#fff8ea") }), mBone = std(0xece4d2, { roughness: 0.42 }), mHoof = std(0x2e2620, { roughness: 0.6 }), mHorn = std(0xb39a74, { roughness: 0.7 }), mEyeL = std(0x1c1210, { roughness: 0.25 });
+        const tM1 = meatTex("#9c3a32", "#c2584c", "#f2e2cc"), tM2 = meatTex("#b2483e", "#d0705e", "#f4e6d2"), tF = meatTex("#efe2c8", "#e2cfae", "#fff8ea");   // MEAT_ALL_503: and their relief (bump) from the same grain
+        const mMeat = std(0xffffff, { roughness: 0.42, map: tM1, bumpMap: tM1, bumpScale: 0.6 }), mMeat2 = std(0xffffff, { roughness: 0.4, map: tM2, bumpMap: tM2, bumpScale: 0.6 });
+        const mFat = std(0xffffff, { roughness: 0.45, map: tF, bumpMap: tF, bumpScale: 0.5 }), mBone = std(0xece4d2, { roughness: 0.42 }), mHoof = std(0x2e2620, { roughness: 0.6 }), mHorn = std(0xb39a74, { roughness: 0.7 }), mEyeL = std(0x1c1210, { roughness: 0.25 });
         const cap = (r, l, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = mesh(new CapsuleGeometry(r, l, 4, 10), m, x, y, z); o.rotation.set(rx, ry, rz); return o; };
         const lathe = (prof, m, segs = 18) => { const geo = new LatheGeometry(prof.map(([r, y]) => V2(Math.max(0.002, r), y)), segs); geo.computeVertexNormals(); return mesh(geo, m); };
         const leg = (g, x, y, z, rz, len = 1, fore = false) => {   // a leg of the lamb lying along +x: the thick haunch (or the shoulder) bulging and

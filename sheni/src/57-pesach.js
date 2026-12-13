@@ -194,7 +194,7 @@
       for (let k = 0; k < 80; k++) { c.strokeStyle = "#c6625a"; c.globalAlpha = 0.25 + rn() * 0.3; c.lineWidth = 0.6 + rn() * 1.4; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); for (let x = 0; x <= 132; x += 12) c.lineTo(x, y0 + (rn() - 0.5) * 6); c.stroke(); }
       for (let k = 0; k < 30; k++) { c.fillStyle = "#f2e4cc"; c.globalAlpha = 0.35 + rn() * 0.45; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 1 + rn() * 6, 0.6 + rn() * 2, rn() * 3, 0, Math.PI * 2); c.fill(); }
       c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(3, 3);
-      return std(0xffffff, { roughness: 0.5, map: t });
+      return std(0xffffff, { roughness: 0.42, map: t, bumpMap: t, bumpScale: 0.6 });   // MEAT_ALL_503: with its relief
     })();
     //@@include mizrak
     let D = null;

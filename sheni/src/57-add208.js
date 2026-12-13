@@ -3615,7 +3615,13 @@
         const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; return t; })();
       const stoneT = new MeshStandardMaterial({ map: marbleTex, color: 0xf2ece0, roughness: 0.32, metalness: 0.02 }), benchM = M2.cedar || M2.stoneLight;
       const silverM = new MeshStandardMaterial({ color: 0xd7d7dc, metalness: 0.85, roughness: 0.3, side: DoubleSide });
-      const meatM = new MeshStandardMaterial({ color: 0x7a3a20, roughness: 0.42, metalness: 0.05 }), meatM2 = new MeshStandardMaterial({ color: 0x96502c, roughness: 0.5 });
+      const roastT = (base, crust, inner, seed) => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"); c.fillStyle = base; c.fillRect(0, 0, 128, 128); let q = seed; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+        for (let k = 0; k < 70; k++) { c.strokeStyle = crust; c.globalAlpha = 0.3 + rn() * 0.4; c.lineWidth = 0.8 + rn() * 1.8; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); for (let x = 0; x <= 132; x += 12) c.lineTo(x, y0 + (rn() - 0.5) * 6); c.stroke(); }
+        for (let k = 0; k < 30; k++) { c.fillStyle = inner; c.globalAlpha = 0.3 + rn() * 0.4; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 1 + rn() * 5, 0.6 + rn() * 2, rn() * 3, 0, Math.PI * 2); c.fill(); }
+        c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t; };
+      // MEAT_ALL_503 (יוני: ״אולי טפל בכל הבשר שיש במודל?״): the cooked meat - a browned crust, its grain, and the paler meat where it was cut
+      const rT1 = roastT("#7a3f22", "#4e2412", "#b0704a", 31), rT2 = roastT("#96562e", "#5e3018", "#c88a5c", 37);
+      const meatM = new MeshStandardMaterial({ map: rT1, bumpMap: rT1, bumpScale: 0.7, roughness: 0.45 }), meatM2 = new MeshStandardMaterial({ map: rT2, bumpMap: rT2, bumpScale: 0.7, roughness: 0.5 });
       const boneM = new MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.6 });
       const matzaTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c2 = cv.getContext("2d");
         c2.fillStyle = "#e6cf9a"; c2.fillRect(0, 0, 128, 128); let q4 = 7; const r4 = () => (q4 = (q4 * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -5322,6 +5328,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           box(Wa, mWater, tx0 + 0.25, tx0 + 3.75, UY + 0.8, UY + 0.84, z0 + 0.25, z1 - 0.25);
         }
         for (let k = 0; k < 4; k++) { const lx = UX0 + 4 + k * 10; for (const lz of [-241, -223]) cyl(Wa, mWoodD, 0.08, 0.1, 3.6, lx, UY + 1.8, lz, 6); }
+        // the washing's baskets - garments heaped in them - a beating stick by each trough, and water jars (SHUK_WASH_503)
+        for (let k = 0; k < 3; k++) {
+          const bx = UX0 + 11 + k * 12, bz = -232.6; basket(Wa, 1.15, bx, UY, bz);
+          for (let h = 0; h < 4; h++) sph(Wa, mCloth[(h + k) % 5], 0.22, 0.13, 0.18, bx - 0.15 + (h % 2) * 0.3, UY + 0.4 + Math.floor(h / 2) * 0.1, bz - 0.12 + (h % 2) * 0.22);
+          cyl(Wa, mWoodD, 0.04, 0.06, 1.2, UX0 + 10.3 + k * 12, UY + 0.55, -231.6, 6, 0.35);
+          jar(Wa, mClay, 1.2, UX0 + 5.3 + k * 12, UY, -230.2);
+        }
+        for (const bx of [UX0 + 11.6, UX0 + 35.6]) { basket(Wa, 1.0, bx, UY, -224.8); for (let h = 0; h < 3; h++) box(Wa, mCloth[(h + 2) % 5], bx - 0.3, bx + 0.3, UY + 0.33 + h * 0.05, UY + 0.37 + h * 0.05, -225.05, -224.55); }
         for (const lz of [-241, -223]) { cyl(Wa, mWoodD, 0.025, 0.025, 30, UX0 + 19, UY + 3.4, lz, 4, 0, Math.PI / 2); for (let k = 0; k < 6; k++) addTo(Wa, mCloth[(k + (lz > -232 ? 2 : 0)) % 5], new PlaneGeometry(2.2, 1.6).translate(UX0 + 6.5 + k * 4.6, UY + 2.6, lz)); }
         // ---- the animals' market, at the east end: three pens of posts and rails (a way in from the street), sheep and cattle
         const pen = (x0, x1, z0, z1, gapAt) => {
@@ -5344,6 +5358,34 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const Wg = new Group(); Wg.name = "shukWool"; SK.add(Wg); flush(Wo, Wg, false);
         const Ag = new Group(); Ag.name = "shukLaunderers"; SK.add(Ag); flush(Wa, Ag, false);
         parts = { butch: Bg, wool: Wg, wash: Ag };
+        // SHUK_SIGN_503 (יוני: ״תעשה שילוט בכניסה לכל רחוב ואולי גם באמצעו, כמו שילוט רחוב של היום, או כל רעיון אחר לשלט״): על עמוד
+        // עץ בשולי הרחוב, לוח אבן ושם השוק חקוק בו משני צדיו, ניצב לרחוב, כשלט רחוב של היום - בכניסה לכל שוק ובאמצעו. שמות שבמקורות:
+        // ״שוק של פטמים״ / ״שוק של צמרים״ (עירובין קא.), ״השוק העליון״ (שקלים ח, א), ״סוחרי בהמה״ (שקלים ז, ב); ״שוק הרקחים״,
+        // ״שוק הצורפים״ ו״שוק הרוכלים״ - ניסוח המודל לפי נחמיה ג. צורת השלט והכתב - בחירת מודל
+        const signMat = (text) => {
+          const cv2 = document.createElement("canvas"); cv2.width = 512; cv2.height = 160; const g2 = cv2.getContext("2d");
+          const gr = g2.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, "#d6c6a4"); gr.addColorStop(1, "#bfae8a"); g2.fillStyle = gr; g2.fillRect(0, 0, 512, 160);
+          g2.strokeStyle = "#7d6a4c"; g2.lineWidth = 6; g2.strokeRect(10, 10, 492, 140); g2.lineWidth = 2; g2.strokeRect(20, 20, 472, 120);
+          g2.direction = "rtl"; g2.textAlign = "center"; g2.textBaseline = "middle"; let fs = 76; g2.font = `bold ${fs}px "Frank Ruhl Libre", "David Libre", "Times New Roman", serif`;
+          while (g2.measureText(text).width > 440 && fs > 30) { fs -= 4; g2.font = `bold ${fs}px "Frank Ruhl Libre", "David Libre", "Times New Roman", serif`; }
+          g2.fillStyle = "rgba(255,248,230,0.55)"; g2.fillText(text, 257, 83); g2.fillStyle = "#3e3020"; g2.fillText(text, 256, 81);
+          return new MeshStandardMaterial({ map: tmSrgb(new CanvasTexture(cv2)), roughness: 0.85 });
+        };
+        const mPlate = std(0xbfae8a, { roughness: 0.9 });
+        const sign = (par, text, x, z, yaw, y) => {   // the plaque faces +-x when yaw 0 (across the street), its two faces the name
+          const g = new Group(); g.position.set(x, y != null ? y : gAt(x, z) + 0.2, z); g.rotation.y = yaw || 0; par.add(g);
+          const post = new Mesh(new CylinderGeometry(0.09, 0.11, 3.9, 8).translate(0, 1.95, 0), mWoodD); post.castShadow = true; g.add(post);
+          const m = signMat(text), pl = new Mesh(new BoxGeometry(0.14, 0.9, 2.9), [mPlate, mPlate, mPlate, mPlate, mPlate, mPlate]);
+          pl.position.set(0, 3.55, 0); pl.castShadow = true; g.add(pl);
+          for (const sd of [1, -1]) { const f2 = new Mesh(new PlaneGeometry(2.86, 0.88), m); f2.position.set(sd * 0.072, 3.55, 0); f2.rotation.y = sd * Math.PI / 2; g.add(f2); }
+          g.traverse((o) => { o.userData.noPick = true; });
+          return g;
+        };
+        const NAMES = ["שוק הרקחים", "שוק הצורפים", "שוק הרוכלים"];
+        for (let j = 0; j < 3; j++) for (const dx of [1.2, 21]) sign(SK, NAMES[j], 164 + j * 42 + dx, -229.2, 0);
+        for (const dx of [1.2, 21]) { sign(Bg, "שוק של פטמים", 290 + dx, -229.2, 0); sign(Wg, "שוק של צמרים", 290 + dx, -229.2, 0); }
+        sign(SK, "סוחרי בהמה", 333.6, -232, 0);
+        sign(SK, "השוק העליון", 154.2, -226.4, 0, UY);   // (on the terrace, at the head of the steps)
         // the sheep (the lambs' kit, grown): standing, grazing and lying, in the two western pens
         try {
           const LK = ctx2.H.lambKit(), rnd = (() => { let q = 5031213; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; })();
@@ -5384,7 +5426,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           at(333, -262, Math.PI / 2); at(333.5, -268, Math.PI / 2); at(345, -241.5, Math.PI); at(350, -240.8, Math.PI); at(358, -241, Math.PI + 0.3);
           const gB = new Map(); buyers.forEach((b, i) => { const k = 3 + (i % 5); (gB.get(k) || gB.set(k, []).get(k)).push([b[0], b[1], b[2], gAt(b[0], b[1]) + 0.2]); });
           for (const [k, pts] of gB) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukBuyer" });
-          PP.crowd(Ag, [[UX0 + 8, -230, Math.PI], [UX0 + 20.5, -230.2, Math.PI]], { y: UY, s: 1.4, pose: "stand", kind: "worker", robe: 0x8a8070, tone: () => 1, name: "shukLaunderer" });
+          // SHUK_WASH_503 (יוני: ״לכובסים תוסיף גם סלי כביסה וכד' וגם דמויות שמתעסקות עם זה״): כובס ליד כל שוקת, שניים יושבים ליד סלי
+          // הכביסה ומקפלים, ואחד ליד החבל שהבגדים תלויים עליו. מקומם ותנוחתם - בחירת מודל
+          PP.crowd(Ag, [[UX0 + 8, -230.9, Math.PI], [UX0 + 20, -230.9, Math.PI], [UX0 + 32, -230.9, Math.PI], [UX0 + 24, -239.7, Math.PI]], { y: UY, s: 1.4, pose: "stand", kind: "worker", robe: 0x8a8070, tone: () => 1, name: "shukLaunderer" });
+          PP.crowd(Ag, [[UX0 + 12.95, -224.8, -Math.PI / 2], [UX0 + 36.95, -224.8, -Math.PI / 2]], { y: UY, s: 1.4, pose: "ground", kind: "worker", robe: 0x6a6252, tone: () => 2, name: "shukLaunderer" });
         } catch (e) { console.warn("[shuk] people", e && e.message); }
         // the labels: on the ground of each market
         for (const L of LBLS) { const gx = L.k === "elyon" ? UY : gAt(L.x, L.z); L.y = gx + L.dy; }
