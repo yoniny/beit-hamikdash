@@ -882,11 +882,37 @@
       flames.instanceMatrix.needsUpdate = true;
       menorahLight.intensity = (15.5 + 2.2 * Math.sin(t * 0.011) + 1.3 * Math.sin(t * 0.029 + 1)) * (0.12 + 0.88 * lit / 7);
     });
+    // MORNING_LAMPS_503 (הערות יוני 12.2026, ב2 53: ״המנורה בבוקר — בתפריט שיטות — לא מציג מה כבוי ומה לא״): הבחירה בשורה ״המנורה והנרות
+    // בבוקר״ מראה במנורה עצמה, 30 שניות, את מצב הבוקר שלפני ההטבה: לרמב״ם — האמצעי והנר שמצפון לו דולקים (תפארת ישראל, יכין תמיד ג, עז);
+    // לרש״י, לראב״ד ולברטנורא — שני הנרות המזרחיים (ברטנורא תמיד ג, ט). השאר כבויים, ועל כל נר תווית קטנה ״דולק״ או ״כבה״. אחר כך —
+    // כולם דולקים כבתחילה (אלא אם הדגמה שינתה אותם בינתיים)
+    const MORN = { timer: 0, snap: null, lit: [], out: [] };
+    const menMorningG = new Group(); menMorningG.visible = false; g.add(menMorningG); ctx2.layers.menMorning = menMorningG;
+    const morNS = new Group(), morEW = new Group(); g.add(morNS, morEW); ctx2.layers.morNS = morNS; ctx2.layers.morEW = morEW;
+    for (let i = 0; i < 7; i++) {
+      const gl = new Group(), go = new Group(); gl.visible = go.visible = false; g.add(gl, go);
+      ctx2.layers["menLit" + i] = gl; ctx2.layers["menOut" + i] = go; MORN.lit.push(gl); MORN.out.push(go);
+      for (const [lay, rot, zc] of [["morNS", MEN.rot, MEN.z], ["morEW", 0, 7.5]]) {
+        const q = flameXZ(lampX[i], rot, zc);
+        ctx2.labels.push({ text: "דולק", x: q[0], y: FL + FLY + 0.55, z: q[1], size: 0.42, box: true, rim: "#3f9a55", layers: ["menMorning", "menLit" + i, lay], far: 30 },
+          { text: "כבה", x: q[0], y: FL + FLY + 0.55, z: q[1], size: 0.42, box: true, rim: "#7a6a55", layers: ["menMorning", "menOut" + i, lay], far: 30 });
+      }
+    }
+    const morningSet = (mode, secs) => {
+      clearTimeout(MORN.timer);
+      const on = mode === "rashi" ? [5, 6] : [3, 4];
+      for (let i = 0; i < 7; i++) { lampK[i] = on.includes(i) ? 1 : 0; MORN.lit[i].visible = !!lampK[i]; MORN.out[i].visible = !lampK[i]; }
+      MORN.snap = lampK.join();
+      const ew = Math.abs(MEN.rot) < 1e-6; morNS.visible = !ew; morEW.visible = ew;
+      menMorningG.visible = true;
+      MORN.timer = setTimeout(() => { menMorningG.visible = false; if (lampK.join() === MORN.snap) for (let i = 0; i < 7; i++) lampK[i] = 1; }, (secs || 30) * 1000);
+    };
     const MEN0 = { z: MEN.z, rot: MEN.rot };   // TAMID_PORT_207: the hunks of the demonstration (its menSteps is our menStone)
     ctx2.shared.menorah = {
       MEN, FL, LAMP_R, lampX, flamePos, lampK, flameY: FL + FLY,
       // the lamps' places now (index 0..6 along the row: north-south - 0 the southern; east-west - 0 the western)
       lampPos(i) { return flamePos[i].slice(); },
+      morning: morningSet,   // MORNING_LAMPS_503
       setRot(ew) {
         MEN.rot = ew ? 0 : MEN0.rot;
         MEN.z = ew ? 7.5 : MEN0.z;
