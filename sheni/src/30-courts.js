@@ -3347,17 +3347,54 @@
             door.add(ring);
           }
           // ---- the towel ("ונסתפג"), on a peg on the bath's north wall by the pool; and its twin for the priest's hand
-          const towelM = new MeshBasicMaterial({ color: 0xd9d2c2, map: TEX.plaster.map });
-          const towel = new Mesh(new BoxGeometry(0.5, 0.85, 0.03), towelM);
-          towel.position.set(-100.9, YF + 2.3 - 0.47, -61.17);
+          // TOWEL_REAL_503 (הערות יוני 12.2026, ב2 42: ״מגבת אמיתית — ארוכה יותר, גמישה ואלסטית; היום זה ריבוע מטופש״): בד ארוג (מרקם חוטים,
+          // ופס בכל קצה), תלוי על היתד בכפל — שני חלקים, הקדמי ארוך מן האחורי, ובו קפלים רכים; ובידו של הכהן — ארוך, ומתנודד לפי תנועת
+          // היד (בקודקודים, בכל מסגרת שהוא נראה). צבעו, מידותיו והפסים — בחירת מודל
+          const towelTex = (() => {
+            const c = document.createElement("canvas"); c.width = 64; c.height = 256;
+            const x = c.getContext("2d");
+            x.fillStyle = "#efe8d8"; x.fillRect(0, 0, 64, 256);
+            for (let i = 0; i < 64; i += 2) { x.fillStyle = i % 4 ? "rgba(150,135,110,.10)" : "rgba(255,255,255,.18)"; x.fillRect(i, 0, 1, 256); }
+            for (let j = 0; j < 256; j += 2) { x.fillStyle = "rgba(120,105,80,.07)"; x.fillRect(0, j, 64, 1); }
+            for (const y0 of [22, 222]) { x.fillStyle = "#b8a37c"; x.fillRect(0, y0, 64, 5); x.fillRect(0, y0 + 8, 64, 2); }
+            for (let i = 1; i < 64; i += 3) { x.fillStyle = "rgba(170,155,125,.9)"; x.fillRect(i, 248, 1, 8); x.fillRect(i, 0, 1, 6); }   // the fringes
+            const t = new CanvasTexture(c); t.anisotropy = 4; return t;
+          })();
+          const towelM = new MeshStandardMaterial({ color: 0xffffff, map: towelTex, roughness: 1, metalness: 0, side: DoubleSide });
+          const clothGeo = (w, h, sw, k) => {   // a cloth hanging from its top edge: soft vertical folds, the hem a little wavier
+            const geo = new PlaneGeometry(w, h, 8, Math.max(8, Math.round(h * 16)));
+            geo.translate(0, -h / 2, 0);
+            const P = geo.attributes.position;
+            for (let i = 0; i < P.count; i++) { const xx = P.getX(i), yy = -P.getY(i) / h; P.setZ(i, (0.018 + 0.03 * yy) * Math.sin(xx / w * Math.PI * k) + sw * yy * yy); }
+            geo.computeVertexNormals();
+            geo.userData.base = Float32Array.from(P.array);
+            return geo;
+          };
+          const towel = new Group();
+          { const front = new Mesh(clothGeo(0.5, 1.15, 0.02, 3), towelM), back = new Mesh(clothGeo(0.5, 0.7, -0.015, 2.5), towelM);
+            front.position.set(0, 0.03, 0.035); back.position.set(0, 0.03, -0.005); front.castShadow = back.castShadow = true; towel.add(front, back);
+            const roll = new Mesh(new CylinderGeometry(0.035, 0.035, 0.5, 10, 1, true).rotateZ(HP), towelM); roll.position.set(0, 0.03, 0.015); towel.add(roll); }
+          towel.position.set(-100.9, YF + 2.3, -61.17);
           root.add(towel);
           {
             const peg = new Mesh(new CylinderGeometry(0.025, 0.025, 0.14, 6).rotateX(HP), new MeshBasicMaterial({ color: 0x5a3e24 }));
             peg.position.set(-100.9, YF + 2.32, -61.13);
             root.add(peg);
           }
-          const towelProp = new Mesh(new BoxGeometry(0.42, 0.8, 0.03).translate(0, -0.38, 0), towelM);
+          const towelProp = new Mesh(clothGeo(0.45, 1.15, 0.03, 3), towelM);
           towelProp.userData.noPick = true;
+          {   // TOWEL_REAL_503: the towel in his hand sways - its lower part lags behind the hand's moves and swings back (a damped spring)
+            const P = towelProp.geometry.attributes.position, B0 = towelProp.geometry.userData.base, last = new Vector3(), wp = new Vector3();
+            let vx = 0, vz = 0, ox = 0, oz = 0, had = false;
+            ctx2.animated.push(() => {
+              if (!towelProp.parent || !towelProp.visible) { had = false; return; }
+              towelProp.getWorldPosition(wp);
+              if (had) { const dx = wp.x - last.x, dz = wp.z - last.z; vx += -dx * 6 - ox * 0.18 - vx * 0.12; vz += -dz * 6 - oz * 0.18 - vz * 0.12; ox = Math.max(-0.35, Math.min(0.35, ox + vx * 0.016)); oz = Math.max(-0.35, Math.min(0.35, oz + vz * 0.016)); }
+              last.copy(wp); had = true;
+              for (let i = 0; i < P.count; i++) { const yy = -B0[i * 3 + 1] / 1.15, f = yy * yy; P.setX(i, B0[i * 3] + ox * f * 0.6); P.setZ(i, B0[i * 3 + 2] + oz * f); }
+              P.needsUpdate = true;
+            });
+          }
           // ---- the names, seen with the ground made clear (the layer "mesibahSee")
           const seeFlag = new Group();
           seeFlag.visible = false;
@@ -3448,7 +3485,7 @@
           // ---- for the demonstration (50-heichal.js MESIBAH_DEMO)
           ctx2.shared.tevilaWay = {
             MX, MZ, YF, YC, YR, FL, SH, NST, RISE, COLR, POOL, PB, RP, WATER: YF - 0.15, FIRE,
-            TOWEL: [towel.position.x, towel.position.y, towel.position.z],
+            TOWEL: [towel.position.x, towel.position.y - 0.47, towel.position.z],   // TOWEL_REAL_503: the group hangs from the peg; the hand goes to its middle, as before
             stepTop: (k) => FL - RISE * (k + 1),
             towel, towelProp, ripple, door, root,
             see: (v) => setSee(v),
