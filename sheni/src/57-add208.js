@@ -5392,6 +5392,21 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         for (const dx of [1.2, 21]) { sign(Bg, "שוק של פטמים", 290 + dx, -229.2, 0); sign(Wg, "שוק של צמרים", 290 + dx, -229.2, 0); }
         sign(SK, "סוחרי בהמה", 333.6, -232, 0);
         sign(SK, "השוק העליון", 154.2, -226.4, 0, UY);   // (on the terrace, at the head of the steps)
+        // SHUK_OWNERS_503 (יוני: ״אם יש שמות של אנשים - תוסיף שילוט מעל כל חנות למי היתה שייכת״): השמות שבמקורות - נחמיה ג, ח: ״עזיאל
+        // בן־חרהיה צורפים״ (רש״י: ״אותה משפחה היתה נקראת על שם אומנותם״), ״חנניה בן־הרקחים״; ג, לא: ״מלכיה בן־הצרפי״. שם הם בונים את החומה;
+        // שהיו להם חנויות בשוק - בחירת מודל (וכך בכרטיס). לוח עץ תלוי מתחת לשולי הגג, לפני החנות, השם לרחוב. לשאר החנויות אין שמות במקורות
+        const ownerSign = (text, i, j, north) => {
+          const x0 = 164 + j * 42 + i * W, x1 = x0 + W, zf = north ? -239 : -225, f = north ? 1 : -1, zb = zf - f * D;
+          const gy = Math.max(gAt(x0, zf), gAt(x1, zf), gAt(x0, zb), gAt(x1, zb)), fl = gy + 0.35, ry = ((i * 7 + j * 3) % 3) * 0.3, cx = (x0 + x1) / 2, zz = zf + f * 0.36;
+          const g = new Group(); g.position.set(cx, fl + HT - 0.62, zz); g.rotation.y = north ? 0 : Math.PI; SK.add(g);
+          const bd = new Mesh(new BoxGeometry(3.6, 0.72, 0.1), mWoodD); g.add(bd);
+          const fc = new Mesh(new PlaneGeometry(3.5, 0.66), signMat(text)); fc.position.z = 0.052; g.add(fc);
+          for (const sx of [-1.4, 1.4]) { const cd = new Mesh(new CylinderGeometry(0.018, 0.018, ry + 0.27, 4), mWoodD); cd.position.set(sx, 0.36 + (ry + 0.27) / 2, 0); g.add(cd); }   // two cords up to the roof's edge
+          g.traverse((o) => { o.userData.noPick = true; o.castShadow = true; });
+        };
+        ownerSign("עזיאל בן־חרהיה", 0, 1, true);
+        ownerSign("מלכיה בן־הצרפי", 2, 1, false);
+        ownerSign("חנניה בן־הרקחים", 1, 0, true);
         // the sheep (the lambs' kit, grown): standing, grazing and lying, in the two western pens
         try {
           const LK = ctx2.H.lambKit(), rnd = (() => { let q = 5031213; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; })();
@@ -5436,7 +5451,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // עומד ליד החבל ואוחז בבגד התלוי. הזרועות - זרועות נעות של ערכת הדמויות (PP.rig), כל יד במקומה. תנוחותיהם - בחירת מודל
           const LRB = 0x8a8070, LRB2 = 0x6a6252, M4w = new Matrix4(), Qw = new Quaternion(), Vw = new Vector3(), SCw = new Vector3(1.4, 1.4, 1.4), YAw = new Vector3(0, 1, 0);
           const armed = (pts, pose, robe, tone, hands) => {   // a crowd without its own arms, and arms set to their hands' places (figure units)
-            PP.crowd(Ag, pts, { y: UY, s: 1.4, pose, kind: "gentile", robe, tone: () => 2 + (tone > 1 ? 1 : 0), exact: true, arms: false, name: "shukLaunderer" });   // GENTILE_503: ״כובסין נכרים״ - no kippah, the hair over the head
+            PP.crowd(Ag, pts, { y: UY, s: 1.4, pose, kind: "gentile", robe, tone: () => 4, exact: true, arms: false, name: "shukLaunderer" });   // GENTILE_503: ״כובסין נכרים״ - no kippah, the hair over the head
             // their tunics girt up with a rope (the workman's way, the robe hitched; model choice) - a rope round the waist, its end hanging
             const ropeM = std(0x7a6a4e, { roughness: 0.95 });
             for (const p0 of pts) { if (pose !== "stand") continue; const rg = new Mesh(new TorusGeometry(0.19 * 1.4, 0.024, 6, 18), ropeM); rg.rotation.x = Math.PI / 2; rg.position.set(p0[0], UY + 1.42, p0[1]); rg.userData.noPick = true; Ag.add(rg);
@@ -5444,7 +5459,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             const R = PP.rig(Ag, pts.length, { robe, skin: () => tone });
             pts.forEach((p, i) => {
               Qw.setFromAxisAngle(YAw, p[2]); M4w.compose(Vw.set(p[0], UY, p[1]), Qw, SCw);
-              for (const sd of [1, -1]) { const [S, W] = hands(sd), E = new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.06, (S[2] + W[2]) / 2 - 0.03); R.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }
+              for (const sd of [1, -1]) { const [S, W, E0] = hands(sd), E = E0 ? new Vector3(...E0) : new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.06, (S[2] + W[2]) / 2 - 0.03); R.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }   // E0: the elbow, where the caller sets it
             });
             R.done();
           };
@@ -5453,7 +5468,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // שולי הבגד שבמים; ולידה כובס יושב סוחט בגד בשתי ידיו. (הכובסים דרכו את הבגדים במים - בחירת מודל)
           const treaders = [], wringers = []; for (let k = 0; k < 3; k++) { const cx2 = UX0 + 8 + k * 12; treaders.push([cx2 - 0.9, -232.8, k % 2 ? Math.PI : 0]); wringers.push([cx2 + 2.6, -230.6, Math.PI]); }
           const YT2 = UY + 0.12;   // the trough's floor - the treaders stand on it, the water to their shins
-          PP.crowd(Ag, treaders, { y: YT2, s: 1.4, pose: "stand", kind: "gentile", robe: LRB2, tone: () => 2, exact: true, arms: false, name: "shukLaunderer" });
+          PP.crowd(Ag, treaders, { y: YT2, s: 1.4, pose: "stand", kind: "gentile", robe: LRB2, tone: () => 4, exact: true, arms: false, name: "shukLaunderer" });
           { const R2 = PP.rig(Ag, treaders.length, { robe: LRB2, skin: () => 2 });
             treaders.forEach((p, i) => { Qw.setFromAxisAngle(YAw, p[2]); M4w.compose(Vw.set(p[0], YT2, p[1]), Qw, SCw);
               for (const sd of [1, -1]) { const S = [sd * 0.245, 1.718, 0], W = [sd * 0.17, 1.0, 0.34], E = new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.04, (S[2] + W[2]) / 2 - 0.05); R2.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }
@@ -5465,10 +5480,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               sg.computeVertexNormals();
               const gm = new Mesh(sg, new MeshStandardMaterial({ color: mCloth[(i + 1) % 5].color, roughness: 0.95, side: DoubleSide })); gm.rotation.y = p[2]; gm.position.set(p[0], 0, p[1]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); });
             R2.done(); }
-          armed(wringers, "ground", LRB, 1, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.06, 0.52, 0.4]]);
-          for (const [fx, fz, fy] of wringers) { const c = Math.cos(fy), n3 = Math.sin(fy); const twG = new CylinderGeometry(0.075, 0.085, 0.7, 8, 10), TP = twG.attributes.position; for (let k = 0; k < TP.count; k++) { const y = TP.getY(k), a = y * 9, x = TP.getX(k), z = TP.getZ(k); TP.setXYZ(k, x * Math.cos(a) - z * Math.sin(a) * 0.6, y, x * Math.sin(a) + z * Math.cos(a) * 0.6); } twG.computeVertexNormals();   // twisted as it is wrung
-            const tw = new Mesh(twG, mCloth[2]); tw.rotation.z = Math.PI / 2; tw.rotation.y = fy; tw.position.set(fx + n3 * 0.4 * 1.4, UY + 0.52 * 1.4 + 0.02, fz + c * 0.4 * 1.4); tw.userData.noPick = true; Ag.add(tw);   // the twisted garment between his hands
-            for (const dd of [-1, 1]) { const dr = new Mesh(new BoxGeometry(0.16, 0.34, 0.025), mCloth[2]); dr.rotation.y = fy; dr.position.set(fx + n3 * 0.4 * 1.4 + Math.cos(fy) * dd * 0.4, UY + 0.52 * 1.4 - 0.16, fz + c * 0.4 * 1.4 - Math.sin(fy) * dd * 0.4); dr.userData.noPick = true; Ag.add(dr); } }   // its ends hanging
+          armed(wringers, "ground", LRB, 1, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.19, 0.52, 0.4], [sd * 0.21, 0.5, 0.19]]);   // each hand at one end of the garment (together in its middle until now - the garment went through the wrists)
+          for (const [fx, fz, fy] of wringers) { const c = Math.cos(fy), n3 = Math.sin(fy); const twG = new CylinderGeometry(0.065, 0.065, 0.66, 8, 8), TP = twG.attributes.position; for (let k = 0; k < TP.count; k++) { const y = TP.getY(k), a = y * 9, x = TP.getX(k), z = TP.getZ(k); TP.setXYZ(k, x * Math.cos(a) - z * Math.sin(a) * 0.6, y, x * Math.sin(a) + z * Math.cos(a) * 0.6); } twG.computeVertexNormals();   // twisted as it is wrung
+            const tw = new Mesh(twG, mCloth[2]); tw.rotation.z = Math.PI / 2; tw.rotation.y = fy; tw.position.set(fx + n3 * (0.4 * 1.4 + 0.09), UY + 0.52 * 1.4 - 0.055, fz + c * (0.4 * 1.4 + 0.09)); tw.userData.noPick = true; Ag.add(tw);   // the twisted garment between his hands: under his palms, its ends in his hands (יוני: ״לא אמור להיות מעל הבגד?״)
+            for (const dd of [-1, 1]) { const dr = new Mesh(new BoxGeometry(0.16, 0.34, 0.025), mCloth[2]); dr.rotation.y = fy; dr.position.set(fx + n3 * (0.4 * 1.4 + 0.09) + Math.cos(fy) * dd * 0.4, UY + 0.52 * 1.4 - 0.23, fz + c * (0.4 * 1.4 + 0.09) - Math.sin(fy) * dd * 0.4); dr.userData.noPick = true; Ag.add(dr); } }   // its ends hanging
           const folders = [[UX0 + 12.95, -224.8, -Math.PI / 2], [UX0 + 36.95, -224.8, -Math.PI / 2]];
           armed(folders, "ground", LRB2, 2, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.17, 0.36, 0.34]]);
           for (const [fx, fz, fy] of folders) { const c3 = Math.cos(fy), n3 = Math.sin(fy); const gm = new Mesh(new BoxGeometry(0.62, 0.05, 0.36).rotateY(fy).translate(fx + n3 * 0.34 * 1.4, UY + 0.34 * 1.4 - 0.05, fz + c3 * 0.34 * 1.4), mCloth[3]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); }   // the garment in his hands

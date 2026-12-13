@@ -99,7 +99,8 @@
     const mFar = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9 });
     // BLOND_441 (the user 25.11.2026: "תעשה את הרוב בלונדינים חוץ מאלו שכבר זקנים"): the dark tones (2 - the judges' black-brown, 3 - the
     // young) mostly blond now, in several shades - golden, light, dark blond - and one dark among them; the white and the grey (0, 1) as before
-    const TONES = [[0xf4f2ec, 0xe9e6de, 0xfbfaf6, 0xe2dfd6], [0xa8a49b, 0x8e8a82, 0xbab6ad, 0x9a9388], [0xc29a5b, 0xa98250, 0xd4b06e, 0x4c3727], [0xc9a062, 0xb48a4f, 0xdcb978, 0x3b2a1c, 0xa47a45]];
+    const TONES = [[0xf4f2ec, 0xe9e6de, 0xfbfaf6, 0xe2dfd6], [0xa8a49b, 0x8e8a82, 0xbab6ad, 0x9a9388], [0xc29a5b, 0xa98250, 0xd4b06e, 0x4c3727], [0xc9a062, 0xb48a4f, 0xdcb978, 0x3b2a1c, 0xa47a45],
+      [0x2a1e16, 0x3b2a1c, 0x1c1612, 0x4a3322, 0x33261c]];   // GENTILE_503: 4 - dark hair (the light ones looked like a bald head from afar)
     const SKINS = [0xffffff, 0xf3e7dc, 0xfff3e6, 0xeedccd];
     // ---------- the head (its middle at the origin, the face to +z): an egg, narrower at the chin; the nose and the ears
     const HR = [0.128, 0.16, 0.14], HS = 1.045, YJ = -0.118, OFF = 0.96, HEAD_Y = 2.075;
@@ -422,8 +423,8 @@
           if (!noArms) for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.27, 0.43, 0.03], HO ? HO.W : [sd * 0.15, 0.225, 0.26])) cloth.push(q);   // (EAT_B2: noArms - the arms are the caller's)
           if (!noArms) skin.push(HO ? HO.hand : hand(sd, [sd * 0.13, 0.2, 0.27], -sd * 0.25));
         } else if (pose === "ground") {
-          for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.285, 0.44, -0.02], [sd * 0.262, 0.225, 0.15])) cloth.push(q);
-          skin.push(hand(sd, [sd * 0.25, 0.195, 0.17], sd * 0.1));
+          if (!noArms) for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.285, 0.44, -0.02], [sd * 0.262, 0.225, 0.15])) cloth.push(q);   // NOARMS_GROUND_503 (יוני: ״נהיו לו ידיים כפולות״): a man on the ground kept his own arms with o.arms === false - two pairs
+          if (!noArms) skin.push(hand(sd, [sd * 0.25, 0.195, 0.17], sd * 0.1));
           cloth.push(shade(at(sph(0.115, 0.095, 0.14, 6, 4), sd * 0.255, 0.085, 0.2), 1));                           // the knees under the robe
         } else {
           // (a man facing +z: his left is at +x) the left hand under the tablet, the right hand on it with the pen
