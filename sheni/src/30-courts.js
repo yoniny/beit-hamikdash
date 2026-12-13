@@ -4227,10 +4227,10 @@
         try {
           const PPn = tm_people(ctx2);
           PPn.crowd(NG, [[-81, -64.4, Math.PI], [-78, -64.4, Math.PI], [-75, -64.4, Math.PI]], { y: 40.9, s: 1.4, pose: "bench", seat: 1.0, kind: "kohen", robe: 0xf1ede2, tone: (i) => i % 3, shadow: true, fwd: 0.3, exact: true, name: "nitzotzKohen", feet: "bare" });
-          PPn.crowd(NG, [[-81.8, -71.5, HP], [-74.2, -71.5, -HP]], { y: 13.5, s: 1.45, pose: "stand", kind: "levi", tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });
+          PPn.crowd(NG, [[-81.2, -65.4, HP * 0.6], [-74.8, -65.4, -HP * 0.6]], { y: 13.5, s: 1.45, pose: "stand", kind: "levi", tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });
         } catch (_) {}
-        { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -71.5); NG.add(tch); }   // a torch by the Levites
-        ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 20.5, z: -71.5, size: 0.9, layer: "nitzotzGuards" });
+        { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -65.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // a torch by the Levites
+        ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -65.5, size: 0.9, layer: "nitzotzGuards" });
         ctx2.layers = ctx2.layers || {}; ctx2.layers.nitzotzGuards = NG;
         const TO = () => ctx2.shared.tefOff;
         ctx2.animated.push(() => { const t = TO(); const v = !!(t && t.has && t.has("night")); if (NG.visible !== v) { NG.visible = v; if (ctx2.requestRender) ctx2.requestRender(); } });
