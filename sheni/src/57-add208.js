@@ -4652,7 +4652,15 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const MB = d.myBasket; MB.visible = !!d.bringer.G.visible || t >= T.put; MB.rotation.set(0, 0, 0);
         const c0 = d.comps[0].G;
         if (t < T.take) { c0.updateMatrixWorld(true); MB.position.set(0, 0, 0); MB.visible = c0.visible; const v = new Vector3(0.0, 1.55, 0.42).applyMatrix4(c0.matrixWorld); MB.position.copy(v); MB.rotation.y = c0.rotation.y; }
-        else if (t < T.wave0) { const sh = new Vector3(-0.3, 2.45, -0.05); d.bringer.G.updateMatrixWorld(true); MB.position.copy(sh.applyMatrix4(d.bringer.G.matrixWorld)); MB.rotation.y = b.yaw; MB.visible = d.bringer.G.visible; }
+        else if (t < T.wave0) {
+          // BASKET_503 (הסריקה 12.2026, ב2 27: הסל שעל הכתף חפף לראשו של המביא; הערות יוני, ב2 51: ״הסל והפירות כאילו קופצים לכיוון הדמויות״):
+          // על כתפו השמאלית, מעל הכתף ומעט החוצה; ובשנייה הראשונה הוא עובר מידי חברו אל כתפו (לא בקפיצה)
+          const sh = new Vector3(-0.5, 2.72, -0.08); d.bringer.G.updateMatrixWorld(true); const pS = sh.applyMatrix4(d.bringer.G.matrixWorld);
+          const u = clamp2((t - T.take) / 1.0, 0, 1);
+          if (u < 1) { c0.updateMatrixWorld(true); const pC = new Vector3(0.0, 1.55, 0.42).applyMatrix4(c0.matrixWorld), e = u * u * (3 - 2 * u); MB.position.copy(pC.lerp(pS, e)); MB.position.y += Math.sin(Math.PI * u) * 0.25; }
+          else MB.position.copy(pS);
+          MB.rotation.y = b.yaw; MB.visible = d.bringer.G.visible;
+        }
         else if (t < T.put) {   // held by its rims before him, and waved - forward and back, up and down (the priest's hand under it)
           const k = clamp2((t - T.wave0) / (T.wave1 - T.wave0), 0, 1), w8 = t < T.wave1 ? Math.sin(k * Math.PI * 8) : 0, w4 = t < T.wave1 ? Math.sin(k * Math.PI * 4) : 0;
           const hv = new Vector3(0, 1.62 + 0.12 * w4, 0.55 + 0.18 * w8); d.bringer.G.updateMatrixWorld(true); MB.position.copy(hv.applyMatrix4(d.bringer.G.matrixWorld)); MB.rotation.y = b.yaw; MB.visible = true;
