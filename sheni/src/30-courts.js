@@ -1930,9 +1930,11 @@
     // the eye comes near (35 amot): then the moving priest is built once and takes its place. w.motion(w, sec) sets each frame: w.bend,
     // w.armR / w.armL = [shoulder forward, shoulder outward, elbow], w.hands = { R, L } (the hand's pose). The motions - model choices
     const WORK = [];
+    let WORK_INTO = null;   // SALT_PRIEST_503: set by into() (below) while it builds a layer's room
     const worker = (x, z, yaw, y, name, tone, motion) => {
       const cr = fig211(x, z, yaw, y, "kohen", 0xf1ede2, 1.4, tone, name);
       const w = { x, z, yaw, y, name, crowd: cr && cr.userData && cr.userData.crowd, n: 3 + WORK.length, motion, A: null, bad: false, stat: null, held: { R: null, L: null }, bend: 0, armR: [0.05, 0.08, -0.15], armL: [0.05, 0.08, -0.15], hands: { R: "rest", L: "rest" } };
+      w.parent = WORK_INTO;   // SALT_PRIEST_503 (הערות יוני 12.2026, ב2 16: ״הכהן באויר״ - במחילה, הכהן של חדר המלח נשאר עומד בעזרה): the layer it was built into
       WORK.push(w);
       return w;
     };
@@ -1969,7 +1971,7 @@
       for (const side of [1, -1]) { const f = new Mesh(sc(K.footGeo(side).translate(-side * 0.1, 0, 0)), K.mSkin); f.position.x = side * 0.1 * FS; g0.add(f); }
       g0.position.set(w.x, w.y, w.z); g0.rotation.y = w.yaw;
       g0.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
-      g.add(g0);
+      (w.parent || g).add(g0);   // SALT_PRIEST_503
       for (const sd of ["R", "L"]) if (w.held[sd]) { const A2 = sd === "R" ? R : L; A2.grip.add(w.held[sd]); w.held[sd].position.set(0, 0, 0); }
       return { g0, bend, L, R };
     };
@@ -1981,7 +1983,7 @@
         const near = c.position.distanceTo(_wv) < 35;
         if (!w.A && (!near || w.bad)) continue;
         if (!w.A) { w.A = buildWorker(w); if (!w.A) { w.bad = true; continue; } if (w.crowd) { w.crowd.pose(0, new Matrix4().makeScale(0, 0, 0)); w.crowd.done(); }   /* the still figure goes (all its levels and its face) - the moving one stays from now on */ if (w.onBuild) w.onBuild(w); }
-        let vis = true; for (let q = g; q; q = q.parent) if (!q.visible) { vis = false; break; }
+        let vis = true; for (let q = w.parent || g; q; q = q.parent) if (!q.visible) { vis = false; break; }
         if (w.still && !w.stillOff) { for (const o of w.still) o.visible = false; w.stillOff = true; }
         if (!near || !vis) continue;
         w.motion(w, t / 1000);
@@ -4030,7 +4032,7 @@
       ctx2.layers.saltRoom = roomG; ctx2.layers.saltTunnel = tunG;
       const into = (grp, build) => {   // what build() adds to g, and the labels it adds, go to grp (its layer)
         const n0 = g.children.length, l0 = ctx2.labels.length;
-        build();
+        WORK_INTO = grp; try { build(); } finally { WORK_INTO = null; }
         for (const o of g.children.slice(n0)) grp.add(o);
         for (let i = l0; i < ctx2.labels.length; i++) if (!ctx2.labels[i].layer && !ctx2.labels[i].layers) ctx2.labels[i].layer = grp.name;
       };
