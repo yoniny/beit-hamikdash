@@ -612,7 +612,26 @@
         H2.instancify(bandG, 1);
         for (const m of bandG.children) { if (s > 0) { cut.push(m); southBands.push(m); } else (ctx2.shellNorth = ctx2.shellNorth || []).push(m); }
       }
+      // SHELL_ROOF_503 (הערות יוני 12.2026, ב2 25: ״בדעת הרמב״ם שהבית היה מאה על מאה... נראה לי שהוא לא נכון, ברר את זה ותקן״; לשאלה - ״ב״: הכותל והרווח
+      // מקורים, כהמשך של האולם): הרמב״ם בית הבחירה ד, ג (337:64): ״ההיכל שבנו בני גולה היה מאה אמה על מאה אמה על רום מאה״; ד, ה (337:66): ״מן הצפון לדרום
+      // מאה אמה. עבי כתל האולם חמש אמות. ומכתל אולם עד כתל הקדש עשר אמות... הרי מאה אמה״. עד עכשיו הרווח שבין כותל האולם ובין כותל הבית היה פתוח
+      // לשמים, והבניין נראה כשני כתלים לצד בית של שבעים; עכשיו הרווח מקורה בגובה ראש האולם, והבניין גוש אחד של מאה. עובי התקרה - בחירת מודל
+      {
+        const HW = 35, RT = 1.5;   // the house's (the cells' wall's) outer face; the roof's thickness
+        for (const s of [-1, 1]) {
+          const sh = new Shape();
+          sh.moveTo(XE, s * HW); sh.lineTo(XW, s * HW); sh.lineTo(XW, s * NW); sh.lineTo(XE, s * NE); sh.lineTo(XE, s * HW);
+          const geo = new ExtrudeGeometry(sh, { depth: RT, bevelEnabled: false });
+          geo.rotateX(Math.PI / 2);   // the shape's y -> the model's z; the extrusion -> down (y -RT..0)
+          const m = new Mesh(geo, M2.marble);
+          m.position.y = YT;
+          m.castShadow = m.receiveShadow = true;
+          shellG.add(m);
+          if (s > 0) cut.push(m); else (ctx2.shellNorth = ctx2.shellNorth || []).push(m);
+        }
+      }
       ctx2.labels.push(
+        { text: "הרווח שבין כותל האולם לבית — מקורה בגובה האולם (בחירת מודל)", x: -40, y: YT + 3, z: -40, size: 1.5, layer: "houseShellRambam" },
         { text: "כותל האולם — ״עבי כתל האולם חמש אמות״ (רמב״ם בית הבחירה ד, ה)", x: -30, y: YT + 4, z: -(NE + 2.5), size: 1.7, layer: "houseShellRambam" },
         { text: "הרובדים — ״אמה אחת חלק ורבד שלש אמות״ (רמב״ם ד, ט)", x: -10, y: F + 30, z: -(NE + T5 + 1.6), size: 1.4, layer: "houseShellRambam" },
         { text: "״מטין הבנין מעט לצד מערב״ — מאה במזרח, תשעים וארבע במערב (פירוש המשניות ד, ז)", x: -78, y: YT + 4, z: 0, size: 1.6, layer: "houseShellRambam" }
