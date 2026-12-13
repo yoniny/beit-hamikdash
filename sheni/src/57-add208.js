@@ -5030,6 +5030,42 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       ctx2.labels.push({ text: "אמת המים — היציאה לנחל קדרון (מדות ג, ב)", x: WALL_E + 6, y: -19, z: EXZ, size: 2.2, info: INFO_K, refs: REFS_K },
         { text: "אמת המים מעין עיטם — אל בית הטבילה שעל שער המים", x: WALL_W - 14, y: -18, z: EZ, size: 2.2, info: INFO_E, refs: REFS_E });
     }
+    // BEIT_HADESHEN_503 (דיווח מאוצריא, 13.12.2026: ״צריך להוסיף למראה באופן תמידי את מקום שריפת הקדשים מחוץ למחנה וכן מקום הוצאת התפוח״;
+    // יוני: ״מיקום הדשן והשריפה - מתג״): בית הדשן שחוץ לעיר - שם שורפין פרים ושעירים הנשרפים (זבחים יב, ה; רמב״ם מעשה הקרבנות ז, ד), ולשם
+    // מוציאין את הדשן (רמב״ם תמידין ב, יד: ״ומוציא חוץ לעיר לשפך הדשן״). מקומו - מתג: רבנן (יומא סח:) ״לצפונה של ירושלים״; רבי אליעזר (יומא
+    // סח.) ״במזרחה של ירושלים״ - כפרה, על הר המשחה. בו ערמת דשן נשפכת ומקום השריפה (טבעת אבנים, עצים שרופים ואפר). המקום המדויק בכל רוח,
+    // מרחקו מן העיר, צורתו וגודלו - בחירת מודל
+    await tm_yield();
+    {
+      const DG = new Group(); DG.name = "beitHadeshen"; ctx2.root.add(DG); DG.userData.noPickTree = true;
+      const ashM = new MeshStandardMaterial({ color: 0xa9a49a, roughness: 1 }), ashD = new MeshStandardMaterial({ color: 0x77726a, roughness: 1 }), stoneM2 = new MeshStandardMaterial({ color: 0x8e8270, roughness: 0.95 }), charM = new MeshStandardMaterial({ color: 0x231a14, roughness: 0.9 });
+      const mkD = (geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; o.userData.noPick = true; DG.add(o); return o; };
+      // (in the group's own frame: the ground under it is y 0 - the group is set on the ground where it stands)
+      const heap = new SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2); heap.scale(7, 2.2, 5.5);
+      mkD(heap, ashM, -6, -0.15, 0);                                            // the heap of ash poured ("שפך הדשן")
+      const heap2 = new SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2); heap2.scale(3.2, 1.1, 2.6);
+      mkD(heap2, ashD, -1.5, -0.1, 3.2);
+      for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, st = mkD(new BoxGeometry(0.8, 0.55, 0.6), stoneM2, 6 + Math.cos(a) * 3.2, 0.2, Math.sin(a) * 3.2); st.rotation.y = -a; }   // the burning place's ring
+      mkD(new CylinderGeometry(3, 3.05, 0.12, 24), ashD, 6, 0.04, 0);
+      for (let k = 0; k < 7; k++) { const lg = mkD(new CylinderGeometry(0.16, 0.18, 2.6, 8), charM, 6 + (k % 3 - 1) * 0.9, 0.3 + Math.floor(k / 3) * 0.3, (k % 2 ? 0.6 : -0.6)); lg.rotation.set(Math.PI / 2, (k * 0.9) % 3, 0); }
+      const SPOTS = { north: [60, -820], east: [905, -110] };
+      const DS = SH.deshenOut = { mode: "north", spot: () => SPOTS[DS.mode], set(m) { this.mode = m === "east" ? "east" : "north"; place(); return this.mode; } };
+      const LBL = { text: "בית הדשן — שפך הדשן ומקום שריפת הנשרפים (חוץ לירושלים)", x: 0, y: 0, z: 0, size: 3.0, layer: "beitHadeshen" };
+      ctx2.labels.push(LBL); ctx2.layers = ctx2.layers || {}; ctx2.layers.beitHadeshen = DG;
+      let placedFor = null;
+      const place = () => {
+        const [x, z] = SPOTS[DS.mode]; const gy = groundAt(x, z, 200, NaN);
+        if (!isFinite(gy)) { placedFor = null; return; }
+        DG.position.set(x, gy, z);
+        for (const o of DG.children) { if (o.userData.by === undefined) o.userData.by = o.position.y; const g2 = groundAt(x + o.position.x, z + o.position.z, gy + 60, gy); o.position.y = o.userData.by + (g2 - gy); }   // every piece on the ground under it (the east is on a slope)
+        DG.updateMatrixWorld(true); placedFor = DS.mode;
+        LBL.x = x; LBL.y = gy + 7; LBL.z = z;
+        try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === LBL) sp.position.set(LBL.x, LBL.y, LBL.z); } catch (_) {}
+        if (ctx2.requestRender) ctx2.requestRender();
+      };
+      let lastTry = 0;
+      if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (placedFor === DS.mode || typeof SH.floorY !== "function") return; const now = performance.now(); if (now - lastTry < 700) return; lastTry = now; place(); });
+    }
     // ORDER_B2 (fix-b2, 22.11.2026 - the user's decisions 16 and 24: "בסדר היום" in the Second Temple's cards): a place -> the stage of the
     // morning service done in it (55-tamid.js, its stages' ids); the card's link starts the presentation "סדר עבודת הבוקר" at that stage
     // (70-ui.js renderLinks). The choice of the stage for each place - a model choice.
