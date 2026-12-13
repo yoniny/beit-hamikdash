@@ -716,7 +716,8 @@
       // NAMES_482 (the user's decision 62, 3.12.2026: the same demonstration had one name here and another in its subject - "להשוות"):
       // a demonstration's name in "הדגמות" is its name in its subject, without the word "הדגמה"
       function ui_demosList() {
-        const thr = () => { const V = ctx.shared.throneVersion; if (V && V.current === "pesukim" && typeof V.set === "function") V.set("targumSheni"); };
+        // WITNESS_CHIP_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 15: הוצג כסא תרגום שני, ובכרטיס נשאר מסומן ״הפסוקים״): גם השבב עובר לגרסה המוצגת
+        const thr = () => { const V = ctx.shared.throneVersion; if (V && V.current === "pesukim" && typeof V.set === "function") { V.set("targumSheni"); try { if (typeof throneRow !== "undefined" && throneRow && typeof throneRow.mark === "function") throneRow.mark("targumSheni"); } catch (_) {} } };
         return [
           // MENU_149_D: the City of David first (agent C's spring; its demonstration only with the spring, 59-parallels.js), then along the route
           // DEMOS_SUB_501 (יוני: לפי מעגל השנה): sub-groups - יום חול, חגים, שאר; the comments that stood between the items:
