@@ -2057,7 +2057,14 @@
         const CHK = { houses: 0, fail: 0, worst: 0 };   // the check: no corner of a house over ground lower than its bottom by more than 0.05
         const check = (x, z, w, d, ry, base) => { const c = Math.cos(ry || 0), n = Math.sin(ry || 0); let bad = 0; for (const [u, v] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) { const gap = base - meshH(x + u * c + v * n, z - u * n + v * c); if (gap > 0.05) { bad = 1; CHK.worst = Math.max(CHK.worst, gap); } } CHK.houses++; CHK.fail += bad; };
         // the houses: in the city, clear of the Millo, the fortress, the stairs and David's house
-        const FZ = ML.fort, clear = (x, z) => !(Math.abs(x - MILLO_C.x) < MILLO_C.w / 2 + 5 && Math.abs(z - MILLO_C.z) < MILLO_C.d / 2 + 5) && !(x > FZ.x0 - 6 && x < FZ.x1 + 6 && z > FZ.z0 - 6 && z < FZ.z1 + 6) && !(Math.abs(x - ML.davidAt[0]) < 14 && Math.abs(z - ML.davidAt[1]) < 12) && Math.hypot(x - POOL_AT[0], z - POOL_AT[1]) > 15 && !(Math.abs(x - GARDEN_C.x) < GARDEN_C.w / 2 + 4 && Math.abs(z - GARDEN_C.z) < GARDEN_C.d / 2 + 4) && Math.hypot(x - TOMBS_AT[0], z - TOMBS_AT[1]) > 10 && segDist(x, z, STAIR_C.a, STAIR_C.b) > 7;
+        // IR_STREET_503 (יוני, 13.12.2026 23:51: ״בעיר דוד תעשה את זה יותר רחוב ולא סתם בתים״): רחוב ראשי מרוצף, רוחבו שש אמות, עולה מראש
+        // המדרגות שליד השילוח צפונה במעלה הרכס אל בית דוד; לאורכו משני צדיו בתים שפתחיהם אליו; ולכל בית בעיר דלת אל הסמטה שלפניו
+        // וחלונות קטנים. אין מקור למקום הרחוב, לרוחבו ולצורת הבתים - בחירת מודל
+        const STREET = [[84, 893], [96, 862], [104, 832], [100, 808], [93, 799]], ST_HW = 3;
+        const streetD = (x, z) => { let d = Infinity; for (let i = 0; i + 1 < STREET.length; i++) d = Math.min(d, segDist(x, z, STREET[i], STREET[i + 1])); return d; };
+        ML.street = STREET;
+        const FZ = ML.fort, clearBase = (x, z) => !(Math.abs(x - MILLO_C.x) < MILLO_C.w / 2 + 5 && Math.abs(z - MILLO_C.z) < MILLO_C.d / 2 + 5) && !(x > FZ.x0 - 6 && x < FZ.x1 + 6 && z > FZ.z0 - 6 && z < FZ.z1 + 6) && !(Math.abs(x - ML.davidAt[0]) < 14 && Math.abs(z - ML.davidAt[1]) < 12) && Math.hypot(x - POOL_AT[0], z - POOL_AT[1]) > 15 && !(Math.abs(x - GARDEN_C.x) < GARDEN_C.w / 2 + 4 && Math.abs(z - GARDEN_C.z) < GARDEN_C.d / 2 + 4) && Math.hypot(x - TOMBS_AT[0], z - TOMBS_AT[1]) > 10 && segDist(x, z, STAIR_C.a, STAIR_C.b) > 7;
+        const clear = (x, z) => clearBase(x, z) && streetD(x, z) > 6.4;   // IR_STREET_503: the street's own houses are placed apart (below)
         let q = 5303; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
         // the houses on the terraces (the coordinator's note): rows along the heights - each terrace a lane on its lower side and a row of
         // houses of different sizes (one or two storeys, flat roofs of earth and plaster), here and there a small court, a gap for an alley
@@ -2071,10 +2078,19 @@
         const sep = (A, B) => { const ca = corners(A), cb = corners(B); for (const r of [A, B]) { const c = Math.cos(r[4]), n = Math.sin(r[4]); for (const [ax2, az2] of [[c, -n], [n, c]]) { let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const [x, z] of ca) { const d = x * ax2 + z * az2; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const [x, z] of cb) { const d = x * ax2 + z * az2; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } if (a1 < b0 || b1 < a0) return true; } } return false; };
         const free = (cx, cz, w, dd, ry) => { const R = [cx, cz, w / 2 + 0.25, dd / 2 + 0.25, ry]; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const L3 = OCC.get((Math.floor(cx / 12) + i) + "," + (Math.floor(cz / 12) + j)); if (L3) for (const q of L3) if (!sep(R, q)) return false; } return true; };
         const take = (cx, cz, w, dd, ry) => { const k2 = okey(cx, cz); if (!OCC.has(k2)) OCC.set(k2, []); OCC.get(k2).push([cx, cz, w / 2, dd / 2, ry]); };
+        const dr = [], wn = [];   // IR_STREET_503: each house's door (to its lane or its street) and its small windows
+        let FRONT = 1;   // +1: the house's front at its local +z; -1: at its local -z (set by the caller: toward the lane or the street)
         const house = (cx, cz, w, dd, ry) => {   // walls from under the lowest ground of the footprint (a foundation down the slope), one storey or two
           const [lo, hi] = foot(cx, cz, w, dd, ry), two = rr() < 0.3, top = hi + (two ? 5.8 : 3.1) + rr() * 0.4, ci = Math.floor(rr() * WALLC.length);
           hs.push([cx, lo - 0.6, cz, w, top - lo + 0.6, dd, ry]); hsC.push(WALLC[ci]); check(cx, cz, w, dd, ry, lo - 0.6);
           rf.push([cx, top, cz, w + 0.25, 0.28, dd + 0.25, ry]); rfC.push(ROOFC[(ci + Math.floor(rr() * 3)) % ROOFC.length]);
+          const c = Math.cos(ry), n = Math.sin(ry), at = (u, v) => [cx + u * c + v * n, cz - u * n + v * c];   // local (u along the front, v out of it) -> world
+          const fv = FRONT * (dd / 2 + 0.05), du = (rr() - 0.5) * Math.max(0, w - 2.4);
+          const [dx2, dz2] = at(du, fv), [g0] = footMin(dx2, dz2, 1.2, 0.3, ry, 3);
+          if (g0 + 2.4 < top - 0.3) dr.push([dx2, g0 - 0.05, dz2, 1.15, 2.35, 0.12, ry]);
+          const wu = du > 0 ? du - 1.9 : du + 1.9;
+          if (Math.abs(wu) < w / 2 - 0.6) { const [wx, wz] = at(wu, fv); wn.push([wx, g0 + 1.5, wz, 0.7, 0.65, 0.1, ry]); }
+          if (two) for (const u of [-w / 4, w / 4]) { const [wx, wz] = at(u, fv); if (top - 1.9 > g0 + 3) wn.push([wx, top - 1.9, wz, 0.75, 0.75, 0.1, ry]); }
         };
         const CXM = (IR_C.W + IR_C.E) / 2, CZM = (IR_C.N + IR_C.tip[1]) / 2;
         // flights of steps between the terraces: up each rise, every 30-40 amot along it; their places taken before the houses, the retaining
@@ -2096,12 +2112,30 @@
             }
           }
         }
+        // IR_STREET_503: the street's houses first - on both its sides, their fronts and doors to it, a gap now and then for a lane
+        for (let i = 0; i + 1 < STREET.length; i++) {
+          const [ax, az] = STREET[i], [bx, bz] = STREET[i + 1], Le = Math.hypot(bx - ax, bz - az), vx = (bx - ax) / Le, vz = (bz - az) / Le, ry = -Math.atan2(vz, vx);
+          for (const sd of [-1, 1]) {
+            const nx3 = -vz * sd, nz3 = vx * sd;   // out of the street, to this side
+            FRONT = (Math.sin(ry) * nx3 + Math.cos(ry) * nz3) > 0 ? -1 : 1;   // the front toward the street
+            let sPos = 1.5 + rr() * 1.5, run = 0;
+            while (sPos < Le - 2) {
+              const w = 4.4 + rr() * 2.6, dd = 4 + rr() * 1.2; if (sPos + w > Le - 1) break;
+              const off = ST_HW + 0.35 + dd / 2, cx = ax + vx * (sPos + w / 2) + nx3 * off, cz = az + vz * (sPos + w / 2) + nz3 * off;
+              sPos += w + 0.35 + rr() * 0.6; run++;
+              if (run > 3 + rr() * 3) { sPos += 3; run = 0; }   // a lane between the houses
+              if (!inPoly(cx, cz) || !clearBase(cx, cz) || lowK(cx, cz) > 0.2 || streetD(cx, cz) < ST_HW + dd / 2 + 0.2 || !free(cx, cz, w, dd, ry)) continue;
+              take(cx, cz, w, dd, ry); house(cx, cz, w, dd, ry);
+            }
+          }
+        }
         for (let k = 0; k < 12 && hs.length < IR_C.houses; k++) {
           const dk = 2 + k * GR.RS, ring = inset(dk + 4.6);   // the row on the terrace's level part, the lane below it (toward the wall)
           if (!ring) break;
           for (let i = 0; i < ring.length && hs.length < IR_C.houses; i++) {
             const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], Le = Math.hypot(bx - ax, bz - az), vx = (bx - ax) / Le, vz = (bz - az) / Le, ry0 = -Math.atan2(vz, vx);
             let nx2 = -vz, nz2 = vx; if (nx2 * (CXM - ax) + nz2 * (CZM - az) < 0) { nx2 = -nx2; nz2 = -nz2; }   // inward (uphill)
+            FRONT = (Math.sin(ry0) * nx2 + Math.cos(ry0) * nz2) > 0 ? -1 : 1;   // IR_STREET_503: the front downhill, to the lane below the row
             let sPos = 2.5 + rr() * 2, run = 0;
             while (sPos < Le - 3 && hs.length < IR_C.houses) {
               const yard = rr() < 0.16, w = yard ? 7.5 + rr() * 1.5 : 3.8 + rr() * 4.4, dd = yard ? 5.2 : 3.8 + rr() * 1.3;
@@ -2153,6 +2187,8 @@
           drop(hs, 1, (h) => inGate(h[0], h[2], GATE.w / 2 + 1.2 + Math.max(h[3], h[5]) / 2, -2, 17), [[hsC, 1], [rf, 1], [rfC, 1]]);
           drop(courts, 2, (b) => along(b));
           drop(rw, 1, (b) => along(b));
+          { const crossS = (b) => { const c = Math.cos(b[6] || 0), n = Math.sin(b[6] || 0), lz = b[5] > b[3], len = lz ? b[5] : b[3], ux = lz ? n : c, uz = lz ? c : -n; for (let u = -0.5; u <= 0.5001; u += 0.125) if (streetD(b[0] + ux * u * len, b[2] + uz * u * len) < ST_HW + 0.4) return true; return false; };
+            drop(rw, 1, crossS); drop(courts, 2, crossS); }   // IR_STREET_503: the street climbs through the terraces' rises on its own paving
           drop(tst, 6, (b) => inGate(b[0], b[2], GATE.w / 2 + 1.6, -1, 17));   // (GATES_484: the three margins as they were, round the wider gate)
         }
         // (WALK_CITY_483: a flight's four steps and its two low side walls in two meshes - the side walls are fences for the walker, the
@@ -2161,6 +2197,36 @@
         ML.stepFlights = tst.length / 6;
         const pts = hs;
         instBoxesC(CG, hs, hsC, "irDavidHouses"); instBoxesC(CG, rf, rfC, "irDavidHousesRoof");
+        // IR_STREET_503: the doors (wood) and windows (dark) - only of the houses that stayed (the gates' ways took some)
+        {
+          const keepNear = (b) => hs.some((h) => Math.abs(h[0] - b[0]) < (h[3] + h[5]) / 2 + 0.6 && Math.abs(h[2] - b[2]) < (h[3] + h[5]) / 2 + 0.6);
+          const drK = dr.filter(keepNear), wnK = wn.filter(keepNear);
+          if (drK.length) instBoxes(CG, drK, new MeshStandardMaterial({ color: 0x5a3e26, roughness: 0.85 }), "irDavidDoors");
+          if (wnK.length) instBoxes(CG, wnK, new MeshStandardMaterial({ color: 0x2a2219, roughness: 1 }), "irDavidWindows");
+          ML.doorCount = drK.length;
+        }
+        // IR_STREET_503: the street's paving - a ribbon on the drawn ground (each point 0.12 over it), its stones by the amah
+        {
+          const PTS = []; for (let i = 0; i + 1 < STREET.length; i++) { const [ax, az] = STREET[i], [bx, bz] = STREET[i + 1], Le = Math.hypot(bx - ax, bz - az), N = Math.ceil(Le / 1.5); for (let k = 0; k < N; k++) PTS.push([ax + (bx - ax) * k / N, az + (bz - az) * k / N]); }
+          PTS.push(STREET[STREET.length - 1]);
+          const pos = [], uv = [], idx = []; let along = 0;
+          PTS.forEach(([x, z], k) => {
+            const [px, pz] = PTS[Math.max(0, k - 1)], [qx, qz] = PTS[Math.min(PTS.length - 1, k + 1)], L = Math.hypot(qx - px, qz - pz) || 1, tx = (qx - px) / L, tz = (qz - pz) / L;
+            if (k) along += Math.hypot(x - PTS[k - 1][0], z - PTS[k - 1][1]);
+            for (const sd of [-1, 1]) { const ex = x - tz * sd * ST_HW, ez = z + tx * sd * ST_HW, y = Math.max(meshH(ex, ez), meshH(x, z)) + 0.12; pos.push(ex, y, ez); uv.push((sd + 1) * ST_HW / 2 / 3, along / 3); }
+            if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+          });
+          const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+          const pm = (M2.paveFine || M2.pave || M2.stoneLight || M2.stone).clone(); pm.side = DoubleSide;
+          const street = new Mesh(g, pm); street.name = "irDavidStreet"; street.receiveShadow = true; street.userData.noPick = true; CG.add(street);
+          // a few men on the street, at its sides
+          try {
+            const PPs = tm_people(ctx), pts = [];
+            for (let k = 3; k < PTS.length - 2; k += 4) { const [x, z] = PTS[k], [qx, qz] = PTS[k + 1], L = Math.hypot(qx - x, qz - z) || 1, tx = (qx - x) / L, tz = (qz - z) / L, sd = k % 8 < 4 ? 1 : -1, ex = x - tz * sd * (ST_HW - 0.9), ez = z + tx * sd * (ST_HW - 0.9); pts.push([ex, ez, Math.atan2(tx, tz) + (k % 3 ? 0 : Math.PI), Math.max(meshH(ex, ez), meshH(x, z)) + 0.12]); }
+            const RBs = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x7a6a50];
+            RBs.forEach((rb, ci) => { const my = pts.filter((p, k) => k % RBs.length === ci); if (my.length) PPs.crowd(CG, my, { y: my[0][3], s: 1.4, pose: "stand", kind: "worker", robe: rb, tone: (i) => (i + ci) % 4, name: "irDavidStreetMen" }); });
+          } catch (e) { console.warn("[parallels] street people", e && e.message); }
+        }
         if (courts.length) instBoxes(CG, courts, M2.stoneLight || M2.stone, "irDavidCourts");
         if (rw.length) instBoxes(CG, rw, M2.stone, "irDavidTerraces");
         ML.terraceCount = rw.length; ML.courtCount = courts.length / 2; ML.chk = CHK;
@@ -2376,7 +2442,7 @@
         // What he walks ON is the ground, the slopes, the flights' steps, the stairs' treads, the terraces' walls (climbed from below when
         // under two amot, stepped down from above - the engine's own rules) and the gates' thresholds and steps (userData.walkTread);
         // everything else of the city is a barrier - a wall, never a floor, and no place for a walk to begin in or on (WALK_START_483).
-        CG.traverse((o) => { if (!o.isMesh || o.userData.walkNot) return; o.userData.walkFloor = true; if (!/^irDavid(Ground|Slopes|Steps|Stairs|Terraces)$/.test(o.name) && !o.userData.walkTread) o.userData.walkBarrier = true; });
+        CG.traverse((o) => { if (!o.isMesh || o.userData.walkNot) return; o.userData.walkFloor = true; if (!/^irDavid(Ground|Slopes|Steps|Stairs|Terraces|Street)$/.test(o.name) && !o.userData.walkTread) o.userData.walkBarrier = true; });
         ML.cityParts = { wallG, breachFill, outer, towers, fortG, towerG, stairG, davidG, arkTent };
         try { buildChannel(); } catch (e) { console.warn("[parallels] channel", e && e.message); }
         applyMillo();
