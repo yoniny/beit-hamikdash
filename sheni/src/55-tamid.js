@@ -75,7 +75,7 @@
     const TM = SH.tamid = {
       order: "abba", lamps: "rambam", belt: "kilayim", mitz: "rashi", ephod: "rashi", shalom: "mishna", kidd: "tk", hp: "off", active: false, stage: -1, sec: 0, qa: null,
       dbgW: () => W,   // (בדיקות: העולם של ההדגמה - הדמויות, הטלה, הכלים)
-      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp }),
+      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp, magr: TM.magr || "braita" }),
       // HP_TAMID_A2 (the user's decision 70 a): the high priest in his eight garments - Tamid 7:1, 7:3 (88:38, 40) - "בזמן שכהן גדול
       // נכנס להשתחוות" and "בזמן שכהן גדול רוצה להקטיר": in the stages of the blessing and of the limbs, when chosen
       setHp: (m) => { TM.hp = m === "on" ? "on" : "off"; retour(); return TM.hp; },
@@ -93,6 +93,11 @@
       // the ephod's breadth (the user, 12.11.2026: Rashi and the Rambam): Rashi "רחבו כמדת רחב גבו של אדם ויותר" (28:6), girded round to
       // the front (28:26); the Rambam "רחבו כרחב גבו של אדם מכתף לכתף" (Klei HaMikdash 9:9) - at once
       setEphod: (m) => { TM.ephod = m === "rambam" ? "rambam" : "rashi"; applyGarb(); return TM.ephod; },
+      // MAGREFA_TWO_503 (יוני, 14.12.2026: ״לגבי המגרפה יש מח׳ בגמ׳ בערכין איך היתה נראית״): ערכין יא. (134:342) - שמואל: ״עשרה נקבים היו בה,
+      // כל אחד ואחד מוציא עשרה מיני זמר״, ורש״י שם (2190:390): ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״; הברייתא: ״היא אמה
+      // וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר״ (״מתניתא גוזמא״ - רב נחמן בר יצחק). The box, its
+      // handle and its size are the Baraita's (decision 62); in Shmuel's reading the same box, a reed in each hole (their length - model choice)
+      setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; return TM.magr; },
       // the opinions table's row "סדר עבודת הבוקר": while the presentation runs, it is built again in the new order at the same stage
       setOrder: (m) => {
         const v = m === "rambam" ? "rambam" : "abba";
@@ -118,6 +123,7 @@
       camAt: (i, sec, o) => { const ck = CAMK[TM.list(o)[i]]; return ck ? camKey(ck(o || TM.order), sec) : null; },   // (tests: the moving eye)
       figAt: (k) => (W && W.figs[k] ? Object.assign({}, W.figs[k].st) : null),   // (tests: where a figure stands)
       figKeys: () => (W ? Object.keys(W.figs) : []),   // (tests: the figures' names - the path check against the table and the walls)
+      propsAll: () => (W ? W.props : null),   // HANDS_LIMBS_503 (tests: is each held thing in its hand?)
       figObj: (k) => (W && (k === "lamb" ? W.lamb : W.figs[k])) || null,   // (RING_NECK_501: גם הטלה, לבדיקות)   // HANDS_K (tests: the figure itself - its hands and feet at kiddush)
       kidEyes: () => Array.from(kidEyeMemo.entries()).map(([k, v]) => [k, v.how, v.E]),   // KID_CLEAR_470 (tests: the kiddush's side eye chosen, by layout)
       qaClear: (e, t) => {   // TAMID_QA_207 (tests: is the line from the target to the eye free of the model's solids?)
@@ -1152,13 +1158,13 @@
         g.add(ash);
         g.userData.ash = ash;
         return g;
-      })(), { p: [0, -0.32, 0.22], r: [0, 0, 0] });
+      })(), { p: [0, -0.32, 0.22], r: [0, 0, 0] }).handle = { at: [-0.32, 0.39, 0], atL: [0.32, 0.39, 0], dir: [0, 0, 1] };   // HANDS_LIMBS_503: by its handle (until now before the hand, 0.23 from it), hanging outward
       prop("kuz", (() => {   // "והכוז דומה לקיתון גדול של זהב" (3:6): a pitcher with a handle
         const g = new Group();
         g.add(mesh(new LatheGeometry([V2(0.001, 0), V2(0.17, 0.02), V2(0.21, 0.18), V2(0.16, 0.42), V2(0.1, 0.52), V2(0.13, 0.6)], 14), MAT.gold));
         g.add(mesh(new TorusGeometry(0.12, 0.022, 6, 12, Math.PI * 1.2).rotateY(HP), MAT.gold, 0, 0.36, -0.2));
         return g;
-      })(), { p: [0, -0.3, 0.12], r: [0, 0, 0] });
+      })(), { p: [0, -0.3, 0.12], r: [0, 0, 0] }).handle = { at: [0, 0.4, -0.32], dir: [1, 0, 0] };   // HANDS_LIMBS_503: by its handle (until now 0.19 from the hand)
       prop("kaf", (() => {   // "והכף דומה לתרקב גדול של זהב... והבזך היה בתוכו, מלא וגדוש קטרת. וכסוי היה לו" (6:3 / 5:4)
         const g = new Group();
         g.add(mesh(new CylinderGeometry(0.34, 0.26, 0.36, 14, 1, true), MAT.gold, 0, 0.18, 0));
@@ -1180,7 +1186,7 @@
         g.add(mesh(new CylinderGeometry(0.2, 0.15, 0.1, 12), MAT.gold, 0, 0.05, 0));
         g.add(mesh(new SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, HP).scale(1, 0.5, 1), MAT.incense, 0, 0.1, 0));
         return g;
-      })(), { p: [0, -0.06, 0.12], r: [0, 0, 0] });
+      })(), { p: [0, -0.06, 0.12], r: [0, 0, 0] }).handle = { at: [0, 0.09, -0.19], dir: [1, 0, 0] };   // HANDS_LIMBS_503: by its rim (until now 0.12 from the hand)
       // MAGREFA_ERCHIN_A2 (the user's decision 62): the magrefa that is thrown (Tamid 5:6) as the Gemara, Arachin 11a (134:342) "היא אמה
       // וגבוהה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה" - a box of an amah, an amah high, a handle out of it, ten holes. Its breadth
       // (half an amah), its metal and the holes' places - model choices. Until now a broad blade on a handle.
@@ -1189,6 +1195,11 @@
         g.add(mesh(new BoxGeometry(1.0, 1.0, 0.5), MAT.bronze, 0, 0, 1.2));
         const hm = new MeshStandardMaterial({ color: 0x1a120c, roughness: 1 });
         for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const h = new Mesh(new CircleGeometry(0.055, 10), hm); h.position.set(-0.36 + c * 0.18, 0.2 - r * 0.4, 1.2 + 0.252); g.add(h); }
+        const reeds = new Group(); reeds.visible = TM.magr === "shmuel"; g.add(reeds); g.userData.reeds = reeds;   // MAGREFA_TWO_503: Rashi - a reed in each hole, ten holes in each reed
+        const reedM = std(0xc8b27a, { roughness: 0.7 });
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const x = -0.36 + c * 0.18, y = 0.2 - r * 0.4, L = 0.55 + ((r * 5 + c) % 4) * 0.08;
+          reeds.add(mesh(new CylinderGeometry(0.035, 0.04, L, 8).rotateX(HP), reedM, x, y, 1.2 + 0.25 + L / 2));
+          for (let k = 0; k < 10; k++) { const hh = new Mesh(new CircleGeometry(0.011, 6), hm); hh.position.set(x, y + 0.036, 1.2 + 0.3 + k * (L - 0.1) / 10); hh.rotation.x = -HP; reeds.add(hh); } }
         g.add(mesh(new CylinderGeometry(0.028, 0.028, 0.95, 8).rotateX(HP), MAT.wood, 0, 0, 0.5));   // HAND_GRIP_A2: as thick as the hand's ring (0.04 until now)
         return g;
       })(), { p: [0, 0, 0], r: [1.0, 0, 0] }, false).handle = { at: [0, 0, 0.1], dir: [0, 0, 1] };   // held by its handle's end, along the hand's ring
@@ -1465,16 +1476,46 @@
           if (flip) F2.rotation.y = Math.PI;
           g.add(F2); return F2;
         };
+        // HANDS_LIMBS_503: the two parts of a limb-pair, each in its own group (see 1..5 below). How each hangs from its hand (in the carrier's
+        // body; model choices after the mishnah): the head by its horns, the neck's cut up and the muzzle down and back toward his arm; a leg by
+        // its shank over the hoof, the haunch down, the skin's side out (away from him); the fat tail by its root, dangling; the breast and the
+        // neck by their ends, hanging; a flank by its edge, hanging, the skin's side out
+        const TURN = { head: [[1, 0, 0], [0, -0.32, 0.95]], tail: [[1, 0, 0], [0, 0, 1]],
+          legR: [[0, 1, 0], [-1, 0, 0]], legL: [[0, 1, 0], [1, 0, 0]], breast: [[0, 1, 0], [0, 0, 1]], neck: [[0, 1, 0], [1, 0, 0]],
+          flankR: [[0, 1, 0], [-1, 0, 0]], flankL: [[0, -1, 0], [1, 0, 0]] };
+        const pair = (bR, plR, hpR, tR, bL, plL, hpL, tL) => {
+          const g = new Group(), parts = {};
+          for (const [side, b, pl, hp, tn] of [["R", bR, plR, hpR, tR], ["L", bL, plL, hpL, tL]]) {
+            const q = new Group(); b(q, 0, 0, 0); q.position.set(pl[0], pl[1], pl[2]); q.rotation.set(0, pl[4] || 0, pl[3] || 0); g.add(q);
+            const [bx, by] = TURN[tn], X = new Vector3(...bx).normalize(), Y = new Vector3(...by).normalize(), Z = new Vector3().crossVectors(X, Y).normalize();
+            Y.crossVectors(Z, X);
+            parts[side] = { o: q, hp: new Vector3(...hp), q: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(X, Y, Z)), p0: q.position.clone(), q0: q.quaternion.clone() };
+          }
+          g.userData.parts = parts; return g;
+        };
         return {
-          1: () => { const g = new Group(); head(g, -0.2, 0.16, 0.06); leg(g, -0.05, 0.12, -0.16, 0.08); return g; },
-          2: () => { const g = new Group(); leg(g, -0.32, 0.1, -0.09, 0.1, 0.85, true); leg(g, -0.28, 0.12, 0.1, 0.06, 0.85, true); return g; },
-          3: () => { const g = new Group(); leg(g, -0.05, 0.12, 0.12, 0.06); const tl = lathe([[0.0, -0.02], [0.12, 0.02], [0.17, 0.12], [0.16, 0.24], [0.11, 0.33], [0.05, 0.38], [0.02, 0.44], [0.0, 0.45]], mFat, 16); tl.geometry.rotateX(HP); tl.scale.set(1.1, 0.45, 1); tl.position.set(-0.18, 0.08, -0.2); tl.rotation.y = 0.4; g.add(tl); return g; },   // the fat tail of the sheep, broad and flat
-          4: () => { const g = new Group(); const br = mesh(new SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, HP).scale(1.15, 0.55, 1), mMeat, -0.13, 0.06, 0); g.add(br);
-            for (let k = 0; k < 4; k++) g.add(mesh(new BoxGeometry(0.03, 0.02, 0.32), mBone, -0.26 + k * 0.085, 0.16 - Math.abs(k - 1.5) * 0.02, 0));
-            g.add(cap(0.075, 0.22, mMeat2, 0.2, 0.1, 0.02, 0, 0, HP)); g.add(cap(0.03, 0.3, mFat, 0.22, 0.17, 0.02, 0, 0, HP));   // the neck, and the windpipe on it
-            for (let k = 0; k < 4; k++) { const rg = mesh(new TorusGeometry(0.032, 0.008, 4, 10), mBone, 0.1 + k * 0.07, 0.17, 0.02); rg.rotation.y = HP; g.add(rg); }
-            return g; },
-          5: () => { const g = new Group(); ribs(g, 0, 0.06, -0.2, 0.36, 0.5, false); ribs(g, 0, 0.14, 0.18, 0.36, 0.5, true); return g; },
+          // HANDS_LIMBS_503 (יוני, 14.12.2026: ״לא מחובר לידים שלו - בדוק בכולם״): until now each limb was one piece at the right hand only, the
+          // left hand empty and the meat hanging before them. Now each piece in its own hand, as in Tamid 4:3 (88:25): ״הראש בימינו, וחוטמו
+          // כלפי זרועו, וקרניו בין אצבעותיו, ובית שחיטתו מלמעלן... והרגל של ימין בשמאלו, ובית עורו לחוץ. השני, בשתי ידים, של ימין בימינו, של
+          // שמאל בשמאלו... השלישי, בעקץ וברגל. העקץ בימינו, והאליה מדלדלת בין אצבעותיו... הרגל של שמאל בשמאלו... הרביעי, בחזה ובגרה. החזה
+          // בימינו, והגרה בשמאלו... החמישי, בשתי דפנות. של ימין בימינו, ושל שמאל בשמאלו, ובית עורן לחוץ״. A part: its place in the group (on
+          // the ramp, as before), the point by which the hand holds it (hp), and its turn in the carrier's body (x: his left, y: up, z: ahead) -
+          // where its own x and y axes go (bx, by)
+          1: () => pair(head, [-0.2, 0.16, 0.06, 0], [0, 0.118, -0.07], "head",
+                        (q) => leg(q, 0, 0, 0, 0), [-0.05, 0.12, -0.16, 0.08], [0.62, 0, 0], "legL"),
+          2: () => pair((q) => leg(q, 0, 0, 0, 0, 0.85, true), [-0.32, 0.1, -0.09, 0.1], [0.52, 0, 0], "legR",
+                        (q) => leg(q, 0, 0, 0, 0, 0.85, true), [-0.28, 0.12, 0.1, 0.06], [0.52, 0, 0], "legL"),
+          3: () => pair((q) => { const tl = lathe([[0.0, -0.02], [0.12, 0.02], [0.17, 0.12], [0.16, 0.24], [0.11, 0.33], [0.05, 0.38], [0.02, 0.44], [0.0, 0.45]], mFat, 16); tl.geometry.rotateX(HP); tl.scale.set(1.1, 0.45, 1); q.add(tl); },   // the fat tail of the sheep, broad and flat
+                        [-0.18, 0.08, -0.2, 0, 0.4], [0, 0, 0.03], "tail",
+                        (q) => leg(q, 0, 0, 0, 0), [-0.05, 0.12, 0.12, 0.06], [0.62, 0, 0], "legL"),
+          4: () => pair((q) => { q.add(mesh(new SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, HP).scale(1.15, 0.55, 1), mMeat, 0, 0, 0));
+                          for (let k = 0; k < 4; k++) q.add(mesh(new BoxGeometry(0.03, 0.02, 0.32), mBone, -0.13 + k * 0.085, 0.1 - Math.abs(k - 1.5) * 0.02, 0)); },
+                        [-0.13, 0.06, 0, 0], [0.2, 0.02, 0], "breast",
+                        (q) => { q.add(cap(0.075, 0.22, mMeat2, 0, 0, 0, 0, 0, HP)); q.add(cap(0.03, 0.3, mFat, 0.02, 0.07, 0, 0, 0, HP));   // the neck, and the windpipe on it
+                          for (let k = 0; k < 4; k++) { const rg = mesh(new TorusGeometry(0.032, 0.008, 4, 10), mBone, -0.1 + k * 0.07, 0.07, 0); rg.rotation.y = HP; q.add(rg); } },
+                        [0.2, 0.1, 0.02, 0], [0.17, 0, 0], "neck"),
+          5: () => pair((q) => ribs(q, 0, 0, 0, 0.36, 0.5, false), [0, 0.06, -0.2, 0], [0.22, 0, 0], "flankR",
+                        (q) => ribs(q, 0, 0, 0, 0.36, 0.5, true), [0, 0.14, 0.18, 0], [-0.22, 0, 0], "flankL"),
           6: () => { const g = new Group(); g.add(mesh(new CylinderGeometry(0.3, 0.22, 0.12, 16, 1, true), MAT.silver, 0, 0.06, 0)); g.add(mesh(new CylinderGeometry(0.22, 0.22, 0.02, 16), MAT.silver, 0, 0.005, 0));   // the bazakh, a broad shallow dish
             for (let k = 0; k < 5; k++) { const c2 = mesh(new TorusGeometry(0.07 + (k % 3) * 0.025, 0.035, 8, 18), k % 2 ? mMeat2 : std(0xd99a8a, { roughness: 0.5 }), Math.cos(k * 1.7) * 0.11, 0.08 + (k % 2) * 0.03, Math.sin(k * 1.7) * 0.11); c2.rotation.set(HP + (k % 3) * 0.2, 0, k * 0.6); g.add(c2); }
             g.add(mesh(new SphereGeometry(0.09, 10, 8).scale(1.3, 0.6, 1), std(0x6e2a26, { roughness: 0.45 }), -0.04, 0.1, 0.02));   // the liver among them
@@ -1488,6 +1529,7 @@
         else if (i === 9) o = (() => { const g = new Group(); g.add(mesh(new LatheGeometry([V2(0.001, 0), V2(0.16, 0.02), V2(0.19, 0.2), V2(0.1, 0.42), V2(0.12, 0.5)], 12), MAT.gold)); return g; })();
         else o = LIMB[i]();
         prop("p" + i, o, i === 9 ? { p: [0, 0.02, 0], r: [0, 0, 0] } : { p: [0, -0.16, 0.24], r: [0, 0, 0] });   // JUG_IN_HAND_451 (the user 26.11.2026, a picture of the wine: the jug hung in the air before his hand): the jug by its neck in the hand; the limbs and the trays before the hands, as they were
+        if (i === 6) props.p6.handle = { at: [0, 0.12, -0.3], dir: [1, 0, 0] };   // HANDS_LIMBS_503: the entrails' dish held in one hand (the one who takes them up) - by its rim
       }
       // KORBAN_501: an individual's olah - all its limbs in one large dish, carried by one priest (the Rambam, Maaseh HaKorbanot 6:19,
       // 341:107: "אבל עולות היחיד אם רצו להוליך נתחיה בפחות מאלו או ביותר מוליכין"); the shelamim's waving - the fats with the breast and
@@ -1496,7 +1538,7 @@
         const dish = (r) => { const g = new Group(); g.add(mesh(new CylinderGeometry(r, r * 0.82, 0.12, 22, 1, true), MAT.silver, 0, 0.06, 0)); g.add(mesh(new CylinderGeometry(r * 0.82, r * 0.82, 0.02, 22), MAT.silver, 0, 0.01, 0)); return g; };
         // TWO_HANDS_502: הבזך בשתי הידיים, בשפתו משני צדיו - קטן מעט (רדיוס 0.5 במקום 0.6), שיהיה בהישג שתי הזרועות; האיברים בתוכו בהתאם
         const bz = dish(0.5);
-        for (const [i, x, z, ry, sc] of [[1, -0.19, -0.14, 0.4, 0.7], [2, 0.15, -0.17, -0.3, 0.7], [3, -0.1, 0.17, 1.2, 0.7], [4, 0.19, 0.14, 2.2, 0.64], [5, 0, 0, 0.2, 0.6]]) { const o = LIMB[i](); o.scale.setScalar(sc); o.position.set(x, 0.07, z); o.rotation.y = ry; bz.add(o); }
+        for (const [i, x, z, ry, sc] of [[1, -0.19, -0.14, 0.4, 0.7], [2, 0.15, -0.17, -0.3, 0.7], [3, -0.1, 0.17, 1.2, 0.7], [4, 0.19, 0.14, 2.2, 0.64], [5, 0, 0, 0.2, 0.6]]) { const o = LIMB[i](); o.scale.setScalar(sc); o.position.set(x, 0.07, z); o.rotation.y = ry; o.userData.noBB = true; bz.add(o); }
         // SALT_CLEAR_502: המלח שעל האיברים אחרי המליחה - גרגרים לבנים על פני האיברים (נמצאים בקרן אנכית מלמעלה), נגלים לפי N.bzSalt
         { bz.updateMatrixWorld(true); const rc = new Raycaster(), dn = new Vector3(0, -1, 0), lm = []; bz.children.forEach((c, i) => { if (i > 1) lm.push(c); });
           const coat = new Group(), gM = MAT.salt; let q = 977; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
@@ -2002,7 +2044,7 @@
           const q = pathAt(Pth, d);
           Object.assign(f.st, { vis: true, x: q.x, y: q.y, z: q.z });
           if (q.yaw != null && u < 1) f.st.yaw = q.yaw;
-          if (u < 1) { const v = Pth.len / T; f.st.pose = o.carry ? "walkCarry" : o.hold ? "walkHold" : "walk"; f.st.ph = v > 3.2 ? (tau - t0) * 14 : d * 4.5; }
+          if (u < 1) { const v = Pth.len / T; f.st.pose = o.hang ? "walkHang" : o.carry ? "walkCarry" : o.hold ? "walkHold" : "walk"; f.st.ph = v > 3.2 ? (tau - t0) * 14 : d * 4.5; }
           else { if (q.yaw != null) f.st.yaw = q.yaw; f.st.pose = o.end || "stand"; if (o.yaw != null) f.st.yaw = o.yaw; }
         },
         // to a point by the court's ways, from where the figure stood when the stage began (or o.from)
@@ -2032,7 +2074,7 @@
         // also named the reading (״ואחרים מסדרין״ - the Tiferet Yisrael's; the third pile - Rabbi Yose's), the name stays in the words
         tag(k, text, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.tag = text; },
         cloak(k, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.cloak = true; },   // NIGHT_SIT_305: wrapped in his cloak
-        hold(k, p, hand, t) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: k, hand }); },
+        hold(k, p, hand, t, o) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: k, hand, split: !!(o && o.split), two: (o && o.two) || null }); },   // HANDS_LIMBS_503: split - each part in its hand; two - in both hands
         put(p, x, y, z, t, ry = 0, rx = 0) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: null, x, y: y == null ? floorAt(x, z) : y, z, ry, rx }); },
         putA(p, x, lz, t, ry = 0, y = null) { a.put(p, x, y, lz + D, t, ry); },   // by the altar: (x, z) in its own frame
         // a thrown or tossed prop flying from where it is to a point between two times (an arc of height h)
@@ -2792,8 +2834,8 @@
       const ROW = (i) => [44.4 + i * 1.3, hz + 6.2];
       const give = (k, p, i, t, back = true) => {
         a.go(k, to, t - 2.4, t - 0.4, { yaw: Math.PI + 0.9 });
-        a.hold(k, p, "R", t);
-        if (back) a.walk(k, [to, ROW(i)], t + 0.5, t + 2.6, { carry: true, yaw: Math.PI });
+        a.hold(k, p, "R", t, i < 5 ? { split: true } : { two: "rim" });   // HANDS_LIMBS_503: each part in its hand, as they stand in the row (4:3)
+        if (back) a.walk(k, [to, ROW(i)], t + 0.5, t + 2.6, { carry: i >= 5, hang: i < 5, yaw: Math.PI });
       };
       give("s5", "p1", 0, 10.6, false); a.walk("s5", [to, [hx + 1.6, hz + 2.6]], 11.1, 12.2, { carry: true, yaw: Math.PI + 0.6 }); give("s5", "p1", 0, 23.6);
       give("s6", "p2", 1, 20.8);
@@ -2822,11 +2864,11 @@
       NINE.forEach((k, i) => {
         const row = [44.4 + i * 1.3, -33.4];
         a.walk(k, [a.from(k, row), row], 0, 0.8 + i * 0.25, { yaw: Math.PI });   // NINE_215: a walk to the row (until 2.0.14 set there at once)
-        a.hold(k, "p" + (i + 1), "R", 0.4);
+        a.hold(k, "p" + (i + 1), "R", 0.4, i < 5 ? { split: true } : i < 8 ? { two: "rim" } : null);   // HANDS_LIMBS_503: the dish, the flour and the cakes in both hands
         const s = onRamp(i);
         // TABLES_215: west of the two tables by the altar's south-west corner (x 39.4..40.6, z 28..31.2) - until 2.0.14 the way cut over
         // the silver table's corner
-        a.walk(k, [row, [38.4, -10], [38.4, 26], [38.2, 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), [48.9, s[1]]], 1 + i * 0.25, 11 + i * 0.25, { carry: true, yaw: -HP });
+        a.walk(k, [row, [38.4, -10], [38.4, 26], [38.2, 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), [48.9, s[1]]], 1 + i * 0.25, 11 + i * 0.25, { carry: i >= 5, hang: i < 5, yaw: -HP });
         a.put("p" + (i + 1), s[0], null, s[1], 12 + i * 0.12, HP);
         a.pose(k, "place", 11.4 + i * 0.25, 12.6 + i * 0.25);
       });
@@ -3081,7 +3123,7 @@
         // the altar, some 70 amot - they ran it in 3 s), in Abaye's they are at their places already (they came in the stage before)
         const at = [48.9, onRamp(6 + i)[1] + 0.6], t = 5.2 + i * 4.4;
         a.go(k, at, 0, 5.0 + i * 0.6, { yaw: -HP });
-        a.hold(k, "p" + (7 + i), "R", t);
+        a.hold(k, "p" + (7 + i), "R", t, i < 2 ? { two: "rim" } : null);   // HANDS_LIMBS_503: the flour and the cakes in both hands
         a.walk(k, [at, A(59.6, (at[1] - D + 12.2) / 2), A(59.8, 12.2), UPTOP], t + 0.2, t + 2.6, { carry: true, yaw: HP * 0.6 });   // EAST_UP_211
         a.pose(k, "throw", t + 2.7, t + 3.3);
         a.fx("hiss", t + 3.4);   // SOUND_211
@@ -3167,7 +3209,7 @@
     SC.sof = () => {};
     // ---------------------------------------------------------------- applying the state to the scene
     const POSES = {   // [right shoulder x, abduct, elbow], [left ...], lean - the arm hangs down; a negative x lifts it forward
-      stand: [[0.05, 0.08, -0.15], [0.05, 0.08, -0.15], 0], hold: [[-0.55, 0.05, -1.0], [0.05, 0.08, -0.15], 0], carry: [[-0.5, -0.12, -1.15], [-0.5, -0.12, -1.15], 0],
+      stand: [[0.05, 0.08, -0.15], [0.05, 0.08, -0.15], 0], hold: [[-0.55, 0.05, -1.0], [0.05, 0.08, -0.15], 0], carry: [[-0.5, -0.12, -1.15], [-0.5, -0.12, -1.15], 0], hang: [[-0.22, 0.3, -0.95], [-0.22, 0.3, -0.95], 0],   // HANDS_LIMBS_503: a limb hanging from each hand, the hands apart, the forearms forward
       fingers: [[-1.25, 0.05, -0.45], [0.05, 0.08, -0.15], 0], knock: [[-1.4, 0.05, -1.3], [0.05, 0.08, -0.15], 0.05], wash: [[-0.95, -0.12, -0.55], [-0.95, -0.12, -0.55], 0.18],
       scoop: [[-0.95, 0.05, -0.35], [-0.95, 0.05, -0.35], 0.42], rub: [[-0.35, 0.06, -0.12], [-0.35, 0.06, -0.12], 0], shovel: [[-0.85, -0.1, -0.5], [-0.75, -0.25, -0.7], 0.3], place: [[-0.9, -0.1, -0.4], [-0.9, -0.1, -0.4], 0.35],
       pour: [[-1.15, 0.05, -0.35], [0.05, 0.08, -0.15], 0.22], offer: [[-1.0, -0.05, -0.6], [-0.6, -0.1, -0.8], 0.15], water: [[-0.35, -0.1, -0.5], [0.05, 0.08, -0.15], 0.42],   /* LAMB_CUP_451: stooping, the cup low at the lamb's mouth */ point: [[-1.7, 0.1, -0.05], [0.05, 0.08, -0.15], 0],
@@ -3540,10 +3582,10 @@
       const p = s.pose;
       let pitch = 0;   // PROSTRATE_FLAT_420
       let R = POSES.stand[0], Lv = POSES.stand[1], lean = 0, bob = 0, fz0 = 0, fz1 = 0, bendA = 0, bendZ = 0, legR = 0, legL = 0, headA = 0, sitU = 0, sitZ = 0, kidU = 0, kidH = null;   // NIGHT_SIT_305: headA, sitU, sitZ   // KIDDUSH_FLAT_A2: kidU, kidH
-      if (p === "walk" || p === "walkCarry" || p === "walkHold") {
+      if (p === "walk" || p === "walkCarry" || p === "walkHold" || p === "walkHang") {
         const sw = Math.sin(s.ph);
-        R = p === "walkCarry" ? POSES.carry[0] : p === "walkHold" ? POSES.hold[0] : [-0.32 * sw, 0.08, -0.25];
-        Lv = p === "walkCarry" ? POSES.carry[1] : [0.32 * sw, 0.08, -0.25];
+        R = p === "walkHang" ? POSES.hang[0] : p === "walkCarry" ? POSES.carry[0] : p === "walkHold" ? POSES.hold[0] : [-0.32 * sw, 0.08, -0.25];
+        Lv = p === "walkHang" ? POSES.hang[1] : p === "walkCarry" ? POSES.carry[1] : [0.32 * sw, 0.08, -0.25];
         bob = Math.abs(Math.cos(s.ph)) * 0.035;
         fz0 = 0.17 * sw; fz1 = -0.17 * sw;
       } else {
@@ -3870,7 +3912,7 @@
     const _hA = new Vector3(), _hD = new Vector3(), _hW = new Vector3(), _hQ = new Quaternion(), _hQE = new Quaternion(), _hM = new Matrix4(), _hM2 = new Matrix4();
     const _hX = new Vector3(), _hY = new Vector3(), _hZ = new Vector3(), _hUp = new Vector3(0, 1, 0);
     const holdHandle = (f, A2, side, p, hk) => {
-      const gp = A2.grip, o = p.o, H = p.handle, R = W.ring[hk], AX = R.ax[side], G = R.at[side];
+      const gp = A2.grip, o = p.o, H = p.handle, R = W.ring[hk], AX = R.ax[side], G = R.at[side], HAT = side > 0 && H.atL ? H.atL : H.at;   // HANDS_LIMBS_503: atL - the other handle, for the left hand
       A2.el.updateWorldMatrix(true, false);
       A2.el.getWorldQuaternion(_hQE);
       _hA.copy(AX).applyQuaternion(A2.wr.quaternion).applyQuaternion(_hQE);   // the ring's way in the world, as the arm holds it
@@ -3901,7 +3943,7 @@
       gp.updateWorldMatrix(true, false);
       gp.getWorldQuaternion(QA);
       o.quaternion.copy(QA.invert()).multiply(_hQ);
-      o.position.set(-H.at[0], -H.at[1], -H.at[2]).applyQuaternion(o.quaternion);
+      o.position.set(-HAT[0], -HAT[1], -HAT[2]).applyQuaternion(o.quaternion);
     };
     // TRUMPET_HANDS_N11 (the user: "הכהנים לא אוחזים את החצוצרה בידיים"): a silver trumpet (tru1, tru2) is in BOTH hands in every frame - the
     // right by the mouthpiece, the left along the tube - at the mouth while the pose is "trumpet" (it rises and falls with the pose's
@@ -3985,13 +4027,49 @@
       const par = o.parent, pos = o.position.clone(), q = o.quaternion.clone(), b = new Box3();
       if (par) par.remove(o);
       o.position.set(0, 0, 0); o.quaternion.identity(); o.updateMatrixWorld(true);
-      o.traverse((c) => { if (!c.isMesh || !c.geometry || (c.parent && c.parent.userData.noBB)) return; if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); _2b.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld); b.union(_2b); });
+      const noBB = (c) => { for (let q = c.parent; q && q !== o; q = q.parent) if (q.userData.noBB) return true; return false; };   // HANDS_LIMBS_503: any group up to the prop (the limbs in the dish were counted - the hands over them, the dish below)
+      o.traverse((c) => { if (!c.isMesh || !c.geometry || noBB(c)) return; if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); _2b.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld); b.union(_2b); });
       o.position.copy(pos); o.quaternion.copy(q); if (par) par.add(o);
-      const ex = Math.max(b.max.x, -b.min.x), ez = Math.max(b.max.z, -b.min.z), rim = TWO[id] === "rim";
-      return (o.userData.two = { half: rim ? ex + 0.03 : ex * 0.82, hy: rim ? b.max.y - 0.045 : b.min.y + 0.4 * (b.max.y - b.min.y), fw: ez });
+      const ex = Math.max(b.max.x, -b.min.x), ez = Math.max(b.max.z, -b.min.z), rim = (TWO[id] || (p.st && p.st.two)) === "rim";
+      return (o.userData.two = { half: rim ? ex - 0.02 : ex * 0.82,   // HANDS_LIMBS_503: the fingers round the rim (ex + 0.03 until now - the hand 0.13..0.17 off it)
+         hy: rim ? b.max.y - 0.045 : b.min.y + 0.4 * (b.max.y - b.min.y), fw: ez });
     };
-    const twoHold = (k, f, p, id) => {
-      if (!TWO[id] || !f.A || !f.R.wr || !f.L.wr || !W.ring || !W.ring.grip) return false;
+    // HANDS_LIMBS_503: a limb's two parts, each hanging from its own hand (the hands where his pose put them, closed round it)
+    const _shV = new Vector3(), _shQ = new Quaternion();
+    const splitHold = (k, f, o) => {
+      if (!f.lean || !f.R.grip || !f.L.grip) return false;
+      f.handK = f.handK || { R: "grip", L: "grip" }; f.handK.R = f.handK.L = "grip"; setHands(f);
+      f.lean.updateWorldMatrix(true, true); f.lean.getWorldQuaternion(_shQ).invert();
+      for (const side of ["R", "L"]) {
+        const P2 = o.userData.parts[side], A2 = side === "L" ? f.L : f.R;
+        if (P2.o.parent !== f.lean) f.lean.add(P2.o);
+        A2.grip.getWorldPosition(_shV); f.lean.worldToLocal(_shV);
+        P2.o.quaternion.copy(P2.q);
+        P2.o.position.copy(_shV).sub(P2.hp.clone().applyQuaternion(P2.q));
+        P2.o.visible = true;
+      }
+      return true;
+    };
+    // HANDS_LIMBS_503: a limb-pair held whole in one hand (the one who takes them up to the altar, two in his two hands; the flayer
+    // as he gives them): by the hold of that hand's part, the part hanging as it hangs in the carrier's hand, the other with it
+    const _whQ = new Quaternion(), _whV = new Vector3();
+    const wholeHold = (f, o, h) => {   // both parts hang from that one hand, a little apart, each as it hangs in its own carrier's hand
+      const A2 = h === "L" ? f.L : f.R;
+      if (!f.lean || !A2.grip) return false;
+      f.handK = f.handK || { R: "grip", L: "grip" }; f.handK[h] = "grip"; setHands(f);
+      f.lean.updateWorldMatrix(true, true);
+      A2.grip.getWorldPosition(_whV); f.lean.worldToLocal(_whV);
+      for (const [side, dz] of [["R", 0.04], ["L", -0.04]]) {
+        const P2 = o.userData.parts[side];
+        if (P2.o.parent !== f.lean) f.lean.add(P2.o);
+        P2.o.quaternion.copy(P2.q);
+        P2.o.position.copy(_whV).sub(P2.hp.clone().applyQuaternion(P2.q)); P2.o.position.z += dz;
+      }
+      return true;
+    };
+    const twoHold = (k, f, p, id, md) => {
+      const mode = TWO[id] || md;
+      if (!mode || !f.A || !f.R.wr || !f.L.wr || !W.ring || !W.ring.grip) return false;
       const o = p.o, s = f.st, d = twoDim(id);
       f.handK = f.handK || { R: "grip", L: "grip" }; f.handK.R = f.handK.L = "grip"; setHands(f);
       if (s.pose === "work" && s.wk && s.wk.R && s.wk.L) {   // the hands where the work put them: the thing between them, level, turned with him
@@ -4003,7 +4081,7 @@
       }
       if (o.parent !== f.lean) f.lean.add(o);
       const th = s.pose === "throw" ? smooth(clamp((s.t || 0) / 0.35, 0, 1)) * smooth(clamp((s.tl == null ? 9 : s.tl) / 0.3, 0, 1)) : 0, pitch = th * 0.8;
-      const rim = TWO[id] === "rim", C = _2v.set(0, f.A.sy - (rim ? 0.66 : 0.72) + th * 0.3, d.fw + (rim ? 0.2 : 0.24) + th * 0.12);
+      const rim = mode === "rim", C = _2v.set(0, f.A.sy - (rim ? 0.66 : 0.72) + th * 0.3, d.fw + (rim ? 0.2 : 0.24) + th * 0.12);
       for (const [A2, side] of [[f.R, -1], [f.L, 1]]) {
         const sx = Math.sign(A2.sh.position.x) || side, T = _2w.set(C.x + sx * d.half, C.y, C.z);
         const AX = W.ring.grip.ax[side], G = W.ring.grip.at[side];
@@ -4025,13 +4103,16 @@
     const applyProps = () => {
       for (const id in W.props) {
         const p = W.props[id], s = p.st, o = p.o;
+        if (o.userData.parts && !(s.vis && s.fig)) for (const side of ["R", "L"]) { const P2 = o.userData.parts[side]; if (P2.o.parent !== o) { o.add(P2.o); P2.o.position.copy(P2.p0); P2.o.quaternion.copy(P2.q0); } }   // HANDS_LIMBS_503: back together
         if (!s.vis) { o.visible = false; continue; }
         if (o.userData.coat) { const C2 = o.userData.coat.children, n = Math.round(C2.length * clamp(N.bzSalt || 0, 0, 1)); C2.forEach((c, i) => { c.visible = i < n; }); }   // SALT_CLEAR_502
         if (s.fig) {
           const f = W.figs[s.fig];
           if (!f.st.vis) { o.visible = false; continue; }
           if (/^tru[12]$/.test(id) && trHold(f, p)) { o.visible = true; continue; }   // TRUMPET_HANDS_N11: both hands
-          if (TWO[id] && twoHold(s.fig, f, p, id)) { o.visible = true; continue; }   // TWO_HANDS_502
+          if ((TWO[id] || s.two) && twoHold(s.fig, f, p, id, s.two)) { o.visible = true; continue; }   // TWO_HANDS_502
+          if (s.split && o.userData.parts && splitHold(s.fig, f, o)) { o.visible = true; continue; }   // HANDS_LIMBS_503
+          if (o.userData.parts && wholeHold(f, o, s.hand === "L" ? "L" : "R")) { o.visible = true; continue; }   // HANDS_LIMBS_503: a whole pair in one hand - by its part's hold
           if (id === "saltRain") {   // SALT_CLEAR_502: from the hand straight down, by the stage's clock (a seek shows the same)
             const A = gripWorld(s.fig, s.hand), u = N.saltR || 0, tt = W.secNow || 0, n = o.children.length;
             if (o.parent !== W.group) W.group.add(o);
@@ -4532,7 +4613,17 @@
         if (name === "knock") { for (let i = 0; i < 3; i++) { noise(a, t + i * 0.32, 0.03, 0.9, "lowpass", 380, 1, 0.15); osc(a, "sine", 95, t + i * 0.32, 0.05, 0.5, null, 0.003, 0.18); } }
         else if (name === "mukhni") { const o = osc(a, "sawtooth", 70, t, 2.6, 0.07, null, 0.2, 0.4); o.frequency.linearRampToValueAtTime(95, t + 2.6); noise(a, t + 0.3, 2.3, 0.08, "bandpass", 900, 0.8, 0.5); noise(a, t + 2.7, 0.4, 0.2, "lowpass", 600, 1, 0.8); }
         else if (name === "gate") { const o = osc(a, "sawtooth", 58, t, 4.2, 0.1, null, 0.3, 0.6); o.frequency.linearRampToValueAtTime(82, t + 3); noise(a, t, 4.2, 0.12, "lowpass", 160, 1, 0.6); osc(a, "sine", 46, t + 4.3, 0.2, 0.6, null, 0.005, 0.6); }
-        else if (name === "magrefa") { for (const [f, p] of [[523, 0.3], [811, 0.22], [1307, 0.15], [1879, 0.1], [2467, 0.07]]) osc(a, "sine", f, t, 0.05, p, null, 0.002, 1.6); noise(a, t, 0.08, 0.6, "highpass", 1800, 0.7, 0.9); osc(a, "sine", 70, t, 0.1, 0.5, null, 0.003, 0.8); }
+        else if (name === "magrefa") {
+          // MAGREFA_LOUD_503 (יוני, 14.12.2026: ״הקול שהיא עושה חלש מדי למה שמתואר בגמ׳״): ״אין אדם שומע קולו של חבירו בירושלים מקול
+          // המגריפה״ (תמיד ה, ו), and ״כל אחד ואחד מוציא עשרה מיני זמר, נמצאת כולה מוציאה מאה מיני זמר״ (ערכין יא.). Until now a short
+          // chime. Now: the blow of its fall, and a great chord of many voices swelling and sounding on, through a compressor (that it be
+          // loud and not break). Its tones and length - model choices
+          const comp = a.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.004; comp.release.value = 0.25; comp.connect(master);
+          noise(a, t, 0.12, 1.0, "lowpass", 900, 0.8, 0.5); osc(a, "sine", 62, t, 0.15, 0.9, comp, 0.003, 0.9);
+          const base = [110, 138.6, 164.8, 220, 277.2, 329.6, 440, 554.4, 659.3, 880, 1108.7, 1318.5];
+          base.forEach((f, i) => { for (const d of [-1, 1]) osc(a, i % 3 ? "triangle" : "sawtooth", f * (1 + d * 0.004), t + 0.05 + i * 0.03, 2.8, (i < 6 ? 0.16 : 0.1) * (i % 3 ? 1 : 0.45), comp, 0.18, 2.2); });
+          noise(a, t + 0.05, 2.6, 0.25, "bandpass", 2400, 0.9, 1.8);
+        }
         else if (name === "ignite") noise(a, t, 1.4, 0.18 * FIRE_LOW, "bandpass", 1200, 0.6, 1.2);   // SOUNDS_300: FIRE_LOW
         // SOUND_211 (the user, 15.11.2026: more sounds in the morning's service; speech stays in the captions): a door on its pivot and
         // its thud; water at the laver; a shovel in the coals and their crackle; logs laid on the pile; the lamb; the hiss of what is

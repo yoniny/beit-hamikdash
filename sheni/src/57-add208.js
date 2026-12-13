@@ -3674,20 +3674,24 @@
         const EATERS = seats.map(([sx, sz2, yaw], i) => {
           const G = new Group(); G.position.set(sx + Math.sin(yaw) * FW, F + SEAT, sz2 + Math.cos(yaw) * FW); G.rotation.y = yaw; G.scale.setScalar(SC); SG2.add(G);
           const mk = (geo, m) => { const o2 = new Mesh(geo, m); o2.castShadow = true; o2.userData.noPick = true; G.add(o2); return o2; };
-          const arms = [-1, 1].map((sd) => ({ sd, S: new Vector3(sd * 0.245, 0.758, 0), up: mk(limbG, sleeveM), fo: mk(limbG, sleeveM), hd: mk(handG, skinM) }));
+          const arms = [-1, 1].map((sd) => ({ sd, S: new Vector3(sd * 0.245, 0.758, 0) }));   // EAT_HANDS_503: the arms - the kit's (RIG below)
           const food = mk(foodG[i % 2], foodM[i % 2]);
-          return { G, arms, food, ph: i * 0.61 };
+          return { G, arms, food, ph: i * 0.61, i };
         });
+        // EAT_HANDS_503 (יוני, 14.12.2026, על הגיליון: ״למה הידים נראות כך?״): until now each arm was drawn here - two tubes and a small ball
+        // for the hand. Now the kit's arms (PP.rig): the sleeves, the joints and a real hand, as every figure's in the model
+        const RIG = tm_people(ctx2).rig(SG2, EATERS.length, { robe: 0xf1ede2, skin: (i) => i % 3 });
         const BOWL_L = new Vector3(-0.07, 0.36, 0.6), MOUTH_L = new Vector3(-0.03, 1.02, 0.17), REST_L = new Vector3(0.17, 0.33, 0.46);
         const pose2 = (tt) => {
           for (const e of EATERS) {
             const c = ((tt + e.ph * 4.6) % 4.6) / 4.6, k = c < 0.26 ? 0 : c < 0.43 ? (c - 0.26) / 0.17 : c < 0.6 ? 1 : c < 0.77 ? 1 - (c - 0.6) / 0.17 : 0, kk = k * k * (3 - 2 * k);
             for (const A of e.arms) {
               const Wt = A.sd > 0 ? REST_L : BOWL_L.clone().lerp(MOUTH_L, kk), q2 = ik(A.S, Wt, A.sd);
-              seg(A.up, A.S, q2.E, 0.068); seg(A.fo, q2.E, q2.W, 0.056); A.hd.position.copy(q2.W); A.hd.scale.set(0.045, 0.04, 0.055);
-              if (A.sd < 0) { e.food.position.copy(q2.W).add(new Vector3(0, 0.035, 0.03)); e.food.visible = c > 0.2 && c < 0.7; }
+              e.G.updateMatrix(); RIG.arm(e.i, A.sd, e.G.matrix, A.S, q2.E, q2.W);
+              if (A.sd < 0) { e.food.position.copy(q2.W).add(new Vector3(0, 0.0, 0.1)); e.food.visible = c > 0.2 && c < 0.7; }   // EAT_HANDS_503: in the fingers (the hand along the forearm, 0.1 beyond the wrist)
             }
           }
+          RIG.done();
         };
         pose2(0);
         if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (SG2.visible) pose2(performance.now() / 1000); });
@@ -5321,11 +5325,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         }
         // the launderers (the Bartenura's first explanation): stone troughs with water, and garments hung on lines to dry
         for (let k = 0; k < 3; k++) {   // (hollow: a floor, four sides, and the water in it)
-          const tx0 = UX0 + 6 + k * 12, z0 = -234.5, z1 = -231.5;
-          box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.25, z0, z1);
-          box(Wa, mStone, tx0, tx0 + 4, UY, UY + 1.0, z0, z0 + 0.25); box(Wa, mStone, tx0, tx0 + 4, UY, UY + 1.0, z1 - 0.25, z1);
-          box(Wa, mStone, tx0, tx0 + 0.25, UY, UY + 1.0, z0, z1); box(Wa, mStone, tx0 + 3.75, tx0 + 4, UY, UY + 1.0, z0, z1);
-          box(Wa, mWater, tx0 + 0.25, tx0 + 3.75, UY + 0.8, UY + 0.84, z0 + 0.25, z1 - 0.25);
+          // SHUK_WASH2_503 (יוני: ״הן סתם עומדות עם ידיים באויר״): שקתות נמוכות, והכובסים יושבים לצדן וידיהם במים
+          const tx0 = UX0 + 6 + k * 12, z0 = -234.0, z1 = -231.6;
+          box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.12, z0, z1);
+          box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.5, z0, z0 + 0.1); box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.5, z1 - 0.1, z1);
+          box(Wa, mStone, tx0, tx0 + 0.1, UY, UY + 0.5, z0, z1); box(Wa, mStone, tx0 + 3.9, tx0 + 4, UY, UY + 0.5, z0, z1);
+          box(Wa, mWater, tx0 + 0.1, tx0 + 3.9, UY + 0.42, UY + 0.45, z0 + 0.1, z1 - 0.1);
+          sph(Wa, mCloth[k % 5], 0.5, 0.06, 0.35, tx0 + 2, UY + 0.45, (z0 + z1) / 2);   // a garment in the water
         }
         for (let k = 0; k < 4; k++) { const lx = UX0 + 4 + k * 10; for (const lz of [-241, -223]) cyl(Wa, mWoodD, 0.08, 0.1, 3.6, lx, UY + 1.8, lz, 6); }
         // the washing's baskets - garments heaped in them - a beating stick by each trough, and water jars (SHUK_WASH_503)
@@ -5426,10 +5432,25 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           at(333, -262, Math.PI / 2); at(333.5, -268, Math.PI / 2); at(345, -241.5, Math.PI); at(350, -240.8, Math.PI); at(358, -241, Math.PI + 0.3);
           const gB = new Map(); buyers.forEach((b, i) => { const k = 3 + (i % 5); (gB.get(k) || gB.set(k, []).get(k)).push([b[0], b[1], b[2], gAt(b[0], b[1]) + 0.2]); });
           for (const [k, pts] of gB) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukBuyer" });
-          // SHUK_WASH_503 (יוני: ״לכובסים תוסיף גם סלי כביסה וכד' וגם דמויות שמתעסקות עם זה״): כובס ליד כל שוקת, שניים יושבים ליד סלי
-          // הכביסה ומקפלים, ואחד ליד החבל שהבגדים תלויים עליו. מקומם ותנוחתם - בחירת מודל
-          PP.crowd(Ag, [[UX0 + 8, -230.9, Math.PI], [UX0 + 20, -230.9, Math.PI], [UX0 + 32, -230.9, Math.PI], [UX0 + 24, -239.7, Math.PI]], { y: UY, s: 1.4, pose: "stand", kind: "worker", robe: 0x8a8070, tone: () => 1, name: "shukLaunderer" });
-          PP.crowd(Ag, [[UX0 + 12.95, -224.8, -Math.PI / 2], [UX0 + 36.95, -224.8, -Math.PI / 2]], { y: UY, s: 1.4, pose: "ground", kind: "worker", robe: 0x6a6252, tone: () => 2, name: "shukLaunderer" });
+          // SHUK_WASH2_503: הכובסים עובדים - שניים יושבים משני צדי כל שקת וידיהם במים; שניים יושבים ליד סלי הכביסה ובגד בידיהם; ואחד
+          // עומד ליד החבל ואוחז בבגד התלוי. הזרועות - זרועות נעות של ערכת הדמויות (PP.rig), כל יד במקומה. תנוחותיהם - בחירת מודל
+          const LRB = 0x8a8070, LRB2 = 0x6a6252, M4w = new Matrix4(), Qw = new Quaternion(), Vw = new Vector3(), SCw = new Vector3(1.4, 1.4, 1.4), YAw = new Vector3(0, 1, 0);
+          const armed = (pts, pose, robe, tone, hands) => {   // a crowd without its own arms, and arms set to their hands' places (figure units)
+            PP.crowd(Ag, pts, { y: UY, s: 1.4, pose, kind: "worker", robe, tone: () => tone, exact: true, arms: false, name: "shukLaunderer" });
+            const R = PP.rig(Ag, pts.length, { robe, skin: () => tone });
+            pts.forEach((p, i) => {
+              Qw.setFromAxisAngle(YAw, p[2]); M4w.compose(Vw.set(p[0], UY, p[1]), Qw, SCw);
+              for (const sd of [1, -1]) { const [S, W] = hands(sd), E = new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.06, (S[2] + W[2]) / 2 - 0.03); R.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }
+            });
+            R.done();
+          };
+          const SHG = 0.72;   // the shoulders' height of the seated figure (its own units)
+          const washers = []; for (let k = 0; k < 3; k++) { const cx2 = UX0 + 8 + k * 12; washers.push([cx2 - 0.6, -231.0, Math.PI], [cx2 + 0.6, -234.6, 0]); }
+          armed(washers, "ground", LRB, 1, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.16, 0.33, 0.52]]);
+          const folders = [[UX0 + 12.95, -224.8, -Math.PI / 2], [UX0 + 36.95, -224.8, -Math.PI / 2]];
+          armed(folders, "ground", LRB2, 2, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.17, 0.36, 0.34]]);
+          for (const [fx, fz, fy] of folders) { const c3 = Math.cos(fy), n3 = Math.sin(fy); const gm = new Mesh(new BoxGeometry(0.62, 0.05, 0.36).rotateY(fy).translate(fx + n3 * 0.34 * 1.4, UY + 0.34 * 1.4 - 0.05, fz + c3 * 0.34 * 1.4), mCloth[3]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); }   // the garment in his hands
+          armed([[UX0 + 19.3, -240.5, Math.PI]], "stand", LRB, 1, (sd) => [[sd * 0.245, 1.718, 0], [sd * 0.2, 1.86, 0.33]]);   // the garment on the line: x UX0+18.2..20.4, y UY+1.8..3.4
         } catch (e) { console.warn("[shuk] people", e && e.message); }
         // the labels: on the ground of each market
         for (const L of LBLS) { const gx = L.k === "elyon" ? UY : gAt(L.x, L.z); L.y = gx + L.dy; }

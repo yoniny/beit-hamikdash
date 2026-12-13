@@ -1862,6 +1862,7 @@
       if (fh) boxHole(g, w, 0.3, d, M2.marble, cx, y0, cz, fh.x, fh.z, fh.w, fh.d);
       else H2.box(g, w, 0.3, d, M2.marble, cx, y0, cz);
       const sideWall = (nx, nz) => {   // the wall whose outer normal is (nx, nz)
+        if (opts && opts.noWall && opts.noWall.some(([ax, az]) => ax === nx && az === nz)) return;   // MESIBAH_ROOM_503: no wall there - the room goes on (the mesibah's part of the Madichin)
         const along = nx ? d : w;
         const wx = cx + nx * (w / 2 - T / 2), wz = cz + nz * (d / 2 - T / 2);
         const dro = doors.find((dr) => dr.dx === nx && dr.dz === nz);
@@ -2169,7 +2170,7 @@
         const k2 = new Mesh(new SphereGeometry(1, 12, 8), organM); k2.scale.set(0.26, 0.2, 0.22); k2.position.set(px + 0.28, y + 0.98, pz - MPIT.d / 2 - 0.3); g.add(k2);
         ctx2.labels.push({ text: "״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב)", x: px, y: y + 3.6, z: pz - MPIT.d / 2 - 0.7, size: 0.9, far: 140 });
       }
-      lbl("פתח למסיבה — לגג בית הפרוה", cx - 0.45, y + 8.4, cz - 5, 1.1);   // SOUTH_SMALL_430: the door x 72.85..75.25 - clear of the west wall (x 72..72.8), its leaf not in it
+      lbl("משם מסבה עולה לגג בית הפרוה", cx - 0.45, y + 8.4, cz - 5, 1.1);   // MESIBAH_ROOM_503 (״פתח למסיבה״ until now - the door is gone, the mesibah inside)   // SOUTH_SMALL_430: the door x 72.85..75.25 - clear of the west wall (x 72..72.8), its leaf not in it
     };
     await tm_yield();   // LOAD_SLICE_R10
     const F_ETZ = (cx, cz, y) => {   // the high priest's dwelling (Yoma 10a: a mezuzah, "שהיה בה בית דירה לכהן גדול")
@@ -4162,7 +4163,7 @@
     // z 29.4..39.4; roof 29.5 as before; the door to the mesibah in its south wall, near the east end - the pit and the tables are clear of it).
     // Until now both stood on the priests' court's floor (16), opposite the altar and the ramp - the Parvah x 47..61 and the Madichin x 27..41.
     room(79.75, 60, 5.5, 10, 14, LV.KOH, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // MADICHIN_CUT_441: its west wall too (against the Madichin, under the mesibah)   // SOUTH_SMALL_430: x 77..82.5 (until now 67.5..79.5); SOUTH_ROW_N4: the door north, to the priests' court
-    room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: 0, dz: -1, off: -0.45 }, { dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין",   /* MESIBAH_IN_503: ועוד פתח במערב, לעזרה (פתחו הצפוני עכשיו אל המסיבה) */ 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]] });   // SOUTH_SMALL_430: x 72..77, its door north to the mesibah (until now x 49.5..61.5, the door east)   // ... its door east, to the mesibah
+    room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין",   /* MESIBAH_IN_503: ועוד פתח במערב, לעזרה */ /* MESIBAH_ROOM_503: no north wall - the mesibah is inside the chamber */ 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]], noWall: [[0, -1]] });   // SOUTH_SMALL_430: x 72..77, its door north to the mesibah (until now x 49.5..61.5, the door east)   // ... its door east, to the mesibah
     // the mesibah from לשכת המדיחין up to the roof of בית הפרוה (Middot 5:3 "ומשם מסבה עולה לגג בית הפרוה"). 1.8.0: as the Bartenura - "בנין
     // אבנים מעלות מגלגלות וסובבות לעלות לגג בית הפרוה" - a winding stair of stone in the gap between the two rooms (x 41..47), up to the
     // Parvah's roof (28.2); until 1.7.1 a straight flight along the rooms' face, which crossed the ramp's foot. Its radius - model choice.
@@ -4226,14 +4227,27 @@
       // (ופתח הפרוה, ״לשכת בית המדיחין פתוח... ולשכת בית הפרוה״); וללשכת המדיחין פתח אל העזרה במערבה (״שפתוחה לקודש היתה״, בועז).
       // עובי הכתלים וגובהם - בחירת מודל. הכותל הצפוני מוסר עם ״פתח את חזית הלשכות״
       {
-        const EX0 = 73.5, EX1 = 81.0, EZ0 = 48.9, EZ1 = 55.0, ET = 0.5, EH = YT + 1.4 - Y0;
+        // MESIBAH_ROOM_503 (יוני, 14.12.2026: ״מסיבה עולה לבית הפרווה היה מתוך הלשכה, עי׳ מידות פ״ה מ״ג, ועי׳ תוס׳ יומא לא״): מידות ה, ג
+        // (89:38) ״לשכת המדיחין, ששם היו מדיחין קרבי הקדשים. ומשם מסבה עולה לגג בית הפרוה״; התוספות, יומא לא. (1908:248): ״לא היה לו פתח
+        // לעזרה משום צניעות לפי שכהן גדול טובל שם אלא היו נכנסין לו דרך לשכת המדיחין... ומשם מסיבה עולה לגג בית הפרוה״. עד כאן המסיבה
+        // בחדר סגור מצפון ללשכה, ופתח הלשכה אליו. עכשיו היא בתוך הלשכה עצמה: אין כותל בין המדיחין ובין המסיבה (room: noWall), כותלה
+        // המערבי של הלשכה נמשך צפונה, וחלק הלשכה שבו המסיבה מקורה בגג גבוה (שיהיה מקום לראש העולה). מראש המסיבה - פתח אל גג בית הפרוה,
+        // ואין אחר. גובה התקרה, עובי הכתלים ומידות הפתח - בחירות מודל
+        const EX0 = 72.0, EX1 = 81.0, EZ0 = 48.9, EZ1 = 55.0, ET = 0.5, RT = YT + 5.2, EH = RT - Y0, DHT = 4.0;   // the doorway as high as a man (4 amot), the ceiling over it
         const encM = M2.stone;
         const n = H2.box(g, EX1 - EX0, EH, ET, encM, (EX0 + EX1) / 2, Y0, EZ0 + ET / 2);
         const w = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX0 + ET / 2, Y0, (EZ0 + EZ1) / 2);
         const e = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX1 - ET / 2, Y0, (EZ0 + EZ1) / 2);
-        for (const m of [n, w, e]) { m.castShadow = m.receiveShadow = true; }
-        SOUTH_FRONT.push(n);
-        lbl("המסיבה — בתוך לשכת המדיחין, ״חדר לפנים מחדר״ (בועז; תפארת ישראל; צורת בית שני)", (EX0 + EX1) / 2, YT + 5, EZ0 - 0.5, 1.0);
+        // its south side, over the Madichin's roof (x 72..77, from 29.8) and over the Parvah's (x 77..81, from the landing 30.7): walls up to
+        // the roof - with the doorway to the Parvah's roof at the landing (x 77.5..80.7, DHT high)
+        const MT = Y0 + 13.5 + 0.35;
+        const s1 = H2.box(g, 77 - EX0, RT - MT, ET, encM, (EX0 + 77) / 2, MT, EZ1 - ET / 2);
+        const s2 = H2.box(g, 0.5, RT - YT, ET, encM, 77.25, YT, EZ1 - ET / 2), s3 = H2.box(g, 0.3, RT - YT, ET, encM, 80.85, YT, EZ1 - ET / 2);
+        const s4 = H2.box(g, 80.7 - 77.5, RT - (YT + DHT), ET, encM, (77.5 + 80.7) / 2, YT + DHT, EZ1 - ET / 2);
+        const rf = H2.box(g, EX1 - EX0 + 0.8, 0.5, EZ1 - EZ0 + 0.8, M2.stoneSmooth, (EX0 + EX1) / 2, RT, (EZ0 + EZ1) / 2);
+        for (const m of [n, w, e, s1, s2, s3, s4, rf]) { m.castShadow = m.receiveShadow = true; }
+        SOUTH_FRONT.push(n); ctx2.lishkotCut.push(rf);
+        lbl("המסיבה — בתוך לשכת המדיחין: ״ומשם מסבה עולה לגג בית הפרוה״ (מידות ה, ג; תוספות יומא לא.)", (EX0 + EX1) / 2, RT + 3, EZ0 - 0.5, 1.0);
       }
     }
     // 1.5.0 (the user's decision ה-3): לשכת בית אבטינס - the high priest's second chamber, in the south, over the Water Gate (Yoma 19a: "שתי
