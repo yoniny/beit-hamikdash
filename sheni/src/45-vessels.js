@@ -894,11 +894,17 @@
       ctx2.layers["menLit" + i] = gl; ctx2.layers["menOut" + i] = go; MORN.lit.push(gl); MORN.out.push(go);
       for (const [lay, rot, zc] of [["morNS", MEN.rot, MEN.z], ["morEW", 0, 7.5]]) {
         const q = flameXZ(lampX[i], rot, zc);
-        ctx2.labels.push({ text: "דולק", x: q[0], y: FL + FLY + 0.55, z: q[1], size: 0.42, box: true, rim: "#3f9a55", layers: ["menMorning", "menLit" + i, lay], far: 30 },
-          { text: "כבה", x: q[0], y: FL + FLY + 0.55, z: q[1], size: 0.42, box: true, rim: "#7a6a55", layers: ["menMorning", "menOut" + i, lay], far: 30 });
+        ctx2.labels.push({ text: "דולק", x: q[0], y: FL + FLY + 0.5, z: q[1], size: 0.36, box: true, rim: "#3f9a55", layers: ["menMorning", "menLit" + i, lay], far: 30 });   // (הבדיקה בעין: שבע תוויות זו ליד זו נערמו - רק על הדולקים, ותווית אחת מעליהם אומרת את השאר)
       }
     }
+    const morR = new Group(), morA = new Group(); g.add(morR, morA); ctx2.layers.morR = morR; ctx2.layers.morA = morA;
+    for (const [lay, rot, zc] of [["morNS", MEN.rot, MEN.z], ["morEW", 0, 7.5]]) {
+      const q = flameXZ(0, rot, zc);
+      ctx2.labels.push({ text: "בבוקר: דולקים האמצעי והנר שמצפון לו — וחמשת האחרים כבו (הרמב״ם; תפארת ישראל)", x: q[0], y: FL + FLY + 1.5, z: q[1], size: 0.5, layers: ["menMorning", "morR", lay], far: 40 },
+        { text: "בבוקר: דולקים שני הנרות המזרחיים — וחמשת האחרים כבו (ברטנורא)", x: q[0], y: FL + FLY + 1.5, z: q[1], size: 0.5, layers: ["menMorning", "morA", lay], far: 40 });
+    }
     const morningSet = (mode, secs) => {
+      morR.visible = mode !== "rashi"; morA.visible = mode === "rashi";
       clearTimeout(MORN.timer);
       const on = mode === "rashi" ? [5, 6] : [3, 4];
       for (let i = 0; i < 7; i++) { lampK[i] = on.includes(i) ? 1 : 0; MORN.lit[i].visible = !!lampK[i]; MORN.out[i].visible = !lampK[i]; }
