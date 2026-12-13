@@ -32,7 +32,7 @@
     // altarMeasures.set("yose") swaps the bodies and moves with it the ramps (2 east, 4 north), the libation bowls (4 east, 4 north) and
     // the pyres (scaled into the 20 x 20, below)
     const YESOD_LEVI_MAT = AS.clone();   // YESOD_211
-    YESOD_LEVI_MAT.color.setRGB(0.86, 0.66, 0.6);
+    YESOD_LEVI_MAT.color.multiplyScalar(0.94);   // LEVI_WHITE_503 (הערות יוני 12.2026, ב2 20: ״יסוד המזבח לשיטת לוי עדיין בצבע הקודם ולא לבן״): לבן כסיד כמזבח, מעט אפור שיובחן (עד כאן אדמדם)
     const SOVEV_MAT = AS.clone();   // SOVEV_211
     SOVEV_MAT.color.multiplyScalar(0.88);   // ALTAR_WHITE_487: on the whitewashed altar a little greyer (paler was 1.16), so the step still reads
     const sikra = M2.plaster.clone();
