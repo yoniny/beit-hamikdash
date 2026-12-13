@@ -2335,10 +2335,11 @@
           PPc.crowd(chavBake, [[cx + 0.6, cz - 0.4, Math.atan2(ovX - cx - 0.6, ovZ - cz + 0.4)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
           PPc.crowd(chavFry, [[sx - 1.3, sz - 0.9, Math.atan2(1.3, 0.9)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
         } catch (_) {}
+        // FRY_LABEL_503 (הערות יוני 12.2026, ב2 7: ״השלט נחתך״ — תווית הטיגון בקצה התמונה): גם היא באמצע הדרך מן המחבת לאמצע החדר, ונמוכה — כתווית האפייה
         // BAKE_LABEL_441 (the user 26.11.2026, a picture of it cut at the picture's edge: "תווית האפיה למרכז יותר"): half way from the oven to the room's middle, and low - just over the oven's lip and the maker's head (a high label, seen from above from near, is thrown far out toward the picture's edge: until this fix it stood 5.6 amot high)
         ctx2.labels.push({ text: "1 · אפייה", x: (ovX + cx) / 2, y: y + 3.0, z: (ovZ + cz) / 2, size: 0.6, box: true, rim: "#c98a3c", layer: "chavBake" },
-          { text: "2 · טיגון במחבת", x: sx - 1.5, y: y + 3.9, z: sz, size: 0.6, box: true, rim: "#c98a3c", layer: "chavBake" },
-          { text: "1 · טיגון במחבת", x: sx - 1.5, y: y + 3.9, z: sz, size: 0.6, box: true, rim: "#3f9a55", layer: "chavFry" },
+          { text: "2 · טיגון במחבת", x: (sx + cx) / 2, y: y + 3.0, z: (sz + cz) / 2, size: 0.6, box: true, rim: "#c98a3c", layer: "chavBake" },
+          { text: "1 · טיגון במחבת", x: (sx + cx) / 2, y: y + 3.0, z: (sz + cz) / 2, size: 0.6, box: true, rim: "#3f9a55", layer: "chavFry" },
           { text: "2 · אפייה", x: (ovX + cx) / 2, y: y + 3.0, z: (ovZ + cz) / 2, size: 0.6, box: true, rim: "#3f9a55", layer: "chavFry" });
         ctx2.shared.chavitinOrder = { mode: "bake", set(m) { this.mode = m === "fry" ? "fry" : "bake"; chavBake.visible = this.mode === "bake"; chavFry.visible = this.mode === "fry"; return this.mode; } };
       }
