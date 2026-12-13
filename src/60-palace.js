@@ -2770,8 +2770,10 @@
           tex.colorSpace = SRGBColorSpace;
           const board = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
           board.scale.set(8, 1.56, 1);
-          const hp = handAt(i + 1);
-          board.position.set(X, hp[1] + 3.1, hp[2]);
+          // HERALD_STILL_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 12: המצלמה קבועה, והשלט קפץ בכל מעלה למקום אחר - ימינה, שמאלה, ונחתך
+          // מתחת לכרטיס): כל ששת השלטים במקום אחד - מעל אמצע המעלות, בגובה המעלה העליונה
+          const h1 = handAt(1), h6 = handAt(6);
+          board.position.set(X, h6[1] + 3.1, (h1[2] + h6[2]) / 2);
           board.renderOrder = 30;
           board.userData.noPick = true;
           board.visible = false;
