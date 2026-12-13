@@ -1578,7 +1578,60 @@
       delete palLabels[palLabels.length - 1].layer;
     }
     ctx.layers.ascentAlmug = almugG;
-    ctx.shared.palaceAscent = { current: "almug", keys: ["almug"], set() { return "almug"; } };   // one reading only (no steps: all agree on a ramp)
+    // ASCENT3_503 (הערות יוני 12.2026, 54: ״למה זה מוצג כשיטה? אם אין מי שחולק... ואם יש מי שחולק, למה הוא לא מוצג?״; ותשובתו לשאלה 6:
+    // מתג חדש — רש״י ברירת המחדל, רד״ק, והשיטה הקיימת). שלוש קריאות של ״מסעד לבית ה׳״ (מלכים א י, יב) ו״מסלות לבית ה׳״ (דברי הימים ב
+    // ט, יא), באותו מסלול מתפתל (RAMP13_420):
+    //  - רש״י (ברירת המחדל): ״מסלות. מדרגות; ובמלכים כתיב מסעד, כדרך שעושין לעולין בדרך מעלות ומדרגות״ (רש״י דה״ב ט, יא; 3662:335),
+    //    ״המסעד הזה לשון רצפה״ (רש״י מ״א י, יב; 3673:591) — מדרגות ורצפה מעצי אלמוגים, בלי מעקה;
+    //  - רד״ק: ״מעלות שעשה לעלות מביתו לבית המקדש היו בנויים בחכמה ובאומנות״ (רד״ק מ״א י, ה; 3540:662), ו״מסעד... ופירושו עמודים לסמיכת
+    //    התקרות״ (שם י, יב; 3540:666) — מעלות של אבן, ועמודי אלמוגים הסומכים תקרה מעליהן;
+    //  - מלבי״ם, רלב״ג, אברבנאל (הקיימת): כבש מאלמוגים בלי מעלות, ומעקה.
+    // חומר המעלות לרד״ק (אבן), מקום העמודים והתקרה, ומספר המדרגות (עשר בכל מהלך, רום חצי אמה) — בחירת מודל
+    const ascRashi = new Group(), ascRadak = new Group();
+    ascRashi.name = "ascentRashi"; ascRadak.name = "ascentRadak";
+    g.add(ascRashi); g.add(ascRadak);
+    {
+      const A = ctx.shared.kingAscent, yTop = A.yTop, yMid = A.yMid, BOT = -30, XL = 75, XA = 83, XB = 98, XE = 108;
+      const ZM = (NZ + TZ0) / 2, half = yTop - yMid;
+      const build = (grp, mat) => {
+        H.box(grp, XE - XB, yTop - BOT, ZM - NZ, mat, (XB + XE) / 2, BOT, (NZ + ZM) / 2);
+        H.box(grp, XA - XL, yMid - BOT, TZ0 - NZ, mat, (XL + XA) / 2, BOT, (NZ + TZ0) / 2);
+        H.box(grp, XE - XB, Y - BOT, TZ0 - ZM, mat, (XB + XE) / 2, BOT, (ZM + TZ0) / 2);
+        // run A: from the turning landing (x 83, yMid) up EAST to the gate's landing (x 98, yTop); run B: from the stretch (x 98, Y) up WEST to the turning landing
+        H.box(grp, XB - XA, yMid - BOT, ZM - NZ, mat, (XA + XB) / 2, BOT, (NZ + ZM) / 2);
+        H.box(grp, XB - XA, Y - BOT, TZ0 - ZM, mat, (XA + XB) / 2, BOT, (ZM + TZ0) / 2);
+        H.stairs(grp, { width: ZM - NZ, totalRise: half, steps: 10, dir: "E", x: XA, y: yMid, z: (NZ + ZM) / 2, tread: (XB - XA) / 10, mat });
+        H.stairs(grp, { width: TZ0 - ZM, totalRise: half, steps: 10, dir: "W", x: XB, y: Y, z: (ZM + TZ0) / 2, tread: (XB - XA) / 10, mat });
+      };
+      build(ascRashi, M.almug || M.cedar);
+      build(ascRadak, M.stoneSmooth);
+      // Radak's almug pillars "לסמיכת התקרות": a row on each long side of both runs, and a ceiling of almug over each run, sloping with it
+      const almug = M.almug || M.cedar, posts = [];
+      const runs = [{ z0: NZ, z1: ZM, yA: yMid, yB: yTop, up: 1 }, { z0: ZM, z1: TZ0, yA: Y, yB: yMid, up: -1 }];
+      for (const r of runs) {
+        for (let i = 0; i <= 5; i++) {
+          const x = XA + 0.3 + (XB - XA - 0.6) * i / 5, f = r.up > 0 ? i / 5 : 1 - i / 5, yb = r.yA + (r.yB - r.yA) * f;
+          for (const z of [r.z0 + 0.35, r.z1 - 0.35]) posts.push({ x, y: yb + 2.5, z, w: 0.45, h: 5, d: 0.45 });
+        }
+        const L = Math.hypot(XB - XA, r.yB - r.yA), ang = Math.atan2(r.yB - r.yA, XB - XA) * r.up;
+        const ceil = new Mesh(new BoxGeometry(L + 0.6, 0.3, r.z1 - r.z0), almug);
+        ceil.position.set((XA + XB) / 2, (r.yA + r.yB) / 2 + 5.15, (r.z0 + r.z1) / 2);
+        ceil.rotation.z = ang; ceil.castShadow = true; ceil.name = "radakCeiling"; ascRadak.add(ceil);
+      }
+      for (const pp of posts) { const m = new Mesh(new BoxGeometry(pp.w, pp.h, pp.d), almug); m.position.set(pp.x, pp.y, pp.z); m.castShadow = true; m.name = "radakPillar"; ascRadak.add(m); }
+      lbl("העלייה מבית המלך — מדרגות ורצפה מעצי אלמוגים (רש״י)", 90, 8, (landZ0 + TZ0) / 2, 5);
+      palLabels[palLabels.length - 1].layers = ["palace", "ascentRashi"]; delete palLabels[palLabels.length - 1].layer;
+      lbl("העלייה מבית המלך — מעלות, ועמודי אלמוגים לסמיכת התקרה (רד״ק)", 90, 12, (landZ0 + TZ0) / 2, 5);
+      palLabels[palLabels.length - 1].layers = ["palace", "ascentRadak"]; delete palLabels[palLabels.length - 1].layer;
+    }
+    ctx.layers.ascentRashi = ascRashi;
+    ctx.layers.ascentRadak = ascRadak;
+    const ASC_G = { rashi: ascRashi, radak: ascRadak, almug: almugG };
+    ctx.shared.palaceAscent = {
+      current: "rashi", keys: ["rashi", "radak", "almug"],
+      set(k) { if (!ASC_G[k]) k = "rashi"; this.current = k; for (const [kk, gg] of Object.entries(ASC_G)) gg.visible = kk === k; return k; }
+    };
+    ctx.shared.palaceAscent.set("rashi");
 
     // ===== shared building parts =====
     const grooves = new Map();   // parent Group -> joints of its big foundation stones (instanced per group at the end; 1.0.1 H.5: the
