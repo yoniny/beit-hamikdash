@@ -29,7 +29,8 @@
     const LD = { built: false, run: false, saved: null };
     // ---- the two switches (324 א, ב): read by the demonstration whenever it runs
     SH.lechemWho = SH.lechemWho || { mode: "rashi", set(m) { this.mode = m === "shmuel" ? "shmuel" : "rashi"; if (LD.built) paintTags(); return this.mode; } };
-    SH.lechemOrder = SH.lechemOrder || { mode: "tk", set(m) { this.mode = m === "yose" ? "yose" : "tk"; return this.mode; } };
+    // ORDER_LIVE_503 (הערות יוני 12.2026, ב2 47; הסריקה 49: בזמן ההדגמה הבחירה ברבי יוסי לא שינתה דבר - הדרכים חושבו פעם אחת): הדרכים מחושבות מחדש
+    SH.lechemOrder = SH.lechemOrder || { mode: "tk", set(m) { this.mode = m === "yose" ? "yose" : "tk"; try { if (LD.built && typeof routes === "function") { routes(); if (typeof FLC !== "undefined" && FLC.clear) FLC.clear(); } } catch (_) {} return this.mode; } };
     const G = new Group();
     G.name = "lechemDemo";
     G.visible = false;
@@ -376,8 +377,9 @@
         [T.musaf, P([66, fM(61) + 8, 72]), P([55.5, fM(61) + 1.5, 61])], [T.musaf + 3, P([66, fM(57) + 8, 68]), P([55.5, fM(57) + 1.5, 57])],
         [T.musaf + 12, P([67, fM(27.5) + 8, 39]), P([55.5, fM(27.5) + 1.5, 27.5])], [T.musaf1, P([67, fM(24.5) + 9, 34]), P([55.5, fM(15) + 1, 16])],
         // the dividing: the incoming north of the altar, then the outgoing south of it
-        [T.div, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])], [T.div + 6, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])],
-        [T.div + 8, P([86, fD(73, 31.8) + 10, 46]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])], [T.div1, P([86, fD(73, 31.8) + 10, 46]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
+        // SOUTH_SEEN_503 (הערות יוני 12.2026, ב2 46; הסריקה 21: ״לא רואים את היציאה לדרום״): הצפון 5 שניות, והדרום - קרוב יותר (12 עד כאן) וארוך יותר (8 שניות)
+        [T.div, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])], [T.div + 5, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])],
+        [T.div + 6.5, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])], [T.div1, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
         [T.eve, P([160, 70, 70]), P([50, 16, 0])], [T.end, P([160, 70, 70]), P([50, 16, 0])]
       ];
     };
