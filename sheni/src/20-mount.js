@@ -580,6 +580,10 @@
     // גדל״; הרמב״ם בית הבחירה ה, ט (337:84) על בית המוקד: ״בצד העזרה בצפונה מבחוץ בין העזרה והחיל״): לשכת הגזית יוצאת עכשיו מן העזרה עד z ‎-94.6
     // (30-courts.js, GN), והחיל - עשר אמות - אחריה: הסורג עוקף אותה מצפון, מ־x ‎61 (ממערב למעלות היורדות מפתחה לחיל) עד x ‎101 (עשר אחרי כותלה המזרחי)
     const GZ_W = 61, GZ_E = 101, GZ_N = -94.6 - 10;
+    // MOKED_NORTH_503 (יוני, 13.12.2026: ״תאריך צפונה״): בית המוקד יוצא עכשיו מן העזרה עד z ‎-87.5 (30-courts.js, DN) - והחיל, עשר אמות, אחריו: הסורג עוקף
+    // אותו מ־x ‎-44 (עשר ממערב לכותלו) עד x ‎8 (עשר ממזרח לו); הפתח כנגד המעלות שלפני שערו לחיל (x 3.5) - בקו הצפוני החדש, ושתי הפרצות שבימי
+    // מלכי יון שהיו בקו הישן בתחום הזה (‎-38.5, ‎-18) - בקו החדש
+    const MK_W = -44, MK_E = 8, MK_N = -87.5 - 10;
     const posts = [], postKeys = /* @__PURE__ */ new Set();
     const addPost = (x, z) => {
       const k = x.toFixed(1) + "|" + z.toFixed(1);
@@ -708,9 +712,13 @@
     // CHEL_211: the third opening of the north at the foot of Beit HaMoked's flight (x 3.5; -18 until 2.0.1); 1.4.0: the gaps face the
     // gates of 1.3.0 (west part of the walls; -18 = Beit HaMoked / the Water Gate) and Josephus' side gates (x 161)
     const B4 = (c) => [c, GAP_W];
-    soregSide("x", sz1, sx1, GZ_W, [-78, -48, 3.5], [], [B4(-78), B4(-48), B4(-38.5), B4(-18)]);
+    soregSide("x", sz1, sx1, MK_W, [-78, -48], [], [B4(-78), B4(-48)]);
+    soregSide("z", MK_W, MK_N, sz1, [], [], []);   // MOKED_NORTH_503: סביב בית המוקד
+    soregSide("x", MK_N, MK_W, MK_E, [3.5], [], [B4(-38.5), B4(-18)]);
+    soregSide("z", MK_E, MK_N, sz1, [], [], []);
+    soregSide("x", sz1, MK_E, GZ_W, [], [], []);
     soregSide("x", sz1, GZ_E, sx2, [], [161], []);
-    soregSide("z", GZ_W, GZ_N, sz1, [], [], []);   // GAZIT_NORTH_503: round the hall
+    soregSide("z", GZ_W, GZ_N, sz1, [], [], []);   // GAZIT_NORTH_503: סביב הלשכה
     soregSide("z", GZ_E, GZ_N, sz1, [], [], []);
     soregSide("x", GZ_N, GZ_W, GZ_E, [], [], []);
     // WATER_GATE_N4: the south openings follow the gates - the Delek -78, the Bechorot 30, the Water Gate 44 (opposite the altar; 30-courts.js)
@@ -837,11 +845,11 @@
       g.add(RG);
       ctx2.layers.harRoofAll = RG;
       const W0 = CO.harW, E0 = CO.harE, N0 = CO.harN, S0 = 284;                   // (the royal stoa takes the south, from z 284)
-      const inSoreg = (x, z) => (x > sx1 - 7 && x < sx2 + 7 && z > sz1 - 7 && z < sz2 + 7) || (x > GZ_W - 7 && x < GZ_E + 7 && z > GZ_N - 7 && z < sz1);   // GAZIT_NORTH_503: and round the hall
+      const inSoreg = (x, z) => (x > sx1 - 7 && x < sx2 + 7 && z > sz1 - 7 && z < sz2 + 7) || (x > GZ_W - 7 && x < GZ_E + 7 && z > GZ_N - 7 && z < sz1) || (x > MK_W - 7 && x < MK_E + 7 && z > MK_N - 7 && z < sz1);   // GAZIT_NORTH_503: וסביב הלשכה
       const pos = [], seen = new Set();
       // NOTE 10 (U-58): no column within six amot of the eye of the row "הסורג — שלוש עשרה הפרצות" (82, 94) or of its line of sight -
       // one stood right before it and filled the view when both rows were chosen. BREACH13_D: and of its new eye (-30, 100) and line of sight
-      const EYES = [[82, 94], [76, 87], [-30, 100], [-39, 90], [-22, -100], [-30, -90]], nearEye = (x, z) => EYES.some(([ex, ez]) => Math.hypot(x - ex, z - ez) < 6);
+      const EYES = [[82, 94], [76, 87], [-30, 100], [-39, 90], [-25, -118], [-32, -108]], nearEye = (x, z) => EYES.some(([ex, ez]) => Math.hypot(x - ex, z - ez) < 6);
       const put = (x, z) => { const k = Math.round(x) + "," + Math.round(z); if (seen.has(k) || inSoreg(x, z) || nearEye(x, z)) return; seen.add(k); pos.push({ x, z }); };
       for (let d = 34; d < 260; d += 24) {                                          // a ring every 24 amot, in from the side colonnades
         const x0 = W0 + d, x1 = E0 - d, z0 = N0 + d, z1 = S0 - (d - 34);
@@ -1269,7 +1277,8 @@
       // CHEL_211: the whole chel is at the mount's level (until 2.0.1 the patch lay on the podiums' ledges, 7.5 of the ten amot):
       // four strips round the courts - north, south, west and east
       strip(grp, sx1, sx2, sz1, iz0, 0.04);
-      strip(grp, GZ_W, GZ_E, GZ_N, sz1, 0.04);   // GAZIT_NORTH_503: the chel after לשכת הגזית
+      strip(grp, GZ_W, GZ_E, GZ_N, sz1, 0.04);
+      strip(grp, MK_W, MK_E, MK_N, sz1, 0.04);   // MOKED_NORTH_503   // GAZIT_NORTH_503: החיל אחרי לשכת הגזית
       strip(grp, sx1, sx2, iz1, sz2, 0.04);
       strip(grp, sx1, ix0, iz0, iz1, 0.04);
       // the east: the chel at the mount's level, and the twelve steps inside it (x 231..237, 14 wide) - a sloped patch over them

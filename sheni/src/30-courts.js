@@ -1586,8 +1586,8 @@
         for (const d of FARG) { const k = Math.min(4.5, Math.max(1, cp.distanceTo(d.position) / 110)); d.scale.set(k, 1, k); }
       });
       // the hearth house's name by Abba Yose also over its north face (its label by the gate to the court is hidden from the north)
-      ctx2.labels.push({ text: "לאבא יוסי בן חנן: שער השיר (תפארת ישראל)", x: MOKED_X, y: 51, z: -79, size: 2.6, layers: ["gates13", "gates13Pick"] },
-        { text: "לאבא יוסי בן חנן: שער הנשים — בית המוקד (האפשרות הנדחית)", x: MOKED_X, y: 51, z: -79, size: 2.6, layer: "gates13r" });
+      ctx2.labels.push({ text: "לאבא יוסי בן חנן: שער השיר (תפארת ישראל)", x: MOKED_X, y: 51, z: -89, size: 2.6, layers: ["gates13", "gates13Pick"] },
+        { text: "לאבא יוסי בן חנן: שער הנשים — בית המוקד (האפשרות הנדחית)", x: MOKED_X, y: 51, z: -89, size: 2.6, layer: "gates13r" });
     }
     // the Rambam (5:5): "ושער זה הוא הנקרא שער העליון והוא שער ניקנור" - a label on Nikanor's gate, shown by the same row
     await tm_yield();   // LOAD_SLICE_R10
@@ -1640,7 +1640,7 @@
     gN.forEach(([n, x]) => lbl(n, x, 35.5, -70.5, 3.2));
     gS.forEach(([n, x]) => lbl(n, x, 35.5, 70.5, 3.2));
     H2.occ(H2.box(g, MW0 + 97, 0.9, 6.5, M2.stoneLight, (MW0 - 97) / 2, 40, -67.5));   // 1.9.1: west and east of Beit HaMoked's strip
-    H2.occ(H2.box(g, 76 - MW1, 0.9, 6.5, M2.stoneLight, (MW1 + 76) / 2, 40, -67.5));   // GAZIT_OPEN_503: and none over the Gazit hall (x 76..91)
+    H2.occ(H2.box(g, 76 - MW1, 0.9, 6.5, M2.stoneLight, (MW1 + 76) / 2, 40, -67.5));   // GAZIT_OPEN_503: ולא מעל לשכת הגזית (x 76..91)
     H2.occ(H2.box(g, 97 - 91, 0.9, 6.5, M2.stoneLight, (91 + 97) / 2, 40, -67.5));
     for (const xw of [MW0 - 0.5, MW1 + 0.5]) H2.box(g, 1, 2.5, 5, M2.stone, xw, 37.5, -67.5);   // ROVDIN_NICHES_N2: the court wall now ends at the hall's outer face - closes the gap over the hall's end walls (37.5..40)
     H2.occ(H2.box(g, 194, 0.9, 6.5, M2.stoneLight, 0, 40, 67.5));
@@ -1936,11 +1936,11 @@
     // the eye comes near (35 amot): then the moving priest is built once and takes its place. w.motion(w, sec) sets each frame: w.bend,
     // w.armR / w.armL = [shoulder forward, shoulder outward, elbow], w.hands = { R, L } (the hand's pose). The motions - model choices
     const WORK = [];
-    let WORK_INTO = null;   // SALT_PRIEST_503: set by into() (below) while it builds a layer's room
+    let WORK_INTO = null;   // SALT_PRIEST_503: נקבע ב־into() (למטה) בזמן שהוא בונה את חדר השכבה
     const worker = (x, z, yaw, y, name, tone, motion) => {
       const cr = fig211(x, z, yaw, y, "kohen", 0xf1ede2, 1.4, tone, name);
       const w = { x, z, yaw, y, name, crowd: cr && cr.userData && cr.userData.crowd, n: 3 + WORK.length, motion, A: null, bad: false, stat: null, held: { R: null, L: null }, bend: 0, armR: [0.05, 0.08, -0.15], armL: [0.05, 0.08, -0.15], hands: { R: "rest", L: "rest" } };
-      w.parent = WORK_INTO;   // SALT_PRIEST_503 (הערות יוני 12.2026, ב2 16: ״הכהן באויר״ - במחילה, הכהן של חדר המלח נשאר עומד בעזרה): the layer it was built into
+      w.parent = WORK_INTO;   // SALT_PRIEST_503 (הערות יוני 12.2026, ב2 16: ״הכהן באויר״ - במחילה, הכהן של חדר המלח נשאר עומד בעזרה): השכבה שהוא נבנה בתוכה
       WORK.push(w);
       return w;
     };
@@ -2154,8 +2154,8 @@
       // אבן, ופתח צר בצפונו ובו מעלות יורדות (רק בשיטה זו - מתג לשכת המלח, ״חדר״). הלוח, הפתח והמעלות - בחירת מודל
       {
         const cv = new Group(); cv.name = "madichinCave"; g.add(cv); ctx2.layers.madichinCave = cv; ctx2.shared.madichinCave = cv;
-        const sl = H2.box(cv, MPIT.w + 0.5, 0.3, MPIT.d - 0.9, M2.stoneSmooth, px, y + 0.25, pz + 0.45); sl.castShadow = sl.receiveShadow = true;   // the cover; the opening at the north end
-        for (let i = 0; i < 4; i++) H2.box(cv, iw, 0.12, 0.3, M2.stoneSmooth, px, y - 0.45 - i * 0.45, pz - id / 2 + 0.2 + i * 0.32);   // steps down in the opening
+        const sl = H2.box(cv, MPIT.w + 0.5, 0.3, MPIT.d - 0.9, M2.stoneSmooth, px, y + 0.25, pz + 0.45); sl.castShadow = sl.receiveShadow = true;   // הכיסוי; הפתח בקצה הצפוני
+        for (let i = 0; i < 4; i++) H2.box(cv, iw, 0.12, 0.3, M2.stoneSmooth, px, y - 0.45 - i * 0.45, pz - id / 2 + 0.2 + i * 0.32);   // מדרגות יורדות בפתח
         ctx2.labels.push({ text: "״מערה מקורה... ששם הדיחו הקרביים״ (תפארת ישראל, לדעת התוספות)", x: px, y: y + 2.6, z: pz + 0.6, size: 0.8, far: 140, layer: "madichinCave" });
       }
       // FILL_211: a priest at the pit's north rim washes the rumen - "והכרס מדיחין אותה בבית מדיחין כל צרכה" (Tamid 4:2; the innards
@@ -2448,7 +2448,7 @@
     // לחיל ואחד פתוח לעזרה"), each a gate as the others - 10 wide, 20 high ("כל הפתחים והשערים שהיו שם גבהן עשרים אמה ורחבן עשר אמות", 2:3) -
     // with gold leaves ajar; in a leaf of the court's gate R. Yehuda's wicket ("זה שהיה פתוח לעזרה, פשפש קטן היה לו, שבו נכנסין לבלש את
     // העזרה"; Tiferet Yisrael: "פתח קטן היה בתוך דלת הגדול של השער"). Until 1.7.1 two small cedar panels stood for them.
-    ctx2.labels.push({ text: "שער לחיל", x: MOKED_X, y: 35, z: -79, size: 2, layer: "mokedDef" }, { text: "שער לחיל — בכותל המזרחי (הרא״ש)", x: -3.6, y: 26.5, z: -73.3, size: 1.5, layer: "mokedRosh" });
+    ctx2.labels.push({ text: "שער לחיל", x: MOKED_X, y: 35, z: -89, size: 2, layer: "mokedDef" }, { text: "שער לחיל — בכותל המזרחי (הרא״ש)", x: -3.6, y: 26.5, z: -73.3, size: 1.5, layer: "mokedRosh" });
     lbl("שער לעזרה — השער השלישי", MOKED_X, 37.5, -56, 2);   // 1.3.0: Middot 1:5 "שלישי לו בית המוקד"
     // 1.4.0 (the user, "להוסיף הכל"): בית המוקד hollow - its four walls (the box 24 x 20, 15 high, on the wall line z -67.5), the roof (into the
     // chambers' pill), the four chambers in its corners "כקיטוניות פתוחות לטרקלין" (Middot 1:6; Tamid 3:3 - south-west the lambs, south-east
@@ -2470,8 +2470,17 @@
       // at the court's own level (16); five steps inside the gate to the chel - and inside the Rosh's eastern gate - come up to
       // it from the landing's 13.5. Model choices, all of these.
       const X = MOKED_X, Z = -67.5, W = 32, D = 20, Hh = 24, RMX = 4.75, RMZ = 3.25, CHH = 6, FL = LV.KOH;
-      const chC = (sx, sz) => [X + sx * (W / 2 - 1 - RMX), Z + sz * (D / 2 - 1 - RMZ)];   // a chamber's middle: (X ± 10.25, Z ± 5.75)
-      for (const sz of [-1, 1]) H2.wall(g, { axis: "x", length: W, height: Hh, thickness: 1, mat: M2.stoneLight, cx: X, cz: Z + sz * (D / 2 - 0.5), y: 13.5, openings: [{ center: 0, width: 10, height: sz > 0 ? 22.5 : 20 }] });   // FLOOR_211: the court's gate stands on the floor, 16 to 36
+      // MOKED_NORTH_503 (יוני, 13.12.2026: ״תבדוק האם אפשר גם להרחיב לכיון צפון את בית המוקד... ותרחיב שהלשכות שבתוכה יהיו גדולות״; לשאלה על ״בחציו הבנוי
+      // בקדש״ של המפרש (תמיד כו:, 2105:53) - ״חציו הוא לאו דוקא... תאריך צפונה״; הרמב״ם בית הבחירה ה, ט (337:84): ״ובית גדול היה בצד העזרה בצפונה מבחוץ
+      // בין העזרה והחיל״; מדות א, ח (89:9): ״בית המוקד, כפה, ובית גדול היה״): הבית ארוך עשר אמות צפונה - פניו הצפוניים ב־z ZN (‎-77.5 עד עכשיו), והחיל
+      // והסורג אחריו (20-mount.js). Z נשאר קו כותל העזרה; שתי הלשכות שבחול (הצפוניות) - מן הכותל עד פני הבית: שש עשרה וחצי על תשע וחצי (שש וחצי עד
+      // עכשיו); שתי שבקודש כמות שהן. פי המסיבה בלשכה הצפונית־מערבית נשאר במקומו (MO). גודל הלשכות - בחירת מודל
+      const DN = 10, ZN = Z - D / 2 - DN, ZC = (ZN + Z + D / 2) / 2, DD = Z + D / 2 - ZN, RMZN = (-70 - (ZN + 1)) / 2;
+      ctx2.shared.mokedNorth = ZN;
+      const rmz = (sz) => (sz < 0 ? RMZN : RMZ);
+      const chC = (sx, sz) => [X + sx * (W / 2 - 1 - RMX), sz < 0 ? -70 - RMZN : Z + (D / 2 - 1 - RMZ)];   // אמצע הלשכה: (X ± 10.25, -78.25 או -61.75)
+      const MO = [X - (W / 2 - 1 - RMX), Z - (D / 2 - 1 - RMZ)];   // פי הירידה לבית הטבילה (-28.25, -73.25), כמו עד עכשיו
+      for (const sz of [-1, 1]) H2.wall(g, { axis: "x", length: W, height: Hh, thickness: 1, mat: M2.stoneLight, cx: X, cz: sz > 0 ? Z + D / 2 - 0.5 : ZN + 0.5, y: 13.5, openings: [{ center: 0, width: 10, height: sz > 0 ? 22.5 : 20 }] });   // FLOOR_211: the court's gate stands on the floor, 16 to 36
       // 1.9.3 (the user, 21:41: "אפשרות 2"): THE ROSH'S SECOND EXPLANATION of the two gates (Tamid 26b; 2224, line 34): "ותו גבי הדדי הוה
       // קיימי - אותו הפתוח לעזרה היה עומד אצל קרן מזרחית צפונית, ואותו שפתוח להר הבית היה בחציו של כותל מזרחי, מיד שמתחיל החיל, היו
       // סמוכין זה לזה" - a reading beside his first ("מכוונים היו שערים זה כנגד זה", the default): the gate to the chel in the EAST
@@ -2497,15 +2506,15 @@
       // hall's floor (16), as the courts' gates (RING_GATES): in the default reading through the north doorway (x X-5..X+5, z -77.5..-67.5),
       // in the Rosh's through his gate in the east wall, westward (x X+6..X+16, z -75.8..-70.8). So the base is cut at both places (filled
       // under six amot always) and the cuts are plugged in the other readings. The steps inside - a model choice
-      const MT = { D: { x: X, z: -73.75, w: 10, d: 7.5 }, R: { x: X + 11, z: -73.3, w: 10, d: 5 } };
-      { const [hx, hz] = chC(-1, -1); for (const m of boxHoles(g, W, 13.5, 7.5, M2.stone, X, 0, -73.75, [{ x: hx, z: hz, w: 3.5, d: 3.5 }, MT.D, MT.R])) uvLike(m, X - W / 2, X + W / 2, 0, 13.5, -77.5, -70); }
+      const MT = { D: { x: X, z: ZN + 5, w: 10, d: 10 }, R: { x: X + 11, z: -73.3, w: 10, d: 5 } };   // MOKED_NORTH_503: עשרים המעלות מן הפנים הצפוניים
+      { const [hx, hz] = MO; for (const m of boxHoles(g, W, 13.5, -70 - ZN, M2.stone, X, 0, (ZN - 70) / 2, [{ x: hx, z: hz, w: 3.5, d: 3.5 }, MT.D, MT.R])) uvLike(m, X - W / 2, X + W / 2, 0, 13.5, ZN, -70); }
       for (const q of [MT.D, MT.R]) H2.box(g, q.w, 6, q.d, M2.stone, q.x, 0, q.z);   // under the sill: whole
       const mtShow = (o, on) => { if (!o) return; o.userData.homeParent = o.userData.homeParent || o.parent; const P = o.userData.homeParent; o.visible = on; if (on && P && o.parent !== P) P.add(o); else if (!on && o.parent) o.parent.remove(o); };
       const mtG = { plugD: new Group(), plugR: new Group(), inD: new Group(), inR: new Group() };
       for (const k of Object.keys(mtG)) { g.add(mtG[k]); mtG[k].userData.homeParent = g; }
       H2.box(mtG.plugD, MT.D.w, 7.5, MT.D.d, M2.stone, MT.D.x, 6, MT.D.z);
       H2.box(mtG.plugR, MT.R.w, 7.5, MT.R.d, M2.stone, MT.R.x, 6, MT.R.z);
-      H2.stairs(mtG.inD, { width: 10, totalRise: 10, steps: 20, dir: "S", x: X, y: 6, z: -77.5, tread: 0.5 });
+      H2.stairs(mtG.inD, { width: 10, totalRise: 10, steps: 20, dir: "S", x: X, y: 6, z: ZN, tread: 0.5 });
       H2.stairs(mtG.inR, { width: 5, totalRise: 10, steps: 20, dir: "W", x: X + W / 2, y: 6, z: -73.3, tread: 0.5 });
       const mtUpd = () => {
         const tyt = !!(ctx2.shared.chelSteps && ctx2.shared.chelSteps.mode === "around"), rosh = !!(ctx2.shared.mokedGates && ctx2.shared.mokedGates.mode === "adjacent");
@@ -2515,7 +2524,7 @@
       };
       ctx2.shared.__mokedTyt = mtG; ctx2.shared.__mokedTytUpd = mtUpd;
       {
-        const z0 = -79.8, z1 = Z - D / 2;
+        const z0 = ZN - 2.3, z1 = ZN;   // MOKED_NORTH_503
         const landD = new Group(), landR = new Group(); mokedDef.add(landD); mokedRosh.add(landR);   // MOKED_TYT_420: gone in the one flight round
         (ctx2.shared.ringHide = ctx2.shared.ringHide || []).push(landD, landR);
         H2.box(landD, 12, 13.5, z1 - z0, M2.stoneSmooth, X, 0, (z0 + z1) / 2);
@@ -2543,19 +2552,19 @@
       // the gate to the chel, the stairwell inside the Rosh's eastern gate (in his reading only) and the mouth of the way down in
       // the north-west chamber; five steps of half an amah in each stairwell
       {
-        const [nwx, nwz] = chC(-1, -1);
+        const [nwx, nwz] = MO;
         const RG = { x: X + W / 2 - 1 - 1.25, z: -73.3, w: 2.5, d: 5 };   // inside the Rosh's gate (z -75.8..-70.8)
         // MOKED_TYT_420: the floor cut along the twenty steps' way (north half, x X-5..X+5; and x X+6..X+15 at the Rosh's gate); the
         // floor and the five steps of the stairwell (as until now) in the plugs - shown in every reading but the one flight round
-        const FD = { x: X, z: Z - (D / 2 - 1) / 2, w: 10, d: D / 2 - 1 }, FR = { x: X + 10.5, z: RG.z, w: 9, d: RG.d };
-        boxHoles(g, W - 2, FL - 13.5, D / 2 - 1, M2.pave, X, 13.5, Z - (D / 2 - 1) / 2, [FD, { x: nwx, z: nwz, w: 3.5, d: 3.5 }, FR]);
+        const FD = { x: X, z: ZN + 1 + 4.5, w: 10, d: 9 }, FR = { x: X + 10.5, z: RG.z, w: 9, d: RG.d };   // MOKED_NORTH_503: הרצפה ZN+1 .. Z, והחיתוך של עשרים המעלות ZN+1 .. ZN+10
+        boxHoles(g, W - 2, FL - 13.5, Z - (ZN + 1), M2.pave, X, 13.5, (ZN + 1 + Z) / 2, [FD, { x: nwx, z: nwz, w: 3.5, d: 3.5 }, FR]);
         const mtG = ctx2.shared.__mokedTyt;
-        boxHoles(mtG.plugD, 10, FL - 13.5, D / 2 - 1, M2.pave, X, 13.5, FD.z, [{ x: X, z: Z - D / 2 + 1 + 1.25, w: 10, d: 2.5 }]);
+        boxHoles(mtG.plugD, 10, FL - 13.5, FD.d, M2.pave, X, 13.5, FD.z, [{ x: X, z: ZN + 1 + 1.25, w: 10, d: 2.5 }]);
         H2.box(mtG.plugR, FR.w - RG.w, FL - 13.5, RG.d, M2.pave, X + 6 + (FR.w - RG.w) / 2, 13.5, RG.z);   // x X+6..X+12.5
         const roshIn5 = new Group(); mokedRosh.add(roshIn5);
         H2.box(mokedDef, RG.w, FL - 13.5, RG.d, M2.pave, RG.x, 13.5, RG.z);   // the default reading: no gate there - the floor is whole
         for (let k = 0; k < 5; k++) {
-          H2.box(mtG.plugD, 10, 0.5 * (k + 1), 0.5, M2.stoneSmooth, X, 13.5, Z - D / 2 + 1 + 0.25 + 0.5 * k);
+          H2.box(mtG.plugD, 10, 0.5 * (k + 1), 0.5, M2.stoneSmooth, X, 13.5, ZN + 1 + 0.25 + 0.5 * k);
           H2.box(roshIn5, 0.5, 0.5 * (k + 1), RG.d, M2.stoneSmooth, X + W / 2 - 1 - 0.25 - 0.5 * k, 13.5, RG.z);
         }
         mtG.roshIn5 = roshIn5;
@@ -2580,40 +2589,40 @@
         w(xa, xb, NY0[0] + NH, NY0[1], NZ0, NZ1);
         w(xa, xb, NY0[1] + NH, y1, NZ0, NZ1);
       };
-      carvedWall(X - (W / 2 - 0.5), 1, Z - D / 2, Z + D / 2, g);                           // the west wall
+      carvedWall(X - (W / 2 - 0.5), 1, ZN, Z + D / 2, g);                           // the west wall
       {
         const XE = X + W / 2 - 0.5;                                                           // the east wall, in pieces round the Rosh's gate
         carvedWall(XE, -1, -70.8, -57.5, g);                                                  // z -70.8..-57.5 (the niches cut in)
-        H2.box(g, 1, Hh, 1.7, M2.stoneLight, XE, 13.5, -76.65);                               // z -77.5..-75.8
+        H2.box(g, 1, Hh, -75.8 - ZN, M2.stoneLight, XE, 13.5, (ZN - 75.8) / 2);                // z ZN..-75.8 (MOKED_NORTH_503)
         H2.box(g, 1, Hh - 10, 5, M2.stoneLight, XE, 23.5, -73.3);                             // over the gate
         H2.box(mokedDef, 1, 10, 5, M2.stoneLight, XE, 13.5, -73.3);                           // the default: no gate there
         H2.doors(mokedRosh, { axis: "z", cx: XE, cz: -73.3, y: 13.5, width: 5, height: 10, inward: 1, mat: M2.gateGold, open: 0.7, inset: 0.3 });   // FLOOR_211: its leaves open outward, over the landing (the steps are inside)
         H2.box(mokedRosh, 1.4, 0.8, 6.4, M2.stoneSmooth, XE, 23.5, -73.3);                    // its lintel
-        H2.box(mokedRosh, 10, 20, 1, M2.stoneLight, X, 13.5, Z - D / 2 + 0.5);                // the north doorway walled up
+        H2.box(mokedRosh, 10, 20, 1, M2.stoneLight, X, 13.5, ZN + 0.5);                       // the north doorway walled up
       }
       // MOKED_VAULT_A2 (the user's decision 26): "ובית המוקד כיפה" (Tamid 1:1, 88:2) - the Bartenura (634:7): "בנין של בית המוקד לא
       // היתה עליה אלא כפה, ארקוולט"ו בלע"ז, עשויה בארץ"; the Yachin, Middot 1 (819:110): "בית המוקד היה מקורה עם גג עגול" - a vault
       // over the hall (its axis along the hall's length, a segment of a circle: five amot of rise over its twenty), the court's wall
       // broken over it, so that the vault is seen from without. Until now a flat roof with a small dome on a drum. Its rise and its
       // thickness - model choices.
-      const VR = 5, VS = D / 2 + 0.7, VRad = (VS * VS + VR * VR) / (2 * VR), VA = Math.asin(VS / VRad), VC = 13.5 + Hh - (VRad - VR);
-      const roof = H2.box(g, W + 1.4, 0.5, D + 1.4, M2.stoneSmooth, X, 13.5 + Hh - 0.5, Z);   // the springing course round the top of the walls
+      const VR = 5, VS = DD / 2 + 0.7, VRad = (VS * VS + VR * VR) / (2 * VR), VA = Math.asin(VS / VRad), VC = 13.5 + Hh - (VRad - VR);
+      const roof = H2.box(g, W + 1.4, 0.5, DD + 1.4, M2.stoneSmooth, X, 13.5 + Hh - 0.5, ZC);   // the springing course round the top of the walls
       ctx2.lishkotCut.push(roof);
       {
         const vg = new CylinderGeometry(VRad, VRad, W + 1.4, 40, 1, true, -VA, 2 * VA);
         vg.rotateZ(-Math.PI / 2); vg.rotateX(-Math.PI / 2);   // its axis along x; the arc up (+y), across z
         const vm = M2.stoneSmooth.clone(); vm.side = DoubleSide;
-        const vault = new Mesh(vg, vm); vault.position.set(X, VC, Z); vault.castShadow = vault.receiveShadow = true; g.add(vault);
+        const vault = new Mesh(vg, vm); vault.position.set(X, VC, ZC); vault.castShadow = vault.receiveShadow = true; g.add(vault);
         const sh = new Shape(); sh.moveTo(-VS, 0);
         for (let i = 0; i <= 24; i++) { const a = -VA + (2 * VA * i) / 24; sh.lineTo(VRad * Math.sin(a), VC + VRad * Math.cos(a) - (13.5 + Hh)); }
         sh.lineTo(-VS, 0);
-        const ends = [-1, 1].map((sx) => { const m = new Mesh(new ShapeGeometry(sh), vm); m.rotation.y = HP; m.position.set(X + sx * (W / 2 + 0.7), 13.5 + Hh, Z); g.add(m); return m; });   // the two lunettes
+        const ends = [-1, 1].map((sx) => { const m = new Mesh(new ShapeGeometry(sh), vm); m.rotation.y = HP; m.position.set(X + sx * (W / 2 + 0.7), 13.5 + Hh, ZC); g.add(m); return m; });   // the two lunettes
         ctx2.lishkotCut.push(vault, ...ends);
-        ctx2.shared.mokedVault = { top: 13.5 + Hh + VR, x: X, z: Z };
+        ctx2.shared.mokedVault = { top: 13.5 + Hh + VR, x: X, z: ZC };
       }
-      for (const sz of [-1, 1]) H2.occ(H2.box(g, 12, 1, 1.4, M2.stoneSmooth, X, sz > 0 ? 36 : 33.5, Z + sz * (D / 2 - 0.5)));   // the lintels
+      for (const sz of [-1, 1]) H2.occ(H2.box(g, 12, 1, 1.4, M2.stoneSmooth, X, sz > 0 ? 36 : 33.5, sz > 0 ? Z + D / 2 - 0.5 : ZN + 0.5));   // the lintels
       const courtGate = H2.doors(g, { axis: "x", cx: X, cz: Z + D / 2 - 0.5, y: FL, width: 10, height: 20, inward: 1, mat: M2.gateGold, open: 1.0, inset: 0.6 });    // to the court
-      H2.doors(mokedDef, { axis: "x", cx: X, cz: Z - D / 2 + 0.5, y: 13.5, width: 10, height: 20, inward: 1, mat: M2.gateGold, open: 0.25, inset: 0.6 }); // to the chel (the default reading) - MOKED_LEAVES_IN_441 (the user 26.11.2026, of the lots' demonstration: "תראה מה קורה" - opened, the leaves, twenty amot high, swung out over the landing and the way up to it): they open into the hall, over its inner steps
+      H2.doors(mokedDef, { axis: "x", cx: X, cz: ZN + 0.5, y: 13.5, width: 10, height: 20, inward: 1, mat: M2.gateGold, open: 0.25, inset: 0.6 }); // to the chel (the default reading) - MOKED_LEAVES_IN_441 (the user 26.11.2026, of the lots' demonstration: "תראה מה קורה" - opened, the leaves, twenty amot high, swung out over the landing and the way up to it): they open into the hall, over its inner steps
       {   // R. Yehuda's wicket "בתוך דלת הגדול של השער" (Tiferet Yisrael): a small door in one leaf of the court gate, 1.8 x 3.8 (model choice)
         const wk = new MeshStandardMaterial({ color: 0x8a6420, metalness: 0.6, roughness: 0.4 });
         const leaf = courtGate.children[1];
@@ -2722,7 +2731,7 @@
         PIS2.arrows = (on) => { const ps = ctx2.shared.pisSouth; if (ps) { iaS.room.visible = ps.room.visible; iaS.tunnel.visible = !ps.room.visible; } pArr.visible = on !== false; return pArr.visible; };
         ctx2.layers.pisArrows = pArr;
       }
-      lbl("בית המוקד", X, 13.5 + Hh + 7.5, Z, 3);
+      lbl("בית המוקד", X, 13.5 + Hh + 7.5, ZC, 3);
       const CH = [[-1, 1, "לשכת טלאי קרבן"], [1, 1, "לשכת עושי לחם הפנים"], [1, -1, "לשכת אבני המזבח שגנזו בני חשמונאי"], [-1, -1, "הירידה לבית הטבילה"]];
       const chCeil = [];
       for (const [sx, sz, name] of CH) {
@@ -2731,12 +2740,12 @@
         for (const [par, dx] of NE ? [[mokedDef, 0], [mokedRosh, -6.5]] : [[g, 0]]) {
           // MOKED_WIDE_211: the wall to the hall's middle (along x) with the doorway in it, a step and a half from the aisle's side;
           // the wall to the aisle (along z); the ceiling
-          const wz = cz - sz * (RMZ + 0.2), xd = cx + dx - sx * (RMX - 1.5), wl = 2 * RMX + (dx ? 0.8 : 0.4), wc = cx + dx - (dx ? 0 : sx * 0.2);
+          const RZ = rmz(sz), wz = cz - sz * (RZ + 0.2), xd = cx + dx - sx * (RMX - 1.5), wl = 2 * RMX + (dx ? 0.8 : 0.4), wc = cx + dx - (dx ? 0 : sx * 0.2);   // MOKED_NORTH_503: RZ
           H2.wall(par, { axis: "x", length: wl, height: CHH, thickness: 0.4, mat: M2.stoneSmooth, cx: wc, cz: wz, y: FL, openings: [{ center: xd - wc, width: 1.8, height: 4 }] });
-          H2.box(par, 0.4, CHH, 2 * RMZ, M2.stoneSmooth, cx + dx - sx * (RMX + 0.2), FL, cz);
-          if (dx) H2.box(par, 0.4, CHH, 2 * RMZ, M2.stoneSmooth, cx + dx + sx * (RMX + 0.2), FL, cz);   // moved off the east wall: a wall of its own there
+          H2.box(par, 0.4, CHH, 2 * RZ, M2.stoneSmooth, cx + dx - sx * (RMX + 0.2), FL, cz);
+          if (dx) H2.box(par, 0.4, CHH, 2 * RZ, M2.stoneSmooth, cx + dx + sx * (RMX + 0.2), FL, cz);   // moved off the east wall: a wall of its own there
           H2.box(par, 0.12, 3.9, 1.7, M2.cedar, xd - sx * 0.96, FL, wz - sz * 1.05).userData.walkDoor = true;   // its door, standing open into the hall (WALK_DOOR_480)
-          const cl = H2.occ(H2.box(par, 2 * RMX + 0.8, 0.3, 2 * RMZ + 0.6, M2.cedar, cx + dx, FL + CHH, cz - sz * 0.1));
+          const cl = H2.occ(H2.box(par, 2 * RMX + 0.8, 0.3, 2 * RZ + 0.6, M2.cedar, cx + dx, FL + CHH, cz - sz * 0.1));
           ctx2.lishkotCut.push(cl);
           chCeil.push(cl);
           // the name over the ceiling, toward the hall's middle
@@ -3088,7 +3097,7 @@
         // the ground hides it). The course, the depth, the breadth (2) and the height (4), the rooms, the lamps' and the fire's form -
         // model choices. (The mouth's hole goes through the floor, the house's base and the mount's floor: FLOOR_211 above, 20-mount.js.)
         {
-          const [MX, MZ] = chC(-1, -1);                                   // the north-west chamber's middle: the mouth (-28.25, -73.25)
+          const [MX, MZ] = MO;                                            // הפה (-28.25, -73.25) - בלשכה הצפונית־מערבית (MOKED_NORTH_503: גדולה עכשיו, והפה במקומו)
           const YF = -7, YC = -3, YR = -2.5, SH = 1.74, COLR = 0.35, NST = 45, RISE = 0.5;   // the floors and ceilings; the stair's half-breadth (in the mouth's 1.75), pillar, steps
           const root = new Group();
           root.name = "tevilaWay";
@@ -3735,13 +3744,13 @@
       // הלשכה רחבה יותר ממילא החיל במיקום זה גם הולך צפונה יותר ולא גדל״; יומא כה. (107:580): ״לשכת הגזית כמין בסילקי גדולה היתה״; הרמב״ם בית הבחירה ה, ט
       // (337:84) על בית המוקד: ״בצד העזרה בצפונה מבחוץ בין העזרה והחיל״ - החיל מתחיל אחרי הבניין): הלשכה ארוכה GN אמות יותר לצפון (פניה הצפוניים
       // מבפנים ב־‎-93, ‎-78 עד עכשיו), הדיינים והתלמידים בגודל רגיל, הפתח לחיל בקצה הצפוני של הכותל המערבי, והסורג עשר אמות מצפון לה (20-mount.js)
-      const GN = 15, NZ = -78 - GN;   // the hall's north inner face
-      ctx2.shared.gazitNorth = NZ - 1.6;   // its north outer face (20-mount.js: the soreg ten amot after it)
+      const GN = 15, NZ = -78 - GN;   // פני הלשכה הצפוניים מבפנים
+      ctx2.shared.gazitNorth = NZ - 1.6;   // פניה הצפוניים מבחוץ (20-mount.js: הסורג עשר אמות אחריהם)
       const HX0 = 76, HX1 = 91, HZS = -54;   // NORTH_CHAMBERS_N2: x 76..91 (67..91 until now) - see the block below   // the hall's outer faces: west, east (the court's east wall's inner face) and south; north -79.6, as before
       wb(HX0 + 2, HX1 - 2, 13.5, FY + 0.02, NZ, HZS - 2, M2.pave); // floor (flush with the court of the priests; a hair above the duchan's top step, which runs under it)
-      wb(HX0, HX1, 13.5, 29.5, NZ - 1.6, NZ); // north wall (towards the Hel)
-      wb(HX1 - 2, HX1, 13.5, 29.5, NZ, HZS - 2); // east end
-      // west end with the door to the Hel - GAZIT_NORTH_503: at its north end (z NZ..NZ+3, 10 high), north of the judges' bench (z -77..-74 until now)
+      wb(HX0, HX1, 13.5, 29.5, NZ - 1.6, NZ); // הכותל הצפוני (לצד החיל)
+      wb(HX1 - 2, HX1, 13.5, 29.5, NZ, HZS - 2); // הקצה המזרחי
+      // הקצה המערבי, ובו הפתח לחיל - GAZIT_NORTH_503: בקצהו הצפוני (z NZ..NZ+3, גובה עשר), מצפון לספסל הדיינים (z -77..-74 עד עכשיו)
       wb(HX0, HX0 + 2, 13.5, 29.5, NZ + 3, HZS - 2);
       wb(HX0, HX0 + 2, 23.5, 29.5, NZ, NZ + 3);
       stairsR(g, { width: 3, totalRise: FY, steps: Math.round(FY / 0.5), dir: "E", x: HX0 - FY, y: 0, z: NZ + 1.5, tread: 0.5 }).userData.chelFlight = true;   // CHEL_211: down westwards along the wall, to the chel's floor - GAZIT_FLOOR_B2: 27 steps (32 until now) (five steps to the podium's ledge until 2.0.1); the Tosafot Yom Tov: "ובפתחה לחול מעלות"   // RING_MERGE_420: a chamber's steps merge with the chel's
@@ -3758,7 +3767,7 @@
       ctx2.lishkotCut.push(ceil);
       // the hall reaches the soreg's line, 2.1 amot past the podium's edge (z -77.5): a foundation under that part, down to the
       // mount's floor (until 1.9.4 its north wall hung in the air there)
-      wb(HX0, HX1, 0, 13.5, NZ - 1.6, -70, M2.stone);   // GAZIT_NORTH_503: under the part in the Hel, to the north wall   // CHEL_211: under the whole outer part (the podium ends at the wall's face)
+      wb(HX0, HX1, 0, 13.5, NZ - 1.6, -70, M2.stone);   // GAZIT_NORTH_503: תחת החלק שבחיל, עד הכותל הצפוני   // CHEL_211: under the whole outer part (the podium ends at the wall's face)
       // the line between the holy (east) and the unconsecrated (west) - a bronze strip in the floor, on the hall's middle line (GAZIT_MEIRI_195)
       wb(83.38, 83.62, FY + 0.02, FY + 0.06, NZ, HZS - 2, M2.bronze);
       // --- 1.9.3 (the user, of the kuntres, point 12: "כן להגדיל"; 21:30: "תקטין את הדיינים"): THE SEVENTY-ONE IN ONE ROW - Sanhedrin 4:3
@@ -3771,7 +3780,7 @@
       // GAZIT_MEIRI_195: the half oval opens EAST - its ends on the line x = CX (just west of the middle line), its back to the west
       // wall; EA = its half-length north-south, EB = its depth westwards. North of its end a way two amot wide is left along the
       // north wall, from the door to the Hel (west end, z -77..-74) into the hall
-      const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2 - 0.5, EA = 16, EB = 4.8;   // GAZIT_NORTH_503: the half oval 32 long (17.2 until now), north of it the way from the door (3 amot)   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
+      const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2 - 0.5, EA = 16, EB = 4.8;   // GAZIT_NORTH_503: חצי הגורן ארוך שלושים ושתיים (17.2 עד עכשיו), ומצפון לו הדרך מן הפתח (שלוש אמות)   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
       const PPG = tm_people(ctx2);   // PEOPLE_KIT_204: sitting men in black robes and kippot (until 2.0.3: pegs with a ball for a head)
       // n points evenly spaced by length on the half-oval (a, b), from t0 to t1 (radians; 0 = north end, PI = south end; PI / 2 = the west point)
       const ovalPts = (a, b, n, t0, t1) => {
@@ -3793,7 +3802,7 @@
         sh.lineTo(-(EA - 0.4), 0);
         sh.absellipse(0, 0, EA - 0.4, EB - 0.4, Math.PI, 0, true, 0);
         sh.lineTo(EA + 0.45, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: 0.64, bevelEnabled: false, curveSegments: 64 });   // GAZIT_NORTH_503: a seat for a man of full size
+        const geo = new ExtrudeGeometry(sh, { depth: 0.64, bevelEnabled: false, curveSegments: 64 });   // GAZIT_NORTH_503: מושב לאדם בגודל מלא
         geo.rotateX(-Math.PI / 2);
         geo.rotateY(Math.PI / 2);   // GAZIT_MEIRI_195: the bulge to the west (it was to the north)
         const bench = new Mesh(geo, M2.cedar);
@@ -3809,11 +3818,11 @@
       stStraight.visible = false;
       g.add(stRound); g.add(stStraight);
       // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 01:42)
-      PPG.crowd(stRound, [[14, 3.6], [12, 2.65], [10, 1.7]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: 1, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: full size; the inner row 1.7 from the chord - the elder of the lots (55-payis.js) sits on the chord's middle before it
+      PPG.crowd(stRound, [[14, 3.6], [12, 2.65], [10, 1.7]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: 1, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: בגודל מלא; השורה הפנימית 1.7 מן המיתר - זקן הפייס (55-payis.js) יושב באמצע המיתר לפניה
       PPG.crowd(stStraight, [1.3, 2.5, 3.7].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ - 11 + i * 1.0, -Math.PI / 2])), { y: FY, s: 1, pose: "ground", kind: "student", shadow: true });
       ctx2.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; return this.mode; } };
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
-      PPG.crowd(g, [-10, 10].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: 1, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_NORTH_503: before the rows' two ends (on the chord - the students fill the middle)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
+      PPG.crowd(g, [-10, 10].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: 1, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
       lbl("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8);
       lbl("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1);
       lbl("סופרי הדיינין", CX + 0.5, 19.6, CZ + 10, 1);
@@ -3822,7 +3831,7 @@
       lbl("חצי הקודש — במזרח", 86.3, 17.4, HZS - 3.4, 1.2);
       lbl("פתח לקודש", (KD0 + KD1) / 2, 25, HZS + 0.1, 1.5);
       lbl("פתח לחול", HX0 - 0.2, 25, NZ + 1.5, 1.5);
-      lbl("מקום הפייס", 86.3, 19, -67, 1.2);   // GAZIT_NORTH_503: the payis ring stays (55-payis.js GZ)
+      lbl("מקום הפייס", 86.3, 19, -67, 1.2);   // GAZIT_NORTH_503: עיגול הפייס נשאר (55-payis.js GZ)
       ctx2.shared.sanhedrin = { seats: fi };
     }
     // ===== 1.9.5 (THREE_CHAMBERS_195): THE TWO CHAMBERS BEHIND THE HALL - west of it, x 61.8..67, INSIDE the court (z -65..-54), under
@@ -3921,21 +3930,21 @@
       // המערבי במקומו); של רש״י - מזרחה; של פשט המשנה - מערבה. גודל הלשכות - בחירת מודל (לא נמצא מקור)
       const LK = 1 / 0.7;
       const WT = 1;
-      let R, WH2, HX, ZB, ZF, CK;   // LESSER_BIG_503: set per chamber (dims(k)) - k: the figures' and the room's scale (1 - the full size)
+      let R, WH2, HX, ZB, ZF, CK;   // LESSER_BIG_503: נקבע לכל לשכה (dims(k)) - k: קנה המידה של הדמויות ושל החדר (1 - הגודל המלא)
       const dims = (k) => { CK = k; R = 7.5 * k; WH2 = 7 + 1.5 * (k - 1) / (LK - 1); HX = R + 0.45 + 0.6; ZB = -(R + 0.45 + 0.6); ZF = 2.65 * k; };
-      dims(LK);   // the room inside: x -HX..HX, z ZB..ZF (the half circle's centre at 0, its open side to +z, the door there)
+      dims(LK);   // החדר מבפנים: x -HX..HX, z ZB..ZF (מרכז חצי העיגול ב־0, צדו הפתוח לכיוון +z, ושם הפתח)
       const arcPts = (r, n, a0, a1) => Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / n; return [r * Math.cos(a), -r * Math.sin(a)]; });
       const rounds = [], straights = [];
       const lesserChamber = (cx, y, cz, name) => {
         const lg2 = new Group();
-        (ctx2.shared.lesserGroups || (ctx2.shared.lesserGroups = [])).push(lg2);   // LESSER_BIG_503: for the demonstrations' crowds (57-hakhel.js) - where it is drawn
+        (ctx2.shared.lesserGroups || (ctx2.shared.lesserGroups = [])).push(lg2);   // LESSER_BIG_503: בשביל הקהל שבהדגמות (57-hakhel.js) - היכן שהיא מצוירת
         lg2.position.set(cx, y, cz);
         g.add(lg2);
         // the judges' bench - half a ring - and the twenty-three on it
         const sh = new Shape();
-        const BH = 0.45 * CK / 0.7, BW = 0.42 + 0.13 * (CK - 1) / (LK - 1);   // the bench's height and half-breadth for the figures' scale
+        const BH = 0.45 * CK / 0.7, BW = 0.42 + 0.13 * (CK - 1) / (LK - 1);   // גובה הספסל וחצי רחבו לפי קנה המידה של הדמויות
         sh.absarc(0, 0, R + BW, 0, Math.PI, false); sh.lineTo(-(R - BW), 0); sh.absarc(0, 0, R - BW, Math.PI, 0, true); sh.lineTo(R + BW, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: BH, bevelEnabled: false, curveSegments: 40 });   // LESSER_BIG_503: a seat for a man of full size
+        const geo = new ExtrudeGeometry(sh, { depth: BH, bevelEnabled: false, curveSegments: 40 });   // LESSER_BIG_503: מושב לאדם בגודל מלא
         geo.rotateX(-Math.PI / 2);   // the shape's y is the model's -z (the arc to the back wall); the bench rises 0.45 from the floor
         const bench = new Mesh(geo, M2.cedar);
         bench.position.set(0, 0, 0);
@@ -3968,8 +3977,8 @@
       // before Nikanor's gate ("על פתח העזרה"): on the women's court's floor, north-east of the fifteen steps, its door to the south
       // LESSER_WALL_503 (הערות יוני 12.2026, ב2 2: ״סנהדרי קטנה נתקעת בקיר״): הכותל הצפוני של לשכה זו נכנס אמה ומחצה בכותל שמאחוריה (פניו ב־z -26.3) -
       // הוזזה דרומה עד שגבה צמוד לו; ושל ״פתח הר הבית״ לרש״י - הסורג (x 248.5, ופנייתו מזרחה ב־z -14 עד x 256) עבר בתוכה: הוזזה מזרחה, מחוץ לסורג
-      // LESSER_BIG_503: full size too (the user: "ב") - west of it the fifteen steps' half discs (steps15Round: the lowest 22 in radius round x 98.5 -
-      // at the chamber's front, z -8.65, it reaches x 118.7), east the golden lamp of the rejoicing, moved eleven amot inward for it (57-add208.js SPOT
+      // LESSER_BIG_503: גם היא בגודל מלא (יוני: ״ב״) - ממערב לה חצאי העיגולים של חמש עשרה המעלות (steps15Round: התחתונה ברדיוס עשרים ושתיים סביב x 98.5 -
+      // בחזית הלשכה, z -8.65, היא מגיעה עד x 118.7), וממזרח מנורת הזהב של השמחה, שהוזזה בשבילה אחת עשרה אמה פנימה (57-add208.js SPOT
       // "mid": x 152, z -20; its ladders' feet and young priests 6.5 round it): x 119.2..144.7 (117..136 until now)
       lesserChamber(119.2 + HX + WT, LV.EZN, -26.2 - (ZB - WT), "סנהדרי קטנה — על פתח העזרה (סנהדרין יא, ב)");
       // "על פתח הר הבית": Rashi's - by the women's court's east gate, outside the soreg, north of the way in; the plain reading's - inside the Shushan gate
@@ -4094,7 +4103,7 @@
           this.mode = m === "tunnel" ? "tunnel" : "room";
           const t = this.mode === "tunnel";
           roomG.visible = !t; tunG.visible = t;
-          if (ctx2.shared.madichinCave) ctx2.shared.madichinCave.visible = !t;   // MESIBAH_IN_503: the covered cave - Tiferet Yisrael's shape only
+          if (ctx2.shared.madichinCave) ctx2.shared.madichinCave.visible = !t;   // MESIBAH_IN_503: המערה המקורה - רק בצורה של תפארת ישראל
           if (ctx2.shared.duchanSaltStub) ctx2.shared.duchanSaltStub.visible = t;
           if (ctx2.shared.pisSouth) { ctx2.shared.pisSouth.room.visible = !t; ctx2.shared.pisSouth.tunnel.visible = t; }   // DALK_TYT_440: the beam-ends of the pespasin
           if (ctx2.requestRender) ctx2.requestRender();
@@ -4106,7 +4115,7 @@
     // z 29.4..39.4; roof 29.5 as before; the door to the mesibah in its south wall, near the east end - the pit and the tables are clear of it).
     // Until now both stood on the priests' court's floor (16), opposite the altar and the ramp - the Parvah x 47..61 and the Madichin x 27..41.
     room(79.75, 60, 5.5, 10, 14, LV.KOH, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // MADICHIN_CUT_441: its west wall too (against the Madichin, under the mesibah)   // SOUTH_SMALL_430: x 77..82.5 (until now 67.5..79.5); SOUTH_ROW_N4: the door north, to the priests' court
-    room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: 0, dz: -1, off: -0.45 }, { dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין",   /* MESIBAH_IN_503: + a door west, to the court (its north door now into the mesibah) */ 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]] });   // SOUTH_SMALL_430: x 72..77, its door north to the mesibah (until now x 49.5..61.5, the door east)   // ... its door east, to the mesibah
+    room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: 0, dz: -1, off: -0.45 }, { dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין",   /* MESIBAH_IN_503: ועוד פתח במערב, לעזרה (פתחו הצפוני עכשיו אל המסיבה) */ 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]] });   // SOUTH_SMALL_430: x 72..77, its door north to the mesibah (until now x 49.5..61.5, the door east)   // ... its door east, to the mesibah
     // the mesibah from לשכת המדיחין up to the roof of בית הפרוה (Middot 5:3 "ומשם מסבה עולה לגג בית הפרוה"). 1.8.0: as the Bartenura - "בנין
     // אבנים מעלות מגלגלות וסובבות לעלות לגג בית הפרוה" - a winding stair of stone in the gap between the two rooms (x 41..47), up to the
     // Parvah's roof (28.2); until 1.7.1 a straight flight along the rooms' face, which crossed the ramp's foot. Its radius - model choice.

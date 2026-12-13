@@ -225,11 +225,12 @@
         [33.4, [-112, 9, -50], [-99, 1.6, -42]], [36.6, [-110, 7, -2], [-99, 1.4, -10]], [37.6, [-104, 4.5, 0], [-98.3, 1.2, -6.4]],
         [46, [-104, 4.5, 0], [-98.3, 1.2, -6.4]]],
       // Gevini on the landing: from the north-east, then from before him when he turns to the chel
-      gevini: () => [[0, [-2, 21, -95], [-13.5, 14.6, -79.1]], [3.0, [-8.6, 16.9, -86.4], [-15.4, 15.9, -79.0]], [6.2, [-8.6, 16.9, -86.4], [-15.4, 15.9, -79.0]],
-        [7.4, [-15.0, 16.4, -88.6], [-15.5, 15.8, -79.0]], [14, [-15.0, 16.4, -88.6], [-15.5, 15.8, -79.0]]],
+      // MOKED_NORTH_503: פניו הצפוניים של בית המוקד עשר אמות צפונה יותר (30-courts.js) - והמבטים שלפניו עמו
+      gevini: () => [[0, [-2, 21, -105], [-13.5, 14.6, -89.1]], [3.0, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]], [6.2, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]],
+        [7.4, [-15.0, 16.4, -98.6], [-15.5, 15.8, -89.0]], [14, [-15.0, 16.4, -98.6], [-15.5, 15.8, -89.0]]],
       // NIGHT_WATCH_305 (the user, 19.11.2026 21:24: "4. הממונה"): the officer across the chel and up the flight, then into the house
-      moked: () => [[0, [16, 8.5, -94], [7, 2.4, -79]], [1.0, [16, 8.5, -94], [7, 2.4, -79]], [5.6, [5, 13, -94.5], [-6.5, 8.5, -79.2]],
-        [9.2, [-8, 20.5, -93], [-18, 14.6, -79.4]], [10.6, [-8, 20.5, -93], [-18, 14.6, -79.4]], [11.6, [-10, 48, -88], [-18, 14, -72]], [12.6, [-18, 50.5, -58.6], [-18, 14, -69]], [22, [-18, 50.5, -58.6], [-18, 14, -69]]],
+      moked: () => [[0, [16, 8.5, -104], [7, 2.4, -89]], [1.0, [16, 8.5, -104], [7, 2.4, -89]], [5.6, [5, 13, -104.5], [-6.5, 8.5, -89.2]],
+        [9.2, [-8, 20.5, -103], [-18, 14.6, -89.4]], [10.6, [-8, 20.5, -103], [-18, 14.6, -89.4]], [11.6, [-10, 48, -98], [-18, 14, -76]], [12.6, [-18, 50.5, -58.6], [-18, 14, -69]], [22, [-18, 50.5, -58.6], [-18, 14, -69]]],
       // NESACHIM_BOW_209: the libation from above, then - at the bows of the song ("והשתחוו העם", Tamid 7:3) - the priests on the
       // ulam's steps bowing toward the house, from the court
       // NESECH_CLOSE_420 (the user 24.11.2026: "ניסוך מקרוב יותר שיראו את המנסך"): from 6 s - near the south-west horn, the one who pours and
@@ -1241,7 +1242,7 @@
         // 3 behind the house of the kaporet (Middot 1:1 "ואחד אחורי בית הכפורת"), 4-7 on the way, 8 at the foot of Beit HaMoked's
         // flight, 9 on its landing
         const LANT = [[-43.6, -75.0, 0], [-73.6, -75.0, 0], [-97.3, -74.9, 0], [-97.2, -3.6, 0], [-58.5, -75.0, 0], [-87.0, -75.0, 0], [-97.1, -42.0, 0],
-          [-36.4, -75.0, 0], [6.5, -77.8, 0], [-22.5, -79.2, 13.5]];
+          [-36.4, -75.0, 0], [6.5, -87.8, 0], [-22.5, -89.2, 13.5]];   // MOKED_NORTH_503
         const LG = new Group();
         LG.visible = false;
         grp.add(LG);
@@ -1726,7 +1727,7 @@
     const otR = (x, z) => (SH.otem && fnc(SH.otem.rise) ? SH.otem.rise(x, z) : 0);
     const hintY = (x, z) => {
       const lz = z - D;
-      if (x > -34 && x < -2 && z > -77.5 && z < -57.5) {
+      if (x > -34 && x < -2 && z > -87.5 && z < -57.5) {   // MOKED_NORTH_503
         // SLEEPERS_N3: the rovdin's terraces (the Rosh's reading and its like) - the elders walk down them from where they lay
         const g = SH.rovdinGeo;
         if (g && !(SH.rovdin && SH.rovdin.mode === "mefaresh") && z > g.z0 && z < g.z1) {
@@ -1735,7 +1736,7 @@
         }
         return F;
       }                                             // Beit HaMoked (MOKED_WIDE_211, FLOOR_211: 32 wide, one floor at the court's level; the steps inside its gate to the chel are found from above)
-      if (x > -34 && x < 9 && z <= -77.5 && z > -100) return null;                                           // before its gate to the chel: whatever is there (CHEL_211: the landing and the flight along the north face)
+      if (x > -34 && x < 9 && z <= -87.5 && z > -110) return null;   // MOKED_NORTH_503                                           // before its gate to the chel: whatever is there (CHEL_211: the landing and the flight along the north face)
       if (x > 77.8 && x < 89.2 && z > -78.2 && z < -55.8) return F;                                          // GAZIT_PLACE_211: the hall of hewn stone's floor (over the court of Israel's strip too)
       if (x > 41 && x < 70 && lz > -18 && lz < 11) return TOP;                                               // the altar's top
       if (x > 47.5 && x < 63.5 && lz >= 10.5 && lz < 42.6) return F + 9 * (42.6 - lz) / 32;                 // the ramp
@@ -1761,9 +1762,9 @@
     // the regions of the court and the nodes that join them (model choices: the lanes a few amot from the walls and the furniture)
     const regionOf = (x, z) => {
       const lz = z - D;
-      if (x > -30 && x < -6 && z > -77.5 && z < -57.5) return "moked";
-      if (x > -34 && x < 9 && z <= -77.5) return "mokedN";
-      if (x > 68.8 && x < 89.2 && z > -93.2 && z < -55.8) return "gazit";   // GAZIT_NORTH_503: the hall reaches z -93 now   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
+      if (x > -30 && x < -6 && z > -87.5 && z < -57.5) return "moked";   // MOKED_NORTH_503
+      if (x > -34 && x < 9 && z <= -87.5) return "mokedN";
+      if (x > 68.8 && x < 89.2 && z > -93.2 && z < -55.8) return "gazit";   // GAZIT_NORTH_503: הלשכה מגיעה עכשיו עד z -93   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
       if (x > 39.4 && x < 71.6 && lz > -19.6 && lz < 12.6) return "top";
       if (x >= 47.5 && x <= 63.5 && lz >= 12.6 && lz < 42.7) return "ramp";
       if (x <= -4.5 && Math.abs(z) < 10.5) return "heichal";
@@ -1780,7 +1781,7 @@
       return "courtN";
     };
     const nodes = () => ({
-      MN_OUT: [-18, -78.65], MN_IN: [-18, -74.4], MK_C: [-18, -62.6], MS_IN: [-18, -59.6], MS_OUT: [-18, -55.3],
+      MN_OUT: [-18, -88.65], MN_IN: [-18, -84.4],   // MOKED_NORTH_503 MK_C: [-18, -62.6], MS_IN: [-18, -59.6], MS_OUT: [-18, -55.3],
       CN_W: [-15, -52.2], CN: [36, -48.5], NL: [65.45, -49.6], GZ_OUT: [88.25, -51.4], GZ_IN: [88.25, -57.4], GZ_C: [86.2, -61.4],   // NORTH_CHAMBERS_N2: the hall's door, in its south wall at x 87..89.5 (it was still drawn at x 81, where the door stood until 22.11)
       CNE: [74.5, -47], CE: [74.5, -12], CE2: [74.5, 32],   // CHAMBERS_EAST_N2: the lane x 74.5 (77.5 until now - the Parvah and the Madichin stand from x 77)
        CSE: A(68.4, 32.6), RF_E: A(64.8, 42.1), RF: A(55.5, 41.6), RT: A(55.5, 11.6),
@@ -1806,7 +1807,7 @@
       // CHAMBERS_EAST_N2: the chambers of the court of Israel (30-courts.js): Pinchas's, the chavitin makers', the Madichin, the Parvah, the salt
       [85.6, 91.7, -28.9, -19.1], [85.6, 91.7, 19.1, 28.9], [71.5, 91.7, 54.6, 65.7], [73.4, 81.2, 48.9, 55],   // SOUTH_SMALL_430: the three of the south in their row (x 72..91) and the mesibah's stair with its landing before them (until now the column of CHAMBERS_EAST_N2)
       // NORTH_CHAMBERS_N2: the three northern chambers, one building (30-courts.js): the Gazit hall x 76..91, the Golah and the Etz x 70.8..76
-      [70.3, 91.7, -80.5, -53.4]];
+      [70.3, 91.7, -95.2, -53.4]];   // GAZIT_NORTH_503: עד כותלה הצפוני (-80.5 עד עכשיו)
     const inBlk = (p) => BLK.some(([x0, x1, z0, z1]) => p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1);
     const segBox = (p, q, x0, x1, z0, z1) => {
       let t0 = 0, t1 = 1;
@@ -2232,8 +2233,8 @@
     // at the gate from the stage before (Tamid 1:2 "פעמים שהוא בא מקריאת הגבר, או סמוך לו מלפניו או מלאחריו").
     SC.gevini = (a) => {
       a.roofs();
-      const gv = [-15.5, -78.9];
-      a.walk("gev", [[3.0, -78.65], [-11.5, -78.65], [-12.6, -78.75], [gv[0], gv[1], 13.5]], 0.2, 3.0, { yaw: 0 });
+      const gv = [-15.5, -88.9];   // MOKED_NORTH_503
+      a.walk("gev", [[3.0, -88.65], [-11.5, -88.65], [-12.6, -88.75], [gv[0], gv[1], 13.5]], 0.2, 3.0, { yaw: 0 });
       a.tag("gev", "גביני — הכרוז", 0.2, 14);
       a.pose("gev", "call", 3.3, 13.4);
       [[6.2, 0.8], [6.35, 1.6], [6.5, 2.4], [6.65, Math.PI]].forEach(([t, y]) => a.face("gev", y, t));
@@ -2245,7 +2246,7 @@
       for (const k of ["ihb", "bbv"]) a.hide(k, 0);
       for (const pr of ["cloakN", "stick", "pakia", "ltorch"]) a.gone(pr, 0);
       a.set("lantA", 3, 0);
-      a.walk("mem", [[8, -78.65], [1.5, -78.65], [-12, -78.65], [-13.2, -79.4], [-18, -79.4, 13.5]], 1, 9.2, { yaw: 0 });   // NIGHT_WATCH_305: 2..12 until 3.0.4 (CAMK.moked) //   // MOKED_KNOCK_215: on the landing, clear of the leaf ajar   // CHEL_211: across the chel and up the flight along the house's north face
+      a.walk("mem", [[8, -88.65], [1.5, -88.65], [-12, -88.65], [-13.2, -89.4], [-18, -89.4, 13.5]], 1, 9.2, { yaw: 0 });   // MOKED_NORTH_503   // NIGHT_WATCH_305: 2..12 until 3.0.4 (CAMK.moked) //   // MOKED_KNOCK_215: on the landing, clear of the leaf ajar   // CHEL_211: across the chel and up the flight along the house's north face
     };
     // the first lot: Abaye's order - in Beit HaMoked round the hearth; the Rambam's - the first and the second together, in the hall of
     // hewn stone, after the search (6:1)
@@ -2254,7 +2255,7 @@
       if (a.prev === "moked" || a.prev === "gevini") {   // NIGHT_WATCH_305: after Gevini's call too
         // MOKED_KNOCK_215: on the landing before the gate (z -79.8..-77.5, 13.5 high) - until 2.0.14 at z -80.5, beyond its edge, so the
         // officer stood on the ground below it and walked in through the landing's stone; the gate opens (CHEL_GATE_215)
-        a.at("mem", -18, -79.4, 0, 0, { h: 13.5 });
+        a.at("mem", -18, -89.4, 0, 0, { h: 13.5 });
         a.pose("mem", "knock", 0.5, 3);
         a.fx("knock", 0.6);
         a.fx("door", 1.7);   // SOUND_211: "והם פתחו לו"
@@ -2268,7 +2269,7 @@
           // house was checked)
           a.walk(k, [riseOf(i), [sp[0], sp[1]]], 2.6 + i * 0.12, 5.4 + i * 0.12, { yaw });
         });
-        a.walk("mem", [[-18, -79.4, 13.5], [-18, -74.4], [-18, -72.2]], 3, 6.5, { yaw: 0 });
+        a.walk("mem", [[-18, -89.4, 13.5], [-18, -84.4], [-18, -72.2]], 3, 6.5, { yaw: 0 });
         for (const k of LOT1) a.pose(k, "fingers", 8, 13);
         a.pose("mem", "point", 8.5, 12.5);
         a.tag("t", "זכה בתרומת הדשן", 13);
@@ -2294,7 +2295,7 @@
       let t0 = 1;
       const start = {};
       if (night) {
-        a.at("mem", -18, -79.4, 0, 0, { h: 13.5 });   // MOKED_KNOCK_215
+        a.at("mem", -18, -89.4, 0, 0, { h: 13.5 });   // MOKED_KNOCK_215
         a.pose("mem", "knock", 0.5, 2.6);
         a.fx("knock", 0.6);
         a.fx("door", 1.7);   // SOUND_211: "והם פתחו לו"
@@ -2306,7 +2307,7 @@
       // chain under it ("נטל את המפתח" - Tamid 1:3; "מתחת הטבלא של שיש" - Melechet Shlomo there; Middot 1:9), puts the tablet back, and
       // then to the wicket. He stands north of the tablet, facing south (model choice)
       const SL = SH.mokedSlab, sp = SL ? [SL.x, SL.z - 1.25] : [-20, -71.75];
-      if (night) a.walk("mem", [[-18, -79.4, 13.5], [-18, -74.4], sp], 2.8, 4.4, { yaw: 0 });
+      if (night) a.walk("mem", [[-18, -89.4, 13.5], [-18, -84.4], sp], 2.8, 4.4, { yaw: 0 });
       else a.walk("mem", [a.from("mem", [-18, -72.2]), sp], 1, 1.8, { yaw: 0 });
       const ts = night ? 4.6 : 2;
       a.pose("mem", "scoop", ts, ts + 2.6);
@@ -2337,7 +2338,7 @@
       a.tag("b1", "״שלום״", 28.6, 35);
       a.tag("b3", "״הכל שלום״", 29.6, 36.5);
       a.roofs(26, 1e9);   // CHAV_IN_420: the chambers' roofs open for the eye inside
-      a.at("cv", 88.5, 18.7, Math.PI, 31);   // CHAV_DOOR_503 (הסריקה 12.2026, ב2 6: ״עושי חביתין בתוך עמוד״): z 18.7 - before the door, in the court of Israel; at 20.5 he stood inside the door's leaf, ajar inward   // (SMALL_ROOMS_487: x 88.5, the door's middle - 87 until 4.8.6)   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
+      a.at("cv", 88.5, 18.7, Math.PI, 31);   // CHAV_DOOR_503 (הסריקה 12.2026, ב2 6: ״עושי חביתין בתוך עמוד״): z 18.7 - לפני הפתח, בעזרת ישראל; ב־20.5 עמד בתוך כנף הדלת, הפתוחה פנימה   // (SMALL_ROOMS_487: x 88.5, the door's middle - 87 until 4.8.6)   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
       a.tag("cv", "עושי חביתין", 31);
       a.set("torches", [0, 0], 33.6);
       a.gone("torch1", 33.6); a.gone("torch2", 33.6);

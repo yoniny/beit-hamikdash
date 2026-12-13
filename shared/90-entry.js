@@ -3234,7 +3234,7 @@
       const row1 = document.createElement("div"), row2 = document.createElement("div");
       for (const r of [row1, row2]) Object.assign(r.style, { display: "flex", gap: "0.2rem", alignItems: "center", justifyContent: "center", flexWrap: "wrap" });
       bP = mk("⏸ השהה", "השהיית ההדגמה. אפשר להסתובב ולהסתכל, ואחר כך להמשיך מאותו רגע.", () => (live().some((d) => !isPaused(d)) ? ctx.shared.demoPause() : ctx.shared.demoResume()));
-      bR = mk("⟲ מההתחלה", "מתחיל את ההדגמה מההתחלה.", () => { const L = live(), d = L.find((q) => q.id !== "walk" && fnc(q.restart)) || L.find((q) => fnc(q.restart)); if (d) d.restart(); });   // PISH_RESTART_503: a demonstration's own restart before the walk's (the walk is its eye only)
+      bR = mk("⟲ מההתחלה", "מתחיל את ההדגמה מההתחלה.", () => { const L = live(), d = L.find((q) => q.id !== "walk" && fnc(q.restart)) || L.find((q) => fnc(q.restart)); if (d) d.restart(); });   // PISH_RESTART_503: קודם ההתחלה מחדש של ההדגמה עצמה, ואחריה של ההליכה (ההליכה היא רק המבט שלה)
       bS = mk("■ עצור", "עוצר את ההדגמה.", () => ctx.shared.stopDemos());
       row1.appendChild(bP); row1.appendChild(bR); row1.appendChild(bS);
       // DEMO_BAR_N1 (the user, 23.11.2026: "בכל המצגות: קדימה ואחורה, מהר יותר ולאט יותר"): a stage forward or back (a stage is a caption of the walk; a

@@ -3184,22 +3184,22 @@
         [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
       const aFrac = () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? (((t % per) + per) % per) / per : 0; };
       let camT0 = -1;
-      SH.aravah.tour = () => { camT0 = performance.now(); };   // the place's and the card's start (70-ui.slots.js): one slow circuit of the eye
+      SH.aravah.tour = () => { camT0 = performance.now(); };   // בהתחלת המקום והכרטיס (70-ui.slots.js): סיבוב איטי אחד של המבט
       const camStep = () => {
         if (camT0 < 0) return;
         const C = ctx2.camera, CT = ctx2.controls;
         if (!C || !CT) return;
-        if (typeof ctx2.camFlying === "function" && ctx2.camFlying()) { camT0 = performance.now(); return; }   // after the place's flight
-        const u = (performance.now() - camT0) / 1000 / 70;   // seventy seconds round
+        if (typeof ctx2.camFlying === "function" && ctx2.camFlying()) { camT0 = performance.now(); return; }   // אחרי טיסת המקום
+        const u = (performance.now() - camT0) / 1000 / 70;   // שבעים שניות לסיבוב
         if (u >= 1) { camT0 = -1; return; }
-        // the eye's arc: from the north-east, through the east, to the south-east and back (never west of the altar - the ulam and the house stand there)
+        // קשת המבט: מצפון־מזרח, דרך המזרח, לדרום־מזרח ובחזרה (אף פעם לא ממערב למזבח - שם עומדים האולם והבית)
         const dz = altDz(), cx = 55.5, cz = -3.5 + dz, a = -1.75 + 3.5 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), R = 31;
         const p = SH.warpP ? SH.warpP([cx + R * Math.cos(a), F + 26, cz + R * Math.sin(a)]) : [cx + R * Math.cos(a), F + 26, cz + R * Math.sin(a)];
         const q = SH.warpP ? SH.warpP([cx, F + 6, cz]) : [cx, F + 6, cz];
         C.position.set(p[0], p[1], p[2]); CT.target.set(q[0], q[1], q[2]);
       };
       const stopCam = () => { camT0 = -1; };
-      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, stopCam, true);   // the user takes the eye
+      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, stopCam, true);   // המשתמש לוקח את המבט
       (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => { stopCam(); if (acap) acap.style.display = "none"; SH.features.aravah.off(); },
         frac: () => (AG.visible ? aFrac() : -1),
         roundLeft: () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? Math.max(0, per - (((t % per) + per) % per)) : 0; },

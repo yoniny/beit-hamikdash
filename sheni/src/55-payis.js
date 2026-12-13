@@ -157,7 +157,7 @@
       const cap = new Mesh(gCap, mElder);
       cap.position.y = 1.645;
       ELDER.add(cap);
-      ELDER.position.set(83.05, FYG, ctx2.shared.gazitNorth != null ? (ctx2.shared.gazitNorth + 1.6 + 3 - 56) / 2 - 0.5 : -67);   // GAZIT_NORTH_503: on the chord's middle, before the students' rows (the hall longer to the north, the half oval's middle at z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
+      ELDER.position.set(83.05, FYG, ctx2.shared.gazitNorth != null ? (ctx2.shared.gazitNorth + 1.6 + 3 - 56) / 2 - 0.5 : -67);   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
       ELDER.scale.setScalar(FS);
       g.add(ELDER);
     }
@@ -500,9 +500,9 @@
       sky(0, "night");
       ev(0, () => { for (const f of K) f.visible = false; MEM.visible = false; WATCH.visible = false; ELDER.visible = false; for (const x of [T1, T2, T3, T4]) x.visible = false; });
       const adj = !!(SH.mokedGates && SH.mokedGates.mode === "adjacent");   // the Rosh's second reading of the house's gates: the gate to the chel in its east wall
-      const camOpen = [[30, 62, -150], [-14, 14, -80]];                     // the north side by night: the court's wall, Beit HaMoked and its stairs from the chel
-      const camMokedN = [[-18, 37, -110], [-18, 17, -79]];                  // before its gate to the chel
-      const camMokedIn = [[-18, 52, -80], [-18, 16.6, -62.8]], camMokedNear = [[-18, 41, -74], [-18, 17, -62.8]];   // into its holy half (the roofs are off)
+      const camOpen = [[30, 62, -160], [-14, 14, -90]];   // MOKED_NORTH_503: פניו הצפוניים של בית המוקד עשר אמות צפונה יותר (30-courts.js)                     // the north side by night: the court's wall, Beit HaMoked and its stairs from the chel
+      const camMokedN = [[-18, 37, -120], [-18, 17, -89]];                  // before its gate to the chel
+      const camMokedIn = [[-18, 52, -86], [-18, 16.6, -66]], camMokedNear = [[-18, 41, -78], [-18, 17, -64]];   // into its holy half (the roofs are off)
       const camMokedS = [[-7, 34, -45], [-15.5, 18, -56]];                   // before its gate to the court (PAYIS_EYE_G12: from the side and lower - from straight above the front step hid the torch-bearers as they came out of the wicket)
       const camCourt = [[30, 230, 170], [30, 16, 35]], fovCourt = 38;       // the court from high in the south: the way behind the house and by the south, and the way by the north-east and the east
       const camMeet = [[62, 52, -20], [81, 17, 18]];
@@ -550,29 +550,29 @@
       // courts (the Rosh's gate), through the gate and up the steps inside it
       const tyt = !!(SH.chelSteps && SH.chelSteps.mode === "around"), S6 = 6;
       if (tyt && !adj) {
-        const FZ = -78.65;
-        const way = (lag, xe, ze) => [[0.6 + lag, 3.9, 0, -87], [1.7 + lag, 3.9, 0, -80.9], [2.1 + lag, 3.2, 0, -79.2], [2.4 + lag, 2.0, 0, FZ], [3.1 + lag, -5.6, 0, FZ], [4.5 + lag, -12.1, S6, FZ], [6.6 + lag, xe, S6, ze]];
+        const FZ = -88.65;   // MOKED_NORTH_503
+        const way = (lag, xe, ze) => [[0.6 + lag, 3.9, 0, -97], [1.7 + lag, 3.9, 0, -90.9], [2.1 + lag, 3.2, 0, -89.2], [2.4 + lag, 2.0, 0, FZ], [3.1 + lag, -5.6, 0, FZ], [4.5 + lag, -12.1, S6, FZ], [6.6 + lag, xe, S6, ze]];
         S.knock = 7.1;
-        track(MEM, way(0, -18.9, -78.5), [-18.9, -70]);
-        track(T1, way(0.45, -16.9, -78.75));
+        track(MEM, way(0, -18.9, -88.5), [-18.9, -80]);
+        track(T1, way(0.45, -16.9, -88.75));
         cam(5.8, camMokedN[0], camMokedN[1]);
       } else if (tyt) {
-        const way = (lag, dz) => [[0.6 + lag, 3.9 + dz, 0, -87], [1.7 + lag, 3.9 + dz, 0, -80.9], [2.4 + lag, 6.5 + dz, 0, -77.2], [4.6 + lag, 6.5 + dz, S6, -70.6], [5.4 + lag, 3.6, S6, -71.6 - dz], [6.4 + lag, 0.5, S6, -73.3 + dz]];
+        const way = (lag, dz) => [[0.6 + lag, 3.9 + dz, 0, -97], [1.7 + lag, 3.9 + dz, 0, -90.9], [2.4 + lag, 6.5 + dz, 0, -77.2], [4.6 + lag, 6.5 + dz, S6, -70.6], [5.4 + lag, 3.6, S6, -71.6 - dz], [6.4 + lag, 0.5, S6, -73.3 + dz]];
         S.knock = 7.1;
         track(MEM, way(0, 0).concat([[7.4, -2.4, S6, -73.3], [8.95, -12.3, Y, -73.3]]), [-18, -67.5]);   // through the Rosh's eastern gate and up the twenty steps inside it
         track(T1, way(0.45, 1.4).concat([[7.75, -2.4, S6, -72.0], [9.05, -11.8, Y, -72.0]]));
       } else if (!adj) {
-        const FZ = -78.65;   // the flight's middle line
-        const way = (lag, xe, ze) => [[0.6 + lag, 3.9, 0, -87], [1.7 + lag, 3.9, 0, -80.9], [2.1 + lag, 3.2, 0, -79.2], [2.4 + lag, 2.0, 0, FZ]]
+        const FZ = -88.65;   // קו האמצע של גרם המדרגות (MOKED_NORTH_503: -78.65 עד עכשיו)
+        const way = (lag, xe, ze) => [[0.6 + lag, 3.9, 0, -97], [1.7 + lag, 3.9, 0, -90.9], [2.1 + lag, 3.2, 0, -89.2], [2.4 + lag, 2.0, 0, FZ]]
           .concat(flight(1.5, 1.75, -11.75, FZ, 2.5 + lag, 5.5 + lag, 6).slice(0, 7))
           .concat([[5.65 + lag, -12.4, YM, FZ], [6.6 + lag, xe, YM, ze]]);
         S.knock = 7.1;
-        track(MEM, way(0, -18.9, -78.5), [-18.9, -70]);
-        track(T1, way(0.45, -16.9, -78.75));
+        track(MEM, way(0, -18.9, -88.5), [-18.9, -80]);
+        track(T1, way(0.45, -16.9, -88.75));
         cam(5.8, camMokedN[0], camMokedN[1]);
       } else {
         const FZ = -73.3;
-        const way = (lag, dz) => [[0.6 + lag, 3.9 + dz, 0, -87], [1.7 + lag, 3.9 + dz, 0, -80.9], [2.1 + lag, 5.2, 0, -78.2 + dz], [3.1 + lag, 17.3, 0, -77.6 + dz], [3.5 + lag, 17.3, 0, FZ + dz]]
+        const way = (lag, dz) => [[0.6 + lag, 3.9 + dz, 0, -97], [1.7 + lag, 3.9 + dz, 0, -90.9], [2.1 + lag, 5.2, 0, -78.2 + dz], [3.1 + lag, 17.3, 0, -77.6 + dz], [3.5 + lag, 17.3, 0, FZ + dz]]
           .concat(flight(16.5, 16.75, 3.25, FZ + dz, 3.6 + lag, 6.3 + lag, 6))
           .concat([[6.75 + lag, -1.2, YM, FZ + dz]]);
         S.knock = 7.1;
@@ -581,9 +581,9 @@
       }
       // into the house, round the hearth, up to its holy half
       // (FLOOR_211: the house is one floor, at the court's level - five steps inside each gate come up to it from the landing)
-      // PAYIS_STAIRS_212: from the landing (13.5) through the gate and up the five steps inside it (z -76.5..-74, to the floor's 16)
-      const inMem = tyt ? (adj ? [[-12.3, Y, -73.3], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, S6, -78.5], [-18.9, S6, -77.6], [-18.9, Y, -67.4], [-22.4, Y, -67]]) : adj ? [[-7.5, Y, -73.3], [-7.6, Y, -69.2], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, YM, -78.5], [-18.9, YM, -76.6], [-19.4, Y, -74.0], [-22.6, Y, -72.6], [-22.6, Y, -68.2], [-22.4, Y, -67]];
-      const inTor = tyt ? (adj ? [[-11.8, Y, -72.0], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, S6, -78.75], [-17.2, S6, -77.6], [-16.6, Y, -67.4], [-13.9, Y, -67]]) : adj ? [[-7.0, Y, -71.6], [-7.2, Y, -68.6], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, YM, -78.75], [-17.2, YM, -76.6], [-16.6, Y, -74.0], [-13.9, Y, -72.6], [-13.9, Y, -68.2], [-13.9, Y, -67]];
+      // PAYIS_STAIRS_212: from the landing (13.5) through the gate and up the five steps inside it (MOKED_NORTH_503: z -86.5..-84, עד הרצפה שבגובה 16 - הפנים הצפוניים עשר אמות צפונה יותר)
+      const inMem = tyt ? (adj ? [[-12.3, Y, -73.3], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, S6, -88.5], [-18.9, S6, -87.6], [-18.9, Y, -77.4], [-18.9, Y, -67.4], [-22.4, Y, -67]]) : adj ? [[-7.5, Y, -73.3], [-7.6, Y, -69.2], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, YM, -88.5], [-18.9, YM, -86.6], [-19.4, Y, -84.0], [-22.6, Y, -80.6], [-22.6, Y, -68.2], [-22.4, Y, -67]];   // MOKED_NORTH_503
+      const inTor = tyt ? (adj ? [[-11.8, Y, -72.0], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, S6, -88.75], [-17.2, S6, -87.6], [-17.2, Y, -77.4], [-16.6, Y, -67.4], [-13.9, Y, -67]]) : adj ? [[-7.0, Y, -71.6], [-7.2, Y, -68.6], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, YM, -88.75], [-17.2, YM, -86.6], [-16.6, Y, -84.0], [-13.9, Y, -80.6], [-13.9, Y, -68.2], [-13.9, Y, -67]];
       // PAYIS_JUMP_501 (its check: the last leg, to the ring, took a fifth of the time - 12 amot a second): the time by the legs' lengths
       const walkIn = (o, pts, end, t0, d) => {
         const all = pts.concat([end]), L = [0];
@@ -606,11 +606,11 @@
       } else {
         if (!adj) {   // they open for him and he goes in (PAYIS_STAIRS_212: up the five steps inside the gate, to the floor's 16)
           if (tyt) {   // MOKED_TYT_WAY_451: up the twenty steps inside the gate
-            track(MEM, [[7.6, -18.9, S6, -78.5], [8.1, -18.9, S6, -77.6], [8.95, -18.9, Y, -67.4]]);
-            track(T1, [[7.75, -16.9, S6, -78.75], [8.2, -17.2, S6, -77.6], [8.98, -17.2, Y, -67.4]]);
+            track(MEM, [[7.6, -18.9, S6, -88.5], [8.1, -18.9, S6, -87.6], [8.95, -18.9, Y, -77.4]]);   // MOKED_NORTH_503
+            track(T1, [[7.75, -16.9, S6, -88.75], [8.2, -17.2, S6, -87.6], [8.98, -17.2, Y, -77.4]]);
           } else {
-          track(MEM, [[7.6, -18.9, YM, -78.5], [8.1, -18.9, YM, -76.6], [8.75, -18.9, Y, -74.0], [8.95, -18.9, Y, -73.6]]);
-          track(T1, [[7.75, -16.9, YM, -78.75], [8.2, -17.2, YM, -76.6], [8.8, -17.2, Y, -74.0], [8.98, -17.2, Y, -73.6]]);
+          track(MEM, [[7.6, -18.9, YM, -88.5], [8.1, -18.9, YM, -86.6], [8.75, -18.9, Y, -84.0], [8.95, -18.9, Y, -83.6]]);   // MOKED_NORTH_503
+          track(T1, [[7.75, -16.9, YM, -88.75], [8.2, -17.2, YM, -86.6], [8.8, -17.2, Y, -84.0], [8.98, -17.2, Y, -83.6]]);
           }
         }
         t = 9;

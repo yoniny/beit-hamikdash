@@ -617,12 +617,12 @@
       // מאה אמה. עבי כתל האולם חמש אמות. ומכתל אולם עד כתל הקדש עשר אמות... הרי מאה אמה״. עד עכשיו הרווח שבין כותל האולם ובין כותל הבית היה פתוח
       // לשמים, והבניין נראה כשני כתלים לצד בית של שבעים; עכשיו הרווח מקורה בגובה ראש האולם, והבניין גוש אחד של מאה. עובי התקרה - בחירת מודל
       {
-        const HW = 35, RT = 1.5;   // the house's (the cells' wall's) outer face; the roof's thickness
+        const HW = 35, RT = 1.5;   // פני הבית מבחוץ (כותל התאים); ועובי הגג
         for (const s of [-1, 1]) {
           const sh = new Shape();
           sh.moveTo(XE, s * HW); sh.lineTo(XW, s * HW); sh.lineTo(XW, s * NW); sh.lineTo(XE, s * NE); sh.lineTo(XE, s * HW);
           const geo = new ExtrudeGeometry(sh, { depth: RT, bevelEnabled: false });
-          geo.rotateX(Math.PI / 2);   // the shape's y -> the model's z; the extrusion -> down (y -RT..0)
+          geo.rotateX(Math.PI / 2);   // y של הצורה -> z של המודל; וההבלטה -> למטה (y -RT..0)
           const m = new Mesh(geo, M2.marble);
           m.position.y = YT;
           m.castShadow = m.receiveShadow = true;
@@ -3992,8 +3992,8 @@
           pause: () => { if (D.t0 < 0 || D.pausedAt != null) return; D.pausedAt = performance.now(); const G = ctx2.shared.greatGate; if (G && G.sfx && G.sfx.suspend) G.sfx.suspend(); },
           resume: () => { if (D.pausedAt == null) return; if (!DW.on) D.t0 += performance.now() - D.pausedAt; D.pausedAt = null; const G = ctx2.shared.greatGate; if (G && G.sfx && G.sfx.resume) G.sfx.resume(); },
           paused: () => D.pausedAt != null,
-          // PISH_RESTART_503 (הסריקה 12.2026, ב2 53: ״׳מההתחלה׳ לא עובד בהכניסה בפשפש״): until now only the walk's own restart ran - the eye went back and
-          // the priest, the doors and the captions did not; now the whole demonstration, from its start (pishpeshDemo stops the run that goes on)
+          // PISH_RESTART_503 (הסריקה 12.2026, ב2 53: ״׳מההתחלה׳ לא עובד בהכניסה בפשפש״): עד עכשיו רץ רק ״מההתחלה״ של ההליכה - המבט חזר
+          // והכהן, הדלתות והכתוביות לא; עכשיו ההדגמה כולה, מתחילתה (pishpeshDemo עוצר את הריצה שנמשכת)
           restart: () => { ctx2.shared.pishpeshDemo(D.lastMode); } });
         ctx2.shared.pishpeshStop = (fromWalk) => {
           D.seq = null; D.t0 = -1; D.pausedAt = null; mk.visible = false; capG.forEach((c) => (c.visible = false));   // DEMO_PAUSE_207: D.pausedAt

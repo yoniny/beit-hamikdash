@@ -2840,7 +2840,7 @@
           if (!(key in this.dz)) return false;
           const a = slide ? mv.position.z : this.dz[this.current], b = this.dz[key];
           if (Math.abs(b - a) < 1e-3) { this.set(key); return true; }
-          const oz = ACZ + a;   // the old place of the body's centre
+          const oz = ACZ + a;   // המקום הקודם של מרכז גוף המזבח
           ghostG.userData.box.position.z = oz;
           ghostL.z = oz;
           try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === ghostL) { sp.position.z = oz; break; } } catch (_) {}
@@ -2854,7 +2854,7 @@
         // wall (Rambam 5:15 "מכותל צפוני של עזרה עד כותל המזבח ששים ומחצה"; Yoma 16b "רובא דמזבח בדרום") -> centre z +9 (dz 12.5);
         // Rashi Yoma 16b: 62.5 -> +11; R. Yehuda: centred on the axis; R. Yose: the whole body north of the axis
         dz: { middot: 12.5, rashi: 14.5, middle: -ACZ, north: -16 - ACZ },
-        set(key, dzNow) {   // ALTAR_SLIDE_503: dzNow - a passing place during the slide (labels and body only)
+        set(key, dzNow) {   // ALTAR_SLIDE_503: dzNow - מקום ביניים בזמן ההחלקה (התוויות והגוף בלבד)
           if (!(key in this.dz)) return false;
           const sliding = typeof dzNow === "number";
           if (!sliding) this.current = key;
