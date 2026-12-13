@@ -3650,6 +3650,31 @@
       H.box(g, 1, 0.11, 1, M.marble, sx, F, sz).name = "sotahSlab";
       H.ring(g, 0.18, 0.04, M.bronze, sx, F + 0.15, sz).name = "sotahRing";
       ctx.labels.push({ text: "טבלא של שיש וטבעת — עפר הסוטה", x: sx, y: F + 1.7, z: sz, size: 0.9 });
+      // SOTAH_DUST_503 (הערות יוני 12.2026, 32: ״טבלא של שיש — הוסף מתג צף, שיראה את העפר שנלקח משם״): Sotah 2:2 ״נכנס להיכל ופנה
+      // לימינו, ומקום היה שם אמה על אמה, וטבלא של שיש, וטבעת היתה קבועה בה. וכשהוא מגביהה, נוטל עפר מתחתיה ונותן כדי שיראה על המים״; רש״י (טו:)
+      // ״לאחזה בטבעתה ולהגביהה מבין הרצפה״. הכפתור מגביה את הטבלא בטבעתה ומטה אותה הצידה, ומתחתיה נראה העפר; אחרי 30 שניות היא חוזרת.
+      // הגובה, הנטייה ועומק העפר — בחירת מודל
+      const dirt = new MeshStandardMaterial({ color: 0x6b4a2e, roughness: 1 });
+      const pit = H.box(g, 0.98, 0.012, 0.98, dirt, sx, F + 0.004, sz); pit.name = "sotahDust";
+      for (let i = 0; i < 7; i++) { const c = new Mesh(new SphereGeometry(0.09 + 0.05 * ((i * 37) % 5) / 5, 8, 6), dirt); c.scale.y = 0.45; c.position.set(sx - 0.3 + (i % 3) * 0.3, F + 0.03, sz - 0.25 + Math.floor(i / 3) * 0.25); c.name = "sotahDust"; g.add(c); }
+      const slab = g.getObjectByName("sotahSlab"), ring = g.getObjectByName("sotahRing");
+      const base = slab && ring ? { sy: slab.position.y, ry: ring.position.y, rz: ring.position.z } : null;
+      const SD = { on: false };
+      const setLift = (on) => {
+        SD.on = !!on;
+        if (!base) return;
+        const up = SD.on ? 0.85 : 0, tilt = SD.on ? -0.55 : 0;
+        slab.position.y = base.sy + up; slab.rotation.x = tilt;
+        ring.position.y = base.ry + up + (SD.on ? 0.2 : 0); ring.rotation.x = tilt;
+        if (ctx.requestRender) ctx.requestRender();
+      };
+      ctx.shared.modelButtons = ctx.shared.modelButtons || [];
+      ctx.shared.modelButtons.push({
+        id: "int-sotah-dust", label: "הצג את העפר", labelOn: "החזר את הטבלא",
+        title: "מגביה את טבלת השיש בטבעתה, ומראה את העפר שמתחתיה — ״וכשהוא מגביהה, נוטל עפר מתחתיה ונותן כדי שיראה על המים״ (סוטה ב, ב). חוזרת לבד אחרי 30 שניות.",
+        anchor: () => [sx, F + 2.7, sz], maxDist: 45,
+        get: () => SD.on, set: (on) => setLift(on)
+      });
     }
     // 1.3.5 (the user, of the kuntres "בגדרי ודיני צורת הבית", point 24 and its author's first note: "חובה לשנות"; "בשניהם"): THE HOUSE'S FLOOR
     // SLOPES UP TO THE WEST - Rashi Menachot 99a "כתלמיד היושב לפני רבו - נמוך הימנו, כך אותם של שלמה נמוכין משל משה, דבית המקדש היה משופע

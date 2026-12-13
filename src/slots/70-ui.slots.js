@@ -3317,7 +3317,7 @@
 //@@begin buildUI.ROOF_PILLS
         // 1.0.1-L (the user: "כל קירוי שנפתח צריך להיסגר אחרי 30 שניות"): a roof opened by its pill closes by itself after 30 s, and the view returns
         const ROOF_PILLS = new Set(["ui-house", "ui-ulam", "ui-boards", "palaceKingRoofs", "palacePharaohRoof", "palaceThroneRoofs", "crt-gazit-roof", "mnt-lishka-roofs-nw", "mnt-lishka-roofs-ne", "mnt-lishka-roofs-sw", "mnt-lishka-roofs-se",
-          "hei-aliyot-open", "ui-yatzia", "hei-yatzia-section"]);   // 1.2.3 (the user: "צריך להיסגר אוטו... כמו כל הקירויים שנפתחים")
+          "hei-aliyot-open", "ui-yatzia", "hei-yatzia-section", "int-sotah-dust"]);   // SOTAH_DUST_503: גם טבלת השיש חוזרת אחרי 30 שניות   // 1.2.3 (the user: "צריך להיסגר אוטו... כמו כל הקירויים שנפתחים")
         // ROOF_45_503 (הערות יוני 12.2026, 29, ותשובתו: ״אני רוצה שיסגר לפי טיימר של 45 שני׳ וכן כל מה שכתבתי בהערה זו״): ״פתח את הבית״,
         // ״הסר את קירות היציע״ והחתך של היציע נסגרים לבד אחרי 45 שניות (השניים האחרונים לא נסגרו כלל עד כאן)
         const ROOF_MS = { "ui-house": 45000, "ui-yatzia": 45000, "hei-yatzia-section": 45000 };
