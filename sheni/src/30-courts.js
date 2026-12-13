@@ -1646,7 +1646,9 @@
     H2.occ(H2.box(g, 194, 0.9, 6.5, M2.stoneLight, 0, 40, 67.5));
     H2.occ(H2.box(g, 6.5, 0.9, 137, M2.stoneLight, -93.5, 40, 0));
     H2.occ(H2.box(g, 6.5, 0.9, 137, M2.stoneLight, 93.5, 40, 0));
-    H2.crenellate(g, { x1: -94, z1: -67.5, x2: MW0 - 0.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });
+    // NITZ_MERLON_503 (הבדיקה בעין, 13.12.2026): שיני החומה עמדו בתוך עליית שער הניצוץ (x -85..-71), כקוביות בהירות על רצפתה - עכשיו נקטעות סביבה
+    H2.crenellate(g, { x1: -94, z1: -67.5, x2: -85.3, z2: -67.5, y: 40.9, mat: M2.stoneLight });
+    H2.crenellate(g, { x1: -70.7, z1: -67.5, x2: MW0 - 0.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });
     H2.crenellate(g, { x1: MW1 + 0.5, z1: -67.5, x2: 75.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });   // GAZIT_OPEN_503
     H2.crenellate(g, { x1: 91.5, z1: -67.5, x2: 94, z2: -67.5, y: 40.9, mat: M2.stoneLight });
     { const cut = [[WATER_X - 6.9, WATER_X + 7.6]];   // AVTINAS_WEST_440: the room and the bath, both on the Water Gate   // SOUTH_SMALL_430: no merlons through Avtinas' upper room and the bath beside it (they stood in both)
@@ -4317,8 +4319,8 @@
       // guards' benches and a lamp stand - "שהכהנים שומרים מלמעלה" (Middot 1:5); the furniture - model choices. Until 1.9.2 a solid
       // block 14 x 7.5 x 10 with a roof slab and a door leaf on its north face.
       room(-78, -67.5, 14, 10, 7.5, 40.9, { dx: 0, dz: -1 }, null, 0, (cx, cz, y) => {   // DALK_TYT_440 (the checks): on the wall's cap (its top 40.9), as Avtinas' - until now from 40.5, its floor in the cap
-        H2.box(g, 9, 1, 1.5, M2.cedar, cx, y, cz + 2.9);            // a bench along the court side
-        H2.box(g, 1.5, 1, 4.5, M2.cedar, cx - 4.9, y, cz - 0.4);    // and one along the west wall
+        H2.box(g, 9, 0.65, 1.5, M2.cedar, cx, y, cz + 2.9);         // a bench along the court side (NITZ_SIT_503: 0.65 high, to sit on; until now 1)
+        H2.box(g, 1.5, 0.65, 4.5, M2.cedar, cx - 4.9, y, cz - 0.4); // and one along the west wall
         H2.cyl(g, 0.14, 0.24, 2.4, M2.cedar, cx + 4.6, y, cz + 2.6);   // a lamp stand
         H2.cyl(g, 0.34, 0.2, 0.3, clay, cx + 4.6, y + 2.4, cz + 2.6);
       });
@@ -4340,6 +4342,11 @@
         const TO = () => ctx2.shared.tefOff;
         // NITZ_FORCE_503 (הבדיקה: בבחירת המקום ״לפי השעה במחשב״ חזר מיד, והמבט נשאר ביום, בלי השומרים): המבט מראה אותם לזמן קצוב בכל שעה
         let NGF = 0; ctx2.shared.nitzGuardsFor = (ms) => { NGF = performance.now() + (ms || 40000); };
+        // NITZ_MODE_503 (יוני, 13.12.2026, ״17. תעשה מתג שמדגים ערות ובגד כהונה ושינה ובגדי עצמן״): שני מצבים לכהנים שבעלייה - ״awake״: יושבים
+        // על הספסל בבגדי כהונה (57-chatat.js, הקבוצה nitzAwake); ״sleep״: ישנים על הרצפה בבגדי עצמם, ובגדי הכהונה מקופלים כנגד ראשיהם -
+        // ״לא היו הכהנים השומרים ישנים בבגדי כהנה אלא מקפלין אותן ומניחין אותן כנגד ראשיהן ולובשין בגדי עצמן וישנים על הארץ״ (רמב״ם בית
+        // הבחירה ח, ו; 337:140) - הקבוצה nitzSleep
+        ctx2.shared.nitzGuardMode = { mode: "awake", set(m) { this.mode = m === "sleep" ? "sleep" : "awake"; const A = NG.getObjectByName("nitzAwake"), S = NG.getObjectByName("nitzSleep"); if (A) A.visible = this.mode === "awake"; if (S) S.visible = this.mode === "sleep"; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
         ctx2.animated.push(() => { const t = TO(); const v = !!(t && t.has && t.has("night")) || performance.now() < NGF; if (NG.visible !== v) { NG.visible = v; if (ctx2.requestRender) ctx2.requestRender(); } });
       }
     }

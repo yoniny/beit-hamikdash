@@ -1433,7 +1433,9 @@
       kidWater.drip[2].visible = false;
       { const P0 = new Vector3(sx, F + VSL_PIPE_Y, sz), Hm = hR.clone().add(hL).multiplyScalar(0.5), n = kidWater.arc.length; Hm.y += 0.045;
         let pv = P0.clone();
-        for (let q = 1; q <= n; q++) { const t = q / n, nx = new Vector3(P0.x + (Hm.x - P0.x) * t, P0.y - (P0.y - Hm.y) * t * t, P0.z + (Hm.z - P0.z) * t); seg(kidWater.arc[q - 1], pv, nx); pv = nx; } }
+        // WASH_ARC_503 (הסריקה, ממצא 3: ״קשת המים מן הכיור עוברת דרך חישורי הגלגל״): עד עכשיו הקשת התקדמה בשווה ונפלה כריבוע הדרך, ועברה בגובה
+        // הגלגל; עכשיו רוב הדרך לרוחב בגובה הברז (1 - (1 - t)^3), והנפילה בסופה (t^3) - הזרם עובר מעל הגלגל ויורד כמעט ישר על הידיים
+        for (let q = 1; q <= n; q++) { const t = q / n, h = 1 - Math.pow(1 - t, 3), nx = new Vector3(P0.x + (Hm.x - P0.x) * h, P0.y - (P0.y - Hm.y) * t * t * t, P0.z + (Hm.z - P0.z) * h); seg(kidWater.arc[q - 1], pv, nx); pv = nx; } }
       kidWater.film[0].position.copy(hR); kidWater.film[1].position.copy(hL); kidWater.film[2].position.copy(fR); kidWater.film[3].position.copy(fL);
       for (const m of kidWater.film) m.rotation.y = YW82;
     };

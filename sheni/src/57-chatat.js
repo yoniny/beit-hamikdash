@@ -40,8 +40,48 @@
     try {
       const NG = ctx2.layers && ctx2.layers.nitzotzGuards;
       if (NG) {
-        const FKN = tm_figKit(ctx2, SH.priestKit, NG);
-        if (FKN) [[-81, -65.9, Math.PI - 0.25], [-78, -66.3, Math.PI], [-75, -65.9, Math.PI + 0.25]].forEach(([x, z, yaw], i) => { const K = FKN.kohen(i + 3, "nitzotzKohenFull"); FKN.stand(K, x, 40.9, z, yaw); });
+        const NA = new Group(); NA.name = "nitzAwake"; NG.add(NA);   // NITZ_MODE_503: the awake ones; the sleepers in nitzSleep (below)
+        const FKN = tm_figKit(ctx2, SH.priestKit, NA);
+        // NITZ_SIT_503 (יוני, 13.12.2026: ״תושיב אותם על הספסל ולא שיעמדו כפסלים״): יושבים על הספסל שבצד העזרה, פניהם אל העלייה - ״עליות לא
+        // נתקדשו״ (תפארת ישראל, בכרטיס), והשומר יושב, ועומד כשבא איש הר הבית (רמב״ם בית הבחירה ח, י: ״וכל משמר שאינו עומד...״). הגוף מורד
+        // עד שהירכיים על הספסל; הכתונת על ברכיו ויורדת מהן אל הרצפה, והידיים על הברכיים. התנוחה - בחירת מודל
+        const FLR = 41.2, SEAT = FLR + 0.65,   /* (the room's floor is 41.2 - room() lays it 0.3 over its base 40.9) */ KFk = FKN.KF, FS = KFk.FS, KKk = FKN.KK;
+        const W2s = (q) => (KKk.white ? KKk.white(q) : q);
+        const gLap = W2s(new BoxGeometry(0.5, 0.24, 0.64)), gDrp = W2s(new BoxGeometry(0.48, 1, 0.2).translate(0, 0.5, 0));   // NITZ_SIT_503: the lap; the hanging robe (height by scale)
+        if (FKN) [[-81, -64.85, Math.PI], [-78, -64.85, Math.PI], [-75, -64.85, Math.PI]].forEach(([x, z, yaw], i) => {
+          const K = FKN.kohen(i + 3, "nitzotzKohenFull"), hipY = FS;   // the hip in his own frame (FS over his feet)
+          const gy = SEAT + 0.17 - hipY, fy = FLR - gy;   // the hip 0.17 over the seat: the thighs on it, not in it   // his frame's origin under the seat; the floor in his frame
+          FKN.stand(K, x, gy, z, yaw);
+          const mk2 = (geo) => { const m = new Mesh(geo, KKk.mRobe); m.castShadow = true; m.userData.noPick = true; K.G.add(m); return m; };
+          // the lap and the robe hanging from the knees to the floor - one cloth, as a seated man in a long kutonet looks; the feet under its hem
+          const kneeY = hipY + 0.02, LAPD = 0.62, lap = mk2(gLap), drp = mk2(gDrp);
+          lap.position.set(0, kneeY - 0.1, LAPD / 2 - 0.02);
+          drp.scale.set(1, kneeY - fy, 1); drp.position.set(0, fy, LAPD - 0.1);
+          for (const sd of [1, -1]) {
+            const ft = K.G.children.find((o) => o.isMesh && o.geometry === KFk.footG[sd]);
+            if (ft) ft.position.set(sd * 0.12 * FS, fy, LAPD - 0.02);
+            FKN.reachL(K, sd, sd * 0.15 * FS, kneeY + 0.06, LAPD - 0.12);   // the hand on the knee
+          }
+        });
+        // NITZ_MODE_503: הישנים - על הרצפה, בבגדי עצמם (שמיכה על הגוף, כמו זקני בית אב בבית המוקד), וכנגד ראשו של כל אחד בגדי כהונתו מקופלים:
+        // הכתונת, האבנט כרוך עליה, והמגבעת. מקומם בעלייה, צבעי הבגדים וצורת הקיפול - בחירת מודל
+        const NS = new Group(); NS.name = "nitzSleep"; NS.visible = false; NG.add(NS);
+        const KKs = SH.priestKit, HPI = Math.PI / 2, W2 = (q) => (KKs.white ? KKs.white(q) : q);
+        const own = [0x6e5c46, 0x5a6470, 0x7a6a50].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 }));
+        const hairM = new MeshStandardMaterial({ color: 0x2a2018, roughness: 0.9 });
+        const gBody = new CapsuleGeometry(0.36, 1.9, 4, 10).rotateZ(HPI), gHead = new SphereGeometry(0.2, 12, 10), gHair = new SphereGeometry(0.212, 12, 6, 0, Math.PI * 2, 0, HPI);
+        const gFold = W2(new BoxGeometry(0.5, 0.2, 0.58)), gRoll = new CylinderGeometry(0.07, 0.07, 0.42, 10).rotateX(HPI), gCap = W2(new CylinderGeometry(0.12, 0.14, 0.26, 14));
+        const put = (par, geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
+        [[-82.2, -70.6, 0], [-78.6, -70.6, 1], [-75.0, -70.6, 2]].forEach(([x, z, i]) => {
+          const sg = new Group(); sg.position.set(x, FLR, z); NS.add(sg);
+          put(sg, gBody, own[i], 0.15, 0.24, 0).scale.set(1, 0.62, 1);
+          put(sg, gHead, KKs.mSkin, -1.2, 0.3, 0);
+          put(sg, gHair, hairM, -1.25, 0.3, 0).rotation.z = HPI;
+          put(sg, gFold, KKs.mRobe, -1.82, 0.13, 0);                                     // "מקפלין אותן ומניחין אותן כנגד ראשיהן"
+          put(sg, gRoll, KKs.mSashDyed, -1.82, 0.3, -0.1);
+          put(sg, gCap, KKs.mHat, -1.82, 0.36, 0.14).rotation.z = HPI;
+        });
+        if (SH.nitzGuardMode) SH.nitzGuardMode.set(SH.nitzGuardMode.mode);
       }
     } catch (_) {}
     const { fl, FLC, KF, kohen, rest, stand, toW, reach, way, along, RH, LH, holdMz, mzLip } = FK;

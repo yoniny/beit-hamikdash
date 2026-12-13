@@ -1526,6 +1526,14 @@
               // DOORS_PRIEST_302: between the two a nearer view, from inside the ulam south-east of the doorway (clear of the gold table and
               // of Boaz), while he pushes the leaves and they open; the wide view once he goes in (his way ends out of its sight)
               const mid = () => ctx.ui.fly([11.5, F + 6.5, 4.0], [1.0, F + 4.0, -0.3]);
+              // DOORS_CUT_503 (הסריקה, ממצא 7: ״בתחילת ההדגמה המצלמה עוברת דרך עמוד ודרך קיר, בטיסה אל הפתח״): הטיסה הישרה מן המבט שהיה אל
+              // המנעול עברה דרך העמודים והכתלים. עכשיו - חיתוך אל המבט הרחב שלפני האולם (על הציר, אין בינו ובין הפתח כלום), ומשם הטיסה פנימה
+              try {
+                const cam = ctx.camera, ct = ctx.controls;
+                if (cam && ct && ct.target && cam.position.distanceTo(new Vector3(25, F + 9.5, 2.5)) > 6) {
+                  cam.position.set(25, F + 9.5, 2.5); ct.target.set(3.5, F + 9, 0); if (typeof ct.update === "function") ct.update(); if (ctx.requestRender) ctx.requestRender();
+                }
+              } catch (_) {}
               if (keyOn && heiKey) {
                 const kp = new Vector3();
                 heiKey.updateWorldMatrix(true, false);
