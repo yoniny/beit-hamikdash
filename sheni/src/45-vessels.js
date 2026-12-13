@@ -1247,9 +1247,10 @@
     // ---- SOLOMON_214 END
     ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
     Object.assign(ctx2.shared.flyPoints, {
-      menorah: { pos: [MEN.x + 4.2, FL + 3.2, MEN.z + 1.2], target: [MEN.x, FL + 1.7, MEN.z] },
+      // MENORAH_FAR_503 (הערות יוני 12.2026, ב2 39: ״מבט המנורה חותך את התצוגה שלה״): רחוק יותר וגבוה מעט — כל המנורה, מן הבסיס עד הנרות
+      menorah: { pos: [MEN.x + 7.6, FL + 3.6, MEN.z + 2.0], target: [MEN.x, FL + 2.0, MEN.z] },
       // 1.9.3 (the full scan: the table's top and the altar's name were cut by the picture's edge): a little farther and higher
-      shulchan: { pos: [TBL.x + 6.2, FL + 4.4, TBL.z + 2.6], target: [TBL.x, FL + 2.1, TBL.z] },
+      shulchan: { pos: [TBL.x + 8.0, FL + 5.0, TBL.z + 3.2], target: [TBL.x, FL + 2.1, TBL.z] },   // MENORAH_FAR_503: וכן השלחן
       goldenAltar: { pos: [ALT.x + 5.6, FLA + 3.8, ALT.z + 2.2], target: [ALT.x, FLA + 2, ALT.z] }
     });
     ctx2.labels.push(
