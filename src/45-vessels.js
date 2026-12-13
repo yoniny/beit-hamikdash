@@ -1401,9 +1401,11 @@
           // HELPER_HOLD_420 (the user 24.11.2026: "במה כהן מסייעו? לא ברור" - he stood upright, his hands in the air at the height the
           // other's back had before he bowed): nearer (0.62) and a little behind him, bowed with him (0.5), his hands down and forward on
           // the bowed one's side and back
-          kidd.h.g.position.set(w.g.position.x + rx * 0.62 - fx * 0.1, F, w.g.position.z + rz * 0.62 - fz * 0.1);
-          kidd.h.g.rotation.y = YW82 - Math.PI / 2;   // HELPER_HOLD_420: his face to the one he holds (+PI/2 until now - he leaned away from him)
-          kidd.h.lean.rotation.x = -0.45 * k;   // (this rig leans forward on -x)
+          // HELPER_FACE_503 (סריקת ההדגמות 12.2026, ממצא 4; הערות יוני, א 47): נמדד - גבו היה אל חברו (כיוון פניו הפוך, מכפלה ־0.99), והוא נטה
+          // לאחור, 0.63 ממנו - בתוך גופו. בציר זה הפנים הן +z של הדמות, ונטייה קדימה היא rotation.x חיובי: עכשיו פניו אל חברו, נוטה אליו, 0.85 ממנו
+          kidd.h.g.position.set(w.g.position.x + rx * 0.85 - fx * 0.1, F, w.g.position.z + rz * 0.85 - fz * 0.1);
+          kidd.h.g.rotation.y = YW82 + Math.PI / 2;
+          kidd.h.lean.rotation.x = 0.4 * k;
           ark_setArm(kidd.h.L, [-0.5 * k + 0.05 * (1 - k), -0.1, -0.3 * k - 0.15 * (1 - k)], 1); ark_setArm(kidd.h.R, [-0.42 * k + 0.05 * (1 - k), -0.2, -0.2 * k - 0.15 * (1 - k)], -1);
         }
       }
