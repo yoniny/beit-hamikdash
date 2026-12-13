@@ -2488,13 +2488,20 @@
         // ---- the dancers: "חסידים ואנשי מעשה" - elders, grey and white; each a figure of his own, with a torch (two of them throw four)
         for (let i = 0; i < NDANCE; i++) {
           const G = new Group(); DG.add(G);
-          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: [0x2e3038, 0x3a3226, 0x2c3444][i % 3], tone: () => (i % 3 === 0 ? 0 : 1), exact: true, name: "simchaDancer" });
+          // TORCH_HAND_503 (יוני, 13.12.2026: ״הלפידים בשמחת בית השואבה לא בידיהם אלא לידם״): ״באבוקות של אור שבידיהן״ (סוכה ה, ד). עד עכשיו
+          // הלפיד עמד באוויר, חצי אמה מימין לרוקד. עכשיו - בידו הימנית, אחוז בתחתית מקלו, ונוטה מעט החוצה; ושני הזורקים - בלי זרועות ההמון,
+          // וזרועות נעות (PP.rig) שידיהן הולכות עם הלפידים שהן זורקות ומקבלות
+          const JUG = i === 3 || i === 10, RB = [0x2e3038, 0x3a3226, 0x2c3444][i % 3], TN = i % 3 === 0 ? 0 : 1;
+          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: RB, tone: () => TN, exact: true, name: "simchaDancer", arms: JUG ? false : undefined });
           const d = { G, ph: (i / NDANCE) * Math.PI * 2, hop: i * 0.37, tor: [] };
-          if (i === 3 || i === 10) {   // "בארבע אבוקות... זורק זו ומקבל את זו" (the Bartenura)
+          if (JUG) {   // "בארבע אבוקות... זורק זו ומקבל את זו" (the Bartenura)
             for (let k = 0; k < 4; k++) { const t = torch(k === 0, 1.9); G.add(t); d.tor.push(t); }
+            try { d.rig = PP.rig(G, 1, { robe: RB, skin: () => TN }); d.M = new Matrix4().makeScale(1.4, 1.4, 1.4); } catch (_) { d.rig = null; }
             B.jug.push(d);
           } else {
-            const t = torch(true); t.position.set(-0.48, 1.9, 0.3); t.rotation.z = 0.12; G.add(t); d.tor.push(t);
+            // the right hand of the crowd's standing figure (people-kit: W = (-0.1, 1.46, 0.27), its palm 0.1 before it) - in the group's units (x 1.4)
+            const t = torch(true), tilt = 0.2, grip = 0.4; t.rotation.z = tilt;
+            t.position.set(-0.112 + grip * Math.sin(tilt), 2.016 - grip * Math.cos(tilt), 0.518); G.add(t); d.tor.push(t);
           }
           B.dancers.push(d);
         }
@@ -2714,7 +2721,18 @@
           d.G.position.set(x, Y0 + hop, z);
           // the face: to the middle while they stand (-a - PI/2), along the ring as they go round (-a), a little inward, swaying
           d.G.rotation.y = -a - (Math.PI / 2) * (1 - go) - 0.35 * go + 0.45 * go * Math.sin(1.7 * t + d.hop);
-          if (b.jug.includes(d)) juggle(d.tor, t, 1.25, 0.95 * (0.35 + 0.65 * go), i % 2 ? 1 : -1);
+          if (b.jug.includes(d)) {
+            juggle(d.tor, t, 1.25, 0.95 * (0.35 + 0.65 * go), i % 2 ? 1 : -1);
+            if (d.rig) {   // TORCH_HAND_503: the hands at the throw and the catch (juggle: x +-0.42, y 2.0, z 0.42 in the group's units), each up as it throws
+              const rate = 0.95 * (0.35 + 0.65 * go);
+              for (const sd of [1, -1]) {
+                const jp = Math.sin(2 * Math.PI * t * rate + (sd > 0 ? 0 : Math.PI));
+                const W = new Vector3(sd * 0.3, 1.43 + 0.06 * jp, 0.3), E = new Vector3(sd * 0.33, 1.2, 0.08), S = new Vector3(sd * 0.245, 1.718, 0);
+                d.rig.arm(0, sd, d.M, S, E, W);
+              }
+              if (typeof d.rig.done === "function") d.rig.done();
+            }
+          }
         });
         // Rabban Shimon ben Gamliel: in the middle; his eight torches (56-61.5), then they are put down; the kidah (62-65.5)
         {

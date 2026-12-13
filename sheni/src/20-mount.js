@@ -71,7 +71,7 @@
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i) + CX, z = pos.getZ(i) + CZ, h = terrainH(x, z);
+        const x = pos.getX(i) + CX, z = pos.getZ(i) + CZ, rE = Math.hypot(x - CX, z - CZ), fE = rE <= 2000 ? 0 : rE >= 2550 ? 1 : ((rE - 2000) / 550) ** 2 * (3 - 2 * (rE - 2000) / 550), h = terrainH(x, z) * (1 - fE) + GROUND_Y * fE;   // HORIZON_503: flat toward the rim
         pos.setXYZ(i, x, h, z);
         const k = 0.86 + fbm(x * 0.02, z * 0.02) * 0.2, up = sm(-20, 160, h - GROUND_Y);
         col[i * 3] = Math.min(1, k * (0.93 - up * 0.03));
@@ -84,10 +84,26 @@
       const tm = M2.ground.clone();
       tm.vertexColors = true;
       tm.color.set(15527123);
+      // HORIZON_503 (דיווח מאוצריא, 13.12.2026: ״החיבור בין השמים לארץ נראה תלוש״ - במבט רחוק וגבוה נראה קצה הקרקע כקו חד מול השמים):
+      // מרחק 1900 אמה ממרכז הקרקע ועד קצה (2600) צבע הקרקע עובר בהדרגה לצבע האובך (צבע השמים שבאופק, ביום ובלילה), וכך הקצה נבלע באופק
+      tm.onBeforeCompile = (sh) => {
+        sh.uniforms.tmEdgeC = { value: new Vector2(CX, CZ) };
+        sh.vertexShader = "varying vec2 vTmWP;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n vTmWP = (modelMatrix * vec4(transformed, 1.0)).xz;");
+        sh.fragmentShader = "varying vec2 vTmWP;\nuniform vec2 tmEdgeC;\n" + sh.fragmentShader.replace("#include <fog_fragment>", "#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(1900.0, 2560.0, length(vTmWP - tmEdgeC)));\n#endif");
+      };
+      tm.customProgramCacheKey = () => "tmHorizon503";
       const terrain = new Mesh(geo, tm);
       tm_terrainRaycast(terrain, SEG, SEG);
       terrain.receiveShadow = true;
       g.add(terrain);
+      // HORIZON_503: and beyond it, out to the eye's far limit, a flat ring at the same height in the haze's own colour (set every frame) -
+      // the land seems to go on to a straight horizon, not end in a hanging edge
+      {
+        const rm = new MeshBasicMaterial({ color: 0xffffff, fog: true });
+        const ring = new Mesh(new RingGeometry(2540, 9000, 96, 1).rotateX(-Math.PI / 2), rm);
+        ring.position.set(CX, GROUND_Y - 0.05, CZ); ring.userData.noPick = true; ring.name = "horizonRing"; g.add(ring);
+        if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { const S = ctx2.scene; if (S && S.fog && !rm.color.equals(S.fog.color)) rm.color.copy(S.fog.color); });
+      }
     }
     // MESIBAH_303: the mount's floor in four pieces round the mouth of the way down to the bath (30-courts.js: the stair's shaft under
     // Beit HaMoked's north-west chamber, x -30..-26.5, z -75..-71.5); each piece's texture as the whole floor's

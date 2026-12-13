@@ -257,6 +257,10 @@
     const burnSet = (list, b, g) => { for (const m of list) { if (!m.userData.c0) continue; m.color.copy(m.userData.c0).lerp(CHAR, b); if (m.emissive && m.userData.e0) { m.emissive.copy(m.userData.e0).lerp(GLOW, g); m.emissiveIntensity = 1; } } };
     // ===== THE TIMES (the walk's written seconds)
     const T = { be0: 0, shl0: 13, fill0: 17, fill1: 27, shlGo: 30, mt0: 35, mtWalk: 37, urn0: 45, thr: 47, hit: 50, take: 52.5, spr0: 65, out0: 76, olv0: 98, lay: 103, tev0: 108, tev1: 113.5, pyre0: 119, lift0: 126, lift1: 129, climb0: 130, slay0: 133.5, rcv: 135.5, sp0: 139, spD: 2.0, wipe1: 155, desc0: 156.6, light0: 160, ins: 166, out1: 167.5, burst: 181, step: 182.5, bundle: 185, decl: 187, wrap: 196, thr2: 197, ashT: 202, beat0: 202.5, div0: 220, carry: 228, end: 238 };
+    // ZACHAR_SLOW_503 (דיווח מאוצריא, 13.12.2026: ״מה שקורה שם עם הזכר לא בדיוק הבנתי כיון שזה קצת מהר״; יוני: ״תעשה, ותדייק גם״): הקטע של
+    // הזכר (פרה ג, ג) ארוך עכשיו בחמש שניות וחצי - הזריקה לקלל, ההכאה, הרתיעה לאחור והאפר הנשפך מן המסבך לאט, וכיתוב לכל שלב (המשנה
+    // וברטנורא); כל מה שאחריו נדחה בהתאם
+    { const Z0 = T.take; for (const k in T) if (k !== "spD" && T[k] > Z0) T[k] += 5.5; T.thr = 48.5; T.hit = 53.5; T.take = 58; }
     let P0 = null;   // the measured places (prime)
     const measure = () => {
       const O = OLV(), top = fl(O.x, O.z, 160, 260);
@@ -398,21 +402,21 @@
         const mouth = _r.set(GX + 0.6, uy + 1.62, 4.3);
         if (!yTake) {
           // the ram east of the urn, the rope between its horns to the stick
-          const back = win(t, T.hit + 0.15, T.hit + 1.3) * 1.6, rx = GX + 4.6 + back, rz = 4.6;
+          const back = win(t, T.hit + 0.15, T.hit + 2.8) * 1.6, rx = GX + 4.6 + back, rz = 4.6;
           D.ram.visible = true; D.ram.position.set(rx, fl(rx, rz, 20), rz); D.ram.rotation.y = -Math.PI / 2;
           const horn = _q.set(rx - 0.82, D.ram.position.y + 1.6, rz);
           let tip;
           if (t < T.thr) { handW(K, RH, _p); D.stick.position.copy(_p); D.stick.rotation.set(0, 0, 0.9); reachL(K, RH, -0.2, KF.sy - 0.2, 0.3, "grip"); }
           else if (t < T.hit + 0.15) {
-            const f = win(t, T.thr, T.thr + 0.8); handW(K, RH, _p);
+            const f = win(t, T.thr, T.thr + 1.5); handW(K, RH, _p);
             D.stick.position.set(lerp(_p.x, mouth.x, f), lerp(_p.y, mouth.y - 1.2, f) + Math.sin(f * Math.PI) * 0.8, lerp(_p.z, mouth.z, f)); D.stick.rotation.set(0, 0, lerp(0.9, 0.12, f));
-            if (t < T.thr + 0.5) reachL(K, RH, -0.15, KF.sy + 0.15, 0.6, "grip"); else if (t > T.hit - 0.6) reachL(K, RH, -0.1, KF.sy - 0.25, 0.85, "flat"); else rest(K, RH);
+            if (t < T.thr + 0.9) reachL(K, RH, -0.15, KF.sy + 0.15, 0.6, "grip"); else if (t > T.hit - 1.2) reachL(K, RH, -0.1, KF.sy - 0.25, 0.85, "flat"); else rest(K, RH);
           } else {
             // struck - it draws back, and the stick comes out of the urn with the ash on its tangle
-            const f = win(t, T.hit + 0.15, T.hit + 1.3); D.stick.position.set(lerp(mouth.x, GX + 2.4, f), lerp(mouth.y - 1.2, fl(GX + 2.4, 4.4, 20) + 0.05, f) + Math.sin(f * Math.PI) * 0.5, lerp(mouth.z, 4.4, f)); D.stick.rotation.set(0, 0, lerp(0.12, 1.5, f));
+            const f = win(t, T.hit + 0.15, T.hit + 2.8); D.stick.position.set(lerp(mouth.x, GX + 2.4, f), lerp(mouth.y - 1.2, fl(GX + 2.4, 4.4, 20) + 0.05, f) + Math.sin(f * Math.PI) * 0.5, lerp(mouth.z, 4.4, f)); D.stick.rotation.set(0, 0, lerp(0.12, 1.5, f));
             if (t > T.take && t < T.take + 1.2) reachL(K, RH, 0.05, KF.sy - 1.25, 0.55, "rest"); else if (t >= T.take + 1.2 && t < T.take + 2.2) reachL(K, RH, 0.1, KF.sy - 0.42, 0.4, "rest"); else rest(K, RH);
             if (t > T.take) K.L.rotation.x = K.st.lean = t < T.take + 1.2 ? 0.45 * win(t, T.take, T.take + 0.5) : 0.45 * (1 - win(t, T.take + 1.2, T.take + 1.6));
-            D.ashFall.forEach((a, i) => { const k = (t - T.hit - 0.6) * 2 - i * 0.12; if (k > 0 && k < 1) { a.position.set(D.stick.position.x + (i - 2.5) * 0.05, D.stick.position.y + 1.4 - k * 1.2, D.stick.position.z + (i % 2) * 0.05); a.visible = true; } });
+            D.ashFall.forEach((a, i) => { const k = (t - T.hit - 1.2) * 0.8 - i * 0.12; if (k > 0 && k < 1) { a.position.set(D.stick.position.x + (i - 2.5) * 0.05, D.stick.position.y + 1.4 - k * 1.2, D.stick.position.z + (i % 2) * 0.05); a.visible = true; } });
           }
           D.stick.visible = true; D.stickAsh.visible = t > T.hit && t < T.take + 0.9;
           tip = new Vector3(-Math.sin(D.stick.rotation.z) * 1.5, Math.cos(D.stick.rotation.z) * 1.5, 0).add(D.stick.position);
@@ -643,7 +647,11 @@
         [T.fill0, yose ? "״רבי יוסי אומר, ממקומו היה משלשל וממלא״ (ג, ב) — ברטנורא: ״מעל גבי השורים היו משלשלים חבל וממלאים מים, ולא היו יורדים לתוך השלוח״ (המתג)" : ramb ? "הרמב״ם (פרה אדומה ב, ז): ״הגיעו לשילוח יורדין שם וממלאין שאין לחוש שם מפני קבר התהום שאין דרך בני אדם לקבר בנהרות״ — ברטנורא (ג, ב): ״ואין הלכה כרבי יוסי״ (המתג)" : "״הגיעו לשלוח, ירדו ומלאום, ועלו וישבו על גביהן״ (ג, ב) — ברטנורא: ״ובתוך הנהר ליכא לספוקי לקבר התהום, דלא עבידי דקברי בנהרות״"],
         [T.mt0, "״באו להר הבית וירדו. הר הבית והעזרות, תחתיהם חלול, מפני קבר התהום״ (ג, ג); הרמב״ם: ״הגיעו להר הבית יורדין ומהלכין על רגליהן... ומהלכין עד פתח העזרה״"],
         [T.urn0, ramb ? "הרמב״ם (ב, ז): ״ובפתח העזרה היה קלל של אפר נוטלין האפר ונותנין במים שבכוסות״ — בלי הזכר, כרבי יוסי (ג, ג); ברטנורא: ״והלכה כרבי יוסי״ (המתג)" : yose ? "״רבי יוסי אומר, אל תתנו מקום לצדוקים לרדות, אלא הוא נוטל ומקדש״ (ג, ג) — ברטנורא: ״לפיכך היה אפשר שאיש טהור יהיה נוטל את אפר הפרה, ולא הצרכו לזכר של רחלים״ (המתג)" : "״ובפתח העזרה היה מתקן קלל של חטאת, ומביאין זכר של רחלים וקושרים חבל בין קרניו, וקושרים מקל ומסבך בראשו של חבל, וזורקו לתוך הקלל״ (ג, ג) — ברטנורא: ״בפתח העזרה — של נשים, הסמוכה לחיל״"],
-        [T.hit - 0.5, yTake ? "ברטנורא: ״בפתח העזרה — של נשים, הסמוכה לחיל״; ״קלל — כד קטן״" : "״ומכה את הזכר ונרתע לאחוריו, ונוטל ומקדש, כדי שיראה על פני המים״ (ג, ג) — ברטנורא: ״ומה שהיו זורקים המקל לתוך הקלל ולא בדרך הנחה, שלא יטמא האפר...״"],
+        ...(yTake ? [[T.hit - 0.5, "ברטנורא: ״בפתח העזרה — של נשים, הסמוכה לחיל״; ״קלל — כד קטן״"]] : [
+          [T.thr - 0.3, "״וקושרים מקל ומסבך בראשו של חבל, וזורקו לתוך הקלל״ (ג, ג) — ברטנורא: ״ומה שהיו זורקים המקל לתוך הקלל ולא בדרך הנחה, שלא יטמא האפר בהסט משום ספק זיבה״"],
+          [T.hit - 1.2, "״ומכה את הזכר ונרתע לאחוריו״ (ג, ג)"],
+          [T.hit + 1.0, "ברטנורא: ״כשהיה הזכר נרתע לאחוריו והיה המקל יוצא מן הקלל קולט מן האפר עמו ונשפך על גבי השורים והתינוק נוטלו ואינו צריך להוציא ידו לחוץ״"],
+          [T.take, "״ונוטל ומקדש, כדי שיראה על פני המים״ (ג, ג)"]]),
         [T.take + 3.5, "יכין: ״היה כמין ארובה עמוקה בעובי הכותל... והוא היה מתוקן להעמיד שם כד אבן גדול״. צורת הקלל ומקומו בפתח — בחירת מודל"],
         [T.take + 8, "״וצריכין היו התינוקות להזות, דברי רבי יוסי הגלילי. רבי עקיבא אומר, לא היו צריכין להזות״ (ג, ד)"],
         [T.spr0, "הרמב״ם (פרה אדומה ב, ז): ״ובפתח העזרה היה קלל של אפר נוטלין האפר ונותנין במים שבכוסות ומזין על הכהן השורף״"],

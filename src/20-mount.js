@@ -355,7 +355,7 @@
         out[o + 2] = Math.min(1, k * (0.84 - up * 0.04));
       };
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i) + CX, z = pos.getZ(i) + CZ, h = terrainH(x, z);
+        const x = pos.getX(i) + CX, z = pos.getZ(i) + CZ, rE = Math.hypot(x - CX, z - CZ), fE = rE <= 2000 ? 0 : rE >= 2550 ? 1 : ((rE - 2000) / 550) ** 2 * (3 - 2 * (rE - 2000) / 550), h = terrainH(x, z) * (1 - fE) + GROUND_Y * fE;   // HORIZON_503: flat toward the rim
         pos.setXYZ(i, x, h, z);
         colAt(x, z, h, col, i * 3);
       }
@@ -365,10 +365,26 @@
       const tm = M2.ground.clone();
       tm.vertexColors = true;
       tm.color.set(15527123);
+      // HORIZON_503 (כבבית שני - דיווח מאוצריא, 13.12.2026: ״החיבור בין השמים לארץ נראה תלוש״): מ־1900 אמה ממרכז הקרקע ועד קצה (2600) הקרקע
+      // עוברת בהדרגה לצבע האובך שבאופק, וקצה הקרקע נבלע בשמים
+      tm.onBeforeCompile = (sh) => {
+        sh.uniforms.tmEdgeC = { value: new Vector2(CX, CZ) };
+        sh.vertexShader = "varying vec2 vTmWP;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n vTmWP = (modelMatrix * vec4(transformed, 1.0)).xz;");
+        sh.fragmentShader = "varying vec2 vTmWP;\nuniform vec2 tmEdgeC;\n" + sh.fragmentShader.replace("#include <fog_fragment>", "#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(1900.0, 2560.0, length(vTmWP - tmEdgeC)));\n#endif");
+      };
+      tm.customProgramCacheKey = () => "tmHorizon503";
       const terrain = new Mesh(geo, tm);
       tm_terrainRaycast(terrain, SEG, SEG);
       terrain.receiveShadow = true;
       g.add(terrain);
+      // HORIZON_503: beyond it, out to the eye's far limit, a flat ring at the same height in the haze's colour (set every frame) - the land
+      // seems to go on to a straight horizon, not end in a hanging edge
+      {
+        const rm = new MeshBasicMaterial({ color: 0xffffff, fog: true });
+        const ring = new Mesh(new RingGeometry(2540, 9000, 96, 1).rotateX(-Math.PI / 2), rm);
+        ring.position.set(CX, GROUND_Y - 0.05, CZ); ring.userData.noPick = true; ring.name = "horizonRing"; g.add(ring);
+        if (Array.isArray(ctx.animated)) ctx.animated.push(() => { const S = ctx.scene; if (S && S.fog && !rm.color.equals(S.fog.color)) rm.color.copy(S.fog.color); });
+      }
       // VALLEYS_188: the terrain's cells are 23.6 amot - too coarse for the valleys' banks (the drawn ground would stand amot off the
       // height that the city's wall and the things by it are built on). Every cell where the valleys carve is cut out of the terrain
       // (its vertices stay: 60-palace.js reads them) and drawn again in VAL_SUB x VAL_SUB small cells (about 5.9 amot), in blocks of
