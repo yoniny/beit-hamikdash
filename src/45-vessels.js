@@ -1333,7 +1333,7 @@
     };
     const purpose = mkLayer("mechonaPurpose"), wash = mkLayer("mechonaWash");
     const PURPOSE_TEXT = "הדחת קרבי העולה (דברי הימים ב ד, ו; שקלים ו, ד)";
-    const WASH_TEXT = "קידוש ידים ורגלים (רש״י דברי הימים ב ד, ו; רד״ק ז, לט)";
+    const WASH_TEXT = "קידוש ידים ורגלים (זבחים יט:; רש״י דברי הימים ב ד, ו; רד״ק ז, לט)";   // ZEV19_503 (יוני: ״המקור האמיתי הוא זבחים יט:״ - לקידוש עצמו, ״כיצד מצות קידוש״; שקלים ו, ד נשאר להדחת הקרבים, שם הוא מקורה)
     // west of each stop, low over the floor (the purpose's 8 south of it, that its long text stays inside the route's view): each stands beside its stop, clear
     // of the base, of its two pills and of the slaughter place's own labels; the size of "המכונות והכיורות" so that they read from afar
     ctx.labels.push({ text: PURPOSE_TEXT, x: STOP[0] - 7.5, y: F + 3.4, z: STOP[1] + 8, size: 2.4, layer: "mechonaPurpose" });

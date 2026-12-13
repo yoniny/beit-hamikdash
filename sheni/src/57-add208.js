@@ -5077,6 +5077,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
     // בקרקע המישורית שם, ושוק הבהמות בקצה המזרחי - בחירת מודל. סדר השווקים, צורת החנויות, הסחורה, הדמויות ומספרן - בחירת מודל.
     // השכבה נבנית רק בפעם הראשונה שהיא מוצגת (אין לה מחיר בטעינה), והיא כבויה עד שבוחרים בה.
     {
+      const tmSrgb = (t) => { t.colorSpace = SRGBColorSpace; return t; };   // (canvas textures in sRGB, as the model's own: without it the colours wash out)
       const SK = new Group(); SK.name = "shukYerushalayim"; SK.visible = false; SK.userData.noWarp = true; ctx2.root.add(SK);   // (outside the Mount: the courts' WARP is not theirs - 58-warp.js)
       ctx2.layers = ctx2.layers || {}; ctx2.layers.shukYerushalayim = SK;
       const SKO = SH.shukOpt = { ptm: "butchers", elyon: "wash", built: false, set(k, v) { this[k] = v; apply(); return v; }, spots: {} };
@@ -5118,16 +5119,66 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const JAR = [[0, 0], [0.09, 0], [0.12, 0.05], [0.22, 0.22], [0.25, 0.36], [0.22, 0.5], [0.11, 0.62], [0.08, 0.7], [0.1, 0.74], [0.085, 0.76]].map(([r, y]) => new Vector2(r, y));
         const jar = (bag, m, k, x, y, z) => addTo(bag, m, new LatheGeometry(JAR, 14).scale(k, k, k).translate(x, y, z));
         const wv = document.createElement("canvas"); wv.width = 64; wv.height = 64; { const g2 = wv.getContext("2d"); g2.fillStyle = "#8a6a3e"; g2.fillRect(0, 0, 64, 64); for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) { g2.fillStyle = (r + k) % 2 ? "#a7834e" : "#6e5230"; g2.fillRect(k * 8 + 1, r * 8 + 1, 6, 6); } }
-        const wvT = new CanvasTexture(wv); wvT.wrapS = wvT.wrapT = 1000; wvT.repeat.set(6, 2);
+        const wvT = tmSrgb(new CanvasTexture(wv)); wvT.wrapS = wvT.wrapT = 1000; wvT.repeat.set(6, 2);
         const mBasket = new MeshStandardMaterial({ map: wvT, roughness: 0.95, side: DoubleSide });
         const BASK = [[0.32, 0], [0.4, 0.04], [0.5, 0.3], [0.52, 0.34], [0.49, 0.34], [0.46, 0.06], [0, 0.06]].map(([r, y]) => new Vector2(r, y));
         const basket = (bag, k, x, y, z) => addTo(bag, mBasket, new LatheGeometry(BASK, 18).scale(k, k, k).translate(x, y, z));
         const MEAT = [[0, 0], [0.07, -0.02], [0.1, -0.12], [0.2, -0.35], [0.27, -0.62], [0.25, -0.85], [0.15, -1.02], [0, -1.06]].map(([r, y]) => new Vector2(r, y));
-        const mMeat2 = std(0x9b3a2c, { roughness: 0.6 });
+        const mMeat2 = std(0x9b3a2c, { roughness: 0.6 });   // (replaced below by the textured meat)
         const SACK = [[0, 0], [0.46, 0.02], [0.55, 0.3], [0.52, 0.9], [0.3, 1.2], [0.14, 1.32], [0.2, 1.42], [0.1, 1.48], [0, 1.48]].map(([r, y]) => new Vector2(r, y));
         const sk = document.createElement("canvas"); sk.width = sk.height = 64; { const g2 = sk.getContext("2d"); g2.fillStyle = "#b9a47c"; g2.fillRect(0, 0, 64, 64); g2.strokeStyle = "rgba(90,70,40,0.35)"; for (let k = 0; k < 64; k += 3) { g2.beginPath(); g2.moveTo(k, 0); g2.lineTo(k, 64); g2.stroke(); g2.beginPath(); g2.moveTo(0, k); g2.lineTo(64, k); g2.stroke(); } }
-        const skT = new CanvasTexture(sk); skT.wrapS = skT.wrapT = 1000; skT.repeat.set(4, 3);
+        const skT = tmSrgb(new CanvasTexture(sk)); skT.wrapS = skT.wrapT = 1000; skT.repeat.set(4, 3);
         const mSack = new MeshStandardMaterial({ map: skT, roughness: 1 });
+        // SHUK_MORE_503 (יוני, 13.12.2026 23:10: ״הבשר לא מספיק אמתי, וגם האלמנטים מדי קצת בכל שוק״): a carcass as one is hung - by its two
+        // hind legs on two hooks, the body down, its ribs and fat seen (a texture of ribs on the meat, the fat at the sides); a balance; more
+        // of every kind of goods. Their forms and numbers - model choices
+        const rib = document.createElement("canvas"); rib.width = 64; rib.height = 128; { const g2 = rib.getContext("2d"); g2.fillStyle = "#6a1712"; g2.fillRect(0, 0, 64, 128); for (let k = 0; k < 90; k++) { g2.fillStyle = "rgba(" + (95 + (k % 5) * 14) + "," + (20 + (k % 3) * 8) + ",20,0.55)"; g2.fillRect((k * 29) % 64, (k * 41) % 128, 3 + (k % 4), 2 + (k % 3)); } for (let y = 62; y < 104; y += 7) { g2.fillStyle = "rgba(228,206,180,0.8)"; g2.beginPath(); g2.moveTo(10, y); g2.quadraticCurveTo(32, y - 4, 54, y); g2.lineTo(54, y + 1.6); g2.quadraticCurveTo(32, y - 2.4, 10, y + 1.6); g2.fill(); } g2.fillStyle = "#d8bea0"; g2.fillRect(0, 0, 64, 22); g2.fillRect(0, 114, 64, 14); for (let k = 0; k < 30; k++) { g2.fillStyle = "rgba(230,214,190,0.5)"; g2.fillRect((k * 13) % 64, 22 + (k * 17) % 40, 2, 1); } }
+        const ribT = tmSrgb(new CanvasTexture(rib));
+        const mCarc = new MeshStandardMaterial({ map: ribT, roughness: 0.55 }), mBone = std(0xeee3cc, { roughness: 0.5 }), mIron = std(0x6d6a66, { metalness: 0.8, roughness: 0.35 });
+        // SHUK_MEAT2_503 (יוני: ״לא הצמר ולא הבשר נורמלים״; לפי תיאור חיתוך כבש: נתלה ברגליו האחוריות, הירכיים למעלה, אחריהן המותניים
+        // והצלעות, הכתפיים, ורגלי הקדם והצוואר למטה): גוף פתוח בבטנו - מבחוץ שומן לבן־ורדרד, ומבפנים (דרך הבטן הפתוחה, אל הרחוב) הבשר
+        // האדום והצלעות הלבנות; ירכיים אחוריות עבות עד הווים, רגלי קדם תלויות, צוואר קצר
+        const CARC = [[0.02, 0.02], [0.2, -0.02], [0.3, -0.22], [0.31, -0.5], [0.28, -0.8], [0.27, -1.0], [0.22, -1.2], [0.13, -1.34], [0.06, -1.42], [0.02, -1.44]].map(([r, y]) => new Vector2(r, y));
+        // SHUK_MEAT3_503 (יוני: ״הבשר עדיין נראה פלסטיק״): משטח אחיד וחלק נראה כפלסטיק - עכשיו מרקם: שומן לא אחיד עם כתמי בשר ורודים
+        // וורידים דקים, בשר אדום כהה עם סיבים וכתמי שומן, חספוס (bump) מאותו ציור, ולחות (roughness נמוך יותר במקומות)
+        const meatTex = (base, blot, vein, n, seed) => { const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 256; const g2 = cv2.getContext("2d"); g2.fillStyle = base; g2.fillRect(0, 0, 256, 256); let q = seed; const r = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+          for (let k = 0; k < n; k++) { const x = r() * 256, y = r() * 256, rr = 4 + r() * 22; const gg = g2.createRadialGradient(x, y, 0, x, y, rr); gg.addColorStop(0, blot); gg.addColorStop(1, "rgba(0,0,0,0)"); g2.fillStyle = gg; g2.beginPath(); g2.arc(x, y, rr, 0, Math.PI * 2); g2.fill(); }
+          g2.strokeStyle = vein; g2.lineWidth = 1; for (let k = 0; k < 40; k++) { let x = r() * 256, y = r() * 256; g2.beginPath(); g2.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (r() - 0.5) * 30; y += r() * 18; g2.lineTo(x, y); } g2.stroke(); }
+          const t = tmSrgb(new CanvasTexture(cv2)); t.wrapS = t.wrapT = 1000; return t; };
+        const fatT = meatTex("#e8ceb4", "rgba(196,120,100,0.55)", "rgba(170,80,70,0.35)", 160, 7101), redT = meatTex("#7a1f19", "rgba(150,50,40,0.6)", "rgba(235,215,190,0.45)", 140, 7202);
+        const mFatOut = new MeshStandardMaterial({ map: fatT, bumpMap: fatT, bumpScale: 0.6, roughness: 0.45, side: DoubleSide }), mLeg = new MeshStandardMaterial({ map: fatT, bumpMap: fatT, bumpScale: 0.6, roughness: 0.45 });
+        const mRibIn = new MeshStandardMaterial({ map: ribT, bumpMap: ribT, bumpScale: 0.8, roughness: 0.4, side: DoubleSide });
+        const mRed = new MeshStandardMaterial({ map: redT, bumpMap: redT, bumpScale: 0.7, roughness: 0.38 });   // (both shells two-sided: from the belly the inner one is nearer the eye, from the back the outer)
+        const carcass = (bag, x, yHook, z, k, face) => {   // face: the open belly toward +z (0) or -z (Math.PI)
+          const put = (m, q) => { q.scale(k, k, k); q.rotateY(face || 0); addTo(bag, m, q.translate(x, yHook, z)); };
+          put(mFatOut, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(1, 1, 0.7).translate(0, -0.42, 0));      // the back and sides (fat)
+          put(mRibIn, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(0.96, 0.99, 0.66).translate(0, -0.42, 0)); // the inside: meat and ribs
+          for (const sd of [-1, 1]) {
+            put(mLeg, new CylinderGeometry(0.045, 0.12, 0.46, 10).translate(0, -0.23, 0).rotateZ(sd * 0.22).translate(sd * 0.1, 0, -0.04));   // a hind leg, up to its hook
+            put(mBone, new SphereGeometry(0.045, 8, 6).translate(sd * 0.11, 0.0, -0.04));
+            put(mLeg, new CylinderGeometry(0.07, 0.04, 0.42, 8).translate(0, -0.21, 0).rotateX(-0.5).translate(sd * 0.13, -1.38, 0.06));    // a foreleg, hanging
+          }
+          put(mFatOut, new ConeGeometry(0.09, 0.18, 10).rotateX(Math.PI).translate(0, -1.9, -0.02));   // the neck
+          for (const sd of [-1, 1]) { const c = new CylinderGeometry(0.012, 0.012, 0.3, 4); c.translate(sd * 0.11, 0.15, -0.04); put(mIron, c); }
+        };
+        const balance = (bag, x, y, z) => {
+          cyl(bag, mWoodD, 0.025, 0.04, 0.62, x, y + 0.31, z, 6); box(bag, mBronze, x - 0.34, x + 0.34, y + 0.6, y + 0.63, z - 0.015, z + 0.015);
+          for (const sd of [-1, 1]) { cyl(bag, mIron, 0.004, 0.004, 0.36, x + sd * 0.32, y + 0.43, z, 3); cyl(bag, mBronze, 0.13, 0.11, 0.03, x + sd * 0.32, y + 0.25, z, 12); }
+        };
+        const FLASK = [[0, 0], [0.06, 0], [0.08, 0.05], [0.08, 0.14], [0.03, 0.2], [0.025, 0.28], [0.035, 0.3], [0, 0.3]].map(([r, y]) => new Vector2(r, y));
+        const mGlassG = std(0x6f8f74, { roughness: 0.25, metalness: 0.1 }), mGlassB = std(0x5a6f99, { roughness: 0.25, metalness: 0.1 }), mSilver = std(0xc9ccd0, { metalness: 0.9, roughness: 0.3 });
+        const BOWL = [[0, 0], [0.14, 0], [0.24, 0.05], [0.3, 0.14], [0.28, 0.15], [0.2, 0.07], [0, 0.04]].map(([r, y]) => new Vector2(r, y));
+        const rugC = (c1, c2, c3) => { const cv2 = document.createElement("canvas"); cv2.width = 64; cv2.height = 96; const g2 = cv2.getContext("2d"); g2.fillStyle = c1; g2.fillRect(0, 0, 64, 96); g2.fillStyle = c2; g2.fillRect(6, 6, 52, 84); g2.fillStyle = c1; g2.fillRect(12, 12, 40, 72); g2.fillStyle = c3; for (let y = 20; y < 80; y += 14) { g2.beginPath(); g2.moveTo(32, y); g2.lineTo(44, y + 7); g2.lineTo(32, y + 14); g2.lineTo(20, y + 7); g2.fill(); } for (let y = 0; y < 96; y += 4) { g2.fillStyle = "rgba(255,255,255,0.08)"; g2.fillRect(0, y, 64, 1); } return new MeshStandardMaterial({ map: tmSrgb(new CanvasTexture(cv2)), roughness: 1, side: DoubleSide }); };
+        const mRugs = [rugC("#7a2a22", "#d1a85a", "#1f3a5a"), rugC("#26405e", "#c9b27a", "#8a2a22"), rugC("#5d4a2a", "#a8432e", "#e0d2b0")];
+        const woolTex = (c1, c2) => { const cv2 = document.createElement("canvas"); cv2.width = 32; cv2.height = 128; const g2 = cv2.getContext("2d"); g2.fillStyle = c1; g2.fillRect(0, 0, 32, 128); for (let y = 0; y < 128; y += 3) { g2.fillStyle = c2; g2.fillRect(0, y, 32, 1); } return new MeshStandardMaterial({ map: tmSrgb(new CanvasTexture(cv2)), roughness: 1 }); };
+        const mHank = [woolTex("#efe7d4", "#d6ccb4"), woolTex("#a49d92", "#8a8378"), woolTex("#7a5a40", "#5f4530"), woolTex("#e2d6bc", "#c4b799")];
+        const hankG = (() => {   // two strands twisted round each other along a line (the folded, twisted ring); its loop at the end
+          const L = 0.62, out = [];
+          for (const ph of [0, Math.PI]) { const pts = []; for (let t = 0; t <= 1.0001; t += 1 / 24) { const a = ph + t * Math.PI * 5; pts.push(new Vector3(Math.cos(a) * 0.045, -t * L, Math.sin(a) * 0.045)); } out.push(new TubeGeometry(new CatmullRomCurve3(pts), 40, 0.034, 6, false)); }
+          out.push(new TorusGeometry(0.06, 0.03, 6, 12).translate(0, 0.04, 0));
+          return mergeGeometries(out);
+        })();
+        const hank = (bag, x, y, z, k, hanging) => { const q = hankG.clone(); if (!hanging) q.rotateZ(Math.PI / 2).translate(0.31, 0.04, 0); q.rotateY((k % 3) * 0.2 - 0.2); addTo(bag, mHank[k % 4], q.translate(x, y, z)); };
         const flush = (bag, par, pick) => { for (const [m, qs] of bag) { const o = new Mesh(mergeGeometries(qs), m); o.castShadow = true; o.receiveShadow = true; if (!pick) o.userData.noPick = true; par.add(o); } };
         // ---- the paving: a stone floor that follows the ground (every vertex 0.2 over it), its edge a low kerb
         // (two pieces: the street with its two rows of shops, and the animals' market at its east end - added last: the heights below are
@@ -5136,7 +5187,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d");
           c2.fillStyle = "#a89a7c"; c2.fillRect(0, 0, 256, 256);
           for (let r = 0; r < 8; r++) for (let k = 0; k < 7; k++) { const off = (r % 2) * 21; const v = 168 + ((r * 7 + k * 13) % 5) * 8; c2.fillStyle = `rgb(${v},${v - 12},${v - 38})`; c2.fillRect(k * 43 + off - 21 + 2, r * 32 + 2, 39, 28); }
-          const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = 1000;
+          const tx = tmSrgb(new CanvasTexture(cv)); tx.wrapS = tx.wrapT = 1000;
           const pM = new MeshStandardMaterial({ map: tx, roughness: 0.95 });
           SKO.pave = [];
           const pave = (X0, X1, Z0, Z1) => {
@@ -5187,16 +5238,22 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             // the goods, two ways (the dispute): the butchers' meat on hooks under a beam, and their block - or the wool sellers' bales
             box(Bu, mWoodD, x0 + 1, x1 - 1, fl + 4.0, fl + 4.25, zi(3.2), zi(3.5));
             // SHUK_REAL_503: a quarter hung by its shank - narrow at the hook, full below, a bone's end at the top - not a ball
-            for (let k = 0; k < 4; k++) {
-              const hx = x0 + 2.2 + k * 2.0, kk = 0.85 + (k % 3) * 0.12;
-              cyl(Bu, mBronze, 0.02, 0.02, 0.45, hx, fl + 3.78, zi(3.35), 5);
-              addTo(Bu, k % 2 ? mMeat : mMeat2, new LatheGeometry(MEAT, 12).scale(kk, kk, kk * 0.75).translate(hx, fl + 3.55, zi(3.35)));
-              cyl(Bu, mFat, 0.045, 0.05, 0.16, hx, fl + 3.58, zi(3.35), 8);
-            }
+            for (let k = 0; k < 4; k++) { const hx = x0 + 2.2 + k * 2.0; carcass(Bu, hx, fl + 3.82, zi(3.35), 0.95 + (k % 2) * 0.1, (f > 0 ? 0 : Math.PI) + (k % 2 ? 0.25 : -0.2)); }
+            for (let k = 0; k < 3; k++) { const hx = x0 + 2.8 + k * 2.4; cyl(Bu, mIron, 0.012, 0.012, 0.3, hx, fl + 3.85, zi(4.6), 4); addTo(Bu, mLeg, new LatheGeometry(MEAT, 10).scale(0.55, 0.55, 0.42).translate(hx, fl + 3.7, zi(4.6))); }
+            // the butcher's table: its top, legs, cuts of meat on it, two knives, and a balance
+            box(Bu, mWood, x0 + 4.2, x0 + 7.6, fl + 1.35, fl + 1.5, zi(7.4), zi(6.2)); for (const [a, b] of [[4.35, 7.25], [7.45, 7.25], [4.35, 6.35], [7.45, 6.35]]) box(Bu, mWoodD, x0 + a - 0.08, x0 + a + 0.08, fl, fl + 1.35, zi(b) - 0.08, zi(b) + 0.08);
+            for (let k = 0; k < 5; k++) { const cxk = x0 + 4.5 + k * 0.6, czk = (zi(7.0) + zi(6.6)) / 2; addTo(Bu, mRed, new SphereGeometry(1, 10, 6).scale(0.22, 0.11, 0.16).rotateY(k * 0.7).translate(cxk, fl + 1.56, czk)); addTo(Bu, mLeg, new SphereGeometry(1, 8, 5).scale(0.17, 0.05, 0.035).translate(cxk, fl + 1.57, czk + 0.14)); }
+            for (let k = 0; k < 2; k++) { box(Bu, mIron, x0 + 6.6 + k * 0.4, x0 + 6.62 + k * 0.4, fl + 1.5, fl + 1.52, zi(6.9), zi(6.5)); box(Bu, mWoodD, x0 + 6.58 + k * 0.4, x0 + 6.64 + k * 0.4, fl + 1.5, fl + 1.54, zi(6.5), zi(6.3)); }
+            balance(Bu, x0 + 7.2, fl + 1.5, (zi(7.2) + zi(6.6)) / 2);
             cyl(Bu, mWood, 0.55, 0.6, 1.1, x0 + 2.2, fl + 0.55, zi(6.5), 14);
             // SHUK_REAL_503: the wool in sacks of coarse cloth tied at the neck, fleeces heaped on them
-            for (let k = 0; k < 4; k++) { const bx = x0 + 2.05 + k * 2.1, bz = (zi(7.6) + zi(5.8)) / 2, kk = 1 + (k % 2) * 0.15; addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(kk, kk, kk).translate(bx, fl, bz)); sph(Wo, k % 2 ? mWoolG : mWool, 0.42, 0.16, 0.36, bx + 0.1, fl + 1.42 * kk, bz); }
-            for (let k = 0; k < 3; k++) sph(Wo, mWool, 0.9, 0.5, 0.8, x0 + 2.5 + k * 2.8, fl + 0.4, zi(3.6));
+            // SHUK_WOOL2_503 (יוני: ״איך נראה צמר טווי״): הצמר הטווי בפקעות (hank) - חוט שנכרך בעיגול גדול ונשזר על עצמו כצמה - בגווני
+            // הצמר הטבעיים (לבן, אפור, חום); תלויות על מוט, ערומות על מדפים ובסלים; ושקי צמר גולמי. הכול בחירת מודל
+            box(Wo, mWoodD, x0 + 0.9, x1 - 0.9, fl + 3.9, fl + 3.98, zi(3.4), zi(3.3));
+            for (let k = 0; k < 9; k++) hank(Wo, x0 + 1.3 + k * 0.9, fl + 3.85, zi(3.35), k, true);
+            for (const sy of [1.4, 2.4]) { box(Wo, mWoodD, x0 + 0.8, x1 - 0.8, fl + sy, fl + sy + 0.08, zi(D - 1.2), zi(D - 0.5)); for (let k = 0; k < 12; k++) hank(Wo, x0 + 1.1 + k * 0.7, fl + sy + 0.13, zi(D - 0.85), k + 3, false); }
+            for (let k = 0; k < 3; k++) { const bx = x0 + 2.2 + k * 2.4, bz = zi(6.0); basket(Wo, 1.1, bx, fl, bz); for (let h = 0; h < 4; h++) hank(Wo, bx - 0.2 + (h % 2) * 0.35, fl + 0.36 + Math.floor(h / 2) * 0.12, bz - 0.15 + (h % 2) * 0.1, h + k, false); }
+            for (let k = 0; k < 2; k++) { const bx = x0 + 3.4 + k * 2.4, bz = zi(7.8); addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(0.9, 0.85, 0.9).translate(bx, fl, bz)); }
             return;
           }
           // an open front: a counter, a way in at its side; over it a cloth awning, its colour by the shop
@@ -5205,16 +5262,33 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           box(S, mStoneD, x0 + T, x1 - T - 2.6, base, fl + 1.6, cz0, cz1);   // (1.6: the walker's knee-high ray meets it - he does not step into it)
           const top = fl + 1.6, czm = zf - f * 0.5;
           if (kind === "rok") {
+            for (let k = 0; k < 6; k++) addTo(Gd, k % 2 ? mGlassG : mGlassB, new LatheGeometry(FLASK, 10).translate(x0 + 2.75 + k * 0.28, top, czm + f * 0.25));
+            balance(Gd, x0 + 5.6, top, czm);
+            box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + 4.6, fl + 4.7, zi(D - 1.1), zi(D - 0.5)); for (let k = 0; k < 9; k++) jar(Gd, k % 2 ? mClay : mStoneD, 0.5, x0 + 1.2 + k * 0.95, fl + 4.7, zi(D - 0.8));
+            for (let k = 0; k < 3; k++) { const sx = x0 + 1.4 + k * 1.3, sz = zi(5.6); addTo(Gd, mSack, new LatheGeometry(SACK, 14).scale(0.6, 0.55, 0.6).translate(sx, fl, sz)); addTo(Gd, mSpice[(k + 1) % 4], new ConeGeometry(0.26, 0.2, 12).translate(sx, fl + 0.72, sz)); }
             for (let k = 0; k < 3; k++) jar(Gd, mClay, 0.85 + (k % 2) * 0.2, x0 + 1.4 + k * 0.9, top, czm);
             cyl(Gd, mStoneD, 0.32, 0.26, 0.3, x0 + 4.6, top + 0.15, czm, 14); cyl(Gd, mWoodD, 0.05, 0.06, 0.55, x0 + 4.65, top + 0.45, czm, 6, 0, 0.4);
             for (let k = 0; k < 4; k++) { const bx = x0 + 1.4 + k * 1.6, bz = zf + f * 1.0, by = gAt(bx, bz) + 0.2; basket(Gd, 1.0, bx, by, bz); addTo(Gd, mSpice[k], new ConeGeometry(0.46, 0.38, 14).translate(bx, by + 0.5, bz)); }
-            for (const sy of [2.2, 3.4]) { box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + sy, fl + sy + 0.1, zi(D - 1.1), zi(D - 0.5)); for (let k = 0; k < 7; k++) jar(Gd, k % 3 ? mClay : mStoneD, 0.55, x0 + 1.3 + k * 1.25, fl + sy + 0.1, zi(D - 0.8)); }
+            for (const sy of [2.2, 3.4]) { box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + sy, fl + sy + 0.1, zi(D - 1.1), zi(D - 0.5)); for (let k = 0; k < 9; k++) jar(Gd, k % 3 ? mClay : mStoneD, 0.5, x0 + 1.2 + k * 0.95, fl + sy + 0.1, zi(D - 0.8)); }
           } else if (kind === "tzor") {
             cyl(Gd, mClay, 0.6, 0.7, 1.2, x1 - 1.6, fl + 0.6, zi(D - 1.5), 14); cyl(Gd, mGlow, 0.5, 0.5, 0.06, x1 - 1.6, fl + 1.22, zi(D - 1.5), 14);
             cyl(Gd, mWoodD, 0.32, 0.36, 0.8, cx, fl + 0.4, zi(5), 12); box(Gd, mDark, cx - 0.35, cx + 0.35, fl + 0.8, fl + 1.1, zi(5.18), zi(4.82));
             for (let k = 0; k < 6; k++) { const q = new TorusGeometry(0.1, 0.03, 6, 14).rotateX(Math.PI / 2); addTo(Gd, mGold, q.translate(x0 + 1.2 + k * 0.85, top + 0.04, czm)); }
             for (let k = 0; k < 4; k++) cyl(Gd, mGold, 0.08, 0.1, 0.24, x0 + 1.5 + k * 1.4, top + 0.12, czm + f * 0.2, 10);
-          } else {   // the peddlers: baskets, bolts of cloth, bundles
+            box(Gd, mCloth[1], x0 + 0.9, x1 - 3.4, top, top + 0.015, czm - 0.42, czm + 0.42);   // a dark cloth on the counter, the jewels on it
+            for (let k = 0; k < 10; k++) { const q = new TorusGeometry(0.07 + (k % 3) * 0.03, 0.018, 6, 14).rotateX(Math.PI / 2); addTo(Gd, k % 3 ? mGold : mSilver, q.translate(x0 + 1.1 + k * 0.55, top + 0.03, czm - f * 0.25)); }
+            for (let k = 0; k < 3; k++) addTo(Gd, mGold, new LatheGeometry(FLASK, 10).scale(1.2, 1.1, 1.2).translate(x0 + 4.0 + k * 0.5, top + 0.015, czm + f * 0.28));
+            balance(Gd, x1 - 3.7, top, czm);
+            // the workbench at the back: its tools, the crucible, the bellows by the furnace
+            box(Gd, mWood, x0 + 0.8, x0 + 5.5, fl + 1.2, fl + 1.32, zi(D - 1.4), zi(D - 0.55)); box(Gd, mWoodD, x0 + 0.9, x0 + 1.05, fl, fl + 1.2, zi(D - 1.3), zi(D - 0.65)); box(Gd, mWoodD, x0 + 5.25, x0 + 5.4, fl, fl + 1.2, zi(D - 1.3), zi(D - 0.65));
+            for (let k = 0; k < 6; k++) box(Gd, k % 2 ? mIron : mWoodD, x0 + 1.2 + k * 0.6, x0 + 1.5 + k * 0.6, fl + 1.32, fl + 1.38, zi(D - 1.1), zi(D - 0.9));
+            cyl(Gd, mClay, 0.14, 0.1, 0.2, x1 - 1.6, fl + 1.32, zi(D - 1.5), 10);
+            addTo(Gd, mSack, new BoxGeometry(0.7, 0.25, 0.45).translate(x1 - 2.75, fl + 0.6, zi(D - 1.5))); cyl(Gd, mWoodD, 0.04, 0.06, 0.5, x1 - 2.25, fl + 0.6, zi(D - 1.5), 6, 0, Math.PI / 2);
+          } else {   // the peddlers: baskets, bolts of cloth, bundles; rugs hung on the walls, bowls, rope, more baskets on the floor
+            for (const [sx, k] of [[x0 + T + 0.02, 0], [x1 - T - 0.02, 1]]) addTo(Gd, mRugs[(k + i + j) % 3], new PlaneGeometry(2.6, 3.6).rotateY(Math.PI / 2).translate(sx + (k ? -0.01 : 0.01), fl + 2.6, zi(5.6)));
+            for (let k = 0; k < 4; k++) for (let h = 0; h < 3 - (k % 2); h++) addTo(Gd, k % 2 ? mClay : mStoneD, new LatheGeometry(BOWL, 14).translate(x0 + 3.6 + k * 0.7, top + h * 0.06, czm));
+            for (let k = 0; k < 3; k++) { basket(Gd, 0.9, x0 + 1.4 + k * 1.2, fl, zi(6.2)); basket(Gd, 0.75, x0 + 1.4 + k * 1.2, fl + 0.3, zi(6.2)); }
+            addTo(Gd, mSack, new TorusGeometry(0.3, 0.09, 8, 18).rotateX(Math.PI / 2).translate(x1 - 1.5, fl + 0.09, zi(6.6))); addTo(Gd, mSack, new TorusGeometry(0.26, 0.08, 8, 18).rotateX(Math.PI / 2).translate(x1 - 1.5, fl + 0.25, zi(6.6)));
             for (let k = 0; k < 3; k++) basket(Gd, 0.7, x0 + 1.4 + k * 1.3, top, czm);
             for (let k = 0; k < 4; k++) addTo(Gd, mCloth[(k + i) % 5], new CylinderGeometry(0.22, 0.22, 1.6, 10).rotateZ(Math.PI / 2).translate(cx + 0.2, fl + 2.3 + k * 0.48, zi(D - 0.9)));
             box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + 2.0, fl + 2.06, zi(D - 1.2), zi(D - 0.5));
@@ -5262,6 +5336,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         };
         pen(336, 362, -292, -266, "w"); pen(336, 348, -258, -244, "s"); pen(352, 362, -258, -244, "s");
         box(S, mStone, 340, 348, gAt(344, -283) - 0.6, gAt(344, -283) + 0.8, -284.5, -283);   // a trough
+        { const mHay = std(0xc9a85a, { roughness: 1 }); SKO.hay = [[358.5, -288.5], [359.5, -269.5], [338.6, -255.8]]; for (const [hx, hz] of SKO.hay) sph(Gd, mHay, 1.1, 0.45, 0.8, hx, gAt(hx, hz) + 0.3, hz); }
+        box(S, mStone, 353, 361, gAt(357, -257) - 0.6, gAt(357, -257) + 0.8, -257.6, -256.6); box(S, mWater, 353.2, 360.8, gAt(357, -257) + 0.7, gAt(357, -257) + 0.74, -257.45, -256.75);
         box(S, mWater, 340.2, 347.8, gAt(344, -283) + 0.7, gAt(344, -283) + 0.74, -284.3, -283.2);
         flush(S, SK, true); flush(Gd, SK, false);
         const Bg = new Group(); Bg.name = "shukButchers"; SK.add(Bg); flush(Bu, Bg, false);
@@ -5272,12 +5348,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         try {
           const LK = ctx2.H.lambKit(), rnd = (() => { let q = 5031213; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; })();
           const spots = [];
-          const fill = (x0, x1, z0, z1, n) => { let tries = 0; while (n > 0 && tries++ < 400) { const x = x0 + 2.2 + rnd() * (x1 - x0 - 4.4), z = z0 + 2.2 + rnd() * (z1 - z0 - 4.4); if (spots.some((p) => Math.hypot(p[0] - x, p[1] - z) < 2.2)) continue; spots.push([x, z, rnd() * Math.PI * 2, ["stand", "graze", "lie"][Math.floor(rnd() * 3)]]); n--; } };
+          const fill = (x0, x1, z0, z1, n) => { let tries = 0; while (n > 0 && tries++ < 400) { const x = x0 + 2.2 + rnd() * (x1 - x0 - 4.4), z = z0 + 2.2 + rnd() * (z1 - z0 - 4.4); if (spots.some((p) => Math.hypot(p[0] - x, p[1] - z) < 2.2) || (SKO.hay || []).some((h) => Math.hypot(h[0] - x, h[1] - z) < 2.4) || (x > 339 && x < 349 && z > -286.5 && z < -281)) continue; spots.push([x, z, rnd() * Math.PI * 2, ["stand", "graze", "lie"][Math.floor(rnd() * 3)]]); n--; } };
           fill(336, 362, -292, -266, 16); fill(336, 348, -258, -244, 6);
+          const nS = spots.length; fill(336, 362, -292, -266, 8); fill(336, 348, -258, -244, 3);   // SHUK_MORE_503: goats too (the same build, dark)
           const M4 = new Matrix4(), Q = new Quaternion(), V = new Vector3(), Sc = new Vector3(1.6, 1.6, 1.6), YA = new Vector3(0, 1, 0);
-          for (const ps of ["stand", "graze", "lie"]) {
-            const my = spots.filter((p) => p[3] === ps); if (!my.length) continue;
-            const im = new InstancedMesh(LK.pose(ps), LK.mat, my.length); im.castShadow = true; im.userData.noPick = true; im.name = "shukSheep";
+          const goatM = LK.mat.clone(); goatM.color = new Color(0x4a3a2e);
+          for (const [ps, goat] of [["stand", 0], ["graze", 0], ["lie", 0], ["stand", 1], ["graze", 1], ["lie", 1]]) {
+            const my = spots.filter((p, ii) => p[3] === ps && (ii >= nS) === !!goat); if (!my.length) continue;
+            const im = new InstancedMesh(LK.pose(ps), goat ? goatM : LK.mat, my.length); im.castShadow = true; im.userData.noPick = true; im.name = "shukSheep";
             my.forEach((p, k) => { Q.setFromAxisAngle(YA, p[2]); M4.compose(V.set(p[0], gAt(p[0], p[1]) + 0.2, p[1]), Q, Sc); im.setMatrixAt(k, M4); });
             im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); SK.add(im);
           }
