@@ -5398,10 +5398,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const ownerSign = (text, i, j, north) => {
           const x0 = 164 + j * 42 + i * W, x1 = x0 + W, zf = north ? -239 : -225, f = north ? 1 : -1, zb = zf - f * D;
           const gy = Math.max(gAt(x0, zf), gAt(x1, zf), gAt(x0, zb), gAt(x1, zb)), fl = gy + 0.35, ry = ((i * 7 + j * 3) % 3) * 0.3, cx = (x0 + x1) / 2, zz = zf + f * 0.36;
-          const g = new Group(); g.position.set(cx, fl + HT - 0.62, zz); g.rotation.y = north ? 0 : Math.PI; SK.add(g);
+          const g = new Group(); g.position.set(cx, fl + HT + ry + 0.4 + 0.62, zf + f * 0.25); g.rotation.y = north ? 0 : Math.PI; SK.add(g);   // on the roof's front edge, over the awning (under it the awning hid it from the street)
           const bd = new Mesh(new BoxGeometry(3.6, 0.72, 0.1), mWoodD); g.add(bd);
           const fc = new Mesh(new PlaneGeometry(3.5, 0.66), signMat(text)); fc.position.z = 0.052; g.add(fc);
-          for (const sx of [-1.4, 1.4]) { const cd = new Mesh(new CylinderGeometry(0.018, 0.018, ry + 0.27, 4), mWoodD); cd.position.set(sx, 0.36 + (ry + 0.27) / 2, 0); g.add(cd); }   // two cords up to the roof's edge
+          for (const sx of [-1.4, 1.4]) { const ps = new Mesh(new BoxGeometry(0.12, 0.3, 0.12), mWoodD); ps.position.set(sx, -0.5, -0.06); g.add(ps); }   // two short posts on the roof
           g.traverse((o) => { o.userData.noPick = true; o.castShadow = true; });
         };
         ownerSign("עזיאל בן־חרהיה", 0, 1, true);
