@@ -2142,6 +2142,14 @@
       H2.box(g, 0.12, 0.06, 1.2, M2.cedar, px + MPIT.w / 2 + 0.15, y + 0.28, pz + 0.7);   // the ladle's handle, on the rim
       H2.cyl(g, 0.22, 0.18, 0.18, M2.bronze, px + MPIT.w / 2 + 0.15, y + 0.2, pz - 0.05, 10);
       lbl("בור מים — מדיחין קרבי קדשים", px, y + 4.6, pz, 1.3);
+      // MESIBAH_IN_503: לתפארת ישראל (צורת בית המקדש, 6029:76) - ״ולתוס׳ [יומא] מערה מקורה היה בהלשכה ששם הדיחו הקרביים״: הבור מקורה בלוח
+      // אבן, ופתח צר בצפונו ובו מעלות יורדות (רק בשיטה זו - מתג לשכת המלח, ״חדר״). הלוח, הפתח והמעלות - בחירת מודל
+      {
+        const cv = new Group(); cv.name = "madichinCave"; g.add(cv); ctx2.layers.madichinCave = cv; ctx2.shared.madichinCave = cv;
+        const sl = H2.box(cv, MPIT.w + 0.5, 0.3, MPIT.d - 0.9, M2.stoneSmooth, px, y + 0.25, pz + 0.45); sl.castShadow = sl.receiveShadow = true;   // the cover; the opening at the north end
+        for (let i = 0; i < 4; i++) H2.box(cv, iw, 0.12, 0.3, M2.stoneSmooth, px, y - 0.45 - i * 0.45, pz - id / 2 + 0.2 + i * 0.32);   // steps down in the opening
+        ctx2.labels.push({ text: "״מערה מקורה... ששם הדיחו הקרביים״ (תפארת ישראל, לדעת התוספות)", x: px, y: y + 2.6, z: pz + 0.6, size: 0.8, far: 140, layer: "madichinCave" });
+      }
       // FILL_211: a priest at the pit's north rim washes the rumen - "והכרס מדיחין אותה בבית מדיחין כל צרכה" (Tamid 4:2; the innards
       // were washed on the marble tables between the pillars, by the slaughter place - not here)
       {
@@ -4060,6 +4068,7 @@
           this.mode = m === "tunnel" ? "tunnel" : "room";
           const t = this.mode === "tunnel";
           roomG.visible = !t; tunG.visible = t;
+          if (ctx2.shared.madichinCave) ctx2.shared.madichinCave.visible = !t;   // MESIBAH_IN_503: the covered cave - Tiferet Yisrael's shape only
           if (ctx2.shared.duchanSaltStub) ctx2.shared.duchanSaltStub.visible = t;
           if (ctx2.shared.pisSouth) { ctx2.shared.pisSouth.room.visible = !t; ctx2.shared.pisSouth.tunnel.visible = t; }   // DALK_TYT_440: the beam-ends of the pespasin
           if (ctx2.requestRender) ctx2.requestRender();
@@ -4071,7 +4080,7 @@
     // z 29.4..39.4; roof 29.5 as before; the door to the mesibah in its south wall, near the east end - the pit and the tables are clear of it).
     // Until now both stood on the priests' court's floor (16), opposite the altar and the ramp - the Parvah x 47..61 and the Madichin x 27..41.
     room(79.75, 60, 5.5, 10, 14, LV.KOH, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // MADICHIN_CUT_441: its west wall too (against the Madichin, under the mesibah)   // SOUTH_SMALL_430: x 77..82.5 (until now 67.5..79.5); SOUTH_ROW_N4: the door north, to the priests' court
-    room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: 0, dz: -1, off: -0.45 }], "לשכת המדיחין", 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]] });   // SOUTH_SMALL_430: x 72..77, its door north to the mesibah (until now x 49.5..61.5, the door east)   // ... its door east, to the mesibah
+    room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: 0, dz: -1, off: -0.45 }, { dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין",   /* MESIBAH_IN_503: + a door west, to the court (its north door now into the mesibah) */ 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]] });   // SOUTH_SMALL_430: x 72..77, its door north to the mesibah (until now x 49.5..61.5, the door east)   // ... its door east, to the mesibah
     // the mesibah from לשכת המדיחין up to the roof of בית הפרוה (Middot 5:3 "ומשם מסבה עולה לגג בית הפרוה"). 1.8.0: as the Bartenura - "בנין
     // אבנים מעלות מגלגלות וסובבות לעלות לגג בית הפרוה" - a winding stair of stone in the gap between the two rooms (x 41..47), up to the
     // Parvah's roof (28.2); until 1.7.1 a straight flight along the rooms' face, which crossed the ramp's foot. Its radius - model choice.
@@ -4128,6 +4137,22 @@
         H2.instancify(stairG);   // 1.9.2
       }
       lbl("מסיבה לגג בית הפרוה", SX, YT + 3, SZ - 1, 1.3);
+      // MESIBAH_IN_503 (הערות יוני 12.2026, ב2 3–4, ״לאחד לתוך השיטות הקיימות״): בשתי שיטות מתג לשכת המלח המסיבה בתוך לשכת המדיחין -
+      // תפארת ישראל (צורת בית המקדש, 6029:76): ״אמנם בהלשכה עצמה היה כעין גשר לעלות בו לבית הטבילה שבגג פרווה״; צורת בית שני (6030:29):
+      // ״לשכת בית המדיחין... ובו היה מסיבה לעלות לגג בית הפרוה״; ובועז (מידות ה, ג): ״פתחו המסיבה לבית טבילתו בחדר לפנים מחדר, דהיינו
+      // ללשכת המדיחין״ - משום צניעות. לכן המסיבה סגורה בכתלים, מן הרצפה עד הגג (7.4 על 6), ואין לה פתח אל העזרה - רק פתח המדיחין שבצפונה
+      // (ופתח הפרוה, ״לשכת בית המדיחין פתוח... ולשכת בית הפרוה״); וללשכת המדיחין פתח אל העזרה במערבה (״שפתוחה לקודש היתה״, בועז).
+      // עובי הכתלים וגובהם - בחירת מודל. הכותל הצפוני מוסר עם ״פתח את חזית הלשכות״
+      {
+        const EX0 = 73.5, EX1 = 81.0, EZ0 = 48.9, EZ1 = 55.0, ET = 0.5, EH = YT + 1.4 - Y0;
+        const encM = M2.stone;
+        const n = H2.box(g, EX1 - EX0, EH, ET, encM, (EX0 + EX1) / 2, Y0, EZ0 + ET / 2);
+        const w = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX0 + ET / 2, Y0, (EZ0 + EZ1) / 2);
+        const e = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX1 - ET / 2, Y0, (EZ0 + EZ1) / 2);
+        for (const m of [n, w, e]) { m.castShadow = m.receiveShadow = true; }
+        SOUTH_FRONT.push(n);
+        lbl("המסיבה — בתוך לשכת המדיחין, ״חדר לפנים מחדר״ (בועז; תפארת ישראל; צורת בית שני)", (EX0 + EX1) / 2, YT + 5, EZ0 - 0.5, 1.0);
+      }
     }
     // 1.5.0 (the user's decision ה-3): לשכת בית אבטינס - the high priest's second chamber, in the south, over the Water Gate (Yoma 19a: "שתי
     // לשכות היו לו לכהן גדול... אחת בצפון ואחת בדרום"; "ובצד לשכתו" - the first immersion of Yom Kippur was on the Water Gate beside it,
