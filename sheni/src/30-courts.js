@@ -1317,6 +1317,14 @@
         // measures; his place, face and dress - model choices. (The fifteen appointees' layer keeps his plate and disc, without a second figure.)
         try { tm_people(ctx2).crowd(g, [[OILX, cz, -Math.PI / 2]], { y: 6, s: 1.5, pose: "stand", kind: "worker", robe: 0x56606e, tone: () => 2, exact: true, name: "achiyaShemanim" }); } catch (_) {}
         lbl("אחיה — הממונה על הנסכים", OILX, 11.4, cz, 1.2);
+        // ACHIYA_COUNTER_503 (הערות יוני 12.2026, ב2 6: ״את אחיה בלשכת השמנים — תוסיף לו דלפק מאבן ועליו שמנים וכלי המדידה״): לפניו דלפק אבן,
+        // ועליו שני כדי שמן וחמש מדות קטנות של לח בגדלים יורדים. הדלפק, מקומו ומידותיו — בחירת מודל
+        { const DX = OILX - 1.35, stoneM = M2.stoneSmooth || M2.stone;
+          H2.box(g, 0.9, 1.05, 2.2, stoneM, DX, 6, cz);
+          H2.box(g, 1.0, 0.08, 2.3, stoneM, DX, 7.05, cz);
+          for (const [dz, h] of [[-0.75, 0.55], [-0.4, 0.5]]) { H2.cyl(g, 0.14, 0.18, h, M2.bronze, DX, 7.13, cz + dz, 14); H2.cyl(g, 0.06, 0.12, 0.12, M2.bronze, DX, 7.13 + h, cz + dz, 12); }
+          [0.13, 0.11, 0.09, 0.075, 0.06].forEach((r, i) => H2.cyl(g, r, r * 0.9, r * 1.4, M2.bronze, DX, 7.13, cz + 0.05 + i * 0.22, 14));
+          lbl("הדלפק של אחיה — שמן ומדות", DX, 8.4, cz - 0.9, 0.8); }
       }
       eznLbl[c.name] = ctx2.labels.slice(l0);
     }
@@ -4425,9 +4433,10 @@
         const sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
         const gaben = (v) => {
           let y = v[1], z = v[2];
-          z -= 0.085 * Math.exp(-0.5 * Math.pow((y - 1.6) / 0.09, 2)) * Math.exp(-0.5 * Math.pow(v[0] / 0.12, 2)) * sst(-0.02, -0.12, z);   // the hump
-          [y, z] = bend(y, z, 1.84, 1.93, -0.3);    // the neck back
-          [y, z] = bend(y, z, 1.28, 1.8, 0.62);     // the back bent
+          // GABEN_503 (הערות יוני 12.2026, ב2 6: ״את הגבן... תעשה כפוף ממש״): הגב כפוף הרבה יותר (מ־0.62 ל־1.05) והחטוטרת גדולה ורחבה (עד כאן 0.085)
+          z -= 0.17 * Math.exp(-0.5 * Math.pow((y - 1.6) / 0.11, 2)) * Math.exp(-0.5 * Math.pow(v[0] / 0.15, 2)) * sst(-0.02, -0.12, z);   // the hump
+          [y, z] = bend(y, z, 1.84, 1.93, -0.55);   // the neck back (the face still forward)
+          [y, z] = bend(y, z, 1.22, 1.8, 1.05);     // the back bent
           v[1] = y; v[2] = z;
         };
         const nB = PW.crowd(O, [[B[0], B[1], yb]], { y: 6, s: 1.4, pose: "stand", kind: "levi", robe: 0x4a4f5a, tone: () => 1, shadow: true, name: "woodworm-standing", exact: true, mum: { key: "gaben", warp: gaben } });
