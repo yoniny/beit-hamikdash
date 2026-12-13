@@ -1337,7 +1337,7 @@
           apply(N) {
             LG.visible = N.lanterns > 0.5;
             // CHEL_FLOOR_503: the lanterns and the guards' stones of "y 0" - on the floor under them, found once, when they are first shown
-            if (LG.visible && !this.__floored) { this.__floored = true; const fy = (x, z) => { const y = fnc(SH.floorYH) ? SH.floorYH(x, 20, z) : fnc(SH.floorY) ? SH.floorY(x, 20, z) : NaN; return isFinite(y) && y < 19 ? y : null; };
+            if (LG.visible && !this.__floored) { this.__floored = true; const fy = (x, z) => (typeof SH.__chelY === "function" ? SH.__chelY(x, z) : null);
               lanterns.forEach((L) => { const p = L.g.position; if (p.y === 0) { const y = fy(p.x, p.z); if (y != null) p.y = y; } });
               for (const st of stones.children) { const y = fy(st.position.x, st.position.z); if (y != null) st.position.y = y; } }
             const pair = LG.visible ? LPAIR[N.lantA | 0] : null;
@@ -1747,6 +1747,7 @@
     };
     const floorCache = new Map();
     const floorAt = (x, z, h) => {
+      if (h != null && h >= 900) return h - 1000;   // CHEL_FLOOR_503: an exact height (ON_CHEL - the walk's floors' list has no chel)
       const hint = h != null ? h : hintY(x, z);
       const key = Math.round(x * 4) + "," + Math.round(z * 4) + "," + (hint == null ? "n" : Math.round(hint * 2));
       let y = floorCache.get(key);
@@ -2114,8 +2115,18 @@
     // (z -74.25, x -96.75) and the soreg (z -80, x -100). The places of the posts, the lanterns and the ways - model choices.
     // CHEL_FLOOR_503 (הסריקה 12.2026, ב2 2–3; הודעת החנות על בן בבי): ״y 0״ היה גובה החיל לפני שנבנו שתים עשרה מעלותיו (CHEL_RING_420) -
     // השומרים ישבו ועמדו שלוש אמות ויותר בתוך האבן, ובן בבי הלך בתוכה. עכשיו כל אחד על פני הרצפה שתחתיו, הנמצאת מלמעלה
-    const CHY = (x, z) => { const y = fnc(SH.floorYH) ? SH.floorYH(x, 20, z) : fnc(SH.floorY) ? SH.floorY(x, 20, z) : NaN; return isFinite(y) && y < 19 ? y : 3.1; };
-    const ON_CHEL = (pts) => pts.map((p) => [p[0], p[1], CHY(p[0], p[1])]);
+    // (the floors' list of the walk (SH.floorY) does not hold the chel's surface - it answered 0 there; the eye's own ray down, on what is seen)
+    const chRay = new Raycaster(), chO = new Vector3(), chD = new Vector3(0, -1, 0);
+    const CHY = (x, z) => {
+      try {
+        chRay.set(chO.set(x, 20, z), chD); chRay.near = 0; chRay.far = 30; chRay.camera = ctx2.camera;
+        const hs = chRay.intersectObjects(ctx2.root.children, true);
+        for (const h of hs) { let o = h.object, ok = o.visible && !o.isSprite && !o.isLine && !o.isPoints; for (let q = o; ok && q; q = q.parent) if (q.visible === false || (W && q === W.group)) ok = false; if (ok && h.point.y < 19) return h.point.y; }
+      } catch (_) {}
+      const y = fnc(SH.floorYH) ? SH.floorYH(x, 20, z) : NaN; return isFinite(y) ? y : 3.1;
+    };
+    SH.__chelY = CHY;
+    const ON_CHEL = (pts) => pts.map((p) => [p[0], p[1], 1000 + CHY(p[0], p[1])]);
     const NWP = { gk: [-41.6, -75.9], gn: [-71.6, -75.8], gc: [-97.9, -76.0], gp: [-97.7, -6.0], cloak: [-70.4, -76.2] }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
     const faceTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
     const upAt = (p, yaw) => [p[0] + 0.62 * Math.sin(yaw), p[1] + 0.62 * Math.cos(yaw)];   // NIGHT_SIT_305: where he stands up (SIT.step before the stone)
