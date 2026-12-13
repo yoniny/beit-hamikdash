@@ -238,7 +238,7 @@
         // the bird in his left hand (its legs and wings between his fingers), its neck stretched forward; his right hand at its nape
         const hold = t < T.haza0 ? 0 : t < T.mitz0 ? win(t, T.haza0, T.haza0 + 0.6) : 1, press = win(t, T.mitz0, T.mitz0 + 0.8);
         const bx = lerp(lerp(kx + 0.6, wx - 0.4, hold), wx - 0.2, press), by = F + lerp(lerp(2.45, 2.75, hold), 2.35, press), bzz = bz + A.D;
-        reach(K2, LH, _q.set(bx - 0.1 * BIRD_S, by - 0.05 * BIRD_S, bzz + 0.12 * BIRD_S), "grip");
+        reach(K2, LH, _q.set(bx - 0.08 * BIRD_S, by - 0.13 * BIRD_S, bzz + 0.1 * BIRD_S), "grip");   // HANDS_OUT_503: מתחת לגופו
         const b = d.bird; b.g.visible = true; b.g.position.set(bx, by, bzz); b.g.rotation.set(0, Math.PI / 2, 0);
         // BIRD_SEEN_501: במליקה היד הימנית מעל העורף, והאצבע יורדת אליו מלמעלה (״ויורד בצפרנו״) - פרק היד מעליו ומעט אליו
         if (D.nail) D.nail.visible = t >= T.melika0 - 0.3 && t < T.melika1 + 0.2;   // NAIL_501
@@ -246,9 +246,9 @@
         // toward the bird's head), the wrist above the nape by the hand's length, so that the fingertip is on it. (Until now the hand was
         // not turned: the finger went on along the forearm, up into the air)
         if (t >= T.melika0 - 0.3 && t < T.melika1 + 0.2) {
-          b.g.updateMatrixWorld(true); const nape = b.cut.localToWorld(_s.set(0, 0.012, 0));   // (the cut's place on the nape - the fingertip on it)
+          b.g.updateMatrixWorld(true); const nape = b.cut.localToWorld(_s.set(0, 0.04, 0));   // HANDS_OUT_503   // (the cut's place on the nape - the fingertip on it)
           const yw = K2.st.yaw, cy = Math.cos(yw), sy = Math.sin(yw), Fl = _r.set(0, -0.96, 0.28).normalize();
-          const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (D.HL || 0.3) * 0.94;
+          const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (D.HL || 0.3) * 1.04;
           reach(K2, RH, _q.copy(nape).addScaledVector(Fw, -L), "point", handQl(RH, Fl, new Vector3(0, 0.25, -1)));
         }
         // "ויורד בצפרנו עד שיחתך הסימנין... ואינו מבדיל" - the head bent back from the nape, still on
@@ -489,7 +489,7 @@
     const holdBody = (K, P, yaw, pitch) => {
       const b = DO.b; b.body.visible = true; b.body.position.copy(P); b.body.rotation.set(pitch || 0, yaw, 0, "YXZ");
       b.body.updateMatrixWorld(true);
-      reach(K, LH, b.body.localToWorld(_o4.set(-0.04, -0.07, -0.08)), "grip");
+      reach(K, LH, b.body.localToWorld(_o4.set(-0.03, -0.13, -0.07)), "grip");   // HANDS_OUT_503 (הערות יוני 12.2026, ב2 54; הסריקה 35, 40: כף היד בתוך גוף העוף): מתחתיו, לא בתוכו
     };
     // the head on the neck (before it is cut off): from the body's frame, bent back by `bend`
     const headOnBody = (bend) => {
@@ -562,9 +562,9 @@
       // ---- his right hand
       if (t >= T.mel0 - 0.3 && t < T.sep + 0.05) {
         // the melikah: the nail down at the nape (NAIL_501), from above the neck
-        b.head.updateMatrixWorld(true); const nape = b.head.localToWorld(_o3.set(0, 0.02, -0.02));
+        b.head.updateMatrixWorld(true); const nape = b.head.localToWorld(_o3.set(0, 0.045, -0.02));   // HANDS_OUT_503: הציפורן על העורף, לא בתוך הצוואר
         const yw = S.yaw, cy = Math.cos(yw), sy = Math.sin(yw), Fl = _r.set(0, -0.96, 0.28).normalize();
-        const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (d.HL || 0.3) * 0.94;
+        const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (d.HL || 0.3) * 1.04;
         reach(K, RH, _q.copy(nape).addScaledVector(Fw, -L), "point", handQl(RH, Fl, new Vector3(0, 0.25, -1)));
         if (d.nail) d.nail.visible = true;
       } else {
@@ -588,7 +588,7 @@
           // the crop with the skin and the feathers over it, and the entrails that come with it. 12: by hand (the Rambam: ״בידו״), or the
           // knife round it first (the Bartenura: ״קודר בו כמין ארבה״) - two turns round the crop, then out by hand
           b.body.updateMatrixWorld(true);
-          const at0 = b.body.localToWorld(_o3.set(0, -0.06, 0.1)).clone(), knf = OF.crop === "knife", cut1 = T.cr0 + (knf ? 1.8 : 0.8), pull = win(t, cut1, T.cr1 - 0.4);
+          const at0 = b.body.localToWorld(_o3.set(0, -0.07, 0.165)).clone(),   /* HANDS_OUT_503: על הזפק שבחזהו, מבחוץ (עד כאן בתוך הגוף) */ knf = OF.crop === "knife", cut1 = T.cr0 + (knf ? 1.8 : 0.8), pull = win(t, cut1, T.cr1 - 0.4);
           let hp = at0.clone();
           if (knf && t < cut1) { const a = (t - T.cr0) / 1.8 * Math.PI * 4; b.body.localToWorld(hp.set(0.045 * Math.cos(a), -0.075, 0.1 + 0.045 * Math.sin(a))); }
           else if (t >= cut1) { hp.add(_o4.set(0, -0.12 * pull, 0)); hp.addScaledVector(_o1.copy(fw(1, 0, 0, _o1)).sub(FKO.toW(K, _o4.set(0, 0, 0), new Vector3())).normalize(), -0.25 * pull); if (b.crop.parent !== GO) GO.attach(b.crop); b.crop.position.copy(hp); b.crop.scale.setScalar(BIRD_S); }
