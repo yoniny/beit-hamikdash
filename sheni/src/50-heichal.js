@@ -1176,23 +1176,38 @@
     // מחליקות לאט (שלוש שניות) מגובהן לשיטה הקודמת אל גובהן החדש, וקווים אדומים סביב הבית מסמנים את רצפות הקומות לשיטה הקודמת - בזמן התנועה ועוד
     // ארבע שניות אחריה (כמו המזבח, ALTAR_SLIDE_503)
     const hsLv = () => { const CR = ctx2.shared.cellsReading; if (CR && CR.mode === "rambam") { const R = HT_RM[shemayaOn() ? "yr" : HTS.rmode] || HT_RM.tyt; return R.o; } return HT_ST[shemayaOn() ? "yr" : HTS.mode] || HT_ST.tyt; };
-    const hsG = new Group(); hsG.visible = false; cellsG.add(hsG);
-    // HS_BANDS_503 (יוני, 13.12.2026, על הקווים: ״מה הקווים מראים?״): עד עכשיו - קווים דקים סביב הבית, שנראו מבעד לכל דבר (depthTest
-    // false), ובמבט החתוך חצו את התמונה באלכסון בלי פשר. עכשיו - פס אדום על פני הכתלים שבחוץ (צפון, דרום ומערב), נראה רק היכן שהכותל
-    // נראה, ותווית לכל פס: איזו רצפה הוא מסמן. ארבעת הגבהים (HT_ST): רצפות שלוש הקומות וראש הגג
-    { const bm = new MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.9 });
-      for (let i = 0; i < 4; i++) { const b = new Group(); hsG.add(b);
-        for (const [w, d, x, z] of [[84.4, 0.16, -40.5, -35.32], [84.4, 0.16, -40.5, 35.32], [0.16, 70.8, -82.62, 0]]) { const m = new Mesh(new BoxGeometry(w, 0.32, d), bm); m.position.set(x, 0, z); m.userData.noPick = true; b.add(m); } } }
-    const HS_NM = ["רצפת הקומה התחתונה", "רצפת הקומה האמצעית", "רצפת הקומה העליונה", "ראש גג התאים"];
-    for (let i = 0; i < 4; i++) ctx2.labels.push({ text: "פס אדום — " + HS_NM[i] + " לשיטה הקודמת", x: -12, y: 0, z: -36.6, size: 0.95, box: true, rim: "#ff2a1a", layer: "cellsHeightGhost" });
-    const hsLs = ctx2.labels.slice(-4);
+    // HS_GHOST_503 (יוני, 13.12.2026, על הקווים: ״מה הקווים מראים?״): עד עכשיו - קווים דקים סביב הבית, שנראו מבעד לכל דבר ובמבט החתוך
+    // חצו את התמונה באלכסון בלי פשר. עכשיו - רצפות התאים עצמן, בגובהן לשיטה הקודמת: העתק אדום שקוף של כל רצפה (כל לוח אופקי דק בתאים
+    // שבגובה רצפה של השיטה החדשה), מוזז אל גובה אותה רצפה בשיטה הקודמת, ותווית אחת. כך נראה בתוך התאים עצמם היכן היתה כל רצפה
+    const hsG = new Group(); hsG.visible = false; hsG.name = "cellsHeightGhost"; ctx2.scene.add(hsG);
+    const hsM = new MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.16, depthWrite: false, side: DoubleSide }), hsE = new LineBasicMaterial({ color: 0xff2a1a });
+    ctx2.labels.push({ text: "אדום — רצפות התאים לשיטה הקודמת", x: -40, y: 0, z: -24, size: 1.1, box: true, rim: "#ff2a1a", layer: "cellsHeightGhost" });
+    const hsL = ctx2.labels[ctx2.labels.length - 1];
+    const hsBuild = (grp, lv0, lv1) => {
+      for (const c of hsG.children.slice()) { hsG.remove(c); }
+      grp.updateMatrixWorld(true);
+      const bb = new Box3(); let top = null;
+      grp.traverse((o) => {
+        if (!o.isMesh || o.isInstancedMesh || !o.geometry) return;
+        let v = true; for (let q = o; q && q !== grp; q = q.parent) if (!q.visible) { v = false; break; } if (!v) return;
+        try { bb.setFromObject(o); } catch (_) { return; }
+        if (bb.isEmpty() || bb.max.y - bb.min.y > 1.3 || (bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) < 4) return;   // a thin, wide slab
+        const k = lv1.findIndex((h) => Math.abs(bb.max.y - h) < 0.7);
+        if (k < 0 || k > 2) return;   // the three floors (not the roof)
+        const m = new Mesh(o.geometry, hsM); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.matrix.elements[13] += lv0[k] - lv1[k]; m.renderOrder = 8; m.userData.noPick = true;
+        hsG.add(m);
+        const e = new LineSegments(new EdgesGeometry(o.geometry), hsE); e.matrixAutoUpdate = false; e.matrix.copy(m.matrix); e.userData.noPick = true; hsG.add(e);
+        if (!top || bb.max.y + lv0[k] - lv1[k] > top.y) top = { x: (bb.min.x + bb.max.x) / 2, y: bb.max.y + lv0[k] - lv1[k], z: (bb.min.z + bb.max.z) / 2 };
+      });
+      return top;
+    };
     ctx2.layers.cellsHeightGhost = hsG;
     const HS = { t0: -1, g: null, dy: 0, off: 0 };
     const hsStart = (lv0) => {
       const lv1 = hsLv(), ck = ckNow(ctx2.shared.cellsReading), P = cellParts[ck];
       if (!P || Math.abs(lv1[0] - lv0[0]) < 1e-3) return;
-      hsG.children.forEach((ln, i) => { ln.position.y = lv0[i]; });
-      hsLs.forEach((L, i) => { L.y = lv0[i] + 0.9; }); try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) { const L = sp.userData && sp.userData.label; if (L && hsLs.includes(L)) sp.position.y = L.y; } } catch (_) {}
+      if (HS.g) HS.g.position.y = 0; P.grp.position.y = 0;
+      { const tp = hsBuild(P.grp, lv0, lv1); if (tp) { hsL.x = tp.x; hsL.y = tp.y + 1.2; hsL.z = tp.z; try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === hsL) sp.position.set(hsL.x, hsL.y, hsL.z); } catch (_) {} } }
       hsG.visible = true; clearTimeout(HS.off);
       if (HS.g && HS.g !== P.grp) HS.g.position.y = 0;
       HS.g = P.grp; HS.dy = lv0[0] - lv1[0]; HS.t0 = performance.now(); P.grp.position.y = HS.dy;

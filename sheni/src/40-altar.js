@@ -1341,19 +1341,20 @@
           const cx = ACX + sx * (HT + IN) / 2, cz = ACZ + sz * (HT + IN) / 2;
           const a = new Mesh(new BoxGeometry(HT - IN, 0.05, LEN), rm); a.position.set(cx, Y, ACZ + sz * (HT - LEN / 2)); a.renderOrder = 9; rvG.add(a);   // along x's edge
           const b = new Mesh(new BoxGeometry(LEN, 0.05, HT - IN), rm); b.position.set(ACX + sx * (HT - LEN / 2), Y, cz); b.renderOrder = 9; rvG.add(b);
-          const sh = new Mesh(new CylinderGeometry(0.12, 0.12, 2.2, 8), rm); sh.position.set(ACX + sx * HT, Y + 2.8, ACZ + sz * HT); sh.renderOrder = 9; rvG.add(sh);
-          const tip = new Mesh(new ConeGeometry(0.35, 0.8, 12), rm); tip.rotation.x = Math.PI; tip.position.set(ACX + sx * HT, Y + 1.3, ACZ + sz * HT); tip.renderOrder = 9; rvG.add(tip);
+          const sh = new Mesh(new CylinderGeometry(0.12, 0.12, 2.2, 8), rm); sh.position.set(ACX + sx * HT, Y + 3.9, ACZ + sz * HT); sh.renderOrder = 9; rvG.add(sh);
+          const tip = new Mesh(new ConeGeometry(0.35, 0.8, 12), rm); tip.rotation.x = Math.PI; tip.position.set(ACX + sx * HT, Y + 2.4, ACZ + sz * HT);   /* RAAVAD_GHOST_503: גבוה יותר, שלא יסתיר את הקרן ואת מקומה */ tip.renderOrder = 9; rvG.add(tip);
         }
         // RAAVAD_GHOST_503 (יוני, 13.12.2026, על המבט: ״לא ברור מה התקטן״): קו־רפאים של הקרן במקומה לשאר השיטות - אמה על אמה, צמודה
         // לשפת המזבח - ותווית; כך נראה ממה זזה הקרן ולאן (הרצועה האדומה היא שני הטפחים שביניהם)
-        const gm = new LineBasicMaterial({ color: 0xff2a1a, depthTest: false, transparent: true, opacity: 0.95 });
+        const gm = new LineBasicMaterial({ color: 0xff2a1a, depthTest: false, transparent: true, opacity: 0.95 }), gf = new MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.28, depthWrite: false });
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
           const gh = new LineSegments(new EdgesGeometry(new BoxGeometry(1, 1, 1)), gm);
           gh.position.set(ACX + sx * (HT - 0.5), TOP + 0.5, ACZ + sz * (HT - 0.5)); gh.renderOrder = 10; rvG.add(gh);
+          const gb = new Mesh(new BoxGeometry(1, 1, 1), gf); gb.position.copy(gh.position); gb.renderOrder = 10; rvG.add(gb);
         }
       }
       ctx2.layers.altarRaavadHorns = rvG;
-      ctx2.labels.push({ text: "קו אדום — מקום הקרן לשאר השיטות, על שפת המזבח", x: ACX + 13.2, y: TOP + 2.4, z: ACZ - 15.6, size: 1.0, box: true, rim: "#ff2a1a", layer: "altarRaavadHorns", moveWithAltar: true });   // RAAVAD_GHOST_503
+      ctx2.labels.push({ text: "קו אדום — מקום הקרן לשאר השיטות, על שפת המזבח", x: ACX + 16.6, y: TOP + 0.6, z: ACZ - 16.6, size: 0.9, box: true, rim: "#ff2a1a", layer: "altarRaavadHorns", moveWithAltar: true });   // RAAVAD_GHOST_503
       ctx2.labels.push({ text: "הקרן — שני טפחים פנימה משפת המזבח (ראב״ד)", x: ACX + 14.2, y: TOP + 5.2, z: ACZ - 14.2, size: 1.3, box: true, rim: "#ff2a1a", layer: "altarRaavadHorns", moveWithAltar: true, far: 120 });
       ctx2.shared.altarMeasures = { mode: "mishnah", set(k) {
         this.mode = k in READ ? k : "mishnah";
