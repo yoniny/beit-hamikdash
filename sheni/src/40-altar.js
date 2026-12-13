@@ -1217,7 +1217,7 @@
           const bar = (bw, bd, x, z) => { const b = new Mesh(new BoxGeometry(bw, 0.06, bd), lm); b.position.set(x, y, z); b.userData.noPick = true; grp.add(b); };
           bar(w + 2 * th, th, cx, cz - o); bar(w + 2 * th, th, cx, cz + o);
           bar(th, w, cx - o, cz); bar(th, w, cx + o, cz);
-          const rec = { text: amot(w) + " (" + STEP[i] + ")", x: cx + half + 4, y: y + 1.5 + i * 1.6, z: cz - half - 4, size: 2.6, box: true, rim: RIM[i], onTop: true,
+          const rec = { text: amot(w) + " (" + STEP[i] + ")", x: cx + half + 4, y: y + 1.5 + i * 1.6, z: cz - half - 4, size: 2.6, box: true, rim: RIM[i], onTop: true, far: 100,   // FAR_503 (הערות יוני 12.2026, ב2 37: נראו מעל לכל, גם במבט הלול שאחורי בית הכפורת)
             layers: ["altarM_" + key, "altar28", "altarMside"], moveWithAltar: true };
           ctx2.labels.push(rec);
           MEAS[key].push(rec);
