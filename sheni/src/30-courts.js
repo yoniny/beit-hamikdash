@@ -2812,7 +2812,7 @@
       // the south-west chamber, "לשכת טלאי קרבן", ten lambs of every size, some lying - "אין פוחתין מששה טלאים המבקרין בלשכת הטלאים...
       // ומוסיפין עד לעולם" (Arachin 2:5; 84, line 11). The lamb is the demonstration's (55-tamid.js: the body 0.6 x 0.58 x 1.1, at 0.72),
       // made of a few shared pieces; a lamb is "בן שנתו", so the sizes go from a young one to a yearling (0.72 .. 1.18). In the north-east
-      // chamber, "בה גנזו בני חשמונאי את אבני המזבח ששקצום מלכי יון" (Middot 1:6): a heap of whole stones, unhewn ("אבנים שלמות", Middot
+      // chamber, "בה גנזו בני חשמונאי את אבני המזבח ששקצום מלכי יון" (Middot 1:6): a heap of broken stones (BROKEN_STONES_503), unhewn ("אבנים שלמות", Middot
       // 3:4), in each gates' reading at that chamber's own place. Their number, places, poses and sizes - model choices.
       {
         const SW = chC(-1, 1);   // the lambs' chamber (MOKED_WIDE_211: its middle (-28.25, -61.75); its doorway in the north wall, at x -25)
@@ -2886,9 +2886,35 @@
           const layer = i < 14 ? 0 : i < 22 ? 1 : 2, a = rnd() * Math.PI * 2, rr = layer === 0 ? 0.6 + rnd() * 2.3 : layer === 1 ? rnd() * 1.6 : rnd() * 0.6;
           heap.push([Math.cos(a) * rr, 0.42 + layer * 0.62, Math.sin(a) * rr, 0.45 + rnd() * 0.3, 0.32 + rnd() * 0.18, 0.4 + rnd() * 0.3, rnd() * 3, rnd() * 3]);
         }
+        // BROKEN_STONES_503 (הערות יוני 12.2026, ב2 14: ״לשכת אבני המזבח — שיציג אבנים שבורות ולא מסותתות״): במקום הגוף בעל עשרים הפאות
+        // החלקות (שנראה כאבן מסותתת) — שבע צורות של שברי אבן: כל קודקוד מוזז באקראי, וצד אחד חתוך חלק, כפני שבר; וביניהן רסיסים קטנים
+        const shards = [];
+        for (let k = 0; k < 7; k++) {
+          const gq = new IcosahedronGeometry(1, 1), pa = gq.attributes.position, v = new Vector3(), keyOf = (x) => Math.round(x * 1000);
+          const off = new Map(), cut = -0.25 - rnd() * 0.35, ax = new Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize();
+          for (let i = 0; i < pa.count; i++) {
+            v.fromBufferAttribute(pa, i);
+            const kk = keyOf(v.x) + "," + keyOf(v.y) + "," + keyOf(v.z);
+            if (!off.has(kk)) off.set(kk, 0.72 + rnd() * 0.5);
+            v.multiplyScalar(off.get(kk));
+            const d = v.dot(ax);
+            if (d < cut) v.addScaledVector(ax, cut - d);   // the broken face: flat
+            pa.setXYZ(i, v.x, v.y, v.z);
+          }
+          gq.computeVertexNormals();
+          shards.push(gq);
+        }
+        stoneMat.roughness = 1; stoneMat.flatShading = true; stoneMat.needsUpdate = true;
         for (const [par, dx] of [[mokedDef, 0], [mokedRosh, -6.5]]) {
+          for (let i = 0; i < 18; i++) {   // chips among the stones
+            const c = new Mesh(shards[i % 7], stoneMat), a2 = rnd() * 6.283, r2 = 0.8 + rnd() * 2.6;
+            c.position.set(NEc[0] + dx + 0.3 + Math.cos(a2) * r2, FL + 0.08, NEc[1] - 0.3 + Math.sin(a2) * r2);
+            c.scale.setScalar(0.1 + rnd() * 0.12); c.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+            par.add(c);
+          }
+          let hi = 0;
           for (const h of heap) {
-            const m = new Mesh(rock, stoneMat);
+            const m = new Mesh(shards[hi++ % 7], stoneMat);
             m.position.set(NEc[0] + dx + 0.3 + h[0], FL + h[1], NEc[1] - 0.3 + h[2]);
             m.scale.set(h[3], h[4], h[5]); m.rotation.set(h[6], h[7], 0);
             m.castShadow = m.receiveShadow = true;
