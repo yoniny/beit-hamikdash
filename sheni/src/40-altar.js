@@ -2379,7 +2379,9 @@
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { const want = M.t0 >= 0; if (want !== exOff) { exOff = want; exSet(want); } }); }
     (ctx2.shared.demoStops || (ctx2.shared.demoStops = [])).push({ id: "alt-mukhni-demo", barFoot: true, running: () => M.t0 >= 0, stop: () => M.stop(),   // BAR_FOOT_501: פס ההדגמות בתחתית המסך (90-entry.js)
      
-      pause: () => M.pause(), resume: () => M.resume(), paused: () => M.paused(), restart: () => M.demo() });   // 1.9.2; MUKHNI_PAUSE_G16
+      pause: () => M.pause(), resume: () => M.resume(), paused: () => M.paused(), restart: () => M.demo(),   // 1.9.2; MUKHNI_PAUSE_G16
+      // DEMO_FRAC_503 (הערות יוני 12.2026, ב2 43: ״פס ההדגמות לא התעדכן בהדגמת המוכני״): חלק ההדגמה שעבר, לפס
+      frac: () => { if (M.t0 < 0) return -1; const e = ((M.held >= 0 ? M.held : performance.now()) - M.t0) / (ctx2.shared.demoSlow || 1.5); return Math.max(0, Math.min(1, e / (T_PRE + T_DOWN + T_NIGHT + T_UP + 3000))); } });
     ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
     // KIYOR_VIEW_S2 (the user: "מבט לא נכון. לדעתי צריך מהכיוון השני, לראות גם את הכיור וגם את המוכני"): from the south-west - the toothed
     // wheel (on the windlass's south side), the well and the laver all seen; until now from the north-east, the wheel behind the laver

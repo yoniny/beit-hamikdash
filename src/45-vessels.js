@@ -1828,7 +1828,7 @@
     };
     (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "mechonaDemo", running: () => st.running || st.homing, stop: () => demo.reset(),
       pause: () => demo.pause(), resume: () => demo.resume(), paused: () => st.paused, restart: () => demo.restart(),   // G15: the bar of the demonstrations
-      roundLeft: () => Math.max(0, TL.total - st.tau) });   // TOUR_DEMO_HOLD_206: it goes round and round - a slide of the presentation shows one round   // 1.3.4: any switch parks it at once
+      roundLeft: () => Math.max(0, TL.total - st.tau), frac: () => (st.running ? st.tau / TL.total : -1) });   // DEMO_FRAC_503   // TOUR_DEMO_HOLD_206: it goes round and round - a slide of the presentation shows one round   // 1.3.4: any switch parks it at once
     // MECHONA_HOLD_482 (found while moving the tables, RINGS_OFF_482): the base's stop is reckoned from the usual layout's tables; in the
     // Ra'avyah's layout a row of tables stands across it (30-courts.js, SLAUGHTER_SPLIT_211, since 1.4.4) and the base stopped inside
     // two of them. While the demonstration runs the usual layout is shown, and the viewer's choice comes back when the base parks - as

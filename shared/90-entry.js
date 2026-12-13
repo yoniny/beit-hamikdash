@@ -3443,7 +3443,10 @@
       const rs = L.some((d) => fnc(d.restart));
       bR.style.display = rs ? "" : "none";
       {   // DEMO_PROGRESS_487
-        const W = ctx.shared.walk, f = W && W.on && fnc(W.frac) ? W.frac() : -1;
+        // DEMO_FRAC_503 (הערות יוני 12.2026, ב2 43: ״פס ההדגמות לא התעדכן בהדגמת המוכני״): הדגמה שאינה הליכה מוסרת את חלקה שעבר בעצמה (frac)
+        const W = ctx.shared.walk;
+        let f = W && W.on && fnc(W.frac) ? W.frac() : -1;
+        if (f < 0) for (const d of L) if (fnc(d.frac)) { const v = +d.frac(); if (v >= 0) { f = Math.min(1, v); break; } }
         const pw = f >= 0 ? (f * 100).toFixed(1) + "%" : "";
         if (lP.style.width !== pw) lP.style.width = pw || "0";
         lP.style.display = f >= 0 ? "" : "none";

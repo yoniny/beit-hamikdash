@@ -1345,21 +1345,25 @@
       {
         const SFX = (() => {
           let ac = null;
-          const A = () => {
+          // DOOR_SOUND_503 (הערות יוני 12.2026, 48: ״פתיחת הדלתות — הרעש נעצר מיד לאחר תחילת הפתיחה ולא ממשיך עד הסוף״): ההשהיה של
+          // AUDIO_IDLE_501 באה חמש שניות אחרי הקריאה האחרונה — אבל קול הדלת מתוזמן קדימה (מתחיל אחרי 3.3 שניות ונמשך 7.2), ונקטע באמצעו.
+          // עכשיו ההשהיה באה רק שתי שניות אחרי סוף הקול המתוזמן האחרון (endAt, בשעון האמיתי)
+          let endAt = 0;
+          const A = (sec) => {
             if (ctx.shared && ctx.shared.soundOff) return null;   // SOUND_211: the settings' row "קולות בהדגמות"
             if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
             if (ac.state === "suspended") { try { ac.resume(); } catch (_) {} }
-            // AUDIO_IDLE_501: מושהה חמש שניות אחרי הקול האחרון (שלא ימנע מן המחשב לישון)
-            clearTimeout(A.idle); A.idle = setTimeout(() => { try { if (ac && ac.state === "running") ac.suspend(); } catch (_) {} }, 5000);
+            endAt = Math.max(endAt, Date.now() + (+sec || 0) * 1000);
+            clearTimeout(A.idle); A.idle = setTimeout(() => { try { if (ac && ac.state === "running") ac.suspend(); } catch (_) {} }, Math.max(5000, endAt - Date.now() + 2000));
             return ac;
           };
           const noise = (a, sec) => { const b = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * sec)), a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
           const env = (a, t, peak, att, dec) => { const g2 = a.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(peak, t + att); g2.gain.exponentialRampToValueAtTime(0.0001, t + att + dec); g2.connect(a.destination); return g2; };
           return {
-            stop() { try { if (ac) ac.close(); } catch (_) {} ac = null; },   // SFX_STOP_205 (1.3.8): a stop silences the sounds timed ahead too (as in the Second House)
-            click(at) { const a = A(); if (!a) return; const t = a.currentTime + (at || 0);
+            stop() { try { if (ac) ac.close(); } catch (_) {} ac = null; endAt = 0; },   // SFX_STOP_205 (1.3.8): a stop silences the sounds timed ahead too (as in the Second House)
+            click(at) { const a = A((at || 0) + 1); if (!a) return; const t = a.currentTime + (at || 0);
               for (const [dt, f] of [[0, 3400], [0.08, 2300], [0.2, 1800]]) { const s2 = a.createBufferSource(); s2.buffer = noise(a, 0.06); const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 9; s2.connect(bp); bp.connect(env(a, t + dt, 0.7, 0.003, 0.05)); s2.start(t + dt); } },
-            door(at, dur) { const a = A(); if (!a) return; const t = a.currentTime + (at || 0);
+            door(at, dur) { const a = A((at || 0) + (dur || 0) + 1); if (!a) return; const t = a.currentTime + (at || 0);
               const o = a.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(62, t); o.frequency.linearRampToValueAtTime(88, t + dur * 0.6); o.frequency.linearRampToValueAtTime(70, t + dur);
               const lfo = a.createOscillator(); lfo.frequency.value = 6.5; const lg = a.createGain(); lg.gain.value = 9; lfo.connect(lg); lg.connect(o.frequency);
               const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 5;
