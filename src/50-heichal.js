@@ -1215,7 +1215,7 @@
     // material of the meshes that cross the box (so the live section's plane and the lul's stay apart), kept up by a frame hook; while
     // the live section is on the hole is not cut (the section replaces the planes).
     {
-      const LB = { x0: YW - 0.2, x1: CO.xDevirW + 0.26, y0: F + 4.02, y1: F + 12, z0: -1, z1: 1 };
+      const LB = { x0: YW - 0.2, x1: CO.xDevirW + 0.26, y0: F + 4.02, y1: F + 12, z0: -2, z1: 2 };   // LUL4_503 (הערות יוני 12.2026, 31: ״אורכו ומידותיו צריכים להיות כמו בב2״): ארבע אמות רוחב, כבית שני — תפארת ישראל (יכין, מדות ד, כח): ״ומסתמא היה רחבו ד׳ אמות כדי שיהא עליו שם פתח״ (עד כאן שתיים)
       const planes = [new Plane(new Vector3(-1, 0, 0), LB.x0), new Plane(new Vector3(1, 0, 0), -LB.x1), new Plane(new Vector3(0, -1, 0), LB.y0),
         new Plane(new Vector3(0, 1, 0), -LB.y1), new Plane(new Vector3(0, 0, -1), LB.z0), new Plane(new Vector3(0, 0, 1), -LB.z1)];
       const lbox = new Box3(new Vector3(LB.x0, LB.y0, LB.z0), new Vector3(LB.x1, LB.y1, LB.z1));
@@ -1227,15 +1227,15 @@
       const plate = (len, h, d, mat, xc, y, z) => { const m = H.box(g, len, h, d, mat, xc, y, z); m.userData.noHole = true; m.castShadow = false; return m; };
       for (const [xa, xb] of [[hw, CO.xDevirW], [YW, cw]]) {
         const len = xb - xa, xc = (xa + xb) / 2;
-        plate(len, LB.y1 - LB.y0 + 0.04, 0.04, M.stone, xc, LB.y0 - 0.02, -1.03);
-        plate(len, LB.y1 - LB.y0 + 0.04, 0.04, M.stone, xc, LB.y0 - 0.02, 1.03);
-        plate(len, 0.04, 2.1, M.stone, xc, LB.y0 - 0.05, 0);
-        plate(len, 0.04, 2.1, M.stone, xc, LB.y1 + 0.01, 0);
+        plate(len, LB.y1 - LB.y0 + 0.04, 0.04, M.stone, xc, LB.y0 - 0.02, -2.03);
+        plate(len, LB.y1 - LB.y0 + 0.04, 0.04, M.stone, xc, LB.y0 - 0.02, 2.03);
+        plate(len, 0.04, 4.1, M.stone, xc, LB.y0 - 0.05, 0);
+        plate(len, 0.04, 4.1, M.stone, xc, LB.y1 + 0.01, 0);
       }
       // the first story's wall is an amah thicker (the ledge): its part of the reveal, under the ledge
-      for (const sz of [-1.03, 1.03]) plate(WT[0] - WT[1], ST[0] - LB.y0 + 0.02, 0.04, M.stone, hw - (WT[0] - WT[1]) / 2, LB.y0 - 0.02, sz);
-      plate(WT[0] - WT[1], 0.04, 2.1, M.stone, hw - (WT[0] - WT[1]) / 2, LB.y0 - 0.05, 0);
-      for (const by of [ST[0], ST[1]]) for (const sz of [-1.03, 1.03]) plate(hw - cw, 1, 0.04, M.cedar, (hw + cw) / 2, by, sz);   // the beams 17..18 and 23..24
+      for (const sz of [-2.03, 2.03]) plate(WT[0] - WT[1], ST[0] - LB.y0 + 0.02, 0.04, M.stone, hw - (WT[0] - WT[1]) / 2, LB.y0 - 0.02, sz);
+      plate(WT[0] - WT[1], 0.04, 4.1, M.stone, hw - (WT[0] - WT[1]) / 2, LB.y0 - 0.05, 0);
+      for (const by of [ST[0], ST[1]]) for (const sz of [-2.03, 2.03]) plate(hw - cw, 1, 0.04, M.cedar, (hw + cw) / 2, by, sz);   // the beams 17..18 and 23..24
       ctx.labels.push({ text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: YW - 2, y: F + 13.6, z: 0, size: 1.6 });
       const find = () => {
         meshes = [];
