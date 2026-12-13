@@ -1075,9 +1075,9 @@
       for (const f of [-0.5, 0, 0.5]) { const y = cam_floorY({ x: x + dx * f, y: p.y + 0.5, z: z + dz * f }, ent_solids("floor")); if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; } }
       ent_pw.noFloor = !n;
       if (n) ent_pw.fyT = sum / n;
-      else if (!Number.isFinite(ent_pw.fyT)) ent_pw.fyT = p.y - 4.6;
+      else { ent_pw.fyT = NaN; ent_pw.fy = NaN; }   // (הערות יוני, א 49: ״תחילת הצגתו כאילו יורד מן השמיים״ - הוא התחיל בגובה ״העין פחות 4.6״ וירד משם אל הרצפה; עכשיו מופיע ישר עליה)
     }
-    if (ent_pw.noFloor) { g.visible = false; ent_pw.last = null; return; }
+    if (ent_pw.noFloor || !Number.isFinite(ent_pw.fyT)) { g.visible = false; ent_pw.last = null; return; }
     { const dt = Math.min(0.1, Math.max(0, (now - (ent_pw.tf || now)) / 1000)); ent_pw.tf = now;
       ent_pw.fy = Number.isFinite(ent_pw.fy) ? ent_pw.fy + (ent_pw.fyT - ent_pw.fy) * (1 - Math.exp(-dt / 0.17)) : ent_pw.fyT; }
     const last = ent_pw.last || (ent_pw.last = [x, z]), moved = Math.hypot(x - last[0], z - last[1]);
