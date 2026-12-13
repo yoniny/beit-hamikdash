@@ -841,7 +841,19 @@
         const t = W.now ? W.now() : (performance.now() - tStart) / 1000 / SLOW, s2 = sAt(t);   // DEMO_PAUSE_207: on the walk's clock (it stands in a pause)
         mk.visible = s2 >= 0;
         LW.ok = false;
-        if (s2 < 0) return;
+        // LUL_ENTER_503 (הערות יוני 12.2026, א 26): הדלת ״שלוש על ארבע וחצי״ (CELL_DOOR_503) - הכהן נכנס בה זקוף: מן החוץ, דרך הפתח, אל רגל
+        // הלולים; עד כאן הוא הופיע רק על המדרגה הראשונה
+        if (s2 < 0) {
+          const P0 = [TA_DOOR_X, F, ZT + 4], P1 = [TA_DOOR_X, F, TA_IN - 0.8], P2 = onRing(0, 1.45, 0);
+          const t0 = 0.6, t1 = 4.4, u = t < t0 ? -1 : t < t1 ? (t - t0) / (t1 - t0) : 1 + (t - t1) / Math.max(0.1, T0 - t1);
+          if (u < 0) return;
+          const A = u <= 1 ? P0 : P1, B = u <= 1 ? P1 : P2, f = u <= 1 ? u : u - 1;
+          mk.position.set(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f);
+          LW.yaw = Math.atan2(B[0] - A[0], B[2] - A[2]);
+          mk.visible = true;
+          const wp = mk.getWorldPosition(_lw); LW.x = wp.x; LW.y = wp.y; LW.z = wp.z; LW.ok = true;
+          return;
+        }
         if (s2 <= 23) { const p = onRing(s2, 1.45, 0); mk.position.set(p[0], p[1], p[2]); const th = s2 * Math.PI / 6; LW.yaw = Math.atan2(-Math.sin(th), Math.cos(th)); }
         else { const f = Math.min(1, (s2 - 23) / 1.5); mk.position.set(LUL_X + 1.45 + 1.6 * f, stepTop(23), LUL_Z); LW.yaw = Math.PI / 2; }
         // WALKER_KOHEN_501: the priest's place - the light's, in the world (the light itself hidden: its parts, below)
