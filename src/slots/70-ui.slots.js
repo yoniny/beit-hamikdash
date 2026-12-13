@@ -773,7 +773,26 @@
           // 1.0.1 (FIXES D.2 / F.1): the outer court's uses; positions (and, since 1.0.1-K, the cameras) from ctx.shared.outerCourtItems (20-mount.js)
           // 1.3.5 (the user: "תעביר את הלשכות בבית ראשון ל4 הפינות במקום באמצע"): the four chambers stand in the court's corners - the view
           // is from above over the whole court, the four roofs open (1.3.0: from above, the roofs open)
-          { t: "לשכות החצר החיצונה", action: () => openPill20("mnt-lishka-roofs-nw"),
+          // CHAMBERS_SEQ_503 (הבדיקה בעין: מן המבט הכללי תוכן הלשכות - הסופר, היין, האוצרות והתרומה - אינו נראה כלל): אחרי המבט הכללי המבט עובר
+          // לכל לשכה, שמונה שניות כל אחת, וגגותיהן פתוחים; נגיעה במודל או מקום אחר עוצרים את הסיבוב
+          { t: "לשכות החצר החיצונה", action: () => {
+              openPill20("mnt-lishka-roofs-nw");
+              const fl = ctx.ui && ctx.ui.fly; if (typeof fl !== "function") return;
+              const P = [[[110, 34, -50], [104.5, 3.5, -61.5]], [[216, 34, -50], [221.5, 3.5, -61.5]], [[216, 34, 50], [221.5, 3.5, 61.5]], [[110, 34, 50], [104.5, 3.5, 61.5]]];
+              const tok = (ctx.__chSeq = (ctx.__chSeq || 0) + 1); let want = null;
+              const stopOn = () => { ctx.__chSeq++; window.removeEventListener("pointerdown", stopOn, true); };
+              setTimeout(() => window.addEventListener("pointerdown", stopOn, true), 400);
+              const step = (i) => setTimeout(() => {
+                if (ctx.__chSeq !== tok) return;
+                const q = ctx.controls && ctx.controls.target;
+                if (want && q && Math.hypot(q.x - want[0], q.y - want[1], q.z - want[2]) > 8) { stopOn(); return; }
+                if (i >= P.length) { stopOn(); return; }
+                want = P[i][1]; fl(P[i][0], P[i][1]);
+                setTimeout(() => { if (ctx.__chSeq === tok && typeof ctx.shared.openFor === "function") ctx.shared.openFor("mnt-lishka-roofs-nw", 12000); }, 60);   // (after the flight starts: a flight closes what a place opened)
+                step(i + 1);
+              }, i === 0 ? 4500 : 8000);
+              step(0);
+            },
             // TOUR_FIX_137: the four chambers are small at the court's corners - the slide goes on to each
             tourThen: [{ cam: [118, 20, -38], tg: [104.5, 5.5, -61.5] }, { cam: [208, 20, -38], tg: [221.5, 5.5, -61.5] }, { cam: [208, 20, 38], tg: [221.5, 5.5, 61.5] }, { cam: [118, 20, 38], tg: [104.5, 5.5, 61.5] }],
             // SCAN2_FIX (scan 2, item 5): higher and farther - the four chambers between the card and the panel (were in the screen's corners)
