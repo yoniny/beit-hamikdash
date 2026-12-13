@@ -3418,7 +3418,12 @@
       tm_clock.jump(ms);
       E.v = Math.max(0, E.v + ms);
       if (typeof ctx.shared.sfxCut === "function") ctx.shared.sfxCut();
+      resound();
     };
+    // RESOUND_503 (הערות יוני 12.2026, א 50: ״בהרצת ההדגמה — בכל ההדגמות — הרעש נעלם, כמו״כ מתג החזר אחורה לא עובד״): הדגמה שקולותיה
+    // מתוזמנים מראש (בלחיצה) נשארה בלי קול אחרי ״השהה״ ו״המשך״, ואחרי ״קדימה״/״אחורה״ - הקולות נקטעו ולא שבו. הדגמה כזו נותנת resound():
+    // היא מתזמנת מחדש את מה שנשאר מקולותיה, מן הרגע שבו היא עומדת עכשיו
+    const resound = () => { for (const d of live()) if (fnc(d.resound) && !isPaused(d)) { try { d.resound(); } catch (_) {} } };
     const speed = (dir) => {
       const i = RATES.indexOf(tm_clock.rate), j = Math.max(0, Math.min(RATES.length - 1, (i < 0 ? RATES.indexOf(1) : i) + dir));
       if (j === i) return;
@@ -3469,7 +3474,7 @@
     ctx.shared.demoPause = () => { const L = live(); for (const d of L) if (!isPaused(d)) { try { d.pause(); } catch (_) {} } paint();
       if (L.length && typeof ctx.shared.sfxCut === "function") ctx.shared.sfxCut();   // SOUNDS_300: a pause is silent at once
       return L.length > 0; };
-    ctx.shared.demoResume = () => { for (const d of live()) if (isPaused(d)) { try { d.resume(); } catch (_) {} } paint(); };
+    ctx.shared.demoResume = () => { let any = false; for (const d of live()) if (isPaused(d)) { try { d.resume(); any = true; } catch (_) {} } if (any) resound(); paint(); };   // RESOUND_503
     ctx.shared.demoPaused = () => live().some(isPaused);
     // TIMERS_HIDDEN_R12 (issue #2 R12): the bar's check (its buttons, its place - a layout read) only while the house is seen; when it is
     // seen again, at once

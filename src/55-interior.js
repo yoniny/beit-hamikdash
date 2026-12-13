@@ -1563,7 +1563,16 @@
             clearTimeout(this.__wide); clearTimeout(this.__mid); this.t0 = -1; pose(1); if (heiKey && heiKey.userData.turn) heiKey.userData.turn.rotation.z = 0; if (heiKey) heiKey.visible = !ctx.shared.potot || ctx.shared.potot.current === "rashi"; if (PR.w) PR.w.g.visible = false; capG.forEach((c) => (c.visible = false)); }
         };
         (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "int-doors-demo", running: () => D.t0 >= 0, stop: () => D.stop(),
-          pause: () => D.pause(), resume: () => D.resume(), paused: () => D.pausedAt !== null, restart: () => { D.stop(); D.demo(true); } });   // 1.3.4: any switch stops it
+          pause: () => D.pause(), resume: () => D.resume(), paused: () => D.pausedAt !== null, restart: () => { D.stop(); D.demo(true); },   // 1.3.4: any switch stops it
+          // RESOUND_503 (הערות יוני, א 50): מה שנשאר מן הקולות, מן השנייה שבה ההדגמה עומדת - אחרי ״המשך״, ״קדימה״ ו״אחורה״
+          resound: () => {
+            if (D.t0 < 0) return;
+            const SLr = (ctx.shared && ctx.shared.demoSlow) || 1.5, e = (performance.now() - D.t0) / 1000 / SLr;
+            SFX.stop();
+            const keyOn = !ctx.shared.potot || ctx.shared.potot.current === "rashi";
+            if (keyOn && e < 1.1) SFX.click((1.1 - e) * SLr);
+            if (e < 6.6) { const s0 = Math.max(e, 2.2); SFX.door((s0 - e) * SLr, (7.0 - s0) * SLr); }
+          } });
         ctx.animated.push(() => {
           if (D.t0 < 0 || D.pausedAt !== null) return;
           const e = (performance.now() - D.t0) / 1000 / ((ctx.shared && ctx.shared.demoSlow) || 1.5);
