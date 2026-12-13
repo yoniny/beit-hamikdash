@@ -517,7 +517,7 @@
     for (let i = 1; i < nCh; i++) partX.push(RUN0 + i * chL + (i - 0.5) * PT); // -56.6, -43.2, -29.8, -16.4
     for (let i = 0; i < nCh; i++) chCX.push(RUN0 + i * (chL + PT) + chL / 2);  // -63.3, -49.9, -36.5, -23.1, -9.7
     const TA_DOOR_X = chCX[2];                                              // -36.5: the outside door - the middle chamber of the lowest south row
-    const DOOR_W = 2.5, DOOR_H = 3.5;                                       // the outside door (model choice after the book p. ט)
+    const DOOR_W = 3, DOOR_H = 4.5;                                         // the outside door (model choice). CELL_DOOR_503 (הערות יוני 12.2026, 4, ותשובתו: ״למה לא להגדיל? הוא קטן היום״): 3 על 4.5 — אדם נכנס בו זקוף (עד כאן 2.5 על 3.5)
     const LUL_X = chCX[2] + 2.5, LUL_Z = (zOut(0) + TA_IN) / 2;             // the לולים column: 2.5 east of that chamber's centre, mid-depth of story 1 (z 17..22): -34, 19.5 - model choice
                                                                             // (1.0.1-L, L.42: was 3 east; 0.5 west, its stairwell x -36.4..-31.6 leaves the floor beams next to the section's cut whole)
     const LUL_R = 0.6 + 1.7;                                                // 2.3: column r 0.6 + steps 1.7 long (model choice)

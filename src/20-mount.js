@@ -621,6 +621,59 @@
       const lishkaRoofs = new Group();
       lishkaRoofs.name = "lishkaRoofs";
       g.add(lishkaRoofs);
+      // LISHKOT_503 (הערות יוני 12.2026, 1, ותשובתו: ״חפש מיקום מדויק, אם לא — תעשה לפי מה שנראה לך, והעיקר שהלשכה לא תיראה ריקה״): כל
+      // אחת מארבע הלשכות — לשכה שהכתוב מזכיר, ובה מה שהכתוב אומר עליה. המקום המדויק של כל לשכה אינו מפורש; השיוך לפינות והחפצים — בחירת מודל:
+      //  - צפון־מערב, סמוך לחצר הפנימית: ״בלשכת גמריהו בן שפן הספר בחצר העליון פתח שער בית ה׳ החדש״ (ירמיהו לו, י) — שולחן סופר, מגילה
+      //    פתוחה, קסת, ומדף של מגילות;
+      //  - צפון־מזרח: ״לשכת בני חנן בן יגדליהו איש האלהים״ (ירמיהו לה, ד), ושם ״גבעים מלאים יין וכסות״ (לה, ה) — שולחן, גביעים מלאים יין
+      //    וכוסות, וספסלים;
+      //  - דרום־מזרח, סמוך לשער החיצון: ״לשכת מעשיהו בן שלם שמר הסף״ (ירמיהו לה, ד); והשוערים ״היו על הלשכות ועל האצרות בית האלהים...
+      //    והם על המפתח ולבקר לבקר״ (דברי הימים א ט, כו–כז) — תיבות האוצר, לוח ועליו המפתחות, ומשכב לשומר (״ילינו״);
+      //  - דרום־מערב: ״ויאמר יחזקיהו להכין לשכות בבית ה׳... ויביאו את התרומה והמעשר והקדשים באמונה״ (דברי הימים ב לא, יא–יב) — כדים,
+      //    שקים וערמת תבואה
+      const LMAT = {
+        clay: new MeshStandardMaterial({ color: 0xA35A32, roughness: 0.9 }), wine: new MeshStandardMaterial({ color: 0x5E0E1A, roughness: 0.25 }),
+        silver: new MeshStandardMaterial({ color: 0xC9CCD0, metalness: 0.8, roughness: 0.3 }), parch: new MeshStandardMaterial({ color: 0xE9DDBF, roughness: 0.85, side: DoubleSide }),
+        ink: new MeshStandardMaterial({ color: 0x1A1612, roughness: 0.5 }), sack: new MeshStandardMaterial({ color: 0xB49D72, roughness: 1 }),
+        grain: new MeshStandardMaterial({ color: 0xD8B45A, roughness: 1 }), iron: new MeshStandardMaterial({ color: 0x55504A, metalness: 0.6, roughness: 0.5 }),
+        wool: new MeshStandardMaterial({ color: 0xD9CFBD, roughness: 1 })
+      };
+      const LK_NAMES = {
+        nw: "לשכת גמריהו בן שפן הספר (ירמיהו לו, י)", ne: "לשכת בני חנן בן יגדליהו (ירמיהו לה, ד)",
+        se: "לשכת מעשיהו בן שלם שמר הסף (ירמיהו לה, ד) — המפתחות והאוצרות (דברי הימים א ט, כו–כז)", sw: "לשכות התרומה והמעשר (דברי הימים ב לא, יא–יב)"
+      };
+      const fillLishka = (key, cx, s, yF) => {
+        const zB = s * 64.6, zF = s * 58.6, zM = (zB + zF) / 2, cdr = M2.cedar;
+        const table = (x, z, w, d, h) => { H2.box(g, w, 0.12, d, cdr, x, yF + h - 0.12, z); for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H2.box(g, 0.12, h - 0.12, 0.12, cdr, x + ox * (w / 2 - 0.15), yF, z + oz * (d / 2 - 0.15)); };
+        const bench = (x, z, w, d) => { H2.box(g, w, 0.1, d, cdr, x, yF + 0.9, z); for (const ox of [-1, 1]) H2.box(g, 0.12, 0.9, d, cdr, x + ox * (w / 2 - 0.2), yF, z); };
+        if (key === "nw") {   // the scribe's chamber
+          table(cx, zM, 3, 1.4, 1.5);
+          const sx0 = cx - 0.9, sx1 = cx + 0.9, yS = yF + 1.5;
+          for (const sx of [sx0, sx1]) { const r = new Mesh(new CylinderGeometry(0.11, 0.11, 0.9, 14), LMAT.parch); r.rotation.x = Math.PI / 2; r.position.set(sx, yS + 0.11, zM); g.add(r); }
+          H2.box(g, sx1 - sx0, 0.01, 0.8, LMAT.parch, cx, yS, zM);
+          H2.cyl(g, 0.08, 0.1, 0.18, LMAT.ink, cx + 1.25, yS, zM - s * 0.4, 12);
+          bench(cx, zM + s * 1.3, 2.4, 0.5);
+          H2.box(g, 4.6, 0.12, 0.6, cdr, cx, yF + 2.2, s * 65.2); H2.box(g, 4.6, 0.12, 0.6, cdr, cx, yF + 3.2, s * 65.2);
+          for (let i = 0; i < 14; i++) { const r = new Mesh(new CylinderGeometry(0.12, 0.12, 0.55, 10), LMAT.parch); r.rotation.x = Math.PI / 2; r.position.set(cx - 2.1 + (i % 7) * 0.7, yF + 2.45 + Math.floor(i / 7) * 1.0, s * 65.2); g.add(r); }
+        } else if (key === "ne") {   // Bnei Chanan: bowls full of wine and cups
+          table(cx, zM, 3.4, 1.4, 1.3);
+          const yT = yF + 1.3;
+          for (let i = 0; i < 4; i++) { const x = cx - 1.2 + i * 0.8; H2.cyl(g, 0.3, 0.2, 0.22, LMAT.silver, x, yT, zM - s * 0.25, 18); H2.cyl(g, 0.27, 0.27, 0.02, LMAT.wine, x, yT + 0.17, zM - s * 0.25, 18); }
+          for (let i = 0; i < 6; i++) H2.cyl(g, 0.09, 0.07, 0.18, LMAT.silver, cx - 1.25 + i * 0.5, yT, zM + s * 0.35, 12);
+          for (const z of [zM - s * 1.3, zM + s * 1.3]) bench(cx, z, 3.2, 0.5);
+          for (let i = 0; i < 3; i++) { H2.cyl(g, 0.3, 0.38, 1.1, LMAT.clay, cx + 3.6, yF, zB - s * (0.6 + i * 0.9), 14); H2.cyl(g, 0.14, 0.3, 0.3, LMAT.clay, cx + 3.6, yF + 1.1, zB - s * (0.6 + i * 0.9), 14); }
+        } else if (key === "se") {   // the keeper of the threshold: treasuries, keys, a bed for the night
+          for (const ox of [-2.6, -0.2]) { H2.box(g, 2, 1.1, 1.2, cdr, cx + ox, yF, zB - s * 0.75); H2.box(g, 2.06, 0.14, 1.26, M2.bronze || LMAT.iron, cx + ox, yF + 1.1, zB - s * 0.75); H2.box(g, 0.25, 0.25, 0.06, LMAT.iron, cx + ox, yF + 0.75, zB - s * 1.38); }
+          H2.box(g, 2.2, 1.2, 0.1, cdr, cx + 2.7, yF + 2.2, s * 65.44);
+          for (let i = 0; i < 4; i++) { const kx = cx + 1.95 + i * 0.5; H2.box(g, 0.05, 0.55, 0.05, LMAT.iron, kx, yF + 2.45, s * 65.34); H2.box(g, 0.22, 0.05, 0.05, LMAT.iron, kx + 0.08, yF + 2.45, s * 65.34); const ring = new Mesh(new TorusGeometry(0.1, 0.025, 6, 14), LMAT.iron); ring.position.set(kx, yF + 3.08, s * 65.34); g.add(ring); }
+          H2.box(g, 1.2, 0.35, 2.6, cdr, cx + 3.9, yF, zM + s * 0.3); H2.box(g, 1.1, 0.18, 2.5, LMAT.wool, cx + 3.9, yF + 0.35, zM + s * 0.3);
+          bench(cx - 1.4, zM + s * 1.6, 2.4, 0.5);
+        } else {   // terumah and ma'aser: jars, sacks and a heap
+          for (let i = 0; i < 9; i++) { const x = cx - 4.3 + i * 1.05, z = zB - s * 0.55; H2.cyl(g, 0.34, 0.4, 1.2, LMAT.clay, x, yF, z, 14); H2.cyl(g, 0.16, 0.34, 0.28, LMAT.clay, x, yF + 1.2, z, 14); }
+          for (let i = 0; i < 5; i++) { const sk = new Mesh(new SphereGeometry(0.5, 12, 8), LMAT.sack); sk.scale.set(1, 1.3, 0.8); sk.position.set(cx - 3.8 + i * 0.9, yF + 0.6, zM + s * 0.4); g.add(sk); }
+          const heap = new Mesh(new ConeGeometry(1.4, 1.2, 20), LMAT.grain); heap.position.set(cx + 3.2, yF + 0.6, zM + s * 0.6); g.add(heap);
+        }
+      };
       for (const s of [-1, 1]) { // -1 north, +1 south
         const zBack = s * (zWallIn - LK.T / 2);     // -+66: centre of the back wall (z -+65.5..66.5)
         const zFront = s * (zWallIn - LK.D + LK.T / 2); // -+57: centre of the front wall (z -+56.5..57.5), 10 from the low wall's face
@@ -641,13 +694,14 @@
           H2.box(leaf, LK.DOOR_W - 0.2, LK.DOOR_H - 0.3, 0.15, doorMat, (LK.DOOR_W - 0.2) / 2, 0, 0);
           leaf.rotation.y = -s * 1.22;
           g.add(leaf);
+          try { fillLishka((s < 0 ? "n" : "s") + (cx < (LK.X[0] + LK.X[1]) / 2 ? "w" : "e"), cx, s, WC.y + 0.01); } catch (e) { console.warn("[mount] lishka contents:", e && e.message); }   // LISHKOT_503
         }
         // 1.3.5 (the chambers in the four corners): a label and a pill on each chamber (until 1.3.4 one of each per side, between its two
         // chambers); every pill lifts all four roofs, and the camera goes to look down into its own chamber, from the court's side
         ctx.shared.modelButtons = ctx.shared.modelButtons || [];
         for (const cx of LK.X) {
           const west = cx < (LK.X[0] + LK.X[1]) / 2;
-          lbl("לשכות (ירמיה לה, ד; לו, י)", cx, WC.y + LK.H + 4, zMid, 3);
+          lbl(LK_NAMES[(s < 0 ? "n" : "s") + (west ? "w" : "e")], cx, WC.y + LK.H + 4, zMid, 2.2);   // LISHKOT_503: each chamber by its name
           ctx.shared.modelButtons.push({
             id: "mnt-lishka-roofs-" + (s < 0 ? "n" : "s") + (west ? "w" : "e"),
             label: "פתח את גג הלשכות",
