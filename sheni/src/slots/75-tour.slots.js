@@ -356,7 +356,7 @@
         { k: "ephod", lab: "אפוד", o: [["rashi", "רש״י"], ["rambam", "הרמב״ם"]], row: /^אפוד הכהן הגדול/, set: "setEphod",   // CHIP_KEEPS_DEMO_T: + its row
           tip: "רש״י (שמות כח, ו): ״רחבו כמדת רחב גבו של אדם ויותר״; (כח, כו): ״ונקפל הסינר לפני הכהן על מתניו״. הרמב״ם (כלי המקדש ט, ט): ״רחבו כרחב גבו של אדם מכתף לכתף״." },
         // MAGREFA_TWO_503: the magrefa in the two readings of Arachin 11a
-        { k: "magr", lab: "מגריפה", o: [["braita", "הברייתא"], ["shmuel", "שמואל"]], set: "setMagr",
+        { k: "magr", lab: "מגריפה", o: [["braita", "הברייתא"], ["shmuel", "שמואל"]], row: /^המגריפה/, set: "setMagr",
           tip: "ערכין יא.: שמואל: ״עשרה נקבים היו בה, כל אחד ואחד מוציא עשרה מיני זמר, נמצאת כולה מוציאה מאה מיני זמר״; רש״י: ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״. הברייתא: ״היא אמה וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר, נמצאת כולה מוציאה אלף מיני זמר״. רב נחמן בר יצחק: ״וסימניך מתניתא גוזמא״." }
 
       ];
@@ -386,7 +386,7 @@
               // orders part to the last; the High Priest's garments - with him offering
               setTimeout(() => { try {
                 const TT = ctx.shared.tour, SL = (TT && TT.slides) || slides;
-                let ids = { lamps: ["lamps5", "lamps2"], belt: ["kiyor12"], hp: ["birkat", "haalaah"], kidd: ["kiyor", "kiyor12"], mitz: ["birkat", "haalaah"], ephod: ["birkat", "haalaah"] }[g.k] || null;
+                let ids = { lamps: ["lamps5", "lamps2"], belt: ["kiyor12"], hp: ["birkat", "haalaah"], kidd: ["kiyor", "kiyor12"], mitz: ["birkat", "haalaah"], ephod: ["birkat", "haalaah"], magr: ["magrefa"] }[g.k] || null;
                 if (g.k === "order" && fnc(T.list)) {
                   // ORDER_PARTS_420: only the parts where the two orders differ (until now from the first difference to the last - 32 of the 39
                   // stages, nearly the whole presentation): the stages common to both in the same sequence (their longest common sequence) are
