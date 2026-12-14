@@ -121,7 +121,10 @@
     { key: "topics", label: "לפי הנושאים", desc: "כל המבטים וכל המקומות לפי סדר התפריט, ובסוף השיטות הנוספות שבתפריט, תחת ״שיטות ומחלוקות״." },
     { key: "continuous", label: "רציפה", desc: "אותן שקופיות ברצף, בתנועה איטית ובלולאה עד לעצירה." },
     { key: "tamid", label: "סדר עבודת הבוקר — מסכת תמיד", desc: "הדגמה: מבית המוקד בלילה ועד שיר הלויים, שלב אחר שלב, בלשון המשנה — בסדר שנבחר במתג ״סדר עבודת הבוקר״ (אביי או הרמב״ם)." },   // 2.0 (55-tamid.js)
-    { key: "verses", label: "לפי סדר המשניות במסכת מידות", desc: "מסכת מידות א–ה — שלושים וארבע המשניות המנוקדות, כל אחת במקומה במודל, עם הסבר ומקורות ברמב״ם ובגמרא." }
+    { key: "verses", label: "לפי סדר המשניות במסכת מידות", desc: "מסכת מידות א–ה — שלושים וארבע המשניות המנוקדות, כל אחת במקומה במודל, עם הסבר ומקורות ברמב״ם ובגמרא." },
+    // SPECIAL_ITEMS_503 (יוני, 14.12.2026: ״תעשה מצגת כזו גם בב2״ - כמו ״הכלים — אחד אחרי השני״ שבבית ראשון): כלי עבודת הבוקר שבעמדת
+    // התצוגה (55-tamid.js), כל כלי בשקופית משלו, מקרוב, ולשון המשנה עליו; זמן השקופית לפי אורך הדברים (kelimSlides, buildTour.after-btn)
+    { key: "kelim", label: "כלי עבודת הבוקר — אחד אחרי השני", desc: "הכוז, הטני, המפתחות, המחתות, הכף והבזך, המגריפה, החצוצרות ועוד — כל כלי מקרוב, במבט אחד, ולשון המשנה עליו." },
 //@@end tour_VIEWS
 //@@begin tour_VIEW_GROUP
   // 1.0.1-L (L.50): the group of a view that no place of the panel flies to (a fragment of the group's name; else the previous view's group)
@@ -324,7 +327,17 @@
         return { kind: "verse", part: 2, d, ch: d.v[0], title: d.t, sub: (d.compl ? "השלמה — על מידות " : "מידות ") + vRange(d.v), text: d.kelim ? ctx.shared.kelim.info : d.x, xf: d.xf || "", refs: refs.filter((x) => x[1]),
 //@@end verseSlides
 //@@begin buildTour.after-btn
-      tip(btn, "מצגת: בחירה בין מצגת לפי הנושאים, מצגת רציפה, או מצגת לפי סדר המשניות במסכת מידות");
+      tip(btn, "מצגת: בחירה בין מצגת לפי הנושאים, מצגת רציפה, מצגת לפי סדר המשניות במסכת מידות, או כלי עבודת הבוקר אחד אחרי השני");
+      // SPECIAL_ITEMS_503: שקופיות המצגת ״כלי עבודת הבוקר — אחד אחרי השני״ - ctx.shared.tamid.exhibit, כסדר העמדה; עמדת התצוגה דולקת
+      // (״f״: tamidExhibit). הזמן: 5 שניות ועוד שנייה לכל 12 אותיות, בין 9 ל־30 שניות
+      const kelimSlides = () => {
+        const X = ctx.shared.tamid && ctx.shared.tamid.exhibit;
+        if (!X || typeof X.list !== "function") return [];
+        const msOf = (t) => Math.max(9000, Math.min(30000, 5000 + String(t || "").replace(/[^א-ת]/g, "").length / 12 * 1000));
+        return X.list().map((e) => { const f = X.fly(e.k);
+          return { kind: "place", part: 0, group: "כלי עבודת הבוקר", title: e.name, sub: "", text: e.text, refs: linkRefs(e.refs || []), ms: msOf(e.text),
+            go: [{ pos: f.pos, target: f.target, f: "tamidExhibit" }], out: tour_OUT }; });
+      };
 //@@end buildTour.after-btn
 //@@begin buildTour.elOpts
       const elOpts = mk("div", "opts", null, null);   // 2.0 (55-tamid.js): the demonstration's switches, under the subtitle
@@ -419,6 +432,7 @@
         if (mode.key === "continuous") return "מצגת רציפה · סבב " + round;
         if (s.kind === "verse") return "לפי סדר המשניות · מידות פרק " + tour_heb(s.ch);
         if (s.kind === "tamid") return "סדר עבודת הבוקר · מסכת תמיד";   // 2.0 (55-tamid.js)
+        if (mode.key === "kelim") return "כלי עבודת הבוקר, אחד אחרי השני";   // SPECIAL_ITEMS_503: לא ״לפי הנושאים״
         // OPS_GROUPS_303: a reading of the opinions table says its group of the table
 //@@end partLabel
 //@@begin renderVerses
@@ -450,7 +464,7 @@
         for (const [row, key] of sv.rows) if (!isTamidRow(row)) setRow(row, key);
 //@@end restore
 //@@begin start
-        slides = M.key === "tamid" ? tamidSlides() : M.key === "verses" ? verseSlides() : topicSlides();   // 2.0 (55-tamid.js)
+        slides = M.key === "tamid" ? tamidSlides() : M.key === "verses" ? verseSlides() : M.key === "kelim" ? kelimSlides() : topicSlides();   // 2.0 (55-tamid.js); SPECIAL_ITEMS_503
 //@@end start
 //@@begin start-2
         // TOUR_DEFAULT_207: the row's own default (row.current) - a row may begin with another reading than its first (2.0.7: the first lottery,
@@ -465,7 +479,7 @@
         if (!(opts && opts.onlyIds)) ctx.shared.__kiddOnly = false;   // KIDD_DEMO_430: the kiddush's own run only (70-ui.slots.js)
 //@@end start-3
 //@@begin showEnd
-        elPart.textContent = mode.key === "tamid" ? "סדר עבודת הבוקר" : mode.key === "verses" ? "לפי סדר הפסוקים" : "לפי הנושאים";
+        elPart.textContent = mode.key === "tamid" ? "סדר עבודת הבוקר" : mode.key === "verses" ? "לפי סדר הפסוקים" : mode.key === "kelim" ? "כלי עבודת הבוקר, אחד אחרי השני" : "לפי הנושאים";
 //@@end showEnd
 //@@begin finish
         if (mode && mode.key === "tamid" && ctx.shared.tamid) call(ctx.shared.tamid.end);   // 2.0 (55-tamid.js): the day and the model back

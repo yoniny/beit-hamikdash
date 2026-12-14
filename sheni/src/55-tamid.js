@@ -360,6 +360,8 @@
       { k: "cym", name: "הצלצל", ids: ["cymL", "cymR"], text: "״והקיש בן ארזא בצלצל, ודברו הלוים בשיר״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
       { k: "kinor", name: "הכינור", ids: ["lyre1"], text: "״רבי יהודה אומר: כנור של מקדש של שבעת נימין היה, שנאמר: ׳שבע שמחות פניך׳״ (ערכין יג:).", refs: [["ערכין יג:", { book: 134, index: 437 }]] }
     ];
+    // (למצגת: ctx.shared.tamidExhibit - תכונה שהמצגת מדליקה בשקופית, 75-tour.js featureOf)
+    ctx2.shared.tamidExhibit = { get on() { return EXH.on; }, set: (v) => EXH.set(v) };
     const exhPos = (i) => [EXH_AT[0] + i * EXH_SP, EXH_AT[1] + EXH_H, EXH_AT[2]];
     const EXH = {
       g: null, on: false, list: EXH_LIST,

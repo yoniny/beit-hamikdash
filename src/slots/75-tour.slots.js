@@ -529,6 +529,7 @@
       const partLabel = (s) => {
         if (mode.key === "continuous") return "מצגת רציפה · סבב " + round;
         if (s.kind === "verse") return "לפי סדר הפסוקים · מלכים א " + tour_heb(s.ch);
+        if (mode.key === "kelim") return "הכלים, אחד אחרי השני";   // KELIM_TOUR_503: לא ״לפי הנושאים״
         // OPS_GROUPS_303: a reading of the opinions table says its group of the table
 //@@end partLabel
 //@@begin renderVerses
