@@ -3091,7 +3091,8 @@
       if (!map.has(parent)) map.set(parent, []);
       map.get(parent).push(it);
     };
-    const furnRashi = [], furnMetz = [], furnMzd = [];   // cedar tables of the three readings (1.0.1-L: furnMzd)
+    const furnRashi = [], furnMetz = [], furnMzd = [];
+    const tabsMetz = [], tabsMzd = [];   // SUMMER_SEATS_503: מקומות השולחנות של שתי השיטות האחרות - לכסאות שסביבם (למטה)   // cedar tables of the three readings (1.0.1-L: furnMzd)
 
     // ----- 7a. the reading of MALBIM and RALBAG (group forestMetzudot, key "metzudot"; hidden by default) -----
     // 1.0.1-L (FIXES L.20): this reading carries only what Malbim and Ralbag say - Metzudat David's own layout is the third reading (7c);
@@ -3194,7 +3195,7 @@
       for (let b = 0; b < 3; b++) {
         const zc = (rowZ[b] + rowZ[b + 1]) / 2;
         for (const tx of [96, 110]) {
-          table(furnMetz, tx, Y + 0.25, zc, 2.5, 12, 1.5);
+          table(furnMetz, tx, Y + 0.25, zc, 2.5, 12, 1.5); tabsMetz.push([tx, Y + 0.25, zc]);
           putVessels(forestMetzudot, tx, Y + 1.75, zc, "z", 11, 12);
         }
       }
@@ -3587,7 +3588,7 @@
       for (const r of [1, 2]) for (const s of [-1, 1]) for (const x of pal_spread([[BX0 + 2.2, BX1 - 2.2]], 25)) addTo(tzinot, forestMzd, { x, y: Y, z: MZ_ROW[r] + s * 1.3, ry: s > 0 ? -HP : HP });
       for (let b = 0; b < 3; b++) for (const tx of [96, 110]) {
         const zc = fZ0 + (b + 0.5) * 100 / 3;
-        table(furnMzd, tx, Y + 0.25, zc, 2.5, 12, 1.5);
+        table(furnMzd, tx, Y + 0.25, zc, 2.5, 12, 1.5); tabsMzd.push([tx, Y + 0.25, zc]);
         putVessels(forestMzd, tx, Y + 1.75, zc, "z", 11, 12);
       }
       // labels (layers ["palace", "forestMzd"]; the boards' label also "forestBoards")
@@ -3608,6 +3609,23 @@
     boxes(forestRashi, M.cedar, furnRashi, false, "forestTables");
     boxes(forestMetzudot, M.cedar, furnMetz, false, "forestTables");
     boxes(forestMzd, M.cedar, furnMzd, false, "forestTables");
+    // SUMMER_SEATS_503 (יוני, 14.12.2026, על הכסאות: ״כן״ - גם בשתי השיטות האחרות): כסאות המלכים סביב השולחנות, כמו בפשט רש״י (ראו שם) -
+    // בשיטות אלו אין קומה עליונה (הבית חלל אחד עד התקרה), ולכן הם על רצפת הבית; ״להכניס שם האויר״ (מצודת דוד ז, ב). צורתם - בחירת מודל
+    for (const [grp, tabs, lb] of [[forestMetzudot, tabsMetz, "forestMetzudot"], [forestMzd, tabsMzd, "forestMzd"]]) {
+      const sW = [], sG = [];
+      for (const [tx, ty, tz] of tabs) for (const sd of [-1, 1]) for (const dz of [-4, 0, 4]) {
+        const z = tz + dz, x = tx + sd * 2.2, fx = -sd;
+        sW.push({ x, y: ty + 1.0, z, w: 1.4, h: 0.22, d: 1.4 });
+        for (const [lx, lz] of [[-0.6, -0.6], [-0.6, 0.6], [0.6, -0.6], [0.6, 0.6]]) sW.push({ x: x + lx, y: ty, z: z + lz, w: 0.16, h: 1.0, d: 0.16 });
+        sW.push({ x: x - fx * 0.65, y: ty + 1.22, z, w: 0.16, h: 1.9, d: 1.4 });
+        for (const az of [-0.62, 0.62]) sW.push({ x, y: ty + 1.22, z: z + az, w: 1.3, h: 0.7, d: 0.14 });
+        sG.push({ x: x - fx * 0.65, y: ty + 3.12, z, w: 0.22, h: 0.14, d: 1.5 });
+        sG.push({ x, y: ty + 1.2, z, w: 1.44, h: 0.04, d: 1.44 });
+      }
+      boxes(grp, M.cedar, sW, true, "forestSummerSeats");
+      boxes(grp, M.gold, sG, true, "forestSummerSeatsGold");
+      if (tabs.length) vlbl(lb, "כסאות המלכים — ״להכניס שם האויר״ (מצודת דוד ז, ב); צורתם - בחירת מודל", tabs[0][0] + 7, tabs[0][1] + 7, tabs[0][2], 2.2);
+    }
 
     // ===== 8. החצר האחרת - the king's own court (rebuilt in 1.0.1-L, FIXES L.33; the user: "בית המלך היה בחצר אחרת לגמרי! ולא בתוך
     // חצר בית יער הלבנון") =====
