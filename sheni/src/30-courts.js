@@ -4694,23 +4694,40 @@
       const palmG = new Group(); palmG.name = "gatePalms"; g.add(palmG); ctx2.layers.gatePalms = palmG;
       {
         const tmp = new Group();
+        // PALM_REAL_603 (יוני, 14.12.2026: ״את עצי התמרים בשער עזר"נ תעשה אמתים יותר״): תמרה בתבליט, כתמרה של ממש - גזע מתחדד בטבעות של
+        // קשקשים, אחת עשרה כפות שעולות ונוטות למטה בקצותיהן, ובכל כפה עלעלים משני צדי השדרה, ושני אשכולות תמרים תחת הכותרת (עד 6.0.2 -
+        // גזע של חצאי גלילים ותשע כפות של לוח שטוח). הצורה, המידות והזהב - בחירת מודל
         const palm = (axis, face, out, u, y0, h) => {   // axis: the wall's direction; face: its outer face (z or x); out: +1/-1 outward
-          const P = new Group();
-          const put = (m, uu, vv, ww) => { if (axis === "x") m.position.set(uu, vv, face + out * ww); else m.position.set(face + out * ww, vv, uu); P.add(m); return m; };
-          put(new Mesh(new BoxGeometry(axis === "x" ? 1.1 : 0.3, h, axis === "x" ? 0.3 : 1.1), M2.stoneSmooth), u, y0 + h / 2, 0.15);
-          const trunkTop = y0 + h - 3.6;
-          for (let y = y0 + 0.6, i = 0; y < trunkTop - 0.2; y += 1.3, i++) {
-            const seg = new Mesh(new CylinderGeometry(0.19, 0.24, 1.25, 8, 1, false, 0, Math.PI), M2.gold);
-            seg.rotation.y = axis === "x" ? (out > 0 ? -Math.PI / 2 : Math.PI / 2) : (out > 0 ? 0 : Math.PI);
-            put(seg, u, y + 0.62, 0.3);
+          const P = new Group();   // local: x along the wall, y up, z outward
+          if (axis === "x") { P.position.set(u, 0, face); P.rotation.y = out > 0 ? 0 : Math.PI; }
+          else { P.position.set(face, 0, u); P.rotation.y = out > 0 ? HP : -HP; }
+          const add = (geo, mat, x, y, z, rz) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); if (rz) m.rotation.z = rz; P.add(m); return m; };
+          add(new BoxGeometry(1.1, h, 0.3), M2.stoneSmooth, 0, y0 + h / 2, 0.15);   // the pilaster
+          const trunkTop = y0 + h - 3.4;
+          for (let y = y0 + 0.35, i = 0; y < trunkTop - 0.05; y += 0.36, i++) {   // the trunk: rings of scales, narrowing upward
+            const k = (y - y0) / (trunkTop - y0), r = 0.25 - 0.08 * k;
+            const sg = new CylinderGeometry(r * 0.9, r * 1.1, 0.34, 12, 1, false, -HP, Math.PI); sg.scale(1, 1, 0.55);
+            add(sg, M2.gold, (i % 2 ? 0.012 : -0.012), y + 0.17, 0.3);
           }
-          for (let k = 0; k < 9; k++) {   // the crown: nine fronds fanning in the wall's plane, drooping at the sides
-            const a = (k - 4) / 4 * 1.25, len = 2.3 - Math.abs(k - 4) * 0.12;
-            const fr = new Mesh(new BoxGeometry(axis === "x" ? 0.16 : 0.06, len, axis === "x" ? 0.06 : 0.16), M2.gold);
-            const cu = Math.sin(a) * len / 2, cv = Math.cos(a) * len / 2;
-            put(fr, u + cu * 1.05, trunkTop + cv - Math.abs(Math.sin(a)) * 0.35, 0.36);
-            if (axis === "x") fr.rotation.z = -a; else fr.rotation.x = a;
+          const top = trunkTop + 0.1;
+          const leafG = (len) => new BoxGeometry(len, 0.045, 0.04);
+          for (let f = 0; f < 11; f++) {   // the fronds: up and out, drooping at their tips
+            const a = Math.PI * (-0.12 + 1.24 * f / 10), len = 2.05 - 0.35 * Math.abs(f - 5) / 5, ca = Math.cos(a), sa = Math.sin(a);
+            const P0 = [0, top], C = [ca * len * 0.5, top + sa * len * 0.5 + 0.3], T = [ca * len, top + sa * len * 0.62 - 0.42 * Math.abs(ca)];
+            const at = (t) => { const q = 1 - t; return [q * q * P0[0] + 2 * q * t * C[0] + t * t * T[0], q * q * P0[1] + 2 * q * t * C[1] + t * t * T[1]]; };
+            let prev = at(0);
+            for (let t = 0.08; t <= 1.0001; t += 0.08) {
+              const pt = at(t), dx = pt[0] - prev[0], dy = pt[1] - prev[1], L = Math.hypot(dx, dy) || 1e-3, ang = Math.atan2(dy, dx);
+              add(new BoxGeometry(L + 0.01, 0.06, 0.06), M2.gold, (pt[0] + prev[0]) / 2, (pt[1] + prev[1]) / 2, 0.36, ang);   // the midrib
+              if (t > 0.14) for (const sd of [-1, 1]) {   // a leaflet on each side, slanting back toward the crown
+                const lf = 0.48 * (1 - t * 0.55), la = ang + sd * 1.05 + Math.PI * 0.08 * sd, lx = Math.cos(la) * lf / 2, ly = Math.sin(la) * lf / 2;
+                add(leafG(lf), M2.gold, pt[0] + lx, pt[1] + ly - 0.04, 0.35, la);
+              }
+              prev = pt;
+            }
           }
+          const dateG = new SphereGeometry(0.075, 8, 6);
+          for (const sd of [-1, 1]) for (let k = 0; k < 9; k++) add(dateG, M2.gold, sd * (0.2 + (k % 3) * 0.08), top - 0.25 - Math.floor(k / 3) * 0.13, 0.38);   // two bunches of dates
           tmp.add(P);
         };
         const GATES = [];
