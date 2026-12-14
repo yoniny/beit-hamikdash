@@ -34,6 +34,93 @@
     ctx2.root.add(G);
     const FK = tm_figKit(ctx2, SH.priestKit, G);
     if (!FK) return;
+    // WALKERS_503 (יוני, 14.12.2026: ״תוסיף אנשים הולכים (בעזרה ופנימה - כהנים)״; ובעיר ובשווקים, ״שמי שיטייל שם במצב הליכה ירגיש
+    // כאילו הוא ממש הולך בירושלים״; ״זה יגנוב מלא משאבים״ - לכן): אנשים שהולכים מעצמם בכמה אזורים - כהנים בעזרה, ישראל בעזרת נשים
+    // (אנשים בלבד - כלל המודל), בהר הבית ובשוק. כל אזור נבנה רק בפעם הראשונה שהמבט קרוב אליו, ומתעדכן רק כשהמבט קרוב (ולא בזמן הדגמה,
+    // שלא יעברו בתוך דמויותיה). הדרכים: רשת של משבצות 2.5 אמות - משבצת פנויה כשהרצפה שבה (ctx.shared.floorY, רשימת הרצפות של ההליכה)
+    // היא רצפת האזור, ואין עליה דבר; ההולך הולך בקו ישר אל משבצת פנויה אחרת, רק כשכל הקו פנוי, נח מעט ובוחר אחרת. מספרם, מהירותם
+    // ובגדיהם - בחירות מודל
+    try {
+      const WGRP = new Group(); WGRP.name = "walkersAll"; WGRP.userData.noPickTree = true; ctx2.scene.add(WGRP);
+      const FKW = tm_figKit(ctx2, SH.priestKit, WGRP);
+      const ZONES = [
+        { k: "azarah", x0: 38, x1: 86, z0: -66, z1: 70, y: 16, n: 5, priest: true },
+        { k: "nashim", x0: 104, x1: 170, z0: -64, z1: 64, y: 6, n: 7 },
+        { k: "mount", x0: 60, x1: 210, z0: 162, z1: 200, y: 0, n: 8 },
+        { k: "shuk", x0: 166, x1: 330, z0: -240, z1: -224, y: null, n: 8, layer: "shukYerushalayim" }   // (רק כשהשווקים מוצגים)
+      ];
+      const ROBES = [0x3e4a5a, 0x5a4632, 0x2c2a28, 0x4f5a3a, 0x6a5a48, 0x30343c, 0x5a3c30, 0x464646];
+      const CS = 2.5, demoOn = () => (ctx2.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } });
+      const fy = (x, z, top) => { const f = ctx2.shared.floorY; const v = f ? f(x, top, z) : null; return typeof v === "number" && isFinite(v) ? v : null; };
+      const build = (Z) => {
+        Z.nx = Math.max(1, Math.floor((Z.x1 - Z.x0) / CS)); Z.nz = Math.max(1, Math.floor((Z.z1 - Z.z0) / CS));
+        Z.ok = new Uint8Array(Z.nx * Z.nz); Z.h = new Float32Array(Z.nx * Z.nz); Z.free = [];
+        Z.bi = 0; Z.ready = false;
+      };
+      // (הרשת נמדדת במנות, 120 משבצות בכל פריים - בלי עצירה כשמתקרבים בפעם הראשונה; כשנגמרה - ההולכים)
+      const stepBuild = (Z) => {
+        const top = (Z.y == null ? 60 : Z.y + 40), N = Z.nx * Z.nz, end = Math.min(N, Z.bi + 120);
+        for (; Z.bi < end; Z.bi++) { const i = Math.floor(Z.bi / Z.nz), j = Z.bi % Z.nz;
+          const x = Z.x0 + (i + 0.5) * CS, z = Z.z0 + (j + 0.5) * CS, y0 = fy(x, z, top);
+          if (y0 == null || (Z.y != null && Math.abs(y0 - Z.y) > 0.2)) continue;
+          let flat = true;   // (ארבע פינות המשבצת באותו גובה - אין עליה דבר, ואין מדרגה)
+          for (const [dx, dz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const y1 = fy(x + dx, z + dz, top); if (y1 == null || Math.abs(y1 - y0) > 0.25) { flat = false; break; } }
+          if (!flat) continue;
+          Z.ok[i * Z.nz + j] = 1; Z.h[i * Z.nz + j] = y0; Z.free.push(i * Z.nz + j);
+        }
+        if (Z.bi < N) return;
+        Z.ready = true; Z.W = [];
+        if (Z.free.length < 6) return;
+        let sd = 503 + Z.k.length * 17; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        Z.rnd = rnd;
+        for (let w = 0; w < Z.n; w++) {
+          const K = Z.priest ? FKW.kohen(20 + w, "walker_" + Z.k) : FKW.kohen(20 + w, "walker_" + Z.k, ROBES[(w * 3 + Z.k.length) % ROBES.length]);
+          const c = Z.free[Math.floor(rnd() * Z.free.length)];
+          const W = { K, c, x: Z.x0 + (Math.floor(c / Z.nz) + 0.5) * CS, z: Z.z0 + (c % Z.nz + 0.5) * CS, yaw: rnd() * 6.283, tx: null, tz: null, wait: rnd() * 4, ph: rnd() * 6 };
+          W.y = Z.h[c]; FKW.stand(K, W.x, W.y, W.z, W.yaw, 0); Z.W.push(W);
+        }
+      };
+      const cellAt = (Z, x, z) => { const i = Math.floor((x - Z.x0) / CS), j = Math.floor((z - Z.z0) / CS); return i < 0 || j < 0 || i >= Z.nx || j >= Z.nz ? -1 : i * Z.nz + j; };
+      const lineFree = (Z, x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 0.8); for (let s = 0; s <= n; s++) { const c = cellAt(Z, x0 + (x1 - x0) * s / n, z0 + (z1 - z0) * s / n); if (c < 0 || !Z.ok[c]) return false; } return true; };
+      const pick = (Z, W) => {
+        for (let k = 0; k < 24; k++) {
+          const c = Z.free[Math.floor(Z.rnd() * Z.free.length)], x = Z.x0 + (Math.floor(c / Z.nz) + 0.5) * CS, z = Z.z0 + (c % Z.nz + 0.5) * CS;
+          if (Math.hypot(x - W.x, z - W.z) < 6 || Math.hypot(x - W.x, z - W.z) > 40) continue;
+          if (lineFree(Z, W.x, W.z, x, z)) { W.tx = x; W.tz = z; return; }
+        }
+        W.wait = 2;
+      };
+      const _cp = new Vector3();
+      let lastT = null;
+      ctx2.animated.push((tms) => {
+        const t = tms / 1000, dt = lastT == null ? 0 : Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+        const cam = ctx2.camera; if (!cam) return;
+        cam.getWorldPosition(_cp);
+        const busy = demoOn();
+        for (const Z of ZONES) {
+          const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 90;
+          const lay = Z.layer ? ctx2.layers && ctx2.layers[Z.layer] : null;
+          const near = !busy && (!Z.layer || (lay && lay.visible)) && Math.hypot(_cp.x - cx, _cp.z - cz) < R && _cp.y < (Z.y == null ? 40 : Z.y) + 120;
+          if (!near) { if (Z.W) for (const W of Z.W) W.K.G.visible = false; continue; }
+          if (Z.bi == null) build(Z);
+          if (!Z.ready) { stepBuild(Z); continue; }
+          for (const W of Z.W) {
+            W.K.G.visible = true;
+            if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
+            if (W.tx == null) { pick(Z, W); continue; }
+            const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 1.15 * dt;
+            if (d < 0.2) { W.tx = null; W.wait = 1.5 + Z.rnd() * 5; FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); continue; }
+            const goal = Math.atan2(dx, dz); let dy = goal - W.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+            W.yaw += dy * Math.min(1, dt * 4);
+            const s = Math.min(v, d); W.x += dx / d * s; W.z += dz / d * s;
+            const c = cellAt(Z, W.x, W.z); if (c >= 0 && Z.ok[c]) W.y = Z.h[c];
+            W.ph += dt * 7.5;
+            FKW.stand(W.K, W.x, W.y + Math.abs(Math.sin(W.ph)) * 0.04, W.z, W.yaw, 0);
+          }
+        }
+      });
+      ctx2.shared.walkers = { zones: ZONES, build };   // (לבדיקות)
+    } catch (e) { console.warn("[walkers]", e && e.message); }
     // NITZ_KOHEN_503 (יוני, 13.12.2026, על שומרי עליית שער הניצוץ: ״איך זה נראה כהנים?״): עד עכשיו ישבו שם שלוש דמויות פשוטות של ההמון,
     // שנראו כחרוטים. עכשיו - שלושה כהנים בבגדי הכהונה, הדמויות המלאות של ההדגמות (SH.priestKit), עומדים לפני הספסל שבעלייה. העלייה נבנית
     // ב־30-courts.js לפני שערכת הכהנים קיימת, ולכן הם נבנים כאן ונוספים לקבוצת השומרים (נראים רק בשעת לילה, כמוה). עמידתם ומקומם - בחירת מודל
