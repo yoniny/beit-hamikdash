@@ -346,14 +346,15 @@
     // בהר הבית, דרומית לעזרות; כל כלי - מקום בתפריט (70-ui.slots.js, ״כלי עבודת הבוקר — אחד אחד״) ומבט מקרוב. מקום העמדה, השולחן, סדר
     // הכלים ומרחקיהם - בחירות מודל: ״המוצג כאן להמחשה בלבד״, לא מקומם ולא גודלם ביחס לבניין. הלשונות - אות באות מן הספרייה (תמיד 88,
     // מידות 89, ערכין 134)
-    const EXH_AT = [104, 0, 150], EXH_SP = 3.4, EXH_H = 1.6;
+    //@@include kel-kit
+    const EXH_AT = [104, 0, 150], EXH_SP = 5.2, EXH_H = 0.9;   // EXH_BIG_603: מרחק 5.2 ושולחן נמוך (עד 6.0.2: 3.4 ו־1.6) - לכלים המוגדלים
     const EXH_LIST = [
       // SPECIAL_ITEMS_503 (יוני, 14.12.2026: ״למה אין מחתות, מזרקים, ועוד כלים שכבר נמצאים בשימוש״): כל כלי שבהדגמות, לא רק מה שנזכר
       // בשמו במסכת תמיד - כסדר השימוש בהם; כלי של הדגמה אחרת (בזיכי הפסח, צלוחית הניסוך, הקלתות והסל) - make: אותה הצורה שבהדגמה שלו
       { k: "stick", name: "מקלו של איש הר הבית", ids: ["stick"], text: "״איש הר הבית היה מחזר על כל משמר ומשמר, ואבוקות דולקין לפניו... נכר שהוא ישן, חובטו במקלו״ (מידות א, ב).", refs: [["משנה מידות א, ב", { book: 89, index: 3 }]] },
       // (יוני, 14.12.2026: ״תכניס את הפקיע אם יש משהו כזה״ - בהדגמה ביד בן בבי; כפירושו הראשון של הברטנורא - רצועה להלקות)
       { k: "pakia", name: "הפקיע", ids: ["pakia"], text: "״בן בבי על הפקיע״ (שקלים ה, א). הברטנורא: ״להלקות הכהנים והלוים שנמצאו ישנים על משמרותיהם, שהיו שומרים את המקדש בלילה״; ״ובירושלמי מפרש, הפקיע, הפתילות של מנורה ושל בית השואבה״. במודל - כפירוש הראשון: רצועות במקל. צורתו - בחירת מודל.", refs: [["משנה שקלים ה, א", { book: 54, index: 31 }], ["ברטנורא שקלים ה, א", { book: 593, index: 182 }]] },
-      { k: "tools", name: "המגרפות והצנורות", ids: ["tool1", "tool2"], rot: Math.PI / 2, stack: 0.6, text: "״נטלו את המגרפות ואת הצנורות ועלו לראש המזבח״ (תמיד ב, א). צורתם - כרש״י (שמות כז, ג): ״מגרפות שנוטלים בהם הדשן, והן כמין כסוי הקדרה של מתכת דק ולו בית יד״; ״ומזלגתיו. כמין אנקליות כפופים... ובלשון חכמים צנוריות״.", refs: [["משנה תמיד ב, א", { book: 88, index: 7 }], ["רש״י שמות כז, ג", { book: 3692, index: 1904 }], ["רש״י שמות כז, ג", { book: 3692, index: 1906 }]] },
+      { k: "tools", name: "המגרפות והצנורות", ids: ["tool1", "tool2"], kit: "tools", text: "״נטלו את המגרפות ואת הצנורות ועלו לראש המזבח״ (תמיד ב, א). צורתם - כרש״י (שמות כז, ג): ״מגרפות שנוטלים בהם הדשן, והן כמין כסוי הקדרה של מתכת דק ולו בית יד״; ״ומזלגתיו. כמין אנקליות כפופים... ובלשון חכמים צנוריות״.", refs: [["משנה תמיד ב, א", { book: 88, index: 7 }], ["רש״י שמות כז, ג", { book: 3692, index: 1904 }], ["רש״י שמות כז, ג", { book: 3692, index: 1906 }]] },
       { k: "knife", name: "הסכין", ids: ["knife"], lay: true, text: "״נטל את הסכין והפריש את הראה מן הכבד, ואצבע הכבד מן הכבד״ (תמיד ד, ג). צורתה - בחירת מודל.", refs: [["משנה תמיד ד, ג", { book: 88, index: 25 }]] },
       { k: "mizrak", name: "המזרק", ids: ["mizrak"], text: "בו קיבל את הדם: ״שחט השוחט, וקבל המקבל. בא לו לקרן מזרחית צפונית, ונותן מזרחה צפונה״ (תמיד ד, א). רש״י (שמות כז, ג): ״ומזרקתיו. לקבל בהם דם הזבחים״.", refs: [["משנה תמיד ד, א", { book: 88, index: 23 }], ["רש״י שמות כז, ג", { book: 3692, index: 1905 }]] },
       { k: "bazichin", name: "בזיכי הכסף ובזיכי הזהב", ids: ["mizrak", "mizrak"], tint: ["silver", "gold"], text: "בפסח: ״הכהנים עומדים שורות שורות, ובידיהם בזיכי כסף ובזיכי זהב. שורה שכלה כסף כסף, ושורה שכלה זהב זהב. לא היו מערבין. ולא היו לבזיכין שולים, שמא יניחום ויקרש הדם״ (פסחים ה, ה).", refs: [["משנה פסחים ה, ה", { book: 53, index: 42 }]] },
@@ -379,11 +380,11 @@
     // רק כשהעמדה דולקת); מקומן במספרי הבית, כמו המבט (WARP - כמו שאר התוויות)
     const EXH_LAYER = new Group(); EXH_LAYER.name = "tamidExhibitLayer"; EXH_LAYER.visible = false; ctx2.scene.add(EXH_LAYER); ctx2.layers.tamidExhibit = EXH_LAYER;
     const exhPos = (i) => [EXH_AT[0] + i * EXH_SP, EXH_AT[1] + EXH_H, EXH_AT[2]];
-    EXH_LIST.forEach((e, i) => { const p = exhPos(i); ctx2.labels.push({ text: e.name, x: p[0], y: p[1] + 1.7, z: p[2] - 0.6, size: 0.75, layer: "tamidExhibit" }); });
+    EXH_LIST.forEach((e, i) => { const p = exhPos(i); ctx2.labels.push({ text: e.name, x: p[0], y: p[1] + 3.9, z: p[2] - 0.6, size: 1.0, layer: "tamidExhibit" }); });
     const EXH = {
       g: null, on: false, list: EXH_LIST,
       // (במספרי הבית: התפריט מעביר את המבט דרך WARP, והעמדה נבנית במקומות שאחרי WARP.p - שניהם נפגשים)
-      fly(k) { const i = Math.max(0, EXH_LIST.findIndex((e) => e.k === k)), p = exhPos(i); return { pos: [p[0], p[1] + 2.4, p[2] + 4.4], target: [p[0], p[1] + 0.45, p[2]] }; },
+      fly(k) { const i = Math.max(0, EXH_LIST.findIndex((e) => e.k === k)), p = exhPos(i); return { pos: [p[0], p[1] + 3.4, p[2] + 7.6], target: [p[0], p[1] + 1.3, p[2]] }; },
       sync() { if (!this.g) return; this.g.traverse((o) => { if (o.name === "magrefaReeds") o.visible = TM.magr === "shmuel"; }); },
       build() {
         if (this.g) return this.g;
@@ -392,9 +393,9 @@
         const L = EXH_LIST.length * EXH_SP + 1.2, cx = EXH_AT[0] + (EXH_LIST.length - 1) * EXH_SP / 2;
         const wp = (q) => { try { return WARP.p(q); } catch (_) { return q; } }, c0 = wp([cx, EXH_AT[1], EXH_AT[2]]), dx0 = c0[0] - cx, dz0 = c0[2] - EXH_AT[2];   // WARP: העמדה כולה במקום אחד אחרי ההזזה
         g.position.set(dx0, 0, dz0);
-        const top = new Mesh(new BoxGeometry(L, 0.22, 2.4), stone); top.position.set(cx, EXH_AT[1] + EXH_H - 0.11, EXH_AT[2]); g.add(top);
-        const runner = new Mesh(new BoxGeometry(L - 0.4, 0.02, 1.7), cloth); runner.position.set(cx, EXH_AT[1] + EXH_H + 0.01, EXH_AT[2]); g.add(runner);
-        for (const dx of [-L / 2 + 0.6, -L / 6, L / 6, L / 2 - 0.6]) { const leg = new Mesh(new BoxGeometry(0.5, EXH_H - 0.22, 1.8), stone); leg.position.set(cx + dx, EXH_AT[1] + (EXH_H - 0.22) / 2, EXH_AT[2]); g.add(leg); }
+        const top = new Mesh(new BoxGeometry(L, 0.22, 4.6), stone); top.position.set(cx, EXH_AT[1] + EXH_H - 0.11, EXH_AT[2]); g.add(top);
+        const runner = new Mesh(new BoxGeometry(L - 0.4, 0.02, 3.6), cloth); runner.position.set(cx, EXH_AT[1] + EXH_H + 0.01, EXH_AT[2]); g.add(runner);
+        for (const dx of [-L / 2 + 0.6, -L / 6, L / 6, L / 2 - 0.6]) { const leg = new Mesh(new BoxGeometry(0.5, EXH_H - 0.22, 4.0), stone); leg.position.set(cx + dx, EXH_AT[1] + (EXH_H - 0.22) / 2, EXH_AT[2]); g.add(leg); }
         const b = new Box3(), c = new Vector3();
         EXH_LIST.forEach((e, i) => {
           const p = exhPos(i);
@@ -421,22 +422,40 @@
               return B; });
             return [];
           };
-          const objs = e.make ? made() : e.ids.map((id) => { const P0 = w.props[id]; return P0 && P0.o ? P0.o.clone(true) : null; });
-          const n = objs.length;
+          // KEL_KIT_603 (יוני, 14.12.2026: ״הכלים של בית ראשון נראים אמיתיים... בבית שני נראים זבל״; 18: ״כן... תעשה את זה בכל הבית״):
+          // kit - כלי שצורתו כבעמדת כלי המקדש של בית ראשון (shared/frag/kel-kit.js): היעה והמזלג - כרש״י (שמות כז, ג), כמו שם
+          const kitOf = () => {
+            const cu = tm_copper(0xb4602c, 0.3, { metalness: 0.85 }); cu.side = DoubleSide;
+            if (e.kit === "tools") { const a = new Group(), z = new Group(); kel_yaa(a, cu); kel_mazleg(z, cu); return [a, z]; }
+            return [];
+          };
+          const objs = e.kit ? kitOf() : e.make ? made() : e.ids.map((id) => { const P0 = w.props[id]; return P0 && P0.o ? P0.o.clone(true) : null; });
+          // EXH_BIG_603: כל כלי מוגדל, כבעמדה של בית ראשון - כל הכלים שבמקום אחד יחד, עד 4.4 אמות לרוחב ו־3.2 לגובה, ולא פחות
+          // מגודלם (עד 6.0.2 בגודלם בהדגמה, על שולחן גבוה - קטנים מאוד מן המבט). ההגדלה - בחירת מודל: ״להמחשה בלבד״
+          const ig = new Group(), bb = new Box3();
+          let cur = 0;
           objs.forEach((o, j) => {
             if (!o) return;
-            if (e.tint && e.tint[j]) { const tm = e.tint[j] === "gold" ? goldM : silverM; o.traverse((q) => { if (q.isMesh && q.material && q.material.color && q.material.color.r + q.material.color.g + q.material.color.b > 1.2) q.material = tm; }); }   // (כל החלקים הבהירים; לא הדם)
+            if (e.tint && e.tint[j]) { const tm = e.tint[j] === "gold" ? goldM : silverM; o.traverse((q) => { if (q.isMesh && q.material && q.material.color && q.material.color.r + q.material.color.g + q.material.color.b > 1.2) q.material = tm; }); }
             // DoubleSide: כף המגרפה (כיפה דקה) נראתה רק מצד אחד - ומן המבט לא נראתה כלל
-            o.traverse((q) => { if (q.isMesh && q.material && !Array.isArray(q.material) && q.material.side !== DoubleSide) { q.material = q.material.clone(); q.material.side = DoubleSide; } });   // (״שורה שכלה כסף כסף, ושורה שכלה זהב זהב״)
-            // rot: סיבוב סביב האנך, שיראו את הכלי מן המבט (הקת של המגריפה, פני הצלצל, פני הסודר, החצוצרה לאורכה); stack: זה מאחורי זה
-            // ולא זה לצד זה (החצוצרות - ארוכות מן הרווח)
-            o.visible = true; o.position.set(0, 0, 0); o.rotation.set(e.flat ? -Math.PI / 2 : 0, e.rot || 0, e.lay ? Math.PI / 2 : 0, "YXZ");   // flat: שוכב על השולחן (הסודר); lay: מונח לאורכו (הסכין) o.scale.set(1, 1, 1); o.updateMatrixWorld(true);
+            o.traverse((q) => { if (q.isMesh && q.material && !Array.isArray(q.material) && q.material.side !== DoubleSide) { q.material = q.material.clone(); q.material.side = DoubleSide; } });
+            // rot: סיבוב סביב האנך, שיראו את הכלי מן המבט; flat: שוכב (הסודר); lay: מונח לאורכו (הסכין); stack: זה מאחורי זה (החצוצרות)
+            o.visible = true; o.position.set(0, 0, 0); o.scale.set(1, 1, 1);
+            o.rotation.set(e.flat ? -Math.PI / 2 : 0, e.rot || 0, e.lay ? Math.PI / 2 : 0, "YXZ");
+            o.updateMatrixWorld(true);
             b.setFromObject(o); b.getCenter(c);
-            const off = (j - (n - 1) / 2);
-            o.position.set(p[0] + (e.stack ? 0 : off * 1.15) - c.x, p[1] + 0.03 - b.min.y, p[2] + (e.stack ? off * e.stack : 0) - c.z);
+            const sz = b.max.clone().sub(b.min), gap = 0.12 * Math.max(sz.x, sz.z);
+            if (e.stack) { o.position.set(-c.x, -b.min.y, cur - b.min.z); cur += sz.z + gap; }
+            else { o.position.set(cur - b.min.x, -b.min.y, -c.z); cur += sz.x + gap; }
             o.traverse((q) => { q.userData = Object.assign({}, q.userData, { noPick: true }); });
-            g.add(o);
+            ig.add(o);
           });
+          ig.updateMatrixWorld(true); bb.setFromObject(ig);
+          const isz = bb.max.clone().sub(bb.min), ic = bb.getCenter(new Vector3());
+          const s = Math.max(1, Math.min(8, 4.4 / Math.max(isz.x, isz.z, 0.01), 3.2 / Math.max(isz.y, 0.01)));
+          ig.scale.setScalar(s);
+          ig.position.set(p[0] - ic.x * s, p[1] + 0.03 - bb.min.y * s, p[2] - ic.z * s);
+          g.add(ig);
         });
         ctx2.scene.add(g); this.g = g; this.sync(); return g;
       },
