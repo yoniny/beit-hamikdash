@@ -5021,6 +5021,28 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           const board = new Mesh(new PlaneGeometry(4.2, 1.6), new MeshStandardMaterial({ map: tex, roughness: 0.8, side: DoubleSide })); board.position.set(w0[0] + 3, yS + 2.6, EZ + 3); AQ.add(board);   // facing south: the west on its left
           for (const dx of [-1.7, 1.7]) mesh(AQ, new BoxGeometry(0.16, 2.6, 0.16), capM, w0[0] + 3 + dx, yS + 1.3, EZ + 2.95);
           R.sign = [w0[0] + 3, yS + 2.6, EZ + 3];
+          // EIN_EITAM_603 (יוני, 14.12.2026: ״תוסיף עין עיטם ממש חפש מקורות״): המעיין בראש האמה - סלע, ומתוכו המים יוצאים לבריכה קטנה
+          // ומשם אל האמה. מקומו האמיתי רחוק מן הקצה המצויר: הוא עומד כאן, בקצה, כסימן (בחירת מודל), וכך כתוב על הלוח. גובהו - אביי
+          // ביומא לא. (107:740): ״שמע מיניה עין עיטם גבוה מקרקע עזרה עשרים ושלש אמות״; ומהו - רש״י שם (2157:1138): ״ולפי ענין
+          // המקראות נראה לי שהוא מעיין מי נפתוח״. צורת הסלע והבריכה - בחירת מודל
+          { const sx = w0[0] - 5, sg = groundAt(sx, EZ, 80, w0[1] - 0.85), rockM = new MeshStandardMaterial({ color: 0x8d7d63, roughness: 0.97 }), mossM = new MeshStandardMaterial({ color: 0x5f6b3a, roughness: 1 });
+            const rk = (r, x, y, z, sx2, sy2, sz2, m) => { const o = new Mesh(new DodecahedronGeometry(r, 1), m || rockM); o.position.set(x, y, z); o.scale.set(sx2, sy2, sz2); o.rotation.set(x * 0.13, z * 0.31, y * 0.07); o.castShadow = o.receiveShadow = true; AQ.add(o); };
+            rk(3.2, sx - 2.4, sg + 1.6, EZ, 1.1, 0.8, 1.2); rk(2.2, sx - 1.2, sg + 2.6, EZ - 2.6, 1, 0.9, 1); rk(2.0, sx - 1.0, sg + 2.3, EZ + 2.8, 1, 0.85, 1); rk(1.2, sx - 3.2, sg + 4.0, EZ + 0.6, 1, 1, 1, mossM);
+            const pool = new Mesh(new CylinderGeometry(1.9, 1.9, 0.22, 28), waterM); pool.position.set(sx + 1.2, sg + 0.35, EZ); AQ.add(pool);
+            const rim = new Mesh(new TorusGeometry(1.95, 0.28, 8, 28).rotateX(Math.PI / 2), capM); rim.position.set(sx + 1.2, sg + 0.42, EZ); AQ.add(rim);
+            piece([sx - 0.6, sg + 1.4, EZ], [sx + 0.4, sg + 0.5, EZ], 0.22, 0.5, waterM, null);   // the water coming out of the rock
+            piece([sx + 3.1, sg + 0.35, EZ], [w0[0], w0[1] - 0.05, EZ], 0.3, 0.2, waterM, null);   // from the pool into the channel
+            const cv2 = document.createElement("canvas"); cv2.width = 768; cv2.height = 288; const c3 = cv2.getContext("2d");
+            c3.fillStyle = "#efe4c8"; c3.fillRect(0, 0, 768, 288); c3.strokeStyle = "#6b4a24"; c3.lineWidth = 8; c3.strokeRect(4, 4, 760, 280);
+            c3.fillStyle = "#3a2a14"; c3.direction = "rtl"; c3.textAlign = "center";
+            c3.font = "bold 60px Arial"; c3.fillText("עין עיטם", 384, 74);
+            c3.font = "bold 30px Arial"; c3.fillText("״שמע מיניה עין עיטם גבוה מקרקע עזרה", 384, 130); c3.fillText("עשרים ושלש אמות״ (יומא לא.)", 384, 168);
+            c3.font = "26px Arial"; c3.fillText("רש״י: ״נראה לי שהוא מעיין מי נפתוח״", 384, 214); c3.fillText("במודל: בקצה האמה המצוירת — מקומו רחוק יותר", 384, 254);
+            const tx3 = new CanvasTexture(cv2); tx3.colorSpace = SRGBColorSpace;
+            const bd = new Mesh(new PlaneGeometry(6.4, 2.4), new MeshStandardMaterial({ map: tx3, roughness: 0.8, side: DoubleSide })); bd.position.set(sx + 1.2, sg + 3.6, EZ + 4.2); AQ.add(bd);
+            for (const dx of [-2.8, 2.8]) mesh(AQ, new BoxGeometry(0.16, 3.6, 0.16), capM, sx + 1.2 + dx, sg + 1.8, EZ + 4.15);
+            R.eitam = [sx, sg, EZ];
+            if (SH.viewLimits && typeof SH.viewLimits.include === "function") SH.viewLimits.include([sx - 8, sg - 2, EZ + 16]); }
           if (SH.viewLimits && typeof SH.viewLimits.include === "function") SH.viewLimits.include([w0[0] - 6, yS - 2, EZ + 14]); }   // the eye may reach the sign
         R.wallW = [WALL_W - 2, yW, EZ];
         AQ.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
