@@ -575,6 +575,22 @@
     parent.add(m);
     return m;
   }
+  // MEASURE_CUPS_603: מדה של לח - כלי נחושת חלול, שפה מתרחבת מעט ושפך קטן, ושמן בתוכו עד סמוך לשפה. r - חצי הרוחב, h - הגובה
+  let MEAS_OIL = null;
+  function measureCup(parent, r, h, x = 0, y = 0, z = 0) {
+    const t = Math.max(0.012, r * 0.08), segs = 18;
+    const prof = [[0.001, 0], [r * 0.92, 0], [r, h * 0.12], [r, h * 0.82], [r * 1.06, h], [r * 1.06 - t, h], [r - t, h * 0.82], [r - t, h * 0.12], [r * 0.9 - t, t], [0.001, t]];
+    const cup = new Mesh(new LatheGeometry(prof.map((p) => new Vector2(p[0], p[1])), segs), M.bronze);
+    cup.position.set(x, y, z);
+    cup.castShadow = cup.receiveShadow = true;
+    parent.add(cup);
+    const lip = new Mesh(new ConeGeometry(t * 2.2, r * 0.45, 6, 1, true).rotateZ(-Math.PI / 2).translate(r * 1.12, h * 0.97, 0), M.bronze);   // השפך
+    cup.add(lip);
+    if (!MEAS_OIL) MEAS_OIL = new MeshStandardMaterial({ color: 0xb98d1a, roughness: 0.12, metalness: 0.05, emissive: 0x2a1c00 });
+    const oil = new Mesh(new CircleGeometry(r - t * 1.05, segs).rotateX(-Math.PI / 2).translate(0, h * 0.86, 0), MEAS_OIL);
+    cup.add(oil);
+    return cup;
+  }
   function ring(parent, r, tube, mat, x = 0, y = 0, z = 0, rotX = Math.PI / 2) {
     const m = new Mesh(new TorusGeometry(r, tube, 10, 28), mat);
     m.rotation.x = rotX;
@@ -1182,5 +1198,5 @@
     };
     return LAMB_KIT = { mat, pose, build };
   }
-  var H = { occ, OCC, box, cyl, wall, stairs, ramp, columnGeo, colonnade, crenellate, ring, lathe, doors, uvWorld, uvWorldBox, instancify, lambKit };
+  var H = { occ, OCC, box, cyl, wall, stairs, ramp, columnGeo, colonnade, crenellate, ring, lathe, measureCup, doors, uvWorld, uvWorldBox, instancify, lambKit };
 

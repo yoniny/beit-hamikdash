@@ -276,6 +276,9 @@
         try { tm_people(ctx2).crowd(grp2, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
         H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // ספסל ליד הכותל
       }
+      // FLOAT_KOHEN_603 (יוני, 14.12.2026: ״הכהן באויר לשכת האבן״, ״נשאר כך גם במבט לשכת הגזית״): העלייה מוסתרת עם גגות הלשכות
+      // (ctx2.lishkotCut), אבל הכהן והספסל נוספו אליה אחרי שהועברו חלקיה לרשימה - ולכן נשארו תלויים באוויר מעל הגג הפתוח. עכשיו גם הם
+      if (Array.isArray(ctx2.lishkotCut)) for (const m of beIn.children.slice(n0)) if (!ctx2.lishkotCut.includes(m)) ctx2.lishkotCut.push(m);
     }
     SH.beitEven = {
       mode: "rashi",

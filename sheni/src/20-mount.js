@@ -284,7 +284,7 @@
         g.add(leaf);
       }
     }
-    gateTrim({ axis: "z", gx: CO.harE, gz: 0, doorMat: M2.bronze, inward: 1, wl: wallE });
+    gateTrim({ axis: "z", gx: CO.harE, gz: 0, doorMat: M2.bronze, inward: 1, wl: wallE, leaves: false });   // DOORS_ONCE_603: גם בשער שושן היו שני זוגות כנפיים - של נחושת כאן, ושל זהב למטה
     for (const eb of [H2.box(g, 0.6, 1.7, 10, M2.stoneLight, CO.harE + 2.6, 20.5, 0), H2.box(g, 0.5, 1.4, 8.4, M2.stoneSmooth, CO.harE + 2.9, 20.65, 0), H2.box(g, 0.45, 1.0, 5, M2.marble, CO.harE + 3.1, 20.85, 0)]) H2.occ(eb).userData.fadeWith = wallE;
     // 1.9.1: the readings' switch - whatever was built to fade with the gate piece (the trim, the emblem, the foundation, the pilasters)
     // follows the active reading's gate piece
@@ -329,7 +329,7 @@
     // step down in the air): it ends at the wall's outer face, where the ramp begins
     gateTrim({ axis: "x", gx: 0, gz: CO.harS, inward: -1, wl: wallS, leaves: false, sillCut: 1 });
     gateTrim({ axis: "x", gx: 110, gz: CO.harS, inward: -1, wl: wallS, leaves: false, sillCut: 1 });
-    gateTrim({ axis: "z", gx: CO.harW, gz: 0, inward: -1, wl: wallW });
+    gateTrim({ axis: "z", gx: CO.harW, gz: 0, inward: -1, wl: wallW, leaves: false });   // DOORS_ONCE_603 (יוני, 14.12.2026, על שער קיפונוס: ״יש פה שתי דלתות״): לשער יש כנפי זהב (H2.doors, למטה), וכנפי הארז שבכאן עמדו לפניהן
     // CHULDA_RAMPS_B2 (fix-b2, 22.11.2026 - the user's decision 103: "שערי חולדה — כבש משופע תמיד, במקום מדרגות"; Chalamish, "אלחנן וחיים
     // שמחים בירושלים" pp. 12, 14: "התהלוכה יורדת בכבש הדרומי של הר הבית"): before each gate of Chulda a sloping ramp, 16 wide, from the
     // gate's sill (y 0, the wall's outer face) down at one in two to where it meets the ground (found on the terrain; the ground falls

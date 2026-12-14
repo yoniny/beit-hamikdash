@@ -1231,9 +1231,11 @@
         const TX = cx + 0.5, TZ = cz + 2.6;   // OIL_DOORS_B2: the measures' table out of the aisle (cx + 5, cz + 5.6 until now)
         H2.box(g, 6.4, 1.1, 1.6, M2.stoneSmooth, TX, 6, TZ);   // the measures' table
         const MEAS = [[1], [1 / 2], [1 / 3], [1 / 4], [1 / 12], [1 / 24], [1 / 48]];
+        // MEASURE_CUPS_603 (יוני, 14.12.2026: ״כלי המדידה... עם שמן בפנים, שיראה כלי מדידה, לא סתם אבנים״): עד 6.0.2 כל מדה הייתה גליל
+        // מלא. עכשיו כל מדה היא כלי חלול: דופן דקה, שפה מתרחבת מעט ושפך קטן, ובתוכו שמן עד סמוך לשפה. צורתן - בחירת מודל
         MEAS.forEach(([v], i) => {
-          const k = Math.cbrt(v), r = 0.34 * k, h = 0.7 * k;
-          H2.lathe(g, [[0, 0], [r, 0], [r, h], [r * 0.92, h]], M2.bronze, TX - 2.65 + i * 0.85, 7.1, TZ, 14);
+          const k = Math.cbrt(v);
+          H2.measureCup(g, 0.34 * k, 0.7 * k, TX - 2.65 + i * 0.85, 7.1, TZ);
         });
         {
           const X0 = c.x0, Z0 = c.z0;   // the chamber's corner (93.5, 27.5); inside: x 96..132.2, z 28.8..65
@@ -1327,12 +1329,17 @@
         lbl("אחיה — הממונה על הנסכים", OILX, 11.4, cz, 1.2);
         // ACHIYA_COUNTER_503 (הערות יוני 12.2026, ב2 6: ״את אחיה בלשכת השמנים — תוסיף לו דלפק מאבן ועליו שמנים וכלי המדידה״): לפניו דלפק אבן,
         // ועליו שני כדי שמן וחמש מדות קטנות של לח בגדלים יורדים. הדלפק, מקומו ומידותיו — בחירת מודל
-        { const DX = OILX - 1.35, stoneM = M2.stoneSmooth || M2.stone;
-          H2.box(g, 0.9, 1.05, 2.2, stoneM, DX, 6, cz);
-          H2.box(g, 1.0, 0.08, 2.3, stoneM, DX, 7.05, cz);
-          for (const [dz, h] of [[-0.75, 0.55], [-0.4, 0.5]]) { H2.cyl(g, 0.14, 0.18, h, M2.bronze, DX, 7.13, cz + dz, 14); H2.cyl(g, 0.06, 0.12, 0.12, M2.bronze, DX, 7.13 + h, cz + dz, 12); }
-          [0.13, 0.11, 0.09, 0.075, 0.06].forEach((r, i) => H2.cyl(g, r, r * 0.9, r * 1.4, M2.bronze, DX, 7.13, cz + 0.05 + i * 0.22, 14));
-          lbl("הדלפק של אחיה — שמן ומדות", DX, 8.4, cz - 0.9, 0.8); }
+        { const DX = OILX - 0.78, stoneM = M2.stoneSmooth || M2.stone;   // COUNTER_HANDS_603: קרוב אליו (עד 6.0.2 ‏OILX - 1.35, וידיו נשארו באוויר)
+          // COUNTER_HANDS_603 (יוני, 14.12.2026: ״הידיים שלו כפופות סתם... תגביה קצת את הדלפק, ואז הוא יניח את הידיים על הדלפק״): הדלפק
+          // גבוה עכשיו כגובה ידיו (משטחו 2.05 אמות מעל הרצפה), וקרוב אליו, כך שכפות ידיו מונחות עליו. ושני כדי השמן - כדי חרס
+          const H = 1.97, TOP = 6 + H + 0.08;
+          H2.box(g, 0.9, H, 2.2, stoneM, DX, 6, cz);
+          H2.box(g, 1.0, 0.08, 2.3, stoneM, DX, 6 + H, cz);
+          const jug = new LatheGeometry([[0, 0], [0.13, 0.02], [0.19, 0.2], [0.19, 0.36], [0.12, 0.5], [0.07, 0.58], [0.09, 0.64]].map((p) => new Vector2(p[0], p[1])), 16);
+          const jugM = new MeshStandardMaterial({ color: 0xb48660, roughness: 0.85 });
+          for (const dz of [-0.82, -0.42]) { const j = new Mesh(jug, jugM); j.position.set(DX + 0.1, TOP, cz + dz); j.castShadow = j.receiveShadow = true; g.add(j); }
+          [0.13, 0.11, 0.09, 0.075, 0.06].forEach((r, i) => H2.measureCup(g, r, r * 1.4, DX - 0.05, TOP, cz + 0.05 + i * 0.24));
+          lbl("הדלפק של אחיה — שמן ומדות", DX, TOP + 1.3, cz - 0.9, 0.8); }
       }
       eznLbl[c.name] = ctx2.labels.slice(l0);
     }

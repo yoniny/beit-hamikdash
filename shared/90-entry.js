@@ -4639,6 +4639,10 @@
           const mesh = new Mesh(mg, o0.material);
           mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.renderOrder = o0.renderOrder; mesh.frustumCulled = o0.frustumCulled;
           mesh.name = "tmBatch"; mesh.userData.tmBatch = true; mesh.userData.noFade = true;   // (not a wall to fade or to hold the eye: its parts were none)
+          // BATCH_NOWARP_603 (יוני, 14.12.2026, על הסורג: ״המסגרת ברחה״): בבית שני (58-warp.js) כל מה שנוסף לבית מוזז לפי מידות הרמב״ם
+          // כשהוא נוסף. האיחוד בנוי מן החלקים כפי שהם כבר מצוירים - אחרי ההזזה - ולכן אסור להזיז אותו שוב. עד 6.0.2 הוא הוזז פעם
+          // שנייה, וכל חלק קטן שאוחד צויר רחוק מן המקום שלו (קורות הסורג על הרצפה, שבע וחצי אמות ממזרח לסורג)
+          mesh.userData.noWarp = true;
           par.add(mesh);
           const b = { mesh, parts: L.map((o) => ({ o, s: snap(o), mask: o.layers.mask })), done: false };
           // BATCH_CLONE_451 (the user 26.11.2026, the ark's demonstration: "הארון נחצה לשניים (חצי נעלם)"): a demonstration that copies the
