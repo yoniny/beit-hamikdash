@@ -4584,7 +4584,7 @@
     // Yose's and R. Meir's one parochet) - into the heichal, as the outer one's. The height, the reach and the corner's form - model choices.
     const PAR_Y = FL + houseRise(-45), PAR_H = 39.9 - houseRise(-45), PAR_BEND = 2;
     const PAR_W = 18.78, PAR_T = 0.12, PAR_FOLD = 5, PAR_LIFT = 0.16;   // liner to liner (a hair into each); the cloth; the corner's legs; the fold off the face
-    const TYT_OUT = 1, TYT_AMAH = 0.35, TYT_Y = 5.5;   // TYT_218: the corner's reach east into the heichal, into the amah; the hook's height (HP_FOLD_N1: the reach was 3 - it filled the way along the wall, and the High Priest walked through it; now 1)
+    const TYT_OUT = 2, TYT_AMAH = 0.35, TYT_Y = 7;   // TYT_CORNER_603 (יוני: ״אני רוצה שאתה תזהה את התקלה... בשתי הקריאות האלו״ - בשיטת התוי״ט הפינה נראתה כרצועה דקה, בלי פתח): שתי אמות מזרחה והקרס בגובה שבע (1 ו־5.5 עד עכשיו), והפתח שתחתיה נראה   // TYT_218: the corner's reach east into the heichal, into the amah; the hook's height (HP_FOLD_N1: the reach was 3 - it filled the way along the wall, and the High Priest walked through it; now 1)
     const parFaces = [];   // [mesh, side]: the woven faces, dressed by the figures below; side +1 toward the heichal (east), -1 toward the devir
     const parRolls = [];   // the folds' round edges (Rashi), in the plain weave below
     const parShape = (pts) => { const s = new Shape(); pts.forEach(([a, b], i) => (i ? s.lineTo(a, b) : s.moveTo(a, b))); return s; };
@@ -4603,12 +4603,14 @@
       return geo;
     };
     // the Rid's hooks: a gold peg out of the wall along the cloth's east face, its end turned up; a loop on the cloth's edge round it
-    const RID_X = 0.15, RID_IN = 0.26;   // the pegs' line off the cloth's middle; their length out of the wall
-    const pegG = new CylinderGeometry(0.032, 0.032, RID_IN, 8);
+    // RID_HOOKS_603 (יוני, 14.12.2026: ״אני רוצה שאתה תזהה את התקלה... בשתי הקריאות האלו״ - בשיטת הריד הווים כמעט לא נראו): הווים והלולאות
+    // כפליים בעובי ובגודל (0.032 ו־0.1 עד עכשיו), כדי שייראו מן המבט; מידותיהם - בחירת מודל
+    const RID_X = 0.15, RID_IN = 0.4;   // the pegs' line off the cloth's middle; their length out of the wall
+    const pegG = new CylinderGeometry(0.065, 0.065, RID_IN, 10);
     pegG.rotateX(Math.PI / 2);
-    const pegTipG = new CylinderGeometry(0.028, 0.028, 0.11, 8);
-    const loopG = new TorusGeometry(0.1, 0.02, 6, 14);
-    const looseG = new TorusGeometry(0.16, 0.02, 6, 16);   // the way in: "שלא היו קושרים אותם בהידוק" - a loop hanging slack on its peg
+    const pegTipG = new CylinderGeometry(0.058, 0.058, 0.2, 10);
+    const loopG = new TorusGeometry(0.17, 0.038, 8, 18);
+    const looseG = new TorusGeometry(0.25, 0.038, 8, 20);   // the way in: "שלא היו קושרים אותם בהידוק" - a loop hanging slack on its peg
     // one parochet: x - its place; open - +1 its way in by the south wall, -1 by the north; hh - its height
     const mkPar = (x, open, hh, reaches) => {
       const G = new Group();
@@ -4661,8 +4663,8 @@
       for (const zs of [-1, 1]) for (let y = 1; y < hh - 0.3; y += 2) {
         const zc = zs * (PAR_W / 2 - RID_IN / 2);
         pegs.push(m4(RID_X, y, zc));
-        tips.push(m4(RID_X, y + 0.045, zs * (PAR_W / 2 - RID_IN + 0.02)));
-        if (zs === open && y < PAR_FOLD) slack.push(m4(RID_X, y - 0.06, zc)); else loops.push(m4(RID_X, y, zc));
+        tips.push(m4(RID_X, y + 0.1, zs * (PAR_W / 2 - RID_IN + 0.04)));
+        if (zs === open && y < PAR_FOLD) slack.push(m4(RID_X, y - 0.12, zc)); else loops.push(m4(RID_X, y, zc));
       }
       instMesh(rid, pegG, M2.gold, pegs, false);
       instMesh(rid, pegTipG, M2.gold, tips, false);
