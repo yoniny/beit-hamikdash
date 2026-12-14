@@ -1938,8 +1938,11 @@
       const tubeG = new CylinderGeometry(TUBE_R, TUBE_R, TUBE_L, 8, 1, true); tubeG.rotateX(Math.PI / 2);
       const endG = new CircleGeometry(TUBE_R * 0.8, 10), endGb = endG.clone().rotateY(Math.PI);
       const post = [];                                                                        // a post (סניף), floor to the stack's top,
-      box(post, 2 * LOAF_X - 0.012, STACK_TOP, POST_T, 0, 0, 0);
-      for (let k = 0; k < 5; k++) box(post, 2 * LOAF_X - 0.06, 0.025, 0.03, 0, TBL_TOP + (k + 1) * LOAF_H - TUBE_R - 0.025, -(POST_T / 2 + 0.015));   // with its five branches on the inner face
+      // KANIM_SEEN_603 (יוני, 14.12.2026: ״א וכזאת לא רואים את הקנים״): בשיטת רבי חנינא (תיבה פרוצה) כל חלה נחה על הקנים שתחתיה - רווח
+      // בעובי קנה בין חלה לחלה, והקנים נראים בו מן הצד (עד 6.0.2 שכבו בתוך בסיס החלה שמעליהם). הרווח - בחירת מודל
+      const GAP = 2 * TUBE_R + 0.012, yK = (k) => TBL_TOP + (k + 1) * LOAF_H + k * GAP + GAP / 2;
+      box(post, 2 * LOAF_X - 0.012, STACK_TOP + 5 * GAP, POST_T, 0, 0, 0);
+      for (let k = 0; k < 5; k++) box(post, 2 * LOAF_X - 0.06, 0.025, 0.03, 0, yK(k) - TUBE_R - 0.025, -(POST_T / 2 + 0.015));   // with its five branches on the inner face
       const postG = mergeGeometries(post), postGb = postG.clone().rotateY(Math.PI);           // for the +z side / the -z side
       const postB = [];                                                                       // SHOWBREAD_SHAPE_211: from the table's top
       box(postB, 2 * LOAF_X - 0.012, STACK_TOP - TBL_TOP, POST_T, 0, TBL_TOP, 0);
@@ -1949,15 +1952,15 @@
       for (const sx of [-1, 1]) {
         const xc = sx * STACK_X;
         for (const sz of [-1, 1]) put(rig, sz > 0 ? postG : postGb, xc, 0, sz * POST_Z);
-        for (let i = 0; i < 6; i++) put(bread, loafG, xc, TBL_TOP + i * LOAF_H, 0);              // the six loaves of this stack
+        for (let i = 0; i < 6; i++) put(bread, loafG, xc, TBL_TOP + i * (LOAF_H + GAP), 0);      // the six loaves of this stack (KANIM_SEEN_603)
         for (const sz of [-1, 1]) put(rigB, sz > 0 ? postBG : postBGb, xc, 0, sz * POST_ZB);      // SHOWBREAD_SHAPE_211
         for (let i = 0; i < 6; i++) put(breadB, loafB, xc, TBL_TOP + i * LOAF_H, 0);
         for (let k = 0; k < 5; k++) {                                                           // 3 + 3 + 3 + 3 + 2 tubes
           const y = TBL_TOP + (k + 1) * LOAF_H;
           for (const dx of k < 4 ? [-0.27, 0, 0.27] : [-0.17, 0.17]) {
-            put(rig, tubeG, xc + dx, y, 0);
-            put(ends, endG, xc + dx, y, TUBE_L / 2 + 0.001);                                    // the hollow ends, dark dots on the posts
-            put(ends, endGb, xc + dx, y, -TUBE_L / 2 - 0.001);
+            put(rig, tubeG, xc + dx, yK(k), 0);
+            put(ends, endG, xc + dx, yK(k), TUBE_L / 2 + 0.001);                                // the hollow ends, dark dots on the posts
+            put(ends, endGb, xc + dx, yK(k), -TUBE_L / 2 - 0.001);
             put(rigB, tubeBG, xc + dx, y, 0);                                                    // SHOWBREAD_SHAPE_211: the reeds under the keels ("מורשא עביד להו")
             put(endsB, endG, xc + dx, y, TUBE_LB / 2 + 0.001);
             put(endsB, endGb, xc + dx, y, -TUBE_LB / 2 - 0.001);
