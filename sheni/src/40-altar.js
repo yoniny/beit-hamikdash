@@ -2863,11 +2863,12 @@
       const ghostL = { text: "כאן עמד המזבח לשיטה הקודמת", x: ACX, y: F + 16, z: 0, size: 1.6, box: true, rim: "#ff3b30", layer: "altarGhost", far: 260 };
       ctx2.labels.push(ghostL);
       let slide = null, ghostT = 0;
+      const slide0ms = 3000;   // GHOST_OFF_603
       if (ctx2.animated) ctx2.animated.push(() => {
         if (!slide) return;
         const u = Math.min(1, (performance.now() - slide.t0) / slide.ms), e = u * u * (3 - 2 * u);
         if (u < 1) PLACE.set(slide.key, slide.a + (slide.b - slide.a) * e);
-        else { const k = slide.key; slide = null; PLACE.set(k); clearTimeout(ghostT); ghostT = setTimeout(() => { ghostG.visible = false; }, 4000); }
+        else { const k = slide.key; slide = null; PLACE.set(k); clearTimeout(ghostT); ghostT = setTimeout(() => { ghostG.visible = false; if (ctx2.requestRender) ctx2.requestRender(); }, 4000); }
       });
       const PLACE = {
         current: "middot",
@@ -2880,6 +2881,10 @@
           ghostL.z = oz;
           try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === ghostL) { sp.position.z = oz; break; } } catch (_) {}
           ghostG.visible = true; clearTimeout(ghostT);
+          // GHOST_OFF_603 (יוני, 14.12.2026: ״הריבוע הצף האדום שמציג את מקום המזבח לא נכבה במעבר למתג אחר״): נכבה גם בבחירה הבאה
+          // שבתפריט (autoOff.flush), ובשעון קבוע מן ההתחלה - לא רק בסוף ההחלקה (שאינה מסתיימת כשאין ציור)
+          { const AO = ctx2.ui && ctx2.ui.autoOff; if (AO && typeof AO.arm === "function") AO.arm("altarGhost", () => { ghostG.visible = false; }, null); }
+          ghostT = setTimeout(() => { ghostG.visible = false; if (ctx2.requestRender) ctx2.requestRender(); }, slide0ms + 4000);
           this.current = key;
           slide = { key, a, b, t0: performance.now(), ms: 3000 };
           return true;

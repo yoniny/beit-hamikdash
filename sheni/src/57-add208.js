@@ -3391,7 +3391,7 @@
               for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); boxes.push(g.boundingBox.clone().applyMatrix4(m4)); }
             } else boxes.push(OBS.bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld).clone());
             for (const b of boxes) {
-              if (b.max.x < 29.5 || b.min.x > 76.5 || b.max.z < -30.5 + dzW || b.min.z > 46 + dzW) continue;   // the rows' reach (Z0 .. Z1 below, in the altar's frame)
+              if (b.max.x < 29.5 || b.min.x > 76.5 || b.max.z < (SH.altarPlace && SH.altarPlace.current === "north" ? -42.1 : -18) ||   /* BENCH_RINGS_603: מקום קבוע בעזרה */ b.min.z > 46 + dzW) continue;   // the rows' reach (Z0 .. Z1 below, in the altar's frame)
               if (b.max.y < F + 0.02 || b.min.y > F + RH + 0.05) continue;   // above the rows, or under the floor
               if (b.max.x - b.min.x > 40 && b.max.z - b.min.z > 40) continue;   // the floors and the courts' great merged walls
               list.push({ o, b });
@@ -3428,7 +3428,10 @@
       // אאיצטבי"): the rows begin at the slaughter place - half an amah before its rings (world z -17.9; the rings' ground stays smooth,
       // BENCH_RINGS_420) - and reach the altar's base all round, its corners too (until 4.8.6 they began at -14.4 here, world -1.9:
       // nothing between the rings and the altar's north face). The reading - the user's
-      const Z0 = -28.6, Z1 = 45.5;   // RINGS_FREE_503 (הערות יוני 12.2026, ב2 17: ״הטבעות נבלעים בתוך הפספסים״ - בבדיקה בעין שורת הטבעות הדרומית ישבה בשפת האיצטבאות): עוד 1.3 אמה ריקה לפני הטבעות   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
+      // BENCH_RINGS_603 (יוני, 14.12.2026: ״בשיטות מיקומי המזבח, הטבעות נכנסות לתוך הפספסים, נעלמות״): האיצטבאות נבנות במסגרת המזבח,
+      // והטבעות אינן זזות עמו - בשיטות שהמזבח זז בהן צפונה (רבי יהודה, רבי יוסי) תחילתן נכנסה לתוך הטבעות. מעתה תחילתן במקום קבוע
+      // בעזרה, שתי אמות פחות עשירית דרומית לשורת הטבעות הדרומית (כבשיטת המשנה עד כאן), ובשיטת רבי יוסי - לשורה האחת שלו (z -42)
+      const Z0 = (APc && APc.current === "north" ? -40.1 : -16.1) - dzW, Z1 = 45.5;   // RINGS_FREE_503 (הערות יוני 12.2026, ב2 17: ״הטבעות נבלעים בתוך הפספסים״ - בבדיקה בעין שורת הטבעות הדרומית ישבה בשפת האיצטבאות): עוד 1.3 אמה ריקה לפני הטבעות   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
       // BENCH_ULAM_487 (the check of 8.12.2026 - the user, 01:48: "תוודא ששום דבר לא נתקע באצטבאות... כולל הכל"): the rows west of the
       // ulam's lowest step stood inside the twelve steps (the steps solid to the floor - 40-altar.js PROF, 50-heichal.js): Bartenura's
       // steps end at 36.5, Tiferet Yisrael's at 38.5, the Rambam's at 23.5 (39.5 less the flat before them). The rows begin east of them,
