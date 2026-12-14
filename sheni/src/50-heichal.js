@@ -919,8 +919,9 @@
           }
         }
         // HOLLOW_WALL_603: מסגרת כחולה סביב כותל ההיכל כולו (שש אמות, מרגלי התא התחתון עד ראשו) - שייראה ככותל אחד חלול, והתאים בתוכו
-        { const zz = Z(0, 6), y0 = yb(SH, 0), y1 = SH[3], fr = new LineSegments(new EdgesGeometry(new BoxGeometry(XE - XI, y1 - y0, zz[1] - zz[0])), new LineBasicMaterial({ color: 0x2f7de1 }));
-          fr.position.set((XI + XE) / 2, (y0 + y1) / 2, (zz[0] + zz[1]) / 2); fr.userData.noPick = true;   /* בלי depthTest: false - שלא תיראה המסגרת דרך הכתלים מן העזרה */ (s > 0 ? P.south : P.grp).add(fr); }
+        { const zz = Z(0, 6), y0 = yb(SH, 0), y1 = SH[3], fr = new LineSegments(new EdgesGeometry(new BoxGeometry(XE - XI, y1 - y0, zz[1] - zz[0])), new LineBasicMaterial({ color: 0x2f7de1, depthTest: false, transparent: true }));
+          fr.position.set((XI + XE) / 2, (y0 + y1) / 2, (zz[0] + zz[1]) / 2); fr.renderOrder = 12; fr.userData.noPick = true;   /* נראית דרך הכתלים - ולכן רק כשהחתך של התאים פתוח (השכבה cellsSection) */
+          ctx2.animated.push(() => { const L = ctx2.layers && ctx2.layers.cellsSection; fr.visible = !!(L && L.visible); }); (s > 0 ? P.south : P.grp).add(fr); }
         if (same) boxXZ(s, XWE, XE, SO[3] - 1, SO[3] - 0.25, ...Z(0, 25));   // the cells' roof (under the walk)
         else {
           boxXZ(s, XWE, XE, SO[3] - 1, SO[3] - 0.25, ...Z(6, 25));
