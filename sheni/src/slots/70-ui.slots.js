@@ -1660,7 +1660,7 @@
           ],
           current: "butchers",
           onPick: (k) => { try { setLayer("shukYerushalayim", true); } catch (_) {} const O = ctx.shared.shukOpt; if (O) { if (typeof O.build === "function") O.build(); if (typeof O.set === "function") O.set("ptm", k); } },
-          fly: (k) => { fly([296.8, -22.6, -239], [295.3, -23.2, -225]); }
+          fly: (k) => { fly([291, -22.8, -232.5], [312, -25.6, -232]); }   // SHUK_VIEW_603 (יוני, 14.12.2026: ״המתג הזה לא מביא כלום״): המבט עמד מול דלת נעולה; עכשיו לאורך הרחוב - השלט, החנויות הפתוחות והסחורה שבהן
         });
         opRow({
           id: "sh_shuk_elyon", short: "השוק העליון — שני פירושי הברטנורא", cardFly: true,
