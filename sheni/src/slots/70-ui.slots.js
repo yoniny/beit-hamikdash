@@ -1115,6 +1115,16 @@
       //     the First Temple's.
       // The demonstrations stay in their subjects too (the user's decision 205: "אותן אני צריך גם בתוך התפריט, שהוא בעצם לימוד נושא").
       { const g0 = PLACES.find((g) => g[0] === "ההיכל ופנים"); if (g0) g0[1].unshift({ t: "ההיכל מבחוץ", view: "heichalFront", key: "heichalFront" }); }
+      // SPECIAL_ITEMS_503 (יוני, 14.12.2026): ״כלי עבודת הבוקר — אחד אחד״ - כל כלי מיוחד שבהדגמת סדר עבודת הבוקר מקום משלו: עמדת התצוגה
+      // (55-tamid.js, ctx.shared.tamid.exhibit) נדלקת, והמבט מקרוב אל הכלי; הדבר והמקורות - שלו
+      { const X = ctx.shared.tamid && ctx.shared.tamid.exhibit;
+        if (X && typeof X.list === "function") {
+          const feat = () => ({ key: "tamidExhibit", timed: false, isOn: () => !!X.on(), on: () => X.set(true), off: () => X.set(false) });
+          const each = X.list().map((e) => { const f = X.fly(e.k); return { t: e.name, cam: f.pos, tg: f.target, feature: feat(),
+            info: e.text + "\n\nבמודל: המוצג כאן להמחשה בלבד — העתק הכלי שבהדגמה, על שולחן בהר הבית; לא מקומו ולא סדר עבודתו.", refs: e.refs }; });
+          const at = PLACES.findIndex((g) => g[0] === "ההיכל ופנים");
+          PLACES.splice(at >= 0 ? at + 1 : PLACES.length, 0, ["כלי עבודת הבוקר — אחד אחד", each]);
+        } }
       ui_menuOrder(PLACES, { groups: [
         ["הר הבית ועזרת נשים", ["הר הבית", "המשמרות", "מעיין השילוח", "ניסוך המים מן השילוח — הדגמה", "שערי חולדה", "הליכת עולה רגל", "הבאת ביכורים — הדגמה",
           "דין המנעל בהר הבית", "הסטיו המלכותי", "אמת המים — היציאה לנחל קדרון", "הר המשחה", "שריפת הפרה — הדגמה", "שער שושן", "שושן הבירה", "שער טדי", "שווקי ירושלים — מצפון־מזרח להר הבית", "שווקי ירושלים — הרקחים, הצורפים והרוכלים", "שווקי ירושלים — שוק של פטמים (או של צמרים)", "שווקי ירושלים — שוק הבהמות", "שווקי ירושלים — השוק העליון", "שער קיפונוס", "הכותל המערבי", "גנת הוורדים",

@@ -97,7 +97,8 @@
       // כל אחד ואחד מוציא עשרה מיני זמר״, ורש״י שם (2190:390): ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״; הברייתא: ״היא אמה
       // וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר״ (״מתניתא גוזמא״ - רב נחמן בר יצחק). The box, its
       // והקת ומידתה - כברייתא (הכרעה 62); בלשון שמואל - אותה התיבה, וקנה בכל נקב (אורכם - בחירת מודל)
-      setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; return TM.magr; },
+      exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
+      setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; EXH.sync(); return TM.magr; },
       // the opinions table's row "סדר עבודת הבוקר": while the presentation runs, it is built again in the new order at the same stage
       setOrder: (m) => {
         const v = m === "rambam" ? "rambam" : "abba";
@@ -340,6 +341,57 @@
     // ---------------------------------------------------------------- the world (built on its first use)
     let W = null;
     const ensure = () => { if (!W) { W = buildWorld(); applyGarb(); } return W; };
+    // SPECIAL_ITEMS_503 (יוני, 14.12.2026: ״נעשה תפריט שמכיל את כל הפריטים שיש בה תמיד בעבודת הבוקר... דברים מיוחדים. תעשה להם תפריט.
+    // ולראות אותם מקרוב, מבט אחד. כמו מה שעשית כלי המקדש בב1״): עמדת תצוגה - העתקים של כלי ההדגמה (מן העולם שלה, W.props) על שולחן אבן
+    // בהר הבית, דרומית לעזרות; כל כלי - מקום בתפריט (70-ui.slots.js, ״כלי עבודת הבוקר — אחד אחד״) ומבט מקרוב. מקום העמדה, השולחן, סדר
+    // הכלים ומרחקיהם - בחירות מודל: ״המוצג כאן להמחשה בלבד״, לא מקומם ולא גודלם ביחס לבניין. הלשונות - אות באות מן הספרייה (תמיד 88,
+    // מידות 89, ערכין 134)
+    const EXH_AT = [104, 0, 150], EXH_SP = 3.4, EXH_H = 1.6;
+    const EXH_LIST = [
+      { k: "kuz", name: "הכוז", ids: ["kuz"], text: "״והכוז דומה לקיתון גדול של זהב״ (תמיד ג, ו). בו הוציא המדשן את דשן המנורה: ״והניח את הכוז על מעלה שניה״ (ג, ט); ״נטל את הכוז ממעלה שניה, והשתחוה ויצא״ (ו, א).", refs: [["משנה תמיד ג, ו", { book: 88, index: 18 }], ["משנה תמיד ג, ט", { book: 88, index: 21 }], ["משנה תמיד ו, א", { book: 88, index: 34 }]] },
+      { k: "teni", name: "הטני", ids: ["teni"], text: "״הטני דומה לתרקב גדול של זהב, מחזיק קבין וחצי״ (תמיד ג, ו). בו דישן את מזבח הפנימי: ״נכנס ונטל הטני והניחו לפניו, והיה חופן ונותן לתוכו״ (ג, ט).", refs: [["משנה תמיד ג, ו", { book: 88, index: 18 }], ["משנה תמיד ג, ט", { book: 88, index: 21 }]] },
+      { k: "keys", name: "המפתחות", ids: ["keys"], text: "מפתחות העזרה: ״וטבלא של שיש וטבעת היתה קבועה בה, ושלשלת שהמפתחות היו תלויות בה. הגיע זמן הנעילה, הגביה את הטבלא בטבעת ונטל את המפתחות מן השלשלת״ (מידות א, ט). ובהיכל: ״ושני מפתחות, אחד יורד לאמת השחי ואחד פותח כיון״ (תמיד ג, ו).", refs: [["משנה מידות א, ט", { book: 89, index: 10 }], ["משנה תמיד ג, ו", { book: 88, index: 18 }]] },
+      { k: "cup", name: "הכוס של זהב", ids: ["cup"], text: "״נכנסו ללשכת הכלים, והוציאו משם תשעים ושלשה כלי כסף וכלי זהב. השקו את התמיד בכוס של זהב״ (תמיד ג, ד).", refs: [["משנה תמיד ג, ד", { book: 88, index: 16 }]] },
+      { k: "machta", name: "מחתת הכסף ומחתת הזהב", ids: ["machtaS", "machtaG"], text: "״מי שזכה במחתה, נטל מחתת הכסף, ועלה לראש המזבח, ופנה את הגחלים הילך והילך וחתה. ירד וערן לתוך של זהב״ (תמיד ה, ה).", refs: [["משנה תמיד ה, ה", { book: 88, index: 31 }], ["משנה תמיד ו, ב", { book: 88, index: 35 }]] },
+      { k: "kaf", name: "הכף והבזך", ids: ["kaf", "bazach"], text: "״מי שזכה בקטרת, היה נוטל את הכף. והכף דומה לתרקב גדול של זהב, מחזיק שלשת קבים, והבזך היה בתוכו, מלא וגדוש קטרת. וכסוי היה לו, וכמין מטוטלת היה עליו מלמעלן״ (תמיד ה, ד). ״היה נוטל את הבזך מתוך הכף ונותנו לאוהבו או לקרובו״ (ו, ג). כאן שניהם זה לצד זה, שייראו.", refs: [["משנה תמיד ה, ד", { book: 88, index: 30 }], ["משנה תמיד ו, ג", { book: 88, index: 36 }]] },
+      { k: "magrefa", name: "המגריפה", ids: ["magrefa"], text: "״הגיעו בין האולם ולמזבח, נטל אחד את המגרפה וזורקה בין האולם ולמזבח. אין אדם שומע קול חברו בירושלים מקול המגרפה״ (תמיד ה, ו). צורתה - שתי הלשונות שבערכין יא. (שמואל והברייתא), במתג ״המגריפה״.", refs: [["משנה תמיד ה, ו", { book: 88, index: 32 }], ["ערכין י: - יא.", { book: 134, index: 342 }], ["רש״י ערכין יא.", { book: 2190, index: 390 }]] },
+      { k: "tru", name: "שתי החצוצרות", ids: ["tru1", "tru2"], text: "״ושני כהנים עומדים על שלחן החלבים ושתי חצוצרות של כסף בידם, תקעו והריעו ותקעו״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "flags", name: "הסודרים", ids: ["flags"], text: "״הסגן עומד על הקרן והסודרים בידו״; ״שחה לנסך, והניף הסגן בסודרין״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "cym", name: "הצלצל", ids: ["cymL", "cymR"], text: "״והקיש בן ארזא בצלצל, ודברו הלוים בשיר״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "kinor", name: "הכינור", ids: ["lyre1"], text: "״רבי יהודה אומר: כנור של מקדש של שבעת נימין היה, שנאמר: ׳שבע שמחות פניך׳״ (ערכין יג:).", refs: [["ערכין יג:", { book: 134, index: 437 }]] }
+    ];
+    const exhPos = (i) => [EXH_AT[0] + i * EXH_SP, EXH_AT[1] + EXH_H, EXH_AT[2]];
+    const EXH = {
+      g: null, on: false, list: EXH_LIST,
+      // (במספרי הבית: התפריט מעביר את המבט דרך WARP, והעמדה נבנית במקומות שאחרי WARP.p - שניהם נפגשים)
+      fly(k) { const i = Math.max(0, EXH_LIST.findIndex((e) => e.k === k)), p = exhPos(i); return { pos: [p[0], p[1] + 2.4, p[2] + 4.4], target: [p[0], p[1] + 0.45, p[2]] }; },
+      sync() { if (!this.g) return; this.g.traverse((o) => { if (o.name === "magrefaReeds") o.visible = TM.magr === "shmuel"; }); },
+      build() {
+        if (this.g) return this.g;
+        const w = ensure(), g = new Group(); g.name = "tamidExhibit"; g.visible = false; g.userData.noWarp = true;
+        const stone = new MeshStandardMaterial({ color: 0xd2c8b4, roughness: 0.85 }), cloth = new MeshStandardMaterial({ color: 0x5a2230, roughness: 0.95 });
+        const L = EXH_LIST.length * EXH_SP + 1.2, cx = EXH_AT[0] + (EXH_LIST.length - 1) * EXH_SP / 2;
+        const wp = (q) => { try { return WARP.p(q); } catch (_) { return q; } }, c0 = wp([cx, EXH_AT[1], EXH_AT[2]]), dx0 = c0[0] - cx, dz0 = c0[2] - EXH_AT[2];   // WARP: העמדה כולה במקום אחד אחרי ההזזה
+        g.position.set(dx0, 0, dz0);
+        const top = new Mesh(new BoxGeometry(L, 0.22, 2.4), stone); top.position.set(cx, EXH_AT[1] + EXH_H - 0.11, EXH_AT[2]); g.add(top);
+        const runner = new Mesh(new BoxGeometry(L - 0.4, 0.02, 1.7), cloth); runner.position.set(cx, EXH_AT[1] + EXH_H + 0.01, EXH_AT[2]); g.add(runner);
+        for (const dx of [-L / 2 + 0.6, -L / 6, L / 6, L / 2 - 0.6]) { const leg = new Mesh(new BoxGeometry(0.5, EXH_H - 0.22, 1.8), stone); leg.position.set(cx + dx, EXH_AT[1] + (EXH_H - 0.22) / 2, EXH_AT[2]); g.add(leg); }
+        const b = new Box3(), c = new Vector3();
+        EXH_LIST.forEach((e, i) => {
+          const p = exhPos(i), n = e.ids.length;
+          e.ids.forEach((id, j) => {
+            const P0 = w.props[id]; if (!P0 || !P0.o) return;
+            const o = P0.o.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrixWorld(true);
+            b.setFromObject(o); b.getCenter(c);
+            o.position.set(p[0] + (j - (n - 1) / 2) * 1.15 - c.x, p[1] + 0.03 - b.min.y, p[2] - c.z);
+            o.traverse((q) => { q.userData = Object.assign({}, q.userData, { noPick: true }); });
+            g.add(o);
+          });
+        });
+        ctx2.scene.add(g); this.g = g; this.sync(); return g;
+      },
+      set(v) { this.on = !!v; if (this.on) this.build(); if (this.g) this.g.visible = this.on; if (ctx2.requestRender) ctx2.requestRender(); return this.on; }
+    };
     const applyGarb = () => {
       if (!W) return;
       const bm = TM.belt === "white" ? W.MAT.beltW : W.MAT.beltK;
@@ -1195,7 +1247,7 @@
         g.add(mesh(new BoxGeometry(1.0, 1.0, 0.5), MAT.bronze, 0, 0, 1.2));
         const hm = new MeshStandardMaterial({ color: 0x1a120c, roughness: 1 });
         for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const h = new Mesh(new CircleGeometry(0.055, 10), hm); h.position.set(-0.36 + c * 0.18, 0.2 - r * 0.4, 1.2 + 0.252); g.add(h); }
-        const reeds = new Group(); reeds.visible = TM.magr === "shmuel"; g.add(reeds); g.userData.reeds = reeds;   // MAGREFA_TWO_503: רש״י - קנה בכל נקב, ועשרה נקבים בכל קנה
+        const reeds = new Group(); reeds.name = "magrefaReeds"; reeds.visible = TM.magr === "shmuel"; g.add(reeds); g.userData.reeds = reeds;   // MAGREFA_TWO_503: רש״י - קנה בכל נקב, ועשרה נקבים בכל קנה
         const reedM = std(0xc8b27a, { roughness: 0.7 });
         for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const x = -0.36 + c * 0.18, y = 0.2 - r * 0.4, L = 0.55 + ((r * 5 + c) % 4) * 0.08;
           reeds.add(mesh(new CylinderGeometry(0.035, 0.04, L, 8).rotateX(HP), reedM, x, y, 1.2 + 0.25 + L / 2));
