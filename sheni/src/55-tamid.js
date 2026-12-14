@@ -357,7 +357,7 @@
       { k: "knife", name: "הסכין", ids: ["knife"], lay: true, text: "״נטל את הסכין והפריש את הראה מן הכבד, ואצבע הכבד מן הכבד״ (תמיד ד, ג). צורתה - בחירת מודל.", refs: [["משנה תמיד ד, ג", { book: 88, index: 25 }]] },
       { k: "mizrak", name: "המזרק", ids: ["mizrak"], text: "בו קיבל את הדם: ״שחט השוחט, וקבל המקבל. בא לו לקרן מזרחית צפונית, ונותן מזרחה צפונה״ (תמיד ד, א). רש״י (שמות כז, ג): ״ומזרקתיו. לקבל בהם דם הזבחים״.", refs: [["משנה תמיד ד, א", { book: 88, index: 23 }], ["רש״י שמות כז, ג", { book: 3692, index: 1905 }]] },
       { k: "bazichin", name: "בזיכי הכסף ובזיכי הזהב", ids: ["mizrak", "mizrak"], tint: ["silver", "gold"], text: "בפסח: ״הכהנים עומדים שורות שורות, ובידיהם בזיכי כסף ובזיכי זהב. שורה שכלה כסף כסף, ושורה שכלה זהב זהב. לא היו מערבין. ולא היו לבזיכין שולים, שמא יניחום ויקרש הדם״ (פסחים ה, ה).", refs: [["משנה פסחים ה, ה", { book: 53, index: 42 }]] },
-      { k: "kuz", name: "הכוז", ids: ["kuz"], text: "״והכוז דומה לקיתון גדול של זהב״ (תמיד ג, ו). בו הוציא המדשן את דשן המנורה: ״והניח את הכוז על מעלה שניה״ (ג, ט); ״נטל את הכוז ממעלה שניה, והשתחוה ויצא״ (ו, א).", refs: [["משנה תמיד ג, ו", { book: 88, index: 18 }], ["משנה תמיד ג, ט", { book: 88, index: 21 }], ["משנה תמיד ו, א", { book: 88, index: 34 }]] },
+      { k: "kuz", name: "הכוז", ids: ["kuz"], rot: -Math.PI / 2, text: "״והכוז דומה לקיתון גדול של זהב״ (תמיד ג, ו). בו הוציא המדשן את דשן המנורה: ״והניח את הכוז על מעלה שניה״ (ג, ט); ״נטל את הכוז ממעלה שניה, והשתחוה ויצא״ (ו, א).", refs: [["משנה תמיד ג, ו", { book: 88, index: 18 }], ["משנה תמיד ג, ט", { book: 88, index: 21 }], ["משנה תמיד ו, א", { book: 88, index: 34 }]] },
       { k: "teni", name: "הטני", ids: ["teni"], text: "״הטני דומה לתרקב גדול של זהב, מחזיק קבין וחצי״ (תמיד ג, ו). בו דישן את מזבח הפנימי: ״נכנס ונטל הטני והניחו לפניו, והיה חופן ונותן לתוכו״ (ג, ט).", refs: [["משנה תמיד ג, ו", { book: 88, index: 18 }], ["משנה תמיד ג, ט", { book: 88, index: 21 }]] },
       { k: "keys", name: "המפתחות", ids: ["keys"], text: "מפתחות העזרה: ״וטבלא של שיש וטבעת היתה קבועה בה, ושלשלת שהמפתחות היו תלויות בה. הגיע זמן הנעילה, הגביה את הטבלא בטבעת ונטל את המפתחות מן השלשלת״ (מידות א, ט). ובהיכל: ״ושני מפתחות, אחד יורד לאמת השחי ואחד פותח כיון״ (תמיד ג, ו).", refs: [["משנה מידות א, ט", { book: 89, index: 10 }], ["משנה תמיד ג, ו", { book: 88, index: 18 }]] },
       { k: "cup", name: "הכוס של זהב", ids: ["cup"], text: "״נכנסו ללשכת הכלים, והוציאו משם תשעים ושלשה כלי כסף וכלי זהב. השקו את התמיד בכוס של זהב״ (תמיד ג, ד).", refs: [["משנה תמיד ג, ד", { book: 88, index: 16 }]] },
@@ -1239,8 +1239,13 @@
       const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; return m; };
       const pan = (mat) => {   // a fire pan: a shallow box with a long handle (Tamid 1:4 "מחתת הכסף"; 5:5 "לתוך של זהב")
         const g = new Group();
-        g.add(mesh(new BoxGeometry(0.62, 0.12, 0.62), mat, 0, 0.06, 0.62));
-        const coals = mesh(new BoxGeometry(0.5, 0.06, 0.5), MAT.ember, 0, 0.13, 0.62);
+        // PAN_OPEN_603 (יוני, 14.12.2026: ״איך זה מחתה, בדיוק?״): עד 6.0.2 גוש מלא. עכשיו כלי פתוח - שולי מתכת דקים, ארבע דפנות נמוכות
+        // ושפה, ״בית קבול יש להם לטל בהן גחלים״ (רש״י שמות כז, ג); הגחלים בתוכו. המידות - בחירת מודל
+        const W = 0.62, H = 0.13, T = 0.022, Z0 = 0.62;
+        g.add(mesh(new BoxGeometry(W, T, W), mat, 0, T / 2, Z0));
+        for (const sd of [-1, 1]) { g.add(mesh(new BoxGeometry(T, H, W), mat, sd * (W - T) / 2, H / 2, Z0)); g.add(mesh(new BoxGeometry(W, H, T), mat, 0, H / 2, Z0 + sd * (W - T) / 2)); }
+        for (const sd of [-1, 1]) { g.add(mesh(new BoxGeometry(T * 2.2, T, W + T * 1.2), mat, sd * (W / 2), H, Z0)); g.add(mesh(new BoxGeometry(W + T * 1.2, T, T * 2.2), mat, 0, H, Z0 + sd * (W / 2))); }   // the rim
+        const coals = mesh(new BoxGeometry(W - 2 * T - 0.02, 0.05, W - 2 * T - 0.02), MAT.ember, 0, T + 0.03, Z0);
         coals.visible = false;
         g.add(coals);
         g.add(mesh(new CylinderGeometry(0.028, 0.028, 0.75, 8).rotateX(HP), mat, 0, 0.08, 0.1));   // HAND_GRIP_A2: as thick as the closed hand's ring (0.035 until now)
@@ -1479,15 +1484,26 @@
       // the Mishkan's altar (Shemot 27:3, 3692:1904, 1906): the shovel (toolS) "מגרפות שנוטלים בהם הדשן, והן כמין כסוי הקדרה של מתכת דק ולו
       // בית יד" - a thin round metal dish, like a pot's lid, on a handle; the fork (toolF) "כמין אונקליות כפופים" - bent hooks. Until now a
       // square blade and three straight prongs. Their sizes - model choices.
-      const toolS = () => { const g = new Group(); g.add(mesh(new SphereGeometry(0.27, 16, 6, 0, Math.PI * 2, 0, 0.62).scale(1, 0.45, 1).rotateX(Math.PI), MAT.bronze, 0, 0.06, 0.82)); g.add(mesh(new CylinderGeometry(0.03, 0.03, 1.1, 6).rotateX(HP), MAT.wood, 0, 0.02, 0.1)); return g; };
+      // TOOLS_COPPER_603 (יוני, 14.12.2026: ״כלי לא נכון תקן גם בהדגמות״): ״לכל כליו תעשה נחשת״ (שמות כז, ג) - גם בית היד של נחושת (עד
+      // 6.0.2 של עץ); המגרפה ״כמין כסוי הקדרה של מתכת דק״ - כסוי דק ושטוח מעט, ושפתו נראית (עד עכשיו כדור חצוי עבה), ובית היד מחובר
+      // לשפתו; המזלג - שלוש אנקליות כפופות וחדות. המידות - בחירת מודל
+      const toolS = () => {
+        const g = new Group(), R = 0.27, T = 0.012;
+        const prof = [[0.001, 0.05], [R * 0.45, 0.044], [R * 0.85, 0.022], [R, 0], [R + 0.01, -0.006], [R - 0.004, -0.006 - T], [R * 0.85, 0.022 - T], [R * 0.45, 0.044 - T], [0.001, 0.05 - T]];
+        g.add(mesh(new LatheGeometry(prof.map(([r, y]) => new Vector2(r, y)), 28), MAT.bronze, 0, 0.02, 0.82));
+        g.add(mesh(new CylinderGeometry(0.022, 0.026, 1.06, 8).rotateX(HP), MAT.bronze, 0, 0.03, 0.03));
+        g.add(mesh(new SphereGeometry(0.03, 8, 6), MAT.bronze, 0, 0.03, -0.5));
+        return g;
+      };
       const toolF = () => {
         const g = new Group();
-        for (const x of [-0.07, 0.07]) {
-          const hook = new CatmullRomCurve3([new Vector3(x, 0, 0.6), new Vector3(x, 0.0, 0.82), new Vector3(x * 1.3, -0.04, 0.95), new Vector3(x * 1.3, -0.14, 0.98), new Vector3(x * 1.2, -0.2, 0.9)]);
-          g.add(mesh(new TubeGeometry(hook, 14, 0.016, 5, false), MAT.bronze));
+        for (const x of [-0.075, 0, 0.075]) {
+          const hook = new CatmullRomCurve3([new Vector3(x, 0, 0.6), new Vector3(x, 0.0, 0.8), new Vector3(x * 1.25, -0.03, 0.93), new Vector3(x * 1.3, -0.12, 0.98), new Vector3(x * 1.25, -0.2, 0.92)]);
+          g.add(mesh(new TubeGeometry(hook, 16, 0.014, 6, false), MAT.bronze));
+          g.add(mesh(new ConeGeometry(0.014, 0.05, 6).rotateX(-2.2), MAT.bronze, x * 1.25, -0.215, 0.905));   // the hook's sharp point
         }
-        g.add(mesh(new BoxGeometry(0.2, 0.03, 0.04), MAT.bronze, 0, 0, 0.6));
-        g.add(mesh(new CylinderGeometry(0.03, 0.03, 1.1, 6).rotateX(HP), MAT.wood, 0, 0.02, 0.1));
+        g.add(mesh(new BoxGeometry(0.22, 0.03, 0.04), MAT.bronze, 0, 0, 0.6));
+        g.add(mesh(new CylinderGeometry(0.022, 0.026, 1.06, 8).rotateX(HP), MAT.bronze, 0, 0.02, 0.07));
         return g;
       };
       prop("tool1", toolS(), null, false); prop("tool2", toolF(), null, false); prop("tool3", toolS(), null, false); prop("tool4", toolF(), null, false);

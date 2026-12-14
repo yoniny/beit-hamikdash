@@ -2120,6 +2120,15 @@
           { text: "העלייה — מעל ההיכל וקודש הקדשים, גובהה ארבעים אמה", x: -35, y: 101, z: 11, size: 2, layer: "aliyahGlow", onTop: true, box: true },
           { text: "הלולין — פתוחים בעלייה לבית קודש הקדשים", x: -55.5, y: 71.5, z: 11, size: 1.6, layer: "aliyahGlow", onTop: true, box: true }
         );
+        // LULIN_GLOW_603 (יוני, 14.12.2026: ״שים צבע הצף בלולים, שיראו מה קורה שם״): צבע צף בתוך שלושת הלולין עצמם - פיר אדום מתקרת קודש
+        // הקדשים (61.95) עד רצפת העלייה (67.2) - והתכונה lulinGlow לבדה (גם במבט מקודש הקדשים)
+        const lg = new Group(); lg.visible = false; g.add(lg); ctx2.layers.lulinGlow = lg;
+        const shaftM = new MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false });
+        for (const z of [-6, 0, 6]) for (const G2 of [ag, lg]) {
+          const q = new Mesh(new BoxGeometry(2.05, 5.3, 2.05), shaftM);
+          q.position.set(-55.5, 64.6, z); q.renderOrder = 16; q.userData.noPick = true; G2.add(q);
+        }
+        ctx2.shared.features.lulinGlow = { key: "lulinGlow", isOn: () => lg.visible, on: () => { lg.visible = true; }, off: () => { lg.visible = false; } };
         const door = ctx2.layers.aliyahDoor;
         ctx2.shared.features.aliyahGlow = { key: "aliyahGlow", isOn: () => ag.visible,
           on: () => { ag.visible = true; if (door) door.visible = true; },
