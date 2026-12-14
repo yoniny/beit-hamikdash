@@ -2226,6 +2226,34 @@
             const RBs = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x7a6a50];
             RBs.forEach((rb, ci) => { const my = pts.filter((p, k) => k % RBs.length === ci); if (my.length) PPs.crowd(CG, my, { y: my[0][3], s: 1.4, pose: "stand", kind: "worker", robe: rb, tone: (i) => (i + ci) % 4, name: "irDavidStreetMen" }); });
           } catch (e) { console.warn("[parallels] street people", e && e.message); }
+          // WALKERS_503 (יוני, 14.12.2026: ״מטרתי שמי שיטייל שם במצב הליכה ירגיש כאילו הוא ממש הולך בירושלים״; ״תוסיף אנשים הולכים״): שמונה
+          // אנשים שהולכים לאורך הרחוב, הלוך וחזור, כל אחד בצד שלו (״ימין״ ו״שמאל״ - 1.6 אמה מאמצעו), בקצב שלו. כל אחד - המון של דמות
+          // אחת (tm_people) בקבוצה משלו, והקבוצה זזה; מתעדכנים רק כשהמבט קרוב לרחוב (ולא בזמן הדגמה). מספרם, בגדיהם וקצבם - בחירות מודל
+          try {
+            const PPw = tm_people(ctx), RBw = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x7a6a50, 0x4a3e34, 0x384048, 0x5c5040];
+            const SL = [0]; for (let k = 1; k < STREET.length; k++) SL.push(SL[k - 1] + Math.hypot(STREET[k][0] - STREET[k - 1][0], STREET[k][1] - STREET[k - 1][1]));
+            const LEN = SL[SL.length - 1], cxS = STREET.reduce((s, p) => s + p[0], 0) / STREET.length, czS = STREET.reduce((s, p) => s + p[1], 0) / STREET.length;
+            const at = (s) => { s = Math.max(0, Math.min(LEN, s)); let k = 0; while (k < SL.length - 2 && s > SL[k + 1]) k++; const a2 = STREET[k], b2 = STREET[k + 1], u = (s - SL[k]) / Math.max(1e-6, SL[k + 1] - SL[k]); return [a2[0] + (b2[0] - a2[0]) * u, a2[1] + (b2[1] - a2[1]) * u, Math.atan2(b2[0] - a2[0], b2[1] - a2[1])]; };
+            const WS = RBw.map((rb, i) => { const g = new Group(); g.name = "irDavidWalker"; CG.add(g);
+              PPw.crowd(g, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: rb, exact: true, tone: () => i % 4, name: "irDavidWalkerFig" });
+              return { g, s: LEN * ((i * 0.37) % 1), dir: i % 2 ? 1 : -1, v: 1.0 + (i % 3) * 0.15, ph: i, side: i % 2 ? 1 : -1 }; });
+            let lastW = null; const _cw = new Vector3();
+            ctx.animated.push((tms) => {
+              const tt = tms / 1000, dt = lastW == null ? 0 : Math.min(0.1, Math.max(0, tt - lastW)); lastW = tt;
+              const cam = ctx.camera; if (!cam) return; cam.getWorldPosition(_cw);
+              const busy = (ctx.shared.demoStops || []).some((d) => { try { return !!(d && d.running && d.running()); } catch (_) { return false; } });
+              const near = !busy && CG.visible !== false && Math.hypot(_cw.x - cxS, _cw.z - czS) < LEN / 2 + 90;
+              for (const W of WS) {
+                W.g.visible = near; if (!near) continue;
+                W.s += W.dir * W.v * dt;
+                if (W.s > LEN - 1) { W.s = LEN - 1; W.dir = -1; } else if (W.s < 1) { W.s = 1; W.dir = 1; }
+                const [x, z, yw] = at(W.s), sd = W.side * W.dir, ox = Math.cos(yw) * 1.6 * sd, oz = -Math.sin(yw) * 1.6 * sd;
+                W.ph += dt * 7;
+                const px = x + ox, pz = z + oz, py = meshH(px, pz) + 0.12 + Math.abs(Math.sin(W.ph)) * 0.04;
+                W.g.position.set(px, py, pz); W.g.rotation.y = W.dir > 0 ? yw : yw + Math.PI;
+              }
+            });
+          } catch (e) { console.warn("[parallels] street walkers", e && e.message); }
         }
         if (courts.length) instBoxes(CG, courts, M2.stoneLight || M2.stone, "irDavidCourts");
         if (rw.length) instBoxes(CG, rw, M2.stone, "irDavidTerraces");
