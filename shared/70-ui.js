@@ -6562,6 +6562,22 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const g = ctx.layers && ctx.layers[l];
           return !!g && visUp(g);
         };
+        // DEMO_PILL_SCOPE_603: מה נחשב לכפתור הדגמה, ואיזה מקום שייך לו
+        const PILL_WORDS = { mechonaDemo: /מכונ|כיור/, "ui-ulam-enter": /אולם/, palaceThroneAscent: /כסא|כיסא/, palaceThroneWitnesses: /כסא|כיסא/, omaninDemo: /אומנין|קודש הקדשים|דביר/, arkGatesDemo: /הכנסת הארון/, "int-doors-demo": /דלתות ההיכל|פתח ההיכל/, "hei-lulim-demo": /לול/,
+          "hei-mesibah-demo": /מסיב|מסבה/, "hei-pish-demo": /פשפש/, "mes-tevila-demo": /טביל/, "hei-yk-entry": /קטורת|יום הכיפורים|קודש הקדשים/, "crt-payis-demo": /פייס|פיס/,
+          "tamid-demo": /עבודת הבוקר|תמיד/, shiloachDemo: /שילוח|ניסוך/, "simcha-shoeva": /שמחת בית השואבה|מנורות של זהב/ };
+        const PILL_STOP = new Set(["הדגמה", "הדגמת", "של", "על", "אל", "את", "עם", "בית", "לתוך", "בתיבות", "ועד", "מן", "כל", "בגובה", "העיניים"]);
+        const pillLabel = (b) => { try { return String(typeof b.label === "function" ? b.label() : b.label || ""); } catch (_) { return ""; } };
+        const pillIsDemo = (b) => !!b && (/(^|-)demo$|Demo$|-demo-|ulam-enter|ThroneAscent|ThroneWitnesses/.test(String(b.id || "")) || /^הדגמה/.test(pillLabel(b)));
+        const pillRx = (b) => {
+          if (b.__scopeRx) return b.__scopeRx;
+          let rx = PILL_WORDS[b.id];
+          if (!rx) {
+            const w = pillLabel(b).replace(/^הדגמה:?\s*/, "").replace(/[״׳"'(),.:;!?—–-]/g, " ").split(/\s+/).filter((x) => x.length >= 3 && !PILL_STOP.has(x));
+            rx = w.length ? new RegExp(w.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")) : /^$/;
+          }
+          return (b.__scopeRx = rx);
+        };
         const scr = [0, 0];   // the screen point of place() (reused)
         const place = (b, st, force) => {
           if (!b || typeof b.get !== "function" || typeof b.set !== "function") return null;
@@ -6572,6 +6588,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // own buttons are there to stop it), and a pill with a scope() only while the place that it belongs to is the one pressed
           if (b.removal && sceneBusy()) return null;
           if (typeof b.scope === "function" && !(b.get && b.get())) { let ok = false; try { ok = !!b.scope(uiPlaceCtx); } catch (_) {} if (!ok) return null; }
+          // DEMO_PILL_SCOPE_603 (יוני, 14.12.2026: ״כשאני מסתכל על מבט, פתאום קופץ לי הדגמת המוכני... כמו כניסה לאולם. האם אפשר להביא את זה
+          // רק כשזה המבט על זה?״): כפתור של הדגמה (או ״כניסה לאולם״) בלי scope משלו - רק כשהמקום שנבחר בתפריט עוסק בו: כותרתו מכילה
+          // מילה מן התווית של הכפתור (או מן הרשימה שלמטה). בזמן ההדגמה הכפתור נשאר, כדי לעצור אותה
+          else if (typeof b.scope !== "function" && !(b.get && b.get()) && pillIsDemo(b)) { if (!uiPlaceCtx || !pillRx(b).test(uiPlaceCtx.title)) return null; }
           let a = b.anchor;
           if (typeof a === "function") a = a();
           if (!Array.isArray(a) || a.length < 3 || !isFinite(a[0] + a[1] + a[2])) return null;
