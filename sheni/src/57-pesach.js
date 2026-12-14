@@ -212,7 +212,7 @@
     const GATE = [91, 0];   // just inside the Nikanor gate
     // PESACH_HANG_488: the low pillars (40-altar.js colXs, nanZs - the Bartenura's layout, the default; the demonstration shows it while it
     // runs, as the lottery's, 55-payis.js) - the south row's hooks on their south faces, the middle of three (2.6 over the floor)
-    const NAN_X = [43.5, 49, 54.5, 60], NAN_Z = -52.5, HOOK_Y = 2.6;
+    const NAN_X = [43.5, 49, 54.5, 60], NAN_Z = -52.5, HOOK_Y = 1.7;   // HOOK_LOW_603 (בדיקת ההערות מול 6.0.2, 57: ״ההפשט על הוו הנמוך בננסין״): הסדר התחתון של האונקליות (40-altar.js HY 1.7; עד 6.0.2 האמצעי, 2.6)
     const hookAt = (i) => { const sz = SH.slaughterZ || 0; return [NAN_X[i], F + HOOK_Y + 0.05, NAN_Z + 0.4 + 0.34 - 0.04 + sz]; };
     const STICKS = [[66.5, -52], [36.5, -52]];   // the two companies with a stick on two shoulders - by the court's north wall
     const STICK_Y = 2.42, STICK_Z = 0.33;   // STICK_SHOULDERS_501: on the shoulders' top, beside the heads (the kit's figure at 1.4: the shoulder at about 2.45)

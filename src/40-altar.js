@@ -631,7 +631,9 @@
       // from the east, close, a little over the top: the ramp's head, the air and the altar's face side by side (follows the altar's place)
       // RAMPGAP_FAR_503 (הערות יוני 12.2026, 58: ״במבט אויר של המזבח צריך שהמבט יתרחק קצת שיראו את ההבדל לכל גובה המזבח״): רחוק יותר
       // ונמוך יותר, לאורך הרווח — מראש המזבח עד הרצפה בתוך התמונה (עד כאן — סמוך לראש בלבד)
-      ctx.shared.flyPoints.rampGap = { pos: [ACX + 33, F + AH * 0.85, ACZ + S / 2 + 1.5], target: [ACX + 2, F + AH * 0.45, ACZ + S / 2 + 1.1] };
+      // GAP_VIEW_603 (בדיקת ההערות מול 6.0.2, 58: ״האוויר בין הכבש למזבח — מבט לכל הגובה״; כבבית שני): חתך באמצע רוחב הכבש (70-ui.slots.js),
+      // והעין ממזרח ומעט מלמעלה - דופן המזבח וראש הכבש בחתך, מראש המזבח עד היסוד
+      ctx.shared.flyPoints.rampGap = { pos: [ACX + 25, F + AH * 1.3, ACZ + S / 2 + 7], target: [ACX + 0.5, F + AH * 0.25, ACZ + S / 2 + 0.2] };
     }
     ctx.layers = ctx.layers || {};
     ctx.layers.altarDefG = defG;
