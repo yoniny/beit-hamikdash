@@ -319,7 +319,9 @@
       [7, 13, 22, { v: "yachinBoazFull" }],
       [7, 23, 26, { p: "הים של שלמה" }],
       [7, 27, 39, { p: "עשר המכונות והכיורות" }],
-      [7, 40, 51, { p: "כלי הבית — סוף פרק ז" }],
+      [7, 40, 48, { p: "הסירות (הכירות)" }],   // KELIM_EACH_503: אל הכלי הראשון בקבוצה ״כלי הבית — אחד אחד״
+      [7, 49, 49, { p: "הפרח" }],
+      [7, 50, 51, { p: "המזמרות" }],
       [8, 0, 11, { p: "הארון ובדיו" }],
       [8, 64, 64, { p: "מזבח הנחושת" }],
       [10, 18, 20, { p: "כסא שלמה" }]
@@ -339,7 +341,8 @@
       [4, 8, 8, { p: "שולחן משה ועשרה השולחנות" }],
       [4, 9, 9, { p: "חצר הכהנים" }],
       [4, 10, 10, { p: "הים של שלמה" }],                                // 4:10 'ואת הים נתן מכתף הימנית קדמה ממול נגבה'
-      [4, 11, 22, { p: "כלי הבית — סוף פרק ז" }],
+      [4, 11, 18, { p: "הסירות (הכירות)" }],   // KELIM_EACH_503
+      [4, 19, 22, { p: "הפרח" }],
       [5, 2, 10, { p: "הארון ובדיו" }],
       [9, 17, 19, { p: "כסא שלמה" }]
 //@@end ui_READ
@@ -1431,13 +1434,16 @@
       ];
       PLACES.push(["השלמות מחז״ל ובחירות מודל", EXTRAS]);
       // 1.0.1-L (L.88; part5-kelim.md FOR-UI 1): the exhibit of 57-kelim.js, for looking at: no 15 seconds (timed: false); the text comes from the module
-      if (ctx.shared.kelim) {
-        const gK = PLACES.find((g) => g[0] === "המזבח וכלי הנחושת");
-        if (gK) gK[1].push({ t: "כלי הבית — סוף פרק ז", cam: [-68, 44, -72], tg: [-68, 4, -118],   // the whole stand between the card and the panel (the pill and the presentation: flyPoints.kelim)
-          
-          feature: { key: "kelim", timed: false, isOn: () => !!(ctx.shared.kelim && ctx.shared.kelim.on),
-            on: () => ctx.shared.kelim.set(true), off: () => ctx.shared.kelim.set(false) },
-          info: ctx.shared.kelim.info, refs: ctx.shared.kelim.refs });
+      // KELIM_EACH_503 (יוני, 14.12.2026: ״תעשה תפריט לכלי המקדש, לא מקובץ, תעיף את המבט שמקבץ את כולם, תעשה תפריט אחד אחד״): במקום המקום
+      // האחד ״כלי הבית — סוף פרק ז״ (כל הכלים יחד) - קבוצה בתפריט, ובה כל כלי מקום משלו: מבט מקרוב (items[i].fly של 57-kelim.js), הדבר
+      // והמקורות שלו. התצוגה עצמה (ctx.shared.kelim) נדלקת בכל אחד מהם; המצגת ״הכלים — אחד אחרי השני״ - כמות שהיא
+      if (ctx.shared.kelim && Array.isArray(ctx.shared.kelim.items) && ctx.shared.kelim.items.length) {
+        const K = ctx.shared.kelim, feat = () => ({ key: "kelim", timed: false, isOn: () => !!(ctx.shared.kelim && ctx.shared.kelim.on),
+          on: () => ctx.shared.kelim.set(true), off: () => ctx.shared.kelim.set(false) });
+        const each = K.items.filter((it) => it && it.fly && it.name).map((it) => ({ t: it.name, cam: it.fly.pos, tg: it.fly.target, feature: feat(),
+          info: String(it.text || "") + (it.verse ? "\n\n" + it.verse : ""), refs: it.refs || [] }));
+        const at = PLACES.findIndex((g) => g[0] === "המזבח וכלי הנחושת");
+        PLACES.splice(at >= 0 ? at + 1 : PLACES.length, 0, ["כלי הבית — אחד אחד (סוף פרק ז)", each]);
       }
       // 1.0.2 (item 7, the user: "מעולה"): השיתין beside the altar's place - ctx.shared.shitin (40-altar.js: its title, text and sources; the text
       // says it is a completion from the Mishnah); its fly point is the module's (flyPoints[shitin.fly]); no contract or no fly point, no button
