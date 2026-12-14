@@ -5262,7 +5262,7 @@
         MG.visible = false;
         g.add(MG);
         ctx2.layers.machtot = MG;
-        const MX = 39.0, MY = AZ, MZ = [15.4, 17.0, 18.6];   // PANS_OFF_LID_503 (הערות יוני 12.2026, ב2 24: ״היום זה יושב על מכסה הכיור״ - מכסה הבור של המוכני, x 35.1..39.5, z 20.8..25.1): שלוש אמות צפונה ממנו
+        const MX = 82.0, MY = AZ, MZ = [30.4, 32.0, 33.6];   // PANS_OPEN_603 (יוני, 14.12.2026): על רצפת העזרה הפתוחה, בין המזבח לכותל המזרחי (עד 6.0.2 ‏x 39 בפינת המזבח, והיד הארוכה נסתרה). המקום - בחירת מודל   // PANS_OFF_LID_503 (הערות יוני 12.2026, ב2 24: ״היום זה יושב על מכסה הכיור״ - מכסה הבור של המוכני, x 35.1..39.5, z 20.8..25.1): שלוש אמות צפונה ממנו
         // (the pans lie along x, their handles to the west)
         const one = (z, mat, w, d, h, th, handle, coals, ring) => {
           const q = new Group();
@@ -5288,7 +5288,7 @@
         {
           const ap = ctx2.shared.altarPlace, L3 = ctx2.labels.slice(-3), B3 = L3.map((l) => l.z);
           const syncM = () => {
-            const z = ((ap && ap.dz && ap.dz[ap.current]) || 12.5) - 12.5;
+            const z = 0;   // PANS_OPEN_603: במקומן החדש אינן ליד המזבח, ואינן זזות עמו
             MG.position.z = z;
             let lg = null;
             try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}

@@ -1223,7 +1223,7 @@
     });
     postInst.castShadow = postInst.receiveShadow = true;
     g.add(postInst);
-    for (const z of [-26, 8, 34]) H2.box(g, 0.5, 2.2, 1.1, M2.marble, 243.1, 0, z);
+    // WHITE_STONES_603 (יוני, 14.12.2026: ״13. כן״): שלוש אבני השיש שעמדו כאן, ממזרח לעזרת הנשים מחוץ לסורג - בלי מקור ובלי הסבר - הוסרו
     ctx2.labels.push(
       { text: "הר הבית", x: CX, y: 55, z: 210, size: 8 },
       { text: "שער שושן", x: 362, y: 30, z: 0, size: 5 },
