@@ -1131,9 +1131,12 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           }
         }
       };
+      // TOUR_FLY_SLOW_603 (בדיקת ההערות מול 6.0.2, 2ב: ״המצגת: התזוזה בתוך השקופית מהירה מדי״): כל תעופה במצגת - בתחילת השקופית ובכל
+      // צעד שבתוכה - לפחות 3.8 שניות (עד 6.0.2 צעדים של 1.5-2.5 שניות)
+      const TOUR_MIN_FLY = 3800;
       const flyRes = (res, dur) => {
         const before = snapOpen();
-        fly(res.cam.pos, res.cam.target, dur);
+        fly(res.cam.pos, res.cam.target, Math.max(+dur || 0, TOUR_MIN_FLY));
         keepClosed(before);
       };
       // 1.0.1-L (L.81): a version of the throne for this slide (through its row of the opinions table when it is there, so the panel shows it);
