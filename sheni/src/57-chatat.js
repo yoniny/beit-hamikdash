@@ -50,7 +50,7 @@
         { k: "azarah", x0: 38, x1: 86, z0: -66, z1: 70, y: 16, n: 5, priest: true },
         { k: "nashim", x0: 104, x1: 170, z0: -64, z1: 64, y: 6, n: 7 },
         { k: "mount", x0: 60, x1: 210, z0: 162, z1: 200, y: 0, n: 8 },
-        { k: "shuk", x0: 166, x1: 330, z0: -240, z1: -224, y: null, n: 8, layer: "shukYerushalayim" }   // (רק כשהשווקים מוצגים)
+        { k: "shuk", x0: 166, x1: 330, z0: -236.5, z1: -227.5, y: null, n: 8, layer: "shukYerushalayim" }   // (רק כשהשווקים מוצגים) ROOF_WALKER_603: רק ברחוב שבין שתי שורות החנויות - עד 6.0.2 התחום כלל גם את גגות החנויות השטוחים, והולך נראה על גג
       ];
       const ROBES = [0x3e4a5a, 0x5a4632, 0x2c2a28, 0x4f5a3a, 0x6a5a48, 0x30343c, 0x5a3c30, 0x464646];
       const CS = 2.5, demoOn = () => (ctx2.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } });
