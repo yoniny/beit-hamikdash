@@ -5270,6 +5270,21 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             for (const sy of [1.4, 2.4]) { box(Wo, mWoodD, x0 + 0.8, x1 - 0.8, fl + sy, fl + sy + 0.08, zi(D - 1.2), zi(D - 0.5)); for (let k = 0; k < 12; k++) hank(Wo, x0 + 1.1 + k * 0.7, fl + sy + 0.13, zi(D - 0.85), k + 3, false); }
             for (let k = 0; k < 3; k++) { const bx = x0 + 2.2 + k * 2.4, bz = zi(6.0); basket(Wo, 1.1, bx, fl, bz); for (let h = 0; h < 4; h++) hank(Wo, bx - 0.2 + (h % 2) * 0.35, fl + 0.36 + Math.floor(h / 2) * 0.12, bz - 0.15 + (h % 2) * 0.1, h + k, false); }
             for (let k = 0; k < 2; k++) { const bx = x0 + 3.4 + k * 2.4, bz = zi(7.8); addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(0.9, 0.85, 0.9).translate(bx, fl, bz)); }
+            // GOODS_OUT_603 (יוני, 14.12.2026, 22: ״כן״ - שהסחורה תיראה מן הרחוב): לפני כל חנות פתוחה, תחת שולי הגג - בשני האופנים:
+            // קורה על שני עמודים, ועליה רבעי בשר תלויים, ושולחן קטן ובו נתחים; או מוט ועליו פקעות צמר, ושני שקים. בחנות הנעולה -
+            // כלום (״נועלין פתח חנותן״). המקום והכמות - בחירת מודל
+            if (!shut) {
+              const zo = zf + f * 0.95, gL = gAt(x0 + 1.2, zo), gR = gAt(x1 - 1.2, zo), gM = Math.min(gL, gR);
+              for (const [px, gg] of [[x0 + 1.2, gL], [x1 - 1.2, gR]]) { box(Bu, mWoodD, px - 0.1, px + 0.1, gg, gg + 3.9, zo - 0.1, zo + 0.1); box(Wo, mWoodD, px - 0.08, px + 0.08, gg, gg + 3.3, zo - 0.08, zo + 0.08); }
+              box(Bu, mWoodD, x0 + 1.0, x1 - 1.0, gM + 3.9, gM + 4.1, zo - 0.11, zo + 0.11);
+              for (let k = 0; k < 3; k++) carcass(Bu, x0 + 2.6 + k * 2.2, gM + 3.72, zo, 0.95, (f > 0 ? Math.PI : 0) + (k % 2 ? 0.3 : -0.25));
+              { const tz = zf + f * 1.35, tg = gAt(cx + 2.6, tz); box(Bu, mWood, cx + 1.9, cx + 3.3, tg + 1.25, tg + 1.37, Math.min(tz - 0.45, tz + 0.45), Math.max(tz - 0.45, tz + 0.45));
+                for (const [a, b2] of [[2.0, -0.35], [3.2, -0.35], [2.0, 0.35], [3.2, 0.35]]) box(Bu, mWoodD, cx + a - 0.05, cx + a + 0.05, tg, tg + 1.25, tz + b2 - 0.05, tz + b2 + 0.05);
+                for (let k = 0; k < 3; k++) addTo(Bu, mRed, new SphereGeometry(1, 10, 6).scale(0.2, 0.1, 0.15).rotateY(k * 0.9).translate(cx + 2.2 + k * 0.42, tg + 1.43, tz)); }
+              box(Wo, mWoodD, x0 + 1.0, x1 - 1.0, gM + 3.3, gM + 3.42, zo - 0.07, zo + 0.07);
+              for (let k = 0; k < 7; k++) hank(Wo, x0 + 1.6 + k * 0.95, gM + 3.28, zo, k + 5, true);
+              for (let k = 0; k < 2; k++) { const bx = cx + 1.9 + k * 1.3, bz = zf + f * 1.3; addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(0.75, 0.7, 0.75).translate(bx, gAt(bx, bz), bz)); }
+            }
             return;
           }
           // חזית פתוחה: דלפק, ומעבר בצדו; מעליו סוכך בד, צבעו לפי החנות
