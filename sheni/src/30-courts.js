@@ -1924,8 +1924,10 @@
       const T = (opts && opts.T) || 1.2, DW = (opts && opts.doorW) || 3.6, DH = 7;   // KLI_SHIR_211: opts.doorW (a wider opening), opts.noLeaf, opts.noRoof; SOUTH_SMALL_430: opts.T (the walls' thickness)
       const doors = Array.isArray(door) ? door : door ? [door] : [];   // 1.9.1: a room may have more than one door (המדיחין - to the mesibah)
       const fh = opts && opts.floorHole;   // 1.9.1: a pit in the floor (המדיחין)
-      if (fh) boxHole(g, w, 0.3, d, M2.marble, cx, y0, cz, fh.x, fh.z, fh.w, fh.d);
-      else H2.box(g, w, 0.3, d, M2.marble, cx, y0, cz);
+      // FLICKER_603 (יוני, 14.12.2026: ״אתה רואה את המבטים, את ההבהוב״ - לשכת הפרוה ולשכת המלח): צדי הרצפה עמדו בדיוק בפני הכתלים
+      // החיצוניים, בצבע אחר - והבהבו ברצועה שבתחתית הכתלים. הרצפה מוקטנת בשתי מאיות אמה מכל צד, בתוך הכתלים
+      if (fh) boxHole(g, w - 0.04, 0.3, d - 0.04, M2.marble, cx, y0, cz, fh.x, fh.z, fh.w, fh.d);
+      else H2.box(g, w - 0.04, 0.3, d - 0.04, M2.marble, cx, y0, cz);
       const sideWall = (nx, nz) => {   // the wall whose outer normal is (nx, nz)
         if (opts && opts.noWall && opts.noWall.some(([ax, az]) => ax === nx && az === nz)) return;   // MESIBAH_ROOM_503: אין שם כותל - החדר נמשך (חלק המסיבה שבלשכת המדיחין)
         const along = nx ? d : w;
