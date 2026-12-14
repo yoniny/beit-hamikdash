@@ -2491,6 +2491,18 @@
           for (let q = 0; q < 3; q++) { e[q] = P0[q] + (e[q] - P0[q]) * w; l[q] = T0[q] + (l[q] - T0[q]) * w; }
           if (w0 >= 1) S.blend = null;
         }
+        // MES_ORBIT_603 (יוני, 14.12.2026: ״מצלמה קפיצות לא ברורות כשהוא מסתובב (בא׳ השיטות) המבט צריך להיות קצת מרוחק כדי שיראה את
+        // כל הלול הזה״): opt.camFn - מבט משלו (מחוץ לעין) בחלק מן ההליכה; המעבר אליו וממנו - חלק, בקבוע זמן של שליש שנייה
+        if (S.camFn) {
+          let r = null; try { r = S.camFn(); } catch (_) {}
+          const now = performance.now(), dt = Math.min(0.1, Math.max(0, (now - (S.cfT || now)) / 1000)); S.cfT = now;
+          if (r) S.cfUntil = now + 1200;
+          if (r || now < (S.cfUntil || 0)) {
+            const P1 = r ? r[0] : e, T1 = r ? r[1] : l, P0 = S.cfP || cam.position.toArray(), T0 = S.cfL || (c && c.target ? c.target.toArray() : l), k = 1 - Math.exp(-dt / 0.33);
+            S.cfP = P0.map((v, q) => v + (P1[q] - v) * k); S.cfL = T0.map((v, q) => v + (T1[q] - v) * k);
+            for (let q = 0; q < 3; q++) { e[q] = S.cfP[q]; l[q] = S.cfL[q]; }
+          } else { S.cfP = S.cfL = null; }
+        }
         cam.position.set(e[0], e[1], e[2]);
         if (c && c.target) c.target.set(l[0], l[1], l[2]);
         cam.lookAt(l[0], l[1], l[2]);
@@ -2531,7 +2543,7 @@
             if (cnt < K.length - 1) soft.tu = soft.ts[cnt];
             K = K.map((k, i) => [soft.ts[i], k[1], k[2]]);
           }
-          S = { t0: performance.now(), onEnd, soft, keys: K,
+          S = { t0: performance.now(), onEnd, soft, keys: K, camFn: opt && typeof opt.camFn === "function" ? opt.camFn : null,
             caps: (caps || []).map(([t, txt]) => [wp(t + LEAD), txt]),
             events: (events || []).map(([t, fn]) => [wp(t + LEAD), fn]).sort((a, b) => a[0] - b[0]) };
           S.evAll = S.events.slice();
@@ -2928,7 +2940,14 @@
         if (!rb && MM === "gra") evX.push([MW.gra.tE - 1.5, () => { if (mOn && W5) W5.set(false); }]);   // GRA_MESIBAH_603: בטיפוס בכלונסות - העין לבדה (ההולך לא יטפס לפניה)
         if (rb) evX.push([9.2, () => { if (mOn && W5) W5.set(false); }], [12.6, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
         DW.run(keys.concat(DOOR_OUT), caps, () => stopM(true, done), [...evX, [keys[keys.length - 1][0], () => { if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false); }], [DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
-          { soft: true, count: keys.length });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
+          { soft: true, count: keys.length,
+            // MES_ORBIT_603: בשיטת המסבה הלולית - העין מחוץ למסבה (כותלה החיצון פתוח בזמן הזה), שבע וחצי אמות מן העמוד, באותה זווית שהכהן
+            // בה ומעט מעליו, ומביטה אל העמוד: כל הלול נראה, והמבט סובב עם הכהן בלי קפיצות. אחר כך - שוב העין שבהליכה
+            camFn: !rb && MM === "spiral" ? () => {
+              const t = DW.now(); if (!(t >= 0) || t > tSp) return null;
+              const sN = Math.min(Math.round((curRoof() - 22) * 2), t / 0.25 + 2.5), th = sN * Math.PI / 6, y = 22 + sN * 0.5;
+              return [[-6 + Math.cos(th - 0.5) * 7.5, y + 3.4, -28.5 + Math.sin(th - 0.5) * 7.5], [-6, y + 0.6, -28.5]];
+            } : null });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
       };
       ctx2.shared.mesibahStop = () => stopM(false);
       DEMO_STOPS.push({ id: "hei-mesibah-demo", running: () => mOn, stop: () => stopM(false) });
