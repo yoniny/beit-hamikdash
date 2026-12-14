@@ -2172,6 +2172,19 @@
       }
       lbl("משם מסבה עולה לגג בית הפרוה", cx - 0.45, y + 8.4, cz - 5, 1.1);   // MESIBAH_ROOM_503 (״פתח למסיבה״ until now - the door is gone, the mesibah inside)   // SOUTH_SMALL_430: the door x 72.85..75.25 - clear of the west wall (x 72..72.8), its leaf not in it
     };
+    // CHAMBERS_3_503: לשכת המדיחין לשיטת התוספות - תחת הקרקע, והיא עצמה מקום ההדחה: שני שולחנות שיש, כיור אבן ובו מים, דלי, וכהן מדיח
+    // את הכרס (״והכרס מדיחין אותה בבית מדיחין כל צרכה״, תמיד ד, ב). המדרגות לאורך כותלה המערבי; הכלים ומקומם - בחירת מודל
+    const F_MADICHIN_T = (cx, cz, y) => {
+      for (const [dx, dz, L] of [[1.05, -2.4, 2.2], [1.15, 1.55, 2.1]]) { const W = 1.0; H2.box(g, W, 0.25, L, M2.marble, cx + dx, y + 1.2, cz + dz); for (const lx of [-W / 2 + 0.15, W / 2 - 0.15]) for (const lz of [-L / 2 + 0.15, L / 2 - 0.15]) H2.box(g, 0.14, 1.2, 0.14, M2.stoneSmooth, cx + dx + lx, y, cz + dz + lz); }
+      const bx = cx + 1.0, bz = cz + 3.6;
+      H2.box(g, 1.6, 0.9, 1.1, M2.stoneSmooth, bx, y, bz); H2.box(g, 1.3, 0.05, 0.8, water, bx, y + 0.8, bz);
+      H2.cyl(g, 0.38, 0.3, 0.6, M2.bronze, cx + 1.6, y, cz - 4.0, 12);
+      fig211(cx + 0.05, cz - 0.4, Math.PI / 2, y, "kohen", 0xf1ede2, 1.4, 1, "madichinPriestT");
+      const organM = new MeshStandardMaterial({ color: 0xc9a08c, roughness: 0.75 });
+      const k1 = new Mesh(new SphereGeometry(1, 14, 10), organM); k1.scale.set(0.42, 0.26, 0.32); k1.position.set(cx + 1.05, y + 1.65, cz - 2.2); g.add(k1);
+      ctx2.labels.push({ text: "״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב)", x: cx + 1, y: y + 3.6, z: cz - 2.2, size: 0.9, far: 140 });
+      lbl("משם מסבה עולה לגג בית הפרוה", cx + 0.5, y + 5.2, cz - 5, 1.1);
+    };
     await tm_yield();   // LOAD_SLICE_R10
     const F_ETZ = (cx, cz, y) => {   // the high priest's dwelling (Yoma 10a: a mezuzah, "שהיה בה בית דירה לכהן גדול")
       H2.box(g, 4.2, 1, 2.2, M2.cedar, cx - 12, y, cz);
@@ -4151,7 +4164,7 @@
           this.mode = m === "tunnel" ? "tunnel" : "room";
           const t = this.mode === "tunnel";
           roomG.visible = !t; tunG.visible = t;
-          if (ctx2.shared.madichinCave) ctx2.shared.madichinCave.visible = !t;   // MESIBAH_IN_503: המערה המקורה - רק בצורה של תפארת ישראל
+          const C3 = ctx2.shared.chambers3; if (C3) C3.set(t && C3.mode === "tos" ? "ty" : C3.mode);   // CHAMBERS_3_503: המחילה (צורת בית שני) לא עם שיטת התוספות; והמערה המקורה לפי השיטה
           if (ctx2.shared.duchanSaltStub) ctx2.shared.duchanSaltStub.visible = t;
           if (ctx2.shared.pisSouth) { ctx2.shared.pisSouth.room.visible = !t; ctx2.shared.pisSouth.tunnel.visible = t; }   // DALK_TYT_440: the beam-ends of the pespasin
           if (ctx2.requestRender) ctx2.requestRender();
@@ -4159,97 +4172,229 @@
         }
       };
     }
-    // CHAMBERS_EAST_N2: the Parvah (x 77..91, z 45..55; floor 13.5, roof as before - 30; door north, onto the alley) and the Madichin (x 77..91,
-    // z 29.4..39.4; roof 29.5 as before; the door to the mesibah in its south wall, near the east end - the pit and the tables are clear of it).
-    // Until now both stood on the priests' court's floor (16), opposite the altar and the ramp - the Parvah x 47..61 and the Madichin x 27..41.
-    room(79.75, 60, 5.5, 10, 14, LV.KOH, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // MADICHIN_CUT_441: its west wall too (against the Madichin, under the mesibah)   // SOUTH_SMALL_430: x 77..82.5 (until now 67.5..79.5); SOUTH_ROW_N4: the door north, to the priests' court
-    room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין",   /* MESIBAH_IN_503: ועוד פתח במערב, לעזרה */ /* MESIBAH_ROOM_503: no north wall - the mesibah is inside the chamber */ 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]], noWall: [[0, -1]] });   // SOUTH_SMALL_430: x 72..77, its door north to the mesibah (until now x 49.5..61.5, the door east)   // ... its door east, to the mesibah
-    // the mesibah from לשכת המדיחין up to the roof of בית הפרוה (Middot 5:3 "ומשם מסבה עולה לגג בית הפרוה"). 1.8.0: as the Bartenura - "בנין
-    // אבנים מעלות מגלגלות וסובבות לעלות לגג בית הפרוה" - a winding stair of stone in the gap between the two rooms (x 41..47), up to the
-    // Parvah's roof (28.2); until 1.7.1 a straight flight along the rooms' face, which crossed the ramp's foot. Its radius - model choice.
-    {
-      // 1.9.1 (the user: "לשכת המדיחין — פתח למסיבה לפרוה"; Middot 5:3 "לשכת המדיחין... ומשם מסבה עולה לגג בית הפרוה"): the stair begins
-      // at the door in the Madichin's east wall (its first step points west, to the door) and ends at the Parvah's roof (its last step points
-      // east, to the landing): 31 steps, two and a half turns, from the court's floor (16) to the roof (30.7)
-      // CHAMBERS_EAST_N2: the stair stands in the alley between the two rooms (x 88.2, z 42.2): its first step to the door in the Madichin's
-      // south wall (north), its last to the Parvah's roof (south) - 43 steps, three and a half turns, from the court of Israel's floor (13.5)
-      // to the roof (30.7), each 0.4 high (31 steps from 16 until now)
-      // SOUTH_SMALL_430: the same stair (43 steps, three and a half turns, the first west, the last east) before the two rooms, north of their
-      // meeting (x 76.5, z 52) - from the Madichin's door (3 amot south of its first step) to the Parvah's roof (its landing runs on south to the
-      // roof's north-west corner)
-      const SX = 76.5, SZ = 52, PER = 12, Y0 = LV.KOH, YT = 30.7, N = 43, RISE = (YT - Y0) / N, A0 = Math.PI;   // SOUTH_ROW_N4: between the two rooms, the first step west (to the Madichin's door), the last east (to the Parvah's roof)
-      // MESIBAH_WALK_488: the railing's last posts, which stood up through the landing, are left off (the landing to the Parvah's roof, 54.4 -
-      // the roof, half-clear, from 54.3: F_PARVAH)
-      const LAND_Z1 = 54.4, LAND_X0 = SX + 1.0, onLand = (x, z) => x > LAND_X0 - 0.1 && z > SZ - 1.15 && z < LAND_Z1;
-      const stairG = new Group();   // 1.9.2: the steps, the posts and the handrail - instanced at the end (93 pieces -> 4 draws)
-      ctx2.shared.mesibahFoot = { x0: SX - 2.75, x1: SX + 4.25, z0: SZ - 2.75, z1: 55 };
-      // MESIBAH_WALK_488: walk mode goes up and down it along its steps (shared/90-entry.js ent_walkSpiral) - the steps' middle at 1.45, a stair's pace
-      ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([{ x: SX, z: SZ, y0: Y0, y1: YT, r1: 2.75, rm: 1.45, v: 3.2, out: [SX + 2.6, LAND_Z1 + 0.5] }]);   // out: up at its top, on along the landing to the roof   // SOUTH_SMALL_430: the stair and its landing, before the Madichin and the Parvah (57-add208.js: the exedras stop at it)
+    // CHAMBERS_3_503 (יוני, 14.12.2026: ״מסיבה עולה לבית הפרווה היה מתוך הלשכה, עי׳ מידות פ״ה מ״ג, ועי׳ תוס׳ יומא לא״; ״תוסיף = מי חולק אב, כי
+    // אם זה לא רש״י/רמב״ם מחדל - תוס׳״): שלוש שיטות בלשכות המדיחין והפרוה ובמסיבה לגג בית הפרוה (מתג ״לשכות המדיחין והפרוה״):
+    // ״tos״ - פשט התוספות (יומא לא., ברירת המחדל): ״גג בית הפרוה היה שוה לקרקע עזרה״; לשכת המדיחין ״תחת הקרקע״, ״מחילה היא״; לבית הטבילה
+    //   ״לא היה לו פתח לעזרה משום צניעות... אלא היו נכנסין לו דרך לשכת המדיחין... ומשם מסיבה עולה לגג בית הפרוה״. הלשכות תחת רצפת העזרה,
+    //   ובית הטבילה שעל הגג מוקף כתלים בלי פתח לעזרה; יורדים ללשכת המדיחין במדרגות מן העזרה. עומק הלשכות, מקום המדרגות וגובה הכתלים - בחירות מודל.
+    // ״ty״ - בועז ותפארת ישראל (וצורת בית שני לעניין המסיבה): הלשכות על הקרקע, ״מערה מקורה״ בתוך לשכת המדיחין, והמסיבה בתוך הלשכה -
+    //   ״חדר לפנים מחדר״ (המבנה שהיה כאן עד עכשיו).
+    // ״tyt״ - תוספות יום טוב (מידות ה, ג): ללשכת המדיחין ״שני פתחים לעזרה״, והשני ״סמוך לשל פרוה ובפתח ההוא מיד היתה המסבה״, והמסבה
+    //   ״מחולקת במחיצה שהעולה עליה בבל יראה לתוך המדיחין״.
+    const CH3 = { mode: "tos", up: new Group(), ty: new Group(), tyt: new Group(), tos: new Group(), hide: [], spirals: {} };
+    CH3.up.name = "chambersUp"; CH3.ty.name = "chambersTY"; CH3.tyt.name = "chambersTYT"; CH3.tos.name = "chambersTos";
+    g.add(CH3.up, CH3.ty, CH3.tyt, CH3.tos);
+    for (const k of ["up", "ty", "tyt", "tos"]) ctx2.layers[CH3[k].name] = CH3[k];
+    const intoCH = (grp, build) => {   // מה ש־build() מוסיף ל־g ולתוויות - אל grp (ושכבתו)
+      const n0 = g.children.length, l0 = ctx2.labels.length;
+      WORK_INTO = grp; try { build(); } finally { WORK_INTO = null; }
+      for (const o of g.children.slice(n0)) if (o !== grp) grp.add(o);
+      for (let i = l0; i < ctx2.labels.length; i++) if (!ctx2.labels[i].layer && !ctx2.labels[i].layers) ctx2.labels[i].layer = grp.name;
+    };
+    // המסיבה עצמה - העמוד, המעלות, המעקה והרחבה שבראשה - מ־Y0 עד YT (בשתי הצורות; עד כאן גוף אחד בגובה רצפת העזרה)
+    const SX = 76.5, SZ = 52, PER = 12, A0W = Math.PI, LAND_Z1 = 54.4;
+    // WALK_DRIVE_503: מעקה של 1.1 אמה אינו עוצר את ההולך במצב הליכה (קרני הגוף שלו בגובה 1.3 ומעלה, והוא קופץ על מכשול עד 3 אמות) -
+    // לכן לצד מעקה שמעבר לו נפילה: קיר שקוף בגובה 3.6, שאינו נראה ואינו נבחר, ורק ההולך פוגש בו (userData.walkFloor)
+    const WALL_SEE = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+    const walkBar = (x0, x1, z0, z1, y0, rot) => { const m = new Mesh(new BoxGeometry(Math.max(0.05, x1 - x0), 3.6, Math.max(0.05, z1 - z0)), WALL_SEE); m.position.set((x0 + x1) / 2, y0 + 1.8, (z0 + z1) / 2); if (rot) m.rotation.y = rot; m.userData.noPick = true; m.userData.walkFloor = true; m.castShadow = m.receiveShadow = false; g.add(m); return m; };
+    // a0: כיוון המעלה התחתונה (ברירת המחדל A0 - מערבה). WALK_DRIVE_503: בתוספות יום טוב ״בפתח ההוא מיד היתה המסבה״ - המעלה התחתונה ליד
+    // הפתח הצפוני (60°, צפון־מזרח); כשהייתה במערב, הנכנס בפתח עמד בכיס שממזרח למסיבה, והסיבוב התחתון חסם את דרכו אל רגלה
+    const spiral = (Y0, YT, key, noLanding, a0) => {   // noLanding: בלי רחבה - סביבה רצפה בגובה ראשה (שיטת התוספות)
+      const A0 = a0 === undefined ? A0W : a0;
+      // המעלה העליונה פונה מזרחה, אל הרחבה: (N - 1) * 30° + 180° = 360° - כלומר N = 7 + 12k (43 עד כאן); הקרוב לרום מעלה של 0.342
+      // (בלי רחבה - יוצאים מן המעלה העליונה לכל צד, ולכן N לפי רום המעלה בלבד; רום של 0.342 משאיר מקום לראש מתחת לסיבוב שמעליו)
+      // (בלי רחבה: המעלה העליונה פונה מזרחה, אל בית הטבילה - ממערב לפתח אין דרך אליו; ורום המעלה לא פחות מ־0.36, שיהיה מקום לראש מתחת לסיבוב שמעליו - 19 מעלות של 0.47)
+      // N: המעלה העליונה מזרחה - (N - 1) מעלות של 30° מן התחתונה עד 360°; ורום המעלה לא פחות מ־0.33 (11 מעלות מתחת לסיבוב שמעליו - 3.6, מקום לראש)
+      let N = 1 + Math.round((((Math.PI * 2 - A0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2 / PER)); while ((YT - Y0) / (N + 12) >= (noLanding ? 0.36 : 0.33) && Math.abs((YT - Y0) / (N + 12) - 0.342) < Math.abs((YT - Y0) / N - 0.342) + (noLanding ? 1 : 0)) N += 12;
+      const TA = A0 + (N - 1) * Math.PI * 2 / PER;   // כיוון המעלה העליונה
+      const RISE = (YT - Y0) / N;
+      // הרחבה מחוץ למעלות (מרחק 2.7 מן העמוד ואילך): כשהייתה מעליהן (מ־1.0), ראש העולה בסיבוב שמתחתיה נגע בה
+      const LX0 = SX + 2.7, LX1 = SX + 4.2, LAND_X0 = LX0, onLand = (x, z) => x > LAND_X0 - 0.1 && z > SZ - 1.15 && z < LAND_Z1;
+      const stairG = new Group();
+      // MESIBAH_WALK_488: מצב הליכה עולה ויורד בה (shared/90-entry.js ent_walkSpiral); off - כשהשיטה שלה אינה מוצגת
+      const S = { x: SX, z: SZ, y0: Y0, y1: YT, r1: 2.75, rm: 1.45, v: 3.2, out: noLanding ? [SX + Math.cos(TA) * 3.6, SZ - Math.sin(TA) * 3.6] : [(LX0 + LX1) / 2, SZ], off: key !== CH3.mode };   // out: אל הרחבה ממזרח למעלה העליונה (עד כאן לקצה הרחבה, באלכסון - והוא יצא מן המעלה אל האוויר)
+      CH3.spirals[key] = S;
+      ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([S]);
       g.add(stairG);
-      H2.cyl(g, 0.45, 0.45, YT - Y0 + 0.7, M2.stoneSmooth, SX, Y0, SZ, 12);
+      H2.cyl(g, 0.45, 0.45, YT - Y0 + 3.6, M2.stoneSmooth, SX, Y0, SZ, 12);   // העמוד - עד 3.6 מעל ראש המסיבה (WALK_DRIVE_503: כשהיה 0.7 מעליה, ההולך קפץ עליו ונפל ממנו אל הסיבוב שמתחת)
       for (let i = 0; i < N; i++) {
         const a = A0 + i * Math.PI * 2 / PER;
         const st = H2.box(stairG, 2.4, RISE, 1.05, M2.stoneSmooth, SX, Y0 + i * RISE, SZ);
         st.geometry.translate(1.45, 0, 0);
         st.rotation.y = a;
       }
-      H2.box(g, 3.2, 0.7, LAND_Z1 - (SZ - 1.1), M2.stoneSmooth, SX + 2.6, YT - 0.7, (SZ - 1.1 + LAND_Z1) / 2);   // the landing to the Parvah's roof (SOUTH_SMALL_430: on to its north edge, 54.3)
-      // 1.9.1 (the user: "את המדרגות בלשכת הפרוה, כדאי לעשות עם מעקה וכדו, הם נראות ממש מפחיד"): a railing on the stair's outer edge -
-      // a post on every step and a handrail from post to post (cedar; height 1.1 - model choice), and two posts on the landing
-      {
-        const RR = 2.55, RH = 1.1, rail = M2.cedar, tops = [];
-        for (let i = 0; i < N; i++) {
-          const a = A0 + i * Math.PI * 2 / PER, x = SX + Math.cos(a) * RR, z = SZ - Math.sin(a) * RR, y = Y0 + (i + 1) * RISE;
-          if (onLand(x, z)) { tops.push(null); continue; }   // MESIBAH_WALK_488
-          H2.box(stairG, 0.12, RH, 0.12, rail, x, y, z);
-          tops.push(new Vector3(x, y + RH, z));
-        }
-        const up = new Vector3(0, 1, 0);
-        for (let i = 0; i + 1 < tops.length; i++) {
-          const a = tops[i], b = tops[i + 1];
-          if (!a || !b) continue;
-          const len = a.distanceTo(b);
-          const seg = new Mesh(new CylinderGeometry(0.07, 0.07, len, 6), rail);
-          seg.position.copy(a).add(b).multiplyScalar(0.5);
-          seg.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize());
-          seg.castShadow = true;
-          stairG.add(seg);
-        }
-        H2.box(g, 3.2, 0.12, 0.12, rail, SX + 2.6, YT + RH - 0.06, SZ - 1.05);   // SOUTH_SMALL_430: the landing's rails - north and east (it runs on south to the roof)
-        H2.box(g, 0.12, 0.12, LAND_Z1 - (SZ - 1.1), rail, SX + 4.14, YT + RH - 0.06, (SZ - 1.1 + LAND_Z1) / 2);
-        H2.instancify(stairG);   // 1.9.2
+      if (!noLanding) H2.box(g, LX1 - LX0, 0.7, LAND_Z1 - (SZ - 1.1), M2.stoneSmooth, (LX0 + LX1) / 2, YT - 0.7, (SZ - 1.1 + LAND_Z1) / 2);   // הרחבה שבראשה, אל גג בית הפרוה
+      const RR = 2.55, RH = 1.1, rail = M2.cedar, tops = [];
+      for (let i = 0; i < N; i++) {
+        const a = A0 + i * Math.PI * 2 / PER, x = SX + Math.cos(a) * RR, z = SZ - Math.sin(a) * RR, y = Y0 + (i + 1) * RISE;
+        if (i < 2 || (noLanding ? i >= N - 2 : onLand(x, z))) { tops.push(null); continue; }   // (בלי רחבה: שתי המעלות העליונות פתוחות אל הרצפה; ושתי התחתונות - פתוחות לנכנס מן הרצפה, WALK_DRIVE_503)
+        H2.box(stairG, 0.12, RH, 0.12, rail, x, y, z);
+        tops.push(new Vector3(x, y + RH, z));
       }
+      const up = new Vector3(0, 1, 0);
+      for (let i = 0; i + 1 < tops.length; i++) {
+        const a = tops[i], b = tops[i + 1];
+        if (!a || !b) continue;
+        const seg = new Mesh(new CylinderGeometry(0.07, 0.07, a.distanceTo(b), 6), rail);
+        seg.position.copy(a).add(b).multiplyScalar(0.5);
+        seg.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize());
+        seg.castShadow = true;
+        stairG.add(seg);
+      }
+      if (!noLanding) { H2.box(g, LX1 - LX0, 0.12, 0.12, rail, (LX0 + LX1) / 2, YT + RH - 0.06, SZ - 1.05); H2.box(g, 0.12, 0.12, LAND_Z1 - (SZ - 1.1), rail, SX + 4.14, YT + RH - 0.06, (SZ - 1.1 + LAND_Z1) / 2);
+        // WALK_DRIVE_503: קירות שקופים לשפות הרחבה - צפון, מזרח, ומערב (דרומית למעלה העליונה: שם אוויר עד הרצפה)
+        walkBar(LX0, LX1, SZ - 1.13, SZ - 1.07, YT + 0.45); walkBar(SX + 4.11, SX + 4.17, SZ - 1.1, LAND_Z1, YT + 0.45); walkBar(LX0 - 0.03, LX0 + 0.03, SZ + 0.55, LAND_Z1, YT + 0.45);
+        H2.box(g, 0.12, RH, LAND_Z1 - SZ - 0.55, rail, LX0, YT, (SZ + 0.55 + LAND_Z1) / 2); }
+      // מעקה בשפת המעלה העליונה, מן העמוד החוצה (בזווית 15°): מעבר לה אין מעלה - הסיבוב שתחתיה נמוך ממנה כ־3.5 אמות; יוצאים ממנה
+      // רק החוצה, אל הרחבה או אל הרצפה (WALK_DRIVE_503: ההולך נפל שם)
+      { const a = TA + 0.2094; for (let k = 0; k <= 4; k++) { const r = 0.5 + k * 0.55; H2.box(stairG, 0.1, 1.1, 0.1, rail, SX + Math.cos(a) * r, YT, SZ - Math.sin(a) * r); }
+        const gq = new Mesh(new BoxGeometry(2.25, 0.09, 0.09), rail); gq.position.set(SX + Math.cos(a) * 1.6, YT + 1.06, SZ - Math.sin(a) * 1.6); gq.rotation.y = a; g.add(gq);
+        const bx = SX + Math.cos(a) * 1.6, bz = SZ - Math.sin(a) * 1.6; walkBar(bx - 1.15, bx + 1.15, bz - 0.03, bz + 0.03, YT + 0.45, a); }
+      CH3.topA = CH3.topA || {}; CH3.topA[key] = TA;   // (מ־0.45 מעל ראש המסיבה: ראשו של היורד בסיבוב שמתחת עובר מתחתיו)
+      // WALK_DRIVE_503: קיר שקוף לצד המעקה החיצון (מן המעלה השלישית עד השלישית מלמעלה): ההולך קפץ מעל המעקה אל המעלות מן הצד. תחתיתו
+      // בגובה המעלה - תחת המעלות הגבוהות עוברים
+      for (let i = 2; i <= N - 3; i++) { const a = A0 + i * Math.PI * 2 / PER, cx2 = SX + Math.cos(a) * 2.62, cz2 = SZ - Math.sin(a) * 2.62; walkBar(cx2 - 0.68, cx2 + 0.68, cz2 - 0.03, cz2 + 0.03, Y0 + (i + 1) * RISE, a + Math.PI / 2); }
+      H2.instancify(stairG);
       lbl("מסיבה לגג בית הפרוה", SX, YT + 3, SZ - 1, 1.3);
-      // MESIBAH_IN_503 (הערות יוני 12.2026, ב2 3–4, ״לאחד לתוך השיטות הקיימות״): בשתי שיטות מתג לשכת המלח המסיבה בתוך לשכת המדיחין -
-      // תפארת ישראל (צורת בית המקדש, 6029:76): ״אמנם בהלשכה עצמה היה כעין גשר לעלות בו לבית הטבילה שבגג פרווה״; צורת בית שני (6030:29):
-      // ״לשכת בית המדיחין... ובו היה מסיבה לעלות לגג בית הפרוה״; ובועז (מידות ה, ג): ״פתחו המסיבה לבית טבילתו בחדר לפנים מחדר, דהיינו
-      // ללשכת המדיחין״ - משום צניעות. לכן המסיבה סגורה בכתלים, מן הרצפה עד הגג (7.4 על 6), ואין לה פתח אל העזרה - רק פתח המדיחין שבצפונה
-      // (ופתח הפרוה, ״לשכת בית המדיחין פתוח... ולשכת בית הפרוה״); וללשכת המדיחין פתח אל העזרה במערבה (״שפתוחה לקודש היתה״, בועז).
-      // עובי הכתלים וגובהם - בחירת מודל. הכותל הצפוני מוסר עם ״פתח את חזית הלשכות״
-      {
-        // MESIBAH_ROOM_503 (יוני, 14.12.2026: ״מסיבה עולה לבית הפרווה היה מתוך הלשכה, עי׳ מידות פ״ה מ״ג, ועי׳ תוס׳ יומא לא״): מידות ה, ג
-        // (89:38) ״לשכת המדיחין, ששם היו מדיחין קרבי הקדשים. ומשם מסבה עולה לגג בית הפרוה״; התוספות, יומא לא. (1908:248): ״לא היה לו פתח
-        // לעזרה משום צניעות לפי שכהן גדול טובל שם אלא היו נכנסין לו דרך לשכת המדיחין... ומשם מסיבה עולה לגג בית הפרוה״. עד כאן המסיבה
-        // בחדר סגור מצפון ללשכה, ופתח הלשכה אליו. עכשיו היא בתוך הלשכה עצמה: אין כותל בין המדיחין ובין המסיבה (room: noWall), כותלה
-        // המערבי של הלשכה נמשך צפונה, וחלק הלשכה שבו המסיבה מקורה בגג גבוה (שיהיה מקום לראש העולה). מראש המסיבה - פתח אל גג בית הפרוה,
-        // ואין אחר. גובה התקרה, עובי הכתלים ומידות הפתח - בחירות מודל
-        const EX0 = 72.0, EX1 = 81.0, EZ0 = 48.9, EZ1 = 55.0, ET = 0.5, RT = YT + 5.2, EH = RT - Y0, DHT = 4.0;   // the doorway as high as a man (4 amot), the ceiling over it
-        const encM = M2.stone;
-        const n = H2.box(g, EX1 - EX0, EH, ET, encM, (EX0 + EX1) / 2, Y0, EZ0 + ET / 2);
-        const w = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX0 + ET / 2, Y0, (EZ0 + EZ1) / 2);
-        const e = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX1 - ET / 2, Y0, (EZ0 + EZ1) / 2);
-        // its south side, over the Madichin's roof (x 72..77, from 29.8) and over the Parvah's (x 77..81, from the landing 30.7): walls up to
-        // the roof - with the doorway to the Parvah's roof at the landing (x 77.5..80.7, DHT high)
-        const MT = Y0 + 13.5 + 0.35;
-        const s1 = H2.box(g, 77 - EX0, RT - MT, ET, encM, (EX0 + 77) / 2, MT, EZ1 - ET / 2);
-        const s2 = H2.box(g, 0.5, RT - YT, ET, encM, 77.25, YT, EZ1 - ET / 2), s3 = H2.box(g, 0.3, RT - YT, ET, encM, 80.85, YT, EZ1 - ET / 2);
-        const s4 = H2.box(g, 80.7 - 77.5, RT - (YT + DHT), ET, encM, (77.5 + 80.7) / 2, YT + DHT, EZ1 - ET / 2);
-        const rf = H2.box(g, EX1 - EX0 + 0.8, 0.5, EZ1 - EZ0 + 0.8, M2.stoneSmooth, (EX0 + EX1) / 2, RT, (EZ0 + EZ1) / 2);
-        for (const m of [n, w, e, s1, s2, s3, s4, rf]) { m.castShadow = m.receiveShadow = true; }
-        SOUTH_FRONT.push(n); ctx2.lishkotCut.push(rf);
-        lbl("המסיבה — בתוך לשכת המדיחין: ״ומשם מסבה עולה לגג בית הפרוה״ (מידות ה, ג; תוספות יומא לא.)", (EX0 + EX1) / 2, RT + 3, EZ0 - 0.5, 1.0);
-      }
+    };
+    ctx2.shared.mesibahFoot = { x0: SX - 2.75, x1: SX + 4.25, z0: SZ - 2.75, z1: 55 };
+    // WALK_DRIVE_503: רווח בריצוף העזרה, x 79.5..82.5, z 55..57.5 (כפי שנראה): הרצועה שלפני הלשכות נגמרת ב־55, והריצוף שתחת הפרוה זז עם
+    // הלשכות 2.5 דרומה (WARP_487) - ונפער בור לפני הפרוה. כאן הוא נסגר: x 81..82.5 תמיד; x 79.5..81 - כשחדר המסיבה על הקרקע (בשיטת
+    // התוספות שם חדר המסיבה, תחת הקרקע). כרצפה שסביבם - בלי הזזת החדרים
+    const patch = (par, x0, x1) => { const m = H2.box(par, x1 - x0, 2.65, 2.5, M2.pave, (x0 + x1) / 2, 13.35, 56.25); m.userData.warpNoRooms = true;
+      const uv = m.geometry.attributes.uv, ps = m.geometry.attributes.position, nr = m.geometry.attributes.normal; for (let i = 0; i < uv.count; i++) if (nr.getY(i) > 0.5) uv.setXY(i, ps.getX(i) + m.position.x, ps.getZ(i) + m.position.z); uv.needsUpdate = true; return m; };
+    // הטלאי המערבי - בקבוצה הראשית (CH3.up זזה עם החדר 2.5 דרומה, והטלאי עמה); הוא נראה רק כשהמסיבה על הקרקע (ראו CH3.set)
+    patch(g, 81, 82.5); CH3.patchUp = patch(g, 79.5, 81);
+    const EX0 = 72.0, EX1 = 81.0, EZ0 = 48.9, EZ1 = 55.0, ET = 0.5, encM = M2.stone;
+    // --- בועז ותפארת ישראל, ותוספות יום טוב: הלשכות על רצפת עזרת כהנים (16), גג הפרוה 30.7
+    intoCH(CH3.up, () => {
+      room(79.75, 60, 5.5, 10, 14, LV.KOH, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // MADICHIN_CUT_441: גם כותלה המערבי
+      room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין", 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]], noWall: [[0, -1]] });   // MESIBAH_ROOM_503: בלי כותל צפוני - המסיבה בתוך הלשכה
+      const Y0 = LV.KOH, YT = 30.7, RT = YT + 5.2, EH = RT - Y0, DHT = 4.0;   // הפתח לגג בגובה אדם, והתקרה מעליו
+      const w = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX0 + ET / 2, Y0, (EZ0 + EZ1) / 2);
+      const e = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX1 - ET / 2, Y0, (EZ0 + EZ1) / 2);
+      const MT = Y0 + 13.5 + 0.35;   // מעל גג המדיחין (x 72..77) ומעל הרחבה (x 77..81): כתלים עד התקרה, ובהם הפתח לגג בית הפרוה
+      const s1 = H2.box(g, 77 - EX0, RT - MT, ET, encM, (EX0 + 77) / 2, MT, EZ1 - ET / 2);
+      const s2 = H2.box(g, 0.5, RT - YT, ET, encM, 77.25, YT, EZ1 - ET / 2), s3 = H2.box(g, 0.3, RT - YT, ET, encM, 80.85, YT, EZ1 - ET / 2);
+      const s4 = H2.box(g, 80.7 - 77.5, RT - (YT + DHT), ET, encM, (77.5 + 80.7) / 2, YT + DHT, EZ1 - ET / 2);
+      const rf = H2.box(g, EX1 - EX0 + 0.8, 0.5, EZ1 - EZ0 + 0.8, M2.stoneSmooth, (EX0 + EX1) / 2, RT, (EZ0 + EZ1) / 2);
+      for (const m of [w, e, s1, s2, s3, s4, rf]) { m.castShadow = m.receiveShadow = true; }
+      ctx2.lishkotCut.push(rf);
+    });
+    // בועז ותפארת ישראל: הכותל הצפוני שלם, ובין המסיבה למדיחין אין כותל
+    intoCH(CH3.ty, () => {
+      const n = H2.box(g, EX1 - EX0, 30.7 + 5.2 - LV.KOH, ET, encM, (EX0 + EX1) / 2, LV.KOH, EZ0 + ET / 2); n.castShadow = n.receiveShadow = true; SOUTH_FRONT.push(n);
+      lbl("המסיבה — בתוך לשכת המדיחין, ״חדר לפנים מחדר״ (בועז; תפארת ישראל; צורת בית שני)", (EX0 + EX1) / 2, 30.7 + 8.2, EZ0 - 0.5, 1.0);
+    });
+    // המסיבה - לכל שיטה שלה: בבועז ותפארת ישראל רגלה במערב, ובתוספות יום טוב - בפתח הצפוני (ראו spiral, a0)
+    intoCH(CH3.ty, () => spiral(LV.KOH, 30.7, "ty"));
+    intoCH(CH3.tyt, () => spiral(LV.KOH, 30.7, "tyt", false, Math.PI / 3));
+    // תוספות יום טוב: פתח לעזרה בכותל הצפוני סמוך לפרוה, ומחיצה בין המסיבה ובין המדיחין (מן הרצפה עד גג המדיחין)
+    intoCH(CH3.tyt, () => {
+      const Y0 = LV.KOH, H = 30.7 + 5.2 - Y0, DX0 = 77.6, DX1 = 80.0, DH = 4.0;
+      const n1 = H2.box(g, DX0 - EX0, H, ET, encM, (EX0 + DX0) / 2, Y0, EZ0 + ET / 2), n2 = H2.box(g, EX1 - DX1, H, ET, encM, (DX1 + EX1) / 2, Y0, EZ0 + ET / 2);
+      const n3 = H2.box(g, DX1 - DX0, H - DH, ET, encM, (DX0 + DX1) / 2, Y0 + DH, EZ0 + ET / 2);
+      const pt = H2.box(g, 77 - EX0, 13.5, 0.4, encM, (EX0 + 77) / 2, Y0, EZ1 - 0.2);
+      for (const m of [n1, n2, n3, pt]) { m.castShadow = m.receiveShadow = true; SOUTH_FRONT.push(m); }
+      lbl("המסבה — ״הפתח האחר... סמוך לשל פרוה ובפתח ההוא מיד היתה המסבה״, ״מחולקת במחיצה״ (תוספות יום טוב)", (EX0 + EX1) / 2, 30.7 + 8.2, EZ0 - 0.5, 1.0);
+    });
+    // --- פשט התוספות: הלשכות תחת רצפת העזרה. רצפת הלשכות 7; גג הפרוה (רצפת בית הטבילה) בגובה רצפת העזרה, 16; תקרת המדיחין - ריצוף העזרה
+    {
+      const YF = 7.0;
+      // מה שבנוי במקום הלשכות - בסיס העזרה וריצופה - נחתך בשיטה זו: הקופסאות המקוריות מוסתרות, ובמקומן קופסאות סביב החלל
+      // (WARP_487: הלשכות וחדר המסיבה זזים 2.5 דרומה עם ״הפרוה, המדיחין והמלח״, והריצוף שסביבם לפי רצועות העזרה - שאינן זזות עד 62 וזזות
+      // 2.5 מ־63.5. לכן גבולות החיתוך כאן - במספרים שהריצוף מגיע בהם אל מקום הלשכות כפי שהן נראות: עד 62 - המספר ועוד 2.5; מ־63.5 - כמות שהוא)
+      const R = [
+        { x0: 72, x1: 77, z0: 57.5, z1: 65, y0: YF - 0.3, y1: 13.3 },        // המדיחין - תחת הריצוף
+        { x0: 72.8, x1: 74.2, z0: 58.3, z1: 63.6, y0: YF - 0.3, y1: 16.2 },  // פי המדרגות היורדות אליה מן העזרה (ומקום לראש היורד)
+        { x0: 77, x1: 82.5, z0: 57.5, z1: 65, y0: YF - 0.3, y1: 16.2 },      // הפרוה, עד גגה
+        { x0: EX0, x1: EX1, z0: EZ0 + 2.5, z1: 57.5, y0: YF - 0.3, y1: 16.2 }]; // חדר המסיבה
+      const cutBox = (b, r) => {   // b פחות r (קופסאות לפי הצירים): עד שש קופסאות
+        if (b.x1 <= r.x0 || b.x0 >= r.x1 || b.z1 <= r.z0 || b.z0 >= r.z1 || b.y1 <= r.y0 || b.y0 >= r.y1) return [b];
+        const out = [], X0 = Math.max(b.x0, r.x0), X1 = Math.min(b.x1, r.x1), Z0 = Math.max(b.z0, r.z0), Z1 = Math.min(b.z1, r.z1);
+        if (b.x0 < r.x0) out.push({ ...b, x1: r.x0 });
+        if (b.x1 > r.x1) out.push({ ...b, x0: r.x1 });
+        if (b.z0 < r.z0) out.push({ ...b, x0: X0, x1: X1, z1: r.z0 });
+        if (b.z1 > r.z1) out.push({ ...b, x0: X0, x1: X1, z0: r.z1 });
+        if (b.y0 < r.y0) out.push({ x0: X0, x1: X1, z0: Z0, z1: Z1, y0: b.y0, y1: r.y0 });
+        if (b.y1 > r.y1) out.push({ x0: X0, x1: X1, z0: Z0, z1: Z1, y0: r.y1, y1: b.y1 });
+        return out.filter((q) => q.x1 - q.x0 > 1e-3 && q.z1 - q.z0 > 1e-3 && q.y1 - q.y0 > 1e-3);
+      };
+      const lids = [];
+      const scan = (par) => {
+        for (const o of par.children.slice()) {
+          if (o === CH3.tos || o === CH3.up || o === CH3.ty || o === CH3.tyt) continue;
+          if (o.isGroup && (o.name === "saltRoom")) { scan(o); continue; }
+          if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.parameters || o.geometry.parameters.width == null || o.geometry.parameters.depth == null) continue;
+          if (o.rotation.x || o.rotation.y || o.rotation.z) continue;
+          const P = o.geometry.parameters, b = { x0: o.position.x - P.width / 2, x1: o.position.x + P.width / 2, y0: o.position.y - P.height / 2, y1: o.position.y + P.height / 2, z0: o.position.z - P.depth / 2, z1: o.position.z + P.depth / 2 };
+          let parts = [b];
+          for (const r of R) parts = parts.flatMap((q) => cutBox(q, r));
+          if (parts.length === 1 && parts[0] === b) continue;
+          CH3.hide.push(o);
+          for (const q of parts) {
+            const m = H2.box(CH3.tos, q.x1 - q.x0, q.y1 - q.y0, q.z1 - q.z0, o.material, (q.x0 + q.x1) / 2, q.y0, (q.z0 + q.z1) / 2);
+            m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; Object.assign(m.userData, o.userData);
+            if (o.material === M2.pave || o.material === M2.paveFine) {   // פני הריצוף - לפי מקומם בעזרה, כריצוף שסביבם
+              const uv = m.geometry.attributes.uv, ps = m.geometry.attributes.position, nr = m.geometry.attributes.normal;
+              for (let i = 0; i < uv.count; i++) if (nr.getY(i) > 0.5) uv.setXY(i, ps.getX(i) + m.position.x, ps.getZ(i) + m.position.z);
+              uv.needsUpdate = true;
+            }
+            m.userData.warpNoRooms = true;   // CHAMBERS_3_503 (58-warp.js): כרצפה שסביבו
+            if (q.y1 > 13.2 && q.x0 >= 72 - 1e-3 && q.x1 <= 77 + 1e-3 && q.z0 >= 57.5 - 1e-3 && q.z1 <= 65 + 1e-3) lids.push(m);   // תקרת המדיחין - נפתחת עם ״פתח את גגות הלשכות״
+          }
+        }
+      };
+      scan(g);
+      for (const m of lids) ctx2.lishkotCut.push(m);
+      intoCH(CH3.tos, () => {
+        room(79.75, 60, 5.5, 10, 16 - 0.7 - YF, YF, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // פתחה לחדר המסיבה שבצפונה
+        room(74.5, 60, 5, 10, 13.3 - YF, YF, [], "לשכת המדיחין", 0, F_MADICHIN_T, { T: 0.8, noRoof: true, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]], noWall: [[0, -1]] });   // פתוחה לחדר המסיבה שבצפונה
+        // המדרגות היורדות מן העזרה אל המדיחין, לאורך כותלה המערבי, מן הדרום לצפון; ומעקה סביב פיהן בעזרה
+        stairsR(g, { width: 1.4, totalRise: 16 - YF, steps: 18, dir: "S", x: 73.5, y: YF, z: 54.6, tread: 0.5 });   // ראשן 1.4 אמה מכותל העזרה הדרומי - שם נכנסים אליהן
+        for (const [w2, d2, x2, z2] of [[0.12, 7.8, 74.26, 59.7], [0.12, 7.8, 72.74, 59.7], [1.64, 0.12, 73.5, 55.74]]) { H2.box(g, w2, 1.1, d2, M2.cedar, x2, 16, z2); walkBar(x2 - w2 / 2, x2 + w2 / 2, z2 - d2 / 2, z2 + d2 / 2, 16); }
+        lbl("יורדים ללשכת המדיחין — ״שהיתה תחת הקרקע״ (תוספות יומא לא.)", 73.5, 21.5, 61, 1.0);
+        // חדר המסיבה: כתליו מן הרצפה עד רצפת העזרה, ותקרתו רצפת בית הטבילה - ובה הפתח שהמסיבה עולה בו
+        for (const [w2, d2, x2, z2] of [[EX1 - EX0, ET, (EX0 + EX1) / 2, EZ0 + ET / 2], [ET, EZ1 - EZ0, EX0 + ET / 2, (EZ0 + EZ1) / 2], [ET, EZ1 - EZ0, EX1 - ET / 2, (EZ0 + EZ1) / 2]]) H2.box(g, w2, 16 - YF, d2, encM, x2, YF, z2);
+        H2.box(g, EX1 - EX0, 0.3, EZ1 - EZ0, M2.marble, (EX0 + EX1) / 2, YF, (EZ0 + EZ1) / 2);   // רצפת חדר המסיבה, כרצפת הלשכות
+        // תקרת חדר המסיבה - רצפת בית הטבילה - ובה פתח עגול לראש המסיבה (רצפה סביבו, כדי שהעולה לא ייפול בין המסיבה לכתלים)
+        {
+          const sh = new Shape(); sh.moveTo(EX0, EZ0); sh.lineTo(EX1, EZ0); sh.lineTo(EX1, EZ1); sh.lineTo(EX0, EZ1); sh.lineTo(EX0, EZ0);
+          const hp = new Path(); hp.absarc(SX, SZ, 2.72, 0, Math.PI * 2, true); sh.holes.push(hp);   // (רק מעבר לקצות המעלות, 2.65: מחוץ להן - רצפה)
+          const sg = new ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false, curveSegments: 40 }); sg.rotateX(Math.PI / 2); sg.translate(0, 16, 0);
+          const uv = sg.attributes.uv, ps = sg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i), ps.getZ(i)); uv.needsUpdate = true;
+          sg.computeVertexNormals();
+          const sl = new Mesh(sg, M2.pave); sl.castShadow = sl.receiveShadow = true; g.add(sl);
+        }
+        spiral(YF + 0.3, 16, "tos", true);   // (מעל רצפת החדר, 7.3: מי שעומד ליד המסיבה אינו ״עליה״)
+        // מעקה סביב הפתח, בגובה הרצפה, ופתח בו מול המעלה העליונה (מזרחה)
+        { const RP = 2.8, n = 30, pts = [];
+          const TA = CH3.topA.tos;
+          for (let i = 0; i <= n; i++) { const a = TA + 0.2618 + i * (Math.PI * 2 - 0.5236) / n; pts.push(new Vector3(SX + Math.cos(a) * RP, 16 + 1.1, SZ - Math.sin(a) * RP)); H2.box(g, 0.12, 1.1, 0.12, M2.cedar, pts[i].x, 16, pts[i].z); }   // הפתח: 15° לכל צד - מול המעלה העליונה בלבד
+          const up = new Vector3(0, 1, 0);
+          for (let i = 0; i < n; i++) { const a = pts[i], b = pts[i + 1], sg2 = new Mesh(new CylinderGeometry(0.06, 0.06, a.distanceTo(b), 6), M2.cedar); sg2.position.copy(a).add(b).multiplyScalar(0.5); sg2.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()); g.add(sg2);
+            const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z) + 0.05; walkBar(mx - L / 2, mx + L / 2, mz - 0.03, mz + 0.03, 16, Math.atan2(-(b.z - a.z), b.x - a.x)); } }
+        // בית הטבילה שעל גג הפרוה וחדר המסיבה - מוקפים כתלים, ״לא היה לו פתח לעזרה משום צניעות״; הגובה - בחירת מודל
+        const WH = 5.0;
+        for (const [x0, x1, z0, z1] of [[EX0, 82.5, EZ0, EZ0 + ET], [EX0, EX0 + ET, EZ0, EZ1], [EX0, 77, EZ1 - ET, EZ1], [77, 77 + ET, EZ1, 65], [77, 82.5, 65 - ET, 65], [82.5 - ET, 82.5, EZ0, 65]]) {
+          const m = H2.box(g, x1 - x0, WH, z1 - z0, encM, (x0 + x1) / 2, 16, (z0 + z1) / 2); m.castShadow = m.receiveShadow = true; SOUTH_FRONT.push(m); }
+      });
     }
+    // החלפת השיטה: הקבוצות, הקופסאות שנחתכו, המסיבות במצב הליכה, והמערה המקורה (רק לבועז ותפארת ישראל)
+    CH3.set = (m) => {
+      CH3.mode = m === "ty" || m === "tyt" ? m : "tos";
+      const tos = CH3.mode === "tos";
+      CH3.up.visible = !tos; if (CH3.patchUp) CH3.patchUp.visible = !tos; CH3.ty.visible = CH3.mode === "ty"; CH3.tyt.visible = CH3.mode === "tyt"; CH3.tos.visible = tos;
+      for (const o of CH3.hide) o.visible = !tos;
+      for (const k of ["ty", "tyt"]) if (CH3.spirals[k]) CH3.spirals[k].off = CH3.mode !== k;
+      if (CH3.spirals.tos) CH3.spirals.tos.off = !tos;
+      if (ctx2.shared.madichinCave) ctx2.shared.madichinCave.visible = CH3.mode === "ty" && !(ctx2.shared.saltChamber && ctx2.shared.saltChamber.mode === "tunnel");
+      if (tos && ctx2.shared.saltChamber && ctx2.shared.saltChamber.mode === "tunnel") ctx2.shared.saltChamber.set("room");   // המחילה של לשכת המלח (צורת בית שני) תחת המדיחין - לא עם שיטת התוספות
+      if (ctx2.requestRender) ctx2.requestRender();
+      return CH3.mode;
+    };
+    ctx2.shared.chambers3 = CH3;
+    CH3.set("tos");
     // 1.5.0 (the user's decision ה-3): לשכת בית אבטינס - the high priest's second chamber, in the south, over the Water Gate (Yoma 19a: "שתי
     // לשכות היו לו לכהן גדול... אחת בצפון ואחת בדרום"; "ובצד לשכתו" - the first immersion of Yom Kippur was on the Water Gate beside it,
     // Yoma 19a, 31a; Boaz on Middot 1:2: both were upper rooms on the gate). An upper room on the wall over the gate (x -18), where the house of

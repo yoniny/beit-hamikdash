@@ -760,6 +760,7 @@
     if (!L || !L.length) return NaN;
     let out = NaN;
     for (const S of L) {
+      if (S.off) { S.dir = 0; S.top = false; continue; }   // CHAMBERS_3_503: מסיבה של שיטה שאינה מוצגת
       if (!S.cS) {   // (the house moved its walls after it was built)
         const w = ctx.shared.warpP, wp = (p) => (typeof w === "function" ? w(p) : p), c = wp([S.x, S.y0, S.z]);
         S.cS = [c[0], c[2]];
@@ -781,6 +782,8 @@
         continue;
       }
       if (r > S.r1 || !(fy >= S.y0 + 0.2) || fy > S.y1 - 0.1) { S.dir = 0; continue; }
+      { const dl0 = Math.hypot(d.x, d.z);   // WALK_DRIVE_503: למטה, ליד המעלות הראשונות, ההולך החוצה (מן העמוד והלאה) יורד מהן - לא נגרר שוב למעלה
+        if (dl0 > 1e-9 && fy < S.y0 + 1.0 && (d.x * rx + d.z * rz) / (dl0 * Math.max(r, 1e-3)) > 0.6) { S.dir = 0; continue; } }
       if (!S.dir) S.dir = fy < (S.y0 + S.y1) / 2 ? 1 : -1;
       const a = Math.atan2(-rz, rx), tx = -Math.sin(a), tz = -Math.cos(a);   // a step at angle a points (cos a, -sin a); up the stair is (tx, tz)
       const dl = Math.hypot(d.x, d.z);
@@ -4810,6 +4813,7 @@
   window.__ent360 = { idle: ent_idle, cam, decide: cam_decide, roofed: ent_roofed, solids: ent_solids, floorY: cam_floorY, lift: ent_lift, lookEnd: cam_lookEnd,
     wm: ent_wm, sol: ent_sol, walkerFloor: ent_walkerFloor, walkerStep: ent_walkerStep, view: ent_view };   // 1.2.0: for the headless tests (WALK_DOOR_480: the walker, his lists, his frame's step)
   window.__ent360.walkHop = () => ({ x: ent_wm.x, z: ent_wm.z, fy: ent_wm.fy, hop: !!ent_wm.hop, wallStop: !!ent_wm.wallStop });   // WALK_HOP_212: for the headless tests
+  window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
   window.__renderer = renderer;
   window.__shc = shc;   // SHADOW_CACHE_302: QA (frames walked, maps drawn)
   window.__hq = ent_hq;   // HQ_302: QA

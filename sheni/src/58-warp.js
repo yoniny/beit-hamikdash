@@ -42,7 +42,7 @@
           if (pe) { c[3] = pe[12]; c[4] = pe[13]; c[5] = pe[14]; c[6] = pe[0]; c[7] = pe[2]; c[8] = pe[8]; }
           tv.set(p.x + s.e[0], p.y + s.e[1], p.z + s.e[2]);
           if (P) tv.applyMatrix4(P.matrixWorld);
-          WARP.d(tv.x, tv.z, dd, s.moved);
+          WARP.d(tv.x, tv.z, dd, s.moved, s.nr);
           let lift = 0;
           if (B && B.on && typeof B.liftAt === "function") {   // BENCH_FEET_487: where its own origin (the feet) is drawn
             tf.set(p.x, p.y, p.z);
@@ -73,7 +73,7 @@
       toLocal(tv.set(ax - tw.x, 0, az - tw.z), P);
       const dx = b.max.x - b.min.x, dz = b.max.z - b.min.z, dy = b.max.y - b.min.y, isG = !(o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight);
       const small = !(o.isSprite || o.isLight) && Math.max(dx, dz) <= 3, fig = isG && small && dy >= 2 && dy <= 5 && Math.max(dx, dz) <= 2.6;   // BENCH_FEET_487
-      ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, small, fig, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0] });
+      ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, small, fig, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0], nr: !!(o.userData && o.userData.warpNoRooms) });   // CHAMBERS_3_503: nr - כרצפה שסביבו, בלי הזזת החדרים
       if (fig) FIGS.add(o);   // WALL_PASS_487: the checks' list of the figures (ctx2.shared.warp.figs)
       o.updateMatrix = U;
       o.updateMatrix();
@@ -91,7 +91,7 @@
         if (src) g.attributes.position.array.set(src);
       } else if (o.__wShared || USE.get(g0) > 1) g = g0.clone();
       if (g !== g0) o.geometry = g;
-      const inR = WARP.ROOMS.some((R) => b.min.x >= R.x0 && b.max.x <= R.x1 && b.min.z >= R.z0 && b.max.z <= R.z1);
+      const inR = !(o.userData && o.userData.warpNoRooms) && WARP.ROOMS.some((R) => b.min.x >= R.x0 && b.max.x <= R.x1 && b.min.z >= R.z0 && b.max.z <= R.z1);   // CHAMBERS_3_503
       const pos = g.attributes.position, M = o.matrixWorld, inv = m4.copy(M).invert();
       if (!ORIG.has(g)) ORIG.set(g, new Float32Array(pos.array));
       let n = 0;
