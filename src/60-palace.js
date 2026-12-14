@@ -3294,9 +3294,36 @@
     boxes(forestRashi, M.cedar, beamItems, true, "rashiKerutot");
     // the floor of the upper storey (the book: "גג הקומה התחתונה, שהוא רצפת הקומה העליונה... מעמוד לעמוד"): cedar planks across the
     // spaces on the כרתות, ONE per space over each line of posts, the three of a line end to end; 0.5 thick, y 1..1.5
+    // FOREST_STAIRS_503 (יוני, 14.12.2026: ״בית יער הלבנון תוסיף מדרגות בצד הדרומי - מדרגות עץ״): עד עכשיו לא הייתה דרך אל הקומה העליונה
+    // (במצב הליכה - הולכים רק מתחתיה). מדרגות ארז בצד הדרומי של הבית, בחלל המזרחי, סמוך לכותל האבן הדרומי ולמזרח הפתח המזרחי שבו
+    // (מי שנכנס מאולם העמודים פונה ימינה ועולה): עולות צפונה, 23 מעלות של חצי אמה (11.5 - מן הקרקע עד רצפת הקומה העליונה), רוחבן 2.8;
+    // ברצפה שמעליהן פתח כמידתן, ומעקה ארז לאורכו ממערב (ממזרח - כותל הקורות). מקומן, מידותיהן והמעקה - בחירות מודל
+    const ST = { x0: 122.8, x1: 125.6, z1: zIn1 - 1.8, n: 23, tr: 0.6 };   // (z1: רגלן 1.8 מן הכותל - שם עומדים ופונים צפונה)
+    ST.z0 = ST.z1 - ST.n * ST.tr;   // 541.9: ראש המדרגות, מצפון
     const deckItems = [];
-    for (const z of zLow) for (const [xa, xb] of SPX) deckItems.push({ x: (xa + xb) / 2, y: yDeck, z, w: xb - xa - 0.03, h: DECK_T, d: pLow - 0.03 });
+    for (const z of zLow) for (const [xa, xb] of SPX) {
+      const za = z - pLow / 2, zb = z + pLow / 2;
+      if (xb > ST.x1 && xa < ST.x0 && za >= ST.z0 && za < zIn1) {   // הקרשים שמעל המדרגות - בשניים, והפתח ביניהם (הקרש שבראשן - שלם: עליו יוצאים)
+        for (const [p0, p1] of [[xa, ST.x0 - 0.2], [ST.x1 + 0.2, xb]]) deckItems.push({ x: (p0 + p1) / 2, y: yDeck, z, w: p1 - p0 - 0.03, h: DECK_T, d: pLow - 0.03 });
+        continue;
+      }
+      if (xb > ST.x1 && xa < ST.x0 && za < ST.z0 && zb > ST.z0) {   // הקרש שראש המדרגות בתוכו: מעל המדרגות - רק עד ראשן (מעבר לו נתקלו בו העולים)
+        for (const [p0, p1] of [[xa, ST.x0 - 0.2], [ST.x1 + 0.2, xb]]) deckItems.push({ x: (p0 + p1) / 2, y: yDeck, z, w: p1 - p0 - 0.03, h: DECK_T, d: pLow - 0.03 });
+        deckItems.push({ x: (ST.x0 + ST.x1) / 2, y: yDeck, z: (za + ST.z0) / 2, w: ST.x1 - ST.x0 + 0.37, h: DECK_T, d: ST.z0 - za - 0.015 });
+        continue;
+      }
+      deckItems.push({ x: (xa + xb) / 2, y: yDeck, z, w: xb - xa - 0.03, h: DECK_T, d: pLow - 0.03 });
+    }
     boxes(forestRashi, deckMat, deckItems, true, "rashiUpperFloor");
+    { const sg = H.stairs(forestRashi, { width: ST.x1 - ST.x0, totalRise: yUp - Y, steps: ST.n, dir: "N", x: (ST.x0 + ST.x1) / 2, y: Y, z: ST.z1, tread: ST.tr, mat: M.cedar }); sg.name = "rashiStairs";
+      // המעקה ממערב לפתח, על הרצפה העליונה: עמודונים, ומאחז; וקיר שקוף 3.6 גובה לפניו (ההולך מדלג על מכשול נמוך)
+      const xr = ST.x0 - 0.26, rl = zIn1 - ST.z0;
+      const rail = [];
+      for (let k = 0; k <= 6; k++) rail.push({ x: xr, y: yUp, z: ST.z0 + 0.3 + k * (rl - 0.6) / 6, w: 0.14, h: 1.1, d: 0.14 });
+      boxes(forestRashi, M.cedar, rail, true, "rashiStairRailPosts");
+      boxes(forestRashi, M.cedar, [{ x: xr, y: yUp + 1.05, z: (ST.z0 + zIn1) / 2, w: 0.12, h: 0.1, d: rl }], true, "rashiStairRail");
+      const wb = new Mesh(new BoxGeometry(0.06, 3.6, rl), new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false }));
+      wb.position.set(xr, yUp + 1.8, (ST.z0 + zIn1) / 2); wb.userData.noPick = true; wb.userData.walkFloor = true; wb.name = "rashiStairWalkBar"; forestRashi.add(wb); }
     // the upper walls (Rashi 7:3 "מחצות עליונות שעל הכרותות... כלן פתחים וחלונות"; 7:6 "העמודים לארג בהן צלעות"; the book: close-set
     // logs): 48 logs 2 thick per row, 17.5 high (y 1.5..19). Openings (in logs; model choice after the book's drawing): the two outer
     // walls have 6 lower windows 4 x 3 (sill 3.5 above the floor) and 6 upper windows 2 x 3.5 (sill 10), staggered; the two inner walls
@@ -3402,6 +3429,24 @@
         putVessels(forestRashi, (xa + xb) / 2, yUp + 1.5, tz, "z", 11, 12);
       }
       vlbl("forestRashi", "בית יער הלבנון — המגינים והצינות (מלכים א י, טז–יז)", X, yUp + 12, fCZ, 2.5);
+      // SUMMER_SEATS_503 (יוני, 14.12.2026: ״ובקומה העליונה שים כסאות קיץ״; ״יש רשי שכותב בית זה נועד למלכים בימות הקיץ״): רש״י - ז, ב
+      // ״תרגם יונתן: בית מקרת מלכיא״; ז, ג ״כי בית הקיץ הוא עשוי לאויר״; ז, ה ״שסתם מקירת מלכים עשוי פתחים פתחים, מפני האויר״. כסאות
+      // אין בלשונו: מושבי המלכים בבית הקיץ - בחירת מודל (צורתם, מספרם ומקומם). בכל אחד משלושת האולמות שישה כסאות ארז מצופים זהב
+      // (י, כא ״וכל כלי בית יער הלבנון זהב סגור״), שלושה מול שלושה, בין שני השולחנות, פניהם אל אמצע האולם
+      const seatW = [], seatG = [];
+      for (const [xa, xb] of halls3) { const cx = (xa + xb) / 2;
+        for (const sd of [-1, 1]) for (const z of [503, 509.5, 516]) {
+          const x = cx + sd * 3.6, fx = -sd;   // fx: לאן פניו (אל אמצע האולם)
+          seatW.push({ x, y: yUp + 1.0, z, w: 1.4, h: 0.22, d: 1.4 });                                  // המושב
+          for (const [lx, lz] of [[-0.6, -0.6], [-0.6, 0.6], [0.6, -0.6], [0.6, 0.6]]) seatW.push({ x: x + lx, y: yUp, z: z + lz, w: 0.16, h: 1.0, d: 0.16 });   // הרגליים
+          seatW.push({ x: x - fx * 0.65, y: yUp + 1.22, z, w: 0.16, h: 1.9, d: 1.4 });                    // המשענת
+          for (const az of [-0.62, 0.62]) seatW.push({ x, y: yUp + 1.22, z: z + az, w: 1.3, h: 0.7, d: 0.14 });   // מסעדי הידיים
+          seatG.push({ x: x - fx * 0.65, y: yUp + 3.12, z, w: 0.22, h: 0.14, d: 1.5 });                   // עטרת זהב בראש המשענת
+          seatG.push({ x, y: yUp + 1.2, z, w: 1.44, h: 0.04, d: 1.44 });                                 // שפת זהב למושב
+        } }
+      boxes(forestRashi, M.cedar, seatW, true, "forestSummerSeats");
+      boxes(forestRashi, M.gold, seatG, true, "forestSummerSeatsGold");
+      vlbl("forestRashi", "כסאות המלכים בבית הקיץ — ״בית מקרת מלכיא״ (רש״י ז, ב), ״בית הקיץ הוא עשוי לאויר״ (ז, ג); צורתם - בחירת מודל", X, yUp + 7, 509.5, 2.2);
     }
     // אולם העמודים in this reading (Rashi 7:6 "אולם עשה לפני העמודים האלה, מבוא לבית, חמשים אמה ארכו, לרחבו של בית... ושלשים רחבו";
     // the book p13R: a LOW stone hall with small windows and a flat wooden roof between the house and the high ulam): 50 x 30, 12 high
