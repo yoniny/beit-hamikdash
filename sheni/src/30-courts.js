@@ -2869,6 +2869,16 @@
           }
         });
         const RUNN = { id: 0, timers: [] };
+        // MOKED_OPEN_NUMS_603 (יוני, 14.12.2026: ״בסוף זה אמור להראות דווקא כשהגג מוסר!״): כשגגות הלשכות מוסרים (״פתח את הלשכות״)
+        // או ״כל הרובדין״ - השלטים הגדולים הממוספרים של ארבע הלשכות עומדים מעליהן, בשיטה שנבחרה (עד כאן רק בהדגמת השמות; השמות
+        // שעל התקרות קטנים מאוד מן המבט)
+        { let lastOpen = false;
+          if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
+            if (RUNN.timers.length) return;
+            const MBo = ctx2.shared.modelButtons || [], r = MBo.find((b) => b && b.id === "crt-lishkot-roofs"), v = MBo.find((b) => b && b.id === "moked-rovdin");
+            const open = !!((r && typeof r.get === "function" && r.get()) || (v && typeof v.get === "function" && v.get()));
+            if (open !== lastOpen) { lastOpen = open; for (const q of NMG) q.visible = open; if (ctx2.requestRender) ctx2.requestRender(); }
+          }); }
         const stopRound = (hide) => { RUNN.id++; for (const t of RUNN.timers) clearTimeout(t); RUNN.timers.length = 0; if (hide) for (const q of NMG) q.visible = false; };
         ctx2.shared.mokedTamid.stopRound = () => stopRound(true);
         // MOKED_ROUND_STOP_211 (the function review, F1-05): the round was outside "every switch first stops the demonstrations" - a place

@@ -5714,10 +5714,17 @@
     await tm_yield();   // LOAD_SLICE_R10
     const rockMat = M2.stone.clone();
     rockMat.color = new Color(12167564);
-    const rock = new Mesh(new DodecahedronGeometry(1.3, 0), rockMat);
-    rock.scale.set(1, 0.1, 1.15);   // 1.1.0: "גבוהה מן הארץ שלש אצבעות" (Yoma 5:2) = 3/24 amah; the rock is 1.3 r -> 0.13 high
-    rock.rotation.y = 0.4;
-    rock.position.set(-61.5, F + 0.08 + houseRise(-61.5), 0);   // 1.3.0: in the WEST of the room (Rambam 4:1 "במערבו"; the room x -65.5..-45.5); until 1.2.0 at its middle (-55.5)
+    // EVEN_AS_RISHON_603 (יוני, 14.12.2026: ״אין כל מקור לצורה זו לאבן השתיה ולכאורה ציורה כבית ראשון״; 26: כמו בבית ראשון): לוח
+    // שטוח כבבית ראשון (src/55-interior.js) - שתי אמות ממזרח למערב ושלוש מצפון לדרום, וקו המתאר שלו; גבוה שלוש אצבעות (״גבוהה מן
+    // הארץ שלש אצבעות״, יומא ה, ב). עד 6.0.2 - גוף בעל שתים עשרה פאות, שטוח וגבשושי, בלי מקור. הגודל וקו המתאר - בחירת מודל, כשם
+    const rockShape = new Shape();
+    [[-0.75, -1.5], [0.8, -1.5], [1, -1.2], [1, 1.3], [0.7, 1.5], [-0.8, 1.5], [-1, 1.1], [-1, -1.25]]
+      .forEach(([px, pz], i) => i ? rockShape.lineTo(px, -pz) : rockShape.moveTo(px, -pz));
+    rockShape.closePath();
+    const rockGeo = new ExtrudeGeometry(rockShape, { depth: 0.125, bevelEnabled: false });
+    rockGeo.rotateX(-Math.PI / 2);
+    const rock = new Mesh(rockGeo, rockMat);
+    rock.position.set(-61.5, F + houseRise(-61.5), 0);   // 1.3.0: in the WEST of the room (Rambam 4:1 "במערבו"; the room x -65.5..-45.5); until 1.2.0 at its middle (-55.5)
     rock.castShadow = rock.receiveShadow = true;
     g.add(rock);
     const kodeshLight = new PointLight(16767392, 12, 50, 1.8);

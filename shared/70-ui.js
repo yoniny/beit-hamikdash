@@ -2109,10 +2109,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         if (on && isPhone() && panel.style.display !== "none") burger.click();
         if (on && xOpen && isPhone()) setXMin(true);
         ctx.shared.xcardPlace();
-        if (on && xOpen && !isPhone() && !xcard.classList.contains("min")) {
-          const r = xcard.getBoundingClientRect(), W = window.innerWidth || 0;
-          if (r.width && r.left < W / 2 + 40) { setXMin(true); ctx.shared.xcardPlace(); }
-        }
+        // WALK_CARD_OPEN_603 (יוני, 14.12.2026: ״כרטיס חייב להיות פתוח במצב הליכה - ולפחות בבית המוקד היא לא. תבדוק רוחבית״): במחשב
+        // הכרטיס נשאר פתוח בתחילת ההליכה (עד כאן התקפל לכותרתו כשעמד באמצע התמונה); מקומו - ליד הלוח, בצד, צר כדי שלא יכסה את התמונה
+        // הקטנה (placeXCard). בטלפון - כמו שהיה: הגיליון מכסה את לוח ההליכה
+        if (on && xOpen && !isPhone() && xcard.classList.contains("min")) { setXMin(false); ctx.shared.xcardPlace(); }
       };
       const xcardClose = () => {
         if (!xOpen) return;

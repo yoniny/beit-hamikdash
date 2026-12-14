@@ -1769,7 +1769,10 @@
       }
     } else if (now - (W.floorAt || 0) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
       W.floorAt = now;
-      const y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP);
+      let y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP);
+      // WALK_BURIED_603: ורצפה שמעל רגליו ומתחת לעיניו, באותו המקום - הוא בתוכה: עולה עליה (בבית המטבחיים ובבית המוקד ההולך עמד
+      // בתוך הרצפה עד כתפיו)
+      { const yb = ent_walkerFloor(W.x, W.z, W.fy + ent_wm.eye - 0.2); if (Number.isFinite(yb) && yb > W.fy + 0.3) y = yb; }
       if (Number.isFinite(y) && Math.abs(y - W.fy) > 0.01) W.fy = y;
     }
     // the eye follows the floor: up in about 60 ms, down in about 110 (never more than 0.4 under its height)
@@ -1944,6 +1947,15 @@
       if (!Number.isFinite(fy)) { x = p.x; z = p.z; fy = ent_walkerFloor(p.x, p.z, p.y); }
       if (!Number.isFinite(fy)) fy = Math.max(0, q.y);
       { const st = ent_walkStartFree(x, z, fy); if (st) { x = st[0]; z = st[1]; fy = st[2]; } }   // WALK_START_483: not in a house, not on its roof
+      // WALK_BURIED_603 (יוני, 14.12.2026, עם תמונה מבית המוקד בבית שני - ההולך שקוע עד כתפיו ברצפה: ״מצב הליכה לאורך כל הלשכה - באמת
+      // בדקת את זה?״): מבט שנקודת המבט שלו נמוכה מן הרצפה (בבית המוקד: הרצפה בגובה 16, ומתחתיה המילוי של העזרה בגובה 13.35) - הרצפה
+      // נמצאה מתחת לנקודה, וההולך יצא לדרך בתוך הרצפה, ולא יכול היה לעלות ממנה (מדרגה של יותר מ־WALK_UP). רצפה שמעל רגליו ומתחת לעיניו
+      // באותו המקום - אין אדם עומד כך: הוא עומד עליה
+      for (let k = 0; k < 4 && Number.isFinite(fy); k++) {
+        const y2 = ent_walkerFloor(x, z, fy + ent_wm.eye - 0.2);
+        if (!(Number.isFinite(y2) && y2 > fy + 0.3)) break;
+        fy = y2;
+      }
       Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null, tight: false });
       ent_walkerFig(); ent_wm.out = null;   // KOHEN_ZONE_603: בכל כניסה למצב הליכה - נקבע מחדש לפי המקום
       controls.enabled = false;
