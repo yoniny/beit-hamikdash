@@ -1058,7 +1058,7 @@
                 ax /= al; ay /= al; az /= al;
                 prevN = [ax, ay, az];
                 const bx = ty * az - tz * ay, by2 = tz * ax - tx * az, bz = tx * ay - ty * ax;
-                const r = (r0 * (1 + 0.3 * Math.sin(14 * u + ph)) * (1 - 0.3 * u) + 0.004) * (i === N ? 0.45 : 1);   // knotted, as locks matted by themselves
+                const r = (r0 * (1 + 0.05 * Math.sin(9 * u + ph)) * (1 - 0.45 * u) + 0.004) * (i === N ? 0.45 : 1);   // NAZIR_HAIR_603: חלק, מתדלדל אל הקצה (עד 6.0.2 קשרים קשרים, כרסטות)
                 for (let k = 0; k < M; k++) { const a = (k / M) * Math.PI * 2, ca = Math.cos(a) * r, sa = Math.sin(a) * r; pos.push(c[0] + ax * ca + bx * sa, c[1] + ay * ca + by2 * sa, c[2] + az * ca + bz * sa); }
                 if (i > 0) for (let k = 0; k < M; k++) { const a0 = (i - 1) * M + k, a1 = (i - 1) * M + (k + 1) % M, b0 = i * M + k, b1 = i * M + (k + 1) % M; idx.push(a0, b0, a1, a1, b0, b1); }
               }
@@ -1071,9 +1071,12 @@
             const locksGeo = (HY) => {
               const parts = [];
               const row = (th, n, from, to) => { for (let i = 0; i < n; i++) { const ph = from + (to - from) * ((i + 0.5) / n) + (rr() - 0.5) * 0.08; parts.push([th + (rr() - 0.5) * 0.06, ph]); parts.push([th, -ph]); } };
-              row(1.08, 9, 0.85, Math.PI);           // under the kippah's rim, from the temples round the back
-              row(1.38, 7, 1.25, Math.PI);           // the second row, lower
-              row(1.72, 4, 1.9, Math.PI);            // the nape
+              // NAZIR_HAIR_603 (יוני, 14.12.2026: ״את השיער של הנזירים תעשה גם יותר אנושי, הוא נראה מוגזם... שיער הרגיל... לא אמיתי שיש שיער
+              // בצבע אפור ומעליו שיער חום קשור כמויות״): שיער ארוך רגיל, בצבע השיער של אותו האיש, יורד חלק עד מתחת לכתפיים - פחות קווצות ועבות
+              // יותר (עד 6.0.2: 20 קווצות לכל צד, קשורות, בצבע חום אחד לכולם)
+              row(1.08, 6, 0.85, Math.PI);           // under the kippah's rim, from the temples round the back
+              row(1.38, 4, 1.3, Math.PI);            // the second row, lower
+              row(1.72, 2, 2.0, Math.PI);            // the nape
               const out = [];
               for (const [th, ph] of parts) {
                 const dx = Math.sin(th) * Math.sin(ph), dy = Math.cos(th), dz = Math.sin(th) * Math.cos(ph), q = 1.04;
@@ -1081,25 +1084,26 @@
                 const P1 = [R[0] + dx * 0.04, R[1] + dy * 0.03 - 0.015, R[2] + dz * 0.04];
                 const aph = Math.abs(ph), sd = Math.sign(Math.sin(ph)) || 1;
                 let xh, zh, L;
-                if (aph >= 1.95) { xh = Math.sin(ph) * 0.17; zh = -0.19 - 0.03 * Math.abs(Math.cos(ph)); L = 0.72 + rr() * 0.12; }        // down the back
-                else if (aph >= 1.3) { xh = sd * (0.205 + rr() * 0.02); zh = -0.165; L = 0.6 + rr() * 0.1; }                             // behind the shoulder
-                else { xh = sd * (0.18 + rr() * 0.025); zh = 0.17 + rr() * 0.02; L = 0.5 + rr() * 0.1; }                                   // over the shoulder, before the chest
+                if (aph >= 1.95) { xh = Math.sin(ph) * 0.17; zh = -0.19 - 0.03 * Math.abs(Math.cos(ph)); L = 0.42 + rr() * 0.06; }        // down the back (NAZIR_HAIR_603: עד מתחת לכתפיים)
+                else if (aph >= 1.3) { xh = sd * (0.205 + rr() * 0.02); zh = -0.165; L = 0.34 + rr() * 0.05; }                            // behind the shoulder
+                else { xh = sd * (0.18 + rr() * 0.025); zh = 0.12 + rr() * 0.02; L = 0.24 + rr() * 0.05; }                                 // over the shoulder
                 const P2 = [P1[0] + (xh - P1[0]) * 0.55, HY - 0.16, P1[2] + (zh - P1[2]) * 0.65];
                 const P3 = [xh, HY - 0.31, zh];
                 const w = rr() * 6;
                 const P4 = [xh * 1.06 + 0.012 * Math.sin(w), HY - 0.31 - L * 0.45, zh + (zh < 0 ? -0.012 : 0.01)];
                 const P5 = [xh * 1.12 + 0.015 * Math.sin(w + 2), HY - 0.31 - L * 0.8, zh + (zh < 0 ? -0.02 : 0.016)];
                 const P6 = [xh * 1.14 + 0.012 * Math.sin(w + 4), HY - 0.31 - L, zh + (zh < 0 ? -0.024 : 0.02)];
-                out.push(tube([R, P1, P2, P3, P4, P5, P6], 0.031 + rr() * 0.008, rr() * 6));
+                out.push(tube([R, P1, P2, P3, P4, P5, P6], 0.05 + rr() * 0.01, rr() * 6));
               }
               return mergeGeometries(out);
             };
             const LK = new Group();
             LK.name = "nazirLocks";
             g.add(LK);
-            const HAIRC = [0x3a2a1d, 0x2b2119, 0x5a3a22];
+            // NAZIR_HAIR_603: צבע השיער של האיש עצמו, כפי ״tone״ שלו בערכת הדמויות (0 לבן, 1 אפור, 2 שחור־חום, 3 בהיר): היושב 3, שליד הדוד 2 ו־3
+            const TONEC = [0xd8d4cc, 0x8d8a84, 0x2e231a, 0x9a7444], TONE_OF = [3, 2, 3];
             const put = (x, y, z, yaw, seated, k) => {
-              const m = new Mesh(locksGeo(2.075 - (seated ? 0.96 : 0)), new MeshStandardMaterial({ color: HAIRC[k % HAIRC.length], roughness: 0.96, metalness: 0 }));
+              const m = new Mesh(locksGeo(2.075 - (seated ? 0.96 : 0)), new MeshStandardMaterial({ color: TONEC[TONE_OF[k % TONE_OF.length]], roughness: 0.8, metalness: 0 }));
               m.position.set(x, y, z);
               m.rotation.y = yaw;
               m.scale.setScalar(1.4);
@@ -4567,7 +4571,7 @@
         try {
           const PPn = tm_people(ctx2);
           // NITZ_KOHEN_503: הכהנים שבעלייה - הדמויות המלאות, ב־57-chatat.js (עד עכשיו כאן שלוש דמויות פשוטות של ההמון, יושבות על הספסל)
-          PPn.crowd(NG, [[-79.7, -65.4, HP * 0.6], [-76.3, -65.4, -HP * 0.6]],   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "levi", tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });
+          PPn.crowd(NG, [[-79.7, -65.4, HP * 0.6], [-76.3, -65.4, -HP * 0.6]],   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "worker", robe: 0xe9e3d3, tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });   // NITZ_KIPPAH_603 (יוני: ״הלווים השמורים בשער הניצוץ בלי כיפה משום מה״): לדמות ״levi״ הכיפה נוטה לאחור, מאחורי תפילין של ראש - ובשיער לא נראתה. שומרי הלילה אינם בתפילין (״לילה לאו זמן תפילין״), ולכן כאן הדמות הרגילה בכיפה שלמה, בגלימת הפשתן של הלויים שעל הדוכן (57-add208.js)
         } catch (_) {}
         { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -65.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // אבוקה אצל הלויים
         ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -65.5, size: 0.9, layer: "nitzotzGuards" });
