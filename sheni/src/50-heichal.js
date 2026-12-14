@@ -919,8 +919,8 @@
           }
         }
         // HOLLOW_WALL_603: מסגרת כחולה סביב כותל ההיכל כולו (שש אמות, מרגלי התא התחתון עד ראשו) - שייראה ככותל אחד חלול, והתאים בתוכו
-        { const zz = Z(0, 6), y0 = yb(SH, 0), y1 = SH[3], fr = new LineSegments(new EdgesGeometry(new BoxGeometry(XE - XI, y1 - y0, zz[1] - zz[0])), new LineBasicMaterial({ color: 0x2f7de1, depthTest: false, transparent: true }));
-          fr.position.set((XI + XE) / 2, (y0 + y1) / 2, (zz[0] + zz[1]) / 2); fr.renderOrder = 12; fr.userData.noPick = true; (s > 0 ? P.south : P.grp).add(fr); }
+        { const zz = Z(0, 6), y0 = yb(SH, 0), y1 = SH[3], fr = new LineSegments(new EdgesGeometry(new BoxGeometry(XE - XI, y1 - y0, zz[1] - zz[0])), new LineBasicMaterial({ color: 0x2f7de1 }));
+          fr.position.set((XI + XE) / 2, (y0 + y1) / 2, (zz[0] + zz[1]) / 2); fr.userData.noPick = true;   /* בלי depthTest: false - שלא תיראה המסגרת דרך הכתלים מן העזרה */ (s > 0 ? P.south : P.grp).add(fr); }
         if (same) boxXZ(s, XWE, XE, SO[3] - 1, SO[3] - 0.25, ...Z(0, 25));   // the cells' roof (under the walk)
         else {
           boxXZ(s, XWE, XE, SO[3] - 1, SO[3] - 0.25, ...Z(6, 25));
@@ -3524,28 +3524,8 @@
         const q = G.seq;
         if (e > GEND()) { G.stop(); if (q && q.back) G.set(q.back); }   // OTEM_501: GEND
       });
-      // 1.9.1 (the user: "כפתור על הכיור להדגמה וכן בכל מקום שיש הדגמה כפתור כמו בבית ראשון"): the button on the model, over the doorway - on
-      // the ulam's side, or the heichal's when the camera is inside
-      {
-        const MB = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
-        const aE = [3.2, F + 21.8, 0], aW = [-5.8, F + 21.8, 0];
-        MB.push({
-          // 1.9.2 (the user, a screenshot from the court: "למה הכפתורים האלו מופיעים אם אני בכלל בשער?"): the demonstrations' pills only near
-          // their place and seen - the ray test on (a wall between hides them), a short reach, and only from the ulam, the heichal or the court
-          // in front of them
-          id: "hei-gate-demo", label: "הדגמה: פתיחת השער הגדול", labelOn: "עצור את ההדגמה", maxDist: 90,
-          title: "ארבע דלתות השער הגדול (מידות ד, א), לשיטה שנבחרה בתפריט, תחת ״שיטות ומחלוקות״: הדלתות סגורות, המפתח והנגר, ונפתחות — בהליכה, בגובה העיניים. המתג של השיטה האחרת מראה את שלה.",
-          anchor: () => {
-            const p = ctx2.camera && ctx2.camera.position;
-            if (!p || !(p.x > -45 && p.x < 70 && Math.abs(p.z) < 50 && p.y < F + 70)) return null;
-            return p.x < -4.5 ? aW : aE;
-          },
-          get: () => G.t0 >= 0,
-          set: (on) => { if (on) G.demo(null, true); else { DW.stop(); G.stop(); } }
-        });
-      }
+      // GATE_DEMO_OFF_603 (יוני, 14.12.2026, על סריקת הקוד: ״ודאי!״): בלי כפתור ההדגמה על המודל. ההדגמה רצה רק מן השקף ״פתחו של היכל ודלתותיו״
       ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
-      ctx2.shared.flyPoints.greatGateDemo = DEMO_CAM.tk;
       ctx2.shared.flyPoints.greatGate = { pos: [-21, F + 11, 6], target: [-2, F + 9, 0] };
     }
     // 1.9.1 (the user: "צור חור לפשפשים לשתי השיטות"): the front wall beside the great gate (|z| 10.2..27.3) is built six amot thick (the

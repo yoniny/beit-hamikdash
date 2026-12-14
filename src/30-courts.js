@@ -720,10 +720,6 @@
       // seats facing the camera beyond it (model choice). The camera stands 6.4 from the target across the floor, so the turn buttons keep it
       // inside the room (the inner faces x 49.5..68.5, z -75.5..-59.5) at every step
       ctx.shared.flyPoints.lishkatHaGazit = { pos: [44, AZ + 11, -40], target: [62, AZ + 3, -64] };   // 1.2.0 (the user: the angle): from the court, south-west, low (the Sea stands east of it)   // 1.0.1-L (A9): 1.2 east, with the ring
-      // outside (a second view for the UI, optional): high over the outer court's corner, 136 from the chamber's nearest corner - beyond the
-      // walls' fade reach along the view (70-ui.js: 120), so the chamber stays solid - aimed at the court floor 11 in front of it: the
-      // chamber on the north wall beside the gate, the Sea in its corner, the altar
-      ctx.shared.flyPoints.lishkatHaGazitOut = { pos: [135, 80, 50], target: [60, 12, -48] };
       ctx.shared.lishkatHaGazit = {
         x0: gx0, x1: gx1, z0: gz0, z1: gz1, y: AZ, side: "north", seats: 71,
         seatRow: { n: CRT_GAZIT_SEATS.n, a: SA, b: SB }, seatsCentre: [SX, SZ],   // 1.3.5: one row on half an oval (was seatRows, four)

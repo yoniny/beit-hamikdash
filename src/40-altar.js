@@ -1019,8 +1019,6 @@
     // MEASURES_211: from the side, out of the court, a man's height over the top - the steps' entries are seen (the view the user chose
     // in the Second Temple plugin, 15.11.2026: "התצוגה צריכה להיות מן הצד מתוך העזרה כדי להבין את הפערים"); until 1.4.3 from high above
     ctx.shared.flyPoints.mizbeachMeasures = { pos: [ACX + 27, F + 13.5, ACZ - 31], target: [ACX + 1, F + 5, ACZ - 1] };
-    // 1.3.3: the libation bowls by the south-west horn, close, from the south-east above the top (the ramp's head below)
-    ctx.shared.flyPoints.sfalim = { pos: [ACX - S / 2 + 5, TOP + 7.5, ACZ + S / 2 + 3], target: [ACX - S / 2 + 1.8, TOP + 0.2, ACZ + S / 2 - 1.3] };
 
     // --- 1.0.2: השיתין - the text, the sources (book id + line index, each line read in the Otzaria DB), the label and the fly point ---
     {
@@ -1471,7 +1469,7 @@
       // of the south-east corner, where the south yesod ends or is not
       ctx.shared.flyPoints.mizbeachSE = { pos: [ACX + 37, F + 24, ACZ - 12], target: [ACX + 5, F + 1, ACZ + 2] };
       ctx.shared.flyPoints.yesodSouth = { pos: [ACX + 25, F + 14, ACZ + 36], target: [ACX - 2, F + 3, ACZ + 12] };   // YESOD_SEE_503: מדרום־מזרח - פני המזבח הדרומיים, הכבש וחץ הזהב שמעליו (YESOD_GOLD_503)
-      const FPK = ["mizbeach", "mizbeachSW", "mizbeachSE", "mizbeachRamps", "shitin", "mizbeachTop", "mizbeachMeasures", "sfalim", "leviim", "rampGap"];   // 1.3.3: the measures' view too
+      const FPK = ["mizbeach", "mizbeachSW", "mizbeachSE", "mizbeachRamps", "shitin", "mizbeachTop", "mizbeachMeasures", "leviim", "rampGap"];   // 1.3.3: the measures' view too
       const fp0 = {};
       for (const k of FPK) if (ctx.shared.flyPoints[k]) fp0[k] = { pos: ctx.shared.flyPoints[k].pos.slice(), target: ctx.shared.flyPoints[k].target.slice() };
       const PLACE = {
