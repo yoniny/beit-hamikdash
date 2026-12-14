@@ -2542,7 +2542,14 @@
       const ringsApply = () => {
         const zero = new Matrix4().makeScale(0, 0, 0);
         let k = 0;
-        if (ringsOne) { for (let i = 0; i < 24; i++) { if (i < 6) { m42.makeTranslation(42 + i * 4, F + 0.35, -42); inst.setMatrixAt(k++, m42); } else inst.setMatrixAt(k++, zero); } }
+        // YOSE_24_603 (יוני, 14.12.2026: ״יש סיכוי שבשיטת רבי יוסי במזבח יהיו את כל ה־24 טבעות, פשוט לצופף גם את הננסים, גם את השולחנות,
+        // גם את הטבעות... שנכנס בהמה״; ״א״): לרבי יוסי כל עשרים וארבע הטבעות, צפופות, בשלושים ושלוש האמות שבין פני המזבח הצפוניים (z -32)
+        // לכותל. הסדרים כבשאר השיטות, רק הרווח שבין טבעת לטבעת מצפון לדרום קטן: בששה סדרים של ארבע - 3.5 אמות (במקום שש), ובארבעה של שש -
+        // 2.1 (במקום ארבע); הבהמה שוכבת ממזרח למערב, בין עמודות הטבעות. אחריהן השולחנות והננסין, צמודים (ringsSpots, slaughterShift). בחירת מודל.
+        if (ringsOne) {
+          if (ringsMode === "four6") { for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { m42.makeTranslation(42 + i * 20 / 3, F + 0.35, -34.3 - j * 2.1); inst.setMatrixAt(k++, m42); } }
+          else { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { m42.makeTranslation(42 + i * 4, F + 0.35, -34.5 - j * 3.5); inst.setMatrixAt(k++, m42); } }
+        }
         else if (ringsMode === "four6") { for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { m42.makeTranslation(42 + i * 20 / 3, F + 0.35, -17 - j * 4); inst.setMatrixAt(k++, m42); } }
         else { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { m42.makeTranslation(42 + i * 4, F + 0.35, -18 - j * 6); inst.setMatrixAt(k++, m42); } }
         inst.instanceMatrix.needsUpdate = true;
@@ -2552,7 +2559,17 @@
       ctx2.shared.ringsLayout = {
         get current() { return ringsMode; },
         set(m) { ringsMode = m === "four6" ? "four6" : "six4"; ringsApply(); return ringsMode; },
-        one(b) { ringsOne = !!b; ringsApply(); }
+        one(b) { ringsOne = !!b; ringsApply(); },
+        // YOSE_24_603: מקומות הטבעות כפי שהן מוצגות עכשיו - [x, z] לכל אחת, להדגמות (55-tamid.js, 57-pesach.js)
+        spots() {
+          const out = [];
+          if (ringsOne) {
+            if (ringsMode === "four6") { for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) out.push([42 + i * 20 / 3, -34.3 - j * 2.1]); }
+            else { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) out.push([42 + i * 4, -34.5 - j * 3.5]); }
+          } else if (ringsMode === "four6") { for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) out.push([42 + i * 20 / 3, -17 - j * 4]); }
+          else { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) out.push([42 + i * 4, -18 - j * 6]); }
+          return out;
+        }
       };
       inst.castShadow = inst.receiveShadow = true;
       g.add(inst);
@@ -2732,6 +2749,7 @@
           this.current = k;
           for (const q of this.keys) lay[q].visible = q === k;
           tbl2.visible = k === "bartenura" || k === "meiri";   // the Ra'avyah's and the Gra's rows have their own tables
+          if (typeof ctx2.shared.slaughterShift === "function") ctx2.shared.slaughterShift();   // YOSE_24_603: ההיסט לרבי יוסי - לפי הסידור
           return k;
         }
       };
@@ -2911,6 +2929,7 @@
           f.pos = [fp0.pos[0], fp0.pos[1], fp0.pos[2] + dz];
           f.target = [fp0.target[0], fp0.target[1], fp0.target[2] + dz];
           if (sliding) return true;
+          // (YOSE_24_603, 14.12.2026: מעכשיו כל 24 הטבעות, צפופות - ראו ringsApply; מה שלמטה הוא ההחלטה הקודמת, שורה אחת)
           // 1.9.2 (the user: "טבעות לר' יוסי שורה אחת בלבד"): for R. Yose, whose whole altar is in the north (Zevachim 58a "כוליה מזבח בצפון
           // קאי"), the 24 amot of rings have no room - one row of six, 8 amot from the altar's north face (-32) as the Mishnah's distance
           // (z -42), and the tables and the pillars after it, five amot further north (model choices: no source gives his slaughter place).
@@ -2918,11 +2937,11 @@
           if (ringsInst) {
             const one = key === "north";
             if (ctx2.shared.ringsLayout) ctx2.shared.ringsLayout.one(one);   // RINGS_305: R. Yose's row and the arrangement together
-            slaughterG.position.z = one ? -5 : 0;
+            ctx2.shared.slaughterShift();   // YOSE_24_603
             const rl = ctx2.labels.find((l) => l.text === "הטבעות");
             if (rl) {
               const oz = rl.z;
-              rl.z = one ? -42 : -27;
+              rl.z = one ? -40 : -27;
               if (lg) for (const spr of lg.children) {
                 if ((spr.userData && spr.userData.label === rl) || (Math.abs(spr.position.x - rl.x) < 1e-3 && Math.abs(spr.position.z - oz) < 1e-3 && Math.abs(spr.position.y - rl.y) < 1e-3)) { spr.position.z = rl.z; break; }
               }
@@ -2931,6 +2950,15 @@
           return true;
         },
         get() { return this.current; }
+      };
+      // YOSE_24_603: השולחנות והננסין לרבי יוסי - צמודים אחרי הטבעות הצפופות: הסידורים של ברטנורא, המאירי והראבי״ה שש אמות צפונה
+      // (השולחנות מתחילים אמה וחצי אחרי הטבעות, הננסין 3.5 אמות מן הכותל), ושל הגר״א חמש - שורתו הארוכה מגיעה לכותל (כבעבר)
+      ctx2.shared.slaughterShift = () => {
+        const one = PLACE.current === "north", SL = ctx2.shared.slaughterLayout;
+        slaughterG.position.z = one ? (SL && SL.current === "gra" ? -5 : -6) : 0;
+        slaughterG.updateMatrixWorld(true);
+        ctx2.shared.slaughterZ = slaughterG.position.z;
+        return slaughterG.position.z;
       };
       ctx2.shared.altarPlace = PLACE;
       PLACE.set("middot");

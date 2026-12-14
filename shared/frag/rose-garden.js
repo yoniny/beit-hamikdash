@@ -5,7 +5,7 @@
   // Middot 1, 25 - 819:52) "שהיה שם אחורי ק"ק גנת וורדין" - so: outside the west gate, a hidden layer. Its size, beds, fence and roses - model
   // choices. tm_roseGarden(ctx, { x0, x1, z0, z1, ground(x, z), open: "e" | "w" | "n" | "s", wall: (the side against a wall), name }) -> its group (hidden).
   function tm_roseGarden(ctx, o) {
-    const G = new Group(); G.name = o.name || "roseGarden"; G.visible = false; ctx.root.add(G);
+    const G = new Group(); G.name = o.name || "roseGarden"; G.visible = o.on !== false; ctx.root.add(G);   // ROSES_ON_603 (יוני, 14.12.2026: ״תעביר את גינת הוורדים לדלוק ברירת מחדל״): דלוקה מראש, ומתג ״גנת הוורדים״ בתצוגה מכבה אותה
     ctx.layers = ctx.layers || {}; ctx.layers[G.name] = G;
     const gy = o.ground, x0 = o.x0, x1 = o.x1, z0 = o.z0, z1 = o.z1;
     let q = 7714;
@@ -50,6 +50,15 @@
       ri.setColorAt(i, kind < 0.6 ? C.setRGB(0.95, 0.36, 0.62) : kind < 0.85 ? C.setRGB(0.99, 0.56, 0.76) : C.setRGB(0.85, 0.18, 0.5));   // pink, light pink, deep pink
     });
     ri.instanceMatrix.needsUpdate = true; if (ri.instanceColor) ri.instanceColor.needsUpdate = true; ri.userData.noPick = true; G.add(ri);
+    // ROSES_ON_603: הגן דלוק עכשיו מראש, ובו כחמשת אלפים ורדים בשמונים משולשים כל אחד (כ־430 אלף משולשים - כרבע מכל הדגם בתמונה אחת).
+    // מרחוק - אותם ורדים, באותם מקומות ובאותם צבעים, בשמונה משולשים כל אחד (מתומן); מקרוב, פחות משבעים אמה ממרכז הגן - הוורדים המלאים
+    const rf = new InstancedMesh(new OctahedronGeometry(0.27, 0), roseM, rose.length);
+    rf.instanceMatrix.copy(ri.instanceMatrix); if (ri.instanceColor) rf.setColorAt(0, C.setRGB(1, 1, 1)), rf.instanceColor.copy(ri.instanceColor);
+    rf.instanceMatrix.needsUpdate = true; if (rf.instanceColor) rf.instanceColor.needsUpdate = true; rf.userData.noPick = true; G.add(rf);
+    ri.computeBoundingSphere(); rf.computeBoundingSphere();
+    { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, wp = new Vector3();
+      const lod = () => { const cam = ctx.camera; if (!cam || !G.visible) return; G.getWorldPosition(wp); const near = Math.hypot(cam.position.x - cx - wp.x, cam.position.z - cz - wp.z) < 70; ri.visible = near; rf.visible = !near; };
+      ri.visible = false; if (Array.isArray(ctx.animated)) ctx.animated.push(lod); }
     // a low stone fence, open (4 amot) on the side toward the gate
     const fence = [], FH = 0.9, FT = 0.4, OW = 4;
     const seg = (ax, az, bx, bz) => {

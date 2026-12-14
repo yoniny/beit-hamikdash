@@ -3425,7 +3425,9 @@
       // אאיצטבי"): the rows begin at the slaughter place - half an amah before its rings (world z -17.9; the rings' ground stays smooth,
       // BENCH_RINGS_420) - and reach the altar's base all round, its corners too (until 4.8.6 they began at -14.4 here, world -1.9:
       // nothing between the rings and the altar's north face). The reading - the user's
-      const Z0 = -28.6, Z1 = 45.5;   // RINGS_FREE_503 (הערות יוני 12.2026, ב2 17: ״הטבעות נבלעים בתוך הפספסים״ - בבדיקה בעין שורת הטבעות הדרומית ישבה בשפת האיצטבאות): עוד 1.3 אמה ריקה לפני הטבעות   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
+      // YOSE_24_603: לרבי יוסי (המזבח כולו בצפון) הטבעות הצפופות מתחילות שתי אמות וחצי מפני המזבח הצפוניים (40-altar.js) - והשורות
+      // מתחילות גם כאן חצי אמה לפניהן (עולם ‎-33.5), ולא בתוך מקום הטבעות
+      const Z0 = APc && APc.current === "north" ? -21 : -28.6, Z1 = 45.5;   // RINGS_FREE_503 (הערות יוני 12.2026, ב2 17: ״הטבעות נבלעים בתוך הפספסים״ - בבדיקה בעין שורת הטבעות הדרומית ישבה בשפת האיצטבאות): עוד 1.3 אמה ריקה לפני הטבעות   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
       // BENCH_ULAM_487 (the check of 8.12.2026 - the user, 01:48: "תוודא ששום דבר לא נתקע באצטבאות... כולל הכל"): the rows west of the
       // ulam's lowest step stood inside the twelve steps (the steps solid to the floor - 40-altar.js PROF, 50-heichal.js): Bartenura's
       // steps end at 36.5, Tiferet Yisrael's at 38.5, the Rambam's at 23.5 (39.5 less the flat before them). The rows begin east of them,
