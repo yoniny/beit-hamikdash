@@ -603,7 +603,7 @@
         if (ctx.shared.fadeState) ctx.shared.fadeState.on = false;   // at a man's eye nothing is see-through: the gates he walks through stay whole
         if (ctx.shared.viewLimits) for (const k of KEYS) { ctx.shared.viewLimits.include(k[1]); ctx.shared.viewLimits.include(k[2]); }
         PW.run = true;
-        if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { ahead: 6.0 });   // PILGRIM_FIG_488; WALKER_SEEN_502 (יוני, 10.12.2026: ״שם לא מוצג הולך כלל״): 6 לפני העין (3.8 עד כאן) - בשדה הראייה (48 מעלות) ראשו היה בשולי התמונה התחתונים או מתחתם
+        if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { ahead: 11 });   // PILGRIM_AHEAD_603 (יוני, 14.12.2026: ״הולך הרגל הישראל לא נמצא כלל״: באחת עשרה אמות לפני העין הוא בתוך התמונה). PILGRIM_FIG_488; WALKER_SEEN_502 (יוני, 10.12.2026: ״שם לא מוצג הולך כלל״): 6 לפני העין (3.8 עד כאן) - בשדה הראייה (48 מעלות) ראשו היה בשולי התמונה התחתונים או מתחתם
         Wk.run(KEYS, CAPS, finish);
         return true;
       };

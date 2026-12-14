@@ -1170,6 +1170,12 @@
       else {   // the house of study: an open roof - bare beams across, so that the inside is seen (a model choice)
         for (let i = 0; i < 6; i++) H2.box(SY, 0.5, 0.5, D + 1.2, M2.cedar, X - W / 2 + 0.3 + i * ((W - 0.6) / 5), HH, Z);
         for (const sd of [-1, 1]) H2.box(SY, W + 1.2, 0.5, 0.6, M2.stone, X, HH, Z + sd * (D / 2 + 0.3));
+        // HAR_ROOF_603 (בדיקת ההערות מול 6.0.2, 3: ״גג לבית הכנסת ולבית המדרש שנפתח בלחיצה״; כבבית ראשון, HAR_ROOF_503): גג סגור על הקורות,
+        // והמקום שבתפריט פותח אותו (התכונה <name>Roof - כל זמן שהמקום פתוח, ועוד חצי דקה)
+        const roof = H2.box(SY, W + 1.2, 0.6, D + 1.2, M2.stone, X, HH + 0.5, Z);
+        roof.name = name + "Roof";
+        let open = false;
+        (ctx2.shared.features || (ctx2.shared.features = {}))[name + "Roof"] = { key: name + "Roof", secs: 30, isOn: () => open, on: () => { open = true; roof.visible = false; }, off: () => { open = false; roof.visible = true; } };
       }
       H2.box(SY, W, 0.2, D, M2.paveFine, X, 0.02, Z);                                          // the floor
       const dark = new MeshBasicMaterial({ color: 0x1d1610 });
