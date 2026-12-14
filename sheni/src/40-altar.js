@@ -2957,6 +2957,12 @@
         const one = PLACE.current === "north", SL = ctx2.shared.slaughterLayout;
         slaughterG.position.z = one ? (SL && SL.current === "gra" ? -5 : -6) : 0;
         slaughterG.updateMatrixWorld(true);
+        // התוויות של הננסין והאונקליות הולכות איתם (הן ברשימת התוויות של הבית, לא בקבוצה)
+        { let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
+          for (const l of ctx2.labels) { if (!l || !/^עמודים ננסין$|^ננסין — העמודים|^אונקליות — ווים|^״ואנקליות של ברזל/.test(String(l.text || ""))) continue;
+            if (l.z0 === undefined) l.z0 = l.z;
+            const oz = l.z; l.z = l.z0 + slaughterG.position.z; if (oz === l.z) continue;
+            if (lg) for (const spr of lg.children) if ((spr.userData && spr.userData.label === l) || (Math.abs(spr.position.x - l.x) < 1e-3 && Math.abs(spr.position.z - oz) < 1e-3 && Math.abs(spr.position.y - l.y) < 1e-3)) { spr.position.z = l.z; break; } } }
         ctx2.shared.slaughterZ = slaughterG.position.z;
         return slaughterG.position.z;
       };

@@ -205,7 +205,7 @@
     // the altar's north face: z -7 in its place by Middot (the row "מקום המזבח" moves it - 40-altar.js altarPlace)
     const altarN = () => { const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; return -7 + (dz - 12.5); };
     const BLOOD_D = 0.9;   // PESACH_BLOOD_488: the blood's height at the end ("עד ארכובותיהם"; under the benches' top, an amah)
-    const NP = 10, DZP = 2.1;   // PESACH_PASS_488: ten priests in a row, 2.1 apart - two neighbours' hands meet between them
+    const NP = 10; let DZP = 2.1;   // PESACH_PASS_488: ten priests in a row, 2.1 apart - two neighbours' hands meet between them (YOSE_24_603: בשיטה צפופה - פחות, prime)
     let Z_END = -9.6;
     const rowZ = (i) => Z_END - i * DZP;   // i 0 - at the altar ... NP - 1 - the row's head, by the place of slaughter
     let Z_HEAD = rowZ(NP - 1);
@@ -522,7 +522,12 @@
     // ---- where a company stands and by which way it comes and goes (from the gate, round the altar's east side, to its place)
     // (PESACH_BENCH_487 - the demonstrations' check: the court's benches run north-south up to x 75.65 - the companies stand and walk east of
     // them, whole: until now the eastern ones and the way at x 76 stood in the last row)
-    const TARGET = (i) => i < 4 ? [ROWS[i].x, Z_HEAD - 2.6, 0] : i === 4 ? [80, -22, Math.PI / 2 + 0.6] : [80, 22, Math.PI / 2 - 0.6];
+    // YOSE_24_603 (יוני, 14.12.2026: ״ב״ - הדגמה צפופה לשיטות שאין בהן מקום): כשהמזבח כולו בצפון (רבי יוסי) או באמצע העזרה (רבי יהודה) -
+    // אין בין המזבח לשולחנות מקום לשורה של עשרה ולכת שבראשה. אז: השורה מצטופפת עד אמה לפני השולחנות (prime), והכתות עומדות בצד, ממזרח
+    // לשולחנות, זו אחר זו מצפון לדרום ופניהן למערב, אל השורות. הבעלים יוצא מכתו אל טלהו שבראש השורה, כמו תמיד. המקומות - בחירת מודל
+    const CROWD = () => { const AP = SH.altarPlace; return !!(AP && (AP.current === "north" || AP.current === "middle")); };
+    const HEAD = (i) => [ROWS[i].x, Z_HEAD - (CROWD() ? 0.6 : 2.6), 0];   // ראש השורה - שם הטלה והבעלים (בצפופה - ממש לפני השולחנות)
+    const TARGET = (i) => i < 4 ? (CROWD() ? [66, Z_HEAD + 3 - i * 2.2, -Math.PI / 2] : HEAD(i)) : i === 4 ? [80, -22, Math.PI / 2 + 0.6] : [80, 22, Math.PI / 2 - 0.6];
     // RING_NECK_501 (יוני, 9.12.2026: ״הטלה לא נכנס בטבעת, זה אותה בעיה גם בקורבן פסח״): הטלה העקוד של כל שורה שוכב כשצווארו בתוך
     // הטבעת הקרובה (ממערב לראש השורה, בין עמודות הטבעות) - כמו התמיד (55-tamid.js RING_NECK_501): הטבעת עומדת, הצוואר עובר בה מצפון
     // לדרום, הראש מעבר לה. ברטנורא (מידות ג, ה): ״שמכניסים בהן צוואר הבהמה בשעת שחיטה״. שתי הכתות שבמזרח - בלי טבעות, כמו עד כאן
@@ -535,7 +540,7 @@
       else for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) put(42 + a * 4, -18 - b * 6);
       return best;
     };
-    const LAMB_P = (i) => { const tg = TARGET(i); if (i >= 4) return [tg[0], tg[1] + 1.0]; const r = RING_NEAR(tg[0] - 2, tg[1] + 1.0); return [r[0] - 0.75, r[1] - 0.48]; };
+    const LAMB_P = (i) => { const tg = i < 4 ? HEAD(i) : TARGET(i); if (i >= 4) return [tg[0], tg[1] + 1.0]; const r = RING_NEAR(tg[0] - 2, tg[1] + 1.0); return [r[0] - 0.75, r[1] - 0.48]; };
     const WAY = (i) => { const tg = TARGET(i), g = [GATE[0], GATE[1] + (i % 2 ? 1.4 : -1.4)], d = [81, g[1]];   // over the duchan between the Levites
       return i < 4 ? [g, d, [77.6, -19], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };   // (PESACH_BENCH_488: east of the benches' last rows, x 72..75.7, and round their south end, -17.4)
     const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
@@ -550,7 +555,7 @@
     // it, to the pillar. He stands by the lamb's east side from when the company stands in its place
     const GAPX = [46.25, 51.75, 57.25, 62.4];
     // YOSE_24_603: הדרך עוברת בין הטבעות האחרונות לשולחנות, ובין השולחנות - לפי מקומם עכשיו (לרבי יוסי הכול צפוני וצפוף יותר)
-    const OWN_WAY = (i) => { const tg = TARGET(i), h = hookAt(i), lp = LAMB_P(i), sz = SH.slaughterZ || 0, RL = SH.ringsLayout;
+    const OWN_WAY = (i) => { const tg = HEAD(i), h = hookAt(i), lp = LAMB_P(i), sz = SH.slaughterZ || 0, RL = SH.ringsLayout;
       const rN = RL && typeof RL.spots === "function" ? Math.min(...RL.spots().map((q) => q[1])) - 0.6 : -36.6, tF = -40.75 + sz, zA = (rN + tF) / 2;
       return [[lp[0] + 0.95, lp[1]], [tg[0], tg[1] + 0.35], [tg[0], zA + 0.5], [GAPX[i], zA - 0.5], [GAPX[i], -47.6 + sz], [h[0], h[2] + 1.05]]; };
     const coPut = (c, i, x, z, yaw, walking, t) => {
@@ -1184,7 +1189,6 @@
       const NG = SH.nightGates; if (NG && typeof NG.release === "function") { try { NG.release(); } catch (_) {} }
       if (SH.demoHour) SH.demoHour.clear();
       if (sv.slaughter && SH.slaughterLayout) { try { SH.slaughterLayout.set(sv.slaughter); } catch (_) {} }   // PESACH_HANG_488: the layout given back
-      if (sv.altar && SH.altarPlace) { try { SH.altarPlace.set(sv.altar); } catch (_) {} }   // YOSE_24_603: המזבח חוזר לשיטה שנבחרה
       if ("camLow0" in sv) { if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; }   // PESACH_ROAST_488
       if (sv.view && SH.viewLimits) { try { SH.viewLimits.set(sv.view); } catch (_) {} }   // FABLE_SCAN_500 F2: the view's limits as before the demonstration (they stayed widened to the oven)
       if (sv.clip === false && ctx2.renderer) ctx2.renderer.localClippingEnabled = false;
@@ -1192,7 +1196,10 @@
     const finish = () => { PS.run = false; sndT = -1; leave(); };
     const prime = () => {
       build(); FLC.clear();
-      Z_END = altarN() - 2.6; Z_HEAD = rowZ(NP - 1);
+      Z_END = altarN() - 2.6;
+      { const AP = SH.altarPlace, sz = AP && AP.current === "north" ? -6 : 0;   // (40-altar.js slaughterShift, בסידור ברטנורא שההדגמה מציגה)
+        DZP = CROWD() ? Math.min(2.1, Math.max(1.15, (Z_END - (-40.75 + sz + 1.0)) / (NP - 1))) : 2.1; }   // YOSE_24_603
+      Z_HEAD = rowZ(NP - 1);
       relay(); relayT();
       if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;   // the fleece cut away as he flays
       // PESACH_HANG_488: the pillars as the Bartenura (their hooks where the owners hang the lambs); and where they stand (R. Yose's place)
@@ -1238,14 +1245,9 @@
       if (RV.on) { RV.on = false; roastView(); }   // (PESACH_ROAST_VIEW_501: the view gives way to the demonstration)
       PS.off = a > 0 ? a : 0; PS.segB = b > 0 ? b : 0;
       const clip0 = ctx2.renderer ? ctx2.renderer.localClippingEnabled : null;   // FABLE_SCAN_500 R1: read before prime() turns it on
-      // YOSE_24_603: ההדגמה צריכה בין המזבח לשולחנות כשלושים אמה - עשרה כהנים בשורה, והכת שבראשה. כשהמזבח כולו בצפון (רבי יוסי) או
-      // באמצע העזרה (רבי יהודה) אין שם מקום, והשורות והכתות נכנסו בשולחנות ובננסין - ולכן בזמן ההדגמה המזבח חוזר למקומו במשנה, כמו
-      // שהננסין חוזרים לסידור ברטנורא, ובסוף ההדגמה - לשיטה שנבחרה
-      const AP0 = SH.altarPlace, apOld = AP0 && (AP0.current === "north" || AP0.current === "middle") ? AP0.current : null;
-      if (apOld) AP0.set("middot");
       const old = prime();
       if (old) SH.slaughterLayout.set("bartenura");
-      PS.saved = { at: Date.now(), slaughter: old, altar: apOld, camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null, clip: clip0 };   // FABLE_SCAN_500 F2: kept before the include, given back in leave
+      PS.saved = { at: Date.now(), slaughter: old, camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null, clip: clip0 };   // FABLE_SCAN_500 F2: kept before the include, given back in leave
       try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {}   // PESACH_ROAST_488
       { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }   // PESACH_ROAST_488: the eye down to the oven, far under the mount
       G.visible = true;
