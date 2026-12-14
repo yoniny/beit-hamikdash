@@ -409,8 +409,9 @@
       q.computeBoundingBox();
       return q;
     };
-    const build = (pose, L, kind, robeCol, young, noArms, mum, down) => {   // ARMS_DOWN_603: down - הידיים לצדי הגוף   // YOUNG_300: young - a short beard (the young priests of the water-drawing); MUSICIANS_305: noArms
-      const key = pose + "|" + L.toFixed(3) + "|" + kind + "|" + (robeCol == null ? "" : robeCol) + (young ? "|young" : "") + (noArms ? "|na" : "") + (down ? "|dn" : "") + (mum ? "|mum:" + mum.key : "");
+    const build = (pose, L, kind, robeCol, young, noArms, mum, down, bare) => {   // BARE_HEAD_603: bare - בלי כיפה (המצורע המגולח: השמן ניתן על ראשו)
+        // ARMS_DOWN_603: down - הידיים לצדי הגוף   // YOUNG_300: young - a short beard (the young priests of the water-drawing); MUSICIANS_305: noArms
+      const key = pose + "|" + L.toFixed(3) + "|" + kind + "|" + (robeCol == null ? "" : robeCol) + (young ? "|young" : "") + (noArms ? "|na" : "") + (down ? "|dn" : "") + (bare ? "|bare" : "") + (mum ? "|mum:" + mum.key : "");
       const legOut = mum && pose === "bench" ? mum.legOut || 0 : 0;   // MUMIN_W
       if (cache[key]) return cache[key];
       const seated = pose !== "stand", HY = HEAD_Y - (seated ? OFF : 0), SY = 1.728 - (seated ? OFF : 0), cloth = [], skin = [];
@@ -462,8 +463,8 @@
       const capHair = (ws, hs) => { const q = sph(HR[0] * 1.075, HR[1] * 1.075, HR[2] * 1.075, ws, hs, 0, TAU, 0, 1.05), P = q.attributes.position;   // פרוע: כל נקודה מעט פנימה או החוצה (לא קסדה חלקה)
         for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = 1 + 0.035 * Math.sin(x * 61 + z * 37) * Math.cos(y * 43 + x * 19); P.setXYZ(i, x * f, y * f, z * f); }
         q.computeVertexNormals(); return shade(at(q, 0, 0.006, -0.012), 0.9); };
-      if (kind !== "gentile") cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
-      else cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): תחת כיפת השער - כיפה כהה מבד הגלימה: מרקם הקווצות חותך את הכיפה (alphaTest) כשהיא קטנה במרחק, והראש נראה קרח
+      if (kind !== "gentile" && !bare) cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
+      else if (kind === "gentile") cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): תחת כיפת השער - כיפה כהה מבד הגלימה: מרקם הקווצות חותך את הכיפה (alphaTest) כשהיא קטנה במרחק, והראש נראה קרח
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
       // nearest the eye (crowd: `close`). The beards as until now: the young a short one; the students none, their peyot; the others
@@ -496,8 +497,8 @@
         if (!noArms) ms.push(skinPart(at(sph(0.04, 0.017, 0.1, 4, 3), W[0] - sd * 0.02, W[1] - 0.02, W[2] + 0.1)));   // HAND_A2: as long as the near one
       }
       if (pose === "stand" && kind === "scribe") ms.push(shade(flatUV(at(rot(new BoxGeometry(0.21, 0.016, 0.27), -0.5), 0.01, 1.455, 0.37), 0.92, 0.86), 1));
-      if (kind !== "gentile") mc.push(headT(kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
-      else mh.push(headT(capHair(10, 3)));   // GENTILE_503
+      if (kind !== "gentile" && !bare) mc.push(headT(kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
+      else if (kind === "gentile") mh.push(headT(capHair(10, 3)));   // GENTILE_503
       const avM = kind === "kohen" ? avnet(seated ? -OFF : 0, 16, 9) : null;   // AVNET_305
       {
         const k = new SphereGeometry(1, 10, 6), p = k.attributes.position;
@@ -539,7 +540,7 @@
     };
     const LOD = [], m4 = new Matrix4(), qt = new Quaternion(), sc = new Vector3(), ps = new Vector3(), up = new Vector3(0, 1, 0), c3 = new Color(), wp = new Vector3();
     const crowd = (parent, pts, o) => {
-      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, !!o.armsDown && o.pose === "stand" && o.kind !== "scribe"), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
+      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, !!o.armsDown && o.pose === "stand" && o.kind !== "scribe", !!o.shaved), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
       const near = new Group(), mid = new Group(), far = new Group(), anchor = new Group();
       const mk = (g, m, c) => { const im = new InstancedMesh(g, m, c || n); im.castShadow = false; im.receiveShadow = true; im.userData.noPick = true; if (o.name) im.name = o.name; return im; };   // (PEOPLE_KIT_205: no figure casts a shadow)
       const cloth = mk(G.cloth, mCl0), skin = G.skin ? mk(G.skin, mSkin) : null, head = mk(G.head, mSkin), hairs = G.hair.map((g) => mk(g, mHairA)), cnt = hairs.map(() => 0), fm = mk(G.far, mFar);   // FACE_E: head (and the hair's texture)
@@ -621,7 +622,8 @@
         const C = G.close.geo();
         CL = { head: mk(C.head, mSkin, CLOSE_N), eyes: mk(C.eyes, mEyeP, CLOSE_N), hair: C.hair.map((g) => mk(g, mHairHi, CLOSE_N)) };
         clAll = [CL.head, CL.eyes].concat(CL.hair);
-        for (const im of clAll) { im.count = 0; im.visible = false; im.frustumCulled = false; near.add(im); im.updateMatrixWorld(true); }   // (made during a frame: placed at once)
+        for (const im of clAll) { im.count = 0; im.visible = false; im.frustumCulled = false; near.add(im); im.updateMatrixWorld(true); }
+        if (o.shaved) { for (const im of CL.hair) im.visible = false; clAll = [CL.head, CL.eyes]; }   // SHAVED_603: גם בפנים הקרובות - בלי שיער, זקן וגבות   // (made during a frame: placed at once)
       };
       const sel = new Map(), wInv = new Matrix4(), cL = new Vector3(), hp = new Vector3();
       const lastCamera = new Vector3(), lastParent = new Matrix4();

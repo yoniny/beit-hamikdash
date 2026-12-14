@@ -3544,6 +3544,121 @@
       SH.benches = { get on() { return BG.visible; }, set(on) { BG.visible = !!on; follow(); return BG.visible; }, RH, liftAt, rects: () => (rects() || { list: [] }).list, get ver() { rects(); return RV.ver; } };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (BG.visible) follow(); });
     }
+    // ---------- METZORA_DEMO_603 (יוני, 14.12.2026: ״המצורעים תוסיף מצורע מגולח. כל האלמנטים שקשורים״; ״32. ב״): THE LEPER'S PURIFICATION
+    // IN THE TEMPLE, by Mishnah Negaim 14:8-10 (93:124-126, letter by letter) - he immerses in the lepers' chamber, stands in the Nikanor gate,
+    // puts in his head, his hand and his foot (Rabbi Yehuda: the three at once - SH.metzoraMode), and the priest puts the blood on the lobe of
+    // his ear, his thumb and his big toe; then the oil: poured from the log into his fellow's palm, sprinkled seven times toward the Holy of
+    // Holies, put where the blood was, and the rest on the head. The places, the figures and their poses, the pace - model choices
+    {
+      const MZ = { run: false, built: false, t0: 0 };
+      SH.metzoraMode = "tk";
+      const CAPS = (yeh) => [
+        [0, "״והמצרע טבל בלשכת המצרעים״ (נגעים יד, ח) — ״צפונית מערבית, היא היתה לשכת מצרעים״ (מידות ב, ה)"],
+        [6.5, "״בא ועמד בשער נקנור״ (נגעים יד, ח)"]].concat(yeh ? [
+        [10, "״רבי יהודה אומר, שלשתם היה מכניס כאחד״ (נגעים יד, ט)"]] : [
+        [10, "״הכניס ראשו, ונתן על תנוך אזנו״ (נגעים יד, ט)"],
+        [14, "״ידו, ונתן על בהן ידו״"],
+        [18, "״רגלו, ונתן על בהן רגלו״"]]).concat([
+        [22, "״נטל מלג השמן ויצק לתוך כפו של חברו״ (נגעים יד, י)"],
+        [26, "״טבל והזה שבע פעמים כנגד בית קדש הקדשים, על כל הזיה טבילה״"],
+        [31.5, "״בא לו אצל המצרע, מקום שהוא נותן את הדם, שם הוא נותן את השמן״"],
+        [36.5, "״והנותר מן השמן אשר על כף הכהן יתן על ראש המטהר״"]]);
+      const END = 40;
+      const KEYS = [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]],
+        [8.5, [104, 17.6, -0.5], [93.8, 14.8, 1.6]], [21, [103.5, 17.5, -0.4], [93.8, 14.8, 1.6]], [24, [98.6, 16.6, 0.2], [94.2, 15.2, 1.9]], [END, [98.4, 16.6, 0.2], [94.2, 15.2, 1.9]]];   // (מול פתח השער, באמצעו - העמודים שבצדיו הסתירו)
+      let G = null, mzA = null, mzB = null, k1 = null, k2 = null, dot = null, jug = null, stream = null, drops = [];
+      const SPOTS = [
+        { p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן (ראה שאלה פתוחה)
+        { p: [-0.491, 1.371, 0.0], n: [-0.54, 0.17, 0.83], r: 0.010, drip: true },  // בוהן יד ימנית: הפרק האחרון של האגודל, מבחוץ
+        { p: [-0.149, 0.033, 0.231], n: [0, 1, 0], r: 0.011, drip: false },     // בוהן רגל ימנית: על האצבע הגדולה, מלמעלה
+        { p: [0.0, 3.15, -0.03], n: [0, 1, 0], r: 0.045, drip: false }          // הראש: השמן הנותר בכף, על ראש המיטהר
+      ];
+      const build = () => {
+        if (MZ.built) return; MZ.built = true;
+        G = grp("metzoraDemo", false);
+        const PP = tm_people(ctx2), fig = (o) => { const q = new Group(); try { PP.crowd(q, [[0, 0, 0]], Object.assign({ y: 0, s: 1.4, pose: "stand", exact: true, shadow: true }, o)); } catch (_) {} G.add(q); return q; };
+        mzA = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzA" });
+        mzB = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzB" }); mzB.rotation.order = "YXZ";
+        k1 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK1" });
+        k2 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK2" });
+        dot = new Mesh(new SphereGeometry(0.14, 12, 9), new MeshStandardMaterial({ color: 0x8a0f0f, roughness: 0.4, emissive: 0x3a0505 })); G.add(dot);
+        jug = new Mesh(new CylinderGeometry(0.07, 0.11, 0.3, 12), new MeshStandardMaterial({ color: 0xb08d57, roughness: 0.5, metalness: 0.3 })); G.add(jug);   // the log
+        stream = new Mesh(new CylinderGeometry(0.015, 0.015, 1, 6), new MeshStandardMaterial({ color: 0xd8b84a, transparent: true, opacity: 0.85 })); G.add(stream);
+        // REAL_BLOOD_OIL_603 (יוני: ״הדם והשמן אמיתיים?״): הדם - כהה ומבריק, טיפה על אצבע הכהן, וכתם שנשאר על תנוך האוזן, בהן היד ובהן הרגל;
+        // השמן - זהוב ושקוף, עומד בכף הכהן, טיפות ההזאה, וכתם מבריק על מקום הדם ועל הראש
+        const bloodM = new MeshStandardMaterial({ color: 0x5e0707, roughness: 0.18, metalness: 0.15, emissive: 0x1a0202 });
+        const oilM = new MeshStandardMaterial({ color: 0xe9c95a, roughness: 0.03, metalness: 0.05, transparent: true, opacity: 0.24, depthWrite: false, emissive: 0x1a1604 });   // (שמן זית: שקוף, דק ומבריק - הדם נראה מתחתיו)
+        // EXACT_SPOTS_603 (יוני, 15.12.2026: ״שיראה כמו שמן ממש ודם, טיפות, לא עבה כזה... בוהן יד, רגל, תנוך אוזן... מדויק״): המקומות נמדדו
+        // על גוף הדמות עצמה (נקודות הרשת שלה, ביחידות הקבוצה mzB: הדמות בקנה 1.4, פניה ל־z+, ימינה ל־x-). לכל מקום: הנקודה, הכיוון החוצה
+        // מן העור, וגודל הטיפה לפי גודל האבר. הכתם - טיפה דקה שוכבת על העור, וטיפה קטנה שנוזלת ממנה מטה (לא באגודל הרגל ובראש)
+        const ZAX = new Vector3(0, 0, 1);
+        const mark = (mat, sp, lift) => {
+          const m = new Group(); m.visible = false;
+          const film = new Mesh(new SphereGeometry(1, 14, 8), mat); film.scale.set(sp.r, sp.r * 1.25, sp.r * 0.13); m.add(film);   // (טיפה דקה, לא כדור)
+          const nv = new Vector3(...sp.n).normalize(); m.quaternion.setFromUnitVectors(ZAX, nv);
+          m.position.set(sp.p[0] + nv.x * lift, sp.p[1] + nv.y * lift, sp.p[2] + nv.z * lift);
+          if (sp.drip) {   // the drop running down from it - in the group's frame "down" is the figure's -y turned in
+            const dn = new Vector3(0, -1, 0).applyQuaternion(m.quaternion.clone().invert());
+            const d = new Mesh(new SphereGeometry(1, 10, 7), mat); d.scale.set(sp.r * 0.38, sp.r * 0.38, sp.r * 0.2);
+            d.position.copy(dn.multiplyScalar(sp.r * 1.7)); m.add(d);
+            const tr = new Mesh(new SphereGeometry(1, 8, 6), mat); tr.scale.set(sp.r * 0.16, sp.r * 0.75, sp.r * 0.12);
+            tr.position.copy(d.position).multiplyScalar(0.62); m.add(tr);
+          }
+          mzB.add(m); return m;
+        };
+        MZ.bl = [0, 1, 2].map((i) => mark(bloodM, SPOTS[i], 0.002)); MZ.ol = [0, 1, 2, 3].map((i) => mark(oilM, Object.assign({}, SPOTS[i], { r: SPOTS[i].r * (i === 3 ? 1 : 1.15) }), 0.004));
+        MZ.palm = new Mesh(new CylinderGeometry(0.075, 0.06, 0.02, 14), oilM); MZ.palm.visible = false; G.add(MZ.palm);
+        dot.material = bloodM; dot.scale.setScalar(0.1); mzB.add(dot);   // (טיפת הדם על אצבע הכהן - קטנה)
+        for (let i = 0; i < 7; i++) { const d = new Mesh(new SphereGeometry(0.035, 8, 6), oilM); d.visible = false; G.add(d); drops.push(d); }
+        stream.material = oilM;
+        for (const o of [G]) o.traverse((q) => { q.userData.noPick = true; });
+      };
+      const FY = 13.5, MZX = 95.2, KX = 93.7, ZZ = 2.6, KZ = 1.6;
+      const place = (t) => {
+        const yeh = SH.metzoraMode === "yehuda";
+        // the chamber: down into the pit of forty se'ahs and up again
+        mzA.visible = false;   // (הטבילה - בכתובית ובמבט על בית הטבילה, והמצורע המגולח שעומד שם; דמות שנייה בבור לא ישבה בו נכון)
+        if (mzA.visible) { const u = Math.max(0, Math.min(1, (t - 1.2) / 3)), dip = Math.sin(u * Math.PI); mzA.position.set(113.5, 4.35 - 1.9 * dip, -47.5); mzA.rotation.y = Math.PI / 2; }
+        const atGate = t >= 6.2; mzB.visible = k1.visible = k2.visible = atGate;
+        mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2;
+        k1.position.set(KX, FY, KZ); k2.position.set(KX - 0.7, FY, KZ - 1.8); k2.rotation.y = Math.PI / 2 + 0.6;
+        // the leaning in (the head, the hand, the foot) and where the priest's finger puts the blood (then the oil)
+        const spot = (k) => SPOTS[k].p;   // EXACT_SPOTS_603
+        let lean = 0, k = -1;
+        if (!yeh) { if (t >= 10 && t < 14) { lean = 0.16; k = 0; } else if (t >= 14 && t < 18) { lean = 0.08; k = 1; } else if (t >= 18 && t < 22) { lean = 0.05; k = 2; } }
+        else if (t >= 10 && t < 22) { lean = 0.12; k = Math.floor((t - 10) / 1.2) % 3; }
+        if (t >= 31.5 && t < 36.5) { lean = 0.1; k = Math.floor((t - 31.5) / 1.6) % 3; } else if (t >= 36.5) { lean = 0.16; k = 3; }   // (נטייה קלה - גוף שלם שנטה יותר נראה כקורה)
+        mzB.rotation.x = -lean;   // (his face is west, -x: the lean is toward it)
+        k1.rotation.y = t >= 26 && t < 31.5 ? -Math.PI / 2 : Math.PI / 2;   // toward the Holy of Holies (west) while sprinkling
+        // the priest's finger at the place (the blood until 22, then the oil); the marks stay where they were given
+        dot.visible = false;   // EXACT_SPOTS_603: טיפה על אצבע הכהן שאינה ביד נראתה כתלויה באוויר - הכתם עצמו מופיע ברגע הנתינה
+        const tb = yeh ? [10.6, 11.8, 13] : [11, 15, 19], to = [32.2, 33.8, 35.4, 37.2];
+        for (let i = 0; i < 3; i++) MZ.bl[i].visible = atGate && t >= tb[i];   // (מקומם קבוע - נקבע בבנייה)
+        for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= to[i];
+        MZ.palm.visible = atGate && t >= 23 && t < 37.5; MZ.palm.position.set(KX + 0.32, FY + 1.22, KZ + 0.25);   // the oil in his palm
+        // the oil: the log tilted over his fellow's palm, the stream
+        jug.visible = atGate && t >= 21 && t < 31.5;
+        const pour = t >= 22 && t < 25.5;
+        jug.position.set(KX - 0.4, FY + 1.55, KZ - 1.1); jug.rotation.set(pour ? 1.9 : 0.3, 0, 0);
+        stream.visible = pour; stream.position.set(KX - 0.3, FY + 1.3, KZ - 0.7); stream.scale.set(1, 0.45, 1);
+        // seven sprinklings toward the Holy of Holies, each its own drop
+        for (let i = 0; i < 7; i++) { const t1 = 26.3 + i * 0.7, u = (t - t1) / 0.6, d = drops[i]; d.visible = u >= 0 && u <= 1; if (d.visible) d.position.set(KX - 0.6 - u * 1.6, FY + 1.5 + Math.sin(u * Math.PI) * 0.5 - u * 1.2, KZ); }
+      };
+      ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) place(t); });
+      const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; };
+      const stop = () => { if (!MZ.run) return; back(); const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); };
+      const start = () => {
+        const Wk = SH.walk; if (!Wk) return false;
+        if (typeof SH.stopDemos === "function") SH.stopDemos("metzoraDemo");
+        build(); G.visible = true; MZ.run = true; place(0);
+
+        if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000); } catch (_) {} }
+        Wk.run(KEYS, CAPS(SH.metzoraMode === "yehuda"), back, [], { soft: true });
+        return true;
+      };
+      (SH.demoStops || (SH.demoStops = [])).push({ id: "metzoraDemo", running: () => MZ.run, stop });
+      SH.metzoraDemo = { start, stop, get on() { return MZ.run; } };
+    }
     // ---------- PILGRIM_B2 (fix-b2, 22.11.2026 - the user's decisions 19 and 29: "מסלול עולה רגל בגובה העין — כברטנורא"): THE PILGRIM'S
     // WALK. Middot 2:2 (89:13): "כל הנכנסין להר הבית נכנסין דרך ימין ומקיפין ויוצאין דרך שמאל, חוץ ממי שאירעו דבר, שהוא מקיף לשמאל";
     // the Bartenura there (643:64): "כגון הנכנסים דרך שערי חלדה שהן מן הימין, מקיפין דרך שער הטדי". The walk engine's eye (3.2 over the
