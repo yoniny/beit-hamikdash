@@ -1593,6 +1593,36 @@
       for (const [, x] of gS) disc(d7, x, 67.5, false);
       disc(d7, 93.5, 0, false);
       ctx2.shared.gates7Dots = { set(on) { d7.visible = !!on; } };
+      // GATE_NUMS_603 (יוני, 14.12.2026: ״אין מספור מעל השערים בשתי השיטות למרות שביקשתי את זה״; ״אני מתכוון ל13 או ל7 שערים יש מגמה
+      // רצה... צריך שיהיה מספר״): מספר על כל עיגול - ממזרח (שער ניקנור), לצפון, למערב ולדרום, כסדר ההקפה; בכל שיטה מאחד עד מספר
+      // שעריה (13 או 7). המספר יושב על העיגול עצמו, ולכן נראה ונעלם עמו, וגדל עמו במבט מרחוק. שני השערים שבמערב לכפתור ופרח (פתח
+      // האולם ופתח ההיכל) - במקום שני השערים שבמערב, באותם המספרים
+      {
+        const numTex = (n, small) => {
+          const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+          const x2 = cv.getContext("2d");
+          x2.fillStyle = small ? "#7a1d10" : "#6b4a00"; x2.beginPath(); x2.arc(64, 64, 60, 0, Math.PI * 2); x2.fill();
+          x2.lineWidth = 8; x2.strokeStyle = "#ffffff"; x2.stroke();
+          x2.fillStyle = "#ffffff"; x2.font = "bold 76px Arial"; x2.textAlign = "center"; x2.textBaseline = "middle"; x2.fillText(String(n), 64, 68);
+          const t = new CanvasTexture(cv); t.anisotropy = 4; return t;
+        };
+        const ang = (d) => { let x = d.position.x, z = d.position.z; if (Math.abs(z) < 1e-6 && x < 30 && x > -30) { z = x > 0 ? -20 : 20; x = -93.5; } return (Math.atan2(-z, x) + Math.PI * 2) % (Math.PI * 2); };
+        const numberAll = (list) => {
+          const kaf = list.filter((d) => Math.abs(d.position.z) < 1e-6 && d.position.x < 30 && d.position.x > -30);
+          const rest = list.filter((d) => !kaf.includes(d)).sort((a, b) => ang(a) - ang(b));
+          const west = rest.filter((d) => d.position.x < -90 && Math.abs(d.position.z) < 30).sort((a, b) => a.position.z - b.position.z);
+          rest.forEach((d, i) => {
+            const sm = d.material === mS, sp = new Sprite(new SpriteMaterial({ map: numTex(i + 1, sm), depthTest: false, transparent: true }));
+            sp.scale.set(3.4, 3.4, 1); sp.position.set(0, 3.6, 0); sp.renderOrder = 20; sp.userData.noPick = true; d.add(sp);
+            if (west.length === 2 && kaf.length === 2 && west.includes(d)) {   // the Kaftor vaFerach's two take the west pair's numbers: the ulam's (z -20 as the first)
+              const k = kaf[west.indexOf(d) === 0 ? 0 : 1], s2 = new Sprite(new SpriteMaterial({ map: numTex(i + 1, true), depthTest: false, transparent: true }));
+              s2.scale.set(3.4, 3.4, 1); s2.position.set(0, 3.6, 0); s2.renderOrder = 20; s2.userData.noPick = true; k.add(s2);
+            }
+          });
+        };
+        const under = (grp) => FARG.filter((d) => { for (let o = d.parent; o; o = o.parent) if (o === grp) return true; return false; });
+        numberAll(under(g13)); numberAll(under(g13r)); numberAll(d7.children.filter((d) => d.isMesh));
+      }
       if (ctx2.animated) ctx2.animated.push(() => {
         const on13 = P13.visible && g13.visible;
         if (on13 !== D13[0].visible) for (const d of D13) d.visible = on13;
