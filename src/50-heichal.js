@@ -565,6 +565,23 @@
       beamMat.vertexColors = true;
       hei_boxMesh(yrG, beams.main, beamMat, "yatzia-beams", false);           // beams never touch (the 0.06 joints): no shared-face test
       hei_boxMesh(yrE, beams.east, beamMat, "yatzia-beams-east", false);
+      // STAIRS_WALK_503 (יוני, 14.12.2026: ״תבדוק הליכה גם בבית ראשון״): הקורות שוכבות ברווחים של 0.06 ביניהן, וההולך שדרך בקומה התיכונה
+      // או בשלישית נפל לפעמים בין שתי קורות אל הקומה שמתחת. מתחת לפני הקורות - רצפת הליכה שאינה נראית, באותו תחום (בלי פתח הלולים)
+      {
+        const inv = new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false });
+        const wf = (P, x0, x1, z0, z1, y) => { if (x1 - x0 < 0.05 || z1 - z0 < 0.05) return; const m = new Mesh(new BoxGeometry(x1 - x0, 0.05, z1 - z0), inv); m.position.set((x0 + x1) / 2, y - 0.045, (z0 + z1) / 2); m.userData.noPick = true; m.userData.walkFloor = true; m.name = "yatziaWalkFloor"; P.add(m); };
+        for (let k = 1; k <= 2; k++) {
+          const y = ST[k - 1] + BT, zi = zOut(k), zo = TA_IN;
+          for (const s of [-1, 1]) {
+            const Z = (a, b) => (s > 0 ? [a, b] : [-b, -a]);
+            if (s > 0) {
+              wf(yrG, wx[k], WELL.x0, ...Z(zi, zo), y); wf(yrG, WELL.x0, WELL.x1, ...Z(zi, WELL.z0), y); wf(yrG, WELL.x1, X0, ...Z(zi, zo), y);
+            } else wf(yrG, wx[k], X0, ...Z(zi, zo), y);
+            wf(yrE, X0, KE, ...Z(zi, zo), y);
+          }
+          wf(yrG, XW_IN, wx[k], -TA_IN, TA_IN, y);   // the west run
+        }
+      }
     }
     // ---- the partitions, each with a doorway 2 x 4 in its middle (model choice): five boxes face to face (beside the door below and above
     //      its head, the head), merged into one mesh per segment; their ends stay (seen when the chamber walls or the house wall are off) ----
@@ -605,6 +622,10 @@
       const N = 24, rise = (SY[2] - F) / N, mats = [];                      // 0.5 per step
       for (let i = 0; i < N; i++) mats.push(hei_m4(LUL_X, F + (i + 1) * rise - 0.11, LUL_Z, 0, -i * Math.PI / 6, 0));
       hei_inst(yrG, stepG, M.stoneSmooth, mats);
+      // STAIRS_WALK_503 (יוני, 14.12.2026: ״תבדוק הליכה גם בבית ראשון כולל מדרגות וכבשים״): היציאה מן הלולים אל התיכונה (18) ואל השלישית (24) -
+      // משטח קטן בין קצה המעלה שבגובה הקומה ובין שפת הפתח שבתקרה (x ‎-32.4..-31.6); עד 5.0.2 ההולך בלולים נפל שם בחזרה לקומה התחתונה.
+      // מידותיו - בחירת מודל
+      for (const yTop of [SY[1], SY[2]]) H.box(yrG, WELL.x1 + 0.4 - (LUL_X + 1.6), 0.3, 1.9, M.stoneSmooth, (WELL.x1 + 0.4 + LUL_X + 1.6) / 2, yTop - 0.3, LUL_Z - 1.45);   // (עד 0.4 מעבר לשפת הפתח - על הקורות)
     }
     // hatches (the opening "to the chamber above", Rashi on 6:8): dark 2 x 2 plates on the beams at y 18 and 24, 3 west of each chamber's
     // centre (model choice: clear of the doorways and of the section's cut); the לולים chamber has the stairwell instead
