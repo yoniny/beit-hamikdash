@@ -1773,8 +1773,20 @@
         const g = new Group(); g.add(mesh(new LatheGeometry(P, 18).rotateX(HP), m2, 0, 0, -0.05)); return g; };
       prop("tru1", trumpet(), { p: [0, 0, 0], r: [-1.1, 0, 0] }, false);
       prop("tru2", trumpet(), { p: [0, 0, 0], r: [-1.1, 0, 0] }, false);
-      prop("cymL", mesh(new CylinderGeometry(0.28, 0.28, 0.03, 16).rotateZ(HP), MAT.bronze), { p: [0, -0.05, 0.05], r: [0, 0, 0] }, false);
-      prop("cymR", mesh(new CylinderGeometry(0.28, 0.28, 0.03, 16).rotateZ(HP), MAT.bronze), { p: [0, -0.05, 0.05], r: [0, 0, 0] }, false);
+      // CYMBAL_603 (יוני, 14.12.2026: ״זה צלצל?״): עד 6.0.2 שני דיסקים שטוחים. עכשיו שתי צלחות נחושת כצלצלים: באמצע כל צלחת כיפה בולטת,
+      // סביבה שוליים רחבים ושטוחים מעט שקמורים, ומאחורי הכיפה רצועת עור לאחיזה; פני הצלחות זו מול זו. הצורה והמידות - בחירת מודל
+      const cym = (sd) => {
+        const g = new Group(), R = 0.28, T = 0.008;
+        const prof = [[0.001, 0.07], [0.04, 0.068], [0.075, 0.05], [0.085, 0.02], [0.12, 0.012], [R * 0.8, 0.004], [R, 0], [R, -T], [R * 0.8, 0.004 - T], [0.12, 0.012 - T], [0.085, 0.02 - T], [0.075, 0.05 - T], [0.04, 0.068 - T], [0.001, 0.07 - T]];
+        const m2 = MAT.bronze.clone(); m2.side = DoubleSide;
+        const plate = new Mesh(new LatheGeometry(prof.map(([r, y]) => new Vector2(r, y)), 32).rotateZ(sd * HP), m2);
+        plate.castShadow = true; g.add(plate);
+        const strap = new Mesh(new TorusGeometry(0.035, 0.008, 6, 12, Math.PI).rotateY(HP).rotateZ(sd * HP), new MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.9 }));
+        strap.position.set(-sd * 0.07, 0, 0); g.add(strap);
+        return g;
+      };
+      prop("cymL", cym(1), { p: [0, -0.05, 0.05], r: [0, 0, 0] }, false);
+      prop("cymR", cym(-1), { p: [0, -0.05, 0.05], r: [0, 0, 0] }, false);
       prop("flags", SH.makeSudar(), null, false);   // SUDAR_A2: the flag (SH.makeSudar, below); until now a pole with a white cloth
       for (let i = 1; i <= 9; i++) {   // LEVITES_211: nine lyres (six until 2.0.1)
         const g = new Group();
