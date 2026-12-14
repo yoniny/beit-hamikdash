@@ -3830,6 +3830,33 @@
         plant(KEYS[(i * 7 + j * 5 + 1) % 12], xe, z, ti++, false);
       }
       const barkM = gm("bark", 0x6B4F33, { roughness: 1 });
+      // CITY_TREES_503 (יוני, 14.12.2026: ״גם את העצים שבעיר דוד תעשה אמתיים״): אותם העצים גם בגן המלך שבעיר דוד (59-parallels.js, שנבנה
+      // לפני הארמון: רושם את מקומות עציו ב־ctx.shared.cityTrees, והם נבנים כאן, באותה הדרך, בקבוצה שלו)
+      const kinds = (par, its, tag) => { for (const k of KEYS) {
+        if (!its[k]) continue;
+        const G = spGeo(k), o = SP[k];
+        const leafM = o.palm ? gm("palmLeaf", 0x4F8034, { side: DoubleSide, emissive: 0x20361A, emissiveIntensity: 0.6 }) : gm("leaf_" + k, o.leaf[2], { side: DoubleSide, roughness: 0.8 });
+        if (o.palm) {
+          pal_instanced(par, G.trunk, gm("palmBark", 0x8C6A42, { roughness: 0.95 }), its[k]).name = tag + "Trunk_" + k;
+          const top = its[k].map((it) => ({ x: it.x + G.palm[0] * it.s * Math.cos(it.ry), y: it.y + G.palm[1] * it.s, z: it.z - G.palm[0] * it.s * Math.sin(it.ry), s: it.s, ry: it.ry }));
+          pal_instanced(par, G.crown, leafM, top).name = tag + "Crown_" + k;
+          pal_instanced(par, G.fruit, gm("dates", 0xB8651C), top).name = tag + "Fruit_" + k;
+          continue;
+        }
+        pal_instanced(par, G.trunk, barkM, its[k]).name = tag + "Trunk_" + k;
+        pal_instanced(par, G.crown, leafM, its[k]).name = tag + "Crown_" + k;
+        if (G.fruit) pal_instanced(par, G.fruit, gm("fruit_" + k, o.fruit[0], { roughness: 0.55 }), its[k]).name = tag + "Fruit_" + k;
+      } };
+      // (עיר דוד נבנית לפעמים רק כשמציגים אותה - אחרי הארמון: אז היא קוראת לפונקציה הזו בעצמה, ctx.shared.cityTreesPlant)
+      const plantCity = (CT) => {
+        if (CT && CT.parent && Array.isArray(CT.spots) && CT.spots.length) {
+          const its = {}, CK = ["zayit", "teena", "rimon", "tamar", "tapuach", "egoz", "shaked"];   // (מיני העצים שבגן העיר - בחירת מודל)
+          CT.spots.forEach((s, i) => { const k = CK[i % CK.length]; (its[k] = its[k] || []).push({ x: s[0], y: s[1], z: s[2], s: (SP[k].palm ? 0.8 : 1.0) * (0.9 + 0.2 * rnd(i * 3.1 + 7)), ry: rnd(i + 300) * 6.283 }); });
+          kinds(CT.parent, its, "cityGarden");
+          if (CT.old) CT.old.forEach((m) => { m.visible = false; if (m.parent) m.parent.remove(m); });
+        } };
+      ctx.shared.cityTreesPlant = plantCity;
+      plantCity(ctx.shared.cityTrees);
       for (const k of KEYS) {
         if (!items[k]) continue;
         const G = spGeo(k), o = SP[k];

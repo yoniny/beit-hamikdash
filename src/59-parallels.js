@@ -2390,7 +2390,13 @@
           for (const [sx, sz, lx, lz] of [[0, -1, G2.w, wt], [0, 1, G2.w, wt], [-1, 0, wt, G2.d - 4], [1, 0, wt, G2.d]]) H2.box(gardenG, lx, wh + 2, lz, M2.stoneLight || M2.stone, cx4 + sx * (hx4 - wt / 2), gy2(cx4 + sx * hx4, cz4 + sz * hz4) - 2, cz4 + sz * (hz4 - wt / 2) + (sx === -1 ? 2 : 0)).name = "irDavidGardenWall";   // (WALK_CITY_483: a fence for the walker - the garden is entered at its opening)
           const trunkM = new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 }), leafM2 = [0x4f7f3a, 0x3f6f30, 0x5a8a40].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.85 }));
           let q2 = 1610; const r2 = () => (q2 = (q2 * 1664525 + 1013904223) >>> 0) / 4294967296;
+          const n0T = gardenG.children.length;   // CITY_TREES_503: (למטה)
           for (let i = 0; i < 7; i++) { const x = cx4 + (r2() - 0.5) * (G2.w - 5), z = cz4 + (r2() - 0.5) * (G2.d - 4.5), y = gy2(x, z); const tr = new Mesh(new CylinderGeometry(0.2, 0.28, 3, 6).translate(0, 1.5, 0), trunkM); tr.position.set(x, y, z); gardenG.add(tr); const cn = new Mesh(new SphereGeometry(1.6, 10, 8), leafM2[i % 3]); cn.position.set(x, y + 3.8, z); cn.scale.set(1, 0.85, 1); cn.castShadow = true; gardenG.add(cn); }
+          // CITY_TREES_503 (יוני: ״גם את העצים שבעיר דוד תעשה אמתיים״): מקומות העצים האלה נרשמים, והארמון (60-palace.js, REAL_TREES_503) בונה
+          // בהם עצים אמתיים - גזע, ענפים, עלים ופרי - ומסיר את אלה (גזע וכדור)
+          { const olds = gardenG.children.slice(n0T); ctx.shared.cityTrees = { parent: gardenG, old: olds,
+              spots: olds.filter((m) => m.geometry && m.geometry.type === "CylinderGeometry").map((m) => [m.position.x, m.position.y, m.position.z]) };
+            if (typeof ctx.shared.cityTreesPlant === "function") ctx.shared.cityTreesPlant(ctx.shared.cityTrees); }
           for (let i = 0; i < 12; i++) { const x = cx4 + (r2() - 0.5) * (G2.w - 3), z = cz4 + (r2() - 0.5) * (G2.d - 3), y = gy2(x, z); const b2 = new Mesh(new SphereGeometry(0.8, 8, 6), leafM2[(i + 1) % 3]); b2.position.set(x, y + 0.5, z); b2.scale.set(1.2, 0.7, 1.1); b2.userData.walkNot = true; gardenG.add(b2); } }   // (WALK_CITY_483: the low bushes are not the walker's - an amah of leaves is neither a wall nor a step; the trees are)
         // David's tombs (decisions 162, 167 b; the coordinator's notes): an opening hewn in the rock - a mass of natural rock against the wall's
         // outer side (an uneven face, the rock's colour, no built wall and no roof), a dark rectangular opening cut in its face, the rolling
