@@ -464,10 +464,25 @@
   // west to the house through the gate; east of the gate's steps (x 98.5..101.5) and of the king's "עמוד" (MNT_AMUD, x 106, z 8 - which
   // Rashi, II Chr 23:13, likens to this platform: "עומד על עמודו. כדאמר ויעמד המלך על העמוד, כי עשה שלמה כיור נחשת וגו׳").
   //@@include omanin
-  const ARK_KIYOR = { x: 115, z: 0 };   // model choice: its place in that court (x 110..120)
-  const ark_kiyorY = (LV) => (LV.HAR || 0) + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3);
+  const ARK_KIYOR = { x: 115, z: 0, mode: "outer", objs: [] };   // model choice: its place in that court (x 110..120)
+  // KIYOR_SWITCH_603 (יוני, 14.12.2026: ״מתג ברלבג״): שני הפירושים שברלב״ג (מלכים א ח, כב; 3645:350): ״אחשוב שהיה עומד בעזרה גדולה שהיא
+  // עזרת ישראל... או בא בחצר הכהנים לפני מזבח החיצון והבאור הראשון הוא יותר נכון״ - "outer" (ברירת המחדל, כמו עד עכשיו) בחצר החיצונה מול
+  // השער; "inner" בחצר הפנימית, ממזרח למזבח הנחושת ופניו אליו (x ‎79 - בחירת מודל). ctx.shared.kiyorPlace.set(m); objs - הבמה והמלך בכל
+  // מקום שהם מוצגים, [obj, dy], ומוזזים עמו
+  const ark_kiyorY = (LV) => ARK_KIYOR.mode === "inner" ? LV.AZ : (LV.HAR || 0) + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3);
+  const ark_kiyorAt = (o, LV, dy) => { o.position.set(ARK_KIYOR.x, ark_kiyorY(LV) + dy, ARK_KIYOR.z); ARK_KIYOR.objs.push([o, dy, LV]); };
   async function buildArk(ctx) {
     const M2 = ctx.M, LV = ctx.LV;
+    ctx.shared.kiyorPlace = { get mode() { return ARK_KIYOR.mode; },   // KIYOR_SWITCH_603
+      set(m) { ARK_KIYOR.mode = m === "inner" ? "inner" : "outer"; ARK_KIYOR.x = ARK_KIYOR.mode === "inner" ? 79 : 115;
+        for (const [o, dy, L] of ARK_KIYOR.objs) o.position.set(ARK_KIYOR.x, ark_kiyorY(L) + dy, ARK_KIYOR.z);
+        if (ctx.requestRender) ctx.requestRender(); return ARK_KIYOR.mode; },
+      // לכרטיס ולמתג: הבמה והמלך הכורע עליה, בלי ההדגמה (נבנים בפעם הראשונה, ונכבים אחרי חצי דקה)
+      show(on) {
+        if (on && !this.g) { const G = this.g = new Group(); G.name = "kiyorShow"; ctx.root.add(G); const pl = ark_platform(M2); ark_kiyorAt(pl, LV, 0); G.add(pl); const k = ark_kingFig(M2); ark_kiyorAt(k.g, LV, 3); k.g.rotation.y = -Math.PI / 2; G.add(k.g); }
+        if (this.g) { this.g.visible = !!on; clearTimeout(this.t); if (on) this.t = setTimeout(() => { this.g.visible = false; if (ctx.requestRender) ctx.requestRender(); }, 30000); }
+        if (ctx.requestRender) ctx.requestRender();
+      } };
     // SCALE_FIG_A2 (fix-a2, 22.11.2026; the user's decision 23, both houses): A FIGURE FOR SCALE - one priest, 170 cm tall in an amah of
     // 48 cm = 3.54 amot to the top of his head (the user's numbers - a model choice), in his garments, with the head's tefillin (a
     // weekday, by day). He stands on the floor a little to the right of what one looks at (a fifth of the view's distance, 1.5 to 12
@@ -568,10 +583,10 @@
     const buildPreview = () => {
       pvBuilt = true;
       const plat = ark_platform(M2);
-      plat.position.set(ARK_KIYOR.x, ark_kiyorY(LV), ARK_KIYOR.z);
+      ark_kiyorAt(plat, LV, 0);
       pv.add(plat);
       const king = ark_kingFig(M2);
-      king.g.position.set(ARK_KIYOR.x, ark_kiyorY(LV) + 3, ARK_KIYOR.z);
+      ark_kiyorAt(king.g, LV, 3);
       king.g.rotation.y = -Math.PI / 2;
       pv.add(king.g);
       const A = ctx.shared.arkParts, X = 34, Y = LV.AZ;
@@ -676,10 +691,10 @@
       const ext = [-1, 1].map((s) => { const m = new Mesh(sg, A.staffMat); m.position.set(0, A.y0 + A.h / 2, s * A.staffZ); m.visible = false; m.castShadow = true; (slope || g).add(m); return m; });
       // the king on his platform, in the outer court before the inner court's east gate (KIYOR_RALBAG_208), his face to the house
       const plat = ark_platform(M2);
-      plat.position.set(ARK_KIYOR.x, ark_kiyorY(LV), ARK_KIYOR.z);
+      ark_kiyorAt(plat, LV, 0);
       g.add(plat);
       const king = ark_kingFig(M2);
-      king.g.position.set(ARK_KIYOR.x, ark_kiyorY(LV) + 3, ARK_KIYOR.z);
+      ark_kiyorAt(king.g, LV, 3);
       king.g.rotation.y = -Math.PI / 2;
       g.add(king.g);
       // the cloud of the heichal: puffs as the devir's (70-ui.js), born as the front passes them, from the devir's doorway out
