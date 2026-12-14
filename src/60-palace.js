@@ -3825,7 +3825,7 @@
       const items = {};
       const plant = (k, x, z, i, named) => {
         (items[k] = items[k] || []).push({ x, y: Y + 0.3, z, s: (SP[k].palm || SP[k].arbor ? 1 : 1.35) * (0.9 + 0.2 * rnd(i * 7.3 + 1)), ry: rnd(i + 900) * 6.283 });
-        if (named) ctx.labels.push({ text: SP[k].name, x, y: Y + 0.3 + (SP[k].palm ? 6.4 : SP[k].arbor ? 4.0 : (spGeo(k).topY || 4) * 1.35 + 0.9), z, size: 2, far: 70, layer: "palace" });
+        if (named) ctx.labels.push({ text: SP[k].name, x, y: Y + 0.3 + (SP[k].palm ? 6.4 : SP[k].arbor ? 4.0 : (spGeo(k).topY || 4) * 1.35 + 0.9), z, size: 2, far: 160, onTop: true, layer: "palace" });   // GARDEN_VIEW_603 (יוני, 14.12.2026: ״לזה אין תוויות״): נראות גם מן המבט הרחב, ולא נבלעות בצמרות
       };
       const KEYS = Object.keys(SP);
       // the west bed's four columns nearest the way (x 59.6..87.5, three rows each): one of each kind, named - the low ones in the front
@@ -4018,7 +4018,7 @@
     ctx.shared.flyPoints.kingsHouse = { pos: [91.5, Y + 6, 392.5], target: [69, Y + 3, 384.5] };
     // 1.0.1-L (FIXES L.22, L.33): the garden in the king's court, from high over the lane before its south gate, along the way between the
     // beds toward his door (for the UI's place of the garden; the 1.0.1-K camera looked over the roof of בית בת פרעה, which left the court)
-    ctx.shared.flyPoints.garden = { pos: [108, Y + 27, 429.5], target: [70, Y - 2, 411.5] };   // GARDEN_FRUIT_503: before the west bed, where every kind stands named
+    ctx.shared.flyPoints.garden = { pos: [103, Y + 62, 452], target: [103, Y - 2, 413] };   // GARDEN_VIEW_603 (יוני: ״המבט... מציג רק את החלק השמאלי״): כל הגן, שתי הערוגות, מלמעלה ומדרום (עד 6.0.3 הערוגה המערבית בלבד)   // GARDEN_FRUIT_503: before the west bed, where every kind stands named
     // 1.0.1-L (FIXES L.33): החצר האחרת from the east, high: the king's court with its own wall and gates, the garden and בית המלך, the lane
     // and the great court's north wall with its gate, the forest house's north end beyond them
     ctx.shared.flyPoints.otherCourt = { pos: [205, 85, 420], target: [100, Y + 2, 410] };
