@@ -328,7 +328,9 @@
       // עשרה מעלות היו שם", Tiferet Yisrael, Yachin Middot 2:23 (819:191) "שהמעלות הללו, לא לבד בין השערים שלמטה ושלמעלה היו, רק היו מקיפים
       // כל הר הבית", and his Tzurat Beit HaMikdash, siman 8 (6029:25) "דכל הששה אמות גובה שסביב בכל הד' רוחות לחומה הפנימית, היה עשוי כולו
       // מדריגות מדריגות"): STEPS again, as until 4.2.0 (4.2.0 made them a ramp, an amah in an amah)
-      if (!o.noSteps) stairsR(parent, { width: dp, totalRise: top, steps: n, dir: dx > 0 ? "W" : "E", x: gx + dx * (wL / 2 + n * 0.5), y: 0, z: zc, tread: 0.5 });   // (DALK_TYT_440: noSteps - a landing only)
+      if (!o.noSteps) stairsR(parent, { width: dp, totalRise: top, steps: n, dir: dx > 0 ? "W" : "E", x: gx + dx * (wL / 2 + n * 0.5), y: 0, z: zc, tread: 0.5 }).userData.warpAt = [gx + dx * wL / 2, zc];   // (DALK_TYT_440: noSteps - a landing only)
+      // STAIRS_WALK_503 (warpAt): the flight is moved as the landing at its head - until 5.0.2 the north-west gate's (x -78) went 2.5 west of its
+      // landing (WARP_487: its far end is past the court's west wall), and the walker coming down from the gate fell into the gap
       return keep;
     };
     // RAMPS_N4 (the user, 24.11.2026: "הכבש לבהמות מיושר ומחובר למדרגות של השער - חלק מדרגות וחלק כבש באותו גרם, עד נחיתת השער"): at the gate of the
@@ -875,6 +877,9 @@
     const eznJW = new Group(), eznCW = new Group(), eznRJ = new Group(), eznRC = new Group(), eznTopDef = new Group();
     eznJ.add(eznJW); eznJ.add(eznRJ); eznC.add(eznCW); eznC.add(eznRC); g.add(eznTopDef);
     eznRJ.visible = eznRC.visible = false;
+    // STAIRS_WALK_503 (יוני, 14.12.2026: ״תעשה מצב הליכה לכל המדרגות״): הפתח השני של לשכת השמנים, אל החיל (OIL_DOORS_B2, למטה), היה מצויר על שני
+    // פני הכותל בלבד - והמעלות מן החיל עלו אל כותל אטום. עכשיו הוא פתוח באמת (4.5 על 9, כפתח שבצפונה); כשהלשכה מבפנים אינה מוצגת - אבן ממלאת אותו
+    const OIL_SOUTH_DOOR = { center: 123.25 - 160.75, width: 4.5, height: 9 };   // (x 123.25 - OILX, למטה)
     for (const s of [-1, 1]) {
       H2.wall(eznJW, {   // Josephus: with a gate in the middle of each long wall
         axis: "x",
@@ -885,9 +890,9 @@
         cx: 160.75,
         cz: 67.5 * s,
         y: 6,
-        openings: [{ center: 0.25, width: 10, height: 20 }]   // 1.1.0: rectangular + stone lintel (Middot 2:3)
+        openings: [{ center: 0.25, width: 10, height: 20 }].concat(s > 0 ? [OIL_SOUTH_DOOR] : [])   // 1.1.0: rectangular + stone lintel (Middot 2:3)
       });
-      H2.wall(eznCW, { axis: "x", length: 139.5, height: 34, thickness: 5, mat: M2.stone, cx: 160.75, cz: 67.5 * s, y: 6, openings: [] });   // Chazal: closed
+      H2.wall(eznCW, { axis: "x", length: 139.5, height: 34, thickness: 5, mat: M2.stone, cx: 160.75, cz: 67.5 * s, y: 6, openings: s > 0 ? [OIL_SOUTH_DOOR] : [] });   // Chazal: closed
       H2.wall(eznRJ, { axis: "x", length: 60, height: 34, thickness: 5, mat: M2.stone, cx: 161, cz: 67.5 * s, y: 6, openings: [{ center: 0, width: 10, height: 20 }] });
       H2.wall(eznRC, { axis: "x", length: 60, height: 34, thickness: 5, mat: M2.stone, cx: 161, cz: 67.5 * s, y: 6, openings: [] });
     }
@@ -950,9 +955,12 @@
         // drawn on its two faces - and the twelve steps outside it, down to the chel
         H2.wall(eznChIn, { axis: "x", length: 40, height: 12, thickness: 2.5, mat: M2.stoneLight, cx, cz: zPlain, y: 6, openings: [{ center: OILX - cx, width: 4.5, height: 9 }] });
         H2.box(eznChIn, 6.2, 0.9, 3.2, M2.stoneSmooth, OILX, 15, zPlain);
-        const dk = new MeshBasicMaterial({ color: 0x15100b });
-        for (const [zf, ry] of [[64.98, Math.PI], [70.02, 0]]) {
-          const d = new Mesh(new PlaneGeometry(4.5, 9), dk); d.position.set(OILX, 10.5, zf); d.rotation.y = ry; d.userData.noPick = true; eznChIn.add(d);
+        { // STAIRS_WALK_503: the door is open through the wall now (OIL_SOUTH_DOOR, above) - its painted faces are gone; a stone fills it
+          // while the chamber's inside is not shown (the user's chambers' readings and layers)
+          const plugs = [eznJW, eznCW].map((W) => H2.box(W, 4.5, 9, 5, M2.stone, OILX, 6, 67.5));
+          const shown = () => { for (let p = eznChIn; p; p = p.parent) if (!p.visible) return false; return true; };
+          const sync = () => { const v = !shown(); for (const m of plugs) if (m.visible !== v) m.visible = v; };
+          sync(); if (ctx2.animated) ctx2.animated.push(sync);
         }
         for (const zf of [64.9, 70.1]) for (const sd of [-1, 1]) H2.box(eznChIn, 0.5, 9.4, 0.25, M2.stoneSmooth, OILX + sd * 2.5, 6, zf);
         for (const zf of [64.9, 70.1]) H2.box(eznChIn, 5.5, 0.6, 0.25, M2.stoneSmooth, OILX, 15, zf);
@@ -2114,7 +2122,9 @@
       }
       const wat = H2.box(g, IW, 3, IW, water, tx, ry + 0.2, tz);
       for (let i = 0; i < 6; i++) H2.box(g, 0.4, TH - 0.2 - i * 0.5, 1.2, M2.stoneSmooth, tx - IW / 2 + 0.2 + i * 0.4, ry + 0.2, tz);   // the steps down into the water - SOUTH_SMALL_430: from the west rim, where the steps outside come up (until now from the east rim, away from them)
-      H2.stairs(g, { width: 1.4, totalRise: TH, steps: 5, dir: "E", x: tx - OW / 2 - 2.75, y: ry, z: tz, tread: 0.55 });   // up to the rim, from the west
+      if (WORK_INTO && WORK_INTO.name === "chambersTos")   // STAIRS_WALK_503: בשיטת התוספות בית הטבילה מוקף כתלים, וכותלו המערבי (x 77) עמד באמצע המעלות -
+        H2.stairs(g, { width: 1.3, totalRise: TH, steps: 5, dir: "S", x: tx - OW / 2 - 0.65, y: ry, z: tz - OW / 2, tread: 0.55 });   // ...ולכן הן כאן לאורך כותל המקוה המערבי, מצפון לדרום, ועולים מראשן אל שפתו
+      else H2.stairs(g, { width: 1.4, totalRise: TH, steps: 5, dir: "E", x: tx - OW / 2 - 2.75, y: ry, z: tz, tread: 0.55 });   // up to the rim, from the west
       {
         const sheetMat = new MeshStandardMaterial({ color: 0xf6f1e4, roughness: 1, transparent: true, opacity: 0.55, side: DoubleSide, depthWrite: false });
         const zS = tz - OW / 2 - 0.7;

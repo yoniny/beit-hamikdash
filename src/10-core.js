@@ -607,6 +607,7 @@
     const rotY = { W: Math.PI, E: 0, N: Math.PI / 2, S: -Math.PI / 2 }[dir];
     g.rotation.y = rotY;
     g.position.set(x, y, z);
+    g.userData.stairs = { run: steps * tread, rise: totalRise, width };   // (לבדיקת מצב ההליכה בכל המדרגות, 14.12.2026)
     parent.add(g);
     return g;
   }
@@ -649,6 +650,7 @@
     }
     g.rotation.y = { E: 0, W: Math.PI, N: Math.PI / 2, S: -Math.PI / 2 }[dir];
     g.position.set(x, y, z);
+    g.userData.ramp = { run, rise, width };   // (לבדיקת מצב ההליכה בכל הכבשים, 14.12.2026)
     parent.add(g);
     return { g, run, body, rail: rm };
   }

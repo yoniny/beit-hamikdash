@@ -64,7 +64,9 @@
       tw.setFromMatrixPosition(o.matrixWorld);
       const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
       let ax = cx, az = cz;
-      if (!inRoom(cx, cz)) {   // the side nearer the wall that carries it (both sides opposite ways: its middle)
+      const wa = o.userData && o.userData.warpAt;   // STAIRS_WALK_503: a flight goes with the landing it comes up to (its top end, as built)
+      if (wa) { ax = wa[0]; az = wa[1]; }
+      else if (!inRoom(cx, cz)) {   // the side nearer the wall that carries it (both sides opposite ways: its middle)
         const a0 = WARP.d(b.min.x, cz, d2)[0], a1 = WARP.d(b.max.x, cz, d2)[0];
         ax = a0 * a1 < 0 ? cx : Math.abs(a1) > Math.abs(a0) ? b.max.x : Math.abs(a0) > Math.abs(a1) ? b.min.x : cx;
         const c0 = WARP.d(cx, b.min.z, d2)[1], c1 = WARP.d(cx, b.max.z, d2)[1];

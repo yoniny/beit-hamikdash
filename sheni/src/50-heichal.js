@@ -1559,8 +1559,9 @@
       //            בראש אותה המדרגה עשה מדרגה אחרת ממערב למזרח״ - the user's reading (229): the first in the mesibah, up to the cells' roof; the
       //            second on the west roofs, north to south; the third on the south roofs, west to east, to the aliyah's door. How much each
       //            rises he does not say: the two over the roof share what is left to the door (67) equally - a model choice; steps of half an amah
-      const MES = { mode: "ramp", by: { ramp: [], spiral: [], yehosef: [] }, notSpiral: [], onChange: [] };
+      const MES = { mode: "ramp", by: { ramp: [], spiral: [], yehosef: [] }, notSpiral: [], lidW: [], onChange: [] };
       const MES_YM = (RF) => (RF + 67) / 2;   // R. Yehosef's west flight's top
+      const MES_XO = (RF) => Math.ceil(-4.5 - 72 * (RF - 0.25 - 4.2 - 22) / (RF - 22));   // STAIRS_WALK_503: the opening over the mesibah's top, from x -76.5 to here
       ctx2.shared.__MES = MES;
       MES.apply = () => {
         // (the scan of 10.12.2026, 4: in the Rambam's cells the mesibah is his lowest cell - the flights to the door and the roof's opening
@@ -1569,6 +1570,7 @@
         const on = new Set(MES.by[eff] || []);
         for (const k in MES.by) for (const gq of MES.by[k]) gq.visible = on.has(gq);
         for (const m of MES.notSpiral) m.visible = eff !== "spiral";
+        for (const m of MES.lidW) m.visible = eff === "spiral" || !!(CRm && CRm.mode === "rambam");   // STAIRS_WALK_503: הפתח בקרן הצפונית המערבית
         for (const f of MES.onChange) { try { f(MES.mode); } catch (_) {} }
         if (ctx2.requestRender) ctx2.requestRender();
       };
@@ -1594,10 +1596,22 @@
         const SM = [];
         for (let i = 0; i < ns; i++) { const th = i * Math.PI / 6; SM.push(m4(cx + 0.97 * Math.cos(th), 22 + i * 0.5 + 0.25, cz + 0.97 * Math.sin(th), 0, -th, 0)); }
         instMesh(gS, stepG, M2.stoneSmooth || M2.marble, SM, true);
+        // STAIRS_WALK_503: בראש הלול - משטח ברבע הדרומי־מזרחי של הפתח, בגובה הגג, שממנו יוצאים לגג (עד 5.0.2 ההולך בו לא יכול היה לצאת למעלה)
+        H2.box(gS, 1.7, 0.3, 1.8, M2.stoneSmooth || M2.marble, -5.35, RF - 0.25, -27.9);
+        // STAIRS_WALK_503 (יוני, 14.12.2026: ״תעשה מצב הליכה לכל המדרגות״): המסיבה יוצאת אל גג התאים בקרן הצפונית המערבית (מידות ד, ה:
+        // ״מקרן מזרחית צפונית לקרן צפונית מערבית שבה היו עולים לגגות התאים״) - בגג פתח מעליה (x -76.5..MES_XO), ומעקה בשני צדדיו שעל הגג;
+        // עד 5.0.2 הגג היה שלם מעליה, וההולך בה ״קפץ״ אל הגג. מידות הפתח והמעקה - בחירת מודל
+        const XO = MES_XO(RF);   // the opening's east edge: where the slope is low enough under the roof for the walker (his eye 3.3)
+        for (const gq of [gR, gY]) {
+          for (const [w, d, x, z] of [[XO + 73.5, 0.3, (XO - 73.5) / 2, -26.85], [0.3, 3, XO + 0.15, -28.5]]) { const m = H2.box(gq, w, 1.1, d, M2.stoneSmooth || M2.marble, x, RF - 0.1, z); m.userData.walkBarrier = true; }
+        }
       }   // ROOF_502: to the roof   // HEI_WINDOWS_488: 60 steps to 52 (84 to 64)   // 1.9.1: not in the Rambam's reading   // 1.9.0: z 27..30 (was 26..29)
       const pathMat = M2.marble.clone(); pathMat.color.multiplyScalar(0.92);
       for (const RF of ROOFS) {   // ROOF_502
-        H2.box(roofG[RF], 69, 0.3, 14, pathMat, -42, RF - 0.25, -23);                          // the north walk's floor (the cells' roof, z 16..30; 1.9.0: was 16..29)
+        H2.box(roofG[RF], 69, 0.3, 11, pathMat, -42, RF - 0.25, -21.5);                        // the north walk's floor (the cells' roof, z 16..30; 1.9.0: was 16..29)
+        { const XO = MES_XO(RF);
+          H2.box(roofG[RF], -7.5 - XO, 0.3, 3, pathMat, (XO - 7.5) / 2, RF - 0.25, -28.5);         // STAIRS_WALK_503: מעל המסיבה - עד הפתח שבקרן המערבית
+          MES.lidW.push(H2.box(roofG[RF], XO + 76.5, 0.3, 3, pathMat, (XO - 76.5) / 2, RF - 0.25, -28.5)); }     // ...והפתח סגור כשאין שם מסיבה עולה (הלול, הרמב״ם)
         H2.box(roofG[RF], 3, 0.3, 11, pathMat, -6, RF - 0.25, -21.5);                          // MESIBAH_READ_502: its east end, round the spiral's opening (x -7.5..-4.5, z -30..-27)
         MES.notSpiral.push(H2.box(roofG[RF], 3, 0.3, 3, pathMat, -6, RF - 0.25, -28.5));       // the opening's lid in the other readings
         cut.push(H2.box(roofG[RF], 72, 0.3, 14, pathMat, -40.5, RF - 0.25, 23));
@@ -2014,7 +2028,7 @@
       for (const k in ADS) {
         const A = ADS[k], dg = new Group(), sg = new Group(), plug = new Group();
         g.add(dg); cellsG.add(sg); cellsG.add(plug);
-        cut.push(H2.box(dg, 3, 8, 0.3, dk, A.x, 67, 12.2));   // (with the south wall in the cutaway - until now it stayed in the air there)
+        { const pl = H2.box(dg, 3, 8, 0.3, dk, A.x, 67, 12.2); pl.userData.walkDoor = true; cut.push(pl); }   // (with the south wall in the cutaway - until now it stayed in the air there)   // STAIRS_WALK_503: the doorway's dark plate is no wall to the walker (until 5.0.2 he stopped at it, and could not come into the aliyah)
         { const PZ = 9.2;
           H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc - 2.5, 67, PZ); H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc + 2.5, 67, PZ);
           for (let y = 68; y < 107; y += 1.2) H2.box(dg, 4.5, 0.18, 0.22, M2.cedar, A.pc, y, PZ); }
