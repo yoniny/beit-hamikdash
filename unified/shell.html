@@ -353,7 +353,7 @@ __BACKGROUND_SVG__
     <div class="grp" id="uni-bar-otz" hidden>
       <span class="lbl">כפתורים באוצריא:</span>
       <label class="sw" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="knob" aria-hidden="true"></span><span>בסרגל הספר</span></label>
-      <label class="sw" title="״בית המקדש — המקום במודל״: הכפתור שבשדה החיפוש של אוצריא (מגרסה 0.9.99 של אוצריא; בגרסה ישנה יותר הכפתור נשאר תמיד)"><input type="checkbox" id="set-search" checked><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש</span></label>
+      <label class="sw na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש <small>(מאוצריא 0.9.99)</small></span></label>
     </div>
   </footer>
 </div>
@@ -985,7 +985,7 @@ __BACKGROUND_SVG__
   // In Otzaria - a switch for each button the plugin puts into Otzaria. A switch writes the plugin's storage (storage.set, the baseline
   // permission); the button's `when` in the manifest ({"storage": {"key": ..., "notEquals": false}} - tools/build-unified.mjs) reads it,
   // and Otzaria hides or shows the button at once, also while the plugin is closed. Never written = shown. The search field's button can
-  // carry `when` only from Otzaria 0.9.99 (docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה") - SEARCH_SW_503: since 5.0.3 its switch works (0.9.99 is out); until then it was shown off limits,
+  // carry `when` only from Otzaria 0.9.99 (docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה"): its switch is shown, off limits,
   // until then (the user, 17.11.2026: "להוסיף כשתצא 0.9.99"). In the one-file HTML - the update check (unified/update-check.js fills
   // #uni-bar-web; the user: "רק בקובץ ה-HTML").
   // BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the update check (#uni-bar-web) and the
@@ -1042,7 +1042,7 @@ __BACKGROUND_SVG__
       } catch (e) { done({ error: { message: String(e) } }); }
     });
   }
-  var BAR_KEYS = { reader: "tm.ui.readerButton", search: "tm.ui.searchButton" };   // SEARCH_SW_503 (דיווח מאוצריא, 13.12.2026: ״יש לי 0.9.99 וזה לא נותן ללחוץ״): המתג של שדה החיפוש פעיל עכשיו
+  var BAR_KEYS = { reader: "tm.ui.readerButton" };   // SEARCH_WHEN_601 (יוני, 14.12.2026, צילום מסך: ״שגיאה בהתקנת התוסף מהחנות: contributes.startup.searchFieldActions לא תקין: unknown search field action field״): ב־6.0.0 נוסף `when` לכפתור שבשדה החיפוש (SEARCH_SW_503), ואוצריא סירבה להתקין את התוסף בגללו. הוחזר המצב של 5.0.2: הכפתור בלי `when`, והמתג שלו מושבת. לא להוסיף `when` לכפתור הזה לפני שנבדק באוצריא עצמה שהיא מקבלת אותו
   (function () {
     var bar = document.getElementById("uni-bar"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");
     if (!bar || !otz || !web) return;
@@ -1075,7 +1075,7 @@ __BACKGROUND_SVG__
     setTimeout(fit, 0);
     setTimeout(fit, 800);
     if (!OTZ) return;
-    [{ id: "set-reader", key: BAR_KEYS.reader }, { id: "set-search", key: BAR_KEYS.search }].forEach(function (s) {
+    [{ id: "set-reader", key: BAR_KEYS.reader }].forEach(function (s) {
       var cb = document.getElementById(s.id);
       if (!cb) return;
       try {
