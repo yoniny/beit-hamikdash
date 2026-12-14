@@ -1559,7 +1559,12 @@
       //            בראש אותה המדרגה עשה מדרגה אחרת ממערב למזרח״ - the user's reading (229): the first in the mesibah, up to the cells' roof; the
       //            second on the west roofs, north to south; the third on the south roofs, west to east, to the aliyah's door. How much each
       //            rises he does not say: the two over the roof share what is left to the door (67) equally - a model choice; steps of half an amah
-      const MES = { mode: "ramp", by: { ramp: [], spiral: [], yehosef: [] }, notSpiral: [], lidW: [], onChange: [] };
+      //  gra     - GRA_MESIBAH_603 (יוני, 14.12.2026: ״לדעת הגר״א... במקום פתח העליה היו כלונסאות... לעלות אל פתח העליה״): באורי הגר״א
+      //            (מידות ד, ה; 7509:57): ״הלך כל פני המערב. פי' על גגות התאים כי המסיבה לא היה אלא מצד צפון״ - במערב ובדרום הולכים על
+      //            הגגות עצמם, בלי מסבה ובלי מדרגות; ו־7509:58: ״פי' בהכלונסאות היו עולין לעלייה דרך פתח של עליה. ומן העלייה היו עולין
+      //            לגגה של עליה״ - הכלונסות שבפתח הן שבהן עולים מן הגגות אל העלייה. במודל: המסבה שבצפון - כבש משופע כבשיטה הראשונה (הגר״א
+      //            אינו מפרש את צורתה - שאלה ליוני); הכלונסות לפני הפתח, מגג התאים ועד ראש הבית, ושליבות ביניהן (בחירות מודל - שאלה ליוני)
+      const MES = { mode: "ramp", by: { ramp: [], spiral: [], yehosef: [], gra: [] }, notSpiral: [], lidW: [], onChange: [] };
       const MES_YM = (RF) => (RF + 67) / 2;   // R. Yehosef's west flight's top
       const MES_XO = (RF) => Math.ceil(-4.5 - 72 * (RF - 0.25 - 4.2 - 22) / (RF - 22));   // STAIRS_WALK_503: the opening over the mesibah's top, from x -76.5 to here
       ctx2.shared.__MES = MES;
@@ -1576,12 +1581,12 @@
       };
       ctx2.shared.mesibahReading = {
         get mode() { return MES.mode; },
-        keys: ["ramp", "spiral", "yehosef"],
+        keys: ["ramp", "spiral", "yehosef", "gra"],
         set(m) { MES.mode = MES.by[m] ? m : "ramp"; MES.apply(); return MES.mode; }
       };
       for (const RF of ROOFS) {
         const n = Math.round((RF - 22) * 2), gR = new Group(), gS = new Group(), gY = new Group();
-        roofGN[RF].add(gR, gS, gY); MES.by.ramp.push(gR); MES.by.spiral.push(gS); MES.by.yehosef.push(gY);
+        roofGN[RF].add(gR, gS, gY); MES.by.ramp.push(gR); MES.by.spiral.push(gS); MES.by.yehosef.push(gY); MES.by.gra.push(gR);   // GRA_MESIBAH_603
         H2.stairs(gR, { width: 3, totalRise: RF - 22, steps: n, dir: "W", x: -4.5, y: 22, z: -28.5, tread: 72 / n, ramp: true });   // the slope
         H2.stairs(gY, { width: 3, totalRise: RF - 22, steps: n, dir: "W", x: -4.5, y: 22, z: -28.5, tread: 72 / n });              // his first flight
         // his second, on the west roofs (x -76..-73), north to south from z -27 to 25.5, and a landing to the third (z 25.5..30)
@@ -1682,7 +1687,7 @@
         addBody(gSp, 3, H + 2, 3, -6, 22 + (H + 2) / 2, -28.5);                                     // the spiral's column
         const Hw = (RF + 67) / 2 - RF;
         addBody(gW, 3, 4, Math.hypot(52.5, Hw), -74.5, RF + Hw / 2 + 2.3, -0.75, 0, -Math.atan2(Hw, 52.5));   // R. Yehosef's second flight
-        if (MESg) { MESg.by.ramp.push(gA); MESg.by.yehosef.push(gA, gW); MESg.by.spiral.push(gSp); }
+        if (MESg) { MESg.by.ramp.push(gA); MESg.by.yehosef.push(gA, gW); MESg.by.spiral.push(gSp); MESg.by.gra.push(gA); }
       }
       ctx2.layers.mesibahGlow = mg;
       ctx2.layers.mesibahGlowRB = rbG;
@@ -1712,6 +1717,8 @@
           WAYS_M.push({ grp: rbG, door: k, rf: RF, pts: [[-80, R1, -28.5], [-80, R1, 28.5], [-74, R1, 28.5], [A.xe, 67.6, 28.5], [A.x, 67.6, 28.5], [A.x, 67.6, 16.6]] },
             { grp: stG, door: k, rf: RF, mode: "ramp", pts: [[-5.5, 22.45, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5]].concat(door3) },
             { grp: stG, door: k, rf: RF, mode: "spiral", pts: helix.concat([[-6, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [-74, R2, 28.5]], door3) },
+            // GRA_MESIBAH_603: על הגגות עד לפני הפתח, ובכלונסות למעלה אל הפתח
+            { grp: stG, door: k, rf: RF, mode: "gra", pts: [[-5.5, 22.45, -28.5], [-76.5, R2, -28.5], [-79.5, R2, -28.5], [-79.5, R2, 28.5], [A.x, R2, 28.5], [A.x, R2, 18.2], [A.x, 67.6, 18.2], [A.x, 67.6, 16.6]] },
             { grp: stG, door: k, rf: RF, mode: "yehosef", pts: [[-5.5, 22.45, -28.5], [-76.5, R2, -28.5], [-74.5, R2, -27], [-74.5, YM2, 25.5], [-74.5, YM2, 28.5], [-73, YM2, 28.5]].concat(door3) });
         }
       }
@@ -2029,25 +2036,38 @@
         const A = ADS[k], dg = new Group(), sg = new Group(), plug = new Group();
         g.add(dg); cellsG.add(sg); cellsG.add(plug);
         { const pl = H2.box(dg, 3, 8, 0.3, dk, A.x, 67, 12.2); pl.userData.walkDoor = true; cut.push(pl); }   // (with the south wall in the cutaway - until now it stayed in the air there)   // STAIRS_WALK_503: the doorway's dark plate is no wall to the walker (until 5.0.2 he stopped at it, and could not come into the aliyah)
-        { const PZ = 9.2;
-          H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc - 2.5, 67, PZ); H2.box(dg, 0.5, 40, 0.5, M2.cedar, A.pc + 2.5, 67, PZ);
-          for (let y = 68; y < 107; y += 1.2) H2.box(dg, 4.5, 0.18, 0.22, M2.cedar, A.pc, y, PZ); }
-        const sgO = new Group(), sgY = new Group();   // MESIBAH_READ_502: the flight from the roof (ramp, spiral) / R. Yehosef's third
-        sg.add(sgO, sgY);
+        { const PZ = 9.2, ip = new Group(); dg.add(ip);   // GRA_MESIBAH_603: בשיטת הגר״א הכלונסות הן שלפני הפתח (למטה), ואלו אינן
+          const MEi = ctx2.shared.__MES; if (MEi) MEi.by.ramp.push(ip), MEi.by.spiral.push(ip), MEi.by.yehosef.push(ip);
+          H2.box(ip, 0.5, 40, 0.5, M2.cedar, A.pc - 2.5, 67, PZ); H2.box(ip, 0.5, 40, 0.5, M2.cedar, A.pc + 2.5, 67, PZ);
+          for (let y = 68; y < 107; y += 1.2) H2.box(ip, 4.5, 0.18, 0.22, M2.cedar, A.pc, y, PZ); }
+        const sgO = new Group(), sgY = new Group(), sgR = new Group(), sgG = new Group(), plat = new Group();   // MESIBAH_READ_502: the flight from the roof (spiral) / R. Yehosef's third / TY_BRIDGE_603: the Tiferet Yisrael's bridge / GRA_MESIBAH_603: the Gra's poles; the landing before the door (not in the Gra's)
+        sg.add(sgO, sgY, sgR, sgG, plat);
         const MESr = ctx2.shared.__MES;
-        if (MESr) { MESr.by.ramp.push(sgO); MESr.by.spiral.push(sgO); MESr.by.yehosef.push(sgY); }
+        if (MESr) { MESr.by.ramp.push(sgR, plat); MESr.by.spiral.push(sgO, plat); MESr.by.yehosef.push(sgY, plat); MESr.by.gra.push(sgG); }
+        // GRA_MESIBAH_603: מפתן צר בפתח, ושתי כלונסות של ארז לפניו עם שליבות - מגג התאים ועד ראש הבית (107)
+        H2.box(sgG, A.x1 - A.x0 + 0.8, 1, 1.2, M2.marble, A.x, 66, 16.6);
         for (const RF of ROOFS) {   // ROOF_502: from each roof up to the door (67)
           const sr = new Group(), n = Math.round((67 - RF) * 2);
           sgO.add(sr); ROOF_VAR.push([sr, RF]);
           H2.stairs(sr, { width: 3, totalRise: 67 - RF, steps: n, dir: "E", x: -74, y: RF, z: 28.5, tread: (A.xe + 74) / n });
+          // TY_BRIDGE_603 (יוני, 14.12.2026: ״לדעת התפארת ישראל היתה ע״י כבש לאורך הרוח הדרומית של כותל ההיכל, ולא ע״י מדרגות״): יכין, מדות ד,
+          // אות כד (819): ״אז שוב מתחלת גשר משתפע ממערב למזרח, ממעל לגגי תאים הדרומיים שמחוץ לכותל ההיכל. והגשר הזה עולה בשפוע עד פתח העלייה
+          // של ההיכל״ (819:526, אות באות). לכן בשיטה זו (המסיבה ״כבש״) - גשר
+          // משופע בלי מעלות, מן הקרן הדרומית־מערבית עד הפתח, עם מעקה (עד 6.0.2 מדרגות גם כאן). רוחבו (3) והמעקה - בחירת מודל
+          { const rr = new Group(); sgR.add(rr); ROOF_VAR.push([rr, RF]);
+            H2.ramp(rr, { x: A.xe, y: 67, z: 28.5, dir: "W", width: 3, rise: 67 - RF, slope: (A.xe + 74) / (67 - RF), mat: M2.stoneSmooth || M2.marble, base: 0.3, rail: true, name: "tyBridge" }); }
+          { const gp = new Group(); sgG.add(gp); ROOF_VAR.push([gp, RF]);   // GRA_MESIBAH_603: הכלונסות מן הגג הזה
+            const PZ = 17.6, PH = 107 - RF;
+            H2.box(gp, 0.5, PH, 0.5, M2.cedar, A.x - 1.9, RF, PZ); H2.box(gp, 0.5, PH, 0.5, M2.cedar, A.x + 1.9, RF, PZ);
+            for (let y = RF + 0.9; y < 106.5; y += 1.2) H2.box(gp, 3.8, 0.18, 0.22, M2.cedar, A.x, y, PZ); }
           const YM = (RF + 67) / 2, sy = new Group(), n3 = Math.round((67 - YM) * 2);   // R. Yehosef's third: from his second's top, west to east, to the door
           sgY.add(sy); ROOF_VAR.push([sy, RF]);
           H2.box(sy, 3, YM - RF, 3, M2.stoneSmooth || M2.marble, -74.5, RF, 28.5);          // (the landing's corner under it)
           H2.stairs(sy, { width: 3, totalRise: 67 - YM, steps: n3, dir: "E", x: -73, y: YM, z: 28.5, tread: (A.xe + 73) / n3 });
           H2.box(sy, A.xe + 73, YM - RF, 3, M2.stoneSmooth || M2.marble, (A.xe - 73) / 2, RF, 28.5);   // the flight's base, down to the roof
         }
-        H2.box(sg, A.x1 + 0.4 - A.xe, 1, 3, M2.marble, (A.x1 + 0.4 + A.xe) / 2, 66, 28.5);
-        H2.box(sg, A.x1 - A.x0 + 0.8, 1, 11, M2.marble, A.x, 66, 21.5);
+        H2.box(plat, A.x1 + 0.4 - A.xe, 1, 3, M2.marble, (A.x1 + 0.4 + A.xe) / 2, 66, 28.5);
+        H2.box(plat, A.x1 - A.x0 + 0.8, 1, 11, M2.marble, A.x, 66, 21.5);
         sg.traverse((m) => { if (m.isMesh) cut.push(m); });
         cut.push(H2.box(plug, A.x1 - A.x0, A.y1 - A.y0, 6, M2.marble, A.x, A.y0, 13));
         ADK.parts[k] = { dg, sg, plug };
@@ -2811,6 +2831,20 @@
           [11.8, [-79.0, RW, -27.0], [-79.5, RW - 0.6, 0]],
           [13.2, [-79.4, RW, -17.0], [-79.5, RW - 0.6, 6]]
         ].concat(R.roof),
+        // GRA_MESIBAH_603: בצפון כבכבש; על הגגות בגובה אחד עד לפני הפתח, ובכלונסות למעלה אל הפתח (כ־4 אמות בשנייה)
+        gra: (() => { const A = ADS[ADK.mode], tE = 18 + (A.x + 78) / 8, tC = tE + 1.5, tU = tC + (67 - curRoof()) / 4; return { keys: [
+          [0.0, [-6.0, ys(-6.0), -28.5], [-20, ys(-20) + 0.6, -28.5]],
+          [1.5, [-8.0, ys(-8.0), -28.5], [-22, ys(-22) + 0.6, -28.5]],
+          [10.5, [-74.5, ys(-74.5), -28.5], [-90, ys(-74.5) + 1.5, -28.5]],
+          [11.8, [-79.0, RW, -27.0], [-79.5, RW - 0.6, 0]],
+          [13.2, [-79.4, RW, -17.0], [-79.5, RW - 0.6, 6]],
+          [17.0, [-79.5, RW, 26.5], [-79.5, RW - 0.6, 45]],
+          [18.0, [-78.0, RW, 28.5], [A.x, RW - 0.6, 28.5]],
+          [tE, [A.x - 1.5, RW, 28.5], [A.x + 8, RW - 0.4, 28.5]],
+          [tC, [A.x, RW, 22.5], [A.x, RW + 5, 12]],
+          [tU, [A.x, 70.1, 22.5], [A.x, 70.4, 10]],
+          [tU + 1.5, [A.x, 70.1, 16.8], [A.x, 69.6, 10]]
+        ], out: [[tU + 3.5, [A.x - 8, 73.0, 30.0], [A.x, 71.0, 16.1]], [tU + 6.0, [A.x, 76.5, 45.0], [A.x, 71.0, 16.1]]], tE, tC, tU }; })(),
         rambam: [
           [0.0, [-6.5, rY0 + 3.2, -28.5], [-30, rY0 + 3.5, -28.5]],
           [9.0, [-77.5, rY0 + 3.2, -28.5], [-95, rY0 + 3.5, -28.5]],
@@ -2825,15 +2859,21 @@
       const C3 = "״הגיע לדרום, והפך פניו למזרח. היה מהלך בדרום, עד שהוא מגיע לפתחה של עליה, שפתחה של עליה פתוח לדרום״";
       // MESIBAH_READ_502: the reading's own words (the card cites them; the library's text, letter by letter)
       const CRAMP = "״והיה כעין כבש בצד צפון מההיכל. והכבש הזאת מתחלת להשתפע ועולה״ (תפארת ישראל, יכין, מידות ד, אות לח)";
+      // TY_BRIDGE_603: הגשר המשופע שבדרום, בשיטת התפארת ישראל (819:526, אות באות)
+      const CBRIDGE = "״אז שוב מתחלת גשר משתפע ממערב למזרח, ממעל לגגי תאים הדרומיים שמחוץ לכותל ההיכל. והגשר הזה עולה בשפוע עד פתח העלייה של ההיכל״ (תפארת ישראל, יכין, מידות ד, אות כד)";
+      // GRA_MESIBAH_603: באורי הגר״א (7509:57–58, אות באות)
+      const CGRA1 = "״הלך כל פני המערב. פי' על גגות התאים כי המסיבה לא היה אלא מצד צפון״ (באורי הגר״א, מידות ד, ה)";
+      const CGRA2 = "״פי' בהכלונסאות היו עולין לעלייה דרך פתח של עליה. ומן העלייה היו עולין לגגה של עליה״ (באורי הגר״א, מידות ד, ה)";
       const CSPI = "״פי' מסיבה בנין כמין עמוד חלול עשוי כמו מעלות סביב והעולה בו עולה דרך היקף״ (כסף משנה, בית הבחירה ד, יב)";
       const CY1 = "״כמין מדרגה היחה עולה ממזרח למערב לאורך התאים״ (רבי יהוסף, במלאכת שלמה, מידות ד, ה)";
       const CY2 = "״עשה בראשה מדרגה אחרת שהיא הולכת מצפון לדרום ואותה המדרגה לא היתה אלא שלש אמות כרוחב המסבה״ (שם)";
       const CY3 = "״ואח\"כ בראש אותה המדרגה עשה מדרגה אחרת ממערב למזרח״ (שם)";
       const MC = {
-        ramp: [[0, C0], [2.5, C1], [6.5, CRAMP], [11.6, C2], [17.6, C3]],
+        ramp: [[0, C0], [2.5, C1], [6.5, CRAMP], [11.6, C2], [17.6, C3], [21.5, CBRIDGE]],
         spiral: (tS) => [[0, C0], [1.0, CSPI], [tS + 0.5, C1], [11.6, C2], [17.6, C3]],
         yehosef: (t1) => [[0, C0], [2.5, C1], [6.5, CY1], [11.6, C2], [13.2, CY2], [21.0, CY3], [t1 + 1.5, C3]],
         stairs: [[0, C0], [2.5, C1], [11.6, C2], [17.6, C3]],
+        gra: (tC) => [[0, C0], [2.5, C1], [11.6, C2], [13.6, CGRA1], [17.6, C3], [tC - 0.5, CGRA2]],
         rambam: [[0, C0], [2.5, C1], [9.6, "איך עלו מן המסבה לגגות — לא פירש"], [12.4, C2], [17.6, C3]]
       };
       let mOn = false;
@@ -2860,9 +2900,9 @@
         // צבוע), והחצים שעל הרצפה נסתרים מאחורי הכהן (עד כאן צוירו מעל גופו)
         { const GM = ctx2.shared.__mesGlowM; if (GM) { GM.bodyM.visible = GM.edgeM.visible = false; GM.chevM.depthTest = true; GM.chevM.needsUpdate = true; } }
         const MW = MWof(ADS[ADK.mode]), MM = (ctx2.shared.__MES || {}).mode || "ramp";   // ALIYAH_DOOR_501; MESIBAH_READ_502
-        const DOOR_OUT = !rb && MM === "yehosef" ? MW.yehosef.out : MW.out;
-        const keys = rb ? MW.rambam : MM === "spiral" ? MW.spiral : MM === "yehosef" ? MW.yehosef.keys : MW.stairs;
-        const caps = rb ? MC.rambam : MM === "spiral" ? MC.spiral(Math.round((curRoof() - 22) * 2) * 0.25) : MM === "yehosef" ? MC.yehosef(MW.yehosef.t1) : MC.ramp;
+        const DOOR_OUT = !rb && MM === "yehosef" ? MW.yehosef.out : !rb && MM === "gra" ? MW.gra.out : MW.out;
+        const keys = rb ? MW.rambam : MM === "spiral" ? MW.spiral : MM === "yehosef" ? MW.yehosef.keys : MM === "gra" ? MW.gra.keys : MW.stairs;
+        const caps = rb ? MC.rambam : MM === "spiral" ? MC.spiral(Math.round((curRoof() - 22) * 2) * 0.25) : MM === "yehosef" ? MC.yehosef(MW.yehosef.t1) : MM === "gra" ? MC.gra(MW.gra.tC) : MC.ramp;
         let done = false;
         // WALKER_KOHEN_501 (יוני: ״הליכה במסיבה תעשה כמו מצב הליכה (כהן)״): a priest walks before the eye, as in the walk mode; at the
         // door (the walk's last key) he goes in - not shown - and the eye goes out to the door's view
@@ -2880,6 +2920,7 @@
         if (!rb && MM === "spiral" && ctx2.shared.openFor) ctx2.shared.openFor("hei-mesibah", Math.round((curRoof() - 22) * 2) * 250 + 2500);
         const evX = [];   // WALKER_ALWAYS_503
         if (!rb && MM === "spiral") evX.push([tSp + 0.2, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
+        if (!rb && MM === "gra") evX.push([MW.gra.tE - 1.5, () => { if (mOn && W5) W5.set(false); }]);   // GRA_MESIBAH_603: בטיפוס בכלונסות - העין לבדה (ההולך לא יטפס לפניה)
         if (rb) evX.push([9.2, () => { if (mOn && W5) W5.set(false); }], [12.6, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
         DW.run(keys.concat(DOOR_OUT), caps, () => stopM(true, done), [...evX, [keys[keys.length - 1][0], () => { if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false); }], [DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
           { soft: true, count: keys.length });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
