@@ -1106,10 +1106,12 @@
     // the head covering of the Levites by the Shiloach and on the platform), its size a little above theirs (1.57 for their 1.4: his eyes at the walk's 3.3 amot - a man of about 1.70 m);
     // one figure, so its parts do not swing - he sways a little as he walks (ent_walkerStep). The old plain figure only where the kit is not
     let levi = null;
+    // WALKER_NEAR_603 (יוני, 14.12.2026, בתמונה: ״בשיפוע - תראה מה קרה״ - ההולך בלי פנים ושיער): maxLv 0 - הדמות שלו תמיד ברמה הקרובה;
+    // ערכת הדמויות בוחרת רמה לפי המרחק ולפי רוחב שדה הראייה, ובחלון צר הוא עבר לדמות הבינונית
     // KOHEN_ZONE_603 (יוני, 14.12.2026: ״יש סיכוי שהדמות תשתנה מכהן לאדם רגיל כשהיא יוצאת מן העזרה?״; ״שערי העזרה, ב1: חצר פנימית״):
     // שתי דמויות בתוך ההולך - בבגדים לבנים בתוך העזרה (בבית ראשון - החצר הפנימית), ואדם רגיל בבגד חום מחוצה לה. ההחלפה - ent_walkerZone
     const gK = new Group(), gP = new Group(); gK.name = "tm-walker-in"; gP.name = "tm-walker-out"; gP.visible = false; g.add(gK, gP);
-    try { if (typeof tm_people === "function") { tm_people(ctx).crowd(gK, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "tm-walker-levi" }); tm_people(ctx).crowd(gP, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 2, exact: true, armsDown: true, name: "tm-walker-man" }); levi = gK.children.length ? g : null; ent_wm.figIn = gK; ent_wm.figOut = gP; } } catch (e) { console.warn("[walk] the Levite figure:", e && e.message); levi = null; }
+    try { if (typeof tm_people === "function") { tm_people(ctx).crowd(gK, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "tm-walker-levi", maxLv: 0 }); tm_people(ctx).crowd(gP, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 2, exact: true, armsDown: true, name: "tm-walker-man", maxLv: 0 }); levi = gK.children.length ? g : null; ent_wm.figIn = gK; ent_wm.figOut = gP; } } catch (e) { console.warn("[walk] the Levite figure:", e && e.message); levi = null; }
     if (levi) {
       const cone = new Mesh(new ConeGeometry(1.15, 4.2, 24, 1, true), new MeshBasicMaterial({ color: 0xffd25a, transparent: true, opacity: 0.16, depthWrite: false, side: DoubleSide }));
       cone.geometry.translate(0, -2.1, 0); cone.geometry.rotateX(-Math.PI / 2); cone.userData.noPick = true; cone.renderOrder = 6;
@@ -1503,6 +1505,22 @@
   function ent_wbDuck(hit, fy) { return !!(hit && hit.point.y > fy + 1.3 && typeof ent_walkDuck === "function" && ent_walkDuck(hit.point)); }
   function ent_walkerClearHit(x, z, fy) { const top = ent_wm.eye + 0.15, h = ent_wbCast(x, fy + top, z, 0, -1, 0, top - WALK_UP - 0.05); return ent_wbDuck(h, fy) ? null : h; }
   function ent_walkerClear(x, z, fy) { return !ent_walkerClearHit(x, z, fy); }
+  // WALK_UNBURY_603 (יוני, 14.12.2026, בתמונה: ההולך ליד ננסי בית המטבחיים בבית שני, ורק ראשו וכתפיו מעל הריצוף - ״זה רוחבי ממש!״):
+  // מתחת לריצוף העזרה יש רצפה נמוכה ממנו בכשתי אמות וחצי (13.4 תחת 16), ומי שנקלע אליה (פתח, קפיצה, או התחלת הליכה ממבט) היה הולך
+  // שם בלי הפרעה: ent_walkerMove מתיר צעד ממקום שגופו כבר אינו פנוי בו (״יציאה מתוך מדרגה״), ולכן גם צעד מתחת לרצפה אל מתחת לרצפה.
+  // עכשיו: כשבמרחב גופו יש פני רצפה פונים למעלה (מעל מה שהוא יכול לעלות בצעד, עד גובה ראשו), ומעליהם מקום לגופו, והם עצמם רצפה להולך -
+  // הוא עולה עליהם. מחזיר את הגובה החדש, או null
+  function ent_walkerUnbury(x, z, fy) {
+    const h = ent_walkerClearHit(x, z, fy);
+    if (!h || !h.point || !h.face || !h.object) return null;
+    const y = h.point.y;
+    if (y <= fy + WALK_UP + 0.05) return null;
+    const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    if (n.y < 0.7) return null;
+    if (!ent_walkerClear(x, z, y)) return null;
+    const f = ent_walkerFloor(x, z, y + 0.05);
+    return Number.isFinite(f) && Math.abs(f - y) < 0.06 ? f : null;
+  }
   // WALK_BIG_212: the faces ent_walkWall's middle rays do not meet, within l (and a third of an amah) along (ux, uz): { hit, d } or null.
   // all: the middle rays too (a face anywhere across his width - the push's face, the way along a face)
   function ent_walkerSide(x, z, fy, eyeH, ux, uz, l, all) {
@@ -1738,6 +1756,7 @@
   // gone down, no floor (the void) stops him. Returns the way walked (walk mode and VR)
   function ent_walkerMove(d) {
     const W = ent_wm;
+    { const ub = ent_walkerUnbury(W.x, W.z, W.fy); if (ub != null) W.fy = ub; }   // WALK_UNBURY_603: מתחת לרצפה - עולה עליה
     cam_wf.fy = W.fy;
     const dx0 = d.x, dz0 = d.z;
     ent_walkWall(ent_wv.d.set(W.x, W.fy + W.eye, W.z), d);
@@ -1843,6 +1862,8 @@
       // בתוך הרצפה עד כתפיו)
       { const yb = ent_walkerFloor(W.x, W.z, W.fy + ent_wm.eye - 0.2); if (Number.isFinite(yb) && yb > W.fy + 0.3) y = yb; }
       if (Number.isFinite(y) && Math.abs(y - W.fy) > 0.01) W.fy = y;
+      const ub = ent_walkerUnbury(W.x, W.z, W.fy);   // WALK_UNBURY_603: גם בעמידה
+      if (ub != null) W.fy = ub;
     }
     // the eye follows the floor: up in about 60 ms, down in about 110 (never more than 0.4 under its height)
     const want = W.fy + W.eye, dy = want - W.ey;

@@ -3431,7 +3431,9 @@
       // BENCH_RINGS_603 (יוני, 14.12.2026: ״בשיטות מיקומי המזבח, הטבעות נכנסות לתוך הפספסים, נעלמות״): האיצטבאות נבנות במסגרת המזבח,
       // והטבעות אינן זזות עמו - בשיטות שהמזבח זז בהן צפונה (רבי יהודה, רבי יוסי) תחילתן נכנסה לתוך הטבעות. מעתה תחילתן במקום קבוע
       // בעזרה, שתי אמות פחות עשירית דרומית לשורת הטבעות הדרומית (כבשיטת המשנה עד כאן), ובשיטת רבי יוסי - לשורה האחת שלו (z -42)
-      const Z0 = (APc && APc.current === "north" ? -40.1 : -16.1) - dzW, Z1 = 45.5;   // RINGS_FREE_503 (הערות יוני 12.2026, ב2 17: ״הטבעות נבלעים בתוך הפספסים״ - בבדיקה בעין שורת הטבעות הדרומית ישבה בשפת האיצטבאות): עוד 1.3 אמה ריקה לפני הטבעות   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
+      const Z0 = (APc && APc.current === "north" ? -33.5 : -16.1) - dzW, Z1 = 45.5;   // RINGS_FREE_503 (הערות יוני 12.2026, ב2 17: ״הטבעות נבלעים בתוך הפספסים״ - בבדיקה בעין שורת הטבעות הדרומית ישבה בשפת האיצטבאות): עוד 1.3 אמה ריקה לפני הטבעות   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
+      // YOSE_24_603: לרבי יוסי (המזבח כולו בצפון) הטבעות הצפופות מתחילות שתי אמות וחצי מפני המזבח הצפוניים (40-altar.js) - והשורות
+      // מתחילות גם כאן חצי אמה לפניהן (עולם ‎-33.5), ולא בתוך מקום הטבעות
       // BENCH_ULAM_487 (the check of 8.12.2026 - the user, 01:48: "תוודא ששום דבר לא נתקע באצטבאות... כולל הכל"): the rows west of the
       // ulam's lowest step stood inside the twelve steps (the steps solid to the floor - 40-altar.js PROF, 50-heichal.js): Bartenura's
       // steps end at 36.5, Tiferet Yisrael's at 38.5, the Rambam's at 23.5 (39.5 less the flat before them). The rows begin east of them,

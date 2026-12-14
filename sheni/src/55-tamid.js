@@ -2303,7 +2303,12 @@
     };
     const GA = () => SH.goldenAltar || { x: -32.25, z: 0, top: 25.9 };   // ALTAR_EAST_305
     const BOWSPOT = (p) => [GA().x + 5.0, p[1]];   // BOW_SPOT_209: where one bows in the heichal after his service at the golden altar - east of it
-    const RING2 = [42, -30];   // Rambam 1:11 "על קרן צפונית מערבית של בית המטבחים על טבעת שניה" - model choice: the second ring of the western
+    // YOSE_24_603: הטבעת השנייה של העמודה המערבית מן הקרן הצפונית - מן הטבעות כפי שהן מוצגות (ringsLayout.spots: הסידור, ולרבי יוסי
+    // הצפופות שבצפון); עד כאן קבוע [42, -30], ולרבי יוסי הטלה נעקד בתוך המזבח
+    const RING2 = { get 0() { return ring2()[0]; }, get 1() { return ring2()[1]; }, *[Symbol.iterator]() { yield this[0]; yield this[1]; } };
+    const ring2 = () => { const RL = SH.ringsLayout; if (!RL || typeof RL.spots !== "function") return [42, -30];
+      const sp = RL.spots(), x0 = Math.min(...sp.map((q) => q[0])), col = sp.filter((q) => Math.abs(q[0] - x0) < 0.01).sort((p, q) => p[1] - q[1]); return col[1] || col[0]; };
+    const RING2_OLD = [42, -30];   // Rambam 1:11 "על קרן צפונית מערבית של בית המטבחים על טבעת שניה" - model choice: the second ring of the western
     // column from that corner (40-altar.js: the rings at 42 + 4i, -18 - 6j; the north is -z)
     // ---------------------------------------------------------------- THE STAGES (each its own words in TAMID_DATA, by its id)
     const SC = {};

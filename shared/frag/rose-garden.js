@@ -5,7 +5,7 @@
   // Middot 1, 25 - 819:52) "שהיה שם אחורי ק"ק גנת וורדין" - so: outside the west gate, a hidden layer. Its size, beds, fence and roses - model
   // choices. tm_roseGarden(ctx, { x0, x1, z0, z1, ground(x, z), open: "e" | "w" | "n" | "s", wall: (the side against a wall), name }) -> its group (hidden).
   function tm_roseGarden(ctx, o) {
-    const G = new Group(); G.name = o.name || "roseGarden"; G.visible = false; ctx.root.add(G);
+    const G = new Group(); G.name = o.name || "roseGarden"; G.visible = o.on !== false; ctx.root.add(G);   // ROSES_ON_603 (יוני, 14.12.2026: ״תעביר את גינת הוורדים לדלוק ברירת מחדל״): דלוקה מראש, ומתג ״גנת הוורדים״ בתצוגה מכבה אותה
     ctx.layers = ctx.layers || {}; ctx.layers[G.name] = G;
     const gy = o.ground, x0 = o.x0, x1 = o.x1, z0 = o.z0, z1 = o.z1;
     let q = 7714;
@@ -115,6 +115,16 @@
     const bi = im(budG, roseM, buds.length);
     buds.forEach(([x, y, z, dx, dy, dz, sc, k], i) => { Q.setFromUnitVectors(UP, d.set(dx, dy, dz).normalize()); M4.compose(V.set(x, y, z), Q, S.set(sc, sc, sc)); bi.setMatrixAt(i, M4); bi.setColorAt(i, C.setRGB(0.9, 0.3, 0.5)); });
     for (const m of [si, li, ri, bi]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    // ROSES_ON_603 (השיחה השנייה, 14.12.2026; יוני: ״תעביר את גינת הוורדים לדלוק ברירת מחדל״): הגן דלוק מראש, ולכן רמה רחוקה זולה -
+    // מרחוק (שבעים אמה ויותר ממרכז הגן) הפרחים והניצנים מתומנים, העלים משולש אחד, והגבעולים נסתרים; מקרוב - השיחים המלאים
+    const far = new Group(); far.visible = false; G.add(far);
+    const cp = (src, geo) => { const m = new InstancedMesh(geo, src.material, src.count); m.instanceMatrix.copy(src.instanceMatrix); if (src.instanceColor) { m.setColorAt(0, C.setRGB(1, 1, 1)); m.instanceColor.copy(src.instanceColor); m.instanceColor.needsUpdate = true; } m.instanceMatrix.needsUpdate = true; m.userData.noPick = true; far.add(m); return m; };
+    cp(ri, new OctahedronGeometry(0.75, 0).translate(0, 0.35, 0)); cp(bi, new OctahedronGeometry(0.45, 0).translate(0, 0.5, 0));
+    { const t = new BufferGeometry(); t.setAttribute("position", new Float32BufferAttribute([-0.25, 0, 0.1, 0.25, 0, 0.1, 0, 0, 1], 3)); t.computeVertexNormals(); cp(li, t); }
+    const near = [si, li, ri, bi];
+    { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, wp = new Vector3();
+      const lod = () => { const cam = ctx.camera; if (!cam || !G.visible) return; G.getWorldPosition(wp); const n = Math.hypot(cam.position.x - cx - wp.x, cam.position.z - cz - wp.z) < 70; for (const q of near) q.visible = n; far.visible = !n; };
+      if (Array.isArray(ctx.animated)) ctx.animated.push(lod); }
     // a low stone fence, open (4 amot) on the side toward the gate
     const fence = [], FH = 0.9, FT = 0.4, OW = 4;
     const seg = (ax, az, bx, bz) => {
