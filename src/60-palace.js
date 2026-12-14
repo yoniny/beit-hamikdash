@@ -1611,14 +1611,23 @@
       for (const r of runs) {
         for (let i = 0; i <= 5; i++) {
           const x = XA + 0.3 + (XB - XA - 0.6) * i / 5, f = r.up > 0 ? i / 5 : 1 - i / 5, yb = r.yA + (r.yB - r.yA) * f;
-          for (const z of [r.z0 + 0.35, r.z1 - 0.35]) posts.push({ x, y: yb + 2.5, z, w: 0.45, h: 5, d: 0.45 });
+          for (const z of [r.z0 + 0.35, r.z1 - 0.35]) posts.push({ x, y: yb, z, h: 7 });
         }
-        const L = Math.hypot(XB - XA, r.yB - r.yA), ang = Math.atan2(r.yB - r.yA, XB - XA) * r.up;
-        const ceil = new Mesh(new BoxGeometry(L + 0.6, 0.3, r.z1 - r.z0), almug);
-        ceil.position.set((XA + XB) / 2, (r.yA + r.yB) / 2 + 5.15, (r.z0 + r.z1) / 2);
-        ceil.rotation.z = ang; ceil.castShadow = true; ceil.name = "radakCeiling"; ascRadak.add(ceil);
+        // ASCENT_ROOF_603 (יוני, 14.12.2026: ״איך בדיוק עולים לכבש? אותו דבר גם צד הנגדי״): התקרה עמדה חמש אמות מעל המעלות, דקה ועל
+        // ארבע רגליים בקצה - ומלמעלה נראתה כשולחן שעומד על רגלי הכבש. עכשיו גבוהה יותר (שבע אמות), ועשויה כתקרה: קורות רוחב על קורות
+        // אורך, על עמודים עגולים עם בסיס וכותרת; המעבר מתחתיה פתוח לכל אורכו. המידות והצורה - בחירת מודל
+        const L = Math.hypot(XB - XA, r.yB - r.yA), ang = Math.atan2(r.yB - r.yA, XB - XA) * r.up, CH = 7.2;
+        const roof = new Group(); roof.position.set((XA + XB) / 2, (r.yA + r.yB) / 2 + CH, (r.z0 + r.z1) / 2); roof.rotation.z = ang; roof.name = "radakCeiling"; ascRadak.add(roof);
+        const W = r.z1 - r.z0;
+        for (const sz of [-1, 1]) { const bm = new Mesh(new BoxGeometry(L + 0.6, 0.55, 0.4), almug); bm.position.set(0, 0, sz * (W / 2 - 0.35)); bm.castShadow = true; roof.add(bm); }   // the two long beams over the columns
+        for (let i = 0; i <= 10; i++) { const cb = new Mesh(new BoxGeometry(0.3, 0.3, W), almug); cb.position.set(-L / 2 + L * i / 10, 0.42, 0); cb.castShadow = true; roof.add(cb); }   // the cross beams
+        const pl = new Mesh(new BoxGeometry(L + 0.6, 0.12, W + 0.2), almug); pl.position.set(0, 0.63, 0); pl.castShadow = true; roof.add(pl);   // the boards
       }
-      for (const pp of posts) { const m = new Mesh(new BoxGeometry(pp.w, pp.h, pp.d), almug); m.position.set(pp.x, pp.y, pp.z); m.castShadow = true; m.name = "radakPillar"; ascRadak.add(m); }
+      const colG = new CylinderGeometry(0.2, 0.24, 1, 14), capG = new BoxGeometry(0.55, 0.22, 0.55);
+      for (const pp of posts) {
+        const m = new Mesh(colG, almug); m.scale.y = pp.h - 0.4; m.position.set(pp.x, pp.y + (pp.h - 0.4) / 2 + 0.2, pp.z); m.castShadow = true; m.name = "radakPillar"; ascRadak.add(m);
+        for (const yy of [pp.y + 0.11, pp.y + pp.h - 0.11]) { const c2 = new Mesh(capG, almug); c2.position.set(pp.x, yy, pp.z); ascRadak.add(c2); }   // base and capital
+      }
       lbl("העלייה מבית המלך — מדרגות ורצפה מעצי אלמוגים (רש״י)", 90, 8, (landZ0 + TZ0) / 2, 5);
       palLabels[palLabels.length - 1].layers = ["palace", "ascentRashi"]; delete palLabels[palLabels.length - 1].layer;
       lbl("העלייה מבית המלך — מעלות, ועמודי אלמוגים לסמיכת התקרה (רד״ק)", 90, 12, (landZ0 + TZ0) / 2, 5);
