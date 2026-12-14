@@ -348,16 +348,27 @@
     // מידות 89, ערכין 134)
     const EXH_AT = [104, 0, 150], EXH_SP = 3.4, EXH_H = 1.6;
     const EXH_LIST = [
+      // SPECIAL_ITEMS_503 (יוני, 14.12.2026: ״למה אין מחתות, מזרקים, ועוד כלים שכבר נמצאים בשימוש״): כל כלי שבהדגמות, לא רק מה שנזכר
+      // בשמו במסכת תמיד - כסדר השימוש בהם; כלי של הדגמה אחרת (בזיכי הפסח, צלוחית הניסוך, הקלתות והסל) - make: אותה הצורה שבהדגמה שלו
+      { k: "stick", name: "מקלו של איש הר הבית", ids: ["stick"], text: "״איש הר הבית היה מחזר על כל משמר ומשמר, ואבוקות דולקין לפניו... נכר שהוא ישן, חובטו במקלו״ (מידות א, ב).", refs: [["משנה מידות א, ב", { book: 89, index: 3 }]] },
+      { k: "tools", name: "המגרפות והצנורות", ids: ["tool1", "tool2"], rot: Math.PI / 2, stack: 0.6, text: "״נטלו את המגרפות ואת הצנורות ועלו לראש המזבח״ (תמיד ב, א). צורתם - כרש״י (שמות כז, ג): ״מגרפות שנוטלים בהם הדשן, והן כמין כסוי הקדרה של מתכת דק ולו בית יד״; ״ומזלגתיו. כמין אנקליות כפופים... ובלשון חכמים צנוריות״.", refs: [["משנה תמיד ב, א", { book: 88, index: 7 }], ["רש״י שמות כז, ג", { book: 3692, index: 1904 }], ["רש״י שמות כז, ג", { book: 3692, index: 1906 }]] },
+      { k: "knife", name: "הסכין", ids: ["knife"], lay: true, text: "״נטל את הסכין והפריש את הראה מן הכבד, ואצבע הכבד מן הכבד״ (תמיד ד, ג). צורתה - בחירת מודל.", refs: [["משנה תמיד ד, ג", { book: 88, index: 25 }]] },
+      { k: "mizrak", name: "המזרק", ids: ["mizrak"], text: "בו קיבל את הדם: ״שחט השוחט, וקבל המקבל. בא לו לקרן מזרחית צפונית, ונותן מזרחה צפונה״ (תמיד ד, א). רש״י (שמות כז, ג): ״ומזרקתיו. לקבל בהם דם הזבחים״.", refs: [["משנה תמיד ד, א", { book: 88, index: 23 }], ["רש״י שמות כז, ג", { book: 3692, index: 1905 }]] },
+      { k: "bazichin", name: "בזיכי הכסף ובזיכי הזהב", ids: ["mizrak", "mizrak"], tint: ["silver", "gold"], text: "בפסח: ״הכהנים עומדים שורות שורות, ובידיהם בזיכי כסף ובזיכי זהב. שורה שכלה כסף כסף, ושורה שכלה זהב זהב. לא היו מערבין. ולא היו לבזיכין שולים, שמא יניחום ויקרש הדם״ (פסחים ה, ה).", refs: [["משנה פסחים ה, ה", { book: 53, index: 42 }]] },
       { k: "kuz", name: "הכוז", ids: ["kuz"], text: "״והכוז דומה לקיתון גדול של זהב״ (תמיד ג, ו). בו הוציא המדשן את דשן המנורה: ״והניח את הכוז על מעלה שניה״ (ג, ט); ״נטל את הכוז ממעלה שניה, והשתחוה ויצא״ (ו, א).", refs: [["משנה תמיד ג, ו", { book: 88, index: 18 }], ["משנה תמיד ג, ט", { book: 88, index: 21 }], ["משנה תמיד ו, א", { book: 88, index: 34 }]] },
       { k: "teni", name: "הטני", ids: ["teni"], text: "״הטני דומה לתרקב גדול של זהב, מחזיק קבין וחצי״ (תמיד ג, ו). בו דישן את מזבח הפנימי: ״נכנס ונטל הטני והניחו לפניו, והיה חופן ונותן לתוכו״ (ג, ט).", refs: [["משנה תמיד ג, ו", { book: 88, index: 18 }], ["משנה תמיד ג, ט", { book: 88, index: 21 }]] },
       { k: "keys", name: "המפתחות", ids: ["keys"], text: "מפתחות העזרה: ״וטבלא של שיש וטבעת היתה קבועה בה, ושלשלת שהמפתחות היו תלויות בה. הגיע זמן הנעילה, הגביה את הטבלא בטבעת ונטל את המפתחות מן השלשלת״ (מידות א, ט). ובהיכל: ״ושני מפתחות, אחד יורד לאמת השחי ואחד פותח כיון״ (תמיד ג, ו).", refs: [["משנה מידות א, ט", { book: 89, index: 10 }], ["משנה תמיד ג, ו", { book: 88, index: 18 }]] },
       { k: "cup", name: "הכוס של זהב", ids: ["cup"], text: "״נכנסו ללשכת הכלים, והוציאו משם תשעים ושלשה כלי כסף וכלי זהב. השקו את התמיד בכוס של זהב״ (תמיד ג, ד).", refs: [["משנה תמיד ג, ד", { book: 88, index: 16 }]] },
       { k: "machta", name: "מחתת הכסף ומחתת הזהב", ids: ["machtaS", "machtaG"], text: "״מי שזכה במחתה, נטל מחתת הכסף, ועלה לראש המזבח, ופנה את הגחלים הילך והילך וחתה. ירד וערן לתוך של זהב״ (תמיד ה, ה).", refs: [["משנה תמיד ה, ה", { book: 88, index: 31 }], ["משנה תמיד ו, ב", { book: 88, index: 35 }]] },
       { k: "kaf", name: "הכף והבזך", ids: ["kaf", "bazach"], text: "״מי שזכה בקטרת, היה נוטל את הכף. והכף דומה לתרקב גדול של זהב, מחזיק שלשת קבים, והבזך היה בתוכו, מלא וגדוש קטרת. וכסוי היה לו, וכמין מטוטלת היה עליו מלמעלן״ (תמיד ה, ד). ״היה נוטל את הבזך מתוך הכף ונותנו לאוהבו או לקרובו״ (ו, ג). כאן שניהם זה לצד זה, שייראו.", refs: [["משנה תמיד ה, ד", { book: 88, index: 30 }], ["משנה תמיד ו, ג", { book: 88, index: 36 }]] },
-      { k: "magrefa", name: "המגריפה", ids: ["magrefa"], text: "״הגיעו בין האולם ולמזבח, נטל אחד את המגרפה וזורקה בין האולם ולמזבח. אין אדם שומע קול חברו בירושלים מקול המגרפה״ (תמיד ה, ו). צורתה - שתי הלשונות שבערכין יא. (שמואל והברייתא), במתג ״המגריפה״.", refs: [["משנה תמיד ה, ו", { book: 88, index: 32 }], ["ערכין י: - יא.", { book: 134, index: 342 }], ["רש״י ערכין יא.", { book: 2190, index: 390 }]] },
-      { k: "tru", name: "שתי החצוצרות", ids: ["tru1", "tru2"], text: "״ושני כהנים עומדים על שלחן החלבים ושתי חצוצרות של כסף בידם, תקעו והריעו ותקעו״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
-      { k: "flags", name: "הסודרים", ids: ["flags"], text: "״הסגן עומד על הקרן והסודרים בידו״; ״שחה לנסך, והניף הסגן בסודרין״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
-      { k: "cym", name: "הצלצל", ids: ["cymL", "cymR"], text: "״והקיש בן ארזא בצלצל, ודברו הלוים בשיר״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "magrefa", name: "המגריפה", ids: ["magrefa"], rot: -1.1, text: "״הגיעו בין האולם ולמזבח, נטל אחד את המגרפה וזורקה בין האולם ולמזבח. אין אדם שומע קול חברו בירושלים מקול המגרפה״ (תמיד ה, ו). צורתה - שתי הלשונות שבערכין יא. (שמואל והברייתא), במתג ״המגריפה״.", refs: [["משנה תמיד ה, ו", { book: 88, index: 32 }], ["ערכין י: - יא.", { book: 134, index: 342 }], ["רש״י ערכין יא.", { book: 2190, index: 390 }]] },
+      { k: "tru", name: "שתי החצוצרות", ids: ["tru1", "tru2"], rot: Math.PI / 2, stack: 0.5, text: "״ושני כהנים עומדים על שלחן החלבים ושתי חצוצרות של כסף בידם, תקעו והריעו ותקעו״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "flags", name: "הסודרים", ids: ["flags"], flat: true, text: "״הסגן עומד על הקרן והסודרים בידו״; ״שחה לנסך, והניף הסגן בסודרין״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "cym", name: "הצלצל", ids: ["cymL", "cymR"], rot: Math.PI / 2, text: "״והקיש בן ארזא בצלצל, ודברו הלוים בשיר״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "wine", name: "כלי היין לנסך", ids: ["p9"], text: "״נתנו לו יין לנסך, הסגן עומד על הקרן והסודרים בידו״ (תמיד ז, ג). צורתו - בחירת מודל.", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
+      { k: "nevel", name: "הנבל", ids: ["nevel1"], text: "״הודו לה׳ בכנור בנבל עשור״ (ערכין יג:), ורש״י: ״בנבל עשור - של עשר נימין״.", refs: [["ערכין יג:", { book: 134, index: 440 }], ["רש״י ערכין יג:", { book: 2190, index: 507 }]] },
+      { k: "tzlochit", name: "צלוחית של זהב", make: "tzlochit", text: "בניסוך המים בחג: ״נסוך המים כיצד. צלוחית של זהב מחזקת שלשת לגים היה ממלא מן השלוח״ (סוכה ד, ט). צורתה - בחירת מודל, כמו בהדגמת שמחת בית השואבה.", refs: [["משנה סוכה ד, ט", { book: 56, index: 48 }]] },
+      { k: "kaltot", name: "קלתות הכסף והזהב, וסל הנצרים", make: "baskets", text: "בביכורים: ״העשירים מביאים בכוריהם בקלתות של כסף ושל זהב, והעניים מביאין אותם בסלי נצרים של ערבה קלופה, והסלים והבכורים נתנין לכהנים״ (ביכורים ג, ח).", refs: [["משנה ביכורים ג, ח", { book: 50, index: 33 }]] },
       { k: "kinor", name: "הכינור", ids: ["lyre1"], text: "״רבי יהודה אומר: כנור של מקדש של שבעת נימין היה, שנאמר: ׳שבע שמחות פניך׳״ (ערכין יג:).", refs: [["ערכין יג:", { book: 134, index: 437 }]] }
     ];
     // (למצגת: ctx.shared.tamidExhibit - תכונה שהמצגת מדליקה בשקופית, 75-tour.js featureOf)
@@ -380,12 +391,43 @@
         for (const dx of [-L / 2 + 0.6, -L / 6, L / 6, L / 2 - 0.6]) { const leg = new Mesh(new BoxGeometry(0.5, EXH_H - 0.22, 1.8), stone); leg.position.set(cx + dx, EXH_AT[1] + (EXH_H - 0.22) / 2, EXH_AT[2]); g.add(leg); }
         const b = new Box3(), c = new Vector3();
         EXH_LIST.forEach((e, i) => {
-          const p = exhPos(i), n = e.ids.length;
-          e.ids.forEach((id, j) => {
-            const P0 = w.props[id]; if (!P0 || !P0.o) return;
-            const o = P0.o.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrixWorld(true);
+          const p = exhPos(i);
+          const silverM = new MeshStandardMaterial({ color: 0xd9dade, metalness: 0.9, roughness: 0.26 }), goldM = new MeshStandardMaterial({ color: 0xd2ab3e, metalness: 0.85, roughness: 0.3 });
+          // make: כלי של הדגמה אחרת - אותן הצורות שבה (57-add208.js: jugGeo של ״צלוחית של זהב״; basketG ושפת הסל LIP של הביכורים, וחומרי WMt)
+          const made = () => {
+            if (e.make === "tzlochit") return [new Mesh(mergeGeometries([
+              new LatheGeometry([[0.001, 0], [0.065, 0], [0.105, 0.045], [0.118, 0.12], [0.098, 0.19], [0.05, 0.235], [0.044, 0.27], [0.062, 0.3], [0.001, 0.3]].map(([r, y]) => new Vector2(r, y)), 20),
+              new TorusGeometry(0.075, 0.013, 6, 14, Math.PI * 1.15).rotateZ(-Math.PI * 0.62).translate(-0.1, 0.17, 0),
+              new ConeGeometry(0.03, 0.08, 8, 1, true).rotateZ(-Math.PI / 2.6).translate(0.07, 0.29, 0)]), new MeshStandardMaterial({ color: 0xd8ad45, metalness: 0.9, roughness: 0.28 }))];
+            // KALTOT_WEAVE_503 (יוני: ״מזה?״ - בלי פירות נראו כקערות): קלוע - צלעות עומדות ושלוש חגורות סביב (״קפות מצפות כסף וזהב״ - הברטנורא;
+            // ״סלי נצרים של ערבה קלופה״), ובתוכם ערמת פירות משבעת המינים: ענבים, תאנים ורמונים. הקליעה והפירות - בחירות מודל
+            if (e.make === "baskets") return [silverM, goldM, new MeshStandardMaterial({ color: 0xd8c9a3, roughness: 0.92 })].map((m, bi) => { const B = new Group();
+              const wallR = (y) => 0.22 + (0.36 - 0.22) * Math.min(1, y / 0.3);
+              B.add(new Mesh(new LatheGeometry([[0.001, 0], [0.22, 0], [0.3, 0.12], [0.34, 0.3], [0.36, 0.34], [0.33, 0.34], [0.3, 0.13], [0.2, 0.03], [0.001, 0.03]].map(([r, y]) => new Vector2(r, y)), 18), m));
+              B.add(new Mesh(new TorusGeometry(0.385, 0.026, 10, 48).rotateX(Math.PI / 2).translate(0, 0.335, 0), m));
+              const rib = new CylinderGeometry(0.011, 0.011, 0.34, 5);
+              for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, s = new Mesh(rib, m); s.position.set(Math.cos(a) * 0.31, 0.17, Math.sin(a) * 0.31); s.rotation.set(Math.sin(a) * 0.38, 0, -Math.cos(a) * 0.38, "XYZ"); B.add(s); }
+              for (const y of [0.09, 0.18, 0.27]) B.add(new Mesh(new TorusGeometry(wallR(y) + 0.012, 0.012, 6, 40).rotateX(Math.PI / 2).translate(0, y, 0), m));
+              const grape = new MeshStandardMaterial({ color: 0x4b2160, roughness: 0.5 }), fig = new MeshStandardMaterial({ color: 0x6f7f34, roughness: 0.7 }), pom = new MeshStandardMaterial({ color: 0xa3262f, roughness: 0.55 });
+              const fruit = (r, mt, x, y, z) => { const f = new Mesh(new SphereGeometry(r, 10, 8), mt); f.position.set(x, y, z); B.add(f); };
+              for (let k = 0; k < 9; k++) { const a = k * 2.1 + bi, d = 0.05 + (k % 3) * 0.06; fruit(0.024, grape, Math.cos(a) * d * 0.6 - 0.08, 0.36 - d * 0.2, Math.sin(a) * d * 0.6); }
+              fruit(0.07, pom, 0.1, 0.36, 0.04); fruit(0.065, pom, -0.02, 0.38, -0.1); fruit(0.05, fig, 0.12, 0.34, -0.12); fruit(0.05, fig, -0.14, 0.34, 0.12);
+              return B; });
+            return [];
+          };
+          const objs = e.make ? made() : e.ids.map((id) => { const P0 = w.props[id]; return P0 && P0.o ? P0.o.clone(true) : null; });
+          const n = objs.length;
+          objs.forEach((o, j) => {
+            if (!o) return;
+            if (e.tint && e.tint[j]) { const tm = e.tint[j] === "gold" ? goldM : silverM; o.traverse((q) => { if (q.isMesh && q.material && q.material.color && q.material.color.r + q.material.color.g + q.material.color.b > 1.2) q.material = tm; }); }   // (כל החלקים הבהירים; לא הדם)
+            // DoubleSide: כף המגרפה (כיפה דקה) נראתה רק מצד אחד - ומן המבט לא נראתה כלל
+            o.traverse((q) => { if (q.isMesh && q.material && !Array.isArray(q.material) && q.material.side !== DoubleSide) { q.material = q.material.clone(); q.material.side = DoubleSide; } });   // (״שורה שכלה כסף כסף, ושורה שכלה זהב זהב״)
+            // rot: סיבוב סביב האנך, שיראו את הכלי מן המבט (הקת של המגריפה, פני הצלצל, פני הסודר, החצוצרה לאורכה); stack: זה מאחורי זה
+            // ולא זה לצד זה (החצוצרות - ארוכות מן הרווח)
+            o.visible = true; o.position.set(0, 0, 0); o.rotation.set(e.flat ? -Math.PI / 2 : 0, e.rot || 0, e.lay ? Math.PI / 2 : 0, "YXZ");   // flat: שוכב על השולחן (הסודר); lay: מונח לאורכו (הסכין) o.scale.set(1, 1, 1); o.updateMatrixWorld(true);
             b.setFromObject(o); b.getCenter(c);
-            o.position.set(p[0] + (j - (n - 1) / 2) * 1.15 - c.x, p[1] + 0.03 - b.min.y, p[2] - c.z);
+            const off = (j - (n - 1) / 2);
+            o.position.set(p[0] + (e.stack ? 0 : off * 1.15) - c.x, p[1] + 0.03 - b.min.y, p[2] + (e.stack ? off * e.stack : 0) - c.z);
             o.traverse((q) => { q.userData = Object.assign({}, q.userData, { noPick: true }); });
             g.add(o);
           });
@@ -1714,11 +1756,15 @@
       prop("flags", SH.makeSudar(), null, false);   // SUDAR_A2: the flag (SH.makeSudar, below); until now a pole with a white cloth
       for (let i = 1; i <= 9; i++) {   // LEVITES_211: nine lyres (six until 2.0.1)
         const g = new Group();
-        g.add(mesh(new TorusGeometry(0.32, 0.03, 6, 14, Math.PI * 1.3).rotateZ(-0.1), MAT.wood, 0, 0.3, 0));
-        g.add(mesh(new BoxGeometry(0.62, 0.05, 0.06), MAT.wood, 0, 0.6, 0));
+        // KINOR_FRAME_503 (יוני, 14.12.2026, על הכינור שבעמדת התצוגה: ״חתוך״): עד עכשיו המסגרת הייתה קשת אחת של 234° - זרוע שמאל ירדה עד
+        // למטה, וזרוע ימין נקטעה באמצע. עכשיו מסגרת שלמה: תיבת קול למטה, שתי זרועות שוות נוטות מעט החוצה, וקורה עליהן, והמיתרים מן התיבה
+        // עד הקורה. הצורה - בחירת מודל
+        g.add(mesh(new BoxGeometry(0.46, 0.14, 0.1), MAT.wood, 0, 0.07, 0));
+        for (const sd of [-1, 1]) { const arm = mesh(new CylinderGeometry(0.026, 0.032, 0.54, 6), MAT.wood, sd * 0.245, 0.38, 0); arm.rotation.z = -sd * 0.17; g.add(arm); }
+        g.add(mesh(new BoxGeometry(0.7, 0.05, 0.06), MAT.wood, 0, 0.64, 0));
         // KINOR7_A2 (fix-a2; approved by the user's rule - the source is explicit): seven strings - Arachin 13b (134:437): "כנור של מקדש
         // של שבעת נימין היה" (five until now; in the instruments' chambers already seven)
-        for (let s = -3; s <= 3; s++) g.add(mesh(new CylinderGeometry(0.004, 0.004, 0.52, 3), MAT.salt, s * 0.068, 0.35, 0));
+        for (let s = -3; s <= 3; s++) g.add(mesh(new CylinderGeometry(0.004, 0.004, 0.48, 3), MAT.salt, s * 0.055, 0.38, 0));   // KINOR_FRAME_503: מן התיבה (0.14) עד הקורה (0.62)
         prop("lyre" + i, g, { p: [0, 0.1, 0.05], r: [0, 0, 0] });   // MUSICIANS_305: upright (false until 2.0.13), on the hand (0.2 above it)
       }
       for (let i = 1; i <= 2; i++) {   // LEVITES_211: two harps (נבלים) - a tall frame with a resonator below and more strings; the form - model choice
