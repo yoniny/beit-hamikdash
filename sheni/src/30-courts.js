@@ -985,7 +985,18 @@
         for (let i = 0; i < 5; i++) { const lg = H2.cyl(g, 0.16, 0.16, 2.2, M2.cedar, cx, 4.98 + (i % 2) * 0.32, cz); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
         for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; H2.box(g, 0.55, 1.35, 0.55, M2.stoneSmooth, cx + Math.cos(a) * 1.25, 6, cz + Math.sin(a) * 1.25); }
         H2.lathe(g, [[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]], M2.bronze, cx, 7.35, cz);   // the pot
-        H2.cyl(g, 0.86, 0.86, 0.06, new MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.6 }), cx, 8.75, cz);   // the broth and the meat
+        H2.cyl(g, 0.86, 0.86, 0.06, new MeshStandardMaterial({ color: 0x8f6a3e, roughness: 0.35, emissive: 0x2a1606, emissiveIntensity: 0.4 }), cx, 8.75, cz);   // the broth
+        // NAZIR_MEAT_603 (יוני, 14.12.2026: ״תוסיף לדוד שמבשל את השלמים בלשכת הנזירים בשר ממש״): נתחי בשר מבושל בולטים מן המרק - איל
+        // השלמים (במדבר ו, יח); ביניהם הזרוע עם עצמה, ״ולקח הכהן את־הזרע בשלה מן־האיל״ (שם ו, יט; 4:244). הצורות והמספר - בחירת מודל
+        { const cooked = new MeshStandardMaterial({ color: 0x7a4128, roughness: 0.75 }), fat = new MeshStandardMaterial({ color: 0xd8c3a0, roughness: 0.7 }), bone = new MeshStandardMaterial({ color: 0xe8dcc4, roughness: 0.6 });
+          const chunk = (x, z, sx2, sy2, sz2, ry, m) => { const o = new Mesh(new SphereGeometry(0.22, 12, 9), m || cooked); o.scale.set(sx2, sy2, sz2); o.rotation.y = ry; o.position.set(cx + x, 8.8, cz + z); o.castShadow = true; g.add(o); };
+          chunk(-0.35, 0.2, 1.4, 0.7, 1.0, 0.4); chunk(0.3, 0.35, 1.2, 0.65, 0.9, -0.7); chunk(0.1, -0.4, 1.5, 0.75, 1.0, 1.2); chunk(-0.45, -0.3, 1.0, 0.6, 0.8, 2.0); chunk(0.5, -0.1, 0.8, 0.5, 0.7, 0.3, fat);
+          // the shoulder: a long rounded piece with its bone out of one end, leaning on the rim
+          const sh = new Group(); sh.position.set(cx + 0.15, 8.9, cz + 0.05); sh.rotation.set(0, 0.6, 0.35); g.add(sh);
+          const m1 = new Mesh(new SphereGeometry(0.3, 14, 10), cooked); m1.scale.set(1.9, 0.8, 1.1); sh.add(m1);
+          const b1 = new Mesh(new CylinderGeometry(0.06, 0.07, 0.7, 10), bone); b1.rotation.z = HP; b1.position.set(0.8, 0.05, 0); sh.add(b1);
+          const b2 = new Mesh(new SphereGeometry(0.1, 10, 8), bone); b2.scale.set(1, 0.9, 1.2); b2.position.set(1.15, 0.05, 0); sh.add(b2);
+          for (const o of sh.children) o.castShadow = true; }
         // 1.9.1: the locks were under the pot and did not show - now larger and lighter, between the three stones at the hearth's edge (in
         // the fire, "תחת הדוד"), and a few more on the floor by the stool, where they shave
         const hairMat = new MeshStandardMaterial({ color: 0x5c3b22, roughness: 0.95, emissive: 0x1a0d05 });

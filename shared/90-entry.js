@@ -1200,10 +1200,17 @@
       let best = null, bd = Infinity;
       for (const p of P) { const d = Math.hypot(p.x - ent_wm.x, p.z - ent_wm.z); if (d < bd) { bd = d; best = p; } }
       if (here) here.textContent = best ? (bd <= 30 ? "אתה ליד: " : "בדרך אל: ") + best.title : "";
+      // (יוני, 14.12.2026: ״אם התחלתי ללכת זה כן נעלם?... שלא יישאר כל הזמן״): בזמן ההליכה התיבה נעלמת, וחוזרת כשהוא עומד ארבע שניות
+      { const now = performance.now(), mv = Math.hypot(ent_wm.x - (ent_wm.whereX == null ? ent_wm.x : ent_wm.whereX), ent_wm.z - (ent_wm.whereZ == null ? ent_wm.z : ent_wm.whereZ));
+        ent_wm.whereX = ent_wm.x; ent_wm.whereZ = ent_wm.z;
+        if (mv > 0.2) ent_wm.whereMoved = now;
+        const sel = el.querySelector("#tm-walk-from"), busy = sel && document.activeElement === sel;
+        el.style.display = busy || !ent_wm.whereMoved || now - ent_wm.whereMoved > 4000 ? "block" : "none"; }
       const pip = ent_wm.pipEl, r = pip && pip.style.display !== "none" ? pip.getBoundingClientRect() : null;
       el.style.top = ((r && r.height ? r.bottom : 56) + 6).toFixed(0) + "px";
     };
-    tick(); ent_wm.whereT = setInterval(tick, 700);
+    ent_wm.whereMoved = 0; ent_wm.whereX = null; ent_wm.whereZ = null;
+    tick(); ent_wm.whereT = setInterval(tick, 500);
   }
   function ent_walkerPip(on) {   // the small picture's frame and its button (the picture itself is drawn by ent_renderFrame)
     let el = ent_wm.pipEl;
