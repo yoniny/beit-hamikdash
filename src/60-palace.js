@@ -3825,7 +3825,7 @@
       const items = {};
       const plant = (k, x, z, i, named) => {
         (items[k] = items[k] || []).push({ x, y: Y + 0.3, z, s: (SP[k].palm || SP[k].arbor ? 1 : 1.35) * (0.9 + 0.2 * rnd(i * 7.3 + 1)), ry: rnd(i + 900) * 6.283 });
-        if (named) ctx.labels.push({ text: SP[k].name, x, y: Y + 0.3 + (SP[k].palm ? 6.4 : SP[k].arbor ? 4.0 : (spGeo(k).topY || 4) * 1.35 + 0.9), z, size: 2, far: 160, onTop: true, layer: "palace" });   // GARDEN_VIEW_603 (יוני, 14.12.2026: ״לזה אין תוויות״): נראות גם מן המבט הרחב, ולא נבלעות בצמרות
+        if (named) ctx.labels.push({ text: SP[k].name, x, y: Y + 0.3 + (SP[k].palm ? 6.4 : SP[k].arbor ? 4.0 : (spGeo(k).topY || 4) * 1.35 + 0.9), z, size: 2.8, far: 160, onTop: true, layer: "palace" });   // GARDEN_VIEW_603 (יוני, 14.12.2026: ״לזה אין תוויות״): נראות גם מן המבט הרחב, ולא נבלעות בצמרות
       };
       const KEYS = Object.keys(SP);
       // the west bed's four columns nearest the way (x 59.6..87.5, three rows each): one of each kind, named - the low ones in the front
