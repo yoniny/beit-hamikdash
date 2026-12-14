@@ -101,9 +101,9 @@
         cam.getWorldPosition(_cp);
         const busy = demoOn();
         for (const Z of ZONES) {
-          const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 90;
+          const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;   // WALKERS_FAR_603 (יוני, 14.12.2026: ״למה א״א לעשות אנשים הולכים גם במבט מרוחק״): נראים עד 260 אמות מתחומם (עד 6.0.2 - 90)
           const lay = Z.layer ? ctx2.layers && ctx2.layers[Z.layer] : null;
-          const near = !busy && (!Z.layer || (lay && lay.visible)) && Math.hypot(_cp.x - cx, _cp.z - cz) < R && _cp.y < (Z.y == null ? 40 : Z.y) + 120;
+          const near = !busy && (!Z.layer || (lay && lay.visible)) && Math.hypot(_cp.x - cx, _cp.z - cz) < R && _cp.y < (Z.y == null ? 40 : Z.y) + 300;
           if (!near) { if (Z.W) for (const W of Z.W) W.K.G.visible = false; continue; }
           if (Z.bi == null) build(Z);
           if (!Z.ready) { stepBuild(Z); continue; }
@@ -111,13 +111,13 @@
             W.K.G.visible = true;
             if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
             if (W.tx == null) { pick(Z, W); continue; }
-            const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 1.15 * dt;
+            const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 2.1 * dt;   // WALKERS_FAST_603 (יוני: ״כדאי שילכו קצת יותר מהר״): 2.1 אמות בשנייה (עד 6.0.2 - 1.15)
             if (d < 0.2) { W.tx = null; W.wait = 1.5 + Z.rnd() * 5; FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); continue; }
             const goal = Math.atan2(dx, dz); let dy = goal - W.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
             W.yaw += dy * Math.min(1, dt * 4);
             const s = Math.min(v, d); W.x += dx / d * s; W.z += dz / d * s;
             const c = cellAt(Z, W.x, W.z); if (c >= 0 && Z.ok[c]) W.y = Z.h[c];
-            W.ph += dt * 7.5;
+            W.ph += dt * 10.5;
             FKW.stand(W.K, W.x, W.y + Math.abs(Math.sin(W.ph)) * 0.04, W.z, W.yaw, 0);
           }
         }
