@@ -4006,7 +4006,10 @@
       // --- the wood chamber
       H2.box(g, X1 - ix0, 0.3, 4.8, M2.marble, icx, FYK, -62.6);
       H2.stairs(g, { width: 2, totalRise: 2.5, steps: 5, dir: "S", x: 74.5, y: 13.5, z: -70, tread: 0.5 });   // in the court wall's thickness
-      leaf(1.84, 73.5, FYK + 0.3, -64.85, -0.6);
+      // CLOSED_ROOMS_603 (יוני, 14.12.2026: ״לשכת הגולה ולשכת העץ לא צריכות להיות סגורות מכל הצדדים משום צניעות?״; ״איך הכהן ישן, בלשכה
+      // פתוחה?״): שתי הלשכות סגורות מכל צדיהן ומקורות; עד עכשיו דלתותיהן עמדו פתוחות למחצה, ופנים הלשכה נראה מבחוץ. עכשיו סגורות. רואים
+      // את פנימן רק בהסרת הגגות (״פתח את הלשכות״, ומבט המקום) - כלי צפייה
+      leaf(1.84, 73.5, FYK + 0.3, -64.85, 0);
       H2.box(g, 3.9, 1, 2, M2.cedar, icx, FYK + 0.3, -61.3);                 // the bed, along the south wall
       H2.box(g, 3.7, 0.5, 1.8, clothMat, icx, FYK + 1.3, -61.3);
       H2.box(g, 0.9, 0.5, 1.8, linenMat, ix0 + 0.6, FYK + 1.8, -61.3);       // the pillow
@@ -4041,7 +4044,7 @@
       wb2(ix0, icx - 1.2, -55.2, ZS);                                        // south wall, with the door to the court
       wb2(icx + 1.2, X1, -55.2, ZS);
       ctx2.lishkotCut.push(wb(icx - 1.2, icx + 1.2, FYK + DH, TOP, -55.2, ZS));
-      leaf(2.2, icx - 1.2, FYK + 0.3, -55.35, 0.6);
+      leaf(2.2, icx - 1.2, FYK + 0.3, -55.35, 0);   // CLOSED_ROOMS_603
       F_GOLAH(icx, -57.2, FYK + 0.3, null, 0.62);
       lbl("לשכת הגולה ובור הגולה", icx, 31.8, -51.6, 2);   // before the room's door, for the same reason
     }
