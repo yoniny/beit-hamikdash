@@ -2941,12 +2941,12 @@
         if (rb) evX.push([9.2, () => { if (mOn && W5) W5.set(false); }], [12.6, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
         DW.run(keys.concat(DOOR_OUT), caps, () => stopM(true, done), [...evX, [keys[keys.length - 1][0], () => { if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false); }], [DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
           { soft: true, count: keys.length,
-            // MES_ORBIT_603: בשיטת המסבה הלולית - העין מחוץ למסבה (כותלה החיצון פתוח בזמן הזה), שבע וחצי אמות מן העמוד, באותה זווית שהכהן
-            // בה ומעט מעליו, ומביטה אל העמוד: כל הלול נראה, והמבט סובב עם הכהן בלי קפיצות. אחר כך - שוב העין שבהליכה
+            // MES_ORBIT_603: בשיטת המסבה הלולית - העין מחוץ למסבה (כותלה החיצון פתוח בזמן הזה), תשע אמות ממזרח לעמוד, ומעט מעל הכהן:
+            // כל הלול נראה, הכהן סובב בתוכו, והמבט אינו מסתובב ואינו קופץ. אחר כך - שוב העין שבהליכה
             camFn: !rb && MM === "spiral" ? () => {
               const t = DW.now(); if (!(t >= 0) || t > tSp) return null;
               const sN = Math.min(Math.round((curRoof() - 22) * 2), t / 0.25 + 2.5), th = sN * Math.PI / 6, y = 22 + sN * 0.5;
-              return [[-6 + Math.cos(th - 0.5) * 7.5, y + 3.4, -28.5 + Math.sin(th - 0.5) * 7.5], [-6, y + 0.6, -28.5]];
+              return [[3, y + 3.2, -28.5], [-6, y + 0.4, -28.5]];   // (מסביב, ברדיוס - העין נכנסה לתאים שליד המסבה; עכשיו ממזרח, מן האולם, אל הפתח שנפתח, ועולה עם הכהן)
             } : null });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
       };
       ctx2.shared.mesibahStop = () => stopM(false);
