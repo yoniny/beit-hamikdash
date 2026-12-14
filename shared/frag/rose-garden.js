@@ -13,8 +13,6 @@
     const stone = new MeshStandardMaterial({ color: 0xb3a07c, roughness: 0.9 });
     const soilM = new MeshStandardMaterial({ color: 0x6b5236, roughness: 1 });
     const pathM = new MeshStandardMaterial({ color: 0xa89a7c, roughness: 0.95 });
-    const leafM = new MeshStandardMaterial({ color: 0x3f6b33, roughness: 0.85 });
-    const roseM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
     // the ground: soil beds along x, a path between each two and round the edge, following the ground
     const W = x1 - x0, D = z1 - z0;
     const soil = new PlaneGeometry(W, D, Math.ceil(W / 2), Math.ceil(D / 2)).rotateX(-Math.PI / 2);
@@ -29,27 +27,94 @@
       g.computeVertexNormals(); bedG.push(g);
     }
     if (bedG.length) { const bm = new Mesh(mergeGeometries(bedG), soilM); bm.receiveShadow = true; bm.userData.noPick = true; G.add(bm); }
-    // the bushes and their roses (red, pink and white)
-    const bush = [], rose = [];
+    // REAL_ROSES_603 (יוני, 14.12.2026: ״לא אמיתי״, ״תעבור ריאלזם על הכל בשתי הבתים״): עד 6.0.2 כל שיח היה כדור ירוק, ועליו
+    // עשרות כדורים ורודים בקוטר חצי אמה. עכשיו כל שיח בנוי כמו שיח ורדים: גבעולים עולים מן הקרקע ונוטים החוצה, עלים מורכבים
+    // (חמישה עלעלים על כל עלה) לאורך הגבעולים, ופרחים בראשיהם. כל פרח הוא כוס של שלוש שורות עלי כותרת סביב לב סגור, ולצדם
+    // ניצנים. הצבע ורוד, כמו שהיה (יוני: ״ורדים אמורים להיות ורודים!״). מספר השיחים, גודלם וצורתם — בחירות מודל.
+    const leafM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, side: DoubleSide });
+    const stemM = new MeshStandardMaterial({ color: 0x4d5f2c, roughness: 0.9 });
+    const roseM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, side: DoubleSide, vertexColors: true, emissive: 0x3a0f1e });   // (מעט אור עצמי: עלי כותרת עבים מעבירים אור, ובלעדיו הם נראו סגולים ואפורים)
+    // עלה כותרת: משטח קטן שמתעקל על גליל סביב ציר הפרח, ונפתח החוצה כלפי מעלה
+    const petal = (R, w, h, open, ang, shade) => {
+      const g = new PlaneGeometry(w, h, 2, 2), p = g.attributes.position, col = [];
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i), v = p.getY(i) + h / 2, t = v / h, a = u / R;
+        const rad = R + open * t * t * h + 0.08 * Math.abs(u) / w;
+        p.setXYZ(i, rad * Math.sin(a), v * 0.92, rad * Math.cos(a));
+        const c = shade * (0.88 + 0.12 * t); col.push(c, c, c);
+      }
+      g.setAttribute("color", new Float32BufferAttribute(col, 3));
+      g.rotateY(ang); g.computeVertexNormals(); return g;
+    };
+    const parts = [];
+    { const bud = new SphereGeometry(0.3, 7, 5).scale(1, 1.15, 1).translate(0, 0.3, 0), col = [];
+      for (let i = 0; i < bud.attributes.position.count; i++) col.push(0.82, 0.82, 0.82);
+      bud.setAttribute("color", new Float32BufferAttribute(col, 3)); parts.push(bud.toNonIndexed()); }
+    for (const [n, R, h, op, sh] of [[5, 0.34, 0.72, 0.12, 0.9], [6, 0.56, 0.7, 0.32, 0.96], [7, 0.8, 0.6, 0.62, 1]]) {
+      for (let k = 0; k < n; k++) parts.push(petal(R, (2 * Math.PI * R / n) * 1.4, h, op, (k + (n % 2 ? 0.5 : 0)) * 2 * Math.PI / n, sh).toNonIndexed());
+    }
+    const bloomG = mergeGeometries(parts);
+    const budG = (() => { const g = new SphereGeometry(0.5, 6, 5).scale(0.8, 1.35, 0.8).translate(0, 0.55, 0), col = [];
+      for (let i = 0; i < g.attributes.position.count; i++) col.push(0.8, 0.8, 0.8);
+      g.setAttribute("color", new Float32BufferAttribute(col, 3)); return g; })();
+    // עלה מורכב: ציר, ועליו חמישה עלעלים — זוג, זוג ואחד בקצה; כל עלעל מקופל מעט לאורכו
+    const leafG = (() => {
+      const pos = [], L = 1;
+      const leaflet = (cx, cy, dir, len, wid) => {
+        const ca = Math.cos(dir), sa = Math.sin(dir), P = (u, v, fold) => [cx + ca * u - sa * v, cy + sa * u + ca * v, fold];
+        const A = P(0, 0, 0), B = P(len * 0.45, wid / 2, 0.06 * len), C = P(len, 0, 0), D = P(len * 0.45, -wid / 2, 0.06 * len), M = P(len * 0.45, 0, -0.04 * len);
+        pos.push(...A, ...B, ...M, ...M, ...B, ...C, ...A, ...M, ...D, ...M, ...C, ...D);
+      };
+      leaflet(0.42, 0, 0.9, 0.32, 0.17); leaflet(0.42, 0, -0.9, 0.32, 0.17);
+      leaflet(0.7, 0, 0.75, 0.34, 0.18); leaflet(0.7, 0, -0.75, 0.34, 0.18);
+      leaflet(0.9, 0, 0, 0.4, 0.21);
+      pos.push(0, 0.01, 0, L, 0.01, 0, L, -0.01, 0);   // הציר
+      const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      g.rotateX(-Math.PI / 2); g.rotateY(-Math.PI / 2); g.computeVertexNormals(); return g;   // הציר לאורך z החיובי, העלה שוכב
+    })();
+    const stemG = new CylinderGeometry(0.5, 0.7, 1, 5, 1, true).translate(0, 0.5, 0);
+    const stems = [], leaves = [], blooms = [], buds = [];
+    const UP = new Vector3(0, 1, 0), d = new Vector3(), tip = new Vector3(), q2 = new Quaternion();
     for (const [a, b] of beds) for (let x = x0 + PW + 0.8; x < x1 - PW - 0.5; x += 1.5 + rr() * 0.3) for (const z of [a + 0.65, b - 0.65]) {
-      const zz = z + (rr() - 0.5) * 0.2, s = 0.45 + rr() * 0.25, y = gy(x, zz) + 0.09 + s * 0.75;
-      bush.push([x, y, zz, s]);
-      const n = 26 + Math.floor(rr() * 9);   // (the user: "ורדים אמורים להיות ורודים!" - many large pink blooms, a pink garden from afar)
-      for (let k = 0; k < n; k++) {
-        const th = rr() * Math.PI * 2, ph = Math.acos(1 - rr() * 1.3), r = s * 0.98;
-        rose.push([x + Math.cos(th) * Math.sin(ph) * r, y + Math.cos(ph) * r * 0.82, zz + Math.sin(th) * Math.sin(ph) * r, rr()]);
+      const bx = x + (rr() - 0.5) * 0.25, bz = z + (rr() - 0.5) * 0.25, by = gy(bx, bz) + 0.09, s = 0.8 + rr() * 0.45;
+      const nc = 9 + Math.floor(rr() * 4);
+      for (let c = 0; c < nc; c++) {
+        const th = rr() * Math.PI * 2, tilt = 0.15 + rr() * 0.55, len = s * (0.7 + rr() * 0.45);
+        d.set(Math.cos(th) * Math.sin(tilt), Math.cos(tilt), Math.sin(th) * Math.sin(tilt));
+        stems.push([bx, by, bz, d.x, d.y, d.z, len]);
+        tip.set(bx + d.x * len, by + d.y * len, bz + d.z * len);
+        // עלים לאורך הגבעול, פונים החוצה ומעט למעלה
+        const nl = 8 + Math.floor(rr() * 4);
+        for (let l = 0; l < nl; l++) {
+          const t = 0.22 + 0.74 * (l + rr() * 0.6) / nl, ph = th + (rr() - 0.5) * 3.2;
+          leaves.push([bx + d.x * len * t, by + d.y * len * t, bz + d.z * len * t, ph, 0.25 + rr() * 0.5, (0.42 + rr() * 0.16) * s, rr()]);
+        }
+        // פרח בראש הגבעול, ולפעמים עוד פרח או ניצן על ענף צדדי
+        blooms.push([tip.x, tip.y + 0.02, tip.z, d.x * 0.6, 1, d.z * 0.6, 0.17 + rr() * 0.07, rr()]);
+        if (rr() < 0.95) { const t = 0.7 + rr() * 0.2, sx = Math.cos(th + 1.3) * 0.18 * s, sz = Math.sin(th + 1.3) * 0.18 * s;
+          blooms.push([bx + d.x * len * t + sx, by + d.y * len * t + 0.08, bz + d.z * len * t + sz, sx * 3, 1, sz * 3, 0.14 + rr() * 0.06, rr()]); }
+        if (rr() < 0.55) { const t = 0.5 + rr() * 0.2, sx = Math.cos(th + 2.6) * 0.2 * s, sz = Math.sin(th + 2.6) * 0.2 * s;
+          blooms.push([bx + d.x * len * t + sx, by + d.y * len * t + 0.06, bz + d.z * len * t + sz, sx * 3, 1, sz * 3, 0.13 + rr() * 0.05, rr()]); }
+        if (rr() < 0.6) { const t = 0.55 + rr() * 0.25, sx = Math.cos(th - 1.4) * 0.16 * s, sz = Math.sin(th - 1.4) * 0.16 * s;
+          buds.push([bx + d.x * len * t + sx, by + d.y * len * t + 0.06, bz + d.z * len * t + sz, sx * 2, 1, sz * 2, 0.07 + rr() * 0.03, rr()]); }
       }
     }
     const M4 = new Matrix4(), Q = new Quaternion(), V = new Vector3(), S = new Vector3(), C = new Color();
-    const bi = new InstancedMesh(new IcosahedronGeometry(1, 1).scale(1, 0.8, 1), leafM, bush.length);
-    bush.forEach(([x, y, z, s], i) => { M4.compose(V.set(x, y, z), Q.identity(), S.set(s, s, s)); bi.setMatrixAt(i, M4); });
-    bi.instanceMatrix.needsUpdate = true; bi.castShadow = true; bi.userData.noPick = true; G.add(bi);
-    const ri = new InstancedMesh(new IcosahedronGeometry(0.25, 1), roseM, rose.length);
-    rose.forEach(([x, y, z, kind], i) => {
-      M4.compose(V.set(x, y, z), Q.identity(), S.set(1, 0.75, 1)); ri.setMatrixAt(i, M4);
-      ri.setColorAt(i, kind < 0.6 ? C.setRGB(0.95, 0.36, 0.62) : kind < 0.85 ? C.setRGB(0.99, 0.56, 0.76) : C.setRGB(0.85, 0.18, 0.5));   // pink, light pink, deep pink
+    const im = (geo, mat, n) => { const m = new InstancedMesh(geo, mat, n); m.userData.noPick = true; G.add(m); return m; };
+    const si = im(stemG, stemM, stems.length);
+    stems.forEach(([x, y, z, dx, dy, dz, len], i) => { Q.setFromUnitVectors(UP, d.set(dx, dy, dz)); M4.compose(V.set(x, y, z), Q, S.set(0.035, len, 0.035)); si.setMatrixAt(i, M4); });
+    const li = im(leafG, leafM, leaves.length); li.castShadow = true;
+    leaves.forEach(([x, y, z, ph, up, sc, k], i) => {
+      Q.setFromEuler(new Euler(-up, Math.PI / 2 - ph, (k - 0.5) * 0.8, "YXZ")); M4.compose(V.set(x, y, z), Q, S.set(sc, sc, sc)); li.setMatrixAt(i, M4);
+      li.setColorAt(i, C.setRGB(0.16 + k * 0.1, 0.38 + k * 0.14, 0.12 + k * 0.05));
     });
-    ri.instanceMatrix.needsUpdate = true; if (ri.instanceColor) ri.instanceColor.needsUpdate = true; ri.userData.noPick = true; G.add(ri);
+    const pink = (k) => (k < 0.55 ? C.setRGB(1, 0.46, 0.66) : k < 0.85 ? C.setRGB(1, 0.66, 0.8) : C.setRGB(0.95, 0.27, 0.52));   // ורוד, ורוד בהיר, ורוד עמוק
+    const ri = im(bloomG, roseM, blooms.length); ri.castShadow = true;
+    blooms.forEach(([x, y, z, dx, dy, dz, sc, k], i) => { Q.setFromUnitVectors(UP, d.set(dx, dy, dz).normalize()); q2.setFromAxisAngle(UP, k * 6.28); Q.multiply(q2);
+      M4.compose(V.set(x, y, z), Q, S.set(sc, sc, sc)); ri.setMatrixAt(i, M4); ri.setColorAt(i, pink(k)); });
+    const bi = im(budG, roseM, buds.length);
+    buds.forEach(([x, y, z, dx, dy, dz, sc, k], i) => { Q.setFromUnitVectors(UP, d.set(dx, dy, dz).normalize()); M4.compose(V.set(x, y, z), Q, S.set(sc, sc, sc)); bi.setMatrixAt(i, M4); bi.setColorAt(i, C.setRGB(0.9, 0.3, 0.5)); });
+    for (const m of [si, li, ri, bi]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     // a low stone fence, open (4 amot) on the side toward the gate
     const fence = [], FH = 0.9, FT = 0.4, OW = 4;
     const seg = (ax, az, bx, bz) => {
