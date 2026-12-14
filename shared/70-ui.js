@@ -688,7 +688,7 @@
     }, true);
   } catch (_) {}
   // 1.0.2: #tm-panel and #tm-xcard start 9 px below the fixed top bar of index.html (--topbar-h: 56 px, 44 px in a narrow window), as below the old 47 px header
-  var ui_AUTO_OFF_S = 30;   // 1.0.1-L (L.27): a feature a PLACE switched on goes off by itself after this many seconds; TIMER_30_503 (הערות יוני 12.2026, 67: ״כל מקום שהטיימר היום ל־15 שני׳ תאריך ל־30״; ״בשניהם״): 30, היה 15
+  var ui_AUTO_OFF_S = 30;   // 1.0.1-L (L.27): תכונה שמקום הדליק כבה מעצמו אחרי מספר שניות זה; TIMER_30_503 (הערות יוני 12.2026, 67: ״כל מקום שהטיימר היום ל־15 שני׳ תאריך ל־30״; ״בשניהם״): 30, היה 15
   // 1.0.2 (C): the window "מה חדש" - shown once for this version (ver = manifest.json's version); short plain Hebrew, one line a feature
   var UI_NEWS = {
     //@@slot UI_NEWS

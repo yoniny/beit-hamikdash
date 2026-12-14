@@ -1862,7 +1862,7 @@
       if (fh) boxHole(g, w, 0.3, d, M2.marble, cx, y0, cz, fh.x, fh.z, fh.w, fh.d);
       else H2.box(g, w, 0.3, d, M2.marble, cx, y0, cz);
       const sideWall = (nx, nz) => {   // the wall whose outer normal is (nx, nz)
-        if (opts && opts.noWall && opts.noWall.some(([ax, az]) => ax === nx && az === nz)) return;   // MESIBAH_ROOM_503: no wall there - the room goes on (the mesibah's part of the Madichin)
+        if (opts && opts.noWall && opts.noWall.some(([ax, az]) => ax === nx && az === nz)) return;   // MESIBAH_ROOM_503: אין שם כותל - החדר נמשך (חלק המסיבה שבלשכת המדיחין)
         const along = nx ? d : w;
         const wx = cx + nx * (w / 2 - T / 2), wz = cz + nz * (d / 2 - T / 2);
         const dro = doors.find((dr) => dr.dx === nx && dr.dz === nz);
@@ -2170,7 +2170,7 @@
         const k2 = new Mesh(new SphereGeometry(1, 12, 8), organM); k2.scale.set(0.26, 0.2, 0.22); k2.position.set(px + 0.28, y + 0.98, pz - MPIT.d / 2 - 0.3); g.add(k2);
         ctx2.labels.push({ text: "״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב)", x: px, y: y + 3.6, z: pz - MPIT.d / 2 - 0.7, size: 0.9, far: 140 });
       }
-      lbl("משם מסבה עולה לגג בית הפרוה", cx - 0.45, y + 8.4, cz - 5, 1.1);   // MESIBAH_ROOM_503 (״פתח למסיבה״ until now - the door is gone, the mesibah inside)   // SOUTH_SMALL_430: the door x 72.85..75.25 - clear of the west wall (x 72..72.8), its leaf not in it
+      lbl("משם מסבה עולה לגג בית הפרוה", cx - 0.45, y + 8.4, cz - 5, 1.1);   // MESIBAH_ROOM_503 (עד עכשיו ״פתח למסיבה״ - הדלת איננה, והמסיבה בפנים)   // SOUTH_SMALL_430: the door x 72.85..75.25 - clear of the west wall (x 72..72.8), its leaf not in it
     };
     // CHAMBERS_3_503: לשכת המדיחין לשיטת התוספות - תחת הקרקע, והיא עצמה מקום ההדחה: שני שולחנות שיש, כיור אבן ובו מים, דלי, וכהן מדיח
     // את הכרס (״והכרס מדיחין אותה בבית מדיחין כל צרכה״, תמיד ד, ב). המדרגות לאורך כותלה המערבי; הכלים ומקומם - בחירת מודל
@@ -2843,7 +2843,7 @@
         // "לשכת החותמות" by the names' reading - the north-west (reading a) or the north-east, beside the altar's stones (reading b):
         // "ארבעה חותמות היו במקדש, וכתוב עליהן, עגל, זכר, גדי, חוטא" (Shekalim 5:3; book 54, line 33) - four trays on a table by the
         // wall, in each a few tokens, its word over it. Ben Azzai's five ("וארמית כתוב עליהן ... חוטא דל, וחוטא עשיר") are told in
-        // the card, not drawn. MODEL CHOICES: the table, the trays, the tokens' look (SEALS_KLAF_503: פיסות קלף), their place in the room.
+        // בכרטיס, לא בציור. בחירות מודל: השולחן, הטסים, מראה החותמות (SEALS_KLAF_503: פיסות קלף), ומקומם בחדר.
         {
           const trayM = new MeshStandardMaterial({ color: 0x6a4a30, roughness: 0.85 });
           const WORDS = ["עגל", "זכר", "גדי", "חוטא"];
@@ -2867,7 +2867,7 @@
             const tz = cz - 5.6, L = 6.5, Dp = 1.8, Ht = 1.3;
             H2.box(par, L, 0.14, Dp, M2.cedar, cx, FL + Ht - 0.14, tz);                                  // the top
             H2.box(par, L - 0.3, Ht - 0.14, Dp - 0.5, M2.cedar, cx, FL, tz);                            // the body
-            H2.box(par, L - 0.1, 0.12, Dp - 0.3, M2.cedar, cx, FL, tz);                                 // the plinth
+            H2.box(par, L - 0.1, 0.12, Dp - 0.3, M2.cedar, cx, FL, tz);                                 // הבסיס
             WORDS.forEach((w, i) => {
               const x = cx - 2.4 + i * 1.6;
               H2.box(par, 1.36, 0.08, 1.4, trayM, x, FL + Ht, tz);
@@ -2905,7 +2905,7 @@
       // the south-west chamber, "לשכת טלאי קרבן", ten lambs of every size, some lying - "אין פוחתין מששה טלאים המבקרין בלשכת הטלאים...
       // ומוסיפין עד לעולם" (Arachin 2:5; 84, line 11). The lamb is the demonstration's (55-tamid.js: the body 0.6 x 0.58 x 1.1, at 0.72),
       // made of a few shared pieces; a lamb is "בן שנתו", so the sizes go from a young one to a yearling (0.72 .. 1.18). In the north-east
-      // chamber, "בה גנזו בני חשמונאי את אבני המזבח ששקצום מלכי יון" (Middot 1:6): a heap of broken stones (BROKEN_STONES_503), unhewn ("אבנים שלמות", Middot
+      // הלשכה, ״בה גנזו בני חשמונאי את אבני המזבח ששקצום מלכי יון״ (מידות א, ו): ערמת אבנים שבורות (BROKEN_STONES_503), שלא נגעה בהן ברזל (״אבנים שלמות״, מידות
       // 3:4), in each gates' reading at that chamber's own place. Their number, places, poses and sizes - model choices.
       {
         const SW = chC(-1, 1);   // the lambs' chamber (MOKED_WIDE_211: its middle (-28.25, -61.75); its doorway in the north wall, at x -25)
@@ -2991,7 +2991,7 @@
             if (!off.has(kk)) off.set(kk, 0.72 + rnd() * 0.5);
             v.multiplyScalar(off.get(kk));
             const d = v.dot(ax);
-            if (d < cut) v.addScaledVector(ax, cut - d);   // the broken face: flat
+            if (d < cut) v.addScaledVector(ax, cut - d);   // פני השבר: שטוחים
             pa.setXYZ(i, v.x, v.y, v.z);
           }
           gq.computeVertexNormals();
@@ -2999,7 +2999,7 @@
         }
         stoneMat.roughness = 1; stoneMat.flatShading = true; stoneMat.needsUpdate = true;
         for (const [par, dx] of [[mokedDef, 0], [mokedRosh, -6.5]]) {
-          for (let i = 0; i < 18; i++) {   // chips among the stones
+          for (let i = 0; i < 18; i++) {   // שברים קטנים בין האבנים
             const c = new Mesh(shards[i % 7], stoneMat), a2 = rnd() * 6.283, r2 = 0.8 + rnd() * 2.6;
             c.position.set(NEc[0] + dx + 0.3 + Math.cos(a2) * r2, FL + 0.08, NEc[1] - 0.3 + Math.sin(a2) * r2);
             c.scale.setScalar(0.1 + rnd() * 0.12); c.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
@@ -3440,11 +3440,11 @@
             for (let i = 0; i < 64; i += 2) { x.fillStyle = i % 4 ? "rgba(150,135,110,.10)" : "rgba(255,255,255,.18)"; x.fillRect(i, 0, 1, 256); }
             for (let j = 0; j < 256; j += 2) { x.fillStyle = "rgba(120,105,80,.07)"; x.fillRect(0, j, 64, 1); }
             for (const y0 of [22, 222]) { x.fillStyle = "#b8a37c"; x.fillRect(0, y0, 64, 5); x.fillRect(0, y0 + 8, 64, 2); }
-            for (let i = 1; i < 64; i += 3) { x.fillStyle = "rgba(170,155,125,.9)"; x.fillRect(i, 248, 1, 8); x.fillRect(i, 0, 1, 6); }   // the fringes
+            for (let i = 1; i < 64; i += 3) { x.fillStyle = "rgba(170,155,125,.9)"; x.fillRect(i, 248, 1, 8); x.fillRect(i, 0, 1, 6); }   // הציציות שבשוליים
             const t = new CanvasTexture(c); t.anisotropy = 4; return t;
           })();
           const towelM = new MeshStandardMaterial({ color: 0xffffff, map: towelTex, roughness: 1, metalness: 0, side: DoubleSide });
-          const clothGeo = (w, h, sw, k) => {   // a cloth hanging from its top edge: soft vertical folds, the hem a little wavier
+          const clothGeo = (w, h, sw, k) => {   // בד תלוי משפתו העליונה: קפלים רכים לאורכו, והשולי מעט גלי יותר
             const geo = new PlaneGeometry(w, h, 8, Math.max(8, Math.round(h * 16)));
             geo.translate(0, -h / 2, 0);
             const P = geo.attributes.position;
@@ -3466,7 +3466,7 @@
           }
           const towelProp = new Mesh(clothGeo(0.45, 1.15, 0.03, 3), towelM);
           towelProp.userData.noPick = true;
-          {   // TOWEL_REAL_503: the towel in his hand sways - its lower part lags behind the hand's moves and swings back (a damped spring)
+          {   // TOWEL_REAL_503: המטפחת שבידו מתנודדת - חלקה התחתון מאחר אחרי תנועות היד וחוזר (קפיץ מרוסן)
             const P = towelProp.geometry.attributes.position, B0 = towelProp.geometry.userData.base, last = new Vector3(), wp = new Vector3();
             let vx = 0, vz = 0, ox = 0, oz = 0, had = false;
             ctx2.animated.push(() => {
@@ -3568,7 +3568,7 @@
           // ---- for the demonstration (50-heichal.js MESIBAH_DEMO)
           ctx2.shared.tevilaWay = {
             MX, MZ, YF, YC, YR, FL, SH, NST, RISE, COLR, POOL, PB, RP, WATER: YF - 0.15, FIRE,
-            TOWEL: [towel.position.x, towel.position.y - 0.47, towel.position.z],   // TOWEL_REAL_503: the group hangs from the peg; the hand goes to its middle, as before
+            TOWEL: [towel.position.x, towel.position.y - 0.47, towel.position.z],   // TOWEL_REAL_503: הקבוצה תלויה ביתד; היד הולכת לאמצעה, כמו קודם
             stepTop: (k) => FL - RISE * (k + 1),
             towel, towelProp, ripple, door, root,
             see: (v) => setSee(v),
@@ -4037,7 +4037,7 @@
       // הוזזה דרומה עד שגבה צמוד לו; ושל ״פתח הר הבית״ לרש״י - הסורג (x 248.5, ופנייתו מזרחה ב־z -14 עד x 256) עבר בתוכה: הוזזה מזרחה, מחוץ לסורג
       // LESSER_BIG_503: גם היא בגודל מלא (יוני: ״ב״) - ממערב לה חצאי העיגולים של חמש עשרה המעלות (steps15Round: התחתונה ברדיוס עשרים ושתיים סביב x 98.5 -
       // בחזית הלשכה, z -8.65, היא מגיעה עד x 118.7), וממזרח מנורת הזהב של השמחה, שהוזזה בשבילה אחת עשרה אמה פנימה (57-add208.js SPOT
-      // "mid": x 152, z -20; its ladders' feet and young priests 6.5 round it): x 119.2..144.7 (117..136 until now)
+      // ״mid״: x 152, z -20; רגלי סולמותיו והפרחי כהונה 6.5 סביבו): x 119.2..144.7 (117..136 עד עכשיו)
       // LESSER_GAP_503 (יוני, 13.12.2026: ״עדיין נראה כשני חלקים תאחד או תרחיק קצת״): כפי שהיא מצוירת (מידת העזרות מזיזה אותה שתיים
       // וחצי צפונה) עמד גבה בתוך עובי הכותל שמאחוריה (z -28.8..-26.3), ונראה כחלק אחר של אותו כותל. הורחקה שלוש אמות דרומה - חצי אמה
       // בינה ובין הכותל, בניין לעצמו
@@ -4478,7 +4478,7 @@
       // guards' benches and a lamp stand - "שהכהנים שומרים מלמעלה" (Middot 1:5); the furniture - model choices. Until 1.9.2 a solid
       // block 14 x 7.5 x 10 with a roof slab and a door leaf on its north face.
       room(-78, -67.5, 14, 10, 7.5, 40.9, { dx: 0, dz: -1 }, null, 0, (cx, cz, y) => {   // DALK_TYT_440 (the checks): on the wall's cap (its top 40.9), as Avtinas' - until now from 40.5, its floor in the cap
-        H2.box(g, 9, 0.65, 1.5, M2.cedar, cx, y, cz + 2.9);         // a bench along the court side (NITZ_SIT_503: 0.65 high, to sit on; until now 1)
+        H2.box(g, 9, 0.65, 1.5, M2.cedar, cx, y, cz + 2.9);         // ספסל לאורך צד העזרה (NITZ_SIT_503: גובה 0.65, לשבת עליו; עד עכשיו 1)
         H2.box(g, 1.5, 0.65, 4.5, M2.cedar, cx - 4.9, y, cz - 0.4); // and one along the west wall
         H2.cyl(g, 0.14, 0.24, 2.4, M2.cedar, cx + 4.6, y, cz + 2.6);   // a lamp stand
         H2.cyl(g, 0.34, 0.2, 0.3, clay, cx + 4.6, y + 2.4, cz + 2.6);
@@ -4495,7 +4495,7 @@
           // NITZ_KOHEN_503: הכהנים שבעלייה - הדמויות המלאות, ב־57-chatat.js (עד עכשיו כאן שלוש דמויות פשוטות של ההמון, יושבות על הספסל)
           PPn.crowd(NG, [[-79.7, -65.4, HP * 0.6], [-76.3, -65.4, -HP * 0.6]],   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "levi", tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });
         } catch (_) {}
-        { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -65.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // a torch by the Levites
+        { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -65.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // אבוקה אצל הלויים
         ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -65.5, size: 0.9, layer: "nitzotzGuards" });
         ctx2.layers = ctx2.layers || {}; ctx2.layers.nitzotzGuards = NG;
         const TO = () => ctx2.shared.tefOff;
@@ -4777,7 +4777,7 @@
           let y = v[1], z = v[2];
           // GABEN_503 (הערות יוני 12.2026, ב2 6: ״את הגבן... תעשה כפוף ממש״): הגב כפוף הרבה יותר (מ־0.62 ל־1.05) והחטוטרת גדולה ורחבה (עד כאן 0.085)
           z -= 0.17 * Math.exp(-0.5 * Math.pow((y - 1.6) / 0.11, 2)) * Math.exp(-0.5 * Math.pow(v[0] / 0.15, 2)) * sst(-0.02, -0.12, z);   // the hump
-          [y, z] = bend(y, z, 1.84, 1.93, -0.55);   // the neck back (the face still forward)
+          [y, z] = bend(y, z, 1.84, 1.93, -0.55);   // הצוואר לאחור (הפנים עדיין קדימה)
           [y, z] = bend(y, z, 1.22, 1.8, 1.05);     // the back bent
           v[1] = y; v[2] = z;
         };

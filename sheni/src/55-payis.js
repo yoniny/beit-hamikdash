@@ -582,7 +582,7 @@
       }
       // into the house, round the hearth, up to its holy half
       // (FLOOR_211: the house is one floor, at the court's level - five steps inside each gate come up to it from the landing)
-      // PAYIS_STAIRS_212: from the landing (13.5) through the gate and up the five steps inside it (MOKED_NORTH_503: z -86.5..-84, עד הרצפה שבגובה 16 - הפנים הצפוניים עשר אמות צפונה יותר)
+      // PAYIS_STAIRS_212: מן הרחבה (13.5) דרך השער ובחמש המעלות שבתוכו (MOKED_NORTH_503: z -86.5..-84, עד הרצפה שבגובה 16 - הפנים הצפוניים עשר אמות צפונה יותר)
       const inMem = tyt ? (adj ? [[-12.3, Y, -73.3], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, S6, -88.5], [-18.9, S6, -87.6], [-18.9, Y, -77.4], [-22.6, Y, -75.2], [-22.6, Y, -68.2], [-22.4, Y, -67]])   /* HEARTH_RING_503: סביב המדורה ממערב, ולא דרכה */ : adj ? [[-7.5, Y, -73.3], [-7.6, Y, -69.2], [-12.6, Y, -68.4], [-13.4, Y, -67]] : [[-18.9, YM, -88.5], [-18.9, YM, -86.6], [-19.4, Y, -84.0], [-22.6, Y, -80.6], [-22.6, Y, -68.2], [-22.4, Y, -67]];   // MOKED_NORTH_503
       const inTor = tyt ? (adj ? [[-11.8, Y, -72.0], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, S6, -88.75], [-17.2, S6, -87.6], [-17.2, Y, -77.4], [-13.9, Y, -75.2], [-13.9, Y, -68.2], [-13.9, Y, -67]])   /* HEARTH_RING_503: ממזרח */ : adj ? [[-7.0, Y, -71.6], [-7.2, Y, -68.6], [-12.2, Y, -67.6], [-13.9, Y, -66.6]] : [[-16.9, YM, -88.75], [-17.2, YM, -86.6], [-16.6, Y, -84.0], [-13.9, Y, -80.6], [-13.9, Y, -68.2], [-13.9, Y, -67]];
       // PAYIS_JUMP_501 (its check: the last leg, to the ring, took a fifth of the time - 12 amot a second): the time by the legs' lengths

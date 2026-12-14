@@ -40,27 +40,27 @@
     try {
       const NG = ctx2.layers && ctx2.layers.nitzotzGuards;
       if (NG) {
-        const NA = new Group(); NA.name = "nitzAwake"; NG.add(NA);   // NITZ_MODE_503: the awake ones; the sleepers in nitzSleep (below)
+        const NA = new Group(); NA.name = "nitzAwake"; NG.add(NA);   // NITZ_MODE_503: הערים; הישנים - ב־nitzSleep (למטה)
         const FKN = tm_figKit(ctx2, SH.priestKit, NA);
         // NITZ_SIT_503 (יוני, 13.12.2026: ״תושיב אותם על הספסל ולא שיעמדו כפסלים״): יושבים על הספסל שבצד העזרה, פניהם אל העלייה - ״עליות לא
         // נתקדשו״ (תפארת ישראל, בכרטיס), והשומר יושב, ועומד כשבא איש הר הבית (רמב״ם בית הבחירה ח, י: ״וכל משמר שאינו עומד...״). הגוף מורד
         // עד שהירכיים על הספסל; הכתונת על ברכיו ויורדת מהן אל הרצפה, והידיים על הברכיים. התנוחה - בחירת מודל
         const FLR = 41.2, SEAT = FLR + 0.65,   /* (the room's floor is 41.2 - room() lays it 0.3 over its base 40.9) */ KFk = FKN.KF, FS = KFk.FS, KKk = FKN.KK;
         const W2s = (q) => (KKk.white ? KKk.white(q) : q);
-        const gLap = W2s(new BoxGeometry(0.5, 0.24, 0.64)), gDrp = W2s(new BoxGeometry(0.48, 1, 0.2).translate(0, 0.5, 0));   // NITZ_SIT_503: the lap; the hanging robe (height by scale)
+        const gLap = W2s(new BoxGeometry(0.5, 0.24, 0.64)), gDrp = W2s(new BoxGeometry(0.48, 1, 0.2).translate(0, 0.5, 0));   // NITZ_SIT_503: הברכיים; הגלימה התלויה (הגובה לפי קנה המידה)
         if (FKN) [[-81, -64.85, Math.PI], [-78, -64.85, Math.PI], [-75, -64.85, Math.PI]].forEach(([x, z, yaw], i) => {
-          const K = FKN.kohen(i + 3, "nitzotzKohenFull"), hipY = FS;   // the hip in his own frame (FS over his feet)
-          const gy = SEAT + 0.17 - hipY, fy = FLR - gy;   // the hip 0.17 over the seat: the thighs on it, not in it   // his frame's origin under the seat; the floor in his frame
+          const K = FKN.kohen(i + 3, "nitzotzKohenFull"), hipY = FS;   // הירך במסגרתו (FS מעל רגליו)
+          const gy = SEAT + 0.17 - hipY, fy = FLR - gy;   // הירך 0.17 מעל המושב: הירכיים עליו, לא בתוכו   // ראשית המסגרת שלו תחת המושב; הרצפה במסגרתו
           FKN.stand(K, x, gy, z, yaw);
           const mk2 = (geo) => { const m = new Mesh(geo, KKk.mRobe); m.castShadow = true; m.userData.noPick = true; K.G.add(m); return m; };
-          // the lap and the robe hanging from the knees to the floor - one cloth, as a seated man in a long kutonet looks; the feet under its hem
+          // הברכיים והגלימה תלויה מן הברכיים עד הרצפה - בד אחד, כמו שנראה איש יושב בכתונת ארוכה; הרגליים תחת שוליה
           const kneeY = hipY + 0.02, LAPD = 0.62, lap = mk2(gLap), drp = mk2(gDrp);
           lap.position.set(0, kneeY - 0.1, LAPD / 2 - 0.02);
           drp.scale.set(1, kneeY - fy, 1); drp.position.set(0, fy, LAPD - 0.1);
           for (const sd of [1, -1]) {
             const ft = K.G.children.find((o) => o.isMesh && o.geometry === KFk.footG[sd]);
             if (ft) ft.position.set(sd * 0.12 * FS, fy, LAPD - 0.02);
-            FKN.reachL(K, sd, sd * 0.15 * FS, kneeY + 0.06, LAPD - 0.12);   // the hand on the knee
+            FKN.reachL(K, sd, sd * 0.15 * FS, kneeY + 0.06, LAPD - 0.12);   // היד על הברך
           }
           // NITZ_HEM_503 (סריקת ההדגמות, 13.12.2026: ״כפות הרגליים 1.09 אמות מתחת לרצפה״): הכתונת של הכהן העומד, כשהגוף הורד אל הספסל, ירדה
           // בשוליה 0.44 אמה אל תוך הרצפה. עכשיו - כל חלק שיורד מתחת לרצפה מוגבל מעט מעליה (בתוך הספסל, שם הוא מוסתר)

@@ -964,7 +964,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         // a slide's time goes by the chosen pace alone, in every mode - no longer by the length of its text (9 to 45 seconds until
         // 2.0.4); a slide of several views gets no less than three seconds a view (told to the user 12:20)
         const base = speed >= 1.3 ? 12000 : speed <= 0.75 ? 7000 : 10000;
-        if (s.ms > 0) return s.ms * base / 10000;   // KELIM_TOUR_503: a slide's own time (by the length of its words), scaled by the pace
+        if (s.ms > 0) return s.ms * base / 10000;   // KELIM_TOUR_503: זמנה של שקופית לפי אורך דבריה, כפול הקצב
         // TOUR_SLOW_503 (הערות יוני 12.2026, 2 ב: ״התזוזה שבתוך השקופית מהירה מדי, ולא מספיקים לראות״): כל מבט בשקופית — לפחות
         // שש שניות (היו שלוש), והמעבר אליו — שתי שניות וחצי (היה שנייה וחצי)
         return Math.max(base, (1 + (Array.isArray(s.then) ? s.then.length : 0)) * tour_VIEW_MS);
@@ -1702,7 +1702,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           if (cur && cur.anim) cur.anim.scrolled = true;
         }, { passive: true });
       }
-      // REPORT_PAUSE_503: paused for the report window - back on its way when the window closes (sent or cancelled)
+      // REPORT_PAUSE_503: נעצר בזמן חלון הדיווח - וממשיך כשהחלון נסגר (נשלח או בוטל)
       let repPaused = false;
       setInterval(() => {
         if (!repPaused) return;

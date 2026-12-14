@@ -1197,9 +1197,9 @@
         if (!o.isMesh || o.isInstancedMesh || !o.geometry) return;
         let v = true; for (let q = o; q && q !== grp; q = q.parent) if (!q.visible) { v = false; break; } if (!v) return;
         try { bb.setFromObject(o); } catch (_) { return; }
-        if (bb.isEmpty() || bb.max.y - bb.min.y > 1.3 || (bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) < 4) return;   // a thin, wide slab
+        if (bb.isEmpty() || bb.max.y - bb.min.y > 1.3 || (bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) < 4) return;   // לוח דק ורחב
         const k = lv1.findIndex((h) => Math.abs(bb.max.y - h) < 0.7);
-        if (k < 0 || k > 2) return;   // the three floors (not the roof)
+        if (k < 0 || k > 2) return;   // שלוש הקומות (לא הגג)
         const d = bb.distanceToPoint(tg);
         if (!best[k] || d < best[k].d) best[k] = { d, b: bb.clone() };
       });
@@ -1238,7 +1238,7 @@
         if (f >= 1) { HS.f0 = -1; hsG.visible = false; hsM.opacity = 0.92; hsE.opacity = 1; hsTagClear(); } else if (f > 0) { hsM.opacity = 0.92 * (1 - f); hsE.opacity = 1 - f; for (const t of hsTags) t.el.style.opacity = String(1 - f); }
         if (ctx2.requestRender) ctx2.requestRender();
       }
-      if (hsTags.length && ctx2.camera) {   // the tags follow their marks on the screen
+      if (hsTags.length && ctx2.camera) {   // התוויות הולכות אחרי סימניהן שעל המסך
         const el0 = ctx2.renderer ? ctx2.renderer.domElement : document.querySelector("canvas"), rc = el0.getBoundingClientRect(), v = new Vector3();
         for (const t of hsTags) {
           t.m.getWorldPosition(v); v.y += 0.9; v.project(ctx2.camera);
@@ -1703,7 +1703,7 @@
       }
       const chevM = new MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false });
       const chevG = new ConeGeometry(0.5, 1.3, 3);
-      ctx2.shared.__mesGlowM = { bodyM, edgeM, chevM };   // CHEV_FLOOR_503: the walk hides the bodies and lets the priest hide the chevrons (below, mesibahDemo)
+      ctx2.shared.__mesGlowM = { bodyM, edgeM, chevM };   // CHEV_FLOOR_503: ההליכה מסתירה את הגופים, ומניחה לכהן להסתיר את הסימנים (למטה, mesibahDemo)
       const SPACING = 5, SPEED = 5;   // amot between chevrons; amot a second
       const UPY = new Vector3(0, 1, 0), qv = new Quaternion(), mm = new Matrix4(), dv = new Vector3(), pv = new Vector3(), one = new Vector3(1, 1, 1);
       for (const W of WAYS_M) {

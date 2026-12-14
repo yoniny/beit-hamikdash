@@ -1339,7 +1339,7 @@
         const rm = new MeshBasicMaterial({ color: 0xff2a1a, depthTest: false, transparent: true }), HT = (28 + 4 * T6) / 2, IN = 14, LEN = 3.2, Y = TOP + 0.14;
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
           const cx = ACX + sx * (HT + IN) / 2, cz = ACZ + sz * (HT + IN) / 2;
-          const a = new Mesh(new BoxGeometry(HT - IN, 0.05, LEN), rm); a.position.set(cx, Y, ACZ + sz * (HT - LEN / 2)); a.renderOrder = 9; rvG.add(a);   // along x's edge
+          const a = new Mesh(new BoxGeometry(HT - IN, 0.05, LEN), rm); a.position.set(cx, Y, ACZ + sz * (HT - LEN / 2)); a.renderOrder = 9; rvG.add(a);   // לאורך שפת x
           const b = new Mesh(new BoxGeometry(LEN, 0.05, HT - IN), rm); b.position.set(ACX + sx * (HT - LEN / 2), Y, cz); b.renderOrder = 9; rvG.add(b);
           const sh = new Mesh(new CylinderGeometry(0.12, 0.12, 2.2, 8), rm); sh.position.set(ACX + sx * HT, Y + 3.9, ACZ + sz * HT); sh.renderOrder = 9; rvG.add(sh);
           const tip = new Mesh(new ConeGeometry(0.35, 0.8, 12), rm); tip.rotation.x = Math.PI; tip.position.set(ACX + sx * HT, Y + 2.4, ACZ + sz * HT);   /* RAAVAD_GHOST_503: גבוה יותר, שלא יסתיר את הקרן ואת מקומה */ tip.renderOrder = 9; rvG.add(tip);

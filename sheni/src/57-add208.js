@@ -274,7 +274,7 @@
       // הפרה מביתו, ללשכה שעל פני הבירה, צפונה מזרחה, ובית אבן היתה נקראת״ (פרה ג, א) — הכהן יושב בלשכה, בשתי השיטות; מקומו ותנוחתו — בחירת מודל
       for (const [grp2, yy, zz] of [[beIn, yU, -62.5], [beOut, yo, -96]]) {
         try { tm_people(ctx2).crowd(grp2, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
-        H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // a bench by the wall
+        H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // ספסל ליד הכותל
       }
     }
     SH.beitEven = {
@@ -2499,7 +2499,7 @@
             try { d.rig = PP.rig(G, 1, { robe: RB, skin: () => TN }); d.M = new Matrix4().makeScale(1.4, 1.4, 1.4); } catch (_) { d.rig = null; }
             B.jug.push(d);
           } else {
-            // the right hand of the crowd's standing figure (people-kit: W = (-0.1, 1.46, 0.27), its palm 0.1 before it) - in the group's units (x 1.4)
+            // יד ימין של הדמות העומדת של ההמון (people-kit: W = (-0.1, 1.46, 0.27), כף ידה 0.1 לפניו) - ביחידות הקבוצה (x 1.4)
             const t = torch(true), tilt = 0.2, grip = 0.4; t.rotation.z = tilt;
             t.position.set(-0.112 + grip * Math.sin(tilt), 2.016 - grip * Math.cos(tilt), 0.518); G.add(t); d.tor.push(t);
           }
@@ -2723,7 +2723,7 @@
           d.G.rotation.y = -a - (Math.PI / 2) * (1 - go) - 0.35 * go + 0.45 * go * Math.sin(1.7 * t + d.hop);
           if (b.jug.includes(d)) {
             juggle(d.tor, t, 1.25, 0.95 * (0.35 + 0.65 * go), i % 2 ? 1 : -1);
-            if (d.rig) {   // TORCH_HAND_503: the hands at the throw and the catch (juggle: x +-0.42, y 2.0, z 0.42 in the group's units), each up as it throws
+            if (d.rig) {   // TORCH_HAND_503: הידיים בזריקה ובקבלה (הלהטוט: x +-0.42, y 2.0, z 0.42 ביחידות הקבוצה), כל אחת למעלה כשהיא זורקת
               const rate = 0.95 * (0.35 + 0.65 * go);
               for (const sd of [1, -1]) {
                 const jp = Math.sin(2 * Math.PI * t * rate + (sd > 0 ? 0 : Math.PI));
@@ -3619,7 +3619,7 @@
         for (let k = 0; k < 70; k++) { c.strokeStyle = crust; c.globalAlpha = 0.3 + rn() * 0.4; c.lineWidth = 0.8 + rn() * 1.8; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); for (let x = 0; x <= 132; x += 12) c.lineTo(x, y0 + (rn() - 0.5) * 6); c.stroke(); }
         for (let k = 0; k < 30; k++) { c.fillStyle = inner; c.globalAlpha = 0.3 + rn() * 0.4; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 1 + rn() * 5, 0.6 + rn() * 2, rn() * 3, 0, Math.PI * 2); c.fill(); }
         c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t; };
-      // MEAT_ALL_503 (יוני: ״אולי טפל בכל הבשר שיש במודל?״): the cooked meat - a browned crust, its grain, and the paler meat where it was cut
+      // MEAT_ALL_503 (יוני: ״אולי טפל בכל הבשר שיש במודל?״): הבשר המבושל - קרום שחום, סיביו, והבשר הבהיר במקום החתך
       const rT1 = roastT("#7a3f22", "#4e2412", "#b0704a", 31), rT2 = roastT("#96562e", "#5e3018", "#c88a5c", 37);
       const meatM = new MeshStandardMaterial({ map: rT1, bumpMap: rT1, bumpScale: 0.7, roughness: 0.45 }), meatM2 = new MeshStandardMaterial({ map: rT2, bumpMap: rT2, bumpScale: 0.7, roughness: 0.5 });
       const boneM = new MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.6 });
@@ -3674,12 +3674,12 @@
         const EATERS = seats.map(([sx, sz2, yaw], i) => {
           const G = new Group(); G.position.set(sx + Math.sin(yaw) * FW, F + SEAT, sz2 + Math.cos(yaw) * FW); G.rotation.y = yaw; G.scale.setScalar(SC); SG2.add(G);
           const mk = (geo, m) => { const o2 = new Mesh(geo, m); o2.castShadow = true; o2.userData.noPick = true; G.add(o2); return o2; };
-          const arms = [-1, 1].map((sd) => ({ sd, S: new Vector3(sd * 0.245, 0.758, 0) }));   // EAT_HANDS_503: the arms - the kit's (RIG below)
+          const arms = [-1, 1].map((sd) => ({ sd, S: new Vector3(sd * 0.245, 0.758, 0) }));   // EAT_HANDS_503: הזרועות - של הערכה (RIG למטה)
           const food = mk(foodG[i % 2], foodM[i % 2]);
           return { G, arms, food, ph: i * 0.61, i };
         });
-        // EAT_HANDS_503 (יוני, 14.12.2026, על הגיליון: ״למה הידים נראות כך?״): until now each arm was drawn here - two tubes and a small ball
-        // for the hand. Now the kit's arms (PP.rig): the sleeves, the joints and a real hand, as every figure's in the model
+        // EAT_HANDS_503 (יוני, 14.12.2026, על הגיליון: ״למה הידים נראות כך?״): עד עכשיו כל זרוע צוירה כאן - שני צינורות וכדור קטן
+        // ליד. עכשיו הזרועות של הערכה (PP.rig): השרוולים, המפרקים ויד אמיתית, כמו לכל דמות במודל
         const RIG = tm_people(ctx2).rig(SG2, EATERS.length, { robe: 0xf1ede2, skin: (i) => i % 3 });
         const BOWL_L = new Vector3(-0.07, 0.36, 0.6), MOUTH_L = new Vector3(-0.03, 1.02, 0.17), REST_L = new Vector3(0.17, 0.33, 0.46);
         const pose2 = (tt) => {
@@ -3688,7 +3688,7 @@
             for (const A of e.arms) {
               const Wt = A.sd > 0 ? REST_L : BOWL_L.clone().lerp(MOUTH_L, kk), q2 = ik(A.S, Wt, A.sd);
               e.G.updateMatrix(); RIG.arm(e.i, A.sd, e.G.matrix, A.S, q2.E, q2.W);
-              if (A.sd < 0) { e.food.position.copy(q2.W).add(new Vector3(0, 0.0, 0.1)); e.food.visible = c > 0.2 && c < 0.7; }   // EAT_HANDS_503: in the fingers (the hand along the forearm, 0.1 beyond the wrist)
+              if (A.sd < 0) { e.food.position.copy(q2.W).add(new Vector3(0, 0.0, 0.1)); e.food.visible = c > 0.2 && c < 0.7; }   // EAT_HANDS_503: באצבעות (היד לאורך האמה, 0.1 מעבר לפרק)
             }
           }
           RIG.done();
@@ -3896,7 +3896,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const hideT = opt.red ? hairTex("#8e3a1e", "#5e2210", "#b0522c", 7) : hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = opt.red ? hairTex("#6e2c18", "#461a0e", "#8a4224", 11) : hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
         hideT.repeat.set(3, 5); legT.repeat.set(2, 3);
         const hide = new MeshStandardMaterial({ color: 0xffffff, map: hideT, bumpMap: hideT, bumpScale: 0.6, roughness: 0.82 }), dark = new MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.9 });
-        const legHide = opt.red ? hide : new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });   // COW_REAL_503: the heifer's legs in her hide's colour
+        const legHide = opt.red ? hide : new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });   // COW_REAL_503: רגלי הפרה בצבע עורה
         const gold = opt.plain ? new MeshStandardMaterial({ color: 0xd8ccb2, roughness: 0.5 }) : new MeshStandardMaterial({ color: 0xd8b04a, metalness: 0.9, roughness: 0.25 }), olive = new MeshStandardMaterial({ color: 0x5f7a3a, roughness: 0.7 });
         const add = (par, geo, m, at) => { const o = new Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
         const H = (v) => v.clone().sub(OXG.NECK);   // a point of the head's group (its pivot the neck's root)
@@ -3918,40 +3918,40 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // ביצה חלקה, אף כדור שחור ועיניים כנקודות, כבובת בד. עכשיו הראש כראש בקר: מצח שטוח ורחב בין הקרניים ובין העיניים, הלחיים יורדות
         // ומצרות אל הלוע, והלוע רחב וקהה; כרית האף לחה, כהה וורדרדה, ובה שני נחיריים; העיניים בצדי הראש, בולטות מעט, ועפעף מעליהן; האוזניים
         // עלים דקים פתוחים לצדדים, ובהירות מבפנים; ולפרה (red) קרניים קצרות של עגלה. צורת הראש ומידותיו - בחירת מודל
-        { // the skull: along the head's axis (0 the poll, 1 the muzzle's end), its breadth and its depth, a boxy section (flat forehead and cheeks)
+        { // הגולגולת: לאורך ציר הראש (0 העורף, 1 קצה החוטם), רחבה ועומקה, חתך מרובע (מצח ולחיים שטוחים)
           const HW = [[0, 0.2], [0.12, 0.27], [0.28, 0.285], [0.45, 0.23], [0.65, 0.18], [0.82, 0.165], [0.95, 0.17], [1, 0.12]];
           const HD = [[0, 0.17], [0.12, 0.24], [0.28, 0.27], [0.45, 0.25], [0.65, 0.21], [0.82, 0.19], [0.95, 0.17], [1, 0.11]];
-          const HO = [[0, 0.03], [0.3, 0], [0.6, -0.02], [1, -0.02]];   // the section's middle a little under the axis toward the jaw
+          const HO = [[0, 0.03], [0.3, 0], [0.6, -0.02], [1, -0.02]];   // אמצע החתך מעט תחת הציר, לצד הלסת
           const A = H(HA).add(hax.clone().multiplyScalar(-0.06)), B = H(HB).add(hax.clone().multiplyScalar(0.08)), L = A.distanceTo(B), ax = B.clone().sub(A).normalize();
           const w = new Vector3().crossVectors(UPk, ax).normalize(), v = new Vector3().crossVectors(ax, w).normalize(), Pp = new Vector3();
           const g = new SphereGeometry(1, 30, 22), pp = g.attributes.position;
           for (let k = 0; k < pp.count; k++) {
             const x = pp.getX(k), y = pp.getY(k), z = pp.getZ(k), r = Math.sqrt(Math.max(0, 1 - y * y)), t = (1 - y) / 2;
-            const ang = Math.atan2(z, x), c = Math.cos(ang), sn = Math.sin(ang), e = 0.55;   // a superellipse: |c|^e, |s|^e - squarer
+            const ang = Math.atan2(z, x), c = Math.cos(ang), sn = Math.sin(ang), e = 0.55;   // סופר־אליפסה: |c|^e, |s|^e - מרובע יותר
             const sx = Math.sign(c) * Math.pow(Math.abs(c), e), sz = Math.sign(sn) * Math.pow(Math.abs(sn), e), f = Math.pow(r, 0.55);
             const bw = spl1(HW, t), bd = spl1(HD, t), off = spl1(HO, t);
             Pp.copy(A).addScaledVector(ax, t * L).addScaledVector(w, sx * f * bw).addScaledVector(v, (sz * f + off / Math.max(bd, 1e-3)) * bd);
             pp.setXYZ(k, Pp.x, Pp.y, Pp.z);
           }
           g.computeVertexNormals(); add(HG, seamless(g), hide);
-          // the muzzle's pad (moist, dark rose-brown) over the end, and the nostrils in it; the line of the mouth under it
+          // כרית החוטם (לחה, ורודה־חומה כהה) על הקצה, והנחיריים בה; קו הפה תחתיה
           const padM = new MeshStandardMaterial({ color: 0x4a2e2a, roughness: 0.35 }), holeM = new MeshStandardMaterial({ color: 0x120806, roughness: 0.6 });
           const tip = B.clone().addScaledVector(ax, -0.05);
           const pad = add(HG, new SphereGeometry(1, 18, 12).scale(0.17, 0.12, 0.07), padM, tip); pad.quaternion.setFromUnitVectors(V3k(0, 0, 1), ax);
           for (const sd of [1, -1]) { const ns = add(HG, new SphereGeometry(1, 10, 8).scale(0.04, 0.026, 0.02), holeM, tip.clone().addScaledVector(w, sd * 0.075).addScaledVector(v, 0.02).addScaledVector(ax, 0.055)); ns.quaternion.copy(pad.quaternion); ns.rotateZ(sd * 0.5); ns.castShadow = false; }
           const mo = add(HG, new SphereGeometry(1, 12, 6).scale(0.13, 0.008, 0.03), holeM, tip.clone().addScaledVector(v, -0.11).addScaledVector(ax, -0.02)); mo.quaternion.copy(pad.quaternion); mo.castShadow = false;
-          // the eyes: at the broadest, on the sides, a little forward; the lid over each
+          // העיניים: במקום הרחב, בצדדים, מעט קדימה; העפעף על כל אחת
           const eyeM = new MeshStandardMaterial({ color: 0x1a0e08, roughness: 0.18 });
           for (const sd of [1, -1]) {
             const E = A.clone().addScaledVector(ax, 0.3 * L).addScaledVector(w, sd * 0.262).addScaledVector(v, 0.05);
             add(HG, new SphereGeometry(1, 12, 10).scale(0.048, 0.042, 0.05), eyeM, E);
             const lid = add(HG, new SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.062, 0.05, 0.062), hide, E.clone().addScaledVector(w, -sd * 0.006)); lid.quaternion.setFromUnitVectors(V3k(0, 1, 0), v.clone().addScaledVector(w, sd * 0.6).normalize());
-            // the ear: a thin leaf out to the side, under and behind the horn, its inside lighter
+            // האוזן: עלה דק החוצה לצד, תחת הקרן ומאחוריה, פנימה בהיר יותר
             const earM = opt.red ? new MeshStandardMaterial({ color: 0x9a5a44, roughness: 0.85 }) : new MeshStandardMaterial({ color: 0x8a6650, roughness: 0.85 });
             const ec = A.clone().addScaledVector(ax, 0.02 * L).addScaledVector(w, sd * 0.4).addScaledVector(v, 0.06);
             const ear = add(HG, new SphereGeometry(1, 14, 8).scale(0.21, 0.022, 0.085), hide, ec); ear.rotation.set(0.35, sd * 0.35, -sd * 0.3);
             const ein = add(HG, new SphereGeometry(1, 12, 6).scale(0.16, 0.012, 0.06), earM, ec.clone().addScaledVector(v, 0.014)); ein.rotation.copy(ear.rotation);
-            // the horn: from the poll's corner out and up; the heifer's short (a young cow), the ox's longer; pale with a darker tip
+            // הקרן: מפינת העורף החוצה ולמעלה; של הפרה קצרה (פרה צעירה), של השור ארוכה יותר; בהירה וקצה כהה
             const hs = opt.red ? 0.62 : 1;
             const horn = add(HG, taper([V3k(0, 0, 0), V3k(0.2 * hs, 0.06 * hs, 0.02), V3k(0.33 * hs, 0.22 * hs, 0.07 * hs), V3k(0.36 * hs, 0.42 * hs, 0.14 * hs)], 0.06, 0.02, 14), gold, A.clone().addScaledVector(w, sd * 0.17).addScaledVector(v, 0.13).addScaledVector(ax, 0.04));
             horn.scale.set(sd, 1, 1);
@@ -3971,10 +3971,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // הרגל רחב מלפנים לאחור ונכנס עמוק בגוף, והיא מצרה בהדרגה עד הברך (כשריר), ולא נתלית מן הגוף כנקניק
         const legs = OXLEG.map(([x, hy, z, a, b, , , ru]) => {
           // (the upper bone thick with its muscle, narrowing to the knee; the knee as broad as the bones on both sides of it - no ball)
-          const up = add(P, blob(V3k(0, 0.5, 0), V3k(0, -a - 0.04, 0), ru * 1.4, 0.098, ru * 0.82, 0.09, V3k(0, 0, 1), 0.55, 18, 14, 1.25), hide);   // COW_REAL_503: its top deep in the body and broad front to back, narrowing evenly to the knee
-          const kn = add(P, new SphereGeometry(1, 14, 10).scale(0.084, 0.088, 0.092), legHide);   // COW_REAL_503: a smaller knee, inside the bones' ends (it showed as a ring)
+          const up = add(P, blob(V3k(0, 0.5, 0), V3k(0, -a - 0.04, 0), ru * 1.4, 0.098, ru * 0.82, 0.09, V3k(0, 0, 1), 0.55, 18, 14, 1.25), hide);   // COW_REAL_503: ראשה עמוק בגוף ורחב מלפנים לאחור, ומצטמצם בשווה עד הברך
+          const kn = add(P, new SphereGeometry(1, 14, 10).scale(0.084, 0.088, 0.092), legHide);   // COW_REAL_503: ברך קטנה יותר, בתוך קצות העצמות (היא נראתה כטבעת)
           const lo = add(P, blob(V3k(0, 0.1, 0), V3k(0, -b - 0.02, 0), 0.096, 0.07, 0.086, 0.066, V3k(0, 0, 1), 0.6, 14, 10), legHide);   // OX_LOOK_488: darker below the knee
-          // COW_REAL_503: the hoof cloven - two halves with a narrow gap between them, and the fetlock's tuft of hair over them (until now one round cup)
+          // COW_REAL_503: הפרסה סדוקה - שני חצאים ורווח צר ביניהם, וציצת השער של הפרק מעליהם (עד עכשיו ספל עגול אחד)
           const hf = new Group(); P.add(hf);
           for (const sd of [1, -1]) { const hh = add(hf, new CylinderGeometry(0.05, 0.062, OXG.HOOF + 0.01, 10, 1, false, 0, Math.PI).translate(0, (OXG.HOOF + 0.01) / 2, 0), dark); hh.rotation.y = sd > 0 ? 0 : Math.PI; hh.position.x = sd * 0.008; hh.scale.set(1, 1, 1.25); }
           add(hf, new SphereGeometry(1, 10, 8).scale(0.07, 0.05, 0.075), legHide, V3k(0, OXG.HOOF + 0.03, -0.005));
@@ -4975,7 +4975,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             // הנחל שבמודל (x ~500, z 300) ומשם בתוך הנחל דרומה, עד המקום הנמוך שלו שבשטח המודל (z ~650), ושם הם נאספים. מהלך הנחל - בחירת מודל
             { const last = RP[RP.length - 1];
               for (let k = 1; k <= 12; k++) { const u = k / 12; RP.push([last[0] + (488 - last[0]) * u, last[1] + (EXZ + 4 - last[1]) * u + Math.sin(u * Math.PI) * 1.2]); }
-              for (let k = 1; k <= 8; k++) { const a = -Math.PI / 2 + (k / 8) * (Math.PI / 2); RP.push([488 + 12 * Math.cos(a), EXZ + 16 + 12 * Math.sin(a)]); }   // the bend into the valley (east to south)
+              for (let k = 1; k <= 8; k++) { const a = -Math.PI / 2 + (k / 8) * (Math.PI / 2); RP.push([488 + 12 * Math.cos(a), EXZ + 16 + 12 * Math.sin(a)]); }   // העיקול אל הגיא (ממזרח לדרום)
               for (let k = 1; k <= 18; k++) { const u = k / 18; RP.push([500 + Math.sin(u * 7.3) * 3, EXZ + 16 + u * 334]); } }   // (from the sill's lip, in line with it - until now 0.5 aside and 0.2 under it: the water seemed to run away beside the sill)
             const rill = tm_waterRibbon(RP, { width: (u) => (0.3 + 0.5 * Math.min(1, u * 4)) * (1 + (0.22 * Math.sin(u * 37) + 0.12 * Math.sin(u * 83 + 2)) * Math.min(1, u * 10)), ground: (x, z, f) => { const gy = groundAt(x, z, yX + 6, f == null ? yX - 0.7 : f), k = (x - ex - 1.85) / 0.35; return k < 1 ? yX - 0.53 + (gy - yX + 0.53) * Math.max(0, k) : gy; }, lift: 0.04, speed: 1.6, scale: 0.4, alpha: (u) => Math.min(1, (1 - u) / 0.1) });   // (it sinks into the valley's ground at its end, not cut)
             AQ.add(rill);
@@ -5050,12 +5050,12 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const DG = new Group(); DG.name = "beitHadeshen"; ctx2.root.add(DG);   // DESHEN_WALK_503: בלי noPickTree - כל חלק הוא רצפה להולך (walkFloor), ולא עובר דרכו
       const ashM = new MeshStandardMaterial({ color: 0xa9a49a, roughness: 1 }), ashD = new MeshStandardMaterial({ color: 0x77726a, roughness: 1 }), stoneM2 = new MeshStandardMaterial({ color: 0x8e8270, roughness: 0.95 }), charM = new MeshStandardMaterial({ color: 0x231a14, roughness: 0.9 });
       const mkD = (geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; o.userData.noPick = true; o.userData.walkFloor = true; DG.add(o); return o; };
-      // (in the group's own frame: the ground under it is y 0 - the group is set on the ground where it stands)
+      // (במסגרת הקבוצה עצמה: הקרקע שתחתיה y 0 - הקבוצה מונחת על הקרקע במקום שהיא עומדת)
       const heap = new SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2); heap.scale(7, 2.2, 5.5);
-      mkD(heap, ashM, -6, -0.15, 0);                                            // the heap of ash poured ("שפך הדשן")
+      mkD(heap, ashM, -6, -0.15, 0);                                            // ערמת הדשן שנשפך (״שפך הדשן״)
       const heap2 = new SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2); heap2.scale(3.2, 1.1, 2.6);
       mkD(heap2, ashD, -1.5, -0.1, 3.2);
-      for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, st = mkD(new BoxGeometry(0.8, 0.55, 0.6), stoneM2, 6 + Math.cos(a) * 3.2, 0.2, Math.sin(a) * 3.2); st.rotation.y = -a; }   // the burning place's ring
+      for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, st = mkD(new BoxGeometry(0.8, 0.55, 0.6), stoneM2, 6 + Math.cos(a) * 3.2, 0.2, Math.sin(a) * 3.2); st.rotation.y = -a; }   // טבעת מקום השריפה
       mkD(new CylinderGeometry(3, 3.05, 0.12, 24), ashD, 6, 0.04, 0);
       for (let k = 0; k < 7; k++) { const lg = mkD(new CylinderGeometry(0.16, 0.18, 2.6, 8), charM, 6 + (k % 3 - 1) * 0.9, 0.3 + Math.floor(k / 3) * 0.3, (k % 2 ? 0.6 : -0.6)); lg.rotation.set(Math.PI / 2, (k * 0.9) % 3, 0); }
       const SPOTS = { north: [60, -820], east: [905, -110] };
@@ -5067,7 +5067,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const [x, z] = SPOTS[DS.mode]; const gy = groundAt(x, z, 200, NaN);
         if (!isFinite(gy)) { placedFor = null; return; }
         DG.position.set(x, gy, z);
-        for (const o of DG.children) { if (o.userData.by === undefined) o.userData.by = o.position.y; const g2 = groundAt(x + o.position.x, z + o.position.z, gy + 60, gy); o.position.y = o.userData.by + (g2 - gy); }   // every piece on the ground under it (the east is on a slope)
+        for (const o of DG.children) { if (o.userData.by === undefined) o.userData.by = o.position.y; const g2 = groundAt(x + o.position.x, z + o.position.z, gy + 60, gy); o.position.y = o.userData.by + (g2 - gy); }   // כל חתיכה על הקרקע שתחתיה (המזרח במדרון)
         DG.updateMatrixWorld(true); placedFor = DS.mode;
         LBL.x = x; LBL.y = gy + 7; LBL.z = z;
         try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) if (sp.userData && sp.userData.label === LBL) sp.position.set(LBL.x, LBL.y, LBL.z); } catch (_) {}
@@ -5087,8 +5087,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
     // בקרקע המישורית שם, ושוק הבהמות בקצה המזרחי - בחירת מודל. סדר השווקים, צורת החנויות, הסחורה, הדמויות ומספרן - בחירת מודל.
     // השכבה נבנית רק בפעם הראשונה שהיא מוצגת (אין לה מחיר בטעינה), והיא כבויה עד שבוחרים בה.
     {
-      const tmSrgb = (t) => { t.colorSpace = SRGBColorSpace; return t; };   // (canvas textures in sRGB, as the model's own: without it the colours wash out)
-      const SK = new Group(); SK.name = "shukYerushalayim"; SK.visible = false; SK.userData.noWarp = true; ctx2.root.add(SK);   // (outside the Mount: the courts' WARP is not theirs - 58-warp.js)
+      const tmSrgb = (t) => { t.colorSpace = SRGBColorSpace; return t; };   // (מרקמי בד הציור ב־sRGB, כמו של המודל עצמו: בלעדיו הצבעים דהויים)
+      const SK = new Group(); SK.name = "shukYerushalayim"; SK.visible = false; SK.userData.noWarp = true; ctx2.root.add(SK);   // (מחוץ להר: ההזזה (WARP) של העזרות אינה שלהם - 58-warp.js)
       ctx2.layers = ctx2.layers || {}; ctx2.layers.shukYerushalayim = SK;
       const SKO = SH.shukOpt = { ptm: "butchers", elyon: "wash", built: false, set(k, v) { this[k] = v; apply(); return v; }, spots: {} };
       const LBLS = [
@@ -5110,13 +5110,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const build = () => {
         SKO.built = true;
         const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o || {}));
-        const mStone = (M2 && M2.stone) || std(0xc2b08e), mStoneD = (M2 && M2.stoneLight) || std(0xa8977a), mWood = (M2 && M2.cedar) || std(0x7a5a3a), mWoodD = std(0x4e3826), mRoof = (M2 && M2.cedar) || std(0x9c8a6c), mDark = std(0x231c17, { roughness: 1 });   // SHUK_REAL_503: the model's own hewn stone and cedar (their textures by world amot)
+        const mStone = (M2 && M2.stone) || std(0xc2b08e), mStoneD = (M2 && M2.stoneLight) || std(0xa8977a), mWood = (M2 && M2.cedar) || std(0x7a5a3a), mWoodD = std(0x4e3826), mRoof = (M2 && M2.cedar) || std(0x9c8a6c), mDark = std(0x231c17, { roughness: 1 });   // SHUK_REAL_503: אבן הגזית והארז של המודל עצמו (מרקמיהם לפי אמות העולם)
         const mClay = std(0x9b5a3a), mBronze = std(0x8c6a32, { metalness: 0.7, roughness: 0.4 }), mGold = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
         const mMeat = std(0x8a2d25, { roughness: 0.7 }), mFat = std(0xd9c3a3), mWool = std(0xe9e3d2, { roughness: 1 }), mWoolG = std(0x9d968a, { roughness: 1 });
         const mWater = std(0x5f7f8a, { roughness: 0.2, metalness: 0.1 }), mCloth = [0x7a3b2e, 0x3f5a6e, 0x8a7a3e, 0x5c4a6a, 0xe0d6c0].map((c) => std(c, { side: DoubleSide }));
         const mSpice = [0xb5462a, 0xd9a520, 0x6b4a2a, 0x5f7a3a].map((c) => std(c));
         const mGlow = new MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff6a10, emissiveIntensity: 1.2 });
-        // every height from the shown ground (the terrain's own mesh), read before anything of the market stands
+        // כל גובה מן הקרקע המוצגת (רשת השטח עצמה), נקרא לפני שדבר מן השוק עומד
         const gAt = (x, z) => { const y = groundAt(x, z, 40, NaN); return isFinite(y) ? y : -28; };
         const solid = {}, goods = {};
         const addTo = (bag, m, q) => { (bag.get(m) || bag.set(m, []).get(m)).push(q); };
@@ -5124,8 +5124,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const box = (bag, m, x0, x1, y0, y1, z0, z1) => { const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0), q = new BoxGeometry(w, h, d); if (H2 && typeof H2.uvWorldBox === "function") H2.uvWorldBox(q, w, h, d); addTo(bag, m, q.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); };
         const cyl = (bag, m, r0, r1, h, x, y, z, seg, rx, rz) => { const q = new CylinderGeometry(r0, r1, h, seg || 12); if (rx) q.rotateX(rx); if (rz) q.rotateZ(rz); addTo(bag, m, q.translate(x, y, z)); };
         const sph = (bag, m, sx, sy, sz, x, y, z) => addTo(bag, m, new SphereGeometry(1, 12, 8).scale(sx, sy, sz).translate(x, y, z));
-        // SHUK_REAL_503: a jar as a jar (a lathe: a narrow foot, a full belly, a neck and a lip) and a woven basket (a lathe, its wall
-        // striped by a woven texture); their measures in amot
+        // SHUK_REAL_503: כד ככד (מחרטה: רגל צרה, כרס מלאה, צוואר ושפה) וסל קלוע (מחרטה, דפנו
+        // מפוספס במרקם קלוע); מידותיהם באמות
         const JAR = [[0, 0], [0.09, 0], [0.12, 0.05], [0.22, 0.22], [0.25, 0.36], [0.22, 0.5], [0.11, 0.62], [0.08, 0.7], [0.1, 0.74], [0.085, 0.76]].map(([r, y]) => new Vector2(r, y));
         const jar = (bag, m, k, x, y, z) => addTo(bag, m, new LatheGeometry(JAR, 14).scale(k, k, k).translate(x, y, z));
         const wv = document.createElement("canvas"); wv.width = 64; wv.height = 64; { const g2 = wv.getContext("2d"); g2.fillStyle = "#8a6a3e"; g2.fillRect(0, 0, 64, 64); for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) { g2.fillStyle = (r + k) % 2 ? "#a7834e" : "#6e5230"; g2.fillRect(k * 8 + 1, r * 8 + 1, 6, 6); } }
@@ -5134,14 +5134,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const BASK = [[0.32, 0], [0.4, 0.04], [0.5, 0.3], [0.52, 0.34], [0.49, 0.34], [0.46, 0.06], [0, 0.06]].map(([r, y]) => new Vector2(r, y));
         const basket = (bag, k, x, y, z) => addTo(bag, mBasket, new LatheGeometry(BASK, 18).scale(k, k, k).translate(x, y, z));
         const MEAT = [[0, 0], [0.07, -0.02], [0.1, -0.12], [0.2, -0.35], [0.27, -0.62], [0.25, -0.85], [0.15, -1.02], [0, -1.06]].map(([r, y]) => new Vector2(r, y));
-        const mMeat2 = std(0x9b3a2c, { roughness: 0.6 });   // (replaced below by the textured meat)
+        const mMeat2 = std(0x9b3a2c, { roughness: 0.6 });   // (מוחלף למטה בבשר בעל המרקם)
         const SACK = [[0, 0], [0.46, 0.02], [0.55, 0.3], [0.52, 0.9], [0.3, 1.2], [0.14, 1.32], [0.2, 1.42], [0.1, 1.48], [0, 1.48]].map(([r, y]) => new Vector2(r, y));
         const sk = document.createElement("canvas"); sk.width = sk.height = 64; { const g2 = sk.getContext("2d"); g2.fillStyle = "#b9a47c"; g2.fillRect(0, 0, 64, 64); g2.strokeStyle = "rgba(90,70,40,0.35)"; for (let k = 0; k < 64; k += 3) { g2.beginPath(); g2.moveTo(k, 0); g2.lineTo(k, 64); g2.stroke(); g2.beginPath(); g2.moveTo(0, k); g2.lineTo(64, k); g2.stroke(); } }
         const skT = tmSrgb(new CanvasTexture(sk)); skT.wrapS = skT.wrapT = 1000; skT.repeat.set(4, 3);
         const mSack = new MeshStandardMaterial({ map: skT, roughness: 1 });
         // SHUK_MORE_503 (יוני, 13.12.2026 23:10: ״הבשר לא מספיק אמתי, וגם האלמנטים מדי קצת בכל שוק״): a carcass as one is hung - by its two
-        // hind legs on two hooks, the body down, its ribs and fat seen (a texture of ribs on the meat, the fat at the sides); a balance; more
-        // of every kind of goods. Their forms and numbers - model choices
+        // רגליים אחוריות על שני ווים, הגוף למטה, צלעותיו וחלבו נראים (מרקם צלעות על הבשר, החלב בצדדים); מאזניים; עוד
+        // מכל מין סחורה. צורותיהם ומספרם - בחירות מודל
         const rib = document.createElement("canvas"); rib.width = 64; rib.height = 128; { const g2 = rib.getContext("2d"); g2.fillStyle = "#6a1712"; g2.fillRect(0, 0, 64, 128); for (let k = 0; k < 90; k++) { g2.fillStyle = "rgba(" + (95 + (k % 5) * 14) + "," + (20 + (k % 3) * 8) + ",20,0.55)"; g2.fillRect((k * 29) % 64, (k * 41) % 128, 3 + (k % 4), 2 + (k % 3)); } for (let y = 62; y < 104; y += 7) { g2.fillStyle = "rgba(228,206,180,0.8)"; g2.beginPath(); g2.moveTo(10, y); g2.quadraticCurveTo(32, y - 4, 54, y); g2.lineTo(54, y + 1.6); g2.quadraticCurveTo(32, y - 2.4, 10, y + 1.6); g2.fill(); } g2.fillStyle = "#d8bea0"; g2.fillRect(0, 0, 64, 22); g2.fillRect(0, 114, 64, 14); for (let k = 0; k < 30; k++) { g2.fillStyle = "rgba(230,214,190,0.5)"; g2.fillRect((k * 13) % 64, 22 + (k * 17) % 40, 2, 1); } }
         const ribT = tmSrgb(new CanvasTexture(rib));
         const mCarc = new MeshStandardMaterial({ map: ribT, roughness: 0.55 }), mBone = std(0xeee3cc, { roughness: 0.5 }), mIron = std(0x6d6a66, { metalness: 0.8, roughness: 0.35 });
@@ -5158,15 +5158,15 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const fatT = meatTex("#e8ceb4", "rgba(196,120,100,0.55)", "rgba(170,80,70,0.35)", 160, 7101), redT = meatTex("#7a1f19", "rgba(150,50,40,0.6)", "rgba(235,215,190,0.45)", 140, 7202);
         const mFatOut = new MeshStandardMaterial({ map: fatT, bumpMap: fatT, bumpScale: 0.6, roughness: 0.45, side: DoubleSide }), mLeg = new MeshStandardMaterial({ map: fatT, bumpMap: fatT, bumpScale: 0.6, roughness: 0.45 });
         const mRibIn = new MeshStandardMaterial({ map: ribT, bumpMap: ribT, bumpScale: 0.8, roughness: 0.4, side: DoubleSide });
-        const mRed = new MeshStandardMaterial({ map: redT, bumpMap: redT, bumpScale: 0.7, roughness: 0.38 });   // (both shells two-sided: from the belly the inner one is nearer the eye, from the back the outer)
-        const carcass = (bag, x, yHook, z, k, face) => {   // face: the open belly toward +z (0) or -z (Math.PI)
+        const mRed = new MeshStandardMaterial({ map: redT, bumpMap: redT, bumpScale: 0.7, roughness: 0.38 });   // (שתי הקליפות דו־צדדיות: מן הבטן הפנימית קרובה לעין, ומן הגב - החיצונה)
+        const carcass = (bag, x, yHook, z, k, face) => {   // פנים: הבטן הפתוחה אל +z (0) או אל -z (Math.PI)
           const put = (m, q) => { q.scale(k, k, k); q.rotateY(face || 0); addTo(bag, m, q.translate(x, yHook, z)); };
-          put(mFatOut, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(1, 1, 0.7).translate(0, -0.42, 0));      // the back and sides (fat)
-          put(mRibIn, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(0.96, 0.99, 0.66).translate(0, -0.42, 0)); // the inside: meat and ribs
+          put(mFatOut, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(1, 1, 0.7).translate(0, -0.42, 0));      // הגב והצדדים (חלב)
+          put(mRibIn, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(0.96, 0.99, 0.66).translate(0, -0.42, 0)); // הפנים: בשר וצלעות
           for (const sd of [-1, 1]) {
-            put(mLeg, new CylinderGeometry(0.045, 0.12, 0.46, 10).translate(0, -0.23, 0).rotateZ(sd * 0.22).translate(sd * 0.1, 0, -0.04));   // a hind leg, up to its hook
+            put(mLeg, new CylinderGeometry(0.045, 0.12, 0.46, 10).translate(0, -0.23, 0).rotateZ(sd * 0.22).translate(sd * 0.1, 0, -0.04));   // רגל אחורית, עד הוו שלה
             put(mBone, new SphereGeometry(0.045, 8, 6).translate(sd * 0.11, 0.0, -0.04));
-            put(mLeg, new CylinderGeometry(0.07, 0.04, 0.42, 8).translate(0, -0.21, 0).rotateX(-0.5).translate(sd * 0.13, -1.38, 0.06));    // a foreleg, hanging
+            put(mLeg, new CylinderGeometry(0.07, 0.04, 0.42, 8).translate(0, -0.21, 0).rotateX(-0.5).translate(sd * 0.13, -1.38, 0.06));    // רגל קדמית, תלויה
           }
           put(mFatOut, new ConeGeometry(0.09, 0.18, 10).rotateX(Math.PI).translate(0, -1.9, -0.02));   // the neck
           for (const sd of [-1, 1]) { const c = new CylinderGeometry(0.012, 0.012, 0.3, 4); c.translate(sd * 0.11, 0.15, -0.04); put(mIron, c); }
@@ -5182,7 +5182,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const mRugs = [rugC("#7a2a22", "#d1a85a", "#1f3a5a"), rugC("#26405e", "#c9b27a", "#8a2a22"), rugC("#5d4a2a", "#a8432e", "#e0d2b0")];
         const woolTex = (c1, c2) => { const cv2 = document.createElement("canvas"); cv2.width = 32; cv2.height = 128; const g2 = cv2.getContext("2d"); g2.fillStyle = c1; g2.fillRect(0, 0, 32, 128); for (let y = 0; y < 128; y += 3) { g2.fillStyle = c2; g2.fillRect(0, y, 32, 1); } return new MeshStandardMaterial({ map: tmSrgb(new CanvasTexture(cv2)), roughness: 1 }); };
         const mHank = [woolTex("#efe7d4", "#d6ccb4"), woolTex("#a49d92", "#8a8378"), woolTex("#7a5a40", "#5f4530"), woolTex("#e2d6bc", "#c4b799")];
-        const hankG = (() => {   // two strands twisted round each other along a line (the folded, twisted ring); its loop at the end
+        const hankG = (() => {   // שני חוטים שזורים זה סביב זה לאורך קו (הטבעת המקופלת והשזורה); הלולאה שבקצה
           const L = 0.62, out = [];
           for (const ph of [0, Math.PI]) { const pts = []; for (let t = 0; t <= 1.0001; t += 1 / 24) { const a = ph + t * Math.PI * 5; pts.push(new Vector3(Math.cos(a) * 0.045, -t * L, Math.sin(a) * 0.045)); } out.push(new TubeGeometry(new CatmullRomCurve3(pts), 40, 0.034, 6, false)); }
           out.push(new TorusGeometry(0.06, 0.03, 6, 12).translate(0, 0.04, 0));
@@ -5190,9 +5190,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         })();
         const hank = (bag, x, y, z, k, hanging) => { const q = hankG.clone(); if (!hanging) q.rotateZ(Math.PI / 2).translate(0.31, 0.04, 0); q.rotateY((k % 3) * 0.2 - 0.2); addTo(bag, mHank[k % 4], q.translate(x, y, z)); };
         const flush = (bag, par, pick) => { for (const [m, qs] of bag) { const o = new Mesh(mergeGeometries(qs), m); o.castShadow = true; o.receiveShadow = true; if (!pick) o.userData.noPick = true; par.add(o); } };
-        // ---- the paving: a stone floor that follows the ground (every vertex 0.2 over it), its edge a low kerb
-        // (two pieces: the street with its two rows of shops, and the animals' market at its east end - added last: the heights below are
-        // read from the ground, not from it)
+        // ---- הריצוף: רצפת אבן שהולכת אחרי הקרקע (כל קודקוד 0.2 מעליה), ושפתה אבן שפה נמוכה
+        // (שני חלקים: הרחוב ושתי שורות החנויות שבו, ושוק הבהמות בקצהו המזרחי - שנוסף אחרון: הגבהים שלמטה
+        // נקראים מן הקרקע, לא ממנו)
         {
           const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d");
           c2.fillStyle = "#a89a7c"; c2.fillRect(0, 0, 256, 256);
@@ -5209,34 +5209,34 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           };
           pave(112, 366, -253, -211); pave(330, 366, -296, -253);
         }
-        // ---- the shops: two rows along the street (x 164..332, the street z -239..-225), four markets of four shops a side
+        // ---- החנויות: שתי שורות לאורך הרחוב (x 164..332, הרחוב z -239..-225), ארבעה שווקים, ארבע חנויות לכל צד
         const W = 10.5, D = 9, HT = 6, T = 0.5;
-        const shop = (x0, zf, f, kind, i, j) => {   // f +1: the north row (its front at zf, the shop to -z, facing +z); -1: the south row
-          const x1 = x0 + W, zb = zf - f * D, zi = (a) => zf - f * a;   // zi(a): a amot in from the front
+        const shop = (x0, zf, f, kind, i, j) => {   // f +1: השורה הצפונית (חזיתה ב־zf, החנות אל -z, פונה אל +z); -1: השורה הדרומית
+          const x1 = x0 + W, zb = zf - f * D, zi = (a) => zf - f * a;   // zi(a): a אמות פנימה מן החזית
           const gy = Math.max(gAt(x0, zf), gAt(x1, zf), gAt(x0, zb), gAt(x1, zb)), fl = gy + 0.35, base = Math.min(gAt(x0, zf), gAt(x1, zf), gAt(x0, zb), gAt(x1, zb)) - 1.2;
           box(S, mStoneD, x0 + 0.1, x1 - 0.1, base, fl, Math.min(zf, zb), Math.max(zf, zb));                                  // the floor
-          box(S, mStone, x0, x1, base, fl + HT, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));                             // the back wall
-          for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, base, fl + HT, Math.min(zf, zb), Math.max(zf, zb));         // the side walls
-          const ov = kind === "ptm" ? 1.6 : 0.4, ry = ((i * 7 + j * 3) % 3) * 0.3;   // (each shop's roof a little higher or lower than its neighbour's)
+          box(S, mStone, x0, x1, base, fl + HT, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));                             // הכותל האחורי
+          for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, base, fl + HT, Math.min(zf, zb), Math.max(zf, zb));         // כותלי הצדדים
+          const ov = kind === "ptm" ? 1.6 : 0.4, ry = ((i * 7 + j * 3) % 3) * 0.3;   // (גג כל חנות מעט גבוה או נמוך משל שכנתה)
           for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, fl + HT, fl + HT + ry, Math.min(zf, zb), Math.max(zf, zb));
           box(S, mStone, x0, x1, fl + HT, fl + HT + ry, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));
-          box(S, mRoof, x0 + 0.04, x1 - 0.04, fl + HT + ry, fl + HT + ry + 0.4, Math.min(zb, zf + f * ov), Math.max(zb, zf + f * ov));    // the roof (over the door of a shut shop - a shade)
-          for (let k = 0; k < 5; k++) { const bx = x0 + 1 + k * (W - 2) / 4; box(S, mWoodD, bx - 0.14, bx + 0.14, fl + HT + ry - 0.32, fl + HT + ry, Math.min(zb, zf + f * 0.3), Math.max(zb, zf + f * 0.3)); }   // the beams' ends under it
+          box(S, mRoof, x0 + 0.04, x1 - 0.04, fl + HT + ry, fl + HT + ry + 0.4, Math.min(zb, zf + f * ov), Math.max(zb, zf + f * ov));    // הגג (מעל דלת של חנות סגורה - סוכך)
+          for (let k = 0; k < 5; k++) { const bx = x0 + 1 + k * (W - 2) / 4; box(S, mWoodD, bx - 0.14, bx + 0.14, fl + HT + ry - 0.32, fl + HT + ry, Math.min(zb, zf + f * 0.3), Math.max(zb, zf + f * 0.3)); }   // קצות הקורות שתחתיו
           const cx = (x0 + x1) / 2;
           if (kind === "ptm") {
-            // the shop's front: a wall with a door; over the door a small window, ״המפתח בחלון שעל גבי הפתח״ - some shut, with the key in it
+            // חזית החנות: כותל ודלת; מעל הדלת חלון קטן, ״המפתח בחלון שעל גבי הפתח״ - כמה סגורות, והמפתח בו
             const dx0 = cx - 1.2, dx1 = cx + 1.2, DH = 4.4, wz0 = Math.min(zf, zf - f * T), wz1 = Math.max(zf, zf - f * T);
             box(S, mStone, x0 + T, dx0, base, fl + HT, wz0, wz1); box(S, mStone, dx1, x1 - T, base, fl + HT, wz0, wz1);
             box(S, mStone, dx0, dx1, fl + DH, fl + 4.9, wz0, wz1);                                       // the lintel
-            box(S, mStone, dx0, cx - 0.45, fl + 4.9, fl + 5.6, wz0, wz1); box(S, mStone, cx + 0.45, dx1, fl + 4.9, fl + 5.6, wz0, wz1);   // round the window
+            box(S, mStone, dx0, cx - 0.45, fl + 4.9, fl + 5.6, wz0, wz1); box(S, mStone, cx + 0.45, dx1, fl + 4.9, fl + 5.6, wz0, wz1);   // סביב החלון
             box(S, mStone, dx0, dx1, fl + 5.6, fl + HT, wz0, wz1);
-            box(S, mWoodD, cx - 0.45, cx + 0.45, fl + 4.9, fl + 5.6, Math.min(zf - f * 0.42, zf - f * 0.5), Math.max(zf - f * 0.42, zf - f * 0.5));   // the window's back (a niche in the wall)
-            box(S, mStoneD, cx - 0.6, cx + 0.6, fl + 4.8, fl + 4.9, Math.min(zf - f * 0.42, zf + f * 0.22), Math.max(zf - f * 0.42, zf + f * 0.22));   // its sill, a little out of the wall
+            box(S, mWoodD, cx - 0.45, cx + 0.45, fl + 4.9, fl + 5.6, Math.min(zf - f * 0.42, zf - f * 0.5), Math.max(zf - f * 0.42, zf - f * 0.5));   // אחורי החלון (גומחה בכותל)
+            box(S, mStoneD, cx - 0.6, cx + 0.6, fl + 4.8, fl + 4.9, Math.min(zf - f * 0.42, zf + f * 0.22), Math.max(zf - f * 0.42, zf + f * 0.22));   // אדנו, מעט בולט מן הכותל
             box(S, mWoodD, dx0 - 0.08, dx1 + 0.08, fl + DH, fl + DH + 0.12, Math.min(zf, zf + f * 0.1), Math.max(zf, zf + f * 0.1));
             const shut = (i + j) % 3 === 1;
             const leaf = new Mesh(new BoxGeometry(2.4, DH - 0.05, 0.14).translate(1.2, (DH - 0.05) / 2, 0), mWood); leaf.castShadow = true;
             leaf.position.set(dx0, fl, zf - f * 0.3); leaf.rotation.y = shut ? 0 : f * 1.75; SKP.add(leaf);
-            if (shut) {   // the key, lying in the window over the door
+            if (shut) {   // המפתח, מונח בחלון שמעל הדלת
               const kg = new Group(); kg.position.set(cx, fl + 4.9, zf - f * 0.12); kg.rotation.y = 0.25; SKP.add(kg);
               const mKey = std(0xb38b42, { metalness: 0.75, roughness: 0.35, emissive: 0x2a1a06 });
               const rg = new Mesh(new TorusGeometry(0.15, 0.04, 8, 18), mKey); rg.rotation.x = Math.PI / 2; rg.position.set(-0.33, 0.04, 0); kg.add(rg);
@@ -5245,18 +5245,18 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               for (const o of kg.children) { o.userData.noPick = true; o.castShadow = true; }
               SKO.spots.key = SKO.spots.key || [cx, fl + 4.95, zf - f * 0.2, f];
             }
-            // the goods, two ways (the dispute): the butchers' meat on hooks under a beam, and their block - or the wool sellers' bales
+            // הסחורה, בשני אופנים (המחלוקת): בשר הטבחים על ווים תחת קורה, והגרדום שלהם - או חבילות מוכרי הצמר
             box(Bu, mWoodD, x0 + 1, x1 - 1, fl + 4.0, fl + 4.25, zi(3.2), zi(3.5));
-            // SHUK_REAL_503: a quarter hung by its shank - narrow at the hook, full below, a bone's end at the top - not a ball
+            // SHUK_REAL_503: רבע תלוי בשוקו - צר אצל הוו, מלא למטה, קצה עצם למעלה - לא כדור
             for (let k = 0; k < 4; k++) { const hx = x0 + 2.2 + k * 2.0; carcass(Bu, hx, fl + 3.82, zi(3.35), 0.95 + (k % 2) * 0.1, (f > 0 ? 0 : Math.PI) + (k % 2 ? 0.25 : -0.2)); }
             for (let k = 0; k < 3; k++) { const hx = x0 + 2.8 + k * 2.4; cyl(Bu, mIron, 0.012, 0.012, 0.3, hx, fl + 3.85, zi(4.6), 4); addTo(Bu, mLeg, new LatheGeometry(MEAT, 10).scale(0.55, 0.55, 0.42).translate(hx, fl + 3.7, zi(4.6))); }
-            // the butcher's table: its top, legs, cuts of meat on it, two knives, and a balance
+            // שולחן הטבח: משטחו, רגליו, נתחי בשר עליו, שתי סכינים ומאזניים
             box(Bu, mWood, x0 + 4.2, x0 + 7.6, fl + 1.35, fl + 1.5, zi(7.4), zi(6.2)); for (const [a, b] of [[4.35, 7.25], [7.45, 7.25], [4.35, 6.35], [7.45, 6.35]]) box(Bu, mWoodD, x0 + a - 0.08, x0 + a + 0.08, fl, fl + 1.35, zi(b) - 0.08, zi(b) + 0.08);
             for (let k = 0; k < 5; k++) { const cxk = x0 + 4.5 + k * 0.6, czk = (zi(7.0) + zi(6.6)) / 2; addTo(Bu, mRed, new SphereGeometry(1, 10, 6).scale(0.22, 0.11, 0.16).rotateY(k * 0.7).translate(cxk, fl + 1.56, czk)); addTo(Bu, mLeg, new SphereGeometry(1, 8, 5).scale(0.17, 0.05, 0.035).translate(cxk, fl + 1.57, czk + 0.14)); }
             for (let k = 0; k < 2; k++) { box(Bu, mIron, x0 + 6.6 + k * 0.4, x0 + 6.62 + k * 0.4, fl + 1.5, fl + 1.52, zi(6.9), zi(6.5)); box(Bu, mWoodD, x0 + 6.58 + k * 0.4, x0 + 6.64 + k * 0.4, fl + 1.5, fl + 1.54, zi(6.5), zi(6.3)); }
             balance(Bu, x0 + 7.2, fl + 1.5, (zi(7.2) + zi(6.6)) / 2);
             cyl(Bu, mWood, 0.55, 0.6, 1.1, x0 + 2.2, fl + 0.55, zi(6.5), 14);
-            // SHUK_REAL_503: the wool in sacks of coarse cloth tied at the neck, fleeces heaped on them
+            // SHUK_REAL_503: הצמר בשקים של בד גס קשורים בפיהם, וגיזות צבורות עליהם
             // SHUK_WOOL2_503 (יוני: ״איך נראה צמר טווי״): הצמר הטווי בפקעות (hank) - חוט שנכרך בעיגול גדול ונשזר על עצמו כצמה - בגווני
             // הצמר הטבעיים (לבן, אפור, חום); תלויות על מוט, ערומות על מדפים ובסלים; ושקי צמר גולמי. הכול בחירת מודל
             box(Wo, mWoodD, x0 + 0.9, x1 - 0.9, fl + 3.9, fl + 3.98, zi(3.4), zi(3.3));
@@ -5266,10 +5266,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             for (let k = 0; k < 2; k++) { const bx = x0 + 3.4 + k * 2.4, bz = zi(7.8); addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(0.9, 0.85, 0.9).translate(bx, fl, bz)); }
             return;
           }
-          // an open front: a counter, a way in at its side; over it a cloth awning, its colour by the shop
+          // חזית פתוחה: דלפק, ומעבר בצדו; מעליו סוכך בד, צבעו לפי החנות
           { const a = 0.32, L = 2.4, aw = new BoxGeometry(W - 0.8, 0.05, L).rotateX(f * a); addTo(Gd, mCloth[(i * 3 + j) % 5], aw.translate((x0 + x1) / 2, fl + HT - 0.45 - Math.sin(a) * L / 2, zf + f * (0.3 + Math.cos(a) * L / 2))); }
           const cz0 = Math.min(zf, zf - f * 1.0), cz1 = Math.max(zf, zf - f * 1.0);
-          box(S, mStoneD, x0 + T, x1 - T - 2.6, base, fl + 1.6, cz0, cz1);   // (1.6: the walker's knee-high ray meets it - he does not step into it)
+          box(S, mStoneD, x0 + T, x1 - T - 2.6, base, fl + 1.6, cz0, cz1);   // (1.6: קרן הברך של ההולך פוגשת בו - הוא אינו נכנס לתוכו)
           const top = fl + 1.6, czm = zf - f * 0.5;
           if (kind === "rok") {
             for (let k = 0; k < 6; k++) addTo(Gd, k % 2 ? mGlassG : mGlassB, new LatheGeometry(FLASK, 10).translate(x0 + 2.75 + k * 0.28, top, czm + f * 0.25));
@@ -5285,16 +5285,16 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             cyl(Gd, mWoodD, 0.32, 0.36, 0.8, cx, fl + 0.4, zi(5), 12); box(Gd, mDark, cx - 0.35, cx + 0.35, fl + 0.8, fl + 1.1, zi(5.18), zi(4.82));
             for (let k = 0; k < 6; k++) { const q = new TorusGeometry(0.1, 0.03, 6, 14).rotateX(Math.PI / 2); addTo(Gd, mGold, q.translate(x0 + 1.2 + k * 0.85, top + 0.04, czm)); }
             for (let k = 0; k < 4; k++) cyl(Gd, mGold, 0.08, 0.1, 0.24, x0 + 1.5 + k * 1.4, top + 0.12, czm + f * 0.2, 10);
-            box(Gd, mCloth[1], x0 + 0.9, x1 - 3.4, top, top + 0.015, czm - 0.42, czm + 0.42);   // a dark cloth on the counter, the jewels on it
+            box(Gd, mCloth[1], x0 + 0.9, x1 - 3.4, top, top + 0.015, czm - 0.42, czm + 0.42);   // בד כהה על הדלפק, והתכשיטים עליו
             for (let k = 0; k < 10; k++) { const q = new TorusGeometry(0.07 + (k % 3) * 0.03, 0.018, 6, 14).rotateX(Math.PI / 2); addTo(Gd, k % 3 ? mGold : mSilver, q.translate(x0 + 1.1 + k * 0.55, top + 0.03, czm - f * 0.25)); }
             for (let k = 0; k < 3; k++) addTo(Gd, mGold, new LatheGeometry(FLASK, 10).scale(1.2, 1.1, 1.2).translate(x0 + 4.0 + k * 0.5, top + 0.015, czm + f * 0.28));
             balance(Gd, x1 - 3.7, top, czm);
-            // the workbench at the back: its tools, the crucible, the bellows by the furnace
+            // שולחן העבודה שמאחור: כליו, כור ההיתוך, והמפוח ליד הכבשן
             box(Gd, mWood, x0 + 0.8, x0 + 5.5, fl + 1.2, fl + 1.32, zi(D - 1.4), zi(D - 0.55)); box(Gd, mWoodD, x0 + 0.9, x0 + 1.05, fl, fl + 1.2, zi(D - 1.3), zi(D - 0.65)); box(Gd, mWoodD, x0 + 5.25, x0 + 5.4, fl, fl + 1.2, zi(D - 1.3), zi(D - 0.65));
             for (let k = 0; k < 6; k++) box(Gd, k % 2 ? mIron : mWoodD, x0 + 1.2 + k * 0.6, x0 + 1.5 + k * 0.6, fl + 1.32, fl + 1.38, zi(D - 1.1), zi(D - 0.9));
             cyl(Gd, mClay, 0.14, 0.1, 0.2, x1 - 1.6, fl + 1.32, zi(D - 1.5), 10);
             addTo(Gd, mSack, new BoxGeometry(0.7, 0.25, 0.45).translate(x1 - 2.75, fl + 0.6, zi(D - 1.5))); cyl(Gd, mWoodD, 0.04, 0.06, 0.5, x1 - 2.25, fl + 0.6, zi(D - 1.5), 6, 0, Math.PI / 2);
-          } else {   // the peddlers: baskets, bolts of cloth, bundles; rugs hung on the walls, bowls, rope, more baskets on the floor
+          } else {   // הרוכלים: סלים, גלילי בד, חבילות; שטיחים תלויים על הכתלים, קערות, חבל, ועוד סלים על הרצפה
             for (const [sx, k] of [[x0 + T + 0.02, 0], [x1 - T - 0.02, 1]]) addTo(Gd, mRugs[(k + i + j) % 3], new PlaneGeometry(2.6, 3.6).rotateY(Math.PI / 2).translate(sx + (k ? -0.01 : 0.01), fl + 2.6, zi(5.6)));
             for (let k = 0; k < 4; k++) for (let h = 0; h < 3 - (k % 2); h++) addTo(Gd, k % 2 ? mClay : mStoneD, new LatheGeometry(BOWL, 14).translate(x0 + 3.6 + k * 0.7, top + h * 0.06, czm));
             for (let k = 0; k < 3; k++) { basket(Gd, 0.9, x0 + 1.4 + k * 1.2, fl, zi(6.2)); basket(Gd, 0.75, x0 + 1.4 + k * 1.2, fl + 0.3, zi(6.2)); }
@@ -5304,18 +5304,18 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + 2.0, fl + 2.06, zi(D - 1.2), zi(D - 0.5));
             for (let k = 0; k < 2; k++) { const bx = x1 - 1.6 - k * 1.2, bz = zf + f * 0.9; sph(Gd, mCloth[(k + 2 + i) % 5], 0.5, 0.42, 0.45, bx, gAt(bx, bz) + 0.62, bz); }
           }
-          SKO.spots.merchants.push([cx - 1.2, zf - f * 2.0, f > 0 ? 0 : Math.PI, fl]);   // the merchant, behind the counter, his face to the street
+          SKO.spots.merchants.push([cx - 1.2, zf - f * 2.0, f > 0 ? 0 : Math.PI, fl]);   // הסוחר, מאחורי הדלפק, פניו אל הרחוב
         };
         const SKP = new Group(); SKP.name = "shukShops"; SK.add(SKP);
         SKO.spots.merchants = [];
         const KINDS = ["rok", "tzor", "roch", "ptm"];
         for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x0 = 164 + j * 42 + i * W; shop(x0, -239, 1, KINDS[j], i, j); shop(x0, -225, -1, KINDS[j], i + 1, j); }
-        // ---- the upper market: a terrace three amot over the street, at its west end, with steps down to it
+        // ---- השוק העליון: מרפסת שלוש אמות מעל הרחוב, בקצהו המערבי, ומדרגות יורדות אליו
         const UX0 = 114, UX1 = 156, UZ0 = -262, UZ1 = -204;
         const ug = Math.max(gAt(UX0, UZ0), gAt(UX1, UZ0), gAt(UX0, UZ1), gAt(UX1, UZ1)), UY = ug + 3.2;
         box(S, mStoneD, UX0, UX1, ug - 1.5, UY, UZ0, UZ1);
         for (let k = 0; k < 6; k++) { const sx = UX1 + k * 1.0; box(S, mStoneD, sx, sx + 1.0, ug - 1.5, UY - (k + 1) * (UY - gAt(UX1 + 6, -232) - 0.2) / 6.5, -239, -225); }
-        for (let i = 0; i < 3; i++) {   // three shops each side, their fronts to the terrace's middle
+        for (let i = 0; i < 3; i++) {   // שלוש חנויות לכל צד, חזיתותיהן אל אמצע המרפסת
           for (const [zf, f] of [[-249, 1], [-217, -1]]) {
             const x0 = UX0 + 1 + i * 13.2, x1 = x0 + 12.6, zb = zf - f * 12;
             box(S, mStone, x0, x1, UY, UY + 5.5, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));
@@ -5323,27 +5323,27 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             box(S, mRoof, x0 - 0.1, x1 + 0.1, UY + 5.5, UY + 5.95, Math.min(zb, zf + f * 1.4), Math.max(zb, zf + f * 1.4));
           }
         }
-        // the launderers (the Bartenura's first explanation): stone troughs with water, and garments hung on lines to dry
-        for (let k = 0; k < 3; k++) {   // (hollow: a floor, four sides, and the water in it)
+        // הכובסים (הפירוש הראשון של הברטנורא): שקתות אבן עם מים, ובגדים תלויים על חבלים לייבוש
+        for (let k = 0; k < 3; k++) {   // (חלולה: רצפה, ארבעה צדדים, והמים בתוכה)
           // SHUK_WASH2_503 (יוני: ״הן סתם עומדות עם ידיים באויר״): שקתות נמוכות, והכובסים יושבים לצדן וידיהם במים
           const tx0 = UX0 + 6 + k * 12, z0 = -234.0, z1 = -231.6;
           box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.12, z0, z1);
           box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.5, z0, z0 + 0.1); box(Wa, mStone, tx0, tx0 + 4, UY, UY + 0.5, z1 - 0.1, z1);
           box(Wa, mStone, tx0, tx0 + 0.1, UY, UY + 0.5, z0, z1); box(Wa, mStone, tx0 + 3.9, tx0 + 4, UY, UY + 0.5, z0, z1);
           box(Wa, mWater, tx0 + 0.1, tx0 + 3.9, UY + 0.42, UY + 0.45, z0 + 0.1, z1 - 0.1);
-          sph(Wa, mCloth[k % 5], 0.5, 0.06, 0.35, tx0 + 2, UY + 0.45, (z0 + z1) / 2);   // a garment in the water
+          sph(Wa, mCloth[k % 5], 0.5, 0.06, 0.35, tx0 + 2, UY + 0.45, (z0 + z1) / 2);   // בגד במים
         }
         for (let k = 0; k < 4; k++) { const lx = UX0 + 4 + k * 10; for (const lz of [-241, -223]) cyl(Wa, mWoodD, 0.08, 0.1, 3.6, lx, UY + 1.8, lz, 6); }
-        // the washing's baskets - garments heaped in them - a beating stick by each trough, and water jars (SHUK_WASH_503)
+        // סלי הכביסה - בגדים צבורים בהם - מקל חביטה ליד כל שוקת, וכדי מים (SHUK_WASH_503)
         for (let k = 0; k < 3; k++) {
           const bx = UX0 + 11 + k * 12, bz = -232.6; basket(Wa, 1.15, bx, UY, bz);
           for (let h = 0; h < 4; h++) sph(Wa, mCloth[(h + k) % 5], 0.22, 0.13, 0.18, bx - 0.15 + (h % 2) * 0.3, UY + 0.4 + Math.floor(h / 2) * 0.1, bz - 0.12 + (h % 2) * 0.22);
-          cyl(Wa, mWoodD, 0.04, 0.06, 1.2, UX0 + 5.7 + k * 12, UY + 0.55, -234.35, 6, 0.35);   // SHUK_WASH3_503: the beating stick at the trough's west end, its far side (it stood where the wringer sits)
+          cyl(Wa, mWoodD, 0.04, 0.06, 1.2, UX0 + 5.7 + k * 12, UY + 0.55, -234.35, 6, 0.35);   // SHUK_WASH3_503: מקל החביטה בקצה המערבי של השוקת, בצדה הרחוק (הוא עמד במקום שהסוחט יושב)
           jar(Wa, mClay, 1.2, UX0 + 5.3 + k * 12, UY, -230.2);
         }
         for (const bx of [UX0 + 11.6, UX0 + 35.6]) { basket(Wa, 1.0, bx, UY, -224.8); for (let h = 0; h < 3; h++) box(Wa, mCloth[(h + 2) % 5], bx - 0.3, bx + 0.3, UY + 0.33 + h * 0.05, UY + 0.37 + h * 0.05, -225.05, -224.55); }
         for (const lz of [-241, -223]) { cyl(Wa, mWoodD, 0.025, 0.025, 30, UX0 + 19, UY + 3.4, lz, 4, 0, Math.PI / 2); for (let k = 0; k < 6; k++) addTo(Wa, mCloth[(k + (lz > -232 ? 2 : 0)) % 5], new PlaneGeometry(2.2, 1.6).translate(UX0 + 6.5 + k * 4.6, UY + 2.6, lz)); }
-        // ---- the animals' market, at the east end: three pens of posts and rails (a way in from the street), sheep and cattle
+        // ---- שוק הבהמות, בקצה המזרחי: שלוש דירים של עמודים ומוטות (מעבר מן הרחוב), צאן ובקר
         const pen = (x0, x1, z0, z1, gapAt) => {
           const post = (x, z) => cyl(S, mWoodD, 0.12, 0.14, 1.9, x, gAt(x, z) + 0.75, z, 6);
           const rail = (xa, za, xb, zb2) => { for (const h of [0.6, 1.3]) { const len = Math.hypot(xb - xa, zb2 - za), mx = (xa + xb) / 2, mz = (za + zb2) / 2; addTo(S, mWood, new BoxGeometry(len, 0.12, 0.1).rotateY(-Math.atan2(zb2 - za, xb - xa)).translate(mx, gAt(mx, mz) + h, mz)); } };
@@ -5378,7 +5378,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           return new MeshStandardMaterial({ map: tmSrgb(new CanvasTexture(cv2)), roughness: 0.85 });
         };
         const mPlate = std(0xbfae8a, { roughness: 0.9 });
-        const sign = (par, text, x, z, yaw, y) => {   // the plaque faces +-x when yaw 0 (across the street), its two faces the name
+        const sign = (par, text, x, z, yaw, y) => {   // הלוח פונה אל +-x כש־yaw 0 (לרוחב הרחוב), ושני פניו - השם
           const g = new Group(); g.position.set(x, y != null ? y : gAt(x, z) + 0.2, z); g.rotation.y = yaw || 0; par.add(g);
           const post = new Mesh(new CylinderGeometry(0.09, 0.11, 3.9, 8).translate(0, 1.95, 0), mWoodD); post.castShadow = true; g.add(post);
           const m = signMat(text), pl = new Mesh(new BoxGeometry(0.14, 0.9, 2.9), [mPlate, mPlate, mPlate, mPlate, mPlate, mPlate]);
@@ -5391,29 +5391,29 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         for (let j = 0; j < 3; j++) for (const dx of [1.2, 21]) sign(SK, NAMES[j], 164 + j * 42 + dx, -229.2, 0);
         for (const dx of [1.2, 21]) { sign(Bg, "שוק של פטמים", 290 + dx, -229.2, 0); sign(Wg, "שוק של צמרים", 290 + dx, -229.2, 0); }
         sign(SK, "סוחרי בהמה", 333.6, -232, 0);
-        sign(SK, "השוק העליון", 154.2, -226.4, 0, UY);   // (on the terrace, at the head of the steps)
+        sign(SK, "השוק העליון", 154.2, -226.4, 0, UY);   // (על המרפסת, בראש המדרגות)
         // SHUK_OWNERS_503 (יוני: ״אם יש שמות של אנשים - תוסיף שילוט מעל כל חנות למי היתה שייכת״): השמות שבמקורות - נחמיה ג, ח: ״עזיאל
         // בן־חרהיה צורפים״ (רש״י: ״אותה משפחה היתה נקראת על שם אומנותם״), ״חנניה בן־הרקחים״; ג, לא: ״מלכיה בן־הצרפי״. שם הם בונים את החומה;
         // שהיו להם חנויות בשוק - בחירת מודל (וכך בכרטיס). לוח עץ תלוי מתחת לשולי הגג, לפני החנות, השם לרחוב. לשאר החנויות אין שמות במקורות
         const ownerSign = (text, i, j, north) => {
           const x0 = 164 + j * 42 + i * W, x1 = x0 + W, zf = north ? -239 : -225, f = north ? 1 : -1, zb = zf - f * D;
           const gy = Math.max(gAt(x0, zf), gAt(x1, zf), gAt(x0, zb), gAt(x1, zb)), fl = gy + 0.35, ry = ((i * 7 + j * 3) % 3) * 0.3, cx = (x0 + x1) / 2, zz = zf + f * 0.36;
-          const g = new Group(); g.position.set(cx, fl + HT + ry + 0.4 + 0.62, zf + f * 0.25); g.rotation.y = north ? 0 : Math.PI; SK.add(g);   // on the roof's front edge, over the awning (under it the awning hid it from the street)
+          const g = new Group(); g.position.set(cx, fl + HT + ry + 0.4 + 0.62, zf + f * 0.25); g.rotation.y = north ? 0 : Math.PI; SK.add(g);   // על שפת הגג הקדמית, מעל הסוכך (תחתיו - הסוכך הסתיר אותו מן הרחוב)
           const bd = new Mesh(new BoxGeometry(3.6, 0.72, 0.1), mWoodD); g.add(bd);
           const fc = new Mesh(new PlaneGeometry(3.5, 0.66), signMat(text)); fc.position.z = 0.052; g.add(fc);
-          for (const sx of [-1.4, 1.4]) { const ps = new Mesh(new BoxGeometry(0.12, 0.3, 0.12), mWoodD); ps.position.set(sx, -0.5, -0.06); g.add(ps); }   // two short posts on the roof
+          for (const sx of [-1.4, 1.4]) { const ps = new Mesh(new BoxGeometry(0.12, 0.3, 0.12), mWoodD); ps.position.set(sx, -0.5, -0.06); g.add(ps); }   // שני עמודים קצרים על הגג
           g.traverse((o) => { o.userData.noPick = true; o.castShadow = true; });
         };
         ownerSign("עזיאל בן־חרהיה", 0, 1, true);
         ownerSign("מלכיה בן־הצרפי", 2, 1, false);
         ownerSign("חנניה בן־הרקחים", 1, 0, true);
-        // the sheep (the lambs' kit, grown): standing, grazing and lying, in the two western pens
+        // הצאן (ערכת הטלאים, גדולים): עומדים, רועים ורובצים, בשני הדירים המערביים
         try {
           const LK = ctx2.H.lambKit(), rnd = (() => { let q = 5031213; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; })();
           const spots = [];
           const fill = (x0, x1, z0, z1, n) => { let tries = 0; while (n > 0 && tries++ < 400) { const x = x0 + 2.2 + rnd() * (x1 - x0 - 4.4), z = z0 + 2.2 + rnd() * (z1 - z0 - 4.4); if (spots.some((p) => Math.hypot(p[0] - x, p[1] - z) < 2.2) || (SKO.hay || []).some((h) => Math.hypot(h[0] - x, h[1] - z) < 2.4) || (x > 339 && x < 349 && z > -286.5 && z < -281)) continue; spots.push([x, z, rnd() * Math.PI * 2, ["stand", "graze", "lie"][Math.floor(rnd() * 3)]]); n--; } };
           fill(336, 362, -292, -266, 16); fill(336, 348, -258, -244, 6);
-          const nS = spots.length; fill(336, 362, -292, -266, 8); fill(336, 348, -258, -244, 3);   // SHUK_MORE_503: goats too (the same build, dark)
+          const nS = spots.length; fill(336, 362, -292, -266, 8); fill(336, 348, -258, -244, 3);   // SHUK_MORE_503: גם עזים (אותו המבנה, כהות)
           const M4 = new Matrix4(), Q = new Quaternion(), V = new Vector3(), Sc = new Vector3(1.6, 1.6, 1.6), YA = new Vector3(0, 1, 0);
           const goatM = LK.mat.clone(); goatM.color = new Color(0x4a3a2e);
           for (const [ps, goat] of [["stand", 0], ["graze", 0], ["lie", 0], ["stand", 1], ["graze", 1], ["lie", 1]]) {
@@ -5423,18 +5423,18 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); SK.add(im);
           }
         } catch (e) { console.warn("[shuk] sheep", e && e.message); }
-        // the cattle (the bikkurim ox's build), three in the eastern pen
+        // הבקר (מבנה שור הביכורים), שלושה בדיר המזרחי
         try {
           if (typeof SH.oxBuild === "function") [[357, -255.5, 0.1], [357.5, -250.5, Math.PI - 0.2], [356.5, -246.5, 0.25]].forEach(([x, z, yaw], k) => {
             const o = SH.oxBuild({ parent: SK, name: "shukOx" + k, plain: true });
             o.G.visible = true; o.G.position.set(x, gAt(x, z) + 0.2, z); o.G.rotation.y = yaw + Math.PI / 2;
             if (typeof SH.oxLegs === "function") SH.oxLegs(o, [0, 0, 0, 0], [0, 0, 0, 0]);
-            try { o.G.updateMatrixWorld(true); const bb = new Box3().setFromObject(o.G); o.G.position.y += gAt(x, z) + 0.2 - bb.min.y; } catch (_) {}   // (the hooves on the paving, not in it)
+            try { o.G.updateMatrixWorld(true); const bb = new Box3().setFromObject(o.G); o.G.position.y += gAt(x, z) + 0.2 - bb.min.y; } catch (_) {}   // (הפרסות על הריצוף, לא בתוכו)
           });
         } catch (e) { console.warn("[shuk] cattle", e && e.message); }
-        // ---- the people (men only - the user's rule): a merchant in each open shop, buyers in the street and at the pens
+        // ---- האנשים (גברים בלבד - כלל של יוני): סוחר בכל חנות פתוחה, וקונים ברחוב וליד הדירים
         try {
-          // (each colour of robe a crowd of its own - the kit gives a crowd one robe; the figures' heights each its own: the 4th number)
+          // (כל צבע גלימה - המון בפני עצמו: הערכה נותנת להמון גלימה אחת; גובה כל דמות - משלה: המספר הרביעי)
           const PP = tm_people(ctx2), RB = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x5c4250, 0x7a6a50, 0x2f3a46, 0x6b3f2e];
           const mer = SKO.spots.merchants;
           const byC = new Map(); mer.forEach((m, i) => { const k = i % 5; (byC.get(k) || byC.set(k, []).get(k)).push([m[0], m[1], m[2], m[3]]); });
@@ -5450,46 +5450,46 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // SHUK_WASH2_503: הכובסים עובדים - שניים יושבים משני צדי כל שקת וידיהם במים; שניים יושבים ליד סלי הכביסה ובגד בידיהם; ואחד
           // עומד ליד החבל ואוחז בבגד התלוי. הזרועות - זרועות נעות של ערכת הדמויות (PP.rig), כל יד במקומה. תנוחותיהם - בחירת מודל
           const LRB = 0x8a8070, LRB2 = 0x6a6252, M4w = new Matrix4(), Qw = new Quaternion(), Vw = new Vector3(), SCw = new Vector3(1.4, 1.4, 1.4), YAw = new Vector3(0, 1, 0);
-          const armed = (pts, pose, robe, tone, hands) => {   // a crowd without its own arms, and arms set to their hands' places (figure units)
-            PP.crowd(Ag, pts, { y: UY, s: 1.4, pose, kind: "gentile", robe, tone: () => 4, exact: true, arms: false, name: "shukLaunderer" });   // GENTILE_503: ״כובסין נכרים״ - no kippah, the hair over the head
-            // their tunics girt up with a rope (the workman's way, the robe hitched; model choice) - a rope round the waist, its end hanging
+          const armed = (pts, pose, robe, tone, hands) => {   // המון בלי ידיים משלו, וידיים שמושמות במקומות כפות הידיים (ביחידות הדמות)
+            PP.crowd(Ag, pts, { y: UY, s: 1.4, pose, kind: "gentile", robe, tone: () => 4, exact: true, arms: false, name: "shukLaunderer" });   // GENTILE_503: ״כובסין נכרים״ - בלי כיפה, והשער על הראש
+            // חלוקיהם חגורים בחבל (דרך הפועל, הבגד מופשל; בחירת מודל) - חבל סביב המתניים, וקצהו תלוי
             const ropeM = std(0x7a6a4e, { roughness: 0.95 });
             for (const p0 of pts) { if (pose !== "stand") continue; const rg = new Mesh(new TorusGeometry(0.19 * 1.4, 0.024, 6, 18), ropeM); rg.rotation.x = Math.PI / 2; rg.position.set(p0[0], UY + 1.42, p0[1]); rg.userData.noPick = true; Ag.add(rg);
               const en = new Mesh(new CylinderGeometry(0.02, 0.02, 0.5, 5), ropeM); en.position.set(p0[0] + Math.sin(p0[2] + 0.6) * 0.3, UY + 1.18, p0[1] + Math.cos(p0[2] + 0.6) * 0.3); en.userData.noPick = true; Ag.add(en); }
             const R = PP.rig(Ag, pts.length, { robe, skin: () => tone });
             pts.forEach((p, i) => {
               Qw.setFromAxisAngle(YAw, p[2]); M4w.compose(Vw.set(p[0], UY, p[1]), Qw, SCw);
-              for (const sd of [1, -1]) { const [S, W, E0] = hands(sd), E = E0 ? new Vector3(...E0) : new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.06, (S[2] + W[2]) / 2 - 0.03); R.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }   // E0: the elbow, where the caller sets it
+              for (const sd of [1, -1]) { const [S, W, E0] = hands(sd), E = E0 ? new Vector3(...E0) : new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.06, (S[2] + W[2]) / 2 - 0.03); R.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }   // E0: המרפק, במקום שהקורא קובע
             });
             R.done();
           };
-          const SHG = 0.72;   // the shoulders' height of the seated figure (its own units)
+          const SHG = 0.72;   // גובה הכתפיים של הדמות היושבת (ביחידותיה)
           // SHUK_WASH3_503 (הבדיקה של 14.12: ידי היושבים היו על שפת השקת, לא במים): בכל שקת כובס עומד בתוך המים ודורך את הבגדים, ובידיו
           // שולי הבגד שבמים; ולידה כובס יושב סוחט בגד בשתי ידיו. (הכובסים דרכו את הבגדים במים - בחירת מודל)
           const treaders = [], wringers = []; for (let k = 0; k < 3; k++) { const cx2 = UX0 + 8 + k * 12; treaders.push([cx2 - 0.9, -232.8, k % 2 ? Math.PI : 0]); wringers.push([cx2 + 2.6, -230.6, Math.PI]); }
-          const YT2 = UY + 0.12;   // the trough's floor - the treaders stand on it, the water to their shins
+          const YT2 = UY + 0.12;   // רצפת השוקת - הדורכים עומדים עליה, והמים עד שוקיהם
           PP.crowd(Ag, treaders, { y: YT2, s: 1.4, pose: "stand", kind: "gentile", robe: LRB2, tone: () => 4, exact: true, arms: false, name: "shukLaunderer" });
           { const R2 = PP.rig(Ag, treaders.length, { robe: LRB2, skin: () => 2 });
             treaders.forEach((p, i) => { Qw.setFromAxisAngle(YAw, p[2]); M4w.compose(Vw.set(p[0], YT2, p[1]), Qw, SCw);
               for (const sd of [1, -1]) { const S = [sd * 0.245, 1.718, 0], W = [sd * 0.17, 1.0, 0.34], E = new Vector3((S[0] + W[0]) / 2 + sd * 0.09, (S[1] + W[1]) / 2 - 0.04, (S[2] + W[2]) / 2 - 0.05); R2.arm(i, sd, M4w, new Vector3(...S), E, new Vector3(...W)); }
-              // the garment from his two hands down into the water before him
+              // הבגד משתי ידיו למטה, אל המים שלפניו
               const c = Math.cos(p[2]), n2 = Math.sin(p[2]), hy = YT2 + 1.0 * 1.4, wy = UY + 0.43, L2 = hy - wy;
-              // a soft sheet: from between his hands it falls, bellying forward, into the water and lies on it before him (not a board)
+              // סדין רך: מבין ידיו הוא נופל, נפוח קדימה, אל המים ושוכב עליהם לפניו (לא לוח)
               const sg = new PlaneGeometry(0.66, 1, 6, 12), SP = sg.attributes.position;
               for (let k = 0; k < SP.count; k++) { const u = SP.getY(k) + 0.5, x = SP.getX(k), down = Math.min(1, (1 - u) * 1.25), yy = hy - 0.02 - down * L2, zz = 0.5 + Math.sin(down * Math.PI) * 0.16 + Math.max(0, (1 - u) * 1.25 - 1) * 1.1 + 0.03 * Math.sin(x * 19 + u * 7); SP.setXYZ(k, x * (1 + 0.25 * down), Math.max(wy + 0.005, yy), zz); }
               sg.computeVertexNormals();
               const gm = new Mesh(sg, new MeshStandardMaterial({ color: mCloth[(i + 1) % 5].color, roughness: 0.95, side: DoubleSide })); gm.rotation.y = p[2]; gm.position.set(p[0], 0, p[1]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); });
             R2.done(); }
-          armed(wringers, "ground", LRB, 1, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.19, 0.52, 0.4], [sd * 0.21, 0.5, 0.19]]);   // each hand at one end of the garment (together in its middle until now - the garment went through the wrists)
-          for (const [fx, fz, fy] of wringers) { const c = Math.cos(fy), n3 = Math.sin(fy); const twG = new CylinderGeometry(0.065, 0.065, 0.66, 8, 8), TP = twG.attributes.position; for (let k = 0; k < TP.count; k++) { const y = TP.getY(k), a = y * 9, x = TP.getX(k), z = TP.getZ(k); TP.setXYZ(k, x * Math.cos(a) - z * Math.sin(a) * 0.6, y, x * Math.sin(a) + z * Math.cos(a) * 0.6); } twG.computeVertexNormals();   // twisted as it is wrung
-            const tw = new Mesh(twG, mCloth[2]); tw.rotation.z = Math.PI / 2; tw.rotation.y = fy; tw.position.set(fx + n3 * (0.4 * 1.4 + 0.09), UY + 0.52 * 1.4 - 0.055, fz + c * (0.4 * 1.4 + 0.09)); tw.userData.noPick = true; Ag.add(tw);   // the twisted garment between his hands: under his palms, its ends in his hands (יוני: ״לא אמור להיות מעל הבגד?״)
-            for (const dd of [-1, 1]) { const dr = new Mesh(new BoxGeometry(0.16, 0.34, 0.025), mCloth[2]); dr.rotation.y = fy; dr.position.set(fx + n3 * (0.4 * 1.4 + 0.09) + Math.cos(fy) * dd * 0.4, UY + 0.52 * 1.4 - 0.23, fz + c * (0.4 * 1.4 + 0.09) - Math.sin(fy) * dd * 0.4); dr.userData.noPick = true; Ag.add(dr); } }   // its ends hanging
+          armed(wringers, "ground", LRB, 1, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.19, 0.52, 0.4], [sd * 0.21, 0.5, 0.19]]);   // כל יד בקצה אחד של הבגד (עד עכשיו שתיהן יחד באמצעו - הבגד עבר דרך פרקי הידיים)
+          for (const [fx, fz, fy] of wringers) { const c = Math.cos(fy), n3 = Math.sin(fy); const twG = new CylinderGeometry(0.065, 0.065, 0.66, 8, 8), TP = twG.attributes.position; for (let k = 0; k < TP.count; k++) { const y = TP.getY(k), a = y * 9, x = TP.getX(k), z = TP.getZ(k); TP.setXYZ(k, x * Math.cos(a) - z * Math.sin(a) * 0.6, y, x * Math.sin(a) + z * Math.cos(a) * 0.6); } twG.computeVertexNormals();   // שזור כשהוא נסחט
+            const tw = new Mesh(twG, mCloth[2]); tw.rotation.z = Math.PI / 2; tw.rotation.y = fy; tw.position.set(fx + n3 * (0.4 * 1.4 + 0.09), UY + 0.52 * 1.4 - 0.055, fz + c * (0.4 * 1.4 + 0.09)); tw.userData.noPick = true; Ag.add(tw);   // הבגד השזור בין ידיו: תחת כפות ידיו, וקצותיו בידיו (יוני: ״לא אמור להיות מעל הבגד?״)
+            for (const dd of [-1, 1]) { const dr = new Mesh(new BoxGeometry(0.16, 0.34, 0.025), mCloth[2]); dr.rotation.y = fy; dr.position.set(fx + n3 * (0.4 * 1.4 + 0.09) + Math.cos(fy) * dd * 0.4, UY + 0.52 * 1.4 - 0.23, fz + c * (0.4 * 1.4 + 0.09) - Math.sin(fy) * dd * 0.4); dr.userData.noPick = true; Ag.add(dr); } }   // קצותיו תלויים
           const folders = [[UX0 + 12.95, -224.8, -Math.PI / 2], [UX0 + 36.95, -224.8, -Math.PI / 2]];
           armed(folders, "ground", LRB2, 2, (sd) => [[sd * 0.245, SHG, 0], [sd * 0.17, 0.36, 0.34]]);
-          for (const [fx, fz, fy] of folders) { const c3 = Math.cos(fy), n3 = Math.sin(fy); const gm = new Mesh(new BoxGeometry(0.62, 0.05, 0.36).rotateY(fy).translate(fx + n3 * 0.34 * 1.4, UY + 0.34 * 1.4 - 0.05, fz + c3 * 0.34 * 1.4), mCloth[3]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); }   // the garment in his hands
-          armed([[UX0 + 20.3, -240.55, Math.PI]], "stand", LRB, 1, (sd) => [[sd * 0.245, 1.718, 0], [sd * 0.3, 1.52, 0.33]]);   // SHUK_WASH3_503: the garment on the line - its middle x UX0+20.3 (6.5 + 3 * 4.6), 2.2 wide, y UY+1.8..3.4, z -241: his hands on its two sides
+          for (const [fx, fz, fy] of folders) { const c3 = Math.cos(fy), n3 = Math.sin(fy); const gm = new Mesh(new BoxGeometry(0.62, 0.05, 0.36).rotateY(fy).translate(fx + n3 * 0.34 * 1.4, UY + 0.34 * 1.4 - 0.05, fz + c3 * 0.34 * 1.4), mCloth[3]); gm.userData.noPick = true; gm.castShadow = true; Ag.add(gm); }   // הבגד שבידיו
+          armed([[UX0 + 20.3, -240.55, Math.PI]], "stand", LRB, 1, (sd) => [[sd * 0.245, 1.718, 0], [sd * 0.3, 1.52, 0.33]]);   // SHUK_WASH3_503: הבגד שעל החבל - אמצעו ב־x UX0+20.3 (6.5 + 3 * 4.6), רוחבו 2.2, y UY+1.8..3.4, z -241: ידיו בשני צדיו
         } catch (e) { console.warn("[shuk] people", e && e.message); }
-        // the labels: on the ground of each market
+        // התוויות: על הקרקע של כל שוק
         for (const L of LBLS) { const gx = L.k === "elyon" ? UY : gAt(L.x, L.z); L.y = gx + L.dy; }
         try { const lg = ctx2.root.getObjectByName("labels"); if (lg) for (const sp of lg.children) { const L = sp.userData && sp.userData.label; if (L && LBLS.includes(L)) sp.position.set(L.x, L.y, L.z); } } catch (_) {}
         SKO.spots.upperY = UY; SKO.spots.groundY = gAt(250, -232);
@@ -5498,7 +5498,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       };
       SKO.build = () => { if (!SKO.built) { try { build(); } catch (e) { console.warn("[shuk] build", e && e.message); } } };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (SK.visible && !SKO.built) SKO.build(); });
-      // the switch (a model button) near the Mount's north-east corner
+      // המתג (כפתור במודל) סמוך לפינה הצפונית־מזרחית של ההר
       SH.modelButtons = SH.modelButtons || [];
       SH.modelButtons.push({
         id: "shuk-yerushalayim", label: "הצג את שווקי ירושלים", labelOn: "הסתר את שווקי ירושלים", maxDist: 700,

@@ -71,7 +71,7 @@
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i) + CX, z = pos.getZ(i) + CZ, rE = Math.hypot(x - CX, z - CZ), fE = rE <= 2000 ? 0 : rE >= 2550 ? 1 : ((rE - 2000) / 550) ** 2 * (3 - 2 * (rE - 2000) / 550), h = terrainH(x, z) * (1 - fE) + GROUND_Y * fE;   // HORIZON_503: flat toward the rim
+        const x = pos.getX(i) + CX, z = pos.getZ(i) + CZ, rE = Math.hypot(x - CX, z - CZ), fE = rE <= 2000 ? 0 : rE >= 2550 ? 1 : ((rE - 2000) / 550) ** 2 * (3 - 2 * (rE - 2000) / 550), h = terrainH(x, z) * (1 - fE) + GROUND_Y * fE;   // HORIZON_503: שטוח לקראת השפה
         pos.setXYZ(i, x, h, z);
         const k = 0.86 + fbm(x * 0.02, z * 0.02) * 0.2, up = sm(-20, 160, h - GROUND_Y);
         col[i * 3] = Math.min(1, k * (0.93 - up * 0.03));
@@ -96,8 +96,8 @@
       tm_terrainRaycast(terrain, SEG, SEG);
       terrain.receiveShadow = true;
       g.add(terrain);
-      // HORIZON_503: and beyond it, out to the eye's far limit, a flat ring at the same height in the haze's own colour (set every frame) -
-      // the land seems to go on to a straight horizon, not end in a hanging edge
+      // HORIZON_503: ומעבר לה, עד קצה הראייה, טבעת שטוחה באותו גובה בצבע האובך עצמו (נקבע בכל תמונה) -
+      // הארץ נראית נמשכת עד אופק ישר, ולא נגמרת בשפה תלויה
       {
         const rm = new MeshBasicMaterial({ color: 0xffffff, fog: true });
         const ring = new Mesh(new RingGeometry(2540, 9000, 96, 1).rotateX(-Math.PI / 2), rm);

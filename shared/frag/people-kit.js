@@ -100,7 +100,7 @@
     // BLOND_441 (the user 25.11.2026: "תעשה את הרוב בלונדינים חוץ מאלו שכבר זקנים"): the dark tones (2 - the judges' black-brown, 3 - the
     // young) mostly blond now, in several shades - golden, light, dark blond - and one dark among them; the white and the grey (0, 1) as before
     const TONES = [[0xf4f2ec, 0xe9e6de, 0xfbfaf6, 0xe2dfd6], [0xa8a49b, 0x8e8a82, 0xbab6ad, 0x9a9388], [0xc29a5b, 0xa98250, 0xd4b06e, 0x4c3727], [0xc9a062, 0xb48a4f, 0xdcb978, 0x3b2a1c, 0xa47a45],
-      [0x2a1e16, 0x3b2a1c, 0x1c1612, 0x4a3322, 0x33261c]];   // GENTILE_503: 4 - dark hair (the light ones looked like a bald head from afar)
+      [0x2a1e16, 0x3b2a1c, 0x1c1612, 0x4a3322, 0x33261c]];   // GENTILE_503: 4 - שער כהה (הבהירים נראו מרחוק כראש קרח)
     const SKINS = [0xffffff, 0xf3e7dc, 0xfff3e6, 0xeedccd];
     // ---------- the head (its middle at the origin, the face to +z): an egg, narrower at the chin; the nose and the ears
     const HR = [0.128, 0.16, 0.14], HS = 1.045, YJ = -0.118, OFF = 0.96, HEAD_Y = 2.075;
@@ -423,7 +423,7 @@
           if (!noArms) for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.27, 0.43, 0.03], HO ? HO.W : [sd * 0.15, 0.225, 0.26])) cloth.push(q);   // (EAT_B2: noArms - the arms are the caller's)
           if (!noArms) skin.push(HO ? HO.hand : hand(sd, [sd * 0.13, 0.2, 0.27], -sd * 0.25));
         } else if (pose === "ground") {
-          if (!noArms) for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.285, 0.44, -0.02], [sd * 0.262, 0.225, 0.15])) cloth.push(q);   // NOARMS_GROUND_503 (יוני: ״נהיו לו ידיים כפולות״): a man on the ground kept his own arms with o.arms === false - two pairs
+          if (!noArms) for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.285, 0.44, -0.02], [sd * 0.262, 0.225, 0.15])) cloth.push(q);   // NOARMS_GROUND_503 (יוני: ״נהיו לו ידיים כפולות״): איש שעל הקרקע שמר את ידיו שלו גם עם o.arms === false - שני זוגות
           if (!noArms) skin.push(hand(sd, [sd * 0.25, 0.195, 0.17], sd * 0.1));
           cloth.push(shade(at(sph(0.115, 0.095, 0.14, 6, 4), sd * 0.255, 0.085, 0.2), 1));                           // the knees under the robe
         } else {
@@ -451,12 +451,12 @@
         return { bare: mergeGeometries(bare), shoe: mergeGeometries(shoe) };
       })();
       // GENTILE_503 (יוני, 14.12.2026: ״אם הם כובסים נוכרים הם צריכים להיראות נוכרים! דהינו עם שער ונראות רגילה רק בגדים יותר פרועים וללא
-      // כיפה״): kind "gentile" - no kippah; the hair over the whole head (a cap of hair over the crown, with the band round it)
-      const capHair = (ws, hs) => { const q = sph(HR[0] * 1.075, HR[1] * 1.075, HR[2] * 1.075, ws, hs, 0, TAU, 0, 1.05), P = q.attributes.position;   // tousled: each point a little in or out (not a smooth helmet)
+      // כיפה״): הסוג "gentile" - בלי כיפה; השער על כל הראש (כיפת שער על הקודקוד, והסרט סביבה)
+      const capHair = (ws, hs) => { const q = sph(HR[0] * 1.075, HR[1] * 1.075, HR[2] * 1.075, ws, hs, 0, TAU, 0, 1.05), P = q.attributes.position;   // פרוע: כל נקודה מעט פנימה או החוצה (לא קסדה חלקה)
         for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = 1 + 0.035 * Math.sin(x * 61 + z * 37) * Math.cos(y * 43 + x * 19); P.setXYZ(i, x * f, y * f, z * f); }
         q.computeVertexNormals(); return shade(at(q, 0, 0.006, -0.012), 0.9); };
       if (kind !== "gentile") cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
-      else cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): under the hair's cap, a dark one in the robe's stuff - the strands' texture cuts the cap away (alphaTest) as it grows small with distance, and the head looked bald
+      else cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): תחת כיפת השער - כיפה כהה מבד הגלימה: מרקם הקווצות חותך את הכיפה (alphaTest) כשהיא קטנה במרחק, והראש נראה קרח
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
       // nearest the eye (crowd: `close`). The beards as until now: the young a short one; the students none, their peyot; the others
@@ -515,7 +515,7 @@
         } else far.push(tint(at(sph(0.36, 0.12, 0.27, 6, 3), 0, 0.07, 0.17), cR));
       }
       far.push(tint(at(sph(HR[0], HR[1], HR[2], 6, 4), 0, HY, 0), cS));
-      if (kind === "gentile") far.push(tint(at(sph(HR[0] * 1.08, HR[1] * 1.08, HR[2] * 1.08, 6, 2, 0, TAU, 0, 1.0), 0, HY, -0.006), new Color(0x3b2a1c)));   // GENTILE_503: the hair
+      if (kind === "gentile") far.push(tint(at(sph(HR[0] * 1.08, HR[1] * 1.08, HR[2] * 1.08, 6, 2, 0, TAU, 0, 1.0), 0, HY, -0.006), new Color(0x3b2a1c)));   // GENTILE_503: השער
       else far.push(kind === "woman" ? tint(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, 6, 3, 0, TAU, 0, Math.PI * 0.62), 0, HY, -0.008), cR) : tint(at(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, 6, 2, 0, TAU, 0, 0.92), 0, HY, -0.004), cK));
       const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" ? tefG(HY) : null, feet };   // TEFILLIN_A2; FACE_E: head, close; FEET_484: feet
       if (mum && mum.warp) {   // MUMIN_W: every part of the figure moved alike - near, mid and far, and the full face when it is made
