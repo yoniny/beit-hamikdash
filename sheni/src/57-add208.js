@@ -5383,7 +5383,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const mPlate = std(0xbfae8a, { roughness: 0.9 });
         const sign = (par, text, x, z, yaw, y) => {   // הלוח פונה אל +-x כש־yaw 0 (לרוחב הרחוב), ושני פניו - השם
           const g = new Group(); g.position.set(x, y != null ? y : gAt(x, z) + 0.2, z); g.rotation.y = yaw || 0; par.add(g);
-          const post = new Mesh(new CylinderGeometry(0.09, 0.11, 3.9, 8).translate(0, 1.95, 0), mWoodD); post.castShadow = true; g.add(post);
+          const post = new Mesh(new CylinderGeometry(0.09, 0.11, 3.12, 8).translate(0, 1.56, 0), mWoodD); post.castShadow = true; g.add(post);   // SIGN_POST_603 (יוני, 14.12.2026: ״העץ שמחזיק את העומד ממשיך גם למודעה״): העמוד נגמר בתחתית הלוח (עד 6.0.2 עלה דרכו, ועבה ממנו - והסתיר את הכתב)
           const m = signMat(text), pl = new Mesh(new BoxGeometry(0.14, 0.9, 2.9), [mPlate, mPlate, mPlate, mPlate, mPlate, mPlate]);
           pl.position.set(0, 3.55, 0); pl.castShadow = true; g.add(pl);
           for (const sd of [1, -1]) { const f2 = new Mesh(new PlaneGeometry(2.86, 0.88), m); f2.position.set(sd * 0.072, 3.55, 0); f2.rotation.y = sd * Math.PI / 2; g.add(f2); }
