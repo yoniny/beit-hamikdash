@@ -1659,7 +1659,7 @@
             ["wool", "רבי יוסי — שוק של צמרים", "הגמרא (עירובין קא.): ״רבי יוסי אומר: שוק של צמרים הוה״.\nרש״י: ״צמרים - מוכרי צמר״.\nבמודל: חבילות צמר וערימות צמר."]
           ],
           current: "butchers",
-          onPick: (k) => { try { setLayer("shukYerushalayim", true); } catch (_) {} const O = ctx.shared.shukOpt; if (O) { if (typeof O.build === "function") O.build(); if (typeof O.set === "function") O.set("ptm", k === "o1" ? "wool" : "butchers"); } },   // SHUK_OPT_603 (יוני, 14.12.2026: ״המתג הזה לא מביא כלום״): נשלח ״o0/o1״, והשוק מחכה ל־butchers / wool - ולכן לא השתנה דבר
+          onPick: (k) => { try { setLayer("shukYerushalayim", true); } catch (_) {} const O = ctx.shared.shukOpt; if (O) { if (typeof O.build === "function") O.build(); if (typeof O.set === "function") O.set("ptm", k); } },
           fly: (k) => { fly([296.8, -22.6, -239], [295.3, -23.2, -225]); }
         });
         opRow({
@@ -1671,7 +1671,7 @@
             ["quiet", "הפירוש השני — שוק שקט", "ברטנורא (שם): ״ואית דאמרי, לפי ששוק העליון לא היתה דריסת הרגל מצויה שם״.\nבמודל: השוק העליון ריק ושקט."]
           ],
           current: "wash",
-          onPick: (k) => { try { setLayer("shukYerushalayim", true); } catch (_) {} const O = ctx.shared.shukOpt; if (O) { if (typeof O.build === "function") O.build(); if (typeof O.set === "function") O.set("elyon", k === "o1" ? "quiet" : "wash"); } },   // SHUK_OPT_603: כנ״ל - wash / quiet
+          onPick: (k) => { try { setLayer("shukYerushalayim", true); } catch (_) {} const O = ctx.shared.shukOpt; if (O) { if (typeof O.build === "function") O.build(); if (typeof O.set === "function") O.set("elyon", k); } },
           fly: (k) => { fly([165, -10, -262], [135, -24.5, -232]); }
         });
         // NITZ_MODE_503 (יוני, 13.12.2026, ״17. תעשה מתג שמדגים ערות ובגד כהונה ושינה ובגדי עצמן״): מתג של הדגמה, לא מחלוקת - הכהנים השומרים
