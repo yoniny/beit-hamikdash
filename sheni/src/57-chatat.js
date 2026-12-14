@@ -24,6 +24,9 @@
   //@@include mizrak
   async function buildChatat(ctx2) {
     const SH = ctx2.shared;
+    // KOHEN_ZONE_603 (יוני, 14.12.2026: ״שערי העזרה״): במצב הליכה - בתוך העזרה (עזרת ישראל ועזרת הכהנים) הדמות בלבנים, ובעזרת הנשים
+    // ובהר הבית אדם רגיל (90-entry.js). המספרים כמו שהעזרה מצוירת, אחרי הזזת המידות (58-warp.js) - לכן בפונקציה, שנקראת בזמן ההליכה
+    if (SH) SH.kohenZone = () => { const P = SH.warpP || ((a) => a), a = P([CO.azW, 0, CO.azN]), b = P([CO.azE, 0, CO.azS]); return [[Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[2], b[2]), Math.max(a[2], b[2])]]; };
     if (!ctx2.root || !SH.priestKit || typeof tm_figKit !== "function") return;
     const CH = { run: false, saved: null };
     const G = new Group();

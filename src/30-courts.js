@@ -223,6 +223,8 @@
   //@@include people-kit
   async function buildCourts(ctx) {
     const M2 = ctx.M, H2 = ctx.H, CO2 = ctx.CO, LV2 = ctx.LV;
+    // KOHEN_ZONE_603 (יוני, 14.12.2026: ״ב1: חצר פנימית״): במצב הליכה - בתוך החצר הפנימית הדמות בלבנים, מחוצה לה אדם רגיל (90-entry.js)
+    if (ctx.shared) ctx.shared.kohenZone = [[CO2.azW, CO2.azE, CO2.azN, CO2.azS]];
     if (typeof mnt_bandWall !== "function" || typeof mnt_gatePortal !== "function") throw new Error("30-courts.js needs the wall helpers of 20-mount.js");
     const g = new Group();
     g.name = "courts";

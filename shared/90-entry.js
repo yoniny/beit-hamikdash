@@ -1001,7 +1001,7 @@
   // The walker's form, the eye's height and the pace - model choices.
   var ent_wm = { on: false, locked: false, eye: 3.3, view: "third", x: 0, z: 0, fy: 0, ey: 0, yaw: 0, pitch: -0.08, walked: 0,
     fig: null, cone: null, pipCam: null, pipEl: null, drag: null, turnL: false, turnR: false, run: false, legs: null, arms: null, resume: false };
-  var WALK_PACE = 6, WALK_RUN = 15, WALK_UP = 1.2;
+  var WALK_PACE = 9, WALK_RUN = 18, WALK_UP = 1.2;   // WALK_FAST_603 (יוני, 14.12.2026: ״מצב הליכה האדם שם הולך מאוד לאט״): 9 אמות בשנייה (עד 6.0.2 - 6), ובריצה 18 (15)
   var ent_wv = { a: new Vector3(), b: new Vector3(), c: new Vector3(), d: new Vector3() };
   function ent_walkerFloor(x, z, from) { const y = cam_floorY({ x, y: from, z }, ent_solids("floor")); return Number.isFinite(y) ? y : NaN; }
   // WALK_SKY_470 (the check of F-A-7, 1.12.2026: from the place "המזבח" of Beit Sheni he started INSIDE the ramp's body - its floor was
@@ -1106,7 +1106,10 @@
     // the head covering of the Levites by the Shiloach and on the platform), its size a little above theirs (1.57 for their 1.4: his eyes at the walk's 3.3 amot - a man of about 1.70 m);
     // one figure, so its parts do not swing - he sways a little as he walks (ent_walkerStep). The old plain figure only where the kit is not
     let levi = null;
-    try { if (typeof tm_people === "function") { tm_people(ctx).crowd(g, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "tm-walker-levi" }); levi = g.children.length ? g : null; } } catch (e) { console.warn("[walk] the Levite figure:", e && e.message); levi = null; }
+    // KOHEN_ZONE_603 (יוני, 14.12.2026: ״יש סיכוי שהדמות תשתנה מכהן לאדם רגיל כשהיא יוצאת מן העזרה?״; ״שערי העזרה, ב1: חצר פנימית״):
+    // שתי דמויות בתוך ההולך - בבגדים לבנים בתוך העזרה (בבית ראשון - החצר הפנימית), ואדם רגיל בבגד חום מחוצה לה. ההחלפה - ent_walkerZone
+    const gK = new Group(), gP = new Group(); gK.name = "tm-walker-in"; gP.name = "tm-walker-out"; gP.visible = false; g.add(gK, gP);
+    try { if (typeof tm_people === "function") { tm_people(ctx).crowd(gK, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "tm-walker-levi" }); tm_people(ctx).crowd(gP, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 2, exact: true, armsDown: true, name: "tm-walker-man" }); levi = gK.children.length ? g : null; ent_wm.figIn = gK; ent_wm.figOut = gP; } } catch (e) { console.warn("[walk] the Levite figure:", e && e.message); levi = null; }
     if (levi) {
       const cone = new Mesh(new ConeGeometry(1.15, 4.2, 24, 1, true), new MeshBasicMaterial({ color: 0xffd25a, transparent: true, opacity: 0.16, depthWrite: false, side: DoubleSide }));
       cone.geometry.translate(0, -2.1, 0); cone.geometry.rotateX(-Math.PI / 2); cone.userData.noPick = true; cone.renderOrder = 6;
@@ -1726,9 +1729,23 @@
   // to 150 ms (the step is walked a third of an amah at a time all the same, ent_walkerMove): his pace in amot a second holds down to
   // about 7 frames a second; the eye behind him follows by the time passed, not by the frame
   var WALK_DT_MAX = 150;
+  // KOHEN_ZONE_603: איזו דמות מוצגת. הבית נותן את התחום (ctx.shared.kohenZone: מלבנים [x0, x1, z0, z1] במספרי העולם, או פונקציה שמחזירה
+  // אותם). כדי שלא תתחלף הלוך ושוב בתוך שער - ההחלפה רק אמה וחצי אחרי הקו, לכל כיוון. בלי תחום - הדמות הלבנה תמיד, כמו עד 6.0.2
+  function ent_walkerZone() {
+    const W = ent_wm; if (!W.figIn || !W.figOut) return;
+    let Z = ctx.shared && ctx.shared.kohenZone; try { if (typeof Z === "function") Z = Z(); } catch (_) { Z = null; }
+    if (!Array.isArray(Z) || !Z.length) { W.figIn.visible = true; W.figOut.visible = false; return; }
+    let d = Infinity;   // המרחק מחוץ לתחום (שלילי - בתוכו)
+    for (const [x0, x1, z0, z1] of Z) { const dx = Math.max(x0 - W.x, W.x - x1), dz = Math.max(z0 - W.z, W.z - z1); const o = dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz); if (o < d) d = o; }
+    if (W.out == null) W.out = d > 0;
+    else if (W.out && d < -1.5) W.out = false;
+    else if (!W.out && d > 1.5) W.out = true;
+    W.figIn.visible = !W.out; W.figOut.visible = W.out;
+  }
   function ent_walkerStep() {   // every frame in walk mode (the animation loop, in place of ent_walkStep and the controls)
     const W = ent_wm, K = ent_walk, now = performance.now(), dt = Math.min(WALK_DT_MAX, ent_view.dt) / 1000;
     if (flyAnim || ent_load.loading) return;
+    ent_walkerZone();
     const fwd = (K.fwd || now < K.fwdTo ? 1 : 0) - (K.back || now < K.backTo ? 1 : 0), side = (K.right ? 1 : 0) - (K.left ? 1 : 0), turn = (W.turnR ? 1 : 0) - (W.turnL ? 1 : 0);
     if (turn) W.yaw -= turn * 1.9 * dt;
     const pace = W.run ? WALK_RUN : WALK_PACE;
@@ -1928,7 +1945,7 @@
       if (!Number.isFinite(fy)) fy = Math.max(0, q.y);
       { const st = ent_walkStartFree(x, z, fy); if (st) { x = st[0]; z = st[1]; fy = st[2]; } }   // WALK_START_483: not in a house, not on its roof
       Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null, tight: false });
-      ent_walkerFig();
+      ent_walkerFig(); ent_wm.out = null;   // KOHEN_ZONE_603: בכל כניסה למצב הליכה - נקבע מחדש לפי המקום
       controls.enabled = false;
       ent_walkerPip(true);
       ent_walkerView(ent_wm.view);

@@ -5442,14 +5442,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           const mer = SKO.spots.merchants;
           const byC = new Map(); mer.forEach((m, i) => { const k = i % 5; (byC.get(k) || byC.set(k, []).get(k)).push([m[0], m[1], m[2], m[3]]); });
           let n = 0;
-          for (const [k, pts] of byC) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukMerchant" });
+          for (const [k, pts] of byC) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukMerchant", armsDown: true });
           n = 5;
           const buyers = [], at = (x, z, yaw) => buyers.push([x, z, yaw]);
           for (let j = 0; j < 3; j++) { const x = 170 + j * 42; at(x + 3, -236.4, Math.PI); at(x + 15, -236.6, Math.PI); at(x + 25, -227.8, 0); at(x + 34, -228.0, 0); at(x + 9, -232, Math.PI / 2); }
           at(302, -234.5, Math.PI); at(318, -229, 0.4);
           at(333, -262, Math.PI / 2); at(333.5, -268, Math.PI / 2); at(345, -241.5, Math.PI); at(350, -240.8, Math.PI); at(358, -241, Math.PI + 0.3);
           const gB = new Map(); buyers.forEach((b, i) => { const k = 3 + (i % 5); (gB.get(k) || gB.set(k, []).get(k)).push([b[0], b[1], b[2], gAt(b[0], b[1]) + 0.2]); });
-          for (const [k, pts] of gB) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukBuyer" });
+          for (const [k, pts] of gB) PP.crowd(SK, pts, { y: pts[0][3], s: 1.4, pose: "stand", kind: "worker", robe: RB[k], tone: (i) => (i + k) % 3, name: "shukBuyer", armsDown: true });
           // SHUK_WASH2_503: הכובסים עובדים - שניים יושבים משני צדי כל שקת וידיהם במים; שניים יושבים ליד סלי הכביסה ובגד בידיהם; ואחד
           // עומד ליד החבל ואוחז בבגד התלוי. הזרועות - זרועות נעות של ערכת הדמויות (PP.rig), כל יד במקומה. תנוחותיהם - בחירת מודל
           const LRB = 0x8a8070, LRB2 = 0x6a6252, M4w = new Matrix4(), Qw = new Quaternion(), Vw = new Vector3(), SCw = new Vector3(1.4, 1.4, 1.4), YAw = new Vector3(0, 1, 0);

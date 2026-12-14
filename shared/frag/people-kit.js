@@ -409,8 +409,8 @@
       q.computeBoundingBox();
       return q;
     };
-    const build = (pose, L, kind, robeCol, young, noArms, mum) => {   // YOUNG_300: young - a short beard (the young priests of the water-drawing); MUSICIANS_305: noArms
-      const key = pose + "|" + L.toFixed(3) + "|" + kind + "|" + (robeCol == null ? "" : robeCol) + (young ? "|young" : "") + (noArms ? "|na" : "") + (mum ? "|mum:" + mum.key : "");
+    const build = (pose, L, kind, robeCol, young, noArms, mum, down) => {   // ARMS_DOWN_603: down - הידיים לצדי הגוף   // YOUNG_300: young - a short beard (the young priests of the water-drawing); MUSICIANS_305: noArms
+      const key = pose + "|" + L.toFixed(3) + "|" + kind + "|" + (robeCol == null ? "" : robeCol) + (young ? "|young" : "") + (noArms ? "|na" : "") + (down ? "|dn" : "") + (mum ? "|mum:" + mum.key : "");
       const legOut = mum && pose === "bench" ? mum.legOut || 0 : 0;   // MUMIN_W
       if (cache[key]) return cache[key];
       const seated = pose !== "stand", HY = HEAD_Y - (seated ? OFF : 0), SY = 1.728 - (seated ? OFF : 0), cloth = [], skin = [];
@@ -427,6 +427,13 @@
           if (!noArms) skin.push(hand(sd, [sd * 0.25, 0.195, 0.17], sd * 0.1));
           cloth.push(shade(at(sph(0.115, 0.095, 0.14, 6, 4), sd * 0.255, 0.085, 0.2), 1));                           // the knees under the robe
         } else {
+          // ARMS_DOWN_603 (יוני, 14.12.2026: ״בשווקים האנשים עם ידיים מוטות קדימה במקום ידיים לצדי הגוף״): o.armsDown - הזרועות יורדות
+          // לצדי הגוף, המרפק מעט לאחור והיד מעט לפנים, כמו אדם שעומד בלי לאחוז דבר
+          if (down) {
+            if (!noArms) for (const q of arm([sd * 0.25, SY - 0.01, 0], [sd * 0.3, 1.4, -0.03], [sd * 0.31, 1.1, 0.05])) cloth.push(q);
+            if (!noArms) { const q = tm_hand({ sd, pose: "rest", low: true }).geo.clone(); q.rotateY(-sd * 1.35); q.translate(sd * 0.31, 1.1, 0.05); skin.push(skinPart(q)); }   // (יד תלויה: האצבעות למטה, כף היד אל הירך)
+            continue;
+          }
           // (a man facing +z: his left is at +x) the left hand under the tablet, the right hand on it with the pen
           const W = sd > 0 ? [0.11, 1.4, 0.25] : [-0.1, 1.46, 0.27];
           if (!noArms) for (const q of arm([sd * 0.25, SY - 0.01, 0], [sd * 0.275, 1.4, 0.02], W)) cloth.push(q);   // MUSICIANS_305
@@ -532,7 +539,7 @@
     };
     const LOD = [], m4 = new Matrix4(), qt = new Quaternion(), sc = new Vector3(), ps = new Vector3(), up = new Vector3(0, 1, 0), c3 = new Color(), wp = new Vector3();
     const crowd = (parent, pts, o) => {
-      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
+      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, !!o.armsDown && o.pose === "stand" && o.kind !== "scribe"), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
       const near = new Group(), mid = new Group(), far = new Group(), anchor = new Group();
       const mk = (g, m, c) => { const im = new InstancedMesh(g, m, c || n); im.castShadow = false; im.receiveShadow = true; im.userData.noPick = true; if (o.name) im.name = o.name; return im; };   // (PEOPLE_KIT_205: no figure casts a shadow)
       const cloth = mk(G.cloth, mCl0), skin = G.skin ? mk(G.skin, mSkin) : null, head = mk(G.head, mSkin), hairs = G.hair.map((g) => mk(g, mHairA)), cnt = hairs.map(() => 0), fm = mk(G.far, mFar);   // FACE_E: head (and the hair's texture)

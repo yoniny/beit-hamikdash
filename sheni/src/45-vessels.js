@@ -618,7 +618,8 @@
   // SHOWBREAD_SHAPE_211: the switch of the loaves' shape, one object for the whole model (whichever module asks first makes it):
   // set("boat" | "box"); shaped(mesh, boxGeo, boatGeo) - a mesh (instanced or not) whose geometry follows it
   function int_breadShape(c) {
-    return c.shared.breadShape || (c.shared.breadShape = { mode: "boat", list: [],
+    // BREAD_BOX_603: ברירת המחדל - ״כמין תיבה פרוצה״ (רבי חנינא), כבבית ראשון מ־6.0.0
+    return c.shared.breadShape || (c.shared.breadShape = { mode: "box", list: [],
       // NOTE 7 (U-53 2): the boat's walls face down and sideways, and in the same material as the box's lit top they looked like dark
       // wood - the boat gets the same material lifted by a warm glow (the bread's own colour; model choice), the box keeps its own
       mat(e) { if (!e.mBoat) { const m = e.mBox && e.mBox.clone ? e.mBox.clone() : e.mBox; if (m && m.emissive) { m.emissive.setHex(0x6a3a14); m.emissiveIntensity = 0.6; } e.mBoat = m; } return this.mode === "box" ? e.mBox : e.mBoat; },
