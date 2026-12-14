@@ -1791,9 +1791,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         xMin.title = on ? "פתח את ההסבר" : "קפל את ההסבר, כדי לראות את המודל";
       };
       setXMin(false);
+      let xMinUser = false;   // WALK_CARD_OPEN_603 (יוני: ״תן אפשרות לקיפול!״): המשתמש קיפל בעצמו - ההליכה אינה פותחת אותו שוב
       const toggleXMin = (e) => {
         e.stopPropagation();
         setXMin(!xcard.classList.contains("min"));
+        xMinUser = xcard.classList.contains("min");
         placeXCard();
       };
       xMin.addEventListener("click", toggleXMin);
@@ -2112,7 +2114,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         // WALK_CARD_OPEN_603 (יוני, 14.12.2026: ״כרטיס חייב להיות פתוח במצב הליכה - ולפחות בבית המוקד היא לא. תבדוק רוחבית״): במחשב
         // הכרטיס נשאר פתוח בתחילת ההליכה (עד כאן התקפל לכותרתו כשעמד באמצע התמונה); מקומו - ליד הלוח, בצד, צר כדי שלא יכסה את התמונה
         // הקטנה (placeXCard). בטלפון - כמו שהיה: הגיליון מכסה את לוח ההליכה
-        if (on && xOpen && !isPhone() && xcard.classList.contains("min")) { setXMin(false); ctx.shared.xcardPlace(); }
+        if (on && xOpen && !isPhone() && xcard.classList.contains("min") && !xMinUser) { setXMin(false); ctx.shared.xcardPlace(); }
       };
       const xcardClose = () => {
         if (!xOpen) return;

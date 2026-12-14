@@ -3371,7 +3371,7 @@
           palaceKingRoofs: { cam: () => ({ pos: [103, 78, 446], target: [103, -8, 384.5] }) },                  // from above and the south of its court: x 63..143, z 369.5..399.5
           palacePharaohRoof: { cam: () => ({ pos: [18, 62, 628], target: [50, -8, 585] }) },                    // from above, south-west: x 35..65, z 560..610
           palaceThroneRoofs: { cam: () => ({ pos: [166, 66, 626.5], target: [166, -8, 572.5] }) },                  // from above and the south: the halls x 141..191, z 560..610
-          "crt-gazit-roof": { cam: () => ({ pos: [67.9, 70, -41.5], target: [59.9, 8, -67.5] }) },             // 1.0.1-L ("תוסיף כפתור פתיחת הגג בלשכות"): from above, into לשכת הגזית
+          "crt-gazit-roof": { cam: () => ({ pos: [72, 66, -40], target: [59.9, 8, -76.5] }) },   /* GAZIT_NORTH_603: הלשכה הארוכה */             // 1.0.1-L ("תוסיף כפתור פתיחת הגג בלשכות"): from above, into לשכת הגזית
           // 1.0.1-L (last check): further back: from 87 amot each of the pair stood half under the card and the panel
           // 1.3.5: the outer court's four chambers stand in its corners - each pill's view is from above into its own chamber, from the court's side
           "mnt-lishka-roofs-nw": { cam: () => ({ pos: [113.5, 47, -46.5], target: [104.5, 5, -61.5] }) },

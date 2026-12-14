@@ -92,7 +92,10 @@
   // 2.2 from its inner face; the seats keep their place from the west wall, the lantern re-centred on x 59.9. The numbers in the lines above are the earlier 22.
   // 1.3.5 (the user, of the kuntres, point 12: "להגדיל את לשכת הגזית" - in both houses): 3 deeper to the north (z0 -77 -> -80), so the
   // unconsecrated half holds the one row of 71 (below). So now 23.8 x 22.
-  var CRT_GAZIT = { x0: 48, x1: 71.8, z0: -80, z1: -58, T: 1.5, H: 22, doorIn: 67.3, doorOut: 52 };
+  // GAZIT_NORTH_603 (יוני, 14.12.2026: ״לשכת הגזית, לא הגדלת אותה כמו בבית שני, בבית ראשון. היא עדיין קטנה, דמויות מאוד קטנות״): כבבית
+  // שני (sheni/src/30-courts.js GAZIT_NORTH_503) - הלשכה ארוכה חמש עשרה אמות יותר לצפון (פניה הצפוניים ב־‎-95, ‎-80 עד עכשיו; המעלות
+  // היורדות מפתחה הצפוני זזות עמה), וחצי הגורן, הדיינים, התלמידים והסופרים - בגודל רגיל (0.58-0.62 עד עכשיו)
+  var CRT_GAZIT = { x0: 48, x1: 71.8, z0: -95, z1: -58, T: 1.5, H: 22, doorIn: 67.3, doorOut: 52 };
   // the 71 seats (Sanhedrin 1:6) in a half circle round (x 58.25, the wall's centre line z -67.5), facing south: four rows (r = radius of
   // the seats' centres, n = seats, base = the step under the row; model choice: seats 0.8 wide, 1.0..1.06 amah apart - a person's seat -
   // so the half circle, 15.5 across and 7.75 deep, fits the outer half (inner faces x 49.5..68.5, z to -75.5) with a passage 1 wide along
@@ -111,7 +114,7 @@
   // west. A way 2.3 wide is left between the row's north end and the north wall, from the unconsecrated door. Until 1.3.6 the oval lay
   // along the wall and opened to the south - the Tiferet Yisrael's reading ("בנויה חציה בדרום בקודש וחציה בצפון בחול… פניהם לדרום
   // ואחוריהן לצפון", book 6029, line 65), now told in the card's "בקצרה".
-  var CRT_GAZIT_SEATS = { x: 59.6, z: -68.3, a: 7.9, b: 9.4, n: 71 };
+  var CRT_GAZIT_SEATS = { x: 59.6, z: -76.5, a: 16, b: 4.8, n: 71 };   // GAZIT_NORTH_603: חצי גורן ארוך שלושים ושתיים, כבבית שני (7.9 על 9.4 עד עכשיו)
   // 1.3.7: THE RING OF THE LOTS IS NO LONGER DRAWN (CRT_GAZIT_LOTS, x 66.3, z -62.25, r 1.8, since 1.0.1) - the user, 11.11.2026, 21:39,
   // after the search of his library found no source for the daily lots in the First Temple: "ברור שהיה רק בבית שני".
   // (RINGS_OFF_482, 2.6.2: THE RINGS ARE GONE and the tables and the pillars stand apart - see the note at CRT_SLAUGHTER below. What
@@ -565,7 +568,7 @@
       crt_holedWall(H2, g, gzStone, { axis: "x", length: gx1 - gx0, height: gh, thickness: gt, cx: gcx, cz: gz0 + gt / 2, y: AZ, holes: [{ c: GZ.doorOut - gcx, b: 0.04, w: 4, h: 8.96 }].concat(W(WIN)) });   // north: the door outside ("פתוח בחול"), x 50..54
       // 1.3.5: the hall is no longer centred on the court wall's line (3 deeper to the north): the side walls round the hall's own middle,
       // their windows where the court wall does not stand outside them (z -74.25 and -62.75)
-      for (const wx of [gx0 + gt / 2, gx1 - gt / 2]) crt_holedWall(H2, g, gzStone, { axis: "z", length: gz1 - gz0 - 2 * gt, height: gh, thickness: gt, cx: wx, cz: (gz0 + gz1) / 2, y: AZ, holes: W([-74.25 - (gz0 + gz1) / 2, -62.75 - (gz0 + gz1) / 2]) });
+      for (const wx of [gx0 + gt / 2, gx1 - gt / 2]) crt_holedWall(H2, g, gzStone, { axis: "z", length: gz1 - gz0 - 2 * gt, height: gh, thickness: gt, cx: wx, cz: (gz0 + gz1) / 2, y: AZ, holes: W([-86.25 - (gz0 + gz1) / 2, -74.25 - (gz0 + gz1) / 2, -62.75 - (gz0 + gz1) / 2]) });
       // door leaves (cedar, ajar into the chamber; model choice)
       for (const [dx, dz, w, inward] of [[GZ.doorIn, gz1 - gt / 2, 5, -1], [GZ.doorOut, gz0 + gt / 2, 4, 1]]) for (const s of [-1, 1]) {
         const leaf = new Group();
@@ -622,11 +625,11 @@
       const SX = CRT_GAZIT_SEATS.x, SZ = CRT_GAZIT_SEATS.z, SA = CRT_GAZIT_SEATS.a, SB = CRT_GAZIT_SEATS.b;
       {
         const parts = [];
-        const s = new BoxGeometry(0.4, 0.45, 0.34);
-        s.translate(0, 0.225, 0);
+        const s = new BoxGeometry(0.6, 0.64, 0.46);   // GAZIT_NORTH_603: למושב אדם בגודל רגיל (0.4 x 0.45 x 0.34 עד עכשיו)
+        s.translate(0, 0.32, 0);
         parts.push(s);
-        const b = new BoxGeometry(0.07, 0.55, 0.34);
-        b.translate(-0.165, 0.45 + 0.275, 0);
+        const b = new BoxGeometry(0.09, 0.8, 0.46);
+        b.translate(-0.255, 0.64 + 0.4, 0);
         parts.push(b);
         const seat = mergeGeometries(parts);
         // GAZIT_MEIRI_137: n points evenly spaced by length along the half oval that opens to the east, t 0 (its north end) .. PI (its south end)
@@ -677,7 +680,7 @@
         const GFL = 0.03;
         // PEOPLE_KIT_204: a judge on each seat, his face as the seat's; the one in the middle a little larger; the beards white by
         // him, grey further and black-brown at the row's two ends ("יושבין לפניו כפי שניהם וכפי מעלתם", the Rambam, Sanhedrin 1:3)
-        PPG.crowd(g, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0, Math.PI), [SX, SZ], false), { y: AZ + 0.45, s: 0.62, pose: "bench", seat: 0.45 - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
+        PPG.crowd(g, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0, Math.PI), [SX, SZ], false), { y: AZ + 0.64, s: 1, pose: "bench", seat: 0.64 - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
         const stRound = new Group(), stStraight = new Group();
         stRound.name = "sanhedrinStudentsRound";
         stStraight.name = "sanhedrinStudentsStraight";
@@ -685,11 +688,11 @@
         g.add(stRound);
         g.add(stStraight);
         // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 12.11.2026 01:42)
-        PPG.crowd(stRound, [1.9, 3.2, 4.5].flatMap((d) => PPG.facing(ovalPts(SA - d, SB - d, 23, 0.1 * Math.PI, 0.9 * Math.PI), [SX, SZ], true)), { y: AZ + GFL, s: 0.58, pose: "ground", kind: "student", name: "sanhedrinFigures" });
-        PPG.crowd(stStraight, [1.7, 3.0, 4.3].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [SX - dx, SZ - 6.6 + i * 0.6, -Math.PI / 2])), { y: AZ + GFL, s: 0.58, pose: "ground", kind: "student", name: "sanhedrinFigures" });   // GAZIT_MEIRI_137: north-south
+        PPG.crowd(stRound, [[14, 3.6], [12, 2.65], [10, 1.7]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [SX, SZ], true)), { y: AZ + GFL, s: 1, pose: "ground", kind: "student", name: "sanhedrinFigures" });
+        PPG.crowd(stStraight, [1.3, 2.5, 3.7].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [SX - dx, SZ - 11 + i * 1.0, -Math.PI / 2])), { y: AZ + GFL, s: 1, pose: "ground", kind: "student", name: "sanhedrinFigures" });   // GAZIT_MEIRI_137: north-south
         ctx.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; const LS = ctx.shared.lesserStudents; if (LS) { for (const x of LS.rounds) x.visible = this.mode === "round"; for (const x of LS.straights) x.visible = this.mode === "straight"; } return this.mode; } };   // 1.3.7: the lesser chambers' rows too
         // the two scribes of the judges, standing in the half circle before them
-        PPG.crowd(g, [-2.6, 2.6].map((sx) => [SX - 0.6, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: 0.62, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // their faces to the judges, a tablet in the hand ("וכותבין")
+        PPG.crowd(g, [-10, 10].map((sx) => [SX + 0.5, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: 1, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // their faces to the judges, a tablet in the hand ("וכותבין")
         // the names inside: a layer that goes with the open roof (the pill "crt-gazit-roof")
         const gazitIn = new Group();
         gazitIn.name = "gazitInside";
