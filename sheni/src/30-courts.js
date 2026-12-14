@@ -1213,6 +1213,11 @@
           const lf = H2.box(g, 0.14, 4.9, 1.7, M2.cedar, 0, Y0, 0), hx = px + HS - T - 0.08, hz = pz - 0.9, a = 1.0;   // the leaf, hinged at the north jamb
           lf.position.x = hx - Math.sin(a) * 0.85; lf.position.z = hz + Math.cos(a) * 0.85; lf.rotation.y = -a;   ctx2.lishkotCut.push(lf);   // LEAF_CUT_420: with the roofs open the leaf is lifted too (seen from above it hid the floor)
           lf.userData.walkDoor = true;   // WALK_DOOR_480
+          // SHAVED_METZORA_603 (יוני, 14.12.2026: ״המצורעים תוסיף מצורע מגולח. כל האלמנטים שקשורים״): ״והיה ביום השביעי יגלח את־כל־שערו
+          // את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח וכבס את־בגדיו ורחץ את־בשרו במים וטהר״ (ויקרא יד, ט; 3:389) - אדם מגולח, בבגד
+          // לבן (״וכבס את־בגדיו״), עומד לפני בית הטבילה, פניו אליו. מקומו ולבושו - בחירת מודל
+          try { tm_people(ctx2).crowd(g, [[px + HS + 1.6, pz + 0.6, -HP]], { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: 0xeeeae0, tone: () => 2, shaved: true, armsDown: true, exact: true, shadow: true, name: "metzoraShaved" }); } catch (_) {}
+          lbl("מצורע מגולח — ״יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו״ (ויקרא יד, ט)", px + HS + 1.6, 9.4, pz + 0.6, 0.9);
           const rf = H2.box(g, HS * 2 + 0.6, 0.45, HS * 2 + 0.6, M2.stoneSmooth, px, Y0 + HH, pz);   // the roof
           ctx2.lishkotCut.push(rf);
           H2.box(g, 0.9, 0.8, 2.6, M2.stoneSmooth, px - HS + T + 0.45, Y0, pz);                        // the bench

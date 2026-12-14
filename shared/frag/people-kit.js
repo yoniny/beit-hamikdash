@@ -544,6 +544,9 @@
       const mk = (g, m, c) => { const im = new InstancedMesh(g, m, c || n); im.castShadow = false; im.receiveShadow = true; im.userData.noPick = true; if (o.name) im.name = o.name; return im; };   // (PEOPLE_KIT_205: no figure casts a shadow)
       const cloth = mk(G.cloth, mCl0), skin = G.skin ? mk(G.skin, mSkin) : null, head = mk(G.head, mSkin), hairs = G.hair.map((g) => mk(g, mHairA)), cnt = hairs.map(() => 0), fm = mk(G.far, mFar);   // FACE_E: head (and the hair's texture)
       const mCl = mk(G.mid.cloth, mCl0), mSk = mk(G.mid.skin, mSkin), mHr = mk(G.mid.hair, mHair);
+      // SHAVED_603 (יוני: ״המצורעים תוסיף מצורע מגולח״; ״יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו״, ויקרא יד, ט): o.shaved - בלי
+      // שיער הראש, הזקן והגבות (כל השיער של הדמות הוא גוף אחד, והוא אינו מוצג)
+      if (o.shaved) { for (const h of hairs) h.visible = false; mHr.visible = false; }
       // (o.avnet === false - priestly garments without the avnet: the young priests on the ladders, the user's decision 68 (1), agent B2)
       const noAv = o.avnet === false, avN = G.avnet && !noAv ? mk(G.avnet, AVN.mat()) : null, avD = G.mid.avnet && !noAv ? mk(G.mid.avnet, AVN.mat()) : null;   // AVNET_305
       const tef = G.tef ? mk(G.tef, mTefP) : null;   // TEFILLIN_A2
