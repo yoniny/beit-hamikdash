@@ -1144,6 +1144,67 @@
     scene.add(g);
     return g;
   }
+  // WALK_WHERE_603 (דיווח מאוצריא, 14.12.2026: ״כשעושים מצב הליכה זה מגיע למקום לא מוכר שאתה לא יודע איפה אתה נמצא... אני רוצה לעשות
+  // מצב הליכה בעיר דוד״; יוני, 25: ״ג״ - שניהם): תיבה מתחת לתמונה הקטנה - ״אתה ליד: <המקום>״ (המקום שבתפריט שנקודת המבט שלו הקרובה
+  // ביותר להולך, עד שלושים אמה; רחוק מכולם - הקרוב שבהם, ״בדרך אל״), ורשימה ״התחל ללכת מ…״ של המקומות העיקריים של הבית: בחירה בה
+  // מעבירה את ההולך לשם (המבט של המקום, ומשם ההליכה מתחילה מחדש)
+  const ENT_WALK_FROM = ["עיר דוד", "מעיין השילוח", "הר הבית", "שערי חולדה", "עזרת נשים", "העזרה", "החצר הפנימית", "החצר הגדולה", "המזבח", "שער ניקנור", "בית המוקד", "לשכת הגזית", "שווקי ירושלים", "בית המלך", "בית יער הלבנון", "גנת הוורדים"];
+  function ent_walkWherePlaces() {
+    if (ent_wm.wherePl) return ent_wm.wherePl;
+    const out = [];
+    try {
+      const ui = ctx && ctx.ui, FP = (ctx && ctx.shared && ctx.shared.flyPoints) || {};
+      for (const p of (ui && typeof ui.places === "function" ? ui.places() : [])) {
+        if (!p || !p.title || /הדגמה|^מבט כללי/.test(p.title)) continue;
+        let t = null;
+        try { const it = p.item || {}; t = typeof it.tg === "function" ? it.tg() : it.tg; if (!t && p.fp) { const f = typeof p.fp === "string" ? FP[p.fp] : p.fp; t = f && f.target; } if (!t && p.view && FP[p.view]) t = FP[p.view].target; } catch (_) {}
+        if (Array.isArray(t) && t.length >= 3 && t.every((v) => Number.isFinite(+v))) out.push({ title: p.title, x: +t[0], z: +t[2] });
+      }
+    } catch (_) {}
+    return (ent_wm.wherePl = out);
+  }
+  function ent_walkWhere(on) {
+    let el = ent_wm.whereEl;
+    if (!el && on) {
+      el = ent_wm.whereEl = document.createElement("div");
+      el.id = "tm-walk-where";
+      el.style.cssText = "position:fixed;left:12px;top:260px;z-index:30;direction:rtl;font:600 13px/1.35 sans-serif;color:#ffe9a8;background:rgba(30,24,12,.86);border:1px solid rgba(255,210,90,.9);border-radius:8px;padding:6px 8px;max-width:300px;box-shadow:0 2px 10px rgba(0,0,0,.45)";
+      const here = document.createElement("div"); here.id = "tm-walk-here"; el.appendChild(here);
+      const sel = document.createElement("select"); sel.id = "tm-walk-from";
+      sel.style.cssText = "margin-top:5px;width:100%;font:600 13px sans-serif;background:#1e180c;color:#ffe9a8;border:1px solid rgba(255,210,90,.7);border-radius:6px;padding:2px 4px;direction:rtl";
+      sel.addEventListener("pointerdown", (e) => e.stopPropagation());
+      sel.addEventListener("change", (e) => {
+        e.stopPropagation();
+        const t = sel.value; sel.selectedIndex = 0;
+        const ui = ctx && ctx.ui, b = t && ui && typeof ui.placeButton === "function" ? ui.placeButton(t) : null;
+        if (!b) return;
+        try { ent_walkModeSet(false); } catch (_) {}
+        try { b.click(); } catch (_) {}
+        // after the place's flight: when the eye stops (ctx.camFlying), at most twelve seconds
+        { let n = 0; const go = () => { n++; const fl = typeof ctx.camFlying === "function" && ctx.camFlying(); if (fl && n < 60) { setTimeout(go, 200); return; } try { ent_walkModeSet(true); } catch (_) {} }; setTimeout(go, 600); }
+      });
+      el.appendChild(sel);
+      document.body.appendChild(el);
+    }
+    if (!el) return;
+    el.style.display = on ? "block" : "none";
+    clearInterval(ent_wm.whereT);
+    if (!on) return;
+    { const sel = el.querySelector("#tm-walk-from"), P = ent_walkWherePlaces(), seen = new Set();
+      if (sel && !sel.options.length) {
+        const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "התחל ללכת מ…"; sel.appendChild(o0);
+        for (const pre of ENT_WALK_FROM) { const q = P.find((p) => p.title === pre) || P.find((p) => p.title.indexOf(pre) === 0); if (q && !seen.has(q.title)) { seen.add(q.title); const o = document.createElement("option"); o.value = q.title; o.textContent = q.title; sel.appendChild(o); } }
+      } }
+    const tick = () => {
+      const here = el.querySelector("#tm-walk-here"), P = ent_walkWherePlaces();
+      let best = null, bd = Infinity;
+      for (const p of P) { const d = Math.hypot(p.x - ent_wm.x, p.z - ent_wm.z); if (d < bd) { bd = d; best = p; } }
+      if (here) here.textContent = best ? (bd <= 30 ? "אתה ליד: " : "בדרך אל: ") + best.title : "";
+      const pip = ent_wm.pipEl, r = pip && pip.style.display !== "none" ? pip.getBoundingClientRect() : null;
+      el.style.top = ((r && r.height ? r.bottom : 56) + 6).toFixed(0) + "px";
+    };
+    tick(); ent_wm.whereT = setInterval(tick, 700);
+  }
   function ent_walkerPip(on) {   // the small picture's frame and its button (the picture itself is drawn by ent_renderFrame)
     let el = ent_wm.pipEl;
     if (!el && on) {
@@ -1195,6 +1256,7 @@
     }
     if (pad) pad.style.display = on ? "grid" : "none";
     if (on) { if (ctx && ctx.shared) ctx.shared.walkPadPlace = ent_walkerPadPlace; ent_walkerPadPlace(); }
+    try { ent_walkWhere(on); } catch (_) {}   // WALK_WHERE_603
   }
   // WALK_PAD_470 (the scan of 1.12.2026: at phone width the pad lay on the nav row - it wraps to four rows there - and hid its ⟲ ⟳): the pad
   // above the row's real top (and the compass's), 118 px from the foot at the least as before; placed on the walk's start, on a resize and
