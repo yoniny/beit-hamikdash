@@ -3673,7 +3673,7 @@
         const jd = out ? OC.t + 0.6 : OC.t + 0.3, tdp = out ? OC.t + 0.8 : OC.t + 0.4, jz = out ? gz : gz + 0.15, tz = out ? gz : gz + 0.2;
         for (const s of [-1, 1]) H.box(g, 0.8, OC.gh, jd, M.stoneLight, X + s * (OC.gw / 2 + 0.4 - JE), Y, jz).name = "otherCourtGateJamb";
         H.box(g, OC.gw + 2, 0.2, tdp, M.stoneSmooth, X, Y, tz).name = "otherCourtThreshold";
-        leaves("x", X, gz, Y + 0.2, OC.gw - 2 * JE, OC.gh - 0.5, M.cedar, 0.35, swing);
+        leaves("x", X, gz, Y + 0.2, OC.gw - 2 * JE, OC.gh - 0.5, M.cedar, out ? 1.35 : 0.35, swing);   // ALMUG_GATE_603 (יוני, 14.12.2026: ״כבש האלמוגים איך עלו... אין מעבר אליו״): השער הצפוני, שלרגלי העלייה, פתוח לרווחה (עד 6.0.2 כמעט סגור, ומן החצר לא נראה מעבר)
       }
       // the paved way from the middle north doorway of בית יער הלבנון to the king's door: across the great court's strip to its north gate
       // (z 446.4..459.2, short of the forest house's foundation course), across the lane between the two thresholds (z 432.4..442.6), and
