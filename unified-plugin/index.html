@@ -307,7 +307,7 @@
       </div>
     </div>
     <div class="grp" id="uni-bar-web" hidden></div>
-    <button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news"><span class="lf">מה חדש בגרסה 6.0.0</span><span class="ls">מה חדש</span></button><span id="version">v6.0.0</span>
+    <button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news"><span class="lf">מה חדש בגרסה 6.0.1</span><span class="ls">מה חדש</span></button><span id="version">v6.0.1</span>
   </div></header>
   <div id="scene">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
@@ -500,10 +500,14 @@
       </ul>
       <div class="foot"><span>ההודעה הזאת מוצגת פעם אחת.</span><button type="button" id="uni-note-ok">הבנתי</button></div>
     </div>
-    <div id="news" role="dialog" aria-modal="true" aria-label="מה חדש בגרסה 6.0.0" hidden>
-      <h2>מה חדש בגרסה 6.0.0</h2>
-      <div class="body"><section data-ver="6.0.0">
-<h3>גרסה 6.0.0</h3>
+    <div id="news" role="dialog" aria-modal="true" aria-label="מה חדש בגרסה 6.0.1" hidden>
+      <h2>מה חדש בגרסה 6.0.1</h2>
+      <div class="body"><section data-ver="6.0.1">
+<h3>גרסה 6.0.1</h3>
+<div class="big"><b>תיקון: ההתקנה מן החנות</b> — את גרסה 6.0.0 לא היה אפשר להתקין מן החנות. אוצריא הציגה הודעת שגיאה על הכפתור ״בית המקדש — המקום במודל״ שבשדה החיפוש. הכפתור חזר להיות כמו בגרסה 5.0.2, וההתקנה עובדת. המתג שלו במסך הבחירה מושבת שוב. הכפתור עצמו נשאר בשדה החיפוש, כמו קודם.</div>
+</section>
+<section data-ver="6.0.0">
+<h3>וגם — מה היה חדש בגרסה 6.0.0</h3>
 <div class="big"><b>גרסה גדולה: שני הבתים נבדקו מחדש מקצה לקצה</b> — כל מקום, כל הדגמה וכל מתג. הידיים אוחזות בכלים באמת, אין עוד דברים מרחפים, ומצב ההליכה נבדק בהליכה ממשית בכל מקום שהשתנה.</div>
 <h3>בשני הבתים</h3>
 <ul>
@@ -630,7 +634,7 @@
     <div class="grp" id="uni-bar-otz" hidden>
       <span class="lbl">כפתורים באוצריא:</span>
       <label class="sw" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="knob" aria-hidden="true"></span><span>בסרגל הספר</span></label>
-      <label class="sw" title="״בית המקדש — המקום במודל״: הכפתור שבשדה החיפוש של אוצריא (מגרסה 0.9.99 של אוצריא; בגרסה ישנה יותר הכפתור נשאר תמיד)"><input type="checkbox" id="set-search" checked><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש</span></label>
+      <label class="sw na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש <small>(מאוצריא 0.9.99)</small></span></label>
     </div>
   </footer>
 </div>
@@ -1266,7 +1270,7 @@
   // Opened by the top bar's button; and once per version by itself, on the choice screen, when the one-time note is not showing.
   var newsMaybe = null;
   (function () {
-    var KEY = "tm.unified.news.seen", VER = "6.0.0";
+    var KEY = "tm.unified.news.seen", VER = "6.0.1";
     var dlg = document.getElementById("news"), btn = document.getElementById("news-btn"), x = document.getElementById("news-close");
     if (!dlg || !btn || !x) return;
     var seenLs = function () { try { return localStorage.getItem(KEY) === VER; } catch (_) { return false; } };
@@ -1359,7 +1363,7 @@
   // In Otzaria - a switch for each button the plugin puts into Otzaria. A switch writes the plugin's storage (storage.set, the baseline
   // permission); the button's `when` in the manifest ({"storage": {"key": ..., "notEquals": false}} - tools/build-unified.mjs) reads it,
   // and Otzaria hides or shows the button at once, also while the plugin is closed. Never written = shown. The search field's button can
-  // carry `when` only from Otzaria 0.9.99 (docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה") - SEARCH_SW_503: since 5.0.3 its switch works (0.9.99 is out); until then it was shown off limits,
+  // carry `when` only from Otzaria 0.9.99 (docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה"): its switch is shown, off limits,
   // until then (the user, 17.11.2026: "להוסיף כשתצא 0.9.99"). In the one-file HTML - the update check (unified/update-check.js fills
   // #uni-bar-web; the user: "רק בקובץ ה-HTML").
   // BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the update check (#uni-bar-web) and the
@@ -1392,7 +1396,7 @@
     go.addEventListener("click", function () {
       var text = ta.value.trim();
       if (!text) { st.textContent = "כתבו קודם מה לומר."; try { ta.focus(); } catch (_) {} return; }
-      var ver = "6.0.0", H = CFG.houses;
+      var ver = "6.0.1", H = CFG.houses;
       var details = ((kind === "thanks" ? "[תודה]\n" : "") + "[מסך הבחירה, תוסף " + ver + "]\n\n" + text + "\n\n---\nבית ראשון " + H.rishon.version + " · בית שני " + H.sheni.version).slice(0, 5000);
       go.disabled = true;
       st.textContent = "ממתין לאישור באוצריא...";
@@ -1416,7 +1420,7 @@
       } catch (e) { done({ error: { message: String(e) } }); }
     });
   }
-  var BAR_KEYS = { reader: "tm.ui.readerButton", search: "tm.ui.searchButton" };   // SEARCH_SW_503 (דיווח מאוצריא, 13.12.2026: ״יש לי 0.9.99 וזה לא נותן ללחוץ״): המתג של שדה החיפוש פעיל עכשיו
+  var BAR_KEYS = { reader: "tm.ui.readerButton" };   // SEARCH_WHEN_601 (יוני, 14.12.2026, צילום מסך: ״שגיאה בהתקנת התוסף מהחנות: contributes.startup.searchFieldActions לא תקין: unknown search field action field״): ב־6.0.0 נוסף `when` לכפתור שבשדה החיפוש (SEARCH_SW_503), ואוצריא סירבה להתקין את התוסף בגללו. הוחזר המצב של 5.0.2: הכפתור בלי `when`, והמתג שלו מושבת. לא להוסיף `when` לכפתור הזה לפני שנבדק באוצריא עצמה שהיא מקבלת אותו
   (function () {
     var bar = document.getElementById("uni-bar"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");
     if (!bar || !otz || !web) return;
@@ -1449,7 +1453,7 @@
     setTimeout(fit, 0);
     setTimeout(fit, 800);
     if (!OTZ) return;
-    [{ id: "set-reader", key: BAR_KEYS.reader }, { id: "set-search", key: BAR_KEYS.search }].forEach(function (s) {
+    [{ id: "set-reader", key: BAR_KEYS.reader }].forEach(function (s) {
       var cb = document.getElementById(s.id);
       if (!cb) return;
       try {
@@ -1506,7 +1510,7 @@
 // Nothing is asked before the first click, and nothing is sent but the requests themselves.
 (function () {
   "use strict";
-  var VER = "6.0.0", REPO = "yoniny/beit-hamikdash";
+  var VER = "6.0.1", REPO = "yoniny/beit-hamikdash";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/";
   var VTXT = RAW + "html/version.txt", HTML = RAW + "html/beit-hamikdash.html";
   var MAN = RAW + "main/unified-plugin/manifest.json";   // 2.0.2: the published folder of the unified plugin
