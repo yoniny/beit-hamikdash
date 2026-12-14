@@ -1594,8 +1594,8 @@
       disc(d7, 93.5, 0, false);
       ctx2.shared.gates7Dots = { set(on) { d7.visible = !!on; } };
       // GATE_NUMS_603 (יוני, 14.12.2026: ״אין מספור מעל השערים בשתי השיטות למרות שביקשתי את זה״; ״אני מתכוון ל13 או ל7 שערים יש מגמה
-      // רצה... צריך שיהיה מספר״): מספר על כל עיגול - ממזרח (שער ניקנור), לצפון, למערב ולדרום, כסדר ההקפה; בכל שיטה מאחד עד מספר
-      // שעריה (13 או 7). המספר יושב על העיגול עצמו, ולכן נראה ונעלם עמו, וגדל עמו במבט מרחוק. שני השערים שבמערב לכפתור ופרח (פתח
+      // רצה... צריך שיהיה מספר״): מספר על כל עיגול - ממזרח (שער ניקנור), לדרום, למערב ולצפון; בכל שיטה מאחד עד מספר
+      // שעריה (13 או 7), כסדר ההקפה שבהדגמה. המספר יושב על העיגול עצמו, ולכן נראה ונעלם עמו, וגדל עמו במבט מרחוק. שני השערים שבמערב לכפתור ופרח (פתח
       // האולם ופתח ההיכל) - במקום שני השערים שבמערב, באותם המספרים
       {
         const numTex = (n, small) => {
@@ -1606,11 +1606,11 @@
           x2.fillStyle = "#ffffff"; x2.font = "bold 76px Arial"; x2.textAlign = "center"; x2.textBaseline = "middle"; x2.fillText(String(n), 64, 68);
           const t = new CanvasTexture(cv); t.anisotropy = 4; return t;
         };
-        const ang = (d) => { let x = d.position.x, z = d.position.z; if (Math.abs(z) < 1e-6 && x < 30 && x > -30) { z = x > 0 ? -20 : 20; x = -93.5; } return (Math.atan2(-z, x) + Math.PI * 2) % (Math.PI * 2); };
+        const ang = (d) => { let x = d.position.x, z = d.position.z; if (Math.abs(z) < 1e-6 && x < 30 && x > -30) { z = x > 0 ? -20 : 20; x = -93.5; } return (Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2); };   // GATE_NUMS_603 (יוני: ״תסדר את הספרות לפי מצב ריצת ההדגמה שמראה אותם״): כסדר ההקפה של ההדגמה (70-ui.slots.js gatesOrbit) - ממזרח לדרום, למערב ולצפון
         const numberAll = (list) => {
           const kaf = list.filter((d) => Math.abs(d.position.z) < 1e-6 && d.position.x < 30 && d.position.x > -30);
           const rest = list.filter((d) => !kaf.includes(d)).sort((a, b) => ang(a) - ang(b));
-          const west = rest.filter((d) => d.position.x < -90 && Math.abs(d.position.z) < 30).sort((a, b) => a.position.z - b.position.z);
+          const west = rest.filter((d) => d.position.x < -90 && Math.abs(d.position.z) < 30).sort((a, b) => ang(a) - ang(b));
           rest.forEach((d, i) => {
             const sm = d.material === mS, sp = new Sprite(new SpriteMaterial({ map: numTex(i + 1, sm), depthTest: false, transparent: true }));
             sp.scale.set(3.4, 3.4, 1); sp.position.set(0, 3.6, 0); sp.renderOrder = 20; sp.userData.noPick = true; d.add(sp);
@@ -2797,7 +2797,13 @@
       lbl("בית המוקד", X, 13.5 + Hh + 7.5, ZC, 3);
       const CH = [[-1, 1, "לשכת טלאי קרבן"], [1, 1, "לשכת עושי לחם הפנים"], [1, -1, "לשכת אבני המזבח שגנזו בני חשמונאי"], [-1, -1, "הירידה לבית הטבילה"]];
       const chCeil = [];
-      for (const [sx, sz, name] of CH) {
+      // MOKED_NUMS_603 (יוני, 14.12.2026: ״תוסיף מספור לשלטי הלשכות בבית המוקד - לפי שתי השיטות״; ובשערים: ״תסדר את הספרות לפי מצב
+      // ריצת ההדגמה שמראה אותם״): מספר לפני כל שם, בשתי השיטות - כסדר ההקפה שבהדגמת השמות (ORDER למטה), שהוא סדר המשנה במידות (א, ו;
+      // 89:7): ״מערבית דרומית... דרומית מזרחית... מזרחית צפונית... צפונית מערבית״. המספר הולך עם מקום הלשכה, והשם - כשיטה
+      const PNUM = (sx, sz) => (sz > 0 ? (sx < 0 ? 1 : 2) : (sx > 0 ? 3 : 4));
+      const tn = (nm, sx, sz) => PNUM(sx, sz) + ". " + nm;
+      for (const [sx, sz, name0] of CH) {
+        const name = tn(name0, sx, sz);
         const [cx, cz] = chC(sx, sz);
         const NE = sx > 0 && sz < 0;   // 1.9.3: the north-east chamber stands in each reading's own group (the Rosh's gate opens where it stood)
         for (const [par, dx] of NE ? [[mokedDef, 0], [mokedRosh, -6.5]] : [[g, 0]]) {
@@ -2837,11 +2843,11 @@
         for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) {
           const [cx, cz] = chC(sx, sz);
           // over the Middot name and 1.4 toward the hall's middle - from above the two do not cover one another
-          if (sz > 0) { lbl(TAM + (sx < 0 ? "לשכת הטלאים" : "לשכה שהיו עושין בה לחם הפנים"), cx - sx * 1.6, FL + CHH + 2.5, cz - sz * 1.4, 0.85); continue; }
+          if (sz > 0) { lbl(TAM + tn(sx < 0 ? "לשכת הטלאים" : "לשכה שהיו עושין בה לחם הפנים", sx, sz), cx - sx * 1.6, FL + CHH + 2.5, cz - sz * 1.4, 0.85); continue; }
           const nA = sx > 0 ? "לשכת בית המוקד" : "לשכת החותמות", nB = sx > 0 ? "לשכת החותמות" : "לשכת בית המוקד";
           for (const [gate, dx] of sx > 0 ? [["mokedDef", 0], ["mokedRosh", -6.5]] : [[null, 0]]) {
             for (const [tl, nm] of [["mokedTamidA", nA], ["mokedTamidB", nB]]) {
-              ctx2.labels.push({ text: TAM + nm, x: cx + dx - sx * 1.6, y: FL + CHH + 2.5, z: cz - sz * 1.4, size: 0.85, layers: gate ? [gate, tl] : [tl] });
+              ctx2.labels.push({ text: TAM + tn(nm, sx, sz), x: cx + dx - sx * 1.6, y: FL + CHH + 2.5, z: cz - sz * 1.4, size: 0.85, layers: gate ? [gate, tl] : [tl] });
             }
           }
         }
@@ -2856,10 +2862,10 @@
         const ORDER = [[-1, 1], [1, 1], [1, -1], [-1, -1]];   // south-west, south-east, north-east, north-west (Middot's order)
         ORDER.forEach(([sx, sz], i) => {
           const [cx, cz] = chC(sx, sz), y = FL + CHH + 6.5;
-          if (sz > 0) { ctx2.labels.push({ text: sx < 0 ? "לשכת הטלאים" : "לשכת עושי לחם הפנים", x: cx, y, z: cz, size: 3, box: true, rim: "#e2a400", onTop: true, far: 500, layers: ["mokedNm" + i] }); return; }
+          if (sz > 0) { ctx2.labels.push({ text: tn(sx < 0 ? "לשכת הטלאים" : "לשכת עושי לחם הפנים", sx, sz), x: cx, y, z: cz, size: 3, box: true, rim: "#e2a400", onTop: true, far: 500, layers: ["mokedNm" + i] }); return; }
           const nA = sx > 0 ? "לשכת בית המוקד" : "לשכת החותמות", nB = sx > 0 ? "לשכת החותמות" : "לשכת בית המוקד";
           for (const [gate, dx] of sx > 0 ? [["mokedDef", 0], ["mokedRosh", -6.5]] : [[null, 0]]) for (const [tl, nm] of [["mokedTamidA", nA], ["mokedTamidB", nB]]) {
-            ctx2.labels.push({ text: nm, x: cx + dx, y, z: cz, size: 3, box: true, rim: "#e0562f", onTop: true, far: 500, layers: gate ? ["mokedNm" + i, gate, tl] : ["mokedNm" + i, tl] });
+            ctx2.labels.push({ text: tn(nm, sx, sz), x: cx + dx, y, z: cz, size: 3, box: true, rim: "#e0562f", onTop: true, far: 500, layers: gate ? ["mokedNm" + i, gate, tl] : ["mokedNm" + i, tl] });
           }
         });
         const RUNN = { id: 0, timers: [] };

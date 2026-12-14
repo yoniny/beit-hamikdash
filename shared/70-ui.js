@@ -3910,6 +3910,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             return itK ? { text: itK.text, refs: itK.refs || [], title: itK.name + " — " + itK.verse } : { text: K.info, refs: K.refs || [], title: K.title || "" };
           }
           let m = Object.prototype.hasOwnProperty.call(LABEL_MAP, l.text) ? LABEL_MAP[l.text] : null;
+          // MOKED_NUMS_603: שם ממוספר (״1. לשכת טלאי קרבן״) - כשמו בלי המספר
+          if (!m) { const t0 = String(l.text).replace(/^\d+\.\s+/, "").replace(/^(במשנת תמיד: )\d+\.\s+/, "$1"); if (t0 !== l.text && Object.prototype.hasOwnProperty.call(LABEL_MAP, t0)) m = LABEL_MAP[t0]; }
           //@@slot labelTarget
           if (!m && Array.isArray(l.layers)) {
             for (const lay of l.layers) {
