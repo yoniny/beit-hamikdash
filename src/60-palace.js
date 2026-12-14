@@ -3323,7 +3323,19 @@
       boxes(forestRashi, M.cedar, rail, true, "rashiStairRailPosts");
       boxes(forestRashi, M.cedar, [{ x: xr, y: yUp + 1.05, z: (ST.z0 + zIn1) / 2, w: 0.12, h: 0.1, d: rl }], true, "rashiStairRail");
       const wb = new Mesh(new BoxGeometry(0.06, 3.6, rl), new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false }));
-      wb.position.set(xr, yUp + 1.8, (ST.z0 + zIn1) / 2); wb.userData.noPick = true; wb.userData.walkFloor = true; wb.name = "rashiStairWalkBar"; forestRashi.add(wb); }
+      wb.position.set(xr, yUp + 1.8, (ST.z0 + zIn1) / 2); wb.userData.noPick = true; wb.userData.walkFloor = true; wb.name = "rashiStairWalkBar"; forestRashi.add(wb);
+      // STAIR_RAIL_503 (יוני: ״תוסיף מעקה למדרגות״): מעקה ארז לאורך הצד הפתוח של המדרגות (ממערב; ממזרח - כותל הקורות): עמודון בכל מעלה רביעית,
+      // ומאחז נוטה כשיפוע המדרגות, 1.1 מעל המעלות; וקיר שקוף מעל כל מעלה (הוא נמדד מן המעלה - העולה עובר, ואינו נופל ממנה)
+      const rise = (yUp - Y) / ST.n, xs = ST.x0 - 0.08, inv = new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false });
+      const sp = [];
+      for (let i = 0; i < ST.n; i += 4) sp.push({ x: xs, y: Y + (i + 1) * rise, z: ST.z1 - (i + 0.5) * ST.tr, w: 0.14, h: 1.1, d: 0.14 });
+      sp.push({ x: xs, y: yUp, z: ST.z0 + 0.3, w: 0.14, h: 1.1, d: 0.14 });
+      boxes(forestRashi, M.cedar, sp, true, "rashiStairSideRailPosts");
+      const run = ST.n * ST.tr, rl2 = Math.hypot(run, yUp - Y);
+      const hr = new Mesh(new BoxGeometry(0.12, 0.1, rl2), M.cedar); hr.rotation.x = Math.atan2(yUp - Y, run);
+      hr.position.set(xs, (Y + yUp) / 2 + 0.5 * rise + 1.1, (ST.z0 + ST.z1) / 2); hr.castShadow = true; hr.name = "rashiStairSideRail"; forestRashi.add(hr);
+      for (let i = 0; i < ST.n; i++) { const b2 = new Mesh(new BoxGeometry(0.06, 3.6, ST.tr), inv); b2.position.set(xs, Y + (i + 1) * rise + 0.45 + 1.8, ST.z1 - (i + 0.5) * ST.tr);
+        b2.userData.noPick = true; b2.userData.walkFloor = true; b2.name = "rashiStairSideWalkBar"; forestRashi.add(b2); } }
     // the upper walls (Rashi 7:3 "מחצות עליונות שעל הכרותות... כלן פתחים וחלונות"; 7:6 "העמודים לארג בהן צלעות"; the book: close-set
     // logs): 48 logs 2 thick per row, 17.5 high (y 1.5..19). Openings (in logs; model choice after the book's drawing): the two outer
     // walls have 6 lower windows 4 x 3 (sill 3.5 above the floor) and 6 upper windows 2 x 3.5 (sill 10), staggered; the two inner walls
@@ -3432,11 +3444,12 @@
       // SUMMER_SEATS_503 (יוני, 14.12.2026: ״ובקומה העליונה שים כסאות קיץ״; ״יש רשי שכותב בית זה נועד למלכים בימות הקיץ״): רש״י - ז, ב
       // ״תרגם יונתן: בית מקרת מלכיא״; ז, ג ״כי בית הקיץ הוא עשוי לאויר״; ז, ה ״שסתם מקירת מלכים עשוי פתחים פתחים, מפני האויר״. כסאות
       // אין בלשונו: מושבי המלכים בבית הקיץ - בחירת מודל (צורתם, מספרם ומקומם). בכל אחד משלושת האולמות שישה כסאות ארז מצופים זהב
-      // (י, כא ״וכל כלי בית יער הלבנון זהב סגור״), שלושה מול שלושה, בין שני השולחנות, פניהם אל אמצע האולם
+      // (י, כא ״וכל כלי בית יער הלבנון זהב סגור״) - סביב השולחנות: שלושה בכל צד של כל שולחן, פניהם אל השולחן (יוני: ״תחבר את הכסאות
+      // לשלחן״ - עד עכשיו עמדו לבדם באמצע האולם)
       const seatW = [], seatG = [];
       for (const [xa, xb] of halls3) { const cx = (xa + xb) / 2;
-        for (const sd of [-1, 1]) for (const z of [503, 509.5, 516]) {
-          const x = cx + sd * 3.6, fx = -sd;   // fx: לאן פניו (אל אמצע האולם)
+        for (const tz of [486, 532]) for (const sd of [-1, 1]) for (const dz of [-4, 0, 4]) {
+          const z = tz + dz, x = cx + sd * 2.2, fx = -sd;   // fx: לאן פניו (אל השולחן; השולחן 2.5 רוחבו)
           seatW.push({ x, y: yUp + 1.0, z, w: 1.4, h: 0.22, d: 1.4 });                                  // המושב
           for (const [lx, lz] of [[-0.6, -0.6], [-0.6, 0.6], [0.6, -0.6], [0.6, 0.6]]) seatW.push({ x: x + lx, y: yUp, z: z + lz, w: 0.16, h: 1.0, d: 0.16 });   // הרגליים
           seatW.push({ x: x - fx * 0.65, y: yUp + 1.22, z, w: 0.16, h: 1.9, d: 1.4 });                    // המשענת
@@ -3446,7 +3459,7 @@
         } }
       boxes(forestRashi, M.cedar, seatW, true, "forestSummerSeats");
       boxes(forestRashi, M.gold, seatG, true, "forestSummerSeatsGold");
-      vlbl("forestRashi", "כסאות המלכים בבית הקיץ — ״בית מקרת מלכיא״ (רש״י ז, ב), ״בית הקיץ הוא עשוי לאויר״ (ז, ג); צורתם - בחירת מודל", X, yUp + 7, 509.5, 2.2);
+      vlbl("forestRashi", "כסאות המלכים בבית הקיץ — ״בית מקרת מלכיא״ (רש״י ז, ב), ״בית הקיץ הוא עשוי לאויר״ (ז, ג); צורתם - בחירת מודל", X, yUp + 7, 532, 2.2);
     }
     // אולם העמודים in this reading (Rashi 7:6 "אולם עשה לפני העמודים האלה, מבוא לבית, חמשים אמה ארכו, לרחבו של בית... ושלשים רחבו";
     // the book p13R: a LOW stone hall with small windows and a flat wooden roof between the house and the high ulam): 50 x 30, 12 high

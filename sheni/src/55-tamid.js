@@ -373,7 +373,11 @@
     ];
     // (למצגת: ctx.shared.tamidExhibit - תכונה שהמצגת מדליקה בשקופית, 75-tour.js featureOf)
     ctx2.shared.tamidExhibit = { get on() { return EXH.on; }, set: (v) => EXH.set(v) };
+    // EXH_LABELS_503 (יוני, 14.12.2026: ״יש תוויות על כל הכלים בשתי הבתים?״): תווית לכל כלי בעמדה - בשכבה tamidExhibit (קבוצה ריקה שגלויה
+    // רק כשהעמדה דולקת); מקומן במספרי הבית, כמו המבט (WARP - כמו שאר התוויות)
+    const EXH_LAYER = new Group(); EXH_LAYER.name = "tamidExhibitLayer"; EXH_LAYER.visible = false; ctx2.scene.add(EXH_LAYER); ctx2.layers.tamidExhibit = EXH_LAYER;
     const exhPos = (i) => [EXH_AT[0] + i * EXH_SP, EXH_AT[1] + EXH_H, EXH_AT[2]];
+    EXH_LIST.forEach((e, i) => { const p = exhPos(i); ctx2.labels.push({ text: e.name, x: p[0], y: p[1] + 1.7, z: p[2] - 0.6, size: 0.75, layer: "tamidExhibit" }); });
     const EXH = {
       g: null, on: false, list: EXH_LIST,
       // (במספרי הבית: התפריט מעביר את המבט דרך WARP, והעמדה נבנית במקומות שאחרי WARP.p - שניהם נפגשים)
@@ -434,7 +438,7 @@
         });
         ctx2.scene.add(g); this.g = g; this.sync(); return g;
       },
-      set(v) { this.on = !!v; if (this.on) this.build(); if (this.g) this.g.visible = this.on; if (ctx2.requestRender) ctx2.requestRender(); return this.on; }
+      set(v) { this.on = !!v; if (this.on) this.build(); if (this.g) this.g.visible = this.on; EXH_LAYER.visible = this.on; if (ctx2.requestRender) ctx2.requestRender(); return this.on; }
     };
     const applyGarb = () => {
       if (!W) return;
