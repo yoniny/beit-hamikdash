@@ -1518,7 +1518,7 @@
       for (const z of SMALL_Z) {
         const sg = Math.sign(z), wt = WEST_T.get(grp), wN0 = wt.children.length;   // WEST2_D: the TYT's west gates' landings and flights
         H2.box(wt, 4, 13.5, 6, M2.stoneSmooth, -98, 0, z);
-        platRail(wt, -100, -96, z - 3, z + 3, 13.5, ["w", sg > 0 ? "n" : "s"]);
+        platRail(wt, -100, -96, z - 3, z + 3, 13.5, ["w"]);   // INNER_RAIL_603: רק במערב. בצד הפנימי עולה עכשיו הגרם השני, והמעקה שעמד שם חסם את ראשו.
         stairsR(wt, { width: 4, totalRise: 13.5, steps: 27, dir: sg > 0 ? "N" : "S", x: -98, y: 0, z: z + sg * 16.5, tread: 0.5 });   // CHEL_STEPS_420: steps again
         // INNER_FLIGHT_603 (יוני, 15.12.2026, בן בבי בעבודת הבוקר - בחר ״ב״): המשטח וגרם המדרגות סוגרים את כל רוחב החיל, והקטע שבין שני
         // השערים (שבו השומר שאחורי בית הכפורת) היה סגור - אין אליו דרך ברגל. עכשיו גרם שני מכל משטח אל הצד הפנימי, ויורדים בו אל הקטע
