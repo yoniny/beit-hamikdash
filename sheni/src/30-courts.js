@@ -1740,6 +1740,51 @@
     // of the passage (five amot deep) - as the heichal's outer doors, "נפתחות לתוך הפתח לכסות עביו של כתל" (Middot 4:1). For Nikanor's
     // gate no source tells the way its doors opened: a model choice.
     H2.doors(g, { axis: "z", cx: 93.5, cz: 0, y: 13.5, width: 10, height: 20, inward: -1, mat: M2.nikanorBronze, open: Math.PI / 2, inset: -2.45 });
+    // JOSEPHUS_COLS_603 (יוני, 15.12.2026: ״תוסיף כיוסף - אבל כמתג! וכבוי כברירת מחדל״): יוסף בן מתתיהו, מלחמת היהודים ה, ה, ג (ספר 3137,
+    // שורה 654): ״פתחי השערים גדלו ורחבו מבית למבוא לשני עבריו והיו לאכסדרות... וכל אחת נשענה על שני עמודים וחוט שתים־עשרה אמה סבב
+    // את העמוד האחד״. במשנה ובמפרשיה אין לזה זכר - לכן במתג, כבוי. שני עמודים בכל שער גדול של העזרה (שבצפון, שבדרום ושער נקנור),
+    // מבפנים, משני צדי הפתח; חוטם שתים עשרה אמה (קוטר כ־3.8). גובהם - עד גובה המשקוף (עשרים), ובסיס וכותרת פשוטים - בחירת מודל,
+    // וכך מקומם בתוך השער. הרצפה שתחתיהם נמצאת בקרן למטה כשהמתג נדלק לראשונה
+    {
+      const JC = new Group(); JC.visible = false; JC.name = "josephusCols"; g.add(JC);
+      const R = 12 / (2 * Math.PI), mC = M2.stoneSmooth, CLR = 4;   // ארבע אמות מן הכותל - מחוץ לזיזים שבכתלים (ולא בתוכם)
+      const spots = [];
+      for (const [, x] of gN) for (const sx of [-1, 1]) spots.push([x + sx * (5 + R + 0.3), -65 + R + CLR]);
+      for (const [, x] of gS) for (const sx of [-1, 1]) spots.push([x + sx * (5 + R + 0.3), 65 - R - CLR]);
+      for (const sz of [-1, 1]) spots.push([91 - R - CLR, sz * (5 + R + 0.3)]);
+      let built = false;
+      const build = () => {
+        if (built) return; built = true;
+        const rc = new Raycaster(), dn = new Vector3(0, -1, 0);
+        for (const [x, z] of spots) {
+          let y0 = LV.KOH;
+          try { rc.set(new Vector3(x, 17.5, z), dn); rc.far = 20;   // מתחת לזיזים, מעל הרצפה הגבוהה (16)
+          rc.camera = ctx2.camera; const hs = rc.intersectObjects(ctx2.root.children, true); for (const h of hs) { let ok = h.object.isMesh && !h.object.isSprite; for (let q = h.object; ok && q; q = q.parent) if (q.visible === false || q === JC) ok = false; if (ok) { y0 = h.point.y; break; } } } catch (_) {}
+          // JOSEPHUS_STYLE_603 (יוני: ״את העמודים תעשה כתיאור שהביא היוסף, וכן תנסה להיצמד לתמונה שהבאתי... אא״כ היא סותרת את המקור״): שניים
+          // בכל שער (כיוסף; בתמונה ארבעה - נגד המקור, ולכן שניים); כבתמונה - גזע שיש מחורץ, בסיס וכותרת מזהב, ומעליהם תקרת האכסדרה עד הכותל
+          // (״והיו לאכסדרות... וכל אחת נשענה על שני עמודים״). הגובה עד סמוך לראש הכותל; החריצים, הכותרת והתקרה - בחירת מודל
+          const TOP = 37.2, H = TOP - y0, mG = M2.gold, mM = M2.marble;
+          const c = new Group(); c.position.set(x, y0, z); JC.add(c);
+          const plinth = new Mesh(new BoxGeometry(R * 2.7, 0.6, R * 2.7), mM); plinth.position.y = 0.3; c.add(plinth);
+          for (const [yy, rr] of [[0.85, R * 1.18], [1.35, R * 1.06]]) { const t = new Mesh(new TorusGeometry(rr, 0.22, 10, 32), mG); t.rotation.x = Math.PI / 2; t.position.y = yy; c.add(t); }
+          const FL = 24, sh2 = new Shape();   // גזע מחורץ - עשרים וארבעה חריצים
+          for (let i = 0; i <= FL * 4; i++) { const t = (i / (FL * 4)) * Math.PI * 2, rr = R * (1 - 0.045 * Math.pow(Math.abs(Math.sin(t * FL / 2)), 0.6)); const px = Math.cos(t) * rr, pz = Math.sin(t) * rr; if (i === 0) sh2.moveTo(px, pz); else sh2.lineTo(px, pz); }
+          const shaftH = H - 1.5 - 2.6, sg = new ExtrudeGeometry(sh2, { depth: shaftH, bevelEnabled: false, curveSegments: 4 }); sg.rotateX(-Math.PI / 2);
+          const shaft = new Mesh(sg, mM); shaft.position.y = 1.5; c.add(shaft);
+          const bell = new Mesh(new LatheGeometry([[R * 0.98, 0], [R * 1.05, 0.5], [R * 1.22, 1.3], [R * 1.42, 2.0], [R * 1.5, 2.1]].map(([u, v]) => new Vector2(u, v)), 28), mG); bell.position.y = 1.5 + shaftH; c.add(bell);
+          const abacus = new Mesh(new BoxGeometry(R * 3.1, 0.5, R * 3.1), mG); abacus.position.y = 1.5 + shaftH + 2.35; c.add(abacus);
+          c.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+        }
+      };
+      // the exedra's roof over each pair, from the columns back to the wall (מבנה פשוט - בחירת מודל)
+      const slabs = () => { const mM = M2.marble, mG = M2.gold, top = 37.2 + 0.5;
+        const put = (cx, cz, w, d) => { const sl = new Mesh(new BoxGeometry(w, 1.6, d), mM); sl.position.set(cx, top + 0.8, cz); JC.add(sl); const tr = new Mesh(new BoxGeometry(w + 0.06, 0.3, d + 0.06), mG); tr.position.set(cx, top + 1.45, cz); JC.add(tr); };
+        const half = 5 + R + 0.3 + R + 0.6, dep = CLR + 2 * R + 0.6;
+        for (const [, x] of gN) put(x, -65 + dep / 2, half * 2, dep);
+        for (const [, x] of gS) put(x, 65 - dep / 2, half * 2, dep);
+        put(91 - dep / 2, 0, dep, half * 2); };
+      ctx2.shared.josephusCols = { on: false, set(v) { this.on = !!v; if (this.on && !built) { build(); slabs(); } JC.visible = this.on; return this.on; } };
+    }
     for (const z of [-12, 12]) H2.doors(g, { axis: "z", cx: 93.5, cz: z, y: 13.5, width: 4, height: 8, inward: -1, mat: M2.nikanorBronze, open: z < 0 ? 1.1 : 0.0, inset: 2, thick: 0.3 });
     lbl("דלתות ניקנור — נחושת שמצהיבה כזהב", 97, 24, 0, 1.2);
     // MEZUZAH_211 (stage ב, point 19; the user: V): "כל השערים שהיו שם לא היה להם מזוזה, חוץ משער ניקנור, שלפנים ממנו לשכת פרהדרין" (Yoma

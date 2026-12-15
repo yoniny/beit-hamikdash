@@ -518,6 +518,10 @@
       }
     }
     ctx2.shared.rampGap = { mode: "hair", set(m) { this.mode = Object.prototype.hasOwnProperty.call(RAMP_HEADS, m) ? m : "hair"; for (const k in rampMain) rampMain[k].visible = k === this.mode; if (this.__arrOn) for (const k in gapArr) gapArr[k].visible = k === this.mode; return this.mode; },
+      // GAP_BARE_603 (יוני, 15.12.2026: ״אולי תעשה מבט נוסף (!) שיציג את הכבש בלי הכבש הקטן - וכך יראה הרוח ולא נצטרך חצים״): הכבשים הקטנים
+      // (אל הסובב ואל היסוד, משני צדי הכבש הגדול) מוסתרים 30 שניות, והרווח נראה לכל גובהו; אחר כך חוזרים כמו שהיו
+      bare(on) { const L = [sovR.def, sovR.yose, sov3.def, sov3.yose]; if (on !== false) { if (!this.__bareWas) this.__bareWas = L.map((g) => g.visible); for (const g of L) g.visible = false; if (this.__bareT) clearTimeout(this.__bareT); this.__bareT = setTimeout(() => this.bare(false), 30000); return true; }
+        if (this.__bareWas) { L.forEach((g, i) => { g.visible = this.__bareWas[i]; }); this.__bareWas = null; } if (this.__bareT) { clearTimeout(this.__bareT); this.__bareT = 0; } return false; },
       arrows(on) { this.__arrOn = on !== false; for (const k in gapArr) gapArr[k].visible = this.__arrOn && k === this.mode; if (this.__arrT) clearTimeout(this.__arrT); if (this.__arrOn) this.__arrT = setTimeout(() => this.arrows(false), 30000); return this.__arrOn; } };
     // SMALL_RAMPS3_211 (the user, 15.11.2026 09:03-09:08, of the booklet's picture: "מתחיל מהשליש כרשי, פונה אלכסונית ומשם מתחבר
     // לסובב (מאז שמשתפע אין יותר חיבור לכבש הגדול - יש שם רוח מלא)"; "אותו רעיון שעשית עם הכבש מן היסוד"; "הכבש צריך להיות ממש המשך
