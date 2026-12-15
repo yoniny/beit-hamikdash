@@ -274,7 +274,9 @@
       // BEIT_EVEN_KOHEN_503 (הערות יוני 12.2026, ב2 9: ״שים בה כהן, כמו בלשכת פרהדרין״): ״שבעת ימים קדם לשרפת הפרה מפרישין כהן השורף את
       // הפרה מביתו, ללשכה שעל פני הבירה, צפונה מזרחה, ובית אבן היתה נקראת״ (פרה ג, א) — הכהן יושב בלשכה, בשתי השיטות; מקומו ותנוחתו — בחירת מודל
       for (const [grp2, yy, zz] of [[beIn, yU, -62.5], [beOut, yo, -96]]) {
-        try { tm_people(ctx2).crowd(grp2, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
+        // KOHEN_HOLD_603: הדמות בתוך קבוצה משלה. ערכת הדמויות מדליקה ומכבה את קבוצות המרחק שלה בכל פריים, וכך ביטלה את ההסתרה של ״פתח את הלשכות״ - והכהן נשאר באוויר.
+        const hold = new Group(); grp2.add(hold);
+        try { tm_people(ctx2).crowd(hold, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
         H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // ספסל ליד הכותל
       }
       // FLOAT_KOHEN_603 (יוני, 14.12.2026: ״הכהן באויר לשכת האבן״, ״נשאר כך גם במבט לשכת הגזית״): העלייה מוסתרת עם גגות הלשכות
