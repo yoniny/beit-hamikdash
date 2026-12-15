@@ -1771,8 +1771,24 @@
           for (let i = 0; i <= FL * 4; i++) { const t = (i / (FL * 4)) * Math.PI * 2, rr = R * (1 - 0.045 * Math.pow(Math.abs(Math.sin(t * FL / 2)), 0.6)); const px = Math.cos(t) * rr, pz = Math.sin(t) * rr; if (i === 0) sh2.moveTo(px, pz); else sh2.lineTo(px, pz); }
           const shaftH = H - 1.5 - 2.6, sg = new ExtrudeGeometry(sh2, { depth: shaftH, bevelEnabled: false, curveSegments: 4 }); sg.rotateX(-Math.PI / 2);
           const shaft = new Mesh(sg, mM); shaft.position.y = 1.5; c.add(shaft);
-          const bell = new Mesh(new LatheGeometry([[R * 0.98, 0], [R * 1.05, 0.5], [R * 1.22, 1.3], [R * 1.42, 2.0], [R * 1.5, 2.1]].map(([u, v]) => new Vector2(u, v)), 28), mG); bell.position.y = 1.5 + shaftH; c.add(bell);
-          const abacus = new Mesh(new BoxGeometry(R * 3.1, 0.5, R * 3.1), mG); abacus.position.y = 1.5 + shaftH + 2.35; c.add(abacus);
+          // CORINTH_603 (יוני: ״למה לא?״ - כותרות קורינתיות כבתמונה; יוסף בקדמוניות טו, יא, ה על עמודי הסטיו: ״הכותרות אשר על ראש העמודים היו
+          // בסגנון קורינטי״; על עמודי השערים אינו מפרט): פעמון, שתי שורות של שמונה עלים, ארבעה סלילים בפינות ולוח עליון - מזהב. צורת העלים - בחירת מודל
+          const cy = 1.5 + shaftH, CH = 2.6;
+          const bell = new Mesh(new LatheGeometry([[R * 0.98, 0], [R * 1.0, 0.6], [R * 1.08, 1.4], [R * 1.22, 2.1], [R * 1.3, 2.25]].map(([u, v]) => new Vector2(u, v)), 28), mG); bell.position.y = cy; c.add(bell);
+          if (!JC.userData.leaf) { const ls = new Shape(); ls.moveTo(-0.5, 0); ls.bezierCurveTo(-0.62, 0.35, -0.42, 0.55, -0.5, 0.72); ls.bezierCurveTo(-0.3, 0.7, -0.32, 0.86, -0.2, 0.95); ls.quadraticCurveTo(0, 1.12, 0.2, 0.95); ls.bezierCurveTo(0.32, 0.86, 0.3, 0.7, 0.5, 0.72); ls.bezierCurveTo(0.42, 0.55, 0.62, 0.35, 0.5, 0); ls.closePath(); JC.userData.leaf = new ShapeGeometry(ls, 6); }
+          const leafG = JC.userData.leaf;
+          for (const [row, n0, hh, ww, tilt] of [[0, 0, 1.15, 0.78, 0.22], [1, 0.5, 1.55, 0.7, 0.32]]) for (let i = 0; i < 8; i++) {
+            const an = ((i + n0) / 8) * Math.PI * 2, rr = R * (row ? 1.02 : 1.0);
+            const lf = new Mesh(leafG, JC.userData.mLeaf || (JC.userData.mLeaf = (() => { const m = M2.gold.clone(); m.side = DoubleSide; return m; })()));   // חומר משלו - לא לשנות את הזהב המשותף
+            lf.scale.set(ww * R * 0.9, hh, 1); lf.position.set(Math.cos(an) * rr, cy + (row ? 0.35 : 0.05), Math.sin(an) * rr);
+            lf.rotation.order = "YXZ"; lf.rotation.y = -an + Math.PI / 2; lf.rotation.x = -tilt; c.add(lf);
+          }
+          for (let i = 0; i < 4; i++) {   // הסלילים בפינות, מתחת ללוח
+            const an = Math.PI / 4 + (i * Math.PI) / 2, vr = R * 0.32;
+            const vo = new Mesh(new TorusGeometry(vr, R * 0.07, 8, 20, Math.PI * 1.6), mG);
+            vo.position.set(Math.cos(an) * R * 1.32, cy + CH - 0.55, Math.sin(an) * R * 1.32); vo.rotation.y = -an; c.add(vo);
+          }
+          const abacus = new Mesh(new BoxGeometry(R * 3.0, 0.45, R * 3.0), mG); abacus.position.y = cy + CH - 0.05; c.add(abacus);
           c.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
         }
       };

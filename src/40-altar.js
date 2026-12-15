@@ -349,6 +349,13 @@
     //   a quarter (the user's choice). There the ramp's head is a plain upright face on the floor.
     // The foot stays in its place and the slope is the same: the head only ends earlier (and lower).
     const RAMP_GAPS = { hair: GAP, tosafot: 0.5, chaim: 1 + YS + 0.25 };
+    const GAP_ARR = [], mGA = new MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: 0.96, depthTest: false, depthWrite: false });
+    const gapArrow = (par, a, b) => {   // GAP_ARROWS_603
+      const d = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), A = new Group();
+      const sh = new Mesh(new CylinderGeometry(0.11, 0.11, L * 0.62, 8), mGA), hd = new Mesh(new CylinderGeometry(0, 0.34, L * 0.38, 10), mGA);
+      sh.position.y = L * 0.31; hd.position.y = L * 0.81; sh.renderOrder = hd.renderOrder = 45; A.add(sh, hd);
+      A.position.set(a[0], a[1], a[2]); A.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize()); par.add(A);
+    };
     const rampMain = {};
     // zf - the altar's upper face; zw - the face of the wall below the sovev; foot - the ramp's foot; top(z) - its top over the floor
     const mainRamp = (grp, zf, zw, foot, top) => {
@@ -361,6 +368,16 @@
         out[k] = prismGrooved(pts, zh, top, grp);   // 1.3.7: with the three rovdin's grooves in its east half
         out[k].name = "rampMain_" + k;
         out[k].visible = k === "hair";
+        // GAP_ARROWS_603 (כבבית שני; יוני, 15.12.2026: ״הרוח עם החצים מאושר״): חצים בהירים ממזרח לכבש אל הרווח בשלושת גבהיו - מעל הסובב,
+        // בין הסובב ליסוד ומתחת ליסוד - כל שיטה במקומה. מוצגים 30 שניות במבט ״הרווח שבין הכבש למזבח״ (ctx.shared.rampGap.arrows)
+        {
+          const ga = new Group(); ga.visible = false; ga.userData.noPickTree = true; ga.name = "gapArrows_" + k; grp.add(ga);
+          const simple = zh >= zw + YS + GAP, tH = top(zh), yTop = tH > SVH + 1 ? (SVH + tH) / 2 : tH - 0.6;
+          const T = simple ? [[(zf + zh) / 2, yTop], [(zw + zh) / 2, (YS + SVH) / 2], [(zw + YS + zh) / 2, YS / 2]]
+            : [[(zf + zh) / 2, yTop], [zw + GAP / 2, (YS + SVH) / 2], [zw + YS + GAP / 2, YS / 2]];
+          for (const [zz, yy] of T) gapArrow(ga, [ACX + 12.5, yy + 1.6, zz], [ACX + 8.5, yy, zz]);
+          GAP_ARR.push({ k, g: ga });
+        }
       }
       // RAMP_BRIDGE_482 (a report on the Second Temple's, 2.12.2026: "בין הכבש של המזבח למזבח יש רוח, ובמצב הליכה הכהן שעולה למזבח נופל
       // שם"; here the walker fell in the readings of half an amah and of the wide air - down to the sovev or to the floor - and stood
@@ -624,7 +641,18 @@
         set(m) {
           this.mode = Object.prototype.hasOwnProperty.call(RAMP_GAPS, m) ? m : "hair";
           RTM.sync();   // 1.3.7: the prism of the air's reading AND of the yesod's reading (R. Tam, above)
+          if (this.__arrOn) for (const a of GAP_ARR) a.g.visible = a.k === this.mode;
           return this.mode;
+        },
+        arrows(on) { this.__arrOn = on !== false; for (const a of GAP_ARR) a.g.visible = this.__arrOn && a.k === this.mode; if (this.__arrT) clearTimeout(this.__arrT); if (this.__arrOn) { this.__arrT = setTimeout(() => this.arrows(false), 30000); this.__guard(); } return this.__arrOn; },
+      // GAP_GUARD_603 (יוני: ״כל ההוספות - אתה צריך לבדוק שלא פוגעות לא בהדגמות ולא באף מבט / מצב הליכה, אפילו לא בעקיפין״): החצים והכבשים
+      // המוסתרים הם לחצי דקה של המבט בלבד - כשמתחילה הדגמה או הליכה, הם נסגרים מיד (אחרת ההולך או הכהנים בהדגמה היו עולים על כבש שאיננו)
+      __guard() { const S = ctx.shared; if (this.__gI) return; this.__gI = setInterval(() => { let busy = false; try { busy = (typeof window !== "undefined" && window.__ent360 && window.__ent360.walkOn && window.__ent360.walkOn()) || (S.demoStops || []).some((d) => { try { return d && d.running && d.running(); } catch (_) { return false; } }); } catch (_) {} if (busy || (!this.__arrOn && !this.__bareWas)) { if (this.__bareWas) this.bare(false); if (this.__arrOn) this.arrows(false); clearInterval(this.__gI); this.__gI = 0; } }, 300); },
+        // GAP_BARE_603 (יוני: ״מבט נוסף (!) שיציג את הכבש בלי הכבש הקטן - וכך יראה הרוח ולא נצטרך חצים״): הכבשים הקטנים מוסתרים 30 שניות
+        bare(on) {
+          const L = []; for (const G0 of [rampDefG, rampYoseG]) G0.traverse((o) => { if (o.name && o.name.indexOf("smallRamp") === 0) L.push(o); });
+          if (on !== false) { if (!this.__bareWas) this.__bareWas = L.map((o) => [o, o.visible]); for (const o of L) o.visible = false; if (this.__bareT) clearTimeout(this.__bareT); this.__bareT = setTimeout(() => this.bare(false), 30000); this.__guard(); return true; }
+          if (this.__bareWas) { for (const [o, v] of this.__bareWas) o.visible = v; this.__bareWas = null; } if (this.__bareT) { clearTimeout(this.__bareT); this.__bareT = 0; } return false;
         }
       };
       ctx.shared.flyPoints = ctx.shared.flyPoints || {};
@@ -633,7 +661,9 @@
       // ונמוך יותר, לאורך הרווח — מראש המזבח עד הרצפה בתוך התמונה (עד כאן — סמוך לראש בלבד)
       // GAP_VIEW_603 (בדיקת ההערות מול 6.0.2, 58: ״האוויר בין הכבש למזבח — מבט לכל הגובה״; כבבית שני): חתך באמצע רוחב הכבש (70-ui.slots.js),
       // והעין ממזרח ומעט מלמעלה - דופן המזבח וראש הכבש בחתך, מראש המזבח עד היסוד
-      ctx.shared.flyPoints.rampGap = { pos: [ACX + 25, F + AH * 1.3, ACZ + S / 2 + 7], target: [ACX + 0.5, F + AH * 0.25, ACZ + S / 2 + 0.2] };
+      // GAP_ARROWS_603: בלי חתך - העין ממזרח, מדרום ומלמעלה, אל ראש הכבש וכותל המזבח (והחצים); GAP_BARE_603: מבט נוסף, נמוך יותר, בלי הכבשים הקטנים
+      ctx.shared.flyPoints.rampGap = { pos: [ACX + 18.5, F + 14, ACZ + S / 2 + 11], target: [ACX + 4.5, F + 3, ACZ + S / 2 + 0.4] };
+      ctx.shared.flyPoints.rampGapBare = { pos: [ACX + 22.5, F + 10, ACZ + S / 2 + 5], target: [ACX + 4.5, F + 3, ACZ + S / 2 + 0.5] };
     }
     ctx.layers = ctx.layers || {};
     ctx.layers.altarDefG = defG;
@@ -1471,7 +1501,7 @@
       // of the south-east corner, where the south yesod ends or is not
       ctx.shared.flyPoints.mizbeachSE = { pos: [ACX + 37, F + 24, ACZ - 12], target: [ACX + 5, F + 1, ACZ + 2] };
       ctx.shared.flyPoints.yesodSouth = { pos: [ACX + 25, F + 14, ACZ + 36], target: [ACX - 2, F + 3, ACZ + 12] };   // YESOD_SEE_503: מדרום־מזרח - פני המזבח הדרומיים, הכבש וחץ הזהב שמעליו (YESOD_GOLD_503)
-      const FPK = ["mizbeach", "mizbeachSW", "mizbeachSE", "mizbeachRamps", "shitin", "mizbeachTop", "mizbeachMeasures", "leviim", "rampGap"];   // 1.3.3: the measures' view too
+      const FPK = ["mizbeach", "mizbeachSW", "mizbeachSE", "mizbeachRamps", "shitin", "mizbeachTop", "mizbeachMeasures", "leviim", "rampGap", "rampGapBare"];   // GAP_BARE_603: גם המבט הנוסף זז עם המזבח   // 1.3.3: the measures' view too
       const fp0 = {};
       for (const k of FPK) if (ctx.shared.flyPoints[k]) fp0[k] = { pos: ctx.shared.flyPoints[k].pos.slice(), target: ctx.shared.flyPoints[k].target.slice() };
       const PLACE = {
