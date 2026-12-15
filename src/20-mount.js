@@ -658,36 +658,96 @@
         nw: "לשכת גמריהו בן שפן הספר (ירמיהו לו, י)", ne: "לשכת בני חנן בן יגדליהו (ירמיהו לה, ד)",
         se: "לשכת מעשיהו בן שלם שמר הסף (ירמיהו לה, ד) — המפתחות והאוצרות (דברי הימים א ט, כו–כז)", sw: "לשכות התרומה והמעשר (דברי הימים ב לא, יא–יב)"
       };
+      // LISHKA_REAL_603 (יוני, 15.12.2026, על גיליון 43: ״לא נראה אמיתי״): החפצים שבלשכות - בצורות של ממש ולא גלילים, כדורים וחרוטים:
+      // כדי חרס מסובבים (בסיס, כרס, כתף, צוואר, שפה וידיות), שקי יוטה מלאים וקשורים בפיהם, ערמת תבואה מגרגרים, שולחנות וספסלים
+      // ברגליים ובמסגרת, קערות וגביעי כסף בשפה ובבסיס, מגילות בעמודי עץ, תיבות אוצר ברצועות נחושת ובמנעול. הצורות והמידות - בחירת מודל
+      const lkNoise = (x, y, z) => Math.sin(x * 12.9 + y * 7.3) * Math.cos(z * 9.7 + x * 3.1) + 0.5 * Math.sin(y * 23.1 + z * 17.7);
+      const lkTex = (draw, rep) => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; draw(cv.getContext("2d"), 128); const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rep, rep); return t; };
+      const burlapT = lkTex((c, n) => { c.fillStyle = "#b39c70"; c.fillRect(0, 0, n, n); for (let i = 0; i < n; i += 4) { c.fillStyle = "rgba(80,60,30,0.28)"; c.fillRect(i, 0, 1.6, n); c.fillRect(0, i + 2, n, 1.4); } for (let k = 0; k < 300; k++) { c.fillStyle = `rgba(255,240,200,${0.08 * Math.random()})`; c.fillRect(Math.random() * n, Math.random() * n, 2, 1); } }, 3);
+      const grainT = lkTex((c, n) => { c.fillStyle = "#c9a04a"; c.fillRect(0, 0, n, n); for (let k = 0; k < 900; k++) { const x = Math.random() * n, y = Math.random() * n; c.fillStyle = Math.random() < 0.5 ? "rgba(240,205,120,0.8)" : "rgba(140,100,40,0.55)"; c.beginPath(); c.ellipse(x, y, 2.2, 1.1, Math.random() * 3, 0, 6.3); c.fill(); } }, 4);
+      const clayT = lkTex((c, n) => { c.fillStyle = "#a65a33"; c.fillRect(0, 0, n, n); for (let y = 0; y < n; y += 3) { c.fillStyle = `rgba(60,25,10,${0.05 + 0.08 * Math.random()})`; c.fillRect(0, y, n, 1); } for (let k = 0; k < 200; k++) { c.fillStyle = `rgba(230,170,120,${0.12 * Math.random()})`; c.fillRect(Math.random() * n, Math.random() * n, 3, 2); } }, 1);
+      const LM2 = {
+        clay: new MeshStandardMaterial({ map: clayT, roughness: 0.85 }), sack: new MeshStandardMaterial({ map: burlapT, roughness: 1 }),
+        grain: new MeshStandardMaterial({ map: grainT, roughness: 0.95 }), rope: new MeshStandardMaterial({ color: 0x8a6a3c, roughness: 1 }),
+        silver: new MeshStandardMaterial({ color: 0xd4d6da, metalness: 0.9, roughness: 0.22 }), bronze: new MeshStandardMaterial({ color: 0xa06b35, metalness: 0.8, roughness: 0.35 })
+      };
+      const lathe = (pts, mat, x, y, z, seg) => { const m = new Mesh(new LatheGeometry(pts.map(([r, h]) => new Vector2(r, h)), seg || 22), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+      // a storage jar (pithos): foot, belly, shoulder, neck and a rolled rim; two handles from the shoulder
+      const jar = (x, y, z, k) => {
+        k = k || 1;
+        lathe([[0, 0], [0.16, 0], [0.2, 0.05], [0.33, 0.3], [0.4, 0.62], [0.38, 0.9], [0.28, 1.08], [0.15, 1.16], [0.13, 1.3], [0.17, 1.34], [0.15, 1.37], [0.12, 1.34]].map(([r, h]) => [r * k, h * k]), LM2.clay, x, y, z);
+        for (const sd of [-1, 1]) { const hd = new Mesh(new TorusGeometry(0.12 * k, 0.03 * k, 6, 12, Math.PI), LM2.clay); hd.position.set(x + sd * 0.3 * k, y + 1.06 * k, z); hd.rotation.set(0, sd > 0 ? 0 : Math.PI, -sd * 0.6); g.add(hd); }
+      };
+      // a full sack: its belly sags a little, tied at the neck with a cord, the mouth gathered above it
+      const sack = (x, y, z, k, rot) => {
+        const G2 = new LatheGeometry([[0, 0], [0.34, 0.02], [0.46, 0.18], [0.48, 0.5], [0.42, 0.85], [0.26, 1.05], [0.12, 1.12], [0.1, 1.16], [0.18, 1.3], [0.08, 1.34], [0, 1.33]].map(([r, h]) => new Vector2(r * k, h * k)), 18);
+        const P = G2.attributes.position; for (let i = 0; i < P.count; i++) { const px = P.getX(i), py = P.getY(i), pz = P.getZ(i), f = 1 + 0.06 * lkNoise(px * 3, py * 2, pz * 3) * Math.min(1, py / (0.3 * k)); P.setXYZ(i, px * f, py, pz * f * 0.85); } G2.computeVertexNormals();
+        const m = new Mesh(G2, LM2.sack); m.position.set(x, y, z); m.rotation.y = rot || 0; m.castShadow = m.receiveShadow = true; g.add(m);
+        const tie = new Mesh(new TorusGeometry(0.11 * k, 0.022 * k, 6, 16), LM2.rope); tie.rotation.x = Math.PI / 2; tie.position.set(x, y + 1.15 * k, z); g.add(tie);
+      };
+      // a heap of grain: a low mound, uneven, of a grain texture
+      const heap = (x, y, z, r, h) => {
+        const G2 = new LatheGeometry([[0, 0], [r * 1.04, 0], [r, 0.02], [r * 0.85, h * 0.3], [r * 0.55, h * 0.7], [r * 0.25, h * 0.94], [0, h]].map(([a, b2]) => new Vector2(a, b2)), 28);
+        const P = G2.attributes.position; for (let i = 0; i < P.count; i++) { const px = P.getX(i), py = P.getY(i), pz = P.getZ(i), f = 1 + 0.07 * lkNoise(px * 2, py * 4, pz * 2); P.setXYZ(i, px * f, py * (1 + 0.05 * lkNoise(pz, px, py)), pz * f); } G2.computeVertexNormals();
+        const m = new Mesh(G2, LM2.grain); m.position.set(x, y, z); m.receiveShadow = true; g.add(m);
+      };
+      // a table: a thick top with a frame under it, four turned legs and stretchers; a bench the same, low
+      const tableAt = (x, z, w, d, h, yF) => { const cdr = M2.cedar;
+        H2.box(g, w, 0.12, d, cdr, x, yF + h - 0.12, z);
+        for (const oz of [-1, 1]) H2.box(g, w - 0.3, 0.18, 0.06, cdr, x, yF + h - 0.3, z + oz * (d / 2 - 0.12));
+        for (const ox of [-1, 1]) H2.box(g, 0.06, 0.18, d - 0.3, cdr, x + ox * (w / 2 - 0.12), yF + h - 0.3, z);
+        for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lathe([[0, 0], [0.075, 0], [0.06, 0.1], [0.05, 0.4], [0.07, 0.5], [0.05, 0.6], [0.055, h - 0.3], [0.07, h - 0.12], [0, h - 0.12]], cdr, x + ox * (w / 2 - 0.16), yF, z + oz * (d / 2 - 0.16), 10);
+        for (const oz of [-1, 1]) H2.box(g, w - 0.4, 0.06, 0.05, cdr, x, yF + 0.28, z + oz * (d / 2 - 0.16));
+      };
+      const benchAt = (x, z, w, d, yF) => { const cdr = M2.cedar; H2.box(g, w, 0.1, d, cdr, x, yF + 0.9, z); for (const ox of [-1, 1]) { H2.box(g, 0.1, 0.9, d - 0.06, cdr, x + ox * (w / 2 - 0.25), yF, z); } H2.box(g, w - 0.5, 0.08, 0.05, cdr, x, yF + 0.45, z); };
+      // a silver bowl (a krater): foot, bowl and lip; a goblet: foot, stem, cup
+      const bowl = (x, y, z, wine) => { lathe([[0, 0], [0.12, 0], [0.12, 0.03], [0.08, 0.05], [0.16, 0.08], [0.27, 0.18], [0.31, 0.27], [0.33, 0.29], [0.3, 0.28], [0.25, 0.18], [0.12, 0.09], [0, 0.08]], LM2.silver, x, y, z, 26); if (wine) { const w2 = new Mesh(new CylinderGeometry(0.285, 0.285, 0.01, 24), LMAT.wine); w2.position.set(x, y + 0.255, z); g.add(w2); } };
+      const goblet = (x, y, z) => lathe([[0, 0], [0.07, 0], [0.07, 0.015], [0.02, 0.04], [0.018, 0.12], [0.03, 0.14], [0.065, 0.2], [0.075, 0.27], [0.068, 0.265], [0.055, 0.2], [0, 0.16]], LM2.silver, x, y, z, 18);
+      // a scroll: the parchment rolled round two wooden staves, their knobs out at both ends
+      const scrollAt = (x, y, z, len, open) => { const cdr = M2.cedar;
+        const staves = open ? [-0.5, 0.5] : [0];
+        for (const o of staves) {
+          const r = new Mesh(new CylinderGeometry(0.09, 0.09, len * 0.8, 16), LMAT.parch); r.rotation.x = Math.PI / 2; r.position.set(x + o, y + 0.09, z); g.add(r);
+          for (const e of [-1, 1]) { const kb = new Mesh(new CylinderGeometry(0.035, 0.03, 0.14, 8), cdr); kb.rotation.x = Math.PI / 2; kb.position.set(x + o, y + 0.09, z + e * (len * 0.4 + 0.07)); g.add(kb); }
+        }
+        if (open) H2.box(g, 0.92, 0.008, len * 0.78, LMAT.parch, x, y + 0.004, z);
+      };
+      // a treasure chest: a box of cedar, a lid, bronze straps and a lock
+      const chestAt = (x, z, w, d, h, yF, s) => { const cdr = M2.cedar;
+        H2.box(g, w, h, d, cdr, x, yF, z); H2.box(g, w + 0.06, 0.14, d + 0.06, cdr, x, yF + h, z);
+        for (const ox of [-0.35, 0.35]) H2.box(g, 0.08, h + 0.16, d + 0.08, LM2.bronze, x + ox * w, yF, z);
+        H2.box(g, w + 0.08, 0.06, d + 0.08, LM2.bronze, x, yF + 0.05, z);
+        H2.box(g, 0.22, 0.24, 0.05, LM2.bronze, x, yF + h - 0.25, z - s * (d / 2 + 0.03));
+      };
       const fillLishka = (key, cx, s, yF) => {
         const zB = s * 64.6, zF = s * 58.6, zM = (zB + zF) / 2, cdr = M2.cedar;
-        const table = (x, z, w, d, h) => { H2.box(g, w, 0.12, d, cdr, x, yF + h - 0.12, z); for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H2.box(g, 0.12, h - 0.12, 0.12, cdr, x + ox * (w / 2 - 0.15), yF, z + oz * (d / 2 - 0.15)); };
-        const bench = (x, z, w, d) => { H2.box(g, w, 0.1, d, cdr, x, yF + 0.9, z); for (const ox of [-1, 1]) H2.box(g, 0.12, 0.9, d, cdr, x + ox * (w / 2 - 0.2), yF, z); };
-        if (key === "nw") {   // the scribe's chamber
-          table(cx, zM, 3, 1.4, 1.5);
-          const sx0 = cx - 0.9, sx1 = cx + 0.9, yS = yF + 1.5;
-          for (const sx of [sx0, sx1]) { const r = new Mesh(new CylinderGeometry(0.11, 0.11, 0.9, 14), LMAT.parch); r.rotation.x = Math.PI / 2; r.position.set(sx, yS + 0.11, zM); g.add(r); }
-          H2.box(g, sx1 - sx0, 0.01, 0.8, LMAT.parch, cx, yS, zM);
+        if (key === "nw") {   // the scribe's chamber: his table with an open scroll and the ink, a bench, shelves of scrolls
+          tableAt(cx, zM, 3, 1.4, 1.5, yF);
+          const yS = yF + 1.5;
+          scrollAt(cx, yS, zM, 1.1, true);
           H2.cyl(g, 0.08, 0.1, 0.18, LMAT.ink, cx + 1.25, yS, zM - s * 0.4, 12);
-          bench(cx, zM + s * 1.3, 2.4, 0.5);
-          H2.box(g, 4.6, 0.12, 0.6, cdr, cx, yF + 2.2, s * 65.2); H2.box(g, 4.6, 0.12, 0.6, cdr, cx, yF + 3.2, s * 65.2);
-          for (let i = 0; i < 14; i++) { const r = new Mesh(new CylinderGeometry(0.12, 0.12, 0.55, 10), LMAT.parch); r.rotation.x = Math.PI / 2; r.position.set(cx - 2.1 + (i % 7) * 0.7, yF + 2.45 + Math.floor(i / 7) * 1.0, s * 65.2); g.add(r); }
-        } else if (key === "ne") {   // Bnei Chanan: bowls full of wine and cups
-          table(cx, zM, 3.4, 1.4, 1.3);
+          { const pen = new Mesh(new CylinderGeometry(0.012, 0.008, 0.5, 6), cdr); pen.rotation.z = 1.2; pen.position.set(cx + 1.0, yS + 0.04, zM - s * 0.3); g.add(pen); }
+          benchAt(cx, zM + s * 1.3, 2.4, 0.5, yF);
+          for (const yy of [2.2, 3.2]) { H2.box(g, 4.6, 0.1, 0.6, cdr, cx, yF + yy, s * 65.2); for (const ox of [-2.25, 2.25]) H2.box(g, 0.08, 0.3, 0.6, cdr, cx + ox, yF + yy - 0.3, s * 65.2); }
+          for (let i = 0; i < 14; i++) scrollAt(cx - 2.1 + (i % 7) * 0.7, yF + 2.3 + Math.floor(i / 7) * 1.0, s * 65.2, 0.55, false);
+        } else if (key === "ne") {   // Bnei Chanan: ״גבעים מלאים יין וכסות״ (ירמיהו לה, ה) - silver bowls full of wine and goblets on a table, benches, wine jars
+          tableAt(cx, zM, 3.4, 1.4, 1.3, yF);
           const yT = yF + 1.3;
-          for (let i = 0; i < 4; i++) { const x = cx - 1.2 + i * 0.8; H2.cyl(g, 0.3, 0.2, 0.22, LMAT.silver, x, yT, zM - s * 0.25, 18); H2.cyl(g, 0.27, 0.27, 0.02, LMAT.wine, x, yT + 0.17, zM - s * 0.25, 18); }
-          for (let i = 0; i < 6; i++) H2.cyl(g, 0.09, 0.07, 0.18, LMAT.silver, cx - 1.25 + i * 0.5, yT, zM + s * 0.35, 12);
-          for (const z of [zM - s * 1.3, zM + s * 1.3]) bench(cx, z, 3.2, 0.5);
-          for (let i = 0; i < 3; i++) { H2.cyl(g, 0.3, 0.38, 1.1, LMAT.clay, cx + 3.6, yF, zB - s * (0.6 + i * 0.9), 14); H2.cyl(g, 0.14, 0.3, 0.3, LMAT.clay, cx + 3.6, yF + 1.1, zB - s * (0.6 + i * 0.9), 14); }
-        } else if (key === "se") {   // the keeper of the threshold: treasuries, keys, a bed for the night
-          for (const ox of [-2.6, -0.2]) { H2.box(g, 2, 1.1, 1.2, cdr, cx + ox, yF, zB - s * 0.75); H2.box(g, 2.06, 0.14, 1.26, M2.bronze || LMAT.iron, cx + ox, yF + 1.1, zB - s * 0.75); H2.box(g, 0.25, 0.25, 0.06, LMAT.iron, cx + ox, yF + 0.75, zB - s * 1.38); }
+          for (let i = 0; i < 4; i++) bowl(cx - 1.2 + i * 0.8, yT, zM - s * 0.25, true);
+          for (let i = 0; i < 6; i++) goblet(cx - 1.25 + i * 0.5, yT, zM + s * 0.35);
+          for (const z of [zM - s * 1.3, zM + s * 1.3]) benchAt(cx, z, 3.2, 0.5, yF);
+          for (let i = 0; i < 3; i++) jar(cx + 3.6, yF, zB - s * (0.6 + i * 0.9), 0.95);
+        } else if (key === "se") {   // the keeper of the threshold: treasury chests, the board of keys, a bed for the night
+          chestAt(cx - 2.6, zB - s * 0.75, 2, 1.2, 1.0, yF, s); chestAt(cx - 0.2, zB - s * 0.75, 2, 1.2, 1.0, yF, s);
           H2.box(g, 2.2, 1.2, 0.1, cdr, cx + 2.7, yF + 2.2, s * 65.44);
-          for (let i = 0; i < 4; i++) { const kx = cx + 1.95 + i * 0.5; H2.box(g, 0.05, 0.55, 0.05, LMAT.iron, kx, yF + 2.45, s * 65.34); H2.box(g, 0.22, 0.05, 0.05, LMAT.iron, kx + 0.08, yF + 2.45, s * 65.34); const ring = new Mesh(new TorusGeometry(0.1, 0.025, 6, 14), LMAT.iron); ring.position.set(kx, yF + 3.08, s * 65.34); g.add(ring); }
-          H2.box(g, 1.2, 0.35, 2.6, cdr, cx + 3.9, yF, zM + s * 0.3); H2.box(g, 1.1, 0.18, 2.5, LMAT.wool, cx + 3.9, yF + 0.35, zM + s * 0.3);
-          bench(cx - 1.4, zM + s * 1.6, 2.4, 0.5);
-        } else {   // terumah and ma'aser: jars, sacks and a heap
-          for (let i = 0; i < 9; i++) { const x = cx - 4.3 + i * 1.05, z = zB - s * 0.55; H2.cyl(g, 0.34, 0.4, 1.2, LMAT.clay, x, yF, z, 14); H2.cyl(g, 0.16, 0.34, 0.28, LMAT.clay, x, yF + 1.2, z, 14); }
-          for (let i = 0; i < 5; i++) { const sk = new Mesh(new SphereGeometry(0.5, 12, 8), LMAT.sack); sk.scale.set(1, 1.3, 0.8); sk.position.set(cx - 3.8 + i * 0.9, yF + 0.6, zM + s * 0.4); g.add(sk); }
-          const heap = new Mesh(new ConeGeometry(1.4, 1.2, 20), LMAT.grain); heap.position.set(cx + 3.2, yF + 0.6, zM + s * 0.6); g.add(heap);
+          for (let i = 0; i < 4; i++) { const kx = cx + 1.95 + i * 0.5; H2.box(g, 0.05, 0.55, 0.05, LMAT.iron, kx, yF + 2.45, s * 65.34); H2.box(g, 0.22, 0.05, 0.05, LMAT.iron, kx + 0.08, yF + 2.45, s * 65.34); const ring = new Mesh(new TorusGeometry(0.08, 0.018, 6, 14), LMAT.iron); ring.position.set(kx, yF + 3.05, s * 65.34); g.add(ring); }
+          H2.box(g, 1.2, 0.35, 2.6, cdr, cx + 3.9, yF, zM + s * 0.3);
+          { const mat2 = new Mesh(new BoxGeometry(1.08, 0.2, 2.48, 4, 1, 8), LMAT.wool); const P = mat2.geometry.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) > 0) P.setY(i, P.getY(i) + 0.04 * Math.cos(P.getX(i) * 2.6) * Math.cos(P.getZ(i) * 1.2)); mat2.geometry.computeVertexNormals(); mat2.position.set(cx + 3.9, yF + 0.45, zM + s * 0.3); g.add(mat2); }
+          benchAt(cx - 1.4, zM + s * 1.6, 2.4, 0.5, yF);
+        } else {   // terumah and ma'aser: jars of oil and wine, full sacks, a heap of grain
+          for (let i = 0; i < 9; i++) jar(cx - 4.3 + i * 1.05, yF, zB - s * 0.6, 0.9 + 0.08 * Math.sin(i * 2.3));
+          for (let i = 0; i < 5; i++) sack(cx - 3.8 + i * 0.95, yF, zM + s * 0.4, 0.95 + 0.06 * Math.cos(i * 1.7), i * 0.7);
+          heap(cx + 3.0, yF, zM + s * 0.5, 1.5, 1.0);
         }
       };
       for (const s of [-1, 1]) { // -1 north, +1 south

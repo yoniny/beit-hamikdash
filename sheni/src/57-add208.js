@@ -309,20 +309,28 @@
         const coinG = new CylinderGeometry(0.075, 0.075, 0.014, 12);
         const silverC = new MeshStandardMaterial({ color: 0xcfd0d4, metalness: 0.8, roughness: 0.32 });
         const copperC = new MeshStandardMaterial({ color: 0xa8673a, metalness: 0.75, roughness: 0.38 });
-        const wicker = new MeshStandardMaterial({ color: 0x9c7a46, roughness: 0.95, side: DoubleSide });
+        const wickT = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"); c.fillStyle = "#8a6a3a"; c.fillRect(0, 0, 128, 128);
+          for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) { const o = ((x + y) / 8) % 2; c.fillStyle = o ? "#c7a56b" : "#a8844c"; c.fillRect(x + 1, y + 1, 6, 6); c.fillStyle = "rgba(60,40,15,0.5)"; c.fillRect(x, y + (o ? 3 : 4), 8, 1); }   // (קליעה: שתי וערב)
+          const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(6, 2); return t; })();
+        const wicker = new MeshStandardMaterial({ map: wickT, roughness: 0.95, side: DoubleSide });
         const mm = new Matrix4(), q = new Quaternion(), e = new Euler(), vp = new Vector3(), vs = new Vector3(1, 1, 1);
         let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-        const BK = [[CX - 2.4, zW - 0.9, 0.55, 0.7], [CX - 0.9, zW - 0.85, 0.5, 0.62], [CX + 0.6, zW - 0.9, 0.55, 0.7], [CX + 2.1, zW - 0.85, 0.45, 0.55]];   // (x, z, רדיוס הפה, גובה)
+        // (יוני: ״הסלים נתקעו בקיר - תעשה אותם על דלפק כזה״): הכותל הדרומי - פנימו ב־zW-1; דלפק עץ לאורכו, רחוק ממנו מעט, והסלסלאות עליו
+        const KZ = zW - 1.95, KH = 1.35, KL = 6.2, KD = 1.15, yK = yC + KH;
+        H2.box(chG, KL, 0.14, KD, M2.cedar, CX, yK - 0.14, KZ);   // the counter's top
+        for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H2.box(chG, 0.16, KH - 0.14, 0.16, M2.cedar, CX + ox * (KL / 2 - 0.2), yC, KZ + oz * (KD / 2 - 0.15));
+        for (const oz of [-1, 1]) H2.box(chG, KL - 0.4, 0.1, 0.08, M2.cedar, CX, yC + 0.35, KZ + oz * (KD / 2 - 0.15));   // (שלבים בין הרגליים)
+        const BK = [[CX - 2.25, KZ, 0.45, 0.55], [CX - 0.8, KZ, 0.42, 0.5], [CX + 0.7, KZ, 0.45, 0.55], [CX + 2.15, KZ, 0.38, 0.45]];   // (x, z, רדיוס הפה, גובה)
         const sets = [[], []];
         const coin = (x, y, z, tilt) => { vp.set(x, y, z); e.set((rnd() - 0.5) * tilt, rnd() * 6.28, (rnd() - 0.5) * tilt); q.setFromEuler(e); mm.compose(vp, q, vs); sets[rnd() < 0.6 ? 0 : 1].push(mm.clone()); };
         for (const [bx, bz, r, h] of BK) {
           const bodyG = new CylinderGeometry(r, r * 0.78, h, 20, 4, true);
-          const body = new Mesh(bodyG, wicker); body.position.set(bx, yC + h / 2, bz); body.castShadow = body.receiveShadow = true; chG.add(body);
-          const base = new Mesh(new CylinderGeometry(r * 0.78, r * 0.78, 0.03, 20), wicker); base.position.set(bx, yC + 0.015, bz); chG.add(base);
-          const rim = new Mesh(new TorusGeometry(r, 0.035, 6, 24), wicker); rim.rotation.x = Math.PI / 2; rim.position.set(bx, yC + h, bz); chG.add(rim);
-          for (let i = 0; i < 110; i++) { const rr = (r - 0.07) * Math.sqrt(rnd()), a = rnd() * 6.28; coin(bx + Math.cos(a) * rr, yC + h - 0.08 + 0.12 * (1 - rr / r) * rnd(), bz + Math.sin(a) * rr, 0.8); }
+          const body = new Mesh(bodyG, wicker); body.position.set(bx, yK + h / 2, bz); body.castShadow = body.receiveShadow = true; chG.add(body);
+          const base = new Mesh(new CylinderGeometry(r * 0.78, r * 0.78, 0.03, 20), wicker); base.position.set(bx, yK + 0.015, bz); chG.add(base);
+          const rim = new Mesh(new TorusGeometry(r, 0.035, 6, 24), wicker); rim.rotation.x = Math.PI / 2; rim.position.set(bx, yK + h, bz); chG.add(rim);
+          for (let i = 0; i < 110; i++) { const rr = (r - 0.07) * Math.sqrt(rnd()), a = rnd() * 6.28; coin(bx + Math.cos(a) * rr, yK + h - 0.08 + 0.12 * (1 - rr / r) * rnd(), bz + Math.sin(a) * rr, 0.8); }
         }
-        for (let i = 0; i < 26; i++) { const b = BK[i % 4], a = rnd() * 6.28, rr = b[2] + 0.1 + rnd() * 0.5; coin(b[0] + Math.cos(a) * rr, yC + 0.008, b[1] - Math.abs(Math.sin(a)) * rr, 0.05); }   // (מעט שנפלו - על הרצפה)
+        for (let i = 0; i < 18; i++) { const b = BK[i % 4], a = rnd() * 6.28, rr = b[2] + 0.06 + rnd() * 0.2; coin(b[0] + Math.cos(a) * rr * 1.4, yK + 0.008, b[1] - KD * 0.3 - rnd() * 0.15, 0.05); }   // (מעט מטבעות על הדלפק, לפני הסלסלאות)
         sets.forEach((L, k) => { const I = new InstancedMesh(coinG, k ? copperC : silverC, L.length); L.forEach((m, j) => I.setMatrixAt(j, m)); I.castShadow = I.receiveShadow = true; I.userData.noPick = true; chG.add(I); });
       }
     }
