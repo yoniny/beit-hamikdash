@@ -782,7 +782,10 @@
           { t: "לשכות החצר החיצונה", action: () => {
               openPill20("mnt-lishka-roofs-nw");
               const fl = ctx.ui && ctx.ui.fly; if (typeof fl !== "function") return;
-              const P = [[[110, 34, -50], [104.5, 3.5, -61.5]], [[216, 34, -50], [221.5, 3.5, -61.5]], [[216, 34, 50], [221.5, 3.5, 61.5]], [[110, 34, 50], [104.5, 3.5, 61.5]]];
+              // LISHKA_CLOSE_603 (בדיקת 6.0.2, 5: ״המבט שצולם נראה כמעט ריק״; יוני, 15.12.2026, על לשכות בית הלוי: ״מבט נפרד לכל לשכה שיכלול
+              // מקרוב (!) הכל״): כל לשכה - מתוכה, מן הפינה שליד הפתח, מעט מתחת לגג, אל החפצים שבה (השולחן, הכלים, המדפים)
+              const LKC = (cx, s) => [[cx + 4.4, 9.4, s * 58.2], [cx - 1.0, 3.8, s * 63.2]];
+              const P = [LKC(104.5, -1), LKC(221.5, -1), LKC(221.5, 1), LKC(104.5, 1)];
               const tok = (ctx.__chSeq = (ctx.__chSeq || 0) + 1); let want = null;
               const stopOn = () => { ctx.__chSeq++; window.removeEventListener("pointerdown", stopOn, true); };
               setTimeout(() => window.addEventListener("pointerdown", stopOn, true), 400);
@@ -798,7 +801,7 @@
               step(0);
             },
             // TOUR_FIX_137: the four chambers are small at the court's corners - the slide goes on to each
-            tourThen: [{ cam: [118, 20, -38], tg: [104.5, 5.5, -61.5] }, { cam: [208, 20, -38], tg: [221.5, 5.5, -61.5] }, { cam: [208, 20, 38], tg: [221.5, 5.5, 61.5] }, { cam: [118, 20, 38], tg: [104.5, 5.5, 61.5] }],
+            tourThen: [[104.5, -1], [221.5, -1], [221.5, 1], [104.5, 1]].map(([cx, s]) => ({ cam: [cx + 4.4, 9.4, s * 58.2], tg: [cx - 1.0, 3.8, s * 63.2] })),   // LISHKA_CLOSE_603
             // SCAN2_FIX (scan 2, item 5): higher and farther - the four chambers between the card and the panel (were in the screen's corners)
             tg: () => [OCI_FB.lishkot[0] - 15.4, ncY + 1, 2.1],
             cam: () => [OCI_FB.lishkot[0] + 2, ncY + 236, 70],

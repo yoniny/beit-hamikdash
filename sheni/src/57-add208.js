@@ -253,8 +253,9 @@
       H2.wall(g, { axis: "x", length: lx, height: HH, thickness: T, mat: M2.stoneLight, occlude: false, cx, cz: z1 - T / 2, y, openings: op("s") });
       H2.wall(g, { axis: "z", length: lz - 2 * T, height: HH, thickness: T, mat: M2.stoneLight, occlude: false, cx: x0 + T / 2, cz, y, openings: op("w") });
       H2.wall(g, { axis: "z", length: lz - 2 * T, height: HH, thickness: T, mat: M2.stoneLight, occlude: false, cx: x1 - T / 2, cz, y, openings: op("e") });
-      H2.box(g, lx + 0.4, 0.6, lz + 0.4, M2.stoneSmooth, cx, y + HH, cz);   // the roof
+      const roof = H2.box(g, lx + 0.4, 0.6, lz + 0.4, M2.stoneSmooth, cx, y + HH, cz);   // the roof
       lbl(name, cx, y + HH + 2.4, cz, 1.4, g.name);
+      return roof;
     };
     {
       // BEIT_EVEN_UPPER_208 (the user, 13.11.2026 00:57: "אפשרות ג לשכת בית האבן"): the court's north-east corner holds the building
@@ -298,8 +299,32 @@
       const yC = groundAt(CX, 63, 60, LV.KOH);
       const wallHit = castFrom([CX, yC + 2.5, 52], [0, 0, 1], null);
       const zW = wallHit && wallHit.z > 58 && wallHit.z < 72 ? wallHit.z - 0.02 : 66.8;
-      chamber(chG, CX - 4, CX + 4, zW - 7.5, zW, yC, "n", "לשכת חשאים (שקלים ה, ו) — מקומה: בחירת מודל");
+      const chRoof = chamber(chG, CX - 4, CX + 4, zW - 7.5, zW, yC, "n", "לשכת חשאים (שקלים ה, ו) — מקומה: בחירת מודל");
+      if (chRoof && Array.isArray(ctx2.lishkotCut)) ctx2.lishkotCut.push(chRoof);   // CHASHAIM_COINS_603: הגג נפתח עם ״פתח את הלשכות״ - רואים את הסלסלאות
       SH.chashaim = { at: [CX, yC, zW - 3.75], group: chG };
+      // CHASHAIM_COINS_603 (יוני, 15.12.2026: ״מה עם מילוי ללשכת חשאים״; בבדיקת 6.0.2: ״סלסלאות מטבעות״): ״יראי חטא נותנים לתוכה בחשאי,
+      // ועניים בני טובים מתפרנסים מתוכה בחשאי״ (שקלים ה, ו) - מטבעות שהונחו בה. המשנה אינה אומרת במה הונחו: בחירת מודל - סלסלאות קלועות,
+      // ובהן מטבעות כסף ונחושת עד למעלה, לאורך הכותל שמול הפתח, ומעט מטבעות שנפלו סביבן. גודל המטבע כסלע, כאצבעיים
+      {
+        const coinG = new CylinderGeometry(0.075, 0.075, 0.014, 12);
+        const silverC = new MeshStandardMaterial({ color: 0xcfd0d4, metalness: 0.8, roughness: 0.32 });
+        const copperC = new MeshStandardMaterial({ color: 0xa8673a, metalness: 0.75, roughness: 0.38 });
+        const wicker = new MeshStandardMaterial({ color: 0x9c7a46, roughness: 0.95, side: DoubleSide });
+        const mm = new Matrix4(), q = new Quaternion(), e = new Euler(), vp = new Vector3(), vs = new Vector3(1, 1, 1);
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const BK = [[CX - 2.4, zW - 0.9, 0.55, 0.7], [CX - 0.9, zW - 0.85, 0.5, 0.62], [CX + 0.6, zW - 0.9, 0.55, 0.7], [CX + 2.1, zW - 0.85, 0.45, 0.55]];   // (x, z, רדיוס הפה, גובה)
+        const sets = [[], []];
+        const coin = (x, y, z, tilt) => { vp.set(x, y, z); e.set((rnd() - 0.5) * tilt, rnd() * 6.28, (rnd() - 0.5) * tilt); q.setFromEuler(e); mm.compose(vp, q, vs); sets[rnd() < 0.6 ? 0 : 1].push(mm.clone()); };
+        for (const [bx, bz, r, h] of BK) {
+          const bodyG = new CylinderGeometry(r, r * 0.78, h, 20, 4, true);
+          const body = new Mesh(bodyG, wicker); body.position.set(bx, yC + h / 2, bz); body.castShadow = body.receiveShadow = true; chG.add(body);
+          const base = new Mesh(new CylinderGeometry(r * 0.78, r * 0.78, 0.03, 20), wicker); base.position.set(bx, yC + 0.015, bz); chG.add(base);
+          const rim = new Mesh(new TorusGeometry(r, 0.035, 6, 24), wicker); rim.rotation.x = Math.PI / 2; rim.position.set(bx, yC + h, bz); chG.add(rim);
+          for (let i = 0; i < 110; i++) { const rr = (r - 0.07) * Math.sqrt(rnd()), a = rnd() * 6.28; coin(bx + Math.cos(a) * rr, yC + h - 0.08 + 0.12 * (1 - rr / r) * rnd(), bz + Math.sin(a) * rr, 0.8); }
+        }
+        for (let i = 0; i < 26; i++) { const b = BK[i % 4], a = rnd() * 6.28, rr = b[2] + 0.1 + rnd() * 0.5; coin(b[0] + Math.cos(a) * rr, yC + 0.008, b[1] - Math.abs(Math.sin(a)) * rr, 0.05); }   // (מעט שנפלו - על הרצפה)
+        sets.forEach((L, k) => { const I = new InstancedMesh(coinG, k ? copperC : silverC, L.length); L.forEach((m, j) => I.setMatrixAt(j, m)); I.castShadow = I.receiveShadow = true; I.userData.noPick = true; chG.add(I); });
+      }
     }
 
     // ---------- 8. THE ULAM'S COURSES IN THE RAMBAM'S READING (his commentary, Middot 3:6; Beit HaBechirah 4:9; the Meiri) ----------
@@ -3567,14 +3592,22 @@
         [31.5, "״בא לו אצל המצרע, מקום שהוא נותן את הדם, שם הוא נותן את השמן״"],
         [36.5, "״והנותר מן השמן אשר על כף הכהן יתן על ראש המטהר״"]]);
       const END = 40;
-      const KEYS = [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]],
-        [8.5, [104, 17.6, -0.5], [93.8, 14.8, 1.6]], [21, [103.5, 17.5, -0.4], [93.8, 14.8, 1.6]], [24, [98.6, 16.6, 0.2], [94.2, 15.2, 1.9]], [END, [98.4, 16.6, 0.2], [94.2, 15.2, 1.9]]];   // (מול פתח השער, באמצעו - העמודים שבצדיו הסתירו)
+      // CLOSE_LOOK_603 (יוני, 15.12.2026: ״תוסיף מבט קרוב״): ברגע הנתינה על כל מקום - תנוך האוזן, בהן היד, בהן הרגל, והראש - העין מתקרבת
+      // מימינו של המצורע, כאמה ממנו (פניו למערב, ימינו לצד z הקטן), ואחר כך חוזרת. נקודות המבט לפי המקומות שנמדדו על הדמות (SPOTS)
+      const CL_EAR = [[95.68, 16.45, 1.55], [95.68, 16.35, 2.4]], CL_HAND = [[95.57, 14.9, 1.36], [95.42, 14.85, 2.11]], CL_FOOT = [[95.23, 14.02, 1.85], [94.98, 13.57, 2.45]], CL_HEAD = [[95.95, 17.28, 2.25], [95.6, 16.58, 2.6]];   // (המצורע נוטה קדימה; והדמות מוזזת מעט יותר מן הנקודות - נמדד במקומה המוצג)
+      const WIDE = [[104, 17.6, -0.5], [93.8, 14.8, 1.6]], MID = [[98.6, 16.6, 0.2], [94.2, 15.2, 1.9]], POUR = [[95.6, 16.3, -0.5], [93.95, 15.6, 1.0]];   // (POUR: היציקה מן הלוג לכף חברו, מקרוב)
+      const K = (t, v) => [t, v[0], v[1]];
+      const KEYS_FOR = (yeh) => [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]], K(8.5, WIDE), K(9.6, WIDE),
+        ...(yeh ? [K(10.3, CL_EAR), K(10.9, CL_EAR), K(11.5, CL_HAND), K(12.1, CL_HAND), K(12.7, CL_FOOT), K(13.6, CL_FOOT), K(15, WIDE)]
+          : [K(10.6, CL_EAR), K(13.3, CL_EAR), K(14.5, CL_HAND), K(17.3, CL_HAND), K(18.5, CL_FOOT), K(21, CL_FOOT)]),
+        K(22.2, POUR), K(25.6, POUR), K(26.6, MID), K(31.2, MID), K(31.9, CL_EAR), K(33.1, CL_EAR), K(33.6, CL_HAND), K(34.7, CL_HAND), K(35.2, CL_FOOT), K(36.3, CL_FOOT), K(37.0, CL_HEAD), K(38.6, CL_HEAD), K(END, MID)];
+      const KEYS = KEYS_FOR(false);
       let G = null, mzA = null, mzB = null, k1 = null, k2 = null, dot = null, jug = null, stream = null, drops = [];
       const SPOTS = [
         { p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן (ראה שאלה פתוחה)
         { p: [-0.491, 1.371, 0.0], n: [-0.54, 0.17, 0.83], r: 0.010, drip: true },  // בוהן יד ימנית: הפרק האחרון של האגודל, מבחוץ
         { p: [-0.149, 0.033, 0.231], n: [0, 1, 0], r: 0.011, drip: false },     // בוהן רגל ימנית: על האצבע הגדולה, מלמעלה
-        { p: [0.0, 3.128, 0.065], n: [0, 0.91, 0.42], r: 0.042, drip: false }        // הראש: השמן הנותר בכף, על ראש המיטהר
+        { p: [0.0, 3.083, 0.124], n: [0, 0.67, 0.74], r: 0.04, drip: false }        // הראש: השמן הנותר בכף, על ראש המיטהר
       ];
       const build = () => {
         if (MZ.built) return; MZ.built = true;
@@ -3585,8 +3618,14 @@
         k1 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK1" });
         k2 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK2" });
         dot = new Mesh(new SphereGeometry(0.14, 12, 9), new MeshStandardMaterial({ color: 0x8a0f0f, roughness: 0.4, emissive: 0x3a0505 })); G.add(dot);
-        jug = new Mesh(new CylinderGeometry(0.07, 0.11, 0.3, 12), new MeshStandardMaterial({ color: 0xb08d57, roughness: 0.5, metalness: 0.3 })); k2.add(jug);   // the log - LOG_IN_HAND_603: ביד ימין של הכהן השני
-        stream = new Mesh(new CylinderGeometry(0.015, 0.015, 1, 6), new MeshStandardMaterial({ color: 0xd8b84a, transparent: true, opacity: 0.85 })); G.add(stream);
+        {   // LOG_VESSEL_603 (יוני: ״והכלי שם עדין לא ברור״): לוג השמן - פך קטן של חרס: בסיס, כרס, כתף, צוואר צר ושפה, וידית; גובהו כשליש אמה
+          const prof = [[0, 0], [0.055, 0], [0.075, 0.03], [0.095, 0.1], [0.09, 0.16], [0.06, 0.21], [0.033, 0.24], [0.03, 0.3], [0.045, 0.325], [0.04, 0.335]].map(([r, y]) => new Vector2(r, y));
+          const clayL = new MeshStandardMaterial({ color: 0xb06a3c, roughness: 0.75 });
+          jug = new Group(); const body = new Mesh(new LatheGeometry(prof, 20), clayL); body.position.y = -0.12; jug.add(body);
+          const hd = new Mesh(new TorusGeometry(0.055, 0.013, 6, 12, Math.PI), clayL); hd.rotation.y = Math.PI / 2; hd.position.set(0, 0.07, -0.085); hd.rotation.z = -Math.PI / 2; jug.add(hd);
+          k2.add(jug);
+        }   // the log - LOG_IN_HAND_603: ביד ימין של הכהן השני
+        stream = new Mesh(new CylinderGeometry(0.022, 0.016, 1, 8), new MeshStandardMaterial({ color: 0xe0bf4c, transparent: true, opacity: 0.9 })); G.add(stream);
         // REAL_BLOOD_OIL_603 (יוני: ״הדם והשמן אמיתיים?״): הדם - כהה ומבריק, טיפה על אצבע הכהן, וכתם שנשאר על תנוך האוזן, בהן היד ובהן הרגל;
         // השמן - זהוב ושקוף, עומד בכף הכהן, טיפות ההזאה, וכתם מבריק על מקום הדם ועל הראש
         const bloodM = new MeshStandardMaterial({ color: 0x5e0707, roughness: 0.18, metalness: 0.15, emissive: 0x1a0202 });
@@ -3650,7 +3689,7 @@
         stream.visible = pour && atGate;
         if (stream.visible) {   // from the log's mouth to the palm, in the demonstration's own frame
           G.updateMatrixWorld(true);
-          const a0 = G.worldToLocal(jug.localToWorld(new Vector3(0, 0.15, 0))), a1 = G.worldToLocal(k1.localToWorld(new Vector3(0.15, 2.04, 0.4)));
+          const a0 = G.worldToLocal(jug.localToWorld(new Vector3(0, 0.21, 0))), a1 = G.worldToLocal(k1.localToWorld(new Vector3(0.15, 2.04, 0.4)));
           const dv = a1.clone().sub(a0), L = Math.max(0.02, dv.length());
           stream.position.copy(a0).addScaledVector(dv, 0.5); stream.scale.set(1, L, 1); stream.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dv.normalize());
         }
@@ -3670,7 +3709,7 @@
         build(); G.visible = true; MZ.run = true; place(0);
 
         if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000); } catch (_) {} }
-        Wk.run(KEYS, CAPS(SH.metzoraMode === "yehuda"), back, [], { soft: true });
+        Wk.run(KEYS_FOR(SH.metzoraMode === "yehuda"), CAPS(SH.metzoraMode === "yehuda"), back, [], { soft: true });
         return true;
       };
       (SH.demoStops || (SH.demoStops = [])).push({ id: "metzoraDemo", running: () => MZ.run, stop });

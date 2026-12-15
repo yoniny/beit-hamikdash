@@ -1046,6 +1046,8 @@
       g.position.set(r[0], r[1], r[2]); g.rotation.y = r[3]; g.rotation.z = moved > 1e-4 ? Math.sin(ent_pw.walked * 2.6) * 0.035 : 0; g.visible = true;
       return;
     }
+    // MES_JUMP_603: בזמן שהעין עוד טסה אל תחילת ההליכה (שעון ההליכה לפני אפס) הוא אינו מוצג - עד כאן נראה יורד מן השמיים עם העין
+    { const Wk = ctx.shared && ctx.shared.walk; let t0 = 0; try { t0 = Wk && Wk.on && typeof Wk.now === "function" ? Wk.now() : 0; } catch (_) {} if (t0 < 0) { g.visible = false; ent_pw.last = null; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.seenAt = -1e9; return; } }
     let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz);
     if (!(L > 1e-6)) return;
     dx /= L; dz /= L;
@@ -1075,10 +1077,25 @@
       // PILGRIM_FLOAT_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 8: על הכבש העולה להר הבית הוא הלך בגובה קבוע, עד 28 אמות מעל הכבש):
       // הרצפה נחפשת עד 40 אמות מתחת לעין (12 עד כאן - כשהעין גבוהה מעל הכבש לא נמצאה, והוא נשאר בגובה ״העין פחות 4.6״); ואם אין רצפה
       // כלל - אינו מוצג, ולא מרחף
-      for (const f of [-0.5, 0, 0.5]) { const y = cam_floorY({ x: x + dx * f, y: p.y + 0.5, z: z + dz * f }, ent_solids("floor")); if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; } }
+      // MES_JUMP_603 (יוני, 15.12.2026, 32: ״כשהכהן עולה קומה הוא פתאום קופץ ואיכשהו מגיע לקומה העליונה״): הרצפה נחפשה מגובה העין בלבד,
+      // וכשהעין עלתה עד מתחת לתקרה, הקרן שלפניו פגעה בראש הקומה שמעליו והוא ״קפץ״ אליה. מעכשיו - כשהוא כבר הולך (נראה בחצי השנייה
+      // האחרונה) - כשהרצפה שנמצאה מעל רגליו ביותר משתי אמות וחצי, היא נחפשת שוב מאמה וחצי מעל רגליו: מדרגה או כבש הוא עולה, קומה שמעל ראשו - לא
+      const live = Number.isFinite(ent_pw.fy) && now - (ent_pw.seenAt || -1e9) < 500;
+      for (const f of [-0.5, 0, 0.5]) {
+        const pt = { x: x + dx * f, y: p.y + 0.5, z: z + dz * f };
+        let y = cam_floorY(pt, ent_solids("floor"));
+        if (live && Number.isFinite(y) && y > ent_pw.fy + 2.5) { const y2 = cam_floorY({ x: pt.x, y: ent_pw.fy + 1.5, z: pt.z }, ent_solids("floor")); if (Number.isFinite(y2) && y2 > ent_pw.fy - 1.5) y = y2; }
+        if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; }
+      }
+      // MES_JUMP_603: בהליכות הכהן (המסיבה) - רצפה שנמצאה יותר משבע אמות וחצי מתחת לעין אינה רצפתו: הקומה שהעין הולכת בה חתוכה או
+      // פתוחה, והקרן ירדה עד הקומה שלמטה (בשיטת הלולים ירד עד רצפת ההיכל, וכעבור שתי שניות ״קפץ״ חזרה). אז אינו מוצג, ולא נופל
+      if (n && ent_pw.kind === "kohen" && sum / n < p.y - 7.5) n = 0;
       ent_pw.noFloor = !n;
       if (n) ent_pw.fyT = sum / n;
       else { ent_pw.fyT = NaN; ent_pw.fy = NaN; }   // (הערות יוני, א 49: ״תחילת הצגתו כאילו יורד מן השמיים״ - הוא התחיל בגובה ״העין פחות 4.6״ וירד משם אל הרצפה; עכשיו מופיע ישר עליה)
+      // MES_JUMP_603: מעל פתח (ראש מדרגות, חור בגג) הקרן יורדת לקומה שמתחת, והוא ״צנח״ וחזר. ירידה פתאומית של יותר מארבע חמישיות אמה - נשאר
+      // בגובהו עד שנייה וחצי; נמשכה יותר - יורד (ירידה אמיתית: ממדרגה גבוהה, מן הכבש)
+      if (n && live) { const ref = Number.isFinite(ent_pw.fyRef) ? ent_pw.fyRef : ent_pw.fy; if (ent_pw.fyT < ref - 0.8) { if (!ent_pw.dropAt) ent_pw.dropAt = now; if (now - ent_pw.dropAt < 1500) ent_pw.fyT = ref; else ent_pw.fyRef = NaN; } else { ent_pw.dropAt = 0; if (ent_pw.fyT >= ent_pw.fy - 0.3) ent_pw.fyRef = ent_pw.fyT; } } else { ent_pw.dropAt = 0; ent_pw.fyRef = NaN; }   // (הגובה שלפני הירידה - כך גם ירידה הדרגתית אל תוך פתח נבלמת)
     }
     if (ent_pw.noFloor || !Number.isFinite(ent_pw.fyT)) { g.visible = false; ent_pw.last = null; return; }
     { const dt = Math.min(0.1, Math.max(0, (now - (ent_pw.tf || now)) / 1000)); ent_pw.tf = now;
@@ -1088,10 +1105,10 @@
     g.position.set(x, ent_pw.fy, z);
     g.rotation.y = Math.atan2(dx, dz);
     g.rotation.z = moved > 1e-4 ? Math.sin(ent_pw.walked * 2.6) * 0.035 : 0;
-    g.visible = true;
+    g.visible = true; ent_pw.seenAt = now;   // MES_JUMP_603
   }
   function ent_pwSet(on, o) {
-    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.last = null;
+    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
     if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
     if (on) ent_pw.kind = o && o.kind === "kohen" ? "kohen" : "pilgrim";   // WALKER_KOHEN_501
     ent_pw.at = on && o && typeof o.at === "function" ? o.at : null;

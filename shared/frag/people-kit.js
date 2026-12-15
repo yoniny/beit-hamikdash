@@ -254,7 +254,7 @@
       shade(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, ws, hs, Math.PI * 0.8, Math.PI * 1.4, Math.PI * 0.4, Math.PI * 0.43), 0, 0.004, -0.008), 0.68)]);
     // KIPPAH_SMALL_603 (יוני, 15.12.2026: ״אין סיכוי בלי כיפה - מקס׳ תקטין אותה״): כיפה קטנה, נוטה לאחור, למצורע המגולח - כדי שהשמן
     // שנותנים על ראשו ייראה לפניה, על הקודקוד
-    const kippahSmall = (ws, hs) => shade(at(rot(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, ws || 10, hs || 3, 0, TAU, 0, 0.6), -0.62), 0, 0.002, -0.006), 0.45);
+    const kippahSmall = (ws, hs) => shade(at(rot(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, ws || 10, hs || 3, 0, TAU, 0, 0.55), -0.14), 0, 0.002, -0.004), 0.45);   // (כיפה רגילה - אותה נטייה ואותו מקום - רק קטנה: כשנטתה לאחור עמדה באוויר)
     const kippahBack = (ws, hs) => shade(at(rot(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, ws || 10, hs || 3, 0, TAU, 0, 0.9), -0.55), 0, 0.002, -0.006), 0.45);   // TEFILLIN_A2: the Levite's
     // ---------- the body: the robe's breadth and depth at each height of a standing man (the priest's table); a sitting man is
     // the table from OFF up, with the lap before it
