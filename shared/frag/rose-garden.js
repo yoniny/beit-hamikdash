@@ -119,7 +119,9 @@
     // מרחוק (שבעים אמה ויותר ממרכז הגן) הפרחים והניצנים מתומנים, העלים משולש אחד, והגבעולים נסתרים; מקרוב - השיחים המלאים
     const far = new Group(); far.visible = false; G.add(far);
     const cp = (src, geo) => { const m = new InstancedMesh(geo, src.material, src.count); m.instanceMatrix.copy(src.instanceMatrix); if (src.instanceColor) { m.setColorAt(0, C.setRGB(1, 1, 1)); m.instanceColor.copy(src.instanceColor); m.instanceColor.needsUpdate = true; } m.instanceMatrix.needsUpdate = true; m.userData.noPick = true; far.add(m); return m; };
-    cp(ri, new OctahedronGeometry(0.75, 0).translate(0, 0.35, 0)); cp(bi, new OctahedronGeometry(0.45, 0).translate(0, 0.5, 0));
+    // ROSES_FAR_COLOR_603: החומר של הפרחים צבוע לפי צבע הקודקודים. למתומן אין צבע כזה, ובלעדיו הפרחים הרחוקים יוצאים שחורים. לכן - לבן לכל קודקוד.
+    const white = (g) => { const col = new Float32Array(g.attributes.position.count * 3).fill(1); g.setAttribute("color", new Float32BufferAttribute(col, 3)); return g; };
+    cp(ri, white(new OctahedronGeometry(0.75, 0).translate(0, 0.35, 0))); cp(bi, white(new OctahedronGeometry(0.45, 0).translate(0, 0.5, 0)));
     { const t = new BufferGeometry(); t.setAttribute("position", new Float32BufferAttribute([-0.25, 0, 0.1, 0.25, 0, 0.1, 0, 0, 1], 3)); t.computeVertexNormals(); cp(li, t); }
     const near = [si, li, ri, bi];
     { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, wp = new Vector3();
