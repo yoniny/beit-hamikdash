@@ -1159,9 +1159,12 @@
             PP.crowd(G, [[0, 0, 0]], { y: 0, s: kid ? 0.8 : boy ? 1.05 : 1.4, pose: "stand", kind: kid || boy ? "student" : "worker", robe: COL[(i * 5) % COL.length], tone: () => i % 4, exact: true, name: "shiloachProcession1" });
             let fl = null;
             if (!kid) {
-              const T0 = new Group(); T0.position.set(boy ? -0.27 : -0.36, boy ? 0.98 : 1.3, 0.3); T0.rotation.x = 0.15; G.add(T0);
-              T0.add(new Mesh(stickG, torchM));
-              fl = new Mesh(flameG, flameM); fl.position.y = 1.1; T0.add(fl);
+              // TORCH_IN_HAND_603 (יוני, 15.12.2026: ״המלווים ההולכים עם הלפידים אינם מחזיקים אותם אלא הלפידים באוויר״): הלפיד בתוך כף היד הימנית
+              // של הדמות (תנוחת "stand": כף ימין לפני החזה, ביחידות הדמות כ־[-0.085, 1.45, 0.33], כפול קנה הדמות). T0 הוא נקודת האחיזה:
+              // המקל יורד ממנה 0.35 ועולה 0.75, נוטה מעט קדימה והחוצה לימין, כדי שהאש לא תהיה מול הפנים
+              const sc = boy ? 1.05 : 1.4, T0 = new Group(); T0.position.set(-0.085 * sc, 1.45 * sc, 0.33 * sc); T0.rotation.set(0.15, 0, 0.28); G.add(T0);
+              { const st = new Mesh(stickG, torchM); st.position.y = -0.35; T0.add(st); }
+              fl = new Mesh(flameG, flameM); fl.position.y = 1.1 - 0.35; T0.add(fl);   // TORCH_IN_HAND_603: ראש המקל
               const gl = new Sprite(glowM); gl.scale.set(1.7, 1.7, 1); gl.position.y = 0.2; gl.userData.noPick = true; fl.add(gl);
               if (LIT.includes(i)) { const lt = new PointLight(0xffa040, 22, 20, 1.6); lt.position.y = 0.25; fl.add(lt); }   // six lights in all (each light costs every material)
             }
