@@ -2887,6 +2887,7 @@
       const parH = PAR_BEND0;
       const par = H.box(vg, 0.12, parH, pent ? 6.9 : INT_DEVIR_CLEAR, parochetMats, XW + 0.06, F, 0);   // x -43.5..-43.38, to the bend
       parts.curtain.push(par);
+      par.userData.walkDoor = true;   // DEVIR_WALK_603 (יוני, 15.12.2026, 36 א: ״במצב הליכה א״א להיכנס לקודש הקודשים״ - ההולך נכנס לשם ככל מקום): הפרוכת אינה קיר להולך, כפרוכות הפתחים (WALK_DOOR_480)
       {
         const run = 0.56, rise = INT_DEVIR_DOOR_H + 0.03 - PAR_BEND0, fl = Math.hypot(run, rise);
         const fg = new BoxGeometry(0.12, fl, 5.98);
@@ -2899,6 +2900,7 @@
         flap.castShadow = flap.receiveShadow = true;
         vg.add(flap);
         parts.curtain.push(flap);
+        flap.userData.walkDoor = true;   // DEVIR_WALK_603
       }
       // 1.0.1-K (K.5): its weave from world positions (the heichal face u = -z, the devir face u = z, v = y - 12): the same for both readings,
       // symmetric about the doorway's middle, and continued by the swellings of the staffs (below)

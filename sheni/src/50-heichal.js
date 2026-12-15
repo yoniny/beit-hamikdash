@@ -4620,6 +4620,7 @@
       const G = new Group();
       G.position.set(x, PAR_Y, 0);
       g.add(G);
+      G.userData.walkDoor = true;   // DEVIR_WALK_603 (יוני, 15.12.2026, 36 א: ההולך נכנס לקודש הקודשים ככל מקום): הפרוכת אינה קיר להולך, כפרוכות הפתחים (WALK_DOOR_480)
       const zw = open * PAR_W / 2, zi = zw - open * PAR_FOLD;   // the wall's edge; the fold's foot
       const cloth = (parent, pts) => {
         const m = new Mesh(parSlab(pts), M2.parochet);
