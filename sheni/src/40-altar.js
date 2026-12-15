@@ -498,7 +498,27 @@
     // 1.9.4 (the user, 11.11.2026: "הכבש של תוספות בבית ראשון נראה לי יותר מציאותי מאשר בבית שני"): the air of the Tosafot's reading was
     // built and not seen, so the cleft (z 10.5..11, over the sovev) was painted dark inside. 1.9.5 (the user: "ללא הדגשה"): the paint
     // is gone - the cleft is real (the ramp's head ends half an amah before the altar, down to the sovev) and is seen as it is.
-    ctx2.shared.rampGap = { mode: "hair", set(m) { this.mode = Object.prototype.hasOwnProperty.call(RAMP_HEADS, m) ? m : "hair"; for (const k in rampMain) rampMain[k].visible = k === this.mode; return this.mode; } };
+    // GAP_ARROWS_603 (יוני, 15.12.2026: ״אני רוצה בלי חתך - תנסה למצוא אפשרות - אולי עם חצים שמסמנים את הרוח״): במבט ״הרווח שבין
+    // הכבש למזבח״ אין עוד חתך. חצים בהירים ממזרח לכבש מצביעים אל הרווח בשלושת גבהיו - בין ראש הכבש לכותל המזבח (מעל הסובב), בין
+    // הכבש לסובב, ובין הכבש ליסוד - לכל שיטה במקומה (הרווח של השיטה הנבחרת). מקום החצים וגודלם - בחירת מודל
+    const gapArr = {};
+    {
+      const mA = new MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: 0.96, depthTest: false, depthWrite: false });
+      const arrow = (par, a, b) => {
+        const d = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), A = new Group();
+        const sh = new Mesh(new CylinderGeometry(0.14, 0.14, L * 0.62, 8), mA), hd = new Mesh(new CylinderGeometry(0, 0.42, L * 0.38, 10), mA);
+        sh.position.y = L * 0.31; hd.position.y = L * 0.81; sh.renderOrder = hd.renderOrder = 45; A.add(sh, hd);
+        A.position.set(a[0], a[1], a[2]); A.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize()); par.add(A);
+      };
+      for (const k in RAMP_HEADS) {
+        const zU = RAMP_HEADS[k], zM = Math.max(11.76, zU), zL = Math.max(12.6, zM), ga = new Group();
+        ga.visible = false; ga.userData.noPickTree = true; rampG.add(ga); gapArr[k] = ga;
+        // מעל הסובב (כותל המזבח בz 10.5), בין הסובב ליסוד (שפת הסובב כ־11.66), ומתחת ליסוד (שפת היסוד כ־12.5)
+        for (const [zz, yy] of [[(10.5 + zU) / 2, Math.min(RAMP_H(zU) - 0.6, 8.2)], [(11.66 + zM) / 2, 3.7], [(12.5 + zL) / 2, 0.6]]) arrow(ga, [68.5, F + yy + 1.6, zz], [64.0, F + yy, zz]);
+      }
+    }
+    ctx2.shared.rampGap = { mode: "hair", set(m) { this.mode = Object.prototype.hasOwnProperty.call(RAMP_HEADS, m) ? m : "hair"; for (const k in rampMain) rampMain[k].visible = k === this.mode; if (this.__arrOn) for (const k in gapArr) gapArr[k].visible = k === this.mode; return this.mode; },
+      arrows(on) { this.__arrOn = on !== false; for (const k in gapArr) gapArr[k].visible = this.__arrOn && k === this.mode; if (this.__arrT) clearTimeout(this.__arrT); if (this.__arrOn) this.__arrT = setTimeout(() => this.arrows(false), 30000); return this.__arrOn; } };
     // SMALL_RAMPS3_211 (the user, 15.11.2026 09:03-09:08, of the booklet's picture: "מתחיל מהשליש כרשי, פונה אלכסונית ומשם מתחבר
     // לסובב (מאז שמשתפע אין יותר חיבור לכבש הגדול - יש שם רוח מלא)"; "אותו רעיון שעשית עם הכבש מן היסוד"; "הכבש צריך להיות ממש המשך
     // לסובב"): THE RAMP TO THE SOVEV leaves the big ramp's side at its lower THIRD - Rashi (Zevachim 62b; 2191 line 3022): "ויוצא ומתחיל
