@@ -2253,6 +2253,7 @@
       c = m.clone();
       if (c.color) c.color.multiplyScalar(0.8);
       c.side = DoubleSide;
+      c.vertexColors = false;   // CAP_COLOR_603: למכסה אין צבע קודקודים. חומר שצבוע לפי קודקודים (קורות היציע, בגדי הדמויות) נתן מכסה שחור.
       // CAP_TIER_502; CAP_ANY_502: ובתוך הדרגה - קפיצה קטנה לכל חומר (0-3), כדי ששני גופים חופפים מחומרים שונים לא יילחמו זה בזה
       c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -1 - 4 * tier - mm.k;
       c.userData = Object.assign({}, c.userData, { __secCap: true });
