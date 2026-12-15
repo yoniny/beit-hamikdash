@@ -427,7 +427,27 @@
         const K = kohen(60 + i, "pesachOwner", ROBES[i]);
         const L = hungLamb("pesachHung" + i);
         const carry = new Mesh(lambG.lie, LK.mat); carry.castShadow = true; carry.userData.noPick = true; carry.visible = false; G.add(carry);
-        const back = new Mesh(lambG.lie, LK.mat); back.castShadow = true; back.userData.noPick = true; back.visible = false; G.add(back);
+        // BACK_FLAYED_603 (יוני, 15.12.2026, מן הסרטון: ״פסחה על גבה. צריך להראות בהמה שחוטה, שערה אפשט. איך זה נראה ככה? עם צמר, לא שחוטה״):
+        // ״כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו״ (פסחים סה:; רש״י: ״כשהיו הולכין לבתיהם היה נותן פסחו בעורו ומפשילו לאחוריו״) -
+        // הפסח שחוט ומופשט (צבע הבשר), ועורו, הצמר לחוץ, כרוך תחתיו ומשני צדדיו כשק פתוח, שהבשר נראה מלמעלה. עד כאן - טלה שלם בצמרו.
+        const back = new Group(); back.userData.noPick = true; back.visible = false; G.add(back);
+        { const meat = new Mesh(lambG.lie, meatM); meat.castShadow = true; meat.userData.noPick = true; back.add(meat);
+          if (!lambG.lie.boundingBox) lambG.lie.computeBoundingBox(); const bb = lambG.lie.boundingBox, cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
+          const Lx = bb.max.x - bb.min.x, Lz = bb.max.z - bb.min.z, longX = Lx >= Lz, len = Math.max(Lx, Lz) * 0.78, r = (bb.max.y - bb.min.y) * 0.56;
+          // החומר של הטלה מקבל את צבעו מצבעי הקודקודים - לגליל העור צבע הצמר הממוצע של הטלה (בלי זה יצא שחור)
+          const hideM = D.__hideM || (D.__hideM = (() => { const m = LK.mat.clone(); m.side = DoubleSide; return m; })());
+          // שק: שלושה רבעים של גליל, פתוח למעלה, תחת הבשר ומשני צדדיו עד כמעט גבו
+          const th = Math.PI * 1.45, t0 = (longX ? Math.PI * 1.5 : 0) - th / 2;
+          const hg = new CylinderGeometry(r, r, len, 20, 1, true, t0, th);
+          { const ca = lambG.lie.attributes.color, w = [0, 0, 0]; let n = 0;
+            if (ca) for (let i = 0; i < ca.count; i += 7) { w[0] += ca.getX(i); w[1] += ca.getY(i); w[2] += ca.getZ(i); n++; }
+            const c = n ? w.map((v) => v / n) : [0.93, 0.9, 0.82], arr = new Float32Array(hg.attributes.position.count * 3);
+            for (let i = 0; i < arr.length; i += 3) { arr[i] = c[0]; arr[i + 1] = c[1]; arr[i + 2] = c[2]; }
+            hg.setAttribute("color", new BufferAttribute(arr, 3)); }
+          const hide = new Mesh(hg, hideM);
+          if (longX) hide.rotation.z = Math.PI / 2; else hide.rotation.x = Math.PI / 2;
+          hide.position.set(cx, cy + r * 0.05, cz); hide.castShadow = true; hide.userData.noPick = true; back.add(hide); }
+
         return { K, L, carry, back };
       });
       // the two of a stick: two men side by side, the stick on a shoulder of each, the lamb hung from it by its hocks and flayed
@@ -513,6 +533,28 @@
       })();
       D.flood = new Mesh(new PlaneGeometry(65.5, 134).rotateX(-Math.PI / 2), bloodLiquid);
       D.flood.position.set(43.75, F + 0.02, 0); D.flood.renderOrder = 2; D.flood.userData.noPick = true; D.flood.visible = false; G.add(D.flood);
+      // FLOOD_RAMP_603 (יוני, 15.12.2026: הכבש ״מתארך״ בסוף ההדגמה - בחר ״ב״): הדם (ומי ההדחה שעליו) עמד על תחתית הכבש וכיסה אותה, וכשנעלם -
+      // התגלתה, ונראה כאילו הכבש מתארך. עכשיו בשני המשטחים חור בתחומו של הכבש (ושל הכבשים הקטנים שלצדו), לפי מקומו בשעת ההדגמה - הדם סביבו ולא עליו
+      D.cutRamp = () => {
+        const rm = ctx2.root.getObjectByName ? ctx2.root.getObjectByName("rampMain_hair") : null, rg = rm && rm.parent;
+        if (!rg) return;
+        rg.updateMatrixWorld(true);
+        const bb = new Box3(), tb = new Box3();
+        rg.traverse((o) => { if (!o.isMesh || !o.geometry) return; for (let q = o; q && q !== rg.parent; q = q.parent) if (q.visible === false) return; if (o.material && o.material.colorWrite === false) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (tb.min.y > F + BLOOD_D + 0.2) return; bb.union(tb); });
+        if (bb.isEmpty()) return;
+        const key = [bb.min.x, bb.max.x, bb.min.z, bb.max.z].map((v) => v.toFixed(2)).join();
+        if (D.__rampKey === key) return; D.__rampKey = key;
+        const holed = (w, h, cx, cz) => {
+          const sh = new Shape(); sh.moveTo(-w / 2, -h / 2); sh.lineTo(w / 2, -h / 2); sh.lineTo(w / 2, h / 2); sh.lineTo(-w / 2, h / 2); sh.closePath();
+          const x0 = Math.max(-w / 2 + 0.1, bb.min.x - cx), x1 = Math.min(w / 2 - 0.1, bb.max.x - cx), y0 = Math.max(-h / 2 + 0.1, -(bb.max.z - cz)), y1 = Math.min(h / 2 - 0.1, -(bb.min.z - cz));
+          if (x1 > x0 && y1 > y0) { const hp = new Path(); hp.moveTo(x0, y0); hp.lineTo(x0, y1); hp.lineTo(x1, y1); hp.lineTo(x1, y0); hp.closePath(); sh.holes.push(hp); }
+          const g = new ShapeGeometry(sh, 1); const pa = g.attributes.position, uv = g.attributes.uv;
+          for (let i = 0; i < pa.count; i++) uv.setXY(i, (pa.getX(i) + w / 2) / w, (pa.getY(i) + h / 2) / h);   // as the plane's
+          return g.rotateX(-Math.PI / 2);
+        };
+        const og = D.flood.geometry; D.flood.geometry = holed(65.5, 134, 43.75, 0); og.dispose();
+        const ow = D.water.geometry; D.water.geometry = holed(64, 112, 44, 0); ow.dispose();
+      };
       // BLOOD_POOL_501: עיגולי אדווה סביב רגליו של כל מי שעומד או הולך בדם - טבעות שמתרחבות ונמוגות (מי שעומד: אחת לזמן; מי שהולך: בכל צעד)
       { const rg = new RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), rm = new MeshBasicMaterial({ color: 0xb04a4a, transparent: true, opacity: 0.5, depthWrite: false });
         D.rings = []; for (let k = 0; k < 96; k++) { const m = new Mesh(rg, rm.clone()); m.visible = false; m.renderOrder = 3; m.userData.noPick = true; G.add(m); D.rings.push(m); } }
@@ -1201,6 +1243,7 @@
         DZP = CROWD() ? Math.min(2.1, Math.max(1.15, (Z_END - (-40.75 + sz + 1.0)) / (NP - 1))) : 2.1; }   // YOSE_24_603
       Z_HEAD = rowZ(NP - 1);
       relay(); relayT();
+      try { if (D.cutRamp) D.cutRamp(); } catch (_) {}   // FLOOD_RAMP_603
       if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;   // the fleece cut away as he flays
       // PESACH_HANG_488: the pillars as the Bartenura (their hooks where the owners hang the lambs); and where they stand (R. Yose's place)
       const SL = SH.slaughterLayout, sg = ctx2.root.getObjectByName ? ctx2.root.getObjectByName("slaughter-place") : null;
