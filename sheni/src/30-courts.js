@@ -2976,9 +2976,10 @@
             if (RUNN.timers.length) return;
             const MBo = ctx2.shared.modelButtons || [], r = MBo.find((b) => b && b.id === "crt-lishkot-roofs"), v = MBo.find((b) => b && b.id === "moked-rovdin");
             const open = !!((r && typeof r.get === "function" && r.get()) || (v && typeof v.get === "function" && v.get()));
-            if (open !== lastOpen) { lastOpen = open; for (const q of NMG) q.visible = open; if (ctx2.requestRender) ctx2.requestRender(); }
+            // NUMS_AFTER_ROUND_603: אחרי סבב השמות (שמסתיר את השלטים בסופו) - נקבע מחדש. עד כאן, כשהגגות נשארו פתוחים, השלטים לא חזרו.
+            if (open !== lastOpen || RUNN.resync) { RUNN.resync = false; lastOpen = open; for (const q of NMG) q.visible = open; if (ctx2.requestRender) ctx2.requestRender(); }
           }); }
-        const stopRound = (hide) => { RUNN.id++; for (const t of RUNN.timers) clearTimeout(t); RUNN.timers.length = 0; if (hide) for (const q of NMG) q.visible = false; };
+        const stopRound = (hide) => { RUNN.id++; for (const t of RUNN.timers) clearTimeout(t); RUNN.timers.length = 0; if (hide) for (const q of NMG) q.visible = false; RUNN.resync = true; };
         ctx2.shared.mokedTamid.stopRound = () => stopRound(true);
         // MOKED_ROUND_STOP_211 (the function review, F1-05): the round was outside "every switch first stops the demonstrations" - a place
         // or "מבט כללי" chosen in its first 15 seconds was taken back to Beit HaMoked four or five times. It is registered now.
