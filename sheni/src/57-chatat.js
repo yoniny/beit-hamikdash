@@ -175,7 +175,7 @@
         const own = [0x6e5c46, 0x5a6470, 0x7a6a50].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 }));
         const hairM = new MeshStandardMaterial({ color: 0x2a2018, roughness: 0.9 });
         const gBody = new CapsuleGeometry(0.36, 1.9, 4, 10).rotateZ(HPI), gHead = new SphereGeometry(0.2, 12, 10), gHair = new SphereGeometry(0.212, 12, 6, 0, Math.PI * 2, 0, HPI);
-        const gFold = W2(new BoxGeometry(0.5, 0.2, 0.58)), gRoll = new CylinderGeometry(0.07, 0.07, 0.42, 10).rotateX(HPI), gCap = W2(new CylinderGeometry(0.12, 0.14, 0.26, 14));
+        const gFold = W2(new BoxGeometry(0.5, 0.2, 0.58)), gRoll = W2(new CylinderGeometry(0.07, 0.07, 0.42, 10).rotateX(HPI)) /* ROLL_COLOR_603: חומר האבנט צבוע לפי קודקודים. בלי צבע קודקודים הגליל יוצא שחור. */, gCap = W2(new CylinderGeometry(0.12, 0.14, 0.26, 14));
         const put = (par, geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
         [[-82.2, -70.6, 0], [-78.6, -70.6, 1], [-75.0, -70.6, 2]].forEach(([x, z, i]) => {
           const sg = new Group(); sg.position.set(x, FLR, z); NS.add(sg);
