@@ -1136,7 +1136,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const TOUR_MIN_FLY = 3800;
       const flyRes = (res, dur) => {
         const before = snapOpen();
-        fly(res.cam.pos, res.cam.target, Math.max(+dur || 0, TOUR_MIN_FLY) * Math.max(0.8, Math.min(1.6, speed || 1)));   // (TOUR_FLY_SLOW_603: והקצב שבחר המשתמש - איטי יותר, התעופה ארוכה יותר)
+        // TOUR_FLY_CAP_603: לא יותר משלושה רבעים מזמן המבט (שש שניות). בקצב האיטי התעופה נמשכה 6.75 שניות - יותר מזמן המבט עצמו - והעין לא נחה כלל לפני המבט הבא.
+        fly(res.cam.pos, res.cam.target, Math.min(tour_VIEW_MS * 0.75, Math.max(+dur || 0, TOUR_MIN_FLY) * Math.max(0.8, Math.min(1.6, speed || 1))));   // (TOUR_FLY_SLOW_603: והקצב שבחר המשתמש - איטי יותר, התעופה ארוכה יותר)
         keepClosed(before);
       };
       // 1.0.1-L (L.81): a version of the throne for this slide (through its row of the opinions table when it is there, so the panel shows it);
