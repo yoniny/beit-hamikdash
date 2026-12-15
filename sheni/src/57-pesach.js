@@ -430,12 +430,23 @@
         // BACK_FLAYED_603 (יוני, 15.12.2026, מן הסרטון: ״פסחה על גבה. צריך להראות בהמה שחוטה, שערה אפשט. איך זה נראה ככה? עם צמר, לא שחוטה״):
         // ״כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו״ (פסחים סה:; רש״י: ״כשהיו הולכין לבתיהם היה נותן פסחו בעורו ומפשילו לאחוריו״) -
         // הפסח שחוט ומופשט (צבע הבשר), ועורו, הצמר לחוץ, כרוך תחתיו ומשני צדדיו כשק פתוח, שהבשר נראה מלמעלה. עד כאן - טלה שלם בצמרו.
+        // (15.12.2026, יוני: ״זה לא בצבע עור של בהמה; לא על הגב שלו ולא נראה בכלל קשור למציאות״) - הפסח תלוי לאורך הגב, הראש למטה,
+        // והקבוצה מסתובבת סביב מרכז הטלה (backIn מזיז את הטלה כך שמרכזו בראשית); צבע הבשר - פגר מופשט: ורוד חיוור, וקרום לבן של שומן עליו
         const back = new Group(); back.userData.noPick = true; back.visible = false; G.add(back);
-        { const meat = new Mesh(lambG.lie, meatM); meat.castShadow = true; meat.userData.noPick = true; back.add(meat);
+        const backIn = new Group(); back.add(backIn);
+        { const carcM = D.__carcM || (D.__carcM = (() => {
+            const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d");
+            c.fillStyle = "#cf9a8a"; c.fillRect(0, 0, 128, 128); let q = 57; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+            for (let k = 0; k < 60; k++) { c.fillStyle = "#f1e5d6"; c.globalAlpha = 0.45 + rn() * 0.45; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 4 + rn() * 14, 2 + rn() * 6, rn() * 3, 0, Math.PI * 2); c.fill(); }
+            for (let k = 0; k < 40; k++) { c.strokeStyle = "#b9675a"; c.globalAlpha = 0.25 + rn() * 0.3; c.lineWidth = 0.6 + rn() * 1.2; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); c.lineTo(132, y0 + (rn() - 0.5) * 30); c.stroke(); }
+            c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(2, 2);
+            return std(0xffffff, { roughness: 0.55, map: t, bumpMap: t, bumpScale: 0.4 }); })());
+          const meat = new Mesh(lambG.lie, carcM); meat.castShadow = true; meat.userData.noPick = true; backIn.add(meat);
           if (!lambG.lie.boundingBox) lambG.lie.computeBoundingBox(); const bb = lambG.lie.boundingBox, cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
+          backIn.position.set(-cx, -cy, -cz);
           // (15.12.2026, יוני על הגליל: ״מה בדיוק קורה פה?״ - דף לבן דק נראה מן הצד כלהב) העור נבנה מגוף הטלה עצמו: המשולשים של החצי התחתון
           // של הגוף, מוגדלים מעט סביב מרכזו - עור בצורת הטלה, הצמר לחוץ, תחתיו ומשני צדדיו; הגב והראש פתוחים, והבשר נראה מלמעלה
-          const hy = bb.min.y + (bb.max.y - bb.min.y) * 0.55, src = lambG.lie.index ? lambG.lie.toNonIndexed() : lambG.lie.clone();
+          const hy = bb.min.y + (bb.max.y - bb.min.y) * 0.4, src = lambG.lie.index ? lambG.lie.toNonIndexed() : lambG.lie.clone();
           const pa = src.attributes.position, keep = [];
           for (let i = 0; i < pa.count; i += 3) { const yc = (pa.getY(i) + pa.getY(i + 1) + pa.getY(i + 2)) / 3; if (yc < hy) keep.push(i); }
           const hg = new BufferGeometry();
@@ -443,9 +454,9 @@
             keep.forEach((i, j) => { for (let t = 0; t < 3; t++) for (let c = 0; c < n; c++) arr[(j * 3 + t) * n + c] = at.array[(i + t) * n + c]; });
             hg.setAttribute(k, new BufferAttribute(arr, n)); });
           src.dispose();
-          hg.translate(-cx, -cy, -cz); hg.scale(1.1, 1.12, 1.1); hg.translate(cx, cy - (bb.max.y - bb.min.y) * 0.04, cz);
+          hg.translate(-cx, -cy, -cz); hg.scale(1.06, 1.08, 1.05); hg.translate(cx, cy - (bb.max.y - bb.min.y) * 0.04, cz);
           const hideM = D.__hideM || (D.__hideM = (() => { const m = LK.mat.clone(); m.side = DoubleSide; return m; })());
-          const hide = new Mesh(hg, hideM); hide.castShadow = true; hide.userData.noPick = true; back.add(hide); }
+          const hide = new Mesh(hg, hideM); hide.castShadow = true; hide.userData.noPick = true; backIn.add(hide); }
 
         return { K, L, carry, back };
       });
@@ -1106,7 +1117,10 @@
     // the lamb carried in the owner's arms (lying across them, before his chest), and on his back in its skin (across his shoulders)
     const handsCarry = (K) => { for (const sd of [1, -1]) armTo(K.arms[sd], _l.set(sd * 0.24, 1.58, 0.52), Q_UP[sd], "flat", POLE_HOLD[sd]); K.hold = null; };
     const carryOn = (m, K) => { const P = toW(K, _p.set(0, 1.46, 0.56), _p2); m.position.copy(P); m.rotation.set(0, K.st.yaw + Math.PI / 2, 0); m.scale.setScalar(0.92); };
-    const backOn = (m, K) => { const P = toW(K, _p.set(0, 2.08, -0.42), _p2); m.position.copy(P); m.rotation.set(0, K.st.yaw + Math.PI / 2, -0.2); m.scale.setScalar(0.9); };
+    // BACK_HANG_603: ״ומפשילו לאחוריו״ - תלוי מאחורי הכתף לאורך הגב, הראש למטה (במקום שוכב לרוחב הכתפיים, בגובה הראש)
+    // (גוף הטלה ארוך בציר z, ראשו ב־z+, גבו ב־y+; הדמות גבוהה 3.15, גבה ב־z -0.22): מסובבים בחצי סיבוב, ואז ברבע סביב x - הראש למטה,
+    // הגב המופשט כלפי חוץ והעור כלפי האיש; ראש הטלה למטה וזנבו על הכתף
+    const backOn = (m, K) => { const P = toW(K, _p.set(0, 1.9, -0.5), _p2); m.position.copy(P); m.rotation.set(0, 0, 0); m.rotateY(K.st.yaw + Math.PI); m.rotateX(Math.PI / 2 - 0.08); m.scale.setScalar(0.9); };
     // PESACH_SHECHITA_488: the throat of company i's bound lamb (house numbers); "שחט ישראל" (5:6) - the owner, east of its neck, facing
     // west: he binds it, the left hand on its head, the right plucks the wool from the place and throws it aside, then the knife across the
     // throat (lying on its side, the throat's breadth is up and down); he stands up as the blood runs. His place and his hands - model choices
