@@ -229,8 +229,8 @@
         [11.2, [-80, 6.2, -83], [-71.3, 1.3, -76.7]], [12.0, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]], [18.6, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]],
         [19.4, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]], [25.6, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]],
         [27.0, [-84, 22, -100], [-98.5, 2, -78.5]], [29.6, [-88, 12, -93], [-98.6, 1.8, -77.4]], [30.2, [-88, 12, -93], [-98.6, 1.8, -77.4]],
-        [33.4, [-112, 9, -50], [-99, 1.6, -42]], [36.6, [-110, 7, -2], [-99, 1.4, -10]], [37.6, [-104, 4.5, 0], [-98.3, 1.2, -6.4]],
-        [46, [-104, 4.5, 0], [-98.3, 1.2, -6.4]]],
+        [33.4, [-112, 9, -50], [-99, 1.6, -42]], [36.6, [-110, 9, 4], [-99, 2.4, -4]], [37.6, [-104, 4.5, 6.4], [-98.3, 1.2, -0.4]],
+        [46, [-104, 4.5, 6.4], [-98.3, 1.2, -0.4]]],   // INNER_FLIGHT_603: השומר באמצע (z 0)
       // Gevini on the landing: from the north-east, then from before him when he turns to the chel
       // MOKED_NORTH_503: פניו הצפוניים של בית המוקד עשר אמות צפונה יותר (30-courts.js) - והמבטים שלפניו עמו
       gevini: () => [[0, [-2, 21, -105], [-13.5, 14.6, -89.1]], [3.0, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]], [6.2, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]],
@@ -1410,7 +1410,7 @@
         const stones = new Group();
         stones.visible = false;
         grp.add(stones);
-        for (const [x, z, yaw] of [[-41.6, -75.9, Math.PI], [-71.6, -75.8, Math.PI], [-97.7, -6.0, -HP]]) {
+        for (const [x, z, yaw] of [[-41.6, -75.9, Math.PI], [-71.6, -75.8, Math.PI], [-97.7, 0.0, -HP]]) {   // INNER_FLIGHT_603: אחורי בית הכפורת - באמצע, בין שני הגרמים הפנימיים
           const st = new Group();
           st.position.set(x, 0, z);
           st.rotation.y = yaw;
@@ -2333,8 +2333,9 @@
       const y = fnc(SH.floorYH) ? SH.floorYH(x, 20, z) : NaN; return isFinite(y) ? y : 3.1;
     };
     SH.__chelY = CHY;
-    const ON_CHEL = (pts) => pts.map((p) => [p[0], p[1], 1000 + CHY(p[0], p[1])]);
-    const NWP = { gk: [-41.6, -75.9], gn: [-71.6, -75.8], gc: [-97.9, -76.0], gp: [-97.7, -6.0], cloak: [-70.4, -76.2] }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
+    // INNER_FLIGHT_603: נקודה כל חצי אמה - ההולך דורך על כל מדרגה; עד עכשיו רק בנקודות שנכתבו, וביניהן עלה וירד באלכסון, באוויר
+    const ON_CHEL = (pts) => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[i + 1]; out.push([a[0], a[1], 1000 + CHY(a[0], a[1])]); if (!b) break; const n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5); for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; out.push([x, z, 1000 + CHY(x, z)]); } } return out; };
+    const NWP = { gk: [-41.6, -75.9], gn: [-71.6, -75.8], gc: [-97.9, -76.0], gp: [-97.7, 0.0], cloak: [-70.4, -76.2] }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
     const faceTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
     const upAt = (p, yaw) => [p[0] + 0.62 * Math.sin(yaw), p[1] + 0.62 * Math.cos(yaw)];   // NIGHT_SIT_305: where he stands up (SIT.step before the stone)
     const NIGHT_FIGS = ["ihb", "bbv", "gk", "gn", "gc", "gp"];
@@ -2416,13 +2417,13 @@
       a.ramp("cloakFire", 0.5, 0.25, 23, 26);
       // ---- Ben Bavi (Shekalim 5:1 "בן בבי על הפקיע"; the Yachin there: "והיה הוא או אנשיו חוזרים על המשמורת בלילה"): by the west
       a.set("lantA", 2, 26.0);
-      const b0 = [-91.0, -78.2], b1 = [-99.2, -78.4], b2 = [-99.1, -8.2], b3 = [-98.9, -6.9];
+      const b0 = [-91.0, -78.2], b1 = [-99.2, -78.4], b2 = [-99.1, -2.2], b3 = [-98.9, -0.9];   // INNER_FLIGHT_603: אל השומר שבאמצע
       a.hold("bbv", "pakia", "R", 26.0);
       a.at("bbv", b0[0], b0[1], -HP, 26.0, { y: CHY(b0[0], b0[1]) });
       a.tag("bbv", "בן בבי — על הפקיע", 26.0, 46);
       a.walk("bbv", ON_CHEL([b0, b1]), 26.4, 28.6, { yaw: faceTo(b1, NWP.gc) });
       a.face("gc", faceTo(NWP.gc, b1), 27.8);
-      a.walk("bbv", ON_CHEL([b1, [-99.2, -60], [-99.1, -20], b2]), 30.0, 36.6, { yaw: faceTo(b2, NWP.gp) });
+      a.walk("bbv", ON_CHEL([b1, [-99.2, -60], [-99.1, -37.2], [-99.1, -20], [-99.1, -3.0], b2]), 30.0, 36.6, { yaw: faceTo(b2, NWP.gp) });
       a.face("gc", -2.36, 31.0);
       a.walk("bbv", ON_CHEL([b2, b3]), 37.6, 38.1, { yaw: faceTo(b3, NWP.gp) });
       a.pose("bbv", "strike", 38.1, 39.5);
