@@ -433,14 +433,15 @@
     }
     return rows;
   }
-  function kotelDraw(ctx2, s) {
+  function kotelDraw(ctx2, s) { return kotelDrawL(ctx2, s, 0); }
+  function kotelDrawL(ctx2, s, light) {   // light: 0 - the outer walls; 1 - the courts' walls, a lighter and fresher stone
     ctx2.fillStyle = "#b29c78"; ctx2.fillRect(0, 0, s, s);
     const m = s / 95;   // the drafted margin
     for (const R of kotelLayout(s)) for (const [x, w, k] of R.st) {
       for (const dx of [0, s]) {   // (wrap the course across the tile's edge)
         const X = x - dx < -w ? x + s : x;
         const t = hash(R.r * 31.3 + k * 17.9), dark = hash(R.r * 5.5 + k * 41.1);
-        const base = mix([246, 230, 194], [222, 204, 168], dark * 0.75 + (R.r > 7 ? 0.12 : 0));   // (אבן ירושלמית מיושנת; הנדבכים התחתונים כהים מעט)
+        const base = mix(mix([246, 230, 194], [250, 242, 222], light * 0.6), mix([222, 204, 168], [236, 226, 204], light * 0.6), dark * (0.75 - 0.3 * light) + (R.r > 7 ? 0.12 * (1 - light) : 0));   // (אבן ירושלמית מיושנת; הנדבכים התחתונים כהים מעט)
         ctx2.fillStyle = css(mix(base, [130, 110, 80], 0.22)); ctx2.fillRect(X + 1, R.y + 1, w - 2, R.h - 2);   // the margin, sunk and darker
         const g = ctx2.createLinearGradient(X, R.y, X + w * 0.3, R.y + R.h);
         g.addColorStop(0, css(mix(base, [245, 238, 220], 0.18 + 0.1 * t))); g.addColorStop(1, css(mix(base, [110, 100, 85], 0.12)));
@@ -474,9 +475,10 @@
     return texObj;
   }
   var TEX = {
-    stone: worldTex(makeTex(1024, ashlarDraw("#f1e9d3", "#bfb08c", 5, true), { bump: ashlarBump(5, true) }), 15),
+    // KOTEL_STONES_603 (יוני, 15.12.2026, על גיליון 46: ״תחליף את כל אבני החומה בכל הבית - יצא נהדר!״): אבן החומות בכל בית שני - כאבני הכותל
+    stone: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump }), 24),
     kotel: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump }), 24),   // KOTEL_STONES_603
-    stoneLight: worldTex(makeTex(1024, ashlarDraw("#f6f0de", "#cdbf9d", 6, false), { bump: ashlarBump(6, false) }), 12),
+    stoneLight: worldTex(makeTex(1024, (c, n) => kotelDrawL(c, n, 1), { bump: kotelBump }), 24),   // KOTEL_STONES_603: חומות העזרות - אותן אבנים, בהירות יותר
     stoneSmooth: worldTex(makeTex(512, ashlarDraw("#f2ead6", "#c4b692", 8, false), { bump: ashlarBump(8, false) }), 6),
     marble: worldTex(makeTex(1024, marbleDraw), 20),
     gold: worldTex(makeTex(512, goldDraw), 8),
@@ -498,7 +500,7 @@
   //@@include copper
   //@@include water
   var M = {
-    stone: std(TEX.stone, { roughness: 0.72, envMapIntensity: 0.55, bumpScale: 0.7 }),
+    stone: std(TEX.stone, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // (KOTEL_STONES_603: כאבן הכותל)
     kotel: std(TEX.kotel, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // KOTEL_STONES_603
     stoneLight: std(TEX.stoneLight, { roughness: 0.66, envMapIntensity: 0.6, bumpScale: 0.6 }),
     stoneSmooth: std(TEX.stoneSmooth, { roughness: 0.55, envMapIntensity: 0.7, bumpScale: 0.4 }),
