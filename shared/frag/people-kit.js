@@ -252,6 +252,9 @@
     const kerchief = (ws, hs) => mergeGeometries([
       shade(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, ws, hs, 0, TAU, 0, Math.PI * 0.41), 0, 0.004, -0.008), 0.72),
       shade(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, ws, hs, Math.PI * 0.8, Math.PI * 1.4, Math.PI * 0.4, Math.PI * 0.43), 0, 0.004, -0.008), 0.68)]);
+    // KIPPAH_SMALL_603 (יוני, 15.12.2026: ״אין סיכוי בלי כיפה - מקס׳ תקטין אותה״): כיפה קטנה, נוטה לאחור, למצורע המגולח - כדי שהשמן
+    // שנותנים על ראשו ייראה לפניה, על הקודקוד
+    const kippahSmall = (ws, hs) => shade(at(rot(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, ws || 10, hs || 3, 0, TAU, 0, 0.6), -0.62), 0, 0.002, -0.006), 0.45);
     const kippahBack = (ws, hs) => shade(at(rot(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, ws || 10, hs || 3, 0, TAU, 0, 0.9), -0.55), 0, 0.002, -0.006), 0.45);   // TEFILLIN_A2: the Levite's
     // ---------- the body: the robe's breadth and depth at each height of a standing man (the priest's table); a sitting man is
     // the table from OFF up, with the lap before it
@@ -409,7 +412,7 @@
       q.computeBoundingBox();
       return q;
     };
-    const build = (pose, L, kind, robeCol, young, noArms, mum, down, bare) => {   // BARE_HEAD_603: bare - בלי כיפה (המצורע המגולח: השמן ניתן על ראשו)
+    const build = (pose, L, kind, robeCol, young, noArms, mum, down, bare) => {   // BARE_HEAD_603: bare - כיפה קטנה לאחור (המצורע המגולח: השמן ניתן על ראשו; KIPPAH_SMALL_603)
         // ARMS_DOWN_603: down - הידיים לצדי הגוף   // YOUNG_300: young - a short beard (the young priests of the water-drawing); MUSICIANS_305: noArms
       const key = pose + "|" + L.toFixed(3) + "|" + kind + "|" + (robeCol == null ? "" : robeCol) + (young ? "|young" : "") + (noArms ? "|na" : "") + (down ? "|dn" : "") + (bare ? "|bare" : "") + (mum ? "|mum:" + mum.key : "");
       const legOut = mum && pose === "bench" ? mum.legOut || 0 : 0;   // MUMIN_W
@@ -463,7 +466,7 @@
       const capHair = (ws, hs) => { const q = sph(HR[0] * 1.075, HR[1] * 1.075, HR[2] * 1.075, ws, hs, 0, TAU, 0, 1.05), P = q.attributes.position;   // פרוע: כל נקודה מעט פנימה או החוצה (לא קסדה חלקה)
         for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = 1 + 0.035 * Math.sin(x * 61 + z * 37) * Math.cos(y * 43 + x * 19); P.setXYZ(i, x * f, y * f, z * f); }
         q.computeVertexNormals(); return shade(at(q, 0, 0.006, -0.012), 0.9); };
-      if (kind !== "gentile" && !bare) cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
+      if (kind !== "gentile") cloth.push(headT(bare ? kippahSmall(14, 3) : kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
       else if (kind === "gentile") cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): תחת כיפת השער - כיפה כהה מבד הגלימה: מרקם הקווצות חותך את הכיפה (alphaTest) כשהיא קטנה במרחק, והראש נראה קרח
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
@@ -497,7 +500,7 @@
         if (!noArms) ms.push(skinPart(at(sph(0.04, 0.017, 0.1, 4, 3), W[0] - sd * 0.02, W[1] - 0.02, W[2] + 0.1)));   // HAND_A2: as long as the near one
       }
       if (pose === "stand" && kind === "scribe") ms.push(shade(flatUV(at(rot(new BoxGeometry(0.21, 0.016, 0.27), -0.5), 0.01, 1.455, 0.37), 0.92, 0.86), 1));
-      if (kind !== "gentile" && !bare) mc.push(headT(kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
+      if (kind !== "gentile") mc.push(headT(bare ? kippahSmall(10, 2) : kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
       else if (kind === "gentile") mh.push(headT(capHair(10, 3)));   // GENTILE_503
       const avM = kind === "kohen" ? avnet(seated ? -OFF : 0, 16, 9) : null;   // AVNET_305
       {

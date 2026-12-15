@@ -3574,7 +3574,7 @@
         { p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן (ראה שאלה פתוחה)
         { p: [-0.491, 1.371, 0.0], n: [-0.54, 0.17, 0.83], r: 0.010, drip: true },  // בוהן יד ימנית: הפרק האחרון של האגודל, מבחוץ
         { p: [-0.149, 0.033, 0.231], n: [0, 1, 0], r: 0.011, drip: false },     // בוהן רגל ימנית: על האצבע הגדולה, מלמעלה
-        { p: [0.0, 3.15, -0.03], n: [0, 1, 0], r: 0.045, drip: false }          // הראש: השמן הנותר בכף, על ראש המיטהר
+        { p: [0.0, 3.128, 0.065], n: [0, 0.91, 0.42], r: 0.042, drip: false }        // הראש: השמן הנותר בכף, על ראש המיטהר
       ];
       const build = () => {
         if (MZ.built) return; MZ.built = true;
@@ -3585,7 +3585,7 @@
         k1 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK1" });
         k2 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK2" });
         dot = new Mesh(new SphereGeometry(0.14, 12, 9), new MeshStandardMaterial({ color: 0x8a0f0f, roughness: 0.4, emissive: 0x3a0505 })); G.add(dot);
-        jug = new Mesh(new CylinderGeometry(0.07, 0.11, 0.3, 12), new MeshStandardMaterial({ color: 0xb08d57, roughness: 0.5, metalness: 0.3 })); G.add(jug);   // the log
+        jug = new Mesh(new CylinderGeometry(0.07, 0.11, 0.3, 12), new MeshStandardMaterial({ color: 0xb08d57, roughness: 0.5, metalness: 0.3 })); k2.add(jug);   // the log - LOG_IN_HAND_603: ביד ימין של הכהן השני
         stream = new Mesh(new CylinderGeometry(0.015, 0.015, 1, 6), new MeshStandardMaterial({ color: 0xd8b84a, transparent: true, opacity: 0.85 })); G.add(stream);
         // REAL_BLOOD_OIL_603 (יוני: ״הדם והשמן אמיתיים?״): הדם - כהה ומבריק, טיפה על אצבע הכהן, וכתם שנשאר על תנוך האוזן, בהן היד ובהן הרגל;
         // השמן - זהוב ושקוף, עומד בכף הכהן, טיפות ההזאה, וכתם מבריק על מקום הדם ועל הראש
@@ -3610,7 +3610,7 @@
           mzB.add(m); return m;
         };
         MZ.bl = [0, 1, 2].map((i) => mark(bloodM, SPOTS[i], 0.002)); MZ.ol = [0, 1, 2, 3].map((i) => mark(oilM, Object.assign({}, SPOTS[i], { r: SPOTS[i].r * (i === 3 ? 1 : 1.15) }), 0.004));
-        MZ.palm = new Mesh(new CylinderGeometry(0.075, 0.06, 0.02, 14), oilM); MZ.palm.visible = false; G.add(MZ.palm);
+        MZ.palm = new Mesh(new CylinderGeometry(0.075, 0.06, 0.02, 14), oilM); MZ.palm.visible = false; k1.add(MZ.palm);   // LOG_IN_HAND_603: בכף שמאל של הכהן
         dot.material = bloodM; dot.scale.setScalar(0.1); mzB.add(dot);   // (טיפת הדם על אצבע הכהן - קטנה)
         for (let i = 0; i < 7; i++) { const d = new Mesh(new SphereGeometry(0.035, 8, 6), oilM); d.visible = false; G.add(d); drops.push(d); }
         stream.material = oilM;
@@ -3624,7 +3624,11 @@
         if (mzA.visible) { const u = Math.max(0, Math.min(1, (t - 1.2) / 3)), dip = Math.sin(u * Math.PI); mzA.position.set(113.5, 4.35 - 1.9 * dip, -47.5); mzA.rotation.y = Math.PI / 2; }
         const atGate = t >= 6.2; mzB.visible = k1.visible = k2.visible = atGate;
         mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2;
-        k1.position.set(KX, FY, KZ); k2.position.set(KX - 0.7, FY, KZ - 1.8); k2.rotation.y = Math.PI / 2 + 0.6;
+        // LOG_IN_HAND_603 (יוני, 15.12.2026, על הלוג שנראה עומד באוויר: ״מה זה? העצם הזה?״): נגעים יד, י: ״נטל מלוג השמן ויצק לתוך כפו של
+        // חברו״ - בשעת היציקה הכהן השני עומד מול חברו, הלוג בידו הימנית, והשמן נשפך לתוך כף שמאל של חברו
+        const pourAt = t >= 21 && t < 26;
+        k1.position.set(KX, FY, KZ);
+        if (pourAt) { k2.position.set(KX - 0.3, FY, KZ - 1.05); k2.rotation.y = 0.28; } else { k2.position.set(KX - 0.7, FY, KZ - 1.8); k2.rotation.y = Math.PI / 2 + 0.6; }
         // the leaning in (the head, the hand, the foot) and where the priest's finger puts the blood (then the oil)
         const spot = (k) => SPOTS[k].p;   // EXACT_SPOTS_603
         let lean = 0, k = -1;
@@ -3632,20 +3636,30 @@
         else if (t >= 10 && t < 22) { lean = 0.12; k = Math.floor((t - 10) / 1.2) % 3; }
         if (t >= 31.5 && t < 36.5) { lean = 0.1; k = Math.floor((t - 31.5) / 1.6) % 3; } else if (t >= 36.5) { lean = 0.16; k = 3; }   // (נטייה קלה - גוף שלם שנטה יותר נראה כקורה)
         mzB.rotation.x = -lean;   // (his face is west, -x: the lean is toward it)
-        k1.rotation.y = t >= 26 && t < 31.5 ? -Math.PI / 2 : Math.PI / 2;   // toward the Holy of Holies (west) while sprinkling
+        k1.rotation.y = t >= 26 && t < 31.5 ? -Math.PI / 2 : t >= 21.5 && t < 26 ? Math.PI + 0.28 : Math.PI / 2;   // (בשעת היציקה - מול חברו)   // toward the Holy of Holies (west) while sprinkling
         // the priest's finger at the place (the blood until 22, then the oil); the marks stay where they were given
         dot.visible = false;   // EXACT_SPOTS_603: טיפה על אצבע הכהן שאינה ביד נראתה כתלויה באוויר - הכתם עצמו מופיע ברגע הנתינה
         const tb = yeh ? [10.6, 11.8, 13] : [11, 15, 19], to = [32.2, 33.8, 35.4, 37.2];
         for (let i = 0; i < 3; i++) MZ.bl[i].visible = atGate && t >= tb[i];   // (מקומם קבוע - נקבע בבנייה)
         for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= to[i];
-        MZ.palm.visible = atGate && t >= 23 && t < 37.5; MZ.palm.position.set(KX + 0.32, FY + 1.22, KZ + 0.25);   // the oil in his palm
-        // the oil: the log tilted over his fellow's palm, the stream
+        MZ.palm.visible = atGate && t >= 23 && t < 37.5; MZ.palm.position.set(0.15, 2.03, 0.4);   // the oil in his left palm (in his own frame: the figure's hand, scale 1.45)
+        // the log in the second priest's right hand (his frame: the hand at about [-0.13, 2.14, 0.39]); tilted, its mouth over his fellow's palm
         jug.visible = atGate && t >= 21 && t < 31.5;
         const pour = t >= 22 && t < 25.5;
-        jug.position.set(KX - 0.4, FY + 1.55, KZ - 1.1); jug.rotation.set(pour ? 1.9 : 0.3, 0, 0);
-        stream.visible = pour; stream.position.set(KX - 0.3, FY + 1.3, KZ - 0.7); stream.scale.set(1, 0.45, 1);
+        jug.position.set(-0.13, 2.2, 0.47); jug.rotation.set(pour ? 1.9 : 0.2, 0, 0);
+        stream.visible = pour && atGate;
+        if (stream.visible) {   // from the log's mouth to the palm, in the demonstration's own frame
+          G.updateMatrixWorld(true);
+          const a0 = G.worldToLocal(jug.localToWorld(new Vector3(0, 0.15, 0))), a1 = G.worldToLocal(k1.localToWorld(new Vector3(0.15, 2.04, 0.4)));
+          const dv = a1.clone().sub(a0), L = Math.max(0.02, dv.length());
+          stream.position.copy(a0).addScaledVector(dv, 0.5); stream.scale.set(1, L, 1); stream.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dv.normalize());
+        }
         // seven sprinklings toward the Holy of Holies, each its own drop
-        for (let i = 0; i < 7; i++) { const t1 = 26.3 + i * 0.7, u = (t - t1) / 0.6, d = drops[i]; d.visible = u >= 0 && u <= 1; if (d.visible) d.position.set(KX - 0.6 - u * 1.6, FY + 1.5 + Math.sin(u * Math.PI) * 0.5 - u * 1.2, KZ); }
+        // (LOG_IN_HAND_603: each drop leaves his right finger - in his own frame - and flies west, toward the Holy of Holies)
+        let f0 = null;
+        for (let i = 0; i < 7; i++) { const t1 = 26.3 + i * 0.7, u = (t - t1) / 0.6, d = drops[i]; d.visible = atGate && u >= 0 && u <= 1; if (!d.visible) continue;
+          if (!f0) { G.updateMatrixWorld(true); f0 = G.worldToLocal(k1.localToWorld(new Vector3(-0.13, 2.12, 0.5))); }
+          d.position.set(f0.x - u * 1.6, f0.y + Math.sin(u * Math.PI) * 0.35 - u * 0.9, f0.z); }
       };
       ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) place(t); });
       const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; };
