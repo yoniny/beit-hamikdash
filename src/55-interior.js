@@ -3684,7 +3684,7 @@
       // ״לאחזה בטבעתה ולהגביהה מבין הרצפה״. הכפתור מגביה את הטבלא בטבעתה ומטה אותה הצידה, ומתחתיה נראה העפר; אחרי 30 שניות היא חוזרת.
       // הגובה, הנטייה ועומק העפר — בחירת מודל
       const slab = g.getObjectByName("sotahSlab"), ring = g.getObjectByName("sotahRing");
-      const base = slab && ring ? { sy: slab.position.y, ry: ring.position.y, rz: ring.position.z } : null;
+      const base = slab && ring ? { sy: slab.position.y, ry: ring.position.y, rz: ring.position.z, rx: ring.rotation.x } : null;   // RING_BACK_603: גם סיבוב הטבעת
       // (הבדיקה בעין: העפר נראה כבור שחור - הוא עמד על F, מתחת לרצפה המשופעת; עכשיו בגובה תחתית הטבלא, ובגוון עפר בהיר)
       const DY = (base ? base.sy : F) + 0.08;   // the floor's top by the slab (its top F + 0.11)
       const dirt = new MeshStandardMaterial({ color: 0x8c6a46, roughness: 1 });
@@ -3714,7 +3714,7 @@
         const up = SD.on ? 0.85 : 0, tilt = SD.on ? -0.55 : 0;
         dustG.visible = SD.on;   // SOTAH_DUST2_503: העפר רק כשהטבלא מוגבהת
         slab.position.y = base.sy + up; slab.rotation.x = tilt;
-        ring.position.y = base.ry + up + (SD.on ? 0.2 : 0); ring.rotation.x = tilt;
+        ring.position.y = base.ry + up + (SD.on ? 0.2 : 0); ring.rotation.x = SD.on ? tilt : base.rx;   // RING_BACK_603: בסגירה הטבעת חוזרת לשכב על הטבלה. עד כאן נשארה זקופה אחרי הפתיחה הראשונה.
         if (ctx.requestRender) ctx.requestRender();
       };
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
