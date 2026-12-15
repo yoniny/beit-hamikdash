@@ -523,8 +523,9 @@
       __guard() { const S = ctx2.shared; if (this.__gI) return; this.__gI = setInterval(() => { let busy = false; try { busy = (typeof window !== "undefined" && window.__ent360 && window.__ent360.walkOn && window.__ent360.walkOn()) || (S.demoStops || []).some((d) => { try { return d && d.running && d.running(); } catch (_) { return false; } }); } catch (_) {} if (busy || (!this.__arrOn && !this.__bareWas)) { if (this.__bareWas) this.bare(false); if (this.__arrOn) this.arrows(false); clearInterval(this.__gI); this.__gI = 0; } }, 300); },
       // GAP_BARE_603 (יוני, 15.12.2026: ״אולי תעשה מבט נוסף (!) שיציג את הכבש בלי הכבש הקטן - וכך יראה הרוח ולא נצטרך חצים״): הכבשים הקטנים
       // (אל הסובב ואל היסוד, משני צדי הכבש הגדול) מוסתרים 30 שניות, והרווח נראה לכל גובהו; אחר כך חוזרים כמו שהיו
-      bare(on) { const L = [sovR.def, sovR.yose, sov3.def, sov3.yose]; if (on !== false) { if (!this.__bareWas) this.__bareWas = L.map((g) => g.visible); for (const g of L) g.visible = false; if (this.__bareT) clearTimeout(this.__bareT); this.__bareT = setTimeout(() => this.bare(false), 30000); this.__guard(); return true; }
-        if (this.__bareWas) { L.forEach((g, i) => { g.visible = this.__bareWas[i]; }); this.__bareWas = null; } if (this.__bareT) { clearTimeout(this.__bareT); this.__bareT = 0; } return false; },
+      bare(on) { if (on !== false) { this.__bareWas = true; ctx2.shared.__smallRampsY(); if (this.__bareT) clearTimeout(this.__bareT); this.__bareT = setTimeout(() => this.bare(false), 30000); this.__guard(); return true; }
+        // BARE_RESTORE_603: בחזרה - לפי מקום המזבח של עכשיו, ולא לפי מה שנשמר בתחילה. שיטה שהוחלפה בינתיים הייתה מחזירה את הכבשים של השיטה הקודמת.
+        if (this.__bareWas) { this.__bareWas = null; ctx2.shared.__smallRampsY(); } if (this.__bareT) { clearTimeout(this.__bareT); this.__bareT = 0; } return false; },
       arrows(on) { this.__arrOn = on !== false; for (const k in gapArr) gapArr[k].visible = this.__arrOn && k === this.mode; if (this.__arrT) clearTimeout(this.__arrT); if (this.__arrOn) { this.__arrT = setTimeout(() => this.arrows(false), 30000); this.__guard(); } return this.__arrOn; } };
     // SMALL_RAMPS3_211 (the user, 15.11.2026 09:03-09:08, of the booklet's picture: "מתחיל מהשליש כרשי, פונה אלכסונית ומשם מתחבר
     // לסובב (מאז שמשתפע אין יותר חיבור לכבש הגדול - יש שם רוח מלא)"; "אותו רעיון שעשית עם הכבש מן היסוד"; "הכבש צריך להיות ממש המשך
@@ -641,7 +642,9 @@
     ramp3.add(sov3.def); ramp3.add(sov3.yose);
     for (const k of ["def", "yose"]) sovRamp(47.51 - SRW2, 47.51, -SOV_DX[k], sov3[k]);
     ctx2.layers.altarRamp3 = ramp3;
-    ctx2.shared.__smallRampsY = (y) => { sovR.def.visible = sov3.def.visible = !y; sovR.yose.visible = sov3.yose.visible = !!y; };
+    // BARE_RESTORE_603: המצב נשמר כאן. בלי ערך - מציג שוב לפי המצב השמור. כל עוד המבט ״בלי הכבשים הקטנים״ פתוח - הם נסתרים, גם אחרי החלפת שיטה.
+    let smallY = false;
+    ctx2.shared.__smallRampsY = (y) => { if (y !== undefined) smallY = !!y; const hid = !!(ctx2.shared.rampGap && ctx2.shared.rampGap.__bareWas); sovR.def.visible = sov3.def.visible = !smallY && !hid; sovR.yose.visible = sov3.yose.visible = smallY && !hid; };
     const rubD = new Group(), rubT = new Group();   // the rubuva: in the big ramp's west face - and, with the third ramp there, in that ramp's
     rubT.visible = false;
     rampG.add(rubD); rampG.add(rubT);
