@@ -346,7 +346,11 @@
       let lean0 = 0;
       // the jug (one hand): from its place to above a point of the table, tipped toward the other hand (k: 0 rest .. 1 pour), the stream to y
       const jugAct = (J, sd, from, tgt, t0, t1, m, hb, he, wig) => {
-        const g1 = win(t, t0, t0 + 0.45), g2 = win(t, t0 + 0.45, t0 + 0.95), tilt = 1.75 * win(t, t0 + 0.95, t0 + 1.3) * (1 - win(t, t1 - 0.85, t1 - 0.55)), g4 = win(t, t1 - 0.55, t1 - 0.15), gr = win(t, t1 - 0.15, t1 + 0.25);
+        // OIL_POUR_603 (בדיקת ההערות מול 6.0.2, 69: ״שפיכת השמן במנחות - רגע השפיכה לא נתפס״): השלבים היו באורך קבוע, וכל יציקה שקצרה
+        // משתי שניות ורבע (כולן חוץ ממשיחת הרקיקים) לא הגיעה לנטייה המלאה - הכד לא נטה די, והזרם לא נראה אף פעם. עכשיו השלבים מתכווצים
+        // לפי משך היציקה, והזרם נראה בכל אחת
+        const kq = Math.min(1, (t1 - t0) / 2.6);
+        const g1 = win(t, t0, t0 + 0.45 * kq), g2 = win(t, t0 + 0.45 * kq, t0 + 0.95 * kq), tilt = 1.75 * win(t, t0 + 0.95 * kq, t0 + 1.3 * kq) * (1 - win(t, t1 - 0.85 * kq, t1 - 0.55 * kq)), g4 = win(t, t1 - 0.55 * kq, t1 - 0.15 * kq), gr = win(t, t1 - 0.15 * kq, t1 + 0.25);
         const th = sd === RH ? -tilt : tilt;   // (the right hand tips it to his left, the left to his right)
         const mouthA = (sd === RH ? 1 : -1) * JUG_MOUTH * Math.sin(1.75);
         const P1 = new Vector3().lerpVectors(TP(from[0], from[1]), TP(tgt[0] - mouthA * 0.92 + (wig ? wig(t) : 0), tgt[1], hb || 0.38), sm(g2) * (1 - sm(g4)));
