@@ -410,29 +410,9 @@
       void streakM;
       const poolM = new MeshStandardMaterial({ color: 0x6a0c0c, roughness: 0.3, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
       D.pools = ROWS.map((_, i) => { const m = BKp.decal("pool", 0.5, 0.5, 20 + i, true); m.scale.set(1.4, 1, 0.8); return m; });   // and on the yesod's top (BLOOD_KIT_501)
-      // the companies: ten in two files, a lamb before them; four at the rows' heads, two in the east of the court
-      const PP = tm_people(ctx2);
-      const ROBES = [0x5a4632, 0x3e4a5a, 0x4a5a3e, 0x6a3e3e, 0x584a6a, 0x46586a];
-      D.co = ROBES.map((c, i) => {
-        const g = new Group(); G.add(g); g.visible = false; g.name = "pesachCompany";
-        const pts = []; for (let r = 0; r < 5; r++) for (const sx of [-0.65, 0.65]) pts.push([sx, -r * 1.05, 0]);
-        PP.crowd(g, pts, { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: c, tone: (j) => (i + j) % 3, name: "pesachCompany" + i });
-        // PESACH_OUT_488: the eastern two's lamb in its skin on the back of the first of them, as they go out (65b "ומפשיל לאחוריו")
-        const back = new Mesh(lambG.lie, LK.mat); back.castShadow = true; back.userData.noPick = true; back.visible = false;
-        back.position.set(-0.65, 2.05, -0.42); back.rotation.set(0, Math.PI / 2, -0.25); g.add(back);
-        return { g, lamb: lamb(), jl: jlamb(), back, y: null };
-      });
-      // PESACH_HANG_488: the four owners (the kit's Israelites, in their companies' colours) and their lambs - carried, hung, flayed
-      D.own = [0, 1, 2, 3].map((i) => {
-        const K = kohen(60 + i, "pesachOwner", ROBES[i]);
-        const L = hungLamb("pesachHung" + i);
-        const carry = new Mesh(lambG.lie, LK.mat); carry.castShadow = true; carry.userData.noPick = true; carry.visible = false; G.add(carry);
-        // BACK_FLAYED_603 (יוני, 15.12.2026, מן הסרטון: ״פסחה על גבה. צריך להראות בהמה שחוטה, שערה אפשט. איך זה נראה ככה? עם צמר, לא שחוטה״):
-        // ״כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו״ (פסחים סה:; רש״י: ״כשהיו הולכין לבתיהם היה נותן פסחו בעורו ומפשילו לאחוריו״) -
-        // הפסח שחוט ומופשט (צבע הבשר), ועורו, הצמר לחוץ, כרוך תחתיו ומשני צדדיו כשק פתוח, שהבשר נראה מלמעלה. עד כאן - טלה שלם בצמרו.
-        // (15.12.2026, יוני: ״זה לא בצבע עור של בהמה; לא על הגב שלו ולא נראה בכלל קשור למציאות״) - הפסח תלוי לאורך הגב, הראש למטה,
-        // והקבוצה מסתובבת סביב מרכז הטלה (backIn מזיז את הטלה כך שמרכזו בראשית); צבע הבשר - פגר מופשט: ורוד חיוור, וקרום לבן של שומן עליו
-        const back = new Group(); back.userData.noPick = true; back.visible = false; G.add(back);
+      // FLAYED_BACK_603: הפסח המופשט בתוך עורו, לנשיאה על הגב - לארבעת הבעלים ולשתי הכתות המזרחיות (כך הראה סוכן הבדיקה: לכתות נשאר טלה בצמרו)
+      const flayedBack = () => {
+        const back = new Group(); back.userData.noPick = true; back.visible = false;
         const backIn = new Group(); back.add(backIn);
         { const carcM = D.__carcM || (D.__carcM = (() => {
             const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d");
@@ -457,6 +437,31 @@
           hg.translate(-cx, -cy, -cz); hg.scale(1.06, 1.08, 1.05); hg.translate(cx, cy - (bb.max.y - bb.min.y) * 0.04, cz);
           const hideM = D.__hideM || (D.__hideM = (() => { const m = LK.mat.clone(); m.side = DoubleSide; return m; })());
           const hide = new Mesh(hg, hideM); hide.castShadow = true; hide.userData.noPick = true; backIn.add(hide); }
+        return back;
+      };
+      // the companies: ten in two files, a lamb before them; four at the rows' heads, two in the east of the court
+      const PP = tm_people(ctx2);
+      const ROBES = [0x5a4632, 0x3e4a5a, 0x4a5a3e, 0x6a3e3e, 0x584a6a, 0x46586a];
+      D.co = ROBES.map((c, i) => {
+        const g = new Group(); G.add(g); g.visible = false; g.name = "pesachCompany";
+        const pts = []; for (let r = 0; r < 5; r++) for (const sx of [-0.65, 0.65]) pts.push([sx, -r * 1.05, 0]);
+        PP.crowd(g, pts, { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: c, tone: (j) => (i + j) % 3, name: "pesachCompany" + i });
+        // PESACH_OUT_488: the eastern two's lamb in its skin on the back of the first of them, as they go out (65b "ומפשיל לאחוריו")
+        // FLAYED_BACK_603: שחוט ומופשט בתוך עורו, תלוי לאורך הגב והראש למטה - כמו אצל הבעלים (backOn)
+        const back = flayedBack(); back.position.set(-0.65, 1.9, -0.5); back.rotateY(Math.PI); back.rotateX(Math.PI / 2 - 0.08); back.scale.setScalar(0.9); g.add(back);
+        return { g, lamb: lamb(), jl: jlamb(), back, y: null };
+      });
+      // PESACH_HANG_488: the four owners (the kit's Israelites, in their companies' colours) and their lambs - carried, hung, flayed
+      D.own = [0, 1, 2, 3].map((i) => {
+        const K = kohen(60 + i, "pesachOwner", ROBES[i]);
+        const L = hungLamb("pesachHung" + i);
+        const carry = new Mesh(lambG.lie, LK.mat); carry.castShadow = true; carry.userData.noPick = true; carry.visible = false; G.add(carry);
+        // BACK_FLAYED_603 (יוני, 15.12.2026, מן הסרטון: ״פסחה על גבה. צריך להראות בהמה שחוטה, שערה אפשט. איך זה נראה ככה? עם צמר, לא שחוטה״):
+        // ״כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו״ (פסחים סה:; רש״י: ״כשהיו הולכין לבתיהם היה נותן פסחו בעורו ומפשילו לאחוריו״) -
+        // הפסח שחוט ומופשט (צבע הבשר), ועורו, הצמר לחוץ, כרוך תחתיו ומשני צדדיו כשק פתוח, שהבשר נראה מלמעלה. עד כאן - טלה שלם בצמרו.
+        // (15.12.2026, יוני: ״זה לא בצבע עור של בהמה; לא על הגב שלו ולא נראה בכלל קשור למציאות״) - הפסח תלוי לאורך הגב, הראש למטה,
+        // והקבוצה מסתובבת סביב מרכז הטלה (backIn מזיז את הטלה כך שמרכזו בראשית); צבע הבשר - פגר מופשט: ורוד חיוור, וקרום לבן של שומן עליו
+        const back = flayedBack(); G.add(back);
 
         return { K, L, carry, back };
       });
