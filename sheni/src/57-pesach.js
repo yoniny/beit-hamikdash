@@ -433,20 +433,19 @@
         const back = new Group(); back.userData.noPick = true; back.visible = false; G.add(back);
         { const meat = new Mesh(lambG.lie, meatM); meat.castShadow = true; meat.userData.noPick = true; back.add(meat);
           if (!lambG.lie.boundingBox) lambG.lie.computeBoundingBox(); const bb = lambG.lie.boundingBox, cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
-          const Lx = bb.max.x - bb.min.x, Lz = bb.max.z - bb.min.z, longX = Lx >= Lz, len = Math.max(Lx, Lz) * 0.78, r = (bb.max.y - bb.min.y) * 0.56;
-          // החומר של הטלה מקבל את צבעו מצבעי הקודקודים - לגליל העור צבע הצמר הממוצע של הטלה (בלי זה יצא שחור)
+          // (15.12.2026, יוני על הגליל: ״מה בדיוק קורה פה?״ - דף לבן דק נראה מן הצד כלהב) העור נבנה מגוף הטלה עצמו: המשולשים של החצי התחתון
+          // של הגוף, מוגדלים מעט סביב מרכזו - עור בצורת הטלה, הצמר לחוץ, תחתיו ומשני צדדיו; הגב והראש פתוחים, והבשר נראה מלמעלה
+          const hy = bb.min.y + (bb.max.y - bb.min.y) * 0.55, src = lambG.lie.index ? lambG.lie.toNonIndexed() : lambG.lie.clone();
+          const pa = src.attributes.position, keep = [];
+          for (let i = 0; i < pa.count; i += 3) { const yc = (pa.getY(i) + pa.getY(i + 1) + pa.getY(i + 2)) / 3; if (yc < hy) keep.push(i); }
+          const hg = new BufferGeometry();
+          Object.keys(src.attributes).forEach((k) => { const at = src.attributes[k], n = at.itemSize, arr = new Float32Array(keep.length * 3 * n);
+            keep.forEach((i, j) => { for (let t = 0; t < 3; t++) for (let c = 0; c < n; c++) arr[(j * 3 + t) * n + c] = at.array[(i + t) * n + c]; });
+            hg.setAttribute(k, new BufferAttribute(arr, n)); });
+          src.dispose();
+          hg.translate(-cx, -cy, -cz); hg.scale(1.1, 1.12, 1.1); hg.translate(cx, cy - (bb.max.y - bb.min.y) * 0.04, cz);
           const hideM = D.__hideM || (D.__hideM = (() => { const m = LK.mat.clone(); m.side = DoubleSide; return m; })());
-          // שק: שלושה רבעים של גליל, פתוח למעלה, תחת הבשר ומשני צדדיו עד כמעט גבו
-          const th = Math.PI * 1.45, t0 = (longX ? Math.PI * 1.5 : 0) - th / 2;
-          const hg = new CylinderGeometry(r, r, len, 20, 1, true, t0, th);
-          { const ca = lambG.lie.attributes.color, w = [0, 0, 0]; let n = 0;
-            if (ca) for (let i = 0; i < ca.count; i += 7) { w[0] += ca.getX(i); w[1] += ca.getY(i); w[2] += ca.getZ(i); n++; }
-            const c = n ? w.map((v) => v / n) : [0.93, 0.9, 0.82], arr = new Float32Array(hg.attributes.position.count * 3);
-            for (let i = 0; i < arr.length; i += 3) { arr[i] = c[0]; arr[i + 1] = c[1]; arr[i + 2] = c[2]; }
-            hg.setAttribute("color", new BufferAttribute(arr, 3)); }
-          const hide = new Mesh(hg, hideM);
-          if (longX) hide.rotation.z = Math.PI / 2; else hide.rotation.x = Math.PI / 2;
-          hide.position.set(cx, cy + r * 0.05, cz); hide.castShadow = true; hide.userData.noPick = true; back.add(hide); }
+          const hide = new Mesh(hg, hideM); hide.castShadow = true; hide.userData.noPick = true; back.add(hide); }
 
         return { K, L, carry, back };
       });
@@ -535,19 +534,34 @@
       D.flood.position.set(43.75, F + 0.02, 0); D.flood.renderOrder = 2; D.flood.userData.noPick = true; D.flood.visible = false; G.add(D.flood);
       // FLOOD_RAMP_603 (יוני, 15.12.2026: הכבש ״מתארך״ בסוף ההדגמה - בחר ״ב״): הדם (ומי ההדחה שעליו) עמד על תחתית הכבש וכיסה אותה, וכשנעלם -
       // התגלתה, ונראה כאילו הכבש מתארך. עכשיו בשני המשטחים חור בתחומו של הכבש (ושל הכבשים הקטנים שלצדו), לפי מקומו בשעת ההדגמה - הדם סביבו ולא עליו
+      // (15.12.2026, יוני: ״אין דם בכל הסביבה וזה סותר למשנה״ - החור הראשון נלקח מתחום כל קבוצת המזבח, ורשת ריקה בראשית הצירים הגדילה אותו לרוב העזרה.
+      // עכשיו רק הכבש הגדול עצמו, והכבשים הקטנים הצמודים לו - כל אחד חור משלו, והדם בכל השאר)
       D.cutRamp = () => {
         const rm = ctx2.root.getObjectByName ? ctx2.root.getObjectByName("rampMain_hair") : null, rg = rm && rm.parent;
         if (!rg) return;
         rg.updateMatrixWorld(true);
-        const bb = new Box3(), tb = new Box3();
-        rg.traverse((o) => { if (!o.isMesh || !o.geometry) return; for (let q = o; q && q !== rg.parent; q = q.parent) if (q.visible === false) return; if (o.material && o.material.colorWrite === false) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (tb.min.y > F + BLOOD_D + 0.2) return; bb.union(tb); });
-        if (bb.isEmpty()) return;
-        const key = [bb.min.x, bb.max.x, bb.min.z, bb.max.z].map((v) => v.toFixed(2)).join();
+        const tb = new Box3();
+        const boxOf = (root) => { const bb = new Box3(); root.traverse((o) => { if (!o.isMesh || !o.geometry) return; for (let q = o; q && q !== rg; q = q.parent) if (q.visible === false) return; if (o.material && o.material.colorWrite === false) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (tb.min.y > F + BLOOD_D + 0.2) return; if (tb.max.x - tb.min.x < 0.05 && tb.max.z - tb.min.z < 0.05) return; bb.union(tb); }); return bb; };
+        const main = rg.children.find((o) => o.visible && /^rampMain_/.test(o.name || ""));
+        if (!main) return;
+        const mb = boxOf(main); if (mb.isEmpty()) return;
+        const boxes = [mb];
+        rg.children.forEach((o) => {   // הכבשים הקטנים: צמודים לצד הכבש, גבוהים מן הרצפה, ובתחום אורכו
+          if (o === main || !o.visible || /^rampMain_|rampWalk|deshen/.test(o.name || "")) return;
+          const b = boxOf(o); if (b.isEmpty() || b.max.y < F + 3) return;
+          const touch = Math.abs(b.min.x - mb.max.x) < 0.6 || Math.abs(b.max.x - mb.min.x) < 0.6;
+          if (touch && b.min.z < mb.max.z && b.max.z > mb.min.z) boxes.push(b.clone());
+        });
+        // שני חורים לא ייגעו זה בזה (אחרת החיתוך נשבר): הקטן מתחיל רבע אמה מן הגדול
+        for (let i = 1; i < boxes.length; i++) { const b = boxes[i]; if (b.min.x >= mb.max.x - 0.6) b.min.x = mb.max.x + 0.25; else b.max.x = mb.min.x - 0.25; }
+        const key = boxes.map((b) => [b.min.x, b.max.x, b.min.z, b.max.z].map((v) => v.toFixed(2)).join()).join("|");
         if (D.__rampKey === key) return; D.__rampKey = key;
         const holed = (w, h, cx, cz) => {
           const sh = new Shape(); sh.moveTo(-w / 2, -h / 2); sh.lineTo(w / 2, -h / 2); sh.lineTo(w / 2, h / 2); sh.lineTo(-w / 2, h / 2); sh.closePath();
-          const x0 = Math.max(-w / 2 + 0.1, bb.min.x - cx), x1 = Math.min(w / 2 - 0.1, bb.max.x - cx), y0 = Math.max(-h / 2 + 0.1, -(bb.max.z - cz)), y1 = Math.min(h / 2 - 0.1, -(bb.min.z - cz));
-          if (x1 > x0 && y1 > y0) { const hp = new Path(); hp.moveTo(x0, y0); hp.lineTo(x0, y1); hp.lineTo(x1, y1); hp.lineTo(x1, y0); hp.closePath(); sh.holes.push(hp); }
+          boxes.forEach((bb) => {
+            const x0 = Math.max(-w / 2 + 0.1, bb.min.x - cx), x1 = Math.min(w / 2 - 0.1, bb.max.x - cx), y0 = Math.max(-h / 2 + 0.1, -(bb.max.z - cz)), y1 = Math.min(h / 2 - 0.1, -(bb.min.z - cz));
+            if (x1 > x0 && y1 > y0) { const hp = new Path(); hp.moveTo(x0, y0); hp.lineTo(x0, y1); hp.lineTo(x1, y1); hp.lineTo(x1, y0); hp.closePath(); sh.holes.push(hp); }
+          });
           const g = new ShapeGeometry(sh, 1); const pa = g.attributes.position, uv = g.attributes.uv;
           for (let i = 0; i < pa.count; i++) uv.setXY(i, (pa.getX(i) + w / 2) / w, (pa.getY(i) + h / 2) / h);   // as the plane's
           return g.rotateX(-Math.PI / 2);
