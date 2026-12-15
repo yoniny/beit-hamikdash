@@ -603,6 +603,11 @@
       for (const m of RTM.rimS) m.visible = !rt;
       for (const m of RTM.stubs) m.visible = rt;
       for (const m of RTM.rimStub) m.visible = rt;
+      // BARE_RESTORE_603: כל עוד המבט ״בלי הכבשים הקטנים״ פתוח - כולם נסתרים, בכל שיטה. גם של מזבח רבי יוסי, שאין להם שם ולכן לא הוסתרו עד כאן.
+      if (ctx.shared.rampGap && ctx.shared.rampGap.__bareWas) {
+        for (const k in smallRamps) smallRamps[k].visible = false;
+        for (const k of ["def", "yose"]) { const s = RTM.small[k]; if (s) for (const q in s) s[q].visible = false; }
+      }
     };
     // 1.3.5 (the user, of the kuntres' author's note 9 - "היסוד כבית קיבול"; in both houses): THE YESOD - A RECEPTACLE. Rashi on Shemot 29:12
     // (book 3692, line 2101): "אל יסוד המזבח - כמין בליטת בית קבול עשוי לו סביב סביב, לאחר שעלה אמה מן הארץ" - a low rim on the outer edge of
@@ -650,9 +655,9 @@
       __guard() { const S = ctx.shared; if (this.__gI) return; this.__gI = setInterval(() => { let busy = false; try { busy = (typeof window !== "undefined" && window.__ent360 && window.__ent360.walkOn && window.__ent360.walkOn()) || (S.demoStops || []).some((d) => { try { return d && d.running && d.running(); } catch (_) { return false; } }); } catch (_) {} if (busy || (!this.__arrOn && !this.__bareWas)) { if (this.__bareWas) this.bare(false); if (this.__arrOn) this.arrows(false); clearInterval(this.__gI); this.__gI = 0; } }, 300); },
         // GAP_BARE_603 (יוני: ״מבט נוסף (!) שיציג את הכבש בלי הכבש הקטן - וכך יראה הרוח ולא נצטרך חצים״): הכבשים הקטנים מוסתרים 30 שניות
         bare(on) {
-          const L = []; for (const G0 of [rampDefG, rampYoseG]) G0.traverse((o) => { if (o.name && o.name.indexOf("smallRamp") === 0) L.push(o); });
-          if (on !== false) { if (!this.__bareWas) this.__bareWas = L.map((o) => [o, o.visible]); for (const o of L) o.visible = false; if (this.__bareT) clearTimeout(this.__bareT); this.__bareT = setTimeout(() => this.bare(false), 30000); this.__guard(); return true; }
-          if (this.__bareWas) { for (const [o, v] of this.__bareWas) o.visible = v; this.__bareWas = null; } if (this.__bareT) { clearTimeout(this.__bareT); this.__bareT = 0; } return false;
+          // BARE_RESTORE_603: ההסתרה והחזרה נעשות ב־RTM.sync, לפי השיטה של אותו רגע. עד כאן נשמר המצב שבתחילה, והחלפת שיטה בינתיים החזירה כבשים של שיטה אחרת.
+          if (on !== false) { this.__bareWas = true; RTM.sync(); if (this.__bareT) clearTimeout(this.__bareT); this.__bareT = setTimeout(() => this.bare(false), 30000); this.__guard(); return true; }
+          if (this.__bareWas) { this.__bareWas = null; RTM.sync(); } if (this.__bareT) { clearTimeout(this.__bareT); this.__bareT = 0; } return false;
         }
       };
       ctx.shared.flyPoints = ctx.shared.flyPoints || {};
