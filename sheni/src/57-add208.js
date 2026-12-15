@@ -3591,7 +3591,7 @@
       const CAPS = (yeh) => [
         [0, "״והמצרע טבל בלשכת המצרעים״ (נגעים יד, ח) — ״צפונית מערבית, היא היתה לשכת מצרעים״ (מידות ב, ה)"],
         [6.5, "״בא ועמד בשער נקנור״ (נגעים יד, ח)"]].concat(yeh ? [
-        [10, "״רבי יהודה אומר, שלשתם היה מכניס כאחד״ (נגעים יד, ט)"]] : [
+        [10, "״הכניס ראשו, ונתן על תנוך אזנו. ידו, ונתן על בהן ידו. רגלו, ונתן על בהן רגלו. רבי יהודה אומר, שלשתם היה מכניס כאחד״ (נגעים יד, ט)"]] : [
         [10, "״הכניס ראשו, ונתן על תנוך אזנו״ (נגעים יד, ט)"],
         [14, "״ידו, ונתן על בהן ידו״"],
         [18, "״רגלו, ונתן על בהן רגלו״"]]).concat([
@@ -3610,9 +3610,13 @@
           : [K(10.6, CL_EAR), K(13.3, CL_EAR), K(14.5, CL_HAND), K(17.3, CL_HAND), K(18.5, CL_FOOT), K(21, CL_FOOT)]),
         K(22.2, POUR), K(25.6, POUR), K(26.6, MID), K(31.2, MID), K(31.9, CL_EAR), K(33.1, CL_EAR), K(33.6, CL_HAND), K(34.7, CL_HAND), K(35.2, CL_FOOT), K(36.3, CL_FOOT), K(37.0, CL_HEAD), K(38.6, CL_HEAD), K(END, MID)];
       const KEYS = KEYS_FOR(false);
+      // METZORA_SKIP_603 (יוני, 15.12.2026: ״תאחד את הכתובית ותקצר״): לרבי יהודה שלוש הנתינות נגמרות בשנייה 13.6, ועד היציקה (22) לא קרה דבר.
+      // כתובית אחת למשנה כולה, ומן השנייה 15 ההדגמה מדלגת 6 שניות: מה שאחרי 15 בא 6 שניות קודם (המבטים, הכתוביות והסוף)
+      const MZ_SKIP = 6, MZ_FROM = 15;
+      const skipT = (list) => list.map((e) => e[0] > MZ_FROM ? [e[0] - MZ_SKIP].concat(e.slice(1)) : e);
       let G = null, mzA = null, mzB = null, k1 = null, k2 = null, dot = null, jug = null, stream = null, drops = [];
       const SPOTS = [
-        { p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן (ראה שאלה פתוחה)
+        { p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן, החלק הקשיח (הכרעת יוני, 15.12.2026)
         { p: [-0.491, 1.371, 0.0], n: [-0.54, 0.17, 0.83], r: 0.010, drip: true },  // בוהן יד ימנית: הפרק האחרון של האגודל, מבחוץ
         { p: [-0.149, 0.033, 0.231], n: [0, 1, 0], r: 0.011, drip: false },     // בוהן רגל ימנית: על האצבע הגדולה, מלמעלה
         { p: [0.0, 3.083, 0.124], n: [0, 0.67, 0.74], r: 0.04, drip: false }        // הראש: השמן הנותר בכף, על ראש המיטהר
@@ -3708,7 +3712,7 @@
           if (!f0) { G.updateMatrixWorld(true); f0 = G.worldToLocal(k1.localToWorld(new Vector3(-0.13, 2.12, 0.5))); }
           d.position.set(f0.x - u * 1.6, f0.y + Math.sin(u * Math.PI) * 0.35 - u * 0.9, f0.z); }
       };
-      ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) place(t); });
+      ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) place(SH.metzoraMode === "yehuda" && t > MZ_FROM ? t + MZ_SKIP : t); });
       const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; };
       const stop = () => { if (!MZ.run) return; back(); const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); };
       const start = () => {
@@ -3717,7 +3721,7 @@
         build(); G.visible = true; MZ.run = true; place(0);
 
         if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000); } catch (_) {} }
-        Wk.run(KEYS_FOR(SH.metzoraMode === "yehuda"), CAPS(SH.metzoraMode === "yehuda"), back, [], { soft: true });
+        { const yeh = SH.metzoraMode === "yehuda"; Wk.run(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false), yeh ? skipT(CAPS(true)) : CAPS(false), back, [], { soft: true }); }
         return true;
       };
       (SH.demoStops || (SH.demoStops = [])).push({ id: "metzoraDemo", running: () => MZ.run, stop });
