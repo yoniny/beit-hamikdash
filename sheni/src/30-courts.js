@@ -2595,6 +2595,22 @@
         for (let i = 0; i < 12; i++) { const f = new Mesh(new CylinderGeometry(0.035, 0.04, 0.85, 8), reedM); f.rotation.z = HP; f.position.set(rX, y + 1.2 + 0.04 * (i % 2), rZ - 0.28 + (i % 6) * 0.11); f.position.x += Math.floor(i / 6) * 0.95 - 0.47; tmp.add(f); }
         lbl("״אין פוחתין משני חלילין ולא מוסיפין על שנים עשר״ (ערכין ב, ג)", rX, y + 2.4, rZ, 0.7); }
       lbl("״אין פוחתין מתשעה כנורות, ומוסיפין עד לעולם״ (ערכין ב, ה)", xM2 + 0.6, y + 4.0, cz + 1.8, 0.7);
+      // KLI_ALL_MISHMAROT_603 (יוני, 16.12.2026: ״ב (מנין המשנה הוא רק למשמר אחד, לא הגיוני שכך היו מספר הכלים באופן כולל)״): מניין ערכין
+      // הוא לשיר של יום אחד; בלשכה מונחים גם כלי שאר המשמרות. מלבן שלישי לאורך הכותל שכנגד המדרגות ועליו שמונה כנורות; שורה שנייה של
+      // נבלים באמצע הלשכה; ומדף בן שלוש קומות ליד הפתח, ועליו חלילים וזוגות מצלתים. מספרם, מקומם וצורתם - בחירת מודל
+      {
+        const zF = inZ(-1.85), lyY = sg > 0 ? HP : -HP;   // the far wall's line (toward the partition); the lyres face the room
+        for (const dx of [3.0, 8.8]) H2.box(g, 0.2, 3.2, 0.2, M2.cedar, xW + dx, y, zF);
+        H2.box(g, 6.0, 0.22, 0.22, M2.cedar, xW + 5.9, y + 2.98, zF);
+        for (let i = 0; i < 8; i++) { const x = xW + 3.55 + i * 0.68; H2.box(g, 0.05, 0.12, 0.05, M2.bronze, x, y + 2.86, zF); const k = lyreG(); k.position.set(x, y + 1.7, zF); k.rotation.y = lyY; tmp.add(k); }
+        for (const dx of [5.6, 8.2, 13.4, 16.0]) { const k = harpG(); k.position.set(xW + dx, y, inZ(0.9)); k.rotation.y = sg > 0 ? 0 : Math.PI; tmp.add(k); }
+        const sX = xW + 13.6, sZ = inZ(-1.95), reedM2 = new MeshStandardMaterial({ color: 0xc8b47a, roughness: 0.7 });
+        for (const lx of [-1.3, 1.3]) H2.box(g, 0.1, 2.3, 0.45, M2.cedar, sX + lx, y, sZ);
+        for (const hy of [0.55, 1.25, 1.95]) H2.box(g, 2.7, 0.06, 0.45, M2.cedar, sX, y + hy, sZ);
+        for (let i = 0; i < 12; i++) { const f = new Mesh(new CylinderGeometry(0.035, 0.04, 0.85, 8), reedM2); f.rotation.z = HP; f.position.set(sX - 0.6 + Math.floor(i / 6) * 1.2, y + 1.31 + 0.04 * (i % 2), sZ - 0.15 + (i % 6) * 0.06); tmp.add(f); }
+        for (const [lx, hy] of [[-0.8, 0.58], [0, 0.58], [0.8, 0.58], [-0.6, 1.98], [0.6, 1.98]]) for (const dz of [-0.06, 0.06]) {
+          const c = new Mesh(new CylinderGeometry(0.2, 0.2, 0.03, 18), M2.bronze); c.position.set(sX + lx, y + hy + 0.05 + (dz > 0 ? 0.035 : 0), sZ + dz); tmp.add(c); }
+      }
       bake211(tmp, g);
       // a table with the cymbals - two pairs - by the opening
       const tX = xE - 2.9, tZ = inZ(-1.0);
