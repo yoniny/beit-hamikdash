@@ -124,7 +124,7 @@
     const fndN = H2.occ(H2.box(g, 505, 30, T, M2.stone, CX, -30, CO.harN));
     const fndS = H2.occ(H2.box(g, 505, 30, T, M2.stone, CX, -30, CO.harS));
     const fndE = H2.occ(H2.box(g, T, 30, 495, M2.stone, CO.harE, -30, CZ));
-    const fndW = H2.occ(H2.box(g, T, 30, 495, M2.stone, CO.harW, -30, CZ));
+    const fndW = H2.occ(H2.box(g, T, 30, 495, M2.kotel || M2.stone, CO.harW, -30, CZ));   // KOTEL_STONES_603: הכותל המערבי - אבניו כמו היום
     const wallN = H2.wall(g, {
       axis: "x",
       length: 505,
@@ -205,7 +205,7 @@
       length: 495,
       height: WH,
       thickness: T,
-      mat: M2.stone,
+      mat: M2.kotel || M2.stone,   // KOTEL_STONES_603
       cx: CO.harW,
       cz: CZ,
       y: 0,

@@ -419,6 +419,54 @@
       ctx2.fill();
     }
   }
+  // KOTEL_STONES_603 (בדיקת 6.0.2, 64: ״הכותל המערבי — האבנים כפי שהן היום״): אבני הכותל כמו שהן נראות היום - נדבכים בגובה כשתי
+  // אמות, אבנים באורכים שונים (מאמתיים עד שמונה), שוליים מסותתים סביב כל אבן ופנים שטוחים ובולטים מעט, וגוון אבן מיושנת: אפור־שמנת,
+  // כתמים כהים ופסי נזילה. הצבע, המידות וההבלטה - בחירת מודל לפי מראה הכותל היום. אריח של 24 על 24 אמות, 11 נדבכים
+  function kotelLayout(s) {
+    const rows = [], N = 11, rh = s / N;
+    for (let r = 0; r < N; r++) {
+      const y = r * rh, h = rh, st = [];
+      let x = -hash(r * 7.1) * s * 0.2;
+      let k = 0;
+      while (x < s) { const w = s * (0.09 + 0.24 * hash(r * 13.7 + k * 3.1)); st.push([x, w, k]); x += w; k++; }
+      rows.push({ y, h, st, r });
+    }
+    return rows;
+  }
+  function kotelDraw(ctx2, s) {
+    ctx2.fillStyle = "#b29c78"; ctx2.fillRect(0, 0, s, s);
+    const m = s / 95;   // the drafted margin
+    for (const R of kotelLayout(s)) for (const [x, w, k] of R.st) {
+      for (const dx of [0, s]) {   // (wrap the course across the tile's edge)
+        const X = x - dx < -w ? x + s : x;
+        const t = hash(R.r * 31.3 + k * 17.9), dark = hash(R.r * 5.5 + k * 41.1);
+        const base = mix([246, 230, 194], [222, 204, 168], dark * 0.75 + (R.r > 7 ? 0.12 : 0));   // (אבן ירושלמית מיושנת; הנדבכים התחתונים כהים מעט)
+        ctx2.fillStyle = css(mix(base, [130, 110, 80], 0.22)); ctx2.fillRect(X + 1, R.y + 1, w - 2, R.h - 2);   // the margin, sunk and darker
+        const g = ctx2.createLinearGradient(X, R.y, X + w * 0.3, R.y + R.h);
+        g.addColorStop(0, css(mix(base, [245, 238, 220], 0.18 + 0.1 * t))); g.addColorStop(1, css(mix(base, [110, 100, 85], 0.12)));
+        ctx2.fillStyle = g; ctx2.fillRect(X + m, R.y + m, w - 2 * m, R.h - 2 * m);   // the boss
+        for (let q = 0; q < 40; q++) {   // weathering: pits and dark stains
+          const px2 = X + m + hash(R.r * 3 + k * 7 + q) * (w - 2 * m), py2 = R.y + m + hash(R.r * 11 + k + q * 5) * (R.h - 2 * m);
+          ctx2.fillStyle = hash(q + k) > 0.6 ? `rgba(90,82,68,${0.05 + 0.08 * hash(q * 2.7)})` : `rgba(245,240,225,${0.06 * hash(q)})`;
+          ctx2.beginPath(); ctx2.arc(px2, py2, 0.8 + 3 * hash(q * 9.1 + k), 0, 7); ctx2.fill();
+        }
+        if (hash(R.r * 2.3 + k * 9.7) > 0.55) {   // a streak of runoff down the stone
+          const sx = X + m + hash(k * 4.4 + R.r) * (w - 2 * m), gg = ctx2.createLinearGradient(0, R.y, 0, R.y + R.h);
+          gg.addColorStop(0, "rgba(70,64,52,0.22)"); gg.addColorStop(1, "rgba(70,64,52,0)");
+          ctx2.fillStyle = gg; ctx2.fillRect(sx, R.y + m, 3 + 6 * hash(k), R.h - 2 * m);
+        }
+      }
+    }
+  }
+  function kotelBump(ctx2, s) {
+    ctx2.fillStyle = "#303030"; ctx2.fillRect(0, 0, s, s);
+    const m = s / 95;
+    for (const R of kotelLayout(s)) for (const [x, w] of R.st) for (const dx of [0, s]) {
+      const X = x - dx < -w ? x + s : x;
+      ctx2.fillStyle = "#7a7a7a"; ctx2.fillRect(X + 1, R.y + 1, w - 2, R.h - 2);
+      ctx2.fillStyle = "#e0e0e0"; ctx2.fillRect(X + m, R.y + m, w - 2 * m, R.h - 2 * m);
+    }
+  }
   function worldTex(texObj, tileAmot) {
     const r = 1 / tileAmot;
     texObj.map.repeat.set(r, r);
@@ -427,6 +475,7 @@
   }
   var TEX = {
     stone: worldTex(makeTex(1024, ashlarDraw("#f1e9d3", "#bfb08c", 5, true), { bump: ashlarBump(5, true) }), 15),
+    kotel: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump }), 24),   // KOTEL_STONES_603
     stoneLight: worldTex(makeTex(1024, ashlarDraw("#f6f0de", "#cdbf9d", 6, false), { bump: ashlarBump(6, false) }), 12),
     stoneSmooth: worldTex(makeTex(512, ashlarDraw("#f2ead6", "#c4b692", 8, false), { bump: ashlarBump(8, false) }), 6),
     marble: worldTex(makeTex(1024, marbleDraw), 20),
@@ -450,6 +499,7 @@
   //@@include water
   var M = {
     stone: std(TEX.stone, { roughness: 0.72, envMapIntensity: 0.55, bumpScale: 0.7 }),
+    kotel: std(TEX.kotel, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // KOTEL_STONES_603
     stoneLight: std(TEX.stoneLight, { roughness: 0.66, envMapIntensity: 0.6, bumpScale: 0.6 }),
     stoneSmooth: std(TEX.stoneSmooth, { roughness: 0.55, envMapIntensity: 0.7, bumpScale: 0.4 }),
     marble: std(TEX.marble, { roughness: 0.22, metalness: 0.06, bumpScale: 0, envMapIntensity: 1.1 }),
