@@ -667,7 +667,7 @@
       const grainT = lkTex((c, n) => { c.fillStyle = "#c9a04a"; c.fillRect(0, 0, n, n); for (let k = 0; k < 900; k++) { const x = Math.random() * n, y = Math.random() * n; c.fillStyle = Math.random() < 0.5 ? "rgba(240,205,120,0.8)" : "rgba(140,100,40,0.55)"; c.beginPath(); c.ellipse(x, y, 2.2, 1.1, Math.random() * 3, 0, 6.3); c.fill(); } }, 4);
       const clayT = lkTex((c, n) => { c.fillStyle = "#a65a33"; c.fillRect(0, 0, n, n); for (let y = 0; y < n; y += 3) { c.fillStyle = `rgba(60,25,10,${0.05 + 0.08 * Math.random()})`; c.fillRect(0, y, n, 1); } for (let k = 0; k < 200; k++) { c.fillStyle = `rgba(230,170,120,${0.12 * Math.random()})`; c.fillRect(Math.random() * n, Math.random() * n, 3, 2); } }, 1);
       const LM2 = {
-        clay: new MeshStandardMaterial({ map: clayT, roughness: 0.85 }), sack: new MeshStandardMaterial({ map: burlapT, roughness: 1 }),
+        clay: new MeshStandardMaterial({ map: clayT, roughness: 0.85, side: DoubleSide }) /* JAR_INSIDE_603: פי הכד פתוח. בחומר חד־צדדי פנים הכד לא צויר, ומלמעלה ראו דרכו את הרצפה. */, sack: new MeshStandardMaterial({ map: burlapT, roughness: 1 }),
         grain: new MeshStandardMaterial({ map: grainT, roughness: 0.95 }), rope: new MeshStandardMaterial({ color: 0x8a6a3c, roughness: 1 }),
         silver: new MeshStandardMaterial({ color: 0xd4d6da, metalness: 0.9, roughness: 0.22 }), bronze: new MeshStandardMaterial({ color: 0xa06b35, metalness: 0.8, roughness: 0.35 })
       };

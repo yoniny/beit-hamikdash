@@ -1356,7 +1356,7 @@
           H2.box(g, 0.9, H, 2.2, stoneM, DX, 6, cz);
           H2.box(g, 1.0, 0.08, 2.3, stoneM, DX, 6 + H, cz);
           const jug = new LatheGeometry([[0, 0], [0.13, 0.02], [0.19, 0.2], [0.19, 0.36], [0.12, 0.5], [0.07, 0.58], [0.09, 0.64]].map((p) => new Vector2(p[0], p[1])), 16);
-          const jugM = new MeshStandardMaterial({ color: 0xb48660, roughness: 0.85 });
+          const jugM = new MeshStandardMaterial({ color: 0xb48660, roughness: 0.85, side: DoubleSide });   // JAR_INSIDE_603: פי הכד פתוח, ובלי זה ראו דרכו.
           for (const dz of [-0.82, -0.42]) { const j = new Mesh(jug, jugM); j.position.set(DX + 0.1, TOP, cz + dz); j.castShadow = j.receiveShadow = true; g.add(j); }
           [0.13, 0.11, 0.09, 0.075, 0.06].forEach((r, i) => H2.measureCup(g, r, r * 1.4, DX - 0.05, TOP, cz + 0.05 + i * 0.24));
           lbl("הדלפק של אחיה — שמן ומדות", DX, TOP + 1.3, cz - 0.9, 0.8); }
