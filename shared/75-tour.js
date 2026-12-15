@@ -564,7 +564,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       // a list of { cam, tg } | { fp } | { place } - and its slide flies to each in its turn, the slide's time shared between them
       // TOUR_ENGINE_204C (the helper's scan, 11.11.2026): the list may be a function; an entry may be { pos, target } (the
       // gatekeepers' place wrote it so and its cameras never ran); `extra`: further entries the engine adds (mergedCams)
-      const tour_THEN_DUR = 2500, tour_VIEW_MS = 6000;   // TOUR_SLOW_503
+      const tour_THEN_DUR = 4500, tour_VIEW_MS = 6000;   // TOUR_SLOW_503; TOUR_FLY_SLOW_603: צעד בתוך שקופית - ארבע וחצי שניות
       const placeThen = (p, extra) => {
         let own = p && p.item ? p.item.tourThen : null;
         if (fnc(own)) own = call(own);
@@ -1136,7 +1136,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const TOUR_MIN_FLY = 3800;
       const flyRes = (res, dur) => {
         const before = snapOpen();
-        fly(res.cam.pos, res.cam.target, Math.max(+dur || 0, TOUR_MIN_FLY));
+        fly(res.cam.pos, res.cam.target, Math.max(+dur || 0, TOUR_MIN_FLY) * Math.max(0.8, Math.min(1.6, speed || 1)));   // (TOUR_FLY_SLOW_603: והקצב שבחר המשתמש - איטי יותר, התעופה ארוכה יותר)
         keepClosed(before);
       };
       // 1.0.1-L (L.81): a version of the throne for this slide (through its row of the opinions table when it is there, so the panel shows it);

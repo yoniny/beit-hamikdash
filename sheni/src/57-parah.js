@@ -233,7 +233,7 @@
       D.coals = [];
       for (let k = 0; k < 14; k++) { const c = mk(new BoxGeometry(0.22, 0.12, 0.16), charM, D.olv); c.rotation.set(k, k * 2, k * 3); D.coals.push(c); }
       D.bone = mk(new CylinderGeometry(0.06, 0.07, 0.5, 6), std(0xd8d0bc, { roughness: 0.9 }), D.olv); D.bone.rotation.z = Math.PI / 2;
-      D.beaters = [0, 1].map(() => { const g2 = new Group(); G.add(g2); const st = mk(new CylinderGeometry(0.04, 0.05, 1.6, 6), boardM, g2); st.position.y = 0.6; const hd = mk(new BoxGeometry(0.34, 0.22, 0.22), stoneDk, g2); hd.position.y = 1.35; const hs = mk(new CylinderGeometry(0.035, 0.035, 0.55, 6), boardM, g2); hs.position.y = 1.1; return { g: g2, st, hd, hs }; });
+      D.beaters = [0, 1].map(() => { const g2 = new Group(); G.add(g2); const st = mk(new CylinderGeometry(0.04, 0.05, 1.6, 6), boardM, g2); st.position.y = 0.6; const hd = mk(new BoxGeometry(0.34, 0.22, 0.22), stoneDk, g2); hd.position.y = 0.78; const hs = mk(new CylinderGeometry(0.035, 0.035, 0.8, 6), boardM, g2); hs.position.y = 0.28; return { g: g2, st, hd, hs }; });   // MALLET_HELD_603 (דיווח משתמש, 15.12.2026: ״בחביטת אפר הפרה לרבי ישמעאל - בזמן החביטה המקבות נראים חתוכים״): הקת בתוך הידיים והראש בקצה - עד כה הקת התחילה כשמונה עשיריות אמה מעל הידיים, והראש ירד אל תוך הרצפה
       D.sieve = new Group(); G.add(D.sieve);
       { D.sieveW = mk(new CylinderGeometry(0.45, 0.45, 0.14, 20, 1, true), std(0x9a7a50, { roughness: 0.9, side: DoubleSide }), D.sieve);
         D.sieveS = mk(new CylinderGeometry(0.48, 0.42, 0.14, 20), stoneM, D.sieve);

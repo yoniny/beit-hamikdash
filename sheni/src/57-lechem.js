@@ -57,6 +57,22 @@
         if (o.userData && (o.userData.walkDoor || o.userData.label)) continue;
         y = h.point.y; break;
       }
+      // HOP_FIX_603 (דיווח משתמש, 15.12.2026: ״בהדגמת חילוף המשמרות בשבת - בהליכת הכהנים ליד המזבח הם מקפצים״): האיצטבאות הגבוהות
+      // (אמה, ושלוש רבעי אמה בין שורה לשורה) עומדות תמיד בעזרה, והכהנים הולכים עליהן. עד כה כל רווח בין שתי שורות הוריד אותם אמה לרצפה
+      // והחזיר אותם - קפיצה בכל צעד. עכשיו מעל רווח שיש איצטבא משני צדדיו, או קרוב לה - הם נשארים בגובה ראש השורה וחוצים אותו בפסיעה
+      if (y != null) {
+        const BGr = ctx2.root.getObjectByName("highBenches");
+        if (BGr && BGr.visible !== false) {
+          let top = null;
+          for (const [ax, az] of [[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]]) {
+            const q1 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x + ax, z + az) : [x + ax, z + az];
+            ray.set(new Vector3(q1[0], (from || 40), q1[1]), RDN); ray.near = 0; ray.far = 60;
+            const hb = ray.intersectObject(BGr, true).find((h2) => h2.object.isMesh && !h2.object.isSprite);
+            if (hb && hb.point.y > y + 0.05 && hb.point.y < y + 1.1 && (top == null || hb.point.y > top)) top = hb.point.y;
+          }
+          if (top != null) y = top;
+        }
+      }
       FLC.set(k, y);
       return y;
     };
