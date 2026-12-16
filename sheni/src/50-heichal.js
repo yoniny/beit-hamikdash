@@ -4828,10 +4828,32 @@
           b.beginPath(); b.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); b.fill();
         }
       }
-      b.fillStyle = "rgba(84,16,38,0.08)";
-      for (let y = 0; y < S; y += 3) b.fillRect(0, y, S, 1);
-      b.fillStyle = "rgba(255,236,240,0.06)";
-      for (let x = 0; x < S; x += 3) b.fillRect(x, 0, 1, S);
+
+      // PAROCHET_WEAVE_603 (חלק ד, מראה מציאותי: ״אריגת הפרוכות״): על הרקע ועל הצורות - אריגה של ממש: חוטי שתי וערב באריג אלכסוני (שניים
+      // מעל שניים), כל חוט כאמה חלקי שלושים ושתיים, החוטים העליונים בהירים והתחתונים כהים; ומפת בליטה מאותה אריגה, כך שהאור נתפס בחוטים.
+      // הצבעים והצורות - כמות שהם (כספר שיוני הביא); צורת האריגה וגודל החוט - בחירת מודל
+      const weaveOn = (x, n, P) => {
+        const N = Math.round(n / P);
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const up = ((i + j) & 3) < 2;
+          x.fillStyle = up ? "rgba(255,238,232,0.13)" : "rgba(36,6,22,0.14)";
+          if (up) x.fillRect(i * P + 0.6, j * P, P - 1.2, P); else x.fillRect(i * P, j * P + 0.6, P, P - 1.2);
+        }
+        x.fillStyle = "rgba(30,4,18,0.10)";
+        for (let k = 0; k < N; k++) { x.fillRect(k * P, 0, 0.6, n); x.fillRect(0, k * P, n, 0.6); }
+      };
+      const weaveBump = (n, P) => {
+        const c = mk(n, n), x = c.getContext("2d"), N = Math.round(n / P);
+        x.fillStyle = "#606060"; x.fillRect(0, 0, n, n);
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const up = ((i + j) & 3) < 2;
+          const g = x.createLinearGradient(up ? i * P : 0, up ? 0 : j * P, up ? i * P + P : 0, up ? 0 : j * P + P);
+          g.addColorStop(0, "#5a5a5a"); g.addColorStop(0.5, up ? "#e0e0e0" : "#b0b0b0"); g.addColorStop(1, "#5a5a5a");
+          x.fillStyle = g;
+          if (up) x.fillRect(i * P + 0.4, j * P, P - 0.8, P); else x.fillRect(i * P, j * P + 0.4, P, P - 0.8);
+        }
+        return c;
+      };
       const FIG = "#5c2c80", FIG_D = "#3c1858", FIG_L = "#9a6cbc";
       const eagle = mk(320, 300), e = eagle.getContext("2d");
       e.lineJoin = "round"; e.lineCap = "round"; e.fillStyle = FIG; e.strokeStyle = FIG_D; e.lineWidth = 4;
@@ -4922,6 +4944,7 @@
           const w = fw * A, h = w * fig.height / fig.width, step = S / 3;
           for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) x.drawImage(fig, (k + 0.5) * step - w / 2, (r + 0.5) * step - h / 2, w, h);
         }
+        weaveOn(x, S, 4);   // PAROCHET_WEAVE_603: גם הצורות ארוגות
         return c;
       };
       const mirror = (cv) => { const m = mk(cv.width, cv.height), x = m.getContext("2d"); x.translate(cv.width, 0); x.scale(-1, 1); x.drawImage(cv, 0, 0); return m; };
@@ -4936,7 +4959,8 @@
       };
       const T = { eagle: tex(face(eagle, 1.15)), lionW: tex(face(mirror(lion), 1.2)), lionE: tex(face(lion, 1.2)), plain: tex(face(null)) };
       T.cherub = tex(face(cherub, 1.1));
-      const mat = (t) => new MeshStandardMaterial({ map: t, roughness: 0.95, metalness: 0 });
+      const BUMP = tex(weaveBump(S, 4)); BUMP.colorSpace = NoColorSpace;   // PAROCHET_WEAVE_603
+      const mat = (t) => { const m = new MeshStandardMaterial({ map: t, bumpMap: BUMP, bumpScale: 0.6, roughness: 0.95, metalness: 0 }); return m; };
       const M = { eagle: mat(T.eagle), lionW: mat(T.lionW), lionE: mat(T.lionE), cherub: mat(T.cherub), plain: mat(T.plain) };
       { const tf = T.plain.clone(); tf.repeat.set(PAR_W / TILE, 2.4 / TILE); tf.offset.set(0, 0); tf.needsUpdate = true; parHead.material = mat(tf); }   // 1.9.3: the bent head, in the weave
       for (const r of parRolls) r.material = M.plain;   // PAROCHET_217: the fold's edge, in the weave's own colour (not the dark of the cloth's body)

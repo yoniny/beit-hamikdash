@@ -704,10 +704,31 @@
         b.beginPath(); b.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); b.fill();
       }
     }
-    b.fillStyle = "rgba(84,16,38,0.08)";
-    for (let y = 0; y < S; y += 3) b.fillRect(0, y, S, 1);
-    b.fillStyle = "rgba(255,236,240,0.06)";
-    for (let x = 0; x < S; x += 3) b.fillRect(x, 0, 1, S);
+    // PAROCHET_WEAVE_603 (חלק ד, מראה מציאותי: ״אריגת הפרוכות״): על הרקע ועל הצורות - אריגה של ממש: חוטי שתי וערב באריג אלכסוני (שניים
+    // מעל שניים), כל חוט כאמה חלקי שלושים ושתיים, החוטים העליונים בהירים והתחתונים כהים; ומפת בליטה מאותה אריגה, כך שהאור נתפס בחוטים.
+    // הצבעים והצורות - כמות שהם (כספר שיוני הביא); צורת האריגה וגודל החוט - בחירת מודל
+    const weaveOn = (x, n, P) => {
+      const N = Math.round(n / P);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const up = ((i + j) & 3) < 2;
+        x.fillStyle = up ? "rgba(255,238,232,0.13)" : "rgba(36,6,22,0.14)";
+        if (up) x.fillRect(i * P + 0.6, j * P, P - 1.2, P); else x.fillRect(i * P, j * P + 0.6, P, P - 1.2);
+      }
+      x.fillStyle = "rgba(30,4,18,0.10)";
+      for (let k = 0; k < N; k++) { x.fillRect(k * P, 0, 0.6, n); x.fillRect(0, k * P, n, 0.6); }
+    };
+    const weaveBump = (n, P) => {
+      const c = mk(n, n), x = c.getContext("2d"), N = Math.round(n / P);
+      x.fillStyle = "#606060"; x.fillRect(0, 0, n, n);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const up = ((i + j) & 3) < 2;
+        const g = x.createLinearGradient(up ? i * P : 0, up ? 0 : j * P, up ? i * P + P : 0, up ? 0 : j * P + P);
+        g.addColorStop(0, "#5a5a5a"); g.addColorStop(0.5, up ? "#e0e0e0" : "#b0b0b0"); g.addColorStop(1, "#5a5a5a");
+        x.fillStyle = g;
+        if (up) x.fillRect(i * P + 0.4, j * P, P - 0.8, P); else x.fillRect(i * P, j * P + 0.4, P, P - 0.8);
+      }
+      return c;
+    };
     const FIG = "#5c2c80", FIG_D = "#3c1858", FIG_L = "#9a6cbc";
     // (2) an eagle with spread wings (frontal, the head in profile, the hooked beak, the fingered primaries, the talons), drawn once on a
     // 320 x 300 canvas
@@ -776,6 +797,7 @@
       x.drawImage(bg, 0, 0);
       const w = fw * A, h = w * fig.height / fig.width, step = S / 3;
       for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) x.drawImage(fig, (k + 0.5) * step - w / 2, (r + 0.5) * step - h / 2, w, h);
+      weaveOn(x, S, 4);   // PAROCHET_WEAVE_603: גם הצורות ארוגות
       return c;
     };
     const tex = (cv) => {
@@ -794,7 +816,9 @@
     const mirror = (cv) => { const m = mk(cv.width, cv.height), x = m.getContext("2d"); x.translate(cv.width, 0); x.scale(-1, 1); x.drawImage(cv, 0, 0); return m; };
     const small = mk(256, 256);
     small.getContext("2d").drawImage(bg, 0, 0, 256, 256);
-    int_texCache.parochet = { east: tex(face(eagle, 1.15)), west: tex(face(mirror(lion), 1.2)), plain: tex(small) };
+    weaveOn(small.getContext("2d"), 256, 2);   // PAROCHET_WEAVE_603
+    const bumpT = (n, P) => { const t = tex(weaveBump(n, P)); t.colorSpace = NoColorSpace; return t; };
+    int_texCache.parochet = { east: tex(face(eagle, 1.15)), west: tex(face(mirror(lion), 1.2)), plain: tex(small), bump: bumpT(S, 4), bumpSmall: bumpT(256, 2) };
     return int_texCache.parochet;
   }
   // 1.0.1-L (L.84): one wing as ONE smooth closed solid, lofted through stations. st: [{ c: centre, a: half the chord (vector), n: half the
@@ -1209,8 +1233,8 @@
     const cedarBoards = std(int_plankTex(), { roughness: 0.72 });                 // the altar's cedar boards (6:20), upright planks as the book draws them
     const altarStone = std(int_speckleTex("stone", "#a3a29c", ["rgba(70,70,68,0.45)", "rgba(222,222,216,0.5)", "rgba(120,118,112,0.5)"], 260, 2.6), { roughness: 0.86 });
     const parTex = int_parochetTex();
-    const parEast = std({ map: parTex.east }, { roughness: 0.93 }), parWest = std({ map: parTex.west }, { roughness: 0.93 });
-    const parPlain = std({ map: parTex.plain }, { roughness: 0.93 });
+    const parEast = std({ map: parTex.east, bumpMap: parTex.bump, bumpScale: 0.6 }, { roughness: 0.93 }), parWest = std({ map: parTex.west, bumpMap: parTex.bump, bumpScale: 0.6 }, { roughness: 0.93 });   // PAROCHET_WEAVE_603
+    const parPlain = std({ map: parTex.plain, bumpMap: parTex.bumpSmall, bumpScale: 0.6 }, { roughness: 0.93 });
     const parochetMats = [parEast, parWest, parPlain, parPlain, parPlain, parPlain];   // BoxGeometry faces: +x (toward the heichal), -x (toward the devir), the edges
     const flameMat = tm_lampFire(ctx.animated).mat;   // LAMP_FIRE_481 (shared/frag/lamp-fire.js): the lamps' fire alive (until now a flat 0xFFC85E)
     const smokeParts = int_smokeParts();                                       // 1.0.1-K (K.5): the incense smoke and the coals (int_smokeParts)
