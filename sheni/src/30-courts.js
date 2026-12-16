@@ -69,6 +69,22 @@
       const T = (c, srgb) => { const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; if (srgb) t.colorSpace = SRGBColorSpace; return t; };
       return new MeshStandardMaterial({ color: 0xffffff, map: T(cl, true), emissive: 0xffffff, emissiveMap: T(em, true), emissiveIntensity: 1.0, roughness: 0.9 });
     })();
+    // EMBERS_REAL_603: עצי המדורה - קליפה כהה ומבוקעת, והקצוות חרוכים: שחור, ובשוליו גחלת לוחשת (ולא עץ ארז מלוטש עם טבעות)
+    const LOG_M = (() => {
+      const mk = (draw) => { const c = document.createElement("canvas"); c.width = c.height = 128; draw(c.getContext("2d")); const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t; };
+      let q = 7717; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const bark = mk((x) => { x.fillStyle = "#3e2c1e"; x.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 90; i++) { x.strokeStyle = r() < 0.5 ? "rgba(20,12,6,0.7)" : "rgba(110,86,62,0.5)"; x.lineWidth = 1 + r() * 2.5; const X = r() * 128; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + (r() - 0.5) * 12, 40, X + (r() - 0.5) * 12, 90, X + (r() - 0.5) * 8, 128); x.stroke(); }
+        for (let i = 0; i < 30; i++) { x.fillStyle = "rgba(12,8,6,0.75)"; x.fillRect(r() * 128, r() * 128, 4 + r() * 10, 2 + r() * 3); } });
+      const end = mk((x) => { const g = x.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "#120c0a"); g.addColorStop(0.75, "#1c120c"); g.addColorStop(0.88, "#a8380c"); g.addColorStop(1, "#ff8a2a"); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 12; i++) { x.strokeStyle = "rgba(60,40,30,0.8)"; x.lineWidth = 1; x.beginPath(); x.moveTo(64, 64); const a = r() * 6.28; x.lineTo(64 + Math.cos(a) * 50, 64 + Math.sin(a) * 50); x.stroke(); } });
+      const side = new MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 1.5, roughness: 0.95 });
+      const tip = new MeshStandardMaterial({ map: end, emissive: 0xffffff, emissiveMap: end, emissiveIntensity: 0.7, roughness: 0.9 });
+      return [side, tip, tip];
+    })();
+    const charLog = (m) => { if (!m) return m; m.material = LOG_M; const g0 = m.geometry, pa = g0.attributes.position, na = g0.attributes.normal, uv = g0.attributes.uv, R = (g0.parameters && g0.parameters.radiusTop) || 0.2;
+      for (let i = 0; i < pa.count; i++) if (Math.abs(na.getY(i)) > 0.5) uv.setXY(i, pa.getX(i) / (2 * R) + 0.5, pa.getZ(i) / (2 * R) + 0.5);   // הקצה - התמונה כולה פעם אחת
+      uv.needsUpdate = true; return m; };
     // EMBERS_REAL_603: פני הגחלים ממופים ישר מלמעלה (חתיכה של פחם בגודל קבוע, כשתי אמות לאריח), ולא לפי היקף הגליל
     const emberUV = (m) => { const g0 = m && m.geometry; if (!g0 || !g0.attributes.uv) return m; const pa = g0.attributes.position, na = g0.attributes.normal, uv = g0.attributes.uv;
       for (let i = 0; i < pa.count; i++) if (Math.abs(na.getY(i)) > 0.5) uv.setXY(i, pa.getX(i) / 2, pa.getZ(i) / 2);
@@ -1004,7 +1020,7 @@
         // standing over it on three stones, locks of hair on the embers, and by the wall a stool with a razor. Sizes - model choices.
         H2.ring(g, 1.5, 0.32, M2.stoneSmooth, cx, 6.25, cz);
         emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz));
-        for (let i = 0; i < 5; i++) { const lg = H2.cyl(g, 0.16, 0.16, 2.2, M2.cedar, cx, 4.98 + (i % 2) * 0.32, cz); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
+        for (let i = 0; i < 5; i++) { const lg = charLog(H2.cyl(g, 0.16, 0.16, 2.2, M2.cedar, cx, 4.98 + (i % 2) * 0.32, cz)); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
         for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; H2.box(g, 0.55, 1.35, 0.55, M2.stoneSmooth, cx + Math.cos(a) * 1.25, 6, cz + Math.sin(a) * 1.25); }
         H2.lathe(g, [[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]], M2.bronze, cx, 7.35, cz);   // the pot
         H2.cyl(g, 0.86, 0.86, 0.06, new MeshStandardMaterial({ color: 0x8f6a3e, roughness: 0.35, emissive: 0x2a1606, emissiveIntensity: 0.4 }), cx, 8.75, cz);   // the broth
@@ -3397,7 +3413,7 @@
         const hearth = new Group(); hearth.name = "mokedHearth"; g.add(hearth);
         H2.ring(hearth, 2.4, 0.35, M2.stoneSmooth, X, FL + 0.25, Z);
         emberUV(H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z));
-        for (let i = 0; i < 6; i++) { const lg = H2.cyl(hearth, 0.22, 0.22, 3, M2.cedar, X, FL - 0.95 + (i % 2) * 0.45, Z); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
+        for (let i = 0; i < 6; i++) { const lg = charLog(H2.cyl(hearth, 0.22, 0.22, 3, M2.cedar, X, FL - 0.95 + (i % 2) * 0.45, Z)); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
         // 1.9.1 (the user: "בבית המוקד כדאי לעשות אש אמיתית"): the two cones are gone - the hearth burns with the altar's live flames (the
         // shader of 40-altar.js, made there for this place: ctx2.shared.mokedFire = { x, y, z }); the light flickers as before
         ctx2.shared.mokedFire = { x: X, y: FL + 0.4, z: Z };
