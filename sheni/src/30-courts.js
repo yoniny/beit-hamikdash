@@ -2112,6 +2112,27 @@
       };
       return { M, hide };
     })();
+    // RUMEN_REAL_603 (חלק ד, מראה מציאותי): הכרס שבלשכת המדיחין (״והכרס מדיחין אותה בבית מדיחין כל צרכה״, תמיד ד, ב) הייתה כדור ורוד
+    // חלק. עכשיו כרס של בהמה: גוף מגובשש בשתי אונות, והקרום שלה - רשת של תאים קטנים, בגוון אפור־שמנת, לחה ומבריקה מעט. הצורה והגוון - בחירת מודל
+    const RUMEN = (() => {
+      const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); let q = 4021; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+      x.fillStyle = "#d8cbb4"; x.fillRect(0, 0, 256, 256);
+      for (let j = 0; j < 22; j++) for (let i = 0; i < 22; i++) {   // התאים: משושים קטנים, דפנות בהירות ותוך כהה מעט
+        const cx = i * 12 + (j % 2) * 6 + (r() - 0.5) * 2, cy = j * 12 + (r() - 0.5) * 2, rr = 5.2 + r() * 1.2;
+        x.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.5; const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; if (k) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath();
+        x.fillStyle = "rgba(150,128,104," + (0.35 + r() * 0.25).toFixed(2) + ")"; x.fill(); x.strokeStyle = "rgba(244,236,222,0.8)"; x.lineWidth = 1.6; x.stroke();
+      }
+      for (let i = 0; i < 40; i++) { x.fillStyle = "rgba(196,150,140," + (0.1 + r() * 0.15).toFixed(2) + ")"; x.beginPath(); x.ellipse(r() * 256, r() * 256, 10 + r() * 30, 6 + r() * 14, r() * 3, 0, 6.28); x.fill(); }
+      const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(2, 2);
+      const b = new CanvasTexture(c); b.wrapS = b.wrapT = RepeatWrapping; b.repeat.set(2, 2);
+      const mat = new MeshStandardMaterial({ map: t, bumpMap: b, bumpScale: 1.2, roughness: 0.45, metalness: 0 });
+      const geo = (() => { const g2 = new SphereGeometry(1, 28, 18), pa = g2.attributes.position;
+        for (let i = 0; i < pa.count; i++) { const vx = pa.getX(i), vy = pa.getY(i), vz = pa.getZ(i);
+          const lobe = 1 + 0.18 * Math.cos(vx * 3.1) + 0.07 * Math.sin(vx * 7 + vz * 5) + 0.05 * Math.sin(vy * 9 + vx * 4);   // שתי אונות וגבשושיות
+          pa.setXYZ(i, vx * lobe, vy * lobe * (vy < 0 ? 0.75 : 1), vz * lobe); }
+        g2.computeVertexNormals(); return g2; })();
+      return (sx, sy, sz) => { const m = new Mesh(geo, mat); m.scale.set(sx, sy, sz); m.castShadow = true; return m; };
+    })();
     const clothMat = new MeshStandardMaterial({ color: 0x7d93b5, roughness: 0.9 });
     // 1.9.1: the linen and the sacks / loaves glow a little (emissive) - they lie at the bottom of rooms 13-20 high, in the walls' shade
     const linenMat = new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 });
@@ -2357,9 +2378,8 @@
       // were washed on the marble tables between the pillars, by the slaughter place - not here)
       {
         fig211(px, pz - MPIT.d / 2 - 1.0, 0, y, "kohen", 0xf1ede2, 1.4, 1, "madichinPriest");
-        const organM = new MeshStandardMaterial({ color: 0xc9a08c, roughness: 0.75 });
-        const k1 = new Mesh(new SphereGeometry(1, 14, 10), organM); k1.scale.set(0.42, 0.26, 0.32); k1.position.set(px, y + 1.05, pz - MPIT.d / 2 - 0.42); g.add(k1);
-        const k2 = new Mesh(new SphereGeometry(1, 12, 8), organM); k2.scale.set(0.26, 0.2, 0.22); k2.position.set(px + 0.28, y + 0.98, pz - MPIT.d / 2 - 0.3); g.add(k2);
+        const k1 = RUMEN(0.42, 0.26, 0.32); k1.position.set(px, y + 1.05, pz - MPIT.d / 2 - 0.42); g.add(k1);   // RUMEN_REAL_603
+        const k2 = RUMEN(0.26, 0.2, 0.22); k2.rotation.y = 1.1; k2.position.set(px + 0.28, y + 0.98, pz - MPIT.d / 2 - 0.3); g.add(k2);
         ctx2.labels.push({ text: "״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב)", x: px, y: y + 3.6, z: pz - MPIT.d / 2 - 0.7, size: 0.9, far: 140 });
       }
       lbl("משם מסבה עולה לגג בית הפרוה", cx - 0.45, y + 8.4, cz - 5, 1.1);   // MESIBAH_ROOM_503 (עד עכשיו ״פתח למסיבה״ - הדלת איננה, והמסיבה בפנים)   // SOUTH_SMALL_430: the door x 72.85..75.25 - clear of the west wall (x 72..72.8), its leaf not in it
@@ -2372,8 +2392,7 @@
       H2.box(g, 1.6, 0.9, 1.1, M2.stoneSmooth, bx, y, bz); H2.box(g, 1.3, 0.05, 0.8, water, bx, y + 0.8, bz);
       H2.cyl(g, 0.38, 0.3, 0.6, M2.bronze, cx + 1.6, y, cz - 4.0, 12);
       fig211(cx + 0.05, cz - 0.4, Math.PI / 2, y, "kohen", 0xf1ede2, 1.4, 1, "madichinPriestT");
-      const organM = new MeshStandardMaterial({ color: 0xc9a08c, roughness: 0.75 });
-      const k1 = new Mesh(new SphereGeometry(1, 14, 10), organM); k1.scale.set(0.42, 0.26, 0.32); k1.position.set(cx + 1.05, y + 1.65, cz - 2.2); g.add(k1);
+      const k1 = RUMEN(0.42, 0.26, 0.32); k1.position.set(cx + 1.05, y + 1.65, cz - 2.2); g.add(k1);   // RUMEN_REAL_603
       ctx2.labels.push({ text: "״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב)", x: cx + 1, y: y + 3.6, z: cz - 2.2, size: 0.9, far: 140 });
       lbl("משם מסבה עולה לגג בית הפרוה", cx + 0.5, y + 5.2, cz - 5, 1.1);
     };
