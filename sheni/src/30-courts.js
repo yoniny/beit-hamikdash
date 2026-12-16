@@ -51,7 +51,28 @@
     const clay = M2.plaster.clone();
     clay.color = new Color(11569512);
     const goldDoor = M2.gold.clone();
-    const ember = new MeshStandardMaterial({ color: 2363398, emissive: 16734744, emissiveIntensity: 1.6, roughness: 0.9 });
+    // EMBERS_REAL_603 (חלק ד, מראה מציאותי): הגחלים (בית המוקד, מדורת לשכת הנזירים, התנור) היו משטח כתום אחיד. עכשיו גחלים: חתיכות
+    // פחם כהות, שקצותיהן לוחשים, ובין החתיכות זוהר כתום־צהוב. הצורות והצבעים - בחירת מודל
+    const ember = (() => {
+      const S = 256, mk = () => { const c = document.createElement("canvas"); c.width = c.height = S; return c; };
+      const em = mk(), e = em.getContext("2d"), cl = mk(), x = cl.getContext("2d"); let q = 9131; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+      e.fillStyle = "#e0621a"; e.fillRect(0, 0, S, S); x.fillStyle = "#3a1a0c"; x.fillRect(0, 0, S, S);
+      for (let i = 0; i < 320; i++) {
+        const cx = r() * S, cy = r() * S, rr = 8 + r() * 16, n = 5 + Math.floor(r() * 4), pts = [];
+        for (let k = 0; k < n; k++) { const a = k / n * 6.2832 + r() * 0.6, d = rr * (0.6 + r() * 0.5); pts.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d]); }
+        const path = (c, sc) => { c.beginPath(); pts.forEach(([px, py], k) => { const X = cx + (px - cx) * sc, Y = cy + (py - cy) * sc; if (k) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.closePath(); };
+        const hot = r() < 0.3;
+        e.fillStyle = hot ? "#c84a10" : "#7a2608"; path(e, 1); e.fill(); e.fillStyle = hot ? "#5a1804" : "#1a0802"; path(e, 0.72); e.fill();
+        x.fillStyle = "#2a1a14"; path(x, 1); x.fill(); x.fillStyle = r() < 0.35 ? "#6a625c" : "#14100e"; path(x, 0.72); x.fill();   // (חלקן מכוסות אפר)
+        for (let k = 0; k < 3; k++) { e.strokeStyle = "rgba(255,150,40,0.7)"; e.lineWidth = 1; e.beginPath(); e.moveTo(cx + (r() - 0.5) * rr, cy + (r() - 0.5) * rr); e.lineTo(cx + (r() - 0.5) * rr, cy + (r() - 0.5) * rr); e.stroke(); }
+      }
+      const T = (c, srgb) => { const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; if (srgb) t.colorSpace = SRGBColorSpace; return t; };
+      return new MeshStandardMaterial({ color: 0xffffff, map: T(cl, true), emissive: 0xffffff, emissiveMap: T(em, true), emissiveIntensity: 1.0, roughness: 0.9 });
+    })();
+    // EMBERS_REAL_603: פני הגחלים ממופים ישר מלמעלה (חתיכה של פחם בגודל קבוע, כשתי אמות לאריח), ולא לפי היקף הגליל
+    const emberUV = (m) => { const g0 = m && m.geometry; if (!g0 || !g0.attributes.uv) return m; const pa = g0.attributes.position, na = g0.attributes.normal, uv = g0.attributes.uv;
+      for (let i = 0; i < pa.count; i++) if (Math.abs(na.getY(i)) > 0.5) uv.setXY(i, pa.getX(i) / 2, pa.getZ(i) / 2);
+      uv.needsUpdate = true; return m; };
     // RAILS_211 (the user, 14.11.2026: "כל המדרגות שהיו מהר הבית לעזרה להוסיף מעקה ולכתוב בחירת מודל"): a bronze rail on both sides of
     // every straight flight from the mount up to the courts - built in the flight's own frame (H2.stairs: rising along +x, its width
     // along z): posts on the steps, and a sloped handrail over them. The rails are not in the sources - a model choice (so the label)
@@ -982,7 +1003,7 @@
         // (Numbers 6:18). A hearth (a stone ring, embers, logs and the altar's live flames - 40-altar.js, ctx2.shared.nazirFire), the pot
         // standing over it on three stones, locks of hair on the embers, and by the wall a stool with a razor. Sizes - model choices.
         H2.ring(g, 1.5, 0.32, M2.stoneSmooth, cx, 6.25, cz);
-        H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz);
+        emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz));
         for (let i = 0; i < 5; i++) { const lg = H2.cyl(g, 0.16, 0.16, 2.2, M2.cedar, cx, 4.98 + (i % 2) * 0.32, cz); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
         for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; H2.box(g, 0.55, 1.35, 0.55, M2.stoneSmooth, cx + Math.cos(a) * 1.25, 6, cz + Math.sin(a) * 1.25); }
         H2.lathe(g, [[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]], M2.bronze, cx, 7.35, cz);   // the pot
@@ -3375,7 +3396,7 @@
         // כל עץ הוזז לבדו, ובהדגמת הפייסות נראו העצים בצד המדורה
         const hearth = new Group(); hearth.name = "mokedHearth"; g.add(hearth);
         H2.ring(hearth, 2.4, 0.35, M2.stoneSmooth, X, FL + 0.25, Z);
-        H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z);
+        emberUV(H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z));
         for (let i = 0; i < 6; i++) { const lg = H2.cyl(hearth, 0.22, 0.22, 3, M2.cedar, X, FL - 0.95 + (i % 2) * 0.45, Z); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
         // 1.9.1 (the user: "בבית המוקד כדאי לעשות אש אמיתית"): the two cones are gone - the hearth burns with the altar's live flames (the
         // shader of 40-altar.js, made there for this place: ctx2.shared.mokedFire = { x, y, z }); the light flickers as before
@@ -3940,7 +3961,7 @@
         const ox = bx + 2.6, oz = bz + 1.1, OY = FL + 0.3;
         H2.cyl(LG, 2.0, 2.05, 0.3, M2.stoneSmooth, ox, FL, oz, 28);
         H2.lathe(LG, [[1.85, 0], [1.62, 2.3], [1.42, 2.3], [1.5, 0.45], [0, 0.45]], metal, ox, OY, oz, 32);
-        H2.cyl(LG, 1.45, 1.45, 0.08, ember, ox, OY + 0.46, oz, 24);
+        emberUV(H2.cyl(LG, 1.45, 1.45, 0.08, ember, ox, OY + 0.46, oz, 24));
         { const hole = new Mesh(new BoxGeometry(0.12, 0.5, 0.62), darkMat); hole.position.set(ox - 1.78, OY + 0.32, oz); LG.add(hole); }
         ctx2.shared.ovenFire = { x: ox, y: OY + 0.5, z: oz };
         for (const s of [-1, 1]) { mould(LG, pierced, ox + s * 0.5, OY + 1.25, oz, 0); loaf(LG, crust, ox + s * 0.5, OY + 1.25, oz, 0); }
