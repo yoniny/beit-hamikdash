@@ -5702,14 +5702,29 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             const lodKeep = lods.map((L) => [L.near.visible, L.mid && L.mid.visible, L.far && L.far.visible]);
             const scn = new Scene();
             scn.environment = ctx.scene.environment || null;
-            const hemi = new HemisphereLight(0xfff3df, 0x5a4734, 1.3);
-            const key = new DirectionalLight(0xffe6c2, 2.7);
-            key.position.set(-3.5, 7, 6);
-            const rim = new DirectionalLight(0xdfe7ff, 0.7);
-            rim.position.set(5, 4, -4);
-            scn.add(hemi);
-            scn.add(key);
-            scn.add(rim);
+            // FLY_HITCH_603: the lights of the picture are copies of the model's own visible lights - the same kinds and the same number
+            // (and the same fog), so that every material draws with the program it already has, and nothing is compiled for the picture
+            // (until 6.0.2 - a hemisphere and two directional lights: four new programs, seconds on a weak computer). The first
+            // directional light is the key light, the hemisphere the sky light, the first point light the rim; the others give nothing
+            scn.fog = ctx.scene.fog || null;
+            const shownL = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+            const lights = [];
+            ctx.scene.traverse((o) => { if (o.isLight && shownL(o)) lights.push(o); });
+            let gotKey = false, gotRim = false, gotHemi = false;
+            for (const L0 of lights) {
+              const L = L0.clone();
+              if (L.isDirectionalLight && !gotKey) { gotKey = true; L.color.set(0xffe6c2); L.intensity = 2.7; L.position.set(-3.5, 7, 6); if (L.target) L.target.position.set(0, 0, 0); }
+              else if (L.isHemisphereLight && !gotHemi) { gotHemi = true; L.color.set(0xfff3df); L.groundColor.set(0x5a4734); L.intensity = 1.3; }
+              else if (L.isPointLight && !gotRim) { gotRim = true; L.color.set(0xdfe7ff); L.intensity = 36; L.distance = 0; L.decay = 2; L.position.set(5, 4, -4); }
+              else L.intensity = 0;
+              if (L.shadow && L.shadow.mapSize) L.shadow.mapSize.set(256, 256);   // (a small shadow map of its own, released after the picture)
+              scn.add(L);
+              if (L.target && L.target !== L) scn.add(L.target);
+            }
+            if (!lights.length) {   // (never in the model - but the picture still has light)
+              const hemi = new HemisphereLight(0xfff3df, 0x5a4734, 1.3), key = new DirectionalLight(0xffe6c2, 2.7);
+              key.position.set(-3.5, 7, 6); scn.add(hemi); scn.add(key);
+            }
             let cv = null;
             try {
               scn.add(fig);   // (out of the model's scene for this moment)
@@ -5727,6 +5742,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               if (prep) { const R = ctx.renderer; prep = R && typeof R.compileAsync === "function" ? R.compileAsync(scn, cam) : Promise.resolve(); }   // FLY_HITCH_603
               else cv = barGrab(scn, cam, 120, 160, [0x000000, 0xffffff]);
             } finally {
+              scn.traverse((o) => { if (o.isLight && o.shadow && typeof o.shadow.dispose === "function") { try { o.shadow.dispose(); } catch (_) {} } });   // FLY_HITCH_603
               if (keep.parent) keep.parent.add(fig); else scn.remove(fig);
               fig.position.copy(keep.pos);
               fig.quaternion.copy(keep.quat);

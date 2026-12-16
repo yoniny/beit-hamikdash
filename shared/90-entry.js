@@ -4276,7 +4276,10 @@
       if (F.useLights && lightsReady()) {
         const lamp = F.lamp.on ? F.lamp : null, nF = F.lights.length - (lamp ? 1 : 0);
         const near = F.groups.filter((G) => G.vis && G.d < 160).sort((a, b) => a.d - b.d).slice(0, nF);
-        lightsIn(near.length > 0 || !!lamp);
+        // FLY_HITCH_603: the fires' lights come in only when no flight is on - a material made on the way (a wall faded, a reading
+        // switched) still needs its program for three more lights, and that compile stops a frame; better after the flight than in it
+        const wantIn = near.length > 0 || !!lamp;
+        if (!(wantIn && !F.lightsIn && flyAnim)) lightsIn(wantIn);
         F.lights.forEach((L, i) => {
           // NIGHT_DEMO_487: a night demonstration's place lit round where the eye looks (a warm light, as of torches); no new light - the
           // last of the three fires' lights (their shaders are ready), so the first night of a demonstration does not stop to compile
