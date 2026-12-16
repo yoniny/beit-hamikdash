@@ -572,7 +572,9 @@
       H2.box(g, gx1 - gx0 - 2 * gt, 0.03, gz1 - gz0 - 2 * gt, M2.stoneSmooth, gcx, AZ, (gz0 + gz1) / 2).name = "gazitFloor";
       // GAZIT_LINE_603 (יוני, 16.12.2026: ״הקו שבאמצע הלשכה... יסומן רק לאורך החלק שבתוך העזרה. מצפון לכותל העזרה, כל רוחב הלשכה חול״): הפס
       // מגיע עד פני כותל החצר הצפוניים (z ‎-70) בלבד. עד עכשיו נמשך לכל אורך הלשכה
-      { const lz0 = gcz - 2.5, lz1 = gz1 - gt; H2.box(g, 0.24, 0.04, lz1 - lz0, M2.bronze, gcx, AZ + 0.03, (lz0 + lz1) / 2).name = "gazitHalvesLine"; }
+      { const lz0 = gcz - 2.5, lz1 = gz1 - gt; H2.box(g, 0.24, 0.04, lz1 - lz0, M2.bronze, gcx, AZ + 0.03, (lz0 + lz1) / 2).name = "gazitHalvesLine"; 
+        // GAZIT_BAR_603 (יוני, 16.12.2026, 9: ״ב״): ועוד פס לרוחב, על קו פני כותל החצר (z ‎-70), מן הפס שבאמצע עד הכותל המזרחי - סוגר את חצי הקודש
+        { const bx0 = gcx, bx1 = gx1 - gt; H2.box(g, bx1 - bx0, 0.04, 0.24, M2.bronze, (bx0 + bx1) / 2, AZ + 0.03, lz0).name = "gazitHalvesBar"; } }
       // the walls (holes: the holy door 5 x 9 and the profane door 4 x 9 from the floor - 1.0.1-L: a 0.04 sill, so that the hole's bottom face
       // is not coplanar with the floor (it z-fought with the marble / the paving); windows 2 x 3 with the sill 14 above the floor -
       // in the side walls only where the court wall (z -70..-65) does not stand outside them)
@@ -694,7 +696,8 @@
         const GFL = 0.03;
         // PEOPLE_KIT_204: a judge on each seat, his face as the seat's; the one in the middle a little larger; the beards white by
         // him, grey further and black-brown at the row's two ends ("יושבין לפניו כפי שניהם וכפי מעלתם", the Rambam, Sanhedrin 1:3)
-        PPG.crowd(g, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0, Math.PI), [SX, SZ], false), { y: AZ + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
+        // SANH_CHOL_603 (יוני, 16.12.2026; יומא כה. ״אין ישיבה בעזרה אלא למלכי בית דוד בלבד״): שני קצות השורה מקוצרים מעט, כדי שכל דיין ישב ממערב לפס
+        PPG.crowd(g, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0.2, Math.PI - 0.2), [SX, SZ], false), { y: AZ + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
         const stRound = new Group(), stStraight = new Group();
         stRound.name = "sanhedrinStudentsRound";
         stStraight.name = "sanhedrinStudentsStraight";
@@ -710,7 +713,8 @@
         PPG.crowd(stStraight, [1.2, 2.1, 3.0].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [SX - dx, SZ + (i - 11) * 1.2, -Math.PI / 2])), { y: AZ + GFL, s: PS, pose: "ground", kind: "student", name: "sanhedrinFigures" });   // GAZIT_MEIRI_137: north-south
         ctx.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; const LS = ctx.shared.lesserStudents; if (LS) { for (const x of LS.rounds) x.visible = this.mode === "round"; for (const x of LS.straights) x.visible = this.mode === "straight"; } return this.mode; } };   // 1.3.7: the lesser chambers' rows too
         // the two scribes of the judges, standing in the half circle before them
-        PPG.crowd(g, [-(SA - 8.12), SA - 8.12].map((sx) => [SX + 0.5, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: PS, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
+        // SCRIBES_WEST_603 (יוני: ״מערב״): הסופרים ממערב לפס
+        PPG.crowd(g, [-(SA - 8.12), SA - 8.12].map((sx) => [SX - 0.55, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: PS, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
         // the names inside: a layer that goes with the open roof (the pill "crt-gazit-roof")
         const gazitIn = new Group();
         gazitIn.name = "gazitInside";

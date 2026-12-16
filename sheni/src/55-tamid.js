@@ -507,6 +507,7 @@
         bronze: tm_copper(0xb7823e, 0.35, { metalness: 0.8 }),   // COPPER_C (fix-c): the book's copper (shared/frag/copper.js; until now std(0xb7823e))
         wood: std(0x7c5130, { roughness: 0.95 }),   // WOOD_BACK_441 (the user 25.11.2026: "שוב הלפד מוצג כך! 4 פעמים הבטחת שתיקנת" - a white stick): this line was swallowed into COPPER_C's comment above - MAT.wood undefined, and every wooden thing of the morning service (the torches' sticks, the officer's staff, the knife's handle - 19 places) drawn in three's default material: white
         woodNew: std(0xd2a46c, { roughness: 0.9, emissive: 0xff5a10, emissiveIntensity: 0 }),
+        logNew: tm_freshLogMat(0xff5a10),   // FRESH_LOG_603: העצים החדשים - קליפה וקצוות חתוכים (shared/frag/char-log.js)
         ash: std(0x77726c, { roughness: 1 }), wool: std(0xf1ece0, { roughness: 1 }), woolDark: std(0x8c8072, { roughness: 1 }),
         portion: std(0xc79a8c, { roughness: 0.85 }), flour: std(0xf8f5ec, { roughness: 1 }), cake: std(0xd8ad62, { roughness: 0.85 }),
         salt: std(0xffffff, { roughness: 0.6 }), cloth: std(0xfaf8f2, { roughness: 0.95, side: DoubleSide }),
@@ -1528,7 +1529,7 @@
       };
       prop("tool1", toolS(), null, false); prop("tool2", toolF(), null, false); prop("tool3", toolS(), null, false); prop("tool4", toolF(), null, false);
       const logGeo = new CylinderGeometry(0.22, 0.22, 3.2, 8).rotateZ(HP);
-      for (let i = 1; i <= 4; i++) prop("carry" + i, mesh(logGeo, MAT.woodNew), { p: [0, -0.15, 0.25], r: [0, HP, 0] }, false);
+      for (let i = 1; i <= 4; i++) prop("carry" + i, tm_freshLog(mesh(logGeo, MAT.woodNew), MAT.logNew), { p: [0, -0.15, 0.25], r: [0, HP, 0] }, false);
       // ONE_KOHEN_211 (the refuter, R-04): the two gezirin of the morning in the hands of the one who won the terumah (below, SC.maarachah)
       // - two flat boards an amah by an amah, as the model's own (40-altar.js GEZIRIN_DEFAULT_195: Zevachim 62b "אורכן אמה, ורוחבן אמה")
       { const g2 = new Group(); for (const dy of [0, 0.13]) g2.add(mesh(new BoxGeometry(0.94, 0.1, 0.94), MAT.woodNew, 0, dy, 0)); prop("carryT", g2, { p: [0, -0.2, 0.42], r: [0, 0, 0] }, false); }
@@ -1537,8 +1538,8 @@
       // second pyre at (46, 5), 1.5 x 1, its top TOP + 0.7 (addPyre)
       const L1 = [], L2 = [];
       const GPZ = ACZ + 4.5;
-      for (const dz of [-3.4, -2.4, 2.4, 3.4]) { const m = mesh(new CylinderGeometry(0.22, 0.22, 4.3, 8).rotateZ(HP), MAT.woodNew, 61.95, TOP0 + 3.22, GPZ + dz); altarG.add(m); L1.push(m); }
-      for (const z of [4.6, 5.0, 5.4]) { const m = mesh(new CylinderGeometry(0.1, 0.1, 1.4, 7).rotateZ(HP), MAT.woodNew, 46, TOP0 + 0.8, z); altarG.add(m); L2.push(m); }
+      for (const dz of [-3.4, -2.4, 2.4, 3.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.22, 0.22, 4.3, 8).rotateZ(HP), MAT.woodNew, 61.95, TOP0 + 3.22, GPZ + dz), MAT.logNew); altarG.add(m); L1.push(m); }
+      for (const z of [4.6, 5.0, 5.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.1, 0.1, 1.4, 7).rotateZ(HP), MAT.woodNew, 46, TOP0 + 0.8, z), MAT.logNew); altarG.add(m); L2.push(m); }
       // the model's own gezirin (40-altar.js): hidden until the stage that lays them. GEZ_FIND_211: since 1.9.5 they are two boards
       // 0.94 x 0.1 x 0.94 (GEZIRIN_DEFAULT_195), and this search still looked for the old beams 4.5 x 1 x 1 - it found nothing, so the two
       // boards lay on the pyre from the demonstration's first second. Both sizes are looked for now.
@@ -2287,7 +2288,8 @@
     const GZX = 86.25, GZZ = -67 + GZD;   // PAYIS_PLACE_603   // GAZIT_PLACE_211: the middle of the hall's east half (60, -63.3 until 2.0.1 - where the hall stood before 1.9.5)
     const gather = (a, ids, t0, t1) => {   // all into the hall of hewn stone, its holy half ("מקום הפייס"), round the officer (model choice: an
       // ellipse, the officer in its gap at the door's side)
-      for (const [k, x, z, yaw] of ringSpots(ids, GZX, GZZ, 2.5, GZB, HP, 0.42)) {   // PAYIS_HOLY_603: GZB (7.4 עד עכשיו)   // GAZIT_PLACE_211: the east half is ten by twenty-two, long north-south
+      for (const [k, x, z, yaw] of ringSpots(ids, GZX, GZZ, 2.25, GZB, HP, 0.42)) {   // RING_NARROW_603 (יוני, 16.12.2026, 11: ״א״): חצי אמה צר יותר (2.5 עד עכשיו) - הכהנים המערביים עברו את הפס בשליש אמה אל צד החול; עכשיו כל העיגול ממזרח לפס, במרכז החלק שבקודש
+          // PAYIS_HOLY_603: GZB (7.4 עד עכשיו)   // GAZIT_PLACE_211: the east half is ten by twenty-two, long north-south
         if (a.seen(k)) a.go(k, [x, z], t0, t1, { yaw });
         else a.at(k, x, z, yaw, t0);
       }
@@ -4394,6 +4396,7 @@
       for (const m of W.modelGez) m.visible = N.gz > 0.5;
       if (SH.altarNight && fnc(SH.altarNight.set)) SH.altarNight.set(N.night);   // NIGHT_COALS_304
       W.MAT.woodNew.emissiveIntensity = 0.55 * N.glow;
+      if (W.MAT.logNew) for (const lm of W.MAT.logNew) lm.emissiveIntensity = 0.55 * N.glow;   // FRESH_LOG_603
       const T = SH.tapuach;
       if (T && T.heap) { const h = T.heap; if (!h.userData.s0) h.userData.s0 = h.scale.clone(); const s0 = h.userData.s0; h.scale.set(s0.x * Math.sqrt(N.tap), s0.y * N.tap, s0.z * Math.sqrt(N.tap)); }
       const g = SH.goldenAltar;

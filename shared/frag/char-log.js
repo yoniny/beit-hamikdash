@@ -21,4 +21,28 @@
     for (let i = 0; i < pa.count; i++) if (Math.abs(na.getY(i)) > 0.5) uv.setXY(i, pa.getX(i) / (2 * R) + 0.5, pa.getZ(i) / (2 * R) + 0.5);
     uv.needsUpdate = true; return m;
   }
+  // FRESH_LOG_603 (יוני, 16.12.2026: ״עצי המערכה, רק תראה שזה טופל גם בהדגמות״): העצים החדשים שמביאים בהדגמות (סידור המערכה בעבודת הבוקר)
+  // - עצים שלא נשרפו עדיין: קליפה חומה־אפרפרה, והקצוות חתוכים, עץ בהיר וטבעות. tm_freshLogMat() - מערך של שלושה חומרים חדשים בכל קריאה
+  // (צד, ראש, תחתית), כי ההדגמה מדליקה אותם (emissive) בשעת השריפה
+  function tm_freshLogMat(emissive) {
+    const mk = (draw) => { const c = document.createElement("canvas"); c.width = c.height = 128; draw(c.getContext("2d")); const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t; };
+    let q = 9917; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const bark = mk((x) => { x.fillStyle = "#6e5a46"; x.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 80; i++) { x.strokeStyle = r() < 0.5 ? "rgba(52,40,30,0.6)" : "rgba(160,140,118,0.45)"; x.lineWidth = 1 + r() * 2.5; const X = r() * 128; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + (r() - 0.5) * 12, 40, X + (r() - 0.5) * 12, 90, X + (r() - 0.5) * 8, 128); x.stroke(); } });
+    const cut = mk((x) => { x.fillStyle = "#d9b98a"; x.fillRect(0, 0, 128, 128);
+      for (let k = 1; k < 9; k++) { x.strokeStyle = "rgba(150,108,62," + (0.35 + r() * 0.3).toFixed(2) + ")"; x.lineWidth = 1 + r(); x.beginPath(); x.arc(64 + (r() - 0.5) * 3, 64 + (r() - 0.5) * 3, k * 7, 0, 6.2832); x.stroke(); }
+      x.strokeStyle = "#5a4634"; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 61, 0, 6.2832); x.stroke(); });
+    const e = emissive || 0x000000;
+    const side = new MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 1.2, roughness: 0.92, emissive: e, emissiveIntensity: 0 });
+    const end = new MeshStandardMaterial({ map: cut, roughness: 0.85, emissive: e, emissiveIntensity: 0 });
+    return [side, end, end];
+  }
+  function tm_freshLog(m, mats) {   // כמו tm_charLog - הקצוות ממופים כך שהתמונה כולה על כל קצה
+    if (!m) return m; m.material = mats; const g0 = m.geometry, pa = g0.attributes.position, na = g0.attributes.normal, uv = g0.attributes.uv, R = (g0.parameters && g0.parameters.radiusTop) || 0.2;
+    let bx = 0, by = 0, bz = 0; for (let i = 0; i < pa.count; i++) { bx = Math.max(bx, Math.abs(pa.getX(i))); by = Math.max(by, Math.abs(pa.getY(i))); bz = Math.max(bz, Math.abs(pa.getZ(i))); }
+    const axis = bx >= by && bx >= bz ? 0 : by >= bz ? 1 : 2;   // ציר הגליל - הארוך שבשלושה
+    for (let i = 0; i < pa.count; i++) { const n = [na.getX(i), na.getY(i), na.getZ(i)], p = [pa.getX(i), pa.getY(i), pa.getZ(i)];
+      if (Math.abs(n[axis]) > 0.5) { const o = [0, 1, 2].filter((k) => k !== axis); uv.setXY(i, p[o[0]] / (2 * R) + 0.5, p[o[1]] / (2 * R) + 0.5); } }
+    uv.needsUpdate = true; return m;
+  }
   // ===== CHAR_LOG_603 END
