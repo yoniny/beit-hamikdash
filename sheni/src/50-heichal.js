@@ -1537,7 +1537,9 @@
     H2.box(RG, 2, 107 - RF, 20, M2.marble, -66.5, RF, 0);   // HEI_WINDOWS_488: from the roof; the outer four amot open at the Holy of Holies' two west windows
     H2.box(RG, 4, HW_Y0 - RF, 20, M2.marble, -69.5, RF, 0);
     outerWalls.push(H2.box(RG, 5, 2, 60, M2.marble, -80, RF, 0));            // x -82.5..-77.5, z -30..30: HOUSE_NARROW_501 - a parapet over the roof (until 5.0.0 the walk's wall 52..60, its piers and a mass over them to 107)
-    H2.box(RG, 6, 0.3, 60, M2.marble, -74.5, RF - 0.25, 0);                      // the west walk's floor (z -30..30)
+    // (16.12.2026, סריקת ההבהובים: רצפת ההילוך שבמערב ורצפות ההילוך שבצפון ובדרום חפפו בשתי הפינות באותו גובה, בשני גוונים, והבהבו;
+    // זו שבמערב - מאית אמה מתחתן)
+    H2.box(RG, 6, 0.3, 60, M2.marble, -74.5, RF - 0.26, 0);                      // the west walk's floor (z -30..30)
     ctx2.labels.push({ text: "התאים — שלושים ושמונה, בשלוש קומות", x: -40, y: RF + 2.5, z: 36.5, size: 1.6, layer: "cellsRoof" + RF });
     }   // ROOF_502: the roofs
     H2.box(cellsG, 4, 107 - HW_Y1, 20, M2.marble, -69.5, HW_Y1, 0);
