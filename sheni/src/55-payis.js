@@ -157,7 +157,7 @@
       const cap = new Mesh(gCap, mElder);
       cap.position.y = 1.645;
       ELDER.add(cap);
-      ELDER.position.set(83.05, FYG, ctx2.shared.payisDz != null ? -73.5 + ctx2.shared.payisDz : -67);   // GAZIT_GAP_603: הזקן נשאר שש אמות וחצי מעיגול הפייס (z ‎-80.5), כדי שתמונת ההדגמה לא תשתנה; אמצע המיתר זז שתי אמות צפונה ממנו (‎-82.5)   // GAZIT_FULL_603: אמצע המיתר כפי שהלשכה נותנת אותו (30-courts.js)   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
+      ELDER.position.set(ctx2.shared.payisDz != null ? 82.7 : 83.05, FYG, -67 + (ctx2.shared.payisDz || 0));   // PAYIS_HOLY_603: הזקן בחצי המערבי (החול), ממערב לפס, מול עיגול הפייס - ״פייס במזרחה, וזקן יושב במערבה״. מקומו המדויק - בחירת מודל (עד עכשיו על המיתר, שש אמות וחצי מצפון לעיגול; התלמידים שישבו כאן אינם מוצגים בשעת הפייס, 30-courts.js)   // GAZIT_GAP_603: הזקן נשאר שש אמות וחצי מעיגול הפייס (z ‎-80.5), כדי שתמונת ההדגמה לא תשתנה; אמצע המיתר זז שתי אמות צפונה ממנו (‎-82.5)   // GAZIT_FULL_603: אמצע המיתר כפי שהלשכה נותנת אותו (30-courts.js)   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
       ELDER.scale.setScalar(FS);
       g.add(ELDER);
     }
@@ -430,10 +430,9 @@
       capEl.style.display = "flex";
     };
     // ---------- the places
-    // PAYIS_PLACE_603 (בעקבות GAZIT_FULL_603): חצי הגורן התארך, ואמצע המיתר - מקומו של הזקן (״וזקן יושב במערבה״) - זז שבע אמות צפונה. עיגול
-    // הפייס, המבטים שעליו ונושאי האבוקות זזים אותן שבע אמות (GZD), כדי שהזקן יישאר שש אמות וחצי מן העיגול ובתוך התמונה, כמו שהיה. בלי זה הוא
-    // נמדד בשולי התמונה העליונים ומחוצה לה (0.94 ו־1.07 מחצי גובה המסך)
-    const GZD = ctx2.shared.payisDz != null ? ctx2.shared.payisDz : 0;   /* GAZIT_GAP_603: שבע אמות קבועות (30-courts.js), לא לפי אמצע המיתר */
+    // PAYIS_HOLY_603: עיגול הפייס, המבטים שעליו ונושאי האבוקות עומדים במקום שהלשכה נותנת (30-courts.js, payisDz) - בחלק שבקודש, שבתוך העזרה
+    // (עד 6.0.3 ב־z ‎-67, ובסבב PAYIS_PLACE_603 שבע אמות צפונה משם, אחרי אמצע המיתר)
+    const GZD = ctx2.shared.payisDz != null ? ctx2.shared.payisDz : 0;   /* PAYIS_HOLY_603: מקום העיגול כפי שהלשכה נותנת אותו (30-courts.js), בחלק שבקודש */
     const GZ = { x: 86.25, z: -67 + GZD, r: 2.4, y: FYG };   // NORTH_CHAMBERS_N2: the holy half is 5.5 wide now (10 until now): the ring, r 2.4 (3.9 until now)                       // the ring in the Gazit's east half ("פייס במזרחה")
     const refreshFYG = () => { FYG = FYG0 + (ctx2.shared.israelLift ? ctx2.shared.israelLift() : 0); GZ.y = FYG; ELDER.position.y = FYG; };
     const MK = { x: -18, z: -61.6, r: 2.7, y: LV.KOH };   // HEARTH_RING_503 (יוני, 13.12.2026: ״יש כהן בתוך המדורה״): r 2.7 - הצפוניים שבעיגול עמדו על שפת המדורה (-64.6; שפתה ב־-64.75), עכשיו חצי אמה ממנה; והדרומיים חצי אמה מן הכותל

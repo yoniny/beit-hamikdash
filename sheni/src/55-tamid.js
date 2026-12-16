@@ -149,7 +149,7 @@
     // the south wall at x 79.75..82.25) - but this demo, written after that, still gathered the priests where the hall had stood
     // before (x 47..73): in the open court, west of the building. Now: the ring in the hall's east half, as the lots demo's
     // (55-payis.js: its centre (84, -67)), the way in by the hall's own door, and the lots demo's eye over it.
-    const GZD = ctx2.shared.payisDz != null ? ctx2.shared.payisDz : 0;   /* GAZIT_GAP_603: שבע אמות קבועות (30-courts.js), לא לפי אמצע המיתר */   // PAYIS_PLACE_603 (55-payis.js): מקום הפייס שבע אמות צפונה, והמבט שעליו עמו
+    const GZD = ctx2.shared.payisDz != null ? ctx2.shared.payisDz : 0;   /* PAYIS_HOLY_603: מקום העיגול כפי שהלשכה נותנת אותו (30-courts.js), בחלק שבקודש */   // PAYIS_PLACE_603 (55-payis.js): מקום הפייס שבע אמות צפונה, והמבט שעליו עמו
     const GZV = [[86.6, 53, -57.5 + GZD], [86.3, 16.6, -67.6 + GZD]];   // the hall of hewn stone from above its south wall (its roof opened)
     const menView = () => {
       const m = SH.menorah;
@@ -2281,14 +2281,17 @@
       return RISE.map((r) => { let b = -1, bd = 1e9; spots.forEach((x, j) => { const d = Math.hypot(x[0] - r[0], x[1] - r[1]); if (!used.has(j) && d < bd) { bd = d; b = j; } }); used.add(b); return spots[b]; });
     })();
     const byHearth = (p) => { const sd = p[0] < -18 ? -1 : 1; return p[1] < -67.5 ? [[-18 + sd * 3.6, -70.6], [-18 + sd * 3.6, -64.4]] : p[1] < -64.4 ? [[-18 + sd * 3.6, -64.4]] : []; };
+    // PAYIS_HOLY_603 (הכרעת יוני, 16.12.2026: ״פיס - תעביר לקודש״): הכהנים מתקבצים בחלק שבקודש שבתוך העזרה (z ‎-70..-56, ארבע עשרה אמות), ולכן
+    // העיגול המוארך שלהם קצר יותר - 12.6 לאורך (14.8 עד עכשיו), כדי שלא יעבור את קו הכותל הצפוני ולא ייכנס בכותל הדרומי
+    const GZB = ctx2.shared.payisDz != null ? 6.3 : 7.4;
     const GZX = 86.25, GZZ = -67 + GZD;   // PAYIS_PLACE_603   // GAZIT_PLACE_211: the middle of the hall's east half (60, -63.3 until 2.0.1 - where the hall stood before 1.9.5)
     const gather = (a, ids, t0, t1) => {   // all into the hall of hewn stone, its holy half ("מקום הפייס"), round the officer (model choice: an
       // ellipse, the officer in its gap at the door's side)
-      for (const [k, x, z, yaw] of ringSpots(ids, GZX, GZZ, 2.5, 7.4, HP, 0.42)) {   // GAZIT_PLACE_211: the east half is ten by twenty-two, long north-south
+      for (const [k, x, z, yaw] of ringSpots(ids, GZX, GZZ, 2.5, GZB, HP, 0.42)) {   // PAYIS_HOLY_603: GZB (7.4 עד עכשיו)   // GAZIT_PLACE_211: the east half is ten by twenty-two, long north-south
         if (a.seen(k)) a.go(k, [x, z], t0, t1, { yaw });
         else a.at(k, x, z, yaw, t0);
       }
-      if (a.seen("mem")) a.go("mem", [GZX, GZZ + 7.0], t0, t1, { yaw: Math.PI }); else a.at("mem", GZX, GZZ + 7.0, Math.PI, t0);
+      if (a.seen("mem")) a.go("mem", [GZX, GZZ + GZB - 0.4], t0, t1, { yaw: Math.PI }); else a.at("mem", GZX, GZZ + GZB - 0.4, Math.PI, t0);
     };
     // the lamps by the reading (45-vessels.js: index 0..6 along the row - north-south: 0 the southern, 3 the middle, 6 the northern;
     // east-west: 0 the western, 6 the eastern)

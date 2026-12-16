@@ -4134,9 +4134,11 @@
       // (46.4 עד עכשיו), והלשכה חמישים ושש מבפנים. הדיינים מעט פחות צפופים: 0.746 אמה לדיין (0.692 עד עכשיו)
       const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2, EA = 25.2, EB = 5.1, PS = 1.4, BK = 0.35, BF = 0.56;
       ctx2.shared.gazitMid = CZ;   // אמצע המיתר (55-payis.js: זקן הפייס)
-      // GAZIT_GAP_603 (יוני, 16.12.2026: מקום הפייס נשאר שבע אמות צפונה): העיגול, המבטים שעליו והתווית אינם זזים עוד עם אמצע המיתר, שזז עכשיו שתי
-      // אמות נוספות צפונה. המספר כאן, ו־55-payis.js ו־55-tamid.js קוראים אותו
-      ctx2.shared.payisDz = -7;
+      // PAYIS_HOLY_603 (הכרעת יוני, 16.12.2026: ״פיס - תעביר לקודש״; בעקבות GAZIT_LINE_603 - ״מצפון לכותל העזרה, כל רוחב הלשכה חול״; יומא כה.
+      // (107:582-583): ״ואי סלקא דעתך כולה בחול - פייס במזרחה? והא בעינן בבית אלהים נהלך ברגש, וליכא״): עיגול הפייס עומד בחצי המזרחי שבתוך
+      // העזרה, מדרום לפני הכותל הצפוניים (z ‎-70): מרכזו ב־z ‎-63, באמצע החלק הזה (z ‎-70..-56). עד עכשיו עמד ב־z ‎-74 (PAYIS_PLACE_603), כולו
+      // מצפון לכותל. מקומו המדויק בתוך החלק שבקודש - בחירת מודל. המספר כאן (ההזזה מן המקום שלפני 6.0.3, z ‎-67), ו־55-payis.js ו־55-tamid.js קוראים אותו
+      ctx2.shared.payisDz = 4;
       // (עד GAZIT_FULL_603: CZ חצי אמה צפונה מן האמצע, EA 16, EB 4.8)     // GAZIT_NORTH_503: חצי הגורן ארוך שלושים ושתיים (17.2 עד עכשיו), ומצפון לו הדרך מן הפתח (שלוש אמות)   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
       const PPG = tm_people(ctx2);   // PEOPLE_KIT_204: sitting men in black robes and kippot (until 2.0.3: pegs with a ball for a head)
       // n points evenly spaced by length on the half-oval (a, b), from t0 to t1 (radians; 0 = north end, PI = south end; PI / 2 = the west point)
@@ -4187,7 +4189,14 @@
       const fi = 71;
       const stRound = new Group(), stStraight = new Group();
       stStraight.visible = false;
-      g.add(stRound); g.add(stStraight);
+      // PAYIS_HOLY_603 (הכרעת יוני, 16.12.2026: בשעת הפייס אין ישיבת סנהדרין, והכהנים עומדים גם במקום התלמידים - ״תוכל להעלים את חלקם״): שלוש
+      // שורות התלמידים ושני הסופרים בקבוצה אחת (gzSit), שאינה מוצגת כל זמן שהדגמת הפייסות או סדר עבודת הבוקר רצים, וחוזרת כשהם נגמרים. הסופר
+      // הדרומי עומד בחצי המזרחי, במקום שהכהנים מתקבצים בו. הדיינים נשארים במקומם
+      const gzSit = new Group(); g.add(gzSit);
+      gzSit.add(stRound); gzSit.add(stStraight);
+      if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { const S0 = ctx2.shared; let dawn = !!(S0.tamid && S0.tamid.active && !S0.tamid.solo);   // (סדר עבודת הבוקר עצמו, לא ההדגמות הקצרות שנעזרות בו)
+        if (!dawn) for (const d of S0.demoStops || []) if (d && d.id === "crt-payis-demo") { try { dawn = !!d.running(); } catch (_) {} break; }
+        if (gzSit.visible === dawn) gzSit.visible = !dawn; });
       // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 01:42)
       // GAZIT_FULL_603: שלוש השורות בגודל 1.4, בין רגלי הדיינים (3.9 מן המיתר) לזקן הפייס שעל המיתר: 3.28, 2.28 ו־1.28 מן המיתר (3.6, 2.65, 1.7 עד עכשיו)
       PPG.crowd(stRound, [[EA * 0.86, 3.28], [EA * 0.75, 2.28], [EA * 0.625, 1.28]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: בגודל מלא; השורה הפנימית 1.7 מן המיתר - זקן הפייס (55-payis.js) יושב באמצע המיתר לפניה
@@ -4198,7 +4207,7 @@
       PPG.crowd(stStraight, [1.08, 1.86, 2.64].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ + (i - 11) * 1.2, -Math.PI / 2])), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       ctx2.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; return this.mode; } };
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
-      PPG.crowd(g, [-(EA - 8.12), EA - 8.12].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
+      PPG.crowd(gzSit, [-(EA - 8.12), EA - 8.12].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
       lbl("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8);
       lbl("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1);
       lbl("סופרי הדיינין", CX + 0.5, 19.6, CZ + EA - 8.12, 1);
