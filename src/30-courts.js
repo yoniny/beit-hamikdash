@@ -710,7 +710,7 @@
         PPG.crowd(stStraight, [1.2, 2.1, 3.0].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [SX - dx, SZ + (i - 11) * 1.2, -Math.PI / 2])), { y: AZ + GFL, s: PS, pose: "ground", kind: "student", name: "sanhedrinFigures" });   // GAZIT_MEIRI_137: north-south
         ctx.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; const LS = ctx.shared.lesserStudents; if (LS) { for (const x of LS.rounds) x.visible = this.mode === "round"; for (const x of LS.straights) x.visible = this.mode === "straight"; } return this.mode; } };   // 1.3.7: the lesser chambers' rows too
         // the two scribes of the judges, standing in the half circle before them
-        PPG.crowd(g, [-SA * 0.65, SA * 0.65].map((sx) => [SX + 0.5, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: PS, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // their faces to the judges, a tablet in the hand ("וכותבין")
+        PPG.crowd(g, [-(SA - 8.12), SA - 8.12].map((sx) => [SX + 0.5, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: PS, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
         // the names inside: a layer that goes with the open roof (the pill "crt-gazit-roof")
         const gazitIn = new Group();
         gazitIn.name = "gazitInside";
