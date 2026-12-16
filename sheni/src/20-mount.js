@@ -738,7 +738,19 @@
     soregSide("z", MK_E, MK_N, sz1, [], [], []);
     soregSide("x", sz1, MK_E, GZ_W, [], [], []);
     soregSide("x", sz1, GZ_E, sx2, [], [161], []);
-    soregSide("z", GZ_W, GZ_N, sz1, [], [], []);   // GAZIT_NORTH_503: סביב הלשכה
+    // GAZIT_SOREG_DOOR_603 (יוני, 16.12.2026: ״תפתח את הסור מול הפתח ותעשה דלתות״): המעלות שיורדות מן הפתח לחול של לשכת הגזית (30-courts.js,
+    // gzFlight) נגמרו אמה וחצי לפני הסורג, ולא היה בו פתח מולן - עכשיו פתח של ארבע אמות מול רגליהן (כפי שהן מוצגות), ובו שתי דלתות
+    // במלאכת הסורג, פתוחות החוצה אל הר הבית (פנימה המעלות בדרך). הפתח והדלתות - בחירת מודל
+    const GZ_DOOR = (() => { const z = CO.gazitN + 3.1; return Math.round((z + WARP.d(62.5, z)[1]) * 100) / 100; })();
+    soregSide("z", GZ_W, GZ_N, sz1, [], [GZ_DOOR], []);   // GAZIT_NORTH_503: סביב הלשכה
+    for (const sg of [1, -1]) {
+      const leaf = new Group();
+      soregRun(leaf, "z", 0, sg > 0 ? 0 : -GAP_W / 2, sg > 0 ? GAP_W / 2 : 0);
+      for (const lz of [0, sg * GAP_W / 2]) H2.box(leaf, SG_T, SG_H, SG_T, SG_MAT, 0, 0, lz);   // שני עמודי הדלת
+      leaf.position.set(GZ_W, 0, GZ_DOOR - sg * GAP_W / 2);
+      leaf.rotation.y = -sg * 1.25;   // פתוחה החוצה, מערבה - אל הר הבית (פנימה, אל החיל, היא נתקלה במעלות)
+      g.add(leaf);
+    }
     soregSide("z", GZ_E, GZ_N, sz1, [], [], []);
     soregSide("x", GZ_N, GZ_W, GZ_E, [], [], []);
     // WATER_GATE_N4: the south openings follow the gates - the Delek -78, the Bechorot 30, the Water Gate 44 (opposite the altar; 30-courts.js)

@@ -575,7 +575,12 @@
       // GAZIT_NS_603 (יוני, 16.12.2026: ״הקו צריך להיות סביב הקודש, והסנהדרין בצפון, ברור, אין ספק״; תפארת ישראל, צורת בית המקדש (6029:65):
       // ״בנויה חציה בדרום בקודש וחציה בצפון בחול״): פס אחד לרוחב כל הלשכה, על קו פני כותל החצר הצפוניים (z ‎-70). מדרומו קודש, מצפונו חול.
       // הפס שלאורך האמצע (GAZIT_LINE_603) וחצי הפס לרוחב (GAZIT_BAR_603) בוטלו
-      { const lz0 = gcz - 2.5, bx0 = gx0 + gt, bx1 = gx1 - gt; H2.box(g, bx1 - bx0, 0.04, 0.24, M2.bronze, (bx0 + bx1) / 2, AZ + 0.03, lz0).name = "gazitHalvesBar"; }
+      // GAZIT_TY_603 (יוני, 16.12.2026: ״תוסיף מתג למאירי״, ״וכן מאירי ברירת מחדל״; כבבית שני): שתי שיטות, שתי קבוצות - gzMeiri (ברירת המחדל):
+      // הפס לאורך כל הלשכה, הקודש במזרח והחול במערב, כמו עד עכשיו; gzTY - תפארת ישראל: הפס לרוחב, והסנהדרין בחצי הצפוני. המתג: ctx.shared.gazitReading
+      const gzTY = new Group(), gzMeiri = new Group(); gzTY.name = "gazitTY"; gzMeiri.name = "gazitMeiri"; g.add(gzTY); g.add(gzMeiri); gzTY.visible = false;
+      ctx.layers = ctx.layers || {}; ctx.layers.gazitTY = gzTY; ctx.layers.gazitMeiri = gzMeiri;
+      { const lz0 = gcz - 2.5, bx0 = gx0 + gt, bx1 = gx1 - gt; H2.box(gzTY, bx1 - bx0, 0.04, 0.24, M2.bronze, (bx0 + bx1) / 2, AZ + 0.03, lz0).name = "gazitHalvesBar";
+        const lz1 = gz1 - gt, lzn = gz0 + gt; H2.box(gzMeiri, 0.24, 0.04, lz1 - lzn, M2.bronze, gcx, AZ + 0.03, (lzn + lz1) / 2).name = "gazitHalvesLine"; }   // שיטת המאירי: לכל אורך הלשכה
       // the walls (holes: the holy door 5 x 9 and the profane door 4 x 9 from the floor - 1.0.1-L: a 0.04 sill, so that the hole's bottom face
       // is not coplanar with the floor (it z-fought with the marble / the paving); windows 2 x 3 with the sill 14 above the floor -
       // in the side walls only where the court wall (z -70..-65) does not stand outside them)
@@ -652,12 +657,16 @@
         // GAZIT_MEIRI_137: n points evenly spaced by length along the half oval that opens to the east, t 0 (its north end) .. PI (its south end)
         const N = 720, acc = [0], n = CRT_GAZIT_SEATS.n;
         let px = 0, pz = SA;
-        for (let i = 1; i <= N; i++) { const t = Math.PI * i / N, x = SB * Math.sin(t), z = SA * Math.cos(t); acc.push(acc[i - 1] + Math.hypot(x - px, z - pz)); px = x; pz = z; }
+        // SEATS_ON_603 (יוני, 16.12.2026: ״תראה שחלק מהסנהדרין לא נמצא על הספסל״): המושבים באותו טווח כמו הדיינים (SANH_CHOL_603: 0.2 עד PI - 0.2) -
+        // עד עכשיו חולקו לכל חצי הגורן, והדיינים לא ישבו עליהם
+        const T0 = 0.2, T1 = Math.PI - 0.2;
+        px = SB * Math.sin(T0); pz = SA * Math.cos(T0);
+        for (let i = 1; i <= N; i++) { const t = T0 + (T1 - T0) * i / N, x = SB * Math.sin(t), z = SA * Math.cos(t); acc.push(acc[i - 1] + Math.hypot(x - px, z - pz)); px = x; pz = z; }
         const inst = new InstancedMesh(seat, M2.cedar, n);
         for (let k = 0, j = 0; k < n; k++) {
           const want = acc[N] * (k + 0.5) / n;
           while (j < N - 1 && acc[j + 1] < want) j++;
-          const t = Math.PI * (j + (want - acc[j]) / Math.max(1e-9, acc[j + 1] - acc[j])) / N;
+          const t = T0 + (T1 - T0) * (j + (want - acc[j]) / Math.max(1e-9, acc[j + 1] - acc[j])) / N;
           const nx = Math.sin(t) / SB, nz = Math.cos(t) / SA;             // the oval's inward normal (x, z) at t
           const m = new Matrix4().makeRotationY(Math.atan2(-nz, nx));     // the seat's front (+x) along it
           m.setPosition(SX - SB * Math.sin(t), AZ, SZ - SA * Math.cos(t));
@@ -667,7 +676,7 @@
         inst.castShadow = false;
         inst.receiveShadow = true;
         inst.name = "sanhedrinSeats";
-        g.add(inst);
+        gzMeiri.add(inst);
       }
       // 1.3.5 (the user, 10.11.2026 22:08: "את השינויים בלשכת הגזית תעתיק גם לבית ראשון"): AS IN THE SECOND TEMPLE'S HALL - small figures (the
       // First Temple's model had none until now; the user was told): a judge on each of the 71 seats, the one in the middle marked
@@ -698,13 +707,13 @@
         // PEOPLE_KIT_204: a judge on each seat, his face as the seat's; the one in the middle a little larger; the beards white by
         // him, grey further and black-brown at the row's two ends ("יושבין לפניו כפי שניהם וכפי מעלתם", the Rambam, Sanhedrin 1:3)
         // SANH_CHOL_603 (יוני, 16.12.2026; יומא כה. ״אין ישיבה בעזרה אלא למלכי בית דוד בלבד״): שני קצות השורה מקוצרים מעט, כדי שכל דיין ישב ממערב לפס
-        PPG.crowd(g, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0.2, Math.PI - 0.2), [SX, SZ], false), { y: AZ + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
+        PPG.crowd(gzMeiri, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0.2, Math.PI - 0.2), [SX, SZ], false), { y: AZ + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
         const stRound = new Group(), stStraight = new Group();
         stRound.name = "sanhedrinStudentsRound";
         stStraight.name = "sanhedrinStudentsStraight";
         stStraight.visible = false;
-        g.add(stRound);
-        g.add(stStraight);
+        gzMeiri.add(stRound);
+        gzMeiri.add(stStraight);
         // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 12.11.2026 01:42)
         // GAZIT_FULL_603: שלוש השורות בגודל 1.4, לפני רגלי הדיינים (4.3 מן המיתר): 3.7, 2.6 ו־1.5 מן המיתר (3.6, 2.65, 1.7 עד עכשיו)
         PPG.crowd(stRound, [[SA * 0.86, 3.7], [SA * 0.75, 2.6], [SA * 0.625, 1.5]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [SX, SZ], true)), { y: AZ + GFL, s: PS, pose: "ground", kind: "student", name: "sanhedrinFigures" });
@@ -715,7 +724,7 @@
         ctx.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; const LS = ctx.shared.lesserStudents; if (LS) { for (const x of LS.rounds) x.visible = this.mode === "round"; for (const x of LS.straights) x.visible = this.mode === "straight"; } return this.mode; } };   // 1.3.7: the lesser chambers' rows too
         // the two scribes of the judges, standing in the half circle before them
         // SCRIBES_WEST_603 (יוני: ״מערב״): הסופרים ממערב לפס
-        PPG.crowd(g, [-(SA - 8.12), SA - 8.12].map((sx) => [SX - 0.55, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: PS, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
+        PPG.crowd(gzMeiri, [-(SA - 8.12), SA - 8.12].map((sx) => [SX - 0.55, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: PS, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
         // the names inside: a layer that goes with the open roof (the pill "crt-gazit-roof")
         const gazitIn = new Group();
         gazitIn.name = "gazitInside";
@@ -726,13 +735,62 @@
         const rb = (ctx.shared.modelButtons || []).find((b) => b && b.id === "crt-gazit-roof");
         if (rb) { const set0 = rb.set; rb.set = (on) => { set0(on); gazitIn.visible = !!on; }; }
         ctx.labels.push(
-          { text: "הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", x: SX - SB + 1.6, y: AZ + 5.6, z: SZ, size: 1.8, layer: "gazitInside" },
-          { text: "הנשיא", x: SX - SB - 0.2, y: AZ + 3.9, z: SZ, size: 1.1, layer: "gazitInside" },
-          { text: "סופרי הדיינין", x: SX - 0.6, y: AZ + 4.4, z: SZ, size: 1, layer: "gazitInside" },
-          { text: "שלוש שורות של תלמידי חכמים", x: SX - 3.6, y: AZ + 2.9,   /* GAZIT_FULL_603: התוויות מעל ראשי הדמויות הגדולות (2.6, 3.3, 2.2 עד עכשיו) */ z: SZ, size: 1, layer: "gazitInside" },
-          { text: "החצי שבחול — בצפון", x: gcx, y: AZ + 7.6, z: gcz - 4.5, size: 1.2, layer: "gazitInside" },   // GAZIT_NS_603 (עד עכשיו ״חצי החול — במערב״, בקצה הדרומי)
-          { text: "החצי שבקודש — בדרום, בתוך החצר", x: gcx, y: AZ + 4.2, z: gz1 - gt - 2.2,   /* GAZIT_NS_603 (עד עכשיו ״חצי הקודש — במזרח״) */   /* GAZIT_LINE_603: בחלק שבתוך החצר, ליד ״חצי החול״ (עד עכשיו באמצע אורך הלשכה, מצפון לכותל) */ size: 1.2, layer: "gazitInside" }
+          { text: "הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", x: SX - SB + 1.6, y: AZ + 5.6, z: SZ, size: 1.8, layers: ["gazitInside", "gazitMeiri"] },
+          { text: "הנשיא", x: SX - SB - 0.2, y: AZ + 3.9, z: SZ, size: 1.1, layers: ["gazitInside", "gazitMeiri"] },
+          { text: "סופרי הדיינין", x: SX - 0.6, y: AZ + 4.4, z: SZ, size: 1, layers: ["gazitInside", "gazitMeiri"] },
+          { text: "שלוש שורות של תלמידי חכמים", x: SX - 3.6, y: AZ + 2.9,   /* GAZIT_FULL_603: התוויות מעל ראשי הדמויות הגדולות (2.6, 3.3, 2.2 עד עכשיו) */ z: SZ, size: 1, layers: ["gazitInside", "gazitMeiri"] },
+          { text: "החצי שבחול — בצפון", x: gcx, y: AZ + 7.6, z: gcz - 4.5, size: 1.2, layers: ["gazitInside", "gazitTY"] },   // GAZIT_NS_603 (עד עכשיו ״חצי החול — במערב״, בקצה הדרומי)
+          { text: "החצי שבקודש — בדרום, בתוך החצר", x: gcx, y: AZ + 4.2, z: gz1 - gt - 2.2,   /* GAZIT_NS_603 (עד עכשיו ״חצי הקודש — במזרח״) */   /* GAZIT_LINE_603: בחלק שבתוך החצר, ליד ״חצי החול״ (עד עכשיו באמצע אורך הלשכה, מצפון לכותל) */ size: 1.2, layers: ["gazitInside", "gazitTY"] }
         );
+        // ===== GAZIT_TY_603: שיטת תפארת ישראל (צורת בית המקדש, 6029:65): ״והסנהדרי גדולה יושבת שם על כסאות בחציה שבחול, כחצי גורן עגולה, פניהם
+        // לדרום ואחוריהן לצפון, ולפניהן ג׳ שורות תלמידים של כ״ג כ״ג, יושבין ע״ג קרקע פניהן לצפון ואחוריהן לדרום. וב' סופרי הדיינין עומדים א'
+        // בראש העגול מזה, וא׳ מזה״. כבבית שני (צורת U פתוחה לדרום, באמצע רוחב הלשכה; התלמידים פניהם לצפון), אלא שהלשכה כאן רחבה (כעשרים אמה
+        // מבפנים), ולכן הצורה רחבה ועגולה יותר: חצי רוחב 7, צדדים ישרים 15.5, והמיתר בקו z ‎-82 - שתים עשרה אמה מצפון לפס. המידות - בחירת מודל
+        const TA = 7, TL = 15.5, TX = gcx, TZ = -82;
+        const tyU = (a, L, n, f0 = 0, f1 = 1) => {   // n נקודות במרחקים שווים על צורת U (0 = הקצה המזרחי שעל המיתר, 1 = המערבי)
+          const arc = Math.PI * a, tot = 2 * L + arc, out = [];
+          for (let k = 0; k < n; k++) {
+            const d = tot * (f0 + (f1 - f0) * (k + 0.5) / n); let x, v;
+            if (d <= L) { x = a; v = d; } else if (d <= L + arc) { const t = (d - L) / a; x = a * Math.cos(t); v = L + a * Math.sin(t); } else { x = -a; v = L - (d - L - arc); }
+            out.push([TX + x, TZ - v]);
+          }
+          return out;
+        };
+        const tyJ = PPG.facing(tyU(TA, TL, CRT_GAZIT_SEATS.n), [TX, TZ], false);
+        {   // הכסאות: חזית המושב (+x) לכיוון פני הדיין
+          const parts = [], s = new BoxGeometry(0.6 * PS, 0.64 * PS, 0.46 * PS); s.translate(0, 0.32 * PS, 0); parts.push(s);
+          const b = new BoxGeometry(0.09 * PS, 0.8 * PS, 0.46 * PS); b.translate(-0.255 * PS, (0.64 + 0.4) * PS, 0); parts.push(b);
+          const inst = new InstancedMesh(mergeGeometries(parts), M2.cedar, tyJ.length);
+          tyJ.forEach(([x, z, th], k) => { const m = new Matrix4().makeRotationY(th - Math.PI / 2); m.setPosition(x, AZ, z); inst.setMatrixAt(k, m); });
+          inst.instanceMatrix.needsUpdate = true; inst.receiveShadow = true; inst.name = "sanhedrinSeatsTY";
+          gzTY.add(inst);
+        }
+        PPG.crowd(gzTY, tyJ, { y: AZ + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
+        const tyRows = [TA - 1.4, TA - 2.4, TA - 3.4].map((a) => tyU(a, TL, 23, 0.02, 0.98));
+        PPG.crowd(gzTY, tyRows.flat().map((p) => [p[0], p[1], Math.PI]), { y: AZ + GFL, s: PS, pose: "ground", kind: "student", name: "sanhedrinFigures" });
+        PPG.crowd(gzTY, [TX - TA + 0.6, TX + TA - 0.6].map((sx) => [sx, TZ + 1.1, Math.PI]), { y: AZ + GFL, s: PS, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });
+        ctx.labels.push(
+          { text: "הסנהדרין הגדולה — שבעים ואחד, כחצי גורן, פניהם לדרום (תפארת ישראל)", x: TX, y: AZ + 5.6, z: TZ - TL - TA * 0.4, size: 1.8, layers: ["gazitInside", "gazitTY"] },
+          { text: "הנשיא", x: TX, y: AZ + 3.9, z: TZ - TL - TA - 0.6, size: 1.1, layers: ["gazitInside", "gazitTY"] },
+          { text: "סופרי הדיינין", x: TX + TA - 0.6, y: AZ + 4.4, z: TZ + 1.1, size: 1, layers: ["gazitInside", "gazitTY"] },
+          { text: "שלוש שורות של תלמידי חכמים", x: TX, y: AZ + 2.9, z: TZ - 8, size: 1, layers: ["gazitInside", "gazitTY"] },
+          { text: "חצי החול — במערב (המאירי)", x: gx0 + gt + 4.6, y: AZ + 7.6, z: gz1 - gt - 2.2, size: 1.2, layers: ["gazitInside", "gazitMeiri"] },
+          { text: "חצי הקודש — במזרח (המאירי)", x: gx1 - gt - 4.6, y: AZ + 4.2, z: gz1 - gt - 2.2, size: 1.2, layers: ["gazitInside", "gazitMeiri"] }
+        );
+        // SMICHA_FIRST_603 / SMICHA_END_603 (כבבית שני): טבעת זהב מעל הראשון לסמיכה - בקצה השורה הראשונה, מימין הנשיא
+        {
+          const mR = new MeshStandardMaterial({ color: 0xf2c84b, metalness: 0.6, roughness: 0.3, emissive: 0x6a4a08, emissiveIntensity: 0.8 });
+          const ringAt = (grp, x, z) => { const r = new Mesh(new TorusGeometry(0.34, 0.05, 8, 32), mR); r.rotation.x = Math.PI / 2; r.position.set(x, AZ + 2.45, z); grp.add(r); };
+          const fr = ovalPts(SA * 0.86, 3.7, 23, 0.1 * Math.PI, 0.9 * Math.PI)[22], ft = tyRows[0][22];
+          ringAt(stRound, fr[0], fr[1]); ringAt(stStraight, SX - 3.0, SZ + 11 * 1.2); ringAt(gzTY, ft[0], ft[1]);
+          ctx.layers.gazitRowsRound = stRound; ctx.layers.gazitRowsStraight = stStraight;
+          ctx.labels.push(
+            { text: "הראשון לסמיכה", x: fr[0], y: AZ + 3.3, z: fr[1], size: 0.9, layers: ["gazitInside", "gazitMeiri", "gazitRowsRound"] },
+            { text: "הראשון לסמיכה", x: SX - 3.0, y: AZ + 3.3, z: SZ + 11 * 1.2, size: 0.9, layers: ["gazitInside", "gazitMeiri", "gazitRowsStraight"] },
+            { text: "הראשון לסמיכה", x: ft[0], y: AZ + 3.3, z: ft[1], size: 0.9, layers: ["gazitInside", "gazitTY"] }
+          );
+        }
+        ctx.shared.gazitReading = { mode: "meiri", set(m) { this.mode = m === "ty" ? "ty" : "meiri"; gzTY.visible = this.mode === "ty"; gzMeiri.visible = !gzTY.visible; return this.mode; } };
       }
       // the label: Yoma 19a + the Rambam for the side, Yoma 25a for the two halves (FIXES L.21)
       // (y 46: 12 above the lantern, so from the court's default view it clears the row of the north gates' labels at y 31)
