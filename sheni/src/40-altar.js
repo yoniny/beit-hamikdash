@@ -732,7 +732,7 @@
     addPyre(65.5, -11, 1.4, 0.09, 3, logsYK);      // Yom Kippur's extra pyre, by the north-east; 1.8.0: (66, -12) -> (65.5, -11)
     const instLogs = (list) => {
       const geo = new CylinderGeometry(1, 1, 1, 8);
-      const inst = new InstancedMesh(geo, (ctx2.shared && ctx2.shared.charLogMat) || M2.cedar, list.length);   // EMBERS_REAL_603: עצי הסקה, קליפה וקצוות חרוכים (30-courts.js)
+      const inst = new InstancedMesh(geo, tm_charLogMat(), list.length);   // CHAR_LOG_603: עצי הסקה, קליפה וקצוות חרוכים (shared/frag/char-log.js)
       const m42 = new Matrix4(), q = new Quaternion(), e = new Euler();
       const p = new Vector3(), s = new Vector3();
       list.forEach((L, i) => {

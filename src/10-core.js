@@ -495,6 +495,7 @@
   // a copy of a gold material in another kind (for a place that shares its recipe with plain-gold places)
   function goldKindCopy(mat, kind) { const c = mat.clone(); c.userData = {}; return goldKind(c, kind); }
   //@@include copper
+  //@@include char-log
   //@@include water
   var M = {
     stone: std(TEX.stone, { roughness: 0.72, envMapIntensity: 0.55, bumpScale: 0.7 }),

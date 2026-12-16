@@ -777,7 +777,7 @@
     addPyre(YKX, YKZ, 2.2, 0.15, 2, logsYK);
     const instLogs = (list) => {
       const geo = new CylinderGeometry(1, 1, 1, 8);
-      const inst = new InstancedMesh(geo, M2.cedar, list.length);
+      const inst = new InstancedMesh(geo, tm_charLogMat(), list.length);   // CHAR_LOG_603: עצי הסקה, קליפה וקצוות חרוכים, כבבית שני (shared/frag/char-log.js)
       const m42 = new Matrix4(), q = new Quaternion(), e = new Euler();
       const p = new Vector3(), s = new Vector3();
       list.forEach((L, i) => {
