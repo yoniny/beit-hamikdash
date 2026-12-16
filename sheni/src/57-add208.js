@@ -3159,7 +3159,12 @@
       // again when the laver's layout or the altar's place changes
       let PATH = null, pathKey = "";
       const mkPath = () => {
-        const X0 = 36.7, X1 = 74.5, Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
+        // ARAVAH_FLOOR_603 (יוני, 16.12.2026: ״המסלול יהיה על רצפת העזרה בלבד״; המדידה של 16.12.2026): הצלע המערבית עוברת ברצועת הרצפה שבין רגל
+        // מעלות האולם למזבח, לפי שיטת המעלות שנבחרה (רגל המעלות: ברטנורא 36.5, תפארת ישראל 38.5, הרמב״ם 23.5) - עד עכשיו עמדה תמיד ב־36.7, ובשיטת
+        // תפארת ישראל כל הצלע עברה על שתי המעלות התחתונות
+        const UFT = { bartenura: 36.5, tiferet: 38.5, rambam: 23.5 }, uft = SH.ulamSteps && UFT[SH.ulamSteps.mode] != null ? UFT[SH.ulamSteps.mode] : 36.5;
+        const kTyt = !SH.kiyorPlace || SH.kiyorPlace.mode !== "ty";   // (כשהכיור עומד ברצועה הזאת עצמה - שיטת התוספות יום טוב - אין בה מעבר, והצלע נשארת במקומה)
+        const X0 = kTyt ? 36.7 : Math.max(36.7, Math.min(38.85, uft + 0.5)), X1 = 74.5, Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
         const dz = altDz(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
         const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
         arc(X1 - R, Z0 + R, -Math.PI / 2);
@@ -3170,14 +3175,24 @@
         if (zS < Z1) { const XS = 68.8; P0.push([X1, Math.max(Z0 + R + 1, zS - 1.5)], [X1 - 1.2, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Z1]); }
         else arc(X1 - R, Z1 - R, 0);
         arc(X0 + R, Z1 - R, Math.PI / 2); arc(X0 + R, Z0 + R, Math.PI);
+        // ARAVAH_FLOOR_603: הדרך מחולקת לקטעים קצרים לפני העקיפה של הכיור, כדי שהעקיפה תהיה ליד הכיור בלבד. עד עכשיו כל הצלע המערבית הייתה קטע
+        // אחד, והעקיפה הטתה את כולה באלכסון - המקיפים הלכו כעשרים אמה על המעלה התחתונה של האולם
         let P1 = P0;
-        if (AV) { const w = AV(P0.concat([P0[0]]).map((q) => [q[0], q[1] + dz])); P1 = w.slice(0, -1).map((q) => [q[0], q[1] - dz]); }
+        { const D = []; for (let i = 0; i < P0.length; i++) { const a = P0[i], b = P0[(i + 1) % P0.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let k = 0; k < m; k++) D.push([a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m]); } P1 = D; }
+        if (AV) { const w = AV(P1.concat([P1[0]]).map((q) => [q[0], q[1] + dz])); P1 = w.slice(0, -1).map((q) => [q[0], q[1] - dz]); }
+        // ARAVAH_FLOOR_603 (״מסביב ליסוד המזבח, ולא עליו״): כשהעקיפה של הכיור דוחפת את הדרך מזרחה, אל היסוד שבמערב המזבח (נמדד בשיטת תפארת
+        // ישראל למעלות האולם, שם נשארת אמה אחת בין המעלות למזבח), הדרך עוקפת מן הצד השני, מעל המעלות
+        { const XA = 71.5 - curW() - 0.65; P1 = P1.map((q) => (q[0] > XA && q[0] < XA + 4 && q[1] > -20.2 && q[1] < 21.2 ? [Math.max(X0 - 4, 2 * X0 - q[0]), q[1]] : q)); }
+        // ARAVAH_FLOOR_603: גובה הדרך הוא רצפת העזרה, חוץ ממעלות האולם (במקום שהעקיפה של הכיור עולה עליהן). הוא אינו נלקח עוד מכל מה שנמצא
+        // תחת הדרך: כל דמות שעומדת מעל שורת איצטבא כבר מורמת אל ראשה (58-warp.js, BENCH_FEET_487), וכשגם הדרך עצמה עלתה אל ראש השורה, המקיף
+        // צויר אמה שלמה באוויר מעליה (נמדד: עד שתי אמות מעל הרצפה, בפינות ולאורך הצלע הצפונית). וכן אחרי החלפת מקום המזבח נמדדה בצלע הדרומית
+        // עלייה של אמה וחצי עד שתיים ורבע אל גוף שכבר אינו שם
         const P = [];
         for (let i = 0; i < P1.length; i++) {
           const a = P1[i], b = P1[(i + 1) % P1.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3));
           for (let k = 0; k < n; k++) {
             const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n;
-            let y = F; try { const f = typeof SH.floorYH === "function" ? SH.floorYH(x, F + 3.2, z + dz) : typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}   // (on the steps, and up onto a row of the benches where the way crosses one - "דמסגי אאיצטבי")
+            let y = F; try { const f = typeof SH.floorYH === "function" ? SH.floorYH(x, F + 3.2, z + dz) : typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3 && (f <= F + 0.05 || x < uft + 0.02)) y = f; } catch (_) {}   // (on the steps; ARAVAH_FLOOR_603: בכל מקום אחר - גובה הרצפה, וההרמה הכללית מעלה אותו אל ראש האיצטבא - "דמסגי אאיצטבי")
             P.push([x, z, y]);
           }
         }
@@ -3185,7 +3200,7 @@
         return { P, L, len: L[P.length] };
       };
       const pathNow = () => {
-        const k = ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + altDz();
+        const k = ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + altDz() + "|" + ((SH.ulamSteps && SH.ulamSteps.mode) || "") + "|" + ((SH.kiyorPlace && SH.kiyorPlace.mode) || "") + "|" + ((SH.benches && SH.benches.ver) || 0);   // ARAVAH_FLOOR_603: גם שיטת מעלות האולם והאיצטבאות כפי שהן מצוירות
         if (!PATH || k !== pathKey) { pathKey = k; const was = AG.visible; AG.visible = false; try { PATH = mkPath(); } finally { AG.visible = was; } }
         return PATH;
       };
