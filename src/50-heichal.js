@@ -1276,6 +1276,29 @@
       plate(WT[0] - WT[1], 0.04, 4.1, M.stone, hw - (WT[0] - WT[1]) / 2, LB.y0 - 0.05, 0);
       for (const by of [ST[0], ST[1]]) for (const sz of [-2.03, 2.03]) plate(hw - cw, 1, 0.04, M.cedar, (hw + cw) / 2, by, sz);   // the beams 17..18 and 23..24
       ctx.labels.push({ text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: YW - 2, y: F + 13.6, z: 0, size: 1.6 });
+      // LUL_RAIL_603 (יוני, 16.12.2026: ״הוסף מעקה״): מעקה לגרם - עמודים כל כשתי אמות ומאחז משופע, גובה אמה ושליש (כמעקות שאר המעלות); sides - צדי הגרם שבהם המעקה
+      const railFlight = (gS, o, sides, mat) => {
+        const tread = o.tread || 0.75, n = o.steps, rise = o.totalRise / n, L = n * tread, HH = 1.35, hAt = (x) => Math.min(n, Math.floor(x / tread) + 1) * rise;
+        for (const zs of sides) {
+          const zz = zs * (o.width / 2 - 0.12), np = Math.max(2, Math.round(L / 2) + 1);
+          for (let i = 0; i < np; i++) { const x = 0.12 + (L - 0.24) * i / (np - 1), b = hAt(x), p = new Mesh(new BoxGeometry(0.1, HH, 0.1), mat); p.position.set(x, b + HH / 2, zz); gS.add(p); }
+          const x0 = 0.12, x1 = L - 0.12, y0 = hAt(x0) + HH, y1 = hAt(x1) + HH, r = new Mesh(new BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.11, 0.13), mat);
+          r.position.set((x0 + x1) / 2, (y0 + y1) / 2, zz); r.rotation.z = Math.atan2(y1 - y0, x1 - x0); gS.add(r);
+        }
+        return gS;
+      };
+      // LUL_STEPS_603 (כבבית שני - יוני, 16.12.2026: ״א״; הרא״ש בתמיד כז.: ״והלשכה היתה פתוחה לעזרה כנגד הלול״): דרך להולך מן העזרה אל קודש
+      // הקודשים. הלול כאן גבוה ארבע מרצפת הלשכה שבאמצע (שהיא בקומה הראשונה של היציע), ועשר מרצפת העזרה שמאחורי הבית (נמדד). לכן: (1) בתוך
+      // הלשכה - משטח אבן ברוחב הלול, בגובה סף הלול, מכותל הלשכה עד כותל הבית; (2) מבחוץ - משטח לפני הפתח, ועשרים מעלות של חצי אמה לאורך
+      // הכותל, מצפון אליו (בין הבית לבניין שבמערב אין עשר אמות לגרם ישר). כל אלה - בחירות מודל
+      { const top = LB.y0 - 0.02, lx = YW - 3;
+        plate(hw - cw, top - F, 4, M.stone, (cw + hw) / 2, F, 0);   // המשטח שבתוך הלשכה
+        plate(3, top - AZ, 4.2, M.stoneSmooth, lx + 1.5, AZ, 0);       // המשטח שלפני הפתח, מבחוץ
+        const n = Math.max(1, Math.round((top - AZ) / 0.5));
+        const so = { width: 3, totalRise: top - AZ, steps: n, dir: "S", x: lx + 1.5, y: AZ, z: -2.1 - n * 0.5, tread: 0.5, mat: M.stoneSmooth };
+        railFlight(H.stairs(g, so), so, [1], M.bronze || M.gold);   // המעקה בצד הפתוח (מערב); הכותל בצד השני
+        // ומעקה על המשטח שלפני הפתח - במערב ובדרום (מצפון באות המעלות, ובמזרח הכותל)
+        for (const [w, d, x, z] of [[0.1, 4.2, lx + 0.06, 0], [3, 0.1, lx + 1.5, 2.05]]) { const r = H.box(g, w, 1.35, d, M.bronze || M.gold, x, top, z); r.userData.noHole = true; } }
       const find = () => {
         meshes = [];
         const bb = new Box3();

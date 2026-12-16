@@ -3047,12 +3047,24 @@
         const sl = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y0 - 0.05, 0), hd = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y1 + 0.01, 0);
         sl.userData.noHole = hd.userData.noHole = true; sills.push(sl); heads.push(hd);
       }
+      // LUL_RAIL_603 (יוני, 16.12.2026: ״הוסף מעקה״): מעקה לגרם - עמודים כל כשתי אמות ומאחז משופע, גובה אמה ושליש (כמעקות שאר המעלות); sides - צדי הגרם שבהם המעקה
+      const railFlight = (gS, o, sides, mat) => {
+        const tread = o.tread || 0.75, n = o.steps, rise = o.totalRise / n, L = n * tread, HH = 1.35, hAt = (x) => Math.min(n, Math.floor(x / tread) + 1) * rise;
+        for (const zs of sides) {
+          const zz = zs * (o.width / 2 - 0.12), np = Math.max(2, Math.round(L / 2) + 1);
+          for (let i = 0; i < np; i++) { const x = 0.12 + (L - 0.24) * i / (np - 1), b = hAt(x), p = new Mesh(new BoxGeometry(0.1, HH, 0.1), mat); p.position.set(x, b + HH / 2, zz); gS.add(p); }
+          const x0 = 0.12, x1 = L - 0.12, y0 = hAt(x0) + HH, y1 = hAt(x1) + HH, r = new Mesh(new BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.11, 0.13), mat);
+          r.position.set((x0 + x1) / 2, (y0 + y1) / 2, zz); r.rotation.z = Math.atan2(y1 - y0, x1 - x0); gS.add(r);
+        }
+        return gS;
+      };
       // LUL_STEPS_603 (יוני, 16.12.2026, ״א״ - על השאלה איך ההולך נכנס בלול מן העזרה; הרא״ש בתמיד כז.: ״והלשכה היתה פתוחה לעזרה כנגד הלול״):
       // רצפת העזרה מאחורי הבית בגובה 16 (נמדד), והפתח שמול הלול בגובה רצפת קודש הקודשים - שתים עשרה מעלות של חצי אמה, רוחבן ארבע (כרוחב
       // הלול), מן העזרה עד הפתח, באמצע הצד המערבי. המעלות, מספרן ורוחבן - בחירת מודל. בתוך הלול ההולך עובר: מצב ההליכה אינו פוגש את מה
       // שהלול חותך (raycast-bounds.js, LUL_WALK_603)
       { const top = F + houseRise(-65.4), rise = top - 16, n = Math.max(1, Math.round(rise / 0.5));
-        H2.stairs(g, { width: 4, totalRise: rise, steps: n, dir: "E", x: B.x0 - n * 0.5, y: 16, z: 0, tread: 0.5 }).userData.warpAt = [B.x0, 0];   // (המעלות זזות עם ראשן, כמו מעלות השערים)
+        const so = { width: 4, totalRise: rise, steps: n, dir: "E", x: B.x0 - n * 0.5, y: 16, z: 0, tread: 0.5 };
+        railFlight(H2.stairs(g, so), so, [-1, 1], M2.bronze).userData.warpAt = [B.x0, 0];   // (המעלות זזות עם ראשן, כמו מעלות השערים; ומעקה משני צדיהן)
         // מפתן מראש המעלות אל תוך הלול - שלא יישאר רווח בין המעלה העליונה ללוח שבעובי הכותל (נמדד: שלוש עשיריות אמה, וההולך נפל בו)
         const th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0); th.userData.noHole = true; th.userData.warpAt = [B.x0, 0]; }
       const lulL = { text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: -84.6, y: F + 9.6, z: 0, size: 1.2 };
