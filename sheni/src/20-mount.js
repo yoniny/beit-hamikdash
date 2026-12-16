@@ -944,7 +944,9 @@
       // the chambers' inner walls would meet. The golden lamps of the water-drawing move into the chambers (57-add208.js, SH.simchaLamps).
       // MODEL CHOICES: the beams, the columns and their places, and the roof's see-through look (as the mount's roof).
       const EZ = new Group(); EZ.name = "eznRoofKanievsky"; EZ.visible = false; g.add(EZ); ctx2.layers.eznRoofKanievsky = EZ;
-      const EZC = [[133.5, -9.17], [133.5, 9.17], [188.5, -9.17], [188.5, 9.17]];
+      // KAN_COLS_603 (יוני, 16.12.2026, ״א״): העמוד הצפוני־מערבי עמד בתוך לשכת הסנהדרין הקטנה שעל פתח העזרה - שני העמודים המערביים
+      // זזו אל z ±25: בצפון ברווח שבין הלשכה (עד z -23.2) לכותל שמאחוריה (מ־z -26.3), ובדרום כנגדו; עדיין תחת הקורה שעל העמודים (x 133.5)
+      const EZC = [[133.5, -25], [133.5, 25], [188.5, -9.17], [188.5, 9.17]];
       {
         const YR = 40, WX0 = 96, WX1 = 226, WZ = 65, CX0 = 133.5, CX1 = 188.5, CZ = 27.5;
         const ezSlab = (x0, x1, z0, z1) => { const m = new Mesh(new BoxGeometry(x1 - x0, 0.7, z1 - z0), roofM); m.position.set((x0 + x1) / 2, YR + 0.35, (z0 + z1) / 2); m.userData.noPick = true; m.renderOrder = 6; EZ.add(m); };
