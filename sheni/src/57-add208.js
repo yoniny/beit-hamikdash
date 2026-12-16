@@ -3204,7 +3204,12 @@
         const gap = pathNow().len / list.length;
         list.forEach((G, i) => {
           const [x, z, yaw, fy] = at(-t * sp + i * gap);
-          G.position.set(x, fy + Math.abs(Math.sin(t * 4.2 + i * 1.3)) * 0.05, z); G.rotation.y = yaw; G.visible = true;   // KIYOR_FIT_470: on the floor under him
+          // ARAVAH_SMOOTH_603 (בדיקת ההערות מול 6.0.2, ב 22: ״הולכים ולא קופצים״; נמדד 16.12.2026: מקיף עלה אמה שלמה בחמישים אלפיות שנייה, אל
+          // משטח גבוה שבדרכו): הגובה עוקב אחרי הרצפה בהדרגה - קבוע זמן של רבע שנייה - ולא בבת אחת
+          const ud = G.userData, nowS = t; let gy = fy;
+          if (Number.isFinite(ud.arFy) && Number.isFinite(ud.arT) && nowS > ud.arT && nowS - ud.arT < 1) gy = ud.arFy + (fy - ud.arFy) * (1 - Math.exp(-(nowS - ud.arT) / 0.25));
+          ud.arFy = gy; ud.arT = nowS;
+          G.position.set(x, gy + Math.abs(Math.sin(t * 4.2 + i * 1.3)) * 0.05, z); G.rotation.y = yaw; G.visible = true;   // KIYOR_FIT_470: on the floor under him
           { const hs = G.userData.holds, want = AR.circuit === "all" ? "four" : "aravah";   // ARAVAH_209_K: the priest's - by the reading
             if (hs && G.userData.holdK !== want) { for (const o of hs[G.userData.holdK].parts) o.visible = false; for (const o of hs[want].parts) o.visible = true; G.userData.hold = hs[want]; G.userData.holdK = want; } }
           if (G.userData.hold && G.userData.hold.tick) G.userData.hold.tick(t + i * 0.37);   // FOUR_K: the willow shaken
