@@ -157,7 +157,7 @@
       const cap = new Mesh(gCap, mElder);
       cap.position.y = 1.645;
       ELDER.add(cap);
-      ELDER.position.set(83.05, FYG, ctx2.shared.gazitMid != null ? ctx2.shared.gazitMid : -67);   // GAZIT_FULL_603: אמצע המיתר כפי שהלשכה נותנת אותו (30-courts.js)   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
+      ELDER.position.set(83.05, FYG, ctx2.shared.payisDz != null ? -73.5 + ctx2.shared.payisDz : -67);   // GAZIT_GAP_603: הזקן נשאר שש אמות וחצי מעיגול הפייס (z ‎-80.5), כדי שתמונת ההדגמה לא תשתנה; אמצע המיתר זז שתי אמות צפונה ממנו (‎-82.5)   // GAZIT_FULL_603: אמצע המיתר כפי שהלשכה נותנת אותו (30-courts.js)   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
       ELDER.scale.setScalar(FS);
       g.add(ELDER);
     }
