@@ -149,7 +149,8 @@
     // the south wall at x 79.75..82.25) - but this demo, written after that, still gathered the priests where the hall had stood
     // before (x 47..73): in the open court, west of the building. Now: the ring in the hall's east half, as the lots demo's
     // (55-payis.js: its centre (84, -67)), the way in by the hall's own door, and the lots demo's eye over it.
-    const GZV = [[86.6, 53, -57.5], [86.3, 16.6, -67.6]];   // the hall of hewn stone from above its south wall (its roof opened)
+    const GZD = ctx2.shared.gazitMid != null ? ctx2.shared.gazitMid + 6.5 + 67 : 0;   // PAYIS_PLACE_603 (55-payis.js): מקום הפייס שבע אמות צפונה, והמבט שעליו עמו
+    const GZV = [[86.6, 53, -57.5 + GZD], [86.3, 16.6, -67.6 + GZD]];   // the hall of hewn stone from above its south wall (its roof opened)
     const menView = () => {
       const m = SH.menorah;
       if (!m) return [[-31, 27.5, 9], [-37, 26.5, 6.5]];
@@ -2280,7 +2281,7 @@
       return RISE.map((r) => { let b = -1, bd = 1e9; spots.forEach((x, j) => { const d = Math.hypot(x[0] - r[0], x[1] - r[1]); if (!used.has(j) && d < bd) { bd = d; b = j; } }); used.add(b); return spots[b]; });
     })();
     const byHearth = (p) => { const sd = p[0] < -18 ? -1 : 1; return p[1] < -67.5 ? [[-18 + sd * 3.6, -70.6], [-18 + sd * 3.6, -64.4]] : p[1] < -64.4 ? [[-18 + sd * 3.6, -64.4]] : []; };
-    const GZX = 86.25, GZZ = -67;   // GAZIT_PLACE_211: the middle of the hall's east half (60, -63.3 until 2.0.1 - where the hall stood before 1.9.5)
+    const GZX = 86.25, GZZ = -67 + GZD;   // PAYIS_PLACE_603   // GAZIT_PLACE_211: the middle of the hall's east half (60, -63.3 until 2.0.1 - where the hall stood before 1.9.5)
     const gather = (a, ids, t0, t1) => {   // all into the hall of hewn stone, its holy half ("מקום הפייס"), round the officer (model choice: an
       // ellipse, the officer in its gap at the door's side)
       for (const [k, x, z, yaw] of ringSpots(ids, GZX, GZZ, 2.5, 7.4, HP, 0.42)) {   // GAZIT_PLACE_211: the east half is ten by twenty-two, long north-south

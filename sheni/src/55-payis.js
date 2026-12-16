@@ -430,7 +430,11 @@
       capEl.style.display = "flex";
     };
     // ---------- the places
-    const GZ = { x: 86.25, z: -67, r: 2.4, y: FYG };   // NORTH_CHAMBERS_N2: the holy half is 5.5 wide now (10 until now): the ring, r 2.4 (3.9 until now)                       // the ring in the Gazit's east half ("פייס במזרחה")
+    // PAYIS_PLACE_603 (בעקבות GAZIT_FULL_603): חצי הגורן התארך, ואמצע המיתר - מקומו של הזקן (״וזקן יושב במערבה״) - זז שבע אמות צפונה. עיגול
+    // הפייס, המבטים שעליו ונושאי האבוקות זזים אותן שבע אמות (GZD), כדי שהזקן יישאר שש אמות וחצי מן העיגול ובתוך התמונה, כמו שהיה. בלי זה הוא
+    // נמדד בשולי התמונה העליונים ומחוצה לה (0.94 ו־1.07 מחצי גובה המסך)
+    const GZD = ctx2.shared.gazitMid != null ? ctx2.shared.gazitMid + 6.5 + 67 : 0;
+    const GZ = { x: 86.25, z: -67 + GZD, r: 2.4, y: FYG };   // NORTH_CHAMBERS_N2: the holy half is 5.5 wide now (10 until now): the ring, r 2.4 (3.9 until now)                       // the ring in the Gazit's east half ("פייס במזרחה")
     const refreshFYG = () => { FYG = FYG0 + (ctx2.shared.israelLift ? ctx2.shared.israelLift() : 0); GZ.y = FYG; ELDER.position.y = FYG; };
     const MK = { x: -18, z: -61.6, r: 2.7, y: LV.KOH };   // HEARTH_RING_503 (יוני, 13.12.2026: ״יש כהן בתוך המדורה״): r 2.7 - הצפוניים שבעיגול עמדו על שפת המדורה (-64.6; שפתה ב־-64.75), עכשיו חצי אמה ממנה; והדרומיים חצי אמה מן הכותל
       // FLOOR_211: clear of the hearth, whose southern half now stands on the one floor (z -62.6, r 3.3 until 2.0.1)                 // the ring in Beit HaMoked's holy half (the Tiferet Yisrael)
@@ -507,7 +511,8 @@
       const camMokedS = [[-7, 34, -45], [-15.5, 18, -56]];                   // before its gate to the court (PAYIS_EYE_G12: from the side and lower - from straight above the front step hid the torch-bearers as they came out of the wicket)
       const camCourt = [[30, 230, 170], [30, 16, 35]], fovCourt = 38;       // the court from high in the south: the way behind the house and by the south, and the way by the north-east and the east
       const camMeet = [[62, 52, -20], [81, 17, 18]];
-      const camGazit = [[86.6, 53, -57.5], [86.3, 16.6, -67.6]], camGazitNear = [[88.8, 37.5, -60.6], [86, 16.2, -65.6]], camGazit13 = [[88.6, 46, -56.6], [86.1, 15.8, -64.8]];   // the ring and the winners' tags above the caption
+      const gzCam = (e, l) => [[e[0], e[1], e[2] + GZD], [l[0], l[1], l[2] + GZD]];   // PAYIS_PLACE_603
+      const camGazit = gzCam([86.6, 53, -57.5], [86.3, 16.6, -67.6]), camGazitNear = gzCam([88.8, 37.5, -60.6], [86, 16.2, -65.6]), camGazit13 = gzCam([88.6, 46, -56.6], [86.1, 15.8, -64.8]);   // the ring and the winners' tags above the caption
       // the altar where the rows "מקום המזבח" and "מידות המזבח" now put it (40-altar.js): the ramp's middle line and its shift
       const PL = SH.altarPlace, adz = PL && PL.dz && typeof PL.dz[PL.current] === "number" ? PL.dz[PL.current] : 0;
       const yose = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), rx = 55.5 + (yose ? 2 : 0), rz = adz + (yose ? -4 : 0);
@@ -630,7 +635,7 @@
         t += 3.6;
       }
       // ===== the Gazit hall: the first two lotteries (the Rambam) or the second alone (the Mishnah's order)
-      ev(0, () => { T1.visible = T2.visible = false; T3.visible = T4.visible = true; T3.userData.light.intensity = T4.userData.light.intensity = 20; CAR[2].position.set(88.2, FYG, -72.4); CAR[3].position.set(88.2, FYG, -60.2); face(CAR[2], 83.5, -66.3); face(CAR[3], 83.5, -66.3); syncCar(); ELDER.visible = true; });
+      ev(0, () => { T1.visible = T2.visible = false; T3.visible = T4.visible = true; T3.userData.light.intensity = T4.userData.light.intensity = 20; CAR[2].position.set(88.2, FYG, -72.4 + GZD); CAR[3].position.set(88.2, FYG, -60.2 + GZD); face(CAR[2], 83.5, -66.3 + GZD); face(CAR[3], 83.5, -66.3 + GZD); syncCar(); ELDER.visible = true; });
       sky(0, "night", "alot");   // the first light: the Rambam, Temidin 4:1 - "נכנסין ללשכת הגזית אחר שיעלה עמוד השחר"
       sky(6, "alot");
       cam(3, camGazit[0], camGazit[1]);
@@ -1082,5 +1087,5 @@
       set: (v) => { if (v) start(); else stop(); }
     });
     SH.flyPoints = SH.flyPoints || {};
-    SH.flyPoints.payis = { pos: [84.6, 41, -47.5], target: [83.6, 16.6, -66.6] };
+    SH.flyPoints.payis = { pos: [84.6, 41, -47.5 + GZD], target: [83.6, 16.6, -66.6 + GZD] };   // PAYIS_PLACE_603
   }

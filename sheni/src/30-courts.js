@@ -4093,7 +4093,7 @@
       lbl("חצי הקודש — במזרח", 86.3, 17.4, HZS - 3.4, 1.2);
       lbl("פתח לקודש", (KD0 + KD1) / 2, 25, HZS + 0.1, 1.5);
       lbl("פתח לחול", HX0 - 0.2, 25, NZ + 1.5, 1.5);
-      lbl("מקום הפייס", 86.3, 19, -67, 1.2);   // GAZIT_NORTH_503: עיגול הפייס נשאר (55-payis.js GZ)
+      lbl("מקום הפייס", 86.3, 19, CZ + 6.5, 1.2);   // PAYIS_PLACE_603: עם העיגול (55-payis.js)   // GAZIT_NORTH_503: עיגול הפייס נשאר (55-payis.js GZ)
       ctx2.shared.sanhedrin = { seats: fi };
     }
     // ===== 1.9.5 (THREE_CHAMBERS_195): THE TWO CHAMBERS BEHIND THE HALL - west of it, x 61.8..67, INSIDE the court (z -65..-54), under
