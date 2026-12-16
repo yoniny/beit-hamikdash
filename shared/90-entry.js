@@ -1099,7 +1099,10 @@
       else { ent_pw.fyT = NaN; ent_pw.fy = NaN; }   // (הערות יוני, א 49: ״תחילת הצגתו כאילו יורד מן השמיים״ - הוא התחיל בגובה ״העין פחות 4.6״ וירד משם אל הרצפה; עכשיו מופיע ישר עליה)
       // MES_JUMP_603: מעל פתח (ראש מדרגות, חור בגג) הקרן יורדת לקומה שמתחת, והוא ״צנח״ וחזר. ירידה פתאומית של יותר מארבע חמישיות אמה - נשאר
       // בגובהו עד שנייה וחצי; נמשכה יותר - יורד (ירידה אמיתית: ממדרגה גבוהה, מן הכבש)
-      if (n && live) { const ref = Number.isFinite(ent_pw.fyRef) ? ent_pw.fyRef : ent_pw.fy; if (ent_pw.fyT < ref - 0.8) { if (!ent_pw.dropAt) ent_pw.dropAt = now; if (now - ent_pw.dropAt < 1500) ent_pw.fyT = ref; else ent_pw.fyRef = NaN; } else { ent_pw.dropAt = 0; if (ent_pw.fyT >= ent_pw.fy - 0.3) ent_pw.fyRef = ent_pw.fyT; } } else { ent_pw.dropAt = 0; ent_pw.fyRef = NaN; }   // (הגובה שלפני הירידה - כך גם ירידה הדרגתית אל תוך פתח נבלמת)
+      // PILGRIM_LAG_603: ״פתאומית״ - ביחס לדרך שעבר מאז הבדיקה הקודמת (שבע עשיריות אמה לכל אמה, כשיפוע של כבש תלול). במחשב איטי הוא
+      // עובר שלוש אמות בין בדיקה לבדיקה, וירידה רגילה בכבש (הכבש הצפוני של הר הבית בבית ראשון) נחשבה צניחה: הוא ריחף מעליו שנייה וחצי
+      const sd = 0.7 * Math.min(6, Math.hypot(x - (Number.isFinite(ent_pw.sx) ? ent_pw.sx : x), z - (Number.isFinite(ent_pw.sz) ? ent_pw.sz : z))); ent_pw.sx = x; ent_pw.sz = z;
+      if (n && live) { const ref = Number.isFinite(ent_pw.fyRef) ? ent_pw.fyRef : ent_pw.fy; if (ent_pw.fyT < ref - 0.8 - sd) { if (!ent_pw.dropAt) ent_pw.dropAt = now; if (now - ent_pw.dropAt < 1500) ent_pw.fyT = ref; else ent_pw.fyRef = NaN; } else { ent_pw.dropAt = 0; if (ent_pw.fyT >= ent_pw.fy - 0.3 - sd) ent_pw.fyRef = ent_pw.fyT; } } else { ent_pw.dropAt = 0; ent_pw.fyRef = NaN; }   // (הגובה שלפני הירידה - כך גם ירידה הדרגתית אל תוך פתח נבלמת)
     }
     if (ent_pw.noFloor || !Number.isFinite(ent_pw.fyT)) { g.visible = false; ent_pw.last = null; return; }
     // PILGRIM_LAG_603: הגובה. (א) הזמן שבין שני פריימים נספר עד 0.1 שנייה בלבד, ובמחשב איטי הוא עקב אחרי הרצפה לאט מן ההליכה ושקע
@@ -1120,7 +1123,7 @@
     g.visible = true; ent_pw.seenAt = now;   // MES_JUMP_603
   }
   function ent_pwSet(on, o) {
-    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.fyT0 = NaN; ent_pw.vy = 0; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
+    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.fyT0 = NaN; ent_pw.vy = 0; ent_pw.sx = NaN; ent_pw.sz = NaN; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
     if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
     if (on) ent_pw.kind = o && o.kind === "kohen" ? "kohen" : "pilgrim";   // WALKER_KOHEN_501
     ent_pw.at = on && o && typeof o.at === "function" ? o.at : null;
