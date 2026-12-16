@@ -192,7 +192,11 @@
         if (!G || !instCast(c.o, G, ray, hits)) ray.intersectObject(c.o, c.descend, hits);
         // A clipped face or a transparent material can precede another usable face
         // of the same mesh. Keep looking within that mesh before choosing the hit.
-        const h = accept ? hits.find(accept) : hits[0];
+        // LUL_WALK_603: פגיעה במקום שחומר הגוף חותך בעצמו (הלול שאחורי בית הכפורת - חומר שסימנו userData.__lul, וכל מישורי החיתוך שלו
+        // חותכים את הנקודה) אינה פגיעה: שם אין קיר, וההולך, המצלמה והבחירה עוברים, כפי שהעין רואה
+        const lulCut = (x) => { const m = x && x.object && x.object.material; if (!m || Array.isArray(m) || !m.userData || !m.userData.__lul || !m.clippingPlanes || !m.clippingPlanes.length) return false;
+          for (const P of m.clippingPlanes) if (P.distanceToPoint(x.point) >= 0) return false; return true; };
+        const h = hits.find((x) => !lulCut(x) && (!accept || accept(x)));
         if (h && (!best || h.distance < best.distance || h.distance === best.distance && c.order < order)) {
           best = h;
           order = c.order;

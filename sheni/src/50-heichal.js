@@ -3034,7 +3034,7 @@
       // CELLS_SPLIT_502 (יוני, 213: ״יש מקור לגובה? אם לא תתאים״; 217: ״תגדיל ל־4״): four wide - the Tiferet Yisrael (Middot 4, Yachin 28,
       // 819:534): ״[ומסתמא היה רחבו ד' אמות כדי שיהא עליו שם פתח]״; no door (there: ״נ" דמדלא היה לו דלת״); its sill on the Holy of Holies'
       // floor at its west end (no source - a model choice), its head eight over it (״גבוה שמונה אמות״), or the cells' roof if lower
-      const B = { x0: -82.7, x1: -65.3, y0: F, y1: F + 8, z0: -2, z1: 2 };
+      const B = { x0: -82.7, x1: -64.75, y0: F, y1: F + 8, z0: -2, z1: 2 };   // LUL_INNER_603: עד פני הכותל שבתוך קודש הקודשים (‎-64.88, נמדד; ‎-65.3 עד עכשיו - והפנים הפנימיים נשארו שלמים: מבפנים נראה קיר, וההולך לא יצא)
       const planes = [new Plane(new Vector3(-1, 0, 0), B.x0), new Plane(new Vector3(1, 0, 0), -B.x1), new Plane(new Vector3(0, -1, 0), B.y0),
         new Plane(new Vector3(0, 1, 0), -B.y1), new Plane(new Vector3(0, 0, -1), B.z0), new Plane(new Vector3(0, 0, 1), -B.z1)];
       const box = new Box3(new Vector3(B.x0, B.y0, B.z0), new Vector3(B.x1, B.y1, B.z1));
@@ -3042,11 +3042,19 @@
       let meshes = null, built = false;
       // the openings' reveals (the walls are hollow boxes): thin plates just outside the box, in the two walls' thickness
       const sides = [], sills = [], heads = [];
-      for (const [xc, len] of [[-68.5, 6], [-80, 5]]) {
+      for (const [xc, len] of [[-68.5, 6], [-80, 5], [-65.1, 0.8]]) {   // LUL_INNER_603: ועוד קטע - חיפוי הכותל שבתוך קודש הקודשים
         for (const m of [H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, -2.03), H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, 2.03)]) { m.userData.noHole = true; sides.push(m); }
         const sl = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y0 - 0.05, 0), hd = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y1 + 0.01, 0);
         sl.userData.noHole = hd.userData.noHole = true; sills.push(sl); heads.push(hd);
       }
+      // LUL_STEPS_603 (יוני, 16.12.2026, ״א״ - על השאלה איך ההולך נכנס בלול מן העזרה; הרא״ש בתמיד כז.: ״והלשכה היתה פתוחה לעזרה כנגד הלול״):
+      // רצפת העזרה מאחורי הבית בגובה 16 (נמדד), והפתח שמול הלול בגובה רצפת קודש הקודשים - שתים עשרה מעלות של חצי אמה, רוחבן ארבע (כרוחב
+      // הלול), מן העזרה עד הפתח, באמצע הצד המערבי. המעלות, מספרן ורוחבן - בחירת מודל. בתוך הלול ההולך עובר: מצב ההליכה אינו פוגש את מה
+      // שהלול חותך (raycast-bounds.js, LUL_WALK_603)
+      { const top = F + houseRise(-65.4), rise = top - 16, n = Math.max(1, Math.round(rise / 0.5));
+        H2.stairs(g, { width: 4, totalRise: rise, steps: n, dir: "E", x: B.x0 - n * 0.5, y: 16, z: 0, tread: 0.5 }).userData.warpAt = [B.x0, 0];   // (המעלות זזות עם ראשן, כמו מעלות השערים)
+        // מפתן מראש המעלות אל תוך הלול - שלא יישאר רווח בין המעלה העליונה ללוח שבעובי הכותל (נמדד: שלוש עשיריות אמה, וההולך נפל בו)
+        const th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0); th.userData.noHole = true; th.userData.warpAt = [B.x0, 0]; }
       const lulL = { text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: -84.6, y: F + 9.6, z: 0, size: 1.2 };
       ctx2.labels.push(lulL);
       // its height now: the sill on the Holy of Holies' floor at its west end (the floor's slope, houseRise), the head eight over it - under the roof
