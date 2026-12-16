@@ -691,7 +691,7 @@
       const gazitTop = () => {
         const gz = ctx.shared.lishkatHaGazit;
         const x = gz ? (gz.x0 + gz.x1) / 2 : 62, z = gz ? (gz.z0 + gz.z1) / 2 : -67.5, y = gz ? gz.y : 13.5;
-        return { tg: [x, y + 1, z], cam: [x, y + 72, z + 27] };   // GAZIT_FULL_603: הלשכה ארוכה חמישים ושתיים - אותה זווית, מרחוק יותר (עד עכשיו y + 50, z + 19)   // GAZIT_STRAIGHT_211 (the user, 15.11.2026: "זווית מבט לשכת הגזית עקומה"): straight from the south, no turn (was x + 6)
+        return { tg: [x, y + 1, z], cam: [x, y + 77.5, z + 29] };   // GAZIT_GAP_603: הלשכה ארוכה חמישים ושש - מעט רחוק יותר (72 ו־27 עד עכשיו)   // GAZIT_FULL_603: הלשכה ארוכה חמישים ושתיים - אותה זווית, מרחוק יותר (עד עכשיו y + 50, z + 19)   // GAZIT_STRAIGHT_211 (the user, 15.11.2026: "זווית מבט לשכת הגזית עקומה"): straight from the south, no turn (was x + 6)
 //@@end ociCam
 //@@begin fly
         // 1.3.5: the house's floor slopes up to the west (55-interior.js, ctx.shared.houseSlope) and what stands on it rose with it. A view

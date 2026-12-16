@@ -149,7 +149,7 @@
     // the south wall at x 79.75..82.25) - but this demo, written after that, still gathered the priests where the hall had stood
     // before (x 47..73): in the open court, west of the building. Now: the ring in the hall's east half, as the lots demo's
     // (55-payis.js: its centre (84, -67)), the way in by the hall's own door, and the lots demo's eye over it.
-    const GZD = ctx2.shared.gazitMid != null ? ctx2.shared.gazitMid + 6.5 + 67 : 0;   // PAYIS_PLACE_603 (55-payis.js): מקום הפייס שבע אמות צפונה, והמבט שעליו עמו
+    const GZD = ctx2.shared.payisDz != null ? ctx2.shared.payisDz : 0;   /* GAZIT_GAP_603: שבע אמות קבועות (30-courts.js), לא לפי אמצע המיתר */   // PAYIS_PLACE_603 (55-payis.js): מקום הפייס שבע אמות צפונה, והמבט שעליו עמו
     const GZV = [[86.6, 53, -57.5 + GZD], [86.3, 16.6, -67.6 + GZD]];   // the hall of hewn stone from above its south wall (its roof opened)
     const menView = () => {
       const m = SH.menorah;

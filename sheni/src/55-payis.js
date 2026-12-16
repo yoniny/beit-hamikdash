@@ -433,7 +433,7 @@
     // PAYIS_PLACE_603 (בעקבות GAZIT_FULL_603): חצי הגורן התארך, ואמצע המיתר - מקומו של הזקן (״וזקן יושב במערבה״) - זז שבע אמות צפונה. עיגול
     // הפייס, המבטים שעליו ונושאי האבוקות זזים אותן שבע אמות (GZD), כדי שהזקן יישאר שש אמות וחצי מן העיגול ובתוך התמונה, כמו שהיה. בלי זה הוא
     // נמדד בשולי התמונה העליונים ומחוצה לה (0.94 ו־1.07 מחצי גובה המסך)
-    const GZD = ctx2.shared.gazitMid != null ? ctx2.shared.gazitMid + 6.5 + 67 : 0;
+    const GZD = ctx2.shared.payisDz != null ? ctx2.shared.payisDz : 0;   /* GAZIT_GAP_603: שבע אמות קבועות (30-courts.js), לא לפי אמצע המיתר */
     const GZ = { x: 86.25, z: -67 + GZD, r: 2.4, y: FYG };   // NORTH_CHAMBERS_N2: the holy half is 5.5 wide now (10 until now): the ring, r 2.4 (3.9 until now)                       // the ring in the Gazit's east half ("פייס במזרחה")
     const refreshFYG = () => { FYG = FYG0 + (ctx2.shared.israelLift ? ctx2.shared.israelLift() : 0); GZ.y = FYG; ELDER.position.y = FYG; };
     const MK = { x: -18, z: -61.6, r: 2.7, y: LV.KOH };   // HEARTH_RING_503 (יוני, 13.12.2026: ״יש כהן בתוך המדורה״): r 2.7 - הצפוניים שבעיגול עמדו על שפת המדורה (-64.6; שפתה ב־-64.75), עכשיו חצי אמה ממנה; והדרומיים חצי אמה מן הכותל

@@ -4128,8 +4128,13 @@
       // north wall, from the door to the Hel (west end, z -77..-74) into the hall
       // GAZIT_FULL_603: חצי הגורן באמצע שבין הדרך מן הפתח (שלוש אמות בצפון) לכותל הדרומי; ארכו 46.4 ועומקו 5.1 (32 ו־4.8 עד עכשיו). הספסל
       // צר מעט מאחור (BK), כדי שגבו לא ייכנס בכותל המערבי (x 78) - חצי החול רחב חמש אמות וחצי בלבד
-      const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2, EA = 23.2, EB = 5.1, PS = 1.4, BK = 0.35, BF = 0.56;
+      // GAZIT_GAP_603 (יוני, 16.12.2026: ״ב״ - להאריך את הלשכה עוד כארבע אמות, כדי שיהיה רווח בין התלמידים בשורות הפשוטות): חצי הגורן ארוך 50.4
+      // (46.4 עד עכשיו), והלשכה חמישים ושש מבפנים. הדיינים מעט פחות צפופים: 0.746 אמה לדיין (0.692 עד עכשיו)
+      const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2, EA = 25.2, EB = 5.1, PS = 1.4, BK = 0.35, BF = 0.56;
       ctx2.shared.gazitMid = CZ;   // אמצע המיתר (55-payis.js: זקן הפייס)
+      // GAZIT_GAP_603 (יוני, 16.12.2026: מקום הפייס נשאר שבע אמות צפונה): העיגול, המבטים שעליו והתווית אינם זזים עוד עם אמצע המיתר, שזז עכשיו שתי
+      // אמות נוספות צפונה. המספר כאן, ו־55-payis.js ו־55-tamid.js קוראים אותו
+      ctx2.shared.payisDz = -7;
       // (עד GAZIT_FULL_603: CZ חצי אמה צפונה מן האמצע, EA 16, EB 4.8)     // GAZIT_NORTH_503: חצי הגורן ארוך שלושים ושתיים (17.2 עד עכשיו), ומצפון לו הדרך מן הפתח (שלוש אמות)   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
       const PPG = tm_people(ctx2);   // PEOPLE_KIT_204: sitting men in black robes and kippot (until 2.0.3: pegs with a ball for a head)
       // n points evenly spaced by length on the half-oval (a, b), from t0 to t1 (radians; 0 = north end, PI = south end; PI / 2 = the west point)
@@ -4186,7 +4191,9 @@
       PPG.crowd(stRound, [[EA * 0.86, 3.28], [EA * 0.75, 2.28], [EA * 0.625, 1.28]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: בגודל מלא; השורה הפנימית 1.7 מן המיתר - זקן הפייס (55-payis.js) יושב באמצע המיתר לפניה
       // ROWS_STRAIGHT_603 (יוני, 16.12.2026, על השאלה ״השורה השלישית נכנסת בספסל הדיינים״: ״א״ - שלוש שורות קרובות למיתר, ״או מה שמתאים למידות
       // החדשות״): 1.28, 2.06 ו־2.84 מן המיתר, ואמה בין תלמיד לתלמיד (1.3, 2.5, 3.7 ואמה עד עכשיו, בגודל 1.0) - כך השורה החיצונה אינה מגיעה אל רגלי הדיינים
-      PPG.crowd(stStraight, [1.28, 2.06, 2.84].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ + (i - 11) * 1.0, -Math.PI / 2])), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
+      // GAZIT_GAP_603: אמה וחומש בין תלמיד לתלמיד (אמה עד עכשיו; התלמיד רחב 1.04, כלומר רווח של 0.16), והשורות 1.08, 1.86 ו־2.64 מן המיתר (חומש אמה
+      // קרוב יותר למיתר, כדי שקצות השורה החיצונה, שהתארכה, לא יגיעו אל רגלי הדיינים במקום שחצי הגורן מתעקל)
+      PPG.crowd(stStraight, [1.08, 1.86, 2.64].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ + (i - 11) * 1.2, -Math.PI / 2])), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       ctx2.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; return this.mode; } };
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
       PPG.crowd(g, [-EA * 0.65, EA * 0.65].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
@@ -4198,7 +4205,7 @@
       lbl("חצי הקודש — במזרח", 86.3, 17.4, HZS - 3.4, 1.2);
       lbl("פתח לקודש", (KD0 + KD1) / 2, 25, HZS + 0.1, 1.5);
       lbl("פתח לחול", HX0 - 0.2, 25, NZ + 1.5, 1.5);
-      lbl("מקום הפייס", 86.3, 19, CZ + 6.5, 1.2);   // PAYIS_PLACE_603: עם העיגול (55-payis.js)   // GAZIT_NORTH_503: עיגול הפייס נשאר (55-payis.js GZ)
+      lbl("מקום הפייס", 86.3, 19, -67 + ctx2.shared.payisDz, 1.2);   // PAYIS_PLACE_603: עם העיגול (55-payis.js)   // GAZIT_NORTH_503: עיגול הפייס נשאר (55-payis.js GZ)
       ctx2.shared.sanhedrin = { seats: fi };
       // GAZIT_LIFT_603 (הבדיקה של 16.12.2026; ISRAEL_LIFT_N2: בשיטת תנא קמא ״לשכת הגזית עולה עם עזרת ישראל״): מאז שהלשכה הוארכה לצפון, ומאז הזזת
       // כותלי העזרה, רוב חלקיה כבר לא נמצאו בתוך התיבה שלפיה נבחר מה עולה (liftBoxes) - עלו רק הכותל הדרומי ושני הסופרים, והרצפה מעולם לא עלתה
