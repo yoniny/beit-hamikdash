@@ -269,17 +269,19 @@
       o.c = 1 - 0.16 * k * Math.max(0, -fold);
     });
     // ---------- TALLIT_REAL_603 (יוני, 16.12.2026: ״נראלי שלכל דיין צריך להיות טלית״; ״את הטליתות תעשה אמיתיות... גם על הראש - ברור״; ועם
-    // תמונה של אדם עטוף: ״כך נראה אדם עטוף בטלית״. שבת י. ״משיתעטפו הדיינין״; רמב״ם סנהדרין ג, ז ״צריכין הדינים לישב באימה ויראה
-    // ועטיפה״; שו״ע חו״מ ח, ב ״בעטיפה״): הדיין עטוף בטלית צמר - על הראש (הפנים גלויות), מן הראש ישר אל הכתפיים, על הזרועות, על הגב עד
-    // המושב, ושני צדיה תלויים לפנים על החזה ונחים על הזרועות ועל הירכיים. הבד: יריעה אחת (רשת נקודות) פרושה על מרקם אחד שלם - בו הפסים
-    // השחורים (לרוחב שני הצדדים התלויים, בשליש התחתון, ויורדים אל השפה לעבר הגב), צל הקפלים וגוון הצמר; הקפלים עצמם בגוף הקרוב;
-    // שפה מעובה סביב (עובי הבד); אריג (מפת תבליט); ציצית בארבע הכנפות - גדיל וענף של שמונה חוטים.
-    // בחירות מודל: צבע הטלית, מספר הפסים ורוחבם, מקום הכנפות האחרונות. רק לדיין היושב בדין (הסוג "judge" על ספסל); שתי צורות -
-    // האחת תמונת הראי של חברתה - לסירוגין, כדי שקפלי היושבים זה בצד זה לא יהיו שווים
+    // תמונה של אדם עטוף: ״כך נראה אדם עטוף בטלית״; ואחר כך: לא ״עיטוף כמו שמיכה״ - הטלית מכסה רק כחצי הכתף, והזרוע כולה גלויה, בצבע
+    // הבגד; ועטרה סביב הראש. שבת י. ״משיתעטפו הדיינין״; רמב״ם סנהדרין ג, ז ״צריכין הדינים לישב באימה ויראה ועטיפה״; שו״ע חו״מ ח, ב
+    // ״בעטיפה״): הטלית על הראש (הפנים גלויות), יורדת מן הראש על חצי הכתף הפנימי; מאחור - רצועת הגב, בין הזרועות, עד המושב; מלפנים - שני
+    // צדיה תלויים על החזה, בפנים הזרועות, ונחים על הירכיים בין הידיים. הבד: רשת נקודות אחת (מתחת לכתף היא נחלקת לשלוש: הגב ושני
+    // הצדדים) פרושה על מרקם אחד שלם - בו הפסים השחורים (לרוחב שני הצדדים התלויים, בחלקם התחתון), צל הקפלים, גוון הצמר, והעטרה: פס
+    // רקום כסף לאורך השפה שסביב הפנים, מעל המצח ועד החזה (מרקם שני - הברק שלה); הקפלים עצמם בגוף הקרוב; שפה מעובה סביב (עובי הבד);
+    // אריג (מפת תבליט); ציצית - גדיל וענף של שמונה חוטים - שתיים לפנים (על הברכיים) ושתיים לאחור (על המושב).
+    // בחירות מודל: צבע הטלית, מספר הפסים ורוחבם, דוגמת העטרה. רק לדיין היושב בדין (הסוג "judge" על ספסל); שתי צורות - האחת תמונת
+    // הראי של חברתה - לסירוגין, כדי שקפלי היושבים זה בצד זה לא יהיו שווים
     const TAL = (() => {
       let M = null;
       const cvs = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-      const HY = HEAD_Y, Y1 = 1.62, Y0 = 0.985, YSH = 1.795, VC = 0.2;
+      const HY = HEAD_Y, Y1 = 1.62, Y0 = 0.985, YSH = 1.795, VC = 0.2, TOPEN = 60, UF = 0.138, UB = 0.318;   // UF..UB (ומולם): הרצועה שבצד - מתחת לכתף אין בה בד (הזרוע גלויה)
       // המקום במרקם: u - סביב (0.5 באמצע הגב, 0 ו-1 שני צדי הפתח שלפנים); v - מן הקודקוד (0) אל השפה התחתונה (1)
       const vOfY = (y) => VC + (1 - VC) * (HY - y) / (HY - Y0), yOfV = (v) => HY - (v - VC) / (1 - VC) * (HY - Y0);
       const ampY = (y) => 0.004 * sstep(1.97, 1.84, y) + 0.016 * sstep(1.8, 1.5, y) + 0.011 * sstep(1.5, 1.0, y);   // עומק הקפלים: אין על הראש, מתחילים בכתף ומעמיקים למטה
@@ -289,8 +291,11 @@
         const w = 0.62 * Math.sin(a) + 0.38 * Math.sin(b);
         return (w - 0.3 * (1 - w * w)) * e;
       };
-      const sOf = (u, y) => sstep(0.3, 0.62, Math.abs(u - 0.5) * 2) * Math.max(0, Math.min(1, (YSH - y) / (YSH - Y0)));   // המקום לאורך הצד התלוי: 0 בכתף, 1 בקצה
-      const BANDS = [[0.60, 0.612], [0.63, 0.694], [0.712, 0.724], [0.742, 0.754], [0.772, 0.836], [0.854, 0.866]];   // הפסים: צר, רחב, צר; צר, רחב, צר
+      // חצי רוחב הפתח שבפנים, על הקודקוד (לפי הזווית מן הקודקוד): סגור עד TOPEN, ומשם נפתח בקשת מעל המצח
+      const XET = [[TOPEN, 0], [66, 0.045], [73, 0.078], [81, 0.103], [90, 0.118]];
+      const xeT = (t) => { if (t <= TOPEN) return 0; let i = 0; while (i < XET.length - 2 && t > XET[i + 1][0]) i++; const a = XET[i], b = XET[i + 1]; return a[1] + (b[1] - a[1]) * Math.min(1, (t - a[0]) / (b[0] - a[0])); };
+      const sOf = (u, y) => sstep(0.45, 0.68, Math.abs(u - 0.5) * 2) * Math.max(0, Math.min(1, (YSH - y) / (YSH - Y0)));   // המקום לאורך הצד התלוי: 0 בכתף, 1 בקצה
+      const BANDS = [[0.50, 0.512], [0.53, 0.594], [0.612, 0.624], [0.642, 0.654], [0.672, 0.736], [0.754, 0.766]];   // הפסים: צר, רחב, צר; צר, רחב, צר
       const mat = () => {
         if (M) return M;
         let sd = 77123;
@@ -301,21 +306,34 @@
           return (lo[y0 * 32 + x0] * (1 - tx) + lo[y0 * 32 + x1] * tx) * (1 - ty) + (lo[y1 * 32 + x0] * (1 - tx) + lo[y1 * 32 + x1] * tx) * ty; };
         // היריעה כולה: הצמר (שמנת, מעט לא אחיד), צל הקפלים, הקמט שבין הראש לכתף, והפסים
         const W = 1024, H = 1024, cs = cvs(W, H), c = cs.getContext("2d"), im = c.createImageData(W, H), D = im.data;
+        // העטרה: פס רקום כסף, כ-5 ס״מ, לאורך השפה שסביב הפנים - מעל המצח (שם הפתח סגור: לפי המרחק מראש הקשת) ועד החזה.
+        // המרקם השני (ORM): הברק שלה (ירוק - החספוס, כחול - המתכתיות); הצמר מחוספס ואינו מתכתי
+        const BW = 0.05, VO = VC * TOPEN / 90, SVC = 0.19 * Math.PI / 2 / VC, WO = 512, co = cvs(WO, WO), cx2 = co.getContext("2d"), io = cx2.createImageData(WO, WO), O = io.data;
+        for (let i = 0; i < O.length; i += 4) { O[i] = 255; O[i + 1] = 255; O[i + 2] = 0; O[i + 3] = 255; }
         const sPx = (1 - VC) > 0 ? ((HY - Y0) / (1 - VC) / H) / (YSH - Y0) : 0;   // כמה s בנקודת מרקם אחת (לרכות שולי הפס)
         for (let py = 0; py < H; py++) {
           const v = (py + 0.5) / H, y = v < VC ? HY : yOfV(v), E0 = Math.min(1, ampY(y) / 0.02), EH = v < VC ? 0 : 0.34 * sstep(2.07, 1.96, y), row = 0.985 + 0.03 * rn();   // (EH: קמטים רכים בצדי הראש)
           const neck = Math.exp(-Math.pow((y - 1.878) / 0.022, 2));
+          const th = v < VC ? v / VC * 90 : 90, rxv = v < VC ? 0.156 * Math.sin(th * Math.PI / 180) : spl(RX, y), xev = v < VC ? xeT(th) : spl(XE, y);
+          const circ = 2 * (Math.PI - (xev > 0 ? Math.asin(Math.min(0.999, xev / Math.max(1e-6, rxv))) : 0)) * rxv, dyA = v < VO ? (VO - v) * SVC * 1.6 : 0, endA = sstep(1.7, 1.73, y);
           for (let px = 0; px < W; px++) {
             const u = (px + 0.5) / W, f = fold(u, v), A = Math.abs(u - 0.5) * 2, E = Math.max(E0, EH * sstep(0.2, 0.5, A));
             let k = row * (0.95 + 0.1 * soft(u * 31, v * 31)) * (1 - 0.58 * Math.max(0, -f) * E + 0.04 * Math.max(0, f) * E);
             k *= (1 - 0.2 * neck * sstep(0.1, 0.4, A)) * (1 - 0.1 * sstep(1.9, 1.0, y));   // הקמט שבין הראש לכתף; ולמטה, בין היושבים, מעט פחות אור
             let r = 230 * k, g = 221 * k, b = 201 * k;
             if (v > VC) {
-              const s = sOf(u, y) + 0.007 * f * E, w = Math.max(1e-4, sPx * sstep(0.3, 0.62, A));   // (הפס עולה ויורד מעט עם הקפל - בד, לא לוח)
+              const s = sOf(u, y) + 0.003 * f * E, w = Math.max(1e-4, sPx * sstep(0.45, 0.68, A));   // (הפס עולה ויורד מעט עם הקפל - בד, לא לוח)
               for (const [a, e] of BANDS) {
                 const t = Math.min(1, Math.max(0, (s - a) / w + 0.5)) * Math.min(1, Math.max(0, (e - s) / w + 0.5));
                 if (t > 0) { const d = (26 + 8 * rn()) * (0.75 + 0.25 * k); r += (d - r) * t; g += (d - g) * t; b += (d + 4 - b) * t; }
               }
+            }
+            const dA = endA > 0 ? Math.hypot(Math.min(u, 1 - u) * circ, dyA) : 9;
+            if (dA < BW) {
+              const p1 = Math.min(u, 1 - u) * circ, p2 = v * 1.5, dm = Math.sin(TAU * (p1 + p2) / 0.013) * Math.sin(TAU * (p1 - p2) / 0.013), edge = dA > BW - 0.005 || dA < 0.004;
+              const sv = edge ? 0.74 : dm > 0.25 ? 1.05 : dm < -0.55 ? 0.8 : 0.93, kk = Math.min(1.08, sv * (0.9 + 0.2 * rn())) * (0.8 + 0.2 * k) * endA + (1 - endA) * k;
+              r = r * (1 - endA) + 232 * kk * endA; g = g * (1 - endA) + 232 * kk * endA; b = b * (1 - endA) + 230 * kk * endA;
+              const ox = px >> 1, oy = py >> 1, oi = (oy * WO + ox) * 4; O[oi + 1] = edge ? 170 : dm > 0.25 ? 105 : 140; O[oi + 2] = edge ? 30 : dm > 0.25 ? 75 : 50;
             }
             const i = (py * W + px) * 4;
             D[i] = r; D[i + 1] = g; D[i + 2] = b; D[i + 3] = 255;
@@ -324,6 +342,9 @@
         c.putImageData(im, 0, 0);
         const tS = new CanvasTexture(cs);
         tS.colorSpace = SRGBColorSpace; tS.anisotropy = 8; tS.channel = 1;
+        cx2.putImageData(io, 0, 0);
+        const tO = new CanvasTexture(co);
+        tO.anisotropy = 4; tO.channel = 1;
         // האריג: שתי וערב (תא של שני חוטים), ועליו אי-אחידות רכה של צמר
         const N = 128, cw = cvs(N, N), w = cw.getContext("2d"), iw = w.createImageData(N, N), E = iw.data;
         for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -335,44 +356,46 @@
         w.putImageData(iw, 0, 0);
         const tW = new CanvasTexture(cw);
         tW.wrapS = tW.wrapT = RepeatWrapping; tW.repeat.set(13, 13); tW.anisotropy = 4;
-        M = new MeshStandardMaterial({ color: 0xffffff, map: tS, bumpMap: tW, bumpScale: 0.7, vertexColors: true, roughness: 0.97, metalness: 0, side: DoubleSide });
+        M = new MeshStandardMaterial({ color: 0xffffff, map: tS, bumpMap: tW, bumpScale: 0.7, vertexColors: true, roughness: 0.97, metalness: 1, roughnessMap: tO, metalnessMap: tO, side: DoubleSide });
         // הצד הפנימי של הבד (סביב הפנים, ותחת השוליים) בצל
         M.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n\tif ( ! gl_FrontFacing ) diffuseColor.rgb *= 0.6;"); };
         return M;
       };
       // חתך היריעה בכל גובה (של אדם עומד; מן הנמוך אל הגבוה): חצי הרוחב (מן הראש ישר למטה אל הכתף, ומשם על הכתף החוצה), חצי העומק
       // מאחור ומלפנים, וחצי רוחב הפתח שבפנים
-      const RX = [[0.985, 0.362], [1.2, 0.356], [1.39, 0.352], [1.5, 0.349], [1.65, 0.346], [1.72, 0.342], [1.765, 0.334], [1.795, 0.316], [1.815, 0.288], [1.832, 0.252], [1.85, 0.214], [1.87, 0.186], [1.9, 0.172], [1.94, 0.164], [1.985, 0.158], [2.03, 0.156], [2.075, 0.156]];
+      const RX = [[0.985, 0.25], [1.72, 0.25], [1.765, 0.245], [1.795, 0.232], [1.815, 0.215], [1.832, 0.205], [1.85, 0.19], [1.87, 0.176], [1.9, 0.166], [1.94, 0.16], [1.985, 0.157], [2.03, 0.156], [2.075, 0.156]];
       const RZB = [[0.985, 0.24], [1.2, 0.226], [1.4, 0.213], [1.6, 0.203], [1.75, 0.192], [1.83, 0.176], [1.9, 0.166], [1.985, 0.17], [2.075, 0.172]];
       const RZF = [[0.985, 0.208], [1.2, 0.206], [1.4, 0.204], [1.6, 0.2], [1.75, 0.19], [1.83, 0.166], [1.9, 0.152], [1.985, 0.15], [2.075, 0.15]];
-      const XE = [[0.985, 0.068], [1.2, 0.074], [1.4, 0.082], [1.62, 0.098], [1.69, 0.11], [1.75, 0.122], [1.795, 0.132], [1.825, 0.138], [1.86, 0.142], [1.9, 0.143], [1.94, 0.14], [1.985, 0.133], [2.03, 0.125], [2.075, 0.118]];
-      // היושב על ספסל: שני הצדדים שלפנים אינם יורדים עד המושב - הם נחים על הזרועות ועל הירכיים: הגובה וההזזה לפנים לפי המקום בירידה (q)
-      const YF = [[0, 1.62], [0.3, 1.49], [0.55, 1.385], [0.8, 1.305], [1, 1.255]], ZF = [[0, 0], [0.3, 0.02], [0.55, 0.058], [0.8, 0.1], [1, 0.125]];
+      const XE = [[0.985, 0.04], [1.4, 0.042], [1.62, 0.05], [1.69, 0.065], [1.75, 0.085], [1.795, 0.1], [1.825, 0.116], [1.86, 0.132], [1.9, 0.143], [1.94, 0.14], [1.985, 0.133], [2.03, 0.125], [2.075, 0.118]];
+      // שני הצדדים שלפנים: יורדים על החזה ועל הבטן, בפנים הזרועות, עד הירכיים, ומשם מונחים על הירכיים לפנים, בין הידיים: הגובה,
+      // ההזזה לפנים והרוחב (נאספים פנימה, שלא ייגעו בזרועות) לפי המקום בירידה (q)
+      const YF = [[0, 1.62], [0.3, 1.43], [0.55, 1.27], [0.685, 1.185], [0.76, 1.164], [1, 1.16]], ZF = [[0, 0], [0.55, 0.005], [0.685, 0.02], [0.76, 0.05], [1, 0.15]], XF = [[0, 1], [0.25, 0.9], [0.5, 0.68], [0.685, 0.55], [1, 0.42]];
       // lv: 0 - הקרובה (קפלים, שפה מעובה, ציצית של שמונה חוטים); 1 - הפשוטה (צל הקפלים שבמרקם בלבד); 2 - הרחוקה (בלי מרקם: צבע בנקודות)
       const geo1 = (L, lv) => {
-        const lap = true, yo = -OFF;
-        const nu = lv === 0 ? 96 : lv === 1 ? 26 : 10, FA = lv === 0 ? 1 : 0;
+        const yo = -OFF;
+        const nu = lv === 0 ? 96 : lv === 1 ? 26 : 10, FA = lv === 0 ? 1 : 0, iF = Math.round(UF * nu), iB = Math.round(UB * nu);
         const TH = lv === 0 ? [0, 18, 36, 52, 60, 66, 73, 81, 90] : lv === 1 ? [0, 30, 60, 74, 90] : [0, 50, 90];
-        const YS = lv === 0 ? [2.03, 1.985, 1.94, 1.9, 1.87, 1.85, 1.832, 1.815, 1.795, 1.765, 1.72, 1.66, 1.6, 1.54, 1.46, 1.38, 1.3, 1.22, 1.14, 1.06, 0.985]
-          : lv === 1 ? [1.985, 1.9, 1.85, 1.815, 1.765, 1.62, 1.46, 1.3, 1.14, 0.985] : [1.9, 1.84, 1.77, 1.4, 0.985];
-        const XEC = { 66: 0.045, 73: 0.078, 74: 0.082, 81: 0.103, 90: 0.118 };
+        const YS = lv === 0 ? [2.03, 1.985, 1.94, 1.9, 1.87, 1.85, 1.832, 1.815, 1.795, 1.765, 1.72, 1.66, 1.6, 1.54, 1.46, 1.38, 1.3, 1.24, 1.185, 1.14, 1.1, 1.06, 1.02, 0.985]
+          : lv === 1 ? [1.985, 1.9, 1.85, 1.815, 1.765, 1.62, 1.46, 1.3, 1.185, 1.1, 0.985] : [1.9, 1.815, 1.6, 1.185, 0.985];
         const rows = [];
-        for (const t of TH) { const a = t * Math.PI / 180, sn = Math.sin(a); rows.push({ y: HY + 0.19 * Math.cos(a), v: VC * t / 90, rx: 0.156 * sn, rzb: 0.172 * sn, rzf: 0.15 * sn, xe: XEC[t] || 0, q: 0, A: 0 }); }
-        for (const y of YS) rows.push({ y, v: vOfY(y), rx: spl(RX, y), rzb: spl(RZB, y), rzf: spl(RZF, y), xe: spl(XE, y), q: Math.max(0, (Y1 - y) / (Y1 - Y0)), A: FA * ampY(y) });
+        for (const t of TH) { const a = t * Math.PI / 180, sn = Math.sin(a); rows.push({ y: HY + 0.19 * Math.cos(a), v: VC * t / 90, rx: 0.156 * sn, rzb: 0.172 * sn, rzf: 0.15 * sn, xe: xeT(t), q: 0, A: 0, k: 0 }); }
+        for (const y of YS) rows.push({ y, v: vOfY(y), rx: spl(RX, y), rzb: spl(RZB, y), rzf: spl(RZF, y), xe: spl(XE, y), q: Math.max(0, (Y1 - y) / (Y1 - Y0)), A: FA * ampY(y), k: sstep(1.815, 1.72, y) });
+        const jc = rows.findIndex((R) => R.y === 1.815);   // השורה השלמה האחרונה: על הכתף. מתחתיה - הגב ושני הצדדים שלפנים בלבד
         const NR = rows.length - 1, pos = [], uv = [], uv1 = [], col = [], idx = [], P = [0, 0, 0, 0];
         const pt = (R, u) => {
           const po = R.xe > 0 ? Math.asin(Math.min(0.999, R.xe / Math.max(1e-6, R.rx))) : 0, al = (u - 0.5) * 2 * (Math.PI - po), ph = Math.PI + al;
-          const s = Math.sin(ph), c = Math.cos(ph), fr = Math.abs(Math.atan2(s, c)), wf = lap && R.q > 0 ? 1 - sstep(1.05, 1.5, fr) : 0;
-          const f = R.A ? fold(u, R.v) : 0, m = 1 + R.A * (1 + 0.5 * wf) * f / 0.3;
-          let x = R.rx * s * m, y = R.y, z = (c > 0 ? R.rzf : R.rzb) * c * m - 0.006;
+          const s = Math.sin(ph), c = Math.cos(ph), wf = R.q > 0 && c > 0 ? 1 : 0;
+          const f = R.A ? fold(u, R.v) : 0, m = 1 + R.A * (1 + 0.5 * wf) * f / 0.25;
+          const cz = Math.sign(c) * Math.pow(Math.abs(c), 1 - 0.4 * R.k);   // מתחת לכתף - שטוחה יותר על החזה ועל הגב (מחוץ לגוף גם בקצה)
+          let x = R.rx * s * m, y = R.y, z = (c > 0 ? R.rzf : R.rzb) * cz * m - 0.006;
           if (wf > 0) {
-            const yf = spl(YF, R.q) - 0.055 * R.q * R.q * sstep(0.17, 0.07, Math.abs(x)) + R.A * 0.7 * f * R.q;   // לצד הפתח - שוקעת אל הירך; הקפלים שעל הירכיים - בגובה
-            y += (yf - y) * wf;
-            z += wf * spl(ZF, R.q);
+            x *= spl(XF, R.q);
+            y = spl(YF, R.q) + R.A * 0.5 * f * sstep(0.6, 0.8, R.q);   // הקפלים שעל הירכיים - בגובה
+            z += spl(ZF, R.q);
           }
-          if (R.q >= 1) y += 0.005 * Math.sin(8.3 * al + 1.1) * FA;   // השפה התחתונה אינה קו ישר
+          if (R.q >= 1) y += 0.004 * Math.sin(8.3 * al + 1.1) * FA;   // השפה התחתונה אינה קו ישר
           P[0] = x; P[1] = y + yo; P[2] = z;
-          P[3] = 1 - 0.06 * R.q * wf;   // על הירכיים - מעט בצל הגוף
+          P[3] = 1 - 0.1 * sstep(0.5, 0.75, R.q) * wf;   // על הירכיים - מעט בצל הגוף
           return P;
         };
         let vl = 0;
@@ -383,7 +406,10 @@
             pos.push(P[0], P[1], P[2]); uv.push(i / nu * 2.1, vl); uv1.push(i / nu, 1 - rows[j].v); col.push(P[3], P[3], P[3]);
           }
         }
-        for (let j = 0; j < NR; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+        for (let j = 0; j < NR; j++) for (let i = 0; i < nu; i++) {
+          if (j >= jc && ((i >= iF && i < iB) || (i >= nu - iB && i < nu - iF))) continue;   // הצד, מתחת לכתף: אין בד - הזרוע גלויה
+          const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, c, b, b, c, d);
+        }
         const g = new BufferGeometry();
         g.setAttribute("position", new Float32BufferAttribute(pos, 3));
         g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
@@ -401,11 +427,12 @@
         const parts = [g];
         const plain = (q, c) => { tint(q, new Color(c, c, c)); const n = q.attributes.position.count, a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 2] = 0.5; a[i * 2 + 1] = 0.97; } q.setAttribute("uv1", new Float32BufferAttribute(a, 2)); return q; };   // (מקום חלק במרקם: הקודקוד)
         if (lv === 0) {
-          // עובי הבד: שפה מעובה (גליל דק) לאורך כל שולי היריעה - שני צדי הפתח והשפה התחתונה
+          // עובי הבד: שפה מעובה (גליל דק) לאורך כל שולי היריעה - צד הפתח, קצה הצד התלוי, שפתו החיצונה עד הכתף, השפה שעל הכתף,
+          // צד הגב, השפה התחתונה של הגב - וכן בצד השני
           const j0 = rows.findIndex((R) => R.xe > 0) - 1, B = [];
-          for (let j = j0; j <= NR; j++) B.push([j, 0]);
-          for (let i = 1; i <= nu; i++) B.push([NR, i]);
-          for (let j = NR - 1; j >= j0; j--) B.push([j, nu]);
+          const run = (ja, ia, jb, ib) => { const n = Math.max(Math.abs(jb - ja), Math.abs(ib - ia)); for (let k = B.length ? 1 : 0; k <= n; k++) B.push([ja + Math.sign(jb - ja) * k, ia + Math.sign(ib - ia) * k]); };
+          run(j0, 0, NR, 0); run(NR, 0, NR, iF); run(NR, iF, jc, iF); run(jc, iF, jc, iB); run(jc, iB, NR, iB); run(NR, iB, NR, nu - iB);
+          run(NR, nu - iB, jc, nu - iB); run(jc, nu - iB, jc, nu - iF); run(jc, nu - iF, NR, nu - iF); run(NR, nu - iF, NR, nu); run(NR, nu, j0, nu);
           const NS = 5, RR = 0.0065, rp = [], rn = [], ru = [], r1 = [], rc = [], ri = [], T = new Vector3(), Nn = new Vector3(), Bn = new Vector3();
           B.forEach(([j, i], k) => {
             const p = V(j, i), a = V(...B[Math.max(0, k - 1)]), b = V(...B[Math.min(B.length - 1, k + 1)]), vi = j * (nu + 1) + i;
@@ -438,20 +465,18 @@
               cord([p, [q[0] + o * spread[0] * 0.5, q[1], q[2] + dz + o * spread[1] * 0.5], [e[0] + o * spread[0], e[1] + dl, e[2] + dz * 1.6 + o * spread[1]]], 0.0033, 3, 1 - 0.04 * (k & 1)); }
           };
           const yEnd = Math.max(-0.26, -L + 0.06);
-          for (const i of [0, nu]) {
+          for (const i of [Math.round(iF * 0.7), nu - Math.round(iF * 0.7)]) {   // שתי הכנפות שלפנים
             const c = V(NR, i), sd = c[0] < 0 ? -1 : 1;
-            {
-              const x = Math.abs(c[0]) + 0.018, rT = 0.088 * Math.pow(Math.max(0.05, Math.sqrt(Math.max(0, 1 - (x / 0.2) * (x / 0.2)))), 0.6) * (1 - 0.3 * Math.exp(-(x / 0.06) * (x / 0.06)));
-              const Rr = 0.085 + rT + 0.009, K = (t) => [sd * (x + 0.012 * Math.sin(t)), 0.015 + Rr * Math.cos(t), 0.3 + Rr * Math.sin(t)];
-              const g0 = [c[0], c[1] - 0.004, c[2] + 0.004], g1 = K(0.42), g2 = K(0.85);
-              cord([g0, g1, g2], 0.0062, 5, 0.97); knot(g0); knot(g1); knot(g2);
-              const k3 = K(1.5);
-              strands(g2, k3, [k3[0], yEnd, k3[2] + 0.012], [sd * 0.0062, 0]);
-            }
+            const x = Math.abs(c[0]) + 0.02, rT = 0.088 * Math.pow(Math.max(0.05, Math.sqrt(Math.max(0, 1 - (x / 0.2) * (x / 0.2)))), 0.6) * (1 - 0.3 * Math.exp(-(x / 0.06) * (x / 0.06)));
+            const Rr = 0.085 + rT + 0.009, K = (t) => [sd * (x + 0.012 * Math.sin(t)), 0.015 + Rr * Math.cos(t), 0.3 + Rr * Math.sin(t)];
+            const g0 = [c[0], c[1] - 0.004, c[2] + 0.004], g1 = K(0.62), g2 = K(0.98);
+            cord([g0, g1, g2], 0.0062, 5, 0.97); knot(g0); knot(g1); knot(g2);
+            const k3 = K(1.52);
+            strands(g2, k3, [k3[0], yEnd, k3[2] + 0.012], [sd * 0.0062, 0]);
           }
-          for (const u of [0.29, 0.71]) {   // הכנפות האחרונות
-            const i = Math.round(u * nu), c = V(NR, i), sd = c[0] < 0 ? -1 : 1;
-            const g1 = [c[0] + sd * 0.012, c[1] - 0.012, c[2] - 0.1];   // (מונחות על המושב, לאחור)
+          for (const i of [iB, nu - iB]) {   // שתי הכנפות שלאחור - מונחות על המושב
+            const c = V(NR, i), sd = c[0] < 0 ? -1 : 1;
+            const g1 = [c[0] + sd * 0.012, c[1] - 0.012, c[2] - 0.08];
             cord([c, g1], 0.0062, 5, 0.97); knot(c); knot(g1);
             strands(g1, [g1[0] + sd * 0.008, g1[1], g1[2] - 0.09], [g1[0] + sd * 0.014, g1[1], g1[2] - 0.17], [0.0045, 0]);
           }
