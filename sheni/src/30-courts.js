@@ -4079,7 +4079,9 @@
       // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 01:42)
       // GAZIT_FULL_603: שלוש השורות בגודל 1.4, בין רגלי הדיינים (3.9 מן המיתר) לזקן הפייס שעל המיתר: 3.28, 2.28 ו־1.28 מן המיתר (3.6, 2.65, 1.7 עד עכשיו)
       PPG.crowd(stRound, [[EA * 0.86, 3.28], [EA * 0.75, 2.28], [EA * 0.625, 1.28]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: בגודל מלא; השורה הפנימית 1.7 מן המיתר - זקן הפייס (55-payis.js) יושב באמצע המיתר לפניה
-      PPG.crowd(stStraight, [1.3, 2.5, 3.7].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ - 11 + i * 1.0, -Math.PI / 2])), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
+      // ROWS_STRAIGHT_603 (יוני, 16.12.2026, על השאלה ״השורה השלישית נכנסת בספסל הדיינים״: ״א״ - שלוש שורות קרובות למיתר, ״או מה שמתאים למידות
+      // החדשות״): 1.28, 2.06 ו־2.84 מן המיתר, ואמה בין תלמיד לתלמיד (1.3, 2.5, 3.7 ואמה עד עכשיו, בגודל 1.0) - כך השורה החיצונה אינה מגיעה אל רגלי הדיינים
+      PPG.crowd(stStraight, [1.28, 2.06, 2.84].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ + (i - 11) * 1.0, -Math.PI / 2])), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       ctx2.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; return this.mode; } };
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
       PPG.crowd(g, [-EA * 0.65, EA * 0.65].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
