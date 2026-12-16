@@ -1165,8 +1165,10 @@
         {
           const unitLog = new CylinderGeometry(1, 1, 1, 7);
           unitLog.rotateZ(HP);   // along x; a log along z turns by its yaw
-          const WOODS = [new MeshStandardMaterial({ color: 0x8b8379, roughness: 0.95 }), new MeshStandardMaterial({ color: 0x5c4434, roughness: 0.9 }),
-            new MeshStandardMaterial({ color: 0x9a7650, roughness: 0.9 })];   // fig (grey), walnut (dark), the oil tree (light)
+          tm_capUV(unitLog, 0);   // WOOD_PILES_603: הקצוות - חתך העץ
+          // WOOD_PILES_603 (יוני, 16.12.2026: ״מה עם העצים בלשכת העצים״): עד עכשיו גלילים בצבע אחד. עכשיו עצים של ממש: קליפה בגוון של המין,
+          // והקצוות חתוכים - עץ בהיר וטבעות (shared/frag/char-log.js)
+          const WOODS = [tm_woodMats(0xb4aca2), tm_woodMats(0x7a5c48), tm_woodMats(0xc09a72)];   // fig (grey), walnut (dark), the oil tree (light)
           const L = [[], [], []];   // per wood: [x, y, z, length, radius, yaw]
           const stack = (wood, x, z, yaw, len, r, base, rows) => {   // a stack: rows of logs, each one log fewer
             const c0 = Math.cos(yaw), s0 = Math.sin(yaw), gap = r * 2.05;
@@ -1331,7 +1333,9 @@
           // the jugs: per shelf two InstancedMeshes - a finer jug within 35 amot, a plainer one to 130 amot, none beyond - so that only
           // the shelves in the eye's frame are drawn, and from afar a jug costs a few triangles (2.0.1 measured: +28,000 at most from
           // the court, +45,000 inside the chamber)
-          const jugHi = new LatheGeometry([[0.001, 0], [0.24, 0.04], [0.3, 0.32], [0.24, 0.62], [0.14, 0.86]].map((p) => new Vector2(p[0], p[1])), 6);
+          // OIL_JUGS_603 (יוני, 16.12.2026: ״השמנים בלשכת השמנים״): הכד הקרוב - כד של ממש: בסיס צר, כרס, כתף, צוואר ושפה, והפה סתום בפקק של
+          // חרס (שבע פאות; עד עכשיו שש פאות וחמש נקודות, כגביע). הצורה - בחירת מודל
+          const jugHi = new LatheGeometry([[0.001, 0], [0.17, 0.01], [0.27, 0.14], [0.31, 0.34], [0.27, 0.54], [0.16, 0.68], [0.11, 0.76], [0.14, 0.84], [0.1, 0.87], [0.001, 0.88]].map((p) => new Vector2(p[0], p[1])), 7);
           const jugLo = new LatheGeometry([[0.001, 0], [0.3, 0.3], [0.14, 0.86]].map((p) => new Vector2(p[0], p[1])), 5);
           const jugMat = clay.clone(), tint = new Color(), yAx = new Vector3(0, 1, 0), sets = [];
           jugMat.color.setHex(0xffffff);   // JUG_COLOR_211: the colour is the jugs' own (the instance tints), not the plaster's
@@ -1342,7 +1346,7 @@
             list.forEach((j, i) => {
               mm.compose(vp.set(j[0], j[1], j[2]), qq.setFromAxisAngle(yAx, j[4]), vs.set(j[3], j[3], j[3]));
               hi.setMatrixAt(i, mm); lo.setMatrixAt(i, mm);
-              tint.setHSL(0.09 + rnd() * 0.03, 0.2 + rnd() * 0.12, 0.74 + rnd() * 0.08);   // JUG_COLOR_211: pale buff clay
+              tint.setHSL(0.065 + rnd() * 0.025, 0.5 + rnd() * 0.12, 0.5 + rnd() * 0.07);   // JUG_COLOR_211: pale buff clay   // OIL_JUGS_603: חרס צהבהב־אדמדם, כחרס של ממש (עד עכשיו נראו לבנים, כחרסינה), ועדיין בהיר מן המדפים
               hi.setColorAt(i, tint); lo.setColorAt(i, tint);
             });
             for (const im of [hi, lo]) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); g.add(im); }

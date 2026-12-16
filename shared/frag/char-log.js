@@ -55,4 +55,27 @@
     TM_BARK = new CanvasTexture(c); TM_BARK.wrapS = TM_BARK.wrapT = RepeatWrapping; TM_BARK.colorSpace = SRGBColorSpace;
     return TM_BARK;
   }
+  // WOOD_PILES_603: מבנה העץ בחתך (טבעות על בהיר, וקליפה כהה בשוליים), אחד לכל הבית; tm_woodMats(tint) - [צד, חתך, חתך] בגוון של מין העץ
+  let TM_CUT = null;
+  function tm_cutTex() {
+    if (TM_CUT) return TM_CUT;
+    const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); let q = 3301; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+    x.fillStyle = "#e6d6bc"; x.fillRect(0, 0, 128, 128);
+    for (let k = 1; k < 9; k++) { x.strokeStyle = "rgba(140,110,76," + (0.35 + r() * 0.3).toFixed(2) + ")"; x.lineWidth = 1 + r(); x.beginPath(); x.arc(64 + (r() - 0.5) * 3, 64 + (r() - 0.5) * 3, k * 7, 0, 6.2832); x.stroke(); }
+    for (let k = 0; k < 3; k++) { x.strokeStyle = "rgba(90,70,50,0.5)"; x.lineWidth = 1; x.beginPath(); x.moveTo(64, 64); const a = r() * 6.28; x.lineTo(64 + Math.cos(a) * 55, 64 + Math.sin(a) * 55); x.stroke(); }
+    x.strokeStyle = "#5a4a3a"; x.lineWidth = 7; x.beginPath(); x.arc(64, 64, 60, 0, 6.2832); x.stroke();
+    TM_CUT = new CanvasTexture(c); TM_CUT.colorSpace = SRGBColorSpace; return TM_CUT;
+  }
+  function tm_woodMats(tint) {
+    const side = new MeshStandardMaterial({ color: tint, map: tm_barkTex(), bumpMap: tm_barkTex(), bumpScale: 1.2, roughness: 0.93 });
+    const end = new MeshStandardMaterial({ color: new Color(tint).lerp(new Color(0xffffff), 0.55), map: tm_cutTex(), roughness: 0.85 });
+    return [side, end, end];
+  }
+  // (מיפוי החתך: הקצוות של גליל יחידה שסובב לאורך x - כל קצה מקבל את התמונה כולה)
+  function tm_capUV(geo, axis) {
+    const pa = geo.attributes.position, na = geo.attributes.normal, uv = geo.attributes.uv; let R = 0;
+    for (let i = 0; i < pa.count; i++) { const o = [0, 1, 2].filter((k) => k !== axis); R = Math.max(R, Math.hypot(pa.getComponent(i, o[0]), pa.getComponent(i, o[1]))); }
+    for (let i = 0; i < pa.count; i++) if (Math.abs(na.getComponent(i, axis)) > 0.5) { const o = [0, 1, 2].filter((k) => k !== axis); uv.setXY(i, pa.getComponent(i, o[0]) / (2 * R) + 0.5, pa.getComponent(i, o[1]) / (2 * R) + 0.5); }
+    uv.needsUpdate = true; return geo;
+  }
   // ===== CHAR_LOG_603 END
