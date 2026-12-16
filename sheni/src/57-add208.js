@@ -4725,8 +4725,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const u = clamp2((t - t0) / Math.max(1e-3, t1 - t0), 0, 1), q2 = at2(P, u);
         const yaw = u >= 1 && endYaw != null ? endYaw : q2[2], ox = Math.cos(yaw) * (dx || 0) + Math.sin(yaw) * (dzz || 0), oz = -Math.sin(yaw) * (dx || 0) + Math.cos(yaw) * (dzz || 0);
         const x = q2[0] + ox, z = q2[1] + oz, y = kind === "ramp" ? (z > RPb.zf ? hAt(x, z, RPb.yf + 4) : RPb.yAt(z)) : kind === "mount" ? 0 : hAt(x, z, 30);   // BIKKURIM_FLOOR_430: beyond the ramp's foot - the ground there (they stood a man's height in the air)
-        F.G.position.set(x, y + (u > 0 && u < 1 ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = kind !== "hide";
-        return { x, y, z, yaw };
+        // BIK_SMOOTH_603 (בדיקת סעיף 51, 16.12.2026: מביא הביכורים עלה אמה שלמה בעשירית שנייה, פעמיים, בדרך אל העזרה, והסל שעל כתפו עמו):
+        // הגובה עוקב אחרי הרצפה בהדרגה (קבוע זמן של 0.18 שנייה), כמו ב־ARAVAH_SMOOTH_603; בקפיצה בזמן (התחלה מחדש, דילוג) או במקום (יותר מאמה וחצי) - מיד
+        const ud = F.G.userData; let ys = y;
+        if (Number.isFinite(ud.pfY) && Number.isFinite(ud.pfT) && t >= ud.pfT && t - ud.pfT < 1 && Math.abs(y - ud.pfY) < 2.5 && Math.hypot(x - ud.pfX, z - ud.pfZ) < 1.5) ys = ud.pfY + (y - ud.pfY) * (1 - Math.exp(-(t - ud.pfT) / 0.18));
+        ud.pfY = ys; ud.pfT = t; ud.pfX = x; ud.pfZ = z;
+        F.G.position.set(x, ys + (u > 0 && u < 1 ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = kind !== "hide";
+        return { x, y: ys, z, yaw };
       };
       // HANDS_K: the basket from the gate to the corner and the four hands. In the bringer's frame (BL - the basket's foot): on his right
       // shoulder, his right hand under its rim (from when he takes it, T.take); "מוריד הסל מעל כתפו" - out and forward, then down before
@@ -4824,7 +4829,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const _pv = new Vector3(), _pq = new Quaternion(), PS2 = { dpAt: null };
       const yawTo = (F, x, z) => Math.atan2(x - F.G.position.x, z - F.G.position.z);
       const angLerp = (a, b2, u) => { const d2 = Math.atan2(Math.sin(b2 - a), Math.cos(b2 - a)); return a + d2 * u; };
-      const standAt = (F, x, z, yaw, walking, t) => { const y = z > RPb.zf - 0.5 ? hAt(x, z, RPb.yf + 4) : z > 330 ? RPb.yAt(z) : hAt(x, z, 30); F.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = true; };
+      const standAt = (F, x, z, yaw, walking, t) => { let y = z > RPb.zf - 0.5 ? hAt(x, z, RPb.yf + 4) : z > 330 ? RPb.yAt(z) : hAt(x, z, 30);
+        const ud = F.G.userData;   // BIK_SMOOTH_603: כמו ב־placeF - הגובה בהדרגה, לא בבת אחת (השתמשו באותם שדות, כי שתיהן מזיזות את אותה דמות)
+        if (Number.isFinite(ud.pfY) && Number.isFinite(ud.pfT) && t >= ud.pfT && t - ud.pfT < 1 && Math.abs(y - ud.pfY) < 2.5 && Math.hypot(x - ud.pfX, z - ud.pfZ) < 1.5) y = ud.pfY + (y - ud.pfY) * (1 - Math.exp(-(t - ud.pfT) / 0.18));
+        ud.pfY = y; ud.pfT = t; ud.pfX = x; ud.pfZ = z;
+        F.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = true; };
       // the hands of a figure of the kit before its chest, palms up (as the waving's "b": the fingers forward)
       const palmsUp = (F, s, y, d0) => {
         if (!F.arms) return;
@@ -4937,7 +4946,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               }
             }
           }
-          if (t >= T.end) { if (FR) FR.visible = !rich; }
+          // BIK_END_603 (סעיף 51): הסל של העני ניתן לכהן (ביכורים ג, ח) - בסוף הוא נעלם עם הכהן, ולא נופל מידיו לרצפה
+          if (t >= T.end) { if (FR) FR.visible = !rich; if (!rich) MB.visible = false; }
         }
       };
       const apply = (t) => {

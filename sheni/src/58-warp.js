@@ -49,11 +49,18 @@
             if (P) tf.applyMatrix4(P.matrixWorld);
             lift = B.liftAt(tf.x + dd[0], tf.z + dd[1], tf.y) || 0;
           }
-          toLocal(tv.set(dd[0], lift, dd[1]), P);
+          toLocal(tv.set(dd[0], 0, dd[1]), P);
           s.dl[0] = tv.x; s.dl[1] = tv.y; s.dl[2] = tv.z;
+          toLocal(tv.set(0, 1, 0), P); s.uv[0] = tv.x; s.uv[1] = tv.y; s.uv[2] = tv.z; s.lift = lift;
         }
+        // BENCH_EASE_603 (בדיקת סעיף 51, 16.12.2026: מביא הביכורים עלה על שורת האצטבאות בבת אחת - אמה שלמה בעשירית שנייה, והסל עמו): העלייה
+        // אל האצטבא והירידה ממנה בהדרגה (קבוע זמן של 0.15 שנייה), ולא בקפיצה; כשהזמן קופץ (התחלה מחדש, דילוג) - מיד
+        const now = performance.now(), dtL = now - s.lt;
+        s.lc = !(dtL >= 0 && dtL < 500) || !Number.isFinite(s.lc) ? s.lift : s.lc + (s.lift - s.lc) * (1 - Math.exp(-dtL / 150));
+        if (Math.abs(s.lc - s.lift) < 1e-3) s.lc = s.lift;
+        s.lt = now;
         const m = this.matrix.elements;
-        m[12] += s.dl[0]; m[13] += s.dl[1]; m[14] += s.dl[2];
+        m[12] += s.dl[0] + s.uv[0] * s.lc; m[13] += s.dl[1] + s.uv[1] * s.lc; m[14] += s.dl[2] + s.uv[2] * s.lc;
       }
       this.matrixWorldNeedsUpdate = true;
     }
@@ -75,7 +82,7 @@
       toLocal(tv.set(ax - tw.x, 0, az - tw.z), P);
       const dx = b.max.x - b.min.x, dz = b.max.z - b.min.z, dy = b.max.y - b.min.y, isG = !(o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight);
       const small = !(o.isSprite || o.isLight) && Math.max(dx, dz) <= 3, fig = isG && small && dy >= 2 && dy <= 5 && Math.max(dx, dz) <= 2.6;   // BENCH_FEET_487
-      ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, small, fig, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0], nr: !!(o.userData && o.userData.warpNoRooms) });   // CHAMBERS_3_503: nr - כרצפה שסביבו, בלי הזזת החדרים
+      ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, small, fig, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0], uv: [0, 1, 0], lift: 0, lc: NaN, lt: -1e9, nr: !!(o.userData && o.userData.warpNoRooms) });   // CHAMBERS_3_503: nr - כרצפה שסביבו, בלי הזזת החדרים
       if (fig) FIGS.add(o);   // WALL_PASS_487: the checks' list of the figures (ctx2.shared.warp.figs)
       o.updateMatrix = U;
       o.updateMatrix();
