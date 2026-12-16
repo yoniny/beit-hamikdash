@@ -157,7 +157,7 @@
       const cap = new Mesh(gCap, mElder);
       cap.position.y = 1.645;
       ELDER.add(cap);
-      ELDER.position.set(83.05, FYG, ctx2.shared.gazitNorth != null ? (ctx2.shared.gazitNorth + 1.6 + 3 - 56) / 2 - 0.5 : -67);   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
+      ELDER.position.set(83.05, FYG, ctx2.shared.gazitMid != null ? ctx2.shared.gazitMid : -67);   // GAZIT_FULL_603: אמצע המיתר כפי שהלשכה נותנת אותו (30-courts.js)   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
       ELDER.scale.setScalar(FS);
       g.add(ELDER);
     }

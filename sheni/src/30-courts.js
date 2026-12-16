@@ -3981,8 +3981,12 @@
       // הלשכה רחבה יותר ממילא החיל במיקום זה גם הולך צפונה יותר ולא גדל״; יומא כה. (107:580): ״לשכת הגזית כמין בסילקי גדולה היתה״; הרמב״ם בית הבחירה ה, ט
       // (337:84) על בית המוקד: ״בצד העזרה בצפונה מבחוץ בין העזרה והחיל״ - החיל מתחיל אחרי הבניין): הלשכה ארוכה GN אמות יותר לצפון (פניה הצפוניים
       // מבפנים ב־‎-93, ‎-78 עד עכשיו), הדיינים והתלמידים בגודל רגיל, הפתח לחיל בקצה הצפוני של הכותל המערבי, והסורג עשר אמות מצפון לה (20-mount.js)
-      const GN = 15, NZ = -78 - GN;   // פני הלשכה הצפוניים מבפנים
-      ctx2.shared.gazitNorth = NZ - 1.6;   // פניה הצפוניים מבחוץ (20-mount.js: הסורג עשר אמות אחריהם)
+      // GAZIT_FULL_603 (יוני, 16.12.2026: ״להגדיל ולהרחיב גם את מקום הסורג״): הדיינים, הסופרים והתלמידים בגודל של כל הדמויות (1.4; 1.0 עד עכשיו),
+      // באותה צפיפות שהייתה לדיינים: 0.494 אמה לדיין בגודל 1.0, ועכשיו 0.692. לכן חצי הגורן ארוך 46.4 (32 עד עכשיו), והלשכה ארוכה עוד חמש עשרה
+      // אמות לצפון: חמישים ושתיים מבפנים (z ‎-108..-56). רוחבה לא השתנה, והפס שבין הקודש לחול נשאר על קו האמצע שלה, לכל אורכה. הסורג עשר אמות
+      // מצפון לה (20-mount.js, CO.gazitN)
+      const NZ = CO.gazitN + 1.6;   // פני הלשכה הצפוניים מבפנים
+      ctx2.shared.gazitNorth = CO.gazitN;   // פניה הצפוניים מבחוץ (20-mount.js: הסורג עשר אמות אחריהם)
       const HX0 = 76, HX1 = 91, HZS = -54;   // NORTH_CHAMBERS_N2: x 76..91 (67..91 until now) - see the block below   // the hall's outer faces: west, east (the court's east wall's inner face) and south; north -79.6, as before
       wb(HX0 + 2, HX1 - 2, 13.5, FY + 0.02, NZ, HZS - 2, M2.pave); // floor (flush with the court of the priests; a hair above the duchan's top step, which runs under it)
       wb(HX0, HX1, 13.5, 29.5, NZ - 1.6, NZ); // הכותל הצפוני (לצד החיל)
@@ -4017,7 +4021,11 @@
       // GAZIT_MEIRI_195: the half oval opens EAST - its ends on the line x = CX (just west of the middle line), its back to the west
       // wall; EA = its half-length north-south, EB = its depth westwards. North of its end a way two amot wide is left along the
       // north wall, from the door to the Hel (west end, z -77..-74) into the hall
-      const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2 - 0.5, EA = 16, EB = 4.8;   // GAZIT_NORTH_503: חצי הגורן ארוך שלושים ושתיים (17.2 עד עכשיו), ומצפון לו הדרך מן הפתח (שלוש אמות)   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
+      // GAZIT_FULL_603: חצי הגורן באמצע שבין הדרך מן הפתח (שלוש אמות בצפון) לכותל הדרומי; ארכו 46.4 ועומקו 5.1 (32 ו־4.8 עד עכשיו). הספסל
+      // צר מעט מאחור (BK), כדי שגבו לא ייכנס בכותל המערבי (x 78) - חצי החול רחב חמש אמות וחצי בלבד
+      const CX = 83.5, CZ = (NZ + 3 + HZS - 2) / 2, EA = 23.2, EB = 5.1, PS = 1.4, BK = 0.35, BF = 0.56;
+      ctx2.shared.gazitMid = CZ;   // אמצע המיתר (55-payis.js: זקן הפייס)
+      // (עד GAZIT_FULL_603: CZ חצי אמה צפונה מן האמצע, EA 16, EB 4.8)     // GAZIT_NORTH_503: חצי הגורן ארוך שלושים ושתיים (17.2 עד עכשיו), ומצפון לו הדרך מן הפתח (שלוש אמות)   // NORTH_CHAMBERS_N2: the hall is 15 wide (24 until now) - the half oval is shallower (EB 4.8, was 8.7), its back on the west wall
       const PPG = tm_people(ctx2);   // PEOPLE_KIT_204: sitting men in black robes and kippot (until 2.0.3: pegs with a ball for a head)
       // n points evenly spaced by length on the half-oval (a, b), from t0 to t1 (radians; 0 = north end, PI = south end; PI / 2 = the west point)
       const ovalPts = (a, b, n, t0, t1) => {
@@ -4035,11 +4043,11 @@
       };
       {   // the judges' bench: half an oval ring, 0.45 high
         const sh = new Shape();
-        sh.absellipse(0, 0, EA + 0.45, EB + 0.45, 0, Math.PI, false, 0);
-        sh.lineTo(-(EA - 0.4), 0);
-        sh.absellipse(0, 0, EA - 0.4, EB - 0.4, Math.PI, 0, true, 0);
-        sh.lineTo(EA + 0.45, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: 0.64, bevelEnabled: false, curveSegments: 64 });   // GAZIT_NORTH_503: מושב לאדם בגודל מלא
+        sh.absellipse(0, 0, EA + BK, EB + BK, 0, Math.PI, false, 0);
+        sh.lineTo(-(EA - BF), 0);
+        sh.absellipse(0, 0, EA - BF, EB - BF, Math.PI, 0, true, 0);
+        sh.lineTo(EA + BK, 0);
+        const geo = new ExtrudeGeometry(sh, { depth: 0.64 * PS, bevelEnabled: false, curveSegments: 96 });   // GAZIT_FULL_603: מושב לדמות של 1.4 (0.9 גובה)   // GAZIT_NORTH_503: מושב לאדם בגודל מלא
         geo.rotateX(-Math.PI / 2);
         geo.rotateY(Math.PI / 2);   // GAZIT_MEIRI_195: the bulge to the west (it was to the north)
         const bench = new Mesh(geo, M2.cedar);
@@ -4049,20 +4057,35 @@
       }
       // PEOPLE_KIT_204: the seventy-one, each one's face to the row's inner side; the Nasi in the middle (a little larger); the beards
       // white by him, grey further and black-brown at the row's two ends ("יושבין לפניו כפי שניהם וכפי מעלתם", the Rambam, Sanhedrin 1:3)
-      PPG.crowd(g, PPG.facing(ovalPts(EA, EB, 71, 0, Math.PI), [CX, CZ], false), { y: FY + 0.64, s: 1, pose: "bench", seat: 0.64, kind: "judge", tone: PPG.age(71), big: 35, shadow: true, fwd: 0.3 });
+      // GAZIT_FULL_603: הדיינים במרחקים שווים על הקו שהם יושבים עליו באמת - 0.42 לפנים מקו הספסל (ovalIn). עד עכשיו חולקו לפי קו הספסל והוזזו
+      // לפנים (fwd), ובשני קצות חצי הגורן, שם הקו מתעקל, נדחקו זה אל זה
+      const ovalIn = (a, b, off, n) => {
+        const N = 2880, P = [], acc = [0];
+        for (let i = 0; i <= N; i++) { const t = Math.PI * i / N, nx = Math.sin(t) / b, nz = Math.cos(t) / a, nl = Math.hypot(nx, nz); P.push([b * Math.sin(t) - off * nx / nl, a * Math.cos(t) - off * nz / nl]); if (i) acc.push(acc[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); }
+        const out = [];
+        for (let k = 0, j = 0; k < n; k++) {
+          const want = acc[N] * (k + 0.5) / n;
+          while (j < N - 1 && acc[j + 1] < want) j++;
+          const u = (want - acc[j]) / Math.max(1e-9, acc[j + 1] - acc[j]);
+          out.push([CX - (P[j][0] + (P[j + 1][0] - P[j][0]) * u), CZ - (P[j][1] + (P[j + 1][1] - P[j][1]) * u)]);
+        }
+        return out;
+      };
+      PPG.crowd(g, PPG.facing(ovalIn(EA, EB, 0.3 * PS, 71), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
       const fi = 71;
       const stRound = new Group(), stStraight = new Group();
       stStraight.visible = false;
       g.add(stRound); g.add(stStraight);
       // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 01:42)
-      PPG.crowd(stRound, [[14, 3.6], [12, 2.65], [10, 1.7]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: 1, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: בגודל מלא; השורה הפנימית 1.7 מן המיתר - זקן הפייס (55-payis.js) יושב באמצע המיתר לפניה
-      PPG.crowd(stStraight, [1.3, 2.5, 3.7].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ - 11 + i * 1.0, -Math.PI / 2])), { y: FY, s: 1, pose: "ground", kind: "student", shadow: true });
+      // GAZIT_FULL_603: שלוש השורות בגודל 1.4, בין רגלי הדיינים (3.9 מן המיתר) לזקן הפייס שעל המיתר: 3.28, 2.28 ו־1.28 מן המיתר (3.6, 2.65, 1.7 עד עכשיו)
+      PPG.crowd(stRound, [[EA * 0.86, 3.28], [EA * 0.75, 2.28], [EA * 0.625, 1.28]].flatMap(([a, b]) => PPG.facing(ovalPts(a, b, 23, 0.1 * Math.PI, 0.9 * Math.PI), [CX, CZ], true)), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });   // GAZIT_NORTH_503: בגודל מלא; השורה הפנימית 1.7 מן המיתר - זקן הפייס (55-payis.js) יושב באמצע המיתר לפניה
+      PPG.crowd(stStraight, [1.3, 2.5, 3.7].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ - 11 + i * 1.0, -Math.PI / 2])), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       ctx2.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; return this.mode; } };
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
-      PPG.crowd(g, [-10, 10].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: 1, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
+      PPG.crowd(g, [-EA * 0.65, EA * 0.65].map((sx) => [CX + 0.5, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")
       lbl("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8);
       lbl("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1);
-      lbl("סופרי הדיינין", CX + 0.5, 19.6, CZ + 10, 1);
+      lbl("סופרי הדיינין", CX + 0.5, 19.6, CZ + EA * 0.65, 1);
       lbl("שלוש שורות של תלמידי חכמים", CX - 3.3, 18.4, CZ + 3.4, 1);
       lbl("חצי החול — במערב", 80.5, 17.4, HZS - 3.4, 1.2);      // GAZIT_MEIRI_195 (one label "גבול קודש | חול" on the old east-west line before)
       lbl("חצי הקודש — במזרח", 86.3, 17.4, HZS - 3.4, 1.2);

@@ -1965,7 +1965,7 @@
       const lz = z - D;
       if (x > -30 && x < -6 && z > -87.5 && z < -57.5) return "moked";   // MOKED_NORTH_503
       if (x > -34 && x < 9 && z <= -87.5) return "mokedN";
-      if (x > 68.8 && x < 89.2 && z > -93.2 && z < -55.8) return "gazit";   // GAZIT_NORTH_503: הלשכה מגיעה עכשיו עד z -93   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
+      if (x > 68.8 && x < 89.2 && z > CO.gazitN + 1.4 && z < -55.8) return "gazit";   // GAZIT_FULL_603: עד כותלה הצפוני החדש (-93.2 עד עכשיו)   // GAZIT_NORTH_503: הלשכה מגיעה עכשיו עד z -93   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
       if (x > 39.4 && x < 71.6 && lz > -19.6 && lz < 12.6) return "top";
       if (x >= 47.5 && x <= 63.5 && lz >= 12.6 && lz < 42.7) return "ramp";
       if (x <= -4.5 && Math.abs(z) < 10.5) return "heichal";
@@ -2008,7 +2008,7 @@
       // CHAMBERS_EAST_N2: the chambers of the court of Israel (30-courts.js): Pinchas's, the chavitin makers', the Madichin, the Parvah, the salt
       [85.6, 91.7, -28.9, -19.1], [85.6, 91.7, 19.1, 28.9], [71.5, 91.7, 54.6, 65.7], [73.4, 81.2, 48.9, 55],   // SOUTH_SMALL_430: the three of the south in their row (x 72..91) and the mesibah's stair with its landing before them (until now the column of CHAMBERS_EAST_N2)
       // NORTH_CHAMBERS_N2: the three northern chambers, one building (30-courts.js): the Gazit hall x 76..91, the Golah and the Etz x 70.8..76
-      [70.3, 91.7, -95.2, -53.4]];   // GAZIT_NORTH_503: עד כותלה הצפוני (-80.5 עד עכשיו)
+      [70.3, 91.7, CO.gazitN - 0.6, -53.4]];   // GAZIT_FULL_603: -95.2 עד עכשיו   // GAZIT_NORTH_503: עד כותלה הצפוני (-80.5 עד עכשיו)
     const inBlk = (p) => BLK.some(([x0, x1, z0, z1]) => p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1);
     const segBox = (p, q, x0, x1, z0, z1) => {
       let t0 = 0, t1 = 1;

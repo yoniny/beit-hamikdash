@@ -33,6 +33,10 @@
     harN: -167.5,
     harS: 332.5,
     HAR: 500,
+    // GAZIT_FULL_603 (יוני, 16.12.2026, על השאלה ״לשכת הגזית: אין מקום ל־1.4״: ״להגדיל ולהרחיב גם את מקום הסורג״): פניה הצפוניים של לשכת
+    // הגזית מבחוץ (‎-94.6 עד עכשיו, GAZIT_NORTH_503). הלשכה ארוכה עוד חמש עשרה אמות לצפון - חמישים ושתיים מבפנים - כדי שהדיינים, הסופרים
+    // והתלמידים יהיו בגודל של כל הדמויות (1.4), באותה צפיפות שהייתה לדיינים בגודל 1.0. המספר כאן, כי הסורג (20-mount.js) נבנה לפני הלשכה (30-courts.js)
+    gazitN: -109.6,
     // SOUTH_SMALL_430 (the user 25.11.2026 - a note sent to him: the chambers of the south touch the ramp's foot; "א מצוין רק שלא יפגע בתכולתן
     // ב: מעולה ג: V"): the three gates of the south - the Delek in the west as before; the Water Gate opposite the altar's EAST end, a little
     // west of לשכת המדיחין (Tiferet Yisrael, Tzurat Beit HaMikdash 33: "במרחק מעט מלשכת המדיחין לצד מערב היה בחומת העזרה שער המים מול
