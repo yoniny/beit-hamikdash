@@ -604,7 +604,11 @@
         if (ctx.shared.viewLimits) for (const k of KEYS) { ctx.shared.viewLimits.include(k[1]); ctx.shared.viewLimits.include(k[2]); }
         PW.run = true;
         if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { ahead: 11 });   // PILGRIM_AHEAD_603 (יוני, 14.12.2026: ״הולך הרגל הישראל לא נמצא כלל״: באחת עשרה אמות לפני העין הוא בתוך התמונה). PILGRIM_FIG_488; WALKER_SEEN_502 (יוני, 10.12.2026: ״שם לא מוצג הולך כלל״): 6 לפני העין (3.8 עד כאן) - בשדה הראייה (48 מעלות) ראשו היה בשולי התמונה התחתונים או מתחתם
-        Wk.run(KEYS, CAPS, finish);
+        // LESSER_FULL_603: כשבית הדין שעל פתח הר הבית עומד אצל השער המזרחי (המתג ״מקום הסנהדראות הקטנות״), לשכתו - שגדלה בשביל דמויות
+        // בגודל מלא - מגיעה מערבה עד x 316, והפנייה צפונה ב־x 318 עברה בתוכה (גם קודם עברה העין ארבע עשיריות אמה מכותלה). במצב הזה
+        // ההולך ממשיך מערבה עוד שבע אמות, ופונה צפונה ב־x 311, ממערב ללשכה. המסלול - בחירת מודל (כמו קודם)
+        const LP = ctx.shared.lesserPlace, K = LP && LP.mode === "mount" ? KEYS.slice(0, 4).concat([[14, [WE - 16, Y, 0], [WE - 44, Y, -3]], [17, [314, Y, -4], [311, Y, -40]], [19, [311, Y, -24], [311, Y, -100]]], KEYS.slice(6)) : KEYS;
+        Wk.run(K, CAPS, finish);
         return true;
       };
       const stop = () => { if (!PW.run) return; const Wk = ctx.shared.walk; if (Wk && Wk.on) Wk.stop(); else finish(); };

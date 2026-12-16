@@ -413,7 +413,12 @@
       // stands before the inner court's east gate in both. Until 1.3.6: open benches three amot in radius. The chambers' exact places,
       // their size, walls, doors and the figures - model choices (the cards say so).
       const PPL = tm_people(ctx);   // PEOPLE_KIT_204 (1.3.7): sitting men in black robes and kippot (until 1.3.6: pegs with a ball for a head)
-      const R = 7.5, WT = 1, WH2 = 7, HX = R + 0.45 + 0.6, ZB = -(R + 0.45 + 0.6), ZF = 2.65;   // the room inside: x -HX..HX, z ZB..ZF (the half circle's centre at 0, its open side to +z, the door there)
+      // LESSER_FULL_603 (יוני, 16.12.2026: ״הדמויות בבתי הדין הקטנים יהיו בגודל של כולם״ - קנה מידה 1.4, אדם כשלוש אמות; כמו בבית שני):
+      // הדיינים והסופרים 1.4 (0.7 עד עכשיו), התלמידים 1.4 (0.6). הלשכה גדלה איתם: חצי העיגול ברדיוס 12.3 (7.5), הכתלים עשר וחצי (שבע),
+      // 3.9 מן המיתר עד כותל הפתח (2.65); הספסל 0.9 גובה (0.45). הדיינים - אמה ושני שלישים זה מזה; שלוש שורות התלמידים ברדיוס 10.5,
+      // 8.85 ו־7.2 (או, בשורות פשוטות, 2.2, 4.2 ו־6.2 מן המיתר). גודל הלשכות - בחירת מודל
+      const FS = 1.4, BH = 0.9, BW = 0.72, RROWS = [10.5, 8.85, 7.2], SROWS = [2.2, 4.2, 6.2], SDX = 0.87;
+      const R = 12.3, WT = 1, WH2 = 10.5, HX = R + 0.45 + 0.6, ZB = -(R + 0.45 + 0.6), ZF = 3.9;   // the room inside: x -HX..HX, z ZB..ZF (the half circle's centre at 0, its open side to +z, the door there)
       const arcPts = (r, n, a0, a1) => Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / n; return [r * Math.cos(a), -r * Math.sin(a)]; });
       const rounds = [], straights = [], roofs = [];
       const lesserChamber = (cx, y, cz, name) => {
@@ -423,11 +428,11 @@
         g.add(lg2);
         // the judges' bench - half a ring - and the twenty-three on it
         const sh = new Shape();
-        sh.absarc(0, 0, R + 0.42, 0, Math.PI, false);
-        sh.lineTo(-(R - 0.42), 0);
-        sh.absarc(0, 0, R - 0.42, Math.PI, 0, true);
-        sh.lineTo(R + 0.42, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: 0.45, bevelEnabled: false, curveSegments: 32 });
+        sh.absarc(0, 0, R + BW, 0, Math.PI, false);
+        sh.lineTo(-(R - BW), 0);
+        sh.absarc(0, 0, R - BW, Math.PI, 0, true);
+        sh.lineTo(R + BW, 0);
+        const geo = new ExtrudeGeometry(sh, { depth: BH, bevelEnabled: false, curveSegments: 40 });
         geo.rotateX(-Math.PI / 2);   // the shape's y is the model's -z (the arc to the back wall); the bench rises 0.45 from the floor
         const bench = new Mesh(geo, M2.cedar);
         bench.name = "lesserCourtBench";
@@ -437,16 +442,16 @@
         // figures stood on its underside - their feet were under the floor (their shoes were never seen; bare now, they must be). FL:
         // the judges' legs reach the floor's top (the bench's top stays at 0.45), the scribes and the students stand and sit on it
         const FL = 0.08;
-        PPL.crowd(lg2, PPL.facing(arcPts(R, 23, 0, Math.PI), [0, 0], false), { y: 0.45, s: 0.7, pose: "bench", seat: 0.45 - FL, kind: "judge", tone: PPL.age(23), big: 11, shadow: true, fwd: 0.2, name: "lesserCourtFigures" });
+        PPL.crowd(lg2, PPL.facing(arcPts(R, 23, 0, Math.PI), [0, 0], false), { y: BH, s: FS, pose: "bench", seat: BH - FL, kind: "judge", tone: PPL.age(23), big: 11, shadow: true, fwd: 0.4, name: "lesserCourtFigures" });
         // the two scribes, standing before them, one at the right and one at the left (Sanhedrin 4:3)
-        PPL.crowd(lg2, [[-2.2, 1.3, Math.PI], [2.2, 1.3, Math.PI]], { y: FL, s: 0.7, pose: "stand", kind: "scribe", tone: () => 1, shadow: true, name: "lesserCourtFigures" });
+        PPL.crowd(lg2, [[-4.4, 2.4, Math.PI], [4.4, 2.4, Math.PI]], { y: FL, s: FS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true, name: "lesserCourtFigures" });
         // the three rows of students (4:4): round, on the ground (Rashi 37a) / straight (the Yad Ramah)
         const stR = new Group(), stS = new Group();
         stS.visible = false;
         lg2.add(stR);
         lg2.add(stS);
-        PPL.crowd(stR, [6.15, 4.95, 3.75].flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: FL, s: 0.6, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
-        PPL.crowd(stS, [1.3, 2.5, 3.7].flatMap((dz) => Array.from({ length: 23 }, (_, i) => [-5.5 + i * 0.5, -dz, Math.PI])), { y: FL, s: 0.6, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
+        PPL.crowd(stR, RROWS.flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: FL, s: FS, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
+        PPL.crowd(stS, SROWS.flatMap((dz) => Array.from({ length: 23 }, (_, i) => [(i - 11) * SDX, -dz, Math.PI])), { y: FL, s: FS, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
         rounds.push(stR);
         straights.push(stS);
         // the chamber: three whole walls, the front one with its door (3 wide, 5 high), and the roof
