@@ -4108,10 +4108,10 @@
       // GAZIT_NS_603 (יוני, 16.12.2026: ״הקו צריך להיות סביב הקודש, והסנהדרין בצפון, ברור, אין ספק״): פס אחד לרוחב כל הלשכה, על קו פני כותל
       // העזרה (z ‎-70). מדרומו - החלק שבתוך העזרה - כולו קודש, והפס והכתלים סוגרים אותו; מצפונו כולו חול. הפס שלאורך האמצע (GAZIT_LINE_603)
       // וחצי הפס לרוחב (GAZIT_BAR_603) בוטלו. יומא כה. (107:580): ״פייס במזרחה, וזקן יושב במערבה״ - הפייס בדרום־מזרח, והזקן בצפון־מערב
-      // GAZIT_TY_603 (יוני, 16.12.2026: ״3. א״, ״תוסיף מתג למאירי״): שתי שיטות, שתי קבוצות. gzTY - תפארת ישראל (ברירת המחדל): הפס לרוחב, והסנהדרין
+      // GAZIT_TY_603 (יוני, 16.12.2026: ״3. א״, ״תוסיף מתג למאירי״; ״וכן מאירי ברירת מחדל״): שתי שיטות, שתי קבוצות. gzTY - תפארת ישראל: הפס לרוחב, והסנהדרין
       // בחצי הצפוני, ״כחצי גורן עגולה, פניהם לדרום ואחוריהן לצפון״. gzMeiri - המאירי (יומא כה.): הפס לאורך כל הלשכה, הקודש במזרח והחול במערב,
-      // כמו עד 6.0.2. המתג: ctx2.shared.gazitReading
-      const gzTY = new Group(), gzMeiri = new Group(); g.add(gzTY); g.add(gzMeiri); gzMeiri.visible = false;
+      // כמו עד 6.0.2 - ברירת המחדל. המתג: ctx2.shared.gazitReading
+      const gzTY = new Group(), gzMeiri = new Group(); g.add(gzTY); g.add(gzMeiri); gzTY.visible = false;   // MEIRI_DEFAULT_603 (יוני: ״מאירי ברירת מחדל״)
       ctx2.layers.gazitTY = gzTY; ctx2.layers.gazitMeiri = gzMeiri;
       gzTY.add(wb(HX0 + 2, HX1 - 2, FY + 0.02, FY + 0.06, -70.12, -69.88, M2.bronze));
       gzMeiri.add(wb(83.38, 83.62, FY + 0.02, FY + 0.06, NZ, HZS - 2, M2.bronze));   // שיטת המאירי: הפס לכל אורך הלשכה, כמו עד 6.0.2   // GAZIT_NS_603: מן הכותל המערבי עד המזרחי (עד עכשיו GAZIT_BAR_603 - מן הפס שבאמצע עד המזרחי בלבד)
@@ -4226,12 +4226,12 @@
       // לדרום ואחוריהן לצפון, ולפניהן ג׳ שורות תלמידים של כ״ג כ״ג, יושבין ע״ג קרקע פניהן לצפון ואחוריהן לדרום. וב' סופרי הדיינין עומדים א'
       // בראש העגול מזה, וא׳ מזה. והבעלי דינין ועדים עומדים ברווח העגול״. חצי הגורן פתוח לדרום: ראשו בצפון, ושני קצותיו על המיתר (z ‎-82.6),
       // שתים עשרה אמה וחצי מצפון לפס. הלשכה רחבה אחת עשרה אמה מבפנים, ולכן חצי הגורן צר וארוך: רוחבו 9.35 ועומקו 26.35 (בחירת מודל), וכל
-      // דיין יושב על 0.74 אמה, כמו בשיטה האחרת. ממערב לו נשאר מעבר של אמה וחצי לאורך הכותל המערבי, מן הפתח לחול (בצפון) אל החלק שבקודש.
+      // דיין יושב על 0.74 אמה, כמו בשיטה האחרת. הוא באמצע רוחב הלשכה, ומשני צדדיו כארבע חמישיות האמה (TY_CENTER_603).
       // שלוש שורות התלמידים - כעגולה (רש״י), זו בתוך זו, פניהם אל הדיינים; בראש העגול פניהם לצפון. ״שורות פשוטות״ (יד רמה) אינן נכנסות
       // ברוחב הזה, ולכן בשיטה הזאת השורות תמיד כעגולה. הזקן של הפייס - בחול, בצפון־מערב, מול עיגול הפייס (55-payis.js, gazitReading.elder)
       // TY_ROUND_603 (יוני, 16.12.2026, על חצי האליפסה המחודדת: ״כך זה מצוין רק מעוגל יותר״): צורת U - שני צדדים ישרים (TL) וראש של חצי עיגול
       // שלם בצפון (רדיוס TA), במקום חצי אליפסה. אותו רוחב ואותו עומק
-      const TA = 4.325, TB = 26, TL = TB - TA, TX = 84.175, TZ = -82.6;
+      const TA = 4.325, TB = 26, TL = TB - TA, TX = 83.5, TZ = -82.6;   // TY_CENTER_603 (יוני: ״תמרכז את הלשכה בשיטת התפארת ישראל״): באמצע רוחב הלשכה (x 84.175 עד עכשיו, ומעבר של אמה וחצי לאורך הכותל המערבי)
       {
         const sh = new Shape();
         const RO = TA + BK, RI = TA - BF;
@@ -4259,8 +4259,10 @@
         return out;
       };
       PPG.crowd(gzTY, PPG.facing(tyU(TA, TL, 0.3 * PS, 71), [TX, TZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
-      // שלוש השורות: באותה צורת U, זו בתוך זו - רוחבן 2.6, 1.6 ו־0.6 מן הציר - עשרים ושלושה בכל שורה
-      PPG.crowd(gzTY, [2.6, 1.6, 0.6].flatMap((a) => PPG.facing(tyU(a, TL, 0, 23, 0.02, 0.98), [TX, TZ], true)), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
+      // שלוש השורות: באותה צורת U, זו בתוך זו - רוחבן 2.6, 1.6 ו־0.6 מן הציר - עשרים ושלושה בכל שורה. TY_NORTH_603 (יוני: ״התלמידים, פניהם
+      // לצפון״; תפארת ישראל: ״פניהן לצפון ואחוריהן לדרום״): כל התלמידים פונים לצפון, אל הנשיא
+      const tyRows = [2.6, 1.6, 0.6].map((a) => tyU(a, TL, 0, 23, 0.02, 0.98));
+      PPG.crowd(gzTY, tyRows.flat().map((p) => [p[0], p[1], Math.PI]), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       // ״וב' סופרי הדיינין עומדים א' בראש העגול מזה, וא׳ מזה״ - בשני קצות חצי הגורן, פניהם לצפון
       PPG.crowd(gzTY, [TX - TA + 0.6, TX + TA - 0.6].map((sx) => [sx, TZ + 1.1, Math.PI]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
       lblL("הסנהדרין הגדולה — שבעים ואחד, כחצי גורן, פניהם לדרום (תפארת ישראל)", TX, 22.5, TZ - TB * 0.55, 1.8, "gazitTY");
@@ -4268,11 +4270,28 @@
       lblL("סופרי הדיינין", TX + TA - 0.6, 19.6, TZ + 1.1, 1, "gazitTY");
       lblL("שלוש שורות של תלמידי חכמים", TX, 18.4, TZ - 12, 1, "gazitTY");
       ctx2.shared.gazitReading = {
-        mode: "ty", fns: [],
-        set(m) { this.mode = m === "meiri" ? "meiri" : "ty"; gzTY.visible = this.mode === "ty"; gzMeiri.visible = !gzTY.visible; for (const f of this.fns) { try { f(this.mode); } catch (_) {} } return this.mode; },
+        mode: "meiri", fns: [],
+        set(m) { this.mode = m === "ty" ? "ty" : "meiri"; gzTY.visible = this.mode === "ty"; gzMeiri.visible = !gzTY.visible; for (const f of this.fns) { try { f(this.mode); } catch (_) {} } return this.mode; },
         // מקום הזקן של הפייס ״וזקן יושב במערבה״: [x, z, כיוון] - בחול, מול עיגול הפייס
         elder() { return this.mode === "ty" ? [81, -71.3, Math.atan2(86.25 - 81, (-67 + ctx2.shared.payisDz) + 71.3)] : [82.7, -67 + ctx2.shared.payisDz, null]; }
       };
+      // SMICHA_FIRST_603 (יוני, 16.12.2026: ״תוסיף עיגול כזה מעל הראשון המבוגר ביותר, שהוא הראשון שנכנס הבא בתור לדיינים״): סנהדרין ד, ד
+      // ״היו צריכין לסמך, סומכין מן הראשונה״; רש״י (לז.): ״בכל שורה ושורה הושיבום כסדר הגדול בראש״. טבעת זהב מעל ראשו של הגדול שבשורה הראשונה
+      // (הקרובה לדיינים). SMICHA_END_603 (יוני: ״צריך להיות בקצה השורה״): בקצה השורה שמימין הנשיא - בחירת מודל (במאירי הנשיא פונה למזרח, וימינו
+      // בדרום; בתפארת ישראל פונה לדרום, וימינו במערב). בכל שיטה ובכל צורת שורות - בקבוצה שלה
+      {
+        const mR = new MeshStandardMaterial({ color: 0xf2c84b, metalness: 0.6, roughness: 0.3, emissive: 0x6a4a08, emissiveIntensity: 0.8 });
+        const ringAt = (grp, x, z) => { const r = new Mesh(new TorusGeometry(0.34, 0.05, 8, 32), mR); r.rotation.x = Math.PI / 2; r.position.set(x, FY + 2.45, z); grp.add(r); };
+        const fr = ovalPts(EA * 0.86, 3.28, 23, 0.1 * Math.PI, 0.9 * Math.PI)[22];
+        ringAt(stRound, fr[0], fr[1]);
+        ringAt(stStraight, CX - 2.64, CZ + (22 - 11) * 1.2);
+        const ft = tyRows[0][22];
+        ringAt(gzTY, ft[0], ft[1]);
+        ctx2.layers.gazitRowsRound = stRound; ctx2.layers.gazitRowsStraight = stStraight;
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: fr[0], y: FY + 3.3, z: fr[1], size: 0.9, layers: ["gazitMeiri", "gazitRowsRound"] });
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: CX - 2.64, y: FY + 3.3, z: CZ + 13.2, size: 0.9, layers: ["gazitMeiri", "gazitRowsStraight"] });
+        lblL("הראשון לסמיכה", ft[0], FY + 3.3, ft[1], 0.9, "gazitTY");
+      }
       ctx2.shared.sanhedrin = { seats: fi };
       // GAZIT_LIFT_603 (הבדיקה של 16.12.2026; ISRAEL_LIFT_N2: בשיטת תנא קמא ״לשכת הגזית עולה עם עזרת ישראל״): מאז שהלשכה הוארכה לצפון, ומאז הזזת
       // כותלי העזרה, רוב חלקיה כבר לא נמצאו בתוך התיבה שלפיה נבחר מה עולה (liftBoxes) - עלו רק הכותל הדרומי ושני הסופרים, והרצפה מעולם לא עלתה
