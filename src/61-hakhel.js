@@ -21,6 +21,8 @@
         if (x < 99.2 || x > 226.8 || z < -65.8 || z > 65.8) return false;
         for (const cx of LK.X) if (Math.abs(x - cx) < LK.L / 2 + 0.8 && Math.abs(z) > 67.5 - 2 - LK.D - 0.8) return false;
         if (x < 103.5 && Math.abs(z) < 7.2) return false;
+        // LESSER_FULL_603: ולא בתוך לשכת הסנהדרין הקטנה שעל פתח העזרה (30-courts.js) - עד עכשיו עמדו אנשים מן הקהל בתוכה
+        { const LC = ctx.shared.lesserCourts, A = LC && LC.azarah; if (A && LC.hx && Math.abs(x - A[0]) < LC.hx + 0.8 && Math.abs(z - A[2]) < LC.hz + 0.8) return false; }
         if (Math.hypot(x - AM.x, z - AM.z) < (AM.r || 2) + 1.2) return false;
         if (Math.abs(x - AR.x) < 2.4 && Math.abs(z - AR.z) < 2.0) return false;
         if (x > 221 && Math.abs(z) < 7) return false;

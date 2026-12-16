@@ -1142,8 +1142,11 @@
           const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
           const men = [], boys = [];
           for (let x = 112; x < 218; x += 7 + rr() * 3) for (const sd of [-1, 1]) {
-            const z = sd * (6.2 + rr() * 6), list = rr() < 0.3 ? boys : men;
-            list.push([x + (rr() - 0.5) * 2, z, sd > 0 ? Math.PI : 0]);
+            const z = sd * (6.2 + rr() * 6), list = rr() < 0.3 ? boys : men, px = x + (rr() - 0.5) * 2;
+            // LESSER_FULL_603: מי שמקומו בתוך לשכת הסנהדרין שעל פתח העזרה (x 104.5..133.2, z ‎-27.15..-7.9, ואמה סביבה) עומד מדרום, מאחורי
+            // השורה הדרומית. גם לפני שהלשכה גדלה עמדו שם צופים בתוכה
+            if (px > 103.5 && px < 134.2 && z < -6.9) list.push([px, 6.5 - z, Math.PI]);
+            else list.push([px, z, sd > 0 ? Math.PI : 0]);
           }
           const yOC = ctx.shared.newCourt ? ctx.shared.newCourt.y : 3;
           PP.crowd(watch, men, { y: yOC, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[1], tone: (i) => i % 4, name: "shiloachWatcher1" });

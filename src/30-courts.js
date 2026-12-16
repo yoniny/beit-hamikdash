@@ -491,7 +491,7 @@
         lM.visible = false;
       }
       const zc0 = (ZB + ZF) / 2;
-      ctx.shared.lesserCourts = { azarah: [xA, wcY, zO + zc0], har: xR !== null ? [xR, LV2.HAR, zO + zc0] : null, mount: xM !== null ? [xM, LV2.HAR, zO + zc0] : null, roofH: WH2 };
+      ctx.shared.lesserCourts = { azarah: [xA, wcY, zO + zc0], har: xR !== null ? [xR, LV2.HAR, zO + zc0] : null, mount: xM !== null ? [xM, LV2.HAR, zO + zc0] : null, roofH: WH2, hx: HX + WT, hz: (ZF - ZB) / 2 + WT };   // LESSER_FULL_603: hx, hz - חצי רוחב הלשכה וחצי עומקה מבחוץ (61-hakhel.js)
       ctx.shared.lesserPlace = {
         mode: "rashi",
         set(m) {
