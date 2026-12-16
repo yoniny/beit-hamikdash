@@ -866,7 +866,10 @@
       // NOTE 10 (U-58): no column within six amot of the eye of the row "הסורג — שלוש עשרה הפרצות" (82, 94) or of its line of sight -
       // one stood right before it and filled the view when both rows were chosen. BREACH13_D: and of its new eye (-30, 100) and line of sight
       const EYES = [[82, 94], [76, 87], [-30, 100], [-39, 90], [-25, -118], [-32, -108]], nearEye = (x, z) => EYES.some(([ex, ez]) => Math.hypot(x - ex, z - ez) < 6);
-      const put = (x, z) => { const k = Math.round(x) + "," + Math.round(z); if (seen.has(k) || inSoreg(x, z) || nearEye(x, z)) return; seen.add(k); pos.push({ x, z }); };
+      // LESSER_FULL_603: ולא בתוך לשכות הסנהדרין הקטנה שעל פתח הר הבית (30-courts.js; כפי שהן מוצגות: לרש״י x 264.7..294, לפשט המשנה x 303.5..332.8; z ‎-27.45..-7.6),
+      // ואמה ושלושה רבעים סביבן (חצי בסיס העמוד) - עמוד של הקירוי עמד בתוך הלשכה (גם לפני שגדלה)
+      const inLesser = (x, z) => z > -29.3 && z < -5.8 && ((x > 262.9 && x < 295.9) || (x > 301.7 && x < 334.6));
+      const put = (x, z) => { const k = Math.round(x) + "," + Math.round(z); if (seen.has(k) || inSoreg(x, z) || nearEye(x, z) || inLesser(x, z)) return; seen.add(k); pos.push({ x, z }); };
       for (let d = 34; d < 260; d += 24) {                                          // a ring every 24 amot, in from the side colonnades
         const x0 = W0 + d, x1 = E0 - d, z0 = N0 + d, z1 = S0 - (d - 34);
         if (x1 - x0 < 20 || z1 - z0 < 20) break;
