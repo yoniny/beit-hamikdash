@@ -4031,7 +4031,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // twenty inside the gate. The ways, the floor's heights and the ox's tables are made again when the reading changes
       const tyt = () => !!(SH.chelSteps && SH.chelSteps.mode === "around");
       let wayKey = null;
-      const wayCheck = () => { const k = (tyt() ? "tyt" : "rambam") + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || ""); if (k !== wayKey) { wayKey = k; hCache.clear(); OXC._p = null; OXC.tab = null; } };   // KIYOR_FIT_470: and the laver's layout
+      const wayCheck = () => { const k = (tyt() ? "tyt" : "rambam") + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + ((SH.benches && SH.benches.ver) || 0);   /* BENCH_ONCE_603: והאיצטבאות כפי שהן מצוירות */ if (k !== wayKey) { wayKey = k; hCache.clear(); OXC._p = null; OXC.tab = null; } };   // KIYOR_FIT_470: and the laver's layout
       // OX_K: the ray from 21 amot at most (over every floor of the way: 16 in the priests' court), not from 30 - from 30 the walkers in the
       // Nikanor gate stood on the gate's roof (23.6)
       // BIKKURIM_N1: a flat slab lying on the floor (the cover at the altar's south-west corner: 8 cm, over a black frame of 3 cm) is not a floor to walk on - the
@@ -4039,7 +4039,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // BIKKURIM_FLOOR_430 (the user 25.11.2026: "שוב הכהן באוויר בהדגמת הביכורים"): the demonstration's own figures are not a floor - the ray is
       // cast with them hidden (the priest's way to the waving was not sampled before the run, and its ray met the bringer's head and the
       // basket: he stood on them, 3.3 and 2 amot up)
-      const hAt = (x, z, near) => { const k = Math.round(x * 2) + "," + Math.round(z * 2); let y = hCache.get(k); if (y === undefined) { const was = BG.visible; BG.visible = false; y = groundAt(x, z, Math.min(near, 21), LV.KOH); for (let i = 0; i < 3 && isFinite(y); i++) { const y2 = groundAt(x, z, y - 0.01, NaN); if (isFinite(y2) && y - y2 < 0.12) y = y2; else break; } BG.visible = was; hCache.set(k, y); } return y; };
+      const hAt = (x, z, near) => { const k = Math.round(x * 2) + "," + Math.round(z * 2); let y = hCache.get(k); if (y === undefined) { const was = BG.visible; BG.visible = false; y = groundAt(x, z, Math.min(near, 21), LV.KOH); for (let i = 0; i < 3 && isFinite(y); i++) { const y2 = groundAt(x, z, y - 0.01, NaN); if (isFinite(y2) && y - y2 < 0.12) y = y2; else break; } BG.visible = was;
+        // BENCH_ONCE_603 (המדידה של 16.12.2026: המביא עמד שתי אמות מעל הרצפה ליד קצה שורות האיצטבאות, בשניות 85-87): כשהרצפה שנמצאה היא ראש
+        // שורת איצטבא, הגובה הוא רצפת העזרה - כל דמות שמעל שורה כבר מורמת אל ראשה (58-warp.js, BENCH_FEET_487), ועם שניהם יצאה הרמה כפולה
+        { const B = SH.benches; if (B && B.on && typeof B.rects === "function" && isFinite(y)) { const q = SH.warpP ? SH.warpP([x, y, z]) : [x, y, z]; for (const r of B.rects()) if (q[0] > r[0] - 0.06 && q[0] < r[1] + 0.06 && q[2] > r[2] - 0.06 && q[2] < r[3] + 0.06 && Math.abs(y - r[4]) < 0.08) { y = r[4] - (B.RH || 1); break; } } }
+        hCache.set(k, y); } return y; };
       // OX_IN_B2 (the user's decision 178: "הוא חוזר להקרבה" - the ox goes in with them to the court, a peace offering, and stands at the
       // place of slaughter; the Rambam, Bikkurim 3:12: "וכשם שטעונין תנופה כך טעונין קרבן שלמים"): from the Nikanor gate north-west, north of
       // the altar, to beside the rings (40-altar.js: the label at x 52, z -27); peace offerings are slaughtered anywhere in the court - the spot
