@@ -1085,6 +1085,10 @@
         const pt = { x: x + dx * f, y: p.y + 0.5, z: z + dz * f };
         let y = cam_floorY(pt, ent_solids("floor"));
         if (live && Number.isFinite(y) && y > ent_pw.fy + 2.5) { const y2 = cam_floorY({ x: pt.x, y: ent_pw.fy + 1.5, z: pt.z }, ent_solids("floor")); if (Number.isFinite(y2) && y2 > ent_pw.fy - 1.5) y = y2; }
+        // PILGRIM_LAG_603: מדרגות תלולות מאוד (העלייה אל פתח העלייה לרבנו שמעיה: יותר מאמה לאמה) - המדרגה שלפניו גבוהה מן העין,
+        // והקרן שיורדת מגובה העין מתחילה מתחתיה ומוצאת את הגג שלמטה: הוא שקע במדרגות ונעלם. כשהוא כבר הולך והרצפה שנמצאה היא ירידה
+        // (או שלא נמצאה), היא נחפשת שוב משתי אמות וחצי מעל רגליו; רצפה שנמצאת שם, ואינה ירידה, היא רצפתו
+        if (live && !(Number.isFinite(y) && y >= ent_pw.fy - 0.8)) { const y3 = cam_floorY({ x: pt.x, y: ent_pw.fy + 2.5, z: pt.z }, ent_solids("floor")); if (Number.isFinite(y3) && y3 >= ent_pw.fy - 0.8 && !(y3 <= y)) y = y3; }
         if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; }
       }
       // MES_JUMP_603: בהליכות הכהן (המסיבה) - רצפה שנמצאה יותר משבע אמות וחצי מתחת לעין אינה רצפתו: הקומה שהעין הולכת בה חתוכה או
@@ -1101,12 +1105,12 @@
     // PILGRIM_LAG_603: הגובה. (א) הזמן שבין שני פריימים נספר עד 0.1 שנייה בלבד, ובמחשב איטי הוא עקב אחרי הרצפה לאט מן ההליכה ושקע
     // בכבש (נמדד: יותר משלוש אמות). עכשיו הזמן האמיתי, עד שנייה. (ב) גם במחשב מהיר הוא פיגר אחרי כבש עולה בקבוע הזמן שלו (שישית
     // שנייה): על כבש שערי חולדה שקע בו כחצי אמה עד שלושה רבעים לכל אורכו. עכשיו נמדד קצב העלייה של הרצפה (ממוצע של רבע שנייה, רק
-    // כשהיא משתנה ברצף - לא בקפיצה לרצפה אחרת), והפיגור שהיה נוצר ממנו מתווסף ליעד, עד אמה: על שיפוע קבוע רגליו על הרצפה בדיוק
+    // כשהיא משתנה ברצף - לא בקפיצה לרצפה אחרת), והפיגור שהיה נוצר ממנו מתווסף ליעד, עד אמה ושלוש חמישיות: על שיפוע קבוע רגליו על הרצפה בדיוק
     { const dt = Math.min(1, Math.max(0, (now - (ent_pw.tf || now)) / 1000)), had = Number.isFinite(ent_pw.fy), k = 1 - Math.exp(-dt / 0.17); ent_pw.tf = now;
       const T0 = ent_pw.fyT0, steady = had && dt > 0 && Number.isFinite(T0) && Math.abs(ent_pw.fyT - T0) < Math.max(0.8, 6 * dt);
       ent_pw.vy = steady ? (ent_pw.vy || 0) + ((ent_pw.fyT - T0) / dt - (ent_pw.vy || 0)) * (1 - Math.exp(-dt / 0.25)) : 0;
       ent_pw.fyT0 = ent_pw.fyT;
-      const ff = k > 1e-6 ? Math.max(-1, Math.min(1, ent_pw.vy * dt * (1 - k) / k)) : 0;
+      const ff = k > 1e-6 ? Math.max(-1.6, Math.min(1.6, ent_pw.vy * dt * (1 - k) / k)) : 0;
       ent_pw.fy = had ? ent_pw.fy + (ent_pw.fyT + ff - ent_pw.fy) * k : ent_pw.fyT; }
     const last = ent_pw.last || (ent_pw.last = [x, z]), moved = Math.hypot(x - last[0], z - last[1]);
     last[0] = x; last[1] = z; ent_pw.walked += moved;
