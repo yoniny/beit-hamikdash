@@ -5058,31 +5058,78 @@
           else { P.position.set(face, 0, u); P.rotation.y = out > 0 ? HP : -HP; }
           const add = (geo, mat, x, y, z, rz) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); if (rz) m.rotation.z = rz; P.add(m); return m; };
           add(new BoxGeometry(1.1, h, 0.3), M2.stoneSmooth, 0, y0 + h / 2, 0.15);   // the pilaster
+          // GOLD_PALM_603 (יוני, 16.12.2026: ״עצי התמר שבשערים... צריכים להיות אמיתיים, אבל מזהב״; ובכסא שלמה - עצים ממש, ושם לא נגענו):
+          // התמרה בתבליט מזהב, בצורת דקל של ממש - גזע של בסיסי כפות שמתרחבים כלפי מעלה, ובכל טבעת שלוש ״מגפיים״ של כפות שנגזמו;
+          // לב הכותרת - כפה סגורה זקופה; חמש עשרה כפות בשלוש קומות (העליונות זקופות, האמצעיות נטויות, התחתונות צונחות), ובכל כפה
+          // עשרות עלעלים דקים משני צדי השדרה, נטויים אל המתבונן בצורת V, קצרים בבסיס ובקצה; ושלושה אשכולות תלויים על שרביטים, בכל אחד
+          // חוטים ועליהם תמרים מאורכים. הכפות יוצאות מן הקיר עד אמה בערך וחוזרות, כמו בתבליט גבוה; היקפן כמו עד 6.0.2 (2.05 אמות לכל
+          // היותר), כדי שלא ייכנסו לשום מבט או לפתח. המידות והצורה - בחירת מודל
           const trunkTop = y0 + h - 3.4;
-          for (let y = y0 + 0.35, i = 0; y < trunkTop - 0.05; y += 0.36, i++) {   // the trunk: rings of scales, narrowing upward
+          for (let y = y0 + 0.35, i = 0; y < trunkTop - 0.05; y += 0.36, i++) {   // the trunk: leaf bases, each ring flaring upward
             const k = (y - y0) / (trunkTop - y0), r = 0.25 - 0.08 * k;
-            const sg = new CylinderGeometry(r * 0.9, r * 1.1, 0.34, 12, 1, false, -HP, Math.PI); sg.scale(1, 1, 0.55);
+            const sg = new CylinderGeometry(r * 1.12, r * 0.84, 0.34, 9, 1, true, -HP, Math.PI); sg.scale(1, 1, 0.55);
             add(sg, M2.gold, (i % 2 ? 0.012 : -0.012), y + 0.17, 0.3);
+            for (const q of (i % 2 ? [-0.62, 0.0, 0.62] : [-0.31, 0.31])) {   // the cut frond bases ("boots"), staggered ring by ring
+              const bt = new BoxGeometry(0.1, 0.05, 0.07), m = add(bt, M2.gold, Math.sin(q) * r * 1.05, y + 0.3, 0.3 + Math.cos(q) * r * 0.58, 0);
+              m.rotation.set(-0.5, q, 0);
+            }
           }
-          const top = trunkTop + 0.1;
-          const leafG = (len) => new BoxGeometry(len, 0.045, 0.04);
-          for (let f = 0; f < 11; f++) {   // the fronds: up and out, drooping at their tips
-            const a = Math.PI * (-0.12 + 1.24 * f / 10), len = 2.05 - 0.35 * Math.abs(f - 5) / 5, ca = Math.cos(a), sa = Math.sin(a);
-            const P0 = [0, top], C = [ca * len * 0.5, top + sa * len * 0.5 + 0.3], T = [ca * len, top + sa * len * 0.62 - 0.42 * Math.abs(ca)];
-            const at = (t) => { const q = 1 - t; return [q * q * P0[0] + 2 * q * t * C[0] + t * t * T[0], q * q * P0[1] + 2 * q * t * C[1] + t * t * T[1]]; };
+          const top = trunkTop + 0.1, ZW = 0.36;
+          if (!palm.goldDS) { palm.goldDS = M2.gold.clone(); palm.goldDS.side = DoubleSide; }
+          const LP = [];   // the leaflets and the ribs: one geometry of triangles (double-sided gold)
+          const tri = (a, b, c) => LP.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+          const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+          const rib = (a, b, w) => {   // a thin rib between a and b, as two crossed ribbons
+            const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-3, nx = -dy / L * w, ny = dx / L * w;
+            const a1 = [a[0] + nx, a[1] + ny, a[2]], a2 = [a[0] - nx, a[1] - ny, a[2]], b1 = [b[0] + nx, b[1] + ny, b[2]], b2 = [b[0] - nx, b[1] - ny, b[2]];
+            tri(a1, b1, b2); tri(a1, b2, a2);
+            const a3 = [a[0], a[1], a[2] + w], a4 = [a[0], a[1], a[2] - w], b3 = [b[0], b[1], b[2] + w], b4 = [b[0], b[1], b[2] - w];
+            tri(a3, b3, b4); tri(a3, b4, a4);
+          };
+          const spear = [[0, top, ZW + 0.05], [0.02, top + 0.7, ZW + 0.12], [0, top + 1.35, ZW + 0.1]];   // the heart of the crown - the closed young frond
+          rib(spear[0], spear[1], 0.07); rib(spear[1], spear[2], 0.045);
+          const FR = [];   // the fronds: [angle, length, droop, out] - three tiers
+          for (let f = 0; f < 5; f++) FR.push([Math.PI * (0.3 + 0.4 * f / 4), 1.75, 0.15, 0.25]);            // the upper: nearly upright
+          for (let f = 0; f < 6; f++) FR.push([Math.PI * (0.02 + 0.96 * f / 5), 2.05, 0.55, 0.55]);          // the middle: arching
+          for (const q of [-0.1, -0.25, -0.75, -0.9]) FR.push([Math.PI * q, 1.85, 0.75, 0.45]);   // the lower: drooping, to both sides
+          for (const [a, len, droop, outZ] of FR) {
+            const ca = Math.cos(a), sa = Math.sin(a), hang = sa < 0;
+            const at = (t) => {   // the rachis: out and up from the crown, its tip bending down; a little out of the wall, back at the tip
+              const u = len * t, x = ca * u * (hang ? 0.75 : 1), y = top + sa * u * (hang ? 0.55 : 1) - droop * u * t * (hang ? 0.6 : 1);
+              return [x, y, ZW + outZ * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.02];
+            };
             let prev = at(0);
-            for (let t = 0.08; t <= 1.0001; t += 0.08) {
-              const pt = at(t), dx = pt[0] - prev[0], dy = pt[1] - prev[1], L = Math.hypot(dx, dy) || 1e-3, ang = Math.atan2(dy, dx);
-              add(new BoxGeometry(L + 0.01, 0.06, 0.06), M2.gold, (pt[0] + prev[0]) / 2, (pt[1] + prev[1]) / 2, 0.36, ang);   // the midrib
-              if (t > 0.14) for (const sd of [-1, 1]) {   // a leaflet on each side, slanting back toward the crown
-                const lf = 0.48 * (1 - t * 0.55), la = ang + sd * 1.05 + Math.PI * 0.08 * sd, lx = Math.cos(la) * lf / 2, ly = Math.sin(la) * lf / 2;
-                add(leafG(lf), M2.gold, pt[0] + lx, pt[1] + ly - 0.04, 0.35, la);
+            const N = 22;
+            for (let k = 1; k <= N; k++) {
+              const t = k / N, pt = at(t);
+              rib(prev, pt, 0.035 * (1 - 0.7 * t) + 0.008);
+              if (t > 0.12) {
+                const dx = pt[0] - prev[0], dy = pt[1] - prev[1], L = Math.hypot(dx, dy) || 1e-3, tx = dx / L, ty = dy / L;
+                const lf = 0.62 * Math.sin(Math.PI * Math.min(1, (t - 0.06) / 0.98)) + 0.08;   // short at the base and at the tip
+                for (const sd of [-1, 1]) {
+                  // the leaflet slants forward along the rachis (60 degrees), rises toward the viewer (the V) and its tip droops a little
+                  const c60 = 0.5, s60 = 0.866, dxl = tx * c60 - sd * ty * s60, dyl = ty * c60 + sd * tx * s60;
+                  const tip = [pt[0] + dxl * lf, pt[1] + dyl * lf - 0.1 * lf, pt[2] + 0.28 * lf];
+                  const mid = lerp(pt, tip, 0.35), w = 0.045 + 0.02 * (1 - t);
+                  const side1 = [mid[0] - dyl * w, mid[1] + dxl * w, mid[2] - 0.02], side2 = [mid[0] + dyl * w * 0.4, mid[1] - dxl * w * 0.4, mid[2] + 0.03];
+                  tri(pt, side1, tip); tri(pt, tip, side2);
+                }
               }
               prev = pt;
             }
           }
-          const dateG = new SphereGeometry(0.075, 8, 6);
-          for (const sd of [-1, 1]) for (let k = 0; k < 9; k++) add(dateG, M2.gold, sd * (0.2 + (k % 3) * 0.08), top - 0.25 - Math.floor(k / 3) * 0.13, 0.38);   // two bunches of dates
+          const dateG = new SphereGeometry(0.06, 6, 4); dateG.scale(1, 1.45, 1);   // a date - longer than it is wide
+          for (const [sx, reach, nStr] of [[-1, 0.5, 7], [1, 0.55, 7], [0.15, 0.12, 5]]) {   // three bunches, each on its stalk, out in front of the fronds
+            const s0 = [sx * 0.12, top - 0.1, ZW + 0.15], s1 = [sx * reach, top - 0.3, ZW + 0.62];
+            rib(s0, lerp(s0, s1, 0.5), 0.03); rib(lerp(s0, s1, 0.5), s1, 0.025);
+            for (let n = 0; n < nStr; n++) {   // the strands hang from the stalk's end, spreading a little; the dates along them
+              const ang = (n / (nStr - 1) - 0.5) * 0.9, sl = 0.55 + 0.15 * ((n * 7) % 3) / 2, e = [s1[0] + Math.sin(ang) * 0.35, s1[1] - sl, s1[2] + 0.05 * Math.cos(n)];
+              rib(s1, e, 0.012);
+              for (let d = 0; d < 4; d++) { const q = lerp(s1, e, 0.35 + d * 0.2); add(dateG, M2.gold, q[0] + (d % 2 ? 0.05 : -0.05), q[1], q[2] + 0.04); }
+            }
+          }
+          const lg = new BufferGeometry(); lg.setAttribute("position", new Float32BufferAttribute(LP, 3)); lg.computeVertexNormals();
+          add(lg, palm.goldDS, 0, 0, 0);
           tmp.add(P);
         };
         const GATES = [];
