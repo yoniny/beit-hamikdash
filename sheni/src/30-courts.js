@@ -4105,8 +4105,16 @@
       // the line between the holy (east) and the unconsecrated (west) - a bronze strip in the floor, on the hall's middle line (GAZIT_MEIRI_195)
       // GAZIT_LINE_603 (יוני, 16.12.2026: ״הקו שבאמצע הלשכה... יסומן רק לאורך החלק שבתוך העזרה. מצפון לכותל העזרה, כל רוחב הלשכה חול״): הפס מגיע
       // עד פני כותל העזרה הצפוניים (z ‎-70) בלבד. עד עכשיו נמשך לכל אורך הלשכה, עד כותלה הצפוני
-      wb(83.38, 83.62, FY + 0.02, FY + 0.06, -70, HZS - 2, M2.bronze);
-      wb(83.38, HX1 - 2, FY + 0.02, FY + 0.06, -70.12, -69.88, M2.bronze);   // GAZIT_BAR_603 (יוני, 16.12.2026, 9: ״ב״): פס לרוחב על קו פני כותל העזרה, מן הפס שבאמצע עד הכותל המזרחי - סוגר את חצי הקודש
+      // GAZIT_NS_603 (יוני, 16.12.2026: ״הקו צריך להיות סביב הקודש, והסנהדרין בצפון, ברור, אין ספק״): פס אחד לרוחב כל הלשכה, על קו פני כותל
+      // העזרה (z ‎-70). מדרומו - החלק שבתוך העזרה - כולו קודש, והפס והכתלים סוגרים אותו; מצפונו כולו חול. הפס שלאורך האמצע (GAZIT_LINE_603)
+      // וחצי הפס לרוחב (GAZIT_BAR_603) בוטלו. יומא כה. (107:580): ״פייס במזרחה, וזקן יושב במערבה״ - הפייס בדרום־מזרח, והזקן בצפון־מערב
+      // GAZIT_TY_603 (יוני, 16.12.2026: ״3. א״, ״תוסיף מתג למאירי״): שתי שיטות, שתי קבוצות. gzTY - תפארת ישראל (ברירת המחדל): הפס לרוחב, והסנהדרין
+      // בחצי הצפוני, ״כחצי גורן עגולה, פניהם לדרום ואחוריהן לצפון״. gzMeiri - המאירי (יומא כה.): הפס לאורך כל הלשכה, הקודש במזרח והחול במערב,
+      // כמו עד 6.0.2. המתג: ctx2.shared.gazitReading
+      const gzTY = new Group(), gzMeiri = new Group(); g.add(gzTY); g.add(gzMeiri); gzMeiri.visible = false;
+      ctx2.layers.gazitTY = gzTY; ctx2.layers.gazitMeiri = gzMeiri;
+      gzTY.add(wb(HX0 + 2, HX1 - 2, FY + 0.02, FY + 0.06, -70.12, -69.88, M2.bronze));
+      gzMeiri.add(wb(83.38, 83.62, FY + 0.02, FY + 0.06, NZ, HZS - 2, M2.bronze));   // שיטת המאירי: הפס לכל אורך הלשכה, כמו עד 6.0.2   // GAZIT_NS_603: מן הכותל המערבי עד המזרחי (עד עכשיו GAZIT_BAR_603 - מן הפס שבאמצע עד המזרחי בלבד)
       // --- 1.9.3 (the user, of the kuntres, point 12: "כן להגדיל"; 21:30: "תקטין את הדיינים"): THE SEVENTY-ONE IN ONE ROW - Sanhedrin 4:3
       // "סנהדרין היתה כחצי גרן עגלה, כדי שיהו רואין זה את זה" (73, line 26); Rashi 36b (2180, line 1777): "בעגולה היו יושבין כדי שיהו כולן
       // רואין זה את זה, לפי שאם היו יושבין בשורה אין פני הראשונים רואין זה את זה". Until 1.9.2 they sat in five tiers. Now one row on one
@@ -4156,7 +4164,7 @@
         const bench = new Mesh(geo, M2.cedar);
         bench.position.set(CX, FY, CZ);
         bench.castShadow = bench.receiveShadow = true;
-        g.add(bench);
+        gzMeiri.add(bench);   // GAZIT_TY_603: בשיטת המאירי בלבד
       }
       // PEOPLE_KIT_204: the seventy-one, each one's face to the row's inner side; the Nasi in the middle (a little larger); the beards
       // white by him, grey further and black-brown at the row's two ends ("יושבין לפניו כפי שניהם וכפי מעלתם", the Rambam, Sanhedrin 1:3)
@@ -4178,14 +4186,14 @@
       // למלכי בית דוד בלבד״): הדיינים שבקצה הדרומי של חצי הגורן, בחלק שבתוך העזרה, ישבו על הפס עצמו, וגופם עבר אל צד הקודש (נמדד: עד 0.35
       // אמה ממזרח לפס). עכשיו שני קצות השורה מקוצרים מעט (SANH_D0), וכל דיין יושב כולו ממערב לפס. הדיינים מעט צפופים יותר
       const SANH_D0 = 0.2;
-      PPG.crowd(g, PPG.facing(ovalIn(EA, EB, 0.3 * PS, 71, SANH_D0), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
+      PPG.crowd(gzMeiri, PPG.facing(ovalIn(EA, EB, 0.3 * PS, 71, SANH_D0), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
       const fi = 71;
       const stRound = new Group(), stStraight = new Group();
       stStraight.visible = false;
       // PAYIS_HOLY_603 (הכרעת יוני, 16.12.2026: בשעת הפייס אין ישיבת סנהדרין, והכהנים עומדים גם במקום התלמידים - ״תוכל להעלים את חלקם״): שלוש
       // שורות התלמידים ושני הסופרים בקבוצה אחת (gzSit). [ההסתרה שלהלן בוטלה, ראה SANH_CHOL_603] עד עכשיו לא הוצגה כל זמן שהדגמת הפייסות או סדר עבודת הבוקר רצים, וחוזרת כשהם נגמרים. הסופר
       // הדרומי עומד בחצי המזרחי, במקום שהכהנים מתקבצים בו. הדיינים נשארים במקומם
-      const gzSit = new Group(); g.add(gzSit);
+      const gzSit = new Group(); gzMeiri.add(gzSit);   // GAZIT_TY_603: בשיטת המאירי בלבד
       gzSit.add(stRound); gzSit.add(stStraight);
       // SANH_CHOL_603 (יוני, 16.12.2026: ״וא״כ אתה יכול להחזיר את שורות התלמידים, ולהעביר את העיגול כולו לקודש במרכוז״): כל היושבים בלשכה -
       // ממערב לפס (בחול), ועיגול הפייס כולו ממזרח לו (בקודש), במרכז החלק שבתוך העזרה. לכן התלמידים והסופרים אינם מוסתרים עוד בזמן הפייס
@@ -4201,15 +4209,70 @@
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
       // SCRIBES_WEST_603 (יוני, 16.12.2026: ״מערב״): הסופרים עומדים ממערב לפס (עד עכשיו חצי אמה ממזרח לו, בצד הקודש)
       PPG.crowd(gzSit, [-(EA - 8.12), EA - 8.12].map((sx) => [CX - 0.55, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
-      lbl("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8);
-      lbl("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1);
-      lbl("סופרי הדיינין", CX - 0.55, 19.6, CZ + EA - 8.12, 1);
-      lbl("שלוש שורות של תלמידי חכמים", CX - 3.3, 18.4, CZ + 3.4, 1);
-      lbl("חצי החול — במערב", 80.5, 17.4, HZS - 3.4, 1.2);      // GAZIT_MEIRI_195 (one label "גבול קודש | חול" on the old east-west line before)
-      lbl("חצי הקודש — במזרח", 86.3, 17.4, HZS - 3.4, 1.2);
+      // GAZIT_TY_603: התוויות של כל שיטה בשכבה שלה
+      const lblL = (text, x, y, z, size, layer) => ctx2.labels.push({ text, x, y, z, size, layer });
+      lblL("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8, "gazitMeiri");
+      lblL("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1, "gazitMeiri");
+      lblL("סופרי הדיינין", CX - 0.55, 19.6, CZ + EA - 8.12, 1, "gazitMeiri");
+      lblL("שלוש שורות של תלמידי חכמים", CX - 3.3, 18.4, CZ + 3.4, 1, "gazitMeiri");
+      lblL("חצי החול — במערב (המאירי)", 80.5, 17.4, HZS - 3.4, 1.2, "gazitMeiri");
+      lblL("חצי הקודש — במזרח (המאירי)", 86.3, 17.4, HZS - 3.4, 1.2, "gazitMeiri");
+      lblL("החצי שבחול — בצפון", 80.5, 17.4, -72.5, 1.2, "gazitTY");   // GAZIT_NS_603: מצפון לפס (עד עכשיו ״חצי החול — במערב״, בקצה הדרומי)      // GAZIT_MEIRI_195 (one label "גבול קודש | חול" on the old east-west line before)
+      lblL("החצי שבקודש — בדרום, בתוך העזרה", 80.5, 17.4, HZS - 3.4, 1.2, "gazitTY");   // GAZIT_NS_603 (עד עכשיו ״חצי הקודש — במזרח״, x 86.3)
       lbl("פתח לקודש", (KD0 + KD1) / 2, 25, HZS + 0.1, 1.5);
       lbl("פתח לחול", HX0 - 0.2, 25, NZ + 1.5, 1.5);
       lbl("מקום הפייס", 86.3, 19, -67 + ctx2.shared.payisDz, 1.2);   // PAYIS_PLACE_603: עם העיגול (55-payis.js)   // GAZIT_NORTH_503: עיגול הפייס נשאר (55-payis.js GZ)
+      // ===== GAZIT_TY_603: שיטת תפארת ישראל (צורת בית המקדש, 6029:65): ״והסנהדרי גדולה יושבת שם על כסאות בחציה שבחול, כחצי גורן עגולה, פניהם
+      // לדרום ואחוריהן לצפון, ולפניהן ג׳ שורות תלמידים של כ״ג כ״ג, יושבין ע״ג קרקע פניהן לצפון ואחוריהן לדרום. וב' סופרי הדיינין עומדים א'
+      // בראש העגול מזה, וא׳ מזה. והבעלי דינין ועדים עומדים ברווח העגול״. חצי הגורן פתוח לדרום: ראשו בצפון, ושני קצותיו על המיתר (z ‎-82.6),
+      // שתים עשרה אמה וחצי מצפון לפס. הלשכה רחבה אחת עשרה אמה מבפנים, ולכן חצי הגורן צר וארוך: רוחבו 9.35 ועומקו 26.35 (בחירת מודל), וכל
+      // דיין יושב על 0.74 אמה, כמו בשיטה האחרת. ממערב לו נשאר מעבר של אמה וחצי לאורך הכותל המערבי, מן הפתח לחול (בצפון) אל החלק שבקודש.
+      // שלוש שורות התלמידים - כעגולה (רש״י), זו בתוך זו, פניהם אל הדיינים; בראש העגול פניהם לצפון. ״שורות פשוטות״ (יד רמה) אינן נכנסות
+      // ברוחב הזה, ולכן בשיטה הזאת השורות תמיד כעגולה. הזקן של הפייס - בחול, בצפון־מערב, מול עיגול הפייס (55-payis.js, gazitReading.elder)
+      // TY_ROUND_603 (יוני, 16.12.2026, על חצי האליפסה המחודדת: ״כך זה מצוין רק מעוגל יותר״): צורת U - שני צדדים ישרים (TL) וראש של חצי עיגול
+      // שלם בצפון (רדיוס TA), במקום חצי אליפסה. אותו רוחב ואותו עומק
+      const TA = 4.325, TB = 26, TL = TB - TA, TX = 84.175, TZ = -82.6;
+      {
+        const sh = new Shape();
+        const RO = TA + BK, RI = TA - BF;
+        sh.moveTo(RO, 0); sh.lineTo(RO, TL); sh.absarc(0, TL, RO, 0, Math.PI, false); sh.lineTo(-RO, 0);
+        sh.lineTo(-RI, 0); sh.lineTo(-RI, TL); sh.absarc(0, TL, RI, Math.PI, 0, true); sh.lineTo(RI, 0); sh.lineTo(RO, 0);
+        const geo = new ExtrudeGeometry(sh, { depth: 0.64 * PS, bevelEnabled: false, curveSegments: 64 });
+        geo.rotateX(-Math.PI / 2);   // צורת y -> צפון (z שלילי), העומק -> למעלה
+        const bench = new Mesh(geo, M2.cedar);
+        bench.position.set(TX, FY, TZ);
+        bench.castShadow = bench.receiveShadow = true;
+        gzTY.add(bench);
+      }
+      // n נקודות במרחקים שווים על חצי אליפסה (a לרוחב, b לעומק צפונה), off לפנים מן הקו; t0, t1 ברדיאנים (0 = הקצה המזרחי, PI = המערבי)
+      // n נקודות במרחקים שווים על צורת U: חצי רוחב a, צדדים ישרים באורך L (מן המיתר צפונה), וחצי עיגול בראש; off - לפנים מן הקו.
+      // f0, f1 - חלק מן האורך (0 = הקצה המזרחי שעל המיתר, 1 = המערבי)
+      const tyU = (a, L, off, n, f0 = 0, f1 = 1) => {
+        const r = a - off, arc = Math.PI * r, tot = 2 * L + arc, out = [];
+        for (let k = 0; k < n; k++) {
+          let d = tot * (f0 + (f1 - f0) * (k + 0.5) / n), x, v;
+          if (d <= L) { x = r; v = d; }
+          else if (d <= L + arc) { const t = (d - L) / r; x = r * Math.cos(t); v = L + r * Math.sin(t); }
+          else { x = -r; v = L - (d - L - arc); }
+          out.push([TX + x, TZ - v]);
+        }
+        return out;
+      };
+      PPG.crowd(gzTY, PPG.facing(tyU(TA, TL, 0.3 * PS, 71), [TX, TZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
+      // שלוש השורות: באותה צורת U, זו בתוך זו - רוחבן 2.6, 1.6 ו־0.6 מן הציר - עשרים ושלושה בכל שורה
+      PPG.crowd(gzTY, [2.6, 1.6, 0.6].flatMap((a) => PPG.facing(tyU(a, TL, 0, 23, 0.02, 0.98), [TX, TZ], true)), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
+      // ״וב' סופרי הדיינין עומדים א' בראש העגול מזה, וא׳ מזה״ - בשני קצות חצי הגורן, פניהם לצפון
+      PPG.crowd(gzTY, [TX - TA + 0.6, TX + TA - 0.6].map((sx) => [sx, TZ + 1.1, Math.PI]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
+      lblL("הסנהדרין הגדולה — שבעים ואחד, כחצי גורן, פניהם לדרום (תפארת ישראל)", TX, 22.5, TZ - TB * 0.55, 1.8, "gazitTY");
+      lblL("הנשיא", TX, 19.2, TZ - TB - 0.6, 1.1, "gazitTY");
+      lblL("סופרי הדיינין", TX + TA - 0.6, 19.6, TZ + 1.1, 1, "gazitTY");
+      lblL("שלוש שורות של תלמידי חכמים", TX, 18.4, TZ - 12, 1, "gazitTY");
+      ctx2.shared.gazitReading = {
+        mode: "ty", fns: [],
+        set(m) { this.mode = m === "meiri" ? "meiri" : "ty"; gzTY.visible = this.mode === "ty"; gzMeiri.visible = !gzTY.visible; for (const f of this.fns) { try { f(this.mode); } catch (_) {} } return this.mode; },
+        // מקום הזקן של הפייס ״וזקן יושב במערבה״: [x, z, כיוון] - בחול, מול עיגול הפייס
+        elder() { return this.mode === "ty" ? [81, -71.3, Math.atan2(86.25 - 81, (-67 + ctx2.shared.payisDz) + 71.3)] : [82.7, -67 + ctx2.shared.payisDz, null]; }
+      };
       ctx2.shared.sanhedrin = { seats: fi };
       // GAZIT_LIFT_603 (הבדיקה של 16.12.2026; ISRAEL_LIFT_N2: בשיטת תנא קמא ״לשכת הגזית עולה עם עזרת ישראל״): מאז שהלשכה הוארכה לצפון, ומאז הזזת
       // כותלי העזרה, רוב חלקיה כבר לא נמצאו בתוך התיבה שלפיה נבחר מה עולה (liftBoxes) - עלו רק הכותל הדרומי ושני הסופרים, והרצפה מעולם לא עלתה

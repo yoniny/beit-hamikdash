@@ -572,9 +572,10 @@
       H2.box(g, gx1 - gx0 - 2 * gt, 0.03, gz1 - gz0 - 2 * gt, M2.stoneSmooth, gcx, AZ, (gz0 + gz1) / 2).name = "gazitFloor";
       // GAZIT_LINE_603 (יוני, 16.12.2026: ״הקו שבאמצע הלשכה... יסומן רק לאורך החלק שבתוך העזרה. מצפון לכותל העזרה, כל רוחב הלשכה חול״): הפס
       // מגיע עד פני כותל החצר הצפוניים (z ‎-70) בלבד. עד עכשיו נמשך לכל אורך הלשכה
-      { const lz0 = gcz - 2.5, lz1 = gz1 - gt; H2.box(g, 0.24, 0.04, lz1 - lz0, M2.bronze, gcx, AZ + 0.03, (lz0 + lz1) / 2).name = "gazitHalvesLine"; 
-        // GAZIT_BAR_603 (יוני, 16.12.2026, 9: ״ב״): ועוד פס לרוחב, על קו פני כותל החצר (z ‎-70), מן הפס שבאמצע עד הכותל המזרחי - סוגר את חצי הקודש
-        { const bx0 = gcx, bx1 = gx1 - gt; H2.box(g, bx1 - bx0, 0.04, 0.24, M2.bronze, (bx0 + bx1) / 2, AZ + 0.03, lz0).name = "gazitHalvesBar"; } }
+      // GAZIT_NS_603 (יוני, 16.12.2026: ״הקו צריך להיות סביב הקודש, והסנהדרין בצפון, ברור, אין ספק״; תפארת ישראל, צורת בית המקדש (6029:65):
+      // ״בנויה חציה בדרום בקודש וחציה בצפון בחול״): פס אחד לרוחב כל הלשכה, על קו פני כותל החצר הצפוניים (z ‎-70). מדרומו קודש, מצפונו חול.
+      // הפס שלאורך האמצע (GAZIT_LINE_603) וחצי הפס לרוחב (GAZIT_BAR_603) בוטלו
+      { const lz0 = gcz - 2.5, bx0 = gx0 + gt, bx1 = gx1 - gt; H2.box(g, bx1 - bx0, 0.04, 0.24, M2.bronze, (bx0 + bx1) / 2, AZ + 0.03, lz0).name = "gazitHalvesBar"; }
       // the walls (holes: the holy door 5 x 9 and the profane door 4 x 9 from the floor - 1.0.1-L: a 0.04 sill, so that the hole's bottom face
       // is not coplanar with the floor (it z-fought with the marble / the paving); windows 2 x 3 with the sill 14 above the floor -
       // in the side walls only where the court wall (z -70..-65) does not stand outside them)
@@ -729,8 +730,8 @@
           { text: "הנשיא", x: SX - SB - 0.2, y: AZ + 3.9, z: SZ, size: 1.1, layer: "gazitInside" },
           { text: "סופרי הדיינין", x: SX - 0.6, y: AZ + 4.4, z: SZ, size: 1, layer: "gazitInside" },
           { text: "שלוש שורות של תלמידי חכמים", x: SX - 3.6, y: AZ + 2.9,   /* GAZIT_FULL_603: התוויות מעל ראשי הדמויות הגדולות (2.6, 3.3, 2.2 עד עכשיו) */ z: SZ, size: 1, layer: "gazitInside" },
-          { text: "חצי החול — במערב", x: gx0 + gt + 4.6, y: AZ + 7.6, z: gz1 - gt - 2.2, size: 1.2, layer: "gazitInside" },   // GAZIT_MEIRI_137
-          { text: "חצי הקודש — במזרח", x: gx1 - gt - 4.6, y: AZ + 4.2, z: gz1 - gt - 2.2,   /* GAZIT_LINE_603: בחלק שבתוך החצר, ליד ״חצי החול״ (עד עכשיו באמצע אורך הלשכה, מצפון לכותל) */ size: 1.2, layer: "gazitInside" }
+          { text: "החצי שבחול — בצפון", x: gcx, y: AZ + 7.6, z: gcz - 4.5, size: 1.2, layer: "gazitInside" },   // GAZIT_NS_603 (עד עכשיו ״חצי החול — במערב״, בקצה הדרומי)
+          { text: "החצי שבקודש — בדרום, בתוך החצר", x: gcx, y: AZ + 4.2, z: gz1 - gt - 2.2,   /* GAZIT_NS_603 (עד עכשיו ״חצי הקודש — במזרח״) */   /* GAZIT_LINE_603: בחלק שבתוך החצר, ליד ״חצי החול״ (עד עכשיו באמצע אורך הלשכה, מצפון לכותל) */ size: 1.2, layer: "gazitInside" }
         );
       }
       // the label: Yoma 19a + the Rambam for the side, Yoma 25a for the two halves (FIXES L.21)

@@ -158,6 +158,10 @@
       cap.position.y = 1.645;
       ELDER.add(cap);
       ELDER.position.set(ctx2.shared.payisDz != null ? 82.7 : 83.05, FYG, -67 + (ctx2.shared.payisDz || 0));   // PAYIS_HOLY_603: הזקן בחצי המערבי (החול), ממערב לפס, מול עיגול הפייס - ״פייס במזרחה, וזקן יושב במערבה״. מקומו המדויק - בחירת מודל (עד עכשיו על המיתר, שש אמות וחצי מצפון לעיגול; התלמידים שישבו כאן אינם מוצגים בשעת הפייס, 30-courts.js)   // GAZIT_GAP_603: הזקן נשאר שש אמות וחצי מעיגול הפייס (z ‎-80.5), כדי שתמונת ההדגמה לא תשתנה; אמצע המיתר זז שתי אמות צפונה ממנו (‎-82.5)   // GAZIT_FULL_603: אמצע המיתר כפי שהלשכה נותנת אותו (30-courts.js)   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
+      // GAZIT_TY_603: מקום הזקן לפי שיטת החלוקה שבמתג (30-courts.js, gazitReading): בתפארת ישראל - בחצי הצפוני, בצפון־מערב, מול העיגול
+      { const GR = ctx2.shared.gazitReading;
+        const placeElder = () => { const e = GR.elder(); ELDER.position.x = e[0]; ELDER.position.z = e[1]; ELDER.rotation.y = e[2] == null ? 0 : e[2]; };
+        if (GR) { placeElder(); GR.fns.push(placeElder); } }
       ELDER.scale.setScalar(FS);
       g.add(ELDER);
     }
