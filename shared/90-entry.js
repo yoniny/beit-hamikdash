@@ -1098,8 +1098,16 @@
       if (n && live) { const ref = Number.isFinite(ent_pw.fyRef) ? ent_pw.fyRef : ent_pw.fy; if (ent_pw.fyT < ref - 0.8) { if (!ent_pw.dropAt) ent_pw.dropAt = now; if (now - ent_pw.dropAt < 1500) ent_pw.fyT = ref; else ent_pw.fyRef = NaN; } else { ent_pw.dropAt = 0; if (ent_pw.fyT >= ent_pw.fy - 0.3) ent_pw.fyRef = ent_pw.fyT; } } else { ent_pw.dropAt = 0; ent_pw.fyRef = NaN; }   // (הגובה שלפני הירידה - כך גם ירידה הדרגתית אל תוך פתח נבלמת)
     }
     if (ent_pw.noFloor || !Number.isFinite(ent_pw.fyT)) { g.visible = false; ent_pw.last = null; return; }
-    { const dt = Math.min(0.1, Math.max(0, (now - (ent_pw.tf || now)) / 1000)); ent_pw.tf = now;
-      ent_pw.fy = Number.isFinite(ent_pw.fy) ? ent_pw.fy + (ent_pw.fyT - ent_pw.fy) * (1 - Math.exp(-dt / 0.17)) : ent_pw.fyT; }
+    // PILGRIM_LAG_603: הגובה. (א) הזמן שבין שני פריימים נספר עד 0.1 שנייה בלבד, ובמחשב איטי הוא עקב אחרי הרצפה לאט מן ההליכה ושקע
+    // בכבש (נמדד: יותר משלוש אמות). עכשיו הזמן האמיתי, עד שנייה. (ב) גם במחשב מהיר הוא פיגר אחרי כבש עולה בקבוע הזמן שלו (שישית
+    // שנייה): על כבש שערי חולדה שקע בו כחצי אמה עד שלושה רבעים לכל אורכו. עכשיו נמדד קצב העלייה של הרצפה (ממוצע של רבע שנייה, רק
+    // כשהיא משתנה ברצף - לא בקפיצה לרצפה אחרת), והפיגור שהיה נוצר ממנו מתווסף ליעד, עד אמה: על שיפוע קבוע רגליו על הרצפה בדיוק
+    { const dt = Math.min(1, Math.max(0, (now - (ent_pw.tf || now)) / 1000)), had = Number.isFinite(ent_pw.fy), k = 1 - Math.exp(-dt / 0.17); ent_pw.tf = now;
+      const T0 = ent_pw.fyT0, steady = had && dt > 0 && Number.isFinite(T0) && Math.abs(ent_pw.fyT - T0) < Math.max(0.8, 6 * dt);
+      ent_pw.vy = steady ? (ent_pw.vy || 0) + ((ent_pw.fyT - T0) / dt - (ent_pw.vy || 0)) * (1 - Math.exp(-dt / 0.25)) : 0;
+      ent_pw.fyT0 = ent_pw.fyT;
+      const ff = k > 1e-6 ? Math.max(-1, Math.min(1, ent_pw.vy * dt * (1 - k) / k)) : 0;
+      ent_pw.fy = had ? ent_pw.fy + (ent_pw.fyT + ff - ent_pw.fy) * k : ent_pw.fyT; }
     const last = ent_pw.last || (ent_pw.last = [x, z]), moved = Math.hypot(x - last[0], z - last[1]);
     last[0] = x; last[1] = z; ent_pw.walked += moved;
     g.position.set(x, ent_pw.fy, z);
@@ -1108,7 +1116,7 @@
     g.visible = true; ent_pw.seenAt = now;   // MES_JUMP_603
   }
   function ent_pwSet(on, o) {
-    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
+    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.fyT0 = NaN; ent_pw.vy = 0; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
     if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
     if (on) ent_pw.kind = o && o.kind === "kohen" ? "kohen" : "pilgrim";   // WALKER_KOHEN_501
     ent_pw.at = on && o && typeof o.at === "function" ? o.at : null;
@@ -4885,7 +4893,6 @@
     }
     guardCamera();
     }
-    if (ent_pw.on) { try { ent_pwStep(); } catch (_) {} }   // PILGRIM_FIG_488
     try { tm_waterTick(t, scene); } catch (_) {}   // WATER_420
     for (const fn of ctx.animated) {
       try {
@@ -4895,6 +4902,11 @@
     }
     //@@slot after-guardCamera
     if (!ent_xr.on) cam_nearStep();   // CAM_219 (3): after every writer of the camera (ctx.animated too)
+    // PILGRIM_LAG_603 (יוני, 16.12.2026: ״ההולך שלפני העין״ לא נראה בהליכת עולה הרגל): ההולך הוצב לפני שההליכה הזיזה את העין באותו
+    // פריים (ההליכה היא אחת מ־ctx.animated), כלומר לפי מקום העין של הפריים הקודם. בהליכה מהירה ובמחשב איטי העין ״דרכה״ עליו: בעשרים
+    // אמות לשנייה ובשלושה פריימים לשנייה הוא פיגר שש אמות, ובפריים איטי יותר נשאר אמה לפני העין, מתחת לתמונה. עכשיו הוא מוצב אחרי כל
+    // מי שמזיז את העין, לפי העין של הפריים הזה (PILGRIM_FIG_488)
+    if (ent_pw.on) { try { ent_pwStep(); } catch (_) {} }
     ent_renderFrame();
   });
   setInterval(() => {
