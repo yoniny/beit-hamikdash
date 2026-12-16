@@ -4104,6 +4104,10 @@
       // היסוד והמעלות שבחיל נשארים, ובשיטה הזאת נוספים מילוי תחת החלק שבחיל ומעלות עד הפתח שעלה (duchanTanna)
       for (let i = gzN0; i < g.children.length; i++) g.children[i].userData.israelLifted = !gzStay.has(g.children[i]);
       H2.box(duchanTanna, HX1 - HX0, 2.5, -70 - (NZ - 1.6), M2.stone, (HX0 + HX1) / 2, 13.5, (NZ - 1.6 - 70) / 2);
+      // (ומפתן הפתח לקודש: בעובי הכותל הדרומי הרצפה נשארה ב־13.5, בור של שתי אמות וחצי בין רצפת הלשכה שעלתה לעזרת ישראל שעלתה. הפתח מוצג
+      // רחב יותר ממה שנבנה, כי כותל המזרח זז עם כותל העזרה, ולכן המפתן נבנה במקום שהוא מוצג בו, ואינו זז עוד)
+      { const dw = (x) => WARP.d(x, HZS - 1), tx0 = KD0 + dw(KD0)[0], tx1 = KD1 + dw(HX1 - 0.2)[0];
+        H2.box(duchanTanna, tx1 - tx0, 2.5, 2, M2.pave, (tx0 + tx1) / 2, 13.5, HZS - 1 + dw((KD0 + KD1) / 2)[1]).userData.noWarp = true; }
       const gzFlightT = stairsR(duchanTanna, { width: 3, totalRise: FY + 2.5, steps: 32, dir: "E", x: HX0 - FY, y: 0, z: NZ + 1.5, tread: FY / 32 });
       gzFlightT.userData.chelFlight = true;
       ctx2.shared.gazitFlight = gzFlight;   // (duchanReading.set: מוסתרות בשיטת תנא קמא, ובמקומן אלה שעד הפתח שעלה)
