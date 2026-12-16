@@ -503,6 +503,15 @@
   }
   //@@include copper
   //@@include water
+  // GATE_PANELS_603: מפת בליטה של זהב מרוקע (ציפוי של טסי זהב על העץ) - שקעים קטנים של פטיש, אריח של שתי אמות
+  function hammeredTex() {
+    const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+    x.fillStyle = "#808080"; x.fillRect(0, 0, 256, 256); let q = 6031; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < 900; i++) { const px = r() * 256, py = r() * 256, rr = 3 + r() * 7, g = x.createRadialGradient(px, py, 0, px, py, rr);
+      g.addColorStop(0, "rgba(40,40,40,0.35)"); g.addColorStop(0.7, "rgba(128,128,128,0.08)"); g.addColorStop(1, "rgba(200,200,200,0)");
+      for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { x.save(); x.translate(ox, oy); x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, 6.2832); x.fill(); x.restore(); } }
+    const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(0.5, 0.5); return t;
+  }
   var M = {
     stone: std(TEX.stone, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // (KOTEL_STONES_603: כאבן הכותל)
     kotel: std(TEX.kotel, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // KOTEL_STONES_603
@@ -513,7 +522,7 @@
     bronze: tm_copper(0xa2702e, 0.34, { glow: 0.35 }),   // COPPER_C (fix-c, 22.11.2026): the book's copper, one for both houses (shared/frag/copper.js); until now 0xa2702e, metalness .95
     // 1.5.0: the gates' doors - gold (Middot 2:3 "כל השערים שהיו שם נשתנו להיות של זהב"), and Nikanor's bronze "שנחשתן מצהיב" - a bronze
     // that yellows like gold (Yoma 38a), a little darker and warmer than the gold
-    gateGold: new MeshStandardMaterial({ color: 0xF2D27A, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3, emissive: 0x4a3608, emissiveIntensity: 0.3 }),
+    gateGold: new MeshStandardMaterial({ color: 0xF2D27A, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3, emissive: 0x4a3608, emissiveIntensity: 0.3, bumpMap: hammeredTex(), bumpScale: 0.12 }),   // GATE_PANELS_603: זהב מרוקע ביד - גלים קלים
     nikanorBronze: new MeshStandardMaterial({ color: 0xE7BA5C, metalness: 0.9, roughness: 0.32, envMapIntensity: 1.25, emissive: 0x42300a, emissiveIntensity: 0.28 }),   // 1.8.0 (the user: "יותר דומה לזהב אבל עדיין נחושת"): nearer the gates' gold (0xF2D27A), still a deeper, warmer bronze
     cedar: std(TEX.cedar, { roughness: 0.8 }),
     pave: std(TEX.pave, { roughness: 0.7, envMapIntensity: 0.5 }),
@@ -605,8 +614,15 @@
     grp.userData.walkDoor = true;   // WALK_DOOR_480: the leaves (and what rides on them) are no wall for the walker (90-entry.js ent_solids)
     const lw = width / 2 - 0.1;
     for (const s of [-1, 1]) {
-      const geo = uvWorldBox(new BoxGeometry(lw, height - 0.3, thick), lw, height - 0.3, thick);
+      let geo = uvWorldBox(new BoxGeometry(lw, height - 0.3, thick), lw, height - 0.3, thick);
       geo.translate(lw / 2, (height - 0.3) / 2, 0);                         // the hinge at the leaf's own x 0
+      // GATE_PANELS_603 (חלק ד, מראה מציאותי): כנף של שער אינה לוח חלק - מסגרת בולטת (שני עמודים, וארבעה שלבים לרוחב, והפס של הנחושת באמצע) בשני צדי הכנף,
+      // באותו זהב, וביניהם לוחות שקועים. צורת המסגרת ומידותיה - בחירת מודל (צורת הדלתות אינה מתוארת במקורות)
+      { const H = height - 0.3, st = Math.min(0.85, lw * 0.17), rl = Math.min(0.8, H * 0.045), rz = 0.16, parts = [geo];
+        const bar = (w, h, x, yy) => { for (const sd of [-1, 1]) { const b = uvWorldBox(new BoxGeometry(w, h, rz), w, h, rz); b.translate(x, yy, sd * (thick / 2 + rz / 2)); parts.push(b); } };
+        bar(st, H, st / 2, H / 2); bar(st, H, lw - st / 2, H / 2);
+        for (const f of [0, 0.27, 0.73, 1]) bar(lw - 2 * st, rl, lw / 2, Math.min(H - rl / 2, Math.max(rl / 2, f * H)));
+        const mg = mergeGeometries(parts, false); if (mg) { for (const q of parts) q.dispose(); geo = mg; } }
       const leaf = new Mesh(geo, mat);
       leaf.position.set(s * width / 2, 0.15, inset * inward);
       leaf.rotation.y = s < 0 ? -open * inward : Math.PI + open * inward;   // the left leaf swings one way, the right the other, both inward
