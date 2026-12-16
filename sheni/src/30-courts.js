@@ -4107,7 +4107,11 @@
       // (ומפתן הפתח לקודש: בעובי הכותל הדרומי הרצפה נשארה ב־13.5, בור של שתי אמות וחצי בין רצפת הלשכה שעלתה לעזרת ישראל שעלתה. הפתח מוצג
       // רחב יותר ממה שנבנה, כי כותל המזרח זז עם כותל העזרה, ולכן המפתן נבנה במקום שהוא מוצג בו, ואינו זז עוד)
       { const dw = (x) => WARP.d(x, HZS - 1), tx0 = KD0 + dw(KD0)[0], tx1 = KD1 + dw(HX1 - 0.2)[0];
-        H2.box(duchanTanna, tx1 - tx0, 2.5, 2, M2.pave, (tx0 + tx1) / 2, 13.5, HZS - 1 + dw((KD0 + KD1) / 2)[1]).userData.noWarp = true; }
+        H2.box(duchanTanna, tx1 - tx0, 2.5, 2, M2.pave, (tx0 + tx1) / 2, 13.5, HZS - 1 + dw((KD0 + KD1) / 2)[1]).userData.noWarp = true;
+        // (והרצועה שלפני פני הלשכה הדרומיים: הלשכה מוצגת שתי אמות וחצי צפונה עם כותל העזרה, והרצפה המוגבהת של עזרת ישראל נשארה במקומה - ביניהן
+        // נשארה תעלה בגובה 13.5, לכל רוחב עזרת ישראל. היא ממולאת עד 16, במקום שהיא מוצגת בו)
+        const tz = -dw((KD0 + KD1) / 2)[1], ex = HX1 + dw(HX1 - 0.2)[0];
+        if (tz > 0.01) H2.box(duchanTanna, ex - 82.5, 2.5, tz, M2.pave, (82.5 + ex) / 2, 13.5, HZS - tz / 2).userData.noWarp = true; }
       const gzFlightT = stairsR(duchanTanna, { width: 3, totalRise: FY + 2.5, steps: 32, dir: "E", x: HX0 - FY, y: 0, z: NZ + 1.5, tread: FY / 32 });
       gzFlightT.userData.chelFlight = true;
       ctx2.shared.gazitFlight = gzFlight;   // (duchanReading.set: מוסתרות בשיטת תנא קמא, ובמקומן אלה שעד הפתח שעלה)
