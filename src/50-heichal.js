@@ -805,7 +805,9 @@
       // the eye on the ring RE (inside the stair's 2.3), LAG steps behind the light and EYE over its own step, looking down at the light - it
       // goes round the column with him (Rashi: "וההולך בהן דומה כמקיף סביבות עמוד"); until the light is LAG steps up the eye waits at the
       // foot, 1 east of the first step's end; a key at every step, so the spline keeps to the ring (model choices)
-      const LAG = 3, RE = 1.9, EYE = 3.0, FOOT = [LUL_X + LUL_R + 1, stepTop(0) + EYE, LUL_Z];
+      // LUL_LAG_603 (יוני, 16.12.2026, על השאלה ״בעלייה העין 2.4 אמות מאחוריו... וראשו מעל התמונה״: ״ב״): העין ארבע מדרגות מאחורי הכהן ולא
+      // שלוש - 2.9 אמות ממנו (2.4 עד עכשיו), ושתי אמות מתחת למדרגה שלו - כדי שראשו ייכנס לתמונה
+      const LAG = 4, RE = 1.9, EYE = 3.0, FOOT = [LUL_X + LUL_R + 1, stepTop(0) + EYE, LUL_Z];
       const eyeAt = (s) => (s < LAG ? FOOT : onRing(s - LAG, RE, EYE));
       const lookAt = (s) => { const p = onRing(s, 1.45, 0.3); p[1] = stepTop(Math.min(s, 23)) + 1.9; return p; };   // WALKER_KOHEN_501: the priest's chest (until now his feet - the light - and his step above the captions)
       for (let s2 = 0; s2 <= 24; s2++) {
