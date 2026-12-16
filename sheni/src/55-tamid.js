@@ -3738,11 +3738,20 @@
     };
     const _qI = new Quaternion();   // KIDDUSH_FLAT_A2
     const BLESS_PALM = 1, _qW1 = new Quaternion(), _qW2 = new Quaternion(), _qW3 = new Quaternion(), _vX = new Vector3(1, 0, 0), _vY = new Vector3(0, 1, 0), _vZ = new Vector3(0, 0, 1);   // BIRKAT_V_A2
+    // TAMID_BENCH_LIFT_603 (דיווח משתמש, 16.12.2026: ״תעשו בבקשה שהאנשים לא ׳ישקעו׳ ברצפה״ - בהדגמת השלמים): הדמויות של עולם ההדגמה
+    // (עבודת הבוקר, העולה, השלמים, החטאת ועוד) אינן ״יחידות״ של 58-warp, ולכן לא הורמו מעל שורות האיצטבאות כשאר הדמויות (BENCH_FEET_487) -
+    // נמדד: כהן שהלך לאורך השורות היה אמה בתוכן, ובעל הקרבן חצי אמה. עכשיו: מי שעומד ברצפת העזרה מורם בגובה השורה שתחת רגליו (SH.benches.liftAt,
+    // באותה עלייה רכה של STEP_SOFT_503); מי שהדרך שלו כבר בגובה השורה - כמות שהוא
+    const benchUp = (x, y, z) => { const B = SH.benches; if (!B || !B.on || typeof B.liftAt !== "function" || y > F + 0.3 || y < F - 0.5) return 0; try { return B.liftAt(x, z, y) || 0; } catch (_) { return 0; } };
+    // ועוד: מי שרגליו מתחת לרצפה כפי שהיא מוצגת (נמדד בשלמים: הכהן והבעלים במקום הסמיכה, שזז עם מקום המזבח, אמה ורבע וחצי אמה בתוך
+    // הרצפה) - עולה אל הרצפה, אם היא עד אמה וחצי מעל רגליו (floorAt - מן הרצפה שהעין רואה, במטמון)
+    const groundUp = (x, y, z) => { let fl = NaN; try { fl = floorAt(x, z, y); } catch (_) { fl = NaN; } return isFinite(fl) && fl > y + 0.06 && fl - y < 1.6 ? fl : y; };
+    const placeY = (x, y, z) => Math.max(y + benchUp(x, y, z), groundUp(x, y, z));
     const applyFig = (f) => {
       const s = f.st;
       f.g.visible = !!s.vis;
       if (!s.vis) { if (f.tag) f.tag.visible = false; return; }
-      f.g.position.set(s.x, s.y, s.z);
+      f.g.position.set(s.x, placeY(s.x, s.y, s.z), s.z);
       f.g.rotation.y = s.yaw;
       const p = s.pose;
       let pitch = 0;   // PROSTRATE_FLAT_420
@@ -4034,7 +4043,7 @@
       const L = W.lamb, s = L.st;
       L.g.visible = !!s.vis;
       if (!s.vis) return;
-      L.g.position.set(s.x, s.y, s.z);
+      L.g.position.set(s.x, placeY(s.x, s.y, s.z), s.z);   // TAMID_BENCH_LIFT_603
       L.g.rotation.y = s.yaw;
       // bound: on its side, the legs west, held together (model choice for "ופניו למערב"); LAMB_SHECHITA_488: the kit's set - the wool
       // plucked, the cut, the head parted, the blood (s.pluck, s.cut, s.sep, s.bleed)
