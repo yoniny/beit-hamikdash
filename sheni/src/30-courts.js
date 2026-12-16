@@ -4688,6 +4688,9 @@
         { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -65.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // אבוקה אצל הלויים
         ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -65.5, size: 0.9, layer: "nitzotzGuards" });
         ctx2.layers = ctx2.layers || {}; ctx2.layers.nitzotzGuards = NG;
+        // (16.12.2026, סריקת הדמויות: בשיטת ״שתים עשרה המעלות סביב כל העזרה״ רצפת המעבר שבשער נחתכת, ועשרים מעלות עולות בו מ־z ‎-70 עד
+        // z ‎-60; שני הלויים, ב־z ‎-65.4 ובגובה 16, עמדו חמש אמות מעל המעלות.) בשיטה הזאת הם והאבוקה עומדים בראש המעלות, על רצפת העזרה
+        (ctx2.animated || (ctx2.animated = [])).push(() => { if (!NG.visible) return; const st = ctx2.shared.ringGates && ctx2.shared.ringGates.steps, z = st && st.parent && st.visible ? 6.4 : 0; if (NG.position.z !== z) NG.position.z = z; });
         const TO = () => ctx2.shared.tefOff;
         // NITZ_FORCE_503 (הבדיקה: בבחירת המקום ״לפי השעה במחשב״ חזר מיד, והמבט נשאר ביום, בלי השומרים): המבט מראה אותם לזמן קצוב בכל שעה
         let NGF = 0; ctx2.shared.nitzGuardsFor = (ms) => { NGF = performance.now() + (ms || 40000); };
