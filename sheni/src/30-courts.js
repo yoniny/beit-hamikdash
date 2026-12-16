@@ -82,6 +82,7 @@
       const tip = new MeshStandardMaterial({ map: end, emissive: 0xffffff, emissiveMap: end, emissiveIntensity: 0.7, roughness: 0.9 });
       return [side, tip, tip];
     })();
+    ctx2.shared.charLogMat = LOG_M;   // (גם לעצי המערכה שעל המזבח, 40-altar.js)
     const charLog = (m) => { if (!m) return m; m.material = LOG_M; const g0 = m.geometry, pa = g0.attributes.position, na = g0.attributes.normal, uv = g0.attributes.uv, R = (g0.parameters && g0.parameters.radiusTop) || 0.2;
       for (let i = 0; i < pa.count; i++) if (Math.abs(na.getY(i)) > 0.5) uv.setXY(i, pa.getX(i) / (2 * R) + 0.5, pa.getZ(i) / (2 * R) + 0.5);   // הקצה - התמונה כולה פעם אחת
       uv.needsUpdate = true; return m; };
