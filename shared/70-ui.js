@@ -5687,7 +5687,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // its own with two lights and the model's sky light, from the front and a little to his left and above, twice - on black and on
           // white, so that its edges' transparency is known (the canvas itself is opaque) - and cut to the figure. Then it goes back as it was.
           // Each house draws its own. If anything fails, the drawn figure (BAR_ICON.walker) stays.
-          const barWalkerShot = () => {
+          // FLY_HITCH_603 (דיווח משתמש על 6.0.2: ״לוחץ על לשונית 'המזבח'... מתקרב שלב אחרי שלב, והכל תקוע באמצע ההתקרבות״): תמונת ההולך
+          // צוירה שנייה וחצי אחרי הטעינה בתוך תמונה אחת - ארבע תוכניות צבע חדשות (שני אורות כיוון, בלי אורות נקודה) ושתי קריאות של
+          // פיקסלים - בדיוק כשלוחצים על מקום ראשון. עכשיו: prep=true מכין את התוכניות ברקע (compileAsync), והציור עצמו מחכה שיהיו מוכנות,
+          // שאין תעופה, ושהעין עומדת
+          const barWalkerShot = (prep) => {
             if (typeof ent_walkerFig !== "function" || typeof ent_wm === "undefined") return null;
             const fig = ent_walkerFig();
             if (!fig || !fig.isObject3D) return null;
@@ -5720,7 +5724,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               cam.lookAt(0, 1.75, 0);
               cam.updateMatrixWorld();
               for (const L of lods) if (L.close && typeof L.close.update === "function") { try { L.close.update(cam, 1); } catch (_) {} }   // the full face
-              cv = barGrab(scn, cam, 120, 160, [0x000000, 0xffffff]);
+              if (prep) { const R = ctx.renderer; prep = R && typeof R.compileAsync === "function" ? R.compileAsync(scn, cam) : Promise.resolve(); }   // FLY_HITCH_603
+              else cv = barGrab(scn, cam, 120, 160, [0x000000, 0xffffff]);
             } finally {
               if (keep.parent) keep.parent.add(fig); else scn.remove(fig);
               fig.position.copy(keep.pos);
@@ -5729,6 +5734,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               if (cone) cone.visible = coneVis;
               lods.forEach((L, i) => { L.near.visible = lodKeep[i][0]; if (L.mid) L.mid.visible = lodKeep[i][1]; if (L.far) L.far.visible = lodKeep[i][2]; });
             }
+            if (prep) return prep;   // FLY_HITCH_603: the promise of the compiled programs
             if (!cv || cv.length < 2) return null;
             // the alpha from the two grounds: a = 1 - (white - black); the colour = black / a. Then cut to the figure, 2 px round it
             const W = 120, Hh = 160, k = cv[0].getContext("2d").getImageData(0, 0, W, Hh), w2 = cv[1].getContext("2d").getImageData(0, 0, W, Hh), d = k.data, e = w2.data;
@@ -5756,12 +5762,21 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           };
           ctx.shared.barShots = { cut: (over) => barCutShots(over), walker: () => barWalkerShot() };   // (for the checks: the pictures again, a picture's place tried)
           {
-            let readyT = 0, walkerShot = false;
+            let readyT = 0, walkerShot = false, wPrep = 0, quietT = 0;   // FLY_HITCH_603: wPrep 0 - not yet, 1 - compiling, 2 - ready
+            const camQuiet = () => { const C = ctx.camera; if (!C) return true; const p = C.position, k = p.x * 1.7 + p.y * 3.1 + p.z * 5.3 + C.quaternion.x * 97 + C.quaternion.y * 89; const q = camQuiet.k === k; camQuiet.k = k; return q; };
             ctx.animated.push(() => {
               if (!walkerShot && document.documentElement.classList.contains("tm-ready")) {
                 const now = performance.now();
                 if (!readyT) readyT = now;
-                else if (now - readyT > 1500 && !(ctx.shared.walkMode && ctx.shared.walkMode.on) && !(ctx.shared.vr && ctx.shared.vr.on)) {
+                const busy = (ctx.camFlying && ctx.camFlying()) || (ctx.shared.walkMode && ctx.shared.walkMode.on) || (ctx.shared.vr && ctx.shared.vr.on);
+                if (!camQuiet() || busy) quietT = now;
+                if (!wPrep && now - readyT > 1500 && !busy) {
+                  wPrep = 1;
+                  let pr = null;
+                  try { pr = barWalkerShot(true); } catch (e) { console.warn("[bar] the walker's picture (prepare):", e && e.message); }
+                  Promise.resolve(pr).then(() => { wPrep = 2; }, () => { wPrep = 2; });
+                }
+                else if (wPrep === 2 && now - quietT > 1200 && !busy) {
                   walkerShot = true;
                   let url = null;
                   try { url = barWalkerShot(); } catch (e) { console.warn("[bar] the walker's picture:", e && e.message); }

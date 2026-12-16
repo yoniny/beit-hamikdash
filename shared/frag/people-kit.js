@@ -798,6 +798,7 @@
       }
       return (cache[key] = R0);
     };
+    let closeWarm = false;   // FLY_HITCH_603
     const LOD = [], m4 = new Matrix4(), qt = new Quaternion(), sc = new Vector3(), ps = new Vector3(), up = new Vector3(0, 1, 0), c3 = new Color(), wp = new Vector3();
     const crowd = (parent, pts, o) => {
       const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, !!o.armsDown && o.pose === "stand" && o.kind !== "scribe", !!o.shaved), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
@@ -889,6 +890,12 @@
         for (const im of clAll) { im.count = 0; im.visible = false; im.frustumCulled = false; near.add(im); im.updateMatrixWorld(true); }
         if (o.shaved) { for (const im of CL.hair) im.visible = false; clAll = [CL.head, CL.eyes]; }   // SHAVED_603: גם בפנים הקרובות - בלי שיער, זקן וגבות   // (made during a frame: placed at once)
       };
+      // FLY_HITCH_603: הקהל הראשון של הערכה בונה את הפנים הקרובות מיד (מוסתרות, בלי אף דמות) - ובהן צבע לכל מופע, כמו בשימוש - כדי
+      // שההידור שבטעינה יכין את התוכניות שלהן. עד כאן הן נבנו רק כשהעין התקרבה, וההידור עצר את התעופה באמצע (״לשונית המזבח״)
+      if (!closeWarm && !o.noClose) {
+        closeWarm = true;
+        try { makeCL(); const wc = new Color(1, 1, 1); CL.head.setColorAt(0, wc); for (const im of CL.hair) im.setColorAt(0, wc); } catch (e) { console.warn("[people] close faces warm:", e && e.message); }
+      }
       const sel = new Map(), wInv = new Matrix4(), cL = new Vector3(), hp = new Vector3();
       const lastCamera = new Vector3(), lastParent = new Matrix4();
       let selKey = "", poseVersion = 0, lastPose = -1, lastFactor = 0;

@@ -4177,6 +4177,22 @@
         // Every material keeps each program it was given (three.js: materialProperties.programs), so the day's are not lost; ready =
         // every program of every material compiled (the main frames go on with the day's meanwhile)
         const mats = renderer.compile(scene, camera, twin), t0 = performance.now();
+        // FLY_HITCH_603: the shadow pass's depth programs too - their key counts the lights, and with the three fires' lights it changes
+        // (at 6.0.2: seven depth programs compiled in one frame when the eye came near the altar at night)
+        try {
+          const ds = ent_depthScene(), rt = new WebGLRenderTarget(4, 4);
+          for (const L of F.lights) ds.tiny.add(L.clone());
+          renderer.setRenderTarget(rt);
+          for (const m of renderer.compile(ds.tiny, camera)) mats.add(m);
+          if (!renderer.localClippingEnabled) {   // and the clipped variants, as at the loading (the local clipping is switched on on the way)
+            renderer.localClippingEnabled = true;
+            for (const m of renderer.compile(ds.tiny, camera)) mats.add(m);
+            renderer.setRenderTarget(null);
+            for (const m of renderer.compile(scene, camera, twin)) mats.add(m);
+            renderer.localClippingEnabled = false;
+          }
+          renderer.setRenderTarget(null);
+        } catch (e) { try { renderer.setRenderTarget(null); } catch (_) {} console.warn("[daytime] fire lights' depth:", e && e.message); }
         const poll = () => {
           let all = true;
           if (performance.now() - t0 < 30000) {
@@ -4447,9 +4463,12 @@
     const tiny = new Scene();
     const SS = { 0: 1, 1: 0, 2: 2 };   // WebGLShadowMap: FrontSide -> BackSide, BackSide -> FrontSide, DoubleSide -> DoubleSide
     const seen = new Set(), g = new BoxGeometry(1, 1, 1), lights = [];
-    scene.traverseVisible((o) => {
+    // FLY_HITCH_603: every caster, the hidden ones too (a layer that is switched on later, a demonstration) - at 6.0.2 only the visible
+    // ones were here, and the others' depth variants were compiled in the middle of a flight; the lights - the visible ones only
+    const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    scene.traverse((o) => {
       if (o.isLight) {
-        lights.push(o);
+        if (shown(o)) lights.push(o);
         return;
       }
       if (!o.isMesh || !o.castShadow) return;
@@ -4457,12 +4476,18 @@
       if (!m || m.visible === false) return;
       const side = m.shadowSide != null ? m.shadowSide : SS[m.side];
       const withMap = !!(m.map && m.alphaTest > 0), withAlpha = !!(m.alphaMap && m.alphaTest > 0);
-      const key = side + "|" + (o.isInstancedMesh ? 1 : 0) + "|" + (withMap ? 1 : 0) + "|" + (withAlpha ? 1 : 0) + "|" + (m.wireframe ? 1 : 0);
+      const clipN = m.clipShadows && m.clippingPlanes && m.clippingPlanes.length ? m.clippingPlanes.length + (m.clipIntersection ? "i" : "") : 0;   // FLY_HITCH_603: the shadow pass copies the caster's clipping (WebGLShadowMap) - another variant
+      const iCol = !!(o.isInstancedMesh && o.instanceColor);   // FLY_HITCH_603: an instanced caster with its own colours - its own depth program
+      const key = side + "|" + (o.isInstancedMesh ? (iCol ? 2 : 1) : 0) + "|" + (withMap ? 1 : 0) + "|" + (withAlpha ? 1 : 0) + "|" + (m.wireframe ? 1 : 0) + "|" + clipN;
       if (seen.has(key)) return;
       seen.add(key);
-      const dm = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+      // FLY_HITCH_603: three.js r187 draws the shadow pass with a plain MeshDepthMaterial (BasicDepthPacking, into a depth texture) - the
+      // RGBA packing of the older three.js made other programs, so none of these was used, and the real ones compiled in the first frames
+      // and again at night in the middle of a flight
+      const dm = new MeshDepthMaterial();
       dm.side = side;
       dm.wireframe = !!m.wireframe;
+      if (clipN) { dm.clippingPlanes = m.clippingPlanes; dm.clipIntersection = m.clipIntersection; dm.clipShadows = true; }
       if (withMap) {
         dm.map = m.map;
         dm.alphaTest = m.alphaTest;
@@ -4471,7 +4496,9 @@
         dm.alphaMap = m.alphaMap;
         dm.alphaTest = m.alphaTest;
       }
-      tiny.add(o.isInstancedMesh ? new InstancedMesh(g, dm, 1) : new Mesh(g, dm));
+      const sm = o.isInstancedMesh ? new InstancedMesh(g, dm, 1) : new Mesh(g, dm);
+      if (iCol) sm.setColorAt(0, new Color(1, 1, 1));
+      tiny.add(sm);
     });
     for (const l of lights) {
       try { tiny.add(l.clone()); } catch (_) {}
@@ -4544,11 +4571,25 @@
         const p3 = renderer.compileAsync(ent_hq.warmScene(ctx.shared.hq.giReady), camera);   // only exposed effects; GI warms on first use
         renderer.setRenderTarget(null);
         await Promise.race([Promise.all([p1, p2, p3]), new Promise((r) => setTimeout(r, 25e3))]);
+        // FLY_HITCH_603 (דיווח משתמש על 6.0.2, 16.12.2026: ״אני לוחץ על לשונית 'המזבח'... זה מתקרב שלב אחרי שלב, והכל תקוע באמצע
+        // ההתקרבות״): החיתוך המקומי (localClippingEnabled) נדלק רק בדרך - בלשכות, בפתח הלול, בעמודי הפרה - וכל חומר שיש לו מישורי
+        // חיתוך קיבל אז תוכנית חדשה באמצע התעופה (במדידה: 13 תוכניות, עד כמה שניות בתמונה אחת במחשב חלש). כאן הן מוכנות מראש,
+        // מאחורי המסך: אותו הידור, פעם נוספת כשהחיתוך המקומי דלוק. חומר בלי מישורי חיתוך - אותה תוכנית, ואינה מהודרת שוב
+        if (!renderer.localClippingEnabled) {
+          renderer.localClippingEnabled = true;
+          const q1 = renderer.compileAsync(scene, camera);
+          renderer.setRenderTarget(rt);
+          const q2 = renderer.compileAsync(ds.tiny, camera);
+          renderer.setRenderTarget(null);
+          renderer.localClippingEnabled = false;
+          await Promise.race([Promise.all([q1, q2]), new Promise((r) => setTimeout(r, 15e3))]);
+        }
       } else {
         renderer.compile(scene, camera);
         renderer.setRenderTarget(rt);
         renderer.compile(ds.tiny, camera);
         renderer.compile(ent_hq.warmScene(ctx.shared.hq.giReady), camera);   // only exposed effects
+        if (!renderer.localClippingEnabled) { renderer.localClippingEnabled = true; renderer.compile(ds.tiny, camera); renderer.setRenderTarget(null); renderer.compile(scene, camera); renderer.localClippingEnabled = false; }   // FLY_HITCH_603
         renderer.setRenderTarget(null);
       }
     } catch (e) {
