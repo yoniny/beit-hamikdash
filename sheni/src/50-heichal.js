@@ -3689,7 +3689,7 @@
       const zz = sz * 19;
       H2.box(g, 0.3, 0.4, 3.8, M2.stoneLight, 1.8, F + 6, zz);
       for (const e of [-1, 1]) H2.box(g, 0.3, 6, 0.4, M2.stoneLight, 1.8, F, zz + e * 1.7);
-      if (sz > 0) H2.box(g, 0.2, 6, 3, M2.cedar, 1.3, F, zz).userData.walkDoor = true;   // the southern - shut (WALK_DOOR_480)
+      if (sz > 0) H2.box(g, 0.2, 6, 3, M2.cedar, 1.3, F, zz);   // the southern - shut. PISH_WALK_603 (יוני, 16.12.2026: ״פשפשים גם לר״י וגם לחכמים״): ההולך אינו עובר בו - ״שבדרום, לא נכנס בו אדם מעולם״ (מידות ד, ב); עד עכשיו היה walkDoor
       else {
         const hinge = new Group();
         hinge.userData.walkDoor = true;   // WALK_DOOR_480 (the plates of the locks ride on it too)
