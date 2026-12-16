@@ -45,4 +45,14 @@
       if (Math.abs(n[axis]) > 0.5) { const o = [0, 1, 2].filter((k) => k !== axis); uv.setXY(i, p[o[0]] / (2 * R) + 0.5, p[o[1]] / (2 * R) + 0.5); } }
     uv.needsUpdate = true; return m;
   }
+  // BARK_TEX_603: קליפה אפורה־ניטרלית (לצביעה בגוון של כל מין עץ: מערכת הפרה - ארז, אורן, ברוש ותאנה), אחת לכל הבית
+  let TM_BARK = null;
+  function tm_barkTex() {
+    if (TM_BARK) return TM_BARK;
+    const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); let q = 5521; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+    x.fillStyle = "#b4b0aa"; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 80; i++) { x.strokeStyle = r() < 0.5 ? "rgba(60,56,52,0.55)" : "rgba(235,232,226,0.45)"; x.lineWidth = 1 + r() * 2.5; const X = r() * 128; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + (r() - 0.5) * 12, 40, X + (r() - 0.5) * 12, 90, X + (r() - 0.5) * 8, 128); x.stroke(); }
+    TM_BARK = new CanvasTexture(c); TM_BARK.wrapS = TM_BARK.wrapT = RepeatWrapping; TM_BARK.colorSpace = SRGBColorSpace;
+    return TM_BARK;
+  }
   // ===== CHAR_LOG_603 END

@@ -153,7 +153,7 @@
       // and narrow above (the Bartenura), the gaps between the logs its windows; the west face's two lowest logs parted - its face, where the
       // fire is lit (the Bartenura: "והוא המקום שמאחיזין בו את האור"); on top a floor of logs laid close, for the heifer and the priest
       // (Yachin). The woods: cedar, oren, cypress and smooth fig (3:8). MODEL CHOICE: its height, breadth and number of courses
-      D.woods = [0x8e4c30, 0x6c5236, 0xa48664, 0x9c968a].map((c) => std(c, { roughness: 0.88, emissive: 0x000000 }));
+      D.woods = [0x8e4c30, 0x6c5236, 0xa48664, 0x9c968a].map((c) => std(c, { roughness: 0.88, emissive: 0x000000, map: tm_barkTex(), bumpMap: tm_barkTex(), bumpScale: 1.2 }));   // BARK_TEX_603: עצים של ממש, בקליפה (עד עכשיו צבע אחד חלק)
       D.pyre = new Group(); D.olv.add(D.pyre);
       D.logs = [];
       const NL = 8, LS = 0.56, LR = 0.27;
