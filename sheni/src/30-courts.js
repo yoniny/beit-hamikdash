@@ -526,6 +526,7 @@
         const ci = this.mode === "chazonIsh", tn = this.mode === "tanna";
         duchanCI.visible = ci; duchanDef.visible = !ci && !tn; duchanTanna.visible = tn; ciPlug.visible = !ci;
         liftIsrael(tn ? 2.5 : 0);
+        if (ctx2.shared.gazitFlight) ctx2.shared.gazitFlight.visible = !tn;   // GAZIT_LIFT_603
         if ((ci || tn) && ctx2.layers.zoneDuchan) ctx2.layers.zoneDuchan.visible = false;
         if (ctx2.requestRender) ctx2.requestRender();
         return this.mode;
@@ -3953,6 +3954,7 @@
       // the Meiri's), so that it opens on a floor of its own height. (The payis demonstration reads the floor - ctx2.shared.gazitFloor.)
       const stone = M2.stoneLight, FY = 13.5;
       ctx2.shared.gazitFloor = FY;
+      const gzN0 = g.children.length, gzStay = new Set();   // GAZIT_LIFT_603: מה שנבנה כאן, ומה מתוכו אינו עולה עם עזרת ישראל (למטה, בסוף הבניין)
       const wb = (x0, x1, y0, y1, z0, z1, mat = stone) => H2.box(g, x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, y0, (z0 + z1) / 2);
       // 1.9.3: the hall reaches north to the soreg's line (z -80) - the unconsecrated half 10.5 deep, for the one row of 71
       // ===== 1.9.5 (THREE_CHAMBERS_195; the user, 11.11.2026: "אפשרות א" - the three chambers joined under one level roof; "את לשכת
@@ -3994,7 +3996,8 @@
       // הקצה המערבי, ובו הפתח לחיל - GAZIT_NORTH_503: בקצהו הצפוני (z NZ..NZ+3, גובה עשר), מצפון לספסל הדיינים (z -77..-74 עד עכשיו)
       wb(HX0, HX0 + 2, 13.5, 29.5, NZ + 3, HZS - 2);
       wb(HX0, HX0 + 2, 23.5, 29.5, NZ, NZ + 3);
-      stairsR(g, { width: 3, totalRise: FY, steps: Math.round(FY / 0.5), dir: "E", x: HX0 - FY, y: 0, z: NZ + 1.5, tread: 0.5 }).userData.chelFlight = true;   // CHEL_211: down westwards along the wall, to the chel's floor - GAZIT_FLOOR_B2: 27 steps (32 until now) (five steps to the podium's ledge until 2.0.1); the Tosafot Yom Tov: "ובפתחה לחול מעלות"   // RING_MERGE_420: a chamber's steps merge with the chel's
+      const gzFlight = stairsR(g, { width: 3, totalRise: FY, steps: Math.round(FY / 0.5), dir: "E", x: HX0 - FY, y: 0, z: NZ + 1.5, tread: 0.5 });
+      gzFlight.userData.chelFlight = true; gzStay.add(gzFlight);   // CHEL_211: down westwards along the wall, to the chel's floor - GAZIT_FLOOR_B2: 27 steps (32 until now) (five steps to the podium's ledge until 2.0.1); the Tosafot Yom Tov: "ובפתחה לחול מעלות"   // RING_MERGE_420: a chamber's steps merge with the chel's
       // south wall with the door to the Azara (between two pillars of the colonnade, in the court of the priests)
       const KD0 = 87.0, KD1 = 89.5;   // GAZIT_MEIRI_195: in the hall's EAST half; GAZIT_FLOOR_B2: over the court of Israel, at the new floor's height (79.75..82.25 - over the priests' podium - until now)
       wb(HX0, KD0, 13.5, 29.5, HZS - 2, HZS);
@@ -4005,10 +4008,10 @@
       // לשלשתן"; the Yachin (819, line 681): "שאלו הג' לשכות לא היתה אחת גבוה מחבירתה". The hall's gable (until 1.9.4) is gone; this
       // slab and the two chambers' (below) are one level and one stone.
       const ceil = wb(HX0 - 0.8, HX1 + 0.8, 29.5, 30.4, NZ - 2.2, HZS + 0.7, M2.stoneSmooth);
-      ctx2.lishkotCut.push(ceil);
+      ctx2.lishkotCut.push(ceil); gzStay.add(ceil);
       // the hall reaches the soreg's line, 2.1 amot past the podium's edge (z -77.5): a foundation under that part, down to the
       // mount's floor (until 1.9.4 its north wall hung in the air there)
-      wb(HX0, HX1, 0, 13.5, NZ - 1.6, -70, M2.stone);   // GAZIT_NORTH_503: תחת החלק שבחיל, עד הכותל הצפוני   // CHEL_211: under the whole outer part (the podium ends at the wall's face)
+      gzStay.add(wb(HX0, HX1, 0, 13.5, NZ - 1.6, -70, M2.stone));   // GAZIT_NORTH_503: תחת החלק שבחיל, עד הכותל הצפוני   // CHEL_211: under the whole outer part (the podium ends at the wall's face)
       // the line between the holy (east) and the unconsecrated (west) - a bronze strip in the floor, on the hall's middle line (GAZIT_MEIRI_195)
       wb(83.38, 83.62, FY + 0.02, FY + 0.06, NZ, HZS - 2, M2.bronze);
       // --- 1.9.3 (the user, of the kuntres, point 12: "כן להגדיל"; 21:30: "תקטין את הדיינים"): THE SEVENTY-ONE IN ONE ROW - Sanhedrin 4:3
@@ -4095,6 +4098,15 @@
       lbl("פתח לחול", HX0 - 0.2, 25, NZ + 1.5, 1.5);
       lbl("מקום הפייס", 86.3, 19, CZ + 6.5, 1.2);   // PAYIS_PLACE_603: עם העיגול (55-payis.js)   // GAZIT_NORTH_503: עיגול הפייס נשאר (55-payis.js GZ)
       ctx2.shared.sanhedrin = { seats: fi };
+      // GAZIT_LIFT_603 (הבדיקה של 16.12.2026; ISRAEL_LIFT_N2: בשיטת תנא קמא ״לשכת הגזית עולה עם עזרת ישראל״): מאז שהלשכה הוארכה לצפון, ומאז הזזת
+      // כותלי העזרה, רוב חלקיה כבר לא נמצאו בתוך התיבה שלפיה נבחר מה עולה (liftBoxes) - עלו רק הכותל הדרומי ושני הסופרים, והרצפה מעולם לא עלתה
+      // (דקה מדי לכלל). עכשיו כל מה שנבנה כאן מסומן במפורש: הרצפה, הכתלים, הספסל, הדיינים, התלמידים והסופרים עולים יחד; הגג (״וגג שלשתן שוה״),
+      // היסוד והמעלות שבחיל נשארים, ובשיטה הזאת נוספים מילוי תחת החלק שבחיל ומעלות עד הפתח שעלה (duchanTanna)
+      for (let i = gzN0; i < g.children.length; i++) g.children[i].userData.israelLifted = !gzStay.has(g.children[i]);
+      H2.box(duchanTanna, HX1 - HX0, 2.5, -70 - (NZ - 1.6), M2.stone, (HX0 + HX1) / 2, 13.5, (NZ - 1.6 - 70) / 2);
+      const gzFlightT = stairsR(duchanTanna, { width: 3, totalRise: FY + 2.5, steps: 32, dir: "E", x: HX0 - FY, y: 0, z: NZ + 1.5, tread: FY / 32 });
+      gzFlightT.userData.chelFlight = true;
+      ctx2.shared.gazitFlight = gzFlight;   // (duchanReading.set: מוסתרות בשיטת תנא קמא, ובמקומן אלה שעד הפתח שעלה)
     }
     // ===== 1.9.5 (THREE_CHAMBERS_195): THE TWO CHAMBERS BEHIND THE HALL - west of it, x 61.8..67, INSIDE the court (z -65..-54), under
     // the hall's roof level. Middot 5:4 (89, line 39): "לשכת העץ... אבא שאול אומר, לשכת כהן גדול, והיא היתה אחורי שתיהן, וגג שלשתן
