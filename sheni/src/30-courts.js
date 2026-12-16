@@ -2070,6 +2070,48 @@
     // ---- the furnishers (1.5.0)
     const whiteMat = new MeshStandardMaterial({ color: 0xf6f6f2, roughness: 1 });
     const hideMat = new MeshStandardMaterial({ color: 0x9a6b3c, roughness: 0.95 });
+    // HIDES_REAL_603 (חלק ד, מראה מציאותי): העורות בלשכת הפרוה (״שם היו מולחין עורות קדשים״, מידות ה, ג) היו לוחות חומים וקופסאות לבנות.
+    // עכשיו עור של בהמה במתארו - צוואר, ארבע רגליים וזנב - דק ומעט גלי. צד השער: צמר לבן־צהבהב (הטלאים) או חום (הפרים), בסיבים;
+    // צד הבשר: ורדרד־שמנת, ועליו גרגרי מלח. המלח שבאמבט ושעל העור - גרגרים, לא לוח חלק. המתאר, הצבעים ומספר הגרגרים - בחירות מודל
+    const HR = (() => {
+      const cv = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t; };
+      let q = 603; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const wool = (base, dark) => cv(256, 256, (x, w, h) => {   // צמר: סלילים קטנים, בהיר וכהה
+        x.fillStyle = base; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 2600; i++) { const px = r() * w, py = r() * h, rr = 1.5 + r() * 3.5; x.strokeStyle = r() < 0.5 ? dark : "rgba(255,252,240,0.4)"; x.lineWidth = 0.8 + r() * 0.8; x.beginPath(); x.arc(px, py, rr, r() * 6.28, r() * 6.28 + 2 + r() * 2); x.stroke(); }
+      });
+      const flesh = cv(256, 256, (x, w, h) => {   // צד הבשר, וגרגרי מלח עליו
+        x.fillStyle = "#d9b9a0"; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 160; i++) { x.fillStyle = "rgba(" + (r() < 0.5 ? "196,140,120" : "236,214,196") + "," + (0.15 + r() * 0.25).toFixed(2) + ")"; x.beginPath(); x.ellipse(r() * w, r() * h, 6 + r() * 22, 3 + r() * 9, r() * 3, 0, 6.28); x.fill(); }
+        for (let i = 0; i < 1500; i++) { const a = 0.55 + r() * 0.45; x.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")"; const sz = 1 + r() * 2.2; x.fillRect(r() * w, r() * h, sz, sz); }
+      });
+      const salt = cv(256, 256, (x, w, h) => {   // מלח גס: גרגרים לבנים ואפרפרים
+        x.fillStyle = "#e9e7e0"; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 4200; i++) { const g = 200 + Math.floor(r() * 55); x.fillStyle = "rgb(" + g + "," + g + "," + (g - 4) + ")"; const sz = 1 + r() * 3; x.fillRect(r() * w, r() * h, sz, sz); }
+        for (let i = 0; i < 700; i++) { x.fillStyle = "rgba(150,146,138,0.35)"; x.fillRect(r() * w, r() * h, 1.5, 1.5); }
+      });
+      const M = {
+        woolW: new MeshStandardMaterial({ map: wool("#e6dcc4", "rgba(150,130,100,0.35)"), bumpMap: null, roughness: 1, side: DoubleSide }),
+        woolB: new MeshStandardMaterial({ map: wool("#7a5232", "rgba(40,24,12,0.45)"), roughness: 1, side: DoubleSide }),
+        flesh: new MeshStandardMaterial({ map: flesh, roughness: 0.8, side: DoubleSide }),
+        salt: new MeshStandardMaterial({ map: salt, bumpMap: salt, bumpScale: 1.5, roughness: 1 })
+      };
+      // המתאר: רוחב 1, אורך 1 (x לרוחב, y לאורך, הצוואר למעלה)
+      const P = [[0, 0.5], [0.07, 0.46], [0.09, 0.38], [0.2, 0.36], [0.42, 0.42], [0.47, 0.37], [0.3, 0.28], [0.27, 0.12], [0.28, -0.1], [0.3, -0.24],
+        [0.48, -0.36], [0.44, -0.42], [0.24, -0.36], [0.1, -0.44], [0.04, -0.5]];
+      const outline = () => { const pts = []; for (const [px, py] of P) pts.push([px, py]); for (let i = P.length - 1; i >= 0; i--) if (P[i][0] > 0.001) pts.push([-P[i][0], P[i][1]]); return pts; };
+      // עור: רוחב W, אורך L; דף גלי מעט (wv), שתי פאות: למעלה chosen (שער או בשר), ולמטה השנייה
+      const hide = (W, L, top, bottom, wv) => {
+        const sh = new Shape(), pts = outline();
+        pts.forEach(([px, py], i) => (i ? sh.lineTo(px * W, py * L) : sh.moveTo(px * W, py * L)));
+        const gA = new ShapeGeometry(sh, 1), pa = gA.attributes.position, uv = gA.attributes.uv;
+        for (let i = 0; i < pa.count; i++) { const px = pa.getX(i), py = pa.getY(i); pa.setZ(i, wv * (Math.sin(px * 3.1 + py * 1.7) * 0.6 + Math.sin(py * 4.3) * 0.4)); uv.setXY(i, px / 1.2, py / 1.2); }
+        gA.computeVertexNormals();
+        const G = new Group(), a = new Mesh(gA, top), b = new Mesh(gA, bottom); b.position.z = -0.025; a.castShadow = b.castShadow = true; G.add(a); G.add(b);
+        return G;
+      };
+      return { M, hide };
+    })();
     const clothMat = new MeshStandardMaterial({ color: 0x7d93b5, roughness: 0.9 });
     // 1.9.1: the linen and the sacks / loaves glow a little (emissive) - they lie at the bottom of rooms 13-20 high, in the walls' shade
     const linenMat = new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 });
@@ -2225,13 +2267,16 @@
     await tm_yield();   // LOAD_SLICE_R10
     const F_PARVAH = (cx, cz, y, roof) => {   // "שם היו מולחין עורות קדשים, ועל גגה היה בית הטבילה לכהן גדול ביום הכיפורים" (5:3)
       H2.box(g, 0.3, 0.3, 7.4, M2.cedar, cx - 1.25, y + 6, cz + 0.2);   // the rail, hides hanging from it (SOUTH_SMALL_430: along the room)
-      for (let i = 0; i < 4; i++) { const hd = H2.box(g, 0.12, 4.2, 1.7, hideMat, cx - 1.25, y + 1.8, cz - 2.55 + i * 1.85); hd.rotation.y = (i % 2) * 0.12 - 0.06; }
+      // HIDES_REAL_603: ארבעה עורות תלויים על המוט, הצוואר למעלה וצד השער החוצה; שלושה של טלאים ואחד של פר
+      for (let i = 0; i < 4; i++) { const ox = i === 2, hd = HR.hide(ox ? 1.9 : 1.6, ox ? 4.4 : 3.6, ox ? HR.M.woolB : HR.M.woolW, HR.M.flesh, 0.05);
+        hd.rotation.y = Math.PI / 2 + (i % 2) * 0.12 - 0.06; hd.position.set(cx - 1.25 + 0.17 + (ox ? 0.05 : 0), y + 6 - (ox ? 2.2 : 1.8) - 0.1, cz - 2.55 + i * 1.85); g.add(hd); }
       for (const dz of [-1.45, 1.85]) H2.box(g, 1.8, 0.9, 2.9, M2.stoneSmooth, cx + 0.95, y, cz + dz);   // salting tubs
-      H2.box(g, 1.5, 0.12, 2.5, whiteMat, cx + 0.95, y + 0.9, cz - 1.45);
+      H2.box(g, 1.5, 0.12, 2.5, HR.M.salt, cx + 0.95, y + 0.9, cz - 1.45);   // HIDES_REAL_603: המלח שבאמבט - גרגרים
       // FILL_211: on the south tub a hide spread out and salted, a priest at it, and a basket of salt by the door
       {
-        H2.box(g, 1.45, 0.06, 2.35, hideMat, cx + 0.95, y + 0.9, cz + 1.85);
-        H2.box(g, 0.9, 0.03, 1.3, whiteMat, cx + 0.85, y + 0.96, cz + 1.7);
+        // HIDES_REAL_603: העור פרוש על האמבט, צד הבשר למעלה ועליו גרגרי מלח; ערמה קטנה של מלח עליו, שממנה הכהן לוקח
+        { const sp = HR.hide(1.95, 2.85, HR.M.flesh, HR.M.woolW, 0.015); sp.rotation.x = -Math.PI / 2; sp.position.set(cx + 0.95, y + 0.94, cz + 1.85); g.add(sp);
+          const hp = new Mesh(new SphereGeometry(0.3, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), HR.M.salt); hp.scale.set(1, 0.35, 1.2); hp.position.set(cx + 0.85, y + 0.95, cz + 1.7); hp.castShadow = true; g.add(hp); }
         // CHAMBER_HANDS_441: he salts the hide ("שם היו מולחין עורות קדשים", Middot 5:3) - bowed over the tub, his left hand holds the hide
         // flat, his right takes salt from the heap on it and rubs it into the hide, to and fro
         worker(cx - 0.45, cz + 1.7, Math.PI / 2, y, "parvahPriest", 2, (w, sec) => {   // (his toes clear of the tub: 0.3 until the scan of 4.5.0)
