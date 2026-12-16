@@ -34,6 +34,7 @@
     };
     return tm_hakhel(ctx2, {
       house: "sheni", KK: SH.priestKit, hpKit: SH.hpKit, CX: 161, CZ: 0, Y0: 6, floorFrom: 20,
+      bimBack: 11.4,   // LESSER_FULL_603: העין שמול הבימה - ב־x 149.6 (147 עד עכשיו): לשכת הסנהדרין שעל פתח העזרה מגיעה עכשיו עד x 147.9, והעין הייתה בתוכה
       // the women's court between its walls (10-core.js: 97.5 .. 224.6, z -63.6 .. 63.6 inside), without its four corner chambers, the lesser
       // Sanhedrin by its entrance, the fifteen steps, the golden lamps' stands and the roof's columns (the roofing "in the name of Rav Chaim
       // Kanievsky")
@@ -43,7 +44,7 @@
         if ((x < 134.8 || x > 187.2) && Math.abs(z) > 26.3) return false;
         if (inLesser(x, z)) return false;   // LESSER_BIG_503: לשכת הסנהדרין הקטנה, בגודל מלא
         if (Math.hypot(x - 96, z) < 24.6) return false;
-        const L = SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[152, -20], [170, -20], [152, 20], [170, 20]];
+        const L = SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[155, -20], [173, -20], [155, 20], [173, 20]];
         for (const [mx, mz] of L) if (Math.hypot(x - mx, z - mz) < 3.2) return false;
         const C = SH.eznRoof && SH.eznRoof.on && Array.isArray(SH.eznRoof.cols) ? SH.eznRoof.cols : [];
         for (const [cx, cz] of C) if (Math.hypot(x - cx, z - cz) < 1.9) return false;

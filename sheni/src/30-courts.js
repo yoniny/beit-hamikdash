@@ -4170,9 +4170,17 @@
       // המערבי במקומו); של רש״י - מזרחה; של פשט המשנה - מערבה. גודל הלשכות - בחירת מודל (לא נמצא מקור)
       const LK = 1 / 0.7;
       const WT = 1;
-      let R, WH2, HX, ZB, ZF, CK;   // LESSER_BIG_503: נקבע לכל לשכה (dims(k)) - k: קנה המידה של הדמויות ושל החדר (1 - הגודל המלא)
-      const dims = (k) => { CK = k; R = 7.5 * k; WH2 = 7 + 1.5 * (k - 1) / (LK - 1); HX = R + 0.45 + 0.6; ZB = -(R + 0.45 + 0.6); ZF = 2.65 * k; };
-      dims(LK);   // החדר מבפנים: x -HX..HX, z ZB..ZF (מרכז חצי העיגול ב־0, צדו הפתוח לכיוון +z, ושם הפתח)
+      let R, WH2, HX, ZB, ZF, CK, RROWS, SROWS, SDX, SCZ;   // LESSER_BIG_503: נקבע לכל לשכה (dims(k)) - k: קנה המידה של הדמויות ושל החדר (1 - הגודל המלא)
+      // LESSER_FULL_603: o - מידות חדר שאינן לפי k: R (רדיוס חצי העיגול), ZF (מן המיתר עד הכותל שבו הפתח), rows (רדיוסי שלוש השורות העגולות),
+      // srows (מרחקי שלוש השורות הפשוטות מן המיתר), sdx (הרווח בין תלמיד לתלמיד בשורה פשוטה), scz (מרחק הסופרים מן המיתר)
+      const dims = (k, o) => { o = o || {}; CK = k; R = o.R || 7.5 * k; WH2 = 7 + 1.5 * (k - 1) / (LK - 1); HX = R + 0.45 + 0.6; ZB = -(R + 0.45 + 0.6); ZF = o.ZF || 2.65 * k;
+        RROWS = o.rows || [6.15, 4.95, 3.75].map((r) => r * k); SROWS = o.srows || [1.3, 2.5, 3.7].map((d) => d * k); SDX = o.sdx || 0.5 * k; SCZ = o.scz || 1.3 * k; };
+      // LESSER_FULL_603 (יוני, 16.12.2026: ״הדמויות בבתי הדין הקטנים יהיו בגודל של כולם״ - קנה מידה 1.4, אדם כשלוש אמות): הדיינים, הסופרים
+      // והתלמידים 1.4 (1 עד עכשיו; k = 2). החדר אינו גדל באותו יחס (חצי עיגול של שלושים אמה): הלשכה שעל פתח העזרה עומדת בין חמש עשרה המעלות
+      // ובין מנורת הזהב, הכותל שמאחוריה ודרך שני הכהנים שבשמחת בית השואבה (z ‎-3.4..3.4), ומנורת הזהב - בין הלשכה ובין המחוללים. המידה
+      // הגדולה ביותר שאינה נוגעת באף אחד מהם: חצי עיגול ברדיוס 12.3 (10.7 עד עכשיו), 3.9 מן המיתר עד כותל הפתח. שלוש הלשכות - באותה מידה.
+      // הדיינים - אמה ושני שלישים זה מזה; שלוש שורות התלמידים - ברדיוס 10.5, 8.85 ו־7.2. גודל הלשכות - בחירת מודל (לא נמצא מקור)
+      dims(2, { R: 12.3, ZF: 3.9, rows: [10.5, 8.85, 7.2], srows: [2.2, 4.2, 6.2], sdx: 0.87, scz: 2.4 });   // החדר מבפנים: x -HX..HX, z ZB..ZF (מרכז חצי העיגול ב־0, צדו הפתוח לכיוון +z, ושם הפתח)
       const arcPts = (r, n, a0, a1) => Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / n; return [r * Math.cos(a), -r * Math.sin(a)]; });
       const rounds = [], straights = [];
       const lesserChamber = (cx, y, cz, name) => {
@@ -4192,13 +4200,13 @@
         lg2.add(bench);
         PPL.crowd(lg2, PPL.facing(arcPts(R, 23, 0, Math.PI), [0, 0], false), { y: BH, s: 0.7 * CK, pose: "bench", seat: BH, kind: "judge", tone: PPL.age(23), big: 11, shadow: true, fwd: 0.28 });
         // the two scribes, standing before them, one at the right and one at the left (Sanhedrin 4:3)
-        PPL.crowd(lg2, [[-2.2 * CK, 1.3 * CK, Math.PI], [2.2 * CK, 1.3 * CK, Math.PI]], { y: 0, s: 0.7 * CK, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
+        PPL.crowd(lg2, [[-2.2 * CK, SCZ, Math.PI], [2.2 * CK, SCZ, Math.PI]], { y: 0, s: 0.7 * CK, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
         // the three rows of students (4:4): round, on the ground (Rashi 37a) / straight (the Yad Ramah)
         const stR = new Group(), stS = new Group();
         stS.visible = false;
         lg2.add(stR); lg2.add(stS);
-        PPL.crowd(stR, [6.15, 4.95, 3.75].map((r) => r * CK).flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: 0, s: CK > 1 ? 1 : 0.6, pose: "ground", kind: "student", shadow: true });
-        PPL.crowd(stS, [1.3, 2.5, 3.7].map((d) => d * CK).flatMap((dz) => Array.from({ length: 23 }, (_, i) => [(-5.5 + i * 0.5) * CK, -dz, Math.PI])), { y: 0, s: CK > 1 ? 1 : 0.6, pose: "ground", kind: "student", shadow: true });
+        PPL.crowd(stR, RROWS.flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: 0, s: 0.7 * CK, pose: "ground", kind: "student", shadow: true });   // LESSER_FULL_603: התלמידים בגודל הדיינים
+        PPL.crowd(stS, SROWS.flatMap((dz) => Array.from({ length: 23 }, (_, i) => [(i - 11) * SDX, -dz, Math.PI])), { y: 0, s: 0.7 * CK, pose: "ground", kind: "student", shadow: true });
         rounds.push(stR); straights.push(stS);
         // the chamber: three whole walls, the front one with its door (3 wide, 5 high), and the roof
         const xo = HX + WT, w = 2 * xo, zc = (ZB + ZF) / 2, d = ZF - ZB;

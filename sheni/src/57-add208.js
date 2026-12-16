@@ -649,7 +649,10 @@
       const Y0 = LV.EZN, RB = 5.6;
       // LESSER_BIG_503 (יוני, 13.12.2026, לשאלה על הסנהדרין שעל פתח העזרה: ״ב״): ״באמצע״ - אחת עשרה אמה פנימה, אל מרכז עזרת נשים (x 141 / 181 עד עכשיו), כדי שהלשכה
       // של הסנהדרין שעל פתח העזרה תגדל בין המעלות (חצי הדיסק התחתון - רדיוס 22) ובין המנורה (סולמותיה והכהנים - 6.5 סביבה). המקום - בחירת מודל (כמו קודם)
-      const SPOT = { mid: [[152, -20], [170, -20], [152, 20], [170, 20]], corner: [[106.5, -54.5], [205, -48], [124.5, 49.5], [201.5, 53.5]] };
+      // LESSER_FULL_603 (הכרעת יוני, 16.12.2026: ״מנורה מזרחה״): ״באמצע״ - שלוש אמות מזרחה (x 152 / 170 עד עכשיו), כי הלשכה שעל פתח העזרה גדלה
+      // עד x 147.9 בשביל דמויות בגודל מלא. יותר מזה אי אפשר בלי לשנות את ההדגמה: המחוללים (מעגל ברדיוס 8.2 סביב x 161, ובקריאת הגבר
+      // חמש אמות ושש עשיריות צפונה) היו נכנסים בסולם הדרומי של המנורה הצפונית־מערבית ובפרח הכהונה שלידו
+      const SPOT = { mid: [[155, -20], [173, -20], [155, 20], [173, 20]], corner: [[106.5, -54.5], [205, -48], [124.5, 49.5], [201.5, 53.5]] };
       const SROT = { mid: [0, 0, 0, 0], corner: [0, Math.PI / 4, 0, 0] };
       const FORM = {
         rashi: { HH: 50, CUPR: 1.7, TOPY: Y0 + 50 - 1.0, cupS: 1 },
@@ -824,7 +827,7 @@
       const reset = () => { caps(-1); D.t0 = -1; if (S) resetSet(S); };
       // SIMCHA_STOP_211 (the function review, F1-06 / F1-07; U-50): stop / pause / resume / restart, an entry in demoStops, and the two
       // flights fired by the demonstration's own clock. SIMCHA_LAMPS_B2: the first flight goes to the first lamp of the set shown
-      const FLY = [[8.5, () => { const C = cur(), [x0, z0] = SPOT[C.at][0], T = FORM[C.form].TOPY; return [[x0 + 11, T + 3, z0 + 13], [x0, T - 4, z0]]; }], [15.8, () => [[215, 60, 80], [161, 30, 0]]]];
+      const FLY = [[8.5, () => { const C = cur(), [x0, z0] = SPOT[C.at][0], T = FORM[C.form].TOPY; return [[x0 + 11, T + 3, z0 + 13], [x0, T - 4, z0]]; }], [15.8, () => [[218, 60, 80], [164, 30, 0]]]];   // LESSER_FULL_603: ארבע המנורות - שלוש אמות מזרחה
       SH.simchaDemo = {
         start() { if (!MG.visible) MG.visible = true; cur(); reset(); D.held = -1; D.fl = 0; D.t0 = performance.now() / 1000; },
         running() { return D.t0 >= 0; },
@@ -1147,8 +1150,11 @@
         const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
         const men = [], boys = [];
         for (let x = 110; x < 206; x += 7 + rr() * 3) for (const sd of [-1, 1]) {
-          const z = sd * (6.2 + rr() * 6), list = rr() < 0.3 ? boys : men;
-          list.push([x + (rr() - 0.5) * 2, z, sd > 0 ? Math.PI : 0]);
+          const z = sd * (6.2 + rr() * 6), list = rr() < 0.3 ? boys : men, px = x + (rr() - 0.5) * 2;
+          // LESSER_FULL_603: מי שמקומו בתוך לשכת הסנהדרין שעל פתח העזרה (x 119.2..147.9, z ‎-23.2..-3.85, ואמה סביבה) עומד מדרום, מאחורי
+          // השורה הדרומית. גם לפני שהלשכה גדלה עמדו שם צופים בתוכה (מאז 5.0.3)
+          if (px > 118.2 && px < 148.9 && z > -24.2 && z < -2.85) list.push([px, 6.5 - z, Math.PI]);
+          else list.push([px, z, sd > 0 ? Math.PI : 0]);
         }
         const yEn = groundY(150, 8, 10);
         PP.crowd(watch, men, { y: isFinite(yEn) ? yEn : LV.EZN, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[1], tone: (i) => i % 4, name: "shiloachWatcher" });
@@ -2310,7 +2316,7 @@
       };
       // the golden lamps (above) - SIMCHA_LAMPS_B2: where they stand now (in the court, or in the corner chambers with the roofing "in the
       // name of Rav Chaim Kanievsky"); the crowd is laid out round them, and laid out again when they move (B.crowdKey)
-      const lampSpots = () => (SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[152, -20], [170, -20], [152, 20], [170, 20]]);
+      const lampSpots = () => (SH.simchaLamps && typeof SH.simchaLamps.spots === "function" ? SH.simchaLamps.spots() : [[155, -20], [173, -20], [155, 20], [173, 20]]);
       const lampKey = () => JSON.stringify(lampSpots()) + "|" + (SH.eznRoof && SH.eznRoof.on ? "r" : "");
       const DR = 8.2, NDANCE = 14;
       // ---- MUSICIANS_305 (the user, 21:08: "צריך גם לעשות את הלוויים מנגנים... אם הם מנגנים, לא יכולים לעמוד כמו פסלים"; 21:10:
@@ -2487,13 +2493,13 @@
         const free = (x, z) => {
           if (x < 97.5 || x > 224.6 || z < -63.6 || z > 63.6) return false;   // the walls
           if ((x < 134.8 || x > 187.2) && Math.abs(z) > 26.3) return false;   // the four chambers in the corners (the default)
-          if (x > 115.8 && x < 137.6 && z > -28.6 && z < -13.2) return false;   // the lesser Sanhedrin "על פתח העזרה" (30-courts.js)
+          if (x > 115.8 && x < 151 && z > -28.6 && z < -2.85) return false;   // the lesser Sanhedrin "על פתח העזרה" (30-courts.js) - LESSER_FULL_603: הלשכה המוגדלת (עד x 137.6 ו־z ‎-13.2 עד עכשיו - מידתה הישנה)
           if (Math.hypot(x - 96, z) < 24.6) return false;                      // the steps and the Levites on them
           for (const [mx, mz] of SPOTS) if (Math.hypot(x - mx, z - mz) < 8.4) return false;   // the lamps, their ladders, the young priests
           for (const [cx, cz] of COLS) if (Math.hypot(x - cx, z - cz) < 1.9) return false;   // the roof's columns (the roofing "in the name of Rav Chaim Kanievsky")
           if (Math.hypot(x - CXc, z) < 14.6) return false;                     // the dancers
           if (Math.abs(z) < 3.4 && x > 112) return false;                      // the way of the two priests to the east gate
-          for (const [fx, fz] of [[121.6, -6], [121.6, 6]]) if (Math.hypot(x - fx, z - fz) < 2.6) return false;   // the two flutes (MUSICIANS_305: 2.6, 1.6 until 2.0.13 - one stood before each)
+          for (const [fx, fz] of [[121.6, 5.2], [120.9, 9.6]]) if (Math.hypot(x - fx, z - fz) < 2.6) return false;   // the two flutes (MUSICIANS_305: 2.6, 1.6 until 2.0.13 - one stood before each)
           return true;
         };
         let q = 19112026;
@@ -2649,7 +2655,9 @@
         // the flute: two players at the steps' foot, on the court's floor ("החליל מכה", the Rambam, Lulav 8:13)
         {
           const g = new Group(); DG.add(g);
-          const pts = [[121.6, -6, Math.PI / 2 - 0.25], [121.6, 6, Math.PI / 2 + 0.25]];   // their faces to the court
+          // LESSER_FULL_603: שניהם מדרום לדרך שני הכהנים. הצפוני עמד ב־z ‎-6, בתוך כותל הפתח של לשכת הסנהדרין שעל פתח העזרה (z ‎-6.65..-5.65
+          // מאז שגדלה ב־5.0.3), ועכשיו, כשהלשכה מגיעה עד z ‎-3.85, היה עומד בתוכה. המקום - בחירת מודל (כמו קודם)
+          const pts = [[121.6, 5.2, Math.PI / 2 + 0.2], [120.9, 9.6, Math.PI / 2 + 0.4]];   // their faces to the court
           const near = PP.crowd(g, pts, { y: Y0, s: 1.4, pose: "stand", kind: "levi", robe: 0x8f8468, tone: (i) => 1 + i, exact: true, arms: false, name: "simchaFlute" });
           const cw = near && near.userData ? near.userData.crowd : null;
           B.flute = MUS.set(g, pts.map((p, j) => ({ x: p[0], y: Y0, z: p[1], yaw: p[2], kind: "flute", cw, ci: j, skin: j })), 0x8f8468);
@@ -2691,10 +2699,10 @@
         [TD + 46.5, "״אלא הכי אמרי: המה משתחוים קדמה, ואנו ליה — אנחנו מודים, ועינינו ליה מיחלות״ (סוכה נג:)"]];
       const TEND = TD + 51;
       // the eye: flights fired by the clock (the viewer may look round between them)
-      const FLY = [[0, [252, 88, 96], [161, 14, 0]], [3.4, [173, 26, -24], [158, 22, -64]], [L0 + 0.2, [187, 32, 40], [152, 30, -20]],   /* FABLE_SCAN_500 F9: z 44 -> 40, the eye over 20 amot from the women on the south balcony */
-        [L0 + 8.5, [163, 58, -7], [152, 51, -20]], [L0 + 15.8, [215, 60, 80], [161, 30, 0]], [DZ, [178, 13.5, 11], [161, 8.5, 0]], [DZ + 8.5, [146, 12.5, -9], [161, 8.5, 0]],
-        [DZ + 27.5, [172, 20, -26], [161, 8, 0]], [LVS, [129, 16, 13], [104, 11, 0]], [RS, [177, 12, 12], [161, 9.4, 0]], [RS + 5.4, [165.2, 9.3, 5.4], [161.3, 6.9, 0]],   /* KIDAH_501: from the side, near - the bend seen (until now from 15 amot, behind the dancers) */
-        [TD, [126, 19, 15], [97, 14, 0]], [TD + 19.5, [172, 17, 24], [128, 9, 0]],
+      const FLY = [[0, [252, 88, 96], [161, 14, 0]], [3.4, [176, 26, -24], [158, 22, -64]], [L0 + 0.2, [190, 32, 40], [155, 30, -20]],   /* FABLE_SCAN_500 F9: z 44 -> 40, the eye over 20 amot from the women on the south balcony */
+        [L0 + 8.5, [166, 58, -7], [155, 51, -20]], [L0 + 15.8, [218, 60, 80], [164, 30, 0]], [DZ, [178, 13.5, 11], [161, 8.5, 0]], [DZ + 8.5, [150.2, 12.5, -9], [161, 8.5, 0]],   /* LESSER_FULL_603: המנורות שלוש אמות מזרחה - המבטים שלידן זזו איתן; והעין שב־x 146 הייתה נכנסת בלשכת הסנהדרין המוגדלת (עד x 147.9) */
+        [DZ + 27.5, [175, 20, -26], [161, 8, 0]], [LVS, [129, 16, 13], [104, 11, 0]], [RS, [177, 12, 12], [161, 9.4, 0]], [RS + 5.4, [165.2, 9.3, 5.4], [161.3, 6.9, 0]],   /* KIDAH_501: from the side, near - the bend seen (until now from 15 amot, behind the dancers) */
+        [TD, [126, 19, 15], [97, 14, 0]], [TD + 19.5, [175, 17, 24], [128, 9, 0]],
         [TD + 27, [204, 16, 23], [182, 9, 0]], [TD + 33, [196, 12.5, 9], [223, 9.5, 0]], [TD + 42.5, [252, 70, 92], [161, 12, 0]]];
       // the two priests' way (the screen's x; their feet on the steps by stepY): the upper gate, the tenth step, the court, the east gate
       const kohWay = (rid) => {

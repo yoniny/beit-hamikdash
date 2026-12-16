@@ -401,7 +401,7 @@
     };
     const keys = () => {
       const y = Y0 + BH;
-      const wide = [[CX - 49, Y0 + 30, CZ - 42], [CX + 7, Y0 + 2, CZ]], wide2 = [[CX - 43, Y0 + 24, CZ + 30], [CX + 4, Y0 + 3, CZ]], bim = [[CX - 14, y + 6, CZ - 13], [CX, y + 1, CZ]];
+      const wide = [[CX - 49, Y0 + 30, CZ - 42], [CX + 7, Y0 + 2, CZ]], wide2 = [[CX - 43, Y0 + 24, CZ + 30], [CX + 4, Y0 + 3, CZ]], bim = [[CX - (o.bimBack || 14), y + 6, CZ - 13], [CX, y + 1, CZ]];   // LESSER_FULL_603: o.bimBack - כמה ממערב לבימה עומדת העין הזאת (בבית שני: לשכת הסנהדרין המוגדלת מגיעה עד שם)
       const take = [[CX - 4.5, y + 4.0, CZ - 8.0], [CX + 0.2, y + 1.6, CZ - 0.5]];   // the chazan takes the scroll from the table (HAKHEL_TAKE_488)
       const pass = [[CX - 1, y + 3.4, -10.5], [CX - 1, y + 1.9, -2.9]], recv = [[CX - 2.0, y + 3.2, -9.5], [CX - 2.6, y + 2.0, -2.4]];
       const read = [[CX + 9.5, y + 4.0, 3.5], [CX - 0.6, y + 1.9, 0]], read2 = [[CX + 8, y + 5.5, -7], [CX - 0.4, y + 1.8, 0]], end = [[CX - 51, Y0 + 36, CZ + 24], [CX + 7, Y0, CZ]];
