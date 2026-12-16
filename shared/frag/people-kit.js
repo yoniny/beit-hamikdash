@@ -268,6 +268,210 @@
       o.z = spl(bZ, y) * m * Math.cos(a);
       o.c = 1 - 0.16 * k * Math.max(0, -fold);
     });
+    // ---------- TALLIT_REAL_603 (יוני, 16.12.2026: ״נראלי שלכל דיין צריך להיות טלית״; ״את הטליתות תעשה אמיתיות... גם על הראש - ברור״; ועם
+    // תמונה של אדם עטוף: ״כך נראה אדם עטוף בטלית״. שבת י. ״משיתעטפו הדיינין״; רמב״ם סנהדרין ג, ז ״צריכין הדינים לישב באימה ויראה
+    // ועטיפה״; שו״ע חו״מ ח, ב ״בעטיפה״): הדיין עטוף בטלית צמר - על הראש (הפנים גלויות), מן הראש ישר אל הכתפיים, על הזרועות, על הגב עד
+    // המושב, ושני צדיה תלויים לפנים על החזה ונחים על הזרועות ועל הירכיים. הבד: יריעה אחת (רשת נקודות) פרושה על מרקם אחד שלם - בו הפסים
+    // השחורים (לרוחב שני הצדדים התלויים, בשליש התחתון, ויורדים אל השפה לעבר הגב), צל הקפלים וגוון הצמר; הקפלים עצמם בגוף הקרוב;
+    // שפה מעובה סביב (עובי הבד); אריג (מפת תבליט); ציצית בארבע הכנפות - גדיל וענף של שמונה חוטים.
+    // בחירות מודל: צבע הטלית, מספר הפסים ורוחבם, מקום הכנפות האחרונות. רק לדיין היושב בדין (הסוג "judge" על ספסל); שתי צורות -
+    // האחת תמונת הראי של חברתה - לסירוגין, כדי שקפלי היושבים זה בצד זה לא יהיו שווים
+    const TAL = (() => {
+      let M = null;
+      const cvs = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+      const HY = HEAD_Y, Y1 = 1.62, Y0 = 0.985, YSH = 1.795, VC = 0.2;
+      // המקום במרקם: u - סביב (0.5 באמצע הגב, 0 ו-1 שני צדי הפתח שלפנים); v - מן הקודקוד (0) אל השפה התחתונה (1)
+      const vOfY = (y) => VC + (1 - VC) * (HY - y) / (HY - Y0), yOfV = (v) => HY - (v - VC) / (1 - VC) * (HY - Y0);
+      const ampY = (y) => 0.004 * sstep(1.97, 1.84, y) + 0.016 * sstep(1.8, 1.5, y) + 0.011 * sstep(1.5, 1.0, y);   // עומק הקפלים: אין על הראש, מתחילים בכתף ומעמיקים למטה
+      // הקפלים: גלים לאורך הבד - רחבים, ועליהם צרים; העמקים חדים מן הגבים (בד תלוי); אינם ישרים לגמרי ואינם שווים בכל מקום
+      const fold = (u, v) => {
+        const e = 0.62 + 0.38 * Math.sin(TAU * 2.2 * u + 1.7 + 2 * v), a = TAU * 14 * u + 0.9 + 0.4 * Math.sin(5 * v + 3 * u), b = TAU * 24.3 * u + 2.3 + 0.5 * Math.sin(8 * v + 1);
+        const w = 0.62 * Math.sin(a) + 0.38 * Math.sin(b);
+        return (w - 0.3 * (1 - w * w)) * e;
+      };
+      const sOf = (u, y) => sstep(0.3, 0.62, Math.abs(u - 0.5) * 2) * Math.max(0, Math.min(1, (YSH - y) / (YSH - Y0)));   // המקום לאורך הצד התלוי: 0 בכתף, 1 בקצה
+      const BANDS = [[0.60, 0.612], [0.63, 0.694], [0.712, 0.724], [0.742, 0.754], [0.772, 0.836], [0.854, 0.866]];   // הפסים: צר, רחב, צר; צר, רחב, צר
+      const mat = () => {
+        if (M) return M;
+        let sd = 77123;
+        const rn = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+        const lo = new Float32Array(32 * 32);
+        for (let i = 0; i < lo.length; i++) lo[i] = rn();
+        const soft = (fx, fy) => { const x0 = Math.floor(fx) & 31, y0 = Math.floor(fy) & 31, x1 = (x0 + 1) & 31, y1 = (y0 + 1) & 31, tx = fx - Math.floor(fx), ty = fy - Math.floor(fy);
+          return (lo[y0 * 32 + x0] * (1 - tx) + lo[y0 * 32 + x1] * tx) * (1 - ty) + (lo[y1 * 32 + x0] * (1 - tx) + lo[y1 * 32 + x1] * tx) * ty; };
+        // היריעה כולה: הצמר (שמנת, מעט לא אחיד), צל הקפלים, הקמט שבין הראש לכתף, והפסים
+        const W = 1024, H = 1024, cs = cvs(W, H), c = cs.getContext("2d"), im = c.createImageData(W, H), D = im.data;
+        const sPx = (1 - VC) > 0 ? ((HY - Y0) / (1 - VC) / H) / (YSH - Y0) : 0;   // כמה s בנקודת מרקם אחת (לרכות שולי הפס)
+        for (let py = 0; py < H; py++) {
+          const v = (py + 0.5) / H, y = v < VC ? HY : yOfV(v), E0 = Math.min(1, ampY(y) / 0.02), EH = v < VC ? 0 : 0.34 * sstep(2.07, 1.96, y), row = 0.985 + 0.03 * rn();   // (EH: קמטים רכים בצדי הראש)
+          const neck = Math.exp(-Math.pow((y - 1.878) / 0.022, 2));
+          for (let px = 0; px < W; px++) {
+            const u = (px + 0.5) / W, f = fold(u, v), A = Math.abs(u - 0.5) * 2, E = Math.max(E0, EH * sstep(0.2, 0.5, A));
+            let k = row * (0.95 + 0.1 * soft(u * 31, v * 31)) * (1 - 0.58 * Math.max(0, -f) * E + 0.04 * Math.max(0, f) * E);
+            k *= (1 - 0.2 * neck * sstep(0.1, 0.4, A)) * (1 - 0.1 * sstep(1.9, 1.0, y));   // הקמט שבין הראש לכתף; ולמטה, בין היושבים, מעט פחות אור
+            let r = 230 * k, g = 221 * k, b = 201 * k;
+            if (v > VC) {
+              const s = sOf(u, y) + 0.007 * f * E, w = Math.max(1e-4, sPx * sstep(0.3, 0.62, A));   // (הפס עולה ויורד מעט עם הקפל - בד, לא לוח)
+              for (const [a, e] of BANDS) {
+                const t = Math.min(1, Math.max(0, (s - a) / w + 0.5)) * Math.min(1, Math.max(0, (e - s) / w + 0.5));
+                if (t > 0) { const d = (26 + 8 * rn()) * (0.75 + 0.25 * k); r += (d - r) * t; g += (d - g) * t; b += (d + 4 - b) * t; }
+              }
+            }
+            const i = (py * W + px) * 4;
+            D[i] = r; D[i + 1] = g; D[i + 2] = b; D[i + 3] = 255;
+          }
+        }
+        c.putImageData(im, 0, 0);
+        const tS = new CanvasTexture(cs);
+        tS.colorSpace = SRGBColorSpace; tS.anisotropy = 8; tS.channel = 1;
+        // האריג: שתי וערב (תא של שני חוטים), ועליו אי-אחידות רכה של צמר
+        const N = 128, cw = cvs(N, N), w = cw.getContext("2d"), iw = w.createImageData(N, N), E = iw.data;
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          const uu = (x % 4) / 4, vv = (y % 4) / 4, over = ((x >> 2) + (y >> 2)) & 1;
+          const th = over ? Math.sin(Math.PI * uu) : Math.sin(Math.PI * vv);   // החוט העליון בתא: קמור לרוחבו
+          const h = 0.42 + 0.26 * th + 0.22 * (soft(x / 4, y / 4) - 0.5) + 0.1 * (rn() - 0.5), q = Math.max(0, Math.min(255, h * 255)), i = (y * N + x) * 4;
+          E[i] = E[i + 1] = E[i + 2] = q; E[i + 3] = 255;
+        }
+        w.putImageData(iw, 0, 0);
+        const tW = new CanvasTexture(cw);
+        tW.wrapS = tW.wrapT = RepeatWrapping; tW.repeat.set(13, 13); tW.anisotropy = 4;
+        M = new MeshStandardMaterial({ color: 0xffffff, map: tS, bumpMap: tW, bumpScale: 0.7, vertexColors: true, roughness: 0.97, metalness: 0, side: DoubleSide });
+        // הצד הפנימי של הבד (סביב הפנים, ותחת השוליים) בצל
+        M.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n\tif ( ! gl_FrontFacing ) diffuseColor.rgb *= 0.6;"); };
+        return M;
+      };
+      // חתך היריעה בכל גובה (של אדם עומד; מן הנמוך אל הגבוה): חצי הרוחב (מן הראש ישר למטה אל הכתף, ומשם על הכתף החוצה), חצי העומק
+      // מאחור ומלפנים, וחצי רוחב הפתח שבפנים
+      const RX = [[0.985, 0.362], [1.2, 0.356], [1.39, 0.352], [1.5, 0.349], [1.65, 0.346], [1.72, 0.342], [1.765, 0.334], [1.795, 0.316], [1.815, 0.288], [1.832, 0.252], [1.85, 0.214], [1.87, 0.186], [1.9, 0.172], [1.94, 0.164], [1.985, 0.158], [2.03, 0.156], [2.075, 0.156]];
+      const RZB = [[0.985, 0.24], [1.2, 0.226], [1.4, 0.213], [1.6, 0.203], [1.75, 0.192], [1.83, 0.176], [1.9, 0.166], [1.985, 0.17], [2.075, 0.172]];
+      const RZF = [[0.985, 0.208], [1.2, 0.206], [1.4, 0.204], [1.6, 0.2], [1.75, 0.19], [1.83, 0.166], [1.9, 0.152], [1.985, 0.15], [2.075, 0.15]];
+      const XE = [[0.985, 0.068], [1.2, 0.074], [1.4, 0.082], [1.62, 0.098], [1.69, 0.11], [1.75, 0.122], [1.795, 0.132], [1.825, 0.138], [1.86, 0.142], [1.9, 0.143], [1.94, 0.14], [1.985, 0.133], [2.03, 0.125], [2.075, 0.118]];
+      // היושב על ספסל: שני הצדדים שלפנים אינם יורדים עד המושב - הם נחים על הזרועות ועל הירכיים: הגובה וההזזה לפנים לפי המקום בירידה (q)
+      const YF = [[0, 1.62], [0.3, 1.49], [0.55, 1.385], [0.8, 1.305], [1, 1.255]], ZF = [[0, 0], [0.3, 0.02], [0.55, 0.058], [0.8, 0.1], [1, 0.125]];
+      // lv: 0 - הקרובה (קפלים, שפה מעובה, ציצית של שמונה חוטים); 1 - הפשוטה (צל הקפלים שבמרקם בלבד); 2 - הרחוקה (בלי מרקם: צבע בנקודות)
+      const geo1 = (L, lv) => {
+        const lap = true, yo = -OFF;
+        const nu = lv === 0 ? 96 : lv === 1 ? 26 : 10, FA = lv === 0 ? 1 : 0;
+        const TH = lv === 0 ? [0, 18, 36, 52, 60, 66, 73, 81, 90] : lv === 1 ? [0, 30, 60, 74, 90] : [0, 50, 90];
+        const YS = lv === 0 ? [2.03, 1.985, 1.94, 1.9, 1.87, 1.85, 1.832, 1.815, 1.795, 1.765, 1.72, 1.66, 1.6, 1.54, 1.46, 1.38, 1.3, 1.22, 1.14, 1.06, 0.985]
+          : lv === 1 ? [1.985, 1.9, 1.85, 1.815, 1.765, 1.62, 1.46, 1.3, 1.14, 0.985] : [1.9, 1.84, 1.77, 1.4, 0.985];
+        const XEC = { 66: 0.045, 73: 0.078, 74: 0.082, 81: 0.103, 90: 0.118 };
+        const rows = [];
+        for (const t of TH) { const a = t * Math.PI / 180, sn = Math.sin(a); rows.push({ y: HY + 0.19 * Math.cos(a), v: VC * t / 90, rx: 0.156 * sn, rzb: 0.172 * sn, rzf: 0.15 * sn, xe: XEC[t] || 0, q: 0, A: 0 }); }
+        for (const y of YS) rows.push({ y, v: vOfY(y), rx: spl(RX, y), rzb: spl(RZB, y), rzf: spl(RZF, y), xe: spl(XE, y), q: Math.max(0, (Y1 - y) / (Y1 - Y0)), A: FA * ampY(y) });
+        const NR = rows.length - 1, pos = [], uv = [], uv1 = [], col = [], idx = [], P = [0, 0, 0, 0];
+        const pt = (R, u) => {
+          const po = R.xe > 0 ? Math.asin(Math.min(0.999, R.xe / Math.max(1e-6, R.rx))) : 0, al = (u - 0.5) * 2 * (Math.PI - po), ph = Math.PI + al;
+          const s = Math.sin(ph), c = Math.cos(ph), fr = Math.abs(Math.atan2(s, c)), wf = lap && R.q > 0 ? 1 - sstep(1.05, 1.5, fr) : 0;
+          const f = R.A ? fold(u, R.v) : 0, m = 1 + R.A * (1 + 0.5 * wf) * f / 0.3;
+          let x = R.rx * s * m, y = R.y, z = (c > 0 ? R.rzf : R.rzb) * c * m - 0.006;
+          if (wf > 0) {
+            const yf = spl(YF, R.q) - 0.055 * R.q * R.q * sstep(0.17, 0.07, Math.abs(x)) + R.A * 0.7 * f * R.q;   // לצד הפתח - שוקעת אל הירך; הקפלים שעל הירכיים - בגובה
+            y += (yf - y) * wf;
+            z += wf * spl(ZF, R.q);
+          }
+          if (R.q >= 1) y += 0.005 * Math.sin(8.3 * al + 1.1) * FA;   // השפה התחתונה אינה קו ישר
+          P[0] = x; P[1] = y + yo; P[2] = z;
+          P[3] = 1 - 0.06 * R.q * wf;   // על הירכיים - מעט בצל הגוף
+          return P;
+        };
+        let vl = 0;
+        for (let j = 0; j <= NR; j++) {
+          if (j) vl += Math.hypot(rows[j].y - rows[j - 1].y, rows[j].rx - rows[j - 1].rx);
+          for (let i = 0; i <= nu; i++) {
+            pt(rows[j], i / nu);
+            pos.push(P[0], P[1], P[2]); uv.push(i / nu * 2.1, vl); uv1.push(i / nu, 1 - rows[j].v); col.push(P[3], P[3], P[3]);
+          }
+        }
+        for (let j = 0; j < NR; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+        const g = new BufferGeometry();
+        g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+        g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+        g.setAttribute("uv1", new Float32BufferAttribute(uv1, 2));
+        g.setAttribute("color", new Float32BufferAttribute(col, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        const nA = g.attributes.normal;
+        rows.forEach((R, j) => {   // בשורות הסגורות (על הקודקוד) שני הקצוות נפגשים מעל המצח - נורמל אחד
+          if (R.xe > 0) return;
+          const a = j * (nu + 1), b = a + nu, x = nA.getX(a) + nA.getX(b), y = nA.getY(a) + nA.getY(b), z = nA.getZ(a) + nA.getZ(b), l = Math.hypot(x, y, z) || 1;
+          nA.setXYZ(a, x / l, y / l, z / l); nA.setXYZ(b, x / l, y / l, z / l);
+        });
+        const V = (j, i) => { const k = (j * (nu + 1) + i) * 3; return [pos[k], pos[k + 1], pos[k + 2]]; };
+        const parts = [g];
+        const plain = (q, c) => { tint(q, new Color(c, c, c)); const n = q.attributes.position.count, a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 2] = 0.5; a[i * 2 + 1] = 0.97; } q.setAttribute("uv1", new Float32BufferAttribute(a, 2)); return q; };   // (מקום חלק במרקם: הקודקוד)
+        if (lv === 0) {
+          // עובי הבד: שפה מעובה (גליל דק) לאורך כל שולי היריעה - שני צדי הפתח והשפה התחתונה
+          const j0 = rows.findIndex((R) => R.xe > 0) - 1, B = [];
+          for (let j = j0; j <= NR; j++) B.push([j, 0]);
+          for (let i = 1; i <= nu; i++) B.push([NR, i]);
+          for (let j = NR - 1; j >= j0; j--) B.push([j, nu]);
+          const NS = 5, RR = 0.0065, rp = [], rn = [], ru = [], r1 = [], rc = [], ri = [], T = new Vector3(), Nn = new Vector3(), Bn = new Vector3();
+          B.forEach(([j, i], k) => {
+            const p = V(j, i), a = V(...B[Math.max(0, k - 1)]), b = V(...B[Math.min(B.length - 1, k + 1)]), vi = j * (nu + 1) + i;
+            T.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+            Nn.set(nA.getX(vi), nA.getY(vi), nA.getZ(vi));
+            Bn.crossVectors(T, Nn).normalize(); Nn.crossVectors(Bn, T).normalize();
+            for (let e = 0; e <= NS; e++) {
+              const t = e / NS * TAU, cx = Math.cos(t), sx = Math.sin(t), nx = Nn.x * cx + Bn.x * sx, ny = Nn.y * cx + Bn.y * sx, nz = Nn.z * cx + Bn.z * sx;
+              rp.push(p[0] + nx * RR, p[1] + ny * RR, p[2] + nz * RR); rn.push(nx, ny, nz); ru.push(uv[vi * 2], uv[vi * 2 + 1]); r1.push(uv1[vi * 2], uv1[vi * 2 + 1]);
+              const cc = col[vi * 3] * 0.97; rc.push(cc, cc, cc);
+            }
+          });
+          for (let k = 0; k < B.length - 1; k++) for (let e = 0; e < NS; e++) { const a = k * (NS + 1) + e, b = a + 1, c = a + NS + 1, d = c + 1; ri.push(a, c, b, b, c, d); }
+          { const a = ri[0] * 3, b = ri[1] * 3, c = ri[2] * 3, e1 = [rp[b] - rp[a], rp[b + 1] - rp[a + 1], rp[b + 2] - rp[a + 2]], e2 = [rp[c] - rp[a], rp[c + 1] - rp[a + 1], rp[c + 2] - rp[a + 2]];   // הפנים החוצה
+            if ((e1[1] * e2[2] - e1[2] * e2[1]) * rn[a] + (e1[2] * e2[0] - e1[0] * e2[2]) * rn[a + 1] + (e1[0] * e2[1] - e1[1] * e2[0]) * rn[a + 2] < 0) for (let k = 0; k < ri.length; k += 3) { const t = ri[k + 1]; ri[k + 1] = ri[k + 2]; ri[k + 2] = t; } }
+          const rg = new BufferGeometry();
+          rg.setAttribute("position", new Float32BufferAttribute(rp, 3)); rg.setAttribute("normal", new Float32BufferAttribute(rn, 3));
+          rg.setAttribute("uv", new Float32BufferAttribute(ru, 2)); rg.setAttribute("uv1", new Float32BufferAttribute(r1, 2)); rg.setAttribute("color", new Float32BufferAttribute(rc, 3));
+          rg.setIndex(ri);
+          parts.push(rg);
+        }
+        if (lv < 2) {
+          // הציצית: בכל כנף גדיל (השליש העליון, כרוך וקשור) וענף - שמונה חוטים. שתי הכנפות שלפנים: מן השפה שעל הירך, על הברך ולמטה
+          // לפני השוק (לא בין הרגליים); שתי האחרונות: בשפה שמאחורי הזרועות
+          const cord = (pts, r, n, c) => { for (let k = 0; k < pts.length - 1; k++) parts.push(plain(limb(pts[k], pts[k + 1], r, r, n), c)); };
+          const knot = (p) => { if (lv === 0) parts.push(plain(at(sph(0.0095, 0.0085, 0.0095, 5, 3), p[0], p[1], p[2]), 0.95)); };
+          const strands = (p, q, e, spread) => {   // מ-p דרך q אל e: שמונה חוטים (בדמות הפשוטה: רצועה אחת)
+            if (lv) { cord([p, q, e], 0.011, 3, 1); return; }
+            for (let k = 0; k < 8; k++) { const o = (k - 3.5) * (0.75 + 0.5 * (((k * 5) % 8) / 7)), dz = ((k * 5) % 8 - 3.5) * 0.0022, dl = ((k * 3) % 8) * 0.007;
+              cord([p, [q[0] + o * spread[0] * 0.5, q[1], q[2] + dz + o * spread[1] * 0.5], [e[0] + o * spread[0], e[1] + dl, e[2] + dz * 1.6 + o * spread[1]]], 0.0033, 3, 1 - 0.04 * (k & 1)); }
+          };
+          const yEnd = Math.max(-0.26, -L + 0.06);
+          for (const i of [0, nu]) {
+            const c = V(NR, i), sd = c[0] < 0 ? -1 : 1;
+            {
+              const x = Math.abs(c[0]) + 0.018, rT = 0.088 * Math.pow(Math.max(0.05, Math.sqrt(Math.max(0, 1 - (x / 0.2) * (x / 0.2)))), 0.6) * (1 - 0.3 * Math.exp(-(x / 0.06) * (x / 0.06)));
+              const Rr = 0.085 + rT + 0.009, K = (t) => [sd * (x + 0.012 * Math.sin(t)), 0.015 + Rr * Math.cos(t), 0.3 + Rr * Math.sin(t)];
+              const g0 = [c[0], c[1] - 0.004, c[2] + 0.004], g1 = K(0.42), g2 = K(0.85);
+              cord([g0, g1, g2], 0.0062, 5, 0.97); knot(g0); knot(g1); knot(g2);
+              const k3 = K(1.5);
+              strands(g2, k3, [k3[0], yEnd, k3[2] + 0.012], [sd * 0.0062, 0]);
+            }
+          }
+          for (const u of [0.29, 0.71]) {   // הכנפות האחרונות
+            const i = Math.round(u * nu), c = V(NR, i), sd = c[0] < 0 ? -1 : 1;
+            const g1 = [c[0] + sd * 0.012, c[1] - 0.012, c[2] - 0.1];   // (מונחות על המושב, לאחור)
+            cord([c, g1], 0.0062, 5, 0.97); knot(c); knot(g1);
+            strands(g1, [g1[0] + sd * 0.008, g1[1], g1[2] - 0.09], [g1[0] + sd * 0.014, g1[1], g1[2] - 0.17], [0.0045, 0]);
+          }
+        }
+        const out = mergeGeometries(parts);
+        if (lv === 2) { out.deleteAttribute("uv1"); tint(out, new Color(0xe6e1d4)); }
+        return out;
+      };
+      // שתי הצורות: היריעה, ותמונת הראי שלה (המרקם מתהפך עמה)
+      const geo = (L, lv) => {
+        const a = geo1(L, lv);
+        if (lv === 2) return [a];
+        const b = a.clone(), ix = b.index.array;
+        b.scale(-1, 1, 1);
+        for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; }
+        b.index.needsUpdate = true;
+        return [a, b];
+      };
+      return { mat, geo, on: (kind, pose) => kind === "judge" && pose === "bench" };
+    })();
     // MUMIN_W (agent W, the user's decision 214: "אתה חייב לעשות מום, כמו שתום עין, שבור רגל וכד'"): ONE LEG STRETCHED FORWARD, of a man
     // on a bench (o.mum.legOut: +1 his left, at +x; -1 his right) - from the hip's axis straight down to the heel on the floor (legLine);
     // the robe over it ends a little past the knee, gathered onto the leg, and between the two legs it hangs from the one to the other
@@ -419,6 +623,7 @@
       if (cache[key]) return cache[key];
       const seated = pose !== "stand", HY = HEAD_Y - (seated ? OFF : 0), SY = 1.728 - (seated ? OFF : 0), cloth = [], skin = [];
       const headT = (q) => at(q, 0, HY, 0);
+      const wrap = TAL.on(kind, pose);   // TALLIT_REAL_603: דיין עטוף - בלי כיפה (הטלית על ראשו), בכל הרמות
       if (seated) cloth.push(robe([0.98, 1.13, 1.28, 1.43, 1.58, 1.644, 1.708, 1.772, 1.836, 1.9], -OFF, false));
       else cloth.push(robe([0.1, 0.4, 0.7, 1.0, 1.3, 1.45, 1.58, 1.644, 1.708, 1.772, 1.836, 1.9], 0, true));
       for (const sd of [-1, 1]) {
@@ -466,7 +671,7 @@
       const capHair = (ws, hs) => { const q = sph(HR[0] * 1.075, HR[1] * 1.075, HR[2] * 1.075, ws, hs, 0, TAU, 0, 1.05), P = q.attributes.position;   // פרוע: כל נקודה מעט פנימה או החוצה (לא קסדה חלקה)
         for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = 1 + 0.035 * Math.sin(x * 61 + z * 37) * Math.cos(y * 43 + x * 19); P.setXYZ(i, x * f, y * f, z * f); }
         q.computeVertexNormals(); return shade(at(q, 0, 0.006, -0.012), 0.9); };
-      if (kind !== "gentile") cloth.push(headT(bare ? kippahSmall(14, 3) : kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
+      if (kind !== "gentile" && !wrap) cloth.push(headT(bare ? kippahSmall(14, 3) : kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
       else if (kind === "gentile") cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): תחת כיפת השער - כיפה כהה מבד הגלימה: מרקם הקווצות חותך את הכיפה (alphaTest) כשהיא קטנה במרחק, והראש נראה קרח
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
@@ -500,7 +705,7 @@
         if (!noArms) ms.push(skinPart(at(sph(0.04, 0.017, 0.1, 4, 3), W[0] - sd * 0.02, W[1] - 0.02, W[2] + 0.1)));   // HAND_A2: as long as the near one
       }
       if (pose === "stand" && kind === "scribe") ms.push(shade(flatUV(at(rot(new BoxGeometry(0.21, 0.016, 0.27), -0.5), 0.01, 1.455, 0.37), 0.92, 0.86), 1));
-      if (kind !== "gentile") mc.push(headT(bare ? kippahSmall(10, 2) : kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
+      if (kind !== "gentile" && !wrap) mc.push(headT(bare ? kippahSmall(10, 2) : kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
       else if (kind === "gentile") mh.push(headT(capHair(10, 3)));   // GENTILE_503
       const avM = kind === "kohen" ? avnet(seated ? -OFF : 0, 16, 9) : null;   // AVNET_305
       {
@@ -514,7 +719,7 @@
         mh.push(headT(shade(sph(HR[0] * HS, HR[1] * HS, HR[2] * HS, 8, 2, 0, TAU, 0, 0.8), 0.92)));
         for (const sd of [-1, 1]) mh.push(headT(shade(at(sph(0.015, 0.07, 0.018, 4, 3), sd * 0.123, -0.05, 0.05), 0.95)));
       } else if (kind !== "woman") mh.push(headT(beard(young ? 0.05 : 0.2, 2.2, 8, 3)));
-      const mid = { cloth: mergeGeometries(mc), skin: mergeGeometries(ms), hair: mergeGeometries(mh), avnet: avM };
+      const mid = { cloth: mergeGeometries(mc), skin: mergeGeometries(ms), hair: mergeGeometries(mh), avnet: avM, tal: wrap ? TAL.geo(L, 1) : null };   // TALLIT_REAL_603
       // from afar: the robe, the head and the kippah, plain
       const cR = robeCol == null ? new Color(0x26262c) : new Color(robeCol).multiplyScalar(0.9), cS = new Color(0xcfa07a), cK = robeCol == null ? new Color(0x121215) : new Color(robeCol).multiplyScalar(0.97), far = [];
       if (!seated) far.push(tint(at(new CylinderGeometry(0.17, 0.21, 1.8, 6), 0, 1.0, 0), cR));
@@ -526,12 +731,14 @@
         } else far.push(tint(at(sph(0.36, 0.12, 0.27, 6, 3), 0, 0.07, 0.17), cR));
       }
       far.push(tint(at(sph(HR[0], HR[1], HR[2], 6, 4), 0, HY, 0), cS));
-      if (kind === "gentile") far.push(tint(at(sph(HR[0] * 1.08, HR[1] * 1.08, HR[2] * 1.08, 6, 2, 0, TAU, 0, 1.0), 0, HY, -0.006), new Color(0x3b2a1c)));   // GENTILE_503: השער
+      if (wrap) far.push(TAL.geo(L, 2)[0]);   // TALLIT_REAL_603: מרחוק - דמות עטופה לבנה (בלי כיפה: הטלית מכסה אותה)
+      else if (kind === "gentile") far.push(tint(at(sph(HR[0] * 1.08, HR[1] * 1.08, HR[2] * 1.08, 6, 2, 0, TAU, 0, 1.0), 0, HY, -0.006), new Color(0x3b2a1c)));   // GENTILE_503: השער
       else far.push(kind === "woman" ? tint(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, 6, 3, 0, TAU, 0, Math.PI * 0.62), 0, HY, -0.008), cR) : tint(at(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, 6, 2, 0, TAU, 0, 0.92), 0, HY, -0.004), cK));
-      const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" ? tefG(HY) : null, feet };   // TEFILLIN_A2; FACE_E: head, close; FEET_484: feet
+      const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" ? tefG(HY) : null, feet, tal: wrap ? TAL.geo(L, 0) : null };   /* TALLIT_REAL_603 */   // TEFILLIN_A2; FACE_E: head, close; FEET_484: feet
       if (mum && mum.warp) {   // MUMIN_W: every part of the figure moved alike - near, mid and far, and the full face when it is made
         const f = mum.warp;
         for (const k of ["cloth", "skin", "head", "far", "avnet", "tef"]) warpGeo(R0[k], f, k);
+        if (R0.tal) { for (const q of R0.tal) warpGeo(q, f, "cloth"); for (const q of mid.tal) warpGeo(q, f, "mid-cloth"); }   // TALLIT_REAL_603
         if (feet) { warpGeo(feet.bare, f, "cloth"); warpGeo(feet.shoe, f, "cloth"); }   // FEET_484 (as the old shoes, which were of the cloth)
         R0.hair.forEach((q) => warpGeo(q, f, "hair"));
         for (const k of ["cloth", "skin", "hair", "avnet"]) warpGeo(mid[k], f, "mid-" + k);
@@ -554,6 +761,8 @@
       // (o.avnet === false - priestly garments without the avnet: the young priests on the ladders, the user's decision 68 (1), agent B2)
       const noAv = o.avnet === false, avN = G.avnet && !noAv ? mk(G.avnet, AVN.mat()) : null, avD = G.mid.avnet && !noAv ? mk(G.mid.avnet, AVN.mat()) : null;   // AVNET_305
       const tef = G.tef ? mk(G.tef, mTefP) : null;   // TEFILLIN_A2
+      // TALLIT_REAL_603: הטלית - גוף משלה בכל רמה, באותו מקום של הדמות; שתי צורות (ראי) לסירוגין: talAt[i] - הצורה של דמות i ומקומה בה
+      const talN = G.tal ? G.tal.map((q) => mk(q, TAL.mat())) : null, talM = talN ? G.mid.tal.map((q) => mk(q, TAL.mat())) : null, talAll = talN ? talN.concat(talM) : [], talAt = [], talC = [0, 0];
       if (avN) AVN.meshes.push(avN, avD);
       // FEET_484: o.feet "bare" | "shoe" - as said; else by the figure's place: bare inside the Temple Mount (ctx.shared.harHabayitHas(x, z),
       // each house's 20-mount.js - the square of its walls), in shoes outside it. A figure that walks in through a gate of the Mount
@@ -574,6 +783,7 @@
         M[i] = m4.clone(); SC[i] = s;   // FACE_E: each figure's place, for `close`
         if (avN) { avN.setMatrixAt(i, m4); avD.setMatrixAt(i, m4); }   // AVNET_305
         if (tef) tef.setMatrixAt(i, m4);   // TEFILLIN_A2
+        if (talN) { const t = i & 1, k = talC[t]++; talAt[i] = [t, k]; talN[t].setMatrixAt(k, m4); talM[t].setMatrixAt(k, m4); }   // TALLIT_REAL_603
         c3.setHex(SKINS[(i * 5 + 1) % SKINS.length]);
         if (skin) skin.setColorAt(i, c3);
         head.setColorAt(i, c3);
@@ -590,10 +800,11 @@
         R = Math.max(R, Math.hypot(x - ax, z - az));
       });
       hairs.forEach((h, k) => { h.count = cnt[k]; });
-      for (const im of [cloth, skin, head, fm, mCl, mSk, mHr].concat(hairs, avN ? [avN, avD] : [], tef ? [tef] : []).filter(Boolean)) {   // AVNET_305, TEFILLIN_A2; FACE_E: head
+      if (talN) for (const t of [0, 1]) talN[t].count = talM[t].count = talC[t];   // TALLIT_REAL_603
+      for (const im of [cloth, skin, head, fm, mCl, mSk, mHr].concat(hairs, avN ? [avN, avD] : [], tef ? [tef] : [], talAll).filter(Boolean)) {   // AVNET_305, TEFILLIN_A2; FACE_E: head
         im.instanceMatrix.needsUpdate = true;
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
-        if (im.count > 0) (im === fm ? far : im === mCl || im === mSk || im === mHr || im === avD ? mid : near).add(im);
+        if (im.count > 0) (im === fm ? far : im === mCl || im === mSk || im === mHr || im === avD || (talM && talM.includes(im)) ? mid : near).add(im);   // TALLIT_REAL_603
       }
       // FEET_484: each of the two meshes holds only its own figures, packed (ftAt[i]: figure i's place in its mesh), so that a crowd all
       // barefoot draws no shoe at all; laid again when a figure's state changes. Not culled (their instances change)
@@ -697,13 +908,14 @@
             const j = AVN.meshes.indexOf(im);
             if (j >= 0) AVN.meshes.splice(j, 1);
           }
-          for (const im of allIm.concat([head], hairs, clAll, ftB ? [ftB, ftS] : [])) im.dispose();
+          for (const im of allIm.concat([head], hairs, clAll, ftB ? [ftB, ftS] : [], talAll)) im.dispose();   // TALLIT_REAL_603: talAll
           if (o.mum && o.mum.legOut) mCl0.dispose();   // this crowd's private double-sided clone
           for (const g of [near, mid, far, anchor]) { g.removeFromParent(); g.clear(); }
         },
         pose(i, m) {
           if (disposed) return;
           for (const im of allIm) im.setMatrixAt(i, m);
+          if (talN) { const t = talAt[i]; talN[t[0]].setMatrixAt(t[1], m); talM[t[0]].setMatrixAt(t[1], m); }   // TALLIT_REAL_603
           M[i].copy(m);
           if (ftB) (SHOD[i] ? ftS : ftB).setMatrixAt(ftAt[i], m);   // FEET_484
           poseVersion++;
@@ -711,7 +923,7 @@
           if (c) { CL.head.setMatrixAt(c[0], m); CL.eyes.setMatrixAt(c[0], m); CL.hair[c[1]].setMatrixAt(c[2], m); }   // FACE_E: a near one - its full face moves
           else { head.setMatrixAt(i, m); if (sl) hairs[sl[0]].setMatrixAt(sl[1], m); }
         },
-        done() { if (!disposed) for (const im of allIm.concat([head], hairs, clAll, ftB ? [ftB, ftS] : [])) im.instanceMatrix.needsUpdate = true; },
+        done() { if (!disposed) for (const im of allIm.concat([head], hairs, clAll, ftB ? [ftB, ftS] : [], talAll)) im.instanceMatrix.needsUpdate = true; },   // TALLIT_REAL_603: talAll
         feet: feet ? () => feet.update() : null   // FEET_484: the feet's state set now (a figure drawn outside the model's own frames)
       };
       return near;
