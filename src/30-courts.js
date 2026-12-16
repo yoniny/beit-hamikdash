@@ -570,7 +570,9 @@
       // Now ONE FLOOR in the whole hall, and A BRONZE STRIP FROM NORTH TO SOUTH in its middle (x 59.9): the line between the holy half
       // (east) and the unconsecrated half (west), as in the Second Temple's hall. The strip and the floor's stone - model choices.
       H2.box(g, gx1 - gx0 - 2 * gt, 0.03, gz1 - gz0 - 2 * gt, M2.stoneSmooth, gcx, AZ, (gz0 + gz1) / 2).name = "gazitFloor";
-      H2.box(g, 0.24, 0.04, gz1 - gz0 - 2 * gt, M2.bronze, gcx, AZ + 0.03, (gz0 + gz1) / 2).name = "gazitHalvesLine";
+      // GAZIT_LINE_603 (יוני, 16.12.2026: ״הקו שבאמצע הלשכה... יסומן רק לאורך החלק שבתוך העזרה. מצפון לכותל העזרה, כל רוחב הלשכה חול״): הפס
+      // מגיע עד פני כותל החצר הצפוניים (z ‎-70) בלבד. עד עכשיו נמשך לכל אורך הלשכה
+      { const lz0 = gcz - 2.5, lz1 = gz1 - gt; H2.box(g, 0.24, 0.04, lz1 - lz0, M2.bronze, gcx, AZ + 0.03, (lz0 + lz1) / 2).name = "gazitHalvesLine"; }
       // the walls (holes: the holy door 5 x 9 and the profane door 4 x 9 from the floor - 1.0.1-L: a 0.04 sill, so that the hole's bottom face
       // is not coplanar with the floor (it z-fought with the marble / the paving); windows 2 x 3 with the sill 14 above the floor -
       // in the side walls only where the court wall (z -70..-65) does not stand outside them)
@@ -724,7 +726,7 @@
           { text: "סופרי הדיינין", x: SX - 0.6, y: AZ + 4.4, z: SZ, size: 1, layer: "gazitInside" },
           { text: "שלוש שורות של תלמידי חכמים", x: SX - 3.6, y: AZ + 2.9,   /* GAZIT_FULL_603: התוויות מעל ראשי הדמויות הגדולות (2.6, 3.3, 2.2 עד עכשיו) */ z: SZ, size: 1, layer: "gazitInside" },
           { text: "חצי החול — במערב", x: gx0 + gt + 4.6, y: AZ + 7.6, z: gz1 - gt - 2.2, size: 1.2, layer: "gazitInside" },   // GAZIT_MEIRI_137
-          { text: "חצי הקודש — במזרח", x: gx1 - gt - 4.6, y: AZ + 4.2, z: (gz0 + gz1) / 2, size: 1.2, layer: "gazitInside" }
+          { text: "חצי הקודש — במזרח", x: gx1 - gt - 4.6, y: AZ + 4.2, z: gz1 - gt - 2.2,   /* GAZIT_LINE_603: בחלק שבתוך החצר, ליד ״חצי החול״ (עד עכשיו באמצע אורך הלשכה, מצפון לכותל) */ size: 1.2, layer: "gazitInside" }
         );
       }
       // the label: Yoma 19a + the Rambam for the side, Yoma 25a for the two halves (FIXES L.21)

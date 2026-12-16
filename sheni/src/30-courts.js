@@ -4115,7 +4115,9 @@
       // mount's floor (until 1.9.4 its north wall hung in the air there)
       gzStay.add(wb(HX0, HX1, 0, 13.5, NZ - 1.6, -70, M2.stone));   // GAZIT_NORTH_503: תחת החלק שבחיל, עד הכותל הצפוני   // CHEL_211: under the whole outer part (the podium ends at the wall's face)
       // the line between the holy (east) and the unconsecrated (west) - a bronze strip in the floor, on the hall's middle line (GAZIT_MEIRI_195)
-      wb(83.38, 83.62, FY + 0.02, FY + 0.06, NZ, HZS - 2, M2.bronze);
+      // GAZIT_LINE_603 (יוני, 16.12.2026: ״הקו שבאמצע הלשכה... יסומן רק לאורך החלק שבתוך העזרה. מצפון לכותל העזרה, כל רוחב הלשכה חול״): הפס מגיע
+      // עד פני כותל העזרה הצפוניים (z ‎-70) בלבד. עד עכשיו נמשך לכל אורך הלשכה, עד כותלה הצפוני
+      wb(83.38, 83.62, FY + 0.02, FY + 0.06, -70, HZS - 2, M2.bronze);
       // --- 1.9.3 (the user, of the kuntres, point 12: "כן להגדיל"; 21:30: "תקטין את הדיינים"): THE SEVENTY-ONE IN ONE ROW - Sanhedrin 4:3
       // "סנהדרין היתה כחצי גרן עגלה, כדי שיהו רואין זה את זה" (73, line 26); Rashi 36b (2180, line 1777): "בעגולה היו יושבין כדי שיהו כולן
       // רואין זה את זה, לפי שאם היו יושבין בשורה אין פני הראשונים רואין זה את זה". Until 1.9.2 they sat in five tiers. Now one row on one
