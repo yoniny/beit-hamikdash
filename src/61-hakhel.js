@@ -37,7 +37,7 @@
   // בכל מקום אחר, אבל הם לא נמצאים בבית ראשון״): כמו WALKERS_503 של בית שני (sheni/src/57-chatat.js) - אותם הכללים: כהנים בעזרה
   // הפנימית (חצר הכהנים), ובחצר החיצונה ובהר הבית ישראל בגלימה וכיפה (אנשים בלבד - כלל המודל); נראים כשהמבט קרוב (עד 260 אמות מן האזור),
   // ונעלמים בזמן הדגמה, שלא יעברו בתוך דמויותיה. הדרכים - רשת משבצות של 2.5 אמות: משבצת פנויה כשהרצפה שבה (ctx.shared.floorY) היא
-  // רצפת האזור ואין עליה דבר. WALKERS_EAGER_700: הדמויות נבנות בטעינה, ומהודרות עם הסצנה (FLY_HITCH_603) - ההתקרבות אינה מכבידה.
+  // רצפת האזור ואין עליה דבר. WALKERS_LAZY_700: הדמויות נבנות כשהרשת נגמרת (ולא בטעינה); הרשת וההופעה הראשונה - לא בזמן תעופה.
   // האזורים, מספרם, מהירותם ובגדיהם - בחירות מודל
   function rishonWalkers(ctx) {
     if (typeof ark_kit !== "function" || typeof tm_figKit !== "function" || !ctx.scene) return;
@@ -54,15 +54,13 @@
       { k: "mount", x0: 0, x1: 220, z0: 92, z1: 220, y: (typeof LV === "object" && LV.HAR) || 0, n: 8 }
     ];
     const ROBES = [0x3e4a5a, 0x5a4632, 0x2c2a28, 0x4f5a3a, 0x6a5a48, 0x30343c, 0x5a3c30, 0x464646];
-    for (const Z of ZONES) Z.K = Array.from({ length: Z.n }, (_, w) => Z.priest ? FKW.kohen(20 + w, "walker_" + Z.k) : FKW.kohen(20 + w, "walker_" + Z.k, ROBES[(w * 3 + Z.k.length) % ROBES.length]));
     const CS = 2.5, demoOn = () => (ctx.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } });
     const fy = (x, z, top) => { const f = ctx.shared.floorY; const v = f ? f(x, top, z) : null; return typeof v === "number" && isFinite(v) ? v : null; };
     const build = (Z) => { Z.nx = Math.max(1, Math.floor((Z.x1 - Z.x0) / CS)); Z.nz = Math.max(1, Math.floor((Z.z1 - Z.z0) / CS)); Z.ok = new Uint8Array(Z.nx * Z.nz); Z.h = new Float32Array(Z.nx * Z.nz); Z.free = []; Z.bi = 0; Z.ready = false; };
     // (הרשת נמדדת במנות, 120 משבצות בכל פריים - בלי עצירה כשמתקרבים בפעם הראשונה)
     const stepBuild = (Z) => {
       const top = Z.y + 40, N = Z.nx * Z.nz, end = Math.min(N, Z.bi + 120);
-      const t0 = performance.now();   // WALKERS_EAGER_700: לכל היותר 4 מ״ש בכל פריים (במחשב חלש 120 משבצות היו כמה מאות מ״ש)
-        for (; Z.bi < end && performance.now() - t0 < 4; Z.bi++) { const i = Math.floor(Z.bi / Z.nz), j = Z.bi % Z.nz;
+      for (; Z.bi < end; Z.bi++) { const i = Math.floor(Z.bi / Z.nz), j = Z.bi % Z.nz;
         const x = Z.x0 + (i + 0.5) * CS, z = Z.z0 + (j + 0.5) * CS, y0 = fy(x, z, top);
         if (y0 == null || Math.abs(y0 - Z.y) > 0.2) continue;
         let flat = true;
@@ -76,7 +74,7 @@
       let sd = 700 + Z.k.length * 17; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
       Z.rnd = rnd;
       for (let w = 0; w < Z.n; w++) {
-        const K = Z.K[w], c = Z.free[Math.floor(rnd() * Z.free.length)];
+        const K = Z.priest ? FKW.kohen(20 + w, "walker_" + Z.k) : FKW.kohen(20 + w, "walker_" + Z.k, ROBES[(w * 3 + Z.k.length) % ROBES.length]), c = Z.free[Math.floor(rnd() * Z.free.length)];
         const W = { K, c, x: Z.x0 + (Math.floor(c / Z.nz) + 0.5) * CS, z: Z.z0 + (c % Z.nz + 0.5) * CS, yaw: rnd() * 6.283, tx: null, tz: null, wait: rnd() * 4, ph: rnd() * 6 };
         W.y = Z.h[c]; FKW.stand(K, W.x, W.y, W.z, W.yaw, 0); K.G.visible = false; Z.W.push(W);   // (WALKERS_EAGER_700: נראה רק בלולאה, אחרי Z.shown)
       }

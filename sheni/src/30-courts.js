@@ -4199,6 +4199,10 @@
         const bench = new Mesh(geo, M2.cedar);
         bench.position.set(CX, FY, CZ);
         bench.castShadow = bench.receiveShadow = true;
+        // BENCH_WARP_700 (יוני, 17.12.2026 20:36, בצילום הקצה הדרומי: ״תסתכל רק על הקצה״): ההזזה של המידות (58-warp.js) הזיזה את הדיינים
+        // כחלק מן החדר ״העץ, הגולה והגזית״ - כולם 2.5 אמות צפונה - אבל את הספסל, עצם ארוך, הזיזה נקודה נקודה לפי הרצועות בלבד: קצהו הדרומי
+        // (z ‎-62 ומעלה) לא זז, ושישה הדיינים האחרונים (65-70) ישבו מחוץ לו, לפנים ממנו. עכשיו הספסל זז כולו כמו החדר, יחד עם הדיינים
+        if (typeof WARP === "object" && WARP.on) { const o = WARP.d(CX, CZ); bench.position.x += o[0]; bench.position.z += o[1]; bench.userData.noWarp = true; }
         gzMeiri.add(bench);   // GAZIT_TY_603: בשיטת המאירי בלבד
       }
       // PEOPLE_KIT_204: the seventy-one, each one's face to the row's inner side; the Nasi in the middle (a little larger); the beards

@@ -2290,22 +2290,52 @@
     // the keys' slab of Beit HaMoked (a marble tablet of an amah, a ring). The exact spot - a model choice.
     {
       const sx = -8.6, sz = -7.4, sy = FL + houseRise(sx);
-      H2.box(g, 1.12, 0.03, 1.12, new MeshBasicMaterial({ color: 0x15110b }), sx, sy, sz);
+      const sotahBase = H2.box(g, 1.12, 0.03, 1.12, new MeshBasicMaterial({ color: 0x15110b }), sx, sy, sz);   // (SOTAH_EARTH_700: מוסתר כשהטבלה מוגבהת - מתחתיה העפר)
       // SOTAH_LIFT_700 (יוני, 17.12.2026: ״אין מתג הסר את הטבלה״): הטבלה והטבעת בקבוצה משלה; במתג ״הסר את הטבלה״ היא מוגבהת ונשענת
       // ממערב למקומה (״וכשהוא מגביהה, נוטל עפר מתחתיה״), ונראה הבור הרדוד ובו העפר. עומק הבור, צבע העפר ומקום ההשענה - בחירת מודל
       const slab = new Group(); slab.name = "sotahSlab"; slab.position.set(sx, sy, sz); g.add(slab);
       H2.box(slab, 1, 0.08, 1, M2.marble, 0, 0, 0);
       H2.ring(slab, 0.18, 0.04, M2.bronze, 0, 0.12, 0);
       const dust = new Group(); dust.name = "sotahDust"; dust.visible = false; g.add(dust);
-      H2.box(dust, 0.98, 0.02, 0.98, new MeshStandardMaterial({ color: 0x2a2016, roughness: 1 }), sx, sy - 0.02, sz);   // the pit's dark rim
+      // SOTAH_EARTH_700 (יוני, 17.12.2026 19:48-19:49, בתמונה: ״לא רואים את האפר״; ״זה לא אפר״): עד עכשיו ריבוע שחור ובו עיגול חום חלק. עכשיו
+      // עפר של ממש: ״נוטל עפר מתחתיה״ (סוטה ב, ב) - מסגרת אבן כהה סביב מקום הטבלה (שולי הגומה), ובתוכה עפר: משטח רך ולא ישר (גבשושיות
+      // ושקעים), מרקם של גרגרים בכמה גוונים של חום, כהה יותר בשוליים (העומק), וגרגרים וגושים קטנים פזורים עליו. הגוונים, הגבשושיות
+      // והגרגרים - בחירת מודל
       {
-        const dg = new SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); dg.scale(1, 0.18, 1);
-        const dm = new Mesh(dg, new MeshStandardMaterial({ color: 0x8a6c48, roughness: 1 })); dm.position.set(sx, sy - 0.01, sz); dm.receiveShadow = true; dust.add(dm);   // the dust
+        const rim = new MeshStandardMaterial({ color: 0x6f675c, roughness: 0.9 });
+        for (const [w, d, dx, dz] of [[1.06, 0.05, 0, -0.505], [1.06, 0.05, 0, 0.505], [0.05, 0.96, -0.505, 0], [0.05, 0.96, 0.505, 0]]) H2.box(dust, w, 0.02, d, rim, sx + dx, sy + 0.004, sz + dz);   // the pit's edges
+        const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d");
+        let sd = 7; const r2 = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+        c2.fillStyle = "#6b5137"; c2.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 5200; i++) {   // grains: brown, ochre, grey and dark specks
+          const t = r2(), col = t < 0.35 ? "#5a412b" : t < 0.6 ? "#7d6244" : t < 0.78 ? "#8f7655" : t < 0.9 ? "#3e2d1f" : "#9b8f7e";
+          c2.fillStyle = col; c2.globalAlpha = 0.55 + r2() * 0.45; const z = 0.6 + r2() * 2.2; c2.fillRect(r2() * 256, r2() * 256, z, z * (0.6 + r2() * 0.8));
+        }
+        c2.globalAlpha = 1;
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 8;
+        const N = 36, eg = new PlaneGeometry(0.99, 0.99, N, N); eg.rotateX(-Math.PI / 2);   // (״עפר צריך להיות הרבה״, 20:37: גבוה ומלא עד השוליים)
+        const P = eg.attributes.position, col = new Float32Array(P.count * 3);
+        for (let i = 0; i < P.count; i++) {
+          const x = P.getX(i), z = P.getZ(i), e = Math.min(1, Math.max(Math.abs(x), Math.abs(z)) / 0.495);   // 0 the middle .. 1 the edge
+          const h = 0.006 + 0.15 * Math.pow(1 - e * e, 1.4) + 0.018 * Math.sin(x * 23 + z * 7) * Math.cos(z * 19 - x * 5) * (1 - e) + (r2() - 0.5) * 0.01 * (1 - e);
+          P.setY(i, h);
+          const k = 1 - 0.3 * Math.pow(e, 3); col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = k;   // darker toward the pit's edges
+        }
+        eg.setAttribute("color", new BufferAttribute(col, 3)); eg.computeVertexNormals();
+        const em = new Mesh(eg, new MeshStandardMaterial({ map: tx, vertexColors: true, roughness: 1 })); em.position.set(sx, sy + 0.002, sz); em.receiveShadow = true; dust.add(em);
+        const cg = new IcosahedronGeometry(1, 0), cm = new MeshStandardMaterial({ color: 0x5e4630, roughness: 1, flatShading: true });
+        const clods = new InstancedMesh(cg, cm, 130), M4 = new Matrix4(), Q = new Quaternion(), E = new Euler(), SV = new Vector3(), PV = new Vector3();
+        for (let i = 0; i < 130; i++) {   // small clods and grains on the earth
+          const x = (r2() - 0.5) * 0.9, z = (r2() - 0.5) * 0.9, e = Math.max(Math.abs(x), Math.abs(z)) / 0.495, r = 0.006 + r2() * (i < 24 ? 0.026 : 0.012);
+          E.set(r2() * 6, r2() * 6, r2() * 6); Q.setFromEuler(E); SV.set(r, r * (0.6 + r2() * 0.4), r * (0.8 + r2() * 0.4));
+          PV.set(sx + x, sy + 0.002 + 0.006 + 0.15 * Math.pow(Math.max(0, 1 - e * e), 1.4) + r * 0.3, sz + z); M4.compose(PV, Q, SV); clods.setMatrixAt(i, M4);
+        }
+        clods.instanceMatrix.needsUpdate = true; clods.castShadow = true; dust.add(clods);
       }
       ctx2.shared.sotahSlab = {
         on: false,
         set(v) {
-          this.on = !!v; dust.visible = this.on;
+          this.on = !!v; dust.visible = this.on; if (sotahBase) sotahBase.visible = !this.on;   // SOTAH_EARTH_700
           if (this.on) { slab.position.set(sx - 0.62, sy + 0.5, sz); slab.rotation.set(0, 0, 1.25); }   // lifted, leaning on its west edge
           else { slab.position.set(sx, sy, sz); slab.rotation.set(0, 0, 0); }
           if (ctx2.requestRender) ctx2.requestRender();
@@ -2322,7 +2352,11 @@
           title: "״וטבלא של שיש, וטבעת היתה קבועה בה. וכשהוא מגביהה, נוטל עפר מתחתיה״ (סוטה ב, ב).",
           anchor: () => { g.updateMatrixWorld(true); _sp.set(sx, sy + 1.1, sz).applyMatrix4(g.matrixWorld); return [_sp.x, _sp.y, _sp.z]; },
           get: () => !!ctx2.shared.sotahSlab.on,
-          set: (on) => { ctx2.shared.sotahSlab.set(on); if (typeof ctx2.shared.opMark === "function") ctx2.shared.opMark("sh_sota", on ? "o1" : "o0"); }   // (והשורה שבכרטיס מסומנת כמותו)
+          set: (on) => {
+            ctx2.shared.sotahSlab.set(on); if (typeof ctx2.shared.opMark === "function") ctx2.shared.opMark("sh_sota", on ? "o1" : "o0");   // (והשורה שבכרטיס מסומנת כמותו)
+            // SOTAH_CLOSE_700: בהסרה - המבט מתקרב אל העפר (כמו בשורה שבכרטיס, 70-ui.slots.js)
+            if (on && ctx2.ui && typeof ctx2.ui.fly === "function") { const sh = ctx2.shared.otem && ctx2.shared.otem.mode === "shemaya"; ctx2.ui.fly(sh ? [-9.9, 24.0, -5.9] : [-7.3, 24.0, -5.9], [-8.6, 22.1, -7.4]); }
+          }
         });
       }
     }
