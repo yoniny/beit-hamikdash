@@ -12,6 +12,7 @@
     if (typeof ark_kit !== "function") return;
     const LK = typeof MNT_LISHKA === "object" ? MNT_LISHKA : { L: 12, D: 10, X: [104.5, 221.5] }, AM = typeof MNT_AMUD === "object" ? MNT_AMUD : { x: 106, z: 8, r: 2 };
     const AR = typeof MNT_ARON === "object" ? MNT_ARON : { x: 224, z: 7 }, Y0 = (ctx.LV && ctx.LV.HAR || 0) + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3);
+    try { rishonWalkers(ctx); } catch (e) { console.warn("[walkers]", e && e.message); }   // WALKERS_R_700 (למטה)
     return tm_hakhel(ctx, {
       house: "rishon", KK: ark_kit(), hpKit: ark_hpKit, CX: 163, CZ: 0, Y0, floorFrom: 20,
       // inside the low wall (2 thick) and east of the inner court's podium (x 98.5), without the chambers, the steps up to the inner court's
@@ -31,3 +32,95 @@
       womenRect: [204, 226, -52, 52]
     });
   }
+
+  // WALKERS_R_700 (יוני, 17.12.2026: ״תוסיף אנשים הולכים בבית ראשון - לפי הכללים״; ״במבט קרוב, ישנם אנשים שהולכים כהנים בעזרה ורגילים
+  // בכל מקום אחר, אבל הם לא נמצאים בבית ראשון״): כמו WALKERS_503 של בית שני (sheni/src/57-chatat.js) - אותם הכללים: כהנים בעזרה
+  // הפנימית (חצר הכהנים), ובחצר החיצונה ובהר הבית ישראל בגלימה וכיפה (אנשים בלבד - כלל המודל); נראים כשהמבט קרוב (עד 260 אמות מן האזור),
+  // ונעלמים בזמן הדגמה, שלא יעברו בתוך דמויותיה. הדרכים - רשת משבצות של 2.5 אמות: משבצת פנויה כשהרצפה שבה (ctx.shared.floorY) היא
+  // רצפת האזור ואין עליה דבר. WALKERS_EAGER_700: הדמויות נבנות בטעינה, ומהודרות עם הסצנה (FLY_HITCH_603) - ההתקרבות אינה מכבידה.
+  // האזורים, מספרם, מהירותם ובגדיהם - בחירות מודל
+  function rishonWalkers(ctx) {
+    if (typeof ark_kit !== "function" || typeof tm_figKit !== "function" || !ctx.scene) return;
+    const WGRP = new Group(); WGRP.name = "walkersAll"; WGRP.userData.noPickTree = true; ctx.scene.add(WGRP);
+    const FKW = tm_figKit(ctx, ark_kit(), WGRP);
+    if (!FKW) return;
+    const AZY = (typeof LV === "object" && LV.AZ) || 6, WCY = ((typeof LV === "object" && LV.HAR) || 0) + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3);
+    const ZONES = [
+      // חצר הכהנים (CO: x ±93.5, z ±67.5) - הבית, המזבח, הים, המכונות והלשכות אינם ברצפתה ויוצאים מן הרשת מעצמם
+      { k: "azarah", x0: -92, x1: 92, z0: -66, z1: 66, y: AZY, n: 6, priest: true },
+      // החצר החיצונה (20-mount.js: x 93.5..228.5, z ±67.5, רצפתה 3 מעל ההר)
+      { k: "outer", x0: 100, x1: 226, z0: -65, z1: 65, y: WCY, n: 7 },
+      // הר הבית - בדרום, שבו ״רוב״ הריוח (מידות ב, א), כבבית שני
+      { k: "mount", x0: 0, x1: 220, z0: 92, z1: 220, y: (typeof LV === "object" && LV.HAR) || 0, n: 8 }
+    ];
+    const ROBES = [0x3e4a5a, 0x5a4632, 0x2c2a28, 0x4f5a3a, 0x6a5a48, 0x30343c, 0x5a3c30, 0x464646];
+    for (const Z of ZONES) Z.K = Array.from({ length: Z.n }, (_, w) => Z.priest ? FKW.kohen(20 + w, "walker_" + Z.k) : FKW.kohen(20 + w, "walker_" + Z.k, ROBES[(w * 3 + Z.k.length) % ROBES.length]));
+    const CS = 2.5, demoOn = () => (ctx.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } });
+    const fy = (x, z, top) => { const f = ctx.shared.floorY; const v = f ? f(x, top, z) : null; return typeof v === "number" && isFinite(v) ? v : null; };
+    const build = (Z) => { Z.nx = Math.max(1, Math.floor((Z.x1 - Z.x0) / CS)); Z.nz = Math.max(1, Math.floor((Z.z1 - Z.z0) / CS)); Z.ok = new Uint8Array(Z.nx * Z.nz); Z.h = new Float32Array(Z.nx * Z.nz); Z.free = []; Z.bi = 0; Z.ready = false; };
+    // (הרשת נמדדת במנות, 120 משבצות בכל פריים - בלי עצירה כשמתקרבים בפעם הראשונה)
+    const stepBuild = (Z) => {
+      const top = Z.y + 40, N = Z.nx * Z.nz, end = Math.min(N, Z.bi + 120);
+      const t0 = performance.now();   // WALKERS_EAGER_700: לכל היותר 4 מ״ש בכל פריים (במחשב חלש 120 משבצות היו כמה מאות מ״ש)
+        for (; Z.bi < end && performance.now() - t0 < 4; Z.bi++) { const i = Math.floor(Z.bi / Z.nz), j = Z.bi % Z.nz;
+        const x = Z.x0 + (i + 0.5) * CS, z = Z.z0 + (j + 0.5) * CS, y0 = fy(x, z, top);
+        if (y0 == null || Math.abs(y0 - Z.y) > 0.2) continue;
+        let flat = true;
+        for (const [dx, dz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const y1 = fy(x + dx, z + dz, top); if (y1 == null || Math.abs(y1 - y0) > 0.25) { flat = false; break; } }
+        if (!flat) continue;
+        Z.ok[i * Z.nz + j] = 1; Z.h[i * Z.nz + j] = y0; Z.free.push(i * Z.nz + j);
+      }
+      if (Z.bi < N) return;
+      Z.ready = true; Z.W = [];
+      if (Z.free.length < 6) return;
+      let sd = 700 + Z.k.length * 17; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+      Z.rnd = rnd;
+      for (let w = 0; w < Z.n; w++) {
+        const K = Z.K[w], c = Z.free[Math.floor(rnd() * Z.free.length)];
+        const W = { K, c, x: Z.x0 + (Math.floor(c / Z.nz) + 0.5) * CS, z: Z.z0 + (c % Z.nz + 0.5) * CS, yaw: rnd() * 6.283, tx: null, tz: null, wait: rnd() * 4, ph: rnd() * 6 };
+        W.y = Z.h[c]; FKW.stand(K, W.x, W.y, W.z, W.yaw, 0); K.G.visible = false; Z.W.push(W);   // (WALKERS_EAGER_700: נראה רק בלולאה, אחרי Z.shown)
+      }
+    };
+    const cellAt = (Z, x, z) => { const i = Math.floor((x - Z.x0) / CS), j = Math.floor((z - Z.z0) / CS); return i < 0 || j < 0 || i >= Z.nx || j >= Z.nz ? -1 : i * Z.nz + j; };
+    const lineFree = (Z, x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 0.8); for (let s = 0; s <= n; s++) { const c = cellAt(Z, x0 + (x1 - x0) * s / n, z0 + (z1 - z0) * s / n); if (c < 0 || !Z.ok[c]) return false; } return true; };
+    const pick = (Z, W) => {
+      for (let k = 0; k < 24; k++) {
+        const c = Z.free[Math.floor(Z.rnd() * Z.free.length)], x = Z.x0 + (Math.floor(c / Z.nz) + 0.5) * CS, z = Z.z0 + (c % Z.nz + 0.5) * CS;
+        if (Math.hypot(x - W.x, z - W.z) < 6 || Math.hypot(x - W.x, z - W.z) > 40) continue;
+        if (lineFree(Z, W.x, W.z, x, z)) { W.tx = x; W.tz = z; return; }
+      }
+      W.wait = 2;
+    };
+    const _cp = new Vector3();
+    let lastT = null;
+    ctx.animated.push((tms) => {
+      const t = tms / 1000, dt = lastT == null ? 0 : Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+      const cam = ctx.camera; if (!cam) return;
+      cam.getWorldPosition(_cp);
+      const busy = demoOn();
+      for (const Z of ZONES) {
+        const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;
+        const near = !busy && Math.hypot(_cp.x - cx, _cp.z - cz) < R && _cp.y < Z.y + 300;
+        if (!near) { if (Z.W) for (const W of Z.W) W.K.G.visible = false; continue; }
+        if (Z.bi == null) build(Z);
+        if (!Z.ready) { const fl = ctx.shared.isFlying; if (!(fl && fl())) stepBuild(Z); continue; }   // (WALKERS_EAGER_700: לא בזמן תעופה)
+        // WALKERS_EAGER_700: הפעם הראשונה שהדמויות נראות (העלאת הצורות, והציור הראשון שלהן ושל צלן) - לא באמצע תעופה, אלא כשהיא נגמרת
+        if (!Z.shown) { const fl = ctx.shared.isFlying; if (fl && fl()) continue; Z.shown = true; }
+        for (const W of Z.W) {
+          W.K.G.visible = true;
+          if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
+          if (W.tx == null) { pick(Z, W); continue; }
+          const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 2.1 * dt;
+          if (d < 0.2) { W.tx = null; W.wait = 1.5 + Z.rnd() * 5; FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); continue; }
+          const goal = Math.atan2(dx, dz); let dy = goal - W.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+          W.yaw += dy * Math.min(1, dt * 4);
+          const s = Math.min(v, d); W.x += dx / d * s; W.z += dz / d * s;
+          const c = cellAt(Z, W.x, W.z); if (c >= 0 && Z.ok[c]) W.y = Z.h[c];
+          W.ph += dt * 10.5;
+          FKW.stand(W.K, W.x, W.y + Math.abs(Math.sin(W.ph)) * 0.04, W.z, W.yaw, 0);
+        }
+      }
+    });
+    ctx.shared.walkers = { zones: ZONES, build };   // (לבדיקות)
+  }
+

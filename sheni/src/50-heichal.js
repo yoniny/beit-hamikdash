@@ -2312,6 +2312,19 @@
         }
       };
       ctx2.labels.push({ text: "טבלא של שיש וטבעת — עפר הסוטה", x: sx, y: sy + 1.7, z: sz, size: 0.9 });
+      // SOTAH_PILL_700 (יוני, 17.12.2026 18:07: ״תבדוק את המתג של הטבלה... כבר 3 פעמים תוקן ולא מוצג״; 18:08: ״אני רוצה לראות את המתג
+      // הצף!״): עד עכשיו המתג היה רק שורה בכרטיס של המקום. עכשיו גם כפתור צף על המודל, מעל הטבלה - כמו ״הסר ענן״. אותו מצב כמו השורה
+      // (ctx2.shared.sotahSlab.on); מקומו בעולם בכל פריים (אחרי ההזזה של המידות, WARP)
+      {
+        const _sp = new Vector3();
+        (ctx2.shared.modelButtons || (ctx2.shared.modelButtons = [])).push({
+          id: "sotahSlab", label: "הסר את הטבלה", labelOn: "החזר את הטבלה", maxDist: 45,
+          title: "״וטבלא של שיש, וטבעת היתה קבועה בה. וכשהוא מגביהה, נוטל עפר מתחתיה״ (סוטה ב, ב).",
+          anchor: () => { g.updateMatrixWorld(true); _sp.set(sx, sy + 1.1, sz).applyMatrix4(g.matrixWorld); return [_sp.x, _sp.y, _sp.z]; },
+          get: () => !!ctx2.shared.sotahSlab.on,
+          set: (on) => { ctx2.shared.sotahSlab.set(on); if (typeof ctx2.shared.opMark === "function") ctx2.shared.opMark("sh_sota", on ? "o1" : "o0"); }   // (והשורה שבכרטיס מסומנת כמותו)
+        });
+      }
     }
     // 1.4.0: the gold liners of the room are the CARVED gold (Yoma 54a "כרובים דצורתא"; I Kings 6:29 - cherubim, palms, open flowers), the
     // First Temple plugin's canvas carving (45-vessels.js int_carvedMat); plain gold if that fails

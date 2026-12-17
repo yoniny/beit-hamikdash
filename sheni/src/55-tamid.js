@@ -348,7 +348,9 @@
     // הכלים ומרחקיהם - בחירות מודל: ״המוצג כאן להמחשה בלבד״, לא מקומם ולא גודלם ביחס לבניין. הלשונות - אות באות מן הספרייה (תמיד 88,
     // מידות 89, ערכין 134)
     //@@include kel-kit
-    const EXH_AT = [104, 0, 150], EXH_SP = 5.2, EXH_H = 0.9;   // EXH_BIG_603: מרחק 5.2 ושולחן נמוך (עד 6.0.2: 3.4 ו־1.6) - לכלים המוגדלים
+    // EXH_APART_700 (יוני, 17.12.2026 16:53: ״כל הכלים בתצוגת יחיד נכנסו אחד בתוך השני וצריך להרחיקם האחד מן השני״): מרחק 6.4 (היה 5.2),
+    // וכל כלי עד 3.6 אמות לרוחב (היה 4.4) - בין כלי לכלי לפחות 2.8 אמות (היו 0.8)
+    const EXH_AT = [104, 0, 150], EXH_SP = 6.4, EXH_H = 0.9, EXH_W = 3.6;   // EXH_BIG_603: מרחק 5.2 ושולחן נמוך (עד 6.0.2: 3.4 ו־1.6) - לכלים המוגדלים
     const EXH_LIST = [
       // SPECIAL_ITEMS_503 (יוני, 14.12.2026: ״למה אין מחתות, מזרקים, ועוד כלים שכבר נמצאים בשימוש״): כל כלי שבהדגמות, לא רק מה שנזכר
       // בשמו במסכת תמיד - כסדר השימוש בהם; כלי של הדגמה אחרת (בזיכי הפסח, צלוחית הניסוך, הקלתות והסל) - make: אותה הצורה שבהדגמה שלו
@@ -390,7 +392,7 @@
       centers: {},
       fly(k) {
         const C = this.centers[k];
-        if (C) return { pos: [C.x, C.top + 2.6, C.z + 7.2], target: [C.x, C.y, C.z] };
+        if (C) return { pos: [C.x, C.top + 2.2, C.z + 6.0], target: [C.x, C.y, C.z] };   // (EXH_APART_700: קרוב יותר - הכלים עד 3.6 לרוחב, לא 4.4)
         // (before the stand is built - not built here, it builds the whole morning world: the same WARP shift as build())
         const cx = EXH_AT[0] + (EXH_LIST.length - 1) * EXH_SP / 2; let o = { x: 0, z: 0 };
         try { const q = WARP.p([cx, EXH_AT[1], EXH_AT[2]]); o = { x: q[0] - cx, z: q[2] - EXH_AT[2] }; } catch (_) {}
@@ -443,7 +445,7 @@
             return [];
           };
           const objs = e.kit ? kitOf() : e.make ? made() : e.ids.map((id) => { const P0 = w.props[id]; return P0 && P0.o ? P0.o.clone(true) : null; });
-          // EXH_BIG_603: כל כלי מוגדל, כבעמדה של בית ראשון - כל הכלים שבמקום אחד יחד, עד 4.4 אמות לרוחב ו־3.2 לגובה, ולא פחות
+          // EXH_BIG_603: כל כלי מוגדל, כבעמדה של בית ראשון - כל הכלים שבמקום אחד יחד, עד EXH_W (עכשיו 3.6) לרוחב ו־3.2 לגובה, ולא פחות
           // מגודלם (עד 6.0.2 בגודלם בהדגמה, על שולחן גבוה - קטנים מאוד מן המבט). ההגדלה - בחירת מודל: ״להמחשה בלבד״
           const ig = new Group(), bb = new Box3();
           let cur = 0;
@@ -465,10 +467,9 @@
           });
           ig.updateMatrixWorld(true); bb.setFromObject(ig);
           const isz = bb.max.clone().sub(bb.min), ic = bb.getCenter(new Vector3());
-          // EXH_FIT_700 (יוני, 17.12.2026: ״במקל מופיע הסירות... במגרפה מופיע הסכין״): כלי הערכה (kit) אינם במידות אמה, וגדולים
-          // מן המשבצת (5.2 אמות) - המזלג נכנס אל הסכין, והיעה אל המקל. הם מוקטנים אל 4.4 אמות; כלי ההדגמה - לא פחות מגודלם, כמו עד עכשיו
-          const fit = Math.min(8, 4.4 / Math.max(isz.x, isz.z, 0.01), 3.2 / Math.max(isz.y, 0.01));
-          const s = e.kit ? fit : Math.max(1, fit);
+          // EXH_FIT_700 + EXH_APART_700: כל כלי - גם כלי הערכה (kit), שאינם במידות אמה, וגם כלי ההדגמה - מוקטן או מוגדל עד EXH_W לרוחב
+          // ו־3.2 לגובה; לפני כן הגדול נשאר בגודלו, ונכנס אל הכלי שלידו
+          const s = Math.min(8, EXH_W / Math.max(isz.x, isz.z, 0.01), 3.2 / Math.max(isz.y, 0.01));
           ig.scale.setScalar(s);
           ig.position.set(p[0] - ic.x * s, p[1] + 0.03 - bb.min.y * s, p[2] - ic.z * s);
           g.add(ig);

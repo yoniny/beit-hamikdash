@@ -3149,6 +3149,7 @@
   ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
+  ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's
   // solids: the demonstrations' figures and props are not among them); Beit Sheni's kiddush keeps its side view clear with it (55-tamid.js)
   ctx.shared.sightHit = (a, b) => {

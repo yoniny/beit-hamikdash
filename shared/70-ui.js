@@ -1657,6 +1657,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // 1.0.2 (item 4): a row with an id (the ctx.shared key of its switch) is found by the cards' chips: OPS_BY_ID[id]; row.short = its
       // name in a card with two rows, row.chips = { key: the chip's short label }, row.cardFly = a chip also flies (the subject moves)
       const OPS_BY_ID = {};
+      ctx.shared.opMark = (id, key) => { const r = OPS_BY_ID[id]; if (r && typeof r.mark === "function") r.mark(key); };   // SOTAH_PILL_700: a switch pressed elsewhere (a pill on the model) marks its row too
       const opRow = function(row) {
         OPS.push(row);
         if (row.id) OPS_BY_ID[row.id] = row;
@@ -2929,6 +2930,24 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // reasonable size and nothing solid hides it (1.0.17 / 1.0.19 logic); while it is off the pill offers "☁ החזר את הענן" (the cloud
       // also comes back by itself once the camera has been near it and goes more than 75 amot away, as before)
       const cloudSeen = { show: false, scale: 1 };
+      // KK_WALK_CLOUD_700 (יוני, 17.12.2026: ״במצב הליכה בקה״ק - שתהיה אפשרות להסיר את הענן״): ההולך שבתוך קודש הקדשים עומד בתוך הענן -
+      // מבדיקת הקרן (cloudClear) ומעוגן הכפתור (מרכז הענן, מאחורי העין או צמוד לה) הכפתור לא הופיע. עכשיו, במצב הליכה ובתוך הדביר (סביב
+      // ctx.shared.devirCenter - בשני הבתים): הכפתור תמיד, לפני העין. ההסרה שואלת קודם, כמו תמיד
+      const _kkF = new Vector3();
+      const inKKwalk = () => {
+        const w = ctx.shared.walkMode; if (!(w && w.on) || !ctx.camera) return false;
+        const c = ctx.camera.position;
+        return Math.abs(c.x - KKC.x) < 10.5 && Math.abs(c.z - KKC.z) < 10.5 && c.y > KKC.y - 25 && c.y < KKC.y + 12;
+      };
+      // (בבית ראשון כפתור מעל רצפת הבית המשופעת עולה איתה - הסליט place של 70-ui.slots.js; העין כבר בגובה הרצפה, ולכן העוגן מורד כנגד)
+      const kkWalkAnchor = () => {
+        // (לאורך כיוון המבט עצמו, עם הנטייה - העין של ההליכה מביטה מעט למטה, אל ההולך; עד עכשיו העוגן היה בגובה העין ויצא מעל המסך)
+        const cam = ctx.camera; cam.getWorldDirection(_kkF);
+        const x = cam.position.x + _kkF.x * 4, z = cam.position.z + _kkF.z * 4, y = cam.position.y + _kkF.y * 4 - 0.4;
+        const HS = ctx.shared.houseSlope;
+        try { if (HS && typeof HS.at === "function" && typeof HS.hw === "number" && x <= HS.x0 && x >= HS.x1 && Math.abs(z) <= HS.hw) { const y2 = y - HS.at(x); if (y2 <= HS.floor + 13) return [x, y2, z]; } } catch (_) {}
+        return [x, y, z];
+      };
       {
         const cv = new Vector3();
         // 1.0.19: the "remove cloud" button must appear only while the cloud is really seen: besides its size on screen we
@@ -3033,6 +3052,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               show = true;
             }
           }
+          if (inKKwalk()) { show = true; cloudSeen.scale = 1; }   // KK_WALK_CLOUD_700
           cloudSeen.show = show;
         });
       }
@@ -6316,11 +6336,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         reg({
           id: "ui-cloud", label: "☁ הסר ענן", labelOn: "☁ החזר את הענן", removal: true,
           //@@slot buildUI.after-reg
-          anchor: [KKC.x, KKC.y, KKC.z], maxDist: 1e9, occlude: false,   // the cloud has its own ray test (cloudSeen)
+          anchor: () => (inKKwalk() ? kkWalkAnchor() : [KKC.x, KKC.y, KKC.z]), maxDist: 1e9, occlude: false,   // the cloud has its own ray test (cloudSeen); KK_WALK_CLOUD_700: in walk mode inside the devir - before the eye
           get: () => !cloudOn,
           set: (on) => { if (on) askRemoveCloud(() => setCloud(false)); else setCloud(true); },
           show: () => cloudSeen.show, scale: () => cloudSeen.scale,
-          scope: (c) => !c || /הר הבית|עיר דוד/.test(c.group + " " + c.title)   // PILL_SCOPE_N8: not over the court, the house or the cells
+          scope: (c) => inKKwalk() || !c || /הר הבית|עיר דוד/.test(c.group + " " + c.title)   // PILL_SCOPE_N8: not over the court, the house or the cells (KK_WALK_CLOUD_700: but always to the walker in the devir)
         });
         // the house: its south wall, its roof and the interior pieces on that side (ctx.cutaway) - seen from the south or from above
         if (has(ctx.cutaway)) reg({
