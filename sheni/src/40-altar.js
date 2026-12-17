@@ -154,7 +154,23 @@
         const wt = new Mesh(new BoxGeometry(0.96, 0.02, 0.96), wM); wt.position.set(x0 - 0.5, F + 0.035, z1 + 0.8); wt.visible = false; wt.userData.noPick = true; grp.add(wt);
         const L = ctx2.shared.shitinSlabs = ctx2.shared.shitinSlabs || [];
         L.push({ sl, rg, wt, x: x0 - 0.5, z: z1 + 0.8, ry: rg && rg.position ? rg.position.y : F + 0.12 });
-        ctx2.shared.shitinSlab = { open: false, set(v) { this.open = !!v; for (const q of ctx2.shared.shitinSlabs) { const dx = this.open ? -1.35 : 0; if (q.sl) q.sl.position.x = q.x + dx; if (q.rg) q.rg.position.x = q.x + dx; q.wt.visible = this.open; } } }; }
+        // SHITIN_HINGE_700 (יוני, 17.12.2026 21:08, על טבלת הסוטה: ״רק צריך להיות מחובר כאילו עם צירים״; ועל זו: ״אמת המים בעזרה גם היתה עם
+        // טבלה?... א״כ גם צריך להיות סגור ופתיחה במתג צף״): הטבלה נפתחת כמכסה על ציר שבשפתה המערבית (עד עכשיו הונחה אמה וחצי ממערב),
+        // ויש לה כפתור צף. הציר והזווית - בחירת מודל
+        { for (const dz of [-0.3, 0.3]) { const k = new Mesh(new CylinderGeometry(0.03, 0.03, 0.14, 12), M2.bronze); k.rotation.x = Math.PI / 2; k.position.set(x0 - 1.0, F + 0.03, z1 + 0.8 + dz); grp.add(k); } }
+        ctx2.shared.shitinSlab = { open: false, set(v) { this.open = !!v; const a = this.open ? 1.25 : 0, c = Math.cos(a), s2 = Math.sin(a);
+          for (const q of ctx2.shared.shitinSlabs) { const hx = q.x - 0.5;
+            if (q.sl) { q.sl.position.set(hx + 0.5 * c - 0.04 * s2, F + 0.5 * s2 + 0.04 * c, q.z); q.sl.rotation.set(0, 0, a); }
+            if (q.rg) { q.rg.position.set(hx + 0.5 * c - (q.ry - F) * s2, F + 0.5 * s2 + (q.ry - F) * c, q.z); q.rg.rotation.set(Math.PI / 2, 0, a, "ZXY"); }
+            q.wt.visible = this.open; }
+          if (ctx2.requestRender) ctx2.requestRender(); } };
+        (ctx2.shared.modelButtons || (ctx2.shared.modelButtons = [])).push({
+          id: "shitinSlab", label: "פתח את הטבלה — יורדין לשית", labelOn: "סגור את הטבלה", maxDist: 45,
+          title: "״מקום היה שם אמה על אמה, וטבלא של שיש, וטבעת היתה קבועה בה, שבו יורדין לשית ומנקין אותו״ (מדות ג, ג).",
+          anchor: () => { const o = sl; o.updateMatrixWorld(true); const p = o.getWorldPosition(new Vector3()); return [p.x, p.y + 1.1, p.z]; },
+          get: () => !!ctx2.shared.shitinSlab.open,
+          set: (on) => { const f = ctx2.shared.features && ctx2.shared.features.aqueductMouth; if (f) { if (on) f.on(); else f.off(); } else ctx2.shared.shitinSlab.set(on); }
+        }); }
       // 1.9.3 (the user, of the kuntres' author's note 8: "להוסיף כשיטה אחרי שיש מקור"): LEVI'S READING - Zevachim 54a "מאי לא היה לה
       // יסוד? רב אמר: בבנין, לוי אמר: בדמים" (130, line 1872); Rashi "לוי אומר בדמים - יסוד היה על פני כל המזרח אבל לא נותנין דמים בחלקו
       // של יהודה" (2191, line 2599). The yesod runs on along the east and the south as well (the south - under the ramp's head, which

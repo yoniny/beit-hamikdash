@@ -2294,6 +2294,12 @@
       // SOTAH_LIFT_700 (יוני, 17.12.2026: ״אין מתג הסר את הטבלה״): הטבלה והטבעת בקבוצה משלה; במתג ״הסר את הטבלה״ היא מוגבהת ונשענת
       // ממערב למקומה (״וכשהוא מגביהה, נוטל עפר מתחתיה״), ונראה הבור הרדוד ובו העפר. עומק הבור, צבע העפר ומקום ההשענה - בחירת מודל
       const slab = new Group(); slab.name = "sotahSlab"; slab.position.set(sx, sy, sz); g.add(slab);
+      {   // SOTAH_HINGE_700: two bronze hinges on the slab's west edge (the knuckle on the floor, its leaf on the slab)
+        for (const dz of [-0.3, 0.3]) {
+          const k = new Mesh(new CylinderGeometry(0.03, 0.03, 0.14, 12), M2.bronze); k.rotation.x = Math.PI / 2; k.position.set(sx - 0.5, sy + 0.03, sz + dz); k.castShadow = true; g.add(k);
+          H2.box(slab, 0.1, 0.012, 0.12, M2.bronze, -0.44, 0.08, dz);   // its leaf on the slab's top
+        }
+      }
       H2.box(slab, 1, 0.08, 1, M2.marble, 0, 0, 0);
       H2.ring(slab, 0.18, 0.04, M2.bronze, 0, 0.12, 0);
       const dust = new Group(); dust.name = "sotahDust"; dust.visible = false; g.add(dust);
@@ -2336,7 +2342,9 @@
         on: false,
         set(v) {
           this.on = !!v; dust.visible = this.on; if (sotahBase) sotahBase.visible = !this.on;   // SOTAH_EARTH_700
-          if (this.on) { slab.position.set(sx - 0.62, sy + 0.5, sz); slab.rotation.set(0, 0, 1.25); }   // lifted, leaning on its west edge
+          // SOTAH_HINGE_700 (יוני, 17.12.2026 21:08: ״רק צריך להיות מחובר כאילו עם צירים״): הטבלה נפתחת כמכסה על ציר שבשפתה המערבית -
+          // שפתה המערבית נשארת במקומה, והמזרחית עולה (72 מעלות). הציר והזווית - בחירת מודל
+          if (this.on) { const a = 1.25; slab.position.set(sx - 0.5 + 0.5 * Math.cos(a), sy + 0.5 * Math.sin(a), sz); slab.rotation.set(0, 0, a); }
           else { slab.position.set(sx, sy, sz); slab.rotation.set(0, 0, 0); }
           if (ctx2.requestRender) ctx2.requestRender();
         }
