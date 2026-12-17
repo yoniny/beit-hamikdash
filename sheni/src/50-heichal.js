@@ -2296,8 +2296,8 @@
       const slab = new Group(); slab.name = "sotahSlab"; slab.position.set(sx, sy, sz); g.add(slab);
       {   // SOTAH_HINGE_700: two bronze hinges on the slab's west edge (the knuckle on the floor, its leaf on the slab)
         for (const dz of [-0.3, 0.3]) {
-          const k = new Mesh(new CylinderGeometry(0.03, 0.03, 0.14, 12), M2.bronze); k.rotation.x = Math.PI / 2; k.position.set(sx - 0.5, sy + 0.03, sz + dz); k.castShadow = true; g.add(k);
-          H2.box(slab, 0.1, 0.012, 0.12, M2.bronze, -0.44, 0.08, dz);   // its leaf on the slab's top
+          const k = new Mesh(new CylinderGeometry(0.045, 0.045, 0.2, 14), M2.bronze);   /* (יוני, 01:04: ״אין צירים״ - גדולים יותר, ועלה גם מתחת לטבלה) */ k.rotation.x = Math.PI / 2; k.position.set(sx - 0.5, sy + 0.03, sz + dz); k.castShadow = true; g.add(k);
+          H2.box(slab, 0.22, 0.014, 0.18, M2.bronze, -0.39, 0.08, dz); H2.box(slab, 0.22, 0.014, 0.18, M2.bronze, -0.39, -0.014, dz);   // its leaves, on the slab's top and under it
         }
       }
       H2.box(slab, 1, 0.08, 1, M2.marble, 0, 0, 0);
@@ -5848,8 +5848,27 @@
       }
     }
     await tm_yield();   // LOAD_SLICE_R10
-    const rockMat = M2.stone.clone();
-    rockMat.color = new Color(12167564);
+    // EVEN_PLAIN_700 (יוני, 18.12.2026, על צילום של אבן השתייה: ״אבן השתייה שיש בה צלב״): עד כאן האבן הייתה העתק של חומר אבני
+    // הגזית (M2.stone), וקווי החיבור שבין הנדבכים חצו את הלוח כשתי וערב. האבן היא סלע טבעי ולא גזית (״אבן היתה שם״, יומא ה, ב) - ולכן
+    // משטח משלה: כתמים רכים, גרגור דק ומעט גומות, בלי נדבכים ובלי חיבורים - כמו בבית ראשון (ROCK_PLAIN_501, src/55-interior.js).
+    const rockMat = new MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
+    {
+      const hh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+      const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d");
+      c.fillStyle = "#b9a58c"; c.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 110; i++) {
+        const pit = i >= 70, x = hh(i * 1.71 + 3) * 256, y = hh(i * 2.93 + 7) * 256, r = pit ? 1.6 + hh(i * 9.3) * 2.6 : 18 + hh(i * 4.13) * 46;
+        const a = pit ? 0.22 + hh(i * 3.9) * 0.18 : (0.05 + hh(i * 5.7) * 0.08) * 1.4, col = pit ? "92,78,60" : hh(i * 6.31) > 0.5 ? "226,212,186" : "132,114,90";
+        for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {   // גם מעבר לשולי האריח - בלי תפר
+          const g = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+          g.addColorStop(0, "rgba(" + col + "," + a + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
+          c.fillStyle = g; c.beginPath(); c.arc(x + ox, y + oy, r, 0, Math.PI * 2); c.fill();
+        }
+      }
+      for (let i = 0; i < 1600; i++) { c.fillStyle = hh(i * 7.7) > 0.5 ? "rgba(104,90,70,0.16)" : "rgba(236,226,206,0.16)"; c.beginPath(); c.arc(hh(i * 2.37 + 11) * 256, hh(i * 3.61 + 13) * 256, 0.5 + hh(i * 5.03) * 0.9, 0, Math.PI * 2); c.fill(); }
+      const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = RepeatWrapping; tx.colorSpace = SRGBColorSpace; tx.repeat.set(0.5, 0.5); tx.anisotropy = 4;
+      rockMat.map = tx; rockMat.color = new Color(0xBEB093);
+    }
     // EVEN_AS_RISHON_603 (יוני, 14.12.2026: ״אין כל מקור לצורה זו לאבן השתיה ולכאורה ציורה כבית ראשון״; 26: כמו בבית ראשון): לוח
     // שטוח כבבית ראשון (src/55-interior.js) - שתי אמות ממזרח למערב ושלוש מצפון לדרום, וקו המתאר שלו; גבוה שלוש אצבעות (״גבוהה מן
     // הארץ שלש אצבעות״, יומא ה, ב). עד 6.0.2 - גוף בעל שתים עשרה פאות, שטוח וגבשושי, בלי מקור. הגודל וקו המתאר - בחירת מודל, כשם

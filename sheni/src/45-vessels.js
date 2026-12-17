@@ -902,16 +902,26 @@
         ctx2.labels.push({ text: "דולק", x: q[0], y: FL + FLY + 0.5, z: q[1], size: 0.36, box: true, rim: "#3f9a55", layers: ["menMorning", "menLit" + i, lay], far: 30 });   // (הבדיקה בעין: שבע תוויות זו ליד זו נערמו - רק על הדולקים, ותווית אחת מעליהם אומרת את השאר)
       }
     }
-    const morR = new Group(), morA = new Group(); g.add(morR, morA); ctx2.layers.morR = morR; ctx2.layers.morA = morA;
+    const morR = new Group(), morA = new Group(), morM = new Group(); g.add(morR, morA, morM); ctx2.layers.morR = morR; ctx2.layers.morA = morA; ctx2.layers.morM = morM;
+    // LAMP_WEST_700 (יוני, 17.12.2026: ״בחנוכיה לפני שהדליקו דלק שתי נרות וגם לא המערבי״; 18.12 ״ב״): שיטה שלישית - רש״י במנחות (צח:):
+    // ״והחיצון של צד מערב קרי ליה נר מערבי״ (2186, שורה 4683), ובגמרא (תמיד לג.) הגרסה ״נכנס ומצא שתי נרות מערביים דולקין״ (138, שורה
+    // 206) - תפארת ישראל (יכין תמיד ג, עה): ״ואפשר דרש״י דמנחות הנ״ל ל״ג במתני׳ דידן מלת מזרחיות אלא מערביות״. בבוקר דולקים שני
+    // המערביים (0 - הקיצוני שבמערב, הוא הנר המערבי, ו־1). ועל הנר המערבי בכל שיטה - תווית ״הנר המערבי״: לרמב״ם האמצעי (3), לרש״י
+    // שבשבת השני מן המזרח (5), לרש״י שבמנחות הקיצוני שבמערב (0)
     for (const [lay, rot, zc] of [["morNS", MEN.rot, MEN.z], ["morEW", 0, 7.5]]) {
       const q = flameXZ(0, rot, zc);
       ctx2.labels.push({ text: "בבוקר: דולקים האמצעי והנר שמצפון לו — וחמשת האחרים כבו (הרמב״ם; תפארת ישראל)", x: q[0], y: FL + FLY + 1.5, z: q[1], size: 0.5, layers: ["menMorning", "morR", lay], far: 40 },
-        { text: "בבוקר: דולקים שני הנרות המזרחיים — וחמשת האחרים כבו (ברטנורא)", x: q[0], y: FL + FLY + 1.5, z: q[1], size: 0.5, layers: ["menMorning", "morA", lay], far: 40 });
+        { text: "בבוקר: דולקים שני הנרות המזרחיים — וחמשת האחרים כבו (ברטנורא)", x: q[0], y: FL + FLY + 1.5, z: q[1], size: 0.5, layers: ["menMorning", "morA", lay], far: 40 },
+        { text: "בבוקר: דולקים שני הנרות המערביים — וחמשת האחרים כבו (רש״י מנחות צח:; תמיד לג.)", x: q[0], y: FL + FLY + 1.5, z: q[1], size: 0.5, layers: ["menMorning", "morM", lay], far: 40 });
+      for (const [lyr, i] of [["morR", 3], ["morA", 5], ["morM", 0]]) {   // LAMP_WEST_700: the western lamp of each reading
+        const w = flameXZ(lampX[i], rot, zc);
+        ctx2.labels.push({ text: "הנר המערבי", x: w[0], y: FL + FLY + 0.95, z: w[1], size: 0.4, box: true, rim: "#c9a24a", layers: ["menMorning", lyr, lay], far: 30 });
+      }
     }
     const morningSet = (mode, secs) => {
-      morR.visible = mode !== "rashi"; morA.visible = mode === "rashi";
+      morR.visible = mode !== "rashi" && mode !== "rashiMen"; morA.visible = mode === "rashi"; morM.visible = mode === "rashiMen";
       clearTimeout(MORN.timer);
-      const on = mode === "rashi" ? [5, 6] : [3, 4];
+      const on = mode === "rashi" ? [5, 6] : mode === "rashiMen" ? [0, 1] : [3, 4];
       for (let i = 0; i < 7; i++) { lampK[i] = on.includes(i) ? 1 : 0; MORN.lit[i].visible = !!lampK[i]; MORN.out[i].visible = !lampK[i]; }
       MORN.snap = lampK.join();
       const ew = Math.abs(MEN.rot) < 1e-6; morNS.visible = !ew; morEW.visible = ew;

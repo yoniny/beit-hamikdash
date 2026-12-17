@@ -109,7 +109,7 @@
       },
       // the row "המנורה והנרות בבוקר": the menorah's turning (a reading of the model) and the lamps of the demonstration
       setLamps: (m) => {
-        TM.lamps = m === "rashi" ? "rashi" : "rambam";
+        TM.lamps = m === "rashi" || m === "rashiMen" ? m : "rambam";   // LAMP_WEST_700: rashiMen - רש״י במנחות צח:
         applyLampRot();
         retour();
         return TM.lamps;
@@ -142,7 +142,7 @@
       if (!TM.active || !T || !fnc(T.retamid)) return;
       try { T.retamid(); } catch (_) {}
     };
-    const applyLampRot = () => { const m = SH.menorah; if (m && fnc(m.setRot)) m.setRot(TM.lamps === "rashi"); };
+    const applyLampRot = () => { const m = SH.menorah; if (m && fnc(m.setRot)) m.setRot(TM.lamps !== "rambam"); };   // (rashiMen - גם מזרח ומערב)
     // ---------------------------------------------------------------- the slides (75-tour.js mode "tamid")
     // GAZIT_PLACE_211 (found 15.11.2026, while the officers were placed): the hall of hewn stone has stood in the court's north-EAST
     // since 1.9.5 (30-courts.js: inner x 69..89, z -78..-56; the lottery's place its east half, x 79..89; the door to the court in
@@ -335,7 +335,9 @@
       // LAMPS_CAP_300 (the user, 18.11.2026, "א+ג": the lamp he fixes as it was, and a caption): in the Rambam's reading all seven lamps
       // burn at the second dressing - at the first he lit the five ("והדלקת הנרות היא הטבתם", Temidin 3) - the caption says so at the
       // stage's start, and the Mishnah's first words follow at 3.6 (he reaches the menorah at 4.6)
-      if (id === "lamps2" && TM.lamps !== "rashi" && caps.length) { caps[0].t = Math.max(caps[0].t, 3.6); caps.unshift({ t: 0, text: "כרמב״ם: בהטבה הראשונה הדליק את החמישה, ולכן כל השבעה דולקים" }); }
+      // LAMP_WEST_700: ברש״י שבמנחות - גרסת הגמרא (תמיד לג., 138 שורה 206) בראש השלב
+      if ((id === "lamps5" || id === "lamps2") && TM.lamps === "rashiMen" && caps.length) { caps[0].t = Math.max(caps[0].t, 3.6); caps.unshift({ t: 0, text: "כגרסת הגמרא (תמיד לג.): ״נכנס ומצא שתי נרות מערביים דולקין״" }); }
+      if (id === "lamps2" && TM.lamps === "rambam" && caps.length) { caps[0].t = Math.max(caps[0].t, 3.6); caps.unshift({ t: 0, text: "כרמב״ם: בהטבה הראשונה הדליק את החמישה, ולכן כל השבעה דולקים" }); }
       return { kind: "tamid", part: 0, id, order: o, title: st.title, sub: (R ? "סדר הרמב״ם" : "סדר אביי") + " · שלב " + (i + 1) + " מתוך " + n,
         text, refs: st.refs, verses, go: [viewOf(id, o)], anim: "tamid", stage: i, caps, dur: st.dur };
     };
@@ -367,7 +369,7 @@
       { k: "cup", name: "הכוס של זהב", ids: ["cup"], text: "״נכנסו ללשכת הכלים, והוציאו משם תשעים ושלשה כלי כסף וכלי זהב. השקו את התמיד בכוס של זהב״ (תמיד ג, ד).", refs: [["משנה תמיד ג, ד", { book: 88, index: 16 }]] },
       { k: "machta", name: "מחתת הכסף ומחתת הזהב", ids: ["machtaS", "machtaG"], text: "״מי שזכה במחתה, נטל מחתת הכסף, ועלה לראש המזבח, ופנה את הגחלים הילך והילך וחתה. ירד וערן לתוך של זהב״ (תמיד ה, ה).", refs: [["משנה תמיד ה, ה", { book: 88, index: 31 }], ["משנה תמיד ו, ב", { book: 88, index: 35 }]] },
       { k: "kaf", name: "הכף והבזך", ids: ["kaf", "bazach"], text: "״מי שזכה בקטרת, היה נוטל את הכף. והכף דומה לתרקב גדול של זהב, מחזיק שלשת קבים, והבזך היה בתוכו, מלא וגדוש קטרת. וכסוי היה לו, וכמין מטוטלת היה עליו מלמעלן״ (תמיד ה, ד). ״היה נוטל את הבזך מתוך הכף ונותנו לאוהבו או לקרובו״ (ו, ג). כאן שניהם זה לצד זה, שייראו.", refs: [["משנה תמיד ה, ד", { book: 88, index: 30 }], ["משנה תמיד ו, ג", { book: 88, index: 36 }]] },
-      { k: "magrefa", name: "המגריפה", ids: ["magrefa"], rot: -1.1, text: "״הגיעו בין האולם ולמזבח, נטל אחד את המגרפה וזורקה בין האולם ולמזבח. אין אדם שומע קול חברו בירושלים מקול המגרפה״ (תמיד ה, ו). צורתה - שתי הלשונות שבערכין יא. (שמואל והברייתא), במתג ״המגריפה״.", refs: [["משנה תמיד ה, ו", { book: 88, index: 32 }], ["ערכין י: - יא.", { book: 134, index: 342 }], ["רש״י ערכין יא.", { book: 2190, index: 390 }]] },
+      { k: "magrefa", name: "המגריפה", ids: ["magrefa"], rot: -0.55,   /* MAGREFA_FACE_700 (יוני, 18.12.2026 00:48: ״תסתכל, איך נראית מגרפה בהדגמת הבוקר ותתאים לפי זה״): כבהדגמה - עשרת הנקבים פונים אל המבט (עד כאן -1.1: הנקבים הצידה, ונראתה קופסה ריקה), והקת נראית מן הצד */ text: "״הגיעו בין האולם ולמזבח, נטל אחד את המגרפה וזורקה בין האולם ולמזבח. אין אדם שומע קול חברו בירושלים מקול המגרפה״ (תמיד ה, ו). צורתה - שתי הלשונות שבערכין יא. (שמואל והברייתא), במתג ״המגריפה״.", refs: [["משנה תמיד ה, ו", { book: 88, index: 32 }], ["ערכין י: - יא.", { book: 134, index: 342 }], ["רש״י ערכין יא.", { book: 2190, index: 390 }]] },
       { k: "tru", name: "שתי החצוצרות", ids: ["tru1", "tru2"], rot: Math.PI / 2, stack: 0.5, text: "״ושני כהנים עומדים על שלחן החלבים ושתי חצוצרות של כסף בידם, תקעו והריעו ותקעו״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
       { k: "flags", name: "הסודרים", ids: ["flags"], flat: true, text: "״הסגן עומד על הקרן והסודרים בידו״; ״שחה לנסך, והניף הסגן בסודרין״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
       { k: "cym", name: "הצלצל", ids: ["cymL", "cymR"], rot: Math.PI / 2, text: "״והקיש בן ארזא בצלצל, ודברו הלוים בשיר״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
@@ -1329,7 +1331,34 @@
       prop("bazach", (() => {   // the dish of incense, "מלא וגדוש"
         const g = new Group();
         g.add(mesh(new CylinderGeometry(0.2, 0.15, 0.1, 12), MAT.gold, 0, 0.05, 0));
-        g.add(mesh(new SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, HP).scale(1, 0.5, 1), MAT.incense, 0, 0.1, 0));
+        // KETORET_REAL_700 (יוני, 18.12.2026 00:31, על צילום הבזך בתצוגת הכלים: ״הפנים של הבזך לא אמיתי״): עד כאן כיפה חומה חלקה. עכשיו
+        // קטורת של ממש - ״מלא וגדוש קטרת״ (תמיד ה, ד), והיא שחוקה ״דקה מן הדקה״ (כריתות ו:): תל של אבקה שעולה מעל שפת הבזך, ופני התל
+        // לא חלקים (גבשושיות קלות), ומרקם של גרגרים דקים בגווני חום, אדמדם, צהבהב וכהה - כתערובת של סממנים. הגוונים, הגובה והגבשושיות - בחירת מודל
+        {
+          // a polar grid with ONE centre vertex (a sphere's pole has many, and the bumps tore it into a star)
+          const R0 = 0.188, RN = 14, SN = 48, pos = [0, 0.188 * 0.34, 0], uvs = [0.5, 0.5], idx = [];
+          const hAt = (x, z) => { const rad = Math.hypot(x, z) / R0; return R0 * 0.34 * Math.sqrt(Math.max(0, 1 - rad * rad)) + 0.0025 * Math.sin(x * 61 + z * 17) * Math.cos(z * 53 - x * 11) * Math.min(1, (1 - rad) * 6); };
+          for (let r = 1; r <= RN; r++) for (let k = 0; k < SN; k++) {
+            const rr2 = R0 * r / RN, a = k / SN * Math.PI * 2, x = rr2 * Math.cos(a), z = rr2 * Math.sin(a);
+            pos.push(x, r === RN ? 0 : hAt(x, z), z); uvs.push(x / (2 * R0) + 0.5, z / (2 * R0) + 0.5);
+          }
+          const vi = (r, k) => r === 0 ? 0 : 1 + (r - 1) * SN + (k % SN);
+          for (let k = 0; k < SN; k++) idx.push(0, vi(1, k + 1), vi(1, k));
+          for (let r = 1; r < RN; r++) for (let k = 0; k < SN; k++) idx.push(vi(r, k), vi(r, k + 1), vi(r + 1, k + 1), vi(r, k), vi(r + 1, k + 1), vi(r + 1, k));
+          const pg = new BufferGeometry(); pg.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); pg.setAttribute("uv", new BufferAttribute(new Float32Array(uvs), 2)); pg.setIndex(idx);
+          pg.computeVertexNormals();
+          let sd = 13; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+          if (!MAT.ketoret) {
+            const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d");
+            c2.fillStyle = "#6a3f22"; c2.fillRect(0, 0, 256, 256);
+            const TON = ["#4f2c16", "#7a4a26", "#8e5a2e", "#5b2f1e", "#9a6232", "#a87c44", "#3a2214", "#83492b"];
+            for (let i = 0; i < 14000; i++) { c2.fillStyle = TON[Math.floor(rr() * TON.length)]; c2.globalAlpha = 0.25 + rr() * 0.35; const z = 0.5 + rr() * 0.9; c2.fillRect(rr() * 256, rr() * 256, z, z); }
+            c2.globalAlpha = 1;
+            const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.wrapS = tx.wrapT = RepeatWrapping; tx.repeat.set(2, 2); tx.anisotropy = 8;
+            MAT.ketoret = new MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0, side: DoubleSide });
+          }
+          const heap = mesh(pg, MAT.ketoret, 0, 0.1, 0); heap.name = "ketoretHeap"; g.add(heap);
+        }
         return g;
       })(), { p: [0, -0.06, 0.12], r: [0, 0, 0] }).handle = { at: [0, 0.09, -0.19], dir: [1, 0, 0] };   // HANDS_LIMBS_503: בשפתו (עד עכשיו 0.12 מן היד)
       // MAGREFA_ERCHIN_A2 (the user's decision 62): the magrefa that is thrown (Tamid 5:6) as the Gemara, Arachin 11a (134:342) "היא אמה
@@ -2314,7 +2343,9 @@
     };
     // the lamps by the reading (45-vessels.js: index 0..6 along the row - north-south: 0 the southern, 3 the middle, 6 the northern;
     // east-west: 0 the western, 6 the eastern)
-    const lampSets = () => (TM.lamps === "rashi"
+    const lampSets = () => (TM.lamps === "rashiMen"
+      ? { five: [2, 3, 4, 5, 6], east: 1, west: 0, light: false }   // LAMP_WEST_700: the two western; the western = the outer one in the west (Rashi Menachot 98b); the others left unlit as in Rashi's reading (a model choice)
+      : TM.lamps === "rashi"
       ? { five: [0, 1, 2, 3, 4], east: 6, west: 5, light: false }   // the two eastern by the door; the western = the second from the east
       : { five: [0, 1, 2, 5, 6], east: 4, west: 3, light: true });  // the middle (the western) and the one north of it (Tiferet Yisrael)
     const menorahWay = () => {   // the priest's way to the stone before the menorah, and his place on its top step
@@ -3165,7 +3196,7 @@
       a.trim("s4", L.east, 5.2, 11.2);   // LAMPS_HANDS_219: his hand at the eastern lamp while it is dressed (until now "reach" 5..12, over the lamps)
       if (L.light) { a.lamp(L.east, 1, 0.5, 6, 7.5); a.lamp(L.east, 0.5, 1, 9, 10.5); }   // the Rambam: "ונר שמצאו שלא כבה מתקנו" (3:12)
       else a.lamp(L.east, 1, 0, 6, 8);                                                          // the Bartenura: new oil and wick, left unlit until the evening
-      a.tag("s4", L.light ? "מתקן את הנר שמצפון לאמצעי — האמצעי נשאר דולק" : "מדשן את המזרחי — המערבי נשאר דולק", 6, 16);
+      a.tag("s4", L.light ? "מתקן את הנר שמצפון לאמצעי — האמצעי, הנר המערבי, נשאר דולק" : TM.lamps === "rashiMen" ? "מדשן את המזרחי שבשניים — המערבי, הקיצוני שבמערב, נשאר דולק" : "מדשן את המזרחי — המערבי, השני מן המזרח, נשאר דולק", 6, 16);
       a.walk("s4", [w.stand, w.ap], 12.6, 13.6);
       a.hold("s4", "kuz", "R", 14);
       a.face("s4", -HP, 14.7); a.pose("s4", "prostrate", 14.8, 17.6);   // PROSTRATE_WEST_209: toward the devir (he stood at the menorah)

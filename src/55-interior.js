@@ -3710,35 +3710,62 @@
       const slab = g.getObjectByName("sotahSlab"), ring = g.getObjectByName("sotahRing");
       const base = slab && ring ? { sy: slab.position.y, ry: ring.position.y, rz: ring.position.z, rx: ring.rotation.x } : null;   // RING_BACK_603: גם סיבוב הטבעת
       // (הבדיקה בעין: העפר נראה כבור שחור - הוא עמד על F, מתחת לרצפה המשופעת; עכשיו בגובה תחתית הטבלא, ובגוון עפר בהיר)
-      const DY = (base ? base.sy : F) + 0.08;   // the floor's top by the slab (its top F + 0.11)
-      const dirt = new MeshStandardMaterial({ color: 0x8c6a46, roughness: 1 });
-      // SOTAH_DUST2_503 (יוני, 13.12.2026: ״העפר בסוטה, צריך להיות לאחר הרמת הטבלה, ב: צריך שיהיה עפר ממש״): העפר בקבוצה משלו, שנראית
-      // רק כשהטבלא מוגבהת (עד עכשיו שש עשרה גושים חומים נראו גם על הטבלא הסגורה); ובמקום הגושים - עפר ממש: גומה, ובה תל נמוך של מאות
-      // גרגרים בגוני עפר, גבוה באמצע ונמוך בשוליים. מספר הגרגרים, גודלם וגוניהם - בחירת מודל
+      const DY = F + 0.005;   // the earth's foot, in the slab's place
+      const rimBlack = g.getObjectByName("sotahSlabRim");
+      // SOTAH_EARTH_R_700 (יוני, 18.12.2026 00:31, על צילום מבית ראשון: ״לא התקנת את טבלת הסוטה בבית ראשון״): כמו בבית שני
+      // (SOTAH_EARTH_700 / SOTAH_HINGE_700, sheni/src/50-heichal.js). עד כאן: הטבלה התרוממה באוויר בלי חיבור, ובגומה תשע מאות גרגרים על
+      // משטח חום. עכשיו - עפר של ממש (״נוטל עפר מתחתיה״, סוטה ב, ב): שולי אבן סביב הגומה, ובתוכה תל עפר מלא עד השוליים, מרקם של גרגרים
+      // בכמה גווני חום וגושים קטנים פזורים; והטבלה נפתחת כמכסה על שני צירי נחושת שבשפתה המערבית. הגוונים, הגובה, הצירים והזווית - בחירת מודל
       const dustG = new Group(); dustG.name = "sotahDustG"; dustG.visible = false; g.add(dustG);
-      const pit = H.box(dustG, 0.96, 0.03, 0.96, new MeshStandardMaterial({ color: 0x5e4630, roughness: 1 }), sx, DY - 0.02, sz); pit.name = "sotahDust";
       {
-        const NG = 900, gg = new IcosahedronGeometry(1, 0), gm = new InstancedMesh(gg, new MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), NG);
-        const m4 = new Matrix4(), ps = new Vector3(), sc = new Vector3(), q = new Quaternion(), e = new Euler(), col = new Color();
-        const TONES = [0x8c6a46, 0x7a5a3a, 0x9b7a52, 0x6b4e33, 0xa88a62, 0x5c4430];
-        let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-        for (let i = 0; i < NG; i++) {
-          const x = (rnd() - 0.5) * 0.9, z = (rnd() - 0.5) * 0.9, d = Math.min(1, Math.hypot(x, z) / 0.5), hgt = 0.09 * (1 - d * d) + 0.01;
-          const r = 0.012 + rnd() * 0.022;
-          m4.compose(ps.set(sx + x, DY + 0.005 + rnd() * hgt, sz + z), q.setFromEuler(e.set(rnd() * 3, rnd() * 3, rnd() * 3)), sc.set(r, r * (0.6 + rnd() * 0.5), r));
-          gm.setMatrixAt(i, m4); gm.setColorAt(i, col.setHex(TONES[Math.floor(rnd() * TONES.length)]));
+        const rimM = new MeshStandardMaterial({ color: 0x6f675c, roughness: 0.9 });
+        for (const [w, d, dx, dz] of [[1.06, 0.05, 0, -0.505], [1.06, 0.05, 0, 0.505], [0.05, 0.96, -0.505, 0], [0.05, 0.96, 0.505, 0]]) H.box(dustG, w, 0.02, d, rimM, sx + dx, DY, sz + dz);   // the pit's edges
+        const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d");
+        let sd = 7; const r2 = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+        c2.fillStyle = "#6b5137"; c2.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 5200; i++) {   // grains: brown, ochre, grey and dark specks
+          const t = r2(), cc = t < 0.35 ? "#5a412b" : t < 0.6 ? "#7d6244" : t < 0.78 ? "#8f7655" : t < 0.9 ? "#3e2d1f" : "#9b8f7e";
+          c2.fillStyle = cc; c2.globalAlpha = 0.55 + r2() * 0.45; const zz = 0.6 + r2() * 2.2; c2.fillRect(r2() * 256, r2() * 256, zz, zz * (0.6 + r2() * 0.8));
         }
-        gm.userData.noPick = true; gm.name = "sotahDust";
-        dustG.add(gm);
+        c2.globalAlpha = 1;
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 8;
+        const N = 36, eg = new PlaneGeometry(0.99, 0.99, N, N); eg.rotateX(-Math.PI / 2);
+        const P = eg.attributes.position, vc = new Float32Array(P.count * 3);
+        for (let i = 0; i < P.count; i++) {
+          const x = P.getX(i), z = P.getZ(i), e = Math.min(1, Math.max(Math.abs(x), Math.abs(z)) / 0.495);   // 0 the middle .. 1 the edge
+          P.setY(i, 0.006 + 0.15 * Math.pow(1 - e * e, 1.4) + 0.018 * Math.sin(x * 23 + z * 7) * Math.cos(z * 19 - x * 5) * (1 - e) + (r2() - 0.5) * 0.01 * (1 - e));
+          const k = 1 - 0.3 * Math.pow(e, 3); vc[i * 3] = vc[i * 3 + 1] = vc[i * 3 + 2] = k;   // darker toward the pit's edges
+        }
+        eg.setAttribute("color", new BufferAttribute(vc, 3)); eg.computeVertexNormals();
+        const em = new Mesh(eg, new MeshStandardMaterial({ map: tx, vertexColors: true, roughness: 1 })); em.position.set(sx, DY, sz); em.receiveShadow = true; em.name = "sotahDust"; dustG.add(em);
+        const clods = new InstancedMesh(new IcosahedronGeometry(1, 0), new MeshStandardMaterial({ color: 0x5e4630, roughness: 1, flatShading: true }), 130);
+        const M4 = new Matrix4(), Q = new Quaternion(), E = new Euler(), SV = new Vector3(), PV = new Vector3();
+        for (let i = 0; i < 130; i++) {   // small clods and grains on the earth
+          const x = (r2() - 0.5) * 0.9, z = (r2() - 0.5) * 0.9, e = Math.max(Math.abs(x), Math.abs(z)) / 0.495, r = 0.006 + r2() * (i < 24 ? 0.026 : 0.012);
+          E.set(r2() * 6, r2() * 6, r2() * 6); Q.setFromEuler(E); SV.set(r, r * (0.6 + r2() * 0.4), r * (0.8 + r2() * 0.4));
+          PV.set(sx + x, DY + 0.006 + 0.15 * Math.pow(Math.max(0, 1 - e * e), 1.4) + r * 0.3, sz + z); M4.compose(PV, Q, SV); clods.setMatrixAt(i, M4);
+        }
+        clods.instanceMatrix.needsUpdate = true; clods.castShadow = true; clods.userData.noPick = true; dustG.add(clods);
       }
+      for (const dz of [-0.3, 0.3]) {   // the two bronze hinges: the knuckle on the floor at the west edge, its leaf on the slab
+        const kn = new Mesh(new CylinderGeometry(0.045, 0.045, 0.2, 14), M.bronze); kn.rotation.x = Math.PI / 2; kn.position.set(sx - 0.5, F + 0.11, sz + dz);   /* (יוני, 01:04: ״אין צירים״ - היו קטנים ומוסתרים; עכשיו גדולים, ועלה הציר גם מתחת לטבלה) */ kn.castShadow = true; kn.name = "sotahHinge"; g.add(kn);
+      }
+      const leaves = [-0.3, 0.3].flatMap((dz) => [F + 0.11, F - 0.014].map((ly) => { const lf = H.box(g, 0.22, 0.014, 0.18, M.bronze, sx - 0.39, ly, sz + dz); lf.name = "sotahLeaf"; return lf; }));
+      const hinged = slab && ring ? [[slab, 0, 0.055], [ring, 0.5, 0.15 - 0], ...leaves.map((lf) => [lf, 0.11, 0])].map(([o, ox, oy]) => ({ o, ox: o === slab ? 0.5 : ox, oy, p: o.position.clone(), r: o.rotation.clone() })) : [];
       const SD = { on: false };
       const setLift = (on) => {
         SD.on = !!on;
         if (!base) return;
-        const up = SD.on ? 0.85 : 0, tilt = SD.on ? -0.55 : 0;
         dustG.visible = SD.on;   // SOTAH_DUST2_503: העפר רק כשהטבלא מוגבהת
-        slab.position.y = base.sy + up; slab.rotation.x = tilt;
-        ring.position.y = base.ry + up + (SD.on ? 0.2 : 0); ring.rotation.x = SD.on ? tilt : base.rx;   // RING_BACK_603: בסגירה הטבעת חוזרת לשכב על הטבלה. עד כאן נשארה זקופה אחרי הפתיחה הראשונה.
+        if (rimBlack) rimBlack.visible = !SD.on;   // השוליים השחורים - רק סביב הטבלה הסגורה
+        // SOTAH_EARTH_R_700: הטבלה נפתחת על הציר שבשפתה המערבית (x = sx - 0.5, בגובה הרצפה) - שפתה המערבית במקומה, והמזרחית עולה
+        const a = SD.on ? 1.25 : 0, ca = Math.cos(a), sa = Math.sin(a), hx = sx - 0.5, hy = F;
+        for (const h of hinged) {
+          if (!SD.on) { h.o.position.copy(h.p); h.o.rotation.copy(h.r); continue; }
+          const ox = h.ox, oy = h.p.y - hy;   // the point's offset from the hinge line
+          h.o.position.set(hx + ox * ca - oy * sa, hy + ox * sa + oy * ca, h.p.z);
+          h.o.rotation.set(h.r.x, h.r.y, a, "ZXY");
+        }
         if (ctx.requestRender) ctx.requestRender();
       };
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
