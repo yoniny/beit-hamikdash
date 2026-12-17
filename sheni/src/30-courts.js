@@ -4616,11 +4616,11 @@
         { text: "המחילה — מתחת לרצפת עזרת כהנים", x: 75.5, y: 12.4, z: 60.5, size: 1.2, layer: "saltTunnel" });
       // SALT_FRONT_700 (יוני, 17.12.2026: ״לשכת המלח שנמצאת במחילה, עדיין לא רואים את לשכת המלח ועדיין לא ברור שזה המחילה״): החתך
       // שבמבט (z 65.2) לא חתך את הכותל הדרומי של המחילה (z 65.8..67 בעולם), והוא עמד לפני הערמה. בסיור הוא מוסתר (hideFront)
-      const saltFront = [];
-      tunG.updateMatrixWorld(true);
-      for (const m of tunG.children) { if (!m.isMesh || !m.geometry) continue; try { const b = new Box3().setFromObject(m); if (b.min.z > 64.5 && b.max.y < 14 && b.max.x - b.min.x > 4) saltFront.push(m); } catch (_) {} }
+      let saltFront = null;   // found at the first use - in the world (WARP moves the tunnel 2.5 south after it is built)
+      const findFront = () => { if (saltFront) return saltFront; saltFront = []; tunG.updateMatrixWorld(true);
+        tunG.traverse((m) => { if (!m.isMesh || !m.geometry) return; try { const b = new Box3().setFromObject(m); if (b.min.z > 64.5 && b.max.y < 14 && b.max.x - b.min.x > 4 && b.max.z - b.min.z < 3) saltFront.push(m); } catch (_) {} }); return saltFront; };
       ctx2.shared.saltChamber = {
-        hideFront(ms) { for (const m of saltFront) m.visible = false; clearTimeout(this._hf); this._hf = setTimeout(() => { for (const m of saltFront) m.visible = true; if (ctx2.requestRender) ctx2.requestRender(); }, ms || 34000); },
+        hideFront(ms) { const F = findFront(); for (const m of F) m.visible = false; clearTimeout(this._hf); this._hf = setTimeout(() => { for (const m of F) m.visible = true; if (ctx2.requestRender) ctx2.requestRender(); }, ms || 34000); },
         mode: "room",
         set(m) {
           this.mode = m === "tunnel" ? "tunnel" : "room";

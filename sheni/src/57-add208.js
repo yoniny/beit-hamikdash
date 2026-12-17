@@ -3335,6 +3335,7 @@
           if (nearN || nearS || nearW || nearE) cands.push(o);
         });
       }
+      let chBox; const chB = () => { if (chBox !== undefined) return chBox; chBox = null; try { const G = SH.chashaim && SH.chashaim.group; if (G) { G.updateMatrixWorld(true); chBox = new Box3().setFromObject(G); if (chBox.isEmpty()) chBox = null; } } catch (_) { chBox = null; } return chBox; };   // EXEDRA_CHASHAIM_700
       const rcX = new Raycaster(), O = new Vector3(), D = new Vector3();
       const EXR = [];   // EXEDRA_ROOMS_441: the chambers' roofs (over the exedra's height; a door's leaf is not a roof)
       for (const m of (ctx2.lishkotCut || []).concat(SH.parvahRoof ? [SH.parvahRoof] : [])) { try { const b = new Box3().setFromObject(m); if (b.max.x - b.min.x > 3 && b.max.z - b.min.z > 3 && b.min.y > YP) EXR.push(b); } catch (_) {} }
@@ -3358,7 +3359,7 @@
           if (p && (S.run === "x" ? Math.abs(p.z) > 65.2 : Math.abs(p.x) > 91.6)) { F.push(null); continue; }
           // EXEDRA_CHASHAIM_700 (יוני, 17.12.2026: ״יש אכסדרה מול לשכת חשאים״): הקרן פגעה בכותל הצפוני של הלשכה (שעומדת לפני כותל העזרה),
           // והאכסדרה נבנתה לפני פתחה ובתוך המבט שלה. אין אכסדרה לפני הלשכה - ולא לצדדיה, אמה מכל צד
-          { const CH = SH.chashaim; if (CH && p && S.run === "x" && S.d > 0 && a >= CH.x0 - 1 && a <= CH.x1 + 1 && p.z <= CH.zN + 0.5) { F.push(null); continue; } }   // SOUTH_SMALL_430: a ray that went out through an opening (a gate, its curtain at 70.7) - no face there, the gate stays open (it made a stub of the overhang inside the gate)
+          { const CB = chB(); if (CB && p && S.run === "x" && S.d > 0 && a >= CB.min.x - 1 && a <= CB.max.x + 1 && p.z <= CB.min.z + 1) { F.push(null); continue; } }   // (the chamber's box in the world - WARP moves it)   // SOUTH_SMALL_430: a ray that went out through an opening (a gate, its curtain at 70.7) - no face there, the gate stays open (it made a stub of the overhang inside the gate)
           // EXEDRA_ROOMS_441 (found 25.11.2026 looking into לשכת המלח from above: the overhang ran through the room): along the east wall the
           // rays begin at x 87 - inside the chambers there (the salt chamber, Pinchas', the chavitin makers', the Gazit), so they found the
           // chamber's own far wall and the exedra was built inside it. No exedra where its middle stands under a chamber's roof
