@@ -385,7 +385,19 @@
     const EXH = {
       g: null, on: false, list: EXH_LIST,
       // (במספרי הבית: התפריט מעביר את המבט דרך WARP, והעמדה נבנית במקומות שאחרי WARP.p - שניהם נפגשים)
-      fly(k) { const i = Math.max(0, EXH_LIST.findIndex((e) => e.k === k)), p = exhPos(i); return { pos: [p[0], p[1] + 3.4, p[2] + 7.6], target: [p[0], p[1] + 1.3, p[2]] }; },
+      // EXH_FLY_700 (יוני, 17.12.2026: ״במקל מופיע הסירות... במגרפה מופיע הסכין״): המבט כוון אל exhPos(i), בלי ההזזה של העמדה כולה
+      // (WARP - g.position) ובלי מרכז הכלים עצמם; עכשיו - אל מרכז הכלים כפי שהם עומדים (centers, נמדד בבנייה), וגובה המבט לפי גובהם
+      centers: {},
+      fly(k) {
+        const C = this.centers[k];
+        if (C) return { pos: [C.x, C.top + 2.6, C.z + 7.2], target: [C.x, C.y, C.z] };
+        // (before the stand is built - not built here, it builds the whole morning world: the same WARP shift as build())
+        const cx = EXH_AT[0] + (EXH_LIST.length - 1) * EXH_SP / 2; let o = { x: 0, z: 0 };
+        try { const q = WARP.p([cx, EXH_AT[1], EXH_AT[2]]); o = { x: q[0] - cx, z: q[2] - EXH_AT[2] }; } catch (_) {}
+        if (this.g) o = this.g.position;
+        const i = Math.max(0, EXH_LIST.findIndex((e) => e.k === k)), p = exhPos(i);
+        return { pos: [p[0] + o.x, p[1] + 3.4, p[2] + o.z + 7.6], target: [p[0] + o.x, p[1] + 1.3, p[2] + o.z] };
+      },
       sync() { if (!this.g) return; this.g.traverse((o) => { if (o.name === "magrefaReeds") o.visible = TM.magr === "shmuel"; }); },
       build() {
         if (this.g) return this.g;
@@ -457,6 +469,7 @@
           ig.scale.setScalar(s);
           ig.position.set(p[0] - ic.x * s, p[1] + 0.03 - bb.min.y * s, p[2] - ic.z * s);
           g.add(ig);
+          { g.updateMatrixWorld(true); const wb = new Box3().setFromObject(ig), wc = wb.getCenter(new Vector3()); this.centers[e.k] = { x: wc.x, y: wc.y, z: wc.z, top: wb.max.y }; }   // EXH_FLY_700
         });
         ctx2.scene.add(g); this.g = g; this.sync(); return g;
       },

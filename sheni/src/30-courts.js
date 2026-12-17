@@ -1011,15 +1011,50 @@
         H2.cyl(g, 0.86, 0.86, 0.06, new MeshStandardMaterial({ color: 0x8f6a3e, roughness: 0.35, emissive: 0x2a1606, emissiveIntensity: 0.4 }), cx, 8.75, cz);   // the broth
         // NAZIR_MEAT_603 (יוני, 14.12.2026: ״תוסיף לדוד שמבשל את השלמים בלשכת הנזירים בשר ממש״): נתחי בשר מבושל בולטים מן המרק - איל
         // השלמים (במדבר ו, יח); ביניהם הזרוע עם עצמה, ״ולקח הכהן את־הזרע בשלה מן־האיל״ (שם ו, יט; 4:244). הצורות והמספר - בחירת מודל
-        { const cooked = new MeshStandardMaterial({ color: 0x7a4128, roughness: 0.75 }), fat = new MeshStandardMaterial({ color: 0xd8c3a0, roughness: 0.7 }), bone = new MeshStandardMaterial({ color: 0xe8dcc4, roughness: 0.6 });
-          const chunk = (x, z, sx2, sy2, sz2, ry, m) => { const o = new Mesh(new SphereGeometry(0.22, 12, 9), m || cooked); o.scale.set(sx2, sy2, sz2); o.rotation.y = ry; o.position.set(cx + x, 8.8, cz + z); o.castShadow = true; g.add(o); };
-          chunk(-0.35, 0.2, 1.4, 0.7, 1.0, 0.4); chunk(0.3, 0.35, 1.2, 0.65, 0.9, -0.7); chunk(0.1, -0.4, 1.5, 0.75, 1.0, 1.2); chunk(-0.45, -0.3, 1.0, 0.6, 0.8, 2.0); chunk(0.5, -0.1, 0.8, 0.5, 0.7, 0.3, fat);
-          // the shoulder: a long rounded piece with its bone out of one end, leaning on the rim
-          const sh = new Group(); sh.position.set(cx + 0.15, 8.9, cz + 0.05); sh.rotation.set(0, 0.6, 0.35); g.add(sh);
-          const m1 = new Mesh(new SphereGeometry(0.3, 14, 10), cooked); m1.scale.set(1.9, 0.8, 1.1); sh.add(m1);
-          const b1 = new Mesh(new CylinderGeometry(0.06, 0.07, 0.7, 10), bone); b1.rotation.z = HP; b1.position.set(0.8, 0.05, 0); sh.add(b1);
-          const b2 = new Mesh(new SphereGeometry(0.1, 10, 8), bone); b2.scale.set(1, 0.9, 1.2); b2.position.set(1.15, 0.05, 0); sh.add(b2);
-          for (const o of sh.children) o.castShadow = true; }
+        // NAZIR_MEAT_REAL_700 (יוני, 17.12.2026: ״בשר בלשכת נזירים - לא אמיתי״): עד עכשיו כדורים חלקים בצבע אחד. עכשיו - נתחים לא סדורים
+        // (גוף עגלגל שפניו מעוותים ברעש), במרקם של סיבי שריר מבושלים, קרום שומן בהיר בצד אחד, ועצם חתוכה ובה לשד; והמרק - כתמי שומן וקצף
+        // בשפת הדוד. הצורות, המספר והצבעים - בחירת מודל
+        {
+          const mcv = document.createElement("canvas"); mcv.width = 256; mcv.height = 256; const x2 = mcv.getContext("2d");
+          x2.fillStyle = "#6e3a22"; x2.fillRect(0, 0, 256, 256);
+          let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+          for (let k = 0; k < 900; k++) {   // the muscle's fibres, along one way, in browns
+            const y = rnd() * 256, x = rnd() * 256, L = 20 + rnd() * 60, c = 70 + rnd() * 60;
+            x2.strokeStyle = `rgba(${c + 40},${c * 0.55},${c * 0.3},${0.25 + rnd() * 0.35})`; x2.lineWidth = 0.8 + rnd() * 1.6;
+            x2.beginPath(); x2.moveTo(x, y); x2.bezierCurveTo(x + L * 0.3, y + (rnd() - 0.5) * 4, x + L * 0.7, y + (rnd() - 0.5) * 4, x + L, y + (rnd() - 0.5) * 3); x2.stroke();
+          }
+          for (let k = 0; k < 40; k++) { x2.fillStyle = `rgba(232,210,170,${0.35 + rnd() * 0.3})`; x2.beginPath(); x2.ellipse(rnd() * 256, rnd() * 256, 2 + rnd() * 8, 1 + rnd() * 2.5, rnd() * 0.4, 0, Math.PI * 2); x2.fill(); }   // fat between the fibres
+          const mtex = new CanvasTexture(mcv); mtex.wrapS = mtex.wrapT = RepeatWrapping; mtex.colorSpace = SRGBColorSpace;
+          const cooked = new MeshStandardMaterial({ map: mtex, color: 0xffffff, roughness: 0.55 }), fat = new MeshStandardMaterial({ color: 0xe2cfa6, roughness: 0.45 }), bone = new MeshStandardMaterial({ color: 0xeadfc8, roughness: 0.6 }), marrow = new MeshStandardMaterial({ color: 0x6b2a1c, roughness: 0.8 });
+          const lumpy = (r, seed, det) => {   // a rounded lump, its surface pushed in and out
+            const gg = new IcosahedronGeometry(r, det || 3), P = gg.attributes.position, v = new Vector3();
+            for (let q = 0; q < P.count; q++) {
+              v.fromBufferAttribute(P, q); const n = v.clone().normalize();
+              const f = 1 + 0.13 * Math.sin(n.x * 5.1 + seed) * Math.cos(n.y * 4.3 - seed * 0.7) + 0.07 * Math.sin(n.z * 9.7 + seed * 1.9) + 0.05 * Math.sin((n.x + n.y) * 13 + seed);
+              v.multiplyScalar(f); P.setXYZ(q, v.x, v.y, v.z);
+            }
+            gg.computeVertexNormals(); return gg;
+          };
+          const chunk = (x, y, z, sx2, sy2, sz2, ry, seed, withFat) => {
+            const o = new Group(); o.position.set(cx + x, y, cz + z); o.rotation.set(0.25 * Math.sin(seed), ry, 0.2 * Math.cos(seed)); g.add(o);
+            const mm = new Mesh(lumpy(0.22, seed), cooked); mm.scale.set(sx2, sy2, sz2); mm.castShadow = true; o.add(mm);
+            if (withFat) { const fm = new Mesh(lumpy(0.2, seed + 3, 2), fat); fm.scale.set(sx2 * 0.95, sy2 * 0.35, sz2 * 0.8); fm.position.set(0, 0.07 * sy2 + 0.02, -0.04); o.add(fm); }   // a cap of fat on its top
+            return o;
+          };
+          chunk(-0.35, 8.82, 0.2, 1.4, 0.75, 1.0, 0.4, 1.3, true); chunk(0.32, 8.8, 0.36, 1.15, 0.7, 0.9, -0.7, 2.7, false); chunk(0.1, 8.84, -0.42, 1.5, 0.8, 1.0, 1.2, 4.1, true);
+          chunk(-0.48, 8.79, -0.28, 1.0, 0.65, 0.85, 2.0, 5.9, false); chunk(0.52, 8.78, -0.08, 0.85, 0.55, 0.75, 0.3, 7.3, true);
+          // the shoulder (״הזרוע בשלה״, במדבר ו, יט): a long piece of meat, its bone out of one end - cut across, its marrow showing
+          const sh = new Group(); sh.position.set(cx + 0.15, 8.92, cz + 0.05); sh.rotation.set(0, 0.6, 0.32); g.add(sh);
+          const m1 = new Mesh(lumpy(0.3, 9.1), cooked); m1.scale.set(1.9, 0.85, 1.15); m1.castShadow = true; sh.add(m1);
+          const f1 = new Mesh(lumpy(0.28, 11.2, 2), fat); f1.scale.set(1.7, 0.3, 1.0); f1.position.set(-0.05, 0.2, 0); sh.add(f1);
+          const b1 = new Mesh(new CylinderGeometry(0.065, 0.075, 0.7, 14), bone); b1.rotation.z = HP; b1.position.set(0.8, 0.05, 0); b1.castShadow = true; sh.add(b1);
+          const b2 = new Mesh(new SphereGeometry(0.11, 14, 10), bone); b2.scale.set(1, 0.85, 1.25); b2.position.set(1.17, 0.05, 0); sh.add(b2);   // the joint's knob
+          const mr = new Mesh(new CircleGeometry(0.04, 12), marrow); mr.rotation.y = HP; mr.position.set(0.451, 0.05, 0); sh.add(mr);   // the cut end against the meat: the marrow
+          // the broth: rings of fat and a little foam at the rim
+          const fatDrop = new MeshStandardMaterial({ color: 0xc9a35a, roughness: 0.25, transparent: true, opacity: 0.75 });
+          for (let k = 0; k < 14; k++) { const a = k * 2.399, rr = 0.25 + (k % 5) * 0.12, d = new Mesh(new CircleGeometry(0.035 + (k % 3) * 0.02, 10), fatDrop); d.rotation.x = -HP; d.position.set(cx + Math.cos(a) * rr, 8.785, cz + Math.sin(a) * rr); g.add(d); }
+          const foam = new Mesh(new TorusGeometry(0.8, 0.045, 6, 40), new MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.9 })); foam.rotation.x = HP; foam.position.set(cx, 8.79, cz); g.add(foam);
+        }
         // 1.9.1: the locks were under the pot and did not show - now larger and lighter, between the three stones at the hearth's edge (in
         // the fire, "תחת הדוד"), and a few more on the floor by the stool, where they shave
         const hairMat = new MeshStandardMaterial({ color: 0x5c3b22, roughness: 0.95, emissive: 0x1a0d05 });
@@ -4186,7 +4221,9 @@
       // למלכי בית דוד בלבד״): הדיינים שבקצה הדרומי של חצי הגורן, בחלק שבתוך העזרה, ישבו על הפס עצמו, וגופם עבר אל צד הקודש (נמדד: עד 0.35
       // אמה ממזרח לפס). עכשיו שני קצות השורה מקוצרים מעט (SANH_D0), וכל דיין יושב כולו ממערב לפס. הדיינים מעט צפופים יותר
       const SANH_D0 = 0.2;
-      PPG.crowd(gzMeiri, PPG.facing(ovalIn(EA, EB, 0.3 * PS, 71, SANH_D0), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
+      // MEIRI_ON_BENCH_700 (יוני, 17.12.2026: ״לשכת הגזית למאירי, תראה שיש שם עדיין סנהדרין מחוץ לספסל״): הדיינים ישבו 0.42 לפנים מקו
+      // הספסל - על שפתו הפנימית (הספסל מ־0.56 לפנים עד 0.35 לאחור), ומלמעלה ומרחוק נראו לפניו. עכשיו 0.12 - באמצע רוחבו
+      PPG.crowd(gzMeiri, PPG.facing(ovalIn(EA, EB, 0.12, 71, SANH_D0), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
       const fi = 71;
       const stRound = new Group(), stStraight = new Group();
       stStraight.visible = false;
@@ -4589,7 +4626,13 @@
         { text: "לשכת המלח — מחילה תחת עזרת כהנים, ופתחה לעזרת ישראל (צורת בית שני)", x: 86, y: 21, z: 60.5, size: 2, layer: "saltTunnel" },
         { text: "פתח המחילה", x: 83.2, y: 16.6, z: 60.5, size: 1.1, layer: "saltTunnel" },
         { text: "המחילה — מתחת לרצפת עזרת כהנים", x: 75.5, y: 12.4, z: 60.5, size: 1.2, layer: "saltTunnel" });
+      // SALT_FRONT_700 (יוני, 17.12.2026: ״לשכת המלח שנמצאת במחילה, עדיין לא רואים את לשכת המלח ועדיין לא ברור שזה המחילה״): החתך
+      // שבמבט (z 65.2) לא חתך את הכותל הדרומי של המחילה (z 65.8..67 בעולם), והוא עמד לפני הערמה. בסיור הוא מוסתר (hideFront)
+      const saltFront = [];
+      tunG.updateMatrixWorld(true);
+      for (const m of tunG.children) { if (!m.isMesh || !m.geometry) continue; try { const b = new Box3().setFromObject(m); if (b.min.z > 64.5 && b.max.y < 14 && b.max.x - b.min.x > 4) saltFront.push(m); } catch (_) {} }
       ctx2.shared.saltChamber = {
+        hideFront(ms) { for (const m of saltFront) m.visible = false; clearTimeout(this._hf); this._hf = setTimeout(() => { for (const m of saltFront) m.visible = true; if (ctx2.requestRender) ctx2.requestRender(); }, ms || 34000); },
         mode: "room",
         set(m) {
           this.mode = m === "tunnel" ? "tunnel" : "room";
@@ -4924,14 +4967,14 @@
         try {
           const PPn = tm_people(ctx2);
           // NITZ_KOHEN_503: הכהנים שבעלייה - הדמויות המלאות, ב־57-chatat.js (עד עכשיו כאן שלוש דמויות פשוטות של ההמון, יושבות על הספסל)
-          PPn.crowd(NG, [[-79.7, -65.4, HP * 0.6], [-76.3, -65.4, -HP * 0.6]],   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "worker", robe: 0xe9e3d3, tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });   // NITZ_KIPPAH_603 (יוני: ״הלווים השמורים בשער הניצוץ בלי כיפה משום מה״): לדמות ״levi״ הכיפה נוטה לאחור, מאחורי תפילין של ראש - ובשיער לא נראתה. שומרי הלילה אינם בתפילין (״לילה לאו זמן תפילין״), ולכן כאן הדמות הרגילה בכיפה שלמה, בגלימת הפשתן של הלויים שעל הדוכן (57-add208.js)
+          PPn.crowd(NG, [[-81.4, -58.6, HP * 0.6], [-74.6, -58.6, -HP * 0.6]],   /* NITZ_OUT_700 (יוני, 17.12.2026: ״על יד שער הניצוץ הלוויים בתוך הדלת״): לפני השער, מצד העזרה, משני צדי הפתח - לא בתוך הפתח */   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "worker", robe: 0xe9e3d3, tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });   // NITZ_KIPPAH_603 (יוני: ״הלווים השמורים בשער הניצוץ בלי כיפה משום מה״): לדמות ״levi״ הכיפה נוטה לאחור, מאחורי תפילין של ראש - ובשיער לא נראתה. שומרי הלילה אינם בתפילין (״לילה לאו זמן תפילין״), ולכן כאן הדמות הרגילה בכיפה שלמה, בגלימת הפשתן של הלויים שעל הדוכן (57-add208.js)
         } catch (_) {}
-        { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-73.4, 16.6, -65.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // אבוקה אצל הלויים
-        ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -65.5, size: 0.9, layer: "nitzotzGuards" });
+        { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-72.6, 16.6, -58.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // אבוקה אצל הלויים
+        ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -58.6, size: 0.9, layer: "nitzotzGuards" });
         ctx2.layers = ctx2.layers || {}; ctx2.layers.nitzotzGuards = NG;
         // (16.12.2026, סריקת הדמויות: בשיטת ״שתים עשרה המעלות סביב כל העזרה״ רצפת המעבר שבשער נחתכת, ועשרים מעלות עולות בו מ־z ‎-70 עד
         // z ‎-60; שני הלויים, ב־z ‎-65.4 ובגובה 16, עמדו חמש אמות מעל המעלות.) בשיטה הזאת הם והאבוקה עומדים בראש המעלות, על רצפת העזרה
-        (ctx2.animated || (ctx2.animated = [])).push(() => { if (!NG.visible) return; const st = ctx2.shared.ringGates && ctx2.shared.ringGates.steps, z = st && st.parent && st.visible ? 6.4 : 0; if (NG.position.z !== z) NG.position.z = z; });
+        (ctx2.animated || (ctx2.animated = [])).push(() => { if (!NG.visible) return; const st = ctx2.shared.ringGates && ctx2.shared.ringGates.steps, z = 0;   /* NITZ_OUT_700: לפני השער הם כבר על רצפת העזרה, מעל המעלות - בלי הזזה */ void st; if (NG.position.z !== z) NG.position.z = z; });
         const TO = () => ctx2.shared.tefOff;
         // NITZ_FORCE_503 (הבדיקה: בבחירת המקום ״לפי השעה במחשב״ חזר מיד, והמבט נשאר ביום, בלי השומרים): המבט מראה אותם לזמן קצוב בכל שעה
         let NGF = 0; ctx2.shared.nitzGuardsFor = (ms) => { NGF = performance.now() + (ms || 40000); };
