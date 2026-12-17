@@ -1016,21 +1016,21 @@
         // בשפת הדוד. הצורות, המספר והצבעים - בחירת מודל
         {
           const mcv = document.createElement("canvas"); mcv.width = 256; mcv.height = 256; const x2 = mcv.getContext("2d");
-          x2.fillStyle = "#6e3a22"; x2.fillRect(0, 0, 256, 256);
+          x2.fillStyle = "#7d5641"; x2.fillRect(0, 0, 256, 256);
           let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
           for (let k = 0; k < 900; k++) {   // the muscle's fibres, along one way, in browns
             const y = rnd() * 256, x = rnd() * 256, L = 20 + rnd() * 60, c = 70 + rnd() * 60;
-            x2.strokeStyle = `rgba(${c + 40},${c * 0.55},${c * 0.3},${0.25 + rnd() * 0.35})`; x2.lineWidth = 0.8 + rnd() * 1.6;
+            x2.strokeStyle = `rgba(${c + 50},${c * 0.75},${c * 0.55},${0.2 + rnd() * 0.3})`; x2.lineWidth = 0.8 + rnd() * 1.6;
             x2.beginPath(); x2.moveTo(x, y); x2.bezierCurveTo(x + L * 0.3, y + (rnd() - 0.5) * 4, x + L * 0.7, y + (rnd() - 0.5) * 4, x + L, y + (rnd() - 0.5) * 3); x2.stroke();
           }
           for (let k = 0; k < 40; k++) { x2.fillStyle = `rgba(232,210,170,${0.35 + rnd() * 0.3})`; x2.beginPath(); x2.ellipse(rnd() * 256, rnd() * 256, 2 + rnd() * 8, 1 + rnd() * 2.5, rnd() * 0.4, 0, Math.PI * 2); x2.fill(); }   // fat between the fibres
           const mtex = new CanvasTexture(mcv); mtex.wrapS = mtex.wrapT = RepeatWrapping; mtex.colorSpace = SRGBColorSpace;
-          const cooked = new MeshStandardMaterial({ map: mtex, color: 0xffffff, roughness: 0.55 }), fat = new MeshStandardMaterial({ color: 0xe2cfa6, roughness: 0.45 }), bone = new MeshStandardMaterial({ color: 0xeadfc8, roughness: 0.6 }), marrow = new MeshStandardMaterial({ color: 0x6b2a1c, roughness: 0.8 });
+          const cooked = new MeshStandardMaterial({ map: mtex, color: 0xffffff, roughness: 0.55 }), fat = new MeshStandardMaterial({ color: 0xcfb07a, roughness: 0.4, transparent: true, opacity: 0.85 }), bone = new MeshStandardMaterial({ color: 0xeadfc8, roughness: 0.6 }), marrow = new MeshStandardMaterial({ color: 0x6b2a1c, roughness: 0.8 });
           const lumpy = (r, seed, det) => {   // a rounded lump, its surface pushed in and out
             const gg = new IcosahedronGeometry(r, det || 3), P = gg.attributes.position, v = new Vector3();
             for (let q = 0; q < P.count; q++) {
               v.fromBufferAttribute(P, q); const n = v.clone().normalize();
-              const f = 1 + 0.13 * Math.sin(n.x * 5.1 + seed) * Math.cos(n.y * 4.3 - seed * 0.7) + 0.07 * Math.sin(n.z * 9.7 + seed * 1.9) + 0.05 * Math.sin((n.x + n.y) * 13 + seed);
+              const f = 1 + 0.07 * Math.sin(n.x * 4.1 + seed) * Math.cos(n.y * 3.3 - seed * 0.7) + 0.035 * Math.sin(n.z * 7.7 + seed * 1.9) + 0.015 * Math.sin((n.x + n.y) * 11 + seed);
               v.multiplyScalar(f); P.setXYZ(q, v.x, v.y, v.z);
             }
             gg.computeVertexNormals(); return gg;
@@ -1038,7 +1038,7 @@
           const chunk = (x, y, z, sx2, sy2, sz2, ry, seed, withFat) => {
             const o = new Group(); o.position.set(cx + x, y, cz + z); o.rotation.set(0.25 * Math.sin(seed), ry, 0.2 * Math.cos(seed)); g.add(o);
             const mm = new Mesh(lumpy(0.22, seed), cooked); mm.scale.set(sx2, sy2, sz2); mm.castShadow = true; o.add(mm);
-            if (withFat) { const fm = new Mesh(lumpy(0.2, seed + 3, 2), fat); fm.scale.set(sx2 * 0.95, sy2 * 0.35, sz2 * 0.8); fm.position.set(0, 0.07 * sy2 + 0.02, -0.04); o.add(fm); }   // a cap of fat on its top
+            if (withFat) { const fm = new Mesh(lumpy(0.2, seed + 3, 2), fat); fm.scale.set(sx2 * 0.8, sy2 * 0.22, sz2 * 0.6); fm.position.set(0.04, 0.1 * sy2, -0.06); o.add(fm); }   // a cap of fat on its top
             return o;
           };
           chunk(-0.35, 8.82, 0.2, 1.4, 0.75, 1.0, 0.4, 1.3, true); chunk(0.32, 8.8, 0.36, 1.15, 0.7, 0.9, -0.7, 2.7, false); chunk(0.1, 8.84, -0.42, 1.5, 0.8, 1.0, 1.2, 4.1, true);
@@ -1046,7 +1046,7 @@
           // the shoulder (״הזרוע בשלה״, במדבר ו, יט): a long piece of meat, its bone out of one end - cut across, its marrow showing
           const sh = new Group(); sh.position.set(cx + 0.15, 8.92, cz + 0.05); sh.rotation.set(0, 0.6, 0.32); g.add(sh);
           const m1 = new Mesh(lumpy(0.3, 9.1), cooked); m1.scale.set(1.9, 0.85, 1.15); m1.castShadow = true; sh.add(m1);
-          const f1 = new Mesh(lumpy(0.28, 11.2, 2), fat); f1.scale.set(1.7, 0.3, 1.0); f1.position.set(-0.05, 0.2, 0); sh.add(f1);
+          const f1 = new Mesh(lumpy(0.28, 11.2, 2), fat); f1.scale.set(1.3, 0.2, 0.7); f1.position.set(-0.1, 0.18, 0.05); sh.add(f1);
           const b1 = new Mesh(new CylinderGeometry(0.065, 0.075, 0.7, 14), bone); b1.rotation.z = HP; b1.position.set(0.8, 0.05, 0); b1.castShadow = true; sh.add(b1);
           const b2 = new Mesh(new SphereGeometry(0.11, 14, 10), bone); b2.scale.set(1, 0.85, 1.25); b2.position.set(1.17, 0.05, 0); sh.add(b2);   // the joint's knob
           const mr = new Mesh(new CircleGeometry(0.04, 12), marrow); mr.rotation.y = HP; mr.position.set(0.451, 0.05, 0); sh.add(mr);   // the cut end against the meat: the marrow
@@ -4532,20 +4532,8 @@
     // door to the court (now in the hall's east half) between the third and the fourth; the two east ones stand past the priests'
     // podium (x 82.5) - a base under each
     await tm_yield();   // LOAD_SLICE_R10
-    const pilA = new InstancedMesh(H2.uvWorldBox(new BoxGeometry(1, 11.5, 1), 1, 11.5, 1), M2.marble, 3);
-    for (const x of [86]) H2.box(g, 1, 2.5, 1, M2.marble, x, 13.5, -53.7);
-    [78, 82, 86].forEach((x, i) => {
-      const m = new Matrix4();
-      m.makeTranslation(x, 21.75, -53.7);
-      pilA.setMatrixAt(i, m);
-    });
-    // 1.9.5: the pilasters of the hall's two ends (until 1.9.4) are gone - the west end is the chambers' and the door's, the east end
-    // stands against the court's east wall
-    for (const p of [pilA]) {
-      p.instanceMatrix.needsUpdate = true;
-      p.castShadow = p.receiveShadow = true;
-      g.add(p);
-    }
+    // GAZIT_PILLARS_OFF_700 (יוני, 17.12.2026: ״יש פה איזה גוש לבן מחוץ ללשכת הגזית״ - ״א״): שלושת עמודי השיש שלפני הפנים הדרומיים
+    // (1.9.5, ״כמין בסילקי גדולה״ - בחירת מודל בלי מקור משלה) הוסרו, והבסיס שתחת המזרחי שבהם
     lbl("לשכת הגזית — מושב הסנהדרין", 83.5, 33.5, -67.5, 3);
     // 1.5.0 (the user: "לסדר גם לפי תוי"ט"): the three southern chambers in the EASTERN part of the south wall (the gates are in the western
     // part, Rambam 5:4), in the Tosafot Yom Tov's order (Middot 5:3 "המלח - ממזרח למערב קחשיב"): from the east - the salt, the Parvah, the
