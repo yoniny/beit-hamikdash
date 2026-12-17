@@ -465,7 +465,10 @@
           });
           ig.updateMatrixWorld(true); bb.setFromObject(ig);
           const isz = bb.max.clone().sub(bb.min), ic = bb.getCenter(new Vector3());
-          const s = Math.max(1, Math.min(8, 4.4 / Math.max(isz.x, isz.z, 0.01), 3.2 / Math.max(isz.y, 0.01)));
+          // EXH_FIT_700 (יוני, 17.12.2026: ״במקל מופיע הסירות... במגרפה מופיע הסכין״): כלי הערכה (kit) אינם במידות אמה, וגדולים
+          // מן המשבצת (5.2 אמות) - המזלג נכנס אל הסכין, והיעה אל המקל. הם מוקטנים אל 4.4 אמות; כלי ההדגמה - לא פחות מגודלם, כמו עד עכשיו
+          const fit = Math.min(8, 4.4 / Math.max(isz.x, isz.z, 0.01), 3.2 / Math.max(isz.y, 0.01));
+          const s = e.kit ? fit : Math.max(1, fit);
           ig.scale.setScalar(s);
           ig.position.set(p[0] - ic.x * s, p[1] + 0.03 - bb.min.y * s, p[2] - ic.z * s);
           g.add(ig);
