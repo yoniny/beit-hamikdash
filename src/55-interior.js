@@ -3759,7 +3759,10 @@
         dustG.visible = SD.on;   // SOTAH_DUST2_503: העפר רק כשהטבלא מוגבהת
         if (rimBlack) rimBlack.visible = !SD.on;   // השוליים השחורים - רק סביב הטבלה הסגורה
         // SOTAH_EARTH_R_700: הטבלה נפתחת על הציר שבשפתה המערבית (x = sx - 0.5, בגובה הרצפה) - שפתה המערבית במקומה, והמזרחית עולה
-        const a = SD.on ? 1.25 : 0, ca = Math.cos(a), sa = Math.sin(a), hx = sx - 0.5, hy = F;
+        // SOTAH_REST_700 (יוני, 18.12.2026 01:17: ״אני לא צריך צירים סתם, אני רוצה שזה עדיין יהיה מחובר ולא עומד באויר״): הציר בשפה
+        // העליונה המערבית, בגובה הרצפה, והטבלה מתהפכת עליו עד שהיא שוכבת על הרצפה ממערב לגומה - מחוברת בצירים, ולא עומדת באוויר.
+        // הטבעת שבפניה העליונים פונה אז אל הרצפה (בחירת מודל)
+        const a = SD.on ? Math.PI : 0, ca = Math.cos(a), sa = Math.sin(a), hx = sx - 0.5, hy = F + 0.075;   // (0.075: הטבלה ההפוכה נחה על הרצפה המשופעת, בלי רווח מתחתיה)
         for (const h of hinged) {
           if (!SD.on) { h.o.position.copy(h.p); h.o.rotation.copy(h.r); continue; }
           const ox = h.ox, oy = h.p.y - hy;   // the point's offset from the hinge line

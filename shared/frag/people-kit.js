@@ -586,7 +586,7 @@
     const handAt = (sd, h) => { const q = handFlat(sd); if (h.rx) q.rotateX(h.rx); if (h.ry) q.rotateY(h.ry); q.translate(h.H[0], h.H[1], h.H[2]); return { W: h.W, hand: skinPart(q) }; };
     // ---------- FEET_484 (the user, 5.12.2026 18:50: "יכול להיות שיש מישהו עם נעליים בביהמ"ק? במודל שלי"; 19:04, decision 106: "ב רק
     // תשפר את הנעליים ותתאים אותן לנעליים אלגנטיות של היום. תוסיף גם את ג'"): until 4.8.3 every figure of this kit had two dark balls for
-    // shoes (in the robe's own cloth), in the Temple too - against the model's own card "דין המנעל בהר הבית" (Berakhot 9:5: "לא יכנס להר
+    // shoes (in the robe's own cloth), in the Temple too - against the model's own card "דיני כניסה לבית המקדש והר הבית" (Berakhot 9:5: "לא יכנס להר
     // הבית במקלו ובמנעלו"; the Rambam, Beit HaBechirah 7:2). Now each figure has BARE FEET inside the Temple Mount and SHOES outside it:
     // footBare - the heel, the arch, the ball, five toes, the ankle up into the robe (the skin's patch, the figure's own skin tone);
     // footShoe - a plain black leather shoe of today, as the user asked: an almond toe with a toe cap, a welted sole, a low heel, a dark

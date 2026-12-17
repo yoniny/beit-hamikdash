@@ -2296,7 +2296,7 @@
       const slab = new Group(); slab.name = "sotahSlab"; slab.position.set(sx, sy, sz); g.add(slab);
       {   // SOTAH_HINGE_700: two bronze hinges on the slab's west edge (the knuckle on the floor, its leaf on the slab)
         for (const dz of [-0.3, 0.3]) {
-          const k = new Mesh(new CylinderGeometry(0.045, 0.045, 0.2, 14), M2.bronze);   /* (יוני, 01:04: ״אין צירים״ - גדולים יותר, ועלה גם מתחת לטבלה) */ k.rotation.x = Math.PI / 2; k.position.set(sx - 0.5, sy + 0.03, sz + dz); k.castShadow = true; g.add(k);
+          const k = new Mesh(new CylinderGeometry(0.045, 0.045, 0.2, 14), M2.bronze);   /* (יוני, 01:04: ״אין צירים״ - גדולים יותר, ועלה גם מתחת לטבלה) */ k.rotation.x = Math.PI / 2; k.position.set(sx - 0.5, sy + 0.08, sz + dz); k.castShadow = true; g.add(k);
           H2.box(slab, 0.22, 0.014, 0.18, M2.bronze, -0.39, 0.08, dz); H2.box(slab, 0.22, 0.014, 0.18, M2.bronze, -0.39, -0.014, dz);   // its leaves, on the slab's top and under it
         }
       }
@@ -2344,7 +2344,9 @@
           this.on = !!v; dust.visible = this.on; if (sotahBase) sotahBase.visible = !this.on;   // SOTAH_EARTH_700
           // SOTAH_HINGE_700 (יוני, 17.12.2026 21:08: ״רק צריך להיות מחובר כאילו עם צירים״): הטבלה נפתחת כמכסה על ציר שבשפתה המערבית -
           // שפתה המערבית נשארת במקומה, והמזרחית עולה (72 מעלות). הציר והזווית - בחירת מודל
-          if (this.on) { const a = 1.25; slab.position.set(sx - 0.5 + 0.5 * Math.cos(a), sy + 0.5 * Math.sin(a), sz); slab.rotation.set(0, 0, a); }
+          // SOTAH_REST_700 (יוני, 18.12.2026 01:17: ״אני רוצה שזה עדיין יהיה מחובר ולא עומד באויר״): הציר בשפה העליונה המערבית, בגובה
+          // הרצפה, והטבלה מתהפכת עליו ושוכבת על הרצפה ממערב לגומה - מחוברת, ולא באוויר
+          if (this.on) { const a = Math.PI, ox = 0.5, oy = -0.08; slab.position.set(sx - 0.5 + ox * Math.cos(a) - oy * Math.sin(a), sy + 0.08 + ox * Math.sin(a) + oy * Math.cos(a), sz); slab.rotation.set(0, 0, a); }
           else { slab.position.set(sx, sy, sz); slab.rotation.set(0, 0, 0); }
           if (ctx2.requestRender) ctx2.requestRender();
         }

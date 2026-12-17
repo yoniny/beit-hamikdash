@@ -157,11 +157,14 @@
         // SHITIN_HINGE_700 (יוני, 17.12.2026 21:08, על טבלת הסוטה: ״רק צריך להיות מחובר כאילו עם צירים״; ועל זו: ״אמת המים בעזרה גם היתה עם
         // טבלה?... א״כ גם צריך להיות סגור ופתיחה במתג צף״): הטבלה נפתחת כמכסה על ציר שבשפתה המערבית (עד עכשיו הונחה אמה וחצי ממערב),
         // ויש לה כפתור צף. הציר והזווית - בחירת מודל
-        { for (const dz of [-0.3, 0.3]) { const k = new Mesh(new CylinderGeometry(0.03, 0.03, 0.14, 12), M2.bronze); k.rotation.x = Math.PI / 2; k.position.set(x0 - 1.0, F + 0.03, z1 + 0.8 + dz); grp.add(k); } }
-        ctx2.shared.shitinSlab = { open: false, set(v) { this.open = !!v; const a = this.open ? 1.25 : 0, c = Math.cos(a), s2 = Math.sin(a);
+        { for (const dz of [-0.3, 0.3]) { const k = new Mesh(new CylinderGeometry(0.045, 0.045, 0.2, 14), M2.bronze); k.rotation.x = Math.PI / 2; k.position.set(x0 - 1.0, F + 0.08, z1 + 0.8 + dz); grp.add(k); } }
+        // SOTAH_REST_700 (יוני, 18.12.2026 01:17, על טבלת הסוטה: ״אני רוצה שזה עדיין יהיה מחובר ולא עומד באויר״ - וכך גם כאן): הציר
+        // בשפה העליונה המערבית, בגובה הרצפה, והטבלה מתהפכת עליו ושוכבת על הרצפה ממערב למקומה (עד עכשיו עמדה פתוחה באלכסון, באוויר)
+        ctx2.shared.shitinSlab = { open: false, set(v) { this.open = !!v; const a = this.open ? Math.PI : 0, c = Math.cos(a), s2 = Math.sin(a), hy = F + 0.08;
           for (const q of ctx2.shared.shitinSlabs) { const hx = q.x - 0.5;
-            if (q.sl) { q.sl.position.set(hx + 0.5 * c - 0.04 * s2, F + 0.5 * s2 + 0.04 * c, q.z); q.sl.rotation.set(0, 0, a); }
-            if (q.rg) { q.rg.position.set(hx + 0.5 * c - (q.ry - F) * s2, F + 0.5 * s2 + (q.ry - F) * c, q.z); q.rg.rotation.set(Math.PI / 2, 0, a, "ZXY"); }
+            const rot = (ox, oy) => [hx + ox * c - oy * s2, hy + ox * s2 + oy * c];   // a point (ox, oy) from the hinge line, turned by a
+            if (q.sl) { const [px, py] = rot(0.5, 0.04 - 0.08); q.sl.position.set(px, py, q.z); q.sl.rotation.set(0, 0, a); }
+            if (q.rg) { const [px, py] = rot(0.5, q.ry - hy); q.rg.position.set(px, py, q.z); q.rg.rotation.set(Math.PI / 2, 0, a, "ZXY"); }
             q.wt.visible = this.open; }
           if (ctx2.requestRender) ctx2.requestRender(); } };
         (ctx2.shared.modelButtons || (ctx2.shared.modelButtons = [])).push({
