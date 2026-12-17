@@ -129,7 +129,7 @@ if (houses.rishon.lib !== houses.sheni.lib) throw new Error('the houses\' lib.js
 log('lib.js (three.js), one copy for both houses: ' + Buffer.byteLength(houses.rishon.lib) + ' bytes');
 // ---------- 2.0.4: one button in the books ----------
 const BOOKS = JSON.parse(read(path.join(U, 'books.json')));
-const UNI_ITEM = { title: 'פתח בתוסף בית המקדש', icon: 'building_24_regular',
+const UNI_ITEM = { title: 'פתח בתוסף בית המקדש', icon: 'menorah_24_regular',
   // 2.0.18: "כפתורים באוצריא" - the choice screen's switch (unified/shell.html, BAR_KEYS.reader) writes this key of the plugin's storage;
   // never written = shown (Otzaria's `when`, from 0.9.97: docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה")
   when: { storage: { key: 'tm.ui.readerButton', notEquals: false } } };

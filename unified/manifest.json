@@ -35,7 +35,7 @@
       "order": 50,
       "allowOrderBeforeBuiltIns": false,
       "defaultPinned": true,
-      "iconName": "building_24_regular"
+      "iconName": "menorah_24_regular"
     },
     "publishedDataTypes": [],
     "startup": {
@@ -204,7 +204,7 @@
           "id": "open-beit-sheni",
           "type": "button",
           "title": "פתח בתוסף בית שני",
-          "icon": "building_24_regular",
+          "icon": "menorah_24_regular",
           "contexts": [
             "reader-text"
           ],
@@ -219,7 +219,7 @@
         {
           "id": "temple-places",
           "title": "בית המקדש — המקום במודל",
-          "icon": "building_24_regular",
+          "icon": "menorah_24_regular",
           "fields": [
             "fullText",
             "findRef"
