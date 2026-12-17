@@ -85,7 +85,7 @@
     const OLV = () => SH.olives || { x: 1150, z: 0 };
     const beitEven = () => {
       const tos = SH.beitEven && SH.beitEven.mode === "tosafot", B = tos ? SH.beitEvenOut : SH.beitEvenUpper;
-      const at = B && B.at ? B.at : tos ? [86, 0, -96] : [86, 30.4, -62.5];
+      const at = B && B.at ? B.at : tos ? [86, 0, -135] : [86, 30.4, -62.5];
       return { c: [at[0], at[2]], y: at[1], d: tos ? [0, 1] : [-1, 0] };   // d: from the chamber's middle to its door (rashi: west; Tosafot: south)
     };
     const build = () => {

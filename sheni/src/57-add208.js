@@ -268,9 +268,13 @@
       chamber(beIn, 81, 91, -67.5, -57.5, yU, "w", "לשכת בית האבן — לרש״י ולרמב״ם: בקרן המזרחית־צפונית. במודל: עלייה על בניין שלוש הלשכות (בחירת מודל)");
       if (Array.isArray(ctx2.lishkotCut)) for (const m of beIn.children.slice(n0)) ctx2.lishkotCut.push(m);
       SH.beitEvenUpper = { y: yU, at: [86, yU, -62.5] };
-      const yo = groundAt(86, -96, 60, LV.HAR);
-      chamber(beOut, 81, 91, -101, -91, yo, "s", "לשכת בית האבן — לתוספות, חוץ לעזרה");
-      SH.beitEvenOut = { y: yo, at: [86, yo, -96] };
+      // BEIT_EVEN_OUT_700 (יוני, 17.12.2026: ״לשכת בית האבן לתוספות נמצאת על לשכת הגזית״): z -101..-91 היה בתוך לשכת הגזית
+      // (CO.gazitN -113.6, מאז שהוארכה צפונה). עכשיו - מחוץ לסורג שסביב הלשכה (GZ_N, כ־10 אמות מצפון לה, 20-mount.js), על הר הבית
+      // (״שעל פני הבירה... שחוץ לעזרה״), באותו קו מזרחי; הפתח לדרום. המרחק מן הסורג - בחירת מודל
+      const BEZ = -135;   // the chamber's middle (z -140..-130)
+      const yo = groundAt(86, BEZ, 60, LV.HAR);
+      chamber(beOut, 81, 91, BEZ - 5, BEZ + 5, yo, "s", "לשכת בית האבן — לתוספות, חוץ לעזרה");
+      SH.beitEvenOut = { y: yo, at: [86, yo, BEZ], z: BEZ };
       // BEIT_EVEN_KOHEN_503 (הערות יוני 12.2026, ב2 9: ״שים בה כהן, כמו בלשכת פרהדרין״): ״שבעת ימים קדם לשרפת הפרה מפרישין כהן השורף את
       // הפרה מביתו, ללשכה שעל פני הבירה, צפונה מזרחה, ובית אבן היתה נקראת״ (פרה ג, א) — הכהן יושב בלשכה, בשתי השיטות; מקומו ותנוחתו — בחירת מודל
       for (const [grp2, yy, zz] of [[beIn, yU, -62.5], [beOut, yo, -96]]) {
@@ -303,7 +307,7 @@
       const zW = wallHit && wallHit.z > 58 && wallHit.z < 72 ? wallHit.z - 0.02 : 66.8;
       const chRoof = chamber(chG, CX - 4, CX + 4, zW - 7.5, zW, yC, "n", "לשכת חשאים (שקלים ה, ו) — מקומה: בחירת מודל");
       if (chRoof && Array.isArray(ctx2.lishkotCut)) ctx2.lishkotCut.push(chRoof);   // CHASHAIM_COINS_603: הגג נפתח עם ״פתח את הלשכות״ - רואים את הסלסלאות
-      SH.chashaim = { at: [CX, yC, zW - 3.75], group: chG };
+      SH.chashaim = { at: [CX, yC, zW - 3.75], group: chG, x0: CX - 4, x1: CX + 4, zN: zW - 7.5 };
       // CHASHAIM_COINS_603 (יוני, 15.12.2026: ״מה עם מילוי ללשכת חשאים״; בבדיקת 6.0.2: ״סלסלאות מטבעות״): ״יראי חטא נותנים לתוכה בחשאי,
       // ועניים בני טובים מתפרנסים מתוכה בחשאי״ (שקלים ה, ו) - מטבעות שהונחו בה. המשנה אינה אומרת במה הונחו: בחירת מודל - סלסלאות קלועות,
       // ובהן מטבעות כסף ונחושת עד למעלה, לאורך הכותל שמול הפתח, ומעט מטבעות שנפלו סביבן. גודל המטבע כסלע, כאצבעיים
@@ -3351,7 +3355,10 @@
           if (p0 === "gate") { F.push(null); continue; }
           const MF = SH.mesibahFoot;   // SOUTH_SMALL_430: no overhang and no columns where the mesibah stands before the chambers' fronts - it rises through that height
           if (MF && S.run === "x" && S.d > 0 && a >= MF.x0 - 0.5 && a <= MF.x1 + 0.5 && p && p.z >= MF.z0) { F.push(null); continue; }
-          if (p && (S.run === "x" ? Math.abs(p.z) > 65.2 : Math.abs(p.x) > 91.6)) { F.push(null); continue; }   // SOUTH_SMALL_430: a ray that went out through an opening (a gate, its curtain at 70.7) - no face there, the gate stays open (it made a stub of the overhang inside the gate)
+          if (p && (S.run === "x" ? Math.abs(p.z) > 65.2 : Math.abs(p.x) > 91.6)) { F.push(null); continue; }
+          // EXEDRA_CHASHAIM_700 (יוני, 17.12.2026: ״יש אכסדרה מול לשכת חשאים״): הקרן פגעה בכותל הצפוני של הלשכה (שעומדת לפני כותל העזרה),
+          // והאכסדרה נבנתה לפני פתחה ובתוך המבט שלה. אין אכסדרה לפני הלשכה - ולא לצדדיה, אמה מכל צד
+          { const CH = SH.chashaim; if (CH && p && S.run === "x" && S.d > 0 && a >= CH.x0 - 1 && a <= CH.x1 + 1 && p.z <= CH.zN + 0.5) { F.push(null); continue; } }   // SOUTH_SMALL_430: a ray that went out through an opening (a gate, its curtain at 70.7) - no face there, the gate stays open (it made a stub of the overhang inside the gate)
           // EXEDRA_ROOMS_441 (found 25.11.2026 looking into לשכת המלח from above: the overhang ran through the room): along the east wall the
           // rays begin at x 87 - inside the chambers there (the salt chamber, Pinchas', the chavitin makers', the Gazit), so they found the
           // chamber's own far wall and the exedra was built inside it. No exedra where its middle stands under a chamber's roof

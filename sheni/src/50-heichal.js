@@ -2291,8 +2291,26 @@
     {
       const sx = -8.6, sz = -7.4, sy = FL + houseRise(sx);
       H2.box(g, 1.12, 0.03, 1.12, new MeshBasicMaterial({ color: 0x15110b }), sx, sy, sz);
-      H2.box(g, 1, 0.08, 1, M2.marble, sx, sy, sz);
-      H2.ring(g, 0.18, 0.04, M2.bronze, sx, sy + 0.12, sz);
+      // SOTAH_LIFT_700 (יוני, 17.12.2026: ״אין מתג הסר את הטבלה״): הטבלה והטבעת בקבוצה משלה; במתג ״הסר את הטבלה״ היא מוגבהת ונשענת
+      // ממערב למקומה (״וכשהוא מגביהה, נוטל עפר מתחתיה״), ונראה הבור הרדוד ובו העפר. עומק הבור, צבע העפר ומקום ההשענה - בחירת מודל
+      const slab = new Group(); slab.name = "sotahSlab"; slab.position.set(sx, sy, sz); g.add(slab);
+      H2.box(slab, 1, 0.08, 1, M2.marble, 0, 0, 0);
+      H2.ring(slab, 0.18, 0.04, M2.bronze, 0, 0.12, 0);
+      const dust = new Group(); dust.name = "sotahDust"; dust.visible = false; g.add(dust);
+      H2.box(dust, 0.98, 0.02, 0.98, new MeshStandardMaterial({ color: 0x2a2016, roughness: 1 }), sx, sy - 0.02, sz);   // the pit's dark rim
+      {
+        const dg = new SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); dg.scale(1, 0.18, 1);
+        const dm = new Mesh(dg, new MeshStandardMaterial({ color: 0x8a6c48, roughness: 1 })); dm.position.set(sx, sy - 0.01, sz); dm.receiveShadow = true; dust.add(dm);   // the dust
+      }
+      ctx2.shared.sotahSlab = {
+        on: false,
+        set(v) {
+          this.on = !!v; dust.visible = this.on;
+          if (this.on) { slab.position.set(sx - 0.62, sy + 0.5, sz); slab.rotation.set(0, 0, 1.25); }   // lifted, leaning on its west edge
+          else { slab.position.set(sx, sy, sz); slab.rotation.set(0, 0, 0); }
+          if (ctx2.requestRender) ctx2.requestRender();
+        }
+      };
       ctx2.labels.push({ text: "טבלא של שיש וטבעת — עפר הסוטה", x: sx, y: sy + 1.7, z: sz, size: 0.9 });
     }
     // 1.4.0: the gold liners of the room are the CARVED gold (Yoma 54a "כרובים דצורתא"; I Kings 6:29 - cherubim, palms, open flowers), the
