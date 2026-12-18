@@ -3240,8 +3240,40 @@
         const WGr = willows(W);
         for (const k in WG) WG[k].visible = WG[k] === WGr;
       };
+      // GIGIYOT_700 (יוני, 18.12.2026, סעיף 8 בדוח המעבר על המשניות: ״תכניס כמתג בהדגמה״): משנה סוכה ד, ו (56:45): ״כמעשהו בחל כך מעשהו
+      // בשבת, אלא שהיו מלקטין אותן מערב שבת ומניחים אותן בגיגיות של זהב, כדי שלא יכמשו״; רש״י (סוכה מה., 2163:2085): ״גיגיות - קונ״ש של זהב
+      // מלאות מים״; וכן הברטנורא (588:207): ״כלים של זהב מלאים מים״. בשבת (SH.aravah.setShabbat) - שלוש גיגיות של זהב מלאות מים, ובהן
+      // ערבות, על רצפת העזרה בצפון המזבח. מספרן, צורתן, גודלן ומקומן - בחירות מודל (המקום לא נתפרש)
+      const GG = new Group(); GG.name = "aravahGigiyot"; GG.visible = false; AG.add(GG);
+      let ggBuilt = false;
+      const buildGig = () => {
+        if (ggBuilt) return; ggBuilt = true;
+        const tubG = new LatheGeometry([[0, 0], [0.9, 0], [1.05, 0.08], [1.2, 0.5], [1.32, 1.0], [1.4, 1.05], [1.3, 1.08], [1.18, 0.55], [1.02, 0.14], [0, 0.12]].map(([r, y]) => new Vector2(r, y)), 32);
+        const waterM = new MeshStandardMaterial({ color: 0x6f8f96, roughness: 0.15, metalness: 0.1 });
+        const waterG = new CylinderGeometry(1.2, 1.2, 0.02, 32);
+        let q = 1812026; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (const [x, z] of [[47, -22.6], [50.6, -22.6], [54.2, -22.6]]) {
+          const t = new Mesh(tubG, M2.gold); t.position.set(x, F, z); t.castShadow = true; GG.add(t);
+          const w = new Mesh(waterG, waterM); w.position.set(x, F + 0.92, z); GG.add(w);
+          for (let k = 0; k < 9; k++) {   // ערבות ארוכות, עומדות בגיגית ונוטות לצדדים
+            const a = rr() * Math.PI * 2, r0 = rr() * 0.6, lean = 0.12 + rr() * 0.18, H = 5.5 + rr() * 2.5;
+            const p0 = new Vector3(x + Math.cos(a) * r0, F + 0.3, z + Math.sin(a) * r0);
+            const p1 = new Vector3(p0.x + Math.cos(a) * lean * H * 0.5, F + 0.3 + H * 0.55, p0.z + Math.sin(a) * lean * H * 0.5);
+            const p2 = new Vector3(p0.x + Math.cos(a) * lean * H * 1.2, F + 0.3 + H, p0.z + Math.sin(a) * lean * H * 1.2);
+            const c = new CatmullRomCurve3([p0, p1, p2]);
+            const st = new Mesh(new TubeGeometry(c, 10, 0.05, 5, false), trunkM); st.castShadow = true; GG.add(st);
+            const lv = [];
+            for (let m = 0; m < 26; m++) { const u = 0.3 + 0.7 * rr(), pp = c.getPoint(u); const g = new PlaneGeometry(0.07, 0.55); g.rotateY(rr() * Math.PI); g.rotateZ((rr() - 0.5) * 0.6); g.translate(pp.x, pp.y - 0.2, pp.z); lv.push(g); }
+            const lm = new Mesh(mergeGeometries(lv), leafM); GG.add(lm);
+          }
+        }
+        ctx2.labels.push({ text: "בשבת — ״מלקטין אותן מערב שבת ומניחים אותן בגיגיות של זהב, כדי שלא יכמשו״ (סוכה ד, ו)", x: 50.6, y: F + 9.5, z: -22.6 + 12.5, size: 1.2, layer: "aravahGigiyot" });
+        ctx2.layers = ctx2.layers || {}; ctx2.layers.aravahGigiyot = GG;
+      };
       const tefOn = (on) => { const TO = SH.tefOff || (SH.tefOff = new Set()); if (on) TO.add("aravah"); else TO.delete("aravah"); };
       SH.aravah = {
+        get shabbat() { return GG.visible; },
+        setShabbat(on) { if (on) buildGig(); GG.visible = !!on; if (ctx2.requestRender) ctx2.requestRender(); return GG.visible; },
         get circuit() { return AR.circuit; },
         setCircuit(m) { AR.circuit = m === "all" ? "all" : "priests"; if (AG.visible) pose(); return AR.circuit; },
         show() { const F2 = SH.features && SH.features.aravah; if (F2 && !F2.isOn()) F2.on(); }

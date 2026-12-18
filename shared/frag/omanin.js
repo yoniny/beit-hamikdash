@@ -155,7 +155,7 @@
           if (DH && DH.mode !== "rashi") DH.set("rashi");
         }
         if (ctx.ui && typeof ctx.ui.setCloud === "function") ctx.ui.setCloud(false);
-        try { if (typeof setCutaway === "function") setCutaway(false); } catch (_) {}
+        try { if (ctx.ui && typeof ctx.ui.setCutaway === "function") ctx.ui.setCutaway(false); } catch (_) {}   // FABLE_700 (9): setCutaway אינו מוגדר כאן - דרך ctx.ui
         try { ctx.shared.sectionFor("z", 0, (T.end + 6) * 1000 * (ctx.shared.demoSlow || 1.5)); } catch (_) {}
         geom();
         og.visible = true;

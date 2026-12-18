@@ -722,7 +722,7 @@
       // a demonstration's name in "הדגמות" is its name in its subject, without the word "הדגמה"
       function ui_demosList() {
         // WITNESS_CHIP_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 15: הוצג כסא תרגום שני, ובכרטיס נשאר מסומן ״הפסוקים״): גם השבב עובר לגרסה המוצגת
-        const thr = () => { const V = ctx.shared.throneVersion; if (V && V.current === "pesukim" && typeof V.set === "function") { V.set("targumSheni"); try { if (typeof throneRow !== "undefined" && throneRow && typeof throneRow.mark === "function") throneRow.mark("targumSheni"); } catch (_) {} } };
+        const thr = () => { const V = ctx.shared.throneVersion; if (V && V.current === "pesukim" && typeof V.set === "function") { V.set("targumSheni"); ctx.shared.__thrRestore = () => { try { V.set("pesukim"); if (typeof throneRow !== "undefined" && throneRow && typeof throneRow.mark === "function") throneRow.mark("pesukim"); } catch (_) {} };   /* FABLE_700 (11): בעצירה - חזרה לגרסה שהייתה */ try { if (typeof throneRow !== "undefined" && throneRow && typeof throneRow.mark === "function") throneRow.mark("targumSheni"); } catch (_) {} } };
         return [
           // MENU_149_D: the City of David first (agent C's spring; its demonstration only with the spring, 59-parallels.js), then along the route
           // DEMOS_SUB_501 (יוני: לפי מעגל השנה): sub-groups - יום חול, חגים, שאר; the comments that stood between the items:
@@ -2577,7 +2577,7 @@
               let at = mid.clone();
               if (on) {
                 try {
-                  const T = ctx.THREE, rc = new T.Raycaster(new Vector3(mid.x, best.max.y + 40, mid.z + 0.0), new Vector3(0, -1, 0), 0, 60);
+                  const T = ctx.THREE, rc = new T.Raycaster(new Vector3(mid.x, best.max.y + 40, mid.z + 0.0), new Vector3(0, -1, 0), 0, 60); rc.camera = ctx.camera;   // FABLE_700 (1): בלי מצלמה השלט הראשון זרק שגיאה, והחץ לא עלה אל פני הכבש
                   const hits = rc.intersectObjects(ctx.scene.children, true).filter((h) => h.object.isMesh && h.object.name !== "tm-hi-mark" && !(h.object.userData && h.object.userData.noPick) && (() => { for (let q = h.object; q; q = q.parent) if (!q.visible) return false; return true; })());
                   if (hits.length && hits[0].point.y > best.max.y - 0.05) at = hits[0].point.clone();
                 } catch (_) {}
@@ -3246,7 +3246,7 @@
           // 1.0.1-L: the user: the midrash's name on screen is "בית המדרש ב" (a source's link may keep the book's title), whatever the module's list says
           options: ["pesukim", "targumSheni", "estherRabbah", "beitHamidrash"].map((k) => [k, k === "beitHamidrash" ? "בית המדרש ב" : tvNames[k] || k, tvNotes[k] || "", TH_REFS[k]]),
           current: tver && tver.current || "pesukim",
-          onPick: (k) => { ctx.shared.throneAuto = false; setLayer("palace", true); if (tver && typeof tver.set === "function") tver.set(k); },   // THRONE_BACK_211: the reader's own choice stays
+          onPick: (k) => { ctx.shared.throneAuto = false; ctx.shared.__thrRestore = null; setLayer("palace", true); if (tver && typeof tver.set === "function") tver.set(k); },   // THRONE_BACK_211: the reader's own choice stays
           fly: () => { setLayer("palace", true); flyView("throne"); },
           disabled: !(tver && typeof tver.set === "function")
 //@@end buildUI.sp

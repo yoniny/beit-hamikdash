@@ -4197,9 +4197,9 @@
       const A1 = () => thrSide(-1, 0, thrA1), A2 = () => thrSide(1, 0, thrA2);
       (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push(   // 1.3.4: any switch stops the scene
         // DEMO_PAUSE_207: a paused scene still counts as running (a switch ends it); the bar resumes it or starts it again
-        { id: "palaceThroneAscent", running: () => thrAPI.ascent.running || thrAPI.ascent.paused, stop: () => thrAPI.ascent.reset(),
+        { id: "palaceThroneAscent", running: () => thrAPI.ascent.running || thrAPI.ascent.paused, stop: () => { thrAPI.ascent.reset(); const R = ctx.shared.__thrRestore; if (R) { ctx.shared.__thrRestore = null; R(); } },   /* FABLE_700 (11) */
           pause: () => thrAPI.ascent.pause(), resume: () => thrAPI.ascent.resume(), paused: () => thrAPI.ascent.paused, restart: () => thrAPI.ascent.start() },
-        { id: "palaceThroneWitnesses", running: () => thrAPI.witnesses.running || thrAPI.witnesses.paused, stop: () => thrAPI.witnesses.reset(),
+        { id: "palaceThroneWitnesses", running: () => thrAPI.witnesses.running || thrAPI.witnesses.paused, stop: () => { thrAPI.witnesses.reset(); const R = ctx.shared.__thrRestore; if (R) { ctx.shared.__thrRestore = null; R(); } },   /* FABLE_700 (11) */
           pause: () => thrAPI.witnesses.pause(), resume: () => thrAPI.witnesses.resume(), paused: () => thrAPI.witnesses.paused, restart: () => thrAPI.witnesses.start() });
       ctx.shared.modelButtons.push({
         id: "palaceThroneAscent", label: "הצג את עליית המלך לכסא", labelOn: "עצור את העלייה", maxDist: 150, layer: "palace",
