@@ -934,6 +934,7 @@
       // the lamps' places now (index 0..6 along the row: north-south - 0 the southern; east-west - 0 the western)
       lampPos(i) { return flamePos[i].slice(); },
       morning: morningSet,   // MORNING_LAMPS_503
+      morningOn: () => !!menMorningG.visible,   // (הסריקה של 18.12: שינוי שיטה בזמן תצוגת הבוקר מעדכן אותה)
       setRot(ew) {
         MEN.rot = ew ? 0 : MEN0.rot;
         MEN.z = ew ? 7.5 : MEN0.z;

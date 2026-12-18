@@ -1346,9 +1346,12 @@
       // לכן: סיר גדול ורחב, פתוח מלמעלה (כופין אותו על הגחלים ועל השרץ), עם שתי שרשרות משני צדיו, ובתוכו אפר. לתך - כמאה וחמישים ליטר
       // (בשיעור סאה כשמונה עד עשרה ליטר): קוטר כאמה וחצי וגובה כשלושה רבעי אמה. המתכת, צורת הדפנות ואורך השרשרות - בחירת מודל
       const ASHM = (() => {   // the ash: grey-white, finer and darker spots, a few unburnt bits
-        const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d"); c.fillStyle = "#8d8a84"; c.fillRect(0, 0, 256, 256);
+        // (כמו התפוח - ״האפר צריך להיות כדשן שחור״, יוני 10.11.2026; 40-altar.js ashMat): שחור, כתמים כהים ובהירים מעט, גרגרים שחורים
+        // ומעט נקודות בהירות, ושברי פחם. עד הסריקה של 18.12 - אפור בהיר, שלא התאים לתפוח שממנו נלקח
+        const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d"); c.fillStyle = "#232120"; c.fillRect(0, 0, 256, 256);
         let q = 29; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-        for (let k = 0; k < 9000; k++) { const t = rn(); c.fillStyle = t < 0.4 ? "#b7b3ab" : t < 0.7 ? "#6f6b64" : t < 0.9 ? "#cfcbc2" : "#3b3833"; c.globalAlpha = 0.35 + rn() * 0.5; const z = 0.6 + rn() * 1.8; c.fillRect(rn() * 256, rn() * 256, z, z); }
+        for (let k = 0; k < 9000; k++) { const t = rn(); c.fillStyle = t < 0.45 ? "#1a1918" : t < 0.8 ? "#3a3734" : t < 0.95 ? "#55514c" : "#9a958c"; c.globalAlpha = 0.35 + rn() * 0.5; const z = 0.6 + rn() * 1.8; c.fillRect(rn() * 256, rn() * 256, z, z); }
+        for (let k = 0; k < 160; k++) { c.fillStyle = "rgba(" + Math.round(2 + rn() * 10) + "," + Math.round(2 + rn() * 9) + "," + Math.round(2 + rn() * 8) + ",0.95)"; const z = 1 + rn() * 2.6; c.fillRect(rn() * 256, rn() * 256, z, z * (0.6 + rn() * 0.9)); }   // bits of charcoal
         c.globalAlpha = 1; const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = RepeatWrapping; tx.colorSpace = SRGBColorSpace; tx.repeat.set(2, 2);
         return std(0xffffff, { roughness: 1, map: tx, bumpMap: tx, bumpScale: 0.5 });
       })();
