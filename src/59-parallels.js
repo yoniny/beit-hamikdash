@@ -2247,7 +2247,7 @@
             const at = (s) => { s = Math.max(0, Math.min(LEN, s)); let k = 0; while (k < SL.length - 2 && s > SL[k + 1]) k++; const a2 = STREET[k], b2 = STREET[k + 1], u = (s - SL[k]) / Math.max(1e-6, SL[k + 1] - SL[k]); return [a2[0] + (b2[0] - a2[0]) * u, a2[1] + (b2[1] - a2[1]) * u, Math.atan2(b2[0] - a2[0], b2[1] - a2[1])]; };
             const WS = RBw.map((rb, i) => { const g = new Group(); g.name = "irDavidWalker"; CG.add(g);
               PPw.crowd(g, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: rb, exact: true, tone: () => i % 4, name: "irDavidWalkerFig" });
-              return { g, s: LEN * ((i * 0.37) % 1), dir: i % 2 ? 1 : -1, v: 1.9 + (i % 3) * 0.2, ph: i, side: i % 2 ? 1 : -1 }; });
+              return { g, s: LEN * ((i * 0.37) % 1), dir: i % 2 ? 1 : -1, v: 2.6 + (i % 3) * 0.25,   /* (יוני, 18.12.2026 06:37: ״הולכים לאט״) */ ph: i, side: i % 2 ? 1 : -1 }; });
             let lastW = null; const _cw = new Vector3();
             ctx.animated.push((tms) => {
               const tt = tms / 1000, dt = lastW == null ? 0 : Math.min(0.1, Math.max(0, tt - lastW)); lastW = tt;
@@ -2255,11 +2255,11 @@
               const busy = (ctx.shared.demoStops || []).some((d) => { try { return !!(d && d.running && d.running()); } catch (_) { return false; } });
               const near = !busy && CG.visible !== false && Math.hypot(_cw.x - cxS, _cw.z - czS) < LEN / 2 + 260;   // WALKERS_FAR_603 / WALKERS_FAST_603 (יוני, 14.12.2026): נראים גם מרחוק, והולכים מהר יותר (1.9 עד 2.3 אמות בשנייה; עד 6.0.2 - 1.0 עד 1.3)
               for (const W of WS) {
-                W.g.visible = near; if (!near) continue;
+                { const fl = ctx.shared.isFlying; W.g.visible = near && !(fl && fl() && !W.g.visible); } if (!W.g.visible) continue;   // (לא מופיעים באמצע תעופה)
                 W.s += W.dir * W.v * dt;
                 if (W.s > LEN - 1) { W.s = LEN - 1; W.dir = -1; } else if (W.s < 1) { W.s = 1; W.dir = 1; }
                 const [x, z, yw] = at(W.s), sd = W.side * W.dir, ox = Math.cos(yw) * 1.6 * sd, oz = -Math.sin(yw) * 1.6 * sd;
-                W.ph += dt * 10;
+                W.ph += dt * 13;
                 const px = x + ox, pz = z + oz, py = meshH(px, pz) + 0.12 + Math.abs(Math.sin(W.ph)) * 0.04;
                 W.g.position.set(px, py, pz); W.g.rotation.y = W.dir > 0 ? yw : yw + Math.PI;
               }

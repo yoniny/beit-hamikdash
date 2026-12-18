@@ -104,7 +104,8 @@
     // בסביבת המטרה (עד 16 אמות ממנה), שלא יעמוד לפני מה שהמבט מראה; והולך רחוק מ־170 אמות אינו מצויר (קטן מכדי להיראות; כל הולך הוא כחמש עשרה צורות לציור), ורק לקרובים מ־60 יש צל
     let closeT = null;
     const walkerShown = (W) => {
-      const d = Math.hypot(W.x - _cp.x, W.z - _cp.z) + Math.abs(W.y - _cp.y) * 0.5; if (d > 170) return false;   // (רחוק - קטן מכדי להיראות, ועולה בציור)
+      { const fl = ctx.shared.isFlying; if (fl && fl() && !W.K.G.visible) return false; }   // (יוני, 18.12.2026 06:37: ״את ההגדרה שהם לא נטענים עד לסיום התעופה, שכחת״ - הולך שלא נראה אינו מופיע באמצע תעופה, אלא כשהיא נגמרת)
+        const d = Math.hypot(W.x - _cp.x, W.z - _cp.z) + Math.abs(W.y - _cp.y) * 0.5; if (d > 170) return false;   // (רחוק - קטן מכדי להיראות, ועולה בציור)
         { const sh = d < 60; if (W.sh !== sh) { W.sh = sh; W.K.G.traverse((o) => { if (o.isMesh) o.castShadow = sh; }); } }   // (צל - רק לקרובים)
       return !(closeT && Math.hypot(W.x - closeT.x, W.z - closeT.z) < 16 && Math.abs(W.y - closeT.y) < 12);
     };
@@ -129,13 +130,13 @@
           W.K.G.visible = walkerShown(W);
           if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
           if (W.tx == null) { pick(Z, W); continue; }
-          const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 2.1 * dt;
+          const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 2.8 * dt   /* (יוני, 06:37: ״ההולכים הולכים לאט״ - 2.8 אמות בשנייה, קצב הליכה של אדם; עד כאן 2.1) */;
           if (d < 0.2) { W.tx = null; W.wait = 1.5 + Z.rnd() * 5; FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); continue; }
           const goal = Math.atan2(dx, dz); let dy = goal - W.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
           W.yaw += dy * Math.min(1, dt * 4);
           const s = Math.min(v, d); W.x += dx / d * s; W.z += dz / d * s;
           const c = cellAt(Z, W.x, W.z); if (c >= 0 && Z.ok[c]) W.y = Z.h[c];
-          W.ph += dt * 10.5;
+          W.ph += dt * 14;
           FKW.stand(W.K, W.x, W.y + Math.abs(Math.sin(W.ph)) * 0.04, W.z, W.yaw, 0);
         }
       }
