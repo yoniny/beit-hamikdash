@@ -169,6 +169,7 @@
           if (ctx2.requestRender) ctx2.requestRender(); } };
         (ctx2.shared.modelButtons || (ctx2.shared.modelButtons = [])).push({
           id: "shitinSlab", label: "פתח את הטבלה — יורדין לשית", labelOn: "סגור את הטבלה", maxDist: 45,
+          show: () => { for (let o = sl; o; o = o.parent) if (o.visible === false) return false; return true; },   // (הסריקה של 18.12: שני מזבחות - 32 ו־28 - ולכל אחד כפתור; רק של המזבח המוצג)
           title: "״מקום היה שם אמה על אמה, וטבלא של שיש, וטבעת היתה קבועה בה, שבו יורדין לשית ומנקין אותו״ (מדות ג, ג).",
           anchor: () => { const o = sl; o.updateMatrixWorld(true); const p = o.getWorldPosition(new Vector3()); return [p.x, p.y + 1.1, p.z]; },
           get: () => !!ctx2.shared.shitinSlab.open,

@@ -1138,7 +1138,14 @@
           const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = RepeatWrapping; tx.colorSpace = SRGBColorSpace; tx.repeat.copy(weave.repeat); wm.map = tx;
         } catch (_) {}
         wm.color = new Color(0xd6cfc1);
-        fw.g.traverse((o) => { if (o.isMesh && o.material === MAT.fig) o.material = wm; });
+        // (הסריקה של 18.12: הגלימה של ערכת הכהנים היא K.mRobe ולא MAT.fig - לכן ההחלפה לא חלה. עכשיו כל חומר לבן שבדמות - הגלימה, השרוולים,
+        // המכנסיים והמגבעת - מוחלף בעותק אפור מעט, ובו הכתמים)
+        const worn = new Map();
+        fw.g.traverse((o) => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m0 = o.material;
+          if (m0 === MAT.fig) { o.material = wm; return; }
+          const c0 = m0.color; if (!c0 || c0.r + c0.g + c0.b < 2.3) return;
+          if (!worn.has(m0)) { const m1 = m0.clone(); m1.color = new Color(0xcfc7b8); if (wm.map) m1.map = wm.map; worn.set(m0, m1); }
+          o.material = worn.get(m0); });
         MAT.figWorn = wm; }
       makeFig("own", "L");   // KORBAN_501: the owner of an individual's offering (a model choice: the Levites' plain robe, not a priest's)
       // TZOARIM_A2 (the user's decision 69): the Levites' little ones - "אין קטן נכנס לעזרה לעבודה אלא בשעה שהלוים עומדים בשיר... רבי
@@ -5198,7 +5205,7 @@
         dam: "״ודמן טעון שתי מתנות שהן ארבע״ (זבחים ה, ה)",
         eat: "״ונאכלין לפנים מן הקלעים לזכרי כהנה בכל מאכל ליום ולילה עד חצות״ (זבחים ה, ה)"
       };
-      stg("ashS", "אשם — סמיכה ושחיטה", 14, [[0.2, KA.z55], [1.6, KA.ayil], [3.2, KA.vid], [8.4, KC.tkf], [9.8, KC.zar]]);
+      stg("ashS", "אשם — סמיכה ושחיטה", 14, [[0.2, KA.z55], [3.2, KA.vid], [8.4, KC.tkf], [9.8, KC.zar]]);   // (KA.ayil - בכרטיס; כאן הזמן קצר מכדי לקרוא)
       SC.ashS = (a) => { dayAltar(a); const [lx, lz] = LAMB_AT(); leanSlay(a, lx, lz, [lx + 5.5, lz + 4.5], [lx - 4.0, lz + 4.0]); };
       stg("ashD", "אשם — הזריקה", 19.5, [[0.2, KA.dam], [2.2, KC.zrk], [13.4, KC.shir]]);
       SC.ashD = (a) => {
@@ -5235,11 +5242,12 @@
         beg: "״ופשט את בגדיו ולבש בגדים אחרים והוציא את הדשן אל מחוץ למחנה״ (ויקרא ו, ד); רש״י: ״לכך ולבש בגדים אחרים פחותין מהם״",
         any: "״כל מי שירצה מן הכהנים ממלא מן הדשן שהורידו למטה ומוציא חוץ לעיר לשפך הדשן. ואין להוצאת הדשן לחוץ פיוס אלא כל הרוצה״ (רמב״ם ב, יד)",
         lazy: "״מימיו לא נתעצל הכהן מלהוציא את הדשן״ (תמיד ב, ב)",
-        where: "״היכן נשרפין? לצפון ירושלים, חוץ לשלש מחנות״ (זבחים קו.); רש״י (ויקרא ד, יב): ״אל שפך הדשן. מקום ששופכין בו הדשן המסלק מן המזבח״"
+        where: "״היכן נשרפין? לצפון ירושלים, חוץ לשלש מחנות״ (זבחים קו.); רש״י (ויקרא ד, יב): ״אל שפך הדשן. מקום ששופכין בו הדשן המסלק מן המזבח״",
+        gently: "״וכשמוציאין אותו לחוץ לעיר מניחין אותו במקום שאין הרוחות מנשבות בו בחזקה... ולא יפזרנו שם שנאמר ושמו. שיניחנו בנחת״ (רמב״ם ב, טו)"
       };
       const DUMP_AT = () => (SH.deshenDump || [118, -540]);   // north of Jerusalem, outside its wall (the user's 6: a model choice of the place)
       stg("dshT", "הוצאת הדשן — העלאת האפר על התפוח", 21.5, [[0.2, KD.tap], [8.0, KD.rashi]]);
-      SC.dshT = (a) => { dayAltar(a); a.set("tap", 1.0, 0); SC.tapuach(a); a.ramp("tap", 1.28, 1.7, 15.2, 21); };
+      SC.dshT = (a) => { dayAltar(a); a.set("tap", 1.0, 0); SC.tapuach(a); a.ramp("tap", 1.0, 1.7, 15, 21); };   // (בלי קפיצה: מחליף את 1..1.28 של שלב התפוח)
       // the pesachter's way: from the heap over the altar's top to the ramp's head, and down the ramp (its middle) to its foot
       const PSK_TOP = () => A(ACX + 0.6, ACZ + 5.6),   /* (at the heap's south foot, toward the ramp - inside it, it was hidden) */ PSK_HEAD = () => A(56.2, 11.6), PSK_FOOT = () => A(56.2, 45.2);
       stg("dshP", "הוצאת הדשן — הורדת הערמה בפסכתר", 26, [[0.2, KD.rambam], [9.0, KD.psk], [15.0, KD.bart]]);
@@ -5260,8 +5268,12 @@
         const along = (p, d) => [p[0] + Math.sin(yawDown) * d, p[1] + Math.cos(yawDown) * d];
         a.walk("b1", [a.from("b1", t0), along(hd, 1.9)], 8.6, 12.5, { yaw: yawDown + Math.PI });
         a.walk("b2", [a.from("b2", t0), along(hd, -1.7)], 8.6, 12.5, { yaw: yawDown + Math.PI });
-        a.put("psk", hd[0], yTop, hd[1], 12.6, yawDown, slope);
-        a.fly("psk", [ft[0], floorAt(ft[0], ft[1]) + 0.02, ft[1]], 12.8, 23.0, 0);
+        // (הסריקה של 18.12: בקו ישר מראש הכבש עד מעבר לרגלו הכלי שקע בראשו וריחף ברגלו - עכשיו על פני הכבש עד רגלו, ומשם על הרצפה)
+        const fr = A(56.2, 42.4), yH = floorAt(hd[0], hd[1]) + 0.02, yF = floorAt(fr[0], fr[1]) + 0.02;
+        a.put("psk", hd[0], yH, hd[1], 12.6, yawDown, slope);
+        a.fly("psk", [fr[0], yF, fr[1]], 12.8, 21.8, 0);
+        a.put("psk", fr[0], yF, fr[1], 21.85, yawDown, 0);
+        a.fly("psk", [ft[0], floorAt(ft[0], ft[1]) + 0.02, ft[1]], 21.9, 23.0, 0);
         a.walk("b1", [along(hd, 1.9), along(ft, 1.9)], 12.8, 23.0, { yaw: yawDown + Math.PI });   // backwards, his face to it, pulling
         a.walk("b2", [along(hd, -1.7), along(ft, -1.7)], 12.8, 23.0, { yaw: yawDown + Math.PI });
         a.put("psk", ft[0], floorAt(ft[0], ft[1]) + 0.02, ft[1], 23.1, yawDown, 0);
@@ -5273,26 +5285,25 @@
         const ft = PSK_FOOT(), y0 = floorAt(ft[0], ft[1]) + 0.02, yawDown = Math.atan2(ft[0] - PSK_HEAD()[0], ft[1] - PSK_HEAD()[1]);
         a.put("psk", ft[0], y0, ft[1], 0, yawDown, 0);
         const st = [ft[0] + 1.3, ft[1] + 0.9];
-        a.go("dx", st, 0, 3.0, { from: [ft[0] + 14, ft[1] + 8], yaw: Math.atan2(ft[0] - st[0], ft[1] - st[1]) });
+        a.go("dx", st, 0, 3.0, { from: [ft[0] + 6, ft[1] + 1], yaw: Math.atan2(ft[0] - st[0], ft[1] - st[1]) });
         a.hold("dx", "kup", "R", 0);
         a.pose("dx", "scoop", 3.4, 6.8); a.set("kupFill", 1, 5.0); a.fx("coals", 4.2);
         a.pose("dx", "carry", 7.0);
         a.walk("dx", [st, [st[0] + 6, st[1] + 1.5], [st[0] + 13, st[1] + 2]], 7.2, 15.6, { carry: true });   // (eastward, toward the court's gates)
         a.tag("dx", "כהן בבגדים אחרים — ממלא מן הדשן ויוצא", 3.2, 15.6);
       };
-      stg("dshW", "הוצאת הדשן — אל שפך הדשן, לצפון ירושלים", 15, [[0.2, KD.where], [9.5, KD.lazy]]);
+      stg("dshW", "הוצאת הדשן — אל שפך הדשן, לצפון ירושלים", 15, [[0.2, KD.where], [6.4, KD.gently], [12.0, KD.lazy]]);
       SC.dshW = (a) => {
         a.set("dump", 1, 0); a.set("kupFill", 1, 0);
         const [dx0, dz0] = DUMP_AT(), from = [dx0 + 2, dz0 + 26], st = [dx0 + 1.0, dz0 + 10.2];   // (at the big heap's edge - its radius 9)
         a.go("dx", st, 0, 6.5, { from, yaw: Math.PI });
         a.hold("dx", "kup", "R", 0); a.pose("dx", "carry", 0);
-        a.pose("dx", "pour", 7.0, 10.4);
-        a.put("ashBit", st[0] - 0.2, floorAt(st[0], st[1]) + 1.4, st[1] - 0.9, 8.2); a.set("kupFill", 0, 8.4);
-        a.fly("ashBit", [dx0 + 0.8, floorAt(dx0, dz0) + 0.75, dz0 + 8.0], 8.2, 9.2, 0.2);
-        a.gone("ashBit", 9.4);
+        // (רמב״ם תמידים ב, טו: ״ולא יפזרנו שם שנאמר ושמו. שיניחנו בנחת״ - הוא מתכופף ומניח את האפר על התל בנחת, ואינו שופך ממרחק)
+        a.pose("dx", "place", 7.0, 10.4);
+        a.put("ashBit", st[0] - 0.15, floorAt(st[0], st[1] - 1.0) + 0.02, st[1] - 1.0, 9.0); a.set("kupFill", 0, 9.0);
         a.pose("dx", "carry", 10.6);
         a.walk("dx", [st, from], 11.0, 15.0, { carry: true });
-        a.tag("dx", "שופך את הדשן", 7.0, 10.6);
+        a.tag("dx", "מניח את הדשן בנחת", 7.0, 10.6);
       };
       CAMK.dshT = () => CAMK.tapuach ? CAMK.tapuach() : [[0, V3(70, TOP + 8, 22), V3(56, TOP + 1, -3)]];
       CAMK.dshP = () => { const t = PSK_TOP(), h = PSK_HEAD(), f = PSK_FOOT();
