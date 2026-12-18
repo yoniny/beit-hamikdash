@@ -262,7 +262,7 @@
             for (let j = 0; j <= NV; j++) { const v = j / NV * 2 - 1, w = Math.abs(v), top = Math.max(0, 1 - w * w), y = hh * Math.pow(top, 0.55) + 0.012 * Math.sin(u * 26 + ph[0] + v * 2) * top + 0.008 * Math.sin(v * 9 + ph[1]) * (1 - w);
               const spread = w > 0.86 ? (w - 0.86) * 0.9 : 0;   // the hem spread out on the floor
               pos.push(x + 0.02 * Math.sin(v * 7 + ph[2]) * w, Math.max(0.005, y), v * (hw + spread)); } }
-          for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + 1, c = a + NV + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+          for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + 1, c = a + NV + 1, d = c + 1; idx.push(a, b, c, b, d, c); }   // (the faces up)
           const gq = new BufferGeometry(); gq.setAttribute("position", new Float32BufferAttribute(pos, 3)); gq.setIndex(idx); gq.computeVertexNormals(); return gq;
         };
         [[-82.2, -70.6, 0], [-78.6, -70.6, 1], [-75.0, -70.6, 2]].forEach(([x, z, i]) => {
