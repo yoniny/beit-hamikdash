@@ -4558,7 +4558,8 @@
       if (SH.altarNight && fnc(SH.altarNight.set)) SH.altarNight.set(N.night);   // NIGHT_COALS_304
       W.MAT.woodNew.emissiveIntensity = 0.55 * N.glow;
       if (W.MAT.logNew) for (const lm of W.MAT.logNew) lm.emissiveIntensity = 0.55 * N.glow;   // FRESH_LOG_603
-      { const P1 = W.props.psk, P2 = W.props.kup; if (P1 && P1.o.userData.fill) P1.o.userData.fill.visible = N.pskFill > 0.5; if (P2 && P2.o.userData.fill) P2.o.userData.fill.visible = N.kupFill > 0.5;   // DESHEN_OUT_700
+      { const P1 = W.props.psk, P2 = W.props.kup; for (const [P0, v] of [[P1, N.pskFill], [P2, N.kupFill]]) { const fl = P0 && P0.o.userData.fill; if (!fl) continue; if (fl.userData.y0 == null) fl.userData.y0 = fl.position.y;   // (יוני, 06:22: ״רואים שם ממש לקחו אפר?״ - האפר עולה בכלי בהדרגה, כשהתפוח קטן)
+          fl.visible = v > 0.02; fl.scale.set(0.55 + 0.45 * Math.min(1, v), Math.max(0.05, Math.min(1, v)), 0.55 + 0.45 * Math.min(1, v)); fl.position.y = fl.userData.y0 - 0.32 * (1 - Math.min(1, v)); }   // DESHEN_OUT_700
         if (W.dump) { W.dump.visible = N.dump > 0.5; if (W.dump.visible && !W.dump.userData.placed) { const [x, z] = SH.deshenDump || [118, -540]; W.dump.position.set(x, floorAt(x, z), z); W.dump.userData.placed = true; } } }
       const T = SH.tapuach;
       if (T && T.heap) { const h = T.heap; if (!h.userData.s0) h.userData.s0 = h.scale.clone(); const s0 = h.userData.s0; h.scale.set(s0.x * Math.sqrt(N.tap), s0.y * N.tap, s0.z * Math.sqrt(N.tap)); }
@@ -5260,7 +5261,7 @@
         a.go("b1", [t0[0] - 1.4, t0[1] - 0.6], 0, 2.2, { yaw: HP * 0.8 }); a.go("b2", [t0[0] + 1.3, t0[1] - 0.9], 0, 2.2, { yaw: -HP * 0.8 });
         a.hold("b1", "tool1", "R", 0); a.hold("b2", "tool2", "R", 0);
         a.pose("b1", "shovel", 2.4, 8.0); a.pose("b2", "shovel", 2.4, 8.0);
-        a.ramp("tap", 1.7, 0.75, 2.6, 8.0); a.set("pskFill", 1, 3.0);
+        a.ramp("tap", 1.7, 0.75, 2.6, 8.0); a.ramp("pskFill", 0, 1, 2.6, 8.0);   // (מה שיורד מן התפוח עולה בפסכתר)
         a.fx("coals", 3.0); a.fx("coals", 5.6);
         a.gone("tool1", 8.4); a.gone("tool2", 8.4);
         // over the top to the ramp's head, then down the ramp: b1 before it (below), pulling; b2 behind it (above), holding
@@ -5287,7 +5288,7 @@
         const st = [ft[0] + 1.3, ft[1] + 0.9];
         a.go("dx", st, 0, 3.0, { from: [ft[0] + 6, ft[1] + 1], yaw: Math.atan2(ft[0] - st[0], ft[1] - st[1]) });
         a.hold("dx", "kup", "R", 0);
-        a.pose("dx", "scoop", 3.4, 6.8); a.set("kupFill", 1, 5.0); a.fx("coals", 4.2);
+        a.pose("dx", "scoop", 3.4, 6.8); a.ramp("kupFill", 0, 1, 3.6, 6.6); a.ramp("pskFill", 1, 0.8, 3.6, 6.6); a.fx("coals", 4.2);
         a.pose("dx", "carry", 7.0);
         a.walk("dx", [st, [st[0] + 6, st[1] + 1.5], [st[0] + 13, st[1] + 2]], 7.2, 15.6, { carry: true });   // (eastward, toward the court's gates)
         a.tag("dx", "כהן בבגדים אחרים — ממלא מן הדשן ויוצא", 3.2, 15.6);
