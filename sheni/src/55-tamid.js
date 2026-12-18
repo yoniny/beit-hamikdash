@@ -1130,21 +1130,21 @@
       { const fw = makeFig("dx", "K"), wm = MAT.fig.clone();
         try {
           const src = weave.image, cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; const c = cv.getContext("2d");
-          c.drawImage(src, 0, 0); c.fillStyle = "rgba(120,110,95,0.22)"; c.fillRect(0, 0, cv.width, cv.height);   // greyer, older linen
+          c.drawImage(src, 0, 0); c.fillStyle = "rgba(120,110,95,0.12)"; c.fillRect(0, 0, cv.width, cv.height);   // greyer, older linen
           let q = 71; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
           for (let k = 0; k < 26; k++) { const x = rn() * cv.width, y = rn() * cv.height, r = 4 + rn() * 16, g = c.createRadialGradient(x, y, 0, x, y, r);
             g.addColorStop(0, "rgba(80,72,62," + (0.25 + rn() * 0.3) + ")"); g.addColorStop(1, "rgba(80,72,62,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }   // ash and soot stains
           for (let k = 0; k < 40; k++) { c.strokeStyle = "rgba(255,250,240,0.35)"; c.lineWidth = 0.6; c.beginPath(); const x = rn() * cv.width, y = rn() * cv.height; c.moveTo(x, y); c.lineTo(x + rn() * 6 - 3, y + rn() * 6 - 3); c.stroke(); }   // worn threads
           const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = RepeatWrapping; tx.colorSpace = SRGBColorSpace; tx.repeat.copy(weave.repeat); wm.map = tx;
         } catch (_) {}
-        wm.color = new Color(0xd6cfc1);
+        wm.color = new Color(0xe6dfd2);
         // (הסריקה של 18.12: הגלימה של ערכת הכהנים היא K.mRobe ולא MAT.fig - לכן ההחלפה לא חלה. עכשיו כל חומר לבן שבדמות - הגלימה, השרוולים,
         // המכנסיים והמגבעת - מוחלף בעותק אפור מעט, ובו הכתמים)
         const worn = new Map();
         fw.g.traverse((o) => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m0 = o.material;
           if (m0 === MAT.fig) { o.material = wm; return; }
           const c0 = m0.color; if (!c0 || c0.r + c0.g + c0.b < 2.3) return;
-          if (!worn.has(m0)) { const m1 = m0.clone(); m1.color = new Color(0xcfc7b8); if (wm.map) m1.map = wm.map; worn.set(m0, m1); }
+          if (!worn.has(m0)) { const m1 = m0.clone(); m1.color = new Color(0xe6dfd2); if (wm.map) m1.map = wm.map; worn.set(m0, m1); }
           o.material = worn.get(m0); });
         MAT.figWorn = wm; }
       makeFig("own", "L");   // KORBAN_501: the owner of an individual's offering (a model choice: the Levites' plain robe, not a priest's)
