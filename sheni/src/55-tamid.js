@@ -1270,8 +1270,8 @@
           const hm = new MeshStandardMaterial({ map: htx, roughness: 0.7, bumpMap: htx, bumpScale: 0.4 });
           for (const sd of [-1, 1]) {
             const pts = [];
-            for (let i = 0; i <= 24; i++) { const t = i / 24, th = t * Math.PI * 1.55, r = 0.11 * (1 - 0.38 * t); pts.push(new Vector3(sd * (0.045 + 0.1 * t), 0.05 + r * Math.cos(th), -0.02 - r * Math.sin(th))); }
-            const cur = new CatmullRomCurve3(pts), tg = new TubeGeometry(cur, 48, 0.03, 10, false);
+            for (let i = 0; i <= 24; i++) { const t = i / 24, th = t * Math.PI * 1.7, r = 0.17 * (1 - 0.4 * t); pts.push(new Vector3(sd * (0.05 + 0.15 * t), 0.06 + r * Math.cos(th), -0.04 - r * Math.sin(th))); }
+            const cur = new CatmullRomCurve3(pts), tg = new TubeGeometry(cur, 48, 0.055, 10, false);
             const P = tg.attributes.position, NN = 48 + 1, RS = 10 + 1;   // taper the tube from its root to its tip
             for (let i = 0; i < NN; i++) { const t = i / 48, c = cur.getPointAt(t), k = 1 - 0.68 * t; for (let j = 0; j < RS; j++) { const q = i * RS + j; P.setXYZ(q, c.x + (P.getX(q) - c.x) * k, c.y + (P.getY(q) - c.y) * k, c.z + (P.getZ(q) - c.z) * k); } }
             tg.computeVertexNormals();
@@ -1279,7 +1279,9 @@
           }
           try { L.head.add(horns); } catch (_) {}
         }
-        return { g: L.g, body: L.body, legs: L.legs, head: L.head, set: L.set, throatL: L.throatL, thL, hdL, st: null, horns };
+        // ASHAM_700: the head's and the throat's places scale with the beast (the ram is bigger) - the hands and the knife find them
+        const scl = (v) => { const k = TM.ram ? 1.12 : 1; return { x: v.x * k, y: v.y * k, z: v.z * k }; };
+        return { g: L.g, body: L.body, legs: L.legs, head: L.head, set: L.set, throatL: L.throatL, get thL() { return scl(thL); }, get hdL() { return scl(hdL); }, st: null, horns };
       })();
       // TAMID_HEFSHET_488: the lamb hung by its hocks on a hook of the pillars (as the Passover's, 57-pesach.js PESACH_HANG_488) - the
       // fleece over the flesh, cut away from above as he flays (a plane in the world, the renderer's own clipping); the head, the forelegs
@@ -5239,7 +5241,7 @@
       stg("dshT", "הוצאת הדשן — העלאת האפר על התפוח", 21.5, [[0.2, KD.tap], [8.0, KD.rashi]]);
       SC.dshT = (a) => { dayAltar(a); a.set("tap", 1.0, 0); SC.tapuach(a); a.ramp("tap", 1.28, 1.7, 15.2, 21); };
       // the pesachter's way: from the heap over the altar's top to the ramp's head, and down the ramp (its middle) to its foot
-      const PSK_TOP = () => A(ACX + 1.0, ACZ + 3.2), PSK_HEAD = () => A(56.2, 11.6), PSK_FOOT = () => A(56.2, 45.2);
+      const PSK_TOP = () => A(ACX + 0.6, ACZ + 5.6),   /* (at the heap's south foot, toward the ramp - inside it, it was hidden) */ PSK_HEAD = () => A(56.2, 11.6), PSK_FOOT = () => A(56.2, 45.2);
       stg("dshP", "הוצאת הדשן — הורדת הערמה בפסכתר", 26, [[0.2, KD.rambam], [9.0, KD.psk], [15.0, KD.bart]]);
       SC.dshP = (a) => {
         dayAltar(a); a.set("tap", 1.7, 0);
@@ -5275,18 +5277,18 @@
         a.hold("dx", "kup", "R", 0);
         a.pose("dx", "scoop", 3.4, 6.8); a.set("kupFill", 1, 5.0); a.fx("coals", 4.2);
         a.pose("dx", "carry", 7.0);
-        a.walk("dx", [st, [st[0] + 10, st[1] + 6], [st[0] + 26, st[1] + 10]], 7.2, 15.6, { carry: true });
+        a.walk("dx", [st, [st[0] + 6, st[1] + 1.5], [st[0] + 13, st[1] + 2]], 7.2, 15.6, { carry: true });   // (eastward, toward the court's gates)
         a.tag("dx", "כהן בבגדים אחרים — ממלא מן הדשן ויוצא", 3.2, 15.6);
       };
       stg("dshW", "הוצאת הדשן — אל שפך הדשן, לצפון ירושלים", 15, [[0.2, KD.where], [9.5, KD.lazy]]);
       SC.dshW = (a) => {
         a.set("dump", 1, 0); a.set("kupFill", 1, 0);
-        const [dx0, dz0] = DUMP_AT(), from = [dx0 + 2, dz0 + 18], st = [dx0 + 1.2, dz0 + 3.4];
+        const [dx0, dz0] = DUMP_AT(), from = [dx0 + 2, dz0 + 26], st = [dx0 + 1.0, dz0 + 10.2];   // (at the big heap's edge - its radius 9)
         a.go("dx", st, 0, 6.5, { from, yaw: Math.PI });
         a.hold("dx", "kup", "R", 0); a.pose("dx", "carry", 0);
         a.pose("dx", "pour", 7.0, 10.4);
-        a.put("ashBit", st[0] - 0.3, null, st[1] - 1.2, 8.2); a.set("kupFill", 0, 8.4);
-        a.fly("ashBit", [dx0 + 0.6, floorAt(dx0, dz0) + 0.9, dz0 + 1.2], 8.2, 9.2, 0.2);
+        a.put("ashBit", st[0] - 0.2, floorAt(st[0], st[1]) + 1.4, st[1] - 0.9, 8.2); a.set("kupFill", 0, 8.4);
+        a.fly("ashBit", [dx0 + 0.8, floorAt(dx0, dz0) + 0.75, dz0 + 8.0], 8.2, 9.2, 0.2);
         a.gone("ashBit", 9.4);
         a.pose("dx", "carry", 10.6);
         a.walk("dx", [st, from], 11.0, 15.0, { carry: true });
@@ -5294,11 +5296,11 @@
       };
       CAMK.dshT = () => CAMK.tapuach ? CAMK.tapuach() : [[0, V3(70, TOP + 8, 22), V3(56, TOP + 1, -3)]];
       CAMK.dshP = () => { const t = PSK_TOP(), h = PSK_HEAD(), f = PSK_FOOT();
-        return [[0, V3(t[0] + 7, TOP + 5, t[1] + 7), V3(t[0], TOP + 0.6, t[1])], [8.5, V3(t[0] + 7, TOP + 5, t[1] + 7), V3(t[0], TOP + 0.6, t[1])],
-          [12.6, V3(h[0] + 9, TOP + 3, h[1] + 4), V3(h[0], TOP, h[1] + 1)], [18, V3((h[0] + f[0]) / 2 + 12, F + 9, (h[1] + f[1]) / 2 + 2), V3((h[0] + f[0]) / 2, F + 3, (h[1] + f[1]) / 2)],
-          [23, V3(f[0] + 10, F + 5, f[1] + 2), V3(f[0], F + 0.8, f[1] - 1)], [26, V3(f[0] + 10, F + 5, f[1] + 2), V3(f[0], F + 0.8, f[1] - 1)]]; };
-      CAMK.dshO = () => { const f = PSK_FOOT(); return [[0, V3(f[0] + 7, F + 4, f[1] + 7), V3(f[0] + 0.6, F + 0.8, f[1])], [7, V3(f[0] + 7, F + 4, f[1] + 7), V3(f[0] + 0.6, F + 0.8, f[1])], [16, V3(f[0] + 34, F + 10, f[1] + 22), V3(f[0] + 26, F + 1.5, f[1] + 10)]]; };
-      CAMK.dshW = () => { const [x, z] = DUMP_AT(), y = floorAt(x, z); return [[0, [x + 10, y + 6, z + 16], [x + 1, y + 1, z + 4]], [6.5, [x + 7, y + 4, z + 8], [x + 0.5, y + 0.8, z + 1.5]], [15, [x + 7, y + 4, z + 8], [x + 0.5, y + 0.8, z + 1.5]]]; };
+        return [[0, [t[0] - 9, TOP + 8, t[1] + 9], [t[0], TOP + 0.6, t[1]]], [8.5, [t[0] - 9, TOP + 8, t[1] + 9], [t[0], TOP + 0.6, t[1]]],
+          [12.6, [h[0] + 9, TOP + 3, h[1] + 4], [h[0], TOP, h[1] + 1]], [18, [(h[0] + f[0]) / 2 + 12, F + 9, (h[1] + f[1]) / 2 + 2], [(h[0] + f[0]) / 2, F + 3, (h[1] + f[1]) / 2]],
+          [23, [f[0] + 10, F + 5, f[1] + 2], [f[0], F + 0.8, f[1] - 1]], [26, [f[0] + 10, F + 5, f[1] + 2], [f[0], F + 0.8, f[1] - 1]]]; };
+      CAMK.dshO = () => { const f = PSK_FOOT(); return [[0, [f[0] - 8, F + 6.5, f[1] + 5], [f[0] + 0.8, F + 0.8, f[1]]], [7, [f[0] - 8, F + 6.5, f[1] + 5], [f[0] + 0.8, F + 0.8, f[1]]], [16, [f[0] - 6, F + 9, f[1] + 7], [f[0] + 10, F + 1.2, f[1] + 2]]]; };
+      CAMK.dshW = () => { const [x, z] = DUMP_AT(), y = floorAt(x, z); return [[0, [x + 14, y + 8, z + 26], [x + 1, y + 1.5, z + 10]], [6.5, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]], [15, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]]]; };
       VIEW.dshT = () => [V3(70, TOP + 8, 22), V3(56, TOP + 1, -3)];
       // ---- the beast's chatat, whole (38: "הסמיכה והשחיטה לפני הדם, והאימורים והאכילה אחריו"): the leaning, the slaughter in the north
       // and the receiving here (a ewe - "כל חטאת יחיד נקבה", the Rambam, Maaseh HaKorbanot 1:15; the lamb kit's form, a model choice); the
