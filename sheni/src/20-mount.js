@@ -512,7 +512,7 @@
     try {
       const RG = tm_roseGarden(ctx2, { x0: -177, x1: -149.6, z0: 12, z1: 38, ground: terrainH, open: "n", wall: "e", name: "roseGarden",
         info: "**הברייתא** (בבא קמא פב:): ״ואין עושין בה גנות ופרדסות — חוץ מגנות וורדין שהיו מימות נביאים הראשונים״; **הרמב״ם** (בית הבחירה ז, יד): ״ואין מקימין בה אילנות חוץ מגנת ורדים שהיתה שם מימות נביאים הראשונים״. מקומה לא נתפרש; תוספות יום טוב (מידות א, ג) ותפארת ישראל (יכין, מידות א, כה) מפרשים כך את שם ״שער קיפונוס״ שבמערב. מקומה, גודלה וצורתה — בחירת מודל.",   // QUOTES_Q: רמב״ם בית הבחירה ז, יד (337:124): 'מקימין', 'מגנת'
-        refs: [["בבא קמא פב:", { book: 122, index: 3124 }], ["רמב״ם בית הבחירה ז, יד", { book: 337, index: 124 }], ["תוספות יום טוב מידות א, ג", { book: 948, index: 30 }], ["יכין מידות א, כה", { book: 819, index: 52 }]] });
+        refs: [["בבא קמא פב:", { book: 122, index: 3124 }], ["רמב״ם בית הבחירה ז, יד", { book: 337, index: 124 }], ["תוספות יום טוב מדות א, ג", { book: 948, index: 30 }], ["יכין מדות א, כה", { book: 819, index: 52 }]] });
       ctx2.shared.features = ctx2.shared.features || {};
       ctx2.shared.features.roseGarden = { key: "roseGarden", timed: false, isOn: () => RG.visible, on: () => { RG.visible = true; const r = ctx2.shared.roseRow; if (r) r.checked = true; }, off: () => { RG.visible = false; const r = ctx2.shared.roseRow; if (r) r.checked = false; } };   // ROSES_ON_603: תיבת הסימון בתצוגה הולכת אחרי השכבה
     } catch (e) { console.warn("[mount] rose garden skipped", e && e.message); }

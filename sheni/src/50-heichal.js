@@ -370,6 +370,26 @@
         under: () => !!(ctx2.shared.camUnder && ctx2.shared.camUnder(ctx2.ulamOpenCut))
       });
     }
+    // ALIYOT_OPEN_700 (יוני, 18.12.2026 15:44: ״המבט של בית דלפא בבית שני נמצא בכפתור צף פתח את העליות״ - כבבית ראשון, hei-aliyot-open):
+    // הכפתור הצף ״פתח את העליות״ על חזית האולם - החתך ממזרח (ctx.sectionCut: כותל ההיכל המזרחי ומה שעליו; התקרות נשארות, חתוכות בקצן
+    // המזרחי), חזית האולם ותקרתו בכפתוריהן, והמבט ממזרח לאורך הבית - כל הגובה בתמונה: ההיכל, אמה כיור ובית דלפה, העלייה ותקרתה
+    {
+      const MB2 = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
+      const ulamBtns = (v) => { for (const B of MB2) if (B && (B.id === "hei-ulam-front" || B.id === "hei-ulam") && typeof B.set === "function") B.set(v); };
+      let aOn = false;
+      ctx2.shared.aliyotOpenB2 = { get: () => aOn, set: (v) => {
+        aOn = !!v;
+        try { const U = ctx2.ui; if (U && typeof U.setSection === "function") { if (aOn && typeof U.setCutaway === "function") U.setCutaway(false); U.setSection(aOn); } } catch (_) {}
+        ulamBtns(aOn);
+      } };
+      MB2.push({
+        id: "hei-aliyot-open", label: "פתח את העליות", labelOn: "סגור את העליות", removal: true, maxDist: 320,
+        title: "מסיר את כותל ההיכל המזרחי ואת חזית האולם ותקרתו, ומראה ממזרח, לאורך הבית, את ההיכל, את שכבות התקרה — אמה כיור ובית דלפה, תקרה ומעזיבה — את העלייה ואת תקרתה (מידות ד, ו). כלי צפייה בלבד.",
+        anchor: () => { const c = ctx2.camera; return c && c.position.x > 20 && !aOn ? [18.6, 90, 0] : (aOn ? [18.6, 90, 0] : null); },
+        get: () => aOn,
+        set: (v) => { ctx2.shared.aliyotOpenB2.set(v); if (aOn) { try { if (ctx2.ui && typeof ctx2.ui.fly === "function") ctx2.ui.fly([175, 70, 0], [-30, 68, 0]); } catch (_) {} } }
+      });
+    }
     // ULAM_ENTER_501 (70-ui.js; the user, 30.11.2026: "ניסיתי הרבה זמן להכנס לתוך האולם"): the ulam for the pill "כניסה לאולם" - its doorway
     // 20 x 40 (Middot 3:7; its outer face x 17.5, the floor 22 = LV.HEI), low in the opening (the pill "פתח את האולם" stands over it, y 66.5); the
     // threshold on the top landing at a man's height (3 amot); the hall inside (x 1.5..12.5, behind the front wall of 5, Middot 4:7), the eye level
@@ -668,7 +688,7 @@
     // Mishnah gives the storeys no height), 15 cells a side and 8 in the west (3 + 3 + 2, 4:3), the partitions 0.5 (model choice); each cell has
     // three doors - to the right, to the left and to the one above it (4:3) - drawn as dark openings. The mesibah climbs along the north from
     // the north-east corner to the cells' roof at the north-west (4:5 "הלך על גבי כל פני הצפון עד שהוא מגיע למערב"), then one walks on the
-    // roofs round the west and along the south to the door of the upper storey, which opens to the south (4:5); the pill "פתח את המסיבה"
+    // roofs round the west and along the south to the door of the upper storey, which opens to the south (4:5); the pill "פתח את המסבה"
     // takes the mesibah's outer wall off. The upper storey (67..107) is hollow: the ceiling layers of the house (62..67: כיור, בית דלפה,
     // תקרה, מעזיבה), its floor with the three lulin over the Holy of Holies (4:5 "ולולין היו פתוחין בעליה לבית קדש הקדשים") and the row of
     // ראשי פספסין between its kodesh part and its devir part. The south pieces are in the cutaway ("פתח את ההיכל").
@@ -1638,10 +1658,10 @@
       const MB = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
       let on = false;
       MB.push({
-        id: "hei-mesibah", label: "פתח את המסיבה", labelOn: "סגור את המסיבה", removal: true, maxDist: 260, layer: "nonRambamCells",
+        id: "hei-mesibah", label: "פתח את המסבה", labelOn: "סגור את המסבה", removal: true, maxDist: 260, layer: "nonRambamCells",
         title: "מסיר את הכותל החיצוני של המסיבה שבצפון הבית, כדי לראות את המעבר העולה מקרן מזרחית־צפונית אל גג התאים (מידות ד, ה). כלי צפייה בלבד.",
         anchor: () => (ctx2.camera && ctx2.camera.position.z < -20 ? [-40, 45, -35.5] : null),
-        scope: (c) => !!c && /מסיבה/.test(c.title),   // PILL_SCOPE_N8: only for the place of the mesibah (not over other views and demonstrations)
+        scope: (c) => !!c && /מס(?:י)?בה/.test(c.title),   // PILL_SCOPE_N8: only for the place of the mesibah (not over other views and demonstrations)
         get: () => on,
         set: (v) => { on = !!v; for (const m of ctx2.mesibahCut) m.visible = !on; for (const m of ctx2.shellNorth || []) m.visible = !on; }   // 1.9.1: and the Rambam's north wall
       });
@@ -2078,7 +2098,7 @@
           sets.push({ r, y0, G });
         }
       }
-      const lab = (r, y0, rows) => rows.forEach(([t, dy]) => ctx2.labels.push({ text: t, x: X1 - 1.2, y: y0 + dy, z: 0.2, size: 0.95, layer: "ceil_" + r }));
+      const lab = (r, y0, rows) => rows.forEach(([t, dy]) => ctx2.labels.push({ text: t, x: X1 - 1.2, y: y0 + dy, z: 0.2, size: 1.25, layer: "ceil_" + r }));
       for (const y0 of [62, 107]) {
         lab("rambam", y0, [["כיור — ״פיתוח וההחפירות שמפתחים הבנאים בסיד ובאבנים״", 0.5], ["בית הדילפה — ״כדי שאם יטיף הקירוי העליון יעמדו מים באותו החלל״", 2.0], ["תקרה — ״קרוי הקורות בלבד״", 3.5], ["מעזיבה — ״הסיד והאבנים שנותנין על הקרוי״", 4.5]]);
         lab("bart", y0, [["כיור — ״הקורה התחתונה... טוחה בזהב ומצירת ציורים נאים״", 0.5], ["בית דלפה — ״הקורות העליונות הנשענות על הקורה התחתונה״", 2.0], ["תקרה — ״הנסרים שנותנין על הקורות״", 3.5], ["מעזיבה", 4.5]]);
@@ -2303,7 +2323,8 @@
       // on its ulam face (x 1.5), the dark back, the dome over each on the ulam's side (with DOMES), the square of daylight inside
       { const wE = [], bE = [], dE = [], pE = [];
         for (const z of [-2.75, 2.75]) { wE.push(m4(1.55, WY, z, 0, Math.PI / 2, 0)); bE.push(m4(1.55 - 3.9, WY, z, 0, Math.PI / 2, 0)); dE.push(m4(1.55, HW_Y1 + 0.1, z, 0, Math.PI / 2, 0)); pE.push(m4(-4.56, WY, z, 0, -Math.PI / 2, 0)); }
-        instMesh(g, winG, winMat, wE, false); instMesh(g, backG, backMat, bE, false); DOMES.push(instMesh(g, domeG, domeM, dE, false)); instMesh(g, pG, dayM, pE, false); }
+        const gE = new Group(); g.add(gE); (ctx2.sectionCut = ctx2.sectionCut || []).push(gE);   // SECTION_E_700: בקבוצה משלהם - עם הכותל בחתך (נראות הכיפות לפי השיטה נשארת בכיפות עצמן)
+        instMesh(gE, winG, winMat, wE, false); instMesh(gE, backG, backMat, bE, false); DOMES.push(instMesh(gE, domeG, domeM, dE, false)); instMesh(gE, pG, dayM, pE, false); }
       ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, ג, אות כד)", x: -24, y: 62.5, z: 19, size: 1.3 });   // FABLE_FIX_500 (F7): the mishnah and the letter, as the cards
       // ATAROT_488 (the user, 8.12.2026 19:08, of his sources on Middot 3:8 "ורואין את העטרת": "לכתוב את המקורות ולהוסיף מתג"; 19:14 "רק
       // לחלם ולטוביה - כתוב מפורש!"): TWO READINGS of the crowns in the windows (the row sh112; ctx2.shared.atarot.set("geonim" | "rashi")).
@@ -2434,7 +2455,7 @@
       {
         const _sp = new Vector3();
         (ctx2.shared.modelButtons || (ctx2.shared.modelButtons = [])).push({
-          id: "sotahSlab", label: "הסר את הטבלה", labelOn: "החזר את הטבלה", maxDist: 45,
+          id: "sotahSlab", label: "הסר את הטבלא", labelOn: "החזר את הטבלא", maxDist: 45,
           title: "״וטבלא של שיש, וטבעת היתה קבועה בה. וכשהוא מגביהה, נוטל עפר מתחתיה״ (סוטה ב, ב).",
           anchor: () => { g.updateMatrixWorld(true); _sp.set(sx, sy + 1.1, sz).applyMatrix4(g.matrixWorld); return [_sp.x, _sp.y, _sp.z]; },
           get: () => !!ctx2.shared.sotahSlab.on,
@@ -3116,7 +3137,7 @@
       DEMO_STOPS.push({ id: "hei-mesibah-demo", running: () => mOn, stop: () => stopM(false) });
       const MBm = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
       MBm.push({
-        id: "hei-mesibah-demo", label: "הדגמה: הליכה במסיבה", labelOn: "עצור את ההדגמה", maxDist: 150,   // 1.9.2: from the north of the house only, seen
+        id: "hei-mesibah-demo", label: "הדגמה: הליכה במסבה", labelOn: "עצור את ההדגמה", maxDist: 150,   // 1.9.2: from the north of the house only, seen
         title: "הליכה בגובה העיניים בדרך שבמשנה (מידות ד, ה): במסבה למערב, על גגות התאים לדרום ולמזרח, עד פתח העלייה — בשיטה שנבחרה בתפריט, תחת ״שיטות ומחלוקות״.",
         anchor: () => {
           const p = ctx2.camera && ctx2.camera.position;
@@ -4728,7 +4749,7 @@
     await tm_yield();   // LOAD_SLICE_R10
     const beamG = new CylinderGeometry(0.35, 0.35, 11, 10);
     beamG.rotateZ(Math.PI / 2);
-    instMesh(g, beamG, M2.cedar, [-30, -15, 0, 15, 30].map((z) => m4(7, 60.5, z)));
+    (ctx2.sectionCut = ctx2.sectionCut || []).push(instMesh(g, beamG, M2.cedar, [-30, -15, 0, 15, 30].map((z) => m4(7, 60.5, z))));   // SECTION_E_700: עם הכותל שהן קבועות בו
     ctx2.labels.push({ text: "כלונסות של ארז — שלא יבעט", x: 7, y: 61.8, z: -15, size: 1.1 });
     // ULAM_CHAINS_501 (מכתב שהעביר יוני, 9.12.2026: ״שרשרות משמע שהם היו כשלשלת... שיורדות עד לגובה אדם״): השרשרות - שלשלאות של
     // חוליות, מן התקרה (64) עד גובה אדם מעל רצפת האולם (25; הרצפה 22). יכין (מידות ג, ח, אות עד, 819:461): ״והשרשרות משולשלות מהתקרה
@@ -5747,6 +5768,16 @@
         noP(H2.lathe(spoonPut, [[0, 0], [0.06, 0], [0.13, 0.07], [0.145, 0.085], [0.12, 0.085], [0.05, 0.03], [0, 0.03]], M2.gold, 0, 0, 0.08, 16));
         spoonPut.rotation.y = Math.PI / 2; spoonPut.position.set(KKX.stone + 0.4, KK_TOP, 0.62);
         const heapOn = part(KKG, new SphereGeometry(0.11, 12, 8), incM, KKX.stone + 0.36, KK_TOP + 0.08, 0);   // "לפנים במחתה" - on its far side
+        // POWDER_700 (דיווח משתמש באוצריא, 18.12.2026, שהעביר יוני: ״הנחת הקטורת נעשית בזריקה על הגחלים, צריך להדגים איך הוא מפזר את
+        // הקטורת... בהדרגה על הגחלים מבחוץ פנימה״): יומא נב: (107:1350–1353): ״תני חדא: צוברה פנימה שהיא חוצה לו... ואמר אביי: מסתברא
+        // כמאן דאמר פנימה שהיא חוצה לו — דתנן, מלמדין אותו: הזהר שלא תתחיל מפניך, שמא תכוה״; רש״י (2157:1987): ״מתחיל לצוברה בראש המחתה
+        // של צד פנים שאותו ראש המחתה אינו לצד ידו והולך ומושך ידו אליו וצובר תמיד במשיכה עד ראש המחתה השני אשר אצל בית ידה״. לכן: הקטורת
+        // יורדת מבין ידיו כאבקה, מן הקצה הרחוק של המחתה (המערבי) אליו, ונערמת על הגחלים בהדרגה. מספר הגרגרים ומהירותם - בחירת מודל
+        heapOn.visible = false; heapOn.scale.set(0.001, 0.001, 0.001);
+        const POW_FAR = KKX.stone + 0.5 - 0.2, POW_NEAR = KKX.stone + 0.5 + 0.17, POW = [], GRAINS = [];
+        { let sd = 11; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+          for (let i = 0; i < 14; i++) { const m = part(KKG, new SphereGeometry(0.05, 8, 6), incM, POW_FAR + (POW_NEAR - POW_FAR) * i / 13, KK_TOP + 0.075, (rr() - 0.5) * 0.14); m.scale.set(1.2, 0.42, 1.2); m.visible = false; POW.push(m); }
+          const gG = new SphereGeometry(0.014, 5, 4); for (let i = 0; i < 26; i++) { const m = part(KKG, gG, incM, 0, 0, 0); m.visible = false; GRAINS.push({ m, ph: rr(), dz: (rr() - 0.5) * 0.1 }); } }
         const handful = part(KKG, new SphereGeometry(0.1, 12, 8), incM, 0, 0, 0); handful.scale.set(1, 0.6, 1);
         const smokeM = (() => {   // soft puffs (as the Holy of Holies' cloud, KK_CLOUD_488)
           const cv = document.createElement("canvas"); cv.width = cv.height = 128;
@@ -5765,6 +5796,7 @@
         const C_PUT = "הרמב״ם: ״הגיע לארון נותן המחתה בין שני הבדים, ובבית שני שלא היה ארון היה מניחה על אבן השתיה״ (עבודת יום הכפורים ד, א)";
         const C_SPOON = "״ואוחז שפת הכף בראשי אצבעותיו או בשניו, ומערה הקטרת בגודלו לתוך חפניו, עד שמחזירה למלא חפניו כשהיתה. וזו היא עבודה קשה שבמקדש״ (שם)";
         const C_HEAP = "״וצובר את הקטרת על גבי הגחלים בידו לפנים במחתה, כדי שתהיה הקטרת קרובה לארון ורחוקה מפניו, שלא יכוה״ (שם)";
+        const C_HEAP2 = "אביי: ״מסתברא כמאן דאמר פנימה שהיא חוצה לו — דתנן, מלמדין אותו: הזהר שלא תתחיל מפניך, שמא תכוה״ (יומא נב:–נג.); רש״י: ״מתחיל לצוברה בראש המחתה של צד פנים... והולך ומושך ידו אליו״";
         const C_WAIT = "״וממתין שם עד שיתמלא הבית עשן, ויצא. והוא מהלך אחורנית מעט מעט, פניו לקדש ואחוריו להיכל, עד שיצא מן הפרכת״ (שם)";
         const C_PRAY = "״וכך היה מתפלל: יהי רצון מלפניך ה׳ אלהינו, שאם תהיה שנה זו שחונה תהיה גשומה, ולא יסור שבט מבית יהודה, ולא יהיו עמך בית ישראל צריכין לפרנסה, ואל תכנס לפניך תפלת עוברי דרכים״ (שם)";
         for (const k of Object.keys(PATH)) {
@@ -5793,11 +5825,11 @@
           const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
           KEYS[k] = K.slice(0, iH + 1).concat(inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
           { const L = KEYS[k][KEYS[k].length - 1]; KEYS[k].push([L[0] + 6, L[1], L[2]]); }   // (his short prayer, with its caption)
-          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.pour + 0.6, C_HEAP], [I.hp1 + 1.8, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
+          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.pour + 0.2, C_HEAP], [I.pour + 1.2, C_HEAP2], [I.hp1 + 1.8, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
         }
         const kkUI = () => ctx2.ui || null;
         const kkReset = () => {
-          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; smokeM.opacity = 0;
+          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; smokeM.opacity = 0; for (const m of POW) m.visible = false; for (const G of GRAINS) G.m.visible = false; handful.scale.set(1, 0.6, 1);
           if (props) { props.r.visible = true; props.l.visible = true; if (props.heap) props.heap.visible = true; }
           if (Y.cloudOff) { Y.cloudOff = false; const U = kkUI(); if (U && typeof U.setCloud === "function") U.setCloud(true); }
         };
@@ -5810,8 +5842,9 @@
           panPut.visible = t >= I.rel; if (panPut.visible) panPut.position.y = KK_TOP + Math.max(0, 0.35 * (1 - (t - I.rel) / 0.4));
           if (pr) { pr.r.visible = t < I.rel; pr.heap.visible = t < I.pl1 + 2.2; }
           spoonPut.visible = t >= I.hp0 + 0.6;
-          heapOn.visible = t >= I.pour + 0.8; if (heapOn.visible) heapOn.scale.set(1.3, 0.5, 1.3);
-          const hfOn = t >= I.pl1 + 2.0 && t < I.pour + 0.8;
+          heapOn.visible = false;   // POWDER_700: the heap is the row of powder (POW)
+          if (t >= I.hp1) for (const m of POW) m.visible = true; else if (t < I.pour) for (const m of POW) m.visible = false;
+          const hfOn = t >= I.pl1 + 2.0 && t < I.pour + 1.7;   // POWDER_700: until the last of it has run out
           handful.visible = hfOn;
           const s = t - (I.pour + 0.6), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];
           smokeM.opacity = s > 0 ? 0.95 * Math.min(1, s / 5) : 0;
@@ -5837,14 +5870,16 @@
             o.lean = 0.08; o.base = "hold"; o.props = { r: null, l: pr.l };
             o.armR = { p: [ST - 0.55, y0 + 1.82, -0.06], w: 1 }; o.armL = { p: [ST - 0.52, y0 + 1.97 - 0.08 * bell(u * 2), 0.13], w: 1 };
             handful.position.set(ST - 0.62, y0 + 1.86, 0.03);
-          } else if (t < I.hp1) {   // he bends and heaps it on the coals - on the far side of the pan
-            const u = (t - I.hp0) / (I.hp1 - I.hp0), b = bell(u);
+          } else if (t < I.hp1) {   // POWDER_700: he bends over the pan, and from its far end toward himself lets the incense run from between his hands onto the coals
+            const u = (t - I.hp0) / (I.hp1 - I.hp0), b = Math.min(1, u * 3) * Math.min(1, (1 - u) * 6), sw = Math.min(1, Math.max(0, (t - I.pour) / 1.7));
             o.lean = 0.6 * b; o.base = "hold"; o.props = { r: null, l: t < I.hp0 + 0.6 ? pr.l : null };
-            const hy = y0 + 1.85 - 0.95 * b;
-            o.armR = { p: [ST - 0.7 - 0.75 * b, hy, -0.07], w: 1 }; o.armL = { p: [ST - 0.7 - 0.75 * b, hy + 0.05, 0.09], w: 1 };
-            const fall = Math.min(1, Math.max(0, (t - I.pour) / 0.8));
-            handful.position.set(ST - 0.75 - 0.75 * b + (ho[0] - (ST - 0.75 - 0.75 * b)) * fall, hy - 0.05 + (ho[1] - hy + 0.05) * fall, 0.01);
-          } else { o.base = "rest"; }   // he waits until the house is full of smoke
+            const hx = t < I.pour ? ST - 0.7 - (ST - 0.7 - POW_FAR) * b : POW_FAR + (POW_NEAR - POW_FAR) * sw, hy = (t < I.pour ? y0 + 1.85 - (y0 + 1.85 - (KK_TOP + 0.42)) * b : KK_TOP + 0.42);
+            o.armR = { p: [hx + 0.05, hy, -0.07], w: 1 }; o.armL = { p: [hx + 0.05, hy + 0.05, 0.09], w: 1 };
+            handful.position.set(hx, hy - 0.05, 0.01); { const k = Math.max(0.05, 1 - sw); handful.scale.set(k, 0.6 * k, k); }
+            for (let i = 0; i < POW.length; i++) POW[i].visible = sw > 0 && i / (POW.length - 1) <= sw + 0.02;
+            const pouring = t >= I.pour && sw < 1;
+            for (const G of GRAINS) { G.m.visible = pouring; if (pouring) { const f = ((t * 2.2 + G.ph) % 1); G.m.position.set(hx + (G.ph - 0.5) * 0.06, hy - 0.08 - f * (hy - 0.08 - KK_TOP - 0.08), G.dz); } }
+          } else { o.base = "rest"; for (const G of GRAINS) G.m.visible = false; }   // he waits until the house is full of smoke
           KOH.pose(o);
           return [ST, 0];
         };

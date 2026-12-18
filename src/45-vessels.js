@@ -1388,7 +1388,7 @@
       if (!w.off82) kidInit(w);
       w.g.position.set(sx + w.off82[0], F, sz + w.off82[1]);
       w.g.rotation.y = YW82;
-      // KIDDUSH_RYOSE_A2 (the user's decision 82 c): in Rabbi Yose b. R. Yehuda's reading (the row "קידוש ידיים ורגליים") he stands on his
+      // KIDDUSH_RYOSE_A2 (the user's decision 82 c): in Rabbi Yose b. R. Yehuda's reading (the row "קידוש ידים ורגלים") he stands on his
       // left foot, the right on it and the hands one on the other above, and his fellow holds him - "וחבירו מסייעו" (Zevachim 19b): at his
       // right (east, away from the base), his face to him, his hands on his side and back (his place and hold - model choices)
       const md = ctx.shared.kidReading === "ryose" ? "ryose" : "tk";

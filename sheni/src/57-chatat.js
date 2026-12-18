@@ -938,7 +938,7 @@
       if (SH.demoHour) SH.demoHour.clear();
     };
     const finishO = () => { OF.run = false; leaveO(); };
-    const startO = (from) => {
+    const startO = (from, until) => {
       const Wk = W();
       if (!Wk || !FKO) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("olatOfDemo");
@@ -952,6 +952,7 @@
       applyOC(0);
       Wk.run(okeysOC(), ocapsOC(), finishO);
       if (from > 0 && typeof Wk.seek === "function") Wk.seek(from);   // OLAT_OF_501: the switch (sh115) - from just before the crop
+      OF.until = typeof until === "number" ? until : null;   // SEG_ONLY_700 (יוני, 18.12.2026: ״רק החלק הזה״): the switch's part only - it ends after the crop
       return true;
     };
     const stopO = () => { if (!OF.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finishO(); };
@@ -959,6 +960,7 @@
       if (!OF.run) return;
       const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
       try { applyOC(t); } catch (e) { if (!OF.warned) { OF.warned = true; console.warn("[olatOf]", e && e.message); } }
+      if (OF.until != null && t > OF.until) { OF.until = null; stopO(); return; }   // SEG_ONLY_700
       if (SH.demoHour) SH.demoHour.set(10, t > otimes().end ? "חטאת העוף" : "עולת העוף");
     });
     (SH.demoStops || (SH.demoStops = [])).push({
@@ -966,8 +968,8 @@
       pause: () => { const w = walkEntry(); if (w) w.pause(); },
       resume: () => { const w = walkEntry(); if (w) w.resume(); },
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
-      restart: () => { stopO(); startO(); }
+      restart: () => { const u = OF.until; stopO(); if (u != null) { const T = otimes(); startO(T.cr0 - 2.5, u); } else startO(); }
     });
-    SH.olatOfDemo = { keys: () => okeysOC(), start: () => startO(0), CT: () => ctimesOC(), focus: (part) => { const T = otimes(); stopO(); return startO(part === "crop" ? T.cr0 - 2.5 : 0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyOC(t); return okeysOC(); }, D: () => DO,
+    SH.olatOfDemo = { keys: () => okeysOC(), start: () => startO(0), CT: () => ctimesOC(), focus: (part) => { const T = otimes(); stopO(); return part === "crop" ? startO(T.cr0 - 2.5, T.cr1 + 1.2) : startO(0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyOC(t); return okeysOC(); }, D: () => DO,
       set: (k, v) => { if (k in OF && typeof v === "string") OF[k] = v; return OF[k]; } };
   }

@@ -1723,7 +1723,7 @@
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
       ctx.shared.modelButtons.push({
         id: "par-shofarot13", label: "הצג את שלושה עשר השופרות", labelOn: "הסתר את שלושה עשר השופרות",
-        title: "״שלשה עשר שופרות היו במקדש״ (שקלים ו, ה); בבית ראשון — כרמז המלבי״ם (מלכים ב יב, י): ״שכל הי״ג ארונות נקראו בשם ארון אחד״. כבוי כברירת מחדל",
+        title: "״שלשה עשר שופרות היו במקדש״ (שקלים ו, ה); בבית ראשון — כרמז המלבי״ם (מלכים ב יב, י): ״שכל הי״ג ארונות נקראו בשם ארון אחד״. אינו מוצג עד שמדליקים אותו",
         anchor: [X0, AZ + 3, Z0 + 6 * DZ], maxDist: 120, get: () => shG.visible, set: (on) => { set13(on); }
       });
     }
@@ -2575,7 +2575,7 @@
           NAMEF.visible = !cp || Math.hypot(cp.x - 105, cp.y + 15, cp.z - 850) > 260;
         }); }
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
-      ctx.shared.modelButtons.push({ id: "par-irDavid", label: "הצג את עיר דוד והמלוא", labelOn: "הסתר את עיר דוד", title: "עיר דוד — שכבה פשוטה, כבויה כברירת מחדל: הבתים, המלוא (ומקום החומה והמצודה — לפי המקורות)",
+      ctx.shared.modelButtons.push({ id: "par-irDavid", label: "הצג את עיר דוד והמלוא", labelOn: "הסתר את עיר דוד", title: "עיר דוד — אינה מוצגת עד שמדליקים אותה: הבתים, המלוא (ומקום החומה והמצודה — לפי המקורות)",
         anchor: [105, 0, 700], maxDist: 320, get: () => IR.visible, set: (on) => { setLayer(on); } });
     }
     ctx.shared.parallels = { watchers };

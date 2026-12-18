@@ -221,7 +221,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         // 8:10-11: the cloud is put back over the devir and LEFT there (no undo): the UI itself returns it whenever the camera leaves the
         // devir, and switching it off again would reset that return (setCloud(false) clears its "seen near" state)
         cloud: () => (fnc(U.setCloud) && fnc(U.cloudOn) ? { on: cloudOn, set: (v) => (v ? U.setCloud(true) : undefined) } : null),
-        // 1.0.1-L (L.72): R. Yose b. R. Yehuda's two tables in the ulam, the place "שולחנות האולם" (a switch of readings: "none" = hidden)
+        // 1.0.1-L (L.72): R. Yose b. R. Yehuda's two tables in the ulam, the place "שלחנות האולם" (a switch of readings: "none" = hidden)
         ulamTables: () => {
           const o = ctx.shared.ulamTables;
           return o && fnc(o.set) ? { on: () => true, set: () => true } : null;   // 1.1.0: the tables are always shown (no "none")

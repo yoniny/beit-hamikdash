@@ -171,6 +171,17 @@
       tr(H2.box(parent, ld, 1.8, lw, M2.stoneLight, gx, y + openH, gz));
       tr(H2.box(parent, td, 0.18, openW + jw, M2.stoneSmooth, gx, y, gz));
     }
+    // LEAF_FRAME_700 (יוני, 18.12.2026, ממצא 10 בסריקת Fable: ״כן״ - כנפי השערים כבבית שני, GATE_PANELS_603): מסגרת בולטת על שני פני
+    // הכנף - שני עמודים וארבעה שלבים לרוחב, וביניהם לוחות שקועים - בחומר הכנף עצמה (ארז; ובחצר הפנימית נחושת: ״ודלתות לעזרה, ודלתותיהם
+    // צפה נחשת״, דברי הימים ב ד, ט). צורת המסגרת ומידותיה - בחירת מודל
+    const leafFrame = (leaf, alongX, w, h, d, c, mat) => {
+      const st = Math.min(0.85, w * 0.17), rl = Math.min(0.8, h * 0.045), rz = 0.16;
+      const bar = (bw, bh, u, yy) => { for (const sd of [-1, 1]) {
+        if (alongX) tr(H2.box(leaf, bw, bh, rz, mat, c + u, yy, sd * (d / 2 + rz / 2)));
+        else tr(H2.box(leaf, rz, bh, bw, mat, sd * (d / 2 + rz / 2), yy, c + u)); } };
+      bar(st, h, -w / 2 + st / 2, 0); bar(st, h, w / 2 - st / 2, 0);
+      for (const f of [0, 0.27, 0.73, 1]) bar(w - 2 * st, rl, 0, Math.min(h - rl, Math.max(0, f * h - rl / 2)));
+    };
     const pw = openW / 2 - 0.2; // each leaf = half the opening (as Rashi on I Kings 6:34 for the house doors), less a hinge gap
     const lt = 0.4; // leaf thickness 0.4 (1.0.19 value, model choice)
     const leaves = [];
@@ -191,9 +202,11 @@
       } else if (axis === "x") {
         leaf.position.set(gx + s * openW / 2, y, gz);
         tr(H2.box(leaf, pw, doorH, lt, doorMat, -s * (pw / 2 + 0.05), 0, 0));
+        leafFrame(leaf, true, pw, doorH, lt, -s * (pw / 2 + 0.05), doorMat);
       } else {
         leaf.position.set(gx, y, gz + s * openW / 2);
         tr(H2.box(leaf, lt, doorH, pw, doorMat, 0, 0, -s * (pw / 2 + 0.05)));
+        leafFrame(leaf, false, pw, doorH, lt, -s * (pw / 2 + 0.05), doorMat);
       }
       leaf.rotation.y = s * ajar * inward;
       leaf.userData.tmLeaf = true;   // GATES_HOUR_487: the hour shuts it (rotation 0) at night - 30-courts.js, 90-entry.js
@@ -512,7 +525,7 @@
     try {
       const RG = tm_roseGarden(ctx, { x0: -177, x1: -149.6, z0: 12, z1: 38, ground: terrainH, open: "n", wall: "e", name: "roseGarden",
         info: "**הברייתא** (בבא קמא פב:): ״ואין עושין בה גנות ופרדסות — חוץ מגנות וורדין שהיו מימות נביאים הראשונים״; **הרמב״ם** (בית הבחירה ז, יד): ״ואין מקימין בה אילנות חוץ מגנת ורדים שהיתה שם מימות נביאים הראשונים״. מקומה לא נתפרש; תוספות יום טוב (מידות א, ג) ותפארת ישראל (יכין, מידות א, כה) מפרשים כך את שם ״שער קיפונוס״ שבמערב. מקומה, גודלה וצורתה — בחירת מודל.",   // QUOTES_Q: רמב״ם בית הבחירה ז, יד (337:124): 'מקימין', 'מגנת'
-        refs: [["בבא קמא פב:", { book: 122, index: 3124 }], ["רמב״ם בית הבחירה ז, יד", { book: 337, index: 124 }], ["תוספות יום טוב מידות א, ג", { book: 948, index: 30 }], ["יכין מידות א, כה", { book: 819, index: 52 }]] });
+        refs: [["בבא קמא פב:", { book: 122, index: 3124 }], ["רמב״ם בית הבחירה ז, יד", { book: 337, index: 124 }], ["תוספות יום טוב מדות א, ג", { book: 948, index: 30 }], ["יכין מדות א, כה", { book: 819, index: 52 }]] });
       ctx.shared.features = ctx.shared.features || {};
       ctx.shared.features.roseGarden = { key: "roseGarden", timed: false, isOn: () => RG.visible, on: () => { RG.visible = true; const r = ctx.shared.roseRow; if (r) r.checked = true; }, off: () => { RG.visible = false; const r = ctx.shared.roseRow; if (r) r.checked = false; } };   // ROSES_ON_603: תיבת הסימון בתצוגה הולכת אחרי השכבה
     } catch (e) { console.warn("[mount] rose garden skipped", e && e.message); }

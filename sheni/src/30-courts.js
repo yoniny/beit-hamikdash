@@ -2983,7 +2983,7 @@
             ctx2.shared.pisSouth = { room: sR, tunnel: sT }; }
           const sub = new Group(); sub.rotation.y = HP; sub.position.set(85.25, 0, 0); iR.add(sub);
           lat(sub, -65, 54, 0, 13.5, 0.8);   // local x -> the world's -z: z -54 .. 65
-          const PI = { info: "**ראשי פספסין** (מידות ב, ו): ״וראשי פספסין מבדילין בין עזרת ישראל לעזרת הכהנים״. ברטנורא: ״ראשי קורות בולטים ויוצאים מן הכתל להבדיל בין עזרת ישראל לעזרת כהנים״; ולפירוש המשניות לרמב״ם — שבכה נמוכה ברצפה (ראו בבית המוקד). המתג — בתפריט, ״ראשי פספסין — קורות או שבכה ברצפה״.", refs: [["מידות ב, ו", { book: 89, index: 17 }], ["ברטנורא מידות ב, ו", { book: 643, index: 99 }], ["פירוש המשניות לרמב״ם מידות א, ו", { book: 573, index: 10 }]] };
+          const PI = { info: "**ראשי פספסין** (מידות ב, ו): ״וראשי פספסין מבדילין בין עזרת ישראל לעזרת הכהנים״. ברטנורא: ״ראשי קורות בולטים ויוצאים מן הכתל להבדיל בין עזרת ישראל לעזרת כהנים״; ולפירוש המשניות לרמב״ם — שבכה נמוכה ברצפה (ראו בבית המוקד). המתג — בתפריט, ״ראשי פספסין — קורות או שבכה ברצפה״.", refs: [["מדות ב, ו", { book: 89, index: 17 }], ["ברטנורא מדות ב, ו", { book: 643, index: 99 }], ["פירוש המשניות לרמב״ם מדות א, ו", { book: 573, index: 10 }]] };
           ctx2.labels.push(Object.assign({ text: "ראשי פספסין — בין עזרת ישראל לעזרת כהנים (ברטנורא מידות ב, ו)", x: 85, y: 33, z: 60, size: 1.1, layer: "pisIB" }, PI),
             Object.assign({ text: "פשפש — שבכה ברצפה בין עזרת ישראל לעזרת כהנים (הרמב״ם)", x: 86.5, y: 15.6, z: 40, size: 1.0, layer: "pisIR" }, PI));
           ctx2.layers.pisIB = iB; ctx2.layers.pisIR = iR;
@@ -3001,7 +3001,7 @@
             return !!on;
           };
         }
-        const PM = { info: "**ראשי פספסין** (מידות א, ו): ״וראשי פספסין מבדילין בין קדש לחל״. ברטנורא: ״ראשי קורות יוצאים מן הכתל עד המקום שהוא קדש״; פירוש המשניות לרמב״ם: ״עשו בקרקעיתם ממעל שבכות להבדיל קרקע השתים של הקדש מקרקע שתים של חול״. המתג — בתפריט, ״ראשי פספסין — קורות או שבכה ברצפה״.", refs: [["מידות א, ו", { book: 89, index: 7 }], ["ברטנורא מידות א, ו", { book: 643, index: 36 }], ["פירוש המשניות לרמב״ם מידות א, ו", { book: 573, index: 10 }]] };
+        const PM = { info: "**ראשי פספסין** (מידות א, ו): ״וראשי פספסין מבדילין בין קדש לחל״. ברטנורא: ״ראשי קורות יוצאים מן הכתל עד המקום שהוא קדש״; פירוש המשניות לרמב״ם: ״עשו בקרקעיתם ממעל שבכות להבדיל קרקע השתים של הקדש מקרקע שתים של חול״. המתג — בתפריט, ״ראשי פספסין — קורות או שבכה ברצפה״.", refs: [["מדות א, ו", { book: 89, index: 7 }], ["ברטנורא מדות א, ו", { book: 643, index: 36 }], ["פירוש המשניות לרמב״ם מדות א, ו", { book: 573, index: 10 }]] };
         ctx2.labels.push(Object.assign({ text: "ראשי פספסין — מכאן לדרום קודש, לצפון חול", x: X, y: 32.5, z: -65.2, size: 1.1, layer: "pisB" }, PM),
           Object.assign({ text: "פשפש — שבכה ברצפה, מכאן לדרום קודש (פירוש המשניות לרמב״ם)", x: X, y: FL + 2.2, z: -65.2, size: 1.0, layer: "pisR" }, PM));
         ctx2.layers = ctx2.layers || {}; ctx2.layers.pisB = pB; ctx2.layers.pisR = pR;
@@ -3373,7 +3373,7 @@
         ctx2.shared.rovdinGeo = { FL, wxW: X - (W / 2 - 1), wxE: X + (W / 2 - 1), d0: 4.5, ds: 0.6, n: 5, z0: Z - 2.4, z1: Z + 2.4, NY0, NDEP, zc };   // SLEEPERS_N3: for the morning service's sleepers and the walkers' floor (55-tamid.js)
         ctx2.shared.rovdin = { mode: "rosh", set(m) { this.mode = m === "mefaresh" ? "mefaresh" : "rosh"; rR.visible = rRne.visible = this.mode === "rosh"; rM.visible = this.mode === "mefaresh"; if (typeof ctx2.shared.sleepersNow === "function") ctx2.shared.sleepersNow(); return this.mode; } };   // SLEEPERS_N3: the elders of the morning service move with it
         ctx2.layers = ctx2.layers || {}; ctx2.layers.rovdinR = rR; ctx2.layers.rovdinM = rM;
-        const RV = { info: "**רובדין של אבן** (מידות א, ח): ״מקף רובדין של אבן, וזקני בית אב ישנים שם״. להרא״ש, לברטנורא, לרמב״ם ולתפארת ישראל — אצטבאות של אבן זו על גבי זו, כעין מדריגות; למפרש — גומחות בכותל כעין מטות, ואבנים בולטות מן הכותל לעלות אליהן. המתג — בתפריט, ״רובדין של אבן בבית המוקד״.", refs: [["מידות א, ח", { book: 89, index: 9 }], ["פירוש הרא״ש תמיד כה:", { book: 2224, index: 9 }], ["המפרש תמיד כה:", { book: 2105, index: 9 }]] };   // QUOTES_Q: מידות א, ח (89:9): 'מקף' בלי ו׳
+        const RV = { info: "**רובדין של אבן** (מידות א, ח): ״מקף רובדין של אבן, וזקני בית אב ישנים שם״. להרא״ש, לברטנורא, לרמב״ם ולתפארת ישראל — אצטבאות של אבן זו על גבי זו, כעין מדריגות; למפרש — גומחות בכותל כעין מטות, ואבנים בולטות מן הכותל לעלות אליהן. המתג — בתפריט, ״רובדין של אבן בבית המוקד״.", refs: [["מדות א, ח", { book: 89, index: 9 }], ["פירוש הרא״ש תמיד כה:", { book: 2224, index: 9 }], ["המפרש תמיד כה:", { book: 2105, index: 9 }]] };   // QUOTES_Q: מידות א, ח (89:9): 'מקף' בלי ו׳
         ctx2.labels.push(Object.assign({ text: "רובדין של אבן — זקני בית אב ישנים שם", x: X, y: FL + 3.5, z: Z, size: 1.2, layer: "rovdinR" }, RV),
           Object.assign({ text: "רובדין — גומחות בכותל ואבנים לעלות אליהן (המפרש)", x: X, y: FL + 6.2, z: Z, size: 1.1, layer: "rovdinM" }, RV));
         // ROVDIN_SEE_S2 (fix-s2, 23.11.2026 - the user's decision 199 ב): A VIEWING SWITCH, not a reading - the pill "כל הרובדין" on בית
@@ -3864,7 +3864,7 @@
             flameI.instanceMatrix.needsUpdate = true;
             glows.forEach((P, i) => { P.material.opacity = (i === 3 ? 0.78 : 0.72) + 0.12 * Math.sin(s * (5.3 + i * 1.7) + i * 2.1) + 0.06 * Math.sin(s * (13.1 + i) + i); });
           });
-          // ---- the feature: the way seen through the ground (the place "המסיבה ובית הטבילה", 70-ui.js - on while it shows)
+          // ---- the feature: the way seen through the ground (the place "המסבה ובית הטבילה", 70-ui.js - on while it shows)
           const setSee = (v) => { seeOn = !!v; seeFlag.visible = seeOn; for (const t of XR) t.visible = seeOn; };
           ctx2.shared.features = ctx2.shared.features || {};
           ctx2.shared.features.mesibahSee = { key: "mesibahSee", timed: false, isOn: () => seeOn, on: () => setSee(true), off: () => setSee(false) };
@@ -4429,6 +4429,19 @@
       leaf(2.2, icx - 1.2, FYK + 0.3, -55.35, 0);   // CLOSED_ROOMS_603
       F_GOLAH(icx, -57.2, FYK + 0.3, null, 0.62);
       lbl("לשכת הגולה ובור הגולה", icx, 31.8, -51.6, 2);   // before the room's door, for the same reason
+      // CHAVIT_700 (יוני, 18.12.2026, סעיף 9 בדוח המעבר על המשניות; 15:49 ״1. כן״): משנה סוכה ד, י (56:49): ״אלא שהיה ממלא מערב שבת חבית של
+      // זהב שאינה מקדשת, מן השלוח, ומניחה בלשכה״; הרמב״ם (תמידין ומוספין י, ט; 344:168): ״חבית של זהב ואינה מכלי השרת ומניחה בלשכה ולמחר
+      // ממלא ממנה״. באיזו לשכה - לא נתפרש (נבדק בספרי סוכה, ברמב״ם ובמפרשים); כאן - לשכת הגולה, ״ומשם מספיקים מים לכל העזרה״ (מידות ה, ד).
+      // נראית במתג ״ניסוך המים בשבת״ (ctx.shared.chavit). צורתה וגודלה - בחירת מודל
+      {
+        const CG = new Group(); CG.name = "chavitZahav"; CG.visible = false; g.add(CG);
+        const prof = [[0, 0], [0.42, 0], [0.5, 0.08], [0.62, 0.45], [0.66, 0.8], [0.6, 1.15], [0.4, 1.38], [0.3, 1.45], [0.34, 1.55], [0.3, 1.58], [0, 1.58]];
+        const body = new Mesh(new LatheGeometry(prof.map(([r, y]) => new Vector2(r, y)), 28), M2.gold);
+        body.position.set(X1 - 0.85, FYK + 0.3, -58.55); body.castShadow = true; CG.add(body);
+        ctx2.labels.push({ text: "חבית של זהב — מי השילוח לניסוך של שבת (סוכה ד, י); באיזו לשכה — לא נתפרש", x: X1 - 0.85, y: FYK + 3.2, z: -58.55, size: 0.8, layer: "chavitZahav" });
+        ctx2.layers = ctx2.layers || {}; ctx2.layers.chavitZahav = CG;
+        ctx2.shared.chavit = { get on() { return CG.visible; }, set(v) { CG.visible = !!v; if (ctx2.requestRender) ctx2.requestRender(); return CG.visible; } };
+      }
     }
     // 1.9.3 (the user, of the kuntres, point 13: "כן"): THE TWO LESSER COURTS - Sanhedrin 11:2 "שלשה בתי דינין היו שם, אחד יושב על פתח הר
     // הבית, ואחד יושב על פתח העזרה, ואחד יושב בלשכת הגזית" (73, line 78); Rashi 86b (2180, lines 4632-4633): "על פתח הר הבית - הוא שער

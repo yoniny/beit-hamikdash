@@ -1104,7 +1104,7 @@
     };
     // ---- SOLOMON_214 BEGIN (the user, 16.11.2026 17:21: "האם בבית שני היו עשרת השולחנות שעשה שלמה"; 17:32: "1. כן 2. כן 3. נכון"; 20:21,
     // on the two open choices below: "1. אפשרות א 2. אפשרות א" - the Gemara with Rashi, and the menorahs as the tables): SOLOMON'S TEN
-    // TABLES AND TEN MENORAHS - a row of the opinions table ("שולחנות שלמה ומנורותיו — בבית שני"). "one" (THE DEFAULT, as it stood): the
+    // TABLES AND TEN MENORAHS - a row of the opinions table ("שלחנות שלמה ומנורותיו — בבית שני"). "one" (THE DEFAULT, as it stood): the
     // Tosafot Rid on Yoma 51b (2109:157) - "אלמא לא הי' בהיכל אלא שלחן אחד בלבד בבית שני", "ויקבץ את כל כלי הזהב אשר עשה שלמה".
     // "ten": Rashi on Yoma 51b (2157:1951) reads that sugya, of the Second Temple, with Solomon's ten tables; the Meforash on Tamid 31b
     // (2105:319): "ועשר שולחנות היו עדיין בהיכל שעשה שלמה... ובאותן של שלמה לא היו מסדרים" - no bread on them (SOLOMON_FORM_217), unlit
@@ -1112,7 +1112,7 @@
     // ("2. כן"; "ולכאורה מחלוקתם היא גם לגבי המנורות").
     // THE PLACES (Menachot 98b-99a, 131:3504-3527; Rashi 2186:4676-4704): "של משה באמצע, חמשה מימינו וחמשה משמאלו" - all the tables in
     // the north, the menorahs in the south, from the house's middle inward; "תרי דרי נינהו" - two rows of five, head to head. They
-    // follow the row "כיוון המנורה והשולחן":
+    // follow the row "כיוון המנורה והשלחן":
     //   the table north-south (R. Elazar b. R. Shimon): Rashi on Yoma 51b - "חמש בשורה אחת פונות ראשה של זו לראשה של זו... ועל כרחך
     //   צריך היה לסמוך ראש השולחן הצפוני לכותל"; Rashi on 99a - "שורה מערבית משוכה מכותל מערבי שתי אמות ומחצה ואמה רוחב דשולחן ושתי
     //   אמות ומחצה בינו ובין השלחן של משה": from the parochet 2.5, the west row, 2.5, Moses' table (one amah west of its own place), 2.5,
@@ -1228,7 +1228,7 @@
           if (im.computeBoundingBox) im.computeBoundingBox();
         }
         // Moses' table: its place in this layout (with "one" - its own); its label, found once among the labels
-        if (SOL.lbl === undefined) SOL.lbl = (ctx2.labels || []).find((l) => l && l.text === "שולחן לחם הפנים") || null;
+        if (SOL.lbl === undefined) SOL.lbl = (ctx2.labels || []).find((l) => l && l.text === "שלחן לחם הפנים") || null;
         const mt = SOL.on ? L.mt : [SOL.TBL0.x, SOL.TBL0.z];
         if (mt[0] !== TBL.x || mt[1] !== TBL.z) {
           TBL.x = mt[0]; TBL.z = mt[1];
@@ -1305,7 +1305,7 @@
       { text: "המנורה", x: MEN.x, y: FL + 4.6, z: MEN.z, size: 1.6 },
       { text: "אבן שלפני המנורה — שלוש מעלות", x: MEN.x - 1.9, y: FL + 1.6, z: MEN.z, size: 0.9, layer: "menNS" },
       { text: "אבן שלפני המנורה — שלוש מעלות", x: MEN.x, y: FL + 1.6, z: MEN.z - 1.9, size: 0.9, layer: "menEW" },   // MENORAH_DIR_195
-      { text: "שולחן לחם הפנים", x: TBL.x, y: FL + 3.6, z: TBL.z, size: 1.6 },
+      { text: "שלחן לחם הפנים", x: TBL.x, y: FL + 3.6, z: TBL.z, size: 1.6 },
       { text: "מזבח הזהב", x: ALT.x, y: FLA + 3.3, z: ALT.z, size: 1.6 }
     );
   }
