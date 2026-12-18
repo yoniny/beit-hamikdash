@@ -637,6 +637,7 @@
       const lishkaRoofs = new Group();
       lishkaRoofs.name = "lishkaRoofs";
       g.add(lishkaRoofs);
+      const lishkaRoofOf = {};   // LISHKA_PILL_700 (יוני, 18.12.2026 06:40: ״לשכות החצר החיצונה בב1 למה אין מתג נפרד לכל לשכה?״): גג כל לשכה לעצמו
       // LISHKOT_503 (הערות יוני 12.2026, 1, ותשובתו: ״חפש מיקום מדויק, אם לא — תעשה לפי מה שנראה לך, והעיקר שהלשכה לא תיראה ריקה״): כל
       // אחת מארבע הלשכות — לשכה שהכתוב מזכיר, ובה מה שהכתוב אומר עליה. המקום המדויק של כל לשכה אינו מפורש; השיוך לפינות והחפצים — בחירת מודל:
       //  - צפון־מערב, סמוך לחצר הפנימית: ״בלשכת גמריהו בן שפן הספר בחצר העליון פתח שער בית ה׳ החדש״ (ירמיהו לו, י) — שולחן סופר, מגילה
@@ -759,7 +760,7 @@
           for (const sx of [-1, 1]) H2.box(g, LK.T, wallH, LK.D - 2 * LK.T, M2.stone, cx + sx * (LK.L - LK.T) / 2, WC.y, zMid); // side walls 1 x 7.5 x 8 at x cx -+5.5
           H2.wall(g, { axis: "x", length: LK.L, height: wallH, thickness: LK.T, mat: M2.stone, cx, cz: zFront, y: WC.y,
             openings: [{ center: 0, width: LK.DOOR_W, height: LK.DOOR_H }], occlude: false });              // front wall 12 x 7.5 x 1 with the doorway 2.5 x 4 (model choice: a man's door)
-          H2.box(lishkaRoofs, LK.L, LK.ROOF, LK.D, M2.cedar, cx, WC.y + wallH, zMid);                                 // cedar roof slab 12 x 0.5 x 10 (y 10.5..11)
+          lishkaRoofOf[(s < 0 ? "n" : "s") + (cx < (LK.X[0] + LK.X[1]) / 2 ? "w" : "e")] = H2.box(lishkaRoofs, LK.L, LK.ROOF, LK.D, M2.cedar, cx, WC.y + wallH, zMid);   // cedar roof slab 12 x 0.5 x 10 (y 10.5..11); LISHKA_PILL_700: כל גג לעצמו
           H2.box(g, LK.DOOR_W - 0.1, 0.18, LK.T + 0.4, M2.stoneSmooth, cx, WC.y, zFront);                   // threshold 0.18 high (1.0.19 value), 0.2 proud of each face, 0.05 inside each reveal
           // the door leaf: 2.3 x 3.7 x 0.15 of cedar (model choice: 0.1 under the opening's width on each side, 0.2 above the threshold, 0.1 under
           // the lintel), hung on the west jamb and standing open into the chamber at ~70 deg (model choice). rotation.y = -s * 1.22: for the
@@ -780,15 +781,16 @@
           lbl(LK_NAMES[(s < 0 ? "n" : "s") + (west ? "w" : "e")], cx, WC.y + LK.H + 4, zMid, 2.2);   // LISHKOT_503: each chamber by its name
           ctx.shared.modelButtons.push({
             id: "mnt-lishka-roofs-" + (s < 0 ? "n" : "s") + (west ? "w" : "e"),
-            label: "פתח את גג הלשכות",
+            // LISHKA_PILL_700: כל כפתור פותח ומחזיר את גג הלשכה שלו בלבד (עד כאן כל כפתור הסיר את ארבעת הגגות יחד)
+            label: "פתח את גג " + ({ nw: "לשכת גמריהו", ne: "לשכת בני חנן", se: "לשכת מעשיהו", sw: "לשכת התרומה והמעשר" })[(s < 0 ? "n" : "s") + (west ? "w" : "e")],
             labelOn: "החזר את הגג",
-            title: "מסיר לרגע את גגות הארז של ארבע הלשכות, לצפייה בלבד, ומעביר את המבט מלמעלה אל תוך הלשכה.",
+            title: "מסיר לרגע את גג הארז של הלשכה הזו, לצפייה בלבד, ומעביר את המבט מלמעלה אל תוכה.",
             anchor: [cx, WC.y + LK.H + 1.5, zMid],
             maxDist: 120,
-            get: () => !lishkaRoofs.visible,
-            under: () => !!(ctx.shared.camUnder && ctx.shared.camUnder(lishkaRoofs.children.length ? lishkaRoofs.children : [lishkaRoofs])),   // 1.3.4: not closed over the eye
+            get: () => { const r = lishkaRoofOf[(s < 0 ? "n" : "s") + (west ? "w" : "e")]; return !!(r && !r.visible); },
+            under: () => { const r = lishkaRoofOf[(s < 0 ? "n" : "s") + (west ? "w" : "e")]; return !!(r && ctx.shared.camUnder && ctx.shared.camUnder([r])); },   // 1.3.4: not closed over the eye
             set: (on) => {
-              lishkaRoofs.visible = !on;
+              { const r = lishkaRoofOf[(s < 0 ? "n" : "s") + (west ? "w" : "e")]; if (r) r.visible = !on; }
               if (on) {
                 const fly = ctx.ui && typeof ctx.ui.fly === "function" ? ctx.ui.fly : typeof ctx.flyTo === "function" ? ctx.flyTo : null;
                 if (fly) fly([cx + (west ? 9 : -9), WC.y + 44, zMid - s * 15], [cx, WC.y + 2, zMid]);

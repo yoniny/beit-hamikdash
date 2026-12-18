@@ -796,7 +796,7 @@
                 if (want && q && Math.hypot(q.x - want[0], q.y - want[1], q.z - want[2]) > 8) { stopOn(); return; }
                 if (i >= P.length) { stopOn(); return; }
                 want = P[i][1]; fl(P[i][0], P[i][1]);
-                setTimeout(() => { if (ctx.__chSeq === tok && typeof ctx.shared.openFor === "function") ctx.shared.openFor("mnt-lishka-roofs-nw", 12000); }, 60);   // (after the flight starts: a flight closes what a place opened)
+                setTimeout(() => { if (ctx.__chSeq === tok && typeof ctx.shared.openFor === "function") ctx.shared.openFor("mnt-lishka-roofs-" + ["nw", "ne", "se", "sw"][i], 12000); }, 60);   // LISHKA_PILL_700: גג הלשכה שבמבט   // (after the flight starts: a flight closes what a place opened)
                 step(i + 1);
               }, i === 0 ? 4500 : 8000);
               step(0);
