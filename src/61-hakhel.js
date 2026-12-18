@@ -47,11 +47,20 @@
     const AZY = (typeof LV === "object" && LV.AZ) || 6, WCY = ((typeof LV === "object" && LV.HAR) || 0) + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3);
     const ZONES = [
       // חצר הכהנים (CO: x ±93.5, z ±67.5) - הבית, המזבח, הים, המכונות והלשכות אינם ברצפתה ויוצאים מן הרשת מעצמם
-      { k: "azarah", x0: -92, x1: 92, z0: -66, z1: 66, y: AZY, n: 6, priest: true },
+      // PEOPLE_700 (יוני, 18.12.2026 00:25: ״אני רוצה כמעט בכל מבט לראות אנשים!״; 00:32: ״רק לא במבט מקורב מדי - שלא יראה תקוע״;
+      // 01:19, על כהנים בהיכל: ״א״ - מתהלכים כבעזרה): יותר הולכים בכל אזור, ואזורים חדשים - ההיכל (כהנים; לא בקודש הקדשים), הר הבית
+      // מכל צדדיו, ועיר דוד כולה (על הקרקע, לא על הגגות). מספרם ומקומם - בחירת מודל
+      { k: "azarah", x0: -92, x1: 92, z0: -66, z1: 66, y: AZY, n: 12, priest: true },
+      { k: "heichal", x0: -42, x1: -5, z0: -9, z1: 9, ylo: (typeof LV === "object" && LV.AZ || 6) + 4, yhi: (typeof LV === "object" && LV.AZ || 6) + 11, top: (typeof LV === "object" && LV.AZ || 6) + 26, n: 3, priest: true, R: 90 },
       // החצר החיצונה (20-mount.js: x 93.5..228.5, z ±67.5, רצפתה 3 מעל ההר)
-      { k: "outer", x0: 100, x1: 226, z0: -65, z1: 65, y: WCY, n: 7 },
+      { k: "outer", x0: 100, x1: 226, z0: -65, z1: 65, y: WCY, n: 11 },
       // הר הבית - בדרום, שבו ״רוב״ הריוח (מידות ב, א), כבבית שני
-      { k: "mount", x0: 0, x1: 220, z0: 92, z1: 220, y: (typeof LV === "object" && LV.HAR) || 0, n: 8 }
+      { k: "mount", x0: 80, x1: 300, z0: 80, z1: 300, y: (typeof LV === "object" && LV.HAR) || 0, n: 7 },   // (הדרום בשני חלקים - כל רשת נמדדת לבדה, במקביל)
+      { k: "mountSW", x0: -140, x1: 80, z0: 80, z1: 300, y: (typeof LV === "object" && LV.HAR) || 0, n: 6 },
+      { k: "mountN", x0: -140, x1: 300, z0: -140, z1: -76, y: (typeof LV === "object" && LV.HAR) || 0, n: 8 },
+      { k: "mountE", x0: 236, x1: 300, z0: -76, z1: 80, y: (typeof LV === "object" && LV.HAR) || 0, n: 4 },
+      { k: "mountW", x0: -140, x1: -100, z0: -76, z1: 80, y: (typeof LV === "object" && LV.HAR) || 0, n: 3 },
+      { k: "city", x0: 0, x1: 210, z0: 690, z1: 1010, y: null, top: 40, tol: 0.7, ground: (x, z) => (typeof ctx.shared.irGroundH === "function" ? ctx.shared.irGroundH(x, z) : null), layer: "irDavid", n: 16 }
     ];
     const ROBES = [0x3e4a5a, 0x5a4632, 0x2c2a28, 0x4f5a3a, 0x6a5a48, 0x30343c, 0x5a3c30, 0x464646];
     const CS = 2.5, demoOn = () => (ctx.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } });
@@ -59,12 +68,13 @@
     const build = (Z) => { Z.nx = Math.max(1, Math.floor((Z.x1 - Z.x0) / CS)); Z.nz = Math.max(1, Math.floor((Z.z1 - Z.z0) / CS)); Z.ok = new Uint8Array(Z.nx * Z.nz); Z.h = new Float32Array(Z.nx * Z.nz); Z.free = []; Z.bi = 0; Z.ready = false; };
     // (הרשת נמדדת במנות, 120 משבצות בכל פריים - בלי עצירה כשמתקרבים בפעם הראשונה)
     const stepBuild = (Z) => {
-      const top = Z.y + 40, N = Z.nx * Z.nz, end = Math.min(N, Z.bi + 120);
+      const top = Z.top != null ? Z.top : Z.y + 40, N = Z.nx * Z.nz, end = Math.min(N, Z.bi + 120), tol = Z.tol || 0.25;
       for (; Z.bi < end; Z.bi++) { const i = Math.floor(Z.bi / Z.nz), j = Z.bi % Z.nz;
         const x = Z.x0 + (i + 0.5) * CS, z = Z.z0 + (j + 0.5) * CS, y0 = fy(x, z, top);
-        if (y0 == null || Math.abs(y0 - Z.y) > 0.2) continue;
+        if (y0 == null || (Z.y != null && Math.abs(y0 - Z.y) > 0.2) || (Z.ylo != null && (y0 < Z.ylo || y0 > Z.yhi))) continue;
+        if (Z.ground) { const gh = Z.ground(x, z); if (gh == null || Math.abs(y0 - gh) > 0.4) continue; }   // (בעיר: על הקרקע, לא על גג)
         let flat = true;
-        for (const [dx, dz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const y1 = fy(x + dx, z + dz, top); if (y1 == null || Math.abs(y1 - y0) > 0.25) { flat = false; break; } }
+        for (const [dx, dz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const y1 = fy(x + dx, z + dz, top); if (y1 == null || Math.abs(y1 - y0) > tol) { flat = false; break; } }
         if (!flat) continue;
         Z.ok[i * Z.nz + j] = 1; Z.h[i * Z.nz + j] = y0; Z.free.push(i * Z.nz + j);
       }
@@ -90,22 +100,32 @@
       W.wait = 2;
     };
     const _cp = new Vector3();
+    // PEOPLE_700: ״רק לא במבט מקורב מדי - שלא יראה תקוע״ - במבט קרוב אל דבר (המצלמה עד 14 אמות מן המטרה, ולא במצב הליכה) אין הולך
+    // בסביבת המטרה (עד 16 אמות ממנה), שלא יעמוד לפני מה שהמבט מראה; והולך רחוק מ־170 אמות אינו מצויר (קטן מכדי להיראות; כל הולך הוא כחמש עשרה צורות לציור), ורק לקרובים מ־60 יש צל
+    let closeT = null;
+    const walkerShown = (W) => {
+      const d = Math.hypot(W.x - _cp.x, W.z - _cp.z) + Math.abs(W.y - _cp.y) * 0.5; if (d > 170) return false;   // (רחוק - קטן מכדי להיראות, ועולה בציור)
+        { const sh = d < 60; if (W.sh !== sh) { W.sh = sh; W.K.G.traverse((o) => { if (o.isMesh) o.castShadow = sh; }); } }   // (צל - רק לקרובים)
+      return !(closeT && Math.hypot(W.x - closeT.x, W.z - closeT.z) < 16 && Math.abs(W.y - closeT.y) < 12);
+    };
     let lastT = null;
     ctx.animated.push((tms) => {
+      { const wm = ctx.shared.walkMode, tg = ctx.controls && ctx.controls.target, cm = ctx.camera; closeT = !(wm && wm.on) && tg && cm && cm.position.distanceTo(tg) < 14 ? tg : null; }
       const t = tms / 1000, dt = lastT == null ? 0 : Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
       const cam = ctx.camera; if (!cam) return;
       cam.getWorldPosition(_cp);
       const busy = demoOn();
       for (const Z of ZONES) {
         const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;
-        const near = !busy && Math.hypot(_cp.x - cx, _cp.z - cz) < R && _cp.y < Z.y + 300;
+        const lay = Z.layer ? ctx.layers && ctx.layers[Z.layer] : null, zy = Z.y != null ? Z.y : Z.ylo != null ? Z.ylo : 0;
+        const near = !busy && (!Z.layer || (lay && lay.visible && (!Z.ground || typeof ctx.shared.irGroundH === "function"))) && Math.hypot(_cp.x - cx, _cp.z - cz) < (Z.R ? Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + Z.R : R) && _cp.y < zy + 300;
         if (!near) { if (Z.W) for (const W of Z.W) W.K.G.visible = false; continue; }
         if (Z.bi == null) build(Z);
         if (!Z.ready) { const fl = ctx.shared.isFlying; if (!(fl && fl())) stepBuild(Z); continue; }   // (WALKERS_EAGER_700: לא בזמן תעופה)
         // WALKERS_EAGER_700: הפעם הראשונה שהדמויות נראות (העלאת הצורות, והציור הראשון שלהן ושל צלן) - לא באמצע תעופה, אלא כשהיא נגמרת
         if (!Z.shown) { const fl = ctx.shared.isFlying; if (fl && fl()) continue; Z.shown = true; }
         for (const W of Z.W) {
-          W.K.G.visible = true;
+          W.K.G.visible = walkerShown(W);
           if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
           if (W.tx == null) { pick(Z, W); continue; }
           const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 2.1 * dt;

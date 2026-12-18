@@ -2063,6 +2063,7 @@
           const ia = ix + W1 * iy, ib = ix + W1 * (iy + 1), ic = ix + 1 + W1 * (iy + 1), id = ix + 1 + W1 * iy, tri = (A) => (u + v <= 1 ? A[ia] + u * (A[id] - A[ia]) + v * (A[ib] - A[ia]) : A[ic] + (1 - u) * (A[ib] - A[ic]) + (1 - v) * (A[id] - A[ic]));
           return Math.max(tri(G3.a), tri(G3.b));
         };
+        ctx.shared.irGroundH = meshH;   // PEOPLE_700: לרשת של ההולכים בעיר (61-hakhel.js) - משבצת על הקרקע ולא על גג
         const footMin = (x, z, w, d, ry, nS) => { const c = Math.cos(ry || 0), n = Math.sin(ry || 0), N = nS || 5; let lo = Infinity, hi = -Infinity; for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const u = (a / (N - 1) - 0.5) * w, v = (b / (N - 1) - 0.5) * d, y = meshH(x + u * c + v * n, z - u * n + v * c); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
         const CHK = { houses: 0, fail: 0, worst: 0 };   // the check: no corner of a house over ground lower than its bottom by more than 0.05
         const check = (x, z, w, d, ry, base) => { const c = Math.cos(ry || 0), n = Math.sin(ry || 0); let bad = 0; for (const [u, v] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) { const gap = base - meshH(x + u * c + v * n, z - u * n + v * c); if (gap > 0.05) { bad = 1; CHK.worst = Math.max(CHK.worst, gap); } } CHK.houses++; CHK.fail += bad; };
