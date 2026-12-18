@@ -3401,8 +3401,17 @@
       // it), turning with the key; it fades out with it. In the key's own (x2.2) frame. The form - a model choice
       const armMats = [new MeshStandardMaterial({ color: 0xc99d7c, roughness: 0.75, transparent: true }), new MeshStandardMaterial({ color: 0xf1ede2, roughness: 0.92, transparent: true })];
       {
-        const fist = new Mesh(new SphereGeometry(0.13, 14, 10), armMats[0]); fist.scale.set(1.15, 0.95, 1.05); fist.position.set(-0.36, -0.01, 0); key.add(fist);
-        const thumb = new Mesh(new CylinderGeometry(0.035, 0.04, 0.16, 8), armMats[0]); thumb.rotation.z = Math.PI / 2.6; thumb.position.set(-0.27, 0.09, 0.07); key.add(thumb);
+        // KEY_HAND_700 (יוני, 18.12.2026, ממצא 22 בסריקה: ״כן״ - מראה אמיתי): היד המשותפת (shared/frag/hand.js, tm_hand, תנוחת ״fist״) סגורה על
+        // טבעת המפתח, במקום כדור ושני גלילים; אצבעותיה אל המפתח (+x), גב היד למעלה. ביחידות המפתח (פי 2.2): יחידת הערכה × 1.4 = אמה
+        let fist, thumb;
+        try {
+          const hg = tm_hand({ sd: -1, pose: "fist" }).geo.clone(); hg.rotateZ(Math.PI / 2); hg.rotateX(Math.PI / 2); const k = 1.4 / 2.2; hg.scale(k, k, k);
+          fist = new Mesh(hg, armMats[0]); fist.position.set(-0.5, 0, 0); key.add(fist);
+          thumb = new Mesh(new BoxGeometry(0.001, 0.001, 0.001), armMats[0]); thumb.visible = false; key.add(thumb);
+        } catch (_) {
+          fist = new Mesh(new SphereGeometry(0.13, 14, 10), armMats[0]); fist.scale.set(1.15, 0.95, 1.05); fist.position.set(-0.36, -0.01, 0); key.add(fist);
+          thumb = new Mesh(new CylinderGeometry(0.035, 0.04, 0.16, 8), armMats[0]); thumb.rotation.z = Math.PI / 2.6; thumb.position.set(-0.27, 0.09, 0.07); key.add(thumb);
+        }
         const wrist = new Mesh(new CylinderGeometry(0.075, 0.085, 0.22, 12), armMats[0]); wrist.rotation.z = Math.PI / 2; wrist.position.set(-0.55, 0, 0); key.add(wrist);
         const sleeve = new Mesh(new CylinderGeometry(0.115, 0.14, 1.3, 14), armMats[1]); sleeve.rotation.z = Math.PI / 2; sleeve.position.set(-1.3, -0.02, 0); key.add(sleeve);
         for (const m of [fist, thumb, wrist, sleeve]) { m.castShadow = true; m.userData.noPick = true; }

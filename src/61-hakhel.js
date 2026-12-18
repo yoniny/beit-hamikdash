@@ -44,6 +44,26 @@
     const WGRP = new Group(); WGRP.name = "walkersAll"; WGRP.userData.noPickTree = true; ctx.scene.add(WGRP);
     const FKW = tm_figKit(ctx, ark_kit(), WGRP);
     if (!FKW) return;
+    // GATEKEEPERS_REAL_700 (יוני, 18.12.2026, ממצא 8 בסריקה: ״כן״ - מראה אמיתי): עשרים וארבעה השוערים (30-courts.js, השכבה gatekeepers)
+    // היו גליל ועליו כדור - עכשיו דמות של ממש מן הערכה, בבגד בהיר, במקום הגליל והכדור (העיגול והקרן שמעליו נשארים). השוער שמקומו לא
+    // נתפרש (pale) - שקוף למחצה, כמו עד כאן. פניהם אל מרכז הבית - בחירת מודל
+    try {
+      const gk = ctx.layers && ctx.layers.gatekeepers;
+      if (gk) {
+        const FKG = tm_figKit(ctx, ark_kit(), gk);
+        let n = 0;
+        for (const f of gk.children.slice()) {
+          if (!f.isGroup || !f.userData.far) continue;
+          const parts = f.children.filter((c) => c.isMesh && !f.userData.far.includes(c));
+          const pale = parts.some((c) => c.material && c.material.transparent);
+          const K = FKG.kohen(40 + n++, "gatekeeper", 0xe8dfc8);
+          const yaw = Math.atan2(-f.position.x, -f.position.z);
+          FKG.stand(K, f.position.x, f.position.y, f.position.z, yaw, 0);
+          if (pale) K.G.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.5; o.castShadow = false; } });
+          for (const c of parts) c.visible = false;
+        }
+      }
+    } catch (e) { console.warn("[gatekeepers]", e && e.message); }
     const AZY = (typeof LV === "object" && LV.AZ) || 6, WCY = ((typeof LV === "object" && LV.HAR) || 0) + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3);
     const ZONES = [
       // חצר הכהנים (CO: x ±93.5, z ±67.5) - הבית, המזבח, הים, המכונות והלשכות אינם ברצפתה ויוצאים מן הרשת מעצמם
