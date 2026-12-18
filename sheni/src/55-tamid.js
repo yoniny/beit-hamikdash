@@ -97,6 +97,7 @@
       // כל אחד ואחד מוציא עשרה מיני זמר״, ורש״י שם (2190:390): ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״; הברייתא: ״היא אמה
       // וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר״ (״מתניתא גוזמא״ - רב נחמן בר יצחק). The box, its
       // והקת ומידתה - כברייתא (הכרעה 62); בלשון שמואל - אותה התיבה, וקנה בכל נקב (אורכם - בחירת מודל)
+      setAsh: (m) => { TM.ashKind = m === "keves" ? "keves" : "ayil"; if (TM.ram != null && TM.ashOn) TM.ram = TM.ashKind === "ayil"; },   // ASH_KIND_700
       exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
       setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; EXH.sync(); return TM.magr; },
       // the opinions table's row "סדר עבודת הבוקר": while the presentation runs, it is built again in the new order at the same stage
@@ -5206,7 +5207,10 @@
         dam: "״ודמן טעון שתי מתנות שהן ארבע״ (זבחים ה, ה)",
         eat: "״ונאכלין לפנים מן הקלעים לזכרי כהנה בכל מאכל ליום ולילה עד חצות״ (זבחים ה, ה)"
       };
-      stg("ashS", "אשם — סמיכה ושחיטה", 14, [[0.2, KA.z55], [3.2, KA.vid], [8.4, KC.tkf], [9.8, KC.zar]]);   // (KA.ayil - בכרטיס; כאן הזמן קצר מכדי לקרוא)
+      stg("ashS", "אשם — סמיכה ושחיטה", 14, [[0.2, KA.z55], [3.2, KA.vid], [8.4, KC.tkf], [9.8, KC.zar]]);
+      // ASH_KIND_700 (יוני, 18.12.2026 06:30: ״תכתוב בבולד שאשם מצורע, ונזיר אינם איל - ותוסף מתג לכבש באשמות אלו״): זבחים י, ה (80:76)
+      KA.kind = "״כל האשמות שבתורה באין בני שתים ובאין בכסף שקלים, חוץ מאשם נזיר ואשם מצרע, שהן באין בני שנתן ואינן באין בכסף שקלים״ (זבחים י, ה)";
+      DATA.stages.ashS.caps.splice(1, 0, [1.8, KA.kind]);   // (KA.ayil - בכרטיס; כאן הזמן קצר מכדי לקרוא)
       SC.ashS = (a) => { dayAltar(a); const [lx, lz] = LAMB_AT(); leanSlay(a, lx, lz, [lx + 5.5, lz + 4.5], [lx - 4.0, lz + 4.0]); };
       stg("ashD", "אשם — הזריקה", 19.5, [[0.2, KA.dam], [2.2, KC.zrk], [13.4, KC.shir]]);
       SC.ashD = (a) => {
@@ -5396,7 +5400,7 @@
         if (!keepChain) KB.chain = null;
         if (KB.seat) { KB.seat = false; const F2 = seatF(); if (F2 && fnc(F2.off)) try { F2.off(); } catch (_) {} }
         if (!KB.run) return;
-        KB.run = null; KB.pausedAt = null; TM.ram = false;
+        KB.run = null; KB.pausedAt = null; TM.ram = false; TM.ashOn = false;
         if (TM.active && TM.solo) { TM.active = false; leaveWorld(); }
         TM.solo = false;
         if (KB.cap) KB.cap.style.display = "none";
@@ -5408,7 +5412,7 @@
         TM.solo = true; TM.active = true; W.group.visible = true;
         enterWorld();
         if (k !== "chtE") KB.whole = k;   // SCAN_501 (3): the demonstration as a whole - the chatat's last part is of "cht"
-        KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = ""; KB.seatDone = false; TM.ram = k === "ash";   // ASHAM_700
+        KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = ""; KB.seatDone = false; TM.ashOn = k === "ash"; TM.ram = k === "ash" && TM.ashKind !== "keves";   // ASHAM_700; ASH_KIND_700: כבש באשם נזיר ובאשם מצורע
         capK().style.display = "";
         try { const v = VIEW[ORD[k][0]](), p = WARP.p(v[0]), t = WARP.p(v[1]); ctx2.camera.position.set(p[0], p[1], p[2]); ctx2.controls.target.set(t[0], t[1], t[2]); } catch (_) {}
         play("korban_" + k, 0, 0);
