@@ -115,13 +115,14 @@
       const cam = ctx.camera; if (!cam) return;
       cam.getWorldPosition(_cp);
       const busy = demoOn();
-      for (const Z of ZONES) {
+      let built1 = false;
+        for (const Z of ZONES) {
         const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;
         const lay = Z.layer ? ctx.layers && ctx.layers[Z.layer] : null, zy = Z.y != null ? Z.y : Z.ylo != null ? Z.ylo : 0;
         const near = !busy && (!Z.layer || (lay && lay.visible && (!Z.ground || typeof ctx.shared.irGroundH === "function"))) && Math.hypot(_cp.x - cx, _cp.z - cz) < (Z.R ? Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + Z.R : R) && _cp.y < zy + 300;
         if (!near) { if (Z.W) for (const W of Z.W) W.K.G.visible = false; continue; }
         if (Z.bi == null) build(Z);
-        if (!Z.ready) { const fl = ctx.shared.isFlying; if (!(fl && fl())) stepBuild(Z); continue; }   // (WALKERS_EAGER_700: לא בזמן תעופה)
+        if (!Z.ready) { const fl = ctx.shared.isFlying; if (!(fl && fl()) && !built1) { stepBuild(Z); built1 = true; } continue; }   // PEOPLE_700: רשת אחת בכל פריים (120 משבצות בסך הכול) - שלא יכבד בטעינה   // (WALKERS_EAGER_700: לא בזמן תעופה)
         // WALKERS_EAGER_700: הפעם הראשונה שהדמויות נראות (העלאת הצורות, והציור הראשון שלהן ושל צלן) - לא באמצע תעופה, אלא כשהיא נגמרת
         if (!Z.shown) { const fl = ctx.shared.isFlying; if (fl && fl()) continue; Z.shown = true; }
         for (const W of Z.W) {
