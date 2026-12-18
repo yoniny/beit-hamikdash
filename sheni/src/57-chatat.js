@@ -250,9 +250,24 @@
         const gBody = new CapsuleGeometry(0.36, 1.9, 4, 10).rotateZ(HPI), gHead = new SphereGeometry(0.2, 12, 10), gHair = new SphereGeometry(0.212, 12, 6, 0, Math.PI * 2, 0, HPI);
         const gFold = W2(new BoxGeometry(0.5, 0.2, 0.58)), gRoll = W2(new CylinderGeometry(0.07, 0.07, 0.42, 10).rotateX(HPI)) /* ROLL_COLOR_603: חומר האבנט צבוע לפי קודקודים. בלי צבע קודקודים הגליל יוצא שחור. */, gCap = W2(new CylinderGeometry(0.12, 0.14, 0.26, 14));
         const put = (par, geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
+        // SLEEPER_700 (יוני, 18.12.2026, ממצא 22 בסריקה: ״כן״ - מראה אמיתי): במקום קפסולה חלקה - כסות פרושה על גוף שוכב: כתפיים, מותניים,
+        // ירכיים, ברכיים וכפות רגליים ניכרים מתחתיה, שוליה נופלים אל הרצפה, וקפלים לרוחבה. צורתה וקפליה - בחירת מודל
+        const blanketGeo = (seed) => {
+          const NU = 40, NV = 18, L = 2.35, pos = [], idx = []; let sd = seed; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+          const ph = [rr() * 6, rr() * 6, rr() * 6];
+          // along the body (u: 0 the shoulders .. 1 the feet): the half width and the height under the cloth
+          const prof = [[0, 0.3, 0.28], [0.08, 0.36, 0.34], [0.3, 0.3, 0.27], [0.45, 0.33, 0.3], [0.62, 0.27, 0.24], [0.72, 0.24, 0.26], [0.86, 0.2, 0.19], [0.95, 0.19, 0.24], [1, 0.17, 0.12]];
+          const at = (u, k) => { for (let i = 1; i < prof.length; i++) if (u <= prof[i][0]) { const a = prof[i - 1], b = prof[i], f = (u - a[0]) / (b[0] - a[0]), e = f * f * (3 - 2 * f); return a[k] + (b[k] - a[k]) * e; } return prof[prof.length - 1][k]; };
+          for (let i = 0; i <= NU; i++) { const u = i / NU, x = -0.95 + u * L, hw = at(u, 1) + 0.16, hh = at(u, 2);
+            for (let j = 0; j <= NV; j++) { const v = j / NV * 2 - 1, w = Math.abs(v), top = Math.max(0, 1 - w * w), y = hh * Math.pow(top, 0.55) + 0.012 * Math.sin(u * 26 + ph[0] + v * 2) * top + 0.008 * Math.sin(v * 9 + ph[1]) * (1 - w);
+              const spread = w > 0.86 ? (w - 0.86) * 0.9 : 0;   // the hem spread out on the floor
+              pos.push(x + 0.02 * Math.sin(v * 7 + ph[2]) * w, Math.max(0.005, y), v * (hw + spread)); } }
+          for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + 1, c = a + NV + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+          const gq = new BufferGeometry(); gq.setAttribute("position", new Float32BufferAttribute(pos, 3)); gq.setIndex(idx); gq.computeVertexNormals(); return gq;
+        };
         [[-82.2, -70.6, 0], [-78.6, -70.6, 1], [-75.0, -70.6, 2]].forEach(([x, z, i]) => {
           const sg = new Group(); sg.position.set(x, FLR, z); NS.add(sg);
-          put(sg, gBody, own[i], 0.15, 0.24, 0).scale.set(1, 0.62, 1);
+          { const bm = new Mesh(blanketGeo(311 + i * 97), own[i]); bm.position.set(0.15 - 0.2, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm); }   // SLEEPER_700
           put(sg, gHead, KKs.mSkin, -1.2, 0.3, 0);
           put(sg, gHair, hairM, -1.25, 0.3, 0).rotation.z = HPI;
           put(sg, gFold, KKs.mRobe, -1.82, 0.13, 0);                                     // "מקפלין אותן ומניחין אותן כנגד ראשיהן"

@@ -2301,8 +2301,10 @@
       // 1.9.1 (the user: "לשכת המלח - תוסיף ערמת מלח"): the heap was white on the white marble floor and hardly showed - now a large heap
       // of coarse, slightly grey salt with a glint, and a smaller one beside it
       const saltMat = new MeshStandardMaterial({ color: 0xe3e7ea, roughness: 0.45, metalness: 0.05, emissive: 0x1a1d20 });
-      const cone = new Mesh(new ConeGeometry(2.1, 2.2, 28, 3), saltMat); cone.position.set(cx0 - 0.45, y + 1.1, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
-      const cone2 = new Mesh(new ConeGeometry(0.95, 0.95, 22, 2), saltMat); cone2.position.set(cx0 + 2.05, y + 0.475, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
+      // SALT_HEAP_700 (יוני, 18.12.2026, ממצא 22 בסריקה: ״כן״ - מראה אמיתי): ערמה של ממש - ראש מעוגל, שיפוע לא שווה ושוליים מפוזרים,
+      // בגובה משתנה מעט בכל זווית (רשת קוטבית, כמו ערמת הקטורת KETORET_REAL_700); לא חרוט חד. צורתה - בחירת מודל
+      const cone = new Mesh(ct_saltHeap(2.2, 2.0, 7031), saltMat); cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
+      const cone2 = new Mesh(ct_saltHeap(1.0, 0.85, 4417), saltMat); cone2.position.set(cx0 + 2.05, y, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
       for (const [dx, dz, r] of [[2.35, -2.9, 0.3], [2.3, -1.4, -0.2], [2.4, 0.2, 0.5]]) { const sk = H2.box(g, 1.3, 1.5, 1, sackMat, cx0 + dx, y, cz + dz); sk.rotation.y = r; }
       H2.box(g, 1.2, 0.5, 1.2, M2.cedar, cx0 - 2.4, y, cz);   // 1.8.0
       lbl("ערמת המלח — ״שם היו נותנים מלח לקרבן״", cx0, y + 5.4, cz, 1.5);
@@ -4621,8 +4623,8 @@
       }
       {
         const saltMat = new MeshStandardMaterial({ color: 0xe3e7ea, roughness: 0.45, metalness: 0.05, emissive: 0x1a1d20 });
-        const cone = new Mesh(new ConeGeometry(2.4, 2.6, 24, 2), saltMat);
-        cone.position.set(74.5, 9.5 + 1.3, 60.5);
+        const cone = new Mesh(ct_saltHeap(2.5, 2.4, 9157), saltMat);   // SALT_HEAP_700
+        cone.position.set(74.5, 9.5, 60.5);
         cone.castShadow = cone.receiveShadow = true;
         tunG.add(cone);
         for (const [x, z, r] of [[77.6, 58, 0.3], [77.8, 63, -0.2]]) { const sk = H2.box(tunG, 1.3, 1.5, 1, sackMat, x, 9.5, z); sk.rotation.y = r; }
@@ -5491,3 +5493,15 @@
     }
   }
 
+
+// SALT_HEAP_700: ערמת מלח של ממש (ראש מעוגל, שיפוע לא שווה) - 30-courts.js, לשכת המלח והמחילה
+  function ct_saltHeap(R, H, seed) {
+    const NR = 14, NA = 36, pos = [], idx = []; let sd = seed; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    const wob = []; for (let k = 0; k < NA; k++) wob.push(0.86 + 0.26 * rr());
+    const sm = (k) => (wob[(k + NA - 1) % NA] + 2 * wob[k] + wob[(k + 1) % NA]) / 4;
+    pos.push(0, H, 0);
+    for (let i = 1; i <= NR; i++) { const u = i / NR; for (let k = 0; k < NA; k++) { const a = k / NA * Math.PI * 2, r = R * u * sm(k), h = H * (1 - Math.pow(u, 1.6)) * (0.92 + 0.1 * rr()) * Math.pow(sm(k), 0.5); pos.push(Math.cos(a) * r, Math.max(0, h) + (i === NR ? 0 : 0.01 * rr()), Math.sin(a) * r); } }
+    for (let k = 0; k < NA; k++) idx.push(0, 1 + (k + 1) % NA, 1 + k);
+    for (let i = 1; i < NR; i++) for (let k = 0; k < NA; k++) { const a = 1 + (i - 1) * NA + k, b = 1 + (i - 1) * NA + (k + 1) % NA, c = 1 + i * NA + k, d = 1 + i * NA + (k + 1) % NA; idx.push(a, b, c, b, d, c); }
+    const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(pos, 3)); gg.setIndex(idx); gg.computeVertexNormals(); return gg;
+  }
