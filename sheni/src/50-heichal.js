@@ -2013,10 +2013,81 @@
     ctx2.shared.height120 = { get: () => h120.visible, set: (on) => { h120.visible = !!on; applyTop(); } };
     applyTop();
     ctx2.labels.push({ text: "תוספת עד 120 אמה — אברבנאל, יוסף בן מתתיהו", x: -32, y: 126, z: 18, size: 1.6, layer: "height120" });
-    const goldCeil = H2.box(g, 61, 0.4, 20, M2.gold, -35, 62, 0);
-    // 1.4.0: the ceiling layers of the house (62..67) = the floor of the upper storey; the storey itself (67..107) is hollow
-    const innerFill = H2.box(g, 61, 4.6, 20, M2.marble, -35, 62.4, 0);
-    cut.push(goldCeil, innerFill);
+    // CEIL_LAYERS_700 (בקשה שהעביר יוני, 18.12.2026 13:03: ״אמה כיור ואמתיים בית דילפה... אם כהרמב״ם שבית דילפה הוא תקרה כפולה או
+    // הפירוש שהם קורות שתומכות את התקרה שמעליו״; יוני 13:09: ״א מתג ג שיטות, ב גם בעלייה, ג... אולי שלט קטן״): שכבות התקרה כלשון המשנה
+    // (מדות ד, ו; 89:33): ״אמה כיור, ואמתים בית דלפה, ואמה תקרה, ואמה מעזיבה״ - בתקרת ההיכל (62..67) ובתקרת העלייה (107..112), בשלוש
+    // שיטות (ctx2.shared.ceilReading): rambam - פיה״מ (573:57): ״וכיור הוא פיתוח וההחפירות שמפתחים הבנאים בסיד ובאבנים״, ״לעשות לבית
+    // שני קרויים קירוי למעלה מחבירו ונותנים בין שניהם מעט הרחקה וקורים אותו החלל בית הדילפה״; bart - הברטנורא (643:194-196): ״הקורה
+    // התחתונה של תקרה היתה עביה אמה... טוחה בזהב ומצירת ציורים נאים נקראת כיור״, ״הקורות העליונות הנשענות על הקורה התחתונה היה עבין
+    // שתי אמות״, ״תקרה. הנסרים שנותנין על הקורות היו עבין אמה״; yachin - היכין (819:584, 586, 588): ״פטורי ציצים של גיפס מוזהבים היו כמו
+    // שפה גבוה אמה ממעל להמ׳ אמה... סביב״, ״קורות רחבות, עבות בגובה ב׳ אמות, שהיה שוכבות על אורך הכותלים סביב״, ״ואמה תקרה הנסרים
+    // המונחים על המויער לאטטען״. כל שכבה בצפון ובדרום לחוד - הדרומית בחתך (״פתח את ההיכל״), ובחתך רואים את השכבות; התוויות בקצה המזרחי
+    // של החתך. עד כאן: לוח זהב ומעליו מילוי שיש אחד. הצבעים, רוחב הקורות והמרווחים, ציורי הכיור ועובי שני הקירויים - בחירת מודל
+    const CEIL_R = ["rambam", "bart", "yachin"], CEIL_G = { rambam: [], bart: [], yachin: [] };
+    {
+      const tex = (draw, rep) => { const cv = document.createElement("canvas"); cv.width = cv.height = 256; draw(cv.getContext("2d")); const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 4; return t; };
+      const carved = tex((c) => { c.fillStyle = "#c9a54a"; c.fillRect(0, 0, 256, 256); c.strokeStyle = "#7a5a1c"; c.lineWidth = 6;   // carving: a rosette in a square, a border of leaves
+        c.strokeRect(14, 14, 228, 228); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.ellipse(128 + Math.cos(a) * 46, 128 + Math.sin(a) * 46, 40, 16, a, 0, Math.PI * 2); c.stroke(); }
+        c.beginPath(); c.arc(128, 128, 22, 0, Math.PI * 2); c.stroke(); for (let x = 30; x < 240; x += 26) { c.beginPath(); c.arc(x, 14, 8, 0, Math.PI); c.stroke(); c.beginPath(); c.arc(x, 242, 8, Math.PI, 0); c.stroke(); } }, [12, 4]);
+      const painted = tex((c) => { c.fillStyle = "#d4af4c"; c.fillRect(0, 0, 256, 256); c.fillStyle = "#8c2a22"; c.fillRect(0, 100, 256, 56);   // gold, a painted band of palms and flowers
+        c.fillStyle = "#2f5a3a"; for (let x = 16; x < 256; x += 48) { c.beginPath(); c.moveTo(x, 150); c.quadraticCurveTo(x + 12, 104, x + 24, 150); c.fill(); }
+        c.fillStyle = "#e9d48a"; for (let x = 40; x < 256; x += 48) { c.beginPath(); c.arc(x, 128, 9, 0, Math.PI * 2); c.fill(); } }, [1, 1]);
+      const plaster = tex((c) => { c.fillStyle = "#cfc6b4"; c.fillRect(0, 0, 256, 256); let q = 5; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+        for (let k = 0; k < 4000; k++) { c.fillStyle = rn() > 0.5 ? "rgba(120,110,95,0.35)" : "rgba(240,232,215,0.35)"; c.fillRect(rn() * 256, rn() * 256, 1 + rn() * 2, 1 + rn() * 2); }
+        for (let k = 0; k < 40; k++) { c.fillStyle = "rgba(150,140,125,0.6)"; c.beginPath(); c.arc(rn() * 256, rn() * 256, 4 + rn() * 9, 0, Math.PI * 2); c.fill(); } }, [8, 3]);
+      const mCarved = new MeshStandardMaterial({ map: carved, bumpMap: carved, bumpScale: 1.2, metalness: 0.75, roughness: 0.35, color: 0xffffff });
+      const mPainted = new MeshStandardMaterial({ map: painted, metalness: 0.4, roughness: 0.45, color: 0xffffff });
+      const mPlaster = new MeshStandardMaterial({ map: plaster, bumpMap: plaster, bumpScale: 0.6, roughness: 1, color: 0xffffff });
+      const mGyps = new MeshStandardMaterial({ color: 0xe8c25a, metalness: 0.6, roughness: 0.4 });
+      const X0 = -65.5, X1 = -4.5, XL = X1 - X0, XC = (X0 + X1) / 2, ZW = 10;
+      const sets = [];
+      const layerBoxes = (G, y0) => {   // returns a function that adds a box per half (north into G.n, south into G.s)
+        return (w, h, xc, y, zc, zh, m) => {   // zc - centre, zh - depth in z (both halves cut at z 0)
+          const z0 = zc - zh / 2, z1 = zc + zh / 2;
+          if (z1 > 0) { const a0 = Math.max(0, z0); H2.box(G.n, w, h, z1 - a0, m, xc, y, (a0 + z1) / 2); }
+          if (z0 < 0) { const a1 = Math.min(0, z1); H2.box(G.s, w, h, a1 - z0, m, xc, y, (z0 + a1) / 2); }
+        };
+      };
+      for (const y0 of [62, 107]) {
+        for (const r of CEIL_R) {
+          const G = { n: new Group(), s: new Group() }; G.n.name = "ceil_" + r + "_" + y0 + "N"; G.s.name = "ceil_" + r + "_" + y0 + "S"; g.add(G.n, G.s); cut.push(G.s);
+          CEIL_G[r].push(G.n, G.s);
+          const B = layerBoxes(G, y0);
+          if (r === "rambam") {
+            B(XL, 1, XC, y0, 0, 2 * ZW, mCarved);                       // כיור - carved work, gilded below (״וכל הבית... מצופה זהב״)
+            B(XL, 0.35, XC, y0 + 1, 0, 2 * ZW, M2.cedar);              // the lower roofing
+            B(XL, 0.12, XC, y0 + 1.35, 0, 2 * ZW, mPlaster);
+            B(XL, 0.35, XC, y0 + 2.65, 0, 2 * ZW, M2.cedar);           // the upper roofing; between them the hollow - בית הדילפה
+            for (let x = X0 + 1; x < X1; x += 4) B(0.5, 1.18, x, y0 + 1.47, 0, 2 * ZW, M2.cedar);   // posts that hold the upper roofing apart (a model choice)
+            B(XL, 1, XC, y0 + 3, 0, 2 * ZW, M2.cedar);                 // תקרה - ״ותקרה קרוי הקורות בלבד״
+            B(XL, 1, XC, y0 + 4, 0, 2 * ZW, mPlaster);                 // מעזיבה - ״הסיד והאבנים שנותנין על הקרוי״
+          } else if (r === "bart") {
+            for (let x = X0; x < X1 - 0.1; x += 3.05) B(Math.min(2.9, X1 - x), 1, x + Math.min(2.9, X1 - x) / 2, y0, 0, 2 * ZW, mPainted);   // the lower beams: wide, gilded and painted - כיור
+            for (let z = -ZW + 0.6; z < ZW; z += 1.6) B(XL, 2, XC, y0 + 1, z, 0.22, M2.cedar);   // the upper beams: two amot high, narrow (״טפח או פחות״) - בית דלפה
+            B(XL, 1, XC, y0 + 3, 0, 2 * ZW, M2.cedar);                 // תקרה - the boards on them
+            B(XL, 1, XC, y0 + 4, 0, 2 * ZW, mPlaster);                 // מעזיבה
+          } else {
+            B(XL, 1, XC, y0, ZW - 0.45, 0.9, mGyps); B(XL, 1, XC, y0, -ZW + 0.45, 0.9, mGyps);   // כיור - a gilded plaster cornice round the walls' top
+            B(0.9, 1, X0 + 0.45, y0, 0, 2 * ZW - 1.8, mGyps); B(0.9, 1, X1 - 0.45, y0, 0, 2 * ZW - 1.8, mGyps);
+            B(XL, 2, XC, y0 + 1, ZW - 1.0, 2.0, M2.cedar); B(XL, 2, XC, y0 + 1, -ZW + 1.0, 2.0, M2.cedar);   // בית דלפה - wide beams lying along the walls round, as a frame
+            B(2.0, 2, X0 + 1.0, y0 + 1, 0, 2 * ZW - 4, M2.cedar); B(2.0, 2, X1 - 1.0, y0 + 1, 0, 2 * ZW - 4, M2.cedar);
+            for (let x = X0; x < X1 - 0.1; x += 1.25) B(Math.min(1.15, X1 - x), 1, x + Math.min(1.15, X1 - x) / 2, y0 + 3, 0, 2 * ZW, M2.cedar);   // תקרה - the boards on the frame
+            B(XL, 0.08, XC, y0 + 2.92, 0, 2 * ZW - 4, M2.gold);        // their gilded undersides (the house plated)
+            B(XL, 1, XC, y0 + 4, 0, 2 * ZW, mPlaster);                 // מעזיבה
+          }
+          sets.push({ r, y0, G });
+        }
+      }
+      const lab = (r, y0, rows) => rows.forEach(([t, dy]) => ctx2.labels.push({ text: t, x: X1 - 1.2, y: y0 + dy, z: 0.2, size: 0.95, layer: "ceil_" + r }));
+      for (const y0 of [62, 107]) {
+        lab("rambam", y0, [["כיור — ״פיתוח וההחפירות שמפתחים הבנאים בסיד ובאבנים״", 0.5], ["בית הדילפה — ״כדי שאם יטיף הקירוי העליון יעמדו מים באותו החלל״", 2.0], ["תקרה — ״קרוי הקורות בלבד״", 3.5], ["מעזיבה — ״הסיד והאבנים שנותנין על הקרוי״", 4.5]]);
+        lab("bart", y0, [["כיור — ״הקורה התחתונה... טוחה בזהב ומצירת ציורים נאים״", 0.5], ["בית דלפה — ״הקורות העליונות הנשענות על הקורה התחתונה״", 2.0], ["תקרה — ״הנסרים שנותנין על הקורות״", 3.5], ["מעזיבה", 4.5]]);
+        lab("yachin", y0, [["כיור — ״פטורי ציצים של גיפס מוזהבים... סביב״", 0.5], ["בית דלפה — ״קורות רחבות... על אורך הכותלים סביב״", 2.0], ["תקרה — ״הנסרים המונחים על המויער לאטטען״", 3.5], ["מעזיבה", 4.5]]);
+      }
+      for (const r of CEIL_R) ctx2.layers["ceil_" + r] = { get visible() { return ctx2.shared.ceilReading.mode === r; } };
+    }
+    ctx2.shared.ceilReading = { mode: "rambam", set(m) { this.mode = CEIL_R.includes(m) ? m : "rambam"; for (const r of CEIL_R) for (const o of CEIL_G[r]) o.visible = r === this.mode; if (ctx2.requestRender) ctx2.requestRender(); } };
+    ctx2.shared.ceilReading.set("rambam");
     {
       const dk = new MeshStandardMaterial({ color: 0x15110b, roughness: 1 });
       // the three lulin over the Holy of Holies (x -65.5..-45.5): 2 x 2 each (model choice), seen from the storey and from the devir
@@ -2171,8 +2242,13 @@
       );
     }
     await tm_yield();   // LOAD_SLICE_R10
-    H2.box(g, HN_L, 3.5, 32, M2.marble, HN_C, 107, 0);   // ceiling layers of the upper storey (107..112; the top 1.5 is the gold band). HOUSE_NARROW_501: over the house only (32 wide; until 5.0.0 68 x 83)
-    H2.box(g, 0.78 - (HN_X0 - 1.5), 1.5, 35, M2.gold, (0.78 + HN_X0 - 1.5) / 2, 110.5, 0);   // (its edge 1.5 out, as before: until 5.0.0 84.78 x 73)
+    // CEIL_LAYERS_700: over the walls only - the house's ceiling layers over the storey's inside (x -65.5..-4.5, z +-10) are the readings' layers above
+    for (const [w, d, xc, zc] of [[HN_L, 6, HN_C, 13], [HN_L, 6, HN_C, -13], [6, 20, HN_X0 + 3, 0], [6, 20, -1.5, 0]]) { const b = H2.box(g, w, 3.5, d, M2.marble, xc, 107, zc); if (zc < 0) cut.push(b); if (xc === -1.5) (ctx2.sectionCut = ctx2.sectionCut || []).push(b); }   // SECTION_E_700: the east piece goes with the section
+    // (until 7.0.0 one block HN_L x 3.5 x 32 over the whole house)
+    { const bx0 = HN_X0 - 1.5, bx1 = 0.78, bl = bx1 - bx0, bc = (bx0 + bx1) / 2;   // the gold band (its edge 1.5 out, as before: until 5.0.0 84.78 x 73)
+      // CEIL_LAYERS_700: the band round the walls only, and over the inside a thin gold top on the readings' layers (in halves - the south in the cutaway)
+      for (const [w, d, xc, zc] of [[bl, 7.5, bc, 13.75], [bl, 7.5, bc, -13.75], [-65.5 - bx0, 20, (bx0 - 65.5) / 2, 0], [bx1 + 4.5, 20, (bx1 - 4.5) / 2, 0]]) { const b = H2.box(g, w, 1.5, d, M2.gold, xc, 110.5, zc); if (zc < 0) cut.push(b); if (xc > -4.5) (ctx2.sectionCut = ctx2.sectionCut || []).push(b); }
+      H2.box(g, 61, 0.06, 10, M2.gold, -35, 112, 5); cut.push(H2.box(g, 61, 0.06, 10, M2.gold, -35, 112, -5)); }
     // 1.4.0 (the user): the parapet in two readings (Middot 4:6) - ctx2.shared.parapet: "tk" - three amot of maakeh and one amah of kalah
     // orev, the spikes (112..116); "yehuda" - "לא היה כלה עורב עולה מן המדה, אלא ארבע אמות היה מעקה": four amot, no spikes (112..116)
     // 1.4.0: the drawn storey lines and cells of 1.0.x are gone - the cells are built above
@@ -3662,7 +3738,15 @@
       const face = H2.wall(g, { axis: "z", length: 17.1, height: 42, thickness: 0.15, mat: M2.gold, occlude: false, cx: 1.6, cz: zc, y: F, openings: hole });
       if (s2 > 0) cut.push(body, face);
       else ctx2.__pishBodyN = body;
+      (ctx2.sectionCut = ctx2.sectionCut || []).push(body, face);   // SECTION_E_700
     }
+    // SECTION_E_700 (יוני, 18.12.2026: ״המבט של העליות הפתוחות שרואים בהם את התקרה והכיור וכו׳ צריך להיות כב1״; ״ביקשתי שב2 יהיה כמו ב1״):
+    // THE SECTION FROM THE EAST, as the First Temple's "בית דילפא" (70-ui.js setSection, ctx.sectionCut): the house's east wall - the gate's
+    // wall (its meshes: the groups' own visibility stays with the otem's reading), the walls beside it with the pishpeshin, the upper
+    // ring's and the gold band's east pieces - go; the ceilings stay, cut at their east end, and the eye stands in the east. The ulam's
+    // front and its ceiling go by their own buttons (the place's feature, 70-ui.slots.js)
+    { const SEC = (ctx2.sectionCut = ctx2.sectionCut || []);
+      for (const G of [gateWall, gateWallS]) G.traverse((o) => { if (o.isMesh) SEC.push(o); }); }
     // 1.9.1 (the user: "אתה לא יכול לעשות הדגמה לפשפשים שממש נכנסת לתוך עובי הכותל?"): R. Yehuda's way - "בתוך עביו של כתל היה מהלך, עד שנמצא
     // עומד בין שני השערים" (Middot 4:2) - drawn as a real passage in the wall's thickness: from the north pishpesh (z -20.5..-17.5) south
     // inside the wall, 2 wide and 6 high on the wall's middle line (x -2.5..-0.5), to the great gate's north reveal (z -5), between the

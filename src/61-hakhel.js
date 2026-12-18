@@ -66,19 +66,37 @@
     const CS = 2.5, demoOn = () => (ctx.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } });
     const fy = (x, z, top) => { const f = ctx.shared.floorY; const v = f ? f(x, top, z) : null; return typeof v === "number" && isFinite(v) ? v : null; };
     const build = (Z) => { Z.nx = Math.max(1, Math.floor((Z.x1 - Z.x0) / CS)); Z.nz = Math.max(1, Math.floor((Z.z1 - Z.z0) / CS)); Z.ok = new Uint8Array(Z.nx * Z.nz); Z.h = new Float32Array(Z.nx * Z.nz); Z.free = []; Z.bi = 0; Z.ready = false; };
-    // (הרשת נמדדת במנות, 120 משבצות בכל פריים - בלי עצירה כשמתקרבים בפעם הראשונה)
-    const stepBuild = (Z) => {
-      const top = Z.top != null ? Z.top : Z.y + 40, N = Z.nx * Z.nz, end = Math.min(N, Z.bi + 120), tol = Z.tol || 0.25;
-      for (; Z.bi < end; Z.bi++) { const i = Math.floor(Z.bi / Z.nz), j = Z.bi % Z.nz;
-        const x = Z.x0 + (i + 0.5) * CS, z = Z.z0 + (j + 0.5) * CS, y0 = fy(x, z, top);
-        if (y0 == null || (Z.y != null && Math.abs(y0 - Z.y) > 0.2) || (Z.ylo != null && (y0 < Z.ylo || y0 > Z.yhi))) continue;
-        if (Z.ground) { const gh = Z.ground(x, z); if (gh == null || Math.abs(y0 - gh) > 0.4) continue; }   // (בעיר: על הקרקע, לא על גג)
-        let flat = true;
-        for (const [dx, dz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const y1 = fy(x + dx, z + dz, top); if (y1 == null || Math.abs(y1 - y0) > tol) { flat = false; break; } }
-        if (!flat) continue;
-        Z.ok[i * Z.nz + j] = 1; Z.h[i * Z.nz + j] = y0; Z.free.push(i * Z.nz + j);
-      }
-      if (Z.bi < N) return;
+    // WALK_IDLE_700 (יוני, 18.12.2026, על בית שני: ״תנועה קופצנית״ - אותו מנגנון כאן): הרשת נמדדת מחוץ לפריים, בזמן הפנוי של הדפדפן
+    // (requestIdleCallback; ובלעדיו setTimeout), במנות קטנות, ולא בשעת תעופה או הדגמה; רשת שנגמרה נשמרת במכשיר (localStorage), ובטעינה
+    // הבאה נלקחת משם - אחרי בדיקה של עשר משבצות באקראי מול הרצפה של עכשיו (57-chatat.js בבית שני, כמוה)
+    const zTop = (Z) => (Z.top != null ? Z.top : Z.y + 40);
+    const cellMeasure = (Z, top, b) => {
+      const i = Math.floor(b / Z.nz), j = b % Z.nz, x = Z.x0 + (i + 0.5) * CS, z = Z.z0 + (j + 0.5) * CS, y0 = fy(x, z, top), tol = Z.tol || 0.25;
+      if (y0 == null || (Z.y != null && Math.abs(y0 - Z.y) > 0.2) || (Z.ylo != null && (y0 < Z.ylo || y0 > Z.yhi))) return null;
+      if (Z.ground) { const gh = Z.ground(x, z); if (gh == null || Math.abs(y0 - gh) > 0.4) return null; }   // (בעיר: על הקרקע, לא על גג)
+      for (const [dx, dz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const y1 = fy(x + dx, z + dz, top); if (y1 == null || Math.abs(y1 - y0) > tol) return null; }
+      return y0;
+    };
+    const cacheKey = (Z) => "tm1.walkgrid." + [Z.k, Z.x0, Z.x1, Z.z0, Z.z1, Z.y, Z.ylo, Z.yhi, Z.top, Z.tol, CS].join("_");
+    const cacheLoad = (Z) => {
+      try {
+        const raw = localStorage.getItem(cacheKey(Z)); if (!raw) return false;
+        const bin = atob(raw), N = Z.nx * Z.nz; if (bin.length !== N * 2) return false;
+        const h = new Float32Array(N), ok = new Uint8Array(N);
+        for (let c = 0; c < N; c++) { const v = (bin.charCodeAt(2 * c) << 8) | bin.charCodeAt(2 * c + 1); if (v !== 0xffff) { ok[c] = 1; h[c] = v / 100 - 50; } }
+        const top = zTop(Z); let sd = 7 + N;
+        for (let t = 0; t < 10; t++) { sd = (sd * 1664525 + 1013904223) >>> 0; const c = sd % N, y = cellMeasure(Z, top, c); if ((y == null) !== !ok[c] || (y != null && Math.abs(y - h[c]) > 0.05)) return false; }
+        Z.ok = ok; Z.h = h; Z.free = []; for (let c = 0; c < N; c++) if (ok[c]) Z.free.push(c);
+        Z.bi = N; return true;
+      } catch (_) { return false; }
+    };
+    const cacheSave = (Z) => {
+      try { const N = Z.nx * Z.nz; let s = ""; const ch = [];
+        for (let c = 0; c < N; c++) { const v = Z.ok[c] ? Math.max(0, Math.min(65534, Math.round((Z.h[c] + 50) * 100))) : 0xffff; ch.push(String.fromCharCode(v >> 8, v & 255)); if (ch.length > 4096) { s += ch.join(""); ch.length = 0; } }
+        s += ch.join(""); localStorage.setItem(cacheKey(Z), btoa(s));
+      } catch (_) {}
+    };
+    const finish = (Z) => {
       Z.ready = true; Z.W = [];
       if (Z.free.length < 6) return;
       let sd = 700 + Z.k.length * 17; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -88,6 +106,31 @@
         const W = { K, c, x: Z.x0 + (Math.floor(c / Z.nz) + 0.5) * CS, z: Z.z0 + (c % Z.nz + 0.5) * CS, yaw: rnd() * 6.283, tx: null, tz: null, wait: rnd() * 4, ph: rnd() * 6 };
         W.y = Z.h[c]; FKW.stand(K, W.x, W.y, W.z, W.yaw, 0); K.G.visible = false; Z.W.push(W);   // (WALKERS_EAGER_700: נראה רק בלולאה, אחרי Z.shown)
       }
+    };
+    const stepBuild = (Z, maxCells) => {
+      if (Z.bi === 0 && !Z.triedCache) { Z.triedCache = true; if (cacheLoad(Z)) { finish(Z); return true; } }
+      const top = zTop(Z), N = Z.nx * Z.nz, end = Math.min(N, Z.bi + maxCells);
+      for (; Z.bi < end; Z.bi++) { const y0 = cellMeasure(Z, top, Z.bi); if (y0 == null) continue; Z.ok[Z.bi] = 1; Z.h[Z.bi] = y0; Z.free.push(Z.bi); }
+      if (Z.bi < N) return false;
+      cacheSave(Z); finish(Z); return true;
+    };
+    let idleOn = false;
+    const idleWork = (dl) => {
+      idleOn = false;
+      const fl = ctx.shared.isFlying, busyNow = (fl && fl()) || demoOn();
+      let Zw = null, best = Infinity;
+      for (const Z of ZONES) if (Z.want && !Z.ready) { const d = Math.hypot(_cp.x - (Z.x0 + Z.x1) / 2, _cp.z - (Z.z0 + Z.z1) / 2); if (d < best) { best = d; Zw = Z; } }
+      if (!Zw) return;
+      if (!busyNow) {
+        const left = () => (dl && typeof dl.timeRemaining === "function" ? dl.timeRemaining() : 0);
+        let n = 0;
+        do { if (Zw.bi == null) build(Zw); if (stepBuild(Zw, 8)) { Zw.want = false; break; } n += 8; } while (left() > 3 && n < 400);
+      }
+      idleAsk();
+    };
+    const idleAsk = () => {
+      if (idleOn) return; idleOn = true;
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(idleWork, { timeout: 500 }); else setTimeout(() => idleWork(null), 40);
     };
     const cellAt = (Z, x, z) => { const i = Math.floor((x - Z.x0) / CS), j = Math.floor((z - Z.z0) / CS); return i < 0 || j < 0 || i >= Z.nx || j >= Z.nz ? -1 : i * Z.nz + j; };
     const lineFree = (Z, x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 0.8); for (let s = 0; s <= n; s++) { const c = cellAt(Z, x0 + (x1 - x0) * s / n, z0 + (z1 - z0) * s / n); if (c < 0 || !Z.ok[c]) return false; } return true; };
@@ -116,14 +159,13 @@
       const cam = ctx.camera; if (!cam) return;
       cam.getWorldPosition(_cp);
       const busy = demoOn();
-      let built1 = false;
         for (const Z of ZONES) {
         const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;
         const lay = Z.layer ? ctx.layers && ctx.layers[Z.layer] : null, zy = Z.y != null ? Z.y : Z.ylo != null ? Z.ylo : 0;
         const near = !busy && (!Z.layer || (lay && lay.visible && (!Z.ground || typeof ctx.shared.irGroundH === "function"))) && Math.hypot(_cp.x - cx, _cp.z - cz) < (Z.R ? Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + Z.R : R) && _cp.y < zy + 300;
         if (!near) { if (Z.W) for (const W of Z.W) W.K.G.visible = false; continue; }
         if (Z.bi == null) build(Z);
-        if (!Z.ready) { const fl = ctx.shared.isFlying; if (!(fl && fl()) && !built1) { stepBuild(Z); built1 = true; } continue; }   // PEOPLE_700: רשת אחת בכל פריים (120 משבצות בסך הכול) - שלא יכבד בטעינה   // (WALKERS_EAGER_700: לא בזמן תעופה)
+        if (!Z.ready) { Z.want = true; idleAsk(); continue; }   // WALK_IDLE_700: נמדדת בזמן הפנוי (idleWork), לא בפריים
         // WALKERS_EAGER_700: הפעם הראשונה שהדמויות נראות (העלאת הצורות, והציור הראשון שלהן ושל צלן) - לא באמצע תעופה, אלא כשהיא נגמרת
         if (!Z.shown) { const fl = ctx.shared.isFlying; if (fl && fl()) continue; Z.shown = true; }
         for (const W of Z.W) {
