@@ -199,6 +199,25 @@
     DONE.add(root);
     for (const c of root.children.slice()) classify(c);
     root.updateMatrixWorld(true);
+    // PAVE_ALIGN_700 (דיווח משתמש באוצריא שהעביר יוני, 19.12.2026: ״בריצפה ליד המזבח הריבועים לא מסודרים טוב״ - ״בדוק את זה״): ריצוף
+    // העזרה בנוי מחתיכות רבות (boxHoles: הרצפה חתוכה סביב הטבעות, הלשכות, הבורות והשערים), ולכל חתיכה המרקם התחיל מפינתה שלה - ולכן
+    // קווי המרצפות לא המשיכו מחתיכה לחתיכה, וליד המזבח ובית המטבחים נראו ריבועים בגדלים ובמקומות שונים. עכשיו פני כל חתיכת ריצוף
+    // (החומרים pave ו־paveFine) ממופים לפי מקומם בעולם, אחרי ההזזה של המידות - רשת מרצפות אחת רצופה בכל העזרה. רק הפנים העליונים; חתיכה
+    // מסובבת נשארת כמו שהיא
+    const PV = (ctx2.M || M), isPave = (x) => !!x && (x === PV.pave || x === PV.paveFine);
+    const paveUV = (o) => {
+      if (!o || !o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes) return;
+      if (!(isPave(o.material) || (o.userData && isPave(o.userData.herodBase)))) return;
+      let g = o.geometry; if (g.__paveUV) return;
+      if (!g.attributes.uv || !g.attributes.normal || !g.attributes.position) return;
+      o.updateWorldMatrix(true, false);
+      const e = o.matrixWorld.elements; if (!ident3(e)) return;
+      if ((USE.get(g) || 0) > 1 || o.__wShared) { g = g.clone(); o.geometry = g; if (o.__wGeo) { o.__wGeo = g; BAKEDG.add(g); } }
+      const uv = g.attributes.uv, ps = g.attributes.position, nr = g.attributes.normal;
+      for (let i = 0; i < uv.count; i++) if (nr.getY(i) > 0.5) uv.setXY(i, ps.getX(i) + e[12], ps.getZ(i) + e[14]);
+      uv.needsUpdate = true; g.__paveUV = true;
+    };
+    try { root.traverse(paveUV); } catch (e) { console.warn("[warp] pave: " + (e && e.message)); }
     // ---- what comes later: sorted before the frame that would draw it
     const Q = new Set();
     const inScope = (p) => { for (let q = p; q; q = q.parent) { if (UNITS.has(q) || (q.userData && q.userData.noWarp)) return false; if (q === root) return true; } return false; };   // SHUK_WARP_503: noWarp על קבוצה חל גם על מה שנוסף אליה אחר כך (שווקי ירושלים, מחוץ להר הבית: הזזת העזרות אינה שלהם)
@@ -220,6 +239,7 @@
           o.traverse((q) => { if (!q.geometry) return; if (USE.has(q.geometry)) q.__wShared = true; else USE.set(q.geometry, 1); });
           classify(o);
           o.updateMatrixWorld(true);
+          o.traverse(paveUV);   // PAVE_ALIGN_700: גם ריצוף שנוסף אחר כך
         } catch (e) { console.warn("[warp] " + (o.name || o.type) + ": " + (e && e.message)); }
       }
     };
