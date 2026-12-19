@@ -4703,7 +4703,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // אפשר להפוך בדיוק את הצבעים״; 19:36: ״תוסיף לערכת נושא גם צבע כחול, ואולי עוד צבעים״): כפתור ״נראות״ בסרגל, ובו רשימת ערכות.
       // כל ערכה היא מסנן אחד על כל הממשק (לא על הקנבס - המודל אינו משתנה): ״חום בהיר״ - הפיכה וחצי סיבוב גוון (הפיכה מדויקת, החום
       // נשאר חום); ״כחול כהה״ - חצי סיבוב גוון; ״כחול בהיר״ - הפיכה בלבד; ״אפור״ - בלי צבע. התמונות שבתוך הממשק מקבלות את המסנן ההפוך,
-      // ונשארות כמות שהן. ברירת המחדל - כמו עד היום. ההגדרה נשמרת (localStorage ובאוצריא storage), ובמעטפת עוברת גם למסך הבחירה
+      // ונשארות כמות שהן. רשימת הערכות עצמה אינה מסוננת - ריבועי הצבע שבה מראים את הצבעים האמיתיים. ברירת המחדל - כמו עד היום. ההגדרה נשמרת (localStorage ובאוצריא storage), ובמעטפת עוברת גם למסך הבחירה
       {
         const TH_KEY = "tm.ui.theme";
         const THEMES = [
@@ -4720,7 +4720,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           st.id = "tm-theme-css";
           st.textContent = THEMES.filter((t) => t.k).map((t) => {
             const sel = 'html[data-tm-theme="' + t.k + '"]';
-            return sel + " body>:not(#main):not(script):not(style)," + sel + " #main>:not(canvas){filter:" + t.f + "}" +
+            return sel + " body>:not(#main):not(script):not(style):not(#tm-theme-menu)," + sel + " #main>:not(canvas){filter:" + t.f + "}" +
               (t.r ? sel + " body>:not(#main) img," + sel + " #main>:not(canvas) img{filter:" + t.r + "}" : "");
           }).join("") +
             "#tm-theme-menu{position:fixed;z-index:60;min-width:176px;padding:6px;border-radius:12px;background:var(--tm-ui-box,#30251b);border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));box-shadow:var(--tm-ui-shadow,0 8px 26px rgba(10,6,2,.55));direction:rtl}" +
