@@ -166,9 +166,9 @@
       };
       // WALK_AHEAD_700 (סריקת השינויים, 19.12.2026): הרשת נמדדת פעם אחת (ונשמרת במכשיר), אבל שיטה שנבחרת אחר כך מעמידה דברים בדרך -
       // לשכה, שולחנות, מזבח במקום אחר - וההולכים עברו בתוכם. עכשיו הולך שבחר דרך אינו יוצא אליה עד שנבדקה: הרצפה שלאורך הדרך, נקודה
-      // בכל שתי אמות וחצי (משבצת), מול הגובה שנמדד ברשת - עד אלפית וחצי שנייה בפריים לכל ההולכים יחד, ולפחות קרן אחת (בינתיים הוא עומד). משבצת
+      // בכל שתי אמות וחצי (משבצת), מול הגובה שנמדד ברשת - שתי קרניים בפריים לכל ההולכים יחד (בינתיים הוא עומד, לכל היותר שנייה וחומש). משבצת
       // שהשתנתה נסגרת והוא בוחר דרך אחרת; ומי שעומד בעצמו בתוך דבר שנוסף עובר למשבצת פנויה
-      let ahBudget = 0, ahT0 = 0;
+      let ahBudget = 0, ahFly = false;
       const pathCheck = (Z, W) => {   // true - הדרך נבדקה עד סופה
         const P = W.pv, top = zTop(Z), thr = 0.3 + 2.2 * (Z.tol || 0.25), f = P.n ? P.i / P.n : 0;
         const x = P.x0 + (W.tx - P.x0) * f, z = P.z0 + (W.tz - P.z0) * f, c = cellAt(Z, x, z), y = c < 0 ? null : fy(x, z, top);
@@ -187,7 +187,7 @@
         const cam = ctx2.camera; if (!cam) return;
         cam.getWorldPosition(_cp);
         const busy = demoOn();
-        ahBudget = 0;   // WALK_AHEAD_700: הקרניים שנורו בפריים הזה
+        ahBudget = 0; ahFly = !!(ctx2.shared.isFlying && ctx2.shared.isFlying());   // WALK_AHEAD_700: הקרניים שנורו בפריים הזה; בזמן תעופה - בלי בדיקה
           for (const Z of ZONES) {
           const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;   // WALKERS_FAR_603 (יוני, 14.12.2026: ״למה א״א לעשות אנשים הולכים גם במבט מרוחק״): נראים עד 260 אמות מתחומם (עד 6.0.2 - 90)
           const lay = Z.layer ? ctx2.layers && ctx2.layers[Z.layer] : null;
@@ -201,7 +201,10 @@
             W.K.G.visible = walkerShown(W);
             if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
             if (W.tx == null) { pick(Z, W); continue; }
-            if (W.pv) { while (W.pv && ahBudget < 8 && (ahBudget === 0 || performance.now() - ahT0 < 1.5)) { if (!ahBudget++) ahT0 = performance.now(); if (pathCheck(Z, W)) break; } continue; }   // WALK_AHEAD_700: עומד עד שדרכו נבדקה
+            if (W.pv) {   // WALK_AHEAD_700: עומד עד שדרכו נבדקה - שתי קרניים בפריים לכל ההולכים יחד (מספר קבוע, לא תקציב זמן: הלקח של WALKERS_LAZY_700); לא בזמן תעופה; ומי שלא נבדק בתוך שנייה וחומש יוצא לדרכו כמו עד כאן
+              if (ahFly || (W.pv.w = (W.pv.w || 0) + dt) > 1.2) W.pv = null;
+              else { while (W.pv && ahBudget < 2) { ahBudget++; if (pathCheck(Z, W)) break; } if (W.pv || W.tx == null) continue; }
+            }
             const dx = W.tx - W.x, dz = W.tz - W.z, d = Math.hypot(dx, dz), v = 2.8 * dt   /* (יוני, 06:37: ״ההולכים הולכים לאט״ - 2.8 אמות בשנייה, קצב הליכה של אדם; עד כאן 2.1) */;   // WALKERS_FAST_603 (יוני: ״כדאי שילכו קצת יותר מהר״): 2.1 אמות בשנייה (עד 6.0.2 - 1.15)
             if (d < 0.2) { W.tx = null; W.wait = 1.5 + Z.rnd() * 5; FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); continue; }
             const goal = Math.atan2(dx, dz); let dy = goal - W.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
