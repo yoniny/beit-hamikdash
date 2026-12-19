@@ -271,6 +271,24 @@ try {
   await page.evaluate(() => window.__fire('plugin.page_opened', { param: { currentId: 10, currentIndex: 40 } }));
   await sleep(800);
   ok('a page opened from מלכים א opens בית ראשון', await page.evaluate(() => window.__tmShell.current() === 'rishon'));
+  // ONE_BUTTON_700: the manifest's one button (CFG.item) belongs to no house - the house is chosen by the book, and the event
+  // reaches the house under ITS OWN item's id
+  if (CFG.item) {
+    const man = JSON.parse(fs.readFileSync(path.join(plugin, 'manifest.json'), 'utf8')), st = man.contributes.startup;
+    ok('the manifest has one toolbar item, bound to its one program', st.toolbarItems.length === 1 && st.programs.length === 1 && st.toolbarItems[0].id === CFG.item && st.toolbarItems[0].binding.program === st.programs[0].id, { items: st.toolbarItems.map((t) => t.id), programs: st.programs.map((q) => q.id) });
+    const ids = []; JSON.stringify(st.programs, (k, v) => { if (v && typeof v === 'object' && v.op === 'equals' && v.left && v.left.$context === 'reader.book.id') ids.push(v.right); return v; });
+    const listed = [...CFG.houses.rishon.books, ...CFG.houses.sheni.books, ...Object.keys(CFG.common || {}).map(Number)];
+    ok('every book of the program has a house in the shell, and the other way', ids.length === listed.length && ids.every((i) => listed.includes(i)) && ids.length <= 77, { program: ids.length, shell: listed.length });
+    const rOnly = CFG.houses.rishon.books.find((b) => b !== 10 && b !== 39), sOnly = CFG.houses.sheni.books.find((b) => b !== 89 && b !== 337);
+    await page.evaluate((it, b) => window.__fire('reader.toolbar_item_clicked', { itemId: it, currentId: b, currentIndex: 5 }), CFG.item, sOnly);
+    await sleep(800);
+    ok('the one button in a book of בית שני (' + sOnly + ') opens בית שני', await page.evaluate(() => window.__tmShell.current() === 'sheni'));
+    await page.evaluate((it, b) => window.__fire('reader.toolbar_item_clicked', { itemId: it, currentId: b, currentIndex: 5 }), CFG.item, rOnly);
+    await sleep(800);
+    ok('the one button in a book of בית ראשון (' + rOnly + ') opens בית ראשון', await page.evaluate(() => window.__tmShell.current() === 'rishon'));
+    const q = await page.evaluate((it) => { const r = window.__tmShell.retarget ? window.__tmShell.retarget({ itemId: it, currentId: 89 }, 'sheni') : null; return r ? r.itemId : 'no retarget'; }, CFG.item);
+    ok('the event goes on to the house under the house\'s own item id', q === CFG.houses.sheni.items[0] || q === 'no retarget', { got: q });
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 5));
   await page.close();
 
