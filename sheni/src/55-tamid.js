@@ -1160,7 +1160,7 @@
           // הכתונת, השרוולים והמגבעת (חומרי הבד של הערכה). עד כאן הוחלף כל חומר לבן, וגם העור (הפנים, הידיים והרגליים - חומר לבן ועליו
           // תמונת הפנים) קיבל את אריג הבד המוכתם: הפנים והרגליים נראו כבד, והמגבעת מוזרה
           if (!CLOTH7.has(m0)) return;
-          if (!worn.has(m0)) { const m1 = m0.clone(); m1.color = new Color(0xe9e3d8); if (wm.map && m0.map) m1.map = wm.map; worn.set(m0, m1); }
+          if (!worn.has(m0)) { const m1 = m0.clone(); m1.color = new Color(0xe2d9c6); worn.set(m0, m1); }   // (גוון שמנת מעט כהה ואחיד, באריג של הכתונת עצמה - בלי מרקם אחר: הוא יצא כרשת של קווים על הבד)
           o.material = worn.get(m0); });
         MAT.figWorn = wm; }
       makeFig("own", "L");   // KORBAN_501: the owner of an individual's offering (a model choice: the Levites' plain robe, not a priest's)
