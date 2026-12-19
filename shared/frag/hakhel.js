@@ -405,9 +405,12 @@
       const take = [[CX - 4.5, y + 4.0, CZ - 8.0], [CX + 0.2, y + 1.6, CZ - 0.5]];   // the chazan takes the scroll from the table (HAKHEL_TAKE_488)
       const pass = [[CX - 1, y + 3.4, -10.5], [CX - 1, y + 1.9, -2.9]], recv = [[CX - 2.0, y + 3.2, -9.5], [CX - 2.6, y + 2.0, -2.4]];
       const read = [[CX + 9.5, y + 4.0, 3.5], [CX - 0.6, y + 1.9, 0]], read2 = [[CX + 8, y + 5.5, -7], [CX - 0.4, y + 1.8, 0]], end = [[CX - 51, Y0 + 36, CZ + 24], [CX + 7, Y0, CZ]];
+      // HAKHEL_READ_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 4: בזמן קריאת המלך המבט עמד פעמיים - כ־17 וכ־13 שניות כתובות - והדמויות עומדות,
+      // כך שרק הכתובית התחלפה): בכל אחד משני המבטים של הקריאה העין נעה לאט, בקשת קצרה סביב השולחן. הזמנים והכתוביות לא שונו, ואין פעולה חדשה של הדמויות
+      const readB = [[CX + 8.0, y + 3.6, 5.6], [CX - 0.6, y + 1.9, 0]], read2B = [[CX + 6.2, y + 5.0, -8.4], [CX - 0.4, y + 1.8, 0]];
       return [
         [0, ...wide], [T.bim - 1, ...wide2], [T.bim + 3, ...bim], [T.bim + 4.6, ...take], [T.pass0 - 0.4, ...take], [T.pass0 + 1.5, ...pass], [T.pass0 + 3 * T.pD, ...pass], [T.recv, ...recv], [T.sit + 1, ...recv],
-        [T.bless0 + 2, ...read], [T.read0 + 3 * T.rD, ...read], [T.read0 + 4.5 * T.rD, ...read2], [T.close + 1, ...read2], [T.bless1 + 9, ...read], [T.end - 6, ...wide2], [T.end, ...end]
+        [T.bless0 + 2, ...read], [T.read0 + 3 * T.rD, ...readB], [T.read0 + 4.5 * T.rD, ...read2], [T.close + 1, ...read2B], [T.bless1 + 9, ...read], [T.end - 6, ...wide2], [T.end, ...end]
       ];
     };
     // ===== START, STOP
