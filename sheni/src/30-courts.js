@@ -225,7 +225,10 @@
     // and the priests' court's slab - are kept in ctx2.herodFloor: the reading "שיש בשלושה גוונים ברצפת העזרה" of the row "בניין הורדוס"
     // gives them its marble (50-heichal.js, ctx2.shared.herod). Their top faces are mapped by their place in the court (u = x, v = z),
     // so that the marble's bands run on from piece to piece.
-    const herodFloor = boxHoles(g, 11, 0.15, 135, M2.paveFine, 88, 13.35, 0, []);
+    // GATE_FLICKER_700 (יוני, 19.12.2026: ״יש הבהובים איפה שהכהן עומד בטהרת המצורע״): הרצועה הזו ומסד הכותל המזרחי (למטה, boxHoles ... 93.5, 6)
+    // חופפים בעובי הכותל, ושניהם נגמרו באותו גובה (13.5) - בפתח שער ניקנור, שבו המסד גלוי, שני המשטחים הבהבו זה בזה (נמדד: 97.5 אמות
+    // מרובעות של פאות חופפות). הרצועה גבוהה עכשיו בארבע אלפיות אמה - היא שנראית, והמפתן אינו מהבהב
+    const herodFloor = boxHoles(g, 11, 0.15, 135, M2.paveFine, 88, 13.354, 0, []);
     // 1.9.1 (the user: "לשכת המדיחין — בור מים להדחה"): the pave has a hole for the rinsing pit in the Madichin (MPIT; the room's floor too)
     // 1.9.3 (the user, of the kuntres, point 18: "לשכת הדוכן (חזו״א) כשיטה"): the priests' court's podium has a recess opposite the altar
     // (CIH: x 76.5..82.5, z -7..25 - the altar's 32 in its default place), closed by a plug in the default reading - see THE DUCHAN'S

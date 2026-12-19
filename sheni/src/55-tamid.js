@@ -312,7 +312,11 @@
     const camKey = (K, sec) => {
       let j = 0;
       while (j < K.length - 1 && K[j + 1][0] <= sec) j++;
-      if (j >= K.length - 1) return [K[K.length - 1][1], K[K.length - 1][2]];
+      if (j >= K.length - 1) {   // HOLD_DRIFT_700: אחרי המפתח האחרון (או כשיש מפתח אחד) המבט עומד - אותה תנועה עדינה, במחזור של שמונה שניות
+        const e = K[K.length - 1][1], l = K[K.length - 1][2], s7 = Math.sin(Math.PI * Math.max(0, sec - K[K.length - 1][0]) / 8), w7 = s7 * s7, dx = e[0] - l[0], dy = e[1] - l[1], dz = e[2] - l[2], d = Math.hypot(dx, dy, dz);
+        const th = Math.min(0.07, 0.5 / Math.max(1, d)) * w7, c7 = Math.cos(th), n7 = Math.sin(th), k7 = 1 - 0.035 * w7;
+        return [[l[0] + (dx * c7 - dz * n7) * k7, l[1] + dy * k7, l[2] + (dx * n7 + dz * c7) * k7], [l[0], l[1], l[2]]];
+      }
       const a = K[j], b = K[j + 1], u = smooth(clamp((sec - a[0]) / Math.max(0.01, b[0] - a[0]), 0, 1));
       // HOLD_DRIFT_700 (יוני, 19.12.2026: ״שאין שניות פנויות שלא משתנה כלום״): מבט שעומד במקומו בין שני מפתחות זהים (2.5 שניות ויותר) אינו
       // קופא - העין מתקרבת מעט וסובבת מעט סביב מה שהיא מביטה בו, וחוזרת, ברכות (עד חצי אמה הצידה ו־3.5% קרוב יותר). בחירת מודל

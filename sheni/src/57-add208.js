@@ -3837,7 +3837,8 @@
       // (הכול במסגרת של קבוצת ההדגמה G - היא עצמה מוזזת עם המקום המוצג, ולכן אין מערבבים כאן מקומות ״בעולם״)
       // נקודה של היד (במסגרת של היד) במספרי ההדגמה: דרך מקום היד וסיבובה במסגרת הדמות - בלי matrixWorld (המקום המוצג מוזז, 58-warp)
       const handPt = (K, sd, v) => { const hd = K.arms[sd].hd; return FKm.toW(K, v.applyQuaternion(hd.quaternion).add(hd.position)); };
-      const spotW = (k, t, yeh) => { mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2; mzB.rotation.x = leanAt(t, yeh); mzB.updateMatrix(); const sp = SPOTS[k]; return new Vector3(sp.p[0] + sp.n[0] * 0.012, sp.p[1] + sp.n[1] * 0.012, sp.p[2] + sp.n[2] * 0.012).applyMatrix4(mzB.matrix); };
+      // (המקום מחושב ממספרי ההדגמה בלבד, בלי המטריצה של הדמות: 58-warp מזיז את המטריצות של הדמויות המוצגות, ומן ההרצה השנייה המקום יצא שתי אמות וחצי מזרחה)
+      const spotW = (k, t, yeh) => { const q = SPH(k, leanAt(t, yeh)), n = SPOTS[k].n; return new Vector3(q[0] - n[2] * 0.012, q[1] + n[1] * 0.012, q[2] + n[0] * 0.012); };
       // כמה הכהן כורע ונוטה כדי שכתפו תגיע אל המקום (הזרוע והאצבע - כאמה ורבע)
       const poseFor = (P) => { const S0 = k1.arms[-1].S0, R = 1.16; let best = [1.3, 0.7];
         search: for (const drop of [0, 0.35, 0.7, 1.0, 1.25]) for (let ln = 0; ln <= 0.61; ln += 0.06) { FKm.stand(k1, KX, FY - drop, KZ, Math.PI / 2, ln); if (FKm.toW(k1, S0, _p1).distanceTo(P) <= R) { best = [drop, ln]; break search; } }
