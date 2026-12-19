@@ -2693,9 +2693,23 @@
             for (let q = 0; q < 3; q++) { e[q] = S.cfP[q]; l[q] = S.cfL[q]; }
           } else { S.cfP = S.cfL = null; }
         }
+        // HOLD_DRIFT_700 (יוני, 19.12.2026: ״שאין שניות פנויות שלא משתנה כלום״): מבט שעומד במקומו בין שני מפתחות זהים (2.5 שניות ויותר) אינו
+        // קופא - העין מתקרבת מעט וסובבת מעט סביב מה שהיא מביטה בו, וחוזרת, ברכות (עד חצי אמה הצידה ו־3.5% קרוב יותר). בחירת מודל
+        if (!S.camFn && !S.blend) {
+          const K7 = S.keys; let i7 = 0; while (i7 < K7.length - 2 && t > K7[i7 + 1][0]) i7++;
+          const a7 = K7[i7], b7 = K7[i7 + 1], dt7 = b7 ? b7[0] - a7[0] : 0;
+          if (b7 && i7 > 0 && dt7 >= 2.5 && t >= a7[0] && t <= b7[0] && Math.abs(a7[1][0] - b7[1][0]) + Math.abs(a7[1][1] - b7[1][1]) + Math.abs(a7[1][2] - b7[1][2]) + Math.abs(a7[2][0] - b7[2][0]) + Math.abs(a7[2][1] - b7[2][1]) + Math.abs(a7[2][2] - b7[2][2]) < 0.05) {
+            const s7 = Math.sin(Math.PI * (t - a7[0]) / dt7), w7 = s7 * s7, dx = e[0] - l[0], dy = e[1] - l[1], dz = e[2] - l[2], d = Math.hypot(dx, dy, dz);
+            const th = Math.min(0.07, 0.5 / Math.max(1, d)) * w7, c7 = Math.cos(th), n7 = Math.sin(th), k7 = 1 - 0.035 * w7;
+            cam.position.set(l[0] + (dx * c7 - dz * n7) * k7, l[1] + dy * k7, l[2] + (dx * n7 + dz * c7) * k7);
+            if (c && c.target) c.target.set(l[0], l[1], l[2]);
+            cam.lookAt(l[0], l[1], l[2]);
+          } else { cam.position.set(e[0], e[1], e[2]); if (c && c.target) c.target.set(l[0], l[1], l[2]); cam.lookAt(l[0], l[1], l[2]); }
+        } else {
         cam.position.set(e[0], e[1], e[2]);
         if (c && c.target) c.target.set(l[0], l[1], l[2]);
         cam.lookAt(l[0], l[1], l[2]);
+        }
         let cap = "";
         for (const [ct, txt] of S.caps) if (t >= ct) cap = txt;
         caption(cap);

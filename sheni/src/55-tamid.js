@@ -314,6 +314,14 @@
       while (j < K.length - 1 && K[j + 1][0] <= sec) j++;
       if (j >= K.length - 1) return [K[K.length - 1][1], K[K.length - 1][2]];
       const a = K[j], b = K[j + 1], u = smooth(clamp((sec - a[0]) / Math.max(0.01, b[0] - a[0]), 0, 1));
+      // HOLD_DRIFT_700 (יוני, 19.12.2026: ״שאין שניות פנויות שלא משתנה כלום״): מבט שעומד במקומו בין שני מפתחות זהים (2.5 שניות ויותר) אינו
+      // קופא - העין מתקרבת מעט וסובבת מעט סביב מה שהיא מביטה בו, וחוזרת, ברכות (עד חצי אמה הצידה ו־3.5% קרוב יותר). בחירת מודל
+      const dt7 = b[0] - a[0];
+      if (dt7 >= 2.5 && Math.abs(a[1][0] - b[1][0]) + Math.abs(a[1][1] - b[1][1]) + Math.abs(a[1][2] - b[1][2]) + Math.abs(a[2][0] - b[2][0]) + Math.abs(a[2][1] - b[2][1]) + Math.abs(a[2][2] - b[2][2]) < 0.05) {
+        const s7 = Math.sin(Math.PI * clamp((sec - a[0]) / dt7, 0, 1)), w7 = s7 * s7, e = a[1], l = a[2], dx = e[0] - l[0], dy = e[1] - l[1], dz = e[2] - l[2], d = Math.hypot(dx, dy, dz);
+        const th = Math.min(0.07, 0.5 / Math.max(1, d)) * w7, c7 = Math.cos(th), n7 = Math.sin(th), k7 = 1 - 0.035 * w7;
+        return [[l[0] + (dx * c7 - dz * n7) * k7, l[1] + dy * k7, l[2] + (dx * n7 + dz * c7) * k7], [l[0], l[1], l[2]]];
+      }
       return [a[1].map((v, k) => lerp(v, b[1][k], u)), a[2].map((v, k) => lerp(v, b[2][k], u))];
     };
     const tourHeld = () => { const T = SH.tour; try { return !!(T && T.state && T.state.paused); } catch (_) { return false; } };
