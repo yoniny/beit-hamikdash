@@ -3689,12 +3689,12 @@
         const lg = f.legs[side];
         lg.g.visible = true;
         (side > 0 ? f.fl : f.fr).visible = false;
-        const Hp = [side * 0.1 * FS, hip, 0], Kp = [side * lerp(0.14, 0.2, low), d + kr, kz], Ap = [side * lerp(0.15, 0.3, low), d + 0.08, Math.min(kz - 0.4 * FS, -0.06)];
+        const Hp = [side * 0.1 * FS, hip, 0], Kp = [side * lerp(0.14, 0.2, low), d + kr, kz], Ap = [side * lerp(0.15, 0.3, low), d + 0.27, Math.min(kz - 0.4 * FS, -0.06)];   // (הקרסול מעל הרצפה: כף הרגל זקופה, אצבעותיה על הרצפה)
         seg(lg.th, Hp, Kp);
         lg.kn.position.set(Kp[0], Kp[1], Kp[2]);
         seg(lg.sn, Kp, Ap);
-        lg.ft.rotation.set(0, Math.PI + side * 0.25 * low, 0);   // (כף הרגל לאחור)
-        lg.ft.position.set(Ap[0], d, Ap[2] - 0.02);
+        lg.ft.rotation.set(Math.PI / 2, 0, 0);   // (כף הרגל זקופה מאחוריו: האצבעות למטה על הרצפה, העקב למעלה - כמו ב־setLeg, בהטיה של רבע סיבוב)
+        lg.ft.position.set(Ap[0], Ap[1] - 0.01 * FS, Ap[2] - 0.15 * FS);
         seg(P.dr[side], Hp, Kp);
         seg(f.knP.sh[side], Kp, [Ap[0], Ap[1] + 0.02, Ap[2] + 0.1]);
       }
