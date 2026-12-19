@@ -3908,7 +3908,8 @@
       };
       const mzTime = (t) => { const tt = t - PRE; return SH.metzoraMode === "yehuda" && tt > MZ_FROM ? tt + MZ_SKIP : tt; };
       ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) { shave(t); place(Math.max(0, mzTime(t))); } });
-      const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; if (SH7.clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; SH7.clipOn = false; } };
+      const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; if (SH7.clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; SH7.clipOn = false; }
+        const sv = MZ.saved; MZ.saved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } };
       const stop = () => { if (!MZ.run) return; back(); const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); };
       // SHAVE_700: התמונה המקדימה - כתובית ומבט משלה, וכל השאר שבע שניות אחריה
       const SHAVE_CAP = "״והיה ביום השביעי יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח״ (ויקרא יד, ט). ״בא לגלח את המצרע, העביר תער על כל בשרו״ (נגעים יד, ב). ״ביום השביעי מגלח תגלחת שניה כתגלחת הראשונה״ (נגעים יד, ג). ״ואינו מגלחו אלא כהן״ (רמב״ם, טומאת צרעת יא, ג)";
@@ -3917,6 +3918,10 @@
         const Wk = SH.walk; if (!Wk) return false;
         if (typeof SH.stopDemos === "function") SH.stopDemos("metzoraDemo");
         build(); if (!FKm) return false;
+        // SHAVE_700: התמונה המקדימה למטה, מחוץ להר הבית - העין מותרת לרדת לשם (כמו בהליכת עולה הרגל), ובסוף חוזר הגבול. בלי זה העין נעצרה
+        // בגובה ההר, והדמויות נראו מלמעלה כנקודות
+        if (!MZ.saved) MZ.saved = { camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null };
+        { const lo = SH7.fy - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; if (SH.viewLimits) SH.viewLimits.include([SHV.x, SH7.fy - 2, SHV.z]); }
         G.visible = true; MZ.run = true; MZ.keys = null; shave(0); place(0);
 
         if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000 + PRE * 1000); } catch (_) {} }

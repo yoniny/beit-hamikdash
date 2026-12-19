@@ -5623,6 +5623,7 @@
         if (KB.seat) { KB.seat = false; const F2 = seatF(); if (F2 && fnc(F2.off)) try { F2.off(); } catch (_) {} }
         if (!KB.run) return;
         KB.run = null; KB.pausedAt = null; TM.ram = false; TM.ashOn = false;
+        { const sv = KB.lowSaved; KB.lowSaved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } }   // DUMP_GROUND_700
         if (TM.active && TM.solo) { TM.active = false; leaveWorld(); }
         TM.solo = false;
         if (KB.cap) KB.cap.style.display = "none";
@@ -5636,6 +5637,10 @@
         if (k !== "chtE") KB.whole = k;   // SCAN_501 (3): the demonstration as a whole - the chatat's last part is of "cht"
         KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = ""; KB.seatDone = false; TM.ashOn = k === "ash"; TM.ram = k === "ash" && TM.ashKind !== "keves";   // ASHAM_700; ASH_KIND_700: כבש באשם נזיר ובאשם מצורע
         capK().style.display = "";
+        // DUMP_GROUND_700: שפך הדשן למטה, מחוץ להר הבית - העין מותרת לרדת לשם בזמן ההדגמה (כמו בהליכת עולה הרגל), ובסופה חוזר הגבול
+        if (k === "dsh") { try { const [qx, qz] = SH.deshenDump || [118, -540], gy = fnc(SH.deshenGround) ? SH.deshenGround(qx, qz) : -30;
+          if (!KB.lowSaved) KB.lowSaved = { camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null };
+          if (!(typeof SH.camLow === "number" && SH.camLow <= gy - 6)) SH.camLow = gy - 6; if (SH.viewLimits) { SH.viewLimits.include([qx, gy - 3, qz - 30]); SH.viewLimits.include([qx, gy - 3, qz + 160]); } } catch (_) {} }
         try { const v = VIEW[ORD[k][0]](), p = WARP.p(v[0]), t = WARP.p(v[1]); ctx2.camera.position.set(p[0], p[1], p[2]); ctx2.controls.target.set(t[0], t[1], t[2]); } catch (_) {}
         play("korban_" + k, 0, 0);
       };
