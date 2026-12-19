@@ -2923,8 +2923,9 @@
         a.g0.rotation.y = a.yaw;
         a.lean.position.y = Math.abs(Math.cos(a.ph)) * 0.035 * wk;
         a.lean.rotation.x = o.lean || 0;   // YK_KK_488: a bow from the feet (forward)
-        a.fl.position.z = 0.17 * sw * wk;
-        a.fr.position.z = -0.17 * sw * wk;
+        const st7 = o.stride == null ? 1 : o.stride;   // PAN_CLEAR_700 (ה): פסיעה קצרה (בין שתי הפרוכות)
+        a.fl.position.z = 0.17 * sw * wk * st7;
+        a.fr.position.z = -0.17 * sw * wk * st7;
         const hold = o.base === "hold";
         const mix = (b, s2) => [b[0] + (-0.32 * s2 - b[0]) * wk, b[1] + (0.08 - b[1]) * wk, b[2] + (-0.25 - b[2]) * wk];
         const carry = o.base === "carry";   // KOH_CARRY_211: both arms bent, something in each hand (o.props = { r, l }: his own things, hung on the hands)
@@ -6005,8 +6006,10 @@
                 if (ent) { const thP = Math.asin(cl((o.x + 45.0) / 1.6)), y0 = o.yaw > 0 ? o.yaw - 2 * Math.PI : o.yaw; ya = y0 + ((-Math.PI + thP) - y0) * wA7; }
                 let thT = (ya + Math.PI) % (2 * Math.PI); if (thT < 0) thT += 2 * Math.PI; if (thT > Math.PI) thT -= 2 * Math.PI;
                 const sn = Math.sin(ya), c = Math.cos(ya), fR = 0.5 + 0.3 * wA7, fL = 0.5 - 0.1 * wA7, lR = 0.3 - 0.1 * wA7, lL = 0.3 - 0.06 * wA7;
-                o.armR = { p: [o.x + sn * fR - c * lR, o.y + 1.85, o.z + c * fR + sn * lR], w: wA7 };
-                o.armL = { p: [o.x + sn * fL + c * lL, o.y + 1.92, o.z + c * fL - sn * lL], w: wA7 };
+                // (ה) (נמדד: המרפקים פנו החוצה אל שני האריגים, ובפסיעה כף הרגל הגיעה אל האריג הפנימי): המרפקים למטה, והפסיעה קצרה
+                o.armR = { p: [o.x + sn * fR - c * lR, o.y + 1.85, o.z + c * fR + sn * lR], w: wA7, pole: [0, -1, -0.25] };
+                o.armL = { p: [o.x + sn * fL + c * lL, o.y + 1.92, o.z + c * fL - sn * lL], w: wA7, pole: [0, -1, -0.25] };
+                o.stride = 1 - 0.7 * wA7;
                 yawT7 = ya;
                 o.yaw = -Math.PI + thT + (Math.max(thT, 1.0) - thT) * wA7;
               }
