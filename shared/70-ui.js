@@ -1005,6 +1005,11 @@ html,body{user-select:none;-webkit-user-select:none}
 #tm-printdlg .b button,#tm-news .b button,#tm-help .b button{flex:1;padding:5px 6px;border-radius:7px;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);cursor:pointer;font:12px 'Segoe UI',Arial,sans-serif}
 #tm-printdlg .b button.y,#tm-news .b button.y,#tm-help .b button.y{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
 #tm-printdlg .b button:disabled{opacity:.5;cursor:default}
+/* SAVE_IMG_700: ארבעה כפתורים בשתי שורות, ושורת הסבר שנייה */
+#tm-printdlg .box{width:min(360px,92vw)}
+#tm-printdlg .b{flex-wrap:wrap}
+#tm-printdlg .b button{flex:1 1 42%}
+#tm-printdlg .n2{margin-top:4px}
 #tm-news,#tm-help{background:rgba(0,0,0,.35)}
 #tm-news .box,#tm-help .box{width:min(340px,90vw);max-height:calc(100vh - var(--topbar-h, 56px) - 40px);overflow-y:auto}
 #tm-help .box{width:min(400px,92vw)}
@@ -4587,20 +4592,23 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         plink.type = "button";
         plink.id = "tm-print-link";
         plink.textContent = "הדפסה";
-        plink.title = "הדפסה או שמירה כ-PDF";
-        topbarAdd(plink, 30, "print", "הדפסה");
+        plink.title = "הדפסה, שמירה כ-PDF או שמירה כתמונה";
+        topbarAdd(plink, 30, "print", "הדפסה ושמירה");   // SAVE_IMG_700: גם ״שמירה כתמונה״ נמצאת כאן
         // inside Otzaria: the choice
         const pdlg = document.createElement("div");
         pdlg.id = "tm-printdlg";
         pdlg.setAttribute("role", "dialog");
-        pdlg.setAttribute("aria-label", "הדפסה או שמירה כ-PDF");
+        pdlg.setAttribute("aria-label", "הדפסה או שמירה");
         const pbox = document.createElement("div");
         pbox.className = "box";
         const pt = document.createElement("div");
         pt.className = "t";
-        pt.textContent = "הדפסה או שמירה כ-PDF";
+        pt.textContent = "הדפסה או שמירה";
         const pn = document.createElement("div");
-        pn.textContent = "תמונת המבט ושם המקום; וכשהסבר פתוח — גם ההסבר ומקורותיו.";
+        pn.textContent = "הדפסה ו-PDF: תמונת המבט ושם המקום; וכשהסבר פתוח — גם ההסבר ומקורותיו.";
+        const pn2 = document.createElement("div");
+        pn2.className = "n2";
+        pn2.textContent = "שמירה כתמונה: תמונת המבט בלבד, כמו שהוא עכשיו.";
         const pbb = document.createElement("div");
         pbb.className = "b";
         const bPrint = document.createElement("button");
@@ -4610,14 +4618,19 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const bPdf = document.createElement("button");
         bPdf.type = "button";
         bPdf.textContent = "שמירה כ-PDF";
+        const bImg = document.createElement("button");
+        bImg.type = "button";
+        bImg.textContent = "שמירה כתמונה";
         const bNo = document.createElement("button");
         bNo.type = "button";
         bNo.textContent = "ביטול";
         pbb.appendChild(bPrint);
         pbb.appendChild(bPdf);
+        pbb.appendChild(bImg);
         pbb.appendChild(bNo);
         pbox.appendChild(pt);
         pbox.appendChild(pn);
+        pbox.appendChild(pn2);
         pbox.appendChild(pbb);
         pdlg.appendChild(pbox);
         document.body.appendChild(pdlg);
@@ -4655,7 +4668,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             drop();
           });
         };
-        bPrint.addEventListener("click", () => runOtz("ui.print", Object.assign({ jobName: fileName() }, PR_OPTS)));
+        bPrint.addEventListener("click", () => { if (inOtz()) runOtz("ui.print", Object.assign({ jobName: fileName() }, PR_OPTS)); else printBrowser(); });
         // 1.0.4 (the user's picture): in Otzaria 0.9.98.x ui.exportPdf opens a FOLDER picker and puts fileName into its folder box, which then
         // fails with "Path does not exist" - so no fileName: the person picks a folder and Otzaria names the file
         bPdf.addEventListener("click", () => runOtz("ui.exportPdf", Object.assign({ title: "שמירה כ-PDF" }, PR_OPTS)));
@@ -4666,23 +4679,73 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           if (e.key === "Escape" || e.key === "Esc") closeP();
         });
         pdlg.addEventListener("keyup", (e) => e.stopPropagation());
-        plink.addEventListener("click", () => {
+        // SAVE_IMG_700 (יוני, 19.12.2026: ״פונקציה של שמירה לתמונה בכל מבט שאני רוצה (גם אם סובבתי את המבט)״, ״תוסיף״; 20.12 00:09:
+        // ״בשמירה לתמונה צריך שיהיה רק תמונה עם קרדיט תוסף בית המקדש, בלי מלל״): תמונת המבט כמו שהוא עכשיו - פריים אחד מצויר
+        // ונקרא מיד (המאגר אינו נשמר), ועליו, בפינה, הקרדיט ״תוסף בית המקדש״. בלי שם המקום, בלי הסבר ובלי קישורים. הקובץ נשמר
+        // כהורדה רגילה (קישור download על blob): בדפדפן - לתיקיית ההורדות; באוצריא ב־Windows - PluginDownloadHandler של אוצריא מניח
+        // להורדה להמשיך לתיקיית ההורדות ומודיע ״ההורדה התחילה״ (lib/plugins/services/plugin_download_handler.dart). בלי הרשאה חדשה
+        // ובלי שינוי במניפסט. (המסלול עם חלון ״שמור בשם״ - fs.commitUserFileWrite - דורש את ההרשאה fs.user_files.write.)
+        const IMG_CREDIT = "תוסף בית המקדש";
+        const imgCanvas = () => {
+          ctx.renderer.render(ctx.scene, ctx.camera);
+          const src = ctx.renderer.domElement;
+          const c = document.createElement("canvas");
+          c.width = src.width;
+          c.height = src.height;
+          const g = c.getContext("2d");
+          g.drawImage(src, 0, 0);
+          const fs = Math.max(13, Math.round(c.height * 0.024)), pad = Math.round(fs * 0.5), m = Math.round(fs * 0.8);
+          g.font = "600 " + fs + "px 'Segoe UI','Arial Hebrew','Noto Sans Hebrew',Arial,sans-serif";
+          g.textBaseline = "middle";
+          g.textAlign = "center";
+          try { g.direction = "rtl"; } catch (_) {}
+          const w = Math.ceil(g.measureText(IMG_CREDIT).width) + pad * 2, h = fs + pad * 2, x = m, y = c.height - m - h, r = Math.round(h * 0.3);
+          g.fillStyle = "rgba(24,17,10,.6)";
+          g.beginPath();
+          g.moveTo(x + r, y);
+          g.arcTo(x + w, y, x + w, y + h, r);
+          g.arcTo(x + w, y + h, x, y + h, r);
+          g.arcTo(x, y + h, x, y, r);
+          g.arcTo(x, y, x + w, y, r);
+          g.closePath();
+          g.fill();
+          g.fillStyle = "#fff";
+          g.fillText(IMG_CREDIT, x + w / 2, y + h / 2 + Math.round(fs * 0.04));
+          return c;
+        };
+        const saveImg = () => {
           if (busy) return;
-          if (inOtz()) {
-            build();   // the picture of the view as it is now, before the choice covers it
-            bPrint.disabled = bPdf.disabled = false;
-            pdlg.style.display = "flex";
-            try { bPrint.focus(); } catch (_) {}
-            return;
-          }
-          // outside Otzaria: the browser's own print, once the picture is decoded
-          const page = build();
+          let c = null;
+          try { c = imgCanvas(); } catch (e) { console.warn("[ui.js] save picture: " + (e && e.message ? e.message : e)); }
+          closeP();
+          if (!c || !c.width || !c.height) { tmToast("התמונה לא נשמרה, נסו שוב"); return; }
+          const d = new Date(), p2 = (n) => (n < 10 ? "0" : "") + n;
+          const name = fileName() + " " + p2(d.getHours()) + "." + p2(d.getMinutes()) + "." + p2(d.getSeconds()) + ".jpg";
+          const give = (blob) => {
+            if (!blob) { tmToast("התמונה לא נשמרה, נסו שוב"); return; }
+            const url = URL.createObjectURL(blob), a = document.createElement("a");
+            a.href = url;
+            a.download = name;
+            a.style.display = "none";
+            document.body.appendChild(a);
+            try { a.click(); } catch (e) { console.warn("[ui.js] save picture: " + (e && e.message ? e.message : e)); }
+            a.remove();
+            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+            tmToast("התמונה נשמרת בתיקיית ההורדות: " + name);
+          };
+          try { c.toBlob(give, "image/jpeg", 0.92); } catch (e) { console.warn("[ui.js] save picture: " + (e && e.message ? e.message : e)); tmToast("התמונה לא נשמרה, נסו שוב"); }
+        };
+        bImg.addEventListener("click", saveImg);
+        // מחוץ לאוצריא: ההדפסה של הדפדפן עצמו, אחרי שהתמונה פוענחה
+        const printBrowser = () => {
+          const page = pg || build();
           const img = page.querySelector("img");
           let done = false;
           const fin = () => {
             if (done) return;
             done = true;
             window.removeEventListener("afterprint", fin);
+            busy = false;
             drop();
           };
           const go = () => {
@@ -4690,8 +4753,18 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             try { window.print(); } catch (_) {}
             setTimeout(fin, 1000);
           };
+          busy = true;
+          pdlg.style.display = "none";
           const dec = img && typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
           Promise.race([dec, new Promise((r) => setTimeout(r, 1500))]).then(go);
+        };
+        plink.addEventListener("click", () => {
+          if (busy) return;
+          build();   // the picture of the view as it is now, before the choice covers it
+          bPrint.disabled = bPdf.disabled = false;
+          bPdf.style.display = inOtz() ? "" : "none";   // SAVE_IMG_700: גם מחוץ לאוצריא נפתחת הבחירה (הדפסה או תמונה); PDF - בחלון ההדפסה של הדפדפן
+          pdlg.style.display = "flex";
+          try { bPrint.focus(); } catch (_) {}
         });
       }
       // ===== 1.0.2 (item 1, the user: "התוסף בחנות כבר"): a report from inside the plugin. The plugin is in the Otzaria store, so
