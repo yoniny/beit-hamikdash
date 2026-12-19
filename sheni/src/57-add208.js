@@ -3687,7 +3687,7 @@
       // CLOSE_SPOTS_700: המבטים הקרובים נגזרים מן המקומות עצמם (אחרי תיקון הנטייה): מצפון ומעט ממזרח ומלמעלה - אצבע הכהן באה מן הצד
       const SPH = (k, ln) => { const sp = [[-0.197, 2.886, -0.024], [-0.491, 1.371, 0.0], [-0.149, 0.033, 0.231], [0.0, 3.083, 0.124]][k], c = Math.cos(ln), sn = Math.sin(ln), y = sp[1] * c - sp[2] * sn, z = sp[1] * sn + sp[2] * c; return [95.2 - z, 13.5 + y, 2.6 + sp[0]]; };   // (הדמות פונה מערבה: z שלה - מערבה, x שלה - דרומה)
       const CLK = (k, ln, e) => { const q = SPH(k, ln); return [[q[0] + e[0], q[1] + e[1], q[2] + e[2]], q]; };
-      const CL_EAR = CLK(0, 0.16, [0.35, 0.3, -1.3]), CL_HAND = CLK(1, 0.08, [0.45, 0.45, -1.25]), CL_FOOT = CLK(2, 0.05, [0.5, 0.8, -1.2]), CL_HEAD = CLK(3, 0.16, [0.6, 0.55, -1.35]);
+      const CL_EAR = CLK(0, 0.16, [0.35, 0.3, -1.3]), CL_HAND = CLK(1, 0.08, [0.45, 0.45, -1.25]), CL_FOOT = CLK(2, 0.05, [0.8, 1.15, -0.9]), CL_HEAD = CLK(3, 0.16, [0.6, 0.55, -1.35]);
       const WIDE = [[104, 17.6, -0.5], [93.8, 14.8, 1.6]], MID = [[98.6, 16.6, 0.2], [94.2, 15.2, 1.9]], POUR = [[95.6, 16.3, -0.5], [93.95, 15.6, 1.0]];   // (POUR: היציקה מן הלוג לכף חברו, מקרוב)
       const K = (t, v) => [t, v[0], v[1]];
       const KEYS_FOR = (yeh) => [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]], K(8.5, WIDE), K(9.6, WIDE),
@@ -3925,14 +3925,14 @@
         G.visible = true; MZ.run = true; MZ.keys = null; shave(0); place(0);
 
         if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000 + PRE * 1000); } catch (_) {} }
-        { const yeh = SH.metzoraMode === "yehuda", fy = SH7.fy, e0 = [SHV.x + 3.6, fy + 5.0, SHV.z + 2.6], e1 = [SHV.x + 2.3, fy + 4.3, SHV.z + 1.9], tg = [SHV.x + 0.05, fy + 2.5, SHV.z + 0.2];
+        { const yeh = SH.metzoraMode === "yehuda", fy = SH7.fy, e0 = [SHV.x + 3.9, fy + 4.9, SHV.z - 2.3], e1 = [SHV.x + 2.6, fy + 4.0, SHV.z - 1.4], tg = [SHV.x + 0.05, fy + 2.55, SHV.z + 0.25];   // (מלפניו ומשמאלו: פניו, התער והכהן שמימינו)
           const keys = [[0, e0, tg], [2.5, e1, tg], [PRE - 0.4, e1, tg]].concat(shiftT(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false)));
           const caps = [[0, SHAVE_CAP]].concat(shiftT(yeh ? skipT(CAPS(true)) : CAPS(false)));
           Wk.run(keys, caps, back, [], { soft: true }); }
         return true;
       };
       (SH.demoStops || (SH.demoStops = [])).push({ id: "metzoraDemo", running: () => MZ.run, stop });
-      SH.metzoraDemo = { start, stop, get on() { return MZ.run; }, dbg: () => ({ G, mzB, k1, k2, jug, MZ, SH7, FKm, SPOTS, PRE }) };   // (dbg - לבדיקות: הדמויות והכלים של ההדגמה)
+      SH.metzoraDemo = { start, stop, get on() { return MZ.run; }, dbg: () => ({ G, mzB, k1, k2, jug, MZ, SH7, FKm, SPOTS, PRE, KX, KZ, FY, spotW, poseFor }) };   // (dbg - לבדיקות: הדמויות והכלים של ההדגמה)
     }
     // ---------- PILGRIM_B2 (fix-b2, 22.11.2026 - the user's decisions 19 and 29: "מסלול עולה רגל בגובה העין — כברטנורא"): THE PILGRIM'S
     // WALK. Middot 2:2 (89:13): "כל הנכנסין להר הבית נכנסין דרך ימין ומקיפין ויוצאין דרך שמאל, חוץ ממי שאירעו דבר, שהוא מקיף לשמאל";
