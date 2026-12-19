@@ -1098,5 +1098,17 @@ __BACKGROUND_SVG__
   window.__tmShell = { openPlace: openPlace, placeParam: placeParam, show: show, current: function () { return current; }, frames: frames, fieldAction: onFieldAction, countWords: countWords, refOf: refOf, routeOf: routeOf };
 })();
 </script>
+<script>
+/* THEME_INV_700 (יוני, 19.12.2026): ״נראות״ - הצבעים ההפוכים שנבחרו בסרגל של אחד הבתים חלים גם על מסך הבחירה (אירוע storage). הבתים עצמם - בתוך המסגרות, כל אחד לבדו */
+(function () {
+  var K = "tm.ui.inv", st = document.createElement("style");
+  st.textContent = "html.tm-inv body>:not(iframe):not(script):not(style){filter:invert(1) hue-rotate(180deg)}html.tm-inv body>:not(iframe) img{filter:invert(1) hue-rotate(180deg)}";
+  document.head.appendChild(st);
+  var get = function () { try { return window.localStorage ? window.localStorage.getItem(K) : null; } catch (_) { return null; } };
+  var apply = function (v) { document.documentElement.classList.toggle("tm-inv", v === "1"); };
+  apply(get());
+  window.addEventListener("storage", function (e) { if (e && e.key === K) apply(e.newValue); });
+})();
+</script>
 </body>
 </html>

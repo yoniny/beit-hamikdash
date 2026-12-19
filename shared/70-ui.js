@@ -5,6 +5,8 @@
     help: ['<circle cx="12" cy="12" r="9.2"/>', '<path d="M15.6 8.4l-2.3 6-6 2.3 2.3-6z" fill="currentColor" stroke="none"/>'],
     print: ['<path d="M7 9V4h10v5"/>', '<path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/>', '<path d="M7 14h10v6H7z"/>'],
     report: ['<path d="M5 21V4"/>', '<path d="M5 4h13l-2.5 4.5L18 13H5"/>'],
+    // THEME_INV_700: אייקון ״ערכת נושא״ של אוצריא עצמה (FluentIcons.weather_sunny_24_regular, הגדרות העיצוב שלה)
+    theme: ['<path d="M12 2C12.4142 2 12.75 2.33579 12.75 2.75V4.25C12.75 4.66421 12.4142 5 12 5C11.5858 5 11.25 4.66421 11.25 4.25V2.75C11.25 2.33579 11.5858 2 12 2ZM12 17C14.7614 17 17 14.7614 17 12C17 9.23858 14.7614 7 12 7C9.23858 7 7 9.23858 7 12C7 14.7614 9.23858 17 12 17ZM12 15.5C10.067 15.5 8.5 13.933 8.5 12C8.5 10.067 10.067 8.5 12 8.5C13.933 8.5 15.5 10.067 15.5 12C15.5 13.933 13.933 15.5 12 15.5ZM21.25 12.75C21.6642 12.75 22 12.4142 22 12C22 11.5858 21.6642 11.25 21.25 11.25H19.75C19.3358 11.25 19 11.5858 19 12C19 12.4142 19.3358 12.75 19.75 12.75H21.25ZM12 19C12.4142 19 12.75 19.3358 12.75 19.75V21.25C12.75 21.6642 12.4142 22 12 22C11.5858 22 11.25 21.6642 11.25 21.25V19.75C11.25 19.3358 11.5858 19 12 19ZM4.25 12.75C4.66421 12.75 5 12.4142 5 12C5 11.5858 4.66421 11.25 4.25 11.25H2.75C2.33579 11.25 2 11.5858 2 12C2 12.4142 2.33579 12.75 2.75 12.75H4.25ZM4.21967 4.22004C4.51256 3.92715 4.98744 3.92715 5.28033 4.22004L6.78033 5.72004C7.07322 6.01294 7.07322 6.48781 6.78033 6.7807C6.48744 7.0736 6.01256 7.0736 5.71967 6.7807L4.21967 5.2807C3.92678 4.98781 3.92678 4.51294 4.21967 4.22004ZM5.28033 19.7807C4.98744 20.0736 4.51256 20.0736 4.21967 19.7807C3.92678 19.4878 3.92678 19.0129 4.21967 18.72L5.71967 17.22C6.01256 16.9271 6.48744 16.9271 6.78033 17.22C7.07322 17.5129 7.07322 17.9878 6.78033 18.2807L5.28033 19.7807ZM19.7803 4.22004C19.4874 3.92715 19.0126 3.92715 18.7197 4.22004L17.2197 5.72004C16.9268 6.01294 16.9268 6.48781 17.2197 6.7807C17.5126 7.0736 17.9874 7.0736 18.2803 6.7807L19.7803 5.2807C20.0732 4.98781 20.0732 4.51294 19.7803 4.22004ZM18.7197 19.7807C19.0126 20.0736 19.4874 20.0736 19.7803 19.7807C20.0732 19.4878 20.0732 19.0129 19.7803 18.72L18.2803 17.22C17.9874 16.9271 17.5126 16.9271 17.2197 17.22C16.9268 17.5129 16.9268 17.9878 17.2197 18.2807L18.7197 19.7807Z" fill="currentColor" stroke="none"/>'],
     news: ['<path d="M12 3.5l2.1 5.6 5.6 2.1-5.6 2.1L12 19l-2.1-5.7-5.6-2.1 5.6-2.1z" fill="currentColor" stroke="none"/>']
   };
   function ui_topIcon(name) {
@@ -4697,6 +4699,45 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // details up to 5000 characters; reportType bug | crash | content | other) reaches its developer. One quiet link at the panel's foot opens a
       // small form: the kind, the text and "שלח"; the details get the version, the view or the open card, the camera and the readings now
       // chosen. Outside Otzaria (no window.Otzaria.call: the standalone HTML file, a browser) there is no link. =====
+      // THEME_INV_700 (יוני, 19.12.2026: ״בסרגל הקשיח תעשה אייקון של נראות כזה (כמו שיש בתוכנות) ברירת המחדל היא מה שיש היום ושיהיה
+      // אפשר להפוך בדיוק את הצבעים״): כפתור ״נראות״ בסרגל. לחיצה הופכת את צבעי הממשק בדיוק (הפיכה, וסיבוב הגוון בחצי סיבוב - כך החום
+      // נשאר חום: הכהה נעשה בהיר והבהיר כהה). המודל עצמו (הקנבס) אינו משתנה. ברירת המחדל - כמו עד היום. ההגדרה נשמרת (localStorage
+      // ובאוצריא storage), ובמעטפת המאוחדת עוברת גם למסך הבחירה ולבית השני (אירוע storage)
+      {
+        const INV_KEY = "tm.ui.inv";
+        if (!document.getElementById("tm-inv-css")) {
+          const st = document.createElement("style");
+          st.id = "tm-inv-css";
+          st.textContent = "html.tm-inv body>:not(#main):not(script):not(style),html.tm-inv #main>:not(canvas){filter:invert(1) hue-rotate(180deg)}" +
+            "html.tm-inv body>:not(#main) img,html.tm-inv #main>:not(canvas) img{filter:invert(1) hue-rotate(180deg)}" +
+            "html.tm-inv #tm-theme-btn{box-shadow:inset 0 0 0 1.5px currentColor}";
+          document.head.appendChild(st);
+        }
+        const inOtzT = typeof window.Otzaria !== "undefined" && !!window.Otzaria && typeof window.Otzaria.call === "function";
+        const tb = document.createElement("button");
+        tb.type = "button";
+        tb.id = "tm-theme-btn";
+        const apply = (on) => {
+          document.documentElement.classList.toggle("tm-inv", !!on);
+          tb.title = on ? "נראות: צבעים הפוכים — לחיצה מחזירה לצבעים הרגילים" : "נראות: לחיצה הופכת את צבעי הממשק (כהה על בהיר)";
+          tb.setAttribute("aria-pressed", on ? "true" : "false");
+        };
+        const isOn = () => document.documentElement.classList.contains("tm-inv");
+        apply(lsGet(INV_KEY) === "1");
+        topbarAdd(tb, 45, "theme", "נראות");
+        if (inOtzT) {
+          Promise.resolve().then(() => window.Otzaria.call("storage.get", { key: INV_KEY })).then((r) => {
+            if (r && r.success !== false && (r.data === "1" || r.data === "0") && lsGet(INV_KEY) == null) apply(r.data === "1");
+          }).catch(() => {});
+        }
+        tb.addEventListener("click", () => {
+          const on = !isOn();
+          apply(on);
+          lsSet(INV_KEY, on ? "1" : "0");
+          if (inOtzT) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: INV_KEY, value: on ? "1" : "0" })).catch(() => {}); } catch (_) {} }
+        });
+        window.addEventListener("storage", (e) => { if (e && e.key === INV_KEY) apply(e.newValue === "1"); });
+      }
       if (typeof window.Otzaria !== "undefined" && window.Otzaria && typeof window.Otzaria.call === "function") {
         // THANKS_501 (יוני, 9.12.2026 21:08: ״תוסיף גם בדיווח וגם במשוב אפשרות לכתוב תודה!״): ״תודה״ - באוצריא אין סוג כזה, ולכן הוא
         // נשלח כ״other״, ובראש הפרטים ״[תודה]״
@@ -7233,14 +7274,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const floor = typeof UI_NEWS_FLOOR === "string" ? UI_NEWS_FLOOR : null;
           const older = !!since && !!floor && cmpV(since, floor) < 0;
           const lab = (v) => (v && v[2]) || (v && v[0]) || ver;
-          t.textContent = vers.length > 1 ? "מה חדש מאז הגרסה שהייתה מותקנת" : "מה חדש בגרסה " + lab(vers[0]);
+          // NEWS_DATES_700 (יוני, 19.12.2026: ״תוסיף ליד כל גרסה את התאריך שהיא פורסמה״): ליד מספר הגרסה - תאריך הפרסום שלה (UI_NEWS_DATES בכל בית)
+          const dOf = (v) => { try { const D = typeof UI_NEWS_DATES === "object" && UI_NEWS_DATES ? UI_NEWS_DATES : {}; return v && D[v[0]] ? " (פורסמה ב־" + D[v[0]] + ")" : ""; } catch (_) { return ""; } };
+          t.textContent = vers.length > 1 ? "מה חדש מאז הגרסה שהייתה מותקנת" : "מה חדש בגרסה " + lab(vers[0]) + dOf(vers[0]);
           const ul = document.createElement("ul");
           for (const vEnt of vers) {
             const its = vEnt[1];
             if (vers.length > 1) {
               const lh = document.createElement("li");
               lh.className = "v";
-              lh.textContent = "גרסה " + lab(vEnt);
+              lh.textContent = "גרסה " + lab(vEnt) + dOf(vEnt);
               ul.appendChild(lh);
             }
             for (const s2 of its) {
