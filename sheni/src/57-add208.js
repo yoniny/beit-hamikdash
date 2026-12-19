@@ -761,7 +761,7 @@
             PPy.crowd(YG, [[0, 0, 0]], { y: 0, s: YS, pose: "stand", kind: "kohen", robe: 0xf1ede2, young: true, avnet: false, exact: true, name: "pirchaKehunah" });   // YOUNG_300: "ארבעה ילדים מפרחי כהנה" - dark hair, a short beard (until 2.0.18 white and grey too); fix-b2 (the user's decision 68 (1)): priestly garments without the sash (avnet: false - the kit's, fix-a2)
             const jar = new Mesh(jarG, jarM); jar.position.set(0, 1.05 * YS, 0.36 * YS); jar.castShadow = true; YG.add(jar);
             // the oil's stream from the jar's mouth into the cup (SIMCHA_POUR_214): a thin rod, set every frame of the pouring
-            const run = new Mesh(new CylinderGeometry(0.035, 0.05, 1, 8, 1, true).translate(0, -0.5, 0), oilM); run.visible = false; run.userData.noPick = true; G.add(run);
+            const run = new Mesh(new CylinderGeometry(0.035, 0.05, 1, 8, 1, true).translate(0, -0.5, 0), oilM); run.visible = false; run.userData.noPick = true; run.userData.noWarp = true;   /* POUR_NOWARP_700 (יוני, 20.12.2026: ״השמן יוצא מחוץ לספלים של פרחי כהונה״): מקומו נקבע בכל פריים מפי הכד כפי שהוא מוצג (אחרי הזזת המידות) - ואז הוזז שוב כיחידה קטנה, אל מחוץ לספל */ G.add(run);
             S.youths.push({ G: YG, jar, foot, top, cup: k, run, cx, cz });
           });
         } catch (_) {}
