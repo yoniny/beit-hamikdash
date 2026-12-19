@@ -4046,7 +4046,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const secOps = document.createElement("details");
       secOps.className = "tm-pl tm-ops-det";
       const opsSum = document.createElement("summary");
-      opsSum.textContent = "שיטות ומחלוקות — בחירת השיטה";
+      opsSum.textContent = "שיטות ומחלוקות";   // MENU_NAMES_700 (יוני, 19.12.2026, 4: ״תשנה ל׳שיטות ומחלוקות׳ ותוריד את בחירת השיטה״)
       secOps.appendChild(opsSum);
       const opsNote = document.createElement("div");
       opsNote.className = "s";

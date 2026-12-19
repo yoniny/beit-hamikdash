@@ -736,11 +736,11 @@
           ...(ctx.shared.shiloach1 ? [{ t: "ניסוך המים מן השילוח", sub: "חגים", place: "ניסוך המים מן השילוח — הדגמה" }] : []),   // only with the spring (59-parallels.js, SPRING_C)
           { t: "מצות ערבה", sub: "חגים", place: "מצות ערבה — הדגמה" },   // NAMES_482
           { t: "הקהל", sub: "חגים", place: "הקהל — הדגמה" },   // HAKHEL_488 (61-hakhel.js)
-          { t: "עליית המלך לכסא", sub: "שאר", place: "עליית המלך לכסא" },   // DEMO_CARD_S1: as the place itself - its card (which says the button moves to Esther Rabbah's throne), its feature and its camera (until now: the pill, with Targum Sheni's throne)
-          { t: "עדי השקר — הכסא מרעיש", sub: "שאר", pill: "palaceThroneWitnesses", layer: "palace", run: thr, fly: "throneSteps", refs: [["תרגום שני לאסתר א, ב", { book: 3237, index: 17 }], ["פנים אחרים נוסח ב", { book: 274, index: 116 }]] },   // DEMO_FLY_301
-          { t: "הליכה בלולין", sub: "שאר", pill: "hei-lulim-demo", card: "הליכה בלולין — הדגמה" },   // NAMES_482   // DEMO_CARD_S1
-          { t: "הכנסת הארון — ״דבקו שערים״", sub: "שאר", pill: "arkGatesDemo", card: "הכנסת הארון — ״דבקו שערים״ (הדגמה)" },
-          { t: "הורדת האומנין בתיבות לקודש הקדשים", sub: "שאר", pill: "omaninDemo", refs: [["משנה מדות ד, ה", { book: 89, index: 32 }], ["פסחים כו.", { book: 106, index: 774 }], ["תוספתא כלים בבא קמא א, ט", { book: 225, index: 10 }], ["רמב״ם בית הבחירה ד, יג", { book: 337, index: 74 }], ["רמב״ם בית הבחירה ז, כג", { book: 337, index: 133 }], ["דברי הימים ב כט, טז", ui_V(39, 29, 16)]] }   // DEMO_CARD_S1
+          { t: "עליית המלך לכסא", sub: "הדגמות שונות", place: "עליית המלך לכסא" },   // DEMO_CARD_S1: as the place itself - its card (which says the button moves to Esther Rabbah's throne), its feature and its camera (until now: the pill, with Targum Sheni's throne)
+          { t: "עדי השקר — הכסא מרעיש", sub: "הדגמות שונות", pill: "palaceThroneWitnesses", layer: "palace", run: thr, fly: "throneSteps", refs: [["תרגום שני לאסתר א, ב", { book: 3237, index: 17 }], ["פנים אחרים נוסח ב", { book: 274, index: 116 }]] },   // DEMO_FLY_301
+          { t: "הליכה בלולין", sub: "הדגמות שונות", pill: "hei-lulim-demo", card: "הליכה בלולין — הדגמה" },   // NAMES_482   // DEMO_CARD_S1
+          { t: "הכנסת הארון — ״דבקו שערים״", sub: "הדגמות שונות", pill: "arkGatesDemo", card: "הכנסת הארון — ״דבקו שערים״ (הדגמה)" },
+          { t: "הורדת האומנין בתיבות לקודש הקדשים", sub: "הדגמות שונות", pill: "omaninDemo", refs: [["משנה מדות ד, ה", { book: 89, index: 32 }], ["פסחים כו.", { book: 106, index: 774 }], ["תוספתא כלים בבא קמא א, ט", { book: 225, index: 10 }], ["רמב״ם בית הבחירה ד, יג", { book: 337, index: 74 }], ["רמב״ם בית הבחירה ז, כג", { book: 337, index: 133 }], ["דברי הימים ב כט, טז", ui_V(39, 29, 16)]] }   // DEMO_CARD_S1
 //@@end altarShift
 //@@begin buildUI.after-PLACES
         ["הר הבית והחצרות", [
@@ -1464,7 +1464,7 @@
         const each = K.items.filter((it) => it && it.fly && it.name).map((it) => ({ t: it.name, cam: it.fly.pos, tg: it.fly.target, feature: feat(),
           info: String(it.text || "") + (it.verse ? "\n\n" + it.verse : ""), refs: it.refs || [] }));
         const at = PLACES.findIndex((g) => g[0] === "המזבח וכלי הנחושת");
-        PLACES.splice(at >= 0 ? at + 1 : PLACES.length, 0, ["כלי הבית — אחד אחד (סוף פרק ז)", each]);
+        PLACES.splice(at >= 0 ? at + 1 : PLACES.length, 0, ["כלי המקדש", each]);
       }
       // 1.0.2 (item 7, the user: "מעולה"): השיתין beside the altar's place - ctx.shared.shitin (40-altar.js: its title, text and sources; the text
       // says it is a completion from the Mishnah); its fly point is the module's (flyPoints[shitin.fly]); no contract or no fly point, no button
@@ -1930,7 +1930,7 @@
       //     opinions' table has it ("הבית מבחוץ והיציע");
       //   - "בית החליפות — חלונות הסכינים" before its wickets; "שיפוע רצפת הבית" beside "רצפת הבית" (it stood last but one, far from it).
       // The demonstrations stay in their subjects too (the user's decision 205: "אותן אני צריך גם בתוך התפריט, שהוא בעצם לימוד נושא").
-      ui_menuOrder(PLACES, { skip: ["השלמות מחז״ל ובחירות מודל", "כלי הבית — אחד אחד (סוף פרק ז)"], groups: [   // MENU_FIX_603 (סריקה 4.6): בלי אזהרות ״not listed״ לכל כלי
+      ui_menuOrder(PLACES, { skip: ["השלמות מחז״ל ובחירות מודל", "כלי המקדש"], groups: [   // MENU_FIX_603 (סריקה 4.6): בלי אזהרות ״not listed״ לכל כלי
         ["הר הבית והחצרות", ["הר הבית והחצר הגדולה", "משמרות השוערים", "השער הדרומי", "הליכת עולה רגל", "השער המזרחי", "דיני כניסה לבית המקדש והר הבית", "השער הצפוני",
           "השער המערבי", "גנת הוורדים", "בית המדרש שבהר הבית", "בית הכנסת שבהר הבית", "ארון יהוידע שבשער", "החצר החיצונה", "לשכות החצר החיצונה", "לשכת גמריהו בן שפן הספר", "לשכת בני חנן בן יגדליהו", "לשכת מעשיהו בן שלם שמר הסף", "לשכת התרומה והמעשר",
           "שתי הסנהדראות הקטנות", "העמוד — מקום המלך", "הקהל — הדגמה", "החצר הפנימית — חצר הכהנים", "עזרת ישראל — מקום דריסת ישראל", "עזרת כהנים — מקום דריסת הכהנים", "בין האולם ולמזבח", "חצר הכהנים", "שערי חצר הכהנים", "בר שורא", "שלושה עשר השופרות",

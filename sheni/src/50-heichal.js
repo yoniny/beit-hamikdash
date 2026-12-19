@@ -375,16 +375,32 @@
     // המזרחי), חזית האולם ותקרתו בכפתוריהן, והמבט ממזרח לאורך הבית - כל הגובה בתמונה: ההיכל, אמה כיור ובית דלפה, העלייה ותקרתה
     {
       const MB2 = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
-      const ulamBtns = (v) => { for (const B of MB2) if (B && (B.id === "hei-ulam-front" || B.id === "hei-ulam") && typeof B.set === "function") B.set(v); };
+      // HEICHAL_STRIP_700 (יוני, 19.12.2026 18:23: ״אני מתלבט אם לא כדאי שהכל יהיה סגור חוץ מההיכל כולו לגובה, אבל בצדדים שיהיה סגור״ -
+      // והסכמתי): לא כל חזית האולם ותקרתו - רק פס ברוחב ההיכל (z בין 10.5- ל־10.5), לכל הגובה, נחתך מהם (מישורי חיתוך על עותק של החומר,
+      // clipIntersection: נחתך רק מה שבין שני המישורים); האולם בצדדים, בית החליפות וחזית האולם שבצדדים נשארים סגורים
+      const STRIP = [new Plane(new Vector3(0, 0, -1), -10.5), new Plane(new Vector3(0, 0, 1), -10.5)];
+      const clipOrig = new Map(), clipMat = new Map();
+      const clipOne = (m, on) => {
+        if (!m || !m.isMesh) return;
+        if (on) { if (clipOrig.has(m)) return; const om = m.material; clipOrig.set(m, om);
+          const mk = (x) => { if (!x) return x; let c = clipMat.get(x); if (!c) { c = x.clone(); c.clippingPlanes = STRIP; c.clipIntersection = true; c.side = DoubleSide; clipMat.set(x, c); } return c; };
+          m.material = Array.isArray(om) ? om.map(mk) : mk(om);
+        } else if (clipOrig.has(m)) { m.material = clipOrig.get(m); clipOrig.delete(m); }
+      };
+      const stripSet = (on) => {
+        try { if (ctx2.renderer) ctx2.renderer.localClippingEnabled = true; } catch (_) {}
+        const L = [].concat(ctx2.shared.__ulamFrontCut || [], ctx2.ulamOpenCut || []);
+        for (const o of L) { if (!o) continue; if (o.isMesh) clipOne(o, on); else if (o.traverse) o.traverse((q) => clipOne(q, on)); }
+      };
       let aOn = false;
       ctx2.shared.aliyotOpenB2 = { get: () => aOn, set: (v) => {
         aOn = !!v;
         try { const U = ctx2.ui; if (U && typeof U.setSection === "function") { if (aOn && typeof U.setCutaway === "function") U.setCutaway(false); U.setSection(aOn); } } catch (_) {}
-        ulamBtns(aOn);
+        stripSet(aOn); if (ctx2.requestRender) ctx2.requestRender();
       } };
       MB2.push({
         id: "hei-aliyot-open", label: "פתח את העליות", labelOn: "סגור את העליות", removal: true, maxDist: 320,
-        title: "מסיר את כותל ההיכל המזרחי ואת חזית האולם ותקרתו, ומראה ממזרח, לאורך הבית, את ההיכל, את שכבות התקרה — אמה כיור ובית דלפה, תקרה ומעזיבה — את העלייה ואת תקרתה (מידות ד, ו). כלי צפייה בלבד.",
+        title: "פותח פס ברוחב ההיכל, לכל הגובה: כותל ההיכל המזרחי, ומחזית האולם ותקרתו רק מה שכנגד ההיכל (הצדדים נשארים סגורים); ומראה ממזרח, לאורך הבית, את ההיכל, את שכבות התקרה — אמה כיור ובית דלפה, תקרה ומעזיבה — את העלייה ואת תקרתה (מידות ד, ו). כלי צפייה בלבד.",
         anchor: () => { const c = ctx2.camera; return c && c.position.x > 20 && !aOn ? [18.6, 90, 0] : (aOn ? [18.6, 90, 0] : null); },
         get: () => aOn,
         set: (v) => { ctx2.shared.aliyotOpenB2.set(v); if (aOn) { try { if (ctx2.ui && typeof ctx2.ui.fly === "function") ctx2.ui.fly([175, 70, 0], [-30, 68, 0]); } catch (_) {} } }
@@ -3768,7 +3784,7 @@
       const face = H2.wall(g, { axis: "z", length: 17.1, height: 42, thickness: 0.15, mat: M2.gold, occlude: false, cx: 1.6, cz: zc, y: F, openings: hole });
       if (s2 > 0) cut.push(body, face);
       else ctx2.__pishBodyN = body;
-      (ctx2.sectionCut = ctx2.sectionCut || []).push(body, face);   // SECTION_E_700
+      // (HEICHAL_STRIP_700: כותלי הפשפשים שבצדי השער נשארים - הצדדים סגורים)
     }
     // SECTION_E_700 (יוני, 18.12.2026: ״המבט של העליות הפתוחות שרואים בהם את התקרה והכיור וכו׳ צריך להיות כב1״; ״ביקשתי שב2 יהיה כמו ב1״):
     // THE SECTION FROM THE EAST, as the First Temple's "בית דילפא" (70-ui.js setSection, ctx.sectionCut): the house's east wall - the gate's

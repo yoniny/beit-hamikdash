@@ -3252,7 +3252,7 @@
         const waterM = new MeshStandardMaterial({ color: 0x6f8f96, roughness: 0.15, metalness: 0.1 });
         const waterG = new CylinderGeometry(1.2, 1.2, 0.02, 32);
         let q = 1812026; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
-        for (const [x, z] of [[47, -22.6], [50.6, -22.6], [54.2, -22.6]]) {
+        for (const [x, z] of [[79.8, -28], [79.8, -24.5], [79.8, -21]]) {   // GIGIYOT_FLOOR_700 (יוני, 19.12.2026: ״לא יכול להיות בתוך האיצטבאות״): על רצפה פנויה בצפון־מזרח המזבח, בין סוף האיצטבאות (x 76) לבין המדרגה (x 83)
           const t = new Mesh(tubG, M2.gold); t.position.set(x, F, z); t.castShadow = true; GG.add(t);
           const w = new Mesh(waterG, waterM); w.position.set(x, F + 0.92, z); GG.add(w);
           for (let k = 0; k < 9; k++) {   // ערבות ארוכות, עומדות בגיגית ונוטות לצדדים
@@ -3267,7 +3267,7 @@
             const lm = new Mesh(mergeGeometries(lv), leafM); GG.add(lm);
           }
         }
-        ctx2.labels.push({ text: "בשבת — ״מלקטין אותן מערב שבת ומניחים אותן בגיגיות של זהב, כדי שלא יכמשו״ (סוכה ד, ו)", x: 50.6, y: F + 9.5, z: -22.6 + 12.5, size: 1.2, layer: "aravahGigiyot" });
+        ctx2.labels.push({ text: "בשבת — ״מלקטין אותן מערב שבת ומניחים אותן בגיגיות של זהב, כדי שלא יכמשו״ (סוכה ד, ו)", x: 79.8, y: F + 9.5, z: -24.5 + 12.5, size: 1.2, layer: "aravahGigiyot" });
         ctx2.layers = ctx2.layers || {}; ctx2.layers.aravahGigiyot = GG;
       };
       const tefOn = (on) => { const TO = SH.tefOff || (SH.tefOff = new Set()); if (on) TO.add("aravah"); else TO.delete("aravah"); };
