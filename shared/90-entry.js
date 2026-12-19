@@ -4524,6 +4524,7 @@
       setTimeout(go, 100);                              // the tab was hidden meanwhile: do not wait for a frame
     });
   }
+  let ent_clipWarmLater = null;   // CLIP_WARM_LATER_700
   async function initModules() {
     const MODULES = [
       //@@slot initModules
@@ -4579,7 +4580,13 @@
         // ההתקרבות״): החיתוך המקומי (localClippingEnabled) נדלק רק בדרך - בלשכות, בפתח הלול, בעמודי הפרה - וכל חומר שיש לו מישורי
         // חיתוך קיבל אז תוכנית חדשה באמצע התעופה (במדידה: 13 תוכניות, עד כמה שניות בתמונה אחת במחשב חלש). כאן הן מוכנות מראש,
         // מאחורי המסך: אותו הידור, פעם נוספת כשהחיתוך המקומי דלוק. חומר בלי מישורי חיתוך - אותה תוכנית, ואינה מהודרת שוב
-        if (!renderer.localClippingEnabled) {
+        // CLIP_WARM_LATER_700 (יוני, 19.12.2026: ״המהירות של טעינת המודל... מאוד איטית״ - ״מכין את התצוגה״ עומד הכי הרבה): ההידור
+        // השני, עם החיתוך המקומי (FLY_HITCH_603), כפל את זמן ההכנה. כשיש הידור מקבילי (KHR_parallel_shader_compile - ההידור אינו
+        // עוצר את הדף) - הוא נדחה לאחר הסרת מסך הטעינה, ונעשה ברקע כשהמצלמה אינה בתעופה (ent_clipWarmLater). בלי הידור מקבילי - כמו עד כאן
+        let parC = false;
+        try { parC = !!renderer.getContext().getExtension("KHR_parallel_shader_compile"); } catch (_) {}
+        if (!renderer.localClippingEnabled && parC) ent_clipWarmLater = { ds, rt };
+        else if (!renderer.localClippingEnabled) {
           renderer.localClippingEnabled = true;
           const q1 = renderer.compileAsync(scene, camera);
           renderer.setRenderTarget(rt);
@@ -4633,6 +4640,28 @@
       setTimeout(() => loadEl.remove(), 700);
     }
     ent_mark("overlay removed (since navigation start)", performance.now(), "total");
+    // CLIP_WARM_LATER_700: ההידור עם החיתוך המקומי - עכשיו, ברקע: כשהדף גלוי, ואין תעופה. אותן קריאות כמו בטעינה
+    if (ent_clipWarmLater) {
+      const W = ent_clipWarmLater;
+      ent_clipWarmLater = null;
+      const go = () => {
+        if (document.hidden || (ctx.shared.isFlying && ctx.shared.isFlying()) || renderer.localClippingEnabled) { setTimeout(go, 700); return; }
+        const tw = performance.now();
+        try {
+          renderer.localClippingEnabled = true;
+          const q1 = renderer.compileAsync(scene, camera);
+          renderer.setRenderTarget(W.rt);
+          const q2 = renderer.compileAsync(W.ds.tiny, camera);
+          renderer.setRenderTarget(null);
+          renderer.localClippingEnabled = false;
+          Promise.race([Promise.all([q1, q2]), new Promise((r) => setTimeout(r, 15e3))]).then(() => ent_mark("clip variants (after the overlay)", performance.now() - tw, ((renderer.info && renderer.info.programs) || []).length + " programs")).catch(() => {});
+        } catch (e) {
+          try { renderer.setRenderTarget(null); renderer.localClippingEnabled = false; } catch (_) {}
+          console.warn("[load] clip warm:", e && e.message);
+        }
+      };
+      setTimeout(go, 1500);
+    }
     // (the "model loaded - developer" toast was removed)
   }
   // the "[load]" table (once, after the first visible frame): console.table + window.__loadTimes (read by the headless tests)
