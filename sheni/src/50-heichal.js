@@ -5990,13 +5990,22 @@
             // צפונה בתוך האמה - והמחתה חצתה את הפרוכת הפנימית; ובהליכה ביניהן ידיו היו ברוחב כתפיו, והמחתה והכף נגעו בשתי הפרוכות. עכשיו:
             // (א) הוא נכנס ויוצא באלכסון, דרך הכנף הפרופה (בדרום - החיצונה, בצפון - הפנימית), ופונה צפונה כבר לפני שהוא בין השתיים;
             // (ב) בין הפרוכות ידיו קרובות זו לזו, לפניו: המחתה והכף בתוך האמה, ברווח מכל פרוכת. המסלול עצמו כלשון המשנה (יומא ה, א)
+            // (ג) גופו מוסב מעט (כתפיו ברוחב האמה כמעט - 0.9), והמחתה והכף מכוונות לאורך האמה ומאוזנות, ולא בכיוון האמה של היד (שנוטה פנימה)
+            let ww7 = 0, yawT7 = o.yaw;
             if (Y.mode === "two" && o.yaw != null) {
-              const cl = (v) => Math.max(0, Math.min(1, v)), w = Math.min(cl((-43.9 - o.x) / 0.6), cl((o.x + 45.95) / 0.6)), ww = w * w * (3 - 2 * w);
-              if (ww > 0.001) { const sn = Math.sin(o.yaw), c = Math.cos(o.yaw), nx = o.x + sn * 0.45, nz = o.z + c * 0.45;
-                o.armR = { p: [(nx - c * 0.3) + (-44.84 - (nx - c * 0.3)) * ww, o.y + 1.85, nz + sn * 0.3 * (1 - ww)], w: ww };
-                o.armL = { p: [(nx + c * 0.3) + (-45.24 - (nx + c * 0.3)) * ww, o.y + 1.92, (nz - sn * 0.3 * (1 - ww)) - c * 0.12 * ww], w: ww }; }
+              const cl = (v) => Math.max(0, Math.min(1, v)), w = Math.min(cl((-43.9 - o.x) / 0.6), cl((o.x + 45.95) / 0.6)); ww7 = w * w * (3 - 2 * w);
+              if (ww7 > 0.001) { const sn = Math.sin(o.yaw), c = Math.cos(o.yaw), nx = o.x + sn * 0.5, nz = o.z + c * 0.5;
+                o.armR = { p: [(nx - c * 0.3) + (-44.8 - (nx - c * 0.3)) * ww7, o.y + 1.85, nz + sn * 0.3 * (1 - ww7)], w: ww7 };
+                o.armL = { p: [(nx + c * 0.3) + (-45.24 - (nx + c * 0.3)) * ww7, o.y + 1.92, (nz - sn * 0.3 * (1 - ww7)) - c * 0.14 * ww7], w: ww7 };
+                o.yaw = o.yaw - 0.5 * ww7; }
             }
             KOH.pose(o);
+            if (props) for (const g of [props.r, props.l]) {   // PAN_CLEAR_700 (ג)
+              g.rotation.set(1.55, 0, 0);
+              if (ww7 > 0.001 && g.parent) { g.parent.updateWorldMatrix(true, false); const pq = g.parent.getWorldQuaternion(new Quaternion()), wq = pq.clone().multiply(g.quaternion);
+                const ax = new Vector3(0, 0, 1).applyQuaternion(wq).normalize(), dq = new Quaternion().setFromUnitVectors(ax, new Vector3(Math.sin(yawT7), 0, Math.cos(yawT7)));
+                const dk = new Quaternion().slerp(dq, ww7); g.quaternion.copy(pq.invert().multiply(dk.multiply(wq))); }
+            }
             hp = [p[1], p[2]];
           } else if (t < B[0][0]) hp = insidePose(t);   // YK_KK_488 (until now: hidden)
           else { const p = at(B, t); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true }); hp = [p[1], p[2]]; }
