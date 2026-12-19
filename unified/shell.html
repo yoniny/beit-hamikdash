@@ -1099,13 +1099,14 @@ __BACKGROUND_SVG__
 })();
 </script>
 <script>
-/* THEME_INV_700 (יוני, 19.12.2026): ״נראות״ - הצבעים ההפוכים שנבחרו בסרגל של אחד הבתים חלים גם על מסך הבחירה (אירוע storage). הבתים עצמם - בתוך המסגרות, כל אחד לבדו */
+/* THEME_INV_700 (יוני, 19.12.2026): ״נראות״ - ערכת הצבעים שנבחרה בסרגל של אחד הבתים חלה גם על מסך הבחירה (אירוע storage). אותם מסננים כמו ב־70-ui.js */
 (function () {
-  var K = "tm.ui.inv", st = document.createElement("style");
-  st.textContent = "html.tm-inv body>:not(iframe):not(script):not(style){filter:invert(1) hue-rotate(180deg)}html.tm-inv body>:not(iframe) img{filter:invert(1) hue-rotate(180deg)}";
-  document.head.appendChild(st);
+  var K = "tm.ui.theme", T = { inv: ["invert(1) hue-rotate(180deg)", "hue-rotate(180deg) invert(1)"], blue: ["hue-rotate(180deg)", "hue-rotate(180deg)"], lblue: ["invert(1)", "invert(1)"], gray: ["grayscale(1)", ""] };
+  var css = "";
+  for (var k in T) { var s = 'html[data-tm-theme="' + k + '"]'; css += s + " body>:not(iframe):not(script):not(style){filter:" + T[k][0] + "}" + (T[k][1] ? s + " body>:not(iframe) img{filter:" + T[k][1] + "}" : ""); }
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   var get = function () { try { return window.localStorage ? window.localStorage.getItem(K) : null; } catch (_) { return null; } };
-  var apply = function (v) { document.documentElement.classList.toggle("tm-inv", v === "1"); };
+  var apply = function (v) { if (v && T[v]) document.documentElement.setAttribute("data-tm-theme", v); else document.documentElement.removeAttribute("data-tm-theme"); };
   apply(get());
   window.addEventListener("storage", function (e) { if (e && e.key === K) apply(e.newValue); });
 })();

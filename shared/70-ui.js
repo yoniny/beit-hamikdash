@@ -4700,43 +4700,105 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // small form: the kind, the text and "שלח"; the details get the version, the view or the open card, the camera and the readings now
       // chosen. Outside Otzaria (no window.Otzaria.call: the standalone HTML file, a browser) there is no link. =====
       // THEME_INV_700 (יוני, 19.12.2026: ״בסרגל הקשיח תעשה אייקון של נראות כזה (כמו שיש בתוכנות) ברירת המחדל היא מה שיש היום ושיהיה
-      // אפשר להפוך בדיוק את הצבעים״): כפתור ״נראות״ בסרגל. לחיצה הופכת את צבעי הממשק בדיוק (הפיכה, וסיבוב הגוון בחצי סיבוב - כך החום
-      // נשאר חום: הכהה נעשה בהיר והבהיר כהה). המודל עצמו (הקנבס) אינו משתנה. ברירת המחדל - כמו עד היום. ההגדרה נשמרת (localStorage
-      // ובאוצריא storage), ובמעטפת המאוחדת עוברת גם למסך הבחירה ולבית השני (אירוע storage)
+      // אפשר להפוך בדיוק את הצבעים״; 19:36: ״תוסיף לערכת נושא גם צבע כחול, ואולי עוד צבעים״): כפתור ״נראות״ בסרגל, ובו רשימת ערכות.
+      // כל ערכה היא מסנן אחד על כל הממשק (לא על הקנבס - המודל אינו משתנה): ״חום בהיר״ - הפיכה וחצי סיבוב גוון (הפיכה מדויקת, החום
+      // נשאר חום); ״כחול כהה״ - חצי סיבוב גוון; ״כחול בהיר״ - הפיכה בלבד; ״אפור״ - בלי צבע. התמונות שבתוך הממשק מקבלות את המסנן ההפוך,
+      // ונשארות כמות שהן. ברירת המחדל - כמו עד היום. ההגדרה נשמרת (localStorage ובאוצריא storage), ובמעטפת עוברת גם למסך הבחירה
       {
-        const INV_KEY = "tm.ui.inv";
-        if (!document.getElementById("tm-inv-css")) {
+        const TH_KEY = "tm.ui.theme";
+        const THEMES = [
+          { k: "", n: "חום כהה (רגיל)", f: "", r: "", sw: ["#2a2016", "#f0e4c8"] },
+          { k: "inv", n: "חום בהיר", f: "invert(1) hue-rotate(180deg)", r: "hue-rotate(180deg) invert(1)", sw: ["#e6dcd2", "#261a00"] },
+          { k: "blue", n: "כחול כהה", f: "hue-rotate(180deg)", r: "hue-rotate(180deg)", sw: ["#19232d", "#d9e5ff"] },
+          { k: "lblue", n: "כחול בהיר", f: "invert(1)", r: "invert(1)", sw: ["#d5dfe9", "#0f1b37"] },
+          { k: "gray", n: "אפור", f: "grayscale(1)", r: "", sw: ["#2e2e2e", "#e6e6e6"] }
+        ];
+        if (!document.getElementById("tm-theme-css")) {
           const st = document.createElement("style");
-          st.id = "tm-inv-css";
-          st.textContent = "html.tm-inv body>:not(#main):not(script):not(style),html.tm-inv #main>:not(canvas){filter:invert(1) hue-rotate(180deg)}" +
-            "html.tm-inv body>:not(#main) img,html.tm-inv #main>:not(canvas) img{filter:invert(1) hue-rotate(180deg)}" +
-            "html.tm-inv #tm-theme-btn{box-shadow:inset 0 0 0 1.5px currentColor}";
+          st.id = "tm-theme-css";
+          st.textContent = THEMES.filter((t) => t.k).map((t) => {
+            const sel = 'html[data-tm-theme="' + t.k + '"]';
+            return sel + " body>:not(#main):not(script):not(style)," + sel + " #main>:not(canvas){filter:" + t.f + "}" +
+              (t.r ? sel + " body>:not(#main) img," + sel + " #main>:not(canvas) img{filter:" + t.r + "}" : "");
+          }).join("") +
+            "#tm-theme-menu{position:fixed;z-index:60;min-width:176px;padding:6px;border-radius:12px;background:var(--tm-ui-box,#30251b);border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));box-shadow:var(--tm-ui-shadow,0 8px 26px rgba(10,6,2,.55));direction:rtl}" +
+            "#tm-theme-menu[hidden]{display:none}" +
+            "#tm-theme-menu .t{font-size:12px;color:var(--tm-ui-dim,#c4b28c);padding:4px 8px 6px}" +
+            "#tm-theme-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--tm-ui-ink,#f0e4c8);font:inherit;font-size:14px;cursor:pointer;text-align:right}" +
+            "#tm-theme-menu button:hover,#tm-theme-menu button:focus-visible{background:var(--tm-ui-btn,rgba(201,168,76,.13));outline:none}" +
+            "#tm-theme-menu button.on{background:var(--tm-ui-on,#c9a84c);color:var(--tm-ui-on-ink,#1a1200)}" +
+            "#tm-theme-menu .sw{flex:0 0 auto;width:26px;height:18px;border-radius:5px;border:1px solid rgba(128,128,128,.6);display:flex;overflow:hidden}" +
+            "#tm-theme-menu .sw i{flex:1}";
           document.head.appendChild(st);
         }
         const inOtzT = typeof window.Otzaria !== "undefined" && !!window.Otzaria && typeof window.Otzaria.call === "function";
         const tb = document.createElement("button");
         tb.type = "button";
         tb.id = "tm-theme-btn";
-        const apply = (on) => {
-          document.documentElement.classList.toggle("tm-inv", !!on);
-          tb.title = on ? "נראות: צבעים הפוכים — לחיצה מחזירה לצבעים הרגילים" : "נראות: לחיצה הופכת את צבעי הממשק (כהה על בהיר)";
-          tb.setAttribute("aria-pressed", on ? "true" : "false");
+        tb.title = "נראות: ערכת הצבעים של הממשק";
+        tb.setAttribute("aria-haspopup", "true");
+        tb.setAttribute("aria-expanded", "false");
+        const menu = document.createElement("div");
+        menu.id = "tm-theme-menu";
+        menu.setAttribute("role", "menu");
+        menu.hidden = true;
+        const mt = document.createElement("div");
+        mt.className = "t";
+        mt.textContent = "ערכת צבעים";
+        menu.appendChild(mt);
+        const known = (k) => THEMES.some((t) => t.k === k);
+        const cur = () => document.documentElement.getAttribute("data-tm-theme") || "";
+        const items = [];
+        const apply = (k) => {
+          k = known(k) ? k : "";
+          if (k) document.documentElement.setAttribute("data-tm-theme", k);
+          else document.documentElement.removeAttribute("data-tm-theme");
+          for (const it of items) { const on = it.dataset.k === k; it.classList.toggle("on", on); it.setAttribute("aria-checked", on ? "true" : "false"); }
         };
-        const isOn = () => document.documentElement.classList.contains("tm-inv");
-        apply(lsGet(INV_KEY) === "1");
+        const save = (k) => {
+          lsSet(TH_KEY, k);
+          if (inOtzT) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: TH_KEY, value: k })).catch(() => {}); } catch (_) {} }
+        };
+        const close = () => { menu.hidden = true; tb.setAttribute("aria-expanded", "false"); };
+        for (const t of THEMES) {
+          const it = document.createElement("button");
+          it.type = "button";
+          it.dataset.k = t.k;
+          it.setAttribute("role", "menuitemradio");
+          const sw = document.createElement("span");
+          sw.className = "sw";
+          for (const c of t.sw) { const i = document.createElement("i"); i.style.background = c; sw.appendChild(i); }
+          const nm = document.createElement("span");
+          nm.textContent = t.n;
+          it.appendChild(sw);
+          it.appendChild(nm);
+          it.addEventListener("click", (e) => { e.stopPropagation(); apply(t.k); save(t.k); close(); });
+          items.push(it);
+          menu.appendChild(it);
+        }
+        document.body.appendChild(menu);
+        apply(lsGet(TH_KEY) || "");
         topbarAdd(tb, 45, "theme", "נראות");
-        if (inOtzT) {
-          Promise.resolve().then(() => window.Otzaria.call("storage.get", { key: INV_KEY })).then((r) => {
-            if (r && r.success !== false && (r.data === "1" || r.data === "0") && lsGet(INV_KEY) == null) apply(r.data === "1");
+        if (inOtzT && lsGet(TH_KEY) == null) {
+          Promise.resolve().then(() => window.Otzaria.call("storage.get", { key: TH_KEY })).then((r) => {
+            if (r && r.success !== false && typeof r.data === "string" && known(r.data) && lsGet(TH_KEY) == null) apply(r.data);
           }).catch(() => {});
         }
-        tb.addEventListener("click", () => {
-          const on = !isOn();
-          apply(on);
-          lsSet(INV_KEY, on ? "1" : "0");
-          if (inOtzT) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: INV_KEY, value: on ? "1" : "0" })).catch(() => {}); } catch (_) {} }
+        tb.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!menu.hidden) { close(); return; }
+          const r = tb.getBoundingClientRect();
+          menu.hidden = false;
+          const w = menu.offsetWidth || 180;
+          menu.style.top = Math.round(r.bottom + 6) + "px";
+          menu.style.left = Math.round(Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2))) + "px";
+          tb.setAttribute("aria-expanded", "true");
+          const on = items.find((x) => x.dataset.k === cur());
+          if (on) on.focus();
         });
-        window.addEventListener("storage", (e) => { if (e && e.key === INV_KEY) apply(e.newValue === "1"); });
+        document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) close(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { close(); tb.focus(); } });
+        window.addEventListener("storage", (e) => { if (e && e.key === TH_KEY) apply(e.newValue || ""); });
       }
       if (typeof window.Otzaria !== "undefined" && window.Otzaria && typeof window.Otzaria.call === "function") {
         // THANKS_501 (יוני, 9.12.2026 21:08: ״תוסיף גם בדיווח וגם במשוב אפשרות לכתוב תודה!״): ״תודה״ - באוצריא אין סוג כזה, ולכן הוא
