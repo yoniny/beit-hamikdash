@@ -2194,7 +2194,10 @@
     // its teeth (decision 57: "קול דפיקת שיני הגלגל"), and a crank on its north end. Measures and the wheels' colour (as drawn) - model
     // choices. KIYOR_PLACE_470: built by relayout() where the layout puts it (craneG; on the steps on a stone footing up to the highest
     // step under it), the arm as long as the way to the base and to the well (L.ARM)
-    const pulMat = new MeshStandardMaterial({ color: 0x9c8cb0, roughness: 0.55 });
+    // MUKHNI_SILVER_700 (יוני, 19.12.2026 22:02: ״תשנה את צבעם של גלגלי המוכני בב2 לכסוף (שני העליונים והתחתון)״): שלושת הגלגלים כסופים -
+    // שתי הגלגלות שעל הזרוע, וגלגל השיניים שלמטה עם שיניו (עד כאן: הגלגלות סגלגלות־אפורות, וגלגל השיניים זהב - GEAR_GOLD_441, 25.11.2026).
+    // הצבע - בחירת מודל
+    const pulMat = new MeshStandardMaterial({ color: 0xd9dee4, metalness: 0.9, roughness: 0.28, emissive: 0x202428, emissiveIntensity: 0.3 });
     const coilM = new MeshStandardMaterial({ color: 0x8a6a3e, roughness: 1 });
     const crankM = new MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.8 });
     const WYR = 2.7, PZ = 0.55;   // the windlass's axle (along z) over the machine's footing; the posts at +-PZ
@@ -2233,8 +2236,8 @@
         for (let k = 0; k < 7; k++) { const c = new Mesh(new TorusGeometry(0.34, 0.045, 6, 16), coilM); c.position.z = -PZ + 0.3 + k * ((2 * PZ - 0.6) / 6); wheelG.add(c); }   // the rope wound on it
         // the toothed wheel (south, outside the post) and its teeth
         const GZ = PZ + 0.38;
-        const gw = new Mesh(new CylinderGeometry(0.62, 0.62, 0.16, 28), M2.gold); gw.rotation.x = Math.PI / 2; gw.position.z = GZ; wheelG.add(gw);   // GEAR_GOLD_441 (the user 25.11.2026: "צבע גלגל השינים במוכני - זהב"): the toothed wheel and its teeth golden
-        const tg = new BoxGeometry(0.14, 0.2, 0.16), ti = new InstancedMesh(tg, M2.gold, 20), m4t = new Matrix4(), qt = new Quaternion(), et = new Euler(), pt = new Vector3(), sv = new Vector3(1, 1, 1);
+        const gw = new Mesh(new CylinderGeometry(0.62, 0.62, 0.16, 28), pulMat); gw.rotation.x = Math.PI / 2; gw.position.z = GZ; wheelG.add(gw);   // MUKHNI_SILVER_700: גלגל השיניים ושיניו כסופים (GEAR_GOLD_441, 25.11.2026 - זהב - הוחלף לבקשת יוני)
+        const tg = new BoxGeometry(0.14, 0.2, 0.16), ti = new InstancedMesh(tg, pulMat, 20), m4t = new Matrix4(), qt = new Quaternion(), et = new Euler(), pt = new Vector3(), sv = new Vector3(1, 1, 1);
         for (let k = 0; k < 20; k++) { const a = (k * Math.PI * 2) / 20; et.set(0, 0, a); qt.setFromEuler(et); pt.set(-Math.sin(a) * 0.7, Math.cos(a) * 0.7, GZ); m4t.compose(pt, qt, sv); ti.setMatrixAt(k, m4t); }
         wheelG.add(ti);
         // the crank (north, outside the post): its arm and handle
