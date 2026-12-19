@@ -4711,7 +4711,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           { k: "inv", n: "חום בהיר", f: "invert(1) hue-rotate(180deg)", r: "hue-rotate(180deg) invert(1)", sw: ["#e6dcd2", "#261a00"] },
           { k: "blue", n: "כחול כהה", f: "hue-rotate(180deg)", r: "hue-rotate(180deg)", sw: ["#19232d", "#d9e5ff"] },
           { k: "lblue", n: "כחול בהיר", f: "invert(1)", r: "invert(1)", sw: ["#d5dfe9", "#0f1b37"] },
-          { k: "gray", n: "אפור", f: "grayscale(1)", r: "", sw: ["#2e2e2e", "#e6e6e6"] }
+          { k: "gray", n: "אפור", f: "grayscale(1)", r: "", sw: ["#2e2e2e", "#e6e6e6"] },
+          // (יוני, 19:40: ״אולי לבן וכיתוב שחור״) - בלי צבע, הפוך, ובניגוד חזק: רקע לבן וכתב שחור
+          { k: "white", n: "לבן, כתב שחור", f: "grayscale(1) invert(1) contrast(1.4)", r: "contrast(0.715) invert(1)", sw: ["#ffffff", "#000000"] }
         ];
         if (!document.getElementById("tm-theme-css")) {
           const st = document.createElement("style");

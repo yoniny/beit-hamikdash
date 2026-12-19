@@ -1101,7 +1101,7 @@ __BACKGROUND_SVG__
 <script>
 /* THEME_INV_700 (יוני, 19.12.2026): ״נראות״ - ערכת הצבעים שנבחרה בסרגל של אחד הבתים חלה גם על מסך הבחירה (אירוע storage). אותם מסננים כמו ב־70-ui.js */
 (function () {
-  var K = "tm.ui.theme", T = { inv: ["invert(1) hue-rotate(180deg)", "hue-rotate(180deg) invert(1)"], blue: ["hue-rotate(180deg)", "hue-rotate(180deg)"], lblue: ["invert(1)", "invert(1)"], gray: ["grayscale(1)", ""] };
+  var K = "tm.ui.theme", T = { inv: ["invert(1) hue-rotate(180deg)", "hue-rotate(180deg) invert(1)"], blue: ["hue-rotate(180deg)", "hue-rotate(180deg)"], lblue: ["invert(1)", "invert(1)"], gray: ["grayscale(1)", ""], white: ["grayscale(1) invert(1) contrast(1.4)", "contrast(0.715) invert(1)"] };
   var css = "";
   for (var k in T) { var s = 'html[data-tm-theme="' + k + '"]'; css += s + " body>:not(iframe):not(script):not(style){filter:" + T[k][0] + "}" + (T[k][1] ? s + " body>:not(iframe) img{filter:" + T[k][1] + "}" : ""); }
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
