@@ -2197,7 +2197,8 @@
     // MUKHNI_SILVER_700 (יוני, 19.12.2026 22:02: ״תשנה את צבעם של גלגלי המוכני בב2 לכסוף (שני העליונים והתחתון)״): שלושת הגלגלים כסופים -
     // שתי הגלגלות שעל הזרוע, וגלגל השיניים שלמטה עם שיניו (עד כאן: הגלגלות סגלגלות־אפורות, וגלגל השיניים זהב - GEAR_GOLD_441, 25.11.2026).
     // הצבע - בחירת מודל
-    const pulMat = new MeshStandardMaterial({ color: 0xd9dee4, metalness: 0.9, roughness: 0.28, emissive: 0x202428, emissiveIntensity: 0.3 });
+    // (כמתכון הזהב של הבית - מתכת למחצה, והארה משלה - כדי שלא ייראה אפור כהה בצל)
+    const pulMat = new MeshStandardMaterial({ color: 0xe9edf1, metalness: 0.5, roughness: 0.3, envMapIntensity: 1.3, emissive: 0x4a4e55, emissiveIntensity: 0.45 });
     const coilM = new MeshStandardMaterial({ color: 0x8a6a3e, roughness: 1 });
     const crankM = new MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.8 });
     const WYR = 2.7, PZ = 0.55;   // the windlass's axle (along z) over the machine's footing; the posts at +-PZ

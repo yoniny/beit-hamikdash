@@ -46,18 +46,46 @@
     if (!FKW) return;
     // GATEKEEPERS_REAL_700 (יוני, 18.12.2026, ממצא 8 בסריקה: ״כן״ - מראה אמיתי): עשרים וארבעה השוערים (30-courts.js, השכבה gatekeepers)
     // היו גליל ועליו כדור - עכשיו דמות של ממש מן הערכה, בבגד בהיר, במקום הגליל והכדור (העיגול והקרן שמעליו נשארים). השוער שמקומו לא
-    // נתפרש (pale) - שקוף למחצה, כמו עד כאן. פניהם אל מרכז הבית - בחירת מודל
+    // נתפרש (pale) - שקוף למחצה, כמו עד כאן.
+    // GATEKEEPERS_FACE_700 (סריקת השינויים, ממצא 11: שוער שפניו אל הכותל; יוני, 19.12.2026 22:29: ״לא יצור תקלות חדשות? אם לא סובב״):
+    // עד כאן פני כולם אל מרכז הבית, ושוערי העזרה, שעומדים מחוץ לכותלה, עמדו ופניהם אל הכותל. עכשיו פני השוער החוצה, אל הבא לשער:
+    // מי שכותל סמוך מאחוריו (עד חמש אמות) - גבו אל הכותל; מי שעומד לפנים מן הכותל שהוא שומר (שוערי הר הבית, שבע אמות ממנו) - פניו
+    // אליו ואל שערו; ואחרת - החוצה בציר הרחוק יותר מן המרכז. לעולם לא אל כותל שקרוב משתי אמות וחצי (קרן אל כותלי החצרות, ctx.H.OCC).
+    // הכיוון - בחירת מודל
     try {
       const gk = ctx.layers && ctx.layers.gatekeepers;
       if (gk) {
         const FKG = tm_figKit(ctx, ark_kit(), gk);
         let n = 0;
+        // GATEKEEPERS_FACE_700: המרחק אל כותל חצר בכיוון (dx, dz), בגובה החזה
+        const OCCW = ctx.H && Array.isArray(ctx.H.OCC) ? ctx.H.OCC.filter((o) => o && o.isMesh) : [];
+        const rcG = new Raycaster(), oG = new Vector3(), dG = new Vector3();
+        try { ctx.root.updateMatrixWorld(true); } catch (_) {}
+        const wallAt = (x, y, z, dx, dz, far) => {
+          if (!OCCW.length) return Infinity;
+          rcG.set(oG.set(x, y + 1.4, z), dG.set(dx, 0, dz)); rcG.near = 0; rcG.far = far;
+          let h = []; try { h = rcG.intersectObjects(OCCW, false); } catch (_) {}
+          return h.length ? h[0].distance : Infinity;
+        };
+        const gkYaw = (x, y, z) => {
+          const sx = x >= 0 ? 1 : -1, sz = z >= 0 ? 1 : -1;
+          let best = null;
+          for (const [dx, dz, off] of [[sx, 0, Math.abs(x)], [0, sz, Math.abs(z)]]) {   // החוצה, בכל אחד משני הצירים
+            const ahead = wallAt(x, y, z, dx, dz, 12);
+            if (ahead < 2.5) continue;
+            const behind = wallAt(x, y, z, -dx, -dz, 5);
+            const sc = behind < 5 ? behind : ahead < 12 ? 100 + ahead : 1000 - off;
+            if (!best || sc < best.sc) best = { sc, dx, dz };
+          }
+          if (!best) for (const [dx, dz] of [[-sx, 0], [0, -sz]]) { if (wallAt(x, y, z, dx, dz, 12) >= 2.5) { best = { dx, dz }; break; } }
+          return best ? Math.atan2(best.dx, best.dz) : Math.atan2(-x, -z);
+        };
         for (const f of gk.children.slice()) {
           if (!f.isGroup || !f.userData.far) continue;
           const parts = f.children.filter((c) => c.isMesh && !f.userData.far.includes(c));
           const pale = parts.some((c) => c.material && c.material.transparent);
           const K = FKG.kohen(40 + n++, "gatekeeper", 0xe8dfc8);
-          const yaw = Math.atan2(-f.position.x, -f.position.z);
+          const yaw = gkYaw(f.position.x, f.position.y, f.position.z);   // GATEKEEPERS_FACE_700
           FKG.stand(K, f.position.x, f.position.y, f.position.z, yaw, 0);
           if (pale) K.G.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.5; o.castShadow = false; } });
           for (const c of parts) c.visible = false;

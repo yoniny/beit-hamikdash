@@ -3246,6 +3246,11 @@
       // ערבות, על רצפת העזרה בצפון המזבח. מספרן, צורתן, גודלן ומקומן - בחירות מודל (המקום לא נתפרש)
       const GG = new Group(); GG.name = "aravahGigiyot"; GG.visible = false; AG.add(GG);
       let ggBuilt = false;
+      // GIG_LABEL_700 (19.12.2026): התווית של הגיגיות נרשמת כאן, בבניית הבית, עם שאר תוויות הערבה - עד כאן נרשמה רק כשהגיגיות נבנו
+      // (אחרי שתמונות התוויות כבר נעשו), ולכן לא הוצגה כלל. היא נראית רק כשגם ההדגמה וגם הגיגיות מוצגות, וזזה עם המזבח כמו שאר התוויות (LB)
+      { ctx2.layers = ctx2.layers || {}; ctx2.layers.aravahGigiyot = GG;
+        const l = { text: "בשבת — ״מלקטין אותן מערב שבת ומניחים אותן בגיגיות של זהב, כדי שלא יכמשו״ (סוכה ד, ו)", x: 79.8, y: F + 9.5, z: -24.5 + 12.5, size: 1.2, layers: ["aravahDemo", "aravahGigiyot"] };
+        ctx2.labels.push(l); LB.push([l, -24.5]); }
       const buildGig = () => {
         if (ggBuilt) return; ggBuilt = true;
         const tubG = new LatheGeometry([[0, 0], [0.9, 0], [1.05, 0.08], [1.2, 0.5], [1.32, 1.0], [1.4, 1.05], [1.3, 1.08], [1.18, 0.55], [1.02, 0.14], [0, 0.12]].map(([r, y]) => new Vector2(r, y)), 32);
@@ -3267,8 +3272,6 @@
             const lm = new Mesh(mergeGeometries(lv), leafM); GG.add(lm);
           }
         }
-        ctx2.labels.push({ text: "בשבת — ״מלקטין אותן מערב שבת ומניחים אותן בגיגיות של זהב, כדי שלא יכמשו״ (סוכה ד, ו)", x: 79.8, y: F + 9.5, z: -24.5 + 12.5, size: 1.2, layer: "aravahGigiyot" });
-        ctx2.layers = ctx2.layers || {}; ctx2.layers.aravahGigiyot = GG;
       };
       const tefOn = (on) => { const TO = SH.tefOff || (SH.tefOff = new Set()); if (on) TO.add("aravah"); else TO.delete("aravah"); };
       SH.aravah = {
