@@ -413,6 +413,8 @@ __BACKGROUND_SVG__
   // link near it -> the house written for the book. The event goes on to the house with ITS item's id (a house knows its button).
   var ALL_ITEMS = [];
   HOUSES.forEach(function (h) { ALL_ITEMS = ALL_ITEMS.concat(CFG.houses[h].items || []); });
+  // ONE_BUTTON_700: מ־7.0.0 יש במניפסט כפתור אחד (CFG.item), שאינו של אף בית - הבית נבחר לפי הספר, והאירוע נמסר לבית במזהה הכפתור שלו
+  if (typeof CFG.item === "string" && CFG.item && ALL_ITEMS.indexOf(CFG.item) < 0) ALL_ITEMS.push(CFG.item);
   function num(x) { return typeof x === "number" && isFinite(x) ? x : typeof x === "string" && /^\d+$/.test(x) ? +x : null; }
   function normT(t) { return String(t == null ? "" : t).replace(/[֑-ׇ]/g, "").replace(/[׳״'"`]/g, "").replace(/\s+/g, " ").trim(); }
   // the reading position of an event (or of its param): the item, the book's id and title, the line

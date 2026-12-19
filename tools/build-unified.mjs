@@ -15,9 +15,10 @@
 //
 // The unified manifest is unified/manifest.json (id = בית ראשון's id, so the store updates the installed plugin).
 // 2.0.4: ONE button in the books, "פתח בתוסף בית המקדש" (the user, 11.11.2026: "אם יש ספרים הנמצאים בשתי הבתים תאחד ותסיר כפתורים").
-// Otzaria allows a plugin two toolbar items, each bound to one program of at most 77 book ids: the manifest carries two items of the
-// SAME title on two DISJOINT programs, written here from unified/books.json (each house's own books; the books of both houses with
-// their default house; tools204/gen_unified_books.py). The shell's routing table (which book -> which house; the houses' base books
+// ONE_BUTTON_700 (20.12.2026): until 6.0.2 the manifest carried two items of the SAME title on two DISJOINT programs of 77 books -
+// and Otzaria, which shows a plugin's bound items only when ALL their programs match the open book, showed neither, in any book.
+// Now: one item on one program of at most 77 books for both houses, written here from unified/books.json (each house's own books;
+// the books of both houses with their default house). The shell's routing table (which book -> which house; the houses' base books
 // and their lines, for the links of the line being read in a book of both) is written here too.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -127,13 +128,54 @@ for (const h of ['rishon', 'sheni']) {
 // LIB_SHARED_486: one lib.js for both houses - the two builds make it from the same source with the same options
 if (houses.rishon.lib !== houses.sheni.lib) throw new Error('the houses\' lib.js differ (LIB_SHARED_486): build both from the same shared/00-lib.js and tools');
 log('lib.js (three.js), one copy for both houses: ' + Buffer.byteLength(houses.rishon.lib) + ' bytes');
-// ---------- 2.0.4: one button in the books ----------
+// ---------- ONE_BUTTON_700 (20.12.2026): ONE button in the books, bound to ONE program ----------
+// 2.0.4 wrote two toolbar items of the same title on two DISJOINT programs (77 + 77 books). That never showed the button: Otzaria
+// shows a plugin's bound toolbar items only when EVERY one of their programs gives a non-empty output for the open book
+// (lib/plugins/declarative/services/declarative_toolbar_binding_service.dart, _rebuildPlugin: one empty output -> all the plugin's
+// items are replaced by none; docs/plugin-sdk/API_REFERENCE.md: "הקבוצה מוחלפת אטומית"). No book is in both lists, so no book had
+// the button (the owner, 19-20.12.2026: not in I Kings, not in II Chronicles; and on 11.11.2026, when 11 books WERE in both lists,
+// he saw two buttons in exactly those). So: one item, one program, and the books of both houses in it - at most 77 (a program
+// holds 256 value nodes). The shell chooses the house by the book (unified/shell.html, routeOf), as it did.
 const BOOKS = JSON.parse(read(path.join(U, 'books.json')));
+const UNI_ID = 'open-beit-hamikdash', UNI_PROGRAM = 'beit-hamikdash-books';
 const UNI_ITEM = { title: 'פתח בתוסף בית המקדש', icon: 'menorah_24_regular',
   // 2.0.18: "כפתורים באוצריא" - the choice screen's switch (unified/shell.html, BAR_KEYS.reader) writes this key of the plugin's storage;
   // never written = shown (Otzaria's `when`, from 0.9.97: docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה")
   when: { storage: { key: 'tm.ui.readerButton', notEquals: false } } };
 const MAX_BOOKS = 77;   // a program holds 256 value nodes: 13 for the two fixed checks, 2 a group of 16, 3 a book (tools196/gen_manifest_books.py)
+// the value nodes of a program, counted as Otzaria's compiler counts them (declarative_program_compiler.dart: _ValueBudget.visit in
+// _validateCondition, _validateValue, _validateLiteral) - the build fails here, and not the registration there, silently
+function programNodes(p) {
+  let n = 0;
+  const lit = (v) => { n++; if (Array.isArray(v)) v.forEach(lit); else if (v && typeof v === 'object') Object.values(v).forEach(lit); };
+  const val = (v) => {
+    n++;
+    if (Array.isArray(v)) { v.forEach(val); return; }
+    if (!v || typeof v !== 'object') return;
+    const k = Object.keys(v);
+    if (k.length === 1 && k[0][0] === '$') {
+      if (k[0] === '$literal') lit(v.$literal);
+      else if (k[0] === '$concat') v.$concat.forEach(val);
+      return;
+    }
+    Object.values(v).forEach(val);
+  };
+  const cond = (c) => {
+    n++;
+    if (c.op === 'and' || c.op === 'or') { n++; c.conditions.forEach(cond); }
+    else if (c.op === 'not') cond(c.condition);
+    else if (c.op === 'equals' || c.op === 'notEquals') { val(c.left); val(c.right); }
+    else if (c.op === 'exists' || c.op === 'notEmpty') val(c.value);
+    else throw new Error(p.id + ': a condition this count does not know: ' + c.op);
+  };
+  if (p.when) cond(p.when);
+  for (const c of p.commands) {
+    if (c.type !== 'data.choose') throw new Error(p.id + ': a command this count does not know: ' + c.type);
+    cond(c.args.condition); val(c.args.whenTrue); val(c.args.whenFalse);
+  }
+  Object.values(p.outputs).forEach(val);
+  return n;
+}
 {
   const st = manifest.contributes.startup;
   const common = Object.keys(BOOKS.common).map(Number);
@@ -141,11 +183,7 @@ const MAX_BOOKS = 77;   // a program holds 256 value nodes: 13 for the two fixed
   if (new Set(all).size !== all.length || !all.every((i) => Number.isInteger(i) && i > 0)) throw new Error('books.json: a book twice, or not a number');
   for (const h of ['rishon', 'sheni']) for (const b of BASE_BOOKS[h]) if (!BOOKS[h].includes(b)) throw new Error('books.json: ' + h + ' lacks its own book ' + b);
   for (const k of common) if (!NAMES[BOOKS.common[k]]) throw new Error('books.json: the book ' + k + ' of both houses has no default house');
-  if (all.length > 2 * MAX_BOOKS) throw new Error('books.json: ' + all.length + ' books - two programs hold ' + 2 * MAX_BOOKS);
-  // the first item's list: the First Temple's own books and, in its free places, books from the end of the other list; the second: the rest
-  const first = [...BOOKS.rishon], rest = [...BOOKS.sheni, ...common];
-  while (first.length < MAX_BOOKS && rest.length > MAX_BOOKS) first.push(rest.pop());
-  if (first.length > MAX_BOOKS || rest.length > MAX_BOOKS) throw new Error('books.json: the lists do not fit two programs');
+  if (all.length > MAX_BOOKS) throw new Error('books.json: ' + all.length + ' books - the one program holds ' + MAX_BOOKS);
   const program = (tpl, ids) => {
     const p = JSON.parse(JSON.stringify(tpl));
     const cond = p.commands[0].args.condition;
@@ -153,24 +191,29 @@ const MAX_BOOKS = 77;   // a program holds 256 value nodes: 13 for the two fixed
     const groups = [];
     for (let i = 0; i < ids.length; i += 16) groups.push({ op: 'or', conditions: ids.slice(i, i + 16).map((n) => ({ op: 'equals', left: { $context: 'reader.book.id' }, right: n })) });
     cond.conditions[2] = { op: 'or', conditions: groups };
-    p.version = 2;   // (1 until 2.0.3: each house's own list)
+    p.id = UNI_PROGRAM;
+    p.version = 3;   // (1 until 2.0.3: each house's own list; 2 until 6.0.2: two disjoint lists)
     return p;
   };
   const tR = houses.rishon.manifest.contributes.startup, tS = houses.sheni.manifest.contributes.startup;
   if (tR.programs.length !== 1 || tS.programs.length !== 1 || tR.toolbarItems.length !== 1 || tS.toolbarItems.length !== 1) throw new Error('each house must bring one program and one toolbar item');
-  st.programs = [program(tR.programs[0], first), program(tS.programs[0], rest)];
-  st.toolbarItems = [tR.toolbarItems[0], tS.toolbarItems[0]].map((t) => Object.assign({}, t, UNI_ITEM));
+  const one = program(tR.programs[0], all), nodes = programNodes(one);
+  if (nodes > 256) throw new Error('the one program has ' + nodes + ' value nodes - Otzaria allows 256');
+  const t0 = tR.toolbarItems[0];
+  if (!t0.binding || typeof t0.binding.visibleOutput !== 'string' || !(t0.binding.visibleOutput in one.outputs)) throw new Error('the toolbar item\'s binding names no output of the program');
+  st.programs = [one];
+  st.toolbarItems = [Object.assign({}, t0, UNI_ITEM, { id: UNI_ID, binding: { program: UNI_PROGRAM, visibleOutput: t0.binding.visibleOutput } })];
   const perms = new Set([...manifest.permissions, ...houses.rishon.manifest.permissions, ...houses.sheni.manifest.permissions]);
   manifest.permissions = [...perms];
   for (const h of ['rishon', 'sheni']) houses[h].cfg.books = BOOKS[h];
-  log('one button: ' + first.length + ' + ' + rest.length + ' books (' + BOOKS.rishon.length + ' of the First Temple, ' + BOOKS.sheni.length + ' of the Second, ' + common.length + ' of both)');
+  log('one button, one program: ' + all.length + ' books (' + BOOKS.rishon.length + ' of the First Temple, ' + BOOKS.sheni.length + ' of the Second, ' + common.length + ' of both), ' + nodes + ' value nodes of 256');
 }
 
 // ---------- the shell ----------
 const bridge = read(path.join(U, 'house-bridge.js'));
 const bg = read(path.join(U, 'background.svg')).replace(/<\?xml[^>]*>\s*/, '').trim();
 function shell(standalone, sourcesHtml) {
-  const cfg = { standalone, houses: {}, common: BOOKS.common };
+  const cfg = { standalone, item: UNI_ID, houses: {}, common: BOOKS.common };   // ONE_BUTTON_700: the one button's id
   for (const h of ['rishon', 'sheni']) cfg.houses[h] = houses[h].cfg;
   let s = read(path.join(U, 'shell.html'));
   s = s.replace(/\/\*__CONFIG__\*\/[\s\S]*?\/\*__END_CONFIG__\*\//, () => JSON.stringify(cfg));
