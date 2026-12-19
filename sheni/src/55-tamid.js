@@ -3669,6 +3669,36 @@
         seg(P.dr[side], Kp, [Ap[0], Ap[1] + 0.02 * FS, Ap[2]]);
       }
     };
+    // REAL_KNEEL_700 (יוני, 20.12.2026, על גיליון 311: ״גוף הכהן המקבל - גליל לבן שנגמר באוויר... אין ברכיים, שוקיים, כפות רגליים״):
+    // כריעה של ממש לכל מי שהונמך בכוונה (yFix: השוחט, המקבל, המשקה, המולח). עד כאן הדמות כולה ירדה אל תוך הרצפה כמות שהיא. עכשיו:
+    // הברכיים על הרצפה לפניו, השוקיים מקופלות לאחור על הרצפה, כפות הרגליים נראות מאחור, והכתונת על הירכיים ועל השוקיים עד הרצפה.
+    // d - כמה הונמך (אמות). הרצפה במסגרת הדמות בגובה d. צורת הכריעה - בחירת מודל
+    const setKneel = (f, d) => {
+      const on = d > 0.3;
+      if (!on) { if (f.knP) f.knP.g.visible = false; return; }
+      const P = f.sitP || sitParts(f);
+      if (!f.knP) {
+        const g = new Group(), sh = {};
+        for (const side of [1, -1]) { const m = new Mesh(SIT.gDrape, f.body.material); m.castShadow = true; g.add(m); sh[side] = m; }
+        f.lean.add(g);
+        f.knP = { g, sh };
+      }
+      P.g.visible = true; P.pel.visible = true; f.knP.g.visible = true;
+      const FS = SH.priestKit.FS, hip = FS, kr = 0.1, TH = 0.45 * FS, v = hip - d - kr, kz = Math.max(Math.sqrt(Math.max(TH * TH - v * v, 0)), 0.12), low = clamp((kz - 0.12) / 0.4, 0, 1);
+      for (const side of [1, -1]) {
+        const lg = f.legs[side];
+        lg.g.visible = true;
+        (side > 0 ? f.fl : f.fr).visible = false;
+        const Hp = [side * 0.1 * FS, hip, 0], Kp = [side * lerp(0.14, 0.2, low), d + kr, kz], Ap = [side * lerp(0.15, 0.3, low), d + 0.08, Math.min(kz - 0.4 * FS, -0.06)];
+        seg(lg.th, Hp, Kp);
+        lg.kn.position.set(Kp[0], Kp[1], Kp[2]);
+        seg(lg.sn, Kp, Ap);
+        lg.ft.rotation.set(0, Math.PI + side * 0.25 * low, 0);   // (כף הרגל לאחור)
+        lg.ft.position.set(Ap[0], d, Ap[2] - 0.02);
+        seg(P.dr[side], Hp, Kp);
+        seg(f.knP.sh[side], Kp, [Ap[0], Ap[1] + 0.02, Ap[2] + 0.1]);
+      }
+    };
     const cloakOn = (f, on) => {   // a cloak over the shoulders and the back, open before him; with the body above the waist
       if (!f.cloakG) {
         if (!on) return;
@@ -4083,6 +4113,7 @@
       f.fl.visible = f.fr.visible = lean < 1;
       if (f.neck) f.neck.rotation.x = headA;   // NIGHT_SIT_305
       if (f.legs && (sitU > 0 || f.sitP)) setSit(f, sitU);   // NIGHT_SIT_305: on his stone - after the lean and the feet
+      if (f.legs && f.body && (s.yFix || f.knP)) setKneel(f, s.yFix ? floorAt(s.x, s.z) - s.y : 0);   // REAL_KNEEL_700
       if (sitZ > 0) { f.lean.position.z = sitZ; f.fl.position.z += sitZ; f.fr.position.z += sitZ; }   // getting up: the body over the feet
       else if (f.lean.position.z !== 0) f.lean.position.z = 0;
       if (f.upper && (s.cloak || f.cloakG)) cloakOn(f, !!s.cloak);
@@ -4509,10 +4540,15 @@
           if (id === "knife" && N.knAim) {
             if (o.parent !== W.group) W.group.add(o);
             const K7 = N.knAim; _rY.set(-K7.d[0], -K7.d[1], -K7.d[2]).normalize();   // (הלהב לאורך y- של הסכין)
+            // HAND_ON_KNIFE_700 (יוני, 20.12.2026, על גיליון 311: ״היד לא באמת מחוברת״): הידית בתוך כף היד ממש - הסכין יוצאת ממקום האחיזה
+            // של ימינו אל אמצע הלהב שעל הגרון (עד כאן הונחה לפי הגרון בלבד, והיד נשארה כעשירית אמה מן הידית)
+            let g7 = null;
+            { const Gw = gripWorld(s.fig, "R"); _2v.set(Gw[0], Gw[1], Gw[2]); W.group.worldToLocal(_2v); const ex = _2v.x - K7.p[0], ey = _2v.y - K7.p[1], ez = _2v.z - K7.p[2], el = Math.hypot(ex, ey, ez);
+              if (el > 0.22 && el < 0.46) { g7 = [_2v.x, _2v.y, _2v.z]; _rY.set(ex, ey, ez).multiplyScalar(1 / el); } }
             _rX.set(0, 1, 0).cross(_rY); if (_rX.lengthSq() < 1e-6) _rX.set(0, 0, 1); _rX.normalize(); _rZ.crossVectors(_rX, _rY);   // (רוחב הלהב - z - אנכי: החוד למטה אל הגרון)
             { const zs = _rZ.y > 0 ? -1 : 1; if (zs < 0) { _rZ.multiplyScalar(-1); _rX.multiplyScalar(-1); } }
             _rM.makeBasis(_rX, _rY, _rZ); o.quaternion.setFromRotationMatrix(_rM);
-            o.position.set(K7.p[0], K7.p[1], K7.p[2]).addScaledVector(_rY, 0.33);
+            if (g7) o.position.set(g7[0], g7[1], g7[2]); else o.position.set(K7.p[0], K7.p[1], K7.p[2]).addScaledVector(_rY, 0.33);
             if (f.handK && W.hands) { f.handK.R = "fist"; setHands(f); }
             o.visible = true; continue;
           }
