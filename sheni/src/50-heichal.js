@@ -5954,6 +5954,7 @@
         };
         Object.defineProperty(Y, "on", { get: () => Y.t0 >= 0 });
         ctx2.shared.ykEntry = Y;
+        Y.dbg = () => ({ props, KOH, INS, KKG });   // (לבדיקות: הכלים שבידיו והדמות)
         ctx2.animated.push(() => {
           if (Y.t0 < 0) return;
           if (!DW.on) { Y.stop(true); return; }
