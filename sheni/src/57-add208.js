@@ -3684,7 +3684,10 @@
       const END = 40;
       // CLOSE_LOOK_603 (יוני, 15.12.2026: ״תוסיף מבט קרוב״): ברגע הנתינה על כל מקום - תנוך האוזן, בהן היד, בהן הרגל, והראש - העין מתקרבת
       // מימינו של המצורע, כאמה ממנו (פניו למערב, ימינו לצד z הקטן), ואחר כך חוזרת. נקודות המבט לפי המקומות שנמדדו על הדמות (SPOTS)
-      const CL_EAR = [[95.68, 16.45, 1.55], [95.68, 16.35, 2.4]], CL_HAND = [[95.57, 14.9, 1.36], [95.42, 14.85, 2.11]], CL_FOOT = [[95.23, 14.02, 1.85], [94.98, 13.57, 2.45]], CL_HEAD = [[95.95, 17.28, 2.25], [95.6, 16.58, 2.6]];   // (המצורע נוטה קדימה; והדמות מוזזת מעט יותר מן הנקודות - נמדד במקומה המוצג)
+      // CLOSE_SPOTS_700: המבטים הקרובים נגזרים מן המקומות עצמם (אחרי תיקון הנטייה): מצפון ומעט ממזרח ומלמעלה - אצבע הכהן באה מן הצד
+      const SPH = (k, ln) => { const sp = [[-0.197, 2.886, -0.024], [-0.491, 1.371, 0.0], [-0.149, 0.033, 0.231], [0.0, 3.083, 0.124]][k], c = Math.cos(ln), sn = Math.sin(ln), y = sp[1] * c - sp[2] * sn, z = sp[1] * sn + sp[2] * c; return [95.2 - z, 13.5 + y, 2.6 + sp[0]]; };   // (הדמות פונה מערבה: z שלה - מערבה, x שלה - דרומה)
+      const CLK = (k, ln, e) => { const q = SPH(k, ln); return [[q[0] + e[0], q[1] + e[1], q[2] + e[2]], q]; };
+      const CL_EAR = CLK(0, 0.16, [0.35, 0.3, -1.3]), CL_HAND = CLK(1, 0.08, [0.45, 0.45, -1.25]), CL_FOOT = CLK(2, 0.05, [0.5, 0.8, -1.2]), CL_HEAD = CLK(3, 0.16, [0.6, 0.55, -1.35]);
       const WIDE = [[104, 17.6, -0.5], [93.8, 14.8, 1.6]], MID = [[98.6, 16.6, 0.2], [94.2, 15.2, 1.9]], POUR = [[95.6, 16.3, -0.5], [93.95, 15.6, 1.0]];   // (POUR: היציקה מן הלוג לכף חברו, מקרוב)
       const K = (t, v) => [t, v[0], v[1]];
       const KEYS_FOR = (yeh) => [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]], K(8.5, WIDE), K(9.6, WIDE),
@@ -3832,8 +3835,9 @@
       const TB = (yeh) => (yeh ? [10.6, 11.8, 13] : [11, 15, 19]), TO = [32.2, 33.8, 35.4, 37.2], SPR = (i) => 26.3 + i * 0.7;
       const _p1 = new Vector3(), _p2 = new Vector3(), _p3 = new Vector3(), _p4 = new Vector3();
       // (הכול במסגרת של קבוצת ההדגמה G - היא עצמה מוזזת עם המקום המוצג, ולכן אין מערבבים כאן מקומות ״בעולם״)
-      const toG = (o, v) => { G.updateMatrixWorld(true); return G.worldToLocal(o.localToWorld(v)); };
-      const spotW = (k, t, yeh) => { mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2; mzB.rotation.x = -leanAt(t, yeh); mzB.updateMatrix(); const sp = SPOTS[k]; return new Vector3(sp.p[0] + sp.n[0] * 0.012, sp.p[1] + sp.n[1] * 0.012, sp.p[2] + sp.n[2] * 0.012).applyMatrix4(mzB.matrix); };
+      // נקודה של היד (במסגרת של היד) במספרי ההדגמה: דרך מקום היד וסיבובה במסגרת הדמות - בלי matrixWorld (המקום המוצג מוזז, 58-warp)
+      const handPt = (K, sd, v) => { const hd = K.arms[sd].hd; return FKm.toW(K, v.applyQuaternion(hd.quaternion).add(hd.position)); };
+      const spotW = (k, t, yeh) => { mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2; mzB.rotation.x = leanAt(t, yeh); mzB.updateMatrix(); const sp = SPOTS[k]; return new Vector3(sp.p[0] + sp.n[0] * 0.012, sp.p[1] + sp.n[1] * 0.012, sp.p[2] + sp.n[2] * 0.012).applyMatrix4(mzB.matrix); };
       // כמה הכהן כורע ונוטה כדי שכתפו תגיע אל המקום (הזרוע והאצבע - כאמה ורבע)
       const poseFor = (P) => { const S0 = k1.arms[-1].S0, R = 1.16; let best = [1.3, 0.7];
         search: for (const drop of [0, 0.35, 0.7, 1.0, 1.25]) for (let ln = 0; ln <= 0.61; ln += 0.06) { FKm.stand(k1, KX, FY - drop, KZ, Math.PI / 2, ln); if (FKm.toW(k1, S0, _p1).distanceTo(P) <= R) { best = [drop, ln]; break search; } }
@@ -3855,7 +3859,9 @@
         mzA.visible = false;   // (הטבילה - בכתובית ובמבט על בית הטבילה, והמצורע המגולח שעומד שם; דמות שנייה בבור לא ישבה בו נכון)
         const atGate = t >= 6.2; mzB.visible = k1.G.visible = k2.G.visible = atGate;
         mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2;
-        mzB.rotation.x = -leanAt(t, yeh);   // (his face is west, -x: the lean is toward it)
+        // LEAN_IN_700 (הסריקה של 19.12.2026): ״הכניס ראשו... ידו... רגלו״ - נוטה פנימה, מערבה, אל הכהן. עד כאן הסימן היה הפוך, והמצורע נטה
+        // לאחור, החוצה (נמדד: תנוך האוזן חצי אמה ממזרח לרגליו במקום חצי אמה ממערב להן)
+        mzB.rotation.x = leanAt(t, yeh);
         const tb = TB(yeh);
         for (let i = 0; i < 3; i++) MZ.bl[i].visible = atGate && t >= tb[i];   // (מקומם קבוע - נקבע בבנייה)
         for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= TO[i];
@@ -3871,12 +3877,12 @@
         const pourU = sm7((t - 21.4) / 0.5) * (1 - sm7((t - 25.6) / 0.5));
         const PL = _p1.set(0.2 + 0.2 * pourU, 1.98, 0.5), q = MZ.qUp, wl = _p2.copy(MZ.pa).applyQuaternion(q);
         FKm.armTo(k1.arms[1], _p3.copy(PL).sub(wl), q, "rest", FKm.POLE_HOLD[1]);
-        const palmW = toG(k1.arms[1].hd, _p4.copy(MZ.pa).addScaledVector(MZ.pn, 0.03)).clone();
+        const palmW = handPt(k1, 1, _p4.copy(MZ.pa).addScaledVector(MZ.pn, 0.03)).clone();
         const res = (e) => (e === "dip" ? palmW : e.l ? FKm.toW(k1, new Vector3(e.l[0], e.l[1], e.l[2])) : e);
         const Pa = res(A[1]), Pb = res(B[1]), tgt = new Vector3().lerpVectors(Pa, Pb, u);
         tgt.y += Math.sin(u * Math.PI) * 0.08 * Math.min(1, Pa.distanceTo(Pb));   // (קשת קטנה בדרך)
         const Wt = tgt.clone(), hdR = k1.arms[-1].hd;
-        for (let n = 0; n < 4; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = toG(hdR, _p3.copy(MZ.tip)); Wt.add(tgt).sub(tipW); }
+        for (let n = 0; n < 4; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)); Wt.add(tgt).sub(tipW); }
         FKm.reach(k1, FKm.RH, Wt, "point");
         // ---- חברו: לשמאלו, פניו אל המצורע; הלוג בימינו, אחוז בצווארו; ביציקה - מוטה אל כף חברו
         FKm.stand(k2, K2X, FY, K2Z, K2YAW, 0); FKm.rest(k2, FKm.LH);
