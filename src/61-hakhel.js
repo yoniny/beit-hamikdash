@@ -172,6 +172,24 @@
         { const sh = d < 60; if (W.sh !== sh) { W.sh = sh; W.K.G.traverse((o) => { if (o.isMesh) o.castShadow = sh; }); } }   // (צל - רק לקרובים)
       return !(closeT && Math.hypot(W.x - closeT.x, W.z - closeT.z) < 16 && Math.abs(W.y - closeT.y) < 12);
     };
+    // WALK_AHEAD_700 (סריקת השינויים, 19.12.2026): הרשת נמדדת פעם אחת (ונשמרת במכשיר), אבל שיטה שנבחרת אחר כך מעמידה דברים בדרך -
+    // לשכה, שולחנות, מזבח במקום אחר - וההולכים עברו בתוכם. עכשיו בכל פריים נבדק הולך אחד (בתורו): הרצפה שתחתיו ושלפניו, עד שלוש אמות
+    // וחמישית, מול הגובה שנמדד ברשת. משבצת שהשתנתה נסגרת; מי שהדרך שלפניו נסגרה עוצר ובוחר דרך אחרת, ומי שעומד בתוך דבר עובר למשבצת
+    // פנויה. קרן אחת לפריים (שלוש נקודות להולך, פריים לנקודה)
+    let ahI = 0, ahSeen = 0, ahStep = 0;
+    const aheadCheck = (Z, W, ux, uz) => {
+      const top = zTop(Z), thr = 0.3 + 2.2 * (Z.tol || 0.25);
+      { const sd = [0, 2.5, 5][ahStep];   // (קרן אחת בפריים: נמדד כ־2 מ״ש לקרן בסביבת הבדיקה)
+        const x = W.x + ux * sd, z = W.z + uz * sd, c = cellAt(Z, x, z); if (c < 0 || (!Z.ok[c] && sd > 0)) return;
+        const y = fy(x, z, top); if (y != null && Math.abs(y - Z.h[c]) <= thr) return;
+        Z.ok[c] = 0; W.tx = null; W.wait = 0.6;
+        if (sd === 0) {   // עומד בתוך דבר שנוסף - למשבצת פנויה אחרת
+          for (let k = 0; k < 8; k++) { const c2 = Z.free[Math.floor(Z.rnd() * Z.free.length)]; if (!Z.ok[c2]) continue; const x2 = Z.x0 + (Math.floor(c2 / Z.nz) + 0.5) * CS, z2 = Z.z0 + (c2 % Z.nz + 0.5) * CS, y2 = fy(x2, z2, top); if (y2 == null || Math.abs(y2 - Z.h[c2]) > thr) { Z.ok[c2] = 0; continue; } W.x = x2; W.z = z2; W.y = Z.h[c2]; break; }
+        }
+        FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0);
+        return;
+      }
+    };
     let lastT = null;
     ctx.animated.push((tms) => {
       { const wm = ctx.shared.walkMode, tg = ctx.controls && ctx.controls.target, cm = ctx.camera; closeT = !(wm && wm.on) && tg && cm && cm.position.distanceTo(tg) < 14 ? tg : null; }
@@ -179,6 +197,7 @@
       const cam = ctx.camera; if (!cam) return;
       cam.getWorldPosition(_cp);
       const busy = demoOn();
+      ahSeen = 0;   // WALK_AHEAD_700
         for (const Z of ZONES) {
         const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;
         const lay = Z.layer ? ctx.layers && ctx.layers[Z.layer] : null, zy = Z.y != null ? Z.y : Z.ylo != null ? Z.ylo : 0;
@@ -198,10 +217,13 @@
           W.yaw += dy * Math.min(1, dt * 4);
           const s = Math.min(v, d); W.x += dx / d * s; W.z += dz / d * s;
           const c = cellAt(Z, W.x, W.z); if (c >= 0 && Z.ok[c]) W.y = Z.h[c];
+          if (ahSeen++ === ahI) aheadCheck(Z, W, dx / d, dz / d);   // WALK_AHEAD_700
+          if (W.tx == null) continue;
           W.ph += dt * 14;
           FKW.stand(W.K, W.x, W.y + Math.abs(Math.sin(W.ph)) * 0.04, W.z, W.yaw, 0);
         }
       }
+      if (++ahStep > 2) { ahStep = 0; ahI = ahSeen ? (ahI + 1) % ahSeen : 0; } else if (ahI >= ahSeen) ahI = 0;   // WALK_AHEAD_700: שלוש נקודות להולך, ואז ההולך הבא בתור
     });
     ctx.shared.walkers = { zones: ZONES, build };   // (לבדיקות)
   }
