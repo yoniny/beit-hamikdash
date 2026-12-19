@@ -826,6 +826,12 @@
           else walkPose(p, (d * Math.PI) / 0.85 + (p.front ? 0 : Math.PI), u < 0.3 ? u / 0.3 : 1, false, 0);
         }
       }
+      // KING_PRAY_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 3: כל זמן שהמבט אצל המלך - כשלושים שניות כתובות - הוא עמד כפסל, ורק העין סבבה
+      // סביבו): בזמן תפילתו כפיו הפרושות עולות ויורדות מעט, לאט (בחירת מודל; התנוחה עצמה - ״ויפרש כפיו השמים״ - כמו שהייתה)
+      if (D.king && typeof D.king.pray === "function") {
+        const a = Math.max(0, Math.min(1, (t - (T.walk1 + 3)) / 1.5)) * Math.max(0, Math.min(1, (T.open0 + 1 - t) / 1.5));
+        D.king.pray([ARK_KING_PRAY[0] + a * 0.16 * Math.sin(t * 1.15), ARK_KING_PRAY[1] + a * 0.07 * Math.sin(t * 0.8 + 1), ARK_KING_PRAY[2] + a * 0.14 * Math.sin(t * 1.15 + 0.9)]);
+      }
       // the cloud
       const C = D.cloud, on = t >= T.cloud0;
       C.visible = on;
