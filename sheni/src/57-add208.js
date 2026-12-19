@@ -2904,11 +2904,12 @@
       };
       (SH.demoStops || (SH.demoStops = [])).push({ id: "simcha-shoeva", running: () => D.run, stop,
         pause: () => { if (D.run && D.pausedAt == null) D.pausedAt = performance.now(); },
-        resume: () => { if (D.pausedAt == null) return; D.t0 += performance.now() - D.pausedAt; D.pausedAt = null; },
+        resume: () => { if (D.pausedAt == null) return; D.t0 += performance.now() - D.pausedAt; D.pausedAt = null; D.resync = true; },
+        resound: () => { D.resync = true; },   // TRUMPET_SYNC_700: אחרי השהיה, דילוג או שינוי מהירות (90-entry.js RESOUND_503) - מה שנשאר מן התקיעה שבאמצעה
         paused: () => D.pausedAt != null,
         restart: () => start() });
       SH.simchaShoeva = { start, stop, get on() { return D.run; },
-        seek(t) { if (D.run) { D.t0 = (D.pausedAt != null ? D.pausedAt : performance.now()) - t * 1000 * SLOW(); D.fl = FLY.findIndex((f) => f[0] > t); if (D.fl < 0) D.fl = FLY.length; D.snd = t; } },   // (the tests' way to a moment)
+        seek(t) { if (D.run) { D.t0 = (D.pausedAt != null ? D.pausedAt : performance.now()) - t * 1000 * SLOW(); D.fl = FLY.findIndex((f) => f[0] > t); if (D.fl < 0) D.fl = FLY.length; D.snd = t; D.resync = true; } },   // (the tests' way to a moment)
         info: () => ({ people: B ? B.nPeople : 0, dancers: B ? B.dancers.length : 0 }) };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
         sync();
@@ -2929,11 +2930,16 @@
         }
         while (D.fl < FLY.length && t >= FLY[D.fl][0]) { const f = FLY[D.fl++]; try { if (fnc(ctx2.flyTo)) ctx2.flyTo(f[1], f[2], 1800); } catch (_) {} }
         // the trumpets and the cymbals, each once a run (SOUNDS_300)
-        if (fnc(SH.sfx) && D.snd < t) {
-          const tyt = WALK.mode === "tyt";   // TERUAH_305; the cymbals - in the loop now (MUSICIANS_305)
-          for (const s of tyt ? BLASTS : BLASTS.slice(0, 2)) if (D.snd < s && t >= s) SH.sfx("trumpets");
-          if (tyt) { LONGS.forEach((s, i) => { if (D.snd < s && t >= s) SH.sfx("trumpets", { pattern: "long", dur: Math.max(2.6, ((LONGS[i + 1] != null ? LONGS[i + 1] : DRAWN[1]) - s - 0.3) * SLOW()) }); }); }   // LONG_DUR_G1: each long blast lasts until the next, the last to the east gate
-          else if (D.snd < DRAWN[0] && t >= DRAWN[0]) SH.sfx("trumpets", { pattern: "drawn", dur: (DRAWN[1] - t) * SLOW() });
+        if (fnc(SH.sfx)) {   // TRUMPET_SYNC_700: הצלילים מן הטבלה (TERUAH_305: שתי השיטות; המצלתיים - בלולאה, MUSICIANS_305)
+          const from = D.snd, re = D.resync || t - from > 1.5 || t < from, rate = (typeof tm_clock !== "undefined" && tm_clock && +tm_clock.rate > 0) ? +tm_clock.rate : 1, k = SLOW() / rate;
+          D.resync = false;
+          for (const g of segsNow()) {
+            if (g.a > t || g.b <= Math.min(from, t)) continue;
+            for (const n of g.n) {
+              if (!re && n[0] > from && n[0] <= t) SH.sfx("trumpets", { pattern: "note", dur: n[1] * k, gain: n[2], f: n[3] });
+              else if (re && n[0] <= t && n[0] + n[1] - t > 0.15) SH.sfx("trumpets", { pattern: "note", dur: (n[0] + n[1] - t) * k, gain: n[2], f: n[3] });   // (באמצע צליל: מה שנשאר ממנו)
+            }
+          }
         }
         D.snd = t;
       });
@@ -3034,6 +3040,7 @@
         if (WG[W]) return WG[W];
         const WGr = WG[W] = new Group(); WGr.name = "aravahWillows" + W; AG.add(WGr);
         const x0 = 71.5 - W, z1 = -19.5 + W;   // the altar's frame (40-altar.js): its north-east corner fixed at (71.5, -19.5)
+          D.resync = false;   // (TRUMPET_SYNC_700: ואין צליל באמצעו ברגע הזה)
         const trunks = [], leaves = [];
         let q = 22112026;
         const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
