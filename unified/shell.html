@@ -178,6 +178,14 @@
   #news ul ul{list-style:circle;margin:4px 0 2px}
   #news li{margin:0 0 5px}
   #news b{color:var(--tm-gold)}
+  /* NEWS_CENTER_700 (יוני, 19.12.2026: ״מה חדש... ממורכז״): הטקסט ממורכז, כל נושא בשורה מודגשת משלו, בלי תבליטים */
+  #news > h2,#news .body{text-align:center}
+  #news ul,#news ul ul{list-style:none;padding:0 10px}
+  #news li{margin:0 0 10px}
+  #news b.h{display:block}
+  #news .big b.h{margin-bottom:2px}
+  #news .big{font-size:1.25em;font-weight:600}
+  #news .big b.h{font-size:1.25em;font-weight:800}
   #news .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
   #news .foot span{font-size:0.85em;color:var(--tm-ink-dim)}
   #news .foot button{font-family:var(--font-ui);font-size:0.95em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}

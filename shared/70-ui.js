@@ -266,6 +266,12 @@
         el.appendChild(b);
       } else el.appendChild(document.createTextNode(t));
     });
+    // NEWS_CENTER_700: הנושא - המודגש שבראש השורה - עומד בשורה משלו (b.h), והמקף שאחריו יורד
+    const f0 = el.firstChild, n0 = f0 && f0.nextSibling;
+    if (f0 && f0.nodeName === "B" && n0 && n0.nodeType === 3 && /^\s*—\s*/.test(n0.nodeValue)) {
+      f0.className = "h";
+      n0.nodeValue = n0.nodeValue.replace(/^\s*—\s*/, "");
+    }
     return true;
   }
   // MENU_ORDER_482 (the user, 2.12.2026 23:39: "צריך עדכון תפריטים ומחיקת כפילויות והאתמת התפריט שלא יהיה מעבר קיצוני ממתג למתג; שקול גם
@@ -1032,6 +1038,16 @@ html,body{user-select:none;-webkit-user-select:none}
 #tm-news li b{color:var(--tm-ui-title);font-weight:700}
 #tm-news li.big{list-style:none;font-size:1.22em;line-height:1.45;margin:4px 0 12px;padding:9px 12px;border:2px solid #e0b84f;border-radius:8px;background:rgba(224,184,79,.14);color:#fff}
 #tm-news li.big b{font-size:1.08em;color:#ffd77a}
+/* NEWS_CENTER_700 (יוני, 19.12.2026 23:44: ״מה חדש בשפה יותר ברורה ממורכז ומפוסק נכון״; 23:49: ״ממורכז באמצע החלון... לזה התכוונתי״):
+   הטקסט ממורכז, כל נושא בשורה מודגשת משלו (b.h - ui_newsFill), בלי תבליטים, וקו דק מעל כל כותרת שבתוך הרשימה */
+#tm-news .box{text-align:center}
+#tm-news .t{justify-content:center;position:relative;padding:0 34px}
+#tm-news .t .x{position:absolute;inset-inline-end:0;top:0}
+#tm-news ul{padding:0 10px;list-style:none}
+#tm-news li{margin:9px 0}
+#tm-news li b.h{display:block;margin-bottom:1px}
+#tm-news li.v{margin:16px 0 4px;font-size:1.08em;border-top:1px solid rgba(201,168,76,.28);padding-top:10px}
+#tm-news li.v:first-child{border-top:0;padding-top:0;margin-top:4px}
 #tm-print{display:none}
 @media print{
   @page{size:A4 landscape;margin:10mm}

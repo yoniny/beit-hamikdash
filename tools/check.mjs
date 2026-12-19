@@ -97,5 +97,15 @@ for (const f of ['unified/DEV_NOTES.md', 'plugin/DEV_NOTES.md', 'unified-plugin/
   const p = path.join(root, f);
   if (fs.existsSync(p) && fs.statSync(p).size > 600) warn(f + ' is ' + fs.statSync(p).size + ' bytes: the maintainers\' notes are private and are not kept in this repository (NOTES_PRIVATE_485)');
 }
+// NEWS_SAME_700 (20.12.2026): the window "מה חדש" shows UI_NEWS_VERS, and UI_NEWS.items is the same list kept for the older readers of
+// it - in 7.0.0 the two had drifted apart (61 lines against 48: fourteen new lines were never shown). They must be the same list.
+for (const f of ['src/slots/70-ui.slots.js', 'sheni/src/slots/70-ui.slots.js']) {
+  const L = fs.readFileSync(path.join(root, f), 'utf8').split('\n');
+  const i1 = L.findIndex((l) => /^\s*items: \[/.test(l)), iv = L.findIndex((l) => /^\s*var UI_NEWS_VERS = \[/.test(l));
+  let a = null, b = null;
+  try { a = JSON.parse(L[i1].replace(/^\s*items: /, '').replace(/,\s*$/, '')); b = JSON.parse(L[iv + 1].trim().replace(/,\s*$/, ''))[1]; } catch (_) {}
+  if (!a || !b) warn(f + ': the lists of "מה חדש" (UI_NEWS.items, UI_NEWS_VERS[0][1]) are not read (NEWS_SAME_700)');
+  else if (JSON.stringify(a) !== JSON.stringify(b)) warn(f + ': UI_NEWS.items (' + a.length + ' lines) and UI_NEWS_VERS[0][1] (' + b.length + ') differ - the window shows only the second (NEWS_SAME_700)');
+}
 console.log(problems ? problems + ' problem(s)' : 'OK: no blocking problems');
 process.exit(problems ? 1 : 0);

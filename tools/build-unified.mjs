@@ -38,7 +38,9 @@ function newsHtml(md) {   // ### heading, - item, two-space - sub-item, "@גדו
   for (const raw of md.replace(/\r/g, '').split('\n')) {
     if (!raw.trim()) continue;
     let m;
-    if ((m = raw.match(/^(\s*)-\s+(.*)$/))) { setDepth(m[1].length >= 2 ? 2 : 1); out.push('<li>' + inl(m[2]) + '</li>'); continue; }
+    // NEWS_CENTER_700: the topic - the bold at the head of a line - stands on a line of its own (b.h), and the dash after it goes
+    const top = (h) => h.replace(/^<b>(.+?)<\/b>\s*—\s*/, '<b class="h">$1</b>');
+    if ((m = raw.match(/^(\s*)-\s+(.*)$/))) { setDepth(m[1].length >= 2 ? 2 : 1); out.push('<li>' + top(inl(m[2])) + '</li>'); continue; }
     setDepth(0);
     const l = raw.trim();
     if ((m = l.match(/^###\s+(.*)$/))) {
@@ -48,7 +50,7 @@ function newsHtml(md) {   // ### heading, - item, two-space - sub-item, "@גדו
       if (vm) { if (sec) out.push('</section>'); out.push('<section data-ver="' + vm[1] + '">'); sec = true; }
       out.push('<h3>' + inl(m[1]) + '</h3>');
     }
-    else if (l.indexOf('@גדול ') === 0) out.push('<div class="big">' + inl(l.slice('@גדול '.length)) + '</div>');
+    else if (l.indexOf('@גדול ') === 0) out.push('<div class="big">' + top(inl(l.slice('@גדול '.length))) + '</div>');
     else out.push('<p>' + inl(l) + '</p>');
   }
   setDepth(0);
