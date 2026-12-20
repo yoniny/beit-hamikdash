@@ -382,6 +382,7 @@
   // spr: a new label (its material without a picture); w, h: its canvas's size; paint(c): paints it on that canvas
   function lbl_lazy(spr, w, h, paint) {
     const S = lbl_S(), mat = spr.material, st = { tex: null, seen: 0, drop: null };
+    spr.userData.tmText = true;   // IMG_NOTEXT_700: תווית טקסט - אינה נכנסת ל״שמירה כתמונה״
     mat.map = S.ph;
     const make = () => {
       if (st.tex) return st.tex;
@@ -4703,7 +4704,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         // ובלי שינוי במניפסט. (המסלול עם חלון ״שמור בשם״ - fs.commitUserFileWrite - דורש את ההרשאה fs.user_files.write.)
         const IMG_CREDIT = "תוסף בית המקדש";
         const imgCanvas = () => {
-          ctx.renderer.render(ctx.scene, ctx.camera);
+          // IMG_NOTEXT_700 (פייבל, 20.12.2026: ״בתמונה נשארות תוויות המודל״; יוני, 20.12 00:09: ״רק תמונה עם קרדיט... בלי מלל״): כל
+          // תווית טקסט של המודל (userData.tmText - lbl_lazy) מוסתרת בציור של התמונה בלבד, ומוחזרת מיד אחריו
+          const hid = [];
+          try { ctx.scene.traverse((o) => { if (o.visible && ((o.userData && o.userData.tmText) || (o.isSprite && o.material && o.material.depthTest === false))) { o.visible = false; hid.push(o); } }); } catch (_) {}   // (וכל ספרייט שמצויר מעל הכול - תגי השמות בהדגמות, מספרי השערים, צלעות פתח הדביר: כולם טקסט)
+          try { ctx.renderer.render(ctx.scene, ctx.camera); } finally { for (const o of hid) o.visible = true; }
           const src = ctx.renderer.domElement;
           const c = document.createElement("canvas");
           c.width = src.width;
@@ -4752,6 +4757,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           try { c.toBlob(give, "image/jpeg", 0.92); } catch (e) { console.warn("[ui.js] save picture: " + (e && e.message ? e.message : e)); tmToast("התמונה לא נשמרה, נסו שוב"); }
         };
         bImg.addEventListener("click", saveImg);
+        ctx.shared.imgCanvas = imgCanvas;   // IMG_NOTEXT_700: לבדיקות - התמונה שנשמרת, בלי להוריד קובץ
         // מחוץ לאוצריא: ההדפסה של הדפדפן עצמו, אחרי שהתמונה פוענחה
         const printBrowser = () => {
           const page = pg || build();
