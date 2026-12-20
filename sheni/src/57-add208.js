@@ -4093,7 +4093,11 @@
         [17, [0, Y, 296], [0, Y, 272]], [20, [14, Y, 270], [80, Y, 270]], [27, [140, Y, 270], [220, Y, 262]],
         [33, [262, Y, 250], [298, Y, 196]], [39, [298, Y, 150], [298, Y, 60]], [45, [298, Y, 40], [290, Y, -10]],
         [51, [298, Y, -70], [292, Y, -120]], [57, [262, Y, -126], [180, Y, -126]], [64, [130, Y, -126], [60, Y, -132]],
-        [69, [58, Y, -146], [55, Y + 2, -170]], [72, [55, Y, -158], [55, Y + 3, -180]]
+        [69, [58, Y, -146], [55, Y + 2, -170]], [72, [55, Y, -158], [55, Y + 3, -180]],
+        // PILGRIM_GATES_700: העין יוצאת אחריו בשער, אל ראש המדרגות שמחוץ לחומה (z 170- פני החומה החיצוניים), כמו בבית ראשון. עד עכשיו ההליכה
+        // נגמרה שבע אמות לפני השער, מול כנפיו. נקודת המבט בתוך גבול המבט הרגיל (90-entry.slots.js: 290 מציר ההר, z 207.5-) - אחרי ההליכה
+        // הגבול חוזר, ונקודה שמעבר לו משכה את העין לאחור שבע אמות וחצי, אל תוך השער
+        [76, [55, Y, -175], [55, Y - 4, -200]]
       ];
       const CAPS = [
         [0, "״כל הנכנסין להר הבית נכנסין דרך ימין ומקיפין ויוצאין דרך שמאל״ (מידות ב, ב)"],
@@ -4105,7 +4109,35 @@
         [66, "ויוצאים בשער הטדי — דרך שמאל; המסלול בין העזרות לחומות והקצב — בחירת מודל"]
       ];
       const PW = { run: false };
-      const finish = () => { PW.run = false; if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
+      // TADI_OPEN_700 (יוני, 20.12.2026: ״עולה רגל — ...הוא נתקע בדלת במקום שהיא תפתח״): ההליכה יוצאת בשער הטדי (כברטנורא, 643:64, הכרעות
+      // 19 ו־29), אבל כנפיו עומדות כמעט סגורות (״טדי מן הצפון, לא היה משמש כלום״, מידות א, ג - פתוחות 0.3 בלבד), ואינן בשערים שהשעה פותחת
+      // בזמן הדגמה (tmDoors). לכן ההולך נעצר לפניהן. עכשיו בזמן ההליכה הכנפיים פתוחות לרווחה פנימה, אל הר הבית, ובסוף חוזרות למקומן
+      const tadiOpen = (on) => { const TL = ctx2.root.getObjectByName("tadiLeaves"); if (!TL) return;
+        if (on) { if (!PW.tadi) PW.tadi = TL.children.map((l) => l.rotation.y); TL.children.forEach((l, i) => { const a = PW.tadi[i]; l.rotation.y = a + (a < 0 ? -1.17 : 1.17); }); }
+        else if (PW.tadi) { TL.children.forEach((l, i) => { l.rotation.y = PW.tadi[i]; }); PW.tadi = null; } };
+      // PILGRIM_GATES_700 (יוני, 20.12.2026 23:01: ״לא רק, גם בשער הכניסה״): גם כנפי הזהב של שער חולדה המערבי, שבו נכנסים, פתוחות בדגם
+      // רק בחלקן (10-core.js doors, open 1.0), וההולך והעין עברו ביניהן בצמצום. בזמן ההליכה הן פתוחות לרווחה (1.45, כשער המערבי בהדגמת
+      // השילוח של בית ראשון), ואחריה חוזרות כשהיו. קודם השעה אוספת את השערים ופותחת את כולם (nightGates.demoPose(1); כל הדגמה פותחת
+      // אותם), כדי שהזווית הרחבה לא תיקלט אצלה כזווית הפתיחה הרגילה
+      const chuldaWide = (on) => {
+        if (on) {
+          if (PW.chulda) return;
+          try { const NGt = SH.nightGates; if (NGt && typeof NGt.demoPose === "function") NGt.demoPose(1); else if (NGt && typeof NGt.release === "function") NGt.release(); } catch (_) {}
+          PW.chulda = [];
+          const v = new Vector3();
+          ctx2.root.traverse((o) => {
+            if (!o.userData || !o.userData.tmDoors || o.children.length < 2) return;
+            o.getWorldPosition(v);
+            if (Math.abs(v.x) > 3 || Math.abs(v.z - ctx2.CO.harS) > 4) return;   // שער חולדה המערבי: x 0 (20-mount.js)
+            const a0 = o.children[0].rotation.y, a1 = o.children[1].rotation.y;
+            if (Math.abs(a0) < 0.05) return;
+            const k = 1.45 / Math.abs(a0);
+            PW.chulda.push([o, a0, a1]);
+            o.children[0].rotation.y = a0 * k; o.children[1].rotation.y = Math.PI + (a1 - Math.PI) * k;
+          });
+        } else if (PW.chulda) { for (const [o, a0, a1] of PW.chulda) { o.children[0].rotation.y = a0; o.children[1].rotation.y = a1; } PW.chulda = null; }
+      };
+      const finish = () => { PW.run = false; tadiOpen(false); chuldaWide(false); if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
       const start = () => {
         const Wk = SH.walk;
         if (!Wk) return false;
@@ -4119,6 +4151,9 @@
         if (SH.viewLimits) SH.viewLimits.include([0, RPw.yf - 2, RPw.zf + 12]);
         PW.camLow0 = SH.camLow; SH.camLow = RPw.yf - 3;
         PW.run = true;
+        chuldaWide(true);   // PILGRIM_GATES_700
+        tadiOpen(true);   // TADI_OPEN_700
+        if (SH.viewLimits) SH.viewLimits.include([55, Y, -175]);   // PILGRIM_GATES_700: הנקודה שמחוץ לשער הטדי
         if (SH.demoWalker) SH.demoWalker.set(true, { ahead: 11 });   // PILGRIM_AHEAD_603 (יוני, 14.12.2026: ״הולך הרגל הישראל לא נמצא כלל״ - העין גבוהה כשש אמות מעל הכבש, ובשש אמות לפניה הוא היה מתחת לתמונה; עכשיו אחת עשרה). PILGRIM_FIG_488; WALKER_SEEN_502 (יוני, 10.12.2026, בית ראשון: ״שם לא מוצג הולך כלל״): 6 לפני העין (3.8 עד כאן) - בשדה הראייה (48 מעלות) ראשו היה בשולי התמונה התחתונים, ובבית ראשון מתחתם
         Wk.run(KEYS, CAPS, finish);
         return true;

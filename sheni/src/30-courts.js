@@ -2638,8 +2638,18 @@
           const glow = new Mesh(new CircleGeometry(0.8, 24), new MeshBasicMaterial({ color: 0xff7a24, transparent: true, opacity: 0.5, depthWrite: false })); glow.geometry.rotateX(-Math.PI / 2); glow.position.set(ovX, y + 0.13, ovZ); g.add(glow);
         }
         // the loaves: baked (golden brown, darker at the rim and in spots) and raw (pale dough)
-        const loafTex = (raw) => tex(128, 128, (x, W0, H0) => { x.fillStyle = raw ? "#ecdcb8" : "#c98a43"; x.fillRect(0, 0, W0, H0);
-          for (let i = 0; i < (raw ? 120 : 420); i++) { x.fillStyle = raw ? "rgba(255,250,236,0.35)" : cr() < 0.6 ? "rgba(122,66,22,0.45)" : "rgba(236,190,120,0.4)"; const z0 = 1 + cr() * (raw ? 5 : 4); x.beginPath(); x.arc(cr() * W0, cr() * H0, z0, 0, 6.283); x.fill(); } });
+        // LOAF_CRUST_700 (יוני, 20.12.2026, תמונה של החלות שעל השולחן: ״למה זה מחורר?״): 420 נקודות כהות קטנות נראו כחורים. עכשיו קרום
+        // אפוי: זהוב־חום במעבר רך (הטקסטורה עוטפת את הכיכר: למעלה - מרכז הכיכר, באמצע - השפה, הכהה ביותר, למטה - התחתית, הבהירה),
+        // כתמי השחמה רחבים ורכים בלבד, ונקודות קמח בהירות. הבצק - חלק ובהיר, כמו עד כאן
+        const loafTex = (raw) => tex(128, 128, (x, W0, H0) => {
+          if (raw) { x.fillStyle = "#ecdcb8"; x.fillRect(0, 0, W0, H0); for (let i = 0; i < 120; i++) { x.fillStyle = "rgba(255,250,236,0.35)"; x.beginPath(); x.arc(cr() * W0, cr() * H0, 1 + cr() * 5, 0, 6.283); x.fill(); } return; }
+          const gr = x.createLinearGradient(0, 0, 0, H0);
+          gr.addColorStop(0, "#c98a45"); gr.addColorStop(0.35, "#bd7a37"); gr.addColorStop(0.5, "#a6672c"); gr.addColorStop(0.6, "#b8793a"); gr.addColorStop(0.8, "#d8ae74"); gr.addColorStop(1, "#e2bf8c");
+          x.fillStyle = gr; x.fillRect(0, 0, W0, H0);
+          for (let i = 0; i < 26; i++) { const yy = cr() * H0 * 0.55, rr = 6 + cr() * 12;
+            const cx0 = cr() * W0; const g2 = x.createRadialGradient(cx0, yy, 0, cx0, yy, rr); g2.addColorStop(0, cr() < 0.5 ? "rgba(140,82,32,0.22)" : "rgba(226,176,104,0.22)"); g2.addColorStop(1, "rgba(0,0,0,0)");
+            x.fillStyle = g2; x.fillRect(cx0 - rr, yy - rr, rr * 2, rr * 2); }
+          for (let i = 0; i < 70; i++) { x.fillStyle = "rgba(250,240,215,0.28)"; x.fillRect(cr() * W0, cr() * H0 * 0.6, 1, 1); } });
         const bakedMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(false), roughness: 0.8 }), doughMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(true), roughness: 0.9 });
         const loafG = new LatheGeometry([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]].map(([r0, y0]) => new Vector2(r0, y0)), 20);
         const loaf = (mat, x0, y0, z0, s0 = 1, rx = 0, ry = 0) => { const m = new Mesh(loafG, mat); m.position.set(x0, y0, z0); m.scale.setScalar(s0); m.rotation.set(rx, ry, 0, "YXZ"); m.castShadow = true; g.add(m); return m; };
@@ -2709,9 +2719,14 @@
         // the marble table and the twelve loaves (KLI_SHIR_211: along the north side, west of the oven) - CHAVITIN_REAL_700: baked loaves, two
         // rows of six, a little over one another; and a bowl of dough at its end
         H2.box(g, 2.0, 0.2, 1.4, M2.marble, cx - 1.6, y + 1.3, cz - 1.15); for (const lx of [-0.82, 0.82]) for (const lz of [-0.55, 0.55]) H2.box(g, 0.18, 1.3, 0.18, M2.marble, cx - 1.6 + lx, y, cz - 1.15 + lz);
-        for (let i = 0; i < 12; i++) { const r0 = Math.floor(i / 6), k = i % 6; loaf(bakedMat, cx - 2.38 + k * 0.29, y + 1.5 + (k % 2) * 0.02, cz - 1.42 + r0 * 0.56, 0.95, (k % 2 ? 0.08 : -0.05), cr() * 6); }
-        { const bw = lathe([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]], clay, 20); bw.position.set(cx - 0.85, y + 1.5, cz - 0.62); g.add(bw);
-          const dg = new Mesh(new SphereGeometry(0.24, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), doughMat); dg.scale.set(1, 0.55, 1); dg.position.set(cx - 0.85, y + 1.56, cz - 0.62); g.add(dg); }
+        // LOAF_PILES_700 (יוני, 20.12.2026, אותה תמונה: ״ולמה זה תקוע?״): הקערה עמדה בתוך החלות האחרונות, וחציה מחוץ לשולחן; והחלות
+        // (קוטר 0.53) נכנסו זו בזו. עכשיו שתי ערמות של שש, כיכר על כיכר (עובי 0.095), בצד המערבי של השולחן, והקערה בצד המזרחי -
+        // כולה על השולחן, עשירית אמה מן הערמה. הסידור - בחירת מודל
+        for (let i = 0; i < 12; i++) { const p0 = Math.floor(i / 6), k = i % 6; loaf(bakedMat, cx - 2.28 + p0 * 0.6 + (cr() - 0.5) * 0.03, y + 1.5 + k * 0.095 * 0.95, cz - 1.15 + (cr() - 0.5) * 0.03, 0.95, (cr() - 0.5) * 0.03, cr() * 6); }
+        // BOWL_SIDES_700 (יוני, 20.12.2026: ״אני התכוונתי גם לכלי שעל החלות״ - ״מחורר״): הדופן הפנימית של הקערה נראתה רק מבחוץ, ומלמעלה
+        // ראו דרכה את השולחן. עכשיו שני צדי הדופן מצוירים
+        { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]], clayD, 32); bw.position.set(cx - 1.0, y + 1.5, cz - 1.15); g.add(bw);
+          const dg = new Mesh(new SphereGeometry(0.24, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), doughMat); dg.scale.set(1, 0.55, 1); dg.position.set(cx - 1.0, y + 1.56, cz - 1.15); g.add(dg); }
         // the oil jar (two handles) and the sack of fine flour, open, the flour heaped in its mouth
         { const jar = lathe([[0.001, 0], [0.2, 0], [0.38, 0.25], [0.45, 0.6], [0.4, 0.95], [0.2, 1.12], [0.16, 1.28], [0.2, 1.32], [0.13, 1.33], [0.001, 1.3]], ovClay, 22); jar.position.set(cx - 2.9, y, cz + 1.35); g.add(jar);
           const jc = jar.geometry.attributes.position, jcol = new Float32Array(jc.count * 3).fill(0.92); jar.geometry.setAttribute("color", new BufferAttribute(jcol, 3));

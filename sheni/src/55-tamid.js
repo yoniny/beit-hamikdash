@@ -2542,7 +2542,21 @@
     // השומרים ישבו ועמדו שלוש אמות ויותר בתוך האבן, ובן בבי הלך בתוכה. עכשיו כל אחד על פני הרצפה שתחתיו, הנמצאת מלמעלה
     // (רשימת הרצפות של ההליכה (SH.floorY) אינה מחזיקה את פני החיל - היא ענתה שם 0; קרן העין עצמה למטה, על מה שנראה)
     const chRay = new Raycaster(), chO = new Vector3(), chD = new Vector3(0, -1, 0);
+    // CHY_CACHE_700 (יוני, 20.12.2026 21:51: ״הדגמת עבודת הבוקר נתקעת ברמה לא נורמלית!!״; 22:04: ״זה לא אטי, זה פשוט נתקע!״): הפרופיל
+    // הראה שכ־95% מזמן החישוב של כל תמונה, בכל שלב של ההדגמה, הלכו לכאן: ״העולם הוא פונקציה של הרגע״ - כל תמונה משחזרת את שלב
+    // הלילה (SC.ihb), ובו ON_CHEL מוצא את רצפת החיל בכל חצי אמה של דרכי השומרים ובן בבי (INNER_FLIGHT_603, 15.12) - כ־300 קרניים
+    // בכל תמונה דרך כל המודל. ברתמת הבדיקה: כ־650 מ״ש לתמונה (בבנייה של 14.12 - כ־220). רצפת החיל אינה זזה: כל נקודה נמדדת פעם
+    // אחת, ונשמרת (במאית אמה)
+    const chMemo = new Map();
     const CHY = (x, z) => {
+      const key = Math.round(x * 100) + "," + Math.round(z * 100);
+      const got = chMemo.get(key);
+      if (got !== undefined) return got;
+      const y = CHY0(x, z);
+      chMemo.set(key, y);
+      return y;
+    };
+    const CHY0 = (x, z) => {
       try {
         chRay.set(chO.set(x, 20, z), chD); chRay.near = 0; chRay.far = 30; chRay.camera = ctx2.camera;
         const hs = chRay.intersectObjects(ctx2.root.children, true);

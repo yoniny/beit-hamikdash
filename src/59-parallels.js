@@ -584,8 +584,31 @@
         [37, "ויוצאים בשער הצפוני — שער טדי — דרך שמאל. המשנה נאמרה בימי הבית השני; המסלול בבית ראשון והשער שנכנסים בו — בחירת מודל"]
       ];
       const PW = { run: false, saved: null };
+      // PILGRIM_GATES_700 (יוני, 20.12.2026 21:49: ״הוא נתקע בדלת במקום שהיא תפתח״ - ״עולה רגל״): כנפי שערי הר הבית עומדות פתוחות רק
+      // מעט (20-mount.js: ajar 0.2 ו־0.38, ״כאילו נדחפו זה עתה״), וההולך והעין עברו ביניהן ודרכן - בשער המזרחי בכניסה, ובשער הצפוני (טדי)
+      // ביציאה. בזמן ההליכה שני השערים האלה פתוחים לגמרי, כמו השער המערבי בהדגמת השילוח (LIB_GATE_503), ואחריה חוזרים כשהיו. קודם
+      // השעה אוספת את השערים ופותחת את כולם (nightGates.demoPose(1); כל הדגמה פותחת אותם), כדי שהזווית הרחבה לא תיקלט אצלה כזווית הפתיחה
+      // הרגילה, ושלא תחזיר אותם באמצע ההליכה
+      const GW = { saved: null };
+      const gatesWide = (on) => {
+        if (on) {
+          if (GW.saved) return;
+          try { const NGt = ctx.shared.nightGates; if (NGt && typeof NGt.demoPose === "function") NGt.demoPose(1); else if (NGt && typeof NGt.release === "function") NGt.release(); } catch (_) {}
+          GW.saved = [];
+          const v = new Vector3(), xN = (CO2.harW + CO2.harE) / 2;   // השער הצפוני באמצע צדו (20-mount.js: MNT_NS_GATE_X); המזרחי על ציר הבית, z 0
+          ctx.root.traverse((o) => {
+            if (!o.userData || !o.userData.tmLeaf || !o.userData.walkDoor || !o.rotation.y) return;
+            o.getWorldPosition(v);
+            const east = Math.abs(v.x - CO2.harE) < 4 && Math.abs(v.z) < 8, north = Math.abs(v.z - CO2.harN) < 4 && Math.abs(v.x - xN) < 8;
+            if (!east && !north) return;
+            GW.saved.push([o, o.rotation.y]);
+            o.rotation.y = (o.rotation.y < 0 ? -1 : 1) * 1.45;
+          });
+        } else if (GW.saved) { for (const [o, r] of GW.saved) o.rotation.y = r; GW.saved = null; }
+      };
       const finish = () => {
         PW.run = false;
+        gatesWide(false);   // PILGRIM_GATES_700
         if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false);   // PILGRIM_FIG_488
         const sv = PW.saved;
         if (sv && sv.lg) sv.lg.visible = sv.labels;
@@ -603,6 +626,7 @@
         if (ctx.shared.fadeState) ctx.shared.fadeState.on = false;   // at a man's eye nothing is see-through: the gates he walks through stay whole
         if (ctx.shared.viewLimits) for (const k of KEYS) { ctx.shared.viewLimits.include(k[1]); ctx.shared.viewLimits.include(k[2]); }
         PW.run = true;
+        gatesWide(true);   // PILGRIM_GATES_700
         if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { ahead: 11 });   // PILGRIM_AHEAD_603 (יוני, 14.12.2026: ״הולך הרגל הישראל לא נמצא כלל״: באחת עשרה אמות לפני העין הוא בתוך התמונה). PILGRIM_FIG_488; WALKER_SEEN_502 (יוני, 10.12.2026: ״שם לא מוצג הולך כלל״): 6 לפני העין (3.8 עד כאן) - בשדה הראייה (48 מעלות) ראשו היה בשולי התמונה התחתונים או מתחתם
         // LESSER_FULL_603: כשבית הדין שעל פתח הר הבית עומד אצל השער המזרחי (המתג ״מקום הסנהדראות הקטנות״), לשכתו - שגדלה בשביל דמויות
         // בגודל מלא - מגיעה מערבה עד x 316, והפנייה צפונה ב־x 318 עברה בתוכה (גם קודם עברה העין ארבע עשיריות אמה מכותלה). במצב הזה
