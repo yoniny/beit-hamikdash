@@ -2543,7 +2543,7 @@
           // הלפיד עמד באוויר, חצי אמה מימין לרוקד. עכשיו - בידו הימנית, אחוז בתחתית מקלו, ונוטה מעט החוצה; ושני הזורקים - בלי זרועות ההמון,
           // וזרועות נעות (PP.rig) שידיהן הולכות עם הלפידים שהן זורקות ומקבלות
           const JUG = i === 3 || i === 10, RB = [0x2e3038, 0x3a3226, 0x2c3444][i % 3], TN = i % 3 === 0 ? 0 : 1;
-          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: RB, tone: () => TN, exact: true, name: "simchaDancer", arms: JUG ? false : undefined });
+          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: RB, tone: () => TN, exact: true, maxLv: 0, name: "simchaDancer", arms: JUG ? false : undefined });   // SIMCHA_NEAR_700: תמיד בדמות המלאה (למטה, אצל שני הכהנים)
           const d = { G, ph: (i / NDANCE) * Math.PI * 2, hop: i * 0.37, tor: [] };
           if (JUG) {   // "בארבע אבוקות... זורק זו ומקבל את זו" (the Bartenura)
             for (let k = 0; k < 4; k++) { const t = torch(k === 0, 1.9); G.add(t); d.tor.push(t); }
@@ -2567,7 +2567,7 @@
           //@@include arm-k
           const G = new Group(), Tl = new Group(); DG.add(G); G.add(Tl);
           const AKr = tm_armK(SH.priestKit);
-          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: AKr ? 1.4 : 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, name: "simchaRSBG", arms: AKr ? false : undefined });   // (1.4 - the arms' measure, as the walkers in the aravah)
+          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: AKr ? 1.4 : 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, maxLv: 0, name: "simchaRSBG", arms: AKr ? false : undefined });   // (1.4 - the arms' measure, as the walkers in the aravah)
           let arms = null;
           if (AKr) {
             const sm3 = new MeshStandardMaterial({ color: 0x24324e, vertexColors: true, roughness: 0.9 });
@@ -2615,7 +2615,7 @@
         // the trumpet in both hands, to the mouth while they blow (MUS above; each priest a set of one, in his own group)
         for (const s of [-1, 1]) {
           const G = new Group(); G.visible = false; DG.add(G);
-          const near = PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => (s < 0 ? 1 : 2), exact: true, arms: false, name: "simchaKohen" });
+          const near = PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => (s < 0 ? 1 : 2), exact: true, arms: false, maxLv: 0, name: "simchaKohen" });   // SIMCHA_NEAR_700 (יוני, 20.12.2026 00:36, על שני הכהנים בשער המזרחי: ״הציור של הפרצוף שלהם נתקע״): מצלמת המעקב מתרחקת מהם בשער (21 אמות, ובדברי הסיום 29), וערכת הדמויות החליפה אותם לדמות הפשוטה - גוף חלק ופנים בלי ציור - בדיוק כשהם אומרים את דבריהם, כשזרועותיהם והחצוצרות נשארות מפורטות. הדמויות הראשיות של ההדגמה (שני הכהנים, המרקדים, רבן שמעון בן גמליאל) תמיד בדמות המלאה
           const cw = near && near.userData ? near.userData.crowd : null;
           const set = MUS.set(G, [{ x: 0, y: 0, z: 0, yaw: 0, kind: "koh", cw, ci: 0, skin: s < 0 ? 0 : 1 }], 0xf1ede2);
           B.koh.push({ G, s, set, up: 0 });
