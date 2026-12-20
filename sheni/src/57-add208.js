@@ -3040,6 +3040,7 @@
           SH.simchaShoeva.seek(TD + 13.6);
           apply(TD + 13.6);
           D.snd = TD + 13.6;   // TEKIA_ONCE_G1: the blasts before this point are not sounded again at the jump
+          D.resync = false;   // (TRUMPET_SYNC_700: ואין צליל באמצעו ברגע הזה)
           const w = want(TD + 13.6);
           if (w && fnc(ctx2.flyTo)) { try { ctx2.flyTo(w[0], w[1], 1800); } catch (_) {} }
         };
@@ -3086,7 +3087,6 @@
         if (WG[W]) return WG[W];
         const WGr = WG[W] = new Group(); WGr.name = "aravahWillows" + W; AG.add(WGr);
         const x0 = 71.5 - W, z1 = -19.5 + W;   // the altar's frame (40-altar.js): its north-east corner fixed at (71.5, -19.5)
-          D.resync = false;   // (TRUMPET_SYNC_700: ואין צליל באמצעו ברגע הזה)
         const trunks = [], leaves = [];
         let q = 22112026;
         const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
