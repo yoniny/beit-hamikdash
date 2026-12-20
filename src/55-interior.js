@@ -1200,6 +1200,9 @@
     const goldCarvedEnd = goldCarved.clone();
     goldCarvedEnd.name = "goldCarvedEnd";
     goldCarvedEnd.envMapIntensity = 3;                                 // the traksin: read 93.4, now 117 (the side walls 117 and 129; tested 2.4, 3)
+    // PARTITION_SHINE_700: בקריאות של ״הדביר״ (devirGold.set, למטה) ברק המחיצה כשל הקירות, ובמקום ההחזר הנוסף - זוהר אחיד (נמדד במבט
+    // של צילום 10, מן ההיכל אל המחיצה: הבהירות כמו לפני השינוי)
+    const PART_GLOW = 0.35;
     // A20: the two doorposts of the devir alike: the north post's facet toward the middle faces south and mirrored the big panel, near white (the same facet of the south post mirrors the small one)
     const goldPostNorth = southFaced(M.gold);
     const goldCarvedEast = goldCarved.clone();
@@ -3106,6 +3109,13 @@
           });
           for (const mt of dev) goldKindSet(mt, this.mode === "radak" ? "sagur" : null);
           for (const mt of part) goldKindSet(mt, this.mode === "rashi" ? "sagur" : "parvayim");
+          // PARTITION_SHINE_700 (יוני, 20.12.2026 22:22: ״אמנם יש שינוי בצבעים, אבל לא אמור להיות שינוי בסגירה. זה נראה ממש שתי סוגי
+          // קירות״; 23:40, על ״ב״ - ״הזהב של הדביר נשאר, ורק הברק משתווה לברק של הקירות״ - ״כך תעשה״): פני המחיצה שכלפי ההיכל
+          // (goldCarvedEnd, והעותקים שלו בחיתוך הלול) נשארים בזהב של קריאת ״הדביר״ - צבעו - אבל הברק כשל הקירות שבצדדים (goldCarved):
+          // החלקות (roughness) ועוצמת ההחזר (envMapIntensity). עד עכשיו ההחזר שלהם היה 3 (1.0.1-L, A20: שהמחיצה, הרחוקה מן האור שבתקרה,
+          // לא תיראה כהה), ובזהב סגור 3.9 - כמעט פי שלושה מן הקירות (1.37), והיא נראתה כקיר מסוג אחר. את הבהירות שירדה עם ההחזר מחזיר
+          // זוהר אחיד (emissiveIntensity, PART_GLOW), שאין בו ברק
+          for (const mt of part) if (mt.name === "goldCarvedEnd") { mt.roughness = goldCarved.roughness; mt.envMapIntensity = goldCarved.envMapIntensity; mt.emissiveIntensity += PART_GLOW; mt.needsUpdate = true; }
         }
       };
       ctx.shared.devirGold.set("rashi");
