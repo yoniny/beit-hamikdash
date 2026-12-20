@@ -393,6 +393,8 @@
         for (const o of L) { if (!o) continue; if (o.isMesh) clipOne(o, on); else if (o.traverse) o.traverse((q) => clipOne(q, on)); }
       };
       let aOn = false;
+      // KEEP_STRIP_700: כשהפס פתוח, מה שנחתך בו (בין שני המישורים) אינו מחזיק את העין שבתוך הבית (shared/90-entry.js, cam_keepInside1)
+      ctx2.shared.keepSkip = (h) => aOn && !!h && !!h.object && clipOrig.has(h.object) && Math.abs(h.point.z) <= 10.5;
       ctx2.shared.aliyotOpenB2 = { get: () => aOn, set: (v) => {
         aOn = !!v;
         try { const U = ctx2.ui; if (U && typeof U.setSection === "function") { if (aOn && typeof U.setCutaway === "function") U.setCutaway(false); U.setSection(aOn); } } catch (_) {}

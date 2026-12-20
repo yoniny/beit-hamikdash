@@ -519,6 +519,9 @@
         // away - and the ceiling, which no one sees, still drew the eye down to a span from the shelves): a surface that stands in the
         // half that the section removed (ent_sec: the side of the larger coordinate) is not there - it holds no eye
         if (ent_sec.on) { const hp = h.point, c = ent_sec.axis === "x" ? hp.x : ent_sec.axis === "y" ? hp.y : hp.z; if (c > ent_sec.v + 0.02) continue; }
+        // KEEP_STRIP_700 (20.12.2026, המקום ״תקרת ההיכל״ בבית שני: העין נמשכה מ־17 אמות אל 7 אמות מן המטרה, אל תוך עובי הכותל שהפס הפתוח
+        // חותך - כי הכותל החתוך, שאיש אינו רואה, עדיין ״החזיק״ אותה): משטח שהבית עצמו אומר שהוא חתוך עכשיו (ctx.shared.keepSkip) אינו מחזיק עין
+        try { const ks = ctx && ctx.shared && ctx.shared.keepSkip; if (typeof ks === "function" && ks(h)) continue; } catch (_) {}
         // KEEP_NEAR_211 (the user, 15.11.2026, the lambs' chamber: the eye landed a third of an amah from the floor and all one saw was
         // a blank surface - the straw, a flat sheet 0.4 over the target, was taken for a ceiling): a surface that stands this close to
         // the target is the thing one looks at or what it lies on, not a wall of its room - and an eye drawn to less than 1.5 from the
