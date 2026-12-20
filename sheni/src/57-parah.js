@@ -288,7 +288,7 @@
     // הקבלה הוא קם וחוזר למקומו להזאות. הראש מוטה פחות אל החזה (PT.r; היה 0.75), כדי שהגרון לא ייבלע בחזה; פניה עדיין למערב.
     // r - הטיית הראש; th - החתך, pa - כף היד, בקבוצת הראש; kd, ka - מקום הכהן מן הגרון (לרוחב הצוואר ולאורכו); lean, cr - נטייתו וכריעתו.
     // כולם בחירות מודל
-    const PT = Object.assign({ r: 0.45, th: [-0.19, -0.31, 0.6], pa: [-0.16, -0.43, 0.72], kd: 1.6, ka: -0.4, yo: 0 }, (typeof window !== "undefined" && window.__PT) || {});   // TEMP_SB
+    const PT = { r: 0.45, th: [-0.19, -0.31, 0.6], pa: [-0.16, -0.43, 0.72], kd: 1.6, ka: -0.4, yo: 0 };
     const TH = { th: new Vector3(), n: new Vector3(), tg: new Vector3(), pa: new Vector3(), s: new Vector3(), a: new Vector3(), pk: [0, 0], yk: 0 };
     const throatSet = () => {
       const o = D.cow; o.G.updateMatrixWorld(true); const M = o.HG.matrixWorld;
