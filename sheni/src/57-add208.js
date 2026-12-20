@@ -3963,7 +3963,7 @@
         FKm.stoop(k1, bth, bd);   // STAND_BENT_700
         const pourU = sm7((t - 21.4) / 0.5) * (1 - sm7((t - 25.6) / 0.5));
         // (הכף הפתוחה, והדם או השמן שבה, נשארת ישרה גם כשהוא כפוף: מקומה וסיבובה ניתנים כאילו עמד זקוף - נמוכה יותר ולשמאלו ככל שהוא כפוף)
-        const kb = Math.max(0, Math.min(1, (bth - 0.6) / 0.79)),   /* (רק בכיפוף העמוק - אל בוהן הרגל; בתנוך ובבוהן היד הכף במקומה, לפני היד הנותנת) */ PL = FKm.toArm(k1, _p1.set(0.2 + 0.2 * pourU + 0.35 * kb, 1.98 - 0.83 * kb - bd, 0.5 + 0.25 * kb)), q = FKm.qArm(k1, MZ.qUp, MZ.qB || (MZ.qB = new Quaternion())), wl = _p2.copy(MZ.pa).applyQuaternion(q);
+        const kb = Math.max(0, Math.min(1, (bth - 0.6) / 0.79)),   /* (רק בכיפוף העמוק - אל בוהן הרגל; בתנוך ובבוהן היד הכף במקומה, לפני היד הנותנת) */ up7 = bth > 0.6, PL = up7 ? FKm.toArm(k1, _p1.set(0.2 + 0.2 * pourU + 0.35 * kb, 1.98 - 0.83 * kb - bd, 0.5 + 0.25 * kb)) : _p1.set(0.2 + 0.2 * pourU, 1.98, 0.5), q = up7 ? FKm.qArm(k1, MZ.qUp, MZ.qB || (MZ.qB = new Quaternion())) : MZ.qUp,   /* (בכיפוף מועט הכף הולכת עם הגוף הנוטה, כמו עד כאן) */ wl = _p2.copy(MZ.pa).applyQuaternion(q);
         FKm.armTo(k1.arms[1], _p3.copy(PL).sub(wl), q, "rest", FKm.POLE_HOLD[1]);
         const palmW = handPt(k1, 1, _p4.copy(MZ.pa).addScaledVector(MZ.pn, 0.03)).clone();
         const res = (e) => (e === "dip" ? palmW : e.l ? FKm.toW(k1, new Vector3(e.l[0], e.l[1], e.l[2])) : e);
