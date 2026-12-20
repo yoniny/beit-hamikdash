@@ -2543,7 +2543,7 @@
           // הלפיד עמד באוויר, חצי אמה מימין לרוקד. עכשיו - בידו הימנית, אחוז בתחתית מקלו, ונוטה מעט החוצה; ושני הזורקים - בלי זרועות ההמון,
           // וזרועות נעות (PP.rig) שידיהן הולכות עם הלפידים שהן זורקות ומקבלות
           const JUG = i === 3 || i === 10, RB = [0x2e3038, 0x3a3226, 0x2c3444][i % 3], TN = i % 3 === 0 ? 0 : 1;
-          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: RB, tone: () => TN, exact: true, name: "simchaDancer", arms: JUG ? false : undefined });
+          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: RB, tone: () => TN, exact: true, maxLv: 0, name: "simchaDancer", arms: JUG ? false : undefined });   // SIMCHA_NEAR_700: תמיד בדמות המלאה (למטה, אצל שני הכהנים)
           const d = { G, ph: (i / NDANCE) * Math.PI * 2, hop: i * 0.37, tor: [] };
           if (JUG) {   // "בארבע אבוקות... זורק זו ומקבל את זו" (the Bartenura)
             for (let k = 0; k < 4; k++) { const t = torch(k === 0, 1.9); G.add(t); d.tor.push(t); }
@@ -2567,7 +2567,7 @@
           //@@include arm-k
           const G = new Group(), Tl = new Group(); DG.add(G); G.add(Tl);
           const AKr = tm_armK(SH.priestKit);
-          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: AKr ? 1.4 : 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, name: "simchaRSBG", arms: AKr ? false : undefined });   // (1.4 - the arms' measure, as the walkers in the aravah)
+          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: AKr ? 1.4 : 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, maxLv: 0, name: "simchaRSBG", arms: AKr ? false : undefined });   // (1.4 - the arms' measure, as the walkers in the aravah)
           let arms = null;
           if (AKr) {
             const sm3 = new MeshStandardMaterial({ color: 0x24324e, vertexColors: true, roughness: 0.9 });
@@ -2615,7 +2615,7 @@
         // the trumpet in both hands, to the mouth while they blow (MUS above; each priest a set of one, in his own group)
         for (const s of [-1, 1]) {
           const G = new Group(); G.visible = false; DG.add(G);
-          const near = PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => (s < 0 ? 1 : 2), exact: true, arms: false, name: "simchaKohen" });
+          const near = PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => (s < 0 ? 1 : 2), exact: true, arms: false, maxLv: 0, name: "simchaKohen" });   // SIMCHA_NEAR_700 (יוני, 20.12.2026 00:36, על שני הכהנים בשער המזרחי: ״הציור של הפרצוף שלהם נתקע״): מצלמת המעקב מתרחקת מהם בשער (21 אמות, ובדברי הסיום 29), וערכת הדמויות החליפה אותם לדמות הפשוטה - גוף חלק ופנים בלי ציור - בדיוק כשהם אומרים את דבריהם, כשזרועותיהם והחצוצרות נשארות מפורטות. הדמויות הראשיות של ההדגמה (שני הכהנים, המרקדים, רבן שמעון בן גמליאל) תמיד בדמות המלאה
           const cw = near && near.userData ? near.userData.crowd : null;
           const set = MUS.set(G, [{ x: 0, y: 0, z: 0, yaw: 0, kind: "koh", cw, ci: 0, skin: s < 0 ? 0 : 1 }], 0xf1ede2);
           B.koh.push({ G, s, set, up: 0 });
@@ -2703,9 +2703,9 @@
         [TD + 46.5, "״אלא הכי אמרי: המה משתחוים קדמה, ואנו ליה — אנחנו מודים, ועינינו ליה מיחלות״ (סוכה נג:)"]];
       const TEND = TD + 51;
       // the eye: flights fired by the clock (the viewer may look round between them)
-      const FLY = [[0, [252, 88, 96], [161, 14, 0]], [3.4, [176, 26, -24], [158, 22, -64]], [L0 + 0.2, [190, 32, 40], [155, 30, -20]],   /* FABLE_SCAN_500 F9: z 44 -> 40, the eye over 20 amot from the women on the south balcony */
+      const FLY = [[0, [252, 88, 96], [161, 14, 0]], [3.4, [164, 26, -27], [158, 22, -64]]   /* EYE_CLEAR_700: מצפון לשורת המנורות (העין ב־176, 24- עמדה בתוך סולמות המנורה שב־173, 20-) */, [L0 + 0.2, [190, 32, 40], [155, 30, -20]],   /* FABLE_SCAN_500 F9: z 44 -> 40, the eye over 20 amot from the women on the south balcony */
         [L0 + 8.5, [166, 58, -7], [155, 51, -20]], [L0 + 15.8, [218, 60, 80], [164, 30, 0]], [DZ, [178, 13.5, 11], [161, 8.5, 0]], [DZ + 8.5, [150.2, 12.5, -9], [161, 8.5, 0]],   /* LESSER_FULL_603: המנורות שלוש אמות מזרחה - המבטים שלידן זזו איתן; והעין שב־x 146 הייתה נכנסת בלשכת הסנהדרין המוגדלת (עד x 147.9) */
-        [DZ + 27.5, [175, 20, -26], [161, 8, 0]], [LVS, [129, 16, 13], [104, 11, 0]], [RS, [177, 12, 12], [161, 9.4, 0]], [RS + 5.4, [165.2, 9.3, 5.4], [161.3, 6.9, 0]],   /* KIDAH_501: from the side, near - the bend seen (until now from 15 amot, behind the dancers) */
+        [DZ + 27.5, [165.5, 17, -13], [161, 8, 0]]   /* EYE_CLEAR_700: בתוך הריבוע שבין ארבע המנורות, מצפון לרוקדים - הסולמות מאחורי העין (עד כאן 175, 20, 26-: בתוך סולמות המנורה) */, [LVS, [129, 16, 13], [104, 11, 0]], [RS, [177, 12, 12], [161, 9.4, 0]], [RS + 5.4, [165.2, 9.3, 5.4], [161.3, 6.9, 0]],   /* KIDAH_501: from the side, near - the bend seen (until now from 15 amot, behind the dancers) */
         [TD, [126, 19, 15], [97, 14, 0]], [TD + 19.5, [175, 17, 24], [128, 9, 0]],
         [TD + 27, [204, 16, 23], [182, 9, 0]], [TD + 33, [196, 12.5, 9], [223, 9.5, 0]], [TD + 42.5, [252, 70, 92], [161, 12, 0]]];
       // the two priests' way (the screen's x; their feet on the steps by stepY): the upper gate, the tenth step, the court, the east gate
@@ -2723,9 +2723,55 @@
       // without a teruah as they go (until 2.0.13 the only way)
       const WALK = SH.simchaWalk || (SH.simchaWalk = { mode: "rashi", set(m) { this.mode = m === "tyt" ? "tyt" : "rashi"; return this.mode; } });
       const DRAWN = [TD + 15, TD + 34];   // Rashi's: from the court's floor to the east gate
-      const blowing = (t) => (WALK.mode === "tyt"
-        ? BLASTS.some((s) => t >= s - 0.3 && t < s + 5) || LONGS.some((s) => t >= s - 0.2 && t < s + 3)
-        : BLASTS.slice(0, 2).some((s) => t >= s - 0.3 && t < s + 5) || (t >= DRAWN[0] - 0.3 && t < DRAWN[1]));
+      // TRUMPET_SYNC_700 (יוני, 20.12.2026 00:36: ״כשמגיעים לשער המזרחי הם מפסיקים לתקוע... ועדיין יש קול של תקיעה״; 00:38: ״שיטת
+      // התפארת ישראל, למרות שהם אוחזים בידיים ולא תוקעים, עדיין התקיעה נמשכת ברקע, זה קורה 3 פעמים״): עד כאן הקול והתנוחה נקבעו בשני
+      // מקומות - התקיעה הארוכה נשמעה 4.3 שניות והחצוצרה הייתה בפה 3.2 בלבד (שלוש פעמים), ותקיעה־תרועה־תקיעה נמשכה בפה 5.3 שניות
+      // של ההדגמה כשהקול (שאינו מואט עם ההדגמה) נגמר אחרי 3.4. עכשיו טבלה אחת: כל קטע תקיעה הוא רשימת צלילים בשעון ההדגמה
+      // ([התחלה, משך, עוצמה, תדר]); החצוצרה בפה מרבע שנייה לפני הצליל הראשון של הקטע ועד סוף האחרון, והצלילים עצמם מושמעים מן הטבלה,
+      // באורך שלהם על המסך (ההאטה והמהירות). אחרי השהיה, דילוג או שינוי מהירות - נשמע מה שנשאר מן הצליל שבאמצעו (resound)
+      const seg3 = (s, len, drawn) => {   // תקיעה, תרועה, תקיעה: כקול הקבוע (5.15), או משוכות לאורך len (רש״י: ״מאריכין״)
+        const n = [];
+        const st = 0.2 / SLOW();   // (התרועה: פעימה כל חמישית שנייה על המסך, כמו עד כאן - לא מואטת עם ההדגמה)
+        if (!drawn) { n.push([s, 1.4, 1]); for (let i = 0, m = Math.max(9, Math.floor(1.8 / st)); i < m; i++) n.push([s + 1.75 + i * (1.8 / m), 0.65 * st, 1.1]); n.push([s + 3.75, 1.4, 1]); }
+        else { const d = len / 3; n.push([s, d - 0.25, 1]); for (let i = 0, m = Math.max(9, Math.round((d - 0.3) / st)); i < m; i++) n.push([s + d + i * ((d - 0.3) / m), st, 1.1]); n.push([s + 2 * d + 0.15, d - 0.15, 1]); }
+        return { a: s, b: Math.max(...n.map((q) => q[0] + q[1])), n };
+      };
+      const segLong = (s, len) => ({ a: s, b: s + len, n: [[s, len, 1, 466], [s + 0.03, len - 0.03, 0.8, 470]] });   // תקיעה ארוכה אחת, שתי חצוצרות
+      const SEG = {
+        tyt: BLASTS.map((s) => seg3(s)).concat(LONGS.map((s, i) => segLong(s, (LONGS[i + 1] != null ? LONGS[i + 1] : DRAWN[1]) - s - 0.3))),
+        rashi: BLASTS.slice(0, 2).map((s) => seg3(s)).concat([seg3(DRAWN[0], DRAWN[1] - DRAWN[0], true)])
+      };
+      const segsNow = () => SEG[WALK.mode === "tyt" ? "tyt" : "rashi"];
+      const blowing = (t) => segsNow().some((g) => t >= g.a - 0.25 && t < g.b);
+      SH.simchaTrumpetTable = () => ({ mode: WALK.mode, TD, segs: segsNow().map((g) => ({ mouth: [+(g.a - 0.25).toFixed(2), +g.b.toFixed(2)], sound: [+g.a.toFixed(2), +g.b.toFixed(2)], notes: g.n.length })) });   // (לבדיקות)
+      // EYE_CLEAR_700 (יוני, 20.12.2026 00:36, על השלב ״אמר רבי יהושע בן חנניה״: ״מבט שיוצא מהמנורות, לא יודע מה קורה שם״): מבטי ההדגמה
+      // קבועים, והמנורות זזות לפי השיטה (באמצע / בפינות; ב־LESSER_FULL_603 זזו שלוש אמות מזרחה) - העין של השלב הזה (175, 20, 26-)
+      // עמדה בתוך סולמות המנורה הצפונית־מזרחית (173, 20-), וכך גם העין של שלב הגזוזטרא (176, 26, 24-). עכשיו כל מבט נבדק מול מקומות
+      // המנורות של עכשיו: מנורה (עמוד, סולמות ופרחי כהונה - חרוט שרדיוסו 6.6 ברצפה ו־3.5 בראשה) שהעין בתוכה, או שקו המבט עובר בה
+      // עד 12 אמות מן העין, מסובבת את העין סביב המטרה (באותו גובה ומרחק) עד שהקו פנוי, בתוך כתלי עזרת הנשים. מנורה שהיא עצמה
+      // המטרה, ומנורה רחוקה במבט רחב - אינן חסימה
+      const eyeClear = (e, tg) => {
+        try {
+          const sp = lampSpots(), rAt = (y) => (y > Y0 + 56 ? 0 : 5.6 - 3.1 * Math.max(0, Math.min(1, (y - Y0) / 48)) + 1.0);
+          const hit = (q) => {
+            const L = Math.hypot(q[0] - tg[0], q[1] - tg[1], q[2] - tg[2]), n = Math.max(1, Math.ceil(Math.min(L, 12) / 0.75));
+            for (const [mx, mz] of sp) {
+              if (Math.hypot(mx - tg[0], mz - tg[2]) < 3) continue;
+              for (let i = 0; i <= n; i++) { const u = (i / n) * Math.min(1, 12 / L), y = q[1] + (tg[1] - q[1]) * u, r = rAt(y) + (i === 0 ? 1.5 : 0); if (r > 0 && Math.hypot(q[0] + (tg[0] - q[0]) * u - mx, q[2] + (tg[2] - q[2]) * u - mz) < r) return true; }
+            }
+            return false;
+          };
+          if (!hit(e)) return e;
+          const dx = e[0] - tg[0], dz = e[2] - tg[2];
+          for (const a of [15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 120, -120, 150, -150, 180]) {
+            const c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180), q = [tg[0] + dx * c - dz * sn, e[1], tg[2] + dx * sn + dz * c];
+            if (q[0] < 98 || q[0] > 226 || Math.abs(q[2]) > 64) continue;
+            if (!hit(q)) return q;
+          }
+        } catch (_) {}
+        return e;
+      };
+      SH.simchaEyeClear = eyeClear;   // (לבדיקות)
       // ---- the run ----
       const D = { run: false, t0: 0, pausedAt: null, fl: 0, saved: null, snd: -1, way: null, rid: false, music: null };
       const tNow = () => ((D.pausedAt != null ? D.pausedAt : performance.now()) - D.t0) / 1000 / SLOW();
@@ -2928,7 +2974,7 @@
           const a = A[i], b = A[i + 1], u = Math.max(0, Math.min(1, (t - a[0]) / Math.max(1e-3, b[0] - a[0])));
           SH.demoHour.set(a[1] + (b[1] - a[1]) * u, a[2], true);
         }
-        while (D.fl < FLY.length && t >= FLY[D.fl][0]) { const f = FLY[D.fl++]; try { if (fnc(ctx2.flyTo)) ctx2.flyTo(f[1], f[2], 1800); } catch (_) {} }
+        while (D.fl < FLY.length && t >= FLY[D.fl][0]) { const f = FLY[D.fl++]; try { if (fnc(ctx2.flyTo)) ctx2.flyTo(eyeClear(f[1], f[2]), f[2], 1800); } catch (_) {} }   // EYE_CLEAR_700
         // the trumpets and the cymbals, each once a run (SOUNDS_300)
         if (fnc(SH.sfx)) {   // TRUMPET_SYNC_700: הצלילים מן הטבלה (TERUAH_305: שתי השיטות; המצלתיים - בלולאה, MUSICIANS_305)
           const from = D.snd, re = D.resync || t - from > 1.5 || t < from, rate = (typeof tm_clock !== "undefined" && tm_clock && +tm_clock.rate > 0) ? +tm_clock.rate : 1, k = SLOW() / rate;
@@ -2994,6 +3040,7 @@
           SH.simchaShoeva.seek(TD + 13.6);
           apply(TD + 13.6);
           D.snd = TD + 13.6;   // TEKIA_ONCE_G1: the blasts before this point are not sounded again at the jump
+          D.resync = false;   // (TRUMPET_SYNC_700: ואין צליל באמצעו ברגע הזה)
           const w = want(TD + 13.6);
           if (w && fnc(ctx2.flyTo)) { try { ctx2.flyTo(w[0], w[1], 1800); } catch (_) {} }
         };
@@ -3040,7 +3087,6 @@
         if (WG[W]) return WG[W];
         const WGr = WG[W] = new Group(); WGr.name = "aravahWillows" + W; AG.add(WGr);
         const x0 = 71.5 - W, z1 = -19.5 + W;   // the altar's frame (40-altar.js): its north-east corner fixed at (71.5, -19.5)
-          D.resync = false;   // (TRUMPET_SYNC_700: ואין צליל באמצעו ברגע הזה)
         const trunks = [], leaves = [];
         let q = 22112026;
         const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
