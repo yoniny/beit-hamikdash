@@ -5875,12 +5875,18 @@
           const ez = sg > 0 ? -6.8 : 6.8, es = Math.sign(ez);
           const IA = [[-47.6, E(-47.6, 4.6), ez], [-55, E(-55, 1.6), -es]], IB = [[-55.6, E(-55.6, 3.9), es * 3.8], [-60.4, E(-60.4, 1.0), -es * 0.2]], IC = [[-47.6, E(-47.6, 5.6), ez], [-56, E(-56, 2.0), -es * 0.5]];
           const tc = Math.min(I.tOpen, I.b0t) - 0.3;
-          const inK = [[hf + 0.5, HK[1], HK[2]], [hf + 0.55, IA[0], IA[1]], [I.tArr - 0.6, IB[0], IB[1]], [I.hp1, IB[0], IB[1]], [I.hp1 + 2.4, IC[0], IC[1]], [tc, IC[0], IC[1]], [tc + 0.05, HK[1], HK[2]]];
+          const inK = [[hf + 0.5, HK[1], HK[2]], [hf + 0.55, IA[0], IA[1]], [I.tArr - 0.6, IB[0], IB[1]], [I.hp1, IB[0], IB[1]], [I.hp1 + 2.4, IC[0], IC[1]]].concat(
+            // EYE_FOLLOW_OUT_700 (הסריקה: 5.5 שניות בלי תנועה - הוא יוצא מן התמונה בדרכו אל הפרוכת, והמבט נשאר על האבן): משעה שהוא מגיע
+            // אל הפרוכת העין פונה אחריו, אל המקום שבו הוא יוצא, עד שהיא יוצאת אחריו
+            (I.out[1] && tc - I.out[1][0] > 1 && I.out[1][0] > I.hp1 + 2.5) ? [[I.out[1][0], IC[0], IC[1]], [tc, IC[0], [E0[0] - 0.3, E(E0[0], 1.8), E0[1]]]] : [[tc, IC[0], IC[1]]],
+            [[tc + 0.05, HK[1], HK[2]]]);
           const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
           KEYS[k] = K.slice(0, iH + 1).concat(inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
           { const L = KEYS[k][KEYS[k].length - 1]; KEYS[k].push([L[0] + 6, L[1], L[2]]); }   // (his short prayer, with its caption)
           CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.pour + 0.2, C_HEAP], [I.pour + 1.2, C_HEAP2], [I.hp1 + 1.8, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
         }
+        // AMAH_GAP_700 (יוני, 22 ב): בין שתי הפרוכות אמה שלמה, והוא הולך ביניהן ישר - גם בדרכו החוצה (בטיוטה, PAN_CLEAR_700 (ז), גופו הוסב לצד)
+        const corr7 = (o) => o;
         const kkUI = () => ctx2.ui || null;
         const kkReset = () => {
           KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; smokeM.opacity = 0; for (const m of POW) m.visible = false; for (const G of GRAINS) G.m.visible = false; handful.scale.set(1, 0.6, 1);
@@ -5911,7 +5917,7 @@
           if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }
           if (t >= I.wt1) {   // back, his face to the Holy of Holies
             const p = at(I.out, t), q = at(I.out, t + 0.05), mv = Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4;
-            KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: mv ? Math.atan2(p[1] - q[1], p[2] - q[2]) : WEST, white: true });
+            KOH.pose(corr7({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: mv ? Math.atan2(p[1] - q[1], p[2] - q[2]) : WEST, white: true }));
             return [p[1], p[2]];
           }
           const o = { x: ST, y: y0, z: 0, yaw: WEST, white: true, snap: true };
@@ -5924,6 +5930,12 @@
             o.lean = 0.08; o.base = "hold"; o.props = { r: null, l: pr.l };
             o.armR = { p: [ST - 0.55, y0 + 1.82, -0.06], w: 1 }; o.armL = { p: [ST - 0.52, y0 + 1.97 - 0.08 * bell(u * 2), 0.13], w: 1 };
             handful.position.set(ST - 0.62, y0 + 1.86, 0.03);
+            // POUR_SEEN_700 (יוני, 19.12.2026: ״שאין שניות פנויות שלא משתנה כלום״; הסריקה: 2.5 שניות בלי תנועה תחת הכתובית ״ומערה הקטרת
+            // בגודלו לתוך חפניו״ - מלוא החפניים הופיע בבת אחת): הקטורת נראית עוברת מן הכף אל חפניו לאורך הכתובית - גרגרים נופלים מן הכף,
+            // ומלוא החפניים גדל בהדרגה. אותה פעולה שבכתובית, בלי תוספת זמן
+            { const t0 = I.pl1 + 2.0, t1 = I.hp0 - 0.4, k = Math.max(0.15, Math.min(1, (t - t0) / (t1 - t0))), on = t >= t0 && t < t1;
+              handful.scale.set(k, 0.6 * k, k);
+              for (const G of GRAINS) { G.m.visible = on; if (on) { const f = ((t * 2.2 + G.ph) % 1); G.m.position.set(ST - 0.52 - 0.1 * f + (G.ph - 0.5) * 0.03, y0 + 1.95 - 0.1 * f, 0.11 - 0.08 * f); } } }
           } else if (t < I.hp1) {   // POWDER_700: he bends over the pan, and from its far end toward himself lets the incense run from between his hands onto the coals
             const u = (t - I.hp0) / (I.hp1 - I.hp0), b = Math.min(1, u * 3) * Math.min(1, (1 - u) * 6), sw = Math.min(1, Math.max(0, (t - I.pour) / 1.7));
             o.lean = 0.6 * b; o.base = "hold"; o.props = { r: null, l: t < I.hp0 + 0.6 ? pr.l : null };
@@ -6033,7 +6045,7 @@
             }
             hp = [p[1], p[2]];
           } else if (t < B[0][0]) hp = insidePose(t);   // YK_KK_488 (until now: hidden)
-          else { const p = at(B, t); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true }); hp = [p[1], p[2]]; }
+          else { const p = at(B, t); KOH.pose(corr7({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true })); hp = [p[1], p[2]]; }
           // PAROCHET_217: in the Rid's reading the corner by him opens to him - and to the eye that goes after him - and closes behind
           const PF = ctx2.shared.parochetFold, cp = ctx2.camera && ctx2.camera.position;
           if (PF) PF.near([hp, cp ? [cp.x, cp.z] : null]);
