@@ -5265,10 +5265,15 @@
         // באוויר. הכריעה, התנועות והקצב - בחירות מודל
         {
           const [bx, bzz] = s, yB = floorAt(bx, bzz), q3 = onRamp(3), sp = [q3[0] + 0.42, floorAt(q3[0] + 0.42, q3[1]) + 0.12, q3[1] - 0.15], ov = [bx + 0.06, yB + 0.62, bzz + 0.02];
-          const KR = [[10.0, [sp[0], sp[1] + 0.25, sp[2]]], [10.8, sp], [11.3, sp], [12.1, ov], [13.9, ov], [14.3, [ov[0] + 0.2, ov[1] + 0.25, ov[2] + 0.3]]];
+          // STAND_BENT_700: עד כאן המלח נלקח ליד רגלו הימנית, ועמידה כפופה הייתה כריעה עמוקה כמעט עד הרצפה. עכשיו הוא פוסע אל המלח (ממזרח לו,
+          // פניו אליו - שלושה רבעי אמה), כפוף אליו, לוקח, וחוזר אל הבזך
+          const atS = [sp[0] + 0.75, sp[2]];
+          { const w = smooth(clamp((a.tau - 9.7) / 0.6, 0, 1)) * (1 - smooth(clamp((a.tau - 11.35) / 0.6, 0, 1)));   // (צעד אחד, פניו אל המלח - בלי להסתובב)
+            if (a.tau >= 9.7 && a.tau < 11.95) a.at("s2", lerp(stand[0], atS[0], w), lerp(stand[1], atS[1], w), -HP, 9.7); }
+          const KR = [[10.35, [sp[0], sp[1] + 0.25, sp[2]]], [10.85, sp], [11.3, sp], [12.1, ov], [13.9, ov], [14.3, [ov[0] + 0.2, ov[1] + 0.25, ov[2] + 0.3]]];
           const at3 = (t) => { if (t <= KR[0][0]) return KR[0][1]; for (let i = 1; i < KR.length; i++) if (t <= KR[i][0]) { const u = smooth((t - KR[i - 1][0]) / (KR[i][0] - KR[i - 1][0])), A2 = KR[i - 1][1], B2 = KR[i][1]; return [lerp(A2[0], B2[0], u), lerp(A2[1], B2[1], u), lerp(A2[2], B2[2], u)]; } return KR[KR.length - 1][1]; };
           a.work("s2", (tau) => { const q = at3(tau), on = tau > 12.1 && tau < 13.9 ? 1 : 0, w = tau * 7;
-            return { R: [q[0] + on * 0.07 * Math.cos(w), q[1], q[2] + on * 0.07 * Math.sin(w)], lean: 0, stoop: 1 }; }, 10.0, 14.3);   // STAND_BENT_700: עומד על הכבש וכפוף אל המלח
+            return { R: [q[0] + on * 0.07 * Math.cos(w), q[1], q[2] + on * 0.07 * Math.sin(w)], lean: 0, stoop: 1 }; }, 10.35, 14.3);   // STAND_BENT_700: עומד על הכבש וכפוף אל המלח
           a.hold("s2", "saltH1", "R", 10.9); a.gone("saltH1", 13.9);
           a.hold("s2", "saltRain", "R", 12.1); a.set("saltR", 1, 12.1); a.set("saltR", 0, 13.9); a.gone("saltRain", 13.9);
           a.ramp("bzSalt", 0, 1, 12.2, 13.9);
