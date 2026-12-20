@@ -1431,7 +1431,9 @@
           } catch (_) { PR.w = null; }
           return PR.w;
         };
-        const PRI = { push0: 2.35, push1: 4.08, let1: 4.5, walk0: 4.5, walk1: 9.6, hy: 1.95, r: 4.15, back: 0.65, lean: 0.1,
+        // IDLE_CUT_700 (סריקת פייבל, ממצא 11: כארבע וחצי שניות בלי תנועה בסוף ההדגמה; יוני, 20.12.2026: ״32. א״): ההליכה פנימה קצרה יותר
+        // (walk1 8.0, עד כאן 9.6), והכתובית וההדגמה נגמרות אחריה (8.3 ו־8.5, עד כאן 9.5 ו־10)
+        const PRI = { push0: 2.35, push1: 4.08, let1: 4.5, walk0: 4.5, walk1: 8.0, hy: 1.95, r: 4.15, back: 0.65, lean: 0.1,
           B: [-4.6, -0.3], C: [-5.6, -9.0] };   // the hands' height over the floor and their distance from the pivots; the way in: B, C (x, z)
         const sm01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
         const mix3 = (p, q, u) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u];
@@ -1528,7 +1530,7 @@
           if (heiKey) heiKey.visible = keyOn && e < 1.95;
           pose((e - 2.2) / 4.8);
           try { priestAt(e, keyOn && !!heiKey); } catch (_) {}   // DOORS_PRIEST_302 (after pose(): the leaves where they are now)
-          const stage = e < 2.0 && keyOn ? 0 : e < 9.5 ? 1 : -1;
+          const stage = e < 2.0 && keyOn ? 0 : e < 8.3 ? 1 : -1;   // IDLE_CUT_700
           capG.forEach((c, i) => (c.visible = i === stage));
         };
         const D = ctx.shared.heichalDoors = {
@@ -1612,7 +1614,7 @@
           if (D.t0 < 0 || D.pausedAt !== null) return;
           const e = (performance.now() - D.t0) / 1000 / ((ctx.shared && ctx.shared.demoSlow) || 1.5);
           apply(e);
-          if (e > 10) D.stop();
+          if (e > 8.5) D.stop();   // IDLE_CUT_700
         });
         // 1.3.3 (the user, of the Second Temple plugin: "כפתור על הכיור להדגמה וכן בכל מקום שיש הדגמה כפתור כמו בבית ראשון"): the doors'
         // demonstration has its button on the model too - over the doorway on the ulam's side, or the kodesh's when the camera is inside

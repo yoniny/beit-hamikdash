@@ -4745,9 +4745,9 @@
     makeControls(lastGoodTarget);
     controls.update();
   }
-  // SAFETY (4.2.0): the background-render stop is OFF by default - the model keeps drawing and the demonstrations keep advancing in a hidden
-  // document exactly as before (the 250ms interval below), because WebView2 inside Otzaria was not tested with it. Only the house bridge's own
-  // pause (__tmHouseVisible === false) stops it; set window.__tmBgRenderStop = true to also stop on document.hidden.
+  // SAFETY (4.2.0): the background-render stop was OFF by default - the model kept drawing and the demonstrations kept advancing in a hidden
+  // document (the 250ms interval below), because WebView2 inside Otzaria was not tested with it. BG_STOP_700 (below): it stops now, unless
+  // input comes to the "hidden" document. The house bridge's own pause (__tmHouseVisible === false) stops it too; __tmBgRenderStop = true - always.
   function ent_isVisible() { return window.__tmHouseVisible !== false && !(window.__tmBgRenderStop === true && document.hidden); }
   // WALKER_470: the small picture - the walker's own eye, drawn into the corner under its frame (ent_walkerPip), after the frame itself
   function ent_walkerPipDraw() {
@@ -4994,8 +4994,27 @@
     if (ent_pw.on) { try { ent_pwStep(); } catch (_) {} }
     ent_renderFrame();
   });
+  // BG_STOP_700 (יוני, 20.12.2026: ״מה זו הבדיקה הישנה, ומדוע אתה לא מטפל בה?״): כשהמסמך מוסתר (לשונית אחרת באוצריא, חלון אחר, מזעור) המודל
+  // אינו מצייר עוד - עד כאן צייר כאן ארבע פעמים בשנייה, תמיד (SAFETY 4.2.0 למעלה). נשארה רשת הביטחון שבשבילה נכתב: אם המסמך מסומן ״מוסתר״
+  // אבל מגיעה אליו לחיצה, גלגלת, מקש או תנועת עכבר - הוא על המסך באמת (רכיב תצוגה שמדווח שלא כהלכה), והציור כאן ממשיך שלוש שניות אחרי
+  // הקלט האחרון. החזרה אל המסמך (visibilitychange) מחזירה את הציור הרגיל מיד. window.__tmBgRenderKeep = true - ההתנהגות הישנה
+  // ...and a demonstration that runs when the document goes to the background is paused, and goes on when it comes back - from where it
+  // stood (until now it ran on at four frames a second, and on the return was further on). If input comes to the "hidden" document (above),
+  // the paused demonstrations go on at once
+  let ent_bgInputT = -1e9;
+  const ent_bgPaused = [];
+  const ent_bgResume = () => { for (const d of ent_bgPaused.splice(0)) { try { if (d && typeof d.resume === "function" && (typeof d.paused !== "function" || d.paused())) d.resume(); } catch (_) {} } };
+  for (const ev of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"]) {
+    try { window.addEventListener(ev, () => { if (document.hidden) { ent_bgInputT = performance.now(); ent_bgResume(); } }, { capture: true, passive: true }); } catch (_) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (window.__tmBgRenderKeep === true) return;
+    if (!document.hidden) { ent_bgResume(); return; }
+    const L = (ctx.shared && Array.isArray(ctx.shared.demoStops)) ? ctx.shared.demoStops : [];
+    for (const d of L) { try { if (d && typeof d.running === "function" && d.running() && typeof d.pause === "function" && !(typeof d.paused === "function" && d.paused())) { d.pause(); ent_bgPaused.push(d); } } catch (_) {} }
+  });
   setInterval(() => {
-    if (document.hidden && !ent_load.loading && window.__tmBgRenderStop !== true && window.__tmHouseVisible !== false) {
+    if (document.hidden && !ent_load.loading && window.__tmBgRenderStop !== true && window.__tmHouseVisible !== false && (window.__tmBgRenderKeep === true || performance.now() - ent_bgInputT < 3000)) {
       ent_damp(performance.now());   // 1.0.1-L (L.87)
       ent_zoomStep();
       cam_update();   // 1.2.0

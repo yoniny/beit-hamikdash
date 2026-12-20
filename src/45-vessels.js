@@ -1216,7 +1216,8 @@
     let WASH = [HX, washZ()];                      // (34.5, 22): beside the ramp, 5 west of it, between the ulam and the altar
     let ROUTE = [[HX, HZ], WASH, "wash", [HX, STOP[1]], STOP, "pour", [HX, STOP[1]], [HX, HZ]];   // home, the ramp, the corner, the tables and back
     let WP = ROUTE.filter((p) => typeof p !== "string");   // the corners of the route (the contract's demo.path)
-    const SPEED = 5.0, TURN = 0.7, PAUSE0 = 1.2, PAUSE1 = 0.2, POUR = 5.0, WASHT = 7.0, FLOW = 0.35;   // KIDDUSH_FOOT_213: WASHT 7 (4 until 1.4.6) - the right, then the left   // FLOW: the water starts / stops in 0.35 s
+    // IDLE_CUT_700 (סריקת פייבל, ממצא 12: שש שניות בלי תנועה - המים יורדים על השולחנות והמבט עומד; יוני, 20.12.2026: ״32. א״): POUR 3 (עד כאן 5)
+    const SPEED = 5.0, TURN = 0.7, PAUSE0 = 1.2, PAUSE1 = 0.2, POUR = 3.0, WASHT = 7.0, FLOW = 0.35;   // KIDDUSH_FOOT_213: WASHT 7 (4 until 1.4.6) - the right, then the left   // FLOW: the water starts / stops in 0.35 s
     const REST_ALPHA = 0;                           // the resting heading of the small wheels: rolling east-west, like the nine resting bases
                                                     // (the wheels inside the 4 x 4, L.8); the route's first leg runs north, so the round
                                                     // begins and ends with a turn of the small wheels (L.66)

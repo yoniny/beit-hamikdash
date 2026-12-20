@@ -4163,11 +4163,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       toggleRow("תוויות", true, (on) => {
         labelGroup.visible = on;
       });
-      // ROSES_ON_603 (יוני, 14.12.2026: ״תעביר את גינת הוורדים לדלוק ברירת מחדל״): גנת הוורדים דלוקה מראש בשני הבתים, ומתג לכיבויה
-      if (ctx.layers && ctx.layers.roseGarden) {
-        const inpR = toggleRow("גנת הוורדים", !!ctx.layers.roseGarden.visible, (on) => setLayer("roseGarden", on));
-        layerRows.roseGarden = inpR; ctx.shared.roseRow = inpR;
-      }
+      // ROSES_ON_603 (יוני, 14.12.2026: ״תעביר את גינת הוורדים לדלוק ברירת מחדל״): גנת הוורדים דלוקה מראש בשני הבתים.
+      // ROSES_ALWAYS_700 (יוני, 20.12.2026: ״למה הכפתור הזה עדיין קיים אם אין סיבה לכבות אותו?״): המתג ״גנת הוורדים״ הוסר - הגנה תמיד מוצגת.
+      // (ctx.shared.roseRow אינו מוגדר עוד; התכונה roseGarden של המקום בודקת אותו לפני שהיא נוגעת בו)
       // KOTEL_486 (the user, 6.12.2026: "הדגשה/הבלטה של זה בצבע צף וכד' כמתג"; then, 23:59: "30 שני' ונכבה"): the western wall in a
       // floating colour, by the reading of the row "הכותל המערבי" - on: thirty seconds and it goes off by itself (the box follows it);
       // off: at once (the Second Temple only: ctx.shared.kotel, 30-courts.js)

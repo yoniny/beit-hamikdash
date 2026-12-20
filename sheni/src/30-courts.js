@@ -2605,32 +2605,66 @@
         // SMALL_ROOMS_487: the room 9 x 5 (inside x +-3.9, z +-1.9 in this frame, the door at -x): the oven at the end, smaller (its outer
         // radius 1.25 at the foot, 1.5 until 4.8.6), the stove beside it along the +z side, the marble table along the -z side by the door,
         // the jar and the flour along the +z side; a way of an amah from the door between them
-        const ovX = cx + 2.55, ovZ = cz - 0.55;
-        const ovG = new CylinderGeometry(1.08, 1.25, 2.2, 28, 1, true); ovG.translate(0, 1.1, 0);
-        const ovOut = new Mesh(ovG, clay); ovOut.position.set(ovX, y, ovZ); ovOut.castShadow = ovOut.receiveShadow = true; g.add(ovOut);   // the oven's outer face
-        const inMat = new MeshStandardMaterial({ color: 0x6b4428, roughness: 1, side: BackSide });
-        const inG = new CylinderGeometry(0.84, 1.0, 2.2, 28, 1, true); inG.translate(0, 1.1, 0);
-        const ovIn = new Mesh(inG, inMat); ovIn.position.set(ovX, y, ovZ); ovIn.receiveShadow = true; g.add(ovIn);                    // its inner face
-        const rimG = new RingGeometry(0.84, 1.08, 28); rimG.rotateX(-Math.PI / 2);
-        const rimM = new Mesh(rimG, clay); rimM.position.set(ovX, y + 2.2, ovZ); g.add(rimM);                                             // its lip
-        const emb = new Mesh(new CircleGeometry(0.95, 24), new MeshStandardMaterial({ color: 0x3a1a0c, emissive: 0xb8440f, emissiveIntensity: 0.9, roughness: 1 }));
-        emb.geometry.rotateX(-Math.PI / 2); emb.position.set(ovX, y + 0.35, ovZ); g.add(emb);                                           // the embers at its bottom
-        // a loaf on the inner wall - on the side away from the room's south (where the eye comes from), so that it shows over the lip
-        const lw = new Mesh(new CylinderGeometry(0.36, 0.36, 0.07, 14), sackMat);
-        lw.geometry.rotateX(Math.PI / 2);
-        const ang = Math.atan2(0.35, -0.94);   // its direction from the oven's middle: north, a little east
-        lw.position.set(ovX + Math.sin(ang) * 0.87, y + 1.45, ovZ + Math.cos(ang) * 0.87); lw.rotation.y = ang; g.add(lw);
-        const sx = cx + 0.9, sz = cz + 1.3, brick = M2.stone || clay;
-        H2.box(g, 1.1, 1.2, 1.1, brick, sx, y, sz);                                          // the stove
-        H2.box(g, 0.05, 0.32, 0.75, darkMat, sx - 0.56, y + 0.28, sz);                       // its fire's mouth, to the room
-        const fireM = new MeshBasicMaterial({ color: 0xff7a1a });
-        const fm = new Mesh(new BoxGeometry(0.06, 0.2, 0.6), fireM); fm.position.set(sx - 0.59, y + 0.44, sz); g.add(fm);
-        const panM = M2.bronze || darkMat;
-        H2.cyl(g, 0.55, 0.48, 0.2, panM, sx, y + 1.2, sz, 18);                                // the pan
-        const oil = new Mesh(new CylinderGeometry(0.5, 0.5, 0.02, 18), new MeshStandardMaterial({ color: 0xc9a227, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.85 }));
-        oil.position.set(sx, y + 1.37, sz); g.add(oil);
-        H2.cyl(g, 0.32, 0.32, 0.07, sackMat, sx, y + 1.37, sz, 12);                          // a loaf in the oil
-        H2.box(g, 0.6, 0.06, 0.12, panM, sx - 0.85, y + 1.37, sz);                            // the handle, to the maker
+        // CHAVITIN_REAL_700 (יוני, 20.12.2026, עם תמונה של הלשכה מלמעלה: ״הלשכה הזו עדיין לא אמיתית בכלל!״): הכול נבנה שוב בפרטים של ממש -
+        // עד כאן גלילים ותיבות חלקים (התנור גליל ישר, הגחלים עיגול כתום אחיד, הכירה תיבה, השק והכד גלילים בעלי עשר פאות, והכהן עומד בלי
+        // מעשה). עכשיו: תנור חרס של ממש (צר כלפי פיו, עשוי טבעות של טיט, מושחר סביב הפה, ובתוכו גחלים וחלות דבוקות לדפנותיו); כירה של
+        // לבנים, ובפתחה אש; מחבת נחושת שיש לה שפה (״מחבת יש לה שפה״, מנחות ה, ח) ובה שמן וחלה מיטגנת; שתים עשרה חלות אפויות על שולחן השיש
+        // (״ומחלקה... לשתים עשרה חלות״); שק קמח פתוח, כד שמן, וערמת עצים להסקה; והכהן עושה מעשה - באפייה מחזיק חלה לפני התנור, ובטיגון
+        // אוחז בידית המחבת. הצורות, הגדלים, הצבעים והמקומות - בחירת מודל
+        const tex = (W0, H0, draw, rep) => { const c = document.createElement("canvas"); c.width = W0; c.height = H0; draw(c.getContext("2d"), W0, H0); const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; if (rep) t.repeat.set(rep[0], rep[1]); return t; };
+        let cq = 31207; const cr = () => (cq = (cq * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const lathe = (pts, mat, seg = 32) => { const m = new Mesh(new LatheGeometry(pts.map(([r0, y0]) => new Vector2(r0, y0)), seg), mat); m.castShadow = m.receiveShadow = true; return m; };
+        // the clay: rings of daub (the oven was built ring on ring), finger marks and fine cracks
+        const clayTex = tex(256, 256, (x, W0, H0) => { x.fillStyle = "#b47b4f"; x.fillRect(0, 0, W0, H0);
+          for (let i = 0; i < 1400; i++) { x.fillStyle = cr() < 0.5 ? "rgba(120,72,40,0.25)" : "rgba(214,170,128,0.22)"; x.fillRect(cr() * W0, cr() * H0, 2 + cr() * 7, 1 + cr() * 3); }
+          for (let yy = 0; yy < H0; yy += 21) { x.strokeStyle = "rgba(92,56,30,0.45)"; x.lineWidth = 2; x.beginPath(); x.moveTo(0, yy + cr() * 3); for (let xx = 0; xx <= W0; xx += 16) x.lineTo(xx, yy + (cr() - 0.5) * 4); x.stroke(); }
+          for (let i = 0; i < 26; i++) { x.strokeStyle = "rgba(70,40,22,0.5)"; x.lineWidth = 1; let X = cr() * W0, Y = cr() * H0; x.beginPath(); x.moveTo(X, Y); for (let k = 0; k < 4; k++) { X += (cr() - 0.5) * 18; Y += cr() * 14; x.lineTo(X, Y); } x.stroke(); } }, [3, 1]);
+        const ovClay = new MeshStandardMaterial({ color: 0xffffff, map: clayTex, roughness: 0.95, vertexColors: true });
+        const ovX = cx + 2.55, ovZ = cz - 0.55, OVH = 1.9;
+        // the oven (a tannur): wide at its foot, narrowing to the mouth; its wall a shell - out, the lip, and in; darker toward the mouth (the soot)
+        { const out = [[1.02, 0], [1.1, 0.35], [1.12, 0.85], [1.02, 1.35], [0.82, 1.72], [0.62, OVH]], inn = [[0.5, OVH + 0.02], [0.56, OVH - 0.25], [0.8, 1.35], [0.9, 0.85], [0.88, 0.35], [0.82, 0.05]];
+          const prof = out.concat([[0.6, OVH + 0.07], [0.53, OVH + 0.08]], inn);
+          const ov = lathe(prof, ovClay, 40), pa = ov.geometry.attributes.position, col = new Float32Array(pa.count * 3);
+          for (let i = 0; i < pa.count; i++) { const yy = pa.getY(i), rr = Math.hypot(pa.getX(i), pa.getZ(i)), inside = rr < 0.86 + (yy / OVH) * -0.2 && yy > 0.04 && yy < OVH + 0.01;
+            const k = inside ? 0.32 + 0.25 * (1 - yy / OVH) : Math.max(0.42, 1 - Math.max(0, yy - 1.2) * 0.75); col.set([k, k * 0.96, k * 0.93], i * 3); }
+          ov.geometry.setAttribute("color", new BufferAttribute(col, 3));
+          ov.position.set(ovX, y, ovZ); g.add(ov);
+          // the vent at its foot, toward the room, glowing (the draught of the fire)
+          const vy = Math.atan2(cx - ovX, cz - ovZ), vent = new Mesh(new BoxGeometry(0.42, 0.3, 0.12), darkMat); vent.position.set(ovX + Math.sin(vy) * 1.05, y + 0.16, ovZ + Math.cos(vy) * 1.05); vent.rotation.y = vy; g.add(vent);
+          const vg = new Mesh(new BoxGeometry(0.3, 0.18, 0.04), ember); vg.position.set(ovX + Math.sin(vy) * 1.115, y + 0.15, ovZ + Math.cos(vy) * 1.115); vg.rotation.y = vy; g.add(vg);
+          // the embers on its floor: a heap of coals, some glowing, some grey with ash (EMBERS_REAL_603 - ember)
+          const cg = new IcosahedronGeometry(0.11, 0);
+          for (let i = 0; i < 34; i++) { const a = cr() * 6.283, rr = Math.sqrt(cr()) * 0.72, c = new Mesh(cg, ember); c.position.set(ovX + Math.cos(a) * rr, y + 0.12 + (0.72 - rr) * 0.22 + cr() * 0.06, ovZ + Math.sin(a) * rr); c.scale.set(0.7 + cr() * 0.8, 0.5 + cr() * 0.5, 0.7 + cr() * 0.8); c.rotation.set(cr() * 3, cr() * 3, cr() * 3); g.add(c); }
+          const glow = new Mesh(new CircleGeometry(0.8, 24), new MeshBasicMaterial({ color: 0xff7a24, transparent: true, opacity: 0.5, depthWrite: false })); glow.geometry.rotateX(-Math.PI / 2); glow.position.set(ovX, y + 0.13, ovZ); g.add(glow);
+        }
+        // the loaves: baked (golden brown, darker at the rim and in spots) and raw (pale dough)
+        const loafTex = (raw) => tex(128, 128, (x, W0, H0) => { x.fillStyle = raw ? "#ecdcb8" : "#c98a43"; x.fillRect(0, 0, W0, H0);
+          for (let i = 0; i < (raw ? 120 : 420); i++) { x.fillStyle = raw ? "rgba(255,250,236,0.35)" : cr() < 0.6 ? "rgba(122,66,22,0.45)" : "rgba(236,190,120,0.4)"; const z0 = 1 + cr() * (raw ? 5 : 4); x.beginPath(); x.arc(cr() * W0, cr() * H0, z0, 0, 6.283); x.fill(); } });
+        const bakedMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(false), roughness: 0.8 }), doughMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(true), roughness: 0.9 });
+        const loafG = new LatheGeometry([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]].map(([r0, y0]) => new Vector2(r0, y0)), 20);
+        const loaf = (mat, x0, y0, z0, s0 = 1, rx = 0, ry = 0) => { const m = new Mesh(loafG, mat); m.position.set(x0, y0, z0); m.scale.setScalar(s0); m.rotation.set(rx, ry, 0, "YXZ"); m.castShadow = true; g.add(m); return m; };
+        // two loaves stuck to the oven's inner wall, high - seen over the lip ("אופה")
+        for (const [a0, h0] of [[Math.atan2(0.35, -0.94), 1.4], [Math.atan2(-0.8, -0.3), 1.25]]) { const rr = 0.86 - (h0 - 1.2) * 0.25; loaf(bakedMat, ovX + Math.sin(a0) * rr, y + h0, ovZ + Math.cos(a0) * rr, 0.9, -Math.PI / 2 + 0.12, a0 + Math.PI); }
+        // the stove of mud bricks, the pan on it (its mouth's fire toward the room), and the wood by the oven
+        const brickTex = tex(256, 256, (x, W0, H0) => { x.fillStyle = "#8a6a4c"; x.fillRect(0, 0, W0, H0);
+          for (let row = 0; row < 8; row++) for (let k = -1; k < 5; k++) { const bx = k * 64 + (row % 2 ? 32 : 0), by = row * 32; x.fillStyle = ["#9c7a56", "#a7845c", "#8f6f4d", "#b08b62"][Math.floor(cr() * 4)]; x.fillRect(bx + 2, by + 2, 60, 28);
+            for (let i = 0; i < 18; i++) { x.fillStyle = "rgba(60,40,24,0.25)"; x.fillRect(bx + 2 + cr() * 58, by + 2 + cr() * 26, 2, 2); } } }, [1.4, 1.4]);
+        const brickM = new MeshStandardMaterial({ color: 0xffffff, map: brickTex, roughness: 0.95 });
+        const sx = cx + 0.9, sz = cz + 1.3, STH = 1.45;
+        H2.box(g, 1.15, STH, 1.1, brickM, sx, y, sz);                                            // the stove
+        H2.box(g, 0.06, 0.42, 0.62, darkMat, sx - 0.56, y + 0.26, sz);                           // its fire's mouth, to the room
+        { const eb = new Mesh(new BoxGeometry(0.05, 0.16, 0.5), ember); eb.position.set(sx - 0.58, y + 0.36, sz); g.add(eb);
+          const flM = new MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.85, depthWrite: false }), fl = [];
+          for (const dz of [-0.14, 0.05, 0.18]) { const f0 = new Mesh(new ConeGeometry(0.07, 0.26, 7), flM); f0.position.set(sx - 0.6, y + 0.55, sz + dz); g.add(f0); fl.push(f0); }
+          if (Array.isArray(ctx2.animated)) ctx2.animated.push((t) => { if (!g.visible) return; const s0 = (t || performance.now()) / 1000; fl.forEach((f0, i) => { const k = 0.8 + 0.25 * Math.sin(s0 * 11 + i * 2.1) + 0.1 * Math.sin(s0 * 23 + i); f0.scale.set(1, k, 1); }); }); }
+        const panM = M2.bronze || darkMat, PY = y + STH;
+        { const pan = lathe([[0.001, 0], [0.5, 0], [0.53, 0.02], [0.55, 0.12], [0.58, 0.14], [0.56, 0.15], [0.52, 0.03], [0.001, 0.025]], panM, 28); pan.position.set(sx, PY, sz); g.add(pan); }   // the pan - flat, with a rim (שפה)
+        const oil = new Mesh(new CircleGeometry(0.51, 24), new MeshStandardMaterial({ color: 0xc9a227, roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.88 })); oil.geometry.rotateX(-Math.PI / 2); oil.position.set(sx, PY + 0.07, sz); g.add(oil);
+        loaf(bakedMat, sx + 0.04, PY + 0.04, sz - 0.02, 0.95);                                    // the loaf frying in the oil
+        const hX0 = sx - 0.56, hX1 = sx - 1.1;
+        H2.box(g, hX0 - hX1, 0.05, 0.08, panM, (hX0 + hX1) / 2, PY + 0.1, sz);                  // the handle, toward the maker
+        H2.box(g, 0.16, 0.06, 0.1, M2.cedar || darkMat, hX1 + 0.08, PY + 0.095, sz);            // (its wooden grip)
+        for (let i = 0; i < 6; i++) { const lg = new Mesh(new CylinderGeometry(0.075, 0.08, 0.9, 8), M2.cedar || darkMat); lg.rotation.set(0, 0.25 + (i % 3) * 0.05, Math.PI / 2); lg.position.set(cx + 3.25 - 0.02 * i, y + 0.08 + Math.floor(i / 3) * 0.15, cz + 1.05 + (i % 3) * 0.17 - (i >= 3 ? 0.08 : 0)); lg.castShadow = true; g.add(lg); }   // the wood
         const chavBake = new Group(), chavFry = new Group();
         chavFry.visible = false;
         g.add(chavBake, chavFry);
@@ -2641,24 +2675,53 @@
           // CHAVITIN_KOHEN_211 (the review, S2-02; the user, 15.11.2026 18:12: "כהן וציין בכרטיס לד.הימים"): the makers are PRIESTS - the
           // Mefaresh on Tamid 28a (2105:144), of "העמידו עושי חבתים": "מאותן כהנים עושי חביתים"; the Levite of I Chronicles 9:31
           // ("ומתתיה מן הלוים... באמונה על מעשה החבתים") is the one appointed over the work - both are said in the card. Until this fix: a Levite.
-          PPc.crowd(chavBake, [[cx + 0.6, cz - 0.4, Math.atan2(ovX - cx - 0.6, ovZ - cz + 0.4)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
-          PPc.crowd(chavFry, [[sx - 1.3, sz - 0.9, Math.atan2(1.3, 0.9)]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker" });
-        } catch (_) {}
+          // CHAVITIN_REAL_700: always the full figure (maxLv 0 - the face drawn), his own arms moving with his work (PP.rig): at the bake he
+          // holds a loaf of dough before him, by the oven; at the fry his right hand on the pan's handle
+          const FS = 1.4, Q0 = new Quaternion(), M0 = new Matrix4(), Mi = new Matrix4(), V0 = new Vector3(), S1 = new Vector3();
+          const pose2 = (grp, px, pz, yaw, hands) => {
+            PPc.crowd(grp, [[px, pz, yaw]], { y, s: FS, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, name: "chavitinMaker", maxLv: 0, arms: false });
+            const rig = PPc.rig(grp, 1, { robe: 0xf1ede2, skin: () => 1 });
+            M0.compose(V0.set(px, y, pz), Q0.setFromAxisAngle(new Vector3(0, 1, 0), yaw), S1.set(FS, FS, FS)); Mi.copy(M0).invert();
+            for (const sd of [1, -1]) {
+              const S = new Vector3(sd * 0.245, 1.708, 0), W = hands(sd), L1 = 0.33, L2 = 0.3;
+              const u = W.clone().sub(S), D = Math.min(L1 + L2 - 1e-3, u.length()); u.normalize();
+              const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)), n = new Vector3(sd, -0.6, -0.2); n.addScaledVector(u, -n.dot(u)).normalize();
+              rig.arm(0, sd, M0, S, S.clone().addScaledVector(u, a).addScaledVector(n, h), S.clone().addScaledVector(u, D));
+            }
+            rig.done();
+            return { M0, Mi };
+          };
+          // the bake: before the oven, his face to it; the loaf of dough in both hands at his chest (the figure's own frame: +z his face)
+          const bx = ovX - 1.62 * Math.sin(Math.atan2(ovX - cx - 0.6, ovZ - cz + 0.4)), bz = ovZ - 1.62 * Math.cos(Math.atan2(ovX - cx - 0.6, ovZ - cz + 0.4)), byw = Math.atan2(ovX - bx, ovZ - bz);
+          const fb = pose2(chavBake, bx, bz, byw, (sd) => new Vector3(sd * 0.2, 1.38, 0.36));
+          { const lp = new Vector3(0, 1.44, 0.42).applyMatrix4(fb.M0), dm = new Mesh(loafG, doughMat); dm.position.copy(lp); dm.scale.setScalar(0.85); dm.rotation.set(-0.5, byw, 0, "YXZ"); dm.castShadow = true; chavBake.add(dm); }
+          // the fry: west of the stove, his face to the pan; his right hand at the handle's grip, his left by his side
+          const fx = sx - 1.35, fz = sz - 0.22, fyw = Math.atan2(sx - fx, sz - fz);
+          pose2(chavFry, fx, fz, fyw, (sd) => (sd < 0 ? new Vector3(hX1 + 0.06, PY + 0.1, sz).applyMatrix4(Mi) : new Vector3(0.33, 1.02, 0.1)));   // (Mi - this figure's: pose2 sets it before it asks for the hands)
+        } catch (e) { console.warn("[courts] chavitin makers", e && e.message); }
         // FRY_LABEL_503 (הערות יוני 12.2026, ב2 7: ״השלט נחתך״ — תווית הטיגון בקצה התמונה): גם היא באמצע הדרך מן המחבת לאמצע החדר, ונמוכה — כתווית האפייה
-        // BAKE_LABEL_441 (the user 26.11.2026, a picture of it cut at the picture's edge: "תווית האפיה למרכז יותר"): half way from the oven to the room's middle, and low - just over the oven's lip and the maker's head (a high label, seen from above from near, is thrown far out toward the picture's edge: until this fix it stood 5.6 amot high)
+        // BAKE_LABEL_441 (the user 26.11.2026, a picture of it cut at the picture's edge: "תווית האפיה למרכז יותר"): half way from the oven to the room's middle, and low - just over the oven's lip and the maker's head (a high label, seen from above from near, is thrown far out toward the picture's edge: until
         ctx2.labels.push({ text: "1 · אפייה", x: (ovX + cx) / 2, y: y + 3.0, z: (ovZ + cz) / 2, size: 0.6, box: true, rim: "#c98a3c", layer: "chavBake" },
           { text: "2 · טיגון במחבת", x: (sx + cx) / 2, y: y + 3.0, z: (sz + cz) / 2, size: 0.6, box: true, rim: "#c98a3c", layer: "chavBake" },
           { text: "1 · טיגון במחבת", x: (sx + cx) / 2, y: y + 3.0, z: (sz + cz) / 2, size: 0.6, box: true, rim: "#3f9a55", layer: "chavFry" },
           { text: "2 · אפייה", x: (ovX + cx) / 2, y: y + 3.0, z: (ovZ + cz) / 2, size: 0.6, box: true, rim: "#3f9a55", layer: "chavFry" });
         ctx2.shared.chavitinOrder = { mode: "bake", set(m) { this.mode = m === "fry" ? "fry" : "bake"; chavBake.visible = this.mode === "bake"; chavFry.visible = this.mode === "fry"; return this.mode; } };
+        // the marble table and the twelve loaves (KLI_SHIR_211: along the north side, west of the oven) - CHAVITIN_REAL_700: baked loaves, two
+        // rows of six, a little over one another; and a bowl of dough at its end
+        H2.box(g, 2.0, 0.2, 1.4, M2.marble, cx - 1.6, y + 1.3, cz - 1.15); for (const lx of [-0.82, 0.82]) for (const lz of [-0.55, 0.55]) H2.box(g, 0.18, 1.3, 0.18, M2.marble, cx - 1.6 + lx, y, cz - 1.15 + lz);
+        for (let i = 0; i < 12; i++) { const r0 = Math.floor(i / 6), k = i % 6; loaf(bakedMat, cx - 2.38 + k * 0.29, y + 1.5 + (k % 2) * 0.02, cz - 1.42 + r0 * 0.56, 0.95, (k % 2 ? 0.08 : -0.05), cr() * 6); }
+        { const bw = lathe([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]], clay, 20); bw.position.set(cx - 0.85, y + 1.5, cz - 0.62); g.add(bw);
+          const dg = new Mesh(new SphereGeometry(0.24, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), doughMat); dg.scale.set(1, 0.55, 1); dg.position.set(cx - 0.85, y + 1.56, cz - 0.62); g.add(dg); }
+        // the oil jar (two handles) and the sack of fine flour, open, the flour heaped in its mouth
+        { const jar = lathe([[0.001, 0], [0.2, 0], [0.38, 0.25], [0.45, 0.6], [0.4, 0.95], [0.2, 1.12], [0.16, 1.28], [0.2, 1.32], [0.13, 1.33], [0.001, 1.3]], ovClay, 22); jar.position.set(cx - 2.9, y, cz + 1.35); g.add(jar);
+          const jc = jar.geometry.attributes.position, jcol = new Float32Array(jc.count * 3).fill(0.92); jar.geometry.setAttribute("color", new BufferAttribute(jcol, 3));
+          for (const sd of [-1, 1]) { const hd = new Mesh(new TorusGeometry(0.16, 0.035, 6, 12, Math.PI), ovClay); hd.geometry.setAttribute("color", new BufferAttribute(new Float32Array(hd.geometry.attributes.position.count * 3).fill(0.92), 3)); hd.position.set(cx - 2.9 + sd * 0.3, y + 1.02, cz + 1.35); hd.rotation.set(0, 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); g.add(hd); }
+          const sackT = tex(128, 128, (x, W0, H0) => { x.fillStyle = "#b79a6a"; x.fillRect(0, 0, W0, H0); for (let yy = 0; yy < H0; yy += 3) { x.fillStyle = yy % 6 ? "rgba(120,96,60,0.35)" : "rgba(220,200,160,0.25)"; x.fillRect(0, yy, W0, 1); } for (let xx = 0; xx < W0; xx += 3) { x.fillStyle = "rgba(110,88,56,0.2)"; x.fillRect(xx, 0, 1, H0); } }, [3, 2]);
+          const sackM = new MeshStandardMaterial({ color: 0xffffff, map: sackT, roughness: 1, side: DoubleSide });
+          const sk = lathe([[0.001, 0], [0.5, 0], [0.62, 0.15], [0.66, 0.5], [0.6, 0.85], [0.52, 1.05], [0.6, 1.12], [0.66, 1.1]], sackM, 18); sk.position.set(cx - 1.6, y, cz + 1.2); g.add(sk);
+          const pa2 = sk.geometry.attributes.position; for (let i = 0; i < pa2.count; i++) { const xx = pa2.getX(i), zz = pa2.getZ(i), a0 = Math.atan2(zz, xx), yy = pa2.getY(i), k = 1 + 0.06 * Math.sin(a0 * 7 + yy * 3) * Math.min(1, yy * 2); pa2.setXYZ(i, xx * k, yy, zz * k); } sk.geometry.computeVertexNormals();
+          const fl2 = new Mesh(new SphereGeometry(0.56, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new MeshStandardMaterial({ color: 0xf4efe2, roughness: 1 })); fl2.scale.set(1, 0.4, 1); fl2.position.set(cx - 1.6, y + 1.0, cz + 1.2); g.add(fl2); }
       }
-      // the marble table and the twelve loaves (KLI_SHIR_211: along the north side, west of the oven - three piles of four; until 2.0.1 a longer
-      // table across the room's south part, the loaves in two rows)
-      // (SMALL_ROOMS_487: the table at cx - 1.6, cz - 1.15 - until 4.8.6 cx - 0.9, cz - 2.45; the jar and the flour at the +z side, by the door)
-      H2.box(g, 2.0, 0.2, 1.4, M2.marble, cx - 1.6, y + 1.3, cz - 1.15); for (const lx of [-0.82, 0.82]) for (const lz of [-0.55, 0.55]) H2.box(g, 0.18, 1.3, 0.18, M2.marble, cx - 1.6 + lx, y, cz - 1.15 + lz);
-      for (let i = 0; i < 12; i++) H2.cyl(g, 0.3, 0.3, 0.1, sackMat, cx - 1.6 + (Math.floor(i / 4) - 1) * 0.63, y + 1.5 + (i % 4) * 0.1, cz - 1.15, 12);   // the twelve loaves
-      H2.cyl(g, 0.35, 0.5, 1.2, clay, cx - 2.9, y, cz + 1.35, 12);                          // the oil jar
-      H2.cyl(g, 0.6, 0.7, 1.3, sackMat, cx - 1.6, y, cz + 1.2, 10);                          // the flour
       lbl("חביתי כהן גדול — שתים עשרה חלות על מחבת", cx, y + 13, cz, 1.2);   // CHAVITIN_211: 13 over the floor (9 until 2.0.1) - over the eye of the views inside
       ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (finding 5): as the windows' caption in לשכת פנחס המלביש - not from afar (ten views)
     };
@@ -3304,20 +3367,32 @@
             if (d < cut) v.addScaledVector(ax, cut - d);   // פני השבר: שטוחים
             pa.setXYZ(i, v.x, v.y, v.z);
           }
+          // SMASHED_ALTAR_700 (יוני, 20.12.2026: ״התכוונתי שהאבנים המנותצות יהיו דומות לאבני המזבח״): פני כל שבר כאבני המזבח - הסיד הלבן
+          // וכתמי האבן שתחתיו (M2.altarStone, ״ומלבנים אותן פעמים בשנה״, מידות ג, ד) - ופני השבר עצמם (המשולשים שעל מישור החיתוך) באבן
+          // שאין עליה סיד. השברים, מקומם ומספרם - כמו עד עכשיו
+          { const P0 = gq.attributes.position, U0 = gq.attributes.uv, n3 = P0.count / 3, on = [], off = [], w = new Vector3();
+            for (let t = 0; t < n3; t++) { let all = true; for (let j = 0; j < 3; j++) { w.fromBufferAttribute(P0, t * 3 + j); if (Math.abs(w.dot(ax) - cut) > 1e-4) { all = false; break; } } (all ? on : off).push(t); }
+            const pos2 = new Float32Array(P0.count * 3), uv2 = new Float32Array(P0.count * 2); let o2 = 0;
+            for (const t of off.concat(on)) for (let j = 0; j < 3; j++) { const vi = t * 3 + j; pos2.set([P0.getX(vi), P0.getY(vi), P0.getZ(vi)], o2 * 3); uv2.set([U0 ? U0.getX(vi) : 0, U0 ? U0.getY(vi) : 0], o2 * 2); o2++; }
+            P0.array.set(pos2); P0.needsUpdate = true; if (U0) { U0.array.set(uv2); U0.needsUpdate = true; }
+            gq.clearGroups(); gq.addGroup(0, off.length * 3, 0); gq.addGroup(off.length * 3, on.length * 3, 1); }
           gq.computeVertexNormals();
           shards.push(gq);
         }
         stoneMat.roughness = 1; stoneMat.flatShading = true; stoneMat.needsUpdate = true;
+        const limeMat = (M2.altarStone || stoneMat).clone(); limeMat.flatShading = true; limeMat.needsUpdate = true;   // SMASHED_ALTAR_700: הסיד - כאבני המזבח
+        const rawMat = stoneMat.clone(); rawMat.color.setHex(0xb7a682); rawMat.needsUpdate = true;   // (פני השבר: אבן השדה שתחת הסיד, ״#9d8d6d״ מעט בהירה - בחירת מודל)
+        const SM2 = [limeMat, rawMat];
         for (const [par, dx] of [[mokedDef, 0], [mokedRosh, -6.5]]) {
           for (let i = 0; i < 18; i++) {   // שברים קטנים בין האבנים
-            const c = new Mesh(shards[i % 7], stoneMat), a2 = rnd() * 6.283, r2 = 0.8 + rnd() * 2.6;
+            const c = new Mesh(shards[i % 7], SM2), a2 = rnd() * 6.283, r2 = 0.8 + rnd() * 2.6;
             c.position.set(NEc[0] + dx + 0.3 + Math.cos(a2) * r2, FL + 0.08, NEc[1] - 0.3 + Math.sin(a2) * r2);
             c.scale.setScalar(0.1 + rnd() * 0.12); c.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
             par.add(c);
           }
           let hi = 0;
           for (const h of heap) {
-            const m = new Mesh(shards[hi++ % 7], stoneMat);
+            const m = new Mesh(shards[hi++ % 7], SM2);
             m.position.set(NEc[0] + dx + 0.3 + h[0], FL + h[1], NEc[1] - 0.3 + h[2]);
             m.scale.set(h[3], h[4], h[5]); m.rotation.set(h[6], h[7], 0);
             m.castShadow = m.receiveShadow = true;

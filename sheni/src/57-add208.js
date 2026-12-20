@@ -762,12 +762,21 @@
             YG.position.set(foot[0], foot[1], foot[2]);
             YG.rotation.y = Math.atan2(-dx, -dz);   // his face to the shaft
             G.add(YG);
-            PPy.crowd(YG, [[0, 0, 0]], { y: 0, s: YS, pose: "stand", kind: "kohen", robe: 0xf1ede2, young: true, avnet: false, exact: true, name: "pirchaKehunah" });   // YOUNG_300: "ארבעה ילדים מפרחי כהנה" - dark hair, a short beard (until 2.0.18 white and grey too); fix-b2 (the user's decision 68 (1)): priestly garments without the sash (avnet: false - the kit's, fix-a2)
+            // YOUTH_HOLD_700 (סריקת פייבל 9; יוני, 20.12.2026: ״31. א״): תמיד בדמות המלאה (maxLv: 0) - עם ציור הפנים, גם כשהמבט מתרחק; ובלי
+            // הזרועות של ההמון (arms: false): הזרועות נעות (S.rig למטה), והידיים אוחזות בצדי הכד, גם כשהוא מורם ונוטה לשפוך
+            PPy.crowd(YG, [[0, 0, 0]], { y: 0, s: YS, pose: "stand", kind: "kohen", robe: 0xf1ede2, young: true, avnet: false, exact: true, maxLv: 0, arms: false, tone: () => k % 3, name: "pirchaKehunah" });   // YOUNG_300: "ארבעה ילדים מפרחי כהנה" - dark hair, a short beard (until 2.0.18 white and grey too); fix-b2 (the user's decision 68 (1)): priestly garments without the sash (avnet: false - the kit's, fix-a2)
             const jar = new Mesh(jarG, jarM); jar.position.set(0, 1.05 * YS, 0.36 * YS); jar.castShadow = true; YG.add(jar);
             // the oil's stream from the jar's mouth into the cup (SIMCHA_POUR_214): a thin rod, set every frame of the pouring
             const run = new Mesh(new CylinderGeometry(0.035, 0.05, 1, 8, 1, true).translate(0, -0.5, 0), oilM); run.visible = false; run.userData.noPick = true; run.userData.noWarp = true;   /* POUR_NOWARP_700 (יוני, 20.12.2026: ״השמן יוצא מחוץ לספלים של פרחי כהונה״): מקומו נקבע בכל פריים מפי הכד כפי שהוא מוצג (אחרי הזזת המידות) - ואז הוזז שוב כיחידה קטנה, אל מחוץ לספל */ G.add(run);
             S.youths.push({ G: YG, jar, foot, top, cup: k, run, cx, cz, nR });
           });
+          // YOUTH_HOLD_700: זרועות אחת לכל פרחי הכהונה של המערכה (PP.rig, InstancedMesh אחד לכל חלק). ההזזה של המידות מזיזה את YG
+          // כיחידה (58-warp U), ולכן הזרועות - שאינן בתוך YG - מחושבות מ־YG.matrix (המוזז) בכל פריים שהמערכה נראית (youthArms)
+          try {
+            S.rig = PPy.rig(G, S.youths.length, { robe: 0xf1ede2, skin: (i) => i % 3 });
+            S.rig.g.userData.noWarp = true;
+          } catch (_) { S.rig = null; }
+          youthArms(S);
         } catch (_) {}
         S.TOPY = TOPY;
         return S;
@@ -806,6 +815,34 @@
       // SIMCHA_POUR_214: the jar is lifted to his chest before the pouring and tilted toward the cup: its mouth over the cup's middle;
       // the oil runs from the mouth down into the cup
       const _mo = new Vector3();
+      // YOUTH_HOLD_700: הזרועות של פרחי הכהונה - כפות הידיים על שני צדי הכד (בשלוש עשיריות מגובהו, מחוץ לכרסו), לפי מקום הכד וסיבובו
+      // עצמם (לא jar.matrix); שתי עצמות, 0.33 ו־0.30 ביחידות הדמות (הזרוע של הערכה, כמו אצל האוכלים), המרפק החוצה ולמטה
+      const _yq = new Quaternion(), _ym = new Matrix4(), _yM = new Matrix4(), _ySc = new Matrix4().makeScale(YS, YS, YS), _y1 = new Vector3(1, 1, 1);
+      const _yS = new Vector3(), _yP = new Vector3(), _yU = new Vector3(), _yE = new Vector3(), _yW = new Vector3(), _yN = new Vector3();
+      const youthArms = (C) => {
+        if (!C || !C.rig) return;
+        const L1 = 0.33, L2 = 0.3;
+        C.youths.forEach((Y, i) => {
+          Y.G.updateMatrix();
+          _yM.multiplyMatrices(Y.G.matrix, _ySc);
+          _ym.compose(Y.jar.position, _yq.setFromEuler(Y.jar.rotation), _y1);
+          for (const sd of [1, -1]) {
+            _yS.set(sd * 0.245, 1.708, 0);
+            _yP.set(sd * 0.27, 0.3, 0.02).applyMatrix4(_ym).multiplyScalar(1 / YS);   // כף היד, ביחידות הדמות
+            _yU.subVectors(_yP, _yS).normalize();
+            _yW.copy(_yP).addScaledVector(_yU, -0.07);   // פרק היד - מעט לפני כף היד (היד נמשכת לאורך האמה)
+            _yU.subVectors(_yW, _yS);
+            const D = Math.min(L1 + L2 - 1e-3, _yU.length());
+            _yU.normalize();
+            const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+            _yN.set(sd, -0.6, -0.2); _yN.addScaledVector(_yU, -_yN.dot(_yU)).normalize();
+            _yE.copy(_yS).addScaledVector(_yU, a).addScaledVector(_yN, h);
+            _yW.copy(_yS).addScaledVector(_yU, D);
+            C.rig.arm(i, sd, _yM, _yS, _yE, _yW);
+          }
+        });
+        C.rig.done();
+      };
       const pose = (t) => {
         const C = cur(), F = FORM[C.form];
         const up = ss(1.5, 11.5, t) * (1 - ss(14.5, 23, t)), pour = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 11.5) / 2)));
@@ -830,6 +867,7 @@
         const lit = (i) => t >= 13.5 + (i % 4) * 0.25;
         C.flames.forEach((f, i) => { f.visible = lit(i); });
         C.halos.forEach((h, i) => { h.visible = t >= 13.6 + i * 0.15; });
+        youthArms(C);   // YOUTH_HOLD_700
         caps(t);
       };
       const resetSet = (C) => { for (const Y of C.youths) { Y.G.position.set(Y.foot[0], Y.foot[1], Y.foot[2]); Y.jar.rotation.x = 0; Y.jar.position.y = 1.05 * YS; Y.run.visible = false; } C.oils.forEach((o) => { o.visible = false; }); C.flames.forEach((f) => { f.visible = false; }); C.halos.forEach((h) => { h.visible = false; }); };
@@ -887,6 +925,7 @@
           while (D.fl < FLY.length && t >= FLY[D.fl][0]) { const f = FLY[D.fl++][1](); try { if (typeof ctx2.flyTo === "function") ctx2.flyTo(f[0], f[1], 1600); } catch (_) {} }
           if (t > 23.5) { D.t0 = -1; caps(-1); }
         }
+        youthArms(C);   // YOUTH_HOLD_700: גם כשהמנורות מוצגות בלי ההדגמה, ואחרי resetSet - והזרועות הולכות אחרי ההזזה של YG
         for (const f of C.flames) if (f.visible && f.isSprite) { const kk = f.userData.k || 1, k = 0.85 + 0.15 * Math.sin(now * 9 + f.userData.ph) + 0.06 * Math.sin(now * 23 + f.userData.ph * 2); f.scale.set(0.9 * k * kk, 1.8 * (0.9 + 0.2 * k) * kk, 1); }
       });
     }
@@ -3738,9 +3777,10 @@
         // (כבוי: הכתובית הקיימת היא כמעט לשון הפסוק עצמו, והפסוק לפניה היה נראה כפול - להכרעת יוני)   // "mz-head": ["והנותר בשמן אשר על־כף הכהן יתן על־ראש המטהר", "ויקרא יד, יח"],   // שורה 49 בטבלה (טהרת המצורע)
       };
       const PV7 = (key, s) => { const v = PSUKIM_700[key]; return v && v[0] ? "״" + v[0] + "״ (" + v[1] + "). " + s : s; };
+      // IDLE_CUT_700 (סריקת פייבל, ממצא 4: כחמש וחצי שניות בלי שום תנועה תחת כתובית הטבילה; יוני, 20.12.2026: ״32. א ולאחד כתוביות״): שלב
+      // הטבילה קצר בשלוש שניות (MZ_CUT), וכתוביתו וכתובית שער ניקנור - כתובית אחת, שנקראת בזמן שהמבט עובר מלשכת המצורעים אל השער
       const CAPS = (yeh) => [
-        [0, "״והמצרע טבל בלשכת המצרעים״ (נגעים יד, ח) — ״צפונית מערבית, היא היתה לשכת מצרעים״ (מידות ב, ה)"],
-        [6.5, PV7("mz-nik", "״בא ועמד בשער נקנור״ (נגעים יד, ח)")]].concat(yeh ? [
+        [0, "״והמצרע טבל בלשכת המצרעים״ (נגעים יד, ח) — ״צפונית מערבית, היא היתה לשכת מצרעים״ (מידות ב, ה). " + PV7("mz-nik", "״בא ועמד בשער נקנור״ (נגעים יד, ח)")]].concat(yeh ? [
         [10, PV7("mz-blood", "״הכניס ראשו, ונתן על תנוך אזנו. ידו, ונתן על בהן ידו. רגלו, ונתן על בהן רגלו. רבי יהודה אומר, שלשתם היה מכניס כאחד״ (נגעים יד, ט)")]] : [
         [10, PV7("mz-blood", "״הכניס ראשו, ונתן על תנוך אזנו״ (נגעים יד, ט)")],
         [14, "״ידו, ונתן על בהן ידו״"],
@@ -3772,6 +3812,7 @@
       // כתובית אחת למשנה כולה, ומן השנייה 15 ההדגמה מדלגת 6 שניות: מה שאחרי 15 בא 6 שניות קודם (המבטים, הכתוביות והסוף)
       const MZ_SKIP = 6, MZ_FROM = 15;
       const skipT = (list) => list.map((e) => e[0] > MZ_FROM ? [e[0] - MZ_SKIP].concat(e.slice(1)) : e);
+      const MZ_CUT = 3, cutT = (list) => list.map((e) => (e[0] > 0 ? [Math.max(0, e[0] - MZ_CUT)].concat(e.slice(1)) : e));   // IDLE_CUT_700
       // METZORA_ARMS_700 (יוני, 19.12.2026: ״הכיפה לא מוצמדת, הכהן הנותן את השמן עמוד הפוך (גבו אל המצורע במקום פניו) לא רואים איך הכהן -
       // נותן את הדם והשמן ל3 המקומות הכלי בתוך ידי הכהן״): שני הכהנים - דמויות הערכה של ההדגמות (shared/frag/fig-kit.js), שזרועותיהן
       // נפתרות אל מקום היד. הכהן הנותן עומד כל העת מול המצורע; הדם בכף שמאלו (״קיבל כהן ביד״, כהכרעת יוני), ואצבע ימינו טובלת בכף ונוגעת
@@ -4003,7 +4044,7 @@
           const f0 = FKm.toW(k1, new Vector3(-0.3, 2.45, 1.05));
           d.position.set(f0.x - v * 1.6, f0.y + Math.sin(v * Math.PI) * 0.35 - v * 0.9, f0.z); }
       };
-      const mzTime = (t) => { const tt = t - PRE; return SH.metzoraMode === "yehuda" && tt > MZ_FROM ? tt + MZ_SKIP : tt; };
+      const mzTime = (t) => { let tt = t - PRE; if (tt > 0) tt += MZ_CUT; return SH.metzoraMode === "yehuda" && tt > MZ_FROM ? tt + MZ_SKIP : tt; };   // IDLE_CUT_700
       ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) { shave(t); place(Math.max(0, mzTime(t))); } });
       const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; if (SH7.clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; SH7.clipOn = false; }
         const sv = MZ.saved; MZ.saved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } };
@@ -4023,8 +4064,8 @@
 
         if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000 + PRE * 1000); } catch (_) {} }
         { const yeh = SH.metzoraMode === "yehuda", fy = SH7.fy, e0 = [SHV.x + 3.9, fy + 4.9, SHV.z - 2.3], e1 = [SHV.x + 2.6, fy + 4.0, SHV.z - 1.4], tg = [SHV.x + 0.05, fy + 2.55, SHV.z + 0.25];   // (מלפניו ומשמאלו: פניו, התער והכהן שמימינו)
-          const keys = [[0, e0, tg], [2.5, e1, tg], [PRE - 0.4, e1, tg]].concat(shiftT(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false)));
-          const caps = [[0, SHAVE_CAP]].concat(shiftT(yeh ? skipT(CAPS(true)) : CAPS(false)));
+          const keys = [[0, e0, tg], [2.5, e1, tg], [PRE - 0.4, e1, tg]].concat(shiftT(cutT(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false))));
+          const caps = [[0, SHAVE_CAP]].concat(shiftT(cutT(yeh ? skipT(CAPS(true)) : CAPS(false))));
           Wk.run(keys, caps, back, [], { soft: true }); }
         return true;
       };

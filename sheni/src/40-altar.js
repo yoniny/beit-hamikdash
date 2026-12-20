@@ -2612,9 +2612,32 @@
         }
         else if (ringsMode === "four6") { for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { m42.makeTranslation(42 + i * 20 / 3, F + 0.35, -17 - j * 4); inst.setMatrixAt(k++, m42); } }
         else { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { m42.makeTranslation(42 + i * 4, F + 0.35, -18 - j * 6); inst.setMatrixAt(k++, m42); } }
+        // BILGA_RING_700: the fifteenth ring - Bilga's - drawn on its own (BG below), its place in the instance empty
+        { const mb = new Matrix4(); inst.getMatrixAt(14, mb); const pb = new Vector3().setFromMatrixPosition(mb); BG.position.set(pb.x, F, pb.z); inst.setMatrixAt(14, zero); }
+        const lk = (ringsOne ? 2 : 0) + (ringsMode === "four6" ? 1 : 0);
+        BGL.forEach((L, i) => { L.visible = i === lk; });
         inst.instanceMatrix.needsUpdate = true;
         inst.computeBoundingSphere();
       };
+      // BILGA_RING_700 (יוני, 20.12.2026: ״מה עם טבעת אחת סתומה? (בלגה)״): ״בלגה לעולם חולקת בדרום, וטבעתה קבועה, וחלונה סתומה״ (סוכה ה,
+      // ח; 56:58). רש״י (סוכה נו., 2163:2730): ״כ״ד טבעות היו בעזרה במקום בית המטבחים כנגד עשרים וארבע משמרות... וטבעת של בילגה קבועה ואינה
+      // נהפכת כדי שתשתמש בשל אחרים וגנאי הוא לה״; היכין (סוכה ה, 772:654): ״טבעת בלגה היה סגור וקבוע מב׳ הצדדים״. כאן: הטבעת שלה כשאר
+      // הטבעות, ושני מלחציים של ברזל אוחזים אותה ברצפה משני צדדיה, ופס ברזל סוגר את פתחה מלמעלה - אי אפשר לפתוח אותה ולהכניס בה צוואר.
+      // איזו מן הטבעות היא שלה - החמש עשרה, כסדר המשמרות (דברי הימים א כד, יד), כמו חלון הסכינים שלה (50-heichal.js); צורת המלחציים
+      // והפס - בחירת מודל. התווית - לפי הסידור שבתוקף (ארבע שכבות ריקות, BGL; ctx2.layers.bilga0..3)
+      const BG = new Group(); BG.name = "bilgaRing";
+      { const ironM = new MeshStandardMaterial({ color: 0x3c3a37, roughness: 0.55, metalness: 0.75 });
+        const r = new Mesh(new TorusGeometry(0.5, 0.09, 8, 24), M2.bronze); r.position.y = 0.35; r.castShadow = r.receiveShadow = true; BG.add(r);
+        for (const sd of [-1, 1]) {   // the two clamps on its two feet, sunk in the floor stone
+          const c = new Mesh(new BoxGeometry(0.34, 0.16, 0.36), ironM); c.position.set(sd * 0.47, 0.06, 0); c.castShadow = true; BG.add(c);
+          for (const dz of [-0.13, 0.13]) { const b = new Mesh(new CylinderGeometry(0.035, 0.035, 0.05, 8), ironM); b.position.set(sd * 0.47 + sd * 0.1, 0.16, dz); BG.add(b); }   // (the bolts)
+        }
+        const bar = new Mesh(new BoxGeometry(0.16, 0.08, 0.22), ironM); bar.position.set(0, 0.35 + 0.5, 0); BG.add(bar);   // the strap over its top
+        BG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); }
+      g.add(BG);
+      const BGL = [0, 1, 2, 3].map((i) => { const L = new Group(); L.name = "bilga" + i; L.visible = false; ctx2.layers = ctx2.layers || {}; ctx2.layers["bilga" + i] = L; g.add(L); return L; });
+      // the label at the fifteenth ring of each arrangement (six of four; four of six; and both in R. Yose's place)
+      [[54, -30], [42 + 2 * 20 / 3, -25], [42 + 3 * 4, -34.5 - 2 * 3.5], [42 + 2 * 20 / 3, -34.3 - 2 * 2.1]].forEach(([x, z], i) => ctx2.labels.push({ text: "טבעת בלגה — ״וטבעתה קבועה״", x, y: F + 1.6, z, size: 0.75, layers: ["bilga" + i], moveWithAltar: false }));
       ringsApply();
       ctx2.shared.ringsLayout = {
         get current() { return ringsMode; },
