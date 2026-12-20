@@ -63,10 +63,65 @@ def segments(q):
 
 
 # ---------------------------------------------------------------------------------------------------------------- library access
+NODE_ZSTD = r"""
+const zlib = require('zlib'), rl = require('readline').createInterface({ input: process.stdin });
+let dict = null, n = 0;
+rl.on('line', (l) => {
+  if (++n % 300 === 0) global.gc();
+  if (dict === null) { dict = Buffer.from(l, 'base64'); return; }
+  const B = Buffer.from(l, 'base64'); let s;
+  try { s = zlib.zstdDecompressSync(B, { dictionary: dict }); } catch (_) { try { s = zlib.zstdDecompressSync(B); } catch (e) { s = Buffer.alloc(0); } }
+  process.stdout.write(s.toString('base64') + '\n');
+});
+"""
+
+
+NODE_BOOK = r"""
+process.removeAllListeners('warning');
+const { DatabaseSync } = require('node:sqlite'), zlib = require('zlib');
+const db = new DatabaseSync(process.argv[1], { readOnly: true });
+const dict = Buffer.from(db.prepare('select dict from zstd_dict limit 1').get().dict);
+let n = 0;   // בלי gc תכוף נגמר הזיכרון (ההקשר של zstd נשאר מחוץ לערימה של V8)
+const dec = (b) => { if (b == null) return ''; if (typeof b === 'string') return b; const B = Buffer.from(b); if (++n % 300 === 0) global.gc();
+  try { return zlib.zstdDecompressSync(B, { dictionary: dict }).toString(); } catch (_) { try { return zlib.zstdDecompressSync(B).toString(); } catch (e) { return ''; } } };
+const rows = db.prepare('select l.lineIndex i, l.heRef r, c.content c from line l join line_content c on c.id=l.id where l.bookId=? order by l.lineIndex').all(+process.argv[2]);
+process.stdout.write(JSON.stringify(rows.map((x) => [x.i, x.r || '', dec(x.c)])));
+"""
+
+
+def node_txt(dict_bytes):
+    """בלי החבילה zstandard: פענוח דרך node (zlib.zstdDecompressSync, מגרסה 22.15), בתהליך אחד שנשאר פתוח. לא מתקינים כלום."""
+    import base64
+    import subprocess
+    pr = subprocess.Popen(['node', '--expose-gc', '-e', NODE_ZSTD], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    pr.stdin.write(base64.b64encode(dict_bytes) + b'\n')
+    pr.stdin.flush()
+
+    def txt(b):
+        if b is None:
+            return ''
+        if isinstance(b, str):
+            return b
+        pr.stdin.write(base64.b64encode(b) + b'\n')
+        pr.stdin.flush()
+        return base64.b64decode(pr.stdout.readline()).decode('utf-8', 'replace')
+
+    def node_book(bid):
+        """ספר שלם בקריאה אחת של node (node:sqlite): [[מספר השורה, ההפניה, הטקסט]...]. מהיר בהרבה משורה אחרי שורה."""
+        r = subprocess.run(['node', '--expose-gc', '-e', NODE_BOOK, os.environ.get('OTZ_DB') or os.path.expanduser('~/mnt/otzaria/books/seforim.db'), str(bid)],
+                           stdout=subprocess.PIPE, check=True)
+        return json.loads(r.stdout.decode('utf-8', 'replace'))
+    txt.node_book = node_book
+    return txt
+
+
 def open_db():
-    import zstandard
     path = os.environ.get('OTZ_DB') or os.path.expanduser('~/mnt/otzaria/books/seforim.db')
     db = sqlite3.connect('file:' + path + '?mode=ro', uri=True)
+    try:
+        import zstandard
+    except ImportError:
+        return db, node_txt(db.execute('select dict from zstd_dict limit 1').fetchone()[0])
     d = zstandard.ZstdCompressionDict(db.execute('select dict from zstd_dict limit 1').fetchone()[0])
     dz = zstandard.ZstdDecompressor(dict_data=d)
     plain = zstandard.ZstdDecompressor()
@@ -101,7 +156,10 @@ class Book:
             with open(cf, encoding='utf-8') as f:
                 self.idx, self.ref, parts = json.load(f)
         else:
-            rows = db.execute('select l.lineIndex,l.heRef,c.content from line l join line_content c on c.id=l.id where l.bookId=? order by l.lineIndex', (bid,)).fetchall()
+            if getattr(txt, 'node_book', None):
+                rows = txt.node_book(bid)            # בלי zstandard: הספר כולו מ־node בקריאה אחת
+            else:
+                rows = db.execute('select l.lineIndex,l.heRef,c.content from line l join line_content c on c.id=l.id where l.bookId=? order by l.lineIndex', (bid,)).fetchall()
             self.idx, self.ref, parts = [], [], []
             for i, r, c in rows:
                 self.idx.append(i)

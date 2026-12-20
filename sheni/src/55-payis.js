@@ -200,14 +200,19 @@
         SF.f.position.set(x, isFinite(fy) ? fy : oc.target.y, z);
         SF.f.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z);
       };
+      // SCALE_CI_700 (יוני, 20.12.2026, שאלה 31: ״מתג רק לדמות לקנה מידה״): אמה של 48 ס״מ (3.54 אמות) או של החזו״א, 57.6 ס״מ (2.95)
+      SF.cm = 48;
+      const fitH = () => { if (SF.f) SF.f.scale.setScalar((SCALE_H * 48 / SF.cm) / (HEAD_Y + HR[1])); };
       SH.scaleFigure = {
         get on() { return SF.on; },
+        get cm() { return SF.cm; },
+        amah(cm) { SF.cm = cm === 57.6 ? 57.6 : 48; fitH(); SF.at.set(Infinity, 0, 0); return SF.cm; },
         set(on) {
           SF.on = !!on;
           if (SF.on && !SF.f) {
             const f = figure(mRobe, true, 2);
             if (f.parent) f.parent.remove(f);
-            f.scale.setScalar(SCALE_H / (HEAD_Y + HR[1]));
+            f.scale.setScalar((SCALE_H * 48 / SF.cm) / (HEAD_Y + HR[1]));
             f.name = "scaleFigure";
             f.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
             f.userData.hand.visible = false;

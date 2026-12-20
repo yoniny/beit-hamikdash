@@ -2219,12 +2219,12 @@
  "unmapped": {
   "הובא": {
    "seen": 1,
-   "first": "sheni/src/slots/70-ui.slots.js:867",
+   "first": "sheni/src/slots/70-ui.slots.js:947",
    "suggest": []
   },
   "סימן": {
-   "seen": 1,
-   "first": "sheni/src/slots/70-ui.slots.js:886",
+   "seen": 5,
+   "first": "sheni/src/slots/70-ui.slots.js:930",
    "suggest": []
   },
   "תשובות": {
@@ -2283,7 +2283,7 @@
   },
   "הכותל המזרחי הנמוך": {
    "seen": 1,
-   "first": "sheni/src/slots/70-ui.slots.js:1572",
+   "first": "sheni/src/slots/70-ui.slots.js:1841",
    "suggest": []
   },
   "חלק סימן": {
@@ -2307,13 +2307,13 @@
    "suggest": []
   },
   "פנים אחרים נוסח": {
-   "seen": 3,
-   "first": "shared/70-ui.js:2617",
+   "seen": 1,
+   "first": "src/slots/70-ui.slots.js:741",
    "suggest": []
   },
   "ברייתא דמלאכת המשכן": {
    "seen": 2,
-   "first": "src/slots/70-ui.slots.js:965",
+   "first": "src/slots/75-tour.slots.js:416",
    "suggest": []
   },
   "הקירוי": {
@@ -2345,6 +2345,105 @@
    "seen": 1,
    "first": "sheni/src/57-add208.js:193",
    "suggest": []
+  },
+  "הסריקה": {
+   "seen": 1,
+   "first": "sheni/src/57-add208.js:3948",
+   "suggest": []
+  },
+  "מאירי על שקלים": {
+   "seen": 1,
+   "first": "sheni/src/slots/70-ui.slots.js:957",
+   "suggest": [
+    [
+     6936,
+     "מאירי על מסכת שקלים"
+    ]
+   ]
+  },
+  "יוני שאלה": {
+   "seen": 1,
+   "first": "sheni/src/slots/70-ui.slots.js:995",
+   "suggest": []
+  },
+  "תוספות על מידות": {
+   "seen": 1,
+   "first": "sheni/src/slots/70-ui.slots.js:1765",
+   "suggest": []
+  },
+  "מלחמת היהודים": {
+   "seen": 1,
+   "first": "sheni/src/slots/70-ui.slots.js:2204",
+   "suggest": [
+    [
+     3137,
+     "מלחמת היהודים"
+    ]
+   ]
+  },
+  "הגר״א על תמיד": {
+   "seen": 1,
+   "first": "sheni/src/slots/70-ui.slots.js:2996",
+   "suggest": [
+    [
+     7510,
+     "באורי הגר״א על משנה מסכת תמיד"
+    ]
+   ]
+  },
+  "״לבית הכפרת ולהיכל״": {
+   "seen": 1,
+   "first": "src/slots/70-ui.slots.js:1085",
+   "suggest": []
+  },
+  "״דין המנעל״": {
+   "seen": 1,
+   "first": "src/slots/70-ui.slots.js:1925",
+   "suggest": []
+  },
+  "תוספתא כלים": {
+   "seen": 2,
+   "first": "sheni/src/slots/70-ui.slots.js:797",
+   "suggest": [
+    [
+     225,
+     "תוספתא כלים קמא"
+    ],
+    [
+     226,
+     "תוספתא כלים מציעא"
+    ],
+    [
+     227,
+     "תוספתא כלים בתרא"
+    ]
+   ]
+  },
+  "שו״ת דברי מלכיאל": {
+   "seen": 1,
+   "first": "src/slots/70-ui.slots.js:408",
+   "suggest": [
+    [
+     6246,
+     "שו״ת דברי מלכיאל חלק א"
+    ],
+    [
+     6247,
+     "שו״ת דברי מלכיאל חלק ב"
+    ],
+    [
+     6248,
+     "שו״ת דברי מלכיאל חלק ג"
+    ],
+    [
+     6249,
+     "שו״ת דברי מלכיאל חלק ד"
+    ],
+    [
+     6250,
+     "שו״ת דברי מלכיאל חלק ה"
+    ]
+   ]
   }
  }
 }
