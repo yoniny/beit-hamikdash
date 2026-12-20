@@ -285,10 +285,15 @@
       // ---- the trumpets (the Rambam 3:4 "תוקעין בחצוצרות בכל ירושלים כדי להקהיל את העם"): two priests on the bimah, at its two east corners
       if (t < T.pass0) {
         D.tr.forEach((K, i) => {
-          const z = i ? 3.6 : -3.6, x = CX + 3.6, yaw = Math.atan2(1, i ? 0.6 : -0.6), blow = t < T.bim + 2 && (t % 4) < 2.6;
+          const z = i ? 3.6 : -3.6, x = CX + 3.6, yaw = Math.atan2(1, i ? 0.6 : -0.6);
+          // TRUMPET_REST_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 14): בין תקיעה לתקיעה החצוצרה הורדה בבת אחת כלפי מטה, וקצה נכנס ברצפת הבימה
+          // ובמעקה; וכל מעבר בין תקיעה למנוחה היה קפיצה. עכשיו במנוחה היא אחוזה זקופה (הפעמון למעלה), והמעבר אליה וממנה הדרגתי
+          // (שליש שנייה). זמני התקיעות לא שונו
+          const ph = t % 4, bw = t < T.bim + 2 ? win(ph, 0, 0.35) * (1 - win(ph, 2.6, 2.95)) * (1 - win(t, T.bim + 1.65, T.bim + 2)) : 0;
           stand(K, x, y, z, yaw, 0);
-          if (blow) { reachL(K, RH, -0.06, KF.sy + 0.1, 0.38, "grip"); reachL(K, LH, 0.05, KF.sy + 0.12, 0.7, "grip"); } else { reachL(K, RH, -0.15, KF.sy - 0.6, 0.3, "grip"); rest(K, LH); }
-          const tr = D.trumpets[i]; handW(K, RH, _p); tr.position.copy(_p); tr.rotation.set(blow ? -0.25 : 1.2, yaw, 0); tr.visible = true;
+          reachL(K, RH, lerp(-0.15, -0.06, bw), lerp(KF.sy - 0.6, KF.sy + 0.1, bw), lerp(0.3, 0.38, bw), "grip");
+          if (bw > 0.02) reachL(K, LH, lerp(0.2, 0.05, bw), lerp(KF.sy - 0.5, KF.sy + 0.12, bw), lerp(0.3, 0.7, bw), "grip"); else rest(K, LH);
+          const tr = D.trumpets[i]; handW(K, RH, _p); tr.position.copy(_p); tr.rotation.set(lerp(-1.25, -0.25, bw), yaw, 0); tr.visible = true;
         });
       }
       // ---- the five on the bimah (from the scroll's taking to the reading); the high priest in his eight
