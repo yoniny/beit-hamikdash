@@ -7,7 +7,9 @@
     report: ['<path d="M5 21V4"/>', '<path d="M5 4h13l-2.5 4.5L18 13H5"/>'],
     // THEME_INV_700: אייקון ״ערכת נושא״ של אוצריא עצמה (FluentIcons.weather_sunny_24_regular, הגדרות העיצוב שלה)
     theme: ['<path d="M12 2C12.4142 2 12.75 2.33579 12.75 2.75V4.25C12.75 4.66421 12.4142 5 12 5C11.5858 5 11.25 4.66421 11.25 4.25V2.75C11.25 2.33579 11.5858 2 12 2ZM12 17C14.7614 17 17 14.7614 17 12C17 9.23858 14.7614 7 12 7C9.23858 7 7 9.23858 7 12C7 14.7614 9.23858 17 12 17ZM12 15.5C10.067 15.5 8.5 13.933 8.5 12C8.5 10.067 10.067 8.5 12 8.5C13.933 8.5 15.5 10.067 15.5 12C15.5 13.933 13.933 15.5 12 15.5ZM21.25 12.75C21.6642 12.75 22 12.4142 22 12C22 11.5858 21.6642 11.25 21.25 11.25H19.75C19.3358 11.25 19 11.5858 19 12C19 12.4142 19.3358 12.75 19.75 12.75H21.25ZM12 19C12.4142 19 12.75 19.3358 12.75 19.75V21.25C12.75 21.6642 12.4142 22 12 22C11.5858 22 11.25 21.6642 11.25 21.25V19.75C11.25 19.3358 11.5858 19 12 19ZM4.25 12.75C4.66421 12.75 5 12.4142 5 12C5 11.5858 4.66421 11.25 4.25 11.25H2.75C2.33579 11.25 2 11.5858 2 12C2 12.4142 2.33579 12.75 2.75 12.75H4.25ZM4.21967 4.22004C4.51256 3.92715 4.98744 3.92715 5.28033 4.22004L6.78033 5.72004C7.07322 6.01294 7.07322 6.48781 6.78033 6.7807C6.48744 7.0736 6.01256 7.0736 5.71967 6.7807L4.21967 5.2807C3.92678 4.98781 3.92678 4.51294 4.21967 4.22004ZM5.28033 19.7807C4.98744 20.0736 4.51256 20.0736 4.21967 19.7807C3.92678 19.4878 3.92678 19.0129 4.21967 18.72L5.71967 17.22C6.01256 16.9271 6.48744 16.9271 6.78033 17.22C7.07322 17.5129 7.07322 17.9878 6.78033 18.2807L5.28033 19.7807ZM19.7803 4.22004C19.4874 3.92715 19.0126 3.92715 18.7197 4.22004L17.2197 5.72004C16.9268 6.01294 16.9268 6.48781 17.2197 6.7807C17.5126 7.0736 17.9874 7.0736 18.2803 6.7807L19.7803 5.2807C20.0732 4.98781 20.0732 4.51294 19.7803 4.22004ZM18.7197 19.7807C19.0126 20.0736 19.4874 20.0736 19.7803 19.7807C20.0732 19.4878 20.0732 19.0129 19.7803 18.72L18.2803 17.22C17.9874 16.9271 17.5126 16.9271 17.2197 17.22C16.9268 17.5129 16.9268 17.9878 17.2197 18.2807L18.7197 19.7807Z" fill="currentColor" stroke="none"/>'],
-    news: ['<path d="M12 3.5l2.1 5.6 5.6 2.1-5.6 2.1L12 19l-2.1-5.7-5.6-2.1 5.6-2.1z" fill="currentColor" stroke="none"/>']
+    news: ['<path d="M12 3.5l2.1 5.6 5.6 2.1-5.6 2.1L12 19l-2.1-5.7-5.6-2.1 5.6-2.1z" fill="currentColor" stroke="none"/>'],
+    // SETTINGS_700: גלגל שיניים - ״הגדרות״ (כמו ב־FluentIcons.settings_24_regular, אייקון ההגדרות של אוצריא עצמה)
+    gear: ['<path d="M12.012 2.25c.734.008 1.465.093 2.182.253a.75.75 0 0 1 .582.649l.17 1.527a1.384 1.384 0 0 0 1.927 1.116l1.401-.615a.75.75 0 0 1 .85.174 9.792 9.792 0 0 1 2.204 3.792.75.75 0 0 1-.271.825l-1.242.916a1.381 1.381 0 0 0 0 2.226l1.243.915a.75.75 0 0 1 .272.826 9.797 9.797 0 0 1-2.204 3.792.75.75 0 0 1-.848.175l-1.407-.617a1.38 1.38 0 0 0-1.926 1.114l-.169 1.526a.75.75 0 0 1-.572.647 9.518 9.518 0 0 1-4.406 0 .75.75 0 0 1-.572-.647l-.168-1.524a1.382 1.382 0 0 0-1.926-1.11l-1.406.616a.75.75 0 0 1-.849-.175 9.798 9.798 0 0 1-2.204-3.796.75.75 0 0 1 .272-.826l1.243-.916a1.38 1.38 0 0 0 0-2.226l-1.243-.914a.75.75 0 0 1-.271-.826 9.793 9.793 0 0 1 2.204-3.792.75.75 0 0 1 .85-.174l1.4.615a1.387 1.387 0 0 0 1.93-1.118l.17-1.526a.75.75 0 0 1 .583-.65c.717-.159 1.45-.243 2.201-.252Zm0 1.5a9.135 9.135 0 0 0-1.354.117l-.109.977A2.886 2.886 0 0 1 6.525 7.17l-.898-.394a8.293 8.293 0 0 0-1.348 2.317l.798.587a2.881 2.881 0 0 1 0 4.643l-.799.588c.32.842.776 1.626 1.348 2.322l.905-.397a2.882 2.882 0 0 1 4.017 2.318l.11.984c.889.15 1.798.15 2.687 0l.11-.984a2.881 2.881 0 0 1 4.018-2.322l.905.396a8.296 8.296 0 0 0 1.347-2.318l-.798-.588a2.881 2.881 0 0 1 0-4.643l.796-.587a8.293 8.293 0 0 0-1.348-2.317l-.896.393a2.884 2.884 0 0 1-4.023-2.324l-.11-.976a8.988 8.988 0 0 0-1.333-.117ZM12 8.25a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5Zm0 1.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z" fill="currentColor" stroke="none"/>']
   };
   function ui_topIcon(name) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -781,6 +783,8 @@ details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);bor
    panel's end in one size, all from the right - the units' line, the navigation line and the news line stood 10.5 / 10 / 10 px,
    the last two in the middle */
 #tm-units{margin-top:10px;font-size:11.5px;line-height:1.5;color:var(--tm-ui-dim)}
+#tm-units{padding-top:8px;border-top:1px solid var(--tm-ui-line)}
+#tm-view-note{margin:0 0 6px}
 #tm-foot{margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--tm-ui-dim);text-align:start}
 /* BAR_480 (the approved picture of 2.12.2026): the compass, the turn and zoom buttons at the bottom left (#tm-compass) and the tools at the
    middle of the view's foot (#tm-nav; its place - barPlace, 70-ui.js). The sizes, the words and the icons of the picture; the colours of
@@ -1026,7 +1030,49 @@ html,body{user-select:none;-webkit-user-select:none}
 #tm-news .t{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
 #tm-news .t .x{cursor:pointer;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);border-radius:6px;padding:0 8px;font:inherit;line-height:1.5}
 #tm-news .b{flex:none}
-#tm-foot-news{margin-top:6px;font-size:11.5px;line-height:1.5;color:#c9b77a;text-align:start;cursor:pointer;text-decoration:underline}
+/* SETTINGS_700 (יוני, 20.12.2026: ״אולי נאחד את כל אלו לכפתור הגדרות בסרגל הקשיח כולל הנראות״): חלון ״הגדרות״ שנפתח מן הכפתור
+   שבסרגל העליון - כותרת וסגירה, ערכת הצבעים (אריחים), מתגי התצוגה (מתג עם הסבר קצר מתחת לשם, כמו בחלונות ההגדרות של התוכנות),
+   ובתחתית - כפתור ״מה חדש בגרסה זו״. המתג הפוך לימין־לשמאל: כבוי - העיגול בימין, דולק - בשמאל, על רקע זהוב */
+#tm-settings{position:fixed;z-index:60;width:min(344px,calc(100vw - 16px));max-height:calc(100vh - var(--topbar-h,56px) - 24px);display:flex;flex-direction:column;overflow:hidden;
+  background:var(--tm-ui-box);border:1px solid var(--tm-ui-edge);border-radius:14px;box-shadow:var(--tm-ui-shadow);color:var(--tm-ui-ink);direction:rtl;font-size:13.5px;line-height:1.45}
+#tm-settings[hidden]{display:none}
+#tm-settings:focus{outline:none}
+#tm-settings .hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--tm-ui-line)}
+#tm-settings .tt{font-size:16px;font-weight:700;color:var(--tm-ui-title)}
+#tm-settings .x{flex:none;width:28px;height:26px;padding:0;border:1px solid var(--tm-ui-edge);border-radius:8px;background:var(--tm-ui-btn);color:var(--tm-ui-ink);font:inherit;font-size:13px;line-height:1;cursor:pointer}
+#tm-settings .x:hover,#tm-settings .x:focus-visible{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);outline:none}
+#tm-settings .bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 16px 4px}
+#tm-settings section{padding:11px 0 7px}
+#tm-settings section+section{border-top:1px solid var(--tm-ui-line)}
+#tm-settings .st{font-size:12px;font-weight:700;color:var(--tm-ui-accent);margin:0 0 8px}
+#tm-settings .ths{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tm-settings .th{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 8px;border:1px solid var(--tm-ui-line);border-radius:9px;background:transparent;color:var(--tm-ui-ink);font:inherit;font-size:12.5px;line-height:1.3;text-align:right;cursor:pointer}
+#tm-settings .th:hover,#tm-settings .th:focus-visible{background:var(--tm-ui-btn);outline:none}
+#tm-settings .th.on{border-color:var(--tm-ui-on);box-shadow:inset 0 0 0 1px var(--tm-ui-on);background:var(--tm-ui-btn)}
+#tm-settings .th .sp{flex:0 0 auto;width:26px;height:18px;border-radius:5px;border:1px solid transparent}
+#tm-settings .th .nm{flex:1 1 auto;min-width:0}
+#tm-settings .th .ok{flex:none;width:14px;color:var(--tm-ui-on);font-weight:700;visibility:hidden}
+#tm-settings .th.on .ok{visibility:visible}
+#tm-settings label.srow{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer;user-select:none}
+#tm-settings label.srow+label.srow{border-top:1px solid rgba(201,168,76,.13)}
+#tm-settings .tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+#tm-settings .tx .n{color:var(--tm-ui-ink)}
+#tm-settings .tx .d{font-size:11.5px;line-height:1.4;color:var(--tm-ui-dim)}
+#tm-settings input.sw{flex:none;position:relative;width:38px;height:22px;margin:0;border-radius:11px;border:1px solid var(--tm-ui-edge);background:rgba(240,228,200,.14);-webkit-appearance:none;appearance:none;cursor:pointer;transition:background .15s}
+#tm-settings input.sw::before{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:var(--tm-ui-dim);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:right .15s,background .15s}
+#tm-settings input.sw:checked{background:var(--tm-ui-on);border-color:var(--tm-ui-on)}
+#tm-settings input.sw:checked::before{right:19px;background:#fff8e8}
+#tm-settings input.sw:focus-visible{outline:2px solid var(--tm-ui-accent);outline-offset:2px}
+#tm-settings input.sw:disabled{opacity:.45;cursor:default}
+#tm-settings .ft{flex:none;padding:10px 16px 14px;border-top:1px solid var(--tm-ui-line)}
+#tm-settings .nw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px 12px;border:1px solid var(--tm-ui-edge);border-radius:999px;background:var(--tm-ui-btn);color:var(--tm-ui-title);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+#tm-settings .nw:hover,#tm-settings .nw:focus-visible{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);outline:none}
+#tm-settings .nw svg{width:16px;height:16px;flex:none}
+#tm-set-sw{position:fixed;left:0;top:0;width:0;height:0;overflow:visible;z-index:61;pointer-events:none}
+#tm-set-sw i{position:fixed;display:none;overflow:hidden;border-radius:5px;border:1px solid rgba(128,128,128,.6);box-sizing:border-box}
+#tm-set-sw i b{flex:1}
+/* SETTINGS_700: בשורה של התפריט שם ארוך נשאר ליד תיבת הסימון ונשבר בתוך עצמו (עד עכשיו ירד כולו לשורה הבאה, והתיבה נשארה לבד) */
+#tm-panel label.row>span{flex:1 1 0;min-width:0}
 @media (max-height:700px){#tm-xcard .o,#tm-card .o{max-height:24vh}#tm-xcard .r{max-height:70px}}
 #tm-help h4{margin:9px 0 3px;font-size:12.5px;color:var(--tm-ui-title)}
 #tm-help h4:first-of-type{margin-top:2px}
@@ -1639,12 +1685,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       };
       // 1.0.1-H (the user: "הוסף מקורות להכל"): a row may carry its sources - opts.src = [[label, ref], ...] - shown as small links under it
       // (refLinks is defined with the Otzaria opener below; the rows are built after it)
+      // SETTINGS_700: כש־rowInto מוגדר, השורה נבנית לתוך חלון ״הגדרות״: מתג (role=switch) בסוף השורה, ומתחת לשם - הסבר קצר
+      // (rowInto.tmDesc[השם]). בלי rowInto - שורה רגילה בתפריט, כמקודם
+      let rowInto = null;
       const toggleRow = function(text, checked, onChange, opts) {
         const lab = document.createElement("label");
-        lab.className = "row";
+        lab.className = rowInto ? "srow" : "row";
         const inp = document.createElement("input");
         inp.type = "checkbox";
         inp.checked = !!checked;
+        if (rowInto) { inp.className = "sw"; inp.setAttribute("role", "switch"); }
         if (opts && opts.disabled) {
           inp.disabled = true;
           lab.title = opts.title || "השכבה לא נטענה";
@@ -1657,6 +1707,18 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         });
         const span = document.createElement("span");
         span.textContent = text;
+        if (rowInto) {
+          const tx = document.createElement("span");
+          tx.className = "tx";
+          span.className = "n";
+          tx.appendChild(span);
+          const dsc = rowInto.tmDesc && rowInto.tmDesc[text];
+          if (dsc) { const ds = document.createElement("span"); ds.className = "d"; ds.textContent = dsc; tx.appendChild(ds); }
+          lab.appendChild(tx);
+          lab.appendChild(inp);
+          rowInto.appendChild(lab);
+          return inp;
+        }
         lab.appendChild(inp);
         lab.appendChild(span);
         panel.appendChild(lab);
@@ -4149,17 +4211,88 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // ===== viewing tools (SPEC 9.6; 1.0.1 FIXES F.2; 1.0.1-H: sources on the rows) =====
       // 1.0.1-K: the removal rows (the cutaway, the chambers, the ulam, the boards, the cloud) left the panel for the on-model pills (the
       // user: "הכפתור צריך להיות על המיצג ולא בתוכן הענינים"); the wall fade moved to the nav row. The panel says where they are.
-      const secTog = document.createElement("div");
-      secTog.className = "sec";
-      secTog.textContent = "תצוגה";   // PANEL_END_482: was "תצוגה — כלי צפייה (אינם חלק מן הבניין)"
-      panel.appendChild(secTog);
+      // SETTINGS_700 (יוני, 20.12.2026: ״אולי נאחד את כל אלו לכפתור הגדרות בסרגל הקשיח כולל הנראות״; 20:14: ״מה חדש בגרסה זו״ -
+      // ״בכפתור מעוצב״): הסעיף ״תצוגה״ יצא מן התפריט. מתגי התצוגה (תוויות, הכותל המערבי, גוון אבן עתיקה, קולות בהדגמות, איכות
+      // גבוהה), ערכת הצבעים (עד עכשיו הכפתור ״נראות״) ו״מה חדש בגרסה זו״ (עד עכשיו קישור בסוף התפריט) - בחלון ״הגדרות״, שנפתח מן
+      // הכפתור שבסרגל העליון (הכפתור עצמו - בבלוק של ערכות הצבעים, THEME_INV_700, אחרי topbarAdd). ההערה ״פתיחה לצפייה — בכפתורים
+      // שעל המודל...״ נשארת בתפריט, בתחתיתו, ליד שורת המידות
+      const setPop = document.createElement("div");
+      setPop.id = "tm-settings";
+      setPop.setAttribute("role", "dialog");
+      setPop.setAttribute("aria-label", "הגדרות");
+      setPop.tabIndex = -1;
+      setPop.hidden = true;
+      const setHide = () => { if (setPop.hidden) return; setPop.hidden = true; for (const f of setHide.after) { try { f(); } catch (_) {} } };
+      setHide.after = [];
+      {
+        const hd = document.createElement("div");
+        hd.className = "hd";
+        const tt = document.createElement("div");
+        tt.className = "tt";
+        tt.textContent = "הגדרות";
+        const x = document.createElement("button");
+        x.type = "button";
+        x.className = "x";
+        x.textContent = "✕";
+        x.title = "סגירה (Esc)";
+        x.setAttribute("aria-label", "סגירה");
+        x.addEventListener("click", (e) => { e.stopPropagation(); setHide(); });
+        hd.appendChild(tt);
+        hd.appendChild(x);
+        setPop.appendChild(hd);
+      }
+      const setBody = document.createElement("div");
+      setBody.className = "bd";
+      setPop.appendChild(setBody);
+      const setSec = (name) => {
+        const sc = document.createElement("section");
+        const h = document.createElement("div");
+        h.className = "st";
+        h.textContent = name;
+        sc.appendChild(h);
+        setBody.appendChild(sc);
+        return sc;
+      };
+      const setTheme = setSec("ערכת צבעים");   // האריחים - בבלוק של ערכות הצבעים
+      const setRows = setSec("תצוגה");
+      setRows.tmDesc = {
+        "תוויות": "שמות המקומות, על המודל עצמו.",
+        "הכותל המערבי — הדגשה בצבע צף": "הכותל נצבע לשלושים שניות, לפי השיטה שנבחרה, ונכבה מעצמו.",
+        "גוון אבן עתיקה": "החומות והלשכות בגוון חם של אבן ישנה. בלי הסימון — אבן בהירה.",
+        "קולות בהדגמות": "הקולות שבהדגמות, וגם ב״יום ולילה״.",
+        "איכות גבוהה: צל רך בפינות": "צל רך בפינות, בחיבורים ובתחתית הקירות. במחשב חלש זה עלול להאט את התנועה.",
+        "אור חוזר מהקירות (כבד מאוד)": "אור שחוזר מהקירות ומהזהב אל מה שסביבם. במחשב חלש התנועה תאט מאוד."
+      };
+      {
+        const ft = document.createElement("div");
+        ft.className = "ft";
+        const nw = document.createElement("button");
+        nw.type = "button";
+        nw.className = "nw";
+        nw.id = "tm-set-news";
+        nw.appendChild(ui_topIcon("news"));
+        const nl = document.createElement("span");
+        nl.textContent = "מה חדש בגרסה זו";
+        nw.appendChild(nl);
+        // NEWS_WIN_211: הדרך חזרה אל רשימת הגרסה - הכפתור שבסרגל העליון יורד אחרי שהרשימה נראתה (1.1.0)
+        nw.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setHide();
+          try { const o = document.getElementById("tm-news"); if (o) o.remove(); else if (ctx.ui && ctx.ui.news) ctx.ui.news.show(); } catch (_) {}
+        });
+        ft.appendChild(nw);
+        setPop.appendChild(ft);
+      }
+      document.body.appendChild(setPop);
+      let panelNote = null;
       {
         const note = document.createElement("div");
         note.className = "s";
         note.style.lineHeight = "1.5";
         //@@slot buildUI.after-note-code
-        panel.appendChild(note);
+        panelNote = note;
       }
+      rowInto = setRows;
       toggleRow("תוויות", true, (on) => {
         labelGroup.visible = on;
       });
@@ -4321,18 +4454,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         window.addEventListener("focus", syncHQ);
         document.addEventListener("visibilitychange", syncHQ);
       }
+      rowInto = null;   // SETTINGS_700: מכאן - שורות התפריט שוב (השכבות של בית ראשון)
       //@@slot buildUI.secLay
       if (uiCardSearch) for (const el of uiCardSearch) panel.appendChild(el);   // CARD_SEARCH_END_482 (72-words.js puts its own section after it, before the units' line)
       panel.appendChild(units);
+      // SETTINGS_700: ההערה על הכפתורים שעל המודל - בתחתית התפריט, בראש שורת המידות (72-words.js מכניס את ״חיפוש במשנה״ לפני השורה הזו,
+      // ולכן ההערה בתוכה, ולא לפניה)
+      if (panelNote) { panelNote.id = "tm-view-note"; units.insertBefore(panelNote, units.firstChild); }
       // PANEL_ROWS_482 (the user's decision 59): the line "הוראות ניווט — בכפתור ״ניווט״" is gone - the button itself is in the top bar
-      // NEWS_WIN_211: the way back to the list of this version - the top bar's button goes once the list was seen (1.1.0, the user)
-      {
-        const fn = document.createElement("div");
-        fn.id = "tm-foot-news";
-        fn.textContent = "מה חדש בגרסה זו";
-        fn.addEventListener("click", () => { try { const o = document.getElementById("tm-news"); if (o) o.remove(); else if (ctx.ui && ctx.ui.news) ctx.ui.news.show(); } catch (_) {} });
-        panel.appendChild(fn);
-      }
+      // SETTINGS_700: הקישור ״מה חדש בגרסה זו״ שהיה כאן (NEWS_WIN_211) - כפתור בתחתית חלון ״הגדרות״
       // 1.1.0: the top bar's buttons are children of #tm-topbtns in index.html's header, in a flex row, ordered by `order`
       // (presentation 10, navigation help 20, print 30, report 40, what's new 50). Each gets an inline SVG icon (ui_topIcon) and its
       // label in a span.lbl (hidden in a narrow window: index.html). No measuring, no polling: the row lays itself out.
@@ -4451,8 +4581,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         sec("התפריט שבצד", [
           "בתפריט רשומים כל המקומות. לוחצים על שם — והמבט עובר אליו, ונפתח עליו הסבר.",
           "שורת החיפוש שבראש התפריט: כותבים מילה, ומופיעים המקומות שמתאימים לה.",
-          "״שיטות ומחלוקות״: כאן בוחרים איך לצייר דבר שנחלקו בו. לוחצים על שיטה — והמודל משתנה מיד.",
-          "״מה חדש בגרסה זו״, בסוף התפריט — הרשימה של החידושים."
+          "״שיטות ומחלוקות״: כאן בוחרים איך לצייר דבר שנחלקו בו. לוחצים על שיטה — והמודל משתנה מיד."
         ]);
         sec("הדגמות", [
           "כפתור של הדגמה מפעיל סרטון בתוך המודל.",
@@ -4466,7 +4595,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           "״קירות שקופים״: קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף.",
           "״יום ולילה״: מזיזים את השעה, ורואים את המקדש בכל שעה ביממה.",
           "״↺ חזרה למצב רגיל״: סוגר את כל מה שנפתח במודל (גג, קיר, חתך). את השיטות שבחרת הוא אינו משנה.",
-          "בסרגל העליון: ״מצגת״ — סיור מודרך. ״הדפסה״ — הדפסת התמונה וההסבר. ״דיווח״ — לשלוח הערה או תיקון."
+          "בסרגל העליון: ״מצגת״ — סיור מודרך. ״הדפסה ושמירה״ — הדפסת התמונה וההסבר, או שמירה כתמונה. ״דיווח״ — לשלוח הערה או תיקון.",
+          "״הגדרות״ (בסרגל העליון): ערכת הצבעים, התוויות, הקולות והאיכות. ובתחתית החלון — ״מה חדש בגרסה זו״."   // SETTINGS_700
         ]);
         const bb = document.createElement("div");
         bb.className = "b";
@@ -4796,7 +4926,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // אפשר להפוך בדיוק את הצבעים״; 19:36: ״תוסיף לערכת נושא גם צבע כחול, ואולי עוד צבעים״): כפתור ״נראות״ בסרגל, ובו רשימת ערכות.
       // כל ערכה היא מסנן אחד על כל הממשק (לא על הקנבס - המודל אינו משתנה): ״חום בהיר״ - הפיכה וחצי סיבוב גוון (הפיכה מדויקת, החום
       // נשאר חום); ״כחול כהה״ - חצי סיבוב גוון; ״כחול בהיר״ - הפיכה בלבד; ״אפור״ - בלי צבע. התמונות שבתוך הממשק מקבלות את המסנן ההפוך,
-      // ונשארות כמות שהן. רשימת הערכות עצמה אינה מסוננת - ריבועי הצבע שבה מראים את הצבעים האמיתיים. ברירת המחדל - כמו עד היום. ההגדרה נשמרת (localStorage ובאוצריא storage), ובמעטפת עוברת גם למסך הבחירה
+      // ונשארות כמות שהן. ריבועי הצבע שבאריחים אינם מסוננים - הם מראים את הצבעים האמיתיים (SETTINGS_700: בשכבה #tm-set-sw). ברירת המחדל - כמו עד היום. ההגדרה נשמרת (localStorage ובאוצריא storage), ובמעטפת עוברת גם למסך הבחירה
       {
         const TH_KEY = "tm.ui.theme";
         const THEMES = [
@@ -4808,41 +4938,20 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // (יוני, 19:40: ״אולי לבן וכיתוב שחור״) - בלי צבע, הפוך, ובניגוד חזק: רקע לבן וכתב שחור
           { k: "white", n: "לבן, כתב שחור", f: "grayscale(1) invert(1) contrast(1.4)", r: "contrast(0.715) invert(1)", sw: ["#ffffff", "#000000"] }
         ];
+        // SETTINGS_700: הערכות - אריחים בחלון ״הגדרות״ (במקום הכפתור ״נראות״ ורשימתו). החלון עצמו מסונן כשאר הממשק, ולכן ריבועי הצבע
+        // שבאריחים מצוירים בשכבה נפרדת שאינה מסוננת (#tm-set-sw), בדיוק מעל מקומם - הם מראים תמיד את הצבעים האמיתיים
         if (!document.getElementById("tm-theme-css")) {
           const st = document.createElement("style");
           st.id = "tm-theme-css";
           st.textContent = THEMES.filter((t) => t.k).map((t) => {
             const sel = 'html[data-tm-theme="' + t.k + '"]';
-            return sel + " body>:not(#main):not(script):not(style):not(#tm-theme-menu)," + sel + " #main>:not(canvas){filter:" + t.f + "}" +
+            return sel + " body>:not(#main):not(script):not(style):not(#tm-set-sw)," + sel + " #main>:not(canvas){filter:" + t.f + "}" +
               (t.r ? sel + " body>:not(#main) img," + sel + " #main>:not(canvas) img{filter:" + t.r + "}" : "");
-          }).join("") +
-            "#tm-theme-menu{position:fixed;z-index:60;min-width:176px;padding:6px;border-radius:12px;background:var(--tm-ui-box,#30251b);border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));box-shadow:var(--tm-ui-shadow,0 8px 26px rgba(10,6,2,.55));direction:rtl}" +
-            "#tm-theme-menu[hidden]{display:none}" +
-            "#tm-theme-menu .t{font-size:12px;color:var(--tm-ui-dim,#c4b28c);padding:4px 8px 6px}" +
-            "#tm-theme-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--tm-ui-ink,#f0e4c8);font:inherit;font-size:14px;cursor:pointer;text-align:right}" +
-            "#tm-theme-menu button:hover,#tm-theme-menu button:focus-visible{background:var(--tm-ui-btn,rgba(201,168,76,.13));outline:none}" +
-            "#tm-theme-menu button.on{background:var(--tm-ui-on,#c9a84c);color:var(--tm-ui-on-ink,#1a1200)}" +
-            "#tm-theme-menu .sw{flex:0 0 auto;width:26px;height:18px;border-radius:5px;border:1px solid rgba(128,128,128,.6);display:flex;overflow:hidden}" +
-            "#tm-theme-menu .sw i{flex:1}";
+          }).join("");
           document.head.appendChild(st);
         }
         const inOtzT = typeof window.Otzaria !== "undefined" && !!window.Otzaria && typeof window.Otzaria.call === "function";
-        const tb = document.createElement("button");
-        tb.type = "button";
-        tb.id = "tm-theme-btn";
-        tb.title = "נראות: ערכת הצבעים של הממשק";
-        tb.setAttribute("aria-haspopup", "true");
-        tb.setAttribute("aria-expanded", "false");
-        const menu = document.createElement("div");
-        menu.id = "tm-theme-menu";
-        menu.setAttribute("role", "menu");
-        menu.hidden = true;
-        const mt = document.createElement("div");
-        mt.className = "t";
-        mt.textContent = "ערכת צבעים";
-        menu.appendChild(mt);
         const known = (k) => THEMES.some((t) => t.k === k);
-        const cur = () => document.documentElement.getAttribute("data-tm-theme") || "";
         const items = [];
         const apply = (k) => {
           k = known(k) ? k : "";
@@ -4854,45 +4963,86 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           lsSet(TH_KEY, k);
           if (inOtzT) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: TH_KEY, value: k })).catch(() => {}); } catch (_) {} }
         };
-        const close = () => { menu.hidden = true; tb.setAttribute("aria-expanded", "false"); };
+        const grid = document.createElement("div");
+        grid.className = "ths";
+        grid.setAttribute("role", "radiogroup");
+        grid.setAttribute("aria-label", "ערכת צבעים");
+        const ov = document.createElement("div");
+        ov.id = "tm-set-sw";
+        ov.setAttribute("aria-hidden", "true");
+        const pairs = [];   // [the tile's empty square, its real colours in the layer]
         for (const t of THEMES) {
           const it = document.createElement("button");
           it.type = "button";
+          it.className = "th";
           it.dataset.k = t.k;
-          it.setAttribute("role", "menuitemradio");
-          const sw = document.createElement("span");
-          sw.className = "sw";
-          for (const c of t.sw) { const i = document.createElement("i"); i.style.background = c; sw.appendChild(i); }
+          it.setAttribute("role", "radio");
+          const sp = document.createElement("span");
+          sp.className = "sp";
           const nm = document.createElement("span");
+          nm.className = "nm";
           nm.textContent = t.n;
-          it.appendChild(sw);
+          const ok = document.createElement("span");
+          ok.className = "ok";
+          ok.textContent = "✓";
+          it.appendChild(sp);
           it.appendChild(nm);
-          it.addEventListener("click", (e) => { e.stopPropagation(); apply(t.k); save(t.k); close(); });
+          it.appendChild(ok);
+          it.addEventListener("click", () => { apply(t.k); save(t.k); });   // החלון נשאר פתוח - רואים מיד את הערכה
           items.push(it);
-          menu.appendChild(it);
+          grid.appendChild(it);
+          const sw = document.createElement("i");
+          for (const c of t.sw) { const bb = document.createElement("b"); bb.style.background = c; sw.appendChild(bb); }
+          ov.appendChild(sw);
+          pairs.push([sp, sw]);
         }
-        document.body.appendChild(menu);
+        setTheme.appendChild(grid);
+        document.body.appendChild(ov);
+        const placeSw = () => {
+          const shown = !setPop.hidden;
+          const B = shown ? setBody.getBoundingClientRect() : null;
+          for (const [sp, sw] of pairs) {
+            const r = shown ? sp.getBoundingClientRect() : null;
+            const vis = !!r && r.width > 0 && r.top >= B.top - 1 && r.bottom <= B.bottom + 1;
+            sw.style.display = vis ? "flex" : "none";
+            if (vis) { sw.style.left = r.left + "px"; sw.style.top = r.top + "px"; sw.style.width = r.width + "px"; sw.style.height = r.height + "px"; }
+          }
+        };
+        setBody.addEventListener("scroll", placeSw, { passive: true });
+        window.addEventListener("resize", () => { if (!setPop.hidden) { setPlace(); placeSw(); } });
         apply(lsGet(TH_KEY) || "");
-        topbarAdd(tb, 45, "theme", "נראות");
         if (inOtzT && lsGet(TH_KEY) == null) {
           Promise.resolve().then(() => window.Otzaria.call("storage.get", { key: TH_KEY })).then((r) => {
             if (r && r.success !== false && typeof r.data === "string" && known(r.data) && lsGet(TH_KEY) == null) apply(r.data);
           }).catch(() => {});
         }
-        tb.addEventListener("click", (e) => {
+        // the button: ״הגדרות״, in the place of ״נראות״ (45 - between ״דיווח״ and ״מה חדש״)
+        const sb = document.createElement("button");
+        sb.type = "button";
+        sb.id = "tm-settings-btn";
+        sb.title = "הגדרות: ערכת הצבעים, התוויות, הקולות והאיכות, ו״מה חדש בגרסה זו״";
+        sb.setAttribute("aria-haspopup", "dialog");
+        sb.setAttribute("aria-controls", "tm-settings");
+        sb.setAttribute("aria-expanded", "false");
+        topbarAdd(sb, 45, "gear", "הגדרות");
+        const setPlace = () => {
+          const r = sb.getBoundingClientRect();
+          const w = setPop.offsetWidth || 344;
+          setPop.style.top = Math.round(r.bottom + 6) + "px";
+          setPop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))) + "px";
+        };
+        setHide.after.push(() => { sb.setAttribute("aria-expanded", "false"); placeSw(); });
+        sb.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (!menu.hidden) { close(); return; }
-          const r = tb.getBoundingClientRect();
-          menu.hidden = false;
-          const w = menu.offsetWidth || 180;
-          menu.style.top = Math.round(r.bottom + 6) + "px";
-          menu.style.left = Math.round(Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2))) + "px";
-          tb.setAttribute("aria-expanded", "true");
-          const on = items.find((x) => x.dataset.k === cur());
-          if (on) on.focus();
+          if (!setPop.hidden) { setHide(); return; }
+          setPop.hidden = false;
+          setPlace();
+          sb.setAttribute("aria-expanded", "true");
+          placeSw();
+          try { setPop.focus({ preventScroll: true }); } catch (_) {}
         });
-        document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) close(); });
-        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { close(); tb.focus(); } });
+        document.addEventListener("click", (e) => { if (!setPop.hidden && !setPop.contains(e.target) && !sb.contains(e.target)) setHide(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !setPop.hidden) { setHide(); try { sb.focus(); } catch (_) {} } });
         window.addEventListener("storage", (e) => { if (e && e.key === TH_KEY) apply(e.newValue || ""); });
       }
       if (typeof window.Otzaria !== "undefined" && window.Otzaria && typeof window.Otzaria.call === "function") {
@@ -6226,7 +6376,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const syncLights = chk("אור האש על הסביבה", () => DN.fires.lights, (on) => DN.fires.setLights(on),
             "בלילה — שלוש האשות הקרובות אליך מאירות את האבנים שסביבן (במחשב חלש אפשר לכבות: נשאר רק הזוהר שסביב האש).");
           const syncSound = chk("קולות", () => !ctx.shared.soundOff, (on) => { if (typeof ctx.shared.soundSet === "function") ctx.shared.soundSet(on); else ctx.shared.soundOff = !on; },
-            "קול השער הגדול והחצוצרות באירועים שלהם (אותו מתג כמו ״קולות בהדגמות״).");
+            "קול השער הגדול והחצוצרות באירועים שלהם (אותו מתג כמו ״קולות בהדגמות״ שבחלון ״הגדרות״).");
           const back = document.createElement("button");
           back.type = "button";
           back.className = "cls";
@@ -7432,7 +7582,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const older = !!since && !!floor && cmpV(since, floor) < 0;
           const lab = (v) => (v && v[2]) || (v && v[0]) || ver;
           // NEWS_DATES_700 (יוני, 19.12.2026: ״תוסיף ליד כל גרסה את התאריך שהיא פורסמה״): ליד מספר הגרסה - תאריך הפרסום שלה (UI_NEWS_DATES בכל בית)
-          const dOf = (v) => { try { const D = typeof UI_NEWS_DATES === "object" && UI_NEWS_DATES ? UI_NEWS_DATES : {}; return v && D[v[0]] ? " (פורסמה ב־" + D[v[0]] + ")" : ""; } catch (_) { return ""; } };
+          const dOf = (v) => { try { const D = typeof UI_NEWS_DATES === "object" && UI_NEWS_DATES ? UI_NEWS_DATES : {}; return v && D[v[0]] ? " (פורסמה ב" + D[v[0]] + ")" : ""; } catch (_) { return ""; } };   // HEB_DATE_700: תאריך עברי - ״פורסמה בי״א בטבת תשפ״ז״
           t.textContent = vers.length > 1 ? "מה חדש מאז הגרסה שהייתה מותקנת" : "מה חדש בגרסה " + lab(vers[0]) + dOf(vers[0]);
           const ul = document.createElement("ul");
           for (const vEnt of vers) {

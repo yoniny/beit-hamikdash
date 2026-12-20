@@ -2223,13 +2223,13 @@
    "suggest": []
   },
   "סימן": {
-   "seen": 5,
-   "first": "sheni/src/slots/70-ui.slots.js:930",
+   "seen": 2,
+   "first": "sheni/src/slots/70-ui.slots.js:946",
    "suggest": []
   },
   "תשובות": {
    "seen": 1,
-   "first": "sheni/src/slots/70-ui.slots.js:945",
+   "first": "sheni/src/slots/70-ui.slots.js:1108",
    "suggest": [
     [
      3782,
@@ -2353,7 +2353,7 @@
   },
   "מאירי על שקלים": {
    "seen": 1,
-   "first": "sheni/src/slots/70-ui.slots.js:957",
+   "first": "sheni/src/slots/70-ui.slots.js:973",
    "suggest": [
     [
      6936,
@@ -2373,7 +2373,7 @@
   },
   "מלחמת היהודים": {
    "seen": 1,
-   "first": "sheni/src/slots/70-ui.slots.js:2204",
+   "first": "sheni/src/slots/70-ui.slots.js:2275",
    "suggest": [
     [
      3137,
@@ -2383,7 +2383,7 @@
   },
   "הגר״א על תמיד": {
    "seen": 1,
-   "first": "sheni/src/slots/70-ui.slots.js:2996",
+   "first": "sheni/src/slots/70-ui.slots.js:3067",
    "suggest": [
     [
      7510,
@@ -2442,6 +2442,20 @@
     [
      6250,
      "שו״ת דברי מלכיאל חלק ה"
+    ]
+   ]
+  },
+  "צורת בית שני": {
+   "seen": 1,
+   "first": "sheni/src/slots/70-ui.slots.js:2206",
+   "suggest": [
+    [
+     6028,
+     "צורת בית המקדש השני להתוספות יום טוב"
+    ],
+    [
+     6030,
+     "צורת בית שני"
     ]
    ]
   }
