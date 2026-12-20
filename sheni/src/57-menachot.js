@@ -85,7 +85,7 @@
       if (D) return D;
       D = {};
       D.owner = kohen(3, "minchaOwner", 0x5b4a3a);
-      D.priest = kohen(14, "minchaPriest");
+      D.priest = kohen(14, "minchaPriest", undefined, { waist: true });   // STAND_BENT_700: מותניים - כפוף אל ערמת המלח
       // השולחן
       D.table = new Group(); G.add(D.table);
       { const top = mk(new BoxGeometry(TW, 0.08, TD), woodM, D.table); top.position.y = TT - 0.04;
@@ -288,16 +288,19 @@
     const restW = (q, sd) => OPq(q, sd * (SHX + 0.07), SHY - 0.985 * (KF.up + KF.fo), 0.1);
     // pose: the figure on its way (a little step's rise while it walks), leaning as its hands need, its hands (H: [sd, P, pose, q]); the rest hang
     // (drop: he goes down on his knees so far - the robe hides them - to what lies low, as the heap of salt)
-    const pose = (K, q, H, lean0, drop) => {
+    // STAND_BENT_700 (יוני, 20.12.2026: ״אפשר כיפוף, אבל בעמידה״; והגוף שירד אל תוך המזבח - נמדד: 0.9 אמה בתוך ראש המזבח): st - { pt, u }: עומד
+    // על רגליו וכפוף אל pt (ידו הימנית), u - כמה מן הכיפוף; במקום ההורדה אל תוך הרצפה
+    const pose = (K, q, H, lean0, drop, st) => {
       const y = FL(q.x, q.z) - (drop || 0) + (q.mv ? 0.016 * Math.abs(Math.sin(q.s * Math.PI / 0.85)) : 0);
       stand(K, q.x, y, q.z, q.yaw, 0);
       let L = lean0 || 0;
       if (H.length) {
         // the lean the hands need where they are going, as much as they have gone there (a hand still coming bends him only so far)
         const Hn = H.filter((h) => !h[1]._loc && !h[1]._nl), pts = Hn.map(([sd, P]) => { const l = toL(K, P, _p); return [sd, l.x, l.y, l.z]; }), gmax = Hn.length ? Math.max(...Hn.map((h) => (h[1]._g != null ? sm(h[1]._g) : 1))) : 0;
-        if (pts.length) L = Math.max(L, leanFor(pts) * gmax);
+        if (pts.length && !(st && st.u > 0.001)) L = Math.max(L, leanFor(pts) * gmax);
       }
       stand(K, q.x, y, q.z, q.yaw, L);
+      if (st && st.u > 0.001 && FK.stoopFor) FK.stoopFor(K, [[RH, st.pt]], st.u, { top: 1.05, dmax: 0.75 });   // STAND_BENT_700 (המותניים עד 60 מעלות, והשאר מן הברכיים - הגב אינו מאוזן)
       rest(K);
       const tg = H.map(([sd, P]) => (P._loc ? toW(K, P._loc, new Vector3()) : P._g != null ? new Vector3().lerpVectors(toW(K, hangW(K.arms[sd]), new Vector3()), P, sm(P._g)) : P));
       H.forEach(([sd, , ps, qq], j) => R(K, sd, tg[j], ps || "grip", qq));
@@ -431,7 +434,7 @@
         // ---- THE PRIEST (only the fine flour's way)
         K.G.visible = t >= T.pin && t < T.rest + 1.6;
         if (K.G.visible) {
-          const qK = TRK.priest(t), HK = [], post = [];
+          const qK = TRK.priest(t), HK = [], post = []; let heapS = null;   // (STAND_BENT_700)
           const tabY = FL(P.SVP[0], P.SVP[1]) + P.STOP;
           const carryP = () => OPq(qK, 0, 1.92, 0.44);
           const SVk = new Vector3(P.SVx - 0.45, tabY, P.SVz + 0.28), SVc = new Vector3(P.SVx - 0.45, tabY, P.SVz - 0.3);
@@ -515,7 +518,8 @@
           if (t >= T.gather + 1.0) d.cupFrank.visible = true;
           if (t >= T.salt && t < T.toFire) {
             // ״ומולחו״: a pinch from the heap of salt on the altar's top onto the handful (he bends to the heap, the cup in his hand with him)
-            const hx = lerp(P.SALTP[0], P.SALT[0], 0.8), hz = lerp(P.SALTP[1], P.SALT[1], 0.8), hp0 = cupP.clone().add(new Vector3(0, 0.15, 0)), heap = new Vector3(hx, FL(hx, hz) + 0.3, hz);   // (HOLD_RING_502: על פני הערמה, בצדה הקרוב - לא בגובה הרצפה, שהיד לא הגיעה אליו)
+            const hx = lerp(P.SALTP[0], P.SALT[0], 0.8), hz = lerp(P.SALTP[1], P.SALT[1], 0.8), hp0 = cupP.clone().add(new Vector3(0, 0.15, 0)), heap = new Vector3(hx, FL(hx, hz) + 0.3, hz);
+            heapS = heap;   // STAND_BENT_700   // (HOLD_RING_502: על פני הערמה, בצדה הקרוב - לא בגובה הרצפה, שהיד לא הגיעה אליו)
             const g1 = win(t, T.salt, T.salt + 0.8) * (1 - win(t, T.salt + 1.3, T.salt + 2.1)), gr = win(t, T.salt + 2.4, T.salt + 2.9);
             HK.push([RH, toward(qK, RH, new Vector3().lerpVectors(hp0, heap, sm(g1)), t < T.salt + 0.5 ? win(t, T.salt, T.salt + 0.5) : 1 - gr), "fist"]);
             if (t > T.salt + 0.9 && t < T.salt + 2.3) post.push(() => { d.salt.visible = true; d.salt.position.copy(ringW(K, RH, "fist", _w)); });
@@ -526,8 +530,8 @@
             post.push(() => { if (g > 0.2 && g < 0.98) { const u2 = (g - 0.2) / 0.78; d.fly.visible = true; d.fly.position.set(lerp(cupP.x, py.x, u2), lerp(cupP.y + 0.1, py.y, u2) + Math.sin(u2 * Math.PI) * 0.8, lerp(cupP.z, py.z, u2)); } });
             if (g > 0.2) { d.cupFill.visible = false; d.cupFrank.visible = false; }
           }
-          const dropS = t >= T.salt && t < T.toFire ? 0.9 * win(t, T.salt, T.salt + 0.7) * (1 - win(t, T.salt + 2.2, T.salt + 2.9)) : 0;
-          pose(K, qK, HK, 0, dropS);
+          const dropS = t >= T.salt && t < T.toFire ? win(t, T.salt, T.salt + 0.7) * (1 - win(t, T.salt + 2.2, T.salt + 2.9)) : 0;
+          pose(K, qK, HK, 0, 0, heapS && dropS > 0 ? { pt: heapS, u: dropS } : null);   // STAND_BENT_700: כפוף אל המלח (עד כאן ירד 0.9 אל תוך ראש המזבח)
           for (const f of post) f();
           d.cup.visible = true;
         } else d.cup.visible = false;
