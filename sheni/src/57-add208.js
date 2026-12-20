@@ -3712,23 +3712,38 @@
     // his ear, his thumb and his big toe; then the oil: poured from the log into his fellow's palm, sprinkled seven times toward the Holy of
     // Holies, put where the blood was, and the rest on the head. The places, the figures and their poses, the pace - model choices
     {
+      //@@include fig-kit
       const MZ = { run: false, built: false, t0: 0 };
       SH.metzoraMode = "tk";
+      // PSUKIM_700 (יוני, 19.12.2026: ״להדגמות הקרבנות תוסיף את הפסוקים מבלי להוסיף זמן (בכתובית מאוחדת) פס׳ לפני משנה״): הפסוק לפני
+      // המשנה, באותה כתובית. כל שורה בטבלה - פסוק אחד, אות באות מן הספרייה; למחוק שורה - והכתובית חוזרת להיות בלי פסוק
+      const PSUKIM_700 = {
+        "mz-nik": ["והעמיד הכהן המטהר את האיש המטהר ואתם לפני ה׳ פתח אהל מועד", "ויקרא יד, יא"],   // שורה 44 בטבלה (טהרת המצורע)
+        "mz-blood": ["ולקח הכהן מדם האשם ונתן הכהן על־תנוך אזן המטהר הימנית ועל־בהן ידו הימנית ועל־בהן רגלו הימנית", "ויקרא יד, יד"],   // שורה 45 בטבלה (טהרת המצורע)
+        "mz-oil": ["ולקח הכהן מלג השמן ויצק על־כף הכהן השמאלית", "ויקרא יד, טו"],   // שורה 46 בטבלה (טהרת המצורע)
+        "mz-seven": ["וטבל הכהן את־אצבעו הימנית מן־השמן אשר על־כפו השמאלית והזה מן־השמן באצבעו שבע פעמים לפני ה׳", "ויקרא יד, טז"],   // שורה 47 בטבלה (טהרת המצורע)
+        "mz-place": ["ומיתר השמן אשר על־כפו יתן הכהן על־תנוך אזן המטהר הימנית ועל־בהן ידו הימנית ועל־בהן רגלו הימנית על דם האשם", "ויקרא יד, יז"],   // שורה 48 בטבלה (טהרת המצורע)
+        // (כבוי: הכתובית הקיימת היא כמעט לשון הפסוק עצמו, והפסוק לפניה היה נראה כפול - להכרעת יוני)   // "mz-head": ["והנותר בשמן אשר על־כף הכהן יתן על־ראש המטהר", "ויקרא יד, יח"],   // שורה 49 בטבלה (טהרת המצורע)
+      };
+      const PV7 = (key, s) => { const v = PSUKIM_700[key]; return v && v[0] ? "״" + v[0] + "״ (" + v[1] + "). " + s : s; };
       const CAPS = (yeh) => [
         [0, "״והמצרע טבל בלשכת המצרעים״ (נגעים יד, ח) — ״צפונית מערבית, היא היתה לשכת מצרעים״ (מידות ב, ה)"],
-        [6.5, "״בא ועמד בשער נקנור״ (נגעים יד, ח)"]].concat(yeh ? [
-        [10, "״הכניס ראשו, ונתן על תנוך אזנו. ידו, ונתן על בהן ידו. רגלו, ונתן על בהן רגלו. רבי יהודה אומר, שלשתם היה מכניס כאחד״ (נגעים יד, ט)"]] : [
-        [10, "״הכניס ראשו, ונתן על תנוך אזנו״ (נגעים יד, ט)"],
+        [6.5, PV7("mz-nik", "״בא ועמד בשער נקנור״ (נגעים יד, ח)")]].concat(yeh ? [
+        [10, PV7("mz-blood", "״הכניס ראשו, ונתן על תנוך אזנו. ידו, ונתן על בהן ידו. רגלו, ונתן על בהן רגלו. רבי יהודה אומר, שלשתם היה מכניס כאחד״ (נגעים יד, ט)")]] : [
+        [10, PV7("mz-blood", "״הכניס ראשו, ונתן על תנוך אזנו״ (נגעים יד, ט)")],
         [14, "״ידו, ונתן על בהן ידו״"],
         [18, "״רגלו, ונתן על בהן רגלו״"]]).concat([
-        [22, "״נטל מלג השמן ויצק לתוך כפו של חברו״ (נגעים יד, י)"],
-        [26, "״טבל והזה שבע פעמים כנגד בית קדש הקדשים, על כל הזיה טבילה״"],
-        [31.5, "״בא לו אצל המצרע, מקום שהוא נותן את הדם, שם הוא נותן את השמן״"],
-        [36.5, "״והנותר מן השמן אשר על כף הכהן יתן על ראש המטהר״"]]);
+        [22, PV7("mz-oil", "״נטל מלג השמן ויצק לתוך כפו של חברו״ (נגעים יד, י)")],
+        [26, PV7("mz-seven", "״טבל והזה שבע פעמים כנגד בית קדש הקדשים, על כל הזיה טבילה״")],
+        [31.5, PV7("mz-place", "״בא לו אצל המצרע, מקום שהוא נותן את הדם, שם הוא נותן את השמן״")],
+        [36.5, PV7("mz-head", "״והנותר מן השמן אשר על כף הכהן יתן על ראש המטהר״")]]);
       const END = 40;
       // CLOSE_LOOK_603 (יוני, 15.12.2026: ״תוסיף מבט קרוב״): ברגע הנתינה על כל מקום - תנוך האוזן, בהן היד, בהן הרגל, והראש - העין מתקרבת
       // מימינו של המצורע, כאמה ממנו (פניו למערב, ימינו לצד z הקטן), ואחר כך חוזרת. נקודות המבט לפי המקומות שנמדדו על הדמות (SPOTS)
-      const CL_EAR = [[95.68, 16.45, 1.55], [95.68, 16.35, 2.4]], CL_HAND = [[95.57, 14.9, 1.36], [95.42, 14.85, 2.11]], CL_FOOT = [[95.23, 14.02, 1.85], [94.98, 13.57, 2.45]], CL_HEAD = [[95.95, 17.28, 2.25], [95.6, 16.58, 2.6]];   // (המצורע נוטה קדימה; והדמות מוזזת מעט יותר מן הנקודות - נמדד במקומה המוצג)
+      // CLOSE_SPOTS_700: המבטים הקרובים נגזרים מן המקומות עצמם (אחרי תיקון הנטייה): מצפון ומעט ממזרח ומלמעלה - אצבע הכהן באה מן הצד
+      const SPH = (k, ln) => { const sp = [[-0.197, 2.886, -0.024], [-0.491, 1.371, 0.0], [-0.149, 0.033, 0.231], [0.0, 3.083, 0.124]][k], c = Math.cos(ln), sn = Math.sin(ln), y = sp[1] * c - sp[2] * sn, z = sp[1] * sn + sp[2] * c; return [95.2 - z, 13.5 + y, 2.6 + sp[0]]; };   // (הדמות פונה מערבה: z שלה - מערבה, x שלה - דרומה)
+      const CLK = (k, ln, e) => { const q = SPH(k, ln); return [[q[0] + e[0], q[1] + e[1], q[2] + e[2]], q]; };
+      const CL_EAR = CLK(0, 0.16, [0.35, 0.3, -1.3]), CL_HAND = CLK(1, 0.08, [0.45, 0.45, -1.25]), CL_FOOT = CLK(2, 0.05, [0.8, 1.15, -0.9]), CL_HEAD = CLK(3, 0.16, [0.6, 0.55, -1.35]);
       const WIDE = [[104, 17.6, -0.5], [93.8, 14.8, 1.6]], MID = [[98.6, 16.6, 0.2], [94.2, 15.2, 1.9]], POUR = [[95.6, 16.3, -0.5], [93.95, 15.6, 1.0]];   // (POUR: היציקה מן הלוג לכף חברו, מקרוב)
       const K = (t, v) => [t, v[0], v[1]];
       const KEYS_FOR = (yeh) => [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]], K(8.5, WIDE), K(9.6, WIDE),
@@ -3740,31 +3755,97 @@
       // כתובית אחת למשנה כולה, ומן השנייה 15 ההדגמה מדלגת 6 שניות: מה שאחרי 15 בא 6 שניות קודם (המבטים, הכתוביות והסוף)
       const MZ_SKIP = 6, MZ_FROM = 15;
       const skipT = (list) => list.map((e) => e[0] > MZ_FROM ? [e[0] - MZ_SKIP].concat(e.slice(1)) : e);
-      let G = null, mzA = null, mzB = null, k1 = null, k2 = null, dot = null, jug = null, stream = null, drops = [];
+      // METZORA_ARMS_700 (יוני, 19.12.2026: ״הכיפה לא מוצמדת, הכהן הנותן את השמן עמוד הפוך (גבו אל המצורע במקום פניו) לא רואים איך הכהן -
+      // נותן את הדם והשמן ל3 המקומות הכלי בתוך ידי הכהן״): שני הכהנים - דמויות הערכה של ההדגמות (shared/frag/fig-kit.js), שזרועותיהן
+      // נפתרות אל מקום היד. הכהן הנותן עומד כל העת מול המצורע; הדם בכף שמאלו (״קיבל כהן ביד״, כהכרעת יוני), ואצבע ימינו טובלת בכף ונוגעת
+      // בתנוך האוזן, בבהן היד ובבהן הרגל - לדם, ואחר כך לשמן; לבהן הרגל הוא כורע. חברו עומד לשמאלו, פניו אל המצורע, לוג השמן בתוך ידו
+      // (אחוז בצווארו), והוא מטה אותו ויוצק אל כף חברו. בהזאות הכהן פונה למערב, כנגד בית קודש הקדשים. המקומות והתנועות - בחירת מודל
+      let G = null, mzA = null, mzB = null, k1 = null, k2 = null, jug = null, stream = null, drops = [], FKm = null;
       const SPOTS = [
         { p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן, החלק הקשיח (הכרעת יוני, 15.12.2026)
         { p: [-0.491, 1.371, 0.0], n: [-0.54, 0.17, 0.83], r: 0.010, drip: true },  // בוהן יד ימנית: הפרק האחרון של האגודל, מבחוץ
         { p: [-0.149, 0.033, 0.231], n: [0, 1, 0], r: 0.011, drip: false },     // בוהן רגל ימנית: על האצבע הגדולה, מלמעלה
         { p: [0.0, 3.083, 0.124], n: [0, 0.67, 0.74], r: 0.04, drip: false }        // הראש: השמן הנותר בכף, על ראש המיטהר
       ];
+      const FY = 13.5, MZX = 95.2, KX = 93.95, ZZ = 2.6, KZ = 1.6, K2X = 93.7, K2Z = 0.45, K2YAW = 0.74;
+      const sm7 = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+      // ---- SHAVE_700 (יוני, 19.12.2026: ״תוסיף להדגמת המצורע את תגלחת השער... (מישהו אחר מגלח אותו...) שים לב שהשער נופל לרצפה״; והכרעתו
+      // אחר כך: תמונה מקדימה, ״ביום השביעי״ - כהן מגלח בתער, בלי לקבוע מקום, לא בלשכת המצורעים): שבע שניות לפני ההדגמה. המצורע עומד,
+      // שערו וזקנו עליו; הכהן לימינו, התער בידו, עובר על ראשו ועל זקנו מלמעלה למטה; השער נעלם במקום שהתער עבר (מישור חיתוך), וקווצות
+      // נופלות אל הרצפה ונשארות עליה. המקום - שטח פתוח מחוץ להר הבית, והמבט קרוב ומלמעלה, כך שרואים רק את הקרקע. הכול בחירת מודל
+      const PRE = 7, SHV = { x: 40, z: 392 };
+      const SH7 = { fy: 0, hairy: null, kp: null, razor: null, tufts: [], plane: null, done: new Set(), ok: false };
+      const buildShave = () => {
+        if (!FKm) return;
+        SH7.fy = FKm.fl(SHV.x, SHV.z, 60, 200);
+        SH7.hairy = FKm.kohen(1, "mzHairy", 0xeeeae0, {});
+        SH7.hairy.G.traverse((q) => { if (q.isMesh && q.material === FKm.KF.kipM) q.visible = false; });   // (בלי כיפה בשעת התגלחת)
+        SH7.kp = FKm.kohen(4, "mzShaver");
+        SH7.plane = new Plane(new Vector3(0, -1, 0), 1e4);
+        const steel = new MeshStandardMaterial({ color: 0xc9ccd2, metalness: 0.9, roughness: 0.25 }), wood = new MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.8 });
+        const rz = new Group();   // התער: להב דק ורחב, וידית; הציר לאורך y (היד סוגרת על הידית)
+        { const bl = new Mesh(new BoxGeometry(0.008, 0.2, 0.05), steel); bl.position.set(0, 0.2, 0.012); rz.add(bl);
+          const hd = new Mesh(new CylinderGeometry(0.02, 0.022, 0.2, 8), wood); rz.add(hd); }
+        rz.visible = false; G.add(rz); SH7.razor = rz;
+        const tm = new MeshStandardMaterial({ color: 0x6f6a62, roughness: 1 });
+        let q = 17; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 22; i++) {   // קווצות השער
+          const g = new IcosahedronGeometry(1, 0), m = new Mesh(g, tm); m.scale.set(0.035 + rn() * 0.03, 0.012 + rn() * 0.01, 0.03 + rn() * 0.03);
+          m.userData = { t0: 1.0 + i * 0.22, a: rn() * Math.PI * 2, r: 0.2 + rn() * 0.5, sp: rn() * 6, noPick: true }; m.visible = false; G.add(m); SH7.tufts.push(m);
+        }
+        SH7.tm = tm; SH7.ok = true;
+      };
+      const _sv = new Vector3(), _sv2 = new Vector3(), _sAx = new Vector3(), _sWd = new Vector3();
+      const shave = (t) => {
+        if (!SH7.ok) return;
+        const fy = SH7.fy, H = SH7.hairy, P = SH7.kp, show = t < PRE;
+        H.G.visible = P.G.visible = SH7.razor.visible = show;
+        for (const m of SH7.tufts) m.visible = false;
+        if (!show) return;
+        if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) { ctx2.renderer.localClippingEnabled = true; SH7.clipOn = true; }
+        FKm.stand(H, SHV.x, fy, SHV.z, Math.PI / 2, 0); FKm.rest(H);
+        // השער: החומר של השער של הדמות הזו בלבד, עם מישור החיתוך (הראש הקרוב נבנה מאוחר - נבדק בכל תמונה)
+        const F = (() => { let f = null; H.G.traverse((o) => { if (!f && o.userData && o.userData.face) f = o.userData.face; }); return f; })();
+        if (F) for (const k of ["lo", "hi"]) { const m = F.hair[k]; if (m && !SH7.done.has(m)) { SH7.done.add(m); m.material = m.material.clone(); m.material.clippingPlanes = [SH7.plane]; if (!SH7.tinted && m.material.color) { SH7.tinted = true; } } }
+        const yTop = fy + 3.22, yBot = fy + 2.28, u = sm7((t - 1.0) / 5.0), c = yTop + (yBot - yTop) * u;
+        SH7.plane.constant = t < 1.0 ? 1e4 : c + 0.02;
+        // הכהן: לימין המצורע (המצורע פונה מזרחה; ימינו בדרום, z גדול), קרוב; התער על הראש, נע סביבו הלוך ושוב ויורד
+        FKm.stand(P, SHV.x + 0.25, fy, SHV.z + 1.02, Math.PI + 0.25, 0.04);
+        const ph = Math.sin((t - 1.0) * 3.3), ang = 0.35 + 0.95 * ph, rr = 0.2;   // סביב הראש, בצד הפונה אל הכהן
+        const hx = SHV.x + 0.02, hz = SHV.z, tgt = _sv.set(hx + Math.sin(ang) * rr * 0.9, Math.max(yBot, t < 1 ? yTop : c) - 0.02, hz + Math.cos(ang) * rr);
+        // היד (טבעת האגרוף) מעט מחוץ לראש, והלהב פונה אליו: ציר התער מן היד אל הראש
+        const out = _sv2.set(Math.sin(ang), 0.25, Math.cos(ang)).normalize();
+        const ringW = tgt.clone().addScaledVector(out, 0.3);
+        const Cl = FKm.toL(P, ringW), axW = out.clone().multiplyScalar(-1);
+        // (ציר במסגרת הדמות: בלי המקום - רק הכיוון)
+        const o0 = FKm.toL(P, new Vector3(P.st.x, P.st.y, P.st.z)), a1 = FKm.toL(P, new Vector3(P.st.x, P.st.y, P.st.z).add(axW)).sub(o0);
+        _sAx.copy(a1).normalize(); _sWd.set(0, -0.3, -1);
+        const rw = FKm.holdAt(P, FKm.RH, Cl, _sAx, _sWd, "fist", new Vector3());
+        SH7.razor.position.copy(rw); SH7.razor.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), axW);
+        FKm.reachL(P, FKm.LH, 0.2, 2.25, 0.55, "rest");   // שמאלו מושטת אל כתף המצורע
+        // הקווצות: נופלות מן הראש אל הרצפה ונשארות
+        for (const m of SH7.tufts) { const d = m.userData, v = t - d.t0; if (v < 0 || d.t0 > 6.0) continue; m.visible = true;
+          const k = Math.min(1, v / 0.9), fall = k * k, x0 = hx + Math.sin(d.a) * 0.18, z0 = hz + Math.cos(d.a) * 0.18, x1 = hx + Math.sin(d.a) * d.r, z1 = hz + Math.cos(d.a) * d.r, y0 = c + 0.02 + (yTop - c) * 0, y1 = fy + 0.012;
+          _sv.set(x0 + (x1 - x0) * k + Math.sin(v * 5 + d.sp) * 0.03 * (1 - k), y0 + (y1 - y0) * fall, z0 + (z1 - z0) * k); m.position.copy(_sv); m.rotation.set(k < 1 ? v * 3 + d.sp : 0, d.sp, 0); }
+      };
       const build = () => {
         if (MZ.built) return; MZ.built = true;
         G = grp("metzoraDemo", false);
         const PP = tm_people(ctx2), fig = (o) => { const q = new Group(); try { PP.crowd(q, [[0, 0, 0]], Object.assign({ y: 0, s: 1.4, pose: "stand", exact: true, shadow: true }, o)); } catch (_) {} G.add(q); return q; };
         mzA = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzA" });
         mzB = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzB" }); mzB.rotation.order = "YXZ";
-        k1 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK1" });
-        k2 = fig({ kind: "kohen", robe: 0xf1ede2, s: 1.45, name: "mzK2" });
-        dot = new Mesh(new SphereGeometry(0.14, 12, 9), new MeshStandardMaterial({ color: 0x8a0f0f, roughness: 0.4, emissive: 0x3a0505 })); G.add(dot);
+        FKm = typeof tm_figKit === "function" && SH.priestKit ? tm_figKit(ctx2, SH.priestKit, G) : null;
+        if (!FKm) { console.warn("[metzora] no figures' kit"); return; }
+        k1 = FKm.kohen(3, "mzK1"); k2 = FKm.kohen(6, "mzK2");
         {   // LOG_VESSEL_603 (יוני: ״והכלי שם עדין לא ברור״): לוג השמן - פך קטן של חרס: בסיס, כרס, כתף, צוואר צר ושפה, וידית; גובהו כשליש אמה
           const prof = [[0, 0], [0.055, 0], [0.075, 0.03], [0.095, 0.1], [0.09, 0.16], [0.06, 0.21], [0.033, 0.24], [0.03, 0.3], [0.045, 0.325], [0.04, 0.335]].map(([r, y]) => new Vector2(r, y));
           const clayL = new MeshStandardMaterial({ color: 0xb06a3c, roughness: 0.75 });
           jug = new Group(); const body = new Mesh(new LatheGeometry(prof, 20), clayL); body.position.y = -0.12; jug.add(body);
           const hd = new Mesh(new TorusGeometry(0.055, 0.013, 6, 12, Math.PI), clayL); hd.rotation.y = Math.PI / 2; hd.position.set(0, 0.07, -0.085); hd.rotation.z = -Math.PI / 2; jug.add(hd);
-          k2.add(jug);
-        }   // the log - LOG_IN_HAND_603: ביד ימין של הכהן השני
+          G.add(jug);   // METZORA_ARMS_700: במסגרת ההדגמה - מקומו לפי היד שסגורה על צווארו (עד עכשיו ליד היד, באוויר)
+        }
         stream = new Mesh(new CylinderGeometry(0.022, 0.016, 1, 8), new MeshStandardMaterial({ color: 0xe0bf4c, transparent: true, opacity: 0.9 })); G.add(stream);
-        // REAL_BLOOD_OIL_603 (יוני: ״הדם והשמן אמיתיים?״): הדם - כהה ומבריק, טיפה על אצבע הכהן, וכתם שנשאר על תנוך האוזן, בהן היד ובהן הרגל;
+        // REAL_BLOOD_OIL_603 (יוני: ״הדם והשמן אמיתיים?״): הדם - כהה ומבריק, וכתם שנשאר על תנוך האוזן, בהן היד ובהן הרגל;
         // השמן - זהוב ושקוף, עומד בכף הכהן, טיפות ההזאה, וכתם מבריק על מקום הדם ועל הראש
         const bloodM = new MeshStandardMaterial({ color: 0x5e0707, roughness: 0.18, metalness: 0.15, emissive: 0x1a0202 });
         const oilM = new MeshStandardMaterial({ color: 0xe9c95a, roughness: 0.03, metalness: 0.05, transparent: true, opacity: 0.24, depthWrite: false, emissive: 0x1a1604 });   // (שמן זית: שקוף, דק ומבריק - הדם נראה מתחתיו)
@@ -3787,71 +3868,165 @@
           mzB.add(m); return m;
         };
         MZ.bl = [0, 1, 2].map((i) => mark(bloodM, SPOTS[i], 0.002)); MZ.ol = [0, 1, 2, 3].map((i) => mark(oilM, Object.assign({}, SPOTS[i], { r: SPOTS[i].r * (i === 3 ? 1 : 1.15) }), 0.004));
-        MZ.palm = new Mesh(new CylinderGeometry(0.075, 0.06, 0.02, 14), oilM); MZ.palm.visible = false; k1.add(MZ.palm);   // LOG_IN_HAND_603: בכף שמאל של הכהן
-        dot.material = bloodM; dot.scale.setScalar(0.1); mzB.add(dot);   // (טיפת הדם על אצבע הכהן - קטנה)
+        // METZORA_ARMS_700: הדם והשמן בכף שמאלו של הכהן - על היד עצמה (במסגרת של היד: אמצע הכף, ומעט מעליה לכיוון שהכף פונה אליו)
+        { const KK = SH.priestKit, pa = KK.handAt ? KK.handAt(1, "rest") : new Vector3(0, -0.17, -0.02), pn = new Vector3(-Math.sin(0.95), 0, -Math.cos(0.95));
+          MZ.pn = pn; MZ.pa = pa;
+          const film = (mat) => { const m = new Mesh(new CylinderGeometry(0.05, 0.045, 0.008, 14), mat); m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), pn); m.position.copy(pa).addScaledVector(pn, 0.016); m.visible = false; k1.arms[1].hd.add(m); return m; };
+          MZ.palm = film(oilM); MZ.bpalm = film(bloodM);
+          // קצה האצבע המורה ביד ימין (תנוחת ״הצביעו״): הנקודה הנמוכה ביותר של היד במסגרת שלה (האצבעות יורדות ב־y-)
+          const hg = KK.handWr(-1, "point"), Pp = hg.attributes.position; let bi = 0; for (let i = 1; i < Pp.count; i++) if (Pp.getY(i) < Pp.getY(bi)) bi = i;
+          MZ.tip = new Vector3(Pp.getX(bi), Pp.getY(bi) + 0.01, Pp.getZ(bi));
+          const f0 = new Vector3(0, -1, 0), F1 = new Vector3(0.25, 0, 0.97).normalize(), N1 = new Vector3(0, 1, 0);
+          const m0 = new Matrix4().makeBasis(f0, pn, new Vector3().crossVectors(f0, pn)), m1 = new Matrix4().makeBasis(F1, N1, new Vector3().crossVectors(F1, N1));
+          MZ.qUp = new Quaternion().setFromRotationMatrix(m1.multiply(m0.transpose()));   // כף שמאל פתוחה כלפי מעלה, האצבעות קדימה
+        }
         for (let i = 0; i < 7; i++) { const d = new Mesh(new SphereGeometry(0.035, 8, 6), oilM); d.visible = false; G.add(d); drops.push(d); }
         stream.material = oilM;
+        buildShave();
         for (const o of [G]) o.traverse((q) => { q.userData.noPick = true; });
       };
-      const FY = 13.5, MZX = 95.2, KX = 93.7, ZZ = 2.6, KZ = 1.6;
+      // נטיית המצורע פנימה (ראשו, ידו, רגלו), ברכות; ולרבי יהודה - אחת לשלושתם
+      const LEANS = (yeh) => yeh ? [[0, 0], [10, 0.12], [22, 0], [31.5, 0.1], [36.5, 0.16]] : [[0, 0], [10, 0.16], [14, 0.08], [18, 0.05], [22, 0], [31.5, 0.1], [36.5, 0.16]];
+      const leanAt = (t, yeh) => { const L = LEANS(yeh); let i = 0; while (i < L.length - 1 && t >= L[i + 1][0]) i++; const prev = i ? L[i - 1][1] : 0; return prev + (L[i][1] - prev) * sm7((t - L[i][0]) / 0.5); };
+      const TB = (yeh) => (yeh ? [10.6, 11.8, 13] : [11, 15, 19]), TO = [32.2, 33.8, 35.4, 37.2], SPR = (i) => 26.3 + i * 0.7;
+      const _p1 = new Vector3(), _p2 = new Vector3(), _p3 = new Vector3(), _p4 = new Vector3();
+      // (הכול במסגרת של קבוצת ההדגמה G - היא עצמה מוזזת עם המקום המוצג, ולכן אין מערבבים כאן מקומות ״בעולם״)
+      // נקודה של היד (במסגרת של היד) במספרי ההדגמה: דרך מקום היד וסיבובה במסגרת הדמות - בלי matrixWorld (המקום המוצג מוזז, 58-warp)
+      const handPt = (K, sd, v) => { const hd = K.arms[sd].hd; return FKm.toW(K, v.applyQuaternion(hd.quaternion).add(hd.position)); };
+      // (המקום מחושב ממספרי ההדגמה בלבד, בלי המטריצה של הדמות: 58-warp מזיז את המטריצות של הדמויות המוצגות, ומן ההרצה השנייה המקום יצא שתי אמות וחצי מזרחה)
+      const spotW = (k, t, yeh) => { const q = SPH(k, leanAt(t, yeh)), n = SPOTS[k].n; return new Vector3(q[0] - n[2] * 0.012, q[1] + n[1] * 0.012, q[2] + n[0] * 0.012); };
+      // כמה הכהן כורע ונוטה כדי שכתפו תגיע אל המקום (הזרוע והאצבע - כאמה ורבע)
+      // REACH_SURE_700 (יוני, 20.12.2026: ״תבדוק שהכהן בטוח מגיע עד לתנוך, בהן - יד ורגל (!) בשתי הנתינות״): התנוחה נבחרת לפי המרחק
+      // שנשאר בפועל בין קצה האצבע למקום (אחרי סבבי התיקון של היד), ולא לפי מרחק הכתף בלבד - הראשונה שבה האצבע מגיעה (עד 0.012 אמה),
+      // מן הזקופה אל הכורעת; ואם אין - הקרובה ביותר. עד כאן נבחרה לפי כתף במרחק 1.16, ובקצה ההישג האצבע נעצרה עד 0.07 מן המקום (נמדד)
+      const poseFor = (P) => { let best = [1.25, 0.6], bE = 9;
+        search: for (const drop of [0, 0.35, 0.7, 1.0, 1.25]) for (let ln = 0; ln <= 0.61; ln += 0.06) {
+          FKm.stand(k1, KX, FY - drop, KZ, Math.PI / 2, ln);
+          if (FKm.toW(k1, k1.arms[-1].S0, _p1).distanceTo(P) > 1.3) continue;
+          const Wt = P.clone(); let e = 9;
+          for (let n = 0; n < 6; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)); e = Math.min(e, tipW.distanceTo(P)); Wt.add(P).sub(tipW); }
+          if (e < bE) { bE = e; best = [drop, ln]; }
+          if (e <= 0.012) break search;
+        }
+        return best; };
+      // מפתחות התנועה של הכהן הנותן: [t, "dip" | נקודה בעולם | { l: נקודה במסגרתו }, כריעה, נטייה]
+      const keysK1 = (yeh) => { const K = [[0, "dip", 0, 0]];
+        const ev = (tT, k) => { const P = spotW(k, tT, yeh), [dr, ln] = poseFor(P); K.push([tT - 0.85, "dip", 0, 0], [tT - 0.55, "dip", 0, 0], [tT - 0.05, P, dr, ln], [tT + 0.32, P, dr, ln]); };
+        TB(yeh).forEach((tT, i) => ev(tT, i));
+        K.push([21.2, "dip", 0, 0]);
+        for (let i = 0; i < 7; i++) { const t1 = SPR(i); K.push([t1 - 0.32, "dip", 0, 0], [t1 - 0.12, "dip", 0, 0], [t1 + 0.12, { l: [-0.3, 2.45, 1.0] }, 0, 0], [t1 + 0.3, { l: [-0.3, 2.3, 1.0] }, 0, 0]); }
+        TO.forEach((tT, i) => ev(tT, i));
+        K.push([END + 1, "dip", 0, 0]);
+        return K; };
+      // PRIEST_KNEEL_700 (יוני, 20.12.2026: ״תבדוק שהכהן בטוח מגיע עד לתנוך, בהן - יד ורגל (!) בשתי הנתינות״; ועל גיליון 311: גוף שנגמר
+      // באוויר, בלי ברכיים, שוקיים וכפות רגליים): כשהכהן יורד אל בוהן הרגל הוא כורע ממש - ברכיו על הרצפה לפניו, שוקיו מקופלות לאחור,
+      // כפות רגליו זקופות מאחוריו, והכתונת על הירכיים ועל השוקיים. עד כאן הדמות ירדה אל תוך הרצפה כמות שהיא. צורת הכריעה - בחירת מודל
+      const mzKneel = (K, drop, ln) => {
+        const on = drop > 0.3, KF = FKm.KF, KKm = FKm.KK;
+        if (!K.kn) {
+          if (!on) return;
+          const g = new Group(), mk = (geo, m) => { const q = new Mesh(geo, m); q.castShadow = true; q.userData.noPick = true; g.add(q); return q; };
+          const gD = KKm.white(new CylinderGeometry(0.14, 0.123, 1, 12, 1, true).translate(0, 0.5, 0)), gK = KKm.white(new SphereGeometry(0.14, 12, 8)), P = {};
+          for (const sd of [1, -1]) P[sd] = { th: mk(gD, KKm.mRobe), sh: mk(gD, KKm.mRobe), kn: mk(gK, KKm.mRobe), ft: mk(KF.footG[sd], KKm.mSkin) };
+          K.G.add(g);
+          K.kn = { g, P, feet: K.G.children.filter((q) => q.isMesh && (q.geometry === KF.footG[1] || q.geometry === KF.footG[-1])), up: new Vector3(0, 1, 0), d: new Vector3() };
+        }
+        K.kn.g.visible = on;
+        for (const f of K.kn.feet) f.visible = !on;
+        if (!on) return;
+        const FS = KF.FS, hy = FS * Math.cos(ln), hz = FS * Math.sin(ln), TH = 0.45 * FS, v = hy - drop - 0.1, kz = Math.max(Math.sqrt(Math.max(TH * TH - v * v, 0)), 0.12), low = Math.max(0, Math.min(1, (kz - 0.12) / 0.4));
+        const seg = (m, a, b) => { const d = K.kn.d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = d.length() || 1e-6; m.position.set(a[0], a[1], a[2]); m.quaternion.setFromUnitVectors(K.kn.up, d.multiplyScalar(1 / n)); m.scale.set(1, n, 1); };
+        for (const sd of [1, -1]) {
+          const Q = K.kn.P[sd], Hp = [sd * 0.14, hy, hz], Kp = [sd * (0.14 + 0.06 * low), drop + 0.1, hz + kz], Ap = [sd * (0.15 + 0.15 * low), drop + 0.27, Math.min(hz + kz - 0.4 * FS, hz - 0.06)];
+          seg(Q.th, Hp, Kp); Q.kn.position.set(Kp[0], Kp[1], Kp[2]); seg(Q.sh, Kp, [Ap[0], Ap[1] + 0.02, Ap[2] + 0.1]);
+          Q.ft.rotation.set(Math.PI / 2, 0, 0); Q.ft.position.set(Ap[0], Ap[1] - 0.01 * FS, Ap[2] - 0.15 * FS);
+        }
+      };
+      const yawK1 = (t) => Math.PI / 2 - Math.PI * (sm7((t - 25.7) / 0.6) - sm7((t - 31.4) / 0.6));   // מזרחה אל המצורע; בהזאות - מערבה, כנגד בית קודש הקדשים
       const place = (t) => {
+        if (!FKm) return;
         const yeh = SH.metzoraMode === "yehuda";
-        // the chamber: down into the pit of forty se'ahs and up again
+        if (MZ.kYeh !== yeh || !MZ.keys) { MZ.keys = keysK1(yeh); MZ.kYeh = yeh; }
         mzA.visible = false;   // (הטבילה - בכתובית ובמבט על בית הטבילה, והמצורע המגולח שעומד שם; דמות שנייה בבור לא ישבה בו נכון)
-        if (mzA.visible) { const u = Math.max(0, Math.min(1, (t - 1.2) / 3)), dip = Math.sin(u * Math.PI); mzA.position.set(113.5, 4.35 - 1.9 * dip, -47.5); mzA.rotation.y = Math.PI / 2; }
-        const atGate = t >= 6.2; mzB.visible = k1.visible = k2.visible = atGate;
+        const atGate = t >= 6.2; mzB.visible = k1.G.visible = k2.G.visible = atGate;
         mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2;
-        // LOG_IN_HAND_603 (יוני, 15.12.2026, על הלוג שנראה עומד באוויר: ״מה זה? העצם הזה?״): נגעים יד, י: ״נטל מלוג השמן ויצק לתוך כפו של
-        // חברו״ - בשעת היציקה הכהן השני עומד מול חברו, הלוג בידו הימנית, והשמן נשפך לתוך כף שמאל של חברו
-        const pourAt = t >= 21 && t < 26;
-        k1.position.set(KX, FY, KZ);
-        if (pourAt) { k2.position.set(KX - 0.3, FY, KZ - 1.05); k2.rotation.y = 0.28; } else { k2.position.set(KX - 0.7, FY, KZ - 1.8); k2.rotation.y = Math.PI / 2 + 0.6; }
-        // the leaning in (the head, the hand, the foot) and where the priest's finger puts the blood (then the oil)
-        const spot = (k) => SPOTS[k].p;   // EXACT_SPOTS_603
-        let lean = 0, k = -1;
-        if (!yeh) { if (t >= 10 && t < 14) { lean = 0.16; k = 0; } else if (t >= 14 && t < 18) { lean = 0.08; k = 1; } else if (t >= 18 && t < 22) { lean = 0.05; k = 2; } }
-        else if (t >= 10 && t < 22) { lean = 0.12; k = Math.floor((t - 10) / 1.2) % 3; }
-        if (t >= 31.5 && t < 36.5) { lean = 0.1; k = Math.floor((t - 31.5) / 1.6) % 3; } else if (t >= 36.5) { lean = 0.16; k = 3; }   // (נטייה קלה - גוף שלם שנטה יותר נראה כקורה)
-        mzB.rotation.x = -lean;   // (his face is west, -x: the lean is toward it)
-        k1.rotation.y = t >= 26 && t < 31.5 ? -Math.PI / 2 : t >= 21.5 && t < 26 ? Math.PI + 0.28 : Math.PI / 2;   // (בשעת היציקה - מול חברו)   // toward the Holy of Holies (west) while sprinkling
-        // the priest's finger at the place (the blood until 22, then the oil); the marks stay where they were given
-        dot.visible = false;   // EXACT_SPOTS_603: טיפה על אצבע הכהן שאינה ביד נראתה כתלויה באוויר - הכתם עצמו מופיע ברגע הנתינה
-        const tb = yeh ? [10.6, 11.8, 13] : [11, 15, 19], to = [32.2, 33.8, 35.4, 37.2];
+        // LEAN_IN_700 (הסריקה של 19.12.2026): ״הכניס ראשו... ידו... רגלו״ - נוטה פנימה, מערבה, אל הכהן. עד כאן הסימן היה הפוך, והמצורע נטה
+        // לאחור, החוצה (נמדד: תנוך האוזן חצי אמה ממזרח לרגליו במקום חצי אמה ממערב להן)
+        mzB.rotation.x = leanAt(t, yeh);
+        const tb = TB(yeh);
         for (let i = 0; i < 3; i++) MZ.bl[i].visible = atGate && t >= tb[i];   // (מקומם קבוע - נקבע בבנייה)
-        for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= to[i];
-        MZ.palm.visible = atGate && t >= 23 && t < 37.5; MZ.palm.position.set(0.15, 2.03, 0.4);   // the oil in his left palm (in his own frame: the figure's hand, scale 1.45)
-        // the log in the second priest's right hand (his frame: the hand at about [-0.13, 2.14, 0.39]); tilted, its mouth over his fellow's palm
-        jug.visible = atGate && t >= 21 && t < 31.5;
+        for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= TO[i];
+        MZ.bpalm.visible = atGate && t < 21.4; MZ.palm.visible = atGate && t >= 23 && t < 37.6;
+        jug.visible = atGate; stream.visible = false;
+        for (const d of drops) d.visible = false;
+        if (!atGate) return;
+        // ---- הכהן הנותן: מקומו, כריעתו ונטייתו לפי המפתחות; שמאלו - הכף פתוחה לפניו; ימינו - האצבע אל הכף (טבילה) ואל המקום
+        const K = MZ.keys; let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
+        const A = K[i], B = K[i + 1], u = sm7((t - A[0]) / Math.max(0.01, B[0] - A[0]));
+        const drop = A[2] + (B[2] - A[2]) * u, ln = A[3] + (B[3] - A[3]) * u;
+        FKm.stand(k1, KX, FY - drop, KZ, yawK1(t), ln);
+        mzKneel(k1, drop, ln);   // PRIEST_KNEEL_700
+        const pourU = sm7((t - 21.4) / 0.5) * (1 - sm7((t - 25.6) / 0.5));
+        const PL = _p1.set(0.2 + 0.2 * pourU, 1.98, 0.5), q = MZ.qUp, wl = _p2.copy(MZ.pa).applyQuaternion(q);
+        FKm.armTo(k1.arms[1], _p3.copy(PL).sub(wl), q, "rest", FKm.POLE_HOLD[1]);
+        const palmW = handPt(k1, 1, _p4.copy(MZ.pa).addScaledVector(MZ.pn, 0.03)).clone();
+        const res = (e) => (e === "dip" ? palmW : e.l ? FKm.toW(k1, new Vector3(e.l[0], e.l[1], e.l[2])) : e);
+        const Pa = res(A[1]), Pb = res(B[1]), tgt = new Vector3().lerpVectors(Pa, Pb, u);
+        tgt.y += Math.sin(u * Math.PI) * 0.08 * Math.min(1, Pa.distanceTo(Pb));   // (קשת קטנה בדרך)
+        const Wt = tgt.clone(), hdR = k1.arms[-1].hd;
+        // REACH_SURE_700: סבבי התיקון אינם מתכנסים תמיד (בקצה ההישג) - נשמר הסבב שבו קצה האצבע היה הקרוב ביותר אל המקום
+        let bE7 = 9, bW7 = Wt.clone();
+        for (let n = 0; n < 8; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)), e7 = tipW.distanceTo(tgt); if (e7 < bE7) { bE7 = e7; bW7.copy(Wt); } Wt.add(tgt).sub(tipW); }
+        FKm.reach(k1, FKm.RH, bW7, "point");
+        // ---- חברו: לשמאלו, פניו אל המצורע; הלוג בימינו, אחוז בצווארו; ביציקה - מוטה אל כף חברו
+        FKm.stand(k2, K2X, FY, K2Z, K2YAW, 0); FKm.rest(k2, FKm.LH);
+        const Pl = FKm.toL(k2, palmW), C0 = _p1.set(-0.24, 1.9, 0.5), hx2 = Pl.x - C0.x, hz2 = Pl.z - C0.z, hl = Math.hypot(hx2, hz2) || 1, dx = hx2 / hl, dz = hz2 / hl;
+        const Ct = _p2.set(Pl.x - dx * 0.2, Pl.y + 0.27, Pl.z - dz * 0.2), C = new Vector3().lerpVectors(C0, Ct, pourU), an = pourU * 1.8;
+        const ax = new Vector3(dx * Math.sin(an), Math.cos(an), dz * Math.sin(an)), wd = new Vector3(-dx * 0.4, -0.2, -1);
+        const ringW = FKm.holdAt(k2, FKm.RH, C, ax, wd, "grip", new Vector3());
+        const axW = ax.clone().applyAxisAngle(new Vector3(0, 1, 0), K2YAW);
+        jug.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), axW);
+        jug.position.copy(ringW).addScaledVector(axW, -0.15);
+        jug.updateMatrix();
         const pour = t >= 22 && t < 25.5;
-        jug.position.set(-0.13, 2.2, 0.47); jug.rotation.set(pour ? 1.9 : 0.2, 0, 0);
-        stream.visible = pour && atGate;
-        if (stream.visible) {   // from the log's mouth to the palm, in the demonstration's own frame
-          G.updateMatrixWorld(true);
-          const a0 = G.worldToLocal(jug.localToWorld(new Vector3(0, 0.21, 0))), a1 = G.worldToLocal(k1.localToWorld(new Vector3(0.15, 2.04, 0.4)));
+        stream.visible = pour;
+        if (pour) {   // from the log's mouth to the palm, in the demonstration's own frame
+          const a0 = new Vector3(0, 0.21, 0).applyMatrix4(jug.matrix), a1 = palmW.clone();
           const dv = a1.clone().sub(a0), L = Math.max(0.02, dv.length());
           stream.position.copy(a0).addScaledVector(dv, 0.5); stream.scale.set(1, L, 1); stream.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dv.normalize());
         }
-        // seven sprinklings toward the Holy of Holies, each its own drop
-        // (LOG_IN_HAND_603: each drop leaves his right finger - in his own frame - and flies west, toward the Holy of Holies)
-        let f0 = null;
-        for (let i = 0; i < 7; i++) { const t1 = 26.3 + i * 0.7, u = (t - t1) / 0.6, d = drops[i]; d.visible = atGate && u >= 0 && u <= 1; if (!d.visible) continue;
-          if (!f0) { G.updateMatrixWorld(true); f0 = G.worldToLocal(k1.localToWorld(new Vector3(-0.13, 2.12, 0.5))); }
-          d.position.set(f0.x - u * 1.6, f0.y + Math.sin(u * Math.PI) * 0.35 - u * 0.9, f0.z); }
+        // seven sprinklings toward the Holy of Holies, each its own drop - מקצה האצבע, מערבה
+        for (let n = 0; n < 7; n++) { const t1 = SPR(n) + 0.12, v = (t - t1) / 0.6, d = drops[n]; d.visible = v >= 0 && v <= 1; if (!d.visible) continue;
+          const f0 = FKm.toW(k1, new Vector3(-0.3, 2.45, 1.05));
+          d.position.set(f0.x - v * 1.6, f0.y + Math.sin(v * Math.PI) * 0.35 - v * 0.9, f0.z); }
       };
-      ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) place(SH.metzoraMode === "yehuda" && t > MZ_FROM ? t + MZ_SKIP : t); });
-      const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; };
+      const mzTime = (t) => { const tt = t - PRE; return SH.metzoraMode === "yehuda" && tt > MZ_FROM ? tt + MZ_SKIP : tt; };
+      ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) { shave(t); place(Math.max(0, mzTime(t))); } });
+      const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; if (SH7.clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; SH7.clipOn = false; }
+        const sv = MZ.saved; MZ.saved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } };
       const stop = () => { if (!MZ.run) return; back(); const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); };
+      // SHAVE_700: התמונה המקדימה - כתובית ומבט משלה, וכל השאר שבע שניות אחריה
+      const SHAVE_CAP = "״והיה ביום השביעי יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח״ (ויקרא יד, ט). ״בא לגלח את המצרע, העביר תער על כל בשרו״ (נגעים יד, ב). ״ביום השביעי מגלח תגלחת שניה כתגלחת הראשונה״ (נגעים יד, ג). ״ואינו מגלחו אלא כהן״ (רמב״ם, טומאת צרעת יא, ג)";
+      const shiftT = (list) => list.map((e) => [e[0] + PRE].concat(e.slice(1)));
       const start = () => {
         const Wk = SH.walk; if (!Wk) return false;
         if (typeof SH.stopDemos === "function") SH.stopDemos("metzoraDemo");
-        build(); G.visible = true; MZ.run = true; place(0);
+        build(); if (!FKm) return false;
+        // SHAVE_700: התמונה המקדימה למטה, מחוץ להר הבית - העין מותרת לרדת לשם (כמו בהליכת עולה הרגל), ובסוף חוזר הגבול. בלי זה העין נעצרה
+        // בגובה ההר, והדמויות נראו מלמעלה כנקודות
+        if (!MZ.saved) MZ.saved = { camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null };
+        { const lo = SH7.fy - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; if (SH.viewLimits) SH.viewLimits.include([SHV.x, SH7.fy - 2, SHV.z]); }
+        G.visible = true; MZ.run = true; MZ.keys = null; shave(0); place(0);
 
-        if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000); } catch (_) {} }
-        { const yeh = SH.metzoraMode === "yehuda"; Wk.run(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false), yeh ? skipT(CAPS(true)) : CAPS(false), back, [], { soft: true }); }
+        if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000 + PRE * 1000); } catch (_) {} }
+        { const yeh = SH.metzoraMode === "yehuda", fy = SH7.fy, e0 = [SHV.x + 3.9, fy + 4.9, SHV.z - 2.3], e1 = [SHV.x + 2.6, fy + 4.0, SHV.z - 1.4], tg = [SHV.x + 0.05, fy + 2.55, SHV.z + 0.25];   // (מלפניו ומשמאלו: פניו, התער והכהן שמימינו)
+          const keys = [[0, e0, tg], [2.5, e1, tg], [PRE - 0.4, e1, tg]].concat(shiftT(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false)));
+          const caps = [[0, SHAVE_CAP]].concat(shiftT(yeh ? skipT(CAPS(true)) : CAPS(false)));
+          Wk.run(keys, caps, back, [], { soft: true }); }
         return true;
       };
       (SH.demoStops || (SH.demoStops = [])).push({ id: "metzoraDemo", running: () => MZ.run, stop });
-      SH.metzoraDemo = { start, stop, get on() { return MZ.run; } };
+      SH.metzoraDemo = { start, stop, get on() { return MZ.run; }, dbg: () => ({ G, mzB, k1, k2, jug, MZ, SH7, FKm, SPOTS, PRE, KX, KZ, FY, spotW, poseFor }) };   // (dbg - לבדיקות: הדמויות והכלים של ההדגמה)
     }
     // ---------- PILGRIM_B2 (fix-b2, 22.11.2026 - the user's decisions 19 and 29: "מסלול עולה רגל בגובה העין — כברטנורא"): THE PILGRIM'S
     // WALK. Middot 2:2 (89:13): "כל הנכנסין להר הבית נכנסין דרך ימין ומקיפין ויוצאין דרך שמאל, חוץ ממי שאירעו דבר, שהוא מקיף לשמאל";

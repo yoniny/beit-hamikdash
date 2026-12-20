@@ -2089,8 +2089,13 @@
       for (const y0 of [62, 107]) {
         for (const r of CEIL_R) {
           const G = { n: new Group(), s: new Group() }; G.n.name = "ceil_" + r + "_" + y0 + "N"; G.s.name = "ceil_" + r + "_" + y0 + "S"; g.add(G.n, G.s); cut.push(G.s);
-          CEIL_G[r].push(G.n, G.s);
-          const B = layerBoxes(G, y0);
+          // CEIL_FLICKER_700 (יוני, 19.12.2026: ״לפני שיש עשן הבהובים באזור הלול שמאחורי הכפורת״): החצי הדרומי של תקרת כל שיטה נמצא גם ברשימת
+          // החיתוך של הבית (cut), ומי שמחזיר את החיתוך מציג את כל מה שברשימה - וכך שלוש התקרות של שלוש השיטות הוצגו יחד, זו בתוך זו, והבהבו
+          // (נמדד בקודש הקדשים בהדגמת יום הכיפורים: שלושתן נראות, 610 אמות מרובעות של פאות חופפות). עכשיו לחצי הדרומי שתי קבוצות: החיצונה
+          // לחיתוך, והפנימית לשיטה - והוא נראה רק כששתיהן מוצגות
+          const sIn = new Group(); sIn.name = "ceilIn_" + r + "_" + y0 + "S"; G.s.add(sIn);
+          CEIL_G[r].push(G.n, sIn);
+          const B = layerBoxes({ n: G.n, s: sIn }, y0);
           if (r === "rambam") {
             B(XL, 1, XC, y0, 0, 2 * ZW, mCarved);                       // כיור - carved work, gilded below (״וכל הבית... מצופה זהב״)
             B(XL, 0.35, XC, y0 + 1, 0, 2 * ZW, M2.cedar);              // the lower roofing
@@ -2695,9 +2700,23 @@
             for (let q = 0; q < 3; q++) { e[q] = S.cfP[q]; l[q] = S.cfL[q]; }
           } else { S.cfP = S.cfL = null; }
         }
+        // HOLD_DRIFT_700 (יוני, 19.12.2026: ״שאין שניות פנויות שלא משתנה כלום״): מבט שעומד במקומו בין שני מפתחות זהים (2.5 שניות ויותר) אינו
+        // קופא - העין מתקרבת מעט וסובבת מעט סביב מה שהיא מביטה בו, וחוזרת, ברכות (עד חצי אמה הצידה ו־3.5% קרוב יותר). בחירת מודל
+        if (!S.camFn && !S.blend) {
+          const K7 = S.keys; let i7 = 0; while (i7 < K7.length - 2 && t > K7[i7 + 1][0]) i7++;
+          const a7 = K7[i7], b7 = K7[i7 + 1], dt7 = b7 ? b7[0] - a7[0] : 0;
+          if (b7 && i7 > 0 && dt7 >= 2.5 && t >= a7[0] && t <= b7[0] && Math.abs(a7[1][0] - b7[1][0]) + Math.abs(a7[1][1] - b7[1][1]) + Math.abs(a7[1][2] - b7[1][2]) + Math.abs(a7[2][0] - b7[2][0]) + Math.abs(a7[2][1] - b7[2][1]) + Math.abs(a7[2][2] - b7[2][2]) < 0.05) {
+            const s7 = Math.sin(Math.PI * (t - a7[0]) / dt7), w7 = s7 * s7, dx = e[0] - l[0], dy = e[1] - l[1], dz = e[2] - l[2], d = Math.hypot(dx, dy, dz);
+            const th = Math.min(0.07, 0.5 / Math.max(1, d)) * w7, c7 = Math.cos(th), n7 = Math.sin(th), k7 = 1 - 0.035 * w7;
+            cam.position.set(l[0] + (dx * c7 - dz * n7) * k7, l[1] + dy * k7, l[2] + (dx * n7 + dz * c7) * k7);
+            if (c && c.target) c.target.set(l[0], l[1], l[2]);
+            cam.lookAt(l[0], l[1], l[2]);
+          } else { cam.position.set(e[0], e[1], e[2]); if (c && c.target) c.target.set(l[0], l[1], l[2]); cam.lookAt(l[0], l[1], l[2]); }
+        } else {
         cam.position.set(e[0], e[1], e[2]);
         if (c && c.target) c.target.set(l[0], l[1], l[2]);
         cam.lookAt(l[0], l[1], l[2]);
+        }
         let cap = "";
         for (const [ct, txt] of S.caps) if (t >= ct) cap = txt;
         caption(cap);
@@ -2906,8 +2925,9 @@
         a.g0.rotation.y = a.yaw;
         a.lean.position.y = Math.abs(Math.cos(a.ph)) * 0.035 * wk;
         a.lean.rotation.x = o.lean || 0;   // YK_KK_488: a bow from the feet (forward)
-        a.fl.position.z = 0.17 * sw * wk;
-        a.fr.position.z = -0.17 * sw * wk;
+        const st7 = o.stride == null ? 1 : o.stride;   // PAN_CLEAR_700 (ה): פסיעה קצרה (בין שתי הפרוכות)
+        a.fl.position.z = 0.17 * sw * wk * st7;
+        a.fr.position.z = -0.17 * sw * wk * st7;
         const hold = o.base === "hold";
         const mix = (b, s2) => [b[0] + (-0.32 * s2 - b[0]) * wk, b[1] + (0.08 - b[1]) * wk, b[2] + (-0.25 - b[2]) * wk];
         const carry = o.base === "carry";   // KOH_CARRY_211: both arms bent, something in each hand (o.props = { r, l }: his own things, hung on the hands)
@@ -5644,9 +5664,11 @@
           part(r, new BoxGeometry(0.045, 0.035, 0.95), goldRed, 0, -0.1, -0.03);
           pan(r, goldRed, 0.4, 0.13, 0.46, 0.02, 0, -0.14, 0.66);
           part(r, new BoxGeometry(0.34, 0.05, 0.4), coalM, 0, -0.06, 0.66);
-          part(l, new BoxGeometry(0.035, 0.03, 0.3), M2.gold, 0, -0.03, 0.08);
-          noP(H2.lathe(l, [[0, 0], [0.06, 0], [0.13, 0.07], [0.145, 0.085], [0.12, 0.085], [0.05, 0.03], [0, 0.03]], M2.gold, 0, -0.07, 0.3, 16));
-          const heap = part(l, new SphereGeometry(0.11, 12, 8), incM, 0, 0.02, 0.3);
+          // KAF_GRIP_700 (יוני, 19.12.2026: ״כהן בקטורת״ - היד אוחזת את הכף בפינה, בקצה האצבעות): בית היד של הכף עובר עכשיו באמצע היד הסגורה
+          // (עד כאן עבר 0.03 מתחת למרכז האחיזה, והיד הייתה 0.07 מקצהו - נמדד), ארוך ועבה מעט יותר, והיד באמצעו. המידות - בחירת מודל
+          part(l, new BoxGeometry(0.042, 0.036, 0.4), M2.gold, 0, 0, 0.08);
+          noP(H2.lathe(l, [[0, 0], [0.06, 0], [0.13, 0.07], [0.145, 0.085], [0.12, 0.085], [0.05, 0.03], [0, 0.03]], M2.gold, 0, -0.045, 0.38, 16));
+          const heap = part(l, new SphereGeometry(0.11, 12, 8), incM, 0, 0.045, 0.38);
           heap.scale.set(1, 0.55, 1);
           return { r, l, heap };
         };
@@ -5655,7 +5677,7 @@
         // YK_PACE_501 (the open item of 4.8.7, 14 ב: "קו בין שני צעדים... בין הפרוכות"): at the turn into the amah between the parochot
         // he went 6.8 amot a second (12.43 -> 12.6); now 2.7 (-> 12.85), as the walk before and after it
         const PATH = {
-          two: [[0, -7.5, 1.2], [3, -17, 2.8], [7.5, -33.5, 3.3], [8.87, -37.17, 4.25], [9.34, -38.37, 4.79], [9.82, -39.34, 5.69], [10.65, -40.75, 7.52], [10.93, -41.3, 8.05], [11.2, -41.98, 8.38], [11.48, -42.73, 8.7], [11.75, -43.5, 8.7], [11.92, -43.96, 8.7], [12.09, -44.38, 8.65], [12.26, -44.71, 8.5], [12.43, -44.93, 8.15], [12.85, -45, 7], [17.36, -45, -8.45], [17.7, -45.5, -8.7], [18.17, -46.35, -8.7], [18.32, -46.6, -8.4], [18.48, -46.77, -7.9], [18.62, -46.8, -7.36], [19.6, -46.8, -5.6]],
+          two: [[0, -7.5, 1.2], [3, -17, 2.8], [7.5, -33.5, 3.3], [8.87, -37.17, 4.25], [9.34, -38.37, 4.79], [9.82, -39.34, 5.69], [10.65, -40.75, 7.52], [10.93, -41.3, 8.05], [11.2, -41.98, 8.38], [11.48, -42.73, 8.55], [11.75, -43.4, 8.5], [12.0, -43.85, 8.45], [12.3, -44.3, 8.4], [12.6, -44.7, 8.25], [12.9, -44.95, 7.8], [13.2, -45, 7.1], [17.0, -45, -6.3], [17.3, -45, -7.3], [17.6, -45.02, -8.1], [17.9, -45.3, -8.3], [18.2, -46.1, -8.3], [18.48, -46.6, -8.1], [18.62, -46.8, -7.6], [19.6, -46.8, -5.6]],   // PAN_CLEAR_700 (למטה): הפנייה אל בין הפרוכות ומהן - באלכסון
           one: [[0, -7.5, -1.2], [1.6, -11.5, -6.6], [2.05, -12.6, -7.5], [2.52, -14, -8.05], [3.09, -15.8, -8.35], [3.95, -18.5, -8.8], [4.89, -21.5, -9.2], [11.84, -43.6, -9.2], [12.2, -44.75, -9.2], [12.38, -45.05, -9.1], [12.57, -45.27, -8.8], [12.75, -45.35, -8.3], [15.8, -45.35, -0.5], [16.6, -46.95, 0]],
           // MEIR_218 (the user, 17.11.2026: "יש להוסיף גם את דעת ר' מאיר"; "רבי מאיר הוא עוד שיטה"): "רבי מאיר אומר: בין שלחן למזבח" (Yoma
           // 51b; 107:1318); "לעולם כרבי יוסי סבירא ליה" (1320) - the opening in the north, one parochet (the Meiri, 2199:464; the Tosafot Yom
@@ -5956,6 +5978,7 @@
         };
         Object.defineProperty(Y, "on", { get: () => Y.t0 >= 0 });
         ctx2.shared.ykEntry = Y;
+        Y.dbg = () => ({ props, KOH, INS, KKG });   // (לבדיקות: הכלים שבידיו והדמות)
         ctx2.animated.push(() => {
           if (Y.t0 < 0) return;
           if (!DW.on) { Y.stop(true); return; }
@@ -5965,7 +5988,43 @@
           if (t <= tin) {   // YK_KK_488 (+0.45 until now - he went on behind the parochet before he was hidden)
             const p = at(P, Math.max(0, t)), o = { x: p[1], y: FY(p[1], p[2]), z: p[2], base: "carry", white: true, props };
             if (t <= 0.05) o.yaw = Math.atan2(P[1][1] - P[0][1], P[1][2] - P[0][2]); else { const q = at(P, t + 0.05); if (Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4) o.yaw = Math.atan2(q[1] - p[1], q[2] - p[2]); }
+            // PAN_CLEAR_700 (יוני, 19.12.2026, תמונה: ״כהן בקטורת״ - המחתה נכנסת לתוך הפרוכת; ודיווח ממשתמש: ״המחתה נכנסת לתוך הפרוכת לפני
+            // שהוא פונה בין שתי הפרוכות״): בין שתי הפרוכות אמה אחת, והמחתה יוצאת אמה ורבע לפני גופו. עד כאן הוא בא מערבה לאורך הכותל ופנה
+            // צפונה בתוך האמה - והמחתה חצתה את הפרוכת הפנימית; ובהליכה ביניהן ידיו היו ברוחב כתפיו, והמחתה והכף נגעו בשתי הפרוכות. עכשיו:
+            // (א) הוא נכנס ויוצא באלכסון, דרך הכנף הפרופה (בדרום - החיצונה, בצפון - הפנימית), ופונה צפונה כבר לפני שהוא בין השתיים;
+            // (ב) בין הפרוכות ידיו קרובות זו לזו, לפניו: המחתה והכף בתוך האמה, ברווח מכל פרוכת. המסלול עצמו כלשון המשנה (יומא ה, א)
+            // (ג) גופו מוסב מעט (כתפיו ברוחב האמה כמעט - 0.9), והמחתה והכף מכוונות לאורך האמה ומאוזנות, ולא בכיוון האמה של היד (שנוטה פנימה)
+            // PAN_CLEAR_700 (ד) (נמדד 20.12.2026 אחרי (א)-(ג): בכניסה הוא עוד פנה מערבה כשהמחתה כבר הגיעה אל הפרוכת הפנימית, ובין הפרוכות
+            // כתפיו - 0.9 ועוד הזרועות - רחבות מן הרווח שבין שני האריגים, 0.88): בכניסה הוא הולך מערבה דרך הכנף הפרופה כשפניו וכליו כבר
+            // מוסבים צפונה, לפי מקומו (ככל שהוא עמוק יותר - יותר צפונה), כך שראש המחתה אינו מגיע אל הפנימית; ובין הפרוכות גופו מוסב
+            // כאמה (57 מעלות) לצד מערב, המחתה לפניו והכף מעט מאחוריה, שתיהן לאורך האמה
+            let ww7 = 0, yawT7 = o.yaw, wA7 = 0;
+            if (Y.mode === "two" && o.yaw != null) {
+              const cl = (v) => Math.max(0, Math.min(1, v)), sm7 = (v) => { v = cl(v); return v * v * (3 - 2 * v); };
+              const ent = t < 15, w = Math.min(cl((-43.9 - o.x) / 0.6), cl((o.x + 45.95) / 0.6)); ww7 = sm7(w);
+              wA7 = ent ? sm7((-43.0 - o.x) / 0.5) : ww7;
+              if (wA7 > 0.001) {
+                let ya = o.yaw;
+                // (ו) (נמדד: ביציאה ראש המצנפת עבר באריג הפנימי מעל הכנף הפרופה): גם ביציאה הכיוון לפי המקום - הוא ממשיך צפונה עד שהפתח גבוה מראשו,
+                // ופניו וכליו מוסבים מערבה ככל שהוא מצפין (ראש המחתה אינו מגיע אל הכותל הצפוני), ואז יוצא מערבה
+                { const thP = Math.asin(ent ? cl((o.x + 45.0) / 1.6) : cl((-6.8 - o.z) / 1.2)), y0 = o.yaw > 0 ? o.yaw - 2 * Math.PI : o.yaw; ya = y0 + ((-Math.PI + thP) - y0) * wA7; }
+                let thT = (ya + Math.PI) % (2 * Math.PI); if (thT < 0) thT += 2 * Math.PI; if (thT > Math.PI) thT -= 2 * Math.PI;
+                const sn = Math.sin(ya), c = Math.cos(ya), fR = 0.5 + 0.3 * wA7, fL = 0.5 - 0.1 * wA7, lR = 0.3 - 0.1 * wA7, lL = 0.3 - 0.06 * wA7;
+                // (ה) (נמדד: המרפקים פנו החוצה אל שני האריגים, ובפסיעה כף הרגל הגיעה אל האריג הפנימי): המרפקים למטה, והפסיעה קצרה
+                o.armR = { p: [o.x + sn * fR - c * lR, o.y + 1.85, o.z + c * fR + sn * lR], w: wA7, pole: [0, -1, -0.25] };
+                o.armL = { p: [o.x + sn * fL + c * lL, o.y + 1.92, o.z + c * fL - sn * lL], w: wA7, pole: [0, -1, -0.25] };
+                o.stride = 1 - 0.7 * wA7;
+                yawT7 = ya;
+                o.yaw = -Math.PI + thT + (Math.max(thT, 1.0) - thT) * wA7;
+              }
+            }
             KOH.pose(o);
+            if (props) for (const g of [props.r, props.l]) {   // PAN_CLEAR_700 (ג)
+              g.rotation.set(1.55, 0, 0);
+              if (wA7 > 0.001 && g.parent) { g.parent.updateWorldMatrix(true, false); const pq = g.parent.getWorldQuaternion(new Quaternion()), wq = pq.clone().multiply(g.quaternion);
+                const ax = new Vector3(0, 0, 1).applyQuaternion(wq).normalize(), dq = new Quaternion().setFromUnitVectors(ax, new Vector3(Math.sin(yawT7), 0, Math.cos(yawT7)));
+                const dk = new Quaternion().slerp(dq, wA7); g.quaternion.copy(pq.invert().multiply(dk.multiply(wq))); }
+            }
             hp = [p[1], p[2]];
           } else if (t < B[0][0]) hp = insidePose(t);   // YK_KK_488 (until now: hidden)
           else { const p = at(B, t); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true }); hp = [p[1], p[2]]; }
