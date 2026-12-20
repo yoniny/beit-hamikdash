@@ -3908,8 +3908,10 @@
         const Pa = res(A[1]), Pb = res(B[1]), tgt = new Vector3().lerpVectors(Pa, Pb, u);
         tgt.y += Math.sin(u * Math.PI) * 0.08 * Math.min(1, Pa.distanceTo(Pb));   // (קשת קטנה בדרך)
         const Wt = tgt.clone(), hdR = k1.arms[-1].hd;
-        for (let n = 0; n < 7; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)); Wt.add(tgt).sub(tipW); }
-        FKm.reach(k1, FKm.RH, Wt, "point");
+        // REACH_SURE_700: סבבי התיקון אינם מתכנסים תמיד (בקצה ההישג) - נשמר הסבב שבו קצה האצבע היה הקרוב ביותר אל המקום
+        let bE7 = 9, bW7 = Wt.clone();
+        for (let n = 0; n < 8; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)), e7 = tipW.distanceTo(tgt); if (e7 < bE7) { bE7 = e7; bW7.copy(Wt); } Wt.add(tgt).sub(tipW); }
+        FKm.reach(k1, FKm.RH, bW7, "point");
         // ---- חברו: לשמאלו, פניו אל המצורע; הלוג בימינו, אחוז בצווארו; ביציקה - מוטה אל כף חברו
         FKm.stand(k2, K2X, FY, K2Z, K2YAW, 0); FKm.rest(k2, FKm.LH);
         const Pl = FKm.toL(k2, palmW), C0 = _p1.set(-0.24, 1.9, 0.5), hx2 = Pl.x - C0.x, hz2 = Pl.z - C0.z, hl = Math.hypot(hx2, hz2) || 1, dx = hx2 / hl, dz = hz2 / hl;
