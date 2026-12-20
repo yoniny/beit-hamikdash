@@ -2884,11 +2884,17 @@
           if (!on) continue;
           const x = at1(D.way, t), z = k.s * 1.25;
           const walking = D.way.some((p, i) => i + 1 < D.way.length && t > p[0] && t < D.way[i + 1][0] && D.way[i + 1][1] !== p[1]);
-          k.G.position.set(x, stepY(x, z, rid) + (walking ? 0.05 * Math.abs(Math.sin(t * 9)) : 0), z);
+          // KOH_GAIT_700 (סריקת ההדגמה, 20.12.2026; יוני: ״שהכול ייראה אמיתי״): שני הכהנים עברו את דרכם כדמות עומדת שמחליקה, עם ניתור
+          // קטן לפי השעון. עכשיו הפסיעה לפי הדרך שעברו (פסיעה לכל אמה וחצי, כמהירותם בפועל): הגוף עולה ויורד בכל פסיעה, ונוטה
+          // מעט מצד לצד ומסתובב מעט עם כל שתי פסיעות (set.play - כתנועת הגוף של המנגנים), והזרועות נשארות על החצוצרה. לדמויות
+          // הערכה אין רגליים נעות (הכתונת עד הרצפה) - כמו כל ההולכים שבמודל
+          k.wv = (k.wv || 0) + ((walking ? 1 : 0) - (k.wv || 0)) * Math.min(1, dt * 6);
+          const gph = x / 1.5 * Math.PI;
+          k.G.position.set(x, stepY(x, z, rid) + k.wv * 0.05 * Math.abs(Math.sin(gph)), z);
           k.G.rotation.y = Math.PI / 2 + Math.PI * ss(TD + 34, TD + 35.2, t);   // east, then the face to the west
           k.up += ((blow ? 1 : 0) - k.up) * Math.min(1, dt * 7);   // MUSICIANS_305: to the mouth in about a third of a second
           k.set.figs[0].up = k.up;
-          k.set.play(0, 0);
+          k.set.play(8 * x / 1.5 + (k.s > 0 ? 8 : 0), 0.8 * k.wv);   // KOH_GAIT_700: נטיית הגוף בהליכה (השני - בחצי מחזור אחריו)
         }
         // the night, and the first light from the cock's crow
         const NK = SH.nightKit;
