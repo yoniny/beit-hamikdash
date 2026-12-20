@@ -3987,7 +3987,9 @@
         const pour = t >= 22 && t < 25.5;
         stream.visible = pour;
         if (pour) {   // from the log's mouth to the palm, in the demonstration's own frame
-          const a0 = new Vector3(0, 0.21, 0).applyMatrix4(jug.matrix), a1 = palmW.clone();
+          // POUR_WARP_700 (פייבל, 20.12.2026: הזרם יצא מן הכף הצדה, 2.4 אמות): הלוג והזרם הם ״יחידות״ של 58-warp, ו־updateMatrix שלהם מוסיף
+          // את הזזת השיטה (כאן כ־2.6 אמות במזרח). פי הלוג נלקח לכן ממקומו וסיבובו שלפני ההזזה - והזרם מוזז אחר כך כמותו, בדיוק אל הפה
+          const a0 = new Vector3(0, 0.21, 0).applyQuaternion(jug.quaternion).add(jug.position), a1 = palmW.clone();
           const dv = a1.clone().sub(a0), L = Math.max(0.02, dv.length());
           stream.position.copy(a0).addScaledVector(dv, 0.5); stream.scale.set(1, L, 1); stream.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dv.normalize());
         }
