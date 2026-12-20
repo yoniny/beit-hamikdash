@@ -635,6 +635,30 @@
     GO.userData.noPickTree = true;
     ctx2.root.add(GO);
     const FKO = tm_figKit(ctx2, SH.priestKit, GO);
+    // REAL_KNEEL_700 (יוני, 20.12.2026, על גיליון 311: ״גוף... שנגמר באוויר... אין ברכיים, שוקיים, כפות רגליים״ - ״בכל הקרבנות״): גם הכהן של
+    // עולת העוף, הכורע על הסובב אל מיצוי הדם, כורע ממש - ברכיו על הסובב לפניו, שוקיו מקופלות לאחור, כפות רגליו זקופות מאחוריו, והכתונת על
+    // הירכיים ועל השוקיים. עד כאן הדמות ירדה אל תוך הסובב כמות שהיא (OF_KNEE_502). drop - כמה הונמך; ln - נטייתו. צורת הכריעה - בחירת מודל
+    const figKneel = (FKx, K, drop, ln) => {
+      const on = drop > 0.3, KFx = FKx.KF, KKx2 = FKx.KK;
+      if (!K.kn) {
+        if (!on) return;
+        const g = new Group(), mk = (geo, m) => { const q = new Mesh(geo, m); q.castShadow = true; q.userData.noPick = true; g.add(q); return q; };
+        const gD = KKx2.white(new CylinderGeometry(0.14, 0.123, 1, 12, 1, true).translate(0, 0.5, 0)), gK = KKx2.white(new SphereGeometry(0.14, 12, 8)), P = {};
+        for (const sd of [1, -1]) P[sd] = { th: mk(gD, KKx2.mRobe), sh: mk(gD, KKx2.mRobe), kn: mk(gK, KKx2.mRobe), ft: mk(KFx.footG[sd], KKx2.mSkin) };
+        K.G.add(g);
+        K.kn = { g, P, feet: K.G.children.filter((q) => q.isMesh && (q.geometry === KFx.footG[1] || q.geometry === KFx.footG[-1])), up: new Vector3(0, 1, 0), d: new Vector3() };
+      }
+      K.kn.g.visible = on;
+      for (const f of K.kn.feet) f.visible = !on;
+      if (!on) return;
+      const FS = KFx.FS, hy = FS * Math.cos(ln), hz = FS * Math.sin(ln), TH = 0.45 * FS, v = hy - drop - 0.1, kz = Math.max(Math.sqrt(Math.max(TH * TH - v * v, 0)), 0.12), low = Math.max(0, Math.min(1, (kz - 0.12) / 0.4));
+      const seg = (m, a2, b2) => { const d = K.kn.d.set(b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]), n = d.length() || 1e-6; m.position.set(a2[0], a2[1], a2[2]); m.quaternion.setFromUnitVectors(K.kn.up, d.multiplyScalar(1 / n)); m.scale.set(1, n, 1); };
+      for (const sd of [1, -1]) {
+        const Q = K.kn.P[sd], Hp = [sd * 0.14, Math.max(hy, drop + 0.16), hz], Kp = [sd * (0.14 + 0.06 * low), drop + 0.1, hz + kz], Ap = [sd * (0.15 + 0.15 * low), drop + 0.27, Math.min(hz + kz - 0.4 * FS, hz - 0.06)];
+        seg(Q.th, Hp, Kp); Q.kn.position.set(Kp[0], Kp[1], Kp[2]); seg(Q.sh, Kp, [Ap[0], Ap[1] + 0.02, Ap[2] + 0.1]);
+        Q.ft.rotation.set(Math.PI / 2, 0, 0); Q.ft.position.set(Ap[0], Ap[1] - 0.01 * FS, Ap[2] - 0.15 * FS);
+      }
+    };
     const BKo = tm_bloodKit(GO);
     const mkO = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || GO).add(o); return o; };
     let DO = null;
@@ -794,6 +818,7 @@
       const kn = win(t, T.kn0, T.kn1) * (1 - win(t, T.kn2, T.kn3));   // 0 standing .. 1 kneeling
       const atStep = win(t, T.hs0, T.hs0 + 0.8) * (1 - win(t, T.hs1 - 0.8, T.hs1)) + win(t, T.bs0, T.bs0 + 0.8) * (1 - win(t, T.bs1 - 0.8, T.bs1));
       let trip = 0;   // 1 while he is away (down, at Beit HaDeshen, back)
+      let knD7 = 0, knL7 = 0;   // REAL_KNEEL_700
       if (t < T.at) walkOn(K, hw(A, WY.up), t, T.up0, V_UP);
       else if (t >= T.d0 && t < T.p0) { trip = 1; walkOn(K, hw(A, OW.down), t, T.d0, VF); }
       else if (t >= T.p0 && t < T.u0) { trip = 1; const st = P.stand, dz = yawTo(st[0], st[1], P.deshen[0] + 0.55, P.deshen[1]); stand(K, st[0], fl(st[0], st[1] + A.D, F + 3, 10), st[1] + A.D, dz, 0.42 * win(t, T.p0 + 0.2, T.p0 + 0.8) * (1 - win(t, T.p1 - 0.6, T.p1))); }
@@ -802,10 +827,12 @@
         // the kneeling: his root sinks (KN.drop) and he bends forward from it (KN.lean), his face east; the robe below the walk is hidden in the sovev
         const sx = lerp(P.c[0], KN.root, kn), sz = lerp(P.c[1], KN.z, kn), yw = lerp(yawC, yawE, sm(kn * 1.6));
         stand(K, sx, yS - KN.drop * kn, sz + A.D, yw, KN.lean * kn);
+        knD7 = KN.drop * kn; knL7 = KN.lean * kn;
       } else {
         const sx = lerp(P.c[0], P.step[0], atStep), sz = lerp(P.c[1], P.step[1], atStep), yw = atStep > 0.01 ? lerp(yawC, yawW, atStep) : yawC;
         stand(K, sx, fl(sx, sz + A.D, F + 14, 30), sz + A.D, yw, Math.max(0.1 * win(t, T.mel0 - 0.6, T.mel0), 0.12 * atStep));
       }
+      figKneel(FKO, K, knD7, knL7);   // REAL_KNEEL_700
       rest(K);
       const S = K.st, fw = (f, up, side, out) => FKO.toW(K, (out || _o1).set(side || 0, up, f), out || _o1);   // a point in his own frame (x: his left)
       // ---- the parts of the bird
