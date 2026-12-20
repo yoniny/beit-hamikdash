@@ -754,7 +754,11 @@
             const YG = new Group();
             // SIMCHA_POUR_214 (the user, 16.11.2026 17:23: "השפיכה מאבדת את הכן ושוכפת החוצה"): he climbs ON the ladder, 0.22 out from its
             // rungs all the way, and stops on its highest rung (TOPY - 1.3): the cup at his waist, the jar at his chest
-            const foot = [mx + dx * (RB + 0.22), Y0, mz + dz * (RB + 0.22)], top = [mx + dx * (RT + 0.26), TOPY - 1.3, mz + dz * (RT + 0.26)];
+            // LADDER_RUNG_700 (סריקת ההדגמה, 20.12.2026): ראש העלייה - על שלב של ממש. השלבים כל תשע עשיריות אמה מן הרצפה; בצורת רש״י
+            // הגובה TOPY - 1.3 הוא בדיוק שלב, אבל בצורת תפארת ישראל (הכן הגבוה) הוא נפל בין שני שלבים - 0.4 מעל אחד ו־0.5 מתחת לבא
+            // אחריו. עכשיו: השלב הראשון שאינו נמוך מן הגובה הזה (הכד נשאר מעל הספל), והמקום לרוחב - 0.22 מחוץ לשלב עצמו. nR - מספר השלבים שהוא עולה (pose: שלב שלב)
+            const LH = TOPY - 0.6 - Y0, nR = Math.max(1, Math.min(Math.ceil((TOPY - 1.3 - Y0) / 0.9 - 1e-6), Math.ceil(LH / 0.9) - 1)), hT = nR * 0.9, rT = RB + (RT - RB) * (hT / LH) + 0.22;
+            const foot = [mx + dx * (RB + 0.22), Y0, mz + dz * (RB + 0.22)], top = [mx + dx * rT, Y0 + hT, mz + dz * rT];
             YG.position.set(foot[0], foot[1], foot[2]);
             YG.rotation.y = Math.atan2(-dx, -dz);   // his face to the shaft
             G.add(YG);
@@ -762,7 +766,7 @@
             const jar = new Mesh(jarG, jarM); jar.position.set(0, 1.05 * YS, 0.36 * YS); jar.castShadow = true; YG.add(jar);
             // the oil's stream from the jar's mouth into the cup (SIMCHA_POUR_214): a thin rod, set every frame of the pouring
             const run = new Mesh(new CylinderGeometry(0.035, 0.05, 1, 8, 1, true).translate(0, -0.5, 0), oilM); run.visible = false; run.userData.noPick = true; run.userData.noWarp = true;   /* POUR_NOWARP_700 (יוני, 20.12.2026: ״השמן יוצא מחוץ לספלים של פרחי כהונה״): מקומו נקבע בכל פריים מפי הכד כפי שהוא מוצג (אחרי הזזת המידות) - ואז הוזז שוב כיחידה קטנה, אל מחוץ לספל */ G.add(run);
-            S.youths.push({ G: YG, jar, foot, top, cup: k, run, cx, cz });
+            S.youths.push({ G: YG, jar, foot, top, cup: k, run, cx, cz, nR });
           });
         } catch (_) {}
         S.TOPY = TOPY;
@@ -807,7 +811,9 @@
         const up = ss(1.5, 11.5, t) * (1 - ss(14.5, 23, t)), pour = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 11.5) / 2)));
         const lift = ss(10.9, 11.5, t) * (1 - ss(13.5, 14.2, t));
         for (const Y of C.youths) {
-          Y.G.position.set(Y.foot[0] + (Y.top[0] - Y.foot[0]) * up, Y.foot[1] + (Y.top[1] - Y.foot[1]) * up, Y.foot[2] + (Y.top[2] - Y.foot[2]) * up);
+          // LADDER_RUNG_700: עולה ויורד שלב שלב - עומד על שלב, ועובר אל הבא (עד כאן החליק לאורך הסולם, ורגליו בין השלבים)
+          const nq = up * (Y.nR || 1), nb = Math.floor(nq + 1e-6), ue = Math.min(1, (nb + ss(0.45, 1, nq - nb)) / (Y.nR || 1));
+          Y.G.position.set(Y.foot[0] + (Y.top[0] - Y.foot[0]) * ue, Y.foot[1] + (Y.top[1] - Y.foot[1]) * ue, Y.foot[2] + (Y.top[2] - Y.foot[2]) * ue);
           Y.jar.rotation.x = 1.3 * pour;
           Y.jar.position.y = (1.05 + 0.36 * lift) * YS;
           const on = pour > 0.35;
