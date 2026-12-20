@@ -374,7 +374,7 @@
         const top = D.crown ? D.crown.position.y + 0.32 : 3.2;
         const put = (sp, x, yy, z) => { sp.position.set(x, yy, z); sp.visible = true; };
         // (each a little higher than his neighbour, so that the tags of the five standing side by side do not cover one another)
-        [[D.chz, D.tags.chz, 0], [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z); });
+        [[D.chz, D.tags.chz, back > 0.5 ? 1.1 : 0] /* TAGS_BACK_700 (ממצא 11): כשהארבעה עומדים אצל המעקה המערבי, מאחורי המלך הקורא, שלט החזן עולה מעל שלט ראש הכנסת - במבט הקריאה הוא נגע בשלט ״המלך״ */, [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z); });
         if (D.hp && D.hp.g.visible && D.hp.st) put(D.tags.hp, D.hp.st.x, D.hp.st.y + top + 0.95, D.hp.st.z);
         for (const KS of [D.kingSitH, D.kingSitTo, D.kingSitTc]) if (KS.visible) put(D.tags.king, KS.position.x + Math.sin(KS.rotation.y) * 0.42, KS.position.y + (KS.userData.top || 3) + 0.18, KS.position.z + Math.cos(KS.rotation.y) * 0.42);
       }
