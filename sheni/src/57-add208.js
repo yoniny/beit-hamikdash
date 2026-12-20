@@ -3840,8 +3840,18 @@
       // (המקום מחושב ממספרי ההדגמה בלבד, בלי המטריצה של הדמות: 58-warp מזיז את המטריצות של הדמויות המוצגות, ומן ההרצה השנייה המקום יצא שתי אמות וחצי מזרחה)
       const spotW = (k, t, yeh) => { const q = SPH(k, leanAt(t, yeh)), n = SPOTS[k].n; return new Vector3(q[0] - n[2] * 0.012, q[1] + n[1] * 0.012, q[2] + n[0] * 0.012); };
       // כמה הכהן כורע ונוטה כדי שכתפו תגיע אל המקום (הזרוע והאצבע - כאמה ורבע)
-      const poseFor = (P) => { const S0 = k1.arms[-1].S0, R = 1.06 /* REACH_SURE_700: 1.16 עד כאן - בקצה ההישג האצבע נעצרה עד 0.07 מן המקום (נמדד) */; let best = [1.3, 0.7];
-        search: for (const drop of [0, 0.35, 0.7, 1.0, 1.25]) for (let ln = 0; ln <= 0.61; ln += 0.06) { FKm.stand(k1, KX, FY - drop, KZ, Math.PI / 2, ln); if (FKm.toW(k1, S0, _p1).distanceTo(P) <= R) { best = [drop, ln]; break search; } }
+      // REACH_SURE_700 (יוני, 20.12.2026: ״תבדוק שהכהן בטוח מגיע עד לתנוך, בהן - יד ורגל (!) בשתי הנתינות״): התנוחה נבחרת לפי המרחק
+      // שנשאר בפועל בין קצה האצבע למקום (אחרי סבבי התיקון של היד), ולא לפי מרחק הכתף בלבד - הראשונה שבה האצבע מגיעה (עד 0.012 אמה),
+      // מן הזקופה אל הכורעת; ואם אין - הקרובה ביותר. עד כאן נבחרה לפי כתף במרחק 1.16, ובקצה ההישג האצבע נעצרה עד 0.07 מן המקום (נמדד)
+      const poseFor = (P) => { let best = [1.25, 0.6], bE = 9;
+        search: for (const drop of [0, 0.35, 0.7, 1.0, 1.25]) for (let ln = 0; ln <= 0.61; ln += 0.06) {
+          FKm.stand(k1, KX, FY - drop, KZ, Math.PI / 2, ln);
+          if (FKm.toW(k1, k1.arms[-1].S0, _p1).distanceTo(P) > 1.3) continue;
+          const Wt = P.clone(); let e = 9;
+          for (let n = 0; n < 6; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)); e = Math.min(e, tipW.distanceTo(P)); Wt.add(P).sub(tipW); }
+          if (e < bE) { bE = e; best = [drop, ln]; }
+          if (e <= 0.012) break search;
+        }
         return best; };
       // מפתחות התנועה של הכהן הנותן: [t, "dip" | נקודה בעולם | { l: נקודה במסגרתו }, כריעה, נטייה]
       const keysK1 = (yeh) => { const K = [[0, "dip", 0, 0]];
