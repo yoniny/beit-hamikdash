@@ -1503,7 +1503,10 @@
             mv = Wy[3];
             ph = (Wy[4] * Math.PI) / 0.85;
           }
-          w.g.position.set(pos[0], F, pos[2]);
+          // DOORS_FLOOR_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 5: בסוף דרכו פנימה רגלי הכהן שקעו 0.2 אמה ברצפת ההיכל, שעולה מן הפתח
+          // פנימה): גובהו לפי הרצפה שתחתיו (ctx.shared.houseSlope), כמו נושאי הארון (58-ark.js floorAt)
+          let fy = F; try { const HS = ctx.shared.houseSlope; if (HS && typeof HS.at === "function" && pos[0] < CO.xKodeshE) fy = F + (HS.at(pos[0]) || 0); } catch (_) {}
+          w.g.position.set(pos[0], fy, pos[2]);
           w.g.rotation.y = yaw;
           w.lean.rotation.x = lean;
           const sw = Math.sin(ph) * mv;

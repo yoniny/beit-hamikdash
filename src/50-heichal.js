@@ -878,8 +878,18 @@
           // עכשיו הוא מגיע אל המדרגה בשנייה 5.0, בזמן שהעין עומדת ומביטה אחריו (עדיין לפני העין, בכל הדרך)
           const t0 = 0, t1 = 2.2, t2 = 5.0, u = t < t0 ? -1 : t < t1 ? (t - t0) / (t1 - t0) : Math.min(2, 1 + (t - t1) / (t2 - t1));
           if (u < 0) return;
-          const A = u <= 1 ? P0 : P1, B = u <= 1 ? P1 : P2, f = u <= 1 ? u : u - 1;
-          mk.position.set(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f);
+          // LUL_ROUND_700 (בדיקת ההדגמות, סבב 7.0.0, ממצאים 6 ו־8): מן הפתח אל המדרגה הראשונה הוא הלך בקו ישר - דרך המדרגות השלישית
+          // עד החמישית של הלולים (בגובה אמה וחצי עד שתיים וחצי, בגובה גופו) וסמוך לעמוד, ועלה בהדרגה חצי אמה באוויר. עכשיו הוא מקיף
+          // את העמוד ממערב ומצפון - שם המדרגות שמעליו גבוהות מראשו (ארבע אמות ומעלה) - על רצפת התא, ועולה על המדרגה הראשונה רק
+          // בסוף הדרך, בכיוון העלייה. הדרך - בחירת מודל; הזמנים לא שונו
+          const WAY = [P1, [LUL_X - 2.7, F, LUL_Z], [LUL_X - 1.6, F, LUL_Z - 1.75], [LUL_X, F, LUL_Z - 1.65], [LUL_X + 1.3, F, LUL_Z - 1.1], P2];
+          let A = P0, B = P1, f = u, fyU = 0;
+          if (u > 1) {
+            const Ls = []; let Lt = 0; for (let q = 1; q < WAY.length; q++) { const d = Math.hypot(WAY[q][0] - WAY[q - 1][0], WAY[q][2] - WAY[q - 1][2]); Ls.push(d); Lt += d; }
+            let d = (u - 1) * Lt, q = 0; while (q < Ls.length - 1 && d > Ls[q]) { d -= Ls[q]; q++; }
+            A = WAY[q]; B = WAY[q + 1]; f = Math.min(1, d / Ls[q]); fyU = q === Ls.length - 1 ? Math.max(0, (f - 0.5) / 0.5) : 0;
+          }
+          mk.position.set(A[0] + (B[0] - A[0]) * f, F + (P2[1] - F) * fyU, A[2] + (B[2] - A[2]) * f);
           LW.yaw = Math.atan2(B[0] - A[0], B[2] - A[2]);
           mk.visible = true;
           const wp = mk.getWorldPosition(_lw); LW.x = wp.x; LW.y = wp.y; LW.z = wp.z; LW.ok = true;
