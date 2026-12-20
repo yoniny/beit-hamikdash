@@ -3836,7 +3836,7 @@
         mzB = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzB" }); mzB.rotation.order = "YXZ";
         FKm = typeof tm_figKit === "function" && SH.priestKit ? tm_figKit(ctx2, SH.priestKit, G) : null;
         if (!FKm) { console.warn("[metzora] no figures' kit"); return; }
-        k1 = FKm.kohen(3, "mzK1"); k2 = FKm.kohen(6, "mzK2");
+        k1 = FKm.kohen(3, "mzK1", undefined, { waist: true }); k2 = FKm.kohen(6, "mzK2");   // STAND_BENT_700: לכהן הנותן - מותניים (עומד וכפוף אל בוהן הרגל)
         {   // LOG_VESSEL_603 (יוני: ״והכלי שם עדין לא ברור״): לוג השמן - פך קטן של חרס: בסיס, כרס, כתף, צוואר צר ושפה, וידית; גובהו כשליש אמה
           const prof = [[0, 0], [0.055, 0], [0.075, 0.03], [0.095, 0.1], [0.09, 0.16], [0.06, 0.21], [0.033, 0.24], [0.03, 0.3], [0.045, 0.325], [0.04, 0.335]].map(([r, y]) => new Vector2(r, y));
           const clayL = new MeshStandardMaterial({ color: 0xb06a3c, roughness: 0.75 });
@@ -3895,53 +3895,36 @@
       const handPt = (K, sd, v) => { const hd = K.arms[sd].hd; return FKm.toW(K, v.applyQuaternion(hd.quaternion).add(hd.position)); };
       // (המקום מחושב ממספרי ההדגמה בלבד, בלי המטריצה של הדמות: 58-warp מזיז את המטריצות של הדמויות המוצגות, ומן ההרצה השנייה המקום יצא שתי אמות וחצי מזרחה)
       const spotW = (k, t, yeh) => { const q = SPH(k, leanAt(t, yeh)), n = SPOTS[k].n; return new Vector3(q[0] - n[2] * 0.012, q[1] + n[1] * 0.012, q[2] + n[0] * 0.012); };
-      // כמה הכהן כורע ונוטה כדי שכתפו תגיע אל המקום (הזרוע והאצבע - כאמה ורבע)
+      // STAND_BENT_700 (יוני, 20.12.2026 06:14: ״צריך להיות בעמידה! אפשר כיפוף, אבל בעמידה״): הכהן הנותן עומד תמיד על שתי כפות רגליו. אל
+      // תנוך האוזן, בוהן היד והראש הוא מתכופף מעט במותניים; אל בוהן הרגל - כפוף כאדם כפוף (במותניים עד 80 מעלות, והשאר מן הברכיים -
+      // FKm.stoop), ועומד לשם כך מדרום־מערב לרגל, באלכסון: גופו הכפוף עובר לצד המצורע ולא לתוכו (בוהן הרגל רבע אמה לפני גוף המצורע;
+      // כפוף מולו, ראשו היה נכנס בו). עד כאן כרע שם על ברכיו (ולפני כן הונמך אל תוך הרצפה). המקום, ההליכה אליו והכיפוף - בחירות מודל
       // REACH_SURE_700 (יוני, 20.12.2026: ״תבדוק שהכהן בטוח מגיע עד לתנוך, בהן - יד ורגל (!) בשתי הנתינות״): התנוחה נבחרת לפי המרחק
-      // שנשאר בפועל בין קצה האצבע למקום (אחרי סבבי התיקון של היד), ולא לפי מרחק הכתף בלבד - הראשונה שבה האצבע מגיעה (עד 0.012 אמה),
-      // מן הזקופה אל הכורעת; ואם אין - הקרובה ביותר. עד כאן נבחרה לפי כתף במרחק 1.16, ובקצה ההישג האצבע נעצרה עד 0.07 מן המקום (נמדד)
-      const poseFor = (P) => { let best = [1.25, 0.6], bE = 9;
-        search: for (const drop of [0, 0.35, 0.7, 1.0, 1.25]) for (let ln = 0; ln <= 0.61; ln += 0.06) {
-          FKm.stand(k1, KX, FY - drop, KZ, Math.PI / 2, ln);
+      // שנשאר בפועל בין קצה האצבע למקום (אחרי סבבי התיקון של היד) - הראשונה שבה האצבע מגיעה (עד 0.012 אמה), מן הזקופה אל הכפופה
+      const PLC = [[KX, KZ, Math.PI / 2], [94.05, 2.75, Math.PI * 0.75]], SBP = [];
+      for (let i = 0; i <= 12; i++) SBP.push([1.39 * i / 12, 0]);
+      for (let d = 0.04; d <= 0.61; d += 0.04) SBP.push([1.39, d]);
+      const poseFor = (P, pl) => { let best = SBP[SBP.length - 1], bE = 9; const Q = PLC[pl];
+        search: for (const [th, d] of SBP) {
+          FKm.stand(k1, Q[0], FY, Q[1], Q[2], 0); FKm.stoop(k1, th, d);
           if (FKm.toW(k1, k1.arms[-1].S0, _p1).distanceTo(P) > 1.3) continue;
           const Wt = P.clone(); let e = 9;
           for (let n = 0; n < 6; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)); e = Math.min(e, tipW.distanceTo(P)); Wt.add(P).sub(tipW); }
-          if (e < bE) { bE = e; best = [drop, ln]; }
+          if (e < bE) { bE = e; best = [th, d]; }
           if (e <= 0.012) break search;
         }
         return best; };
-      // מפתחות התנועה של הכהן הנותן: [t, "dip" | נקודה בעולם | { l: נקודה במסגרתו }, כריעה, נטייה]
+      // מתי הוא במקום של בוהן הרגל (0 - במקומו הרגיל, 1 - שם): הולך אליו לפני הנתינה, וחוזר אחריה
+      const toeW = (t, yeh) => { let w = 0; for (const tT of [TB(yeh)[2], TO[2]]) w = Math.max(w, sm7((t - (tT - 0.88)) / 0.68) * (1 - sm7((t - (tT + 0.36)) / 0.7))); return w; };
+      // מפתחות התנועה של הכהן הנותן: [t, "dip" | נקודה בעולם | { l: נקודה במסגרתו }, כיפוף המותניים, ירידת הירכיים]
       const keysK1 = (yeh) => { const K = [[0, "dip", 0, 0]];
-        const ev = (tT, k) => { const P = spotW(k, tT, yeh), [dr, ln] = poseFor(P); K.push([tT - 0.85, "dip", 0, 0], [tT - 0.55, "dip", 0, 0], [tT - 0.05, P, dr, ln], [tT + 0.32, P, dr, ln]); };
+        const ev = (tT, k) => { const P = spotW(k, tT, yeh), [dr, ln] = poseFor(P, k === 2 ? 1 : 0); K.push([tT - 0.85, "dip", 0, 0], [tT - 0.55, "dip", 0, 0], [tT - 0.05, P, dr, ln], [tT + 0.32, P, dr, ln]); };
         TB(yeh).forEach((tT, i) => ev(tT, i));
         K.push([21.2, "dip", 0, 0]);
         for (let i = 0; i < 7; i++) { const t1 = SPR(i); K.push([t1 - 0.32, "dip", 0, 0], [t1 - 0.12, "dip", 0, 0], [t1 + 0.12, { l: [-0.3, 2.45, 1.0] }, 0, 0], [t1 + 0.3, { l: [-0.3, 2.3, 1.0] }, 0, 0]); }
         TO.forEach((tT, i) => ev(tT, i));
         K.push([END + 1, "dip", 0, 0]);
         return K; };
-      // PRIEST_KNEEL_700 (יוני, 20.12.2026: ״תבדוק שהכהן בטוח מגיע עד לתנוך, בהן - יד ורגל (!) בשתי הנתינות״; ועל גיליון 311: גוף שנגמר
-      // באוויר, בלי ברכיים, שוקיים וכפות רגליים): כשהכהן יורד אל בוהן הרגל הוא כורע ממש - ברכיו על הרצפה לפניו, שוקיו מקופלות לאחור,
-      // כפות רגליו זקופות מאחוריו, והכתונת על הירכיים ועל השוקיים. עד כאן הדמות ירדה אל תוך הרצפה כמות שהיא. צורת הכריעה - בחירת מודל
-      const mzKneel = (K, drop, ln) => {
-        const on = drop > 0.3, KF = FKm.KF, KKm = FKm.KK;
-        if (!K.kn) {
-          if (!on) return;
-          const g = new Group(), mk = (geo, m) => { const q = new Mesh(geo, m); q.castShadow = true; q.userData.noPick = true; g.add(q); return q; };
-          const gD = KKm.white(new CylinderGeometry(0.14, 0.123, 1, 12, 1, true).translate(0, 0.5, 0)), gK = KKm.white(new SphereGeometry(0.14, 12, 8)), P = {};
-          for (const sd of [1, -1]) P[sd] = { th: mk(gD, KKm.mRobe), sh: mk(gD, KKm.mRobe), kn: mk(gK, KKm.mRobe), ft: mk(KF.footG[sd], KKm.mSkin) };
-          K.G.add(g);
-          K.kn = { g, P, feet: K.G.children.filter((q) => q.isMesh && (q.geometry === KF.footG[1] || q.geometry === KF.footG[-1])), up: new Vector3(0, 1, 0), d: new Vector3() };
-        }
-        K.kn.g.visible = on;
-        for (const f of K.kn.feet) f.visible = !on;
-        if (!on) return;
-        const FS = KF.FS, hy = FS * Math.cos(ln), hz = FS * Math.sin(ln), TH = 0.45 * FS, v = hy - drop - 0.1, kz = Math.max(Math.sqrt(Math.max(TH * TH - v * v, 0)), 0.12), low = Math.max(0, Math.min(1, (kz - 0.12) / 0.4));
-        const seg = (m, a, b) => { const d = K.kn.d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = d.length() || 1e-6; m.position.set(a[0], a[1], a[2]); m.quaternion.setFromUnitVectors(K.kn.up, d.multiplyScalar(1 / n)); m.scale.set(1, n, 1); };
-        for (const sd of [1, -1]) {
-          const Q = K.kn.P[sd], Hp = [sd * 0.14, hy, hz], Kp = [sd * (0.14 + 0.06 * low), drop + 0.1, hz + kz], Ap = [sd * (0.15 + 0.15 * low), drop + 0.27, Math.min(hz + kz - 0.4 * FS, hz - 0.06)];
-          seg(Q.th, Hp, Kp); Q.kn.position.set(Kp[0], Kp[1], Kp[2]); seg(Q.sh, Kp, [Ap[0], Ap[1] + 0.02, Ap[2] + 0.1]);
-          Q.ft.rotation.set(Math.PI / 2, 0, 0); Q.ft.position.set(Ap[0], Ap[1] - 0.01 * FS, Ap[2] - 0.15 * FS);
-        }
-      };
       const yawK1 = (t) => Math.PI / 2 - Math.PI * (sm7((t - 25.7) / 0.6) - sm7((t - 31.4) / 0.6));   // מזרחה אל המצורע; בהזאות - מערבה, כנגד בית קודש הקדשים
       const place = (t) => {
         if (!FKm) return;
@@ -3963,11 +3946,12 @@
         // ---- הכהן הנותן: מקומו, כריעתו ונטייתו לפי המפתחות; שמאלו - הכף פתוחה לפניו; ימינו - האצבע אל הכף (טבילה) ואל המקום
         const K = MZ.keys; let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
         const A = K[i], B = K[i + 1], u = sm7((t - A[0]) / Math.max(0.01, B[0] - A[0]));
-        const drop = A[2] + (B[2] - A[2]) * u, ln = A[3] + (B[3] - A[3]) * u;
-        FKm.stand(k1, KX, FY - drop, KZ, yawK1(t), ln);
-        mzKneel(k1, drop, ln);   // PRIEST_KNEEL_700
+        const bth = A[2] + (B[2] - A[2]) * u, bd = A[3] + (B[3] - A[3]) * u, tw = toeW(t, yeh);
+        FKm.stand(k1, PLC[0][0] + (PLC[1][0] - PLC[0][0]) * tw, FY, PLC[0][1] + (PLC[1][1] - PLC[0][1]) * tw, yawK1(t) + (PLC[1][2] - PLC[0][2]) * tw, 0);
+        FKm.stoop(k1, bth, bd);   // STAND_BENT_700
         const pourU = sm7((t - 21.4) / 0.5) * (1 - sm7((t - 25.6) / 0.5));
-        const PL = _p1.set(0.2 + 0.2 * pourU, 1.98, 0.5), q = MZ.qUp, wl = _p2.copy(MZ.pa).applyQuaternion(q);
+        // (הכף הפתוחה, והדם או השמן שבה, נשארת ישרה גם כשהוא כפוף: מקומה וסיבובה ניתנים כאילו עמד זקוף - נמוכה יותר ולשמאלו ככל שהוא כפוף)
+        const kb = Math.min(1, bth / 1.39), PL = FKm.toArm(k1, _p1.set(0.2 + 0.2 * pourU + 0.35 * kb, 1.98 - 0.83 * kb - bd, 0.5 + 0.25 * kb)), q = FKm.qArm(k1, MZ.qUp, MZ.qB || (MZ.qB = new Quaternion())), wl = _p2.copy(MZ.pa).applyQuaternion(q);
         FKm.armTo(k1.arms[1], _p3.copy(PL).sub(wl), q, "rest", FKm.POLE_HOLD[1]);
         const palmW = handPt(k1, 1, _p4.copy(MZ.pa).addScaledVector(MZ.pn, 0.03)).clone();
         const res = (e) => (e === "dip" ? palmW : e.l ? FKm.toW(k1, new Vector3(e.l[0], e.l[1], e.l[2])) : e);

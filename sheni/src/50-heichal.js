@@ -5012,7 +5012,12 @@
       return p;
     };
     await tm_yield();   // LOAD_SLICE_R10
-    const parOut = mkPar(-44.5, 1, PAR_H, [TYT_OUT]), parIn = mkPar(-45.5, -1, PAR_H - PAR_BEND, [TYT_AMAH, TYT_OUT]);
+    // AMAH_GAP_700 (יוני, 20.12.2026 06:16, 22 ב: ״הרווח צריך להיות אמה!״ - ״ובינתיים אמה״): בין שתי הפרוכות אמה שלמה, מאריג לאריג. כל
+    // אריג תלוי מחוץ לאמה הטרקסין, פניו על קו האמה (החיצונה - בהיכל, הפנימית - בקודש הקדשים). עד כאן אמצע כל אריג היה על הקו, והרווח
+    // הפנוי ביניהם - 0.88 (אמה פחות עובי האריג)
+    const PAR_XO = -44.5 + PAR_T / 2, PAR_XI = -45.5 - PAR_T / 2;
+    ctx2.shared.parochetX = { out: PAR_XO, in: PAR_XI, t: PAR_T };
+    const parOut = mkPar(PAR_XO, 1, PAR_H, [TYT_OUT]), parIn = mkPar(PAR_XI, -1, PAR_H - PAR_BEND, [TYT_AMAH, TYT_OUT]);
     const PARS = [parOut, parIn];
     // 1.9.3: the inner one's head, bent toward the Holy of Holies (with it when it moves: R. Yose's one parochet)
     const parHead = new Mesh(new BoxGeometry(PAR_T, 2.4, PAR_W).translate(0, 1.2, 0), M2.parochet);
@@ -5403,7 +5408,7 @@
           if (ctx2.shared.parochetArt) ctx2.shared.parochetArt.set(ctx2.shared.parochetArt.mode);
           return m;
         };
-        const AW = [mkA(-44.5, 19.94), mkA(-45.5, 19.94)], AL = [mkA(-44.5, 10), mkA(-45.5, 10)];
+        const AW = [mkA(PAR_XO, 19.94), mkA(PAR_XI, 19.94)], AL = [mkA(PAR_XO, 10), mkA(PAR_XI, 10)];   // AMAH_GAP_700: גם שתיים שבעלייה - אמה ביניהן
         for (const m of AL) m.visible = false;
         ctx2.shared.aliyahParochot = {
           mode: "wall",
@@ -5428,7 +5433,7 @@
           const one = k === "one" || k === "meir";   // MEIR_218: R. Meir's one parochet - as R. Yose's ("לעולם כרבי יוסי סבירא ליה")
           this.mode = k === "meir" ? "meir" : k === "rashba" ? "rashba" : one ? "one" : "two";
           parOut.G.visible = !one;
-          parIn.G.position.x = one ? -44.5 : -45.5;   // PAROCHET_217: its faces, corner, hooks and head with it
+          parIn.G.position.x = one ? -44.5 : PAR_XI;   // AMAH_GAP_700   // PAROCHET_217: its faces, corner, hooks and head with it
           // RASHBA_304: the Rashba in the Rambam - "שהחיצונה פרופה מן הצפון ופנימית מן הדרום": both mirrored about the axis z = 0 (the
           // groups stand at z = 0); the way in by the wall (zo, for the Rid's corner) with them
           const mz = this.mode === "rashba" ? -1 : 1;
@@ -6015,7 +6020,8 @@
                 o.armL = { p: [o.x + sn * fL + c * lL, o.y + 1.92, o.z + c * fL - sn * lL], w: wA7, pole: [0, -1, -0.25] };
                 o.stride = 1 - 0.7 * wA7;
                 yawT7 = ya;
-                o.yaw = -Math.PI + thT + (Math.max(thT, 1.0) - thT) * wA7;
+                // AMAH_GAP_700 (יוני, 22 ב): באמה שלמה הוא הולך ישר - פניו לכיוון הליכתו, ולא מוסב לצד (עד כאן כאמה, 57 מעלות)
+                o.yaw = -Math.PI + thT;
               }
             }
             KOH.pose(o);

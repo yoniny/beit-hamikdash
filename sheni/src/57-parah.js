@@ -93,7 +93,7 @@
       PR.built = true;
       D = {};
       // ---- the burning priest, two helpers (priests), two elders who lay their hands on him, two children
-      D.P = kohen(0, "parahKohen", null);
+      D.P = kohen(0, "parahKohen", null, { waist: true });   // STAND_BENT_700: מותניים - עומד וכפוף אל הצוואר בשחיטה
       D.H1 = kohen(2, "parahHelper1", null); D.H2 = kohen(4, "parahHelper2", null);
       D.E1 = kohen(5, "parahElder1", 0x26262c); D.E2 = kohen(7, "parahElder2", 0x2e2a26);
       D.C1 = kohen(1, "parahChild1", 0xd6ccb4, { beard: "none", sc: 0.6 }); D.C2 = kohen(3, "parahChild2", 0xbcc6cf, { beard: "none", sc: 0.6 });
@@ -288,7 +288,7 @@
     // הקבלה הוא קם וחוזר למקומו להזאות. הראש מוטה פחות אל החזה (PT.r; היה 0.75), כדי שהגרון לא ייבלע בחזה; פניה עדיין למערב.
     // r - הטיית הראש; th - החתך, pa - כף היד, בקבוצת הראש; kd, ka - מקום הכהן מן הגרון (לרוחב הצוואר ולאורכו); lean, cr - נטייתו וכריעתו.
     // כולם בחירות מודל
-    const PT = { r: 0.45, th: [-0.19, -0.31, 0.6], pa: [-0.16, -0.43, 0.72], kd: 1.6, ka: -0.4, lean: 0.5, cr: 0.7, yo: 0 };
+    const PT = Object.assign({ r: 0.45, th: [-0.19, -0.31, 0.6], pa: [-0.16, -0.43, 0.72], kd: 1.6, ka: -0.4, yo: 0 }, (typeof window !== "undefined" && window.__PT) || {});   // TEMP_SB
     const TH = { th: new Vector3(), n: new Vector3(), tg: new Vector3(), pa: new Vector3(), s: new Vector3(), a: new Vector3(), pk: [0, 0], yk: 0 };
     const throatSet = () => {
       const o = D.cow; o.G.updateMatrixWorld(true); const M = o.HG.matrixWorld;
@@ -302,12 +302,11 @@
       TH.a.set(ax, 0, az); TH.pk = [px, pz]; TH.yk = Math.atan2(TH.th.x - px, TH.th.z - pz) + PT.yo;
       return TH;
     };
-    const crouchK = (K, h) => { if (!(h > 0)) return; K.st.y -= h; K.G.position.y -= h; };   // (כבפסח: הגוף יורד כמו שהוא; הכותונת מגיעה עד הרצפה)
     const _kx = new Vector3(), _ky = new Vector3(), _kz = new Vector3(), _km = new Matrix4();
     const basisQ = (q, X, Y, Z) => q.setFromRotationMatrix(_km.makeBasis(X, Y, Z));
     // כף היד המקבלת: שטוחה, האצבעות אל מחוץ לצוואר ומעט למטה (לא כהמשך האמה - כך נכנסו האצבעות בדלדול שתחת הצוואר); ברבע של קבוצת הנטייה שלו
     const _qW = new Quaternion(), _qL = new Quaternion(), _eK = new Euler(), _dH = new Vector3(), DOWN_ = new Vector3(0, -1, 0);
-    const palmQ = (K) => { _dH.set(-TH.s.x, -0.3, -TH.s.z).normalize(); _qW.setFromUnitVectors(DOWN_, _dH); return _qL.setFromEuler(_eK.set(K.st.lean, K.st.yaw, 0, "YXZ")).invert().multiply(_qW); };
+    const palmQ = (K) => { _dH.set(-TH.s.x, -0.3, -TH.s.z).normalize(); _qW.setFromUnitVectors(DOWN_, _dH); return _qL.setFromEuler(_eK.set(K.st.lean + (K.bw ? K.bw.th : 0), K.st.yaw, 0, "YXZ")).invert().multiply(_qW); };   // (STAND_BENT_700: וכיפוף המותניים)
     // the heifer bound and lying on her left side, her back to the east, her head to the south, her face turned west (3:9)
     const cowLie = (x, y, z, b) => {
       const o = D.cow; if (!o) return;
@@ -499,10 +498,13 @@
           stand(K, x, y, z, lerp(-Math.PI / 2, TT.yk, g), 0.08);
           if (g < 0.5) { reach(K, RH, _p.set(LX(yh + wob) + 0.04, yh + wob, Z0 - 0.45), "grip"); reach(K, LH, _q.set(LX(yh - wob) + 0.04, yh - wob, Z0 + 0.45), "grip"); } else rest(K);
         } else if (t < T.desc0) {
-          // PARAH_THROAT_502: כורע ליד הצוואר מן השחיטה עד סוף הקבלה; קם וחוזר למקומו (pe) לפני ההזאות
+          // PARAH_THROAT_502: ליד הצוואר מן השחיטה עד סוף הקבלה; מזדקף וחוזר למקומו (pe) לפני ההזאות
+          // STAND_BENT_700 (יוני, 20.12.2026 06:14: ״צריך להיות בעמידה! אפשר כיפוף, אבל בעמידה... שחיטה זה רק בעמידה״): עומד על שתי רגליו
+          // וכפוף אל הצוואר, ככל ששתי ידיו צריכות (FK.stoopFor). עד כאן כרע (הדמות הונמכה 0.7 אל תוך המערכה, ונטתה חצי רדיאן)
           const TT = throatSet(), up = win(t, T.sp0 - 0.9, T.sp0 - 0.1), kn = t < T.sp0 - 0.9 ? win(t, T.slay0, T.slay0 + 0.5) : 1 - up;
-          stand(K, lerp(TT.pk[0], pe[0], up), dk, lerp(TT.pk[1], pe[1], up), lerp(TT.yk, -Math.PI / 2 + 0.25, up), 0.12 + (PT.lean - 0.12) * kn); crouchK(K, PT.cr * kn);
+          stand(K, lerp(TT.pk[0], pe[0], up), dk, lerp(TT.pk[1], pe[1], up), lerp(TT.yk, -Math.PI / 2 + 0.25, up), 0.08);
           const yehuda = SH.parahRecv.mode === "yehuda", throat = TT.th;
+          FK.stoopFor(K, [[RH, _p.copy(throat).addScaledVector(TT.tg, 0.28).addScaledVector(TT.a, -0.15).addScaledVector(TT.n, 0.07)], [LH, TT.pa]], kn);
           if (t >= T.rcv) { D.gash.visible = true; D.gash.position.copy(throat); basisQ(D.gash.quaternion, TT.tg, _ky.crossVectors(TT.n, TT.tg), TT.n); D.gash.scale.set(1, 0.4, 0.55); }
           const cupL = toW(K, _q.set(0.16, KF.sy - 0.5, 0.42)), cupR = toW(K, new Vector3(-0.14, KF.sy - 0.48, 0.44));
           if (t < T.rcv) {

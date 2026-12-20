@@ -70,28 +70,71 @@
       const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || ""; g.visible = false;
       const add = (par, geo, m) => { const q = new Mesh(geo, m); q.castShadow = true; q.userData.noPick = true; par.add(q); return q; };
       const priest = robe == null, robeM = priest ? KK.mRobe : new MeshStandardMaterial({ color: robe, vertexColors: true, roughness: 0.92 });
-      add(S, KK.gRobeBody, robeM);
-      add(S, KF.neckG, KK.mSkin);
-      const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n, o.beard ? { beard: o.beard } : undefined);
+      // STAND_BENT_700 (יוני, 20.12.2026: ״צריך להיות בעמידה! אפשר כיפוף, אבל בעמידה״): o.waist - דמות עם מותניים, שיכולה לעמוד כפופה
+      // (stoop): הכתונת בשני חלקים במותניים (כמו הדמויות של 55-tamid.js), וכל מה שמעליהם - הגוף העליון, הראש, האבנט והזרועות - בקבוצה
+      // B שמסתובבת שם. בלי o.waist - הדמות כמו שהייתה, גוף אחד
+      const waist = !!(o.waist && KK.gRobeLow && KK.gRobeUp && KK.WAIST && KK.kidBody), WY = waist ? KK.WAIST * KF.FS : 0;
+      let B = null, U = S, AR = lean, low = null;
+      if (waist) {
+        B = new Group(); B.position.y = WY; lean.add(B);
+        U = new Group(); U.scale.setScalar(KF.FS); U.position.y = -WY; B.add(U);
+        AR = new Group(); AR.position.y = -WY; B.add(AR);
+        low = add(S, KK.gRobeLow, robeM); add(U, KK.gRobeUp, robeM);
+      } else add(S, KK.gRobeBody, robeM);
+      add(U, KF.neckG, KK.mSkin);
+      const hg = KK.headOn(U, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n, o.beard ? { beard: o.beard } : undefined);
       hg.traverse((q) => { if (q.isMesh) q.userData.noPick = true; });
-      if (priest) { add(S, KK.gSash, (ctx2.shared.tamid && ctx2.shared.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; }
-      else if (KF.kipG) add(S, KF.kipG, KF.kipM);
+      if (priest) { add(U, KK.gSash, (ctx2.shared.tamid && ctx2.shared.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(U, KK.gHat, KK.mHat).position.y = KK.HAT_Y; }
+      else if (KF.kipG) add(U, KF.kipG, KF.kipM);
       const fl2 = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl2.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
       const sc = o.sc || 1; g.scale.setScalar(sc);
-      const K = { G: g, L: lean, sc, arms: { 1: arm(lean, 1, robeM), "-1": arm(lean, -1, robeM) }, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 } };
+      const K = { G: g, L: lean, sc, arms: { 1: arm(AR, 1, robeM), "-1": arm(AR, -1, robeM) }, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 }, B, low, WY, bw: null };
       rest(K);
       return K;
     };
     const rest = (K, sd) => { for (const s of sd ? [sd] : [1, -1]) armTo(K.arms[s], hangW(K.arms[s]), null, "rest", POLE_HANG[s]); };
     // where he stands: his feet (x, y, z), his face (yaw: 0 to +z, PI/2 to +x) and his lean forward; a point of the house in his frame and back
-    const stand = (K, x, y, z, yaw, lean) => { K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; };
+    const stand = (K, x, y, z, yaw, lean) => { K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; if (K.bw) stoop(K, 0, 0); };   // (STAND_BENT_700: כל העמדה מתחילה זקופה; מי שכפוף - stoop אחריה)
+    // STAND_BENT_700: עומד וכפוף - במותניים th (עד כ־80 מעלות), והירכיים יורדות d ונסוגות 0.55 ממנו (הברכיים כפופות תחת הכתונת -
+    // kidBody של הערכה, כמו בקידוש ידיים ורגליים). ״המסגרת שלו״ (toL, toW, reachL, holdAt) היא אז של הגוף העליון הכפוף, שבו הזרועות
+    const stoop = (K, th, d) => {
+      if (!K.B) return;
+      th = th || 0; d = d || 0;
+      const on = th > 1e-4 || d > 1e-4;
+      K.bw = on ? { th, d, c: Math.cos(th), s: Math.sin(th) } : null;
+      K.B.rotation.x = th;
+      KK.kidBody({ bend: K.B, body: K.low, neck: null }, on ? { drop: d, back: 0.55 * d, th, lift: 0 } : null, on ? 1 : 0);
+    };
+    // הכיפוף הקטן ביותר שבו כל יד מגיעה אל מקומה: hands - [[יד (RH / LH), נקודה בעולם], ...]; u - כמה מן הכיפוף עכשיו (0..1, לכניסה
+    // וליציאה הדרגתית). קודם במותניים (עד 80 מעלות), ורק אז מן הברכיים. מחזירה { th, d } המלאים. הזרוע עד 0.97 מאורכה
+    const stoopFor = (K, hands, u, o) => {
+      if (!K.B) return null;
+      const bw0 = K.bw; K.bw = null;
+      const pts = hands.map(([sd, P]) => { const l = toL(K, P); return [l.x - sd * KF.sx, l.y, l.z]; });
+      K.bw = bw0;
+      const RR = (o && o.R) || (KF.up + KF.fo) * 0.97, WY = K.WY, SY = KF.sy, TOP = (o && o.top) || 1.39, DMAX = (o && o.dmax) || 0.7;
+      const far = (th, d) => { const c = Math.cos(th), sn = Math.sin(th); let m = 0; for (const [x, y, z] of pts) { const yy = y - (WY - d), zz = z + 0.55 * d; m = Math.max(m, Math.hypot(x, yy * c + zz * sn - (SY - WY), -yy * sn + zz * c)); } return m; };
+      const least = (fn, lo, hi, st) => { if (fn(lo)) return lo; let x = lo; while (x < hi && !fn(Math.min(hi, x + st))) x += st; if (x >= hi) return hi; let v = Math.min(hi, x + st); for (let i = 0; i < 10; i++) { const m = (x + v) / 2; if (fn(m)) v = m; else x = m; } return v; };
+      const th = least((t) => far(t, 0) <= RR, (o && o.min) || 0, TOP, 0.05), d = far(th, 0) <= RR ? 0 : least((q) => far(TOP, q) <= RR, 0, DMAX, 0.03);
+      const k = u == null ? 1 : u;
+      stoop(K, th * k, d * k);
+      return { th, d };
+    };
+    // נקודה וסיבוב של ״המסגרת הזקופה״ שלו (כאילו לא התכופף) במסגרת של הגוף העליון הכפוף - למה שצריך להישאר ישר בעולם (כף פתוחה ובה שמן)
+    const _sq = new Quaternion(), _sx = new Vector3(1, 0, 0);
+    const toArm = (K, v, out) => { out = (out || new Vector3()).copy(v); if (K.bw) { const b = K.bw, y = v.y - (K.WY - b.d), z = v.z + 0.55 * b.d; out.y = y * b.c + z * b.s + K.WY; out.z = -y * b.s + z * b.c; } return out; };
+    const qArm = (K, q, out) => { out = (out || new Quaternion()).copy(q); if (K.bw) out.premultiply(_sq.setFromAxisAngle(_sx, -K.bw.th)); return out; };
     const toL = (K, P, out) => {
       const s = K.st, c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = P.x - s.x, dy = P.y - s.y, dz = P.z - s.z;
       const x1 = c * dx - sn * dz, z1 = sn * dx + c * dz, cl = Math.cos(s.lean), sl = Math.sin(s.lean), k = 1 / K.sc;
-      return (out || new Vector3()).set(x1 * k, (dy * cl + z1 * sl) * k, (-dy * sl + z1 * cl) * k);
+      let Y = (dy * cl + z1 * sl) * k, Z = (-dy * sl + z1 * cl) * k;
+      if (K.bw) { const b = K.bw, y = Y - (K.WY - b.d), z = Z + 0.55 * b.d; Y = y * b.c + z * b.s + K.WY; Z = -y * b.s + z * b.c; }
+      return (out || new Vector3()).set(x1 * k, Y, Z);
     };
     const toW = (K, p, out) => {
-      const s = K.st, k = K.sc, px = p.x * k, py = p.y * k, pz = p.z * k, cl = Math.cos(s.lean), sl = Math.sin(s.lean), y1 = py * cl - pz * sl, z1 = py * sl + pz * cl, c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
+      let qy = p.y, qz = p.z;
+      if (K.bw) { const b = K.bw, y = qy - K.WY; qy = y * b.c - qz * b.s + (K.WY - b.d); qz = y * b.s + qz * b.c - 0.55 * b.d; }
+      const s = K.st, k = K.sc, px = p.x * k, py = qy * k, pz = qz * k, cl = Math.cos(s.lean), sl = Math.sin(s.lean), y1 = py * cl - pz * sl, z1 = py * sl + pz * cl, c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
       return (out || new Vector3()).set(s.x + px * c + z1 * sn, s.y + y1, s.z - px * sn + z1 * c);
     };
     const reach = (K, sd, Pw, pose, q) => armTo(K.arms[sd], toL(K, Pw), q || null, pose || "rest", POLE_HOLD[sd]);
@@ -143,7 +186,7 @@
       _me.set(0, Math.PI / 2 + (psi || 0), gam || 0, "YXZ"); _mq.setFromEuler(_me);
       _mAx.set(-Math.cos(a), -Math.sin(a), 0).applyQuaternion(_mq);   // הידית מן הקצה אל השפה, במסגרת של הדמות
       holdAt(K, sd, C, _mAx, wd || _mWd.set(0, 1, 0), "fist", _mP);
-      _me.set(K.st.lean || 0, K.st.yaw, 0, "YXZ"); _mq2.setFromEuler(_me);
+      _me.set((K.st.lean || 0) + (K.bw ? K.bw.th : 0), K.st.yaw, 0, "YXZ"); _mq2.setFromEuler(_me);
       mz.quaternion.copy(_mq2).multiply(_mq);
       _mAx.applyQuaternion(_mq2);
       mz.position.copy(_mP).addScaledVector(_mAx, -sh * L);   // (מקום הקצה: אחורה לאורך הידית ממקום היד)
@@ -154,5 +197,5 @@
     };
     // מקום על שפת המזרק בעולם (a - סביב הציר, מ־+z; -PI/2 - השפה הקדמית, אל הכלי מן היד)
     const mzLip = (mz, a, out) => { mz.updateMatrixWorld(true); return mz.localToWorld((out || new Vector3()).copy(mz.userData.lip(a))); };
-    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
+    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, stoop, stoopFor, toArm, qArm, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
   }

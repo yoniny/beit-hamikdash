@@ -148,34 +148,74 @@
     // the palms forward and down a little (flaying: the hands on the hanging lamb)
     const Q_WORK = { 1: handQ(1, new Vector3(0, -0.3, 1), new Vector3(-0.3, 0, 1)), "-1": handQ(-1, new Vector3(0, -0.3, 1), new Vector3(0.3, 0, 1)) };
     // a figure of the kit: a priest (robe null - his garments, the head's tefillin) or an Israelite in his robe's colour, with a kippah
-    const kohen = (n, name, robe) => {
+    // STAND_BENT_700 (יוני, 20.12.2026 06:14: ״צריך להיות בעמידה! אפשר כיפוף, אבל בעמידה... שחיטה זה רק בעמידה״): waist - דמות עם
+    // מותניים (הבעלים השוחט והכהן המקבל): הכתונת בשני חלקים במותניים, וכל מה שמעליהם - הגוף העליון, הראש והזרועות - בקבוצה B
+    // שמסתובבת שם (כמו ב־shared/frag/fig-kit.js וב־55-tamid.js). עד כאן ״כרעו״: הדמות כולה הונמכה אל תוך הרצפה
+    const kohen = (n, name, robe, waist) => {
       const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || "";
       const add = (par, geo, m) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
       const priest = robe == null, robeM = priest ? KK.mRobe : new MeshStandardMaterial({ color: robe, vertexColors: true, roughness: 0.92 });
-      add(S, KK.gRobeBody, robeM);
-      add(S, KF.neckG, KK.mSkin);
-      const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
+      waist = !!(waist && KK.gRobeLow && KK.gRobeUp && KK.WAIST && KK.kidBody);
+      const WY = waist ? KK.WAIST * KF.FS : 0;
+      let B = null, U = S, AR = lean, low = null;
+      if (waist) {
+        B = new Group(); B.position.y = WY; lean.add(B);
+        U = new Group(); U.scale.setScalar(KF.FS); U.position.y = -WY; B.add(U);
+        AR = new Group(); AR.position.y = -WY; B.add(AR);
+        low = add(S, KK.gRobeLow, robeM); add(U, KK.gRobeUp, robeM);
+      } else add(S, KK.gRobeBody, robeM);
+      add(U, KF.neckG, KK.mSkin);
+      const hg = KK.headOn(U, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
       hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
-      if (priest) { add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
-      else if (KF.kipG) add(S, KF.kipG, KF.kipM);
+      if (priest) { add(U, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(U, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
+      else if (KF.kipG) add(U, KF.kipG, KF.kipM);
       const fl2 = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl2.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
-      const K = { G: g, L: lean, arms: { 1: arm(lean, 1, robeM), "-1": arm(lean, -1, robeM) }, hold: null, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 } };
+      const K = { G: g, L: lean, arms: { 1: arm(AR, 1, robeM), "-1": arm(AR, -1, robeM) }, hold: null, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 }, B, low, WY, bw: null };
       for (const sd of [1, -1]) armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]);
       return K;
     };
     // the hands: hanging, or palms up before him (a bowl in them)
     const handsRest = (K) => { if (K.hold === "rest") return; K.hold = "rest"; for (const sd of [1, -1]) armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]); };
     const handsBowl = (K, y, d, w) => { const key = "b" + y.toFixed(2) + d.toFixed(2); if (K.hold === key) return; K.hold = key; for (const sd of [1, -1]) armTo(K.arms[sd], new Vector3(sd * (w || 0.16), y, d), Q_UP[sd], "flat", POLE_HOLD[sd]); };
-    const putK = (K, x, z, yaw, walking, t) => { const y = fl(x, z); K.st = { x, y, z, yaw, lean: 0 }; K.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.03 : 0), z); K.G.rotation.y = yaw; K.L.rotation.x = 0; K.G.visible = true; };
+    // STAND_BENT_700: עומד וכפוף - במותניים th (עד כ־80 מעלות), והירכיים יורדות d ונסוגות 0.55 ממנו (הברכיים כפופות תחת הכתונת -
+    // kidBody של הערכה, כמו בקידוש ידיים ורגליים). ״המסגרת שלו״ (toL, toW) היא אז של הגוף העליון הכפוף, שבו הזרועות. כל העמדה
+    // (putK, stand) מתחילה זקופה. stoopFor - הכיפוף הקטן ביותר שבו כל יד מגיעה אל מקומה (hands: [[יד, נקודה בעולם], ...]; u - כמה ממנו עכשיו)
+    const stoop = (K, th, d) => {
+      if (!K.B) return;
+      th = th || 0; d = d || 0;
+      const on = th > 1e-4 || d > 1e-4;
+      K.bw = on ? { th, d, c: Math.cos(th), s: Math.sin(th) } : null;
+      K.B.rotation.x = th;
+      KK.kidBody({ bend: K.B, body: K.low, neck: null }, on ? { drop: d, back: 0.55 * d, th, lift: 0 } : null, on ? 1 : 0);
+    };
+    const stoopFor = (K, hands, u) => {
+      if (!K.B) return null;
+      const bw0 = K.bw; K.bw = null;
+      const pts = hands.map(([sd, P]) => { const l = toL(K, P); return [l.x - sd * KF.sx, l.y, l.z]; });
+      K.bw = bw0;
+      const RR = (KF.up + KF.fo) * 0.97, WY = K.WY, SY = KF.sy, TOP = 1.39;
+      const far = (th, d) => { const c = Math.cos(th), sn = Math.sin(th); let m = 0; for (const [x, y, z] of pts) { const yy = y - (WY - d), zz = z + 0.55 * d; m = Math.max(m, Math.hypot(x, yy * c + zz * sn - (SY - WY), -yy * sn + zz * c)); } return m; };
+      const least = (fn, lo, hi, st) => { if (fn(lo)) return lo; let x = lo; while (x < hi && !fn(Math.min(hi, x + st))) x += st; if (x >= hi) return hi; let v = Math.min(hi, x + st); for (let i = 0; i < 10; i++) { const m = (x + v) / 2; if (fn(m)) v = m; else x = m; } return v; };
+      const th = least((t) => far(t, 0) <= RR, 0, TOP, 0.05), d = far(th, 0) <= RR ? 0 : least((q) => far(TOP, q) <= RR, 0, 0.7, 0.03);
+      const k = u == null ? 1 : u;
+      stoop(K, th * k, d * k);
+      return { th, d };
+    };
+    const putK = (K, x, z, yaw, walking, t) => { const y = fl(x, z); K.st = { x, y, z, yaw, lean: 0 }; K.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.03 : 0), z); K.G.rotation.y = yaw; K.L.rotation.x = 0; K.G.visible = true; if (K.bw) stoop(K, 0, 0); };
     // PESACH_PASS_488: where he stands - his feet (x, z), his face (yaw: 0 to +z, PI/2 to the east) and his lean forward from the feet;
     // a point of the house in his lean's frame and back (as three.js draws him: the turn about y, then the lean about his x)
-    const stand = (K, x, z, yaw, lean) => { const y = fl(x, z); K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; K.hold = null; };
+    const stand = (K, x, z, yaw, lean) => { const y = fl(x, z); K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; K.hold = null; if (K.bw) stoop(K, 0, 0); };
     const toL = (K, P, out) => {
       const s = K.st, c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = P.x - s.x, dy = P.y - s.y, dz = P.z - s.z;
       const x1 = c * dx - sn * dz, z1 = sn * dx + c * dz, cl = Math.cos(s.lean), sl = Math.sin(s.lean);
-      return (out || new Vector3()).set(x1, dy * cl + z1 * sl, -dy * sl + z1 * cl);
+      let Y = dy * cl + z1 * sl, Z = -dy * sl + z1 * cl;
+      if (K.bw) { const b = K.bw, y = Y - (K.WY - b.d), z = Z + 0.55 * b.d; Y = y * b.c + z * b.s + K.WY; Z = -y * b.s + z * b.c; }   // STAND_BENT_700
+      return (out || new Vector3()).set(x1, Y, Z);
     };
-    const toW = (K, p, out) => {
+    const toW = (K, p0, out) => {
+      let qy = p0.y, qz = p0.z;
+      if (K.bw) { const b = K.bw, y = qy - K.WY; qy = y * b.c - qz * b.s + (K.WY - b.d); qz = y * b.s + qz * b.c - 0.55 * b.d; }   // STAND_BENT_700
+      const p = { x: p0.x, y: qy, z: qz };
       const s = K.st, cl = Math.cos(s.lean), sl = Math.sin(s.lean), y1 = p.y * cl - p.z * sl, z1 = p.y * sl + p.z * cl, c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
       return (out || new Vector3()).set(s.x + p.x * c + z1 * sn, s.y + y1, s.z - p.x * sn + z1 * c);
     };
@@ -383,7 +423,7 @@
       // the rows of priests, each with his bowl (PESACH_PASS_488: one bowl in each priest's hands; held at its middle - grip 0.5)
       D.rows = ROWS.map((R, ri) => {
         const P = [];
-        for (let i = 0; i < NP; i++) { const K = kohen(ri * NP + i + 3, "pesachPriest"); P.push(K); }
+        for (let i = 0; i < NP; i++) { const K = kohen(ri * NP + i + 3, "pesachPriest", undefined, i === NP - 1); P.push(K); }   // (STAND_BENT_700: ראש השורה, המקבל - עם מותניים)
         const mat = R.metal === "gold" ? goldM : silverM;
         const bowls = [];
         for (let k = 0; k < NP; k++) {
@@ -453,7 +493,7 @@
       });
       // PESACH_HANG_488: the four owners (the kit's Israelites, in their companies' colours) and their lambs - carried, hung, flayed
       D.own = [0, 1, 2, 3].map((i) => {
-        const K = kohen(60 + i, "pesachOwner", ROBES[i]);
+        const K = kohen(60 + i, "pesachOwner", ROBES[i], true);
         const L = hungLamb("pesachHung" + i);
         const carry = new Mesh(lambG.lie, LK.mat); carry.castShadow = true; carry.userData.noPick = true; carry.visible = false; G.add(carry);
         // BACK_FLAYED_603 (יוני, 15.12.2026, מן הסרטון: ״פסחה על גבה. צריך להראות בהמה שחוטה, שערה אפשט. איך זה נראה ככה? עם צמר, לא שחוטה״):
@@ -673,7 +713,7 @@
     // הסיבוב של הכלי: סביב האנך לפי פני האוחז ו־psi, והטיית הפה קדימה gam (בלי הטיית הגוף שלו: הכלי לא נוטה עמו)
     const bowlQ = (K, psi, gam, out) => { _me.set(0, K.st.yaw + Math.PI / 2 + psi, gam || 0, "YXZ"); return out.setFromEuler(_me); };
     // כיוון בעולם אל מסגרת הגוף הנוטה שלו
-    const dirL = (K, v) => { _me.set(K.st.lean || 0, K.st.yaw, 0, "YXZ"); _mq2.setFromEuler(_me).invert(); return v.applyQuaternion(_mq2); };
+    const dirL = (K, v) => { _me.set((K.st.lean || 0) + (K.bw ? K.bw.th : 0), K.st.yaw, 0, "YXZ"); _mq2.setFromEuler(_me).invert(); return v.applyQuaternion(_mq2); };
     // אחרי שהכלי הועמד: נשמר מקומו בלי ההגבהה של הספסלים (P0), ומוגבה כמו האוחז (PESACH_PASS_488). מחזיר את מרכז הפה ואת השפה הקדמית
     const BR = { rim: new Vector3(), lip: new Vector3() };
     const finishB = (b, K) => {
@@ -775,9 +815,10 @@
         const go = mode === "pre" ? sm(u) : 1 - sm(seg(u, 0.72, 1)), bend = mode === "pre" ? sm(seg(u, 0.3, 1)) : 1 - sm(seg(u, 0.62, 0.9));
         const th = throatAt(ri, _th, tNow), low = Pb.set(th.x - 0.06, th.y - 0.1, th.z + 0.12);
         const sx = lerp(x, low.x - 0.05, go), sz = lerp(z, low.z + 0.62, go);
-        stand(K, sx, sz, lerpA(E, yawTo(sx, sz, low), sm(Math.min(1, go * 1.6))), 0.3 * bend);
-        crouch(K, 0.95 * bend);   // down on his knees to the lamb on the floor (the robe to the floor - the kit has no knees)
+        stand(K, sx, sz, lerpA(E, yawTo(sx, sz, low), sm(Math.min(1, go * 1.6))), 0);
+        // STAND_BENT_700: עומד וכפוף אל הטלה שעל הרצפה, ככל שידו עם הבזך צריכה (עד כאן ״כרע״ - הדמות הונמכה אל תוך הרצפה)
         const gam = 0.75 * bend, psi = lerp(psiRest(-1, sF), 0, bend);
+        { bowlQ(K, psi, gam, _mq); _mO.copy(rimL(b)).addScaledVector(rodL(b, _mAx), -(1 - sF) * b.userData.rodL).applyQuaternion(_mq); stoopFor(K, [[-1, _sbP.copy(low).sub(_mO)]], bend); }
         const C = lerpV(C_REST[-1], handFor(K, b, low, psi, gam, sF, _c1), bend, _c2);
         const BRr = holdB(K, -1, b, C, psi, gam, sF);
         handFree(K, 1);
@@ -1130,8 +1171,7 @@
     // west: he binds it, the left hand on its head, the right plucks the wool from the place and throws it aside, then the knife across the
     // throat (lying on its side, the throat's breadth is up and down); he stands up as the blood runs. His place and his hands - model choices
     const _th = new Vector3(), _hr = new Vector3(), _hl = new Vector3();
-    // down to the floor: the figure lowered as it is (its robe reaches the floor; the feet under it) - its house numbers too, for its hands
-    const crouch = (K, h) => { if (!(h > 0)) return; K.st.y -= h; K.G.position.y -= h; };
+    const _sbP = new Vector3();
     // the owner lifts its front by the head from a little before the cut, until the blood is received (the throat over the bowl; until the
     // bowl, held in the priest's hands, can be under it) - turned about its middle, raised so that its hind part stays on the floor
     const LIFT_A = 0, LIFT_Y = 0;   // (lifted, it looked sitting up - the lamb stays on the floor, and the men go down to it)
@@ -1145,7 +1185,6 @@
       const dt = i * 0.4, th = throatAt(i, _th, t), b0 = c.bind + dt, p0 = c.pluck0 + dt, p1 = c.pluck1 + dt, k0 = c.cut0 + dt, sl = c.slay + dt;
       putK(K, th.x + 0.8, th.z - 0.15, -Math.PI / 2, false, t);
       const bend = sm(clamp((t - (b0 - 0.8)) / 0.6, 0, 1)) * (1 - sm(clamp((t - sl - 0.2) / 0.6, 0, 1)));
-      K.st.lean = 0.42 * bend; K.L.rotation.x = K.st.lean; crouch(K, 0.85 * bend);
       const kn = D.knives[i], tf = D.tufts[i], shab = SH.pesachDay.mode === "shabbat";
       if (t < p0 || (shab && t < k0)) {   // binding it, the hands at its legs and its neck
         _hr.set(th.x - 0.25, th.y - 0.05, th.z - 0.45); _hl.set(th.x - 0.1, th.y + 0.02, th.z + 0.25);
@@ -1160,6 +1199,7 @@
         _hr.set(th.x + 0.14 + (1 - up) * 0.3, th.y + 0.13 - 0.24 * u + (1 - up) * 0.4, th.z - 0.02);
         kn.visible = true; kn.position.copy(_hr); kn.rotation.set(0, Math.PI, -0.5 + 0.7 * u);   // (the blade from his hand west over the throat, its edge to it)
       }
+      stoopFor(K, [[1, _hl], [-1, _hr]], bend);   // STAND_BENT_700: עומד וכפוף אל הטלה, ככל ששתי ידיו צריכות (עד כאן ״כרע״)
       armTo(K.arms[1], toL(K, _hl, _l), Q_WORK[1], "flat", POLE_HOLD[1]);
       armTo(K.arms[-1], toL(K, _hr, _l2), Q_WORK[-1], "flat", POLE_HOLD[-1]);
       K.hold = "slay";
