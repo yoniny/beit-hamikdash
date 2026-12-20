@@ -288,7 +288,7 @@
     // הקבלה הוא קם וחוזר למקומו להזאות. הראש מוטה פחות אל החזה (PT.r; היה 0.75), כדי שהגרון לא ייבלע בחזה; פניה עדיין למערב.
     // r - הטיית הראש; th - החתך, pa - כף היד, בקבוצת הראש; kd, ka - מקום הכהן מן הגרון (לרוחב הצוואר ולאורכו); lean, cr - נטייתו וכריעתו.
     // כולם בחירות מודל
-    const PT = { r: 0.45, th: [-0.19, -0.31, 0.6], pa: [-0.16, -0.43, 0.72], kd: 1.6, ka: -0.4, yo: 0 };
+    const PT = { r: 0.45, th: [-0.19, -0.31, 0.6], pa: [-0.16, -0.43, 0.72], kd: 1.3, ka: -1.2, yo: 0 };   // STAND_BENT_700: kd 1.3, ka -1.2 (1.6, -0.4 עד כאן) - עומד ליד הצוואר, מעט אל הגוף: כפוף מעליו, ראשו מעל הצוואר ולא בראש הפרה (נמדד בחמש אפשרויות)
     const TH = { th: new Vector3(), n: new Vector3(), tg: new Vector3(), pa: new Vector3(), s: new Vector3(), a: new Vector3(), pk: [0, 0], yk: 0 };
     const throatSet = () => {
       const o = D.cow; o.G.updateMatrixWorld(true); const M = o.HG.matrixWorld;
@@ -504,7 +504,7 @@
           const TT = throatSet(), up = win(t, T.sp0 - 0.9, T.sp0 - 0.1), kn = t < T.sp0 - 0.9 ? win(t, T.slay0, T.slay0 + 0.5) : 1 - up;
           stand(K, lerp(TT.pk[0], pe[0], up), dk, lerp(TT.pk[1], pe[1], up), lerp(TT.yk, -Math.PI / 2 + 0.25, up), 0.08);
           const yehuda = SH.parahRecv.mode === "yehuda", throat = TT.th;
-          FK.stoopFor(K, [[RH, _p.copy(throat).addScaledVector(TT.tg, 0.28).addScaledVector(TT.a, -0.15).addScaledVector(TT.n, 0.07)], [LH, TT.pa]], kn);
+          FK.stoopFor(K, [[RH, _p.copy(throat).addScaledVector(TT.tg, 0.28).addScaledVector(TT.a, -0.15).addScaledVector(TT.n, 0.07)], [LH, TT.pa]], kn, { top: 1.2, dmax: 0.5 });   // (המותניים עד 69 מעלות והירכיים עד חצי אמה - כך ראשו נשאר מעל הצוואר)
           if (t >= T.rcv) { D.gash.visible = true; D.gash.position.copy(throat); basisQ(D.gash.quaternion, TT.tg, _ky.crossVectors(TT.n, TT.tg), TT.n); D.gash.scale.set(1, 0.4, 0.55); }
           const cupL = toW(K, _q.set(0.16, KF.sy - 0.5, 0.42)), cupR = toW(K, new Vector3(-0.14, KF.sy - 0.48, 0.44));
           if (t < T.rcv) {
