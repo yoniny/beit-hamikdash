@@ -285,10 +285,15 @@
       // ---- the trumpets (the Rambam 3:4 "תוקעין בחצוצרות בכל ירושלים כדי להקהיל את העם"): two priests on the bimah, at its two east corners
       if (t < T.pass0) {
         D.tr.forEach((K, i) => {
-          const z = i ? 3.6 : -3.6, x = CX + 3.6, yaw = Math.atan2(1, i ? 0.6 : -0.6), blow = t < T.bim + 2 && (t % 4) < 2.6;
+          const z = i ? 3.6 : -3.6, x = CX + 3.6, yaw = Math.atan2(1, i ? 0.6 : -0.6);
+          // TRUMPET_REST_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 14): בין תקיעה לתקיעה החצוצרה הורדה בבת אחת כלפי מטה, וקצה נכנס ברצפת הבימה
+          // ובמעקה; וכל מעבר בין תקיעה למנוחה היה קפיצה. עכשיו במנוחה היא אחוזה זקופה (הפעמון למעלה), והמעבר אליה וממנה הדרגתי
+          // (שליש שנייה). זמני התקיעות לא שונו
+          const ph = t % 4, bw = t < T.bim + 2 ? win(ph, 0, 0.35) * (1 - win(ph, 2.6, 2.95)) * (1 - win(t, T.bim + 1.65, T.bim + 2)) : 0;
           stand(K, x, y, z, yaw, 0);
-          if (blow) { reachL(K, RH, -0.06, KF.sy + 0.1, 0.38, "grip"); reachL(K, LH, 0.05, KF.sy + 0.12, 0.7, "grip"); } else { reachL(K, RH, -0.15, KF.sy - 0.6, 0.3, "grip"); rest(K, LH); }
-          const tr = D.trumpets[i]; handW(K, RH, _p); tr.position.copy(_p); tr.rotation.set(blow ? -0.25 : 1.2, yaw, 0); tr.visible = true;
+          reachL(K, RH, lerp(-0.15, -0.06, bw), lerp(KF.sy - 0.6, KF.sy + 0.1, bw), lerp(0.3, 0.38, bw), "grip");
+          if (bw > 0.02) reachL(K, LH, lerp(0.2, 0.05, bw), lerp(KF.sy - 0.5, KF.sy + 0.12, bw), lerp(0.3, 0.7, bw), "grip"); else rest(K, LH);
+          const tr = D.trumpets[i]; handW(K, RH, _p); tr.position.copy(_p); tr.rotation.set(lerp(-1.25, -0.25, bw), yaw, 0); tr.visible = true;
         });
       }
       // ---- the five on the bimah (from the scroll's taking to the reading); the high priest in his eight
@@ -369,7 +374,7 @@
         const top = D.crown ? D.crown.position.y + 0.32 : 3.2;
         const put = (sp, x, yy, z) => { sp.position.set(x, yy, z); sp.visible = true; };
         // (each a little higher than his neighbour, so that the tags of the five standing side by side do not cover one another)
-        [[D.chz, D.tags.chz, 0], [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z); });
+        [[D.chz, D.tags.chz, back > 0.5 ? 1.1 : 0] /* TAGS_BACK_700 (ממצא 11): כשהארבעה עומדים אצל המעקה המערבי, מאחורי המלך הקורא, שלט החזן עולה מעל שלט ראש הכנסת - במבט הקריאה הוא נגע בשלט ״המלך״ */, [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z); });
         if (D.hp && D.hp.g.visible && D.hp.st) put(D.tags.hp, D.hp.st.x, D.hp.st.y + top + 0.95, D.hp.st.z);
         for (const KS of [D.kingSitH, D.kingSitTo, D.kingSitTc]) if (KS.visible) put(D.tags.king, KS.position.x + Math.sin(KS.rotation.y) * 0.42, KS.position.y + (KS.userData.top || 3) + 0.18, KS.position.z + Math.cos(KS.rotation.y) * 0.42);
       }
@@ -405,9 +410,14 @@
       const take = [[CX - 4.5, y + 4.0, CZ - 8.0], [CX + 0.2, y + 1.6, CZ - 0.5]];   // the chazan takes the scroll from the table (HAKHEL_TAKE_488)
       const pass = [[CX - 1, y + 3.4, -10.5], [CX - 1, y + 1.9, -2.9]], recv = [[CX - 2.0, y + 3.2, -9.5], [CX - 2.6, y + 2.0, -2.4]];
       const read = [[CX + 9.5, y + 4.0, 3.5], [CX - 0.6, y + 1.9, 0]], read2 = [[CX + 8, y + 5.5, -7], [CX - 0.4, y + 1.8, 0]], end = [[CX - 51, Y0 + 36, CZ + 24], [CX + 7, Y0, CZ]];
+      // HAKHEL_READ_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 4: בזמן קריאת המלך המבט עמד פעמיים - כ־17 וכ־13 שניות כתובות - והדמויות עומדות,
+      // כך שרק הכתובית התחלפה): בכל אחד משני המבטים של הקריאה העין נעה לאט, בקשת קצרה סביב השולחן. הזמנים והכתוביות לא שונו, ואין פעולה חדשה של הדמויות
+      // HAKHEL_PASS_700 (ממצא 9): גם כשהספר עובר מיד ליד המבט עמד, ובתחילת כל מסירה שום דבר לא זז כשתי שניות - המבט הולך לאט מערבה, עם הספר
+      const passB = [[CX - 2.4, y + 3.4, -10.2], [CX - 1.9, y + 1.9, -2.9]];
+      const readB = [[CX + 8.0, y + 3.6, 5.6], [CX - 0.6, y + 1.9, 0]], read2B = [[CX + 6.2, y + 5.0, -8.4], [CX - 0.4, y + 1.8, 0]];
       return [
-        [0, ...wide], [T.bim - 1, ...wide2], [T.bim + 3, ...bim], [T.bim + 4.6, ...take], [T.pass0 - 0.4, ...take], [T.pass0 + 1.5, ...pass], [T.pass0 + 3 * T.pD, ...pass], [T.recv, ...recv], [T.sit + 1, ...recv],
-        [T.bless0 + 2, ...read], [T.read0 + 3 * T.rD, ...read], [T.read0 + 4.5 * T.rD, ...read2], [T.close + 1, ...read2], [T.bless1 + 9, ...read], [T.end - 6, ...wide2], [T.end, ...end]
+        [0, ...wide], [T.bim - 1, ...wide2], [T.bim + 3, ...bim], [T.bim + 4.6, ...take], [T.pass0 - 0.4, ...take], [T.pass0 + 1.5, ...pass], [T.pass0 + 3 * T.pD, ...passB], [T.recv, ...recv], [T.sit + 1, ...recv],
+        [T.bless0 + 2, ...read], [T.read0 + 3 * T.rD, ...readB], [T.read0 + 4.5 * T.rD, ...read2], [T.close + 1, ...read2B], [T.bless1 + 9, ...read], [T.end - 6, ...wide2], [T.end, ...end]
       ];
     };
     // ===== START, STOP

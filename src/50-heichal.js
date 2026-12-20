@@ -812,7 +812,9 @@
       const lookAt = (s) => { const p = onRing(s, 1.45, 0.3); p[1] = stepTop(Math.min(s, 23)) + 1.9; return p; };   // WALKER_KOHEN_501: the priest's chest (until now his feet - the light - and his step above the captions)
       for (let s2 = 0; s2 <= 24; s2++) {
         keys.push([tOf(s2), eyeAt(s2), lookAt(s2)]);
-        if (s2 === 11) keys.push([tOf(11) + PAUSE, eyeAt(11), lookAt(11)]);   // "על התיכנה": the pause on the middle storey
+        // LUL_PAUSE_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 1: בעמידה על הקומה האמצעית שום דבר לא זז, 2.5 שניות): באמצע העמידה המבט עולה מעט
+        // אל הקומה ושב (מפתח נוסף), והכהן פונה אליה (למטה) - שלא יהיה זמן שבו רק הכתובית עומדת
+        if (s2 === 11) { const lk = lookAt(11); keys.push([tOf(11) + PAUSE / 2, eyeAt(11), [lk[0], lk[1] + 0.7, lk[2]]]); keys.push([tOf(11) + PAUSE, eyeAt(11), lookAt(11)]); }   // "על התיכנה": the pause on the middle storey
       }
       const tEnd = tOf(24);
       keys.push([tEnd + 2.6, [CX - 0.6, SY[2] + 3.2, LUL_Z + 1.6], [LUL_X + 1.5, SY[2] + 1.2, LUL_Z]]);
@@ -872,16 +874,30 @@
           // (נמדד: 0.2 עד 0.8 אמה מן העין, ולא בתמונה, כל שבע השניות). עכשיו הוא הולך לפני העין: מאמה וחצי לפני הכותל ברגע שההליכה
           // מתחילה, דרך הפתח עד השנייה 2.2, ואל המדרגה הראשונה עד השנייה 3.6 (שלוש עד חמש אמות לפני העין); שם הוא ממתין לעין
           const P0 = [TA_DOOR_X, F, ZT + 1.5], P1 = [TA_DOOR_X, F, TA_IN - 0.8], P2 = onRing(0, 1.45, 0);
-          const t0 = 0, t1 = 2.2, t2 = 3.6, u = t < t0 ? -1 : t < t1 ? (t - t0) / (t1 - t0) : Math.min(2, 1 + (t - t1) / (t2 - t1));
+          // LUL_WAIT_700 (ממצא 1): הוא הגיע אל המדרגה הראשונה בשנייה 3.6, והעין עמדה מ־3.8 עד 5.0 - שנייה וחצי שבה שום דבר לא זז.
+          // עכשיו הוא מגיע אל המדרגה בשנייה 5.0, בזמן שהעין עומדת ומביטה אחריו (עדיין לפני העין, בכל הדרך)
+          const t0 = 0, t1 = 2.2, t2 = 5.0, u = t < t0 ? -1 : t < t1 ? (t - t0) / (t1 - t0) : Math.min(2, 1 + (t - t1) / (t2 - t1));
           if (u < 0) return;
-          const A = u <= 1 ? P0 : P1, B = u <= 1 ? P1 : P2, f = u <= 1 ? u : u - 1;
-          mk.position.set(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f);
+          // LUL_ROUND_700 (בדיקת ההדגמות, סבב 7.0.0, ממצאים 6 ו־8): מן הפתח אל המדרגה הראשונה הוא הלך בקו ישר - דרך המדרגות השלישית
+          // עד החמישית של הלולים (בגובה אמה וחצי עד שתיים וחצי, בגובה גופו) וסמוך לעמוד, ועלה בהדרגה חצי אמה באוויר. עכשיו הוא מקיף
+          // את העמוד ממערב ומצפון - שם המדרגות שמעליו גבוהות מראשו (ארבע אמות ומעלה) - על רצפת התא, ועולה על המדרגה הראשונה רק
+          // בסוף הדרך, בכיוון העלייה. הדרך - בחירת מודל; הזמנים לא שונו
+          const WAY = [P1, [LUL_X - 2.7, F, LUL_Z], [LUL_X - 1.6, F, LUL_Z - 1.75], [LUL_X, F, LUL_Z - 1.65], [LUL_X + 1.3, F, LUL_Z - 1.1], P2];
+          let A = P0, B = P1, f = u, fyU = 0;
+          if (u > 1) {
+            const Ls = []; let Lt = 0; for (let q = 1; q < WAY.length; q++) { const d = Math.hypot(WAY[q][0] - WAY[q - 1][0], WAY[q][2] - WAY[q - 1][2]); Ls.push(d); Lt += d; }
+            let d = (u - 1) * Lt, q = 0; while (q < Ls.length - 1 && d > Ls[q]) { d -= Ls[q]; q++; }
+            A = WAY[q]; B = WAY[q + 1]; f = Math.min(1, d / Ls[q]); fyU = q === Ls.length - 1 ? Math.max(0, (f - 0.5) / 0.5) : 0;
+          }
+          mk.position.set(A[0] + (B[0] - A[0]) * f, F + (P2[1] - F) * fyU, A[2] + (B[2] - A[2]) * f);
           LW.yaw = Math.atan2(B[0] - A[0], B[2] - A[2]);
           mk.visible = true;
           const wp = mk.getWorldPosition(_lw); LW.x = wp.x; LW.y = wp.y; LW.z = wp.z; LW.ok = true;
           return;
         }
-        if (s2 <= 23) { const p = onRing(s2, 1.45, 0); mk.position.set(p[0], p[1], p[2]); const th = s2 * Math.PI / 6; LW.yaw = Math.atan2(-Math.sin(th), Math.cos(th)); }
+        if (s2 <= 23) { const p = onRing(s2, 1.45, 0); mk.position.set(p[0], p[1], p[2]); const th = s2 * Math.PI / 6; LW.yaw = Math.atan2(-Math.sin(th), Math.cos(th));
+          // LUL_PAUSE_700: בעמידה על הקומה האמצעית הוא פונה אל הקומה (החוצה מן העמוד) ושב אל דרכו
+          { const up = (t - tOf(11)) / PAUSE; if (s2 === 11 && up > 0 && up < 1) { let d = Math.atan2(Math.cos(th), Math.sin(th)) - LW.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; LW.yaw += Math.sign(d) * 0.9 * Math.sin(Math.PI * up); } } }
         else { const f = Math.min(1, (s2 - 23) / 1.5); mk.position.set(LUL_X + 1.45 + 1.6 * f, stepTop(23), LUL_Z); LW.yaw = Math.PI / 2; }
         // WALKER_KOHEN_501: the priest's place - the light's, in the world (the light itself hidden: its parts, below)
         { const wp = mk.getWorldPosition(_lw); LW.x = wp.x; LW.y = wp.y; LW.z = wp.z; LW.ok = true; }
