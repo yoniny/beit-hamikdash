@@ -160,7 +160,7 @@
         { for (const dz of [-0.3, 0.3]) { const k = new Mesh(new CylinderGeometry(0.045, 0.045, 0.2, 14), M2.bronze); k.rotation.x = Math.PI / 2; k.position.set(x0 - 1.0, F + 0.08, z1 + 0.8 + dz); grp.add(k); } }
         // SOTAH_REST_700 (יוני, 18.12.2026 01:17, על טבלת הסוטה: ״אני רוצה שזה עדיין יהיה מחובר ולא עומד באויר״ - וכך גם כאן): הציר
         // בשפה העליונה המערבית, בגובה הרצפה, והטבלה מתהפכת עליו ושוכבת על הרצפה ממערב למקומה (עד עכשיו עמדה פתוחה באלכסון, באוויר)
-        ctx2.shared.shitinSlab = { open: false, set(v) { this.open = !!v; const a = this.open ? Math.PI : 0, c = Math.cos(a), s2 = Math.sin(a), hy = F + 0.08;
+        ctx2.shared.shitinSlab = { open: false, get on() { return this.open; }, /* TOUR_700: למצגת (onOff) */ set(v) { this.open = !!v; const a = this.open ? Math.PI : 0, c = Math.cos(a), s2 = Math.sin(a), hy = F + 0.08;
           for (const q of ctx2.shared.shitinSlabs) { const hx = q.x - 0.5;
             const rot = (ox, oy) => [hx + ox * c - oy * s2, hy + ox * s2 + oy * c];   // a point (ox, oy) from the hinge line, turned by a
             if (q.sl) { const [px, py] = rot(0.5, 0.04 - 0.08); q.sl.position.set(px, py, q.z); q.sl.rotation.set(0, 0, a); }
