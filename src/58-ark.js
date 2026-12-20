@@ -361,7 +361,7 @@
       const yk = 0.025 + v * (1.79 - DROP - 0.025);
       let xw, zw;
       if (yk >= 0.5) { const ys = Math.min(1.79, yk + DROP); xw = sp(K.bX, ys) + 0.035 + 0.035 * (1 - v); zw = sp(K.bZ, ys) + 0.04 + 0.045 * (1 - v); }
-      else { const s = (0.5 - yk) / 0.475; xw = sp(K.bX, 1.0) + 0.105 + 0.11 * s; zw = sp(K.bZ, 1.0) + 0.085 + 0.5 * Math.pow(s, 1.3); }
+      else { const s = (0.5 - yk) / 0.475; xw = sp(K.bX, 1.0) + 0.105 + 0.11 * s; zw = sp(K.bZ, 1.0) + 0.085 + 0.42 * Math.pow(s, 1.3); }   // KING_KNEEL_700: קצת קצרה מאחור (0.5 עד כאן) - כפות הרגליים נראות אחריה
       const fold = Math.sin(9 * a + 1.3) * (1 - v) * 0.028;
       o.x = (xw + fold) * sa;
       o.z = (zw + fold) * ca;
@@ -373,6 +373,14 @@
     const mantle = new Mesh(gMantle, mMantle);
     mantle.castShadow = true;
     S.add(mantle);
+    // KING_KNEEL_700 (יוני, 20.12.2026, על דמות כורעת: כריעה בלי שוקיים וכפות רגליים נראית כדמות קטועה או שקועה): ״ויברך על ברכיו״
+    // (דברי הימים ב ו, יג) - כפות רגליו נראות מאחוריו, מתחת לשולי הגלימה: העקב והכף מונחים לאחור על פני הכיור, האצבעות לאחור.
+    // השוקיים מתחת לגלימה (הגלימה שוכבת עליהן, כמו עד כאן). המידות - בחירת מודל
+    for (const sd of [-1, 1]) {
+      const ft = new Mesh(mergeGeometries([K.at(K.sph(0.043, 0.03, 0.105, 10, 6), sd * 0.1, 0.034, -0.715), K.at(K.sph(0.04, 0.04, 0.045, 10, 6), sd * 0.1, 0.045, -0.6)]), K.mSkin);
+      ft.castShadow = true;
+      S.add(ft);
+    }
     // what stands above the hips, as on the priest, DROP lower: the neck, a belt of gold, a collar of gold, the head with the crown
     const U = new Group();
     U.position.y = -DROP;
