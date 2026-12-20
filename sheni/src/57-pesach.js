@@ -80,7 +80,9 @@
         const o = h.object;
         if (!o.isMesh || o.isSprite) continue;
         let ok = true;
-        for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
+        // BENCH_ONCE_700 (סריקת פייבל, 20.12.2026: הכהנים בשורה x 48 ריחפו אמה מעל האיצטבאות - הקרן פגעה בראש השורה, וההזזה של 58-warp.js
+        // הרימה אותם עוד אמה): האיצטבאות אינן רצפה כאן - ההרמה עליהן היא של ההזזה בלבד (BENCH_FEET_487), כמו הקערות שבידיהם (liftH)
+        for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || q.name === "highBenches" || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
         if (!ok) continue;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && o.userData.fade))) continue;

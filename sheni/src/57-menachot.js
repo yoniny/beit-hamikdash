@@ -314,7 +314,9 @@
     };
     // an object's place: at P, turned with yaw, then tipped about its own z (sideways: + to the figure's right) and x (+ forward); a point of it
     const place = (o, P, yaw, tz, tx) => { o.position.copy(P); o.rotation.set(0, yaw, 0); if (tz) o.rotateZ(tz); if (tx) o.rotateX(tx); o.updateMatrix(); return o; };
-    const ptOf = (o, x, y, z) => new Vector3(x, y, z).applyMatrix4(o.matrix);
+    // PTOF_NOWARP_700 (סריקת פייבל, 20.12.2026; כ־POUR_WARP_700): o.matrix של יחידה של 58-warp.js כולל את ההזזה המצוירת - הנקודה נלקחת
+    // מן המקום עצמו (position, quaternion, scale), במספרי הבית. בראש המזבח ההזזה אפס, ולכן היום אין שינוי
+    const _ptM = new Matrix4(), ptOf = (o, x, y, z) => new Vector3(x, y, z).applyMatrix4(_ptM.compose(o.position, o.quaternion, o.scale));
     // a hand moving from rest to a point, staying, and back (g: 0..1 to it, 1..0 back)
     // a point in the figure's own frame (with his lean): where it is as he leant the frame before (for what goes to it); the mark _loc - pose()
     // puts the hand there after this frame's lean (a thing held while he bends goes down with him, and not behind him)
