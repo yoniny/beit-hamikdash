@@ -3115,7 +3115,17 @@
           // החלקות (roughness) ועוצמת ההחזר (envMapIntensity). עד עכשיו ההחזר שלהם היה 3 (1.0.1-L, A20: שהמחיצה, הרחוקה מן האור שבתקרה,
           // לא תיראה כהה), ובזהב סגור 3.9 - כמעט פי שלושה מן הקירות (1.37), והיא נראתה כקיר מסוג אחר. את הבהירות שירדה עם ההחזר מחזיר
           // זוהר אחיד (emissiveIntensity, PART_GLOW), שאין בו ברק
-          for (const mt of part) if (mt.name === "goldCarvedEnd") { mt.roughness = goldCarved.roughness; mt.envMapIntensity = goldCarved.envMapIntensity; mt.emissiveIntensity += PART_GLOW; mt.needsUpdate = true; }
+          // ועוד: מתג בלילה. goldKindSet מחזיר את ערכי היום (המתכון), והשעה מכפילה אותם רק כשהיא זזה (NIGHT_EMISSIVE_501 ב־90-entry.js:
+          // dnEm0 ו־dnEnv0 - ערכי היום שהיא שומרת לכל חומר) - עד עכשיו, אחרי מתג בלילה, הדביר והמחיצה זהרו כביום עד שהשעה זזה. עכשיו ערכי
+          // היום של הקריאה נשמרים אצל השעה, והערכים שעל החומר - כפול העמעום של עכשיו, כמו הקירות (goldCarved)
+          const w = goldCarved.userData || {}, fEm = w.dnEm0 ? goldCarved.emissiveIntensity / w.dnEm0 : 1, fEnv = w.dnEnv0 ? goldCarved.envMapIntensity / w.dnEnv0 : 1;
+          for (const mt of new Set([...dev, ...part])) {
+            const u = mt.userData || (mt.userData = {});
+            if (mt.name === "goldCarvedEnd") { mt.roughness = goldCarved.roughness; mt.envMapIntensity = w.dnEnv0 != null ? w.dnEnv0 : goldCarved.envMapIntensity; mt.emissiveIntensity += PART_GLOW; }
+            if (u.dnEm0 != null) { u.dnEm0 = mt.emissiveIntensity; mt.emissiveIntensity *= fEm; }
+            if (u.dnEnv0 != null) { u.dnEnv0 = mt.envMapIntensity; mt.envMapIntensity *= fEnv; }
+            mt.needsUpdate = true;
+          }
         }
       };
       ctx.shared.devirGold.set("rashi");
