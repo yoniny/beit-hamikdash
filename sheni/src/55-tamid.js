@@ -227,12 +227,18 @@
       kiyor: () => { const L = KLAY(), f = SH.flyPoints && SH.flyPoints.mukhniDemo; if (!L || !f) return [[0, [26.3, 20.4, 62.8], [20.6, 17.8, 59.4]], [40, [26.3, 20.4, 62.8], [20.2, 19.6, 56.4]]];
         const e = [f.pos[0], f.pos[1] - 3.2, f.pos[2]], t1 = [(L.P[0] + L.C[0]) / 2, L.hP + 1.8, (L.P[1] + L.C[1]) / 2], t2 = [(L.B[0] + L.C[0]) / 2, L.hB + 3.7, (L.B[1] + L.C[1]) / 2];
         return [[0, e, t1], [10.5, e, t1], [13.6, e, t2], [40, e, t2]]; },
-      ihb: () => [[0, [-28, 17, -99], [-42, 1.6, -77.2]], [2.6, [-49, 7.5, -89], [-41.2, 1.5, -76.9]], [6.4, [-49, 7.5, -89], [-41.2, 1.5, -76.9]],
-        [11.2, [-80, 6.2, -83], [-71.3, 1.3, -76.7]], [12.0, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]], [18.6, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]],
-        [19.4, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]], [25.6, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]],
-        [27.0, [-84, 22, -100], [-98.5, 2, -78.5]], [29.6, [-88, 12, -93], [-98.6, 1.8, -77.4]], [30.2, [-88, 12, -93], [-98.6, 1.8, -77.4]],
-        [33.4, [-112, 9, -50], [-99, 1.6, -42]], [36.6, [-110, 9, 4], [-99, 2.4, -4]], [37.6, [-104, 4.5, 6.4], [-99.6, 1.2, -0.4]],
-        [46, [-104, 4.5, 6.4], [-99.6, 1.2, -0.4]]],   // WEST_GUARD_700: אל השומר במקומו החדש   // INNER_FLIGHT_603: השומר באמצע (z 0)
+      // NIGHT_SHOWN_700 (יוני, 21.12.2026 06:31: ״נעלם הקטע של השריפה של הבגדים״): המבטים שלאורך החיל הצפוני ובקרן הצפונית־מערבית - במקום
+      // שבו החיל מוצג (WARP, כמו השומרים והדרכים שלפניהם - NWP); שני האחרונים, אל השומר שאחורי בית הכפורת, נבחרו כבר במקום המוצג (WEST_GUARD_700)
+      ihb: () => { const W3 = (p) => { const q = MKW(p[0], p[2]); return [q[0], p[1], q[1]]; }, K = (t, e, l) => [t, W3(e), W3(l)];
+        return [K(0, [-28, 17, -99], [-42, 1.6, -77.2]), K(2.6, [-49, 7.5, -89], [-41.2, 1.5, -76.9]), K(6.4, [-49, 7.5, -89], [-41.2, 1.5, -76.9]),
+        K(11.2, [-80, 6.2, -83], [-71.3, 1.3, -76.7]), K(12.0, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]), K(18.3, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]),
+        // NIGHT_SHOWN_700: השריפה - מן הצפון, מתוך החיל, קרוב: שולי הכסות שבצדו המערבי של השומר, בין השומר ובין איש הר הבית, והכסות שעל הארץ
+        // לפני האבן (עד כאן מצפון־מערב, ואיש הר הבית עמד בין העין ובין האש; ועוד קודם - המשטח שלפני השער הסתיר את שניהם)
+        K(19.3, [-72.1, 3.6, -79.7], [-71.9, 0.8, -75.8]), K(21.6, [-72.1, 3.6, -79.7], [-71.9, 0.8, -75.8]),
+        K(22.6, [-68.4, 4.6, -80.3], [-71.5, 1.0, -76.0]), K(25.6, [-68.4, 4.6, -80.3], [-71.5, 1.0, -76.0]),   // (ואחר כך מצפון־מזרח: הכסות הבוערת לפני האבן, והשניים מימין לה)
+        K(27.0, [-84, 22, -100], [-98.5, 2, -78.5]), K(29.6, [-88, 12, -93], [-98.6, 1.8, -77.4]), K(30.2, [-88, 12, -93], [-98.6, 1.8, -77.4]),
+        K(33.4, [-112, 9, -50], [-99, 1.6, -42]), K(36.6, [-110, 9, 4], [-99, 2.4, -4]), [37.6, [-104, 4.5, 6.4], [-99.6, 1.2, -0.4]],
+        [46, [-104, 4.5, 6.4], [-99.6, 1.2, -0.4]]]; },   // WEST_GUARD_700: אל השומר במקומו החדש   // INNER_FLIGHT_603: השומר באמצע (z 0)
       // Gevini on the landing: from the north-east, then from before him when he turns to the chel
       // MOKED_NORTH_503: פניו הצפוניים של בית המוקד עשר אמות צפונה יותר (30-courts.js) - והמבטים שלפניו עמו
       gevini: () => [[0, [-2, 21, -105], [-13.5, 14.6, -89.1]], [3.0, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]], [6.2, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]],
@@ -1567,8 +1573,10 @@
         // the lanterns: [x, z, the floor] - 0 at the gate of the offering, 1 at the gate of the spark, 2 at the court's north-west corner,
         // 3 behind the house of the kaporet (Middot 1:1 "ואחד אחורי בית הכפורת"), 4-7 on the way, 8 at the foot of Beit HaMoked's
         // flight, 9 on its landing
+        // NIGHT_SHOWN_700 (יוני, 21.12.2026 06:31: ״נעלם הקטע של השריפה של הבגדים״): הפנסים שלאורך החיל - במקום שבו החיל מוצג (WARP: הכתלים,
+        // והמשטחים וגרמי המדרגות שלפני השערים, מוצגים שתי אמות וחצי החוצה). עד כאן עמדו הפנסים בתוך המשטחים ובתוך הכתלים, ולא נראו
         const LANT = [[-43.6, -75.0, 0], [-73.6, -75.0, 0], [-97.3, -74.9, 0], [-97.2, -3.6, 0], [-58.5, -75.0, 0], [-87.0, -75.0, 0], [-97.1, -42.0, 0],
-          [-36.4, -75.0, 0], MKP([6.5, -87.8, 0]), MKP([-22.5, -89.2, 13.5])];   // MOKED_NORTH_503   // MOKED_SHOWN_700: המדרגות והמשטח כפי שהם מוצגים
+          [-36.4, -75.0, 0], [6.5, -87.8, 0], [-22.5, -89.2, 13.5]].map((p) => MKP(p));   // MOKED_NORTH_503   // MOKED_SHOWN_700: המדרגות והמשטח כפי שהם מוצגים
         const LG = new Group();
         LG.visible = false;
         grp.add(LG);
@@ -1594,7 +1602,7 @@
         const stones = new Group();
         stones.visible = false;
         grp.add(stones);
-        for (const [x, z, yaw] of [[-41.6, -75.9, Math.PI], [-71.6, -75.8, Math.PI], [-99.35, 0.0, -HP]]) {   // WEST_GUARD_700 (97.7- עד כאן: בתוך הבסיס)   // INNER_FLIGHT_603: אחורי בית הכפורת - באמצע, בין שני הגרמים הפנימיים
+        for (const [x, z, yaw] of [[...MKW(-41.6, -75.9), Math.PI], [...MKW(-71.6, -75.8), Math.PI], [-99.35, 0.0, -HP]]) {   // NIGHT_SHOWN_700: שתי הראשונות במקום שבו החיל מוצג (עד כאן צמודות לבנוי)   // WEST_GUARD_700 (97.7- עד כאן: בתוך הבסיס)   // INNER_FLIGHT_603: אחורי בית הכפורת - באמצע, בין שני הגרמים הפנימיים
           const st = new Group();
           st.position.set(x, 0, z);
           st.rotation.y = yaw;
@@ -2594,7 +2602,14 @@
     // WEST_GUARD_700 (יוני, 21.12.2026: ״דופק על הקיר?!״ - בן בבי): השומר שאחורי בית הכפורת ישב בתוך הבסיס שבמערב העזרה - פני
     // הבסיס כאן ב־x -98.5, והוא ב־97.7- - ולא נראה; ובן בבי, שעמד מחוץ לבסיס, הכה בקיר. עכשיו השומר בחיל, שמונה וחצי עשיריות אמה
     // מפני הבסיס (x -99.35), ובן בבי ממערב לו
-    const NWP = { gk: [-41.6, -75.9], gn: [-71.6, -75.8], gc: [-97.9, -76.0], gp: [-99.35, 0.0], cloak: [-70.4, -76.2] }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
+    // NIGHT_SHOWN_700 (יוני, 21.12.2026 06:31: ״סוף סוף עבודת הבוקר לא נתקע, אבל נעלם הקטע של השריפה של הבגדים״): כמו בבית המוקד
+    // (MOKED_SHOWN_700) - הכתלים, והמשטחים וגרמי המדרגות שלפני השערים (CHEL_STEPS_420), מוצגים שתי אמות וחצי החוצה (WARP_487), ומקומות
+    // הלילה נשארו במספרים שלהם: השומר שבשער הניצוץ ישב בגומחה שבין המשטח לגרם, צמוד לבנוי, והכסות נפלה לרגלי הבנוי, חציה בתוכו;
+    // המשטח שממערב לו הסתיר מן המבט את השומר ואת האש; איש הר הבית, כשבא אל שולי הכסות, עלה על ראש המשטח (13.5 אמות); והפנסים עמדו
+    // בתוך הבנוי. עכשיו כל מקומות הלילה שנקבעו לפני ההזזה - השומרים, האבנים, הפנסים, דרכי איש הר הבית ובן בבי והמבטים - במקום שבו
+    // הם מוצגים (MKW), כמו שתוכננו: השומר שתי אמות ושבע עשיריות לפני הבנוי, והדרך באמצע החיל. מה שנקבע כבר במקום המוצג נשאר:
+    // השומר שאחורי בית הכפורת ושתי הנקודות שלפניו (WEST_GUARD_700) והמבטים אליו
+    const NWP = { gk: MKW(-41.6, -75.9), gn: MKW(-71.6, -75.8), gc: MKW(-97.9, -76.0), gp: [-99.35, 0.0], cloak: MKW(-70.4, -76.2) }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
     const faceTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
     const upAt = (p, yaw) => [p[0] + 0.62 * Math.sin(yaw), p[1] + 0.62 * Math.cos(yaw)];   // NIGHT_SIT_305: where he stands up (SIT.step before the stone)
     const NIGHT_FIGS = ["ihb", "bbv", "gk", "gn", "gc", "gp"];
@@ -2611,7 +2626,7 @@
       a.at("gp", NWP.gp[0], NWP.gp[1], -HP, 0, { y: CHY(NWP.gp[0], NWP.gp[1]), pose: "doze" });
       a.cloak("gp", 0);
       // ---- Ish Har HaBayit (Middot 1:2): along the north chel, westward
-      const p0 = [-36.5, -78.0], p1 = [-40.4, -78.0], p2 = [-69.8, -77.9], p3 = [-70.6, -77.3];
+      const p0 = MKW(-36.5, -78.0), p1 = MKW(-40.4, -78.0), p2 = MKW(-69.8, -77.9), p3 = MKW(-70.6, -77.3);   // NIGHT_SHOWN_700: במקום המוצג
       a.hold("ihb", "stick", "R", 0);
       a.at("ihb", p0[0], p0[1], -HP, 0, { y: CHY(p0[0], p0[1]) });
       a.walk("ihb", ON_CHEL([p0, p1]), 0.8, 2.6, { yaw: faceTo(p1, NWP.gk) });
@@ -2623,7 +2638,7 @@
       const gkU = upAt(NWP.gk, faceTo(NWP.gk, p1));
       a.at("gk", gkU[0], gkU[1], faceTo(NWP.gk, p1), 3.3, { y: CHY(gkU[0], gkU[1]) });
       if (GM) { a.pose("gk", "hail", 3.6, 5.6); a.tag("gk", "״איש הר הבית, שלום עליך״", 3.6, 6.2); }
-      a.walk("ihb", ON_CHEL([p1, [-55, -78.2], p2]), 6.4, 11.2, { yaw: faceTo(p2, NWP.gn) });
+      a.walk("ihb", ON_CHEL([p1, MKW(-55, -78.2), p2]), 6.4, 11.2, { yaw: faceTo(p2, NWP.gn) });
       a.face("gk", Math.PI, 7.5);
       // the guard of the gate of the spark sleeps: he does not rise
       if (!GM) { a.pose("ihb", "hail", 12.0, 13.8); a.tag("ihb", "״שלום עליך״", 12.0, 14.2); }
@@ -2637,13 +2652,13 @@
       // then he wakes and leaps up, throws the cloak from him to the ground, where it burns a little and dies down. No harm to the body:
       // the flame only at the hem, small, and the cloak off him at once. (Until now he woke at the blows, his cloak fell, and the
       // officer burned it on the ground.) The flame's size, the timing and where it falls - model choices
-      const pl = [-73.0, -75.9];
-      a.walk("ihb", ON_CHEL([p3, pl]), 16.6, 17.6, { yaw: faceTo(pl, [-73.6, -75.0]) });
+      const pl = MKW(-73.0, -75.9), LT1 = MKW(-73.6, -75.0);   // NIGHT_SHOWN_700: לפני הפנס שבשער הניצוץ (LANT[1]), במקומם המוצג
+      a.walk("ihb", ON_CHEL([p3, pl]), 16.6, 17.6, { yaw: faceTo(pl, LT1) });
       a.pose("ihb", "reachL", 17.6, 18.2);
       a.set("ltorchOut", 1, 18.0);
       a.hold("ihb", "ltorch", "L", 18.0);
-      const pc = [-72.9, -76.25];   // by his west side, the face to the hem of his cloak - TORCH_AIM_441: truly west of him now (it was [-71.05, -77.0], EAST of him: the torch crossed his lap to the hem, its flame hidden in it)
-      const hem = [-71.95, 0.78, -75.7];   // the cloak's hem at his west side, by the seat (he sits facing north: yaw PI)
+      const pc = MKW(-72.9, -76.25);   // NIGHT_SHOWN_700   // by his west side, the face to the hem of his cloak - TORCH_AIM_441: truly west of him now (it was [-71.05, -77.0], EAST of him: the torch crossed his lap to the hem, its flame hidden in it)
+      const hq = MKW(-71.95, -75.7), hem = [hq[0], CHY(hq[0], hq[1]) + 0.78, hq[1]];   // the cloak's hem at his west side, by the seat (he sits facing north: yaw PI)   // NIGHT_SHOWN_700: במקום המוצג, ומעל הרצפה שם
       // TORCH_AIM_441: where the torch's stick points - ahead of him and up while he carries it (out of the lantern, to the hem, and back), down
       // to the hem itself while he sets it alight (the flame touches it)
       // (the point 0.2 before the hem, on his side: the torch's flame just outside the cloak, against it - not hidden inside it)
@@ -2662,30 +2677,33 @@
       a.face("gn", faceTo(NWP.gn, p3), 20.5);
       a.pose("gn", "wake", 20.5, 21.5);
       a.set("cloakCloth", 1, 21.0);
-      a.fly("cloakN", [NWP.cloak[0] - 0.9, 0.02, NWP.cloak[1] + 0.5], 21.0, 21.6, 0.5);
-      a.ramp("cloakFire", 0.24, 0.5, 21.6, 22.4);
+      // NIGHT_SHOWN_700: הכסות נופלת לפני האבן, בצד מזרח (NWP.cloak), על הרצפה שם - עד כאן נפלה תשע עשיריות אמה מערבה וחצי אמה דרומה
+      // משם, אל תחתית האבן עצמה, והאבן עמדה עליה; והאש שעליה גדולה מעט (0.8 ולא 0.5), שתיראה - ״ובגדיו נשרפין״ (מידות א, ב)
+      const CLK = [NWP.cloak[0], NWP.cloak[1]];
+      a.fly("cloakN", [CLK[0], CHY(CLK[0], CLK[1]) + 0.02, CLK[1]], 21.0, 21.6, 0.5);
+      a.ramp("cloakFire", 0.24, 0.8, 21.6, 22.4);   // NIGHT_SHOWN_700 (0.5 עד כאן)
       const gnU = upAt(NWP.gn, faceTo(NWP.gn, p3));
       a.at("gn", gnU[0], gnU[1], faceTo(NWP.gn, p3), 21.5, { y: CHY(gnU[0], gnU[1]) });
-      // GN_CLEAR_700 (בדיקת המיקומים): עד כאן הלך אל [-72.6, -76.6] - צמוד לפינת המשטח שלפני השער, ופניו אל הפינה; עכשיו ממזרח למשטח,
-      // ופניו אל הגלימה שעל הארץ
-      const GN2 = [-70.9, -77.1];
-      a.walk("gn", ON_CHEL([gnU, GN2]), 21.6, 22.4, { yaw: faceTo(GN2, [NWP.cloak[0] - 0.9, NWP.cloak[1] + 0.5]) });
+      // GN_CLEAR_700 (בדיקת המיקומים): הלך אל [-72.6, -76.6] - צמוד לפינת המשטח שלפני השער, ופניו אל הפינה. NIGHT_SHOWN_700: הנקודה
+      // שתוכננה, במקום המוצג - שתי אמות ושש עשיריות לפני המשטח, ופניו אל הכסות שעל הארץ
+      const GN2 = MKW(-72.6, -76.6);
+      a.walk("gn", ON_CHEL([gnU, GN2]), 21.6, 22.4, { yaw: faceTo(GN2, CLK) });
       // the torch back to the lantern
       a.fx("torch", 21.2);
-      a.walk("ihb", ON_CHEL([pc, pl]), 21.2, 22.0, { yaw: faceTo(pl, [-73.6, -75.0]) });
+      a.walk("ihb", ON_CHEL([pc, pl]), 21.2, 22.0, { yaw: faceTo(pl, LT1) });
       a.pose("ihb", "reachL", 22.0, 22.5);
       a.gone("ltorch", 22.3);
       a.set("ltorchOut", 0, 22.3);
-      a.ramp("cloakFire", 0.5, 0.25, 23, 26);
+      a.ramp("cloakFire", 0.8, 0.3, 23, 26);   // NIGHT_SHOWN_700 (0.5 אל 0.25 עד כאן)
       // ---- Ben Bavi (Shekalim 5:1 "בן בבי על הפקיע"; the Yachin there: "והיה הוא או אנשיו חוזרים על המשמורת בלילה"): by the west
       a.set("lantA", 2, 26.0);
-      const b0 = [-91.0, -78.2], b1 = [-99.2, -78.4], b2 = [-100.7, -2.6], b3 = [-100.6, -1.1];   // WEST_GUARD_700: b2, b3 ממערב לשומר (עד כאן [-99.1, -2.2], [-98.9, -0.9])   // INNER_FLIGHT_603: אל השומר שבאמצע
+      const b0 = MKW(-91.0, -78.2), b1 = MKW(-99.2, -78.4), b2 = [-100.7, -2.6], b3 = [-100.6, -1.1];   // NIGHT_SHOWN_700: b0, b1 במקום המוצג   // WEST_GUARD_700: b2, b3 ממערב לשומר (עד כאן [-99.1, -2.2], [-98.9, -0.9])   // INNER_FLIGHT_603: אל השומר שבאמצע
       a.hold("bbv", "pakia", "R", 26.0);
       a.at("bbv", b0[0], b0[1], -HP, 26.0, { y: CHY(b0[0], b0[1]) });
       a.tag("bbv", "בן בבי — על הפקיע", 26.0, 46);
       a.walk("bbv", ON_CHEL([b0, b1]), 26.4, 28.6, { yaw: faceTo(b1, NWP.gc) });
       a.face("gc", faceTo(NWP.gc, b1), 27.8);
-      a.walk("bbv", ON_CHEL([b1, [-99.2, -60], [-99.1, -37.2], [-99.1, -20], [-99.1, -3.0], b2]), 30.0, 36.6, { yaw: faceTo(b2, NWP.gp) });
+      a.walk("bbv", ON_CHEL([b1, ...[[-99.2, -60], [-99.1, -37.2], [-99.1, -20], [-99.1, -3.0]].map((p) => MKW(p[0], p[1])), b2]), 30.0, 36.6, { yaw: faceTo(b2, NWP.gp) });   // NIGHT_SHOWN_700: באמצע החיל המערבי כפי שהוא מוצג (עד כאן שש עשיריות אמה מן הכותל, ליד מעקה הגרמים)
       a.face("gc", -2.36, 31.0);
       a.walk("bbv", ON_CHEL([b2, b3]), 37.6, 38.1, { yaw: faceTo(b3, NWP.gp) });
       a.pose("bbv", "strike", 38.1, 39.5);

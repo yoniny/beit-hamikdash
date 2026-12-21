@@ -4717,7 +4717,7 @@
       let on = false;
       (Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = [])).push({
         id: "crt-south-front", label: "פתח את חזית הלשכות", labelOn: "סגור את חזית הלשכות", removal: true, maxDist: 200,
-        title: "מסיר את הכתלים הצפוניים של לשכת המלח, של לשכת הפרוה ושל לשכת המדיחין, שמצד העזרה (ובמדיחין גם את הכותל המזרחי, שמצד המסיבה), ואת האכסדראות, כדי לראות את כל הלשכה. כלי צפייה בלבד; נסגר מעצמו.",
+        title: "מסיר את הכתלים הצפוניים של לשכת המלח, של לשכת הפרוה ושל לשכת המדיחין, שמצד העזרה, ואת האכסדראות, כדי לראות את כל הלשכה. כלי צפייה בלבד; נסגר מעצמו.",
         anchor: () => null,
         get: () => on,
         near: () => !!(ctx2.shared.camNear && ctx2.shared.camNear(SOUTH_FRONT, 30)),   // ROOF_BACK_486
@@ -4901,8 +4901,11 @@
     const EX0 = 72.0, EX1 = 81.0, EZ0 = 48.9, EZ1 = 55.0, ET = 0.5, encM = M2.stone;
     // --- בועז ותפארת ישראל, ותוספות יום טוב: הלשכות על רצפת עזרת כהנים (16), גג הפרוה 30.7
     intoCH(CH3.up, () => {
-      room(79.75, 60, 5.5, 10, 14, LV.KOH, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // MADICHIN_CUT_441: גם כותלה המערבי
-      room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין", 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]], noWall: [[0, -1]] });   // MESIBAH_ROOM_503: בלי כותל צפוני - המסיבה בתוך הלשכה
+      // WALL_BACK_700 (יוני, 21.12.2026 06:34: ״אני לא רואה היום הבדל בין לשכת המדיחין ללשכת הפרווה״; 07:18 ״4. א״): הכותל שבין המדיחין לפרוה
+      // אינו יורד עוד עם ״חזית הלשכות״ - כל לשכה נראית לבדה (MADICHIN_CUT_441, 26.11.2026, הוריד אותו, ושתיהן נראו כחדר אחד: העורות של הפרוה
+      // מאחורי בור המים של המדיחין). המבטים נבדקו בשלוש השיטות - אין מבט שהכותל חוסם
+      room(79.75, 60, 5.5, 10, 14, LV.KOH, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT });   // WALL_BACK_700 (MADICHIN_CUT_441: גם כותלה המערבי - עד כאן)
+      room(74.5, 60, 5, 10, 13.5, LV.KOH, [{ dx: -1, dz: 0, off: -2.4 }], "לשכת המדיחין", 0, F_MADICHIN, { floorHole: MPIT, T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, noWall: [[0, -1]] });   // WALL_BACK_700   // MESIBAH_ROOM_503: בלי כותל צפוני - המסיבה בתוך הלשכה
       const Y0 = LV.KOH, YT = 30.7, RT = YT + 5.2, EH = RT - Y0, DHT = 4.0;   // הפתח לגג בגובה אדם, והתקרה מעליו
       const w = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX0 + ET / 2, Y0, (EZ0 + EZ1) / 2);
       const e = H2.box(g, ET, EH, EZ1 - EZ0, encM, EX1 - ET / 2, Y0, (EZ0 + EZ1) / 2);
@@ -4995,8 +4998,8 @@
       scan(g);
       for (const m of lids) ctx2.lishkotCut.push(m);
       intoCH(CH3.tos, () => {
-        room(79.75, 60, 5.5, 10, 16 - 0.7 - YF, YF, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT, cutWalls: [[-1, 0]] });   // פתחה לחדר המסיבה שבצפונה
-        room(74.5, 60, 5, 10, 13.3 - YF, YF, [], "לשכת המדיחין", 0, F_MADICHIN_T, { T: 0.8, noRoof: true, frontCut: SOUTH_FRONT, cutWalls: [[1, 0]], noWall: [[0, -1]] });   // פתוחה לחדר המסיבה שבצפונה
+        room(79.75, 60, 5.5, 10, 16 - 0.7 - YF, YF, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT });   // WALL_BACK_700   // פתחה לחדר המסיבה שבצפונה
+        room(74.5, 60, 5, 10, 13.3 - YF, YF, [], "לשכת המדיחין", 0, F_MADICHIN_T, { T: 0.8, noRoof: true, frontCut: SOUTH_FRONT, noWall: [[0, -1]] });   // WALL_BACK_700   // פתוחה לחדר המסיבה שבצפונה
         // המדרגות היורדות מן העזרה אל המדיחין, לאורך כותלה המערבי, מן הדרום לצפון; ומעקה סביב פיהן בעזרה
         stairsR(g, { width: 1.4, totalRise: 16 - YF, steps: 18, dir: "S", x: 73.5, y: YF, z: 54.6, tread: 0.5 });   // ראשן 1.4 אמה מכותל העזרה הדרומי - שם נכנסים אליהן
         for (const [w2, d2, x2, z2] of [[0.12, 7.8, 74.26, 59.7], [0.12, 7.8, 72.74, 59.7], [1.64, 0.12, 73.5, 55.74]]) { H2.box(g, w2, 1.1, d2, M2.cedar, x2, 16, z2); walkBar(x2 - w2 / 2, x2 + w2 / 2, z2 - d2 / 2, z2 + d2 / 2, 16); }
