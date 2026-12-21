@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "com.beit-hamikdash.rishon-3d-model",
   "name": "בית המקדש",
-  "version": "6.0.2",
-  "description": "המקדש כמו שלמדת, ולא כמו שדמיינת: שני הבתים בתלת־ממד, לפי רש״י, מסכת מידות והרמב״ם. המחלוקות במתג, והמקורות — בלחיצה, באוצריא.",
+  "version": "7.0.0",
+  "description": "לא רק לראות את המקדש — לראות אותו עובד: שני הבתים בתלת־ממד, עשרות הדגמות, המחלוקות במתג, וכל מקור — בלחיצה באוצריא.",
   "author": "יוני מאיר ויוסי כהן (Yossi Cohen), shalomke",
   "homepage": "https://github.com/yoniny/beit-hamikdash",
   "icon": "icon/icon.png",
@@ -35,14 +35,14 @@
       "order": 50,
       "allowOrderBeforeBuiltIns": false,
       "defaultPinned": true,
-      "iconName": "building_24_regular"
+      "iconName": "menorah_24_regular"
     },
     "publishedDataTypes": [],
     "startup": {
       "programs": [
         {
-          "id": "beit-rishon-books",
-          "version": 2,
+          "id": "beit-hamikdash-books",
+          "version": 3,
           "triggers": [
             "reader.activeBookChanged"
           ],
@@ -93,6 +93,20 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
+                              "right": 3318
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "$context": "reader.book.id"
+                              },
+                              "right": 3232
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "$context": "reader.book.id"
+                              },
                               "right": 3345
                             },
                             {
@@ -100,14 +114,14 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3673
+                              "right": 3662
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3540
+                              "right": 3673
                             },
                             {
                               "op": "equals",
@@ -128,49 +142,28 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
+                              "right": 3540
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "$context": "reader.book.id"
+                              },
+                              "right": 6063
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "$context": "reader.book.id"
+                              },
+                              "right": 3364
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "$context": "reader.book.id"
+                              },
                               "right": 3645
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3449
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3574
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3662
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3318
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 6049
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3232
                             },
                             {
                               "op": "equals",
@@ -184,7 +177,14 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3737
+                              "right": 3574
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "$context": "reader.book.id"
+                              },
+                              "right": 3449
                             }
                           ]
                         },
@@ -196,14 +196,7 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3364
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3025
+                              "right": 3441
                             },
                             {
                               "op": "equals",
@@ -217,159 +210,7 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3441
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
                               "right": 3560
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 6050
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3875
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3619
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3639
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 275
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3509
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 240
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3248
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3396
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 282
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 247
-                            }
-                          ]
-                        },
-                        {
-                          "op": "or",
-                          "conditions": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7715
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 276
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 259
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3770
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 5851
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3627
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 268
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7558
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3295
                             },
                             {
                               "op": "equals",
@@ -383,320 +224,103 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3406
+                              "right": 3737
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3058
+                              "right": 5810
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7556
+                              "right": 3639
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 262
+                              "right": 8119
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7910
+                              "right": 11
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7915
-                            }
-                          ]
-                        },
-                        {
-                          "op": "or",
-                          "conditions": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 5994
+                              "right": 268
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3084
+                              "right": 275
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7914
+                              "right": 8112
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3900
+                              "right": 3295
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 124
+                              "right": 3494
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 257
+                              "right": 3277
                             },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3698
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3023
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 265
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7553
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7909
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3119
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3260
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 697
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3432
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3510
-                            }
-                          ]
-                        },
-                        {
-                          "op": "or",
-                          "conditions": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 285
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 5850
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7582
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7577
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7576
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7549
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7414
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3684
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3258
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3190
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 155
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 131
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 107
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "whenTrue": "show",
-                "whenFalse": ""
-              }
-            }
-          ],
-          "outputs": {
-            "show": {
-              "$result": "show"
-            }
-          }
-        },
-        {
-          "id": "beit-sheni-books",
-          "version": 2,
-          "triggers": [
-            "reader.activeBookChanged"
-          ],
-          "commands": [
-            {
-              "id": "show",
-              "type": "data.choose",
-              "args": {
-                "condition": {
-                  "op": "and",
-                  "conditions": [
-                    {
-                      "op": "equals",
-                      "left": {
-                        "$context": "reader.book.source"
-                      },
-                      "right": "library"
-                    },
-                    {
-                      "op": "equals",
-                      "left": {
-                        "$context": "reader.book.type"
-                      },
-                      "right": "text"
-                    },
-                    {
-                      "op": "or",
-                      "conditions": [
-                        {
-                          "op": "or",
-                          "conditions": [
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
                               "right": 89
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "op": "or",
+                          "conditions": [
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
                               "right": 337
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "$context": "reader.book.id"
+                              },
+                              "right": 4304
                             },
                             {
                               "op": "equals",
@@ -717,7 +341,7 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 4304
+                              "right": 7576
                             },
                             {
                               "op": "equals",
@@ -787,26 +411,7 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7001
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
                               "right": 1074
-                            }
-                          ]
-                        },
-                        {
-                          "op": "or",
-                          "conditions": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3167
                             },
                             {
                               "op": "equals",
@@ -814,14 +419,12 @@
                                 "$context": "reader.book.id"
                               },
                               "right": 750
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 130
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "op": "or",
+                          "conditions": [
                             {
                               "op": "equals",
                               "left": {
@@ -835,20 +438,6 @@
                                 "$context": "reader.book.id"
                               },
                               "right": 1145
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 2
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3886
                             },
                             {
                               "op": "equals",
@@ -890,40 +479,7 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7007
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7027
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 4305
-                            }
-                          ]
-                        },
-                        {
-                          "op": "or",
-                          "conditions": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3263
+                              "right": 1329
                             },
                             {
                               "op": "equals",
@@ -937,77 +493,7 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 1329
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7165
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 341
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
                               "right": 5252
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3877
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7079
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 338
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7100
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 2982
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 3797
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 4303
                             },
                             {
                               "op": "equals",
@@ -1021,40 +507,7 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3891
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
                               "right": 4173
-                            }
-                          ]
-                        },
-                        {
-                          "op": "or",
-                          "conditions": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 344
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 6797
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 2988
                             },
                             {
                               "op": "equals",
@@ -1068,62 +521,6 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 4
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 5
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 1202
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 5822
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7021
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 2985
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 7178
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 944
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
                               "right": 4767
                             },
                             {
@@ -1131,21 +528,14 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 4531
+                              "right": 3531
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 8404
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "$context": "reader.book.id"
-                              },
-                              "right": 127
+                              "right": 5592
                             }
                           ]
                         },
@@ -1157,91 +547,91 @@
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 106
+                              "right": 3386
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7225
+                              "right": 2
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 6029
+                              "right": 3
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 3791
+                              "right": 14
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 8423
+                              "right": 107
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 6030
+                              "right": 130
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 154
+                              "right": 259
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7040
+                              "right": 3167
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 2494
+                              "right": 3190
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 2885
+                              "right": 3569
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 7554
+                              "right": 3684
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 156
+                              "right": 7414
                             },
                             {
                               "op": "equals",
                               "left": {
                                 "$context": "reader.book.id"
                               },
-                              "right": 2989
+                              "right": 7582
                             }
                           ]
                         }
@@ -1263,35 +653,15 @@
       ],
       "toolbarItems": [
         {
-          "id": "open-beit-rishon",
+          "id": "open-beit-hamikdash",
           "type": "button",
           "title": "פתח בתוסף בית המקדש",
-          "icon": "building_24_regular",
+          "icon": "menorah_24_regular",
           "contexts": [
             "reader-text"
           ],
           "binding": {
-            "program": "beit-rishon-books",
-            "visibleOutput": "show"
-          },
-          "openPlugin": true,
-          "when": {
-            "storage": {
-              "key": "tm.ui.readerButton",
-              "notEquals": false
-            }
-          }
-        },
-        {
-          "id": "open-beit-sheni",
-          "type": "button",
-          "title": "פתח בתוסף בית המקדש",
-          "icon": "building_24_regular",
-          "contexts": [
-            "reader-text"
-          ],
-          "binding": {
-            "program": "beit-sheni-books",
+            "program": "beit-hamikdash-books",
             "visibleOutput": "show"
           },
           "openPlugin": true,
@@ -1307,7 +677,7 @@
         {
           "id": "temple-places",
           "title": "בית המקדש — המקום במודל",
-          "icon": "building_24_regular",
+          "icon": "menorah_24_regular",
           "fields": [
             "fullText",
             "findRef"
