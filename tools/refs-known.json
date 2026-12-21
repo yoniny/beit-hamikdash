@@ -24,5 +24,7 @@
   {"house": "sheni", "at": "shared/70-ui.js:3366", "label": "ט, יט", "why": "shared code: the ark's and the throne's links, shown only in Beit Rishon (60-palace.js, the ark); Beit Sheni has no table for them (6.12.2026)"},
   {"house": "sheni", "at": "shared/70-ui.js:3369", "label": "מלכים א י, יט", "why": "shared code: the ark's and the throne's links, shown only in Beit Rishon (60-palace.js, the ark); Beit Sheni has no table for them (6.12.2026)"},
   {"house": "sheni", "at": "shared/70-ui.js:3370", "label": "מלכים א י, יט", "why": "shared code: the ark's and the throne's links, shown only in Beit Rishon (60-palace.js, the ark); Beit Sheni has no table for them (6.12.2026)"},
-  {"house": "sheni", "at": "shared/70-ui.js:3371", "label": "מלכים א י, יט", "why": "shared code: the ark's and the throne's links, shown only in Beit Rishon (60-palace.js, the ark); Beit Sheni has no table for them (6.12.2026)"}
+  {"house": "sheni", "at": "shared/70-ui.js:3371", "label": "מלכים א י, יט", "why": "shared code: the ark's and the throne's links, shown only in Beit Rishon (60-palace.js, the ark); Beit Sheni has no table for them (6.12.2026)"},
+  {"label": "חזון איש (אורח חיים, מועד) על מדות ב, ו", "book": 5849, "index": 6086, "why": "the book's lines carry no chapter in their references (6.12.2026)"},
+  {"label": "פירוש המשניות לרמב״ם מדות ב, ד (בספרייה: ב, ה)", "book": 573, "index": 25, "why": "the label itself says the library numbers it ב, ה (6.12.2026)"}
 ]
