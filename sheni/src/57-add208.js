@@ -414,7 +414,7 @@
           const rim = new Mesh(new TorusGeometry(r, 0.035, 6, 24), wicker); rim.rotation.x = Math.PI / 2; rim.position.set(bx, yK + h, bz); chG.add(rim);
           // REAL_COINS_700: הערימה - פני הערימה בגובה top(ρ): מעט מתחת לשפת הסלסלה בשוליים, ומעט מעליה באמצע
           const top = (rho) => yK + h - 0.055 + 0.1 * (1 - (rho / r) * (rho / r)), rIn = r - 0.045;
-          { const pts = []; for (let k = 0; k <= 8; k++) { const rho = (rIn * k) / 8; pts.push(new Vector2(rho, top(rho) - yK - 0.01)); } pts.push(new Vector2(rIn, 0.04));
+          { const pts = []; for (let k = 0; k <= 8; k++) { const rho = (rIn * k) / 8; pts.push(new Vector2(rho, top(rho) - yK - 0.01)); } pts.push(new Vector2(r * 0.78 - 0.03, 0.04));   // BASKET_FILL_700: דופן המילוי יורדת עם דופן הסלסלה, שצרה כלפי מטה (עד כאן ירדה ישר, ויצאה ממנה למטה כפס כהה)
             const fm = new Mesh(new LatheGeometry(pts, 28), fillM); fm.position.set(bx, yK, bz); fm.receiveShadow = true; fm.userData.noPick = true; chG.add(fm); }
           for (let i = 0; i < 270; i++) {
             const kind = rnd() < 0.45 ? "s" : "b", Rk = kind === "s" ? 0.04 : 0.022, rho = (rIn - Rk) * Math.sqrt(rnd()), a = rnd() * Math.PI * 2, sl = 0.2 * rho / (r * r);
