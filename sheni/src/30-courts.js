@@ -2078,11 +2078,17 @@
         if (dro) {
           const dof = dro.off || 0;   // CHAMBERS_EAST_N2: the door's middle, off the wall's middle (along the wall)
           const FC = (opts && !opts.cutOnly && opts.frontCut) || null, fc = (m) => { if (FC && m) FC.push(m); return m; };   // FRONT_CUT_441: the door's wall, to be taken away by a card (PINCHAS_VIEW_487: not with opts.cutOnly)
+          const pcs = [];   // UNIFORM_STONE_700
           for (const [a0, a1] of [[-along / 2, dof - DW / 2], [dof + DW / 2, along / 2]]) {
             const segW = a1 - a0, ctr = (a0 + a1) / 2;
-            if (segW > 1e-3) fc(H2.box(g, nx ? T : segW, h, nx ? segW : T, M2.stoneLight, wx + (nx ? 0 : ctr), y0, wz + (nx ? ctr : 0)));
+            if (segW > 1e-3) pcs.push(fc(H2.box(g, nx ? T : segW, h, nx ? segW : T, M2.stoneLight, wx + (nx ? 0 : ctr), y0, wz + (nx ? ctr : 0))));
           }
-          if (h - DH > 0.01) fc(H2.box(g, nx ? T : DW, h - DH, nx ? DW : T, M2.stoneLight, wx + (nx ? 0 : dof), y0 + DH, wz + (nx ? dof : 0)));                 // over the door
+          if (h - DH > 0.01) pcs.push(fc(H2.box(g, nx ? T : DW, h - DH, nx ? DW : T, M2.stoneLight, wx + (nx ? 0 : dof), y0 + DH, wz + (nx ? dof : 0))));                 // over the door
+          // UNIFORM_STONE_700 (יוני, 21.12.2026 01:54: ״נוצרה אבן לא אחידה״): שלושת חלקי הכותל שבו הפתח - משני צדיו ומעליו - קיבלו כל אחד את
+          // דוגמת האבנים מן הפינה שלו, והנדבכים קפצו מחלק לחלק (והחלק שמעל הפתח פתח בנדבכים של תחתית הכותל). עכשיו כולם במרקם אחד, ככותל
+          // שלם שנפתח בו פתח (uvLike, כמו בכתלים שנחתכו סביב חור)
+          { const X0 = nx ? wx - T / 2 : wx - along / 2, X1 = nx ? wx + T / 2 : wx + along / 2, Z0 = nx ? wz - along / 2 : wz - T / 2, Z1 = nx ? wz + along / 2 : wz + T / 2;
+            for (const m of pcs) uvLike(m, X0, X1, y0, y0 + h, Z0, Z1); }
           if (opts && opts.noLeaf) return;
           const leafGeo = H2.uvWorldBox(new BoxGeometry(nx ? 0.25 : DW * 0.92, DH - 0.2, nx ? DW * 0.92 : 0.25), nx ? 0.25 : DW * 0.92, DH - 0.2, nx ? DW * 0.92 : 0.25);
           leafGeo.translate(nx ? 0 : DW * 0.46, (DH - 0.2) / 2, nx ? DW * 0.46 : 0);   // hinged at one jamb
@@ -3234,14 +3240,30 @@
         // בכרטיס, לא בציור. בחירות מודל: השולחן, הטסים, מראה החותמות (SEALS_KLAF_503: פיסות קלף), ומקומם בחדר.
         {
           const trayM = new MeshStandardMaterial({ color: 0x6a4a30, roughness: 0.85 });
-          const WORDS = ["עגל", "זכר", "גדי", "חוטא"];
-          const slipG = new BoxGeometry(0.5, 0.008, 0.35), slipMs = {};
+          // SEALS_BA_700 (יוני, 21.12.2026 00:43: ״האם היו חותמות של חוטא דל עני ועשיר? אם כן תוסיף לחותמות תבדוק שנכנס ב2 המקומות שלהם״;
+          // 00:51: ״בארמית זכר זה דכר. תעשה מתג רק ת״ק ובן עזאי״): שקלים ה, ג (54:33): ״ארבעה חותמות היו במקדש, וכתוב עליהן, עגל, זכר, גדי,
+          // חוטא. בן עזאי אומר, חמשה היו, וארמית כתוב עליהן, עגל, זכר, גדי, חוטא דל, וחוטא עשיר״; בירושלמי (154:163): ״עגל דכר גדי חוטא דל
+          // וחוטא עשיר״. שתי השיטות במתג (ctx2.shared.seals.set("tk" | "ba")): תנא קמא, ברירת המחדל - ארבעה מגשים, כמו שהיה; בן עזאי - חמישה,
+          // והכתב כלשון הירושלמי. חמשת המגשים צרים מעט (1.2 במקום 1.36, אחד כל 1.3), ונכנסים לאותו הדלפק בשלושת מקומותיו; הפתקים קטנים מעט.
+          // סדר המגשים מימין לשמאל למי שעומד לפני הדלפק (מדרום), כסדר המשנה (עד כאן משמאל לימין). שמות המגשים בשתי שורות, שלא ייגעו זה בזה.
+          // ctx2.layers.sealsTK / sealsBA - דגלים בלבד (אינם בסצנה), לתוויות של כל שיטה
+          const SEAL_SETS = { tk: { w: ["עגל", "זכר", "גדי", "חוטא"], step: 1.6, tw: 1.36, sw: 0.5, sd: 0.35, ox: 0.3, oz: 0.31, ls: 0.8, rows: false },
+            ba: { w: ["עגל", "דכר", "גדי", "חוטא דל", "חוטא עשיר"], step: 1.3, tw: 1.2, sw: 0.45, sd: 0.33, ox: 0.265, oz: 0.3, ls: 0.66, rows: true } };
+          const sealGroups = { tk: [], ba: [] }, layTK = new Group(), layBA = new Group();
+          layBA.visible = false; ctx2.layers.sealsTK = layTK; ctx2.layers.sealsBA = layBA;
+          ctx2.shared.seals = { mode: "tk", set(m) { this.mode = m === "ba" ? "ba" : "tk"; const ba = this.mode === "ba"; layTK.visible = !ba; layBA.visible = ba;
+            for (const q of sealGroups.tk) q.visible = !ba; for (const q of sealGroups.ba) q.visible = ba; if (ctx2.requestRender) ctx2.requestRender(); return this.mode; } };
+          const slipGs = {}, slipMs = {};
+          const slipG = (w, d) => slipGs[w + "x" + d] || (slipGs[w + "x" + d] = new BoxGeometry(w, 0.008, d));
           const slipM = (w) => {   // SEALS_KLAF_503: פיסת קלף - הכתוב שעליה בדיו, וטביעת חותם הגזבר בפינה
             if (slipMs[w]) return slipMs[w];
             const cv = document.createElement("canvas"); cv.width = 170; cv.height = 120; const c = cv.getContext("2d");
             c.fillStyle = "#e9dbb4"; c.fillRect(0, 0, 170, 120);
             c.strokeStyle = "rgba(120,90,40,.35)"; c.lineWidth = 3; c.strokeRect(2, 2, 166, 116);
-            c.fillStyle = "#2a1c10"; c.font = "bold 50px 'Frank Ruhl Libre','David',serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(w, 95, 52);
+            c.fillStyle = "#2a1c10"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl";
+            const two = w.indexOf(" ") > 0;   // SEALS_BA_700: ״חוטא דל״, ״חוטא עשיר״ - בשתי שורות
+            if (two) { const [a, b] = w.split(" "); c.font = "bold 38px 'Frank Ruhl Libre','David',serif"; c.fillText(a, 98, 34); c.fillText(b, 98, 72); }
+            else { c.font = "bold 50px 'Frank Ruhl Libre','David',serif"; c.fillText(w, 95, 52); }
             c.fillStyle = "#8e2a1c"; c.beginPath(); c.arc(30, 92, 17, 0, Math.PI * 2); c.fill();
             c.strokeStyle = "#5e160c"; c.lineWidth = 2; c.beginPath(); c.arc(30, 92, 11, 0, Math.PI * 2); c.stroke();
             const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
@@ -3256,22 +3278,27 @@
             H2.box(par, L, 0.14, Dp, M2.cedar, cx, FL + Ht - 0.14, tz);                                  // the top
             H2.box(par, L - 0.3, Ht - 0.14, Dp - 0.5, M2.cedar, cx, FL, tz);                            // the body
             H2.box(par, L - 0.1, 0.12, Dp - 0.3, M2.cedar, cx, FL, tz);                                 // הבסיס
-            WORDS.forEach((w, i) => {
-              const x = cx - 2.4 + i * 1.6;
-              H2.box(par, 1.36, 0.08, 1.4, trayM, x, FL + Ht, tz);
-              for (const sx2 of [-1, 1]) H2.box(par, 0.05, 0.12, 1.4, trayM, x + sx2 * 0.66, FL + Ht + 0.08, tz);
-              for (const sz2 of [-1, 1]) H2.box(par, 1.36, 0.12, 0.05, trayM, x, FL + Ht + 0.08, tz + sz2 * 0.68);
-              // SEALS_KLAF_503 (יוני, 13.12.2026, ״7. א״): החותמות - פיסות קלף קטנות, ״חתיכת קלף קטן מחותם בחותם הגזבר״ (תפארת ישראל, יכין
-              // שקלים ה, כג; 768:396); על כל אחת הכתוב שעליה, ובפינתה טביעת חותם אדומה. עד עכשיו - דסקיות חרס, בלי מקור. ארבע ערימות בכל מגש;
-              // גודל הפיסות, הכתב ומספרן - בחירת מודל
-              const sm = slipM(w);
-              for (let pk = 0; pk < 4; pk++) for (let k = 0; k < 7; k++) {
-                const sl = new Mesh(slipG, sm); sl.position.set(x - 0.3 + (pk % 2) * 0.6 + (((k * 7) % 5) - 2) * 0.012, FL + Ht + 0.1 + k * 0.012, tz - 0.31 + Math.floor(pk / 2) * 0.62 + (((k * 3) % 5) - 2) * 0.012);
-                sl.rotation.y = (((k * 5 + pk * 3) % 7) - 3) * 0.06; sl.castShadow = true; sl.userData.noPick = true; par.add(sl);
-              }
-              ctx2.labels.push({ text: w, x, y: FL + Ht + 0.9, z: tz, size: 0.8, box: true, far: 70, layers: lay });
-            });
-            ctx2.labels.push({ text: "ארבעה חותמות — עגל, זכר, גדי, חוטא (שקלים ה, ג)", x: cx, y: FL + 3.8, z: tz, size: 1.0, layers: lay });
+            for (const key of ["tk", "ba"]) {
+              const S = SEAL_SETS[key], n = S.w.length, sg = new Group(), lay2 = lay.concat([key === "ba" ? "sealsBA" : "sealsTK"]);
+              sg.name = "seals-" + key; sg.visible = key === "tk"; par.add(sg); sealGroups[key].push(sg);
+              S.w.forEach((w, i) => {
+                const x = cx + ((n - 1) / 2 - i) * S.step, hw = S.tw / 2;   // SEALS_BA_700: מימין לשמאל
+                H2.box(sg, S.tw, 0.08, 1.4, trayM, x, FL + Ht, tz);
+                for (const sx2 of [-1, 1]) H2.box(sg, 0.05, 0.12, 1.4, trayM, x + sx2 * (hw - 0.02), FL + Ht + 0.08, tz);
+                for (const sz2 of [-1, 1]) H2.box(sg, S.tw, 0.12, 0.05, trayM, x, FL + Ht + 0.08, tz + sz2 * 0.68);
+                // SEALS_KLAF_503 (יוני, 13.12.2026, ״7. א״): החותמות - פיסות קלף קטנות, ״חתיכת קלף קטן מחותם בחותם הגזבר״ (תפארת ישראל, יכין
+                // שקלים ה, כג; 768:396); על כל אחת הכתוב שעליה, ובפינתה טביעת חותם אדומה. עד עכשיו - דסקיות חרס, בלי מקור. ארבע ערימות בכל מגש;
+                // גודל הפיסות, הכתב ומספרן - בחירת מודל
+                const sm = slipM(w), sgeo = slipG(S.sw, S.sd);
+                for (let pk = 0; pk < 4; pk++) for (let k = 0; k < 7; k++) {
+                  const sl = new Mesh(sgeo, sm); sl.position.set(x - S.ox + (pk % 2) * 2 * S.ox + (((k * 7) % 5) - 2) * 0.012, FL + Ht + 0.1 + k * 0.012, tz - S.oz + Math.floor(pk / 2) * 2 * S.oz + (((k * 3) % 5) - 2) * 0.012);
+                  sl.rotation.y = (((k * 5 + pk * 3) % 7) - 3) * (key === "ba" ? 0.045 : 0.06); sl.castShadow = true; sl.userData.noPick = true; sg.add(sl);
+                }
+                ctx2.labels.push({ text: w, x, y: FL + Ht + (S.rows && i % 2 ? 1.62 : 0.9), z: tz, size: S.ls, box: true, far: 70, layers: lay2 });
+              });
+              ctx2.labels.push(key === "ba" ? { text: "חמשה חותמות, בארמית — בן עזאי (שקלים ה, ג)", x: cx, y: FL + 3.8, z: tz, size: 1.0, layers: lay2 }
+                : { text: "ארבעה חותמות — עגל, זכר, גדי, חוטא (שקלים ה, ג)", x: cx, y: FL + 3.8, z: tz, size: 1.0, layers: lay2 });
+            }
           };
           const [nwX, nwZ] = chC(-1, -1), [neX, neZ] = chC(1, -1);
           const sA = new Group();
@@ -4341,7 +4368,8 @@
       // GAZIT_GAP_603: אמה וחומש בין תלמיד לתלמיד (אמה עד עכשיו; התלמיד רחב 1.04, כלומר רווח של 0.16), והשורות 1.08, 1.86 ו־2.64 מן המיתר (חומש אמה
       // קרוב יותר למיתר, כדי שקצות השורה החיצונה, שהתארכה, לא יגיעו אל רגלי הדיינים במקום שחצי הגורן מתעקל)
       PPG.crowd(stStraight, [1.08, 1.86, 2.64].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [CX - dx, CZ + (i - 11) * 1.2, -Math.PI / 2])), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
-      ctx2.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; return this.mode; } };
+      ctx2.shared.sanhedrinRows = { mode: "round", tyR: null, tyS: null, set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight";
+        if (this.tyR) this.tyR.visible = this.mode === "round"; if (this.tyS) this.tyS.visible = this.mode === "straight"; return this.mode; } };   // TY_STRAIGHT_700: גם בשיטת תפארת ישראל
       // the two scribes of the judges stand in front of them, one at the right and one at the left (Sanhedrin 4:3)
       // SCRIBES_WEST_603 (יוני, 16.12.2026: ״מערב״): הסופרים עומדים ממערב לפס (עד עכשיו חצי אמה ממזרח לו, בצד הקודש)
       PPG.crowd(gzSit, [-(EA - 8.12), EA - 8.12].map((sx) => [CX - 0.55, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
@@ -4363,8 +4391,8 @@
       // בראש העגול מזה, וא׳ מזה. והבעלי דינין ועדים עומדים ברווח העגול״. חצי הגורן פתוח לדרום: ראשו בצפון, ושני קצותיו על המיתר (z ‎-82.6),
       // שתים עשרה אמה וחצי מצפון לפס. הלשכה רחבה אחת עשרה אמה מבפנים, ולכן חצי הגורן צר וארוך: רוחבו 9.35 ועומקו 26.35 (בחירת מודל), וכל
       // דיין יושב על 0.74 אמה, כמו בשיטה האחרת. הוא באמצע רוחב הלשכה, ומשני צדדיו כארבע חמישיות האמה (TY_CENTER_603).
-      // שלוש שורות התלמידים - כעגולה (רש״י), זו בתוך זו, פניהם אל הדיינים; בראש העגול פניהם לצפון. ״שורות פשוטות״ (יד רמה) אינן נכנסות
-      // ברוחב הזה, ולכן בשיטה הזאת השורות תמיד כעגולה. הזקן של הפייס - בחול, בצפון־מערב, מול עיגול הפייס (55-payis.js, gazitReading.elder)
+      // שלוש שורות התלמידים - כעגולה (רש״י), זו בתוך זו, פניהם אל הדיינים; בראש העגול פניהם לצפון. ״שורות פשוטות״ (יד רמה) - TY_STRAIGHT_700:
+      // ישרות, ובראש ה־U חוצות ישר (עד 7.0.0 בשיטה הזאת תמיד כעגולה). הזקן של הפייס - בחול, בצפון־מערב, מול עיגול הפייס (55-payis.js, gazitReading.elder)
       // TY_ROUND_603 (יוני, 16.12.2026, על חצי האליפסה המחודדת: ״כך זה מצוין רק מעוגל יותר״): צורת U - שני צדדים ישרים (TL) וראש של חצי עיגול
       // שלם בצפון (רדיוס TA), במקום חצי אליפסה. אותו רוחב ואותו עומק
       const TA = 4.325, TB = 26, TL = TB - TA, TX = 83.5, TZ = -82.6;   // TY_CENTER_603 (יוני: ״תמרכז את הלשכה בשיטת התפארת ישראל״): באמצע רוחב הלשכה (x 84.175 עד עכשיו, ומעבר של אמה וחצי לאורך הכותל המערבי)
@@ -4397,8 +4425,23 @@
       PPG.crowd(gzTY, PPG.facing(tyU(TA, TL, 0.3 * PS, 71), [TX, TZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
       // שלוש השורות: באותה צורת U, זו בתוך זו - רוחבן 2.6, 1.6 ו־0.6 מן הציר - עשרים ושלושה בכל שורה. TY_NORTH_603 (יוני: ״התלמידים, פניהם
       // לצפון״; תפארת ישראל: ״פניהן לצפון ואחוריהן לדרום״): כל התלמידים פונים לצפון, אל הנשיא
-      const tyRows = [2.6, 1.6, 0.6].map((a) => tyU(a, TL, 0, 23, 0.02, 0.98));
-      PPG.crowd(gzTY, tyRows.flat().map((p) => [p[0], p[1], Math.PI]), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
+      // TY_STRAIGHT_700 (יוני, 21.12.2026 00:39: ״בשיטת התפא״י לא רואים את ההבדל בים כעגולה לשורה פשוטה״; 01:03, על ההצעה ב׳ - ״כך״): גם בשיטה
+      // הזאת שתי הצורות, לפי השורה ״שורות התלמידים״ (sanhedrinRows): כעגולה (רש״י) - כמו שהיה; שורות פשוטות (יד רמה) - כל שורה ישרה לאורך שני
+      // הצדדים, ובראש ה־U חוצה ישר, בזוויות (U מרובע). עד כאן בשיטה הזאת השורות תמיד כעגולה. ראש השורה החיצונה 2.25 צפונה מתחילת העיגול (לא 2.6):
+      // שהפינה לא תיגע בספסל הדיינים (פנימו ברדיוס 3.765). צורת הפינות - בחירת מודל
+      const tyUsq = (a, L, n, f0 = 0, f1 = 1) => {
+        const r = a, h = Math.min(a, 2.25), side = L + h, tot = 2 * side + 2 * r, out = [];
+        for (let k = 0; k < n; k++) {
+          const d = tot * (f0 + (f1 - f0) * (k + 0.5) / n); let x, v;
+          if (d <= side) { x = r; v = d; } else if (d <= side + 2 * r) { x = r - (d - side); v = side; } else { x = -r; v = side - (d - side - 2 * r); }
+          out.push([TX + x, TZ - v]);
+        }
+        return out;
+      };
+      const tyRowsR = new Group(), tyRowsS = new Group(); tyRowsS.visible = false; gzTY.add(tyRowsR, tyRowsS);
+      const tyRows = [2.6, 1.6, 0.6].map((a) => tyU(a, TL, 0, 23, 0.02, 0.98)), tyRowsQ = [2.6, 1.6, 0.6].map((a) => tyUsq(a, TL, 23, 0.02, 0.98));
+      PPG.crowd(tyRowsR, tyRows.flat().map((p) => [p[0], p[1], Math.PI]), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
+      PPG.crowd(tyRowsS, tyRowsQ.flat().map((p) => [p[0], p[1], Math.PI]), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       // ״וב' סופרי הדיינין עומדים א' בראש העגול מזה, וא׳ מזה״ - בשני קצות חצי הגורן, פניהם לצפון
       PPG.crowd(gzTY, [TX - TA + 0.6, TX + TA - 0.6].map((sx) => [sx, TZ + 1.1, Math.PI]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
       lblL("הסנהדרין הגדולה — שבעים ואחד, כחצי גורן, פניהם לדרום (תפארת ישראל)", TX, 22.5, TZ - TB * 0.55, 1.8, "gazitTY");
@@ -4421,12 +4464,14 @@
         const fr = ovalPts(EA * 0.86, 3.28, 23, 0.1 * Math.PI, 0.9 * Math.PI)[22];
         ringAt(stRound, fr[0], fr[1]);
         ringAt(stStraight, CX - 2.64, CZ + (22 - 11) * 1.2);
-        const ft = tyRows[0][22];
-        ringAt(gzTY, ft[0], ft[1]);
+        const ft = tyRows[0][22], fq = tyRowsQ[0][22];
+        ringAt(tyRowsR, ft[0], ft[1]); ringAt(tyRowsS, fq[0], fq[1]);   // TY_STRAIGHT_700
         ctx2.layers.gazitRowsRound = stRound; ctx2.layers.gazitRowsStraight = stStraight;
         ctx2.labels.push({ text: "הראשון לסמיכה", x: fr[0], y: FY + 3.3, z: fr[1], size: 0.9, layers: ["gazitMeiri", "gazitRowsRound"] });
         ctx2.labels.push({ text: "הראשון לסמיכה", x: CX - 2.64, y: FY + 3.3, z: CZ + 13.2, size: 0.9, layers: ["gazitMeiri", "gazitRowsStraight"] });
-        lblL("הראשון לסמיכה", ft[0], FY + 3.3, ft[1], 0.9, "gazitTY");
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: ft[0], y: FY + 3.3, z: ft[1], size: 0.9, layers: ["gazitTY", "gazitRowsRound"] });   // TY_STRAIGHT_700
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: fq[0], y: FY + 3.3, z: fq[1], size: 0.9, layers: ["gazitTY", "gazitRowsStraight"] });
+        ctx2.shared.sanhedrinRows.tyR = tyRowsR; ctx2.shared.sanhedrinRows.tyS = tyRowsS; ctx2.shared.sanhedrinRows.set(ctx2.shared.sanhedrinRows.mode);
       }
       ctx2.shared.sanhedrin = { seats: fi };
       // GAZIT_LIFT_603 (הבדיקה של 16.12.2026; ISRAEL_LIFT_N2: בשיטת תנא קמא ״לשכת הגזית עולה עם עזרת ישראל״): מאז שהלשכה הוארכה לצפון, ומאז הזזת
@@ -4773,7 +4818,7 @@
     const walkBar = (x0, x1, z0, z1, y0, rot) => { const m = new Mesh(new BoxGeometry(Math.max(0.05, x1 - x0), 3.6, Math.max(0.05, z1 - z0)), WALL_SEE); m.position.set((x0 + x1) / 2, y0 + 1.8, (z0 + z1) / 2); if (rot) m.rotation.y = rot; m.userData.noPick = true; m.userData.walkFloor = true; m.castShadow = m.receiveShadow = false; g.add(m); return m; };
     // a0: כיוון המעלה התחתונה (ברירת המחדל A0 - מערבה). WALK_DRIVE_503: בתוספות יום טוב ״בפתח ההוא מיד היתה המסבה״ - המעלה התחתונה ליד
     // הפתח הצפוני (60°, צפון־מזרח); כשהייתה במערב, הנכנס בפתח עמד בכיס שממזרח למסיבה, והסיבוב התחתון חסם את דרכו אל רגלה
-    const spiral = (Y0, YT, key, noLanding, a0) => {   // noLanding: בלי רחבה - סביבה רצפה בגובה ראשה (שיטת התוספות)
+    const spiral = (Y0, YT, key, noLanding, a0, ramp) => {   // noLanding: בלי רחבה - סביבה רצפה בגובה ראשה (שיטת התוספות); ramp - כבש בלי מעלות (RAMP_TY_700)
       const A0 = a0 === undefined ? A0W : a0;
       // המעלה העליונה פונה מזרחה, אל הרחבה: (N - 1) * 30° + 180° = 360° - כלומר N = 7 + 12k (43 עד כאן); הקרוב לרום מעלה של 0.342
       // (בלי רחבה - יוצאים מן המעלה העליונה לכל צד, ולכן N לפי רום המעלה בלבד; רום של 0.342 משאיר מקום לראש מתחת לסיבוב שמעליו)
@@ -4787,11 +4832,25 @@
       const stairG = new Group();
       // MESIBAH_WALK_488: מצב הליכה עולה ויורד בה (shared/90-entry.js ent_walkSpiral); off - כשהשיטה שלה אינה מוצגת
       const S = { x: SX, z: SZ, y0: Y0, y1: YT, r1: 2.75, rm: 1.45, v: 3.2, out: noLanding ? [SX + Math.cos(TA) * 3.6, SZ - Math.sin(TA) * 3.6] : [(LX0 + LX1) / 2, SZ], off: key !== CH3.mode };   // out: אל הרחבה ממזרח למעלה העליונה (עד כאן לקצה הרחבה, באלכסון - והוא יצא מן המעלה אל האוויר)
+      S.rise = RISE; S.a0 = A0;   // TYT_PART_700: לפתח שתחת המעלות
       CH3.spirals[key] = S;
       ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([S]);
       g.add(stairG);
       H2.cyl(g, 0.45, 0.45, YT - Y0 + 3.6, M2.stoneSmooth, SX, Y0, SZ, 12);   // העמוד - עד 3.6 מעל ראש המסיבה (WALK_DRIVE_503: כשהיה 0.7 מעליה, ההולך קפץ עליו ונפל ממנו אל הסיבוב שמתחת)
-      for (let i = 0; i < N; i++) {
+      if (ramp) {
+        // RAMP_TY_700 (יוני, 21.12.2026 01:35, ״ב: כן״): היכין (מידות ה, כב; 819:669): ״ומשם מסבה כמין כבש בלי מעלות ומדהולכת בעיגול נקראת
+        // מסיבה״ - בשיטת בועז ותפארת ישראל המסבה כבש סובב, בלי מעלות: משטח משופע אחד סביב העמוד, מאותה תחילה ועד אותו סוף, ברוחב המעלות
+        // (מן העמוד עד 2.65) ובעובי שליש אמה. העובי - בחירת מודל
+        const nA = N * 6, r0 = 0.45, r1 = 2.65, TH = 0.36, dA = Math.PI * 2 / PER, pos = [], uv = [], idx = [];
+        for (let k = 0; k <= nA; k++) {
+          const f = k / nA, aa = A0 - dA / 2 + f * N * dA, y = Y0 + f * (YT - Y0);
+          for (const [r, yy] of [[r0, y], [r1, y], [r0, y - TH], [r1, y - TH]]) { const x = SX + Math.cos(aa) * r, z = SZ - Math.sin(aa) * r; pos.push(x, yy, z); uv.push(x, z + yy * 0.3); }
+        }
+        for (let k = 0; k < nA; k++) { const b = k * 4, c = (k + 1) * 4;
+          idx.push(b, b + 1, c + 1, b, c + 1, c, b + 2, c + 2, c + 3, b + 2, c + 3, b + 3, b + 1, b + 3, c + 3, b + 1, c + 3, c + 1, b, c, c + 2, b, c + 2, b + 2); }
+        const rg = new BufferGeometry(); rg.setAttribute("position", new Float32BufferAttribute(pos, 3)); rg.setAttribute("uv", new Float32BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
+        const rm = new Mesh(rg, M2.stoneSmooth); rm.castShadow = rm.receiveShadow = true; g.add(rm);
+      } else for (let i = 0; i < N; i++) {
         const a = A0 + i * Math.PI * 2 / PER;
         const st = H2.box(stairG, 2.4, RISE, 1.05, M2.stoneSmooth, SX, Y0 + i * RISE, SZ);
         st.geometry.translate(1.45, 0, 0);
@@ -4800,7 +4859,7 @@
       if (!noLanding) H2.box(g, LX1 - LX0, 0.7, LAND_Z1 - (SZ - 1.1), M2.stoneSmooth, (LX0 + LX1) / 2, YT - 0.7, (SZ - 1.1 + LAND_Z1) / 2);   // הרחבה שבראשה, אל גג בית הפרוה
       const RR = 2.55, RH = 1.1, rail = M2.cedar, tops = [];
       for (let i = 0; i < N; i++) {
-        const a = A0 + i * Math.PI * 2 / PER, x = SX + Math.cos(a) * RR, z = SZ - Math.sin(a) * RR, y = Y0 + (i + 1) * RISE;
+        const a = A0 + i * Math.PI * 2 / PER, x = SX + Math.cos(a) * RR, z = SZ - Math.sin(a) * RR, y = Y0 + (i + (ramp ? 0.5 : 1)) * RISE;   // (בכבש - פני המשטח באותה זווית)
         if (i < 2 || (noLanding ? i >= N - 2 : onLand(x, z))) { tops.push(null); continue; }   // (בלי רחבה: שתי המעלות העליונות פתוחות אל הרצפה; ושתי התחתונות - פתוחות לנכנס מן הרצפה, WALK_DRIVE_503)
         H2.box(stairG, 0.12, RH, 0.12, rail, x, y, z);
         tops.push(new Vector3(x, y + RH, z));
@@ -4853,24 +4912,38 @@
       const s4 = H2.box(g, 80.7 - 77.5, RT - (YT + DHT), ET, encM, (77.5 + 80.7) / 2, YT + DHT, EZ1 - ET / 2);
       const rf = H2.box(g, EX1 - EX0 + 0.8, 0.5, EZ1 - EZ0 + 0.8, M2.stoneSmooth, (EX0 + EX1) / 2, RT, (EZ0 + EZ1) / 2);
       for (const m of [w, e, s1, s2, s3, s4, rf]) { m.castShadow = m.receiveShadow = true; }
+      // UNIFORM_STONE_700: ארבעת חלקי הכותל הדרומי (מעל גג המדיחין ומעל הרחבה, סביב הפתח לגג בית הפרוה) - מרקם אחד, מרצפת העזרה, כמו המחיצה שתחתיו
+      for (const m of [s1, s2, s3, s4]) uvLike(m, EX0, EX1, Y0, RT, EZ1 - ET, EZ1);
       ctx2.lishkotCut.push(rf);
     });
     // בועז ותפארת ישראל: הכותל הצפוני שלם, ובין המסיבה למדיחין אין כותל
     intoCH(CH3.ty, () => {
       const n = H2.box(g, EX1 - EX0, 30.7 + 5.2 - LV.KOH, ET, encM, (EX0 + EX1) / 2, LV.KOH, EZ0 + ET / 2); n.castShadow = n.receiveShadow = true; SOUTH_FRONT.push(n);
-      lbl("המסיבה — בתוך לשכת המדיחין, ״חדר לפנים מחדר״ (בועז; תפארת ישראל; צורת בית שני)", (EX0 + EX1) / 2, 30.7 + 8.2, EZ0 - 0.5, 1.0);
+      // CH3_FRONT_700 (יוני, 21.12.2026 01:35: ״ג - ר[ק] בלי בלאגן עין״): תווית אחת קצרה על החזית, במקום התווית הארוכה שמעל המגדל (הלשון - בכרטיס)
+      lbl("אין פתח לעזרה — נכנסים דרך לשכת המדיחין", (EX0 + EX1) / 2, LV.KOH + 4.4, EZ0 - 0.6, 0.85);
     });
     // המסיבה - לכל שיטה שלה: בבועז ותפארת ישראל רגלה במערב, ובתוספות יום טוב - בפתח הצפוני (ראו spiral, a0)
-    intoCH(CH3.ty, () => spiral(LV.KOH, 30.7, "ty"));
+    intoCH(CH3.ty, () => spiral(LV.KOH, 30.7, "ty", false, undefined, true));   // RAMP_TY_700: כבש בלי מעלות
     intoCH(CH3.tyt, () => spiral(LV.KOH, 30.7, "tyt", false, Math.PI / 3));
     // תוספות יום טוב: פתח לעזרה בכותל הצפוני סמוך לפרוה, ומחיצה בין המסיבה ובין המדיחין (מן הרצפה עד גג המדיחין)
     intoCH(CH3.tyt, () => {
       const Y0 = LV.KOH, H = 30.7 + 5.2 - Y0, DX0 = 77.6, DX1 = 80.0, DH = 4.0;
       const n1 = H2.box(g, DX0 - EX0, H, ET, encM, (EX0 + DX0) / 2, Y0, EZ0 + ET / 2), n2 = H2.box(g, EX1 - DX1, H, ET, encM, (DX1 + EX1) / 2, Y0, EZ0 + ET / 2);
       const n3 = H2.box(g, DX1 - DX0, H - DH, ET, encM, (DX0 + DX1) / 2, Y0 + DH, EZ0 + ET / 2);
-      const pt = H2.box(g, 77 - EX0, 13.5, 0.4, encM, (EX0 + 77) / 2, Y0, EZ1 - 0.2);
-      for (const m of [n1, n2, n3, pt]) { m.castShadow = m.receiveShadow = true; SOUTH_FRONT.push(m); }
-      lbl("המסבה — ״הפתח האחר... סמוך לשל פרוה ובפתח ההוא מיד היתה המסבה״, ״מחולקת במחיצה״ (תוספות יום טוב)", (EX0 + EX1) / 2, 30.7 + 8.2, EZ0 - 0.5, 1.0);
+      // TYT_PART_700 (יוני, 21.12.2026 01:34: ״43. א - כן״): ״ולדעתי היתה המסבה במעלותיה מצד שאל המדיחין מחולקת במחיצה שהעולה עליה בבל
+      // יראה לתוך המדיחין. אבל מתחתית המעלות היו יכולים להשתמש שם בבית המדיחין״ (תוספות יום טוב, מידות ה, ג; 948:199). עד כאן כותל מלא מן
+      // הרצפה עד גג המדיחין. עכשיו המחיצה מתחילה בתחתית המעלות שעוברות לאורכה (המעלה השישית מלמטה ומעלה - שם הסיבוב הראשון פונה אל
+      // המדיחין), ומתחתיה פתוח אל המדיחין, לאורך המקום שהמעלות סמוכות לו (x 74.2 עד 77); ממערב לו - המחיצה מן הרצפה. גבולות הפתח - בחירת מודל
+      const SPt = CH3.spirals.tyt, RZ = SPt && SPt.rise ? SPt.rise : 0.42, yOp = Y0 + 6 * RZ - 0.05, XO = 74.2;
+      const pt = H2.box(g, XO - EX0, 13.5, 0.4, encM, (EX0 + XO) / 2, Y0, EZ1 - 0.2);
+      const pt2 = H2.box(g, 77 - XO, 13.5 - (yOp - Y0), 0.4, encM, (XO + 77) / 2, yOp, EZ1 - 0.2);
+      for (const m of [n1, n2, n3, pt, pt2]) { m.castShadow = m.receiveShadow = true; SOUTH_FRONT.push(m); }
+      // UNIFORM_STONE_700: הכותל הצפוני - מרקם אחד לשלושת חלקיו; המחיצה - מרקם אחד לשני חלקיה, ואותו מרקם כמו הכותל שמעליה (CH3.up, s1..s4):
+      // פניהם הדרומיים במישור אחד (z 55)
+      for (const m of [n1, n2, n3]) uvLike(m, EX0, EX1, Y0, Y0 + H, EZ0, EZ0 + ET);
+      for (const m of [pt, pt2]) uvLike(m, EX0, EX1, Y0, Y0 + H, EZ1 - ET, EZ1);
+      lbl("המחיצה", (XO + 77) / 2, yOp + 4.5, EZ1 - 0.6, 0.8);
+      lbl("הפתח השני — אל המסבה", (DX0 + DX1) / 2, Y0 + DH + 1.1, EZ0 - 0.6, 0.85);   // CH3_FRONT_700: קצרה, על הפתח עצמו (הלשון - בכרטיס)
     });
     // --- פשט התוספות: הלשכות תחת רצפת העזרה. רצפת הלשכות 7; גג הפרוה (רצפת בית הטבילה) בגובה רצפת העזרה, 16; תקרת המדיחין - ריצוף העזרה
     {
@@ -4927,7 +5000,7 @@
         // המדרגות היורדות מן העזרה אל המדיחין, לאורך כותלה המערבי, מן הדרום לצפון; ומעקה סביב פיהן בעזרה
         stairsR(g, { width: 1.4, totalRise: 16 - YF, steps: 18, dir: "S", x: 73.5, y: YF, z: 54.6, tread: 0.5 });   // ראשן 1.4 אמה מכותל העזרה הדרומי - שם נכנסים אליהן
         for (const [w2, d2, x2, z2] of [[0.12, 7.8, 74.26, 59.7], [0.12, 7.8, 72.74, 59.7], [1.64, 0.12, 73.5, 55.74]]) { H2.box(g, w2, 1.1, d2, M2.cedar, x2, 16, z2); walkBar(x2 - w2 / 2, x2 + w2 / 2, z2 - d2 / 2, z2 + d2 / 2, 16); }
-        lbl("יורדים ללשכת המדיחין — ״שהיתה תחת הקרקע״ (תוספות יומא לא.)", 73.5, 21.5, 61, 1.0);
+        lbl("יורדים ללשכת המדיחין", 73.5, 19.4, 56.2, 0.9);   // CH3_FRONT_700: קצרה, מעל פי המדרגות (״שהיתה תחת הקרקע״ - בכרטיס)
         // חדר המסיבה: כתליו מן הרצפה עד רצפת העזרה, ותקרתו רצפת בית הטבילה - ובה הפתח שהמסיבה עולה בו
         for (const [w2, d2, x2, z2] of [[EX1 - EX0, ET, (EX0 + EX1) / 2, EZ0 + ET / 2], [ET, EZ1 - EZ0, EX0 + ET / 2, (EZ0 + EZ1) / 2], [ET, EZ1 - EZ0, EX1 - ET / 2, (EZ0 + EZ1) / 2]]) H2.box(g, w2, 16 - YF, d2, encM, x2, YF, z2);
         H2.box(g, EX1 - EX0, 0.3, EZ1 - EZ0, M2.marble, (EX0 + EX1) / 2, YF, (EZ0 + EZ1) / 2);   // רצפת חדר המסיבה, כרצפת הלשכות

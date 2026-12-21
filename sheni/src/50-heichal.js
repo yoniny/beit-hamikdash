@@ -29,6 +29,32 @@
     geo.computeVertexNormals();
     return geo;
   }
+  // WIN_LIGHT_700 (יוני, 21.12.2026 00:35: ״אמור להראות אור שיוצא מבית המקדש כפי שמבואר בראשונים - אל תעשה לי קרן מעצבנת תעשה אור
+  // אמתי שיוצא משם״; 00:39: ״אני דיברתי על שקופים אטומים בב1 אבל לכאו׳ היה גם בב2״): כבבית הראשון (src/50-heichal.js hei_winLight) -
+  // ״שקופים אטומים״, ״לא לאורה אני צריך״ (מנחות פו:); המהר״ל: ״מבית המקדש יצא האורה... ממנו מתפשט האור לכל המציאות״. הקצה הפנימי
+  // מאיר, הדפנות מוארות ממנו, וזוהר רך סביב הפתח, חזק יותר בלילה; בלי קרן ובלי מקור אור. noFire - אינו ״אש״ של הלילה. בחירת מודל
+  function hei_winLight(parent, cx, mats, o) {
+    const G = new Group(); G.name = "winLight"; G.userData.noFire = true; parent.add(G);
+    // WIN_WARM_700 (בדיקת הצילומים, 21.12.2026): האור היה לבן, ודפנות החלון כולן לבנות כמעט - כקופסה זוהרת. עכשיו גוון של אור נרות
+    // (צהוב־כתום), ודפנות החלון מוארות פחות ודועכות מהר יותר אל הפתח החיצון, כך שאבן החלון נראית; ההילה ביום חלשה (0.12), ובלילה חזקה
+    const out = [], WARM = [1.0, 0.8, 0.52];
+    const inM = new MeshBasicMaterial({ color: new Color(1.0, 0.86, 0.6), toneMapped: false });
+    out.push(instMesh(G, new PlaneGeometry(o.iw, o.ih), inM, mats.map((m) => m.clone().multiply(new Matrix4().makeTranslation(0, 0, -o.depth + 0.15))), false));
+    const wg = hei_splayGeo(o.ow - 0.02, o.oh - 0.02, o.iw - 0.01, o.ih - 0.01, o.depth), pa = wg.attributes.position, col = new Float32Array(pa.count * 3);
+    for (let i = 0; i < pa.count; i++) { const f = Math.pow(Math.min(1, Math.max(0, -pa.getZ(i) / o.depth)), 2.6) * 0.4; /* (חזק ליד הקצה, ונחלש מהר אל הפתח - שיראו את עומק החלון) */ col[i * 3] = WARM[0] * f; col[i * 3 + 1] = WARM[1] * f; col[i * 3 + 2] = WARM[2] * f; }
+    wg.setAttribute("color", new BufferAttribute(col, 3));
+    const wM = new MeshBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    out.push(instMesh(G, wg, wM, mats, false));
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d");
+    const gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,232,190,0.95)"); gr.addColorStop(0.22, "rgba(255,214,150,0.5)"); gr.addColorStop(0.55, "rgba(255,200,130,0.14)"); gr.addColorStop(1, "rgba(255,196,120,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+    const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+    const sM = new SpriteMaterial({ map: tx, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.12 });
+    const v = new Vector3(), q = new Quaternion(), sc = new Vector3(), zv = new Vector3();
+    for (const m of mats) { m.decompose(v, q, sc); zv.set(0, 0, 1).applyQuaternion(q); const sp = new Sprite(sM); sp.position.copy(v).addScaledVector(zv, 0.5); sp.scale.set(o.ow * 1.7, o.oh * 1.9, 1); sp.userData.noPick = true; sp.raycast = () => {}; G.add(sp); out.push(sp); }
+    if (Array.isArray(cx.animated)) { let last = -1; cx.animated.push(() => { const D = cx.shared && cx.shared.daytime, k = D && typeof D.nightK === "function" ? D.nightK() : 0; if (Math.abs(k - last) < 0.01) return; last = k; sM.opacity = 0.12 + 0.5 * k; inM.color.setRGB(1.0, 0.86 - 0.04 * k, 0.6 - 0.06 * k); }); }
+    return out;
+  }
   function instMesh(parent, geo, mat, mats, shadows = true) {
     const im = new InstancedMesh(geo, mat, mats.length);
     mats.forEach((mm, i) => im.setMatrixAt(i, mm));
@@ -2318,6 +2344,8 @@
     instMesh(g, winG, winMat, winN, false);
     instMesh(g, backG, backMat, backN, false);
     cut.push(instMesh(g, winG, winMat, winS, false), instMesh(g, backG, backMat, backS, false));
+    const WLO = { ow: 3, oh: 2.5, iw: 1, ih: 1, depth: 4 };   // WIN_LIGHT_700
+    hei_winLight(g, ctx2, winN, WLO); cut.push(...hei_winLight(g, ctx2, winS, WLO));
     // HEI_WINDOWS_488: THE HEICHAL'S AND THE HOLY OF HOLIES' WINDOWS over the cells' roofs (52), in the house's wall (z 10..16; the west
     // wall x -65.5..-71.5), and a gilded dome over each - the Yachin (Middot 4:24, 819:526): "ושם היה חלונות ההיכל, וחלונות של ק"ק, וחלונות
     // העלייה של היכל. ועל כל חלון היה כיפה מוזהבת"; (3:76, 819:465): "לתוס' גיטין [ד"ז א'] בשם הגאונים, היו כיפות מוזהבות ממעל להחלונות
@@ -2338,16 +2366,18 @@
       const DOMES = [];   // ATAROT_488: the domes - the Geonim and Yachin; hidden in Rashi's reading (below)
       instMesh(g, winG, winMat, wN, false); instMesh(g, backG, backMat, bN, false); DOMES.push(instMesh(g, domeG, domeM, dN, false)); instMesh(g, pG, dayM, pN, false);
       cut.push(instMesh(g, winG, winMat, wS, false), instMesh(g, backG, backMat, bS, false), DOMES[DOMES.push(instMesh(g, domeG, domeM, dS, false)) - 1], instMesh(g, pG, dayM, pS, false));
+      hei_winLight(g, ctx2, wN, WLO); cut.push(...hei_winLight(g, ctx2, wS, WLO));   // WIN_LIGHT_700
       // the Holy of Holies' west wall: two
       const wW = [], bW = [], dW = [], pW = [];
       for (const z of [-5, 5]) { wW.push(m4(-71.55, WY, z, 0, -Math.PI / 2, 0)); bW.push(m4(-71.55 + 3.9, WY, z, 0, -Math.PI / 2, 0)); dW.push(m4(-71.55, HW_Y1 + 0.1, z, 0, -Math.PI / 2, 0)); pW.push(m4(-64.85, WY, z, 0, Math.PI / 2, 0)); }
       instMesh(g, winG, winMat, wW, false); instMesh(g, backG, backMat, bW, false); DOMES.push(instMesh(g, domeG, domeM, dW, false)); instMesh(g, pG, dayM, pW, false);
+      hei_winLight(g, ctx2, wW, WLO);   // WIN_LIGHT_700
       // YACHIN_WIN_501: the two windows of the gate's wall toward the ulam (the wall itself - gateWall, below, with their holes): the reveal
       // on its ulam face (x 1.5), the dark back, the dome over each on the ulam's side (with DOMES), the square of daylight inside
       { const wE = [], bE = [], dE = [], pE = [];
         for (const z of [-2.75, 2.75]) { wE.push(m4(1.55, WY, z, 0, Math.PI / 2, 0)); bE.push(m4(1.55 - 3.9, WY, z, 0, Math.PI / 2, 0)); dE.push(m4(1.55, HW_Y1 + 0.1, z, 0, Math.PI / 2, 0)); pE.push(m4(-4.56, WY, z, 0, -Math.PI / 2, 0)); }
         const gE = new Group(); g.add(gE); (ctx2.sectionCut = ctx2.sectionCut || []).push(gE);   // SECTION_E_700: בקבוצה משלהם - עם הכותל בחתך (נראות הכיפות לפי השיטה נשארת בכיפות עצמן)
-        instMesh(gE, winG, winMat, wE, false); instMesh(gE, backG, backMat, bE, false); DOMES.push(instMesh(gE, domeG, domeM, dE, false)); instMesh(gE, pG, dayM, pE, false); }
+        instMesh(gE, winG, winMat, wE, false); instMesh(gE, backG, backMat, bE, false); DOMES.push(instMesh(gE, domeG, domeM, dE, false)); instMesh(gE, pG, dayM, pE, false); hei_winLight(gE, ctx2, wE, WLO); }   // WIN_LIGHT_700
       ctx2.labels.push({ text: "חלונות ההיכל — מעל גגי התאים (יכין, מידות ד, ג, אות כד)", x: -24, y: 62.5, z: 19, size: 1.3 });   // FABLE_FIX_500 (F7): the mishnah and the letter, as the cards
       // ATAROT_488 (the user, 8.12.2026 19:08, of his sources on Middot 3:8 "ורואין את העטרת": "לכתוב את המקורות ולהוסיף מתג"; 19:14 "רק
       // לחלם ולטוביה - כתוב מפורש!"): TWO READINGS of the crowns in the windows (the row sh112; ctx2.shared.atarot.set("geonim" | "rashi")).
@@ -6204,6 +6234,11 @@
           if (on === HOUSE_SLOPE.on) return this.current;
           HOUSE_SLOPE.on = on;
           apply(on);
+          // SLOPE_FLOOR_700: מטריצות העולם של מה שזז - מיד, ולא רק בציור הבא: מה שמודד את הרצפה בקרן לפני הציור (הכהנים של עבודת
+          // הבוקר, ההולך) מצא עד עכשיו את הרצפה במקומה הקודם
+          sg.updateMatrixWorld(true);
+          if (ves) ves.updateMatrixWorld(true);
+          if (wedgeM) wedgeM.updateMatrixWorld(true);
           try { LULHOLE.ready(); } catch (_) {}   // CELLS_SPLIT_502: the lul's sill on the floor
           const grp = ctx2.root.getObjectByName("labels");
           for (const l of lowL) {

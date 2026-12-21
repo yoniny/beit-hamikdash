@@ -2721,7 +2721,11 @@
     // (five): חמשת החלקים, כסדר לשונו - ״המפתן האחד, והמזוזות מכאן ומכאן שתים הרי שלש, והמשקוף שעליו עשוי כשתים״. שניהם דולקים ביחד
     // (ctx.shared.devirPentEdges), וכל אחד נראה רק בקריאה שלו. צורת המספרים וגודלם - בחירת מודל
     const devEdgeGroups = [];
-    const devEdgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: false });
+    // FLUSH_NUMS_700 (יוני, 21.12.2026 00:33: ״אין דרך להציג את זה בלי חתך, בפרט שלא כל המס׳ מוצגים ובכל תזוזה הם לא נצמדים למזוזה״; 00:39:
+    // ״השאלה אם אפשר להציג בלי חתך?״): הקווים והמספרים צוירו מעל הכול (depthTest כבוי) - דרך הזהב, כמו חתך - והמספרים היו תוויות שפונות
+    // תמיד אל העין, ולכן זזו ביחס למזוזה והסתירו זה את זה. עכשיו הקווים נראים רק במקום שהצלע עצמה נראית, וכל מספר כתוב שטוח על הצלע
+    // שלו (devNumFlat), ונראה ממנה. צלע 5 בקריאת ״ואני אומר״ צמודה לקצה הכותל ואינה נראית - המספר שלה על פני הכותל שאל ההיכל, ליד החיבור
+    const devEdgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: true });
     const devNumSprite = (n, col) => {
       const cv = document.createElement("canvas"); cv.width = cv.height = 96; const c = cv.getContext("2d");
       c.fillStyle = col || "rgba(42,32,22,0.88)"; c.beginPath(); c.arc(48, 48, 44, 0, Math.PI * 2); c.fill();
@@ -2730,6 +2734,23 @@
       const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
       const sp = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.renderOrder = 6; sp.scale.set(0.85, 0.85, 1);
       sp.userData.noPick = true; sp.raycast = int_noRaycast; return sp;
+    };
+    // FLUSH_NUMS_700: a number written flat on a face - the same dark disc and light digit; (nx, nz) the face's outward normal in the plan
+    const devNumTex = {};
+    const devNumFlat = (n, x, y, z, nx, nz, size, up) => {   // (up - שוכב על פני שטח אופקי, פונה למעלה)
+      let tx = devNumTex[n];
+      if (!tx) {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 96; const c = cv.getContext("2d");
+        c.fillStyle = "rgba(42,32,22,0.92)"; c.beginPath(); c.arc(48, 48, 44, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#fff6c0"; c.lineWidth = 5; c.stroke();
+        c.fillStyle = "#fff6c0"; c.font = "700 58px 'Segoe UI', Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(n), 48, 52);
+        tx = devNumTex[n] = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+      }
+      const m = new Mesh(new PlaneGeometry(size || 0.62, size || 0.62), new MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      if (up) { m.position.set(x, y + 0.015, z); m.rotation.set(-Math.PI / 2, 0, Math.PI / 2); }   // (ראש המספר אל המערב - קריא למי שעומד בהיכל)
+      else { m.position.set(x + nx * 0.015, y, z + nz * 0.015); m.rotation.y = Math.atan2(nx, nz); }
+      m.renderOrder = 6; m.userData.noPick = true; m.raycast = int_noRaycast;
+      return m;
     };
     const devEdgesOf = (eg, meshes) => {
       for (const o of meshes) {
@@ -2800,7 +2821,7 @@
           const eg = new Group();
           eg.name = "devir-pent-edges";
           eg.visible = false;
-          const edgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: false });
+          const edgeMat = new LineBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.95, depthTest: true });   // FLUSH_NUMS_700
           for (const o of vg.children) {
             if (!o.isMesh || !o.geometry || o.name === "devir-piers") continue;   // DEVIR_NUM_501: the posts and the lintel only - not the wall's pieces round the hole
             const ln = new LineSegments(new EdgesGeometry(o.geometry, 20), edgeMat);
@@ -2824,8 +2845,11 @@
               let nx = ez / len, nz = -ex / len; if ((mx - DX) * nx + (mz - s * (INT_DEVIR_HOLE + INT_DEVIR_CLEAR) / 4) * nz < 0) { nx = -nx; nz = -nz; }   // (outward)
               const wall = n === 5;
               // (יוני, 22:53: ״הצבעים... לא נעימים, תחזיר למצב הקודם ללא צבעים ומספור שחור״ - בלי משטחי הצבע, והמספרים בעיגול כהה)
-              const sp = devNumSprite(n); sp.scale.set(0.66, 0.66, 1);
-              sp.position.set(mx + nx * (wall ? -0.05 : 0.06), F + 3.6 + (n - 1) * 1.25, mz + nz * (wall ? -0.05 : 0.06)); eg.add(sp);
+              // FLUSH_NUMS_700: flat on its face; 5 (against the wall's end, not seen) - on the wall's heichal face beside the joint
+              // (FLUSH_NUMS_700: כולם באותו גובה, F + 5.5 - כל מספר על צלע אחרת, ואין עוד חפיפה שבגללה נערמו זה מעל זה; מן ההיכל רואים 1, 4 ו־5
+              // בשורה אחת, ומן הדביר - 2 ו־3)
+              if (wall) eg.add(devNumFlat(n, DX + TRK_T / 2, F + 5.5, mz + Math.sign(mz || s) * 0.55, 1, 0, 0.6));   // (מעט מן החיבור: המזוזה בולטת 0.31 מפני הכותל, ולא תסתירנו מלפני הפתח)
+              else eg.add(devNumFlat(n, mx, F + 5.5, mz, nx, nz, 0.6));
             }
           }
           vg.add(eg);
@@ -2865,9 +2889,12 @@
           const lintel = fiveParts.splice(1, 2), order = [fiveParts[0], posts5[0], posts5[1], lintel[0], lintel[1]];
           const eg5 = new Group(); eg5.name = "devir-five-edges"; eg5.visible = false;
           devEdgesOf(eg5, order);
-          const at = [[DX + 0.75, F + 0.55, 0], [DX + 0.75, F + INT_DEVIR_DOOR_H * 0.45, -(INT_DEVIR_CLEAR / 2 + 0.5)], [DX + 0.75, F + INT_DEVIR_DOOR_H * 0.45, INT_DEVIR_CLEAR / 2 + 0.5],
-            [DX + 0.75, F + INT_DEVIR_DOOR_H + 1.5, -half / 2], [DX + 0.75, F + INT_DEVIR_DOOR_H + 1.5, half / 2]];
-          at.forEach((p, i) => { const sp = devNumSprite(i + 1); sp.position.set(p[0], p[1], p[2]); eg5.add(sp); });
+          // FLUSH_NUMS_700: each number flat on its part's face toward the heichal (+x): the threshold's front (low), the posts' faces, the
+          // lintel's beams (at the middle of each beam: the beam's face there, its height by the slope)
+          const fx = DX + (TRK_T + 0.2) / 2, bx = DX + (TRK_T + 0.4) / 2;
+          eg5.add(devNumFlat(1, DX, F + 0.25, 0, 0, 0, 0.7, true));   // (על ראש המפתן, שטוח - פניו הקדמיים נמוכים מכדי מספר קריא)
+          for (const [n, s] of [[2, -1], [3, 1]]) eg5.add(devNumFlat(n, fx, F + INT_DEVIR_DOOR_H * 0.45, s * (INT_DEVIR_CLEAR / 2 + 0.5), 1, 0, 0.62));
+          for (const [n, s] of [[4, -1], [5, 1]]) eg5.add(devNumFlat(n, bx, F + INT_DEVIR_DOOR_H + rise / 2 + 0.3, s * half / 2, 1, 0, 0.5));
           vg.add(eg5);
           devEdgeGroups.push(eg5);
           if (ctx.shared.devirPentEdges) eg5.visible = !!ctx.shared.devirPentEdges.on;

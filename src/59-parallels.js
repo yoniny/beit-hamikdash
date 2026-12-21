@@ -503,40 +503,66 @@
       const PL_W = 1.0, PL_H = 0.22, PL_DY = 0.65;
       const plates = [];
       const tmp = new Group();
+      // UNIFORM_STONE_700 (יוני, 21.12.2026 01:54: ״אגב זה כך גם בבית החליפות בב1״): מסגרות החלונות וטורי הארזים שעל הכותל כאן נבנו
+      // בקופסאות שמרקמן מן 0 עד 1 בכל פאה - כל טור ארז, ארוך או קצר (בין החלונות), מתח את כל דוגמת העץ על אורכו, וכל מסגרת - את האבן.
+      // עכשיו מרקמם לפי מקומם בעולם, באמות, כמו טורי הארזים של האולם עצמו (hei_worldUV ב־50-heichal.js: פאות x -> (-z, y + v0), פאות z ->
+      // (x, y + v0), מעלה ומטה -> (x, -z)); v0 של טור ארז - מתחתיתו, כמו כל טור ארז של האולם (v0 = -תחתית הטור)
+      const chUV = (geo, px, py, pz, v0) => {
+        const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i) + px, yy = p.getY(i) + py, zz = p.getZ(i) + pz, ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+          if (ay >= ax && ay >= az) uv.setXY(i, x, -zz); else if (ax >= az) uv.setXY(i, -zz, yy + v0); else uv.setXY(i, x, yy + v0);
+        }
+        uv.needsUpdate = true;
+        return geo;
+      };
       // the windows on the wing room's west face (x XF), facing east: for one standing before them, the left is the south (c 0, z -18.2)
+      // UNIFORM_STONE_700: מה שעל כותל הבית עצמו (z ±16..±27: ארבעת החלונות הראשונים בכל שורה, וטורי הכותל שם) - בקבוצה נפרדת, שנעלמת
+      // עם כותל הבית בחתך ממזרח (ctx.sectionCut, ״פתח את העליות״) - עד כאן החלונות האלה ריחפו שם בלי כותל; מ־z ±27 - כותל האולם, שנשאר
+      const tmpE = new Group(), platesE = [];
       for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
         const z = -18.2 - c * 2.3, y = F + 2.4 + r * 1.3, k = r * 8 + c;
         const wi = WIN_WALL[2 - r][c] - 1;
+        const T = Math.abs(z) < 27 ? tmpE : tmp, PL = Math.abs(z) < 27 ? platesE : plates;
         { const q = new PlaneGeometry(PL_W, PL_H), uv = q.attributes.uv, cx = wi % 4, cy = Math.floor(wi / 4);
           for (let j = 0; j < uv.count; j++) uv.setXY(j, (cx + uv.getX(j)) / 4, (8 - cy - 1 + uv.getY(j)) / 8);
-          q.rotateY(Math.PI / 2); plates.push(q.translate(XF + 0.03, y + PL_DY, z)); }
-        const d = new Mesh(new PlaneGeometry(0.8, 0.8), nDark); d.position.set(XF + 0.02, y, z); d.rotation.y = Math.PI / 2; tmp.add(d);
+          q.rotateY(Math.PI / 2); PL.push(q.translate(XF + 0.075, y + PL_DY, z)); }   // UNIFORM_STONE_700 (0.03 עד כאן)
+        const d = new Mesh(new PlaneGeometry(0.8, 0.8), nDark); d.position.set(XF + 0.07, y, z); d.rotation.y = Math.PI / 2; T.add(d);   // UNIFORM_STONE_700: לפני טורי הכותל (0.02 עד כאן)
         // the reveal 0.3 deep, two shelves; [along the wall, up, width along, height, depth, out from the face]
         for (const [fz, fy, fw, fh, fd, fx] of [[0, 0.46, 1.0, 0.12, 0.3, 0.15], [0, -0.46, 1.0, 0.12, 0.3, 0.15], [-0.46, 0, 0.12, 0.8, 0.3, 0.15], [0.46, 0, 0.12, 0.8, 0.3, 0.15], [0, -0.07, 0.8, 0.035, 0.24, 0.13], [0, -0.30, 0.8, 0.035, 0.24, 0.13]]) {
-          const f = new Mesh(new BoxGeometry(fd, fh, fw), frameM); f.position.set(XF + fx, y + fy, z - fz); tmp.add(f);
+          const f = new Mesh(chUV(new BoxGeometry(fd, fh, fw), XF + fx, y + fy, z - fz, 0), frameM); f.position.set(XF + fx, y + fy, z - fz); T.add(f);   // UNIFORM_STONE_700
         }
         for (const [sy, n] of [[-0.07, 2], [-0.30, 3]]) for (let q = 0; q < n; q++) {   // the knives lie along the wall, side by side
           const kx = XF + (0.05 + (n === 3 ? 0.05 + q * 0.055 : 0.07 + q * 0.09));
           const ky = y + sy + 0.0175, sz0 = z + 0.36 - ((k + q) % 2) * 0.04, sheath = (k + q) % 3 === 0;
-          const bl = new Mesh(new BoxGeometry(0.012, 0.05, 0.5), sheath ? sheathM : bladeM); bl.position.set(kx, ky + 0.025, sz0 - 0.25); tmp.add(bl);
-          const tip = new Mesh(new BoxGeometry(0.012, 0.03, 0.06), sheath ? sheathM : bladeM); tip.position.set(kx, ky + 0.015, sz0 - 0.53); tmp.add(tip);
-          if (!sheath) { const sp = new Mesh(new BoxGeometry(0.012, 0.012, 0.5), bladeM); sp.position.set(kx, ky + 0.056, sz0 - 0.25); tmp.add(sp); }
-          const h = new Mesh(new BoxGeometry(0.03, 0.04, 0.17), handleM); h.position.set(kx, ky + 0.02, sz0 + 0.085); tmp.add(h);
+          const bl = new Mesh(new BoxGeometry(0.012, 0.05, 0.5), sheath ? sheathM : bladeM); bl.position.set(kx, ky + 0.025, sz0 - 0.25); T.add(bl);
+          const tip = new Mesh(new BoxGeometry(0.012, 0.03, 0.06), sheath ? sheathM : bladeM); tip.position.set(kx, ky + 0.015, sz0 - 0.53); T.add(tip);
+          if (!sheath) { const sp = new Mesh(new BoxGeometry(0.012, 0.012, 0.5), bladeM); sp.position.set(kx, ky + 0.056, sz0 - 0.25); T.add(sp); }
+          const h = new Mesh(new BoxGeometry(0.03, 0.04, 0.17), handleM); h.position.set(kx, ky + 0.02, sz0 + 0.085); T.add(h);
         }
       }
       { const pm = new Mesh(mergeGeometries(plates), plateM); pm.userData.noPick = true; tmp.add(pm); }
+      { const pm = new Mesh(mergeGeometries(platesE), plateM); pm.userData.noPick = true; tmpE.add(pm); }
       // CHALIFOT_BANDS_503 (יוני, 13.12.2026: ״תעשה את כולו כרותות ארזים — נראה לי שהוא מוגדר כחלק מן האולם״): הכותל שבו החלונות
       // (פני הכותל המזרחי של הבית בתוך חדר האגף) היה בחלקו z ±16..±27 אבן חלקה; עכשיו גם בו טור כרתת ארזים על כל שלושה טורי גזית, כמו
       // כל האולם (מלכים א ז, יב ״ולאלם הבית״; מצודת דוד, רלב״ג, מלבי״ם, רד״ק שם), בשני האגפים. הטור נקטע מול החלונות
-      { const winZ = []; for (let c = 0; c < 8; c++) winZ.push(-18.2 - c * 2.3);
-        for (const sgn of [-1, 1]) for (let yb = F + 3; yb < F + 34; yb += 4) {
-          const cuts = yb === F + 3 && sgn < 0 ? winZ.filter((z) => z > -27.4).map((z) => sgn * -1 * -z).map((z) => [Math.abs(z) - 0.52, Math.abs(z) + 0.52]) : [];
-          let a0 = 16;
-          const segs = [];
-          for (const [c0, c1] of cuts.sort((p, q) => p[0] - q[0])) { if (c0 > a0) segs.push([a0, c0]); a0 = c1; }
-          if (a0 < 27) segs.push([a0, 27]);
-          for (const [z0, z1] of segs) {
-            const bb = new Mesh(new BoxGeometry(0.06, 1, z1 - z0), M2.cedar); bb.position.set(XF + 0.03, yb + 0.5, sgn * (z0 + z1) / 2); tmp.add(bb);
+      // UNIFORM_STONE_700 (יוני, 21.12.2026 01:54: ״אגב זה כך גם בבית החליפות בב1״): עד כאן טורי הארזים בלבד, מעל אבני כותל הבית
+      // (z ±16..±27), שנדבכיהן בכל שלוש אמות מן הארץ (hei_worldUV, v0 0) - והארזים חתכו אותן בגבהים לא קבועים, ובגבול z ±27 פגשו את
+      // כותל האולם, שכל טור גזית בו פותח את האבן מתחתיתו (bandWall, v0 = -תחתית הטור): אבן לא אחידה באותו כותל. עכשיו כל פני הכותל
+      // שבחדר האגף, z ±16..±36 (עד הכותל החיצוני של האגף), מכוסים בטורים כמו האולם: שלושה טורי גזית, כל אחד בפני עצמו (v0 = -תחתיתו),
+      // וטור ארז על גבם, עד ראש הכותל (46); עובי 0.06, כטורי הארזים שהיו כאן; החלונות לפני הטורים. מלוח החלון האפל
+      // והשלט שמעליו - לפני הטורים (XF 0.07 ו־0.075; עד כאן 0.02 ו־0.03)
+      {
+        const ZA = 16, ZB = 36, TW = F + 34;   // TW: ראש הכותל (TOP של 50-heichal.js, 46)
+        // (שני קטעים לכל טור: z ±16..±27 על כותל הבית - אל tmpE, ו־z ±27..±36 על כותל האולם; המרקם לפי העולם, ולכן בלי תפר ביניהם)
+        for (const [za, zb, T] of [[ZA, 27, tmpE], [27, ZB, tmp]]) {
+          for (const sgn of [-1, 1]) for (let yb = F + 3; yb < TW - 1e-6; yb += 4) {
+            const zc = sgn * (za + zb) / 2;   // (שלם: החלונות לפניו; עד כאן נקטע מולם, וברווח נראתה אבן הכותל שמאחוריו)
+            const bb = new Mesh(chUV(new BoxGeometry(0.06, 1, zb - za), XF + 0.03, yb + 0.5, zc, -yb), M2.cedar); bb.position.set(XF + 0.03, yb + 0.5, zc); T.add(bb);
+          }
+          for (const sgn of [-1, 1]) for (let ya = F; ya < TW - 1e-6; ya += 4) {   // טורי הגזית שבין טורי הארזים
+            const yt = Math.min(ya + 3, TW), zc = sgn * (za + zb) / 2;
+            const sb = new Mesh(chUV(new BoxGeometry(0.06, yt - ya, zb - za), XF + 0.03, (ya + yt) / 2, zc, -ya), M2.stone); sb.position.set(XF + 0.03, (ya + yt) / 2, zc); T.add(sb);
           }
         }
       }
@@ -544,10 +570,12 @@
       WG.name = "chalifotWindows";
       g.add(WG);
       par_mergeInto(WG, tmp, { noPick: true });
+      { const WGE = new Group(); WGE.name = "chalifotWindowsHouse"; g.add(WGE); par_mergeInto(WGE, tmpE, { noPick: true }); (ctx.sectionCut = ctx.sectionCut || []).push(WGE); }   // UNIFORM_STONE_700
       ctx.labels.push({ text: "בית החליפות — ״ששם גונזים את הסכינים״ (מידות ד, ז): כ״ד חלונות, אחד לכל משמר", x: XF + 1.2, y: F + 6.9, z: -26.25, size: 0.9 });
       ctx.shared.flyPoints = ctx.shared.flyPoints || {};
       // from the east and above, over the ulam's front and roof (the place opens them for 20 s, as the pill "פתח את האולם")
-      ctx.shared.flyPoints.chalifotWindows = { pos: [27, F + 17, -26.25], target: [XF, F + 3.4, -26.25] };
+      // UNIFORM_STONE_700: המטרה חצי אמה לפני הכותל (עד כאן על פניו ממש - וההסתרה של מה שחוסם את המבט העמעמה את הכותל עצמו)
+      ctx.shared.flyPoints.chalifotWindows = { pos: [27, F + 17, -26.25], target: [XF + 0.6, F + 3.4, -26.25] };
     }
 
     // ---------- 7. THE PILGRIM'S WALK AT A MAN'S EYE (PILGRIM_B2 of the Second Temple's 57-add208.js) ----------

@@ -511,8 +511,15 @@
             // the slaughter: the knife in his right hand across the throat, drawn to and fro; the left palm under it (or, Rabbi Yehuda: the right receives)
             const f = (t - T.slay0) / (T.rcv - T.slay0), saw = f > 0.3 ? Math.sin((f - 0.3) * Math.PI * 4) * 0.07 : 0;
             // (היד הימנית מצפון לשמאלית - פניו למערב; הלהב מן היד אל מעבר לחתך, על פני הצוואר)
-            reach(K, RH, _p.copy(throat).addScaledVector(TT.tg, 0.28 + saw).addScaledVector(TT.a, -0.15).addScaledVector(TT.n, 0.07), "grip"); reach(K, LH, TT.pa, "flat", palmQ(K));
-            handW(K, RH, _p); D.knife.position.copy(_p); _ky.copy(throat).addScaledVector(TT.tg, -0.16).addScaledVector(TT.n, 0.02).sub(_p).normalize(); _kz.copy(TT.n).addScaledVector(_ky, -TT.n.dot(_ky)).normalize(); _kx.crossVectors(_ky, _kz); basisQ(D.knife.quaternion, _kx, _ky, _kz); D.knife.visible = true;
+            // KNIFE_GRIP_700 (יוני, 21.12.2026 00:53, על תמונת היד: ״למה הוא תופס את הסכין כך?״): עד כאן היד הגיעה אל המקום באגרוף שכיוונו
+            // לפי הזרוע, והסכין כוונה לבדה מן היד אל מעבר לחתך - הלהב יצא מן האגרוף כלפי מטה, כפגיון. עכשיו היד אוחזת בניצב לאורך הסכין
+            // (FK.holdAt, כתער המצורע): הניצב בתוך האגרוף, והלהב יוצא ממנו אל הצוואר, וחודו מעבר לחתך; פרק היד מאחורי היד, אל הגוף ולמעלה
+            const hW = _p.copy(throat).addScaledVector(TT.tg, 0.28 + saw).addScaledVector(TT.a, -0.15).addScaledVector(TT.n, 0.07);
+            _ky.copy(throat).addScaledVector(TT.tg, -0.16).addScaledVector(TT.n, 0.02).sub(hW).normalize();   // מן היד אל קצה הלהב
+            const st0 = new Vector3(K.st.x, K.st.y, K.st.z), o0 = toL(K, st0.clone()), axL = toL(K, st0.clone().add(_ky)).sub(o0).normalize();
+            const kW = FK.holdAt(K, RH, toL(K, hW.clone()), axL, new Vector3(-0.2, 0.5, -1), "grip", new Vector3());
+            reach(K, LH, TT.pa, "flat", palmQ(K));
+            D.knife.position.copy(kW); _kz.copy(TT.n).addScaledVector(_ky, -TT.n.dot(_ky)).normalize(); _kx.crossVectors(_ky, _kz); basisQ(D.knife.quaternion, _kx, _ky, _kz); D.knife.visible = true;
             if (f > 0.35) { D.gash.visible = true; D.gash.position.copy(throat); basisQ(D.gash.quaternion, TT.tg, _ky.crossVectors(TT.n, TT.tg), TT.n); D.gash.scale.set(Math.max(0.05, sm((f - 0.35) / 0.65)), 0.4, 0.55); }
           } else if (t < T.sp0) {
             const f = win(t, T.rcv, T.rcv + 1.5), back = t >= T.sp0 - 0.9;

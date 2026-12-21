@@ -312,9 +312,71 @@
       // ועניים בני טובים מתפרנסים מתוכה בחשאי״ (שקלים ה, ו) - מטבעות שהונחו בה. המשנה אינה אומרת במה הונחו: בחירת מודל - סלסלאות קלועות,
       // ובהן מטבעות כסף ונחושת עד למעלה, לאורך הכותל שמול הפתח, ומעט מטבעות שנפלו סביבן. גודל המטבע כסלע, כאצבעיים
       {
-        const coinG = new CylinderGeometry(0.075, 0.075, 0.014, 12);
-        const silverC = new MeshStandardMaterial({ color: 0xcfd0d4, metalness: 0.8, roughness: 0.32 });
-        const copperC = new MeshStandardMaterial({ color: 0xa8673a, metalness: 0.75, roughness: 0.38 });
+        // REAL_COINS_700 (יוני, 21.12.2026 00:45: ״מטבעות אמיתיות בקשה״; 00:51, ״10. V״ - הציורים שהוצעו): עד כאן דסקיות דקות וחלקות, גדולות
+        // (קוטר 0.15), מוטלות בכל זווית - כקונפטי. עכשיו מטבע טבוע: שפה מוגבהת, שורת נקודות סביב, וציור בולט משני צדדיו (מפת נורמלים
+        // מן הציור, והשקעים כהים יותר - שם מצטבר הכתם); שוליו מעט לא אחידים, כמטבע טבוע. שני סוגים: מטבע כסף - קוטר כאצבעיים (0.08), כוס
+        // ומעבר השני ענף ובו שלושה רימונים, כבשקלים שבסוף ימי הבית השני; ופרוטת נחושת - כמחציתו (0.044), שתי קרני שפע ורימון ביניהן,
+        // ומעבר השני כוכב, כבפרוטות החשמונאים. בלי אותיות. בסלסלה - ערימה: מילוי כהה, ועליו שתי שכבות מטבעות השוכבים על פני הערימה (נטייה
+        // קטנה), כל אחד בגוון מעט אחר. על הדלפק - כמה מטבעות שטוחים, ושלושה טורים קטנים. הציורים, הגדלים ומספר המטבעות - בחירת מודל
+        const COIN = (() => {
+          const SZ = 256, hc = SZ / 2;
+          const blurCv = (src, px) => { const o = document.createElement("canvas"); o.width = o.height = SZ; const c = o.getContext("2d"); c.filter = "blur(" + px + "px)"; c.drawImage(src, 0, 0); return o; };
+          const heightOf = (draw) => {
+            const cv = document.createElement("canvas"); cv.width = cv.height = SZ; const c = cv.getContext("2d");
+            c.fillStyle = "rgb(84,84,84)"; c.fillRect(0, 0, SZ, SZ);
+            c.fillStyle = "rgb(205,205,205)"; c.beginPath(); c.arc(hc, hc, hc - 1, 0, Math.PI * 2); c.arc(hc, hc, hc - 12, 0, Math.PI * 2, true); c.fill("evenodd");   // השפה
+            c.fillStyle = "rgb(190,190,190)"; for (let k = 0; k < 44; k++) { const a = (k / 44) * Math.PI * 2; c.beginPath(); c.arc(hc + Math.cos(a) * (hc - 22), hc + Math.sin(a) * (hc - 22), 3.3, 0, Math.PI * 2); c.fill(); }   // שורת הנקודות
+            c.fillStyle = c.strokeStyle = "rgb(228,228,228)"; c.lineCap = c.lineJoin = "round"; draw(c);
+            return blurCv(cv, 1.3);
+          };
+          const D = {
+            cup: (c) => {   // כוס: גביע, שפתו בנקודות, רגל ובה כפתור, ובסיס
+              c.beginPath(); c.moveTo(86, 84); c.quadraticCurveTo(90, 136, 116, 144); c.lineTo(140, 144); c.quadraticCurveTo(166, 136, 170, 84); c.closePath(); c.fill();
+              for (let k = 0; k < 7; k++) { c.beginPath(); c.arc(90 + k * 12.7, 78, 4.2, 0, Math.PI * 2); c.fill(); }
+              c.fillRect(122, 142, 12, 30); c.beginPath(); c.arc(128, 156, 8.5, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.moveTo(100, 186); c.quadraticCurveTo(128, 166, 156, 186); c.closePath(); c.fill(); },
+            pom3: (c) => {   // ענף ובו שלושה רימונים
+              c.lineWidth = 7; c.beginPath(); c.moveTo(128, 192); c.lineTo(128, 112); c.moveTo(128, 150); c.quadraticCurveTo(104, 140, 94, 116); c.moveTo(128, 150); c.quadraticCurveTo(152, 140, 162, 116); c.stroke();
+              for (const [x, y] of [[128, 96], [92, 106], [164, 106]]) { c.beginPath(); c.arc(x, y, 15, 0, Math.PI * 2); c.fill(); c.beginPath(); c.moveTo(x - 7, y - 13); c.lineTo(x - 4, y - 24); c.lineTo(x, y - 15); c.lineTo(x + 4, y - 24); c.lineTo(x + 7, y - 13); c.closePath(); c.fill(); } },
+            horns: (c) => {   // שתי קרני שפע, ורימון ביניהן
+              for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(128 + sg * 4, 190); c.quadraticCurveTo(128 + sg * 64, 158, 128 + sg * 50, 84); c.lineTo(128 + sg * 26, 80); c.quadraticCurveTo(128 + sg * 30, 140, 128 + sg * 2, 176); c.closePath(); c.fill();
+                c.lineWidth = 3; for (let k = 1; k < 5; k++) { const t2 = k / 5, y = 186 - t2 * 100; c.beginPath(); c.moveTo(128 + sg * (6 + 50 * t2 * (1.2 - t2) + 8 * t2), y); c.lineTo(128 + sg * (30 + 34 * Math.sin(t2 * 2.6)), y - 8); c.stroke(); } }
+              c.beginPath(); c.arc(128, 104, 13, 0, Math.PI * 2); c.fill(); c.lineWidth = 5; c.beginPath(); c.moveTo(128, 116); c.lineTo(128, 160); c.stroke();
+              c.beginPath(); c.moveTo(121, 93); c.lineTo(124, 84); c.lineTo(128, 92); c.lineTo(132, 84); c.lineTo(135, 93); c.closePath(); c.fill(); },
+            star: (c) => {   // כוכב של שמונה קרניים, וטבעת סביבו
+              c.lineWidth = 9; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; c.beginPath(); c.moveTo(hc + Math.cos(a) * 12, hc + Math.sin(a) * 12); c.lineTo(hc + Math.cos(a) * 66, hc + Math.sin(a) * 66); c.stroke(); }
+              c.beginPath(); c.arc(hc, hc, 12, 0, Math.PI * 2); c.fill(); c.lineWidth = 5; c.beginPath(); c.arc(hc, hc, 80, 0, Math.PI * 2); c.stroke(); } };
+          const texOf = (hcv, metal) => {
+            const d = hcv.getContext("2d").getImageData(0, 0, SZ, SZ).data, H = new Float32Array(SZ * SZ); for (let i = 0; i < SZ * SZ; i++) H[i] = d[i * 4] / 255;
+            const nC = document.createElement("canvas"), aC = document.createElement("canvas"); nC.width = nC.height = aC.width = aC.height = SZ;
+            const nI = nC.getContext("2d").createImageData(SZ, SZ), aI = aC.getContext("2d").createImageData(SZ, SZ);
+            let q = 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+            for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) {
+              const i = y * SZ + x, h = H[i], hx0 = H[y * SZ + Math.max(0, x - 1)], hx1 = H[y * SZ + Math.min(SZ - 1, x + 1)], hy0 = H[Math.max(0, y - 1) * SZ + x], hy1 = H[Math.min(SZ - 1, y + 1) * SZ + x];
+              let nx = -(hx1 - hx0) * 3.2, ny = (hy1 - hy0) * 3.2, nz = 1; const L = Math.hypot(nx, ny, nz); nx /= L; ny /= L; nz /= L;
+              nI.data[i * 4] = (nx * 0.5 + 0.5) * 255; nI.data[i * 4 + 1] = (ny * 0.5 + 0.5) * 255; nI.data[i * 4 + 2] = (nz * 0.5 + 0.5) * 255; nI.data[i * 4 + 3] = 255;
+              const g = 0.94 + rn() * 0.12, k = (0.56 + 0.5 * h) * g;
+              let r, gg, b;
+              if (metal === "s") { r = 0.76 * k; gg = 0.77 * k; b = 0.8 * k; }
+              else { const pt = Math.max(0, 0.55 - h) * 0.7; r = (0.66 * k) * (1 - pt) + 0.3 * pt; gg = (0.43 * k) * (1 - pt) + 0.4 * pt; b = (0.27 * k) * (1 - pt) + 0.31 * pt; }
+              aI.data[i * 4] = Math.min(255, r * 255); aI.data[i * 4 + 1] = Math.min(255, gg * 255); aI.data[i * 4 + 2] = Math.min(255, b * 255); aI.data[i * 4 + 3] = 255;
+            }
+            nC.getContext("2d").putImageData(nI, 0, 0); aC.getContext("2d").putImageData(aI, 0, 0);
+            const map = new CanvasTexture(aC); map.colorSpace = SRGBColorSpace; map.anisotropy = 4;
+            const nm = new CanvasTexture(nC); nm.anisotropy = 4;
+            return { map, nm };
+          };
+          const faceMat = (draw, metal) => { const t = texOf(heightOf(draw), metal);
+            return new MeshStandardMaterial({ color: 0xffffff, map: t.map, normalMap: t.nm, normalScale: new Vector2(1.1, 1.1), metalness: metal === "s" ? 0.86 : 0.7, roughness: metal === "s" ? 0.32 : 0.5 }); };
+          const mats = {
+            s: [new MeshStandardMaterial({ color: 0xb4b6bc, metalness: 0.86, roughness: 0.4 }), faceMat(D.cup, "s"), faceMat(D.pom3, "s")],
+            b: [new MeshStandardMaterial({ color: 0x8a5b3c, metalness: 0.7, roughness: 0.55 }), faceMat(D.horns, "b"), faceMat(D.star, "b")] };
+          const geo = (R, T, sd) => { const g = new CylinderGeometry(R, R, T, 28, 1, false), pa = g.attributes.position;
+            let q = sd; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; const f1 = rn() * 6.3, f2 = rn() * 6.3, f3 = rn() * 6.3;
+            for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), r0 = Math.hypot(x, z); if (r0 < 1e-7) continue; const a = Math.atan2(z, x), f = 1 + 0.03 * Math.sin(3 * a + f1) + 0.018 * Math.sin(5 * a + f2) + 0.022 * Math.sin(2 * a + f3); pa.setX(i, x * f); pa.setZ(i, z * f); }
+            g.computeVertexNormals(); return g; };
+          return { mats, T: { s: 0.0075, b: 0.0055 }, geos: { s: [geo(0.04, 0.0075, 3), geo(0.04, 0.0075, 5), geo(0.04, 0.0075, 9)], b: [geo(0.022, 0.0055, 13), geo(0.022, 0.0055, 17), geo(0.022, 0.0055, 19)] } };
+        })();
         const wickT = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"); c.fillStyle = "#8a6a3a"; c.fillRect(0, 0, 128, 128);
           for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) { const o = ((x + y) / 8) % 2; c.fillStyle = o ? "#c7a56b" : "#a8844c"; c.fillRect(x + 1, y + 1, 6, 6); c.fillStyle = "rgba(60,40,15,0.5)"; c.fillRect(x, y + (o ? 3 : 4), 8, 1); }   // (קליעה: שתי וערב)
           const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(6, 2); return t; })();
@@ -327,17 +389,46 @@
         for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) H2.box(chG, 0.16, KH - 0.14, 0.16, M2.cedar, CX + ox * (KL / 2 - 0.2), yC, KZ + oz * (KD / 2 - 0.15));
         for (const oz of [-1, 1]) H2.box(chG, KL - 0.4, 0.1, 0.08, M2.cedar, CX, yC + 0.35, KZ + oz * (KD / 2 - 0.15));   // (שלבים בין הרגליים)
         const BK = [[CX - 2.25, KZ, 0.45, 0.55], [CX - 0.8, KZ, 0.42, 0.5], [CX + 0.7, KZ, 0.45, 0.55], [CX + 2.15, KZ, 0.38, 0.45]];   // (x, z, רדיוס הפה, גובה)
-        const sets = [[], []];
-        const coin = (x, y, z, tilt) => { vp.set(x, y, z); e.set((rnd() - 0.5) * tilt, rnd() * 6.28, (rnd() - 0.5) * tilt); q.setFromEuler(e); mm.compose(vp, q, vs); sets[rnd() < 0.6 ? 0 : 1].push(mm.clone()); };
+        const LST = { s: [[], [], []], b: [[], [], []] }, Y = new Vector3(0, 1, 0), X1 = new Vector3(1, 0, 0), nV = new Vector3(), axV = new Vector3(), qA = new Quaternion(), qT = new Quaternion(), qS = new Quaternion(), qF = new Quaternion(), col = new Color();
+        // a coin lying on a surface whose normal is n (its foot on the surface at (x, y, z)), tilted a little, turned, either face up
+        const coin = (kind, x, y, z, n, tilt) => {
+          nV.set(n[0], n[1], n[2]).normalize(); qA.setFromUnitVectors(Y, nV);
+          const ta = rnd() * Math.PI * 2; axV.set(Math.cos(ta), 0, Math.sin(ta)); qT.setFromAxisAngle(axV, (rnd() - 0.5) * 2 * tilt);
+          qS.setFromAxisAngle(Y, rnd() * Math.PI * 2); qF.setFromAxisAngle(X1, rnd() < 0.5 ? 0 : Math.PI);
+          q.copy(qA).multiply(qT).multiply(qS).multiply(qF);
+          const T = COIN.T[kind]; vp.set(x + nV.x * T / 2, y + nV.y * T / 2, z + nV.z * T / 2); mm.compose(vp, q, vs);
+          const v = kind === "s" ? 0.84 + 0.2 * rnd() : 0.78 + 0.26 * rnd();
+          if (kind === "s") col.setRGB(v, v * (0.985 + 0.03 * rnd()), v * (0.97 + 0.05 * rnd())); else col.setRGB(v, v * (0.9 + 0.1 * rnd()), v * (0.86 + 0.12 * rnd()));
+          LST[kind][Math.floor(rnd() * 3)].push([mm.clone(), col.clone()]);
+        };
+        const fillT = (() => {   // המילוי שמתחת למטבעות: עיגולים קטנים בגווני כסף ונחושת על רקע כהה (נראה רק בין המטבעות)
+          const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d"); c.fillStyle = "#3a3530"; c.fillRect(0, 0, 256, 256);
+          let q2 = 29; const rn = () => (q2 = (q2 * 16807) % 2147483647) / 2147483647;
+          for (let k = 0; k < 420; k++) { const s2 = rn() < 0.45, rr = s2 ? 9 : 5; const g = 0.55 + rn() * 0.35; c.fillStyle = s2 ? "rgb(" + (150 * g) + "," + (152 * g) + "," + (158 * g) + ")" : "rgb(" + (150 * g) + "," + (98 * g) + "," + (62 * g) + ")"; c.beginPath(); c.arc(rn() * 256, rn() * 256, rr, 0, Math.PI * 2); c.fill(); }
+          const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(7, 1); return t; })();
+        const fillM = new MeshStandardMaterial({ map: fillT, metalness: 0.6, roughness: 0.55, side: DoubleSide });
         for (const [bx, bz, r, h] of BK) {
           const bodyG = new CylinderGeometry(r, r * 0.78, h, 20, 4, true);
           const body = new Mesh(bodyG, wicker); body.position.set(bx, yK + h / 2, bz); body.castShadow = body.receiveShadow = true; chG.add(body);
           const base = new Mesh(new CylinderGeometry(r * 0.78, r * 0.78, 0.03, 20), wicker); base.position.set(bx, yK + 0.015, bz); chG.add(base);
           const rim = new Mesh(new TorusGeometry(r, 0.035, 6, 24), wicker); rim.rotation.x = Math.PI / 2; rim.position.set(bx, yK + h, bz); chG.add(rim);
-          for (let i = 0; i < 110; i++) { const rr = (r - 0.07) * Math.sqrt(rnd()), a = rnd() * 6.28; coin(bx + Math.cos(a) * rr, yK + h - 0.08 + 0.12 * (1 - rr / r) * rnd(), bz + Math.sin(a) * rr, 0.8); }
+          // REAL_COINS_700: הערימה - פני הערימה בגובה top(ρ): מעט מתחת לשפת הסלסלה בשוליים, ומעט מעליה באמצע
+          const top = (rho) => yK + h - 0.055 + 0.1 * (1 - (rho / r) * (rho / r)), rIn = r - 0.045;
+          { const pts = []; for (let k = 0; k <= 8; k++) { const rho = (rIn * k) / 8; pts.push(new Vector2(rho, top(rho) - yK - 0.01)); } pts.push(new Vector2(rIn, 0.04));
+            const fm = new Mesh(new LatheGeometry(pts, 28), fillM); fm.position.set(bx, yK, bz); fm.receiveShadow = true; fm.userData.noPick = true; chG.add(fm); }
+          for (let i = 0; i < 270; i++) {
+            const kind = rnd() < 0.45 ? "s" : "b", Rk = kind === "s" ? 0.04 : 0.022, rho = (rIn - Rk) * Math.sqrt(rnd()), a = rnd() * Math.PI * 2, sl = 0.2 * rho / (r * r);
+            const lay = i < 110 ? -0.007 : 0;   // (השכבה התחתונה קודם)
+            coin(kind, bx + Math.cos(a) * rho, top(rho) + lay + rnd() * 0.003, bz + Math.sin(a) * rho, [sl * Math.cos(a), 1, sl * Math.sin(a)], rnd() < 0.12 ? 0.5 : 0.2);
+          }
         }
-        for (let i = 0; i < 18; i++) { const b = BK[i % 4], a = rnd() * 6.28, rr = b[2] + 0.06 + rnd() * 0.2; coin(b[0] + Math.cos(a) * rr * 1.4, yK + 0.008, b[1] - KD * 0.3 - rnd() * 0.15, 0.05); }   // (מעט מטבעות על הדלפק, לפני הסלסלאות)
-        sets.forEach((L, k) => { const I = new InstancedMesh(coinG, k ? copperC : silverC, L.length); L.forEach((m, j) => I.setMatrixAt(j, m)); I.castShadow = I.receiveShadow = true; I.userData.noPick = true; chG.add(I); });
+        // (על הדלפק, לפני הסלסלאות: מטבעות בודדים, ושלושה טורים קטנים)
+        for (let i = 0; i < 20; i++) { const b = BK[i % 4], kind = rnd() < 0.5 ? "s" : "b"; coin(kind, b[0] + (rnd() - 0.5) * 0.9, yK + 0.0005, b[1] - 0.42 - rnd() * 0.1, [0, 1, 0], 0.03); }
+        for (const [sx, n2, kind] of [[CX - 1.55, 5, "s"], [CX + 1.4, 4, "b"], [CX + 0.05, 3, "s"]]) { const z0 = KZ - 0.44; for (let k = 0; k < n2; k++) coin(kind, sx + (rnd() - 0.5) * 0.008, yK + k * COIN.T[kind] + 0.0005, z0 + (rnd() - 0.5) * 0.008, [0, 1, 0], 0.02); }
+        for (const kind of ["s", "b"]) LST[kind].forEach((L, v) => { if (!L.length) return;
+          const I = new InstancedMesh(COIN.geos[kind][v], COIN.mats[kind], L.length);
+          L.forEach(([m, c2], j) => { I.setMatrixAt(j, m); I.setColorAt(j, c2); }); I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true;
+          I.castShadow = false; I.receiveShadow = true; I.userData.noPick = true; I.computeBoundingSphere(); chG.add(I); });
       }
     }
 
@@ -3865,12 +3956,32 @@
         // השער: החומר של השער של הדמות הזו בלבד, עם מישור החיתוך (הראש הקרוב נבנה מאוחר - נבדק בכל תמונה)
         const F = (() => { let f = null; H.G.traverse((o) => { if (!f && o.userData && o.userData.face) f = o.userData.face; }); return f; })();
         if (F) for (const k of ["lo", "hi"]) { const m = F.hair[k]; if (m && !SH7.done.has(m)) { SH7.done.add(m); m.material = m.material.clone(); m.material.clippingPlanes = [SH7.plane]; if (!SH7.tinted && m.material.color) { SH7.tinted = true; } } }
-        const yTop = fy + 3.22, yBot = fy + 2.28, u = sm7((t - 1.0) / 5.0), c = yTop + (yBot - yTop) * u;
+        // RAZOR_OUT_700 (יוני, 21.12.2026 00:48: ״למה הוא חותך לו את הגוף?״): התער הלך במעגל קבוע (0.2) סביב ציר הראש, וירד עד 2.28 מעל
+        // הרגליים - כשתי עשיריות אמה מתחת לסוף הזקן, אל תוך החזה. עכשיו פני השער (הראש והזקן) נמדדים פעם אחת מקודקודי השער עצמו: לכל
+        // גובה ולכל זווית סביב הציר - המרחק הגדול ביותר. התער הולך עליהם מבחוץ, והוא אינו יורד מתחת לסוף הזקן (המישור יורד מעט יותר,
+        // שלא תישאר ציצת שער בקצה הזקן)
+        if (F && F.hair.lo && !SH7.prof) {
+          H.G.updateMatrixWorld(true);
+          const gm = F.hair.lo.geometry, pa = gm.attributes.position, mw = F.hair.lo.matrixWorld, v = new Vector3(), AX = [SHV.x + 0.02, SHV.z], NB = 24, DY = 0.02;
+          let y0 = 1e9, y1 = -1e9; const pts = [];
+          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(mw); pts.push(v.x, v.y, v.z); if (v.y < y0) y0 = v.y; if (v.y > y1) y1 = v.y; }
+          const NY = Math.max(2, Math.ceil((y1 - y0) / DY) + 1), R = new Float32Array(NY * NB);
+          for (let i = 0; i < pts.length; i += 3) { const dx = pts[i] - AX[0], dz = pts[i + 2] - AX[1], r = Math.hypot(dx, dz), a2 = Math.atan2(dx, dz);
+            const iy = Math.min(NY - 1, Math.max(0, Math.round((pts[i + 1] - y0) / DY))), ia = ((Math.round(a2 / (Math.PI * 2) * NB) % NB) + NB) % NB;
+            if (r > R[iy * NB + ia]) R[iy * NB + ia] = r; }
+          SH7.prof = { y0, y1, NY, NB, DY, R, AX,
+            r(y, a2) { const iy = Math.round((y - y0) / DY), ia = Math.round(a2 / (Math.PI * 2) * NB); let m = 0.06;
+              for (let dy = -2; dy <= 2; dy++) for (let da = -1; da <= 1; da++) { const jy = iy + dy; if (jy < 0 || jy >= NY) continue; m = Math.max(m, R[jy * NB + (((ia + da) % NB) + NB) % NB]); }
+              return m; } };
+        }
+        const PF = SH7.prof, yTop = PF ? PF.y1 : fy + 3.22, yBot = PF ? PF.y0 - 0.03 : fy + 2.5, u = sm7((t - 1.0) / 5.0), c = yTop + (yBot - yTop) * u;
         SH7.plane.constant = t < 1.0 ? 1e4 : c + 0.02;
         // הכהן: לימין המצורע (המצורע פונה מזרחה; ימינו בדרום, z גדול), קרוב; התער על הראש, נע סביבו הלוך ושוב ויורד
         FKm.stand(P, SHV.x + 0.25, fy, SHV.z + 1.02, Math.PI + 0.25, 0.04);
-        const ph = Math.sin((t - 1.0) * 3.3), ang = 0.35 + 0.95 * ph, rr = 0.2;   // סביב הראש, בצד הפונה אל הכהן
-        const hx = SHV.x + 0.02, hz = SHV.z, tgt = _sv.set(hx + Math.sin(ang) * rr * 0.9, Math.max(yBot, t < 1 ? yTop : c) - 0.02, hz + Math.cos(ang) * rr);
+        const ph = Math.sin((t - 1.0) * 3.3), ang = 0.35 + 0.95 * ph;   // סביב הראש, בצד הפונה אל הכהן
+        // RAZOR_OUT_700: הגובה - לא מתחת לסוף הזקן; המרחק מן הציר - פני השער שם, ועוד מעט (עובי הלהב)
+        const yR = Math.max(PF ? PF.y0 + 0.02 : yBot, (t < 1 ? yTop : c) - 0.02), rr = PF ? PF.r(yR, ang) + 0.025 : 0.2;
+        const hx = SHV.x + 0.02, hz = SHV.z, tgt = _sv.set(hx + Math.sin(ang) * rr, yR, hz + Math.cos(ang) * rr);
         // היד (טבעת האגרוף) מעט מחוץ לראש, והלהב פונה אליו: ציר התער מן היד אל הראש
         const out = _sv2.set(Math.sin(ang), 0.25, Math.cos(ang)).normalize();
         const ringW = tgt.clone().addScaledVector(out, 0.3);

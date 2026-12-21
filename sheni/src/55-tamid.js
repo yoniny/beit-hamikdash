@@ -118,7 +118,7 @@
       list: (o) => DATA.orders[o || TM.order] || DATA.orders.abba,
       slides: () => { const o = TM.order; return TM.list(o).map((id, i) => slideOf(id, i, o)); },
       begin: () => { const PY = SH.payis; if (PY && PY.avnet) TM.belt = PY.avnet === "butz" ? "white" : "kilayim";   // TAMID_FIG_207: the row "אבנטו של כהן הדיוט"
-        ensure(); applyGarb(); TM.active = true; W.group.visible = true; enterWorld(); play(TM.order, 0, 0); return true; },
+        ensure(); applyGarb(); TM.active = true; W.group.visible = true; enterWorld(); play(TM.order, 0, 0); rigOn(); warmDemo(); return true; },   // DEMO_WARM_700
       end: () => { if (!TM.active) return; TM.active = false; leaveWorld(); },
       seek: (i, sec, o) => { if (TM.active) play(o || TM.order, i, sec); },
       duration: (i, o) => { const st = DATA.stages[TM.list(o)[i]]; return st ? st.dur : 0; },
@@ -231,8 +231,8 @@
         [11.2, [-80, 6.2, -83], [-71.3, 1.3, -76.7]], [12.0, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]], [18.6, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]],
         [19.4, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]], [25.6, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]],
         [27.0, [-84, 22, -100], [-98.5, 2, -78.5]], [29.6, [-88, 12, -93], [-98.6, 1.8, -77.4]], [30.2, [-88, 12, -93], [-98.6, 1.8, -77.4]],
-        [33.4, [-112, 9, -50], [-99, 1.6, -42]], [36.6, [-110, 9, 4], [-99, 2.4, -4]], [37.6, [-104, 4.5, 6.4], [-98.3, 1.2, -0.4]],
-        [46, [-104, 4.5, 6.4], [-98.3, 1.2, -0.4]]],   // INNER_FLIGHT_603: השומר באמצע (z 0)
+        [33.4, [-112, 9, -50], [-99, 1.6, -42]], [36.6, [-110, 9, 4], [-99, 2.4, -4]], [37.6, [-104, 4.5, 6.4], [-99.6, 1.2, -0.4]],
+        [46, [-104, 4.5, 6.4], [-99.6, 1.2, -0.4]]],   // WEST_GUARD_700: אל השומר במקומו החדש   // INNER_FLIGHT_603: השומר באמצע (z 0)
       // Gevini on the landing: from the north-east, then from before him when he turns to the chel
       // MOKED_NORTH_503: פניו הצפוניים של בית המוקד עשר אמות צפונה יותר (30-courts.js) - והמבטים שלפניו עמו
       gevini: () => [[0, [-2, 21, -105], [-13.5, 14.6, -89.1]], [3.0, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]], [6.2, [-8.6, 16.9, -96.4], [-15.4, 15.9, -89.0]],
@@ -1258,9 +1258,10 @@
         // where the elder i lies: [x, y, z, yaw] on the top terrace, or in his niche - the walkers' hint (hintY below) and the rising (RISEn) use these too
         const sleeperSpot = (i, mef) => {
           const g = GEO(), west = i < 2, sx = west ? 1 : -1, wallX = west ? g.wxW : g.wxE, k = i % 2;
-          if (mef) return [wallX - sx * (g.NDEP / 2 - 0.05), g.NY0[k] + 0.2, g.zc - 0.45, 0];
+          const sh = (r) => { const q = MKW(r[0], r[2]); return [q[0], r[1], q[1], r[3]]; };   // MOKED_SHOWN_700: כפי שהרובדין מוצגים
+          if (mef) return sh([wallX - sx * (g.NDEP / 2 - 0.05), g.NY0[k] + 0.2, g.zc - 0.45, 0]);
           const dTop = g.d0 - g.ds * (g.n - 1);   // the top terrace's width (2.1)
-          return [wallX + sx * (dTop * (k ? 0.76 : 0.26)), g.FL + g.n, -67.5 + (k ? 0.2 : -0.2), k ? Math.PI : 0];
+          return sh([wallX + sx * (dTop * (k ? 0.76 : 0.26)), g.FL + g.n, -67.5 + (k ? 0.2 : -0.2), k ? Math.PI : 0]);
         };
         W_sleeperSpot = sleeperSpot;
         sleepersNow = () => {
@@ -1567,7 +1568,7 @@
         // 3 behind the house of the kaporet (Middot 1:1 "ואחד אחורי בית הכפורת"), 4-7 on the way, 8 at the foot of Beit HaMoked's
         // flight, 9 on its landing
         const LANT = [[-43.6, -75.0, 0], [-73.6, -75.0, 0], [-97.3, -74.9, 0], [-97.2, -3.6, 0], [-58.5, -75.0, 0], [-87.0, -75.0, 0], [-97.1, -42.0, 0],
-          [-36.4, -75.0, 0], [6.5, -87.8, 0], [-22.5, -89.2, 13.5]];   // MOKED_NORTH_503
+          [-36.4, -75.0, 0], MKP([6.5, -87.8, 0]), MKP([-22.5, -89.2, 13.5])];   // MOKED_NORTH_503   // MOKED_SHOWN_700: המדרגות והמשטח כפי שהם מוצגים
         const LG = new Group();
         LG.visible = false;
         grp.add(LG);
@@ -1593,7 +1594,7 @@
         const stones = new Group();
         stones.visible = false;
         grp.add(stones);
-        for (const [x, z, yaw] of [[-41.6, -75.9, Math.PI], [-71.6, -75.8, Math.PI], [-97.7, 0.0, -HP]]) {   // INNER_FLIGHT_603: אחורי בית הכפורת - באמצע, בין שני הגרמים הפנימיים
+        for (const [x, z, yaw] of [[-41.6, -75.9, Math.PI], [-71.6, -75.8, Math.PI], [-99.35, 0.0, -HP]]) {   // WEST_GUARD_700 (97.7- עד כאן: בתוך הבסיס)   // INNER_FLIGHT_603: אחורי בית הכפורת - באמצע, בין שני הגרמים הפנימיים
           const st = new Group();
           st.position.set(x, 0, z);
           st.rotation.y = yaw;
@@ -2112,14 +2113,24 @@
       return [i < 2 ? g.wxW + 2.6 : g.wxE - 2.6, p[2] + 0.45];
     };
     const riseH = (i) => { const r = riseOf(i); return hintY(r[0], r[1]); };
+    // MOKED_SHOWN_700 (בדיקת המיקומים של עבודת הבוקר, 21.12.2026 - יוני: ״תבדוק הכל! כי זו הדגמה שבנויה על מיקומים שזזו מלא״): ההזזה של
+    // המידות (58-warp.js, WARP_487) חלה רק על מה שבתוך ctx2.root, ועולם ההדגמה נוסף אל הסצנה - הדמויות עומדות במספרים שלהן כמו שהם. אבל
+    // בית המוקד, והמשטח והמדרגות שבצפונו, מוצגים מוזזים שתי אמות וחצי צפונה. כך המדורה עמדה שתי אמות וחצי מצפון לטבעת הכהנים: אחד קם
+    // בתוך האש, והממונה עמד בה והצביע; הזקנים עמדו על שפת הרובדין, באוויר; והממונה וגביני עלו בצד המדרגות, באוויר. עכשיו כל נקודה של
+    // ההדגמה בתוך בית המוקד ובצפונו - במקום שבו היא מוצגת (WARP.p), והרצפה שתחתיה נמדדת שם (floorAt)
+    const MKW = (x, z) => { try { if (typeof WARP === "object" && WARP && WARP.on && fnc(WARP.p)) { const q = WARP.p([x, 0, z]); return [q[0], q[2]]; } } catch (_) {} return [x, z]; };
+    const MKP = (p) => { const q = MKW(p[0], p[1]); return p.length > 2 ? [q[0], q[1], ...p.slice(2)] : q; };
+    const MK_DZ = MKW(-18, -67.5)[1] + 67.5;   // (שתי אמות וחצי צפונה: -2.5)
+    const MK_ZONE = (x, z) => x > -36 && x < 10 && z < -53 + MK_DZ && z > -112;   // (בית המוקד, ומצפון לו עד החיל - כפי שהם מוצגים)
+    const HC = MKW(-18, -67.5);   // המדורה (30-courts.js: X, Z), כפי שהיא מוצגת
     // the sleepers: [x, y, z, yaw] (the body along its local z, the head at +z), and where each rises - the ten of LOT1 in order
     const SLEEP = [[-31.6, F + 1, -67.5, 0], [-32.5, F + 2, -67.5, Math.PI], [-4.4, F + 1, -67.5, 0], [-3.5, F + 2, -67.5, Math.PI],
       // (SLEEP_CLEAR_211: the two by the hearth lie beside the aisle's middle line, not on it - the officer's way in from the north gate
       // and the priests' way out by the south gate run along x -18, and a way's floor is sampled once, sometimes while a sleeper still lay there)
-      [-15.4, F, -72.6, HP], [-20.6, F, -61.3, -HP], [-23.6, F, -67.5, 0], [-12.4, F, -67.5, Math.PI], [-20.15, F + 0.1, -70.5, -HP], [-10.8, F, -67.5, 0]];
+      [-15.4, F, -72.6, HP], [-20.6, F, -61.3, -HP], [-23.6, F, -67.5, 0], [-12.4, F, -67.5, Math.PI], [-20.15, F + 0.1, -70.5, -HP], [-10.8, F, -67.5, 0]].map(([x, y, z, yw]) => { const q = MKW(x, z); return [q[0], y, q[1], yw]; });   // MOKED_SHOWN_700
     // KEY_SLAB_211: the ninth lies on the marble tablet (30-courts.js mokedSlab, its top F + 0.1), his head to the west - the one who locked:
     // "החזיר את המפתחות לשלשלת ואת הטבלא למקומה, נתן כסותו עליה, ישן לו" (Middot 1:9); he rises beside it (the ring keeps its old spots)
-    const RISE = [[-30.1, -66.4], [-30.1, -68.8], [-5.9, -66.4], [-5.9, -68.8], [-16.6, -71.3], [-20.4, -62.6], [-22.6, -66.2], [-13.4, -69.2], [-21.6, -72.0], [-13.6, -66.0]];
+    const RISE = [[-30.1, -66.4], [-30.1, -68.8], [-5.9, -66.4], [-5.9, -68.8], [-16.6, -71.3], [-20.4, -62.6], [-22.6, -66.2], [-13.4, -69.2], [-21.6, -72.0], [-13.6, -66.0]].map((p) => MKP(p));   // MOKED_SHOWN_700
     // ---------------------------------------------------------------- the floor under a point, and the ways of the court
     // KIYOR_FIT_470 (the scan: in the Rambam's reading of the ulam's steps the priests at the laver stood 3 to 5 amot in the air - the hint
     // was a slope from x 39.5 to 20.5 whatever the reading, and a floor found far from it was not believed): the steps' height at x, as
@@ -2136,16 +2147,16 @@
     const otR = (x, z) => (SH.otem && fnc(SH.otem.rise) ? SH.otem.rise(x, z) : 0);
     const hintY = (x, z) => {
       const lz = z - D;
-      if (x > -34 && x < -2 && z > -87.5 && z < -57.5) {   // MOKED_NORTH_503
+      if (x > -34 && x < -2 && z > -87.5 + MK_DZ && z < -57.5 + MK_DZ) {   // MOKED_NORTH_503   // MOKED_SHOWN_700: כפי שהוא מוצג
         // SLEEPERS_N3: the rovdin's terraces (the Rosh's reading and its like) - the elders walk down them from where they lay
         const g = SH.rovdinGeo;
-        if (g && !(SH.rovdin && SH.rovdin.mode === "mefaresh") && z > g.z0 && z < g.z1) {
+        if (g && !(SH.rovdin && SH.rovdin.mode === "mefaresh") && z > g.z0 + MK_DZ && z < g.z1 + MK_DZ) {
           const d = x < -18 ? x - g.wxW : g.wxE - x;
           if (d > 0 && d < g.d0) return F + Math.min(g.n, Math.floor((g.d0 - d) / g.ds) + 1);
         }
         return F;
       }                                             // Beit HaMoked (MOKED_WIDE_211, FLOOR_211: 32 wide, one floor at the court's level; the steps inside its gate to the chel are found from above)
-      if (x > -34 && x < 9 && z <= -87.5 && z > -110) return null;   // MOKED_NORTH_503                                           // before its gate to the chel: whatever is there (CHEL_211: the landing and the flight along the north face)
+      if (x > -34 && x < 9 && z <= -87.5 + MK_DZ && z > -110) return null;   // MOKED_NORTH_503   // MOKED_SHOWN_700                                           // before its gate to the chel: whatever is there (CHEL_211: the landing and the flight along the north face)
       if (x > 77.8 && x < 89.2 && z > -78.2 && z < -55.8) return F;                                          // GAZIT_PLACE_211: the hall of hewn stone's floor (over the court of Israel's strip too)
       if (x > 41 && x < 70 && lz > -18 && lz < 11) return TOP;                                               // the altar's top
       if (x > 47.5 && x < 63.5 && lz >= 10.5 && lz < 42.6) return F + 9 * (42.6 - lz) / 32;                 // the ramp
@@ -2162,7 +2173,8 @@
       const key = Math.round(x * 4) + "," + Math.round(z * 4) + "," + (hint == null ? "n" : Math.round(hint * 2));
       let y = floorCache.get(key);
       if (y !== undefined) return y;
-      y = fnc(SH.floorYH) ? SH.floorYH(x, (hint == null ? F : hint) + 2.2, z) : fnc(SH.floorY) ? SH.floorY(x, (hint == null ? F : hint) + 2.2, z) : -Infinity;   // WARP_FLOOR_487: as shown
+      const fyH = MK_ZONE(x, z) && fnc(SH.floorY) ? SH.floorY : SH.floorYH;   // MOKED_SHOWN_700: נקודות בית המוקד כבר במקום שבו הן מוצגות
+      y = fnc(fyH) ? fyH(x, (hint == null ? F : hint) + 2.2, z) : fnc(SH.floorY) ? SH.floorY(x, (hint == null ? F : hint) + 2.2, z) : -Infinity;   // WARP_FLOOR_487: as shown
       if (hint == null) { if (!isFinite(y)) y = MK; }
       else if (!(isFinite(y) && Math.abs(y - hint) < 3.2)) y = hint;
       floorCache.set(key, y);
@@ -2171,8 +2183,8 @@
     // the regions of the court and the nodes that join them (model choices: the lanes a few amot from the walls and the furniture)
     const regionOf = (x, z) => {
       const lz = z - D;
-      if (x > -30 && x < -6 && z > -87.5 && z < -57.5) return "moked";   // MOKED_NORTH_503
-      if (x > -34 && x < 9 && z <= -87.5) return "mokedN";
+      if (x > -30 && x < -6 && z > -87.5 + MK_DZ && z < -57.5 + MK_DZ) return "moked";   // MOKED_NORTH_503   // MOKED_SHOWN_700
+      if (x > -34 && x < 9 && z <= -87.5 + MK_DZ) return "mokedN";
       if (x > 68.8 && x < 89.2 && z > CO.gazitN + 1.4 && z < -55.8) return "gazit";   // GAZIT_FULL_603: עד כותלה הצפוני החדש (-93.2 עד עכשיו)   // GAZIT_NORTH_503: הלשכה מגיעה עכשיו עד z -93   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
       if (x > 39.4 && x < 71.6 && lz > -19.6 && lz < 12.6) return "top";
       if (x >= 47.5 && x <= 63.5 && lz >= 12.6 && lz < 42.7) return "ramp";
@@ -2189,14 +2201,26 @@
       if (z > 50) return "courtS";
       return "courtN";
     };
-    const nodes = () => ({
-      MN_OUT: [-18, -88.65], MN_IN: [-18, -84.4], /* MOKED_NORTH_503 */ MK_C: [-18, -62.6], MS_IN: [-18, -59.6], MS_OUT: [-18, -55.3],
-      CN_W: [-15, -52.2], CN: [36, -48.5], NL: [65.45, -49.6], GZ_OUT: [88.25, -51.4], GZ_IN: [88.25, -57.4], GZ_C: [86.2, -61.4],   // NORTH_CHAMBERS_N2: the hall's door, in its south wall at x 87..89.5 (it was still drawn at x 81, where the door stood until 22.11)
+    // STEPS_FOOT_700 (יוני, 21.12.2026 00:50: ״שניה אח״כ הוא עובר בתוך הקיר (היוצא בתרומת הדשן)״): הדרך מצפון העזרה אל מזרחה פנתה
+    // סביב פינת שתים עשרה המעלות בנקודות קבועות (ST_NE [34.4, -51], CN [36, -48.5]), אבל המעלות נמשכות עד מרגלותיהן - שלוש אמות מן
+    // המזבח לברטנורא (x 36.5), אמה אחת לתפארת ישראל (38.5), ולרמב״ם קרקע עד 23.5 - וההולך חתך את פינת המעלה התחתונה והשנייה, ונראה
+    // כעובר בתוך קיר. עכשיו הצמתים שליד המעלות - מזרחה ממרגלות המעלות בשיטה שנבחרה, ועוד שבע עשיריות אמה; והמחסום שלהן (STEPS_BLK) עד
+    // מרגלותיהן
+    const STEPS_BLK = [17.5, 36.6, -50.4, 50.4];
+    const stepsFoot = () => { const m = SH.ulamSteps && SH.ulamSteps.mode; return m === "tiferet" ? 38.5 : m === "rambam" ? 23.5 : 36.5; };
+    const nodes = () => {
+      const ft = stepsFoot(), xc = Math.max(36, ft + 0.7), xb = Math.max(38.4, ft + 0.7);
+      STEPS_BLK[1] = Math.max(33.9, ft + 0.1);
+      return nodes0(xc, xb);
+    };
+    const nodes0 = (xc, xb) => ({
+      MN_OUT: MKP([-18, -88.65]), MN_IN: MKP([-18, -84.4]), /* MOKED_NORTH_503 */ MK_C: MKP([-18, -62.6]), MS_IN: MKP([-18, -59.6]), MS_OUT: MKP([-18, -55.3]),   /* MOKED_SHOWN_700 */
+      CN_W: [-15, -52.2], CN: [xc, -48.5], NL: [65.45, -49.6], GZ_OUT: [88.25, -51.4], GZ_IN: [88.25, -57.4], GZ_C: [86.2, -61.4],   // NORTH_CHAMBERS_N2: the hall's door, in its south wall at x 87..89.5 (it was still drawn at x 81, where the door stood until 22.11)
       CNE: [74.5, -47], CE: [74.5, -12], CE2: [74.5, 32],   // CHAMBERS_EAST_N2: the lane x 74.5 (77.5 until now - the Parvah and the Madichin stand from x 77)
        CSE: A(68.4, 32.6), RF_E: A(64.8, 42.1), RF: A(55.5, 41.6), RT: A(55.5, 11.6),
-      TOP_S: A(55.5, 8.4), RF_W: A(46.6, 42.1), RFW2: A(49.6, 41.9), RFE2: A(61.4, 41.9), CSW: A(41.6, 30), CSW_N: A(41.4, 14.4), STB_S: [38.4, 48.6], STB_N: [38.4, -12],
+      TOP_S: A(55.5, 8.4), RF_W: A(46.6, 42.1), RFW2: A(49.6, 41.9), RFE2: A(61.4, 41.9), CSW: A(41.6, 30), CSW_N: A(41.4, 14.4), STB_S: [xb, 48.6], STB_N: [xb, -12],
       ST_C: [30, -1], LAV: [24.6, 52.6], UL_D: [15, 0], UL: [8, 0], G_OUT: [2.6, 0], G_IN: [-6.2, 0], HEI: [-22, 0], WK: [3.4, -19],
-      ISR: [92, 0], DUCH: [83.6, 0], UL_NE: [18.6, -52.2], CV_D: [88.5, 15.6], ST_NE: [34.4, -51.0], ST_SE: [34.4, 51.0]
+      ISR: [92, 0], DUCH: [83.6, 0], UL_NE: [18.6, -52.2], CV_D: [88.5, 15.6], ST_NE: [xc, -51.0], ST_SE: [xc, 51.0]
     });
     // ROUTER_BLOCK_215: the north lane passes the ulam's platform (it reaches z -51) by the corner UL_NE, not across its edge
     const EDGES = [["MN_OUT", "MN_IN"], ["MN_IN", "MK_C"], ["MK_C", "MS_IN"], ["MS_IN", "MS_OUT"], ["MS_OUT", "CN_W"], ["CN_W", "UL_NE"], ["UL_NE", "ST_NE"], ["ST_NE", "CN"], ["CN", "NL"], ["NL", "GZ_OUT"],
@@ -2211,7 +2235,7 @@
     // an amah to spare; a straight hop between two points outside them that would cross them is not taken
     // (and the low wall at x 90..91 before the court's east wall, open only at the gate, the wickets and the chambers' doors)
     // (and the ulam's twelve steps - a hop round their corners, not over them)
-    const BLK = [[-83, 1.5, -35.6, 35.6], [1, 17.9, -51.6, 51.6], [17.5, 33.9, -50.4, 50.4],
+    const BLK = [[-83, 1.5, -35.6, 35.6], [1, 17.9, -51.6, 51.6], STEPS_BLK,   // STEPS_FOOT_700 (עד כאן [17.5, 33.9, -50.4, 50.4])
       ...[[-65, -28.5], [-19.5, -14.6], [-9.4, -5.6], [5.6, 9.4], [14.6, 19.5], [28.5, 65]].map(([z0, z1]) => [89.6, 91.4, z0 - 0.4, z1 + 0.4]),
       // CHAMBERS_EAST_N2: the chambers of the court of Israel (30-courts.js): Pinchas's, the chavitin makers', the Madichin, the Parvah, the salt
       [85.6, 91.7, -28.9, -19.1], [85.6, 91.7, 19.1, 28.9], [71.5, 91.7, 54.6, 65.7], [73.4, 81.2, 48.9, 55],   // SOUTH_SMALL_430: the three of the south in their row (x 72..91) and the mesibah's stair with its landing before them (until now the column of CHAMBERS_EAST_N2)
@@ -2488,10 +2512,10 @@
     // Beit HaMoked: the ring round the hearth (30-courts.js: the hearth at (-18, -67.5), its stones 2.4 round), each rising to the nearest
     // place; and the way round the hearth to the gate (a figure never walks through the fire)
     const MOKED_RING = (() => {
-      const spots = ringSpots(LOT1, -18, -67.5, 4.3, 4.3).map((x) => x.slice(1)), used = new Set();
+      const spots = ringSpots(LOT1, HC[0], HC[1], 4.3, 4.3).map((x) => x.slice(1)), used = new Set();   // MOKED_SHOWN_700: סביב המדורה כפי שהיא מוצגת
       return RISE.map((r) => { let b = -1, bd = 1e9; spots.forEach((x, j) => { const d = Math.hypot(x[0] - r[0], x[1] - r[1]); if (!used.has(j) && d < bd) { bd = d; b = j; } }); used.add(b); return spots[b]; });
     })();
-    const byHearth = (p) => { const sd = p[0] < -18 ? -1 : 1; return p[1] < -67.5 ? [[-18 + sd * 3.6, -70.6], [-18 + sd * 3.6, -64.4]] : p[1] < -64.4 ? [[-18 + sd * 3.6, -64.4]] : []; };
+    const byHearth = (p) => { const sd = p[0] < HC[0] ? -1 : 1, zN = HC[1] - 3.1, zS = HC[1] + 3.1; return p[1] < HC[1] ? [[HC[0] + sd * 3.6, zN], [HC[0] + sd * 3.6, zS]] : p[1] < zS ? [[HC[0] + sd * 3.6, zS]] : []; };   // MOKED_SHOWN_700
     // PAYIS_HOLY_603 (הכרעת יוני, 16.12.2026: ״פיס - תעביר לקודש״): הכהנים מתקבצים בחלק שבקודש שבתוך העזרה (z ‎-70..-56, ארבע עשרה אמות), ולכן
     // העיגול המוארך שלהם קצר יותר - 12.6 לאורך (14.8 עד עכשיו), כדי שלא יעבור את קו הכותל הצפוני ולא ייכנס בכותל הדרומי
     const GZB = ctx2.shared.payisDz != null ? 6.3 : 7.4;
@@ -2567,7 +2591,10 @@
     SH.__chelY = CHY;
     // INNER_FLIGHT_603: נקודה כל חצי אמה - ההולך דורך על כל מדרגה; עד עכשיו רק בנקודות שנכתבו, וביניהן עלה וירד באלכסון, באוויר
     const ON_CHEL = (pts) => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[i + 1]; out.push([a[0], a[1], 1000 + CHY(a[0], a[1])]); if (!b) break; const n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5); for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; out.push([x, z, 1000 + CHY(x, z)]); } } return out; };
-    const NWP = { gk: [-41.6, -75.9], gn: [-71.6, -75.8], gc: [-97.9, -76.0], gp: [-97.7, 0.0], cloak: [-70.4, -76.2] }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
+    // WEST_GUARD_700 (יוני, 21.12.2026: ״דופק על הקיר?!״ - בן בבי): השומר שאחורי בית הכפורת ישב בתוך הבסיס שבמערב העזרה - פני
+    // הבסיס כאן ב־x -98.5, והוא ב־97.7- - ולא נראה; ובן בבי, שעמד מחוץ לבסיס, הכה בקיר. עכשיו השומר בחיל, שמונה וחצי עשיריות אמה
+    // מפני הבסיס (x -99.35), ובן בבי ממערב לו
+    const NWP = { gk: [-41.6, -75.9], gn: [-71.6, -75.8], gc: [-97.9, -76.0], gp: [-99.35, 0.0], cloak: [-70.4, -76.2] }; //   // (the cloak falls on his east side, before the stone - NIGHT_SIT_305)
     const faceTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
     const upAt = (p, yaw) => [p[0] + 0.62 * Math.sin(yaw), p[1] + 0.62 * Math.cos(yaw)];   // NIGHT_SIT_305: where he stands up (SIT.step before the stone)
     const NIGHT_FIGS = ["ihb", "bbv", "gk", "gn", "gc", "gp"];
@@ -2639,7 +2666,10 @@
       a.ramp("cloakFire", 0.24, 0.5, 21.6, 22.4);
       const gnU = upAt(NWP.gn, faceTo(NWP.gn, p3));
       a.at("gn", gnU[0], gnU[1], faceTo(NWP.gn, p3), 21.5, { y: CHY(gnU[0], gnU[1]) });
-      a.walk("gn", ON_CHEL([gnU, [-72.6, -76.6]]), 21.6, 22.4, { yaw: faceTo([-72.6, -76.6], [NWP.cloak[0] - 0.9, NWP.cloak[1] + 0.5]) });
+      // GN_CLEAR_700 (בדיקת המיקומים): עד כאן הלך אל [-72.6, -76.6] - צמוד לפינת המשטח שלפני השער, ופניו אל הפינה; עכשיו ממזרח למשטח,
+      // ופניו אל הגלימה שעל הארץ
+      const GN2 = [-70.9, -77.1];
+      a.walk("gn", ON_CHEL([gnU, GN2]), 21.6, 22.4, { yaw: faceTo(GN2, [NWP.cloak[0] - 0.9, NWP.cloak[1] + 0.5]) });
       // the torch back to the lantern
       a.fx("torch", 21.2);
       a.walk("ihb", ON_CHEL([pc, pl]), 21.2, 22.0, { yaw: faceTo(pl, [-73.6, -75.0]) });
@@ -2649,7 +2679,7 @@
       a.ramp("cloakFire", 0.5, 0.25, 23, 26);
       // ---- Ben Bavi (Shekalim 5:1 "בן בבי על הפקיע"; the Yachin there: "והיה הוא או אנשיו חוזרים על המשמורת בלילה"): by the west
       a.set("lantA", 2, 26.0);
-      const b0 = [-91.0, -78.2], b1 = [-99.2, -78.4], b2 = [-99.1, -2.2], b3 = [-98.9, -0.9];   // INNER_FLIGHT_603: אל השומר שבאמצע
+      const b0 = [-91.0, -78.2], b1 = [-99.2, -78.4], b2 = [-100.7, -2.6], b3 = [-100.6, -1.1];   // WEST_GUARD_700: b2, b3 ממערב לשומר (עד כאן [-99.1, -2.2], [-98.9, -0.9])   // INNER_FLIGHT_603: אל השומר שבאמצע
       a.hold("bbv", "pakia", "R", 26.0);
       a.at("bbv", b0[0], b0[1], -HP, 26.0, { y: CHY(b0[0], b0[1]) });
       a.tag("bbv", "בן בבי — על הפקיע", 26.0, 46);
@@ -2672,8 +2702,8 @@
     // at the gate from the stage before (Tamid 1:2 "פעמים שהוא בא מקריאת הגבר, או סמוך לו מלפניו או מלאחריו").
     SC.gevini = (a) => {
       a.roofs();
-      const gv = [-15.5, -88.9];   // MOKED_NORTH_503
-      a.walk("gev", [[3.0, -88.65], [-11.5, -88.65], [-12.6, -88.75], [gv[0], gv[1], 13.5]], 0.2, 3.0, { yaw: 0 });
+      const gv = MKP([-15.5, -88.9]);   // MOKED_NORTH_503   // MOKED_SHOWN_700
+      a.walk("gev", [[3.0, -88.65], [-11.5, -88.65], [-12.6, -88.75]].map(MKP).concat([[gv[0], gv[1], 13.5]]), 0.2, 3.0, { yaw: 0 });
       a.tag("gev", "גביני — הכרוז", 0.2, 14);
       a.pose("gev", "call", 3.3, 13.4);
       [[6.2, 0.8], [6.35, 1.6], [6.5, 2.4], [6.65, Math.PI]].forEach(([t, y]) => a.face("gev", y, t));
@@ -2685,7 +2715,7 @@
       for (const k of ["ihb", "bbv"]) a.hide(k, 0);
       for (const pr of ["cloakN", "stick", "pakia", "ltorch"]) a.gone(pr, 0);
       a.set("lantA", 3, 0);
-      a.walk("mem", [[8, -88.65], [1.5, -88.65], [-12, -88.65], [-13.2, -89.4], [-18, -89.4, 13.5]], 1, 9.2, { yaw: 0 });   // MOKED_NORTH_503   // NIGHT_WATCH_305: 2..12 until 3.0.4 (CAMK.moked) //   // MOKED_KNOCK_215: on the landing, clear of the leaf ajar   // CHEL_211: across the chel and up the flight along the house's north face
+      a.walk("mem", [[8, -88.65], [1.5, -88.65], [-12, -88.65], [-13.2, -89.4], [-18, -89.4, 13.5]].map(MKP), 1, 9.2, { yaw: 0 });   // MOKED_SHOWN_700   // MOKED_NORTH_503   // NIGHT_WATCH_305: 2..12 until 3.0.4 (CAMK.moked) //   // MOKED_KNOCK_215: on the landing, clear of the leaf ajar   // CHEL_211: across the chel and up the flight along the house's north face
     };
     // the first lot: Abaye's order - in Beit HaMoked round the hearth; the Rambam's - the first and the second together, in the hall of
     // hewn stone, after the search (6:1)
@@ -2694,21 +2724,21 @@
       if (a.prev === "moked" || a.prev === "gevini") {   // NIGHT_WATCH_305: after Gevini's call too
         // MOKED_KNOCK_215: on the landing before the gate (z -79.8..-77.5, 13.5 high) - until 2.0.14 at z -80.5, beyond its edge, so the
         // officer stood on the ground below it and walked in through the landing's stone; the gate opens (CHEL_GATE_215)
-        a.at("mem", -18, -89.4, 0, 0, { h: 13.5 });
+        { const q = MKW(-18, -89.4); a.at("mem", q[0], q[1], 0, 0, { h: 13.5 }); }   // MOKED_SHOWN_700
         a.pose("mem", "knock", 0.5, 3);
         a.fx("knock", 0.6);
         a.fx("door", 1.7);   // SOUND_211: "והם פתחו לו"
         a.ramp("chelG", 0, 1, 1.7, 2.6);
         a.set("sleepers", 0, 2.2);
         LOT1.forEach((k, i) => {
-          const sp = MOKED_RING[i], yaw = Math.atan2(-18 - sp[0], -67.5 - sp[1]);
+          const sp = MOKED_RING[i], yaw = Math.atan2(HC[0] - sp[0], HC[1] - sp[1]);   // MOKED_SHOWN_700
           { const r0 = riseOf(i); a.at(k, r0[0], r0[1], yaw, 2.2, { h: i < 4 ? riseH(i) : F }); }
           // LOT1_RING_211: the ring's spot is [x, z, yaw] - given whole as a path point, its yaw was read as the floor's height, and the
           // ten sank under the floor when they reached the ring (so it was in 2.0.1 as published, found 15.11.2026 while the wider
           // house was checked)
           a.walk(k, [riseOf(i), [sp[0], sp[1]]], 2.6 + i * 0.12, 5.4 + i * 0.12, { yaw });
         });
-        a.walk("mem", [[-18, -89.4, 13.5], [-18, -84.4], [-18, -72.2]], 3, 6.5, { yaw: 0 });
+        a.walk("mem", [[-18, -89.4, 13.5], [-18, -84.4], [-18, -72.2]].map(MKP), 3, 6.5, { yaw: 0 });   // MOKED_SHOWN_700
         for (const k of LOT1) a.pose(k, "fingers", 8, 13);
         a.pose("mem", "point", 8.5, 12.5);
         a.tag("t", "זכה בתרומת הדשן", 13);
@@ -2727,27 +2757,27 @@
     // ends were at x 92.4, inside the wall's thickness (x 91..96), and the third of the east group stood on the bar shura (x 90..91)
     const EAST = [[-14, -52.4], [36, -51.2], [62, -50.6], [74.5, -47], [75.4, -20], [75.4, 14.4], [86.6, 16.2]];   // (SMALL_ROOMS_487: the end x 86.6 and 89.0 - before the door's middle, x 88.5; 85.0 and 87.4 until 4.8.6)   // CHAMBERS_EAST_N2: the lane x 74.5..75.4 and the end before the door in the chamber's north wall (z 19.5)
     const WEST = [[-22, -52.4], [-80, -52.4], [-88.4, -44], [-88.4, 44], [-80, 53.6], [16, 53.6], [44.5, 54.2],   // PLATFORM_215: z 53.6 (52.2 until 2.0.14 - the third, 1.4 inside, walked in the ulam's platform)
-      [66, 54.2], [73, 46], [75.4, 28], [75.4, 14.8], [89.0, 16.2]];
+      [66, 54.2], [73, 46], [75.4, 28], [75.4, 14.8], [88.5, 16.2]];   // PATROL_END_700: 88.5 (89.0 עד כאן)
     SC.patrol = (a) => {
       const night = a.prev === "moked" || a.prev === "gevini";   // (the Rambam's order; NIGHT_WATCH_305)
       a.roofs(0, 9);
       let t0 = 1;
       const start = {};
       if (night) {
-        a.at("mem", -18, -89.4, 0, 0, { h: 13.5 });   // MOKED_KNOCK_215
+        { const q = MKW(-18, -89.4); a.at("mem", q[0], q[1], 0, 0, { h: 13.5 }); }   // MOKED_KNOCK_215   // MOKED_SHOWN_700
         a.pose("mem", "knock", 0.5, 2.6);
         a.fx("knock", 0.6);
         a.fx("door", 1.7);   // SOUND_211: "והם פתחו לו"
         a.ramp("chelG", 0, 1, 1.7, 2.6);   // CHEL_GATE_215
         a.set("sleepers", 0, 2.4);
         LOT1.forEach((k, i) => { const r0 = riseOf(i); a.at(k, r0[0], r0[1], Math.PI, 2.4, { h: i < 4 ? riseH(i) : F }); start[k] = r0; });
-      } else LOT1.forEach((k) => { start[k] = a.from(k, [-18, -64]); });
+      } else LOT1.forEach((k) => { start[k] = a.from(k, MKP([-18, -64])); });   // MOKED_SHOWN_700
       // KEY_SLAB_211 (stage ב; the user, 14.11.2026 22:22): first to the marble tablet - he lifts it by its ring and takes the key from the
       // chain under it ("נטל את המפתח" - Tamid 1:3; "מתחת הטבלא של שיש" - Melechet Shlomo there; Middot 1:9), puts the tablet back, and
       // then to the wicket. He stands north of the tablet, facing south (model choice)
-      const SL = SH.mokedSlab, sp = SL ? [SL.x, SL.z - 1.25] : [-20, -71.75];
-      if (night) a.walk("mem", [[-18, -89.4, 13.5], [-18, -84.4], sp], 2.8, 4.4, { yaw: 0 });
-      else a.walk("mem", [a.from("mem", [-18, -72.2]), sp], 1, 1.8, { yaw: 0 });
+      const SL = SH.mokedSlab, sp = MKP(SL ? [SL.x, SL.z - 1.25] : [-20, -71.75]);   // MOKED_SHOWN_700: הטבלה כפי שהיא מוצגת
+      if (night) a.walk("mem", [...[[-18, -89.4, 13.5], [-18, -84.4]].map(MKP), sp], 2.8, 4.4, { yaw: 0 });
+      else a.walk("mem", [a.from("mem", MKP([-18, -72.2])), sp], 1, 1.8, { yaw: 0 });
       const ts = night ? 4.6 : 2;
       a.pose("mem", "scoop", ts, ts + 2.6);
       a.ramp("slab", 0, 1, ts + 0.3, ts + 1.1);
@@ -2758,20 +2788,24 @@
       a.tag("mem", "מגביה את טבלת השיש בטבעת — המפתחות תחתיה", ts, ts + 3);
       t0 = ts + 2.8;
       const mp = sp;
-      a.walk("mem", [mp, ...byHearth(mp), [-18, -59.6]], t0, t0 + 1.4, { hold: true, yaw: 0 });
+      a.walk("mem", [mp, ...byHearth(mp), MKP([-18, -59.6])], t0, t0 + 1.4, { hold: true, yaw: 0 });   // MOKED_SHOWN_700
       a.pose("mem", "knock", t0 + 1.4, t0 + 2.6);   // the key in the wicket
       a.tag("mem", "״נטל את המפתח ופתח את הפשפש״", t0 + 1.2, t0 + 4.2);   // KEYS_211: Tamid 1:3 (88:4), as a caption
       a.fx("door", t0 + 2.3); a.fx("torch", t0 + 3.4); a.fx("torch", 13); a.fx("torch", 21);   // SOUND_211: "ופתח את הפשפש"; the torches
-      a.walk("mem", [[-18, -59.6], [-18, -55.3], [-18.6, -53.2]], t0 + 2.6, t0 + 4, { yaw: Math.PI });
+      a.walk("mem", [[-18, -59.6], [-18, -55.3], [-18.6, -53.2]].map(MKP), t0 + 2.6, t0 + 4, { yaw: Math.PI });   // MOKED_SHOWN_700
       a.gone("keys", t0 + 4.2);   // KEY_SLAB_211 (model choice: kept in his clothes)
       const E = ["b1", "s5", "s6"], Wg = ["b3", "s7", "s8"], stay = ["t", "b2", "b4", "s1"];
       a.hold("b1", "torch1", "R", 0);
       a.hold("b3", "torch2", "R", 0);
       a.set("torches", [1, 1], 0);
-      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), [-18 + side * 0.6, -59.6], [-18 + side * 0.6, -55.4], ...list.map(([x, z]) => [x + (i ? -0.9 * i * side : 0), z - 0.7 * i])], t1, t2);
+      // PATROL_END_700 (בדיקת המיקומים, 21.12.2026 - יוני: ״תבדוק הכל! כי זו הדגמה שבנויה על מיקומים שזזו מלא״): שתי הכתות נפגשות בעזרת ישראל,
+      // לפני לשכת עושי חביתין (x 85 עד 89.6 - בין המעלה שבשולי הדוכן לבין הכותל הנמוך). עד כאן השלישי בכל כת עמד 0.9 אמה הצידה ממי שלפניו:
+      // ממזרח (s6) - על המעלה (x 84.8), שקוע בה אמה; וממערב (s8) - בתוך הכותל הנמוך (x 90.8). עכשיו בסוף הדרך כל כת בטור אחד, אמה ושתי עשיריות זה אחר זה
+      // (הדרך עצמה כמו שהיתה - כל אחד בנתיב משלו, 0.9 הצידה ו־0.7 אחורה; רק נקודת הסוף בטור)
+      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18 + side * 0.6, -59.6]), MKP([-18 + side * 0.6, -55.4]), ...list.map(([x, z], j) => j === list.length - 1 ? [x - 0.2 * i * side, z - 1.2 * i] : [x + (i ? -0.9 * i * side : 0), z - 0.7 * i])], t1, t2);
       E.forEach((k, i) => out(k, i, EAST, t0 + 3 + i * 0.4, 24.6 + i * 0.4, 1));
       Wg.forEach((k, i) => out(k, i, WEST, t0 + 3.2 + i * 0.4, 27 + i * 0.4, -1));
-      stay.forEach((k, i) => a.walk(k, [start[k], ...byHearth(start[k]), [-18, -59.6], [-18, -55.4], [-21.4 + i * 1.6, -51.8 + (i % 2) * 0.8]], t0 + 4 + i * 0.4, t0 + 7.5 + i * 0.4, { yaw: Math.PI }));
+      stay.forEach((k, i) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18, -59.6]), MKP([-18, -55.4]), [-21.4 + i * 1.6, -51.8 + (i % 2) * 0.8]], t0 + 4 + i * 0.4, t0 + 7.5 + i * 0.4, { yaw: Math.PI }));   // MOKED_SHOWN_700
       for (const k of [...E, ...Wg]) a.pose(k, "greet", 28.5, 31.5);
       // SHALOM_211 (stage ב, point 20; the user: "מוחשי יותר"): "הגיעו אלו ואלו, אמרו שלום, הכל שלום" (Tamid 1:3) - the words as captions
       a.tag("b1", "״שלום״", 28.6, 35);
@@ -3047,10 +3081,10 @@
     SC.lamb = (a) => {
       // the lamb from its chamber - the south-west room of Beit HaMoked (30-courts.js, MOKED_WIDE_211: its doorway to the hall at x -25,
       // z -65.2; the chamber's wall to the aisle at x -23.3)
-      a.go("s1", [-23.9, -66.9], 0, 6.6, { yaw: -HP });
-      a.lamb(-25.0, -66.1, Math.PI, 6.8);
-      const way = [[-25.0, -66.1], [-21.8, -66.6], [-19.4, -62.4], [-18, -57.5], [-17.4, -51.4]];
-      a.walk("s1", [[-23.9, -66.9], [-21.2, -66.0], [-19.2, -61.4], [-18.8, -55.4], [-19.2, -50.2]], 7.2, 12, { yaw: HP });
+      a.go("s1", MKP([-23.9, -66.9]), 0, 6.6, { yaw: -HP });   // MOKED_SHOWN_700: לשכת הטלאים כפי שהיא מוצגת
+      { const q = MKW(-25.0, -66.1); a.lamb(q[0], q[1], Math.PI, 6.8); }
+      const way = [[-25.0, -66.1], [-21.8, -66.6], [-19.4, -62.4], [-18, -57.5], [-17.4, -51.4]].map(MKP);
+      a.walk("s1", [[-23.9, -66.9], [-21.2, -66.0], [-19.2, -61.4], [-18.8, -55.4], [-19.2, -50.2]].map(MKP), 7.2, 12, { yaw: HP });
       a.lambWalk(way, 7.4, 12.4, HP);
       a.fx("bleat", 8.2); a.fx("bleat", 15.4);   // SOUND_211
       a.go("s2", [-15.4, -49.6], 0, 9, { yaw: -HP * 0.7 });
@@ -4735,7 +4769,12 @@
       if (W.MAT.logNew) for (const lm of W.MAT.logNew) lm.emissiveIntensity = 0.55 * N.glow;   // FRESH_LOG_603
       { const P1 = W.props.psk, P2 = W.props.kup; for (const [P0, v] of [[P1, N.pskFill], [P2, N.kupFill]]) { const fl = P0 && P0.o.userData.fill; if (!fl) continue; if (fl.userData.y0 == null) fl.userData.y0 = fl.position.y;   // (יוני, 06:22: ״רואים שם ממש לקחו אפר?״ - האפר עולה בכלי בהדרגה, כשהתפוח קטן)
           fl.visible = v > 0.02; fl.scale.set(0.55 + 0.45 * Math.min(1, v), Math.max(0.05, Math.min(1, v)), 0.55 + 0.45 * Math.min(1, v)); fl.position.y = fl.userData.y0 - 0.32 * (1 - Math.min(1, v)); }   // DESHEN_OUT_700
-        if (W.dump) { W.dump.visible = N.dump > 0.5; if (W.dump.visible && !W.dump.userData.placed) { const [x, z] = SH.deshenDump || [118, -540]; W.dump.position.set(x, fnc(SH.deshenGround) ? SH.deshenGround(x, z) : floorAt(x, z), z); W.dump.userData.placed = true; } } }
+        if (W.dump) { W.dump.visible = N.dump > 0.5;
+          // DESHEN_SPOT_700: במקום בית הדשן של השיטה הנבחרת (נקבע מחדש כשהשיטה מתחלפת); בית הדשן הקבוע מוסתר כל עוד הערמה של ההדגמה נראית
+          const at = fnc(SH.deshenDumpAt) ? SH.deshenDumpAt() : (SH.deshenDump || [118, -540]), key = at[0].toFixed(1) + "," + at[1].toFixed(1);
+          if (W.dump.visible && W.dump.userData.placed !== key) { const [x, z] = at; W.dump.position.set(x, fnc(SH.deshenGround) ? SH.deshenGround(x, z) : floorAt(x, z), z); W.dump.userData.placed = key; }
+          const BG = W.dumpBG || (W.dumpBG = ctx2.scene.getObjectByName("beitHadeshen"));
+          if (BG) { if (W.dump.visible) { if (BG.userData.vis0 == null) { BG.userData.vis0 = BG.visible; BG.visible = false; } } else if (BG.userData.vis0 != null) { BG.visible = BG.userData.vis0; BG.userData.vis0 = null; } } } }
       const T = SH.tapuach;
       if (T && T.heap) { const h = T.heap; if (!h.userData.s0) h.userData.s0 = h.scale.clone(); const s0 = h.userData.s0; h.scale.set(s0.x * Math.sqrt(N.tap), s0.y * N.tap, s0.z * Math.sqrt(N.tap)); }
       const g = SH.goldenAltar;
@@ -4876,7 +4915,68 @@
       W.routes.clear();
       lastI = -1;
     };
+    // DEMO_WARM_700 (יוני, 21.12.2026 00:20: ״עבודת בוקר עדיין נתקע ממש״): מדידה עם ציור (בלי ציור החישובים כבר קלים - CHY_CACHE_700) הראתה
+    // שההדגמה עוצרת כדי להדר תוכניות צל (shader programs): בשקופית הראשונה 92 חדשות, בשקופית ״שתי כתות עם אבוקות״ 39, ועוד בודדות. הסיבה:
+    // מספר מקורות האור הנקודתיים שבסצנה משתנה - האבוקות, הפנסים, הכסות הבוערת והאור שעל הכיור נדלקים ונכבים עם הקבוצות שלהם, ואורות
+    // האש של הלילה (90-entry.js) נכנסים ויוצאים - ו־three.js מהדר מחדש את כל החומרים המוארים בכל מספר חדש של אורות (במחשב עם Windows -
+    // עשרות אלפיות שנייה לכל תוכנית, כלומר שניות ארוכות של עצירה). עכשיו, כל זמן שההדגמה רצה, מספר האורות קבוע: לכל אור של ההדגמה
+    // ״אור ממלא מקום״ בקבוצה שתמיד גלויה (הוא מקבל את מקומו, צבעו ועוצמתו - 0 כשהאור עצמו מוסתר), ואורות האש נשארים בסצנה גם ביום
+    // (בעוצמה 0; daytime.fires.hold). ובתחילת ההדגמה כל התוכניות מהודרות מראש, במקביל (SH.warmShaders) - המצגת ממתינה להן, והציור
+    // עומד, עם ההודעה ״מכין את ההדגמה…״; בפעם השנייה הן כבר מוכנות
+    const RIG = { g: null, pairs: [], on: false, warmAt: 0 };
+    const rigSync = () => {
+      if (!RIG.on) return;
+      for (const [o, p] of RIG.pairs) {
+        let on = W.group.visible;
+        for (let q = o.parent; on && q; q = q.parent) { if (q.visible === false) on = false; if (q === ctx2.scene) break; }
+        if (on && o.parent) { o.parent.updateWorldMatrix(true, false); p.position.copy(o.position).applyMatrix4(o.parent.matrixWorld); }
+        p.color.copy(o.color); p.distance = o.distance; p.decay = o.decay; p.intensity = on ? o.intensity : 0;
+      }
+    };
+    const rigOn = () => {
+      if (!RIG.g) {
+        RIG.g = new Group(); RIG.g.name = "tm-tamidRig"; RIG.g.userData.noPick = true;
+        W.group.traverse((o) => { if (o.isPointLight) { const p = new PointLight(o.color.getHex(), 0, o.distance, o.decay); p.castShadow = false; p.userData.noPick = true; RIG.g.add(p); RIG.pairs.push([o, p]); } });
+      }
+      RIG.on = true;
+      for (const [o] of RIG.pairs) o.visible = false;   // (the original itself never counts while the demonstration runs)
+      if (!RIG.g.parent) ctx2.scene.add(RIG.g);
+      rigSync();
+      try { const DT = SH.daytime; if (DT && DT.fires && fnc(DT.fires.hold)) DT.fires.hold(true); } catch (_) {}
+    };
+    const rigOff = () => {
+      RIG.on = false;
+      if (RIG.g && RIG.g.parent) RIG.g.parent.remove(RIG.g);
+      for (const [o] of RIG.pairs) o.visible = true;
+      try { const DT = SH.daytime; if (DT && DT.fires && fnc(DT.fires.hold)) DT.fires.hold(false); } catch (_) {}
+    };
+    if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (TM.active && RIG.on) rigSync(); });
+    const warmDemo = () => {
+      if (!fnc(SH.warmShaders)) return;
+      const T = SH.tour, toast = document.getElementById("toast"), t0 = performance.now();
+      let held = false;
+      try { const st = T && fnc(T.state) ? T.state() : null; if (st && st.running && !st.paused && fnc(T.pause)) { T.pause(true); held = true; } } catch (_) {}
+      if (toast) { toast.textContent = "מכין את ההדגמה…"; toast.classList.add("show"); }
+      SH.renderHoldUntil = performance.now() + 30000;
+      const done = () => {
+        SH.renderHoldUntil = 0;
+        if (toast && toast.textContent === "מכין את ההדגמה…") toast.classList.remove("show");
+        if (held) { try { if (TM.active && fnc(T.pause)) T.pause(false); } catch (_) {} }
+        RIG.warmAt = performance.now() - t0;
+      };
+      // WARM_HI_700: הראש הקרוב (השיער הדק, העיניים - shared/frag/priest-kit.js headOn) נבנה רק כשהעין מתקרבת לדמות, ולכן חומריו לא היו
+      // בסצנה בשעת ההכנה, ונבנו בשקופית הראשונה (ארבע הכנות חדשות במדידה). כאן: ראש קרוב אחד נבנה עכשיו (LOD.update מול מצלמה שבמקומו),
+      // וההכנה מכינה גם אותו; שאר הראשים הקרובים - באותם חומרים
+      try {
+        let one = null; W.group.traverse((o) => { if (!one && o.isLOD && o.update !== LOD.prototype.update) one = o; });
+        if (one) { const cm = new PerspectiveCamera(); one.getWorldPosition(cm.position); cm.updateMatrixWorld(true); one.update(cm); }
+      } catch (_) {}
+      let p = null;
+      try { p = SH.warmShaders(); } catch (_) { p = null; }
+      if (p && fnc(p.then)) p.then(done, done); else done();
+    };
     const leaveWorld = () => {
+      rigOff();   // DEMO_WARM_700
       W.group.visible = false;
       if (SH.tefOff) SH.tefOff.delete("tamid");   // TEFILLIN_A2
       stopSounds();
@@ -4921,7 +5021,9 @@
       if (u < 0) { if (CG.o && CG.r0) { CG.o.children[0].rotation.y = CG.r0[0]; CG.o.children[1].rotation.y = CG.r0[1]; } CG.o = CG.r0 = CG.cur = null; return; }
       if (!CG.o) {
         if (SH.nightGates) SH.nightGates.release();   // GATES_HOUR_487: the hour's shut gates open before their places are saved
-        const P0 = SH.mokedGates && SH.mokedGates.mode === "adjacent" ? [-2.5, -73.3] : [-18, -77];
+        // MOKED_SHOWN_700: השער שבצפון - בפני הבית החדשים (MOKED_NORTH_503: ZN + 0.5; עד כאן [-18, -77], מקומו הישן, ולא נמצא - והשער לא נפתח),
+        // כפי שהוא מוצג
+        const P0 = SH.mokedGates && SH.mokedGates.mode === "adjacent" ? MKP([-2.5, -73.3]) : MKP([-18, (SH.mokedNorth != null ? SH.mokedNorth : -87.5) + 0.5]);
         let best = null, bd = 2.5;
         const v = new Vector3();
         ctx2.scene.traverse((o) => {
@@ -5018,7 +5120,13 @@
       i = clamp(i | 0, 0, list.length - 1);
       const d = altDz(), top = TOP0 + topLift();
       if (d !== D || top !== TOP) { D = d; TOP = top; floorCache.clear(); W.paths.clear(); W.routes.clear(); }
-      { const kk = ((KLAY() || {}).key || "") + "|" + (SH.ulamSteps && SH.ulamSteps.mode) + "|" + (SH.otem && SH.otem.mode); if (kk !== W.kLayKey) { W.kLayKey = kk; floorCache.clear(); W.paths.clear(); W.routes.clear(); } }   // KIYOR_FIT_470: the laver's layout or the steps changed
+      // SLOPE_FLOOR_700 (יוני, 21.12.2026 00:29: ״למה הוא מרחף? ברגע שמורידים את שיפוע ההיכל אז כל הכהנים מרחפים״): גם רצפת ההיכל
+      // (משופעת לרש״י או שטוחה - SH.floorSlope), רובדי האבן בבית המוקד (SH.rovdin) והגבהת עזרת ישראל (SH.israelLift) מזיזים את הרצפה
+      // שהכהנים הולכים עליה - עד עכשיו לא היו ברשימה, וגובה הרצפה שנשמר (floorCache) והדרכים שחושבו (W.paths, W.routes) נשארו מן
+      // הקריאה הקודמת: אחרי הורדת השיפוע הכהנים הלכו בגובה הרצפה המשופעת, באוויר
+      { const IL = fnc(SH.israelLift) ? SH.israelLift() : 0;
+        const kk = ((KLAY() || {}).key || "") + "|" + (SH.ulamSteps && SH.ulamSteps.mode) + "|" + (SH.otem && SH.otem.mode) + "|" + (SH.floorSlope && SH.floorSlope.current) + "|" + (SH.rovdin && SH.rovdin.mode) + "|" + (+IL || 0).toFixed(3);
+        if (kk !== W.kLayKey) { W.kLayKey = kk; floorCache.clear(); chMemo.clear(); W.paths.clear(); W.routes.clear(); } }   // KIYOR_FIT_470: the laver's layout or the steps changed (CHY_CACHE_700: גם רצפת החיל - נמדדת מחדש)
       resetState();
       for (let k = 0; k <= i; k++) {
         const id = list[k], st = DATA.stages[id], fn = SC[id];
@@ -5492,10 +5600,14 @@
         beg: "״ופשט את בגדיו ולבש בגדים אחרים והוציא את הדשן אל מחוץ למחנה״ (ויקרא ו, ד); רש״י: ״לכך ולבש בגדים אחרים פחותין מהם״",
         any: "״כל מי שירצה מן הכהנים ממלא מן הדשן שהורידו למטה ומוציא חוץ לעיר לשפך הדשן. ואין להוצאת הדשן לחוץ פיוס אלא כל הרוצה״ (רמב״ם ב, יד)",
         lazy: "״מימיו לא נתעצל הכהן מלהוציא את הדשן״ (תמיד ב, ב)",
-        where: "״היכן נשרפין? לצפון ירושלים, חוץ לשלש מחנות״ (זבחים קו.); רש״י (ויקרא ד, יב): ״אל שפך הדשן. מקום ששופכין בו הדשן המסלק מן המזבח״",
+        where: "״היכן נשרפין? לצפון ירושלים, חוץ לשלש מחנות״ (זבחים קו.); רש״י (ויקרא ד, יב): ״אל שפך הדשן. מקום ששופכין בו הדשן המסלק מן המזבח״. ולרבי אליעזר — במזרח (יומא סח.). ההדגמה הולכת למקום שבחרת בשורה ״בית הדשן שחוץ לעיר״",   // DESHEN_SPOT_700
         gently: "״וכשמוציאין אותו לחוץ לעיר מניחין אותו במקום שאין הרוחות מנשבות בו בחזקה... ולא יפזרנו שם שנאמר ושמו. שיניחנו בנחת״ (רמב״ם ב, טו)"
       };
-      const DUMP_AT = () => (SH.deshenDump || [118, -540]);   // north of Jerusalem, outside its wall (the user's 6: a model choice of the place)
+      // DESHEN_SPOT_700 (יוני, 21.12.2026 01:35, ״ד כן״ - ״שההדגמה תלך למקום של השיטה שבחרת, צפון או מזרח״): עד כאן שפך הדשן של ההדגמה עמד
+      // במקום משלו (118, ‎-540), צפונה וקרוב לעיר, ולא בבית הדשן של השיטות (57-add208.js SH.deshenOut: רבנן - בצפון, רבי אליעזר - במזרח). עכשיו
+      // הוא במקום הערמה הגדולה של בית הדשן שבשיטה הנבחרת (מרכז הקבוצה, ועוד 6- לאורך x), ובשעת ההדגמה בית הדשן הקבוע מוסתר - שלא יהיו שתי ערמות
+      const DUMP_AT = () => { const D = SH.deshenOut; if (D && fnc(D.spot)) { const sp = D.spot(); if (sp) return [sp[0] - 6, sp[1]]; } return SH.deshenDump || [118, -540]; };
+      SH.deshenDumpAt = DUMP_AT;
       // DUMP_GROUND_700 (הסריקה של 19.12.2026): מחוץ להר הבית אין ״רצפה״ ברשימת הרצפות של ההדגמה, ולכן גובה ברירת המחדל (13.5) ניתן לשפך
       // הדשן ולכהן - והם ריחפו כארבעים אמה מעל הקרקע שם (נמדד: הקרקע בגובה 30- בערך). עכשיו הגובה נמדד בקרן מלמעלה אל הקרקע המוצגת
       const _grR = new Raycaster(), _grC = new Map();
@@ -5678,7 +5790,7 @@
         a.tag("dx", "כהן בבגדים אחרים — ממלא מן הדשן", 3.2, 9.5);
         a.tag("dx", "ויוצא", 9.6, 17.4);
       };
-      stg("dshW", "הוצאת הדשן — אל שפך הדשן, לצפון ירושלים", 15, [[0.2, KD.where], [6.4, KD.gently], [12.0, KD.lazy]]);
+      stg("dshW", "הוצאת הדשן — אל שפך הדשן, חוץ לירושלים", 15, [[0.2, KD.where], [6.4, KD.gently], [12.0, KD.lazy]]);
       SH.deshenGround = groundRay;
       SC.dshW = (a) => {
         a.set("dump", 1, 0);
@@ -5833,7 +5945,7 @@
         KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = ""; KB.seatDone = false; TM.ashOn = k === "ash"; TM.ram = k === "ash" && TM.ashKind !== "keves";   // ASHAM_700; ASH_KIND_700: כבש באשם נזיר ובאשם מצורע
         capK().style.display = "";
         // DUMP_GROUND_700: שפך הדשן למטה, מחוץ להר הבית - העין מותרת לרדת לשם בזמן ההדגמה (כמו בהליכת עולה הרגל), ובסופה חוזר הגבול
-        if (k === "dsh") { try { const [qx, qz] = SH.deshenDump || [118, -540], gy = fnc(SH.deshenGround) ? SH.deshenGround(qx, qz) : -30;
+        if (k === "dsh") { try { const [qx, qz] = fnc(SH.deshenDumpAt) ? SH.deshenDumpAt() : (SH.deshenDump || [118, -540]), gy = fnc(SH.deshenGround) ? SH.deshenGround(qx, qz) : -30;   // DESHEN_SPOT_700
           if (!KB.lowSaved) KB.lowSaved = { camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null };
           if (!(typeof SH.camLow === "number" && SH.camLow <= gy - 6)) SH.camLow = gy - 6; if (SH.viewLimits) { SH.viewLimits.include([qx, gy - 3, qz - 30]); SH.viewLimits.include([qx, gy - 3, qz + 160]); } } catch (_) {} }
         try { const v = VIEW[ORD[k][0]](), p = WARP.p(v[0]), t = WARP.p(v[1]); ctx2.camera.position.set(p[0], p[1], p[2]); ctx2.controls.target.set(t[0], t[1], t[2]); } catch (_) {}

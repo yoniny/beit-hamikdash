@@ -254,6 +254,34 @@
     g.computeVertexNormals();
     return g;
   }
+  // WIN_LIGHT_700 (יוני, 21.12.2026 00:35: ״אמור להראות אור שיוצא מבית המקדש כפי שמבואר בראשונים - אל תעשה לי קרן מעצבנת תעשה אור
+  // אמתי שיוצא משם״; 00:39: ״אני דיברתי על שקופים אטומים בב1 אבל לכאו׳ היה גם בב2״): ״שקופים אטומים״ - רחבים מבחוץ וצרים מבפנים, ״לא
+  // לאורה אני צריך״ (מנחות פו:); המהר״ל (חידושי אגדות, מנחות): ״מפני כי מבית המקדש יצא האורה... כי ממנו מתפשט האור לכל המציאות ואין
+  // ב״ה צריך לאורה״. עד כאן הקצה הפנימי ריבוע כהה, ודפנות החלון בצבע האבן - כמסדרון לבן. עכשיו האור יוצא מבפנים: הקצה הפנימי מאיר,
+  // הדפנות מוארות ממנו - חזק ליד הקצה, ונחלש אל הפתח החיצון - וזוהר רך סביב הפתח, חזק יותר בלילה (daytime.nightK). בלי קרן, ובלי מקור
+  // אור (מספר האורות אינו משתנה - אין הכנה מחדש של החומרים). בקבוצה noFire: אינו נחשב ״אש״ של הלילה. גוון האור ועוצמתו - בחירת מודל
+  function hei_winLight(parent, ctx, mats, o) {
+    const G = new Group(); G.name = "winLight"; G.userData.noFire = true; parent.add(G);
+    // WIN_WARM_700 (בדיקת הצילומים, 21.12.2026): האור היה לבן, ודפנות החלון כולן לבנות כמעט - כקופסה זוהרת. עכשיו גוון של אור נרות
+    // (צהוב־כתום), ודפנות החלון מוארות פחות ודועכות מהר יותר אל הפתח החיצון, כך שאבן החלון נראית; ההילה ביום חלשה (0.12), ובלילה חזקה
+    const out = [], WARM = [1.0, 0.8, 0.52];
+    const inM = new MeshBasicMaterial({ color: new Color(1.0, 0.86, 0.6), toneMapped: false });
+    out.push(hei_inst(G, new PlaneGeometry(o.iw, o.ih), inM, mats.map((m) => m.clone().multiply(new Matrix4().makeTranslation(0, 0, -o.depth + 0.05))), false));
+    const wg = o.splay(), pa = wg.attributes.position, col = new Float32Array(pa.count * 3);
+    for (let i = 0; i < pa.count; i++) { const f = Math.pow(Math.min(1, Math.max(0, -pa.getZ(i) / o.depth)), 2.6) * 0.4; /* (חזק ליד הקצה, ונחלש מהר אל הפתח - שיראו את עומק החלון) */ col[i * 3] = WARM[0] * f; col[i * 3 + 1] = WARM[1] * f; col[i * 3 + 2] = WARM[2] * f; }
+    wg.setAttribute("color", new BufferAttribute(col, 3));
+    const wM = new MeshBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    out.push(hei_inst(G, wg, wM, mats, false));
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d");
+    const gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,232,190,0.95)"); gr.addColorStop(0.22, "rgba(255,214,150,0.5)"); gr.addColorStop(0.55, "rgba(255,200,130,0.14)"); gr.addColorStop(1, "rgba(255,196,120,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+    const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace;
+    const sM = new SpriteMaterial({ map: tx, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.12 });
+    const v = new Vector3(), q = new Quaternion(), sc = new Vector3(), zv = new Vector3();
+    for (const m of mats) { m.decompose(v, q, sc); zv.set(0, 0, 1).applyQuaternion(q); const sp = new Sprite(sM); sp.position.copy(v).addScaledVector(zv, 0.5); sp.scale.set(o.ow * 1.7, o.oh * 1.9, 1); sp.userData.noPick = true; sp.raycast = () => {}; G.add(sp); out.push(sp); }
+    if (Array.isArray(ctx.animated)) { let last = -1; ctx.animated.push(() => { const D = ctx.shared && ctx.shared.daytime, k = D && typeof D.nightK === "function" ? D.nightK() : 0; if (Math.abs(k - last) < 0.01) return; last = k; sM.opacity = 0.12 + 0.5 * k; inM.color.setRGB(1.0, 0.86 - 0.04 * k, 0.6 - 0.06 * k); }); }
+    return out;
+  }
   async function buildHeichal(ctx) {
     const { H, M, CO, LV } = ctx;
     const g = new Group();
@@ -1108,7 +1136,9 @@
         // plain meshes (1.0.1 fix A.1); the south side goes with the south wall into the general cutaway
         const a = hei_inst(parent, splayG, splayMat, sm, false);
         const b = hei_inst(parent, backG, backMat, bm, false);
-        if (s > 0) cut.push(a, b);
+        // WIN_LIGHT_700: האור היוצא מן החלון (הריבוע הכהה נשאר מאחוריו, לצד הבית)
+        const lt = hei_winLight(parent, ctx, sm, { ow: WIN_OW, oh: WIN_OH, iw: WIN_IW, ih: WIN_IH, depth: WT[3] - 0.1, splay: () => hei_splayGeo(ctx.THREE, WIN_OW - 0.02, WIN_OH - 0.02, WIN_IW - 0.01, WIN_IH - 0.01, WT[3] - 0.1) });
+        if (s > 0) cut.push(a, b, ...lt);
       }
     } catch (e) {
       console.warn("[heichal] window splays skipped:", e && e.message);

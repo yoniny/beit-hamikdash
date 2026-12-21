@@ -4067,7 +4067,7 @@
       return Math.max(0, Math.min(1, (2 - el) / 10));
     };
     // ----- FIRES_486
-    const F = { groups: [], scanAt: -1e9, glows: [], glowTex: null, lights: [], lightsIn: false, useLights: true, ready: false, compiling: false, seen: 0,
+    const F = { groups: [], scanAt: -1e9, glows: [], glowTex: null, lights: [], lightsIn: false, useLights: true, ready: false, compiling: false, seen: 0, hold: false,
       lamp: { on: false, p: new Vector3(), d: 48, i: 95 } };   // NIGHT_DEMO_487: the demonstration's lamp (fires.lamp below) - the last of the real lights
     try { F.useLights = localStorage.getItem("tm.night.lights") !== "0"; } catch (_) {}
     const WARM = (c) => !!c && c.r > 0.75 && c.g > 0.25 && c.g < 0.9 && c.b < 0.45;
@@ -4172,7 +4172,7 @@
     const lightsReady = () => {
       if (F.ready || F.compiling || !F.useLights) return F.ready;
       F.compiling = true;
-      for (let i = 0; i < 3; i++) { const L = new PointLight(0xff9a48, 0, 55, 2); L.castShadow = false; L.userData.noPick = true; F.lights.push(L); }
+      if (!F.lights.length) for (let i = 0; i < 3; i++) { const L = new PointLight(0xff9a48, 0, 55, 2); L.castShadow = false; L.userData.noPick = true; F.lights.push(L); }   // (DEMO_WARM_700: hold() may have made them)
       try {
         const twin = new Scene();
         twin.fog = scene.fog;
@@ -4231,7 +4231,8 @@
       if (S.on && sky.material.uniforms.sunPosition.value.distanceToSquared(S.dir) > 1e-10 && !demoBusy()) apply();
       const k = nightK();
       if (k <= 0.001) {
-        if (F.seen) { for (const s of F.glows) s.visible = false; lightsIn(false); F.seen = 0; }
+        if (F.seen) { for (const s of F.glows) s.visible = false; lightsIn(F.hold && F.useLights); F.seen = 0; }
+        if (F.hold) for (const L of F.lights) L.intensity = 0;   // DEMO_WARM_700: in the scene, dark
         if (stars) { stars.visible = false; moon.visible = false; dome.visible = false; }
         return;
       }
@@ -4278,13 +4279,14 @@
       }
       for (let i = gi; i < F.glows.length; i++) F.glows[i].visible = false;
       // the three nearest groups in sight of the eye (within 160 amot) light the stones round them
-      if (F.useLights && lightsReady()) {
+      if (F.useLights && (F.hold ? F.lights.length > 0 : lightsReady())) {   // DEMO_WARM_700: while held, the demonstration's own warm compiled them
         const lamp = F.lamp.on ? F.lamp : null, nF = F.lights.length - (lamp ? 1 : 0);
         const near = F.groups.filter((G) => G.vis && G.d < 160).sort((a, b) => a.d - b.d).slice(0, nF);
         // FLY_HITCH_603: the fires' lights come in only when no flight is on - a material made on the way (a wall faded, a reading
         // switched) still needs its program for three more lights, and that compile stops a frame; better after the flight than in it
         const wantIn = near.length > 0 || !!lamp;
-        if (!(wantIn && !F.lightsIn && flyAnim && !lamp && !demoBusy())) lightsIn(wantIn);   // (a demonstration or a tour - as before: its own flights, its lamp)
+        if (F.hold) lightsIn(true);   // DEMO_WARM_700: their number does not change while a demonstration holds them
+        else if (!(wantIn && !F.lightsIn && flyAnim && !lamp && !demoBusy())) lightsIn(wantIn);   // (a demonstration or a tour - as before: its own flights, its lamp)
         F.lights.forEach((L, i) => {
           // NIGHT_DEMO_487: a night demonstration's place lit round where the eye looks (a warm light, as of torches); no new light - the
           // last of the three fires' lights (their shaders are ready), so the first night of a demonstration does not stop to compile
@@ -4297,7 +4299,7 @@
           L.distance = 22 + 50 * big;
           L.intensity = k * (14 + 110 * big) * G.fl;
         });
-      } else lightsIn(false);
+      } else lightsIn(F.hold && F.useLights && F.lights.length > 0);
     };
     ctx.animated.push(fireStep);
     // ----- the interface
@@ -4322,6 +4324,16 @@
         get lights() { return F.useLights; },
         setLights(on) { F.useLights = !!on; try { localStorage.setItem("tm.night.lights", on ? "1" : "0"); } catch (_) {} if (!on) lightsIn(false); },
         lamp(on, p) { F.lamp.on = !!on; if (on && p) F.lamp.p.copy(p); },   // NIGHT_DEMO_487 (ent_demoHour)
+        // DEMO_WARM_700 (55-tamid.js): while a demonstration holds them, the three lights stay in the scene by day too (dark), and the night's
+        // sky and glows are made at once - so the number of the scene's lights does not change in it, and their programs are compiled with the rest
+        hold(on) {
+          F.hold = !!on;
+          if (!F.hold) return;
+          if (!F.lights.length) for (let i = 0; i < 3; i++) { const L = new PointLight(0xff9a48, 0, 55, 2); L.castShadow = false; L.userData.noPick = true; F.lights.push(L); }
+          if (nightK() <= 0.001) for (const L of F.lights) L.intensity = 0;
+          if (F.useLights) lightsIn(true);
+          try { if (!sky2.parent) nightSky(); glowAt(7); } catch (_) {}
+        },
         groups: () => F.groups.map((G) => ({ x: G.w.x, y: G.w.y, z: G.w.z, n: G.n, vis: G.vis })),
         state: () => ({ groups: F.groups.length, lightsIn: F.lightsIn, ready: F.ready, glows: F.glows.filter((s) => s.visible).length })
       }
@@ -4329,6 +4341,30 @@
     ctx.shared.daytime = api;
     return api;
   })();
+  // DEMO_WARM_700 (55-tamid.js, יוני 21.12.2026: ״עבודת בוקר עדיין נתקע ממש״): every material's program (the hidden ones too) and the
+  // shadow pass's depth programs, compiled now for the lights that are in the scene now - in parallel where the browser can
+  // (KHR_parallel_shader_compile), as at the loading; resolves when they are ready (at most 25 s). The heavy quality's passes too, when on
+  ctx.shared.warmShaders = () => {
+    try {
+      const ds = ent_depthScene(), rt = new WebGLRenderTarget(4, 4);
+      if (typeof renderer.compileAsync !== "function") {
+        renderer.compile(scene, camera);
+        renderer.setRenderTarget(rt); renderer.compile(ds.tiny, camera); renderer.setRenderTarget(null);
+        rt.dispose();
+        return Promise.resolve(true);
+      }
+      const ps = [renderer.compileAsync(scene, camera)];
+      renderer.setRenderTarget(rt);
+      ps.push(renderer.compileAsync(ds.tiny, camera));
+      renderer.setRenderTarget(null);
+      try { if (ent_hq && ent_hq.on) ps.push(renderer.compileAsync(ent_hq.warmScene(ctx.shared.hq.giReady), camera, scene)); } catch (_) {}
+      return Promise.race([Promise.all(ps), new Promise((r) => setTimeout(r, 25e3))]).then(() => { try { rt.dispose(); } catch (_) {} return true; }, () => false);
+    } catch (e) {
+      try { renderer.setRenderTarget(null); } catch (_) {}
+      console.warn("[warm]", e && e.message);
+      return Promise.resolve(false);
+    }
+  };
   // ===== GATES_HOUR_487 (the user, 8.12.2026 01:07: "מאושר" to 360-361 - his sources of 01:04: Tamid 1:1 "בא וישב לו אצל אחיו הכהנים
   // עד שהשערים נפתחים"; Yachin there (818:54) "שלא היו פותחין שום שער, עד בששומעין שנפתח שער הגדול [כלקמן פ"ג מ"ז], אז פותחין כל
   // השערים"): THE GATES BY THE HOUR. With "יום ולילה" on, the gates that each house finds (ctx.shared.gateCollectors: functions that
@@ -4513,6 +4549,184 @@
     }
     return { tiny, variants: seen.size };
   }
+  // UNIFORM_STONE_700 (יוני, 21.12.2026 01:54, על הפתח השני אל המסבה בלשכות: ״נוצרה אבן לא אחידה״; ״אגב זה כך גם בבית החליפות בב1״):
+  // כותל שנבנה מכמה קופסאות - משני צדי פתח ומעליו, חלקים שנחתכו סביב חור, חלק שנוסף לכותל שלם - כל קופסה קיבלה את דוגמת האבנים מן
+  // הפינה שלה (uvWorldBox), והנדבכים והחריצים קפצו בגבול שבין החלקים. כאן, אחרי בניית כל המודולים: בכל מישור אנכי ובכל מרקם חוזר,
+  // פני קופסה (BoxGeometry שאינה משותפת לגוף אחר) שנוגעים בכותל שלם או בפני קופסה אחרת - מקבלים את מיפוי השכן, כך שהדוגמה נמשכת בלי
+  // קפיצה. העוגנים - הכתלים השלמים (ExtrudeGeometry, קופסאות ממוזגות, וכל גאומטריה אחרת) - אינם משתנים לעולם; כל קופסה מקבלת את מיפוי
+  // העוגן הקרוב אליה בשרשרת הנגיעות (ובשוויון - הגדול). רכיב של קופסאות בלבד - לפי הקופסה הגדולה שבו. רק מיפוי בקנה מידה של אמה (כפי
+  // שהמודל בונה) מועבר הלאה; פני קופסה במיפוי אחר (מתוח) שנוגעים בכזה - מתוקנים גם הם. userData.noUniform - גוף שאין לגעת בו
+  async function ent_uniformStone(root) {
+    root.updateMatrixWorld(true);
+    const use = new Map();
+    root.traverse((o) => { if (o.isMesh && o.geometry) use.set(o.geometry, (use.get(o.geometry) || 0) + 1); });
+    const meshes = [];
+    root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry || (o.userData && o.userData.noUniform)) return;
+      const mat = o.material;
+      if (!mat || Array.isArray(mat) || !mat.map || mat.map.wrapS !== RepeatWrapping || mat.map.wrapT !== RepeatWrapping) return;
+      const g = o.geometry, P = g.attributes.position, U = g.attributes.uv;
+      if (!P || !U || U.itemSize !== 2 || U.isInterleavedBufferAttribute || P.isInterleavedBufferAttribute) return;
+      const e = o.matrixWorld.elements;   // רק גוף שצירי העולם שלו ישרים (סיבוב ברבעים, בלי מתיחה)
+      for (const c of [0, 4, 8]) {
+        if (Math.abs(Math.hypot(e[c], e[c + 1], e[c + 2]) - 1) > 1e-3) return;
+        let k = 0; for (let q = 0; q < 3; q++) if (Math.abs(e[c + q]) > 1e-3) k++;
+        if (k !== 1) return;
+      }
+      meshes.push(o);
+    });
+    const buckets = new Map();
+    const Q = new Vector3(), A = new Vector3(), B = new Vector3(), Cq = new Vector3(), N = new Vector3(), T1 = new Vector3(), T2 = new Vector3(), nm3 = new Matrix3();
+    const unitOf = (cu, cv) => (Math.abs(Math.abs(cu[0]) - 1) < 1e-3 && Math.abs(cu[1]) < 1e-3 && Math.abs(cv[0]) < 1e-3 && Math.abs(Math.abs(cv[1]) - 1) < 1e-3) ||
+      (Math.abs(cu[0]) < 1e-3 && Math.abs(Math.abs(cu[1]) - 1) < 1e-3 && Math.abs(Math.abs(cv[0]) - 1) < 1e-3 && Math.abs(cv[1]) < 1e-3);
+    const frac = (x) => { const f = ((x % 1) + 1) % 1; return f > 0.9995 ? 0 : f; };
+    // המיפוי (s, y) -> u, v של שלוש נקודות שאינן על קו אחד: [ממקדם s, ממקדם y, קבוע]
+    const fit = (s0, t0, s1, t1, s2, t2, u0, u1, u2, v0, v1, v2) => {
+      const det = s0 * (t1 - t2) - t0 * (s1 - s2) + (s1 * t2 - s2 * t1);
+      if (Math.abs(det) < 1e-9) return null;
+      const sv = (w0, w1, w2) => [(w0 * (t1 - t2) - t0 * (w1 - w2) + (w1 * t2 - w2 * t1)) / det, (s0 * (w1 - w2) - w0 * (s1 - s2) + (s1 * w2 - s2 * w1)) / det,
+        (s0 * (t1 * w2 - t2 * w1) - t0 * (s1 * w2 - s2 * w1) + w0 * (s1 * t2 - s2 * t1)) / det];
+      return { cu: sv(u0, u1, u2), cv: sv(v0, v1, v2), det };
+    };
+    const add = (n) => {
+      const k = n.ax + ":" + n.sg + ":" + Math.round(n.pl * 50) + ":" + n.mp.uuid;
+      let b = buckets.get(k);
+      if (!b) buckets.set(k, (b = []));
+      b.push(n);
+    };
+    // (מהירות: קודם פני הקופסאות, ורשימת המישורים שבהם יש קופסה; אחר כך העוגנים - רק משולשים שבמישור כזה, ורק גוף שמרקמו של קופסה)
+    const keyOf = (ax, sg, pl, mp) => ax + (sg > 0 ? "+" : "-") + Math.round(pl * 50) + ":" + mp.uuid;
+    const boxPlanes = new Set(), boxMaps = new Set(), fixed = [], planeAt = new Map();
+    for (const o of meshes) {
+      const g = o.geometry, P = g.attributes.position, U = g.attributes.uv, mp = o.material.map, Nn = g.attributes.normal;
+      if (!(g.type === "BoxGeometry" && use.get(g) === 1 && Nn && g.index && g.groups && g.groups.length === 6)) { fixed.push(o); continue; }   // פני קופסה - ניתנים לשינוי
+      nm3.getNormalMatrix(o.matrixWorld);
+      const e = o.matrixWorld.elements, ix = g.index;
+      for (const gr of g.groups) {
+        const vs = [];
+        for (let k = gr.start; k < gr.start + gr.count; k++) { const vi = ix.getX(k); if (vs.indexOf(vi) < 0) vs.push(vi); }
+        if (vs.length < 3) continue;
+        N.set(Nn.getX(vs[0]), Nn.getY(vs[0]), Nn.getZ(vs[0])).applyMatrix3(nm3).normalize();
+        let ax;
+        if (Math.abs(N.x) > 0.999) ax = 0; else if (Math.abs(N.z) > 0.999) ax = 2; else continue;
+        const S = [], Y = [];
+        let pl = 0;
+        for (const vi of vs) {
+          const x = P.getX(vi), y = P.getY(vi), z = P.getZ(vi);
+          const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+          S.push(ax === 0 ? wz : wx); Y.push(wy); pl = ax === 0 ? wx : wz;
+        }
+        let f = null;
+        for (let j = 2; j < vs.length && !f; j++) f = fit(S[0], Y[0], S[1], Y[1], S[j], Y[j], U.getX(vs[0]), U.getX(vs[1]), U.getX(vs[j]), U.getY(vs[0]), U.getY(vs[1]), U.getY(vs[j]));
+        if (!f) continue;
+        let s0 = S[0], s1 = S[0], y0 = Y[0], y1 = Y[0];
+        for (let k = 1; k < S.length; k++) { if (S[k] < s0) s0 = S[k]; if (S[k] > s1) s1 = S[k]; if (Y[k] < y0) y0 = Y[k]; if (Y[k] > y1) y1 = Y[k]; }
+        const sg = (ax === 0 ? N.x : N.z) > 0 ? 1 : -1;
+        boxPlanes.add(keyOf(ax, sg, pl, mp)); boxMaps.add(mp);
+        { const k = mp.uuid + (ax === 0 ? "x" : "z"); let L = planeAt.get(k); if (!L) planeAt.set(k, (L = [])); L.push(pl); }
+        add({ box: true, o, U, vs, S, Y, ax, sg, pl, mp, s0, s1, y0, y1, area: (s1 - s0) * (y1 - y0), cu: f.cu, cv: f.cv, unit: unitOf(f.cu, f.cv) });
+      }
+    }
+    for (const L of planeAt.values()) L.sort((p, q) => p - q);
+    const anyIn = (L, a, b) => { if (!L) return false; let lo = 0, hi = L.length; while (lo < hi) { const m = (lo + hi) >> 1; if (L[m] < a) lo = m + 1; else hi = m; } return lo < L.length && L[lo] <= b; };
+    const wb = new Box3();
+    for (const o of fixed) {   // עוגן: המשולשים האנכיים שבמישורי הקופסאות, לפי מישור ולפי מיפוי
+      const g = o.geometry, P = g.attributes.position, U = g.attributes.uv, mp = o.material.map;
+      if (!boxMaps.has(mp)) continue;
+      const ix = g.index, nt = (ix ? ix.count : P.count) / 3;
+      if (nt > 40000) continue;
+      if (!g.boundingBox) g.computeBoundingBox();
+      wb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);   // (גוף שאין בתחומו שום מישור של קופסה באותו מרקם - אין בו מה לעשות)
+      if (!anyIn(planeAt.get(mp.uuid + "x"), wb.min.x - 0.02, wb.max.x + 0.02) && !anyIn(planeAt.get(mp.uuid + "z"), wb.min.z - 0.02, wb.max.z + 0.02)) continue;
+      const yl = tm_yield(); if (yl) await yl;
+      const local = new Map(), e = o.matrixWorld.elements;
+      nm3.getNormalMatrix(o.matrixWorld);
+      const n3 = nm3.elements;
+      for (let t = 0; t < nt; t++) {
+        const i0 = ix ? ix.getX(3 * t) : 3 * t, i1 = ix ? ix.getX(3 * t + 1) : 3 * t + 1, i2 = ix ? ix.getX(3 * t + 2) : 3 * t + 2;
+        // (הנורמל - קודם במקום הגוף עצמו, וזול; רק משולש שפניו אל x או אל z בעולם עובר אל העולם)
+        const ax0 = P.getX(i0), ay0 = P.getY(i0), az0 = P.getZ(i0), ux = P.getX(i1) - ax0, uy = P.getY(i1) - ay0, uz = P.getZ(i1) - az0, vx = P.getX(i2) - ax0, vy = P.getY(i2) - ay0, vz = P.getZ(i2) - az0;
+        const lx = uy * vz - uz * vy, ly = uz * vx - ux * vz, lz = ux * vy - uy * vx;
+        const wx = n3[0] * lx + n3[3] * ly + n3[6] * lz, wy = n3[1] * lx + n3[4] * ly + n3[7] * lz, wz = n3[2] * lx + n3[5] * ly + n3[8] * lz, wl = Math.hypot(wx, wy, wz);
+        if (wl < 1e-12) continue;
+        let ax;
+        if (Math.abs(wx) > 0.9999 * wl) ax = 0; else if (Math.abs(wz) > 0.9999 * wl) ax = 2; else continue;
+        A.fromBufferAttribute(P, i0).applyMatrix4(o.matrixWorld); B.fromBufferAttribute(P, i1).applyMatrix4(o.matrixWorld); Cq.fromBufferAttribute(P, i2).applyMatrix4(o.matrixWorld);
+        N.set(wx / wl, wy / wl, wz / wl);
+        const pl = ax === 0 ? A.x : A.z, sg = (ax === 0 ? N.x : N.z) > 0 ? 1 : -1;
+        if (!boxPlanes.has(keyOf(ax, sg, pl, mp))) continue;
+        const s0 = ax === 0 ? A.z : A.x, s1 = ax === 0 ? B.z : B.x, s2 = ax === 0 ? Cq.z : Cq.x;
+        const f = fit(s0, A.y, s1, B.y, s2, Cq.y, U.getX(i0), U.getX(i1), U.getX(i2), U.getY(i0), U.getY(i1), U.getY(i2));
+        if (!f) continue;
+        const sig = ax + ":" + sg + ":" + Math.round(pl * 50) + ":" + [f.cu[0], f.cu[1], f.cv[0], f.cv[1]].map((x) => x.toFixed(3)).join(",") + ":" + frac(f.cu[2] * mp.repeat.x).toFixed(3) + "," + frac(f.cv[2] * mp.repeat.y).toFixed(3);
+        let n = local.get(sig);
+        if (!n) local.set(sig, (n = { box: false, ax, sg, pl, mp, s0: Infinity, s1: -Infinity, y0: Infinity, y1: -Infinity, area: 0, cu: f.cu, cv: f.cv, unit: unitOf(f.cu, f.cv) }));
+        n.s0 = Math.min(n.s0, s0, s1, s2); n.s1 = Math.max(n.s1, s0, s1, s2); n.y0 = Math.min(n.y0, A.y, B.y, Cq.y); n.y1 = Math.max(n.y1, A.y, B.y, Cq.y);
+        n.area += Math.abs(f.det) / 2;
+      }
+      for (const n of local.values()) add(n);
+    }
+    // נגיעות: שני פנים באותו מישור ובאותו מרקם, שנוגעים בצלע (לא בפינה בלבד) או חופפים; לפחות אחד מהם פני קופסה
+    let nNodes = 0;
+    const starts = [];
+    for (const b of buckets.values()) {
+      nNodes += b.length;
+      if (b.length < 2 || !b.some((n) => n.box)) continue;
+      b.sort((p, q) => p.s0 - q.s0);
+      for (let i = 0; i < b.length; i++) {
+        const a = b[i];
+        for (let j = i + 1; j < b.length; j++) {
+          const c = b[j];
+          if (c.s0 > a.s1 + 0.02) break;
+          if ((!a.box && !c.box) || c.y0 > a.y1 + 0.02 || a.y0 > c.y1 + 0.02) continue;
+          if (Math.min(a.s1, c.s1) - Math.max(a.s0, c.s0) < 0.05 && Math.min(a.y1, c.y1) - Math.max(a.y0, c.y0) < 0.05) continue;
+          (a.nb || (a.nb = [])).push(c);
+          (c.nb || (c.nb = [])).push(a);
+        }
+        if ((i & 255) === 255) { const yl = tm_yield(); if (yl) await yl; }
+      }
+      for (const n of b) if (n.nb && n.unit) starts.push(n);
+    }
+    // BFS מכל העוגנים יחד (הגדול קודם), ואחר כך מן הקופסה הגדולה בכל רכיב שנשאר
+    // (בדיקה בפינות הפנים עצמן, במרקם שנשמר: אותו מספר שלם של חזרות בכל הפינות - אותה דוגמה; כך גם פנים דקים, שמקדמיהם המחושבים רועשים)
+    const sameAt = (m, r) => {
+      const rx = m.mp.repeat.x, ry = m.mp.repeat.y;
+      let ku = null, kv = null;
+      for (let k = 0; k < m.vs.length; k++) {
+        const du = (m.U.getX(m.vs[k]) - (r.cu[0] * m.S[k] + r.cu[1] * m.Y[k] + r.cu[2])) * rx, dv = (m.U.getY(m.vs[k]) - (r.cv[0] * m.S[k] + r.cv[1] * m.Y[k] + r.cv[2])) * ry;
+        if (ku === null) { ku = Math.round(du); kv = Math.round(dv); }
+        if (Math.abs(du - ku) > 2e-3 || Math.abs(dv - kv) > 2e-3) return false;
+      }
+      return true;
+    };
+    const edited = new Set();
+    let nFaces = 0, nComp = 0;
+    const run = (seeds) => {
+      const q = seeds.slice();
+      for (const s of seeds) { s.vis = true; s.ref = s; }
+      for (let h = 0; h < q.length; h++) {
+        const n = q[h];
+        for (const m of n.nb || []) {
+          if (!m.box || m.vis) continue;
+          m.vis = true;
+          m.ref = n.ref;
+          if (!sameAt(m, n.ref)) {   // פני הקופסה - במיפוי של השכן
+            const r = n.ref;
+            for (let k = 0; k < m.vs.length; k++) m.U.setXY(m.vs[k], r.cu[0] * m.S[k] + r.cu[1] * m.Y[k] + r.cu[2], r.cv[0] * m.S[k] + r.cv[1] * m.Y[k] + r.cv[2]);
+            edited.add(m.U);
+            nFaces++;
+          }
+          q.push(m);
+        }
+      }
+    };
+    const anchors = starts.filter((n) => !n.box).sort((p, q) => q.area - p.area);
+    if (anchors.length) { nComp += anchors.length; run(anchors); }
+    const yl = tm_yield(); if (yl) await yl;
+    for (const s of starts.filter((n) => n.box).sort((p, q) => q.area - p.area)) if (!s.vis) { nComp++; run([s]); }
+    for (const U of edited) U.needsUpdate = true;
+    return { faces: nFaces, comps: nComp, nodes: nNodes, meshes: meshes.length };
+  }
   // a yield that lets the browser paint the progress bar (one frame), never a fixed wait; a hidden tab gets no frames: no yield then
   function ent_yieldPaint() {
     if (document.hidden || typeof requestAnimationFrame !== "function") return Promise.resolve();
@@ -4560,6 +4774,11 @@
       ent_mark("module " + MODULES[i].name, performance.now() - t);
       bar((i + 1) / N * 0.85);
     }
+    // UNIFORM_STONE_700: חלקי כותל אחד - בדוגמת אבנים אחת (ent_uniformStone, למעלה)
+    { const tu = performance.now(); let r = null;
+      try { r = await ent_uniformStone(scene); ctx.shared.uniformStone = r; ctx.shared.uniformStoneRun = ent_uniformStone; } catch (e) { console.warn("[load] uniform stone:", e && e.message); }
+      if (r) r.ms = Math.round((performance.now() - tu) * 10) / 10;
+      ent_mark("uniform stone", performance.now() - tu, r ? r.faces + " faces in " + r.comps + " groups (" + r.nodes + " nodes, " + r.meshes + " meshes)" : "failed"); }
     // the shaders of every material (the hidden layers too: no hitch when one is switched on), compiled together behind the overlay
     if (loadMsg) loadMsg.textContent = "מכין את התצוגה";
     const ty = performance.now();
@@ -4790,6 +5009,9 @@
     void pr;
   }
   function ent_renderFrame() {
+    // DEMO_WARM_700: while a demonstration's programs compile (ctx.shared.renderHoldUntil, 55-tamid.js warmDemo) nothing is drawn - a
+    // drawing would wait for each program in turn; the last picture stays on the screen. At most 30 s
+    if (ctx.shared.renderHoldUntil && performance.now() < ctx.shared.renderHoldUntil) return;
     const autoWorld = scene.matrixWorldAutoUpdate;
     try {
       // Model animations have finished before this call. HQ only swaps materials,
