@@ -1591,6 +1591,14 @@
         tagNew(wt, wN0);
       }
     }
+    // SMALL_GATES_STEPS_701 (דיווח, 22.12.2026, מלפני השער המערבי: ״אין כאן אפשרות לעבור במצב הליכה״): המשטח שלפני השער הקטן בגובה עזרת
+    // ישראל (13.5), ורצפת עזרת הכהנים שמאחוריו 16 - ובשער לא היו מעלות, רק קיר של שתי אמות וחצי. עכשיו חמש מעלות של חצי אמה בעובי הכותל,
+    // כמו בפתח לשכת העץ, בכל השערים הקטנים: העליון שבדרום, הקטן שבצפון (לפי שתי האפשרויות) ושני המערביים. מספרן ומקומן - בחירת מודל
+    for (const [grp, nx] of [[g13, NASHIM_X], [g13r, SHIR_R_X]]) {
+      H2.stairs(grp, { width: 6.5, totalRise: 2.5, steps: 5, dir: "N", x: SMALL_X - 1.25, y: 13.5, z: 70, tread: 0.5 }).userData.warpAt = [-86, 70];   // (הפתח נמתח בהזזת החצרות מארבע אמות לשש וחצי, מן ‎-92.5 עד ‎-86 - והמעלות ברוחבו)
+      H2.stairs(grp, { width: 4, totalRise: 2.5, steps: 5, dir: "S", x: nx, y: 13.5, z: -70, tread: 0.5 });
+      for (const z of SMALL_Z) H2.stairs(WEST_T.get(grp), { width: 4, totalRise: 2.5, steps: 5, dir: "E", x: -96, y: 13.5, z, tread: 0.5 });
+    }
     H2.box(g13, 8.5, 13.5, 4, M2.stoneSmooth, -37.75, 0, -72).userData.chelFlight = true;
     platRail(g13, -42, -33.5, -74, -70, 13.5, ["n", "e"]);
     chelFlight(g13r, SHIR_R_X, -1, 1, { landW: 6 });

@@ -99,7 +99,8 @@
       // 01:19, על כהנים בהיכל: ״א״ - מתהלכים כבעזרה): יותר הולכים בכל אזור, ואזורים חדשים - ההיכל (כהנים; לא בקודש הקדשים), הר הבית
       // מכל צדדיו, ועיר דוד כולה (על הקרקע, לא על הגגות). מספרם ומקומם - בחירת מודל
       { k: "azarah", x0: -92, x1: 92, z0: -66, z1: 66, y: AZY, n: 12, priest: true },
-      { k: "heichal", x0: -42, x1: -5, z0: -9, z1: 9, ylo: (typeof LV === "object" && LV.AZ || 6) + 4, yhi: (typeof LV === "object" && LV.AZ || 6) + 11, top: (typeof LV === "object" && LV.AZ || 6) + 26, n: 3, priest: true, R: 90 },
+      // PAROCHET_CLEAR_701 (כבבית שני, 22.12.2026): לא קרוב מחמש אמות מפתח הדביר ומן הפרוכת (עד 7.0.0 - שתי אמות וחצי)
+      { k: "heichal", x0: -38.5, x1: -5, z0: -9, z1: 9, ylo: (typeof LV === "object" && LV.AZ || 6) + 4, yhi: (typeof LV === "object" && LV.AZ || 6) + 11, top: (typeof LV === "object" && LV.AZ || 6) + 26, n: 3, priest: true, R: 90 },
       // החצר החיצונה (20-mount.js: x 93.5..228.5, z ±67.5, רצפתה 3 מעל ההר)
       { k: "outer", x0: 100, x1: 226, z0: -65, z1: 65, y: WCY, n: 11 },
       // הר הבית - בדרום, שבו ״רוב״ הריוח (מידות ב, א), כבבית שני
@@ -204,7 +205,7 @@
     // לשכה, שולחנות, מזבח במקום אחר - וההולכים עברו בתוכם. עכשיו הולך שבחר דרך אינו יוצא אליה עד שנבדקה: הרצפה שלאורך הדרך, נקודה
     // בכל שתי אמות וחצי (משבצת), מול הגובה שנמדד ברשת - שתי קרניים בפריים לכל ההולכים יחד (בינתיים הוא עומד, לכל היותר שנייה וחומש). משבצת
     // שהשתנתה נסגרת והוא בוחר דרך אחרת; ומי שעומד בעצמו בתוך דבר שנוסף עובר למשבצת פנויה
-    let ahBudget = 0, ahFly = false;
+    let ahBudget = 0, ahFly = false, wlOne = false;
     const pathCheck = (Z, W) => {   // true - הדרך נבדקה עד סופה
       const P = W.pv, top = zTop(Z), thr = 0.3 + 2.2 * (Z.tol || 0.25), f = P.n ? P.i / P.n : 0;
       const x = P.x0 + (W.tx - P.x0) * f, z = P.z0 + (W.tz - P.z0) * f, c = cellAt(Z, x, z), y = c < 0 ? null : fy(x, z, top);
@@ -223,7 +224,7 @@
       const cam = ctx.camera; if (!cam) return;
       cam.getWorldPosition(_cp);
       const busy = demoOn();
-      ahBudget = 0; ahFly = !!(ctx.shared.isFlying && ctx.shared.isFlying());   // WALK_AHEAD_700: הקרניים שנורו בפריים הזה; בזמן תעופה - בלי בדיקה
+      wlOne = false; ahBudget = 0; ahFly = !!(ctx.shared.isFlying && ctx.shared.isFlying());   // WALK_AHEAD_700: הקרניים שנורו בפריים הזה; בזמן תעופה - בלי בדיקה
         for (const Z of ZONES) {
         const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;
         const lay = Z.layer ? ctx.layers && ctx.layers[Z.layer] : null, zy = Z.y != null ? Z.y : Z.ylo != null ? Z.ylo : 0;
@@ -238,6 +239,12 @@
           if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
           if (W.tx == null) { pick(Z, W); continue; }
           if (W.pv) {   // WALK_AHEAD_700: עומד עד שדרכו נבדקה - שתי קרניים בפריים לכל ההולכים יחד (מספר קבוע, לא תקציב זמן: הלקח של WALKERS_LAZY_700); לא בזמן תעופה; ומי שלא נבדק בתוך שנייה וחומש יוצא לדרכו כמו עד כאן
+              // WALKERS_WALL_701: לפני הכול - קיר בינו לבין יעדו (דרך אחת בפריים); אם יש, הוא בוחר יעד אחר
+              if (!W.pv.wl) {
+                if (wlOne) continue; wlOne = true; W.pv.wl = 1;
+                const wb = ctx.shared.wallBetween, ct = cellAt(Z, W.tx, W.tz);
+                if (typeof wb === "function" && wb(W.x, W.y, W.z, W.tx, ct >= 0 ? Z.h[ct] : W.y, W.tz, Z.tol ? 2.2 : 1.3)) { W.pv = null; W.tx = null; W.wait = 0.3; continue; }
+              }
               if (ahFly || (W.pv.w = (W.pv.w || 0) + dt) > 1.2) W.pv = null;
               else { while (W.pv && ahBudget < 2) { ahBudget++; if (pathCheck(Z, W)) break; } if (W.pv || W.tx == null) continue; }
             }

@@ -4790,7 +4790,18 @@
         if (W.dump) { W.dump.visible = N.dump > 0.5;
           // DESHEN_SPOT_700: במקום בית הדשן של השיטה הנבחרת (נקבע מחדש כשהשיטה מתחלפת); בית הדשן הקבוע מוסתר כל עוד הערמה של ההדגמה נראית
           const at = fnc(SH.deshenDumpAt) ? SH.deshenDumpAt() : (SH.deshenDump || [118, -540]), key = at[0].toFixed(1) + "," + at[1].toFixed(1);
-          if (W.dump.visible && W.dump.userData.placed !== key) { const [x, z] = at; W.dump.position.set(x, fnc(SH.deshenGround) ? SH.deshenGround(x, z) : floorAt(x, z), z); W.dump.userData.placed = key; }
+          if (W.dump.visible && W.dump.userData.placed !== key) { const [x, z] = at; const gd = fnc(SH.deshenGround) ? SH.deshenGround : floorAt, y0 = gd(x, z); W.dump.position.set(x, y0, z); W.dump.userData.placed = key;
+            // DUMP_BURIED_701: הקרקע שם משופעת (במזרח - שלוש אמות וחצי לרוחב השפך), והשפך היה לוח ישר: בצד אחד מעל הקרקע ובצד אחר תחתיה.
+            // עכשיו הוא מונח על פניה - הפרש הגובה נמדד ברשת של 441 נקודות, וכל קדקוד עולה או יורד לפיו
+            const GN = 21, GR = 20, Gd = []; for (let i = 0; i < GN; i++) for (let j = 0; j < GN; j++) { const v = gd(x - GR + 2 * GR * i / (GN - 1), z - GR + 2 * GR * j / (GN - 1)); Gd.push((isFinite(v) && Math.abs(v - y0) < 12 ? v - y0 : 0) + 0.05); }
+            const dG = (px, pz) => { const u = clamp((px + GR) / (2 * GR), 0, 1) * (GN - 1), w = clamp((pz + GR) / (2 * GR), 0, 1) * (GN - 1), i = Math.min(GN - 2, Math.floor(u)), j = Math.min(GN - 2, Math.floor(w)), a = u - i, b = w - j; return (Gd[i * GN + j] * (1 - a) + Gd[(i + 1) * GN + j] * a) * (1 - b) + (Gd[i * GN + j + 1] * (1 - a) + Gd[(i + 1) * GN + j + 1] * a) * b; };
+            for (const o of W.dump.children) {
+              if (!o.isMesh) continue;
+              if (o.material !== W.MAT.ash) { if (o.userData.y0 == null) o.userData.y0 = o.position.y; o.position.y = o.userData.y0 + dG(o.position.x, o.position.z); continue; }   // הסלעים
+              const P = o.geometry.attributes.position; if (!o.userData.yy) { o.userData.yy = new Float32Array(P.count); for (let i = 0; i < P.count; i++) o.userData.yy[i] = P.getY(i); }
+              for (let i = 0; i < P.count; i++) P.setY(i, o.userData.yy[i] + dG(o.position.x + P.getX(i), o.position.z + P.getZ(i)));
+              P.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); o.geometry.boundingBox = null;
+            } }
           const BG = W.dumpBG || (W.dumpBG = ctx2.scene.getObjectByName("beitHadeshen"));
           if (BG) { if (W.dump.visible) { if (BG.userData.vis0 == null) { BG.userData.vis0 = BG.visible; BG.visible = false; } } else if (BG.userData.vis0 != null) { BG.visible = BG.userData.vis0; BG.userData.vis0 = null; } } } }
       const T = SH.tapuach;
@@ -5631,7 +5642,7 @@
       const _grR = new Raycaster(), _grC = new Map();
       const groundRay = (x, z) => { const k = Math.round(x * 2) + "," + Math.round(z * 2); if (_grC.has(k)) return _grC.get(k);
         let y = MK; try { _grR.set(new Vector3(x, 400, z), new Vector3(0, -1, 0)); _grR.far = 900; _grR.camera = ctx2.camera;
-          for (const h of _grR.intersectObjects(ctx2.root.children, true)) { const o = h.object; if (!o.isMesh || o.isSprite) continue; let ok = true; for (let q = o; q; q = q.parent) if (q.visible === false || q === W.group) { ok = false; break; } if (!ok) continue; y = h.point.y; break; } } catch (_) {}
+          for (const h of _grR.intersectObjects(ctx2.root.children, true)) { const o = h.object; if (!o.isMesh || o.isSprite) continue; let ok = true; for (let q = o; q; q = q.parent) if (q.visible === false || q === W.group || q.name === "beitHadeshen") { ok = false; break; } if (!ok) continue; y = h.point.y; break; } } catch (_) {}   // DUMP_BURIED_701 (דיווח, 22.12.2026: ״המוציא את הדשן נכנס לתוך ערמת האפר, וכן ביציאתו״): בית הדשן הקבוע אינו קרקע - הקרן פגעה בראש ערמתו (שתי אמות ומעלה), וכל השפך של ההדגמה עמד בגובה הזה והכהן היה קבור בו עד צווארו
         _grC.set(k, y); return y; };
       const GH = (x, z) => [x, z, 1000 + groundRay(x, z)];   // נקודת דרך בגובה הקרקע המדויק (floorAt: h >= 900)
       stg("dshT", "הוצאת הדשן — העלאת האפר על התפוח", 21.5, [[0.2, KD.kid], [9.2, KD.tap], [15.4, KD.rashi]]);
@@ -5858,8 +5869,12 @@
       CAMK.dshW = () => { const [x, z] = DUMP_AT(), y = groundRay(x, z);
         // DESHEN_REAL_700 ה: בשעת ההנחה המבט קרוב - הסל נוטה והאפר יוצא ממנו (מדרום־מזרח, כשלוש אמות וחצי)
         const sx2 = x + 1.0, sz2 = z + 10.2 - 0.85, gs = groundRay(sx2, sz2);
-        return [[0, [x - 2, y + 15, z + 152], [x - 7.5, y + 2, z + 112]], [3.4, [x + 9, y + 11, z + 96], [x - 2, y + 2, z + 62]], [6.8, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]],
-          [7.6, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [10.2, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [11.6, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]], [15, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]]]; };
+        // DUMP_BURIED_701: השפך שבמזרח בתחום הזזת החצרות (WARP), והכהן עומד במקומו שלא הוזז - המבט פנה שתי אמות וחצי צפונה לו, והוא נראה
+        // בשולי התמונה. המספרים כאן הפוכים להזזה, כדי שהעין תגיע אל המקום עצמו
+        const un = (p) => { const q = p.slice(); try { for (let i = 0; i < 12; i++) { const w = WARP.p(q); q[0] += p[0] - w[0]; q[2] += p[2] - w[2]; } } catch (_) { return p; } return q; };
+        const K = [[0, [x - 2, y + 15, z + 152], [x - 7.5, y + 2, z + 112]], [3.4, [x + 9, y + 11, z + 96], [x - 2, y + 2, z + 62]], [6.8, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]],
+          [7.6, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [10.2, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [11.6, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]], [15, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]]];
+        return K.map((k) => [k[0], un(k[1]), un(k[2])]); };
       VIEW.dshT = () => [V3(70, TOP + 8, 22), V3(56, TOP + 1, -3)];
       // ---- the beast's chatat, whole (38: "הסמיכה והשחיטה לפני הדם, והאימורים והאכילה אחריו"): the leaning, the slaughter in the north
       // and the receiving here (a ewe - "כל חטאת יחיד נקבה", the Rambam, Maaseh HaKorbanot 1:15; the lamb kit's form, a model choice); the

@@ -425,11 +425,11 @@
       // the rows of priests, each with his bowl (PESACH_PASS_488: one bowl in each priest's hands; held at its middle - grip 0.5)
       D.rows = ROWS.map((R, ri) => {
         const P = [];
-        for (let i = 0; i < NP; i++) { const K = kohen(ri * NP + i + 3, "pesachPriest", undefined, i === NP - 1); P.push(K); }   // (STAND_BENT_700: ראש השורה, המקבל - עם מותניים)
+        for (let i = 0; i < NP; i++) { const K = kohen(ri * NP + i + 3, "pesachPriest", undefined, i === NP - 1); P.push(K); K.G.userData.liftNow = true; }   // (STAND_BENT_700: ראש השורה, המקבל - עם מותניים)
         const mat = R.metal === "gold" ? goldM : silverM;
         const bowls = [];
         for (let k = 0; k < NP; k++) {
-          const b = tm_mizrak(mat, { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 }); b.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); G.add(b); bowls.push(b); b.visible = false;   // MIZRAK_ROD_501: נאחז בקצה הידית
+          const b = tm_mizrak(mat, { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 }); b.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); b.userData.liftNow = true; G.add(b); bowls.push(b); b.visible = false;   // MIZRAK_ROD_501: נאחז בקצה הידית
           const bl = b.userData.blood; if (bl) { bl.position.y += 0.12 * b.userData.H; bl.scale.setScalar(0.92 / 0.8); }   // full - near its lip, seen from the side too
         }
         return { x: R.x, mat, P, bowls };
@@ -836,10 +836,13 @@
         const jb = NP - 1 - k, ja = jb - 1, B = R.P[jb], A = R.P[ja], bF = R.bowls[jb], bE = R.bowls[ja];
         const zb = rowZ(jb), za = rowZ(ja);
         // the meeting point: between them, a little before them (east), at the hands' height
-        M.set(x + 0.32, fl(x, (za + zb) / 2) + 1.84, (za + zb) / 2);
+        // HOLACHA_STEP_701 (דיווח, 21.12.2026; יוני, 22.12.2026: ״ג״): ״התם נמי דניידי פורתא״ (זבחים יד:) - המוסר פוסע מעט אל חברו, מוסר,
+        // וחוזר למקומו. עד כאן מסרו בעמידה במקום. אורך הפסיעה - בחירת מודל (בשורה צפופה - קטנה יותר)
+        const stp = Math.min(0.5, DZP * 0.24), zBs = zb + stp * sm(seg(u, 0, 0.2)) * (1 - sm(seg(u, 0.88, 1)));
+        M.set(x + 0.32, fl(x, (za + zb + stp) / 2) + 1.84, (za + zb + stp) / 2);
         const tf = u < 0.5 ? sm(seg(u, 0, 0.2)) : 1 - sm(seg(u, 0.64, 0.86));   // turned to each other, leaning in
-        const yB = yawTo(x, zb, M), yA = yawTo(x, za, M);
-        stand(B, x, zb, lerpA(E, yB, tf), 0.17 * tf);
+        const yB = yawTo(x, zBs, M), yA = yawTo(x, za, M);
+        stand(B, x, zBs, lerpA(E, yB, tf), 0.17 * tf);
         stand(A, x, za, lerpA(E, yA, tf), 0.17 * tf);
         const sFB = SFULL(jb), sFA = SFULL(ja), sEA = SEMPTY(ja), sEB = SEMPTY(jb);
         // ---- the full, in the right hands: B lifts it to the meeting point; A's right closes on the handle; B lets go; A draws it to his
@@ -887,7 +890,10 @@
           // he turns to the altar (south), lifts the bowl to his chest, swings his arm forward and up - the blood leaves at 0.43 - and
           // back, and turns again to the east. MIZRAK_ROD_501: ביד ימין, בידית; בתנופה הפה נוטה קדימה, אל המזבח
           const turn = sm(seg(u, 0, 0.18)) * (1 - sm(seg(u, 0.82, 1)));
-          stand(K, x, Z_END, lerpA(E, 0, turn), 0.12 * sm(seg(u, 0.3, 0.42)) * (1 - sm(seg(u, 0.55, 0.75))));
+          // HOLACHA_STEP_701: ״הכהן הסמוך למזבח היה רחוק מעט מן המזבח עד שילך שתי פסיעות או שלש בבזך שבידו למזבח״ (מאירי, פסחים סד.):
+          // הוא הולך אל המזבח, זורק, וחוזר. עד כאן זרק ממקומו
+          const go = sm(seg(u, 0.02, 0.3)) * (1 - sm(seg(u, 0.72, 1)));
+          stand(K, x, lerp(Z_END, zA - 0.75, go), lerpA(E, 0, turn), 0.12 * sm(seg(u, 0.3, 0.42)) * (1 - sm(seg(u, 0.55, 0.75))));
           const lift = sm(seg(u, 0.12, 0.3)), swing = sm(seg(u, 0.3, 0.43)), back = sm(seg(u, 0.5, 0.78));
           const C = _c1.set(lerp(-0.16, -0.06, lift), lerp(lerp(HOLD_Y, 1.98, lift), 2.22, swing), lerp(lerp(0.32, 0.26, lift), 0.66, swing));
           C.lerp(C_REST[-1], back);

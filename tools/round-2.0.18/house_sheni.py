@@ -33,7 +33,8 @@ open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)
 open(os.path.join(out, 'bundle.js'), 'w', encoding='utf-8').write(open(bundle, encoding='utf-8').read())
 m = json.load(open(os.path.join(R, 'unified-plugin', 'manifest.json'), encoding='utf-8'))
 st = m['contributes']['startup']
+# ONE_BUTTON_700: מ־7.0.0 המניפסט המאוחד מכיל כפתור אחד לשני הבתים (עד אז שניים, והשני של בית שני) - לוקחים את האחרון
 hm = {'name': 'בית שני', 'version': ver, 'permissions': m['permissions'],
-      'contributes': {'startup': {'programs': [st['programs'][1]], 'toolbarItems': [st['toolbarItems'][1]]}}}
+      'contributes': {'startup': {'programs': [st['programs'][-1]], 'toolbarItems': [st['toolbarItems'][-1]]}}}
 json.dump(hm, open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 print('the second house, ' + ver + ': ' + out)

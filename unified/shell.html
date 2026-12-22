@@ -39,8 +39,9 @@
   /* the choice screen: its own bar (as the houses' bar), the picture of the house, two big buttons */
   #home{position:fixed;inset:0;z-index:2;transition:opacity .25s}
   #home.off{opacity:0;pointer-events:none}
+  /* NEWS_OVER_UPD_701: הסרגל מעל החלונות ("מה חדש" והרישיון, 6), כדי שתשובת בדיקת העדכון וחלונית המשוב הנפתחות ממנו לא ייעלמו מאחוריהם */
   header.topbar{
-    position:absolute;top:0;left:0;right:0;z-index:3;height:var(--topbar-h);
+    position:absolute;top:0;left:0;right:0;z-index:7;height:var(--topbar-h);
     background:var(--tm-bar);border-bottom:1px solid var(--tm-bar-line);
     box-shadow:0 1px 0 var(--tm-bar-btn);
     padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;

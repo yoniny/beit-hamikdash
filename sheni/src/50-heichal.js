@@ -3313,10 +3313,12 @@
       const fit = () => {
         const CRk = ctx2.shared.cellsReading, roof = CRk && CRk.roof ? CRk.roof() : 34;
         const y0 = F + houseRise(-65.4), y1 = Math.min(y0 + 8, roof);
-        B.y0 = y0; B.y1 = y1; planes[2].constant = y0; planes[3].constant = -y1; box.min.y = y0; box.max.y = y1;
+        // LUL_FLICKER_701 (דיווח, 22.12.2026: ״למה הריצפה מתחת הדמות מהבהבת?״): החיתוך התחיל בדיוק בגובה רצפת התא שהלול עובר בו (22),
+        // והרצפה נחתכה ולא נחתכה לסירוגין בכל תנועה של המבט. עכשיו הוא מתחיל מעט מעליה (ומתחת ללוח הפתח שבה, 22.02, שהבהב כמותה), והסף שבעובי הכתלים מעט מעליו
+        B.y0 = y0; B.y1 = y1; planes[2].constant = y0 + 0.0008; planes[3].constant = -y1; box.min.y = y0; box.max.y = y1;
         const h = y1 - y0 + 0.04;
         for (const m of sides) { m.scale.y = h / 8.04; m.position.y = y0 - 0.02 + h / 2; }
-        for (const m of sills) m.position.y = y0 - 0.05 + 0.02;
+        for (const m of sills) m.position.y = y0 + 0.005;   // LUL_FLICKER_701: ראשו 0.025 מעל הרצפה
         for (const m of heads) m.position.y = y1 + 0.01 + 0.02;
         lulL.y = y1 + 1.6;
         try { const lg = ctx2.scene.getObjectByName("labels"), sp = lg && lg.children.find((q) => q.userData && q.userData.label === lulL); if (sp) sp.position.y = lulL.y; } catch (_) {}
@@ -3330,6 +3332,8 @@
           try {
             if (o.isInstancedMesh) { o.computeBoundingBox(); bb.copy(o.boundingBox).applyMatrix4(o.matrixWorld); }
             else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); }
+            // LUL_FLICKER_701: לוח הפתח שברצפת התא (ראשו שתי מאיות אמה מעליה) בתוך הלול - לא מוצג, כי שוליו הדקים נראו כקו מהבהב
+            if (bb.max.y > box.min.y + 0.01 && bb.max.y < box.min.y + 0.04 && bb.max.x - bb.min.x < 6 && bb.max.z - bb.min.z < 6 && !(o.userData && o.userData.noHole)) { o.visible = false; return; }
             if (bb.intersectsBox(box)) meshes.push(o);
           } catch (_) {}
         });
@@ -5875,14 +5879,27 @@
           return new SpriteMaterial({ map: t, color: 0xd6d1c8, transparent: true, opacity: 0, depthWrite: false });
         })();
         const SMK = [];
+        // SMOKE_STAFF_701 (דיווח, 21.12.2026: ״העשן מתפשט מיד בכל קוה״ק, ולא כך היה״; יוני, 22.12.2026: ״א״): יומא נג. (107:1363): ״היה מתמר ועולה
+        // כמקל עד שמגיע לשמי קורה. כיון שהגיע לשמי קורה, ממשמש ויורד בכותלים עד שנתמלא הבית עשן״; רש״י (2157:2004): ״מתפשט למעלה תמיד עד
+        // שמתמלא חלל הבית למעלה מכותל לכותל וכשאין לו עוד מקום ממשמש ויורד אצל הכתלים״. ארבעה מיני פתיתים: 0 - העמוד, עולה ישר ואינו פוסק;
+        // 1 - מתפשט תחת התקרה מראש העמוד אל הכתלים; 2 - יורד אצל הכתלים; 3 - ממלא את הבית מן הכתלים פנימה. הזמנים, מספרם וגודלם - בחירת מודל
+        const SMK_T = [0, 2.6, 5.0, 7.6], SMK_TOP = F + 38.4, smokeC = smokeM.clone();
         { let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-          for (let i = 0; i < 90; i++) { const m = new Sprite(smokeM); m.raycast = () => {}; m.userData.noPick = true; m.renderOrder = 8; KKG.add(m); SMK.push({ m, d: rnd() * 4.5, r: 2.4 + rnd() * 3.2, to: [-64 + rnd() * 17.5, 1 + rnd() * 17, -8.6 + rnd() * 17.2] }); } }
+          const onWall = () => { const q = rnd() * 4, v = rnd(); return q < 1 ? [-63.8, -8.6 + v * 17.2] : q < 2 ? [-47, -8.6 + v * 17.2] : [-63.8 + v * 16.8, q < 3 ? -8.6 : 8.6]; };
+          const put = (n, f) => { for (let i = 0; i < n; i++) { const o = f(i, n), m = new Sprite(o.k === 0 ? smokeC : smokeM); m.raycast = () => {}; m.userData.noPick = true; m.renderOrder = 8; m.visible = false; KKG.add(m); SMK.push(Object.assign({ m }, o)); } };
+          put(56, (i, n) => ({ k: 0, d: i / n, r: 0.9 + rnd() * 0.5, a: rnd() * 6.28 }));
+          put(36, () => ({ k: 1, d: rnd() * 0.9, r: 2.6 + rnd() * 1.8, to: [-64 + rnd() * 17.2, SMK_TOP - rnd() * 2.6, -8.8 + rnd() * 17.6] }));
+          put(44, (i, n) => { const w = onWall(); return { k: 2, d: rnd() * 0.8, r: 2.4 + rnd() * 1.4, w, y: SMK_TOP - 1.5 - (SMK_TOP - F - 3) * Math.pow((i + rnd()) / n, 0.8) }; });
+          put(66, () => { const w = onWall(); return { k: 3, d: rnd() * 1.6, r: 2.4 + rnd() * 3.0, w, to: [-64 + rnd() * 17.5, F + 1.2 + rnd() * 18, -8.6 + rnd() * 17.2] }; }); }
         const lin = (pts, v, t0) => { const o = [[t0, pts[0][0], pts[0][1]]]; for (let i = 1; i < pts.length; i++) o.push([o[i - 1][0] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / v, pts[i][0], pts[i][1]]); return o; };
         const INS = {};
         const C_PUT = "הרמב״ם: ״הגיע לארון נותן המחתה בין שני הבדים, ובבית שני שלא היה ארון היה מניחה על אבן השתיה״ (עבודת יום הכפורים ד, א)";
         const C_SPOON = "״ואוחז שפת הכף בראשי אצבעותיו או בשניו, ומערה הקטרת בגודלו לתוך חפניו, עד שמחזירה למלא חפניו כשהיתה. וזו היא עבודה קשה שבמקדש״ (שם)";
         const C_HEAP = "״וצובר את הקטרת על גבי הגחלים בידו לפנים במחתה, כדי שתהיה הקטרת קרובה לארון ורחוקה מפניו, שלא יכוה״ (שם)";
         const C_HEAP2 = "אביי: ״מסתברא כמאן דאמר פנימה שהיא חוצה לו — דתנן, מלמדין אותו: הזהר שלא תתחיל מפניך, שמא תכוה״ (יומא נב:–נג.); רש״י: ״מתחיל לצוברה בראש המחתה של צד פנים... והולך ומושך ידו אליו״";
+        // SMOKE_STAFF_701: לשון הגמרא ורש״י בשעת העלייה, ההתפשטות והירידה
+        const C_UP = "״היה מתמר ועולה כמקל עד שמגיע לשמי קורה״ (יומא נג.); רש״י: ״מתפשט למעלה תמיד עד שמתמלא חלל הבית למעלה מכותל לכותל״";
+        const C_DOWN = "״כיון שהגיע לשמי קורה, ממשמש ויורד בכותלים עד שנתמלא הבית עשן, שנאמר: ״והבית ימלא עשן״״ (יומא נג.)";
         const C_WAIT = "״וממתין שם עד שיתמלא הבית עשן, ויצא. והוא מהלך אחורנית מעט מעט, פניו לקדש ואחוריו להיכל, עד שיצא מן הפרכת״ (שם)";
         const C_PRAY = "״וכך היה מתפלל: יהי רצון מלפניך ה׳ אלהינו, שאם תהיה שנה זו שחונה תהיה גשומה, ולא יסור שבט מבית יהודה, ולא יהיו עמך בית ישראל צריכין לפרנסה, ואל תכנס לפניך תפלת עוברי דרכים״ (שם)";
         for (const k of Object.keys(PATH)) {
@@ -5896,7 +5913,7 @@
             if (u >= 0 && u <= 1 && Math.hypot(a[0] + vx * u - b0[0], a[1] + vz * u - b0[1]) < 0.35) { wayOut.push(b0); break; }
             wayOut.push(b);
           }
-          const I = { s0, sg, tin, tArr, rel: tArr + 1.6, pl1: tArr + 3, hp0: tArr + 8, pour: tArr + 9.6, hp1: tArr + 11.5, wt1: tArr + 17 };
+          const I = { s0, sg, tin, tArr, rel: tArr + 1.6, pl1: tArr + 3, hp0: tArr + 8, pour: tArr + 9.6, hp1: tArr + 11.5, wt1: tArr + 22.5 };   // SMOKE_STAFF_701: ממתין חמש שניות וחצי יותר - עד שהבית מתמלא, שלב אחר שלב
           I.out = lin(wayOut, 1.6, I.wt1); I.b0t = I.out[I.out.length - 1][0];
           I.tOpen = (I.out.find((q) => q[1] > -46.0) || I.out[I.out.length - 1])[0];
           INS[k] = I;
@@ -5907,7 +5924,9 @@
           const ez = sg > 0 ? -6.8 : 6.8, es = Math.sign(ez);
           const IA = [[-47.6, E(-47.6, 4.6), ez], [-55, E(-55, 1.6), -es]], IB = [[-55.6, E(-55.6, 3.9), es * 3.8], [-60.4, E(-60.4, 1.0), -es * 0.2]], IC = [[-47.6, E(-47.6, 5.6), ez], [-56, E(-56, 2.0), -es * 0.5]];
           const tc = Math.min(I.tOpen, I.b0t) - 0.3;
-          const inK = [[hf + 0.5, HK[1], HK[2]], [hf + 0.55, IA[0], IA[1]], [I.tArr - 0.6, IB[0], IB[1]], [I.hp1, IB[0], IB[1]], [I.hp1 + 2.4, IC[0], IC[1]]].concat(
+          const inK = [[hf + 0.5, HK[1], HK[2]], [hf + 0.55, IA[0], IA[1]], [I.tArr - 0.6, IB[0], IB[1]], [I.hp1 - 0.3, IB[0], IB[1]],
+            // SMOKE_STAFF_701: העין עולה עם ראש העמוד אל התקרה, עומדת עד שהעשן מתפשט שם, ויורדת עמו לאורך הכתלים
+            [I.hp1 + 2.6, IC[0], [-58.5, E(-58.5, 35), -es * 1.5]], [I.hp1 + 5.0, IC[0], [-59, E(-59, 34), -es * 2]], [I.hp1 + 8.0, IC[0], IC[1]]].concat(
             // EYE_FOLLOW_OUT_700 (הסריקה: 5.5 שניות בלי תנועה - הוא יוצא מן התמונה בדרכו אל הפרוכת, והמבט נשאר על האבן): משעה שהוא מגיע
             // אל הפרוכת העין פונה אחריו, אל המקום שבו הוא יוצא, עד שהיא יוצאת אחריו
             (I.out[1] && tc - I.out[1][0] > 1 && I.out[1][0] > I.hp1 + 2.5) ? [[I.out[1][0], IC[0], IC[1]], [tc, IC[0], [E0[0] - 0.3, E(E0[0], 1.8), E0[1]]]] : [[tc, IC[0], IC[1]]],
@@ -5915,13 +5934,13 @@
           const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
           KEYS[k] = K.slice(0, iH + 1).concat(inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
           { const L = KEYS[k][KEYS[k].length - 1]; KEYS[k].push([L[0] + 6, L[1], L[2]]); }   // (his short prayer, with its caption)
-          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.pour + 0.2, C_HEAP], [I.pour + 1.2, C_HEAP2], [I.hp1 + 1.8, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
+          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.pour + 0.2, C_HEAP], [I.pour + 1.2, C_HEAP2], [I.hp1 + 0.3, C_UP], [I.hp1 + 4.6, C_DOWN], [I.hp1 + 8.6, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
         }
         // AMAH_GAP_700 (יוני, 22 ב): בין שתי הפרוכות אמה שלמה, והוא הולך ביניהן ישר - גם בדרכו החוצה (בטיוטה, PAN_CLEAR_700 (ז), גופו הוסב לצד)
         const corr7 = (o) => o;
         const kkUI = () => ctx2.ui || null;
         const kkReset = () => {
-          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; smokeM.opacity = 0; for (const m of POW) m.visible = false; for (const G of GRAINS) G.m.visible = false; handful.scale.set(1, 0.6, 1);
+          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; smokeM.opacity = 0; if (SMK.length) SMK[0].m.material.opacity = 0; for (const m of POW) m.visible = false; for (const G of GRAINS) G.m.visible = false; handful.scale.set(1, 0.6, 1);
           if (props) { props.r.visible = true; props.l.visible = true; if (props.heap) props.heap.visible = true; }
           if (Y.cloudOff) { Y.cloudOff = false; const U = kkUI(); if (U && typeof U.setCloud === "function") U.setCloud(true); }
         };
@@ -5939,11 +5958,27 @@
           const hfOn = t >= I.pl1 + 2.0 && t < I.pour + 1.7;   // POWDER_700: until the last of it has run out
           handful.visible = hfOn;
           const s = t - (I.pour + 0.6), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];
-          smokeM.opacity = s > 0 ? 0.95 * Math.min(1, s / 5) : 0;
+          smokeC.opacity = smokeM.opacity = s > 0 ? 0.95 * Math.min(1, s / 0.6) : 0;
+          // (כשהעין בתוך קודש הקדשים - בלי בדיקת עומק: הכתלים חתכו את הפתיתים שאצלם בקו ישר; מבחוץ - עם בדיקה, שלא ייראו דרך הפרוכת)
+          { const cx = ctx2.camera ? ctx2.camera.position.x : 0, inn = cx < -46 && cx > -65; if (smokeM.depthTest === inn) { smokeM.depthTest = !inn; smokeM.needsUpdate = true; } }
+          // SMOKE_STAFF_701
+          const RISE = 2.6, ez3 = (u) => u * u * (3 - 2 * u), cl1 = (u) => Math.min(1, Math.max(0, u));
           for (const P of SMK) {
-            const u = s > 0 ? Math.min(1, Math.max(0, (s - P.d) / 3.4)) : 0, e = u * u * (3 - 2 * u);
+            const s1 = s - SMK_T[P.k];
+            if (P.k === 0) {   // העמוד: ראשו עולה עד התקרה, והפתיתים שבו עולים ואינם פוסקים
+              const f = (s / RISE + P.d) % 1, top = cl1(s / RISE);
+              P.m.visible = s > 0 && f <= top;
+              if (P.m.visible) { const w = 0.1 + 0.28 * f, z2 = 0.7 + P.r * 1.5 * f + 0.3; P.m.position.set(ho[0] + Math.sin(P.a + s * 1.3) * w, ho[1] + (SMK_TOP - ho[1]) * f, ho[2] + Math.cos(P.a + s * 1.1) * w); P.m.scale.set(z2, z2 * 1.5, 1); }
+              continue;
+            }
+            const u = s1 > 0 ? cl1((s1 - P.d) / (P.k === 1 ? 2.2 : P.k === 2 ? 3.0 : 2.6)) : 0, e = ez3(u);
             P.m.visible = u > 0;
-            if (u > 0) { P.m.position.set(ho[0] + (P.to[0] - ho[0]) * e, ho[1] + (FY(P.to[0]) + P.to[1] - ho[1]) * e, ho[2] + (P.to[2] - ho[2]) * e); { const z2 = 0.5 + (P.r * 2.2 - 0.5) * e; P.m.scale.set(z2, z2 * 0.82, 1); } }
+            if (!(u > 0)) continue;
+            const z2 = P.r * 2.2 * (P.k === 1 ? 0.35 + 0.65 * e : cl1(u * 3) * (0.6 + 0.4 * e));
+            if (P.k === 1) P.m.position.set(ho[0] + (P.to[0] - ho[0]) * e, SMK_TOP + (P.to[1] - SMK_TOP) * e, ho[2] + (P.to[2] - ho[2]) * e);
+            else if (P.k === 2) P.m.position.set(P.w[0], SMK_TOP + (P.y - SMK_TOP) * e, P.w[1]);
+            else P.m.position.set(P.w[0] + (P.to[0] - P.w[0]) * e, P.to[1], P.w[1] + (P.to[2] - P.w[1]) * e);
+            P.m.scale.set(z2, z2 * 0.82, 1);
           }
           // he
           if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }

@@ -53,7 +53,9 @@
         // ומקומם - בחירת מודל
         { k: "azarah", x0: -84, x1: 79, z0: -66, z1: 70, y: 16, n: 12, priest: true },
         { k: "yisrael", x0: 85, x1: 96, z0: -66, z1: 70, ylo: 13.0, yhi: 14.2, n: 4 },   // (הסריקה של 18.12: עזרת ישראל מ־x 85, בגובה 13.5 - עד כאן הוצבו בעזרת הכהנים)
-        { k: "heichal", x0: -44, x1: -7, z0: -8.5, z1: 8.5, ylo: 21.5, yhi: 27.5, top: 45, n: 3, priest: true, R: 90 },
+        // PAROCHET_CLEAR_701 (דיווח, 22.12.2026: הכהנים ״חודרים... לתוך קודש הקודשים דרך הפרוכת״; יוני: ״רק לא לקודש הקודשים״): עד -44 הם
+        // הגיעו עד אמה מן הפרוכת, ובשיטת התוספות יום טוב, שפינתה כפולה אל ההיכל, עברו בתוך הפינה. עכשיו - לא קרוב מחמש אמות
+        { k: "heichal", x0: -39.5, x1: -7, z0: -8.5, z1: 8.5, ylo: 21.5, yhi: 27.5, top: 45, n: 3, priest: true, R: 90 },
         { k: "nashim", x0: 102, x1: 228, z0: -64, z1: 64, y: 6, n: 10 },
         { k: "mount", x0: 102, x1: 330, z0: 64, z1: 320, y: 0, n: 8 },   // (הדרום בשני חלקים - כל רשת נמדדת לבדה, במקביל)
         { k: "mountSW", x0: -126, x1: 102, z0: 64, z1: 320, y: 0, n: 7 },
@@ -168,7 +170,7 @@
       // לשכה, שולחנות, מזבח במקום אחר - וההולכים עברו בתוכם. עכשיו הולך שבחר דרך אינו יוצא אליה עד שנבדקה: הרצפה שלאורך הדרך, נקודה
       // בכל שתי אמות וחצי (משבצת), מול הגובה שנמדד ברשת - שתי קרניים בפריים לכל ההולכים יחד (בינתיים הוא עומד, לכל היותר שנייה וחומש). משבצת
       // שהשתנתה נסגרת והוא בוחר דרך אחרת; ומי שעומד בעצמו בתוך דבר שנוסף עובר למשבצת פנויה
-      let ahBudget = 0, ahFly = false;
+      let ahBudget = 0, ahFly = false, wlOne = false;
       const pathCheck = (Z, W) => {   // true - הדרך נבדקה עד סופה
         const P = W.pv, top = zTop(Z), thr = 0.3 + 2.2 * (Z.tol || 0.25), f = P.n ? P.i / P.n : 0;
         const x = P.x0 + (W.tx - P.x0) * f, z = P.z0 + (W.tz - P.z0) * f, c = cellAt(Z, x, z), y = c < 0 ? null : fy(x, z, top);
@@ -187,7 +189,7 @@
         const cam = ctx2.camera; if (!cam) return;
         cam.getWorldPosition(_cp);
         const busy = demoOn();
-        ahBudget = 0; ahFly = !!(ctx2.shared.isFlying && ctx2.shared.isFlying());   // WALK_AHEAD_700: הקרניים שנורו בפריים הזה; בזמן תעופה - בלי בדיקה
+        wlOne = false; ahBudget = 0; ahFly = !!(ctx2.shared.isFlying && ctx2.shared.isFlying());   // WALK_AHEAD_700: הקרניים שנורו בפריים הזה; בזמן תעופה - בלי בדיקה
           for (const Z of ZONES) {
           const cx = (Z.x0 + Z.x1) / 2, cz = (Z.z0 + Z.z1) / 2, R = Math.hypot(Z.x1 - Z.x0, Z.z1 - Z.z0) / 2 + 260;   // WALKERS_FAR_603 (יוני, 14.12.2026: ״למה א״א לעשות אנשים הולכים גם במבט מרוחק״): נראים עד 260 אמות מתחומם (עד 6.0.2 - 90)
           const lay = Z.layer ? ctx2.layers && ctx2.layers[Z.layer] : null;
@@ -202,6 +204,12 @@
             if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
             if (W.tx == null) { pick(Z, W); continue; }
             if (W.pv) {   // WALK_AHEAD_700: עומד עד שדרכו נבדקה - שתי קרניים בפריים לכל ההולכים יחד (מספר קבוע, לא תקציב זמן: הלקח של WALKERS_LAZY_700); לא בזמן תעופה; ומי שלא נבדק בתוך שנייה וחומש יוצא לדרכו כמו עד כאן
+              // WALKERS_WALL_701: לפני הכול - קיר בינו לבין יעדו (דרך אחת בפריים); אם יש, הוא בוחר יעד אחר
+              if (!W.pv.wl) {
+                if (wlOne) continue; wlOne = true; W.pv.wl = 1;
+                const wb = ctx2.shared.wallBetween, ct = cellAt(Z, W.tx, W.tz);
+                if (typeof wb === "function" && wb(W.x, W.y, W.z, W.tx, ct >= 0 ? Z.h[ct] : W.y, W.tz, Z.tol ? 2.2 : 1.3)) { W.pv = null; W.tx = null; W.wait = 0.3; continue; }
+              }
               if (ahFly || (W.pv.w = (W.pv.w || 0) + dt) > 1.2) W.pv = null;
               else { while (W.pv && ahBudget < 2) { ahBudget++; if (pathCheck(Z, W)) break; } if (W.pv || W.tx == null) continue; }
             }

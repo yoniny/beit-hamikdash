@@ -388,6 +388,26 @@
     }
     return withCut === "floor" ? ent_sol.floor : withCut === "walkOnly" ? ent_sol.walkOnly : withCut ? ent_sol.roof : ent_sol.all;
   }
+  // WALKERS_WALL_701 (דיווח, 21.12.2026: ״חבל שההולך עובר בין קירות גם כשאינו במצב שקוף״): האם יש קיר בין שתי נקודות על הרצפה - לאנשים
+  // שהולכים מעצמם. רשת ההליכה שלהם נמדדת מלמעלה, במשבצות, וכותל דק (מחיצה, עמוד, כנף של דלת) שבין שתי משבצות לא נראה בה. ארבע קרניים
+  // לאורך הדרך: בקו האמצע בשני גבהים, ובשני צדי הגוף; כותל שמוצג שקוף, ודלת, נחשבים כקיר
+  var ent_wbt = { ray: null, o: new Vector3(), e: new Vector3(), u: new Vector3() };
+  function ent_wallBetween(x0, y0, z0, x1, y1, z1, lo) {
+    const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz);
+    if (!(L > 0.01)) return false;
+    const T = ent_wbt, ray = T.ray || (T.ray = new Raycaster()), nx = -dz / L * 0.45, nz = dx / L * 0.45, h0 = lo || 1.3;
+    ray.camera = camera;
+    try {
+      const list = ent_solids("floor"), doors = ent_sol.door;
+      for (const [h, s] of [[h0, 0], [2.8, 0], [h0, 1], [h0, -1]]) {
+        T.o.set(x0 + nx * s, y0 + h, z0 + nz * s); T.e.set(x1 + nx * s, y1 + h, z1 + nz * s);
+        const far = T.e.distanceTo(T.o) + 0.45;
+        ray.set(T.o, T.u.subVectors(T.e, T.o).normalize()); ray.near = 0; ray.far = far;
+        if (ent_intersect.first(ray, list) || (doors.length && ent_intersect.first(ray, doors))) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
   // WALK_DOOR_480: a doorway lower than the walker (a wicket): the ray at his eyes meets its lintel while the one at 1.3 passes under it -
   // where a door stands (the hit within an amah of a door's box, up to two amot over its top), he stoops and goes through. The doors'
   // boxes - one for each of their meshes (each copy of an instanced one) - are made once for each list of the solids (ent_solids)
@@ -3152,6 +3172,7 @@
   ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
+  ctx.shared.wallBetween = ent_wallBetween;   // WALKERS_WALL_701
   ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's
   // solids: the demonstrations' figures and props are not among them); Beit Sheni's kiddush keeps its side view clear with it (55-tamid.js)

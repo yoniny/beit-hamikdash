@@ -36,7 +36,7 @@
       if (s && WARP.on) {
         const p = this.position, P = this.parent, pe = P ? P.matrixWorld.elements : null, c = s.ck;
         if (!s.moved && (p.x !== s.p0[0] || p.y !== s.p0[1] || p.z !== s.p0[2])) s.moved = true;
-        const B = s.small && (s.fig || s.moved) ? BEN() : null, bv = B ? B.ver : 0;
+        const B = s.small && (s.fig || s.moved || this.userData.liftNow) ? BEN() : null, bv = B ? B.ver : 0;
         if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[9] !== bv || (pe && (c[3] !== pe[12] || c[4] !== pe[13] || c[5] !== pe[14] || c[6] !== pe[0] || c[7] !== pe[2] || c[8] !== pe[8]))) {
           c[0] = p.x; c[1] = p.y; c[2] = p.z; c[9] = bv;
           if (pe) { c[3] = pe[12]; c[4] = pe[13]; c[5] = pe[14]; c[6] = pe[0]; c[7] = pe[2]; c[8] = pe[8]; }
@@ -57,7 +57,8 @@
         // אל האצטבא והירידה ממנה בהדרגה (קבוע זמן של 0.15 שנייה), ולא בקפיצה; כשהזמן קופץ (התחלה מחדש, דילוג) - מיד
         const now = performance.now(), dtL = now - s.lt;
         s.lc = !(dtL >= 0 && dtL < 500) || !Number.isFinite(s.lc) ? s.lift : s.lc + (s.lift - s.lc) * (1 - Math.exp(-dtL / 150));
-        if (Math.abs(s.lc - s.lift) < 1e-3) s.lc = s.lift;
+        // BOWL_HAND_701: מי שאוחז בכלי, והכלי שבידו, מוגבהים מיד ויחד (הכלי שעדיין לא זז ממקומו הראשון לא הוגבה כלל - נמדד: אמה שלמה מתחת ליד; וכשהיה בין השורות התעכב מאחוריה)
+        if (this.userData.liftNow || Math.abs(s.lc - s.lift) < 1e-3) s.lc = s.lift;
         s.lt = now;
         const m = this.matrix.elements;
         m[12] += s.dl[0] + s.uv[0] * s.lc; m[13] += s.dl[1] + s.uv[1] * s.lc; m[14] += s.dl[2] + s.uv[2] * s.lc;

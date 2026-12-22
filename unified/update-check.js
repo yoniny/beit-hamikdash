@@ -272,7 +272,8 @@
             return handle.createWritable().then(function (w) {
               return w.write(blob).then(function () { return w.close(); });
             }).then(function () {
-              say("נשמר: «" + handle.name + "». כדי לראות את הגרסה החדשה — סגור את הדף הזה ופתח את הקובץ שנשמר.");
+              // FILENAME_BIDI_701: שם הקובץ מבודד משמאל לימין, כדי שהסיומת והמספר לא יתהפכו בתוך המשפט העברי
+              say("נשמר: «\u2066" + handle.name + "\u2069». כדי לראות את הגרסה החדשה — סגור את הדף הזה ופתח את הקובץ שנשמר.");
             });
           }
           var u = URL.createObjectURL(blob), a = document.createElement("a");
