@@ -1338,7 +1338,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           ui_bigAt = now;
           const out = [], sz = new Vector3();
           const walk = (o) => {
-            if (o.name === "tm-kk-cloud" || o.name === "tm-measure" || o.name === "tmBatch") return;   // BATCH_R15: a batch of small parts is not one of the large ones
+            if (o.name === "tm-kk-cloud" || o.name === "tm-measure" || o.name === "tmBatch" || o.name === "tmShadowProxy") return;   // BATCH_R15: a batch of small parts is not one of the large ones; SHADOW_PROXY_701: גוש של מפת הצל אינו גוף שבמבט
             if (o.isMesh && !o.isInstancedMesh && o.geometry) {
               const pa = o.geometry.attributes && o.geometry.attributes.position;
               if (!(pa && pa.count > 30000) && ui_sizeOf(o, sz) && Math.max(sz.x, sz.y, sz.z) >= 6) out.push(o);
@@ -1362,7 +1362,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // LISTS_FAST_441 (the user 25.11.2026: "כל ה360 נתקע"): the walk leaves the cloud's branch out at once (until now every mesh looked
           // up all its parents for it), and a mesh's size is measured again only when its geometry or its turn and scale changed
           const walk = (o) => {
-            if (o.name === "tm-kk-cloud" || o.name === "tmBatch") return;   // BATCH_R15
+            if (o.name === "tm-kk-cloud" || o.name === "tmBatch" || o.name === "tmShadowProxy") return;   // BATCH_R15; SHADOW_PROXY_701
             if (o.isMesh && o.geometry) {
               const pa = o.geometry.attributes && o.geometry.attributes.position;
               if (!(pa && pa.count > 30000)) {   // the terrain
@@ -6917,7 +6917,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           oTargets = [];
           const bb = new Box3(), sz = new Vector3();
           ctx.scene.traverse((o) => {
-            if (!o.isMesh || o.isInstancedMesh || !o.geometry || o.name === "tmBatch") return;   // BATCH_R15
+            if (!o.isMesh || o.isInstancedMesh || !o.geometry || o.name === "tmBatch" || o.name === "tmShadowProxy") return;   // BATCH_R15; SHADOW_PROXY_701
             for (let p = o; p; p = p.parent) if (p.name === "tm-kk-cloud" || p.name === "tm-measure") return;
             const pa = o.geometry.attributes && o.geometry.attributes.position;
             if (pa && pa.count > 30000) return;   // the terrain

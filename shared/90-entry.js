@@ -129,28 +129,152 @@
   sun.shadow.normalBias = 0.35;
   scene.add(sun);
   //@@slot after-sc
-  var shc = { scene: scene, force: true, again: 0, skip: false, n: -1, h: 0, sec: "", frames: 0, draws: 0,
-    objectValues: new Float64Array(7), lightValues: new Float64Array(9), state: { n: 0, h: 0, dirty: false } };
-  function shc_obj(o) {
-    let c = o.__shc, ch = false;
-    if (!c) { c = o.__shc = new Float64Array(23); ch = true; }
+  var shc = { scene: scene, force: true, again: 0, skip: false, n: -1, h: 0, sec: "", frames: 0, draws: 0, pendList: [], pend0: 0, pendAt: 0, eps: 0, soft: 0, nowT: 0,
+    objectValues: new Float64Array(7), lightValues: new Float64Array(9), state: { n: 0, h: 0, dirty: false, soft: false, move: 0 } };
+  // SHADOW_MOVE_701 (דיווחים על איטיות, 21.12.2026): מחזיר 0 - לא השתנה; 2 - השתנה (צורה, חומר, שכבה, עותקים, או מטיל חדש); 1 - רק זז
+  // או הסתובב, ואז st.move הוא חסם עליון לדרך שעברה נקודה כלשהי שלו מאז שמפת הצל צוירה. c[0..15] - המטריצה בתמונה הקודמת;
+  // c[16..22] - שאר הערכים; c[23..34] - המטריצה (בלי השורה האחרונה) כשהמפה צוירה; c[35] - 1 כשהוא ממתין לציור
+  var SHC_M = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14];
+  function shc_obj(o, st) {
+    let c = o.__shc, ch = 0;
     const e = o.matrixWorld.elements;
-    for (let i = 0; i < 16; i++) if (c[i] !== e[i]) { c[i] = e[i]; ch = true; }
+    if (!c) { c = o.__shc = new Float64Array(38); ch = 2; for (let i = 0; i < 16; i++) c[i] = e[i]; }   // c[36] - מתי השתנה לאחרונה; c[37] - מתי זז לאחרונה (SHADOW_PROXY_701)
+    else {
+      let m = false;
+      for (let i = 0; i < 16; i++) if (c[i] !== e[i]) { m = true; break; }
+      if (m) {
+        if (!c[35]) for (let k = 0; k < 12; k++) c[23 + k] = c[SHC_M[k]];   // לא המתין: כך עמד כשהמפה צוירה
+        for (let i = 0; i < 16; i++) c[i] = e[i];
+        ch = 1;
+      }
+    }
     const g = o.geometry, pa = g && g.attributes ? g.attributes.position : null, m = o.material, im = o.instanceMatrix;
     // One scratch buffer for the pass, not a new array for every caster in every frame.
     const v = shc.objectValues;
     v[0] = g ? g.id : -1; v[1] = pa ? pa.version : -1;
     v[2] = Array.isArray(m) ? -m.length : (m ? m.id : -1); v[3] = Array.isArray(m) ? 1 : (m && m.visible ? 1 : 0);
     v[4] = o.layers.mask; v[5] = im ? im.version : -1; v[6] = o.isInstancedMesh ? o.count : -1;
-    for (let i = 0; i < 7; i++) if (c[16 + i] !== v[i]) { c[16 + i] = v[i]; ch = true; }
+    for (let i = 0; i < 7; i++) if (c[16 + i] !== v[i]) { c[16 + i] = v[i]; ch = 2; }
+    if (ch === 1) {
+      const dx = e[12] - c[32], dy = e[13] - c[33], dz = e[14] - c[34];
+      let f = 0;
+      for (let k = 0; k < 9; k++) { const q = e[SHC_M[k]] - c[23 + k]; f += q * q; }
+      let R = 1;
+      if (f > 0 && g) { if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (_) {} } const bs = g.boundingSphere; if (bs && bs.radius >= 0) R = bs.radius + bs.center.length(); else R = 1e3; }
+      const mv = Math.sqrt(dx * dx + dy * dy + dz * dz) + R * Math.sqrt(f);
+      if (mv > st.move) st.move = mv;
+      if (!c[35]) { c[35] = 1; shc.pendList.push(o); }
+    }
+    if (ch) { c[36] = shc.nowT; if (ch === 1) c[37] = shc.nowT; o.__spk = undefined; if (o.__sp) shp_drop(o.__sp, "changed", o); }   // SHADOW_PROXY_701
     return ch;
+  }
+  // SHADOW_PROXY_701 (דיווחים על איטיות, 21.12.2026): בכל ציור של מפת הצל צוירו כל המטילים שבבית אחד אחד - כ־2,400 ציורים בבית שני,
+  // כ־650 בבית ראשון - ובכל הדגמה ובכל מבט שיש בו הולכים המפה מצוירת שוב ושוב. מפת הצל צריכה רק את הצורות, בלי חומרים: לכן המטילים
+  // שעומדים במקומם מאוחדים לגושים (לפי הקבוצה העליונה, הצד שמצויר לצל, ומשבצת של 96 אמות) - אותם משולשים בדיוק, במקומם בעולם -
+  // והגושים מצוירים רק אל מפת הצל, במקום החלקים. במבט עצמו דבר לא השתנה: החלקים מצוירים כמו תמיד, והגושים אינם נראים בו.
+  // גוש בטל ברגע שאחד מחלקיו זז, השתנה, הוסתר או הפסיק להטיל (החלקים חוזרים להצטייר אל המפה בעצמם), ונבנה מחדש כשהם שוב עומדים.
+  // מי שזז בשתים עשרה השניות האחרונות (הולכים, דמויות ההדגמות, דלתות) אינו נכנס לגוש. בזמן חתך - בלי גושים. window.__tmNoShadowProxy = true - בלי גושים
+  var shp = { chunks: new Map(), loose: new Map(), at: new Map(), mats: {}, built: 0, dropped: 0, tris: 0, ms: 0, why: { changed: 0, unseen: 0, rebuilt: 0, off: 0 }, last: [] };   // why, last - לבדיקות: למה גושים בטלו
+  var SHP_CELL = 96;
+  function shp_key(o) {   // 0 - אינו מתאים לגוש; אחרת - מפתח הגוש שלו
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || o.customDepthMaterial || o.customDistanceMaterial || (o.userData && o.userData.tmShadowProxy)) return 0;
+    const m = o.material, g = o.geometry;
+    if (!m || Array.isArray(m) || !g || !g.attributes || !g.attributes.position) return 0;
+    if (m.alphaTest > 0 || m.alphaToCoverage === true || m.wireframe || m.clipShadows === true || (m.displacementMap && m.displacementScale !== 0)) return 0;
+    if (!m.visible || !o.layers.test(camera.layers)) return 0;   // (שניהם במעקב של shc_obj: כשמשתנים, המפתח מחושב מחדש)
+    const pa = g.attributes.position;
+    if (pa.isInterleavedBufferAttribute || pa.itemSize !== 3 || !pa.array || pa.normalized) return 0;
+    if (g.morphAttributes && g.morphAttributes.position && g.morphAttributes.position.length) return 0;
+    const n = g.index ? g.index.count : pa.count, dr = g.drawRange;
+    if (n < 3 || n > 900000 || (dr && (dr.start !== 0 || (dr.count !== Infinity && dr.count < n)))) return 0;
+    let top = o;
+    while (top.parent && top.parent !== scene && top.parent.parent && top.parent.parent !== scene) top = top.parent;
+    const side = m.shadowSide !== null && m.shadowSide !== undefined ? m.shadowSide : (m.side === FrontSide ? BackSide : m.side === BackSide ? FrontSide : DoubleSide);
+    const e = o.matrixWorld.elements;
+    let cx = e[12], cz = e[14];
+    if (g.boundingSphere) { const q = g.boundingSphere.center; cx += e[0] * q.x + e[4] * q.y + e[8] * q.z; cz += e[2] * q.x + e[6] * q.y + e[10] * q.z; }
+    return top.id + "|" + side + "|" + Math.floor(cx / SHP_CELL) + "|" + Math.floor(cz / SHP_CELL);
+  }
+  function shp_drop(ck, why, who) {
+    if (!ck || ck.gone) return;
+    ck.gone = true;
+    shp.why[why || "changed"]++;
+    if (who && shp.last.length < 40) { let n = ""; for (let q = who, k = 0; q && k < 4; q = q.parent, k++) n += (q.name || q.type) + "<"; shp.last.push(n + " " + ck.key); }
+    try { scene.remove(ck.mesh); ck.mesh.geometry.dispose(); } catch (_) {}
+    for (const o of ck.L) if (o.__sp === ck) o.__sp = null;
+    shp.chunks.delete(ck.key);
+    shp.dropped++;
+  }
+  function shp_ok(o, T) { const c = o.__shc; return !!c && T - c[36] > 2000 && (!c[37] || T - c[37] > 12000); }   // עומד: שתי שניות בלי שינוי, ושתים עשרה שניות בלי תזוזה (הולך עומד עד כשמונה שניות בין הליכה להליכה)
+  function shp_build(key, T) {
+    const t0 = window.performance.now(), L = [];
+    let nv = 0, ni = 0;
+    scene.traverseVisible((o) => {
+      if (!o.isMesh || !o.castShadow) return;
+      const cur = o.__sp;
+      if (cur && cur.key !== key) return;
+      let k = o.__spk;
+      if (k === undefined) k = o.__spk = shp_key(o);
+      if (k !== key || (!cur && !shp_ok(o, T))) return;
+      const g = o.geometry, n = g.attributes.position.count;
+      L.push(o); nv += n; ni += g.index ? g.index.count : n;
+    });
+    shp.at.set(key, T);
+    const old = shp.chunks.get(key);
+    if (old) shp_drop(old, "rebuilt");
+    if (L.length < 2 || nv < 3) return;
+    const P = new Float32Array(nv * 3), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let vo = 0, io = 0;
+    for (const o of L) {
+      const g = o.geometry, a = g.attributes.position.array, n = g.attributes.position.count, e = o.matrixWorld.elements;
+      for (let i = 0, j = vo * 3, q = 0; i < n; i++, j += 3, q += 3) {
+        const x = a[q], y = a[q + 1], z = a[q + 2];
+        P[j] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+      // (חלק שבנוי כתמונת ראי: סדר הקדקודים בכל משולש מתהפך, כדי שהצד שלו יישאר אותו צד)
+      const flip = e[0] * (e[5] * e[10] - e[6] * e[9]) - e[4] * (e[1] * e[10] - e[2] * e[9]) + e[8] * (e[1] * e[6] - e[2] * e[5]) < 0, b = flip ? 2 : 1, c2 = flip ? 1 : 2;
+      if (g.index) { const ia = g.index.array, m = g.index.count; for (let i = 0; i + 2 < m; i += 3) { I[io] = ia[i] + vo; I[io + 1] = ia[i + b] + vo; I[io + 2] = ia[i + c2] + vo; io += 3; } }
+      else for (let i = 0; i + 2 < n; i += 3) { I[io] = i + vo; I[io + 1] = i + b + vo; I[io + 2] = i + c2 + vo; io += 3; }
+      vo += n;
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new BufferAttribute(P, 3));
+    geo.setIndex(new BufferAttribute(io < ni ? I.subarray(0, io) : I, 1));
+    geo.computeBoundingSphere();
+    const side = +key.split("|")[1];
+    let mat = shp.mats[side];
+    if (!mat) { mat = shp.mats[side] = new MeshBasicMaterial({ colorWrite: false, depthWrite: false }); mat.shadowSide = side; mat.name = "tmShadowProxy"; }
+    const mesh = new Mesh(geo, mat);
+    mesh.name = "tmShadowProxy"; mesh.visible = false; mesh.castShadow = true; mesh.receiveShadow = false; mesh.matrixAutoUpdate = false;
+    mesh.raycast = () => {};
+    mesh.userData.tmShadowProxy = true; mesh.userData.noPick = true; mesh.userData.noWarp = true; mesh.userData.noFade = true; mesh.userData.noCap = true;
+    scene.add(mesh);
+    const ck = { key, mesh, L, n: L.length, seen: 0, gone: false };   // (seen נספר במעבר של התמונה הבאה)
+    for (const o of L) o.__sp = ck;
+    shp.chunks.set(key, ck);
+    shp.built++; shp.tris += io / 3; shp.ms += window.performance.now() - t0;
+  }
+  // אחרי המעבר על המטילים בכל תמונה: גוש שחלק ממנו לא נראה - בטל; ואם יש מטילים עומדים שאינם בגוש - נבנה גוש אחד (לכל היותר אחד בתמונה,
+  // לא בזמן תעופה, ולא יותר מפעם בשנייה וחצי לאותו גוש)
+  function shp_step(T, secOn) {
+    const off = window.__tmNoShadowProxy === true || secOn;
+    for (const ck of shp.chunks.values()) { if (off) shp_drop(ck, "off"); else if (ck.seen !== ck.n) shp_drop(ck, "unseen", ck.L.find((q) => { for (let p = q; p; p = p.parent) if (p.visible === false) return true; return !q.castShadow; })); else ck.seen = 0; }
+    if (off) { shp.loose.clear(); return; }
+    let best = null, bn = 0;
+    for (const [k, n] of shp.loose) { if (n > bn && (n >= 4 || shp.chunks.has(k)) && !(T - (shp.at.get(k) || -1e9) < 1500 && T >= (shp.at.get(k) || 0))) { best = k; bn = n; } }
+    shp.loose.clear();
+    if (best && !(typeof flyAnim !== "undefined" && flyAnim)) { try { shp_build(best, T); } catch (e) { console.warn("[shadow proxy]", e && e.message); window.__tmNoShadowProxy = true; } }
   }
   function shc_walk(o, st) {
     if (o.visible === false) return;
     if ((o.isMesh || o.isLine || o.isPoints) && o.castShadow) {
       st.n++;
       st.h = (Math.imul(st.h, 31) + o.id) | 0;
-      if (shc_obj(o)) st.dirty = true;
+      const r = shc_obj(o, st);
+      if (r === 2) st.dirty = true; else if (r === 1) st.soft = true;
+      const ck = o.__sp;   // SHADOW_PROXY_701
+      if (ck) ck.seen++;
+      else { let k = o.__spk; if (k === undefined) k = o.__spk = shp_key(o); if (k && shp_ok(o, shc.nowT)) shp.loose.set(k, (shp.loose.get(k) || 0) + 1); }
     }
     const k = o.children;
     for (let i = 0; i < k.length; i++) shc_walk(k[i], st);
@@ -175,23 +299,48 @@
     if (shc.skip) return;   // HQ_302: the light toggles' prepass draws the scene again - the map stays as it is
     shc.frames++;
     const st = shc.state;
-    st.n = 0; st.h = 0; st.dirty = false;
+    st.n = 0; st.h = 0; st.dirty = false; st.soft = false; st.move = 0;
+    shc.nowT = performance.now();
     shc_walk(scn, st);
     let dirty = st.dirty || st.n !== shc.n || st.h !== shc.h;
     shc.n = st.n;
     shc.h = st.h;
-    for (const L of lights) if (shc_light(L)) dirty = true;
+    let eps = Infinity;
+    for (const L of lights) {
+      if (shc_light(L)) dirty = true;
+      // (רבע נקודה של מפת הצל של אור כיוון; לאור אחר - בלי דחייה)
+      const sh = L.shadow, cm = sh && sh.camera;
+      eps = Math.min(eps, L.isDirectionalLight && cm && sh.mapSize.x > 0 ? Math.abs(cm.right - cm.left) / sh.mapSize.x / 4 : 0);
+    }
+    shc.eps = Number.isFinite(eps) ? eps : 0;
     const es = typeof ent_sec !== "undefined" && ent_sec ? ent_sec : null;
     const sec = (es && es.on ? es.axis + ":" + es.v : "-") + (renderer.localClippingEnabled ? "+" : "");
     if (sec !== shc.sec) { shc.sec = sec; dirty = true; }
+    shp_step(shc.nowT, !!(es && es.on));   // SHADOW_PROXY_701
     // a change is drawn twice, on its own frame and the next: state that settles a frame late (a material's program, its clipping set from
     // the section) is in the map too
     if (dirty) shc.again = 1;
     else if (shc.again > 0) { shc.again--; dirty = true; }
+    // SHADOW_MOVE_701 (דיווחים על איטיות, 21.12.2026): מאז 7.0.0 אנשים הולכים כמעט בכל מבט, וכל צעד של אחד מהם גרם לציור מחדש של מפת
+    // הצל כולה - כל המטילים שבבית - בכל תמונה: כמעט פי שניים עבודה. נקודה אחת במפה היא קרוב לחצי אמה, והמפה אינה יכולה להראות תזוזה
+    // דקה ממנה. לכן, כשדברים רק זזו (ולא נוסף, נעלם או השתנה דבר), המפה מצוירת מחדש כשאחד מהם עבר רבע נקודה מאז שצוירה; ובכל מקרה
+    // רבע שנייה אחרי התזוזה הראשונה שלא צוירה, או שמינית שנייה אחרי שהכול נעצר - שהצל לא יישאר מאחור. כל שינוי אחר - מיד, כמו עד כאן
+    const now = performance.now();
+    if (st.soft) { if (!shc.pend0) shc.pend0 = now; shc.pendAt = now; }
+    if (!dirty && shc.pendList.length) {
+      const e0 = now - shc.pend0, e1 = now - shc.pendAt;
+      if (st.move > shc.eps || e0 > 250 || e0 < 0 || (!st.soft && (e1 > 125 || e1 < 0))) { dirty = true; shc.soft++; }
+    }
     if (!dirty && !shc.force) return;
     shc.force = false;
+    for (const q of shc.pendList) { const c = q.__shc; if (c) c[35] = 0; }
+    shc.pendList.length = 0; shc.pend0 = 0;
     shc.draws++;
-    return shc_render.call(this, lights, scn, cam);
+    // SHADOW_PROXY_701: רק בזמן ציור המפה - הגושים נראים, וחלקיהם אינם מטילים
+    if (!shp.chunks.size) return shc_render.call(this, lights, scn, cam);
+    for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = false; ck.mesh.visible = true; }
+    try { return shc_render.call(this, lights, scn, cam); }
+    finally { for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = true; ck.mesh.visible = false; } }
   };
   renderer.domElement.addEventListener("webglcontextrestored", () => { shc.force = true; });
   // WEBGL_LOST_441 (the user 25.11.2026: black screens in the water-drawing celebration, the lighting of the lamps and the morning service,
@@ -5068,6 +5217,7 @@
   var ent_batch = (() => {
     const B = { batches: [], merged: 0, parts: 0, undone: 0, ran: false, timer: 0, partOf: new WeakMap() };   // CAP_ANY_502: partOf - האיחוד של כל חלק (בשביל מכסי החתך)
     const HIDE_LAYER = 31, CELL = 32;
+    const BATCH_MAT_OK = { dnEnv0: 1, dnEm0: 1, copper: 1, tmFresh: 1, goldKind: 1, goldBase: 1 };   // BATCH_MARKS_701
     const sigOf = (g) => { if (g.morphAttributes && Object.keys(g.morphAttributes).some((k) => g.morphAttributes[k].length)) return null; const ks = Object.keys(g.attributes).sort(); if (!ks.includes("position")) return null; return (g.index ? "i" : "n") + ks.map((k) => { const a = g.attributes[k]; if (a.isInterleavedBufferAttribute || a.isGLBufferAttribute) return "X"; return k + a.itemSize + (a.normalized ? "n" : "") + a.array.constructor.name; }).join(","); };
     const snap = (o) => ({ px: o.position.x, py: o.position.y, pz: o.position.z, qx: o.quaternion.x, qy: o.quaternion.y, qz: o.quaternion.z, qw: o.quaternion.w, sx: o.scale.x, sy: o.scale.y, sz: o.scale.z, vis: o.visible, mat: o.material, geo: o.geometry, par: o.parent, ud: Object.keys(o.userData).length, ch: o.children.length, name: o.name });
     const same = (o, s) => o.position.x === s.px && o.position.y === s.py && o.position.z === s.pz && o.quaternion.x === s.qx && o.quaternion.y === s.qy && o.quaternion.z === s.qz && o.quaternion.w === s.qw && o.scale.x === s.sx && o.scale.y === s.sy && o.scale.z === s.sz && o.visible === s.vis && o.material === s.mat && o.geometry === s.geo && o.parent === s.par && Object.keys(o.userData).length === s.ud && o.children.length === s.ch && o.name === s.name;
@@ -5088,8 +5238,14 @@
       scene.updateMatrixWorld(true);
       const groups = new Map(), visUp = (o) => { for (let q = o; q; q = q.parent) if (q.visible === false) return false; return true; }, box = new Box3(), c = new Vector3();
       scene.traverse((o) => {
-        if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || o.name || o.children.length || Object.keys(o.userData).length || occ.has(o)) return;
-        const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.alphaTest > 0 || Object.keys(m.userData || {}).length || !m.visible) return;
+        if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || o.name || o.children.length || occ.has(o)) return;
+        // BATCH_MARKS_701 (דיווחים על איטיות, 21.12.2026): מאז שמצב ״יום ולילה״ רושם על כל חומר את ערכי היום שלו (dnEnv0, dnEm0), כמעט כל
+        // חומר היה ״מסומן״, והאיחוד דילג על רוב החלקים - נמדד: 415 חלקים אוחדו בבית שני במקום כ־1,800. סימון שהוא של החומר עצמו (ערכי היום,
+        // נחושת, סוג הזהב, גוון האבן) אינו מונע איחוד: האיחוד מצויר באותו חומר ממש. וכן חלק שכל סימונו ״לא ללחיצה״ (noPick) - האיחוד מסומן כמוהו
+        const udk = Object.keys(o.userData), np = udk.length === 1 && o.userData.noPick === true;
+        if (udk.length && !np) return;
+        const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.alphaTest > 0 || !m.visible) return;
+        if (m.userData) { let bad = false; for (const k in m.userData) if (!BATCH_MAT_OK[k]) { bad = true; break; } if (bad) return; }
         if (o.layers.mask !== 1 || o.onBeforeRender !== Object3D.prototype.onBeforeRender || o.raycast !== Mesh.prototype.raycast || o.matrixAutoUpdate === false || !visUp(o)) return;
         const g = o.geometry, sg = g && sigOf(g); if (!sg || sg.includes("X")) return;
         const n = g.index ? g.index.count : g.attributes.position.count; if (n > 1500 * 3) return;   // only the small ones
@@ -5097,7 +5253,7 @@
         { const sz = box.getSize(new Vector3()); if (Math.max(sz.x, sz.y, sz.z) >= 6) return; }   // (6 amot or more: one of the large meshes the pills, the cloud and the roofs' test look at - left as it is)
         const det = o.matrixWorld.determinant(); if (!(Math.abs(det) > 1e-12)) return;
         o.updateMatrix(); if (!(o.matrix.determinant() > 1e-12)) return;   // (a mirrored part: baked, its faces would turn inside out)
-        const k = [o.parent.uuid, m.uuid, sg, o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder, o.frustumCulled ? 1 : 0, det < 0 ? "m" : "p", Math.floor(c.x / CELL), Math.floor(c.y / CELL), Math.floor(c.z / CELL)].join("|");
+        const k = [o.parent.uuid, m.uuid, sg, o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder, o.frustumCulled ? 1 : 0, det < 0 ? "m" : "p", Math.floor(c.x / CELL), Math.floor(c.y / CELL), Math.floor(c.z / CELL), np ? "n" : ""].join("|");
         let L = groups.get(k); if (!L) groups.set(k, L = []); L.push(o);
       });
       for (const L of groups.values()) {
@@ -5112,6 +5268,7 @@
           const mesh = new Mesh(mg, o0.material);
           mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.renderOrder = o0.renderOrder; mesh.frustumCulled = o0.frustumCulled;
           mesh.name = "tmBatch"; mesh.userData.tmBatch = true; mesh.userData.noFade = true;   // (not a wall to fade or to hold the eye: its parts were none)
+          if (o0.userData.noPick === true) mesh.userData.noPick = true;   // BATCH_MARKS_701
           // BATCH_NOWARP_603 (יוני, 14.12.2026, על הסורג: ״המסגרת ברחה״): בבית שני (58-warp.js) כל מה שנוסף לבית מוזז לפי מידות הרמב״ם
           // כשהוא נוסף. האיחוד בנוי מן החלקים כפי שהם כבר מצוירים - אחרי ההזזה - ולכן אסור להזיז אותו שוב. עד 6.0.2 הוא הוזז פעם
           // שנייה, וכל חלק קטן שאוחד צויר רחוק מן המקום שלו (קורות הסורג על הרצפה, שבע וחצי אמות ממזרח לסורג)
@@ -5316,6 +5473,7 @@
   window.__ent360.walkOn = () => !!ent_wm.on;   // GAP_GUARD_603
   window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
   window.__renderer = renderer;
+  window.__shp = shp;   // SHADOW_PROXY_701: QA
   window.__shc = shc;   // SHADOW_CACHE_302: QA (frames walked, maps drawn)
   window.__hq = ent_hq;   // HQ_302: QA
   window.__camera = camera;
