@@ -571,7 +571,7 @@
           if (!g) continue;
           if (!g.boundingBox) g.computeBoundingBox();
           if (o.isInstancedMesh) {
-            for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); B.push(tmp.copy(g.boundingBox).applyMatrix4(m4.premultiply(o.matrixWorld)).clone()); }
+            for (let i = 0; i < o.count; i++) { InstancedMesh.prototype.getMatrixAt.call(o, i, m4); /* WARP_RAY_701: כפי שהוא מצויר */ B.push(tmp.copy(g.boundingBox).applyMatrix4(m4.premultiply(o.matrixWorld)).clone()); }
           } else B.push(tmp.copy(g.boundingBox).applyMatrix4(o.matrixWorld).clone());
         } catch (_) {}
       }

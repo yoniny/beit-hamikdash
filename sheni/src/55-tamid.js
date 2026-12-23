@@ -2221,6 +2221,26 @@
     // מרגלותיהן
     const STEPS_BLK = [17.5, 36.6, -50.4, 50.4];
     const stepsFoot = () => { const m = SH.ulamSteps && SH.ulamSteps.mode; return m === "tiferet" ? 38.5 : m === "rambam" ? 23.5 : 36.5; };
+    // ROW_LANE_701 (הסריקה הכללית, 23.12.2026): rowLane - אמצע שורת האיצטבאות שעומדת לאורך רוב הקטע (z0 עד z1), עד 0.85 אמה מן המספר
+    // שניתן; מבין שתי שורות - זו שמכסה יותר מן הקטע, ואם הן שוות - הקרובה. אין שורה כזאת (או שהאיצטבאות אינן מוצגות) - המספר כמות שהוא.
+    // משמש את ASH_ROW_701. שני המסלולים הארוכים שלאורך השורות (בין מעלות האולם למזבח, x 38.2 עד 38.4, וממזרח למזבח, x 74.5) נשארו
+    // ברווח הצר שבין שתי שורות, שם ההולך בגובה ראשיהן: הם כתובים במפורש בעשרות הליכות, כאן ובכל הקרבנות, ובמבטים שהולכים אחריהן - לא שונו בסבב הזה
+    const ROWL = { ver: -1, m: new Map() };
+    const rowLane = (x, z0, z1) => {
+      try {
+        const B = SH.benches; if (!B || !B.on || !fnc(B.rects)) return x;
+        const R = B.rects(), ver = B.ver || 0;
+        if (ROWL.ver !== ver) { ROWL.ver = ver; ROWL.m.clear(); }
+        const key = x.toFixed(2) + "," + z0.toFixed(1) + "," + z1.toFixed(1), hit = ROWL.m.get(key);
+        if (hit !== undefined) return hit;
+        const cov = new Map();
+        for (const r of R) { const c = Math.round(((r[0] + r[1]) / 2) * 100) / 100; if (Math.abs(c - x) > 0.85) continue; const o = Math.min(r[3], z1) - Math.max(r[2], z0); if (o > 0) cov.set(c, (cov.get(c) || 0) + o); }
+        let best = x, bc = 0.5 * (z1 - z0);   // (לפחות חצי מן הקטע)
+        for (const [c, o] of cov) if (o > bc + 0.5 || (Math.abs(o - bc) <= 0.5 && best !== x && Math.abs(c - x) < Math.abs(best - x))) { best = c; bc = o; }
+        ROWL.m.set(key, best);
+        return best;
+      } catch (_) { return x; }
+    };
     const nodes = () => {
       const ft = stepsFoot(), xc = Math.max(36, ft + 0.7), xb = Math.max(38.4, ft + 0.7);
       STEPS_BLK[1] = Math.max(33.9, ft + 0.1);
@@ -2784,7 +2804,11 @@
     // choice: the lanes; the walk is quick). In the Rambam's order the stage begins with the knock and the waking (6:1).
     // KLI_SHIR_211: they meet before the chavitin chamber's door (through the court's east wall at z 24, the bar shura broken there) - the
     // ends were at x 92.4, inside the wall's thickness (x 91..96), and the third of the east group stood on the bar shura (x 90..91)
-    const EAST = [[-14, -52.4], [36, -51.2], [62, -50.6], [74.5, -47], [75.4, -20], [75.4, 14.4], [86.6, 16.2]];   // (SMALL_ROOMS_487: the end x 86.6 and 89.0 - before the door's middle, x 88.5; 85.0 and 87.4 until 4.8.6)   // CHAMBERS_EAST_N2: the lane x 74.5..75.4 and the end before the door in the chamber's north wall (z 19.5)
+    // NANASIN_CLEAR_701 (הסריקה הכללית, 23.12.2026 - הבדיקה של קירות בהליכה מהירה): הכת שמקיפה דרך המזרח הלכה לאורך הכותל הצפוני בשלושה
+    // נתיבים (z ‎-51.2 עד ‎-50.6, ועוד 0.7 ו־1.4 צפונה) - והנתיב הצפוני עבר בתוך שורת העמודים הננסין שבבית המטבחיים (z ‎-52.5; העמוד מ־‎-53.02
+    // עד ‎-51.98, והאונקליות עד ‎-51.73), והאמצעי באונקליות. עכשיו, אחרי קצה מעלות האולם (x 36.6, z ‎-50.4), הדרך יורדת 1.5 אמות דרומה (z ‎-49.7),
+    // והנתיב הצפוני עובר שש עשיריות אמה מדרום לאונקליות. שולחנות השיש (z ‎-45.25 עד ‎-40.75) רחוקים ממנה
+    const EAST = [[-14, -52.4], [36, -51.2], [40.5, -49.7], [62, -49.7], [74.5, -47], [75.4, -20], [75.4, 14.4], [86.6, 16.2]];   // (SMALL_ROOMS_487: the end x 86.6 and 89.0 - before the door's middle, x 88.5; 85.0 and 87.4 until 4.8.6)   // CHAMBERS_EAST_N2: the lane x 74.5..75.4 and the end before the door in the chamber's north wall (z 19.5)
     const WEST = [[-22, -52.4], [-80, -52.4], [-88.4, -44], [-88.4, 44], [-80, 53.6], [16, 53.6], [44.5, 54.2],   // PLATFORM_215: z 53.6 (52.2 until 2.0.14 - the third, 1.4 inside, walked in the ulam's platform)
       [66, 54.2], [73, 46], [75.4, 28], [75.4, 14.8], [88.5, 16.2]];   // PATROL_END_700: 88.5 (89.0 עד כאן)
     SC.patrol = (a) => {
@@ -2831,7 +2855,25 @@
       // לפני לשכת עושי חביתין (x 85 עד 89.6 - בין המעלה שבשולי הדוכן לבין הכותל הנמוך). עד כאן השלישי בכל כת עמד 0.9 אמה הצידה ממי שלפניו:
       // ממזרח (s6) - על המעלה (x 84.8), שקוע בה אמה; וממערב (s8) - בתוך הכותל הנמוך (x 90.8). עכשיו בסוף הדרך כל כת בטור אחד, אמה ושתי עשיריות זה אחר זה
       // (הדרך עצמה כמו שהיתה - כל אחד בנתיב משלו, 0.9 הצידה ו־0.7 אחורה; רק נקודת הסוף בטור)
-      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18 + side * 0.6, -59.6]), MKP([-18 + side * 0.6, -55.4]), ...list.map(([x, z], j) => j === list.length - 1 ? [x - 0.2 * i * side, z - 1.2 * i] : [x + (i ? -0.9 * i * side : 0), z - 0.7 * i])], t1, t2);
+      // LUL_STAIRS_701 (הסריקה הכללית, 23.12.2026 - הבדיקה של קירות בהליכה מהירה): הכת שמקיפה דרך המערב עברה מאחורי הבית בקו ישר (x ‎-88.4,
+      // ‎-87.5, ‎-86.6) - דרך המעלות שעולות מן העזרה אל הלול שאחורי בית הכפורת (LUL_STEPS_603, מ־16.12.2026: רגלן ב־x ‎-89 כפי שהן מוצגות,
+      // רוחבן ארבע) ודרך מעקות הנחושת שלהן: כל אחד עלה על שתיים עד חמש מעלות וירד. עכשיו הם עוקפים את רגל המעלות ממערב, בטור, אמה עד
+      // שתי אמות ממנה (בין רגל המעלות לכותל המערבי של העזרה שבע אמות)
+      const lulRound = (pts, i) => {
+        const L = SH.lulStairs; if (!L) return pts;
+        let d = 0; try { d = MKW(L.x1, 0)[0] - L.x1; } catch (_) { d = 0; }
+        const foot = L.x0 + d, top = L.x1 + d, hw = L.hw, res = [];
+        for (let j = 0; j < pts.length; j++) {
+          const b = pts[j], q = j ? pts[j - 1] : null;
+          if (q && Math.abs(q[0] - b[0]) < 0.5 && q[0] > foot - 0.9 && q[0] < top + 0.6 && Math.min(q[1], b[1]) < -hw - 4.2 && Math.max(q[1], b[1]) > hw + 4.2) {
+            const sg = b[1] > q[1] ? 1 : -1, xd = foot - 2.2 + 0.6 * i;
+            res.push([q[0], -sg * (hw + 4)], [xd, -sg * (hw + 1.4)], [xd, sg * (hw + 1.4)], [q[0], sg * (hw + 4)]);
+          }
+          res.push(b);
+        }
+        return res;
+      };
+      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18 + side * 0.6, -59.6]), MKP([-18 + side * 0.6, -55.4]), ...lulRound(list.map(([x, z], j) => j === list.length - 1 ? [x - 0.2 * i * side, z - 1.2 * i] : [x + (i ? -0.9 * i * side : 0), z - 0.7 * i]), i)], t1, t2);
       E.forEach((k, i) => out(k, i, EAST, t0 + 3 + i * 0.4, 24.6 + i * 0.4, 1));
       Wg.forEach((k, i) => out(k, i, WEST, t0 + 3.2 + i * 0.4, 27 + i * 0.4, -1));
       stay.forEach((k, i) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18, -59.6]), MKP([-18, -55.4]), [-21.4 + i * 1.6, -51.8 + (i % 2) * 0.8]], t0 + 4 + i * 0.4, t0 + 7.5 + i * 0.4, { yaw: Math.PI }));   // MOKED_SHOWN_700
@@ -3434,7 +3476,11 @@
       // and only west of the wicket frames (x 89.7) each turns to his place
       LEV_IDS.forEach((k, i) => {
         const s = LZ[i] < 0 ? -1.2 : 1.2;
-        a.walk(k, [[98.4, s], [89.4, s], [LX[i], LZ[i]]], 7 + i * 0.12, 12.4 + i * 0.12, { yaw: HP });   // DUCHAN_GAP_A2: on the duchan's second step (x 83..83.5; until then 86.3); LEVITES_EAST_A2: their faces to the people, east (the user's decision 99; west until now)
+        // LEV_CHESTS_701 (הסריקה הכללית, 23.12.2026): הלוויים שמקומם בצפון הדוכן הלכו מפתח שער ניקנור בקו ישר אל מקומם - דרך שלוש עשרה
+        // השופרות (שני טורים, x 85.5 ו־88, מ־z ‎-9.5 עד ‎-18.5; 57-add208.js), ועלו עליהן בדרכם. עכשיו הם באים קודם אל שורתם שעל הדוכן,
+        // מדרום לשופרות (z ‎-6.5), והולכים לאורכה אל מקומם; הרחוק הולך ראשון (כסדר שהיה), ואיש אינו עובר דרך חברו
+        const lw = LZ[i] < -7 ? [[98.4, s], [89.4, s], [LX[i], -6.5], [LX[i], LZ[i]]] : [[98.4, s], [89.4, s], [LX[i], LZ[i]]];
+        a.walk(k, lw, 7 + i * 0.12, 12.4 + i * 0.12, { yaw: HP });   // DUCHAN_GAP_A2: on the duchan's second step (x 83..83.5; until then 86.3); LEVITES_EAST_A2: their faces to the people, east (the user's decision 99; west until now)
         if (i < 9) a.hold(k, "lyre" + (i + 1), "L", 7);
         else if (i < 11) a.hold(k, "nevel" + (i - 8), "L", 7);
       });
@@ -3591,7 +3637,10 @@
         // second walked in their wall), and the two stand south of the small ramp (x 63.5..65.7, to z 44.4 - the first stood in it)
         const ap = A(65.7, 33.55 + i * 1.1), st = a.from(k, [19.2, i ? 4.6 : -4.6]);
         a.hold(k, p, "R", 0);
-        a.walk(k, [...route(st, A(46.6, 42.0 - i * 0.7)), A(55.5, 41.6 - i * 0.7), A(64.6, 41.9 - i * 0.7), A(66.0, 39.6), ap], 0.4 + i * 0.5, 10.6 + i * 0.5, { hold: true, yaw: -HP });
+        // ASH_ROW_701 (הסריקה הכללית, 23.12.2026): הצלע האחרונה, צפונה אל מקום הדשן, עברה לאורך שפת שורת האיצטבאות ולא עליה (x 66 עד 65.7;
+        // השורה מ־66.25) - והשניים הלכו שם שני שלישי אמה עד אמה מעל הרצפה. עכשיו הם הולכים על השורה עצמה, ויורדים ממנה אל מקומם שליד הערמה
+        const q4 = A(66.0, 39.6), xr = rowLane(q4[0], Math.min(q4[1], ap[1]), Math.max(q4[1], ap[1]));
+        a.walk(k, [...route(st, A(46.6, 42.0 - i * 0.7)), A(55.5, 41.6 - i * 0.7), A(64.6, 41.9 - i * 0.7), [xr, q4[1]], [xr, ap[1] + 0.35], ap], 0.4 + i * 0.5, 10.6 + i * 0.5, { hold: true, yaw: -HP });
         a.pose(k, "pour", 11.2 + i * 0.4, 14.0);
       });
       a.fx("coals", 11.7);   // SOUND_211
@@ -4089,7 +4138,31 @@
       // שהונמך בכוונה (הבעלים הכורע אל הצוואר, המקבל שעל ברכיו, המולח) נשאר בגובה שניתן לו. מאז TAMID_BENCH_LIFT_603 (16.12) כל מי שרגליו
       // עד אמה וחצי מתחת לרצפה הורם אליה - וכך הכורעים הועמדו זקופים, וידיהם, שחושבו לפי הכריעה, נשארו גבוהות: נמדד - הסכין חצי אמה מן
       // הצוואר, והמזרק אמה מעליו (לא תחת החתך). כך בעולה, בשלמים, באשם, בחטאת ובתמיד של עבודת הבוקר
-      f.g.position.set(s.x, s.yFix ? s.y : placeY(s.x, s.y, s.z), s.z);
+      // STAND_ROW_701 (הסריקה הכללית, 23.12.2026): העלייה הרכה אל האיצטבא (STEP_SOFT_503: לאורך 0.9 אמה לפני שפת השורה ואחריה) נועדה למי
+      // שעולה על שורה או יורד ממנה. מי שעמד ליד שורה, או הלך לאורכה בלי לעלות עליה, הוגבה גם הוא - ונשאר באוויר לידה. נמדד: זורק המגרפה
+      // 0.99 אמה מעל הרצפה כ־115 שניות; שני המדשנים שבמזרח הכבש 0.66 כדקה, ובתחילת הליכתם הבאה שוב. עכשיו ההגבהה החלקית ניתנת רק למי
+      // שחוצה את שפת השורה (תנועתו אל השורה או ממנה); מי שעל השורה עצמה, או ברווח הצר שבין שתי שורות, מוגבה כמו עד עכשיו; וכל השאר -
+      // העומד ליד שורה, וההולך לאורכה - על הרצפה. המעבר בהדרגה (קבוע זמן 0.06 שנייה בהליכה, 0.15 בעמידה); בקפיצה ממקום למקום - מיד
+      let py = s.y;
+      if (!s.yFix) {
+        const up = benchUp(s.x, s.y, s.z), top = (SH.benches && SH.benches.RH) || 1;   // (על השורה עצמה ההגבהה מלאה בדיוק; 0.05 אמה מעבר לשפתה - כבר 0.99)
+        const nowL = performance.now(), dtL = nowL - (f.luT || 0), ddx = f.luX == null ? 0 : s.x - f.luX, ddz = f.luX == null ? 0 : s.z - f.luZ, dd = Math.hypot(ddx, ddz);
+        const jump = f.luX == null || dd > 1.5 || !(dtL >= 0 && dtL < 500), moving = !jump && dtL > 0 && dd / (dtL / 1000) >= 0.5;
+        let tgt = up;
+        if (up > 0 && up < top - 1e-3 && !(benchUp(s.x - 0.55, s.y, s.z) >= top - 0.02 && benchUp(s.x + 0.55, s.y, s.z) >= top - 0.02)) {
+          let cross = false;
+          if (moving) {   // חוצה את שפת השורה: התנועה בכיוון שבו ההגבהה משתנה (ולא לאורך השורה)
+            const gx = benchUp(s.x + 0.15, s.y, s.z) - benchUp(s.x - 0.15, s.y, s.z), gz = benchUp(s.x, s.y, s.z + 0.15) - benchUp(s.x, s.y, s.z - 0.15), gl = Math.hypot(gx, gz);
+            cross = gl > 1e-4 && Math.abs(ddx * gx + ddz * gz) >= 0.3 * dd * gl;
+          }
+          if (!cross) tgt = 0;
+        }
+        f.lu = jump || !Number.isFinite(f.lu) ? tgt : f.lu + (tgt - f.lu) * (1 - Math.exp(-dtL / (moving ? 60 : 150)));
+        if (Math.abs(f.lu - tgt) < 1e-3) f.lu = tgt;
+        f.luT = nowL; f.luX = s.x; f.luZ = s.z;
+        py = Math.max(s.y + f.lu, groundUp(s.x, s.y, s.z));
+      }
+      f.g.position.set(s.x, py, s.z);
       f.g.rotation.y = s.yaw;
       const p = s.pose;
       let pitch = 0;   // PROSTRATE_FLAT_420
@@ -5562,7 +5635,11 @@
       SC.shlE = (a) => {
         a.hold("s2", "eim", "R", 0);
         // SHL_EAST_502: from the waving south, east of the small ramp and Beit HaDeshen, to the big ramp's foot, and up (until now across them)
-        a.walk("s2", [a.from("s2", A(76.5, -3.0)), A(75.6, 13.6), A(71.4, 47.0), A(60.2, 46.4), A(60.0, 26), A(59.8, 12.2), UPTOP], 0, 11.0, { carry: true, yaw: Math.PI });
+        // SHL_ROUND_701 (הסריקה הכללית, 23.12.2026 - הבדיקה החדשה של קירות בהליכה מהירה): הצלע שאל רגל הכבש חתכה את הפינה הצפונית־מערבית
+        // של חדר המסיבה (כותלו המערבי, x 72 עד 72.5, מ־z 51.4 ודרומה כפי שהוא מוצג) - הכהן הלך בתוך הכותל כשלוש אמות. עכשיו הוא עובר ממערב
+        // לכותל, כשני שלישי אמה ממנו. כשהמזבח עומד צפונה מכאן הדרך נגמרת לפני החדר, ונשארת כמות שהיא
+        const e1 = A(75.6, 13.6), e2 = A(71.4, 47.0), eW = e2[1] > 50.9 ? [e1, [71.2, 50.2], [71.25, Math.min(e2[1], 58)], e2] : [e1, e2];
+        a.walk("s2", [a.from("s2", A(76.5, -3.0)), ...eW, A(60.2, 46.4), A(60.0, 26), A(59.8, 12.2), UPTOP], 0, 11.0, { carry: true, yaw: Math.PI });
         a.pose("s2", "throw", 11.2, 12.0);
         a.fly("eim", FIRE(), 11.4, 12.1, 1.2);
         a.gone("eim", 12.3);

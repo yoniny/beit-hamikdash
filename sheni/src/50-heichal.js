@@ -3305,6 +3305,7 @@
       { const top = F + houseRise(-65.4), rise = top - 16, n = Math.max(1, Math.round(rise / 0.5));
         const so = { width: 4, totalRise: rise, steps: n, dir: "E", x: B.x0 - n * 0.5, y: 16, z: 0, tread: 0.5 };
         railFlight(H2.stairs(g, so), so, [-1, 1], M2.bronze).userData.warpAt = [B.x0, 0];   // (המעלות זזות עם ראשן, כמו מעלות השערים; ומעקה משני צדיהן)
+        ctx2.shared.lulStairs = { x0: so.x, x1: B.x0, hw: so.width / 2 };   // LUL_STAIRS_701: מקום הגרם (במספרי הבית; מוצג מוזז עם ראשו) - להולכים שעוברים מאחורי הבית (55-tamid.js)
         // מפתן מראש המעלות אל תוך הלול - שלא יישאר רווח בין המעלה העליונה ללוח שבעובי הכותל (נמדד: שלוש עשיריות אמה, וההולך נפל בו)
         const th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0); th.userData.noHole = true; th.userData.warpAt = [B.x0, 0]; }
       const lulL = { text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: -84.6, y: F + 9.6, z: 0, size: 1.2 };

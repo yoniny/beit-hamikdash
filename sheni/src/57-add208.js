@@ -4515,6 +4515,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // BENCH_ONCE_603 (המדידה של 16.12.2026: המביא עמד שתי אמות מעל הרצפה ליד קצה שורות האיצטבאות, בשניות 85-87): כשהרצפה שנמצאה היא ראש
         // שורת איצטבא, הגובה הוא רצפת העזרה - כל דמות שמעל שורה כבר מורמת אל ראשה (58-warp.js, BENCH_FEET_487), ועם שניהם יצאה הרמה כפולה
         { const B = SH.benches; if (B && B.on && typeof B.rects === "function" && isFinite(y)) { const q = SH.warpP ? SH.warpP([x, y, z]) : [x, y, z]; for (const r of B.rects()) if (q[0] > r[0] - 0.06 && q[0] < r[1] + 0.06 && q[2] > r[2] - 0.06 && q[2] < r[3] + 0.06 && Math.abs(y - r[4]) < 0.08) { y = r[4] - (B.RH || 1); break; } } }
+        // WELL_GAP_701 (הסריקה הכללית, 23.12.2026; נמדד: כהן הביכורים, בשובו אל מקומו, שקע לרגע 0.8 אמה): בין מכסה בור הכיור ובין פי הבור
+        // יש רווח של שתי מאיות אמה. קרן שירדה בדיוק בו מצאה את פני המים שבבור (0.8 מתחת לרצפה), והמספר נשמר לכל המשבצת (חצי אמה על חצי
+        // אמה). בתוך פי הבור, כשהמכסה סגור (ההולך שם הולך על המכסה), הרצפה היא גובה פי הבור
+        { const L = SH.kiyorLayout; if (L && L.P && isFinite(y) && Number.isFinite(L.hP) && y < L.hP - 0.3 && y > L.hP - 1.2 && Math.hypot(x - L.P[0], z - L.P[1]) < (L.wellR || 2.2) + 0.1) y = L.hP; }
         hCache.set(k, y); } return y; };
       // OX_IN_B2 (the user's decision 178: "הוא חוזר להקרבה" - the ox goes in with them to the court, a peace offering, and stands at the
       // place of slaughter; the Rambam, Bikkurim 3:12: "וכשם שטעונין תנופה כך טעונין קרבן שלמים"): from the Nikanor gate north-west, north of

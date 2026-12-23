@@ -21,6 +21,26 @@
       && Math.abs(e[4]) < 1e-9 && Math.abs(e[6]) < 1e-9 && Math.abs(e[8]) < 1e-9 && Math.abs(e[9]) < 1e-9;
     const toLocal = (v, P) => { if (P && !ident3(P.matrixWorld.elements)) v.applyMatrix3(m3.setFromMatrix4(P.matrixWorld).invert()); return v; };
     const inRoom = (x, z) => WARP.ROOMS.find((R) => x >= R.x0 && x <= R.x1 && z >= R.z0 && z <= R.z1) || null;
+    // WARP_RAY_701 (הסריקה הכללית, 23.12.2026): עותקים מרובים (InstancedMesh) שחוצים רצועה מצוירים מוזזים: המקום המוצג כתוב ב־instanceMatrix,
+    // ו־getMatrixAt שלהם נשאר במספרי הבית (inst, למטה). אבל הקרן של three, והתיבה והכדור שהוא מחשב לעותקים, קוראים את getMatrixAt - ולכן
+    // כל קרן (מצב ההליכה, הרצפה שתחת הדמויות, לחיצת העכבר) פגשה אותם במקומם שלפני ההזזה. נמדד: הסורג הצפוני מצויר ב־z ‎-82.5, וההולך
+    // שבא מן החיל נעצר ב־‎-79.35, שלוש אמות לפניו; ואיש הר הבית, בעבודת הבוקר, עלה לרגע על עמוד סורג שאינו שם. עכשיו שלושתם קוראים את
+    // המקום המוצג (getMatrixAt של three עצמו, שקורא את instanceMatrix); raycast-bounds.js ותיבות הדלתות שב־90-entry.js - כמותם
+    {
+      const P = InstancedMesh.prototype, shown = P.getMatrixAt;
+      if (!P.__warpRay) {
+        P.__warpRay = true;
+        for (const k of ["raycast", "computeBoundingSphere", "computeBoundingBox"]) {
+          const f = P[k];
+          P[k] = function (a, b) {
+            if (!Object.prototype.hasOwnProperty.call(this, "getMatrixAt")) return f.call(this, a, b);
+            const own = this.getMatrixAt;
+            this.getMatrixAt = shown;
+            try { return f.call(this, a, b); } finally { this.getMatrixAt = own; }
+          };
+        }
+      }
+    }
     // ---- the eye
     ctx2.shared.warpP = (a) => (Array.isArray(a) ? WARP.p(a) : a && a.isVector3 ? WARP.v(a.clone()) : a);
     ctx2.shared.warpV = (v) => WARP.v(v);

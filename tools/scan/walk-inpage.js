@@ -26,7 +26,7 @@
       const P = new Float32Array(pa.count * 3); for (let i = 0; i < pa.count; i++) { P[i * 3] = pa.getX(i); P[i * 3 + 1] = pa.getY(i); P[i * 3 + 2] = pa.getZ(i); }
       const W = new Float32Array(pa.count * 3);
       for (let k = 0; k < inst; k++) {
-        if (o.isInstancedMesh) { o.getMatrixAt(k, M2); M.multiplyMatrices(o.matrixWorld, M2); } else M.copy(o.matrixWorld);
+        if (o.isInstancedMesh) { M2.fromArray(o.instanceMatrix.array, k * 16); M.multiplyMatrices(o.matrixWorld, M2); } else M.copy(o.matrixWorld);
         const e = M.elements;
         for (let i = 0; i < pa.count; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; W[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; W[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; W[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
         for (let t = 0; t < cnt; t += 3) {

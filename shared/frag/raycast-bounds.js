@@ -6,6 +6,7 @@
   function ent_makeRaycast() {
     const geometryBounds = new WeakMap(), objectBounds = new WeakMap();
     const instanceMatrix = new Matrix4(), instanceBox = new Box3();
+    const shownAt = InstancedMesh.prototype.getMatrixAt;   // WARP_RAY_701: מקומו של כל עותק כפי שהוא מצויר (בבית שני getMatrixAt של עותקים שהוזזו נשאר במספרי הבית - 58-warp.js)
     const version = (a) => a && (a.isInterleavedBufferAttribute ? a.data.version : a.version);
     const finite = (b) => Number.isFinite(b.min.x + b.min.y + b.min.z + b.max.x + b.max.y + b.max.z);
     // BOUNDS_HOLD_483 (the walker's step, measured in the City of David: of the 3.2 ms of his frame 2.5 went on this function - twenty
@@ -43,7 +44,7 @@
         if (im) {
           b.local.makeEmpty();
           for (let i = 0; i < count; i++) {
-            o.getMatrixAt(i, instanceMatrix);
+            shownAt.call(o, i, instanceMatrix);
             b.local.union(instanceBox.copy(gb.box).applyMatrix4(instanceMatrix));
           }
         } else b.local.copy(gb.box);
@@ -87,7 +88,7 @@
       const cells = new Array(nx * nz).fill(null);
       let refs = 0;
       for (let i = 0; i < n; i++) {
-        o.getMatrixAt(i, gridLocal);
+        shownAt.call(o, i, gridLocal);
         gridBox.copy(gb.box).applyMatrix4(gridLocal);
         if (!finite(gridBox)) return null;
         const i0 = Math.max(0, Math.floor((gridBox.min.x - L.min.x) / cs)), i1 = Math.min(nx - 1, Math.floor((gridBox.max.x - L.min.x) / cs));
@@ -125,7 +126,7 @@
           const id = list[k];
           if (G.seen[id] === G.stamp) continue;
           G.seen[id] = G.stamp;
-          o.getMatrixAt(id, gridLocal);
+          shownAt.call(o, id, gridLocal);
           gridWorld.multiplyMatrices(mw, gridLocal);
           gridMesh.matrixWorld = gridWorld;
           gridMesh.raycast(ray, gridHits);
