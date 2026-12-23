@@ -463,12 +463,12 @@
       // ---- the first priest: up, round the four horns, down to the yesod
       const PU = hw(A, WY.up), PD = hw(A, WY.down);
       let phase = "up", hk = -1, hu = 0;
-      if (t < T.horn[0]) walkOn(K1, PU, t, T.up0, V_UP);
+      if (t < T.horn[0]) walkOn(K1, PU, t, T.up0, Math.max(V_UP, PU.len / (T.horn[0] - T.up0 - 0.2)));   // CHATAT_STEP_701: עד הקרן ממש (עד כאן נשארה אמה, והוא קפץ אותה)
       else if (t < T.down0) {
         for (let i = 0; i < 4; i++) if (t >= T.horn[i]) hk = i;
         const h0 = T.horn[hk], k = ORDER[hk], c = WY.corner[k], hc = A.horns[k];
         if (t < h0 + T.gift) { phase = "gift"; hu = (t - h0) / T.gift; stand(K1, c[0], fl(c[0], c[1] + A.D, F + 14, 30), c[1] + A.D, yawTo(c[0], c[1], hc[0], hc[1]), 0); }
-        else if (hk < 3) { phase = "round"; const P = hw(A, WY.round[hk]); walkOn(K1, P, t, h0 + T.gift, V_ROUND); }
+        else if (hk < 3) { phase = "round"; const P = hw(A, WY.round[hk]); walkOn(K1, P, t, h0 + T.gift, Math.max(V_ROUND, P.len / (T.horn[hk + 1] - h0 - T.gift - 0.1))); }
         else { phase = "wait"; stand(K1, c[0], fl(c[0], c[1] + A.D, F + 14, 30), c[1] + A.D, yawTo(c[0], c[1], hc[0], hc[1]), 0); }
       } else if (t < T.pour0) { phase = "down"; walkOn(K1, PD, t, T.down0, V_DOWN); }
       else { phase = "pour"; const e = WY.down[WY.down.length - 1], yb = [A.x0 + 1.5, A.z1 - 0.5], bk = win(t, T.pour1 + 0.4, T.pour1 + 1.6) * 1.6, ex = e[0] + bk * 0.25, ez = e[1] + bk;   // (and a step back after it)

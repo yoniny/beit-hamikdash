@@ -1573,7 +1573,7 @@
         if (wOn) {
           const B = BOWL(), o = SHL.offP || { x: 0, z: 0.9 }, sw = [B[0] + 0.9 - o.x, B[1] - o.z], zt = yose() ? 15.5 : 13.5;
           const WW = [{ pts: [AW(58.6, 46.5), AW(58.6, 46.6)], t: [0, 0.1], near: 7 },
-            { pts: [AW(58.6, 44.5), AW(58.6, zt)], t: [T.in1 + 0.5, T.ramp1 + 0.5], ramp: true },
+            { pts: [AW(58.6, 46.6), AW(58.6, zt)], t: [T.in1 + 0.5, T.ramp1 + 0.5], ramp: true },   // (מן המקום שבו הוא עומד; עד כאן קפץ שתי אמות)
             { pts: [AW(58.6, zt), AW(58.0, zt - 3.8), AW(52.5, zt - 4.4), AW(49.4, zt - 5.0), sw], t: [T.ramp1 + 0.5, T.top1 + 0.5], near: 18, endYaw: 0 }];
           let cw = WW[0]; for (const q2 of WW) if (t >= q2.t[0] - 0.01) cw = q2;
           placeOn(D2, w2, cw, Math.min(t, cw.t[1]), true);

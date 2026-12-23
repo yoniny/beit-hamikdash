@@ -5478,7 +5478,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             F.G.position.set(lerp2(x0, sx, u), 0, lerp2(E[1], sz, u)); F.G.rotation.y = Math.PI; F.G.visible = true; return;
           }
           if (w[3] === "hide") { F.G.visible = false; return; }
-          const pw = placeF(F, w[0], w[1], w[2], w[3], Math.min(tt, w[2]), w[4], (i % 2 ? 1 : -1) * 1.1, 0);
+          const pw = placeF(F, w[0], w[1], w[2], w[3], Math.min(tt, w[2]), w === W[1] ? null : w[4], (i % 2 ? 1 : -1) * 1.1, 0);   // COMPS_START_701: בסף השער רק מביא הביכורים פונה לאחור לקבל את הסל (עד כאן גם המלווים הסתובבו שם לחמישית שנייה, והחליפו צד)
           if (w === W[0]) { const kj = sm2(clamp2((tt - w[1]) / 1.2, 0, 1)); if (kj < 1) standAt(F, lerp2(cx0, pw.x, kj), lerp2(cz0, pw.z, kj), Math.PI, tt > w[1], t); }   // COMPS_START_701
         });
         // OX_B2 / OX_IN_B2: the ox before them all - up the ramp, (unseen) across the mount, through the women's court and the steps, ahead of
