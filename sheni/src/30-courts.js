@@ -261,12 +261,12 @@
     const ringPlugs = new Group(); ringPlugs.name = "ringPlugs"; g.add(ringPlugs);
     const ringIn = new Group(); ringIn.name = "ringGateSteps"; ringIn.visible = false; ringIn.userData.homeParent = g;   // (in the scene only in that reading - 20-mount.js chelSteps)
     ctx2.shared.ringGates = { plugs: ringPlugs, steps: ringIn };
-    boxHoles(g, 189.5, LV.AZ - 0.15, 140, M2.stone, (CO.azW - 2.5 + CO.azE) / 2, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat(KREG, [SALT_T]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))), { filled: KREG });   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
+    boxHoles(g, 189.5, LV.AZ - 0.15, 140, M2.stone, (CO.azW - 2.5 + CO.azE) / 2, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat(KREG, [SALT_T]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D }))) });   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
     await tm_yield();   // LOAD_SLICE_R10
     ctx2.shared.stepsPlace = { mode: "inside", set() {} };
     (ctx2.shared.ringHide = ctx2.shared.ringHide || []).push(stairsR(g, { width: 14, totalRise: 6, steps: 12, dir: "W", x: 237, y: 0, z: 0, tread: 0.5 }));   // inside the chel (x 231..237); RAILS_211; ONE_FLIGHT_420: in the reading of one flight round the walls it is part of that flight
     ctx2.labels.push({ text: "מעקות במדרגות — בחירת מודל", x: 236, y: 4.2, z: -8.6, size: 1.1 });
-    for (const sz of [-1, 1]) boxHoles(g, 189.5, 0.15, 2.5, M2.pave, -1.25, 13.35, 68.75 * sz, RING_GATES.filter((q) => q[1] === sz).map(([x]) => ({ x, z: 68.75 * sz, w: RG_W, d: 2.5 })));   // CHEL_211: under the walls only; ONE_FLIGHT_420: cut at the gates
+    for (const sz of [-1, 1]) boxHoles(g, 189.5, 0.15, 2.5, M2.pave, -1.25, 13.35, 68.75 * sz, RING_GATES.filter((q) => q[1] === sz).map(([x]) => ({ x, z: 68.75 * sz, w: RG_W, d: 2.5 })), { filled: RING_GATES.filter((q) => q[1] === sz).map(([x]) => ({ x, z: 68.75 * sz, w: RG_W, d: 2.5 })) });   // CHEL_211: under the walls only; ONE_FLIGHT_420: cut at the gates
     for (const [x, sz] of RING_GATES) {
       H2.box(ringPlugs, RG_W, LV.AZ - 0.15, RG_D, M2.stone, x, 0, sz * (70 - RG_D / 2));
       H2.box(ringPlugs, RG_W, 0.15, 2.5, M2.pave, x, 13.35, 68.75 * sz);
@@ -275,6 +275,11 @@
         const a = x - RG_W / 2, b = x + RG_W / 2, u = sz * (67.5 - (RG_D - 2.5)), v = sz * 67.5, lo = Math.min(u, v), hi = Math.max(u, v);
         seamStrips(ringPlugs, M2.pave, 16, [{ x: a, z0: lo, z1: hi }, { x: b, z0: lo, z1: hi }, { z: u, x0: a, x1: b }]);
         trimBox(plug, { px: [], nx: [], [sz > 0 ? "nz" : "pz"]: false });
+        // דפנות הפתח עצמו - רק עם המעלות שבתוך השער (ringIn); כשהוא מלא הן אינן נראות, ונראו כשורות של נקודות ליד כל שער
+        for (const [y0, y1, zo, mat] of [[0, 13.35, 70, M2.stone], [13.35, 16, 67.5, M2.pave]]) {
+          const z2 = sz * zo, m = new Mesh(tm_facesGeo([[[a, y0, u], [a, y0, z2], [a, y1, z2], [a, y1, u], [1, 0, 0]], [[b, y0, u], [b, y0, z2], [b, y1, z2], [b, y1, u], [-1, 0, 0]], [[a, y0, u], [b, y0, u], [b, y1, u], [a, y1, u], [0, 0, sz]]]), mat);
+          m.castShadow = m.receiveShadow = true; ringIn.add(m);
+        }
       }
       H2.stairs(ringIn, { width: RG_W, totalRise: 10, steps: 20, dir: sz < 0 ? "S" : "N", x, y: 6, z: 70 * sz, tread: 0.5 });
     }
@@ -300,7 +305,7 @@
     const GZH = { x: 80.25, z: -61.75, w: 4.5, d: 11.5 };   // NORTH_CHAMBERS_N2: the hall now stands x 76..91 (67..91 until now) - its floor, 13.5, shows through the priests' slab only from x 78 to 82.5
     // SALT_144_D: so too under the salt chamber's part in the priests' court (x 79.5..82.5, z 55..65; closed in the tunnel's reading)
     const SALTH = { x: 81, z: 60, w: 3, d: 10 };
-    herodFloor.push(...boxHoles(g, 176, 2.65, 135, M2.pave, -5.5, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))), { filled: KREG }));   // ONE_FLIGHT_420
+    herodFloor.push(...boxHoles(g, 176, 2.65, 135, M2.pave, -5.5, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))) }));   // ONE_FLIGHT_420
     const ciPlug = H2.box(g, CIH.w, 2.65, CIH.d, M2.pave, CIH.x, 13.35, CIH.z);
     herodFloor.push(ciPlug);
     // FLOOR_SEAM_701: סביב מה שממלא את הפתחים שברצפה - לשכת הדוכן (הפקק), ושני האזורים שסביב באר הכיור
