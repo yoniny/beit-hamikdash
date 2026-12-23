@@ -1553,14 +1553,14 @@
       // WALK_UNDER_470: and when that leaves the eye closer than 3 amot to his head (4 to leave it again), first a steeper eye - up and back
       // over him; failing that too (a low roof over him), the view through his own eyes until there is room again ("tight": his figure and
       // the small picture - which would show the same - are not drawn; the view he chose, V, stays as it was)
-      let tight = false;
+      let tight = false, face = 0;
       try {
         const dir = want.clone().sub(head), L = dir.length(); dir.divideScalar(L);
         const ray = cam.ray || (cam.ray = new Raycaster()); ray.camera = camera; ray.set(head, dir); ray.near = 0.3; ray.far = L;
         // WALK_EYE_484 (the user's note 103 b, 5.12.2026: in the City of David the eye behind the walker was at times behind a house's
         // roof - "אם זה בקלות"): the City's houses, walls and ground are the walk's alone (noPick, userData.walkFloor - ent_solids
         // "walkOnly"), so this test did not see them; now they too bring the eye in before them. The nearer of the two lists' hits
-        const hitEye = () => { const a = ent_intersect.first(ray, ent_solids(false)), w = ent_solids("walkOnly"), b = w.length ? ent_intersect.first(ray, w) : null; return a && b ? (a.distance <= b.distance ? a : b) : a || b; };
+        const hitEye = () => { const a = ent_intersect.first(ray, ent_solids(false), ent_wlSeen), w = ent_solids("walkOnly"), b = w.length ? ent_intersect.first(ray, w) : null; return a && b ? (a.distance <= b.distance ? a : b) : a || b; };
         const h = hitEye();
         if (h) {
           const room = W.tight ? 4 : 3, d1 = Math.max(1.2, h.distance - 0.4);
@@ -1575,24 +1575,26 @@
             else tight = true;
           }
         }
+        if (!tight) { face = ent_walkerFace(want, head, f, eyeY, ray, hitEye, W.tight ? 4 : 3); if (face < 0) { tight = true; face = 0; } }
       } catch (_) {}
+      const cut = face > 0 && !W.face; W.face = face > 0;   // WALK_FACE_701
       if (tight !== !!W.tight) { W.tight = tight; if (W.fig) W.fig.visible = W.on && W.view === "third" && !tight; ent_walkerPipSize(); snap = true; }
       if (tight) {
         ent_walkerDir(f, W.pitch);
         p.copy(e);
         q.copy(e).addScaledVector(f, 12);
       } else {
-        if (snap || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 1 - Math.exp(-Math.min(WALK_DT_MAX, ent_view.dt || 16.7) / 58));   // WALK_FPS_472: a quarter of the way in a frame of 60 a second, as before - by the time passed
+        if (snap || cut || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 1 - Math.exp(-Math.min(WALK_DT_MAX, ent_view.dt || 16.7) / 58));   // WALK_FPS_472: a quarter of the way in a frame of 60 a second, as before - by the time passed
         // WALK_WALL_FLASH_701 (דיווח משתמש, 23.12.2026: ״במצב הליכה ליד י״ג שופרות, בנקודה מסוימת יש פתאום קיר, בפסיעה הבאה הוא נעלם״; נמדד: במקומות אלה
         // המסך נחסם בכותל לשתיים־שלוש תמונות): מקומה הרצוי של העין פנוי תמיד, אבל היא נעה אליו בהדרגה - וכשכותל נכנס בינה ובין ההולך היא נשארה מאחוריו עד
         // שהגיעה. עכשיו, כשיש דבר בין ראשו לבין העין שבדרך - היא עוברת מיד אל המקום הפנוי; וההתרחקות ממנו - בהדרגה, כמו שהייתה
-        if (!snap && p.distanceToSquared(want) > 0.2) {
+        if (!snap && !cut && p.distanceToSquared(want) > 0.2) {
           try {
             const dv = ent_wv.g || (ent_wv.g = new Vector3()), L = dv.subVectors(p, head).length();
             if (L > 0.5) {
               const ray = cam.ray; ray.camera = camera; ray.set(head, dv.divideScalar(L)); ray.near = 0.3; ray.far = L + 0.25;
               const w = ent_solids("walkOnly");
-              if (ent_intersect.first(ray, ent_solids(false)) || (w.length && ent_intersect.first(ray, w))) p.copy(want);
+              if (ent_intersect.first(ray, ent_solids(false), ent_wlSeen) || (w.length && ent_intersect.first(ray, w))) p.copy(want);
             }
           } catch (_) {}
         }
@@ -1600,6 +1602,72 @@
       }
     }
     camera.lookAt(q);
+  }
+  // WALK_FACE_701 (אותו דיווח, ״יש פתאום קיר, בפסיעה הבאה הוא נעלם״): הקו מראשו אל העין אינו די. כשהוא עובר בפתח, העין שמאחוריו מגיעה אל הכותל שסביב הפתח:
+  // הקו עובר בפתח, והכותל, פחות משתי אמות מן העין, ממלא את רוב המסך לתמונה או לשתיים. לכן חמש קרניים קצרות מן העין אל המסך (אמצעו וארבע פינותיו): כששלוש
+  // מהן נחסמות - העין עוברת בבת אחת אל צדו של ההולך, מעבר לכותל, ונשארת שם עד שמקומה הרגיל פנוי (סף אחר ליציאה, שלא ירצד). מחזירה 0 - פנוי, 1 - העין הועברה,
+  // 1- - אין מקום (המבט מעיניו). המרחקים - בחירת מודל
+  var ent_wfV = null;
+  function ent_walkerFace(want, head, f, eyeY, ray, hitEye, room) {
+    const W = ent_wm, V = ent_wfV || (ent_wfV = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()]), [lk, rt, up, d, back] = V;
+    const tv = Math.tan((camera.fov || 50) * Math.PI / 360), th = tv * (camera.aspect || 1.6), PTS = [[0, 0], [-0.6, 0.5], [0.6, -0.45], [0.6, 0.5], [-0.6, -0.45]];
+    let on = !!W.face, moved = 0;
+    for (let k = 0; k < 3; k++) {
+      lk.set(W.x + f.x * 7, eyeY - 0.9 + W.pitch * 6, W.z + f.z * 7).sub(want).normalize(); rt.crossVectors(lk, Y_AXIS_701).normalize(); up.crossVectors(rt, lk);
+      const need = on ? 2 : 3, far = on ? 2.8 : 1.9; let n = 0, mx = 0;
+      for (let i = 0; i < 5; i++) {
+        if (n + (5 - i) < need) break;
+        d.copy(lk).addScaledVector(rt, PTS[i][0] * th).addScaledVector(up, PTS[i][1] * tv).normalize();
+        ray.set(want, d); ray.near = 0; ray.far = far; const h = hitEye(); if (h) { n++; mx = Math.max(mx, h.distance * d.dot(lk)); }
+      }
+      if (n < need) return moved;
+      back.subVectors(head, want); const D = back.length(); if (D < 0.5) return moved; back.divideScalar(D);
+      const go = Math.min(mx + 0.9, D - room);
+      if (go < 0.3) return n >= 4 ? -1 : moved;
+      want.addScaledVector(back, go); moved = 1; on = false;   // (במקום החדש - הסף הרגיל)
+    }
+    return moved;
+  }
+  var Y_AXIS_701 = new Vector3(0, 1, 0);
+  // WALK_LEAF_701 (אותו דיווח, ״ליד י״ג שופרות יש פתאום קיר, ובפסיעה הבאה הוא נעלם״; נמדד: כנפי הפשפשים שמשני צדי שער ניקנור, הפתוחות אל העזרה): דלת אינה
+  // עוצרת את ההולך (WALK_DOOR_480), והוא עבר דרך הכנף - והיא מילאה את המסך. עכשיו כנף שהוא הולך אליה, אמה וחצי לפניו, אינה מוצגת, כדלת שנפתחה, וחוזרת
+  // כשהתרחק. רק הכנף שבדרכו, ורק כשהוא הולך; וגם העין שמאחוריו אינה נעצרת בה. המרחקים - בחירת מודל
+  var ent_wl = { units: null, t: -1e9, off: [], lx: NaN, lz: NaN, m: new Matrix4(), v: new Vector3(), b: new Box3() };
+  var ent_wlSeen = (h) => !(h && h.object && h.object.userData && h.object.userData.wlOff);
+  function ent_walkLeafShow(u, on) { u.o.visible = on; u.o.traverse((o) => { if (o.isMesh) o.userData.wlOff = !on; }); }
+  function ent_walkLeavesBack() { for (const u of ent_wl.off) ent_walkLeafShow(u, true); ent_wl.off.length = 0; ent_wl.units = null; ent_wl.t = -1e9; ent_wl.lx = ent_wl.lz = NaN; }
+  function ent_walkLeaves() {
+    const L = ent_wl, W = ent_wm, now = performance.now();
+    if (!L.units || now - L.t > 6000) {   // הכנפיים: כל ילד של קבוצת דלתות, או הכנף עצמה; התיבה - במסגרת של הכנף, ולכן נכונה בכל זווית
+      L.t = now; const off = new Set(L.off.map((u) => u.o)), U = L.off.slice();
+      scene.traverse((o) => {
+        if (!o.userData || !o.userData.walkDoor) return;
+        for (const c of o.isMesh ? [o] : o.children) {
+          if (off.has(c)) continue;
+          off.add(c); L.b.makeEmpty(); L.m.copy(c.matrixWorld).invert(); let n = 0;
+          c.traverse((q) => { if (q.isMesh && q.geometry && !q.isInstancedMesh) { if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); const bb = new Box3().copy(q.geometry.boundingBox).applyMatrix4(new Matrix4().multiplyMatrices(L.m, q.matrixWorld)); L.b.union(bb); n++; } });
+          if (n && !L.b.isEmpty()) U.push({ o: c, min: L.b.min.clone(), max: L.b.max.clone(), r: L.b.min.distanceTo(L.b.max) });
+        }
+      });
+      L.units = U;
+    }
+    // המרחק (במישור הרצפה) של נקודה בגובה גופו מן הכנף
+    const dist = (u, x, z) => {
+      const e = u.o.matrixWorld.elements;
+      if (Math.abs(e[12] - x) > u.r + 7 || Math.abs(e[14] - z) > u.r + 7) return 99;
+      const p = L.v.set(x, W.fy + 2, z).applyMatrix4(L.m.copy(u.o.matrixWorld).invert());
+      if (p.y + 1.9 < u.min.y || p.y - 1.7 > u.max.y) return 99;
+      return Math.hypot(Math.max(u.min.x - p.x, 0, p.x - u.max.x), Math.max(u.min.z - p.z, 0, p.z - u.max.z));
+    };
+    const dx = W.x - L.lx, dz = W.z - L.lz, d = Math.hypot(dx, dz); L.lx = W.x; L.lz = W.z;
+    const keep = W.view === "third" ? 5 : 2.2;
+    for (let i = L.off.length - 1; i >= 0; i--) if (dist(L.off[i], W.x, W.z) > keep) { ent_walkLeafShow(L.off[i], true); L.off.splice(i, 1); }
+    if (!(d > 1e-4 && d < 4)) return;
+    const ux = dx / d, uz = dz / d;
+    for (const u of L.units) {
+      if (u.o.visible === false || dist(u, W.x, W.z) > 2.2) continue;
+      for (const t of [0, 0.5, 1, 1.5]) if (dist(u, W.x + ux * t, W.z + uz * t) < 0.34) { ent_walkLeafShow(u, false); L.off.push(u); break; }
+    }
   }
   function ent_walkerDir(out, pitch) { const cp = Math.cos(pitch || 0); return out.set(Math.sin(ent_wm.yaw) * cp, Math.sin(pitch || 0), Math.cos(ent_wm.yaw) * cp); }
   // ===== WALK_BIG_212 + WALK_HOP_212 (branch walk-big-objects on wip-4.7.2, 2.12.2026; the user: "תגדיר למצב הליכה שאם הוא נתקע בחפץ
@@ -2103,6 +2171,7 @@
       else g.rotation.z = sw * 0.04;   // WALKER_LEVI_471: one figure - a slight sway from side to side with each step
       W.cone.rotation.x = -W.pitch;
     }
+    try { ent_walkLeaves(); } catch (_) {}   // WALK_LEAF_701
     ent_walkerCam(false);
     if (moved > 0 || turn) cam_decideSoon(400);
   }
@@ -2162,6 +2231,7 @@
     ent_wm.resume = false;   // WALK_PLACE_471: a walk set on or off by hand - no flight's walk after it
     if (on === ent_wm.on) return;
     ent_wm.on = on;
+    try { ent_walkLeavesBack(); } catch (_) {}   // WALK_LEAF_701
     const p = camera.position, q = controls.target;
     // nothing of a move begun before (or kept while he walked) goes on after: the wheel's zoom, a lift, the arrows' glide, the controls' own
     try { ent_zoom.pending = 0; ent_zoom.held = false; } catch (_) {}

@@ -241,6 +241,7 @@
         const FLR = 41.2, SEAT = FLR + 0.65,   /* (the room's floor is 41.2 - room() lays it 0.3 over its base 40.9) */ KFk = FKN.KF, FS = KFk.FS, KKk = FKN.KK;
         const W2s = (q) => (KKk.white ? KKk.white(q) : q);
         const gLap = W2s(new BoxGeometry(0.5, 0.24, 0.64)), gDrp = W2s(new BoxGeometry(0.48, 1, 0.2).translate(0, 0.5, 0));   // NITZ_SIT_503: הברכיים; הגלימה התלויה (הגובה לפי קנה המידה)
+        const TRIO = [];   // MISHMAR_LIVE_701: הדמויות שעל הספסל - שיניעו ראש וידיים
         if (FKN) [[-81, -64.85, Math.PI], [-78, -64.85, Math.PI], [-75, -64.85, Math.PI]].forEach(([x, z, yaw], i) => {
           const K = FKN.kohen(i + 3, "nitzotzKohenFull", null, { tef: false }) /* TEF_YAD_701: שומרי הלילה - בלי תפילין, גם כשמציגים אותם ביום */, hipY = FS;   // הירך במסגרתו (FS מעל רגליו)
           const gy = SEAT + 0.17 - hipY, fy = FLR - gy;   // הירך 0.17 מעל המושב: הירכיים עליו, לא בתוכו   // ראשית המסגרת שלו תחת המושב; הרצפה במסגרתו
@@ -255,6 +256,7 @@
             if (ft) ft.position.set(sd * 0.12 * FS, fy, LAPD - 0.02);
             FKN.reachL(K, sd, sd * 0.15 * FS, kneeY + 0.06, LAPD - 0.12);   // היד על הברך
           }
+          TRIO.push({ K, FKN, kneeY, LAPD, FS });
           // NITZ_HEM_503 (סריקת ההדגמות, 13.12.2026: ״כפות הרגליים 1.09 אמות מתחת לרצפה״): הכתונת של הכהן העומד, כשהגוף הורד אל הספסל, ירדה
           // בשוליה 0.44 אמה אל תוך הרצפה. עכשיו - כל חלק שיורד מתחת לרצפה מוגבל מעט מעליה (בתוך הספסל, שם הוא מוסתר)
           try {
@@ -273,6 +275,7 @@
         });
         // NITZ_MODE_503: הישנים - על הרצפה, בבגדי עצמם (שמיכה על הגוף, כמו זקני בית אב בבית המוקד), וכנגד ראשו של כל אחד בגדי כהונתו מקופלים:
         // הכתונת, האבנט כרוך עליה, והמגבעת. מקומם בעלייה, צבעי הבגדים וצורת הקיפול - בחירת מודל
+        const asleep = [];   // MISHMAR_LIVE_701
         const NS = new Group(); NS.name = "nitzSleep"; NS.visible = false; NG.add(NS);
         const KKs = SH.priestKit, HPI = Math.PI / 2, W2 = (q) => (KKs.white ? KKs.white(q) : q);
         const own = [0x6e5c46, 0x5a6470, 0x7a6a50].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 }));
@@ -297,7 +300,7 @@
         };
         [[-82.2, -70.6, 0], [-78.6, -70.6, 1], [-75.0, -70.6, 2]].forEach(([x, z, i]) => {
           const sg = new Group(); sg.position.set(x, FLR, z); NS.add(sg);
-          { const bm = new Mesh(blanketGeo(311 + i * 97), own[i]); bm.position.set(0.15 - 0.2, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm); }   // SLEEPER_700
+          { const bm = new Mesh(blanketGeo(311 + i * 97), own[i]); asleep.push([bm, 311 + i * 97]); bm.position.set(0.15 - 0.2, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm); }   // SLEEPER_700
           put(sg, gHead, KKs.mSkin, -1.2, 0.3, 0);
           put(sg, gHair, hairM, -1.25, 0.3, 0).rotation.z = HPI;
           put(sg, gFold, KKs.mRobe, -1.82, 0.13, 0);                                     // "מקפלין אותן ומניחין אותן כנגד ראשיהן"
@@ -305,7 +308,7 @@
           put(sg, gCap, KKs.mHat, -1.82, 0.36, 0.14).rotation.z = HPI;
         });
         if (SH.nitzGuardMode) SH.nitzGuardMode.set(SH.nitzGuardMode.mode);
-        NIGHTG = { put, blanketGeo, gHead, gHair, gFold, gRoll, gCap, hairM, own, KKs, HPI, NG };   // MISHMAROT_701
+        NIGHTG = { put, blanketGeo, gHead, gHair, gFold, gRoll, gCap, hairM, own, KKs, HPI, NG, asleep, trio: TRIO };   // MISHMAROT_701
       }
     } catch (_) {}
     // ===== MISHMAROT_701 (דיווח משתמש, 23.12.2026: ״הזמן לפי השעה שבמחשב, 11 בלילה... בשעה כזאת השומרים צריכים להיות במקומם״; הכרעת יוני: ״83. א״):
@@ -323,11 +326,17 @@
       const PI7 = Math.PI, H7 = PI7 / 2;
       // [x, z, הפנים (0 - דרומה, PI/2 - מזרחה), יושב?, צד הפנס (1 - לשמאלו)] - במקום המוצג
       const LEV7 = [
-        [346.6, 7.4, -H7, 1, 1], [-140.6, 7.2, H7, 1, -1], [62.8, -162.0, 0, 1, 1], [7.0, 326.4, PI7, 1, -1], [118.2, 326.4, PI7, 1, -1],   // חמשת שערי הר הבית: שושן, קיפונוס, טדי, חולדה, חולדה
-        [-142.6, -163.0, PI7 / 4, 0, 1], [348.4, -163.0, -PI7 / 4, 0, -1], [-142.6, 328.0, PI7 * 0.75, 0, -1], [348.4, 328.0, -PI7 * 0.75, 0, 1],   // ארבע פנותיו, מתוכו
-        [-41.6, -78.4, PI7, 1, 1], [-67.2, 74.4, 0, 1, 1], [56.6, 74.4, 0, 1, 1], [88.6, 74.4, 0, 1, 1], [101.8, 8.6, H7, 1, 1],   // חמשת שערי העזרה, מבחוץ: הקרבן, הדלק, הבכורות, המים, ניקנור
-        [-100.4, -78.5, -PI7 * 0.75, 0, 1], [97.4, -75.4, PI7 * 0.75, 0, 1], [-99.8, 75.4, -PI7 / 4, 0, 1], [98.6, 75.6, PI7 / 4, 0, 1],   // ארבע פנותיה, מבחוץ
-        [-99.35, 0, -H7, 1, 1]   // אחורי בית הכפורת
+        // ובסוף כל שורה - הדרך של איש הר הבית אל המשמר (MISHMAR_LIVE_701): נקודות על רצפה אחת, הנקודה הרביעית בכל אחת (1) - מקום העמידה לפני השומר
+        [346.6, 7.4, -H7, 1, 1, [[341.5, 38], [343.6, 8.8, 1], [341.5, -22]]], [-140.6, 7.2, H7, 1, -1, [[-136, -22], [-137.6, 8.6, 1], [-136, 38]]], [62.8, -162.0, 0, 1, 1, [[94, -156], [64.2, -159.0, 1], [32, -156]]],   // חמשת שערי הר הבית: שושן, קיפונוס, טדי,
+        [7.0, 326.4, PI7, 1, -1, [[-24, 320.5], [5.6, 323.4, 1], [38, 320.5]]], [118.2, 326.4, PI7, 1, -1, [[88, 320.5], [116.8, 323.4, 1], [148, 320.5]]],   // חולדה, חולדה
+        [-142.6, -163.0, PI7 / 4, 0, 1, [[-138, -122], [-138, -156], [-139.8, -160.2, 1], [-133, -156.4], [-106, -156]]], [348.4, -163.0, -PI7 / 4, 0, -1, [[341.5, -128], [341.5, -156], [345.8, -160.0, 1], [335, -156], [310, -156]]],   // ארבע פנותיו, מתוכו
+        // (שתי הפינות הדרומיות: לפני העמוד שבפינה, מצפון לו - בפינה עצמה עמד השומר דחוק בין העמוד לכתלים, ולא נראה)
+        [-142.3, 321.0, H7, 0, -1, [[-136, 293], [-136, 317.6], [-138.2, 320.8, 1], [-130, 321], [-106, 321]]], [348.3, 321.0, -H7, 0, 1, [[341, 293], [341, 317.6], [344.2, 320.8, 1], [335.5, 321], [310, 321]]],
+        [-41.6, -78.4, PI7, 1, 1, [[-74, -80.2], [-44.0, -80.6, 1], [-74, -80.2]]], [-67.2, 74.4, 0, 1, 1, [[-97, 79.4], [-68.4, 77.4, 1], [-34, 79.4]]], [56.6, 74.4, 0, 1, 1, [[26, 81], [47, 81], [55.2, 78.4, 1], [63, 81], [88, 81]]],   // חמשת שערי העזרה, מבחוץ: הקרבן, הדלק, הבכורות,
+        [88.6, 74.4, 0, 1, 1, [[58, 79.6], [87.2, 77.6, 1], [120, 79.6]]], [101.8, 8.6, H7, 1, 1, [[138, 4], [109, 5.4], [105.6, 7.2, 1], [109, 9.4], [138, 13]]],   // המים, ניקנור
+        [-100.4, -78.5, -PI7 * 0.75, 0, 1, [[-103.6, -46], [-103.6, -76], [-102.9, -79.9, 1], [-80, -80.4]]], [97.4, -75.4, PI7 * 0.75, 0, 1, [[130, -80.2], [100.2, -77.6, 1], [130, -80.2]]],   // ארבע פנותיה, מבחוץ
+        [-99.8, 75.4, -PI7 / 4, 0, 1, [[-103.6, 44], [-103.6, 74], [-102.4, 78.0, 1], [-80, 79.6]]], [98.6, 75.6, PI7 / 4, 0, 1, [[70, 79.6], [100.8, 78.4, 1], [130, 79.6]]],
+        [-99.35, 0, -H7, 1, 1, [[-105.6, -30], [-105.6, -3.4], [-103.2, -0.9, 1], [-105.6, 1.6], [-105.6, 30]]]   // אחורי בית הכפורת
       ];
       // בתוך העזרה - במספרי הבית
       const IN7 = [[-30, -45, H7, 0, 1], [-26.6, -66.1, PI7, 0, 1]];   // לשכת הפרוכת; לשכת הקרבן - ליד פתחה, בבית המוקד
@@ -336,17 +345,18 @@
         LEV7.forEach(([x, z, , sit], i) => { const h = un(x, z); ctx2.labels.push({ text: "משמר לויים", x: h[0], y: (i === 13 ? 13.5 : 0) + (sit ? 4.4 : 5.0), z: h[1], size: 0.8, far: 90, layer: "mishmarot" }); });
         IN7.forEach(([x, z]) => ctx2.labels.push({ text: "משמר לויים", x, y: 21, z, size: 0.8, far: 90, layer: "mishmarot" }));
         ctx2.labels.push({ text: "משמר כהנים", x: -18, y: 21, z: -59.2, size: 0.8, far: 90, layer: "mishmarot" }); }
+      const LANT = [];   // MISHMAR_LIVE_701: כל הפנסים - ולהבות הקרובים לעין הן אש חיה (torches, להלן)
       const lantern = (par, pts) => {   // פנסים: מוט, בית נחושת, זכוכית ולהבה - כולם עותקים של גוף אחד; הלהבה כתומה וזוהרת, ולכן מנוע הלילה (90-entry.js FIRES_486) נותן לה הילה, ולשלושת הקרובים לעין גם אור
         const n = pts.length; if (!n) return;
         const cyl = (r0, r1, h, x, y, z, k) => new CylinderGeometry(r0, r1, h, k || 6).translate(x, y, z);
         const cage = [new BoxGeometry(0.5, 0.05, 0.5).translate(0, 2.5, 0), new ConeGeometry(0.36, 0.2, 4).rotateY(PI7 / 4).translate(0, 3.2, 0), cyl(0.05, 0.05, 0.1, 0, 3.34, 0)];
         for (const [dx, dz] of [[-0.2, -0.2], [0.2, -0.2], [0.2, 0.2], [-0.2, 0.2]]) cage.push(cyl(0.02, 0.02, 0.62, dx, 2.81, dz, 5));
-        const parts = [[mergeGeometries([cyl(0.06, 0.085, 2.5, 0, 1.25, 0, 8), new CylinderGeometry(0.3, 0.36, 0.14, 10).translate(0, 0.07, 0)]), ctx2.M && ctx2.M.cedar || new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 })],
+        const parts = [[mergeGeometries([cyl(0.06, 0.085, 2.5, 0, 1.25, 0, 8), new CylinderGeometry(0.3, 0.36, 0.14, 10).translate(0, 0.07, 0), cyl(0.065, 0.05, 0.2, 0, 2.6, 0, 8)]), ctx2.M && ctx2.M.cedar || new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 })],
           [mergeGeometries(cage.map((q) => { const g = q.index ? q.toNonIndexed() : q; return g; })), ctx2.M && ctx2.M.bronze || new MeshStandardMaterial({ color: 0xa0703a, metalness: 0.7, roughness: 0.4 })],
           [new BoxGeometry(0.38, 0.58, 0.38).translate(0, 2.81, 0), new MeshBasicMaterial({ color: 0xffb765, transparent: true, opacity: 0.2, depthWrite: false })],
           [new SphereGeometry(0.1, 10, 8).scale(0.8, 1.9, 0.8).translate(0, 2.76, 0), new MeshStandardMaterial({ color: 0xffb04a, emissive: 0xff8a2a, emissiveIntensity: 2.6, roughness: 1 })]];
         const m = new Matrix4();
-        parts.forEach(([g, mt], k) => { const im = new InstancedMesh(g, mt, n); pts.forEach(([x, y, z, a], i) => im.setMatrixAt(i, m.makeRotationY(a || 0).setPosition(x, y, z))); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = false; im.receiveShadow = k < 2; im.userData.noPick = true; im.name = "mishmarLantern" + k; if (k === 2) im.renderOrder = 2; par.add(im); });
+        parts.forEach(([g, mt], k) => { const im = new InstancedMesh(g, mt, n); pts.forEach(([x, y, z, a], i) => im.setMatrixAt(i, m.makeRotationY(a || 0).setPosition(x, y, z))); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = false; im.receiveShadow = k < 2; im.userData.noPick = true; im.name = "mishmarLantern" + k; if (k === 2) im.renderOrder = 2; par.add(im); if (k === 3) pts.forEach(([x, y, z, a], i) => LANT.push({ x, y, z, a: a || 0, im, i, par, on: null })); });
       };
       // הפנס שאצל הלויים שבשער הניצוץ (עד כאן כדור זוהר, שש עשיריות אמה מעל הרצפה), עם הקבוצה שלהם
       if (NIGHTG) lantern(NIGHTG.NG, [[-72.9, 16, -58.4, 0.3]]);
@@ -354,28 +364,31 @@
         const PP = tm_people(ctx2), W = (x, z) => { const q = typeof SH.warpP === "function" ? SH.warpP([x, 0, z]) : [x, 0, z]; return [q[0], q[2]]; };
         const fy = (x, z, from) => { const y = typeof SH.floorY === "function" ? SH.floorY(x, from, z) : NaN; return Number.isFinite(y) ? y : 0; };
         const L = [], stones = [], SEAT = 0.95, S7 = 1.45;
-        const post = (x, z, yaw, sit, ls, from, kind, robe, tone) => {
-          const y = fy(x, z, from), sn = Math.sin(yaw), cs = Math.cos(yaw);
-          PP.crowd(MG7, [[x, z, yaw]], { y: sit ? y + SEAT : y, s: S7, pose: sit ? "bench" : "stand", seat: SEAT, kind, robe, tone: () => tone, exact: true, armsDown: !sit && kind !== "kohen", name: "mishmar" });
+        const post = (x, z, yaw, sit, ls, from, kind, robe, tone, lane, ng) => {
+          const y = fy(x, z, from), sn = Math.sin(yaw), cs = Math.cos(yaw), stat = new Group(); (ng ? NIGHTG.NG : MG7).add(stat);
+          POSTS.push({ x, y, z, yaw, sit, ls, stat, priest: kind === "kohen", lane, ng, i: POSTS.length });   // MISHMAR_LIVE_701
+          PP.crowd(stat, [[x, z, yaw]], { minLv: 1, y: sit ? y + SEAT : y, s: S7, pose: sit ? "bench" : "stand", seat: SEAT, kind, robe, tone: () => tone, exact: true, armsDown: !sit && kind !== "kohen", name: "mishmar" });
           if (sit) stones.push([x - sn * 0.1, y, z - cs * 0.1, yaw]);
+          if (ng) return;
           for (const sd of [ls, -ls]) {   // הפנס לצדו, על אותה רצפה; אם שם מדרגה או שפה - מן הצד האחר
-            const lx = x + cs * 1.25 * sd + sn * 0.35, lz = z - sn * 1.25 * sd + cs * 0.35, ly = fy(lx, lz, y + 1.5);
+            const lx = x + cs * 1.35 * sd + sn * 0.95, lz = z - sn * 1.35 * sd + cs * 0.95, ly = fy(lx, lz, y + 1.5);
             if (Math.abs(ly - y) < 0.12 || sd === -ls) { L.push([lx, Math.abs(ly - y) < 0.12 ? ly : y, lz, yaw]); break; }
           }
         };
-        LEV7.forEach(([x, z, yaw, sit, ls], i) => post(x, z, yaw, sit, ls, 17.5, "worker", 0xe9e3d3, i % 3));
+        LEV7.forEach(([x, z, yaw, sit, ls, lane], i) => post(x, z, yaw, sit, ls, 17.5, "worker", 0xe9e3d3, i % 3, lane));
         IN7.forEach(([x, z, yaw, sit, ls], i) => { const q = W(x, z); post(q[0], q[1], yaw, sit, ls, 18.5, "worker", 0xe9e3d3, 1 + i); });
         // האבנים שהם יושבים עליהן
         { const g = new BoxGeometry(0.95, SEAT, 0.7).translate(0, SEAT / 2, -0.12), im = new InstancedMesh(g, (ctx2.M && ctx2.M.stoneSmooth) || new MeshStandardMaterial({ color: 0xcfc6b2, roughness: 0.95 }), stones.length), m = new Matrix4();
           stones.forEach(([x, y, z, a], i) => im.setMatrixAt(i, m.makeRotationY(a).setPosition(x, y, z))); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.receiveShadow = true; im.userData.noPick = true; im.name = "mishmarStone"; MG7.add(im); }
         // בית המוקד: שני כהנים ערים בפתח שאל העזרה, מבפנים; זקני בית אב על הרובד העליון (או בגומחות, למפרש), ופרחי הכהונה סביב המדורה, על הרצפה
         for (const [x, z, yaw, ls] of [[-21.4, -59.2, 0.35, 1], [-14.6, -59.2, -0.35, -1]]) { const q = W(x, z); post(q[0], q[1], yaw, 0, ls, 18.5, "kohen", 0xf1ede2, 1); }
+        if (NIGHTG) for (const [x, z, yaw, ls] of [[-81.4, -58.6, H7 * 0.6, 1], [-74.6, -58.6, -H7 * 0.6, -1]]) { const q = W(x, z); post(q[0], q[1], yaw, 0, ls, 18.5, "worker", 0xe9e3d3, 1, null, true); }   // הלויים שבשער הניצוץ (30-courts.js, עד כאן שתי דמויות עומדות)
         const Q = NIGHTG;
         if (Q) {
           const mats = Q.own.concat([0x5c5048, 0x4e5a52].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 })));
           const sleeper = (par, x, y, z, yaw, seed, k, fold) => {   // כמו הישנים שבעליית הניצוץ (NITZ_MODE_503, SLEEPER_700): ראשו אל x-
             const sg = new Group(); sg.position.set(x, y, z); sg.rotation.y = yaw; par.add(sg);
-            const bm = new Mesh(Q.blanketGeo(seed), mats[k % mats.length]); bm.position.set(-0.05, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm);
+            const bm = new Mesh(Q.blanketGeo(seed), mats[k % mats.length]); BREATH.push([bm, seed]); bm.position.set(-0.05, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm);
             Q.put(sg, Q.gHead, Q.KKs.mSkin, -1.2, 0.3, 0); Q.put(sg, Q.gHair, Q.hairM, -1.25, 0.3, 0).rotation.z = Q.HPI;
             if (fold) { Q.put(sg, Q.gFold, Q.KKs.mRobe, -1.82, 0.13, 0); Q.put(sg, Q.gRoll, Q.KKs.mSashDyed, -1.82, 0.3, -0.1); Q.put(sg, Q.gCap, Q.KKs.mHat, -1.82, 0.36, 0.14).rotation.z = Q.HPI; }
             return sg;
@@ -395,15 +408,233 @@
         }
         lantern(MG7, L);
       };
+      const POSTS = [], BREATH = [];   // POSTS: המשמרות שמחוץ לבית אבטינס (הרובים שם - LIVE.rovim)
+      if (NIGHTG && NIGHTG.asleep) for (const q of NIGHTG.asleep) BREATH.push(q);
+      // ---- MISHMAR_LIVE_701 (יוני, 23.12.2026 17:56: ״השומרים שלא יהיו רק בובות״): השומרים הקרובים אל העין הם דמויות מלאות וחיות (ערכת הדמויות של ההדגמות):
+      // היושב מסתכל סביב, מניח ידיים על ברכיו, שולב אותן, נוגע בזקנו; מדי פעם קם, פוסע כמה פסיעות, עומד ומסתכל, וחוזר לשבת. העומד פוסע הלוך ושוב. מרחוק -
+      // הדמות הפשוטה, באותו מקום. ״איש הר הבית היה מחזר על כל משמר ומשמר, ואבוקות דולקין לפניו״ (מידות א, ב; 89:3): כשהעין ליד משמר, הוא בא אליו;
+      // השומר קם (״כדי שכשהשומר ער, יראה להשר ויקום לפניו״ - תפארת ישראל), ובשיטת הגמרא והרמב״ם במתג ״שלום עליך״ (בית הבחירה ח, י; 337:144) גם אומר לו
+      // ״איש הר הבית, שלום עליך״. הישנים - הכסות עולה ויורדת. התנועות, הקצב, הדרכים ומספר האבוקות - בחירת מודל
+      const LIVE = (() => {
+        const ACT = new Group(); ACT.name = "mishmarLive"; ACT.userData.noPickTree = true; ctx2.scene.add(ACT);
+        const FKG = tm_figKit(ctx2, SH.priestKit, ACT); if (!FKG) return null;
+        const KG7 = FKG.KF, KKg = FKG.KK, FSg = KG7.FS, HIP = FSg, KNEE = HIP + 0.02, LAPD = 0.74, SEAT = 0.95, clampG = (v, a, b) => (v < a ? a : v > b ? b : v), smG = (u) => { u = clampG(u, 0, 1); return u * u * (3 - 2 * u); }, lerpG = (a, b, u) => a + (b - a) * u;
+        const lerpA7 = (a, b, u) => { let d = b - a; while (d > PI7) d -= 2 * PI7; while (d < -PI7) d += 2 * PI7; return a + d * u; };
+        const white = (q) => (KKg.white ? KKg.white(q) : q);
+        // הכתונת על הברכיים (עומקה 1, נמתח לפי הישיבה), והחלק שיורד מן הברכיים אל הרצפה (גובהו 1): בד אחד, עם שתי ירכיים וקפלים
+        const sheet = (nu, nv, fn) => { const pos = [], idx = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.push(...fn(i / nu * 2 - 1, j / nv)); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+          const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return white(g); };
+        const side7 = (x) => smG((Math.abs(x) - 0.76) / 0.24), hump = (x) => 0.05 * Math.cos((Math.abs(x) - 0.5) * PI7 * 1.7);
+        const gLap7 = sheet(22, 8, (x, v) => [x * 0.3, 0.06 + hump(x) * (0.4 + 0.6 * v) - 0.22 * side7(x) - 0.05 * Math.pow(v, 5) + 0.006 * Math.sin(v * 9 + x * 5), v]);
+        const gDrp7 = sheet(26, 12, (x, v) => [x * (0.3 + 0.035 * v), 1 - v, (0.012 + 0.035 * v) * Math.cos(x * 7.5 + 0.6) * (0.3 + 0.7 * v) * (1 - side7(x)) - 0.36 * side7(x) + 0.07 * v * (1 - side7(x))]);
+        // הכסות (״ורשות היה לו לשרף את כסותו״ - מידות א, ב): גלימה עבה על הכתפיים, סגורה תחת הזקן ופתוחה מלפנים, בקפלים. במידות הערכה (לפני ההגדלה);
+        // בישיבה היא נאספת אל האבן (scale.y סביב הצוואר). הגזרה והצבעים - בחירת מודל
+        const CY = 1.885, gCl7 = (() => {
+          const PR = [[1.885, 0.1, 0.095], [1.85, 0.185, 0.128], [1.805, 0.275, 0.156], [1.755, 0.333, 0.172], [1.68, 0.362, 0.205], [1.5, 0.388, 0.248], [1.2, 0.402, 0.268], [0.9, 0.412, 0.268], [0.62, 0.422, 0.27], [0.35, 0.434, 0.276]];
+          return sheet(46, 36, (u, v) => {
+            const t7 = v * (PR.length - 1), i = Math.min(PR.length - 2, Math.floor(t7)), f = t7 - i, y = lerpG(PR[i][0], PR[i + 1][0], f), rx = lerpG(PR[i][1], PR[i + 1][1], f), rz = lerpG(PR[i][2], PR[i + 1][2], f);
+            const tm = PI7 * (y > 1.7 ? lerpG(0.8, 0.95, smG((y - 1.7) / 0.09)) : lerpG(0.63, 0.8, smG((y - 1.35) / 0.35))), a = u * tm, k = clampG((1.72 - y) / 1.1, 0, 1), fo = Math.sin(9 * a + 0.6) * 0.6 + Math.sin(15 * a + 2.1) * 0.4;
+            return [Math.sin(a) * rx * (1 + 0.035 * k * fo), y - CY, -Math.cos(a) * rz * (1 + 0.075 * k * fo)];
+          });
+        })();
+        const CLOAK = [0x5a4634, 0x6a6556, 0x4b5663, 0x75583a, 0x545a45, 0x6b2f2a], clM = new Map(), cloakM = (c) => { if (!clM.has(c)) clM.set(c, new MeshStandardMaterial({ color: c, roughness: 0.96, side: DoubleSide })); return clM.get(c); };
+        const doubles = new Map(), dbl = (m) => { if (!doubles.has(m)) { const q = m.clone(); q.side = DoubleSide; doubles.set(m, q); } return doubles.get(m); };
+        // הראש על ציר בצוואר, והכיפה (או המגבעת) עמו
+        const headPivot = (K) => {
+          const S0 = K.L.children.find((c) => c.isGroup && c.children.some((q) => !q.isMesh)); if (!S0) return null;
+          const pv = new Group(), y0 = KKg.HEAD_Y - 0.1; pv.position.y = y0;
+          for (const q of S0.children.slice()) if (!q.isMesh || q.geometry === KG7.kipG || q.geometry === KG7.kipB || q.geometry === KKg.gHat) { q.position.y -= y0; pv.add(q); }
+          S0.add(pv); return pv;
+        };
+        // כף רגל: מקומה בעמידה
+        const mkActor = (n, robe, cloak, o7) => {
+          const K = FKG.kohen(60 + n, "mishmarLive", robe, Object.assign({ tef: false }, o7)), A = { K, n, pv: headPivot(K), P: null, h: { 1: new Vector3(), "-1": new Vector3() }, hq: { 1: new Quaternion(), "-1": new Quaternion() }, hy: 0, hp: 0, sit: 0, wk: 0, x: 0, z: 0, yaw: 0, t: 0, c: 0, ft: {} };
+          const rm = K.arms[1].up.material;
+          for (const sd of [1, -1]) A.ft[sd] = K.G.children.find((o) => o.isMesh && o.geometry === KG7.footG[sd]);
+          A.lap = new Mesh(gLap7, dbl(rm)); A.drp = new Mesh(gDrp7, dbl(rm)); for (const m of [A.lap, A.drp]) { m.userData.noPick = true; m.visible = false; K.G.add(m); }
+          if (cloak != null) { const S0 = K.L.children.find((c) => c.isGroup && c.children.some((q) => !q.isMesh)); A.cl = new Mesh(gCl7, cloakM(cloak)); A.cl.userData.noPick = true; A.cl.position.y = CY; (S0 || K.L).add(A.cl); }
+          K.G.traverse((o) => { if (o.isMesh) o.castShadow = false; }); K.G.visible = false;
+          return A;
+        };
+        // כיוון היד: האצבעות אל F וכף היד אל N, במסגרת של הדמות (כמו handQl של ההדגמה, להלן)
+        const hQ7 = (sd, F, N) => {
+          const Fh = new Vector3(0, -1, 0), Nh = new Vector3(-sd * Math.sin(0.95), 0, -Math.cos(0.95)), Bh = new Vector3().crossVectors(Fh, Nh), Fn = new Vector3(...F).normalize(), N0 = new Vector3(...N), Nt = N0.addScaledVector(Fn, -N0.dot(Fn)).normalize(), Bt = new Vector3().crossVectors(Fn, Nt);
+          return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
+        };
+        const HANG = (sd) => [[sd * (KG7.sx + 0.07), KG7.sy - (KG7.up + KG7.fo) * 0.985, 0.1], null], KN = (sd) => [[sd * 0.17, KNEE + 0.2, LAPD - 0.32], [-sd * 0.1, -0.2, 1], [0, -1, -0.2]];
+        const HP7 = {};   // מקום שורש היד, כיוון האצבעות וכיוון הכף - לכל תנוחה
+        for (const sd of [1, -1]) for (const sit of [false, true]) {
+          const R = sit ? KN(sd) : HANG(sd), set = (k, v) => { HP7[sd + k + sit] = { p: v[0], q: v[1] ? hQ7(sd, v[1], v[2]) : null }; };
+          set("rest", R);
+          set("clasp", sit ? [[sd * 0.15, KNEE + 0.25, 0.42], [-sd * 0.85, -0.22, 0.42], [0, -0.7, -0.7]] : [[sd * 0.15, 1.72, 0.37], [-sd * 0.9, -0.12, 0.25], [0, -0.35, -1]]);
+          set("beard", sd < 0 ? [[-0.15, 2.3, 0.38], [0.42, 0.88, -0.12], [0.25, 0.05, -1]] : sit ? KN(sd) : [[0.12, 1.86, 0.38], [-0.95, 0.12, 0.15], [0, -0.2, -1]]);
+          set("warm", sit ? [[sd * 0.15, KNEE + 0.5, 0.5], [-sd * 0.12, 0.3, 1], [-sd, 0, 0]] : [[sd * 0.15, 1.9, 0.46], [-sd * 0.12, 0.3, 1], [-sd, 0, 0]]);
+          set("cloak", sd < 0 ? [[0.02, 2.12, 0.33], [0.75, 0.55, 0], [0, 0, -1]] : R);
+          set("greet", sd < 0 ? [[-0.4, 2.36, 0.42], [-0.05, 1, 0.12], [0.15, 0, 1]] : R);
+        }
+        const RHAND = (sd, k, sit) => (HP7[sd + k + !!sit] || HP7[sd + "rest" + !!sit]).p;
+        const _t7 = new Vector3();
+        const hands = (A, k, dt, sit, swing) => { for (const sd of [1, -1]) { const H = HP7[sd + k + !!sit] || HP7[sd + "rest" + !!sit], q = H.p, m = A.K.arms[sd]; _t7.set(q[0], q[1] + (k === "warm" ? sd * 0.03 * Math.sin((A.t || 0) * 5) : 0), q[2] + (swing ? sd * swing : 0));
+          const u = A.snap ? 1 : 1 - Math.exp(-dt * (swing ? 14 : 3.4)); A.h[sd].lerp(_t7, u); FKG.armTo(m, A.h[sd], null, "rest", !H.q ? FKG.POLE_HANG[sd] : FKG.POLE_HOLD[sd]); A.hq[sd].slerp(H.q || m.fo.quaternion, u); m.hd.quaternion.copy(A.hq[sd]); } };
+        const look = (A, dt, yw, pt) => { if (!A.pv) return; const k = A.snap ? 1 : 1 - Math.exp(-dt * 2.6); A.hy += (yw - A.hy) * k; A.hp += (pt - A.hp) * k; A.pv.rotation.set(A.hp, A.hy, 0); };
+        const LOOKS = [0, -0.62, -0.2, 0.55, 0.12, 0.7, -0.4, 0.05];
+        const glance = (A, t) => { const i = Math.floor(t / 2.9 + A.n * 1.7) & 7; return LOOKS[(i * 3 + A.n) & 7]; };
+        // העמדה: sit 0..1 (עומד .. יושב). היושב - על האבן; העומד - אמה פחות שליש לפניה
+        const place = (A, x, z, y, yaw, sit, walking, dt) => {
+          const K = A.K, gy = y + (SEAT + 0.16 - HIP) * sit, bob = walking ? Math.abs(Math.sin(A.wk * 2.4)) * 0.03 : 0.004 * Math.sin(A.t * 1.7 + A.n);
+          FKG.stand(K, x, gy + bob, z, yaw, 0.42 * Math.sin(PI7 * clampG(sit, 0, 1)) * (sit > 0 && sit < 1 ? 1 : 0) + (walking ? 0.035 : 0));
+          const on = sit > 0.04; A.lap.visible = A.drp.visible = on; const fy7 = y - gy - bob;
+          if (on) { const D7 = LAPD * sit; A.lap.position.set(0, KNEE, 0); A.lap.scale.set(1, 1, D7); A.drp.position.set(0, fy7, D7 - 0.02); A.drp.scale.set(1, KNEE + 0.03 - fy7, lerpG(0.12, 1, smG(sit))); }
+          for (const sd of [1, -1]) { const f = A.ft[sd]; if (!f) continue; const s7 = Math.sin(A.wk * 2.4 + (sd > 0 ? 0 : PI7)); f.position.set(sd * (0.1 + 0.02 * sit) * FSg, walking ? Math.max(0, Math.cos(A.wk * 2.4 + (sd > 0 ? 0 : PI7))) * 0.1 : fy7, walking ? s7 * 0.24 : (LAPD - 0.17) * sit); }
+          if (A.cl) { const k7 = lerpG(1, 0.645, smG(sit)); A.cl.scale.set(1, k7, 1); A.cl.rotation.y = walking ? 0.05 * Math.sin(A.wk * 2.4) : 0; }
+          K.G.visible = true;
+        };
+        const N_L = 5, L7 = [], K7 = [], R7 = []; let made = 0, budget = 1;
+        // הדרך הקצרה שבה הוא פוסע: אל הצד שאין בו פנס, או לצד השני, או לפנים - במקום פנוי, על אותה רצפה
+        const wayOf = (P) => {
+          if (P.w !== undefined) return P.w; if (budget-- <= 0) return null;   // בדיקת דרך אחת בכל פריים
+          const f = [Math.sin(P.yaw), Math.cos(P.yaw)], r = [f[1], -f[0]], out = P.sit ? 0.66 : 0, o0 = [P.x + f[0] * (out + (P.sit ? 0.5 : 0.2)), P.z + f[1] * (out + (P.sit ? 0.5 : 0.2))];
+          for (const [d, l] of [[[r[0] * -P.ls, r[1] * -P.ls], 4.6], [[-r[0] * -P.ls, -r[1] * -P.ls], 4.6], [f, 3.4]]) {
+            const e = [o0[0] + d[0] * l, o0[1] + d[1] * l]; let ok = true;
+            for (let i = 0; ok && i <= 6; i++) { const y = SH.floorY(o0[0] + d[0] * l * i / 6, P.y + 2.4, o0[1] + d[1] * l * i / 6); if (!(Math.abs(y - P.y) < 0.12)) ok = false; }
+            if (ok && typeof SH.sightHit === "function") for (const h of [1.2, 2.7]) for (const w of [-0.4, 0.4]) { const a = [o0[0] + d[1] * w, P.y + h, o0[1] - d[0] * w], b = [e[0] + d[0] * 0.5 + d[1] * w, P.y + h, e[1] + d[1] * 0.5 - d[0] * w], s7 = SH.sightHit(a, b); if (s7 != null && s7 < l + 0.4) ok = false; }
+            if (ok) return (P.w = { a: o0, b: e, l, yaw: Math.atan2(d[0], d[1]) });
+          }
+          return (P.w = null);
+        };
+        const tagOf = (text) => {   // כתובית קטנה מעל הראש
+          const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif"; c.font = font;
+          const w = Math.ceil(c.measureText(text).width) + 36; cv.width = w; cv.height = fs + 26; c.font = font; c.fillStyle = "rgba(42,32,22,0.84)";
+          const r = 14, h = cv.height; c.beginPath(); c.moveTo(r, 0); c.lineTo(w - r, 0); c.quadraticCurveTo(w, 0, w, r); c.lineTo(w, h - r); c.quadraticCurveTo(w, h, w - r, h); c.lineTo(r, h); c.quadraticCurveTo(0, h, 0, h - r); c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.fill();
+          c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(text, w / 2, h / 2 + 2);
+          const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; const sp = new Sprite(new SpriteMaterial({ map: tx, depthWrite: false, transparent: true })); sp.renderOrder = 45; sp.center.set(0.5, 0); sp.scale.set(0.5 * w / h, 0.5, 1); sp.visible = false; sp.userData.noPick = true; ACT.add(sp); return sp;
+        };
+        // ---- איש הר הבית, ומקלו בידו (״חובטו במקלו״ - מידות א, ב). הוא הולך לבדו: ״מדלא קאמר ונושאים אבוקות לפניו, משמע שהאבוקות עומדות במקומן בפנסין סביב,
+        // שלא יתכבו ברוח״ (תפארת ישראל שם, יכין א, יד; 819:30) - הכרעת יוני, 23.12.2026 (״ב״ לשאלה 115). הפנסים - אלה שליד המשמרות (lantern)
+        const PT = { P: null, t: 0, s: 0, wait: 3, near: null, way: null };
+        const buildPatrol = () => {
+          PT.o = mkActor(17, 0xd9d2c2, CLOAK[5]); PT.o.n = 3;
+          const wood = (ctx2.M && ctx2.M.cedar) || new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 });
+          const st = new Mesh(new CylinderGeometry(0.035, 0.045, 3.0, 8), wood); st.userData.noPick = true; PT.o.K.L.add(st); st.position.set(-0.46, 1.5, 0.4); PT.stick = st;
+          PT.tagO = tagOf("איש הר הבית"); PT.tagG = tagOf("״איש הר הבית, שלום עליך״");
+        };
+        const hidePatrol = () => { PT.P = null; if (PT.o) { PT.o.K.G.visible = PT.tagO.visible = PT.tagG.visible = false; } };
+        const _pj = new Vector3(), inView = (q, y) => { _pj.set(q[0], y + 2, q[1]).project(ctx2.camera); return _pj.z < 1 && Math.abs(_pj.x) < 1.05 && Math.abs(_pj.y) < 1.05; };
+        const stepPatrol = (dt, best) => {
+          if (PT.P) {
+            const W7 = PT.way, v = 2.7; PT.t += dt;
+            const atS = PT.s >= W7.stop && PT.hold > 0; if (atS) PT.hold -= dt; else PT.s += v * dt;
+            if (!atS && PT.s > W7.stop && PT.hold > 0) PT.s = W7.stop;
+            const q = FKG.along(W7.P, Math.min(PT.s, W7.P.len)); let y = PT.P.y; if (typeof SH.floorY === "function") { const y1 = SH.floorY(q[0], (PT.y == null ? PT.P.y : PT.y) + 1.6, q[1]); if (Number.isFinite(y1) && Math.abs(y1 - (PT.y == null ? y1 : PT.y)) < 2) y = y1; } PT.y = y; const gone = PT.s >= W7.P.len || (PT.s > W7.stop + 12 && !inView(q, y));
+            if (gone || !PT.P.live || (best && best !== PT.P && Math.hypot(best.x - PT.P.x, best.z - PT.P.z) > 70)) { hidePatrol(); PT.wait = 34; return; }
+            {
+              const A = PT.o, yw = atS ? Math.atan2(PT.P.live.x - q[0], PT.P.live.z - q[1]) : q[2]; A.t += dt; if (!atS) A.wk += v * dt; A.yaw = A.snap ? yw : lerpA7(A.yaw, yw, 1 - Math.exp(-dt * 6));
+              place(A, q[0], q[1], y, A.yaw, 0, !atS, dt); look(A, dt, atS ? 0.08 * Math.sin(A.t) : 0.2 * Math.sin(A.t * 0.8), 0);
+              // ימינו על המקל; שמאלו מתנופפת בהליכה
+              const L0 = RHAND(1, "rest", false); _t7.set(L0[0], L0[1], L0[2] + (atS ? 0 : 0.12 * Math.sin(A.wk * 2.4))); FKG.armTo(A.K.arms[1], _t7, null, "rest", FKG.POLE_HANG[1]);
+              FKG.holdAt(A.K, -1, _c7.set(-0.46, 2.02, 0.4), _a7.set(0, 1, 0), _w7.set(0, -0.15, -1), "grip"); A.snap = false;
+            }
+            PT.tagO.visible = true; PT.tagO.position.set(q[0], y + 3.5, q[1]);
+            const gm = !!(SH.tamid && SH.tamid.shalom === "gemara"), say = atS && gm && PT.hold < 4.2 && PT.hold > 1.2; PT.tagG.visible = say; if (say) PT.tagG.position.set(PT.P.live.x, y + 3.6, PT.P.live.z);
+            PT.P.met = PT.s > W7.stop - 9 && (PT.s < W7.stop + 5) ? { yaw: Math.atan2(q[0] - PT.P.live.x, q[1] - PT.P.live.z), say } : null;
+            return;
+          }
+          if (!best || !best.lane) { PT.near = null; return; }
+          if (PT.near !== best) { PT.near = best; PT.wait = Math.min(PT.wait, 3); }
+          PT.wait -= dt; if (PT.wait > 0) return;
+          if (!PT.o) { buildPatrol(); PT.wait = 0.4; return; }
+          // מתחיל מן הקצה שאינו נראה
+          let pts = best.lane.map((q) => q.slice()); if (inView(pts[0], best.y) && !inView(pts[pts.length - 1], best.y)) pts.reverse();
+          const P7 = FKG.way(pts.map((q) => [q[0], q[1]])), i = pts.findIndex((q) => q[2]); PT.way = { P: P7, stop: P7.L[Math.max(0, i)] }; PT.P = best; PT.s = 0; PT.t = 0; PT.hold = 6; PT.y = null; if (typeof SH.floorY === "function") { const y0 = SH.floorY(pts[0][0], best.y + 2, pts[0][1]); if (Number.isFinite(y0)) PT.y = y0; } PT.o.snap = true;
+        };
+        const _c7 = new Vector3(), _a7 = new Vector3(), _w7 = new Vector3();
+        // ---- השומר: מחזור של ארבעים שניות ליושב, שלושים לעומד
+        const guard = (A, dt) => {
+          const P = A.P, met = P.met && PT.P === P ? P.met : null, w = P.w !== undefined ? P.w : wayOf(P); A.t += dt;
+          const f = [Math.sin(P.yaw), Math.cos(P.yaw)], up = [P.x + f[0] * 0.66, P.z + f[1] * 0.66];
+          if (met && P.sit && A.c % 40 < 20) A.c += 20 - (A.c % 40);   // איש הר הבית בא: הוא קם
+          A.c += dt;
+          let c = A.c % (P.sit ? 40 : 30), sit = 0, x = up[0], z = up[1], yaw = P.yaw, wk = false, hk = "rest", gl = glance(A, A.t), pit = 0.03;
+          if (P.sit) {
+            if (met && c > 21.4) { c = 22; A.c = Math.floor(A.c / 40) * 40 + 22; }
+            const u0 = c < 20 ? 1 : c < 21.4 ? 1 - smG((c - 20) / 1.4) : c < 32 ? 0 : c < 33.4 ? smG((c - 32) / 1.4) : 1; sit = u0;
+            x = lerpG(up[0], P.x, sit); z = lerpG(up[1], P.z, sit);
+            hk = sit > 0.5 ? (c < 7 ? "rest" : c < 11 ? "beard" : c < 15 ? "rest" : c < 20 ? "clasp" : c < 36.5 ? "rest" : "warm") : "clasp";
+            if (w && c > 23 && c < 32) { const u = c < 25.2 ? (c - 23) / 2.2 : c < 28.8 ? 1 : c < 31 ? 1 - (c - 28.8) / 2.2 : 0, s7 = u; x = lerpG(up[0], w.b[0], s7); z = lerpG(up[1], w.b[1], s7); if (c < 25.2) { wk = true; yaw = Math.atan2(w.b[0] - up[0], w.b[1] - up[1]); } else if (c < 28.8) yaw = P.yaw; else if (c < 31) { wk = true; yaw = Math.atan2(up[0] - w.b[0], up[1] - w.b[1]); } }
+          } else {
+            x = P.x; z = P.z; if (met) c = A.c % 30 > 21 ? A.c % 30 : 2;
+            hk = c < 4 ? "clasp" : c < 8 ? "rest" : c < 13 ? "beard" : c < 18 ? "clasp" : c < 25 ? "rest" : "cloak";
+            if (w && c > 8 && c < 21) { const u = c < 10.6 ? (c - 8) / 2.6 : c < 18 ? 1 : 1 - (c - 18) / 2.6, s7 = clampG(u, 0, 1); x = lerpG(P.x, w.b[0], s7); z = lerpG(P.z, w.b[1], s7); if (c < 10.6) { wk = true; yaw = Math.atan2(w.b[0] - P.x, w.b[1] - P.z); } else if (c < 18) yaw = P.yaw; else if (c < 20.6) { wk = true; yaw = Math.atan2(P.x - w.b[0], P.z - w.b[1]); } }
+          }
+          // בלי קפיצות: אם מקומו צריך להשתנות (איש הר הבית בא באמצע הפסיעה) - הוא הולך אליו
+          if (!A.snap) { const dx = x - A.x, dz = z - A.z, d = Math.hypot(dx, dz), m = 3.4 * dt; if (d > m) { x = A.x + dx / d * m; z = A.z + dz / d * m; if (d > 0.4) { wk = true; yaw = Math.atan2(dx, dz); } } }
+          if (met && !wk) { yaw = lerpA7(P.yaw, met.yaw, 1 - sit); hk = met.say ? "greet" : sit > 0.5 ? hk : "rest"; gl = 0; pit = met.say ? 0.1 : 0.02; }
+          if (P.turn != null && c > 12 && c < 20) { yaw = P.turn; gl *= 0.3; }   // הרובים: פונים זה אל זה
+          if (wk) { gl = 0; hk = "rest"; A.wk += dt * 1.9; }
+          A.yaw = A.snap ? yaw : lerpA7(A.yaw, yaw, 1 - Math.exp(-dt * (wk ? 8 : 4))); A.x = x; A.z = z;
+          place(A, x, z, P.y, A.yaw, sit, wk, dt); hands(A, hk, dt, sit > 0.5, wk ? (A.cl ? 0.12 : 0.18) * Math.sin(A.wk * 2.4) : 0); look(A, dt, gl, pit); A.snap = false;
+        };
+        // האבוקות שבפנסים: ששת הקרובים אל העין (עד 48 אמות) - באש החיה של המזבח (SH.liveFlame; ״כל הלפידים צריכים להיות באש חיה כמו במזבח״ - יוני, 24.11.2026);
+        // האור וההילה - של הלהבה הפשוטה, שמתכווצת שם אל ראש האבוקה (noFire: מנוע הלילה אינו סופר את האש החיה פעם שנייה)
+        const FL7 = [], _m7 = new Matrix4(), _q7 = new Quaternion(), _y7 = new Vector3(0, 1, 0), _s7 = new Vector3(), _p7 = new Vector3(); let flT = -1e9;
+        const sizeOf = (L, k) => { L.im.setMatrixAt(L.i, _m7.compose(_p7.set(L.x, L.y + 2.66 * (1 - k), L.z), _q7.setFromAxisAngle(_y7, L.a), _s7.set(k, k, k))); L.im.instanceMatrix.needsUpdate = true; };
+        const torches = (E, now) => {
+          if (now - flT < 400 || typeof SH.liveFlame !== "function") return; flT = now;
+          const near = LANT.filter((L) => { for (let q = L.par; q; q = q.parent) if (q.visible === false) return false; return true; }).map((L) => [Math.hypot(L.x - E[0], L.y + 2.8 - E[1], L.z - E[2]), L]).filter((q) => q[0] < 48).sort((a, b) => a[0] - b[0]).slice(0, 6).map((q) => q[1]);
+          for (const F of FL7) if (F.L && !near.includes(F.L)) { sizeOf(F.L, 1); F.L.on = null; F.L = null; F.m.visible = false; }
+          for (const L of near) if (!L.on) { let F = FL7.find((q) => !q.L); if (!F) { if (FL7.length >= 6) break; const m = SH.liveFlame(ACT, 0, 0, 0, 0.16, 0.5, 1); m.userData.noFire = m.userData.noPick = true; F = { m, L: null }; FL7.push(F); } F.L = L; L.on = F; F.m.position.set(L.x, L.y + 2.62, L.z); F.m.visible = true; sizeOf(L, 0.2); }
+        };
+        let last = 0, tick = 0;
+        // הרובים שבבית אבטינס (״בית אבטינס ובית הניצוץ היו עליות, והרובים שומרים שם״ - תמיד א, א): נערים, גם ביום; כשהעין בחדר או לידו
+        let ROV = null;
+        const rovim = () => { if (!ROV) { const L = SH.rovim || [], W = (r) => (typeof SH.warpP === "function" ? SH.warpP([r.x, r.y, r.z]) : [r.x, r.y, r.z]), Q = L.map(W); ROV = L.map((r, i) => { const q = Q[i], o = Q[1 - i]; return { x: q[0], y: q[1], z: q[2], yaw: r.yaw, robe: r.robe, sit: 0, ls: 1, stat: r.stat, rov: true, i: 40 + i, w: null, turn: o ? Math.atan2(o[0] - q[0], o[2] - q[2]) : null }; }).filter((P) => P.stat); } return ROV; };
+        const shown7 = (o) => { for (let q = o; q; q = q.parent) if (q.visible === false) return false; return true; };
+        const drop = (A) => { A.P.stat.visible = true; A.P.live = null; A.P.met = null; A.P = null; A.K.G.visible = false; };
+        const step = () => {
+          const now = performance.now(), dt = last ? Math.min(0.25, (now - last) / 1000) : 0; last = now; budget = 1;
+          const vis = MG7.visible, ngV = !!(NIGHTG && NIGHTG.NG.visible);
+          ctx2.camera.getWorldPosition(_t7); const E = [_t7.x, _t7.y, _t7.z], far7 = (P) => Math.hypot(P.x - E[0], P.y + 2 - E[1], P.z - E[2]);
+          const RV = rovim().filter((P) => far7(P) < 24 && shown7(P.stat.parent));
+          if (!vis && !ngV && !RV.length) { if (ACT.visible) { ACT.visible = false; hidePatrol(); for (const A of L7.concat(K7, R7)) if (A.P) drop(A); } return; }
+          ACT.visible = true;
+          if (vis || ngV) {
+            const tt = now / 1000; for (const [m, sd] of BREATH) m.scale.y = 1 + 0.045 * Math.sin(tt * 1.55 + sd);
+            if (ngV) for (const T of (NIGHTG.trio || [])) {   // שלושת הכהנים שבעליית הניצוץ: ראש וידיים
+              if (!T.A) { T.A = { n: T.K.st.x | 0, hy: 0, hp: 0, pv: null, h: { 1: new Vector3(), "-1": new Vector3() }, hq: { 1: new Quaternion(), "-1": new Quaternion() }, K: T.K, snap: true, t: 0 }; T.A.pv = headPivot(T.K); }
+              const c = (tt + T.A.n * 5.3) % 26, k = c < 9 ? "rest" : c < 14 ? "beard" : c < 20 ? "rest" : "clasp"; hands(T.A, k, dt, true, 0); look(T.A, dt, glance(T.A, tt), 0.04); T.A.snap = false;
+            }
+            torches(E, now);
+          } else hidePatrol();
+          const L = (vis || ngV ? POSTS.filter((P) => (P.ng ? ngV : vis)) : []).map((P) => [far7(P), P]).filter((q) => q[0] < 62).sort((a, b) => a[0] - b[0]);
+          for (const [pool, kind, max] of [[L7, 0, N_L], [K7, 1, 2], [R7, 2, 2]]) {
+            const want = kind === 2 ? RV.slice(0, max) : L.filter((q) => !!q[1].priest === !!kind).slice(0, max).map((q) => q[1]);
+            for (const A of pool) if (A.P && !want.includes(A.P)) drop(A);
+            for (const P of want) if (!P.live) {
+              let A = pool.find((q) => !q.P);
+              if (!A && pool.length < max && now - tick > 60) {
+                tick = now; const n = pool.length;
+                A = kind === 2 ? mkActor(5 + n, P.robe, null, { sc: 0.8, beard: "none" }) : kind ? mkActor(made, null) : mkActor([0, 4, 9, 13, 7][n], [0xe9e3d3, 0xdcd3bd, 0xe4dccb, 0xd8d2c4, 0xeae5d8][n], CLOAK[n]);
+                made++; pool.push(A);
+              }
+              if (!A) break;
+              A.P = P; P.live = A; P.stat.visible = false; A.snap = true; A.t = P.i * 7.3; A.c = (P.i * 11.7) % (P.sit ? 20 : 30); A.wk = 0;
+            }
+            for (const A of pool) if (A.P) guard(A, dt);
+          }
+          if (vis || ngV) stepPatrol(dt, L.length && L[0][0] < 46 && !L[0][1].ng && !L[0][1].priest ? L[0][1] : null);
+        };
+        return { step, L7, K7, R7, PT, ACT, wayOf, rovim };
+      })();
       let done7 = false;
       (ctx2.animated || (ctx2.animated = [])).push(() => {
         const t = SH.tefOff, N7 = SH.nightGates, GL = ctx2.layers.guards;
         const v = !!(GL && GL.visible) || (!!(t && t.has && t.has("night")) && !(N7 && typeof N7.busy === "function" && N7.busy()));
-        if (v && !done7) { done7 = true; try { buildG(); } catch (e) { console.warn("[mishmarot]", e && e.message); } }
+        if ((v || (NIGHTG && NIGHTG.NG.visible)) && !done7) { done7 = true; try { buildG(); } catch (e) { console.warn("[mishmarot]", e && e.message); } }
         if (v && MG7.userData.sync) MG7.userData.sync();
         if (MG7.visible !== v) { MG7.visible = v; if (ctx2.requestRender) ctx2.requestRender(); }
+        if (LIVE) try { LIVE.step(); } catch (e) { if (!LIVE.err) { LIVE.err = true; console.warn("[mishmarot]", e && e.message); } }
       });
-      SH.mishmarot = { group: MG7, LEV7, IN7, get built() { return done7; } };   // (לבדיקות)
+      SH.mishmarot = { group: MG7, LEV7, IN7, POSTS, LIVE, get built() { return done7; } };   // (לבדיקות)
     } catch (e) { console.warn("[mishmarot]", e && e.message); }
     const { fl, FLC, KF, kohen, rest, stand, toW, reach, way, along, RH, LH, holdMz, mzLip } = FK;
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u;

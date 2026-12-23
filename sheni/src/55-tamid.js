@@ -4661,7 +4661,7 @@
         // TEF_YAD_701: יד שמאל של בעל הקרבן בכל תנוחה, והרצועה שעליה עמה (strap.js tm_tefYad) - עד כאן נשארה תמיד ״rest״ בגלל הרצועה, וכשנסגרה על כלי הרצועה נשארה באוויר
         const kind = f.levite && f.id !== "own" && side > 0 && f.handK[k] !== "grip" ? "rest" : f.handK[k],   /* TORCH_GRIP_441: a Levite's left hand closes round what it holds (the officer's torch hung by his open hand) */ geo = W.hands[kind] && (far ? W.handMid(kind, side) : W.hands[kind][side]);
         if (geo && m.geometry !== geo) m.geometry = geo;
-        if (side > 0 && geo && KIT && KIT.tefHand) KIT.tefHand(A2.wr, kind);
+        if (side > 0 && geo && SH.priestKit && SH.priestKit.tefHand) SH.priestKit.tefHand(A2.wr, kind);
       }
     };
     const _lmI = new Vector3();   // (MIZRAK_ALL_502)
@@ -4872,7 +4872,7 @@
       return true;
     };
     // TOOL_GRIP_700: כלי ארוך בשתי ידיים בזמן עבודה - המוט (ציר z של הכלי) עובר מן היד האחורית (ימין) אל הקדמית (שמאל), ופני הכלי למעלה
-    const _rA = new Vector3(), _rB = new Vector3(), _rZ = new Vector3(), _rX = new Vector3(), _rY = new Vector3(), _rM = new Matrix4();
+    const _rA = new Vector3(), _rB = new Vector3(), _rZ = new Vector3(), _rX = new Vector3(), _rY = new Vector3(), _rM = new Matrix4(), _kP = new Vector3(), _kQ = new Quaternion(), _kS = new Vector3();
     const rodHold = (k, f, p) => {
       const s = f.st;
       if (!(s.pose === "work" && s.wk && s.wk.R && s.wk.L) || !f.R.grip || !f.L.grip) return false;
@@ -4949,6 +4949,19 @@
           // סיבוב היד - הלהב שוכב לרוחב הגרון, חודו הלאה מן השוחט, חודרת אל החתך ככל שהוא מעמיק, ונעה לאורכה בהולכה והובאה; היד באה אל
           // הידית (התסריט נותן לה את מקום הידית). N.knAim: { p - אמצע הלהב, d - כיוון הלהב מן הידית אל החוד } (במסגרת של עולם ההדגמה)
           if (id === "knife" && N.knAim) {
+            // KNIFE_HAND_701 (23.12.2026): כשהיד באה אל הצוואר וכשהיא חוזרת ממנו - הסכין בתוך ידו, ופונה מכיוונה ביד אל כיוונה על הגרון באותו קצב
+            // של הזרוע (workArm: 0.6 שנייה בבוא, חצי שנייה בחזור). עד כאן נשארה הסכין ברגעים האלה באוויר ליד הצוואר, והיד ריקה
+            const w7 = smooth(clamp((f.st.t || 0) / 0.6, 0, 1)) * smooth(clamp((f.st.tl == null ? 9 : f.st.tl) / 0.5, 0, 1)), held7 = w7 < 0.999;
+            if (held7) {
+              const gp = f.R.grip, hk = p.hold || "grip";
+              if (f.handK && W.hands) { f.handK.R = hk; setHands(f); }
+              if (o.parent !== gp) gp.add(o);
+              let hd = false;
+              if (W.ring && gp.userData.fo != null) { const G = W.ring[hk].at[-1]; gp.position.set(G.x, -gp.userData.fo + G.y, G.z); if (p.handle && f.R.wr) { holdHandle(f, f.R, -1, p, hk); hd = true; } }
+              if (!hd) { o.position.set(p.grip.p[0], p.grip.p[1], p.grip.p[2]); o.rotation.set(p.grip.r[0], p.grip.r[1], p.grip.r[2]); }
+              f.g.updateMatrixWorld(true); o.updateWorldMatrix(true, false); o.matrixWorld.decompose(_kP, _kQ, _kS);
+              W.group.updateWorldMatrix(true, false); W.group.worldToLocal(_kP); W.group.getWorldQuaternion(QA); _kQ.premultiply(QA.invert());
+            }
             if (o.parent !== W.group) W.group.add(o);
             const K7 = N.knAim; _rY.set(-K7.d[0], -K7.d[1], -K7.d[2]).normalize();   // (הלהב לאורך y- של הסכין)
             const eg7 = K7.e;   // KNIFE_THROAT_701: לאן פונה החוד
@@ -4963,6 +4976,12 @@
               const zs = _rZ.y > 0 ? -1 : 1; if (zs < 0) { _rZ.multiplyScalar(-1); _rX.multiplyScalar(-1); }
             }
             _rM.makeBasis(_rX, _rY, _rZ); o.quaternion.setFromRotationMatrix(_rM);
+            if (held7) {
+              const Gw = gripWorld(s.fig, "R"); _2v.set(Gw[0], Gw[1], Gw[2]); W.group.worldToLocal(_2v);
+              o.position.copy(_kP).lerp(_2v, w7); o.quaternion.copy(_kQ.slerp(o.quaternion, w7));
+              if (f.handK && W.hands && w7 > 0.5) { f.handK.R = "fist"; setHands(f); }
+              o.visible = true; continue;
+            }
             if (g7) o.position.set(g7[0], g7[1], g7[2]); else o.position.set(K7.p[0], K7.p[1], K7.p[2]).addScaledVector(_rY, 0.33);
             if (f.handK && W.hands) { f.handK.R = "fist"; setHands(f); }
             o.visible = true; continue;
@@ -5727,8 +5746,7 @@
         a.lambSet("sep", 0, 1, 10.9, 11.6);
         a.lambSet("bleed", 0, 0.2, 10.9, 11.1);
         a.lambSet("bleed", 0.2, 0, 12.0, 12.4);
-        a.set("mizrak", 1, 11.6);
-        a.gone("knife", 12.6);
+        a.set("mizrak", 1, 11.6);   // (הסכין נשארת בידו עד סוף השלב - KNIFE_HAND_701; עד כאן נעלמה מידו ב־12.6)
       };
       // the two throws and the rest (the tamid's "dam", without its slaughter): from the priest's place, round to the corners
       const throws = (a, toNE, toSW) => {
@@ -6324,7 +6342,7 @@
         olahF: () => [[0, ...swPick(1)], wEye(2.3, 2, 3), wEye(3.4, -8, -8), [2.6 + BACK_ADD, RK(44, F + 6, -24), RK(42, F + 1, -30)], [4.6 + BACK_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],   // BACK_WALK_701
         olahE: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [30, F + 10, 22], [38.4, F + 1, 28]],
           [7.5, [31, F + 9, 40], [40, F + 1, 37]],   // KIYOR_CAM_502 (יוני, 10.12.2026: המצלמה ב־58 בתוך עצם כתום): מן 6.4 אל 8.6 עברה בתוך הכלי שליד המזבח (x 36.5-39.9, z 34.5-37.9) - עכשיו ממערב לו
-          [8.6, V3(43, F + 5, 38), V3(48.4, F + 0.8, 32.7)], [15.4, V3(43, F + 4.4, 37), V3(48.4, F + 0.6, 32.7)], [17.4, V3(68, TOP + 6, 26), V3(58.5, TOP - 1, 18)], [19.2, ...thrE()], [21.4, ...thrE()], [22.9, ...arrE()], [31.2, ...arrE()]],   // RAMP_THROW_701
+          [8.6, V3(43, F + 5, 38), V3(48.4, F + 0.8, 32.7)], [15.4, V3(43, F + 4.4, 37), V3(48.4, F + 0.6, 32.7)], [16.6, V3(50, F + 9.5, 47), V3(52.6, F + 3.4, 29.6)], [18.0, V3(66.5, TOP + 5.4, 31), V3(58.8, TOP - 0.4, 17.5)], [19.2, ...thrE()], [21.4, ...thrE()], [22.9, ...arrE()], [31.2, ...arrE()]],   // RAMP_THROW_701; ובעלייתו המבט מאחוריו, מדרום (עד כאן עבר מעליו, ונראה רק הכבש)
         // SHL_EAST_502: the eyes after the place (east of the altar) and the ways round it
         shlS: () => { const [lx, lz] = SS(), C2 = lsCam(lx, lz), o = [[lx + 6.3, F + 5, lz + 6.4], [lx + 0.2, F + 0.8, lz - 0.2]]; return [[0, ...o], [2.4, ...o], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, [lx + 4.6, F + 3, lz + 4], [lx + 0.4, F + 0.4, lz]]]; },
         shlD: () => { const [lx, lz] = SS(); return [[0, [lx + 5.8, F + 5, lz + 6.4], [lx - 0.2, F + 1, lz - 0.6]]].concat(holEye(0.2, 4.6, "shl1", () => [[lx - 1.0, lz + 1.4], A(75.6, 6.0), A(75.6, -21.6), A(72.4, -20.4)]), thr()); },   // HOLACHA_701

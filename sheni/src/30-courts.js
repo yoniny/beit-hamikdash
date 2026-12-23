@@ -596,7 +596,7 @@
       // the Levites' twenty-one: on the five gates of the mount (1:3), four inner corners of the mount, five gates of the court (Rambam 8:5:
       // the five that are not the priests'), four outer corners of the court, and one in each of לשכת הקרבן, לשכת הפרוכת, אחורי בית הכפורת
       for (const [x, z] of [[CO.harE, 0], [CO.harW, 0], [55, CO.harN], [0, CO.harS], [110, CO.harS]]) post(x, 20.5, z, false);
-      for (const [x, z] of [[CO.harE - 4, CO.harN + 4], [CO.harE - 4, CO.harS - 4], [CO.harW + 4, CO.harN + 4], [CO.harW + 4, CO.harS - 4]]) post(x, 0, z, false);
+      for (const [x, z] of [[CO.harE - 4, CO.harN + 4], [CO.harE - 4, CO.harS - 11], [CO.harW + 4, CO.harN + 4], [CO.harW + 4, CO.harS - 11]]   /* MISHMAR_LIVE_701: בדרום - לפני העמוד שבפינה */) post(x, 0, z, false);
       for (const [x, z] of [[-48, -67.5], [DALK_X, 67.5], [BECH_X, 67.5], [WATER_X + 6.9, 67.5], [93.5, 0]]) post(x, 40.9, z, false);   // (DALK_TYT_440: on the cap, 40.9 - until now 40.5, their feet in it; the Water Gate's east of its bath, not in the room)
       for (const [x, z, y] of [[CO.azE + 3, CO.azN - 6, 0], [CO.azE + 3, CO.azS + 6, 0], [CO.azW - 6, CO.azN - 6, 0], [CO.azW - 6, CO.azS + 6, 0]]) post(x, y, z, false);   // CHEL_211: on the chel's floor (they stood on the podium's ledge)
       // MISHMAROT_701: לשכת הקרבן - לשכת הטלאים שבבית המוקד, המערבית־דרומית (תפארת ישראל, מידות א, א; עד כאן ברחבה שלפני שער הקרבן); והרצפה שם ובלשכת הפרוכת 16
@@ -5076,8 +5076,8 @@
       // המרקחת לבשמים", I Chr 9:30), and by the door the young guards - "בית אבטינס ובית הניצוץ היו עליות, והרובים שומרים שם" (Tamid
       // 1:1; the Rosh there: "ילדים... שלא הגיעו לעבודה והם זריזים לעלות בעליות")
       fig211(cx - 1.6, cz - 1.15, 0, y, "kohen", 0xf1ede2, 1.4, 2, "avtinasMaker");
-      fig211(cx + 2.3, cz + 2.4, -Math.PI / 2, y, "student", 0xd9cfb8, 1.15, 3, "roveh");
-      fig211(cx + 2.3, cz - 1.6, -Math.PI / 2, y, "student", 0xcfc4a8, 1.15, 3, "roveh");
+      // MISHMAR_LIVE_701: הם מן השומרים - ליד העין הם דמויות חיות (57-chatat.js)
+      ctx2.shared.rovim = [[cx + 2.3, cz + 2.4, 0xd9cfb8], [cx + 2.3, cz - 1.6, 0xcfc4a8]].map(([rx, rz, col]) => ({ x: rx, y, z: rz, yaw: -Math.PI / 2, robe: col, stat: fig211(rx, rz, -Math.PI / 2, y, "student", col, 1.15, 3, "roveh") }));
       ctx2.labels.push({ text: "״והרובים שומרים שם״ (תמיד א, א)", x: cx + 2.4, y: y + 5.8, z: cz, size: 0.8, far: 140 });
     }, { T: 0.8 });
     // SOUTH_SMALL_430: the room and the bath ON the wall's cap (its top 40.9) - until now from 40, in the cap: the bath was seen only when the cap faded, and the floor, the mortar and the figures were sunk in it
@@ -5158,7 +5158,7 @@
         try {
           const PPn = tm_people(ctx2);
           // NITZ_KOHEN_503: הכהנים שבעלייה - הדמויות המלאות, ב־57-chatat.js (עד עכשיו כאן שלוש דמויות פשוטות של ההמון, יושבות על הספסל)
-          PPn.crowd(NG, [[-81.4, -58.6, HP * 0.6], [-74.6, -58.6, -HP * 0.6]],   /* NITZ_OUT_700 (יוני, 17.12.2026: ״על יד שער הניצוץ הלוויים בתוך הדלת״): לפני השער, מצד העזרה, משני צדי הפתח - לא בתוך הפתח */   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "worker", robe: 0xe9e3d3, tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });   // NITZ_KIPPAH_603 (יוני: ״הלווים השמורים בשער הניצוץ בלי כיפה משום מה״): לדמות ״levi״ הכיפה נוטה לאחור, מאחורי תפילין של ראש - ובשיער לא נראתה. שומרי הלילה אינם בתפילין (״לילה לאו זמן תפילין״), ולכן כאן הדמות הרגילה בכיפה שלמה, בגלימת הפשתן של הלויים שעל הדוכן (57-add208.js)
+          void PPn;   // MISHMAR_LIVE_701: שני הלויים (NITZ_OUT_700: לפני השער, מצד העזרה, משני צדי הפתח - לא בתוך הפתח; NITZ_KIPPAH_603: בכיפה שלמה ובגלימת הפשתן, בלי תפילין - ״לילה לאו זמן תפילין״) - עכשיו עם שאר המשמרות, ב־57-chatat.js, בדמויות חיות
         } catch (_) {}
         // MISHMAROT_701: הפנס שאצלם - ב־57-chatat.js (עד כאן כדור זוהר, שש עשיריות אמה באוויר מעל הרצפה)
         ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -58.6, size: 0.9, layer: "nitzotzGuards" });
