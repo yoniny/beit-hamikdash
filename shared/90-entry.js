@@ -3321,6 +3321,38 @@
   ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
+  // STEP_OVER_701 (הסריקה הכללית, 23.12.2026 - בדיקת קפיצות הגובה): בין ראש הכבש למזבח יש רווח - מלא נימא, חצי אמה או אמה ורבע, לפי השיטה.
+  // הרצפה שתחת הדמויות נמדדת בקרן אחת כלפי מטה, ומי שעבר שם נפל לרגע אל הסובב (כשלוש אמות) וחזר. כך בניסוך המים שבבית ראשון, ובשני הבתים
+  // בשיטות הרווח הרחב. להולך במצב הליכה יש שם משטח שקוף (RAMP_BRIDGE_482: מישור הכבש הנמשך עד ראש המזבח); מעתה הדמויות פוסעות עליו גם
+  // הן. המשטח זז עם הכבש, ולכן הוא במקומו בכל שיטה - במקום המזבח, במידותיו ובכבשיו
+  {
+    const fy0 = ctx.shared.floorY, bv = new Vector3();
+    let L = [], next = 0;
+    const list = () => {
+      const now = performance.now();
+      if (!L.length && now >= next) {
+        next = now + 2000;
+        scene.traverse((o) => {
+          if (!o.isMesh || o.name !== "rampWalkBridge") return;
+          const p = o.geometry.attributes.position;
+          L.push({ o, x0: p.getX(0), x1: p.getX(1), z0: p.getZ(0), z1: p.getZ(2), y0: p.getY(0), y1: p.getY(2) });
+        });
+      }
+      return L;
+    };
+    const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    ctx.shared.floorY = (x, y, z) => {
+      let g = fy0(x, y, z);
+      for (const b of list()) {
+        b.o.worldToLocal(bv.set(x, 0, z));
+        if (bv.x < b.x0 || bv.x > b.x1 || bv.z < b.z0 || bv.z > b.z1 || !shown(b.o)) continue;
+        bv.y = b.y0 + (b.y1 - b.y0) * (bv.z - b.z0) / (b.z1 - b.z0);
+        b.o.localToWorld(bv);
+        if (bv.y > g && bv.y <= y + 0.3) g = bv.y;
+      }
+      return g;
+    };
+  }
   ctx.shared.wallBetween = ent_wallBetween;   // WALKERS_WALL_701
   ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's

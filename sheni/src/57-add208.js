@@ -5229,10 +5229,15 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         ud.pfF = y; ud.pfO = off; ud.pfT = t; ud.pfX = x; ud.pfZ = z;
         return y + off;
       };
+      // CHULDA_SILL_701: אבן הסף של השער (20-mount.js: רוחבה 11.8, עוביה 0.18, מפני הכבש 5.7 אמות פנימה)
+      const sillY = (x, z) => { const z0 = Number.isFinite(RPb.z0) ? RPb.z0 : 335; return z < z0 && z > z0 - 5.7 && Math.abs(x) < 5.9 ? 0.18 : 0; };
       const placeF = (F, P, t0, t1, kind, t, endYaw, dx, dzz) => {
         const u = clamp2((t - t0) / Math.max(1e-3, t1 - t0), 0, 1), q2 = at2(P, u);
         const yaw = u >= 1 && endYaw != null ? endYaw : q2[2], ox = Math.cos(yaw) * (dx || 0) + Math.sin(yaw) * (dzz || 0), oz = -Math.sin(yaw) * (dx || 0) + Math.cos(yaw) * (dzz || 0);
-        const x = q2[0] + ox, z = q2[1] + oz, y = kind === "ramp" ? (z > RPb.zf ? hAt(x, z, RPb.yf + 4) : RPb.yAt(z)) : kind === "mount" ? 0 : hAt(x, z, 30);   // BIKKURIM_FLOOR_430: beyond the ramp's foot - the ground there (they stood a man's height in the air)
+        const x = q2[0] + ox, z = q2[1] + oz, y = kind === "ramp" ? (z > RPb.zf ? hAt(x, z, RPb.yf + 4) : RPb.yAt(z) + sillY(x, z)) : kind === "mount" ? sillY(x, z) : z > 329 && z < RPb.zf ? RPb.yAt(z) + sillY(x, z) : hAt(x, z, 30);   // BIKKURIM_FLOOR_430: beyond the ramp's foot - the ground there (they stood a man's height in the air)
+        // CHULDA_SILL_701 (הסריקה הכללית, 23.12.2026; השורה הקודמת): בסף שער חולדה, בין ראש הכבש לרצפת הר הבית, קרן הרצפה לא מצאה רצפה, וארבעת
+        // המלווים שמאחורי מביא הביכורים נפלו שם, כל אחד לשנייה, עשרים ושמונה אמות (אל הקרקע שמתחת לכבש), וחזרו. עכשיו הגובה שם - של הכבש
+        // ושל הר הבית, ועליהם אבן הסף (sillY)
         // BIK_SMOOTH_603 (בדיקת סעיף 51, 16.12.2026: מביא הביכורים עלה אמה שלמה בעשירית שנייה, פעמיים, בדרך אל העזרה, והסל שעל כתפו עמו):
         // הגובה עוקב אחרי הרצפה בהדרגה (קבוע זמן של 0.18 שנייה), כמו ב־ARAVAH_SMOOTH_603; בקפיצה בזמן (התחלה מחדש, דילוג) או במקום (יותר מאמה וחצי) - מיד
         const ys = bikEaseY(F.G.userData, x, y, z, t);   // BIK_SLOPE_701
@@ -5460,7 +5465,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         d.bringer.L.rotation.x = 0;
         // the companions: behind him on the ramp and through the women's court; in Israel's court they stand
         d.comps.forEach((F, i) => {
-          if (t < 0) { standAt(F, (i % 2 ? 1 : -1) * 1.1, RPb.zf + 5 + 1.3 + Math.floor(i / 2) * 1.4, Math.PI, false, t); return; }   // BIK_PLUS_487: the intro - beside and behind him, not two in one place
+          // COMPS_START_701 (הסריקה הכללית, 23.12.2026): ברגע שהתהלוכה יצאה, כל שני מלווים החליפו צד וקפצו קדימה, ועמדו זה בתוך זה עד שהגיע תורם ללכת
+          // (הצד של ההולך - הפוך מזה של העומד בפתיחה, וכולם התחילו מנקודה אחת). עכשיו כל אחד יוצא מן המקום שבו עמד, ונכנס לשורה בפסיעותיו הראשונות
+          const cx0 = (i % 2 ? -1 : 1) * 1.1, cz0 = RPb.zf + 5 + 1.3 + Math.floor(i / 2) * 1.4;
+          if (t < 0) { standAt(F, cx0, cz0, Math.PI, false, t); return; }   // BIK_PLUS_487: the intro - beside and behind him, not two in one place
           // BIKKURIM_N9: they follow him over the mount to the soreg's opening and wait there, in the chel's outer side, on the mount's level
           // ("יש לו רשות לתתם לעבדו וקרובו בכל הדרך עד שמגיע להר הבית")
           const lag = 0.7 + i * 0.55, tt = t - lag, w = wayNow(Math.min(tt, T.ezn0 - 0.02)) || W[0];
@@ -5470,7 +5478,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             F.G.position.set(lerp2(x0, sx, u), 0, lerp2(E[1], sz, u)); F.G.rotation.y = Math.PI; F.G.visible = true; return;
           }
           if (w[3] === "hide") { F.G.visible = false; return; }
-          placeF(F, w[0], w[1], w[2], w[3], Math.min(tt, w[2]), w[4], (i % 2 ? 1 : -1) * 1.1, 0);
+          const pw = placeF(F, w[0], w[1], w[2], w[3], Math.min(tt, w[2]), w[4], (i % 2 ? 1 : -1) * 1.1, 0);
+          if (w === W[0]) { const kj = sm2(clamp2((tt - w[1]) / 1.2, 0, 1)); if (kj < 1) standAt(F, lerp2(cx0, pw.x, kj), lerp2(cz0, pw.z, kj), Math.PI, tt > w[1], t); }   // COMPS_START_701
         });
         // OX_B2 / OX_IN_B2: the ox before them all - up the ramp, (unseen) across the mount, through the women's court and the steps, ahead of
         // them; from the Nikanor gate to its place by the rings, where it stands until the end. OX_K: one smooth way (oxPose, above)

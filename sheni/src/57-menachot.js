@@ -176,7 +176,8 @@
       const CX = A.x0, CZ = A.z1 + Z, SVx = SV[0] + RX, SVz = SV[1] + RZ + Z;
       // SALT_SE_501 (יוני, 9.12.2026, תשובה 14 ״א״ - ״שים לב גם לשאר ההדגמות הרלוונטיות לשינוי זה״): ערמת המלח שבראש המזבח עברה אל
       // הקרן הדרומית מזרחית, בשפה המזרחית (40-altar.js) - הכהן עומד במקום הילוך הכהנים שממערב לה, ומשם אל האש - מדרום למערכה
-      const SALT = [69.1, 7.6 + Z], SAL0 = [68.0, 7.6 + Z], sd = Math.hypot(SAL0[0] - SALT[0], SAL0[1] - SALT[1]);
+      // SALT_YOSE_701: במזבח הראשון של רבי יוסי (28 על 28) הערמה ארבע אמות צפונה מכאן, עם הקרן (RZ)
+      const SALT = [69.1, 7.6 + RZ + Z], SAL0 = [68.0, 7.6 + RZ + Z], sd = Math.hypot(SAL0[0] - SALT[0], SAL0[1] - SALT[1]);
       return { A, Z, SX0, OZ, TZc, OWN: [SX0, OZ], PRH: [SX0, TZc - TD / 2 - 0.32], BR: [SX0 - 2.8, TZc], OV: [SX0 + 2.8, TZc],
         CX, CZ, PC: [CX - 0.95, CZ + 1.05], AIS: [CX - 1.1, CZ + 6.8], SVx, SVz, STOP, SVP: [SVx - 1.25, SVz],
         RAMPX: 60.9 + RX, FOOT: 41.9 + RZ + Z, TOPZ: 12.2 + RZ + Z,

@@ -433,7 +433,11 @@
       // way down from the south-west horn is back round the sovev to the small ramp in the east (the question asked of the user, 604)
       const down = A.tos
         ? [corner.sw, [wxH, A.sS + 0.25], [wxH, A.ZH], [wx, A.ZJ], [wx, A.ZT - 0.35], [px, A.ZT - 0.35], [px, A.ZJ], [px - A.SDX * f + 0.2, 12.6 + A.RZ + 0.5]]
-        : [corner.sw, corner.nw, corner.ne, corner.se, [exH + 0.1, A.sS + 0.25], [exH, A.ZH], [ex, A.ZJ], [ex, A.ZT - 1.4], [56 + A.RX, A.ZT - 1.0], [48.3 + A.RX, 36.5 + A.RZ], [A.x0 + 1.4, 12.6 + A.RZ + 0.6]];
+        // CHATAT_STEP_701 (הסריקה הכללית, 23.12.2026): מן הכבש הגדול אל הדרך ליסוד הוא חצה באלכסון, והגיע אל שפת הכבש שתי אמות וחצי צפונה מראש
+        // הדרך - במקום שהכבש כבר גבוה ממנה 0.8 אמה, ולכן עמד רגע באוויר וירד בבת אחת. עכשיו הוא חוצה בראש הדרך עצמו (40-altar.js yesodPath:
+        // z 36.5, ראשה שווה שם לכבש), 0.14 ממערב לשפת הכבש (x 47.5), ומשם הולך באמצעה
+        : [corner.sw, corner.nw, corner.ne, corner.se, [exH + 0.1, A.sS + 0.25], [exH, A.ZH], [ex, A.ZJ], [ex, A.ZT - 1.4], [56 + A.RX, A.ZT - 1.0], [48.3 + A.RX, 36.7 + A.RZ],
+          [47.36 + A.RX, 36.3 + A.RZ], [(A.Y ? 49.36 : 47.14) - 0.1, 33.9 + A.RZ], [A.x0 + 1.4, 12.6 + A.RZ + 0.6]];
       return { up, round, down, corner };
     };
     // the house's points of a way
@@ -444,7 +448,9 @@
       const s = (t - t0) * v, q = along(P, s), mv = s > 0 && s < P.len;
       let y = fl(q[0], q[1], F + 14, 30);
       // (a narrow cleft under his feet, both its sides higher - the hair between two walks: he steps over it)
-      for (const [dx, dz] of [[0.35, 0], [0, 0.35]]) { const a = fl(q[0] - dx, q[1] - dz, F + 14, 30), b = fl(q[0] + dx, q[1] + dz, F + 14, 30); if (a - y > 0.8 && b - y > 0.8) y = Math.min(a, b); }
+      // CLEFT_CELL_701 (הסריקה הכללית, 23.12.2026): 0.6 ולא 0.35 - הרצפה נשמרת במשבצות של חצי אמה, ובמרחק 0.35 שני הצדדים נפלו לפעמים באותה משבצת עם
+      // הסדק עצמו, והוא לא זוהה: בעלייה מן הכבש הקטן אל הסובב, ובירידה, הכהן נפל לעשירית שנייה עד רצפת העזרה (5.4 אמות) וחזר
+      for (const [dx, dz] of [[0.6, 0], [0, 0.6]]) { const a = fl(q[0] - dx, q[1] - dz, F + 14, 30), b = fl(q[0] + dx, q[1] + dz, F + 14, 30); if (a - y > 0.8 && b - y > 0.8) y = Math.min(a, b); }
       stand(K, q[0], y + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.03 : 0), q[1], !mv && yaw1 != null ? yaw1 : q[2], 0);
       return mv;
     };

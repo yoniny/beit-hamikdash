@@ -243,7 +243,9 @@
       const z = pts[pts.length - 1]; return [z[1], z[2], null, false];
     };
     const putFig = (F, x, z, yaw, from) => {
-      const y = floorAt(x, z, from || 40);
+      // LINTEL_701 (הסריקה הכללית, 23.12.2026): בהיכל, באולם ובמעלותיו (x עד 36; רצפתם 22 ומטה) הקרן יורדת מגובה 30 ולא מ־40: בפתח ההיכל היא
+      // פגעה במה שמעל הפתח, בגובה 38.4, ואחד הכהנים נראה שם לעשירית שנייה מעל הפתח
+      const y = floorAt(x, z, from || (x < 36 ? 30 : 40));
       F.G.position.set(x, y != null ? y : LV.KOH, z);
       if (yaw != null) F.G.rotation.y = yaw;
       F.G.visible = true;

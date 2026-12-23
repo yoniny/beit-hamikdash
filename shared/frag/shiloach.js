@@ -30,6 +30,9 @@
     const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
     const GY = gL(0, -0.5), MY = o.mouthY != null ? o.mouthY : GY + (o.mouthH || 1.6) * S;
     const noPick = (m) => { m.userData.noPick = true; return m; };
+    // PLANT_FLOOR_701 (הסריקה הכללית, 23.12.2026): עלי השרך והשיחים מסומנים כצמח - קרן הרצפה של הדמויות (fig-kit.js floorAt) עוברת דרכם. בהדגמת
+    // הפרה ילד שעבר ליד המעיין טיפס על עלי השרך עד שתי אמות וחצי מעל הקרקע, ואחר כך צנח
+    const plant = (m) => { m.userData.plant = true; return noPick(m); };
     // ---- the cliff: rounded spires, tapering, with vertical grooves and streaks of light and dark (vertex colours, smooth shading)
     const rockM = new MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.0 });
     const cA = new Color(0xb8642c), cL = new Color(0xd88f4c), cD = new Color(0x7e3f1c), cT = new Color();
@@ -104,9 +107,9 @@
     const blob = (n) => { const g = new IcosahedronGeometry(1, 2), ps = g.attributes.position, v = new Vector3(); for (let i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); const k = 1 + 0.18 * Math.sin(v.x * 3.1 + n) * Math.cos(v.y * 2.7 + n * 1.7) + 0.1 * Math.sin(v.z * 5.3 + n * 0.6); ps.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; };
     const BLOBS = [0, 1, 2, 3, 4, 5].map((n) => blob(n * 1.7 + 0.3));
     // local helpers (lx, ly, lz) and their world forms for the house's own use
-    const clumpL = (lx, ly, lz, s, n) => { for (let k = 0; k < (n || 8); k++) { const f = new Mesh(frond, fernM); f.position.set(lx, ly, lz); f.rotation.set(-0.35 - rr() * 0.6, k * (6.28 / (n || 8)) + rr() * 0.5, 0, "YXZ"); f.scale.setScalar(s * (0.75 + rr() * 0.45)); G.add(noPick(f)); } };
+    const clumpL = (lx, ly, lz, s, n) => { for (let k = 0; k < (n || 8); k++) { const f = new Mesh(frond, fernM); f.position.set(lx, ly, lz); f.rotation.set(-0.35 - rr() * 0.6, k * (6.28 / (n || 8)) + rr() * 0.5, 0, "YXZ"); f.scale.setScalar(s * (0.75 + rr() * 0.45)); G.add(plant(f)); } };
     const boulderL = (lx, ly, lz, s) => { const b = new Mesh(BLOBS[Math.floor(rr() * BLOBS.length)], boulM); b.position.set(lx, ly, lz); b.scale.set(s * (1 + rr() * 0.4), s * (0.55 + rr() * 0.25), s * (0.9 + rr() * 0.3)); b.rotation.y = rr() * 6.3; b.castShadow = b.receiveShadow = true; G.add(noPick(b)); return b; };
-    const bushL = (lx, ly, lz, s) => { for (let k = 0; k < 4; k++) { const b = new Mesh(BLOBS[(k + 2) % BLOBS.length], leafM[k % 3]); b.position.set(lx + (rr() - 0.5) * s, ly + s * (0.35 + rr() * 0.3), lz + (rr() - 0.5) * s); b.scale.set(s * 0.6, s * 0.45, s * 0.6); G.add(noPick(b)); } clumpL(lx, ly, lz, s * 0.8, 5); };
+    const bushL = (lx, ly, lz, s) => { for (let k = 0; k < 4; k++) { const b = new Mesh(BLOBS[(k + 2) % BLOBS.length], leafM[k % 3]); b.position.set(lx + (rr() - 0.5) * s, ly + s * (0.35 + rr() * 0.3), lz + (rr() - 0.5) * s); b.scale.set(s * 0.6, s * 0.45, s * 0.6); G.add(plant(b)); } clumpL(lx, ly, lz, s * 0.8, 5); };
     // Finalize after the house has cleared individual plants out of its channel. Ferns use alphaTest, not blended
     // transparency: their identical geometry/material can share draws while retaining every leaf and its depth test.
     // The first house's existing opaque merge makes every merged material receive shadows; retain that policy there.
@@ -131,7 +134,7 @@
         im.castShadow = first.castShadow;
         im.receiveShadow = mergedShadows && materialCounts.get(first.material) >= 3 ? true : first.receiveShadow;
         im.renderOrder = first.renderOrder; im.layers.mask = first.layers.mask;
-        im.computeBoundingSphere(); im.userData.noPick = true;
+        im.computeBoundingSphere(); plant(im);
         for (const m of list) G.remove(m);
         G.add(im);
       }

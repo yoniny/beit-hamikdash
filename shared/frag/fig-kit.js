@@ -21,7 +21,7 @@
         if (!ok) continue;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && o.userData.fade))) continue;
-        if (o.userData && (o.userData.walkDoor || o.userData.label)) continue;
+        if (o.userData && (o.userData.walkDoor || o.userData.label || o.userData.plant)) continue;   // PLANT_FLOOR_701: עלים אינם רצפה
         y = h.point.y; break;
       }
       FLC.set(k, y);

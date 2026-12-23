@@ -1079,7 +1079,9 @@
         if (on) {
           // PESACH_CAMS_487: seen from where he comes round the altar's east side to the ramp's foot (z 55), and up it - the way from the
           // slaughter place (150 amot) is not walked in the picture: at a walk it would take the whole group's time
-          const P = [[73, 60.5], [55.5, 60.5], [55.5, 27]];   // (south of the benches' ends, z 58 - PESACH_BENCH_487)
+          // PESACH_WALL_701 (הסריקה הכללית, 23.12.2026): הוא התחיל ב־x 73 - בתוך כותלו המערבי של חדר המסיבה (72 עד 72.5; החדר נוסף שם אחרי שהדרך
+          // נקבעה) - ויצא דרך הכותל. עכשיו הוא מתחיל ממערב לכותל
+          const P = [[71.2, 60.5], [55.5, 60.5], [55.5, 27]];   // (south of the benches' ends, z 58 - PESACH_BENCH_487)
           const u = clamp((t - c.emu0) / (c.emu1 - c.emu0 - 1.2), 0, 1), q = along(P, u);
           putK(K, q[0], q[1], u < 1 ? q[2] : Math.PI, u > 0 && u < 1, t);
           handsBowl(K, 1.5, 0.42, 0.2);

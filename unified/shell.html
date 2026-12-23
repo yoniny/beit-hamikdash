@@ -26,7 +26,7 @@
        check asks (DESIGN_GUIDE.md: no literal colours in the rules; 11.11.2026 - the store refused the update because of them). */
     --tm-night:#160f0a;--tm-title:#f8e6bc;--tm-gold:#f2d48a;
     --tm-ink:#f0e4c8;--tm-ink-soft:#e0d0ae;--tm-ink-dim:#c4b28c;--tm-ink-note:#f0e4c8;
-    --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
+    --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-solid:rgb(42,32,22);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
     --tm-shade-title:rgba(0,0,0,.8);--tm-shade-card:rgba(8,5,2,.5);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(8,5,2,.5);
     --tm-sel:rgba(128,128,128,.4);   /* SELECT_501: צבע הסימון - אפור כמו בוורד, ולא הכחול של הדפדפן */
   }
@@ -39,7 +39,8 @@
   /* the choice screen: its own bar (as the houses' bar), the picture of the house, two big buttons */
   #home{position:fixed;inset:0;z-index:2;transition:opacity .25s}
   #home.off{opacity:0;pointer-events:none}
-  /* NEWS_OVER_UPD_701: הסרגל מעל החלונות ("מה חדש" והרישיון, 6), כדי שתשובת בדיקת העדכון וחלונית המשוב הנפתחות ממנו לא ייעלמו מאחוריהם */
+  /* NEWS_OVER_UPD_701: הסרגל מעל החלונות ("מה חדש" והרישיון, 6), כדי שתשובת בדיקת העדכון וחלונית המשוב הנפתחות ממנו לא ייעלמו מאחוריהם.
+     והרקע של שתיהן אטום (--tm-card-solid): על רקע שקוף מעט נראו מילות החלון שמאחור בין המילים שלהן */
   header.topbar{
     position:absolute;top:0;left:0;right:0;z-index:7;height:var(--topbar-h);
     background:var(--tm-bar);border-bottom:1px solid var(--tm-bar-line);
@@ -117,7 +118,7 @@
   /* the update check's answer (unified/update-check.js): a small window under the bar, at its left end - the bar keeps its one line */
   header.topbar #tm-upd-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:max-content;max-width:min(30em,calc(100vw - 16px));
     display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 14px 10px 40px;box-sizing:border-box;
-    background:var(--tm-card-note);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
+    background:var(--tm-card-solid);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
     color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default;user-select:text}
   header.topbar #tm-upd-pop[hidden]{display:none}
   header.topbar #tm-upd-pop .out a{color:var(--tm-gold)}
@@ -136,7 +137,7 @@
   header.topbar #tm-fb svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   header.topbar #tm-fb-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:min(26em,calc(100vw - 16px));box-sizing:border-box;
     display:flex;flex-direction:column;gap:9px;padding:10px 14px 12px;
-    background:var(--tm-card-note);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
+    background:var(--tm-card-solid);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
     color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default}
   header.topbar #tm-fb-pop[hidden]{display:none}
   header.topbar #tm-fb-pop .hd{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13.5px;color:var(--tm-gold)}
