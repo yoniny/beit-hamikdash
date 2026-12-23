@@ -386,6 +386,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           const target = f ? f.target : fnc(it.tg) ? call(it.tg) : it.tg;
           return fin3(pos) && fin3(target) ? { pos: pos.slice(0, 3), target: target.slice(0, 3), layer: it.layer || null } : null;
         }
+        if (c.views && fnc(ctx.shared[c.views])) { const q = call(ctx.shared[c.views]); if (q && fin3(q.cam) && fin3(q.tg)) return { pos: q.cam.slice(0, 3), target: q.tg.slice(0, 3), layer: null }; }   // TOUR_701: מבט שמחושב במודל (פתח הדביר - לפי שיפוע הרצפה)
         return fin3(c.pos) && fin3(c.target) ? { pos: c.pos.slice(0, 3), target: c.target.slice(0, 3), layer: null } : null;
       };
       const pick = (list) => {

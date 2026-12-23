@@ -2856,12 +2856,28 @@
           devEdgeGroups.push(eg);
           // MIKRA_POST_501: while the sides are lit, the parochet is see-through - it hangs on the heichal's face of the wall, and the posts'
           // side to the opening and most of the cut stand behind it
+          const leafGhost = new MeshBasicMaterial({ color: 0xe0b04a, transparent: true, opacity: 0.08, depthWrite: false, side: DoubleSide }), leafLine = new LineBasicMaterial({ color: 0xe0b04a, transparent: true, opacity: 0.5 });   // DEVIR_LEAF_701
           const curtainSee = (v) => {
             const seen = new Set();
             for (const k in devParts) for (const c of devParts[k].curtain) for (const m of (Array.isArray(c.material) ? c.material : [c.material])) {
               if (!m || seen.has(m)) continue; seen.add(m);
               if (m.userData.op0 == null) m.userData.op0 = { t: m.transparent, o: m.opacity, d: m.depthWrite };
               const o0 = m.userData.op0; m.transparent = v ? true : o0.t; m.opacity = v ? 0.28 : o0.o; m.depthWrite = v ? false : o0.d; m.needsUpdate = true;
+            }
+            // DEVIR_LEAF_701 (יוני, 23.12.2026, עם תמונה: ״לאחר המעבר לתוך קה״ק לא רואים את הספרות 2,3 ולא את הזוויות, אולי קשור לדלתות״): שתי הדלתות
+            // פתוחות אל תוך הדביר, ועומדות בין העין ובין המזוזות - הן הסתירו את הצלעות 2 ו־3. כל זמן שהצלעות מסומנות, הכנפיים שקופות: קו המתאר שלהן, ומעט זהב
+            for (const h of (devParts.pent ? devParts.pent.hinges : [])) {
+              if (v && !h.ghost) {
+                const gh = h.ghost = new Group(); gh.name = "devir-leaf-ghost";
+                for (const c of h.hinge.children) {
+                  if (!c.isMesh) continue;
+                  const bits = [new Mesh(c.geometry, leafGhost)]; if (c.geometry.type === "BoxGeometry") bits.push(new LineSegments(new EdgesGeometry(c.geometry, 30), leafLine));
+                  for (const b of bits) { b.position.copy(c.position); b.rotation.copy(c.rotation); b.scale.copy(c.scale); b.userData.noPick = b.userData.noFade = true; b.raycast = int_noRaycast; gh.add(b); }
+                }
+                h.hinge.parent.add(gh);
+              }
+              if (h.ghost) { h.ghost.position.copy(h.hinge.position); h.ghost.rotation.copy(h.hinge.rotation); h.ghost.visible = !!v; }
+              h.hinge.visible = !v;
             }
           };
           ctx.shared.devirPentEdges = { on: false, set(v) { this.on = !!v; for (const q of devEdgeGroups) q.visible = !!v; try { curtainSee(!!v); } catch (_) {} if (ctx.requestRender) ctx.requestRender(); } };

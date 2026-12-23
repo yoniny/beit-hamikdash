@@ -684,13 +684,17 @@
       const devirNY = () => { const S = ctx.shared.houseSlope; let r = 0; try { r = S && typeof S.at === "function" ? S.at(-44) || 0 : 0; } catch (_) {} return 12 + r + 5.5; };
       const devirCam = () => (devirKey() === "pent" ? [-35.6, devirNY() + 1.4, 0.01] : [-20, 23.5, 0.01]);
       const devirTg = () => (devirKey() === "pent" ? [-44.1, devirNY() - 0.3, 0] : [-44, 21.2, 0]);
-      const devirCamW = () => (devirKey() === "pent" ? [-51.8, devirNY() + 1.4, 0.01] : [-56, 22.5, 0.01]);   // FLUSH_NUMS_700: מתוך קודש הקדשים, אל הפתח
-      const devirTgW = () => (devirKey() === "pent" ? [-44.2, devirNY() - 0.3, 0] : [-44, 20.6, 0]);
+      // DEVIR_LEAF_701 (יוני, 23.12.2026: ״לא רואים את הספרות 2,3 ולא את הזוויות... ואולי סתם מבט דפוק״): עד כאן העין עמדה מול אמצע הפתח, והצלעות 2 ו־3 יצאו אל
+      // שולי התמונה, מאחורי הכרטיס והתפריט (ומאחורי הדלתות - 55-interior.js). עכשיו באלכסון, אל המזוזה הצפונית: 2 ו־3 באמצע התמונה, והזווית שביניהן
+      const devirCamW = () => (devirKey() === "pent" ? [-50.3, devirNY() + 1.5, 1.2] : [-56, 22.5, 0.01]);   // FLUSH_NUMS_700: מתוך קודש הקדשים, אל הפתח
+      const devirTgW = () => (devirKey() === "pent" ? [-44.6, devirNY() - 0.1, -3.55] : [-44, 20.6, 0]);
       // FLUSH_NUMS_700 (יוני, 01:41: ״מה עם 2 ו3? אולי שהמבט יעבור אוט׳ לצד המקביל?״): אין עוד חתך. במקומו (בכל מקום שקרא לו - המקום, השורה,
       // רשימת המקומות): בקריאת ״ואני אומר״, שש שניות וחצי אחרי המבט מן ההיכל (1, 4, 5), העין עוברת מעצמה אל הצד שבתוך קודש הקדשים (2, 3) -
       // דרך שאלת הענן, כמו כל מבט בפנים (fly). אם העין זזה בינתיים - נשארים
+      ctx.shared.devirViews = () => ({ cam: devirCamW(), tg: devirTgW() });   // DEVIR_LEAF_701: המבט מתוך קודש הקדשים, גם למצגת
       const devirCut = () => {
         if (devirKey() !== "pent") return;
+        try { const T7 = ctx.shared.tour; if (T7 && T7.state && T7.state().running) return; } catch (_) {}   // (במצגת המעבר הוא צעד של השקופית עצמה - 75-tour, TOUR_701)
         const tok = (ctx.__sidesTok = (ctx.__sidesTok || 0) + 1);
         setTimeout(() => { if (ctx.__sidesTok !== tok) return; const t0 = devirTg(), q = ctx.controls && ctx.controls.target; if (q && Math.hypot(q.x - t0[0], q.y - t0[1], q.z - t0[2]) > 3) return; fly(devirCamW(), devirTgW()); }, 6500);
       };
@@ -1149,6 +1153,7 @@
           // 1.2.0 (the user): the view centred on the doorway; the place hides the incense smoke for 15 s (it stood before the curtain) and, in
           // Rashi's first reading, lights the five sides of the posts and the lintel (ctx.shared.devirPentEdges) for those 15 s
           { t: "פתח הדביר (מזוזות חמישית) — שני ביאורי רש״י", tg: () => devirTg(), cam: () => devirCam(), key: "devirDoor",   // DEVIR_VIEW_503
+            tourThen: () => (devirKey() === "pent" ? [{ cam: devirCamW(), tg: devirTgW() }] : null),   // TOUR_701: במצגת - מן ההיכל, ואחר כך מתוך הדביר
             feature: { key: "devirDoorView", secs: 45,   // FLUSH_NUMS_700: שני המבטים (ההיכל, ואחריו קודש הקדשים) - 45 שניות
               // DEVIR_EDGES_501 (יוני, 9.12.2026: ״בתוסף של אוצריא ההשתקפות של המזוזות החמישית משום מה לא מוצגת״): ״דלוק״ רק כשגם הקווים
               // דולקים. עד עכשיו נבדק רק העשן: אם העשן כבר כבה (המבט של ״הפרוכת״ מכבה אותו לחמש־עשרה שניות), הלחיצה לא הדליקה את הקווים
