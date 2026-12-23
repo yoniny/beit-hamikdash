@@ -164,6 +164,18 @@
       return { px: side(q.x1, "x0", "z0", "z1"), nx: side(q.x0, "x1", "z0", "z1"), pz: side(q.z1, "z0", "x0", "x1").length > 0, nz: side(q.z0, "z1", "x0", "x1").length > 0 };
     };
     const FLOORS = new Map();   // לוחות הרצפה: מש -> תיבה (לחיתוך השני, סביב הלשכות שתחת הרצפה - CH3.tos, למטה)
+    // MESIBAH_303: the pieces of a box cut round a hole (boxHoles) - their texture as the whole box's (BoxGeometry's faces in amot, as
+    // uvWorldBox; the box's extent x0..x1, y0..y1, z0..z1; the group unmoved)
+    const uvLike = (m, x0, x1, y0, y1, z0, z1) => {
+      const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, uv = m.geometry.attributes.uv, o = m.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i) + o.x, y = p.getY(i) + o.y, z = p.getZ(i) + o.z, nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
+        if (nx > 0.5) uv.setXY(i, z1 - z, y - y0); else if (nx < -0.5) uv.setXY(i, z - z0, y - y0);
+        else if (ny > 0.5) uv.setXY(i, x - x0, z1 - z); else if (ny < -0.5) uv.setXY(i, x - x0, z - z0);
+        else if (nz > 0.5) uv.setXY(i, x - x0, y - y0); else uv.setXY(i, x1 - x, y - y0);
+      }
+      uv.needsUpdate = true;
+    };
     // 1.9.1: a box with several rectangular shafts through it ({x, z, w, d} each): strips along x between the holes' edges, each cut in z.
     // FLOOR_SEAM_701: opt.filled - פתחים שממולאים תמיד במקום אחר (הדפנות שסביבם אינן נראות); opt.inside - הגוף כולו ממלא פתח, ודפנותיו החיצוניות אינן נראות
     const boxHoles = (parent, w, h, d, mat, cx, y, cz, holes, opt) => {
@@ -186,6 +198,7 @@
       const seams = [];
       for (const q of B) {
         trimBox(q.m, boxSee(q, L));
+        uvLike(q.m, x0, x1, y0, y1, z0, z1);   // FLOOR_SEAM_701: המרקם רציף על כל הלוחות (עד עכשיו התחיל כל לוח מפינתו, ולוח צר נראה כפס)
         for (const o of B) if (Math.abs(o.x0 - q.x1) < 2e-3) { const u = Math.max(o.z0, q.z0), v = Math.min(o.z1, q.z1); if (v - u > 0.02) seams.push({ x: q.x1, z0: u, z1: v }); }
       }
       { const m = seamStrips(parent, mat, y1, seams); if (m) made.push(m); }
@@ -194,18 +207,6 @@
     const boxHole = (parent, w, h, d, mat, cx, y, cz, hx, hz, hw, hd) => boxHoles(parent, w, h, d, mat, cx, y, cz, [{ x: hx, z: hz, w: hw, d: hd }]);
     boxHole(g, 137.5, LV.EZN - 0.15, 140, M2.stone, (CO.eznW + CO.eznE + 2.5) / 2, 0, 0, PIT.x, PIT.z, PIT.w, PIT.w);   // CHEL_211: to the walls' outer faces (z ±70; 155 until 2.0.1)
     ctx2.shared.boxHoles = boxHoles;   // KIYOR_PLACE_470: the ulam's steps cut round the laver's well (50-heichal.js)
-    // MESIBAH_303: the pieces of a box cut round a hole (boxHoles) - their texture as the whole box's (BoxGeometry's faces in amot, as
-    // uvWorldBox; the box's extent x0..x1, y0..y1, z0..z1; the group unmoved)
-    const uvLike = (m, x0, x1, y0, y1, z0, z1) => {
-      const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, uv = m.geometry.attributes.uv, o = m.position;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i) + o.x, y = p.getY(i) + o.y, z = p.getZ(i) + o.z, nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
-        if (nx > 0.5) uv.setXY(i, z1 - z, y - y0); else if (nx < -0.5) uv.setXY(i, z - z0, y - y0);
-        else if (ny > 0.5) uv.setXY(i, x - x0, z1 - z); else if (ny < -0.5) uv.setXY(i, x - x0, z - z0);
-        else if (nz > 0.5) uv.setXY(i, x - x0, y - y0); else uv.setXY(i, x1 - x, y - y0);
-      }
-      uv.needsUpdate = true;
-    };
     // CHAMBERS_EAST_N2 (fix-n2, 23.11.2026 - the user's decision, on the Rambam, Beit HaBechirah 5:17, book 337 line 92: "שמונה לשכות היו בעזרת
     // ישראל. שלש בצפון. ושלש בדרום"): the three chambers of the south - the salt, the Parvah, the Madichin - and the two of the Nikanor
     // gate stand in the court of Israel (x 82.5..91, in the east, by its wall) and not opposite the altar (x 39.5..71.5), as until now (the
