@@ -2194,6 +2194,9 @@
       const hole = new Path(); hole.absarc(0, 0, r, 0, Math.PI * 2, true); sh.holes.push(hole);
       const bg = new ExtrudeGeometry(sh, { depth: top - (F - 0.3), bevelEnabled: false, curveSegments: 40 }); bg.rotateX(-Math.PI / 2);
       const blk = new Mesh(bg, M2.stoneSmooth); blk.position.set(x, F - 0.3, z); blk.castShadow = blk.receiveShadow = true; wellG.add(blk);
+      // WELL_LIP_701 (הסריקה הכללית, 23.12.2026): בין המכסה לשפת הבור היה חריץ של שתי מאיות אמה. מדידת הרצפה תחת ההולכים, כשנפלה עליו בדיוק, ירדה עד קרקעית
+      // הבור - וכהן הביכורים, בכבשים של התוספות, צנח שם לרגע כשש אמות. עכשיו שפה דקה של אבן, מעט מתחת לפני המכסה, סוגרת את החריץ (הכיור ודדיו עוברים בתוכה)
+      const lip = new Mesh(new RingGeometry(r - 0.045, r + 0.005, 80).rotateX(-Math.PI / 2), M2.stoneSmooth); lip.position.set(x, top - 0.02, z); lip.receiveShadow = true; wellG.add(lip);
       const lh = F - 0.3 - bot;
       const ln = new Mesh(new CylinderGeometry(r, r, lh, 40, 1, true), wellLine); ln.position.set(x, bot + lh / 2, z); wellG.add(ln);
       const fl = new Mesh(new CircleGeometry(r, 40).rotateX(-Math.PI / 2), M2.stoneSmooth); fl.position.set(x, bot, z); wellG.add(fl);
@@ -2541,6 +2544,7 @@
       if (!kReady) return;
       try { if (M.t0 >= 0) M.stop(); } catch (_) {}
       const was = K.d;
+      try { if (ctx2.shared.rampTables && ctx2.shared.rampTables.fit) ctx2.shared.rampTables.fit(); } catch (_) {}   // TABLES_TIF_701: השולחנות לפני הסידור - הוא נמדד מהם
       Object.assign(L, solve());
       L.key = kKey();
       buildWell(L);
@@ -2970,7 +2974,11 @@
       // outside the third ramp, further west (SMALL_RAMPS3_211), right over the marble table (its paving x 39.9..42.8 where the table stands,
       // x 39.4..40.6). There the two tables stand 1.8 amot further west, clear of it - still west of the ramp, by the altar's south-west corner
       // (the Ra'avad). The demonstration reads their place from rampTables (moved with them). The shift - a model choice
-      { const R0 = ctx2.shared.ramps, set0 = R0 && R0.set; if (R0 && set0) R0.set = function (on) { set0.call(this, on); const dx = on ? -1.8 : 0; tabG.position.x = dx; MB[0] = 40 + dx; SV[0] = 40 + dx; }; }
+      // TABLES_TIF_701 (הסריקה הכללית, 23.12.2026): עם מעלות האולם לתפארת ישראל - אמה אחת של רצפה לפני המזבח, עד x 38.5 - רגלי השולחנות עמדו שם בתוך המעלה
+      // התחתונה. בצירוף הזה הם זזים פחות, 0.83: בין המעלה לדרך שיורדת ליסוד (x 38.57 עד 39.77; הדרך מתחילה שם ב־39.87). במזבח של רבי יוסי יש מקום (הכול שתי אמות מזרחה)
+      const fit = () => { const SH = ctx2.shared, on = !!(SH.ramps && SH.ramps.tosafot), tif = !!(SH.ulamSteps && SH.ulamSteps.mode === "tiferet"), yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), dx = !on ? 0 : tif && !yo ? -0.83 : -1.8; tabG.position.x = dx; MB[0] = 40 + dx; SV[0] = 40 + dx; };
+      ctx2.shared.rampTables.fit = fit;   // (וגם relayout קורא לו - אחרי החלפת מעלות האולם או מידות המזבח)
+      { const R0 = ctx2.shared.ramps, set0 = R0 && R0.set; if (R0 && set0) R0.set = function (on) { set0.call(this, on); fit(); }; }
       for (const [lay, ox, oz] of [["altarBody32", 0, 0], ["altarBody28", 2, -4]]) {
         // (TABLES_TOS_441: the labels stay over the default place) over the label of the path to the yesod (x 42.8, F + 3.6), which stands beside them
         ctx2.labels.push({ text: "שלחן של שיש — שלחן החלבים", x: MB[0] + ox - 0.8, y: F + 5.6, z: MB[1] + oz, size: 0.9, layer: lay, moveWithAltar: true },

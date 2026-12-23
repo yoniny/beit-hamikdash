@@ -2119,7 +2119,7 @@
         D2.duch.visible = true;
         const pourOn = t >= T.pour0 + 0.3 && t < T.pour1 + 0.3;
         D2.shit.visible = pourOn;
-        if (pourOn) { const dz = altDz(); for (const st2 of D2.shit.children) st2.position.set(st2.userData.bx, LV.KOH + 1.55, 9.4 + dz); }
+        if (pourOn) for (const st2 of D2.shit.children) { const q = AW(st2.userData.bx, 9.4); st2.position.set(q[0], LV.KOH + 1.55, q[1]); }   // (YOSE_ALTAR_701: ובמזבח הראשון של רבי יוסי - מתחת לספלים שלו; עד כאן ירדו שם באוויר, ליד המזבח)
         // the corner as glass while the streams go down (the place "ספלי הניסוך" shows it so)
         const FS2 = SH.features && SH.features.sfalimSee, want = t >= T.top1 && t < T.end;
         if (FS2 && SHL.glass !== want) { if (want && !FS2.isOn()) { FS2.on(); SHL.glassOurs = true; } else if (!want && SHL.glassOurs) { FS2.off(); SHL.glassOurs = false; } SHL.glass = want; }
@@ -2168,7 +2168,7 @@
         eznLeaves(0);   // EZN_GATE_G: the gate as it was
         const sv = SHL.saved;
         if (sv && sv.lg) sv.lg.visible = sv.labels;
-        if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view);   // the view's limits as they were
+        if (sv && sv.view && SH.viewLimits) SH.viewLimits.back(sv.view);   // the view's limits as they were
         if (SHL.kit) SH.camLow = Y0 - 3; else delete SH.camLow;   // SHILOACH_WEST_B2: the valley stays open to the eye once the spring is built
         SHL.saved = null;
       };
@@ -4171,7 +4171,7 @@
       const mzTime = (t) => { let tt = t - PRE; if (tt > 0) tt += MZ_CUT; return SH.metzoraMode === "yehuda" && tt > MZ_FROM ? tt + MZ_SKIP : tt; };   // IDLE_CUT_700
       ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) { shave(t); place(Math.max(0, mzTime(t))); } });
       const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; if (SH7.clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; SH7.clipOn = false; }
-        const sv = MZ.saved; MZ.saved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } };
+        const sv = MZ.saved; MZ.saved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } };
       const stop = () => { if (!MZ.run) return; back(); const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); };
       // SHAVE_700: התמונה המקדימה - כתובית ומבט משלה, וכל השאר שבע שניות אחריה
       const SHAVE_CAP = "״והיה ביום השביעי יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח״ (ויקרא יד, ט). ״בא לגלח את המצרע, העביר תער על כל בשרו״ (נגעים יד, ב). ״ביום השביעי מגלח תגלחת שניה כתגלחת הראשונה״ (נגעים יד, ג). ״ואינו מגלחו אלא כהן״ (רמב״ם, טומאת צרעת יא, ג)";
@@ -4261,7 +4261,7 @@
           });
         } else if (PW.chulda) { for (const [o, a0, a1] of PW.chulda) { o.children[0].rotation.y = a0; o.children[1].rotation.y = a1; } PW.chulda = null; }
       };
-      const finish = () => { PW.run = false; tadiOpen(false); chuldaWide(false); if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
+      const finish = () => { PW.run = false; tadiOpen(false); chuldaWide(false); if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
       const start = () => {
         const Wk = SH.walk;
         if (!Wk) return false;
@@ -4422,8 +4422,8 @@
       // הכהן הממתין (px, pz), והסל המונח (kx, kz). במזבח הראשון של רבי יוסי הקרן ארבע אמות מזרחה וצפונה והשולחנות שתיים וארבע, ובכבשים של התוספות השולחנות
       // שתי אמות מערבה, והדרך ליסוד מגיעה אל הקרן ממש. עד כאן המקומות היו קבועים, והכהן והמביא עמדו שם על המוכני או על שולחן השיש
       const BKC = () => { const yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), tos = !!(SH.ramps && SH.ramps.tosafot);
-        return yo ? (tos ? { bx: 40.3, bz: 10.2, lane: 38.6, zs: 16.6, zn: 10.9, px: 42.2, pz: 7.2, kx: 42.9, kz: 9.1 } : { bx: 40.3, bz: 11.55, lane: 40.3, zs: 16.6, px: 42.2, pz: 7.2, kx: 43.6, kz: 9.15 })
-          : tos ? { bx: 37.9, bz: 14.3, lane: 36.95, zs: 20.6, zn: 14.9, px: 38.2, pz: 11.2, kx: 39.0, kz: 13.1 } : { bx: 38.3, bz: 15.0 + WZ, lane: 38.3, zs: 16.2, px: 38.2, pz: 11.2, kx: 40.0, kz: 13.15 }; };
+        return yo ? (tos ? { bx: 40.3, bz: 10.2, lane: 38.6, zs: 16.6, zn: 10.9, px: 42.2, pz: 7.2, kx: 42.9, kz: 9.1, wx: 41.6, wz: 8.3 } : { bx: 40.3, bz: 11.55, lane: 40.3, zs: 16.6, px: 42.2, pz: 7.2, kx: 43.6, kz: 9.15, wx: 41.7, wz: 9.0 })
+          : tos ? { bx: 37.9, bz: 14.3, lane: 36.95, zs: 20.6, zn: 14.9, px: 38.2, pz: 11.2, kx: 39.0, kz: 13.1, wx: 37.95, wz: 12.6 } : { bx: 38.3, bz: 15.0 + WZ, lane: 38.3, zs: 16.2, px: 38.2, pz: 11.2, kx: 40.0, kz: 13.15, wx: 38.0, wz: 14.4 }; };   // (wx, wz - הדרך של הכהן אל ההנפה, בין מקום ההמתנה למביא: בשיטות האחרות עברה דרך המביא עצמו, או על שולחן השיש)
       const WZ = 0.55;   // BIKKURIM_N1: the waving's place, in the altar's frame, moved 0.55 south - off the corner's cover slab (x 38.5-39.5, z 25.3-26.3 in the court's frame), where the priest stood
       // BIKKURIM_N9 (fix-n9, 24.11.2026 - the user's decision: "השור והמביא עולים יחד על הכבש - כבש הבהמות בשער הבכורות, דרום"; and: no climbing the altar's ramp):
       // the way in is by the south side - over the mount, through the soreg's opening opposite the Bechorot gate (x -48, 4 wide), up the animal ramp
@@ -5322,7 +5322,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const go = sm(T.wave0 - 1.6, T.wave0 - 0.4) * (1 - sm(T.put + 0.2, T.put + 1.4)), mv = go > 0 && go < 1;
         let dy = there[2] - wait[2]; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         // BIKKURIM_N1: to the waving past the cover slab's west side (it lies at x 38.5-39.5, z 25.3-26.3 in the court's frame) - not across it
-        const WM = [38.0, 14.4 + dz], g1 = clamp2(go / 0.6, 0, 1), g2 = clamp2((go - 0.6) / 0.4, 0, 1);
+        const WM = [BKC().wx, BKC().wz + dz], g1 = clamp2(go / 0.6, 0, 1), g2 = clamp2((go - 0.6) / 0.4, 0, 1);
         const px = go < 0.6 ? lerp2(wait[0], WM[0], g1) : lerp2(WM[0], there[0], g2), pz = go < 0.6 ? lerp2(wait[1], WM[1], g1) : lerp2(WM[1], there[1], g2);
         PR.G.position.set(px, hAt(px, pz, 30) + (mv ? Math.abs(Math.sin(t * 9)) * 0.03 : 0), pz); PR.G.rotation.y = wait[2] + dy * go;
         PR.G.updateMatrixWorld(true);
@@ -5589,7 +5589,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         [3.4, "״הגיעו קרוב לירושלים, שלחו לפניהם ועטרו את בכוריהם״ (ביכורים ג, ג). ״רבי שמעון בן ננס אומר, מעטרין את הבכורים חוץ משבעת המינים. רבי עקיבא אומר, אין מעטרין את הבכורים אלא משבעת המינים״ (ג, ט); הברטנורא: ״והלכה כרבי עקיבא״. צורת העיטור — בחירת מודל"],
         [7.6, "״הפחות, הסגנים והגזברים יוצאים לקראתם... וכל בעלי אמניות שבירושלים עומדים לפניהם ושואלין בשלומם, אחינו אנשי המקום פלוני, באתם לשלום״ (ביכורים ג, ג). המקום, מספרם ולבושם — בחירת מודל"]
       ];
-      const finish = () => { BK.run = false; BK.pre = 0; BK.focus = null; BG.visible = false; const sv = BK.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (BK.camLow0 === undefined) delete SH.camLow; else SH.camLow = BK.camLow0; BK.saved = null; };
+      const finish = () => { BK.run = false; BK.pre = 0; BK.focus = null; BG.visible = false; const sv = BK.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (BK.camLow0 === undefined) delete SH.camLow; else SH.camLow = BK.camLow0; BK.saved = null; };
       // CHIP_KEEPS_DEMO_T (fix-t, 23.11.2026; the coordinator: "מותר להתחיל מחדש מהשלב הרלוונטי (הקריאה), לא מההתחלה"): the run may begin
       // at a second of its timeline (BK.off) - the walk's keys and captions from there, shifted to its start; setReading uses it below
       const startFrom = (off0, end0) => {

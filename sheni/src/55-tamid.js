@@ -83,18 +83,21 @@
     const A = (x, lz) => { if (isYose()) { const q = yoMap(x, lz); return [q[0], q[1] + D]; } return [x, lz + D]; };
     const V3 = (x, y, lz) => { const q = A(x, lz); return [q[0], y, q[1]]; }, V0 = (x, y, lz) => [x, y, lz + D];   // (V0 - בלי העתקה)
     // SW_EYE_701 (אותה סריקה): המבט אל הקרן הדרומית־מערבית - הזריקה (pour 0), והשפיכה על היסוד הדרומי (1). מאז שהכיור והמוכני עומדים ליד הקרן הזאת הם הסתירו את
-    // הכהן ואת השפיכה מן המבט שמדרום־מערב. עכשיו העין ממזרח לדרך ליסוד, בינה לבין הכבש; ובשיטה שבה גם משם משהו מסתיר (הכבש השלישי של התוספות) - המקום הראשון
-    // ברשימה שממנו הקו אל הכהן ואל מקום הדם פנוי. המקומות נמדדים מפינת המזבח (cx, cz), ונשמרים לכל שיטה
+    // הכהן ואת השפיכה מן המבט שמדרום־מערב. עכשיו העין ממזרח לדרך ליסוד, בינה לבין הכבש; ובשיטה שבה גם משם משהו מסתיר - המקום הראשון
+    // ברשימה שממנו הקו אל הכהן ואל מקום הדם פנוי. המקומות נמדדים מפינת המזבח (cx, cz), ונשמרים לכל שיטה. בכבשים של התוספות הכבש השלישי מכסה את הכותל
+    // הדרומי שאצל הקרן, והדם נראה רק על הכותל המערבי; לכן שם - קודם מצפון־מערב (NW), ומשם נראים הכהן, הדם והשפיכה על היסוד
     const swMemo = new Map();
     const swPick = (pour) => {
       const yo = isYose(), cx = yo ? 43.5 : 39.5, cz = yo ? 8.5 : 12.5, L = SH.kiyorLayout, key = [pour, D, yo, !!(SH.ramps && SH.ramps.tosafot), (L && L.key) || ""].join("|");
       const hit = swMemo.get(key); if (hit) return hit;
       const w = (x, y, z) => [x, F + y, z + D], st = pour ? YS(13.9) : A(38.2, 13.6);
       const pts = [[st[0], F + 2.7, st[1]], [st[0], F + 1.3, st[1]], pour ? w(cx + 1.5, 1.15, cz - 0.4) : w(cx + 0.93, 3.1, cz - 0.93)];
-      const T1 = pour ? w(cx + 1.6, 1.3, cz + 0.1) : w(cx + 1.4, 1.6, cz + 0.2), C = [pour ? w(cx + 5.1, 6, cz + 6) : w(cx + 4.1, 6.5, cz + 9), pour ? w(cx - 3, 5, cz + 5.2) : w(cx - 8.5, 5, cz + 7.5), w(cx - 0.6, 7, cz + 7.4), w(cx - 4.6, 6, cz + 7.4), w(cx - 4.5, 10, cz + 9), w(cx - 6, 6.5, cz - 3.5), w(cx - 2, 15, cz + 8)];
+      const NW = w(cx - 6, 6.5, cz - 3.5);
+      const T1 = pour ? w(cx + 1.6, 1.3, cz + 0.1) : w(cx + 1.4, 1.6, cz + 0.2), C = [pour ? w(cx + 5.1, 6, cz + 6) : w(cx + 4.1, 6.5, cz + 9), pour ? w(cx - 3, 5, cz + 5.2) : w(cx - 8.5, 5, cz + 7.5), w(cx - 0.6, 7, cz + 7.4), w(cx - 4.6, 6, cz + 7.4), w(cx - 4.5, 10, cz + 9), NW, w(cx - 2, 15, cz + 8)];
+      if (SH.ramps && SH.ramps.tosafot) C.unshift(NW);
       const clear = (E) => pts.every((P) => { const h = SH.sightHit(E, P); return h == null || h >= Math.hypot(P[0] - E[0], P[1] - E[1], P[2] - E[2]) - 0.35; });
       let E = C[0]; if (fnc(SH.sightHit)) for (const c of C) if (clear(c)) { E = c; break; }
-      const r = [E, T1]; swMemo.set(key, r); return r;
+      const r = [E, E === NW ? (pour ? w(cx + 1.4, 1.3, cz) : w(cx + 0.9, 1.9, cz - 0.4)) : T1]; swMemo.set(key, r); return r;
     };
     const swEye = (t0, t1, t2, t3) => [[t0, ...swPick(0)], [t1, ...swPick(0)], [t2, ...swPick(1)], [t3, ...swPick(1)]];
     // בין הקרן הזאת לצפון המזבח - ממערבו ומעליו, ולא דרכו
@@ -2209,6 +2212,9 @@
       }                                             // Beit HaMoked (MOKED_WIDE_211, FLOOR_211: 32 wide, one floor at the court's level; the steps inside its gate to the chel are found from above)
       if (x > -34 && x < 9 && z <= -87.5 + MK_DZ && z > -110) return null;   // MOKED_NORTH_503   // MOKED_SHOWN_700                                           // before its gate to the chel: whatever is there (CHEL_211: the landing and the flight along the north face)
       if (x > 77.8 && x < 89.2 && z > -78.2 && z < -55.8) return F;                                          // GAZIT_PLACE_211: the hall of hewn stone's floor (over the court of Israel's strip too)
+      // TOS_LANE_701: בכבשים של התוספות הדרך ליסוד יוצאת מן הכבש הגדול בגובה שלוש אמות, ולצדה ראשיתו של הכבש השלישי, באותו גובה. בלי הגובה הזה המדידה התחילה מתחת לפניהן,
+      // והכהן שהלך עליהן אל הכבש צנח אל הרצפה, הלך בתוך הכבשים ועלה בבת אחת על הכבש הגדול
+      if (SH.ramps && SH.ramps.tosafot) { const X = x - (isYose() ? 2 : 0), Z = lz + (isYose() ? 4 : 0); const w = X - 44.41 + Math.max(0, 27.93 - Z) * 0.283; if (Z > 21 && Z < 32.2 && w > -1 && w <= 3.2) return F + (w > 0.95 ? 3 + (32 - Z) * 0.145 : 3 - (32 - Z) * 0.1); }
       if (isYose()) {   // YOSE_ALTAR_701
         if (x > 45.4 && x < 69.7 && lz > -17.6 && lz < 6.6) return TOP;
         if (x > 49.5 && x < 65.5 && lz >= 6.5 && lz < 38.6) return F + 9 * (38.6 - lz) / 32;
@@ -2406,7 +2412,7 @@
         for (const [cx, cz, r] of obs) { const d = Math.hypot(q[0] - cx, q[1] - cz); if (d < r) { const k = (r + 0.25) / Math.max(d, 1e-3); return [cx + (q[0] - cx) * k, cz + (q[1] - cz) * k]; } }
         return q;
       });
-      obs.forEach(([cx, cz, r, bf], oi) => {
+      const round = ([cx, cz, r, bf], oi) => {
         const out = [cur[0]];
         for (let i = 1; i < cur.length; i++) {
           const p = out[out.length - 1], q = cur[i], dx = q[0] - p[0], dz = q[1] - p[1], L2 = dx * dx + dz * dz;
@@ -2424,7 +2430,11 @@
           out.push(q);
         }
         cur = out;
-      });
+      };
+      obs.forEach(round);
+      // AVOID_TWICE_701 (הסריקה הכללית, 23.12.2026): העקיפות נוספו זו אחר זו - הכן, המוכני, הבור - ומי שעקף את הבור עבר אחריו בתוך רגלי המוכני (כשהמזבח באמצע
+      // העזרה: הבור לפני המוכני, והשולחנות מצדו). לכן עוברים על שלושתם פעם שנייה; דרך שכבר פנויה אינה משתנה
+      obs.slice(0, 3).forEach(round);
       return cur;
     };
     SH.kiyorAvoid = (pts) => avoidKiyor(pts);   // KIYOR_FIT_470: for the other demonstrations' walks (57-add208.js: the first fruits, the willows)
@@ -5901,7 +5911,9 @@
       //  ה. בשפך הדשן הסל מונח על הקרקע ונוטה לאט, והאפר יוצא ממנו ונערם לפניו - ערמה עגולה (ASH_ROUND_700).
       // המקומות, הדרכים, התנועות והזמנים - בחירת מודל
       const TAP_MAX7 = 1.2, TAP_END7 = 1.0, HEAP_R7 = 4.5 * Math.sqrt(TAP_MAX7);   // (רדיוס התפוח 4.5 וגובהו 3 - 40-altar.js; N.tap מגדיל את הרדיוס בשורש ואת הגובה כמות שהוא)
-      const heapR7 = (tp) => 4.5 * Math.sqrt(tp), heapY7 = (r, tp) => TOP + 3 * tp * Math.sqrt(Math.max(0, 1 - (r / heapR7(tp)) * (r / heapR7(tp))));
+      // YOSE_ALTAR_701: במזבח הראשון של רבי יוסי כל מה שבראש המזבח מוקטן לחמש שישיות, וגם התפוח. לפי זה המרחקים ממנו - עד כאן גרפו שם באוויר, לידו
+      const KH7 = () => (isYose() ? 5 / 6 : 1);
+      const heapR7 = (tp) => 4.5 * Math.sqrt(tp) * KH7(), heapY7 = (r, tp) => TOP + 3 * tp * Math.sqrt(Math.max(0, 1 - (r / heapR7(tp)) * (r / heapR7(tp))));
       const HC7 = () => A(ACX, ACZ);   // אמצע התפוח (בעולם ההדגמה)
       // DESHEN_REAL_700 (ב): ארבעת המקומות - מדרום־מערב עד מערב (המערכה הגדולה במזרח, והמבט מדרום־מערב), 6.1 מאמצע התפוח
       const TAP_F7 = [0.62, 0.78, 0.94, 1.1], TAP_RP7 = 6.1, TOOL4 = ["tool1", "tool3", "tool5", "tool6"];
@@ -5958,16 +5970,16 @@
           a.go(k, w, 0, 0.1, { yaw: q.yaw });   // (במקומו ליד הכיור - כמו בעבודת הבוקר: המקום כפי שהכיור מוצג)
           a.pose(k, "kiddush", 0.2, 2.1);
           a.hold(k, TOOL4[i], "R", 2.3);
-          const f = TAP_F7[i] * Math.PI, cs = Math.cos(f), sn = Math.sin(f), c = [HC[0] + cs * TAP_RP7, HC[1] + sn * TAP_RP7], yw = Math.atan2(-cs, -sn);
+          const f = TAP_F7[i] * Math.PI, cs = Math.cos(f), sn = Math.sin(f), RP7 = TAP_RP7 * KH7(), c = [HC[0] + cs * RP7, HC[1] + sn * RP7], yw = Math.atan2(-cs, -sn);
           // the way: to the ramp's foot and up its east half (EAST_UP_211); from its head round the heap's south-west on a ring 7.3 from its
           // middle, to his place - each a little after the one before (DESHEN_REAL_700 ב: until now straight from the ramp's head, through the heap)
           const hd = A(58.2 + i * 0.9, 12.2), arc = [], g0 = Math.atan2(hd[1] - HC[1], hd[0] - HC[0]);
-          for (let g = g0 + 0.3; g < f - 0.08; g += 0.3) arc.push([HC[0] + Math.cos(g) * 7.3, HC[1] + Math.sin(g) * 7.3]);
+          for (let g = g0 + 0.3; g < f - 0.08; g += 0.3) arc.push([HC[0] + Math.cos(g) * 7.3 * KH7(), HC[1] + Math.sin(g) * 7.3 * KH7()]);
           a.walk(k, avoidKiyor([w, ...route(w, A(58.0 + i * 0.9, 41.4)).slice(1), hd, ...arc, c]), 2.4 + i * 0.3, 9.1, { hold: true, yaw: yw });
           // SCOOP_700: the ash on the altar's top before him (ashP), up onto the heap's slope - the little heap smaller with each scoop
-          const pp = [HC[0] + cs * 5.0, HC[1] + sn * 5.0], S = scoopN(a.tau, T_SC7(i), T1_T7, PER_T7), kk = 1 - 0.8 * S.took / Math.max(1, S.full);
+          const pp = [HC[0] + cs * 5.0 * KH7(), HC[1] + sn * 5.0 * KH7()], S = scoopN(a.tau, T_SC7(i), T1_T7, PER_T7), kk = 1 - 0.8 * S.took / Math.max(1, S.full);
           a.put("ashP" + i, pp[0], TOP, pp[1], 0, f); a.scale("ashP" + i, kk, 0); a.gone("ashP" + i, 21.45);
-          scoop(a, k, T_SC7(i), T1_T7, PER_T7, () => [pp[0] + cs * 0.12, TOP + 0.05 + 0.1 * kk, pp[1] + sn * 0.12], () => { const r = 4.25; return [HC[0] + cs * r, heapY7(r, tapNow) + 0.04, HC[1] + sn * r]; }, i % 2 ? 1 : -1, 0.45);
+          scoop(a, k, T_SC7(i), T1_T7, PER_T7, () => [pp[0] + cs * 0.12, TOP + 0.05 + 0.1 * kk, pp[1] + sn * 0.12], () => { const r = 4.25 * KH7(); return [HC[0] + cs * r, heapY7(r, tapNow) + 0.04, HC[1] + sn * r]; }, i % 2 ? 1 : -1, 0.45);
         });
         a.set("kidWater", 4, 0.3); a.set("kidWater", 0, 2.1);
         a.fx("water", 0.4); a.fx("coals", 10.4); a.fx("coals", 14.0); a.fx("coals", 17.6);
@@ -5976,7 +5988,7 @@
       };
       // the pesachter's way (DESHEN_REAL_700 ד): from the heap's south foot over the altar's top to the ramp's head, down the ramp (its middle)
       // and on the floor to the foot - one way for it and for the two on its chains: b1 1.95 before it, b2 1.75 after it
-      const PSK_TOP = () => { const HC = HC7(); return [HC[0] - 0.4, HC[1] + HEAP_R7 + 1.05]; },   /* (at the heap's south foot: 0.27 clear of it when it is highest, toward the ramp) */ PSK_HEAD = () => A(56.2, 11.6), PSK_FOOT = () => A(56.2, 45.2);
+      const PSK_TOP = () => { const HC = HC7(); return [HC[0] - 0.4, HC[1] + HEAP_R7 * KH7() + 1.05]; },   /* (at the heap's south foot: 0.27 clear of it when it is highest, toward the ramp) */ PSK_HEAD = () => A(56.2, 11.6), PSK_FOOT = () => A(56.2, 45.2);
       const PSK_PTS = () => [PSK_TOP(), PSK_HEAD(), A(56.2, 42.4), PSK_FOOT()];
       const polyAt = (pts, s) => {   // [x, z, yaw, segment] at the length s along the line (before its start / after its end - on its first / last piece)
         let acc = 0;
@@ -6209,7 +6221,7 @@
         if (KB.seat) { KB.seat = false; const F2 = seatF(); if (F2 && fnc(F2.off)) try { F2.off(); } catch (_) {} }
         if (!KB.run) return;
         KB.run = null; KB.pausedAt = null; TM.ram = false; TM.ashOn = false;
-        { const sv = KB.lowSaved; KB.lowSaved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } }   // DUMP_GROUND_700
+        { const sv = KB.lowSaved; KB.lowSaved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } }   // DUMP_GROUND_700
         if (TM.active && TM.solo) { TM.active = false; leaveWorld(); }
         TM.solo = false;
         if (KB.cap) KB.cap.style.display = "none";

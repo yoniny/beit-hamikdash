@@ -93,7 +93,9 @@
       return y;
     };
     const F = LV.KOH;   // the priests' court's floor (16)
-    const fl = (x, z) => { const y = floorAt(x, z, 30); return y == null ? F : y; };
+    // EXEDRA_PESACH_701 (הסריקה הכללית, 23.12.2026): הקרן יורדת מגובה 30 - לגובה המזבח - רק במקום המזבח והכבש; בשאר העזרה מגובה 21, מתחת לגג האכסדרה. כשהמזבח
+    // בצפון הכתות והבעלים עוברים תחתיו, והבעלים קפץ שם לרגע אל ראש הגג
+    const fl = (x, z) => { const zN = altarN(), y = floorAt(x, z, x > 39 && x < 72 && z > zN - 1 && z < zN + 66 ? 30 : 21); return y == null ? F : y; };
     // PESACH_PASS_488: the benches' rows lift whatever stands over them where it is drawn (58-warp.js BENCH_FEET_487) - a priest on a row
     // and the bowl in his hand over the channel beside it would part; the bowl is set by its holder's lift, not its own
     const liftH = (x, z) => {
@@ -677,6 +679,11 @@
     const OWN_WAY = (i) => { const tg = HEAD(i), h = hookAt(i), lp = LAMB_P(i), sz = SH.slaughterZ || 0, RL = SH.ringsLayout;
       const rN = RL && typeof RL.spots === "function" ? Math.min(...RL.spots().map((q) => q[1])) - 0.6 : -36.6, tF = -40.75 + sz, zA = (rN + tF) / 2;
       return [[lp[0] + 0.95, lp[1]], [tg[0], tg[1] + 0.35], [tg[0], zA + 0.5], [GAPX[i], zA - 0.5], [GAPX[i], -47.6 + sz], [h[0], h[2] + 1.05]]; };
+    // PESACH_CROWD_701 (הסריקה הכללית, 23.12.2026): בשיטות הצפופות (YOSE_24_603) הכתות עומדות ממזרח לשולחנות, והטלאים נשחטים בראשי השורות. עד כאן הבעלים וטלהו
+    // הופיעו שם בבת אחת, ובצאתם קפץ הבעלים כעשרים אמה אל מאחורי כתו. עכשיו הוא מוליך את טלהו מכתו אל ראש השורה, במעבר שבין הטבעות לשולחנות, ובסוף הולך
+    // באותה דרך אל מקום כתו, ויוצא אחריה. הדרך והקצב - בחירת מודל
+    const CROWD_IN = (i) => { const W0 = OWN_WAY(i), zA = W0[2][1] - 0.5, tg = TARGET(i); return [[tg[0] - 1.3, tg[1]], [64.4, zA], [W0[0][0], zA], W0[0]]; };
+    const crowdU = (i, t, c) => { const a = c.enter1 - 1.65 + i * 0.35, b = c.bind + i * 0.4 - 0.8; return (t - a) / (b - a); };   // 0 - יוצא מכתו; 1 - ליד מקום הטלה
     const coPut = (c, i, x, z, yaw, walking, t) => {
       const yF = fl(x, z);
       c.y = c.y == null || !walking ? yF : c.y + (yF - c.y) * 0.25;   // (eased over a step's height - the duchan's steps, the court's)
@@ -981,7 +988,10 @@
         const L = co.lamb, J = co.jl, fx = Math.sin(yaw), fz = Math.cos(yaw), dt = i * 0.4;
         const bound = t >= c.bind + dt;
         const taken = i < 4 ? t >= c.hang0 + i * 0.5 + OWN.take : t >= c.hang0 + 0.8;
-        if (!bound) { L.geometry = d.lambG.stand; L.position.set(x + fx * 1.4, co.y, z + fz * 1.4); L.rotation.set(0, yaw, 0); L.visible = true; }
+        if (!bound) {
+          L.geometry = d.lambG.stand; L.position.set(x + fx * 1.4, co.y, z + fz * 1.4); L.rotation.set(0, yaw, 0); L.visible = true;
+          if (i < 4 && CROWD()) { const u = crowdU(i, t, c); if (u > 0) { const q = along(CROWD_IN(i), sm(clamp(u, 0, 1))), lp = LAMB_P(i), k = sm(clamp((u - 0.8) / 0.2, 0, 1)), lx = lerp(q[0] + Math.sin(q[2]) * 1.3, lp[0], k), lz = lerp(q[1] + Math.cos(q[2]) * 1.3, lp[1], k); L.position.set(lx, fl(lx, lz), lz); L.rotation.y = q[2]; } }   // PESACH_CROWD_701
+        }
         else if (!taken) {
           // PESACH_SHECHITA_488: bound on its side before the row's head priest (its neck to him, who receives the blood); the wool plucked
           // from the place of the cut (not on the Sabbath - the user's question 589, until he answers); the cut; the head parted a little
@@ -1004,6 +1014,13 @@
         if (!c) { K.G.visible = false; return; }
         const s0 = c.hang0 + i * 0.5, s = t - s0, Pw = OWN_WAY(i), h = hookAt(i), tg = TARGET(i);
         const leaving = t >= c.exit0 && !(stays3 && t < T.end0 + 6);
+        if (leaving && CROWD()) {   // PESACH_CROWD_701: מראש השורה אל מקום כתו, ומשם אחריה
+          const R = CROWD_IN(i).reverse().concat(WAY(i).reverse()), u = (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / (4.5 + 27.9 / pathLen(WAY(i)));
+          if (u >= 1) { K.G.visible = false; return; }
+          const q = along(R, clamp(u, 0, 1)); putK(K, q[0], q[1], u <= 0 ? 0 : q[2], u > 0, t); handsRest(K);
+          o.back.visible = true; backOn(o.back, K);
+          return;
+        }
         if (leaving) {   // behind his company, on its way out, the lamb on his back
           const P = WAY(i), Lw = pathLen(P), outU = (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / 4.5 - 6.2 / Lw;
           if (outU >= 1) { K.G.visible = false; return; }
@@ -1015,7 +1032,11 @@
         }
         d.knives[i].visible = false; d.tufts[i].visible = false;
         if (s < 0) {   // beside his company's front from when it stands in its place
-          if (t < c.enter1 + i * 0.35 + 0.4) { K.G.visible = false; return; }
+          if (CROWD()) {   // PESACH_CROWD_701
+            const u = crowdU(i, t, c);
+            if (u <= 0) { K.G.visible = false; return; }
+            if (u < 1) { const q = along(CROWD_IN(i), sm(u)); putK(K, q[0], q[1], q[2], true, t); handsRest(K); return; }
+          } else if (t < c.enter1 + i * 0.35 + 0.4) { K.G.visible = false; return; }
           if (t >= c.bind + i * 0.4 - 0.8 && t < c.slay + i * 0.4 + 0.9) { ownerSlay(K, i, t, c); return; }   // PESACH_SHECHITA_488
           putK(K, Pw[0][0], Pw[0][1], 0, false, t); handsRest(K); return;
         }
@@ -1320,7 +1341,7 @@
       if (SH.demoHour) SH.demoHour.clear();
       if (sv.slaughter && SH.slaughterLayout) { try { SH.slaughterLayout.set(sv.slaughter); } catch (_) {} }   // PESACH_HANG_488: the layout given back
       if ("camLow0" in sv) { if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; }   // PESACH_ROAST_488
-      if (sv.view && SH.viewLimits) { try { SH.viewLimits.set(sv.view); } catch (_) {} }   // FABLE_SCAN_500 F2: the view's limits as before the demonstration (they stayed widened to the oven)
+      if (sv.view && SH.viewLimits) { try { SH.viewLimits.back(sv.view); } catch (_) {} }   // FABLE_SCAN_500 F2: the view's limits as before the demonstration (they stayed widened to the oven)
       if (sv.clip === false && ctx2.renderer) ctx2.renderer.localClippingEnabled = false;
     };
     const finish = () => { PS.run = false; sndT = -1; leave(); };

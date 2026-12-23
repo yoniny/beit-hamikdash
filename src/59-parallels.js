@@ -640,7 +640,7 @@
         if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false);   // PILGRIM_FIG_488
         const sv = PW.saved;
         if (sv && sv.lg) sv.lg.visible = sv.labels;
-        if (sv && sv.view && ctx.shared.viewLimits) ctx.shared.viewLimits.set(sv.view);
+        if (sv && sv.view && ctx.shared.viewLimits) ctx.shared.viewLimits.back(sv.view);   // VIEW_BACK_701
         if (sv && sv.fade != null && ctx.shared.fadeState) ctx.shared.fadeState.on = sv.fade;
         PW.saved = null;
       };
@@ -1675,7 +1675,7 @@
         tefOn(false);
         const sv = SHL.saved;
         if (sv && sv.lg) sv.lg.visible = sv.labels;
-        if (sv && sv.view && ctx.shared.viewLimits) ctx.shared.viewLimits.set(sv.view);
+        if (sv && sv.view && ctx.shared.viewLimits) ctx.shared.viewLimits.back(sv.view);   // VIEW_BACK_701
         if (sv && sv.fade != null && ctx.shared.fadeState) ctx.shared.fadeState.on = sv.fade;
         if (SHL.camLow != null) ctx.shared.camLow = SHL.camLow; else delete ctx.shared.camLow;
         SHL.saved = null;

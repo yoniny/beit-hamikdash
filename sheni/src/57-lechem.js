@@ -199,7 +199,15 @@
     // bearers walk beside their rows (the new north of the table, the old south of it). The distance - model choice
     const EW = 4 * (3.5 / 6);
     const R = {};
+    // LECHEM_ALTAR_701 (הסריקה הכללית, 23.12.2026): ההדגמה נכתבה לפי המזבח במקומו במשנה. כשבחרו בו באמצע העזרה או בצפון, שמונת הכהנים עמדו עם הלחם על ראש המזבח, וכהן
+    // הבזיכין הלך על הרצפה והתפוח עלה באש במקום אחר; וגם המשמר הנכנס עמד על המזבח. AM - לפי המזבח שלפנינו: X, Z - מקום על הכבש ועל ראש המזבח (ולרבי יוסי, במזבח
+    // הראשון, שתי אמות מזרחה וארבע צפונה); zN - פניו הצפוניים; tight - אין מקום לעמוד מצפון לו, והשמונה עומדים ממערבו, בדרכם אל האולם. המקומות - בחירת מודל
+    const AM = () => {
+      const AP = SH.altarPlace, D = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5, yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose");
+      return { zN: D - 19.5, tight: D - 19.5 < -12, X: (x) => x + (yo ? 2 : 0), Z: (z) => z + D - 12.5 - (yo ? 4 : 0) };
+    };
     const routes = () => {
+      const AL = AM();
       const tz = TBL.z, tx = TBL.x, nN = tz - 0.5 - 0.62, nS = tz + 0.5 + 0.62, nN2 = nN - 0.9, nS2 = nS + 0.9;
       // LECHEM_PASS_487 (the demonstrations' check): the eight walk abreast - north of the altar at x 38 (clear of its corner), within the
       // ulam's opening (|z| < 9.4 from x 22 to 12.5) and within the great gate (|z| < 4.4, x -6.5 .. 1.7 - the house's face); round the
@@ -213,7 +221,7 @@
       for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = [[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [T.walk + 3, 38.4, -10.6 + (i - 4) * 1.2], [T.walk + 10, 17, -3.6 + (i - 4) * 1.2], [T.walk + 14, 6, -4], [T.walk + 16, -2, 1 + (i - 4)], [T.walk + 18, -8, 1.5 + (i - 4)], [T.walk + 26, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS], [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1, tx + sx * SX - EW, nS], [T.out, tx + sx * SX - EW, nS2], [T.out + 3.2, -14, 1.5 + (i - 4) * 0.9], [T.out + 5, -4, 1.5 + (i - 4) * 0.9], [T.out + 6, 2.6, 1.5 + (i - 4) * 0.9], [T.out + 7, 5.9 + (i - 4) * 0.9, 6], [T.out + 8, 5.9 + (i - 4) * 0.9, 8.45], [T.gold - 1, 4 + sx * SX, 8.45], [T.gold1, 4 + sx * SX, 8.45]];
       for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = [[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [T.walk + 3.5, 38.4, -8.2 + (i - 6) * 1.2], [T.walk + 10.5, 17, -1.2 + (i - 6) * 1.2], [T.walk + 14.5, 6, -1.8], [T.walk + 16.5, -2, 3 + (i - 6)], [T.walk + 18.5, -8, 3.5 + (i - 6)], [T.walk + 26, tx + sx * 0.75, nS2], [T.ex1 + 0.6, tx + sx * 0.75, nS2], [T.spx, tx + sx * 0.32, nS], [T.spx1, tx + sx * 0.32, nS], [T.out, tx + sx * 0.75, nS2], [T.out + 3.2, -14, 3.3 + (i - 6) * 0.9], [T.out + 5, -4, 3.3 + (i - 6) * 0.9], [T.out + 6, 2.6, 3.3 + (i - 6) * 0.9], [T.out + 7, 7.7 + (i - 6) * 0.9, 6], [T.out + 8, 7.7 + (i - 6) * 0.9, 9.6], [T.gold - 1, 4 + sx * 0.7, 9.6], [T.gold1, 4 + sx * 0.7, 9.6]];
       // the musaf's priest with the two spoons: from the ramp's foot up to the altar's top (the Second House's ramp: x 47.5 .. 63.5, its foot at 58)
-      R.musaf = [[T.musaf, 55.5, 61], [T.musaf + 3, 55.5, 57], [T.musaf + 12, 55.5, 27.5], [T.musaf1, 55.5, 24.5]];
+      R.musaf = [[T.musaf, 55.5, 61], [T.musaf + 3, 55.5, 57], [T.musaf + 12, 55.5, 27.5], [T.musaf1, 55.5, 24.5]].map(([t, x, z]) => [t, AL.X(x), AL.Z(z)]);   // LECHEM_ALTAR_701
       // the dividing: the incoming north of the altar - east of the rings, clear of the benches (seen from above) - the outgoing south of it
       // (east of the ramp) - two rows each
       // LECHEM_BENCH_701: מי שעומד בתוך שדה האיצטבאות עומד על ראש שורה, ולא מעל הרווח שבין שתי שורות - המקום מוזז אל אמצע השורה הקרובה
@@ -226,8 +234,9 @@
           return best;
         } catch (_) { return x; }
       };
-      const N = [[69, -28], [71, -28], [73, -28], [70, -29.6], [72, -29.6], [74, -29.6]], S = [[69.5, 31], [72.4, 31], [75.3, 31], [71, 32.6], [73, 32.6], [75, 32.6]].map(([x, z]) => [rowX(x, z), z]);   // the second row between the first's
+      const zD = Math.min(-28, AL.zN - 3), N = [[69, zD], [71, zD], [73, zD], [70, zD - 1.6], [72, zD - 1.6], [74, zD - 1.6]], S = [[69.5, 31], [72.4, 31], [75.3, 31], [71, 32.6], [73, 32.6], [75, 32.6]].map(([x, z]) => [rowX(x, z), z]);   // the second row between the first's
       R.divIn = N; R.divOut = S;
+      if (AL.tight) for (let i = 0; i < 8; i++) if (R[i] && R[i][1]) { R[i][0][1] = 38.9; R[i][0][2] = R[i][1][2]; }   // LECHEM_ALTAR_701
       for (let i = 0; i < 8; i++) if (R[i] && R[i][0]) R[i][0][1] = rowX(R[i][0][1], R[i][0][2]);   // LECHEM_BENCH_701: שמונת הכהנים בעמידתם לפני ההליכה
     };
     const along = (pts, t) => {   // [x, z, yaw, moving]
@@ -339,7 +348,7 @@
       else D.musaf.G.visible = false;
       // the smoke of the frankincense
       { const u = (t - (T.musaf1 - 1.5)) / 4, s = D.smoke;
-        if (u > 0 && u < 1) { s.visible = true; s.material.opacity = 0.55 * (1 - u); const y0 = (floorAt(55.5, 15, 40) || 25) + 0.8; s.position.set(55.5, y0 + u * 6, 15); s.scale.setScalar(1 + u * 3); } else s.visible = false; }
+        if (u > 0 && u < 1) { s.visible = true; s.material.opacity = 0.55 * (1 - u); const AL = AM(), y0 = (floorAt(AL.X(55.5), AL.Z(15), 40) || 25) + 0.8; s.position.set(AL.X(55.5), y0 + u * 6, AL.Z(15)); s.scale.setScalar(1 + u * 3); } else s.visible = false; }
       // the watches at the dividing
       for (let i = 0; i < 6; i++) {
         const F = D.extra[i];
@@ -374,7 +383,8 @@
     const keys = () => {
       const tz = TBL.z, tx = TBL.x, ty = tTop();
       const P = (a) => a;   // (WARP_FLOOR_487: the walk itself shows the keys where they are shown - 50-heichal.js)
-      const fM = (z) => floorAt(55.5, z, 40) || 17, fD = (x, z) => floorAt(x, z, 40) || 16.5;   // the ramp's floor under the musaf's priest; the court's
+      const AL = AM(), X = AL.X, Z = AL.Z, zD = Math.min(-28, AL.zN - 3), far = zD < -28;   // LECHEM_ALTAR_701
+      const fM = (z) => floorAt(X(55.5), Z(z), 40) || 17, fD = (x, z) => floorAt(x, z, 40) || 16.5;   // the ramp's floor under the musaf's priest; the court's
       return [
         // the bakers' chamber (its roof off): the oven, the baker, the shelves of the loaves (seen in a picture)
         [T.fri, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.5, P([1, 30, -50]), P([-7, 18.5, -62.5])],
@@ -384,7 +394,7 @@
         [T.gazit, P([83.5, 104.4, -42.1]), P([83.5, 15, -82.5])], [T.win - 0.5, P([83.5, 104.4, -42.1]), P([83.5, 15, -82.5])],   // GAZIT_GAP_603: הלשכה ארוכה חמישים ושש - אותה זווית, מעט רחוק יותר (עד עכשיו עין [83.5, 98, -43], מטרה [83.5, 15, -80.5])   // GAZIT_FULL_603: הלשכה ארוכה חמישים ושתיים - אותה זווית, מרחוק יותר, על אמצעה (עד עכשיו עין [83.5, 74, -46], מטרה [83.5, 15, -73])   // GAZIT_NORTH_503: הלשכה ארוכה יותר צפונה
         [T.win, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])], [T.walk - 0.5, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])],
         // LECHEM_EYE_503 (031: הנושאים מוסתרים מאחורי כותל האולם): המבט על קו הפתח (|z| < 9.4), ומביט פנימה
-        [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([38, 28, -8]), P([18, 19, -8])],
+        AL.tight ? [T.walk, P([37.5, 29, -33]), P([38, 17.5, -14])] : [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([38, 28, -8]), P([18, 19, -8])],
         [T.marble - 1, P([10, 26, -15]), P([4, 23.5, -6.9])], [T.lift + 1, P([10, 26, -15]), P([4, 23.5, -6.9])],
         // LECHEM_GATE_488 (the user, 8.12.2026 13:25, a recording: "נתקע בקיר" - from the marble table into the house the eye went through
         // the house's front wall north of the great gate): onto the gate's line in the ulam, in through the gate (|z| < 4.4, x 1.7 .. -6.5)
@@ -397,11 +407,11 @@
         [T.out + 4, P([12, 26, 15]), P([4, 23.5, 6.9])], [T.gold1 + 0.5, P([12, 26, 15]), P([4, 23.5, 6.9])],
         // the musaf's priest followed up the ramp (the eye beside him and behind, its look on him), then the frankincense on the fire
         // LECHEM_EYE_503 (062-063: המבט בעובי הכותל הדרומי, z 72 / 68): מדרום־מערב, בעזרה
-        [T.musaf, P([39, fM(61) + 8, 63]), P([55.5, fM(61) + 1.5, 61])], [T.musaf + 3, P([40, fM(57) + 8, 60]), P([55.5, fM(57) + 1.5, 57])],
-        [T.musaf + 12, P([67, fM(27.5) + 8, 39]), P([55.5, fM(27.5) + 1.5, 27.5])], [T.musaf1, P([67, fM(24.5) + 9, 34]), P([55.5, fM(15) + 1, 16])],
+        [T.musaf, P([X(39), fM(61) + 8, Z(63)]), P([X(55.5), fM(61) + 1.5, Z(61)])], [T.musaf + 3, P([X(40), fM(57) + 8, Z(60)]), P([X(55.5), fM(57) + 1.5, Z(57)])],
+        [T.musaf + 12, P([X(67), fM(27.5) + 8, Z(39)]), P([X(55.5), fM(27.5) + 1.5, Z(27.5)])], [T.musaf1, P([X(67), fM(24.5) + 9, Z(34)]), P([X(55.5), fM(15) + 1, Z(16)])],
         // the dividing: the incoming north of the altar, then the outgoing south of it
         // SOUTH_SEEN_503 (הערות יוני 12.2026, ב2 46; הסריקה 21: ״לא רואים את היציאה לדרום״): הצפון 5 שניות, והדרום - קרוב יותר (12 עד כאן) וארוך יותר (8 שניות)
-        [T.div, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])], [T.div + 5, P([71, fD(71, -28.8) + 10, -46]), P([71, fD(71, -28.8) + 1.5, -28.8])],
+        ...[T.div, T.div + 5].map((t) => [t, P(far ? [82, fD(71, zD - 0.8) + 8.5, zD - 6] : [71, fD(71, zD - 0.8) + 10, -46]), P([71, fD(71, zD - 0.8) + 1.5, zD - 0.8])]),
         [T.div + 6.5, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])], [T.div1, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
         [T.eve, P([160, 70, 70]), P([50, 16, 0])], [T.end, P([160, 70, 70]), P([50, 16, 0])]
       ];

@@ -3250,7 +3250,8 @@
     ent_view.yMin = Math.min(ent_view.yMin, p[1]);
   }
   function ent_clampView() {
-    if (flyAnim || ent_load.loading || !controls) return;
+    if (flyAnim || ent_load.loading || !controls) { if (flyAnim) ent_view.back = false; return; }
+    if (ent_view.back) { ent_view.back = false; if (ent_viewHome()) return; }   // VIEW_BACK_701
     const q = controls.target, d = ent_view.d;
     ent_viewNear(q.x, q.z);
     const nx = q.x - ent_viewN[0], nz = q.z - ent_viewN[1], L = Math.hypot(nx, nz), k = L > ent_view.R ? ent_view.R / L : 1;
@@ -3258,6 +3259,26 @@
     if (d.x === 0 && d.y === 0 && d.z === 0) return;
     q.add(d);
     camera.position.add(d);
+  }
+  // VIEW_BACK_701 (הסריקה הכללית, 23.12.2026): הדגמה שנגמרת מחוץ למקדש (שפך הדשן, תנור הפסח, הר המשחה), או שנעצרת באמצע הדרך, מחזירה את גבולות המבט
+  // למקומם, והמצלמה נגררה אל הגבול הקרוב - אל תוך כותל של הר הבית, או אל האוויר. עכשיו, כשמה שרואים נמצא רחוק מן הגבולות, חוזרים אל המבט הרגיל של המזבח.
+  // ctx.shared.viewLimits.back - במקום set, בסוף הדגמה; הבדיקה בתמונה הבאה (ent_clampView), וכשכבר יוצאים אל מקום אחר או שהתחילה הדגמה אחרת - אין חוזרים.
+  // (במצב הליכה המצלמה של ההולך - אין נוגעים בה)
+  function ent_viewBack(o) { if (o) Object.assign(ent_view, o); ent_view.back = true; }
+  function ent_viewHome() {
+    try {
+      if (ent_wm.on) return false;
+      const q = controls.target;
+      ent_viewNear(q.x, q.z);
+      if (Math.hypot(q.x - ent_viewN[0], q.z - ent_viewN[1]) < ent_view.R + 12 && q.y > ent_view.yMin - 12) return false;
+      const V = ctx.shared.flyPoints && ctx.shared.flyPoints.mizbeach;
+      if (!V) return false;
+      const W = typeof ctx.shared.warpP === "function" ? ctx.shared.warpP : (p) => p, p = W(V.pos), t = W(V.target);
+      cam_killInertia(); cam_lookEnd();
+      cam.lookLock = false; cam.lookForce = false; ent_zoom.pending = 0; ent_lift.pending = 0; ent_lift.v = 0;
+      camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]);
+      return true;
+    } catch (_) { return false; }
   }
   function ent_damp(t) {
     const dt = ent_view.last == null ? 16.7 : Math.max(1, Math.min(1000, t - ent_view.last));

@@ -785,7 +785,7 @@
       const sv = PR.saved; PR.saved = null;
       G.visible = false;
       if (sv.lg) sv.lg.visible = sv.labels;
-      if (sv.view && SH.viewLimits) SH.viewLimits.set(sv.view);
+      if (sv.view && SH.viewLimits) SH.viewLimits.back(sv.view);   // VIEW_BACK_701
       if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0;
       const GP = SH.gateParochot; if (GP && sv.par != null && typeof GP.set === "function") { try { GP.set(sv.par); } catch (_) {} }
       if (D) { burnSet(D.woods, 0, 0); burnSet(D.burnM, 0, 0); if (D.cow) D.cow.P.scale.set(1, 1, 1); }
