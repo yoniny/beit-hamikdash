@@ -37,10 +37,11 @@
     // the limbs given to those who won them): a stage of its own, "hefshet", after "dam" in both orders; its captions the Mishnah's words as
     // the library has them (Tamid 4:2, 88:24; 4:3, 88:25), "..." where words are left out. The slaughter itself in "akedah" (the wool
     // plucked) and "dam" (the cut; the head parted a little; the blood into the mizrak) - TAMID_SHECHITA_488
+    const HEF_ADD = 4.4;   // CARRY_PACE_701: כמה התארכה הדרך אל האונקלי
     if (DATA.stages && DATA.stages.dam && !DATA.stages.hefshet) {
       const M42 = "לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו. היה מפשיט ויורד עד שהוא מגיע לחזה. הגיע לחזה, חתך את הראש ונתנו למי שזכה בו. חתך את הכרעים ונתנן למי שזכה בהן. מרק את ההפשט, קרע את הלב והוציא את דמו. חתך את הידים ונתנן למי שזכה בהן. עלה לרגל הימנית, חתכה ונתנה למי שזכה בה, ושתי ביצים עמה. קרעו, ונמצא כלו גלוי לפניו. נטל את הפדר ונתנו על בית שחיטת הראש מלמעלן. נטל את הקרבים ונתנן למי שזכה בהם להדיחן. והכרס מדיחין אותה בבית מדיחין כל צרכה. והקרבים מדיחין אותן שלשה פעמים במעוטה, על שלחנות של שיש שבין העמודים";
       const M43 = "נטל את הסכין והפריש את הראה מן הכבד, ואצבע הכבד מן הכבד, ולא היה מזיזה ממקומה. נקב את החזה ונתנו למי שזכה בו. עלה לדפן הימנית, היה חותך ויורד עד השדרה, ולא היה נוגע בשדרה, עד שהוא מגיע לשתי צלעות רכות. חתכה ונתנה למי שזכה בה, והכבד תלויה בה. בא לו לגרה, והניח בה שתי צלעות מכאן ושתי צלעות מכאן. חתכה ונתנה למי שזכה בה, והקנה והלב והראה תלוים בה. בא לו לדפן השמאלית... חתכה ונתנה למי שזכה בה, והשדרה עמה, והטחול תלוי בה... בא לו לעקץ, חותכו ונתנו למי שזכה בו, והאליה ואצבע הכבד ושתי כליות עמו. נטל רגל השמאלי ונתנה למי שזכה בה";
-      DATA.stages.hefshet = { id: "hefshet", title: "ההפשט והניתוח", dur: 46, v: [{ lbl: "תמיד ד, ב", w: M42 }, { lbl: "תמיד ד, ג", w: M43 }], vr: [],
+      DATA.stages.hefshet = { id: "hefshet", title: "ההפשט והניתוח", dur: 46 + HEF_ADD, v: [{ lbl: "תמיד ד, ב", w: M42 }, { lbl: "תמיד ד, ג", w: M43 }], vr: [],
         caps: [[0.5, "״לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו״ (תמיד ד, ב)"], [3.4, "״היה מפשיט ויורד עד שהוא מגיע לחזה״"],
           [10.4, "״הגיע לחזה, חתך את הראש ונתנו למי שזכה בו״"], [13.2, "״חתך את הכרעים ונתנן למי שזכה בהן. מרק את ההפשט״"],
           [18.6, "״קרע את הלב והוציא את דמו״"], [20.6, "״חתך את הידים ונתנן למי שזכה בהן״"], [23.4, "״עלה לרגל הימנית, חתכה ונתנה למי שזכה בה, ושתי ביצים עמה״"],
@@ -49,7 +50,7 @@
           [33.4, "״עלה לדפן הימנית, היה חותך ויורד עד השדרה... חתכה ונתנה למי שזכה בה, והכבד תלויה בה״"],
           [35.8, "״בא לו לגרה... חתכה ונתנה למי שזכה בה, והקנה והלב והראה תלוים בה״"],
           [38.4, "״בא לו לדפן השמאלית... חתכה ונתנה למי שזכה בה, והשדרה עמה, והטחול תלוי בה״"],
-          [41.4, "״בא לו לעקץ, חותכו ונתנו למי שזכה בו, והאליה ואצבע הכבד ושתי כליות עמו. נטל רגל השמאלי ונתנה למי שזכה בה״"]],
+          [41.4, "״בא לו לעקץ, חותכו ונתנו למי שזכה בו, והאליה ואצבע הכבד ושתי כליות עמו. נטל רגל השמאלי ונתנה למי שזכה בה״"]].map((c) => (c[0] > 3 ? [c[0] + HEF_ADD, c[1]] : c)),
         text: "מי שזכה בשחיטה תולה את הטלה באונקלי שבעמודים הננסין, מפשיט עד החזה, ומנתח אותו אבר אבר; כל אבר ניתן למי שזכה בו, כסדר המשנה. העמוד והאונקלי, ומי מן הכהנים מפשיט — בחירת מודל.",
         refs: [["תמיד ד, ב", "Mishnah_Tamid.4.2"], ["תמיד ד, ג", "Mishnah_Tamid.4.3"]], lamps: null };
       for (const o of Object.keys(DATA.orders || {})) { const L = DATA.orders[o], i = L.indexOf("dam"); if (i >= 0 && L.indexOf("hefshet") < 0) L.splice(i + 1, 0, "hefshet"); }
@@ -300,8 +301,8 @@
         return [[0, [64, 64, 48], [60, 18, 8]], [3.5, [64, 64, 48], [60, 18, 8]], [6.5, E, T], [19.4, E, T], [21.2, [36, 27, 26], [20, 18.5, -3]], [30, [35, 26.5, 24], [20, 18.5, -3]]]; },
       // RAMP_THROW_701 (הכרעת יוני, 23.12.2026: ״84. א״ - זורק מראש הכבש): קודם המבט הרחב, כמו שהיה; כשהכהן עולה - העין מתקרבת מדרום־מזרח, ומלמעלה (כדי שהסגן,
       // העומד לימינו של הכהן הגדול, לא יסתיר אותו), ורואים את ראש הכבש, את האיבר מעל הרווח ואת המערכה; ובסוף, בעריכה - אל המערכה. המרחק והגובה - בחירת מודל
-      haalaah: () => { const E0 = V3(82, 46, 42), T0 = V3(57, 24, 8), E1 = V3(74, 35, 39), T1 = V3(58, 22.6, 18), E2 = V3(71, 33, 28), T2 = V3(56.5, 24, 9);
-        return [[0, E0, T0], [3.0, E0, T0], [6.0, E1, T1], [18.8, E1, T1], [20.6, E2, T2], [30, E2, T2]]; },
+      haalaah: () => { const E0 = V3(82, 46, 42), T0 = V3(57, 24, 8), E1 = V3(74, 35, 39), T1 = V3(58, 22.6, 18), E2 = V3(51.5, 31.5, 17), T2 = V3(59.4, 26.6, 3.4);
+        return [[0, E0, T0], [3.0, E0, T0], [6.0, E1, T1], [18.8, E1, T1], [23.2, E2, T2], [30, E2, T2]]; },   // ARR_REACH_701: העריכה - מדרום־מערב, מקרוב
       // NIGHT_VIEWS_209: the lamb - first from above the hall (as the hall's own eye), the slaughterer going in to the lambs' room
       // (its south-west room) and out with the lamb; when they reach the gate, a cut to the court, south-east of the gate, where it is
       // given to drink from the gold cup and examined by the torch's light (12-22.5). A cut, not a flight: every way from above the
@@ -2570,6 +2571,8 @@
       const fig = (k) => W.figs[k], P = (k) => W.props[k];
       const a = {
         tau, prev: prevId,
+        // CARRY_PACE_701: אותו שלב, d שניות אחר כך - כל מה שנקרא ממנו מתאחר ב־d (הזמנים שבתסריט נשארים כמו שהם)
+        later(d) { const b = API(tau - d, id, prevId); b.fx = (name, t) => { N.fx.push([id, name, t + d]); }; return b; },
         from(k, fb) { const s = S0[k]; return s && s.vis ? [s.x, s.z] : fb; },
         seen(k) { return !!(S0[k] && S0[k].vis); },
         path(p, q) { return route(p, q); },
@@ -3500,11 +3503,23 @@
     // by the altar). The first: the head, then the right hind leg; the second: the forelegs; the sixth: the entrails in their dish (the
     // cleaning, "על שלחנות של שיש שבין העמודים", not shown); the fourth: the breast, then the neck; the fifth: the two flanks; the third:
     // the tail with the fat tail, and the left hind leg. The times of each - model choices
+    // CARRY_PACE_701 (23.12.2026): הדרך מן הטבעת אל האונקלי - כעשרים וארבע אמות - נעשתה בפחות משתי שניות, בריצה, ודרך אחד מן האוחזים בטלה שעומד בצפונו. עכשיו בהליכה
+    // (כארבע אמות בשנייה), ממזרח לעומדים, בין שתי עמודות של טבעות; וכל מה שאחרי התלייה מתאחר (later). CARRY_WAY - הדרך. הזמנים - בחירת מודל
+    const CARRY_WAY = (pick, at) => { const [rx, rz] = RING2; return [pick, [rx + 2.8, rz - 1.4], [rx + 2.8, Math.max(rz - 7.5, HOOK()[2] + 6)], at]; };
     SC.hefshet = (a) => {
       const [rx, rz] = RING2, h = HOOK(), hx = h[0], hz = h[2], at = FLAY_AT(hx, hz), to = [hx + 1.5, hz + 1.9];   // (he stands by the lamb's side, east of it - it is seen)
       const [lx, lz] = LAMB_AT();
       a.lamb(lx, lz, 0, 0, "bound");
-      a.lambGone(3.1);
+      a.lambGone(3.1 + HEF_ADD);
+      a.set("p1h", 0, 0); a.set("p1l", 0, 0);
+      a.gone("mizrak", 0);
+      // LAMB_CARRY_701: קודם מרים את הטלה על זרועותיו, ואז נושא אותו אל האונקלי; הסכין אינה בידו כשהוא נושא, והיא חוזרת בהפשט
+      a.gone("knife", 0.3); a.hold("s1", "knife", "R", 3.2 + HEF_ADD);
+      { const pick = CARRY_AT(lx, lz); a.walk("s1", [a.from("s1", [lx + 2.25, lz - 0.62]), pick], 0, 0.4, { yaw: -Math.PI / 2 });
+        const put = liftCarry(a, "s1", lx, lz, 0.4, 1.3, 3.1 + HEF_ADD);
+        a.walk("s1", CARRY_WAY(pick, at), 1.35, 3.1 + HEF_ADD, { carry: true, yaw: Math.atan2(-0.85, -0.75) });   // ARMS_SIDE_701: פניו אל התלוי ממש (היה מוסט בעשר מעלות, ויד שמאל נשלחה לימינו)
+        put(); }
+      a = a.later(HEF_ADD);   // CARRY_PACE_701
       a.set("hung", 1, 3.1);
       a.ramp("flay", 0, 0.62, 3.4, 10);
       a.set("hHead", 1, 10.6);
@@ -3512,14 +3527,7 @@
       a.set("hFore", 1, 20.8);
       a.set("hRH", 1, 23.6);
       a.set("hung", 0, 42.2);
-      a.set("p1h", 0, 0); a.set("p1l", 0, 0); a.set("p1h", 1, 10.6); a.set("p1l", 1, 23.6);
-      a.gone("mizrak", 0);
-      // LAMB_CARRY_701: קודם מרים את הטלה על זרועותיו, ואז נושא אותו אל האונקלי; הסכין אינה בידו כשהוא נושא, והיא חוזרת בהפשט
-      a.gone("knife", 0.3); a.hold("s1", "knife", "R", 3.2);
-      { const pick = CARRY_AT(lx, lz); a.walk("s1", [a.from("s1", [lx + 2.25, lz - 0.62]), pick], 0, 0.4, { yaw: -Math.PI / 2 });
-        const put = liftCarry(a, "s1", lx, lz, 0.4, 1.3, 3.1);
-        a.walk("s1", [pick, [rx + 1.8, rz - 4], at], 1.35, 3.1, { carry: true, yaw: Math.atan2(-0.85, -0.75) });   // ARMS_SIDE_701: פניו אל התלוי ממש (היה מוסט בעשר מעלות, ויד שמאל נשלחה לימינו)
-        put(); }
+      a.set("p1h", 1, 10.6); a.set("p1l", 1, 23.6);
       // FLAY_HANDS_501 (יוני, 9.12.2026: ״בהפשט, הידיים מחבקות את הטלה במקום להפשיט אותו, וגם אותו דבר הסכין, בכלל לא נמצא אחרי הטלה״):
       // יד ימין עם הסכין על הטלה התלוי, בקו שבו העור נפרד (הוא יורד עם ההפשט), ויד שמאל מושכת את העור מעליו; בין ההפשטות - הסכין
       // במקום האבר שהוא מנתח עכשיו (הראש למטה, הרגליים האחוריות למעלה). הגבהים - בחירת מודל
@@ -3788,21 +3796,31 @@
     const toYaw = (p, q) => Math.atan2(q[0] - p[0], q[q.length - 1] - p[1]);
     const RT_YAW = () => toYaw(RTOP(), PYRE(0));
     // ״חוזר ועורך אותן על האש״: מראש הכבש אל ליד המערכה, נוטל את הצינורא שמונחת שם, ומסדר בה את האיברים שעל האש, זה אחר זה
-    const arrange = (a, k, t0, t1, from) => {
-      const p = ARR(), yw = toYaw(p, PYRE(1)), lie = A(57.6, 5.9);
-      a.put("tool2", lie[0], TOP + 0.04, lie[1], 0, 0.9);
-      a.walk(k, [from || RTOP(), A(59.8, 9.6), p], t0, t0 + 1.5, { yaw: yw });
-      a.hold(k, "tool2", "R", t0 + 1.6);
+    // ARR_REACH_701 (הבדיקה של הידיים, 23.12.2026): העורך עמד רחוק מן המערכה (2.4 עד 3.8 אמות מן האיברים), וראש הצינורא נשאר באוויר, עד אמה ושליש מהם; והיא קפצה אל
+    // ידו מן המקום שבו שכבה. עכשיו הוא מתכופף אליה ונוטל אותה, עוקף את ערמת הגחלים שלרגלי המערכה, ועומד אצלה ממש (ARG): ראש הצינורא מגיע אל כל אחד משלושת
+    // האיברים, והוא פונה אל כל אחד מהם. ARR_ALL - כל העריכה, מן הרגע שהוא עוזב את ראש הכבש. המקומות והזמנים - בחירת מודל
+    const ARG = () => A(59.1, 2.2), ARR_ALL = 8.2;
+    const arrange = (a, k, t0, from) => {
+      const p = ARG(), lie = A(58.05, 6.3), by = A(57.85, 7.35), ord = [1, 3, 5], per = 1.15, tW = t0 + 4.7, YW = ord.map((i) => toYaw(p, PYRE(i)));
+      a.put("tool2", lie[0], TOP + 0.04, lie[1], 0, Math.PI);   // (בית ידה אליו)
+      a.walk(k, [from || RTOP(), A(59.4, 9.6), by], t0, t0 + 2.0, { yaw: Math.PI });
+      a.work(k, () => ({ R: [lie[0], TOP + 0.08, lie[1] + 0.3], lean: 0, stoop: 1 }), t0 + 2.05, t0 + 2.95);
+      a.hold(k, "tool2", "R", t0 + 2.5);
+      a.walk(k, [by, A(57.7, 5.6), A(57.9, 3.6), p], t0 + 2.95, t0 + 4.65, { hold: true, yaw: YW[0] });
+      const at = (tau) => { const u = Math.max(0, tau - tW) / per, n = Math.min(ord.length - 1, Math.floor(u)); return { n, v: u - n, yaw: n > 0 ? lerp(YW[n - 1], YW[n], smooth(clamp((u - n) / 0.35, 0, 1))) : YW[0] }; };
+      if (a.tau >= tW) a.at(k, p[0], p[1], at(a.tau).yaw, tW);
       a.work(k, (tau) => {
-        const f = W.figs[k].st, per = 1.15, u = Math.max(0, tau - t0 - 1.7) / per, i = Math.floor(u), v = u - i, w = Math.sin(v * Math.PI);
-        const g = PYRE([1, 3, 0, 5][i % 4]), sn = Math.sin(f.yaw), c = Math.cos(f.yaw), H0 = [f.x + sn * 0.4 - c * 0.22, f.y + 1.75, f.z + c * 0.4 + sn * 0.22];
-        const D3 = [g[0] - sn * 0.25 * (1 - w), g[1] + 0.05 + 0.3 * (1 - w), g[2] - c * 0.25 * (1 - w)];   // (ראש הצינורא: יורד אל האיבר, דוחף אותו מעט, ועולה)
-        const vx = D3[0] - H0[0], vy = D3[1] - H0[1], vz = D3[2] - H0[2], L = Math.hypot(vx, vy, vz) || 1, d = [vx / L, vy / L, vz / L];
-        return { R: [D3[0] - d[0] * 1.12, D3[1] - d[1] * 1.12, D3[2] - d[2] * 1.12], L: [D3[0] - d[0] * 0.62, D3[1] - d[1] * 0.62, D3[2] - d[2] * 0.62], lean: 0.12 };
-      }, t0 + 1.7, t1);
+        const f = W.figs[k].st, q = at(tau), w = q.v < 1 ? Math.sin(q.v * Math.PI) : 0;
+        const g0 = PYRE(ord[Math.max(0, q.n - 1)]), g1 = PYRE(ord[q.n]), m = q.n > 0 ? smooth(clamp(q.v / 0.35, 0, 1)) : 1, g = [lerp(g0[0], g1[0], m), g1[1], lerp(g0[2], g1[2], m)];
+        const sn = Math.sin(f.yaw), c = Math.cos(f.yaw), yH = f.y + 3.28;   // (המערכה גבוהה כמעט כקומתו: ידיו מורמות, ובית היד עובר מעל שפתה, ולא דרך העצים)
+        const D3 = [g[0] - sn * 0.25 * (1 - w), g[1] + 0.1 + 0.27 * (1 - w), g[2] - c * 0.25 * (1 - w)];   // (ראש הצינורא: יורד אל האיבר, דוחף אותו מעט, ועולה)
+        const R0 = [f.x - c * 0.12, f.z + sn * 0.12], ux = D3[0] - R0[0], uz = D3[2] - R0[1], ul = Math.hypot(ux, uz) || 1, dy = yH - D3[1], fl = Math.sqrt(1.23 * 1.23 - dy * dy);
+        const Rh = [D3[0] - ux / ul * fl, yH, D3[2] - uz / ul * fl], m2 = 0.32 / 1.23;
+        return { R: Rh, L: [lerp(Rh[0], D3[0], m2), lerp(Rh[1], D3[1], m2), lerp(Rh[2], D3[2], m2)], lean: 0.16 };
+      }, tW, t0 + ARR_ALL);
     };
     // שלב העלאת האיברים בתמיד התארך, כדי שגם העריכה תיראה
-    const ARR_ADD = 4;
+    const ARR_ADD = 7.3;
     { const L = DATA.stages && DATA.stages.haalaah; if (L && !L.add701) { L.add701 = ARR_ADD; L.dur += ARR_ADD; L.caps = (L.caps || []).concat([[19.4, "״ואחר שזורקן חוזר ועורך אותן על האש״ (רמב״ם, מעשה הקרבנות ו, ד)"]]); } }
     SC.haalaah = (a) => {
       a.go("e", [RX0(), onRamp(0)[1] + 0.6], 0, 5, { yaw: -HP });   // PACE_215: from the ulam's steps round the altar (3 s until 2.0.14)
@@ -3817,10 +3835,10 @@
         a.fx("hiss", t + 3.5);   // SOUND_211
         a.fly("p" + (2 * i + 1), PYRE(2 * i), t + 2.55, t + 3.4, 2.0);
         a.fly("p" + (2 * i + 2), PYRE(2 * i + 1), t + 2.68, t + 3.53, 2.0);
-        a.gone("p" + (2 * i + 1), 23.9); a.gone("p" + (2 * i + 2), 23.9);   // (הם נשארים על האש עד סוף השלב)
+        a.gone("p" + (2 * i + 1), 19 + ARR_ALL); a.gone("p" + (2 * i + 2), 19 + ARR_ALL);   // (הם נשארים על האש עד סוף השלב)
         if (i < 2) a.walk("e", [RE, A(51.8, 15.5), [RX0(), onRamp(2 * i + 2)[1] + 0.6]], t + 3.45, t + 5.0, { yaw: -HP });
       }
-      arrange(a, "e", 19.0, 23.9, RE);
+      arrange(a, "e", 19.0, RE);
       a.tag("e", "מעלה האברים למזבח", 1, 18.9);
       a.tag("e", "חוזר ועורך אותם על האש", 18.9);
       // HP_TAMID_A2: Tamid 7:3 (88:40) "בזמן שכהן גדול רוצה להקטיר, היה עולה בכבש והסגן בימינו. הגיע למחצית הכבש, אחז הסגן בימינו
@@ -3881,7 +3899,7 @@
         a.gone("p" + (7 + i), t + 4.6);
         a.walk(k, [ARR(), A(51.4, 12.2), A(50.8, 34 + i * 1.6)], t + 3.6, t + 5.6);
       });
-      if (a.seen("e")) a.walk("e", [a.from("e", ARR()), A(51.4, 12.2), A(50.8, 38.4)], 0.2, 4.4);   // (עורך האיברים יורד לפני שהם עולים)
+      if (a.seen("e")) a.walk("e", [a.from("e", ARG()), A(51.4, 12.2), A(50.8, 38.4)], 0.2, 4.4);   // (עורך האיברים יורד לפני שהם עולים)
       // PACE_215: meanwhile the wine's priest to his place by the ramp, the deputy (with the flags) to its foot, and the two trumpeters to
       // the marble table (until 2.0.14 they all ran there in the first seconds of the next stage, some 120 amot in 5 s)
       a.go("s13", [RX0(), onRamp(8)[1] + 0.6], 3, 13, { yaw: -HP });
@@ -5821,6 +5839,7 @@
       KC.zarF = "״וכן ההפשט והנתוח... כשרה בזרים״ (רמב״ם, ביאת מקדש ט, ו) — הבעלים מפשיט";
       KC.or = "העור: ״וכל העורות מחלקין אותן אנשי משמר ביניהן מערב שבת לערב שבת״ (רמב״ם, מעשה הקרבנות ה, כ)";
       const OWN_AT = () => { const [lx, lz] = LAMB_AT(), SB = SBV(); return [lx + W.lamb.thL.x + SB.sx, lz + W.lamb.thL.z + SB.sz]; };
+      const FL_ADD = 4.1;   // CARRY_PACE_701: כמה התארכה הדרך אל האונקלי; FL_T וכל מה שאחרי התלייה - בשעון המאוחר (later)
       const FL_T = { hang: 7.8, skin: 15.1, give: 16.1, cut0: 16.8, cut1: 19.0, take: 20.2 };
       const flayGive = (a, limbs) => {
         const [lx, lz] = LAMB_AT(), h = HOOK(), hx = h[0], hz = h[2], at = FLAY_AT(hx, hz), to = [hx + 1.65, hz + 1.95], wait = [hx + 3.0, hz + 3.5], pick = CARRY_AT(lx, lz), T = FL_T, yF = Math.atan2(-0.85, -0.75);   // (פניו אל התלוי ממש)
@@ -5828,9 +5847,11 @@
         // הבעלים: מרים את הבהמה הקשורה, נושא אותה על זרועותיו אל האונקלי ותולה אותה
         a.walk("own", [a.from("own", OWN_AT()), pick], 4.0, 4.9, { yaw: -HP });
         a.gone("knife", 4.85);   // (הסכין אינה בידו כשהוא נושא; היא חוזרת בהפשט)
-        const put = liftCarry(a, "own", lx, lz, 4.9, 6.0, T.hang);   // LAMB_CARRY_701
-        a.walk("own", [pick, [RING2[0] + 1.8, RING2[1] - 4], at], 6.05, T.hang, { carry: true, yaw: yF });
+        const put = liftCarry(a, "own", lx, lz, 4.9, 6.0, T.hang + FL_ADD);   // LAMB_CARRY_701
+        a.walk("own", CARRY_WAY(pick, at), 6.05, T.hang + FL_ADD, { carry: true, yaw: yF });
         put();
+        a.at("s5", hx + 4.0, hz + 2.6, Math.PI + 0.9, 0);
+        const a0 = a; a = a.later(FL_ADD);   // CARRY_PACE_701
         a.lambGone(T.hang);
         a.set("hung", 1, T.hang);
         a.hold("own", "knife", "R", T.hang + 0.1);
@@ -5846,7 +5867,6 @@
         a.hold("own", "hide", "R", T.skin);
         a.pose("own", "carry", T.skin, T.give);
         a.face("own", toYaw(at, to), T.skin + 0.1);
-        a.at("s5", hx + 4.0, hz + 2.6, Math.PI + 0.9, 0);
         a.walk("s5", [[hx + 4.0, hz + 2.6], to], 13.8, 15.0, { yaw: toYaw(to, at) });
         a.pose("s5", "offer", 15.2, T.give);
         a.hold("s5", "hide", "R", T.give);
@@ -5862,20 +5882,20 @@
         a.hold("own", load, "R", T.cut1); a.pose("own", "carry", T.cut1, T.take); a.face("own", toYaw(at, to), T.cut1 + 0.1);
         // הכהן שזרק: מן הדרום, אחרי שפיכת השיריים, במערב המזבח ובין הטבעות (OLAH_ROUND_701, BACK_WALK_701), ממתין, ומקבל את האיברים
         const sp = SH.ringsLayout && fnc(SH.ringsLayout.spots) ? [...new Set(SH.ringsLayout.spots().map((q) => Math.round(q[0] * 10) / 10))].sort((p, q) => p - q) : [], lane = sp.length > 2 ? (sp[1] + sp[2]) / 2 : 48;
-        a.walk("s2", [a.from("s2", YS(13.9)), A(38.3, 13.6), A(38.2, -21.4), ...(altN() < -12 ? [] : [[lane, -13.6]]), [lane, -39.6 + (SH.slaughterZ || 0)], wait], 0, 8.6, { yaw: toYaw(wait, at) });
+        a0.walk("s2", [a.from("s2", YS(13.9)), A(38.3, 13.6), A(38.2, -21.4), ...(altN() < -12 ? [] : [[lane, -13.6]]), [lane, -39.6 + (SH.slaughterZ || 0)], wait], 0, 8.6 + FL_ADD, { yaw: toYaw(wait, at) });
         a.walk("s2", [wait, to], 18.6, 19.5, { yaw: toYaw(to, at) });
         a.pose("s2", "offer", 19.6, T.take);
         a.hold("s2", load, "R", T.take);
         a.pose("s2", "carry", T.take);
         return { at, to };
       };
-      stg("olahF", "עולה — הפשט ונתוח", 22.4, [[0.2, PK("KC.hfs")], [15.2, KC.or], [19.2, KC.yah]]);
+      stg("olahF", "עולה — הפשט ונתוח", 22.4 + FL_ADD, [[0.2, PK("KC.hfs")], [15.2 + FL_ADD, KC.or], [19.2 + FL_ADD, KC.yah]]);
       SC.olahF = (a) => {
         flayGive(a, true);
-        a.tag("s2", "כהן אחד — כל האיברים בבזך אחד", FL_T.take + 0.1);
+        a.later(FL_ADD).tag("s2", "כהן אחד — כל האיברים בבזך אחד", FL_T.take + 0.1);
       };
       KC.arr = "״ואחר שזורקן חוזר ועורך אותן על האש״ (רמב״ם ו, ד)";   // RAMP_THROW_701
-      stg("olahE", "עולה — המליחה וההעלאה", 31.2, [[0.2, PK("KC.ram")], [15.6, PK("KC.up")], [19.4, PK("KC.fire")], [22.4, KC.arr]]);
+      stg("olahE", "עולה — המליחה וההעלאה", 34.4, [[0.2, PK("KC.ram")], [15.6, PK("KC.up")], [19.4, PK("KC.fire")], [22.4, KC.arr]]);
       SC.olahE = (a) => {
         const h = HOOK(), at = FLAY_AT(h[0], h[2]), s = onRamp(2), stand = [RX0(), s[1] + 0.6];
         a.hold("s2", "bzk", "R", 0);
@@ -5909,13 +5929,13 @@
         a.pose("s2", "throw", 19.6, 20.4);
         a.gone("bzk", 19.6);
         a.hold("s2", "bzkE", "R", 19.6);
-        for (let i = 1; i <= 5; i++) { a.put("p" + i, RT[0] + Math.sin(yT) * 0.5 + (i - 3) * 0.08, yR + 1.35, RT[1] + Math.cos(yT) * 0.5, 19.6); a.fly("p" + i, PYRE(i - 1), 19.7 + i * 0.09, 20.6 + i * 0.09, 2.0); a.gone("p" + i, 26.6); }
+        for (let i = 1; i <= 5; i++) { a.put("p" + i, RT[0] + Math.sin(yT) * 0.5 + (i - 3) * 0.08, yR + 1.35, RT[1] + Math.cos(yT) * 0.5, 19.6); a.fly("p" + i, PYRE(i - 1), 19.7 + i * 0.09, 20.6 + i * 0.09, 2.0); a.gone("p" + i, 21.6 + ARR_ALL); }
         a.fx("hiss", 20.8);
         a.tag("s2", "כהן — זורק מראש הכבש אל המערכה", 19.3, 21.6);
         { const q = A(62.3, 14.2); a.put("bzkE", q[0], null, q[1], 21.3); }
-        arrange(a, "s2", 21.6, 26.6);
-        a.tag("s2", "חוזר ועורך אותם על האש", 22.4, 26.6);
-        a.walk("s2", [ARR(), A(51.4, 12.2), A(51.2, 36)], 26.9, 31.0, { yaw: -HP });
+        arrange(a, "s2", 21.6);
+        a.tag("s2", "חוזר ועורך אותם על האש", 22.4, 21.6 + ARR_ALL);
+        a.walk("s2", [ARG(), A(51.4, 12.2), A(51.2, 36)], 30.1, 34.2, { hold: true, yaw: -HP });
       };
       // ---- the shelamim: in the south of the altar (answer ד), the waving east of it (ה)
       // SHL_EAST_502 (יוני, 10.12.2026: ״הבעלים מדלג על הכבש בניסיון לשוחטו (אולי תמצא מקום נקי בלי אלמנטים שיכולים לתקוע?)״; ״כשהם
@@ -6010,8 +6030,9 @@
       // ASHAM_FLAY_700 (יוני, 19.12.2026: ״למה אין הפשט וניתוח באשם ובעולה?״): שלב ההפשט באשם, בין הזריקה לאימורים: האיל תלוי
       // באונקלי, הכהן מפשיט את עורו ומוציא את האימורין, והולך בהם אל הכבש - ״ומפשיט ומוציא האימורין ומולחן וזורקן על גב האשים״ (רמב״ם,
       // מעשה הקרבנות ט, א; 341:148). אין כאן ניתוח לנתחים כבעולה (הרמב״ם אינו מזכיר ניתוח באשם). המקום, הדרך והזמנים - בחירת מודל
-      stg("ashF", "אשם — הפשט והוצאת האימורין", 24.8, [[0.2, "״ומפשיט ומוציא האימורין ומולחן וזורקן על גב האשים״ (רמב״ם, מעשה הקרבנות ט, א). " + KC.zarF], [7.4, KA.kind], [15.2, KC.or], [20.2, "האימורין — אל המזבח"]]);
-      const eimOff = (a, r) => {   // מן האונקלי אל הכבש, והאימורים בידיו
+      stg("ashF", "אשם — הפשט והוצאת האימורין", 24.8 + FL_ADD, [[0.2, "״ומפשיט ומוציא האימורין ומולחן וזורקן על גב האשים״ (רמב״ם, מעשה הקרבנות ט, א). " + KC.zarF], [7.4 + FL_ADD, KA.kind], [15.2 + FL_ADD, KC.or], [20.2 + FL_ADD, "האימורין — אל המזבח"]]);
+      const eimOff = (a0, r) => {   // מן האונקלי אל הכבש, והאימורים בידיו
+        const a = a0.later(FL_ADD);   // CARRY_PACE_701
         a.walk("s2", [r.to, ...roundNW(), [38.4, -10], A(38.3, 13.0), YS(14.6)], 20.5, 24.6, { carry: true, yaw: Math.PI });
         a.tag("s2", "כהן — האימורים בידו", FL_T.take + 0.1);
       };
@@ -6316,7 +6337,7 @@
         a.tag("s2", "כהן — המזרק בידו", 14.0, 21.6);
       };
       // FLAY_ISRAEL_701: גם בחטאת - ״ומפשיטה ומפריש האימורים ומולחן וזורקן על גבי האשים״ (רמב״ם, מעשה הקרבנות ז, א; 341:113). עד כאן האימורים הופיעו ביד הכהן, בלי הפשט
-      stg("chtF", "חטאת — הפשט והוצאת האימורים", 24.8, [[0.2, "״ומפשיטה ומפריש האימורים ומולחן וזורקן על גבי האשים״ (רמב״ם, מעשה הקרבנות ז, א). " + KC.zarF], [15.2, KC.or], [20.2, "האימורים — אל המזבח"]]);
+      stg("chtF", "חטאת — הפשט והוצאת האימורים", 24.8 + FL_ADD, [[0.2, "״ומפשיטה ומפריש האימורים ומולחן וזורקן על גבי האשים״ (רמב״ם, מעשה הקרבנות ז, א). " + KC.zarF], [15.2 + FL_ADD, KC.or], [20.2 + FL_ADD, "האימורים — אל המזבח"]]);
       SC.chtF = (a) => {
         dayAltar(a);
         { const o = OWN_AT(); a.at("own", o[0], o[1], -HP, 0); a.at("s2", ...YS(13.9), Math.PI, 0); }   // (אחרי הדגמת הדם: כל אחד במקומו)
@@ -6340,7 +6361,7 @@
       CAMK.chtE = () => [[0, ...swPick(1)], [4, V3(46, F + 22, 48), V3(47, F + 1, 37)], [6.4, V3(71, F + 10, 47), V3(60, F + 3, 38)]].concat([[8.0, V3(72, TOP + 6, 26), V3(60, TOP - 1, 20)], [9.4, ...thrE()], [11.4, ...thrE()],   // FIRE_NEAR_502   // RAMP_THROW_701
         [12.4, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]], [22, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]]]);
       CAMK.ashS = () => CAMK.olahS(); CAMK.ashD = () => CAMK.olahD(); CAMK.ashE = () => CAMK.chtE();
-      CAMK.ashF = () => CAMK.olahF().slice(0, -1).concat([[20.4, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4, [30, F + 12, -22], [38.4, F + 1, -8]], wEye(23.7, -2, 5), [24.8, ...swPick(1)]]);   // ASHAM_FLAY_700: כבעולה, ובסוף אחרי הכהן אל הכבש   // ASHAM_700: כעולה וכחטאת
+      CAMK.ashF = () => CAMK.olahF().slice(0, -1).concat([[20.4 + FL_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4 + FL_ADD, [30, F + 12, -22], [38.4, F + 1, -8]], wEye(23.7 + FL_ADD, -2, 5), [24.8 + FL_ADD, ...swPick(1)]]);   // ASHAM_FLAY_700: כבעולה, ובסוף אחרי הכהן אל הכבש   // ASHAM_700: כעולה וכחטאת
       VIEW.ashS = () => VIEW.olahS(); VIEW.ashD = () => VIEW.olahD(); VIEW.ashE = () => VIEW.chtE(); VIEW.ashF = () => VIEW.olahF(); CAMK.chtF = () => CAMK.ashF(); VIEW.chtF = () => VIEW.olahF();   // FLAY_ISRAEL_701
       VIEW.chtS = () => VIEW.olahS();   /* FABLE_700 (10): VIEW.olahS מוגדר בהמשך - עד כאן היה כאן ריק */ VIEW.chtE = () => swPick(1);
       const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlT", "shlE"], cht: ["chtS"], chtE: ["chtF", "chtE"], ash: ["ashS", "ashD", "ashF", "ashE"], dsh: ["dshT", "dshP", "dshO", "dshW"] };   // DESHEN_OUT_700: dsh   // ASHAM_700: ash
@@ -6352,7 +6373,7 @@
       // FIRE_NEAR_502 (יוני, 10.12.2026: ״לא רואים את הקרבת כל האברים בחטאת״): the eye on the altar's top nearer - the priest at the ramp's
       // head and the pyre before him, some nine amot away (until now from 70, TOP + 7, 24: the parts flew small)
       // RAMP_THROW_701: thrE - הזורק בראש הכבש, הרווח שלפניו והמערכה, מן הצד (ממזרח); arrE - העריכה, ליד המערכה
-      const thrE = () => [V3(71.6, TOP + 4.4, 11.6), V3(61.3, TOP + 1.3, 8.2)], arrE = () => [V3(64.6, TOP + 5.2, 11.4), V3(59.9, TOP + 1.7, 3.6)];
+      const thrE = () => [V3(71.6, TOP + 4.4, 11.6), V3(61.3, TOP + 1.3, 8.2)], arrE = () => [V3(54.6, TOP + 4.6, 9.8), V3(59.8, TOP + 2.4, 2.6)], pikE = () => [V3(50.5, TOP + 6.5, 13.5), V3(59.0, TOP + 1.4, 6.6)], extE = () => [V3(64.5, TOP + 7.5, 14.5), V3(56.5, TOP + 0.8, 8.0)];   // ARR_REACH_701: מדרום־מערב - רואים את ידיו, את הצינורא ואת האיברים (ממזרח הסתירה אותו המערכה)
       // KORBAN_VIEW_502 (יוני, 10.12.2026: ״שתנה למבט מהצד שיראו על מה הוא סומך״): הסמיכה מן הצד (מצפון לראש, בגובה הידיים), והשחיטה
       // מדרום־מזרח, נמוך - הסכין על הגרון, החתך והמזרק שתחתיו. עד כאן מאחורי הבעלים ומעליו. המקומות - בחירות מודל
       const lsCam = (lx, lz) => { const hd = headAt(lx, lz, -HP), tl = (W && W.lamb && W.lamb.thL) || { x: 0.74, z: 0.75 }, th = [lx + tl.x, lz + tl.z], fy = floorAt(lx, lz);
@@ -6364,12 +6385,14 @@
         olahS: () => { const [lx, lz] = LAMB_AT(), C2 = lsCam(lx, lz); return [[0, RK(47.5, F + 4.6, -25.5), RK(41.2, F + 0.7, -30.3)], [2.4, RK(47.5, F + 4.6, -25.5), RK(41.2, F + 0.7, -30.3)], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, RK(45.6, F + 2.9, -27.4), RK(41.6, F + 0.4, -30.3)]]; },
         // HOLACHA_701: גם בהולכה הראשונה, מן הבהמה אל הקרן המזרחית־צפונית, העין מלווה את הכהן (עד כאן רצה לפניו, והוא יצא מן התמונה)
         olahD: () => [[0, RK(47, F + 6, -24), RK(42, F + 1, -29.5)]].concat(holEye(0.2, 4.6, "olah1", () => { const [lx, lz] = LAMB_AT(); return [[lx - 1.0, lz + 1.4], [RING2[0] - 0.6, altN() < -12 ? altN() - 1.3 : -9.6], A(71.6, -21.4), A(72.4, -20.4)]; }), thr()),
-        olahF: () => [[0, ...swPick(1)], wEye(2.3, 2, 3), wEye(3.4, -8, -8), [2.6 + BACK_ADD, RK(44, F + 6, -24), RK(42, F + 1, -30)], [4.6 + BACK_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],   // BACK_WALK_701
+        olahF: () => [[0, ...swPick(1)], wEye(2.3, 2, 3), wEye(3.4, -8, -8), [2.6 + BACK_ADD, RK(44, F + 6, -24), RK(42, F + 1, -30)], [6.6, RK(44, F + 6, -24), RK(42, F + 1, -30)], [7.8 + FL_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4 + FL_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],   // BACK_WALK_701; CARRY_PACE_701: העין אחרי הנושא
+        // CARRY_PACE_701: בעבודת הבוקר העין עמדה כל השלב מול האונקלי, והנושא בא מאחוריה. עכשיו היא רואה את ההרמה, ובאה אחריו
+        hefshet: () => [[0, RK(47.4, F + 5.6, -24.6), RK(42, F + 1, -30.4)], [1.6, RK(47.4, F + 5.6, -24.6), RK(42, F + 1, -30.4)], [3.2 + HEF_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [46 + HEF_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],
         olahE: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [29, F + 11, 40], [38.8, F + 1.2, 31]],
           // KIYOR_CAM_502 (יוני, 10.12.2026: המצלמה ב־58 בתוך עצם כתום): הכלי שליד המזבח (x 36.5-39.9, z 34.5-37.9). RAMP_THROW_701: מדרום לו ומעליו, אחרי הכהן שעוקף אותו
           // אל רגל הכבש (עד כאן מילא הכלי את התמונה, והכהן היה מחוצה לה)
           [7.5, V3(29.5, F + 9.5, 46.5), V3(45.5, F + 1.2, 39.5)],
-          [9.3, V3(42.2, F + 6.2, 39.4), V3(48.5, F + 2.0, 32.7)], [10.6, V3(42.0, F + 6.0, 39.2), V3(48.5, F + 2.1, 32.7)], [15.0, V3(42.0, F + 6.0, 39.2), V3(48.5, F + 2.2, 32.7)], [16.6, V3(50, F + 9.5, 47), V3(52.6, F + 3.4, 29.6)], [18.0, V3(66.5, TOP + 5.4, 31), V3(58.8, TOP - 0.4, 17.5)], [19.2, ...thrE()], [21.4, ...thrE()], [22.9, ...arrE()], [31.2, ...arrE()]],   // RAMP_THROW_701; ובעלייתו המבט מאחוריו, מדרום (עד כאן עבר מעליו, ונראה רק הכבש)
+          [9.3, V3(42.2, F + 6.2, 39.4), V3(48.5, F + 2.0, 32.7)], [10.6, V3(42.0, F + 6.0, 39.2), V3(48.5, F + 2.1, 32.7)], [15.0, V3(42.0, F + 6.0, 39.2), V3(48.5, F + 2.2, 32.7)], [16.6, V3(50, F + 9.5, 47), V3(52.6, F + 3.4, 29.6)], [18.0, V3(66.5, TOP + 5.4, 31), V3(58.8, TOP - 0.4, 17.5)], [19.2, ...thrE()], [21.7, ...thrE()], [21.8, ...pikE()], [24.6, ...pikE()], [26.4, ...arrE()], [29.9, ...arrE()], [31.4, ...extE()], [34.4, ...extE()]],   // RAMP_THROW_701; ובעלייתו המבט מאחוריו, מדרום (עד כאן עבר מעליו, ונראה רק הכבש)
         // SHL_EAST_502: the eyes after the place (east of the altar) and the ways round it
         shlS: () => { const [lx, lz] = SS(), C2 = lsCam(lx, lz), o = [[lx + 6.3, F + 5, lz + 6.4], [lx + 0.2, F + 0.8, lz - 0.2]]; return [[0, ...o], [2.4, ...o], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, [lx + 4.6, F + 3, lz + 4], [lx + 0.4, F + 0.4, lz]]]; },
         shlD: () => { const [lx, lz] = SS(); return [[0, [lx + 5.8, F + 5, lz + 6.4], [lx - 0.2, F + 1, lz - 0.6]]].concat(holEye(0.2, 4.6, "shl1", () => [[lx - 1.0, lz + 1.4], A(75.6, 6.0), A(75.6, -21.6), A(72.4, -20.4)]), thr()); },   // HOLACHA_701
