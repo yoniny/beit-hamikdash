@@ -94,7 +94,8 @@
     };
     const rest = (K, sd) => { for (const s of sd ? [sd] : [1, -1]) armTo(K.arms[s], hangW(K.arms[s]), null, "rest", POLE_HANG[s]); };
     // where he stands: his feet (x, y, z), his face (yaw: 0 to +z, PI/2 to +x) and his lean forward; a point of the house in his frame and back
-    const stand = (K, x, y, z, yaw, lean) => { K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; if (K.bw) stoop(K, 0, 0); };   // (STAND_BENT_700: כל העמדה מתחילה זקופה; מי שכפוף - stoop אחריה)
+    // K.ease (לא חובה; 57-parah.js PARAH_WALKS_701): מי שמקומו מתחלף מרגע לרגע פוסע אל המקום החדש, ואינו קופץ אליו
+    const stand = (K, x, y, z, yaw, lean) => { if (K.ease) [x, y, z, yaw] = K.ease(x, y, z, yaw); K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; if (K.bw) stoop(K, 0, 0); };   // (STAND_BENT_700: כל העמדה מתחילה זקופה; מי שכפוף - stoop אחריה)
     // STAND_BENT_700: עומד וכפוף - במותניים th (עד כ־80 מעלות), והירכיים יורדות d ונסוגות 0.55 ממנו (הברכיים כפופות תחת הכתונת -
     // kidBody של הערכה, כמו בקידוש ידיים ורגליים). ״המסגרת שלו״ (toL, toW, reachL, holdAt) היא אז של הגוף העליון הכפוף, שבו הזרועות
     const stoop = (K, th, d) => {

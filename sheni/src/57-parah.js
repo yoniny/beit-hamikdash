@@ -94,7 +94,7 @@
       D = {};
       // ---- the burning priest, two helpers (priests), two elders who lay their hands on him, two children
       D.P = kohen(0, "parahKohen", null, { waist: true });   // STAND_BENT_700: מותניים - עומד וכפוף אל הצוואר בשחיטה
-      D.H1 = kohen(2, "parahHelper1", null); D.H2 = kohen(4, "parahHelper2", null);
+      D.H1 = kohen(2, "parahHelper1", null, { waist: true });   /* PARAH_WALKS_701: מתכופף אל הכד */ D.H2 = kohen(4, "parahHelper2", null);
       D.E1 = kohen(5, "parahElder1", 0x26262c); D.E2 = kohen(7, "parahElder2", 0x2e2a26);
       D.C1 = kohen(1, "parahChild1", 0xd6ccb4, { beard: "none", sc: 0.6 }); D.C2 = kohen(3, "parahChild2", 0xbcc6cf, { beard: "none", sc: 0.6 });
       // ---- the heifer (57-add208.js SH.oxBuild: a red hide, plain horns) and the two oxen with doors on their backs
@@ -176,7 +176,8 @@
       // the pit: a hollow in the ground, lined with stones - its rim (MODEL CHOICE: its size; its floor the ground's)
       D.pit = new Group(); D.olv.add(D.pit);
       { const R = 4.7; for (const [x, z, lx, lz] of [[0, -R, 2 * R + 0.6, 0.6], [0, R, 2 * R + 0.6, 0.6], [-R, 0, 0.6, 2 * R], [R, 0, 0.6, 2 * R]]) { const b = mk(new BoxGeometry(lx, 0.7, lz), stoneDk, D.pit); b.position.set(x, 0.35, z); }
-        const f = mk(new BoxGeometry(2 * R - 0.6, 0.04, 2 * R - 0.6), std(0x4a4036, { roughness: 1 }), D.pit); f.position.y = 0.02; f.receiveShadow = true; }
+        // PIT_FLOOR_701 (הסריקה הכללית, 23.12.2026): רצפת הגת מונחת על שיפוע ההר (prime). עד כאן היא הייתה לוח ישר, וההר כיסה את חציה המערבי
+        D.pitF = mk(new PlaneGeometry(2 * R - 0.6, 2 * R - 0.6, 14, 14).rotateX(-Math.PI / 2), std(0x4a4036, { roughness: 1 }), D.pit); D.pitF.receiveShadow = true; }
       // the ladder on the pyre's east side
       D.ladder = new Group(); D.olv.add(D.ladder);
       { const x0 = 3.55, x1 = 2.35, H = D.deckY;
@@ -328,7 +329,30 @@
     // a cup held in the left hand, its water and (when given) the ash on it
     const cupIn = (K, cup, ash) => { handW(K, LH, _p); cup.position.set(_p.x, _p.y - 0.05, _p.z); cup.visible = true; if (ash != null) { D.cupW.position.set(_p.x, _p.y + 0.13, _p.z); D.cupW.visible = true; D.cupAsh.position.set(_p.x, _p.y + 0.14, _p.z); D.cupAsh.visible = ash; } };
     const holdCup = (K) => reachL(K, LH, 0.16, KF.sy - 0.55, 0.36, "flat");
+    // PARAH_WALKS_701 (הסריקה הכללית, 23.12.2026 - בדיקת קפיצות המקום): בשריפת הפרה, הכהן ושני העוזרים קפצו לעין ממקום למקום - שלוש עד עשר אמות - בכל פעם
+    // שמעשה אחד נגמר ואחר התחיל (וגם כשהפרה פנתה בדרכה: המוליך והמחמר זזים עמה). עכשיו מי שמקומו התחלף פוסע אליו (3.5 עד 8 אמות בשנייה), ופוסע מעל שפת
+    // הגת כשהיא בדרכו. קפיצה בזמן (הזזת הסרגל), או מעבר למקום אחר (יותר מ־14 אמות) - מיד, כמקודם
+    let tNow = NaN;
+    const rimUp = (x, z) => { const m = Math.abs(Math.max(Math.abs(x - P0.pyre[0]), Math.abs(z - P0.pyre[1])) - 4.7), u = clamp((m - 0.35) / 0.55, 0, 1); return 0.72 * (1 - u * u * (3 - 2 * u)); };
+    const easer = (K) => {
+      const E = { t: NaN, x: 0, z: 0, yaw: 0, tb: NaN, xb: 0, zb: 0, yb: 0, on: false, off: -9 };
+      return (x, y, z, yaw) => {
+        const t = tNow;
+        if (t !== E.t) { E.tb = E.t; E.xb = E.x; E.zb = E.z; E.yb = E.yaw; E.onb = E.on; E.t = t; }   // תמונה חדשה: מן המקום שבו נראה בתמונה הקודמת
+        const dt = t - E.tb, dx = x - E.xb, dz = z - E.zb, d = Math.hypot(dx, dz), go = dt > 0 && dt < 0.6 && t >= T.olv0 && d < 14 && d > (E.onb ? 0.02 : 0.6);
+        E.on = go;
+        let w = yaw;
+        if (go) {
+          const st = Math.min(d, clamp(d / 0.9, 3.5, 8) * dt); x = E.xb + dx / d * st; z = E.zb + dz / d * st; w = Math.atan2(dx, dz); E.off = t;
+          if (d > 0.6 || Math.abs(y - fl(x, z, 160, 260)) > 1.2) y = Math.max(y > P0.top + 1.5 ? y : -1e9, fl(x, z, 160, 260) + rimUp(x, z) + Math.abs(Math.sin(t * 7.5)) * 0.04);
+        }
+        if (dt > 0 && dt < 0.6 && t - E.off < 0.6) { const q = Math.atan2(Math.sin(w - E.yb), Math.cos(w - E.yb)); yaw = E.yb + q * (1 - Math.exp(-dt * 11)); }
+        E.x = x; E.z = z; E.yaw = yaw;
+        return [x, y, z, yaw];
+      };
+    };
     const apply = (t) => {
+      tNow = t; if (D && D.P && !D.P.ease) for (const K of [D.P, D.H1, D.H2]) K.ease = easer(K);
       if (D && D.fdrops) D.fdrops.begin();
       try { applyIn(t); } finally { if (D && D.fdrops) D.fdrops.end(); }
     };
@@ -455,8 +479,8 @@
         burnSet(D.woods, burnt * 0.9, fire * 0.1); burnSet(D.burnM, cowB * 0.94, win(t, T.burst - 2, T.burst) * 0.12 * (1 - win(t, T.thr2 + 2, T.ashT)));
         D.smoke.forEach((s, i) => { const on = !ashed && fire > 0.05, k = (t * 0.22 + i / D.smoke.length) % 1; s.visible = on; if (!on) return; s.position.set(Math.sin(i * 2.1) * 0.8 + k * 4, D.deckY + 1 + k * 26, Math.cos(i * 1.7) * 0.8 - k * 2); const sz = 2.5 + k * 9; s.scale.set(sz, sz, 1); s.material.opacity = fire * 0.45 * (1 - k) * Math.min(1, k * 5); });
         // the heap, the coals, the bone (after it is burnt)
-        D.heap.visible = ashed; D.heap.position.set(0, 0.65, 0); D.heap.scale.set(1, t < T.div0 ? 1 : 1 - 0.85 * win(t, T.div0 + 1, T.div0 + 6), 1);
-        D.heap2.visible = ashed && t > T.beat0 + 3; D.heap2.position.set(-2.6, 0.21, 2.2); D.heap2.scale.setScalar(0.4 + 0.6 * win(t, T.beat0 + 3, T.div0));
+        { const hy = t < T.div0 ? 1 : 1 - 0.85 * win(t, T.div0 + 1, T.div0 + 6); D.heap.visible = ashed; D.heap.position.set(0, 0.65 * hy + (D.lowA || 0), 0); D.heap.scale.set(1, hy, 1); }   // PARAH_WALKS_701: הבסיס על הקרקע (עד כאן הערמה הקטנה ריחפה כחצי אמה)
+        D.heap2.visible = ashed && t > T.beat0 + 3; { const k2 = 0.4 + 0.6 * win(t, T.beat0 + 3, T.div0); D.heap2.position.set(-2.6, 0.21 * k2 + (D.lowB || 0), 2.2); D.heap2.scale.setScalar(k2); }
         D.coals.forEach((c, i) => { c.visible = ashed && t < T.beat0 + 8 + i * 0.5; c.position.set(Math.cos(i * 2.4) * (0.6 + (i % 4) * 0.35), 0.75 - (i % 4) * 0.12, Math.sin(i * 2.4) * (0.6 + (i % 4) * 0.35)); });
         D.bone.visible = ashed && t < T.beat0 + 11; D.bone.position.set(0.7, 0.62, -0.4);
         // the heifer: led up, bound, lifted onto the pyre and lying there; she burns
@@ -477,6 +501,7 @@
         D.pyre.position.y = -1.2 * win(t, T.thr2 + 1, T.ashT);
         // ---- the priest
         const K = D.P, pe = [X0 + 1.45, Z0 + 0.6];
+        const SVW = way([[X0 + 6.3, Z0 - 2.4], [X0 + 6.4, Z0 + 5.9], [X0 - 2.6, Z0 + 5.9], [X0 - 2.6, Z0 + 3.4]]), SVV = 3.9, SV0 = T.thr2 + 1.75, SV1 = SV0 + SVW.len / SVV;
         if (t < T.lay + 0.5) {
           // he comes up from the ramp's way to the elders by the house of immersion
           const P = way([[X0 - 30, Z0 + 1.8], [X0 - 22, Z0 + 3.2], [TX + 1.2, TZ - 6.2]]); walkK(K, P, t, T.olv0, 1.9, 160, 0); rest(K);
@@ -573,7 +598,7 @@
         } else if (t < T.burst + 1.5) {
           // he stands far (within the pit) and watches (the Rambam 3:2; Yachin)
           const P = way([[X0 - 3.95, Z0 + 0.4], [X0 - 3.95, Z0 - 3.95], [X0 + 3.95, Z0 - 3.95], [X0 + 4.05, Z0 - 2.2]]); walkK(K, P, t, T.out1, 1.7, 160, -Math.PI / 2); rest(K);
-        } else if (t < T.ashT) {
+        } else if (t < SV0) {
           // he goes out of the pit; the cedar, the hyssop, the scarlet; "...זה" three times; wound together and thrown
           const P = way([[X0 + 4.05, Z0 - 2.2], [X0 + 6.3, Z0 - 2.4]]); walkK(K, P, t, T.burst + 1.5, 1.3, 160, -Math.PI / 2 + 0.2);
           if (t > T.burst + 2.2 && t < T.burst + 2.9) K.G.position.y += Math.sin((t - T.burst - 2.2) / 0.7 * Math.PI) * 0.4;   // over the rim
@@ -586,9 +611,13 @@
             else { const g = win(t, T.thr2 + 0.35, T.thr2 + 1.6); handW(K, RH, _p); D.bundle.position.set(lerp(_p.x, X0 - 0.2, g), lerp(_p.y, dk + 0.6, g) + Math.sin(g * Math.PI) * 2.2, lerp(_p.z, Z0, g)); D.bundle.rotation.set(g * 6, 0, g * 4); }
             D.bundle.visible = t < T.thr2 + 1.7; D.tongue.visible = t < T.wrap;
           }
+        } else if (t < SV1) {
+          // PARAH_WALKS_701: אחרי שהשליך אל תוך השריפה הוא הולך מחוץ לגת, מדרום, אל מקום הכבירה (עד כאן קפץ לשם בבת אחת, מעבר לערמת האפר)
+          walkK(K, SVW, t, SV0, SVV, 160, Math.PI * 0.85); { const r = rimUp(K.st.x, K.st.z); K.st.y += r; K.G.position.y += r; } rest(K);
+          D.bundle.visible = t < T.thr2 + 1.7 && D.bundle.visible;
         } else if (t < T.div0) {
           // the beating and the sifting: two priests strike the ash, the burning priest sifts (MODEL CHOICE: who)
-          stand(K, X0 - 2.6, Y, Z0 + 3.4, Math.PI * 0.85, 0.2);
+          stand(K, X0 - 2.6, fl(X0 - 2.6, Z0 + 3.4, 160, 260), Z0 + 3.4, Math.PI * 0.85, 0.2);   // PIT_FLOOR_701: על שיפוע ההר
           const ish = SH.parahBeat.mode === "yishmael", u = t - T.beat0, shake = Math.sin(u * 9) * 0.08;
           reach(K, RH, _p.set(X0 - 2.6 - 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip"); reach(K, LH, _q.set(X0 - 2.6 + 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip");
           D.sieve.visible = true; D.sieve.position.set(X0 - 2.6 + shake, Y + 1.3, Z0 + 2.45); D.sieveW.visible = !ish; D.sieveS.visible = ish;
@@ -598,11 +627,11 @@
           // the three parts (MODEL CHOICE: the vessels): one carried away to the chel, one set by the house of immersion, one in the watches'
           // small jars
           const u = t - T.div0;
-          stand(K, X0 + 3.2, Y, Z0 + 2.6, -Math.PI / 2 - 0.4, 0); rest(K);
-          D.jars.forEach((j, i) => { j.visible = true; j.position.set(-1.8 + i * 1.6, 0, 3.4); });
-          if (t > T.carry) { const P = way([[X0 - 1.8, Z0 + 3.4], [X0 - 7, Z0 + 3.0], [X0 - 40, Z0 + 2]]), q = along(P, (t - T.carry) * 1.8); D.jars[0].position.set(q[0] - X0, fl(q[0], q[1], 160, 260) - Y + 1.0, q[1] - Z0); }
+          walkK(K, way([[X0 - 2.6, Z0 + 3.4], [X0 - 2.6, Z0 + 5.95], [X0 + 3.3, Z0 + 5.95], [X0 + 3.2, Z0 + 2.6]]), t, T.div0 + 0.2, 3.2, 160, t < T.div0 + 0.2 ? Math.PI * 0.85 : -Math.PI / 2 - 0.4);   // PARAH_WALKS_701: מחוץ לגת, מדרום לכדים
+          { const r = rimUp(K.st.x, K.st.z); K.st.y += r; K.G.position.y += r; } rest(K);
+          D.jars.forEach((j, i) => { j.visible = true; j.position.set(-1.8 + i * 1.6, fl(X0 - 1.8 + i * 1.6, Z0 + 3.4, 160, 260) - Y + 0.03, 3.4); j.rotation.y = 0; });
           D.jars[1].position.set(TX - X0 + 2.6, D.tev.position.y, TZ - Z0 - 3.6);
-          D.small.visible = u > 3; D.small.position.set(1.2, 0, 5.0);
+          D.small.visible = u > 3; D.small.position.set(1.2, fl(X0 + 1.2, Z0 + 5.2, 160, 260) - Y, 5.0);
         }
         // ---- the helpers: lead the heifer up; bind and lift her; hand him the bundles; beat the ash; carry the jar
         if (t < T.lift1 + 0.5) {
@@ -622,8 +651,24 @@
         } else {
           const ish = SH.parahBeat.mode === "yishmael", u = t - T.beat0;
           [[D.H1, 1.6, -1.2, -Math.PI / 2 - 0.6, 0], [D.H2, -0.3, -2.0, -0.15, 1.3]].forEach(([H, dx, dz, yaw, ph], i) => {
-            if (t > T.div0) { if (i === 0 && t > T.carry) { const P = way([[X0 - 1.8, Z0 + 2.6], [X0 - 7, Z0 + 2.2], [X0 - 40, Z0 + 1.2]]); walkK(H, P, t, T.carry, 1.8, 160); reachL(H, RH, -0.2, KF.sy - 0.75, 0.42, "grip"); reachL(H, LH, 0.2, KF.sy - 0.75, 0.42, "grip"); } else { stand(H, X0 + dx + 4, Y, Z0 + dz + (i ? -1 : 3), yaw, 0); rest(H); } return; }
-            stand(H, X0 + dx, Y, Z0 + dz, yaw, 0.18);
+            if (t > T.div0) {
+              if (i) { stand(H, X0 + dx + 4, fl(X0 + dx + 4, Z0 + dz - 1, 160, 260), Z0 + dz - 1, yaw, 0); rest(H); return; }
+              // PARAH_WALKS_701: העוזר הולך סביב הערמה אל הכד הראשון, אוחז בו בשפתו בשתי ידיו, מרים אותו, מסתובב ונושא אותו לפניו (עד כאן קפץ לשם, והכד ריחף
+              // לצדו). מקומו, הזמנים והאחיזה - בחירת מודל
+              const J = [X0 - 1.8, Z0 + 3.4], S0 = [J[0] - 0.62, J[1]], W0 = way([[X0 + dx, Z0 + dz], [X0 + 0.7, Z0 - 3.3], [X0 - 3.2, Z0 - 3.0], [X0 - 3.95, Z0 + 1.6], [X0 - 3.6, Z0 + 3.4], S0]), a0 = T.div0 + 1.6;
+              const up = sm((t - T.carry) / 0.8), tn = sm((t - T.carry - 0.8) / 0.7), go = T.carry + 1.5, kn = sm((t - T.carry + 0.7) / 0.7);
+              if (t <= T.carry) walkK(H, W0, t, a0, 3.1, 160, t < a0 ? yaw : Math.PI / 2);
+              else if (t < go) stand(H, S0[0], fl(S0[0], S0[1], 160, 260), S0[1], Math.PI / 2 + tn * (2 * Math.PI + Math.atan2(-4.58, -0.4) - Math.PI / 2), 0);
+              else { walkK(H, way([S0, [X0 - 7, Z0 + 3.0], [X0 - 40, Z0 + 2]]), t, go, 1.9, 160); const r = rimUp(H.st.x, H.st.z); H.st.y += r; H.G.position.y += r; }
+              if (kn <= 0) { rest(H); return; }
+              // שתי ידיו על שפת הכד (1.03 מעל תחתיתו); הוא מתכופף אליו, והכד עולה עם ידיו
+              const f0 = Math.sin(H.st.yaw), f1 = Math.cos(H.st.yaw), hy = H.st.y + lerp(1.03, KF.sy - 0.75, up), jar = D.jars[0];
+              _p.set(H.st.x + f0 * 0.62 - f1 * 0.25, hy, H.st.z + f1 * 0.62 + f0 * 0.25); _q.set(H.st.x + f0 * 0.62 + f1 * 0.25, hy, H.st.z + f1 * 0.62 - f0 * 0.25);
+              rest(H); FK.stoopFor(H, [[RH, _p], [LH, _q]], kn, { top: 1.2, dmax: 0.6 }); reach(H, RH, _p, "grip"); reach(H, LH, _q, "grip");
+              if (t > T.carry) { handW(H, RH, _p); handW(H, LH, _q); _p.lerp(_q, 0.5); jar.position.set(_p.x - X0, Math.max(jar.position.y, _p.y - Y - 1.03), _p.z - Z0); jar.rotation.y = H.st.yaw; }
+              return;
+            }
+            stand(H, X0 + dx, fl(X0 + dx, Z0 + dz, 160, 260), Z0 + dz, yaw, 0.18);
             const k = (u * 1.25 + ph * 0.5) % 1, lift = k < 0.6 ? sm(k / 0.6) : 1 - sm((k - 0.6) / 0.15);
             reachL(H, RH, -0.05, KF.sy - 0.6 + lift * 0.75, 0.42 + lift * 0.05, "grip"); reachL(H, LH, 0.05, KF.sy - 0.7 + lift * 0.75, 0.4, "grip");
             // BEAT_501 (יוני, 9.12.2026: ״המקלות לא באמת מכות באפר״): the stick raised back over his shoulder, and at the stroke its end down
@@ -746,7 +791,16 @@
       if (D) { burnSet(D.woods, 0, 0); burnSet(D.burnM, 0, 0); if (D.cow) D.cow.P.scale.set(1, 1, 1); }
     };
     const finish = () => { PR.run = false; leave(); };
-    const prime = () => { build(); FLC.clear(); P0 = measure(); };
+    const pitFit = () => {   // PIT_FLOOR_701
+      const g = D.pitF && D.pitF.geometry; if (!g) return;
+      const p = g.attributes.position, [X0, Z0] = P0.pyre;
+      for (let i = 0; i < p.count; i++) { const y = fl(X0 + p.getX(i), Z0 + p.getZ(i), 160, 260); p.setY(i, Math.abs(y - P0.top) < 3 ? y - P0.top + 0.03 : 0.03); }
+      p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+      // תחתית הערמות - הנמוכה שבקרקע שסביבן, שלא ירחפו בצד היורד
+      const low = (cx, cz, r) => { let m = 0; for (let k = 0; k < 12; k++) { const a = k / 6 * Math.PI, y = fl(X0 + cx + Math.cos(a) * r, Z0 + cz + Math.sin(a) * r, 160, 260) - P0.top; if (Math.abs(y) < 2) m = Math.min(m, y); } return m; };
+      D.lowA = low(0, 0, 2.1); D.lowB = low(-2.6, 2.2, 0.8);
+    };
+    const prime = () => { build(); FLC.clear(); P0 = measure(); pitFit(); };
     //@@include demo-seg
     // DEMO_SEG_501: start(a, b) - הקטע שבין a ל־b בלבד (PR.off: הזמן שנוסף לשעון ההליכה); start() - כל ההדגמה
     const start = (a, b) => {
