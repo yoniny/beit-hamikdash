@@ -1430,6 +1430,19 @@
         const hh = this.mode === "rambam" ? 5 / 6 : 1;
         for (const h of buildBody.horns || []) h.scale.y = (hh + 0.1) / 1.1;
       } };
+      // YOSE_ALTAR_701 (הסריקה הכללית, 23.12.2026 - ההדגמות בשיטות האחרות של המזבח): המקום שבמזבח הראשון של רבי יוסי כנגד מקום (x, lz) שבמזבח של המשנה, במסגרת
+      // המזבח - כמו שהמודל עצמו זז בשיטה הזאת. ההדגמות כתובות במקומות של המזבח של 32; כאן כל מקום כזה מועתק אל מקומו:
+      // - ראש המזבח: 5/6 סביב הפינה הצפונית־מזרחית של מקום המערכות (yoseFit), והפינה שלו שבה הספלים - ארבע מזרחה וארבע צפונה
+      // - הכבש, הכבשים הקטנים, מקום הדשן ומקום המחתה (rampG): שתיים מזרחה וארבע צפונה
+      // - הרצפה שליד הפינה הדרומית־מערבית וסוף הדרך ליסוד (path28): ארבע מזרחה וארבע צפונה
+      // שאר הרצפה סביב המזבח - במקומה. בשאר השיטות - המקום כמות שהוא
+      ctx2.shared.yoseMap = (x, lz) => {
+        if (ctx2.shared.altarMeasures.mode !== "yose") return [x, lz];
+        if (lz > 10.55 && lz < 43 && x > 43 && x < 68.6) return [x + 2, lz - 4];
+        if (lz > 10.55 && lz < 16 && x > 37 && x <= 43) return [x + 4, lz - 4];
+        if (lz > -17.6 && lz <= 10.55 && x > 41.4 && x < 69.6) return x < 46.8 && lz > 5.5 ? [x + 4, lz - 4] : [67.5 - (67.5 - x) * 5 / 6, -15.5 + (lz + 15.5) * 5 / 6];
+        return [x, lz];
+      };
       ctx2.shared.features = ctx2.shared.features || {};
       // MEASURES_211: timed false - the frames stay as long as the place or the reading shows (they used to go after 15 seconds, in the
       // middle of the reading); another place or reading puts them back (70-ui.js placeLeave)

@@ -1707,6 +1707,7 @@
         ctx.shared.camLow = Math.min(-27.5, S.gy - 3);
         SHL.night = !!NIGHT.begin();
         tefOn(true);
+        D2.ys.clear();   // YS_FRESH_701 (הסריקה הכללית, 23.12.2026): הגבהים שתחת הרגליים נמדדים מחדש בכל הפעלה. עד כאן נשמרו מן ההפעלה הקודמת, ומי שהחליף בינתיים את מקום המזבח או את מידתו ראה את הכהן עולה בכבש שבמקום הקודם, וצונח
         try { const t0 = performance.now(); buildRoute(D2); SHL.routeMs = performance.now() - t0; } catch (e) { console.warn("[parallels] shiloach route", e && e.message); }   // ROUTE_CROWD
         D2.DG.visible = true;
         SHL.run = true;

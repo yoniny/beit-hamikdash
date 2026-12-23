@@ -178,8 +178,11 @@
       // הקרן הדרומית מזרחית, בשפה המזרחית (40-altar.js) - הכהן עומד במקום הילוך הכהנים שממערב לה, ומשם אל האש - מדרום למערכה
       // SALT_YOSE_701: במזבח הראשון של רבי יוסי (28 על 28) הערמה ארבע אמות צפונה מכאן, עם הקרן (RZ)
       const SALT = [69.1, 7.6 + RZ + Z], SAL0 = [68.0, 7.6 + RZ + Z], sd = Math.hypot(SAL0[0] - SALT[0], SAL0[1] - SALT[1]);
-      return { A, Z, SX0, OZ, TZc, OWN: [SX0, OZ], PRH: [SX0, TZc - TD / 2 - 0.32], BR: [SX0 - 2.8, TZc], OV: [SX0 + 2.8, TZc],
-        CX, CZ, PC: [CX - 0.95, CZ + 1.05], AIS: [CX - 1.1, CZ + 6.8], SVx, SVz, STOP, SVP: [SVx - 1.25, SVz],
+      // MINCHA_LANE_701 (הסריקה הכללית, 23.12.2026 - אותה הדגמה בשיטות האחרות): הנתיב שממערב לשני השולחנות נמדד לפי מקומם בשיטה הנבחרת (LX). במזבח הראשון של
+      // רבי יוסי הקרן זזה ארבע אמות מזרחה והשולחנות שתיים, ובכבשים של התוספות השולחנות זזים מערבה - ושם הכהן עלה עליהם. PV - הפנייה שמצפון להם
+      const LX = Math.min(CX - 1.1, SVx - 1.35), PCx = CX - 0.95, SVPx = SVx - 1.25, moved = SVPx < PCx - 0.3;
+      return { A, Z, SX0, OZ, TZc, LX, PV: moved ? [SVPx, SVz - 3.6] : null, OWN: [SX0, OZ], PRH: [SX0, TZc - TD / 2 - 0.32], BR: [SX0 - 2.8, TZc], OV: [SX0 + 2.8, TZc],
+        CX, CZ, PC: [CX - 0.95, CZ + 1.05], AIS: [LX, CZ + 6.8], SVx, SVz, STOP, SVP: [SVx - 1.25, SVz],
         RAMPX: 60.9 + RX, FOOT: 41.9 + RZ + Z, TOPZ: 12.2 + RZ + Z,
         SALT, SALTP: [SALT[0] + (SAL0[0] - SALT[0]) / sd * 1.0, SALT[1] + (SAL0[1] - SALT[1]) / sd * 1.0], MIDF: [59.2 + RX, 6.2 + RZ + Z], FIREP: [58.6 + RX, 1.0 + RZ + Z], PYRE: [61.9 + RX, 1.0 + RZ + Z] };
     };
@@ -223,7 +226,9 @@
     // the timeline and the two figures' ways - made at the start (the altar's place and measures)
     const TRK = { owner: null, priest: null, key: "" };
     const mkPlan = () => {
-      const P = PL(), key = [P.SX0, P.CX, P.CZ, P.SVx, P.SVz, P.FOOT].join(",");
+      const P = PL(), key = [P.SX0, P.CX, P.CZ, P.SVx, P.SVz, P.FOOT, (SH.kiyorLayout && SH.kiyorLayout.key) || ""].join(",");
+      // (MINCHA_LANE_701: ובשיטות שהבור של הכיור עומד בנתיב הזה - סביבו; עד כאן הכהן הלך על פיו. kiyorAvoid - 55-tamid.js)
+      const AV = (pts) => (typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid(pts) : pts);
       if (TRK.key === key) return P;
       TRK.key = key;
       const len = (pts) => mkWay(pts).len;
@@ -253,9 +258,9 @@
         { t0: T.pin, t1: T.carry + 0.4, path: [[P.SX0 + 5.0, P.PRH[1] - 2.6], [P.SX0 + 1.2, P.PRH[1] - 0.5], P.PRH], y0: null, y1: S },
         { t0: T.carry + 0.4, t1: T.leave, at: P.PRH, y0: S, y1: S },
         { t0: T.leave, t1: T.leave + 3.6, path: [P.PRH, [P.SX0 - 0.5, P.PRH[1] - 0.35], [P.SX0 - 7, P.PRH[1] - 0.35]], y0: S, y1: Wst },
-        { t0: T.cut1, t1: T.near, path: [P.AIS, [P.AIS[0] + 0.05, P.PC[1] + 1.6], P.PC], y0: null, y1: cy },
+        { t0: T.cut1, t1: T.near, path: AV(P.PV ? [P.AIS, [P.LX, P.PV[1]], P.PC] : [P.AIS, [P.AIS[0] + 0.05, P.PC[1] + 1.6], P.PC]), y0: null, y1: cy },
         { t0: T.near, t1: T.down, at: P.PC, y0: cy, y1: cy },
-        { t0: T.down, t1: T.set - 0.2, path: [P.PC, [P.PC[0], P.PC[1] + 1.0], P.SVP], y0: cy, y1: E },
+        { t0: T.down, t1: T.set - 0.2, path: AV(P.PV ? [P.PC, P.PV, P.SVP] : [P.PC, [P.PC[0], P.PC[1] + 1.0], P.SVP]), y0: cy, y1: E },
         { t0: T.set - 0.2, t1: T.walk, at: P.SVP, y0: E, y1: E },
         { t0: T.walk, t1: T.top, path: rampPts, y0: null, y1: sy },
         { t0: T.top, t1: T.toFire, at: P.SALTP, y0: sy, y1: sy },

@@ -20,7 +20,7 @@
         for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
         if (!ok) continue;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
-        if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && o.userData.fade))) continue;
+        if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && (o.userData.fade || o.userData.walkFloor)))) continue;   // STEP_OVER_701: walkFloor - המשטח השקוף שמעל הרווח שבין הכבש למזבח; הכהן פוסע עליו (עד כאן כהן המנחה נפל שם לרגע אל הסובב, בשיטות הרווח הרחב)
         if (o.userData && (o.userData.walkDoor || o.userData.label || o.userData.plant)) continue;   // PLANT_FLOOR_701: עלים אינם רצפה
         y = h.point.y; break;
       }

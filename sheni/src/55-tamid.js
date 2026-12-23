@@ -73,8 +73,31 @@
     const altDz = () => { const P = SH.altarPlace; return P && P.dz && P.dz[P.current] != null ? P.dz[P.current] : 12.5; };
     const topLift = () => (SH.tapuach && SH.tapuach.mode === "raavad" ? 1 : 0);
     let D = altDz(), TOP = TOP0;
-    const A = (x, lz) => [x, lz + D];
-    const V3 = (x, y, lz) => [x, y, lz + D];
+    // YOSE_ALTAR_701 (הסריקה הכללית, 23.12.2026 - אותן הדגמות בשיטות האחרות): המזבח הראשון של רבי יוסי קטן בארבע אמות (28 על 28), והכבש שתי אמות מזרחה וארבע
+    // צפונה. המקומות של ההדגמות על ראש המזבח, על הכבש ואצל הפינה הדרומית־מערבית כתובים לפי המזבח של 32. לכן בשיטה הזאת הכהנים הלכו באוויר מעבר לשפתו
+    // וצנחו אל הסובב ואל הרצפה, האברים הונחו ליד הכבש, והדם נזרק אל מקום ריק. עכשיו A ו־V3 מעתיקים כל מקום כזה אל מקומו שם (40-altar.js yoseMap).
+    // A0 - בלי העתקה: למקומות שכבר נמדדו לפי השיטה (שני השולחנות)
+    const isYose = () => !!(SH.altarMeasures && SH.altarMeasures.mode === "yose");
+    const yoMap = (x, lz) => (fnc(SH.yoseMap) ? SH.yoseMap(x, lz) : [x, lz]);
+    const A0 = (x, lz) => [x, lz + D];
+    const A = (x, lz) => { if (isYose()) { const q = yoMap(x, lz); return [q[0], q[1] + D]; } return [x, lz + D]; };
+    const V3 = (x, y, lz) => { const q = A(x, lz); return [q[0], y, q[1]]; }, V0 = (x, y, lz) => [x, y, lz + D];   // (V0 - בלי העתקה)
+    // SW_EYE_701 (אותה סריקה): המבט אל הקרן הדרומית־מערבית במזבח של רבי יוסי - הזריקה והשפיכה על היסוד - מדרום־מזרח, בין הדרך ליסוד לכבש. במקום הרגיל, מדרום־מערב,
+    // עומדים שם הכיור והמוכני, שזזו עם המזבח
+    const swEye = (t0, t1, t2, t3) => [[t0, V0(47.6, F + 6.5, 17.5), V0(44.9, F + 1.6, 8.7)], [t1, V0(47.6, F + 6.5, 17.5), V0(44.9, F + 1.6, 8.7)], [t2, V0(48.6, F + 6, 14.5), V0(45.1, F + 1.3, 8.6)], [t3, V0(48.6, F + 6, 14.5), V0(45.1, F + 1.3, 8.6)]];
+    // TOS_LANE_701 (אותה סריקה): בשיטת התוספות בכבשים הקטנים שני השולחנות עומדים כשתי אמות מערבה, והדרך ליסוד מגיעה אליו במקום אחר, מחוץ לכבש השלישי. ההדגמות
+    // הלכו גם שם במקומות של השיטה הראשונה: עלו על שני השולחנות, ופסעו מעל הדרך ליסוד לצדה. laneW - הנתיב שממערב לשולחנות, במקום שהם עומדים בו עכשיו;
+    // YS - העמידה על סוף הדרך ליסוד, אצל היסוד הדרומי
+    const laneW = (x) => { const RT = SH.rampTables; return Math.min(x, (RT ? RT.marble[0] : 40) + (isYose() ? 2 : 0) - 1.25); };
+    const YS = (lz) => A(SH.ramps && SH.ramps.tosafot ? 40.55 : 41.4, lz);
+    // ALTAR_NORTH_701 (אותה סריקה): כשהמזבח באמצע העזרה או כולו בצפון (רבי יהודה, רבי יוסי הגלילי), פניו הצפוניים קרובים לבית המטבחים. דרכים ועמידות
+    // שנכתבו במספרים קבועים, לפי מקומו של המזבח במשנה, עברו שם דרך המזבח ומעליו. altN - פניו הצפוניים עכשיו; roundNW - פינתו הצפונית־מערבית, למי שבא
+    // מבית המטבחים אל הנתיב שממערב למזבח (כשהמזבח במקומו במשנה או לרש״י - אין בה צורך, והדרך כמקודם)
+    const altN = () => D - 19.5;
+    const roundNW = () => (altN() < -12 ? [[38.2, altN() - 1.4]] : []);
+    // והמבטים: RK - מבט שנקבע לפי הטבעת השנייה במקומה הרגיל (z -30), זז עמה (סידור הטבעות; ולרבי יוסי הגלילי הטבעות צפופות צפונה מן המזבח);
+    // HK - מבט אל הווים, זז עם בית המטבחים. בלעדיהם המצלמה עמדה בשיטה הזאת בתוך גוף המזבח
+    const RK = (x, y, z) => [x, y, z + RING2[1] + 30], HK = (x, y, z) => [x, y, z + (SH.slaughterZ || 0)];
     // (the methods never use `this`: the tour calls them unbound)
     const TM = SH.tamid = {
       order: "abba", lamps: "rambam", belt: "kilayim", mitz: "rashi", ephod: "rashi", shalom: "mishna", kidd: "tk", hp: "off", active: false, stage: -1, sec: 0, qa: null,
@@ -183,14 +206,14 @@
       lot2: () => GZV,
       barkai: () => [[40, 46, -60], [120, 40, -40]],
       lamb: () => CAMK.lamb()[0].slice(1),   // NIGHT_VIEWS_209: the moving eye (CAMK.lamb)
-      tobeit: () => [[70, 34, -10], [26, 16, -44]],
+      tobeit: () => (altN() < -20 ? [[40, 52, -6], [22, 16, -46]] : [[70, 34, -10], [26, 16, -44]]),   // ALTAR_NORTH_701
       keys: () => [[52, 32, 24], [16, 22, 0]],
       gate: () => [[34, 30, 12], [1, 26, -7]],
       inner: () => [[-20, 27.6, 7], [-32.25, 24.4, 0]],   // ALTAR_EAST_305
       lamps5: menView,
-      akedah: () => [[54, 25, -10], [42, 16.5, -25]],
+      akedah: () => (altN() < -12 ? [[31, F + 13, RING2[1] - 9], [42, 16.5, RING2[1] + 1]] : [[54, 25, -10], [42, 16.5, -25]]),   // ALTAR_NORTH_701: ממערב, מעל המעלות - שלא תעמוד העין על המזבח
       dam: () => CAMK.dam()[0].slice(1),
-      hefshet: () => [[45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]],   // TAMID_HEFSHET_488: the hook and the line of those who come for their limbs
+      hefshet: () => [HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)],   // TAMID_HEFSHET_488: the hook and the line of those who come for their limbs
       evarim: () => [V3(34, 46, 40), V3(50, 18, 32)],
       melach: () => [V3(37.8, 22.6, 34.9), V3(48.6, 19.2, 35.5)],   // SALT_STAGE_S2: from the west, a little above - the nine in their row on the ramp's lower half, the parts before them
       shema: () => GZV,
@@ -272,9 +295,9 @@
       // DAM_VIEW_501 (יוני, 9.12.2026: ״תוסיף שחיטה ממש גם בעבודת הבוקר, שרואים כמו קורבן פסח, חתך, דם״; ״בזריקה בדרום מערב, מוכני
       // מסתיר, צריך למצוא מבט חדש״): מקרוב, ממזרח לטבעת - החתך, הדם והמזרק תחתיו - עד שהמקבל קם; אחר כך הקרן המזרחית צפונית כמו
       // שהיה; בקרן המערבית דרומית ובשפיכה על היסוד הדרומי - מדרום־מערב ומלמעלה, מעל הכיור והמוכני (הם עומדים ממש ממערב לקרן)
-      dam: () => { const [lx, lz] = LAMB_AT(), th = [lx + 0.743, lz + 0.745], q7 = SBV().cam, rE = [th[0] + q7[0], F + q7[1], th[1] + q7[2]], rT = [th[0] + q7[3], F + q7[4], th[1] + q7[5]];   // STAND_BENT_700: מן הדרום - שני העומדים הכפופים מן הצד (עד כאן מדרום־מזרח, מקרוב: השוחט העומד הסתיר)
-        return [[0, rE, rT], [2.3, rE, rT], [4.6, V3(77, 27, -41), V3(68, 18, -17)], [8, V3(77, 27, -41), V3(68, 18, -17)],   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
-          [10.0, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [13.4, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [14.6, V3(31, 35, 22.5), V3(41, 17.2, 13.6)], [20, V3(31, 35, 22.5), V3(41, 17.2, 13.6)]]; }
+      dam: () => { const [lx, lz] = LAMB_AT(), th = [lx + 0.743, lz + 0.745], q7 = SBV().cam, rE = [th[0] + q7[0], F + q7[1], th[1] + q7[2]], rT = [th[0] + q7[3], F + q7[4], th[1] + q7[5]], neE = [77, 27, Math.max(-50.5, D - 41)];   // (neE - ALTAR_NORTH_701: לפני הלשכות שבצפון, לא בתוכן)   // STAND_BENT_700: מן הדרום - שני העומדים הכפופים מן הצד (עד כאן מדרום־מזרח, מקרוב: השוחט העומד הסתיר)
+        return [[0, rE, rT], [2.3, rE, rT], [4.6, neE, V3(68, 18, -17)], [8, neE, V3(68, 18, -17)],   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
+          ...(isYose() ? swEye(10.4, 13.6, 15.0, 20) : [[10.0, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [13.4, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [14.6, V3(31, 35, 22.5), V3(41, 17.2, 13.6)], [20, V3(31, 35, 22.5), V3(41, 17.2, 13.6)]]) ]; }
     };
     // KIDDUSH_VIEW_K (fix-k, 23.11.2026 - the user: "הזווית לא נכונה. אני רוצה שיראו איך הוא מקדש ממש"; the coordinator: from the side - the
     // whole figure, the tap, and the right hand flat on the back of the right foot): while he sanctifies, the eye goes to his right side -
@@ -2172,8 +2195,13 @@
       }                                             // Beit HaMoked (MOKED_WIDE_211, FLOOR_211: 32 wide, one floor at the court's level; the steps inside its gate to the chel are found from above)
       if (x > -34 && x < 9 && z <= -87.5 + MK_DZ && z > -110) return null;   // MOKED_NORTH_503   // MOKED_SHOWN_700                                           // before its gate to the chel: whatever is there (CHEL_211: the landing and the flight along the north face)
       if (x > 77.8 && x < 89.2 && z > -78.2 && z < -55.8) return F;                                          // GAZIT_PLACE_211: the hall of hewn stone's floor (over the court of Israel's strip too)
+      if (isYose()) {   // YOSE_ALTAR_701
+        if (x > 45.4 && x < 69.7 && lz > -17.6 && lz < 6.6) return TOP;
+        if (x > 49.5 && x < 65.5 && lz >= 6.5 && lz < 38.6) return F + 9 * (38.6 - lz) / 32;
+      } else {
       if (x > 41 && x < 70 && lz > -18 && lz < 11) return TOP;                                               // the altar's top
       if (x > 47.5 && x < 63.5 && lz >= 10.5 && lz < 42.6) return F + 9 * (42.6 - lz) / 32;                 // the ramp
+      }
       if (x > 17.5 && x <= 39.5 && Math.abs(z) <= 50) return F + stepsH(x);                                  // the ulam's steps (KIYOR_FIT_470: by the reading in force)
       if (x > 1.5 && x <= 17.5 && Math.abs(z) <= 50) return HEI + otR(x, z);                               // the ulam (OTEM_501: the threshold's steps)
       if (x <= 1.5 && x > -82.5 && Math.abs(z) <= 35) return HEI + houseRise(x) + otR(x, z);               // the house (OTEM_501: the threshold, its steps)
@@ -2217,8 +2245,13 @@
       if (x > -30 && x < -6 && z > -87.5 + MK_DZ && z < -57.5 + MK_DZ) return "moked";   // MOKED_NORTH_503   // MOKED_SHOWN_700
       if (x > -34 && x < 9 && z <= -87.5 + MK_DZ) return "mokedN";
       if (x > 68.8 && x < 89.2 && z > CO.gazitN + 1.4 && z < -55.8) return "gazit";   // GAZIT_FULL_603: עד כותלה הצפוני החדש (-93.2 עד עכשיו)   // GAZIT_NORTH_503: הלשכה מגיעה עכשיו עד z -93   // GAZIT_PLACE_211 (x 46.8..73.2 until 2.0.1)
+      if (isYose()) {   // YOSE_ALTAR_701
+        if (x > 43.4 && x < 71.6 && lz > -19.6 && lz < 8.6) return "top";
+        if (x >= 49.5 && x <= 65.5 && lz >= 8.6 && lz < 38.7) return "ramp";
+      } else {
       if (x > 39.4 && x < 71.6 && lz > -19.6 && lz < 12.6) return "top";
       if (x >= 47.5 && x <= 63.5 && lz >= 12.6 && lz < 42.7) return "ramp";
+      }
       if (x <= -4.5 && Math.abs(z) < 10.5) return "heichal";
       if (x > -4.5 && x <= 1.5 && Math.abs(z) < 5) return "gate";
       if (x > 1.5 && x <= 12.5 && Math.abs(z) < 36) return "ulam";
@@ -2227,9 +2260,13 @@
       if (x > 85) return "israel";   // DUCHAN_GAP_A2
       if (x >= 71.6) return "courtE";
       if (lz <= -19.6) return "courtN";
-      if (x > 63.5 && lz >= 12.6) return "courtSE";
-      if (x >= 39.4 && x < 47.5 && lz >= 12.6) return "courtSW";
-      if (z > 50) return "courtS";
+      // YOSE_ALTAR_701: הדרום והדרום־מערב נמדדים מן המזבח שלפנינו (במזבח של רבי יוסי - ארבע אמות צפונה; עד כאן המקום שבין השולחנות למזבח נחשב שם צפון, ומי שהלך אליו
+      // חצה את המזבח). ALTAR_NORTH_701: ומדרום לרגל הכבש - דרום, גם כשהכבש כולו צפונה מכאן
+      const yo = isYose(), sF = yo ? 8.6 : 12.6;
+      if (x > (yo ? 65.5 : 63.5) && lz >= sF) return "courtSE";
+      if (x >= 39.4 && x < (yo ? 49.5 : 47.5) && lz >= sF) return "courtSW";
+      if (yo && x >= 39.4 && x <= 43.4 && lz > -19.6) return "steps";
+      if (z > 50 || lz >= (yo ? 38.7 : 42.7)) return "courtS";
       return "courtN";
     };
     // STEPS_FOOT_700 (יוני, 21.12.2026 00:50: ״שניה אח״כ הוא עובר בתוך הקיר (היוצא בתרומת הדשן)״): הדרך מצפון העזרה אל מזרחה פנתה
@@ -2260,7 +2297,7 @@
       } catch (_) { return x; }
     };
     const nodes = () => {
-      const ft = stepsFoot(), xc = Math.max(36, ft + 0.7), xb = Math.max(38.4, ft + 0.7);
+      const ft = stepsFoot(), xc = Math.max(36, ft + 0.7), xb = laneW(Math.max(38.4, ft + 0.7));   // (laneW: TOS_LANE_701)
       STEPS_BLK[1] = Math.max(33.9, ft + 0.1);
       return nodes0(xc, xb);
     };
@@ -2269,7 +2306,7 @@
       CN_W: [-15, -52.2], CN: [xc, -48.5], NL: [65.45, -49.6], GZ_OUT: [88.25, -51.4], GZ_IN: [88.25, -57.4], GZ_C: [86.2, -61.4],   // NORTH_CHAMBERS_N2: the hall's door, in its south wall at x 87..89.5 (it was still drawn at x 81, where the door stood until 22.11)
       CNE: [74.5, -47], CE: [74.5, -12], CE2: [74.5, 32],   // CHAMBERS_EAST_N2: the lane x 74.5 (77.5 until now - the Parvah and the Madichin stand from x 77)
        CSE: A(68.4, 32.6), RF_E: A(64.8, 42.1), RF: A(55.5, 41.6), RT: A(55.5, 11.6),
-      TOP_S: A(55.5, 8.4), RF_W: A(46.6, 42.1), RFW2: A(49.6, 41.9), RFE2: A(61.4, 41.9), CSW: A(41.6, 30), CSW_N: A(41.4, 14.4), STB_S: [xb, 48.6], STB_N: [xb, -12],
+      TOP_S: A(55.5, 8.4), RF_W: A(46.6, 42.1), RFW2: A(49.6, 41.9), RFE2: A(61.4, 41.9), CSW: A(41.6, 30), CSW_N: YS(14.4), STB_S: [xb, 48.6], STB_N: [xb, -12],
       ST_C: [30, -1], LAV: [24.6, 52.6], UL_D: [15, 0], UL: [8, 0], G_OUT: [2.6, 0], G_IN: [-6.2, 0], HEI: [-22, 0], WK: [3.4, -19],
       ISR: [92, 0], DUCH: [83.6, 0], UL_NE: [18.6, -52.2], CV_D: [88.5, 15.6], ST_NE: [xc, -51.0], ST_SE: [xc, 51.0]
     });
@@ -2319,7 +2356,7 @@
       for (const p of [RT ? RT.marble : [40, 16], RT ? RT.silver : [40, 18.2]]) if (Math.abs(x - p[0] - (yo ? 2 : 0)) < 1.05 && Math.abs(z - p[1] - (yo ? -4 : 0) - d0) < 1.25) return true;   // the two tables
       // the walk to the yesod (Rashi's; Tosafot's along their third ramp) - a raised way, not to be crossed (40-altar.js solve: the same lines)
       for (const q of (SH.ramps && SH.ramps.tosafot ? [[44.41, 31.93, 44.41, 27.93], [44.41, 27.93, 40.07, 12.6]] : [[47.9, 36.5, 40.9, 12.6]])) {
-        const x1 = q[0] + (yo ? 2 : 0), z1 = q[1] + (yo ? -4 : 0) + d0, x2 = q[2] + (yo ? 2 : 0), z2 = q[3] + (yo ? -4 : 0) + d0, vx = x2 - x1, vz = z2 - z1;
+        const x1 = q[0] + (yo ? 2 : 0), z1 = q[1] + (yo ? -4 : 0) + d0, x2 = q[2] + (yo ? (q[3] < 13 ? 4 : 2) : 0), z2 = q[3] + (yo ? -4 : 0) + d0, vx = x2 - x1, vz = z2 - z1;
         const t = Math.max(0, Math.min(1, ((x - x1) * vx + (z - z1) * vz) / (vx * vx + vz * vz)));
         if (Math.hypot(x - x1 - vx * t, z - z1 - vz * t) < 1.35) return true;
       }
@@ -2332,7 +2369,7 @@
     // מקומם שמעברו השני - עלו עליו עד 2.3 אמות וירדו - ואחד מהם עבר גם בקצה המערכה הגדולה, שנוגעת בו ממזרח. עכשיו כל הליכה בראש המזבח עוקפת אותו,
     // בצד שמחוץ למערכה (מערב). בהוצאת הדשן - לא: שם הדרכים סביב הערמה כתובות נקודה אחר נקודה
     // (הרדיוס - של התפוח אחרי שהעלו עליו את דשן הבוקר, N.tap 1.28: 5.09 אמות, ולא 4.5. במזבח של רבי יוסי התפוח קטן בשישית, ומקומו שתי אמות מזרחה וצפונה)
-    const heapC = () => { const yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), k = yo ? 5 / 6 : 1, c = A(ACX * k + (yo ? 67.5 * (1 - k) : 0), ACZ * k - (yo ? 15.5 * (1 - k) : 0)); return [c[0], c[1], k]; };
+    const heapC = () => { const c = A(ACX, ACZ); return [c[0], c[1], isYose() ? 5 / 6 : 1]; };
     const heapObs = () => {
       const TP = SH.tapuach; if (!TP || TP.mode === "raavad") return null;
       const c = heapC(), k = c[2];
@@ -2405,7 +2442,9 @@
       const hit = W.routes.get(key);
       if (hit) return hit;
       const N = nodes(), dd = {}, prev = {}, done = new Set();
-      const seeds = (REG_NODES[rp] || ["CN"]).filter((n) => !blocked(p, N[n]));
+      // ALTAR_NORTH_701: הקטע הראשון והאחרון אינם עוברים דרך גוף המזבח
+      const off = (r) => r !== "top" && r !== "ramp", over = (a, b) => segBox(a, b, (isYose() ? 43.5 : 39.5) - 0.3, 71.6, D - 19.5, D + (isYose() ? 8.5 : 12.5));
+      const seeds = (REG_NODES[rp] || ["CN"]).filter((n) => !blocked(p, N[n]) && !(off(rp) && over(p, N[n])));
       for (const n of seeds.length ? seeds : REG_NODES[rp] || ["CN"]) { dd[n] = dist(p, N[n]); prev[n] = null; }
       const adj = {};
       for (const [a, b] of EDGES) { (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); }
@@ -2417,7 +2456,7 @@
         for (const v of adj[u] || []) { const c = dd[u] + dist(N[u], N[v]); if (dd[v] === undefined || c < dd[v]) { dd[v] = c; prev[v] = u; } }
       }
       let best = null, bc = Infinity;
-      const ends = (REG_NODES[rq] || ["CN"]).filter((n) => dd[n] !== undefined && !blocked(N[n], q));
+      const ends = (REG_NODES[rq] || ["CN"]).filter((n) => dd[n] !== undefined && !blocked(N[n], q) && !(off(rq) && over(N[n], q)));
       for (const n of ends.length ? ends : REG_NODES[rq] || ["CN"]) if (dd[n] !== undefined && dd[n] + dist(N[n], q) < bc) { bc = dd[n] + dist(N[n], q); best = n; }
       const out = [p];
       if (best) { const chain = []; for (let n = best; n; n = prev[n]) chain.unshift(N[n]); for (const c of chain) if (dist(c, out[out.length - 1]) > 0.4) out.push(c); }
@@ -2530,7 +2569,7 @@
         cloak(k, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.cloak = true; },   // NIGHT_SIT_305: wrapped in his cloak
         hold(k, p, hand, t, o) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: k, hand, split: !!(o && o.split), two: (o && o.two) || null }); },   // HANDS_LIMBS_503: split - כל חלק בידו; two - בשתי הידיים
         put(p, x, y, z, t, ry = 0, rx = 0) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: null, x, y: y == null ? floorAt(x, z) : y, z, ry, rx }); },
-        putA(p, x, lz, t, ry = 0, y = null) { a.put(p, x, y, lz + D, t, ry); },   // by the altar: (x, z) in its own frame
+        putA(p, x, lz, t, ry = 0, y = null) { const q = A(x, lz); a.put(p, q[0], y, q[1], t, ry); },   // by the altar: (x, z) in its own frame
         // a thrown or tossed prop flying from where it is to a point between two times (an arc of height h)
         fly(p, to, t0, t1, h = 1) {
           if (tau < t0) return;
@@ -3229,9 +3268,9 @@
     SC.tobeit = (a) => {
       a.gone("cup", 0); a.gone("torch1", 0); a.set("torches", [0, 0], 0);
       const lamb0 = [W.lamb.st.x || -17.4, W.lamb.st.z || -51.4];
-      const way = [lamb0, [8, -52.4], [18.6, -52.4], [34.4, -51.0], [36, -47.8], [40.9, -34.6], [42, -31.1]];   // PLATFORM_215: round the ulam's corner and its steps' corner
+      const way = [lamb0, [8, -52.4], [18.6, -52.4], [34.4, -51.0], [36, -47.8], [40.9, RING2[1] - 4.6], [42, RING2[1] - 1.1]];   // ALTAR_NORTH_701: אל הטבעת השנייה במקומה בסידור ובשיטה שנבחרו   // PLATFORM_215: round the ulam's corner and its steps' corner
       a.lambWalk(way, 0.6, 9, 0);
-      a.walk("s1", [a.from("s1", [-19.2, -50.2]), [8, -53.8], [18.6, -53.8], [34.6, -52.4], [36, -49.2], [43.4, -35.4], [43.5, -32.4]], 0.4, 9, { yaw: -HP });
+      a.walk("s1", [a.from("s1", [-19.2, -50.2]), [8, -53.8], [18.6, -53.8], [34.6, -52.4], [36, -49.2], [43.4, RING2[1] - 5.4], [43.5, RING2[1] - 2.4]], 0.4, 9, { yaw: -HP });
       ["s5", "s6", "s7", "s8", "s9", "s10"].forEach((k, i) => a.go(k, [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4], 1 + i * 0.3, 11 + i * 0.3, { yaw: Math.PI * 0.85 }));
       // NINE_215: the meal, the cakes and the wine (Tamid 4:3 - the nine who carry to the ramp) come out of the hall after them, and wait
       // behind them (model choice); until 2.0.14 they stayed in the hall and were set by the row of the nine at once, 50 amot away
@@ -3344,8 +3383,8 @@
       a.lambSet("bleed", 0, 0.2, 0.9, 1.1);
       a.lambSet("bleed", 0.2, 0, 1.8, 2.1);
       a.set("mizrak", 1, 1.6);
-      const ne = A(72.4, -20.4), sw = A(38.2, 13.6), ys = A(41.4, 13.9);
-      a.walk("s2", [a.from("s2", [th[0] + SB.mx, th[1] + SB.mz]), [th[0] + SB.mx - 0.15, th[1] + 1.3], [rx - 0.6, -9.6], A(71.6, -21.4), ne], 2.2, 5.6, { hold: true, yaw: -Math.PI / 4 });
+      const ne = A(72.4, -20.4), sw = A(38.2, 13.6), ys = YS(13.9);
+      a.walk("s2", [a.from("s2", [th[0] + SB.mx, th[1] + SB.mz]), [th[0] + SB.mx - 0.15, th[1] + 1.3], [rx - 0.6, altN() < -12 ? altN() - 1.3 : -9.6], A(71.6, -21.4), ne], 2.2, 5.6, { hold: true, yaw: -Math.PI / 4 });
       a.pose("s2", "throw", 5.8, 7.6);
       a.blood("ne", 6.0, 7.6);   // BLOOD_THROW_A2: the jet seen (6.6 .. 7.4 until now)
       a.walk("s2", [ne, A(71.6, -21.4), A(38.2, -21.2), sw], 7.8, 11, { hold: true, yaw: Math.PI * 0.75 });
@@ -3413,7 +3452,7 @@
     };
     // the nine in a row with the limbs (4:3), to the lower half of the ramp, its west side, and salt (Rambam 6:3)
     const NINE = ["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13"];
-    const onRamp = (i) => A(48.25, 30.2 + i * 1.25);
+    const onRamp = (i) => A(48.25, 30.2 + i * 1.25), RX0 = () => onRamp(0)[0] + 0.65;   // (RX0 - מקום העומד מול האברים: ממזרח להם)
     // SHULCHAN_210: the two tables west of the ramp (40-altar.js: ctx2.shared.rampTables, in mv's frame; R. Yose's first altar moves them
     // with the ramps, 2 east and 4 north)
     const tableLocal = (k) => {
@@ -3421,7 +3460,7 @@
       const y = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose");
       return [p[0] + (y ? 2 : 0), p[1] + (y ? -4 : 0)];
     };
-    const tableAt = (k) => { const p = tableLocal(k); return A(p[0], p[1]); };
+    const tableAt = (k) => { const p = tableLocal(k); return A0(p[0], p[1]); };
     const tableTop = () => (SH.rampTables && SH.rampTables.top) || 1.5;
     SC.evarim = (a) => {
       a.lambGone(0.5);
@@ -3434,7 +3473,7 @@
         const s = onRamp(i);
         // TABLES_215: west of the two tables by the altar's south-west corner (x 39.4..40.6, z 28..31.2) - until 2.0.14 the way cut over
         // the silver table's corner
-        a.walk(k, [row, [38.4, -10], [38.4, 26], [38.2, 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), [48.9, s[1]]], 1 + i * 0.25, 11 + i * 0.25, { carry: i >= 5, hang: i < 5, yaw: -HP });
+        a.walk(k, [row, ...roundNW(), [laneW(38.4), -10], [laneW(38.4), 26], [laneW(38.2), 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), [RX0(), s[1]]], 1 + i * 0.25, 11 + i * 0.25, { carry: i >= 5, hang: i < 5, yaw: -HP });
         a.put("p" + (i + 1), s[0], null, s[1], 12 + i * 0.12, HP);
         a.pose(k, "place", 11.4 + i * 0.25, 12.6 + i * 0.25);
       });
@@ -3449,7 +3488,7 @@
     SC.melach = (a) => {
       NINE.forEach((k, i) => {
         const s = onRamp(i);
-        a.at(k, 48.85, s[1], -HP, 0, { y: null });
+        a.at(k, s[0] + 0.6, s[1], -HP, 0, { y: null });
         for (const r of [0, 3.6]) {
           const t0 = 0.8 + r + i * 0.28;
           a.pose(k, "scoop", t0, t0 + 1.1);
@@ -3479,7 +3518,7 @@
       // SHULCHAN_210: the golden machta lies on the silver table, by the altar's south-west corner (40-altar.js) - he comes down the ramp,
       // round the foot of the path to the yesod, and stands east of the table, his face to the west
       const sv = tableLocal("silver");
-      const up = A(60.4, 41.4), coal = A(47.7, 5.0), stand = A(sv[0] + 1.25, sv[1] + 0.1);
+      const up = A(60.4, 41.4), coal = A(47.7, 5.0), stand = A0(sv[0] + 1.25, sv[1] + 0.1);
       a.go("mc", A(66, 35.4), 0.5, 7.8, { yaw: -HP });
       a.hold("mc", "machtaS", "R", 8);
       a.walk("mc", [A(66, 35.4), A(64.6, 42.2), up, A(60.6, 12.2), A(52, 8.6), coal], 8.2, 12.8, { hold: true, yaw: -HP });
@@ -3487,11 +3526,11 @@
       a.fx("coals", 13.2);   // SOUND_211
       a.set("coalsS", 1, 14);
       a.walk("mc", [coal, A(50.6, 12.2), A(50.4, 41.2), A(46.8, 42), A(44.2, 38.8), A(42.2, 30), A(41.6, 22.5), stand], 14.8, 17.8, { hold: true, yaw: -HP });
-      a.putA("machtaG", sv[0], sv[1] - 0.35, 0, HP, F + tableTop() + 0.02);   // on the silver table (Rambam Beit HaBechirah 2:15: the table of silver for the vessels)
+      a.put("machtaG", sv[0], F + tableTop() + 0.02, sv[1] - 0.35 + D, 0, HP);   // on the silver table (Rambam Beit HaBechirah 2:15: the table of silver for the vessels)
       a.pose("mc", "pour", 18, 19.6);
       a.fx("coals", 18.2);   // SOUND_211
       a.set("coalsS", 0, 19); a.set("coalsG", 1, 19);
-      a.putA("machtaS", sv[0], sv[1] + 0.4, 19.7, HP, F + tableTop() + 0.02);
+      a.put("machtaS", sv[0], F + tableTop() + 0.02, sv[1] + 0.4 + D, 19.7, HP);
       a.hold("mc", "machtaG", "R", 19.8);
       a.tag("mc", "מי שזכה במחתה", 9.5);
     };
@@ -3585,8 +3624,8 @@
       a.pose("mem", "point", 12, 14.5);
       a.tag("mem", "הממונה: הקטר", 12, 16);
       // "פרשו העם" - the priests on the steps step back from between the ulam and the altar (model choice: to the north, by the rings)
-      REST.forEach((k, i) => a.go(k, [41 + (i % 4) * 1.6, -21 - Math.floor(i / 4) * 1.6], 12.4 + i * 0.05, 16 + i * 0.05, { yaw: -HP }));
-      ["b4", "e", "s11", "s12", "s13"].forEach((k, i) => a.go(k, [48 + i * 1.5, -24.8], 12.6, 16.2, { yaw: -HP }));
+      REST.forEach((k, i) => a.go(k, [41 + (i % 4) * 1.6, Math.min(-21, altN() - 1.6) - Math.floor(i / 4) * 1.6], 12.4 + i * 0.05, 16 + i * 0.05, { yaw: -HP }));
+      ["b4", "e", "s11", "s12", "s13"].forEach((k, i) => a.go(k, [48 + i * 1.5, Math.min(-24.8, altN() - 1.6)], 12.6, 16.2, { yaw: -HP }));
       a.pose("k", "pour", 14, 18);
       a.ramp("smoke", 0, 1, 15, 18);
       a.fx("hiss", 15);   // SOUND_211: the incense on the coals
@@ -3631,20 +3670,21 @@
       }
       // SOUND_211: no chord for the blessing - the priests' words are a caption only (the user, 15.11.2026: speech in the captions)
     };
-    const UPTOP = A(57.4, 7.2), FIRE = () => V3(61.9, TOP + 3.6, 1);
+    // UPTOP_701: נמדד בכל קריאה. עד כאן נמדד פעם אחת, בהפעלה הראשונה; ומי שהחליף אחר כך את מקום המזבח ראה את הכהנים עולים אל המקום הישן
+    const UPTOP = () => A(57.4, 7.2), FIRE = () => V3(61.9, TOP + 3.6, 1);
     SC.haalaah = (a) => {
-      a.go("e", [48.9, onRamp(0)[1] + 0.6], 0, 5, { yaw: -HP });   // PACE_215: from the ulam's steps round the altar (3 s until 2.0.14)
+      a.go("e", [RX0(), onRamp(0)[1] + 0.6], 0, 5, { yaw: -HP });   // PACE_215: from the ulam's steps round the altar (3 s until 2.0.14)
       for (let i = 0; i < 3; i++) {
-        const t = 5 + i * 5.0, at = [48.9, onRamp(2 * i)[1] + 0.6];
+        const t = 5 + i * 5.0, at = [RX0(), onRamp(2 * i)[1] + 0.6];
         a.hold("e", "p" + (2 * i + 1), "R", t);
         a.hold("e", "p" + (2 * i + 2), "L", t);
-        a.walk("e", [at, A(59.6, (at[1] - D + 12.2) / 2), A(59.8, 12.2), UPTOP], t + 0.1, t + 2.4, { carry: true, yaw: HP * 0.6 });   // EAST_UP_211: the limbs lie on the ramp's west half (Tamid 4:3); he crosses to its east side as he climbs
+        a.walk("e", [at, A(59.6, (at[1] - D + 12.2) / 2), A(59.8, 12.2), UPTOP()], t + 0.1, t + 2.4, { carry: true, yaw: HP * 0.6 });   // EAST_UP_211: the limbs lie on the ramp's west half (Tamid 4:3); he crosses to its east side as he climbs
         a.pose("e", "throw", t + 2.5, t + 3.1);
         a.fx("hiss", t + 3.2);   // SOUND_211
         a.fly("p" + (2 * i + 1), FIRE(), t + 2.6, t + 3.2, 1.2);
         a.fly("p" + (2 * i + 2), FIRE(), t + 2.7, t + 3.3, 1.2);
         a.gone("p" + (2 * i + 1), t + 3.3); a.gone("p" + (2 * i + 2), t + 3.4);
-        if (i < 2) a.walk("e", [UPTOP, A(51.4, 12.2), [48.9, onRamp(2 * i + 2)[1] + 0.6]], t + 3.4, t + 5.0, { yaw: -HP });
+        if (i < 2) a.walk("e", [UPTOP(), A(51.4, 12.2), [RX0(), onRamp(2 * i + 2)[1] + 0.6]], t + 3.4, t + 5.0, { yaw: -HP });
       }
       a.tag("e", "מעלה האברים למזבח", 1);
       // HP_TAMID_A2: Tamid 7:3 (88:40) "בזמן שכהן גדול רוצה להקטיר, היה עולה בכבש והסגן בימינו. הגיע למחצית הכבש, אחז הסגן בימינו
@@ -3661,8 +3701,8 @@
       }
       // PACE_215: the two of the meal and the cakes walk meanwhile to their places by their parts on the ramp (until 2.0.14 they ran
       // there in the first 3 s of the next stage)
-      a.go("s11", [48.9, onRamp(6)[1] + 0.6], 6, 18, { yaw: -HP });
-      a.go("s12", [48.9, onRamp(7)[1] + 0.6], 7, 19, { yaw: -HP });
+      a.go("s11", [RX0(), onRamp(6)[1] + 0.6], 6, 18, { yaw: -HP });
+      a.go("s12", [RX0(), onRamp(7)[1] + 0.6], 7, 19, { yaw: -HP });
     };
     // DESHEN_211 (the user, 15.11.2026 18:12, with the sources he sent; the refuter R-05, S4-15): THE ASHES OF THE TENI AND THE KUZ ARE
     // POURED OUT AS SOON AS THE TWO VESSELS ARE TAKEN OUT, after the trimming of the two lamps - the Bartenura, Tamid 6:1 (634:201):
@@ -3694,19 +3734,19 @@
       ["s11", "s12"].forEach((k, i) => {
         // PACE_215: the stage is 17 s (14 until 2.0.14): in the Rambam's order the two come from the blessing on the ulam's steps (round
         // the altar, some 70 amot - they ran it in 3 s), in Abaye's they are at their places already (they came in the stage before)
-        const at = [48.9, onRamp(6 + i)[1] + 0.6], t = 5.2 + i * 4.4;
+        const at = [RX0(), onRamp(6 + i)[1] + 0.6], t = 5.2 + i * 4.4;
         a.go(k, at, 0, 5.0 + i * 0.6, { yaw: -HP });
         a.hold(k, "p" + (7 + i), "R", t, i < 2 ? { two: "rim" } : null);   // HANDS_LIMBS_503: הסולת והחלות בשתי הידיים
-        a.walk(k, [at, A(59.6, (at[1] - D + 12.2) / 2), A(59.8, 12.2), UPTOP], t + 0.2, t + 2.6, { carry: true, yaw: HP * 0.6 });   // EAST_UP_211
+        a.walk(k, [at, A(59.6, (at[1] - D + 12.2) / 2), A(59.8, 12.2), UPTOP()], t + 0.2, t + 2.6, { carry: true, yaw: HP * 0.6 });   // EAST_UP_211
         a.pose(k, "throw", t + 2.7, t + 3.3);
         a.fx("hiss", t + 3.4);   // SOUND_211
         a.fly("p" + (7 + i), FIRE(), t + 2.8, t + 3.4, 1);
         a.gone("p" + (7 + i), t + 3.5);
-        a.walk(k, [UPTOP, A(51.4, 12.2), A(50.8, 34 + i * 1.6)], t + 3.6, t + 5.6);
+        a.walk(k, [UPTOP(), A(51.4, 12.2), A(50.8, 34 + i * 1.6)], t + 3.6, t + 5.6);
       });
       // PACE_215: meanwhile the wine's priest to his place by the ramp, the deputy (with the flags) to its foot, and the two trumpeters to
       // the marble table (until 2.0.14 they all ran there in the first seconds of the next stage, some 120 amot in 5 s)
-      a.go("s13", [48.9, onRamp(8)[1] + 0.6], 3, 13, { yaw: -HP });
+      a.go("s13", [RX0(), onRamp(8)[1] + 0.6], 3, 13, { yaw: -HP });
       a.go("sg", A(46.0, 40.0), 1, 13, { yaw: -HP });
       { const tb = tableAt("marble"); a.go("tr1", [tb[0] - 1.3, tb[1] - 0.4], 1.5, 13.5, { yaw: HP }); a.go("tr2", [tb[0] - 1.3, tb[1] + 0.4], 2, 13.8, { yaw: HP }); }
     };
@@ -3714,9 +3754,9 @@
     SC.nesachim = (a) => {
       // the wine at the south-west horn (the libation bowls there); the deputy on the horn with the flags; two priests with silver
       // trumpets on the marble table (the table of the fats, Rambam 2:15), then beside Ben Arza at the duchan (model choice: its middle)
-      a.go("s13", [48.9, onRamp(8)[1] + 0.6], 0, 2.6, { yaw: -HP });
+      a.go("s13", [RX0(), onRamp(8)[1] + 0.6], 0, 2.6, { yaw: -HP });
       a.hold("s13", "p9", "R", 2.8);
-      a.walk("s13", [[48.9, onRamp(8)[1] + 0.6], A(59.6, (onRamp(8)[1] + 0.6 - D + 12.2) / 2), A(59.4, 12.0), A(50.8, 9.8), A(46.6, 8.6), A(45.0, 8.05), A(SFALIM_POUR[0], SFALIM_POUR[1])], 3, 7, { carry: true, yaw: 0 });   // EAST_UP_211: up the east side, and at the top to his left, to the south-west horn; SFALIM_303: north of the bowls, to the wine's, facing it
+      a.walk("s13", [[RX0(), onRamp(8)[1] + 0.6], A(59.6, (onRamp(8)[1] + 0.6 - D + 12.2) / 2), A(59.4, 12.0), A(50.8, 9.8), A(46.6, 8.6), A(45.0, 8.05), A(SFALIM_POUR[0], SFALIM_POUR[1])], 3, 7, { carry: true, yaw: 0 });   // EAST_UP_211: up the east side, and at the top to his left, to the south-west horn; SFALIM_303: north of the bowls, to the wine's, facing it
       a.hold("sg", "flags", "R", 0);
       // SUDAR_A2: "הסגן עומד על הקרן" - up onto the south-west horn itself (its top: 40-altar.js, the hollow horns - he stands on its rim,
       // over the small square mouth), beside it on the altar's top first
@@ -4919,7 +4959,18 @@
       B.drops.instanceMatrix.needsUpdate = true;
     };
     let roofAt = 0;
+    // YOSE_ALTAR_701: הסימנים שעל המזבח עצמו, במקומם במזבח של רבי יוסי - הדם שבפינה הדרומית־מערבית ועל היסוד הדרומי, והעצים החדשים שעל שתי המערכות
+    const yoseMarks = (y) => {
+      const at0 = (m) => m.userData.y0 || (m.userData.y0 = m.position.clone());
+      for (const k of ["sw", "ys"]) {
+        for (const m of W.blood[k] || []) { const p0 = at0(m); m.position.set(p0.x + (y ? 4 : 0), p0.y, p0.z - (y ? 4 : 0)); }
+        const C0 = W.blood.corner0 || (W.blood.corner0 = { sw: W.blood.corner.sw.slice(), ys: W.blood.corner.ys.slice() });
+        W.blood.corner[k] = [C0[k][0] + (y ? 4 : 0), C0[k][1], C0[k][2] - (y ? 4 : 0)];
+      }
+      for (const m of W.L1.concat(W.L2)) { const p0 = at0(m), q = y ? yoMap(p0.x, p0.z) : [p0.x, p0.z]; m.position.set(q[0], p0.y, q[1]); m.scale.set(y ? 5 / 6 : 1, 1, y ? 5 / 6 : 1); }
+    };
     const applyWorld = () => {
+      if (!!W.yoseNow !== isYose()) { W.yoseNow = isYose(); yoseMarks(W.yoseNow); }
       W.altarG.position.z = D;
       W.altarG.position.y = TOP - TOP0;
       W.sleepers.visible = N.sleepers > 0.5; sleepersNow();   // SLEEPERS_N3
@@ -5308,7 +5359,7 @@
       // שהכהנים הולכים עליה - עד עכשיו לא היו ברשימה, וגובה הרצפה שנשמר (floorCache) והדרכים שחושבו (W.paths, W.routes) נשארו מן
       // הקריאה הקודמת: אחרי הורדת השיפוע הכהנים הלכו בגובה הרצפה המשופעת, באוויר
       { const IL = fnc(SH.israelLift) ? SH.israelLift() : 0;
-        const kk = ((KLAY() || {}).key || "") + "|" + (SH.ulamSteps && SH.ulamSteps.mode) + "|" + (SH.otem && SH.otem.mode) + "|" + (SH.floorSlope && SH.floorSlope.current) + "|" + (SH.rovdin && SH.rovdin.mode) + "|" + (+IL || 0).toFixed(3);
+        const kk = ((KLAY() || {}).key || "") + "|" + (SH.ulamSteps && SH.ulamSteps.mode) + "|" + (SH.otem && SH.otem.mode) + "|" + (SH.floorSlope && SH.floorSlope.current) + "|" + (SH.rovdin && SH.rovdin.mode) + "|" + (+IL || 0).toFixed(3) + "|" + (isYose() ? "y" : "") + "|" + ((SH.ramps && SH.ramps.tosafot) ? "t" : "");
         if (kk !== W.kLayKey) { W.kLayKey = kk; floorCache.clear(); chMemo.clear(); W.paths.clear(); W.routes.clear(); } }   // KIYOR_FIT_470: the laver's layout or the steps changed (CHY_CACHE_700: גם רצפת החיל - נמדדת מחדש)
       resetState();
       for (let k = 0; k <= i; k++) {
@@ -5520,9 +5571,10 @@
       // the leaning and the slaughter at (lx, lz) - the lamb facing west, the owner east of its head ("ופניו למערב"); then bound (the head
       // south, as the tamid's) and slaughtered by the owner, the priest's mizrak under the cut
       // YS_WAY_701 (הסריקה הכללית, 23.12.2026): מן המקום שבו הוא עומד אצל היסוד הדרומי (על קצה הדרך שיורדת ליסוד) אל מזרחו של הכבש: על הדרך הזאת עצמה, עד
-      // המקום שבו היא יוצאת מן הכבש (שם שניהם שווים בגובה), במורד הכבש, וסביב רגלו. עד כאן ירד ממנה, ועלה עליה וירד שוב בדרכו. במזבח הראשון של רבי יוסי
-      // ובכבשים של התוספות הדרך הזאת במקום אחר - ושם הוא הולך כמקודם
-      const FROM_YS = () => ((SH.altarMeasures && SH.altarMeasures.mode === "yose") || (SH.ramps && SH.ramps.tosafot) ? [A(41.4, 14.6), A(44.5, 20), A(44.5, 46.5), A(60.2, 46.0)]
+      // המקום שבו היא יוצאת מן הכבש (שם שניהם שווים בגובה), במורד הכבש, וסביב רגלו. עד כאן ירד ממנה, ועלה עליה וירד שוב בדרכו. במזבח הראשון של רבי יוסי -
+      // על הדרך שלו (YOSE_ALTAR_701). ובכבשים של התוספות - על הדרך שמחוץ לכבש השלישי, ומשם על ראשיתו של הכבש הקטן אל הכבש הגדול (TOS_LANE_701)
+      const FROM_YS = () => (SH.ramps && SH.ramps.tosafot ? [YS(14.6), A(44.3, 27.6), A(44.41, 31.2), A(48.6, 31.5), A(49.6, 40.5), A(52, 44.2), A(60.2, 44.0)]
+        : isYose() ? [A0(45.4, 10.6), A0(46.6, 16.5), A0(48.4, 25.4), A0(49.8, 31.9), A0(51.6, 36.5), A0(54, 40.2), A0(62.2, 40.0)]
         : [A(41.4, 14.6), A(43.2, 20.5), A(45.8, 29.4), A(47.75, 35.9), A(49.6, 40.5), A(52, 44.2), A(60.2, 44.0)]);
       const leanSlay = (a, lx, lz, ownFrom, priFrom) => {
         const yaw = -HP, hd = headAt(lx, lz, yaw), os = [hd[0] + 0.66, hd[2] + 0.3], oy = Math.atan2(hd[0] - os[0], hd[2] - os[1]);
@@ -5564,7 +5616,7 @@
       };
       // the two throws and the rest (the tamid's "dam", without its slaughter): from the priest's place, round to the corners
       const throws = (a, toNE, toSW) => {
-        const ne = A(72.4, -20.4), sw = A(38.2, 13.6), ys = A(41.4, 13.9);
+        const ne = A(72.4, -20.4), sw = A(38.2, 13.6), ys = YS(13.9);
         a.walk("s2", toNE(a.from("s2", A(40, 0))), 0.2, 5.2, { hold: true, yaw: -Math.PI / 4 });
         a.pose("s2", "throw", 5.4, 7.2);
         a.blood("ne", 5.6, 7.2);
@@ -5592,7 +5644,7 @@
         a.lamb(lx, lz, 0, 0, "bound");
         ownStay(a);
         a.hold("s2", "mizrak", "R", 0);
-        throws(a, (p) => [p, [rx - 0.6, -9.6], A(71.6, -21.4), A(72.4, -20.4)], (ne) => [ne, A(71.6, -21.4), A(38.2, -21.2), A(38.2, 13.6)]);
+        throws(a, (p) => [p, [rx - 0.6, altN() < -12 ? altN() - 1.3 : -9.6], A(71.6, -21.4), A(72.4, -20.4)], (ne) => [ne, A(71.6, -21.4), A(38.2, -21.2), A(38.2, 13.6)]);
       };
       // BACK_WALK_701 (הסריקה הכללית, 23.12.2026): מן הדרום, אחרי שפיכת השיריים, אל הבהמה שבצפון - חמישים ושש אמות סביב המזבח, בפחות משלוש שניות: הוא נראה רץ
       // לפני העין. השלב (בעולה ובאשם) התארך בשלוש שניות, וכל מה שאחרי ההליכה - אחריה. המשך - בחירת מודל
@@ -5604,7 +5656,7 @@
         a.lamb(lx, lz, 0, 0, "bound");
         // OLAH_ROUND_701 (הסריקה הכללית, 23.12.2026): אחרי שפיכת השיריים בדרום הוא חזר אל הבהמה שבצפון בקו ישר - דרך המזבח, והקרן שמודדת את הרצפה
         // העלתה אותו אל ראשו. עכשיו הוא חוזר במערב המזבח, בדרך שבה בא (throws); וכן באשם
-        a.walk("s2", [a.from("s2", A(41.4, 13.9)), A(38.3, 13.6), A(38.2, -21.4), [lx + 2.25, lz - 0.62]], 0, 2.7 + W, { yaw: -HP });
+        a.walk("s2", [a.from("s2", YS(13.9)), A(38.3, 13.6), A(38.2, -21.4), [lx + 2.25, lz - 0.62]], 0, 2.7 + W, { yaw: -HP });
         a.lambGone(2.8 + W);
         a.set("hung", 1, 2.8 + W);
         a.walk("s2", [[lx + 2.25, lz - 0.62], [RING2[0] + 1.8, RING2[1] - 4], at], 2.8 + W, 4.4 + W, { carry: true, yaw: -Math.PI / 2 - 0.5 });
@@ -5624,9 +5676,9 @@
       };
       stg("olahE", "עולה — המליחה וההעלאה", 26, [[0.2, PK("KC.ram")], [15.6, PK("KC.up")], [20.2, PK("KC.fire")]]);
       SC.olahE = (a) => {
-        const h = HOOK(), at = [h[0] + 0.85, h[2] + 0.75], s = onRamp(2), stand = [48.9, s[1] + 0.6];
+        const h = HOOK(), at = [h[0] + 0.85, h[2] + 0.75], s = onRamp(2), stand = [RX0(), s[1] + 0.6];
         a.hold("s2", "bzk", "R", 0);
-        a.walk("s2", [a.from("s2", at), [38.4, -10], [38.4, 26], [38.2, 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), stand], 0, 8.6, { carry: true, yaw: -HP });
+        a.walk("s2", [a.from("s2", at), ...roundNW(), [laneW(38.4), -10], [laneW(38.4), 26], [laneW(38.2), 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), stand], 0, 8.6, { carry: true, yaw: -HP });
         a.put("bzk", s[0], null, s[1], 9.0, HP);
         a.pose("s2", "place", 8.6, 9.6);
         a.put("salt", onRamp(4)[0] + 0.05, null, onRamp(4)[1], 0);
@@ -5650,14 +5702,14 @@
         }
         a.tag("s2", "מולח את האיברים", 10.0, 15.2);
         a.hold("s2", "bzk", "R", 15.6);
-        a.walk("s2", [stand, A(59.6, (stand[1] - D + 12.2) / 2), A(59.8, 12.2), UPTOP], 15.8, 19.8, { carry: true, yaw: HP * 0.6 });
+        a.walk("s2", [stand, A(59.6, (stand[1] - D + 12.2) / 2), A(59.8, 12.2), UPTOP()], 15.8, 19.8, { carry: true, yaw: HP * 0.6 });
         a.pose("s2", "throw", 20.2, 21.0);
         a.gone("bzk", 20.2);
         a.hold("s2", "bzkE", "R", 20.2);
-        const [ux, uz] = UPTOP;
+        const [ux, uz] = UPTOP();
         for (let i = 1; i <= 5; i++) { a.put("p" + i, ux + 0.2, TOP + 1.25, uz + 0.4, 20.2); a.fly("p" + i, FIRE(), 20.3 + i * 0.08, 20.9 + i * 0.08, 1.2); a.gone("p" + i, 21.2 + i * 0.08); }
         a.fx("hiss", 21.1);
-        a.walk("s2", [UPTOP, A(51.4, 12.2), A(51.2, 36)], 21.8, 25.8, { yaw: -HP });
+        a.walk("s2", [UPTOP(), A(51.4, 12.2), A(51.2, 36)], 21.8, 25.8, { yaw: -HP });
         a.tag("s2", "״וכליל לאשים״", 20.4, 25.8);
       };
       // ---- the shelamim: in the south of the altar (answer ד), the waving east of it (ה)
@@ -5686,7 +5738,7 @@
         // SHL_EAST_502: the owner a few steps north, on the open floor; the priest from the south-west corner (the remainder on the yesod) round
         // the altar by the west and the north (the big ramp blocks the south), brisk
         a.walk("own", [a.from("own", [lx + 1.5, lz - 0.2]), A(79.4, 2.0), O], 0.2, 4.2, { yaw: -HP });
-        a.walk("s2", [a.from("s2", A(41.4, 13.9)), A(38.3, 13.6), A(38.2, -21.4), A(73.8, -21.8), A(75.4, -9.0), Kp], 0.4, 12.0, { yaw: HP });
+        a.walk("s2", [a.from("s2", YS(13.9)), A(38.3, 13.6), A(38.2, -21.4), A(73.8, -21.8), A(75.4, -9.0), Kp], 0.4, 12.0, { yaw: HP });
         a.hold("own", "tnf", "R", 12.4);
         // the waving: forth and back, then up and down - twice; the owner's hands round the portion, the priest's under them
         const wv = (tau) => { const u = tau - 12.6, cyc = 3.2, k = Math.floor(u / cyc) % 2, ph = (u % cyc) / cyc * Math.PI * 2, d = Math.sin(ph) * 0.28;
@@ -5708,12 +5760,12 @@
         // של חדר המסיבה (כותלו המערבי, x 72 עד 72.5, מ־z 51.4 ודרומה כפי שהוא מוצג) - הכהן הלך בתוך הכותל כשלוש אמות. עכשיו הוא עובר ממערב
         // לכותל, כשני שלישי אמה ממנו. כשהמזבח עומד צפונה מכאן הדרך נגמרת לפני החדר, ונשארת כמות שהיא
         const e1 = A(75.6, 13.6), e2 = A(71.4, 47.0), eW = e2[1] > 50.9 ? [e1, [71.2, 50.2], [71.25, Math.min(e2[1], 58)], e2] : [e1, e2];
-        a.walk("s2", [a.from("s2", A(76.5, -3.0)), ...eW, A(60.2, 46.4), A(60.0, 26), A(59.8, 12.2), UPTOP], 0, 11.0, { carry: true, yaw: Math.PI });
+        a.walk("s2", [a.from("s2", A(76.5, -3.0)), ...eW, A(60.2, 46.4), A(60.0, 26), A(59.8, 12.2), UPTOP()], 0, 11.0, { carry: true, yaw: Math.PI });
         a.pose("s2", "throw", 11.2, 12.0);
         a.fly("eim", FIRE(), 11.4, 12.1, 1.2);
         a.gone("eim", 12.3);
         a.fx("hiss", 12.2);
-        a.walk("s2", [UPTOP, A(51.4, 12.2), A(51.2, 36)], 12.8, 16.8, { yaw: -HP });
+        a.walk("s2", [UPTOP(), A(51.4, 12.2), A(51.2, 36)], 12.8, 16.8, { yaw: -HP });
         const q = A(77.6, -3.0); a.at("own", q[0], q[1], -HP, 0);
         a.hold("own", "tnf", "R", 0.2); a.pose("own", "carry", 0.2);
         a.tag("own", "הבעלים — הבשר נאכל בכל העיר", 14.0, 18.4);
@@ -5745,7 +5797,7 @@
         a.lamb(lx, lz, 0, 0, "bound");
         ownStay(a);
         a.hold("s2", "mizrak", "R", 0);
-        throws(a, (p) => [p, [rx - 0.6, -9.6], A(71.6, -21.4), A(72.4, -20.4)], (ne) => [ne, A(71.6, -21.4), A(38.2, -21.2), A(38.2, 13.6)]);
+        throws(a, (p) => [p, [rx - 0.6, altN() < -12 ? altN() - 1.3 : -9.6], A(71.6, -21.4), A(72.4, -20.4)], (ne) => [ne, A(71.6, -21.4), A(38.2, -21.2), A(38.2, 13.6)]);
       };
       // ASHAM_FLAY_700 (יוני, 19.12.2026: ״למה אין הפשט וניתוח באשם ובעולה?״): שלב ההפשט באשם, בין הזריקה לאימורים: האיל תלוי
       // באונקלי, הכהן מפשיט את עורו ומוציא את האימורין, והולך בהם אל הכבש - ״ומפשיט ומוציא האימורין ומולחן וזורקן על גב האשים״ (רמב״ם,
@@ -5756,7 +5808,7 @@
         dayAltar(a);
         const [lx, lz] = LAMB_AT(), h = HOOK(), hx = h[0], hz = h[2], at = [hx + 0.85, hz + 0.75];
         a.lamb(lx, lz, 0, 0, "bound");
-        a.walk("s2", [a.from("s2", A(41.4, 13.9)), A(38.3, 13.6), A(38.2, -21.4), [lx + 2.25, lz - 0.62]], 0, 2.7 + W, { yaw: -HP });   // OLAH_ROUND_701
+        a.walk("s2", [a.from("s2", YS(13.9)), A(38.3, 13.6), A(38.2, -21.4), [lx + 2.25, lz - 0.62]], 0, 2.7 + W, { yaw: -HP });   // OLAH_ROUND_701
         a.lambGone(2.8 + W);
         a.set("hung", 1, 2.8 + W);
         a.walk("s2", [[lx + 2.25, lz - 0.62], [RING2[0] + 1.8, RING2[1] - 4], at], 2.8 + W, 4.4 + W, { carry: true, yaw: -Math.PI / 2 - 0.5 });
@@ -5768,15 +5820,15 @@
             return { R: [hx + U[0] * 0.22 + Vv[0] * (0.05 + w), y - 0.02, hz + U[1] * 0.22 + Vv[1] * (0.05 + w)], L: [hx + U[0] * 0.27 - Vv[0] * 0.13, y + 0.12, hz + U[1] * 0.27 - Vv[1] * 0.13], lean: 0.12 }; }, 4.6 + W, 14.2 + W); }
         a.tag("s2", "כהן — מפשיט ומוציא את האימורין", 4.6 + W, 14.2 + W);
         a.hold("s2", "eim", "R", 14.4 + W);
-        a.walk("s2", [at, [38.4, -10], [38.3, D + 13.0], A(41.4, 14.6)], 14.6 + W, 18.8 + W, { carry: true, yaw: Math.PI });
+        a.walk("s2", [at, ...roundNW(), [38.4, -10], A(38.3, 13.0), YS(14.6)], 14.6 + W, 18.8 + W, { carry: true, yaw: Math.PI });
         a.tag("s2", "כהן — האימורים בידו", 14.6 + W);
       };
       stg("ashE", "אשם — האימורים והאכילה", 22, [[0.2, "האימורים — על האש שעל המזבח"], [12.4, PK("KA.eat")]]);
       SC.ashE = (a) => {
         dayAltar(a);
-        a.at("s2", ...A(41.4, 14.6), Math.PI, 0);
+        a.at("s2", ...YS(14.6), Math.PI, 0);
         a.hold("s2", "eim", "R", 0.6);
-        a.walk("s2", [...FROM_YS(), A(60.0, 26), A(59.8, 12.2), UPTOP], 0.8, 9.6, { carry: true, yaw: Math.PI });   // YS_WAY_701
+        a.walk("s2", [...FROM_YS(), A(60.0, 26), A(59.8, 12.2), UPTOP()], 0.8, 9.6, { carry: true, yaw: Math.PI });   // YS_WAY_701
         a.pose("s2", "throw", 9.8, 10.6);
         a.fly("eim", FIRE(), 10.0, 10.7, 1.2);
         a.gone("eim", 10.9);
@@ -6063,15 +6115,15 @@
         const [lx, lz] = LAMB_AT();
         leanSlay(a, lx, lz, [lx + 5.5, lz + 4.5], [lx - 4.0, lz + 4.0]);
         // YS_WAY_701: ממערב לשני השולחנות ולדרך שיורדת ליסוד, עד רגל הכבש (עד כאן עלה בדרכו על השולחן, ופעמיים על הדרך ליסוד)
-        a.walk("s2", [a.from("s2", [lx - 1, lz + 1]), [38.4, -10], A(38.4, 13.5), A(38.2, 21.1), A(41.6, 30), A(44.5, 44.0), A(47.0, 46.0), A(55.5, 45.0)], 14.0, 21.6, { hold: true, yaw: Math.PI });
+        a.walk("s2", [a.from("s2", [lx - 1, lz + 1]), ...roundNW(), [laneW(38.4), -10], A0(laneW(38.4), 13.5), A0(laneW(38.2), 21.1), A(41.6, 30), A(44.5, 44.0), A(47.0, 46.0), A(55.5, 45.0)], 14.0, 21.6, { hold: true, yaw: Math.PI });
         a.tag("s2", "כהן — המזרק בידו", 14.0, 21.6);
       };
       stg("chtE", "חטאת — האימורים והאכילה", 22, [[0.2, "האימורים — על האש שעל המזבח"], [12.4, PV7("chtE-eat", "״ונאכלין לפנים מן הקלעים לזכרי כהנה בכל מאכל ליום ולילה עד חצות״ (זבחים ה, ג)")]]);
       SC.chtE = (a) => {
         dayAltar(a);
-        a.at("s2", ...A(41.4, 14.6), Math.PI, 0);
+        a.at("s2", ...YS(14.6), Math.PI, 0);
         a.hold("s2", "eim", "R", 0.6);
-        a.walk("s2", [...FROM_YS(), A(60.0, 26), A(59.8, 12.2), UPTOP], 0.8, 9.6, { carry: true, yaw: Math.PI });   // YS_WAY_701
+        a.walk("s2", [...FROM_YS(), A(60.0, 26), A(59.8, 12.2), UPTOP()], 0.8, 9.6, { carry: true, yaw: Math.PI });   // YS_WAY_701
         a.pose("s2", "throw", 9.8, 10.6);
         a.fly("eim", FIRE(), 10.0, 10.7, 1.2);
         a.gone("eim", 10.9);
@@ -6081,14 +6133,16 @@
       CAMK.chtE = () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [4, V3(46, F + 22, 48), V3(47, F + 1, 37)], [6.4, V3(71, F + 10, 47), V3(60, F + 3, 38)]].concat([[8.0, V3(68, TOP + 6, 22), V3(59, TOP + 1, 8)], [9.6, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)], [11.4, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)],   // FIRE_NEAR_502
         [12.4, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]], [22, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]]]);
       CAMK.ashS = () => CAMK.olahS(); CAMK.ashD = () => CAMK.olahD(); CAMK.ashE = () => CAMK.chtE();
-      CAMK.ashF = () => CAMK.olahF().slice(0, 3).concat([[14.4 + BACK_ADD, [45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]], [16.6 + BACK_ADD, [30, F + 12, -22], [38.4, F + 1, -8]], [19 + BACK_ADD, V3(33, F + 5, 22), V3(41, F + 0.5, 14)]]);   // ASHAM_FLAY_700: כבעולה, ובסוף אחרי הכהן אל הכבש   // ASHAM_700: כעולה וכחטאת
+      CAMK.ashF = () => CAMK.olahF().slice(0, 3).concat([[14.4 + BACK_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [16.6 + BACK_ADD, [30, F + 12, -22], [38.4, F + 1, -8]], [19 + BACK_ADD, V3(33, F + 5, 22), V3(41, F + 0.5, 14)]]);   // ASHAM_FLAY_700: כבעולה, ובסוף אחרי הכהן אל הכבש   // ASHAM_700: כעולה וכחטאת
       VIEW.ashS = () => VIEW.olahS(); VIEW.ashD = () => VIEW.olahD(); VIEW.ashE = () => VIEW.chtE(); VIEW.ashF = () => VIEW.olahF();
       VIEW.chtS = () => VIEW.olahS();   /* FABLE_700 (10): VIEW.olahS מוגדר בהמשך - עד כאן היה כאן ריק */ VIEW.chtE = () => [V3(33, F + 5, 22), V3(41, F + 0.5, 14)];
       const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlT", "shlE"], cht: ["chtS"], chtE: ["chtE"], ash: ["ashS", "ashD", "ashF", "ashE"], dsh: ["dshT", "dshP", "dshO", "dshW"] };   // DESHEN_OUT_700: dsh   // ASHAM_700: ash
       for (const k in ORD) DATA.orders["korban_" + k] = ORD[k];
       // the moving eye of each stage (its keys: [second, eye, target]) - by the deed, near (the follow eye lost him on the long walks)
-      const thr = () => [[5.0, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)], [7.4, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)],
-        [10.6, V3(31, F + 5, 20), V3(38.5, F + 1.5, 12.5)], [13.0, V3(31, F + 5, 20), V3(39.5, F + 1, 13.5)], [14.6, V3(36.5, F + 5.0, 17.7), V3(41.3, F + 1.6, 12.1)], [18.6, V3(36.5, F + 5.0, 17.7), V3(41.3, F + 1.6, 12.1)]];   // (YESOD_POUR_502, יוני: ״לא רואים את השפיכה ליסוד״ - המבט נחסם בגלגל של המוכני; עכשיו מדרום־מערב, אל אמת היסוד)
+      // THROW_ROUND_701 (הסריקה הכללית, 23.12.2026): מן הקרן המזרחית־צפונית אל המערבית־דרומית המבט הולך עכשיו סביב המזבח, מצפונו וממערבו, כמו הכהן. עד כאן הוא עבר
+      // ישר דרך גוף המזבח, וכשנייה וחצי נראתה רק הרצפה
+      const thr = () => [[5.0, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)], [7.4, V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)], [8.9, V0(36, F + 15, -28), V0(44, F + 1.5, -19)], [9.8, V0(31, F + 13, -4), V0(38.5, F + 1.5, 2)]].concat(isYose() ? swEye(10.9, 13.2, 14.8, 18.6) : [
+        [10.6, V3(31, F + 5, 20), V3(38.5, F + 1.5, 12.5)], [13.0, V3(31, F + 5, 20), V3(39.5, F + 1, 13.5)], [14.6, V3(36.5, F + 5.0, 17.7), V3(41.3, F + 1.6, 12.1)], [18.6, V3(36.5, F + 5.0, 17.7), V3(41.3, F + 1.6, 12.1)]]);   // (YESOD_POUR_502, יוני: ״לא רואים את השפיכה ליסוד״ - המבט נחסם בגלגל של המוכני; עכשיו מדרום־מערב, אל אמת היסוד)
       // FIRE_NEAR_502 (יוני, 10.12.2026: ״לא רואים את הקרבת כל האברים בחטאת״): the eye on the altar's top nearer - the priest at the ramp's
       // head and the pyre before him, some nine amot away (until now from 70, TOP + 7, 24: the parts flew small)
       const up = (t0) => [[t0, V3(68, TOP + 6, 22), V3(59, TOP + 1, 8)], [t0 + 2.6, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)], [t0 + 7, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)]];
@@ -6100,10 +6154,10 @@
         // מצפון־מערב ובזווית של כשלושים מעלות שתיהן גלויות (מן הצד, כמו שהיה, הקרן הקרובה הסתירה אותן). המרחק - בחירת מודל
         return { side: [[hd[0] - 1.97, fy + 3.68, hd[2] - 3.47], [hd[0] + 0.45, fy + 1.3, hd[2] + 0.1]], slay: ((q) => [[th[0] + q[0], fy + q[1], th[1] + q[2]], [th[0] + q[3], fy + q[4], th[1] + q[5]]])(SBV().cam) }; };   // STAND_BENT_700: מן הדרום (מצד ראש הבהמה) - שני העומדים הכפופים מן הצד, והצוואר ביניהם (עד כאן מקרוב, מדרום־מזרח: השוחט העומד הסתיר)
       Object.assign(CAMK, {
-        olahS: () => { const [lx, lz] = LAMB_AT(), C2 = lsCam(lx, lz); return [[0, [47.5, F + 4.6, -25.5], [41.2, F + 0.7, -30.3]], [2.4, [47.5, F + 4.6, -25.5], [41.2, F + 0.7, -30.3]], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, [45.6, F + 2.9, -27.4], [41.6, F + 0.4, -30.3]]]; },
-        olahD: () => [[0, [47, F + 6, -24], [42, F + 1, -29.5]], [3, V3(70, F + 9, -36), V3(66, F + 1, -21)]].concat(thr()),
-        olahF: () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [2.6 + BACK_ADD, [44, F + 6, -24], [42, F + 1, -30]], [4.6 + BACK_ADD, [45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]], [17 + BACK_ADD, [45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]]],   // BACK_WALK_701
-        olahE: () => [[0, [45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [30, F + 10, 22], [38.4, F + 1, 28]],
+        olahS: () => { const [lx, lz] = LAMB_AT(), C2 = lsCam(lx, lz); return [[0, RK(47.5, F + 4.6, -25.5), RK(41.2, F + 0.7, -30.3)], [2.4, RK(47.5, F + 4.6, -25.5), RK(41.2, F + 0.7, -30.3)], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, RK(45.6, F + 2.9, -27.4), RK(41.6, F + 0.4, -30.3)]]; },
+        olahD: () => [[0, RK(47, F + 6, -24), RK(42, F + 1, -29.5)], [3, V3(70, F + 9, -36), V3(66, F + 1, -21)]].concat(thr()),
+        olahF: () => [[0, V3(33, F + 5, 22), V3(41, F + 0.5, 14)], [2.6 + BACK_ADD, RK(44, F + 6, -24), RK(42, F + 1, -30)], [4.6 + BACK_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [17 + BACK_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],   // BACK_WALK_701
+        olahE: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [30, F + 10, 22], [38.4, F + 1, 28]],
           [7.5, [31, F + 9, 40], [40, F + 1, 37]],   // KIYOR_CAM_502 (יוני, 10.12.2026: המצלמה ב־58 בתוך עצם כתום): מן 6.4 אל 8.6 עברה בתוך הכלי שליד המזבח (x 36.5-39.9, z 34.5-37.9) - עכשיו ממערב לו
           [8.6, V3(43, F + 5, 38), V3(48.4, F + 0.8, 32.7)], [15.4, V3(43, F + 4.4, 37), V3(48.4, F + 0.6, 32.7)]].concat(up(19.2)),
         // SHL_EAST_502: the eyes after the place (east of the altar) and the ways round it
@@ -6115,7 +6169,7 @@
         shlE: () => [[0, V3(77.2, F + 3.6, 4.6), V3(77.1, F + 2.0, -3)], [3.4, V3(86, F + 10, 30), V3(73, F + 1, 28)], [7.0, V3(76, F + 22, 32), V3(64, F + 1, 45)]].concat(up(9.6).slice(0, 2), [[13.6, V3(65.5, TOP + 3.9, 10.5), V3(60.6, TOP + 1.5, 3.2)]]).concat([[15.0, V3(84, F + 5, 3), V3(77.6, F + 1.2, -3)], [18.4, V3(84, F + 5, 3), V3(77.6, F + 1.2, -3)]])
       });
       Object.assign(VIEW, {
-        olahS: () => [[54, 25, -10], [42, 16.5, -25]], olahD: () => [V3(80, 40, -45), V3(55, 18, 0)], olahF: () => [[45.2, F + 3.6, -46.0], [49.3, F + 1.7, -51.6]],
+        olahS: () => VIEW.akedah(), olahD: () => [V3(80, 40, -45), V3(55, 18, 0)], olahF: () => [HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)],
         olahE: () => [V3(34, 46, 40), V3(52, 20, 26)], shlS: () => [V3(92, 26, 24), V3(78.5, 16.5, 7.5)], shlD: () => [V3(80, 40, -45), V3(55, 18, 0)],
         shlT: () => [V3(77, 24, 16), V3(77, 17, -3)], shlE: () => [V3(82, 46, 42), V3(57, 24, 8)]
       });
