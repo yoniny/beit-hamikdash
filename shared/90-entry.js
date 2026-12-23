@@ -608,12 +608,25 @@
       return -Infinity;
     }
   }
+  // FLOOR_FRESH_701 (בעקבות התמונה של שער הניצוץ - יוני, 23.12.2026: ״מה רואים פה?״): הרצפה שמתחת למטרה, והנקודה שבה נמדדה. מצלמה שזזה לבדה (הדגמה, מבט זז)
+  // מזיזה את המטרה בלי למדוד שוב, והגבול התחתון נשאר של המקום הקודם; כשהיא נגמרת, או כשהמשתמש נוגע, העין קפצה אל הגובה הישן (במקום אחד - מגובה 28 אל 67).
+  // לפני שמרימים את העין: אם המטרה זזה מאז המדידה - מודדים שוב, ולא מרימים לפי המקום הקודם
+  function cam_floorTake(q) {
+    cam.floorY = cam_floorY(q);
+    (cam.floorQ || (cam.floorQ = new Vector3())).copy(q);
+    return cam.floorY;
+  }
+  function cam_floorOld(q) {
+    if (cam.floorQ && cam.floorQ.distanceToSquared(q) < 0.25) return false;
+    cam_floorTake(q);
+    return true;
+  }
   function cam_decide() {   // the mode, the roof and the floor - at the rare moments listed above
     cam.decideAt = 0;
     if (!controls || ent_load.loading) return;
     const p = camera.position, q = controls.target;
     cam.roofed = ent_roofed(p);
-    cam.floorY = cam_floorY(q);
+    cam_floorTake(q);
     // a look drag locks the mode "look" until the next flight (a drag that turned in place keeps turning in place, whatever the target's
     // distance now); a flight to a near thing (a vessel) gives "orbit"
     //@@slot cam_decide
@@ -3418,7 +3431,7 @@
     // otherwise decided only at the rare moments listed above, e.g. at the end of a flight). A demonstration that moves the eye and the target by itself
     // (the laver's base: its follow view, 45-vessels.js) asks for it, and keeps the eye over it - the guard below then never lifts that eye
     // (the follow took any lift for a hand on the camera and ended)
-    camFloorUnderTarget: () => { cam.floorY = cam_floorY(controls.target); return cam.floorY; },
+    camFloorUnderTarget: () => cam_floorTake(controls.target),
     camFlying: () => !!flyAnim,      // CAM_219 (2): 70-ui.js's compass turn gives way to a flight
     camFlyStop: () => cam_flyStop(), // CAM_219 (2): the nav buttons and keys end a flight, as a press on the model does
     camInside: { get: () => cam_inRoom(), set: (on) => { const fs = ctx.shared && ctx.shared.fadeState; if (!fs) return; if (on) fs.hide = false; else { fs.on = true; fs.hide = true; } } },   // MERGE_WALLS_480: the walls tool's "גם קירות הבניין"
@@ -5260,7 +5273,7 @@
       // 1.2.0: the floor under the target and the ground - the only height limits (a lift, not a stop: the move goes on sideways)
       if (!flyAnim && !cam_drag && !ent_wm.on) {   // WALKER_470: in walk mode the walker keeps the eye himself
         //@@slot guardCamera.lo
-        if (p.y < lo) p.y = lo;
+        if (p.y < lo && !cam_floorOld(q)) p.y = lo;   // FLOOR_FRESH_701
         // 1.2.0 (the user: "לראות אותו מאחור... מתוך הבית"): "סיבוב בתוך הבית בלבד" - indoors the eye never leaves the room: when a
         // building surface (userData.tmPass) stands between the target and the eye, the eye is drawn back to the surface's inner side
         if (cam_inRoom() && cam.roofed && cam.mode === "orbit") cam_keepInside(p, q);   // MERGE_WALLS_480
