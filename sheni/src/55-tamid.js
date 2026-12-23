@@ -3497,7 +3497,7 @@
       a.set("hung", 0, 42.2);
       a.set("p1h", 0, 0); a.set("p1l", 0, 0); a.set("p1h", 1, 10.6); a.set("p1l", 1, 23.6);
       a.gone("mizrak", 0);
-      a.walk("s1", [a.from("s1", [lx + 2.25, lz - 0.62]), [rx + 1.8, rz - 4], at], 0.2, 2.7, { carry: true, yaw: -Math.PI / 2 - 0.5 });
+      a.walk("s1", [a.from("s1", [lx + 2.25, lz - 0.62]), [rx + 1.8, rz - 4], at], 0.2, 2.7, { carry: true, yaw: Math.atan2(-0.85, -0.75) });   // ARMS_SIDE_701: פניו אל התלוי ממש (היה מוסט בעשר מעלות, ויד שמאל נשלחה לימינו)
       // FLAY_HANDS_501 (יוני, 9.12.2026: ״בהפשט, הידיים מחבקות את הטלה במקום להפשיט אותו, וגם אותו דבר הסכין, בכלל לא נמצא אחרי הטלה״):
       // יד ימין עם הסכין על הטלה התלוי, בקו שבו העור נפרד (הוא יורד עם ההפשט), ויד שמאל מושכת את העור מעליו; בין ההפשטות - הסכין
       // במקום האבר שהוא מנתח עכשיו (הראש למטה, הרגליים האחוריות למעלה). הגבהים - בחירת מודל
@@ -5173,7 +5173,7 @@
       if (m && m.lampK) for (let i = 0; i < 7; i++) m.lampK[i] = clamp(N.lamps[i], 0, 1);
       if (SH.greatGate && fnc(SH.greatGate.pose)) { try { SH.greatGate.pose(N.gate); } catch (_) {} }
       chelGate(N.chelG);   // CHEL_GATE_215
-      if (SH.mukhni && fnc(SH.mukhni.pose)) { try { SH.mukhni.pose(TM.solo ? 0 : 5.6 * N.mukhni, null); } catch (_) {} }   // KIDD_SOLO_UP_441 (the scan of 4.5.0): in the kiddush's own demonstration the laver stands up on its base, the well covered - it was left sunk in the well (the night's state), and the lid off
+      if (SH.mukhni && fnc(SH.mukhni.pose)) { try { SH.mukhni.pose(TM.solo ? 0 : (SH.mukhni.END || 5.6) * N.mukhni, null); } catch (_) {} }   // KIDD_SOLO_UP_441 (the scan of 4.5.0): in the kiddush's own demonstration the laver stands up on its base, the well covered - it was left sunk in the well (the night's state), and the lid off
       {   // KIYOR_A2: 1 - the west spout (the winner), 12 - all twelve; built again when the laver's size changed
         const sz = SH.kiyorSize ? SH.kiyorSize.mode : "", want = N.kidWater >= 12 ? "all" : N.kidWater === 4 ? "four" : N.kidWater > 0 ? "one" : "";
         if (want && (!W.kidWater || W.kidWater.userData.k !== want + sz)) {
@@ -5723,7 +5723,7 @@
         a.go("own", os, 0, 3.0, { from: ownFrom, yaw: oy });
         // HORNS_APART_700: באיל הידיים על הקודקוד לפני שורשי הקרניים וביניהן (בכבש - כמו שהיה)
         const ram7 = !!TM.ram, sx7 = ram7 ? -0.085 : 0.03, sy7 = ram7 ? 0.17 : 0.12, sz7 = ram7 ? 0.05 : 0.06;
-        a.work("own", (tau) => { const b = Math.sin(tau * 3.1) * 0.01; return { R: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] - sz7], L: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] + sz7], lean: 0, bend: 0.95 }; }, 3.2, 8.2);   // ARMS_SIDE_701: הימין לימינו והשמאל לשמאלו (היו מוצלבות)
+        a.work("own", (tau) => { const b = Math.sin(tau * 3.1) * 0.01; return { R: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] - sz7], L: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] + sz7], lean: 0, stoop: 1, bend: 0.3 }; }, 3.2, 8.2);   // ARMS_SIDE_701: הימין לימינו והשמאל לשמאלו (היו מוצלבות); והכיפוף רק כמה שצריך כדי שהידיים יגיעו (stoopFor) - זרועות ישרות, הנסמכות על הראש (עד כאן 0.95: גופו כפוף מעל ראש הבהמה, והמרפקים בתוך החזה)
         a.tag("own", "הבעלים — סומך שתי ידיו בין שתי קרניו", 3.2, 8.2);
         a.lamb(lx, lz, 0, 8.4, "bound");
         const th = [lx + W.lamb.thL.x, lz + W.lamb.thL.z];

@@ -619,7 +619,7 @@
           // the beating and the sifting: two priests strike the ash, the burning priest sifts (MODEL CHOICE: who)
           stand(K, X0 - 2.6, fl(X0 - 2.6, Z0 + 3.4, 160, 260), Z0 + 3.4, Math.PI * 0.85, 0.2);   // PIT_FLOOR_701: על שיפוע ההר
           const ish = SH.parahBeat.mode === "yishmael", u = t - T.beat0, shake = Math.sin(u * 9) * 0.08;
-          reach(K, RH, _p.set(X0 - 2.6 - 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip"); reach(K, LH, _q.set(X0 - 2.6 + 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip");
+          reach(K, RH, _p.set(X0 - 2.6 + 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip"); reach(K, LH, _q.set(X0 - 2.6 - 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip");   // ARMS_SIDE_701: פניו צפונה - ימינו במזרח (עד כאן שתי הזרועות היו מוצלבות)
           D.sieve.visible = true; D.sieve.position.set(X0 - 2.6 + shake, Y + 1.3, Z0 + 2.45); D.sieveW.visible = !ish; D.sieveS.visible = ish;
           D.sieveMesh.material.color.setHex(ish ? 0x8e877a : 0x6a5a3a);
           D.ashFall.forEach((a, i) => { const k = (u * 1.6 + i / 6) % 1; a.position.set(X0 - 2.6 + (i - 2.5) * 0.12, Y + 1.2 - k * 0.9, Z0 + 2.4 + (i % 2) * 0.1); a.visible = true; });

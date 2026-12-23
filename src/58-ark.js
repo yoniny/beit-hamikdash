@@ -486,9 +486,9 @@
         for (const [o, dy, L] of ARK_KIYOR.objs) o.position.set(ARK_KIYOR.x, ark_kiyorY(L) + dy, ARK_KIYOR.z);
         if (ctx.requestRender) ctx.requestRender(); return ARK_KIYOR.mode; },
       // לכרטיס ולמתג: הבמה והמלך הכורע עליה, בלי ההדגמה (נבנים בפעם הראשונה, ונכבים אחרי חצי דקה)
-      show(on) {
+      show(on, hold) {   // (hold - TOUR_701: במצגת, כל זמן השקופית)
         if (on && !this.g) { const G = this.g = new Group(); G.name = "kiyorShow"; ctx.root.add(G); const pl = ark_platform(M2); ark_kiyorAt(pl, LV, 0); G.add(pl); const k = ark_kingFig(M2); ark_kiyorAt(k.g, LV, 3); k.g.rotation.y = -Math.PI / 2; G.add(k.g); }
-        if (this.g) { this.g.visible = !!on; clearTimeout(this.t); if (on) this.t = setTimeout(() => { this.g.visible = false; if (ctx.requestRender) ctx.requestRender(); }, 30000); }
+        if (this.g) { this.g.visible = !!on; clearTimeout(this.t); if (on && !hold) this.t = setTimeout(() => { this.g.visible = false; if (ctx.requestRender) ctx.requestRender(); }, 30000); }
         if (ctx.requestRender) ctx.requestRender();
       } };
     // SCALE_FIG_A2 (fix-a2, 22.11.2026; the user's decision 23, both houses): A FIGURE FOR SCALE - one priest, 170 cm tall in an amah of

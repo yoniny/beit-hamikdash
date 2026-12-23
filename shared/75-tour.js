@@ -226,6 +226,9 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           const o = ctx.shared.ulamTables;
           return o && fnc(o.set) ? { on: () => true, set: () => true } : null;   // 1.1.0: the tables are always shown (no "none")
         },
+        // TOUR_701: כיור הנחושת שעמד עליו שלמה (בית ראשון, 58-ark.js) - מוצג כל זמן השקופית; והמלוא כמו שהוא אחרי שלמה (מלכים א ט, כד)
+        kiyorShlomo: () => { const K = ctx.shared.kiyorPlace; return K && fnc(K.show) ? { on: () => !!(K.g && K.g.visible), set: (v) => K.show(!!v, true) } : null; },
+        milloAfter: () => { const M = ctx.shared.millo; return M && fnc(M.setTime) ? { on: () => M.time === "after", set: (v) => M.setTime(v ? "after" : "before") } : null; },
         // 1.2.2: the section along the length (70-ui.js setSection: the house's south wall off, the ceilings kept) with the aliyot opened
         houseSection: () => {
           const ao = ctx.shared.aliyotOpen;

@@ -1003,6 +1003,9 @@
       // festival's middle days, and by night (the user's rule, 22.11.2026). Until now only the running demonstration hid them
       // (people-kit.js tefOK), so the lamps' own place, and the demonstration stopped with the lamps left, showed them
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
+        // LAMPS_LEFT_701: המנורות נשארות מוצגות אחרי ההדגמה שלהן; וכשהתחילה אחריה הדגמה של יום חול (קרבן, עבודת הבוקר, ביכורים, מנחה) - הן נשארו, וכל הדמויות
+        // היו בלי תפילין. עכשיו הן מוסתרות כשמתחילה אחת מן ההדגמות האלה
+        if (MG.visible && D.t0 < 0 && (SH.demoStops || []).some((d) => { if (!/^(korban|tamid|menachot|bikkurim|pesach|chatat|olatOf|parah|metzora|lechem|crt-payis|payis|kiddush)/i.test(d.id || "")) return false; try { return !!d.running(); } catch (_) { return false; } })) SH.features.simchaMenorot.off();
         const TO = SH.tefOff || (SH.tefOff = new Set());
         if (MG.visible) TO.add("simchaLamps"); else TO.delete("simchaLamps");
       });

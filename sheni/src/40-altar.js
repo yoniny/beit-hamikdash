@@ -2055,7 +2055,7 @@
     //    post's foot - and on the drum a TOOTHED WHEEL with a tongue of wood that knocks on its teeth: "קול דפיקת שיני הגלגל" (Tiferet
     //    Yisrael, Tamid 3, 818:330), "קול העץ שעשה בן קטין מוכני לכיור" (Tamid 1:4). The arm lifts the laver off its base, swings it over
     //    the well and lowers it into the water in the evening; in the morning back onto the base (decision 59).
-    // ctx2.shared.mukhni = { demo(), stop(), pose(d, ph) } (d 0 .. 5.6: 0 the laver on its base, 5.6 in the well); ctx2.shared.kiyorSize =
+    // ctx2.shared.mukhni = { demo(), stop(), pose(d, ph), END } (d 0 .. 6.6: 0 the laver on its base, 5.6 in the well, 6.6 = END the lid closed over it); ctx2.shared.kiyorSize =
     // { mode, set("d4" | "d3" | "d525") }; ctx2.shared.kiyorInfo() -> { R, H, foot, spouts: [{ p: [x, y, z], a (its angle), upper }] }.
     const KZK = 54.7;   // (the old base's place - see KIYOR_PLACE_470: relayout)
     const KEN_H = 2.3, KR0 = 2.625;                  // the base's height (KIYOR_CHALAMISH_A2: 1.45 until then - tall, as drawn); the laver's own radius (across 5.25) - the size scales it
@@ -2215,7 +2215,7 @@
     const wellLine = M2.stoneSmooth.clone(); wellLine.side = BackSide;
     const wellWater = tm_water(new MeshStandardMaterial({ color: 0x2f6f86, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.62, depthWrite: false }), { scale: 0.6 });   // WATER_420
     const wellDeep = new MeshStandardMaterial({ color: 0x163a48, roughness: 0.3, transparent: true, opacity: 0.35, depthWrite: false });
-    const lidSlat = new MeshStandardMaterial({ color: 0x4a2e18, roughness: 1 });
+    const lidSlat = new MeshStandardMaterial({ color: 0x4a2e18, roughness: 1 }), lidSlit = new MeshStandardMaterial({ color: 0x140c06, roughness: 1 });
     const lidPiv = new Group(); lidPiv.name = "kiyorLid"; g.add(lidPiv);
     const lidG = new Group(); lidPiv.add(lidG);
     const clearG = (grp) => { for (const m of grp.children.slice()) { grp.remove(m); m.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } };
@@ -2238,7 +2238,11 @@
       const disk = new Mesh(new CylinderGeometry(LR, LR, 0.14, 40), M2.cedar); disk.position.set(0, -0.07, LR); disk.castShadow = disk.receiveShadow = true; lidG.add(disk);
       for (let i = -2; i <= 2; i++) { const xx = (i * LR) / 3 + LR / 6; if (Math.abs(xx) > LR - 0.1) continue; const sl = new Mesh(new BoxGeometry(0.03, 0.02, 2 * Math.sqrt(LR * LR - xx * xx) - 0.1), lidSlat); sl.position.set(xx, 0.005, LR); lidG.add(sl); }
       for (const dx of [-LR / 2.2, LR / 2.2]) { const c = new Mesh(new BoxGeometry(0.24, 0.07, 2 * Math.sqrt(LR * LR - dx * dx) - 0.3), M2.cedar); c.position.set(dx, 0.035, LR); c.castShadow = true; lidG.add(c); }
-      const rg = new Mesh(new TorusGeometry(0.22, 0.035, 6, 16), M2.bronze); rg.rotation.x = Math.PI / 2; rg.position.set(0, 0.09, LR); lidG.add(rg);
+      // LID_NIGHT_701 (יוני, 23.12.2026, על גיליון 430: ״המכסה חייב להיות סגור!״): המכסה סגור גם כשהכיור בתוך הבור. החבל יורד באמצעו, ולכן יש בו חריץ צר מן
+      // האמצע אל שפתו הדרומית (כשהמכסה עולה על צירו החבל נשאר בתוך החריץ), והטבעת - מצפון לחבל. החריץ - בחירת מודל
+      const st = new Mesh(new BoxGeometry(0.15, 0.148, LR), lidSlit); st.position.set(0, -0.07, LR * 1.5 - 0.004); lidG.add(st);
+      const gr = new Mesh(new TorusGeometry(0.1, 0.03, 6, 18), M2.bronze); gr.rotation.x = Math.PI / 2; gr.position.set(0, 0.008, LR); lidG.add(gr);
+      const rg = new Mesh(new TorusGeometry(0.22, 0.035, 6, 16), M2.bronze); rg.rotation.x = Math.PI / 2; rg.position.set(0, 0.09, LR * 0.5); lidG.add(rg);
       lidPiv.position.set(x, top, z - LR);
     };
     // the crane (KIYOR_CHALAMISH_A2: "מסגרת עץ כמו גרדום, עם גלגלות, גלגלי שיניים וידית" - B-02, B-11, B-22): two cedar posts with a cap;
@@ -2480,10 +2484,12 @@
         spouts: SPOUTS.map((o) => { const M = pipeMouth(o, s), rr = M.r * s; return { a: o.a, upper: o.upper, p: [c.x + Math.sin(o.a) * rr, foot + M.y * s, c.z + Math.cos(o.a) * rr] }; }) };
     };
     // the way from the base to the well: u 0..1 - lift (0..0.15), swing (0.15..0.45), lower into the water (0.45..1)
-    const DROP = 5.6;
+    // LID_NIGHT_701: אחרי שהכיור שקוע (DROP) המכסה נסגר מעליו (עד END); ובבוקר קודם הוא נפתח. הטבעת שבראש הכיור עומדת 0.34 תחת פי הבור, שהמכסה ייסגר מעליה
+    const DROP = 5.6, LID = 1.0, END = DROP + LID;
+    const sunkAt = () => Math.max(10.36, Math.min(L.hP - 1.0 - (LAVER_H + 0.3) * K.s, L.hP - 0.34 - (LAVER_TOP + 0.1) * K.s));
     const setDrop = (d) => {
       if (!L.C) return;
-      const u = Math.max(0, Math.min(1, d / DROP)), base = L.hB + KEN_H - 0.15, sunk = L.hP - 1.0 - (LAVER_H + 0.3) * K.s, LIFT = L.lift;
+      const u = Math.max(0, Math.min(1, d / DROP)), base = L.hB + KEN_H - 0.15, sunk = sunkAt(), LIFT = L.lift;
       K.d = d;
       if (u <= 0.15) { K.th = L.thK; K.foot = base + LIFT * (u / 0.15); }
       else if (u <= 0.45) { const v = (u - 0.15) / 0.3, w = 0.5 - 0.5 * Math.cos(Math.PI * v); K.th = L.thK + L.dTh * w; K.foot = base + LIFT; }
@@ -2493,8 +2499,8 @@
       const ang = (K.foot - base) / 0.34;
       if (wheelG) wheelG.rotation.z = ang;
       if (tongue) tongue.rotation.z = -0.16 * (((Math.abs(ang) * 20) / (Math.PI * 2)) % 1);
-      // the lid stands up on its hinge while the laver is not on its base
-      const lo = Math.min(1, u / 0.06);
+      // the lid stands up on its hinge while the laver goes down or comes up (LID_NIGHT_701: closed over it when it is in the well)
+      const lo = Math.min(1, u / 0.06, (END - Math.min(d, END)) / LID);
       lidPiv.rotation.x = -1.85 * (0.5 - 0.5 * Math.cos(Math.PI * lo));
     };
     // (relayout's helpers: the pill's anchor, the labels of the laver and its machine, and the key of what lays it out)
@@ -2514,18 +2520,18 @@
     ctx2.layers.mukhniEve = capG.eve; ctx2.layers.mukhniNight = capG.night; ctx2.layers.mukhniMorning = capG.morning;
     const kL0 = ctx2.labels.length;   // KIYOR_PLACE_470: these seven move with the laver (relayout)
     ctx2.labels.push(
-      { text: "בערב: מסירים את המכסה, והזרוע מרימה את הכיור מן הכן ומשקיעה אותו בבור — ״שלא יהיו מימיו נפסלין בלינה״ (יומא ג, י)", x: KX, y: F + 10.6, z: KZK, size: 1.3, layer: "mukhniEve", info: "הכיור והמוכני — הפירוט בכרטיס של הכיור.", refs: [["יומא ג, י", "Mishnah_Yoma.3.10"]] },
-      { text: "בלילה: מי הכיור מחוברים במי הבור", x: KX, y: F + 10.6, z: KZK, size: 1.3, layer: "mukhniNight" },
+      { text: "בערב: מסירים את המכסה, והזרוע מרימה את הכיור מן הכן ומשקיעה אותו בבור — ״שלא יהיו מימיו נפסלין בלינה״ (יומא ג, י) — ומכסים את הבור", x: KX, y: F + 10.6, z: KZK, size: 1.3, layer: "mukhniEve", info: "הכיור והמוכני — הפירוט בכרטיס של הכיור.", refs: [["יומא ג, י", "Mishnah_Yoma.3.10"]] },
+      { text: "בלילה: הבור מכוסה, ומי הכיור מחוברים במי הבור", x: KX, y: F + 10.6, z: KZK, size: 1.3, layer: "mukhniNight" },
       { text: "בבוקר: ״קול העץ שעשה בן קטין מוכני לכיור, והן אומרים הגיע עת״ (תמיד א, ד) — הכיור עולה וחוזר אל הכן", x: KX, y: F + 10.6, z: KZK, size: 1.3, layer: "mukhniMorning", info: "הכיור והמוכני — הפירוט בכרטיס של הכיור.", refs: [["תמיד א, ד", "Mishnah_Tamid.1.4"]] },
       { text: "המוכני — גלגל השיניים ולשון העץ", x: KX, y: F + 4.2, z: KZK - 1.2, size: 1.1, info: "המוכני — ״גלגל שתלוי בו הכיור בחבל, ועל ידו משקעין הכיור להבאר שתחת הכיור״ (יכין תמיד פרק א, אות נז); ״וכשמעלין או מורידין אותו להבאר, היה קול דפיקת שיני הגלגל נשמע עד יריחו״ (יכין תמיד פרק ג, אות סא). הפירוט בכרטיס הכיור.", refs: [["יכין תמיד פרק א, אות נז", { book: 818, index: 116 }], ["יכין תמיד פרק ג, אות סא", { book: 818, index: 330 }]] },
       { text: "הכן — ״כעין יורה כפוייה על פיה״ (תוספות זבחים כב.)", x: KX + 2.6, y: F + 1.0, z: KZK - 2.4, size: 0.9, info: "הכיור והמוכני — הפירוט בכרטיס של הכיור.", refs: [["תוספות זבחים כב.", { book: 1936, index: 254 }]] },
-      { text: "הבור — ביום מכוסה, בלי גדר", x: KX + 1.5, y: F + 1.0, z: KZK + 2.2, size: 0.9, info: "הבור שתחת הכיור — ״להבאר שתחת הכיור״ (יכין תמיד פרק א, אות נז). המכסה, והיותו בלי גדר — בחירת מודל; הפירוט בכרטיס הכיור.", refs: [["יכין תמיד פרק א, אות נז", { book: 818, index: 116 }]] }
+      { text: "הבור — מכוסה, בלי גדר", x: KX + 1.5, y: F + 1.0, z: KZK + 2.2, size: 0.9, info: "הבור שתחת הכיור — ״להבאר שתחת הכיור״ (יכין תמיד פרק א, אות נז). המכסה סגור ביום, וגם בלילה כשהכיור בתוך הבור (החבל יורד בחריץ שבו). המכסה, והיותו בלי גדר — בחירת מודל; הפירוט בכרטיס הכיור.", refs: [["יכין תמיד פרק א, אות נז", { book: 818, index: 116 }]] }
     );
     ctx2.labels.push({ text: "המוכני לרמב״ם — כלי סביב הכיור, ובו המים (בית הבחירה ג, יח)", x: KX - 1, y: F + 6.2, z: KZK, size: 1.0, layer: "mochaniRambam" });
     kLbls = ctx2.labels.slice(kL0, kL0 + 7);
-    const T_DOWN = 7000, T_NIGHT = 2500, T_UP = 7000, T_PRE = 1500;
+    const T_DOWN = 7000, T_NIGHT = 2500, T_UP = 7000, T_PRE = 1500, T_LID = 1300;   // LID_NIGHT_701: סגירת המכסה על הכיור השקוע, ופתיחתו
     const M = ctx2.shared.mukhni = {
-      t0: -1, drop: 0, held: -1,
+      t0: -1, drop: 0, held: -1, END,
       demo() { this.held = -1; this.t0 = performance.now(); },
       // MUKHNI_PAUSE_G16: the demonstration pauses, resumes from the same second and restarts (the pause bar, shared/90-entry.js, shows only for an entry that has pause())
       pause() { if (this.t0 >= 0 && this.held < 0) this.held = performance.now(); },
@@ -2545,7 +2551,7 @@
      
       pause: () => M.pause(), resume: () => M.resume(), paused: () => M.paused(), restart: () => M.demo(),   // 1.9.2; MUKHNI_PAUSE_G16
       // DEMO_FRAC_503 (הערות יוני 12.2026, ב2 43: ״פס ההדגמות לא התעדכן בהדגמת המוכני״): חלק ההדגמה שעבר, לפס
-      frac: () => { if (M.t0 < 0) return -1; const e = ((M.held >= 0 ? M.held : performance.now()) - M.t0) / (ctx2.shared.demoSlow || 1.5); return Math.max(0, Math.min(1, e / (T_PRE + T_DOWN + T_NIGHT + T_UP + 3000))); } });
+      frac: () => { if (M.t0 < 0) return -1; const e = ((M.held >= 0 ? M.held : performance.now()) - M.t0) / (ctx2.shared.demoSlow || 1.5); return Math.max(0, Math.min(1, e / (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000))); } });
     ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
     // KIYOR_VIEW_S2 (the user: "מבט לא נכון. לדעתי צריך מהכיוון השני, לראות גם את הכיור וגם את המוכני"): from the south-west - the toothed
     // wheel (on the windlass's south side), the well and the laver all seen; until now from the north-east, the wheel behind the laver
@@ -2558,7 +2564,7 @@
       MB.push({
         id: "alt-mukhni-demo", label: "הדגמה: המוכני — הכיור יורד לבור ועולה", labelOn: "עצור את ההדגמה", maxDist: 120,
         scope: (c) => !!c && /כיור|מוכני/.test(c.title),   // PILL_MUKHNI_603 (יוני: ״קופץ לי הדגמת המוכניאל... כמו כניסה לאולם. האם אפשר להביא את זה רק כשזה המבט על זה״): רק במקומות של הכיור והמוכני
-        title: "המוכני של בן קטין: בערב מסירים את מכסה הבור, והזרוע מרימה את הכיור מן הכן ומשקיעה אותו בבור, ״שלא יהיו מימיו נפסלין בלינה״ (יומא ג, י); בבוקר הוא עולה וחוזר אל הכן. צורת המכונה, הבור ומספר החבלים — בחירת מודל.",
+        title: "המוכני של בן קטין: בערב מסירים את מכסה הבור, והזרוע מרימה את הכיור מן הכן ומשקיעה אותו בבור, ״שלא יהיו מימיו נפסלין בלינה״ (יומא ג, י), ומכסים את הבור; בבוקר הוא עולה וחוזר אל הכן. צורת המכונה, הבור ומספר החבלים — בחירת מודל.",
         anchor: () => anc,
         get: () => M.t0 >= 0,
         set: (on) => {
@@ -2619,16 +2625,19 @@
     ctx2.animated.push(() => {
       if (M.t0 < 0 || M.held >= 0) return;
       const e = (performance.now() - M.t0) / (ctx2.shared.demoSlow || 1.5);
+      const T_AM = T_PRE + T_DOWN + T_LID + T_NIGHT;   // (הבוקר)
       let d = 0, ph = "eve";
       if (e < T_PRE) { d = 0; ph = "eve"; }
       else if (e < T_PRE + T_DOWN) { const u = (e - T_PRE) / T_DOWN; d = DROP * u; ph = "eve"; }
-      else if (e < T_PRE + T_DOWN + T_NIGHT) { d = DROP; ph = "night"; }
-      else if (e < T_PRE + T_DOWN + T_NIGHT + T_UP) { const u = (e - T_PRE - T_DOWN - T_NIGHT) / T_UP; d = DROP * (1 - u); ph = "morning"; }
-      else if (e < T_PRE + T_DOWN + T_NIGHT + T_UP + 3000) { d = 0; ph = "morning"; }
+      else if (e < T_PRE + T_DOWN + T_LID) { d = DROP + LID * (e - T_PRE - T_DOWN) / T_LID; ph = "eve"; }
+      else if (e < T_PRE + T_DOWN + T_LID + T_NIGHT) { d = END; ph = "night"; }
+      else if (e < T_AM + T_LID) { d = END - LID * (e - T_AM) / T_LID; ph = "morning"; }
+      else if (e < T_AM + T_LID + T_UP) { const u = (e - T_AM - T_LID) / T_UP; d = DROP * (1 - u); ph = "morning"; }
+      else if (e < T_AM + T_LID + T_UP + 3000) { d = 0; ph = "morning"; }
       else { M.stop(); return; }
       // SOUNDS_300: Ben Katin's wooden wheel as each motion begins, and a splash as the laver goes into the water and comes out
       try {
-        const SH = ctx2.shared, slow = SH.demoSlow || 1.5, TU = T_PRE + T_DOWN + T_NIGHT, wLift = L.hB + KEN_H - 0.15 + L.lift, wetD = DROP * (0.45 + 0.55 * (wLift - (L.hP - 0.8)) / (wLift - (L.hP - 1.0 - (LAVER_H + 0.3) * K.s)));   // KIYOR_PLACE_470: the water 0.8 under the well's mouth
+        const SH = ctx2.shared, slow = SH.demoSlow || 1.5, TU = T_AM + T_LID, wLift = L.hB + KEN_H - 0.15 + L.lift, wetD = DROP * (0.45 + 0.55 * (wLift - (L.hP - 0.8)) / (wLift - sunkAt()));   // KIYOR_PLACE_470: the water 0.8 under the well's mouth
         if (M.sndT0 !== M.t0) { M.sndT0 = M.t0; M.sndE = null; }
         const e0 = M.sndE;
         M.sndE = e;
@@ -2654,12 +2663,12 @@
         const night = !!DN.on && G2.shut(DN.hours, 5 + 40 / 60);
         if (!night && nd === 0) { snap = snap && !DN.on; return; }
         if (G2.busy()) { if (nd > 0) { nd = 0; if (M.t0 < 0) { setDrop(0); M.drop = 0; } capG.night.visible = false; } return; }
-        const to = night ? DROP : 0;
+        const to = night ? END : 0;
         if (nd === to) return;
         nd = snap ? to : to > nd ? Math.min(to, nd + dt * DROP / 7) : Math.max(to, nd - dt * DROP / 7);
         snap = false;
         setDrop(nd); M.drop = nd;
-        capG.eve.visible = capG.morning.visible = false; capG.night.visible = nd === DROP;
+        capG.eve.visible = capG.morning.visible = false; capG.night.visible = nd === END;
         if (ctx2.requestRender) ctx2.requestRender();
       });
       ctx2.shared.laverNight = { get d() { return nd; } };   // (לבדיקות)
