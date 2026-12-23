@@ -298,6 +298,10 @@
       // the bowls (until now the whole stage from [64, 64, 48])
       nesachim: () => { const p = A(SFALIM_POUR[0], SFALIM_POUR[1]), E = [p[0] + 6.5, TOP + 6, p[1] + 9], T = [p[0] - 0.3, TOP + 1.4, p[1] + 0.6];
         return [[0, [64, 64, 48], [60, 18, 8]], [3.5, [64, 64, 48], [60, 18, 8]], [6.5, E, T], [19.4, E, T], [21.2, [36, 27, 26], [20, 18.5, -3]], [30, [35, 26.5, 24], [20, 18.5, -3]]]; },
+      // RAMP_THROW_701 (הכרעת יוני, 23.12.2026: ״84. א״ - זורק מראש הכבש): קודם המבט הרחב, כמו שהיה; כשהכהן עולה - העין מתקרבת מדרום־מזרח, ומלמעלה (כדי שהסגן,
+      // העומד לימינו של הכהן הגדול, לא יסתיר אותו), ורואים את ראש הכבש, את האיבר מעל הרווח ואת המערכה; ובסוף, בעריכה - אל המערכה. המרחק והגובה - בחירת מודל
+      haalaah: () => { const E0 = V3(82, 46, 42), T0 = V3(57, 24, 8), E1 = V3(74, 35, 39), T1 = V3(58, 22.6, 18), E2 = V3(71, 33, 28), T2 = V3(56.5, 24, 9);
+        return [[0, E0, T0], [3.0, E0, T0], [6.0, E1, T1], [18.8, E1, T1], [20.6, E2, T2], [30, E2, T2]]; },
       // NIGHT_VIEWS_209: the lamb - first from above the hall (as the hall's own eye), the slaughterer going in to the lambs' room
       // (its south-west room) and out with the lamb; when they reach the gate, a cut to the court, south-east of the gate, where it is
       // given to drink from the gold cup and examined by the torch's light (12-22.5). A cut, not a flight: every way from above the
@@ -3506,8 +3510,9 @@
         const ux = at[0] - hx, uz = at[1] - hz, ul = Math.hypot(ux, uz) || 1, U = [ux / ul, uz / ul], Vv = [-U[1], U[0]];
         a.work("s1", (tau) => {
           const y = F + knY(tau), w = Math.sin(tau * 5.5) * 0.05;
-          return { R: [hx + U[0] * 0.22 + Vv[0] * (0.05 + w), y - 0.02, hz + U[1] * 0.22 + Vv[1] * (0.05 + w)],
-            L: [hx + U[0] * 0.27 - Vv[0] * 0.13, y + 0.12, hz + U[1] * 0.27 - Vv[1] * 0.13], lean: 0.12 };
+          // ARMS_SIDE_701 (יוני, 23.12.2026, על גיליון 425: ״תראה מה קרה ליד השמאלית שלו״): מקומות שתי הידיים היו מוחלפים - יד שמאל נשלחה אל ימין הטלה, והזרוע עברה דרך החזה
+          return { R: [hx + U[0] * 0.22 - Vv[0] * (0.05 + w), y - 0.02, hz + U[1] * 0.22 - Vv[1] * (0.05 + w)],
+            L: [hx + U[0] * 0.27 + Vv[0] * 0.16, y + 0.12, hz + U[1] * 0.27 + Vv[1] * 0.16], lean: 0.12 };
         }, 3.2, 42.4);
       }
       a.tag("s1", "מפשיט ומנתח", 3.2, 42.4);
@@ -5718,7 +5723,7 @@
         a.go("own", os, 0, 3.0, { from: ownFrom, yaw: oy });
         // HORNS_APART_700: באיל הידיים על הקודקוד לפני שורשי הקרניים וביניהן (בכבש - כמו שהיה)
         const ram7 = !!TM.ram, sx7 = ram7 ? -0.085 : 0.03, sy7 = ram7 ? 0.17 : 0.12, sz7 = ram7 ? 0.05 : 0.06;
-        a.work("own", (tau) => { const b = Math.sin(tau * 3.1) * 0.01; return { R: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] + sz7], L: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] - sz7], lean: 0, bend: 0.95 }; }, 3.2, 8.2);
+        a.work("own", (tau) => { const b = Math.sin(tau * 3.1) * 0.01; return { R: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] - sz7], L: [hd[0] + sx7, hd[1] + sy7 + b, hd[2] + sz7], lean: 0, bend: 0.95 }; }, 3.2, 8.2);   // ARMS_SIDE_701: הימין לימינו והשמאל לשמאלו (היו מוצלבות)
         a.tag("own", "הבעלים — סומך שתי ידיו בין שתי קרניו", 3.2, 8.2);
         a.lamb(lx, lz, 0, 8.4, "bound");
         const th = [lx + W.lamb.thL.x, lz + W.lamb.thL.z];
@@ -5796,7 +5801,7 @@
       const OWN_AT = () => { const [lx, lz] = LAMB_AT(), SB = SBV(); return [lx + W.lamb.thL.x + SB.sx, lz + W.lamb.thL.z + SB.sz]; };
       const FL_T = { hang: 7.4, skin: 15.1, give: 16.1, cut0: 16.8, cut1: 19.0, take: 20.2 };
       const flayGive = (a, limbs) => {
-        const [lx, lz] = LAMB_AT(), h = HOOK(), hx = h[0], hz = h[2], at = [hx + 0.85, hz + 0.75], to = [hx + 1.65, hz + 1.95], wait = [hx + 3.0, hz + 3.5], pick = [lx + 1.3, lz - 0.25], T = FL_T, yF = -Math.PI / 2 - 0.5;
+        const [lx, lz] = LAMB_AT(), h = HOOK(), hx = h[0], hz = h[2], at = [hx + 0.85, hz + 0.75], to = [hx + 1.65, hz + 1.95], wait = [hx + 3.0, hz + 3.5], pick = [lx + 1.3, lz - 0.25], T = FL_T, yF = Math.atan2(-0.85, -0.75);   // (פניו אל התלוי ממש)
         a.lamb(lx, lz, 0, 0, "bound");
         // הבעלים: מרים את הבהמה הקשורה, נושא אותה על זרועותיו אל האונקלי ותולה אותה
         a.walk("own", [a.from("own", OWN_AT()), pick], 4.0, 4.9, { yaw: -HP });
@@ -5813,7 +5818,7 @@
         if (limbs) a.set("hHead", 1, 12.2);
         a.ramp("flay", 0.62, 1, 12.6, 15.0);
         const yTop = 2.97, yL = 1.75, ux = at[0] - hx, uz = at[1] - hz, ul = Math.hypot(ux, uz) || 1, U = [ux / ul, uz / ul], Vv = [-U[1], U[0]];
-        const hands = (y, tau) => { const w = Math.sin(tau * 5.5) * 0.05; return { R: [hx + U[0] * 0.22 + Vv[0] * (0.05 + w), y - 0.02, hz + U[1] * 0.22 + Vv[1] * (0.05 + w)], L: [hx + U[0] * 0.27 - Vv[0] * 0.13, y + 0.12, hz + U[1] * 0.27 - Vv[1] * 0.13], lean: 0.12 }; };
+        const hands = (y, tau) => { const w = Math.sin(tau * 5.5) * 0.05; return { R: [hx + U[0] * 0.22 - Vv[0] * (0.05 + w), y - 0.02, hz + U[1] * 0.22 - Vv[1] * (0.05 + w)], L: [hx + U[0] * 0.27 + Vv[0] * 0.16, y + 0.12, hz + U[1] * 0.27 + Vv[1] * 0.16], lean: 0.12 }; };   // ARMS_SIDE_701
         a.work("own", (tau) => hands(F + yTop - yL * clamp((tau - 7.6) / 7.4, 0, 1), tau), 7.6, T.skin);
         a.tag("own", limbs ? "הבעלים — מפשיט ומנתח" : "הבעלים — מפשיט ומוציא את האימורין", 7.6, T.skin);
         // העור - לכהן מאנשי המשמר
@@ -6340,9 +6345,11 @@
         // HOLACHA_701: גם בהולכה הראשונה, מן הבהמה אל הקרן המזרחית־צפונית, העין מלווה את הכהן (עד כאן רצה לפניו, והוא יצא מן התמונה)
         olahD: () => [[0, RK(47, F + 6, -24), RK(42, F + 1, -29.5)]].concat(holEye(0.2, 4.6, "olah1", () => { const [lx, lz] = LAMB_AT(); return [[lx - 1.0, lz + 1.4], [RING2[0] - 0.6, altN() < -12 ? altN() - 1.3 : -9.6], A(71.6, -21.4), A(72.4, -20.4)]; }), thr()),
         olahF: () => [[0, ...swPick(1)], wEye(2.3, 2, 3), wEye(3.4, -8, -8), [2.6 + BACK_ADD, RK(44, F + 6, -24), RK(42, F + 1, -30)], [4.6 + BACK_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],   // BACK_WALK_701
-        olahE: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [30, F + 10, 22], [38.4, F + 1, 28]],
-          [7.5, [31, F + 9, 40], [40, F + 1, 37]],   // KIYOR_CAM_502 (יוני, 10.12.2026: המצלמה ב־58 בתוך עצם כתום): מן 6.4 אל 8.6 עברה בתוך הכלי שליד המזבח (x 36.5-39.9, z 34.5-37.9) - עכשיו ממערב לו
-          [8.6, V3(43, F + 5, 38), V3(48.4, F + 0.8, 32.7)], [15.4, V3(43, F + 4.4, 37), V3(48.4, F + 0.6, 32.7)], [16.6, V3(50, F + 9.5, 47), V3(52.6, F + 3.4, 29.6)], [18.0, V3(66.5, TOP + 5.4, 31), V3(58.8, TOP - 0.4, 17.5)], [19.2, ...thrE()], [21.4, ...thrE()], [22.9, ...arrE()], [31.2, ...arrE()]],   // RAMP_THROW_701; ובעלייתו המבט מאחוריו, מדרום (עד כאן עבר מעליו, ונראה רק הכבש)
+        olahE: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [29, F + 11, 40], [38.8, F + 1.2, 31]],
+          // KIYOR_CAM_502 (יוני, 10.12.2026: המצלמה ב־58 בתוך עצם כתום): הכלי שליד המזבח (x 36.5-39.9, z 34.5-37.9). RAMP_THROW_701: מדרום לו ומעליו, אחרי הכהן שעוקף אותו
+          // אל רגל הכבש (עד כאן מילא הכלי את התמונה, והכהן היה מחוצה לה)
+          [7.5, V3(29.5, F + 9.5, 46.5), V3(45.5, F + 1.2, 39.5)],
+          [9.3, V3(42.2, F + 6.2, 39.4), V3(48.5, F + 2.0, 32.7)], [10.6, V3(43, F + 5, 38), V3(48.4, F + 1.1, 32.7)], [15.0, V3(43, F + 4.4, 37), V3(48.4, F + 0.9, 32.7)], [16.6, V3(50, F + 9.5, 47), V3(52.6, F + 3.4, 29.6)], [18.0, V3(66.5, TOP + 5.4, 31), V3(58.8, TOP - 0.4, 17.5)], [19.2, ...thrE()], [21.4, ...thrE()], [22.9, ...arrE()], [31.2, ...arrE()]],   // RAMP_THROW_701; ובעלייתו המבט מאחוריו, מדרום (עד כאן עבר מעליו, ונראה רק הכבש)
         // SHL_EAST_502: the eyes after the place (east of the altar) and the ways round it
         shlS: () => { const [lx, lz] = SS(), C2 = lsCam(lx, lz), o = [[lx + 6.3, F + 5, lz + 6.4], [lx + 0.2, F + 0.8, lz - 0.2]]; return [[0, ...o], [2.4, ...o], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, [lx + 4.6, F + 3, lz + 4], [lx + 0.4, F + 0.4, lz]]]; },
         shlD: () => { const [lx, lz] = SS(); return [[0, [lx + 5.8, F + 5, lz + 6.4], [lx - 0.2, F + 1, lz - 0.6]]].concat(holEye(0.2, 4.6, "shl1", () => [[lx - 1.0, lz + 1.4], A(75.6, 6.0), A(75.6, -21.6), A(72.4, -20.4)]), thr()); },   // HOLACHA_701

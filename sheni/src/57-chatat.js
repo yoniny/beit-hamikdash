@@ -447,12 +447,14 @@
           S0.add(pv); return pv;
         };
         // כף רגל: מקומה בעמידה
+        const KID7 = new MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.95 });
         const mkActor = (n, robe, cloak, o7) => {
           const K = FKG.kohen(60 + n, "mishmarLive", robe, Object.assign({ tef: false }, o7)), A = { K, n, pv: headPivot(K), P: null, h: { 1: new Vector3(), "-1": new Vector3() }, hq: { 1: new Quaternion(), "-1": new Quaternion() }, hy: 0, hp: 0, sit: 0, wk: 0, x: 0, z: 0, yaw: 0, t: 0, c: 0, ft: {} };
           const rm = K.arms[1].up.material;
           for (const sd of [1, -1]) A.ft[sd] = K.G.children.find((o) => o.isMesh && o.geometry === KG7.footG[sd]);
           A.lap = new Mesh(gLap7, dbl(rm)); A.drp = new Mesh(gDrp7, dbl(rm)); for (const m of [A.lap, A.drp]) { m.userData.noPick = true; m.visible = false; K.G.add(m); }
           if (cloak != null) { const S0 = K.L.children.find((c) => c.isGroup && c.children.some((q) => !q.isMesh)); A.cl = new Mesh(gCl7, cloakM(cloak)); A.cl.userData.noPick = true; A.cl.position.y = CY; (S0 || K.L).add(A.cl); }
+          if (o7 && o7.beard === "none" && KKg.headBare) { let hg = null; K.L.traverse((o) => { if (o.userData && o.userData.face) hg = o; }); if (hg) KKg.headBare(hg, KID7); }   // נער: שיער כהה, בלי זקן (כמו פרחי הלויים, 55-tamid.js)
           K.G.traverse((o) => { if (o.isMesh) o.castShadow = false; }); K.G.visible = false;
           return A;
         };

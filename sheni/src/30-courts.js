@@ -5077,7 +5077,12 @@
       // 1:1; the Rosh there: "ילדים... שלא הגיעו לעבודה והם זריזים לעלות בעליות")
       fig211(cx - 1.6, cz - 1.15, 0, y, "kohen", 0xf1ede2, 1.4, 2, "avtinasMaker");
       // MISHMAR_LIVE_701: הם מן השומרים - ליד העין הם דמויות חיות (57-chatat.js)
-      ctx2.shared.rovim = [[cx + 2.3, cz + 2.4, 0xd9cfb8], [cx + 2.3, cz - 1.6, 0xcfc4a8]].map(([rx, rz, col]) => ({ x: rx, y, z: rz, yaw: -Math.PI / 2, robe: col, stat: fig211(rx, rz, -Math.PI / 2, y, "student", col, 1.15, 3, "roveh") }));
+      // (הדמות הקבועה - בקבוצה משלה: מה שהקהל מחזיר מוצג ומוסתר לפי המרחק בכל תמונה, ולכן ליד העין נראו שתי הדמויות זו בתוך זו)
+      ctx2.shared.rovim = [[cx + 2.3, cz + 2.4, 0xd9cfb8], [cx + 2.3, cz - 1.6, 0xcfc4a8]].map(([rx, rz, col]) => {
+        const stat = new Group(); stat.name = "rovehStat"; g.add(stat);
+        try { tm_people(ctx2).crowd(stat, [[rx, rz, -Math.PI / 2]], { y, s: 1.15, pose: "stand", kind: "student", robe: col, tone: () => 3, exact: true, name: "roveh" }); } catch (_) { return null; }
+        return { x: rx, y, z: rz, yaw: -Math.PI / 2, robe: col, stat };
+      }).filter(Boolean);
       ctx2.labels.push({ text: "״והרובים שומרים שם״ (תמיד א, א)", x: cx + 2.4, y: y + 5.8, z: cz, size: 0.8, far: 140 });
     }, { T: 0.8 });
     // SOUTH_SMALL_430: the room and the bath ON the wall's cap (its top 40.9) - until now from 40, in the cap: the bath was seen only when the cap faded, and the floor, the mortar and the figures were sunk in it
