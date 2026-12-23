@@ -3724,7 +3724,9 @@
       const sw = HS.length ? HS.reduce((b, q) => (q.z - q.x > b.z - b.x ? q : b)) : null;
       if (sw) {
         a.go("sg", [sw.x + 1.05, sw.z - 1.05], 0, 6, { hold: true, yaw: -Math.PI * 0.75 });
-        a.at("sg", sw.x, sw.z, -Math.PI * 0.75, 6.3, { y: sw.y });
+        // STEP_UP_701 (הסריקה הכללית, 23.12.2026): אל הקרן, ואל שולחן השיש - בפסיעה (עד כאן הופיעו למעלה בבת אחת)
+        a.walk("sg", [[sw.x + 1.05, sw.z - 1.05], [sw.x, sw.z, 1000 + sw.y]], 6.05, 6.6, { hold: true, yaw: -Math.PI * 0.75 });
+        a.at("sg", sw.x, sw.z, -Math.PI * 0.75, 6.6, { y: sw.y });
       } else a.go("sg", A(42.4, 7.4), 0, 6, { hold: true, yaw: -Math.PI * 0.75 });
       // SHULCHAN_210: the marble table stands by the altar's south-west corner (40-altar.js, ctx2.shared.rampTables - the Ra'avad); the
       // two step up onto it from its west side, and down to it again
@@ -3735,8 +3737,9 @@
       // TABLE_TRUMPETS_A2 (the user's decision 102; as the water's libation, 57-add208.js): both on the marble table, 0.38 apart from its
       // middle along z, their faces to the bowls of the libations (40-altar.js: x 43.95, z 9.4) - until now facing east
       const sfB = A(43.95, 9.4), ywB = (q) => Math.atan2(sfB[0] - q[0], sfB[1] - q[1]);
-      a.at("tr1", tb[0], tb[1] - 0.38, ywB([tb[0], tb[1] - 0.38]), 5.4, { y: TTOP });
-      a.at("tr2", tb[0], tb[1] + 0.38, ywB([tb[0], tb[1] + 0.38]), 5.4, { y: TTOP });
+      a.walk("tr1", [sw1, [tb[0], tb[1] - 0.38, 1000 + TTOP]], 5.25, 5.85, { hold: true, yaw: HP }); a.walk("tr2", [sw2, [tb[0], tb[1] + 0.38, 1000 + TTOP]], 5.25, 5.85, { hold: true, yaw: HP });   // STEP_UP_701
+      a.at("tr1", tb[0], tb[1] - 0.38, ywB([tb[0], tb[1] - 0.38]), 5.85, { y: TTOP });
+      a.at("tr2", tb[0], tb[1] + 0.38, ywB([tb[0], tb[1] + 0.38]), 5.85, { y: TTOP });
       a.hold("tr1", "tru1", "R", 0); a.hold("tr2", "tru2", "R", 0);
       a.pose("tr1", "trumpet", 6, 10); a.pose("tr2", "trumpet", 6, 10);
       a.fx("tekia", 6.2);

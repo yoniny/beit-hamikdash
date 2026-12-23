@@ -175,7 +175,7 @@
       }
       // the pit: a hollow in the ground, lined with stones - its rim (MODEL CHOICE: its size; its floor the ground's)
       D.pit = new Group(); D.olv.add(D.pit);
-      { const R = 4.7; for (const [x, z, lx, lz] of [[0, -R, 2 * R + 0.6, 0.6], [0, R, 2 * R + 0.6, 0.6], [-R, 0, 0.6, 2 * R], [R, 0, 0.6, 2 * R]]) { const b = mk(new BoxGeometry(lx, 0.7, lz), stoneDk, D.pit); b.position.set(x, 0.35, z); }
+      { const R = 4.7; for (const [x, z, lx, lz] of [[0, -R, 2 * R + 0.6, 0.6], [0, R, 2 * R + 0.6, 0.6], [-R, 0, 0.6, 2 * R], [R, 0, 0.6, 2 * R]]) { const b = mk(new BoxGeometry(lx, 1.5, lz), stoneDk, D.pit); b.position.set(x, -0.05, z); }   // PIT_FLOOR_701: השפה יורדת אל תוך הקרקע (ההר משופע, ובמזרח נראה רווח תחתיה)
         // PIT_FLOOR_701 (הסריקה הכללית, 23.12.2026): רצפת הגת מונחת על שיפוע ההר (prime). עד כאן היא הייתה לוח ישר, וההר כיסה את חציה המערבי
         D.pitF = mk(new PlaneGeometry(2 * R - 0.6, 2 * R - 0.6, 14, 14).rotateX(-Math.PI / 2), std(0x4a4036, { roughness: 1 }), D.pit); D.pitF.receiveShadow = true; }
       // the ladder on the pyre's east side
@@ -627,11 +627,11 @@
           // the three parts (MODEL CHOICE: the vessels): one carried away to the chel, one set by the house of immersion, one in the watches'
           // small jars
           const u = t - T.div0;
-          walkK(K, way([[X0 - 2.6, Z0 + 3.4], [X0 - 2.6, Z0 + 5.95], [X0 + 3.3, Z0 + 5.95], [X0 + 3.2, Z0 + 2.6]]), t, T.div0 + 0.2, 3.2, 160, t < T.div0 + 0.2 ? Math.PI * 0.85 : -Math.PI / 2 - 0.4);   // PARAH_WALKS_701: מחוץ לגת, מדרום לכדים
+          walkK(K, way([[X0 - 2.6, Z0 + 3.4], [X0 - 2.6, Z0 + 6.3], [X0 + 3.3, Z0 + 6.3], [X0 + 3.2, Z0 + 2.6]]), t, T.div0 + 0.2, 3.2, 160, t < T.div0 + 0.2 ? Math.PI * 0.85 : -Math.PI / 2 - 0.4);   // PARAH_WALKS_701: מחוץ לגת, מדרום לכדים
           { const r = rimUp(K.st.x, K.st.z); K.st.y += r; K.G.position.y += r; } rest(K);
           D.jars.forEach((j, i) => { j.visible = true; j.position.set(-1.8 + i * 1.6, fl(X0 - 1.8 + i * 1.6, Z0 + 3.4, 160, 260) - Y + 0.03, 3.4); j.rotation.y = 0; });
           D.jars[1].position.set(TX - X0 + 2.6, D.tev.position.y, TZ - Z0 - 3.6);
-          D.small.visible = u > 3; D.small.position.set(1.2, fl(X0 + 1.2, Z0 + 5.2, 160, 260) - Y, 5.0);
+          D.small.visible = u > 4.5; D.small.position.set(0.3, fl(X0 + 0.3, Z0 + 5.5, 160, 260) - Y, 5.35);   // (מחוץ לשפת הגת, אחרי שהכהן עבר שם)
         }
         // ---- the helpers: lead the heifer up; bind and lift her; hand him the bundles; beat the ash; carry the jar
         if (t < T.lift1 + 0.5) {

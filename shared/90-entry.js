@@ -3341,8 +3341,13 @@
       return L;
     };
     const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    // FLOOR_RETRY_701 (אותה סריקה): רשימת הגופים שהקרן פוגשת נאספת פעם בשנייה, ומה שלא הוצג באותו רגע (למשל קרקע העמק, כשהמצלמה מתקרבת אליו)
+    // חסר בה עד האיסוף הבא. הכהן שהלך אל השילוח בבית ראשון נפל כך לרגע, בכל שנייה ומעט, חמש אמות אל תוך האדמה. לא נמצאה רצפה - אוספים שוב
+    // ומודדים שוב, מיד
+    let retryAt = 0;
     ctx.shared.floorY = (x, y, z) => {
       let g = fy0(x, y, z);
+      if (!(g > -1e8)) { const now = performance.now(); if (now >= retryAt) { ent_sol.t = -1e9; g = fy0(x, y, z); if (!(g > -1e8)) retryAt = now + 400; } }
       for (const b of list()) {
         b.o.worldToLocal(bv.set(x, 0, z));
         if (bv.x < b.x0 || bv.x > b.x1 || bv.z < b.z0 || bv.z > b.z1 || !shown(b.o)) continue;
