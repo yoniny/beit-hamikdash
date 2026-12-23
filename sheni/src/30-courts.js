@@ -5087,7 +5087,8 @@
       };
       scan(g);
       for (const m of lids) ctx2.lishkotCut.push(m);
-      { const L = cutF.concat([...FLOORS].filter(([m]) => m.parent === g && !CH3.hide.includes(m)).map((e) => e[1])); for (const q of cutF) trimBox(q.m, boxSee(q, lids.includes(q.m) ? [] : L.filter((o) => !lids.includes(o.m)))); }   // FLOOR_SEAM_701: גם כאן - רק מה שנראה (התקרה שנפתחת - כולה)
+      { const RF2 = [].concat(...RING_GATES.map(([x, sz]) => [[0, LV.AZ - 2.65, 70], [LV.AZ - 2.65, LV.AZ, 67.5]].map(([y0, y1, zo]) => ({ x0: x - RG_W / 2, x1: x + RG_W / 2, y0, y1, z0: Math.min(sz * (70 - RG_D), sz * zo), z1: Math.max(sz * (70 - RG_D), sz * zo) }))));   // (מה שממלא את פתחי השערים)
+        const L = cutF.concat(RF2, [...FLOORS].filter(([m]) => m.parent === g && !CH3.hide.includes(m)).map((e) => e[1])); for (const q of cutF) trimBox(q.m, boxSee(q, lids.includes(q.m) ? [] : L.filter((o) => !lids.includes(o.m)))); }   // FLOOR_SEAM_701: גם כאן - רק מה שנראה (התקרה שנפתחת - כולה)
       intoCH(CH3.tos, () => {
         room(79.75, 60, 5.5, 10, 16 - 0.7 - YF, YF, [{ dx: 0, dz: -1 }], "לשכת הפרוה", 0, F_PARVAH, { T: 0.8, doorW: 2.4, frontCut: SOUTH_FRONT });   // WALL_BACK_700   // פתחה לחדר המסיבה שבצפונה
         room(74.5, 60, 5, 10, 13.3 - YF, YF, [], "לשכת המדיחין", 0, F_MADICHIN_T, { T: 0.8, noRoof: true, frontCut: SOUTH_FRONT, noWall: [[0, -1]] });   // WALL_BACK_700   // פתוחה לחדר המסיבה שבצפונה
