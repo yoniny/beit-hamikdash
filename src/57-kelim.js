@@ -161,6 +161,7 @@
     ctx.layers.kelim = g;
 
     const gold = goldKind(M2.gold.clone(), "sagur");   // the one gold recipe; both faces, the vessels are open shells. GOLD_KINDS_452: 7:49-50 "זהב סגור"
+    gold.map = TEX.goldSmooth.map;   // GOLD_ONE_701: כלים - זהב חלק, בלי קווי הלוחות של הכתלים
     gold.side = DoubleSide;
     const bronze = vsl_bronze(M2, 0xB8683A, 0.3);
     bronze.side = DoubleSide;

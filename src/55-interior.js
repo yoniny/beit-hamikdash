@@ -1228,10 +1228,10 @@
     // the gold of the vessels (tables, menorot, the golden altar, the cherubim; 7:48-49, 6:28): goldStd with a warmer, more saturated colour
     // than M.gold's cream and a little more warm glow, so a gold vessel reads as gold, not cream or brown, in the closed house (compared in
     // pictures: M.gold, 0xFFE7A8, 0xFFE09A, 0xFFD873 - review K.4; the user: "מזבח הזהב אינו מוצג אצלך כזהב")
-    const vesselGold = goldStd(TEX.gold, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
+    const vesselGold = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
     const menorahGold = goldKind(goldStd(int_almondTex(), { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55, bumpScale: 0.06 }), "sagur");   // 1.0.1-L (verifier of L.73): the same gold, its ornaments "משקדים"
     const tableGold = vesselGold;                                                 // the tables and their vessels (I Kings 7:48 "זהב")
-    const goldAltar = goldStd(TEX.gold, { color: 0xFFDC86, roughness: 0.26, emissive: 0x6b4a10, emissiveIntensity: 0.55 });   // the golden altar: polished
+    const goldAltar = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.26, emissive: 0x6b4a10, emissiveIntensity: 0.55 });   // the golden altar: polished
     const fretMat = goldStd(int_fretTex(), { alphaTest: 0.5, side: DoubleSide, roughness: 0.25 });   // its crown (Ex 30:3)
     const cedarBoards = std(int_plankTex(), { roughness: 0.72 });                 // the altar's cedar boards (6:20), upright planks as the book draws them
     const altarStone = std(int_speckleTex("stone", "#a3a29c", ["rgba(70,70,68,0.45)", "rgba(222,222,216,0.5)", "rgba(120,118,112,0.5)"], 260, 2.6), { roughness: 0.86 });
@@ -2179,9 +2179,10 @@
       const A = { gAlways: [], gPlain: [], gCut: [], cedar: [], stone: [], fAlways: [], fPlain: [] };
       const box = (arr, w, h, d, x, y, z) => { const b = uvWorldBox(new BoxGeometry(w, h, d), w, h, d); b.translate(ax + x, FL + y + h / 2, az + z); arr.push(b); };
       box(A.gPlain, ALT_W, ALT_H, ALT_W, 0, 0, 0);                                       // the whole altar, gold
+      const HD = 0.06;   // GOLD_ONE_701: הקרנות נכנסות מעט לתוך הגג, כדי שלא ייראה קו בין הקרן ובין דופן המזבח
       for (const sx of [-1, 1]) {
-        box(A.gAlways, ALT_HORN, ALT_HORN_H, ALT_HORN, sx * hp, ALT_H, -hp);               // the north horns (Ex 30:2 "ממנו קרנתיו")
-        box(A.gPlain, ALT_HORN, ALT_HORN_H, ALT_HORN, sx * hp, ALT_H, hp);                 // the south horns, gold
+        box(A.gAlways, ALT_HORN, ALT_HORN_H + HD, ALT_HORN, sx * hp, ALT_H - HD, -hp);     // the north horns (Ex 30:2 "ממנו קרנתיו")
+        box(A.gPlain, ALT_HORN, ALT_HORN_H + HD, ALT_HORN, sx * hp, ALT_H - HD, hp);       // the south horns, gold
         box(A.cedar, ALT_HORN - 0.03, ALT_HORN_H, ALT_HORN - 0.03, sx * hp, ct, hp);       // ... or cedar, in the layers view
       }
       const FH = 0.09, FT = 0.012, FL2 = ALT_W - 2 * ALT_HORN, fz = hw - FT / 2 - 0.004;   // the crown rail between the horns
@@ -2191,8 +2192,15 @@
         box(A.fAlways, FT, FH, FL2 / 2, sx * fz, ALT_H, -FL2 / 4);
         box(A.fPlain, FT, FH, FL2 / 2, sx * fz, ALT_H, FL2 / 4);
       }
-      box(A.gCut, ALT_W, ALT_H, hw, 0, 0, -hw / 2);                                      // layers: the gold of the north half,
-      box(A.gCut, ALT_W, ALT_CUT, hw, 0, 0, hw / 2);                                     // and of the south half below the cut
+      // layers: the gold of the north half, and of the south half below the cut (GOLD_ONE_701: גוף אחד, ולא שתי תיבות שביניהן קו)
+      {
+        const c = [[-hw, 0], [hw, 0], [hw, ALT_CUT], [0, ALT_CUT], [0, ALT_H], [-hw, ALT_H]], at = (i, x) => [ax + x, FL + c[i][1], az + c[i][0]], F = [];
+        const nr = [[0, -1, 0], [0, 0, 1], [0, 1, 0], [0, 0, 1], [0, 1, 0], [0, 0, -1]];
+        for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; F.push([at(i, -hw), at(j, -hw), at(j, hw), at(i, hw), nr[i]]); }
+        // הדפנות (צורת L): שני מרובעים מן הפינה התחתונה, וכל קודקוד משותף לשניהם
+        for (const sx of [-1, 1]) { const x = sx * hw, n = [sx, 0, 0]; F.push([at(0, x), at(1, x), at(2, x), at(3, x), n], [at(0, x), at(3, x), at(4, x), at(5, x), n]); }
+        A.gCut.push(tm_facesGeo(F));
+      }
       box(A.cedar, 2 * ci, ALT_CEDAR, ci, 0, st, ci / 2);                                // the cedar top board (south half)
       // the windows in the boards show the stone. 1.0.1-L: in the 1-amah altar; (verifier of L.13) the south one larger, nearly the whole board, so that
       // the stone core reads as the book's cutaway (p07R: the block standing in the opened cedar) - the first try's 0.5 x 0.24 hid behind its label
@@ -3212,12 +3220,14 @@
       // 1.0.1-L (L.85): hollow, its walls half a tefach - Bava Batra 14a "צא מהן טפח – חציו לכותל זה וחציו לכותל זה" (the floor the same: model
       // choice). The crown round its top: Ex 25:11 "ועשית עליו זר זהב סביב" (a band under the kaporet; its teeth with the open ark, as the book draws them)
       const ARK_T = 1 / 12;
-      ARK_PARTS.body.push(H.box(arkMove, ARK_W, ARK_T, ARK_L, vesselGold, ARK_X, ay, 0));
-      for (const sd of [-1, 1]) {
-        ARK_PARTS.body.push(H.box(arkMove, ARK_T, ARK_H - ARK_T, ARK_L, vesselGold, ARK_X + sd * (ARK_W - ARK_T) / 2, ay + ARK_T, 0));
-        ARK_PARTS.body.push(H.box(arkMove, ARK_W - 2 * ARK_T, ARK_H - ARK_T, ARK_T, vesselGold, ARK_X, ay + ARK_T, sd * (ARK_L - ARK_T) / 2));
-        ARK_PARTS.body.push(H.box(arkMove, 0.03, 0.12, ARK_L + 0.06, vesselGold, ARK_X + sd * (ARK_W / 2 + 0.015), ay + ARK_H - 0.12, 0));
-        ARK_PARTS.body.push(H.box(arkMove, ARK_W, 0.12, 0.03, vesselGold, ARK_X, ay + ARK_H - 0.12, sd * (ARK_L / 2 + 0.015)));
+      // ARK_ONE_701 (יוני, 23.12.2026: ״אותו דבר בארון״): הגוף והזר - גוף סגור אחד לכל אחד מהם (shared/frag/ramp-solid.js), ולא תשע תיבות: במקום שהתיבות
+      // נפגשו נראו קווים דקים. המידות כמו שהיו
+      for (const [geo, y] of [[tm_openBoxGeo(ARK_W, ARK_H, ARK_L, ARK_T), ay], [tm_bandGeo(ARK_W, 0.12, ARK_L, 0.03), ay + ARK_H - 0.12]]) {
+        const m = new Mesh(geo, vesselGold);
+        m.position.set(ARK_X, y, 0);
+        m.castShadow = m.receiveShadow = true;
+        arkMove.add(m);
+        ARK_PARTS.body.push(m);
       }
       ARK_PARTS.staffMat = vesselGold;
       const arkLid = new Group();                                       // the kaporet with its cherubim: lifted off by the pill "arkInside" (L.85)

@@ -33,6 +33,7 @@
   //   panel layer, like 45-vessels.js's mechonaWash). Fly points: mizbeachSW (the south-west corner), mizbeachRamps (the small ramps).
 
   // 1.0.0: the fire on the altar: logs are instanced cylinders; the flames are animated cones; the smoke is 7 rising sprites.
+  //@@include ramp-solid
   async function buildAltar(ctx) {
     const H2 = ctx.H, M2 = ctx.M, LV2 = ctx.LV, CO2 = ctx.CO;
     const g = new Group();
@@ -272,29 +273,17 @@
     // pts - the profile (z, height): [.., the foot (pts[1]), the head's top (pts[2]), ..]; zh - the head; top(z) - the top over the floor
     const prismGrooved = (pts, zh, top, parent) => {
       const th = Math.atan2(top(zh) - top(zh + 1), 1), ct = Math.cos(th), st = Math.sin(th);
-      const cut = pts.slice(0, 2);
+      const cut = pts.slice(0, 2), notches = [];
       for (const dz of ROV_DZ.slice().sort((p, q) => q - p)) {   // from the foot up to the head: the lower lip, down, across, up, the upper lip
         const zc = zh - GAP + dz, yc = top(zc);
         const bz = zc + ct * ROV_W / 2, by = yc - st * ROV_W / 2, az = zc - ct * ROV_W / 2, ay = yc + st * ROV_W / 2;
-        cut.push([bz, by], [bz - st * ROV_D, by - ct * ROV_D], [az - st * ROV_D, ay - ct * ROV_D], [az, ay]);
+        const N = [[bz, by], [bz - st * ROV_D, by - ct * ROV_D], [az - st * ROV_D, ay - ct * ROV_D], [az, ay]];
+        cut.push(...N); notches.push(N);
       }
       for (let i = 2; i < pts.length; i++) cut.push(pts[i]);
       const XA = ACX - 8, XM = ACX, XB = ACX + 8;   // Middot 3:3 "שלשים ושתים על רחב שש עשרה" (convention)
-      const geoOf = (xa, xb, p) => {
-        const sh = new Shape();
-        sh.moveTo(p[0][0], p[0][1]);
-        for (let i = 1; i < p.length; i++) sh.lineTo(p[i][0], p[i][1]);
-        sh.closePath();
-        const geo = new ExtrudeGeometry(sh, { depth: xb - xa, bevelEnabled: false });
-        // the stone's pattern runs on across the two halves (the side walls' v counts from the half's own east end)
-        const uv = geo.attributes.uv, sg = geo.groups && geo.groups[1];
-        if (uv && sg && XB - xb > 1e-6) { for (let i = sg.start; i < sg.start + sg.count; i++) uv.setY(i, uv.getY(i) - (XB - xb)); uv.needsUpdate = true; }
-        geo.rotateY(-Math.PI / 2);
-        geo.translate(xb, F, 0);
-        geo.clearGroups();
-        return geo;
-      };
-      const m = new Mesh(mergeGeometries([geoOf(XA, XM, pts), geoOf(XM, XB, cut)]), AS);
+      // RAMP_ONE_701: גוף אחד סגור (shared/frag/ramp-solid.js), ולא שני חצאים שנפגשים בקו האמצע
+      const m = new Mesh(tm_rampSolid({ xa: XA, xm: XM, xb: XB, y: F, plain: pts, cut, notches, foot: pts[1], head: pts[2] }), AS);
       m.castShadow = m.receiveShadow = true;
       (parent || g).add(m);
       return m;

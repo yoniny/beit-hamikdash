@@ -1,4 +1,5 @@
   // plugin/js/altar.js
+  //@@include ramp-solid
   function slopedSlab(parent, H2, mat, x, w, z1, y1, z2, y2, th = 0.65) {
     const run = z2 - z1, drop = y2 - y1, len = Math.hypot(run, drop);
     const geo = H2.uvWorldBox(new BoxGeometry(w, th, len), w, th, len);
@@ -482,35 +483,17 @@
     const wedgeGrooved = (xa, xm, xb, zTop, zBot, h, grp, o) => {
       const L = zBot - zTop, th = Math.atan2(h, L), ct = Math.cos(th), st = Math.sin(th), H = (u) => h * (1 - u / L);
       const uM = o ? Math.max(0, o.zM - zTop) : 0, uL = o ? Math.max(uM, o.zL - zTop) : 0;
-      const half = (x0, x1, cut) => {
-        const sh = new Shape();
-        sh.moveTo(uL, 0);
-        sh.lineTo(L, 0);
-        if (cut) for (const u of ROV_AT.slice().sort((p, q) => q - p)) {   // from the foot up to the head: the lower lip, down, across, up, the upper lip
-          const bx = u + ct * ROV_W / 2, by = H(u) - st * ROV_W / 2, ax = u - ct * ROV_W / 2, ay = H(u) + st * ROV_W / 2;
-          sh.lineTo(bx, by);
-          sh.lineTo(bx - st * ROV_D, by - ct * ROV_D);
-          sh.lineTo(ax - st * ROV_D, ay - ct * ROV_D);
-          sh.lineTo(ax, ay);
-        }
-        sh.lineTo(0, h);
-        if (o) {   // RAMP_STEPS_211: down the head to the sovev's height, back to the sovev's edge, down to the yesod's height, back to its line
-          if (uM > 1e-3) { sh.lineTo(0, o.yS); sh.lineTo(uM, o.yS); }
-          if (uL > uM + 1e-3) { sh.lineTo(uM, o.yY); sh.lineTo(uL, o.yY); }
-        }
-        sh.closePath();
-        const geo = new ExtrudeGeometry(sh, { depth: x1 - x0, bevelEnabled: false });
-        // the stone's pattern runs on across the two halves: the side walls' v is 1 - (the way from the half's east end), so each half
-        // adds its east end's distance from the whole ramp's
-        const uv = geo.attributes.uv, sg = geo.groups && geo.groups[1];
-        if (uv && sg && xb - x1 > 1e-6) { for (let i = sg.start; i < sg.start + sg.count; i++) uv.setY(i, uv.getY(i) - (xb - x1)); uv.needsUpdate = true; }
-        geo.rotateY(-Math.PI / 2);
-        geo.translate(x1, F, zTop);
-        return geo;
-      };
-      const ga = half(xa, xm, false), gb = half(xm, xb, true);
-      ga.clearGroups(); gb.clearGroups();
-      const m = new Mesh(mergeGeometries([ga, gb]), AS);
+      // RAMP_ONE_701: גוף אחד סגור (shared/frag/ramp-solid.js), ולא שני חצאים שנפגשים בקו האמצע
+      const foot = [L, 0], head = [0, h], notches = [], under = [];
+      for (const u of ROV_AT.slice().sort((p, q) => q - p)) {   // from the foot up to the head: the lower lip, down, across, up, the upper lip
+        const bx = u + ct * ROV_W / 2, by = H(u) - st * ROV_W / 2, ax = u - ct * ROV_W / 2, ay = H(u) + st * ROV_W / 2;
+        notches.push([[bx, by], [bx - st * ROV_D, by - ct * ROV_D], [ax - st * ROV_D, ay - ct * ROV_D], [ax, ay]]);
+      }
+      if (o) {   // RAMP_STEPS_211: down the head to the sovev's height, back to the sovev's edge, down to the yesod's height, back to its line
+        if (uM > 1e-3) under.push([0, o.yS], [uM, o.yS]);
+        if (uL > uM + 1e-3) under.push([uM, o.yY], [uL, o.yY]);
+      }
+      const m = new Mesh(tm_rampSolid({ xa, xm, xb, y: F, z: zTop, plain: [[uL, 0], foot, head, ...under], cut: [[uL, 0], foot, ...notches.flat(), head, ...under], notches, foot, head }), AS);
       m.castShadow = m.receiveShadow = true;
       (grp || mv).add(m);
       return m;

@@ -239,6 +239,12 @@
       ctx2.fillRect(hash(i * 3) * s, hash(i * 7) * s, 1 + hash(i) * 2.5, 1 + hash(i * 2) * 2.5);
     }
   }
+  // GOLD_ONE_701 (יוני, 23.12.2026, על הארון: ״הכבש לא נראה אחיד, אותו דבר בארון״): הזהב של הכתלים מצויר בלוחות, וביניהם קו בכל 1.6 אמה - ובכלי קטן נראה קו אחד במקום
+  // מקרי, שנשבר בין חלק לחלק. לכלים (הארון והכפורת, השולחנות, המזבח) - אותו זהב חלק, בלי קווים ובלי מעבר גוון בין החלקים
+  function goldSmoothDraw(ctx2, s) {
+    ctx2.fillStyle = "#f1cf6c"; ctx2.fillRect(0, 0, s, s);
+    for (let i = 0; i < 700; i++) { ctx2.fillStyle = `rgba(255,244,190,${hash(i) * 0.12})`; ctx2.fillRect(hash(i * 3) * s, hash(i * 7) * s, 1 + hash(i) * 2, 1 + hash(i * 2) * 2); }
+  }
   function paveDraw(scale) {
     return (ctx2, s) => {
       ctx2.fillStyle = "#dccfb0";
@@ -427,6 +433,7 @@
     marble: worldTex(makeTex(1024, marbleDraw), 20),
     marblePave: worldTex(makeTex(1024, marblePaveDraw(8)), 24),   // 1.0.1-K: the inner court's floor, slabs 3 x 3 amot (model choice)
     gold: worldTex(makeTex(512, goldDraw), 8),
+    goldSmooth: worldTex(makeTex(512, goldSmoothDraw), 8),   // GOLD_ONE_701
     pave: worldTex(makeTex(1024, paveDraw(10)), 30),
     paveFine: worldTex(makeTex(1024, paveDraw(14)), 20),
     altar: worldTex(makeTex(1024, altarDraw), 12),

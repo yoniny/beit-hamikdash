@@ -1382,6 +1382,7 @@
     const cedarFloor = M.cedar.clone();
     cedarFloor.color.set(0xB8865A);                 // cedar flooring, a little lighter than the beams (model choice): the base of deckMat below
     const gold = goldKind(M.gold.clone(), "mufaz");   // the throne: ivory overlaid with gold (I Kings 10:18 "ויצפהו זהב מופז"; GOLD_KINDS_452)
+    if (TEX.goldSmooth) gold.map = TEX.goldSmooth.map;   // GOLD_ONE_701: הכיסא - זהב חלק, בלי קווי הלוחות
     const groove = new MeshStandardMaterial({ color: 0x5A4A38, roughness: 1 }); // joints between the big foundation stones
     const sill = M.stoneLight;                      // the foundation course of big stones (I Kings 7:10)
     // light cedar (pal_lightWoodTex): the 45 boards and the boards of the other reading (the book draws them pale), the thin boards and
@@ -1396,7 +1397,7 @@
     deckMat.emissiveIntensity = 1;
     // 1.0.1-K gold (FIXES 0.4: one recipe, goldStd of 10-core; never the old brown tint): the shields "זהב שחוט" (10:16-17) and the vessels
     // "זהב סגור" (10:21) polished; DoubleSide because the צינה is a thin shell and the cups are open
-    const goldTex = typeof TEX !== "undefined" && TEX && TEX.gold ? TEX.gold : null;
+    const goldTex = typeof TEX !== "undefined" && TEX ? TEX.goldSmooth || TEX.gold || null : null;   // GOLD_ONE_701: כלים - זהב חלק
     const mkGold = (extra) => (goldTex && typeof goldStd === "function" ? goldStd(goldTex, extra) : Object.assign(M.gold.clone(), extra || {}));
     const shieldGold = goldKind(mkGold({ roughness: 0.26, side: DoubleSide }), "shachut");   // GOLD_KINDS_452: "צנה זהב שחוט ... מגנים זהב שחוט" (10:16-17)
     const vesselGold = goldKind(mkGold({ roughness: 0.24, side: DoubleSide }), "sagur");    // GOLD_KINDS_452: "וכל כלי בית יער הלבנון זהב סגור" (10:21)

@@ -807,7 +807,7 @@
     // ---- materials: gold (the default), silver, iron plated with tin (Menachot 28b: "שפודים של ברזל היו וחיפום בבעץ; העשירו - עשאום של
     // כסף; חזרו והעשירו - עשאום של זהב")
     const menorahGold = vsl_goldStd(int_almondTex(), { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55, bumpScale: 0.06 });
-    const vesselGold = vsl_goldStd(TEX.gold, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
+    const vesselGold = vsl_goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
     const crownMat = vsl_goldStd(int_crownTex(), { bumpScale: 0.7, roughness: 0.3 });
     const fretMat = vsl_goldStd(int_fretTex(), { alphaTest: 0.5, side: DoubleSide, roughness: 0.25 });
     const silver = (tex, bump) => vsl_std(vsl_greyTex(tex), { color: 0xF4F4F8, metalness: 0.55, roughness: 0.3, envMapIntensity: 1.5, emissive: 0x6a6a72, emissiveIntensity: 0.6, bumpScale: bump || 0 });   // 1.5.0: brighter (the user: "כהה מדי")
@@ -816,8 +816,8 @@
     const tin = (tex, bump) => vsl_std(vsl_greyTex(tex), { color: 0xc3cad1, metalness: 0.5, roughness: 0.58, envMapIntensity: 0.9, emissive: 0x555b62, emissiveIntensity: 0.5, bumpScale: bump || 0 });
     const METALS = {
       gold: { men: menorahGold, tbl: vesselGold, crown: crownMat },
-      silver: { men: silver(int_almondTex(), 0.06), tbl: silver(TEX.gold), crown: silver(int_crownTex(), 0.7) },
-      iron: { men: tin(int_almondTex(), 0.06), tbl: tin(TEX.gold), crown: tin(int_crownTex(), 0.7) }
+      silver: { men: silver(int_almondTex(), 0.06), tbl: silver(TEX.goldSmooth), crown: silver(int_crownTex(), 0.7) },
+      iron: { men: tin(int_almondTex(), 0.06), tbl: tin(TEX.goldSmooth), crown: tin(int_crownTex(), 0.7) }
     };
     const breadMat = vsl_std(int_speckleTex("bread", "#a2612d", ["rgba(206,150,84,0.36)", "rgba(196,138,76,0.3)", "rgba(92,48,18,0.38)"], 170, 8), { roughness: 0.78 });
     const tubeEndMat = new MeshStandardMaterial({ color: 0x24170c, roughness: 0.9 });
@@ -962,7 +962,7 @@
       const gold = [], fret = [];
       const box = (arr, w, h, d, x, y, z) => { const b = uvWorldBox(new BoxGeometry(w, h, d), w, h, d); b.translate(ALT.x + x, FLA + y + h / 2, ALT.z + z); arr.push(b); };
       box(gold, ALT_W, ALT_H, ALT_W, 0, 0, 0);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(gold, ALT_HORN, ALT_HORN_H, ALT_HORN, sx * hp, ALT_H, sz * hp);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(gold, ALT_HORN, ALT_HORN_H + 0.06, ALT_HORN, sx * hp, ALT_H - 0.06, sz * hp);   // GOLD_ONE_701: הקרנות נכנסות מעט לתוך הגג, בלי קו ביניהן ובין הדופן
       const FH = 0.09, FT = 0.012, FL2 = ALT_W - 2 * ALT_HORN, fz = hw - FT / 2 - 0.004;
       for (const sz of [-1, 1]) box(fret, FL2, FH, FT, 0, ALT_H, sz * fz);
       for (const sx of [-1, 1]) box(fret, FT, FH, FL2, sx * fz, ALT_H, 0);

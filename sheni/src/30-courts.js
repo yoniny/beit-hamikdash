@@ -118,10 +118,25 @@
     // 1.9.1 (the user: "לשכת המצורעין אני רוצה לראות בור מים 40 סאה"): the podium and the pave have a hole for the pit in the lepers'
     // chamber (PIT, below); boxHole = a box with a rectangular shaft through it (four boxes around the shaft)
     const PIT = { x: 113.5, z: -47.5, w: 1.6 };
+    // FLOOR_SEAM_701 (יוני, 23.12.2026, על הכבש: ״לא נראה אחיד״; כך גם ברצפה): הרצפה בנויה מרצועות, ובקו שבין רצועה לרצועה נראו נקודות כהות מקיר אל קיר.
+    // עכשיו יש מתחת לכל קו כזה רצועה צרה של אותה אבן, 0.003 אמה מתחת לפני הרצפה - ואין מה שיציץ בין הרצועות. lines: [x0, x1, z0, z1] - קו לאורך z
+    // (x0 = x1) או לאורך x (z0 = z1)
+    const seamStrips = (parent, mat, top, lines, dx = 0, dy = 0, dz = 0) => {
+      const E = 0.05, F = lines.filter((q) => q[1] - q[0] > 0.02 || q[3] - q[2] > 0.02).map(([x0, x1, z0, z1]) => {
+        const ex = x1 - x0 < 1e-6 ? E : 0, ez = z1 - z0 < 1e-6 ? E : 0, y = top - 0.003 - dy;
+        return [[x0 - ex - dx, y, z0 - ez - dz], [x1 + ex - dx, y, z0 - ez - dz], [x1 + ex - dx, y, z1 + ez - dz], [x0 - ex - dx, y, z1 + ez - dz], [0, 1, 0]];
+      });
+      if (!F.length) return null;
+      const m = new Mesh(tm_facesGeo(F), mat);
+      m.name = "floorSeams"; m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
     const boxHole = (parent, w, h, d, mat, cx, y, cz, hx, hz, hw, hd) => {
       const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, a0 = hx - hw / 2, a1 = hx + hw / 2, b0 = hz - hd / 2, b1 = hz + hd / 2;
       const piece = (px0, px1, pz0, pz1) => { if (px1 - px0 > 1e-3 && pz1 - pz0 > 1e-3) H2.box(parent, px1 - px0, h, pz1 - pz0, mat, (px0 + px1) / 2, y, (pz0 + pz1) / 2); };
       piece(x0, a0, z0, z1); piece(a1, x1, z0, z1); piece(a0, a1, z0, b0); piece(a0, a1, b1, z1);
+      seamStrips(parent, mat, y + h, [[a0, a0, z0, b0], [a0, a0, b1, z1], [a1, a1, z0, b0], [a1, a1, b1, z1]]);   // FLOOR_SEAM_701
     };
     boxHole(g, 137.5, LV.EZN - 0.15, 140, M2.stone, (CO.eznW + CO.eznE + 2.5) / 2, 0, 0, PIT.x, PIT.z, PIT.w, PIT.w);   // CHEL_211: to the walls' outer faces (z ±70; 155 until 2.0.1)
     // 1.9.1: a box with several rectangular shafts through it ({x, z, w, d} each): strips along x between the holes' edges, each cut in z
@@ -129,15 +144,19 @@
       const made = [];   // 1.9.5: the pieces, for the reading of the floor's marble (ctx2.herodFloor)
       const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2;
       const X = Array.from(new Set([x0, x1].concat(...holes.map((H) => [H.x - H.w / 2, H.x + H.w / 2]).map((p) => p.map((v) => Math.max(x0, Math.min(x1, v))))))).sort((a, b) => a - b);
+      const seams = []; let prev = null;   // FLOOR_SEAM_701: הקטעים הבנויים של הרצועה הקודמת, [הקצה, [[z0, z1], ...]]
       for (let i = 0; i + 1 < X.length; i++) {
         const a = X[i], b = X[i + 1];
         if (b - a < 1e-3) continue;
         const mid = (a + b) / 2;
         const zs = holes.filter((H) => Math.abs(mid - H.x) < H.w / 2).map((H) => [H.z - H.d / 2, H.z + H.d / 2]).sort((p, q) => p[0] - q[0]);
-        let zc = z0;
-        for (const [h0, h1] of zs) { if (h0 - zc > 1e-3) made.push(H2.box(parent, b - a, h, h0 - zc, mat, mid, y, (zc + h0) / 2)); zc = Math.max(zc, h1); }
-        if (z1 - zc > 1e-3) made.push(H2.box(parent, b - a, h, z1 - zc, mat, mid, y, (zc + z1) / 2));
+        let zc = z0; const own = [];
+        for (const [h0, h1] of zs) { if (h0 - zc > 1e-3) { made.push(H2.box(parent, b - a, h, h0 - zc, mat, mid, y, (zc + h0) / 2)); own.push([zc, h0]); } zc = Math.max(zc, h1); }
+        if (z1 - zc > 1e-3) { made.push(H2.box(parent, b - a, h, z1 - zc, mat, mid, y, (zc + z1) / 2)); own.push([zc, z1]); }
+        if (prev && Math.abs(prev[0] - a) < 2e-3) for (const p of prev[1]) for (const q of own) { const u = Math.max(p[0], q[0]), v = Math.min(p[1], q[1]); if (v - u > 0.02) seams.push([a, a, u, v]); }
+        prev = [b, own];
       }
+      { const m = seamStrips(parent, mat, y + h, seams); if (m) made.push(m); }
       return made;
     };
     ctx2.shared.boxHoles = boxHoles;   // KIYOR_PLACE_470: the ulam's steps cut round the laver's well (50-heichal.js)
@@ -217,6 +236,7 @@
       H2.box(ringPlugs, RG_W, LV.AZ - 0.15, RG_D, M2.stone, x, 0, sz * (70 - RG_D / 2));
       H2.box(ringPlugs, RG_W, 0.15, 2.5, M2.pave, x, 13.35, 68.75 * sz);
       H2.box(ringPlugs, RG_W, 2.65, RG_D - 2.5, M2.pave, x, 13.35, sz * (67.5 - (RG_D - 2.5) / 2));
+      { const a = x - RG_W / 2, b = x + RG_W / 2, u = sz * (67.5 - (RG_D - 2.5)), v = sz * 67.5; seamStrips(ringPlugs, M2.pave, 16, [[a, a, Math.min(u, v), Math.max(u, v)], [b, b, Math.min(u, v), Math.max(u, v)], [a, b, u, u]]); }   // FLOOR_SEAM_701
       H2.stairs(ringIn, { width: RG_W, totalRise: 10, steps: 20, dir: sz < 0 ? "S" : "N", x, y: 6, z: 70 * sz, tread: 0.5 });
     }
     H2.box(g, 2.5, 0.15, 135, M2.pave, -94.75, 13.35, 0);
@@ -244,9 +264,18 @@
     herodFloor.push(...boxHoles(g, 176, 2.65, 135, M2.pave, -5.5, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 })))));   // ONE_FLIGHT_420
     const ciPlug = H2.box(g, CIH.w, 2.65, CIH.d, M2.pave, CIH.x, 13.35, CIH.z);
     herodFloor.push(ciPlug);
+    // FLOOR_SEAM_701: סביב מה שממלא את הפתחים שברצפה - לשכת הדוכן (הפקק), ושני האזורים שסביב באר הכיור
+    {
+      const y1 = 13.35 + 2.65, c0 = CIH.x - CIH.w / 2, c1 = CIH.x + CIH.w / 2, d0 = CIH.z - CIH.d / 2, d1 = CIH.z + CIH.d / 2, K = [];
+      for (const R of KREG) { const a = R.x - R.w / 2, b = R.x + R.w / 2, u = R.z - R.d / 2, v = R.z + R.d / 2; K.push([a, a, u, v], [b, b, u, v], [a, b, u, u], [a, b, v, v]); }
+      herodFloor.push(seamStrips(g, M2.pave, y1, K));
+      const cs = seamStrips(ciPlug, M2.pave, y1, [[c0, c0, d0, d1], [c0, c1, d0, d0], [c0, c1, d1, d1]], ciPlug.position.x, ciPlug.position.y, ciPlug.position.z);
+      cs.userData.at = ciPlug.position; herodFloor.push(cs);
+    }
     for (const m of herodFloor) {
       const uv = m.geometry.attributes.uv, ps = m.geometry.attributes.position, nr = m.geometry.attributes.normal;
-      for (let i = 0; i < uv.count; i++) if (nr.getY(i) > 0.5) uv.setXY(i, ps.getX(i) + m.position.x, ps.getZ(i) + m.position.z);
+      const at = m.userData.at || m.position;
+      for (let i = 0; i < uv.count; i++) if (nr.getY(i) > 0.5) uv.setXY(i, ps.getX(i) + at.x, ps.getZ(i) + at.z);
       uv.needsUpdate = true;
     }
     ctx2.herodFloor = herodFloor;
