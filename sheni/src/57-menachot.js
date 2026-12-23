@@ -180,11 +180,12 @@
       const SALT = [69.1, 7.6 + RZ + Z], SAL0 = [68.0, 7.6 + RZ + Z], sd = Math.hypot(SAL0[0] - SALT[0], SAL0[1] - SALT[1]);
       // MINCHA_LANE_701 (הסריקה הכללית, 23.12.2026 - אותה הדגמה בשיטות האחרות): הנתיב שממערב לשני השולחנות נמדד לפי מקומם בשיטה הנבחרת (LX). במזבח הראשון של
       // רבי יוסי הקרן זזה ארבע אמות מזרחה והשולחנות שתיים, ובכבשים של התוספות השולחנות זזים מערבה - ושם הכהן עלה עליהם. PV - הפנייה שמצפון להם
+      const MT = (x, lz) => { const q = typeof SH.yoseMap === "function" ? SH.yoseMap(x, lz) : [x, lz]; return [q[0], q[1] + Z]; };
       const LX = Math.min(CX - 1.1, SVx - 1.35), PCx = CX - 0.95, SVPx = SVx - 1.25, moved = SVPx < PCx - 0.3;
       return { A, Z, SX0, OZ, TZc, LX, PV: moved ? [SVPx, SVz - 3.6] : null, OWN: [SX0, OZ], PRH: [SX0, TZc - TD / 2 - 0.32], BR: [SX0 - 2.8, TZc], OV: [SX0 + 2.8, TZc],
         CX, CZ, PC: [CX - 0.95, CZ + 1.05], AIS: [LX, CZ + 6.8], SVx, SVz, STOP, SVP: [SVx - 1.25, SVz],
         RAMPX: 60.9 + RX, FOOT: 41.9 + RZ + Z, TOPZ: 12.2 + RZ + Z,
-        SALT, SALTP: [SALT[0] + (SAL0[0] - SALT[0]) / sd * 1.0, SALT[1] + (SAL0[1] - SALT[1]) / sd * 1.0], MIDF: [59.2 + RX, 6.2 + RZ + Z], FIREP: [58.6 + RX, 1.0 + RZ + Z], PYRE: [61.9 + RX, 1.0 + RZ + Z] };
+        SALT, SALTP: [SALT[0] + (SAL0[0] - SALT[0]) / sd * 1.0, SALT[1] + (SAL0[1] - SALT[1]) / sd * 1.0], MIDF: MT(59.2, 6.2), FIREP: MT(58.6, 1.0), PYRE: MT(61.9, 1.0) };   // YOSE_ALTAR_701: ליד המערכה - כפי שהיא במזבח של רבי יוסי (עד כאן פסע שם על שפתה)
     };
     const FL = (x, z) => fl(x, z, F + 14, 30);
     // ---- הזמנים (שניות ההדגמה). מנחת הסלת; אחריה ארבע האפויות, כל אחת BK משלה

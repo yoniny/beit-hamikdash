@@ -186,7 +186,9 @@
     // regions hold every place it can take - the strip between the steps' foot and the altar's west face (Tosafot Yom Tov, Yoma 3:10: "לא
     // היה מקום פנוי אלא ג' אמות"), and the steps' middle on the south (Yachin, Middot 3:61: "באמצע המעלות לצד דרום") - they are cut out of
     // the podium and the pave once, and filled again round the well where it stands (ctx2.shared.kiyorFill.rebuild, from 40-altar.js)
-    const KREG = ctx2.shared.KREG = [{ x: 36.8, z: 13.875, w: 5.4, d: 27.25 }, { x: 25.25, z: 22.05, w: 14.9, d: 43.6 }];
+    // WELL_YOSE_701 (הסריקה הכללית, 23.12.2026): במזבח הראשון של רבי יוסי (28 על 28) הכותל המערבי ארבע אמות מזרחה, והבור עמו - מחוץ לאזור הראשון. רצפת העזרה כיסתה
+    // שם את פי הבור, והמכסה הבהב בה. עכשיו האזור הראשון מגיע עד x 43.6 (היה 39.5), וצפונה עד z ‎-4.5 (היה 0.25 - למזבח הזה כשהוא כולו בצפון)
+    const KREG = ctx2.shared.KREG = [{ x: 38.85, z: 11.5, w: 9.5, d: 32 }, { x: 25.25, z: 22.05, w: 14.9, d: 43.6 }];
     // KLI_DEEP_211 (the user, 15.11.2026 18:21: "1. להעמיק"): the instruments' chambers run WEST from their opening in the women's court,
     // through the line of the court's east wall and under the floor of the court of Israel (x 82.5..93.5) - "ולשכות היו תחת עזרת ישראל,
     // ופתוחות לעזרת הנשים" (Middot 2:6; 89:17); R. Shemaya (645:78): "מחילות תחתיה". The podium and the fill under the wall are cut for

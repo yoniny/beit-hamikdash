@@ -2549,6 +2549,7 @@
       clearG(kenPl);
       if (L.hB > F + 0.01) H2.box(kenPl, 2 * L.plH, L.hB - F, 2 * L.plH, M2.stoneSmooth, L.B[0], F, L.B[1]);   // the block under the base
       try { if (ctx2.shared.kiyorFill) ctx2.shared.kiyorFill.rebuild(L.well); } catch (e) { console.warn("[kiyor] the floor round the well:", e && e.message); }
+      try { if (ctx2.shared.sfalimSee) ctx2.shared.sfalimSee.refresh(); } catch (_) {}   // WELL_YOSE_701: הרצפה שמולאה מחדש - גם היא פתוחה תחת הפינה השקופה של ספלי הניסוך
       try { if (typeof ctx2.shared.ulamStepsCut === "function") ctx2.shared.ulamStepsCut(L.cuts); } catch (e) { console.warn("[kiyor] the steps round the well:", e && e.message); }
       // the high benches (57-add208.js) cut under the base, the machine and round the well (the user: "שים לב שהכיור לא נתקע באיצטבא");
       // KIYOR_FIT_470: and where the twelve stand round the base (the scan: four of them stood on the rows)
