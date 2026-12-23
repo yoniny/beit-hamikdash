@@ -226,6 +226,7 @@
       });
       ctx2.shared.walkers = { zones: ZONES, build };   // (לבדיקות)
     } catch (e) { console.warn("[walkers]", e && e.message); }
+    let NIGHTG = null;   // MISHMAROT_701: הכלים של הישנים, לשאר המשמרות
     // NITZ_KOHEN_503 (יוני, 13.12.2026, על שומרי עליית שער הניצוץ: ״איך זה נראה כהנים?״): עד עכשיו ישבו שם שלוש דמויות פשוטות של ההמון,
     // שנראו כחרוטים. עכשיו - שלושה כהנים בבגדי הכהונה, הדמויות המלאות של ההדגמות (SH.priestKit), עומדים לפני הספסל שבעלייה. העלייה נבנית
     // ב־30-courts.js לפני שערכת הכהנים קיימת, ולכן הם נבנים כאן ונוספים לקבוצת השומרים (נראים רק בשעת לילה, כמוה). עמידתם ומקומם - בחירת מודל
@@ -241,7 +242,7 @@
         const W2s = (q) => (KKk.white ? KKk.white(q) : q);
         const gLap = W2s(new BoxGeometry(0.5, 0.24, 0.64)), gDrp = W2s(new BoxGeometry(0.48, 1, 0.2).translate(0, 0.5, 0));   // NITZ_SIT_503: הברכיים; הגלימה התלויה (הגובה לפי קנה המידה)
         if (FKN) [[-81, -64.85, Math.PI], [-78, -64.85, Math.PI], [-75, -64.85, Math.PI]].forEach(([x, z, yaw], i) => {
-          const K = FKN.kohen(i + 3, "nitzotzKohenFull"), hipY = FS;   // הירך במסגרתו (FS מעל רגליו)
+          const K = FKN.kohen(i + 3, "nitzotzKohenFull", null, { tef: false }) /* TEF_YAD_701: שומרי הלילה - בלי תפילין, גם כשמציגים אותם ביום */, hipY = FS;   // הירך במסגרתו (FS מעל רגליו)
           const gy = SEAT + 0.17 - hipY, fy = FLR - gy;   // הירך 0.17 מעל המושב: הירכיים עליו, לא בתוכו   // ראשית המסגרת שלו תחת המושב; הרצפה במסגרתו
           FKN.stand(K, x, gy, z, yaw);
           const mk2 = (geo) => { const m = new Mesh(geo, KKk.mRobe); m.castShadow = true; m.userData.noPick = true; K.G.add(m); return m; };
@@ -304,8 +305,106 @@
           put(sg, gCap, KKs.mHat, -1.82, 0.36, 0.14).rotation.z = HPI;
         });
         if (SH.nitzGuardMode) SH.nitzGuardMode.set(SH.nitzGuardMode.mode);
+        NIGHTG = { put, blanketGeo, gHead, gHair, gFold, gRoll, gCap, hairM, own, KKs, HPI, NG };   // MISHMAROT_701
       }
     } catch (_) {}
+    // ===== MISHMAROT_701 (דיווח משתמש, 23.12.2026: ״הזמן לפי השעה שבמחשב, 11 בלילה... בשעה כזאת השומרים צריכים להיות במקומם״; הכרעת יוני: ״83. א״):
+    // עשרים וארבעה המשמרות במקומם בכל שעות הלילה, בדמויות מלאות. מידות א, א: ״בשלשה מקומות הכהנים שומרים בבית המקדש, בבית אבטינס, ובבית הניצוץ,
+    // ובבית המוקד. והלוים בעשרים ואחד מקום. חמשה, על חמשה שערי הר הבית. ארבעה, על ארבע פנותיו מתוכו. חמשה, על חמשה שערי העזרה. ארבעה, על ארבע
+    // פנותיה מבחוץ. ואחד בלשכת הקרבן, ואחד בלשכת הפרכת, ואחד לאחורי בית הכפרת״. חמשת שערי העזרה - כל השערים מלבד הניצוץ והמוקד, ובחוץ (רמב״ם, בית
+    // הבחירה ח, ח: ״ועל חמשה שערי העזרה חוץ לעזרה שהרי הכהנים שומרים על שער המוקד ועל שער הניצוץ״); השומר מבחוץ יושב, ומי שבתוך העזרה עומד (״שאין
+    // ישיבה בעזרה״ - ברטנורא, מידות א, א). לשכת הקרבן - לשכת הטלאים שבבית המוקד (תפארת ישראל שם); מקום לשכת הפרוכת - בחירת מודל. בית אבטינס ועליית
+    // הניצוץ - שם השומרים כבר עומדים (30-courts.js, ולמעלה כאן). בבית המוקד: זקני בית אב ישנים על הרובדין ופרחי כהונה על הרצפה (מידות א, ח), ושני
+    // כהנים ערים בפתח שאל העזרה. אצל כל משמר פנס (״פנסין סביב״ - תפארת ישראל, מידות א, ב). נראים בלילה של ״יום ולילה״ ולפי שעת המחשב, ולא בזמן הדגמה
+    // (שיש לה שומרים משלה, ושדרכה עוברת במקומות האלה); ועם הכרטיס ״המשמרות״ - בכל שעה. נבנים בלילה הראשון. מספר הדמויות, הישיבה והפנסים - בחירת מודל
+    try {
+      const MG7 = new Group(); MG7.name = "mishmarot"; MG7.visible = false; MG7.userData.noPickTree = true; ctx2.scene.add(MG7);   // (בסצנה עצמה: המקומות כאן כפי שהמודל מוצג, אחרי WARP)
+      ctx2.layers = ctx2.layers || {}; ctx2.layers.mishmarot = MG7;
+      const PI7 = Math.PI, H7 = PI7 / 2;
+      // [x, z, הפנים (0 - דרומה, PI/2 - מזרחה), יושב?, צד הפנס (1 - לשמאלו)] - במקום המוצג
+      const LEV7 = [
+        [346.6, 7.4, -H7, 1, 1], [-140.6, 7.2, H7, 1, -1], [62.8, -162.0, 0, 1, 1], [7.0, 326.4, PI7, 1, -1], [118.2, 326.4, PI7, 1, -1],   // חמשת שערי הר הבית: שושן, קיפונוס, טדי, חולדה, חולדה
+        [-142.6, -163.0, PI7 / 4, 0, 1], [348.4, -163.0, -PI7 / 4, 0, -1], [-142.6, 328.0, PI7 * 0.75, 0, -1], [348.4, 328.0, -PI7 * 0.75, 0, 1],   // ארבע פנותיו, מתוכו
+        [-41.6, -78.4, PI7, 1, 1], [-67.2, 74.4, 0, 1, 1], [56.6, 74.4, 0, 1, 1], [88.6, 74.4, 0, 1, 1], [101.8, 8.6, H7, 1, 1],   // חמשת שערי העזרה, מבחוץ: הקרבן, הדלק, הבכורות, המים, ניקנור
+        [-100.4, -78.5, -PI7 * 0.75, 0, 1], [97.4, -75.4, PI7 * 0.75, 0, 1], [-99.8, 75.4, -PI7 / 4, 0, 1], [98.6, 75.6, PI7 / 4, 0, 1],   // ארבע פנותיה, מבחוץ
+        [-99.35, 0, -H7, 1, 1]   // אחורי בית הכפורת
+      ];
+      // בתוך העזרה - במספרי הבית
+      const IN7 = [[-30, -45, H7, 0, 1], [-26.6, -66.1, PI7, 0, 1]];   // לשכת הפרוכת; לשכת הקרבן - ליד פתחה, בבית המוקד
+      { // תווית קטנה מעל כל משמר, מקרוב בלבד (התוויות נבנות במספרי הבית, והמקומות כאן כפי שהמודל מוצג)
+        const un = (x, z) => { let hx = x, hz = z; for (let k = 0; k < 6; k++) { const q = typeof WARP === "object" && WARP && WARP.on ? WARP.d(hx, hz, [0, 0]) : [0, 0]; hx = x - q[0]; hz = z - q[1]; } return [hx, hz]; };
+        LEV7.forEach(([x, z, , sit], i) => { const h = un(x, z); ctx2.labels.push({ text: "משמר לויים", x: h[0], y: (i === 13 ? 13.5 : 0) + (sit ? 4.4 : 5.0), z: h[1], size: 0.8, far: 90, layer: "mishmarot" }); });
+        IN7.forEach(([x, z]) => ctx2.labels.push({ text: "משמר לויים", x, y: 21, z, size: 0.8, far: 90, layer: "mishmarot" }));
+        ctx2.labels.push({ text: "משמר כהנים", x: -18, y: 21, z: -59.2, size: 0.8, far: 90, layer: "mishmarot" }); }
+      const lantern = (par, pts) => {   // פנסים: מוט, בית נחושת, זכוכית ולהבה - כולם עותקים של גוף אחד; הלהבה כתומה וזוהרת, ולכן מנוע הלילה (90-entry.js FIRES_486) נותן לה הילה, ולשלושת הקרובים לעין גם אור
+        const n = pts.length; if (!n) return;
+        const cyl = (r0, r1, h, x, y, z, k) => new CylinderGeometry(r0, r1, h, k || 6).translate(x, y, z);
+        const cage = [new BoxGeometry(0.5, 0.05, 0.5).translate(0, 2.5, 0), new ConeGeometry(0.36, 0.2, 4).rotateY(PI7 / 4).translate(0, 3.2, 0), cyl(0.05, 0.05, 0.1, 0, 3.34, 0)];
+        for (const [dx, dz] of [[-0.2, -0.2], [0.2, -0.2], [0.2, 0.2], [-0.2, 0.2]]) cage.push(cyl(0.02, 0.02, 0.62, dx, 2.81, dz, 5));
+        const parts = [[mergeGeometries([cyl(0.06, 0.085, 2.5, 0, 1.25, 0, 8), new CylinderGeometry(0.3, 0.36, 0.14, 10).translate(0, 0.07, 0)]), ctx2.M && ctx2.M.cedar || new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 })],
+          [mergeGeometries(cage.map((q) => { const g = q.index ? q.toNonIndexed() : q; return g; })), ctx2.M && ctx2.M.bronze || new MeshStandardMaterial({ color: 0xa0703a, metalness: 0.7, roughness: 0.4 })],
+          [new BoxGeometry(0.38, 0.58, 0.38).translate(0, 2.81, 0), new MeshBasicMaterial({ color: 0xffb765, transparent: true, opacity: 0.2, depthWrite: false })],
+          [new SphereGeometry(0.1, 10, 8).scale(0.8, 1.9, 0.8).translate(0, 2.76, 0), new MeshStandardMaterial({ color: 0xffb04a, emissive: 0xff8a2a, emissiveIntensity: 2.6, roughness: 1 })]];
+        const m = new Matrix4();
+        parts.forEach(([g, mt], k) => { const im = new InstancedMesh(g, mt, n); pts.forEach(([x, y, z, a], i) => im.setMatrixAt(i, m.makeRotationY(a || 0).setPosition(x, y, z))); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = false; im.receiveShadow = k < 2; im.userData.noPick = true; im.name = "mishmarLantern" + k; if (k === 2) im.renderOrder = 2; par.add(im); });
+      };
+      // הפנס שאצל הלויים שבשער הניצוץ (עד כאן כדור זוהר, שש עשיריות אמה מעל הרצפה), עם הקבוצה שלהם
+      if (NIGHTG) lantern(NIGHTG.NG, [[-72.9, 16, -58.4, 0.3]]);
+      const buildG = () => {
+        const PP = tm_people(ctx2), W = (x, z) => { const q = typeof SH.warpP === "function" ? SH.warpP([x, 0, z]) : [x, 0, z]; return [q[0], q[2]]; };
+        const fy = (x, z, from) => { const y = typeof SH.floorY === "function" ? SH.floorY(x, from, z) : NaN; return Number.isFinite(y) ? y : 0; };
+        const L = [], stones = [], SEAT = 0.95, S7 = 1.45;
+        const post = (x, z, yaw, sit, ls, from, kind, robe, tone) => {
+          const y = fy(x, z, from), sn = Math.sin(yaw), cs = Math.cos(yaw);
+          PP.crowd(MG7, [[x, z, yaw]], { y: sit ? y + SEAT : y, s: S7, pose: sit ? "bench" : "stand", seat: SEAT, kind, robe, tone: () => tone, exact: true, armsDown: !sit && kind !== "kohen", name: "mishmar" });
+          if (sit) stones.push([x - sn * 0.1, y, z - cs * 0.1, yaw]);
+          for (const sd of [ls, -ls]) {   // הפנס לצדו, על אותה רצפה; אם שם מדרגה או שפה - מן הצד האחר
+            const lx = x + cs * 1.25 * sd + sn * 0.35, lz = z - sn * 1.25 * sd + cs * 0.35, ly = fy(lx, lz, y + 1.5);
+            if (Math.abs(ly - y) < 0.12 || sd === -ls) { L.push([lx, Math.abs(ly - y) < 0.12 ? ly : y, lz, yaw]); break; }
+          }
+        };
+        LEV7.forEach(([x, z, yaw, sit, ls], i) => post(x, z, yaw, sit, ls, 17.5, "worker", 0xe9e3d3, i % 3));
+        IN7.forEach(([x, z, yaw, sit, ls], i) => { const q = W(x, z); post(q[0], q[1], yaw, sit, ls, 18.5, "worker", 0xe9e3d3, 1 + i); });
+        // האבנים שהם יושבים עליהן
+        { const g = new BoxGeometry(0.95, SEAT, 0.7).translate(0, SEAT / 2, -0.12), im = new InstancedMesh(g, (ctx2.M && ctx2.M.stoneSmooth) || new MeshStandardMaterial({ color: 0xcfc6b2, roughness: 0.95 }), stones.length), m = new Matrix4();
+          stones.forEach(([x, y, z, a], i) => im.setMatrixAt(i, m.makeRotationY(a).setPosition(x, y, z))); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.receiveShadow = true; im.userData.noPick = true; im.name = "mishmarStone"; MG7.add(im); }
+        // בית המוקד: שני כהנים ערים בפתח שאל העזרה, מבפנים; זקני בית אב על הרובד העליון (או בגומחות, למפרש), ופרחי הכהונה סביב המדורה, על הרצפה
+        for (const [x, z, yaw, ls] of [[-21.4, -59.2, 0.35, 1], [-14.6, -59.2, -0.35, -1]]) { const q = W(x, z); post(q[0], q[1], yaw, 0, ls, 18.5, "kohen", 0xf1ede2, 1); }
+        const Q = NIGHTG;
+        if (Q) {
+          const mats = Q.own.concat([0x5c5048, 0x4e5a52].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 })));
+          const sleeper = (par, x, y, z, yaw, seed, k, fold) => {   // כמו הישנים שבעליית הניצוץ (NITZ_MODE_503, SLEEPER_700): ראשו אל x-
+            const sg = new Group(); sg.position.set(x, y, z); sg.rotation.y = yaw; par.add(sg);
+            const bm = new Mesh(Q.blanketGeo(seed), mats[k % mats.length]); bm.position.set(-0.05, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm);
+            Q.put(sg, Q.gHead, Q.KKs.mSkin, -1.2, 0.3, 0); Q.put(sg, Q.gHair, Q.hairM, -1.25, 0.3, 0).rotation.z = Q.HPI;
+            if (fold) { Q.put(sg, Q.gFold, Q.KKs.mRobe, -1.82, 0.13, 0); Q.put(sg, Q.gRoll, Q.KKs.mSashDyed, -1.82, 0.3, -0.1); Q.put(sg, Q.gCap, Q.KKs.mHat, -1.82, 0.36, 0.14).rotation.z = Q.HPI; }
+            return sg;
+          };
+          const G7 = SH.rovdinGeo || { FL: 16, wxW: -33, wxE: -3, d0: 4.5, ds: 0.6, n: 5, NY0: [17.6, 20.4], NDEP: 0.9, zc: -68.8 };
+          const eR = new Group(), eM = new Group(); MG7.add(eR); MG7.add(eM);
+          for (const [i, west] of [[0, true], [1, true], [2, false], [3, false]]) {
+            const sx = west ? 1 : -1, wallX = west ? G7.wxW : G7.wxE, k = i % 2, dTop = G7.d0 - G7.ds * (G7.n - 1);
+            const a = W(wallX + sx * dTop * (k ? 0.76 : 0.26), -67.5 + (k ? 0.3 : -0.3)), b = W(wallX - sx * (G7.NDEP / 2 - 0.05), G7.zc);
+            sleeper(eR, a[0], G7.FL + G7.n, a[1], k ? H7 : -H7, 911 + i * 53, i, false).scale.setScalar(0.96);
+            sleeper(eM, b[0], G7.NY0[k] + 0.2, b[1], -H7, 911 + i * 53, i, false).scale.set(0.8, 0.8, 0.8);
+          }
+          const sync = () => { const mf = !!(SH.rovdin && SH.rovdin.mode === "mefaresh"); eM.visible = mf; eR.visible = !mf; };
+          sync(); MG7.userData.sync = sync;
+          // (במקום המוצג: ממערב למדורה וממזרחה, ומצפון לה - משני צדי המעבר)
+          [[-24.6, -70.6, H7 + 0.15], [-11.6, -70.7, -H7 + 0.1], [-15.3, -76.4, PI7 + 0.2], [-20.8, -76.6, -0.15]].forEach(([x, z, yaw], i) => sleeper(MG7, x, fy(x, z, 18.5), z, yaw, 421 + i * 71, i + 1, true));
+        }
+        lantern(MG7, L);
+      };
+      let done7 = false;
+      (ctx2.animated || (ctx2.animated = [])).push(() => {
+        const t = SH.tefOff, N7 = SH.nightGates, GL = ctx2.layers.guards;
+        const v = !!(GL && GL.visible) || (!!(t && t.has && t.has("night")) && !(N7 && typeof N7.busy === "function" && N7.busy()));
+        if (v && !done7) { done7 = true; try { buildG(); } catch (e) { console.warn("[mishmarot]", e && e.message); } }
+        if (v && MG7.userData.sync) MG7.userData.sync();
+        if (MG7.visible !== v) { MG7.visible = v; if (ctx2.requestRender) ctx2.requestRender(); }
+      });
+      SH.mishmarot = { group: MG7, LEV7, IN7, get built() { return done7; } };   // (לבדיקות)
+    } catch (e) { console.warn("[mishmarot]", e && e.message); }
     const { fl, FLC, KF, kohen, rest, stand, toW, reach, way, along, RH, LH, holdMz, mzLip } = FK;
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u;
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));

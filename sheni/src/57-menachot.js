@@ -84,7 +84,7 @@
     const build = () => {
       if (D) return D;
       D = {};
-      D.owner = kohen(3, "minchaOwner", 0x5b4a3a);
+      D.owner = kohen(3, "minchaOwner", 0x5b4a3a, { tef: true });   // TEF_YAD_701: ישראל - תפילין של ראש ושל יד
       D.priest = kohen(14, "minchaPriest", undefined, { waist: true });   // STAND_BENT_700: מותניים - כפוף אל ערמת המלח
       // השולחן
       D.table = new Group(); G.add(D.table);

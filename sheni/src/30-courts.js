@@ -589,14 +589,18 @@
         for (const d of FAR) { const k = Math.min(5, Math.max(1, cp.distanceTo(d.position) / 110)); d.scale.set(k, 1, k); }
       });
       // the priests' three (Middot 1:1): בית אבטינס (over the Water Gate, Yoma 19a), בית הניצוץ (the upper room over the gate), בית המוקד
-      post(WATER_X - 4.2, 41.2, 69.9, true); post(-78, 41.2, -67.5, true);   // DALK_TYT_440: on the rooms' floors (41.2); Avtinas' guard in its room where it now stands post(-18, 45.3, -67.5, true);
+      // MISHMAROT_701: (א) הסימן השלישי, של בית המוקד, נבלע בתוך ההערה שבסוף השורה (מ־4.4.0) ולא הוצג; (ב) שלושה משערי הר הבית סומנו במקומם הישן (x 4-, 30-, 60)
+      // ולא במקום שבו הם עומדים: טדי x 55, חולדה x 0 ו־110 (20-mount.js)
+      post(WATER_X - 4.2, 41.2, 69.9, true); post(-78, 41.2, -67.5, true);   // DALK_TYT_440: on the rooms' floors (41.2); Avtinas' guard in its room where it now stands
+      post(-18, 42.1, -67.5, true);   // על קמרון בית המוקד (42 כאן; MOKED_VAULT_A2)
       // the Levites' twenty-one: on the five gates of the mount (1:3), four inner corners of the mount, five gates of the court (Rambam 8:5:
       // the five that are not the priests'), four outer corners of the court, and one in each of לשכת הקרבן, לשכת הפרוכת, אחורי בית הכפורת
-      for (const [x, z] of [[CO.harE, 0], [CO.harW, 0], [-4, CO.harN], [-30, CO.harS], [60, CO.harS]]) post(x, 20.5, z, false);
+      for (const [x, z] of [[CO.harE, 0], [CO.harW, 0], [55, CO.harN], [0, CO.harS], [110, CO.harS]]) post(x, 20.5, z, false);
       for (const [x, z] of [[CO.harE - 4, CO.harN + 4], [CO.harE - 4, CO.harS - 4], [CO.harW + 4, CO.harN + 4], [CO.harW + 4, CO.harS - 4]]) post(x, 0, z, false);
       for (const [x, z] of [[-48, -67.5], [DALK_X, 67.5], [BECH_X, 67.5], [WATER_X + 6.9, 67.5], [93.5, 0]]) post(x, 40.9, z, false);   // (DALK_TYT_440: on the cap, 40.9 - until now 40.5, their feet in it; the Water Gate's east of its bath, not in the room)
       for (const [x, z, y] of [[CO.azE + 3, CO.azN - 6, 0], [CO.azE + 3, CO.azS + 6, 0], [CO.azW - 6, CO.azN - 6, 0], [CO.azW - 6, CO.azS + 6, 0]]) post(x, y, z, false);   // CHEL_211: on the chel's floor (they stood on the podium's ledge)
-      post(-48, 13.5, -62, false); post(-30, 13.5, -45, false); post(-92, 13.5, 0, false);   // לשכת הקרבן, לשכת הפרוכת (places: model choices), אחורי בית הכפורת
+      // MISHMAROT_701: לשכת הקרבן - לשכת הטלאים שבבית המוקד, המערבית־דרומית (תפארת ישראל, מידות א, א; עד כאן ברחבה שלפני שער הקרבן); והרצפה שם ובלשכת הפרוכת 16
+      post(-28.25, 16, -61.75, false); post(-30, 16, -45, false); post(-92, 13.5, 0, false);   // לשכת הקרבן, לשכת הפרוכת (places: model choices), אחורי בית הכפורת
       // Only the marker bodies/heads are static: batch those by material, keeping each distance-scaled disc in FAR above.
       for (const [rTop, rBottom, height, bottom] of [[0.9, 1.1, 3.6, 0], [0.5, 0.5, 0.9, 3.6]]) {
         const geo = H2.uvWorld(new CylinderGeometry(rTop, rBottom, height, 10), 2 * Math.PI * Math.max(rTop, rBottom), height);
@@ -5156,7 +5160,7 @@
           // NITZ_KOHEN_503: הכהנים שבעלייה - הדמויות המלאות, ב־57-chatat.js (עד עכשיו כאן שלוש דמויות פשוטות של ההמון, יושבות על הספסל)
           PPn.crowd(NG, [[-81.4, -58.6, HP * 0.6], [-74.6, -58.6, -HP * 0.6]],   /* NITZ_OUT_700 (יוני, 17.12.2026: ״על יד שער הניצוץ הלוויים בתוך הדלת״): לפני השער, מצד העזרה, משני צדי הפתח - לא בתוך הפתח */   /* NITZ_NIGHT_503: קרוב לאמצע השער - ליד הכתלים הסתירו אותם כנפי השער; ועל רצפת המעבר (16) - ב־13.5 שקעו בה עד הכתפיים */ { y: 16, s: 1.45, pose: "stand", kind: "worker", robe: 0xe9e3d3, tone: (i) => 1 + i, shadow: true, exact: true, name: "nitzotzLevi" });   // NITZ_KIPPAH_603 (יוני: ״הלווים השמורים בשער הניצוץ בלי כיפה משום מה״): לדמות ״levi״ הכיפה נוטה לאחור, מאחורי תפילין של ראש - ובשיער לא נראתה. שומרי הלילה אינם בתפילין (״לילה לאו זמן תפילין״), ולכן כאן הדמות הרגילה בכיפה שלמה, בגלימת הפשתן של הלויים שעל הדוכן (57-add208.js)
         } catch (_) {}
-        { const tch = new Mesh(new SphereGeometry(0.16, 10, 8), new MeshBasicMaterial({ color: 0xffb347 })); tch.position.set(-72.6, 16.6, -58.8);   /* (הבדיקה בעין: בלילה דלתות השער נעולות, והלויים שעמדו במעבר שמאחוריהן לא נראו - עכשיו לפני השער, מצד העזרה) */ NG.add(tch); }   // אבוקה אצל הלויים
+        // MISHMAROT_701: הפנס שאצלם - ב־57-chatat.js (עד כאן כדור זוהר, שש עשיריות אמה באוויר מעל הרצפה)
         ctx2.labels.push({ text: "״והלוים מלמטן״ — שומרי הלילה בשער", x: -78, y: 19.5, z: -58.6, size: 0.9, layer: "nitzotzGuards" });
         ctx2.layers = ctx2.layers || {}; ctx2.layers.nitzotzGuards = NG;
         // (16.12.2026, סריקת הדמויות: בשיטת ״שתים עשרה המעלות סביב כל העזרה״ רצפת המעבר שבשער נחתכת, ועשרים מעלות עולות בו מ־z ‎-70 עד

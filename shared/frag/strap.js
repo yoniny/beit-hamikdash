@@ -93,3 +93,24 @@
       }
       return mergeGeometries(parts.map((q) => { q.deleteAttribute("uv"); if (q.attributes.normal === undefined) q.computeVertexNormals(); return q; }));
     };
+    // TEF_YAD_701 (דיווח משתמש, 23.12.2026: ״הישראלים יכולים להניח גם תפילין של יד... לכאורה יש את זה הרבה... יש רק קטע אחד בזמן השחיטה
+    // שהתפילין של הבעלים נעלמים״; יוני: ״כל אלו דיווחים בדוק הכל״): הרצועה שעל כף היד - יוצאת מן השרוול, עוברת באלכסון על גב היד אל האצבע
+    // האמצעית, ושלוש כריכות על הפרק הראשון שלה (שולחן ערוך אורח חיים כז, ח; priest-kit.js TEF_WRAP_A2) - לכל תנוחה של היד (hand.js). עד כאן
+    // נבנתה רק ליד הנחה (״rest״), ולכן יד שמאל של ישראל ושל לוי נשארה תמיד בתנוחה הזאת, וכשנסגרה על כלי נשארה הרצועה באוויר. במסגרת של היד
+    // לפני שהיא מסובבת אל הגוף (tm_hand): o = { sd (1 שמאל), pose, w, t (הרוחב והעובי), low }
+    const tm_tefYad = (o) => {
+      const sd = o.sd, H = tm_hand({ sd, pose: o.pose || "rest" }), MF = H.sk.fingers[1], back = H.sk.back, ST = o.t, lift = ST / 2 + 0.0007, pts = [];
+      const K0 = MF.j[0];
+      for (const [x, y] of [[sd * 0.02, 0.032], [sd * 0.023, 0.012], [sd * 0.02, -0.012], [sd * 0.013, -0.045], [sd * 0.003, -0.078], [K0.x * 0.75, -0.105], [K0.x, -0.12]])
+        pts.push(new Vector3(x, y, Math.max(back(x, y), 0.006) + lift));
+      const A0 = MF.j[0], A1 = MF.j[1], ax = A1.clone().sub(A0), alen = ax.length();
+      ax.normalize();
+      const e2 = new Vector3(0, 0, 1).addScaledVector(ax, -ax.z).normalize(), e1 = new Vector3().crossVectors(ax, e2);
+      const NT = 3, per = o.low ? 10 : 24, R0 = MF.r[0];
+      for (let k = 0; k <= NT * per; k++) {
+        const u = k / (NT * per), th = sd * u * NT * Math.PI * 2, at = A0.clone().addScaledVector(ax, alen * (0.18 + 0.64 * u)), r = R0 + lift;
+        pts.push(at.addScaledVector(e2, Math.cos(th) * r).addScaledVector(e1, Math.sin(th) * r));
+      }
+      const onFinger = (p) => { const q = p.clone().sub(A0), t = q.dot(ax); return t > alen * 0.1 ? q.addScaledVector(ax, -t) : null; };
+      return tm_strap(pts, (p) => onFinger(p) || new Vector3(0, 0, 1), o.w, ST, false, o.low ? 90 : 260);
+    };

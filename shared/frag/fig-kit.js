@@ -38,6 +38,7 @@
         footG: { 1: sc(KK.footGeo(1).translate(-0.1, 0, 0), FS), "-1": sc(KK.footGeo(-1).translate(0.1, 0, 0), FS) },
         neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0),
         kipG: (() => { try { return W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.99), -0.14), 0, KK.HEAD_Y + 0.002, -0.004)); } catch (_) { return null; } })(),
+        kipB: (() => { try { return W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.9), -0.55), 0, KK.HEAD_Y + 0.002, -0.006)); } catch (_) { return null; } })(),   // TEF_YAD_701: כיפה מעט לאחור, שהתפילין של ראש ייראו לפניה (כמו הלויים)
         kipM: new MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.9 }) };
     })();
     const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _w = new Vector3();
@@ -48,7 +49,7 @@
       return { sd, S0, up, fo, hd, pose: "rest", E: new Vector3(), W: new Vector3() };
     };
     const armTo = (A, W, q, pose, pole) => {
-      if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; }
+      if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; if (KK.tefHand) KK.tefHand(A.hd, pose); }   // TEF_YAD_701: והרצועה שעל היד עמה
       const a = KF.up, b = KF.fo;
       _a.subVectors(W, A.S0); const D = _a.length() || 1e-6; _a.multiplyScalar(1 / D);
       const Dc = Math.min(D, a + b - 1e-4), ca = clamp((a * a + Dc * Dc - b * b) / (2 * a * Dc), -1, 1);
@@ -84,11 +85,17 @@
       add(U, KF.neckG, KK.mSkin);
       const hg = KK.headOn(U, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n, o.beard ? { beard: o.beard } : undefined);
       hg.traverse((q) => { if (q.isMesh) q.userData.noPick = true; });
+      // TEF_YAD_701 (דיווח משתמש, 23.12.2026: ״הישראלים יכולים להניח גם תפילין של יד [רק לכהנים לא משום חציצה]... לכאורה יש את זה הרבה״): הכהנים -
+      // תפילין של ראש, כמו בכל ההדגמות (בערכה הזאת עמדו בלעדיהן); ישראל שמביא קרבן (o.tef) - של ראש ושל יד. בשבת, במועד ובלילה - בלי
+      // (SH.tefOff). o.tef === false - כהן בלי תפילין (שומר הלילה)
+      const tef = priest ? o.tef !== false : o.tef === true;
       if (priest) { add(U, KK.gSash, (ctx2.shared.tamid && ctx2.shared.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(U, KK.gHat, KK.mHat).position.y = KK.HAT_Y; }
-      else if (KF.kipG) add(U, KF.kipG, KF.kipM);
+      else if (KF.kipG) add(U, tef && KF.kipB ? KF.kipB : KF.kipG, KF.kipM);
+      if (tef && KK.tefOn) KK.tefOn(hg);
       const fl2 = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl2.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
       const sc = o.sc || 1; g.scale.setScalar(sc);
       const K = { G: g, L: lean, sc, arms: { 1: arm(AR, 1, robeM), "-1": arm(AR, -1, robeM) }, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 }, B, low, WY, bw: null };
+      if (tef && !priest && KK.tefArm) { const A = K.arms[1]; KK.tefArm(A.up, A.fo, KF.up, KF.fo, 0.07 * KF.FS, 0.056 * KF.FS, robeM, A.hd, 1); }   // TEF_YAD_701
       rest(K);
       return K;
     };

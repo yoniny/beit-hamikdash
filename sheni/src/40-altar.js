@@ -212,6 +212,19 @@
       H2.box(rav, 29 - (W === 32 ? 0 : 4) + LW, 0.08, 0.06, AS, (x0 + 2 + 70.5 + LW) / 2, LY + LH, z1 - 1 + LW - 0.03);   // its rim
       H2.box(rav, 0.06, 0.08, 3 + LW, AS, 70.5 + LW - 0.03, LY + LH, z1 - 1 - 1.5 + LW / 2);
       (buildBody.rav || (buildBody.rav = [])).push(rav);
+      // YESOD_RMB_701 (דיווח משתמש, 23.12.2026; הכרעת יוני: ״80. א״): שיטה שלישית - הרמב״ם בפירוש המשניות (מידות ג, ב; 573, שורה 32): ״שהיסוד סובב בד'
+      // רוחות כמו שהקדמנו חזרו וחתכו אותו מב' צדדין... ויתבאר לך שקרן דרומית מזרחית לא היה לו יסוד״. לפי הציור שבדפוס: היסוד בכל ארבע הרוחות, וחסרה רק האמה
+      // על אמה שבקרן הדרומית־מזרחית עצמה. בחומר המזבח, כשאר היסוד (בשיטת לוי - אפור מעט, כי שם אין נותנים עליו דם), והשפה הנמוכה סביבו כבשאר היסוד
+      const rmb = new Group();
+      rmb.visible = false;
+      grp.add(rmb);
+      H2.box(rmb, 1, 1, W - 3, AS, 71, F, (z1 - 18.5) / 2);                          // לאורך המזרח, עד הקרן
+      H2.box(rmb, W - 3, 1, 1, AS, cx + 0.5, F, z1 - 0.5);                           // לאורך הדרום, עד הקרן
+      H2.box(rmb, RT, RIM, W - 1, AS, 71.5 - RT / 2, F + 1, -19.5 + (W - 1) / 2);    // השפה: מזרח, דרום, ושני הצדדים של הקרן החתוכה
+      H2.box(rmb, W - 1, RIM, RT, AS, x0 + (W - 1) / 2, F + 1, z1 - RT / 2);
+      H2.box(rmb, 1, RIM, RT, AS, 71, F + 1, z1 - 1 - RT / 2);
+      H2.box(rmb, RT, RIM, 1, AS, 70.5 - RT / 2, F + 1, z1 - 0.5);
+      (buildBody.rmb || (buildBody.rmb = [])).push(rmb);
       if (W === 32) ctx2.labels.push({ text: "בליטה קטנה לקבל דם עולת העוף (רש״י זבחים נד.)", x: 72.6, y: F + 2.2, z: z1 - 1.5, size: 1, layer: "altarBody32", moveWithAltar: true },
         { text: "היסוד — כמין בליטת בית קיבול (רש״י שמות כט, יב)", x: x0 - 1.2, y: F + 2.6, z: -8, size: 1, layer: "altarBody32", moveWithAltar: true });
     };
@@ -226,14 +239,16 @@
     ctx2.layers.altarBody32 = body32;
     ctx2.layers.altarBody28 = body28;
     // YESOD_211: two empty groups - the labels of each reading follow them (a label with `layers` shows only when all are visible)
-    const yRavL = new Group(), yLevL = new Group();
-    yLevL.visible = false;
-    mv.add(yRavL, yLevL);
+    const yRavL = new Group(), yLevL = new Group(), yRmbL = new Group();   // YESOD_RMB_701: ועוד אחת, לרמב״ם בפירוש המשניות
+    yLevL.visible = yRmbL.visible = false;
+    mv.add(yRavL, yLevL, yRmbL);
     ctx2.layers.yesodRavL = yRavL;
     ctx2.layers.yesodLevL = yLevL;
+    ctx2.layers.yesodRmbL = yRmbL;
     ctx2.labels.push(
       { text: "כאן אין יסוד — רב: ״בבנין״ (זבחים נד.)", x: 73.2, y: F + 0.9, z: 16.4, size: 1.25, layers: ["altarBody32", "yesodRavL"], moveWithAltar: true },
-      { text: "יסוד בחלקו של יהודה — לוי: ״בדמים״, אין נותנים עליו דם (זבחים נד.)", x: 73.2, y: F + 0.9, z: 16.4, size: 1.25, layers: ["altarBody32", "yesodLevL"], moveWithAltar: true }
+      { text: "יסוד בחלקו של יהודה — לוי: ״בדמים״, אין נותנים עליו דם (זבחים נד.)", x: 73.2, y: F + 0.9, z: 16.4, size: 1.25, layers: ["altarBody32", "yesodLevL"], moveWithAltar: true },
+      { text: "הקרן בלי יסוד — הרמב״ם בפירוש המשניות (מידות ג, ב)", x: 73.2, y: F + 0.9, z: 16.4, size: 1.25, layers: ["altarBody32", "yesodRmbL"], moveWithAltar: true }
     );
     // KARKOV_A2: the reading's switch, and the label's group
     const karkovL = new Group();
@@ -243,7 +258,16 @@
       info: "**הכרכוב** (זבחים סב.): ״איזהו כרכוב? רבי אומר: זה כיור, רבי יוסי ברבי יהודה אומר: זה הסובב״. רש״י: ״זה כיור — ציורים סביב למעלה מאמצעו״. במודל — כרבי: פרחים וציצים בולטים, לבנים, באמה העליונה שמעל חוט הסיקרא; ובתפריט, תחת ״שיטות ומחלוקות״ — ״הכרכוב — פרחים וציצים במזבח״. גודלם והמרווח ביניהם — בחירת מודל.",
       refs: [["זבחים סב.", { book: 130, index: 2109 }], ["רש״י זבחים סב.", { book: 2191, index: 2970 }]] });
     ctx2.shared.karkov = { mode: "rabbi", set(m) { this.mode = m === "none" ? "none" : "rabbi"; const on = this.mode === "rabbi"; for (const g of buildBody.karkov || []) g.visible = on; karkovL.visible = on; return this.mode; } };
-    ctx2.shared.yesodLevi = { on: false, set(v) { this.on = !!v; for (const g of buildBody.levi || []) g.visible = this.on; for (const g of buildBody.rav || []) g.visible = !this.on; yRavL.visible = !this.on; yLevL.visible = this.on; return this.on; } };   // 1.9.3; YESOD_211
+    // 1.9.3; YESOD_211; YESOD_RMB_701: set("rav" | "levi" | "rambam") - וגם set(true / false) כבעבר (לוי / רב)
+    ctx2.shared.yesodLevi = { on: false, mode: "rav", set(v) {
+      const m = this.mode = v === "rambam" ? "rambam" : v === "levi" || v === true ? "levi" : "rav";
+      this.on = m === "levi";
+      for (const g of buildBody.levi || []) g.visible = m === "levi";
+      for (const g of buildBody.rav || []) g.visible = m === "rav";
+      for (const g of buildBody.rmb || []) g.visible = m === "rambam";
+      yRavL.visible = m === "rav"; yLevL.visible = m === "levi"; yRmbL.visible = m === "rambam";
+      if (ctx2.requestRender) ctx2.requestRender();
+      return this.on; } };
     // ===== 1.0.21: ramps rebuilt as solid wedges (the old small ramps were thin slabs standing on posts).
     // Main ramp: Middot 3:3 (32 x 16, south of the altar); it rises 9 amot to the top of the altar; its top is NOT joined to the altar ("a little air",
     // Rambam Beit HaBechira 2:13; Zevachim 62b) and its upper 2 amot float over the entry of the yesod and the soveiv (Rashi Zevachim 62b), hence 62 and not 64 (Middot 5:2).
@@ -855,6 +879,11 @@
     addFlame(46, TOP + 0.3, 5, 0.6, 1.6, 16758832, 0.8);
     const GPF = flames.slice(GPF_FROM);   // NIGHT_COALS_304: the great pyre's fifteen flames and the second pyre's one
     const flame3 = addFlame(46, TOP + 0.4, -11, 0.95, 2.4, 16742942, 0.8);
+    // YK_FIRE_701 (דיווח משתמש, 23.12.2026: ״מערכת יום כיפור לא בוערת, זה בכוונה?״ - לא): לשתי מערכות לא הייתה אש - זו שמוסיפים ביום הכיפורים, ״ליטול ממנה גחלים
+    // לקטורת של לפני ולפנים״ (רש״י יומא מה.), והרביעית של רבי מאיר. עכשיו לכל אחת להבות משלה, כבבית ראשון; גודלן - בחירת מודל
+    const pairFlame = (x, z, y) => [addFlame(x, y, z, 0.62, 1.75, 16758832, 0.82), addFlame(x + 0.42, y - 0.04, z - 0.3, 0.42, 1.2, 16769162, 0.8), addFlame(x - 0.4, y - 0.04, z + 0.34, 0.44, 1.3, 16742942, 0.8)];
+    const flames4 = pairFlame(61.5, -9.5, TOP + 0.3), flamesYK = pairFlame(65.5, -11, TOP + 0.3);
+    for (const f of flames4.concat(flamesYK)) f.visible = false;
     toTop(false);
     {
       // 1.4.0 (the user): THE TWO BOWLS of the libations (Sukkah 48a-b; Rambam Temidin uMusafin 10): on the top by the south-west horn, on its
@@ -1463,8 +1492,10 @@
         if (flame3) flame3.visible = this.count >= 3;
         pyre4.visible = this.count >= 4;
         pyreYK.visible = this.yk;
+        for (const f of flames4) f.visible = this.count >= 4;   // YK_FIRE_701
+        for (const f of flamesYK) f.visible = this.yk;
         const RS = ctx2.shared.__pyresR;   // 1.9.5: the same pyres of the Ra'avad's reading
-        if (RS) { RS.p3.visible = RS.f3.visible = this.count >= 3; RS.p4.visible = this.count >= 4; RS.pYK.visible = this.yk; }
+        if (RS) { RS.p3.visible = RS.f3.visible = this.count >= 3; RS.p4.visible = this.count >= 4; RS.pYK.visible = this.yk; for (const f of RS.f4) f.visible = this.count >= 4; for (const f of RS.fYK) f.visible = this.yk; }
       },
       get() { return { count: this.count, yk: this.yk }; }
     };
@@ -1962,8 +1993,9 @@
         addFlame(XW, TOP + 0.3, 5, 0.6, 1.6, 16758832, 0.8);
         const fR = flames.slice(fR0);   // NIGHT_RAAVAD_304: his great pyre's five flames and his second's one
         const f3 = addFlame(XW, TOP + 0.4, -11, 0.95, 2.4, 16742942, 0.8);
+        const f4 = pairFlame(XE, -9.5, TOP + 0.2), fYK = pairFlame(XE, -12, TOP + 0.2);   // YK_FIRE_701
         toTop(false);
-        ctx2.shared.__pyresR = { p3, f3, p4, pYK, top: gTop - TOP, xe: XE, xw: XW, night: { logs: pRK, gez: gzR, coals: coalsR, fl: fR } };
+        ctx2.shared.__pyresR = { p3, f3, p4, f4, pYK, fYK, top: gTop - TOP, xe: XE, xw: XW, night: { logs: pRK, gez: gzR, coals: coalsR, fl: fR } };
       }
       ctx2.shared.tapuach = {
         mode: "kri",
@@ -2610,6 +2642,28 @@
       setDrop(d);
       for (const k of Object.keys(capG)) capG[k].visible = k === ph;
     });
+    // LAVER_NIGHT_701 (דיווח משתמש, 23.12.2026: ״הזמן לפי השעה שבמחשב, 11 בלילה, והכיור בחוץ, בשעה כזאת הוא אמור להיות בתוך הבור שלא ייפסל בלינה״; הכרעת יוני:
+    // ״82. א״): הכיור לפי השעה. רמב״ם, ביאת מקדש ה, יד (340:91): ״משקעים אותו במי מקוה או במעין ולמחר מעלין אותו״; רש״י, זבחים כ. (2191:920): ״משקעין אותו
+    // ערבית בבור״. מנעילת השערים (18:00) ועד פתיחתם (05:40) הוא שקוע בבור, ויורד ועולה במוכני. בזמן הדגמה הוא על כנו, וההדגמה מזיזה אותו כדרכה.
+    // השעות (כשערי העזרה) והקצב - בחירת מודל
+    { let nd = 0, last = 0, snap = true;
+      ctx2.animated.push(() => {
+        const now = performance.now(), dt = last ? Math.min(0.2, (now - last) / 1000) : 0; last = now;
+        const DN = ctx2.shared.daytime, G2 = ctx2.shared.nightGates;
+        if (!DN || !G2 || typeof G2.shut !== "function" || typeof G2.busy !== "function") return;
+        const night = !!DN.on && G2.shut(DN.hours, 5 + 40 / 60);
+        if (!night && nd === 0) { snap = snap && !DN.on; return; }
+        if (G2.busy()) { if (nd > 0) { nd = 0; if (M.t0 < 0) { setDrop(0); M.drop = 0; } capG.night.visible = false; } return; }
+        const to = night ? DROP : 0;
+        if (nd === to) return;
+        nd = snap ? to : to > nd ? Math.min(to, nd + dt * DROP / 7) : Math.max(to, nd - dt * DROP / 7);
+        snap = false;
+        setDrop(nd); M.drop = nd;
+        capG.eve.visible = capG.morning.visible = false; capG.night.visible = nd === DROP;
+        if (ctx2.requestRender) ctx2.requestRender();
+      });
+      ctx2.shared.laverNight = { get d() { return nd; } };   // (לבדיקות)
+    }
     let ringsInst = null;   // 1.9.2: the 24 rings' instance (R. Yose's single row, the place switch below)
     {
       // 1.0.31: the 24 slaughter rings (Middot 3:5) STAND upright (the ring's plane is vertical), buried in the ground at the bottom with most of the ring above ground;

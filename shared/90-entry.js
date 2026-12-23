@@ -1245,7 +1245,7 @@
     // second), not by half-steps every 60 ms; and no hop of his own as he walks - the sway only
     if (now - ent_pw.rayAt > 60 || !Number.isFinite(ent_pw.fy)) {
       ent_pw.rayAt = now;
-      let sum = 0, n = 0;
+      let sum = 0, n = 0, ya = NaN, yb = NaN;
       // PILGRIM_FLOAT_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 8: על הכבש העולה להר הבית הוא הלך בגובה קבוע, עד 28 אמות מעל הכבש):
       // הרצפה נחפשת עד 40 אמות מתחת לעין (12 עד כאן - כשהעין גבוהה מעל הכבש לא נמצאה, והוא נשאר בגובה ״העין פחות 4.6״); ואם אין רצפה
       // כלל - אינו מוצג, ולא מרחף
@@ -1261,8 +1261,9 @@
         // והקרן שיורדת מגובה העין מתחילה מתחתיה ומוצאת את הגג שלמטה: הוא שקע במדרגות ונעלם. כשהוא כבר הולך והרצפה שנמצאה היא ירידה
         // (או שלא נמצאה), היא נחפשת שוב משתי אמות וחצי מעל רגליו; רצפה שנמצאת שם, ואינה ירידה, היא רצפתו
         if (live && !(Number.isFinite(y) && y >= ent_pw.fy - 0.8)) { const y3 = cam_floorY({ x: pt.x, y: ent_pw.fy + 2.5, z: pt.z }, ent_solids("floor")); if (Number.isFinite(y3) && y3 >= ent_pw.fy - 0.8 && !(y3 <= y)) y = y3; }
-        if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; }
+        if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; if (f < 0) yb = y; else if (f > 0) ya = y; }
       }
+      { const s7 = Number.isFinite(ya) && Number.isFinite(yb) ? Math.min(1, Math.abs(ya - yb)) : 0; ent_pw.sl = Number.isFinite(ent_pw.sl) ? ent_pw.sl + (s7 - ent_pw.sl) * 0.35 : s7; }   // PILGRIM_SINK_701: השיפוע תחת רגליו
       // MES_JUMP_603: בהליכות הכהן (המסיבה) - רצפה שנמצאה יותר משבע אמות וחצי מתחת לעין אינה רצפתו: הקומה שהעין הולכת בה חתוכה או
       // פתוחה, והקרן ירדה עד הקומה שלמטה (בשיטת הלולים ירד עד רצפת ההיכל, וכעבור שתי שניות ״קפץ״ חזרה). אז אינו מוצג, ולא נופל
       if (n && ent_pw.kind === "kohen" && sum / n < p.y - 7.5) n = 0;
@@ -1285,17 +1286,22 @@
       const T0 = ent_pw.fyT0, steady = had && dt > 0 && Number.isFinite(T0) && Math.abs(ent_pw.fyT - T0) < Math.max(0.8, 6 * dt);
       ent_pw.vy = steady ? (ent_pw.vy || 0) + ((ent_pw.fyT - T0) / dt - (ent_pw.vy || 0)) * (1 - Math.exp(-dt / 0.25)) : 0;
       ent_pw.fyT0 = ent_pw.fyT;
+      // PILGRIM_SINK_701 (דיווח משתמש, 23.12.2026: ״בהדגמת עלייה לרגל, העולים בכבש שלפני הר הבית שוקעים ברצפה״; נמדד: עשירית אמה עד שש
+      // מאיות בכל הכבש, ורק במחשב מהיר): הרצפה נמדדת פעם בשישים אלפיות שנייה, ובין מדידה למדידה הוא ממשיך לעלות, והגובה נשאר של המדידה
+      // הקודמת. עכשיו מתווסף מה שעלתה הרצפה מאז המדידה (הקצב כפול הזמן שעבר, עד שלוש עשיריות אמה). ועל שיפוע הקצה הקדמי של כף הרגל נמוך מן
+      // הרצפה שלפניו - הוא מוגבה בחלק מן השיפוע (sl), עד שכף הרגל כולה על הכבש
+      const stale = Math.max(-0.3, Math.min(0.3, (ent_pw.vy || 0) * Math.min(120, Math.max(0, now - ent_pw.rayAt)) / 1000));
       const ff = k > 1e-6 ? Math.max(-1.6, Math.min(1.6, ent_pw.vy * dt * (1 - k) / k)) : 0;
-      ent_pw.fy = had ? ent_pw.fy + (ent_pw.fyT + ff - ent_pw.fy) * k : ent_pw.fyT; }
+      ent_pw.fy = had ? ent_pw.fy + (ent_pw.fyT + stale + ff - ent_pw.fy) * k : ent_pw.fyT; }
     const last = ent_pw.last || (ent_pw.last = [x, z]), moved = Math.hypot(x - last[0], z - last[1]);
     last[0] = x; last[1] = z; ent_pw.walked += moved;
-    g.position.set(x, ent_pw.fy, z);
+    g.position.set(x, ent_pw.fy + Math.min(0.06, (ent_pw.sl || 0) * 0.13), z);   // PILGRIM_SINK_701
     g.rotation.y = Math.atan2(dx, dz);
     g.rotation.z = moved > 1e-4 ? Math.sin(ent_pw.walked * 2.6) * 0.035 : 0;
     g.visible = true; ent_pw.seenAt = now;   // MES_JUMP_603
   }
   function ent_pwSet(on, o) {
-    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.fyT0 = NaN; ent_pw.vy = 0; ent_pw.sx = NaN; ent_pw.sz = NaN; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
+    ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.fyT0 = NaN; ent_pw.vy = 0; ent_pw.sl = NaN; ent_pw.sx = NaN; ent_pw.sz = NaN; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
     if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
     if (on) ent_pw.kind = o && o.kind === "kohen" ? "kohen" : "pilgrim";   // WALKER_KOHEN_501
     ent_pw.at = on && o && typeof o.at === "function" ? o.at : null;
@@ -1577,6 +1583,19 @@
         q.copy(e).addScaledVector(f, 12);
       } else {
         if (snap || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 1 - Math.exp(-Math.min(WALK_DT_MAX, ent_view.dt || 16.7) / 58));   // WALK_FPS_472: a quarter of the way in a frame of 60 a second, as before - by the time passed
+        // WALK_WALL_FLASH_701 (דיווח משתמש, 23.12.2026: ״במצב הליכה ליד י״ג שופרות, בנקודה מסוימת יש פתאום קיר, בפסיעה הבאה הוא נעלם״; נמדד: במקומות אלה
+        // המסך נחסם בכותל לשתיים־שלוש תמונות): מקומה הרצוי של העין פנוי תמיד, אבל היא נעה אליו בהדרגה - וכשכותל נכנס בינה ובין ההולך היא נשארה מאחוריו עד
+        // שהגיעה. עכשיו, כשיש דבר בין ראשו לבין העין שבדרך - היא עוברת מיד אל המקום הפנוי; וההתרחקות ממנו - בהדרגה, כמו שהייתה
+        if (!snap && p.distanceToSquared(want) > 0.2) {
+          try {
+            const dv = ent_wv.g || (ent_wv.g = new Vector3()), L = dv.subVectors(p, head).length();
+            if (L > 0.5) {
+              const ray = cam.ray; ray.camera = camera; ray.set(head, dv.divideScalar(L)); ray.near = 0.3; ray.far = L + 0.25;
+              const w = ent_solids("walkOnly");
+              if (ent_intersect.first(ray, ent_solids(false)) || (w.length && ent_intersect.first(ray, w))) p.copy(want);
+            }
+          } catch (_) {}
+        }
         q.set(W.x + f.x * 7, eyeY - 0.9 + W.pitch * 6, W.z + f.z * 7);
       }
     }
@@ -3252,6 +3271,10 @@
   function ent_clampView() {
     if (flyAnim || ent_load.loading || !controls) { if (flyAnim) ent_view.back = false; return; }
     if (ent_view.back) { ent_view.back = false; if (ent_viewHome()) return; }   // VIEW_BACK_701
+    // WALK_LIMITS_701 (דיווחי משתמש, 23.12.2026: ״בירידה משער טדי החוצה, לקראת סוף הירידה, המסך מתחיל לרקוד״; ״הכבש נעלם וההולך מרחף באוויר והמסך מרצד״):
+    // הגבול התחתון של המבט הוא חמש עשרה אמות תחת הר הבית, והכבשים שמחוץ לשערים יורדים עשרים ושמונה. מאמצע הכבש ומטה הורמה העין בכל תמונה אל הגבול,
+    // ומצלמת ההולך החזירה אותה - ומכאן הריצוד. במצב הליכה העין של ההולך: היא במקום שבו הוא עומד, והגבולות אינם נוגעים בה
+    if (ent_wm.on) return;
     const q = controls.target, d = ent_view.d;
     ent_viewNear(q.x, q.z);
     const nx = q.x - ent_viewN[0], nz = q.z - ent_viewN[1], L = Math.hypot(nx, nz), k = L > ent_view.R ? ent_view.R / L : 1;

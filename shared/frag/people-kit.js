@@ -668,9 +668,18 @@
       q.computeBoundingBox();
       return q;
     };
-    const build = (pose, L, kind, robeCol, young, noArms, mum, down, bare) => {   // BARE_HEAD_603: bare - כיפה קטנה לאחור (המצורע המגולח: השמן ניתן על ראשו; KIPPAH_SMALL_603)
+    // TEF_YAD_701 (דיווח משתמש, 23.12.2026: ״הישראלים יכולים להניח גם תפילין של יד״): למי שאינו כהן - הלויים, וישראל שמביא קרבן (o.tef) - גם
+    // תפילין של יד: בליטה קטנה תחת שרוול שמאל, והרצועה על כף היד ועל האצבע האמצעית (strap.js tm_tefYad). כאן היד השמאלית כפי שהיא בכל תנוחה
+    const yadStrap = (pose, down) => {
+      const q = tm_tefYad({ sd: 1, pose: "rest", w: 0.0086, t: 0.0016, low: true });
+      if (pose === "stand" && down) { q.rotateY(-1.35); q.translate(0.31, 1.1, 0.05); return q; }
+      const [H, d] = pose === "bench" ? [[0.13, 0.2, 0.27], -0.25] : pose === "ground" ? [[0.25, 0.195, 0.17], 0.1] : [[0.1, 1.395, 0.26], -0.3];
+      q.rotateX(-Math.PI / 2); q.rotateY(d); q.translate(H[0], H[1], H[2]); return q;
+    };
+    const build = (pose, L, kind, robeCol, young, noArms, mum, down, bare, tefI) => {   // BARE_HEAD_603: bare - כיפה קטנה לאחור (המצורע המגולח: השמן ניתן על ראשו; KIPPAH_SMALL_603)
         // ARMS_DOWN_603: down - הידיים לצדי הגוף   // YOUNG_300: young - a short beard (the young priests of the water-drawing); MUSICIANS_305: noArms
-      const key = pose + "|" + L.toFixed(3) + "|" + kind + "|" + (robeCol == null ? "" : robeCol) + (young ? "|young" : "") + (noArms ? "|na" : "") + (down ? "|dn" : "") + (bare ? "|bare" : "") + (mum ? "|mum:" + mum.key : "");
+      const key = pose + "|" + L.toFixed(3) + "|" + kind + "|" + (robeCol == null ? "" : robeCol) + (young ? "|young" : "") + (noArms ? "|na" : "") + (down ? "|dn" : "") + (bare ? "|bare" : "") + (tefI ? "|tef" : "") + (mum ? "|mum:" + mum.key : "");
+      const yad = (kind === "levi" || !!tefI) && !noArms && !mum;   // TEF_YAD_701
       const legOut = mum && pose === "bench" ? mum.legOut || 0 : 0;   // MUMIN_W
       if (cache[key]) return cache[key];
       const seated = pose !== "stand", HY = HEAD_Y - (seated ? OFF : 0), SY = 1.728 - (seated ? OFF : 0), cloth = [], skin = [];
@@ -701,6 +710,7 @@
           if (!noArms) skin.push(hand(sd, sd > 0 ? [0.1, 1.395, 0.26] : [-0.09, 1.475, 0.27], -sd * 0.3));
         }
       }
+      if (yad) cloth.push(shade(at(sph(0.026, 0.034, 0.026, 8, 6), 0.215, SY - 0.17, 0.052), 1));   // TEF_YAD_701: הקציצה תחת השרוול, בזרוע שמאל, נוטה אל הגוף
       if (pose === "bench") cloth.push(lapBench(L, legOut));
       else if (pose === "ground") cloth.push(shade(at(sph(0.3, 0.115, 0.24, 10, 4), 0, 0.075, 0.17), 0.8));         // the robe over the crossed legs
       else if (kind === "scribe") {
@@ -723,7 +733,7 @@
       const capHair = (ws, hs) => { const q = sph(HR[0] * 1.075, HR[1] * 1.075, HR[2] * 1.075, ws, hs, 0, TAU, 0, 1.05), P = q.attributes.position;   // פרוע: כל נקודה מעט פנימה או החוצה (לא קסדה חלקה)
         for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = 1 + 0.035 * Math.sin(x * 61 + z * 37) * Math.cos(y * 43 + x * 19); P.setXYZ(i, x * f, y * f, z * f); }
         q.computeVertexNormals(); return shade(at(q, 0, 0.006, -0.012), 0.9); };
-      if (kind !== "gentile" && !wrap) cloth.push(headT(bare ? kippahSmall(14, 3) : kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
+      if (kind !== "gentile" && !wrap) cloth.push(headT(bare ? kippahSmall(14, 3) : kind === "kohen" ? hatK() : kind === "levi" || tefI ? kippahBack(14, 3) : kind === "woman" ? kerchief(16, 7) : kippah(14, 3)));
       else if (kind === "gentile") cloth.push(headT(shade(at(sph(HR[0] * 1.055, HR[1] * 1.055, HR[2] * 1.055, 16, 6, 0, TAU, 0, 1.1), 0, 0.005, -0.011), 0.3)));   // GENTILE_503 (יוני: ״עדיין בלי שער״): תחת כיפת השער - כיפה כהה מבד הגלימה: מרקם הקווצות חותך את הכיפה (alphaTest) כשהיא קטנה במרחק, והראש נראה קרח
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
@@ -757,7 +767,7 @@
         if (!noArms) ms.push(skinPart(at(sph(0.04, 0.017, 0.1, 4, 3), W[0] - sd * 0.02, W[1] - 0.02, W[2] + 0.1)));   // HAND_A2: as long as the near one
       }
       if (pose === "stand" && kind === "scribe") ms.push(shade(flatUV(at(rot(new BoxGeometry(0.21, 0.016, 0.27), -0.5), 0.01, 1.455, 0.37), 0.92, 0.86), 1));
-      if (kind !== "gentile" && !wrap) mc.push(headT(bare ? kippahSmall(10, 2) : kind === "kohen" ? hatK(8, 6) : kind === "levi" ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
+      if (kind !== "gentile" && !wrap) mc.push(headT(bare ? kippahSmall(10, 2) : kind === "kohen" ? hatK(8, 6) : kind === "levi" || tefI ? kippahBack(10, 2) : kind === "woman" ? kerchief(10, 4) : kippah(10, 2)));
       else if (kind === "gentile") mh.push(headT(capHair(10, 3)));   // GENTILE_503
       const avM = kind === "kohen" ? avnet(seated ? -OFF : 0, 16, 9) : null;   // AVNET_305
       {
@@ -786,7 +796,7 @@
       if (wrap) far.push(TAL.geo(pose, L, 2)[0]);   // TALLIT_REAL_603: מרחוק - דמות עטופה לבנה (בלי כיפה: הטלית מכסה אותה)
       else if (kind === "gentile") far.push(tint(at(sph(HR[0] * 1.08, HR[1] * 1.08, HR[2] * 1.08, 6, 2, 0, TAU, 0, 1.0), 0, HY, -0.006), new Color(0x3b2a1c)));   // GENTILE_503: השער
       else far.push(kind === "woman" ? tint(at(sph(HR[0] * 1.14, HR[1] * 1.12, HR[2] * 1.13, 6, 3, 0, TAU, 0, Math.PI * 0.62), 0, HY, -0.008), cR) : tint(at(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, 6, 2, 0, TAU, 0, 0.92), 0, HY, -0.004), cK));
-      const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" ? tefG(HY) : null, feet, tal: wrap ? TAL.geo(pose, L, 0) : null };   /* TALLIT_REAL_603 */   // TEFILLIN_A2; FACE_E: head, close; FEET_484: feet
+      const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" || tefI ? (yad ? mergeGeometries([tefG(HY), yadStrap(pose, down)]) : tefG(HY)) : null, feet, tal: wrap ? TAL.geo(pose, L, 0) : null };   /* TALLIT_REAL_603 */   // TEFILLIN_A2; FACE_E: head, close; FEET_484: feet
       if (mum && mum.warp) {   // MUMIN_W: every part of the figure moved alike - near, mid and far, and the full face when it is made
         const f = mum.warp;
         for (const k of ["cloth", "skin", "head", "far", "avnet", "tef"]) warpGeo(R0[k], f, k);
@@ -803,7 +813,7 @@
     let closeWarm = false;   // FLY_HITCH_603
     const LOD = [], m4 = new Matrix4(), qt = new Quaternion(), sc = new Vector3(), ps = new Vector3(), up = new Vector3(0, 1, 0), c3 = new Color(), wp = new Vector3();
     const crowd = (parent, pts, o) => {
-      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, !!o.armsDown && o.pose === "stand" && o.kind !== "scribe", !!o.shaved), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
+      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, !!o.armsDown && o.pose === "stand" && o.kind !== "scribe", !!o.shaved, o.tef === true && o.kind !== "kohen" && o.kind !== "levi"), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
       const near = new Group(), mid = new Group(), far = new Group(), anchor = new Group();
       const mk = (g, m, c) => { const im = new InstancedMesh(g, m, c || n); im.castShadow = false; im.receiveShadow = true; im.userData.noPick = true; if (o.name) im.name = o.name; return im; };   // (PEOPLE_KIT_205: no figure casts a shadow)
       const cloth = mk(G.cloth, mCl0), skin = G.skin ? mk(G.skin, mSkin) : null, head = mk(G.head, mSkin), hairs = G.hair.map((g) => mk(g, mHairA)), cnt = hairs.map(() => 0), fm = mk(G.far, mFar);   // FACE_E: head (and the hair's texture)

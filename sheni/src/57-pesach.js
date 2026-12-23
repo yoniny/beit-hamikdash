@@ -115,6 +115,7 @@
         neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0),
         // the Israelite's kippah (as the bikkurim's, 57-add208.js HANDS_K)
         kipG: (() => { try { return W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.99), -0.14), 0, KK.HEAD_Y + 0.002, -0.004)); } catch (_) { return null; } })(),
+        kipB: (() => { try { return W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.9), -0.55), 0, KK.HEAD_Y + 0.002, -0.006)); } catch (_) { return null; } })(),   // TEF_YAD_701: כיפה מעט לאחור, שהתפילין של ראש ייראו לפניה
         kipM: new MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.9 }) };
     })();
     const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _w = new Vector3(), _v = new Vector3();
@@ -125,7 +126,7 @@
       return { sd, S0, up, fo, hd, pose: "rest", E: new Vector3(), W: new Vector3() };
     };
     const armTo = (A, W, q, pose, pole) => {
-      if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; }
+      if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; if (KK.tefHand) KK.tefHand(A.hd, pose); }   // TEF_YAD_701
       const a = KF.up, b = KF.fo;
       _a.subVectors(W, A.S0); const D = _a.length() || 1e-6; _a.multiplyScalar(1 / D);
       const Dc = Math.min(D, a + b - 1e-4), ca = clamp((a * a + Dc * Dc - b * b) / (2 * a * Dc), -1, 1);
@@ -172,9 +173,11 @@
       const hg = KK.headOn(U, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
       hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
       if (priest) { add(U, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(U, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
-      else if (KF.kipG) add(U, KF.kipG, KF.kipM);
+      // TEF_YAD_701 (דיווח משתמש, 23.12.2026: ״הישראלים יכולים להניח גם תפילין של יד״): הבעלים - תפילין של ראש ושל יד; ובערב פסח שחל בשבת - בלי (SH.tefOff)
+      else { if (KF.kipG) add(U, KF.kipB || KF.kipG, KF.kipM); if (KK.tefOn) KK.tefOn(hg); }
       const fl2 = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl2.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
       const K = { G: g, L: lean, arms: { 1: arm(AR, 1, robeM), "-1": arm(AR, -1, robeM) }, hold: null, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 }, B, low, WY, bw: null };
+      if (!priest && KK.tefArm) { const A = K.arms[1]; KK.tefArm(A.up, A.fo, KF.up, KF.fo, 0.07 * KF.FS, 0.056 * KF.FS, robeM, A.hd, 1); }   // TEF_YAD_701
       for (const sd of [1, -1]) armTo(K.arms[sd], hangW(K.arms[sd]), null, "rest", POLE_HANG[sd]);
       return K;
     };
@@ -252,6 +255,8 @@
     // (ראש השורה, השוחט, הזריקה, הכתמים שעל היסוד) נגזרים מן המספרים האלה
     const ROWS = [{ x: 43.4, metal: "silver" }, { x: 47.75, metal: "silver" }, { x: 56.45, metal: "gold" }, { x: 60.8, metal: "gold" }];
     // the altar's north face: z -7 in its place by Middot (the row "מקום המזבח" moves it - 40-altar.js altarPlace)
+    // RAMP_THROW_701: נקודה במסגרת המזבח (מקומו ומידותיו בשיטה שנבחרה) - כמו A של 55-tamid.js
+    const altP = (x, lz) => { const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5, q = SH.altarMeasures && SH.altarMeasures.mode === "yose" && typeof SH.yoseMap === "function" ? SH.yoseMap(x, lz) : [x, lz]; return [q[0], q[1] + dz]; };
     const altarN = () => { const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; return -7 + (dz - 12.5); };
     const BLOOD_D = 0.9;   // PESACH_BLOOD_488: the blood's height at the end ("עד ארכובותיהם"; under the benches' top, an amah)
     const NP = 10; let DZP = 2.1;   // PESACH_PASS_488: ten priests in a row, 2.1 apart - two neighbours' hands meet between them (YOSE_24_603: בשיטה צפופה - פחות, prime)
@@ -281,7 +286,7 @@
       const pass1 = slay + 1.2 + PASS_LEN;   // (the fourth row's lamb is slain 1.2 after the first's)
       const hang0 = f ? pass1 - 0.5 : slay + 3.5;   // the owners take the lambs to the hooks (in the first group after the blood is seen)
       const own1 = hang0 + 1.5 + OWN_LEN;   // the last owner done
-      const emu0 = f ? hang0 + 1.5 + OWN.flay1 : -1, emu1 = f ? emu0 + 8 : -1;
+      const emu0 = f ? hang0 + 1.5 + OWN.flay1 : -1, emu1 = f ? emu0 + 10 : -1;   // (RAMP_THROW_701: שתי שניות נוספות - לזריקה ולירידה)
       const exit0 = Math.max(f ? emu1 + 0.5 : pass1 + 0.5, own1 + 0.3);
       return { t0, enter1, lock, slay, pass0, pass1, hang0, hang1: own1, emu0, emu1, exit0, exit1: exit0 + 6.5, bind, pluck0, pluck1, cut0 };
     };
@@ -494,7 +499,7 @@
       D.co = ROBES.map((c, i) => {
         const g = new Group(); G.add(g); g.visible = false; g.name = "pesachCompany";
         const pts = []; for (let r = 0; r < 5; r++) for (const sx of [-0.65, 0.65]) pts.push([sx, -r * 1.05, 0]);
-        PP.crowd(g, pts, { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: c, tone: (j) => (i + j) % 3, name: "pesachCompany" + i });
+        PP.crowd(g, pts, { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: c, tone: (j) => (i + j) % 3, name: "pesachCompany" + i, tef: true });   // TEF_YAD_701: ערב פסח - יום חול
         // PESACH_OUT_488: the eastern two's lamb in its skin on the back of the first of them, as they go out (65b "ומפשיל לאחוריו")
         // FLAYED_BACK_603: שחוט ומופשט בתוך עורו, תלוי לאורך הגב והראש למטה - כמו אצל הבעלים (backOn)
         const back = flayedBack(); back.position.set(-0.65, 1.9, -0.5); back.rotateY(Math.PI); back.rotateX(Math.PI / 2 - 0.08); back.scale.setScalar(0.9); g.add(back);
@@ -530,7 +535,8 @@
       // the parts' bowl (5:10 "נתנו במגיס" - the Bartenura: "בקערה") and its priest
       { const bg = new Group(), bw = new Mesh(new LatheGeometry([[0.001, 0], [0.22, 0], [0.32, 0.06], [0.36, 0.16], [0.34, 0.17], [0.3, 0.08], [0.2, 0.03], [0.001, 0.03]].map(([r, y]) => new Vector2(r, y)), 20), silverM);
         bg.add(bw); for (let k = 0; k < 5; k++) { const p = new Mesh(new SphereGeometry(0.07 + 0.02 * (k % 2), 8, 6), std(k % 2 ? 0xe8e0c8 : 0x9a2a2a, { roughness: 0.6 })); p.position.set(Math.cos(k * 1.3) * 0.12, 0.12, Math.sin(k * 1.3) * 0.12); bg.add(p); }
-        bg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); bg.visible = false; G.add(bg); D.bowl = bg; }
+        bg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); bg.visible = false; G.add(bg); D.bowl = bg;
+        D.bits = bg.children.slice(1); D.fly = D.bits.map((p) => { const m = new Mesh(p.geometry, p.material); m.userData.noPick = true; m.visible = false; G.add(m); return m; }); }   // RAMP_THROW_701: האימורים בזריקה
       D.emu = kohen(40, "pesachPartsPriest");
       D.roast = buildRoast();
       D.smoke = new Mesh(new SphereGeometry(0.6, 10, 8), std(0xd8d8d8, { transparent: true, opacity: 0, depthWrite: false })); D.smoke.userData.noPick = true; D.smoke.visible = false; G.add(D.smoke);
@@ -1102,15 +1108,28 @@
           // slaughter place (150 amot) is not walked in the picture: at a walk it would take the whole group's time
           // PESACH_WALL_701 (הסריקה הכללית, 23.12.2026): הוא התחיל ב־x 73 - בתוך כותלו המערבי של חדר המסיבה (72 עד 72.5; החדר נוסף שם אחרי שהדרך
           // נקבעה) - ויצא דרך הכותל. עכשיו הוא מתחיל ממערב לכותל
-          const P = [[71.2, 60.5], [55.5, 60.5], [55.5, 27]];   // (south of the benches' ends, z 58 - PESACH_BENCH_487)
-          const u = clamp((t - c.emu0) / (c.emu1 - c.emu0 - 1.2), 0, 1), q = along(P, u);
-          putK(K, q[0], q[1], u < 1 ? q[2] : Math.PI, u > 0 && u < 1, t);
-          handsBowl(K, 1.5, 0.42, 0.2);
-          d.bowl.position.copy(toW(K, _p.set(0, 1.5, 0.42), _p2)); d.bowl.rotation.y = K.G.rotation.y;
-        }
-        const su = c && c.emu0 > 0 ? (t - (c.emu1 - 1.0)) / 4 : -1;
+          // RAMP_THROW_701 (הכרעת יוני, 23.12.2026: ״84. א... בדוק את כל ההדגמות״): עד כאן הוא נעצר באמצע הכבש, לא זרק דבר, והעשן עלה מן הכבש. עכשיו הוא עולה עד
+          // ראש הכבש, וזורק משם את האימורים מן הקערה, מעל האוויר, אל המערכה (״שעומד בכבש וזורק אל עבר האויר למערכה״, רש״י זבחים סב:), ויורד. הדרך והזמנים - בחירת מודל
+          const H = altP(60.8, 12.9), FP = altP(61.6, 3.0), tA = c.emu0 + 5.8, yH = Math.atan2(FP[0] - H[0], FP[1] - H[1]);
+          const P = [[66, 60.5], [57.5, 60.5], altP(58.8, 30), H], back = [H, altP(52, 15.5), altP(51.5, 36)];   // (south of the benches' ends, z 58 - PESACH_BENCH_487)
+          const u = clamp((t - c.emu0) / 5.8, 0, 1), ub = clamp((t - tA - 1.9) / 3.4, 0, 1), q = ub > 0 ? along(back, ub) : along(P, u);
+          putK(K, q[0], q[1], u < 1 || (ub > 0 && ub < 1) ? q[2] : ub >= 1 ? Math.PI : yH, (u > 0 && u < 1) || (ub > 0 && ub < 1), t);
+          const sw = sm(clamp((t - tA - 0.15) / 0.3, 0, 1)) * (1 - sm(clamp((t - tA - 0.75) / 0.5, 0, 1)));   // (הנפת הקערה לפנים)
+          handsBowl(K, 1.5 + 0.35 * sw, 0.42 + 0.3 * sw, 0.2);
+          d.bowl.position.copy(toW(K, _p.set(0, 1.5 + 0.35 * sw, 0.42 + 0.3 * sw), _p2)); d.bowl.rotation.set(0, K.G.rotation.y, 0); d.bowl.rotateX(0.75 * sw);
+          const t0 = tA + 0.42, out = t >= t0;
+          d.bits.forEach((m) => { m.visible = !out; });
+          d.fly.forEach((m, k) => {
+            const v = (t - t0 - k * 0.05) / 0.9; m.visible = out && v < 1.9;
+            if (!m.visible) return;
+            const w = clamp(v, 0, 1), S0 = toW(K, _p.set(0, 1.95, 0.8), _p2), yE = fl(H[0], H[1]) + 0.6 + 2.95;
+            const dx = ((k * 7) % 5 - 2) * 0.32, dz = ((k * 3) % 4 - 1.5) * 0.34;
+            m.position.set(lerp(S0.x, FP[0] + dx, w), lerp(S0.y, yE, w) + Math.sin(w * Math.PI) * 1.9, lerp(S0.z, FP[1] + dz, w)); m.rotation.set(w * 5 + k, w * 3, 0);
+          });
+        } else if (d.fly[0].visible || !d.bits[0].visible) { d.fly.forEach((m) => { m.visible = false; }); d.bits.forEach((m) => { m.visible = true; }); }
+        const su = c && c.emu0 > 0 ? (t - (c.emu0 + 7.3)) / 4 : -1;
         d.smoke.visible = su > 0 && su < 1;
-        if (d.smoke.visible) { const y0 = fl(55.5, 15) + 0.8; d.smoke.position.set(55.5, y0 + su * 6, 15); d.smoke.scale.setScalar(1 + su * 3); d.smoke.material.opacity = 0.55 * (1 - su); }
+        if (d.smoke.visible) { const FP = altP(61.6, 3.0), y0 = F + 9 + 3.4; d.smoke.position.set(FP[0], y0 + su * 6, FP[1]); d.smoke.scale.setScalar(1 + su * 3); d.smoke.material.opacity = 0.55 * (1 - su); }
       }
       // the Levites: on the duchan through the groups
       d.lev.visible = !!c && t < T.wash0;
@@ -1207,6 +1226,7 @@
     // west: he binds it, the left hand on its head, the right plucks the wool from the place and throws it aside, then the knife across the
     // throat (lying on its side, the throat's breadth is up and down); he stands up as the blood runs. His place and his hands - model choices
     const _th = new Vector3(), _hr = new Vector3(), _hl = new Vector3();
+    const _kr = new Vector3(), _kh = new Vector3(), _kx7 = new Vector3(), _kz7 = new Vector3(), _km7 = new Matrix4();   // KNIFE_THROAT_701
     const _sbP = new Vector3();
     // the owner lifts its front by the head from a little before the cut, until the blood is received (the throat over the bowl; until the
     // bowl, held in the priest's hands, can be under it) - turned about its middle, raised so that its hind part stays on the floor
@@ -1232,8 +1252,13 @@
       } else {   // the knife across the throat
         const u = sm(clamp((t - k0) / (sl - k0), 0, 1)), up = 1 - sm(clamp((t - sl) / 0.7, 0, 1));
         _hl.set(th.x + 0.02, th.y + 0.06, th.z + 0.3);
-        _hr.set(th.x + 0.14 + (1 - up) * 0.3, th.y + 0.13 - 0.24 * u + (1 - up) * 0.4, th.z - 0.02);
-        kn.visible = true; kn.position.copy(_hr); kn.rotation.set(0, Math.PI, -0.5 + 0.7 * u);   // (the blade from his hand west over the throat, its edge to it)
+        // KNIFE_THROAT_701 (דיווח משתמש, 23.12.2026, על העולה והחטאת: ״הבעלים שוחט מהעורף״ - וכך היה גם כאן): הלהב יורד מעל הצוואר אל צד הגרון (מערב, ומעט
+        // דרום), נוגע בו מבחוץ, והחוד פונה אל הצוואר; הידית למעלה, בצד השוחט. כמו בעולה (55-tamid.js, onThroat)
+        const ca7 = Math.cos(0.7), sa7 = Math.sin(0.7), lf = 1 - up, saw = t < sl ? Math.sin((t - k0) * 9) * 0.06 : 0, r7 = 0.162 - 0.055 * u * up + 0.3 * lf;
+        _kr.set(-0.614 * ca7, sa7, 0.789 * ca7); _kh.set(0.614 * sa7, ca7, -0.789 * sa7);   // (מן הצוואר החוצה; ואל הידית)
+        _hr.set(th.x + 0.15 * 0.614, th.y + 0.12 * lf, th.z - 0.15 * 0.789).addScaledVector(_kr, r7).addScaledVector(_kh, 0.2 + saw);
+        kn.visible = true; kn.position.copy(_hr);
+        _kx7.copy(_kh).negate(); _kz7.crossVectors(_kx7, _kr); kn.quaternion.setFromRotationMatrix(_km7.makeBasis(_kx7, _kr, _kz7));
       }
       stoopFor(K, [[1, _hl], [-1, _hr]], bend);   // STAND_BENT_700: עומד וכפוף אל הטלה, ככל ששתי ידיו צריכות (עד כאן ״כרע״)
       armTo(K.arms[1], toL(K, _hl, _l), Q_WORK[1], "flat", POLE_HOLD[1]);
@@ -1312,7 +1337,8 @@
         [c0.hang0 + 2.0, ...hooksWide], [c0.hang0 + OWN.walk1 - 0.4, ...hooksWide],
         [c0.hang0 + OWN.walk1 + 0.6, ...hooks], [c0.hang0 + OWN.hang1 + 3.2, ...hooks],
         [c0.hang0 + OWN.hang1 + 4.2, ...sticks], [c0.hang0 + OWN.flay1 - 0.6, ...sticks],
-        [c0.emu0 + 1.6, [80, 31, 33], [57, 20, 40]], [c0.emu1 - 0.6, [80, 31, 33], [57, 21.5, 34]],
+        // RAMP_THROW_701: עולה עם הכהן אל ראש הכבש - הזורק, הרווח והמערכה מן הצד
+        ...(() => { const e1 = altP(71.6, 11.6), l1 = altP(61.3, 8.2), e0 = altP(80, 24), l0 = altP(58.5, 30); return [[c0.emu0 + 1.6, [e0[0], 31, e0[1]], [l0[0], 20, l0[1]]], [c0.emu0 + 3.6, [e0[0], 31, e0[1]], [l0[0], 20.5, l0[1] - 4]], [c0.emu0 + 5.6, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]], [c0.emu0 + 8.0, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]]]; })(),
         [c0.exit0 - 1.8, ...hooksWide], [c0.exit0 + 0.6, ...ex], [c1.t0 + 2, ...ex],
         [c1.lock + 0.4, ...wide], [c1.slay + 1, ...head], [c1.slay + RCV + SW * 2.5, ...mid1], [c1.slay + PASS_LEN - THR - 0.5, ...altarEnd], [c1.slay + PASS_LEN + 1.5, ...altarEnd],
         [c1.exit0 - 0.5, ...hooksWide], [c1.exit0 + 0.8, ...ex], [c2.t0 + 2, ...ex],

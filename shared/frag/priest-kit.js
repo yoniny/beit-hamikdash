@@ -364,6 +364,9 @@
     // ("בזרוע שמאל, בבשר התופח שבעצם שבין הקובד"ו ובית השחי, ויטה התפלה מעט לצד הגוף", Shulchan Aruch OC 27:1 - 382:228), seen only as a
     // bulge in the garment over it (sleeveMat: the sleeve's own material); the strap wound round the arm under the sleeve, seen only where
     // it comes out by the hand (wrist: the hand's own group - a turn round the palm below the sleeve's end; sd: the arm's side)
+    const TEFH = {};   // TEF_YAD_701
+    // TEF_YAD_701: היד החליפה תנוחה - והרצועה שעליה עמה
+    const tefHand = (wrist, pose) => { const m = wrist && wrist.userData && wrist.userData.tefH; if (m && m.userData.pose !== pose) { m.geometry = m.userData.tefPose(pose); m.userData.pose = pose; } };
     const tefArm = (shoulder, elbow, up, fo, rU, rF, sleeveMat, wrist, sd = 1) => {
       const list = [];
       if (sleeveMat) {
@@ -402,25 +405,12 @@
         // HAND_A2: on the hand of tm_hand ("rest" - the Levites' hands do not change their pose), in its frame before it is turned: the
         // wrist at 0, the fingers down, its back toward +z, the thumb at -sd x. Out of the sleeve on the little finger's side, aslant
         // across the back of the hand to the middle finger's knuckle, and three turns round its first joint, from the knuckle down
-        const H = tm_hand({ sd, pose: "rest" }), MF = H.sk.fingers[1], back = H.sk.back, lift = ST / 2 + 0.0007, pts = [];
-        const K0 = MF.j[0];
-        for (const [x, y] of [[sd * 0.02, 0.032], [sd * 0.023, 0.012], [sd * 0.02, -0.012], [sd * 0.013, -0.045], [sd * 0.003, -0.078], [K0.x * 0.75, -0.105], [K0.x, -0.12]])
-          pts.push(new Vector3(x, y, Math.max(back(x, y), 0.006) + lift));
-        const A0 = MF.j[0], A1 = MF.j[1], ax = A1.clone().sub(A0), alen = ax.length();
-        ax.normalize();
-        const e2 = new Vector3(0, 0, 1).addScaledVector(ax, -ax.z).normalize(), e1 = new Vector3().crossVectors(ax, e2);
-        const NT = 3, per = 24, R0 = MF.r[0];
-        for (let k = 0; k <= NT * per; k++) {
-          const u = k / (NT * per), th = sd * u * NT * TAU, at = A0.clone().addScaledVector(ax, alen * (0.18 + 0.64 * u)), r = R0 + lift;
-          pts.push(at.addScaledVector(e2, Math.cos(th) * r).addScaledVector(e1, Math.sin(th) * r));
-        }
-        const onFinger = (p) => { const q = p.clone().sub(A0), t = q.dot(ax); return t > alen * 0.1 ? q.addScaledVector(ax, -t) : null; };
-        const nrm = (p) => onFinger(p) || new Vector3(0, 0, 1);
-        const g = tm_strap(pts, nrm, SW * 0.82, ST, false, 260);
-        g.rotateY(sd * 0.95);   // as handRaw
-        g.scale(FS, FS, FS);
+        // TEF_YAD_701 (strap.js): לכל תנוחה של היד - m.userData.tefPose(pose); מי שמחליף את תנוחת היד מחליף גם את הרצועה (wrist.userData.tefH)
+        const handG = (pose) => { const k = sd + "|" + pose; if (TEFH[k]) return TEFH[k]; const q = tm_tefYad({ sd, pose, w: SW * 0.82, t: ST }); q.rotateY(sd * 0.95);   /* as handRaw */ q.scale(FS, FS, FS); return (TEFH[k] = q); };
+        const g = handG("rest");
         const m = new Mesh(g, mTef);
         m.name = "tefillin-yad-hand";
+        m.userData.tefPose = handG; m.userData.pose = "rest"; wrist.userData.tefH = m;
         wrist.add(m);
         list.push(m);
       }

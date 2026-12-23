@@ -1695,7 +1695,13 @@
         return h ? h.point.y : -Infinity;
       };
       const FLOOR = (x, z, hint) => {
-        if (inCourts(x, z)) return rayFloor(x, z, (hint == null ? 14 : hint) + 4.5);   // (every gate on the way is 20 high; a seam that let one ray through to a lower box is mended at the next)
+        if (inCourts(x, z)) {
+          const g = rayFloor(x, z, (hint == null ? 14 : hint) + 4.5);   // (every gate on the way is 20 high; a seam that let one ray through to a lower box is mended at the next)
+          // STEP_OVER_701: ברווח שבין ראש הכבש למזבח (בשיטות שבהן הוא חצי אמה, או אמה ורבע) הקרן הזאת ירדה אל הסובב, והכהנים שקעו שם כשתי אמות. SH.floorY יודע
+          // את המשטח שההולך פוסע עליו
+          if (hint != null && hint - g > 1.2 && x > 44 && x < 71.6) { const b = groundY(x, z, hint + 2.6); if (b > g) return b; }
+          return g;
+        }
         const ty = z >= 335.3 ? terrainY(x, z) : null;
         if (Math.abs(x) < 7.4 && z >= 335.3 && z <= RP.zf) return ty == null ? RP.yAt(z) : Math.max(RP.yAt(z), ty + 0.06);   // (at its foot the ground covers the ramp's end)
         if (z >= RP.zf - 0.01) {
@@ -1849,7 +1855,12 @@
         return { leg: g.leg, s, v, g, dist: g.d0 + pd };
       };
       // the floor under each foot: on stairs each on its own tread (the body between them)
-      const footY1 = (x, z, by) => (inCourts(x, z) ? rayFloor(x, z, by + 1.2) : FLOOR(x, z, by));
+      const footY1 = (x, z, by) => {
+        if (!inCourts(x, z)) return FLOOR(x, z, by);
+        const g = rayFloor(x, z, by + 1.2);
+        if (by - g > 1.2 && x > 44 && x < 71.6) { const b = groundY(x, z, by + 1.2); if (b > g) return b; }   // STEP_OVER_701: גם כף הרגל - על המשטח שמעל הרווח
+        return g;
+      };
       const footY = (x, z, by, fx, fz) => Math.max(footY1(x, z, by), footY1(x + fx * 0.12, z + fz * 0.12, by), footY1(x - fx * 0.12, z - fz * 0.12, by));   // the sole's heel, middle and toe: it rests on the highest
       // a priest of the demonstration on a leg: his place, heading and height; the step by the way walked (STRIDE amot a pair of steps)
       const placeFig = (f, leg, s, yaw, v, dist, off, carry) => {
@@ -4938,6 +4949,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0),
           // the Israelite's kippah (as tm_people's, in more faces)
           kipG: W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.99), -0.14), 0, KK.HEAD_Y + 0.002, -0.004)),
+          kipB: W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.9), -0.55), 0, KK.HEAD_Y + 0.002, -0.006)),   // TEF_YAD_701: כיפה מעט לאחור, שהתפילין של ראש ייראו לפניה
           kipM: new MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.9 }) };
       })() : null;
       const DOWNk = new Vector3(0, -1, 0);
@@ -4951,7 +4963,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       };
       const _ka = new Vector3(), _kn = new Vector3(), _kw = new Vector3();
       const armTo = (A, W, q, pose, pole) => {
-        if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; }
+        if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; if (KK.tefHand) KK.tefHand(A.hd, pose); }   // TEF_YAD_701
         const a = KF.up, b = KF.fo;
         _ka.subVectors(W, A.S0); const D = _ka.length() || 1e-6; _ka.multiplyScalar(1 / D);
         const Dc = Math.min(D, a + b - 1e-4), ca = clamp2((a * a + Dc * Dc - b * b) / (2 * a * Dc), -1, 1);
@@ -4985,9 +4997,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
         hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
         if (priest) { add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
-        else add(S, KF.kipG, KF.kipM);
+        else { add(S, KF.kipB || KF.kipG, KF.kipM); if (KK.tefOn) KK.tefOn(hg); }   // TEF_YAD_701: מביא הביכורים - תפילין של ראש ושל יד
         const fl = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
         const F = { G: g, L: lean, arms: { 1: kArm(lean, 1, robeM), "-1": kArm(lean, -1, robeM) } };
+        if (!priest && KK.tefArm) { const A = F.arms[1]; KK.tefArm(A.up, A.fo, KF.up, KF.fo, 0.07 * KF.FS, 0.056 * KF.FS, robeM, A.hd, 1); }   // TEF_YAD_701
         for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]);
         return F;
       };
@@ -5467,9 +5480,42 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           if (t >= T.end) { if (FR) FR.visible = !rich; if (!rich) MB.visible = false; }
         }
       };
+      // BIK_OX_701 (דיווח משתמש, 23.12.2026: ״בהדגמת הבאת ביכורים, בכניסה לעזרה המביא עובר דרך השור״; נמדד: ברחבה שלפני השער, ובשיטת תפארת ישראל בראש
+      // המעלות שבתוך השער, מרחקו מגוף השור אפס): השור והמביא עולים בכבש שניהם, כל אחד בקצב שלו, והשור - שמאט בכבש ובשער ופונה שם - נפגש בו. עכשיו המביא
+      // הולך אחריו (״והשור הולך לפניהם״, ביכורים ג, ג): כשהשור לפניו הוא ממתין לו, ואחר כך משלים את הדרך. הטבלה: לכל רגע - הרגע בדרכו שבו הוא נמצא
+      let bkT = null, bkK = "", bkTT = null;
+      const bringT = (t) => {
+        const a0 = T.ezn0 + 1.4, a1 = T.corner; if (!(t > a0 && t < a1)) return t;
+        const W = SW();
+        if (bkTT !== T || bkK !== swK || !bkT) {
+          bkTT = T; bkK = swK; bkT = null;
+          try {
+            const tb = oxTables(), dt = 1 / 30, n = Math.ceil((a1 - a0) / dt), R = new Float64Array(n + 1);
+            const man = (tm) => { const c = wayNow(tm) || W[0]; return at2(c[0], clamp2((Math.min(tm, c[2]) - c[1]) / Math.max(1e-3, c[2] - c[1]), 0, 1)); };
+            const oxAtT = (tm) => { const S2 = oxS(tm), O = oxWay(tb, S2.w); if (!O) return null; const p = O.pt(S2.s), q = O.pt(S2.s + 0.6), r = O.pt(S2.s - 0.6), l = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1; return [p[0], p[1], (q[0] - r[0]) / l, (q[1] - r[1]) / l, S2.v || 0]; };
+            const hit = (m, o) => { const dx = m[0] - o[0], dz = m[1] - o[1], al = dx * o[2] + dz * o[3], la = Math.abs(dx * o[3] - dz * o[2]); return la < (o[4] < 0.05 ? 1.05 : 1.5) && al > -3.4 && al < 3.1; };
+            let tau = a0;
+            for (let i = 0; i <= n; i++) {
+              const tm = a0 + i * dt, o = oxAtT(tm);
+              if (i) {
+                const want = Math.min(tm, tau + dt * (tau < tm - 1e-3 ? 1.7 : 1));
+                if (!o || tm - tau > 5) tau = want;   // (לא נתקע לעולם)
+                else if (!hit(man(want), o)) tau = want;
+                else if (hit(man(tau), o)) tau = Math.max(a0, tau - dt * 0.8);   // השור פונה אליו: הוא נסוג מעט
+              }
+              R[i] = tau;
+            }
+            const w = 6, Q = new Float64Array(n + 1);   // (מוחלק: חמישית שנייה לכל צד)
+            for (let i = 0; i <= n; i++) { let q = 0, c = 0; for (let j = Math.max(0, i - w); j <= Math.min(n, i + w); j++) { q += R[j] - (a0 + j * dt); c++; } Q[i] = Math.min(a0 + i * dt, a0 + i * dt + q / c); }
+            bkT = { a0, dt, n, Q };
+          } catch (e) { bkT = { a0, dt: 1, n: 0, Q: null }; console.warn("[bikkurim]", e && e.message); }
+        }
+        if (!bkT.Q) return t;
+        const f = clamp2((t - bkT.a0) / bkT.dt, 0, bkT.n), i = Math.min(bkT.n - 1, Math.floor(f)); return bkT.Q[i] + (bkT.Q[i + 1] - bkT.Q[i]) * (f - i);
+      };
       const apply = (t) => {
-        const d = build(), W = SW(), cur = wayNow(t) || W[0];
-        const b = placeF(d.bringer, cur[0], cur[1], cur[2], cur[3], Math.min(t, cur[2]), cur[4], 0, 0);
+        const d = build(), W = SW(), tB = bringT(t), cur = wayNow(tB) || W[0];
+        const b = placeF(d.bringer, cur[0], cur[1], cur[2], cur[3], Math.min(tB, cur[2]), cur[4], 0, 0);
         d.bringer.L.rotation.x = 0;
         // the companions: behind him on the ramp and through the women's court; in Israel's court they stand
         d.comps.forEach((F, i) => {
