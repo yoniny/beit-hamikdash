@@ -4272,7 +4272,7 @@
           { // STATIONS_701: הלש - ידיו בבצק (עד כאן עמד בידיים כפופות באוויר, מעל שפת העריבה). הדמות החיה - 57-chatat.js; מרחוק - הדמות הפשוטה
             const stat = new Group(); stat.name = "lechemKneaderStat"; KN.add(stat);
             PPK.crowd(stat, [[kx + 1.15, kz, -HP]], { y: FL, s: 1.5, pose: "stand", kind: "levi", robe: ROBE, tone: () => 2, name: "lechemKneader" });
-            (ctx2.shared.stations || (ctx2.shared.stations = [])).push({ kind: "knead", name: "lechemKneaderLive", x: kx + 0.98, y: FL, z: kz, yaw: -HP, stat, tool: dg, robe: ROBE, sc: 1.5 / 1.4, n: 44 }); }
+            (ctx2.shared.stations || (ctx2.shared.stations = [])).push({ kind: "knead", name: "lechemKneaderLive", x: kx + 0.98, y: FL, z: kz, yaw: -HP, stat, tool: dg, robe: ROBE, rosh: true, sc: 1.5 / 1.4, n: 48 }); }
           for (const [jx, jz, top] of [[bx - 2.5, bz + 1.5, flour], [bx - 1.6, bz + 2.0, null]]) {   // a jar of fine flour, a jar of warm water
             H2.lathe(KN, [[0.22, 0], [0.4, 0.45], [0.42, 0.9], [0.3, 1.2], [0.33, 1.3]], clay, jx, FL, jz, 16);
             if (top) H2.cyl(KN, 0.3, 0.3, 0.05, top, jx, FL + 1.18, jz, 14);
@@ -4665,8 +4665,9 @@
         fig211(74.55, -62.95, yH, FYK + 0.3, "worker", 0x2c3f66, 1.4, 1, "highPriestPrivate");
         const [sx, sz] = ahead211(72.75, -63.15, yE, 0.42), parch = new MeshStandardMaterial({ color: 0xeadfc4, roughness: 0.9 });
         // SCROLL_HAND_701: המגילה בידי הזקן. עד כאן היא עמדה באוויר, חצי אמה מתחת לידיו (הגובה נקבע לדמות קטנה ממנו: 1.35)
-        for (const dz of [-0.17, 0.17]) H2.cyl(g, 0.06, 0.06, 0.56, M2.cedar, sx + 0.03, FYK + 0.3 + 1.6, sz + dz, 8);
-        H2.box(g, 0.02, 0.42, 0.32, parch, sx + 0.03, FYK + 0.3 + 1.67, sz);
+        // ידיו אוחזות בראשי שני העמודים, והיריעה פרושה ביניהם, מתחת לידיים
+        for (const dz of [-0.17, 0.17]) H2.cyl(g, 0.05, 0.05, 0.64, M2.cedar, sx + 0.11, FYK + 0.3 + 1.33, sz + dz, 10);
+        H2.box(g, 0.02, 0.42, 0.34, parch, sx + 0.11, FYK + 0.3 + 1.35, sz);
         ctx2.labels.push({ text: "״וקורין לפניו בסדר היום״ (יומא א, ג)", x: 73.6, y: FYK + 4.4, z: -63.0, size: 0.8, far: 120 });
       }
       // --- the Golah chamber

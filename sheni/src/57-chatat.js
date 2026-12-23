@@ -666,7 +666,13 @@
             const on = Math.hypot(E.x - S.X, E.y - S.Y - 2, E.z - S.Z) < 35 && vis(S.stat.parent);
             if (!on) { if (S.K && S.K.G.visible) { S.K.G.visible = false; S.stat.visible = true; S.tool.position.y = S.y0; S.tool.scale.copy(S.s0); } continue; }
             try {
-              if (!S.K) S.K = FKS.kohen(S.n, S.name, S.robe == null ? null : S.robe, { waist: true, sc: S.sc || 1 });
+              if (!S.K) {
+                S.K = FKS.kohen(S.n, S.name, S.robe == null ? null : S.robe, { waist: true, sc: S.sc || 1 });
+                if (S.rosh) {   // תפילין של ראש, כמו שהיו לדמות הפשוטה
+                  const KK7 = SH.priestKit; let hg = null; S.K.G.traverse((o) => { if (o.userData && o.userData.face) hg = o; if (o.isMesh && FKS.KF.kipB && o.geometry === FKS.KF.kipG) o.geometry = FKS.KF.kipB; });
+                  if (hg && KK7.tefOn) KK7.tefOn(hg);
+                }
+              }
               S.stat.visible = false;
               FKS.stand(S.K, S.X, S.Y, S.Z, S.yaw, 0);
               work[S.kind](S, t);
