@@ -579,10 +579,13 @@
         // האבוקות שבפנסים: ששת הקרובים אל העין (עד 48 אמות) - באש החיה של המזבח (SH.liveFlame; ״כל הלפידים צריכים להיות באש חיה כמו במזבח״ - יוני, 24.11.2026);
         // האור וההילה - של הלהבה הפשוטה, שמתכווצת שם אל ראש האבוקה (noFire: מנוע הלילה אינו סופר את האש החיה פעם שנייה)
         const FL7 = [], _m7 = new Matrix4(), _q7 = new Quaternion(), _y7 = new Vector3(0, 1, 0), _s7 = new Vector3(), _p7 = new Vector3(); let flT = -1e9;
-        const sizeOf = (L, k) => { L.im.setMatrixAt(L.i, _m7.compose(_p7.set(L.x, L.y + 2.66 * (1 - k), L.z), _q7.setFromAxisAngle(_y7, L.a), _s7.set(k, k, k))); L.im.instanceMatrix.needsUpdate = true; };
+        const sizeOf = (L, k) => { L.im.setMatrixAt(L.i, _m7.compose(_p7.set(L.lx, L.ly + 2.66 * (1 - k), L.lz), _q7.setFromAxisAngle(_y7, L.a), _s7.set(k, k, k))); L.im.instanceMatrix.needsUpdate = true; };
+        // LANT_AT_701 (נמצא בבדיקת שער הניצוץ, 23.12.2026): הפנס שאצל שער הניצוץ נבנה עם הבית, וזז אתו כשהחדרים הוזזו; האש החיה נשארה במקום הישן, שתי אמות מן הפנס,
+        // באוויר. מקום האש נקרא עכשיו מן הפנס עצמו, כפי שהוא עומד
+        const at7 = (L) => { if (L.lx !== undefined) return L; L.im.getMatrixAt(L.i, _m7); _p7.setFromMatrixPosition(_m7); L.lx = _p7.x; L.ly = _p7.y; L.lz = _p7.z; L.im.updateWorldMatrix(true, false); _p7.applyMatrix4(L.im.matrixWorld); L.x = _p7.x; L.y = _p7.y; L.z = _p7.z; return L; };
         const torches = (E, now) => {
           if (now - flT < 400 || typeof SH.liveFlame !== "function") return; flT = now;
-          const near = LANT.filter((L) => { for (let q = L.par; q; q = q.parent) if (q.visible === false) return false; return true; }).map((L) => [Math.hypot(L.x - E[0], L.y + 2.8 - E[1], L.z - E[2]), L]).filter((q) => q[0] < 48).sort((a, b) => a[0] - b[0]).slice(0, 6).map((q) => q[1]);
+          const near = LANT.filter((L) => { for (let q = L.par; q; q = q.parent) if (q.visible === false) return false; return true; }).map(at7).map((L) => [Math.hypot(L.x - E[0], L.y + 2.8 - E[1], L.z - E[2]), L]).filter((q) => q[0] < 48).sort((a, b) => a[0] - b[0]).slice(0, 6).map((q) => q[1]);
           for (const F of FL7) if (F.L && !near.includes(F.L)) { sizeOf(F.L, 1); F.L.on = null; F.L = null; F.m.visible = false; }
           for (const L of near) if (!L.on) { let F = FL7.find((q) => !q.L); if (!F) { if (FL7.length >= 6) break; const m = SH.liveFlame(ACT, 0, 0, 0, 0.16, 0.5, 1); m.userData.noFire = m.userData.noPick = true; F = { m, L: null }; FL7.push(F); } F.L = L; L.on = F; F.m.position.set(L.x, L.y + 2.62, L.z); F.m.visible = true; sizeOf(L, 0.2); }
         };
