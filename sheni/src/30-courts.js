@@ -2370,6 +2370,30 @@
     });
     await tm_yield();   // LOAD_SLICE_R10
     const ahead211 = (x, z, yaw, d) => [x + Math.sin(yaw) * d, z + Math.cos(yaw) * d];   // a point d in front of a figure
+    // WASH_RUMEN_701 (נמצא בבדיקת ״לשכת המדיחין״, 24.12.2026): הכרס עמדה באוויר ליד שפת הבור, וידי הכהן לא נגעו בה; ולתוספות היא הייתה על השולחן, והכהן
+    // עמד ליד קצהו, ידיו באוויר. עכשיו הכרס מונחת על שולחן השיש, והכהן עומד לידו: משפשף אותה בשתי ידיו, ומדי פעם טובל את ימינו בקערת מים ומרטיב אותה -
+    // ״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב). הידיים מחושבות אל הכרס עצמה (armSolve). המקום, הקערה והתנועה - בחירת מודל
+    // armSolve: זוויות הזרוע (כתף קדימה, כתף הצדה, מרפק, שורש היד) שמביאות את שורש היד אל T - במסגרת הדמות: x לשמאלה, y למעלה, z לפניה; P - נטיית היד
+    const armSolve = (bend, sd, T, P) => {
+      const K = ctx2.shared.priestKit, FS = K.FS, WY = K.WAIST * FS, up = K.UP * FS, fo = K.FORE * FS, c = Math.cos(bend), s = Math.sin(bend), cl = (v) => Math.max(-1, Math.min(1, v));
+      const y0 = T[1] - WY, x = T[0] - sd * K.SH_X * FS, y = y0 * c + T[2] * s - (K.SH_Y * FS - WY), z = -y0 * s + T[2] * c, d = Math.min(up + fo - 1e-3, Math.max(0.2, Math.hypot(x, y, z)));
+      const ce = cl((d * d - up * up - fo * fo) / (2 * up * fo)), v2 = -Math.acos(ce), A = up + fo * ce, B = fo * Math.sqrt(Math.max(0, 1 - ce * ce)), f = Math.asin(cl(x / A)), v0 = Math.atan2(z, y) - Math.atan2(B, -A * Math.cos(f));
+      return [v0, sd * f, v2, P - bend - v0 - v2];
+    };
+    const washRumen = (cx, cz, y, name) => {   // ליד השולחן הצפוני שליד כותל המזרח (פניו בגובה 1.45); פני הכהן מזרחה
+      const X = cx + 0.06, Z = cz - 2.35, TOP = 1.45, D = 0.93, sm = (u) => { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }, lr = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+      const k1 = RUMEN(0.42, 0.26, 0.32); k1.position.set(X + D, y + TOP + 0.215, Z); g.add(k1);   // RUMEN_REAL_603
+      const k2 = RUMEN(0.26, 0.2, 0.22); k2.rotation.y = 1.1; k2.position.set(X + D + 0.04, y + TOP + 0.165, Z - 0.74); g.add(k2);
+      H2.cyl(g, 0.24, 0.16, 0.16, M2.bronze, X + D, y + TOP, Z + 0.66, 18); H2.cyl(g, 0.205, 0.205, 0.012, water, X + D, y + TOP + 0.154, Z + 0.66, 18);   // קערת המים
+      worker(X, Z, Math.PI / 2, y, name, 1, (w, sec) => {
+        const u = sec % 8.4, ph = sec * 2 * Math.PI / 1.5, rub = Math.sin(ph), dip = sm((u - 5.6) / 0.7) * (1 - sm((u - 6.8) / 0.8)), pour = sm((u - 6.8) / 0.8) * (1 - sm((u - 7.6) / 0.7)), k = 1 - Math.max(dip, pour);
+        w.bend = 0.36 + 0.03 * rub * k;
+        const R = lr([-0.285, 1.92 + 0.012 * Math.cos(2 * ph) * k, 0.82 + 0.1 * rub * k], [-0.64, 1.8, 0.87], dip); R[1] += 0.55 * dip * (1 - dip) + 0.1 * pour;
+        w.armR = armSolve(w.bend, -1, R, -1.22 + 0.87 * dip); w.armL = armSolve(w.bend, 1, [0.285, 1.92, 0.82 - 0.08 * rub * k], -1.22);
+        w.hands.R = w.hands.L = "flat";
+      });
+      ctx2.labels.push({ text: "״והכרס מדיחין אותה״ (תמיד ד, ב)", x: X + 0.35, y: y + 3.9, z: Z, size: 0.62, far: 140 });   // (קצרה - בחדר צר; הלשון כולה בכרטיס)
+    };
     const wheelAt = (wx, wy, wz, r, px = 1.45) => {   // 1.9.5: px - the posts' distance from the middle   // a wooden wheel standing on two posts, its axle along x (as the laver's mukhni)
       const wheel = new Mesh(new TorusGeometry(r, 0.12, 8, 28), M2.cedar);
       wheel.geometry.rotateY(HP); wheel.position.set(wx, wy, wz); wheel.castShadow = true; g.add(wheel);
@@ -2534,14 +2558,7 @@
         for (let i = 0; i < 4; i++) H2.box(cv, iw, 0.12, 0.3, M2.stoneSmooth, px, y - 0.45 - i * 0.45, pz - id / 2 + 0.2 + i * 0.32);   // מדרגות יורדות בפתח
         ctx2.labels.push({ text: "״מערה מקורה... ששם הדיחו הקרביים״ (תפארת ישראל, לדעת התוספות)", x: px, y: y + 2.6, z: pz + 0.6, size: 0.8, far: 140, layer: "madichinCave" });
       }
-      // FILL_211: a priest at the pit's north rim washes the rumen - "והכרס מדיחין אותה בבית מדיחין כל צרכה" (Tamid 4:2; the innards
-      // were washed on the marble tables between the pillars, by the slaughter place - not here)
-      {
-        fig211(px, pz - MPIT.d / 2 - 1.0, 0, y, "kohen", 0xf1ede2, 1.4, 1, "madichinPriest");
-        const k1 = RUMEN(0.42, 0.26, 0.32); k1.position.set(px, y + 1.05, pz - MPIT.d / 2 - 0.42); g.add(k1);   // RUMEN_REAL_603
-        const k2 = RUMEN(0.26, 0.2, 0.22); k2.rotation.y = 1.1; k2.position.set(px + 0.28, y + 0.98, pz - MPIT.d / 2 - 0.3); g.add(k2);
-        ctx2.labels.push({ text: "״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב)", x: px, y: y + 3.6, z: pz - MPIT.d / 2 - 0.7, size: 0.9, far: 140 });
-      }
+      washRumen(cx, cz, y, "madichinPriest");   // WASH_RUMEN_701
       lbl("משם מסבה עולה לגג בית הפרוה", cx - 0.45, y + 8.4, cz - 5, 1.1);   // MESIBAH_ROOM_503 (עד עכשיו ״פתח למסיבה״ - הדלת איננה, והמסיבה בפנים)   // SOUTH_SMALL_430: the door x 72.85..75.25 - clear of the west wall (x 72..72.8), its leaf not in it
     };
     // CHAMBERS_3_503: לשכת המדיחין לשיטת התוספות - תחת הקרקע, והיא עצמה מקום ההדחה: שני שולחנות שיש, כיור אבן ובו מים, דלי, וכהן מדיח
@@ -2551,9 +2568,7 @@
       const bx = cx + 1.0, bz = cz + 3.6;
       H2.box(g, 1.6, 0.9, 1.1, M2.stoneSmooth, bx, y, bz); H2.box(g, 1.3, 0.05, 0.8, water, bx, y + 0.8, bz);
       H2.cyl(g, 0.38, 0.3, 0.6, M2.bronze, cx + 1.6, y, cz - 4.0, 12);
-      fig211(cx + 0.05, cz - 0.4, Math.PI / 2, y, "kohen", 0xf1ede2, 1.4, 1, "madichinPriestT");
-      const k1 = RUMEN(0.42, 0.26, 0.32); k1.position.set(cx + 1.05, y + 1.65, cz - 2.2); g.add(k1);   // RUMEN_REAL_603
-      ctx2.labels.push({ text: "״והכרס מדיחין אותה בבית מדיחין כל צרכה״ (תמיד ד, ב)", x: cx + 1, y: y + 3.6, z: cz - 2.2, size: 0.9, far: 140 });
+      washRumen(cx, cz, y, "madichinPriestT");   // WASH_RUMEN_701
       lbl("משם מסבה עולה לגג בית הפרוה", cx + 0.5, y + 5.2, cz - 5, 1.1);
     };
     await tm_yield();   // LOAD_SLICE_R10
