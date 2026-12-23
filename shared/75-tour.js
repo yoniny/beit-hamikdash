@@ -826,7 +826,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         }
         if (d.kelim) for (const r of linkRefs(ctx.shared.kelim.refs)) refs.push(r);
         //@@slot verseSlides
-          go: d.go || [], lay: d.lay || null, out: d.out || tour_OUT, nofly: !!d.nofly, then: d.then ? [].concat(d.then) : null, verses, letters, bubble: !!d.bubble };
+          go: d.go || [], lay: d.lay || null, out: d.out || tour_OUT, nofly: !!d.nofly, then: d.then ? [].concat(d.then) : null, verses, letters, bubble: !!d.bubble, ms: d.ms || 0 };   // (ms - TOUR_701: זמנה של שקופית שיש בה מה לחכות לו, בקצב הרגיל)
       });
       // ---- the DOM ----
       const mk = (tag, cls, txt, parent) => {
