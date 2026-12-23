@@ -2336,7 +2336,7 @@
     const heapObs = () => {
       const TP = SH.tapuach; if (!TP || TP.mode === "raavad") return null;
       const c = heapC(), k = c[2];
-      return [c[0], c[1], 5.09 * k + 0.05, (q) => q[0] > c[0] + 3.2 * k];
+      return [c[0], c[1], 5.25 * k + 0.05, (q) => q[0] > c[0] + 3.2 * k];   // (ועוד רבע אמה - avoidKiyor: שלא ייגע בגדו באפר)
     };
     const avoidKiyor = (pts, heap) => {
       const L = KLAY();
