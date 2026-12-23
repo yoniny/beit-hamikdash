@@ -4268,8 +4268,11 @@
           H2.box(KN, 0.9, 0.12, 1.9, wood, kx, FL + 0.95, kz);
           for (const s of [-1, 1]) { H2.box(KN, 0.9, 0.36, 0.08, wood, kx, FL + 1.07, kz + s * 0.91); H2.box(KN, 0.08, 0.36, 1.9, wood, kx + s * 0.41, FL + 1.07, kz); }
           for (const sx of [-1, 1]) for (const sz of [-1, 1]) H2.box(KN, 0.12, 0.95, 0.12, wood, kx + sx * 0.33, FL, kz + sz * 0.8);
-          { const dg = new Mesh(new SphereGeometry(1, 14, 8), dough); dg.scale.set(0.3, 0.16, 0.62); dg.position.set(kx, FL + 1.2, kz); KN.add(dg); }
-          PPK.crowd(KN, [[kx + 1.15, kz, -HP]], { y: FL, s: 1.5, pose: "stand", kind: "levi", robe: ROBE, tone: () => 2, name: "lechemKneader" });
+          const dg = new Mesh(new SphereGeometry(1, 20, 12), dough); dg.scale.set(0.3, 0.16, 0.62); dg.position.set(kx, FL + 1.2, kz); dg.name = "lechemDough"; KN.add(dg);
+          { // STATIONS_701: הלש - ידיו בבצק (עד כאן עמד בידיים כפופות באוויר, מעל שפת העריבה). הדמות החיה - 57-chatat.js; מרחוק - הדמות הפשוטה
+            const stat = new Group(); stat.name = "lechemKneaderStat"; KN.add(stat);
+            PPK.crowd(stat, [[kx + 1.15, kz, -HP]], { y: FL, s: 1.5, pose: "stand", kind: "levi", robe: ROBE, tone: () => 2, name: "lechemKneader" });
+            (ctx2.shared.stations || (ctx2.shared.stations = [])).push({ kind: "knead", name: "lechemKneaderLive", x: kx + 0.98, y: FL, z: kz, yaw: -HP, stat, tool: dg, robe: ROBE, sc: 1.5 / 1.4, n: 44 }); }
           for (const [jx, jz, top] of [[bx - 2.5, bz + 1.5, flour], [bx - 1.6, bz + 2.0, null]]) {   // a jar of fine flour, a jar of warm water
             H2.lathe(KN, [[0.22, 0], [0.4, 0.45], [0.42, 0.9], [0.3, 1.2], [0.33, 1.3]], clay, jx, FL, jz, 16);
             if (top) H2.cyl(KN, 0.3, 0.3, 0.05, top, jx, FL + 1.18, jz, 14);
@@ -4661,8 +4664,9 @@
         fig211(72.75, -63.15, yE, FYK + 0.3, "judge", 0x45444c, 1.35, 0, "elderReader");
         fig211(74.55, -62.95, yH, FYK + 0.3, "worker", 0x2c3f66, 1.4, 1, "highPriestPrivate");
         const [sx, sz] = ahead211(72.75, -63.15, yE, 0.42), parch = new MeshStandardMaterial({ color: 0xeadfc4, roughness: 0.9 });
-        for (const dz of [-0.17, 0.17]) H2.cyl(g, 0.06, 0.06, 0.46, M2.cedar, sx, FYK + 0.3 + 1.12, sz + dz, 8);
-        H2.box(g, 0.02, 0.38, 0.32, parch, sx, FYK + 0.3 + 1.16, sz);
+        // SCROLL_HAND_701: המגילה בידי הזקן. עד כאן היא עמדה באוויר, חצי אמה מתחת לידיו (הגובה נקבע לדמות קטנה ממנו: 1.35)
+        for (const dz of [-0.17, 0.17]) H2.cyl(g, 0.06, 0.06, 0.56, M2.cedar, sx + 0.03, FYK + 0.3 + 1.6, sz + dz, 8);
+        H2.box(g, 0.02, 0.42, 0.32, parch, sx + 0.03, FYK + 0.3 + 1.67, sz);
         ctx2.labels.push({ text: "״וקורין לפניו בסדר היום״ (יומא א, ג)", x: 73.6, y: FYK + 4.4, z: -63.0, size: 0.8, far: 120 });
       }
       // --- the Golah chamber
@@ -5163,12 +5167,17 @@
     // twelve amot west of it - over the Bechorot gate); its size - a model choice
     await tm_yield();   // LOAD_SLICE_R10
     room(WATER_X - 4, 67.5, 8, 9, 8, 40.9, { dx: 1, dz: 0 }, "עליית בית אבטינס — מפטמי הקטורת", 51.5, (cx, cz, y) => {
-      H2.cyl(g, 0.7, 0.5, 0.9, M2.stoneSmooth, cx - 1.6, y, cz); const pst = H2.cyl(g, 0.08, 0.08, 1.4, M2.cedar, cx - 1.4, y + 0.5, cz); pst.rotation.z = 0.5;
+      // STATIONS_701 (נמצא במעבר על הדמויות הקבועות, 24.12.2026): מפטם הקטורת עמד ליד המכתשת בידיים ריקות, והעלי נשען בה לבדו. עכשיו הוא אוחז בעלי בשתי ידיו
+      // וכותש (הדמות החיה - 57-chatat.js; מרחוק - הדמות הפשוטה, במקומה). סממנים שחוקים בתוך המכתשת. מידות העלי והתנועה - בחירת מודל
+      H2.cyl(g, 0.7, 0.5, 0.9, M2.stoneSmooth, cx - 1.6, y, cz); H2.cyl(g, 0.57, 0.57, 0.012, new MeshStandardMaterial({ color: 0x6a4d2c, roughness: 1 }), cx - 1.6, y + 0.9, cz, 22);
+      const pst = H2.cyl(g, 0.055, 0.095, 1.75, M2.cedar, cx - 1.6, y + 0.72, cz - 0.12, 12); pst.name = "avtinasPestle";
       for (const [dx, dz] of [[0.6, -2.7], [1.7, -2.3], [1.2, 2.5]]) H2.cyl(g, 0.45, 0.35, 1.1, clay, cx + dx, y, cz + dz);
       // FILL_211: one of the house of Avtinas at the mortar ("בית אבטינס על מעשה הקטרת", Shekalim 5:1; priests - "ומן בני הכהנים רקחי
       // המרקחת לבשמים", I Chr 9:30), and by the door the young guards - "בית אבטינס ובית הניצוץ היו עליות, והרובים שומרים שם" (Tamid
       // 1:1; the Rosh there: "ילדים... שלא הגיעו לעבודה והם זריזים לעלות בעליות")
-      fig211(cx - 1.6, cz - 1.15, 0, y, "kohen", 0xf1ede2, 1.4, 2, "avtinasMaker");
+      { const stat = new Group(); stat.name = "avtinasStat"; g.add(stat);
+        try { tm_people(ctx2).crowd(stat, [[cx - 1.6, cz - 1.15, 0]], { y, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 2, exact: true, name: "avtinasMaker" }); } catch (_) {}
+        (ctx2.shared.stations || (ctx2.shared.stations = [])).push({ kind: "pound", name: "avtinasMakerLive", x: cx - 1.6, y, z: cz - 1.15, yaw: 0, stat, tool: pst, n: 41 }); }   // STATIONS_701
       // MISHMAR_LIVE_701: הם מן השומרים - ליד העין הם דמויות חיות (57-chatat.js)
       // (הדמות הקבועה - בקבוצה משלה: מה שהקהל מחזיר מוצג ומוסתר לפי המרחק בכל תמונה, ולכן ליד העין נראו שתי הדמויות זו בתוך זו)
       ctx2.shared.rovim = [[cx + 2.3, cz + 2.4, 0xd9cfb8], [cx + 2.3, cz - 1.6, 0xcfc4a8]].map(([rx, rz, col]) => {

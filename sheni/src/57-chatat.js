@@ -630,6 +630,52 @@
         };
         return { step, L7, K7, R7, PT, ACT, wayOf, rovim };
       })();
+      // ---- STATIONS_701 (30-courts.js, SH.stations): בעלי מלאכה קבועים בלשכות, שידיהם בכלי: מפטם הקטורת כותש במכתשת (העלי עולה ויורד עם ידיו), והלש
+      // בעריבה. נבנים כשהעין קרובה (35 אמות); מרחוק - הדמות הפשוטה, באותו מקום. התנועה והקצב - בחירת מודל
+      const STN = (() => {
+        const L0 = SH.stations || []; if (!L0.length) return null;
+        const GS = new Group(); GS.name = "stationsLive"; GS.userData.noPickTree = true; ctx2.scene.add(GS);
+        const FKS = tm_figKit(ctx2, SH.priestKit, GS); if (!FKS) return null;
+        const vis = (o) => { for (let q = o; q; q = q.parent) if (q.visible === false) return false; return true; }, s7 = (u) => { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); };
+        const E = new Vector3(), PR = new Vector3(), PL = new Vector3(), C = new Vector3(), ax = new Vector3(), wd = new Vector3(), T0 = new Vector3();
+        // כיוון במסגרת הדמות הזקופה - אל מסגרת הגוף העליון הכפוף
+        const dirL = (K, x, y, z, out) => { const b = K.bw; return b ? out.set(x, y * b.c + z * b.s, -y * b.s + z * b.c) : out.set(x, y, z); };
+        const at = (S, f, y, a, out) => out.set(S.X + Math.sin(S.yaw) * f + Math.cos(S.yaw) * a, S.Y + y, S.Z + Math.cos(S.yaw) * f - Math.sin(S.yaw) * a);   // f - לפניו, a - לשמאלו
+        const work = {
+          pound: (S, t) => {   // העלי: עולה לאט, נופל, ונח רגע; שתי הידיים סביבו, זו מעל זו
+            const u = (t / 1.35) % 1, h = u < 0.58 ? s7(u / 0.58) : u < 0.8 ? 1 - Math.pow((u - 0.58) / 0.22, 2) : 0, K = S.K, m = S.tool, up = 0.36 * h;
+            m.position.y = S.y0 + up; m.updateMatrixWorld(true); T0.setFromMatrixPosition(m.matrixWorld);
+            FKS.stoop(K, 0.42 - 0.14 * h, 0);
+            for (const [sd, y] of [[FKS.LH, 0.12], [FKS.RH, 0.46]]) { C.copy(T0); C.y += y; FKS.holdAt(K, sd, FKS.toL(K, C, PR), dirL(K, 0, 1, 0, ax), dirL(K, sd * 0.35, 0.05, -1, wd), "grip"); }
+          },
+          knead: (S, t) => {   // לישה: האגרופים לוחצים בבצק לסירוגין, והבצק משנה מעט את צורתו
+            const p = t * 2 * Math.PI / 1.5, K = S.K, m = S.tool, a = Math.sin(p), b = Math.sin(p + Math.PI), dn = (q) => Math.max(0, q);
+            m.scale.set(S.s0.x * (1 + 0.06 * dn(a)), S.s0.y * (1 - 0.1 * Math.abs(a)), S.s0.z * (1 + 0.04 * dn(b))); m.updateMatrixWorld(true); T0.setFromMatrixPosition(m.matrixWorld);
+            const f0 = Math.sin(S.yaw) * (T0.x - S.X) + Math.cos(S.yaw) * (T0.z - S.Z), top = T0.y - S.Y + S.s0.y;
+            at(S, f0 - 0.06 + 0.1 * a, top + 0.15 - 0.07 * dn(a) + 0.05 * dn(-a), -0.2, PR); at(S, f0 - 0.06 + 0.1 * b, top + 0.15 - 0.07 * dn(b) + 0.05 * dn(-b), 0.2, PL);
+            FKS.stoopFor(K, [[FKS.RH, PR], [FKS.LH, PL]], 1, { min: 0.45 });
+            FKS.reach(K, FKS.RH, PR, "fist"); FKS.reach(K, FKS.LH, PL, "fist");
+          }
+        };
+        const step = () => {
+          ctx2.camera.getWorldPosition(E);
+          const t = performance.now() / 1000;
+          for (const S of L0) {
+            if (S.bad) continue;
+            if (S.X === undefined) { const q = typeof SH.warpP === "function" ? SH.warpP([S.x, S.y, S.z]) : [S.x, S.y, S.z]; S.X = q[0]; S.Y = q[1]; S.Z = q[2]; S.y0 = S.tool.position.y; S.s0 = S.tool.scale.clone(); }
+            const on = Math.hypot(E.x - S.X, E.y - S.Y - 2, E.z - S.Z) < 35 && vis(S.stat.parent);
+            if (!on) { if (S.K && S.K.G.visible) { S.K.G.visible = false; S.stat.visible = true; S.tool.position.y = S.y0; S.tool.scale.copy(S.s0); } continue; }
+            try {
+              if (!S.K) S.K = FKS.kohen(S.n, S.name, S.robe == null ? null : S.robe, { waist: true, sc: S.sc || 1 });
+              S.stat.visible = false;
+              FKS.stand(S.K, S.X, S.Y, S.Z, S.yaw, 0);
+              work[S.kind](S, t);
+            } catch (e) { S.bad = true; if (S.K) S.K.G.visible = false; S.stat.visible = true; console.warn("[stations]", e && e.message); }
+          }
+        };
+        return { step, L: L0, FKS };
+      })();
+      SH.stationsLive = STN;   // (לבדיקות)
       let done7 = false;
       (ctx2.animated || (ctx2.animated = [])).push(() => {
         const t = SH.tefOff, N7 = SH.nightGates, GL = ctx2.layers.guards;
@@ -638,6 +684,7 @@
         if (v && MG7.userData.sync) MG7.userData.sync();
         if (MG7.visible !== v) { MG7.visible = v; if (ctx2.requestRender) ctx2.requestRender(); }
         if (LIVE) try { LIVE.step(); } catch (e) { if (!LIVE.err) { LIVE.err = true; console.warn("[mishmarot]", e && e.message); } }
+        if (STN) STN.step();   // STATIONS_701
       });
       SH.mishmarot = { group: MG7, LEV7, IN7, POSTS, LIVE, get built() { return done7; } };   // (לבדיקות)
     } catch (e) { console.warn("[mishmarot]", e && e.message); }
