@@ -2836,6 +2836,32 @@
           return k;
         }
       };
+      // SLAUGHTER_TABLES_701 (הסריקה של 7.0.1; נמדד 23.12.2026: בעבודת הבוקר כהנים שהלכו בבית המטבחיים עלו על שולחנות השיש וירדו מהם):
+      // לוחות השולחנות כפי שהם מוצגים עכשיו, בכל סידור - [x, z, חצי הרוחב ב־x, חצי הרוחב ב־z] - כדי שדרכי ההדגמות יעקפו אותם (55-tamid.js)
+      {
+        const tb3 = new Box3(), tm4 = new Matrix4(), cache = { key: "", list: [] };
+        ctx2.shared.slaughterTables = () => {
+          const SLq = ctx2.shared.slaughterLayout, key = (SLq ? SLq.current : "") + "|" + slaughterG.position.z.toFixed(3) + "|" + slaughterG.position.x.toFixed(3);
+          if (key === cache.key) return cache.list;
+          const out = [];
+          try {
+            slaughterG.updateMatrixWorld(true);
+            slaughterG.traverse((o) => {
+              if (!o.isInstancedMesh || o.material !== M2.marble || !o.geometry) return;
+              for (let q = o; q && q !== slaughterG.parent; q = q.parent) if (q.visible === false) return;
+              const gq = o.geometry; if (!gq.boundingBox) gq.computeBoundingBox();
+              const bq = gq.boundingBox;
+              if (bq.max.y - bq.min.y > 0.45 || Math.min(bq.max.x - bq.min.x, bq.max.z - bq.min.z) < 0.5) return;   // לוח (דק ורחב), לא רגל
+              for (let i = 0; i < o.count; i++) {
+                o.getMatrixAt(i, tm4); tm4.premultiply(o.matrixWorld); tb3.copy(bq).applyMatrix4(tm4);
+                out.push([(tb3.min.x + tb3.max.x) / 2, (tb3.min.z + tb3.max.z) / 2, (tb3.max.x - tb3.min.x) / 2, (tb3.max.z - tb3.min.z) / 2]);
+              }
+            });
+          } catch (_) {}
+          cache.key = key; cache.list = out;
+          return out;
+        };
+      }
       // 1.9.2 (the user: "תוסיף כפתור לאונקליות"): THE BUTTON "האונקליות" by the pillars - the eye comes close and the hooks of the layout
       // shown are lit in a floating colour for 15 s, with the Mishnah's words (Middot 3:5)
       const lg = new Group();

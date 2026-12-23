@@ -4263,6 +4263,7 @@
       // לשלשתן"; the Yachin (819, line 681): "שאלו הג' לשכות לא היתה אחת גבוה מחבירתה". The hall's gable (until 1.9.4) is gone; this
       // slab and the two chambers' (below) are one level and one stone.
       const ceil = wb(HX0 - 0.8, HX1 + 0.8, 29.5, 30.4, NZ - 2.2, HZS + 0.7, M2.stoneSmooth);
+      ctx2.shared.gazitRoofY = 30.4;   // BARKAI_ROOF_701: ראש הגג - הרואה של ״ברקאי״ עומד עליו (55-tamid.js)
       ctx2.lishkotCut.push(ceil); gzStay.add(ceil);
       // the hall reaches the soreg's line, 2.1 amot past the podium's edge (z -77.5): a foundation under that part, down to the
       // mount's floor (until 1.9.4 its north wall hung in the air there)

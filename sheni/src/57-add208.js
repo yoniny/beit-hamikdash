@@ -3363,7 +3363,18 @@
         // תפארת ישראל כל הצלע עברה על שתי המעלות התחתונות
         const UFT = { bartenura: 36.5, tiferet: 38.5, rambam: 23.5 }, uft = SH.ulamSteps && UFT[SH.ulamSteps.mode] != null ? UFT[SH.ulamSteps.mode] : 36.5;
         const kTyt = !SH.kiyorPlace || SH.kiyorPlace.mode !== "ty";   // (כשהכיור עומד ברצועה הזאת עצמה - שיטת התוספות יום טוב - אין בה מעבר, והצלע נשארת במקומה)
-        const X0 = kTyt ? 36.7 : Math.max(36.7, Math.min(38.85, uft + 0.5)), X1 = 74.5, Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
+        // ARAVAH_ROW_701 (הסריקה של 7.0.1, לפי ההוראה ״ששום דבר אינו מרחף״; נמדד 23.12.2026): בצלע המזרחית (x 74.5) ובעקיפה שבדרום־מזרח (x 68.8)
+        // המקיפים הלכו לאורך הרווח שבין שתי שורות של האיצטבאות, בגובה ראשן - כאמה מעל רצפת הרווח, ושום שורה תחת כף הרגל (ההגבהה של
+        // 58-warp.js נשארת גבוהה גם מעל רווח צר, כדי שמי שחוצה את השורות לא יקפץ). מעתה הצלעות שלאורך השורות עוברות על ראש השורה הקרובה
+        const rowX = (x) => {
+          try {
+            const B = SH.benches, L = B && B.on && typeof B.rects === "function" ? B.rects() : [];
+            let best = x, bd = 0.9;
+            for (const r of L) { if (r[1] - r[0] > 1.2) continue; const c = (r[0] + r[1]) / 2, d = Math.abs(c - x); if (d < bd) { bd = d; best = c; } }
+            return best;
+          } catch (_) { return x; }
+        };
+        const X0 = kTyt ? 36.7 : Math.max(36.7, Math.min(38.85, uft + 0.5)), X1 = rowX(74.5), Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
         const dz = altDz(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
         const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
         arc(X1 - R, Z0 + R, -Math.PI / 2);
@@ -3371,7 +3382,7 @@
         // (30-courts.js, x 72..91 from z 49.3 in the court's frame - SOUTH_SMALL_430) - where they reach the way, it turns in to x 68.8, east of
         // the ramp, between two rows of the benches, before them (in the altar's frame their edge is 49.3 - dz)
         const zS = 49.3 - dz - 1.2;
-        if (zS < Z1) { const XS = 68.8; P0.push([X1, Math.max(Z0 + R + 1, zS - 1.5)], [X1 - 1.2, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Z1]); }
+        if (zS < Z1) { const XS = rowX(68.8); P0.push([X1, Math.max(Z0 + R + 1, zS - 1.5)], [X1 - 1.2, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Z1]); }
         else arc(X1 - R, Z1 - R, 0);
         arc(X0 + R, Z1 - R, Math.PI / 2); arc(X0 + R, Z0 + R, Math.PI);
         // ARAVAH_FLOOR_603: הדרך מחולקת לקטעים קצרים לפני העקיפה של הכיור, כדי שהעקיפה תהיה ליד הכיור בלבד. עד עכשיו כל הצלע המערבית הייתה קטע
@@ -5201,15 +5212,26 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         return D;
       };
       const wayNow = (t) => { const W = SW(); let cur = null; for (const w of W) if (t >= w[1] - 0.01) cur = w; return cur; };
+      // BIK_SLOPE_701 (הסריקה של 7.0.1; נמדד 23.12.2026: הפחות והסגנים, שיורדים בכבש לקראת מביאי הביכורים, צוירו 0.4 עד אמה באוויר מעל
+      // הכבש): ההחלקה של BIK_SMOOTH_603 נועדה למדרגה - שינוי גובה בבת אחת. במדרון הגובה עוקב אחרי הרצפה בדיוק: רק החלק של שינוי הגובה
+      // שמעבר לשיפוע של 0.4 (הכבש: כשליש) מוחלק. עד עכשיו ההחלקה פיגרה גם אחרי המדרון - מי שירד בו במהירות צויר מעליו
+      const bikEaseY = (ud, x, y, z, t) => {
+        let off = 0;
+        if (Number.isFinite(ud.pfF) && Number.isFinite(ud.pfT) && t >= ud.pfT && t - ud.pfT < 1 && Math.abs(y - ud.pfF) < 2.5 && Math.hypot(x - ud.pfX, z - ud.pfZ) < 1.5) {
+          const dF = y - ud.pfF, lim = 0.4 * Math.hypot(x - ud.pfX, z - ud.pfZ), ex = dF - Math.max(-lim, Math.min(lim, dF));
+          off = ((ud.pfO || 0) - ex) * Math.exp(-(t - ud.pfT) / 0.18);
+          if (Math.abs(off) < 1e-4) off = 0;
+        }
+        ud.pfF = y; ud.pfO = off; ud.pfT = t; ud.pfX = x; ud.pfZ = z;
+        return y + off;
+      };
       const placeF = (F, P, t0, t1, kind, t, endYaw, dx, dzz) => {
         const u = clamp2((t - t0) / Math.max(1e-3, t1 - t0), 0, 1), q2 = at2(P, u);
         const yaw = u >= 1 && endYaw != null ? endYaw : q2[2], ox = Math.cos(yaw) * (dx || 0) + Math.sin(yaw) * (dzz || 0), oz = -Math.sin(yaw) * (dx || 0) + Math.cos(yaw) * (dzz || 0);
         const x = q2[0] + ox, z = q2[1] + oz, y = kind === "ramp" ? (z > RPb.zf ? hAt(x, z, RPb.yf + 4) : RPb.yAt(z)) : kind === "mount" ? 0 : hAt(x, z, 30);   // BIKKURIM_FLOOR_430: beyond the ramp's foot - the ground there (they stood a man's height in the air)
         // BIK_SMOOTH_603 (בדיקת סעיף 51, 16.12.2026: מביא הביכורים עלה אמה שלמה בעשירית שנייה, פעמיים, בדרך אל העזרה, והסל שעל כתפו עמו):
         // הגובה עוקב אחרי הרצפה בהדרגה (קבוע זמן של 0.18 שנייה), כמו ב־ARAVAH_SMOOTH_603; בקפיצה בזמן (התחלה מחדש, דילוג) או במקום (יותר מאמה וחצי) - מיד
-        const ud = F.G.userData; let ys = y;
-        if (Number.isFinite(ud.pfY) && Number.isFinite(ud.pfT) && t >= ud.pfT && t - ud.pfT < 1 && Math.abs(y - ud.pfY) < 2.5 && Math.hypot(x - ud.pfX, z - ud.pfZ) < 1.5) ys = ud.pfY + (y - ud.pfY) * (1 - Math.exp(-(t - ud.pfT) / 0.18));
-        ud.pfY = ys; ud.pfT = t; ud.pfX = x; ud.pfZ = z;
+        const ys = bikEaseY(F.G.userData, x, y, z, t);   // BIK_SLOPE_701
         F.G.position.set(x, ys + (u > 0 && u < 1 ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = kind !== "hide";
         return { x, y: ys, z, yaw };
       };
@@ -5310,9 +5332,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const yawTo = (F, x, z) => Math.atan2(x - F.G.position.x, z - F.G.position.z);
       const angLerp = (a, b2, u) => { const d2 = Math.atan2(Math.sin(b2 - a), Math.cos(b2 - a)); return a + d2 * u; };
       const standAt = (F, x, z, yaw, walking, t) => { let y = z > RPb.zf - 0.5 ? hAt(x, z, RPb.yf + 4) : z > 330 ? RPb.yAt(z) : hAt(x, z, 30);
-        const ud = F.G.userData;   // BIK_SMOOTH_603: כמו ב־placeF - הגובה בהדרגה, לא בבת אחת (השתמשו באותם שדות, כי שתיהן מזיזות את אותה דמות)
-        if (Number.isFinite(ud.pfY) && Number.isFinite(ud.pfT) && t >= ud.pfT && t - ud.pfT < 1 && Math.abs(y - ud.pfY) < 2.5 && Math.hypot(x - ud.pfX, z - ud.pfZ) < 1.5) y = ud.pfY + (y - ud.pfY) * (1 - Math.exp(-(t - ud.pfT) / 0.18));
-        ud.pfY = y; ud.pfT = t; ud.pfX = x; ud.pfZ = z;
+        y = bikEaseY(F.G.userData, x, y, z, t);   // BIK_SMOOTH_603: כמו ב־placeF - הגובה בהדרגה, לא בבת אחת (אותם שדות, כי שתיהן מזיזות את אותה דמות); BIK_SLOPE_701
         F.G.position.set(x, y + (walking ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = true; };
       // the hands of a figure of the kit before its chest, palms up (as the waving's "b": the fingers forward)
       const palmsUp = (F, s, y, d0) => {

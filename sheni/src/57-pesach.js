@@ -243,7 +243,12 @@
     // ===== THE PLAN (house numbers; the court's floor 16): the altar's north face at z -7 (its base, the yesod - an amah out from the
     // altar's wall at -6, an amah high, 40-altar.js buildBody); the rings' place z -15 .. -39 (40-altar.js RINGS_305), the tables z -43 ..
     // -47, the pillars with their hooks beyond; the Nikanor gate in the east (x 88)
-    const ROWS = [{ x: 44, metal: "silver" }, { x: 48, metal: "silver" }, { x: 56, metal: "gold" }, { x: 60, metal: "gold" }];
+    // PESACH_ROWS_701 (הסריקה של 7.0.1, לפי ההוראה ״ששום דבר אינו מרחף״; נמדד 23.12.2026): ארבעת הכהנים שבכל שורה שליד המזבח עומדים בשדה
+    // האיצטבאות (״דמסגי אאיצטבי״, פסחים סה:). שתי שורות (44 ו־60) עמדו מעל הרווח שבין שתי שורות של איצטבאות, בגובה ראשן, ושום איצטבא
+    // תחת כף הרגל; ושתיים (48 ו־56) על שפת איצטבא. מעתה כל שורה של כהנים עומדת על אמצע שורה של איצטבאות (אמצעיהן: 30.35 ועוד 1.45 לכל
+    // שורה - 57-add208.js): 43.4, 47.75, 56.45, 60.8 (עד עכשיו 44, 48, 56, 60) - הזזה של רבע אמה עד שמונה עשיריות. כל שאר המקומות בהדגמה
+    // (ראש השורה, השוחט, הזריקה, הכתמים שעל היסוד) נגזרים מן המספרים האלה
+    const ROWS = [{ x: 43.4, metal: "silver" }, { x: 47.75, metal: "silver" }, { x: 56.45, metal: "gold" }, { x: 60.8, metal: "gold" }];
     // the altar's north face: z -7 in its place by Middot (the row "מקום המזבח" moves it - 40-altar.js altarPlace)
     const altarN = () => { const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; return -7 + (dz - 12.5); };
     const BLOOD_D = 0.9;   // PESACH_BLOOD_488: the blood's height at the end ("עד ארכובותיהם"; under the benches' top, an amah)
@@ -1256,7 +1261,7 @@
       // PESACH_SLOW_488: the eye close to the hands - along the second row (silver, x 48) from its east, at its head; then down it after the
       // bowl; the altar's end for the throw; the pillars for the hanging and the flaying; the sticks; the going out at the gate
       const wide = [[118, 64, 52], [44, 16, -8]], gate = [[70, 30, 24], [86, 16, 0]];
-      const hx = 48, zH = Z_HEAD, zE = Z_END;
+      const hx = ROWS[1].x, zH = Z_HEAD, zE = Z_END;   // PESACH_ROWS_701: השורה השנייה במקומה החדש (48 עד עכשיו)
       const head = [[hx + 4.0, F + 4.1, zH + 1.4], [hx + 0.2, F + 1.6, zH - 0.7]];
       const L1 = LAMB_P(1), T1 = [L1[0] + D.throatL.x, L1[1] + D.throatL.z];   // RING_NECK_501: the second row's lamb by its ring - the neck in it, the cut and the bowl
       const near = [[T1[0] - 0.5, F + 3.9, T1[1] - 2.5], [T1[0], F + 0.35, T1[1]]];   // (FABLE_SCAN_500 F15: higher - over the company's heads, not beside them)   // PESACH_SHECHITA_488: the second row's lamb, bound, close

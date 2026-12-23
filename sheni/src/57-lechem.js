@@ -50,29 +50,17 @@
         const o = h.object;
         if (!o.isMesh || o.isSprite) continue;
         let ok = true;
-        for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
+        for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || q.name === "highBenches" || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
         if (!ok) continue;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && o.userData.fade))) continue;
         if (o.userData && (o.userData.walkDoor || o.userData.label)) continue;
         y = h.point.y; break;
       }
-      // HOP_FIX_603 (דיווח משתמש, 15.12.2026: ״בהדגמת חילוף המשמרות בשבת - בהליכת הכהנים ליד המזבח הם מקפצים״): האיצטבאות הגבוהות
-      // (אמה, ושלוש רבעי אמה בין שורה לשורה) עומדות תמיד בעזרה, והכהנים הולכים עליהן. עד כה כל רווח בין שתי שורות הוריד אותם אמה לרצפה
-      // והחזיר אותם - קפיצה בכל צעד. עכשיו מעל רווח שיש איצטבא משני צדדיו, או קרוב לה - הם נשארים בגובה ראש השורה וחוצים אותו בפסיעה
-      if (y != null) {
-        const BGr = ctx2.root.getObjectByName("highBenches");
-        if (BGr && BGr.visible !== false) {
-          let top = null;
-          for (const [ax, az] of [[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]]) {
-            const q1 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x + ax, z + az) : [x + ax, z + az];
-            ray.set(new Vector3(q1[0], (from || 40), q1[1]), RDN); ray.near = 0; ray.far = 60;
-            const hb = ray.intersectObject(BGr, true).find((h2) => h2.object.isMesh && !h2.object.isSprite);
-            if (hb && hb.point.y > y + 0.05 && hb.point.y < y + 1.1 && (top == null || hb.point.y > top)) top = hb.point.y;
-          }
-          if (top != null) y = top;
-        }
-      }
+      // LECHEM_BENCH_701 (הסריקה של 7.0.1, לפי ההוראה ״ששום דבר אינו מרחף״; נמדד 23.12.2026: שמונת הכהנים שליד המזבח, ושלושת כהני כל משמר
+      // בחלוקת הלחם, עמדו אמה שלמה באוויר מעל ראשי האיצטבאות): הגובה כאן הוא רצפת העזרה שתחת האיצטבאות, והאיצטבאות עצמן אינן נחשבות רצפה.
+      // כל דמות שעומדת מעל האיצטבאות מוגבהת אל ראשן בציור (58-warp.js, BENCH_FEET_487), וגם מעל הרווח הצר שבין שתי שורות היא נשארת בגובה
+      // ראשן (STEP_SOFT_503) - כך שאין קפיצה בכל צעד. עד עכשיו הגובה כאן עלה גם הוא אל ראש השורה (HOP_FIX_603), וההגבהה שבציור נוספה עליו
       FLC.set(k, y);
       return y;
     };
@@ -228,8 +216,19 @@
       R.musaf = [[T.musaf, 55.5, 61], [T.musaf + 3, 55.5, 57], [T.musaf + 12, 55.5, 27.5], [T.musaf1, 55.5, 24.5]];
       // the dividing: the incoming north of the altar - east of the rings, clear of the benches (seen from above) - the outgoing south of it
       // (east of the ramp) - two rows each
-      const N = [[69, -28], [71, -28], [73, -28], [70, -29.6], [72, -29.6], [74, -29.6]], S = [[70, 31], [72, 31], [74, 31], [71, 32.6], [73, 32.6], [75, 32.6]];   // the second row between the first's
+      // LECHEM_BENCH_701: מי שעומד בתוך שדה האיצטבאות עומד על ראש שורה, ולא מעל הרווח שבין שתי שורות - המקום מוזז אל אמצע השורה הקרובה
+      // (עד שלושה רבעי אמה). שלושת כהני המשמר היוצא: 70, 72, 74 -> 69.5, 72.4, 75.3 (שלוש שורות, שורה פנויה בין כהן לכהן)
+      const rowX = (x, z) => {
+        try {
+          const B = SH.benches, L = B && B.on && typeof B.rects === "function" ? B.rects() : [];
+          let best = x, bd = 0.76;
+          for (const r of L) { if (r[1] - r[0] > 1.2 || z < r[2] || z > r[3]) continue; const c = (r[0] + r[1]) / 2, d = Math.abs(c - x); if (d < bd) { bd = d; best = c; } }
+          return best;
+        } catch (_) { return x; }
+      };
+      const N = [[69, -28], [71, -28], [73, -28], [70, -29.6], [72, -29.6], [74, -29.6]], S = [[69.5, 31], [72.4, 31], [75.3, 31], [71, 32.6], [73, 32.6], [75, 32.6]].map(([x, z]) => [rowX(x, z), z]);   // the second row between the first's
       R.divIn = N; R.divOut = S;
+      for (let i = 0; i < 8; i++) if (R[i] && R[i][0]) R[i][0][1] = rowX(R[i][0][1], R[i][0][2]);   // LECHEM_BENCH_701: שמונת הכהנים בעמידתם לפני ההליכה
     };
     const along = (pts, t) => {   // [x, z, yaw, moving]
       if (!pts || !pts.length) return null;

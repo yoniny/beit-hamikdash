@@ -2181,7 +2181,12 @@
       const key = Math.round(x * 4) + "," + Math.round(z * 4) + "," + (hint == null ? "n" : Math.round(hint * 2));
       let y = floorCache.get(key);
       if (y !== undefined) return y;
-      const fyH = MK_ZONE(x, z) && fnc(SH.floorY) ? SH.floorY : SH.floorYH;   // MOKED_SHOWN_700: נקודות בית המוקד כבר במקום שבו הן מוצגות
+      // TAMID_FLOOR_701 (הסריקה של 7.0.1; נמדד 23.12.2026: שישה מן הלוויים שעל הדוכן - שני המשוררים שבקצותיו וארבעה מן המנגנים - עמדו חצי
+      // אמה עד אמה בתוך המעלות): דמויות ההדגמה עומדות במספרים שלהן כמו שהם (MOKED_SHOWN_700: עולם ההדגמה אינו בתוך ctx2.root, וההזזה של
+      // 58-warp אינה חלה עליו), ולכן הרצפה שתחתיהן נמדדת במקום הזה עצמו (SH.floorY). עד עכשיו, מחוץ לבית המוקד, היא נמדדה ״במקום המוצג״
+      // (SH.floorYH) - כאילו הדמות מוזזת עם הלשכה הסמוכה: ליד לשכות פנחס המלביש ועושי חביתין (עד שתי אמות וחצי מהן) נמדדה הרצפה עד
+      // אמה ושבע עשיריות מזרחה, על מעלה נמוכה יותר
+      const fyH = fnc(SH.floorY) ? SH.floorY : SH.floorYH;   // MOKED_SHOWN_700: נקודות בית המוקד כבר במקום שבו הן מוצגות; TAMID_FLOOR_701: וכן כל שאר הנקודות
       y = fnc(fyH) ? fyH(x, (hint == null ? F : hint) + 2.2, z) : fnc(SH.floorY) ? SH.floorY(x, (hint == null ? F : hint) + 2.2, z) : -Infinity;   // WARP_FLOOR_487: as shown
       if (hint == null) { if (!isFinite(y)) y = MK; }
       else if (!(isFinite(y) && Math.abs(y - hint) < 3.2)) y = hint;
@@ -2290,6 +2295,10 @@
       if (!L || !pts || pts.length < 2) return pts;
       // KIYOR_FIT_470: and the well (its lid stands open while the laver is in it - "kiyor": he walked by its rim to the wheel)
       const obs = [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.55], [L.C[0], L.C[1], 1.9], [L.P[0], L.P[1], (L.W ? (L.W / 2) * Math.SQRT2 : (L.wellR || 2)) + 0.3]];   // (the well's square stone, its corners too: amid the steps it stands below them)
+      // SLAUGHTER_TABLES_701 (הסריקה של 7.0.1; נמדד 23.12.2026: בשלבים ״לבית המטבחיים״, ״העקדה״, ״ההפשט״ ו״האברים״ כהנים שהלכו בין מקומות
+      // העמידה שלהם חצו את שולחנות השיש - וכל מי שרגליו עד אמה וחצי מתחת לרצפה מורם אליה (groundUp), וכך הם עלו על השולחן וירדו ממנו):
+      // גם שולחנות השיש שבבית המטבחיים הם מכשול שכל הליכה עוקפת (40-altar.js SH.slaughterTables - כפי שהם מוצגים, בכל סידור)
+      try { if (fnc(SH.slaughterTables)) for (const [tx, tz, hx, hz2] of SH.slaughterTables()) obs.push([tx, tz, Math.hypot(hx, hz2) + 0.35]); } catch (_) {}
       // a way's own turning point (not its start or its end) that falls by them is moved out to their edge (the morning order's ways were
       // drawn before the laver stood there: "evarim" turns at 38.2, 33.6 - by the base's block)
       let cur = pts.map((q, i) => {
@@ -2415,7 +2424,7 @@
       N.knAim = null;   // KNIFE_ON_NECK_700
       N.pskHold = null;   // PSK_CHAINS_700
       Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, smoke: 0,
-        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
+        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, roofsShut: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0, bzSalt: 0, saltR: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
@@ -2499,7 +2508,9 @@
         // TAMID_SHECHITA_488: the lamb's pluck / cut / sep / bleed (10-core.js LAMB_SHECHITA_488) from v0 to v1 between two times
         lambSet(key, v0, v1, t0, t1) { if (tau < t0) return; const u = clamp((tau - t0) / Math.max(0.01, t1 - t0), 0, 1); W.lamb.st[key] = lerp(v0, v1, smooth(u)); },
         fx(name, t) { N.fx.push([id, name, t]); },   // a sound at its second (play() sounds it when the clock passes it)
-        roofs(t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) N.roofs = true; }
+        roofs(t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) N.roofs = true; },
+        // BARKAI_ROOF_701: רק בשלב שרץ עכשיו (שלב שכבר עבר מחושב שוב בכל תמונה, בסופו - tau גדול ממשכו - וכל מה שנקבע בו נשאר)
+        roofsShut(t0 = 0, t1 = 1e9) { const sd = DATA.stages[id]; if (tau >= t0 && tau < t1 && (!sd || tau <= sd.dur)) N.roofsShut = true; }
       };
       return a;
     };
@@ -3077,11 +3088,14 @@
     SC.barkai = (a) => {
       for (const k of ["gk", "gn", "gc", "gp"]) a.hide(k, 0);   // NIGHT_WATCH_305: the watch ends with the light
       a.set("lanterns", 0, 0); a.set("lantA", 0, 0);
-      a.roofs(0, 1);
+      // BARKAI_ROOF_701 (הסריקה של 7.0.1, לפי ההוראה ״ששום דבר אינו מרחף״; נמדד 23.12.2026): הרואה עמד בגובה 33.5, שלוש אמות ועשירית באוויר
+      // מעל גג לשכת הגזית (ראש הגג: 30.4 - 30-courts.js), והגג עצמו היה פתוח כל השלב (גגות הלשכות, שנפתחו בשלבים הקודמים, נשארו פתוחים).
+      // מעתה הלשכות סגורות כל זמן שהוא שם, והוא עומד על הגג עצמו; בשלב הבא הן נפתחות שוב
+      a.roofsShut(0, 15.6);   // (עד שהרואה יורד: 15.4)
       // BARKAI_UP_215: he leaves the hall and is seen on its roof (until 2.0.14 he slid there at once, through the wall), and after the
       // call he goes down out of sight - until 2.0.14 he stood on the roof to the Shema, and then was set inside the hall's west wall
       a.hide("b2", 0.4);
-      a.at("b2", 79, -62, HP, 1.4, { h: 33.5 });   // "on a high place" (Bartenura) - model choice: the roof of the hall of hewn stone, looking east
+      a.at("b2", 79, -62, HP, 1.4, Number.isFinite(SH.gazitRoofY) ? { y: SH.gazitRoofY } : { h: 33.5 });   // "on a high place" (Bartenura) - model choice: the roof of the hall of hewn stone, looking east
       a.pose("b2", "point", 7, 16);
       // SOUND_211: no tone for "ברקאי" - a man's call is a caption only (the user, 15.11.2026: speech in the captions)
       // BARKAI_211 (stage ב, point 24; the user: "ברור יותר"): "אם הגיע, הרואה אומר, ברקאי" (Tamid 3:2) - the call itself, as a caption
@@ -3298,7 +3312,7 @@
         }, 3.2, 42.4);
       }
       a.tag("s1", "מפשיט ומנתח", 3.2, 42.4);
-      const ROW = (i) => [44.4 + i * 1.3, hz + 6.2];
+      const ROW = (i) => [44.4 + i * 1.3, hz + 5.55];   // SLAUGHTER_TABLES_701: 6.2 עד עכשיו - 0.35 מצפון לשולחנות; עכשיו אמה מהם, מחוץ לתחום העקיפה שלהם, כדי שגם הדרך מן השורה תעקוף אותם
       const give = (k, p, i, t, back = true) => {
         a.go(k, to, t - 2.4, t - 0.4, { yaw: Math.PI + 0.9 });
         a.hold(k, p, "R", t, i < 5 ? { split: true } : { two: "rim" });   // HANDS_LIMBS_503: כל חלק בידו, כמו שהם עומדים בשורה (ד, ג)
@@ -4853,7 +4867,16 @@
         if (W.kidWater) { W.kidWater.visible = !!want; if (want) KID.waterAt(W.kidWater); }   // KIDDUSH_WATER_A2
       }
       const now = performance.now();
-      if (N.roofs && fnc(SH.openFor) && now - roofAt > 2500) { roofAt = now; try { SH.openFor("crt-lishkot-roofs", 6000); } catch (_) {} }
+      // BARKAI_ROOF_701: שלב שצריך את גגות הלשכות במקומם (הרואה עומד על גג לשכת הגזית) סוגר את מה שההדגמה פתחה - בעצמו ולכל משכו: הפתיחה
+      // של שלב קודם נשארת בתוקף גם בשלבים שאחריו (כל שלב שעבר מחושב שוב בסופו), והשעון של הפתיחה אינו סוגר בזמן ההדגמה (המצגת מחזיקה כל
+      // פתיחה עד סוף השקף: shared/90-entry.js, __autoHold). לשכות שהמשתמש פתח בעצמו (בלי שעון) נשארות פתוחות. בשלב שאחריו הן נפתחות שוב
+      if (N.roofsShut) {
+        try {
+          const id = "crt-lishkot-roofs", b = (SH.modelButtons || []).find((q) => q && q.id === id), TT = SH.__pillT;
+          if (b && b.get() && TT && TT[id]) { if (TT[id] > 0) clearTimeout(TT[id]); TT[id] = 0; b.set(false); }
+          roofAt = 0;
+        } catch (_) {}
+      } else if (N.roofs && fnc(SH.openFor) && now - roofAt > 2500) { roofAt = now; try { SH.openFor("crt-lishkot-roofs", 6000); } catch (_) {} }
     };
     // the night (0), the first light (1: "האיר פני כל המזרח"), sunrise (2), the morning (3): the sun from the east, the sky, the lights,
     // the fog, the environment. The light comes with "ברקאי" and grows to the end, whichever the order (skyAt)
