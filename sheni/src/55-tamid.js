@@ -5419,6 +5419,7 @@
       const m = SH.menorah;
       if (m && fnc(m.reset)) m.reset();
       if (SH.mokedSlab && fnc(SH.mokedSlab.pose)) SH.mokedSlab.pose(0, true);   // KEY_SLAB_211: the tablet in its place, the keys under it
+      { const BG = W.dumpBG; if (BG && BG.userData.vis0 != null) { BG.visible = BG.userData.vis0; BG.userData.vis0 = null; } }   // DUMP_BACK_701 (24.12.2026): בית הדשן של המודל, שמוסתר בזמן הוצאת הדשן, חוזר מיד בסופה. עד כאן חזר רק כשהתחילה הדגמה אחרת של הקרבנות
       const T = SH.tapuach;
       if (T && T.heap && T.heap.userData.s0) T.heap.scale.copy(T.heap.userData.s0);
       const g = SH.goldenAltar;

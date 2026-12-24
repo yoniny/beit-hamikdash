@@ -5866,13 +5866,30 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const ashM = new MeshStandardMaterial({ color: 0xa9a49a, roughness: 1 }), ashD = new MeshStandardMaterial({ color: 0x77726a, roughness: 1 }), stoneM2 = new MeshStandardMaterial({ color: 0x8e8270, roughness: 0.95 }), charM = new MeshStandardMaterial({ color: 0x231a14, roughness: 0.9 });
       const mkD = (geo, m, x, y, z) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; o.userData.noPick = true; o.userData.walkFloor = true; DG.add(o); return o; };
       // (במסגרת הקבוצה עצמה: הקרקע שתחתיה y 0 - הקבוצה מונחת על הקרקע במקום שהיא עומדת)
-      const heap = new SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2); heap.scale(7, 2.2, 5.5);
-      mkD(heap, ashM, -6, -0.15, 0);                                            // ערמת הדשן שנשפך (״שפך הדשן״)
-      const heap2 = new SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2); heap2.scale(3.2, 1.1, 2.6);
-      mkD(heap2, ashD, -1.5, -0.1, 3.2);
-      for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, st = mkD(new BoxGeometry(0.8, 0.55, 0.6), stoneM2, 6 + Math.cos(a) * 3.2, 0.2, Math.sin(a) * 3.2); st.rotation.y = -a; }   // טבעת מקום השריפה
-      mkD(new CylinderGeometry(3, 3.05, 0.12, 24), ashD, 6, 0.04, 0);
-      for (let k = 0; k < 7; k++) { const lg = mkD(new CylinderGeometry(0.16, 0.18, 2.6, 8), charM, 6 + (k % 3 - 1) * 0.9, 0.3 + Math.floor(k / 3) * 0.3, (k % 2 ? 0.6 : -0.6)); lg.rotation.set(Math.PI / 2, (k * 0.9) % 3, 0); }
+      // HEAP_REAL_701 (24.12.2026; הכלל ״הכול צריך להיראות חי ואמיתי״): שפך הדשן היה חצי כדור חלק, ומקום השריפה - טבעת של קוביות שוות. עכשיו תלי אפר בצורה טבעית, כמו בהדגמת
+      // הוצאת הדשן (55-tamid.js ashMound): קו מתאר לא שווה, גבשושיות, וגוונים של אפר; שוליהם נמשכים בשיפוע אל מתחת לקרקע, ולכן אין רווח תחתיהם גם במדרון. ואבני מקום השריפה - אבנים גסות
+      const rnd7 = (q) => () => (q = (q * 16807) % 2147483647) / 2147483647;
+      const moundG = (R, H, NR, NA, seed) => {
+        const rn = rnd7(seed), pos = [], col = [], idx = [], p1 = rn() * 6.28, p2 = rn() * 6.28, p3 = rn() * 6.28;
+        const put = (x, y, z, k) => { const c = (0.88 + rn() * 0.2 - (rn() < 0.07 ? 0.28 : 0)) * k; pos.push(x, y, z); col.push(c, c, c * 0.985); };
+        put(0, H, 0, 1);
+        for (let r = 1; r <= NR + 2; r++) for (let k = 0; k < NA; k++) {
+          const t = (k / NA) * Math.PI * 2, d = Math.min(1, r / NR), q = R * d * (1 + d * (0.1 * Math.sin(2 * t + p1) + 0.06 * Math.sin(3 * t + p2) + 0.035 * Math.sin(5 * t + p3))) * (r < NR ? 1 + (rn() - 0.5) * 0.05 : r === NR ? 1 : r === NR + 1 ? 1.11 : 1.17);
+          put(Math.cos(t) * q, r > NR + 1 ? -1.7 : r > NR ? -0.42 : H * Math.pow(1 - d * d, 1.5) * (1 + 0.14 * d * Math.sin(2 * t + p3)) + (r < NR ? H * 0.07 * (rn() - 0.5) : 0), Math.sin(t) * q, r >= NR ? 0.88 : 1);
+        }
+        const V = (r, k) => 1 + (r - 1) * NA + (k % NA);
+        for (let k = 0; k < NA; k++) { idx.push(0, V(1, k + 1), V(1, k)); for (let r = 1; r <= NR + 1; r++) idx.push(V(r, k), V(r + 1, k + 1), V(r + 1, k), V(r, k), V(r, k + 1), V(r + 1, k + 1)); }
+        const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(pos, 3)); gg.setAttribute("color", new Float32BufferAttribute(col, 3)); gg.setIndex(idx); gg.computeVertexNormals(); return gg;
+      };
+      ashM.vertexColors = ashD.vertexColors = true; ashM.color.set(0x8d8880); ashD.color.set(0x5f5a54);
+      mkD(moundG(7, 2.3, 13, 48, 31), ashM, -6, -0.05, 0);                       // ערמת הדשן שנשפך (״שפך הדשן״)
+      for (const [x, z, r, h, sd] of [[-13.5, 4.8, 3.6, 0.95, 37], [-2.6, -7.4, 3.1, 0.8, 41], [-3.4, 6.9, 2.7, 0.6, 43]]) mkD(moundG(r, h, 8, 30, sd), ashM, x, -0.05, z);
+      const rn7 = rnd7(61), rockG = new DodecahedronGeometry(1, 0);
+      const rock = (x, z, a, b, c, y) => { const o = mkD(rockG, stoneM2, x, y, z); o.scale.set(a, b, c); o.rotation.set((rn7() - 0.5) * 0.5, rn7() * 6.28, (rn7() - 0.5) * 0.5); return o; };
+      for (let k = 0; k < 15; k++) { const a = ((k + (rn7() - 0.5) * 0.35) / 15) * Math.PI * 2, r = 3.25 + (rn7() - 0.5) * 0.35; rock(6 + Math.cos(a) * r, Math.sin(a) * r, 0.42 + rn7() * 0.2, 0.3 + rn7() * 0.16, 0.38 + rn7() * 0.18, 0.14); }   // טבעת מקום השריפה
+      for (let k = 0; k < 9; k++) { const a = rn7() * Math.PI * 2, r = 13 + rn7() * 5; rock(-4 + Math.cos(a) * r, Math.sin(a) * r, 0.4 + rn7() * 0.7, 0.25 + rn7() * 0.35, 0.4 + rn7() * 0.6, 0.05); }
+      mkD(moundG(2.9, 0.24, 6, 26, 53), ashD, 6, 0.02, 0);
+      for (let k = 0; k < 7; k++) { const lg = mkD(new CylinderGeometry(0.13 + rn7() * 0.05, 0.17 + rn7() * 0.05, 2.0 + rn7() * 0.9, 8), charM, 6 + (k % 3 - 1) * 0.8, 0.34 + Math.floor(k / 3) * 0.28, (k % 2 ? 0.5 : -0.5)); lg.rotation.set(Math.PI / 2 + (rn7() - 0.5) * 0.3, (k * 0.9) % 3, 0); }
       const SPOTS = { north: [60, -820], east: [905, -110] };
       const DS = SH.deshenOut = { mode: "north", spot: () => SPOTS[DS.mode], set(m) { this.mode = m === "east" ? "east" : "north"; place(); return this.mode; } };
       const LBL = { text: "בית הדשן — שפך הדשן ומקום שריפת הנשרפים (חוץ לירושלים)", x: 0, y: 0, z: 0, size: 3.0, layer: "beitHadeshen" };
