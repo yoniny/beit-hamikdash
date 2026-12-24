@@ -4435,19 +4435,10 @@
       // BIK_CORNER_701 (הסריקה הכללית, 23.12.2026): המקומות אצל הקרן הדרומית־מערבית לפי המזבח והשולחנות שלפנינו - המביא (bx, bz), הנתיב שממערב לשולחנות (lane),
       // הכהן הממתין (px, pz), והסל המונח (kx, kz). במזבח הראשון של רבי יוסי הקרן ארבע אמות מזרחה וצפונה והשולחנות שתיים וארבע, ובכבשים של התוספות השולחנות
       // שתי אמות מערבה, והדרך ליסוד מגיעה אל הקרן ממש. עד כאן המקומות היו קבועים, והכהן והמביא עמדו שם על המוכני או על שולחן השיש
-      // BIK_FLOOR_701 (נמצא בסריקה האחרונה, 24.12.2026): לתוספות יום טוב בור הכיור הוא אצל הקרן הזאת, ומכסהו מעץ. הכהן הממתין עמד על המכסה, וכשהמזבח בצפון (רבי יוסי)
-      // עמד עליו גם המביא. עכשיו שניהם על אבני הרצפה (ראו BIRD_FLOOR_701 ב־57-chatat.js): הממתין (qx, qz) - בין המכסה למביא; ובמזבח שבצפון המביא מצפון למכסה
-      const BKC = () => {
-        const c = BKC0(), L = SH.kiyorLayout;
-        if (!L || !L.P || !(L.wellR > 0)) return c;
-        const X = L.P[0], Z = L.P[1] - altDzB(), R = L.wellR + 0.36, on = (x, z) => Math.hypot(x - X, z - Z) < R;
-        if (on(c.bx, c.bz)) { c.bx = Math.min(c.bx, 37.95); c.bz = Math.min(c.bz, Z - Math.sqrt(Math.max(0, R * R - (c.bx - X) * (c.bx - X)))); c.wx = c.bx; c.wz = c.bz - 1.35; }
-        if (on(c.px, c.pz)) { c.px = c.qx; c.pz = c.qz; c.wx = c.qx + (c.bx - c.qx) * 0.6; c.wz = c.qz + (c.bz - 1.05 - c.qz) * 0.6; }
-        return c;
-      };
-      const BKC0 = () => { const yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), tos = !!(SH.ramps && SH.ramps.tosafot);
-        return yo ? (tos ? { bx: 40.3, bz: 10.2, lane: 38.6, zs: 16.6, zn: 10.9, px: 42.2, pz: 7.2, qx: 42.0, qz: 7.7, kx: 42.9, kz: 9.1, wx: 41.6, wz: 8.3 } : { bx: 40.3, bz: 11.55, lane: 40.3, zs: 16.6, px: 42.2, pz: 7.2, qx: 42.0, qz: 7.7, kx: 43.6, kz: 9.15, wx: 41.7, wz: 9.0 })
-          : tos ? { bx: 37.9, bz: 14.3, lane: 36.95, zs: 20.6, zn: 14.9, px: 38.2, pz: 11.2, qx: 37.0, qz: 12.0, kx: 39.0, kz: 13.1, wx: 37.95, wz: 12.6 } : { bx: 38.3, bz: 15.0 + WZ, lane: 38.3, zs: 16.2, px: 38.2, pz: 11.2, qx: 37.9, qz: 13.0, kx: 40.0, kz: 13.15, wx: 38.0, wz: 14.4 }; };   // (wx, wz - הדרך של הכהן אל ההנפה, בין מקום ההמתנה למביא: בשיטות האחרות עברה דרך המביא עצמו, או על שולחן השיש)
+      // (לתוספות יום טוב בור הכיור אצל הקרן הזאת, והכהן הממתין עומד על מכסהו - בכוונה: הוכרע ב־23.12.2026 להשאיר, ולא להזיז)
+      const BKC = () => { const yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), tos = !!(SH.ramps && SH.ramps.tosafot);
+        return yo ? (tos ? { bx: 40.3, bz: 10.2, lane: 38.6, zs: 16.6, zn: 10.9, px: 42.2, pz: 7.2, kx: 42.9, kz: 9.1, wx: 41.6, wz: 8.3 } : { bx: 40.3, bz: 11.55, lane: 40.3, zs: 16.6, px: 42.2, pz: 7.2, kx: 43.6, kz: 9.15, wx: 41.7, wz: 9.0 })
+          : tos ? { bx: 37.9, bz: 14.3, lane: 36.95, zs: 20.6, zn: 14.9, px: 38.2, pz: 11.2, kx: 39.0, kz: 13.1, wx: 37.95, wz: 12.6 } : { bx: 38.3, bz: 15.0 + WZ, lane: 38.3, zs: 16.2, px: 38.2, pz: 11.2, kx: 40.0, kz: 13.15, wx: 38.0, wz: 14.4 }; };   // (wx, wz - הדרך של הכהן אל ההנפה, בין מקום ההמתנה למביא: בשיטות האחרות עברה דרך המביא עצמו, או על שולחן השיש)
       const WZ = 0.55;   // BIKKURIM_N1: the waving's place, in the altar's frame, moved 0.55 south - off the corner's cover slab (x 38.5-39.5, z 25.3-26.3 in the court's frame), where the priest stood
       // BIKKURIM_N9 (fix-n9, 24.11.2026 - the user's decision: "השור והמביא עולים יחד על הכבש - כבש הבהמות בשער הבכורות, דרום"; and: no climbing the altar's ramp):
       // the way in is by the south side - over the mount, through the soreg's opening opposite the Bechorot gate (x -48, 4 wide), up the animal ramp
