@@ -3778,7 +3778,7 @@
         if (x > 38.6 && x < 72.4) cut.push([-20.4, 12.6]);   // the altar's base (and its yesod)
         if (yoB && x > 45.6 && x < 67.8) cut.push([8.4, Z1]);   // YOSE_ALTAR_701: במזבח הראשון של רבי יוסי הכבש, הכבשים הקטנים ומקום הדשן שתי אמות מזרחה וארבע צפונה (עד כאן ערמת הדשן נפלה שם על שורת איצטבאות)
         if (x > 45.6 && x < 65.4) cut.push([12.4, Z1]);     // the ramp and its little ramps - SOUTH_SMALL_430 (the user 25.11.2026: "אין מקום לרדת מהכבש"): and south of its foot nothing - the way down from it to the south wall is free (until now short rows, 43.6..45.5, stood a step from its foot)
-        if (x > 38.5 && x < 45.6) cut.push([12.4, 20.5]);    // the shitin's corner and the tables west of the ramp
+        if (x > 38.5 && x < 45.6) cut.push([12.4, SH.ramps && SH.ramps.tosafot && !yoB ? 22.5 : 20.5]);    // the shitin's corner and the tables west of the ramp; PAN_TOS_701: בכבשים של התוספות עוד שתי אמות - הדרך אל המחתה וממנה, שבין השורה לדרך ליסוד, הייתה שם חצי אמה
         if (x > 33 && x < 38.6) cut.push([5.5, 21]);       // BENCH_CORNER_420 (the user 24.11.2026: "כהן באוויר - הנפה בשתי הקריאות" - the bikkurim's priest and bringer stood half on a row at the south-west corner): the corner's ground free, where the first fruits are waved and set down
         for (const q of extra || []) if (Math.abs(q.x - x) < q.w / 2 + RW / 2) cut.push([q.z - q.d / 2, q.z + q.d / 2]);
         {   // BENCH_CLEAR_487: what else stands in this row's way

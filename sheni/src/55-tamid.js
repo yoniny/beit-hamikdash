@@ -2579,7 +2579,7 @@
       N.knAim = null;   // KNIFE_ON_NECK_700
       N.pskHold = null;   // PSK_CHAINS_700
       Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, smoke: 0,
-        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, roofsShut: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
+        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, roofsShut: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, panOut: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0, bzSalt: 0, saltR: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
@@ -3071,8 +3071,9 @@
     const panAt = () => {
       if (!(SH.ramps && SH.ramps.tosafot)) return { at: A(46.4, 14.1), ry: Math.PI, st: A(45.3, 15.3), yaw: Math.PI * 0.8, way: null, out: [] };
       if (isYose()) return { at: A0(42.95, 10.4), ry: Math.PI, st: A0(42.8, 12.05), yaw: Math.PI * 0.98, way: [A0(43.75, 25), A0(43.8, 18.5), A0(43.5, 15.4)], out: [A0(43.5, 15.4), A0(43.8, 18.5), A0(43.75, 25)] };
-      if (SH.ulamSteps && SH.ulamSteps.mode === "tiferet") return { at: A0(39.2, 20.1), ry: -HP, st: A0(40.75, 20.0), yaw: -HP, way: [A0(41.35, 24.6), A0(41.3, 21.5), A0(41.1, 20.4)], out: [A0(41.1, 20.4), A0(41.3, 21.5), A0(41.35, 24.6), A0(41.6, 30)] };
-      return { at: A0(39.45, 15.1), ry: Math.PI, st: A0(39.65, 16.7), yaw: Math.PI * 1.04, way: [A0(41.35, 24.6), A0(41.3, 21.5), A0(41.14, 20.3), A0(40.4, 18.7)], out: [A0(40.4, 18.7), A0(41.14, 20.3), A0(41.3, 21.5), A0(41.35, 24.6), A0(41.6, 30)] };
+      // (הדרך היוצאת - קו אחד, מקביל לשפת הדרך ליסוד - x 39.13 ועוד 0.283 לכל אמה דרומה מ־12.6 - ורחוק ממנה שישים ושתיים מאיות האמה; ואחר כך בין שתי שורות האיצטבאות)
+      if (SH.ulamSteps && SH.ulamSteps.mode === "tiferet") return { at: A0(39.2, 20.1), ry: -HP, st: A0(40.75, 20.0), yaw: -HP, way: [A0(41.22, 24.6), A0(41.2, 22.4), A0(40.95, 21.2)], out: [A0(40.95, 21.2), A0(41.2, 22.4), A0(41.22, 24.6), A0(41.6, 30)] };
+      return { at: A0(39.45, 15.1), ry: Math.PI, st: A0(39.65, 16.7), yaw: Math.PI * 1.04, way: [A0(41.22, 24.6), A0(41.2, 22.4), A0(41.09, 21.8), A0(40.3, 19.0)], out: [A0(40.3, 19.0), A0(41.09, 21.8), A0(41.2, 22.4), A0(41.22, 24.6), A0(41.6, 30)] };
     };
     SC.kiyor = (a) => {
       { const P7 = panAt(); a.put("machtaS", P7.at[0], null, P7.at[1], 0, P7.ry); }   // "והרי המחתה נתונה במקצוע בין הכבש למזבח, במערבו של כבש"
@@ -3134,6 +3135,7 @@
       // (raw: הנתיב הצר נכתב נקודה אחר נקודה, בין אבן הבור לדרך ליסוד - בלי העקיפה, שמוציאה כל נקודה אל מחוץ לעיגול שסביב אבן הבור; היא חלה רק על הדרך עד אליו וממנו והלאה)
       if (P7.way) a.walk("t", [...avoidKiyor(a.path(a.from("t", pan), P7.way[0]), true), ...P7.way.slice(1), pan], 0, 4.2, { yaw: P7.yaw, raw: true }); else a.go("t", pan, 0, 4.2, { yaw: P7.yaw });
       a.hold("t", "machtaS", "R", 4.4);
+      if (P7.way) { a.ramp("panOut", 0, 1, 4.6, 5.0); a.ramp("panOut", 1, 0, 6.6, 7.1); }   // PAN_OUT_701: בנתיב הצר המחתה ישר לפניו, ולא אל הכבש שלשמאלו
       // EAST_UP_211 (the refuter, R-12): "בכל יום כהנים עולים במזרחו של כבש ויורדין במערבו" (Yoma 4:5; 55:35) - every ascent of the
       // demonstration runs on the ramp's EAST half (x 58..61; its middle 55.5) and every descent on the west half. Until this fix the
       // ascents ran on the west half too - against the very rule that the new arrows on the ramp teach. From the fire-pan (west of the
@@ -4815,7 +4817,9 @@
         // its level way: the ring's, and where the ring stands nearly upright (the forearm before him) the forearm's
         _hX.set(0, -1, 0).applyQuaternion(A2.wr.quaternion).applyQuaternion(_hQE);
         const lh = Math.hypot(_hA.x, _hA.z), wf = clamp(1 - lh / 0.6, 0, 1);
-        _hQ.setFromAxisAngle(_hUp, Math.atan2(_hA.x + _hX.x * wf, _hA.z + _hX.z * wf) - Math.atan2(_hD.x, _hD.z));
+        // PAN_OUT_701: המחתה שביד פונה כשישים מעלות אל צדו האחר (שמונה עשיריות אמה משמאל לאמצעו); N.panOut מחזיר אותה אל לפניו - 45 מעלות (בחירת מודל)
+        const out7 = N.panOut > 0 && p === W.props.machtaS ? side * N.panOut * 0.785 : 0;
+        _hQ.setFromAxisAngle(_hUp, Math.atan2(_hA.x + _hX.x * wf, _hA.z + _hX.z * wf) - Math.atan2(_hD.x, _hD.z) + out7);
         // MIZRAK_UNDER_501 (יוני: ״בעבודת הבוקר, בשלב הדם, המזרק מעט מעל החתך ולא ממש תחתיו״): בקבלת הדם המזרק נוטה סביב היד -
         // הצד הרחוק למטה, והפה פונה אל הצוואר - כדי שיהיה תחת החתך. הצוואר של הטלה העקוד גבוה מן הרצפה פחות מגובה המזרק, ולכן
         // מזרק זקוף אינו יכול לעמוד תחתיו. N.mzTilt בין 0 ל־1; הנטייה המלאה 55 מעלות (בחירת מודל)
