@@ -5561,7 +5561,10 @@
       put(Math.min(1.25, el0 + FOL.el));
       if (--FOL.chk <= 0 && fnc(TM.qaClear)) {   // every few frames: a wall between - higher at once (up to nearly over him); nothing free - the stage's own view
         FOL.chk = 6;
-        const free = () => { try { return !TM.qaClear(fv.toArray(), fw.toArray()); } catch (_) { return true; } };   // (qaClear: null when the line is free)
+        // PAN_TOS_701: בכבשים של התוספות הכהן והמחתה נמוכים מן הכבש השלישי, שעומד בינם לבין העין; כשהחזה נראה - חציו התחתון והמחתה עדיין מוסתרים. שם העין עולה עד
+        // שגם רגליו, וגם המקום שלפניו (המחתה), נראים
+        const y7 = W.figs[FOL.actor].st.yaw || 0, low = id === "terumah" && sec > 2.4 && sec < 6.4 && SH.ramps && SH.ramps.tosafot ? [[g.x, g.y + 0.3, g.z], [g.x + Math.sin(y7) * 1.3, g.y + 0.25, g.z + Math.cos(y7) * 1.3]] : [];
+        const free = () => { try { return !TM.qaClear(fv.toArray(), fw.toArray()) && !low.some((P) => TM.qaClear(fv.toArray(), P)); } catch (_) { return true; } };   // (qaClear: null when the line is free)
         if (free()) { if (FOL.el > 0) { const e2 = Math.max(0, FOL.el - 0.05); put(Math.min(1.25, el0 + e2)); if (free()) FOL.el = e2; else put(Math.min(1.25, el0 + FOL.el)); } FOL.blocked = false; }
         else {
           let found = false;

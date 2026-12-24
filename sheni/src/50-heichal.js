@@ -3301,6 +3301,13 @@
         for (const m of q) { m.userData.noHole = m.userData.noSlope = true; m.visible = false; }
         wSides.push(q[0], q[1]); wSills.push(q[2]); wHeads.push(q[3]); (xc === -74.5 ? midP : winP).push(...q);
       }
+      // LUL_SHIFT_701 (הסריקה האחרונה, 24.12.2026): בשיטת רבי יצחק ב״ר מרדכי הקומה העליונה של התאים בולטת אמה מערבה, וראשי הקורות שתחתיה - שתי אמות. החיתוך נעצר
+      // לפניהן, והלול נראה מבחוץ סתום בחציו העליון. עכשיו הוא נמשך עד סופן, ולוחות גם בעובי הזה
+      const shP = [];   // [לוח, סוג]: hs - צדי הקורות, ws - צדי הכותל, wh - ראש הפתח, n* - סביב החלון
+      for (const [kd, w, d, x, z] of [["hs", 2, 0.04, -83.5, -2.03], ["hs", 2, 0.04, -83.5, 2.03], ["ws", 1, 0.04, -83, -2.03], ["ws", 1, 0.04, -83, 2.03], ["wh", 1, 4.1, -83, 0],
+        ["ns", 1, 0.04, -83, -WIN / 2 - 0.03], ["ns", 1, 0.04, -83, WIN / 2 + 0.03], ["nl", 1, WIN + 0.1, -83, 0], ["nh", 1, WIN + 0.1, -83, 0]]) {
+        const m = H2.box(g, w, kd === "wh" || kd === "nl" || kd === "nh" ? 0.04 : 1, d, M2.marble, x, F, z); m.userData.noHole = m.userData.noSlope = true; m.visible = false; shP.push([m, kd]);
+      }
       // LUL_RAIL_603 (יוני, 16.12.2026: ״הוסף מעקה״): מעקה לגרם - עמודים כל כשתי אמות ומאחז משופע, גובה אמה ושליש (כמעקות שאר המעלות); sides - צדי הגרם שבהם המעקה
       const railFlight = (gS, o, sides, mat) => {
         const tread = o.tread || 0.75, n = o.steps, rise = o.totalRise / n, L = n * tread, HH = 1.35, hAt = (x) => Math.min(n, Math.floor(x / tread) + 1) * rise;
@@ -3319,6 +3326,7 @@
       { const top = F + houseRise(-65.4), rise = top - 16, n = Math.max(1, Math.round(rise / 0.5));
         const so = { width: 4, totalRise: rise, steps: n, dir: "E", x: B.x0 - n * 0.5, y: 16, z: 0, tread: 0.5 };
         const fl = railFlight(H2.stairs(g, so), so, [-1, 1], M2.bronze); fl.userData.warpAt = [B.x0, 0];   // (המעלות זזות עם ראשן, כמו מעלות השערים; ומעקה משני צדיהן)
+        fl.traverse((m) => { if (m.isMesh) m.userData.noHole = true; });   // (המעקה שבראש המעלות - אינו נחתך עם הלול)
         outP.flat.push(fl); outP.lane = { x0: so.x, x1: B.x0, hw: so.width / 2 };
         ctx2.shared.lulStairs = outP.lane;   // LUL_STAIRS_701: מקום הגרם (במספרי הבית; מוצג מוזז עם ראשו) - להולכים שעוברים מאחורי הבית (55-tamid.js)
         // מפתן מראש המעלות אל תוך הלול - שלא יישאר רווח בין המעלה העליונה ללוח שבעובי הכותל (נמדד: שלוש עשיריות אמה, וההולך נפל בו)
@@ -3330,6 +3338,10 @@
         const ld = H2.box(g, 3, top - 16, 4.2, M2.stoneSmooth, x, 16, 0), th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0);
         const rl = [[0.1, 4.2, B.x0 - 2.94, 0], [3, 0.1, x, 2.05]].map(([w, d, rx, rz]) => H2.box(g, w, 1.35, d, M2.bronze, rx, top, rz));   // מעקה המשטח, במערב ובדרום
         for (const o of [fl, ld, th, ...rl]) { o.userData.warpAt = [B.x0, 0]; o.userData.noHole = true; o.visible = false; outP.slope.push(o); }
+        fl.traverse((m) => { if (m.isMesh) m.userData.noHole = true; });
+        // (LUL_SHIFT_701: כשהקומה העליונה בולטת - המעלות שתי אמות מערבה, והמשטח ארוך יותר, כדי שהעולה לא ייתקע בקורות)
+        const xr = rl[0].position.x;
+        outP.far = (on) => { const e = on ? 2 : 0; fl.position.x = x - e; ld.position.x = x - e / 2; ld.scale.x = (3 + e) / 3; rl[0].position.x = xr - e; rl[1].position.x = x - e / 2; rl[1].scale.x = (3 + e) / 3; };
         // ובתוך התא (רצפתו 22) - משטח אבן ברוחב הלול ובגובה ספו, מכותל התא עד כותל הבית; בלעדיו ההולך נופל שם אל רצפת התא
         { const br = H2.box(g, 6.2, top - F - 0.02, 4, M2.stoneSmooth, -74.5, F, 0); br.userData.noHole = true; br.visible = false; outP.slope.push(br); }
         outP.laneS = { x0: B.x0 - 3, x1: B.x0, hw: -z0 }; }
@@ -3355,12 +3367,20 @@
         for (const m of wSills) m.position.y = w0 - 0.02;
         for (const m of wHeads) m.position.y = w1 + 0.02;
         const FL = CRk && CRk.mode === "rambam" ? HT_RM[rmKey()].o : ST_NOW(), slope = HOUSE_SLOPE.on;
+        // LUL_SHIFT_701
+        const sh = !!(CRk && CRk.mode === "rybm"), yH = FL[2] - 2, yW = FL[2] - 1;   // yH - ראשי הקורות (אמה), yW - מכאן ולמעלה הכותל הבולט
+        B.x0 = sh ? -84.7 : -82.7; planes[0].constant = B.x0; box.min.x = B.x0; outP.far(sh);
+        for (const [m, kd] of shP) {
+          const wd = win && w0 >= yW - 0.01, [a, b] = kd === "hs" ? [Math.max(y0, yH), Math.min(y1, yW)] : kd === "ws" ? [Math.max(y0, yW), y1] : kd === "ns" ? [w0 - 0.02, w1 + 0.02] : [0, 0];
+          m.visible = sh && (kd[0] === "n" ? wd : !win && (kd === "wh" ? y1 > yW + 0.05 : b > a + 0.05)); if (!m.visible) continue;
+          if (kd === "wh") m.position.y = y1 + 0.03; else if (kd === "nl") m.position.y = w0 - 0.02; else if (kd === "nh") m.position.y = w1 + 0.02; else { m.scale.y = b - a; m.position.y = (a + b) / 2; }
+        }
         for (const m of doorP) m.visible = !win;
         for (const m of winP) m.visible = win;
         for (const m of midP) m.visible = win && w0 > FL[2] - 0.01 && w1 < FL[3] - 0.6;
         for (const m of outP.flat) m.visible = !win && !slope;
         for (const m of outP.slope) m.visible = !win && slope;
-        ctx2.shared.lulStairs = win ? null : slope ? outP.laneS : outP.lane;
+        ctx2.shared.lulStairs = win ? null : slope ? (sh ? Object.assign({}, outP.laneS, { x0: outP.laneS.x0 - 2 }) : outP.laneS) : outP.lane;
         lulL.y = y1 + 1.6; lulW.y = w1 + 1.9;
         try { const lg = ctx2.scene.getObjectByName("labels"); for (const L of [lulL, lulW]) { const sp = lg && lg.children.find((q) => q.userData && q.userData.label === L); if (sp) sp.position.y = L.y; } } catch (_) {}
       };
