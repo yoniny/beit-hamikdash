@@ -2481,6 +2481,13 @@
       }
       return p;
     };
+    // LID_CLEAR_701 (הכרעת יוני, 24.12.2026: ״צריך להזיז״): מקום עמידה שנופל על מכסה בור הכיור, או על שפתו - אל אבני הרצפה שלידו
+    const offLid = (p) => {
+      const L = KLAY(); if (!L || !L.P || !(L.wellR > 0) || !p) return p;
+      const d = Math.hypot(p[0] - L.P[0], p[1] - L.P[1]); if (d >= L.wellR + 0.3) return p;
+      const k = (L.wellR + 0.45) / Math.max(d, 1e-3);
+      return [L.P[0] + (p[0] - L.P[0]) * k, L.P[1] + (p[1] - L.P[1]) * k];
+    };
     // WELL_SPOT_470 (the scan of 1.12.2026: in "machta" figure k waited at [37.6, 21] - a place drawn before the laver stood there, inside
     // its well's square stone in Tosafot Yom Tov's layout, 1.95 from the well's middle, and he stood over its mouth until he walked on in
     // "המגרפה"): a waiting place that falls within the well (avoidKiyor's own radius) is moved out to its edge. Only at this place - the
@@ -2594,7 +2601,7 @@
         // a walk along points between two times; at its end a pose and a facing
         walk(k, pts, t0, t1, o = {}) {
           if (tau < t0) return;
-          const f = fig(k), Pth = pathOf(avoidKiyor(pts, !/^dsh/.test(id))), T = Math.max(0.01, t1 - t0), u = clamp((tau - t0) / T, 0, 1);   // KIYOR_FIT_470: round the base and the machine
+          const f = fig(k), Pth = pathOf(o.raw ? pts : avoidKiyor(pts, !/^dsh/.test(id))), T = Math.max(0.01, t1 - t0), u = clamp((tau - t0) / T, 0, 1);   // KIYOR_FIT_470: round the base and the machine
           const d = Pth.len * (u < 1 ? lerp(u, smooth(u), 0.35) : 1);
           const q = pathAt(Pth, d);
           Object.assign(f.st, { vis: true, x: q.x, y: q.y, z: q.z, yFix: false });
@@ -3063,9 +3070,9 @@
     // המחתה מדרום להם, אצל הדרך ליסוד, והכהן ממזרח לה. way ו־out - הנתיב הצר שבין הבור, האיצטבאות והמוכני לבין הדרך ליסוד
     const panAt = () => {
       if (!(SH.ramps && SH.ramps.tosafot)) return { at: A(46.4, 14.1), ry: Math.PI, st: A(45.3, 15.3), yaw: Math.PI * 0.8, way: null, out: [] };
-      if (isYose()) return { at: A0(42.95, 10.4), ry: Math.PI, st: A0(42.8, 12.05), yaw: Math.PI * 0.98, way: [A0(43.75, 25), A0(43.85, 17.5)], out: [A0(43.85, 17.5), A0(43.75, 25)] };
-      if (SH.ulamSteps && SH.ulamSteps.mode === "tiferet") return { at: A0(39.2, 20.1), ry: -HP, st: A0(40.75, 20.0), yaw: -HP, way: [A0(41.3, 24.6), A0(41.25, 21.2)], out: [A0(41.25, 21.2), A0(41.3, 24.6), A0(41.6, 30)] };
-      return { at: A0(39.45, 15.1), ry: Math.PI, st: A0(39.65, 16.7), yaw: Math.PI * 1.04, way: [A0(41.3, 24.6), A0(41.2, 21.2)], out: [A0(41.2, 21.2), A0(41.6, 30)] };
+      if (isYose()) return { at: A0(42.95, 10.4), ry: Math.PI, st: A0(42.8, 12.05), yaw: Math.PI * 0.98, way: [A0(43.75, 25), A0(43.8, 18.5), A0(43.5, 15.4)], out: [A0(43.5, 15.4), A0(43.8, 18.5), A0(43.75, 25)] };
+      if (SH.ulamSteps && SH.ulamSteps.mode === "tiferet") return { at: A0(39.2, 20.1), ry: -HP, st: A0(40.75, 20.0), yaw: -HP, way: [A0(41.35, 24.6), A0(41.3, 21.5), A0(41.1, 20.4)], out: [A0(41.1, 20.4), A0(41.3, 21.5), A0(41.35, 24.6), A0(41.6, 30)] };
+      return { at: A0(39.45, 15.1), ry: Math.PI, st: A0(39.65, 16.7), yaw: Math.PI * 1.04, way: [A0(41.35, 24.6), A0(41.3, 21.5), A0(41.14, 20.3), A0(40.4, 18.7)], out: [A0(40.4, 18.7), A0(41.14, 20.3), A0(41.3, 21.5), A0(41.35, 24.6), A0(41.6, 30)] };
     };
     SC.kiyor = (a) => {
       { const P7 = panAt(); a.put("machtaS", P7.at[0], null, P7.at[1], 0, P7.ry); }   // "והרי המחתה נתונה במקצוע בין הכבש למזבח, במערבו של כבש"
@@ -3124,7 +3131,8 @@
     };
     SC.terumah = (a) => {
       const P7 = panAt(), pan = P7.st;
-      if (P7.way) a.walk("t", [...a.path(a.from("t", pan), P7.way[0]), ...P7.way.slice(1), pan], 0, 4.2, { yaw: P7.yaw }); else a.go("t", pan, 0, 4.2, { yaw: P7.yaw });
+      // (raw: הנתיב הצר נכתב נקודה אחר נקודה, בין אבן הבור לדרך ליסוד - בלי העקיפה, שמוציאה כל נקודה אל מחוץ לעיגול שסביב אבן הבור; היא חלה רק על הדרך עד אליו וממנו והלאה)
+      if (P7.way) a.walk("t", [...avoidKiyor(a.path(a.from("t", pan), P7.way[0]), true), ...P7.way.slice(1), pan], 0, 4.2, { yaw: P7.yaw, raw: true }); else a.go("t", pan, 0, 4.2, { yaw: P7.yaw });
       a.hold("t", "machtaS", "R", 4.4);
       // EAST_UP_211 (the refuter, R-12): "בכל יום כהנים עולים במזרחו של כבש ויורדין במערבו" (Yoma 4:5; 55:35) - every ascent of the
       // demonstration runs on the ramp's EAST half (x 58..61; its middle 55.5) and every descent on the west half. Until this fix the
@@ -3137,7 +3145,8 @@
       // below, round the ramp's foot to its east (the user, 19:35: "מאושר"; no source names it) and north some ten amot (Tamid 1:4;
       // the Tiferet Yisrael, 818:126 "עד י' אמות מתחלת תחתית הכבש"). Until 2.0.12 he went down straight from the coals, no circuit.
       const SC0 = A(59.0, 4.7);   // by the heap's south-west foot, his face to its heart
-      a.walk("t", [pan, ...P7.out, A(46.6, 41.9), A(49.6, 41.9), A(60.2, 41.7), A(60.0, 12.2), A(59.6, 8.0), SC0], 4.8, 10.6, { hold: true, yaw: 2.6 });
+      { const up = [A(46.6, 41.9), A(49.6, 41.9), A(60.2, 41.7), A(60.0, 12.2), A(59.6, 8.0), SC0], n = P7.out.length;
+        a.walk("t", n ? [pan, ...P7.out.slice(0, n - 1), ...avoidKiyor([P7.out[n - 1], ...up], true)] : [pan, ...up], 4.8, 10.6, { hold: true, yaw: 2.6, raw: n > 0 }); }
       a.pose("t", "scoop", 10.8, 14);
       a.fx("coals", 11.2);   // SOUND_211
       a.set("coalsS", 1, 13);
@@ -3676,7 +3685,7 @@
       a.hold("mc", "machtaG", "R", 19.8);
       a.tag("mc", "מי שזכה במחתה", 9.5);
     };
-    const stepsSpot = (i, n) => [34.6 - (i % 2) * 1.6, -13 + (i / Math.max(1, n - 1)) * 26];
+    const stepsSpot = (i, n) => offLid([34.6 - (i % 2) * 1.6, -13 + (i / Math.max(1, n - 1)) * 26]);   // LID_CLEAR_701: מי שמקומו על מעלות האולם נופל על מכסה הבור - עומד לידו
     SC.magrefa = (a) => {
       a.hold("b4", "magrefa", "R", 0);
       a.go("b4", [38.2, -6], 0, 5, { hold: true, yaw: -HP });
@@ -3940,7 +3949,8 @@
     // המכסה. אז הם ממתינים מצפון לשולחן או ממזרחו - במקום הראשון שהוא על אבני הרצפה ופנוי
     const trWait = () => {
       const tb = tableAt("marble"), L = KLAY(), off7 = (p) => !L || !L.P || !(L.wellR > 0) || Math.hypot(p[0] - L.P[0], p[1] - L.P[1]) >= L.wellR + 0.36;
-      const C7 = [{ p: [[tb[0] - 1.3, tb[1] - 0.4], [tb[0] - 1.3, tb[1] + 0.4]], yaw: HP }, { p: [[tb[0] - 1.0, tb[1] - 1.45], [tb[0] - 0.15, tb[1] - 1.45]], yaw: 0 }, { p: [[tb[0] + 1.3, tb[1] - 0.4], [tb[0] + 1.3, tb[1] + 0.4]], yaw: -HP }];
+      const C7 = [{ p: [[tb[0] - 1.3, tb[1] - 0.4], [tb[0] - 1.3, tb[1] + 0.4]], yaw: HP }, { p: [[tb[0] - 1.0, tb[1] - 1.45], [tb[0] - 0.15, tb[1] - 1.45]], yaw: 0 }, { p: [[tb[0] + 1.3, tb[1] - 0.4], [tb[0] + 1.3, tb[1] + 0.4]], yaw: -HP },
+        { p: [[tb[0] - 1.3, tb[1] + 1.45], [tb[0] - 1.3, tb[1] + 2.25]], yaw: HP }];   // (והאחרון - ממערב לשולחן הכסף)
       return C7[0].p.every(off7) ? C7[0] : C7.slice(1).find((c) => c.p.every((q) => off7(q) && !kBlocked(q[0], q[1], 2))) || C7[0];
     };
     const SFALIM_POUR = [44.15, 8.3];   // POUR_JUG_501: קרוב יותר (היה 44.4, 7.45), כדי שפי הכד הנוטה יהיה מעל הספל   // SFALIM_303: where the priest of the libations stands to pour into the wine's bowl (40-altar.js: x 43.95, z 9.4) - the jug in his right hand, west of him and 1.95 before him, over its middle
