@@ -859,6 +859,7 @@
     const apply = (t) => {
       const d = build(), A = AL(), WY = ways(A), K1 = d.k1, K2 = d.k2, T = times();
       for (const k of ORDER) for (const m of d.marks[k]) m.visible = false;
+      if (d.mz) d.mz.visible = true;   // MIZ_BACK_701 (24.12.2026): בהדגמת עולת העוף (birdOnly) המזרק מוסתר, ולא חזר: מי שפתח אחריה את חטאת בהמה ראה את הכהן נותן את הדם בלי מזרק
       d.drip.begin(); d.pool.visible = false; d.spots.visible = d.streak.visible = d.bpool.visible = false; d.bird.g.visible = false; d.bird.cut.visible = false;
       // ---- the first priest: up, round the four horns, down to the yesod
       const PU = hw(A, WY.up), PD = hw(A, WY.down);
