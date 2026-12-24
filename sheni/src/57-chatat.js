@@ -721,6 +721,18 @@
         out: { se: [1, 1], ne: [1, -1], nw: [-1, -1], sw: [-1, 1] } };
     };
     const H = (A, x, y, lz) => [x, y, lz + A.D];   // the altar's frame to the house's (its place)
+    // BIRD_FLOOR_701 (נמצא בסריקה האחרונה, 24.12.2026): מקומו של הכהן שמולק את חטאת העוף, אצל הקרן הדרומית־מערבית. לתוספות יום טוב בור הכיור שם, ומכסהו מעץ,
+    // ורגליו עמדו על שפת המכסה. עכשיו הוא עומד על אבני הרצפה: ״צריך שיהיה עומד על הרצפה. ואם היה דבר חוצץ בינו ובין הקרקע... פסל״ (רמב״ם, ביאת מקדש ה, יז; 340:94).
+    // מקומו: בין המכסה לקצה הקרן כשיש שם מקום (במזבח הראשון של רבי יוסי), ואם אין - מצפון למכסה, קרוב לו ככל האפשר
+    const birdZ = (A) => {
+      const z0 = A.z1 - 3.4, L = SH.kiyorLayout;
+      if (!L || !L.P || !(L.wellR > 0)) return z0;
+      const dx = A.x0 - 0.65 - L.P[0], r = L.wellR + 0.36, c = L.P[1] - A.D;
+      if (Math.abs(dx) >= r) return z0;
+      const h = Math.sqrt(r * r - dx * dx);
+      if (z0 <= c - h || z0 >= c + h) return z0;
+      return c + h <= A.z1 - 1.3 ? c + h : c - h;   // (הקיר שלפניו נגמר ב־A.z1 - 1)
+    };
     // ---- the build
     let D = null;
     const build = () => {
@@ -897,7 +909,7 @@
       } else if (d.mz.userData.blood) d.mz.userData.blood.visible = true;
       if (t > T.pour0 + 0.8) { const pp = CH.poolSet ? CH.pool : _s.set(yb[0], yb[1] + 0.02, yb[2]); d.pool.visible = true; d.pool.position.set(pp.x, yb[1] + 0.012, pp.z); const g = win(t, T.pour0 + 0.8, T.pour1); d.pool.scale.set(0.3 + 0.7 * g, 1, 0.3 + 0.7 * g); }
       // ---- the second priest, the bird, at the south-west corner below - on the floor west of the yesod, his face east to the wall
-      const wx = A.x0 + 1.0, bz = A.z1 - 3.4, kx = A.x0 - 0.65;   // the wall's face (over the west yesod) and the place by the corner
+      const wx = A.x0 + 1.0, bz = birdZ(A), kx = A.x0 - 0.65;   // the wall's face (over the west yesod) and the place by the corner
       stand(K2, kx, fl(kx, bz + A.D, F + 14, 30), bz + A.D, Math.PI / 2, t >= T.haza0 ? 0.18 : 0);
       rest(K2);
       if (t >= T.bird0 - 3) {
@@ -974,7 +986,7 @@
       const ramp = [V(77, F + 15, 33), V(59, F + 3, 27)], se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
       const down = [V(A.x0 + 4, F + 26, A.z1 + 36), V(A.x0 + 16, F + 3, A.z1 + 8)], low = [V(A.x0 - 9.5, F + 5.6, A.z1 + 2.2), V(A.x0 + 1.2, F + 3.6, A.z1 - 3.2)];   // (the bird's blood below the red line, the sovev over it)
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
-      const bird = [V(A.x0 - 2.6, F + 3.7, A.z1 - 3.4 - 2.9), V(A.x0 + 0.35, F + 2.2, A.z1 - 3.4)];
+      const bz9 = birdZ(A), bird = [V(A.x0 - 2.6, F + 3.7, bz9 - 2.9), V(A.x0 + 0.35, F + 2.2, bz9)];
       return [[0, ...ramp], [T.horn[0] - 3, ...ramp], [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
         [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
         [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.1, ...bird], [T.end, ...bird]];
