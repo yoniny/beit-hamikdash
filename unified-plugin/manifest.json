@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.beit-hamikdash.rishon-3d-model",
   "name": "בית המקדש",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "description": "לא רק לראות את המקדש — לראות אותו עובד: שני הבתים בתלת־ממד, עשרות הדגמות, המחלוקות במתג, וכל מקור — בלחיצה באוצריא.",
   "author": "יוני מאיר ויוסי כהן (Yossi Cohen), shalomke",
   "homepage": "https://github.com/yoniny/beit-hamikdash",
