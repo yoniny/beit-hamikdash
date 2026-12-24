@@ -3982,6 +3982,7 @@
               const spr = grp ? grp.children.find((q) => q.userData && q.userData.label === l) : null;
               if (spr) spr.position.y += dy;
             }
+            try { if (ctx.shared.lulKind) ctx.shared.lulKind.refresh(); } catch (_) {}   // LUL_FLAT_701: הלול ומעלותיו בגובה הרצפה שנבחרה
             if (ctx.requestRender) ctx.requestRender();
             return this.current;
           }

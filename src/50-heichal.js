@@ -1309,19 +1309,42 @@
       // the openings' reveals (the walls are hollow boxes): thin plates just outside the box, in the two walls' thickness, and the cut
       // ends of the chambers' floor beams
       const hw = CO.xDevirW - WT[1], cw = hw - 6;   // -69.5: the house wall's outer face at the second story; -75.5: the chamber wall's inner face
-      const plate = (len, h, d, mat, xc, y, z) => { const m = H.box(g, len, h, d, mat, xc, y, z); m.userData.noHole = true; m.castShadow = false; return m; };
-      for (const [xa, xb] of [[hw, CO.xDevirW], [YW, cw]]) {
-        const len = xb - xa, xc = (xa + xb) / 2;
-        plate(len, LB.y1 - LB.y0 + 0.04, 0.04, M.stone, xc, LB.y0 - 0.02, -2.03);
-        plate(len, LB.y1 - LB.y0 + 0.04, 0.04, M.stone, xc, LB.y0 - 0.02, 2.03);
-        plate(len, 0.04, 4.1, M.stone, xc, LB.y0 - 0.05, 0);
-        plate(len, 0.04, 4.1, M.stone, xc, LB.y1 + 0.01, 0);
-      }
-      // the first story's wall is an amah thicker (the ledge): its part of the reveal, under the ledge
-      for (const sz of [-2.03, 2.03]) plate(WT[0] - WT[1], ST[0] - LB.y0 + 0.02, 0.04, M.stone, hw - (WT[0] - WT[1]) / 2, LB.y0 - 0.02, sz);
-      plate(WT[0] - WT[1], 0.04, 4.1, M.stone, hw - (WT[0] - WT[1]) / 2, LB.y0 - 0.05, 0);
-      for (const by of [ST[0], ST[1]]) for (const sz of [-2.03, 2.03]) plate(hw - cw, 1, 0.04, M.cedar, (hw + cw) / 2, by, sz);   // the beams 17..18 and 23..24
-      ctx.labels.push({ text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: YW - 2, y: F + 13.6, z: 0, size: 1.6 });
+      // LUL_KIND_701 (יוני, 24.12.2026 07:42: ״א ותוסיף גם מתג עם חלון קטן רשי ותוס׳״; ועל הגודל, 07:46: ״ב״ - כבבית שני): שתי צורות ללול. "door" (ברירת המחדל) -
+      // פתח גבוה שמונה; "window" - חלון קטן, אמה על אמה, וספו שלוש אמות מעל רצפת הדביר שבמערבו (אין לזה מקור - הכרעת יוני): בלי מעלות ובלי מעבר.
+      // LUL_FLAT_701: כשהרצפה שטוחה (רמב״ם) היא נמוכה בארבע אמות, והלול ומעלותיו נשארו עד עכשיו בגובהם - ארבע אמות מעל הרצפה. לכן כל חלק נבנה בשני גבהים
+      // (slope - ברירת המחדל בבית ראשון, flat), ומוצג לפי הצורה ולפי הרצפה
+      const WIN = 1, WIN_UP = 3, PT = { door: { slope: [], flat: [] }, window: { slope: [], flat: [] } };
+      let into = null, kind = "door", lvl = "slope";
+      const plate = (len, h, d, mat, xc, y, z) => { const m = H.box(g, len, h, d, mat, xc, y, z); m.userData.noHole = true; m.castShadow = false; if (into) into.push(m); return m; };
+      const doorPlates = (y0, y1) => {
+        for (const [xa, xb] of [[hw, CO.xDevirW], [YW, cw]]) {
+          const len = xb - xa, xc = (xa + xb) / 2;
+          plate(len, y1 - y0 + 0.04, 0.04, M.stone, xc, y0 - 0.02, -2.03);
+          plate(len, y1 - y0 + 0.04, 0.04, M.stone, xc, y0 - 0.02, 2.03);
+          plate(len, 0.04, 4.1, M.stone, xc, y0 - 0.05, 0);
+          plate(len, 0.04, 4.1, M.stone, xc, y1 + 0.01, 0);
+        }
+        // the first story's wall is an amah thicker (the ledge): its part of the reveal, under the ledge
+        for (const sz of [-2.03, 2.03]) plate(WT[0] - WT[1], ST[0] - y0 + 0.02, 0.04, M.stone, hw - (WT[0] - WT[1]) / 2, y0 - 0.02, sz);
+        plate(WT[0] - WT[1], 0.04, 4.1, M.stone, hw - (WT[0] - WT[1]) / 2, y0 - 0.05, 0);
+        for (const by of [ST[0], ST[1]]) if (by < y1) for (const sz of [-2.03, 2.03]) plate(hw - cw, 1, 0.04, M.cedar, (hw + cw) / 2, by, sz);   // the beams 17..18 and 23..24
+      };
+      const winPlates = (y0) => {
+        const y1 = y0 + WIN, k = y0 >= ST[0] ? 1 : 0, zz = WIN / 2 + 0.03;   // הקומה שהחלון בה, ועובי כותל הבית שם
+        for (const [xa, xb] of [[CO.xDevirW - WT[k], CO.xDevirW], [YW, cw]]) {
+          const len = xb - xa, xc = (xa + xb) / 2;
+          for (const sz of [-zz, zz]) plate(len, WIN + 0.04, 0.04, M.stone, xc, y0 - 0.02, sz);
+          plate(len, 0.04, WIN + 0.1, M.stone, xc, y0 - 0.04, 0);
+          plate(len, 0.04, WIN + 0.1, M.stone, xc, y1, 0);
+        }
+      };
+      const DY = 4;   // כמה הרצפה המשופעת עולה עד הדביר (LB בנוי לפיה)
+      into = PT.door.slope; doorPlates(LB.y0, LB.y1); into = PT.door.flat; doorPlates(LB.y0 - DY, LB.y1 - DY);
+      into = PT.window.slope; winPlates(F + DY + WIN_UP); into = PT.window.flat; winPlates(F + WIN_UP); into = null;
+      ctx.labels.push({ text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: YW - 2, y: F + 13.6, z: 0, size: 1.6, layer: "lulDoor" },
+        { text: "לול קטן אחורי בית הכפורת — חלון קטן (רש״י, זבחים נה:)", x: YW - 2, y: F + 11, z: 0, size: 1.6, layer: "lulWindow" });
+      // (תווית לכל צורה. לא בין השכבות הנמנות, כדי שמצגת שמחזירה שכבות לא תיגע בהן)
+      for (const [k, m] of [["lulDoor", "door"], ["lulWindow", "window"]]) Object.defineProperty(ctx.layers, k, { value: { get visible() { return kind === m; }, set visible(_) {} }, enumerable: false, configurable: true });
       // LUL_RAIL_603 (יוני, 16.12.2026: ״הוסף מעקה״): מעקה לגרם - עמודים כל כשתי אמות ומאחז משופע, גובה אמה ושליש (כמעקות שאר המעלות); sides - צדי הגרם שבהם המעקה
       const railFlight = (gS, o, sides, mat) => {
         const tread = o.tread || 0.75, n = o.steps, rise = o.totalRise / n, L = n * tread, HH = 1.35, hAt = (x) => Math.min(n, Math.floor(x / tread) + 1) * rise;
@@ -1337,14 +1360,15 @@
       // הקודשים. הלול כאן גבוה ארבע מרצפת הלשכה שבאמצע (שהיא בקומה הראשונה של היציע), ועשר מרצפת העזרה שמאחורי הבית (נמדד). לכן: (1) בתוך
       // הלשכה - משטח אבן ברוחב הלול, בגובה סף הלול, מכותל הלשכה עד כותל הבית; (2) מבחוץ - משטח לפני הפתח, ועשרים מעלות של חצי אמה לאורך
       // הכותל, מצפון אליו (בין הבית לבניין שבמערב אין עשר אמות לגרם ישר). כל אלה - בחירות מודל
-      { const top = LB.y0 - 0.02, lx = YW - 3;
-        plate(hw - cw, top - F, 4, M.stone, (cw + hw) / 2, F, 0);   // המשטח שבתוך הלשכה
+      const doorWay = (y0) => { const top = y0 - 0.02, lx = YW - 3, add = (o) => { if (into) into.push(o); return o; };
+        if (top - F > 0.05) plate(hw - cw, top - F, 4, M.stone, (cw + hw) / 2, F, 0);   // המשטח שבתוך הלשכה (ברצפה השטוחה הסף בגובה רצפת הלשכה, ואין בו צורך)
         plate(3, top - AZ, 4.2, M.stoneSmooth, lx + 1.5, AZ, 0);       // המשטח שלפני הפתח, מבחוץ
         const n = Math.max(1, Math.round((top - AZ) / 0.5));
         const so = { width: 3, totalRise: top - AZ, steps: n, dir: "S", x: lx + 1.5, y: AZ, z: -2.1 - n * 0.5, tread: 0.5, mat: M.stoneSmooth };
-        railFlight(H.stairs(g, so), so, [1], M.bronze || M.gold);   // המעקה בצד הפתוח (מערב); הכותל בצד השני
+        add(railFlight(H.stairs(g, so), so, [1], M.bronze || M.gold));   // המעקה בצד הפתוח (מערב); הכותל בצד השני
         // ומעקה על המשטח שלפני הפתח - במערב ובדרום (מצפון באות המעלות, ובמזרח הכותל)
-        for (const [w, d, x, z] of [[0.1, 4.2, lx + 0.06, 0], [3, 0.1, lx + 1.5, 2.05]]) { const r = H.box(g, w, 1.35, d, M.bronze || M.gold, x, top, z); r.userData.noHole = true; } }
+        for (const [w, d, x, z] of [[0.1, 4.2, lx + 0.06, 0], [3, 0.1, lx + 1.5, 2.05]]) { const r = add(H.box(g, w, 1.35, d, M.bronze || M.gold, x, top, z)); r.userData.noHole = true; } };
+      into = PT.door.slope; doorWay(LB.y0); into = PT.door.flat; doorWay(LB.y0 - DY); into = null;
       const find = () => {
         meshes = [];
         const bb = new Box3();
@@ -1369,6 +1393,21 @@
       // stayed: the outer 0.8 of the chamber wall (x -81.5..-80.7) and the devir's inner amah were not cut, and the lul was not seen from
       // either side. The box's two x ends follow the traksin's map (the Rambam's: the map is x -> x, the box as built)
       let mapX0 = LB.x0, mapX1 = LB.x1;
+      // LUL_KIND_701, LUL_FLAT_701: הצורה והרצפה שנבחרו - החיתוך, ומה מוצג
+      const Y0 = LB.y0, Y1 = LB.y1;
+      const applyKind = () => {
+        const S = ctx.shared.floorSlope, win = kind === "window", dy = S && S.current === "rambam" ? DY : 0;
+        lvl = dy ? "flat" : "slope";
+        LB.y0 = win ? F + DY + WIN_UP - dy : Y0 - dy; LB.y1 = win ? LB.y0 + WIN : Y1 - dy; LB.z0 = win ? -WIN / 2 : -2; LB.z1 = -LB.z0;
+        planes[2].constant = LB.y0; planes[3].constant = -LB.y1; planes[4].constant = LB.z0; planes[5].constant = -LB.z1;
+        lbox.min.y = LB.y0; lbox.max.y = LB.y1; lbox.min.z = LB.z0; lbox.max.z = LB.z1;
+        for (const a in PT) for (const b in PT[a]) for (const o of PT[a][b]) o.visible = a === kind && b === lvl;
+        meshes = null;
+        try { if (ctx.shared.solidsChanged) ctx.shared.solidsChanged(); } catch (_) {}
+        if (ctx.requestRender) ctx.requestRender();
+      };
+      applyKind();
+      ctx.shared.lulKind = { get mode() { return kind; }, keys: ["door", "window"], set(m) { const k = m === "window" ? "window" : "door"; if (k !== kind) { kind = k; applyKind(); } return kind; }, refresh: applyKind, get box() { return LB; } };
       const followTraksin = () => {
         const TR = ctx.shared.traksin, mp = TR && typeof TR.map === "function" ? TR.map : null;
         const a = mp ? mp(LB.x0) : LB.x0, b = mp ? mp(LB.x1) : LB.x1;

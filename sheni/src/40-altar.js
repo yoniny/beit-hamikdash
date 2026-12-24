@@ -2388,7 +2388,8 @@
       const half = Math.hypot(B[0] - P[0], B[1] - P[1]) / 2, ux = (B[0] - P[0]) / (2 * half), uz = (B[1] - P[1]) / (2 * half);
       const t0 = half >= ARM0 ? 0 : Math.sqrt(ARM0 * ARM0 - half * half), mx = (P[0] + B[0]) / 2, mz = (P[1] + B[1]) / 2;
       let C = null, best = 1e9;
-      for (const sg of [1, -1]) for (let dt = 0; dt <= 4.01; dt += 0.25) {
+      // KIYOR_FAR_701: כשאין מקום פנוי עד ארבע אמות - מחפשים עד שמונה. בצירוף אחד (מעלות האולם של תפארת ישראל, המזבח של רבי יוסי והכבשים של התוספות) המוכני עמד בתוך שני השולחנות
+      for (const [d0, d1] of [[0, 4.01], [4.25, 8.01]]) if (!C) for (const sg of [1, -1]) for (let dt = d0; dt <= d1; dt += 0.25) {
         const t = t0 + dt, cx = mx - uz * t * sg, cz = mz + ux * t * sg;
         if (!clear(cx, cz, 1.45) || Math.hypot(cx - P[0], cz - P[1]) < W / 2 + 1.5) continue;
         const cost = dt * 2 + stepMax(st, cx - 1.2, cx + 1.2) + (cx < foot - 1.2 && kind === "tyt" ? 1 : 0);

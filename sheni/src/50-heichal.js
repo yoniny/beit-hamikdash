@@ -3280,12 +3280,26 @@
       const box = new Box3(new Vector3(B.x0, B.y0, B.z0), new Vector3(B.x1, B.y1, B.z1));
       const clones = new Map();
       let meshes = null, built = false;
+      // LUL_KIND_701 (יוני, 24.12.2026 07:42: ״א ותוסיף גם מתג עם חלון קטן רשי ותוס׳״; ועל הגודל, 07:46: ״ב״): שתי צורות ללול. "door" (ברירת המחדל) - פתח
+      // גבוה שמונה, כגרסה שלפנינו וכתפארת ישראל. "window" - חלון קטן: רש״י (״כמין חלון״), ותוספות כהבנת הרש״ש, שמוחק ״גבוה שמונה אמות״. החלון אמה על אמה, וספו
+      // שלוש אמות מעל רצפת קודש הקדשים (אין לזה מקור - הכרעת יוני). בחלון אין מעלות מן העזרה, ואין בו מעבר. ctx2.shared.lulKind = { mode, set(m) }
+      const WIN = 1, WIN_UP = 3;
+      let kind = "door", hidPl = [];
+      const doorP = [], winP = [], wSides = [], wSills = [], wHeads = [], midP = [], outP = { flat: [], slope: [] };   // midP - כשבגובה החלון עומדת המחיצה שבין שני התאים העליונים
       // the openings' reveals (the walls are hollow boxes): thin plates just outside the box, in the two walls' thickness
       const sides = [], sills = [], heads = [];
       for (const [xc, len] of [[-68.5, 6], [-80, 5], [-65.1, 0.8]]) {   // LUL_INNER_603: ועוד קטע - חיפוי הכותל שבתוך קודש הקודשים
         for (const m of [H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, -2.03), H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, 2.03)]) { m.userData.noHole = true; sides.push(m); }
         const sl = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y0 - 0.05, 0), hd = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y1 + 0.01, 0);
         sl.userData.noHole = hd.userData.noHole = true; sills.push(sl); heads.push(hd);
+      }
+      doorP.push(...sides, ...sills, ...heads);
+      for (const m of doorP) m.userData.noSlope = true;   // LUL_SLOPE_701: לוחות הלול מקבלים את גובהם מן הלול עצמו (fit), ולא מן הקבוצה שעולה עם הרצפה - עד עכשיו הסף הפנימי עלה פעמיים, ועמד באמצע הפתח
+      for (const [xc, len] of [[-68.5, 6], [-80, 5], [-65.1, 0.8], [-74.5, 6]]) {   // (האחרון - המחיצה)
+        const q = [H2.box(g, len, WIN + 0.04, 0.04, M2.marble, xc, F, -WIN / 2 - 0.03), H2.box(g, len, WIN + 0.04, 0.04, M2.marble, xc, F, WIN / 2 + 0.03),
+          H2.box(g, len, 0.04, WIN + 0.1, M2.marble, xc, F, 0), H2.box(g, len, 0.04, WIN + 0.1, M2.marble, xc, F, 0)];
+        for (const m of q) { m.userData.noHole = m.userData.noSlope = true; m.visible = false; }
+        wSides.push(q[0], q[1]); wSills.push(q[2]); wHeads.push(q[3]); (xc === -74.5 ? midP : winP).push(...q);
       }
       // LUL_RAIL_603 (יוני, 16.12.2026: ״הוסף מעקה״): מעקה לגרם - עמודים כל כשתי אמות ומאחז משופע, גובה אמה ושליש (כמעקות שאר המעלות); sides - צדי הגרם שבהם המעקה
       const railFlight = (gS, o, sides, mat) => {
@@ -3304,29 +3318,57 @@
       // שהלול חותך (raycast-bounds.js, LUL_WALK_603)
       { const top = F + houseRise(-65.4), rise = top - 16, n = Math.max(1, Math.round(rise / 0.5));
         const so = { width: 4, totalRise: rise, steps: n, dir: "E", x: B.x0 - n * 0.5, y: 16, z: 0, tread: 0.5 };
-        railFlight(H2.stairs(g, so), so, [-1, 1], M2.bronze).userData.warpAt = [B.x0, 0];   // (המעלות זזות עם ראשן, כמו מעלות השערים; ומעקה משני צדיהן)
-        ctx2.shared.lulStairs = { x0: so.x, x1: B.x0, hw: so.width / 2 };   // LUL_STAIRS_701: מקום הגרם (במספרי הבית; מוצג מוזז עם ראשו) - להולכים שעוברים מאחורי הבית (55-tamid.js)
+        const fl = railFlight(H2.stairs(g, so), so, [-1, 1], M2.bronze); fl.userData.warpAt = [B.x0, 0];   // (המעלות זזות עם ראשן, כמו מעלות השערים; ומעקה משני צדיהן)
+        outP.flat.push(fl); outP.lane = { x0: so.x, x1: B.x0, hw: so.width / 2 };
+        ctx2.shared.lulStairs = outP.lane;   // LUL_STAIRS_701: מקום הגרם (במספרי הבית; מוצג מוזז עם ראשו) - להולכים שעוברים מאחורי הבית (55-tamid.js)
         // מפתן מראש המעלות אל תוך הלול - שלא יישאר רווח בין המעלה העליונה ללוח שבעובי הכותל (נמדד: שלוש עשיריות אמה, וההולך נפל בו)
-        const th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0); th.userData.noHole = true; th.userData.warpAt = [B.x0, 0]; }
-      const lulL = { text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: -84.6, y: F + 9.6, z: 0, size: 1.2 };
-      ctx2.labels.push(lulL);
+        const th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0); th.userData.noHole = true; th.userData.warpAt = [B.x0, 0]; outP.flat.push(th); }
+      // LUL_SLOPE_701: כשהרצפה משופעת (רש״י) סף הלול גבוה ארבע אמות יותר, והמעלות נשארו עד עכשיו בגובהן הקודם - ארבע אמות מתחת לפתח. בשיפוע - כבבית ראשון: משטח
+      // לפני הפתח, ועשרים מעלות של חצי אמה לאורך הכותל, מצפון אליו (בחירת מודל)
+      { const top = F + HOUSE_SLOPE.rise, x = B.x0 - 1.5, n = Math.max(1, Math.round((top - 16) / 0.5)), z0 = -2.1 - n * 0.5;
+        const so = { width: 3, totalRise: top - 16, steps: n, dir: "S", x, y: 16, z: z0, tread: 0.5 }, fl = railFlight(H2.stairs(g, so), so, [1], M2.bronze);
+        const ld = H2.box(g, 3, top - 16, 4.2, M2.stoneSmooth, x, 16, 0), th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0);
+        const rl = [[0.1, 4.2, B.x0 - 2.94, 0], [3, 0.1, x, 2.05]].map(([w, d, rx, rz]) => H2.box(g, w, 1.35, d, M2.bronze, rx, top, rz));   // מעקה המשטח, במערב ובדרום
+        for (const o of [fl, ld, th, ...rl]) { o.userData.warpAt = [B.x0, 0]; o.userData.noHole = true; o.visible = false; outP.slope.push(o); }
+        // ובתוך התא (רצפתו 22) - משטח אבן ברוחב הלול ובגובה ספו, מכותל התא עד כותל הבית; בלעדיו ההולך נופל שם אל רצפת התא
+        { const br = H2.box(g, 6.2, top - F - 0.02, 4, M2.stoneSmooth, -74.5, F, 0); br.userData.noHole = true; br.visible = false; outP.slope.push(br); }
+        outP.laneS = { x0: B.x0 - 3, x1: B.x0, hw: -z0 }; }
+      const lulL = { text: "לול קטן אחורי בית הכפורת — גבוה שמונה אמות (זבחים נה:)", x: -84.6, y: F + 9.6, z: 0, size: 1.2, layer: "lulDoor" };
+      const lulW = { text: "לול קטן אחורי בית הכפורת — חלון קטן (רש״י, זבחים נה:)", x: -84.6, y: F + 5.6, z: 0, size: 1.2, layer: "lulWindow" };
+      ctx2.labels.push(lulL, lulW);
+      // (תווית לכל צורה. לא בין השכבות הנמנות, כדי שמצגת שמחזירה שכבות לא תיגע בהן)
+      for (const [k, m] of [["lulDoor", "door"], ["lulWindow", "window"]]) Object.defineProperty(ctx2.layers, k, { value: { get visible() { return kind === m; }, set visible(_) {} }, enumerable: false, configurable: true });
       // its height now: the sill on the Holy of Holies' floor at its west end (the floor's slope, houseRise), the head eight over it - under the roof
       const fit = () => {
         const CRk = ctx2.shared.cellsReading, roof = CRk && CRk.roof ? CRk.roof() : 34;
-        const y0 = F + houseRise(-65.4), y1 = Math.min(y0 + 8, roof);
+        const y0 = F + houseRise(-65.4), y1 = Math.min(y0 + 8, roof), win = kind === "window", w0 = y0 + WIN_UP, w1 = w0 + WIN, hz = win ? WIN / 2 : 2;
         // LUL_FLICKER_701 (דיווח, 22.12.2026: ״למה הריצפה מתחת הדמות מהבהבת?״): החיתוך התחיל בדיוק בגובה רצפת התא שהלול עובר בו (22),
         // והרצפה נחתכה ולא נחתכה לסירוגין בכל תנועה של המבט. עכשיו הוא מתחיל מעט מעליה (ומתחת ללוח הפתח שבה, 22.02, שהבהב כמותה), והסף שבעובי הכתלים מעט מעליו
-        B.y0 = y0; B.y1 = y1; planes[2].constant = y0 + 0.0008; planes[3].constant = -y1; box.min.y = y0; box.max.y = y1;
+        B.y0 = win ? w0 : y0; B.y1 = win ? w1 : y1; B.z0 = -hz; B.z1 = hz;
+        planes[2].constant = win ? w0 : y0 + 0.0008; planes[3].constant = -B.y1; planes[4].constant = planes[5].constant = -hz; box.min.y = B.y0; box.max.y = B.y1; box.min.z = -hz; box.max.z = hz;
         const h = y1 - y0 + 0.04;
         for (const m of sides) { m.scale.y = h / 8.04; m.position.y = y0 - 0.02 + h / 2; }
         for (const m of sills) m.position.y = y0 + 0.005;   // LUL_FLICKER_701: ראשו 0.025 מעל הרצפה
         for (const m of heads) m.position.y = y1 + 0.01 + 0.02;
-        lulL.y = y1 + 1.6;
-        try { const lg = ctx2.scene.getObjectByName("labels"), sp = lg && lg.children.find((q) => q.userData && q.userData.label === lulL); if (sp) sp.position.y = lulL.y; } catch (_) {}
+        // LUL_KIND_701: לוחות החלון בגובהם, ומה מוצג בכל צורה
+        for (const m of wSides) m.position.y = w0 - 0.02 + (WIN + 0.04) / 2;
+        for (const m of wSills) m.position.y = w0 - 0.02;
+        for (const m of wHeads) m.position.y = w1 + 0.02;
+        const FL = CRk && CRk.mode === "rambam" ? HT_RM[rmKey()].o : ST_NOW(), slope = HOUSE_SLOPE.on;
+        for (const m of doorP) m.visible = !win;
+        for (const m of winP) m.visible = win;
+        for (const m of midP) m.visible = win && w0 > FL[2] - 0.01 && w1 < FL[3] - 0.6;
+        for (const m of outP.flat) m.visible = !win && !slope;
+        for (const m of outP.slope) m.visible = !win && slope;
+        ctx2.shared.lulStairs = win ? null : slope ? outP.laneS : outP.lane;
+        lulL.y = y1 + 1.6; lulW.y = w1 + 1.9;
+        try { const lg = ctx2.scene.getObjectByName("labels"); for (const L of [lulL, lulW]) { const sp = lg && lg.children.find((q) => q.userData && q.userData.label === L); if (sp) sp.position.y = L.y; } } catch (_) {}
       };
       const find = () => {
         meshes = [];
         const bb = new Box3();
+        for (const o of hidPl) o.visible = true;   // (הלוח שהוסתר בצורה הקודמת)
+        hidPl = [];
         g.updateMatrixWorld(true);
         g.traverse((o) => {
           if (!o.isMesh || !o.material || o.isSprite || o.userData.noHole || Array.isArray(o.material)) return;
@@ -3334,7 +3376,7 @@
             if (o.isInstancedMesh) { o.computeBoundingBox(); bb.copy(o.boundingBox).applyMatrix4(o.matrixWorld); }
             else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); }
             // LUL_FLICKER_701: לוח הפתח שברצפת התא (ראשו שתי מאיות אמה מעליה) בתוך הלול - לא מוצג, כי שוליו הדקים נראו כקו מהבהב
-            if (bb.max.y > box.min.y + 0.01 && bb.max.y < box.min.y + 0.04 && bb.max.x - bb.min.x < 6 && bb.max.z - bb.min.z < 6 && !(o.userData && o.userData.noHole)) { o.visible = false; return; }
+            if (bb.max.y > box.min.y + 0.01 && bb.max.y < box.min.y + 0.04 && bb.max.x - bb.min.x < 6 && bb.max.z - bb.min.z < 6 && !(o.userData && o.userData.noHole)) { if (kind === "door" && o.visible) { o.visible = false; hidPl.push(o); } return; }
             if (bb.intersectsBox(box)) meshes.push(o);
           } catch (_) {}
         });
@@ -3354,6 +3396,11 @@
         for (const c of clones.values()) if (c.clippingPlanes !== planes) { c.clippingPlanes = planes; c.clipIntersection = true; c.needsUpdate = true; }   // after a section
         if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;
       });
+      ctx2.shared.lulKind = { get mode() { return kind; }, keys: ["door", "window"], set(m) {
+        const k = m === "window" ? "window" : "door";
+        if (k !== kind) { kind = k; if (built) { meshes = null; fit(); g.updateMatrixWorld(true); } try { ctx2.shared.solidsChanged(); } catch (_) {} if (ctx2.requestRender) ctx2.requestRender(); }
+        return kind;
+      }, get box() { return B; } };
       return { ready() { built = true; meshes = null; fit(); } };
     })();
     // THE FOUR DOORS OF THE GREAT GATE (Middot 4:1, book 89 line 28): "וארבע דלתות היו לו, שתים בפנים ושתים בחוץ... החיצונות נפתחות לתוך
@@ -6246,7 +6293,7 @@
       g.updateMatrixWorld(true);
       const bb = new Box3(), HW2 = 10.6;
       for (const o of g.children.slice()) {
-        if (o === sg || o.isLight || o.isSprite || o.name === "houseSlope") continue;
+        if (o === sg || o.isLight || o.isSprite || o.name === "houseSlope" || (o.userData && o.userData.noSlope)) continue;
         try { bb.makeEmpty(); bb.setFromObject(o); } catch (_) { continue; }
         if (bb.isEmpty()) continue;
         const inside = bb.max.x <= HSx0 + 0.6 && bb.min.x >= HSx1 - 0.6 && bb.min.z >= -HW2 && bb.max.z <= HW2;
@@ -6276,6 +6323,7 @@
           if (ves) ves.updateMatrixWorld(true);
           if (wedgeM) wedgeM.updateMatrixWorld(true);
           try { LULHOLE.ready(); } catch (_) {}   // CELLS_SPLIT_502: the lul's sill on the floor
+          try { ctx2.shared.solidsChanged(); } catch (_) {}   // LUL_SLOPE_701: מעלות הלול מתחלפות עם הרצפה
           const grp = ctx2.root.getObjectByName("labels");
           for (const l of lowL) {
             const dy = (on ? 1 : -1) * rise(l.x);

@@ -2381,6 +2381,20 @@
       return clip(-dx, p[0] - x0) && clip(dx, x1 - p[0]) && clip(-dz, p[1] - z0) && clip(dz, z1 - p[1]) && t0 < t1;
     };
     const blocked = (p, q) => !inBlk(p) && !inBlk(q) && BLK.some(([x0, x1, z0, z1]) => segBox(p, q, x0, x1, z0, z1));
+    // TOS_LEG_701 (הסריקה האחרונה, 24.12.2026): בכבשים של התוספות עומדים ממערב לכבש הגדול הכבש השלישי והדרך ליסוד - גוף של שלוש אמות עד שש. הקטע הראשון והאחרון
+    // של כל הליכה חתכו את פינתו: בדרך אל הכיור וממנו האחים קפצו לרגע אל ראשו וירדו. עכשיו קטע כזה אינו נבחר, והולכים סביב הפינה (CSW). אותם קווים כמו ב־kBlocked
+    const segGap = (a1, b1, c1, d1) => {   // המרחק בין שני קטעים
+      const cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+      if (cr(a1, b1, c1) * cr(a1, b1, d1) < 0 && cr(c1, d1, a1) * cr(c1, d1, b1) < 0) return 0;
+      const pd = (p, a2, b2) => { const vx = b2[0] - a2[0], vz = b2[1] - a2[1], l2 = vx * vx + vz * vz, t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((p[0] - a2[0]) * vx + (p[1] - a2[1]) * vz) / l2)) : 0; return Math.hypot(p[0] - a2[0] - vx * t, p[1] - a2[1] - vz * t); };
+      return Math.min(pd(a1, c1, d1), pd(b1, c1, d1), pd(c1, a1, b1), pd(d1, a1, b1));
+    };
+    const tosLeg = (p, q, plat) => {   // plat - רק ראשיתו של הכבש השלישי, שלוש אמות
+      if (!(SH.ramps && SH.ramps.tosafot)) return false;
+      const yo = isYose(), ox = yo ? 2 : 0, oz = (yo ? -4 : 0) + D, dx = yo ? 2.6 : 4.6;   // (SOV_DX - 40-altar.js)
+      const len = dist(p, q); if (len > 3.6) { const k = 1.6 / len, u = [q[0] - p[0], q[1] - p[1]]; [p, q] = [[p[0] + u[0] * k, p[1] + u[1] * k], [q[0] - u[0] * k, q[1] - u[1] * k]]; }   // (העומדים אצל דדי הכיור קרובים לדרך ליסוד בעצמם)
+      return segGap(p, q, [45.5 + ox, 31.93 + oz], [45.5 + ox, 27.93 + oz]) < 2.4 || !plat && (segGap(p, q, [44.41 + ox, 27.93 + oz], [44.41 + ox - dx * 0.944, 12.6 + oz]) < 1.3 || segGap(p, q, [46.41 + ox, 27.93 + oz], [46.41 + ox - dx, 11.69 + oz]) < 1.5);
+    };
     // KIYOR_PLACE_470: the laver's layout (40-altar.js ctx2.shared.kiyorLayout) - and a way kept clear of its base (and the stone block under
     // it) and of its machine: a leg that would pass through one goes round it (the shorter side, every 30 degrees)
     const KLAY = () => (SH.kiyorLayout && SH.kiyorLayout.B ? SH.kiyorLayout : null);
@@ -2489,7 +2503,8 @@
       // TABLES_LEG_701 (אותה סריקה): ולא דרך שני השולחנות (בעלי החצוצרות, בדרכם אל שולחן השיש, חתכו את פינת שולחן הכסף)
       const RT7 = SH.rampTables, tx7 = (RT7 ? RT7.marble[0] : 40) + (isYose() ? 2 : 0), tz7 = (RT7 ? (RT7.marble[1] + RT7.silver[1]) / 2 : 17.1) + (isYose() ? -4 : 0) + D;
       const off = (r) => r !== "top" && r !== "ramp", over = (a, b) => segBox(a, b, (isYose() ? 43.5 : 39.5) - 0.3, 71.6, D - 19.5, D + (isYose() ? 8.5 : 12.5)) || segBox(a, b, tx7 - 0.9, tx7 + 0.9, tz7 - 2.2, tz7 + 2.2);
-      const seeds = (REG_NODES[rp] || ["CN"]).filter((n) => !blocked(p, N[n]) && !(off(rp) && over(p, N[n])));
+      const legs = (r, ok, bad) => { const L7 = (REG_NODES[r] || ["CN"]).filter(ok); for (const lv of [0, 1]) { const g = off(r) ? L7.filter((n) => !bad(n, lv)) : L7; if (g.length) return g; } return L7; };   // מי שעומד על הדרך ליסוד עצמה - לפחות לא דרך ראשית הכבש
+      const seeds = legs(rp, (n) => !blocked(p, N[n]) && !(off(rp) && over(p, N[n])), (n, lv) => tosLeg(p, N[n], lv));
       for (const n of seeds.length ? seeds : REG_NODES[rp] || ["CN"]) { dd[n] = dist(p, N[n]); prev[n] = null; }
       const adj = {};
       for (const [a, b] of EDGES) { (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); }
@@ -2501,7 +2516,7 @@
         for (const v of adj[u] || []) { const c = dd[u] + dist(N[u], N[v]); if (dd[v] === undefined || c < dd[v]) { dd[v] = c; prev[v] = u; } }
       }
       let best = null, bc = Infinity;
-      const ends = (REG_NODES[rq] || ["CN"]).filter((n) => dd[n] !== undefined && !blocked(N[n], q) && !(off(rq) && over(N[n], q)));
+      const ends = legs(rq, (n) => dd[n] !== undefined && !blocked(N[n], q) && !(off(rq) && over(N[n], q)), (n, lv) => tosLeg(N[n], q, lv));
       for (const n of ends.length ? ends : REG_NODES[rq] || ["CN"]) if (dd[n] !== undefined && dd[n] + dist(N[n], q) < bc) { bc = dd[n] + dist(N[n], q); best = n; }
       const out = [p];
       if (best) { const chain = []; for (let n = best; n; n = prev[n]) chain.unshift(N[n]); for (const c of chain) if (dist(c, out[out.length - 1]) > 0.4) out.push(c); }
@@ -3041,8 +3056,19 @@
     // west of the drum's handles (40-altar.js: until 4.6.2 the post x 17.4, z 58.05, the handles at x 16.05 - the spot [15.15, 57.15]);
     // KIYOR_PLACE_470: by the machine wherever it stands (ctx2.shared.kiyorLayout.C)
     const wheelSpot = () => { const L = KLAY(); return L ? [L.C[0] - 2.25, L.C[1] - 0.9] : [15.15, 57.15]; };
+    // PAN_TOS_701 (הכרעת יוני, 24.12.2026, 228: ״ב״): בכבשים של התוספות הזווית שבין הכבש הגדול למזבח סגורה - הכבש השלישי ממערב לה - והכהן קפץ מעליו אליה ובחזרה.
+    // בשיטה הזאת המחתה מונחת מחוץ לכבשים הקטנים, בזווית שבין צדם המערבי למזבח, בין הדרך ליסוד לשולחנות; והוא בא אליה ויוצא ממנה על הרצפה, מדרום
+    // המקומות נמדדו (24.12.2026, מפת גבהים ליד הכבשים בכל שיטה; A0 - בלי העתקה): במזבח שבמשנה - בין הדרך ליסוד לשלחן השיש. במזבח של רבי יוסי הזווית במקום אחר
+    // (הדרך ליסוד בסופה ארבע אמות מזרחה), ושם יש רווח גדול יותר. ובמעלות האולם של תפארת ישראל, במזבח שבמשנה, אין שם אלא רצועה של אמה והשולחנות עומדים בה -
+    // המחתה מדרום להם, אצל הדרך ליסוד, והכהן ממזרח לה. way ו־out - הנתיב הצר שבין הבור, האיצטבאות והמוכני לבין הדרך ליסוד
+    const panAt = () => {
+      if (!(SH.ramps && SH.ramps.tosafot)) return { at: A(46.4, 14.1), ry: Math.PI, st: A(45.3, 15.3), yaw: Math.PI * 0.8, way: null, out: [] };
+      if (isYose()) return { at: A0(42.95, 10.4), ry: Math.PI, st: A0(42.8, 12.05), yaw: Math.PI * 0.98, way: [A0(43.75, 25), A0(43.85, 17.5)], out: [A0(43.85, 17.5), A0(43.75, 25)] };
+      if (SH.ulamSteps && SH.ulamSteps.mode === "tiferet") return { at: A0(39.2, 20.1), ry: -HP, st: A0(40.75, 20.0), yaw: -HP, way: [A0(41.3, 24.6), A0(41.25, 21.2)], out: [A0(41.25, 21.2), A0(41.3, 24.6), A0(41.6, 30)] };
+      return { at: A0(39.45, 15.1), ry: Math.PI, st: A0(39.65, 16.7), yaw: Math.PI * 1.04, way: [A0(41.3, 24.6), A0(41.2, 21.2)], out: [A0(41.2, 21.2), A0(41.6, 30)] };
+    };
     SC.kiyor = (a) => {
-      a.putA("machtaS", 46.4, 14.1, 0, Math.PI);   // "והרי המחתה נתונה במקצוע בין הכבש למזבח, במערבו של כבש"
+      { const P7 = panAt(); a.put("machtaS", P7.at[0], null, P7.at[1], 0, P7.ry); }   // "והרי המחתה נתונה במקצוע בין הכבש למזבח, במערבו של כבש"
       const WHEEL_SPOT = wheelSpot();
       a.go("t", WHEEL_SPOT, 0, 9.4, { yaw: HP });   // PACE_215: round the house and the altar
       a.pose("t", "carry", 9.6, 14.2);              // his hands on the wheel's handles
@@ -3097,8 +3123,8 @@
       a.tag("s6", "שנים עשר כהנים מקדשים בבת אחת", 8.6, 15.4);
     };
     SC.terumah = (a) => {
-      const pan = A(45.3, 15.3);
-      a.go("t", pan, 0, 4.2, { yaw: Math.PI * 0.8 });
+      const P7 = panAt(), pan = P7.st;
+      if (P7.way) a.walk("t", [...a.path(a.from("t", pan), P7.way[0]), ...P7.way.slice(1), pan], 0, 4.2, { yaw: P7.yaw }); else a.go("t", pan, 0, 4.2, { yaw: P7.yaw });
       a.hold("t", "machtaS", "R", 4.4);
       // EAST_UP_211 (the refuter, R-12): "בכל יום כהנים עולים במזרחו של כבש ויורדין במערבו" (Yoma 4:5; 55:35) - every ascent of the
       // demonstration runs on the ramp's EAST half (x 58..61; its middle 55.5) and every descent on the west half. Until this fix the
@@ -3111,7 +3137,7 @@
       // below, round the ramp's foot to its east (the user, 19:35: "מאושר"; no source names it) and north some ten amot (Tamid 1:4;
       // the Tiferet Yisrael, 818:126 "עד י' אמות מתחלת תחתית הכבש"). Until 2.0.12 he went down straight from the coals, no circuit.
       const SC0 = A(59.0, 4.7);   // by the heap's south-west foot, his face to its heart
-      a.walk("t", [pan, A(46.6, 41.9), A(49.6, 41.9), A(60.2, 41.7), A(60.0, 12.2), A(59.6, 8.0), SC0], 4.8, 10.6, { hold: true, yaw: 2.6 });
+      a.walk("t", [pan, ...P7.out, A(46.6, 41.9), A(49.6, 41.9), A(60.2, 41.7), A(60.0, 12.2), A(59.6, 8.0), SC0], 4.8, 10.6, { hold: true, yaw: 2.6 });
       a.pose("t", "scoop", 10.8, 14);
       a.fx("coals", 11.2);   // SOUND_211
       a.set("coalsS", 1, 13);
@@ -3908,7 +3934,14 @@
       // the marble table (until 2.0.14 they all ran there in the first seconds of the next stage, some 120 amot in 5 s)
       a.go("s13", [RX0(), onRamp(8)[1] + 0.6], 3, 13, { yaw: -HP });
       a.go("sg", A(46.0, 40.0), 1, 13, { yaw: -HP });
-      { const tb = tableAt("marble"); a.go("tr1", [tb[0] - 1.3, tb[1] - 0.4], 1.5, 13.5, { yaw: HP }); a.go("tr2", [tb[0] - 1.3, tb[1] + 0.4], 2, 13.8, { yaw: HP }); }
+      { const W7 = trWait(); a.go("tr1", W7.p[0], 1.5, 13.5, { yaw: W7.yaw }); a.go("tr2", W7.p[1], 2, 13.8, { yaw: W7.yaw }); }
+    };
+    // LID_CLEAR_701 (הכרעת יוני, 24.12.2026, על העומדים על מכסה בור הכיור: ״צריך להזיז״): שני בעלי החצוצרות ממתינים ממערב לשולחן השיש, וכשהמזבח בצפון נמצא שם
+    // המכסה. אז הם ממתינים מצפון לשולחן או ממזרחו - במקום הראשון שהוא על אבני הרצפה ופנוי
+    const trWait = () => {
+      const tb = tableAt("marble"), L = KLAY(), off7 = (p) => !L || !L.P || !(L.wellR > 0) || Math.hypot(p[0] - L.P[0], p[1] - L.P[1]) >= L.wellR + 0.36;
+      const C7 = [{ p: [[tb[0] - 1.3, tb[1] - 0.4], [tb[0] - 1.3, tb[1] + 0.4]], yaw: HP }, { p: [[tb[0] - 1.0, tb[1] - 1.45], [tb[0] - 0.15, tb[1] - 1.45]], yaw: 0 }, { p: [[tb[0] + 1.3, tb[1] - 0.4], [tb[0] + 1.3, tb[1] + 0.4]], yaw: -HP }];
+      return C7[0].p.every(off7) ? C7[0] : C7.slice(1).find((c) => c.p.every((q) => off7(q) && !kBlocked(q[0], q[1], 2))) || C7[0];
     };
     const SFALIM_POUR = [44.15, 8.3];   // POUR_JUG_501: קרוב יותר (היה 44.4, 7.45), כדי שפי הכד הנוטה יהיה מעל הספל   // SFALIM_303: where the priest of the libations stands to pour into the wine's bowl (40-altar.js: x 43.95, z 9.4) - the jug in his right hand, west of him and 1.95 before him, over its middle
     SC.nesachim = (a) => {
@@ -3931,9 +3964,9 @@
       // SHULCHAN_210: the marble table stands by the altar's south-west corner (40-altar.js, ctx2.shared.rampTables - the Ra'avad); the
       // two step up onto it from its west side, and down to it again
       const tb = tableAt("marble"), TTOP = F + tableTop();
-      const sw1 = [tb[0] - 1.3, tb[1] - 0.4], sw2 = [tb[0] - 1.3, tb[1] + 0.4];
-      a.go("tr1", sw1, 0, 5.2, { hold: true, yaw: HP });
-      a.go("tr2", sw2, 0, 5.2, { hold: true, yaw: HP });
+      const W7 = trWait(), sw1 = W7.p[0], sw2 = W7.p[1];
+      a.go("tr1", sw1, 0, 5.2, { hold: true, yaw: W7.yaw });
+      a.go("tr2", sw2, 0, 5.2, { hold: true, yaw: W7.yaw });
       // TABLE_TRUMPETS_A2 (the user's decision 102; as the water's libation, 57-add208.js): both on the marble table, 0.38 apart from its
       // middle along z, their faces to the bowls of the libations (40-altar.js: x 43.95, z 9.4) - until now facing east
       const sfB = A(43.95, 9.4), ywB = (q) => Math.atan2(sfB[0] - q[0], sfB[1] - q[1]);

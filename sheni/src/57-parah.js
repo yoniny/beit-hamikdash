@@ -790,7 +790,8 @@
       const GP = SH.gateParochot; if (GP && sv.par != null && typeof GP.set === "function") { try { GP.set(sv.par); } catch (_) {} }
       if (D) { burnSet(D.woods, 0, 0); burnSet(D.burnM, 0, 0); if (D.cow) D.cow.P.scale.set(1, 1, 1); }
     };
-    const finish = () => { PR.run = false; leave(); };
+    const soloSet = (v) => { for (const g7 of SH.beitEvenSolo || []) g7.visible = v; };   // BEIT_EVEN_ONE_701: הכהן הקבוע שבלשכת בית האבן (57-add208.js) - הוא הכהן השורף עצמו
+    const finish = () => { PR.run = false; soloSet(true); leave(); };
     const pitFit = () => {   // PIT_FLOOR_701
       const g = D.pitF && D.pitF.geometry; if (!g) return;
       const p = g.attributes.position, [X0, Z0] = P0.pyre;
@@ -808,6 +809,9 @@
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("parahDemo");
       PR.off = a > 0 ? a : 0; PR.segB = b > 0 ? b : 0;
+      // PARAH_ROOFS_701 (הסריקה האחרונה, 24.12.2026): לרש״י ולרמב״ם לשכת בית האבן היא עלייה על גג שלוש הלשכות, והיא נלקחת עם הגגות כשהם פתוחים. מי שבא מלשכה
+      // שפותחת את הגגות (לחצי דקה) ראה את הכהן השורף באוויר, בלי הלשכה. עכשיו ההדגמה סוגרת אותם, כמו המקום ״לשכת בית האבן״ (BEIT_EVEN_ROOFS_700)
+      if (!PR.off) try { const id7 = "crt-lishkot-roofs", T7 = SH.__pillT, b7 = (SH.modelButtons || []).find((x) => x && x.id === id7); if (T7 && T7[id7] > 0) { clearTimeout(T7[id7]); T7[id7] = 0; } if (b7 && b7.get()) b7.set(false); } catch (_) {}
       prime();
       let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
       const GP = SH.gateParochot;
@@ -817,7 +821,7 @@
       if (SH.viewLimits) { const O = P0.O; for (const q of [[O.x + 30, P0.top + 20, 30], [O.x - 40, P0.top - 10, -30], [P0.POOL[0], P0.shlY - 2, P0.POOL[1] + 10]]) SH.viewLimits.include(q); }
       { const lo = P0.shlY - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }
       G.visible = true;
-      PR.run = true;
+      PR.run = true; soloSet(false);
       apply(PR.off);
       if (PR.off || b > 0) { const sg = tm_seg(keys(), caps(), PR.off, b > 0 ? b : T.end); Wk.run(sg.K, sg.C, finish); }
       else Wk.run(keys(), caps(), finish);
