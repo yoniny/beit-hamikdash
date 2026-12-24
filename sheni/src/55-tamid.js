@@ -3855,7 +3855,7 @@
       a.put("tool2", lie[0], TOP + 0.04, lie[1], 0, Math.PI);   // (בית ידה אליו)
       a.walk(k, [from || RTOP(), A(59.4, 9.6), by], t0, t0 + 2.0, { yaw: Math.PI });
       a.work(k, () => ({ R: [lie[0], TOP + 0.08, lie[1] + 0.3], lean: 0, stoop: 1 }), t0 + 2.05, t0 + 2.95);
-      a.hold(k, "tool2", "R", t0 + 2.5);
+      a.hold(k, "tool2", "R", t0 + 2.9);   // (עד כאן 2.5: בזמן שהיה כפוף נכנס ראשה של הצינורא רבע אמה אל תוך גג המזבח)
       a.walk(k, [by, A(57.7, 5.6), A(57.9, 3.6), p], t0 + 2.95, t0 + 4.65, { hold: true, yaw: YW[0] });
       const at = (tau) => { const u = Math.max(0, tau - tW) / per, n = Math.min(ord.length - 1, Math.floor(u)); return { n, v: u - n, yaw: n > 0 ? lerp(YW[n - 1], YW[n], smooth(clamp((u - n) / 0.35, 0, 1))) : YW[0] }; };
       if (a.tau >= tW) a.at(k, p[0], p[1], at(a.tau).yaw, tW);
