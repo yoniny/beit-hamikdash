@@ -5561,14 +5561,16 @@
       put(Math.min(1.25, el0 + FOL.el));
       if (--FOL.chk <= 0 && fnc(TM.qaClear)) {   // every few frames: a wall between - higher at once (up to nearly over him); nothing free - the stage's own view
         FOL.chk = 6;
-        // PAN_TOS_701: בכבשים של התוספות הכהן והמחתה נמוכים מן הכבש השלישי, שעומד בינם לבין העין; כשהחזה נראה - חציו התחתון והמחתה עדיין מוסתרים. שם העין עולה עד
-        // שגם רגליו, וגם המקום שלפניו (המחתה), נראים
-        const y7 = W.figs[FOL.actor].st.yaw || 0, low = id === "terumah" && sec > 2.4 && sec < 6.4 && SH.ramps && SH.ramps.tosafot ? [[g.x, g.y + 0.3, g.z], [g.x + Math.sin(y7) * 1.3, g.y + 0.25, g.z + Math.cos(y7) * 1.3]] : [];
-        const free = () => { try { return !TM.qaClear(fv.toArray(), fw.toArray()) && !low.some((P) => TM.qaClear(fv.toArray(), P)); } catch (_) { return true; } };   // (qaClear: null when the line is free)
-        if (free()) { if (FOL.el > 0) { const e2 = Math.max(0, FOL.el - 0.05); put(Math.min(1.25, el0 + e2)); if (free()) FOL.el = e2; else put(Math.min(1.25, el0 + FOL.el)); } FOL.blocked = false; }
+        // PAN_TOS_701: בכבשים של התוספות הכהן והמחתה נמוכים מן הכבש השלישי, שעומד בינם לבין העין; כשהחזה נראה - חציו התחתון והמחתה עדיין מוסתרים. לכן בזמן שהוא
+        // נוטל את המחתה (שנייה 3.7 עד 5) העין עולה עד שגם רגליו, וגם המקום שלפניו, נראים; ואם אין גובה כזה - כמו תמיד, לפי החזה
+        const y7 = W.figs[FOL.actor].st.yaw || 0, low = id === "terumah" && sec > 3.7 && sec < 5 && SH.ramps && SH.ramps.tosafot ? [[g.x, g.y + 0.3, g.z], [g.x + Math.sin(y7) * 1.3, g.y + 0.25, g.z + Math.cos(y7) * 1.3]] : [];
+        const free = (all) => { try { return !TM.qaClear(fv.toArray(), fw.toArray()) && !(all && low.some((P) => TM.qaClear(fv.toArray(), P))); } catch (_) { return true; } };   // (qaClear: null when the line is free)
+        const L7 = low.length > 0;
+        if (free(L7)) { if (FOL.el > 0) { const e2 = Math.max(0, FOL.el - 0.05); put(Math.min(1.25, el0 + e2)); if (free(L7)) FOL.el = e2; else put(Math.min(1.25, el0 + FOL.el)); } FOL.blocked = false; }
         else {
           let found = false;
-          for (let e = FOL.el + 0.25; e <= 1.2 && !found; e += 0.25) { put(Math.min(1.25, el0 + e)); if (free()) { FOL.el = e; found = true; } }
+          if (L7) { for (let e = FOL.el + 0.25; e <= 1.2 && !found; e += 0.25) { put(Math.min(1.25, el0 + e)); if (free(true)) { FOL.el = e; found = true; } } if (!found) { put(Math.min(1.25, el0 + FOL.el)); found = free(false); } }
+          for (let e = FOL.el + 0.25; e <= 1.2 && !found; e += 0.25) { put(Math.min(1.25, el0 + e)); if (free(false)) { FOL.el = e; found = true; } }
           FOL.blocked = !found;
         }
       }
