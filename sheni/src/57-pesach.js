@@ -833,11 +833,12 @@
         // נוטה אל הצוואר
         const j = NP - 1, K = R.P[j], b = R.bowls[j], z = rowZ(j), sF = SFULL(j);
         const go = mode === "pre" ? sm(u) : 1 - sm(seg(u, 0.72, 1)), bend = mode === "pre" ? sm(seg(u, 0.3, 1)) : 1 - sm(seg(u, 0.62, 0.9));
-        const th = throatAt(ri, _th, tNow), low = Pb.set(th.x - 0.06, th.y - 0.1, th.z + 0.12);
+        const th = throatAt(ri, _th, tNow), low = Pb.set(th.x - 0.06, th.y - 0.085, th.z + 0.12);
         const sx = lerp(x, low.x - 0.05, go), sz = lerp(z, low.z + 0.62, go);
         stand(K, sx, sz, lerpA(E, yawTo(sx, sz, low), sm(Math.min(1, go * 1.6))), 0);
         // STAND_BENT_700: עומד וכפוף אל הטלה שעל הרצפה, ככל שידו עם הבזך צריכה (עד כאן ״כרע״ - הדמות הונמכה אל תוך הרצפה)
-        const gam = 0.75 * bend, psi = lerp(psiRest(-1, sF), 0, bend);
+        // TIP_FLOOR_701: 0.95 (עד כאן 0.75): חוד הבזך היה 0.065 אמה בתוך הרצפה בזמן הקבלה
+        const gam = 0.95 * bend, psi = lerp(psiRest(-1, sF), 0, bend);
         { bowlQ(K, psi, gam, _mq); _mO.copy(rimL(b)).addScaledVector(rodL(b, _mAx), -(1 - sF) * b.userData.rodL).applyQuaternion(_mq); stoopFor(K, [[-1, _sbP.copy(low).sub(_mO)]], bend); }
         const C = lerpV(C_REST[-1], handFor(K, b, low, psi, gam, sF, _c1), bend, _c2);
         const BRr = holdB(K, -1, b, C, psi, gam, sF);

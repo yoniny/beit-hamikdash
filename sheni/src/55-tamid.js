@@ -2579,7 +2579,7 @@
       N.knAim = null;   // KNIFE_ON_NECK_700
       N.pskHold = null;   // PSK_CHAINS_700
       Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, smoke: 0,
-        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, roofsShut: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, panOut: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
+        blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, roofsShut: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, panOut: 0, panTip: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0, bzSalt: 0, saltR: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
@@ -3664,6 +3664,7 @@
       a.tag("k", "זכה בקטורת", 7.5);
       a.tag("e", "מעלה האברים מן הכבש למזבח", 10);
     };
+    { const L = DATA.stages && DATA.stages.machta; if (L && !L.add701) { L.add701 = 1; L.dur += 1; } }   // MACHTA_POUR_701: שנייה נוספת, להנחת מחתת הכסף ולנטילת של הזהב
     SC.machta = (a) => {
       a.hold("k", "kaf", "R", 0.5);
       a.go("k", kOutWell([37.6, 21]), 0.5, 9, { hold: true, yaw: -HP });   // WELL_SPOT_470
@@ -3679,16 +3680,24 @@
       a.fx("coals", 13.2);   // SOUND_211
       a.set("coalsS", 1, 14);
       a.walk("mc", [coal, A(50.6, 12.2), A(50.4, 41.2), A(46.8, 42), A(44.2, 38.8), A(42.2, 30), A(41.6, 22.5), stand], 14.8, 17.8, { hold: true, yaw: -HP });
-      a.put("machtaG", sv[0], F + tableTop() + 0.02, sv[1] - 0.35 + D, 0, HP);   // on the silver table (Rambam Beit HaBechirah 2:15: the table of silver for the vessels)
-      a.pose("mc", "pour", 18, 19.6);
-      a.fx("coals", 18.2);   // SOUND_211
-      a.set("coalsS", 0, 19); a.set("coalsG", 1, 19);
-      a.put("machtaS", sv[0], F + tableTop() + 0.02, sv[1] + 0.4 + D, 19.7, HP);
-      a.hold("mc", "machtaG", "R", 19.8);
+      // MACHTA_POUR_701 (הסריקה האחרונה של 7.0.1, 24.12.2026): ״ירד וערן לתוך של זהב״ - עכשיו הוא מערה ממש מעל מחתת הזהב. עד כאן היא עמדה בקצה השולחן שלידו, והוא עירה
+      // מעבר לקצהו האחר; שתיהן היו מונחות כשחציין מחוץ לשולחן; וכשנטל את מחתת הזהב ירדה ידו, והמחתה עמדה רבע אמה בתוך השולחן. הסדר עכשיו: מחתת הכסף נוטה על צדה מעל
+      // של הזהב (N.panTip), מונחת על השולחן מצפון לה, והוא נוטל את של הזהב בידיתה ומחזיק אותה מעל השולחן עד שהוא הולך משם. המקומות נמדדו (tl/machm.js); הם והזמנים - בחירת מודל
+      const tb = F + tableTop() + 0.02, tz = sv[1] + D;
+      a.put("machtaG", sv[0] + 0.45, tb, tz + 0.35, 0, -HP);   // on the silver table (Rambam Beit HaBechirah 2:15: the table of silver for the vessels)
+      a.pose("mc", "tip", 17.9, 19.5);
+      a.ramp("panTip", 0, 1, 18.3, 18.8); a.ramp("panTip", 1, 0, 19.1, 19.5);
+      a.fx("coals", 18.4);   // SOUND_211
+      a.set("coalsS", 0, 18.95); a.set("coalsG", 1, 18.95);
+      a.pose("mc", "hold", 19.5);
+      { const u7 = (t0) => smooth(clamp((a.tau - t0) / 0.45, 0, 1)); a.face("mc", -HP - 0.6 * (a.tau < 20 ? u7(19.5) : 1 - u7(20.05)), 19.5); }   // פונה מעט צפונה, מניח את של הכסף, וחוזר
+      a.put("machtaS", sv[0] + 0.62, tb, tz - 0.4, 20, -HP);
+      a.hold("mc", "machtaG", "R", 20.55);
       a.tag("mc", "מי שזכה במחתה", 9.5);
     };
     const stepsSpot = (i, n) => offLid([34.6 - (i % 2) * 1.6, -13 + (i / Math.max(1, n - 1)) * 26]);   // LID_CLEAR_701: מי שמקומו על מעלות האולם נופל על מכסה הבור - עומד לידו
     SC.magrefa = (a) => {
+      a.pose("mc", "hold", 0, 7.2);   // MACHTA_UP_701
       a.hold("b4", "magrefa", "R", 0);
       a.go("b4", [38.2, -6], 0, 5, { hold: true, yaw: -HP });
       a.pose("b4", "throw", 5.2, 6.2);
@@ -4033,7 +4042,7 @@
       stand: [[0.05, 0.08, -0.15], [0.05, 0.08, -0.15], 0], hold: [[-0.55, 0.05, -1.0], [0.05, 0.08, -0.15], 0], carry: [[-0.5, -0.12, -1.15], [-0.5, -0.12, -1.15], 0], hang: [[-0.22, 0.3, -0.95], [-0.22, 0.3, -0.95], 0],   // HANDS_LIMBS_503: אבר תלוי מכל יד, הידיים מרוחקות, האמות קדימה
       fingers: [[-1.25, 0.05, -0.45], [0.05, 0.08, -0.15], 0], knock: [[-1.4, 0.05, -1.3], [0.05, 0.08, -0.15], 0.05], wash: [[-0.95, -0.12, -0.55], [-0.95, -0.12, -0.55], 0.18],
       scoop: [[-0.95, 0.05, -0.35], [-0.95, 0.05, -0.35], 0.42], rub: [[-0.35, 0.06, -0.12], [-0.35, 0.06, -0.12], 0], shovel: [[-0.85, -0.1, -0.5], [-0.75, -0.25, -0.7], 0.3], place: [[-0.9, -0.1, -0.4], [-0.9, -0.1, -0.4], 0.35],
-      pour: [[-1.15, 0.05, -0.35], [0.05, 0.08, -0.15], 0.22], offer: [[-1.0, -0.05, -0.6], [-0.6, -0.1, -0.8], 0.15], water: [[-0.35, -0.1, -0.5], [0.05, 0.08, -0.15], 0.42],   /* LAMB_CUP_451: stooping, the cup low at the lamb's mouth */ point: [[-1.7, 0.1, -0.05], [0.05, 0.08, -0.15], 0],
+      pour: [[-1.15, 0.05, -0.35], [0.05, 0.08, -0.15], 0.22], tip: [[-1.15, 0.05, -0.35], [0.05, 0.08, -0.15], 0],   /* MACHTA_POUR_701: כמו pour, זקוף - מעל השולחן שלפניו */ offer: [[-1.0, -0.05, -0.6], [-0.6, -0.1, -0.8], 0.15], water: [[-0.35, -0.1, -0.5], [0.05, 0.08, -0.15], 0.42],   /* LAMB_CUP_451: stooping, the cup low at the lamb's mouth */ point: [[-1.7, 0.1, -0.05], [0.05, 0.08, -0.15], 0],
       reach: [[-1.95, -0.05, -0.55], [-1.65, -0.08, -0.7], 0], raise: [[-2.53, -0.17, -0.04], [-2.43, -0.17, -0.04], 0], raiseHP: [[-1.82, -0.15, -0.04], [-1.78, -0.15, -0.04], 0], greet: [[-0.6, 0.05, -1.2], [-0.6, 0.05, -1.2], 0.12],
       trumpet: [[-1.5, -0.25, -1.45], [-1.45, -0.3, -1.55], 0], cymbal: [[-1.0, 0.5, -1.2], [-1.0, 0.5, -1.2], 0], wave: [[-2.6, 0.35, -0.2], [0.05, 0.08, -0.15], 0],
       play: [[-0.75, -0.15, -1.15], [-0.2, -0.12, -1.35], 0], throw: [[-1.5, 0.05, -0.2], [0.05, 0.08, -0.15], 0.1], prostrate: [[-2.9, 0.4, 0], [-2.9, 0.4, 0], 1.48],
@@ -4830,6 +4839,7 @@
           _hY.copy(_hD).applyQuaternion(_hQ).setY(0);
           if (_hY.lengthSq() > 1e-8) { _hY.normalize(); _hZ.crossVectors(_hUp, _hY).normalize(); _hQ.premultiply(QA.setFromAxisAngle(_hZ, N.mzTilt * MZ_TILT)); }
         }
+        if (N.panTip > 0 && p === W.props.machtaS) { _hY.copy(_hD).applyQuaternion(_hQ).normalize(); _hQ.premultiply(QA.setFromAxisAngle(_hY, N.panTip * 0.9)); }   // MACHTA_POUR_701: נוטה על צדה, סביב הידית - הפתח הלאה ממנו
         _hW.copy(_hD).applyQuaternion(_hQ).applyQuaternion(QB.copy(_hQE).invert());   // the handle's way in the elbow's frame
         A2.wr.quaternion.setFromUnitVectors(AX, _hW);
       } else {
