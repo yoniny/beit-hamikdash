@@ -1,4 +1,5 @@
   // plugin/js/heichal.js
+  //@@include avit-facade
   function m4(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
     const m = new Matrix4();
     m.compose(
@@ -266,6 +267,19 @@
       pilMats.push(m4(17.6, 60, -zz));
     }
     ulamFrontCut.push(instMesh(g, pilG, M2.marble, pilMats));
+    // AVIT_FACADE_702: חזית ההיכל כדגם ירושלים שבמוזיאון ישראל (shared/frag/avit-facade.js) - במתג, כבוי. ציפוי שעומד לפני החזית הקיימת ומכסה אותה; נבנה בהדלקה
+    // הראשונה. הוא נפתח עם ״פתח את האולם״ (ulamFrontCut), ומוסתר בזמן הדגמה ומצגת, כמו המגדלים (30-courts.js avitBusy)
+    {
+      const AV = new Group(); AV.name = "avitFacadeRoot"; AV.visible = false; AV.userData.noWarp = true; g.add(AV);
+      let built = false, tI = 0;
+      const hide = (on) => { for (const nm of ["ulamWindows"].concat(["kinim", "boards", "cedar", "planks", "painted", "stepped"].map((k) => "amaltera_" + k))) { const q = g.getObjectByName(nm); if (!q) continue; if (on) { if (q.userData.avWas === undefined) q.userData.avWas = q.visible; q.visible = false; } else if (q.userData.avWas !== undefined) { q.visible = q.userData.avWas; delete q.userData.avWas; } } if (!on && ctx2.shared.amaltera) ctx2.shared.amaltera.set(ctx2.shared.amaltera.mode); };
+      const show = (J) => {
+        const busy = typeof ctx2.shared.avitBusy === "function" && ctx2.shared.avitBusy(), want = J.on && !busy;
+        if (want && !built) { built = true; const B = avf_build({ F, X: 17.5, top: 116.6, back: 0.5 }); AV.add(B.g); const open = ulamFrontCut.length && ulamFrontCut[0].visible === false; for (const m of B.meshes) { m.visible = !open; ulamFrontCut.push(m); } }
+        if (AV.visible !== want) { AV.visible = want; hide(want); if (typeof ctx2.shared.solidsChanged === "function") ctx2.shared.solidsChanged(); if (ctx2.requestRender) ctx2.requestRender(); }
+      };
+      ctx2.shared.avitFacade = { on: false, set(v) { this.on = !!v; show(this); if (this.on && !tI) tI = setInterval(() => show(this), 400); if (!this.on && tI) { clearInterval(tI); tI = 0; } return this.on; } };
+    }
     // 1.3.0 (the user): the ulam's inner width - two readings, both drawn, switched by ctx2.shared.ulamWidth (the opinions table):
     //  "mishnah" (Middot 4:7 as Rashi / Tosafot Yom Tov read it): the hollow is 70, as wide as the house, and the 15 amot by which the ulam
     //    exceeds the house on each side are בית החליפות, the rooms where the knives were kept (solid blocks here, with their label);

@@ -1893,86 +1893,67 @@
     // of the passage (five amot deep) - as the heichal's outer doors, "נפתחות לתוך הפתח לכסות עביו של כתל" (Middot 4:1). For Nikanor's
     // gate no source tells the way its doors opened: a model choice.
     H2.doors(g, { axis: "z", cx: 93.5, cz: 0, y: 13.5, width: 10, height: 20, inward: -1, mat: M2.nikanorBronze, open: Math.PI / 2, inset: -2.45 });
-    // JOSEPHUS_COLS_603 (יוני, 15.12.2026: ״תוסיף כיוסף - אבל כמתג! וכבוי כברירת מחדל״): יוסף בן מתתיהו, מלחמת היהודים ה, ה, ג (ספר 3137,
-    // שורה 654): ״פתחי השערים גדלו ורחבו מבית למבוא לשני עבריו והיו לאכסדרות... וכל אחת נשענה על שני עמודים וחוט שתים־עשרה אמה סבב
-    // את העמוד האחד״. במשנה ובמפרשיה אין לזה זכר - לכן במתג, כבוי. שני עמודים בכל שער גדול של העזרה (שבצפון, שבדרום ושער נקנור),
-    // מבפנים, משני צדי הפתח; חוטם שתים עשרה אמה (קוטר כ־3.8). גובהם - עד גובה המשקוף (עשרים), ובסיס וכותרת פשוטים - בחירת מודל,
-    // וכך מקומם בתוך השער. הרצפה שתחתיהם נמצאת בקרן למטה כשהמתג נדלק לראשונה
+    // AVIT_TOWERS_702 (יוני, 27.12.2026, ששלח שתי תמונות של דגם ירושלים שבמוזיאון ישראל: ״תראה את העיצוב יש כעין מבצרים בקצוות החומה תבדוק אם דבר כזה היה״;
+    // ״א אבל מדויק מאוד לפי התמונות - לא להמציא״; ועל טיוטה שבה עמד מגדל על עמודי שיש: ״גרוע ביותר... זה לא אמור לעלות על עמודים... אין קשר בין הצבע של
+    // האבנים בצבע של העמודים״): שישה מגדלים מרובעים ואטומים, מאותה אבן של החומה, מן הקרקע ועד מעל לחומה: בשתי פינותיה המזרחיות של עזרת הנשים, במקום
+    // שעזרת הנשים נפגשת בעזרה, ובשתי פינותיה המערביות של העזרה. נמדדו מן התמונות: הרוחב כתשיעית מאורך החומה המזרחית, עשרים אמה מעל ראש החומה, מדף בולט
+    // ומעליו שיניים קטנות, שני חלונות מרובעים זה ליד זה בכל צד חיצון, ופתח אל ראש החומה. אין להם מקור בחז״ל; יוסף בן מתתיהו (ה, ה, ג; 3137:654) כותב
+    // ״אשר מראה מגדלים להן״ על אכסדרות השערים שמבית. במתג, כבוי. הם בולטים אל החיל רק חמש אמות וחצי מתוך עשר, ובמערב - בלי לגעת במעלות שער הניצוץ ובשער
+    // הקטן שבדרום. עד 7.0.1 עמדו כאן שני עמודים לפני כל שער (JOSEPHUS_COLS_603); הם אינם כלשון יוסף (״מבית״, שניים לכל אכסדרה), והוסרו
     {
-      const JC = new Group(); JC.visible = false; JC.name = "josephusCols"; g.add(JC);
-      // JOSEPHUS_IN_702 (יוני, 27.12.2026: ״תעשה מבית ותשנה אם יש בעיה״; ״88 - א״): קריאה מחודשת של לשונו - אכסדרה מכל צד של השער (״לשני עבריו״),
-      // מבפנים (״מבית למבוא״), וכל אכסדרה על שני עמודים - ארבעה עמודים לשער; ״מראה מגדלים להן... וארבעים אמה ומעלה קומתה״. עד 7.0.1: שני עמודים
-      // לשער, מבחוץ, ותקרה דקה (COLS_OUT_603, JOSEPHUS_STYLE_603 - ״ארבעה נגד המקור״ היה קריאה שגויה). הרוחב אצלו שלושים על שלושים; שערי הצפון
-      // רחוקים במודל שלושים אמה זה מזה, ולכן כל אכסדרה תשע על שמונה (הכרעת יוני, ״א״). הגובה ארבעים מן הרצפה; היקף העמוד שתים עשרה.
-      // אכסדרה שבמקומה עומד דבר אחר (לשכה, מעלות) אינה נבנית (נבדק בקרן בשעת הבנייה). צורת גוף המגדל - בחירת מודל
-      const R = 12 / (2 * Math.PI), EW = 9, ED = 8, EH = 40, CH0 = 22;
-      const spots = [], EX = [];   // EX: [cx, cz, חצי רוחב לאורך x, חצי רוחב לאורך z, עמודים]
-      const exN = (gx, s) => { for (const sx of [-1, 1]) { const cx = gx + sx * (5.5 + EW / 2), zc = s * (67.5 - ED / 2), zf = s * (67.5 - ED + R + 0.05); EX.push([cx, zc, EW / 2, ED / 2, [[cx - 2.6, zf], [cx + 2.6, zf]]]); } };
-      for (const [, x] of gN) exN(x, -1);
-      for (const [, x] of gS) exN(x, 1);
-      for (const sz of [-1, 1]) { const cz = sz * (5.5 + EW / 2), xc = 91 - ED / 2, xf = 91 - ED + R + 0.05; EX.push([xc, cz, ED / 2, EW / 2, [[xf, cz - 2.6], [xf, cz + 2.6]]]); }
+      const TW = new Group(); TW.visible = false; TW.name = "avitTowers"; g.add(TW);
+      const YS = 59, YW = 40.9, MW = 1.25, MH = 1.3;
+      // [x0, x1, z0, z1 (בצד הצפון; בדרום - ראי), העוגן להזזה, פאות החלונות, פתחים אל ראש החומה: [פאה, המקום לאורכה]]
+      const T = [];
+      for (const s of [-1, 1]) {
+        const zr = (a, b) => (s < 0 ? [-b, -a] : [a, b]), out = s < 0 ? "nz" : "pz", inn = s < 0 ? "pz" : "nz";
+        T.push([221, 236.5, ...zr(60, 75.5), [231, 70 * s], ["px", out], [["nx", 67.5 * s], [inn, 228.5]]]);
+        T.push([91.5, 107, ...zr(60, 75.5), [96, 70 * s], [out], [["nx", 67.5 * s], ["px", 67.5 * s], [inn, 93.5]]]);
+        T.push([-103.5, -91, ...zr(54.5, 70), [-96, 70 * s], ["nx", out], [["px", 67.5 * s], [inn, -93.5]]]);
+      }
       let built = false;
       const build = () => {
         if (built) return; built = true;
-        const rc = new Raycaster(), dn = new Vector3(0, -1, 0); rc.camera = ctx2.camera;
-        const topAt = (x, z) => { rc.set(new Vector3(x, 39.5, z), dn); rc.far = 45; const hs = rc.intersectObjects(ctx2.root.children, true); for (const h of hs) { let ok = h.object.isMesh && !h.object.isSprite; for (let q = h.object; ok && q; q = q.parent) if (q.visible === false || q === JC) ok = false; if (ok) return h.point.y; } return NaN; };
-        const skipped = [];
-        for (const [cx, cz, hx, hz, cols] of EX) {
-          const ys = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) ys.push(topAt(cx + i * (hx - 0.3) / 2, cz + j * (hz - 0.3) / 2));
-          const fl = Math.min(...ys.filter(Number.isFinite));
-          if (!Number.isFinite(fl) || ys.some((y) => y > fl + 0.6 && y < fl + 15)   /* (מה שגבוה מזה - זיז שבראש הכותל, בתוך גוף המגדל) */) { skipped.push([cx, cz]); continue; }   // דבר אחר עומד שם
-          for (const c of cols) spots.push([c[0], c[1], fl]);
-          // גוף המגדל: על שני העמודים ועל הכותל שמאחוריו
-          const yb = fl + CH0, bh = EH - CH0, body = new Mesh(H2.uvWorldBox(new BoxGeometry(hx * 2, bh, hz * 2), hx * 2, bh, hz * 2), M2.stoneLight);
-          body.position.set(cx, yb + bh / 2, cz); body.castShadow = body.receiveShadow = true; JC.add(body);
-          const cor = new Mesh(new BoxGeometry(hx * 2 + 0.5, 0.5, hz * 2 + 0.5), M2.stoneSmooth); cor.position.set(cx, yb + bh + 0.25, cz); JC.add(cor);
-          const arch = new Mesh(new BoxGeometry(hx * 2 + 0.2, 0.6, hz * 2 + 0.2), M2.stoneSmooth); arch.position.set(cx, yb + 0.3, cz); JC.add(arch);
-        }
-        ctx2.shared.josephusCols.skipped = skipped;
-        for (const [x, z, y0] of spots) {
-          const TOP = y0 + CH0;
-          // JOSEPHUS_STYLE_603 (יוני: ״את העמודים תעשה כתיאור שהביא היוסף, וכן תנסה להיצמד לתמונה שהבאתי... אא״כ היא סותרת את המקור״): שניים
-          // בכל שער (כיוסף; בתמונה ארבעה - נגד המקור, ולכן שניים); כבתמונה - גזע שיש מחורץ, בסיס וכותרת מזהב, ומעליהם תקרת האכסדרה עד הכותל
-          // (״והיו לאכסדרות... וכל אחת נשענה על שני עמודים״). הגובה עד סמוך לראש הכותל; החריצים, הכותרת והתקרה - בחירת מודל
-          const H = TOP - y0, mG = M2.gold, mM = M2.marble;
-          const c = new Group(); c.position.set(x, y0, z); JC.add(c);
-          const plinth = new Mesh(new BoxGeometry(R * 2.3, 0.6, R * 2.3), mM); plinth.position.y = 0.3; c.add(plinth);
-          for (const [yy, rr] of [[0.85, R * 1.18], [1.35, R * 1.06]]) { const t = new Mesh(new TorusGeometry(rr, 0.22, 10, 32), mG); t.rotation.x = Math.PI / 2; t.position.y = yy; c.add(t); }
-          const FL = 24, sh2 = new Shape();   // גזע מחורץ - עשרים וארבעה חריצים
-          for (let i = 0; i <= FL * 4; i++) { const t = (i / (FL * 4)) * Math.PI * 2, rr = R * (1 - 0.045 * Math.pow(Math.abs(Math.sin(t * FL / 2)), 0.6)); const px = Math.cos(t) * rr, pz = Math.sin(t) * rr; if (i === 0) sh2.moveTo(px, pz); else sh2.lineTo(px, pz); }
-          const shaftH = H - 1.5 - 2.6, sg = new ExtrudeGeometry(sh2, { depth: shaftH, bevelEnabled: false, curveSegments: 4 }); sg.rotateX(-Math.PI / 2);
-          const shaft = new Mesh(sg, mM); shaft.position.y = 1.5; c.add(shaft);
-          // CORINTH_603 (יוני: ״למה לא?״ - כותרות קורינתיות כבתמונה; יוסף בקדמוניות טו, יא, ה על עמודי הסטיו: ״הכותרות אשר על ראש העמודים היו
-          // בסגנון קורינטי״; על עמודי השערים אינו מפרט): פעמון, שתי שורות של שמונה עלים, ארבעה סלילים בפינות ולוח עליון - מזהב. צורת העלים - בחירת מודל
-          const cy = 1.5 + shaftH, CH = 2.6;
-          const bell = new Mesh(new LatheGeometry([[R * 0.98, 0], [R * 1.0, 0.6], [R * 1.08, 1.4], [R * 1.22, 2.1], [R * 1.3, 2.25]].map(([u, v]) => new Vector2(u, v)), 28), mM); bell.position.y = cy; c.add(bell);   // הפעמון משיש, והעלים מזהב עליו - שייראו
-          if (!JC.userData.leaf) { const ls = new Shape(); ls.moveTo(-0.5, 0); ls.bezierCurveTo(-0.62, 0.35, -0.42, 0.55, -0.5, 0.72); ls.bezierCurveTo(-0.3, 0.7, -0.32, 0.86, -0.2, 0.95); ls.quadraticCurveTo(0, 1.12, 0.2, 0.95); ls.bezierCurveTo(0.32, 0.86, 0.3, 0.7, 0.5, 0.72); ls.bezierCurveTo(0.42, 0.55, 0.62, 0.35, 0.5, 0); ls.closePath(); JC.userData.leaf = new ShapeGeometry(ls, 6); }
-          const leafG = JC.userData.leaf;
-          for (const [row, n0, hh, ww, tilt] of [[0, 0, 1.25, 0.95, 0.30], [1, 0.5, 1.95, 0.85, 0.42]]) for (let i = 0; i < 8; i++) {
-            const an = ((i + n0) / 8) * Math.PI * 2, rr = R * (row ? 1.12 : 1.08);
-            const lf = new Mesh(leafG, JC.userData.mLeaf || (JC.userData.mLeaf = (() => { const m = M2.gold.clone(); m.side = DoubleSide; return m; })()));   // חומר משלו - לא לשנות את הזהב המשותף
-            lf.scale.set(ww * R * 0.9, hh, 1); lf.position.set(Math.cos(an) * rr, cy + (row ? 0.35 : 0.05), Math.sin(an) * rr);
-            lf.rotation.order = "YXZ"; lf.rotation.y = -an + Math.PI / 2; lf.rotation.x = tilt; c.add(lf);   // ראש העלה נוטה החוצה
-          }
-          for (let i = 0; i < 4; i++) {   // הסלילים בפינות, מתחת ללוח
-            const an = Math.PI / 4 + (i * Math.PI) / 2, vr = R * 0.42;
-            const vo = new Mesh(new TorusGeometry(vr, R * 0.09, 8, 24, Math.PI * 1.7), mG);
-            vo.position.set(Math.cos(an) * R * 1.42, cy + CH - 0.62, Math.sin(an) * R * 1.42); vo.rotation.y = -an; c.add(vo);
-          }
-          const abacus = new Mesh(new BoxGeometry(R * 3.0, 0.45, R * 3.0), mG); abacus.position.y = cy + CH - 0.05; c.add(abacus);
-          c.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+        const dark = new MeshBasicMaterial({ color: 0x120e0a });
+        // המרקם לפי המקום עצמו, כדי שהנדבכים יימשכו מחלק לחלק סביב החלונות
+        const tb = (L, x0, x1, y0, y1, z0, z1) => {
+          if (x1 - x0 < 1e-3 || y1 - y0 < 1e-3 || z1 - z0 < 1e-3) return;
+          const b = new BoxGeometry(x1 - x0, y1 - y0, z1 - z0); b.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+          const p = b.attributes.position, n = b.attributes.normal, uv = b.attributes.uv;
+          for (let i = 0; i < p.count; i++) { if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, p.getZ(i), p.getY(i)); else if (Math.abs(n.getZ(i)) > 0.5) uv.setXY(i, p.getX(i), p.getY(i)); else uv.setXY(i, p.getX(i), p.getZ(i)); }
+          L.push(b);
+        };
+        for (const [x0, x1, z0, z1, at, win, doors] of T) {
+          const G = new Group(); G.name = "avitTower"; G.userData.warpAt = at;
+          const S = [], L = [], D = [], TH = 1.4;
+          tb(S, x0, x1, -0.3, YW, z0, z1);   // גוף המגדל עד ראש החומה - אטום
+          const face = (f) => {   // הקומה העליונה: כותל עם פתחים של ממש
+            const alongX = f === "nz" || f === "pz", a0 = alongX ? x0 : z0 + TH, a1 = alongX ? x1 : z1 - TH, mid = alongX ? (x0 + x1) / 2 : (z0 + z1) / 2, H = [];
+            if (win.includes(f)) for (const k of [-1, 1]) H.push([mid + k * 2.5 - 1.25, mid + k * 2.5 + 1.25, YS - 5.4, YS - 2.6]);
+            for (const [df, at2] of doors) if (df === f) H.push([at2 - 1.25, at2 + 1.25, YW, YW + 4.8]);
+            const U = [a0, a1]; for (const h of H) U.push(h[0], h[1]); U.sort((p, q) => p - q);
+            const f0 = f === "nz" ? z0 : f === "pz" ? z1 - TH : f === "nx" ? x0 : x1 - TH, f1 = f0 + TH;
+            const put = (u0, u1, v0, v1) => (alongX ? tb(S, u0, u1, v0, v1, f0, f1) : tb(S, f0, f1, v0, v1, u0, u1));
+            for (let i = 0; i + 1 < U.length; i++) { const um = (U[i] + U[i + 1]) / 2; let v = YW; for (const h of H.filter((q) => um > q[0] && um < q[1]).sort((p, q) => p[2] - q[2])) { put(U[i], U[i + 1], v, h[2]); v = h[3]; } put(U[i], U[i + 1], v, YS); }
+          };
+          for (const f of ["nx", "px", "nz", "pz"]) face(f);
+          tb(D, x0 + TH + 0.02, x1 - TH - 0.02, YW + 0.02, YS - 0.02, z0 + TH + 0.02, z1 - TH - 0.02);   // החלל שמאחורי החלונות - חשוך
+          tb(L, x0 - 0.65, x1 + 0.65, YS, YS + 0.9, z0 - 0.65, z1 + 0.65);   // המדף
+          const y2 = YS + 0.9, y3 = y2 + 1.3, P = 0.9;                     // המעקה, ועליו השיניים
+          tb(L, x0, x1, y2, y3, z0, z0 + P); tb(L, x0, x1, y2, y3, z1 - P, z1); tb(L, x0, x0 + P, y2, y3, z0 + P, z1 - P); tb(L, x1 - P, x1, y2, y3, z0 + P, z1 - P);
+          const row = (a0, a1, f) => { const n = Math.round((a1 - a0 - MW) / 2.35) + 1, st = (a1 - a0 - MW) / (n - 1); for (let i = 0; i < n; i++) f(a0 + i * st, i, n); };
+          row(x0, x1, (u) => { tb(L, u, u + MW, y3, y3 + MH, z0, z0 + P); tb(L, u, u + MW, y3, y3 + MH, z1 - P, z1); });
+          row(z0, z1, (u, i, n) => { if (i && i < n - 1) { tb(L, x0, x0 + P, y3, y3 + MH, u, u + MW); tb(L, x1 - P, x1, y3, y3 + MH, u, u + MW); } });
+          for (const [Q, mat] of [[S, M2.stone], [L, M2.stoneLight], [D, dark]]) { const m = new Mesh(mergeGeometries(Q), mat); if (mat !== dark) m.castShadow = m.receiveShadow = true; G.add(m); }
+          TW.add(G);
         }
       };
-      const slabs = () => {};   // JOSEPHUS_IN_702: גוף המגדל נבנה עם האכסדרה (build)
-      // COLS_GUARD_603 (יוני: ״כל ההוספות - לבדוק שלא פוגעות לא בהדגמות ולא באף מבט / מצב הליכה, אפילו לא בעקיפין״): בבדיקה נגעו העמודים
-      // בשומרי הלילה שליד שער הניצוץ ושער הקרבן ובפנסיהם (עבודת הבוקר). לכן בזמן הדגמה, מצגת או הליכה הם נעלמים, וחוזרים אחריה - כל עוד המתג דלוק
-      const busy = () => { const S = ctx2.shared; try { if (typeof window !== "undefined" && window.__ent360 && window.__ent360.walkOn && window.__ent360.walkOn()) return true; if ((S.demoStops || []).some((d) => { try { return d && d.running && d.running(); } catch (_) { return false; } })) return true; const T = S.tour; const st = T && typeof T.state === "function" ? T.state() : null; return !!(st && st.running); } catch (_) { return false; } };
-      let jcI = 0;
-      // JOSEPHUS_IN_702: בשיטת יוסף האכסדראות שבעזרה הן שלו - האכסדראות של שיטת הרמב״ם או הברטנורא (57-add208.js, ״האכסדראות שבעזרה״), שעומדות באותו
-      // מקום לאורך הכתלים, מוסתרות כל זמן שאלה מוצגות, וחוזרות לפי המתג שלהן
-      const others = (hide) => { const X = ctx2.shared.exedra; for (const nm of ["exedraRambam", "exedraBartenura"]) { const o = ctx2.root && ctx2.root.getObjectByName(nm); if (!o) continue; if (hide) o.visible = false; } if (!hide && X && typeof X.set === "function") X.set(X.mode); };
-      const show = (J) => { const want = J.on && !busy(); if (want) others(true); if (want && !built) { build(); slabs(); } if (JC.visible !== want) { JC.visible = want; if (!want) others(false); if (ctx2.requestRender) ctx2.requestRender(); } };
-      ctx2.shared.josephusCols = { on: false, skipped: [], set(v) { this.on = !!v; show(this); if (this.on && !jcI) jcI = setInterval(() => show(this), 400); if (!this.on && jcI) { clearInterval(jcI); jcI = 0; } return this.on; } };
+      // COLS_GUARD_603 (יוני: ״כל ההוספות - לבדוק שלא פוגעות לא בהדגמות ולא באף מבט״): בזמן הדגמה או מצגת הם מוסתרים, וחוזרים אחריה
+      const busy = () => { const S = ctx2.shared; try { if ((S.demoStops || []).some((d) => { try { return d && d.running && d.running(); } catch (_) { return false; } })) return true; const Q = S.tour, st = Q && typeof Q.state === "function" ? Q.state() : null; return !!(st && st.running); } catch (_) { return false; } };
+      let tI = 0;
+      const show = (J) => { const want = J.on && !busy(); if (want) build(); if (TW.visible !== want) { TW.visible = want; if (typeof ctx2.shared.solidsChanged === "function") ctx2.shared.solidsChanged(); if (ctx2.requestRender) ctx2.requestRender(); } };
+      ctx2.shared.avitBusy = busy;
+      ctx2.shared.avitTowers = { on: false, set(v) { this.on = !!v; show(this); if (this.on && !tI) tI = setInterval(() => show(this), 400); if (!this.on && tI) { clearInterval(tI); tI = 0; } return this.on; } };
     }
     for (const z of [-12, 12]) H2.doors(g, { axis: "z", cx: 93.5, cz: z, y: 13.5, width: 4, height: 8, inward: -1, mat: M2.nikanorBronze, open: z < 0 ? 1.1 : 0.0, inset: 2, thick: 0.3 });
     lbl("דלתות ניקנור — נחושת שמצהיבה כזהב", 97, 24, 0, 1.2);
