@@ -282,7 +282,38 @@
       }
     }
     gateTrim({ axis: "z", gx: CO.harE, gz: 0, doorMat: M2.bronze, inward: 1, wl: wallE, leaves: false });   // DOORS_ONCE_603: גם בשער שושן היו שני זוגות כנפיים - של נחושת כאן, ושל זהב למטה
-    for (const eb of [H2.box(g, 0.6, 1.7, 10, M2.stoneLight, CO.harE + 2.6, 20.5, 0), H2.box(g, 0.5, 1.4, 8.4, M2.stoneSmooth, CO.harE + 2.9, 20.65, 0), H2.box(g, 0.45, 1.0, 5, M2.marble, CO.harE + 3.1, 20.85, 0)]) H2.occ(eb).userData.fadeWith = wallE;
+    // SHUSHAN_CITY_702 (יוני, 27.12.2026, 150: ״1. ג, 2. א, 3. א״): ״שער המזרחי, עליו שושן הבירה צורה״ (מידות א, ג; 89:4). הרמב״ם שם (573:6): ״צוה אותם המלך שיעשו צורת מדינה כצורת שושן הבירה... ולפיכך ציירו
+    // אותה על שער מזרח משערי הר הבית״. עד כאן עמדו כאן שלוש אבנים חלקות, בלי ציור. עכשיו - תבליט צבוע של מדינה מוקפת חומה: חומה, מגדלים, שער, בתים, ובאמצע הבירה (״הבירה הוא ארמון״). אין מקור איך
+    // נראה הציור (כך גם בחיפוש ברשת): הבניינים, הצבעים, המידות, והפן החיצון (המזרחי) - בחירת מודל. בלי דמויות. ולשיטת רש״י - על החדר שעל שער העזרה (30-courts.js, shushanRods)
+    const shushanCity = () => {
+      const parts = [], C7 = new Color();
+      const put = (geo, u, v, d, col) => { geo.translate(u, v, d); C7.set(col); const n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[3 * i] = C7.r; a[3 * i + 1] = C7.g; a[3 * i + 2] = C7.b; } geo.setAttribute("color", new BufferAttribute(a, 3)); parts.push(geo); };
+      const bx = (w, h, dp, u, v, d0, col) => put(new BoxGeometry(w, h, dp), u, v + h / 2, d0 + dp / 2, col);
+      const SKY = 0x71879a, SAND = 0xd2b57c, SAND2 = 0xe0c994, CREAM = 0xefe4c8, OCH = 0xb07d3f, DARK = 0x4a3623, ST = 0xe4dcc8;
+      const merl = (u0, u1, v, d0, dp, w, h, n, col) => { for (let i = 0; i < n; i++) bx(w, h, dp, n === 1 ? (u0 + u1) / 2 : u0 + w / 2 + (u1 - u0 - w) * i / (n - 1), v, d0, col); };
+      bx(10.8, 2.36, 0.7, 0, 0, -0.7, ST); bx(10.7, 2.36, 0.06, 0, 0, 0, SKY);   // (האבן שבה הוא חצוב, והרקע)
+      for (const [w, h, u, v] of [[10.9, 0.13, 0, -0.02], [10.9, 0.13, 0, 2.25], [0.14, 2.3, -5.38, 0.02], [0.14, 2.3, 5.38, 0.02]]) bx(w, h, 0.36, u, v, 0, ST);   // המסגרת
+      // הבתים שבתוך החומה: גגות שטוחים, חלונות קטנים
+      for (const [u, w, h, c] of [[-4.55, 0.7, 1.16, SAND2], [-3.95, 0.62, 1.34, CREAM], [-3.4, 0.6, 1.1, OCH], [-2.85, 0.6, 1.42, SAND2], [-2.32, 0.55, 1.2, CREAM], [4.6, 0.62, 1.22, CREAM], [4.05, 0.6, 1.06, OCH], [3.5, 0.62, 1.38, SAND2], [2.95, 0.56, 1.2, CREAM], [2.4, 0.6, 1.36, SAND2]]) {
+        bx(w, h - 0.5, 0.1, u, 0.5, 0.05, c); bx(w + 0.05, 0.05, 0.13, u, h, 0.05, ST);
+        for (const k of [-0.18, 0.12]) bx(0.075, 0.13, 0.02, u + k * w / 0.6, h - 0.28, 0.14, DARK);
+      }
+      // הבירה: במה, שורת עמודים, גג ושיניים מדורגות, ושני מגדלים בצדיה
+      bx(3.7, 0.62, 0.13, 0, 0.6, 0.05, SAND2); bx(3.8, 0.06, 0.18, 0, 1.2, 0.05, ST);
+      bx(2.7, 0.5, 0.03, 0, 1.26, 0.05, 0x6b5136);
+      for (let i = 0; i < 8; i++) put(new CylinderGeometry(0.045, 0.055, 0.5, 10), -1.2 + i * 2.4 / 7, 1.51, 0.15, CREAM);
+      bx(2.9, 0.12, 0.2, 0, 1.76, 0.05, CREAM); for (let i = 0; i < 9; i++) { const u = -1.3 + i * 2.6 / 8; bx(0.2, 0.06, 0.16, u, 1.88, 0.05, OCH); bx(0.1, 0.06, 0.16, u, 1.94, 0.05, OCH); }
+      for (const sd of [-1, 1]) { bx(0.5, 0.82, 0.22, sd * 1.66, 1.22, 0.05, CREAM); merl(sd * 1.66 - 0.25, sd * 1.66 + 0.25, 2.04, 0.05, 0.22, 0.12, 0.09, 3, CREAM); bx(0.1, 0.2, 0.02, sd * 1.66, 1.62, 0.27, DARK); }
+      // החומה ומגדליה, והשער באמצע
+      bx(10.2, 0.6, 0.18, 0, 0.11, 0.05, SAND); merl(-5.1, 5.1, 0.71, 0.05, 0.18, 0.14, 0.11, 37, SAND); bx(10.2, 0.05, 0.2, 0, 0.56, 0.05, SAND2);
+      for (const u of [-4.9, -3.65, -2.4, -0.68, 0.68, 2.4, 3.65, 4.9]) { const g7 = Math.abs(u) < 1, w = g7 ? 0.5 : 0.44, h = g7 ? 1.02 : 0.88; bx(w, h, 0.3, u, 0.11, 0.05, SAND2); merl(u - w / 2, u + w / 2, 0.11 + h, 0.05, 0.3, 0.11, 0.1, 3, SAND2); bx(0.07, 0.16, 0.02, u, 0.11 + h - 0.32, 0.35, DARK); }
+      bx(0.9, 0.78, 0.22, 0, 0.11, 0.05, SAND2); merl(-0.42, 0.42, 0.89, 0.05, 0.22, 0.12, 0.1, 5, SAND2); bx(0.46, 0.52, 0.02, 0, 0.11, 0.265, DARK); bx(0.03, 0.52, 0.02, 0, 0.11, 0.275, OCH); bx(0.6, 0.07, 0.05, 0, 0.63, 0.26, ST);
+      const m = new Mesh(mergeGeometries(parts.map((q) => q.index ? q.toNonIndexed() : q)), new MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }));
+      m.castShadow = m.receiveShadow = true; m.name = "shushanCity"; m.rotation.y = Math.PI / 2;   // (פניו מזרחה)
+      return m;
+    };
+    ctx2.shared.shushanCity = shushanCity;
+    { const sc = shushanCity(); sc.position.set(CO.harE + T / 2 + 0.6, 20.42, 0); sc.scale.set(0.94, 0.98, 1); g.add(sc); H2.occ(sc).userData.fadeWith = wallE; ctx2.shared.shushanPic = sc; }
     // 1.9.1: the readings' switch - whatever was built to fade with the gate piece (the trim, the emblem, the foundation, the pilasters)
     // follows the active reading's gate piece
     {

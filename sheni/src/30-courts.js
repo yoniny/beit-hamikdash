@@ -890,7 +890,8 @@
     //   east wall, by its north-east and south-east corners.
     // A rod: Moses' amah of six handbreadths = twenty-four fingers; the north-eastern one half a finger more, the south-eastern a finger
     // more. The rods' look, their plates, their height on the jambs, the room's place on the wall's top, its size and door - model
-    // choices. Shushan's picture is not drawn.
+    // choices. SHUSHAN_CITY_702: Shushan's picture (20-mount.js) - over the Mount's gate, or on this room ("ומצוייר כתבנית שושן הבירה"),
+    // on its east face and over its door in the west - a model choice.
     {
       const A1 = 1, FNG = A1 / 24;
       // UPRIGHT_D (fix-d, 22.11.2026 - the user's decision 136 א, and the coordinator's review): the rods are free-standing UPRIGHT
@@ -935,6 +936,10 @@
       for (const sg of [-1, 1]) H2.box(gT, RW - 2 * WT, RH, WT, M2.stone, RX, FL, sg * (RL / 2 - WT / 2));                // north, south
       for (const sg of [-1, 1]) H2.box(gT, WT, RH, RL / 2 - 1.5, M2.stone, RX - RW / 2 + WT / 2, FL, sg * (1.5 + (RL / 2 - 1.5) / 2));   // the west wall, a door 3 wide in its middle
       H2.box(gT, WT, RH - 4.5, 3, M2.stone, RX - RW / 2 + WT / 2, FL + 4.5, 0);
+      if (ctx2.shared.shushanCity) {   // SHUSHAN_CITY_702
+        const pe = ctx2.shared.shushanCity(); pe.position.set(RX + RW / 2, FL + 2.3, 0); pe.scale.set(1.32, 1.32, 1); gT.add(pe);
+        const pw = ctx2.shared.shushanCity(); pw.rotation.y = -Math.PI / 2; pw.position.set(RX - RW / 2, FL + 4.62, 0); pw.scale.set(0.98, 0.94, 0.9); gT.add(pw);
+      }
       const roof = H2.box(gT, RW + 0.6, 0.6, RL + 0.6, M2.stoneLight, RX, FL + RH, 0);
       ctx2.lishkotCut.push(roof);
       const xin = RX + RW / 2 - WT, zc = RL / 2 - WT - 0.4;   // the east wall's inner face; UPRIGHT_D: the rods stand in the room's corners
@@ -966,6 +971,7 @@
           this.mode = m === "rashi" ? "rashi" : "rambam";
           gR.visible = this.mode === "rambam";
           gT.visible = this.mode === "rashi";
+          if (ctx2.shared.shushanPic) ctx2.shared.shushanPic.visible = this.mode === "rambam";   // SHUSHAN_CITY_702
           return this.mode;
         },
         place(low) {   // Rabbenu Shemaya's low wall: the gate stands as a gatehouse 23 high, and the room on it

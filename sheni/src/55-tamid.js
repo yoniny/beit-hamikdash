@@ -305,7 +305,7 @@
       // RAMP_THROW_701 (הכרעת יוני, 23.12.2026: ״84. א״ - זורק מראש הכבש): קודם המבט הרחב, כמו שהיה; כשהכהן עולה - העין מתקרבת מדרום־מזרח, ומלמעלה (כדי שהסגן,
       // העומד לימינו של הכהן הגדול, לא יסתיר אותו), ורואים את ראש הכבש, את האיבר מעל הרווח ואת המערכה; ובסוף, בעריכה - אל המערכה. המרחק והגובה - בחירת מודל
       haalaah: () => { const E0 = V3(82, 46, 42), T0 = V3(57, 24, 8), E1 = V3(74, 35, 39), T1 = V3(58, 22.6, 18), E2 = V3(51.5, 31.5, 17), T2 = V3(59.4, 26.6, 3.4);
-        return [[0, E0, T0], [3.0, E0, T0], [6.0, E1, T1], [18.8, E1, T1], [23.2, E2, T2], [30, E2, T2]]; },   // ARR_REACH_701: העריכה - מדרום־מערב, מקרוב
+        return [[0, E0, T0], [3.0, E0, T0], [6.0, E1, T1], [18.8 + 4.2, E1, T1], [23.2 + 4.2, E2, T2], [30 + 4.2, E2, T2]]; },   // (4.2 - HA_ADD: PICK_PAIR_702)   // ARR_REACH_701: העריכה - מדרום־מערב, מקרוב
       // NIGHT_VIEWS_209: the lamb - first from above the hall (as the hall's own eye), the slaughterer going in to the lambs' room
       // (its south-west room) and out with the lamb; when they reach the gate, a cut to the court, south-east of the gate, where it is
       // given to drink from the gold cup and examined by the torch's light (12-22.5). A cut, not a flight: every way from above the
@@ -2724,6 +2724,16 @@
         // המקום ומרפה; ומי שנוטל - יורד אליו בידיים ריקות, אוחז ומרים. spot [x, y, z] - מקום תחתית הדבר; t - רגע ההרפיה (או האחיזה). המשכים - בחירת מודל
         setDown(k, id, spot, t, o = {}) { a.lower(k, id, spot, t - 1.05, t, true, o); a.lower(k, id, spot, t, t + 0.55, false, Object.assign({ rel: true }, o)); },
         pickUp(k, id, spot, t, o = {}) { a.lower(k, id, spot, t - 0.8, t, false, Object.assign({ down: true }, o)); a.lower(k, id, spot, t, t + 0.85, true, Object.assign({ up: true }, o)); },
+        // PICK_PAIR_702 (״העברה מיד ליד... צריך בדיקה טובה״, 27.12.2026: מן הסריקה - האברים שעל הכבש ריחפו אמה וחצי אל ידי העומד זקוף): k מתכופף אל שני דברים שלפניו, אחד לכל יד, אוחז אותם
+        // בשנייה t ומזדקף עמם. pr, pl - מקומם; ids - [של ימין, של שמאל]. הזמנים - בחירת מודל
+        pickPair(k, ids, pr, pl, t) {
+          const dn = 0.8, up = 0.7; if (tau < t - dn) return;
+          if (tau >= t) { a.hold(k, ids[0], "R", t); a.hold(k, ids[1], "L", t); }
+          if (tau >= t + up) return;
+          const f = fig(k), q = f.st, y0 = floorAt(q.x, q.z), sn = Math.sin(q.yaw), c = Math.cos(q.yaw), hi = (sd) => [q.x + sn * 0.5 + c * sd * 0.3, y0 + f.A.sy - 0.62, q.z + c * 0.5 - sn * sd * 0.3], mx = (a0, b0, u) => [lerp(a0[0], b0[0], u), lerp(a0[1], b0[1], u), lerp(a0[2], b0[2], u)];
+          if (tau < t) a.work(k, () => ({ R: pr, L: pl, lean: 0, stoop: 1, tIn: 0.72, out1: true }), t - dn, t);
+          else { const u = smooth(clamp((tau - t) / up, 0, 1)); a.work(k, () => ({ R: mx(pr, hi(-1), u), L: mx(pl, hi(1), u), lean: 0, stoop: 1, in1: true, out1: true }), t, t + up); }
+        },
         lower(k, id, spot, t0, t1, held, o) {
           if (tau < t0 || tau >= t1) return;
           const f = fig(k), md = TWO[id] || "side", rim = md === "rim", d = twoDim(id), q = f.st, fd = d.fw + (rim ? 0.2 : 0.24), yw = Math.atan2(spot[0] - q.x, spot[2] - q.z), sn = Math.sin(yw), c = Math.cos(yw);
@@ -4005,27 +4015,32 @@
       }, tW, t0 + ARR_ALL);
     };
     // שלב העלאת האיברים בתמיד התארך, כדי שגם העריכה תיראה
-    const ARR_ADD = 7.3;
-    { const L = DATA.stages && DATA.stages.haalaah; if (L && !L.add701) { L.add701 = ARR_ADD; L.dur += ARR_ADD; L.caps = (L.caps || []).concat([[19.4, "״ואחר שזורקן חוזר ועורך אותן על האש״ (רמב״ם, מעשה הקרבנות ו, ד)"]]); } }
+    // PICK_PAIR_702: היכן אוחזים את id המונח ב־g (אמצע שתי האחיזות של זוג אברים, כפי שהם שוכבים על הכבש)
+    const _lp = new Vector3(), layAt = (id, g) => {
+      const o = W.props[id].o, st = W.props[id].st, q = o.userData.parts, y = floorAt(g[0], g[1]); if (!q) return [g[0] + 0.1, y + 0.3, g[1]];
+      let x = 0, h = 0, z = 0; for (const sd of ["R", "L"]) { _lp.copy(q[sd].hp).applyQuaternion(q[sd].q0).add(q[sd].p0); x += _lp.x / 2; h += _lp.y / 2; z += _lp.z / 2; }
+      const ry = st.ry || 0, c = Math.cos(ry), sn = Math.sin(ry), sc = o.scale.x || 1; return [g[0] + (x * c + z * sn) * sc, y + h * sc + 0.1, g[1] + (-x * sn + z * c) * sc];
+    };
+    const ARR_ADD = 7.3, HA_P = 6.4, HA_ADD = 3 * (HA_P - 5);   // PICK_PAIR_702: כל הרמה מן הכבש נמשכת שנייה וארבע עשיריות יותר - הוא מתכופף אל האברים, אוחז בהם ומזדקף
+    { const L = DATA.stages && DATA.stages.haalaah; if (L && !L.add701) { L.add701 = ARR_ADD; L.dur += ARR_ADD + HA_ADD; L.caps = (L.caps || []).concat([[19.4 + HA_ADD, "״ואחר שזורקן חוזר ועורך אותן על האש״ (רמב״ם, מעשה הקרבנות ו, ד)"]]); } }
     SC.haalaah = (a) => {
       a.go("e", [RX0(), onRamp(0)[1] + 0.6], 0, 5, { yaw: -HP });   // PACE_215: from the ulam's steps round the altar (3 s until 2.0.14)
       const hpOn = TM.hp === "on", RE = hpOn ? A(59.5, 13.5) : RTOP();   // (כשכהן גדול מקטיר - הוא בראש הכבש, והמושיט לשמאלו)
       for (let i = 0; i < 3; i++) {
-        const t = 5 + i * 5.0, at = [RX0(), onRamp(2 * i)[1] + 0.6];
-        a.hold("e", "p" + (2 * i + 1), "R", t);
-        a.hold("e", "p" + (2 * i + 2), "L", t);
+        const t = 5 + i * HA_P + 1.4, at = [RX0(), onRamp(2 * i)[1] + 0.6];
+        { const g1 = onRamp(2 * i), g2 = onRamp(2 * i + 1); a.pickPair("e", ["p" + (2 * i + 1), "p" + (2 * i + 2)], layAt("p" + (2 * i + 1), g1), layAt("p" + (2 * i + 2), g2), t - 0.6); }   // PICK_PAIR_702
         a.walk("e", [at, A(59.4, (at[1] - D + 16) / 2), RE], t + 0.1, t + 2.2, { carry: true, yaw: hpOn ? HP : RT_YAW() });   // EAST_UP_211: the limbs lie on the ramp's west half (Tamid 4:3); he crosses to its east side as he climbs   // RAMP_THROW_701
         if (hpOn) { a.hold("hp", "p" + (2 * i + 1), "R", t + 2.35); a.hold("hp", "p" + (2 * i + 2), "L", t + 2.35); }   // ״הושיט לו הראשון... וסמך עליהן וזרקן״
         else a.pose("e", "throw", t + 2.4, t + 3.05);
         a.fx("hiss", t + 3.5);   // SOUND_211
         a.fly("p" + (2 * i + 1), PYRE(2 * i), t + 2.55, t + 3.4, 2.0);
         a.fly("p" + (2 * i + 2), PYRE(2 * i + 1), t + 2.68, t + 3.53, 2.0);
-        a.gone("p" + (2 * i + 1), 19 + ARR_ALL); a.gone("p" + (2 * i + 2), 19 + ARR_ALL);   // (הם נשארים על האש עד סוף השלב)
+        a.gone("p" + (2 * i + 1), 19 + HA_ADD + ARR_ALL); a.gone("p" + (2 * i + 2), 19 + HA_ADD + ARR_ALL);   // (הם נשארים על האש עד סוף השלב)
         if (i < 2) a.walk("e", [RE, A(51.8, 15.5), [RX0(), onRamp(2 * i + 2)[1] + 0.6]], t + 3.45, t + 5.0, { yaw: -HP });
       }
-      arrange(a, "e", 19.0, RE);
-      a.tag("e", "מעלה האברים למזבח", 1, 18.9);
-      a.tag("e", "חוזר ועורך אותם על האש", 18.9);
+      arrange(a, "e", 19.0 + HA_ADD, RE);
+      a.tag("e", "מעלה האברים למזבח", 1, 18.9 + HA_ADD);
+      a.tag("e", "חוזר ועורך אותם על האש", 18.9 + HA_ADD);
       // HP_TAMID_A2: Tamid 7:3 (88:40) "בזמן שכהן גדול רוצה להקטיר, היה עולה בכבש והסגן בימינו. הגיע למחצית הכבש, אחז הסגן בימינו
       // והעלהו. הושיט לו הראשון הראש והרגל, וסמך עליהן וזרקן" - he goes up the ramp's east side with the deputy at his right; the one who
       // brings the limbs up hands them to him at the top, and he throws them (the others' order - as the stage)
@@ -4034,7 +4049,7 @@
         a.walk("hp", up, 0, 4.6, { yaw: RT_YAW() });
         a.walk("sg", up.map((q) => [q[0] + 1.2, q[1] + 0.3]), 0, 4.6, { yaw: Math.PI });   // RAMP_THROW_701: ״והסגן בימינו״ - העולה צפונה, ימינו במזרח (עד כאן הלך לשמאלו)
         a.pose("sg", "greet", 2.2, 4.4);
-        for (let i = 0; i < 3; i++) { const t = 5 + i * 5.0; a.pose("hp", "offer", t + 2.2, t + 2.5); a.pose("hp", "throw", t + 2.5, t + 3.1); }
+        for (let i = 0; i < 3; i++) { const t = 5 + i * HA_P + 1.4; a.pose("hp", "offer", t + 2.2, t + 2.5); a.pose("hp", "throw", t + 2.5, t + 3.1); }
         a.tag("hp", "״בזמן שכהן גדול רוצה להקטיר, היה עולה בכבש והסגן בימינו״", 0.4, 6);
         a.tag("hp", "״הושיט לו הראשון הראש והרגל, וסמך עליהן וזרקן״", 6.2, 20);
       }
@@ -4043,6 +4058,7 @@
       a.go("s11", [RX0(), onRamp(6)[1] + 0.6], 6, 18, { yaw: -HP });
       a.go("s12", [RX0(), onRamp(7)[1] + 0.6], 7, 19, { yaw: -HP });
     };
+    // (הזמנים: 5 + i * HA_P - הוא מגיע אל האברים; מתכופף, אוחז ומזדקף; t - יוצא לדרכו)
     // DESHEN_211 (the user, 15.11.2026 18:12, with the sources he sent; the refuter R-05, S4-15): THE ASHES OF THE TENI AND THE KUZ ARE
     // POURED OUT AS SOON AS THE TWO VESSELS ARE TAKEN OUT, after the trimming of the two lamps - the Bartenura, Tamid 6:1 (634:201):
     // "היה ממתין עד לאחר זריקת התמיד שהיה הזוכה בדשון המנורה עושה הטבת שתי נרות וגומר השלמת דשון המנורה, ואז היו שניהן מוציאין זה הטני
@@ -5322,7 +5338,7 @@
       for (const id in W.props) {
         const p = W.props[id], s = p.st, o = p.o;
         if (o.userData.load) { o.userData.load.visible = false; if (o.userData.fallBit) o.userData.fallBit.visible = false; }   // SCOOP_700 (rodHold מציג אותם)
-        if (o.userData.parts && !(s.vis && s.fig)) for (const side of ["R", "L"]) { const P2 = o.userData.parts[side]; if (P2.o.parent !== o) { o.add(P2.o); P2.o.position.copy(P2.p0); P2.o.quaternion.copy(P2.q0); } P2.o.visible = N.pv[id + side] !== 0; }   // HANDS_LIMBS_503: חוזרים יחד
+        if (o.userData.parts && !(s.vis && s.fig)) for (const side of ["R", "L"]) { const P2 = o.userData.parts[side]; if (P2.o.parent !== o) o.add(P2.o); P2.o.position.copy(P2.p0); P2.o.quaternion.copy(P2.q0); P2.o.visible = N.pv[id + side] !== 0; }   // HANDS_LIMBS_503: חוזרים יחד
         if (!s.vis) { o.visible = false; continue; }
         if (o.userData.coat) { const C2 = o.userData.coat.children, n = Math.round(C2.length * clamp(N.bzSalt || 0, 0, 1)); C2.forEach((c, i) => { c.visible = i < n; }); }   // SALT_CLEAR_502
         if (s.fig) {
@@ -5945,6 +5961,8 @@
       }
       lastI = i; lastSec = sec; lastO = o;
       TM.stage = i; TM.sec = sec;
+      // LEAP_TWICE_702 (28.12.2026): בקפיצה לרגע אחר - מה שיוצא מיד של מישהו (איבר שנזרק) חושב לפי המקום שבו עמד קודם. מחשבים פעם שנייה, מן המקום שבו הוא עומד עכשיו - שגם בהדגמה עצורה התמונה תהיה נכונה
+      if (N.leap && !W.again) { W.again = true; try { play(o, i, sec); } finally { W.again = false; } }
     };
     // ---------------------------------------------------------------- the sounds (WebAudio, made here; no files)
     let AC = null, master = null;

@@ -493,7 +493,7 @@
         const th2 = under ? 0.0024 : (0.0014 + hairBulk(th, y) * (0.7 + 0.5 * lk) + sh * (0.0022 + 0.0024 * lk) * low) * (1 - 0.88 * fade);   // thinning out to its edge
         const R = j === 0 ? 0 : skinR(th, y, "face", true) + th2, p = pt(th, R, y);
         const fz = clamp(fade + 0.3 * nz(th * 11 + w2, sv * 5 + sh) * sm(0.45, 0.8, sv), 0, 1);   // the edge's thinning, uneven
-        return [p[0], p[1], p[2], th * 2.1 + sh * 0.37, 0.04 + 0.9 * sv, (0.7 + 0.3 * lk) * (0.86 + 0.28 * tone) - 0.05 * sv, (1 - 0.62 * fz) * (sh ? 0.82 * low + 0.18 * low * low : 1)];
+        return [p[0], p[1], p[2], th * 2.1 + sh * 0.37, 0.14 + 0.8 * sv /* CROWN_HAIR_702 (דיווח, 27.12.2026: ״הישראלים קרחים״): עד כאן 0.04 + 0.9 - בקודקוד נפלו הקווצות על תחילתן במרקם, ורובן עוד לא התחילו שם: עיגול קרח מלפני הכיפה */, (0.7 + 0.3 * lk) * (0.86 + 0.28 * tone) - 0.05 * sv, (1 - 0.62 * fz) * (sh ? 0.82 * low + 0.18 * low * low : 1)];
       }, { closed: true, pole: true, alpha: true, flip: true }));
       // the brows: thick, from over the eye's inner corner rising and thinning outward past its outer corner; their hairs along them, their
       // edges feathered

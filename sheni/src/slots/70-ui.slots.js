@@ -733,7 +733,7 @@
       // (sh41), the incense (sh47, sh56), the willows (sh71), the first fruits (sh76; HANDS_K: and the waving, sh96 - the user's decision 207)
       Object.assign(UI_OPS_P, {
         "שמחת בית השואבה — הדגמה": ["sh60", "sh70"],   // the blowing on the way to the east gate; the lamps
-        "קרבן פסח — הדגמה": ["sh105", "sh106", "sh107"], "עולת העוף / חטאת העוף — הדגמה": ["sh115"], "שריפת הפרה — הדגמה": ["sh7", "sh90", "sh108", "sh109", "sh110", "sh111"], "הקהל — הדגמה": ["sh113"], "המנחות — חמשת הסוגים (הדגמה)": ["sh114"], "דם החטאת — הדגמה": ["sh25", "sh17"],   // PESACH_487: a weekday or Shabbat; throwing or pouring; PESACH_ROAST_488: the legs and the entrails in the roasting
+        "קרבן פסח — הדגמה": ["sh105", "sh106", "sh_phol", "sh_pcup", "sh107"], "עולת העוף / חטאת העוף — הדגמה": ["sh115"], "שריפת הפרה — הדגמה": ["sh7", "sh90", "sh108", "sh109", "sh110", "sh111"], "הקהל — הדגמה": ["sh113"], "המנחות — חמשת הסוגים (הדגמה)": ["sh114"], "דם החטאת — הדגמה": ["sh25", "sh17"],   // PESACH_487: a weekday or Shabbat; throwing or pouring; PESACH_ROAST_488: the legs and the entrails in the roasting
         "לחם הפנים וחילוף המשמרות בשבת — הדגמה": ["sh102", "sh103", "sh46"],   // LECHEM_487: who are the eight; the order at the table; LECHEM_SHAPE_488 (447): the loaf's form - every loaf of the demonstration follows it (the chamber's, the rows', the tables')
         "סדר עבודת הבוקר — הדגמה (מסכת תמיד)": ["sh22", "sh61", "sh43", "sh13", "sh80", "sh69"],   // the order, "שלום עליך" (TAMID_OPTS_ORDER_501), the lamps, the avnet, the mitre, the ephod
         "לשכת העצים": ["sh5", "sh97w"]   // WOOD_ONLY_G10
@@ -760,6 +760,8 @@
         sh38: (row, key) => { const S = ctx.shared, on = ui_runs("hei-mesibah-demo"); row.onPick(key); if (on && typeof S.mesibahStop === "function" && typeof S.mesibahDemo === "function") { S.mesibahStop(); S.mesibahDemo(); } },
         // SCAN_501 (5): the upper storey's door - its place sets the walk's end (50-heichal.js MWof) - again from its start
         sh116: (row, key) => { const S = ctx.shared, on = ui_runs("hei-mesibah-demo"); row.onPick(key); if (on && typeof S.mesibahStop === "function" && typeof S.mesibahDemo === "function") { S.mesibahStop(); S.mesibahDemo(); } },
+        // CUP_702: הקטע של הכוס משנה את לוח הזמנים - ההדגמה מתחילה מחדש (רבי יהודה - בקטע שלו)
+        sh_pcup: (row, key) => { const P = ctx.shared.pesachDemo, on = ui_runs("pesachDemo"); row.onPick(key); if (on && P) { if (key === "o1" && typeof P.focus === "function") P.focus("cup"); else P.start(); } },
         // the parochot: the High Priest's way between them is chosen at its start (ykEntry.start: Y.mode) - again from its start
         sh47: (row, key) => { const Y = ctx.shared.ykEntry, on = ui_runs("hei-yk-entry"); row.onPick(key); if (on && Y && typeof Y.start === "function") Y.start(); }
       };
@@ -2016,6 +2018,26 @@
           // או השפיכה מתוך הדגמת הפסח, בשיטה שנבחרה (57-pesach.js focus("blood")); נגמר מעצמו. עד כאן - רק מבט אל המזבח
           fly: () => { const P = ctx.shared.pesachDemo; if (P && typeof P.focus === "function") P.focus("blood"); else fly([68, 23, -18], [51, 17.5, -9]); }
         });
+        opRow({   // HOLACHA_SH_702 (דיווח, 27.12.2026): ctx.shared.pesachHolacha (57-pesach.js)
+          id: "sh_phol", short: "קרבן פסח — הולכת הדם", cardFly: true,
+          cap: "קרבן פסח — הולכת הדם אל המזבח",
+          refs: [["זבחים יג.", { book: 130, index: 510 }], ["זבחים יד:", { book: 130, index: 587 }], ["פסחים סד:", { book: 106, index: 1982 }], ["מאירי פסחים סד.", { book: 2196, index: 894 }]],
+          options: [["o0", "חכמים — צריך הליכה", "**הולכת הדם היא עבודה, והיא ברגל.** הגמרא (פסחים סד:) שואלת על ״נותנו לחבירו״: ״שמעת מינה הולכה שלא ברגל — הויא הולכה!״, ומתרצת: ״דילמא הוא נייד פורתא״. וכן בזבחים (יד:): ״התם נמי דניידי פורתא״.\n**המאירי** (פסחים סד.): ״שהכהן הסמוך למזבח היה רחוק מעט מן המזבח עד שילך שתי פסיעות או שלש בבזך שבידו למזבח״.\nבהדגמה (ברירת המחדל): כל כהן פוסע מעט כשהוא מוסר את הבזך לחברו, והאחרון הולך אל המזבח, זורק, וחוזר."],
+            ["o1", "רבי שמעון — מכשיר בלי הליכה", "לשון המשנה (זבחים יג.): ״רבי שמעון מכשיר בהילוך, שהיה אומר: אי אפשר שלא בשחיטה ושלא בקבלה ושלא בזריקה, אבל אפשר בלא הילוך – שוחט בצד המזבח וזורק״.\nבהדגמה: הכהנים עומדים במקומם ומעבירים את הבזכים מיד ליד, והאחרון זורק ממקומו, בלי לפסוע."]],
+          current: "o0",
+          onPick: (k) => { const S = ctx.shared.pesachHolacha; if (S && typeof S.set === "function") S.set(k === "o1" ? "shimon" : "chachamim"); },
+          fly: () => { const P = ctx.shared.pesachDemo; if (P && typeof P.focus === "function") P.focus("blood"); else fly([68, 23, -18], [51, 17.5, -9]); }
+        });
+        opRow({   // CUP_702 (דיווח, 27.12.2026): ctx.shared.pesachCup (57-pesach.js)
+          id: "sh_pcup", short: "קרבן פסח — כוס מדם התערובת", cardFly: true,
+          cap: "קרבן פסח — כוס מדם התערובת (רבי יהודה)",
+          refs: [["פסחים ה, ח", { book: 53, index: 45 }], ["רש״י פסחים סד.", { book: 2162, index: 3015 }], ["פסחים סה.", { book: 106, index: 1995 }], ["פסחים סה.", { book: 106, index: 1996 }], ["פסחים סה.", { book: 106, index: 1998 }], ["מאירי פסחים סד.", { book: 2196, index: 899 }]],
+          options: [["o0", "חכמים — ״ולא הודו לו״", "לשון המשנה (פסחים ה, ח): ״רבי יהודה אומר, כוס היה ממלא מדם התערבות, זרקו זריקה אחת על גבי המזבח, ולא הודו לו חכמים״.\n**הגמרא** (פסחים סה.): ״אמרו לו לרבי יהודה: והלא לא נתקבל בכלי?... שמא לא נתקבל בכלי?״; ״והלא דם התמצית מעורב בו!״.\nבהדגמה (ברירת המחדל): אחרי הכת השלישית רוחצים את העזרה, בלי כוס."],
+            ["o1", "רבי יהודה — ממלא כוס וזורק", "לשון המשנה (פסחים ה, ח): ״רבי יהודה אומר, כוס היה ממלא מדם התערבות, זרקו זריקה אחת על גבי המזבח״. **רש״י**: ״המוטל על הרצפה״.\n**הטעם** (פסחים סה.): ״כוס היה ממלא מדם התערובות, שאם ישפך דמו של אחד מהן — נמצא זה מכשירו״.\nבהדגמה: אחרי הכת השלישית, ולפני הרחיצה, כהן ממלא כוס מן הדם שעל הרצפה, הולך אל המזבח, וזורק זריקה אחת. הבחירה כאן מראה רק את הקטע הזה. צורת הכוס, חומרה ומקום הכהן — בחירת מודל."]],
+          current: "o0",
+          onPick: (k) => { const S = ctx.shared.pesachCup; if (S && typeof S.set === "function") S.set(k === "o1" ? "yehuda" : "no"); },
+          fly: (k) => { const P = ctx.shared.pesachDemo; if (k === "o1" && P && typeof P.focus === "function") P.focus("cup"); else fly([100, 50, 44], [46, 16, 0]); }
+        });
         opRow({   // PESACH_ROAST_488 (the user, 8.12.2026 14:11: "461. א: מתג")
           id: "sh107", short: "קרבן פסח — הכרעים ובני המעיים בצלייה", cardFly: true,
           cap: "קרבן פסח — הכרעים ובני המעיים בצלייה",
@@ -3249,7 +3271,7 @@
           ["בניין ההיכל, התאים והעלייה", ["sh34", "sh75", "sh33", "sh35", "sh36", "sh99", "sh37", "sh38", "sh119", "sh118", "sh120", "sh121", "sh_lul", "sh39", "sh40", "sh41", "sh92", "sh112", "sh116", "sh117"]],   // DEMO_SEG_501: sh112 (העטרות) - לא הדגמה   // MENU_ORDER_482: sh92 (the floor's slope) - it stood under "הפרוכות"
           ["כלי ההיכל", ["sh42", "sh43", "sh44", "sh45", "sh57", "sh46", "sh48"]],
           ["הפרוכות", ["sh47", "sh56", "sh49", "sh59"]],
-          ["סדר העבודה ובגדי הכהנים", ["sh12", "sh22", "sh13", "sh68", "sh69", "sh80", "sh64", "sh102", "sh103", "sh105", "sh106", "sh107", "sh115"]]
+          ["סדר העבודה ובגדי הכהנים", ["sh12", "sh22", "sh13", "sh68", "sh69", "sh80", "sh64", "sh102", "sh103", "sh105", "sh106", "sh_phol", "sh_pcup", "sh107", "sh_dshb", "sh115"]]
 //@@end buildUI.after-GROUPS
 //@@begin buildUI.after-note-code
         // 1.0.1-L: the pills of this round; what a PLACE switches on goes off by itself (L.27), what a pill switches on stays

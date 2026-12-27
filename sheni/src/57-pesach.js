@@ -59,6 +59,11 @@
     SH.pesachDay = SH.pesachDay || { mode: "chol", set(m) { this.mode = m === "shabbat" ? "shabbat" : "chol"; return this.mode; } };
     SH.pesachBlood = SH.pesachBlood || { mode: "zerika", set(m) { this.mode = m === "shefika" ? "shefika" : "zerika"; return this.mode; } };
     SH.pesachRoast = SH.pesachRoast || { mode: "akiva", set(m) { this.mode = m === "yossi" ? "yossi" : "akiva"; return this.mode; } };   // PESACH_ROAST_488 (464 א)
+    // HOLACHA_SH_702 (דיווח, 27.12.2026: ״רצוי להוסיף... מחלוקת״): חכמים - בהליכה (ברירת המחדל), ורבי שמעון - ״מכשיר בהילוך, שהיה אומר: אי אפשר שלא בשחיטה ושלא בקבלה ושלא בזריקה, אבל אפשר בלא הילוך״
+    // (זבחים יג., 130:510). אצלו - המוסרים עומדים במקומם, והאחרון זורק ממקומו
+    SH.pesachHolacha = SH.pesachHolacha || { mode: "chachamim", set(m) { this.mode = m === "shimon" ? "shimon" : "chachamim"; return this.mode; } };
+    // CUP_702 (דיווח, 27.12.2026): ״רבי יהודה אומר, כוס היה ממלא מדם התערבות, זרקו זריקה אחת על גבי המזבח, ולא הודו לו חכמים״ (פסחים ה, ח; 53:45)
+    SH.pesachCup = SH.pesachCup || { mode: "no", set(m) { this.mode = m === "yehuda" ? "yehuda" : "no"; return this.mode; } };
     const G = new Group();
     G.name = "pesachDemo";
     G.visible = false;
@@ -276,6 +281,7 @@
     // flaying, the parts, the going out with the lamb on the back; the second and third groups the same, the eye with them less
     const RCV = 2.2, SW = 1.5, THR = 2.6;   // the head's receiving; one hand-over between two; the throw (or the pour)
     const PASS_LEN = RCV + (NP - 1) * SW + THR;   // a row's blood from the slaughter to the altar
+    const SALT_P = 4.2;   // PESACH_SALT_702 (הרמב״ם, קרבן פסח א, יד: ״ומוציא את האימורין ונותנן בכלי ומולחן ומקטירן״, 350:16): עצירה על הכבש, למליחה
     const CY = [{ t0: 5, full: true }, { t0: 0 }, { t0: 0 }];
     const cyc = (c) => {   // a group's moments
       const t0 = c.t0, f = !!c.full;
@@ -286,7 +292,7 @@
       const pass1 = slay + 1.2 + PASS_LEN;   // (the fourth row's lamb is slain 1.2 after the first's)
       const hang0 = f ? pass1 - 0.5 : slay + 3.5;   // the owners take the lambs to the hooks (in the first group after the blood is seen)
       const own1 = hang0 + 1.5 + OWN_LEN;   // the last owner done
-      const emu0 = f ? hang0 + 1.5 + OWN.flay1 : -1, emu1 = f ? emu0 + 10 : -1;   // (RAMP_THROW_701: שתי שניות נוספות - לזריקה ולירידה)
+      const emu0 = f ? hang0 + 1.5 + OWN.flay1 : -1, emu1 = f ? emu0 + 10 + SALT_P : -1;   // PESACH_SALT_702   // (RAMP_THROW_701: שתי שניות נוספות - לזריקה ולירידה)
       const exit0 = Math.max(f ? emu1 + 0.5 : pass1 + 0.5, own1 + 0.3);
       return { t0, enter1, lock, slay, pass0, pass1, hang0, hang1: own1, emu0, emu1, exit0, exit1: exit0 + 6.5, bind, pluck0, pluck1, cut0 };
     };
@@ -302,7 +308,7 @@
     };
     relay();
     const T = { open: 0, wash0: 0, wash1: 0, end0: 0, end: 0 };
-    const relayT = () => { const last = C[C.length - 1]; T.wash0 = last.exit1 + 0.5; T.wash1 = T.wash0 + 11;   /* AZARA_WASH_502: 11 (8 עד כאן) - הפשיטה, ואחריה פתיחת הנקב */ T.roast0 = T.wash1 + 3.2;   /* DEMO_SEG_501: אחרי המבט מעל ההר (wash1 + 1.6) - עד כאן המפתח שלו בא אחרי מפתח התנור */ T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
+    const relayT = () => { const last = C[C.length - 1], cup = SH.pesachCup.mode === "yehuda" ? 8.4 : 0; T.cup0 = last.exit1 + 0.3; T.cup1 = T.cup0 + cup; T.wash0 = last.exit1 + 0.5 + cup; T.wash1 = T.wash0 + 11;   /* AZARA_WASH_502: 11 (8 עד כאן) - הפשיטה, ואחריה פתיחת הנקב */ T.roast0 = T.wash1 + 3.2;   /* DEMO_SEG_501: אחרי המבט מעל ההר (wash1 + 1.6) - עד כאן המפתח שלו בא אחרי מפתח התנור */ T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
     relayT();
     const cycAt = (t) => { for (let i = C.length - 1; i >= 0; i--) if (t >= C[i].t0) return i; return -1; };
     const curC = (t) => { const i = cycAt(t); return i >= 0 ? C[i] : null; };
@@ -534,10 +540,26 @@
       // the lambs on the hooks of the eastern... (none: the four hooks' lambs are the owners')
       // the parts' bowl (5:10 "נתנו במגיס" - the Bartenura: "בקערה") and its priest
       { const bg = new Group(), bw = new Mesh(new LatheGeometry([[0.001, 0], [0.22, 0], [0.32, 0.06], [0.36, 0.16], [0.34, 0.17], [0.3, 0.08], [0.2, 0.03], [0.001, 0.03]].map(([r, y]) => new Vector2(r, y)), 20), silverM);
-        bg.add(bw); for (let k = 0; k < 5; k++) { const p = new Mesh(new SphereGeometry(0.07 + 0.02 * (k % 2), 8, 6), std(k % 2 ? 0xe8e0c8 : 0x9a2a2a, { roughness: 0.6 })); p.position.set(Math.cos(k * 1.3) * 0.12, 0.12, Math.sin(k * 1.3) * 0.12); bg.add(p); }
+        bg.add(bw); 
+        // EIM_REAL_702 (יוני, 27.12.2026: ״אני רוצה שיכלול תיקון ושיפור אלמנטים״): עד כאן היו האימורים כדורים אדומים ולבנים. עכשיו - חלבים, אליה, שתי כליות ויותרת הכבד (כמו באימורי העולה והשלמים, 55-tamid.js). צורתם - בחירת מודל
+        { const fatM = std(0xefe2c8, { roughness: 0.45 }), kidM = std(0x6a2320, { roughness: 0.38 });
+          const wavy = (g, a) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const f = 1 + a * Math.sin(P.getX(i) * 47 + P.getZ(i) * 31) * Math.cos(P.getZ(i) * 53); P.setXYZ(i, P.getX(i) * f, P.getY(i), P.getZ(i) * f); } g.computeVertexNormals(); return g; };
+          const add7 = (g, m, x, y, z, ry, rx) => { const o = new Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, 0); o.castShadow = true; bg.add(o); };
+          add7(wavy(new SphereGeometry(0.13, 18, 9).scale(1.35, 0.3, 1), 0.1), fatM, -0.1, 0.085, 0.05, 0.4); add7(wavy(new SphereGeometry(0.12, 18, 9).scale(1.3, 0.32, 1), 0.12), fatM, 0.12, 0.09, 0.06, -0.6, 0.1); add7(wavy(new SphereGeometry(0.11, 18, 9).scale(1.5, 0.3, 0.9), 0.1), fatM, 0.02, 0.1, -0.13, 0.1);
+          const tl = new LatheGeometry([[0, -0.02], [0.08, 0.01], [0.115, 0.08], [0.105, 0.17], [0.07, 0.24], [0.03, 0.28], [0, 0.3]].map(([r7, y7]) => new Vector2(r7, y7)), 16).rotateX(Math.PI / 2).scale(1.05, 0.45, 1); add7(tl, fatM, -0.02, 0.15, -0.08, 0.5, 0.06);
+          const kd = new SphereGeometry(0.05, 14, 10).scale(1.4, 0.78, 0.95); add7(kd, kidM, -0.12, 0.155, 0.08, 0.5); add7(kd, kidM, 0.11, 0.155, -0.02, -0.5); add7(new SphereGeometry(0.075, 14, 9).scale(1.3, 0.3, 0.9), kidM, 0.05, 0.15, 0.12, 0.8, 0.1); }
         bg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); bg.visible = false; G.add(bg); D.bowl = bg;
         D.bits = bg.children.slice(1); D.fly = D.bits.map((p) => { const m = new Mesh(p.geometry, p.material); m.userData.noPick = true; m.visible = false; G.add(m); return m; }); }   // RAMP_THROW_701: האימורים בזריקה
       D.emu = kohen(40, "pesachPartsPriest");
+      // PESACH_SALT_702: העוזר במליחה, כלי המלח שבידיו, והגרגרים
+      D.saltK = kohen(43, "pesachSaltPriest"); D.saltK.G.visible = false;
+      { const bx = new Group(), w = 0.44, h = 0.16, dp = 0.3, th = 0.025; for (const [a, b, c2, x, y, z] of [[w, th, dp, 0, -h / 2, 0], [w, h, th, 0, 0, dp / 2], [w, h, th, 0, 0, -dp / 2], [th, h, dp, w / 2, 0, 0], [th, h, dp, -w / 2, 0, 0]]) { const m = new Mesh(new BoxGeometry(a, b, c2), woodM); m.position.set(x, y, z); m.castShadow = true; bx.add(m); }
+        const sg = new Mesh(new SphereGeometry(0.2, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0xf4f3ee, { roughness: 0.9 })); sg.scale.set(0.98, 0.42, 0.66); sg.position.y = 0.0; bx.add(sg); bx.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); bx.visible = false; G.add(bx); D.saltBox = bx;
+        const gG = new BoxGeometry(0.017, 0.017, 0.017), gM = std(0xffffff, { roughness: 0.6 }); D.salt = []; for (let k = 0; k < 22; k++) { const m = new Mesh(gG, gM); m.userData.noPick = true; m.visible = false; G.add(m); D.salt.push(m); } }
+      // CUP_702: הכהן והכוס של רבי יהודה
+      D.cupK = kohen(46, "pesachCupPriest", null, true); D.cupK.G.visible = false;
+      { const cg = new Group(), pr = [[0.0, -0.13], [0.06, -0.128], [0.066, -0.118], [0.09, -0.06], [0.104, 0.04], [0.108, 0.12], [0.1, 0.12], [0.096, 0.04], [0.082, -0.055], [0, -0.075]].map(([x, y]) => new Vector2(x, y)), cm = new Mesh(new LatheGeometry(pr, 26), silverM);
+        cm.castShadow = true; cg.add(cm); const bd = new Mesh(new CircleGeometry(0.098, 24).rotateX(-Math.PI / 2), bloodM); bd.position.y = 0.075; cg.add(bd); cg.userData.blood = bd; cg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); cg.visible = false; G.add(cg); D.cup = cg; }
       D.roast = buildRoast();
       D.smoke = new Mesh(new SphereGeometry(0.6, 10, 8), std(0xd8d8d8, { transparent: true, opacity: 0, depthWrite: false })); D.smoke.userData.noPick = true; D.smoke.visible = false; G.add(D.smoke);
       // the Levites on the duchan (Arachin 2:3; "קראו את ההלל" - 5:7, the Rambam 1:11 "קוראים הלויים את ההלל")
@@ -598,8 +620,25 @@
         }
         ac.putImageData(ai, 0, 0);
         const alphaMap = new CanvasTexture(am);
-        return new MeshPhysicalMaterial({ map, normalMap: nrm, normalScale: new Vector2(0.45, 0.45), alphaMap, color: 0xffffff, roughness: 0.08, metalness: 0.0,
-          clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.35, specularIntensity: 1, transparent: true, opacity: 0.97, depthWrite: false });
+        // BLOOD_THREE_702: מפת הכיסוי משתנה עם הזמן - בכת הראשונה שלוליות סביב השורות, בשנייה הן מתרחבות, ובשלישית כל העזרה (D.cover). BLOOD_RED_702: הברק נחלש - עד כאן השמש והשמים נראו עליו ככתמים לבנים גדולים
+        { const cv2 = document.createElement("canvas"); cv2.width = 96; cv2.height = 192; const c2 = cv2.getContext("2d"), im2 = c2.createImageData(96, 192), nz = new Float32Array(96 * 192), ed = new Float32Array(96 * 192);
+          let sd2 = 29; const rn2 = () => (sd2 = sd2 * 16807 % 2147483647) / 2147483647, WV = []; for (let k = 0; k < 14; k++) WV.push([(rn2() - 0.5) * (0.5 + k * 0.16), (rn2() - 0.5) * (0.5 + k * 0.16), rn2() * TAU2, 1 / (1 + k * 0.22)]);
+          for (let y = 0; y < 192; y++) for (let x = 0; x < 96; x++) { const i = y * 96 + x, X = 43.75 - 32.75 + 65.5 * (x + 0.5) / 96, Z = -67 + 134 * (y + 0.5) / 192; let n = 0; for (const [a, b, p, w] of WV) n += w * Math.sin(a * X * 1.6 + b * Z * 1.6 + p); nz[i] = n;
+            const dx = Math.max(42 - X, 0, X - 62.5), dz = Math.max(-37 - Z, 0, Z - (-8)); ed[i] = Math.hypot(dx, dz);
+            const e = Math.min(x, 95 - x, y / 2, (191 - y) / 2) / 1.5, wob = 1.2 * Math.sin(y * 0.25) + 0.9 * Math.sin(x * 0.36 + 1.3); im2.data[4 * i + 3] = 255; im2.data[4 * i] = Math.round(255 * clamp((e - 0.6 + wob * 0.35) / 2.2, 0, 1)); }
+          const rim = Float32Array.from({ length: 96 * 192 }, (_, i) => 0.62 + 0.38 * im2.data[4 * i] / 255), tx2 = new CanvasTexture(cv2); let last = -1;
+          D.coverTx = tx2;
+          // R: עד היכן הגיע הדם (באמות מן השורות); 60 - הכול. h: כמה מן השטח שבפנים מכוסה
+          D.cover = (R, h) => { const key = Math.round(R * 4) + Math.round(h * 40) * 1000; if (key === last) return; last = key;
+            for (let i = 0; i < nz.length; i++) { const a = R >= 59 ? 1 : sm((R + 2.6 * nz[i] - ed[i]) / 2.2) * (h >= 1 ? 1 : sm((nz[i] * 0.42 + h * 2.4 - 0.9) / 0.5)), v = Math.round(255 * a * rim[i]); im2.data[4 * i] = im2.data[4 * i + 1] = im2.data[4 * i + 2] = v; }
+            c2.putImageData(im2, 0, 0); tx2.needsUpdate = true; };
+          D.cover(60, 1); }
+        alphaMap.dispose();
+        const liquid = new MeshPhysicalMaterial({ map, normalMap: nrm, normalScale: new Vector2(0.45, 0.45), alphaMap: D.coverTx, color: 0xffffff, roughness: 0.17, metalness: 0.0,
+          clearcoat: 0.18, clearcoatRoughness: 0.16, envMapIntensity: 0.4, specularIntensity: 0.3, transparent: true, opacity: 0.97, depthWrite: false });
+        // שפת השלולית ברורה ומעוגלת (ולא מטושטשת): סף על המפה, ומעט כהה יותר בשפה
+        liquid.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <alphamap_fragment>", "float aM7 = texture2D( alphaMap, vAlphaMapUv ).g; float eD7 = smoothstep( 0.44, 0.52, aM7 ); diffuseColor.a *= eD7; diffuseColor.rgb *= mix( 0.62, 1.0, smoothstep( 0.5, 0.62, aM7 ) );"); };
+        return liquid;
       })();
       D.flood = new Mesh(new PlaneGeometry(65.5, 134).rotateX(-Math.PI / 2), bloodLiquid);
       D.flood.position.set(43.75, F + 0.02, 0); D.flood.renderOrder = 2; D.flood.userData.noPick = true; D.flood.visible = false; G.add(D.flood);
@@ -857,7 +896,7 @@
         // the meeting point: between them, a little before them (east), at the hands' height
         // HOLACHA_STEP_701 (דיווח, 21.12.2026; יוני, 22.12.2026: ״ג״): ״התם נמי דניידי פורתא״ (זבחים יד:) - המוסר פוסע מעט אל חברו, מוסר,
         // וחוזר למקומו. עד כאן מסרו בעמידה במקום. אורך הפסיעה - בחירת מודל (בשורה צפופה - קטנה יותר)
-        const stp = Math.min(0.5, DZP * 0.24), zBs = zb + stp * sm(seg(u, 0, 0.2)) * (1 - sm(seg(u, 0.88, 1)));
+        const stp = SH.pesachHolacha.mode === "shimon" ? 0 : Math.min(0.5, DZP * 0.24), zBs = zb + stp * sm(seg(u, 0, 0.2)) * (1 - sm(seg(u, 0.88, 1)));
         M.set(x + 0.32, fl(x, (za + zb + stp) / 2) + 1.84, (za + zb + stp) / 2);
         const tf = u < 0.5 ? sm(seg(u, 0, 0.2)) : 1 - sm(seg(u, 0.64, 0.86));   // turned to each other, leaning in
         const yB = yawTo(x, zBs, M), yA = yawTo(x, za, M);
@@ -911,7 +950,7 @@
           const turn = sm(seg(u, 0, 0.18)) * (1 - sm(seg(u, 0.82, 1)));
           // HOLACHA_STEP_701: ״הכהן הסמוך למזבח היה רחוק מעט מן המזבח עד שילך שתי פסיעות או שלש בבזך שבידו למזבח״ (מאירי, פסחים סד.):
           // הוא הולך אל המזבח, זורק, וחוזר. עד כאן זרק ממקומו
-          const go = sm(seg(u, 0.02, 0.3)) * (1 - sm(seg(u, 0.72, 1)));
+          const go = SH.pesachHolacha.mode === "shimon" ? 0 : sm(seg(u, 0.02, 0.3)) * (1 - sm(seg(u, 0.72, 1)));   // HOLACHA_SH_702
           stand(K, x, lerp(Z_END, zA - 0.75, go), lerpA(E, 0, turn), 0.12 * sm(seg(u, 0.3, 0.42)) * (1 - sm(seg(u, 0.55, 0.75))));
           const lift = sm(seg(u, 0.12, 0.3)), swing = sm(seg(u, 0.3, 0.43)), back = sm(seg(u, 0.5, 0.78));
           const C = _c1.set(lerp(-0.16, -0.06, lift), lerp(lerp(HOLD_Y, 1.98, lift), 2.22, swing), lerp(lerp(0.32, 0.26, lift), 0.66, swing));
@@ -1099,7 +1138,6 @@
         if (sn.visible) { const run = clamp(since / (THR * 0.3), 0, 1); sn.position.set(R.x, y0 + 0.56, zA + 1 - 0.012); sn.rotation.set(0, Math.PI, 0); sn.scale.set(1, 0.3 + 0.62 * run, 1); }
         if (pl.visible) { const g2 = clamp(since / (THR * 0.3), 0.2, 1); pl.position.set(R.x, y0 + 0.012, zA + (pour ? 0.62 : 0.86)); pl.scale.set(1.4 * g2, 1, 0.8 * g2); }
       });
-      if (d.pd) d.pd.end();
       // the parts: a priest with the bowl round the altar's east side, up the ramp, and the smoke on the fire (the first group only)
       {
         const K = d.emu, on = c && c.emu0 > 0 && t >= c.emu0 && t < c.emu1 + 1.5;
@@ -1111,13 +1149,32 @@
           // נקבעה) - ויצא דרך הכותל. עכשיו הוא מתחיל ממערב לכותל
           // RAMP_THROW_701 (הכרעת יוני, 23.12.2026: ״84. א... בדוק את כל ההדגמות״): עד כאן הוא נעצר באמצע הכבש, לא זרק דבר, והעשן עלה מן הכבש. עכשיו הוא עולה עד
           // ראש הכבש, וזורק משם את האימורים מן הקערה, מעל האוויר, אל המערכה (״שעומד בכבש וזורק אל עבר האויר למערכה״, רש״י זבחים סב:), ויורד. הדרך והזמנים - בחירת מודל
-          const H = altP(60.8, 12.9), FP = altP(61.6, 3.0), tA = c.emu0 + 5.8, yH = Math.atan2(FP[0] - H[0], FP[1] - H[1]);
-          const P = [[66, 60.5], [57.5, 60.5], altP(58.8, 30), H], back = [H, altP(52, 15.5), altP(51.5, 36)];   // (south of the benches' ends, z 58 - PESACH_BENCH_487)
-          const u = clamp((t - c.emu0) / 5.8, 0, 1), ub = clamp((t - tA - 1.9) / 3.4, 0, 1), q = ub > 0 ? along(back, ub) : along(P, u);
-          putK(K, q[0], q[1], u < 1 || (ub > 0 && ub < 1) ? q[2] : ub >= 1 ? Math.PI : yH, (u > 0 && u < 1) || (ub > 0 && ub < 1), t);
+          const H = altP(60.8, 12.9), FP = altP(61.6, 3.0), tA = c.emu0 + 5.8 + SALT_P, yH = Math.atan2(FP[0] - H[0], FP[1] - H[1]);
+          const SP = altP(58.8, 30), P = [[66, 60.5], [57.5, 60.5], SP, H], back = [H, altP(52, 15.5), altP(51.5, 36)];   // (south of the benches' ends, z 58 - PESACH_BENCH_487)
+          // PESACH_SALT_702 (הרמב״ם, קרבן פסח א, יד, 350:16: ״ומוציא את האימורין ונותנן בכלי ומולחן ומקטירן הכהן על גבי המזבח״): עד כאן הועלו האימורים בלי מליחה. עכשיו הוא עוצר על הכבש
+          // (״על גבי הכבש, ששם מולחים את האברים״, מנחות כא:), הקערה בשמאלו; ליד עומד כהן ובידיו כלי של מלח, והוא נוטל בימינו ומולח, שלוש פעמים. העוזר, הכלי והמספר - בחירת מודל
+          const l1 = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) + Math.hypot(SP[0] - P[1][0], SP[1] - P[1][1]), l2 = Math.hypot(H[0] - SP[0], H[1] - SP[1]), uS = l1 / (l1 + l2), tS = c.emu0 + 5.8 * uS, tE = tS + SALT_P, salt = t >= tS && t < tE;
+          const u = t < tS ? (t - c.emu0) / 5.8 : salt ? uS : clamp(uS + (t - tE) / 5.8, 0, 1), ub = clamp((t - tA - 1.9) / 3.4, 0, 1), q = ub > 0 ? along(back, ub) : along(P, Math.max(0, u));
+          const nearS = clamp(1 - Math.min(Math.abs(t - tS), Math.abs(t - tE)) / 0.5, 0, 1), ySt = Math.atan2(-1, -0.25);   // בשעת המליחה - פונה אל העוזר (מערבה)
+          const mvg = (u > 0 && u < 1 && !salt) || (ub > 0 && ub < 1), y0q = u < 1 || (ub > 0 && ub < 1) ? q[2] : ub >= 1 ? Math.PI : yH;
+          const wS = salt ? sm(clamp((t - tS) / 0.45, 0, 1)) * (1 - sm(clamp((t - tE + 0.45) / 0.45, 0, 1))) : 0; void nearS;
+          putK(K, q[0], q[1], lerpA(y0q, ySt, wS), mvg, t);
+          const SK = d.saltK, sx = SP[0] - 1.55, sz = SP[1] - 0.35, sOn = t > tS - 3.2 && t < tE + 2.6;
+          SK.G.visible = d.saltBox.visible = sOn; let gr = 0;
+          if (sOn) { putK(SK, sx, sz, Math.PI / 2 - 0.2, false, t); handsBowl(SK, 1.5, 0.44, 0.17); d.saltBox.position.copy(toW(SK, _p.set(0, 1.52, 0.44), _p2)); d.saltBox.rotation.set(0, SK.G.rotation.y, 0); }
           const sw = sm(clamp((t - tA - 0.15) / 0.3, 0, 1)) * (1 - sm(clamp((t - tA - 0.75) / 0.5, 0, 1)));   // (הנפת הקערה לפנים)
-          handsBowl(K, 1.5 + 0.35 * sw, 0.42 + 0.3 * sw, 0.2);
-          d.bowl.position.copy(toW(K, _p.set(0, 1.5 + 0.35 * sw, 0.42 + 0.3 * sw), _p2)); d.bowl.rotation.set(0, K.G.rotation.y, 0); d.bowl.rotateX(0.75 * sw);
+          if (wS > 0) {   // הקערה בשמאלו; ימינו אל הכלי וחזרה אל מעל הקערה
+            K.hold = "salt"; const cy = clamp((t - tS - 0.4) / (SALT_P - 0.9), 0, 0.9999) * 3, v = cy % 1, over = sm(seg(v, 0.38, 0.58)) * (1 - sm(seg(v, 0.92, 1))), shake = v > 0.58 && v < 0.92 ? Math.sin(v * 70) * 0.03 : 0;
+            const bC = _c1.set(lerp(0, 0.14, wS), 1.5, 0.42); d.bowl.position.copy(toW(K, bC, _p2)); d.bowl.rotation.set(0, K.G.rotation.y, 0);
+            armTo(K.arms[1], _c2.set(lerp(0.2, 0.18, wS), 1.47, 0.42), Q_UP[1], "flat", POLE_HOLD[1]);
+            const inBox = toL(K, _p.copy(d.saltBox.position).add(_t.set(0, 0.2, 0)), _l), ov = _l2.set(bC.x - 0.06 + shake, 1.86, 0.44), hC = _c3.lerpVectors(inBox, ov, over); hC.y += 0.22 * Math.sin(Math.PI * clamp(over, 0, 1)); hC.lerp(_t2.set(-0.2, 1.47, 0.42), 1 - wS);
+            armTo(K.arms[-1], hC, Q_WORK[-1], over > 0.5 ? "point" : "rest", POLE_HOLD[-1]);
+            if (v > 0.58 && v < 0.95) { const top = toW(K, _p.set(ov.x, 1.78, 0.5), _p2); for (let k = 0; k < d.salt.length; k++) { const f = ((t * 2.2 + k / d.salt.length) % 1 + 1) % 1; const m = d.salt[gr++]; m.visible = true; m.position.set(top.x + Math.sin(k * 5.1) * 0.07 * (0.4 + f), top.y - 0.3 * f * f - 0.04 * f, top.z + Math.cos(k * 3.7) * 0.07 * (0.4 + f)); } }
+          } else {
+            handsBowl(K, 1.5 + 0.35 * sw, 0.42 + 0.3 * sw, 0.2);
+            d.bowl.position.copy(toW(K, _p.set(0, 1.5 + 0.35 * sw, 0.42 + 0.3 * sw), _p2)); d.bowl.rotation.set(0, K.G.rotation.y, 0); d.bowl.rotateX(0.75 * sw);
+          }
+          for (let k = gr; k < d.salt.length; k++) d.salt[k].visible = false;
           const t0 = tA + 0.42, out = t >= t0;
           d.bits.forEach((m) => { m.visible = !out; });
           d.fly.forEach((m, k) => {
@@ -1127,8 +1184,9 @@
             const dx = ((k * 7) % 5 - 2) * 0.32, dz = ((k * 3) % 4 - 1.5) * 0.34;
             m.position.set(lerp(S0.x, FP[0] + dx, w), lerp(S0.y, yE, w) + Math.sin(w * Math.PI) * 1.9, lerp(S0.z, FP[1] + dz, w)); m.rotation.set(w * 5 + k, w * 3, 0);
           });
-        } else if (d.fly[0].visible || !d.bits[0].visible) { d.fly.forEach((m) => { m.visible = false; }); d.bits.forEach((m) => { m.visible = true; }); }
-        const su = c && c.emu0 > 0 ? (t - (c.emu0 + 7.3)) / 4 : -1;
+        } else if (d.saltK.G.visible) { d.saltK.G.visible = d.saltBox.visible = false; for (const m of d.salt) m.visible = false; }
+        if (!on && (d.fly[0].visible || !d.bits[0].visible)) { d.fly.forEach((m) => { m.visible = false; }); d.bits.forEach((m) => { m.visible = true; }); }
+        const su = c && c.emu0 > 0 ? (t - (c.emu0 + 7.3 + SALT_P)) / 4 : -1;
         d.smoke.visible = su > 0 && su < 1;
         if (d.smoke.visible) { const FP = altP(61.6, 3.0), y0 = F + 9 + 3.4; d.smoke.position.set(FP[0], y0 + su * 6, FP[1]); d.smoke.scale.setScalar(1 + su * 3); d.smoke.material.opacity = 0.55 * (1 - su); }
       }
@@ -1161,12 +1219,16 @@
       // PESACH_BLOOD_488: the blood over the floor - in the third group (the user, 18:19: "הדם, צריך להיות רק לאחר הכת השלישית (רק אז היו כמויות
       // של דם)"), from its blood to its going out, to 0.9; the washing takes it away
       if (d.flood) {
-        const c0 = C[0], c2 = C[2], up = c0 ? clamp((t - c2.slay - RCV) / Math.max(1, c2.exit0 - c2.slay - RCV), 0, 1) : 0, down = sm((wU - 0.36) / 0.18);   // AZARA_WASH_502: the blood stays until the water is over it, and goes with it (mixed in it - its colour)
+        // BLOOD_THREE_702 (דיווח: ״זה אמור להתחיל כבר בכת ראשונה ולעלות בהדרגה״; יוני, 27.12.2026, 46: ״ב״ - מעט בשתי הכתות הראשונות, ומלא בשלישית): אחרי הראשונה שכבה דקה, אחרי השנייה
+        // מעט יותר, ובשלישית - עד הארכובות. (הוראתו הקודמת, 8.12: רק בכת השלישית.) השיעור בכל כת - בחירת מודל
+        const c0 = C[0], c1 = C[1], c2 = C[2], upC = (q) => clamp((t - q.slay - RCV) / Math.max(1, q.exit0 - q.slay - RCV), 0, 1), up = c0 ? 0.055 * upC(c0) + 0.095 * upC(c1) + 0.85 * upC(c2) : 0, down = sm((wU - 0.36) / 0.18);   // AZARA_WASH_502: the blood stays until the water is over it, and goes with it (mixed in it - its colour)
         const lv = BLOOD_D * up * (1 - down);
         if (d.water.visible) d.water.position.y = F + Math.max(0.04, lv + 0.03);   // AZARA_WASH_502: over the blood
         d.flood.visible = !!c0 && lv > 0.02;
         if (d.flood.visible) {
           d.flood.position.y = F + lv;
+          { const u0 = upC(c0), u1 = upC(c1), u2 = upC(c2), R = 0.5 + 3.5 * u0 + 7 * u1 + 49 * sm(u2 / 0.5), h = 0.24 + 0.2 * u0 + 0.22 * u1 + 0.35 * sm(u2 / 0.35); if (d.cover) d.cover(u2 > 0.5 ? 60 : R, u2 > 0.35 ? 1 : h);
+            d.flood.material.opacity = lerp(0.82, 0.97, clamp(lv / 0.3, 0, 1)); }   // BLOOD_THREE_702: כמה מן הרצפה מכוסה, וכמה הדם אטום
           const m = d.flood.material;   // it flows: the streaks one way, the ripples another, and the ripples' strength breathes
           if (m.map) m.map.offset.set(t * 0.011, t * 0.004);
           if (m.normalMap) { m.normalMap.offset.set(-t * 0.021, t * 0.013); const k = 0.26 + 0.08 * Math.sin(t * 1.3); m.normalScale.set(k, k); }
@@ -1190,12 +1252,29 @@
               const age = ((t - off) % per + per) % per + j * per;
               if (age >= life || ri2 >= d.rings.length) break;
               const m = d.rings[ri2++], u = age / life, r = 0.22 + 0.55 * u;
-              m.visible = true; m.position.set(x - vx * age, yS, z - vz * age); m.scale.set(r, 1, r); m.material.opacity = 0.42 * (1 - u) * (1 - u);
+              m.visible = true; m.position.set(x - vx * age, yS, z - vz * age); m.scale.set(r, 1, r); m.material.opacity = 0.42 * clamp(lv / 0.25, 0.12, 1) * (1 - u) * (1 - u);
             }
           });
         }
         if (d.rings) for (let k = ri2; k < d.rings.length; k++) d.rings[k].visible = false;
       }
+      // CUP_702: רבי יהודה - אחרי הכת השלישית כהן ממלא כוס מן הדם שעל הרצפה, הולך אל המזבח, וזורק זריקה אחת
+      {
+        const K = d.cupK, on = SH.pesachCup.mode === "yehuda" && t >= T.cup0 && t < T.cup1; K.G.visible = d.cup.visible = on;
+        if (on) {
+          const e = t - T.cup0, x = 52.1, zA = altarN(), w1 = sm(e / 1.3), w2 = sm((e - 4.0) / 0.9), w3 = sm((e - 6.6) / 1.4), z = lerp(lerp(lerp(zA - 7.0, zA - 3.4, w1), zA - 0.8, w2), zA - 5.6, w3);
+          const mv = e < 1.3 || (e > 4.0 && e < 4.9) || e > 6.6, lvN = d.flood && d.flood.visible ? d.flood.position.y : F, dip = sm((e - 1.5) / 0.8) * (1 - sm((e - 2.9) / 0.9));
+          stand(K, x, z, e > 6.7 ? Math.PI : 0, 0); if (mv) K.G.position.y += Math.abs(Math.sin(t * 9)) * 0.03;
+          const swg = sm((e - 5.1) / 0.32) * (1 - sm((e - 5.75) / 0.6)), lift = sm((e - 4.5) / 0.5) * (1 - sm((e - 5.9) / 0.6));
+          const rest = _c1.set(-0.12, 1.5, 0.42); rest.lerp(_c2.set(-0.08, 1.98, 0.3), lift); rest.lerp(_c2.set(-0.08, 2.18, 0.68), swg);
+          const hw = toW(K, rest, _p), low = _p2.set(x - 0.12, lvN + 0.06 + 0.12 * (1 - sm((e - 2.1) / 0.35)), z + 0.72); hw.lerp(low, dip);
+          const HW = _t.copy(hw); if (dip > 0.01) stoopFor(K, [[-1, HW]], dip);
+          armTo(K.arms[-1], toL(K, HW, _l), Q_CUP[-1], "grip", POLE_HOLD[-1]); handFree(K, 1); K.hold = "cup";
+          const cq = d.cup; cq.position.copy(HW).add(_t2.set(0, 0.07, 0)); cq.rotation.set(1.25 * swg + 0.55 * dip * (1 - sm((e - 2.4) / 0.4)), K.st.yaw, 0, "YXZ"); cq.userData.blood.visible = e > 2.3 && e < 5.35;
+          if (e > 5.28 && e < 6.2 && d.pd) d.pd.arc(_c3.copy(cq.position), _w.set(x + 0.1, F + 1.6, zA + 0.95), clamp((e - 5.28) / 0.8, 0, 1), { n: 18, r: 0.026, h: 0.3 });
+        }
+      }
+      if (d.pd) d.pd.end();
       // PESACH_ROAST_488: the roasting - the lamb in the oven from the start, browning; the switch: the shanks and the entrails on the spit
       // over its mouth (R. Akiva) or inside it (R. Yossi HaGlili - not seen)
       {
@@ -1285,6 +1364,7 @@
         [c0.hang0 + OWN.walk1, "״לא היה שובר בו את הרגל, אלא נוקבו מתוך ערכובו ותולה בו. היה מפשיט ויורד עד שהוא מגיע לחזה״ (תמיד ד, ב); ובפסח — ברטנורא: ״ותולה אותו בגידי ארכובותיו״ (פסחים ה, ט)"],
         [c0.hang0 + OWN.hang1 + 3.5, "״וכל מי שאין לו מקום לתלות ולהפשיט, מקלות דקים חלקים היו שם, ומניח על כתפו ועל כתף חברו, ותולה ומפשיט״ (ה, ט) — וכן בשבת: ״ואין הלכה כרבי אליעזר, שמותר לטלטל אותן המקלות, דאין שבות במקדש״ (ברטנורא)"],
         [c0.emu0 + 0.3, "״קרעו והוציא אמוריו, נתנו במגיס והקטירן על גבי המזבח״ (ה, י) — ברטנורא: ״במגיס — בקערה״; הרמב״ם: ״ומוציא את האימורין ונותנן בכלי ומולחן ומקטירן הכהן על גבי המזבח״ (א, יד)"],
+        [c0.emu0 + 3.2, "״ומוציא את האימורין ונותנן בכלי ומולחן ומקטירן הכהן על גבי המזבח״ (רמב״ם, קרבן פסח א, יד) — המליחה על הכבש: ״על גבי הכבש, ששם מולחים את האברים״ (מנחות כא:)"],   // PESACH_SALT_702
         [c0.exit0 - 1.5, "״יצתה כת ראשונה וכו׳. תנא: כל אחד ואחד נותן פסחו בעורו, ומפשיל לאחוריו. אמר רב עיליש: טייעות״ (פסחים סה:)"],
         [c0.exit0 + 2.5, sh ? "בשבת: ״יצתה כת הראשונה וישבה לה בהר הבית״ (פסחים סד:) — ברטנורא: ״בשבת קאמר, שאין יכולין להוליך פסחיהן״" : "״יצתה כת ראשונה, ונכנסה כת שניה״ (פסחים סד.); השל״ה: ״גמרו להקריב, פותחין העזרה. יצאה כת א׳, נכנס כת ב׳, נועלין דלתות העזרה״; ובחול — המאירי: ״תיכף שהיה ענין ההקרבה נעשה היו יוצאין וצולין את פסחיהם״"],
         [C[1].lock + 0.4, "״כמעשה הראשונה כך מעשה השניה והשלישית״ (ה, ז)"],
@@ -1293,6 +1373,7 @@
         [C[1].exit0, sh ? "בשבת: ״שניה בחיל״ (פסחים סד:) — ברטנורא: ״בחיל — בין הסורג לחומת העזרה של נשים״" : "״יצתה שניה, נכנסה שלישית״ (ה, ז) — פותחין את העזרה, ונועלין אחר הנכנסים; וכל כת יוצאת ופסחה על גבה"],
         [C[2].lock + 0.4, "״רבי יהודה אומר: מימיהם של כת שלישית לא הגיעו לאהבתי כי ישמע ה׳, מפני שעמה מועטין״ (ה, ז)"],
         [C[2].exit0, sh ? "בשבת: ״והשלישית במקומה עומדת״ (פסחים סד:); הרמב״ם: ״והשלישית עומדין במקומן בעזרה, ושוהים הכל עד מוצאי שבת״ (א, יז)" : "״יצאת שלישית״ — ופסחה על גבה, וצולין את פסחיהם (המאירי)"],
+        ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0, "״רבי יהודה אומר, כוס היה ממלא מדם התערבות, זרקו זריקה אחת על גבי המזבח״ (ה, ח); רש״י: ״המוטל על הרצפה״ — ״שאם ישפך דמו של אחד מהן, נמצא זה מכשירו״ (פסחים סה.)"], [T.cup0 + 5.6, "״ולא הודו לו חכמים״ (ה, ח)"]] : []),
         [T.wash0, sh ? "״ורוחצין את העזרה בשבת, שאין אסור שבות במקדש״ (רמב״ם קרבן פסח א, טז); במשנה: ״אלא שהכהנים מדיחים את העזרה שלא ברצון חכמים״ (ה, ח)" : "״שלמה כת שלישית ויצאת — רוחצים את העזרה״ (רמב״ם קרבן פסח א, טו)"],
         // AZARA_WASH_502: how they washed it - Rashi, Pesachim 64a (2162:3014), word for word
         [T.wash0 + 1.4, "״אמת המים מהלכת בעזרה וכשהן רוצין להדיח העזרה פוקקין את נקב יציאתה והמים פושטין והולכין על גדותיה ומדיחין את כל העזרה״ (רש״י פסחים סד.)"],
@@ -1339,12 +1420,14 @@
         [c0.hang0 + OWN.walk1 + 0.6, ...hooks], [c0.hang0 + OWN.hang1 + 3.2, ...hooks],
         [c0.hang0 + OWN.hang1 + 4.2, ...sticks], [c0.hang0 + OWN.flay1 - 0.6, ...sticks],
         // RAMP_THROW_701: עולה עם הכהן אל ראש הכבש - הזורק, הרווח והמערכה מן הצד
-        ...(() => { const e1 = altP(71.6, 11.6), l1 = altP(61.3, 8.2), e0 = altP(80, 24), l0 = altP(58.5, 30); return [[c0.emu0 + 1.6, [e0[0], 31, e0[1]], [l0[0], 20, l0[1]]], [c0.emu0 + 3.6, [e0[0], 31, e0[1]], [l0[0], 20.5, l0[1] - 4]], [c0.emu0 + 5.6, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]], [c0.emu0 + 8.0, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]]]; })(),
+        ...(() => { const e1 = altP(71.6, 11.6), l1 = altP(61.3, 8.2), e0 = altP(80, 24), l0 = altP(58.5, 30); return [[c0.emu0 + 1.6, [e0[0], 31, e0[1]], [l0[0], 20, l0[1]]], [c0.emu0 + 2.6, [e0[0], 31, e0[1]], [l0[0], 20.5, l0[1] - 2]],
+          ...(() => { const sp = altP(58.0, 30), yS = fl(sp[0], sp[1]); return [[c0.emu0 + 4.3, [sp[0] - 1.6, yS + 4.0, sp[1] + 4.4], [sp[0] + 0.2, yS + 1.6, sp[1] - 0.1]], [c0.emu0 + 4.0 + SALT_P, [sp[0] - 1.6, yS + 4.0, sp[1] + 4.4], [sp[0] + 0.2, yS + 1.6, sp[1] - 0.1]]]; })(),   // PESACH_SALT_702
+          [c0.emu0 + 5.7 + SALT_P, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]], [c0.emu0 + 8.0 + SALT_P, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]]]; })(),
         [c0.exit0 - 1.8, ...hooksWide], [c0.exit0 + 0.6, ...ex], [c1.t0 + 2, ...ex],
         [c1.lock + 0.4, ...wide], [c1.slay + 1, ...head], [c1.slay + RCV + SW * 2.5, ...mid1], [c1.slay + PASS_LEN - THR - 0.5, ...altarEnd], [c1.slay + PASS_LEN + 1.5, ...altarEnd],
         [c1.exit0 - 0.5, ...hooksWide], [c1.exit0 + 0.8, ...ex], [c2.t0 + 2, ...ex],
         [c2.lock + 0.4, ...wide], [c2.slay + 1, ...mid1], [c2.slay + PASS_LEN - THR - 0.5, ...altarWide], [c2.exit0, ...altarWide],
-        [c2.exit0 + 1, ...ex], [T.wash0 + 0.5, [100, 50, 44], [46, 16, 0]], [T.wash1, [100, 50, 44], [46, 16, 0]],
+        [c2.exit0 + 1, ...ex], ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0 + 0.9, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 3.7, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 4.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]], [T.cup1 - 0.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]]] : []), [T.wash0 + 0.5, [100, 50, 44], [46, 16, 0]], [T.wash1, [100, 50, 44], [46, 16, 0]],
         // PESACH_ROAST_488: over the mount to the oven, by it, and over its mouth - the spit, the hooks, the lamb in the fire's light
         ...(() => { const [rx, rz] = ROAST_AT(), y = roastY(); return [
           [T.wash1 + 1.6, [rx + 40, y + 70, rz - 40], [rx, y + 1, rz]],
@@ -1442,6 +1525,7 @@
       // PESACH_BLOOD_FOCUS_502 (יוני, 10.12.2026 16:28: ״אמור להביא רק את החלק הזה בהדגמה כמו בביכורים״): sh106 - הזריקה או השפיכה של
       // הקבוצה הראשונה, בשיטה שנבחרה: מן הבזך שמגיע אל הכהן הקרוב אצל המזבח, ועד אחרי הזריקה (או השפיכה) של ארבע השורות
       if (part === "blood") { relay(); const c0 = C[0], t0 = c0.slay + RCV + (NP - 1) * SW; return start(t0 - 2.5, t0 + 0.4 * 3 + THR + 1.0); }   // (עד לפני שהמבט עובר אל העמודים)
+      if (part === "cup") { SH.pesachCup.set("yehuda"); relay(); relayT(); return start(T.cup0 - 0.2, T.cup1 + 0.2); }   // CUP_702
       return start();
     };
     const stop = () => { if (!PS.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };

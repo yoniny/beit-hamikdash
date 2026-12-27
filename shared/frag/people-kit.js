@@ -777,6 +777,7 @@
         ms.push(headT(shade(faceUV(k), 1)));   // FACE_E: the face drawn before
       }
       mh.push(headT(hairRing(kind === "student", 10, 3, 0)));   // PEOPLE_KIT_211C: the hair round the head, in a few faces
+      if ((kind === "levi" || tefI) && !wrap) mh.push(headT(shade(at(rot(sph(HR[0] * 1.035, HR[1] * 1.03, HR[2] * 1.035, 10, 3, 0, TAU, 0, 1.02), 0.1), 0, 0.001, 0), 0.9)));   // CROWN_HAIR_702 (דיווח, 27.12.2026: ״הישראלים קרחים״): שיער גם על הקודקוד, מלפני הכיפה שנוטה לאחור
       if (kind === "student") {
         mh.push(headT(shade(sph(HR[0] * HS, HR[1] * HS, HR[2] * HS, 8, 2, 0, TAU, 0, 0.8), 0.92)));
         for (const sd of [-1, 1]) mh.push(headT(shade(at(sph(0.015, 0.07, 0.018, 4, 3), sd * 0.123, -0.05, 0.05), 0.95)));
