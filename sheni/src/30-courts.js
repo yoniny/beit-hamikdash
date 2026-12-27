@@ -256,17 +256,19 @@
     // amot; inside each gate twenty steps of half an amah go up from there to the court's floor (16), ten amot deep through the wall and
     // the floor's edge. The podium, the pave under the walls and the court's floor are cut there; in the Rambam's reading (the default)
     // the cuts are filled (ringPlugs) and the gates are as they were. The steps inside the gate - a model choice.
+    // NITZ_TOWER_702: הפיר של מדרגות עליית שער הניצוץ, בעובי הכותל הצפוני (המגדל עצמו - למטה, אצל העלייה)
+    const NTS0 = ctx2.shared.nitzShaft = { x0: -71.2, x1: -68, zi: -67.5 }, NTS_H = { x: (NTS0.x0 + NTS0.x1) / 2, z: (-70 + NTS0.zi) / 2, w: NTS0.x1 - NTS0.x0, d: 70 + NTS0.zi };
     const RING_GATES = [[-78, -1], [CO.gS.dalk, 1], [-48, -1], [CO.gS.bech, 1], [CO.gS.water, 1]];   // = the loop of the gates below (DALK_X, BECH_X, WATER_X; SOUTH_SMALL_430: CO.gS)
     const RG_W = 10, RG_D = 10;
     const ringPlugs = new Group(); ringPlugs.name = "ringPlugs"; g.add(ringPlugs);
     const ringIn = new Group(); ringIn.name = "ringGateSteps"; ringIn.visible = false; ringIn.userData.homeParent = g;   // (in the scene only in that reading - 20-mount.js chelSteps)
     ctx2.shared.ringGates = { plugs: ringPlugs, steps: ringIn };
-    boxHoles(g, 189.5, LV.AZ - 0.15, 140, M2.stone, (CO.azW - 2.5 + CO.azE) / 2, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat(KREG, [SALT_T]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D }))) });   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
+    boxHoles(g, 189.5, LV.AZ - 0.15, 140, M2.stone, (CO.azW - 2.5 + CO.azE) / 2, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat(KREG, [SALT_T, NTS_H]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D }))) });   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
     await tm_yield();   // LOAD_SLICE_R10
     ctx2.shared.stepsPlace = { mode: "inside", set() {} };
     (ctx2.shared.ringHide = ctx2.shared.ringHide || []).push(stairsR(g, { width: 14, totalRise: 6, steps: 12, dir: "W", x: 237, y: 0, z: 0, tread: 0.5 }));   // inside the chel (x 231..237); RAILS_211; ONE_FLIGHT_420: in the reading of one flight round the walls it is part of that flight
     ctx2.labels.push({ text: "מעקות במדרגות — בחירת מודל", x: 236, y: 4.2, z: -8.6, size: 1.1 });
-    for (const sz of [-1, 1]) boxHoles(g, 189.5, 0.15, 2.5, M2.pave, -1.25, 13.35, 68.75 * sz, RING_GATES.filter((q) => q[1] === sz).map(([x]) => ({ x, z: 68.75 * sz, w: RG_W, d: 2.5 })), { filled: RING_GATES.filter((q) => q[1] === sz).map(([x]) => ({ x, z: 68.75 * sz, w: RG_W, d: 2.5 })) });   // CHEL_211: under the walls only; ONE_FLIGHT_420: cut at the gates
+    for (const sz of [-1, 1]) boxHoles(g, 189.5, 0.15, 2.5, M2.pave, -1.25, 13.35, 68.75 * sz, RING_GATES.filter((q) => q[1] === sz).map(([x]) => ({ x, z: 68.75 * sz, w: RG_W, d: 2.5 })).concat(sz < 0 ? [NTS_H] : []), { filled: RING_GATES.filter((q) => q[1] === sz).map(([x]) => ({ x, z: 68.75 * sz, w: RG_W, d: 2.5 })) });   // CHEL_211: under the walls only; ONE_FLIGHT_420: cut at the gates
     for (const [x, sz] of RING_GATES) {
       H2.box(ringPlugs, RG_W, LV.AZ - 0.15, RG_D, M2.stone, x, 0, sz * (70 - RG_D / 2));
       H2.box(ringPlugs, RG_W, 0.15, 2.5, M2.pave, x, 13.35, 68.75 * sz);
@@ -486,7 +488,7 @@
       // side by side - RAMPS_N4). The landing's west end has its rail on the landing only - the ramp goes on from the strip beyond it
       const bechE = gx === BECH_X && s > 0 && BECH_X - DALK_X > 26;
       const beast = gx === BECH_X, fdx = bechE ? 1 : gx === BECH_X || (gx === DALK_X && s > 0 && DALK_X < BECH_X) ? -1 : s > 0 ? 1 : -1;   // GATES_APART_440: the Delek's steps down WEST (east of it the Bechorot's flight comes down toward it), the beasts' ramp passing beside them on the outer strip   // RAMPS_N4; BEAST_N_OFF_420: the gate of the offering's (north) - cancelled
-      chelFlight(g, gx, s, fdx, { endRail: !joined && !bechE && !(gx === -78 && s < 0) /* NITZ_STAIRS_702: מכאן עולים לעליית שער הניצוץ */, rampW: beast ? RAMP_W : 0 });
+      chelFlight(g, gx, s, fdx, { endRail: !joined && !bechE, rampW: beast ? RAMP_W : 0 });
       if (bechE) { const n0 = g.children.length; platRail(g, gx - 6, gx - 5.95, 70, 74, 13.5, ["w"]); tagNew(g, n0); for (let k = n0; k < g.children.length; k++) ringHide.push(g.children[k]); }
       if (beast) beastRamp(gx, s, -1, 12, 13.5, 70, 4);
       }
@@ -1620,6 +1622,7 @@
     // 24 high); the strip over the hall (y 37.5..40), its cornice and battlements are pieces of their own in the chambers' pill
     // (ctx2.lishkotCut) - the place opens them with the roofs, and the hall is seen from above
     const MW0 = MOKED_X - 15, MW1 = MOKED_X + 15;   // MOKED_WIDE_211: the hall 30 wide (22 until 2.0.1)
+    const NTS = ctx2.shared.nitzShaft;   // NITZ_TOWER_702
     const wallPart = (grp, x0, x1, opsW) => H2.wall(grp, { axis: "x", length: x1 - x0, height: 26.5, thickness: 5, mat: M2.stone, cx: (x0 + x1) / 2, cz: -67.5, y: 13.5,
       openings: opsW.filter((o) => o.center > x0 && o.center < x1).map((o) => Object.assign({}, o, { center: o.center - (x0 + x1) / 2 })) });
     // WEST2_D (fix-d, 22.11.2026 - the user's decision 147 א): "ושנים במערב שלא היה להם שם" - two readings, the row "שני השערים שבמערב"
@@ -1631,7 +1634,9 @@
     const WEST_T = new Map(), WEST_K = new Map();
     for (const [grp, extra, extraN] of [[g7, false, null], [g13, true, NASHIM_X], [g13r, true, SHIR_R_X]]) {
       const opsN = ops(gN).concat([{ center: 79, width: 20, height: 16 }, { center: 65.5, width: 2, height: 9.5 }], extraN != null ? [small(extraN)] : []);   // 1.9.5 THREE_CHAMBERS_195: the hall in the north-east (centre 60, 22 wide until 1.9.4) and the wood chamber's door to the Hel
-      wallPart(grp, -96, MW0 - 1, opsN);   // ROVDIN_NICHES_N2: ends at the hall's west wall's OUTER face (-34): the hall's own wall (one amah, with the niches cut into it) stands there - until now the two overlapped
+      // NITZ_TOWER_702: בין שער הניצוץ לשער הקרבן פיר למדרגות העלייה (x -71.2..-68), בחציו החיצון של עובי הכותל; חציו הפנימי נשאר כותל
+      wallPart(grp, -96, NTS.x0, opsN); wallPart(grp, NTS.x1, MW0 - 1, opsN);
+      H2.box(grp, NTS.x1 - NTS.x0, 26.5, -65 - NTS.zi, M2.stone, (NTS.x0 + NTS.x1) / 2, 13.5, (NTS.zi - 65) / 2);   // ROVDIN_NICHES_N2: ends at the hall's west wall's OUTER face (-34): the hall's own wall (one amah, with the niches cut into it) stands there - until now the two overlapped
       // GAZIT_OPEN_503 (יוני, 13.12.2026: ״לגבי לשכת הגזית ובית המוקד - תבדוק שגג החומה לא מסתיר אותן, צריך שיקוף מלא ממש״): החומה נשברת גם מעל אולם
       // לשכת הגזית (x 76..91) - כותליו שלו סוגרים אותו, כמו בבית המוקד; עד עכשיו עבר מעליו גשר של חומה (29.5..40) עם הכרכוב והשיניים, ובמבט מלמעלה
       // הסתיר את חצי האולם. ממערב לו - פתח לשכת העץ אל החיל בעובי החומה (x 73.5..75.5, 9.5 גובה; עד עכשיו בתוך הפתח הגדול שתחת האולם)
@@ -1860,7 +1865,7 @@
     for (const z of [-12, 12]) H2.occ(H2.box(g, 6.2, 0.9, 5.6, M2.stoneLight, 93.5, 21.5, z));
     gN.forEach(([n, x]) => lbl(n, x, 35.5, -70.5, 3.2));
     gS.forEach(([n, x]) => lbl(n, x, 35.5, 70.5, 3.2));
-    H2.occ(H2.box(g, MW0 + 97, 0.9, 6.5, M2.stoneLight, (MW0 - 97) / 2, 40, -67.5));   // 1.9.1: west and east of Beit HaMoked's strip
+    H2.occ(H2.box(g, 97 - 72, 0.9, 6.5, M2.stoneLight, (-72 - 97) / 2, 40, -67.5)); H2.occ(H2.box(g, MW0 + 67.5, 0.9, 6.5, M2.stoneLight, (MW0 - 67.5) / 2, 40, -67.5));   /* NITZ_TOWER_702: נקטע סביב המגדל */   // 1.9.1: west and east of Beit HaMoked's strip
     H2.occ(H2.box(g, 76 - MW1, 0.9, 6.5, M2.stoneLight, (MW1 + 76) / 2, 40, -67.5));   // GAZIT_OPEN_503: ולא מעל לשכת הגזית (x 76..91)
     H2.occ(H2.box(g, 97 - 91, 0.9, 6.5, M2.stoneLight, (91 + 97) / 2, 40, -67.5));
     for (const xw of [MW0 - 0.5, MW1 + 0.5]) H2.box(g, 1, 2.5, 5, M2.stone, xw, 37.5, -67.5);   // ROVDIN_NICHES_N2: the court wall now ends at the hall's outer face - closes the gap over the hall's end walls (37.5..40)
@@ -1869,7 +1874,7 @@
     H2.occ(H2.box(g, 6.5, 0.9, 137, M2.stoneLight, 93.5, 40, 0));
     // NITZ_MERLON_503 (הבדיקה בעין, 13.12.2026): שיני החומה עמדו בתוך עליית שער הניצוץ (x -85..-71), כקוביות בהירות על רצפתה - עכשיו נקטעות סביבה
     H2.crenellate(g, { x1: -94, z1: -67.5, x2: -85.3, z2: -67.5, y: 40.9, mat: M2.stoneLight });
-    H2.crenellate(g, { x1: -70.7, z1: -67.5, x2: MW0 - 0.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });
+    H2.crenellate(g, { x1: -66.7, z1: -67.5, x2: MW0 - 0.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });
     H2.crenellate(g, { x1: MW1 + 0.5, z1: -67.5, x2: 75.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });   // GAZIT_OPEN_503
     H2.crenellate(g, { x1: 91.5, z1: -67.5, x2: 94, z2: -67.5, y: 40.9, mat: M2.stoneLight });
     { const cut = [[WATER_X - 6.9, WATER_X + 7.6]];   // AVTINAS_WEST_440: the room and the bath, both on the Water Gate   // SOUTH_SMALL_430: no merlons through Avtinas' upper room and the bath beside it (they stood in both)
@@ -1893,6 +1898,21 @@
     // of the passage (five amot deep) - as the heichal's outer doors, "נפתחות לתוך הפתח לכסות עביו של כתל" (Middot 4:1). For Nikanor's
     // gate no source tells the way its doors opened: a model choice.
     H2.doors(g, { axis: "z", cx: 93.5, cz: 0, y: 13.5, width: 10, height: 20, inward: -1, mat: M2.nikanorBronze, open: Math.PI / 2, inset: -2.45 });
+    // PUNCH_702: כותל עם פתחים כגוף אחד (בלי חיבורים - שלא ייראו קווים בין החלקים). alongX: לאורך x (או z); u - לאורכו, v - לגובה, f0..f1 - עוביו; פתח שנוגע
+    // בתחתית - חריץ במתאר. המרקם לפי המקום עצמו
+    const punchWall = (alongX, u0, u1, v0, v1, f0, f1, holes) => {
+      const sh = new Shape(), low = holes.filter((h) => h[2] <= v0 + 1e-6).sort((p, q) => p[0] - q[0]);
+      sh.moveTo(u0, v0); for (const h of low) { sh.lineTo(h[0], v0); sh.lineTo(h[0], h[3]); sh.lineTo(h[1], h[3]); sh.lineTo(h[1], v0); } sh.lineTo(u1, v0); sh.lineTo(u1, v1); sh.lineTo(u0, v1); sh.closePath();
+      for (const h of holes) if (!low.includes(h)) { const q = new Path(); q.moveTo(h[0], h[2]); q.lineTo(h[1], h[2]); q.lineTo(h[1], h[3]); q.lineTo(h[0], h[3]); q.closePath(); sh.holes.push(q); }
+      const geo = new ExtrudeGeometry(sh, { depth: f1 - f0, bevelEnabled: false }), G2 = geo.index ? geo.toNonIndexed() : geo, P = G2.attributes.position, N = G2.attributes.normal, U = G2.attributes.uv, n = P.count, A = new Float32Array(n * 3), M = new Float32Array(n * 3), V = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        const j = alongX ? i : i - (i % 3) + [0, 2, 1][i % 3], x = P.getX(j), y = P.getY(j), z = P.getZ(j) + f0, nx = N.getX(j), ny = N.getY(j), nz = N.getZ(j);
+        A.set(alongX ? [x, y, z] : [z, y, x], i * 3); M.set(alongX ? [nx, ny, nz] : [nz, ny, nx], i * 3);
+        const wx = A[i * 3], wz = A[i * 3 + 2], ax = Math.abs(M[i * 3]), ay = Math.abs(M[i * 3 + 1]); V.set(ay > 0.5 ? [wx, wz] : ax > 0.5 ? [wz, y] : [wx, y], i * 2);
+      }
+      void U; const out = new BufferGeometry(); out.setAttribute("position", new Float32BufferAttribute(A, 3)); out.setAttribute("normal", new Float32BufferAttribute(M, 3)); out.setAttribute("uv", new Float32BufferAttribute(V, 2));
+      return out;
+    };
     // AVIT_TOWERS_702 (יוני, 27.12.2026, ששלח שתי תמונות של דגם ירושלים שבמוזיאון ישראל: ״תראה את העיצוב יש כעין מבצרים בקצוות החומה תבדוק אם דבר כזה היה״;
     // ״א אבל מדויק מאוד לפי התמונות - לא להמציא״; ועל טיוטה שבה עמד מגדל על עמודי שיש: ״גרוע ביותר... זה לא אמור לעלות על עמודים... אין קשר בין הצבע של
     // האבנים בצבע של העמודים״): שישה מגדלים מרובעים ואטומים, מאותה אבן של החומה, מן הקרקע ועד מעל לחומה: בשתי פינותיה המזרחיות של עזרת הנשים, במקום
@@ -1931,10 +1951,8 @@
             const alongX = f === "nz" || f === "pz", a0 = alongX ? x0 : z0 + TH, a1 = alongX ? x1 : z1 - TH, mid = alongX ? (x0 + x1) / 2 : (z0 + z1) / 2, H = [];
             if (win.includes(f)) for (const k of [-1, 1]) H.push([mid + k * 2.5 - 1.25, mid + k * 2.5 + 1.25, YS - 5.4, YS - 2.6]);
             for (const [df, at2] of doors) if (df === f) H.push([at2 - 1.25, at2 + 1.25, YW, YW + 4.8]);
-            const U = [a0, a1]; for (const h of H) U.push(h[0], h[1]); U.sort((p, q) => p - q);
-            const f0 = f === "nz" ? z0 : f === "pz" ? z1 - TH : f === "nx" ? x0 : x1 - TH, f1 = f0 + TH;
-            const put = (u0, u1, v0, v1) => (alongX ? tb(S, u0, u1, v0, v1, f0, f1) : tb(S, f0, f1, v0, v1, u0, u1));
-            for (let i = 0; i + 1 < U.length; i++) { const um = (U[i] + U[i + 1]) / 2; let v = YW; for (const h of H.filter((q) => um > q[0] && um < q[1]).sort((p, q) => p[2] - q[2])) { put(U[i], U[i + 1], v, h[2]); v = h[3]; } put(U[i], U[i + 1], v, YS); }
+            const f0 = f === "nz" ? z0 : f === "pz" ? z1 - TH : f === "nx" ? x0 : x1 - TH;
+            S.push(punchWall(alongX, a0, a1, YW, YS, f0, f0 + TH, H));
           };
           for (const f of ["nx", "px", "nz", "pz"]) face(f);
           tb(D, x0 + TH + 0.02, x1 - TH - 0.02, YW + 0.02, YS - 0.02, z0 + TH + 0.02, z1 - TH - 0.02);   // החלל שמאחורי החלונות - חשוך
@@ -1944,7 +1962,7 @@
           const row = (a0, a1, f) => { const n = Math.round((a1 - a0 - MW) / 2.35) + 1, st = (a1 - a0 - MW) / (n - 1); for (let i = 0; i < n; i++) f(a0 + i * st, i, n); };
           row(x0, x1, (u) => { tb(L, u, u + MW, y3, y3 + MH, z0, z0 + P); tb(L, u, u + MW, y3, y3 + MH, z1 - P, z1); });
           row(z0, z1, (u, i, n) => { if (i && i < n - 1) { tb(L, x0, x0 + P, y3, y3 + MH, u, u + MW); tb(L, x1 - P, x1, y3, y3 + MH, u, u + MW); } });
-          for (const [Q, mat] of [[S, M2.stone], [L, M2.stoneLight], [D, dark]]) { const m = new Mesh(mergeGeometries(Q), mat); if (mat !== dark) m.castShadow = m.receiveShadow = true; G.add(m); }
+          for (const [Q, mat] of [[S, M2.stone], [L, M2.stoneLight], [D, dark]]) { const m = new Mesh(mergeGeometries(Q.map((q) => (q.index ? q.toNonIndexed() : q))), mat); if (mat !== dark) m.castShadow = m.receiveShadow = true; G.add(m); }
           TW.add(G);
         }
       };
@@ -5248,55 +5266,60 @@
         H2.cyl(g, 0.14, 0.24, 2.4, M2.cedar, cx + 4.6, y, cz + 2.6);   // a lamp stand
         H2.cyl(g, 0.34, 0.2, 0.3, clay, cx + 4.6, y + 2.4, cz + 2.6);
       });
-      // NITZ_STAIRS_702 (דיווח על 7.0.1: מי שיוצא במצב הליכה מפתח העלייה אל החיל נפל שבע עשרה אמות; ובכרטיס כבר נכתב ״ופתח מן העלייה אל החיל עם מדרגות
-      // לצדו״, ולא היו): תפארת ישראל, יכין מידות א, מא (819:84): ״שעלייה זו לא היתה פתוחה לעזרה, רק היה לו פתח ואצלו מדריגות שיורדין ממנו לחיל״. לפני הפתח
-      // מרפסת, וממנה שני גרמי מעלות זה לצד זה לאורך הכותל: החיצון יורד מזרחה (שלושים מעלות), והפנימי חוזר מערבה (עשרים וחמש) אל המשטח שלפני השער, וממנו
-      // המעלות שכבר יורדות לחיל. כל מעלה חצי אמה על חצי אמה (מידות ב, ג). בשיטת ״שתים עשרה המעלות סביב כל העזרה״ אין משטח לפני השער, ולכן נוסף גרם שלישי עד
-      // המעלות שסביב הכותל. מקומן, כיוונן, רוחבן, זיזי האבן והמעקות - בחירת מודל. (עד כאן עמדה כאן דלת ארז בודדת באוויר, מזרחית למשטח)
+      // NITZ_TOWER_702 (דיווח על 7.0.1: מי שיוצא במצב הליכה מפתח העלייה אל החיל נפל שבע עשרה אמות; ובכרטיס כבר נכתב ״ופתח מן העלייה אל החיל עם מדרגות
+      // לצדו״, ולא היו): תפארת ישראל, יכין מידות א, מא (819:84): ״שעלייה זו לא היתה פתוחה לעזרה, רק היה לו פתח ואצלו מדריגות שיורדין ממנו לחיל״. מגדל מדרגות
+      // קטן מאבן הכותל, עומד על הקרקע וצמוד לעלייה, בין שער הניצוץ לשער הקרבן; רובו בעובי הכותל, והוא בולט ממנו אמה וחצי. בתוכו המעלות עולות סביב עמוד, חצי אמה
+      // כל מעלה, ונראות בחלונותיו. למעלה - פתח אל המרפסת שלפני העלייה; למטה - פתח אל החיל. צורתו ומקומו - בחירת מודל. (טיוטה ראשונה, גרמים תלויים על
+      // הכותל, נפסלה: יוני, 27.12.2026: ״לא מעוצב נכון״, ״הוא נתקע במדרגות שכבר קיימות״.) בשיטת ״שתים עשרה המעלות סביב כל העזרה״ המעלות שסביב הכותל נמשכות עד
+      // המגדל בלי הפסק, והיציאה אליהן בפתח גבוה יותר, על מפתן. (עד כאן עמדה כאן דלת ארז בודדת באוויר, מזרחית למשטח)
       {
-        const NS = new Group(), Nd = new Group(), Nr = new Group(); NS.name = "nitzotzStairs"; NS.userData.warpAt = [-78, -72];
-        const T = 0.5, XA = -72.2, nA = 30, XE = XA + nA * T, nB = 25, XB = XE - nB * T, Y0 = 41, YE = Y0 - nA * T, YB = YE - nB * T;   // XE -57.2, XB -69.7; YE 26, YB 13.5
-        const W = -70, OA = -74.7, IA = -72.55, OB = -72.4, S2 = M2.stoneSmooth;
-        // גרם מעלות תלוי: כל מעלה אבן שלמה, אמה גובהה, והיא נשענת על שתחתיה
-        const hung = (to, x0, dir, n, y0, za, zb, solid) => {   // (x0, y0) - ראש הגרם; dir - הכיוון שבו יורדים
-          const geos = [], w = zb - za - 0.02;
-          for (let i = 0; i < n; i++) {
-            const yt = y0 - (i + 1) * T, h = solid ? yt : 1, b = H2.uvWorldBox(new BoxGeometry(T, h, w), T, h, w);
-            b.translate(x0 + dir * (i + 0.5) * T, yt - h / 2, (za + zb) / 2); geos.push(b);
-          }
-          const m = new Mesh(mergeGeometries(geos), S2); m.castShadow = m.receiveShadow = true; m.name = "nitzotzFlight"; if (solid) m.userData.chelFlight = true;   /* המעלות שסביב הכותל נמשכות תחתיו */ to.add(m);
-          const L = n * T, posts = [], HR = 1.35, yAt = (u) => y0 - Math.min(n, Math.floor(u / T) + 1) * T;
-          for (const zz of [za + 0.12, zb - 0.12]) {
-            const np = Math.round(L / 3) + 1;
-            for (let i = 0; i < np; i++) { const u = 0.12 + (L - 0.24) * i / (np - 1); posts.push([x0 + dir * u, yAt(u) + HR / 2, zz]); }
-            const a = yAt(0.12) + HR, b = yAt(L - 0.12) + HR, r = new Mesh(new BoxGeometry(Math.hypot(L - 0.24, a - b), 0.11, 0.13), railMat);
-            r.position.set(x0 + dir * L / 2, (a + b) / 2, zz); r.rotation.z = Math.atan2(b - a, (L - 0.24) * dir) + (dir < 0 ? Math.PI : 0); to.add(r);
-          }
-          addRailPosts(to, posts);
+        const NT = new Group(), Nd = new Group(), Nr = new Group(); NT.name = "nitzotzTower"; NT.userData.warpAt = [-78, -72];
+        const X0 = -71.75, X1 = -67.5, ZN = -71.5, ZF = ZN + 0.6, ZB = NTS.zi, IX0 = NTS.x0, IX1 = NTS.x1, CX = (IX0 + IX1) / 2, CZ = (ZF + ZB) / 2, YR = 47.2, Y0 = 41, N = 81, D = (Math.PI * 2 * 7) / 82, RC = 0.32;
+        const bx = (L, x0, x1, y0, y1, z0, z1) => {
+          if (x1 - x0 < 1e-3 || y1 - y0 < 1e-3 || z1 - z0 < 1e-3) return;
+          const q = new BoxGeometry(x1 - x0, y1 - y0, z1 - z0); q.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+          const p = q.attributes.position, n = q.attributes.normal, uv = q.attributes.uv;
+          for (let i = 0; i < p.count; i++) { if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, p.getZ(i), p.getY(i)); else if (Math.abs(n.getZ(i)) > 0.5) uv.setXY(i, p.getX(i), p.getY(i)); else uv.setXY(i, p.getX(i), p.getZ(i)); }
+          L.push(q);
         };
-        const slab = (to, x0, x1, z0, z1, top) => H2.box(to, x1 - x0, 0.7, z1 - z0, S2, (x0 + x1) / 2, top - 0.7, (z0 + z1) / 2);
-        // זיזים: אבנים היוצאות מן הכותל זו מעל זו, העליונה ארוכה מכולן
-        const zizim = (to, x, top, zo, n) => { for (let i = 0; i < n; i++) { const L = (W - zo) * (1 - i * 0.32); H2.box(to, 0.9 - i * 0.06, 0.8, L, S2, x, top - 0.8 * (i + 1), W - L / 2); } };
-        slab(NS, -81.2, XA, OA, -72.5, Y0);   // המרפסת שלפני פתח העלייה
-        for (const x of [-80.4, -76.9, -73.4]) zizim(NS, x, Y0 - 0.7, OA + 0.15, 3);
-        platRail(NS, -81.2, XA, OA, -72.5, Y0, ["n", "w"]);
-        hung(NS, XA, 1, nA, Y0, OA, IA);
-        zizim(NS, -68.6, Y0 - 5, OA + 0.15, 3); zizim(NS, -64.6, Y0 - 9, OA + 0.15, 3); zizim(NS, -60.6, Y0 - 13, OA + 0.15, 1);
-        slab(NS, XE, XE + 2.2, OA, W, YE);   // המשטח שבפנייה
-        platRail(NS, XE, XE + 2.2, OA, W, YE, ["n", "e"]);
-        zizim(NS, XE + 0.55, YE - 0.7, OA + 0.15, 3); zizim(NS, XE + 1.7, YE - 0.7, OA + 0.15, 3);
-        hung(NS, XE, -1, nB, YE, OB, W);
-        slab(NS, -72, XB, OA, W, YB);   // המשטח התחתון, בגובה המשטח שלפני השער וצמוד אליו
-        zizim(NS, -70.85, YB - 0.7, OA + 0.15, 3);
-        platRail(NS, -72, XB, OA, W, YB, ["n"]);
-        platRail(Nd, -72, XB, OA, IA, YB, ["e"]); platRail(Nd, -72, XB, OA, -74, YB, ["w"]);
-        platRail(Nr, -72, XB, OA, W, YB, ["w"]); hung(Nr, XB, 1, 24, YB, OA, IA, true);
-        NS.add(Nd); g.add(NS);
-        // הגרם השלישי: רק בשיטה שבה אין משטח לפני השער (עם המעלות שבתוך השערים, ringIn); המעקה שבמקומו - בכל השאר
-        Nr.userData.warpAt = [-78, -72]; Nr.userData.homeParent = NS; Nr.name = "nitzotzStairsRing";
-        ringIn.add(Nr);
-        ringHide.push(Nd);
-        ctx2.labels.push({ text: "מדרגות מן העלייה אל החיל (תפארת ישראל) — צורתן ומקומן: בחירת מודל", x: XE + 1, y: YE + 4.4, z: -73.6, size: 1.1 });
+        const S = [], L = [], DX = 0.85;
+        // הכותל הצפוני של המגדל: הפתח התחתון, הפתח שבשיטת המעלות שסביב, חמישה חלונות, והפתח אל המרפסת
+        const holes = [[CX - DX, CX + DX, -0.3, 5.2], [CX - DX, CX + DX, 5.5, 10.4], [CX + 0.3 - DX, CX + 0.3 + DX, Y0, Y0 + 5]].concat([12.9, 18.7, 24.6, 30.4, 36.2].map((y) => [CX - 0.65, CX + 0.65, y, y + 2.3]));
+        S.push(punchWall(true, X0, X1, -0.3, YR, ZN, ZF, holes));
+        bx(S, X0, IX0, -0.3, YR, ZF, -70); bx(S, IX1, X1, -0.3, YR, ZF, -70);                          // הצדדים, במה שבולט
+        bx(S, X0, IX0, 40, YR, -70, ZB + 0.7); bx(S, IX1, X1, 40, YR, -70, ZB + 0.7); bx(S, IX0, IX1, 40, YR, ZB, ZB + 0.7);   // ומעל ראש הכותל - מכל צד
+        bx(L, X0 - 0.4, X1 + 0.4, YR, YR + 0.7, ZN - 0.4, ZB + 1.1);                                       // הגג
+        for (const h of holes.slice(3)) { bx(L, h[0] - 0.25, h[1] + 0.25, h[2] - 0.3, h[2], ZN - 0.18, ZF); bx(L, h[0] - 0.25, h[1] + 0.25, h[3], h[3] + 0.35, ZN - 0.12, ZF); }   // סף ומשקוף לכל חלון
+        for (const k of [0, 2]) { const h = holes[k]; bx(L, h[0] - 0.45, h[1] + 0.45, h[3], h[3] + 0.6, ZN - 0.2, ZF); }
+        // המעלות: כל מעלה אבן שלמה, מן העמוד עד כותלי הפיר
+        const T = [], onSq = (a) => { const c = Math.cos(a), q = -Math.sin(a), t = Math.min(Math.abs(c) > 1e-6 ? (IX1 - CX) / Math.abs(c) : 1e9, Math.abs(q) > 1e-6 ? (ZB - CZ) / Math.abs(q) : 1e9); return [CX + c * t, CZ + q * t]; };
+        const quad = (P, uv) => { const q = new BufferGeometry(); q.setAttribute("position", new Float32BufferAttribute([].concat(...P), 3)); q.setAttribute("uv", new Float32BufferAttribute(uv || P.map((v) => [v[0], v[2]]).flat(), 2)); q.setIndex(P.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]); q.computeVertexNormals(); T.push(q); };
+        const corners = [Math.atan2(CZ - ZF, IX1 - CX), Math.PI - Math.atan2(CZ - ZF, IX1 - CX), Math.PI + Math.atan2(ZB - CZ, IX1 - CX), -Math.atan2(ZB - CZ, IX1 - CX)];
+        for (let k = 0; k < N; k++) {
+          const a1 = Math.PI / 2 - k * D, a0 = a1 - D, top = Y0 - 0.5 * (k + 1), bot = top - 0.95, A = [a0, a1];
+          for (const c of corners) for (let m = -9; m <= 2; m++) { const v = c + m * Math.PI * 2; if (v > a0 + 1e-4 && v < a1 - 1e-4) A.push(v); }
+          A.sort((p, q) => p - q);
+          const col = (a, y) => [CX + Math.cos(a) * RC, y, CZ - Math.sin(a) * RC], out = (a, y) => { const q = onSq(a); return [q[0], y, q[1]]; };
+          for (let i = 0; i + 1 < A.length; i++) { quad([col(A[i], top), out(A[i], top), out(A[i + 1], top), col(A[i + 1], top)]); quad([col(A[i + 1], bot), out(A[i + 1], bot), out(A[i], bot), col(A[i], bot)]); }
+          const ue = (y0, y1, a) => { const o = out(a, 0), w = Math.hypot(o[0] - CX, o[2] - CZ); return [[RC, y0], [w, y0], [w, y1], [RC, y1]].flat(); };
+          quad([out(a0, bot), col(a0, bot), col(a0, top), out(a0, top)], ue(bot, top, a0)); quad([col(a1, bot), out(a1, bot), out(a1, top), col(a1, top)], ue(bot, top, a1));
+        }
+        const stoneIn = M2.stoneSmooth, mk = (Q, mat, to) => { const m = new Mesh(mergeGeometries(Q.map((q) => (q.index ? q.toNonIndexed() : q))), mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
+        mk(S, M2.stone, NT); mk(L, M2.stoneLight, NT); mk(T, stoneIn, NT).name = "nitzotzSteps";
+        { const F = []; bx(F, IX0, IX1, -0.3, 0.0, ZF, ZB); mk(F, M2.stone, NT); }
+        H2.cyl(NT, RC, RC, Y0 + 3.4, stoneIn, CX, 0, CZ, 14);
+        // המרפסת שלפני פתח העלייה, עד פתח המגדל: שלושה נדבכים בולטים לכל אורכה, משטח, ומעקה אבן עם שיניים
+        { const B = [], C2 = [], x0 = -81.4, x1 = X1 + 0.2, zo = -74.7; [[38.2, 39, -71.3], [39, 39.8, -72.5], [39.8, 40.45, -73.7]].forEach(([y0, y1, z]) => { bx(B, x0 + (z + 74.7) * 0.25, X0, y0, y1, z, -70 + 0.001); bx(B, X0, x1, y0, y1, z, ZN); });
+          bx(C2, x0, X0, 40.45, Y0, zo, -72.5); bx(C2, X0, x1, 40.45, Y0, zo, ZN); bx(B, x0, x0 + 0.6, Y0, Y0 + 1.5, zo, -72.5); bx(B, x0, x1, Y0, Y0 + 1.5, zo, zo + 0.6); bx(B, x1 - 0.6, x1, Y0, Y0 + 1.5, zo + 0.6, ZN);
+          const n = 8; for (let i = 0; i < n; i++) { const u = x0 + ((x1 - x0 - 0.9) * i) / (n - 1); bx(C2, u, u + 0.9, Y0 + 1.5, Y0 + 2.3, zo, zo + 0.6); }
+          mk(B, M2.stone, NT); mk(C2, M2.stoneLight, NT); }
+        { const P = []; bx(P, CX - DX, CX + DX, 5.5, 10.4, ZN, ZF); mk(P, M2.stone, Nd); }                 // הפתח העליון - סתום, חוץ מבשיטת המעלות שסביב
+        { const P = []; bx(P, CX - DX, CX + DX, 4.3, 5.2, ZN, ZF); mk(P, M2.stone, Nr); const Q = []; bx(Q, CX - 1.3, CX + 1.3, 3, 5, ZN - 0.52, ZN); mk(Q, M2.stoneSmooth, Nr);   /* מעלה אחת שלפני הפתח, אל המעלות שסביב הכותל */ }
+        NT.add(Nd); g.add(NT); ringHide.push(Nd);
+        NT.traverse((o) => { if (o.isMesh) o.userData.chelFlight = true; });   // המעלות שסביב הכותל נמשכות עד המגדל בלי הפסק (20-mount.js)
+        Nr.userData.warpAt = [-78, -72]; Nr.name = "nitzotzTowerRing"; ringIn.add(Nr); Nr.traverse((o) => { if (o.isMesh) o.userData.chelFlight = true; });
+        ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([{ x: CX, z: CZ, get y0() { return ctx2.shared.chelSteps && ctx2.shared.chelSteps.mode === "around" ? 5.35 : 0; }, y1: Y0 - 0.45, r1: 2.4, rm: 0.98, v: 3, out: [CX + 0.35, ZN - 1.6] }]);
+        ctx2.labels.push({ text: "מדרגות מן העלייה אל החיל (תפארת ישראל) — צורתן ומקומן: בחירת מודל", x: CX, y: 11.6, z: ZN - 1.4, size: 0.9 });
       }
       lbl("עליית שער הניצוץ — הכהנים שומרים מלמעלה", -78, 51, -67.5, 1.5);
       // NITZ_GUARDS_503 (הערות יוני 12.2026, ב2 15: ״עלית שער הניצוץ, תוסיף את השומרים במצב לילה — גם לוים למטה וגם כהנים למעלה״): ״שהכהנים
