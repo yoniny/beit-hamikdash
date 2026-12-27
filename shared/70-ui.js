@@ -4260,6 +4260,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         "הכותל המערבי — הדגשה בצבע צף": "הכותל נצבע לשלושים שניות, לפי השיטה שנבחרה, ונכבה מעצמו.",
         "גוון אבן עתיקה": "החומות והלשכות בגוון חם של אבן ישנה. בלי הסימון — אבן בהירה.",
         "קולות בהדגמות": "הקולות שבהדגמות, וגם ב״יום ולילה״.",
+        "התאמה למחשב חלש": "בזמן תנועה, כשהמחשב מתקשה, החדות יורדת מעט. ברגע שעוצרים היא חוזרת במלואה.",
         "איכות גבוהה: צל רך בפינות": "צל רך בפינות, בחיבורים ובתחתית הקירות. במחשב חלש זה עלול להאט את התנועה.",
         "אור חוזר מהקירות (כבד מאוד)": "אור שחוזר מהקירות ומהזהב אל מה שסביבם. במחשב חלש התנועה תאט מאוד."
       };
@@ -4453,6 +4454,32 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         window.addEventListener("storage", (e) => { if (!e || e.key == null || e.key === "tm.hq.ao" || e.key === "tm.hq.gi") syncHQ(); });
         window.addEventListener("focus", syncHQ);
         document.addEventListener("visibilitychange", syncHQ);
+      }
+      // ADAPT_702, GPU_702 (יוני, 27.12.2026): מתג ההתאמה למחשב חלש (דלוק; נשמר ב־"tm.adapt.off", מפתח אחד לשני הבתים), ושורה שאומרת איזה רכיב מצייר את התמונה
+      if (ctx.shared.gpu) {
+        const GP = ctx.shared.gpu; let off = false; try { off = localStorage.getItem("tm.adapt.off") === "1"; } catch (_) {}
+        GP.adapt(!off); toggleRow("התאמה למחשב חלש", !off, (on) => { GP.adapt(!!on); try { localStorage.setItem("tm.adapt.off", on ? "0" : "1"); } catch (_) {} });
+        const row = document.createElement("div"); row.id = "tm-gpu"; row.className = "s"; row.style.cssText = "line-height:1.5;padding:6px 10px 4px;";
+        const KIND = { strong: "כרטיס מסך נפרד.", built: "רכיב שבנוי בתוך המעבד.", unknown: "" };
+        const b1 = document.createElement("b"); b1.textContent = "כרטיס המסך: "; row.appendChild(b1);
+        if (GP.kind === "soft") row.appendChild(document.createTextNode("לא נמצא. המעבד מצייר לבדו, ולכן התנועה איטית מאוד."));
+        else { const nm = document.createElement("bdi"); nm.dir = "ltr"; nm.textContent = GP.name || "לא ידוע"; row.appendChild(nm); row.appendChild(document.createTextNode(". " + (GP.maker ? "היצרן: " + GP.maker + ". " : "") + (KIND[GP.kind] || ""))); }
+        setRows.appendChild(row);
+        // והקצב שנמדד בתנועה האחרונה - מתעדכן כשפותחים את החלון
+        { const f1 = document.createElement("div"); row.appendChild(f1); const upd = () => { const f = GP.rate(); f1.textContent = f ? "הקצב בתנועה: " + f + " תמונות בשנייה." : ""; }; try { new MutationObserver(upd).observe(setPop, { attributes: true, attributeFilter: ["style", "class"] }); } catch (_) {} upd(); }
+        // בלי כרטיס מסך: הודעה אחת אחרי הטעינה (ושוב רק אחרי שבוע), ובה מה לעשות
+        if (GP.kind === "soft") {
+          let last = 0; try { last = +localStorage.getItem("tm.gpu.note") || 0; } catch (_) {}
+          if (Date.now() - last > 6048e5) setTimeout(() => {
+            try { localStorage.setItem("tm.gpu.note", String(Date.now())); } catch (_) {}
+            const d = document.createElement("div"); d.id = "tm-gpu-note"; d.dir = "rtl"; d.setAttribute("role", "status");
+            d.style.cssText = "position:fixed;z-index:60;inset-inline-start:14px;bottom:78px;max-width:min(400px,calc(100vw - 28px));background:rgba(var(--tm-ui-rgb,255,250,240),.97);color:var(--tm-ui-ink,#2b2114);border:1px solid var(--tm-ui-edge,rgba(0,0,0,.15));border-radius:14px;box-shadow:var(--tm-ui-shadow,0 10px 34px rgba(0,0,0,.28));padding:14px 16px;font-size:14px;line-height:1.55;";
+            const h = document.createElement("div"); h.style.cssText = "font-weight:700;margin-bottom:4px;"; h.textContent = "התוסף מצייר בלי כרטיס מסך, ולכן הוא איטי"; d.appendChild(h);
+            const ol = document.createElement("ol"); ol.style.cssText = "margin:0;padding-inline-start:20px;"; for (const t of ["ב־Windows: הגדרות ← מערכת ← תצוגה ← גרפיקה. מוסיפים את אוצריא, ובוחרים ״ביצועים גבוהים״.", "מעדכנים את מנהל ההתקן של כרטיס המסך (Windows Update ← עדכונים אופציונליים).", "מפעילים מחדש את המחשב, ופותחים שוב את אוצריא."]) { const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); } d.appendChild(ol);
+            const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "הבנתי"; ok.style.cssText = "margin-top:10px;border:0;border-radius:999px;padding:6px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--tm-ui-on,#8a5a14);color:var(--tm-ui-on-ink,#fff);"; ok.addEventListener("click", () => d.remove()); d.appendChild(ok);
+            document.body.appendChild(d);
+          }, 6000);
+        }
       }
       rowInto = null;   // SETTINGS_700: מכאן - שורות התפריט שוב (השכבות של בית ראשון)
       //@@slot buildUI.secLay
@@ -5106,7 +5133,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ta.setAttribute("aria-label", "תוכן הדיווח");
         const note = document.createElement("div");
         note.className = "n";
-        note.textContent = "יצורפו: גרסת התוסף, המבט או ההסבר הפתוח, והשיטות ששינית מברירת המחדל.";   // (REPORT_CHANGED_2612; until 4.8.0 "והשיטות שנבחרו")
+        note.textContent = "יצורפו: גרסת התוסף, המבט או ההסבר הפתוח, השיטות ששינית מברירת המחדל, ושם כרטיס המסך.";   // (REPORT_CHANGED_2612; until 4.8.0 "והשיטות שנבחרו")
         const bb = document.createElement("div");
         bb.className = "b";
         const send = document.createElement("button");
@@ -5164,6 +5191,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // line. Until 4.7.1 every row was listed with its reading: 49 in the First Temple, 87 in the Second (cut at 5000 characters).
           const chosen = OPS.filter((r) => !r.disabled && r.cur != null && r.cur !== r.def).map((r) => (r.short || r.cap) + ": " + opsChip(r, r.cur));
           if (chosen.length) L.push("שיטות ששונו מברירת המחדל: " + chosen.join(" · "));
+          // GPU_702: באיזה רכיב מצויר, ובאיזה קצב בתנועה - לדעת אם האיטיות אצל המדווח או בתוסף
+          try { const GP = ctx.shared.gpu; if (GP) { const f = GP.rate(); L.push("כרטיס מסך: " + (GP.kind === "soft" ? "אין (המעבד מצייר לבדו)" : (GP.name || "לא ידוע") + (GP.kind === "built" ? " (בתוך המעבד)" : "")) + (f ? " · בתנועה: " + f + " תמונות בשנייה" : "") + " · חלון " + window.innerWidth + "×" + window.innerHeight); } } catch (_) {}
           return L.join("\n");
         };
         send.addEventListener("click", async () => {

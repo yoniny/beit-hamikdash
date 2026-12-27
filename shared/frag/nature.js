@@ -26,7 +26,7 @@
     const T = Object.assign({ stone: [0.10, 0.55, 0, 2.4], kotel: [0.10, 0.55, 0, 2.4], stoneWorn: [0.10, 0.55, 0, 2.4], stoneLight: [0.09, 0.5, 0, 2.2], stoneSmooth: [0.06, 0.42, 0, 1.6], pave: [0.08, 0.5, 0, 1.6], paveFine: [0.07, 0.5, 0, 1.6], ground: [0.12, 0], cedar: [0.08, 0.3], almug: [0.08, 0.3] }, extra || {});
     for (const k in T) if (M[k]) M[k].userData.tmNat = T[k];
   }
-  // רצפת אבן טבעית: שורות ברוחב משתנה, ובכל שורה אבנים באורך משתנה, כל אחת בגוון ובנימים שלה. מחזורי לשני הכיוונים.
+  // רצפת אבן טבעית: שורות ברוחב משתנה, ובכל שורה אבנים באורך משתנה, כל אחת בגוון שלה (בלי נימים: מקרוב הם נראו כסדקים). מחזורי לשני הכיוונים.
   // האבנים שלמות וישרות, בלי סדק ובלי פגימה: ״ומרצפין את כל העזרה באבנים יקרות... הואיל ונתקלקלה פסולה״ (רמב״ם בית הבחירה א, י); ״וכן אבני ההיכל והעזרות שלמות היו״ (שם א, יד)
   // rows - מספר השורות באריח; pal - גוני האבן; joint - צבע המישק
   function nat_paveLayout(s, rows, seed) {
@@ -55,9 +55,6 @@
         const ed = c.createLinearGradient(x0, y0, x0 + w * 0.2, y0 + h); ed.addColorStop(0, "rgba(255,252,242,0.13)"); ed.addColorStop(0.5, "rgba(255,252,242,0)"); ed.addColorStop(1, "rgba(70,56,36,0.13)"); c.fillStyle = ed; c.fillRect(X, R.y, R.w, R.h);
         for (let k = 0; k < 7; k++) { const px = x0 + r(20 + k) * w, py = y0 + r(30 + k) * h, rr = (0.10 + 0.24 * r(40 + k)) * Math.min(w, h), G = c.createRadialGradient(px, py, 0, px, py, rr); const d = r(50 + k) > 0.5; G.addColorStop(0, d ? "rgba(92,76,50,0.085)" : "rgba(255,250,236,0.10)"); G.addColorStop(1, "rgba(128,110,80,0)"); c.fillStyle = G; c.fillRect(px - rr, py - rr, 2 * rr, 2 * rr); }
         for (let k = 0; k < 26; k++) { c.fillStyle = r(60 + k) > 0.45 ? "rgba(88,72,48,0.16)" : "rgba(255,252,244,0.18)"; const e = (0.5 + 1.1 * r(90 + k)) * g0; c.fillRect(x0 + r(120 + k) * w, y0 + r(150 + k) * h, e, e); }
-        if (r(200) > 0.62) {   // נים באבן
-          c.strokeStyle = r(201) > 0.5 ? "rgba(120,92,60,0.24)" : "rgba(250,244,230,0.34)"; c.lineWidth = (0.6 + 0.9 * r(202)) * g0; c.beginPath(); let u = x0 + r(203) * w, v = y0; c.moveTo(u, v); for (let k = 0; k < 6; k++) { u += (r(210 + k) - 0.5) * w * 0.34; v += h / 6; c.lineTo(u, v); } c.stroke();
-        }
         c.restore();
       }
     };
@@ -251,5 +248,5 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
   // הטבעת שמעבר לקרקע (HORIZON_503) נמוגה אל השמים שבאופק: ציור השמים ממשיך גם מתחת לאופק באותו גוון, ולכן אין קו ביניהם
   function nat_ringFade(ring) {
     const p = ring.geometry.attributes.position, c = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const q = Math.hypot(p.getX(i), p.getZ(i)); c[i * 4] = c[i * 4 + 1] = c[i * 4 + 2] = 1; c[i * 4 + 3] = q < 2600 ? 1 : Math.max(0, 1 - (q - 2600) / 2600); }
-    ring.geometry.setAttribute("color", new BufferAttribute(c, 4)); Object.assign(ring.material, { vertexColors: true, transparent: true, depthWrite: false });
+    ring.geometry.setAttribute("color", new BufferAttribute(c, 4)); Object.assign(ring.material, { vertexColors: true, transparent: true, depthWrite: false, toneMapped: false });
   }

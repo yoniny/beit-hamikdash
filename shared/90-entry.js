@@ -294,7 +294,52 @@
     return ch;
   }
   var shc_render = renderer.shadowMap.render;
+  // NEAR_SHADOW_702 (יוני, 27.12.2026: ״אפשר להוסיף שיפורי מנוע?״): מפת צל שנייה, 1536 נקודות על 50 עד 260 אמה סביב המקום שמסתכלים עליו (או סביב ההולך): נקודה
+  // בה היא 3 עד 17 מאיות אמה, במקום כחצי אמה - וצל של אדם נראה כצל של אדם. ההצללה - 85-hq.js (tmSunShadow). היא מצוירת רק כשהאזור התחלף, או כשדבר זז
+  // בתוכו (לכל היותר בכל תמונה שנייה); ובזמן הזה המפה הגדולה מצוירת פחות, כי הצללים הקרובים אינם נקראים ממנה. window.__tmNoNearShadow = true - בלי
+  var ent_near = (() => {
+    const N = { on: false, k: 0, r: 0, c: new Vector3(), light: null, want: false, tick: 0, last: 0, draws: 0, size: 1536 }, STEPS = [25, 36, 52, 74, 104, 130];
+    const d = new Vector3(), t = new Vector3(), f = new Vector3(), u = new Vector3(), v = new Vector3();
+    // לאיזה אזור: בהליכה - לפני ההולך; אחרת - סביב נקודת המבט, קצת אל הצד של העין. רחוק מדי - אין (0)
+    const region = () => {
+      const C = camera.position;
+      if (typeof ent_wm !== "undefined" && ent_wm && ent_wm.on) { camera.getWorldDirection(f); const l = Math.hypot(f.x, f.z) || 1; t.set(C.x + (f.x / l) * 24, C.y - 2, C.z + (f.z / l) * 24); return 36; }
+      if (typeof controls === "undefined" || !controls) return 0;
+      const D = C.distanceTo(controls.target); if (!(D < 210)) return 0;
+      t.copy(controls.target).lerp(C, 0.12); t.y = controls.target.y; return Math.max(25, Math.min(130, D * 0.72));
+    };
+    N.step = (changed, soft) => {   // ← האם לצייר עכשיו את המפה הקרובה
+      const P = ent_hq.U.tmNearP.value, fly = typeof flyAnim !== "undefined" && flyAnim, T = performance.now(), dt = Math.max(0, Math.min(100, T - N.last)); N.last = T;
+      let R = window.__tmNoNearShadow === true || !sun.castShadow || !(sun.intensity > 0.02) || !renderer.shadowMap.enabled || (typeof ent_xr !== "undefined" && ent_xr.on) ? 0 : fly ? (N.on ? N.r : 0) : region();
+      if (!R) { N.k = Math.max(0, N.k - dt / 250); if (N.k <= 0) N.on = false; P.x = N.k; return false; }
+      let draw = changed || !N.on || !N.light || !N.light.shadow.map;
+      if (!fly) {
+        let r = N.r; if (!N.on || R > N.r * 1.12 || R < N.r * 0.62) { r = STEPS[STEPS.length - 1]; for (const s of STEPS) if (s >= R * 0.94) { r = s; break; } }
+        // ההיסט נמדד במישור שהשמש רואה; האזור זז רק כשהמרכז התרחק, והוא נצמד לרשת של נקודות המפה (שהצל לא ירצד)
+        d.copy(sun.position).sub(sun.target.position).normalize(); u.set(-d.z, 0, d.x).normalize(); v.crossVectors(d, u);
+        const off = N.on ? Math.max(Math.abs((t.x - N.c.x) * u.x + (t.z - N.c.z) * u.z), Math.abs((t.x - N.c.x) * v.x + (t.y - N.c.y) * v.y + (t.z - N.c.z) * v.z)) : 1e9;
+        if (r !== N.r || off > r * 0.26) {
+          N.r = r; const g = (2 * r / N.size) * 32; N.c.set(Math.round(t.x / g) * g, Math.round(t.y / g) * g, Math.round(t.z / g) * g); draw = true; if (!N.on) N.k = 0;
+        }
+      }
+      N.on = true; N.k = Math.min(1, N.k + dt / 300);
+      if (!draw && soft) { if (++N.tick & 1) draw = true; else N.want = true; } else if (!draw && N.want) draw = true;
+      const L = N.light || (N.light = (() => { const q = new DirectionalLight(0xffffff, 1); q.castShadow = true; q.shadow.mapSize.set(N.size, N.size); q.shadow.bias = 0; q.shadow.normalBias = 0; q.name = "tmNearSun"; return q; })());
+      if (draw) {
+        N.want = false; N.draws++; d.copy(sun.position).sub(sun.target.position).normalize();
+        L.position.copy(N.c).addScaledVector(d, 420); L.target.position.copy(N.c); L.updateMatrixWorld(); L.target.updateMatrixWorld();
+        const cm = L.shadow.camera; if (cm.right !== N.r) { cm.left = cm.bottom = -N.r; cm.right = cm.top = N.r; cm.near = 1; cm.far = 900; cm.updateProjectionMatrix(); }
+      }
+      P.set(N.k, 0.02 + (2.2 * N.r) / N.size, N.size, 1.15);
+      return draw;
+    };
+    N.done = () => { const s = N.light.shadow; if (s.map) { ent_hq.U.tmNearMap.value = s.map.depthTexture || s.map.texture; ent_hq.U.tmNearMat.value = s.matrix; } };
+    N.off = () => { N.on = false; N.k = 0; ent_hq.U.tmNearP.value.x = 0; };
+    return N;
+  })();
+  //@@include engine
   renderer.shadowMap.render = function (lights, scn, cam) {
+    if (typeof ent_occ !== "undefined") ent_occ.shadowStart();   // OCCLUDE_702
     if (scn !== shc.scene || !lights || !lights.length || !this.enabled) return shc_render.call(this, lights, scn, cam);
     if (shc.skip) return;   // HQ_302: the light toggles' prepass draws the scene again - the map stays as it is
     shc.frames++;
@@ -329,19 +374,25 @@
     if (st.soft) { if (!shc.pend0) shc.pend0 = now; shc.pendAt = now; }
     if (!dirty && shc.pendList.length) {
       const e0 = now - shc.pend0, e1 = now - shc.pendAt;
-      if (st.move > shc.eps || e0 > 250 || e0 < 0 || (!st.soft && (e1 > 125 || e1 < 0))) { dirty = true; shc.soft++; }
+      const q = ent_near.on ? 5 : 1;   // NEAR_SHADOW_702: הצללים הקרובים נקראים מן המפה הקרובה, ולכן הגדולה יכולה להמתין יותר
+      if (st.move > shc.eps * q || e0 > 250 * q || e0 < 0 || (!st.soft && (e1 > 125 || e1 < 0))) { dirty = true; shc.soft++; }
     }
-    if (!dirty && !shc.force) return;
+    const near = ent_near.step(dirty || shc.force, st.soft);
+    if (!dirty && !shc.force) { if (near) { shp_draw(this, [ent_near.light], scn, cam); ent_near.done(); } return; }
     shc.force = false;
     for (const q of shc.pendList) { const c = q.__shc; if (c) c[35] = 0; }
     shc.pendList.length = 0; shc.pend0 = 0;
     shc.draws++;
-    // SHADOW_PROXY_701: רק בזמן ציור המפה - הגושים נראים, וחלקיהם אינם מטילים
-    if (!shp.chunks.size) return shc_render.call(this, lights, scn, cam);
-    for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = false; ck.mesh.visible = true; }
-    try { return shc_render.call(this, lights, scn, cam); }
-    finally { for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = true; ck.mesh.visible = false; } }
+    shp_draw(this, near ? lights.concat(ent_near.light) : lights, scn, cam);
+    if (near) ent_near.done();
   };
+  // SHADOW_PROXY_701: רק בזמן ציור המפה - הגושים נראים, וחלקיהם אינם מטילים
+  function shp_draw(sm, lights, scn, cam) {
+    if (!shp.chunks.size) return shc_render.call(sm, lights, scn, cam);
+    for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = false; ck.mesh.visible = true; }
+    try { return shc_render.call(sm, lights, scn, cam); }
+    finally { for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = true; ck.mesh.visible = false; } }
+  }
   renderer.domElement.addEventListener("webglcontextrestored", () => { shc.force = true; });
   // WEBGL_LOST_441 (the user 25.11.2026: black screens in the water-drawing celebration, the lighting of the lamps and the morning service,
   // gone after a refresh): when the graphics context is lost (the system took it back - memory, a sleeping display), three.js waits for it
@@ -3613,6 +3664,7 @@
       // dimmed grey in blotches, the bounced light itself speckled - not a slip of the code but the method at a cost a weak computer
       // can bear. The row "אור חוזר מהקירות" is gone (giReady false: 70-ui.js builds no row and reads no stored "tm.hq.gi") and the
       // bounce is never drawn, whatever is asked; "צל רך בפינות" (GTAO) stays. The GI code stays in 85-hq.js, idle.
+      gpu: { name: ent_gpu.name, maker: ent_gpu.maker, kind: ent_gpu.kind, raw: ent_gpu.raw, rate: () => ent_res.rate(), adapt: (on) => { if (typeof on === "boolean") ent_res.on = on; return ent_res.on; } },   // GPU_702, ADAPT_702 (70-ui.js: ההגדרות והדיווח)
       hq: { get ao() { return ent_hq.S.ao; }, get gi() { return false; }, giReady: false, set: (aoOn) => ent_hq.set(aoOn, false), get freed() { return ent_hq.freed; } }   // HQ_302; GI_OFF_303; HQ_FREE_R16: freed - for the tests
     },
     // WALK_PLACE_471: a module's own flight in walk mode (a row's view flown by the module itself - the slaughterhouse's layouts) takes
@@ -5571,7 +5623,8 @@
       }
       if (!ent_xr.on) ent_hq.frame();   // VR_470: the plain drawing in the headset
       if (ent_load.printed) {
-        renderer.render(scene, camera);
+        ent_occ.begin();   // OCCLUDE_702
+        try { renderer.render(scene, camera); } finally { ent_occ.end(); }
         if (ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
       } else {
         const t0 = performance.now();
@@ -5770,6 +5823,7 @@
     // אמות לשנייה ובשלושה פריימים לשנייה הוא פיגר שש אמות, ובפריים איטי יותר נשאר אמה לפני העין, מתחת לתמונה. עכשיו הוא מוצב אחרי כל
     // מי שמזיז את העין, לפי העין של הפריים הזה (PILGRIM_FIG_488)
     if (ent_pw.on) { try { ent_pwStep(); } catch (_) {} }
+    try { ent_res.step(); } catch (_) {}   // ADAPT_702
     ent_renderFrame();
   });
   // BG_STOP_700 (יוני, 20.12.2026: ״מה זו הבדיקה הישנה, ומדוע אתה לא מטפל בה?״): כשהמסמך מוסתר (לשונית אחרת באוצריא, חלון אחר, מזעור) המודל
@@ -5854,6 +5908,8 @@
   window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
   window.__renderer = renderer;
   window.__shp = shp;   // SHADOW_PROXY_701: QA
+  window.__near = ent_near;   // NEAR_SHADOW_702: QA
+  window.__occ = ent_occ;   // OCCLUDE_702: QA
   window.__shc = shc;   // SHADOW_CACHE_302: QA (frames walked, maps drawn)
   window.__hq = ent_hq;   // HQ_302: QA
   window.__camera = camera;

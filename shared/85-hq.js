@@ -554,7 +554,8 @@
     const S = { ao: false, gi: false, giWarm: 0, w: 0, h: 0, frames: 0, error: "" };
     const tex1 = (r, g, b) => { const t = new DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
     const WHITE = tex1(255, 255, 255), BLACK = tex1(0, 0, 0);
-    const U = { tmHQOn: { value: 0 }, tmAOTex: { value: WHITE }, tmAOMask: { value: new Vector4(1, 0, 0, 0) }, tmGITex: { value: BLACK }, tmHQInvRes: { value: new Vector2(1, 1) } };
+    const U = { tmHQOn: { value: 0 }, tmAOTex: { value: WHITE }, tmAOMask: { value: new Vector4(1, 0, 0, 0) }, tmGITex: { value: BLACK }, tmHQInvRes: { value: new Vector2(1, 1) },
+      tmNearMap: { value: null }, tmNearMat: { value: new Matrix4() }, tmNearP: { value: new Vector4(0, 0.05, 1536, 1) } };   // NEAR_SHADOW_702: [כמה, היסט, גודל המפה, רדיוס הריכוך]
     const DECL = "uniform float tmHQOn;\nuniform sampler2D tmAOTex;\nuniform vec4 tmAOMask;\nuniform sampler2D tmGITex;\nuniform vec2 tmHQInvRes;\n";
     const BLOCK = [
       "if ( tmHQOn > 0.5 ) {",
@@ -570,6 +571,35 @@
     ].join("\n");
     // NATURE_702 (shared/frag/nature.js): tmGround - הפונקציה של הבית (hooks.ground); tmNat - החוזק של החומר הזה (this הוא החומר)
     const NAT_DECL = "varying vec3 vTmW;\nuniform vec4 tmNat;\n" + (hooks.ground || "vec2 tmGround( vec3 w, float up ) { return vec2( 0.0 ); }") + "\n";
+    // NEAR_SHADOW_702 (יוני, 27.12.2026: ״אפשר להוסיף שיפורי מנוע?״): מפת צל שנייה, קטנה וחדה, סביב המקום שמסתכלים עליו (90-entry.js, ent_near). בתוכה הצל נקרא
+    // ממנה, מחוצה לה - מן המפה הגדולה, ובשוליים - מעבר הדרגתי. המפה הגדולה מכסה 960 אמה, ונקודה אחת בה היא כחצי אמה: צל של אדם היה כתם
+    const NEAR_FN = `
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+#if defined( SHADOWMAP_TYPE_PCF )
+uniform sampler2DShadow tmNearMap;
+uniform mat4 tmNearMat;
+uniform vec4 tmNearP;
+vec3 tmNearW;
+float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float rad, vec4 coord ) {
+	if ( tmNearP.x > 0.001 ) {
+		vec3 q = ( tmNearMat * vec4( tmNearW, 1.0 ) ).xyz;
+		vec2 e = abs( q.xy - 0.5 ) * 2.0;
+		float w = ( 1.0 - smoothstep( 0.84, 0.98, max( e.x, e.y ) ) ) * tmNearP.x;
+		if ( w > 0.0 && q.z > 0.0 && q.z < 1.0 ) {
+			float n = getShadow( tmNearMap, vec2( tmNearP.z ), inten, -0.00012, tmNearP.w, vec4( q, 1.0 ) );
+			return w > 0.999 ? n : mix( getShadow( m, sz, inten, bias, rad, coord ), n, w );
+		}
+	}
+	return getShadow( m, sz, inten, bias, rad, coord );
+}
+#else
+#define tmSunShadow getShadow
+#endif
+#endif
+`;
+    const NEAR_BEGIN = "#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( SHADOWMAP_TYPE_PCF )\n\ttmNearW = vTmW + inverseTransformDirection( nonPerturbedNormal, viewMatrix ) * tmNearP.y;\n#endif\n" +
+      ShaderChunk.lights_fragment_begin.replace("getShadow( directionalShadowMap[ i ]", "tmSunShadow( directionalShadowMap[ i ]");
+    const NEAR_OK = NEAR_BEGIN.indexOf("tmSunShadow(") >= 0;
     function patch(shader) {
       for (const k in U) shader.uniforms[k] = U[k];
       const nat = (this && this.userData && this.userData.tmNat) || [0, 0, 0];
@@ -577,6 +607,7 @@
       if (shader.vertexShader.indexOf("#include <project_vertex>") >= 0 && shader.fragmentShader.indexOf("#include <color_fragment>") >= 0) {
         shader.vertexShader = "varying vec3 vTmW;\n" + shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>" + NAT_VERT);
         shader.fragmentShader = NAT_DECL + shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + NAT_FRAG);
+        if (NEAR_OK) shader.fragmentShader = shader.fragmentShader.replace("#include <shadowmap_pars_fragment>", "#include <shadowmap_pars_fragment>\n" + NEAR_FN).replace("#include <lights_fragment_begin>", NEAR_BEGIN);
       }
       if (shader.fragmentShader.indexOf("#include <aomap_fragment>") < 0) return;
       const sky = shader.fragmentShader.indexOf("float tmSkyL") >= 0 ? "reflectedLight.indirectDiffuse *= ( 1.0 - tmSkyL ) * mix( vec3( 1.0 ), vec3( 1.16, 1.21, 1.32 ), tmNat.w );\n" : "";   // NATURE_702: האבן שבצל מוארת באור השמים הכחלחל
