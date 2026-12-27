@@ -1,11 +1,11 @@
   // NATURE_702 (יוני, 27.12.2026: ״מה אתה יכול לשפר את התוסף מבחינה ויזואלית וכן שהכל יהיה טבעי ואמיתי יותר... רק שלא יפגע במהירות ובאיכות הצפיה״; ״70 - הכל
   // חוץ מ70.9״): מראה טבעי בלי גוף ובלי משולש נוסף. שלושה דברים, בכמה שורות שנוספות פעם אחת לכל החומרים המוארים (85-hq.js patch - שם גם שורות הצל הרך):
   //  - גוון שמשתנה לאט על פני הכותל או הרצפה (גלים רחבים לפי המקום בעולם) - שובר את החזרה של דוגמת האבנים;
-  //  - צל מגע ובלאי בתחתית הכתלים, ועל הרצפה לאורך הכתלים (הפונקציה tmGround של כל בית יודעת איפה הרצפה ואיפה הכתלים הגדולים);
+  //  - צל מגע (צל בלבד, בלי לכלוך ובלי בלאי - ״אבני היכל ועזרות שנפגמו או שנגממו פסולין״, רמב״ם בית הבחירה א, טו) בתחתית הכתלים, ועל הרצפה לאורך הכתלים (הפונקציה tmGround של כל בית יודעת איפה הרצפה ואיפה הכתלים הגדולים);
   //  - החוזק לכל חומר: material.userData.tmNat = [גוון, צל מגע, (שמור), אור השמים בצל]. חומר בלי tmNat - כמו שהיה, אותם פיקסלים
   // userData עובר בהעתקת חומר (clone), ולכן גם כותל שנמוג או נחתך נשאר באותו מראה
   const NAT_VERT = "\n\t{ vec4 tmP4 = vec4( transformed, 1.0 );\n\t#ifdef USE_INSTANCING\n\ttmP4 = instanceMatrix * tmP4;\n\t#endif\n\tvTmW = ( modelMatrix * tmP4 ).xyz; }\n";
-  // tmGround (של כל בית) מחזירה: x - צל המגע והבלאי (0 עד 1); y - כמה מן השמים מוסתר לרצפה שליד כותל גבוה (0 עד 0.6), והוא מחליש רק את אור הסביבה
+  // tmGround (של כל בית) מחזירה: x - צל המגע (0 עד 1); y - כמה מן השמים מוסתר לרצפה שליד כותל גבוה (0 עד 0.6), והוא מחליש רק את אור הסביבה
   const NAT_FRAG = `
 	float tmSkyL = 0.0;
 	if ( tmNat.x + tmNat.y > 0.0 ) {
@@ -16,15 +16,18 @@
 		vec2 tmG = tmGround( vTmW, tmUp );
 		diffuseColor.rgb *= 1.0 + tmNat.x * ( 0.62 * tmA + 0.38 * tmB );
 		diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.95 ), clamp( tmA + 0.4 * tmB, 0.0, 1.0 ) * min( 1.0, tmNat.x * 8.0 ) );
-		diffuseColor.rgb *= 1.0 - tmNat.y * clamp( tmG.x * ( 0.9 + 0.4 * tmB ), 0.0, 1.0 ) * vec3( 0.86, 0.95, 1.08 );
+		diffuseColor.rgb *= 1.0 - tmNat.y * clamp( tmG.x, 0.0, 1.0 );
 		tmSkyL = tmG.y * step( 0.001, tmNat.y );
 	}`;
-  // החוזק לכל אחד מחומרי הבסיס של הבית
+  // החוזק לכל אחד מחומרי הבסיס של הבית. NATURE_SOURCES_702 (יוני, 27.12.2026: ״לא לגעת
+  // במזבח״; ״תראה רגע עוד דברים שאסור לגעת בהם מבחינת מקורות״): אבן המזבח, השיש הלבן והסיד אינם כאן בכוונה - המזבח וההיכל מסוידים לבן (מידות ג, ד: ״ומלבנים
+  // אותן... וההיכל, פעם אחת, בפסח״)
   function nat_tune(M, extra) {
-    const T = Object.assign({ stone: [0.10, 0.55, 0, 2.4], kotel: [0.10, 0.55, 0, 2.4], stoneLight: [0.09, 0.5, 0, 2.2], stoneSmooth: [0.06, 0.42, 0, 1.6], marble: [0.03, 0.34], marblePave: [0.05, 0.4], pave: [0.08, 0.5, 0, 1.6], paveFine: [0.07, 0.5, 0, 1.6], altarStone: [0.045, 0.4], ground: [0.12, 0], plaster: [0.06, 0.45], cedar: [0.08, 0.3], almug: [0.08, 0.3] }, extra || {});
+    const T = Object.assign({ stone: [0.10, 0.55, 0, 2.4], kotel: [0.10, 0.55, 0, 2.4], stoneWorn: [0.10, 0.55, 0, 2.4], stoneLight: [0.09, 0.5, 0, 2.2], stoneSmooth: [0.06, 0.42, 0, 1.6], pave: [0.08, 0.5, 0, 1.6], paveFine: [0.07, 0.5, 0, 1.6], ground: [0.12, 0], cedar: [0.08, 0.3], almug: [0.08, 0.3] }, extra || {});
     for (const k in T) if (M[k]) M[k].userData.tmNat = T[k];
   }
-  // רצפת אבן טבעית: שורות ברוחב משתנה, ובכל שורה אבנים באורך משתנה, כל אחת בגוון שלה, קצות שחוקים, נימים וכתמים. מחזורי לשני הכיוונים.
+  // רצפת אבן טבעית: שורות ברוחב משתנה, ובכל שורה אבנים באורך משתנה, כל אחת בגוון ובנימים שלה. מחזורי לשני הכיוונים.
+  // האבנים שלמות וישרות, בלי סדק ובלי פגימה: ״ומרצפין את כל העזרה באבנים יקרות... הואיל ונתקלקלה פסולה״ (רמב״ם בית הבחירה א, י); ״וכן אבני ההיכל והעזרות שלמות היו״ (שם א, יד)
   // rows - מספר השורות באריח; pal - גוני האבן; joint - צבע המישק
   function nat_paveLayout(s, rows, seed) {
     const H = [], R = []; let t = 0;
@@ -46,19 +49,14 @@
       for (const R of nat_paveLayout(s, rows, seed)) for (const dx of [0, -s]) {
         const X = R.x + dx; if (X + R.w < 0 || X > s) continue;
         const r = (k) => hash(R.id * 1.37 + k * 9.1), a = P[Math.floor(r(1) * P.length)], b = P[Math.floor(r(2) * P.length)], base = mix(mix(a, b, r(3) * 0.6), r(4) > 0.5 ? [255, 250, 238] : [96, 82, 62], 0.03 + 0.10 * r(5));
-        const j = 1.5 * g0, x0 = X + j, y0 = R.y + j, w = R.w - 2 * j, h = R.h - 2 * j, q = Math.min(w, h) * 0.07;
-        c.save(); c.beginPath();   // קצות שאינם ישרים לגמרי
-        const pts = [[x0 + q * r(6), y0], [x0 + w - q * r(7), y0 + 0.6 * g0 * r(8)], [x0 + w, y0 + q * r(9)], [x0 + w - 0.7 * g0 * r(10), y0 + h - q * r(11)], [x0 + w - q * r(12), y0 + h], [x0 + q * r(13), y0 + h - 0.6 * g0 * r(14)], [x0, y0 + h - q * r(15)], [x0 + 0.7 * g0 * r(16), y0 + q * r(17)]];
-        pts.forEach(([u, v], i) => (i ? c.lineTo(u, v) : c.moveTo(u, v))); c.closePath(); c.clip();
+        const j = 1.5 * g0, x0 = X + j, y0 = R.y + j, w = R.w - 2 * j, h = R.h - 2 * j;
+        c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
         c.fillStyle = css(base); c.fillRect(X, R.y, R.w, R.h);
         const ed = c.createLinearGradient(x0, y0, x0 + w * 0.2, y0 + h); ed.addColorStop(0, "rgba(255,252,242,0.13)"); ed.addColorStop(0.5, "rgba(255,252,242,0)"); ed.addColorStop(1, "rgba(70,56,36,0.13)"); c.fillStyle = ed; c.fillRect(X, R.y, R.w, R.h);
         for (let k = 0; k < 7; k++) { const px = x0 + r(20 + k) * w, py = y0 + r(30 + k) * h, rr = (0.10 + 0.24 * r(40 + k)) * Math.min(w, h), G = c.createRadialGradient(px, py, 0, px, py, rr); const d = r(50 + k) > 0.5; G.addColorStop(0, d ? "rgba(92,76,50,0.085)" : "rgba(255,250,236,0.10)"); G.addColorStop(1, "rgba(128,110,80,0)"); c.fillStyle = G; c.fillRect(px - rr, py - rr, 2 * rr, 2 * rr); }
         for (let k = 0; k < 26; k++) { c.fillStyle = r(60 + k) > 0.45 ? "rgba(88,72,48,0.16)" : "rgba(255,252,244,0.18)"; const e = (0.5 + 1.1 * r(90 + k)) * g0; c.fillRect(x0 + r(120 + k) * w, y0 + r(150 + k) * h, e, e); }
         if (r(200) > 0.62) {   // נים באבן
           c.strokeStyle = r(201) > 0.5 ? "rgba(120,92,60,0.24)" : "rgba(250,244,230,0.34)"; c.lineWidth = (0.6 + 0.9 * r(202)) * g0; c.beginPath(); let u = x0 + r(203) * w, v = y0; c.moveTo(u, v); for (let k = 0; k < 6; k++) { u += (r(210 + k) - 0.5) * w * 0.34; v += h / 6; c.lineTo(u, v); } c.stroke();
-        }
-        if (r(220) > 0.86) {   // סדק דק בפינה
-          c.strokeStyle = "rgba(70,55,36,0.42)"; c.lineWidth = 0.9 * g0; c.beginPath(); const e = r(221) > 0.5, cx = e ? x0 : x0 + w, sg = e ? 1 : -1; c.moveTo(cx + sg * w * (0.15 + 0.2 * r(222)), y0); c.lineTo(cx + sg * w * 0.13 * r(223), y0 + h * 0.2); c.lineTo(cx, y0 + h * (0.25 + 0.3 * r(224))); c.stroke();
         }
         c.restore();
       }
@@ -104,34 +102,6 @@
       for (let i = 0; i < o.n; i++) vein(r(i + 2000) * s, r(i + 2500) * s, o.ang + (r(i + 3000) - 0.5) * 0.8, (0.08 + 0.34 * r(i + 3500)) * s, o.w * (0.35 + 1.6 * Math.pow(r(i + 4000), 4)), o.a * (0.35 + 0.65 * r(i + 4500)), i + 1, 0);
     };
   }
-  // השיש של הבניין עצמו
-  const NAT_MARBLE = { base: "#e5e0d4", vein: [132, 130, 128], cloud: [[182, 176, 164, 0.20], [246, 243, 235, 0.34]], n: 70, ang: 0.72, w: 1.5, a: 0.46, seed: 5 };
-  // אבני המזבח בסיד (ALTAR_WHITE_487 - ״ומלבנים אותן... בסיד״): אבנים שלמות, לא מסותתות, בשורות לא שוות, וסיד מרוח עליהן במברשת. הצבע לבן־סיד,
-  // ולא לבן מלא שנשרף באור השמש (עד כאן ‎#ebe6d8, והאבנים לא נראו); במפת הבליטה האבנים מעוגלות
-  function nat_limeStones(s, f) { for (const R of nat_paveLayout(s, 11, 211)) for (const dx of [0, -s]) { const X = R.x + dx; if (X + R.w >= 0 && X <= s) f(X, R.y, R.w, R.h, R.id); } }
-  function nat_limePath(c, x, y, w, h, id, g) {
-    const r = (k) => hash(id * 1.93 + k * 7.7), q = Math.min(w, h) * 0.30, j = g; x += j; y += j; w -= 2 * j; h -= 2 * j;
-    c.beginPath(); c.moveTo(x + q * (0.5 + r(1)), y + h * 0.05 * r(9)); c.quadraticCurveTo(x + w * 0.5, y - h * 0.03 * r(2), x + w - q * (0.5 + r(3)), y + h * 0.06 * r(10)); c.quadraticCurveTo(x + w, y, x + w - w * 0.02 * r(4), y + q * (0.5 + r(5)));
-    c.lineTo(x + w - w * 0.03 * r(11), y + h - q * (0.5 + r(6))); c.quadraticCurveTo(x + w, y + h, x + w - q * (0.5 + r(7)), y + h - h * 0.04 * r(12)); c.lineTo(x + q * (0.5 + r(8)), y + h); c.quadraticCurveTo(x, y + h, x + w * 0.02 * r(13), y + h - q * (0.5 + r(14))); c.lineTo(x + w * 0.02 * r(15), y + q * (0.5 + r(16))); c.quadraticCurveTo(x, y, x + q * (0.5 + r(1)), y + h * 0.05 * r(9)); c.closePath();
-  }
-  function nat_limeDraw(c, s) {
-    const g0 = s / 1024; c.fillStyle = "#c3bcab"; c.fillRect(0, 0, s, s);
-    nat_limeStones(s, (x, y, w, h, id) => {
-      const r = (k) => hash(id * 1.31 + k * 3.7), b = mix([221, 216, 203], r(1) > 0.5 ? [236, 233, 224] : [200, 192, 172], 0.15 + 0.5 * r(2));
-      c.save(); nat_limePath(c, x, y, w, h, id, 1.6 * g0); c.clip(); c.fillStyle = css(b); c.fillRect(x, y, w, h);
-      const G = c.createLinearGradient(x, y, x + w * 0.15, y + h); G.addColorStop(0, "rgba(255,255,250,0.22)"); G.addColorStop(0.55, "rgba(255,255,250,0)"); G.addColorStop(1, "rgba(120,108,84,0.22)"); c.fillStyle = G; c.fillRect(x, y, w, h);
-      if (r(3) > 0.55) { const px = x + r(4) * w, py = y + r(5) * h, R = Math.min(w, h) * (0.25 + 0.4 * r(6)), Q = c.createRadialGradient(px, py, 0, px, py, R); Q.addColorStop(0, "rgba(164,146,112,0.30)"); Q.addColorStop(1, "rgba(164,146,112,0)"); c.fillStyle = Q; c.fillRect(px - R, py - R, 2 * R, 2 * R); }   // מקום שהסיד נשחק בו
-      c.restore();
-    });
-    for (let i = 0; i < 420; i++) {   // משיכות המברשת, לרוחב; עוברות גם על המישקים
-      const x = hash(i * 3.3 + 5) * s, y = hash(i * 7.9 + 5) * s, w = (40 + 120 * hash(i * 1.7)) * g0, h = (3 + 9 * hash(i * 2.9)) * g0, a = 0.05 + 0.13 * hash(i * 5.1), K = hash(i * 9.7) > 0.3 ? "250,248,240" : "188,178,156";
-      for (const ox of [0, -s]) { if (x + ox + w < 0) continue; const G = c.createLinearGradient(x + ox, 0, x + ox + w, 0); G.addColorStop(0, `rgba(${K},0)`); G.addColorStop(0.2, `rgba(${K},${a})`); G.addColorStop(0.8, `rgba(${K},${a})`); G.addColorStop(1, `rgba(${K},0)`); c.fillStyle = G; c.fillRect(x + ox, y, w, h); }
-    }
-  }
-  function nat_limeBump(c, s) {
-    c.fillStyle = "#4a4a4a"; c.fillRect(0, 0, s, s);
-    nat_limeStones(s, (x, y, w, h, id) => { for (let k = 0; k < 5; k++) { const v = Math.round(92 + k * 24 + 16 * hash(id * 3.1)), e = (1.6 + k * 2.6) * s / 1024; if (w - 2 * e < 4 || h - 2 * e < 4) break; nat_limePath(c, x, y, w, h, id, e); c.fillStyle = `rgb(${v},${v},${v})`; c.fill(); } });
-  }
   // הקרקע שסביב ההר (70.8): חומר אחד לשני הבתים. HORIZON_503 - מ־1900 אמה ממרכז הקרקע ועד קצה (2600) הצבע עובר לצבע האובך, והקצה נבלע באופק; ומעתה גם
   // גוני אדמה, סלע ועשב לפי הגובה, השיפוע ודגימה רחבה של המרקם עצמו, וקווי טרסות של אבן במדרונות (בחירת מודל - נוף הרי ירושלים). אין גוף נוסף
   function nat_ground(tm, CX, CZ) {
@@ -152,7 +122,7 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
 		tmG1 = mix( tmG1, vec3( 1.20, 1.15, 1.16 ), max( smoothstep( 0.012, 0.06, tmSl ), 0.55 * smoothstep( 0.62, 0.80, tmVN( tmP * 0.052 + 40.0 ) ) ) * ( 0.25 + 0.5 * ( 1.0 - tmV ) ) );
 		tmG1 *= 0.90 + 0.20 * tmL4;
 		float tmH = vTmWP.y / 4.6 + 0.35 * sin( vTmWP.x * 0.021 ) + 0.3 * sin( vTmWP.z * 0.017 ), tmF = fract( tmH ), tmW = fwidth( tmH );
-		float tmT = smoothstep( 0.004, 0.02, tmSl ) * ( 1.0 - smoothstep( 0.18, 0.55, tmW ) ) * smoothstep( 0.42, 0.60, tmVN( tmP * 0.024 + 70.0 ) );
+		float tmT = smoothstep( 0.004, 0.02, tmSl ) * ( 1.0 - smoothstep( 0.18, 0.55, tmW ) ) * smoothstep( 0.42, 0.60, tmVN( tmP * 0.024 + 70.0 ) ) * smoothstep( 740.0, 860.0, vTmWP.x );   // (רק מעבר לקדרון: ״ואינה נזרעת ואינה נחרשת״)
 		float tmW1 = tmT * smoothstep( 0.0, 0.02 + tmW, tmF ) * ( 1.0 - smoothstep( 0.075, 0.095 + tmW, tmF ) ), tmW2 = tmT * smoothstep( 0.09, 0.11 + tmW, tmF ) * ( 1.0 - smoothstep( 0.13, 0.19 + tmW, tmF ) );
 		tmG1 = mix( tmG1, vec3( 1.22, 1.17, 1.16 ) * ( 0.62 + 0.55 * tmVN( vec2( ( tmP.x + tmP.y ) * 1.1, vTmWP.y * 2.6 ) ) ), 0.75 * tmW1 ) * ( 1.0 - 0.30 * tmW2 );   // כותל טרסה נמוך, אבן על אבן, וצל תחתיו
 		diffuseColor.rgb *= tmG1;
@@ -243,9 +213,11 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
     });
     const M4 = new Matrix4(), Q = new Quaternion(), UP = new Vector3(0, 1, 0), S3 = new Vector3(), spots = [], col = new Color(), rnd = (() => { let q = o.seed || 702; return () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; }; })();
     const inK = (x, z) => (o.keep || []).some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
-    for (let t = 0; t < 40000 && spots.length < (o.n || 1500); t++) {
-      const x = gx + rnd() * SZ, z = gz + rnd() * SZ, d = Math.hypot(Math.max(X0 - x, x - X1, 0), Math.max(Z0 - z, z - Z1, 0)); if (d < 78) { rnd(); continue; }
-      const dn = 0.5 + 0.5 * Math.sin(x * 0.0113 + 2.1 * Math.sin(z * 0.0071)) * Math.sin(z * 0.0127 + 1.7 * Math.sin(x * 0.0083)); if (rnd() > dn * dn * 1.7 * Math.min(1, 800 / (d + 160))) continue;   // חורשות, ויותר בקרוב
+    // NATURE_SOURCES_702: ירושלים - ״ואין נוטעין בה גנות ופרדסים. ואינה נזרעת ואינה נחרשת... ואין מקימין בה אילנות חוץ מגנת ורדים״ (רמב״ם בית הבחירה ז, יד;
+    // בבא קמא פב:). לכן עצים ושיחים רק ב־o.wild(x, z) - מזרחה, מעבר לקדרון, מחצי הר הזיתים ומעלה (״שני ביצעין היו בהר המשחה... תחתונה נתקדשה בכל אלו״, שבועות טז.)
+    for (let t = 0; t < 90000 && spots.length < (o.n || 1500); t++) {
+      const x = gx + rnd() * SZ, z = gz + rnd() * SZ, d = Math.hypot(Math.max(X0 - x, x - X1, 0), Math.max(Z0 - z, z - Z1, 0)); if (d < 78 || !o.wild(x, z)) { rnd(); continue; }
+      const dn = 0.5 + 0.5 * Math.sin(x * 0.0113 + 2.1 * Math.sin(z * 0.0071)) * Math.sin(z * 0.0127 + 1.7 * Math.sin(x * 0.0083)); if (rnd() > dn * dn * 1.7 * Math.min(1, 900 / (d + 120))) continue;   // חורשות, ויותר בקרוב
       const i = Math.floor((x - gx) / cell), j = Math.floor((z - gz) / cell); if (mask[j * N + i] || inK(x, z)) continue; mask[j * N + i] = 1;
       spots.push([x, o.H(x, z), z, d]);
     }
@@ -256,15 +228,15 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
     const Q2 = new Quaternion(), nn = new Vector3(), at = spots.map(([x, y, z, d], k) => ({ x, y, z, d, k: k % 3, s: 1.15 + 0.7 * rnd(), a: rnd() * 6.283, w: 0.9 + 0.3 * rnd(), h: 0.9 + 0.22 * rnd(), c: [0.86 + 0.26 * rnd(), 0.90 + 0.18 * rnd(), 0.84 + 0.26 * rnd()] }));
     const inst = (geo, mat, L, name, fn) => { if (!L.length) return; const im = new InstancedMesh(geo, mat, L.length); L.forEach((t, k) => fn(im, t, k)); im.name = name; im.castShadow = im.receiveShadow = false; im.userData.noPick = true; im.userData.noWarp = true; im.raycast = () => {}; im.computeBoundingSphere(); G.add(im); };
     const put = (tint) => (im, t, k) => { Q.setFromAxisAngle(UP, t.a); im.setMatrixAt(k, M4.compose(v.set(t.x, t.y - 0.25 * t.s, t.z), Q, S3.set(t.s * t.w, t.s * t.h, t.s * t.w))); if (tint) im.setColorAt(k, col.setRGB(t.c[0], t.c[1], t.c[2])); };
-    for (let k = 0; k < 3; k++) { const L = at.filter((t) => t.d < 300 && t.k === k); inst(TR[k].bark, mBark, L, "olivesBark", put(false)); inst(TR[k].leaf, mLeaf, L, "olivesLeaf", put(true)); }
-    for (let k = 0; k < 3; k++) inst(farG[k], mFar, at.filter((t) => t.d >= 300 && t.k === k), "olivesFar", put(true));
+    for (let k = 0; k < 3; k++) { const L = at.filter((t) => t.d < 620 && t.k === k); inst(TR[k].bark, mBark, L, "olivesBark", put(false)); inst(TR[k].leaf, mLeaf, L, "olivesLeaf", put(true)); }
+    for (let k = 0; k < 3; k++) inst(farG[k], mFar, at.filter((t) => t.d >= 620 && t.k === k), "olivesFar", put(true));
     // סלעי גיר ושיחים נמוכים בין העצים (ציור אחד לכל מין)
-    const spotOf = (n, dMax) => { const L = []; for (let t = 0; t < n * 6 && L.length < n; t++) { const a = rnd() * 6.283, side = rnd(), d = 40 + dMax * Math.pow(rnd(), 1.4), px = X0 + rnd() * (X1 - X0), pz = Z0 + rnd() * (Z1 - Z0), x = side < 0.25 ? X0 - d : side < 0.5 ? X1 + d : px + Math.cos(a) * 40, z = side < 0.5 ? pz + Math.sin(a) * 40 : side < 0.75 ? Z0 - d : Z1 + d, i = Math.floor((x - gx) / cell), j = Math.floor((z - gz) / cell); if (i < 0 || j < 0 || i >= N || j >= N || mask[j * N + i] || inK(x, z)) continue; L.push({ x, z, y: o.H(x, z), a, s: rnd() }); } return L; };
+    const spotOf = (n, dMax, wild) => { const L = []; for (let t = 0; t < n * 14 && L.length < n; t++) { const a = rnd() * 6.283, side = rnd(), d = 40 + dMax * Math.pow(rnd(), 1.4), px = X0 + rnd() * (X1 - X0), pz = Z0 + rnd() * (Z1 - Z0), x = side < 0.25 ? X0 - d : side < 0.5 ? X1 + d : px + Math.cos(a) * 40, z = side < 0.5 ? pz + Math.sin(a) * 40 : side < 0.75 ? Z0 - d : Z1 + d, i = Math.floor((x - gx) / cell), j = Math.floor((z - gz) / cell); if (i < 0 || j < 0 || i >= N || j >= N || mask[j * N + i] || inK(x, z) || wild && !o.wild(x, z)) continue; L.push({ x, z, y: o.H(x, z), a, s: rnd() }); } return L; };
     { const g = new IcosahedronGeometry(1, 0), p2 = g.attributes.position, cc = new Float32Array(p2.count * 3); for (let i = 0; i < p2.count; i++) { const f = 0.75 + 0.5 * hash(Math.round(p2.getX(i) * 40) * 0.7 + Math.round(p2.getY(i) * 40) * 1.3 + Math.round(p2.getZ(i) * 40) * 2.1); p2.setXYZ(i, p2.getX(i) * f, p2.getY(i) * f * 0.6, p2.getZ(i) * f * 0.8); const b = 0.60 + 0.16 * hash(i * 0.31); cc[i * 3] = b; cc[i * 3 + 1] = b * 0.95; cc[i * 3 + 2] = b * 0.85; } g.computeVertexNormals(); g.setAttribute("color", new BufferAttribute(cc, 3)); g.deleteAttribute("uv");
-      inst(g, mBark, spotOf(900, 420), "hillRocks", (im, t, k) => { Q.setFromAxisAngle(UP, t.a); const e = 0.35 + 1.5 * t.s * t.s; im.setMatrixAt(k, M4.compose(v.set(t.x, t.y, t.z), Q, S3.set(e * 1.2, e, e))); });
+      inst(g, mBark, spotOf(900, 420, false), "hillRocks", (im, t, k) => { Q.setFromAxisAngle(UP, t.a); const e = 0.35 + 1.5 * t.s * t.s; im.setMatrixAt(k, M4.compose(v.set(t.x, t.y, t.z), Q, S3.set(e * 1.2, e, e))); });
       const P = [], U = [], Nn = [], I = [], cl = []; for (const a of [0.2, 1.25, 2.3]) { const k = P.length / 3, x = Math.cos(a), z = Math.sin(a); P.push(-x, -0.35, -z, x, -0.35, z, x, 1.15, z, -x, 1.15, -z); U.push(0.1, 0.12, 0.9, 0.12, 0.9, 0.9, 0.1, 0.9); for (let i = 0; i < 4; i++) { Nn.push(0.2, 0.95, 0.2); const b = i < 2 ? 0.55 : 1.05; cl.push(b, b * 0.98, b * 0.85); } I.push(k, k + 1, k + 2, k, k + 2, k + 3, k + 2, k + 1, k, k + 3, k + 2, k); }
       const sg = new BufferGeometry(); sg.setAttribute("position", new Float32BufferAttribute(P, 3)); sg.setAttribute("normal", new Float32BufferAttribute(Nn, 3)); sg.setAttribute("uv", new Float32BufferAttribute(U, 2)); sg.setAttribute("color", new Float32BufferAttribute(cl, 3)); sg.setIndex(I);
-      inst(sg, mLeaf, spotOf(1100, 420), "hillShrubs", (im, t, k) => { Q.setFromAxisAngle(UP, t.a); const e = 0.7 + 0.9 * t.s; im.setMatrixAt(k, M4.compose(v.set(t.x, t.y, t.z), Q, S3.set(e, e * 0.8, e))); im.setColorAt(k, col.setRGB(0.95 + 0.4 * t.s, 0.95 + 0.2 * t.s, 0.75)); }); }
+      inst(sg, mLeaf, spotOf(700, 900, true), "hillShrubs", (im, t, k) => { Q.setFromAxisAngle(UP, t.a); const e = 0.7 + 0.9 * t.s; im.setMatrixAt(k, M4.compose(v.set(t.x, t.y, t.z), Q, S3.set(e, e * 0.8, e))); im.setColorAt(k, col.setRGB(0.95 + 0.4 * t.s, 0.95 + 0.2 * t.s, 0.75)); }); }
     inst(shG, mShade, at, "olivesShade", (im, t, k) => { const e = 2.5; nn.set(o.H(t.x - e, t.z) - o.H(t.x + e, t.z), 2 * e, o.H(t.x, t.z - e) - o.H(t.x, t.z + e)).normalize(); Q2.setFromUnitVectors(UP, nn); im.setMatrixAt(k, M4.compose(v.set(t.x - 0.9 * t.s, t.y + 0.06, t.z - 1.1 * t.s), Q2, S3.set(11.5 * t.s * t.w, 1, 11.5 * t.s * t.w))); });
     o.scene.add(G); return G;
   }
@@ -279,5 +251,5 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
   // הטבעת שמעבר לקרקע (HORIZON_503) נמוגה אל השמים שבאופק: ציור השמים ממשיך גם מתחת לאופק באותו גוון, ולכן אין קו ביניהם
   function nat_ringFade(ring) {
     const p = ring.geometry.attributes.position, c = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const q = Math.hypot(p.getX(i), p.getZ(i)); c[i * 4] = c[i * 4 + 1] = c[i * 4 + 2] = 1; c[i * 4 + 3] = q < 2600 ? 1 : Math.max(0, 1 - (q - 2600) / 2600); }
-    ring.geometry.setAttribute("color", new BufferAttribute(c, 4)); Object.assign(ring.material, { vertexColors: true, transparent: true, depthWrite: false, fog: false });
+    ring.geometry.setAttribute("color", new BufferAttribute(c, 4)); Object.assign(ring.material, { vertexColors: true, transparent: true, depthWrite: false });
   }

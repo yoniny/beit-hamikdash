@@ -95,7 +95,7 @@ vec2 tmGround( vec3 w, float up ) {
 	}
 	return vec2( exp( -max( d, 0.0 ) * 0.9 ) * 0.8, min( 0.6, L ) );
 }`;
-  var ent_natGrove = { rect: [CO.harW, CO.harE, CO.harN, CO.harS], C: [103, 82], n: 1600, seed: 7022, keep: [[-440, 660, 333, 1480]] };
+  var ent_natGrove = { rect: [CO.harW, CO.harE, CO.harN, CO.harS], C: [103, 82], n: 900, seed: 7022, wild: (x, z) => x > 800 + 60 * Math.sin(z * 0.0061) + 25 * Math.sin(z * 0.023), keep: [[-440, 660, 333, 1480]] };
 //@@end after-camera-note
 //@@begin cam_decide
     cam.mode = (ent_wm.on || cam.lookForce || cam.roofed && (cam.lookLock || p.distanceTo(q) > CAM_NEAR)) ? "look" : "orbit";   // 1.2.9: walk mode is always "look"

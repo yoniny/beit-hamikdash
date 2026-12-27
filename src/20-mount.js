@@ -56,8 +56,10 @@
 
   // Stone for the court walls: M.stone draws 3-amah courses (tile 15 / 5 rows) - to show "שלשה טורים גזית" as three 1-amah courses
   // inside a 3-amah band, the ashlar texture is re-tiled to 5 amot per tile (look only, model choice). Falls back to M.stone.
-  var mnt_courseStoneMat = null;
-  function mnt_courseStone(M2) {
+  var mnt_courseStoneMat = null, mnt_courseStoneWorn = null;   // STONE_WHOLE_702: worn - חומת הר הבית
+  function mnt_courseStone(M2, worn) {
+    if (worn && !mnt_courseStoneWorn) { const keep = mnt_courseStoneMat; mnt_courseStoneMat = null; mnt_courseStoneWorn = mnt_courseStone(Object.assign({}, M2, { stone: M2.stoneWorn || M2.stone })); mnt_courseStoneMat = keep; }
+    if (worn) return mnt_courseStoneWorn;
     if (mnt_courseStoneMat) return mnt_courseStoneMat;
     try {
       const mat = M2.stone.clone();
@@ -527,10 +529,10 @@
 
     // ---------- the platform: 500 x 500 (Middot 2:1), paved, top at LV.HAR = 0; foundation walls below ground (model choice) ----------
     H2.box(g, CO2.HAR, 1.5, CO2.HAR, M2.pave, CX, LV2.HAR - 1.5, CZ);
-    const fndN = H2.occ(H2.box(g, CO2.HAR + T, 30, T, M2.stone, CX, GROUND_Y - 2, CO2.harN)); // y -30..0, under the wall line
-    const fndS = H2.occ(H2.box(g, CO2.HAR + T, 30, T, M2.stone, CX, GROUND_Y - 2, CO2.harS));
-    const fndE = H2.occ(H2.box(g, T, 30, CO2.HAR - T, M2.stone, CO2.harE, GROUND_Y - 2, CZ));
-    const fndW = H2.occ(H2.box(g, T, 30, CO2.HAR - T, M2.stone, CO2.harW, GROUND_Y - 2, CZ));
+    const fndN = H2.occ(H2.box(g, CO2.HAR + T, 30, T, M2.stoneWorn || M2.stone, CX, GROUND_Y - 2, CO2.harN)); // y -30..0, under the wall line
+    const fndS = H2.occ(H2.box(g, CO2.HAR + T, 30, T, M2.stoneWorn || M2.stone, CX, GROUND_Y - 2, CO2.harS));
+    const fndE = H2.occ(H2.box(g, T, 30, CO2.HAR - T, M2.stoneWorn || M2.stone, CO2.harE, GROUND_Y - 2, CZ));
+    const fndW = H2.occ(H2.box(g, T, 30, CO2.HAR - T, M2.stoneWorn || M2.stone, CO2.harW, GROUND_Y - 2, CZ));
 
     // ---------- the great court wall: the 3 + 1 pattern of I Kings 7:12 "שלשה טורים גזית וטור כרתת ארזים", repeated here BY ANALOGY ----------
     // 7:12 gives the pattern for the king's great court (Metzudat David, Malbim, Ralbag: the wall around all the king's houses), for the
@@ -546,7 +548,7 @@
     // height and place as before. "שלשה טורים גזית וטור כרתת ארזים" is said of the king's court (I Kings 7:12; Metzudat David 3345:562 "אשר
     // היה מסבב כל בתי המלך"; Ralbag 3645:236 "שהחצר הגדולה אשר בה בית המלך") and of the inner court (6:36) - not of this wall. (Until now
     // it was banded "as the king's court", a model choice.) One course band the wall's whole height = no cedar course.
-    const bandOpts = { height: WH, thickness: T, y: LV2.HAR, stoneH: WH, cedarH: 0, stoneMat: stoneC, cedarMat: M2.cedar, H: H2 };
+    const bandOpts = { height: WH, thickness: T, y: LV2.HAR, stoneH: WH, cedarH: 0, stoneMat: mnt_courseStone(M2, true), cedarMat: M2.cedar, H: H2 };
     const wallN = mnt_bandWall(g, Object.assign({ axis: "x", length: CO2.HAR + T, cx: CX, cz: CO2.harN, openings: [{ center: gN.x - CX, width: MNT_GATE_W }] }, bandOpts));
     const wallS = mnt_bandWall(g, Object.assign({ axis: "x", length: CO2.HAR + T, cx: CX, cz: CO2.harS, openings: [{ center: gS.x - CX, width: MNT_GATE_W }] }, bandOpts));
     const wallE = mnt_bandWall(g, Object.assign({ axis: "z", length: CO2.HAR - T, cx: CO2.harE, cz: CZ, openings: [{ center: gE.z - CZ, width: MNT_GATE_W }] }, bandOpts));

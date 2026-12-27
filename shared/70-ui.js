@@ -4335,7 +4335,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // A view setting only, not a reading (the marble of Herod's building is the opinions' row "בניין הורדוס")
       {
         const MM = ctx.M || {}, TT = ctx.THREE;
-        const BASES = ["stone", "stoneLight", "stoneSmooth"].map((k) => MM[k]).filter(Boolean);
+        const BASES = ["stone", "stoneLight", "stoneSmooth", "stoneWorn"].map((k) => MM[k]).filter(Boolean);   // stoneWorn - STONE_WHOLE_702: חומת הר הבית
         if (BASES.length && TT && ctx.scene) {
           const TINT = new TT.Color(0xe8d3aa);
           const orig = new Map(BASES.map((m) => [m, m.color.clone()]));   // a base material -> its own colour

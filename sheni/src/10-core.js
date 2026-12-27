@@ -445,8 +445,11 @@
     }
     return rows;
   }
+  // STONE_WHOLE_702 (יוני, 27.12.2026 20:38, על השאלה על נקודות הבלאי ופסי הנזילה שבאבנים: ״א״ - להסיר מחומות העזרה וההיכל, ולהשאיר בחומת הר הבית): ״אבני היכל
+  // ועזרות שנפגמו או שנגממו פסולין״ (רמב״ם בית הבחירה א, טו). worn - רק לחומת הר הבית (TEX.kotel, M.kotel); M.stone ו־M.stoneLight - אבנים שלמות ונקיות
   function kotelDraw(ctx2, s) { return kotelDrawL(ctx2, s, 0); }
-  function kotelDrawL(ctx2, s, light) {   // light: 0 - the outer walls; 1 - the courts' walls, a lighter and fresher stone
+  function kotelWorn(ctx2, s) { return kotelDrawL(ctx2, s, 0, true); }
+  function kotelDrawL(ctx2, s, light, worn) {   // light: 0 - the outer walls; 1 - the courts' walls, a lighter and fresher stone
     ctx2.fillStyle = "#b29c78"; ctx2.fillRect(0, 0, s, s);
     const m = s / 95;   // the drafted margin
     for (const R of kotelLayout(s)) for (const [x, w, k] of R.st) {
@@ -458,12 +461,12 @@
         const g = ctx2.createLinearGradient(X, R.y, X + w * 0.3, R.y + R.h);
         g.addColorStop(0, css(mix(base, [245, 238, 220], 0.18 + 0.1 * t))); g.addColorStop(1, css(mix(base, [110, 100, 85], 0.12)));
         ctx2.fillStyle = g; ctx2.fillRect(X + m, R.y + m, w - 2 * m, R.h - 2 * m);   // the boss
-        for (let q = 0; q < 40; q++) {   // weathering: pits and dark stains
+        for (let q = 0; worn && q < 40; q++) {   // weathering: pits and dark stains
           const px2 = X + m + hash(R.r * 3 + k * 7 + q) * (w - 2 * m), py2 = R.y + m + hash(R.r * 11 + k + q * 5) * (R.h - 2 * m);
           ctx2.fillStyle = hash(q + k) > 0.6 ? `rgba(90,82,68,${0.05 + 0.08 * hash(q * 2.7)})` : `rgba(245,240,225,${0.06 * hash(q)})`;
           ctx2.beginPath(); ctx2.arc(px2, py2, 0.8 + 3 * hash(q * 9.1 + k), 0, 7); ctx2.fill();
         }
-        if (hash(R.r * 2.3 + k * 9.7) > 0.55) {   // a streak of runoff down the stone
+        if (worn && hash(R.r * 2.3 + k * 9.7) > 0.55) {   // a streak of runoff down the stone
           const sx = X + m + hash(k * 4.4 + R.r) * (w - 2 * m), gg = ctx2.createLinearGradient(0, R.y, 0, R.y + R.h);
           gg.addColorStop(0, "rgba(70,64,52,0.22)"); gg.addColorStop(1, "rgba(70,64,52,0)");
           ctx2.fillStyle = gg; ctx2.fillRect(sx, R.y + m, 3 + 6 * hash(k), R.h - 2 * m);
@@ -491,15 +494,15 @@
   var TEX = {
     // KOTEL_STONES_603 (יוני, 15.12.2026, על גיליון 46: ״תחליף את כל אבני החומה בכל הבית - יצא נהדר!״): אבן החומות בכל בית שני - כאבני הכותל
     stone: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump }), 24),
-    kotel: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump }), 24),   // KOTEL_STONES_603
+    kotel: worldTex(makeTex(1024, kotelWorn, { bump: kotelBump }), 24),   // KOTEL_STONES_603; STONE_WHOLE_702: חומת הר הבית
     stoneLight: worldTex(makeTex(1024, (c, n) => kotelDrawL(c, n, 1), { bump: kotelBump }), 24),   // KOTEL_STONES_603: חומות העזרות - אותן אבנים, בהירות יותר
     stoneSmooth: worldTex(makeTex(512, ashlarDraw("#f2ead6", "#c4b692", 8, false), { bump: ashlarBump(8, false) }), 6),
-    marble: worldTex(makeTex(1024, nat_marble(NAT_MARBLE)), 34),   // NATURE_702 (עד כאן marbleDraw, אריח של 20)
+    marble: worldTex(makeTex(1024, marbleDraw), 20),   // (לא נגעו בו ב־NATURE_702: ״ומלבנים אותן... וההיכל, פעם אחת, בפסח״ - מידות ג, ד; ההיכל לבן)
     gold: worldTex(makeTex(512, goldDraw), 8),
     goldSmooth: worldTex(makeTex(512, goldSmoothDraw), 8),   // GOLD_ONE_701
     pave: worldTex(makeTex(1024, nat_paveDraw(9, 3, NAT_PAL, "#a89878"), { bump: nat_paveBump(9, 3) }), 28),   // NATURE_702 (עד כאן רשת של אריחים שווים, paveDraw)
     paveFine: worldTex(makeTex(1024, nat_paveDraw(10, 57, NAT_PAL, "#a89878"), { bump: nat_paveBump(10, 57) }), 22),
-    altar: worldTex(makeTex(1024, nat_limeDraw, { bump: nat_limeBump }), 14),   // NATURE_702 (עד כאן altarDraw)
+    altar: worldTex(makeTex(1024, altarDraw), 12),   // (יוני, 27.12.2026 20:18: ״לא לגעת במזבח״ - נשאר כמו ב־7.0.1)
     ground: worldTex(makeTex(1024, nat_groundDraw), 46),   // NATURE_702 (עד כאן groundDraw)
     cedar: worldTex(makeTex(512, cedarDraw), 8),
     parochet: worldTex(makeTex(1024, parochetDraw), 40),
@@ -527,6 +530,7 @@
   var M = {
     stone: std(TEX.stone, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // (KOTEL_STONES_603: כאבן הכותל)
     kotel: std(TEX.kotel, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // KOTEL_STONES_603
+    stoneWorn: std(TEX.kotel, { roughness: 0.75, envMapIntensity: 0.55, bumpScale: 0.8 }),   // STONE_WHOLE_702: חומת הר הבית (צפון, מזרח ודרום), בגוון כל החומות
     stoneLight: std(TEX.stoneLight, { roughness: 0.66, envMapIntensity: 0.6, bumpScale: 0.6 }),
     stoneSmooth: std(TEX.stoneSmooth, { roughness: 0.55, envMapIntensity: 0.7, bumpScale: 0.4 }),
     marble: std(TEX.marble, { roughness: 0.22, metalness: 0.06, bumpScale: 0, envMapIntensity: 1.1 }),
@@ -539,13 +543,14 @@
     cedar: std(TEX.cedar, { roughness: 0.8 }),
     pave: std(TEX.pave, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
     paveFine: std(TEX.paveFine, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
-    altarStone: std(TEX.altar, { roughness: 0.95, bumpScale: 0.7, envMapIntensity: 0.5 }),
+    altarStone: std(TEX.altar, { roughness: 1 }),
     ground: std(TEX.ground, { roughness: 1 }),
     plaster: std(TEX.plaster, { roughness: 0.9 }),
     parochet: std(TEX.parochet, { roughness: 0.95, side: DoubleSide }),
     lattice: std(TEX.lattice, { roughness: 0.9 })
   };
   nat_tune(M);   // NATURE_702
+  M.kotel.userData.tmFresh = true;   // הכותל המערבי נשאר בגוון שלו (״גוון אבן עתיקה״ - 70-ui.js - אינו נוגע בו), אף שהמרקם שלו משותף לו ול־stoneWorn
   // RAMP13_420: the almug of the gates' ramps and their railings - the colour of the king's ascent (60-palace.js), a reddish wood (a model choice)
   M.almug = M.cedar.clone();
   M.almug.color.set(0x9a4a32);

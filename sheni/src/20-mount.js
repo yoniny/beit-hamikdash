@@ -118,16 +118,16 @@
         uv.needsUpdate = true;
       }
     }
-    const fndN = H2.occ(H2.box(g, 505, 30, T, M2.stone, CX, -30, CO.harN));
-    const fndS = H2.occ(H2.box(g, 505, 30, T, M2.stone, CX, -30, CO.harS));
-    const fndE = H2.occ(H2.box(g, T, 30, 495, M2.stone, CO.harE, -30, CZ));
+    const fndN = H2.occ(H2.box(g, 505, 30, T, M2.stoneWorn || M2.stone, CX, -30, CO.harN));
+    const fndS = H2.occ(H2.box(g, 505, 30, T, M2.stoneWorn || M2.stone, CX, -30, CO.harS));
+    const fndE = H2.occ(H2.box(g, T, 30, 495, M2.stoneWorn || M2.stone, CO.harE, -30, CZ));
     const fndW = H2.occ(H2.box(g, T, 30, 495, M2.kotel || M2.stone, CO.harW, -30, CZ));   // KOTEL_STONES_603: הכותל המערבי - אבניו כמו היום
     const wallN = H2.wall(g, {
       axis: "x",
       length: 505,
       height: WH,
       thickness: T,
-      mat: M2.stone,
+      mat: M2.stoneWorn || M2.stone,
       cx: CX,
       cz: CO.harN,
       y: 0,
@@ -138,7 +138,7 @@
       length: 505,
       height: WH,
       thickness: T,
-      mat: M2.stone,
+      mat: M2.stoneWorn || M2.stone,
       cx: CX,
       cz: CO.harS,
       y: 0,
@@ -165,7 +165,7 @@
     for (const k of Object.keys(ewG)) { ewG[k].visible = k === "rambam"; g.add(ewG[k]); }
     const ewPiece = (k, z0, z1, h, gate) => {
       const len = z1 - z0, cz = (z0 + z1) / 2;
-      const w = H2.wall(ewG[k], { axis: "z", length: len, height: h, thickness: T, mat: M2.stone, cx: CO.harE, cz, y: 0,
+      const w = H2.wall(ewG[k], { axis: "z", length: len, height: h, thickness: T, mat: M2.stoneWorn || M2.stone, cx: CO.harE, cz, y: 0,
         openings: gate ? [{ center: cz, width: 10, height: 20 }] : [] });   // the opening at world z 0 (a z wall's local x = cz - z)
       const cor = H2.occ(H2.box(ewG[k], 6.6, 1.3, len + 1, M2.stoneLight, CO.harE, h - 1.64, cz));
       cor.userData.fadeWith = w;
