@@ -3632,25 +3632,70 @@
         {
           const TAGS = [["ark-tablet", "שני לוחות האבנים"], ["ark-broken-tablets", "שברי הלוחות"], ["ark-name-parchment", "השם וכל כינויו"], ["ark-torah-scroll", "ספר התורה"],
             ["ark-argaz", "הארגז ששיגרו פלשתים"], ["ark-amudim", "עמודי הכסף"], ["ark-silver-post", "העמודים"], ["ark-manna-jar", "צנצנת המן"], ["ark-oil-flask", "צלוחית שמן המשחה"], ["ark-aaron-staff", "מקל אהרן"]];
-          const els = [], bb = new Box3(), pv = new Vector3();
+          // ARK_TAGS_702 (שני דיווחים, 27.12.2026: ״בהצגת תכולת ארון הברית - חלק מן הבועות... מסתירות זו את זו״; ״פתחתי את ארון הברית ולא סגרתי, כעת כשאני ליד
+          // חתך יציע מופיע לי הבועות של תכולת הארון... זה נשאר כך גם כשיצאתי מההר לגמרי״): עד כאן נתלתה כל תווית על הדבר שלה מכל מקום, גם מבעד לקירות. עכשיו הן
+          // נראות רק ליד הארון (עד 20 אמות) וכשהוא נראה לעין; ותוויות שנוגעות זו בזו נפרשות (spread), וקו דק מחבר כל אחת אל הדבר שלה. המרחק - בחירת מודל
+          const els = [], bb = new Box3(), pv = new Vector3(), TG = { seen: false, at: -1e9 };
           let objs = null;
           const seenUp = (o) => { for (let q = o; q; q = q.parent) if (q.visible === false) return false; return true; };
+          const hide = (e) => { if (!e) return; if (e.el.style.display !== "none") e.el.style.display = "none"; if (e.ln.style.display !== "none") e.ln.style.display = "none"; e.on = false; };
+          const mkTag = (txt) => {
+            const el = document.createElement("div"), ln = document.createElement("div");
+            el.className = "tm-measure-tag sm"; el.setAttribute("aria-hidden", "true"); el.textContent = txt;
+            Object.assign(ln.style, { position: "fixed", left: "0", top: "0", height: "1.5px", width: "1px", transformOrigin: "0 50%", background: "rgba(255,236,200,.85)", zIndex: "28", pointerEvents: "none", display: "none" });
+            document.body.appendChild(ln); document.body.appendChild(el);
+            return { el, ln, w: 0, h: 0, on: false, x: 0, y: 0, dx: 0, dy: 0 };
+          };
+          // הפרישה: כל תווית - מלבן מעל הדבר שלה; שתיים שחופפות נדחות זו מזו בכיוון שבו החפיפה קטנה. (ax, ay) - הדבר; (tx, ty) - אמצע התווית
+          const spread = (L, W, H) => {
+            for (const q of L) { q.tx = q.ax; q.ty = q.ay - q.h / 2 - 5; }
+            for (let k = 0; k < 40; k++) {
+              let any = false;
+              for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+                const a = L[i], b = L[j], ox = (a.w + b.w) / 2 + 4 - Math.abs(a.tx - b.tx), oy = (a.h + b.h) / 2 + 3 - Math.abs(a.ty - b.ty);
+                if (ox <= 0 || oy <= 0) continue;
+                any = true;
+                if (oy * 1.6 <= ox) { const s = (a.ty === b.ty ? a.ay <= b.ay : a.ty < b.ty) ? -1 : 1; a.ty += s * oy / 2; b.ty -= s * oy / 2; }
+                else { const s = (a.tx === b.tx ? a.ax <= b.ax : a.tx < b.tx) ? -1 : 1; a.tx += s * ox / 2; b.tx -= s * ox / 2; }
+              }
+              for (const q of L) { q.tx = Math.max(q.w / 2 + 4, Math.min(W - q.w / 2 - 4, q.tx)); q.ty = Math.max(q.h / 2 + 4, Math.min(H - q.h / 2 - 4, q.ty)); }
+              if (!any) break;
+            }
+          };
           (ctx.animated = ctx.animated || []).push(() => {
-            const on = !!ctx.shared.arkInside.on;
-            if (!on) { for (const e of els) if (e && e.style.display !== "none") e.style.display = "none"; return; }
+            const cam = ctx.camera, ax = typeof ctx.shared.arkX === "number" ? ctx.shared.arkX : ARK_X;
+            let on = !!ctx.shared.arkInside.on && Math.hypot(cam.position.x - ax, cam.position.y - ay, cam.position.z) < 20;
+            if (on && typeof ctx.shared.seenFromEye === "function") {
+              const nw = performance.now();
+              if (nw - TG.at > 200) { TG.at = nw; TG.seen = ctx.shared.seenFromEye(ax, ay + ARK_H + 0.3, 0, 1.7); }
+              on = TG.seen;
+            } else TG.at = -1e9;
+            if (!on) { for (const e of els) hide(e); return; }
             if (!objs) objs = TAGS.map(([n]) => { const L = []; ctx.root.traverse((o) => { if (o.name === n) L.push(o); }); return L; });
-            const rc = ctx.renderer.domElement.getBoundingClientRect();
+            const rc = ctx.renderer.domElement.getBoundingClientRect(), L = [];
             TAGS.forEach(([, txt], i) => {
               const o = (objs[i] || []).find(seenUp);
-              let el = els[i];
-              if (!o) { if (el) el.style.display = "none"; return; }
-              if (!el) { el = els[i] = document.createElement("div"); el.className = "tm-measure-tag sm"; el.setAttribute("aria-hidden", "true"); el.textContent = txt; document.body.appendChild(el); }
-              bb.setFromObject(o); if (bb.isEmpty()) { el.style.display = "none"; return; }
-              bb.getCenter(pv); pv.y = bb.max.y + 0.06; pv.project(ctx.camera);
-              const vis = pv.z > -1 && pv.z < 1 && Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1;
-              el.style.display = vis ? "block" : "none";
-              if (vis) el.style.transform = "translate(" + Math.round(rc.left + (pv.x + 1) / 2 * rc.width) + "px," + Math.round(rc.top + (1 - pv.y) / 2 * rc.height) + "px) translate(-50%,-120%)";
+              let e = els[i];
+              if (!o) { hide(e); return; }
+              if (!e) e = els[i] = mkTag(txt);
+              bb.setFromObject(o); if (bb.isEmpty()) { hide(e); return; }
+              bb.getCenter(pv); pv.y = bb.max.y + 0.06; pv.project(cam);
+              if (!(pv.z > -1 && pv.z < 1 && Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1)) { hide(e); return; }
+              if (e.el.style.display !== "block") e.el.style.display = "block";
+              if (!e.w) { e.w = e.el.offsetWidth; e.h = e.el.offsetHeight; }
+              e.ax = (pv.x + 1) / 2 * rc.width; e.ay = (1 - pv.y) / 2 * rc.height; L.push(e);
             });
+            spread(L, rc.width, rc.height);
+            for (const e of L) {
+              // ההיסט מן הדבר משתנה ברכות, שהתוויות לא יקפצו כשהעין זזה
+              const dx = e.tx - e.ax, dy = e.ty - e.ay, k = e.on ? 0.25 : 1;
+              e.dx += (dx - e.dx) * k; e.dy += (dy - e.dy) * k; e.on = true;
+              const x = rc.left + e.ax + e.dx, y = rc.top + e.ay + e.dy;
+              e.el.style.transform = "translate(" + Math.round(x - e.w / 2) + "px," + Math.round(y - e.h / 2) + "px)";
+              const far = Math.hypot(e.dx, e.dy + e.h / 2 + 5) > 9;
+              e.ln.style.display = far ? "block" : "none";
+              if (far) { const px = rc.left + e.ax, py = rc.top + e.ay, qx = Math.max(x - e.w / 2 + 4, Math.min(x + e.w / 2 - 4, px)), qy = py < y ? y - e.h / 2 : y + e.h / 2; e.ln.style.width = Math.max(1, Math.hypot(qx - px, qy - py)).toFixed(1) + "px"; e.ln.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px) rotate(" + Math.atan2(qy - py, qx - px).toFixed(4) + "rad)"; }
+            }
           });
         }
         const arkInsideAnchor = [ARK_X + ARK_W / 2 + 0.1, ay + ARK_H * 0.5, 0];

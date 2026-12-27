@@ -1194,7 +1194,7 @@
   // the eye behind him saw the ramp's side, not him): a floor to start on away from the view's point is open - the first surface down
   // from the sky there is that floor itself (nothing over him: no roof, no ramp, no solid he would stand in) - and not roofed
   function ent_walkOpen(x, y, z) {
-    const top = cam_floorY({ x, y: y + 60, z }, ent_solids(true));
+    const top = cam_floorY({ x, y: y + 150, z }, ent_solids(true));   // WALK_EDGE_702: 150 ולא 60 - קירוי הבית גבוה מאה אמה, ומתוך עובי הכותל ״נראו״ שמים (״ההיכל מבחוץ״)
     return !(Number.isFinite(top) && top > y + 0.3) && !ent_roofed(new Vector3(x, y + ent_wm.eye, z));
   }
   // PILGRIM_FIG_488 (the user, 8.12.2026 13:48: "עולה רגל תוסיף אדם שעולה לרגל (כרעיון של מצב הליכה)"): a pilgrim before the eye of the
@@ -1772,10 +1772,12 @@
   // the near solids around the walker (every ray below stays inside this box)
   function ent_walkerNear(x, z, fy, len) {
     const R = len + 2 * WALK_BODY + WALK_HOP_D + 2, B = ent_wb.B;
-    B.min.set(x - R, fy - WALK_UP - 0.6, z - R);
+    B.min.set(x - R, fy - WALK_DROP - 0.3, z - R);   // WALK_EDGE_702: עד עומק השפה (קודם WALK_UP + 0.6)
     B.max.set(x + R, fy + WALK_HOP_H + 4.4, z + R);
     ent_wb.list = ent_walkNear(ent_solids("floor"), B);
   }
+  // WALK_EDGE_702: הרצפה תחת (x, z) מתוך הרשימה הקרובה בלבד - כמו ent_walkerFloor(x, z, fy + WALK_UP), ועד עומק WALK_DROP; NaN - שפה
+  function ent_wbFloor(x, z, fy) { const h = ent_wbCast(x, fy + WALK_UP + 0.3, z, 0, -1, 0, WALK_UP + 0.3 + WALK_DROP); return h ? h.point.y : NaN; }
   function ent_wbCast(ox, oy, oz, dx, dy, dz, far) {   // the first solid on the ray (the near list), or null
     const ray = ent_wb.ray || (ent_wb.ray = new Raycaster());
     ray.camera = camera;
@@ -2055,9 +2057,191 @@
     W.ey = y + W.eye;
     return moved;
   }
+  // WALK_EDGE_702 (שישה דיווחים, 26–27.12.2026: ״באמצע העליה נפלתי מהמדרגות לצד ימין ונתקעתי״; ״כשאני ממשיך כאן ישר אני פתאום נופל לקומה מתחת״; ״יש מקום
+  // שבמצב הליכה הוא מועד לנפילה... שאין משם אפשרות לעלות״; ״נפלנו בין הכבש ליציאה לסובב ולא הצלחנו להיחלץ״; ״אפשר ליפול מהמדרגות ללמטה״): עד כאן ירד ההולך
+  // מכל שפה, מכל גובה, גם אל מקום שאין ממנו יציאה. עכשיו:
+  // (א) ירידה של יותר מ־WALK_DROP - שתי אמות, מה שאפשר גם לטפס עליו בחזרה (WALK_CLIMB) - היא שפה: הוא נעצר לפניה, או הולך לאורכה. סדק צר, שהרצפה נמשכת
+  //     מעברו, הוא פוסע מעליו (עד כאן נפל לתוכו).
+  // (ב) ירידה מרצון: עומד בשפה, עוזב את המקש, לוחץ שוב ומחזיק (WALK_EDGE_HOLD) - הוא יורד; ורק כשמן המקום שלמטה יש דרך הלאה (ent_walkProbe).
+  // (ג) חילוץ: נדחק שנייה וחצי במקום שסגור מכל צדדיו - מועבר אל המקום הפתוח הקרוב.
+  // הגבהים, הזמנים והמרחקים - בחירת מודל
+  var WALK_DROP = 2, WALK_EDGE_HOLD = 550, ent_we = { edge: null, pocket: null, side: 1, told: -1e9 };
+  // סדק: הרצפה שלו נמשכת מעבר ל־(sx, sz), עד תשע עשיריות אמה, ואין ביניהם קיר
+  function ent_walkerCrack(x, z, sx, sz, fy, d) {
+    const L = d.length();
+    if (!(L > 1e-6)) return null;
+    const ux = d.x / L, uz = d.z / L;
+    for (const e of [0.15, 0.3, 0.5, 0.7, 0.9]) {
+      const rx = sx + ux * e, rz = sz + uz * e, ry = ent_wbFloor(rx, rz, fy);
+      if (!(ry <= fy + WALK_UP + 0.05 && ry >= fy - WALK_UP)) continue;
+      if (!ent_walkerClear(rx, rz, ry) || ent_walkerBarrier(rx, rz, ry)) return null;
+      const far = Math.hypot(rx - x, rz - z) + 0.1;
+      for (const h of [1.3, WALK_CHEST, 3.3]) if (ent_wbCast(x, fy + h, z, ux, 0, uz, far)) return null;
+      return { x: rx, z: rz, y: ry };
+    }
+    return null;
+  }
+  // לאורך השפה: הכיוון הקרוב ביותר לדרכו שבו הרצפה נמשכת (גם קצת מעבר לצעד הזה), ואין בו קיר. צד הפנייה האחרון קודם, שלא ירצד
+  function ent_walkerAlong(x, z, fy, d, done) {
+    const W = ent_wm, L = d.length(), rest = L - done;
+    if (!(rest > L * 0.25)) return null;
+    const ux = d.x / L, uz = d.z / L, okY = (px, pz) => { const y = ent_wbFloor(px, pz, fy); return y <= fy + WALK_UP + 0.05 ? y : NaN; };
+    for (const a0 of [0.35, 0.7, 1.05, 1.35]) for (const sg of [ent_we.side, -ent_we.side]) {
+      const c = Math.cos(a0), s = Math.sin(a0) * sg, vx = ux * c + uz * s, vz = uz * c - ux * s, l = Math.max(rest * c, 0.02);
+      const nx = x + vx * l, nz = z + vz * l, y = okY(nx, nz);
+      if (!Number.isFinite(y) || !Number.isFinite(okY(x + vx * (l + 0.22), z + vz * (l + 0.22)))) continue;
+      if (ent_walkerSide(x, z, fy, W.eye, vx, vz, l, true) || !ent_walkerClear(nx, nz, y) || ent_walkerBarrier(nx, nz, y)) continue;
+      ent_we.side = sg;
+      return { x: nx, z: nz, y };
+    }
+    return null;
+  }
+  // האם יש מן המקום (x, z, y) דרך הלאה: הולכים ממנו לכל הצדדים, אמה בכל פעם, במידות ההולך - מדרגה, טיפוס וירידה עד שתי אמות, קיר, ומקום לגופו.
+  // open: true - הגיעו far אמות ממנו; false - נגמרו המקומות; undefined - עוד לא נבדק (ent_walkProbeRun, מעט בכל תמונה)
+  function ent_walkProbe(x, z, y, far) { return { x, z, y, far: far || 26, st: 1, open: undefined, n: 0, seen: new Map(), Q: [[[0, 0, y]]] }; }
+  function ent_walkProbeStep(x, z, y, nx, nz) {   // הרצפה של המקום הסמוך, או NaN (ent_wb.list - סביב (x, z))
+    const L = Math.hypot(nx - x, nz - z), ux = (nx - x) / L, uz = (nz - z) / L, top = y + WALK_CLIMB + 0.1;
+    let y2 = NaN;
+    for (const from of [y + WALK_UP + 0.05, top]) {
+      const h = ent_wbCast(nx, from, nz, 0, -1, 0, from - (y - WALK_DROP));
+      if (!h || (h.object && h.object.userData && h.object.userData.walkBarrier) || !ent_walkerClear(nx, nz, h.point.y)) continue;
+      y2 = h.point.y; break;
+    }
+    if (!Number.isFinite(y2)) return NaN;
+    const b = Math.max(y, y2);
+    for (const h of [WALK_RIM + 0.02, WALK_CHEST, 3.3]) { const w = ent_wbCast(x, b + h, z, ux, 0, uz, L + 0.3); if (w && !ent_walkerStepFace(w, b, ux, uz) && !ent_wbDuck(w, b)) return NaN; }
+    return y2;
+  }
+  function ent_walkProbeRun(P, ms) {
+    const t0 = performance.now(), B = ent_wb.B;
+    while (P.open === undefined) {
+      let k = P.Q.length - 1;
+      while (k >= 0 && !(P.Q[k] && P.Q[k].length)) k--;
+      if (k < 0) {
+        if (P.st === 1 && P.n > 3) { P.st = 0.5; P.n1 = P.n; P.n = 0; P.seen = new Map(); P.Q = [[[0, 0, P.y]]]; continue; }   // סגור במשבצות של אמה: עוד פעם בחצאי אמה - שמא יש פתח צר
+        P.open = false; if (P.n1) P.n = P.n1; break;
+      }
+      const [i, j, y] = P.Q[k].pop(), st = P.st;
+      if (Math.hypot(i, j) * st >= P.far || ++P.n > (P.max || 1500)) { P.open = true; break; }
+      const x = P.x + i * st, z = P.z + j * st;
+      B.min.set(x - 2.2, y - WALK_DROP - 0.2, z - 2.2); B.max.set(x + 2.2, y + WALK_CLIMB + 4.2, z + 2.2);
+      ent_wb.list = ent_walkNear(ent_solids("floor"), B);
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const y2 = ent_walkProbeStep(x, z, y, x + a * st, z + b * st);
+        if (!Number.isFinite(y2)) continue;
+        const key = (i + a) + "," + (j + b), S = P.seen.get(key);
+        if (S && S.some((v) => Math.abs(v - y2) < 1)) continue;
+        if (S) S.push(y2); else P.seen.set(key, [y2]);
+        const q = Math.floor(Math.hypot(i + a, j + b) * st); (P.Q[q] || (P.Q[q] = [])).push([i + a, j + b, y2]);
+      }
+      if (performance.now() - t0 > ms || (P.lim && P.n % P.lim === 0)) break;   // (lim - לבדיקות, בשעון קפוא)
+    }
+    return P.open;
+  }
+  // המקום שיורדים אליו מן השפה שלפניו, בכיוון (ux, uz): [x, z, y], או null
+  function ent_walkerLanding(ux, uz) {
+    const W = ent_wm;
+    for (let s = 0.15; s <= 1.6; s += 0.15) {
+      const y0 = ent_walkerFloor(W.x + ux * s, W.z + uz * s, W.fy + 0.3);
+      if (y0 >= W.fy - WALK_DROP) continue;
+      if (!Number.isFinite(y0)) return null;
+      const e = s + 0.45, x = W.x + ux * e, z = W.z + uz * e, y = ent_walkerFloor(x, z, W.fy + 0.3);
+      if (!Number.isFinite(y) || y > W.fy - WALK_DROP || Math.abs(y - y0) > WALK_UP) return null;
+      ent_walkerNear(W.x, W.z, W.fy, e);
+      for (const h of [0.4, 1.3, WALK_CHEST, 3.3]) if (ent_wbCast(W.x, W.fy + h, W.z, ux, 0, uz, e + WALK_BODY)) return null;   // מעקה או קיר בשפה
+      ent_walkerNear(x, z, y, 1);
+      return ent_walkerClear(x, z, y) && !ent_walkerBarrier(x, z, y) ? { x, z, y, e } : null;
+    }
+    return null;
+  }
+  // בכל תמונה, אחרי הצעד: held - נדחק ואינו זז; (ux, uz) - לאן הוא נדחק; pressed - מקש לחוץ. מחזיר true כשהתחילה ירידה או חילוץ
+  function ent_walkerEdge(held, ux, uz, pressed, ms) {
+    const W = ent_wm, E0 = ent_we, now = performance.now();
+    let E = E0.edge;
+    if (E && Math.hypot(E.x - W.x, E.z - W.z) > 1) E = E0.edge = null;
+    if (!pressed) { if (E) { E.armed = true; E.hold = 0; if (E.probe) ent_walkProbeRun(E.probe, 4); } return false; }
+    if (!held) return false;
+    if (W.edgeStop) {
+      if (!E) E = E0.edge = { x: W.x, z: W.z, armed: false, hold: 0, land: undefined, probe: null };
+      if (E.land === undefined || E.ux * ux + E.uz * uz < 0.9) { E.ux = ux; E.uz = uz; E.land = ent_walkerLanding(ux, uz); E.probe = E.land ? ent_walkProbe(E.land.x, E.land.z, E.land.y) : null; E.hold = 0; }
+      if (E.probe && ent_walkProbeRun(E.probe, 5) === true) {
+        if (!E.armed) {
+          if (now - E0.told > 12000) { E0.told = now; try { showToast("כאן שפה גבוהה. לירידה ממנה: עזוב את המקש, לחץ שוב והחזק", 4200); } catch (_) {} }
+        } else if ((E.hold += ms) >= WALK_EDGE_HOLD) {
+          const L = E.land, h = W.fy - L.y;
+          W.hop = { x0: W.x, z0: W.z, y0: W.fy, ux, uz, a: 0.08, b: L.e * 0.55, D: L.e, y1: L.y, A: W.fy + 0.12, t: 0, T: 0.35 + Math.min(1.1, Math.sqrt(h) * 0.2), px: W.x, pz: W.z };
+          E0.edge = null;
+          return true;
+        }
+      }
+    }
+    // חילוץ (לא כשאפשר לרדת מכאן)
+    if ((W.pushT || 0) < 600 || (W.edgeStop && E && E.probe && E.probe.open !== false)) return false;
+    let P = E0.pocket;
+    if (!P || Math.hypot(P.x - W.x, P.z - W.z) > 6 || Math.abs(P.y - W.fy) > 2 || now - P.at > 20000) { P = E0.pocket = ent_walkProbe(W.x, W.z, W.fy); P.at = now; }
+    if (ent_walkProbeRun(P, 5) !== false || W.pushT < (P.n < 45 ? 1500 : 3500)) return false;   // כיס צר - שנייה וחצי; חדר שאין ממנו דרך (לשכה שדלתה אל האוויר) - שלוש וחצי
+    const to = ent_walkerFree();
+    P.at = now;   // (גם כשלא נמצא מקום - לא לחפש שוב בכל תמונה)
+    if (!to) { P.open = true; return false; }
+    Object.assign(W, { x: to[0], z: to[1], fy: to[2], ey: to[2] + W.eye, hop: null, pushT: 0 });
+    E0.pocket = E0.edge = null;
+    try { showToast("אין מכאן דרך הלאה. ההולך הועבר אל המקום הפתוח הקרוב", 4200); } catch (_) {}
+    return true;
+  }
+  // התחלת ההליכה על ראש חפץ (תנור, נברשת, אבן המנורה): מקום קטן, סגור בשפות. הוא מתחיל על הרצפה שלידו - המקום הקרוב, עד שש אמות, שיש ממנו דרך הלאה,
+  // או שהוא רחב ממנו הרבה (חדר סגור). [x, z, y], או null - להישאר
+  function ent_walkStartFit(x, z, fy) {
+    if (!Number.isFinite(fy)) return null;
+    const P = ent_walkProbe(x, z, fy); while (P.open === undefined) ent_walkProbeRun(P, 50);
+    if (P.open || P.n >= 14) return null;
+    let best = null, bn = Math.max(20, P.n * 3), tries = 0;
+    for (let r = 0.8; r <= 6 && tries < 30; r += 0.8) for (let k = 0; k < 12 && tries < 30; k++) {
+      const a = k * Math.PI / 6 + r * 0.2, sx = x + Math.sin(a) * r, sz = z + Math.cos(a) * r, y = ent_walkerFloor(sx, sz, fy + 0.3);
+      if (!Number.isFinite(y) || y < fy - 60) continue;
+      ent_walkerNear(sx, sz, y, 1);
+      if (!ent_walkerClear(sx, sz, y) || ent_walkerBarrier(sx, sz, y)) continue;
+      tries++;
+      const Q = ent_walkProbe(sx, sz, y); while (Q.open === undefined) ent_walkProbeRun(Q, 50);
+      if (Q.open) return [sx, sz, y];
+      if (Q.n > bn) { bn = Q.n; best = [sx, sz, y]; }
+    }
+    return best;
+  }
+  // המקום הפתוח הקרוב להולך: בטבעות סביבו, עד ארבעים אמות, בגובה שלו או מעליו; קודם מקום שתחת השמים (רצפה נסתרת, מתחת לריצוף, אינה מקום). [x, z, y], או null
+  function ent_walkerFree() {
+    const W = ent_wm;
+    for (const sky of [true, false]) {
+      let n = 0;
+      for (let r = 1.5; r <= 40; r += 1.5) {
+        const C = [];
+        for (let k = 0; k < 16; k++) {
+          const a = k * Math.PI / 8 + r * 0.13, x = W.x + Math.sin(a) * r, z = W.z + Math.cos(a) * r;
+          let last = NaN;
+          for (const up of [WALK_UP, 9, 24]) {
+            const y = ent_walkerFloor(x, z, W.fy + up);
+            if (!Number.isFinite(y) || y < W.fy - 6 || Math.abs(y - last) < 0.5) continue;
+            last = y; C.push([x, z, y]);
+          }
+        }
+        C.sort((a, b) => Math.abs(a[2] - W.fy) - Math.abs(b[2] - W.fy));
+        for (const [x, z, y] of C) {
+          ent_walkerNear(x, z, y, 1);
+          if (!ent_walkerClear(x, z, y) || ent_walkerBarrier(x, z, y) || (sky && !ent_walkOpen(x, y, z))) continue;
+          let room = true;
+          for (const [a, b] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) if (!(Math.abs(ent_wbFloor(x + a, z + b, y) - y) < 0.7)) { room = false; break; }
+          if (!room) continue;
+          if (++n > 24) break;
+          const P = ent_walkProbe(x, z, y); while (P.open === undefined) ent_walkProbeRun(P, 50);
+          if (P.open) return [x, z, y];
+        }
+        if (n > 24) break;
+      }
+    }
+    return null;
+  }
   // the walker's step d (a level displacement, changed here): the walls (a face higher than WALK_UP over the floor before it) turn it
-  // along them or stop it (WALK_WALL_441); then the floor, a third of an amah at a time - a step up to WALK_UP is climbed, any drop is
-  // gone down, no floor (the void) stops him. Returns the way walked (walk mode and VR)
+  // along them or stop it (WALK_WALL_441); then the floor, a third of an amah at a time - a step up to WALK_UP is climbed, a drop of up to
+  // WALK_DROP is gone down, a deeper one - and no floor (the void) - is an edge (WALK_EDGE_702). Returns the way walked (walk mode and VR)
   function ent_walkerMove(d) {
     const W = ent_wm;
     { const ub = ent_walkerUnbury(W.x, W.z, W.fy); if (ub != null) W.fy = ub; }   // WALK_UNBURY_603: מתחת לרצפה - עולה עליה
@@ -2072,6 +2256,7 @@
     let x = W.x, z = W.z, fy = W.fy, moved = 0;
     let onBar = ent_walkerBarrier(x, z, fy);   // WALK_BARRIER_483: already on one - he may walk on it and off it
     W.floorStop = null;   // WALK_HOP_212: what stopped him in the floor (a kerb, a rim) - for the push's measuring (ent_walkerHop)
+    W.edgeStop = null;   // WALK_EDGE_702
     for (let i = 1; i <= n; i++) {
       const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n;
       // WALK_BIG_212: a table's top or a rim in his body's space there (where he already stands in one - a start inside a stair - he may walk out)
@@ -2085,12 +2270,18 @@
         W.floorStop = { x: sx, z: sz, y: ry };   // (for the push's measuring, ent_walkerHop)
         break;
       }
-      if (!Number.isFinite(y)) break;
+      if (!(y >= fy - WALK_DROP)) {   // WALK_EDGE_702: שפה (או אין רצפה כלל) - סדק צר עוברים מעליו, ולפני שפה עוצרים
+        const c = ent_walkerCrack(x, z, sx, sz, fy, d);
+        if (c) { moved += Math.hypot(c.x - x, c.z - z); x = c.x; z = c.z; fy = c.y; break; }
+        W.edgeStop = { x: sx, z: sz, y };
+        break;
+      }
       { const bar = ent_walkerBarrier(sx, sz, y);   // WALK_BARRIER_483: a fence's or a roof's top is no floor - from below, level or above
         if (bar && !onBar) { W.floorStop = { x: sx, z: sz, y }; break; }
         onBar = bar; }
       moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
     }
+    if (W.edgeStop) { const g = ent_walkerAlong(x, z, fy, d, moved); if (g) { moved += Math.hypot(g.x - x, g.z - z); x = g.x; z = g.z; fy = g.y; } }   // WALK_EDGE_702: לאורך השפה
     W.x = x; W.z = z; W.fy = fy;
     return moved;
   }
@@ -2142,7 +2333,7 @@
     if (turn) W.yaw -= turn * 1.9 * dt;
     const pace = W.run ? WALK_RUN : WALK_PACE;
     let moved = 0;
-    if (!(fwd || side)) W.pushT = 0;   // WALK_CLIMB_472
+    if (!(fwd || side)) { W.pushT = 0; if (!W.hop) ent_walkerEdge(false, 0, 0, false, 0); }   // WALK_CLIMB_472; WALK_EDGE_702
     if (W.hop) moved = ent_walkerHopStep(dt);   // WALK_HOP_212: a hop under way carries him (the keys wait)
     else if (fwd || side) {
       const f = ent_walkerDir(ent_wv.a, 0), r = ent_wv.b.set(-f.z, 0, f.x);
@@ -2157,7 +2348,8 @@
         if (moved < want * 0.2) {   // held against a face
           W.pushT = (W.pushT || 0) + dt * 1000;
           if (W.pushT >= 330 && (ent_walkerClimb(ux, uz) || ent_walkerHop(ux, uz))) { W.pushT = 0; moved = 0.45; }   // WALK_HOP_212: no ledge to climb - a small object is hopped over
-        } else W.pushT = 0;
+          else ent_walkerEdge(true, ux, uz, true, dt * 1000);   // WALK_EDGE_702
+        } else { W.pushT = 0; ent_walkerEdge(false, ux, uz, true, dt * 1000); }
       }
     } else if (now - (W.floorAt || 0) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
       W.floorAt = now;
@@ -2261,7 +2453,7 @@
       // WALK_VIEW_472 (the user, 1.12.2026 21:15, "4. כן": from the view "העזרה" of Beit Sheni he started in the pocket by the walk to the
       // yesod; he starts in the open court before the altar): a view of ctx.shared.flyPoints may say where the walk starts from it -
       // walk: [x, z, yaw] - while the eye still stands at that view (a few amot of slack: the flight's end, the camera's own corrections)
-      const vw = ent_walkViewStart(p, q), vwY = vw ? ent_walkerFloor(vw[0], vw[1], q.y + 3) : NaN;
+      const vw = ent_walkViewStart(p, q), vwY = vw ? ent_walkerFloor(vw[0], vw[1], vw[3] != null ? vw[3] : q.y + 3) : NaN;   // vw[3]: הגובה שממנו מחפשים את הרצפה, כשהמבט מכוון מתחת לה (WALK_BATH_702)
       if (vw && Number.isFinite(vwY)) { x = vw[0]; z = vw[1]; fy = vwY; yaw = vw[2]; }
       // WALK_START_470 (the scan: from the first view - the house's middle under it - he started inside the closed house): from far off
       // (90 amot and more) he starts before what the view looks at - on the first floor with no roof over it, from the view's point toward
@@ -2352,6 +2544,11 @@
         if (!(Number.isFinite(y2) && y2 > fy + 0.3)) break;
         fy = y2;
       }
+      // WALK_EDGE_702: לא מתחת לריצוף ולא בתוך כבש (״שתי הסנהדראות הקטנות״, ״הכבש הגדול״: נקודת המבט נמוכה מן הרצפה שנראית, וההולך יצא לדרך בחלל שתחתיה) -
+      // כשהעין מעל פני רצפה פתוחה, עד שש אמות וחצי מעל רגליו - הוא עומד עליה; ולא על ראש חפץ (ent_walkStartFit)
+      if (Number.isFinite(fy)) { const yT = ent_walkerFloor(x, z, fy + 6.5); if (Number.isFinite(yT) && yT > fy + WALK_UP && p.y > yT + 2 && ent_walkOpen(x, yT, z)) { ent_walkerNear(x, z, yT, 1); if (ent_walkerClear(x, z, yT) && !ent_walkerBarrier(x, z, yT)) fy = yT; } }
+      try { const st = ent_walkStartFit(x, z, fy); if (st) { x = st[0]; z = st[1]; fy = st[2]; } } catch (_) {}
+      ent_we.edge = ent_we.pocket = null;
       Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null, tight: false });
       ent_walkerFig(); ent_wm.out = null;   // KOHEN_ZONE_603: בכל כניסה למצב הליכה - נקבע מחדש לפי המקום
       controls.enabled = false;
@@ -3486,6 +3683,14 @@
     };
   }
   ctx.shared.wallBetween = ent_wallBetween;   // WALKERS_WALL_701
+  // SEEN_FROM_702: האם הנקודה (במספרי העולם) נראית מן העין - אין דבר ביניהן, עד skip אמות לפניה. לתוויות שתלויות על חפץ (מה שבתוך הארון)
+  ctx.shared.seenFromEye = (x, y, z, skip) => {
+    const S = ctx.shared.seenFromEye, ray = S.ray || (S.ray = new Raycaster()), v = S.v || (S.v = new Vector3());
+    const L = v.set(x, y, z).sub(camera.position).length() - (skip || 0);
+    if (!(L > 0.05)) return true;
+    ray.camera = camera; ray.set(camera.position, v.normalize()); ray.near = 0; ray.far = L;
+    try { return !ent_intersect.first(ray, ent_solids(false)); } catch (_) { return true; }
+  };
   ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's
   // solids: the demonstrations' figures and props are not among them); Beit Sheni's kiddush keeps its side view clear with it (55-tamid.js)
@@ -5635,6 +5840,8 @@
     wm: ent_wm, sol: ent_sol, walkerFloor: ent_walkerFloor, walkerStep: ent_walkerStep, view: ent_view };   // 1.2.0: for the headless tests (WALK_DOOR_480: the walker, his lists, his frame's step)
   window.__ent360.walkHop = () => ({ x: ent_wm.x, z: ent_wm.z, fy: ent_wm.fy, hop: !!ent_wm.hop, wallStop: !!ent_wm.wallStop });   // WALK_HOP_212: for the headless tests
   window.__ent360.walkOn = () => !!ent_wm.on;   // GAP_GUARD_603
+  window.__ent360.walkProbeNew = ent_walkProbe; window.__ent360.walkProbeRun = ent_walkProbeRun; window.__ent360.walkProbeStep = ent_walkProbeStep; window.__ent360.walkNearSet = (B) => { ent_wb.list = ent_walkNear(ent_solids("floor"), B); };
+  window.__ent360.walkProbe = (x, z, y, far, all) => { const P = ent_walkProbe(x, z, y, far); while (P.open === undefined) ent_walkProbeRun(P, 1000); return all ? P : { open: P.open, n: P.n }; };   // WALK_EDGE_702: לבדיקות
   window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
   window.__renderer = renderer;
   window.__shp = shp;   // SHADOW_PROXY_701: QA

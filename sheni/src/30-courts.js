@@ -486,7 +486,7 @@
       // side by side - RAMPS_N4). The landing's west end has its rail on the landing only - the ramp goes on from the strip beyond it
       const bechE = gx === BECH_X && s > 0 && BECH_X - DALK_X > 26;
       const beast = gx === BECH_X, fdx = bechE ? 1 : gx === BECH_X || (gx === DALK_X && s > 0 && DALK_X < BECH_X) ? -1 : s > 0 ? 1 : -1;   // GATES_APART_440: the Delek's steps down WEST (east of it the Bechorot's flight comes down toward it), the beasts' ramp passing beside them on the outer strip   // RAMPS_N4; BEAST_N_OFF_420: the gate of the offering's (north) - cancelled
-      chelFlight(g, gx, s, fdx, { endRail: !joined && !bechE, rampW: beast ? RAMP_W : 0 });
+      chelFlight(g, gx, s, fdx, { endRail: !joined && !bechE && !(gx === -78 && s < 0) /* NITZ_STAIRS_702: מכאן עולים לעליית שער הניצוץ */, rampW: beast ? RAMP_W : 0 });
       if (bechE) { const n0 = g.children.length; platRail(g, gx - 6, gx - 5.95, 70, 74, 13.5, ["w"]); tagNew(g, n0); for (let k = n0; k < g.children.length; k++) ringHide.push(g.children[k]); }
       if (beast) beastRamp(gx, s, -1, 12, 13.5, 70, 4);
       }
@@ -4089,6 +4089,10 @@
             flameI.instanceMatrix.needsUpdate = true;
             glows.forEach((P, i) => { P.material.opacity = (i === 3 ? 0.78 : 0.72) + 0.12 * Math.sin(s * (5.3 + i * 1.7) + i * 2.1) + 0.06 * Math.sin(s * (13.1 + i) + i); });
           });
+          // WALK_BATH_702 (דיווח על 7.0.1: ״לא מצליחים לרדת לבית הטבילה״): במצב הליכה המסיבה מנחה את ההולך סביב העמוד, כמסיבות האחרות (90-entry.js ent_walkSpiral);
+          // ומן המקום ״המסבה ובית הטבילה״ - שמבטו מכוון אל מתחת לקרקע, וההולך התחיל שם בריק שתחת הר הבית - מתחילים בלשכה, לפני פי המסיבה
+          ctx2.shared.walkSpirals = (ctx2.shared.walkSpirals || []).concat([{ x: MX, z: MZ, y0: YF, y1: FL - RISE + 0.05, r1: 2.6, rm: 1.05, v: 3.2, out: [MX - 0.4, MZ + 2.7] }]);
+          (ctx2.shared.flyPoints = ctx2.shared.flyPoints || {}).bathWay = { pos: [-35, 169, -18], target: [-64, -4, -62], walk: [MX - 0.9, MZ + 2.9, Math.PI, FL + 1.5] };
           // ---- the feature: the way seen through the ground (the place "המסבה ובית הטבילה", 70-ui.js - on while it shows)
           const setSee = (v) => { seeOn = !!v; seeFlag.visible = seeOn; for (const t of XR) t.visible = seeOn; };
           ctx2.shared.features = ctx2.shared.features || {};
@@ -5256,7 +5260,56 @@
         H2.cyl(g, 0.14, 0.24, 2.4, M2.cedar, cx + 4.6, y, cz + 2.6);   // a lamp stand
         H2.cyl(g, 0.34, 0.2, 0.3, clay, cx + 4.6, y + 2.4, cz + 2.6);
       });
-      H2.box(g, 3, 6, 0.35, M2.cedar, -70, 13.5, -74.9).userData.walkDoor = true;   // the gate's own door to the chel, beside it (model choice; WALK_DOOR_480)
+      // NITZ_STAIRS_702 (דיווח על 7.0.1: מי שיוצא במצב הליכה מפתח העלייה אל החיל נפל שבע עשרה אמות; ובכרטיס כבר נכתב ״ופתח מן העלייה אל החיל עם מדרגות
+      // לצדו״, ולא היו): תפארת ישראל, יכין מידות א, מא (819:84): ״שעלייה זו לא היתה פתוחה לעזרה, רק היה לו פתח ואצלו מדריגות שיורדין ממנו לחיל״. לפני הפתח
+      // מרפסת, וממנה שני גרמי מעלות זה לצד זה לאורך הכותל: החיצון יורד מזרחה (שלושים מעלות), והפנימי חוזר מערבה (עשרים וחמש) אל המשטח שלפני השער, וממנו
+      // המעלות שכבר יורדות לחיל. כל מעלה חצי אמה על חצי אמה (מידות ב, ג). בשיטת ״שתים עשרה המעלות סביב כל העזרה״ אין משטח לפני השער, ולכן נוסף גרם שלישי עד
+      // המעלות שסביב הכותל. מקומן, כיוונן, רוחבן, זיזי האבן והמעקות - בחירת מודל. (עד כאן עמדה כאן דלת ארז בודדת באוויר, מזרחית למשטח)
+      {
+        const NS = new Group(), Nd = new Group(), Nr = new Group(); NS.name = "nitzotzStairs"; NS.userData.warpAt = [-78, -72];
+        const T = 0.5, XA = -72.2, nA = 30, XE = XA + nA * T, nB = 25, XB = XE - nB * T, Y0 = 41, YE = Y0 - nA * T, YB = YE - nB * T;   // XE -57.2, XB -69.7; YE 26, YB 13.5
+        const W = -70, OA = -74.7, IA = -72.55, OB = -72.4, S2 = M2.stoneSmooth;
+        // גרם מעלות תלוי: כל מעלה אבן שלמה, אמה גובהה, והיא נשענת על שתחתיה
+        const hung = (to, x0, dir, n, y0, za, zb, solid) => {   // (x0, y0) - ראש הגרם; dir - הכיוון שבו יורדים
+          const geos = [], w = zb - za - 0.02;
+          for (let i = 0; i < n; i++) {
+            const yt = y0 - (i + 1) * T, h = solid ? yt : 1, b = H2.uvWorldBox(new BoxGeometry(T, h, w), T, h, w);
+            b.translate(x0 + dir * (i + 0.5) * T, yt - h / 2, (za + zb) / 2); geos.push(b);
+          }
+          const m = new Mesh(mergeGeometries(geos), S2); m.castShadow = m.receiveShadow = true; m.name = "nitzotzFlight"; if (solid) m.userData.chelFlight = true;   /* המעלות שסביב הכותל נמשכות תחתיו */ to.add(m);
+          const L = n * T, posts = [], HR = 1.35, yAt = (u) => y0 - Math.min(n, Math.floor(u / T) + 1) * T;
+          for (const zz of [za + 0.12, zb - 0.12]) {
+            const np = Math.round(L / 3) + 1;
+            for (let i = 0; i < np; i++) { const u = 0.12 + (L - 0.24) * i / (np - 1); posts.push([x0 + dir * u, yAt(u) + HR / 2, zz]); }
+            const a = yAt(0.12) + HR, b = yAt(L - 0.12) + HR, r = new Mesh(new BoxGeometry(Math.hypot(L - 0.24, a - b), 0.11, 0.13), railMat);
+            r.position.set(x0 + dir * L / 2, (a + b) / 2, zz); r.rotation.z = Math.atan2(b - a, (L - 0.24) * dir) + (dir < 0 ? Math.PI : 0); to.add(r);
+          }
+          addRailPosts(to, posts);
+        };
+        const slab = (to, x0, x1, z0, z1, top) => H2.box(to, x1 - x0, 0.7, z1 - z0, S2, (x0 + x1) / 2, top - 0.7, (z0 + z1) / 2);
+        // זיזים: אבנים היוצאות מן הכותל זו מעל זו, העליונה ארוכה מכולן
+        const zizim = (to, x, top, zo, n) => { for (let i = 0; i < n; i++) { const L = (W - zo) * (1 - i * 0.32); H2.box(to, 0.9 - i * 0.06, 0.8, L, S2, x, top - 0.8 * (i + 1), W - L / 2); } };
+        slab(NS, -81.2, XA, OA, -72.5, Y0);   // המרפסת שלפני פתח העלייה
+        for (const x of [-80.4, -76.9, -73.4]) zizim(NS, x, Y0 - 0.7, OA + 0.15, 3);
+        platRail(NS, -81.2, XA, OA, -72.5, Y0, ["n", "w"]);
+        hung(NS, XA, 1, nA, Y0, OA, IA);
+        zizim(NS, -68.6, Y0 - 5, OA + 0.15, 3); zizim(NS, -64.6, Y0 - 9, OA + 0.15, 3); zizim(NS, -60.6, Y0 - 13, OA + 0.15, 1);
+        slab(NS, XE, XE + 2.2, OA, W, YE);   // המשטח שבפנייה
+        platRail(NS, XE, XE + 2.2, OA, W, YE, ["n", "e"]);
+        zizim(NS, XE + 0.55, YE - 0.7, OA + 0.15, 3); zizim(NS, XE + 1.7, YE - 0.7, OA + 0.15, 3);
+        hung(NS, XE, -1, nB, YE, OB, W);
+        slab(NS, -72, XB, OA, W, YB);   // המשטח התחתון, בגובה המשטח שלפני השער וצמוד אליו
+        zizim(NS, -70.85, YB - 0.7, OA + 0.15, 3);
+        platRail(NS, -72, XB, OA, W, YB, ["n"]);
+        platRail(Nd, -72, XB, OA, IA, YB, ["e"]); platRail(Nd, -72, XB, OA, -74, YB, ["w"]);
+        platRail(Nr, -72, XB, OA, W, YB, ["w"]); hung(Nr, XB, 1, 24, YB, OA, IA, true);
+        NS.add(Nd); g.add(NS);
+        // הגרם השלישי: רק בשיטה שבה אין משטח לפני השער (עם המעלות שבתוך השערים, ringIn); המעקה שבמקומו - בכל השאר
+        Nr.userData.warpAt = [-78, -72]; Nr.userData.homeParent = NS; Nr.name = "nitzotzStairsRing";
+        ringIn.add(Nr);
+        ringHide.push(Nd);
+        ctx2.labels.push({ text: "מדרגות מן העלייה אל החיל (תפארת ישראל) — צורתן ומקומן: בחירת מודל", x: XE + 1, y: YE + 4.4, z: -73.6, size: 1.1 });
+      }
       lbl("עליית שער הניצוץ — הכהנים שומרים מלמעלה", -78, 51, -67.5, 1.5);
       // NITZ_GUARDS_503 (הערות יוני 12.2026, ב2 15: ״עלית שער הניצוץ, תוסיף את השומרים במצב לילה — גם לוים למטה וגם כהנים למעלה״): ״שהכהנים
       // שומרים מלמעלן והלוים מלמטן״ (מידות א, ה). שלושה כהנים יושבים על הספסל שבעלייה, ושני לויים עומדים בשער שתחתיה, זה מול זה. נראים רק
