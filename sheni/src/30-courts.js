@@ -1900,32 +1900,41 @@
     // וכך מקומם בתוך השער. הרצפה שתחתיהם נמצאת בקרן למטה כשהמתג נדלק לראשונה
     {
       const JC = new Group(); JC.visible = false; JC.name = "josephusCols"; g.add(JC);
-      const R = 12 / (2 * Math.PI), mC = M2.stoneSmooth, CLR = 4;   // ארבע אמות מן הכותל - מחוץ לזיזים שבכתלים (ולא בתוכם)
-      const spots = [];
-      // COLS_OUT_603 (יוני, 15.12.2026, בחר ״א״): שערי הצפון והדרום - מחוץ לחומה, על המשטח שלפני השער (רוחבו שתים עשרה, עומקו ארבע, בגובה
-      // הסף), משני צדי הפתח, כבתמונה; בתוך העזרה נכנסו בלשכות שליד שער המים ובהדגמות שבדרום. שער נקנור - מבפנים, כבראשונה: מבחוץ עומדות
-      // חמש עשרה המעלות שהלויים אומרים עליהן שירה. המרחק בין שני העמודים (כארבע אמות) ומקומם על המשטח - בחירת מודל
-      const OUT_X = 3.5, OUT_Z = 74 + R + 0.15;   // (3.5: שומרי הלילה של עבודת הבוקר עומדים ליד שער הניצוץ ושער הקרבן, x ‎-71.6 ו־-41.6 - עד 4 נגעו בהם)
-        // לפני המשטח, מחוץ למעקה שלו; העמוד עולה מרצפת החיל (על המשטח, שעומקו ארבע, היה סוגר את הדרך מן הגרם אל השער)
-      for (const [, x] of gN) for (const sx of [-1, 1]) spots.push([x + sx * OUT_X, -OUT_Z]);
-      // לפני שער הדלק ושער הבכורות עולה כבש הבהמות אל המשטח (RAMPS_N4) - עמוד שם היה עומד בדרכן; לכן שם אין עמודים (בדיקת 15.12.2026)
-      const gSc = gS.filter(([, x]) => x !== DALK_X && x !== BECH_X);
-      for (const [, x] of gSc) for (const sx of [-1, 1]) spots.push([x + sx * OUT_X, OUT_Z]);
-      for (const sz of [-1, 1]) spots.push([91 - R - CLR, sz * (5 + R + 0.3)]);
+      // JOSEPHUS_IN_702 (יוני, 27.12.2026: ״תעשה מבית ותשנה אם יש בעיה״; ״88 - א״): קריאה מחודשת של לשונו - אכסדרה מכל צד של השער (״לשני עבריו״),
+      // מבפנים (״מבית למבוא״), וכל אכסדרה על שני עמודים - ארבעה עמודים לשער; ״מראה מגדלים להן... וארבעים אמה ומעלה קומתה״. עד 7.0.1: שני עמודים
+      // לשער, מבחוץ, ותקרה דקה (COLS_OUT_603, JOSEPHUS_STYLE_603 - ״ארבעה נגד המקור״ היה קריאה שגויה). הרוחב אצלו שלושים על שלושים; שערי הצפון
+      // רחוקים במודל שלושים אמה זה מזה, ולכן כל אכסדרה תשע על שמונה (הכרעת יוני, ״א״). הגובה ארבעים מן הרצפה; היקף העמוד שתים עשרה.
+      // אכסדרה שבמקומה עומד דבר אחר (לשכה, מעלות) אינה נבנית (נבדק בקרן בשעת הבנייה). צורת גוף המגדל - בחירת מודל
+      const R = 12 / (2 * Math.PI), EW = 9, ED = 8, EH = 40, CH0 = 22;
+      const spots = [], EX = [];   // EX: [cx, cz, חצי רוחב לאורך x, חצי רוחב לאורך z, עמודים]
+      const exN = (gx, s) => { for (const sx of [-1, 1]) { const cx = gx + sx * (5.5 + EW / 2), zc = s * (67.5 - ED / 2), zf = s * (67.5 - ED + R + 0.05); EX.push([cx, zc, EW / 2, ED / 2, [[cx - 2.6, zf], [cx + 2.6, zf]]]); } };
+      for (const [, x] of gN) exN(x, -1);
+      for (const [, x] of gS) exN(x, 1);
+      for (const sz of [-1, 1]) { const cz = sz * (5.5 + EW / 2), xc = 91 - ED / 2, xf = 91 - ED + R + 0.05; EX.push([xc, cz, ED / 2, EW / 2, [[xf, cz - 2.6], [xf, cz + 2.6]]]); }
       let built = false;
       const build = () => {
         if (built) return; built = true;
-        const rc = new Raycaster(), dn = new Vector3(0, -1, 0);
-        for (const [x, z] of spots) {
-          let y0 = LV.KOH;
-          const outside = Math.abs(z) > 70;   // COLS_OUT_603: העמודים שמחוץ לחומה - מן הנמוכה שברצפות שתחת בסיסם (רצפת החיל), ולא ממשטח שהם נוגעים בקצהו
-          try { rc.set(new Vector3(x, 17.5, z), dn); rc.far = 30;   // מתחת לזיזים, מעל הרצפה הגבוהה (16)
-          rc.camera = ctx2.camera; const hs = rc.intersectObjects(ctx2.root.children, true); for (const h of hs) { let ok = h.object.isMesh && !h.object.isSprite; for (let q = h.object; ok && q; q = q.parent) if (q.visible === false || q === JC) ok = false; if (ok) { y0 = h.point.y; break; } } } catch (_) {}
-          if (outside) { let lo = y0; for (let a = 0; a < 8; a++) { try { rc.set(new Vector3(x + Math.cos(a * Math.PI / 4) * R * 1.1, 17.5, z + Math.sin(a * Math.PI / 4) * R * 1.1), dn); const hs = rc.intersectObjects(ctx2.root.children, true); for (const h of hs) { let ok = h.object.isMesh && !h.object.isSprite; for (let q = h.object; ok && q; q = q.parent) if (q.visible === false || q === JC) ok = false; if (ok) { lo = Math.min(lo, h.point.y); break; } } } catch (_) {} } y0 = lo; }
+        const rc = new Raycaster(), dn = new Vector3(0, -1, 0); rc.camera = ctx2.camera;
+        const topAt = (x, z) => { rc.set(new Vector3(x, 39.5, z), dn); rc.far = 45; const hs = rc.intersectObjects(ctx2.root.children, true); for (const h of hs) { let ok = h.object.isMesh && !h.object.isSprite; for (let q = h.object; ok && q; q = q.parent) if (q.visible === false || q === JC) ok = false; if (ok) return h.point.y; } return NaN; };
+        const skipped = [];
+        for (const [cx, cz, hx, hz, cols] of EX) {
+          const ys = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) ys.push(topAt(cx + i * (hx - 0.3) / 2, cz + j * (hz - 0.3) / 2));
+          const fl = Math.min(...ys.filter(Number.isFinite));
+          if (!Number.isFinite(fl) || ys.some((y) => y > fl + 0.6 && y < fl + 15)   /* (מה שגבוה מזה - זיז שבראש הכותל, בתוך גוף המגדל) */) { skipped.push([cx, cz]); continue; }   // דבר אחר עומד שם
+          for (const c of cols) spots.push([c[0], c[1], fl]);
+          // גוף המגדל: על שני העמודים ועל הכותל שמאחוריו
+          const yb = fl + CH0, bh = EH - CH0, body = new Mesh(H2.uvWorldBox(new BoxGeometry(hx * 2, bh, hz * 2), hx * 2, bh, hz * 2), M2.stoneLight);
+          body.position.set(cx, yb + bh / 2, cz); body.castShadow = body.receiveShadow = true; JC.add(body);
+          const cor = new Mesh(new BoxGeometry(hx * 2 + 0.5, 0.5, hz * 2 + 0.5), M2.stoneSmooth); cor.position.set(cx, yb + bh + 0.25, cz); JC.add(cor);
+          const arch = new Mesh(new BoxGeometry(hx * 2 + 0.2, 0.6, hz * 2 + 0.2), M2.stoneSmooth); arch.position.set(cx, yb + 0.3, cz); JC.add(arch);
+        }
+        ctx2.shared.josephusCols.skipped = skipped;
+        for (const [x, z, y0] of spots) {
+          const TOP = y0 + CH0;
           // JOSEPHUS_STYLE_603 (יוני: ״את העמודים תעשה כתיאור שהביא היוסף, וכן תנסה להיצמד לתמונה שהבאתי... אא״כ היא סותרת את המקור״): שניים
           // בכל שער (כיוסף; בתמונה ארבעה - נגד המקור, ולכן שניים); כבתמונה - גזע שיש מחורץ, בסיס וכותרת מזהב, ומעליהם תקרת האכסדרה עד הכותל
           // (״והיו לאכסדרות... וכל אחת נשענה על שני עמודים״). הגובה עד סמוך לראש הכותל; החריצים, הכותרת והתקרה - בחירת מודל
-          const TOP = 37.2, H = TOP - y0, mG = M2.gold, mM = M2.marble;
+          const H = TOP - y0, mG = M2.gold, mM = M2.marble;
           const c = new Group(); c.position.set(x, y0, z); JC.add(c);
           const plinth = new Mesh(new BoxGeometry(R * 2.3, 0.6, R * 2.3), mM); plinth.position.y = 0.3; c.add(plinth);
           for (const [yy, rr] of [[0.85, R * 1.18], [1.35, R * 1.06]]) { const t = new Mesh(new TorusGeometry(rr, 0.22, 10, 32), mG); t.rotation.x = Math.PI / 2; t.position.y = yy; c.add(t); }
@@ -1954,18 +1963,16 @@
           c.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
         }
       };
-      // the exedra's roof over each pair, from the columns back to the wall (מבנה פשוט - בחירת מודל)
-      const slabs = () => { const mM = M2.marble, mG = M2.gold, top = 37.2 + 0.5;
-        const put = (cx, cz, w, d) => { const sl = new Mesh(new BoxGeometry(w, 1.6, d), mM); sl.position.set(cx, top + 0.8, cz); JC.add(sl); const tr = new Mesh(new BoxGeometry(w + 0.06, 0.3, d + 0.06), mG); tr.position.set(cx, top + 1.45, cz); JC.add(tr); };
-        const half = 5 + R + 0.3 + R + 0.6, dep = CLR + 2 * R + 0.6, halfO = OUT_X + R + 0.5, depO = OUT_Z + R + 0.5 - 70;   // COLS_OUT_603: התקרה מן הכותל (70) עד מעבר לעמודים
-        for (const [, x] of gN) put(x, -(70 + depO / 2), halfO * 2, depO);
-        for (const [, x] of gSc) put(x, 70 + depO / 2, halfO * 2, depO);
-        put(91 - dep / 2, 0, dep, half * 2); };
+      const slabs = () => {};   // JOSEPHUS_IN_702: גוף המגדל נבנה עם האכסדרה (build)
       // COLS_GUARD_603 (יוני: ״כל ההוספות - לבדוק שלא פוגעות לא בהדגמות ולא באף מבט / מצב הליכה, אפילו לא בעקיפין״): בבדיקה נגעו העמודים
       // בשומרי הלילה שליד שער הניצוץ ושער הקרבן ובפנסיהם (עבודת הבוקר). לכן בזמן הדגמה, מצגת או הליכה הם נעלמים, וחוזרים אחריה - כל עוד המתג דלוק
       const busy = () => { const S = ctx2.shared; try { if (typeof window !== "undefined" && window.__ent360 && window.__ent360.walkOn && window.__ent360.walkOn()) return true; if ((S.demoStops || []).some((d) => { try { return d && d.running && d.running(); } catch (_) { return false; } })) return true; const T = S.tour; const st = T && typeof T.state === "function" ? T.state() : null; return !!(st && st.running); } catch (_) { return false; } };
       let jcI = 0;
-      ctx2.shared.josephusCols = { on: false, set(v) { this.on = !!v; if (this.on && !built) { build(); slabs(); } JC.visible = this.on && !busy(); if (this.on && !jcI) jcI = setInterval(() => { const want = this.on && !busy(); if (JC.visible !== want) JC.visible = want; }, 400); if (!this.on && jcI) { clearInterval(jcI); jcI = 0; } return this.on; } };
+      // JOSEPHUS_IN_702: בשיטת יוסף האכסדראות שבעזרה הן שלו - האכסדראות של שיטת הרמב״ם או הברטנורא (57-add208.js, ״האכסדראות שבעזרה״), שעומדות באותו
+      // מקום לאורך הכתלים, מוסתרות כל זמן שאלה מוצגות, וחוזרות לפי המתג שלהן
+      const others = (hide) => { const X = ctx2.shared.exedra; for (const nm of ["exedraRambam", "exedraBartenura"]) { const o = ctx2.root && ctx2.root.getObjectByName(nm); if (!o) continue; if (hide) o.visible = false; } if (!hide && X && typeof X.set === "function") X.set(X.mode); };
+      const show = (J) => { const want = J.on && !busy(); if (want) others(true); if (want && !built) { build(); slabs(); } if (JC.visible !== want) { JC.visible = want; if (!want) others(false); if (ctx2.requestRender) ctx2.requestRender(); } };
+      ctx2.shared.josephusCols = { on: false, skipped: [], set(v) { this.on = !!v; show(this); if (this.on && !jcI) jcI = setInterval(() => show(this), 400); if (!this.on && jcI) { clearInterval(jcI); jcI = 0; } return this.on; } };
     }
     for (const z of [-12, 12]) H2.doors(g, { axis: "z", cx: 93.5, cz: z, y: 13.5, width: 4, height: 8, inward: -1, mat: M2.nikanorBronze, open: z < 0 ? 1.1 : 0.0, inset: 2, thick: 0.3 });
     lbl("דלתות ניקנור — נחושת שמצהיבה כזהב", 97, 24, 0, 1.2);
