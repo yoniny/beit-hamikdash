@@ -5576,7 +5576,7 @@
       const goldGreen = new MeshStandardMaterial({ color: 0xe6e07a, roughness: 0.34, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x4a4a10, emissiveIntensity: 0.45 });    // "זהבה ירוק"
       const silverM = new MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.32, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x4a5058, emissiveIntensity: 0.45 });
       const coalM = new MeshStandardMaterial({ color: 0x6b1a08, emissive: 0xff4a12, emissiveIntensity: 0.95, roughness: 0.9 });
-      const bloodM = new MeshStandardMaterial({ color: 0x7a0f12, roughness: 0.35 });
+      const bloodM = new MeshPhysicalMaterial({ color: 0x740509, roughness: 0.28, metalness: 0, envMapIntensity: 0.2, specularIntensity: 0.15, emissive: 0x300205 });   // BLOOD_RED_702: אדום מכל צד
       const incM = new MeshStandardMaterial({ color: 0xf1ead8, roughness: 0.95 });
       // MIZRAK_A2 (the user: "הוא נראה כספל מאורך, רק מחודד בסופו"): the shared cone with its rod (shared/frag/mizrak.js), of gold, and
       // the blood in it; (x, y, z) - its point. Until now a broad bowl with a flat foot

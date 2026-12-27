@@ -7,27 +7,58 @@
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, u) => a + (b - a) * u;
     // ---- the floor under a point of the house's numbers, as shown (as 57-pesach.js), from a given height
     const ray = new Raycaster(), RDN = new Vector3(0, -1, 0), FLC = new Map();
+    { const c0 = FLC.clear.bind(FLC); FLC.clear = () => { c0(); FLC.gen = (FLC.gen || 0) + 1; }; }   // (FLOOR_EVEN_702: גם הנקודות המדויקות נמדדות מחדש)
     const floorAt = (x, z, from, far) => {
       const k = Math.round(x * 2) + "," + Math.round(z * 2) + "," + Math.round(from);
       if (FLC.has(k)) return FLC.get(k);
+      const y = floorRay(x, z, from, far); FLC.set(k, y); return y;
+    };
+    // FLOOR_FAST_702 (נמדד 28.12.2026): קרן אחת אל הרצפה עברה על כל המודל - שנים עשר אלף גופים, ובהם עשרות אלפי משולשים של תמורות השערים - ונמשכה עד 20 אלפיות השנייה, וההולך נעצר לרגע.
+    // עכשיו נרשם פעם אחת היכן עומד כל גוף, והקרן נבדקת רק מול הגופים שליד הנקודה. הרישום מתחדש בכל שמונה שניות, ובכל שינוי של שיטה
+    const NEAR = new Map(), HITS = [], _nc = new Vector3(); let SPH = null, sphGen = -1, sphT = 0;
+    const nearBy = (X, Z) => {
+      const now = performance.now();
+      if (!SPH || sphGen !== FLC.gen || now - sphT > 8000) {
+        sphGen = FLC.gen; sphT = now; NEAR.clear(); SPH = []; ctx2.root.updateMatrixWorld();
+        ctx2.root.traverse((o) => {
+          if (!o.isMesh || o.isSprite || !o.geometry || !o.geometry.attributes.position || (o.userData && o.userData.noFloor)) return;
+          let s = null; try { if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); s = o.boundingSphere; } else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); s = o.geometry.boundingSphere; } } catch (_) {}
+          if (!s || !(s.radius >= 0)) return;
+          _nc.copy(s.center).applyMatrix4(o.matrixWorld); SPH.push([o, _nc.x, _nc.z, s.radius * o.matrixWorld.getMaxScaleOnAxis()]);
+        });
+      }
+      const i = Math.floor(X / 6), j = Math.floor(Z / 6), k = i + "," + j; let L = NEAR.get(k);
+      if (!L) { L = []; const cx = i * 6 + 3, cz = j * 6 + 3; for (const q of SPH) { const dx = q[1] - cx, dz = q[2] - cz, r = q[3] + 4.5; if (dx * dx + dz * dz <= r * r) L.push(q[0]); } NEAR.set(k, L); }
+      return L;
+    };
+    const floorRay = (x, z, from, far) => {
       const q0 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x, z) : [x, z];
       ray.set(new Vector3(q0[0], from, q0[1]), RDN); ray.near = 0; ray.far = far || 80; ray.camera = ctx2.camera;
-      let y = null;
-      for (const h of ray.intersectObjects(ctx2.root.children, true)) {
-        const o = h.object;
-        if (!o.isMesh || o.isSprite) continue;
+      let y = null; HITS.length = 0;
+      for (const o of nearBy(q0[0], q0[1])) {
+        if (!o.layers.test(ray.layers)) continue;
         let ok = true;
         for (let q = o; q; q = q.parent) { if (q.visible === false || q === G || (q.userData && q.userData.noPickTree)) { ok = false; break; } }
         if (!ok) continue;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         if (!m || m.visible === false || (m.transparent && m.opacity < 0.5 && !(o.userData && (o.userData.fade || o.userData.walkFloor)))) continue;   // STEP_OVER_701: walkFloor - המשטח השקוף שמעל הרווח שבין הכבש למזבח; הכהן פוסע עליו (עד כאן כהן המנחה נפל שם לרגע אל הסובב, בשיטות הרווח הרחב)
         if (o.userData && (o.userData.walkDoor || o.userData.label || o.userData.plant)) continue;   // PLANT_FLOOR_701: עלים אינם רצפה
-        y = h.point.y; break;
+        o.raycast(ray, HITS);
       }
-      FLC.set(k, y);
+      let dm = Infinity; for (const h of HITS) if (h.distance < dm) { dm = h.distance; y = h.point.y; }
       return y;
     };
-    const fl = (x, z, from, far) => { const y = floorAt(x, z, from == null ? 30 : from, far); return y == null ? 0 : y; };
+    // FLOOR_EVEN_702 (דיווח, 27.12.2026: ״בהליכתו על הכבש הקטן במערב הוא ׳קופץ׳״): הגובה נשמר במשבצות של חצי אמה, לפי הנקודה שנמדדה ראשונה בכל משבצת - ולכן בשיפוע הכהן עלה וירד עד רבע אמה
+    // ממשבצת למשבצת. עכשיו נמדדות פינות המשבצת עצמן, והגובה שביניהן מחושב לפי המקום המדויק; וליד שפה או מדרגה (הפרש של יותר משליש אמה בין הפינות) - נמדדת הנקודה עצמה, בחמישית אמה
+    const FLX = new Map();
+    const fl = (x, z, from, far) => {
+      const f0 = from == null ? 30 : from, i = Math.floor(x * 2), j = Math.floor(z * 2), u = x * 2 - i, v = z * 2 - j;
+      const a = floorAt(i / 2, j / 2, f0, far), b = floorAt((i + 1) / 2, j / 2, f0, far), c = floorAt(i / 2, (j + 1) / 2, f0, far), d = floorAt((i + 1) / 2, (j + 1) / 2, f0, far);
+      if (a != null && b != null && c != null && d != null && Math.max(a, b, c, d) - Math.min(a, b, c, d) <= 0.34) return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+      if (FLX.gen !== FLC.gen) { FLX.clear(); FLX.gen = FLC.gen; }
+      const k = Math.round(x * 5) + "," + Math.round(z * 5) + "," + Math.round(f0); if (FLX.has(k)) return FLX.get(k);
+      const y = floorRay(Math.round(x * 5) / 5, Math.round(z * 5) / 5, f0, far), r = y == null ? 0 : y; FLX.set(k, r); return r;
+    };
     // ---- the kit's figures (as 57-pesach.js): the robe, the face, the hands, the arms solved to the hands' places; o.sc - a child's size
     if (!KK || !KK.handWr) { console.warn("[parah] no priest kit"); return null; }
     const KF = (() => {

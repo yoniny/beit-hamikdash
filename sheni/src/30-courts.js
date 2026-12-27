@@ -5546,6 +5546,7 @@
         GATES.push(["z", 231.0, 1, 0, 6, 20, 5.0]);                                         // the women's court's gate (to the chel)
         for (const [axis, face, out, mid, y0, h, half] of GATES) for (const sd of [-1, 1]) palm(axis, face, out, mid + sd * (half + 0.75), y0, h);
         bakeTo(tmp, palmG);
+        palmG.traverse((o) => { if (o.isMesh) o.userData.noFloor = true; });   // FLOOR_FAST_702: תמורות שעל הכתלים אינן רצפה (קרני הרצפה של ההולכים לא נבדקות מולן)
         ctx2.labels.push({ text: "״וְאֶל־אַיִל תִּמֹרִים״ (יחזקאל מ, טז) — תמרים בפתחי השערים", x: BECH_X, y: 36.5, z: 72.5, size: 1.4, layer: "gatePalms" });
         ctx2.labels.push({ text: "תמרים — ״וְאֶל־אַיִל תִּמֹרִים״ (יחזקאל מ, טז)", x: 233, y: 29.5, z: -9, size: 1.3, layer: "gatePalms" });
       }

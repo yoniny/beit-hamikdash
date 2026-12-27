@@ -142,6 +142,9 @@
       // כל אחד ואחד מוציא עשרה מיני זמר״, ורש״י שם (2190:390): ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״; הברייתא: ״היא אמה
       // וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר״ (״מתניתא גוזמא״ - רב נחמן בר יצחק). The box, its
       // והקת ומידתה - כברייתא (הכרעה 62); בלשון שמואל - אותה התיבה, וקנה בכל נקב (אורכם - בחירת מודל)
+      // BEGADIM_702 (דיווח, 27.12.2026: ״וביומא כג איתא שהיו עושים בשתי בגדים״; יוני, 154: ״ב (שיראה רק את הקטע הזה)״): המוציא את הדשן - בארבעה בגדים (רבי יוחנן, ברירת המחדל) או בשנים, כתונת ומכנסים (ריש לקיש).
+      // אם הקטע מוצג עכשיו - הוא מתחיל מחדש, בבגדים שנבחרו
+      setBegadim: (m) => { TM.begadim = m === "rl" ? "rl" : "ry"; if (TM.garbDx) TM.garbDx(); if (fnc(TM.begadimAgain)) TM.begadimAgain(); return TM.begadim; },
       setAsh: (m) => { TM.ashKind = m === "keves" ? "keves" : "ayil"; if (TM.ram != null && TM.ashOn) TM.ram = TM.ashKind === "ayil"; },   // ASH_KIND_700
       exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
       setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; EXH.sync(); return TM.magr; },
@@ -1219,7 +1222,37 @@
           if (!CLOTH7.has(m0)) return;
           if (!worn.has(m0)) { const m1 = m0.clone(); m1.color = new Color(0xe2d9c6); worn.set(m0, m1); }   // (גוון שמנת מעט כהה ואחיד, באריג של הכתונת עצמה - בלי מרקם אחר: הוא יצא כרשת של קווים על הבד)
           o.material = worn.get(m0); });
-        MAT.figWorn = wm; }
+        MAT.figWorn = wm;
+        // BEGADIM_702: ריש לקיש (יומא כג:) - ״יש לך עבודה שכשירה בשני כלים?״: כתונת ומכנסים, בלי מצנפת ובלי אבנט. והראש אינו גלוי (יוני, 156: ״לא יכול להיות בלי כיסוי ראש!״): כרוך בגמי -
+        // הצעת המדווח, ואין לה מקור (כך נאמר גם בכרטיס). צורת הכריכה, מספר הכריכות והגוון - בחירת מודל. החבל כרוך באלכסון סביב הראש, מעל התפילין שבמצח, וקצות הגמי יוצאים מאחור
+        if (KIT) {
+          let hat = null; fw.g.traverse((o) => { if (o.isMesh && o.geometry === KIT.gHat) hat = o; });
+          const reedTex = () => { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 32; const c = cv.getContext("2d"); c.fillStyle = "#a8965a"; c.fillRect(0, 0, 256, 32);
+            let q = 913; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, C7 = ["#8d9150", "#c3b173", "#7c7038", "#b7a766", "#98a05c", "#d0c088", "#6d6433"];
+            for (let k = 0; k < 260; k++) { c.strokeStyle = C7[(rn() * C7.length) | 0]; c.globalAlpha = 0.35 + rn() * 0.5; c.lineWidth = 0.7 + rn() * 1.6; const x = rn() * 256; for (const dx of [0, 256, -256]) { c.beginPath(); c.moveTo(x + dx, -1); c.lineTo(x + dx + 15, 33); c.stroke(); } }
+            const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(7, 1); return t; };
+          const reed = () => {   // הכריכה: שש כריכות וחצי של חבל, קלוע מעט זו בזו, עד ראש הראש
+            const NU = 60, BN = 6.5, NV = 78, pos = [], uv = [], col = [], idx = [], G7 = new Group();
+            for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+              const u = i / NU, v = j / NV, a = u * Math.PI * 2 + Math.PI, fr = Math.pow(Math.max(0, Math.cos(a)), 2);
+              const w = v * BN + u, t = w - Math.floor(w), rope = Math.sqrt(Math.max(0, 1 - Math.pow(2 * t - 1, 2)));   // חתך החבל - עגול
+              const th = Math.min(1, v * 1.02) * 1.5, R = Math.cos(th) * 0.985 + 0.03, H = 0.018 + 0.052 * fr * Math.pow(1 - v, 1.4) + 0.125 * Math.sin(th);
+              const k = 1 + 0.085 * rope + 0.012 * Math.sin(w * 5.1 + a * 3), x = R * k * 0.124 * Math.sin(a), z = R * k * 0.136 * Math.cos(a) - 0.012, y = H + 0.011 * rope * Math.sin(th), cc = Math.cos(0.12), sn = Math.sin(0.12);
+              pos.push(x, y * cc + z * sn, -y * sn + z * cc); uv.push(u + v * 0.3, t); const g = 0.5 + 0.5 * Math.pow(rope, 0.6); col.push(g, g, g);
+            }
+            for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const p0 = j * (NU + 1) + i, q0 = p0 + NU + 1; idx.push(p0, p0 + 1, q0, p0 + 1, q0 + 1, q0); }
+            const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setAttribute("color", new Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+            const m = new MeshStandardMaterial({ map: reedTex(), vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide }); G7.add(new Mesh(g, m));
+            const e = [], ei = [], ec = []; let q = 377; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;   // קצות הגמי, מאחור
+            for (let k = 0; k < 9; k++) { const a0 = (rn() - 0.5) * 1.5, L = 0.07 + rn() * 0.09, up = -0.4 + rn() * 1.5, w = 0.005 + rn() * 0.003, b0 = e.length / 3;
+              for (let i = 0; i <= 5; i++) { const t = i / 5, y = 0.035 + L * (up * t - 0.9 * t * t), z = -0.142 - L * 0.62 * t, x = Math.sin(a0) * (0.03 + L * t), ww = w * (1 - 0.8 * t); e.push(x - ww, y, z, x + ww, y, z); const c7 = 0.8 + 0.25 * rn(); ec.push(0.72 * c7, 0.68 * c7, 0.4 * c7, 0.72 * c7, 0.68 * c7, 0.4 * c7); if (i) { const b = b0 + i * 2; ei.push(b - 2, b - 1, b, b - 1, b + 1, b); } } }
+            const eg = new BufferGeometry(); eg.setAttribute("position", new Float32BufferAttribute(e, 3)); eg.setAttribute("color", new Float32BufferAttribute(ec, 3)); eg.setIndex(ei); eg.computeVertexNormals();
+            G7.add(new Mesh(eg, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide })));
+            G7.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return G7;
+          };
+          let rG = null;
+          TM.garbDx = () => { const two = TM.begadim === "rl"; if (two && !rG && hat) { rG = reed(); rG.position.copy(hat.position); rG.rotation.y = hat.rotation.y; hat.parent.add(rG); } if (hat) hat.visible = !two; if (rG) rG.visible = two; if (fw.belt) fw.belt.visible = !two; };
+        } }
       makeFig("own", "L");   // KORBAN_501: the owner of an individual's offering (a model choice: the Levites' plain robe, not a priest's)
       // TZOARIM_A2 (the user's decision 69): the Levites' little ones - "אין קטן נכנס לעזרה לעבודה אלא בשעה שהלוים עומדים בשיר... רבי
       // אליעזר בן יעקב אומר, אין עולין למנין, ואין עומדים על הדוכן, אלא בארץ היו עומדין, וראשיהן מבין רגלי הלוים, וצוערי הלוים היו
@@ -2066,7 +2099,7 @@
       bmark("ys", 1.4, 0.9, 41.2, F + 0.55, 12.515, 0, "drip", 6);   // the runs down the yesod's south face (its face z 12.5)
       blood.corner = { ne: [70.5, F + 3.1, -18.5], sw: [40.5, F + 3.1, 11.5], ys: [41.0, F + 1.03, 12.0] };   // (YESOD_POUR_502: מרכז אמת היסוד שבדרום - עד כאן 41.2, והשלולית גלשה מעבר לשפתה)   // where the throw strikes (altarG's frame)
       { // the jet and its drops (instanced), the poured stream (pieces of a tube)
-        const bm = new MeshPhysicalMaterial({ color: 0x6a080b, emissive: 0x3a0305, emissiveIntensity: 1, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08 });   // (BLOOD_KIT_501: wet)   // (its own glow a little: red, not black, in the dawn's shade)
+        const bm = new MeshPhysicalMaterial({ color: 0x6a080b, emissive: 0x3a0305, emissiveIntensity: 1, roughness: 0.2, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.15, envMapIntensity: 0.5, specularIntensity: 0.5 });   // (BLOOD_KIT_501: wet)   // BLOOD_RED_702   // (its own glow a little: red, not black, in the dawn's shade)
         const drops = new InstancedMesh(new SphereGeometry(1, 8, 6), bm, 72);
         drops.frustumCulled = false; drops.count = 0; drops.userData.noPick = true; group.add(drops);
         const pour = [];
@@ -3383,9 +3416,9 @@
       // at Nikanor's gate, inside it, facing east: a tekia, a terua and a tekia. Who blows and where - model choices.
       // TRUMPET_WALK_701 (הסריקה הכללית, 23.12.2026): הם הולכים לשם מפתח לשכת הגזית, בעזרת ישראל: ממערב ללשכת פנחס המלביש (כותלה המערבי, כפי שהוא מוצג, x 88.6),
       // ובין שני הטורים של השופרות (86.5 ו־89.0, רדיוס 0.56) - x 87.75; ומשם אל מקומם שמול השער. עד כאן הם נעלמו מליד הלשכה והופיעו בשער בבת אחת
-      a.walk("tr1", [a.from("tr1", [87.8, -58.4]), [88.0, -51], [87.75, -46], [87.75, -7.2], [91.4, -2.2]], 0.8, 8.2, { yaw: HP });
-      a.walk("tr2", [a.from("tr2", [87.4, -57.6]), [88.0, -51], [87.75, -46], [87.75, -6.2], [89.6, 0.4], [91.4, 2.2]], 1.3, 8.6, { yaw: HP });
-      a.hold("tr1", "tru1", "R", 8.6); a.hold("tr2", "tru2", "R", 8.6);
+      a.walk("tr1", [a.from("tr1", [87.8, -58.4]), [88.0, -51], [87.75, -46], [87.75, -7.2], [91.4, -2.2]], 0.8, 8.2, { hold: true, yaw: HP });
+      a.walk("tr2", [a.from("tr2", [87.4, -57.6]), [88.0, -51], [87.75, -46], [87.75, -6.2], [89.6, 0.4], [91.4, 2.2]], 1.3, 8.6, { hold: true, yaw: HP });
+      a.hold("tr1", "tru1", "R", 0); a.hold("tr2", "tru2", "R", 0);   // (28.12.2026: החצוצרות בידיהם כל הדרך; עד כאן הופיעו בידיהם ברגע אחד, כשעמדו בשער)
       for (const [t0, t1, fx] of [[9.6, 11.0, "tekia"], [11.3, 12.5, "tekiaShort"], [12.8, 14.2, "tekia"]]) { a.pose("tr1", "trumpet", t0, t1); a.pose("tr2", "trumpet", t0, t1); a.fx(fx, t0 + 0.1); }
       a.tag("tr1", "שלש לפתיחת שערים — ״כשפותחים שערי העזרה היו תוקעים תקיעה תרועה תקיעה״", 9.4, 15.6);
     };
@@ -4552,11 +4585,39 @@
       f.tyT = n7; f.tyX = s.x; f.tyZ = s.z;
       return f.tyY;
     };
+    // SPREAD_702 (הסריקה הרציפה, 28.12.2026): בהליכה בקבוצה - אל לשכת הגזית, אל הפיסות, בסיבוב השמירה, אל השתחוויה - כהנים עברו זה בתוך זה (נמדד: עד מאית אמה בין שני גופים). עכשיו מי שמהלך
+    // זז מעט הצידה מחברו: ההולכים זה מול זה - כל אחד לימינו, וההולכים יחד - זה מזה. עד חצי אמה מן הדרך, ובהדרגה. מי שעובד או אוחז בדבר - במקומו. רק בעבודת הבוקר. המידה - בחירת מודל
+    const SPREAD_R = 0.95, SPREAD_MAX = 0.55;
+    const spread = (id) => {
+      const L = [], now = performance.now(), dt = now - (W.spT || 0), on = !/^(olah|ash|cht|shl|dsh)/.test(id); W.spT = now;
+      const jump = N.leap || !(dt >= 0 && dt < 500), keep = jump ? 0 : Math.exp(-dt / 280), lim = jump ? 9 : 0.0032 * dt;
+      for (const k in W.figs) {
+        const f = W.figs[k], s = f.st; if (!s.vis || !on) { f.sp = null; continue; }
+        const o = f.sp && !jump ? f.sp : { x: 0, z: 0 }; f.sp = { x: o.x * keep, z: o.z * keep, x0: o.x, z0: o.z };
+        L.push(f); f.spW = /^walk/.test(s.pose) ? 1 : s.pose === "stand" ? 0.3 : 0;
+      }
+      if (!L.length) return;
+      for (let it = 0; it < (jump ? 8 : 3); it++) for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j], w = a.spW + b.spW; if (!w || Math.abs(a.st.y - b.st.y) > 1.5) continue;
+        const dx = b.st.x + b.sp.x - a.st.x - a.sp.x, dz = b.st.z + b.sp.z - a.st.z - a.sp.z, d = Math.hypot(dx, dz), rr = a.spW + b.spW > 1.2 ? SPREAD_R : 0.8; if (d >= rr) continue;
+        const ya = a.st.yaw, yb = b.st.yaw, ra = [-Math.cos(ya), Math.sin(ya)], rb = [-Math.cos(yb), Math.sin(yb)];   // לימינו של כל אחד
+        let nx = d > 0.03 ? dx / d : -ra[0], nz = d > 0.03 ? dz / d : -ra[1]; const p = (rr - d) * 0.5, opp = a.spW === 1 && b.spW === 1 && Math.cos(ya - yb) < 0.2 ? 1 : 0;
+        const ka = 2 * a.spW / w, kb = 2 * b.spW / w;
+        if (opp) { a.sp.x += ra[0] * p * 1.3 * ka; a.sp.z += ra[1] * p * 1.3 * ka; b.sp.x += rb[0] * p * 1.3 * kb; b.sp.z += rb[1] * p * 1.3 * kb; }
+        const q = opp ? 0.25 : 1; a.sp.x -= nx * p * ka * q; a.sp.z -= nz * p * ka * q; b.sp.x += nx * p * kb * q; b.sp.z += nz * p * kb * q;
+      }
+      for (const f of L) {
+        const o = f.sp; let m = Math.hypot(o.x, o.z); if (m > SPREAD_MAX) { o.x *= SPREAD_MAX / m; o.z *= SPREAD_MAX / m; }
+        const ex = o.x - o.x0, ez = o.z - o.z0, e = Math.hypot(ex, ez); if (e > lim) { o.x = o.x0 + ex * lim / e; o.z = o.z0 + ez * lim / e; }
+        if (Math.abs(o.x) + Math.abs(o.z) > 1e-3) { f.st.x += o.x; f.st.z += o.z; }
+      }
+    };
     const applyFig = (f) => {
       const s = f.st;
       f.g.visible = !!s.vis;
       if (!s.vis) { if (f.tag) f.tag.visible = false; f.tyY = null; f.psKey = null; return; }
       s.yaw = softYaw(f);
+      const was7 = [[f.R.sh.rotation.x, -f.R.sh.rotation.z, f.R.el.rotation.x], [f.L.sh.rotation.x, f.L.sh.rotation.z, f.L.el.rotation.x], f.lean.rotation.x, f.bend ? f.bend.rotation.x : 0];   // POSE_SOFT_702: היכן היו ידיו וגבו בתמונה הקודמת (לפני שמודדים את התנוחה החדשה)
       // KNEEL_FIX_700 (יוני, 19.12.2026: ״הסכין לא נוגעת בבהמה ולא נוצר חתך! (אגב כל הדם צריך להיות במזרק) - בדוק זאת בכל הקרבנות״): מי
       // שהונמך בכוונה (הבעלים הכורע אל הצוואר, המקבל שעל ברכיו, המולח) נשאר בגובה שניתן לו. מאז TAMID_BENCH_LIFT_603 (16.12) כל מי שרגליו
       // עד אמה וחצי מתחת לרצפה הורם אליה - וכך הכורעים הועמדו זקופים, וידיהם, שחושבו לפי הכריעה, נשארו גבוהות: נמדד - הסכין חצי אמה מן
@@ -4678,21 +4739,25 @@
         }
       }
       // POSE_SOFT_702 (הבדיקה של המסירה, 27.12.2026: היד קפצה עד אמה בתמונה אחת, בכל פעם שהתנוחה התחלפה - מעמידה לנשיאה, מהליכה לעמידה): כשתנוחה מתחלפת, הזרועות עוברות
-      // מן המקום שבו היו אל התנוחה החדשה בתוך חמישית שנייה. בקפיצה בזמן - מיד. הקצב - בחירת מודל
+      // מן המקום שבו היו אל התנוחה החדשה בתוך חמישית שנייה, וכשהדרך ארוכה - עד שלוש חמישיות. בקפיצה בזמן - מיד. הקצב - בחירת מודל
       {
         const n8 = performance.now(), d8 = n8 - (f.psT || 0), k8 = p + (f.two7 || ""); f.psT = n8;
         if (N.leap || f.psKey == null || !(d8 >= 0 && d8 < 500)) { f.psFrom = null; f.psKey = k8; }
-        else if (f.psKey !== k8) { f.psKey = k8; f.psFrom = [[f.R.sh.rotation.x, -f.R.sh.rotation.z, f.R.el.rotation.x], [f.L.sh.rotation.x, f.L.sh.rotation.z, f.L.el.rotation.x], f.lean.rotation.x]; f.psU = 0; }
+        else if (f.psKey !== k8) {   // ככל שהדרך ארוכה יותר - לאט יותר (עד שלוש חמישיות השנייה): הרמת הידיים בברכה, הזקיפה מן המליחה. במסירה מיד ליד - תמיד חמישית, שהידיים ייפגשו בזמן
+          const hh = /^work/.test(f.psKey) || /^work/.test(k8); f.psKid = /^kiddush/.test(f.psKey); f.psKey = k8; f.psFrom = was7; f.psU = 0;
+          const far = Math.max(Math.abs(was7[0][0] - R[0]), Math.abs(was7[0][2] - R[2]), Math.abs(was7[1][0] - Lv[0]), Math.abs(was7[1][2] - Lv[2]), stoopOn ? 0 : 1.3 * Math.abs(was7[3] - bendA));
+          f.psD = hh ? 200 : clamp(130 + 200 * far, 200, 620);
+        }
         // KIDDUSH_RISE_702 (אותה בדיקה): המקדש התיישר מקידוש ידיו ורגליו ברגע אחד. עכשיו הוא מזדקף בחצי שנייה, וידיו עולות עמו
         const kP = p === "kiddush" && kidH ? kidH : null; if (kP) { f.kidWas = kP; f.kidRise = 1; } else if (N.leap || !(d8 >= 0 && d8 < 500)) f.kidWas = null;
         else if (f.kidWas) {
           f.kidRise -= d8 / 520; const kr = smooth(clamp(f.kidRise, 0, 1)), H = f.kidWas;
           if (f.kidRise <= 0 || !SH.priestKit) f.kidWas = null;
-          else { const mk = (q, w) => [lerp(q[0], w[0], kr), lerp(q[1], w[1], kr), lerp(q[2], w[2], kr)]; R = mk(R, H.arm[-1]); Lv = mk(Lv, H.arm[1]); bendA = lerp(bendA, H.th, kr); kidU = kr; kidH = H; lean *= 1 - kr; f.psFrom = null; if (SH.priestKit.kidBody) { SH.priestKit.kidBody(f, H, kr); headA = lerp(headA, -H.lift, kr); f.kBowed = true; } }
+          else { const mk = (q, w) => [lerp(q[0], w[0], kr), lerp(q[1], w[1], kr), lerp(q[2], w[2], kr)]; if (!f.psFrom || f.psKid) { R = mk(R, H.arm[-1]); Lv = mk(Lv, H.arm[1]); f.psFrom = null; } bendA = lerp(bendA, H.th, kr); kidU = kr; kidH = H; lean *= 1 - kr; if (SH.priestKit.kidBody) { SH.priestKit.kidBody(f, H, kr); headA = lerp(headA, -H.lift, kr); f.kBowed = true; } }
         }
         if (f.psFrom) {
-          f.psU += d8 / 200; const v8 = smooth(clamp(f.psU, 0, 1)), mx = (q, w) => [lerp(q[0], w[0], v8), lerp(q[1], w[1], v8), lerp(q[2], w[2], v8)];
-          R = mx(f.psFrom[0], R); Lv = mx(f.psFrom[1], Lv); if (Math.abs(lean) < 1 && Math.abs(f.psFrom[2]) < 1) lean = lerp(f.psFrom[2], lean, v8); f.psV = v8; if (f.psU >= 1) f.psFrom = null;
+          f.psU += d8 / (f.psD || 200); const v8 = smooth(clamp(f.psU, 0, 1)), mx = (q, w) => [lerp(q[0], w[0], v8), lerp(q[1], w[1], v8), lerp(q[2], w[2], v8)];
+          R = mx(f.psFrom[0], R); Lv = mx(f.psFrom[1], Lv); if (Math.abs(lean) < 1 && Math.abs(f.psFrom[2]) < 1) lean = lerp(f.psFrom[2], lean, v8); if (!stoopOn && !kidH) bendA = lerp(f.psFrom[3], bendA, v8); f.psV = v8; if (f.psU >= 1) f.psFrom = null;
         }
       }
       f.g.rotation.order = "YXZ"; f.g.rotation.x = pitch; if (pitch) f.g.position.y += 0.18 * (pitch / 1.5);   // PROSTRATE_FLAT_420: the whole figure forward onto the ground, about its feet
@@ -5836,8 +5901,10 @@
         if (fn) { try { fn(API(tau, id, k > 0 ? list[k - 1] : null)); } catch (e) { console.warn("[tamid] stage " + id + ":", e && e.message); } }
       }
       if (fnc(TM.qa)) { try { TM.qa(API(1e9, "qa", null)); } catch (e) { console.warn("[tamid] qa:", e && e.message); } }
+      if (TM.garbDx && W.garbWas !== TM.begadim) { W.garbWas = TM.begadim; TM.garbDx(); }   // BEGADIM_702
       for (const id in W.figs) W.figs[id].two7 = "";
       for (const id in W.props) { const q = W.props[id].st; if (q.vis && q.fig && W.figs[q.fig] && (TWO[id] || q.two)) W.figs[q.fig].two7 = "2"; }   // POSE_SOFT_702: מי שנושא בשתי ידיו - ומי שהדבר יצא מידיו
+      spread(list[i]);   // SPREAD_702
       for (const id in W.figs) applyFig(W.figs[id]);
       W.secNow = sec;
       applyHung();   // TAMID_HEFSHET_488
@@ -6427,6 +6494,10 @@
         psk: "״ושתי שרשרות היו בה, אחת שהוא מושך בה ויורד, ואחת שהוא אוחז בה מלמעלן בשביל שלא תתגלגל... ומורידין בה את הדשן מעל גבי המזבח״ (תמיד ה, ה)",
         bart: "הברטנורא: ״היה כהן אחד לפניו שמושכו בשרשרת וכהן אחד היה למעלה מן הפסכתר ותופס בשרשרת שלפניו שלא תתגלגל במדרון הכבש״",
         beg: "״ופשט את בגדיו ולבש בגדים אחרים והוציא את הדשן אל מחוץ למחנה״ (ויקרא ו, ד); רש״י: ״לכך ולבש בגדים אחרים פחותין מהם״",
+        // BEGADIM_702: הכתוביות של הקטע בקריאת ריש לקיש (יומא כג:, 107:538-540; מקדש דוד חלק ב תקנט, 5894:558)
+        rl: "ריש לקיש (יומא כג:): ״אי סלקא דעתך עבודה היא, יש לך עבודה שכשירה בשני כלים?״. מקדש דוד: ״לר״ל דס״ל בפ״ב דיומא דהוצאת הדשן א״צ רק ב׳ כלים״ — כתונת ומכנסים, בלי מצנפת ואבנט",
+        ry: "רבי יוחנן (יומא כג:): ״גלי רחמנא בכתונת ומכנסים, והוא הדין למצנפת ואבנט״ — ארבעה בגדים; ״בגדים אחרים״ — ״פחותין מהן״",
+        gemi: "הראש כרוך בגמי — הצעה לכיסוי הראש; אין לה מקור מפורש",
         any: "״כל מי שירצה מן הכהנים ממלא מן הדשן שהורידו למטה ומוציא חוץ לעיר לשפך הדשן. ואין להוצאת הדשן לחוץ פיוס אלא כל הרוצה״ (רמב״ם ב, יד)",
         lazy: "״מימיו לא נתעצל הכהן מלהוציא את הדשן״ (תמיד ב, ב)",
         where: "״היכן נשרפין? לצפון ירושלים, חוץ לשלש מחנות״ (זבחים קו.); רש״י (ויקרא ד, יב): ״אל שפך הדשן. מקום ששופכין בו הדשן המסלק מן המזבח״. ולרבי אליעזר — במזרח (יומא סח.). ההדגמה הולכת למקום שבחרת בשורה ״בית הדשן שחוץ לעיר״",   // DESHEN_SPOT_700
@@ -6624,7 +6695,7 @@
         const q1 = A(66.0, 45.2), q2 = A(74.6, 42.5), q3 = A(76.6, 37), zR = 49.9;
         const out = q2[1] > zR - 3.5 ? [st, q1, [70.4, Math.min(q1[1], zR)], [76.6, Math.min(q3[1], zR - 0.4)], A(76.6, -22), A(75.0, -40)] : [st, q1, q2, q3, A(76.6, -22), A(75.0, -40)];
         a.walk("dx", out, 9.6, 17.4, { carry: true });   // (אחרי העקיפה - על הרצפה, ממזרח לשורות האיצטבאות, לא על גביהן)
-        a.tag("dx", "כהן בבגדים אחרים — ממלא מן הדשן", 3.2, 9.5);
+        a.tag("dx", TM.begadim === "rl" ? "כתונת ומכנסים — ממלא מן הדשן" : "כהן בבגדים אחרים — ממלא מן הדשן", 3.2, 9.5);
         a.tag("dx", "ויוצא", 9.6, 17.4);
       };
       stg("dshW", "הוצאת הדשן — אל שפך הדשן, חוץ לירושלים", 15, [[0.2, KD.where], [6.4, KD.gently], [12.0, KD.lazy]]);
@@ -6715,7 +6786,7 @@
       CAMK.ashF = () => CAMK.olahF().slice(0, -1).concat([[20.4 + FL_X + FL_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4 + FL_X + FL_ADD, [30, F + 12, -22], [38.4, F + 1, -8]], wEye(23.7 + FL_X + FL_ADD, -2, 5), [24.8 + FL_X + FL_ADD, ...swPick(1)]]);   // ASHAM_FLAY_700: כבעולה, ובסוף אחרי הכהן אל הכבש   // ASHAM_700: כעולה וכחטאת
       VIEW.ashS = () => VIEW.olahS(); VIEW.ashD = () => VIEW.olahD(); VIEW.ashE = () => VIEW.chtE(); VIEW.ashF = () => VIEW.olahF(); CAMK.chtF = () => CAMK.ashF(); VIEW.chtF = () => VIEW.olahF();   // FLAY_ISRAEL_701
       VIEW.chtS = () => VIEW.olahS();   /* FABLE_700 (10): VIEW.olahS מוגדר בהמשך - עד כאן היה כאן ריק */ VIEW.chtE = () => swPick(1);
-      const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlF", "shlT", "shlE"], cht: ["chtS"], chtE: ["chtF", "chtE"], ash: ["ashS", "ashD", "ashF", "ashE"], dsh: ["dshT", "dshP", "dshO", "dshW"] };   // DESHEN_OUT_700: dsh   // ASHAM_700: ash
+      const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlF", "shlT", "shlE"], cht: ["chtS"], chtE: ["chtF", "chtE"], ash: ["ashS", "ashD", "ashF", "ashE"], dsh: ["dshT", "dshP", "dshO", "dshW"], dshB: ["dshO", "dshW"] };   // BEGADIM_702: dshB - רק הקטע של הבגדים   // DESHEN_OUT_700: dsh   // ASHAM_700: ash
       for (const k in ORD) DATA.orders["korban_" + k] = ORD[k];
       // the moving eye of each stage (its keys: [second, eye, target]) - by the deed, near (the follow eye lost him on the long walks)
       // THROW_ROUND_701 (הסריקה הכללית, 23.12.2026): מן הקרן המזרחית־צפונית אל המערבית־דרומית המבט הולך עכשיו סביב המזבח, מצפונו וממערבו, כמו הכהן. עד כאן הוא עבר
@@ -6770,6 +6841,8 @@
       });
       // the runner (as the kiddush's own, below): its clock, its captions, its stop
       const KB = { run: null, t0: 0, pausedAt: null, cap: null, last: "" };
+      const capsOf = (id) => id === "dshO" && (TM.begadim === "rl" || KB.run === "dshB") ? (TM.begadim === "rl" ? [[0.2, KD.rl], [8.8, KD.gemi], [12.6, KD.any]] : [[0.2, KD.ry], [6.6, KD.beg], [12.6, KD.any]]) : DATA.stages[id].caps || [];   // BEGADIM_702
+      TM.begadimAgain = () => { if (KB.run && /^dsh/.test(KB.run)) startK("dshB"); };
       const total = (k) => ORD[k].reduce((s2, id) => s2 + DATA.stages[id].dur, 0);
       const stageAt = (k, sec) => { let t = sec; const L = ORD[k]; for (let i = 0; i < L.length; i++) { const d = DATA.stages[L[i]].dur; if (t <= d || i === L.length - 1) return [i, clamp(t, 0, d)]; t -= d; } return [0, 0]; };
       const slowK = () => SH.demoSlow || 1;
@@ -6804,7 +6877,7 @@
         KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = ""; KB.seatDone = false; TM.ashOn = k === "ash"; TM.ram = k === "ash" && TM.ashKind !== "keves";   // ASHAM_700; ASH_KIND_700: כבש באשם נזיר ובאשם מצורע
         capK().style.display = "";
         // DUMP_GROUND_700: שפך הדשן למטה, מחוץ להר הבית - העין מותרת לרדת לשם בזמן ההדגמה (כמו בהליכת עולה הרגל), ובסופה חוזר הגבול
-        if (k === "dsh") { try { const [qx, qz] = fnc(SH.deshenDumpAt) ? SH.deshenDumpAt() : (SH.deshenDump || [118, -540]), gy = fnc(SH.deshenGround) ? SH.deshenGround(qx, qz) : -30;   // DESHEN_SPOT_700
+        if (/^dsh/.test(k)) { try { const [qx, qz] = fnc(SH.deshenDumpAt) ? SH.deshenDumpAt() : (SH.deshenDump || [118, -540]), gy = fnc(SH.deshenGround) ? SH.deshenGround(qx, qz) : -30;   // DESHEN_SPOT_700
           if (!KB.lowSaved) KB.lowSaved = { camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null };
           if (!(typeof SH.camLow === "number" && SH.camLow <= gy - 6)) SH.camLow = gy - 6; if (SH.viewLimits) { SH.viewLimits.include([qx, gy - 3, qz - 30]); SH.viewLimits.include([qx, gy - 3, qz + 160]); } } catch (_) {} }
         try { const v = VIEW[ORD[k][0]](), p = WARP.p(v[0]), t = WARP.p(v[1]); ctx2.camera.position.set(p[0], p[1], p[2]); ctx2.controls.target.set(t[0], t[1], t[2]); } catch (_) {}
@@ -6833,7 +6906,7 @@
           if (C2 && fnc(C2.start) && C2.start()) { KB.chain = "chtE"; KB.chainT = performance.now(); KB.chainLast = 0; }
           return;
         }
-        const caps = DATA.stages[ORD[KB.run][i]].caps || [];
+        const caps = capsOf(ORD[KB.run][i]);
         let c = caps.length ? caps[0][1] : "";
         for (const q of caps) if (q[0] <= s2) c = q[1];
         if (c !== KB.last) { KB.last = c; capK().textContent = c; }
@@ -6854,6 +6927,7 @@
       SH.chatatFullDemo = api("cht");
       SH.chatatEndDemo = api("chtE");
       SH.ashamDemo = api("ash");   // ASHAM_700
+      SH.deshenBegadimDemo = api("dshB");   // BEGADIM_702
       SH.deshenDemo = api("dsh");   // DESHEN_OUT_700   // (בדיקות: האימורים והאכילה לבדם)
     }
     // KIDD_SOLO_441 (the user 25.11.2026: "קידוש כהדגמה - צור הדגמה חדשה לגמרי ולא כחלק מעבודת הבוקר (שים לב, שבעבודת הבוקר, לא מוצג בטעות

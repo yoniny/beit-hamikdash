@@ -8,7 +8,9 @@
       //     (מואצות למטה, מתארכות כשהן מהירות), ובסופו ניתוז קטן; arc(A, B, u, o) - טיפות שנזרקות בקשת מ־A אל B, u מ־0 עד 1 (הזריקה);
       //     end(). הצורות, הגדלים והמהירויות - בחירות של המודל.
       const tm_bloodKit = (par) => {
-        const mat = new MeshPhysicalMaterial({ color: 0x5c0609, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.15 });
+        // BLOOD_RED_702 (דיווח, 27.12.2026: ״הדם במזרק לפעמים אדום ולפעמים לבן״): פני הדם שבמזרק הם משטח ישר, והציפוי המבריק החזיר את אור השמים כמראה - ובזווית נמוכה נראה הדם לבן. עכשיו
+        // ההחזרה חלשה ומפוזרת: הדם נשאר אדום מכל צד, ועדיין רטוב
+        const mat = new MeshPhysicalMaterial({ color: 0x740509, roughness: 0.28, metalness: 0, envMapIntensity: 0.2, specularIntensity: 0.15, emissive: 0x300205 });
         let sd = 7;
         const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
         const blob = (c, x, y, r, wob, k) => {   // a round blot with an uneven edge
@@ -56,8 +58,8 @@
           return t;
         };
         // a flat piece with a picture of blood, its edge clear; the face toward +z (turn it as a plane), or up (flat: on a floor)
-        const dmat = (kind, seed) => new MeshPhysicalMaterial({ map: tex(kind, seed), transparent: true, alphaTest: 0.04, depthWrite: false, roughness: 0.16, metalness: 0, clearcoat: 1,
-          clearcoatRoughness: 0.08, envMapIntensity: 1.1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+        const dmat = (kind, seed) => new MeshPhysicalMaterial({ map: tex(kind, seed), transparent: true, alphaTest: 0.04, depthWrite: false, roughness: 0.26, metalness: 0, clearcoat: 0.25,
+          clearcoatRoughness: 0.2, envMapIntensity: 0.4, specularIntensity: 0.35, /* BLOOD_RED_702 */ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
         const decal = (kind, w, h, seed, flat) => {
           const m = dmat(kind, seed);
           const g = new PlaneGeometry(w, h || w);

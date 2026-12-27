@@ -850,7 +850,7 @@
       // (a narrow cleft under his feet, both its sides higher - the hair between two walks: he steps over it)
       // CLEFT_CELL_701 (הסריקה הכללית, 23.12.2026): 0.6 ולא 0.35 - הרצפה נשמרת במשבצות של חצי אמה, ובמרחק 0.35 שני הצדדים נפלו לפעמים באותה משבצת עם
       // הסדק עצמו, והוא לא זוהה: בעלייה מן הכבש הקטן אל הסובב, ובירידה, הכהן נפל לעשירית שנייה עד רצפת העזרה (5.4 אמות) וחזר
-      for (const [dx, dz] of [[0.6, 0], [0, 0.6]]) { const a = fl(q[0] - dx, q[1] - dz, F + 14, 30), b = fl(q[0] + dx, q[1] + dz, F + 14, 30); if (a - y > 0.8 && b - y > 0.8) y = Math.min(a, b); }
+      for (const [dx, dz] of [[0.6, 0], [0, 0.6]]) { const a = FK.floorAt(q[0] - dx, q[1] - dz, F + 14, 30), b = FK.floorAt(q[0] + dx, q[1] + dz, F + 14, 30); if (a != null && b != null && a - y > 0.8 && b - y > 0.8) y = Math.min(a, b); }   // FLOOR_EVEN_702: לסדק די במשבצות של חצי אמה
       stand(K, q[0], y + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.03 : 0), q[1], !mv && yaw1 != null ? yaw1 : q[2], 0);
       return mv;
     };
