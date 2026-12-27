@@ -1,23 +1,19 @@
+// HOUSES: sheni
   // AVIT_FACADE_702 (יוני, 27.12.2026: ״מה שאמרת לי שלא מצאת מקור לחזית ההיכל, תחפש על זה״; ״87. כן״): חזית ההיכל כדגם ירושלים שבמוזיאון ישראל (פרופ׳
   // אבי־יונה), שנשען על חזית ארבעת העמודים שבמטבעות בר־כוכבא. הצורה והמידות נמדדו מתמונות הדגם, ביחס לרוחב מאה אמה: שני עמודים עגולים מחורצים משיש אדמדם
   // משני צדי הפתח, שתי אומנות מרובעות בפינות, כותרות קורינתיות מזהב, קורה, אפריז של גפן זהב, כרכוב מדורג, ובראשו שיני זהב מדורגות וחודים. מסגרת הפתח
   // נסוגה בחמש מדרגות (חמש המלתראות). הפתח עצמו כמו במודל: ארבעים על עשרים (מידות ג, ז)
-  // שיש עם גידים: רעש מחזורי, מחושב פעם אחת כשהמתג נדלק
-  function avf_marble(n, base, vein, o) {
-    const cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d"), im = x.createImageData(n, n), D = im.data;
-    const h = (i, j, s) => { const q = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return q - Math.floor(q); };
-    const vn = (u, v, P, s) => { const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g), m = (k) => ((k % P) + P) % P; const p = h(m(i), m(j), s), q = h(m(i + 1), m(j), s), r = h(m(i), m(j + 1), s), t = h(m(i + 1), m(j + 1), s); return p + (q - p) * a + (r - p) * b + (p - q - r + t) * a * b; };
-    const fb = (u, v, P, s, K) => { let t = 0, a = 0.5; for (let k = 0; k < (K || 5); k++) { t += a * vn(u * P, v * P, P, s + k); P *= 2; a *= 0.5; } return t; };
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const u = i / n, v = j / n, wx = fb(u, v, 3, 11, 3) - 0.44, wy = fb(u, v, 3, 29, 3) - 0.44;
-      const r1 = 1 - Math.abs(2 * fb(u + wx * o.warp, v + wy * o.warp, o.P, 3) - 0.97), r2 = 1 - Math.abs(2 * fb(u + wy * 0.3, v + wx * 0.3, o.P * 3, 41) - 0.97);
-      const k = Math.min(1, Math.pow(Math.max(0, r1), o.sharp) * o.a + Math.pow(Math.max(0, r2), o.sharp * 1.6) * o.a * 0.35), c = (fb(u, v, 4, 63, 3) - 0.44) * o.cloud, q = (j * n + i) * 4;
-      for (let z = 0; z < 3; z++) D[q + z] = Math.max(0, Math.min(255, base[z] + (vein[z] - base[z]) * k + c * 255));
-      D[q + 3] = 255;
-    }
-    x.putImageData(im, 0, 0);
-    const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.repeat.set(1 / o.tile, 1 / o.tileV || 1 / o.tile);
-    return t;
+  // השיש (AVIT_EVEN_702, יוני 27.12.2026, על התמונה: ״למה זה לא אחיד?״): כבתצלומים - עורקים דקים ואלכסוניים, באריח אחד לכל רוחב החזית (110 אמה), ולכן אין ציור
+  // שחוזר. עד כאן לולאות גדולות, שחזרו ארבע פעמים. שיש העמודים: ורוד בהיר, ועליו כתמים אדמדמים ופסים בהירים לאורך העמוד
+  function avf_tex(draw, n, tu, tv) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = n; draw(cv.getContext("2d"), n);
+    const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.repeat.set(1 / tu, 1 / tv); return t;
+  }
+  function avf_red(c, s) {
+    const r = (k) => hash(k * 2.317 + 401.3); c.fillStyle = "#ecdfd6"; c.fillRect(0, 0, s, s);
+    const spot = (x, y, w, h, K, al) => { for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) { if (x + ox + w < 0 || x + ox - w > s || y + oy + h < 0 || y + oy - h > s) continue; c.save(); c.translate(x + ox, y + oy); c.scale(w, h); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${K},${al})`); g.addColorStop(0.55, `rgba(${K},${al * 0.6})`); g.addColorStop(1, `rgba(${K},0)`); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore(); } };
+    for (let i = 0; i < 26; i++) { const x = r(i) * s, y = r(i + 60) * s; for (let k = 0; k < 9; k++) spot(x + (r(i * 9 + k + 100) - 0.5) * s * 0.16, y + (r(i * 9 + k + 400) - 0.5) * s * 0.2, (0.02 + 0.05 * r(i * 9 + k + 700)) * s, (0.02 + 0.07 * r(i * 9 + k + 1000)) * s, r(i + 1300) > 0.4 ? "205,146,126" : "214,172,150", 0.20); }
+    for (let i = 0; i < 110; i++) spot(r(i + 1500) * s, r(i + 1700) * s, (0.004 + 0.012 * r(i + 1900)) * s, (0.05 + 0.16 * r(i + 2100)) * s, r(i + 2300) > 0.45 ? "250,245,238" : "196,150,134", 0.30);
   }
   // גפן הזהב שבאפריז: גל של זמורה, ובכל חצי גל סליל, עלה ואשכול. הרקע שיש אפור־סגלגל
   function avf_vine() {
@@ -42,8 +38,8 @@
   // הבנייה: o = { F (רצפת האולם), X (פני החזית הקיימת), top (ראש הכרכוב), back (עד איפה מצופים הצדדים), gold } ← קבוצה
   function avf_build(o) {
     const G = new Group(); G.name = "avitFacade";
-    const mW = new MeshStandardMaterial({ map: avf_marble(512, [240, 239, 235], [168, 173, 182], { P: 4, warp: 0.5, sharp: 26, a: 0.62, cloud: 0.05, tile: 58, tileV: 44 }), roughness: 0.4, metalness: 0.02, envMapIntensity: 0.75 });
-    const mR = new MeshStandardMaterial({ map: avf_marble(512, [234, 221, 212], [199, 150, 136], { P: 3, warp: 0.6, sharp: 6, a: 0.75, cloud: 0.12, tile: 16, tileV: 46 }), roughness: 0.42, metalness: 0.02, envMapIntensity: 0.7 });
+    const mW = new MeshStandardMaterial({ map: avf_tex(nat_marble({ base: "#eeece6", vein: [140, 146, 158], cloud: [[186, 190, 198, 0.20], [255, 254, 250, 0.32]], n: 190, ang: 0.62, w: 1.15, a: 0.5, seed: 17 }), 2048, 110, 110), roughness: 0.4, metalness: 0.02, envMapIntensity: 0.75 });
+    const mR = new MeshStandardMaterial({ map: avf_tex(avf_red, 1024, 21, 46), roughness: 0.42, metalness: 0.02, envMapIntensity: 0.7 });
     const mG = new MeshStandardMaterial({ color: 0xd2a544, metalness: 0.62, roughness: 0.38, envMapIntensity: 1.3, emissive: 0x4a3510, emissiveIntensity: 0.4 });
     const mV = avf_vine();
     const Lw = [], Lr = [], Lg = [], Lv = [], F = o.F, XF = o.X + 2.4, H = o.top - F, yS = F + H * 0.732, yC = F + H * 0.811, yA = F + H * 0.872, yF = F + H * 0.923, YT = o.top;
@@ -133,10 +129,11 @@
       const e = W + 1.95, x = XF + 2.02, n = Math.round((2 * e) / per); q([x, y0, e, x, y0, -e, x, y1, -e, x, y1, e], [0, 0, n, 0, n, 1, 0, 1]);
       const xb = o.back, xf = XF + 1.95, m = (xf - xb) / per; q([xb, y0, e + 0.07, xf, y0, e + 0.07, xf, y1, e + 0.07, xb, y1, e + 0.07], [0, 0, m, 0, m, 1, 0, 1]); q([xf, y0, -e - 0.07, xb, y0, -e - 0.07, xb, y1, -e - 0.07, xf, y1, -e - 0.07], [0, 0, m, 0, m, 1, 0, 1]); }
     { const h = YT - yF; [[0, 0.12, 2.5], [0.12, 0.2, 2.2], [0.2, 0.34, 3.0], [0.34, 0.42, 2.75], [0.42, 0.58, 3.7], [0.58, 0.66, 3.45], [0.66, 0.86, 4.5], [0.86, 1, 5.0]].forEach(([a, b, p]) => band(Lw, yF + h * a, yF + h * b, p)); }
-    // שיני הזהב: פירמידה של חמש מדרגות, ועליהן חודים (״כליא עורב״ בדגם)
-    { const w = 5.0, h = 5.2, sh = (k, g) => { const s = new Shape(), a = [[-w / 2, 0]]; for (let i = 0; i < 5; i++) { a.push([-w / 2 + (i * w) / 11, (h * (i + 1)) / 5]); a.push([-w / 2 + ((i + 1) * w) / 11, (h * (i + 1)) / 5]); } const all = a.concat(a.slice().reverse().map(([x, y]) => [-x, y])); all.forEach(([x, y], i) => (i ? s.lineTo(x * k, y * k + g) : s.moveTo(x * k, y * k + g))); s.closePath(); return s; };
-      const g0 = new ExtrudeGeometry(sh(1, 0), { depth: 0.9, bevelEnabled: false }), g1 = new ExtrudeGeometry(sh(0.62, 0.55), { depth: 1.2, bevelEnabled: false }); g0.translate(0, 0, -0.45); g1.translate(0, 0, -0.6);
-      const cone = new ConeGeometry(0.34, 3.4, 8); cone.translate(0, h + 1.6, 0);
+    // שיני הזהב: כולן באותה צורה - חמש מדרגות רחבות, ועל פניהן עלה תמר; ועליהן, לסירוגין, חודים (״כליא עורב״ בדגם). AVIT_EVEN_702: עד כאן ראש השן היה
+    // צר, ומרחוק נראו אלה שיש עליהן חוד כפירמידות, והאחרות כקטומות
+    { const w = 5.7, h = 4.6, sh = (k, g) => { const s = new Shape(), a = [[-w / 2, 0]]; for (let i = 0; i < 5; i++) { a.push([-w / 2 + i * w * 0.083, (h * (i + 1)) / 5]); a.push([-w / 2 + (i + 1) * w * 0.083, (h * (i + 1)) / 5]); } const all = a.concat(a.slice().reverse().map(([x, y]) => [-x, y])); all.forEach(([x, y], i) => (i ? s.lineTo(x * k, y * k + g) : s.moveTo(x * k, y * k + g))); s.closePath(); return s; };
+      const g0 = new ExtrudeGeometry(sh(1, 0), { depth: 0.9, bevelEnabled: false }), g1 = mergeGeometries([-1.05, -0.55, 0, 0.55, 1.05].map((q) => { const l = h * (0.72 - 0.17 * Math.abs(q)), b = new CylinderGeometry(0.16, 0.34, l, 6); b.scale(1, 1, 1.9); b.translate(0, l / 2, 0); b.rotateZ(-q); b.translate(0, 0.35, 0); return b; })); g0.translate(0, 0, -0.45);
+      const cone = new ConeGeometry(0.33, 2.7, 8); cone.translate(0, h + 1.25, 0);
       const put = (x, z, rot, sp) => { for (const g of sp ? [g0, g1, cone] : [g0, g1]) { const c = g.index ? g.toNonIndexed() : g.clone(); c.rotateY(rot); c.translate(x, YT, z); Lg.push(c); } };
       const e = W + 2.6, xf = XF + 2.6, n = Math.round((2 * e) / 5.9); for (let i = 0; i <= n; i++) put(xf, -e + (2 * e * i) / n, Math.PI / 2, i % 2 === 0);
       const m = Math.round((xf - o.back) / 5.9); for (let i = 1; i <= m; i++) for (const s of [-1, 1]) put(xf - ((xf - o.back) * i) / m, s * e, 0, i % 2 === 0); }

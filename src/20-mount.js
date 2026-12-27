@@ -380,13 +380,8 @@
       tm.color.set(15527123);
       // HORIZON_503 (כבבית שני - דיווח מאוצריא, 13.12.2026: ״החיבור בין השמים לארץ נראה תלוש״): מ־1900 אמה ממרכז הקרקע ועד קצה (2600) הקרקע
       // עוברת בהדרגה לצבע האובך שבאופק, וקצה הקרקע נבלע בשמים
-      tm.onBeforeCompile = (sh) => {
-        sh.uniforms.tmEdgeC = { value: new Vector2(CX, CZ) };
-        sh.vertexShader = "varying vec2 vTmWP;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n vTmWP = (modelMatrix * vec4(transformed, 1.0)).xz;");
-        sh.fragmentShader = "varying vec2 vTmWP;\nuniform vec2 tmEdgeC;\n" + sh.fragmentShader.replace("#include <fog_fragment>", "#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(1900.0, 2560.0, length(vTmWP - tmEdgeC)));\n#endif");
-      };
-      tm.customProgramCacheKey = () => "tmHorizon503";
-      const terrain = new Mesh(geo, tm);
+      nat_ground(tm, CX, CZ);   // NATURE_702 (shared/frag/nature.js) - ובתוכו HORIZON_503
+      const terrain = new Mesh(geo, tm); terrain.name = "terrain";
       tm_terrainRaycast(terrain, SEG, SEG);
       terrain.receiveShadow = true;
       g.add(terrain);
@@ -394,8 +389,8 @@
       // seems to go on to a straight horizon, not end in a hanging edge
       {
         const rm = new MeshBasicMaterial({ color: 0xffffff, fog: true });
-        const ring = new Mesh(new RingGeometry(2540, 9000, 96, 1).rotateX(-Math.PI / 2), rm);
-        ring.position.set(CX, GROUND_Y - 0.05, CZ); ring.userData.noPick = true; ring.name = "horizonRing"; g.add(ring);
+        const ring = new Mesh(new RingGeometry(2540, 9000, 96, 6).rotateX(-Math.PI / 2), rm);
+        ring.position.set(CX, GROUND_Y - 0.05, CZ); ring.userData.noPick = true; ring.name = "horizonRing"; nat_ringFade(ring); g.add(ring);
         if (Array.isArray(ctx.animated)) ctx.animated.push(() => { const S = ctx.scene; if (S && S.fog && !rm.color.equals(S.fog.color)) rm.color.copy(S.fog.color); });
       }
       // VALLEYS_188: the terrain's cells are 23.6 amot - too coarse for the valleys' banks (the drawn ground would stand amot off the

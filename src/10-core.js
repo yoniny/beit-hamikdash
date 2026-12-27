@@ -184,7 +184,7 @@
   // or greyer than its neighbours, and thin joints; n x n slabs per tile (slab size: model choice).
   function marblePaveDraw(n) {
     return (ctx2, s) => {
-      marbleDraw(ctx2, s);
+      nat_marble(Object.assign({}, NAT_MARBLE, { n: 90, seed: 8 }))(ctx2, s);   // NATURE_702
       const c = s / n;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const t = hash(i * 17.3 + j * 5.9);
@@ -425,19 +425,21 @@
     return texObj;
   }
   var core_texT0 = performance.now();
+  //@@include nature
+  var NAT_PAL = ["#dccfb0", "#e2d6bb", "#d5c6a4", "#dcd2bc", "#d9c8a8", "#cfc3aa", "#e0d0b2"];   // NATURE_702: גוני הרצפה - סביב הגוון שהיה (#dccfb0)
   var TEX = {
     // 1.0.1-K: the three ashlar bumps at half the colour map's size (1024 -> 512, 512 -> 256), see the note above hash()
     stone: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump, bumpSize: 512 }), 24),   // KOTEL_STONES_603 (טור כרתת הארזים - בנפרד, MNT_CEDAR_BAND)
     stoneLight: worldTex(makeTex(1024, (c, n) => kotelDrawL(c, n, 1), { bump: kotelBump, bumpSize: 512 }), 24),   // KOTEL_STONES_603
     stoneSmooth: worldTex(makeTex(512, ashlarDraw("#f2ead6", "#c4b692", 8, false), { bump: ashlarBump(8, false, 512), bumpSize: 256 }), 6),
-    marble: worldTex(makeTex(1024, marbleDraw), 20),
+    marble: worldTex(makeTex(1024, nat_marble(NAT_MARBLE)), 34),   // NATURE_702 (עד כאן marbleDraw, אריח של 20)
     marblePave: worldTex(makeTex(1024, marblePaveDraw(8)), 24),   // 1.0.1-K: the inner court's floor, slabs 3 x 3 amot (model choice)
     gold: worldTex(makeTex(512, goldDraw), 8),
     goldSmooth: worldTex(makeTex(512, goldSmoothDraw), 8),   // GOLD_ONE_701
-    pave: worldTex(makeTex(1024, paveDraw(10)), 30),
-    paveFine: worldTex(makeTex(1024, paveDraw(14)), 20),
-    altar: worldTex(makeTex(1024, altarDraw), 12),
-    ground: worldTex(makeTex(1024, groundDraw), 60),
+    pave: worldTex(makeTex(1024, nat_paveDraw(9, 3, NAT_PAL, "#a89878"), { bump: nat_paveBump(9, 3), bumpSize: 512 }), 28),   // NATURE_702 (עד כאן רשת של אריחים שווים, paveDraw)
+    paveFine: worldTex(makeTex(1024, nat_paveDraw(10, 57, NAT_PAL, "#a89878"), { bump: nat_paveBump(10, 57), bumpSize: 512 }), 22),
+    altar: worldTex(makeTex(1024, nat_limeDraw, { bump: nat_limeBump, bumpSize: 512 }), 14),   // NATURE_702 (עד כאן altarDraw)
+    ground: worldTex(makeTex(1024, nat_groundDraw), 46),   // NATURE_702 (עד כאן groundDraw)
     cedar: worldTex(makeTex(512, cedarDraw), 8),
     lattice: worldTex(makeTex(256, latticeDraw), 3),
     plaster: worldTex(makeTex(512, plasterDraw), 10)
@@ -516,13 +518,14 @@
     // the shade from sinking to black (the idea of GOLD_OPTS). The clones (the altar, the doors, vessels, Yachin and Boaz) keep their overrides.
     bronze: tm_copper(0xb87a3e, 0.34, { glow: 0.35 }),   // COPPER_C (fix-c, 22.11.2026): the book's copper, one for both houses (shared/frag/copper.js); until now 0xb87a3e, metalness .75, emissive 0x351a08
     cedar: std(TEX.cedar, { roughness: 0.8 }),
-    pave: std(TEX.pave, { roughness: 0.7, envMapIntensity: 0.5 }),
-    paveFine: std(TEX.paveFine, { roughness: 0.7, envMapIntensity: 0.5 }),
-    altarStone: std(TEX.altar, { roughness: 1 }),
+    pave: std(TEX.pave, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
+    paveFine: std(TEX.paveFine, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
+    altarStone: std(TEX.altar, { roughness: 0.95, bumpScale: 0.7, envMapIntensity: 0.5 }),
     ground: std(TEX.ground, { roughness: 1 }),
     plaster: std(TEX.plaster, { roughness: 0.9 }),
     lattice: std(TEX.lattice, { roughness: 0.9 })
   };
+  nat_tune(M);   // NATURE_702
   // RAMP13_420: the almug of the gates' ramps and their railings - the colour of the king's ascent (60-palace.js), a reddish wood (a model choice)
   M.almug = M.cedar.clone();
   M.almug.color.set(0x9a4a32);

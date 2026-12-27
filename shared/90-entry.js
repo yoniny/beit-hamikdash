@@ -88,7 +88,7 @@
   if (mainEl) mainEl.appendChild(renderer.domElement);
   else document.body.appendChild(renderer.domElement);
   var scene = new Scene();
-  scene.fog = new Fog(15259316, 1400, 4600);
+  scene.fog = new Fog(0xebe8de, 1400, 4600);   // NATURE_702: גוון האובך קרוב לשמים שבאופק (עד כאן 0xe8d6b4)
   ent_mark("renderer + scene", performance.now() - ent_load.tEntry);
   var ent_t = performance.now();
   var pmrem = new PMREMGenerator(renderer);
@@ -115,8 +115,8 @@
   var theta = MathUtils.degToRad(38);
   sunDir.setFromSphericalCoords(1, phi, theta);
   sky.material.uniforms.sunPosition.value.copy(sunDir);
-  sky.material.uniforms.turbidity.value = 8;
-  sky.material.uniforms.rayleigh.value = 2.1;
+  sky.material.uniforms.turbidity.value = 4.5;   // NATURE_702: 8 ו־2.1 נתנו שמים לבנים
+  sky.material.uniforms.rayleigh.value = 1.45;
   sky.material.uniforms.mieCoefficient.value = 6e-3;
   sky.material.uniforms.mieDirectionalG.value = 0.85;
   var sun = new DirectionalLight(16769976, 3.3);
@@ -387,7 +387,7 @@
   var camera = new PerspectiveCamera(48, viewWH[0] / viewWH[1], 0.5, 6e3);
   camera.position.set(430, 190, 240);
   //@@slot after-camera-note
-  var ent_hq = HQ_make(renderer, scene, camera, { pre: (on) => { shc.skip = on; } });
+  var ent_hq = HQ_make(renderer, scene, camera, { pre: (on) => { shc.skip = on; }, ground: ent_natGround });
   // 1.0.1-H: the controls are built by a function so that they can be rebuilt (OrbitControls keeps its drag deltas in a closure: once a
   // NaN gets in - a drag while the canvas had no height - update() re-applies it forever; see the guard in the animation loop)
   var controls = null;
@@ -5402,6 +5402,15 @@
       setTimeout(() => loadEl.remove(), 700);
     }
     ent_mark("overlay removed (since navigation start)", performance.now(), "total");
+    // NATURE_702 (70.8): עצי הזית שבמדרונות סביב - שתי שניות אחרי הטעינה, כשהדף גלוי ואין תעופה (nat_grove; המקומות: ent_natGrove של כל בית)
+    if (typeof nat_grove === "function" && ctx.shared.terrainH) {
+      const go = () => {
+        if (document.hidden || (ctx.shared.isFlying && ctx.shared.isFlying())) { setTimeout(go, 900); return; }
+        try { const tg = performance.now(), im = nat_grove(Object.assign({ scene, H: ctx.shared.terrainH, skip: (o) => o.name === "terrain" || o.name === "horizonRing" || o === sky || o.parent && o.parent.name === "tm-nightSky" }, ent_natGrove)); ctx.shared.oliveGrove = im; ent_mark("olive trees", performance.now() - tg, im.count + " trees"); if (typeof ctx.requestRender === "function") ctx.requestRender(); }
+        catch (e) { console.warn("[load] olive trees:", e && e.message); }
+      };
+      setTimeout(go, 2000);
+    }
     // CLIP_WARM_LATER_700: ההידור עם החיתוך המקומי - עכשיו, ברקע: כשהדף גלוי, ואין תעופה. אותן קריאות כמו בטעינה
     if (ent_clipWarmLater) {
       const W = ent_clipWarmLater;
@@ -5586,7 +5595,7 @@
   var ent_batch = (() => {
     const B = { batches: [], merged: 0, parts: 0, undone: 0, ran: false, timer: 0, partOf: new WeakMap() };   // CAP_ANY_502: partOf - האיחוד של כל חלק (בשביל מכסי החתך)
     const HIDE_LAYER = 31, CELL = 32;
-    const BATCH_MAT_OK = { dnEnv0: 1, dnEm0: 1, copper: 1, tmFresh: 1, goldKind: 1, goldBase: 1 };   // BATCH_MARKS_701
+    const BATCH_MAT_OK = { dnEnv0: 1, dnEm0: 1, copper: 1, tmFresh: 1, goldKind: 1, goldBase: 1, tmNat: 1 };   // BATCH_MARKS_701
     const sigOf = (g) => { if (g.morphAttributes && Object.keys(g.morphAttributes).some((k) => g.morphAttributes[k].length)) return null; const ks = Object.keys(g.attributes).sort(); if (!ks.includes("position")) return null; return (g.index ? "i" : "n") + ks.map((k) => { const a = g.attributes[k]; if (a.isInterleavedBufferAttribute || a.isGLBufferAttribute) return "X"; return k + a.itemSize + (a.normalized ? "n" : "") + a.array.constructor.name; }).join(","); };
     const snap = (o) => ({ px: o.position.x, py: o.position.y, pz: o.position.z, qx: o.quaternion.x, qy: o.quaternion.y, qz: o.quaternion.z, qw: o.quaternion.w, sx: o.scale.x, sy: o.scale.y, sz: o.scale.z, vis: o.visible, mat: o.material, geo: o.geometry, par: o.parent, ud: Object.keys(o.userData).length, ch: o.children.length, name: o.name });
     const same = (o, s) => o.position.x === s.px && o.position.y === s.py && o.position.z === s.pz && o.quaternion.x === s.qx && o.quaternion.y === s.qy && o.quaternion.z === s.qz && o.quaternion.w === s.qw && o.scale.x === s.sx && o.scale.y === s.sy && o.scale.z === s.sz && o.visible === s.vis && o.material === s.mat && o.geometry === s.geo && o.parent === s.par && Object.keys(o.userData).length === s.ud && o.children.length === s.ch && o.name === s.name;

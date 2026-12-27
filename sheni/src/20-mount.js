@@ -66,6 +66,7 @@
     const OLV = { x: 1150, z: 0, rx: 380, rz: 650, top: 35 };
     OLV.amp = OLV.top - terrainH0(OLV.x, OLV.z);
     const terrainH = (x, z) => terrainH0(x, z) + sm(CO.harE, CO.harE + 120, x) * OLV.amp * Math.exp(-(((x - OLV.x) / OLV.rx) ** 2) - (((z - OLV.z) / OLV.rz) ** 2));
+    ctx2.shared.terrainH = terrainH;   // NATURE_702: לעצי הזית (90-entry)
     {
       const SIZE = 5200, SEG = 220;
       const geo = new PlaneGeometry(SIZE, SIZE, SEG, SEG);
@@ -87,13 +88,8 @@
       tm.color.set(15527123);
       // HORIZON_503 (דיווח מאוצריא, 13.12.2026: ״החיבור בין השמים לארץ נראה תלוש״ - במבט רחוק וגבוה נראה קצה הקרקע כקו חד מול השמים):
       // מרחק 1900 אמה ממרכז הקרקע ועד קצה (2600) צבע הקרקע עובר בהדרגה לצבע האובך (צבע השמים שבאופק, ביום ובלילה), וכך הקצה נבלע באופק
-      tm.onBeforeCompile = (sh) => {
-        sh.uniforms.tmEdgeC = { value: new Vector2(CX, CZ) };
-        sh.vertexShader = "varying vec2 vTmWP;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n vTmWP = (modelMatrix * vec4(transformed, 1.0)).xz;");
-        sh.fragmentShader = "varying vec2 vTmWP;\nuniform vec2 tmEdgeC;\n" + sh.fragmentShader.replace("#include <fog_fragment>", "#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(1900.0, 2560.0, length(vTmWP - tmEdgeC)));\n#endif");
-      };
-      tm.customProgramCacheKey = () => "tmHorizon503";
-      const terrain = new Mesh(geo, tm);
+      nat_ground(tm, CX, CZ);   // NATURE_702 (shared/frag/nature.js) - ובתוכו HORIZON_503
+      const terrain = new Mesh(geo, tm); terrain.name = "terrain";
       tm_terrainRaycast(terrain, SEG, SEG);
       terrain.receiveShadow = true;
       g.add(terrain);
@@ -101,8 +97,8 @@
       // הארץ נראית נמשכת עד אופק ישר, ולא נגמרת בשפה תלויה
       {
         const rm = new MeshBasicMaterial({ color: 0xffffff, fog: true });
-        const ring = new Mesh(new RingGeometry(2540, 9000, 96, 1).rotateX(-Math.PI / 2), rm);
-        ring.position.set(CX, GROUND_Y - 0.05, CZ); ring.userData.noPick = true; ring.name = "horizonRing"; g.add(ring);
+        const ring = new Mesh(new RingGeometry(2540, 9000, 96, 6).rotateX(-Math.PI / 2), rm);
+        ring.position.set(CX, GROUND_Y - 0.05, CZ); ring.userData.noPick = true; ring.name = "horizonRing"; nat_ringFade(ring); g.add(ring);
         if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { const S = ctx2.scene; if (S && S.fog && !rm.color.equals(S.fog.color)) rm.color.copy(S.fog.color); });
       }
     }

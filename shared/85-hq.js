@@ -568,10 +568,19 @@
       "\t#endif",
       "}"
     ].join("\n");
+    // NATURE_702 (shared/frag/nature.js): tmGround - הפונקציה של הבית (hooks.ground); tmNat - החוזק של החומר הזה (this הוא החומר)
+    const NAT_DECL = "varying vec3 vTmW;\nuniform vec4 tmNat;\n" + (hooks.ground || "vec2 tmGround( vec3 w, float up ) { return vec2( 0.0 ); }") + "\n";
     function patch(shader) {
       for (const k in U) shader.uniforms[k] = U[k];
+      const nat = (this && this.userData && this.userData.tmNat) || [0, 0, 0];
+      shader.uniforms.tmNat = { value: new Vector4(nat[0] || 0, nat[1] || 0, nat[2] || 0, nat[3] != null ? nat[3] : nat[1] > 0 ? 1 : 0) };
+      if (shader.vertexShader.indexOf("#include <project_vertex>") >= 0 && shader.fragmentShader.indexOf("#include <color_fragment>") >= 0) {
+        shader.vertexShader = "varying vec3 vTmW;\n" + shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>" + NAT_VERT);
+        shader.fragmentShader = NAT_DECL + shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + NAT_FRAG);
+      }
       if (shader.fragmentShader.indexOf("#include <aomap_fragment>") < 0) return;
-      shader.fragmentShader = DECL + shader.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + BLOCK);
+      const sky = shader.fragmentShader.indexOf("float tmSkyL") >= 0 ? "reflectedLight.indirectDiffuse *= ( 1.0 - tmSkyL ) * mix( vec3( 1.0 ), vec3( 1.16, 1.21, 1.32 ), tmNat.w );\n" : "";   // NATURE_702: האבן שבצל מוארת באור השמים הכחלחל
+      shader.fragmentShader = DECL + shader.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + sky + BLOCK);
     }
     for (const C of [MeshStandardMaterial, MeshPhysicalMaterial, MeshLambertMaterial]) C.prototype.onBeforeCompile = patch;
     // ---- the prepass: each drawn object gets, for its duration, a MeshNormalMaterial of its own material's kind, or none

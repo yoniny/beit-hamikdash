@@ -486,19 +486,21 @@
     if (texObj.bumpMap) texObj.bumpMap.repeat.set(r, r);
     return texObj;
   }
+  //@@include nature
+  var NAT_PAL = ["#dccfb0", "#e2d6bb", "#d5c6a4", "#dcd2bc", "#d9c8a8", "#cfc3aa", "#e0d0b2"];   // NATURE_702: גוני הרצפה - סביב הגוון שהיה (#dccfb0)
   var TEX = {
     // KOTEL_STONES_603 (יוני, 15.12.2026, על גיליון 46: ״תחליף את כל אבני החומה בכל הבית - יצא נהדר!״): אבן החומות בכל בית שני - כאבני הכותל
     stone: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump }), 24),
     kotel: worldTex(makeTex(1024, kotelDraw, { bump: kotelBump }), 24),   // KOTEL_STONES_603
     stoneLight: worldTex(makeTex(1024, (c, n) => kotelDrawL(c, n, 1), { bump: kotelBump }), 24),   // KOTEL_STONES_603: חומות העזרות - אותן אבנים, בהירות יותר
     stoneSmooth: worldTex(makeTex(512, ashlarDraw("#f2ead6", "#c4b692", 8, false), { bump: ashlarBump(8, false) }), 6),
-    marble: worldTex(makeTex(1024, marbleDraw), 20),
+    marble: worldTex(makeTex(1024, nat_marble(NAT_MARBLE)), 34),   // NATURE_702 (עד כאן marbleDraw, אריח של 20)
     gold: worldTex(makeTex(512, goldDraw), 8),
     goldSmooth: worldTex(makeTex(512, goldSmoothDraw), 8),   // GOLD_ONE_701
-    pave: worldTex(makeTex(1024, paveDraw(10)), 30),
-    paveFine: worldTex(makeTex(1024, paveDraw(14)), 20),
-    altar: worldTex(makeTex(1024, altarDraw), 12),
-    ground: worldTex(makeTex(1024, groundDraw), 60),
+    pave: worldTex(makeTex(1024, nat_paveDraw(9, 3, NAT_PAL, "#a89878"), { bump: nat_paveBump(9, 3) }), 28),   // NATURE_702 (עד כאן רשת של אריחים שווים, paveDraw)
+    paveFine: worldTex(makeTex(1024, nat_paveDraw(10, 57, NAT_PAL, "#a89878"), { bump: nat_paveBump(10, 57) }), 22),
+    altar: worldTex(makeTex(1024, nat_limeDraw, { bump: nat_limeBump }), 14),   // NATURE_702 (עד כאן altarDraw)
+    ground: worldTex(makeTex(1024, nat_groundDraw), 46),   // NATURE_702 (עד כאן groundDraw)
     cedar: worldTex(makeTex(512, cedarDraw), 8),
     parochet: worldTex(makeTex(1024, parochetDraw), 40),
     lattice: worldTex(makeTex(256, latticeDraw), 3),
@@ -535,14 +537,15 @@
     gateGold: new MeshStandardMaterial({ color: 0xF2D27A, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3, emissive: 0x4a3608, emissiveIntensity: 0.3, bumpMap: hammeredTex(), bumpScale: 0.12 }),   // GATE_PANELS_603: זהב מרוקע ביד - גלים קלים
     nikanorBronze: new MeshStandardMaterial({ color: 0xE7BA5C, metalness: 0.9, roughness: 0.32, envMapIntensity: 1.25, emissive: 0x42300a, emissiveIntensity: 0.28 }),   // 1.8.0 (the user: "יותר דומה לזהב אבל עדיין נחושת"): nearer the gates' gold (0xF2D27A), still a deeper, warmer bronze
     cedar: std(TEX.cedar, { roughness: 0.8 }),
-    pave: std(TEX.pave, { roughness: 0.7, envMapIntensity: 0.5 }),
-    paveFine: std(TEX.paveFine, { roughness: 0.7, envMapIntensity: 0.5 }),
-    altarStone: std(TEX.altar, { roughness: 1 }),
+    pave: std(TEX.pave, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
+    paveFine: std(TEX.paveFine, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
+    altarStone: std(TEX.altar, { roughness: 0.95, bumpScale: 0.7, envMapIntensity: 0.5 }),
     ground: std(TEX.ground, { roughness: 1 }),
     plaster: std(TEX.plaster, { roughness: 0.9 }),
     parochet: std(TEX.parochet, { roughness: 0.95, side: DoubleSide }),
     lattice: std(TEX.lattice, { roughness: 0.9 })
   };
+  nat_tune(M);   // NATURE_702
   // RAMP13_420: the almug of the gates' ramps and their railings - the colour of the king's ascent (60-palace.js), a reddish wood (a model choice)
   M.almug = M.cedar.clone();
   M.almug.color.set(0x9a4a32);
