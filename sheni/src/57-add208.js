@@ -3932,7 +3932,10 @@
         const EAR = (t) => CLK(0, t, [0.75, 0.35, -1.7]), HAND = (t) => CLM(1, t, [0.7, 0.75, -1.75], [-0.3, 0.1, -0.2]), FOOT = (t) => CLM(2, t, [0.5, 0.75, -2.5], [-0.33, 0.6, -0.3]), HEAD = (t) => CLK(3, t, [0.8, 0.6, -1.6]);
         // SIDE - מצפון, לאורך הקו: רואים את כולו, ומה ממנו בפנים; MID - ממזרח, אל ההזאות; POUR - היציקה מן הלוג לכף חברו, מקרוב
         const SIDE = [[91.9, 17.0, -3.9], [90.45, 14.95, 2.2]], NEAR = [[91.6, 16.4, -2.5], [90.6, 15.0, 2.2]], MID = [[94.3, 16.6, 0.2], [89.9, 15.2, 1.9]], POUR = [[KX + 1.65, 16.3, -0.5], [KX, 15.6, 1.0]];
-        return [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]], K(8.5, SIDE), K(yeh ? 10.7 : 10.5, SIDE),
+        // SCAN_702 (M-020): שני חיתוכים (CUT_SOFT_702, 50-heichal.js) - מן התגלחת אל הלשכה, ומן הלשכה אל השער ברגע שהם עומדים בו (6.2). עד כאן טסה העין שלוש שניות דרך הכתלים, ובתמונה
+        // לא היה איש. ובלשכה - בית הטבילה והמצורע שלפניו, שניהם בתוך התמונה (עד כאן הוא עמד בשוליה)
+        const BATH = [[119.0, 10.9, -41.9], [114.4, 5.3, -48.2]];
+        return [K(0, BATH), K(3.05, BATH), K(6.1, BATH), K(6.15, BATH), K(6.2, SIDE), K(6.25, SIDE), K(8.5, SIDE), K(yeh ? 10.7 : 10.5, SIDE),
           ...(yeh ? [K(11.2, EAR(tb[0])), K(11.85, EAR(tb[0])), K(12.3, HAND(tb[1])), K(12.95, HAND(tb[1])), K(13.4, FOOT(tb[2])), K(14.05, FOOT(tb[2])), K(15, SIDE)]
             : [K(10.95, EAR(tb[0])), K(11.8, EAR(tb[0])), K(12.7, NEAR), K(14.1, NEAR), K(14.8, HAND(tb[1])), K(15.8, HAND(tb[1])), K(16.7, NEAR), K(18.1, NEAR), K(18.8, FOOT(tb[2])), K(19.9, FOOT(tb[2])), K(20.9, NEAR), K(21.2, NEAR)]),
           K(22.2, POUR), K(25.6, POUR), K(26.6, MID), K(30.7, MID), K(31.6, NEAR), K(31.9, EAR(TO[0])), K(32.75, EAR(TO[0])), K(33.4, HAND(TO[1])), K(34.4, HAND(TO[1])), K(35, FOOT(TO[2])), K(36.05, FOOT(TO[2])), K(36.9, HEAD(TO[3])), K(38.4, HEAD(TO[3])), K(END, SIDE)]; };
@@ -4229,7 +4232,7 @@
 
         if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", 9000 + PRE * 1000); } catch (_) {} }
         { const yeh = SH.metzoraMode === "yehuda", fy = SH7.fy, e0 = [SHV.x + 3.9, fy + 4.9, SHV.z - 2.3], e1 = [SHV.x + 2.6, fy + 4.0, SHV.z - 1.4], tg = [SHV.x + 0.05, fy + 2.55, SHV.z + 0.25];   // (מלפניו ומשמאלו: פניו, התער והכהן שמימינו)
-          const keys = [[0, e0, tg], [2.5, e1, tg], [PRE - 0.4, e1, tg]].concat(shiftT(cutT(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false))));
+          const keys = [[0, e0, tg], [2.5, e1, tg], [PRE - 0.1, e1, tg], [PRE - 0.05, e1, tg]].concat(shiftT(cutT(yeh ? skipT(KEYS_FOR(true)) : KEYS_FOR(false))));
           const caps = [[0, SHAVE_CAP]].concat(shiftT(cutT(yeh ? skipT(CAPS(true)) : CAPS(false))));
           Wk.run(keys, caps, back, [], { soft: true }); }
         return true;

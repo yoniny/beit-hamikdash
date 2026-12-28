@@ -2707,7 +2707,7 @@
       // written (the great gate's views, which follow the wicket's walk in one run)
       const TURN_W = 0.7, TURN_MAX = 40;
       const softPlan = (keys, from, cnt) => {
-        const n = keys.length, yaw = [], pit = [], ts = [keys[0][0]];
+        const n = keys.length, yaw = [], pit = [], ts = [keys[0][0]], cuts = [];
         for (let i = 0; i < n; i++) {
           const e = keys[i][1], l = keys[i][2], dx = l[0] - e[0], dy = l[1] - e[1], dz = l[2] - e[2];
           let y = Math.atan2(dx, dz);
@@ -2716,10 +2716,13 @@
           pit.push(Math.atan2(dy, Math.hypot(dx, dz)));
           if (i) {
             const dt = keys[i][0] - keys[i - 1][0], need = Math.abs(yaw[i] - yaw[i - 1]) * 180 / Math.PI / TURN_MAX;
-            ts.push(ts[i - 1] + (i > 1 && i <= cnt && dt > 0 && keys[i - 1][0] >= from - 1e-6 ? Math.max(dt, need) : dt));
+            // CUT_SOFT_702 (הסריקה, M-020): מעבר של חלק עשרים של שנייה אל מקום רחוק הוא חיתוך: אינו נמתח, והפנייה אינה מוחלקת מעבר לו (עד כאן היה נעשה טיסה של שלוש שניות דרך הכתלים)
+            const cut = i > 1 && dt > 0 && dt <= 0.06 && Math.hypot(keys[i][1][0] - keys[i - 1][1][0], keys[i][1][1] - keys[i - 1][1][1], keys[i][1][2] - keys[i - 1][1][2]) > 6;
+            if (cut) cuts.push([ts[i - 1], ts[i - 1] + dt]);
+            ts.push(ts[i - 1] + (!cut && i > 1 && i <= cnt && dt > 0 && keys[i - 1][0] >= from - 1e-6 ? Math.max(dt, need) : dt));
           }
         }
-        return { src: keys.map((k) => k[0]), ts, yaw, pit, tu: 1e9 };
+        return { src: keys.map((k) => k[0]), ts, yaw, pit, tu: 1e9, cuts };
       };
       const pw = (xs, ys, x) => {   // the broken line through (xs, ys) at x; beyond its ends it goes on one for one
         const n = xs.length;
@@ -2731,8 +2734,9 @@
       };
       const lin = (xs, ys, x) => (x <= xs[0] ? ys[0] : x >= xs[xs.length - 1] ? ys[ys.length - 1] : pw(xs, ys, x));
       const softLook = (P, t, e, d) => {   // (d: the written look point's distance - the controls' pivot stays where it was written)
-        let y = 0, p = 0;
-        for (let k = -4; k <= 4; k++) { const w = 1 - Math.abs(k) / 5, tt = t + k * TURN_W / 4; y += w * lin(P.ts, P.yaw, tt); p += w * lin(P.ts, P.pit, tt); }
+        let y = 0, p = 0, lo = -1e9, hi = 1e9;
+        for (const [a, b] of P.cuts || []) { if (t >= b) lo = Math.max(lo, b); else if (t <= a) hi = Math.min(hi, a); else { lo = a; hi = b; } }   // CUT_SOFT_702
+        for (let k = -4; k <= 4; k++) { const w = 1 - Math.abs(k) / 5, tt = Math.max(lo, Math.min(hi, t + k * TURN_W / 4)); y += w * lin(P.ts, P.yaw, tt); p += w * lin(P.ts, P.pit, tt); }
         y /= 5;
         p /= 5;
         const c = Math.cos(p);
