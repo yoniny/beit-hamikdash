@@ -711,6 +711,7 @@
       rm = new Mesh(wd ? tm_rampRail({ run, rise, width, railH }) : mergeGeometries(parts), railMat || mat);
       rm.castShadow = true;
       rm.name = name + "Rail";
+      rm.userData.walkBarrier = true;   // SCAN_702 (A-044): במצב הליכה המעקה הוא גדר ולא מדרגה - מי שהחליק לאורכו בגשר שאל פתח העלייה עלה על מוט המעקה ונתקע עליו
       g.add(rm);
     }
     if (mat && mat.userData && mat.userData.wood) tm_rampDress(g, { run, rise, width, mat, name });
