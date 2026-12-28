@@ -937,7 +937,7 @@
           }
           return !!(sky && sun && hemi);
         };
-        const c1 = new Color(), c2 = new Color(), DAWN_C = 0.6;
+        const c1 = new Color(), c2 = new Color(), DAWN_H = 2;
         const mixHex = (a, b, k) => c1.setHex(a).lerp(c2.setHex(b), k).getHex();
         const apply = (A, B, k) => {
           const L = (a, b) => a + (b - a) * k;
@@ -966,9 +966,12 @@
             apply(A, B, Math.max(0, Math.min(1, k || 0)));
             const el = A.el + (B.el - A.el) * Math.max(0, Math.min(1, k || 0)), dark = el < 3;
             if (dark !== envOff) { envOff = dark; ctx.scene.environment = dark ? null : saved.env; }
-            // DAWN_ENV_702 (M-043): אור הסביבה נדלק כאן בבת אחת (הוא מתג: החומרים המכוונים נושאים אותו בעצמם - 10-core.js), והתמונה קפצה מדמדומים לצהריים. החשיפה יורדת באותו רגע כדי
-            // הבהירות שנוספה, ועולה בהדרגה עד הבוקר. DAWN_C - נמדד: היחס שבו התמונה שלפני המתג ושאחריו בהירות במידה שווה
-            if (!dark) { const q = Math.max(0, Math.min(1, (el - 3) / 6)); ctx.renderer.toneMappingExposure *= DAWN_C + (1 - DAWN_C) * q * q * (3 - 2 * q); }
+            // DAWN_ENV_702 (M-043): אור הסביבה נדלק כאן בבת אחת (הוא מתג: החומרים המכוונים נושאים אותו בעצמם - 10-core.js), והתמונה קפצה מדמדומים לצהריים. לכן אור הכיפה עולה
+            // בהדרגה לפני המתג, בגוון אור הסביבה, עד אותה בהירות, וברגע שהסביבה נדלקת הוא חוזר למידתו. DAWN_H - נמדד בשלושה מבטים (המזבח, החצר, שער המים). לא בחשיפה: היא מחשיכה גם את השמים
+            if (dark && el > -2) {
+              const q = (el + 2) / 5, h = DAWN_H * q * q * (3 - 2 * q), w = h / (hemi.intensity + h);
+              hemi.intensity += h; hemi.color.lerp(c2.setHex(0xffffff), w); hemi.groundColor.lerp(c2.setHex(0xa89c88), w);
+            }
           },
           end() {
             if (!saved) return;
