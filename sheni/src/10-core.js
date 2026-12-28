@@ -354,19 +354,6 @@
       ctx2.fill();
     }
   }
-  function cedarDraw(ctx2, s) {
-    ctx2.fillStyle = "#7a5230";
-    ctx2.fillRect(0, 0, s, s);
-    for (let i = 0; i < 46; i++) {
-      ctx2.strokeStyle = `rgba(${50 + hash(i) * 60 | 0},${30 + hash(i * 3) * 40 | 0},${12 + hash(i * 7) * 25 | 0},${0.25 + hash(i * 5) * 0.4})`;
-      ctx2.lineWidth = 1 + hash(i * 11) * 3;
-      ctx2.beginPath();
-      let y = i / 46 * s + (hash(i) - 0.5) * 8;
-      ctx2.moveTo(0, y);
-      for (let x = 0; x <= s; x += 16) ctx2.lineTo(x, y + Math.sin(x * 0.05 + i) * 2.5);
-      ctx2.stroke();
-    }
-  }
   function parochetDraw(ctx2, s) {
     const g = ctx2.createLinearGradient(0, 0, 0, s);
     g.addColorStop(0, "#4a1d5e");
@@ -504,7 +491,7 @@
     paveFine: worldTex(makeTex(1024, nat_paveDraw(10, 57, NAT_PAL, "#a89878"), { bump: nat_paveBump(10, 57) }), 22),
     altar: worldTex(makeTex(1024, altarDraw), 12),   // (יוני, 27.12.2026 20:18: ״לא לגעת במזבח״ - נשאר כמו ב־7.0.1)
     ground: worldTex(makeTex(1024, nat_groundDraw), 46),   // NATURE_702 (עד כאן groundDraw)
-    cedar: worldTex(makeTex(512, cedarDraw), 8),
+    cedar: worldTex(makeTex(1024, tm_cedarDraw), 8),   // WOOD_GRAIN_702
     parochet: worldTex(makeTex(1024, parochetDraw), 40),
     lattice: worldTex(makeTex(256, latticeDraw), 3),
     plaster: worldTex(makeTex(512, plasterDraw), 10)
@@ -516,6 +503,8 @@
     ));
   }
   //@@include copper
+  //@@include vessel-kit
+  //@@include carcass
   //@@include char-log
   //@@include water
   // GATE_PANELS_603: מפת בליטה של זהב מרוקע (ציפוי של טסי זהב על העץ) - שקעים קטנים של פטיש, אריח של שתי אמות
@@ -552,6 +541,7 @@
   nat_tune(M);   // NATURE_702
   M.kotel.userData.tmFresh = true;   // הכותל המערבי נשאר בגוון שלו (״גוון אבן עתיקה״ - 70-ui.js - אינו נוגע בו), אף שהמרקם שלו משותף לו ול־stoneWorn
   // RAMP13_420: the almug of the gates' ramps and their railings - the colour of the king's ascent (60-palace.js), a reddish wood (a model choice)
+  M.cedar.userData.wood = true;   // WOOD_GRAIN_702: הסיבים לאורך הקורש (H2.box, H2.cyl)
   M.almug = M.cedar.clone();
   M.almug.color.set(0x9a4a32);
   function uvWorldBox(geo, w, h, d) {
@@ -584,6 +574,7 @@
   }
   function box(parent, w, h, d, mat, x = 0, y = 0, z = 0) {
     const geo = uvWorldBox(new BoxGeometry(w, h, d), w, h, d);
+    if (mat && mat.userData && mat.userData.wood) tm_woodUV(geo, w, h, d);   // WOOD_GRAIN_702
     const m = new Mesh(geo, mat);
     m.position.set(x, y + h / 2, z);
     m.castShadow = m.receiveShadow = true;
@@ -617,6 +608,7 @@
   }
   function cyl(parent, rT, rB, h, mat, x = 0, y = 0, z = 0, seg = 24) {
     const geo = uvWorld(new CylinderGeometry(rT, rB, h, seg), 2 * Math.PI * Math.max(rT, rB), h);
+    if (mat && mat.userData && mat.userData.wood) tm_woodUV(geo, 1, 9, 1);   // WOOD_GRAIN_702: סיבי עמוד של עץ - לאורכו
     const m = new Mesh(geo, mat);
     m.position.set(x, y + h / 2, z);
     m.castShadow = m.receiveShadow = true;
@@ -1111,11 +1103,18 @@
     const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0, bumpMap: bump, bumpScale: 1.4 });
     // ---- the lamb of the service, with its joints: g > body (the trunk, the neck, the tail) > head, legs[4] (fore +x, fore -x, hind +x, hind -x)
     const bodyGeo = mergeGeometries([trunk(CY, 1), tail(CY), neck(NECK_UP), quarters(CY, 1)]);
-    const build = () => {
+    // CARCASS_702: הטלה התלוי בצמרו (o.hung) - הירכיים נמשכות אל האונקלי ברצף אחד עם הרגליים (עד כאן שני כדורים על הגוף), והאליה נופלת לאורך הגב (עד כאן בלטה כשפה)
+    let hungG = null;
+    const hungGeo = () => hungG || (hungG = { body: mergeGeometries([trunk(CY, 1), neck(NECK_UP), ...[-1, 1].map((s1) => blob(WOOL, 0.11, 0.21, 0.15, s1 * 0.14, CY - 0.12, 0.3, true)),
+      loft([[0, CY + 0.1, -0.6, 0.07, 0.045], [0, CY + 0.19, -0.6, 0.12, 0.045], [0, CY + 0.25, -0.54, 0.15, 0.046], [0, CY + 0.275, -0.44, 0.158, 0.046], [0, CY + 0.28, -0.34, 0.14, 0.044], [0, CY + 0.278, -0.26, 0.09, 0.034], [0, CY + 0.272, -0.22, 0.02, 0.012]].map((r) => [...r, WOOL, 1]), { seg: 18, amp: 0.02 })]),
+      legH: loft([[0, 0.2, -0.06, 0.05, 0.07, WOOL, 1], [0, 0.15, -0.07, 0.115, 0.145, WOOL, 1], [0, 0.05, -0.066, 0.142, 0.176, WOOL, 1], [0, -0.05, -0.056, 0.138, 0.168, WOOL, 1], [0, -0.14, -0.047, 0.116, 0.138, WOOL, 1], [0, -0.21, -0.046, 0.088, 0.1, WOOL, 1], [0, -0.265, -0.052, 0.063, 0.071, WOOL, 1], [0, -0.3, -0.064, 0.048, 0.054, LEG], [0, -0.33, -0.075, 0.04, 0.048, LEG],
+        [0, -0.37, -0.085, 0.042, 0.05, LEG], [0, -0.41, -0.07, 0.033, 0.038, LEG], [0, -0.54, -0.045, 0.03, 0.034, LEG], [0, -0.585, -0.04, 0.038, 0.042, LEG], [0, -0.61, -0.028, 0.033, 0.038, LEG], [0, -0.625, -0.02, 0.042, 0.05, HOOF], [0, -0.66, -0.012, 0.046, 0.056, HOOF]], { seg: 16, amp: 0.03 }) });
+    const build = (o7) => {
+      const HG = o7 && o7.hung ? hungGeo() : null;
       const g = new Group(), body = new Group();
       g.add(body);
       const sh = (m) => { m.castShadow = true; return m; };
-      body.add(sh(new Mesh(bodyGeo, mat)));
+      body.add(sh(new Mesh(HG ? HG.body : bodyGeo, mat)));
       const head = new Group();
       head.position.set(HEAD_UP[0], HEAD_UP[1], HEAD_UP[2]);
       const hm = sh(new Mesh(headGeo, mat));
@@ -1126,7 +1125,7 @@
       for (const [x, y, z, gq] of [[FX, FY, FZ, legF], [-FX, FY, FZ, legF], [HX, HY, HZ, legH], [-HX, HY, HZ, legH]]) {
         const lg = new Group();
         lg.position.set(x, y, z);
-        lg.add(sh(new Mesh(gq, mat)));
+        lg.add(sh(new Mesh(HG && gq === legH ? HG.legH : gq, mat)));
         body.add(lg);
         legs.push(lg);
       }

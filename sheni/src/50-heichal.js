@@ -4031,9 +4031,10 @@
     // table the twelve loaves in two rows of six, as they come in (the size of the loaves - model choice)
     // ULAM_NEAR_503 (הערות יוני 12.2026, ב2 27): קרובים יותר לפתח ההיכל (רוחבו עשר) - z ±6.9 במקום ±8 (בחירת מודל)
     for (const [zz, mat] of [[-6.9, M2.marble], [6.9, M2.gold]]) {
-      for (const dx of [-1.05, 1.05]) for (const dz of [-0.48, 0.48]) H2.box(g, 0.18, 1.6, 0.18, mat, 4 + dx, F, zz + dz);
-      H2.box(g, 2.4, 0.14, 1.2, mat, 4, F + 1.6, zz);
-      for (const s2 of [-1, 1]) { H2.box(g, 2.4, 0.12, 0.08, mat, 4, F + 1.74, zz + s2 * 0.56); H2.box(g, 0.08, 0.12, 1.2, mat, 4 + s2 * 1.16, F + 1.74, zz); }
+      // VESSEL_KIT_702: רגליים חרוטות, שפה מכוירת ומסגרת מעוגלת סביב הלוח; המידות - כמו שהיו
+      const P7 = [tm_vkTop(2.4, 0.14, 1.2).translate(0, 1.6, 0), tm_vkBox(2.4, 1.2, 0.05, [[0.004, 0], [0, 0.02], [0, 0.095], [0.016, 0.12], [0.062, 0.12], [0.08, 0.1], [0.08, 0]], { k: 3 }).translate(0, 1.739, 0)];
+      for (const dx of [-1, 1]) for (const dz of [-0.45, 0.45]) P7.push(tm_vkLeg(1.6, 0.115).translate(dx, 0, dz));
+      const m7 = new Mesh(mergeGeometries(P7), mat); m7.position.set(4, F, zz); m7.castShadow = m7.receiveShadow = true; g.add(m7);
     }
     {
       // BREAD_205 (the user: "הלחם בשולחנות האולם צריך להיות נאמן למקור"): the loaves of the table inside (45-vessels.js tableGeo.bread:

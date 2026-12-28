@@ -594,8 +594,7 @@
       const MAT = {
         fig: std(0xffffff, { vertexColors: true, roughness: 0.9, map: weave }),
         skin: std(0xc4946c, { roughness: 0.8 }), cap: std(0x2a2520, { roughness: 1 }),
-        gold: std(0xe6c05a, { metalness: 0.85, roughness: 0.3, emissive: 0x3a2a06, emissiveIntensity: 0.4 }),
-        silver: std(0xd9dee4, { metalness: 0.9, roughness: 0.25, emissive: 0x202428, emissiveIntensity: 0.3 }),
+        gold: tm_vgold(ctx2.M && ctx2.M.gold), silver: tm_silver(),   // SILVER_SEEN_702: עד כאן מראה כמעט גמורה, שהחזירה שמים כהים - והכלים נראו שחורים
         bronze: tm_copper(0xb7823e, 0.35, { metalness: 0.8 }),   // COPPER_C (fix-c): the book's copper (shared/frag/copper.js; until now std(0xb7823e))
         wood: std(0x7c5130, { roughness: 0.95 }),   // WOOD_BACK_441 (the user 25.11.2026: "שוב הלפד מוצג כך! 4 פעמים הבטחת שתיקנת" - a white stick): this line was swallowed into COPPER_C's comment above - MAT.wood undefined, and every wooden thing of the morning service (the torches' sticks, the officer's staff, the knife's handle - 19 places) drawn in three's default material: white
         woodNew: std(0xd2a46c, { roughness: 0.9, emissive: 0xff5a10, emissiveIntensity: 0 }),
@@ -1405,19 +1404,14 @@
       // and the right hind leg hidden as each is cut off and given
       const hung = (() => {
         const H = new Group(); H.visible = false; group.add(H);
-        const cut = new Plane(new Vector3(0, -1, 0), 1e4), LKt = ctx2.H.lambKit(), meatM = (() => {   // MEAT_ALL_503 (יוני: ״אולי טפל בכל הבשר שיש במודל?״): בשר הטלה המופשט - סיבי השריר ולובן החלב, לא אדום חלק אחד (נראה כפלסטיק)
-          const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"); c.fillStyle = "#8e2c25"; c.fillRect(0, 0, 128, 128); let q = 53; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
-          for (let k = 0; k < 90; k++) { c.strokeStyle = "#b44a3e"; c.globalAlpha = 0.25 + rn() * 0.3; c.lineWidth = 0.6 + rn() * 1.4; const y0 = rn() * 128; c.beginPath(); c.moveTo(-4, y0); for (let x = 0; x <= 132; x += 12) c.lineTo(x, y0 + (rn() - 0.5) * 6); c.stroke(); }
-          for (let k = 0; k < 34; k++) { c.fillStyle = "#efe0c6"; c.globalAlpha = 0.35 + rn() * 0.45; c.beginPath(); c.ellipse(rn() * 128, rn() * 128, 1 + rn() * 6, 0.6 + rn() * 2, rn() * 3, 0, Math.PI * 2); c.fill(); }
-          c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.repeat.set(3, 3);
-          return std(0xffffff, { roughness: 0.42, map: t, bumpMap: t, bumpScale: 0.6 }); })();
-        const mk = (mat, sc) => {
-          const b = LKt.build(), g = b.g; g.rotation.x = Math.PI / 2;
+        const cut = new Plane(new Vector3(0, -1, 0), 1e4), LKt = ctx2.H.lambKit();
+        const mk = (mat, sc) => {   // CARCASS_702: מתחת לצמר - גוף מופשט של ממש, חלקים־חלקים (shared/frag/carcass.js); mat - הצמר, ובלעדיו - הבשר
+          const b = mat ? LKt.build({ hung: true }) : tm_carcassBuild(LKt, { parts: true }), g = b.g; g.rotation.x = Math.PI / 2;
           b.legs[2].rotation.x = b.legs[3].rotation.x = Math.PI / 2;
           b.legs[2].position.x = 0.07; b.legs[3].position.x = -0.07;
           b.legs[0].rotation.x = b.legs[1].rotation.x = -Math.PI / 2 + 0.25;
           b.head.rotation.x = -0.35;
-          g.traverse((o) => { if (o.isMesh) { o.material = mat; o.userData.noPick = true; o.castShadow = true; } });
+          g.traverse((o) => { if (o.isMesh) { if (mat) o.material = mat; o.userData.noPick = true; o.castShadow = true; } });
           g.scale.setScalar(sc);
           const W2 = new Group(); W2.add(g); H.add(W2);
           W2.updateMatrixWorld(true);
@@ -1427,7 +1421,7 @@
           return { W: W2, g, b };
         };
         const fleeceM = LKt.mat.clone(); fleeceM.clippingPlanes = [cut]; fleeceM.clipShadows = true;
-        return { H, cut, meat: mk(meatM, 0.975), fleece: mk(fleeceM, 1), len: 1.75 };
+        const meat = mk(null, 1), fleece = mk(fleeceM, 1); return { H, cut, meat, fleece, len: 1.75, skirt: tm_hideSkirt(fleece.b.body) };
       })();
       // ---- the vessels and the other things: each a prop, in the world or held at a figure's grip
       const props = {};
@@ -1437,14 +1431,11 @@
         const g = new Group();
         // PAN_OPEN_603 (יוני, 14.12.2026: ״איך זה מחתה, בדיוק?״): עד 6.0.2 גוש מלא. עכשיו כלי פתוח - שולי מתכת דקים, ארבע דפנות נמוכות
         // ושפה, ״בית קבול יש להם לטל בהן גחלים״ (רש״י שמות כז, ג); הגחלים בתוכו. המידות - בחירת מודל
-        const W = 0.62, H = 0.13, T = 0.022, Z0 = 0.62;
-        g.add(mesh(new BoxGeometry(W, T, W), mat, 0, T / 2, Z0));
-        for (const sd of [-1, 1]) { g.add(mesh(new BoxGeometry(T, H, W), mat, sd * (W - T) / 2, H / 2, Z0)); g.add(mesh(new BoxGeometry(W, H, T), mat, 0, H / 2, Z0 + sd * (W - T) / 2)); }
-        for (const sd of [-1, 1]) { g.add(mesh(new BoxGeometry(T * 2.2, T, W + T * 1.2), mat, sd * (W / 2), H, Z0)); g.add(mesh(new BoxGeometry(W + T * 1.2, T, T * 2.2), mat, 0, H, Z0 + sd * (W / 2))); }   // the rim
-        const coals = mesh(new BoxGeometry(W - 2 * T - 0.02, 0.05, W - 2 * T - 0.02), MAT.ember, 0, T + 0.03, Z0);
-        coals.visible = false;
+        const W = 0.62, H = 0.13, Z0 = 0.62;   // VESSEL_KIT_702: פינות מעוגלות, שפה, ובית יד שיוצא מן הדופן ונגמר בטבעת; בית היד - בעובי שהיד סוגרת (HAND_GRIP_A2: 0.028)
+        g.add(mesh(tm_vkPan(W, H, Z0, 0.08, -0.275, 0.028), mat));
+        const coals = mesh(tm_vkCoals(W - 0.07, W - 0.07, 0.085, 46, mat === MAT.gold ? 11 : 5), MAT.coal || (MAT.coal = new MeshBasicMaterial({ vertexColors: true })), 0, 0.03, Z0);   // גחלים ממש (עד כאן לוח כתום)
+        coals.visible = false; coals.castShadow = false;
         g.add(coals);
-        g.add(mesh(new CylinderGeometry(0.028, 0.028, 0.75, 8).rotateX(HP), mat, 0, 0.08, 0.1));   // HAND_GRIP_A2: as thick as the closed hand's ring (0.035 until now)
         g.userData.coals = coals;
         return g;
       };
@@ -1487,7 +1478,7 @@
         gg.computeVertexNormals(); return gg;
       };
       prop("psk", (() => {
-        const g = new Group(), cu = std(0x8a5a34, { roughness: 0.45, metalness: 0.75 });
+        const g = new Group(), cu = tm_copper(0xb7823e, 0.4, { metalness: 0.8 });   // VESSEL_KIT_702: הנחושת של כל הבית (עד כאן חום כהה)
         const prof = [[0.001, 0], [0.5, 0], [0.66, 0.08], [0.74, 0.3], [0.76, 0.62], [0.8, 0.7], [0.78, 0.72], [0.72, 0.66], [0.7, 0.3], [0.62, 0.11], [0.001, 0.06]].map(([x, y]) => new Vector2(x, y));
         const body = mesh(new LatheGeometry(prof, 40), cu); body.material = cu.clone(); body.material.side = DoubleSide; g.add(body);
         const fill = mesh(ashMound(0.7, 0.28, 16, 7), ASHM, 0, 0.55, 0); fill.name = "pskAsh"; fill.visible = false; g.add(fill);
@@ -1523,9 +1514,9 @@
       prop("machtaG", pan(MAT.gold), { p: [0, -0.1, 0.05], r: [0, 0, 0] }).handle = { at: [0, 0.08, -0.2], dir: [0, 0, 1] };
       prop("teni", (() => {   // "הטני דומה לתרקב גדול של זהב" (3:6): a deep golden basket with two handles
         const g = new Group();
-        g.add(mesh(new CylinderGeometry(0.32, 0.24, 0.42, 14, 1, true), MAT.gold, 0, 0.21, 0));
-        g.add(mesh(new CircleGeometry(0.24, 14).rotateX(-HP), MAT.gold, 0, 0.01, 0));
-        for (const s of [-1, 1]) g.add(mesh(new TorusGeometry(0.09, 0.022, 6, 10, Math.PI).rotateY(HP), MAT.gold, s * 0.32, 0.3, 0));
+        // VESSEL_KIT_702: דופן, שפה מעובה, בסיס ופנים; האוזניים - במקומן
+        g.add(mesh(tm_vkLathe([[0.2, 0], [0.245, 0.004], [0.252, 0.03], [0.243, 0.046], [0.262, 0.14], [0.29, 0.26], [0.31, 0.365], [0.318, 0.385], [0.334, 0.4], [0.334, 0.418], [0.322, 0.428], [0.304, 0.42], [0.298, 0.38], [0.276, 0.25], [0.246, 0.12], [0.225, 0.045], [0.16, 0.028]], 40, { top: true, bot: true }), MAT.gold));
+        for (const s of [-1, 1]) g.add(mesh(new TorusGeometry(0.09, 0.022, 10, 24, Math.PI).rotateY(HP), MAT.gold, s * 0.32, 0.3, 0), ...[-1, 1].map((q7) => mesh(new SphereGeometry(0.032, 12, 8), MAT.gold, s * 0.312, 0.3, q7 * 0.09)));
         const ash = mesh(new CylinderGeometry(0.28, 0.28, 0.06, 12), MAT.ash, 0, 0.3, 0);
         ash.visible = false;
         g.add(ash);
@@ -1534,18 +1525,18 @@
       })(), { p: [0, -0.32, 0.22], r: [0, 0, 0] }).handle = { at: [-0.32, 0.39, 0], atL: [0.32, 0.39, 0], dir: [0, 0, 1] };   // HANDS_LIMBS_503: בידיתו (עד עכשיו לפני היד, 0.23 ממנה), תלוי החוצה
       prop("kuz", (() => {   // "והכוז דומה לקיתון גדול של זהב" (3:6): a pitcher with a handle
         const g = new Group();
-        g.add(mesh(new LatheGeometry([V2(0.001, 0), V2(0.17, 0.02), V2(0.21, 0.18), V2(0.16, 0.42), V2(0.1, 0.52), V2(0.13, 0.6)], 14), MAT.gold));
-        g.add(mesh(new TorusGeometry(0.12, 0.022, 6, 12, Math.PI * 1.2).rotateY(HP), MAT.gold, 0, 0.36, -0.2));
+        // VESSEL_KIT_702: בטן עגולה, צוואר, שפה ובסיס; האוזן יוצאת מן הבטן אל השפה, ועוברת במקום שבו היד אוחזת (0, 0.4, ‎-0.32)
+        g.add(mesh(tm_vkLathe([[0.1, 0], [0.142, 0.003], [0.147, 0.02], [0.13, 0.036], [0.15, 0.06], [0.188, 0.115], [0.208, 0.18], [0.205, 0.25], [0.185, 0.32], [0.155, 0.39], [0.122, 0.45], [0.103, 0.5], [0.103, 0.54], [0.115, 0.58], [0.134, 0.605], [0.134, 0.616], [0.124, 0.618], [0.103, 0.585], [0.09, 0.54], [0.09, 0.5], [0.11, 0.44], [0.15, 0.37], [0.19, 0.24], [0.17, 0.1], [0.1, 0.04]], 40, { top: true, bot: true }), MAT.gold));
+        g.add(mesh(tm_vkTube([[0, 0.24, -0.198], [0, 0.262, -0.255], [0, 0.325, -0.303], [0, 0.4, -0.32], [0, 0.476, -0.302], [0, 0.545, -0.23], [0, 0.592, -0.128]], (u) => 0.0225 - 0.004 * Math.sin(u * 3.1416), { seg: 26, rad: 10 }), MAT.gold));
         return g;
       })(), { p: [0, -0.3, 0.12], r: [0, 0, 0] }).handle = { at: [0, 0.4, -0.32], dir: [1, 0, 0] };   // HANDS_LIMBS_503: בידיתו (עד עכשיו 0.19 מן היד)
       prop("kaf", (() => {   // "והכף דומה לתרקב גדול של זהב... והבזך היה בתוכו, מלא וגדוש קטרת. וכסוי היה לו" (6:3 / 5:4)
         const g = new Group();
-        g.add(mesh(new CylinderGeometry(0.34, 0.26, 0.36, 14, 1, true), MAT.gold, 0, 0.18, 0));
-        g.add(mesh(new CircleGeometry(0.26, 14).rotateX(-HP), MAT.gold, 0, 0.01, 0));
-        g.add(mesh(new TorusGeometry(0.34, 0.028, 8, 32).rotateX(HP), MAT.gold, 0, 0.36, 0));   // HAND_GRIP_A2: its lip rolled - where the hand holds it (a model choice)
+        g.add(mesh(tm_vkLathe([[0.2, 0], [0.262, 0.004], [0.27, 0.028], [0.258, 0.045], [0.275, 0.12], [0.305, 0.24], [0.332, 0.35], [0.322, 0.352], [0.292, 0.23], [0.262, 0.11], [0.235, 0.045], [0.16, 0.03]], 44, { top: true, bot: true }), MAT.gold));   // VESSEL_KIT_702
+        g.add(mesh(new TorusGeometry(0.34, 0.028, 10, 48).rotateX(HP), MAT.gold, 0, 0.36, 0));   // HAND_GRIP_A2: its lip rolled - where the hand holds it (a model choice)
         const lid = new Group();
-        lid.add(mesh(new SphereGeometry(0.29, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2.4), MAT.gold, 0, 0.295, 0));   // HAND_GRIP_A2: within the lip, on it (0.35 until now - over it)
-        lid.add(mesh(new SphereGeometry(0.06, 8, 6), MAT.gold, 0, 0.585, 0));
+        lid.add(mesh(new SphereGeometry(0.29, 44, 14, 0, Math.PI * 2, 0, Math.PI / 2.4), MAT.gold, 0, 0.295, 0));   // HAND_GRIP_A2: within the lip, on it (0.35 until now - over it)
+        lid.add(mesh(tm_vkLathe([[0.034, 0], [0.026, 0.016], [0.022, 0.03], [0.034, 0.045], [0.05, 0.066], [0.056, 0.09], [0.048, 0.116], [0.026, 0.134], [0.0008, 0.14]], 24), MAT.gold, 0, 0.572, 0));   // כפתור חרוט
         // KAF_CLOTH_A2 (the user's decision 61): "ומטוטלת היתה עליו מלמעלה" (Tamid 5:4) - as the Aruch in the Bartenura (634:180)
         // "חתיכת בגד... שהיה נתון על כסוי הבזך כמין סודר קטן לנוי", the Yachin (818:546) and the Mefaresh (2105:394) "מפה קטנה מאד כמין
         // חתיכת בגד": a small cloth lying on the cover, round its knob. Its colour and size - model choices.
@@ -1556,7 +1547,7 @@
       })(), { p: [0, -0.3, 0.25], r: [0, 0, 0] }).handle = { at: [0, 0.36, -0.34], dir: [1, 0, 0], dirL: [-1, 0, 0] };   // HAND_GRIP_A2: by the lip, the vessel hanging outward
       prop("bazach", (() => {   // the dish of incense, "מלא וגדוש"
         const g = new Group();
-        g.add(mesh(new CylinderGeometry(0.2, 0.15, 0.1, 12), MAT.gold, 0, 0.05, 0));
+        g.add(mesh(tm_vkLathe([[0.09, 0], [0.118, 0.002], [0.122, 0.014], [0.112, 0.022], [0.148, 0.04], [0.182, 0.07], [0.2, 0.098], [0.201, 0.104], [0.194, 0.106], [0.18, 0.09]], 40, { bot: true, top: true }), MAT.gold));   // VESSEL_KIT_702
         // KETORET_REAL_700 (יוני, 18.12.2026 00:31, על צילום הבזך בתצוגת הכלים: ״הפנים של הבזך לא אמיתי״): עד כאן כיפה חומה חלקה. עכשיו
         // קטורת של ממש - ״מלא וגדוש קטרת״ (תמיד ה, ד), והיא שחוקה ״דקה מן הדקה״ (כריתות ו:): תל של אבקה שעולה מעל שפת הבזך, ופני התל
         // לא חלקים (גבשושיות קלות), ומרקם של גרגרים דקים בגווני חום, אדמדם, צהבהב וכהה - כתערובת של סממנים. הגוונים, הגובה והגבשושיות - בחירת מודל
@@ -1624,11 +1615,14 @@
       // and a wooden handle; along the hand's way (its -y)
       prop("knife", (() => {
         const g = new Group();
-        g.add(mesh(new BoxGeometry(0.05, 0.2, 0.06), MAT.wood, 0, 0.02, 0));
-        g.add(mesh(new BoxGeometry(0.012, 0.5, 0.075), std(0xc9cdd3, { metalness: 0.45, roughness: 0.3 }), 0, -0.33, 0.004));
+        // VESSEL_KIT_702: להב שגבו עבה וחודו דק, ושתי כפות של עץ מסומרות אל זנבו; האורך, הרוחב והאחיזה - כמו שהיו
+        const kM = std(0xd3d8de, { metalness: 0.5, roughness: 0.24, emissive: 0x3a4046, emissiveIntensity: 0.35 });
+        g.add(mesh(tm_vkBox(0.05, 0.06, 0.021, [[0.012, -0.085], [0.002, -0.072], [0.006, -0.03], [0.003, 0.03], [0.006, 0.08], [-0.001, 0.106], [0.006, 0.12], [0.018, 0.124]], { grain: true, top: true, bot: true, k: 4 }), MAT.wood));
+        for (const y7 of [-0.05, 0.02, 0.085]) g.add(mesh(new CylinderGeometry(0.0055, 0.0055, 0.054, 10).rotateZ(HP), kM, 0, y7, 0));
+        g.add(mesh(tm_vkBlade(0.5, 0.075, 0.012), kM, 0, -0.08, 0.004));
         return g;
       })(), { p: [0, 0.02, 0.0], r: [0, 0, 0] }, false);
-      prop("cup", mesh(new LatheGeometry([V2(0.001, 0), V2(0.1, 0.012), V2(0.085, 0.11), V2(0.13, 0.27), V2(0.12, 0.27)], 16), (() => { const m = MAT.gold.clone(); m.side = 2; if (m.metalness != null) m.metalness = Math.min(m.metalness, 0.55); if (m.roughness != null) m.roughness = Math.max(m.roughness, 0.35); if (m.emissive) m.emissive.setHex(0x3a2806); return m;   /* CUP_BOTH_451: seen as gold at night too, inside and out */ })()), { p: [0, -0.12, 0.1], r: [0, 0, 0] });   // LAMB_CUP_451: larger (0.2 tall, 0.09 wide until now), and closed at its lip
+      prop("cup", mesh(tm_vkLathe([[0.07, 0], [0.1, 0.004], [0.104, 0.02], [0.092, 0.032], [0.083, 0.07], [0.086, 0.115], [0.104, 0.19], [0.128, 0.262], [0.132, 0.27], [0.126, 0.274], [0.119, 0.262], [0.094, 0.19], [0.076, 0.115], [0.07, 0.07], [0.05, 0.05]], 36, { bot: true, top: true }), (() => { const m = MAT.gold.clone(); m.side = 2; if (m.metalness != null) m.metalness = Math.min(m.metalness, 0.55); if (m.roughness != null) m.roughness = Math.max(m.roughness, 0.35); if (m.emissive) m.emissive.setHex(0x3a2806); return m;   /* CUP_BOTH_451: seen as gold at night too, inside and out */ })()), { p: [0, -0.12, 0.1], r: [0, 0, 0] });   // LAMB_CUP_451: larger (0.2 tall, 0.09 wide until now), and closed at its lip
       const torch = (k) => {   // "ושתי אבוקות של אור בידם" (1:3)
         const g = new Group();
         g.add(mesh(new CylinderGeometry(0.05, 0.04, 1.3, 6), MAT.wood, 0, 0.45, 0));
@@ -1865,51 +1859,16 @@
         const mFat = std(0xffffff, { roughness: 0.45, map: tF, bumpMap: tF, bumpScale: 0.5 }), mBone = std(0xece4d2, { roughness: 0.42 }), mHoof = std(0x2e2620, { roughness: 0.6 }), mHorn = std(0xb39a74, { roughness: 0.7 }), mEyeL = std(0x1c1210, { roughness: 0.25 });
         const cap = (r, l, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = mesh(new CapsuleGeometry(r, l, 4, 10), m, x, y, z); o.rotation.set(rx, ry, rz); return o; };
         const lathe = (prof, m, segs = 18) => { const geo = new LatheGeometry(prof.map(([r, y]) => V2(Math.max(0.002, r), y)), segs); geo.computeVertexNormals(); return mesh(geo, m); };
-        const leg = (g, x, y, z, rz, len = 1, fore = false) => {   // a leg of the lamb lying along +x: the thick haunch (or the shoulder) bulging and
-          // tapering to the knee, the round bone's end where it was cut off at the hip, its fat over the top, the thin shank, the cloven hoof
-          const L = new Group(); L.position.set(x, y, z); L.rotation.z = rz;
-          const s2 = len * (fore ? 0.85 : 1);
-          const prof = [[0.0, 0], [0.09, 0.01], [0.13, 0.06], [0.145, 0.14], [0.13, 0.24], [0.095, 0.32], [0.055, 0.38], [0.04, 0.42], [0.034, 0.56], [0.03, 0.7], [0.036, 0.74], [0.0, 0.75]].map(([r, h]) => [r * s2 * (fore && h < 0.3 ? 1.05 : 1), h * s2]);
-          const m1 = lathe(prof, mMeat); m1.geometry.rotateZ(-HP); m1.scale.set(1, 0.78, 1); L.add(m1);   // flattened a little, as it lies
-          const fp = [[0.0, 0.02], [0.1, 0.03], [0.14, 0.09], [0.15, 0.16], [0.12, 0.22], [0.0, 0.23]].map(([r, h]) => [r * s2, h * s2]);
-          const m2 = lathe(fp, mFat, 14); m2.geometry.rotateZ(-HP); m2.scale.set(1, 0.85, 1.02); m2.position.set(0, 0.025, 0); L.add(m2);   // its fat cover on the haunch's top
-          L.add(mesh(new SphereGeometry(0.05 * s2, 10, 8), mBone, 0.005, 0.01, 0));   // the bone's end at the cut
-          for (const dz of [-0.018, 0.018]) { const h = mesh(new ConeGeometry(0.022 * s2, 0.07 * s2, 6).rotateZ(-HP), mHoof, 0.77 * s2, -0.01, dz); L.add(h); }   // the cloven hoof
-          g.add(L); return L;
-        };
-        const head = (g, x, y, z) => {   // the flayed head, the muzzle forward (+z): the long skull narrowing to the nose, the nostrils, the mouth,
-          // the eyes in their sockets, the ears laid back, two small horns curling out and back (a yearling ram's)
-          const H = new Group(); H.position.set(x, y, z);
-          const prof = [[0.0, -0.17], [0.09, -0.15], [0.13, -0.08], [0.14, 0.0], [0.125, 0.08], [0.1, 0.16], [0.08, 0.23], [0.068, 0.29], [0.055, 0.33], [0.0, 0.345]];
-          const sk = lathe(prof, mMeat, 20); sk.geometry.rotateX(HP); sk.scale.set(0.78, 1, 1); H.add(sk);
-          const jaw = lathe([[0.0, -0.05], [0.07, -0.03], [0.075, 0.08], [0.05, 0.2], [0.03, 0.26], [0.0, 0.27]], mMeat2, 14); jaw.geometry.rotateX(HP); jaw.scale.set(0.8, 0.55, 1); jaw.position.set(0, -0.075, 0.03); H.add(jaw);
-          H.add(mesh(new BoxGeometry(0.07, 0.006, 0.12), mHoof, 0, -0.062, 0.24));   // the mouth's line
-          for (const sx of [-1, 1]) {
-            H.add(mesh(new SphereGeometry(0.012, 6, 4), mHoof, sx * 0.022, 0.0, 0.338));   // a nostril
-            const e = mesh(new SphereGeometry(0.024, 8, 6), mEyeL, sx * 0.098, 0.045, 0.06); H.add(e);
-            H.add(mesh(new SphereGeometry(0.03, 8, 5, 0, Math.PI * 2, 0, HP * 0.9).scale(1, 0.55, 1), mMeat2, sx * 0.097, 0.058, 0.06));   // the lid over it
-            const ear = mesh(new SphereGeometry(0.06, 10, 6).scale(0.35, 0.18, 1.1), mMeat2, sx * 0.12, 0.07, -0.13); ear.rotation.set(0.2, sx * 0.5, sx * 0.4); H.add(ear);
-            const hn = mesh(new TorusGeometry(0.055, 0.02, 7, 14, Math.PI * 1.25).scale(1, 1, 0.8), mHorn, sx * 0.075, 0.115, -0.07); hn.rotation.set(-0.3, HP * sx, 0.9 * sx); H.add(hn);
-            H.add(mesh(new SphereGeometry(0.024, 8, 6), mHorn, sx * 0.06, 0.12, -0.02));   // the horn's base
-          }
-          g.add(H); return H;
-        };
-        const ribs = (g, x, y, z, w, d, flip) => {   // a flank lying flat: a slab of meat a little arched, the ribs' white lines across it, its fat edge
-          const F2 = new Group(); F2.position.set(x, y, z);
-          const slab = mesh(new BoxGeometry(d, 0.06, w, 6, 1, 4), mMeat, 0, 0, 0);
-          const P = slab.geometry.attributes.position; for (let k = 0; k < P.count; k++) P.setY(k, P.getY(k) - 0.35 * P.getZ(k) * P.getZ(k)); P.needsUpdate = true; slab.geometry.computeVertexNormals();   // arched across
-          F2.add(slab);
-          for (let k = 0; k < 6; k++) { const rx = -d / 2 + 0.05 + k * (d - 0.1) / 5; for (const zz of [-0.12, 0, 0.12]) F2.add(mesh(new BoxGeometry(0.022, 0.014, 0.13), mBone, rx, 0.035 - 0.35 * zz * zz, zz)); }
-          F2.add(cap(0.03, d - 0.08, mFat, 0, 0.0, w / 2 - 0.02, 0, 0, HP));
-          if (flip) F2.rotation.y = Math.PI;
-          g.add(F2); return F2;
-        };
+        // CARCASS_702: האברים שביד הם אותם חלקים עצמם שהיו על הטלה התלוי (shared/frag/carcass.js), ומה שתלוי בהם לפי תמיד ד, ג (88:25). בלי הכרעיים - הם נחתכו לפני כן, ובבזך
+        const CK = tm_carcass(), cm = (geo, k) => { const o = mesh(geo, CK.mat); if (k) o.scale.setScalar(k); return o; };
+        const leg = (g, x, y, z, rz, len = 1, fore = false) => { const Lg = new Group(); Lg.position.set(x, y, z); Lg.rotation.z = rz; Lg.add(cm(fore ? CK.limb.legF : CK.limb.legH, fore ? len / 0.85 : len)); g.add(Lg); return Lg; };
+        const head = (g, x, y, z) => { const o = cm(CK.limb.head, 1.1); o.position.set(x, y, z); g.add(o); return o; };
         // HANDS_LIMBS_503: שני חלקי זוג אברים, כל אחד בקבוצה משלו (ראו 1..5 למטה). איך כל אחד תלוי בידו (בגוף הנושא;
         // בחירות מודל לפי המשנה): הראש בקרניו, חתך הצוואר למעלה והחוטם למטה ולאחור אל זרועו; רגל
         // בשוקה שמעל הפרסה, הירך למטה, צד העור החוצה (ממנו והלאה); האליה בעיקרה, משתלשלת; החזה
         // והצוואר בקצותיהם, תלויים; דופן בשפתה, תלויה, צד העור החוצה
         const TURN = { head: [[1, 0, 0], [0, -0.32, 0.95]], tail: [[1, 0, 0], [0, 0, 1]],
-          legR: [[0, 1, 0], [-1, 0, 0]], legL: [[0, 1, 0], [1, 0, 0]], breast: [[0, 1, 0], [0, 0, 1]], neck: [[0, 1, 0], [1, 0, 0]],
+          legR: [[0, 1, 0], [-1, 0, 0]], legL: [[0, 1, 0], [1, 0, 0]], breast: [[0, 1, 0], [0, 0, 1]], neck: [[0, -1, 0], [0, 0, -1]],   // CARCASS_702: הגרה אחוזה בצלעותיה, והצוואר והקנה תלויים
           flankR: [[0, 1, 0], [-1, 0, 0]], flankL: [[0, -1, 0], [1, 0, 0]] };
         const pair = (bR, plR, hpR, tR, bL, plL, hpL, tL) => {
           const g = new Group(), parts = {};
@@ -1927,13 +1886,13 @@
         const helev = (g) => blobs(g, [[-0.2, 0.03, 0.05, 0.13, 0.4], [0.19, 0.03, 0.07, 0.13, -0.5], [0.0, 0.045, -0.1, 0.14, 0.1], [-0.07, 0.06, 0.12, 0.11, 1.0], [0.1, 0.06, -0.02, 0.11, 2.0], [-0.16, 0.05, -0.11, 0.09, 1.6]]);
         const kidneys = (g, y) => { for (const [x, z, ry] of [[-0.075, 0.03, 0.5], [0.06, -0.05, -0.4]]) { const o = mesh(new SphereGeometry(0.05, 14, 10).scale(1.45, 0.78, 0.95), mKid, x, y, z); o.rotation.y = ry; g.add(o); }
           const lb = mesh(new SphereGeometry(0.075, 14, 9).scale(1.35, 0.3, 0.9), mKid, 0.01, y - 0.01, 0.1); lb.rotation.set(0.1, 0.8, 0.12); g.add(lb); };
-        const breast = (g, x, y, z) => { const q = new Group(); q.position.set(x, y, z); q.add(mesh(new SphereGeometry(0.2, 16, 9, 0, Math.PI * 2, 0, HP).scale(1.15, 0.5, 0.95), mMeat, 0, 0, 0)); for (let k = 0; k < 4; k++) q.add(mesh(new BoxGeometry(0.028, 0.018, 0.3), mBone, -0.12 + k * 0.08, 0.092 - Math.abs(k - 1.5) * 0.018, 0)); g.add(q); };
+        const breast = (g, x, y, z) => { const o = cm(CK.limb.breast, 0.82); o.position.set(x, y, z); g.add(o); };
         return {
           eim: () => { const g = new Group(); helev(g); kidneys(g, 0.115); return g; },
           tnf: () => { const g = new Group(); helev(g); breast(g, -0.13, 0.085, 0.02); leg(g, -0.06, 0.15, 0.13, 0.0, 0.62); kidneys(g, 0.235); return g; },
           chsk: () => { const g = new Group(); breast(g, -0.13, 0.02, 0.0); leg(g, -0.06, 0.09, 0.12, 0.0, 0.62); return g; },
-          krb: () => { const g = new Group(); for (let k = 0; k < 6; k++) { const c2 = mesh(new TorusGeometry(0.06 + (k % 3) * 0.02, 0.03, 8, 16), k % 2 ? mMeat2 : std(0xd99a8a, { roughness: 0.5 }), Math.cos(k * 1.7) * 0.05, -0.05 - k * 0.045, Math.sin(k * 1.7) * 0.05); c2.rotation.set(HP * 0.4 + (k % 3) * 0.5, k * 1.1, 0.4); g.add(c2); } return g; },   // הקרביים ביד המנתח
-          kra: () => { const g = new Group(); for (let k = 0; k < 4; k++) { const q = new Group(); q.add(cap(0.03, 0.26, mMeat2, 0, -0.16, 0)); q.add(mesh(new SphereGeometry(0.034, 8, 6), mBone, 0, -0.01, 0)); const hf = mesh(new ConeGeometry(0.036, 0.075, 7), mHoof, 0, -0.33, 0); hf.rotation.x = Math.PI; q.add(hf); q.position.set(((k % 2) - 0.5) * 0.07, 0, (k >> 1) * 0.07 - 0.035); q.rotation.set((k >> 1) * 0.16 - 0.08, k * 1.3, ((k % 2) - 0.5) * -0.2); g.add(q); } return g; },   // ארבע הכרעיים
+          krb: () => { const g = new Group(); g.add(cm(CK.limb.gutH)); return g; },   // הקרביים ביד המנתח
+          kra: () => { const g = new Group(); for (let k = 0; k < 4; k++) { const q = cm(k < 2 ? CK.limb.shF : CK.limb.shH); q.position.set(((k % 2) - 0.5) * 0.07, -0.13, (k >> 1) * 0.07 - 0.035); q.rotation.set((k >> 1) * 0.16 - 0.08, k * 1.3, -HP + ((k % 2) - 0.5) * -0.2, "YXZ"); g.add(q); } return g; },   // ארבע הכרעיים
           // HANDS_LIMBS_503 (יוני, 14.12.2026: ״לא מחובר לידים שלו - בדוק בכולם״): עד עכשיו כל אבר היה חתיכה אחת ביד ימין בלבד,
           // יד שמאל ריקה והבשר תלוי לפניהן. עכשיו כל חלק בידו, כבתמיד ד, ג (88:25): ״הראש בימינו, וחוטמו
           // כלפי זרועו, וקרניו בין אצבעותיו, ובית שחיטתו מלמעלן... והרגל של ימין בשמאלו, ובית עורו לחוץ. השני, בשתי ידים, של ימין בימינו, של
@@ -1941,34 +1900,29 @@
           // בימינו, והגרה בשמאלו... החמישי, בשתי דפנות. של ימין בימינו, ושל שמאל בשמאלו, ובית עורן לחוץ״. A part: its place in the group (on
           // הכבש, כמו קודם), הנקודה שבה היד אוחזת בו (hp), וסיבובו בגוף הנושא (x: שמאלו, y: למעלה, z: לפניו) -
           // לאן הולכים צירי x ו־y שלו (bx, by)
-          1: () => pair(head, [-0.2, 0.16, 0.06, 0], [0, 0.118, -0.07], "head",
-                        (q) => leg(q, 0, 0, 0, 0), [-0.05, 0.12, -0.16, 0.08], [0.62, 0, 0], "legL"),
-          2: () => pair((q) => leg(q, 0, 0, 0, 0, 0.85, true), [-0.32, 0.1, -0.09, 0.1], [0.52, 0, 0], "legR",
-                        (q) => leg(q, 0, 0, 0, 0, 0.85, true), [-0.28, 0.12, 0.1, 0.06], [0.52, 0, 0], "legL"),
-          3: () => pair((q) => { const tl = lathe([[0.0, -0.02], [0.12, 0.02], [0.17, 0.12], [0.16, 0.24], [0.11, 0.33], [0.05, 0.38], [0.02, 0.44], [0.0, 0.45]], mFat, 16); tl.geometry.rotateX(HP); tl.scale.set(1.1, 0.45, 1); q.add(tl); },   // the fat tail of the sheep, broad and flat
-                        [-0.18, 0.08, -0.2, 0, 0.4], [0, 0, 0.03], "tail",
-                        (q) => leg(q, 0, 0, 0, 0), [-0.05, 0.12, 0.12, 0.06], [0.62, 0, 0], "legL"),
-          4: () => pair((q) => { q.add(mesh(new SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, HP).scale(1.15, 0.55, 1), mMeat, 0, 0, 0));
-                          for (let k = 0; k < 4; k++) q.add(mesh(new BoxGeometry(0.03, 0.02, 0.32), mBone, -0.13 + k * 0.085, 0.1 - Math.abs(k - 1.5) * 0.02, 0)); },
-                        [-0.13, 0.06, 0, 0], [0.2, 0.02, 0], "breast",
-                        (q) => { q.add(cap(0.075, 0.22, mMeat2, 0, 0, 0, 0, 0, HP)); q.add(cap(0.03, 0.3, mFat, 0.02, 0.07, 0, 0, 0, HP));   // the neck, and the windpipe on it
-                          for (let k = 0; k < 4; k++) { const rg = mesh(new TorusGeometry(0.032, 0.008, 4, 10), mBone, -0.1 + k * 0.07, 0.07, 0); rg.rotation.y = HP; q.add(rg); } },
-                        [0.2, 0.1, 0.02, 0], [0.17, 0, 0], "neck"),
-          5: () => pair((q) => ribs(q, 0, 0, 0, 0.36, 0.5, false), [0, 0.06, -0.2, 0], [0.22, 0, 0], "flankR",
-                        (q) => ribs(q, 0, 0, 0, 0.36, 0.5, true), [0, 0.14, 0.18, 0], [-0.22, 0, 0], "flankL"),
-          6: () => { const g0 = new Group(), g = new Group(), kr = new Group(); g0.add(g); g0.add(kr); g0.userData.in6 = g; g0.userData.kr6 = kr; g0.add(mesh(new CylinderGeometry(0.3, 0.22, 0.12, 16, 1, true), MAT.silver, 0, 0.06, 0)); g0.add(mesh(new CylinderGeometry(0.22, 0.22, 0.02, 16), MAT.silver, 0, 0.005, 0));   // the bazakh, a broad shallow dish
+          1: () => pair(head, [-0.2, 0.16, 0.06, 0], [0, 0.1, 0.0], "head",
+                        (q) => leg(q, 0, 0, 0, 0), [-0.05, 0.12, -0.16, 0.08], [0.45, 0, -0.022], "legL"),
+          2: () => pair((q) => leg(q, 0, 0, 0, 0, 0.85, true), [-0.32, 0.1, -0.09, 0.1], [0.4, 0, 0.014], "legR",
+                        (q) => leg(q, 0, 0, 0, 0, 0.85, true), [-0.28, 0.12, 0.1, 0.06], [0.4, 0, 0.014], "legL"),
+          3: () => pair((q) => q.add(cm(CK.limb.tail)), [-0.18, 0.08, -0.2, 0, 0.4], [0, 0, -0.02], "tail",   // the fat tail of the sheep, broad and flat (CARCASS_702: ״ואצבע הכבד ושתי כליות עמו״)
+                        (q) => leg(q, 0, 0, 0, 0), [-0.05, 0.12, 0.12, 0.06], [0.45, 0, -0.022], "legL"),
+          4: () => pair((q) => q.add(cm(CK.limb.breast)), [-0.13, 0.06, 0, 0], [0.19, 0.02, 0], "breast",
+                        (q) => q.add(cm(CK.limb.neck)), [0.24, 0.12, 0.02, 0], [-0.1, 0.16, 0], "neck"),   // CARCASS_702: ״והגרה בשמאלו, וצלעותיה בין אצבעותיו״; ״והקנה והלב והראה תלוים בה״
+          5: () => pair((q) => q.add(cm(CK.limb.flR)), [0, 0.06, -0.2, 0], [0.29, -0.01, 0.04], "flankR",   // ״והכבד תלויה בה״
+                        (q) => q.add(cm(CK.limb.flL)), [0, 0.14, 0.18, 0], [-0.29, -0.01, 0.04], "flankL"),   // ״והשדרה עמה, והטחול תלוי בה״
+          6: () => { const g0 = new Group(), g = new Group(), kr = new Group(); g0.add(g); g0.add(kr); g0.userData.in6 = g; g0.userData.kr6 = kr; g0.add(mesh(tm_vkDish(0.3, 0.22, 0.12), MAT.silver));   // the bazakh, a broad shallow dish
             // SHANKS_702: ״הששי, בקרבים הנתונים בבזך וכרעים על גביהם מלמעלה״ (תמיד ד, ג) - ארבע הכרעיים מונחות על הקרביים (עד כאן לא היו)
-            for (let k = 0; k < 4; k++) { const q = new Group(); q.add(cap(0.028, 0.24, mMeat2, 0, 0, 0, 0, 0, HP)); const hf = mesh(new ConeGeometry(0.034, 0.07, 7), mHoof, 0.185, 0, 0); hf.rotation.z = -HP; q.add(hf); q.add(mesh(new SphereGeometry(0.032, 8, 6), mBone, -0.14, 0, 0)); q.position.set(0, (k % 2) * 0.03, (k - 1.5) * 0.085); q.rotation.y = k % 2 ? 0.14 : Math.PI - 0.1; kr.add(q); }
-            for (let k = 0; k < 5; k++) { const c2 = mesh(new TorusGeometry(0.07 + (k % 3) * 0.025, 0.035, 8, 18), k % 2 ? mMeat2 : std(0xd99a8a, { roughness: 0.5 }), Math.cos(k * 1.7) * 0.11, 0.08 + (k % 2) * 0.03, Math.sin(k * 1.7) * 0.11); c2.rotation.set(HP + (k % 3) * 0.2, 0, k * 0.6); g.add(c2); }
-            g.add(mesh(new SphereGeometry(0.09, 10, 8).scale(1.3, 0.6, 1), std(0x6e2a26, { roughness: 0.45 }), -0.04, 0.1, 0.02));   // the liver among them
+            for (let k = 0; k < 4; k++) { const q = cm(k < 2 ? CK.limb.shF : CK.limb.shH, 1.15); q.position.set(0, (k % 2) * 0.03, (k - 1.5) * 0.085); q.rotation.y = k % 2 ? 0.14 : Math.PI - 0.1; kr.add(q); }
+            g.add(cm(CK.limb.gut));   // בני המעיים - צינור אחד מפותל, והכבד והכרס ביניהם
             return g0; }
         };
       })();
       for (let i = 1; i <= 9; i++) {
         let o;
-        if (i === 7) o = (() => { const g = new Group(); g.add(mesh(new CylinderGeometry(0.3, 0.24, 0.26, 12), MAT.silver, 0, 0.13, 0)); g.add(mesh(new CylinderGeometry(0.27, 0.27, 0.04, 12), MAT.flour, 0, 0.26, 0)); return g; })();
-        else if (i === 8) o = (() => { const g = new Group(); g.add(mesh(new CylinderGeometry(0.34, 0.34, 0.06, 14), MAT.silver)); for (let k = 0; k < 5; k++) g.add(mesh(new CylinderGeometry(0.12, 0.12, 0.05, 10), MAT.cake, Math.cos(k * 1.26) * 0.18, 0.06, Math.sin(k * 1.26) * 0.18)); return g; })();
-        else if (i === 9) o = (() => { const g = new Group(); g.add(mesh(new LatheGeometry([V2(0.001, 0), V2(0.16, 0.02), V2(0.19, 0.2), V2(0.1, 0.42), V2(0.12, 0.5)], 12), MAT.gold)); return g; })();
+        if (i === 7) o = (() => { const g = new Group(); g.add(mesh(tm_vkLathe([[0.17, 0], [0.22, 0.004], [0.226, 0.026], [0.214, 0.04], [0.236, 0.075], [0.272, 0.15], [0.294, 0.23], [0.302, 0.252], [0.302, 0.264], [0.292, 0.268], [0.28, 0.25], [0.26, 0.16]], 40, { bot: true, top: true }), MAT.silver));
+          const fl7 = new SphereGeometry(0.276, 36, 10, 0, Math.PI * 2, 0, HP).scale(1, 0.26, 1), P7 = fl7.attributes.position; for (let k = 0; k < P7.count; k++) P7.setY(k, P7.getY(k) * (1 + 0.1 * Math.sin(P7.getX(k) * 21 + 1) * Math.cos(P7.getZ(k) * 17))); fl7.computeVertexNormals(); g.add(mesh(fl7, MAT.flour, 0, 0.236, 0)); return g; })();   // VESSEL_KIT_702: ״מלא וגדוש״ - הסולת עולה מעל השפה
+        else if (i === 8) o = (() => { const g = new Group(); g.add(mesh(tm_vkLathe([[0.2, -0.03], [0.26, -0.028], [0.31, -0.01], [0.342, 0.03], [0.346, 0.04], [0.338, 0.043], [0.318, 0.028], [0.29, 0.02]], 44, { bot: true, top: true }), MAT.silver)); for (let k = 0; k < 5; k++) g.add(mesh(tm_vkLathe([[0.085, -0.026], [0.108, -0.02], [0.119, -0.004], [0.116, 0.012], [0.098, 0.024], [0.05, 0.028], [0.0008, 0.026]], 26, { bot: true }), MAT.cake, Math.cos(k * 1.26) * 0.18, 0.06, Math.sin(k * 1.26) * 0.18)); return g; })();
+        else if (i === 9) o = (() => { const g = new Group(); g.add(mesh(tm_vkLathe([[0.09, 0], [0.13, 0.003], [0.135, 0.018], [0.12, 0.032], [0.145, 0.06], [0.178, 0.12], [0.19, 0.185], [0.182, 0.25], [0.155, 0.32], [0.118, 0.38], [0.098, 0.42], [0.098, 0.45], [0.108, 0.48], [0.124, 0.498], [0.124, 0.508], [0.114, 0.51], [0.094, 0.48], [0.084, 0.44], [0.1, 0.38], [0.15, 0.3], [0.17, 0.18], [0.1, 0.04]], 40, { bot: true, top: true }), MAT.gold)); return g; })();
         else o = LIMB[i]();
         prop("p" + i, o, i === 9 ? { p: [0, 0.02, 0], r: [0, 0, 0] } : { p: [0, -0.16, 0.24], r: [0, 0, 0] });   // JUG_IN_HAND_451 (the user 26.11.2026, a picture of the wine: the jug hung in the air before his hand): the jug by its neck in the hand; the limbs and the trays before the hands, as they were
         if (i === 6) props.p6.handle = { at: [0, 0.12, -0.3], dir: [1, 0, 0] };   // HANDS_LIMBS_503: בזך הקרביים ביד אחת (של המעלה אותם) - בשפתו
@@ -1977,7 +1931,7 @@
       // 341:107: "אבל עולות היחיד אם רצו להוליך נתחיה בפחות מאלו או ביותר מוליכין"); the shelamim's waving - the fats with the breast and
       // the thigh (9:6, 341:153), and the fats alone, to the fire. The dish and the forms - model choices
       {
-        const dish = (r) => { const g = new Group(); g.add(mesh(new CylinderGeometry(r, r * 0.82, 0.12, 22, 1, true), MAT.silver, 0, 0.06, 0)); g.add(mesh(new CylinderGeometry(r * 0.82, r * 0.82, 0.02, 22), MAT.silver, 0, 0.01, 0)); return g; };
+        const dish = (r) => { const g = new Group(); g.add(mesh(tm_vkDish(r, r * 0.82, 0.12), MAT.silver)); return g; };
         // TWO_HANDS_502: הבזך בשתי הידיים, בשפתו משני צדיו - קטן מעט (רדיוס 0.5 במקום 0.6), שיהיה בהישג שתי הזרועות; האיברים בתוכו בהתאם
         const bz = dish(0.5);
         for (const [i, x, z, ry, sc] of [[1, -0.19, -0.14, 0.4, 0.7], [2, 0.15, -0.17, -0.3, 0.7], [3, -0.1, 0.17, 1.2, 0.7], [4, 0.19, 0.14, 2.2, 0.64], [5, 0, 0, 0.2, 0.6]]) { const o = LIMB[i](); o.scale.setScalar(sc); o.position.set(x, 0.07, z); o.rotation.y = ry; o.userData.noBB = true; bz.add(o); }
@@ -2667,7 +2621,7 @@
       N.kiyorLit = 0;   // KIYOR_LIGHT_S2
       resetHung();
     };
-    const resetHung = () => Object.assign(N, { hung: 0, flay: 0, hHead: 0, hFore: 0, hRH: 0, p6k: 1, p6i: 1, pv: {} });   // TAMID_HEFSHET_488; pv - PASS_LIMB_702
+    const resetHung = () => Object.assign(N, { hung: 0, flay: 0, hHead: 0, hFore: 0, hRH: 0, hShk: 0, hOpen: 0, hBrs: 0, hFlR: 0, hNck: 0, hFlL: 0, p6k: 1, p6i: 1, pv: {} });   // TAMID_HEFSHET_488; pv - PASS_LIMB_702
     const snap = () => { for (const id in W.figs) { const s = W.figs[id].st, o = S0[id]; o.vis = s.vis; o.x = s.x; o.z = s.z; o.yaw = s.yaw; } };
     // the script API of one stage at its second `tau` (every call does nothing before its own time)
     const API = (tau, id, prevId) => {
@@ -3694,7 +3648,9 @@
       a.ramp("flay", 0.62, 1, 14.8, 18.6);
       a.set("hFore", 1, 20.8);
       a.set("hRH", 1, 23.6);
-      a.set("hung", 0, 41.9);
+      // CARCASS_702: ״קרעו ונמצא כולו גלוי לפניו״; וכל נתח - ברגע שהוא נחתך וניתן (הזמנים: PASS, למטה)
+      a.set("hShk", 1, 13.2); a.set("hOpen", 1, 25.4); a.set("hBrs", 1, 30.2); a.set("hFlR", 1, 33.4); a.set("hNck", 1, 35.8); a.set("hFlL", 1, 38.4);
+      a.set("hung", 0, 41.42);
       // FLAY_HANDS_501 (יוני, 9.12.2026: ״בהפשט, הידיים מחבקות את הטלה במקום להפשיט אותו, וגם אותו דבר הסכין, בכלל לא נמצא אחרי הטלה״):
       // יד ימין עם הסכין על הטלה התלוי, בקו שבו העור נפרד (הוא יורד עם ההפשט), ויד שמאל מושכת את העור מעליו; בין ההפשטות - הסכין
       // במקום האבר שהוא מנתח עכשיו (הראש למטה, הרגליים האחוריות למעלה). הגבהים - בחירת מודל
@@ -5030,12 +4986,17 @@
       { const P6 = W.props.p6 && W.props.p6.o; if (P6 && P6.userData.kr6) { P6.userData.kr6.visible = N.p6k > 0.5; P6.userData.kr6.position.y = N.p6i > 0.5 ? 0.17 : 0.055; P6.userData.in6.visible = N.p6i > 0.5; } }   // SHANKS_702
       L.H.visible = N.hung > 0.5;
       if (!L.H.visible) { if (clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; clipOn = false; } return; }
-      const h = HOOK(); L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(-0.17, Math.PI, 0);
+      const h = HOOK(); L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(-0.33, Math.PI, 0);   // CARCASS_702: גבו נשען על קצה האונקלי שמתחתיו (0.17 עד כאן - והוא עבר בתוך הגוף)
       if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) { ctx2.renderer.localClippingEnabled = true; clipOn = true; }
       L.H.updateWorldMatrix(true, false);
       const top = _hgV.setFromMatrixPosition(L.H.matrixWorld).y + 0.32;
       L.cut.constant = N.flay <= 0 ? 1e4 : top - N.flay * L.len;
+      L.fleece.W.visible = N.flay < 0.995;   // (בסוף ההפשט אין עוד עור)
+      if (N.flay > 0 && N.flay < 0.995) { L.fleece.b.body.updateWorldMatrix(true, false); L.skirt.at(L.cut.constant); } else L.skirt.m.visible = false;
       for (const q of [L.meat.b, L.fleece.b]) { q.head.visible = !(N.hHead > 0.5); q.legs[0].visible = q.legs[1].visible = !(N.hFore > 0.5); q.legs[3].visible = !(N.hRH > 0.5); }
+      // CARCASS_702: כל מה שניתן - חסר בגוף: הכרעיים (ואז גם עור הידיים יורד), דופן הבטן כשהיא נקרעת, החזה, הדופן הימנית, הגרה, והדופן השמאלית והשדרה עמה (תמיד ד, ב–ג)
+      if (N.hShk > 0.5) L.fleece.b.legs[0].visible = L.fleece.b.legs[1].visible = false;
+      { const P7 = L.meat.b.P; for (const x of L.meat.b.sh) x.visible = !(N.hShk > 0.5); P7.belly.visible = !(N.hOpen > 0.5); P7.breast.visible = !(N.hBrs > 0.5); P7.flR.visible = !(N.hFlR > 0.5); P7.neck.visible = !(N.hNck > 0.5); P7.flL.visible = P7.spine.visible = !(N.hFlL > 0.5); }
     };
     const QA = new Quaternion(), QB = new Quaternion(), EU = new Euler();
     const _taT = new Vector3(), _taP = new Vector3(), _taD = new Vector3(), _taUp = new Vector3(0, 1, 0);   // TORCH_AIM_441
@@ -6273,7 +6234,8 @@
         // הניתוח, או הוצאת האימורין
         a.face("own", yF, T.give + 0.5);
         a.work("own", (tau) => hands(F + (limbs ? 1.75 + 0.75 * Math.sin((tau - T.cut0) * 1.5) : 1.95), tau), T.cut0, T.cut1);
-        if (limbs) { a.set("hFore", 1, T.cut0 + 0.8); a.set("hRH", 1, T.cut0 + 1.6); a.set("hung", 0, T.cut1); }
+        if (limbs) { a.set("hShk", 1, T.cut0 + 0.3); a.set("hFore", 1, T.cut0 + 0.7); a.set("hRH", 1, T.cut0 + 1.0); a.set("hOpen", 1, T.cut0 + 1.25); a.set("hBrs", 1, T.cut0 + 1.45); a.set("hFlR", 1, T.cut0 + 1.65); a.set("hNck", 1, T.cut0 + 1.85); a.set("hFlL", 1, T.cut0 + 2.05); a.set("hung", 0, T.cut1); }   // CARCASS_702
+        else a.set("hOpen", 1, T.cut0 + 0.5);
         a.tag("own", limbs ? "הבעלים — מנתח" : "הבעלים — מוציא את האימורין", T.cut0, T.take);
         const load = limbs ? "bzk" : "eim";
         a.hold("own", load, "R", T.cut1, { turn: Math.PI }); a.pose("own", "carry", T.cut1, T.take); a.face("own", toYaw(at, to), T.cut1 + 0.1);

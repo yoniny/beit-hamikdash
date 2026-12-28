@@ -1,0 +1,154 @@
+  // ===== VESSEL_KIT_702 (shared/frag/vessel-kit.js) - ערכת הכלים, לשני הבתים. יוני, 27.12.2026, 23:45: ״אני רוצה שיכלול תיקון ושיפוור אלמנטים!״
+  // עד כאן שולחן היה לוח וארבע קורות, ננס - גליל וקורה, אונקלי - שני מוטות ישרים, וכלי - גליל בעל שנים־עשר צדדים. כאן הצורות עצמן: שפה מעוגלת ומכוירת,
+  // רגל חרוטה, וו של ברזל שנכפף וקצהו חד, כלי שיש לו דופן, שפה ופנים. המידות, המקומות ונקודות האחיזה נשארו כמו שהיו - הצורה בלבד, והיא בחירת מודל.
+  //   tm_silver(o)                          הכסף: כמתכון של המזרק שאישר (MIZRAK_SILVER_A2) - לא מראה שחורה. עד כאן כלי הכסף והשולחן של כסף נראו שחורים
+  //   tm_vgold(src)                         זהב של כלי: זהב הבית (M.gold), בלי מרקם הלוחות
+  //   tm_vkLathe(prof, seg, o)              גוף סיבוב: prof - [רדיוס, גובה], למעלה מבחוץ ולמטה מבפנים. זוויות חדות נשארות חדות
+  //   tm_vkBox(w, d, r, prof, o)            גוף מלבני בעל פינות מעוגלות: prof - [כמה פנימה, גובה]. o.grain - הסיבים (או הגידים) לאורך הגובה; o.top, o.bot - מכסה
+  //   tm_vkTube(pts, R, o)                  מוט כפוף בעובי משתנה: R - מספר, או R(u)
+  //   tm_vkTop / tm_vkLeg / tm_vkPost / tm_vkStone / tm_vkHook   לוח של שולחן, רגל, קורת ארז, עמוד ננס, אונקלי
+  //   tm_vkPan(mat) / tm_vkCoals(...)       מחתה וגחלים.  tm_vkBlade(...) - להב של סכין
+  function tm_silver(o) {
+    o = o || {};
+    const m = new MeshStandardMaterial({ color: 0xe6eaef, metalness: 0.55, roughness: o.rough == null ? 0.25 : o.rough, envMapIntensity: 1.3, emissive: 0x59606a, emissiveIntensity: o.glow == null ? 0.38 : o.glow, side: o.side || 0 });
+    m.userData.silver = true; return m;
+  }
+  function tm_vgold(src, o) {
+    const m = new MeshStandardMaterial({ color: 0xf0c04e, metalness: 0.62, roughness: 0.27, envMapIntensity: 1.35, emissive: 0x5a400f, emissiveIntensity: 0.5 });
+    if (src && src.envMap) m.envMap = src.envMap;
+    if (o && o.side) m.side = o.side; return m;
+  }
+  // הבסיס: טבעות של נקודות [x, z, nx, nz] לאורך חתך; ring(h) - הטבעת במידה h, out(h) - כמה היא יוצאת החוצה
+  function tm_vkLoft(ring, out, prof, o) {
+    o = o || {};
+    const n = prof.length, seg = [], cr = Math.cos((o.crease == null ? 38 : o.crease) * Math.PI / 180), pos = [], nor = [], uv = [], idx = [];
+    for (let i = 0; i < n - 1; i++) { const dx = out(prof[i + 1][0]) - out(prof[i][0]), dy = prof[i + 1][1] - prof[i][1], l = Math.hypot(dx, dy) || 1e-9; seg.push([dy / l, -dx / l, l]); }
+    const R = prof.map((p) => ring(p[0])), N = R[0].length, per = [0]; let best = 0;
+    for (let j = 1; j < R.length; j++) if (out(prof[j][0]) > out(prof[best][0])) best = j;
+    for (let k = 1; k <= N; k++) { const a = R[best][k - 1], b = R[best][k % N]; per.push(per[k - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    const put = (j, nn, v) => { const s = pos.length / 3; for (let k = 0; k <= N; k++) { const p = R[j][k % N]; pos.push(p[0], prof[j][1], p[1]); nor.push(p[2] * nn[0], nn[1], p[3] * nn[0]); if (o.grain) uv.push(v, per[k]); else uv.push(per[k], v); } return s; };
+    const at = (i, j) => {   // הנורמל של קטע i בקצהו j: ממוצע עם השכן, אם הזווית ביניהם קטנה
+      const a = seg[i], b = seg[j === i ? i - 1 : i + 1]; if (!b || a[0] * b[0] + a[1] * b[1] < cr) return a;
+      const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l];
+    };
+    let v = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const s0 = put(i, at(i, i), v), s1 = put(i + 1, at(i, i + 1), v + seg[i][2]); v += seg[i][2];
+      for (let k = 0; k < N; k++) idx.push(s0 + k, s1 + k, s0 + k + 1, s0 + k + 1, s1 + k, s1 + k + 1);
+    }
+    const cap = (j, up) => { const s = pos.length / 3; let cx = 0, cz = 0; for (const p of R[j]) { cx += p[0] / N; cz += p[1] / N; }
+      const add = (x, z) => { pos.push(x, prof[j][1], z); nor.push(0, up, 0); if (o.capTurn) uv.push(z, x); else uv.push(x, z); };
+      add(cx, cz); for (let k = 0; k <= N; k++) add(R[j][k % N][0], R[j][k % N][1]);
+      for (let k = 0; k < N; k++) if (up > 0) idx.push(s, s + k + 2, s + k + 1); else idx.push(s, s + k + 1, s + k + 2); };
+    if (o.top) cap(n - 1, 1); if (o.bot) cap(0, -1);
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+  }
+  function tm_vkLathe(prof, seg, o) {
+    const N = seg || 36, U = []; for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; U.push([Math.cos(a), Math.sin(a)]); }
+    return tm_vkLoft((r) => U.map((c) => [c[0] * r, c[1] * r, c[0], c[1]]), (r) => r, prof, o);
+  }
+  function tm_vkBox(w, d, r, prof, o) {
+    const K = (o && o.k) || 3;
+    return tm_vkLoft((h) => {
+      const hw = Math.max(1e-3, w / 2 - h), hd = Math.max(1e-3, d / 2 - h), q = Math.min(Math.max(r - Math.max(0, h), 0.25 * r), hw, hd), P = [];
+      for (const [cx, cz, a0] of [[hw - q, hd - q, 0], [-(hw - q), hd - q, 90], [-(hw - q), -(hd - q), 180], [hw - q, -(hd - q), 270]]) for (let i = 0; i <= K; i++) { const a = (a0 + i / K * 90) * Math.PI / 180; P.push([cx + Math.cos(a) * q, cz + Math.sin(a) * q, Math.cos(a), Math.sin(a)]); }
+      return P;
+    }, (h) => -h, prof, Object.assign({ capTurn: !!(o && o.grain) && d > w }, o));
+  }
+  function tm_vkTube(pts, R, o) {
+    o = o || {};
+    const C = new CatmullRomCurve3(pts.map((p) => new Vector3(p[0], p[1], p[2])), false, "centripetal"), S = o.seg || 18, M = o.rad || 8, pos = [], nor = [], uv = [], idx = [];
+    const t0 = new Vector3(), t1 = new Vector3(), nn = new Vector3(), bb = new Vector3(), p = new Vector3(), ax = new Vector3(), q = new Quaternion(), len = C.getLength(), f = typeof R === "function" ? R : () => R;
+    C.getTangentAt(0, t0); nn.set(Math.abs(t0.y) > 0.9 ? 1 : 0, Math.abs(t0.y) > 0.9 ? 0 : 1, 0); nn.addScaledVector(t0, -nn.dot(t0)).normalize();
+    for (let i = 0; i <= S; i++) {
+      const u = i / S; C.getPointAt(u, p); C.getTangentAt(u, t1); ax.crossVectors(t0, t1); const l = ax.length(); if (l > 1e-6) { q.setFromAxisAngle(ax.divideScalar(l), Math.asin(Math.min(1, l))); nn.applyQuaternion(q); } nn.addScaledVector(t1, -nn.dot(t1)).normalize(); bb.crossVectors(t1, nn); t0.copy(t1);
+      const r = f(u); for (let k = 0; k <= M; k++) { const a = k / M * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), x = nn.x * c + bb.x * s, y = nn.y * c + bb.y * s, z = nn.z * c + bb.z * s; pos.push(p.x + x * r, p.y + y * r, p.z + z * r); nor.push(x, y, z); uv.push(u * len, k / M * 0.3); }
+    }
+    for (let i = 0; i < S; i++) for (let k = 0; k < M; k++) { const a = i * (M + 1) + k, b = a + M + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    for (const [i, sg] of [[0, -1], [S, 1]]) { const s = pos.length / 3; C.getPointAt(i / S, p); C.getTangentAt(i / S, t1); t1.multiplyScalar(sg); pos.push(p.x, p.y, p.z); nor.push(t1.x, t1.y, t1.z); uv.push(0, 0);   // הקצוות סגורים
+      for (let k = 0; k <= M; k++) { const j = (i * (M + 1) + k) * 3; pos.push(pos[j], pos[j + 1], pos[j + 2]); nor.push(t1.x, t1.y, t1.z); uv.push(0, 0); }
+      for (let k = 0; k < M; k++) if (sg > 0) idx.push(s, s + k + 1, s + k + 2); else idx.push(s, s + k + 2, s + k + 1); }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+  }
+  // לוח של שולחן, t עוביו: שפה מעוגלת, ותחתיה כיור צר. תחתיתו ב־0
+  function tm_vkTop(w, t, d, o) { const c = Math.min(0.09, w * 0.07, d * 0.07); return tm_vkBox(w, d, 0.05, [[c, 0], [c * 0.62, t * 0.2], [c * 0.62, t * 0.3], [c * 0.15, t * 0.44], [0, t * 0.5], [0, t * 0.84], [c * 0.14, t * 0.95], [c * 0.42, t]], Object.assign({ top: true, bot: true, k: 3 }, o)); }
+  // רגל חרוטה, מתחתית 0 עד h; r - חצי עובייה הגדול
+  function tm_vkLeg(h, r, seg) { return tm_vkLathe([[0.86, 0], [1, 0.02], [1, 0.07], [0.78, 0.1], [0.62, 0.15], [0.6, 0.2], [0.82, 0.38], [0.88, 0.5], [0.8, 0.66], [0.6, 0.8], [0.62, 0.84], [0.86, 0.87], [1, 0.91], [1, 1]].map((p) => [p[0] * r, p[1] * h]), seg || 14, { bot: true }); }
+  // קורה מרובעת של ארז: פינותיה קטומות, וסיביה לאורכה
+  function tm_vkPost(w, h, c) { c = c || 0.045; return tm_vkBox(w, w, c, [[c * 0.7, 0], [0, c * 0.7], [0, h - c * 1.4], [c * 0.35, h - c * 0.45], [c * 1.5, h]], { grain: true, top: true, bot: true, k: 2 }); }
+  // עמוד ננס של אבן: בסיס, גוף שמתמעט מעט, וטבעת בראשו. r0 - למטה, r1 - למעלה
+  function tm_vkStone(r0, r1, h, seg) {
+    const b = r0 * 1.06, y = (q) => q * h; return tm_vkLathe([[b, 0], [b, y(0.09)], [b * 0.97, y(0.105)], [b * 0.985, y(0.13)], [b * 0.97, y(0.155)], [r0 * 0.95, y(0.18)], [r0 * 0.93, y(0.22)], [r1 * 0.95, y(0.84)], [r1 * 0.97, y(0.87)], [r1 * 1.04, y(0.89)], [r1 * 1.05, y(0.93)], [r1 * 1.0, y(0.95)], [r1 * 1.03, y(0.97)], [r1 * 1.03, h]], seg || 28, { top: true });
+  }
+  // אונקלי של ברזל: לוחית מסומרת אל העץ, והוו יוצא ממנה, יורד מעט, ועולה אל קצה חד. יוצא אל +x; הבשר נתלה בתחתית הקשת, ב־x 0.32
+  function tm_vkHook(out, tip, r) {
+    const a = out, P = [], pl = tm_vkBox(0.24, 0.12, 0.03, [[0, 0], [0, 0.012], [0.008, 0.02]], { top: true, k: 3 }); pl.rotateZ(-Math.PI / 2); P.push(pl);
+    for (const y of [-0.085, 0.085]) { const n = tm_vkLathe([[0.021, 0], [0.018, 0.011], [0.009, 0.018], [0.0005, 0.02]], 10); n.rotateZ(-Math.PI / 2); n.translate(0.018, y, 0); P.push(n); }
+    P.push(tm_vkTube([[0.004, 0.01, 0], [a * 0.35, 0.008, 0], [a * 0.68, -0.035, 0], [a * 0.93, -0.03, 0], [a * 1.06, 0.03, 0], [a * 1.07, tip * 0.6, 0], [a * 1.0, tip, 0]], (u) => (u < 0.7 ? r * (1 - 0.12 * u) : r * 0.916 * (1 - Math.pow((u - 0.7) / 0.3, 1.6) * 0.9)), { seg: 20, rad: 8 }));
+    return mergeGeometries(P);
+  }
+  // גחלים: גושים לא אחידים, לוהטים בתחתיתם ובסדקיהם, ומעט אפר על גבם. צבעם בעצמם (הם אור, ולא מוארים)
+  function tm_vkCoals(w, d, h, n, seed) {
+    let q = seed || 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, P = [], c = new Color(), hot = new Color(0xffa62e), mid = new Color(0xf0520e), dk = new Color(0x4a120a), ash = new Color(0x8d7f76);
+    for (let i = 0; i < n; i++) {
+      const g = new IcosahedronGeometry(1, 1), s = Math.min(w, d) * (0.075 + 0.05 * rn()), x = (rn() - 0.5) * (w - s * 2), z = (rn() - 0.5) * (d - s * 2), e = 1 - Math.pow(Math.max(Math.abs(x) / (w / 2), Math.abs(z) / (d / 2)), 2), y = s * 0.5 + rn() * h * e, p = g.attributes.position, C = new Float32Array(p.count * 3), a = rn() * 6.28, k1 = 2 + rn() * 3, k2 = 2 + rn() * 3, sx = s * (0.8 + rn() * 0.7), sy = s * (0.55 + rn() * 0.4), ca = Math.cos(a), sa = Math.sin(a);
+      for (let j = 0; j < p.count; j++) {
+        const px = p.getX(j), py = p.getY(j), pz = p.getZ(j), b = 1 + 0.16 * Math.sin(px * k1 + a) * Math.cos(pz * k2 + a * 2) + 0.1 * Math.sin(py * 5 + a * 3), X = px * sx * b, Y = py * sy * b, Z = pz * s * b;
+        p.setXYZ(j, x + X * ca - Z * sa, y + Y, z + X * sa + Z * ca);
+        const t = 0.5 + 0.5 * Math.sin(px * 7 + a * 5) * Math.cos(pz * 6 + a) + 0.25 * py; c.copy(hot).lerp(mid, Math.min(1, Math.max(0, t + 0.35))); if (py > 0.1) c.lerp(t > 0.55 ? ash : dk, Math.min(0.85, py * (0.45 + 0.5 * t))); C[j * 3] = c.r; C[j * 3 + 1] = c.g; C[j * 3 + 2] = c.b;
+      }
+      g.setAttribute("color", new BufferAttribute(C, 3)); g.computeVertexNormals(); P.push(g);
+    }
+    return mergeGeometries(P);
+  }
+  // מחתה: תיבה פתוחה בעלת פינות מעוגלות ושפה, ובית יד שיוצא ממנה אל טבעת בקצהו. W - רוחבה, H - גובהה, Z0 - מרכזה; בית היד לאורך z בגובה y, מן zA (הקצה) עד התיבה
+  function tm_vkPan(W, H, Z0, y, zA, r) {
+    const T = 0.022, tray = tm_vkBox(W + 0.02, W + 0.02, 0.07, [[0.05, 0], [0.018, 0.008], [0.01, 0.03], [0.004, H - 0.022], [-0.012, H - 0.014], [-0.014, H - 0.004], [0.004, H + 0.004], [T + 0.008, H - 0.006], [T + 0.014, 0.04], [T + 0.03, 0.024]], { bot: true, top: true, k: 5 }); tray.translate(0, 0, Z0);
+    const z1 = Z0 - W / 2, bar = tm_vkTube([[0, y, zA + 0.03], [0, y, zA + 0.3], [0, y, z1 - 0.08], [0, y, z1 + 0.006]], (u) => (u > 0.86 ? r * (1 + (u - 0.86) * 5) : r), { seg: 14, rad: 12 });
+    const ring = new TorusGeometry(r * 1.15, r * 0.42, 8, 18); ring.rotateX(Math.PI / 2); ring.translate(0, y, zA - 0.002);
+    const plate = tm_vkBox(0.13, H * 0.72, 0.03, [[0, 0], [0, 0.008], [0.01, 0.016]], { top: true, k: 3 }); plate.rotateX(-Math.PI / 2); plate.translate(0, y - 0.01, z1 - 0.004);
+    return mergeGeometries([tray, bar, ring, plate]);
+  }
+  // בזך: קערה רחבה ונמוכה. R - חצי רוחב השפה, r - של התחתית, h - גובהה
+  function tm_vkDish(R, r, h) { return tm_vkLathe([[r * 0.8, 0], [r * 0.97, 0.002], [r, h * 0.08], [r * 1.0 + (R - r) * 0.3, h * 0.4], [r + (R - r) * 0.72, h * 0.75], [R * 0.988, h * 0.96], [R * 1.012, h], [R * 1.012, h * 1.07], [R * 0.985, h * 1.08], [R * 0.955, h * 0.98], [r + (R - r) * 0.55, h * 0.66], [r * 0.98, h * 0.28], [r * 0.88, h * 0.2]], 48, { bot: true, top: true }); }
+  // גלגל שיניים (בלי השיניים), צירו לאורך y: טבור, sp חישורים שמתמעטים, וחישוק. R - עד שורש השיניים, t - עוביו
+  function tm_vkGear(R, t, sp) {
+    const h = t / 2, P = [tm_vkLathe([[R * 0.72, -h * 0.86], [R * 0.74, -h], [R * 0.985, -h], [R, -h * 0.88], [R, h * 0.88], [R * 0.985, h], [R * 0.74, h], [R * 0.72, h * 0.86], [R * 0.72, -h * 0.86]], 48),
+      tm_vkLathe([[0.07, -h * 1.5], [R * 0.2, -h * 1.5], [R * 0.23, -h * 1.3], [R * 0.25, -h * 0.9], [R * 0.25, h * 0.9], [R * 0.23, h * 1.3], [R * 0.2, h * 1.5], [0.07, h * 1.5]], 28, { top: true, bot: true })];
+    for (let k = 0; k < sp; k++) P.push(tm_vkBox(R * 0.17, t * 0.62, 0.025, [[0, R * 0.2], [R * 0.022, R * 0.42], [R * 0.018, R * 0.6], [-R * 0.012, R * 0.74]], { k: 3 }).rotateX(Math.PI / 2).rotateY(k / sp * Math.PI * 2));
+    return mergeGeometries(P);
+  }
+  // חבל שזור: פסים אלכסוניים של גידים. u - סביב החבל, v - לאורכו; חוזר כל יחידה
+  function tm_vkRopeTex() {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"); let q = 17; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    c.fillStyle = "#6d5230"; c.fillRect(0, 0, 64, 64);
+    for (let k = -3; k < 6; k++) for (let j = 0; j < 14; j++) { const f = j / 13, e = Math.sin(Math.PI * f); c.strokeStyle = "rgb(" + Math.round(92 + 84 * e) + "," + Math.round(68 + 66 * e) + "," + Math.round(38 + 42 * e) + ")"; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-4, (k + f) * 21.333 + 64 / 3 - 4); c.lineTo(68, (k + f) * 21.333 - 64 / 3 * 0 - 64 / 3 * 2 + 4); c.stroke(); }
+    for (let k = 0; k < 260; k++) { c.globalAlpha = 0.18 + 0.2 * rn(); c.fillStyle = rn() < 0.5 ? "#4a3519" : "#d2b27e"; c.fillRect(rn() * 64, rn() * 64, 1, 1 + rn() * 3); }
+    c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  // להב: גב עבה וחוד דק לאורך; L - אורכו כלפי מטה מן 0, w - רוחבו (z), t - עובי הגב. בלי חוד בקצהו, ופינתו מעוגלת (KNIFE_A2)
+  function tm_vkBlade(L, w, t) {
+    const S = [[0, 1], [0.86, 1], [0.95, 0.9], [0.99, 0.68], [1, 0.5]], pos = [], idx = [], X = [[-0.5, 0], [0.5, 0], [0.42, 0.62], [0, 1], [-0.42, 0.62]];
+    for (const [u, k] of S) for (const p of X) pos.push(p[0] * t, -u * L, (p[1] * k - 0.5) * w);
+    for (let i = 0; i < S.length - 1; i++) for (let k = 0; k < 5; k++) { const a = i * 5 + k, b = i * 5 + (k + 1) % 5; idx.push(a, a + 5, b, b, a + 5, b + 5); }
+    const e = (S.length - 1) * 5; idx.push(e, e + 2, e + 1, e, e + 3, e + 2, e, e + 4, e + 3); idx.push(0, 1, 2, 0, 2, 3, 0, 3, 4);
+    const g0 = new BufferGeometry(); g0.setAttribute("position", new Float32BufferAttribute(pos, 3)); g0.setIndex(idx); const g = g0.toNonIndexed(); g.computeVertexNormals(); g.setAttribute("uv", new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g;
+  }
+  // WOOD_GRAIN_702: מרקם הארז, מקרוב: פסי גוון, סיבים דקים, נקבוביות ומעט עיניים (עד כאן 46 קווים על שמונה אמות). הגוון הכללי - כמו שהיה
+  function tm_cedarDraw(c, s) {
+    let q = 90210; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, W = Math.PI * 2 / s;
+    c.fillStyle = "#7a5230"; c.fillRect(0, 0, s, s);
+    const line = (y, w, col, al, a1, k1, f1, x0, x1) => { c.strokeStyle = col; c.globalAlpha = al; c.lineWidth = w; for (const oy of y < 40 ? [0, s] : y > s - 40 ? [0, -s] : [0]) { c.beginPath(); for (let x = x0; x <= x1; x += 16) { const yy = y + oy + a1 * Math.sin(x * W * k1 + f1) + a1 * 0.4 * Math.sin(x * W * (k1 * 3) + f1 * 2.3); if (x === x0) c.moveTo(x, yy); else c.lineTo(x, yy); } c.stroke(); } };
+    for (let i = 0; i < 44; i++) line(rn() * s, s * (0.008 + 0.034 * rn()), rn() < 0.5 ? "#936842" : "#5d3b20", 0.1 + 0.14 * rn(), 3 + 5 * rn(), 1 + Math.floor(rn() * 2), rn() * 6.28, -16, s + 16);
+    for (let i = 0; i < 560; i++) line(rn() * s, 0.6 + 1.5 * rn(), rn() < 0.68 ? "#3b2312" : "#ab7f50", 0.08 + 0.2 * rn(), 2 + 5 * rn(), 1 + Math.floor(rn() * 3), rn() * 6.28, -16, s + 16);
+    c.lineCap = "round"; for (let i = 0; i < 1500; i++) { const x = rn() * s, y = rn() * s, l = 3 + 9 * rn(); c.globalAlpha = 0.1 + 0.18 * rn(); c.strokeStyle = "#2c180b"; c.lineWidth = 0.7 + 0.7 * rn(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + (rn() - 0.5)); c.stroke(); }
+    for (let i = 0; i < 6; i++) { const x = s * (0.08 + 0.84 * rn()), y = s * (0.08 + 0.84 * rn()), a = s * (0.009 + 0.008 * rn()), b = a * (0.42 + 0.2 * rn()); for (let k = 5; k >= 0; k--) { c.globalAlpha = k ? 0.26 : 0.75; c.strokeStyle = k % 2 ? "#3a2110" : "#8d6038"; c.fillStyle = "#3d2412"; c.lineWidth = 1.4; c.beginPath(); c.ellipse(x, y, a * (1 + k * 0.55), b * (1 + k * 0.42), 0, 0, 6.2832); if (k) c.stroke(); else c.fill(); } }
+    c.globalAlpha = 1;
+  }
+  // סיבי העץ - לאורך הקורש: בלוח או בעמוד שעומד, הסיבים עומדים (עד כאן רצו לרוחבו, כטבעות). הגאומטריה - אחרי uvWorldBox / uvWorld; w, h, d - מידותיה
+  function tm_woodUV(geo, w, h, d) {
+    const uv = geo.attributes.uv, nr = geo.attributes.normal, up = h > 1.1 * Math.max(w, d), dz = !up && d > 1.1 * Math.max(w, h); if (!up && !dz) return geo;
+    for (let i = 0; i < uv.count; i++) { const y = Math.abs(nr.getY(i)) > 0.5; if (up ? !y : y) uv.setXY(i, uv.getY(i), uv.getX(i)); }
+    uv.needsUpdate = true; return geo;
+  }
+  // ===== VESSEL_KIT_702 END

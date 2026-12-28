@@ -2239,7 +2239,10 @@
     // הצבע - בחירת מודל
     // (כמתכון הזהב של הבית - מתכת למחצה, והארה משלה - כדי שלא ייראה אפור כהה בצל)
     const pulMat = new MeshStandardMaterial({ color: 0xe9edf1, metalness: 0.5, roughness: 0.3, envMapIntensity: 1.3, emissive: 0x4a4e55, emissiveIntensity: 0.45 });
-    const coilM = new MeshStandardMaterial({ color: 0x8a6a3e, roughness: 1 });
+    // VESSEL_KIT_702: המוכני מקרוב - גלגל שיניים בעל טבור, חישורים וחישוק; גלגלות שיש בהן חריץ לחבל; קורות שפינותיהן קטומות; וחבל שזור (עד כאן - גליל חלק).
+    // המידות, המקומות והצבעים - כמו שהיו
+    const ropeT = tm_vkRopeTex(), ropeMatOf = (L7) => { const t7 = ropeT.clone(); t7.repeat.set(1, L7 * 5.5); t7.needsUpdate = true; return new MeshStandardMaterial({ color: 0xffffff, map: t7, bumpMap: t7, bumpScale: 0.8, roughness: 1 }); };
+    const coilM = ropeMatOf(1), wood7 = (w, h, d, x, y, z, par) => { const c = Math.min(0.05, w * 0.12, d * 0.12), m7 = new Mesh(tm_vkBox(w, d, c, [[c * 0.7, 0], [0, c * 0.7], [0, h - c * 0.8], [c * 0.7, h]], { grain: true, top: true, bot: true, k: 2 }), M2.cedar); m7.position.set(x, y, z); m7.castShadow = m7.receiveShadow = true; par.add(m7); return m7; };
     const crankM = new MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.8 });
     const WYR = 2.7, PZ = 0.55;   // the windlass's axle (along z) over the machine's footing; the posts at +-PZ
     const craneG = new Group(); craneG.name = "kiyorCrane"; g.add(craneG);
@@ -2249,10 +2252,9 @@
       const hb = Lc.hC - F, AYr = Lc.AY - Lc.hC, ARM = Lc.ARM;
       craneG.position.set(Lc.C[0], Lc.hC, Lc.C[1]);
       for (const sz of [-1, 1]) {
-        H2.box(craneG, 0.4, AYr - 0.2, 0.36, M2.cedar, 0, 0, sz * PZ);
+        wood7(0.4, AYr - 0.2, 0.36, 0, 0, sz * PZ, craneG);
         H2.box(craneG, 2.2, 0.32, 0.4, M2.cedar, 0, 0, sz * PZ);                          // its foot
-        const st = new Mesh(new BoxGeometry(0.2, 1.3, 0.2), M2.cedar); st.position.set(0.65, 0.5, sz * PZ); st.rotation.z = 0.75; st.castShadow = true; craneG.add(st);
-        const st2 = new Mesh(st.geometry.clone(), M2.cedar); st2.position.set(-0.65, 0.5, sz * PZ); st2.rotation.z = -0.75; st2.castShadow = true; craneG.add(st2);
+        for (const e7 of [1, -1]) { const st = new Mesh(tm_vkPost(0.2, 1.3, 0.028).translate(0, -0.65, 0), M2.cedar); st.position.set(e7 * 0.65, 0.5, sz * PZ); st.rotation.z = e7 * 0.75; st.castShadow = true; craneG.add(st); }
       }
       H2.box(craneG, 0.5, 0.36, 2 * PZ + 0.7, M2.cedar, 0, AYr - 0.56, 0);                   // the cap
       H2.box(craneG, 0.3, 0.26, 2 * PZ + 0.36, M2.cedar, 0, WYR + 1.25, 0);                  // a cross bar over the windlass
@@ -2261,9 +2263,9 @@
       {
         const arm = new Mesh(new BoxGeometry(ARM + 0.9, 0.36, 0.32), M2.cedar); arm.position.set(ARM / 2 + 0.05, 0, 0); arm.castShadow = true; armG.add(arm);
         const collar = new Mesh(new CylinderGeometry(0.34, 0.34, 0.5, 12), M2.cedar); collar.position.y = -0.38; armG.add(collar);
-        const br2 = new Mesh(new BoxGeometry(2.5, 0.22, 0.22), M2.cedar); br2.position.set(0.95, -0.85, 0); br2.rotation.z = 0.72; br2.castShadow = true; armG.add(br2);
+        const br2 = new Mesh(tm_vkPost(0.22, 2.5, 0.03).translate(0, -1.25, 0).rotateZ(Math.PI / 2), M2.cedar); br2.position.set(0.95, -0.85, 0); br2.rotation.z = 0.72; br2.castShadow = true; armG.add(br2);
         for (const x of [0.25, ARM]) {
-          const pl = new Mesh(new CylinderGeometry(0.44, 0.44, 0.16, 20), pulMat); pl.rotation.x = Math.PI / 2; pl.position.set(x, 0.42, 0); armG.add(pl);
+          const pl = new Mesh(tm_vkLathe([[0.1, -0.09], [0.16, -0.09], [0.175, -0.07], [0.38, -0.07], [0.4, -0.08], [0.435, -0.08], [0.44, -0.068], [0.37, -0.022], [0.362, 0], [0.37, 0.022], [0.44, 0.068], [0.435, 0.08], [0.4, 0.08], [0.38, 0.07], [0.175, 0.07], [0.16, 0.09], [0.1, 0.09]], 40, { top: true, bot: true }), pulMat); pl.rotation.x = Math.PI / 2; pl.position.set(x, 0.42, 0); armG.add(pl);
           const hub = new Mesh(new CylinderGeometry(0.1, 0.1, 0.24, 10), M2.cedar); hub.rotation.x = Math.PI / 2; hub.position.set(x, 0.42, 0); armG.add(hub);
           for (const sz of [-1, 1]) { const ch = new Mesh(new BoxGeometry(0.5, 0.5, 0.06), M2.cedar); ch.position.set(x, 0.3, sz * 0.13); armG.add(ch); }   // its cheeks
         }
@@ -2274,27 +2276,27 @@
       {
         const ax = new Mesh(new CylinderGeometry(0.07, 0.07, 2 * PZ + 1.3, 8), M2.cedar); ax.rotation.x = Math.PI / 2; wheelG.add(ax);
         const drum = new Mesh(new CylinderGeometry(0.3, 0.3, 2 * PZ - 0.42, 14), M2.cedar); drum.rotation.x = Math.PI / 2; wheelG.add(drum);
-        for (let k = 0; k < 7; k++) { const c = new Mesh(new TorusGeometry(0.34, 0.045, 6, 16), coilM); c.position.z = -PZ + 0.3 + k * ((2 * PZ - 0.6) / 6); wheelG.add(c); }   // the rope wound on it
+        { const cp = [], L7 = 2 * PZ - 0.6, TN = 6; for (let k = 0; k <= TN * 14; k++) { const a = k / 14 * Math.PI * 2; cp.push(new Vector3(Math.cos(a) * 0.34, Math.sin(a) * 0.34, -PZ + 0.3 + L7 * k / (TN * 14))); }
+          const cg = new TubeGeometry(new CatmullRomCurve3(cp), TN * 26, 0.043, 7, false), u7 = cg.attributes.uv; for (let i = 0; i < u7.count; i++) u7.setXY(i, u7.getY(i), u7.getX(i) * TN * 2 * Math.PI * 0.34); wheelG.add(new Mesh(cg, coilM)); }   // the rope wound on it (VESSEL_KIT_702: סליל אחד רצוף)
         // the toothed wheel (south, outside the post) and its teeth
         const GZ = PZ + 0.38;
-        const gw = new Mesh(new CylinderGeometry(0.62, 0.62, 0.16, 28), pulMat); gw.rotation.x = Math.PI / 2; gw.position.z = GZ; wheelG.add(gw);   // MUKHNI_SILVER_700: גלגל השיניים ושיניו כסופים (GEAR_GOLD_441, 25.11.2026 - זהב - הוחלף לבקשת יוני)
-        const tg = new BoxGeometry(0.14, 0.2, 0.16), ti = new InstancedMesh(tg, pulMat, 20), m4t = new Matrix4(), qt = new Quaternion(), et = new Euler(), pt = new Vector3(), sv = new Vector3(1, 1, 1);
+        const gw = new Mesh(tm_vkGear(0.62, 0.16, 6), pulMat); gw.rotation.x = Math.PI / 2; gw.position.z = GZ; gw.castShadow = true; wheelG.add(gw);   // MUKHNI_SILVER_700: גלגל השיניים ושיניו כסופים (GEAR_GOLD_441, 25.11.2026 - זהב - הוחלף לבקשת יוני)
+        const tg = tm_vkBox(0.15, 0.15, 0.018, [[0, -0.1], [0.004, -0.03], [0.026, 0.07], [0.036, 0.095], [0.046, 0.1]], { top: true, k: 2 }), ti = new InstancedMesh(tg, pulMat, 20), m4t = new Matrix4(), qt = new Quaternion(), et = new Euler(), pt = new Vector3(), sv = new Vector3(1, 1, 1);
         for (let k = 0; k < 20; k++) { const a = (k * Math.PI * 2) / 20; et.set(0, 0, a); qt.setFromEuler(et); pt.set(-Math.sin(a) * 0.7, Math.cos(a) * 0.7, GZ); m4t.compose(pt, qt, sv); ti.setMatrixAt(k, m4t); }
         wheelG.add(ti);
         // the crank (north, outside the post): its arm and handle
         const CZ = -PZ - 0.36;
-        const ca = new Mesh(new BoxGeometry(0.12, 0.75, 0.1), M2.cedar); ca.position.set(0, -0.33, CZ); wheelG.add(ca);
-        const ch = new Mesh(new CylinderGeometry(0.055, 0.055, 0.42, 8), crankM); ch.rotation.x = Math.PI / 2; ch.position.set(0, -0.68, CZ - 0.2); wheelG.add(ch);
+        const ca = new Mesh(tm_vkBox(0.12, 0.1, 0.03, [[0.02, -0.4], [0, -0.38], [0.012, -0.2], [0.012, 0.18], [0, 0.35], [0.02, 0.375]], { grain: true, top: true, bot: true, k: 3 }), M2.cedar); ca.position.set(0, -0.33, CZ); wheelG.add(ca);
+        const ch = new Mesh(tm_vkLathe([[0.04, -0.21], [0.05, -0.2], [0.05, -0.17], [0.04, -0.155], [0.05, -0.08], [0.057, 0], [0.05, 0.08], [0.042, 0.13], [0.052, 0.165], [0.056, 0.19], [0.046, 0.21]], 18, { top: true, bot: true }), crankM); ch.rotation.x = Math.PI / 2; ch.position.set(0, -0.68, CZ - 0.2); wheelG.add(ch);
       }
       tongue = new Group(); tongue.position.set(0, WYR + 1.08, PZ + 0.38); craneG.add(tongue);   // pivoted on the post over the toothed wheel; its tip rides the teeth
       { const t = new Mesh(new BoxGeometry(0.1, 0.42, 0.12), M2.cedar); t.position.y = -0.17; t.rotation.z = 0.25; tongue.add(t); const pv = new Mesh(new BoxGeometry(0.16, 0.16, 0.3), M2.cedar); pv.position.z = -0.12; tongue.add(pv); }
     };
     // the rope: up from the drum to the post's head, along the arm, and down from its end to the laver's four chains
-    const ropeMat = new MeshStandardMaterial({ color: 0x8a6a3e, roughness: 1 });
-    const mkRope = (r) => { const m = new Mesh(new CylinderGeometry(r, r, 1, 6), ropeMat); g.add(m); return m; };
+    const mkRope = (r) => { const m = new Mesh(new CylinderGeometry(r, r, 1, 8), ropeMatOf(1)); g.add(m); return m; };   // VESSEL_KIT_702: חבל שזור; הפיתול - לפי אורכו עכשיו (span)
     const ropeUp = mkRope(0.045), ropeArm = mkRope(0.045), ropeDown = mkRope(0.045), chains = [0, 1, 2, 3].map(() => mkRope(0.03));
     const UPV = new Vector3(0, 1, 0), pa = new Vector3(), pb = new Vector3();
-    const span = (m, a, b) => { const L = Math.max(0.05, a.distanceTo(b)); m.scale.set(1, L, 1); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UPV, pb.copy(b).sub(a).normalize()); };
+    const span = (m, a, b) => { const L = Math.max(0.05, a.distanceTo(b)); m.scale.set(1, L, 1); if (m.material.map) m.material.map.repeat.y = L * 5.5; m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UPV, pb.copy(b).sub(a).normalize()); };
     // the size (decision 73 / 81)
     const SIZES = { d4: 4, d3: 3, d525: 5.25 };
     const K = { s: 4 / 5.25, th: 0, foot: F + KEN_H - 0.15, d: 0, inPit: false };
@@ -2736,10 +2738,7 @@
     const tbl2 = new Group();   // 1.9.2: the eight tables in two rows (the Ra'avyah's and the Gra's single row has its own, below)
     slaughterG.add(tbl2);
     {
-      const slab = H2.uvWorldBox(new BoxGeometry(2, 0.25, 1.5), 2, 0.25, 1.5);
-      slab.translate(0, 0.875, 0);
-      const leg = H2.uvWorldBox(new BoxGeometry(0.18, 0.75, 0.18), 0.18, 0.75, 0.18);
-      leg.translate(0, 0.375, 0);
+      const slab = tm_vkTop(2, 0.25, 1.5).translate(0, 0.75, 0), leg = tm_vkLeg(0.75, 0.115);   // VESSEL_KIT_702: שפה מכוירת ורגליים חרוטות; המידות - כמו שהיו
       const slabs = new InstancedMesh(slab, M2.marble, 8);
       const legs = new InstancedMesh(leg, M2.marble, 32);
       const m42 = new Matrix4();
@@ -2806,16 +2805,14 @@
       };
       // the hooks of a squared cedar piece: a rod out of the east, north and south faces at each height, its tip turned up
       const rodL = 0.34, tipL = 0.24, hr = 0.05, postW = 0.8, HY = [1.7, 2.6, 3.5];   // ONKLIOT_211: hr 0.05 (0.035)
+      // VESSEL_KIT_702: הוו - לוחית מסומרת אל הארז, וו שיורד מעט ועולה אל קצה חד (עד כאן שני מוטות ישרים); הננס - בסיס וטבעת; הארז - פינות קטומות, וסיביו לאורכו
+      // hookAt - וו שיוצא לכיוון (dx, dz) מפני הקורה (off - חצי רוחבה), בגובה hy
+      const hook0 = tm_vkHook(rodL, tipL - 0.04, hr * 0.9), hookAt = (dx, dz, off, hy) => hook0.clone().rotateY(dz ? -dz * Math.PI / 2 : dx < 0 ? Math.PI : 0).translate(dx * off, hy, dz * off);
       const hookParts = [];
-      for (const [dx, dz] of [[1, 0], [0, -1], [0, 1]]) for (const hy of HY) {
-        const rod = new CylinderGeometry(hr, hr, rodL, 8);
-        if (dx) rod.rotateZ(Math.PI / 2); else rod.rotateX(Math.PI / 2);
-        rod.translate(dx * (postW / 2 + rodL / 2 - 0.02), hy, dz * (postW / 2 + rodL / 2 - 0.02));
-        hookParts.push(rod, new CylinderGeometry(hr, hr, tipL, 8).translate(dx * (postW / 2 + rodL - 0.02), hy + tipL / 2 - hr, dz * (postW / 2 + rodL - 0.02)));
-      }
+      for (const [dx, dz] of [[1, 0], [0, -1], [0, 1]]) for (const hy of HY) hookParts.push(hookAt(dx, dz, postW / 2, hy));
       const hookGeo = mergeGeometries(hookParts);
-      const lowStone = H2.uvWorld(new CylinderGeometry(0.46, 0.52, 1.4, 12), 3, 1.4).translate(0, 0.7, 0);
-      const post = H2.uvWorldBox(new BoxGeometry(postW, 2.6, postW), postW, 2.6, postW).translate(0, 1.4 + 1.3, 0);
+      const lowStone = tm_vkStone(0.52, 0.46, 1.4);
+      const post = tm_vkPost(postW, 2.6).translate(0, 1.4, 0);
       // "bartenura": the two rows as before
       const pillarAt = [];
       for (const nz of nanZs) for (const nx of colXs) pillarAt.push([nx, F, nz]);
@@ -2828,21 +2825,15 @@
         // the Yachin on Middot 3:5 (819:421) "הרבה פחות מקומת איש המפשיט"; Rabbenu Shemaya (645:106) "קצרים ולא גבוהים"; the beams and
         // their hooks on it, as the Meiri says. (Until now 3.4.)
         const by = 1.4, bh = 0.6, bw = 0.6, span = colXs[1] - colXs[0];
-        inst(H2.uvWorld(new CylinderGeometry(0.35, 0.42, by, 12), 2.5, by).translate(0, by / 2, 0), M2.stoneSmooth, pillarAt, lay.meiri);
+        inst(tm_vkStone(0.42, 0.35, by), M2.stoneSmooth, pillarAt, lay.meiri);
         const beamAt = [], beamHookAt = [];
         for (const nz of nanZs) for (let i = 0; i + 1 < colXs.length; i++) {
           beamAt.push([colXs[i] + span / 2, F, nz]);
           for (let k = 1; k <= 3; k++) beamHookAt.push([colXs[i] + k * span / 4, F, nz]);
         }
-        inst(H2.uvWorldBox(new BoxGeometry(span - 0.04, bh, bw), span - 0.04, bh, bw).translate(0, by + bh / 2, 0), M2.cedar, beamAt, lay.meiri);
-        const parts = [];
-        for (const dz of [-1, 1]) {
-          const hy = by + bh / 2;
-          parts.push(new CylinderGeometry(hr, hr, rodL, 8).rotateX(Math.PI / 2).translate(0, hy, dz * (bw / 2 + rodL / 2 - 0.02)));
-          parts.push(new CylinderGeometry(hr, hr, tipL, 8).translate(0, hy + tipL / 2 - hr, dz * (bw / 2 + rodL - 0.02)));
-        }
-        parts.push(new CylinderGeometry(hr, hr, rodL, 8).translate(0, by - rodL / 2 + 0.02, 0));
-        parts.push(new CylinderGeometry(hr, hr, tipL, 8).rotateX(Math.PI / 2).translate(0, by - rodL + 0.02, tipL / 2));
+        inst(tm_vkPost(bw, span - 0.04).translate(0, -(span - 0.04) / 2, 0).rotateZ(Math.PI / 2).translate(0, by + bh / 2, 0), M2.cedar, beamAt, lay.meiri);
+        const parts = [hookAt(0, -1, bw / 2, by + bh / 2), hookAt(0, 1, bw / 2, by + bh / 2)];
+        parts.push(hook0.clone().rotateZ(-Math.PI / 2).rotateY(-Math.PI / 2).translate(0, by, 0));   // מתחת לקורה: יורד, וקצהו פונה הצדה
         inst(mergeGeometries(parts), iron, beamHookAt, lay.meiri, false, true);
       }
       // SLAUGHTER_SPLIT_211 (the user, 14-15.11.2026: the row's option "הראבי״ה והגר״א — שורה אחת" joined two readings that are not one;
@@ -2867,8 +2858,8 @@
         inst(lowStone, M2.stoneSmooth, rowAt, lay.raavyah);
         inst(post, M2.cedar, rowAt, lay.raavyah);
         inst(hookGeo, iron, rowAt, lay.raavyah, false, true);
-        const tParts = [H2.uvWorldBox(new BoxGeometry(1, 0.25, 2), 1, 0.25, 2).translate(0, 0.875, 0)];
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) tParts.push(H2.uvWorldBox(new BoxGeometry(0.16, 0.75, 0.16), 0.16, 0.75, 0.16).translate(sx * 0.37, 0.375, sz * 0.82));
+        const tParts = [tm_vkTop(1, 0.25, 2).translate(0, 0.75, 0)];
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) tParts.push(tm_vkLeg(0.75, 0.1).translate(sx * 0.35, 0, sz * 0.82));
         inst(mergeGeometries(tParts), M2.marble, rowX.map((x) => [x, F, -44]), lay.raavyah);   // their north edge four amot south of the pillars' south face, their south edge four north of the rings' place
       }
       {
@@ -2878,20 +2869,17 @@
         // tables between them - so the pillars are slim here (half an amah) and the seven tables short (model choices)
         const GX = 51.75, Z0 = -43, PW = 0.5, ZP0 = Z0 - 4 - PW / 2, ZP1 = -67.5 + 8 + PW / 2, STEP = (ZP0 - ZP1) / 7;   // the pillars' centres from -47.25 down to -59.25
         const colAt = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [GX, F, ZP0 - i * STEP]);
-        inst(H2.uvWorld(new CylinderGeometry(0.29, 0.33, 1.4, 12), 2, 1.4).translate(0, 0.7, 0), M2.stoneSmooth, colAt, lay.gra);
-        inst(H2.uvWorldBox(new BoxGeometry(PW, 2.6, PW), PW, 2.6, PW).translate(0, 1.4 + 1.3, 0), M2.cedar, colAt, lay.gra);
+        inst(tm_vkStone(0.33, 0.29, 1.4), M2.stoneSmooth, colAt, lay.gra);
+        inst(tm_vkPost(PW, 2.6).translate(0, 1.4, 0), M2.cedar, colAt, lay.gra);
         const ewParts = [];
-        for (const dx of [-1, 1]) for (const hy of HY) {
-          ewParts.push(new CylinderGeometry(hr, hr, rodL, 8).rotateZ(Math.PI / 2).translate(dx * (PW / 2 + rodL / 2 - 0.02), hy, 0));
-          ewParts.push(new CylinderGeometry(hr, hr, tipL, 8).translate(dx * (PW / 2 + rodL - 0.02), hy + tipL / 2 - hr, 0));
-        }
+        for (const dx of [-1, 1]) for (const hy of HY) ewParts.push(hookAt(dx, 0, PW / 2, hy));
         inst(mergeGeometries(ewParts), iron, colAt, lay.gra, false, true);
         const tl = Math.max(0.6, STEP - 0.66 - 0.12);   // a small table: what is left between two pillars' stones
-        const small = [H2.uvWorldBox(new BoxGeometry(1.2, 0.2, tl), 1.2, 0.2, tl).translate(0, 0.9, 0)];
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) small.push(H2.uvWorldBox(new BoxGeometry(0.12, 0.8, 0.12), 0.12, 0.8, 0.12).translate(sx * 0.5, 0.4, sz * (tl / 2 - 0.08)));
+        const small = [tm_vkTop(1.2, 0.2, tl).translate(0, 0.8, 0)];
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) small.push(tm_vkLeg(0.8, 0.075).translate(sx * 0.48, 0, sz * (tl / 2 - 0.1)));
         inst(mergeGeometries(small), M2.marble, [0, 1, 2, 3, 4, 5, 6].map((i) => [GX, F, ZP0 - (i + 0.5) * STEP]), lay.gra);
-        const big = [H2.uvWorldBox(new BoxGeometry(1.2, 0.25, 4), 1.2, 0.25, 4).translate(0, 0.875, 0)];
-        for (const sx of [-1, 1]) for (const sz of [-1, 0, 1]) big.push(H2.uvWorldBox(new BoxGeometry(0.16, 0.75, 0.16), 0.16, 0.75, 0.16).translate(sx * 0.47, 0.375, sz * 1.8));
+        const big = [tm_vkTop(1.2, 0.25, 4).translate(0, 0.75, 0)];
+        for (const sx of [-1, 1]) for (const sz of [-1, 0, 1]) big.push(tm_vkLeg(0.75, 0.1).translate(sx * 0.45, 0, sz * 1.8));
         inst(mergeGeometries(big), M2.marble, [[GX, F, Z0 - 2]], lay.gra);
       }
       ctx2.shared.slaughterLayout = {
@@ -3002,16 +2990,13 @@
     // 1.2 x 1.6, an amah and a half high ("שהוא גבוה" - the Rosh, Tamid 33b; the measures and the exact spot - model choices).
     // ctx2.shared.rampTables = { marble: [x, z], silver: [x, z], top } in mv's frame (the Mishnah's altar) - for the demonstration.
     {
-      const silver = M2.bronze.clone();
-      silver.emissiveIntensity = 0;   // COPPER_C: not the copper's warm glow (M.bronze is now tm_copper)
-      silver.color.set(13421772);
-      silver.metalness = 0.9;
-      silver.roughness = 0.3;
+      const silver = tm_silver();   // SILVER_SEEN_702: עד כאן שולחן הכסף נראה שחור (מראה של שמים כהים)
       const TW = 1.2, TD = 1.6, LEG = 1.25, TT = 0.25;
       const tabG = new Group(); rampG.add(tabG);   // TABLES_TOS_441: the two tables in a group of their own (moved in Tosafot's reading, below)
-      const mkTable = (mat, tx, tz) => {
-        H2.box(tabG, TW, TT, TD, mat, tx, F + LEG, tz);
-        for (const lx of [-1, 1]) for (const lz of [-1, 1]) H2.box(tabG, 0.16, LEG, 0.16, mat, tx + lx * (TW / 2 - 0.12), F, tz + lz * (TD / 2 - 0.12));
+      const mkTable = (mat, tx, tz) => {   // VESSEL_KIT_702
+        const P7 = [tm_vkTop(TW, TT, TD).translate(0, LEG, 0)];
+        for (const lx of [-1, 1]) for (const lz of [-1, 1]) P7.push(tm_vkLeg(LEG, 0.105).translate(lx * (TW / 2 - 0.16), 0, lz * (TD / 2 - 0.16)));
+        const m7 = new Mesh(mergeGeometries(P7), mat); m7.position.set(tx, F, tz); m7.castShadow = m7.receiveShadow = true; tabG.add(m7);
       };
       const MB = [40, 16], SV = [40, 18.2];
       mkTable(M2.marble, MB[0], MB[1]);

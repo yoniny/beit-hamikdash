@@ -329,13 +329,13 @@
     const hungLamb = (name) => {
       const H = new Group(); H.name = name || "pesachHung"; H.visible = false; G.add(H);
       const cut = new Plane(new Vector3(0, -1, 0), 1e4);
-      const mk = (mat, s) => {
-        const b = LK.build(), g = b.g; g.rotation.x = Math.PI / 2;
+      const mk = (mat, s) => {   // CARCASS_702: mat - הצמר, ובלעדיו - הגוף המופשט (shared/frag/carcass.js)
+        const b = mat ? LK.build({ hung: true }) : tm_carcassBuild(LK), g = b.g; g.rotation.x = Math.PI / 2;
         b.legs[2].rotation.x = b.legs[3].rotation.x = Math.PI / 2;   // the hind legs up along the back of the body (to the hook)
         b.legs[2].position.x = 0.07; b.legs[3].position.x = -0.07;   // the two hocks together on one hook
         b.legs[0].rotation.x = b.legs[1].rotation.x = -Math.PI / 2 + 0.25;   // the forelegs down by the head
         b.head.rotation.x = -0.35;
-        g.traverse((o) => { if (o.isMesh) { o.material = mat; o.userData.noPick = true; o.castShadow = true; } });
+        g.traverse((o) => { if (o.isMesh) { if (mat) o.material = mat; o.userData.noPick = true; o.castShadow = true; } });
         g.scale.setScalar(s);
         const W2 = new Group(); W2.add(g); H.add(W2);
         // the hocks' middle (the legH loft's hock: 0.37 down it, 0.085 back) to the group's origin
@@ -346,8 +346,8 @@
         return { W: W2, g, b };
       };
       const fleeceM = LK.mat.clone(); fleeceM.clippingPlanes = [cut]; fleeceM.clipShadows = true;
-      const meat = mk(meatM, 0.975), fleece = mk(fleeceM, 1);
-      return { H, cut, meat, fleece, len: 1.75 };
+      const meat = mk(null, 1), fleece = mk(fleeceM, 1);
+      return { H, cut, meat, fleece, len: 1.75, skirt: tm_hideSkirt(fleece.b.body) };
     };
     // the cut's height: u 0 - all the fleece on, 1 - flayed to the chest (Tamid 4:2 "עד שהוא מגיע לחזה"); from the hooves above the hook
     const HANG_TILT = -0.17;   // PESACH_HANG_488: from the hook's tip the body leans a little off the pillar (it lay against the post and the stone under it)
@@ -355,6 +355,7 @@
       L.H.updateWorldMatrix(true, false);
       const top = _v.setFromMatrixPosition(L.H.matrixWorld).y + 0.32;
       L.cut.constant = u <= 0 ? 1e4 : top - u * L.len;
+      if (u > 0) { L.fleece.b.body.updateWorldMatrix(true, false); L.skirt.at(L.cut.constant); } else L.skirt.m.visible = false;   // CARCASS_702
     };
     // ===== PESACH_ROAST_488: the oven, its fire, the hooks in it, the spit, the lamb, the men (see the header)
     const ROAST_AT = () => { const RP = SH.chuldaRamp || { zf: 364.5 }; return [13, RP.zf + 7.5]; };   // by the foot of the western Chulda gate's way (464 ב)
@@ -385,8 +386,8 @@
       add(new CylinderGeometry(0.028, 0.024, yTop - yBot, 10).translate(0, (yTop + yBot) / 2, 0), std(0x6b4330, { roughness: 0.85 }));
       // the lamb: the kit's lamb, flayed (the meat's colour, browning as it roasts), its mouth up on the spit, its shanks off (the legs to the
       // knees: "כרעיו"), its legs laid along its body; turned so that its mouth and its tail's end are on the spit's line
-      R.meat = meatM.clone(); R.meat.color = new Color(0xffffff);
-      const b = LK.build(), g = b.g; g.traverse((o) => { if (o.isMesh) { o.material = R.meat; o.userData.noPick = true; o.castShadow = true; } });
+      R.meat = tm_carcass().mat.clone(); R.meat.color = new Color(0xffffff);   // CARCASS_702
+      const b = tm_carcassBuild(LK, { mat: R.meat }), g = b.g; for (const x of b.sh) x.visible = false;   // (כרעיו - בשפוד, או בתוכו)
       for (const L of b.legs) { L.rotation.x = Math.PI / 2; L.scale.set(1, 0.5, 1); }
       b.head.rotation.x = -0.45;   // its head along the neck, the mouth forward (to the spit)
       const W2 = new Group(); W2.add(g); R.g.add(W2);
@@ -1104,8 +1105,11 @@
           putK(K, h[0], h[2] + 1.05, Math.PI, false, t);
           L.H.visible = true; L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(HANG_TILT, Math.PI, 0);
           const fu = clamp((s - OWN.hang1) / (OWN.flay1 - OWN.hang1), 0, 1); flayTo(L, sm(fu));
-          const yH = h[1] - 0.15 - fu * L.len * 0.95, wob = Math.sin(s * 7) * 0.06;
-          for (const sd of [1, -1]) armTo(K.arms[sd], toL(K, _p.set(h[0] + sd * (0.16 + wob * sd), yH + (sd > 0 ? wob : -wob), h[2] + 0.22), _l), Q_WORK[sd], "flat", POLE_HOLD[sd]);
+          // FLAY_REACH_702: שתי ידיו אוחזות בשולי העור הנהפך ומושכות אותו מטה; הוא מתכופף עמו - עומד, במותניים ומעט מן הברכיים (עד כאן עמד זקוף, וידיו באוויר,
+          // מעל הטלה התלוי בוו הנמוך). עד החזה - בידיו; ומשם העור יורד מעצמו
+          const wob = Math.sin(s * 7) * 0.035, yH = Math.max(h[1] + 0.24 - sm(fu) * L.len, K.st.y + 0.84), bn = clamp((K.st.y + 1.62 - yH) / 0.78, 0, 1) * (1 - sm((s - OWN.flay1) / (OWN.parts1 - OWN.flay1)));
+          stoop(K, 0.64 * sm(bn), 0.46 * sm(bn));
+          for (const sd of [1, -1]) armTo(K.arms[sd], toL(K, _p.set(h[0] - sd * 0.25, yH + sd * wob, h[2] + 0.2 + 0.1 * bn), _l), Q_WORK[sd], "fist", POLE_HOLD[sd]);
         } else if (s < OWN.wrap1) {   // he takes it down and puts it in its skin (65b "נותן פסחו בעורו")
           const w = sm((s - OWN.parts1) / (OWN.wrap1 - OWN.parts1));
           putK(K, h[0], h[2] + 1.05, Math.PI, false, t);
@@ -1404,7 +1408,7 @@
       // YOSE_24_603: המבטים אל המזבח ואל הננסין הולכים אחריהם (לרבי יוסי - המזבח 25 אמות צפונה, ובית המטבחים שש)
       const aZ = altarN() + 7, sZ = SH.slaughterZ || 0;
       const altarWide = [[68, 23, -18 + aZ], [51, 17.5, -9 + aZ]];
-      const hooks = [[hx + 2.4, F + 3.4, -46.2 + sZ], [hx + 0.6, F + 1.9, -51.6 + sZ]], hooksWide = [[62, 24, -38 + sZ], [52, 17.5, -51 + sZ]];
+      const h7 = hookAt(1), hooks = [[h7[0] + 4.0, F + 2.9, h7[2] + 1.75], [h7[0] + 0.05, F + 1.5, h7[2] + 0.42]], hooksWide = [[62, 24, -38 + sZ], [52, 17.5, -51 + sZ]];
       const sticks = [[64.5, F + 3.6, -46.5], [66.5, F + 1.9, -52]];
       const ex = [[64, 30, -38], [86, 16, -4]];
       return [

@@ -321,19 +321,6 @@
       ctx2.fill();
     }
   }
-  function cedarDraw(ctx2, s) {
-    ctx2.fillStyle = "#7a5230";
-    ctx2.fillRect(0, 0, s, s);
-    for (let i = 0; i < 46; i++) {
-      ctx2.strokeStyle = `rgba(${50 + hash(i) * 60 | 0},${30 + hash(i * 3) * 40 | 0},${12 + hash(i * 7) * 25 | 0},${0.25 + hash(i * 5) * 0.4})`;
-      ctx2.lineWidth = 1 + hash(i * 11) * 3;
-      ctx2.beginPath();
-      let y = i / 46 * s + (hash(i) - 0.5) * 8;
-      ctx2.moveTo(0, y);
-      for (let x = 0; x <= s; x += 16) ctx2.lineTo(x, y + Math.sin(x * 0.05 + i) * 2.5);
-      ctx2.stroke();
-    }
-  }
   // (1.0.1-K: parochetDraw / TEX.parochet / M.parochet removed - 55-interior.js weaves the parochet's two faces itself, int_parochetTex)
   function latticeDraw(ctx2, s) {
     ctx2.fillStyle = "rgba(122,102,66,1)";
@@ -444,7 +431,7 @@
     paveFine: worldTex(makeTex(1024, nat_paveDraw(10, 57, NAT_PAL, "#a89878"), { bump: nat_paveBump(10, 57), bumpSize: 512 }), 22),
     altar: worldTex(makeTex(1024, altarDraw), 12),   // (יוני, 27.12.2026 20:18: ״לא לגעת במזבח״ - נשאר כמו ב־7.0.1)
     ground: worldTex(makeTex(1024, nat_groundDraw), 46),   // NATURE_702 (עד כאן groundDraw)
-    cedar: worldTex(makeTex(512, cedarDraw), 8),
+    cedar: worldTex(makeTex(1024, tm_cedarDraw), 8),   // WOOD_GRAIN_702
     lattice: worldTex(makeTex(256, latticeDraw), 3),
     plaster: worldTex(makeTex(512, plasterDraw), 10)
   };
@@ -508,6 +495,7 @@
   // a copy of a gold material in another kind (for a place that shares its recipe with plain-gold places)
   function goldKindCopy(mat, kind) { const c = mat.clone(); c.userData = {}; return goldKind(c, kind); }
   //@@include copper
+  //@@include vessel-kit
   //@@include char-log
   //@@include water
   var M = {
@@ -532,6 +520,7 @@
   };
   nat_tune(M);   // NATURE_702
   // RAMP13_420: the almug of the gates' ramps and their railings - the colour of the king's ascent (60-palace.js), a reddish wood (a model choice)
+  M.cedar.userData.wood = true;   // WOOD_GRAIN_702: הסיבים לאורך הקורש (H2.box, H2.cyl)
   M.almug = M.cedar.clone();
   M.almug.color.set(0x9a4a32);
   function uvWorldBox(geo, w, h, d) {
@@ -564,6 +553,7 @@
   }
   function box(parent, w, h, d, mat, x = 0, y = 0, z = 0) {
     const geo = uvWorldBox(new BoxGeometry(w, h, d), w, h, d);
+    if (mat && mat.userData && mat.userData.wood) tm_woodUV(geo, w, h, d);   // WOOD_GRAIN_702
     const m = new Mesh(geo, mat);
     m.position.set(x, y + h / 2, z);
     m.castShadow = m.receiveShadow = true;
@@ -572,6 +562,7 @@
   }
   function cyl(parent, rT, rB, h, mat, x = 0, y = 0, z = 0, seg = 24) {
     const geo = uvWorld(new CylinderGeometry(rT, rB, h, seg), 2 * Math.PI * Math.max(rT, rB), h);
+    if (mat && mat.userData && mat.userData.wood) tm_woodUV(geo, 1, 9, 1);   // WOOD_GRAIN_702: סיבי עמוד של עץ - לאורכו
     const m = new Mesh(geo, mat);
     m.position.set(x, y + h / 2, z);
     m.castShadow = m.receiveShadow = true;
