@@ -193,6 +193,19 @@
       f.add(hg);
       return hg;
     };
+    // SLEEPER_702: עיניים עצומות - עפעפיים מעל גלגלי העיניים, וקו הריסים בשוליהם התחתונים (מידות העין - face.js)
+    let gLids = null, gLash = null, mLash = null;
+    const sleepHead = (hg) => {
+      if (!gLids) {
+        gLids = FACE.eyes().clone(); const P = gLids.attributes.position, U = gLids.attributes.uv, c = [0.044, -0.002, 0.1068];
+        for (let i = 0; i < P.count; i++) { const s = P.getX(i) < 0 ? -1 : 1, k = 1.11; P.setXYZ(i, s * c[0] + (P.getX(i) - s * c[0]) * k, c[1] + (P.getY(i) - c[1]) * k, c[2] + (P.getZ(i) - c[2]) * k); if (U) U.setXY(i, FACE.UV_SKIN[0], FACE.UV_SKIN[1]); }
+        gLids.computeVertexNormals(); const pos = [], idx = []; let n = 0;
+        for (const s of [1, -1]) for (let i = 0; i <= 12; i++) { const u = -0.95 + 1.9 * i / 12, x = s * (0.044 + 0.0184 * u), y = -0.0035 + 0.0015 * u - 0.0046 * Math.pow(Math.max(0, 1 - u * u), 0.9), kx = (x - s * c[0]) / (0.0195 * 1.12), w = 0.0011 * (1 - 0.5 * u * u);
+          for (const d of [w, -w]) { const ky = (y + d - c[1]) / (0.0175 * 1.12); pos.push(x, y + d, c[2] + 0.0175 * 1.12 * Math.sqrt(Math.max(0, 1 - kx * kx - ky * ky)) + 0.0004); } if (i) idx.push(n - 2, n - 1, n, n, n - 1, n + 1); n += 2; }
+        gLash = new BufferGeometry(); gLash.setAttribute("position", new Float32BufferAttribute(pos, 3)); gLash.setIndex(idx); gLash.computeVertexNormals(); mLash = new MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.9, side: DoubleSide });
+      }
+      for (const m of [new Mesh(gLids, mFace), new Mesh(gLash, mLash)]) { m.userData.noPick = true; hg.add(m); }
+    };
     // a head without a beard (the Levites' little ones, 55-tamid.js): the brows and the hair only, of the material m (the hair's colour)
     const headBare = (hg, m) => {
       const F = hg.userData.face;

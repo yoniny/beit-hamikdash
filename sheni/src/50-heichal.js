@@ -4662,30 +4662,20 @@
         sleepG.name = "tevilaSleepers";
         sleepG.visible = false;
         g.add(sleepG);
-        const blank = [0x6f5a45, 0x5d6470, 0x7a6a52, 0x5f5446, 0x6b5f6e].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 }));
-        const skin = new MeshStandardMaterial({ color: 0xc9a07c, roughness: 0.8 }), capM = new MeshStandardMaterial({ color: 0x2a2520, roughness: 0.9 });
-        const white = new MeshStandardMaterial({ color: 0xf1eee6, roughness: 0.85 });
-        const body = new CapsuleGeometry(0.42, 2.0, 4, 10).rotateX(HP), headG = new SphereGeometry(0.2, 10, 8), capG = new SphereGeometry(0.21, 10, 6, 0, Math.PI * 2, 0, HP);
-        const pileG = new BoxGeometry(0.62, 0.16, 0.42);
+        // SLEEPER_702: אנשים ישנים ממש, על צדם (shared/frag/sleeper-kit.js)
+        const KKs = ctx2.shared.priestKit;
         [[-15.4, F0, -72.6, HP], [-20.6, F0, -61.3, -HP], [-12.4, F0, -67.5, Math.PI], [-31.6, F0 + 1, -67.5, 0], [-4.4, F0 + 1, -67.5, 0], [-28.6, F0, -65.9, HP]].forEach(([x, y, z, yaw], i) => {
-          const s = new Group();
-          const b = new Mesh(body, blank[i % blank.length]);
-          b.scale.set(1, 0.62, 1);
-          b.position.y = 0.26;
-          s.add(b);
-          const h = new Mesh(headG, skin); h.position.set(0, 0.32, 1.45); s.add(h);
-          const c = new Mesh(capG, capM); c.rotation.x = HP; c.position.set(0, 0.32, 1.5); s.add(c);
-          const p = new Mesh(pileG, white); p.position.set(0, 0.08, 1.86); s.add(p);
+          const s = tm_sleeper(KKs, { seed: i + 3, cover: i, old: i === 3 || i === 4, fold: i !== 3 && i !== 4 });
+          if (i === 3 || i === 4) s.scale.setScalar(0.85);
           s.position.set(x, y, z);
           s.rotation.y = yaw;
-          for (const m of s.children) m.castShadow = true;
           sleepG.add(s);
         });
         {   // his own place, empty: his cover thrown back, his garments folded at its head
-          const s = new Group();
-          const cv = new Mesh(new BoxGeometry(0.95, 0.07, 2.3), blank[2]); cv.position.set(0, 0.035, 0); s.add(cv);
-          const fold = new Mesh(new BoxGeometry(0.95, 0.12, 0.5), blank[2]); fold.position.set(0.05, 0.1, -0.95); fold.rotation.y = 0.08; s.add(fold);
-          const p = new Mesh(pileG, white); p.position.set(0, 0.08, 1.4); s.add(p);
+          const s = new Group(), bed = new MeshStandardMaterial({ color: 0xc2b69c, map: tm_stripeTex(3), roughness: 0.97 }), cvM = new MeshStandardMaterial({ color: 0x7a6a52, map: tm_stripeTex(1), roughness: 0.96 });
+          tm_put(s, tm_pillowG(1.12, 0.17, 3.1, 3), bed, 0, 0, 0.1); tm_put(s, tm_pillowG(0.86, 0.2, 0.52, 7), bed, 0, 0.13, 1.36);
+          tm_put(s, tm_foldG(1.2, 0.26, 0.9, 3, 11), cvM, 0.06, 0.13, -0.95, 0.1);   // (הכסות מקופלת לאחור)
+          const w8 = KKs.white || ((g) => g); tm_put(s, w8(tm_foldG(0.72, 0.2, 0.5, 4, 5)), KKs.mRobe, 0, 0, 2.06);
           s.position.set(-28.0, F0, -67.5);
           s.rotation.y = HP;
           sleepG.add(s);

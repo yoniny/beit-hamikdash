@@ -230,6 +230,7 @@
       machta: { to: () => 8.15, who: "mc", off: (g) => mix3([-3, 10, 10], [9, 10, Math.max(2, Math.min(9, 54 - g.z))], ramp01(g.z, -46, -30)) },
       deshen: { to: () => 1e9, who: "s3", off: (g, sec) => byTime(DESH_OFF, sec) },
       // HEI_IN_702 (C-028, הסריקה: ארבע שניות של היכל ריק בראש השלב): נכנסים עמו מן האולם אל ההיכל, מאחוריו ומעליו; into - כמה זמן העין עוברת ממנו אל המצלמה של השלב
+      inner: { to: () => 4.8, into: 2, who: "s3", ty: 2.1, off: (g) => [7, 4.6, 1.2 - 0.35 * g.z] },
       gechalim: { to: () => 5.2, into: 2, who: "mc", ty: 2.1, off: (g) => [7, 4.6, 1.3 - 0.35 * g.z] },
       ketoret: { to: () => 5.6, into: 2, who: "k", ty: 2.1, off: (g) => [7.4, 4.8, 0.6 - 0.35 * g.z] },
       tobeit: { to: () => 1e9, who: "s1", ty: 1.3, off: (g) => mix3([11.5, 7.5, -1.5], [9.5, 8, 7], ramp01(g.x, 24, 40)) }   // לפניהם, ופניהם אליה
@@ -265,21 +266,22 @@
       maarachah: () => [V3(84, 42, 24), V3(60, 26, 0)],
       maarachah2: () => [V3(30, 40, 30), V3(47, 25.5, 4)],
       gezirin: () => [V3(84, 42, 20), V3(61.5, 27, 1)],
-      lot2: () => GZV,
+      lot2: () => CAMK.lot2()[0].slice(1),
       barkai: () => [[40, 46, -60], [120, 40, -40]],
+      akedah0: () => (altN() < -12 ? [[31, F + 13, RING2[1] - 9], [42, 16.5, RING2[1] + 1]] : [[54, 25, -10], [42, 16.5, -25]]),   // (המבט הרחב - לקרבנות: VIEW.olahS)
       lamb: () => { const L = KLAY(); if (!L) return CAMK.lamb()[0].slice(1); const x = L.B[0] + 0.5, z = L.B[1] + 6, o = lambOff(z); return [[x + o[0], F + 1 + o[1], z + o[2]], [x, F + 2.7, z]]; },   // NIGHT_VIEWS_209: the moving eye (CAMK.lamb); SCAN_702 (A-049): קודם אצל הכיור, שממנו הוא יוצא
       tobeit: () => [[-5, 23.5, -51.5], [-16.7, 17.3, -50]],   // ALTAR_NORTH_701; SCAN_702 (M-017): לפני הטלה והשוחט (GO_EYE)
       keys: () => CAMK.keys()[0].slice(1),
       gate: () => [[34, 30, 12], [1, 26, -7]],
-      inner: () => [[-20, 27.6, 7], [-32.25, 24.4, 0]],   // ALTAR_EAST_305
+      inner: () => [[0.6, 26.7, -0.6], [-6.4, 24.2, -2.8]],   // ALTAR_EAST_305; HEI_IN_702: תחילה עם הנכנס
       lamps5: menView,
-      akedah: () => (altN() < -12 ? [[31, F + 13, RING2[1] - 9], [42, 16.5, RING2[1] + 1]] : [[54, 25, -10], [42, 16.5, -25]]),   // ALTAR_NORTH_701: ממערב, מעל המעלות - שלא תעמוד העין על המזבח
+      akedah: () => CAMK.akedah()[0].slice(1),
       dam: () => CAMK.dam()[0].slice(1),
       hefshet: () => [HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)],   // TAMID_HEFSHET_488: the hook and the line of those who come for their limbs
       evarim: () => [V3(34, 46, 40), V3(50, 18, 32)],
       melach: () => [V3(37.8, 22.6, 34.9), V3(48.6, 19.2, 35.5)],   // SALT_STAGE_S2: from the west, a little above - the nine in their row on the ramp's lower half, the parts before them
-      shema: () => GZV,
-      lot34: () => GZV,
+      shema: () => CAMK.shema()[0].slice(1),
+      lot34: () => CAMK.lot34()[0].slice(1),
       machta: () => [[82.5, 23.5, -46], [85.5, 15.5, -56]],   // SCAN_702 (M-017): תחילה עם הזוכה במחתה, היוצא מן הלשכה (GO_EYE)
       deshen: () => [[36, F + 17, 4], [20.5, F + 7.5, -2]],   // SCAN_702 (M-017): לשלב לא היה מבט משלו
       magrefa: () => [[106, 40, -30], [40, 18, 0]],
@@ -292,12 +294,30 @@
       haalaah: () => [V3(82, 46, 42), V3(57, 24, 8)],
       mincha: () => [V3(82, 46, 42), V3(57, 24, 8)],
       nesachim: () => [[64, 64, 48], [60, 18, 8]],
-      shir: () => [[62, 30, 6], [83.5, 18, 0]],   // DUCHAN_GAP_A2
+      shir: () => CAMK.shir()[0].slice(1),
       sof: () => [[150, 130, 130], [30, 16, 0]]
     };
     // a stage whose eye moves with it: keyframes [sec, pos, target] (smoothed between them), from the slide's own view at 0
+    // SCAN_702 (C-038, C-039; סקר כל השלבים, 29.12.2026): שלבים שעמדו במבט אחד, רחוק או ישר מלמעלה. gzEye - בלשכת הגזית: מצפון לעיגול, מעל הראשים, אל הממונה שבפתח ואל האצבעות, והסנהדרין מימין; dz, up - כמה אחורה וגבוה
+    const gzEye = (dz, up, dx, ty) => { const f = 13.5 + (SH.israelLift ? SH.israelLift() : 0), z = GZZ - GZB; return [[GZX + dx, f + up, z - dz], [GZX + 0.05, f + ty, GZZ + 0.6]]; };
+    // BARKAI_HIGH_702 (סקר השלבים, 29.12.2026): הרואה עמד על גג לשכת הגזית, ממערב ללשכת בית האבן שנבנתה עליו - וכותלה עמד בינו לבין המזרח. עכשיו הוא על הגג העליון, של בית האבן: המקום הגבוה
+    // ביותר שם, והמזרח פתוח לפניו. בשיטת התוספות (שבה בית האבן בחוץ) - על גג לשכת הגזית, במזרחו. ״על מקום גבוה״ (ברטנורא); איזה - בחירת מודל
+    const BKP = () => { const u = SH.beitEven && SH.beitEven.mode !== "tosafot" && SH.beitEvenUpper; return u ? [90.0, u.y + 9.6, -63.2] : [88.5, Number.isFinite(SH.gazitRoofY) ? SH.gazitRoofY : 30.4, -63.2]; };
     const KT0 = 14.9;   // KETORET_702: הרגע שבו ״אוהבו או קרובו״ יצא מן ההיכל, והתמונה עוברת אל העזרה (״פרשו העם״)
     const CAMK = {
+      lot2: () => { const A7 = gzEye(8.6, 7.8, -1.2, 1.1), B7 = gzEye(3.9, 4.9, -1.7, 1.7), C7 = gzEye(5.6, 6.2, -1.4, 1.6); return [[0, ...A7], [6, ...A7], [9.4, ...B7], [15, ...B7], [17, ...C7], [26, ...C7]]; },
+      shema: () => [[0, ...gzEye(8.6, 7.8, -1.2, 1.1)], [5, ...gzEye(8.6, 7.8, -1.2, 1.1)], [9.5, ...gzEye(4.6, 5.4, -1.8, 1.8)], [19, ...gzEye(4.0, 5.0, 0.9, 1.8)]],
+      lot34: () => [[0, ...gzEye(4.0, 5.0, 0.9, 1.8)], [2.4, ...gzEye(3.9, 4.9, -1.7, 1.7)], [16, ...gzEye(5.2, 5.9, -1.4, 1.7)]],
+      // ״ברקאי״: אל הרואה שעל גג לשכת הגזית, והשחר לפניו; ובתקיעות - אל השניים שבשער ניקנור
+      barkai: () => { const b = BKP(), E = (dx, dy, dz) => [b[0] + dx, b[1] + dy, b[2] + dz]; return [[0, [40, 46, -60], [120, 40, -40]], [1.2, [40, 46, -60], [120, 40, -40]], [4.4, E(-11.4, 5.4, -4.2), E(8, 2.1, 2.8)], [9.1, E(-10.2, 4.7, -3.6), E(8, 2.3, 2.8)],
+        [9.14, [94.9, 17.7, 5.4], [91.2, 15.8, -0.5]], [16, [94.7, 17.2, 4.4], [91.2, 15.8, -0.4]]]; },
+      // העקדה: מקרוב - האוחזים סביב הטלה שבטבעת, ואחר כך התלישה (באותו מבט של השחיטה, מעט רחוק יותר)
+      akedah: () => { const [lx, lz] = LAMB_AT(), th = [lx + 0.743, lz + 0.745], q7 = SBV().cam, k = 1.3, E1 = [th[0] - 4.6, F + 4.9, th[1] + 8.4], T1 = [th[0] - 0.3, F + 1.1, th[1] - 0.9], T2 = [th[0] + q7[3], F + q7[4] + 0.1, th[1] + q7[5]], E2 = [T2[0] + (q7[0] - q7[3]) * k, F + 1.75, T2[2] + (q7[2] - q7[5]) * k];
+        return [[0, E1, T1], [3.6, E1, T1], [5.6, E2, T2], [10.2, E2, T2], [13, [th[0] - 3.4, F + 3.4, th[1] + 6.0], [th[0] - 0.2, F + 1.2, th[1] - 0.5]], [16, [th[0] - 3.4, F + 3.4, th[1] + 6.0], [th[0] - 0.2, F + 1.2, th[1] - 0.5]]]; },
+      // דישון המזבח הפנימי: עם הנכנס (GO_EYE), ואל גג המזבח והטני שלפניו
+      inner: () => { const E1 = [-28.3, 26.4, 3.7], T1 = [-31.45, 23.45, 0.3]; return [[0, [-20, 27.6, 7], [-32.25, 24.4, 0]], [3, [-22, 27.4, 6], [-32.25, 24.4, 0]], [5.2, E1, T1], [11.4, E1, T1], [13.6, [-25.4, 27.2, 5.6], [-30.2, 23.5, 0.1]], [16, [-25.0, 27.2, 5.6], [-29.4, 23.5, 0.1]]]; },
+      // השיר: ״ופניהם אל העם״ (הכרעת יוני 99) - ממזרח, מעזרת ישראל, אל פני הלויים; עד כאן מעל המזבח, ורובה של התמונה - ראש המזבח
+      shir: () => [[0, [95.4, 21.6, 9.4], [83.9, 16.6, -1.8]], [8, [95.8, 20.6, 2], [83.9, 16.6, 0.5]], [16, [95.4, 20.2, -10.5], [83.9, 16.6, 1.5]]],
       // KETORET_702: מקרוב, אל גג מזבח הזהב - הצבירה, הרידוד והפיזור. ובאמצע - ״פרשו העם״: מבחוץ, הממונה שבפתח והכהנים הפורשים מן המעלות
       gechalim: () => [[0, [-25.6, 28.4, -6.4], [-31.9, 24.2, 0]], [3.8, [-25.6, 28.4, -6.4], [-31.9, 24.2, 0]], [6.2, [-29.6, 26.7, -3.1], [-31.95, 24.05, 0.05]], [11.7, [-29.6, 26.7, -3.1], [-31.95, 24.05, 0.05]], [13.4, [-26.2, 27.2, -6.2], [-28.9, 23.3, 0.1]], [18.8, [-25.4, 27.4, -6.4], [-27.0, 23.4, 0.1]]],
       ketoret: () => [[0, [-24, 28.2, 7], [-31.6, 24.6, 0]], [4, [-24, 28.2, 7], [-31.6, 24.6, 0]], [6.4, [-34.9, 26.6, -0.7], [-31.2, 24.35, -0.75]], [10.9, [-34.9, 26.6, -0.7], [-31.2, 24.35, -0.75]], [12.6, [-33.0, 27.0, -5.6], [-28.6, 23.2, -1.2]], [KT0 - 0.08, [-33.0, 27.0, -5.6], [-28.6, 23.2, -1.2]],
@@ -1390,8 +1410,6 @@
       const sleepers = new Group(), piles = [];
       group.add(sleepers);
       {
-        const body = new CapsuleGeometry(0.42, 2.0, 4, 10).rotateX(HP), bodyS = new CapsuleGeometry(0.4, 0.95, 4, 10).rotateX(HP);
-        const head = new SphereGeometry(0.2, 10, 8), capG = new SphereGeometry(0.21, 10, 6, 0, Math.PI * 2, 0, HP);
         // SLEEPERS_N3 (fix-n3, 24.11.2026 - the user: "לא רואים כהנים ישנים על הרובדים"): the four elders of the house of the father - Middot 1:8 "וזקני
         // בית אב ישנים שם" (on the rovdin) - lie where the chosen reading of "רובדין של אבן" puts them (30-courts.js ROVDIN_A2, SH.rovdin.mode): the Rosh's, the
         // Bartenura's, the Rambam's and the Tiferet Yisrael's - on the top terrace of each end wall ("וברובד העליון היו ישנים זקני הבית אב", Yachin 1:56),
@@ -1401,31 +1419,13 @@
         const GEO = () => SH.rovdinGeo || { FL: F, wxW: -33, wxE: -3, d0: 4.5, ds: 0.6, n: 5, z0: -69.9, z1: -65.1, NY0: [F + 1.6, F + 4.4], NDEP: 0.9, zc: -68.8 };
         const eld = [];
         SLEEP.forEach(([x, y, z, yaw], i) => {
+          // SLEEPER_702: אדם ישן ממש, על צדו (shared/frag/sleeper-kit.js); זקני בית אב - זקנם לבן. compact - במיטה שבתוך כניסת החומה
           const mk = (compact) => {
-          const s = new Group();
-          const b = new Mesh(compact ? bodyS : body, MAT.blanket[i % 4]);
-          b.scale.set(1, 0.62, 1);
-          b.position.y = 0.26;
-          s.add(b);
-          const hz = compact ? 1.05 : 1.45;
-          const h = new Mesh(head, MAT.skin);
-          h.position.set(0, 0.32, hz);
-          s.add(h);
-          const c = new Mesh(capG, MAT.cap);
-          c.rotation.x = HP;
-          c.position.set(0, 0.32, hz + 0.05);
-          s.add(c);
-          if (!compact) {
-          const pl = new Mesh(G.pile, MAT.fig);   // "כנגד ראשיהן"
-          pl.position.set(0, 0, 1.83);
-          s.add(pl);
-          const roll = new Mesh(G.roll, MAT.beltK);
-          roll.position.set(-0.03, 0.143, 1.76);
-          s.add(roll);
-          piles.push(roll);
-          }
-          sleepers.add(s);
-          return s;
+            const s = tm_sleeper(KIT, { seed: i + 2, cover: i % 4, old: i < 4, short: compact, fold: !compact });
+            if (i < 4) s.scale.setScalar(compact ? 0.74 : 0.85);
+            if (s.userData.roll) piles.push(s.userData.roll);
+            sleepers.add(s);
+            return s;
           };
           const s = mk(false);
           s.position.set(x, y, z);
@@ -1581,7 +1581,7 @@
         // VESSEL_KIT_702: דופן, שפה מעובה, בסיס ופנים; האוזניים - במקומן
         g.add(mesh(tm_vkLathe([[0.2, 0], [0.245, 0.004], [0.252, 0.03], [0.243, 0.046], [0.262, 0.14], [0.29, 0.26], [0.31, 0.365], [0.318, 0.385], [0.334, 0.4], [0.334, 0.418], [0.322, 0.428], [0.304, 0.42], [0.298, 0.38], [0.276, 0.25], [0.246, 0.12], [0.225, 0.045], [0.16, 0.028]], 40, { top: true, bot: true }), MAT.gold));
         for (const s of [-1, 1]) g.add(mesh(new TorusGeometry(0.09, 0.022, 10, 24, Math.PI).rotateY(HP), MAT.gold, s * 0.32, 0.3, 0), ...[-1, 1].map((q7) => mesh(new SphereGeometry(0.032, 12, 8), MAT.gold, s * 0.312, 0.3, q7 * 0.09)));
-        const ash = mesh(new CylinderGeometry(0.28, 0.28, 0.06, 12), MAT.ash, 0, 0.3, 0);
+        const ash = mesh(tm_ashMound(0.27, 0.09, 7, 19), tm_ashMat({ base: "#8f8a83", spots: ["#aaa59c", "#78746e", "#c6c0b5", "#504c48"], char: 70 }), 0, 0.28, 0);   // DISHUN_HANDS_702: אותו אפר שעל גג המזבח (עד כאן דיסקית שחורה)
         ash.visible = false;
         g.add(ash);
         g.userData.ash = ash;
@@ -1738,7 +1738,7 @@
           const st = new Group();
           st.position.set(x, 0, z);
           st.rotation.y = yaw;
-          const b = new Mesh(new BoxGeometry(0.74, 0.63, 0.52), mStone);
+          const b = new Mesh(tm_hewnG(0.78, 0.63, 0.56, 1 + stones.children.length).translate(0, -0.315, 0), mStone);   // PROP_702: אבן מסותתת, ולא קופסה
           b.position.set(0, 0.315, -0.06);
           b.castShadow = true;
           b.receiveShadow = true;
@@ -1749,20 +1749,13 @@
         const cloakG = new Group(), cloakCloth = [];   // CLOAK_S2: the cloth's folds (hidden while only the hem burns on him)
         {
           // a cloth fallen in a heap: a few low folds over one another (NIGHT_SIT_305: until the second draft one flat disc)
-          for (const [sx, sy, sz, x, y, z, ry] of [[0.6, 0.09, 0.46, 0, 0.05, 0, 0.2], [0.38, 0.13, 0.27, 0.22, 0.1, -0.12, 0.7], [0.3, 0.11, 0.22, -0.26, 0.09, 0.14, -0.5],
-            [0.24, 0.1, 0.34, 0.05, 0.13, 0.18, 1.2]]) {
-            const c = new Mesh(new SphereGeometry(1, 16, 8).scale(sx, sy, sz), mCloak);
-            c.position.set(x, y, z);
-            c.rotation.y = ry;
-            c.castShadow = true;
-            cloakG.add(c);
-            cloakCloth.push(c);   // CLOAK_S2
-          }
+          { const c = new Mesh(tm_heapClothG(0.62, 0.3, 3), mCloak); c.castShadow = c.receiveShadow = true; cloakG.add(c); cloakCloth.push(c); }   // CLOAK_S2; PROP_702: בד אחד מקומט (עד כאן ארבעה אליפסואידים)
         }
         // its fire: tongues of flame over it, orange about and yellow in the middle, and their light on the chel
         const mFlameO = new MeshBasicMaterial({ color: 0xff7424, transparent: true, opacity: 0.88, depthWrite: false });
         const cloakFl = [];
-        for (let i = 0; i < 11; i++) {
+        if (fnc(SH.liveFlame)) for (const [x, z, r, h] of [[0.02, 0.03, 0.2, 0.72], [0.27, -0.1, 0.15, 0.52], [-0.24, 0.12, 0.16, 0.56], [0.06, -0.24, 0.12, 0.4]]) { const fl = SH.liveFlame(cloakG, x, 0.06, z, r, h, 0.92); fl.visible = false; cloakFl.push(fl); }   // PROP_702: אש חיה, כמו בלפידים (עד כאן אחד עשר חרוטים)
+        else for (let i = 0; i < 11; i++) {
           const inner = i >= 7, an = i * 2.4, rr = inner ? 0.1 + 0.05 * (i % 2) : 0.24 + 0.08 * (i % 3) / 2;
           const h = inner ? 0.62 + 0.12 * (i % 2) : 0.36 + 0.1 * ((i * 7) % 3) / 2;
           const fl = new Mesh(new ConeGeometry(inner ? 0.075 : 0.1, h, 7).translate(0, h / 2, 0), inner ? mFlame : mFlameO);
@@ -1783,14 +1776,14 @@
         prop("cloakN", cloakG, null, false);
         // the staff (held at a third of it), the strap at its head
         const stickG = new Group();
-        stickG.add(mesh(new CylinderGeometry(0.035, 0.045, 2.4, 7), MAT.wood, 0, 0.55, 0));
-        stickG.add(mesh(new BoxGeometry(0.03, 0.42, 0.012), mStrap, 0.035, 1.54, 0));
+        stickG.add(mesh(tm_staffG(2.4, 0.045, 2), MAT.wood, 0, 0.55, 0));   // PROP_702
+        stickG.add(mesh(tm_strapG(0.46, 0.036, 0.01, 0.62, 1), mStrap, 0.03, 1.68, 0));
         prop("stick", stickG, { p: [0, -0.1, 0.1], r: [-0.25, 0, 0] }, false);
         // the pakia: a handle and a strap, split at its end into thin straps
         const pakG = new Group();
         pakG.add(mesh(new CylinderGeometry(0.03, 0.035, 0.45, 7), MAT.wood, 0, 0.12, 0));
-        pakG.add(mesh(new BoxGeometry(0.045, 0.5, 0.012), mStrap, 0, 0.6, 0));
-        for (const dx of [-0.045, -0.015, 0.015, 0.045]) pakG.add(mesh(new BoxGeometry(0.009, 0.28, 0.006), mStrap, dx, 0.98, 0));
+        { const st = mesh(tm_strapG(0.55, 0.05, 0.012, 0.5, 2), mStrap, 0, 0.33, 0); pakG.add(st); const u = 1, X = 0.5 * 0.55 * 0.75, Y = 0.33 + 0.55 * (1 - 0.16); void u;   // PROP_702: רצועה רכה, ובקצה ארבע רצועות דקות
+          for (const [i, dz] of [-0.02, -0.007, 0.007, 0.02].entries()) { const q = mesh(tm_strapG(0.32, 0.011, 0.007, 0.7 + 0.12 * i, 3 + i), mStrap, X, Y - 0.01, dz); q.rotation.z = -0.62 - 0.05 * i; q.rotation.y = (i - 1.5) * 0.12; pakG.add(q); } }
         prop("pakia", pakG, { p: [0, -0.06, 0.08], r: [-0.4, 0, 0] }, false);
         // the torch of the lantern at the gate of the spark (lantern 1 shows no flame while it is out)
         const ltG = new Group();
@@ -1869,7 +1862,7 @@
       for (let i = 1; i <= 4; i++) prop("carry" + i, tm_freshLog(mesh(logGeo, MAT.woodNew), MAT.logNew), { p: [0, -0.15, 0.25], r: [0, HP, 0] }, false);
       // ONE_KOHEN_211 (the refuter, R-04): the two gezirin of the morning in the hands of the one who won the terumah (below, SC.maarachah)
       // - two flat boards an amah by an amah, as the model's own (40-altar.js GEZIRIN_DEFAULT_195: Zevachim 62b "אורכן אמה, ורוחבן אמה")
-      { const g2 = new Group(); for (const dy of [0, 0.13]) g2.add(mesh(new BoxGeometry(0.94, 0.1, 0.94), MAT.woodNew, 0, dy, 0)); prop("carryT", g2, { p: [0, -0.2, 0.42], r: [0, 0, 0] }, false); }
+      { const g2 = new Group(); for (const [i, dy] of [0, 0.115].entries()) { const q = mesh(tm_PK.gzG || (tm_PK.gzG = tm_gezirG(0.94, 0.1, 0.94)), tm_gezirM(), 0.012 * i, dy, -0.01 * i); q.rotation.y = i * 0.05; g2.add(q); } prop("carryT", g2, { p: [0, -0.2, 0.42], r: [0, 0, 0] }, false); }
       // the new wood on the pyres (40-altar.js): the great pyre GP x 59.7..64.2, z ACZ + 4.5 +- 4, six layers to TOP + 3, and the model's two
       // gezirin on it (TOP + 3..4, z GP.cz +- 1, the gap between them left open: "ורוח היה בין הגזרין") - the new logs lie beside them; the
       // second pyre at (46, 5), 1.5 x 1, its top TOP + 0.7 (addPyre)
@@ -1892,8 +1885,9 @@
         return g;
       })(), { p: [0, -0.06, 0.06], r: [0, 0, 0] }, false);
       // the heap of the morning's ash east of the ramp (1:4), the golden altar's ash, the portions, the salt
-      prop("ashHeap", mesh(new ConeGeometry(0.55, 0.45, 12).translate(0, 0.225, 0), MAT.ash));
-      prop("ashGold", mesh(new SphereGeometry(0.34, 12, 6, 0, Math.PI * 2, 0, HP).scale(1, 0.35, 1), MAT.ash));
+      const mAsh8 = tm_ashMat({ base: "#8f8a83", spots: ["#aaa59c", "#78746e", "#c6c0b5", "#504c48"], char: 70 });
+      prop("ashHeap", mesh(tm_ashMound(0.55, 0.36, 9, 71), mAsh8));   // PROP_702: ערמת אפר, ולא חרוט
+      prop("ashGold", mesh(tm_ashMound(0.34, 0.12, 7, 23), mAsh8));   // ASH_KIT_702
       const portionGeo = new SphereGeometry(0.22, 10, 8).scale(1.4, 0.8, 0.9);
       // LIMBS_441 (the user 25.11.2026: "אברים - תעשה צורת אברים ממש (רגל, ראש כפי המשנה)"; until now pink lumps): the lamb's limbs as the
       // nine carry them to the ramp - Tamid 4:3: "הראש בימינו... והרגל בשמאלו" (the first: the head and the right hind leg); "השני, שתי
@@ -2053,14 +2047,16 @@
         prop("wineFall", mesh(new CylinderGeometry(0.022, 0.03, 1.15, 8, 1, true).translate(0, 0.575, 0), mW), null, false);
         prop("wineSpout", mesh(new CylinderGeometry(0.010, 0.014, 0.1, 6, 1, true).translate(0, 0.01, 0), mW), null, false); }   // SPOUT_SHORT_441 (the user 26.11.2026, "ב"): shorter, and down into the hole (0.04 under the top, 0.06 over it)
       // SALT_STAGE_S2: each of the nine's pinch of salt, in his right hand while he salts (SC.melach)
-      for (let i = 1; i <= 9; i++) prop("saltH" + i, (() => { const g = new Group(); for (const [x, y, z] of [[0, 0, 0], [0.06, 0.035, 0.02], [-0.05, 0.03, -0.03], [0.01, 0.07, -0.01]]) g.add(mesh(new SphereGeometry(0.05, 6, 4), MAT.salt, x, y, z)); return g; })());
+      for (let i = 1; i <= 9; i++) prop("saltH" + i, (() => { const g = new Group(); g.add(mesh(tm_pinchG(0.085, 26, i), MAT.salt, 0, -0.02, 0)); return g; })());   // PROP_702: קורט של גרגרים
       // MAARACHOT2_211 (stage ב; the user: the arrangements in detail): the limbs and the fats not consumed from the evening - charred, on the
       // old fire until "סונקין אותם לצדדי המזבח" (Tamid 2:1) and "מחזירין אותן למערכה" (2:5); and the kindling lit in the gaps between the
       // new logs - "ורוח היה בין הגזרין, שהיו מציתין את האליתא משם" (2:4). Their number, form and places - model choices
       const charMat = new MeshStandardMaterial({ color: 0x3a2116, roughness: 1, emissive: 0x2a0a02, emissiveIntensity: 0.6 });
-      for (let i = 1; i <= 3; i++) { const o = new Group(); o.add(mesh(portionGeo, charMat, -0.1, 0.15, 0)); if (i !== 2) o.add(mesh(portionGeo, charMat, 0.15, 0.17, 0.06)); prop("old" + i, o, null, false); }
-      const kindleMat = new MeshBasicMaterial({ color: 0xffb347 });
-      for (let i = 1; i <= 3; i++) prop("kindle" + i, mesh(new ConeGeometry(0.16, 0.55, 8).translate(0, 0.27, 0), kindleMat), null, false);
+      // PROP_702: אברים שרופים בצורתם (הירך, היד והצוואר - shared/frag/carcass.js), ולא שני כדורים; והאליתא - זרדים ואש חיה
+      { const CK = tm_carcass(); [["legH", 0.8, 0.09, [0.2, 0.6, HP]], ["legF", 0.8, 0.08, [-0.1, -0.5, HP]], ["legH", 0.72, 0.09, [0.1, 2.2, HP]]].forEach(([k, sc, y, r], i) => { const o = new Group(), m = mesh(CK.limb[k], charMat, 0, 0, 0); m.scale.setScalar(sc); m.rotation.set(r[0], r[1], r[2]); o.add(m); o.updateMatrixWorld(true); const b = new Box3().setFromObject(m), c = b.getCenter(new Vector3()); m.position.set(-c.x, -b.min.y + 0.01, -c.z); prop("old" + (i + 1), o, null, false); void y; }); }
+      for (let i = 1; i <= 3; i++) prop("kindle" + i, (() => {
+        const o = new Group(); for (let k = 0; k < 5; k++) { const t = mesh(tm_staffG(0.55 + 0.1 * (k % 3), 0.022, k + i), MAT.wood, 0.03 * (k - 2), 0.05 + 0.02 * (k % 2), 0); t.rotation.set(HP, 0, (k - 2) * 0.35 + i); o.add(t); }
+        if (fnc(SH.liveFlame)) SH.liveFlame(o, 0, 0.03, 0, 0.15, 0.62, 0.95); else o.add(mesh(new ConeGeometry(0.16, 0.55, 8).translate(0, 0.27, 0), new MeshBasicMaterial({ color: 0xffb347 }))); return o; })(), null, false);
       // the blood's marks: the two corners above the yesod and below the red line (40-altar.js: the body x 40.5..70.5, z -18.5..11.5,
       // the line at F + 4.925) - "מתנה אחת שהן שתים", one on each face of the corner; the remainder on the southern yesod (its top F + 1)
       const blood = {};
@@ -2661,7 +2657,7 @@
       Object.assign(N, { pskFill: 0, kupFill: 0, dump: 0, inn: 0 });   // DESHEN_OUT_700; INN_HOUSE_702
       N.knAim = null;   // KNIFE_ON_NECK_700
       N.pskHold = null;   // PSK_CHAINS_700
-      Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, flat: 1, pow: null, palmK: 0, bzK: 1, bzTip: 0, grain: null, smoke: 0,
+      Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, flat: 1, pow: null, palmK: 0, palmWho: "k", palmM: null, bzK: 1, bzTip: 0, grain: null, smoke: 0,
         blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, roofsShut: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, panOut: 0, panTip: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0, bzSalt: 0, saltR: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
@@ -3422,7 +3418,7 @@
       gather(a, ALLP, 0, 9);
       for (const k of ALLP) a.pose(k, "fingers", 10, 15);
       a.pose("mem", "point", 10.5, 15);
-      R13.forEach((k, i) => a.tag(k, ROLE[k], 15.5 + i * 0.55));
+      R13.forEach((k, i) => a.tag(k, ROLE[k], 15.4 + i * 0.66, i > 10 ? 1e9 : 15.4 + i * 0.66 + 2.7));   // SCAN_702 (סקר השלבים): שלושה עשר שלטים יחד כיסו את כל העיגול; עכשיו - זה אחר זה
     };
     SC.barkai = (a) => {
       for (const k of ["gk", "gn", "gc", "gp"]) a.hide(k, 0);   // NIGHT_WATCH_305: the watch ends with the light
@@ -3434,7 +3430,7 @@
       // BARKAI_UP_215: he leaves the hall and is seen on its roof (until 2.0.14 he slid there at once, through the wall), and after the
       // call he goes down out of sight - until 2.0.14 he stood on the roof to the Shema, and then was set inside the hall's west wall
       a.hide("b2", 0.4);
-      a.at("b2", 79, -62, HP, 1.4, Number.isFinite(SH.gazitRoofY) ? { y: SH.gazitRoofY } : { h: 33.5 });   // "on a high place" (Bartenura) - model choice: the roof of the hall of hewn stone, looking east
+      { const b7 = BKP(); a.at("b2", b7[0], b7[2], HP, 1.4, { y: b7[1] }); }   // "on a high place" (Bartenura) - model choice (BARKAI_HIGH_702)
       a.pose("b2", "point", 7, 16);
       // SOUND_211: no tone for "ברקאי" - a man's call is a caption only (the user, 15.11.2026: speech in the captions)
       // BARKAI_211 (stage ב, point 24; the user: "ברור יותר"): "אם הגיע, הרואה אומר, ברקאי" (Tamid 3:2) - the call itself, as a caption
@@ -3517,14 +3513,24 @@
       a.tag("s3", "הפשפש הצפוני", 0.5, 4.6);
     };
     SC.inner = (a) => {
-      const g = GA(), sp = [g.x + 1.5, g.z];
-      a.walk("s3", [a.from("s3", [-6.4, -2.8]), [-24, -1.4], sp], 0, 4, { hold: true, yaw: -HP });
-      a.put("teni", g.x + 1.1, null, g.z + 0.95, 4.2);
-      a.pose("s3", "scoop", 4.5, 11);
-      a.fx("coals", 5.2);   // SOUND_211
-      a.ramp("ashGold", 1, 0, 5, 11);
-      a.ramp("teniAsh", 0, 1, 5, 11);
-      a.walk("s3", [sp, [-24, -1.6], [-6, -1.6], [10.6, -2.6]], 12, 15.6, { yaw: HP });
+      // DISHUN_HANDS_702 (סקר השלבים, 29.12.2026): ״נכנס ונטל הטני והניחו לפניו, והיה חופן ונותן לתוכו, ובאחרונה כבד את השאר לתוכו והניחו ויצא״ (תמיד ג, ט; 88:21). עד כאן עמד ונענע את ידיו מעל
+      // המזבח. עכשיו הוא מתכופף ומניח את הטני, חופן בשתי כפיו מן הגג, מעביר אל מעל הטני ומרפה - ארבע פעמים. מספר הפעמים, הדרך והזמנים - בחירת מודל
+      const g = GA(), sp = [g.x + 1.5, g.z], tn = [g.x + 1.12, g.z + 0.98], ty = floorAt(tn[0], tn[1]), T0 = 5.8, CY = 1.36, N7 = 4, T1 = T0 + CY * N7;
+      a.walk("s3", [a.from("s3", [-6.4, -2.8]), [-24, -1.4], sp], 0, 4.2, { hold: true, yaw: -HP });
+      a.setDown("s3", "teni", [tn[0], ty, tn[1]], 5.3); a.put("teni", tn[0], null, tn[1], 5.3); a.face("s3", -HP + 0.25, 5.6);
+      a.work("s3", (t) => {
+        const n = (t - T0) / CY, u = clamp(n - Math.floor(n), 0, 1), go = smooth(clamp((u - 0.3) / 0.28, 0, 1)) * (1 - smooth(clamp((u - 0.78) / 0.22, 0, 1))), op = smooth(clamp((u - 0.58) / 0.14, 0, 1)) * (1 - smooth(clamp((u - 0.86) / 0.14, 0, 1)));
+        const side = 0.1 * ((Math.floor(n) % 2) * 2 - 1), A7 = [g.x + 0.08, g.top + 0.1, g.z + side], B7 = [tn[0] - 0.02, ty + 1.12, tn[1]], C = [lerp(A7[0], B7[0], go), lerp(A7[1], B7[1], go) + 0.34 * Math.sin(Math.PI * go) * (go < 1 ? 1 : 0), lerp(A7[2], B7[2], go)];
+        const gather = u < 0.3 ? 1 - smooth(u / 0.3) : 0, h = 0.066 + 0.2 * gather + 0.05 * op, y = lerp(-HP, -0.45, go), sn = Math.sin(y), c = Math.cos(y), H7 = (sd) => ({ P: [C[0] + c * sd * h, C[1] - 0.02 * gather, C[2] - sn * sd * h], F: [sn, -0.22 - 0.25 * op, c], N: [-c * sd * (0.35 + 1.4 * gather + 1.2 * op), 1 - 0.75 * gather - 0.7 * op, sn * sd * (0.35 + 1.4 * gather + 1.2 * op)] }), R = H7(-1), L = H7(1);
+        W.figs.s3.st.yaw = lerp(-HP + 0.12, -0.5, smooth(clamp((u - 0.24) / 0.3, 0, 1)) * (1 - smooth(clamp((u - 0.8) / 0.2, 0, 1))));   // (פונה בגופו אל הטני וחוזר)
+        N.palmK = u < 0.28 ? clamp((u - 0.12) / 0.16, 0, 1) : u < 0.6 ? 1 : clamp(1 - (u - 0.6) / 0.16, 0, 1); N.palmWho = "s3"; N.palmM = "ash";
+        return { R: R.P, L: L.P, palm: { R, L, shape: "cup" }, lean: 0, stoop: 1, bend: 0.25, tIn: 0.4, tOut: 0.45 };
+      }, T0, T1);
+      a.fx("coals", T0 + 0.7);   // SOUND_211
+      a.ramp("ashGold", 1, 0, T0 + 0.2, T1 - 0.6);
+      a.ramp("teniAsh", 0, 1, T0 + 0.8, T1 - 0.3);
+      a.walk("s3", [sp, [sp[0] + 6.4, sp[1]]], 11.9, 14.6, { back: true, yaw: -HP });   // BACK_OUT_702; היציאה - בראש השלב הבא
+      a.walk("s3", [[sp[0] + 6.4, sp[1]], [-20, -0.8]], 14.6, 16, { yaw: HP });
     };
     const toMenorah = (a, k, t0, t1, hold) => {
       const w = menorahWay(), p = a.from(k, [11.6, 1.6]);
@@ -3542,6 +3548,7 @@
     SC.lamps5 = (a) => {
       const L = lampSets();
       for (const i of L.five) a.lamp(i, 0, 0, 0, 0.1);
+      { const p = a.from("s3", null); if (p && p[0] < 8) a.walk("s3", [p, [-6, -1.6], [10.6, -2.6]], 0, 3.6, { yaw: HP }); }   // DISHUN_HANDS_702
       const w = toMenorah(a, "s4", 0, 5, true);
       const w7 = lampSteps(a, "s4", w, L.five.map((i, n) => [6 + n * 2.6, i]), 19.6, 26.4);   // RIGHT_LAMP_702: פוסע מעט לצד, כך שכל נר לפני ימינו
       a.hold("s4", "kuz", "L", 5.3);   // RIGHT_LAMP_702: הכוז בשמאלו כל הזמן, ובימינו הוא מטיב
@@ -5419,7 +5426,7 @@
         const h = new Mesh(new SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), tm_ketoretM()), gr = new InstancedMesh(new IcosahedronGeometry(1, 0), tm_ketoretM(), 190); h.name = "ketoretPalms"; h.castShadow = true; gr.frustumCulled = false; gr.name = "ketoretGrains"; gr.userData.noPick = h.userData.noPick = true; W.group.add(h); W.group.add(gr);
         let q = 77; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; KTX = { h, gr, P: Array.from({ length: 190 }, () => [rn(), rn() * 6.283, Math.sqrt(rn()), 0.0085 + 0.0085 * rn()]), m: new Matrix4(), q: new Quaternion(), e: new Euler(), v: new Vector3(), s: new Vector3() };
       }
-      const f = W.figs.k, w = f && f.st.pose === "work" && f.st.wk && f.st.wk.palm; KTX.h.visible = N.palmK > 0.02 && !!w && f.st.vis;
+      const f = W.figs[N.palmWho || "k"], w = f && f.st.pose === "work" && f.st.wk && f.st.wk.palm; { const m7 = N.palmM === "ash" ? (KTX.ash || (KTX.ash = new MeshStandardMaterial({ color: 0x8b867f, roughness: 1 }))) : tm_ketoretM(); if (KTX.h.material !== m7) KTX.h.material = m7; } KTX.h.visible = N.palmK > 0.02 && !!w && f.st.vis;
       if (KTX.h.visible) { const k = Math.cbrt(N.palmK), A = w.R.P, B = w.L.P; KTX.h.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 0.012, (A[2] + B[2]) / 2); KTX.h.scale.set(0.1 * k, 0.052 * k, 0.085 * k); }
       const g = N.grain; KTX.gr.visible = !!g; if (!g) return;
       const t = W.secNow || 0; for (let i = 0; i < KTX.P.length; i++) { const [ph, an, r, sz] = KTX.P[i], u = (t * 1.9 + ph) % 1, w2 = g.r * r * (0.35 + 0.65 * u); KTX.v.set(g.a[0] + (g.b[0] - g.a[0]) * u + Math.cos(an) * w2, g.a[1] + (g.b[1] - g.a[1]) * (0.35 * u + 0.65 * u * u), g.a[2] + (g.b[2] - g.a[2]) * u + Math.sin(an) * w2); KTX.m.compose(KTX.v, KTX.q.setFromEuler(KTX.e.set(an + t * 5, ph * 9, t * 3)), KTX.s.set(sz, sz, sz)); KTX.gr.setMatrixAt(i, KTX.m); }
@@ -5686,7 +5693,7 @@
       }
       W.props.machtaS.o.userData.coals.visible = N.coalsS > 0.5;
       W.props.machtaG.o.userData.coals.visible = N.coalsG > 0.5;
-      W.props.teni.o.userData.ash.visible = N.teniAsh > 0.5;
+      { const q = W.props.teni.o.userData.ash, k = clamp(N.teniAsh, 0, 1); q.visible = k > 0.03; q.scale.set(0.74 + 0.26 * k, 0.6 + 0.4 * k, 0.74 + 0.26 * k); q.position.y = 0.07 + 0.21 * k; }   // DISHUN_HANDS_702: עולה עם כל חפינה
       if (SH.mokedSlab && fnc(SH.mokedSlab.pose)) SH.mokedSlab.pose(N.slab, N.slabKeys > 0.5);   // KEY_SLAB_211
       W.props.kaf.o.userData.lid.visible = N.kafLid > 0.5;
       W.props.mizrak.o.userData.blood.visible = N.mizrak > 0.5;
@@ -5874,6 +5881,7 @@
       if (p && fnc(p.then)) p.then(done, done); else done();
     };
     const leaveWorld = () => {
+      SH.menorahBy = null;   // LAMP_GLARE_702
       rigOff();   // DEMO_WARM_700
       W.group.visible = false;
       if (SH.tefOff) SH.tefOff.delete("tamid");   // TEFILLIN_A2
@@ -6058,6 +6066,7 @@
             const who = N.pskHold && N.pskHold[key], fg = who && W.figs[who];
             if (fg && fg.st.vis) { const g = gripWorld(who, "R"); _rA.set(g[0], g[1], g[2]); pk.o.worldToLocal(_rA); } else _rA.set(0, 1.25, sd * 1.55);
             _rB.subVectors(_rA, ch.position); const L = _rB.length() || 1; ch.quaternion.setFromUnitVectors(_rZ.set(0, 0, 1), _rB.multiplyScalar(1 / L)); ch.scale.set(1, 1, Math.min(1.7, L / 1.16)); } } }
+      { const f7 = (list[i] === "lamps5" || list[i] === "lamps2") && W.figs.s4; SH.menorahBy = f7 && f7.st && f7.st.vis ? [f7.st.x, f7.st.z] : null; }   // LAMP_GLARE_702
       applyLamb();   // (MIZRAK_ALL_502: אחרי הכלים - פי המזרק שבידו של המקבל, באותו ציור)
       bloodFx();   // BLOOD_THROW_A2
       if (!TM.solo) applySky(skyAt(list, i, sec));   // KIDD_SOLO_441: the kiddush's own demonstration keeps the model's day untouched
@@ -7059,7 +7068,7 @@
         shlE: () => [[0, V3(78.0, F + 3.7, 2.2), V3(77.7, F + 1.95, -3)], ...seenEye("shlE", [PRI_T(), ...SHLE_WAY(ST2())], 0, 11.0, [-3.8, 7.6, 8.6], 16, true).slice(1)].concat(saltEye(SHL_LATE), [[23.6, ...thrE()], [25.6, V3(79.0, F + 4.0, 3.2), V3(77.6, F + 1.9, -3)], [18.4 + SHL_ADD, V3(79.0, F + 4.0, 3.2), V3(77.6, F + 1.9, -3)]])
       });
       Object.assign(VIEW, {
-        olahS: () => VIEW.akedah(), olahD: () => [V3(80, 40, -45), V3(55, 18, 0)], olahF: () => [HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)],
+        olahS: () => VIEW.akedah0(), olahD: () => [V3(80, 40, -45), V3(55, 18, 0)], olahF: () => [HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)],
         olahE: () => [V3(34, 46, 40), V3(52, 20, 26)], shlS: () => [V3(92, 26, 24), V3(78.5, 16.5, 7.5)], shlD: () => [V3(80, 40, -45), V3(55, 18, 0)],
         shlF: () => [HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], shlT: () => [V3(77, 24, 16), V3(77, 17, -3)], shlE: () => [V3(82, 46, 42), V3(57, 24, 8)]
       });

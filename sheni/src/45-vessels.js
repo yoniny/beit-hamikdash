@@ -862,7 +862,7 @@
     // 2.0 (55-tamid.js, the morning's service: "מדשן את השאר ומניח את אלו דולקין במקומן"): every lamp's flame has its own size, 0 = out
     // (lampK), and the light goes with the lamps that burn; the menorah may turn east-west (the second reading of the lamps: Rashi, the
     // Ra'avad and the Bartenura on Tamid 3:9 - "האי תנא סבר מנורה מזרח ומערב היא מנחת"), its lamps' row then 2.5 from the south wall
-    const lampK = [1, 1, 1, 1, 1, 1, 1];
+    const lampK = [1, 1, 1, 1, 1, 1, 1], mlD = [0, 0]; let mlU = 0;
     ctx2.animated.push((t) => {
       let lit = 0;
       for (let i = 0; i < 7; i++) {
@@ -873,6 +873,10 @@
       }
       flames.instanceMatrix.needsUpdate = true;
       menorahLight.intensity = (15.5 + 2.2 * Math.sin(t * 0.011) + 1.3 * Math.sin(t * 0.029 + 1)) * (0.12 + 0.88 * lit / 7);
+      // LAMP_GLARE_702 (סריקת ההדגמות, 29.12.2026: המטיב את הנרות נשרף מן האור - פניו ובגדיו לבנים בלי פרטים): מקור האור של הנרות עמד בגובה ראשו, אמה ממנו. כשאדם עומד
+      // אצל המנורה (menorahBy - מקומו, מעבודת הבוקר) המקור זז מעט מעליו ומן הצד האחר; אור הקירות כמעט אינו משתנה. המרחק - בחירת מודל
+      { const by = ctx2.shared.menorahBy, dx = by ? MEN.x - by[0] : 0, dz = by ? MEN.z - by[1] : 0, d = Math.hypot(dx, dz) || 1, on = by && d < 3.4 ? 1 : 0; mlU += (on - mlU) * 0.12; if (on) { mlD[0] = dx / d; mlD[1] = dz / d; }
+        menorahLight.position.set(MEN.x + mlD[0] * 1.5 * mlU, FL + 4.6 + 1.5 * mlU, MEN.z + mlD[1] * 1.5 * mlU); }
     });
     // MORNING_LAMPS_503 (הערות יוני 12.2026, ב2 53: ״המנורה בבוקר — בתפריט שיטות — לא מציג מה כבוי ומה לא״): הבחירה בשורה ״המנורה והנרות
     // בבוקר״ מראה במנורה עצמה, 30 שניות, את מצב הבוקר שלפני ההטבה: לרמב״ם — האמצעי והנר שמצפון לו דולקים (תפארת ישראל, יכין תמיד ג, עז);

@@ -304,13 +304,8 @@
           const gq = new BufferGeometry(); gq.setAttribute("position", new Float32BufferAttribute(pos, 3)); gq.setIndex(idx); gq.computeVertexNormals(); return gq;
         };
         [[-82.2, -70.6, 0], [-78.6, -70.6, 1], [-75.0, -70.6, 2]].forEach(([x, z, i]) => {
-          const sg = new Group(); sg.position.set(x, FLR, z); NS.add(sg);
-          { const bm = new Mesh(blanketGeo(311 + i * 97), own[i]); asleep.push([bm, 311 + i * 97]); bm.position.set(0.15 - 0.2, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm); }   // SLEEPER_700
-          put(sg, gHead, KKs.mSkin, -1.2, 0.3, 0);
-          put(sg, gHair, hairM, -1.25, 0.3, 0).rotation.z = HPI;
-          put(sg, gFold, KKs.mRobe, -1.82, 0.13, 0);                                     // "מקפלין אותן ומניחין אותן כנגד ראשיהן"
-          put(sg, gRoll, KKs.mSashDyed, -1.82, 0.3, -0.1);
-          put(sg, gCap, KKs.mHat, -1.82, 0.36, 0.14).rotation.z = HPI;
+          const sg = new Group(), sl = tm_sleeper(KKs, { seed: 3 + i, cover: i, fold: true }); sg.position.set(x, FLR, z); sl.rotation.y = -HPI; sg.add(sl); NS.add(sg);   // SLEEPER_702: ראשו אל ‎x-
+          asleep.push([sl.userData.cover, 311 + i * 97]);
         });
         if (SH.nitzGuardMode) SH.nitzGuardMode.set(SH.nitzGuardMode.mode);
         NIGHTG = { put, blanketGeo, gHead, gHair, gFold, gRoll, gCap, hairM, own, KKs, HPI, NG, asleep, trio: TRIO };   // MISHMAROT_701
@@ -390,12 +385,9 @@
         if (NIGHTG) for (const [x, z, yaw, ls] of [[-81.4, -58.6, H7 * 0.6, 1], [-74.6, -58.6, -H7 * 0.6, -1]]) { const q = W(x, z); post(q[0], q[1], yaw, 0, ls, 18.5, "worker", 0xe9e3d3, 1, null, true); }   // הלויים שבשער הניצוץ (30-courts.js, עד כאן שתי דמויות עומדות)
         const Q = NIGHTG;
         if (Q) {
-          const mats = Q.own.concat([0x5c5048, 0x4e5a52].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 })));
           const sleeper = (par, x, y, z, yaw, seed, k, fold) => {   // כמו הישנים שבעליית הניצוץ (NITZ_MODE_503, SLEEPER_700): ראשו אל x-
             const sg = new Group(); sg.position.set(x, y, z); sg.rotation.y = yaw; par.add(sg);
-            const bm = new Mesh(Q.blanketGeo(seed), mats[k % mats.length]); BREATH.push([bm, seed]); bm.position.set(-0.05, 0, 0); bm.castShadow = bm.receiveShadow = true; bm.userData.noPick = true; sg.add(bm);
-            Q.put(sg, Q.gHead, Q.KKs.mSkin, -1.2, 0.3, 0); Q.put(sg, Q.gHair, Q.hairM, -1.25, 0.3, 0).rotation.z = Q.HPI;
-            if (fold) { Q.put(sg, Q.gFold, Q.KKs.mRobe, -1.82, 0.13, 0); Q.put(sg, Q.gRoll, Q.KKs.mSashDyed, -1.82, 0.3, -0.1); Q.put(sg, Q.gCap, Q.KKs.mHat, -1.82, 0.36, 0.14).rotation.z = Q.HPI; }
+            const sl = tm_sleeper(Q.KKs, { seed: 1 + seed % 7, cover: k, fold, old: !fold }); sl.rotation.y = -Q.HPI; sg.add(sl); BREATH.push([sl.userData.cover, seed]);   // SLEEPER_702
             return sg;
           };
           const G7 = SH.rovdinGeo || { FL: 16, wxW: -33, wxE: -3, d0: 4.5, ds: 0.6, n: 5, NY0: [17.6, 20.4], NDEP: 0.9, zc: -68.8 };
@@ -403,8 +395,8 @@
           for (const [i, west] of [[0, true], [1, true], [2, false], [3, false]]) {
             const sx = west ? 1 : -1, wallX = west ? G7.wxW : G7.wxE, k = i % 2, dTop = G7.d0 - G7.ds * (G7.n - 1);
             const a = W(wallX + sx * dTop * (k ? 0.76 : 0.26), -67.5 + (k ? 0.3 : -0.3)), b = W(wallX - sx * (G7.NDEP / 2 - 0.05), G7.zc);
-            sleeper(eR, a[0], G7.FL + G7.n, a[1], k ? H7 : -H7, 911 + i * 53, i, false).scale.setScalar(0.96);
-            sleeper(eM, b[0], G7.NY0[k] + 0.2, b[1], -H7, 911 + i * 53, i, false).scale.set(0.8, 0.8, 0.8);
+            sleeper(eR, a[0], G7.FL + G7.n, a[1], k ? H7 : -H7, 911 + i * 53, i, false).scale.setScalar(0.85);
+            sleeper(eM, b[0], G7.NY0[k] + 0.2, b[1], -H7, 911 + i * 53, i, false).scale.set(0.62, 0.74, 0.74);
           }
           const sync = () => { const mf = !!(SH.rovdin && SH.rovdin.mode === "mefaresh"); eM.visible = mf; eR.visible = !mf; };
           sync(); MG7.userData.sync = sync;

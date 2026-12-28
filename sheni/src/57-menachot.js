@@ -699,6 +699,8 @@
       const front = [V(P.SX0, y0 + 3.6, P.OZ - 4.1), V(P.SX0, y0 + 1.55, P.OZ - 0.45)];
       const close = [V(P.SX0, y0 + 3.35, P.OZ - 3.45), V(P.SX0, y0 + 2.05, P.OZ - 0.55)];   // (his face in the frame, and the table)
       const prof = [V(P.SX0 + 5.2, y0 + 3.0, P.TZc - 1.6), V(P.SX0, y0 + 1.85, P.TZc)];   // (from the north-east, over the oven's side - not through it)
+      // SCAN_702 (C-025): בשתי השניות הראשונות הכהן עוד בא מדרום, והמבט היה על השולחנות הריקים; עכשיו הוא פותח אליו ויורד איתו אל הקרן
+      const cornerA = [V(P.CX - 3.8, yC + 4.2, P.CZ - 2.2), V(P.CX + 0.3, yC + 2.3, P.CZ + 4.6)];
       const corner = [V(P.CX - 3.8, yC + 4.2, P.CZ - 2.2), V(P.CX - 0.6, yC + 1.2, P.CZ + 1.2)];   // (from the north-west, over the yesod's corner and its two holes)
       const silv = [V(P.SVx + 2.3, yC + 3.4, P.SVz + 2.3), V(P.SVx - 0.9, yC + 1.75, P.SVz)];
       const brz = [V(P.BR[0] - 2.5, y0 + 3.5, P.OZ - 2.9), V(P.BR[0], y0 + 1.5, P.OZ - 0.7)];   // (the brazier from the north-west and the oven from the north-east - the one the mirror of the other)
@@ -713,7 +715,7 @@
       const cut = (tt, A, B) => { key(tt - 0.02, A); key(tt, A); key(tt + 0.03, B); key(tt + 0.05, B); };
       key(0, open); key(T.arrive - 0.6, open); key(T.arrive + 0.8, front); key(T.oil1 - 0.4, front); key(T.oil1 + 0.3, close); key(T.frank + 1.0, close);
       key(T.carry - 0.3, prof); key(T.cut1 - 0.1, prof);
-      cut(T.cut1, prof, corner);
+      cut(T.cut1, prof, cornerA); key(T.near - 1.4, cornerA); key(T.near + 0.5, corner);
       key(T.down + 0.8, corner); key(T.set - 0.4, silv); key(T.walk - 0.4, silv);
       const r0 = rampAt(T.walk + 0.2, 6.0, 4.0, 3.4), r1 = rampAt((T.walk + T.top) / 2, 6.5, 4.3, 3.6), r2 = rampAt(T.top - 2.6, 6.0, 3.6, 3.6);
       cut(T.walk, silv, r0);
@@ -723,8 +725,8 @@
       key(T.rest + 2.4, fire);
       cut(T.b[0] - 0.6, fire, front);
       for (let i = 0; i < 4; i++) {
-        const b = T.b[i], fc = i >= 2 ? ovn : brz;
-        key(b + 0.6, close); key(b + BK.go - 0.2, close); key(b + BK.shape + 0.2, fc); key(b + BK.back - 0.1, fc); key(b + BK.back + 1.5, close); key(b + T.bLen - 0.2, close);
+        const b = T.b[i], fc = i >= 2 ? ovn : brz;   // SCAN_702 (C-025): חוזרים אל השולחן יחד איתו (עד כאן חצי שנייה לפניו, והוא נראה רק בשולי התמונה)
+        key(b + 0.6, close); key(b + BK.go - 0.2, close); key(b + BK.shape + 0.2, fc); key(b + BK.back + 0.4, fc); key(b + BK.back + 2.0, close); key(b + T.bLen - 0.2, close);
       }
       key(T.end, front);
       return K;
