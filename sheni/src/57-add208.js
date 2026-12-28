@@ -4638,115 +4638,55 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // OX_LOOK_488 (the user, 8.12.2026 13:46: "השור ממש לא אמיתי"; 14:11: "תתקן גם את מראה השור!"): a hide of short hair - a canvas
         // of fine strokes along the body, lighter and darker, as its map and its bump - in the brown of the land's oxen, the legs below the
         // knee and the muzzle darker; a rise at the withers and the hip bones' points; the nostrils. Until now one flat colour
-        const hairTex = (base, dk, lt, seed) => {
+        const hairTex = (base, dk, lt, seed, ang = 1.45) => {   // ang - כיוון השער
           const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d");
           c.fillStyle = base; c.fillRect(0, 0, 256, 256); let q = seed; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
           for (let k = 0; k < 5200; k++) {
-            const x = rn() * 256, y = rn() * 256, l = 3 + rn() * 6, a = 1.45 + (rn() - 0.5) * 0.5;
+            const x = rn() * 256, y = rn() * 256, l = 3 + rn() * 6, a = ang + (rn() - 0.5) * 0.5;
             c.strokeStyle = rn() < 0.55 ? dk : lt; c.globalAlpha = 0.18 + rn() * 0.3; c.lineWidth = 0.7 + rn() * 0.9;
             for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { c.beginPath(); c.moveTo(x + ox, y + oy); c.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); c.stroke(); }
           }
           c.globalAlpha = 1; const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; return t;
         };
-        const hideT = opt.red ? hairTex("#8e3a1e", "#5e2210", "#b0522c", 7) : hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7), legT = opt.red ? hairTex("#6e2c18", "#461a0e", "#8a4224", 11) : hairTex("#4a2c1a", "#2e1a10", "#6a4228", 11);
-        hideT.repeat.set(3, 5); legT.repeat.set(2, 3);
-        const hide = new MeshStandardMaterial({ color: 0xffffff, map: hideT, bumpMap: hideT, bumpScale: 0.6, roughness: 0.82 }), dark = new MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.9 });
-        const legHide = opt.red ? hide : new MeshStandardMaterial({ color: 0xffffff, map: legT, bumpMap: legT, bumpScale: 0.5, roughness: 0.85 });   // COW_REAL_503: רגלי הפרה בצבע עורה
-        const gold = opt.plain ? new MeshStandardMaterial({ color: 0xd8ccb2, roughness: 0.5 }) : new MeshStandardMaterial({ color: 0xd8b04a, metalness: 0.9, roughness: 0.25 }), olive = new MeshStandardMaterial({ color: 0x5f7a3a, roughness: 0.7 });
+        // BEAST_702 (סעיף 51; יוני, 27.12.2026: ״א״א למה לא?״): השור והפרה - עור אחד חלק ושלם, ובו שרירים, צוואר, פימה, מפרקים ופרסות סדוקות, שנע עם העצמות בהליכה (shared/frag/kine.js:
+        // oxLiveGeo, oxRig). עד כאן גוף, צוואר, ארבע ירכיים, ברכיים ושוקיים - כל אחד גוש לעצמו, והתפרים ביניהם נראו. צורת הראש, העיניים, כרית החוטם והקרניים - כמו שהוכרע (COW_REAL_503): מצח רחב
+        // ושטוח, לוע קהה ולח, קרני הפרה קצרות. הפרה - כולה אדומה, וגם רגליה (רמב״ם פרה אדומה א, ב)
+        const hideT = opt.red ? hairTex("#8e3a1e", "#5e2210", "#b0522c", 7, 0.7) : hairTex("#7a4a2c", "#4e2c18", "#9a6440", 7, 0.7); hideT.repeat.set(3, 3);
+        const hide = new MeshStandardMaterial({ color: 0xffffff, map: hideT, bumpMap: hideT, bumpScale: 0.6, roughness: 0.82, vertexColors: true }), dark = new MeshStandardMaterial({ color: opt.red ? 0x6e2814 : 0x2c1c12, roughness: 0.95 });
+        const gold = opt.plain ? new MeshStandardMaterial({ color: 0xd8ccb2, roughness: 0.5, vertexColors: true }) : new MeshStandardMaterial({ color: 0xd8b04a, metalness: 0.9, roughness: 0.25 }), olive = new MeshStandardMaterial({ color: 0x5f7a3a, roughness: 0.7 });
         const add = (par, geo, m, at) => { const o = new Mesh(geo, m); if (at) o.position.copy(at); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
         const H = (v) => v.clone().sub(OXG.NECK);   // a point of the head's group (its pivot the neck's root)
-        // the body: across, at each z - the back's height, the belly's, the half breadth
-        { const TOP = [[-1.75, 2.12], [-1.45, 2.4], [-1.2, 2.47], [-0.9, 2.43], [0, 2.41], [0.6, 2.5], [0.95, 2.66], [1.2, 2.66], [1.45, 2.48], [1.65, 2.2]];   // OX_LOOK_488: the hip bones' rise (-1.2), the withers (0.95 - 1.2)
-          const BOT = [[-1.75, 1.95], [-1.45, 1.58], [-0.9, 1.32], [0, 1.2], [0.8, 1.14], [1.25, 1.26], [1.65, 1.66]];
-          const WID = [[-1.75, 0.3], [-1.35, 0.5], [-0.6, 0.6], [0, 0.63], [0.7, 0.57], [1.2, 0.5], [1.65, 0.36]];
-          const g = new SphereGeometry(1, 36, 24), p = g.attributes.position;
-          for (let i = 0; i < p.count; i++) {
-            const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.sqrt(Math.max(0, 1 - y * y)), f = r > 1e-6 ? Math.pow(r, 0.62) / r : 0, Z = -0.05 + y * 1.7, tp = spl1(TOP, Z), bt = spl1(BOT, Z);
-            p.setXYZ(i, -x * f * spl1(WID, Z), (tp + bt) / 2 + z * f * (tp - bt) / 2, Z);
-          }
-          g.computeVertexNormals(); add(P, seamless(g), hide); }
-        // the neck (forward and down 8 degrees), the dewlap under it, the head (its face 59 degrees down, the muzzle at its end)
-        add(HG, blob(H(V3k(0, 2.05, 1.2)), H(V3k(0, 1.95, 2.12)), 0.45, 0.3, 0.33, 0.24, UPk, 0.75), hide);
-        add(HG, blob(H(V3k(0, 1.55, 1.3)), H(V3k(0, 1.64, 2.05)), 0.27, 0.13, 0.08, 0.07, UPk, 0.7), hide);
-        const HA = V3k(0, 2.12, 2.0), HB = V3k(0, 1.42, 2.42), hax = HB.clone().sub(HA).normalize();
-        // COW_REAL_503 (דיווח מאוצריא, 13.12.2026: ״למה הפרה מומצאת ולא חיקויו של פרה אמיתית... זה נראה גרוע״; יוני: ״תעשה״): עד עכשיו הראש -
-        // ביצה חלקה, אף כדור שחור ועיניים כנקודות, כבובת בד. עכשיו הראש כראש בקר: מצח שטוח ורחב בין הקרניים ובין העיניים, הלחיים יורדות
-        // ומצרות אל הלוע, והלוע רחב וקהה; כרית האף לחה, כהה וורדרדה, ובה שני נחיריים; העיניים בצדי הראש, בולטות מעט, ועפעף מעליהן; האוזניים
-        // עלים דקים פתוחים לצדדים, ובהירות מבפנים; ולפרה (red) קרניים קצרות של עגלה. צורת הראש ומידותיו - בחירת מודל
-        { // הגולגולת: לאורך ציר הראש (0 העורף, 1 קצה החוטם), רחבה ועומקה, חתך מרובע (מצח ולחיים שטוחים)
-          const HW = [[0, 0.2], [0.12, 0.27], [0.28, 0.285], [0.45, 0.23], [0.65, 0.18], [0.82, 0.165], [0.95, 0.17], [1, 0.12]];
-          const HD = [[0, 0.17], [0.12, 0.24], [0.28, 0.27], [0.45, 0.25], [0.65, 0.21], [0.82, 0.19], [0.95, 0.17], [1, 0.11]];
-          const HO = [[0, 0.03], [0.3, 0], [0.6, -0.02], [1, -0.02]];   // אמצע החתך מעט תחת הציר, לצד הלסת
-          const A = H(HA).add(hax.clone().multiplyScalar(-0.06)), B = H(HB).add(hax.clone().multiplyScalar(0.08)), L = A.distanceTo(B), ax = B.clone().sub(A).normalize();
-          const w = new Vector3().crossVectors(UPk, ax).normalize(), v = new Vector3().crossVectors(ax, w).normalize(), Pp = new Vector3();
-          const g = new SphereGeometry(1, 30, 22), pp = g.attributes.position;
-          for (let k = 0; k < pp.count; k++) {
-            const x = pp.getX(k), y = pp.getY(k), z = pp.getZ(k), r = Math.sqrt(Math.max(0, 1 - y * y)), t = (1 - y) / 2;
-            const ang = Math.atan2(z, x), c = Math.cos(ang), sn = Math.sin(ang), e = 0.55;   // סופר־אליפסה: |c|^e, |s|^e - מרובע יותר
-            const sx = Math.sign(c) * Math.pow(Math.abs(c), e), sz = Math.sign(sn) * Math.pow(Math.abs(sn), e), f = Math.pow(r, 0.55);
-            const bw = spl1(HW, t), bd = spl1(HD, t), off = spl1(HO, t);
-            Pp.copy(A).addScaledVector(ax, t * L).addScaledVector(w, sx * f * bw).addScaledVector(v, (sz * f + off / Math.max(bd, 1e-3)) * bd);
-            pp.setXYZ(k, Pp.x, Pp.y, Pp.z);
-          }
-          g.computeVertexNormals(); add(HG, seamless(g), hide);
-          // כרית החוטם (לחה, ורודה־חומה כהה) על הקצה, והנחיריים בה; קו הפה תחתיה
-          const padM = new MeshStandardMaterial({ color: 0x4a2e2a, roughness: 0.35 }), holeM = new MeshStandardMaterial({ color: 0x120806, roughness: 0.6 });
-          const tip = B.clone().addScaledVector(ax, -0.05);
-          const pad = add(HG, new SphereGeometry(1, 18, 12).scale(0.17, 0.12, 0.07), padM, tip); pad.quaternion.setFromUnitVectors(V3k(0, 0, 1), ax);
-          for (const sd of [1, -1]) { const ns = add(HG, new SphereGeometry(1, 10, 8).scale(0.04, 0.026, 0.02), holeM, tip.clone().addScaledVector(w, sd * 0.075).addScaledVector(v, 0.02).addScaledVector(ax, 0.055)); ns.quaternion.copy(pad.quaternion); ns.rotateZ(sd * 0.5); ns.castShadow = false; }
-          const mo = add(HG, new SphereGeometry(1, 12, 6).scale(0.13, 0.008, 0.03), holeM, tip.clone().addScaledVector(v, -0.11).addScaledVector(ax, -0.02)); mo.quaternion.copy(pad.quaternion); mo.castShadow = false;
-          // העיניים: במקום הרחב, בצדדים, מעט קדימה; העפעף על כל אחת
-          const eyeM = new MeshStandardMaterial({ color: 0x1a0e08, roughness: 0.18 });
-          for (const sd of [1, -1]) {
-            const E = A.clone().addScaledVector(ax, 0.3 * L).addScaledVector(w, sd * 0.262).addScaledVector(v, 0.05);
-            add(HG, new SphereGeometry(1, 12, 10).scale(0.048, 0.042, 0.05), eyeM, E);
-            const lid = add(HG, new SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.062, 0.05, 0.062), hide, E.clone().addScaledVector(w, -sd * 0.006)); lid.quaternion.setFromUnitVectors(V3k(0, 1, 0), v.clone().addScaledVector(w, sd * 0.6).normalize());
-            // האוזן: עלה דק החוצה לצד, תחת הקרן ומאחוריה, פנימה בהיר יותר
-            const earM = opt.red ? new MeshStandardMaterial({ color: 0x9a5a44, roughness: 0.85 }) : new MeshStandardMaterial({ color: 0x8a6650, roughness: 0.85 });
-            const ec = A.clone().addScaledVector(ax, 0.02 * L).addScaledVector(w, sd * 0.4).addScaledVector(v, 0.06);
-            const ear = add(HG, new SphereGeometry(1, 14, 8).scale(0.21, 0.022, 0.085), hide, ec); ear.rotation.set(0.35, sd * 0.35, -sd * 0.3);
-            const ein = add(HG, new SphereGeometry(1, 12, 6).scale(0.16, 0.012, 0.06), earM, ec.clone().addScaledVector(v, 0.014)); ein.rotation.copy(ear.rotation);
-            // הקרן: מפינת העורף החוצה ולמעלה; של הפרה קצרה (פרה צעירה), של השור ארוכה יותר; בהירה וקצה כהה
-            const hs = opt.red ? 0.62 : 1;
-            const horn = add(HG, taper([V3k(0, 0, 0), V3k(0.2 * hs, 0.06 * hs, 0.02), V3k(0.33 * hs, 0.22 * hs, 0.07 * hs), V3k(0.36 * hs, 0.42 * hs, 0.14 * hs)], 0.06, 0.02, 14), gold, A.clone().addScaledVector(w, sd * 0.17).addScaledVector(v, 0.13).addScaledVector(ax, 0.04));
-            horn.scale.set(sd, 1, 1);
-          }
-        }
+        const hax = V3k(0, 1.42, 2.42).sub(V3k(0, 2.12, 2.0)).normalize();   // ציר הפנים: 59 מעלות למטה, כמו שהיה
+        { const HD = tm_beast.oxLiveHead(opt.red ? { k: 0.5, r: 0.85 } : 1, OXG.NECK), padM = new MeshStandardMaterial({ color: opt.red ? 0x5a2a20 : 0x3a2420, roughness: 0.32 }), holeM = new MeshStandardMaterial({ color: 0x120806, roughness: 0.6 }), eyeM = new MeshStandardMaterial({ color: 0x1a0e08, roughness: 0.14 });
+          add(HG, HD.skin, hide); add(HG, HD.pad, padM); add(HG, HD.hole, holeM).castShadow = false; add(HG, HD.eye, eyeM).castShadow = false; add(HG, HD.horn, gold); }
         // the wreath of olive round the head at the horns' roots ("ועטרת של זית בראשו")
-        if (!opt.plain) { const C = H(V3k(0, 2.07, 2.03)), q = new Quaternion().setFromUnitVectors(V3k(0, 0, 1), hax), w = V3k(1, 0, 0).applyQuaternion(q), v2 = V3k(0, 1, 0).applyQuaternion(q);
-          const wr = add(HG, new TorusGeometry(0.245, 0.04, 8, 28), olive, C); wr.quaternion.copy(q);
+        if (!opt.plain) { const C = H(V3k(0, 2.19, 2.06)), q = new Quaternion().setFromUnitVectors(V3k(0, 0, 1), hax), w = V3k(1, 0, 0).applyQuaternion(q), v2 = V3k(0, 1, 0).applyQuaternion(q);
+          const wr = add(HG, new TorusGeometry(0.29, 0.03, 8, 32), olive, C); wr.quaternion.copy(q);
           const lg = new SphereGeometry(1, 8, 5).scale(0.03, 0.06, 0.11);
-          for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, lf = add(HG, lg, olive, C.clone().addScaledVector(w, Math.cos(a) * 0.255).addScaledVector(v2, Math.sin(a) * 0.255)); lf.quaternion.copy(q); lf.rotateZ(a); lf.rotateX(0.5); } }
+          const lp = []; for (let k = 0; k < 30; k++) { const a = k / 30 * Math.PI * 2, r = 0.3 + 0.018 * (k % 3 - 1), o = new Object3D(); o.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.02 * (k % 2 ? 1 : -1)); o.rotation.set(0, 0, a); o.rotateX(k % 2 ? 0.7 : -0.6); o.rotateY(0.35); o.updateMatrix(); lp.push(lg.clone().applyMatrix4(o.matrix)); }   // BEAST_702: שלושים עלים, בשני טורים, על הראש ולא בתוכו
+          const lv = add(HG, mergeGeometries(lp), olive, C); lv.quaternion.copy(q); }
         // the tail
         const TL = new Group(); TL.position.set(0, 2.32, -1.68); P.add(TL);
-        add(TL, taper([V3k(0, 0, 0), V3k(0, -0.12, -0.18), V3k(0, -0.62, -0.22), V3k(0, -1.22, -0.18)], 0.045, 0.025, 12), hide);
-        add(TL, new SphereGeometry(1, 10, 8).scale(0.07, 0.16, 0.07), dark, V3k(0, -1.3, -0.18));
-        // the legs: the upper bone, the knee, the lower to the fetlock, the hoof (stands on the floor)
-        // COW_REAL_503 (יוני: ״שפר רגליים״): ולפרה (red) - הרגל כולה בצבע העור (בהדגמת הפרה נראתה כשני חלקים בשני צבעים, כבובת עץ); ראש
-        // הרגל רחב מלפנים לאחור ונכנס עמוק בגוף, והיא מצרה בהדרגה עד הברך (כשריר), ולא נתלית מן הגוף כנקניק
-        const legs = OXLEG.map(([x, hy, z, a, b, , , ru]) => {
-          // (the upper bone thick with its muscle, narrowing to the knee; the knee as broad as the bones on both sides of it - no ball)
-          const up = add(P, blob(V3k(0, 0.5, 0), V3k(0, -a - 0.04, 0), ru * 1.4, 0.098, ru * 0.82, 0.09, V3k(0, 0, 1), 0.55, 18, 14, 1.25), hide);   // COW_REAL_503: ראשה עמוק בגוף ורחב מלפנים לאחור, ומצטמצם בשווה עד הברך
-          const kn = add(P, new SphereGeometry(1, 14, 10).scale(0.084, 0.088, 0.092), legHide);   // COW_REAL_503: ברך קטנה יותר, בתוך קצות העצמות (היא נראתה כטבעת)
-          const lo = add(P, blob(V3k(0, 0.1, 0), V3k(0, -b - 0.02, 0), 0.096, 0.07, 0.086, 0.066, V3k(0, 0, 1), 0.6, 14, 10), legHide);   // OX_LOOK_488: darker below the knee
-          // COW_REAL_503: הפרסה סדוקה - שני חצאים ורווח צר ביניהם, וציצת השער של הפרק מעליהם (עד עכשיו ספל עגול אחד)
-          const hf = new Group(); P.add(hf);
-          for (const sd of [1, -1]) { const hh = add(hf, new CylinderGeometry(0.05, 0.062, OXG.HOOF + 0.01, 10, 1, false, 0, Math.PI).translate(0, (OXG.HOOF + 0.01) / 2, 0), dark); hh.rotation.y = sd > 0 ? 0 : Math.PI; hh.position.x = sd * 0.008; hh.scale.set(1, 1, 1.25); }
-          add(hf, new SphereGeometry(1, 10, 8).scale(0.07, 0.05, 0.075), legHide, V3k(0, OXG.HOOF + 0.03, -0.005));
-          return { x, hy, z, a, b, up, kn, lo, hf, hip: V3k(x, hy, z), K: new Vector3(), F: new Vector3(), short: 0, gy: 0, lift: 0, foot: new Vector3() };
+        { const t = tm_beast.oxTail(); add(TL, t.hide, hide); add(TL, t.tuft, dark); }
+        // הרגליים: המפרקים בלבד (הירך, הברך והפרסה); העור שעליהם - חלק מן העור האחד, והוא נע עמם
+        const legs = OXLEG.map(([x, hy, z, a, b]) => {
+          const mk0 = () => { const o = new Group(); P.add(o); return o; }, L = { x, hy, z, a, b, up: mk0(), kn: mk0(), lo: mk0(), hf: mk0(), hip: V3k(x, hy, z), K: new Vector3(), F: new Vector3(), short: 0, gy: 0, lift: 0, foot: new Vector3() };
+          L.up.position.set(x, hy, z); L.kn.position.set(x, hy - a, z); L.lo.position.copy(L.kn.position); L.hf.position.set(x, 0, z); return L;
         });
+        { const skin = tm_beast.oxRig(tm_beast.oxLiveGeo(opt.red ? { hoof: [0.62, 0.9, 1.1] } : { leg: [0.52, 0.5, 0.52], hoof: [0.13, 0.17, 0.24] }), hide, { HG, NECK: OXG.NECK, HOOF: OXG.HOOF, legs }); skin.userData.noPick = true; skin.name = "oxSkin"; P.add(skin); }
         return { G, P, HG, TL, legs, visible: false };
       };
       SH.oxBuild = (opt) => oxBuild(Object.assign({ parent: ctx2.root }, opt || {}));   // PARAH_488: the heifer of 57-parah.js; SH.oxLegs (below) stands it
       // PARAH_488: its legs set by hand (oxPose is the bikkurim way's): each upper bone swung by sw[i] (radians, forward +), the lower after it;
       // the hooves where they come down
-      SH.oxLegs = (o, sw, bend) => { for (let i = 0; i < 4; i++) { const L = o.legs[i], a = (sw && sw[i]) || 0, b2 = a + ((bend && bend[i]) || 0) * (L.hy > 1.8 ? 1 : -1);
+      // BEAST_702: הרגל האחורית עומדת כטבעה - הקרסול בולט לאחור (13 מעלות); ומוחזר גובה הפרסה הנמוכה, כדי שמי שמעמיד אותה ירים את הגוף עליה (עד כאן שקעו הפרסות תשע מאיות ברצפה)
+      SH.oxLegs = (o, sw, bend) => { let low = 9; for (let i = 0; i < 4; i++) { const L = o.legs[i], hd = L.hy > 1.8, a = ((sw && sw[i]) || 0) - (hd ? 0.13 : 0), b2 = a + ((bend && bend[i]) || 0) * (hd ? 1 : -1) + (hd ? 0.25 : 0);
         // LEGS_501 (יוני, 9.12.2026: ״הרגליים של הפרה מנותקות מהפרה, זה קורה בכל ההליכה״): העצם נוטה אל הברך ואל הפרסה שחושבו -
         // סיבוב של a סביב x מטה את (0, -1, 0) אל (0, -cos a, -sin a), ולכן הסיבוב הוא -a. עד עכשיו העצמות נטו לצד אחד, והברכיים
         // והפרסות עמדו בצד השני
         L.up.position.copy(L.hip); L.up.rotation.set(-a, 0, 0); const K = L.hip.clone().add(new Vector3(0, -L.a * Math.cos(a), L.a * Math.sin(a)));
         L.kn.position.copy(K); L.lo.position.copy(K); L.lo.rotation.set(-b2, 0, 0); const F = K.clone().add(new Vector3(0, -L.b * Math.cos(b2), L.b * Math.sin(b2)));
-        L.hf.position.set(F.x, F.y - OXG.HOOF, F.z); L.hf.rotation.set(0, 0, 0); } };
+        L.hf.position.set(F.x, F.y - OXG.HOOF, F.z); L.hf.rotation.set(0, 0, 0); low = Math.min(low, L.hf.position.y); } return low; };
       // ---- its way: A - up the ramp before them (straight, x -0.4; two and a half seconds before them), in through the gate, hidden at z 329;
       // C - from then, one smooth way from the women's court's gate to its place, through the middle of the duchan's opening (the Levites
       // stand at its two sides); its pace by the floor. The floor along each way: every amah, and where it changes every fifth of one; each
@@ -6257,12 +6197,13 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           fill(336, 362, -292, -266, 16); fill(336, 348, -258, -244, 6);
           const nS = spots.length; fill(336, 362, -292, -266, 8); fill(336, 348, -258, -244, 3);   // SHUK_MORE_503: גם עזים (אותו המבנה, כהות)
           const M4 = new Matrix4(), Q = new Quaternion(), V = new Vector3(), Sc = new Vector3(1.6, 1.6, 1.6), YA = new Vector3(0, 1, 0);
-          const goatM = LK.mat.clone(); goatM.color = new Color(0x4a3a2e);
+          const goatM = LK.mat.clone(); goatM.bumpScale = 0.7; const goatF = LK.mat.clone(); goatF.color = new Color(0x4a3a2e);   // BEAST_702: העזים - תיש של ממש (קרניים לאחור, זקן, שער קצר וזנב זקוף), ולא כבש צבוע חום
           for (const [ps, goat] of [["stand", 0], ["graze", 0], ["lie", 0], ["stand", 1], ["graze", 1], ["lie", 1]]) {
             const my = spots.filter((p, ii) => p[3] === ps && (ii >= nS) === !!goat); if (!my.length) continue;
-            const im = new InstancedMesh(LK.pose(ps), goat ? goatM : LK.mat, my.length); im.castShadow = true; im.userData.noPick = true; im.name = "shukSheep";
-            my.forEach((p, k) => { Q.setFromAxisAngle(YA, p[2]); M4.compose(V.set(p[0], gAt(p[0], p[1]) + 0.2, p[1]), Q, Sc); im.setMatrixAt(k, M4); });
-            im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); SK.add(im);
+            const HD = tm_beast.herd(my.map((p) => { Q.setFromAxisAngle(YA, p[2]); return M4.compose(V.set(p[0], gAt(p[0], p[1]) + 0.2, p[1]), Q, Sc).clone(); }), goat ? goatM : LK.mat, () => LK.pose(ps, !!goat, 1.7), () => LK.poseFar(ps), 34), tc = new Color();
+            if (goat) HD.F.material = goatF;
+            my.forEach((p, k) => { const v = goat ? 0.62 + 0.85 * Math.abs(Math.sin(p[0] * 7.1 + p[1] * 3.3)) : 0.88 + 0.12 * Math.abs(Math.sin(p[0] * 12.9 + p[1] * 78.2)); for (const im of [HD.N, HD.F]) im.setColorAt(k, goat ? tc.setRGB(v, v * 0.97, v * 0.93) : tc.setRGB(v, v * 0.985, v * 0.95)); });
+            for (const im of [HD.N, HD.F]) { im.userData.noPick = true; im.name = "shukSheep"; } SK.add(HD.lod);
           }
         } catch (e) { console.warn("[shuk] sheep", e && e.message); }
         // הבקר (מבנה שור הביכורים), שלושה בדיר המזרחי
@@ -6270,8 +6211,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           if (typeof SH.oxBuild === "function") [[357, -255.5, 0.1], [357.5, -250.5, Math.PI - 0.2], [356.5, -246.5, 0.25]].forEach(([x, z, yaw], k) => {
             const o = SH.oxBuild({ parent: SK, name: "shukOx" + k, plain: true });
             o.G.visible = true; o.G.position.set(x, gAt(x, z) + 0.2, z); o.G.rotation.y = yaw + Math.PI / 2;
-            if (typeof SH.oxLegs === "function") SH.oxLegs(o, [0, 0, 0, 0], [0, 0, 0, 0]);
-            try { o.G.updateMatrixWorld(true); const bb = new Box3().setFromObject(o.G); o.G.position.y += gAt(x, z) + 0.2 - bb.min.y; } catch (_) {}   // (הפרסות על הריצוף, לא בתוכו)
+            if (typeof SH.oxLegs === "function") o.P.position.y = -SH.oxLegs(o, [0, 0, 0, 0], [0, 0, 0, 0]);   // (הפרסות על הריצוף, לא בתוכו)
           });
         } catch (e) { console.warn("[shuk] cattle", e && e.message); }
         // ---- האנשים (גברים בלבד - כלל של יוני): סוחר בכל חנות פתוחה, וקונים ברחוב וליד הדירים

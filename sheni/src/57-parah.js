@@ -280,7 +280,7 @@
       const y = fl(x, z, from, 160), ph = t * 1.1, PH = [0.25, 0.75, 0, 0.5];
       o.G.position.set(x, y, z); o.G.rotation.set(0, yaw, 0); o.G.visible = true;
       o.P.position.set(0, mv ? Math.abs(Math.sin(ph * Math.PI * 2)) * 0.03 : 0, 0); o.P.rotation.set(0, 0, 0); o.HG.rotation.set(mv ? Math.sin(ph * Math.PI * 4) * 0.04 : 0.05, 0, 0);
-      if (typeof SH.oxLegs === "function") SH.oxLegs(o, PH.map((p) => (mv ? 0.3 * Math.sin((ph + p) * Math.PI * 2) : 0)), PH.map((p) => (mv ? Math.max(0, Math.sin((ph + p) * Math.PI * 2 + 1.3)) * 0.55 : 0)));
+      if (typeof SH.oxLegs === "function") o.P.position.y = -SH.oxLegs(o, PH.map((p) => (mv ? 0.3 * Math.sin((ph + p) * Math.PI * 2) : 0)), PH.map((p) => (mv ? Math.max(0, Math.sin((ph + p) * Math.PI * 2 + 1.3)) * 0.55 : 0)));   // BEAST_702: הגוף על הפרסה הנמוכה
     };
     // PARAH_THROAT_502 (יוני, 10.12.2026: ״בשתי הקריאות (כנראה שהרחקת א הפרה וזה התרחק מהכהן)״ - הדם נטף מכף היד אל העצים): עד כאן
     // ״הגרון״ היה נקודה קבועה באוויר (X0 + 0.15), כאמה וחצי ממזרח לצוואר, והכהן עמד עוד אמה ורבע ממזרח לה, זקוף; ידו לא הגיעה אליה,

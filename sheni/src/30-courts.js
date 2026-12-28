@@ -3483,14 +3483,10 @@
           for (const ps of Object.keys(lambAt)) {
             const list = lambAt[ps];
             if (!list.length) continue;
-            const im = new InstancedMesh(LK.pose(ps), LK.mat, list.length);
-            const tc = new Color();
-            list.forEach(([x, z, yaw, k], i) => { ee.set(0, yaw, 0); qq.setFromEuler(ee); mm.compose(vp.set(x, LAMB_FLOOR, z), qq, vs.setScalar(k)); im.setMatrixAt(i, mm);
-              const tv = 0.9 + 0.1 * Math.abs(Math.sin(x * 12.9 + z * 78.2)); im.setColorAt(i, tc.setRGB(tv, tv * 0.985, tv * 0.955)); });   // each lamb its own shade of white
-            im.instanceMatrix.needsUpdate = true;
-            im.castShadow = true;
-            im.frustumCulled = false;
-            g.add(im);
+            // BEAST_702: מקרוב - הכבש המפורט; מרחוק - הצורה הקלה
+            const HD = tm_beast.herd(list.map(([x, z, yaw, k]) => { ee.set(0, yaw, 0); qq.setFromEuler(ee); return mm.compose(vp.set(x, LAMB_FLOOR, z), qq, vs.setScalar(k)).clone(); }), LK.mat, () => LK.pose(ps), () => LK.poseFar(ps), 24), tc = new Color();
+            for (const im of [HD.N, HD.F]) { list.forEach(([x, z], i) => { const tv = 0.9 + 0.1 * Math.abs(Math.sin(x * 12.9 + z * 78.2)); im.setColorAt(i, tc.setRGB(tv, tv * 0.985, tv * 0.955)); }); im.receiveShadow = true; im.name = "lambs"; }   // each lamb its own shade of white
+            g.add(HD.lod);
           }
         }
         lbl("טלאים מבוקרים — ״אין פוחתין מששה״ (ערכין ב, ה)", lx0, 18.6, lz0 + 1.8, 0.8);

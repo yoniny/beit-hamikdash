@@ -328,7 +328,7 @@
     // end 2.45 from the axis: two oxen that meet at a corner keep 0.13 between them. ---
     {
       const BROV = BRO.clone(); BROV.vertexColors = true;   // BEAST_702
-      const ox = new InstancedMesh(vsl_oxGeometry(HO, B - T, 0.082), BROV, 12), far = new InstancedMesh(vsl_oxGeometry(HO, B - T, 0.17), BROV, 12), lod = new LOD();   // מרחוק - רשת דלילה, למהירות
+      const gF = vsl_oxGeometry(HO, B - T, 0.17), ox = tm_beast.lazy(new InstancedMesh(gF, BROV, 12), () => vsl_oxGeometry(HO, B - T, 0.082)), far = new InstancedMesh(gF, BROV, 12), lod = new LOD();   // מרחוק - רשת דלילה, למהירות; והצפופה נבנית כשמתקרבים
       const m42 = new Matrix4(), q = new Quaternion(), e = new Euler(), p = new Vector3(), s = new Vector3(1, 1, 1);
       let k = 0;
       for (let side = 0; side < 4; side++) {        // 0 east (+x), 1 south (+z), 2 west (-x), 3 north (-z)

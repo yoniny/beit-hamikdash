@@ -1054,7 +1054,11 @@
     const HEAD_UP = [0, CY + 0.36, 0.68];
     // ---- the whole lamb in one pose, as one geometry (for the chamber's many)
     const poses = {};
-    const pose = (name) => {
+    // BEAST_702 (סעיף 51; יוני, 27.12.2026: ״א״א למה לא?״): הכבש - צמר אחד רצוף על גוף שלם (שכמות, ירכיים, צוואר, אליה), ראש של ממש ורגליים עם מפרקים ופרסות סדוקות (shared/frag/kine.js).
+    // עד כאן: גליל, ושני כדורים לכתפיים ולירכיים שהודבקו עליו, וצוואר כצינור (״איש שלג״). המידות, המפרקים וראש הצוואר (מקום השחיטה) - כמו שהיו. poseFar - הצורה הקודמת, הקלה: רק לעדר שנראה מרחוק
+    const J9 = { FX, FY, FZ, HX, HY, HZ, CY, HEAD: HEAD_UP };
+    const pose = (name, goat, q9) => tm_beast.sheepPose(name, J9, goat ? tm_beast.GOAT : null, q9 || 1.35);
+    const poseFar = (name) => {
       if (poses[name]) return poses[name];
       const P = [];
       if (name === "lie") {
@@ -1105,30 +1109,25 @@
     bump.wrapS = bump.wrapT = RepeatWrapping;
     const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0, bumpMap: bump, bumpScale: 1.4 });
     // ---- the lamb of the service, with its joints: g > body (the trunk, the neck, the tail) > head, legs[4] (fore +x, fore -x, hind +x, hind -x)
-    const bodyGeo = mergeGeometries([trunk(CY, 1), tail(CY), neck(NECK_UP), quarters(CY, 1)]);
     // CARCASS_702: הטלה התלוי בצמרו (o.hung) - הירכיים נמשכות אל האונקלי ברצף אחד עם הרגליים (עד כאן שני כדורים על הגוף), והאליה נופלת לאורך הגב (עד כאן בלטה כשפה)
-    let hungG = null;
-    const hungGeo = () => hungG || (hungG = { body: mergeGeometries([trunk(CY, 1), neck(NECK_UP), ...[-1, 1].map((s1) => blob(WOOL, 0.11, 0.21, 0.15, s1 * 0.14, CY - 0.12, 0.3, true)),
-      loft([[0, CY + 0.1, -0.6, 0.07, 0.045], [0, CY + 0.19, -0.6, 0.12, 0.045], [0, CY + 0.25, -0.54, 0.15, 0.046], [0, CY + 0.275, -0.44, 0.158, 0.046], [0, CY + 0.28, -0.34, 0.14, 0.044], [0, CY + 0.278, -0.26, 0.09, 0.034], [0, CY + 0.272, -0.22, 0.02, 0.012]].map((r) => [...r, WOOL, 1]), { seg: 18, amp: 0.02 })]),
-      legH: loft([[0, 0.2, -0.06, 0.05, 0.07, WOOL, 1], [0, 0.15, -0.07, 0.115, 0.145, WOOL, 1], [0, 0.05, -0.066, 0.142, 0.176, WOOL, 1], [0, -0.05, -0.056, 0.138, 0.168, WOOL, 1], [0, -0.14, -0.047, 0.116, 0.138, WOOL, 1], [0, -0.21, -0.046, 0.088, 0.1, WOOL, 1], [0, -0.265, -0.052, 0.063, 0.071, WOOL, 1], [0, -0.3, -0.064, 0.048, 0.054, LEG], [0, -0.33, -0.075, 0.04, 0.048, LEG],
-        [0, -0.37, -0.085, 0.042, 0.05, LEG], [0, -0.41, -0.07, 0.033, 0.038, LEG], [0, -0.54, -0.045, 0.03, 0.034, LEG], [0, -0.585, -0.04, 0.038, 0.042, LEG], [0, -0.61, -0.028, 0.033, 0.038, LEG], [0, -0.625, -0.02, 0.042, 0.05, HOOF], [0, -0.66, -0.012, 0.046, 0.056, HOOF]], { seg: 16, amp: 0.03 }) });
+    // BEAST_702: שניהם - מן הבנייה החדשה
     const build = (o7) => {
-      const HG = o7 && o7.hung ? hungGeo() : null;
+      const HG = o7 && o7.hung ? tm_beast.sheepHung(J9) : null, PT9 = tm_beast.sheepParts(J9);
       const g = new Group(), body = new Group();
       g.add(body);
       const sh = (m) => { m.castShadow = true; return m; };
-      body.add(sh(new Mesh(HG ? HG.body : bodyGeo, mat)));
+      body.add(sh(new Mesh(HG ? HG.body : PT9.body, mat)));
       const head = new Group();
       head.position.set(HEAD_UP[0], HEAD_UP[1], HEAD_UP[2]);
-      const hm = sh(new Mesh(headGeo, mat));
+      const hm = sh(new Mesh(PT9.head, mat));
       hm.rotation.x = 0.5;   // the head's own carriage - the nose forward and down; the group's turning comes over it
       head.add(hm);
       body.add(head);
       const legs = [];
-      for (const [x, y, z, gq] of [[FX, FY, FZ, legF], [-FX, FY, FZ, legF], [HX, HY, HZ, legH], [-HX, HY, HZ, legH]]) {
+      for (const [x, y, z, gq] of [[FX, FY, FZ, PT9.legF], [-FX, FY, FZ, PT9.legF], [HX, HY, HZ, PT9.legH], [-HX, HY, HZ, PT9.legH]]) {
         const lg = new Group();
         lg.position.set(x, y, z);
-        lg.add(sh(new Mesh(HG && gq === legH ? HG.legH : gq, mat)));
+        lg.add(sh(new Mesh(HG && gq === PT9.legH ? HG.legH : gq, mat)));
         body.add(lg);
         legs.push(lg);
       }
@@ -1288,7 +1287,7 @@
       const throatL = (out) => { body.updateMatrix(); return out.copy(site).applyMatrix4(body.matrix); };
       return { g, body, head, legs, set, throatL };
     };
-    return LAMB_KIT = { mat, pose, build };
+    return LAMB_KIT = { mat, pose, poseFar, build };
   }
   var H = { occ, OCC, box, cyl, wall, stairs, ramp, columnGeo, colonnade, crenellate, ring, lathe, measureCup, doors, uvWorld, uvWorldBox, instancify, lambKit };
 

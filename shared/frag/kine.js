@@ -1,7 +1,7 @@
   // ===== BEAST_702 (shared/frag/kine.js): בעלי חיים - גוף אחד חלק ושלם, ולא כדורים וגלילים מודבקים. סעיף 51 (יוני, 27.12.2026: ״א״א למה לא?״), ו״תיקון ושיפוור אלמנטים!״
   // השיטה: הגוף נבנה מצורות (קליפה לאורך השדרה, שרירים, עצמות) שמתמזגות זו בזו ברכות (שדה מרחק), ומן השדה נמתח משטח; הנורמלים - מן השדה עצמו. נבנה פעם אחת לכל צורה, כשצריך אותה.
   // המסגרת: +z לפנים, +y למעלה, x לצד. הצורות, המידות והעמידה - בחירת מודל, לפי מבנה הגוף של בקר, אריה ושאר הבהמות
-  //   tm_beast.mesh(f, lo, hi, h, col) -> גאומטריה;  tm_beast.ox(o), .lion(o), .beast(kind, o) -> { geo, parts }
+  //   tm_beast.mesh(f, lo, hi, h, col) -> גאומטריה;  .ox(o), .lion(o), .lying(kind), .fowl(kind) -> { geo };  .oxLiveGeo / .oxRig / .oxLiveHead / .oxTail - השור החי, שנע עם העצמות
   const tm_beast = (() => {
     const cl = (v, a, b) => (v < a ? a : v > b ? b : v), ss = (a, b, v) => { const u = cl((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u;
     const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
@@ -113,25 +113,26 @@
       return { L: LF, f: blend(LF) };
     };
     // הראש, במסגרת שלו: 0 - הקודקוד, u - לאורך הפנים אל החוטם (z), v - אל המצח (y)
-    const oxHead = (hs, horn, h, dk) => {
-      const P = [], F = blend([[loft([0, 0.0, -0.05], [0, -0.03, 1.0], [[0, 0.18], [0.1, 0.262], [0.26, 0.278], [0.42, 0.226], [0.6, 0.172], [0.78, 0.155], [0.92, 0.165], [1, 0.13]], [[0, 0.17], [0.1, 0.225], [0.26, 0.25], [0.42, 0.236], [0.6, 0.198], [0.78, 0.172], [0.92, 0.158], [1, 0.12]], [[0, 0.0], [0.3, 0.0], [0.6, -0.02], [1, -0.03]], 2.7), 0],
+    const oxHeadParts = (hs, horn, h, dk) => {   // לפי החומר: skin, pad (כרית החוטם), hole (נחיריים ופה), eye, horn
+      const Q = { skin: [], pad: [], hole: [], eye: [], horn: [] }, F = blend([[loft([0, 0.0, -0.05], [0, -0.03, 1.0], [[0, 0.18], [0.1, 0.262], [0.26, 0.278], [0.42, 0.226], [0.6, 0.172], [0.78, 0.155], [0.92, 0.165], [1, 0.13]], [[0, 0.17], [0.1, 0.225], [0.26, 0.25], [0.42, 0.236], [0.6, 0.198], [0.78, 0.172], [0.92, 0.158], [1, 0.12]], [[0, 0.0], [0.3, 0.0], [0.6, -0.02], [1, -0.03]], 2.7), 0],
         [mir(ell([0.195, 0.085, 0.27], [0.085, 0.075, 0.115], 0, 0, 0)), 0.07],   // קשת העין
         [ell([0, 0.16, 0.02], [0.17, 0.075, 0.1]), 0.09], [mir(cone([0.12, 0.15, 0.02], [0.225, 0.165, 0.0], 0.075, 0.062)), 0.06],   // גבשושית הקודקוד, ושורשי הקרניים
         [mir(ell([0.135, -0.16, 0.36], [0.075, 0.1, 0.17], 0.12, 0, 0)), 0.08],   // הלסת
         [ell([0, -0.02, 0.9], [0.19, 0.135, 0.12]), 0.07], [ell([0, -0.155, 0.84], [0.115, 0.045, 0.12]), 0.05],   // החוטם והשפה התחתונה
         [mir(ell([0.085, 0.045, 0.965], [0.05, 0.045, 0.045])), 0.04]]);
-      P.push(mesh(F, [-0.36, -0.36, -0.28], [0.36, 0.34, 1.12], h / hs, (x, y, z) => lerp(1, 0.74, ss(0.9, 0.96, z) * ss(-0.13, -0.08, y))));   // כרית החוטם כהה מעט
+      Q.skin.push(mesh(F, [-0.36, -0.36, -0.28], [0.36, 0.34, 1.12], h / hs, (x, y, z) => lerp(1, 0.74, ss(0.9, 0.96, z) * ss(-0.13, -0.08, y)))); Q.pad.push(ball([0, 0.004, 0.93], [0.15, 0.088, 0.103], 1));   // כרית החוטם כהה מעט
       // קו הפה: על פני השדה, מצד לצד סביב החוטם
-      { const M = []; for (let i = 0; i <= 16; i++) { const a = (i / 16 - 0.5) * 2.3, dx = Math.sin(a), dz = Math.cos(a); let r = 0.05; for (let q = 0; q < 26; q++) { const d = F(dx * r * 0.95, -0.108, 0.84 + dz * r); if (d > -0.001) break; r += Math.max(0.002, -d * 0.8); } M.push([dx * r * 0.95, -0.108 - 0.012 * Math.cos(a * 1.3), 0.84 + dz * r]); } P.push(one(tm_vkTube(M, 0.0075, { seg: 30, rad: 6 }), dk * 0.7)); }
+      { const M = []; for (let i = 0; i <= 16; i++) { const a = (i / 16 - 0.5) * 2.3, dx = Math.sin(a), dz = Math.cos(a); let r = 0.05; for (let q = 0; q < 34; q++) { const d = F(dx * r * 0.95, -0.108, 0.84 + dz * r); r += cl(-d * 0.5, -0.02, 0.02); } M.push([dx * r * 0.95, -0.108 - 0.012 * Math.cos(a * 1.3), 0.84 + dz * r]); } Q.hole.push(one(tm_vkTube(M, 0.0075, { seg: 30, rad: 6 }), dk * 0.7)); }
       for (const sd of [1, -1]) {
-        P.push(ball([sd * 0.092, 0.05, 1.012], [0.034, 0.024, 0.016], dk * 0.5, new Quaternion().setFromEuler(new Euler(-0.25, sd * 0.35, sd * 0.5))));   // הנחיר
-        P.push(ball([sd * 0.252, 0.088, 0.29], [0.038, 0.042, 0.047], dk * 0.45));   // העין
-        P.push(one(tube([[sd * 0.236, 0.128, 0.235], [sd * 0.272, 0.132, 0.29], [sd * 0.238, 0.118, 0.345]], 0.017, 8, 7), 1));   // העפעף
-        P.push(ear([sd * 0.23, 0.05, 0.06], [sd * 1, -0.16, -0.06], [0, 0.35, 1], 0.34, 0.105, 0.94));
-        if (horn) { const k = horn.k || horn, hr = horn.r || 0.75 + 0.25 * k; P.push(one(tube([[sd * 0.17, 0.155, 0.01], [sd * (0.17 + 0.16 * k), 0.175, 0.01], [sd * (0.17 + 0.29 * k), 0.26 + 0.06 * k, 0.05], [sd * (0.17 + 0.32 * k), 0.3 + 0.24 * k, 0.1], [sd * (0.17 + 0.26 * k), 0.34 + 0.38 * k, 0.14]], (u) => (0.066 * (1 - u) + 0.012) * hr * (1 + (u < 0.45 ? 0.035 * Math.sin(u * 90) : 0)), 26, 10), 0.92)); }
+        Q.hole.push(ball([sd * 0.092, 0.05, 1.012], [0.034, 0.024, 0.016], dk * 0.5, new Quaternion().setFromEuler(new Euler(-0.25, sd * 0.35, sd * 0.5))));   // הנחיר
+        Q.eye.push(ball([sd * 0.252, 0.088, 0.29], [0.038, 0.042, 0.047], dk * 0.45));   // העין
+        Q.skin.push(one(tube([[sd * 0.236, 0.128, 0.235], [sd * 0.272, 0.132, 0.29], [sd * 0.238, 0.118, 0.345]], 0.017, 8, 7), 1));   // העפעף
+        Q.skin.push(ear([sd * 0.23, 0.05, 0.06], [sd * 1, -0.16, -0.06], [0, 0.35, 1], 0.34, 0.105, 0.94));
+        if (horn) { const k = horn.k || horn, hr = horn.r || 0.75 + 0.25 * k; { const g = one(tube([[sd * 0.17, 0.155, 0.01], [sd * (0.17 + 0.16 * k), 0.175, 0.01], [sd * (0.17 + 0.29 * k), 0.26 + 0.06 * k, 0.05], [sd * (0.17 + 0.32 * k), 0.3 + 0.24 * k, 0.1], [sd * (0.17 + 0.26 * k), 0.34 + 0.38 * k, 0.14]], (u) => (0.066 * (1 - u) + 0.012) * hr * (1 + (u < 0.45 ? 0.035 * Math.sin(u * 90) : 0)), 26, 10), 0.92), c = g.attributes.color; if (dk === 1) for (let i = 0; i < c.count; i++) { const v = lerp(1, 0.3, ss(0.62, 1, Math.floor(i / 11) / 26)); c.setXYZ(i, v, v, v); } Q.horn.push(g); } }
       }
-      const g = mergeGeometries(P); return g;
+      return Q;
     };
+    const oxHead = (hs, horn, h, dk) => { const Q = oxHeadParts(hs, horn, h, dk); return mergeGeometries([].concat(Q.skin, Q.hole, Q.eye, Q.horn)); };
     const hoofs = (o) => {   // הפרסות: סדוקות - שני חצאים, ורווח ביניהם
       const P = [], s = o.hw / 0.62 * o.ls, bl = o.belly, y1 = 0.135 * bl, bk2 = o.hock == null ? 0.2 : o.hock;
       for (const sd of [1, -1]) for (const [z0, k] of [[o.fz + 0.06 * s, 1], [o.hz - bk2 * 0.3 * s + 0.055 * s, 0.96]]) for (const q of [1, -1]) {
@@ -149,6 +150,56 @@
       if (o.tail !== false) { const y = o.back - 0.16, z = o.rump + 0.02, e = o.belly * 0.62; P.push(one(tube([[0, y, z + 0.1], [0, y - 0.02, z - 0.06], [0, y - 0.3, z - 0.14], [0.02, lerp(y, e, 0.6), z - 0.13], [0.01, e, z - 0.1]], (u) => 0.055 - 0.028 * u, 18, 9), 1)); { const g = new SphereGeometry(1, 12, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), yy = p.getY(i), z7 = p.getZ(i), a = Math.atan2(z7, x), k = 1 + 0.12 * Math.sin(a * 5 + yy * 4); p.setXYZ(i, x * 0.075 * k * (1 - 0.35 * yy), yy * 0.21, z7 * 0.075 * k * (1 - 0.35 * yy)); } g.computeVertexNormals(); g.translate(0.01, e - 0.15, z - 0.095); P.push(one(g, 0.62)); } }
       return (OXC[key] = { geo: mergeGeometries(P), f: F.f, o });
     };
+    // ==================== השור החי ====================
+    // עור אחד - גוף, צוואר ורגליים - שנע עם העצמות (SkinnedMesh; הקמרון נעשה בכרטיס המסך). R: { HG, NECK, HOOF, legs: [{ up, kn, hf }] } - המפרקים שהקוד של ההדגמה מזיז, כולם במסגרת של הגוף (P).
+    // העצמות: 0 הגוף, 1 הצוואר והראש, ולכל רגל שלוש: הירך (מן הכתף עד הברך), השוק (עד הפרסה) והפרסה. pal: { leg, hoof } - הגוון ביחס לעור
+    const OXL = {}, oxLiveDef = { head: false, tail: false, hz: -1.15, poll: [2.14, 2.0], neck: 1.04, hump: 0.28 };
+    const oxLiveGeo = (pal, o0) => {
+      const o = Object.assign({}, oxDef, oxLiveDef, o0 || {}), key = JSON.stringify(o); let B = OXL[key];
+      const J = [1, -1].map((sd) => { const x = sd * o.lx * 1.02, kF = o.belly * 0.71, kH = o.belly * 0.76, bk2 = 0.2; return [{ H: [x, 1.74, o.fz], K: [x, kF, o.fz + 0.015], F: [x, 0.13, o.fz + 0.03], z: o.fz, el: 1.24 }, { H: [x, 1.86, o.hz], K: [x, kH, o.hz - bk2 * 0.74], F: [x, 0.13, o.hz - bk2 * 0.3 + 0.03], z: o.hz, el: 1.3 }]; });
+      const LG = [J[0][0], J[1][0], J[0][1], J[1][1]];   // הסדר של OXLEG: ימין־שמאל קדמיות, ואחוריות
+      if (!B) {
+        const F = oxField(o), body = mesh(F.f, [-o.hw * 1.35 - 0.1, 0.1 * o.belly, o.rump - 0.35], [o.hw * 1.35 + 0.1, o.back + 0.35, o.poll[1] + 0.35], o.h, null, { uvf: (x, y, z) => [z * 0.5, (y + Math.abs(x)) * 0.5] }), hf = hoofs(o), nb = body.attributes.position.count, g = mergeGeometries([body, hf]), P = g.attributes.position, n = P.count, SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4);
+        for (let i = 0; i < n; i++) {
+          const x = P.getX(i), y = P.getY(i), z = P.getZ(i), l = (z < -0.1 ? 2 : 0) + (x > 0 ? 0 : 1), q = LG[l], b = 2 + l * 3, W = [];
+          if (i >= nb) W.push([b + 2, 1]);
+          else if (z > 1.08 && y > 1.2 && z - 1.2 + (y - 2.05) * 0.3 > 0) { const w = ss(0.02, 0.62, (z - 1.2) * 0.95 + (y - 2.05) * 0.3) * ss(1.25, 1.62, y + 0.5 * (z - 1.5)); W.push([1, w], [0, 1 - w]); }
+          else {
+            const d = Math.hypot(x - q.H[0], z - lerp(q.z, q.K[2], ss(q.el, q.K[1], y))), near = y < 1.0 ? 1 : 1 - ss(0.17, 0.4, d), wL = ss(1.72, 1.12, y) * near, wK = ss(q.K[1] + 0.13, q.K[1] - 0.11, y), wF = ss(0.23, 0.12, y);
+            W.push([0, 1 - wL], [b, wL * (1 - wK)], [b + 1, wL * wK * (1 - wF)], [b + 2, wL * wK * wF]);
+          }
+          let t = 0; for (const w of W) t += w[1]; for (let k = 0; k < 4; k++) { SI[i * 4 + k] = W[k] ? W[k][0] : 0; SW[i * 4 + k] = W[k] ? W[k][1] / t : 0; }
+        }
+        g.setAttribute("skinIndex", new BufferAttribute(SI, 4)); g.setAttribute("skinWeight", new BufferAttribute(SW, 4)); B = OXL[key] = { g, nb, f: F.f };
+      }
+      const g = new BufferGeometry(), n = B.g.attributes.position.count, P = B.g.attributes.position, N = B.g.attributes.normal, C = new Float32Array(n * 3), leg = pal.leg || [1, 1, 1], hf = pal.hoof || [0.3, 0.3, 0.3];
+      for (const k of ["position", "normal", "uv", "skinIndex", "skinWeight"]) g.setAttribute(k, B.g.attributes[k]); g.setIndex(B.g.index);
+      for (let i = 0; i < n; i++) { const y = P.getY(i), z = P.getZ(i), u = ss(1.06, 0.62, y), sh = 1 - 0.16 * ss(0.1, -0.9, N.getY(i)); for (let c = 0; c < 3; c++) C[i * 3 + c] = i >= B.nb ? hf[c] : lerp(1, leg[c], u) * sh * (1 - 0.1 * ss(1.2, 1.5, z) * ss(1.9, 1.4, y)); }
+      g.setAttribute("color", new Float32BufferAttribute(C, 3)); return { geo: g, LG, f: B.f };
+    };
+    const oxRig = (L, mat, R) => {
+      const M = Array.from({ length: 14 }, () => ({ matrixWorld: new Matrix4() })), sk = new Skeleton(M, M.map(() => new Matrix4())), m = new SkinnedMesh(L.geo, mat), T = new Matrix4().makeTranslation(-R.NECK.x, -R.NECK.y, -R.NECK.z);
+      m.bindMode = "detached"; m.bind(sk, new Matrix4()); m.boundingSphere = new Sphere(new Vector3(0, 1.5, 0.2), 2.9); m.castShadow = m.receiveShadow = true;
+      const seg = (O, A0, B0, A, B, one1) => {   // הקטע A0-B0 אל הקטע A-B: סיבוב סביב ציר הצד, ומתיחה לאורכו (one1 - בלי מתיחה)
+        const a0 = B0[1] - A0[1], c0 = B0[2] - A0[2], l0 = Math.hypot(a0, c0) || 1, a = B[1] - A[1], c = B[2] - A[2], l = Math.hypot(a, c) || 1, k = one1 ? 1 : l / l0, uy0 = a0 / l0, uz0 = c0 / l0, uy = a / l, uz = c / l;
+        const yy = uy * k * uy0 + uz * uz0, yz = uy * k * uz0 - uz * uy0, zy = uz * k * uy0 - uy * uz0, zz = uz * k * uz0 + uy * uy0;
+        O.set(1, 0, 0, A[0] - A0[0], 0, yy, yz, A[1] - (yy * A0[1] + yz * A0[2]), 0, zy, zz, A[2] - (zy * A0[1] + zz * A0[2]), 0, 0, 0, 1);
+      };
+      const _a = [0, 0, 0], _k = [0, 0, 0], _f = [0, 0, 0], _t = [0, 0, 0], _t0 = [0, 0, 0], base = sk.update;
+      sk.update = function () {
+        R.HG.updateMatrix(); M[1].matrixWorld.multiplyMatrices(R.HG.matrix, T);
+        for (let i = 0; i < 4; i++) {
+          const q = L.LG[i], r = R.legs[i], up = r.up.position, kn = r.kn.position, h = r.hf.position; _a[0] = up.x; _a[1] = up.y; _a[2] = up.z; _k[0] = kn.x; _k[1] = kn.y; _k[2] = kn.z; _f[0] = h.x; _f[1] = h.y + R.HOOF; _f[2] = h.z;
+          seg(M[2 + i * 3].matrixWorld, q.H, q.K, _a, _k); seg(M[3 + i * 3].matrixWorld, q.K, q.F, _k, _f);
+          const c = Math.cos(r.hf.rotation.x), sn = Math.sin(r.hf.rotation.x); _t0[0] = q.F[0]; _t0[1] = q.F[1] - 1; _t0[2] = q.F[2]; _t[0] = _f[0]; _t[1] = _f[1] - c; _t[2] = _f[2] - sn; seg(M[4 + i * 3].matrixWorld, q.F, _t0, _f, _t, true);
+        }
+        base.call(sk);
+      };
+      return m;
+    };
+    // הזנב, מן השורש שלו (0): צינור מתמעט, וציצה בקצהו. head - ראש חי, לפי החומרים, במסגרת של R.NECK
+    const oxTail = () => { const a = one(tube([[0, 0.02, 0.1], [0, 0, -0.04], [0, -0.26, -0.14], [0.015, -0.8, -0.15], [0.01, -1.3, -0.12]], (u) => 0.052 - 0.028 * u, 20, 9), 1), g = new SphereGeometry(1, 14, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = Math.atan2(z, x), k = 1 + 0.16 * Math.sin(t * 6 + y * 5); p.setXYZ(i, x * 0.07 * k * (1 - 0.35 * y), y * 0.21, z * 0.07 * k * (1 - 0.35 * y)); } g.computeVertexNormals(); g.translate(0.01, -1.42, -0.115); return { hide: a, tuft: one(g, 1) }; };
+    const OXH = {}; const oxLiveHead = (horn, NECK) => { const key = JSON.stringify(horn); if (OXH[key]) return OXH[key]; const Q = oxHeadParts(1, horn, 0.034, 1), R = {}; for (const k in Q) if (Q[k].length) { const g = mergeGeometries(Q[k]); g.rotateX(oxDef.pitch); g.translate(0, oxLiveDef.poll[0] - NECK.y, oxLiveDef.poll[1] - NECK.z); R[k] = g; } return (OXH[key] = R); };
     // ==================== האריה ====================
     // עומד: אורכו 1.6 וגובהו 1.15 (כמידות שהיו בכיסא). omit: 1 / -1 - בלי הרגל הקדמית השמאלית / הימנית (חלק נע מספק אותה); paw - רגל קדמית מושטת לצד; lo - צפיפות
     const mane = (cy, cz, k) => (x, y, z, d) => {   // קווצות הרעמה: זורמות מן הפנים החוצה ולמטה
@@ -241,6 +292,95 @@
       if (q.tail) { const k = q.tl || 1, a = L * 0.46, w = q.bushy ? (u) => 0.022 + 0.045 * Math.sin(Math.PI * Math.min(1, u * 0.95 + 0.05)) : (u) => lerp(q.tail[0], q.tail[1], u) * (q.mane && u > 0.86 ? 2.1 : kind === "ox" && u > 0.84 ? 1.9 : 1); P.push(one(tm_vkTube(k < 0.5 ? [[0, H * 0.66, -a + 0.02], [0, H * 0.72, -a - 0.05 * k * 4], [0, H * 0.62, -a - 0.09 * k * 4]] : [[0, H * 0.52, -a + 0.03], [0.02, H * 0.3, -a - 0.09], [0.07, 0.045, -a - 0.12], [W * 0.42, 0.04, -a - 0.03], [W * 0.62, 0.04, -a + 0.2 * k], [W * 0.6, 0.045, -a + 0.34 * k]], w, { seg: 30, rad: 9 }), 1)); }
       return (LYC[key] = { geo: mergeGeometries(P) });
     };
+    // ==================== הצאן ====================
+    // הכבש והתיש במידות של lambKit (sheni/src/10-core.js): הגב 1.1, הגוף 1.1 לאורך, הראש 0.43; אותם מפרקים (הראש, ארבע הרגליים) ואותו ראש צוואר, כדי שכל ההדגמות יחזיקו בו כמו שהחזיקו.
+    // הצמר - רעש חלק שדוחף את פני השדה החוצה, והשקעים כהים מעט; על פניו תלתלים קטנים (bump), ולכן לכל משולש UV לפי הצד שאליו הוא פונה (boxUV), בלי תפר ובלי מריחה
+    const h3 = (x, y, z) => { const q = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return q - Math.floor(q); }, vn = (x, y, z) => { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), f = (t) => t * t * (3 - 2 * t), xf = f(x - xi), yf = f(y - yi), zf = f(z - zi); return lerp(lerp(lerp(h3(xi, yi, zi), h3(xi + 1, yi, zi), xf), lerp(h3(xi, yi + 1, zi), h3(xi + 1, yi + 1, zi), xf), yf), lerp(lerp(h3(xi, yi, zi + 1), h3(xi + 1, yi, zi + 1), xf), lerp(h3(xi, yi + 1, zi + 1), h3(xi + 1, yi + 1, zi + 1), xf), yf), zf); };
+    const curl = (x, y, z) => 0.6 * vn(x * 8 + 3.1, y * 8 + 7.7, z * 8 + 1.3) + 0.4 * vn(x * 19 + 9.2, y * 19 + 4.4, z * 19 + 6.6);
+    const boxUV = (g, k, on) => {   // on(i) - הקודקוד בצמר; משולש שאינו בצמר - UV קבוע (בלי תלתלים)
+      const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, I = g.index.array, M = new Map(), pos = [], nor = [], col = [], uv = [], idx = [];
+      for (let t = 0; t < I.length; t += 3) {
+        const v = [I[t], I[t + 1], I[t + 2]]; let ax = 3; if (!on || on(v[0]) + on(v[1]) + on(v[2]) >= 2) { const a = Math.abs(N.getX(v[0]) + N.getX(v[1]) + N.getX(v[2])), b = Math.abs(N.getY(v[0]) + N.getY(v[1]) + N.getY(v[2])), c = Math.abs(N.getZ(v[0]) + N.getZ(v[1]) + N.getZ(v[2])); ax = a >= b && a >= c ? 0 : b >= c ? 1 : 2; }
+        for (const i of v) { const key = i * 4 + ax; let q = M.get(key); if (q === undefined) { q = pos.length / 3; M.set(key, q); const x = P.getX(i), y = P.getY(i), z = P.getZ(i); pos.push(x, y, z); nor.push(N.getX(i), N.getY(i), N.getZ(i)); col.push(C.getX(i), C.getY(i), C.getZ(i)); if (ax === 3) uv.push(0.5, 0.5); else if (ax === 0) uv.push(z * k, y * k); else if (ax === 1) uv.push(z * k + 0.37, x * k); else uv.push(x * k, y * k + 0.61); } idx.push(q); }
+      }
+      const o = new BufferGeometry(); o.setAttribute("position", new Float32BufferAttribute(pos, 3)); o.setAttribute("normal", new Float32BufferAttribute(nor, 3)); o.setAttribute("color", new Float32BufferAttribute(col, 3)); o.setAttribute("uv", new Float32BufferAttribute(uv, 2)); o.setIndex(idx); return o;
+    };
+    const rgb = (h) => { const c = new Color(h); return [c.r, c.g, c.b]; }, dye = (g, h) => { const c = Array.isArray(h) ? h : rgb(h), A = g.attributes.color; for (let i = 0; i < A.count; i++) A.setXYZ(i, c[0], c[1], c[2]); return g; };
+    const SH_T = [[-0.64, -0.1], [-0.6, 0.08], [-0.55, 0.17], [-0.47, 0.235], [-0.36, 0.268], [-0.2, 0.272], [-0.02, 0.272], [0.16, 0.282], [0.3, 0.29], [0.42, 0.275], [0.52, 0.24], [0.6, 0.12]], SH_B = [[-0.64, -0.12], [-0.6, -0.2], [-0.55, -0.24], [-0.47, -0.262], [-0.36, -0.258], [-0.2, -0.25], [-0.02, -0.282], [0.16, -0.31], [0.3, -0.325], [0.42, -0.3], [0.52, -0.225], [0.6, -0.04]], SH_W = [[-0.64, 0.07], [-0.6, 0.15], [-0.55, 0.2], [-0.47, 0.24], [-0.36, 0.256], [-0.2, 0.266], [-0.02, 0.272], [0.16, 0.262], [0.3, 0.236], [0.42, 0.2], [0.52, 0.15], [0.6, 0.07]];
+    const SHEEP = { WOOL: 0xf0e9da, FACE: 0xebe1d3, MUZ: 0xe6d3c6, NOSE: 0xc79d94, EARC: 0xe6d2c5, LEG: 0xe8decd, HOOF: 0x3b322c, EYE: 0x16110d, HORN: 0xc9b99c, amp: 0.034, fringe: 1 }, GOAT = { goat: 1, WOOL: 0x5a4231, FACE: 0x4c382b, MUZ: 0x3a2b22, NOSE: 0x2a201b, EARC: 0x6a4e3c, LEG: 0x3e2e24, HOOF: 0x2a231f, EYE: 0x2a1c0c, HORN: 0x6e6252, amp: 0.008, fringe: 0 };
+    const SHC = {}, memo = (k, f) => SHC[k] || (SHC[k] = f());
+    // הגוף. o: cy - גובה מרכזו, flat - כמה הוא שקוע (רובץ), k - גובה השרירים, neck: [[y, z], [y, z]] - מן הכתפיים אל הראש (יחסית ל־cy), nw - עוביו, tail: "down" / "lie" / "hung" / "up" / 0, haunch, legs - שורשי הרגליים (לתנוחה קבועה), h
+    const sheepBody = (o, T) => {
+      T = T || SHEEP; const cy = o.cy, fl = o.flat || 1, kq = o.k || 1, nk = o.neck || [[-0.04, 0.3], [0.36, 0.68]], nw = o.nw || 1, amp = T.amp, gt = T.goat ? 0.88 : 1;
+      const trunk = (x, y, z) => { const Z = cl(z, -0.64, 0.6), t = tab(SH_T, Z) * fl, b = tab(SH_B, Z) * fl * (T.goat ? 0.9 : 1), hw = tab(SH_W, Z) * gt, m = cy + (t + b) / 2, hy = (t - b) / 2, r = Math.pow(Math.pow(Math.abs(x) / hw, 2.3) + Math.pow(Math.abs(y - m) / hy, 2.3), 1 / 2.3), d = (r - 1) * Math.min(hw, hy) * 0.9, ov = Math.abs(z - Z); return ov > 0 ? Math.hypot(Math.max(0, d), ov) : d; };
+      const L = [[trunk, 0], [mir(ell([0.14 * gt, cy - 0.12 * kq, 0.3], [0.105, 0.215 * kq, 0.15], 0.12, 0, 0)), 0.1]];
+      if (o.haunch !== false) L.push([mir(ell([0.13 * gt, cy - 0.13 * kq, -0.4], [0.128, 0.235 * kq, 0.19], -0.15, 0, 0)), 0.1]);
+      L.push([loft([0, cy + nk[0][0], nk[0][1]], [0, cy + nk[1][0], nk[1][1]], [[0, 0.19 * nw * gt], [0.4, 0.155 * nw * gt], [0.68, 0.13 * nw * gt], [0.9, 0.11 * gt], [1, 0.1 * gt]], [[0, 0.25 * nw], [0.4, 0.19 * nw], [0.68, 0.155 * nw], [0.9, 0.125], [1, 0.115]], null, 2.1), 0.13], [ell([0, cy - 0.13 * fl, 0.46], [0.13 * gt, 0.17 * fl, 0.13]), 0.1]);
+      if (o.legs) for (const q of o.legs) L.push([mir(cone(q[0], q[1], q[2], q[3])), q[4]]);
+      const f0 = blend(L); let tl = null;
+      const T3 = (c, r, rx) => { const e = ell(c, r, rx || 0, 0, 0), e2 = mir(ell([0.062, c[1] - r[1] * 0.42 * Math.cos(rx || 0), c[2] - r[1] * 0.42 * Math.sin(rx || 0)], [r[0] * 0.56, r[1] * 0.5, r[2] * 1.12], rx || 0, 0, 0)); return (x, y, z) => smin(e(x, y, z), e2(x, y, z), 0.03); };   // האליה: רחבה, ושתי אונות בתחתיתה
+      if (o.tail === "down") tl = T3([0, cy - 0.15, -0.632], [0.15, 0.25, 0.06], 0.13); else if (o.tail === "lie") tl = T3([0, cy - 0.12, -0.72], [0.145, 0.2, 0.06], 0.75); else if (o.tail === "hung") tl = T3([0, cy + 0.27, -0.42], [0.145, 0.21, 0.05], -1.52); else if (o.tail === "up") tl = cone([0, cy + 0.16, -0.6], [0, cy + 0.28, -0.7], 0.045, 0.026);
+      const wl = (x, y, z) => { const a = amp * (tl && tl(x, y, z) < 0.02 ? 0.55 : 1); return a * (curl(x, y, z) - 0.38); }, f1 = tl ? (x, y, z) => smin(f0(x, y, z), tl(x, y, z), o.tail === "hung" ? 0.02 : 0.03 + 0.09 * ss(cy - 0.12, cy + 0.08, y)) : f0, f = (x, y, z) => { const d = f1(x, y, z); return d < 0.12 && d > -0.12 ? d - wl(x, y, z) : d; };
+      const W = rgb(T.WOOL), W2 = T.goat ? rgb(0x3a2a1f) : null, lo = [-0.36, Math.max(-0.02, Math.min(cy - 0.52 * kq, o.lowest == null ? 9 : o.lowest)), -0.84], hi = [0.36, cy + Math.max(0.42, nk[1][0] + 0.2), Math.max(0.72, nk[1][1] + 0.18)], ylo = Math.min(lo[1], cy + nk[1][0] - 0.2);
+      const g = mesh(f, [lo[0], ylo, lo[2]], hi, o.h || 0.03, (x, y, z, nx, ny) => { const q = curl(x, y, z), sh = (T.goat ? 0.9 : 0.78) + (T.goat ? 0.2 : 0.3) * q, u = 1 - 0.1 * ss(0.1, -0.9, ny), b = W2 ? ss(0.05, 0.16, y - cy - 0.12 * fl) * ss(0.12, 0.03, Math.abs(x)) : 0; return [0, 1, 2].map((c) => (W2 ? lerp(W[c], W2[c], b) : W[c]) * sh * u * (c === 2 ? 0.985 : 1)); }, { uv: false });
+      return boxUV(g, 4.6);
+    };
+    // הרגל, מן המפרק שלה (0) למטה: צמר עד מעל הברך, ומשם שער קצר; הברך, הקנה, הפרק והפרסה הסדוקה. big - ירך של כבש תלוי (עד הגוף)
+    const sheepLeg = (hind, T, big, q9) => {
+      T = T || SHEEP; const L = [], a = T.amp * 0.55, wy = T.goat ? -0.14 : hind ? -0.27 : -0.25, X = [];
+      if (hind) {
+        if (big) L.push([cone([0, 0.14, -0.07], [0, -0.06, -0.056], 0.135, 0.142), 0], [cone([0, -0.06, -0.056], [0, -0.24, -0.046], 0.14, 0.074), 0.07]); else L.push([cone([0, 0.03, 0.0], [0, -0.1, 0.004], 0.108, 0.102), 0], [cone([0, -0.1, 0.012], [0, -0.23, -0.03], 0.104, 0.068), 0.05], [ell([0, -0.02, -0.02], [0.1, 0.13, 0.13]), 0.06]);
+        L.push([cone([0, -0.23, -0.032], [0, -0.355, -0.08], 0.06, 0.041), 0.05], [ell([0, -0.37, -0.088], [0.038, 0.04, 0.043]), 0.03], [ell([0, -0.352, -0.112], [0.02, 0.034, 0.02]), 0.03], [cone([0, -0.38, -0.082], [0, -0.55, -0.045], 0.0345, 0.0295), 0.025], [ell([0, -0.588, -0.04], [0.037, 0.03, 0.04]), 0.02], [cone([0, -0.592, -0.036], [0, -0.63, -0.018], 0.031, 0.036), 0.02]);
+        X.push([-0.66, -0.012]);
+      } else {
+        L.push([cone([0, 0.03, 0], [0, -0.13, 0.006], 0.098, 0.082), 0], [cone([0, -0.13, 0.006], [0, -0.25, 0.01], 0.08, 0.05), 0.05], [cone([0, -0.25, 0.01], [0, -0.33, 0.014], 0.044, 0.039), 0.04], [ell([0, -0.338, 0.018], [0.041, 0.043, 0.045]), 0.025], [cone([0, -0.35, 0.012], [0, -0.51, 0.004], 0.0345, 0.029), 0.025], [ell([0, -0.547, 0.0], [0.037, 0.03, 0.04]), 0.02], [cone([0, -0.55, 0.004], [0, -0.59, 0.022], 0.031, 0.036), 0.02]);
+        X.push([-0.62, 0.028]);
+      }
+      const f0 = blend(L), isW = (x, y, z) => y > wy + 0.03 * (vn(x * 30 + 4, 2, z * 30 + 8) - 0.5), f = (x, y, z) => { const d = f0(x, y, z); return d < 0.08 && d > -0.08 ? d - ss(wy - 0.008, wy + 0.012, y) * (a * (curl(x, y, z) - 0.3) + (T.goat ? 0 : 0.006)) : d; };
+      const W = rgb(T.WOOL), S = rgb(T.LEG), y0 = X[0][0], g = mesh(f, [-0.2, y0 + 0.012, -0.26], [0.2, big ? 0.32 : 0.18, 0.2], (big ? 0.021 : 0.0185) * (q9 || 1), (x, y, z) => { if (!isW(x, y, z)) { const k = T.goat ? 1 : 1 - 0.12 * ss(-0.45, -0.6, y); return S.map((v) => v * k); } const sh = 0.78 + 0.3 * curl(x, y, z); return W.map((v) => v * sh); }, { uv: false });
+      const P = g.attributes.position, w = new Uint8Array(P.count); for (let i = 0; i < P.count; i++) w[i] = isW(P.getX(i), P.getY(i), P.getZ(i)) ? 1 : 0; const R = [boxUV(g, 4.6, (i) => w[i])];
+      for (const [y, z] of X) for (const q of [1, -1]) { const b = new SphereGeometry(1, 10, 8), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), yy = cl(p.getY(i) * 1.5, -1, 1) * 0.5 + 0.5, zz = p.getZ(i), n = 1 - 0.22 * yy; p.setXYZ(i, Math.max(-0.017, x * 0.022 * n) + q * 0.0185, y + yy * 0.05, z + zz * 0.047 * n + (1 - yy) * 0.012); } b.computeVertexNormals(); R.push(dye(one(b, 1), T.HOOF)); }
+      return mergeGeometries(R);
+    };
+    // הראש: אף רומאי, גבות, לחיים, שפתיים, נחיריים ועיניים בצדדים; אוזניים שמוטות, וקרניים (תמיד ד, ג: ״וקרניו בין אצבעותיו״). המסגרת: העורף ב־0, החוטם אל +z
+    const sheepHead = (T, q9) => {
+      T = T || SHEEP; const R = [], gt = T.goat, L = [[loft([0, 0.006, -0.055], [0, -0.036, 0.352], [[0, 0.06], [0.12, 0.088], [0.3, 0.093], [0.48, 0.074], [0.68, 0.056], [0.88, 0.046], [1, 0.032]], [[0, 0.07], [0.15, 0.098], [0.33, 0.1], [0.52, 0.084], [0.72, 0.065], [0.9, 0.055], [1, 0.042]], [[0, 0], [0.35, 0.006], [0.6, gt ? 0.0 : 0.012], [0.85, 0.002], [1, -0.004]], 2.35), 0],
+        [mir(ell([0.066, 0.043, 0.095], [0.026, 0.02, 0.036])), 0.03], [mir(ell([0.05, -0.046, 0.095], [0.036, 0.046, 0.066])), 0.035], [ell([0, -0.028, 0.333], [0.042, 0.034, 0.036]), 0.02], [ell([0, -0.068, 0.318], [0.034, 0.017, 0.042]), 0.016]];
+      const cap = ell([0, 0.07, -0.004], [0.088, 0.052, 0.092]), f0 = blend(L), f = (x, y, z) => { let d = f0(x, y, z); if (T.fringe) d = smin(d, cap(x, y, z) - 0.03 * (curl(x * 1.6, y * 1.6, z * 1.6) - 0.35), 0.012); return d; };
+      const isW = (x, y, z) => T.fringe && cap(x, y, z) < 0.014, F = rgb(T.FACE), MZ = rgb(T.MUZ), NS = rgb(T.NOSE), W = rgb(T.WOOL);
+      const g = mesh(f, [-0.14, -0.13, -0.13], [0.14, 0.16, 0.4], 0.0128 * (q9 || 1), (x, y, z) => { if (isW(x, y, z)) { const s = 0.78 + 0.3 * curl(x * 1.6, y * 1.6, z * 1.6); return W.map((v) => v * s); } const m = ss(0.2, 0.33, z), n = ss(0.35, 0.364, z) * ss(-0.052, -0.034, y) * ss(0.034, 0.02, Math.abs(x)), k = 1 - 0.13 * ss(0.03, 0.0, Math.hypot(Math.abs(x) - 0.086, y - 0.024, (z - 0.1) * 0.8)); return [0, 1, 2].map((c) => lerp(lerp(F[c], MZ[c], m), NS[c], n) * k); }, { uv: false });
+      const P = g.attributes.position, w = new Uint8Array(P.count); for (let i = 0; i < P.count; i++) w[i] = isW(P.getX(i), P.getY(i), P.getZ(i)) ? 1 : 0; R.push(boxUV(g, 6, (i) => w[i]));
+      const FX = (x, y, z, q) => { let k = 1; for (let i = 0; i < 20; i++) { const d = f0(x * k, y, z * (q ? k : 1)); if (Math.abs(d) < 3e-4) break; k += cl(-d * 4, -0.05, 0.05); } return x * k; };
+      for (const sd of [1, -1]) {
+        R.push(dye(ear([sd * 0.07, 0.05, -0.012], gt ? [sd * 1, -0.18, 0.1] : [sd * 1, -0.62, 0.02], [0, 0.25, 1], gt ? 0.17 : 0.155, 0.04, 1), T.EARC));
+        const ex = FX(sd * 0.09, 0.024, 0.1); R.push(dye(ball([ex - sd * 0.0035, 0.024, 0.1], [0.0105, 0.0155, 0.0185], 1), T.EYE));
+        R.push(dye(one(tube([[ex - sd * 0.006, 0.03, 0.078], [ex + sd * 0.0045, 0.041, 0.1], [ex - sd * 0.006, 0.031, 0.123]], 0.0058, 8, 6), 1), F.map((v) => v * 0.8)), dye(one(tube([[ex - sd * 0.006, 0.016, 0.08], [ex + sd * 0.003, 0.0085, 0.1], [ex - sd * 0.006, 0.016, 0.121]], 0.0042, 8, 6), 1), F.map((v) => v * 0.8)));   // העפעפיים
+        { const nx = sd * 0.0165, ny = -0.021; let z = 0.33; for (let i = 0; i < 24; i++) z += cl(-f0(nx, ny, z) * 0.7, -0.01, 0.01); R.push(dye(ball([nx, ny, z - 0.001], [0.0088, 0.0038, 0.004], 1, new Quaternion().setFromEuler(new Euler(0, sd * 0.55, sd * 0.75))), 0x3a201c)); }   // הנחיר: סדק אלכסוני, על פני החוטם
+        if (gt) R.push(dye(one(tube([[sd * 0.034, 0.09, 0.03], [sd * 0.046, 0.16, 0.01], [sd * 0.064, 0.22, -0.05], [sd * 0.086, 0.25, -0.13]], (u) => 0.024 * (1 - u) + 0.005, 18, 9), 1), T.HORN));
+        else R.push(dye(one(tube([[sd * 0.042, 0.084, 0.022], [sd * 0.074, 0.11, -0.004], [sd * 0.107, 0.107, -0.038], [sd * 0.13, 0.08, -0.062], [sd * 0.139, 0.046, -0.066], [sd * 0.134, 0.018, -0.052], [sd * 0.124, 0.002, -0.034]], (u) => (0.022 * (1 - u) + 0.004) * (1 + 0.05 * Math.sin(u * 70)), 26, 9), 1), T.HORN));
+      }
+      { const M = []; for (let i = 0; i <= 14; i++) { const a = (i / 14 - 0.5) * 2.5, dx = Math.sin(a), dz = Math.cos(a); let r = 0.02; for (let q = 0; q < 30; q++) r += cl(-f0(dx * r, -0.0535, 0.318 + dz * r) * 0.6, -0.008, 0.008); M.push([dx * r, -0.0535 - 0.004 * Math.cos(a * 1.3), 0.318 + dz * r]); } R.push(dye(one(tm_vkTube(M, 0.0024, { seg: 26, rad: 5 }), 1), 0x6e4a42)); const F2 = []; for (const y of [-0.024, -0.034, -0.044, -0.0535]) { let z = 0.33; for (let i = 0; i < 24; i++) z += cl(-f0(0, y, z) * 0.7, -0.01, 0.01); F2.push([0, y, z]); } R.push(dye(one(tm_vkTube(F2, 0.0015, { seg: 8, rad: 5 }), 1), 0x7a524a)); }   // קו הפה, והחריץ שממנו אל האף
+      if (gt) R.push(dye(one(tube([[0, -0.085, 0.3], [0, -0.13, 0.305], [0, -0.17, 0.296]], (u) => 0.02 * (1 - u) + 0.004, 8, 7), 1), T.LEG));   // הזקן
+      return mergeGeometries(R);
+    };
+    // כבש שלם בתנוחה קבועה: stand, look, graze, lie. J - המפרקים: FX, FY, FZ, HX, HY, HZ, CY, HEAD
+    const sheepPose = (name, J, T, q9) => memo("pose" + name + (T && T.goat ? "g" : "") + (q9 || 1), () => {   // q9 - כמה הרשת דלילה (1 - מקרוב)
+      T = T || SHEEP; q9 = q9 || 1; const R = [], gk = (T.goat ? "g" : "") + q9, xf = (g, p, rx, ry) => { const q = g.clone(); q.applyMatrix4(new Matrix4().compose(new Vector3(...p), new Quaternion().setFromEuler(new Euler(rx || 0, ry || 0, 0, "YXZ")), new Vector3(1, 1, 1))); return q; }, head = memo("head" + gk, () => sheepHead(T, q9)), tail = T.goat ? "up" : "down";
+      if (name === "lie") {
+        const cy = 0.34; R.push(sheepBody({ cy, flat: 0.93, k: 0.6, neck: [[0.02, 0.31], [0.42, 0.65]], h: 0.03 * q9, tail: T.goat ? "up" : "lie", lowest: 0.0, legs: [[[0.17, 0.2, 0.26], [0.18, 0.1, 0.4], 0.085, 0.055, 0.06], [[0.2, 0.2, -0.36], [0.235, 0.11, -0.2], 0.12, 0.06, 0.07]] }, T), xf(head, [0, cy + 0.41, 0.655], 0.42, 0.25));
+        const S = rgb(T.LEG), g = mesh(mir(blend([[cone([0.18, 0.09, 0.38], [0.178, 0.058, 0.57], 0.046, 0.041), 0], [ell([0.176, 0.055, 0.585], [0.042, 0.042, 0.045]), 0.02], [cone([0.2, 0.045, 0.57], [0.225, 0.042, 0.34], 0.033, 0.031), 0.012], [ell([0.225, 0.043, 0.33], [0.035, 0.035, 0.038]), 0.015], [cone([0.235, 0.1, -0.22], [0.25, 0.055, -0.1], 0.055, 0.037), 0.0], [ell([0.25, 0.052, -0.26], [0.03, 0.03, 0.045]), 0.05], [cone([0.25, 0.05, -0.24], [0.252, 0.044, 0.02], 0.036, 0.031), 0.03], [ell([0.252, 0.044, 0.03], [0.036, 0.036, 0.04]), 0.015]])), [-0.33, 0, -0.36], [0.33, 0.2, 0.68], 0.019 * Math.min(q9, 1.6), () => S, { uv: false });
+        R.push(boxUV(g, 1, () => 0)); for (const sd of [1, -1]) for (const [z, dz, x] of [[0.288, -1, 0.226], [0.075, 1, 0.254]]) for (const q of [1, -1]) R.push(dye(ball([sd * x + q * 0.017, 0.03, z], [0.019, 0.028, 0.036], 1), T.HOOF));
+      } else {
+        const c = J.CY, lg = [[[J.FX, J.FY + 0.02, J.FZ], [J.FX, J.FY - 0.13, J.FZ + 0.006], 0.1, 0.086, 0.09], [[J.HX, J.HY + 0.02, J.HZ - 0.02], [J.HX, J.HY - 0.12, J.HZ + 0.006], 0.12, 0.1, 0.1]], w = name === "graze" ? 0.06 : 0;
+        R.push(sheepBody({ cy: c, neck: name === "graze" ? [[0.04, 0.34], [-0.42, 0.775]] : null, nw: name === "graze" ? 0.95 : 1, tail, legs: lg, lowest: 0.4, h: 0.03 * q9 }, T));
+        R.push(name === "graze" ? xf(head, [0, c - 0.43, 0.775], 1.22, 0) : xf(head, J.HEAD, name === "look" ? 0.3 : 0.5, name === "look" ? 0.75 : 0));
+        for (const sd of [1, -1]) R.push(xf(memo("legF" + gk, () => sheepLeg(false, T, false, q9)), [sd * J.FX, J.FY, J.FZ], -w * sd, 0), xf(memo("legH" + gk, () => sheepLeg(true, T, false, q9)), [sd * J.HX, J.HY, J.HZ], 0, 0));
+      }
+      const g = mergeGeometries(R); g.computeBoundingSphere(); return g;
+    });
+    // החלקים לכבש שיש לו מפרקים: הגוף (עם הצוואר), הראש והרגליים; hung - תלוי: הירכיים חלק מן הרגליים, והאליה נופלת לאורך הגב
+    const sheepParts = (J, T) => memo("parts" + (T && T.goat ? "g" : ""), () => ({ body: sheepBody({ cy: J.CY, tail: T && T.goat ? "up" : "down" }, T), head: memo("head" + (T && T.goat ? "g" : "") + 1, () => sheepHead(T)), legF: memo("legF" + (T && T.goat ? "g" : "") + 1, () => sheepLeg(false, T)), legH: memo("legH" + (T && T.goat ? "g" : "") + 1, () => sheepLeg(true, T)) }));
+    const sheepHung = (J) => memo("hung", () => ({ body: sheepBody({ cy: J.CY, tail: "hung", haunch: false }), legH: sheepLeg(true, null, true) }));
     // ==================== העופות ====================
     // נוצה של מתכת: עלה עבה מעט, מן השורש p לכיוון d, אורכה l ורוחבה w; n - פניה. קנה דק לאורכה
     const plume = (p, d, n, l, w, th, c) => {
@@ -297,6 +437,14 @@
     const wingFold = (l, w) => { const P = []; for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) for (const sg of [1, -1]) { const u = (i / 4) * 2 - 1; P.push(plume([sg * (0.012 - 0.002 * r), u * w * 0.62 * (1 - 0.12 * r), l * (r * 0.2 - 0.04)], [0, u * 0.12 - 0.06, 1], [sg, 0, 0], l * (0.42 + 0.05 * r), w * 0.24, 0.006, 0.9 + 0.1 * (r & 1))); } return mergeGeometries(P); };
     // זנב הטווס: מניפה של נוצות ארוכות, ובקצה כל אחת עין
     const fan = (y, z, l, n) => { const P = []; for (const [k, m, o] of [[1, n, 0], [0.72, n - 1, 0.5]]) for (let i = 0; i < m; i++) { const a = Math.PI * (i + 0.5 + o) / n, dx = Math.cos(a), dy = Math.sin(a), q = l * k; P.push(plume([dx * 0.03, y + dy * 0.02, z + (k < 1 ? 0.012 : 0)], [dx, dy, -0.12], [0, 0, 1], q, 0.052 * k + 0.008, 0.008, 0.88)); P.push(ball([dx * q * 0.86, y + dy * q * 0.86, z - 0.1 * q + (k < 1 ? 0.022 : 0.012)], [0.03 * k, 0.03 * k, 0.012], 1), ball([dx * q * 0.86, y + dy * q * 0.86, z - 0.1 * q + (k < 1 ? 0.032 : 0.022)], [0.014 * k, 0.014 * k, 0.008], 0.5)); } return mergeGeometries(P); };
-    return { foreleg, wingFold, fan, fowl, eagleWing, plume, lying, LYING, lion, lionLeg, lionHead, mane, cl, ss, lerp, smin, tab, cone, ell, loft, mir, blend, mesh, one, tube, ear, ball, ox, oxHead, oxField, oxDef, hoofs };
+    // ==================== מהירות ====================
+    // lazy: הגאומטריה המפורטת נבנית רק כשהעצם נראה בפעם הראשונה (ולא יותר מאחת בכל עשירית שנייה); עד אז - הקלה.  herd: עדר בתנוחה אחת - InstancedMesh, מקרוב מפורט ומרחוק קל
+    let lzT = -1e9; const lazy = (m, fn) => { m.onBeforeRender = () => { const t = performance.now(); if (t - lzT < 90) return; m.onBeforeRender = () => {}; m.geometry = fn(); lzT = performance.now(); }; return m; };
+    const herd = (mats, mat, near, far, dist) => {
+      const n = mats.length, c = new Vector3(), v = new Vector3(), lod = new LOD(); for (const m of mats) c.add(v.setFromMatrixPosition(m)); c.divideScalar(n || 1);
+      const mk = (g) => { const im = new InstancedMesh(g, mat, n); im.position.copy(c).negate(); mats.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.computeBoundingSphere(); return im; };
+      const F = mk(far()), N = lazy(mk(F.geometry), near); lod.position.copy(c); lod.addLevel(N, 0); lod.addLevel(F, dist, 0.05); return { lod, N, F };
+    };
+    return { herd, lazy, foreleg, wingFold, fan, fowl, eagleWing, plume, lying, LYING, lion, lionLeg, lionHead, mane, cl, ss, lerp, smin, tab, cone, ell, loft, mir, blend, mesh, one, tube, ear, ball, sheepParts, sheepHung, sheepPose, GOAT, SHEEP, boxUV, ox, oxHead, oxHeadParts, oxLiveGeo, oxRig, oxTail, oxLiveHead, oxField, oxDef, hoofs };
   })();
   // ===== BEAST_702 END

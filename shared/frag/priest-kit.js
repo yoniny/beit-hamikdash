@@ -207,12 +207,12 @@
     const bX = BODY.map((r) => [r[0], r[1]]), bZ = BODY.map((r) => [r[0], r[2]]);
     // CLOTH_702: קפלי הבד - shared/frag/cloth-kit.js (tm_clothF). עד כאן - גליל כמעט חלק
     const NU = 64, clothF = tm_clothF;
-    // הכתף: בד שמכסה את ראש השרוול, מן הצוואר והחוצה, ויורד עמו מעט (עד כאן ראש השרוול בלט בצד הגוף ככדור). חלק מן הגוף - אינו זז עם הזרוע; המקום - SH_X, SH_Y שלמטה
-    const shCap = (sd) => surf(18, 13, (u, v, o) => {
-      const a = u * TAU, cy = 1.728, dn = 0.072, y = cy - dn + (dn + 0.072) * v, up = Math.max(0, (y - cy) / 0.072), s = Math.max(0, Math.min(1, v / 0.6)), q = s * s * (3 - 2 * s);
-      const r = up > 0 ? 0.0765 * Math.sqrt(Math.max(0, 1 - up * up)) : 0.0702 + 0.0063 * Math.sqrt(Math.max(0, (y - cy + dn) / dn)), dx = Math.cos(a);
-      o.x = sd * (0.252 + (dx > 0 ? r : r + 0.075 * q * Math.sqrt(Math.max(0, 1 - up * up * 0.6))) * dx); o.y = y; o.z = -sd * r * 1.02 * Math.sin(a);
-      o.c = 0.93 + 0.07 * Math.min(1, v * 5); o.tv = (y - 0.1) / 1.8;
+    // הכתף: בד שמכסה את ראש השרוול, מן הצוואר והחוצה (עד כאן ראש השרוול בלט בצד הגוף ככדור). חלק מן הגוף - אינו זז עם הזרוע; המקום - SH_X, SH_Y שלמטה. סגורה מלמטה בעיגול סביב הציר, ברדיוס של
+    // ראש השרוול: כשהזרוע מושטת אין שפה פתוחה שנראית כשרוול קצר, ואין כדור שבולט ממנו
+    const shCap = (sd) => surf(18, 16, (u, v, o) => {
+      const a = u * TAU, cy = 1.728, f = (v - 0.5) * Math.PI, sn = Math.sin(f), up = Math.max(0, sn), s = Math.max(0, Math.min(1, (sn + 0.35) / 0.9)), q = s * s * (3 - 2 * s), r = 0.0694 * Math.cos(f), dx = Math.cos(a), y = cy + 0.0705 * sn;
+      o.x = sd * (0.252 + (dx > 0 ? r : r + 0.075 * q * Math.sqrt(Math.max(0, 1 - up * up * 0.6)) * Math.min(1, Math.cos(f) * 3)) * dx); o.y = y; o.z = -sd * r * Math.sin(a);
+      o.c = 0.9 + 0.08 * Math.min(1, Math.max(0, sn + 0.6) * 2); o.tv = (y - 0.1) / 1.8;
     });
     const gRobeBody0 = surf(NU, 38, (u, v, o) => {
       const y = v < 0.6 ? 0.1 + 2 * v : 1.3 + (v - 0.6) * 1.5, a = u * TAU + Math.PI, F = clothF(a, y);
