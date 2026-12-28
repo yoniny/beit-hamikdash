@@ -146,7 +146,7 @@
       const write = (i) => {
         im.fromArray(L, i * 16);
         tv.setFromMatrixPosition(im).applyMatrix4(o.matrixWorld);
-        WARP.d(tv.x, tv.z, dd, false);
+        WARP.d(tv.x, tv.z, dd, false, !!(o.userData && o.userData.warpNoRooms));   // TEVILA_LAMPS_702 (M-023)
         if (dd[0] || dd[1]) {
           toLocal(tv.set(dd[0], 0, dd[1]), o);
           im.elements[12] += tv.x; im.elements[13] += tv.y; im.elements[14] += tv.z;

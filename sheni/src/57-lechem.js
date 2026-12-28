@@ -106,6 +106,7 @@
       return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
     };
     const Q_UP = { 1: handQ(1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)), "-1": handQ(-1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)) };   // palms up, fingers forward
+    const Q_PUSH = { 1: handQ(1, new Vector3(0, 1, 0.12), new Vector3(0, 0, 1)), "-1": handQ(-1, new Vector3(0, 1, 0.12), new Vector3(0, 0, 1)) };   // LECHEM_SEEN_702: כפות הידיים על הדלת, האצבעות למעלה
     const fig = (n, name) => {
       const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || "";
       const add = (par, geo, m) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
@@ -122,6 +123,9 @@
     // the hands: hanging, or under a thing held before him (half-width w, its bottom at height y, d before him)
     const handsRest = (F) => { if (F.hold === "rest") return; F.hold = "rest"; for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]); };
     const handsUnder = (F, w, y, d) => { const k = w + ":" + y + ":" + d; if (F.hold === k) return; F.hold = k; for (const sd of [1, -1]) armTo(F.arms[sd], new Vector3(sd * w, y - 0.03, d), Q_UP[sd], "flat", POLE_HOLD[sd]); };
+    // LECHEM_SEEN_702: שתי הידיים שטוחות על הדלת שלפניו; ומי שאומר את הברכה - ידו הימנית לפניו, כפה למעלה
+    const handsPush = (F) => { if (F.hold === "push") return; F.hold = "push"; for (const sd of [1, -1]) armTo(F.arms[sd], new Vector3(sd * 0.27, 2.15, 0.52), Q_PUSH[sd], "flat", POLE_HOLD[sd]); };
+    const handsSay = (F) => { if (F.hold === "say") return; F.hold = "say"; armTo(F.arms[1], hangW(F.arms[1]), null, "rest", POLE_HANG[1]); armTo(F.arms[-1], new Vector3(-0.42, 1.95, 0.62), Q_UP[-1], "flat", POLE_HOLD[-1]); };
     // ---- the tags over the figures: "משמר נכנס" / "משמר יוצא" - of one size on the screen, near or far (about 100 x 25 pixels), hidden
     // behind a wall like the figure under it
     const tagTex = (text, bg) => {
@@ -177,6 +181,8 @@
         G.add(g); return g;
       };
       D.sp = { nw: [spoon(), spoon()], old: [spoon(), spoon()] };
+      // LECHEM_SEEN_702: שני גזרי העצים של תמיד של בין הערבים - אמה כל אחד, ועציהם כעצי המערכה שבעבודת הבוקר
+      { const lm = tm_freshLogMat(0x000000); D.logs = [0, 1].map(() => { const m = new Mesh(new CylinderGeometry(0.11, 0.125, 1, 12).rotateZ(Math.PI / 2), lm); m.castShadow = true; m.userData.noPick = true; m.visible = false; G.add(m); return m; }); }
       // the smoke of the frankincense on the altar
       D.smoke = new Mesh(new SphereGeometry(0.6, 12, 8), new MeshBasicMaterial({ color: 0xdcd6cc, transparent: true, opacity: 0, depthWrite: false }));
       D.smoke.userData.noPick = true; G.add(D.smoke);
@@ -236,6 +242,12 @@
       };
       const zD = Math.min(-28, AL.zN - 3), N = [[69, zD], [71, zD], [73, zD], [70, zD - 1.6], [72, zD - 1.6], [74, zD - 1.6]], S = [[69.5, 31], [72.4, 31], [75.3, 31], [71, 32.6], [73, 32.6], [75, 32.6]].map(([x, z]) => [rowX(x, z), z]);   // the second row between the first's
       R.divIn = N; R.divOut = S;
+      // LECHEM_SEEN_702 (הסריקה: בשחר, בלשכת הגזית ובערב לא נראה איש שעליו מדברת הכתובית): שתי המשמרות, שלושה מכל אחת, זו מול זו - בשחר ממזרח למזבח, ובלשכת הגזית
+      // במקום הפייס; ובין הערבים שניים מן המשמר הנכנס עולים בכבש, ובידם שני גזרי העצים. המקומות - בחירת מודל
+      const GZ = -67 + (SH.payisDz != null ? SH.payisDz : 0);
+      R.dawnIn = [[79.2, -2.2], [80.3, -3.7], [79.2, -5.2]]; R.dawnOut = [[79.2, 2.2], [80.3, 3.7], [79.2, 5.2]];
+      R.gzOut = [[86.3, GZ - 1.7], [84.9, GZ - 1.3], [87.7, GZ - 1.3]]; R.gzIn = [[86.3, GZ + 1.7], [84.9, GZ + 1.3], [87.7, GZ + 1.3]];
+      R.eve = [0, 1].map((j) => [[T.eve, 54.6 + j * 1.8, 61.5 + j * 1.9], [T.doors, 54.6 + j * 1.8, 34 + j * 1.9]].map(([t, x, z]) => [t, AL.X(x), AL.Z(z)]));
       if (AL.tight) for (let i = 0; i < 8; i++) if (R[i] && R[i][1]) { R[i][0][1] = 38.9; R[i][0][2] = R[i][1][2]; }   // LECHEM_ALTAR_701
       for (let i = 0; i < 8; i++) if (R[i] && R[i][0]) R[i][0][1] = rowX(R[i][0][1], R[i][0][2]);   // LECHEM_BENCH_701: שמונת הכהנים בעמידתם לפני ההליכה
     };
@@ -350,8 +362,20 @@
       { const u = (t - (T.musaf1 - 1.5)) / 4, s = D.smoke;
         if (u > 0 && u < 1) { s.visible = true; s.material.opacity = 0.55 * (1 - u); const AL = AM(), y0 = (floorAt(AL.X(55.5), AL.Z(15), 40) || 25) + 0.8; s.position.set(AL.X(55.5), y0 + u * 6, AL.Z(15)); s.scale.setScalar(1 + u * 3); } else s.visible = false; }
       // the watches at the dividing
+      for (const m of D.logs) m.visible = false;   // LECHEM_SEEN_702
       for (let i = 0; i < 6; i++) {
         const F = D.extra[i];
+        const inc = i < 3, j = i % 3;   // LECHEM_SEEN_702
+        if (t >= T.dawn && t < T.gazit) { const q = (inc ? R.dawnIn : R.dawnOut)[j]; putFig(F, q[0], q[1], inc ? 0 : Math.PI, 30); handsRest(F); continue; }
+        if (t >= T.gazit && t < T.win) { const q = (inc ? R.gzIn : R.gzOut)[j]; putFig(F, q[0], q[1], inc ? Math.PI : 0, 24); if (i === 3 && t > T.gazit + 0.8 && t < T.win - 1) handsSay(F); else handsRest(F); continue; }
+        if (t >= T.eve && t < CUTD && i < 2) { const q = along(R.eve[i], t); putFig(F, q[0], q[1], q[2] != null ? q[2] : Math.PI, 40); holdAt(D.logs[i], F, HOLD_D, HOLD_Y - 0.1); handsUnder(F, 0.3, HOLD_Y - 0.22, HOLD_D); continue; }
+        if (t >= CUTD && t <= T.end + 1 && i < 3 && GATE_TK()) {   // המשמר הנכנס מגיף את דלתות ההיכל מבפנים: כל אחד משני הכהנים מאחורי הכנף שלו, וידיו עליה; השלישי עומד ומביט
+          if (i === 2) { putFig(F, -12.5, 4.6, Math.PI / 2 + 0.25, 30); handsRest(F); continue; }
+          const s = i === 0 ? -1 : 1, a = leafA(t), r = 3.5, mx = Math.cos(a), mz = -s * Math.sin(a), px = -4.5 - r * Math.sin(a), pz = s * (5 - r * Math.cos(a));
+          putFig(F, px - 0.82 * mx, pz - 0.82 * mz, Math.atan2(mx, mz), 30);
+          if (t < T.doors + 5.2) handsPush(F); else handsRest(F);
+          continue;
+        }
         if (t < T.div || t > T.eve) { F.G.visible = false; continue; }
         const [x, z] = (i < 3 ? R.divIn : R.divOut)[i % 3 + (i < 3 ? 0 : 0)];
         putFig(F, x, z, i < 3 ? Math.PI : 0);
@@ -359,7 +383,13 @@
       }
     };
     // ---- the gates at the end: the incoming watch shuts them (Rashi, Sukkah 56b) - through the gates of the hour (90-entry.js), held
-    const gates = (t) => { const NG = SH.nightGates; if (NG && typeof NG.demoPose === "function") NG.demoPose(t < T.doors ? 1 : 1 - sm((t - T.doors) / 4)); };
+    // LECHEM_SEEN_702: העין בתוך ההיכל, מול השער הגדול, מ־CUTD; הכנפיים הפנימיות כבר אינן צמודות לכותל (מאה מעלות), ונסגרות בארבע שניות. leafA - זווית הכנף הפנימית (0 - סגורה)
+    const CUTD = T.doors - 0.4, GATE_TK = () => !SH.greatGate || SH.greatGate.mode !== "yehuda";
+    const leafA = (t) => (100 / 180) * Math.PI * (1 - sm((t - T.doors) / 4.4));
+    const gates = (t) => {
+      const NG = SH.nightGates; if (NG && typeof NG.demoPose === "function") NG.demoPose(t < T.doors ? 1 : 1 - sm((t - T.doors) / 4));
+      const GG = SH.greatGate; if (t >= CUTD && GG && typeof GG.pose === "function" && GATE_TK()) GG.pose(Math.acos(1 - 2 * leafA(t) / Math.PI) / Math.PI);
+    };
     // ---- the hour of each stage (DEMO_HOUR_487; model choices): Friday afternoon, the dawn, the morning, the musaf, the dividing, the evening
     const HOURS = [[T.fri, 14, "ערב שבת"], [T.dawn, 5.4, "שחר"], [T.gazit, 6.1, "לשכת הגזית"], [T.win, 6.3, "חלונות הבגדים"], [T.walk, 7, "הכנסת הלחם"], [T.musaf, 8.5, "המוספין והבזיכין"], [T.div, 9.5, "חלוקת הלחם"], [T.eve, 14.5, "תמיד של בין הערבים"], [T.doors, 17.8, "נעילת הדלתות"]];
     const hourAt = (t) => { let h = HOURS[0]; for (const q of HOURS) if (t >= q[0]) h = q; return h; };
@@ -377,22 +407,28 @@
       [T.out, "״יצאו ונתנו על השלחן של זהב שהיה באולם״ (מנחות יא, ז) — ברטנורא: ״עד שיקטרו בזיכים״"],
       [T.musaf, "המוספין: ״וביום השבת שני כבשים בני שנה תמימם״ (במדבר כח, ט). ״בשבת מקטירין את שני בזיכי לבונה עם המוספין, קדם נסוך היין של מוספין״ (רמב״ם תמידים ומוספין ו, יא); השיר: ״במוספי שבת אומרים שירת האזינו״ (שם ו, ט)"],
       [T.div, "״הנכנסין חולקין בצפון, והיוצאין בדרום. בלגה לעולם חולקת בדרום, וטבעתה קבועה, וחלונה סתומה״ (סוכה ה, ח); ״הנכנס נוטל שש, והיוצא נוטל שש. רבי יהודה אומר, הנכנס נוטל שבע״ (שם) — ברטנורא: ״בשכר הגפת דלתות... ואין הלכה כרבי יהודה״"],
-      [T.eve, "בין הערבים: המשמר הנכנס עושה את התמיד; ״במנחה של שבת אומר אז ישיר משה״ (רמב״ם תמידים ומוספין ו, ט)"],
+      [T.eve, "בין הערבים: המשמר הנכנס עושה את התמיד — ״שני גזרים של בין הערבים מעלין אותן שני כהנים״ (רמב״ם תמידים ומוספין ב, ג); ״במנחה של שבת אומר אז ישיר משה״ (שם ו, ט)"],
       [T.doors, "״שמשמר הנכנס מגיף הדלתות ערבית שפתח אותן משמר היוצא״ (רש״י סוכה נו:). השעות, מקומות העמידה והדמויות — בחירת מודל"]
     ];
     const keys = () => {
       const tz = TBL.z, tx = TBL.x, ty = tTop();
       const P = (a) => a;   // (WARP_FLOOR_487: the walk itself shows the keys where they are shown - 50-heichal.js)
       const AL = AM(), X = AL.X, Z = AL.Z, zD = Math.min(-28, AL.zN - 3), far = zD < -28;   // LECHEM_ALTAR_701
+      const GZD = SH.payisDz != null ? SH.payisDz : 0;
+      const cut = (t, a, b) => [[t - 0.1, P(a[0]), P(a[1])], [t - 0.05, P(a[0]), P(a[1])], [t, P(b[0]), P(b[1])], [t + 0.05, P(b[0]), P(b[1])]];   // LECHEM_SEEN_702: חיתוך בין שני מבטים
       const fM = (z) => floorAt(X(55.5), Z(z), 40) || 17, fD = (x, z) => floorAt(x, z, 40) || 16.5;   // the ramp's floor under the musaf's priest; the court's
       return [
         // the bakers' chamber (its roof off): the oven, the baker, the shelves of the loaves (seen in a picture)
         [T.fri, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.5, P([1, 30, -50]), P([-7, 18.5, -62.5])],
         // LECHEM_EYE_503 (הסריקה 12.2026, ב2 22: ״המצלמה בתוך קיר/עמוד״): הקפיצה אל תוך הבית - חלק עשרים של שנייה, ולא חצי שנייה דרך כתליו
-        [T.fri2 - 0.47, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.42, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.37, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.fri2, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.dawn - 0.5, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])],
-        [T.dawn, P([150, 58, 60]), P([55, 16, 0])], [T.gazit - 0.5, P([150, 58, 60]), P([55, 16, 0])],
-        [T.gazit, P([83.5, 104.4, -42.1]), P([83.5, 15, -82.5])], [T.win - 0.5, P([83.5, 104.4, -42.1]), P([83.5, 15, -82.5])],   // GAZIT_GAP_603: הלשכה ארוכה חמישים ושש - אותה זווית, מעט רחוק יותר (עד עכשיו עין [83.5, 98, -43], מטרה [83.5, 15, -80.5])   // GAZIT_FULL_603: הלשכה ארוכה חמישים ושתיים - אותה זווית, מרחוק יותר, על אמצעה (עד עכשיו עין [83.5, 74, -46], מטרה [83.5, 15, -73])   // GAZIT_NORTH_503: הלשכה ארוכה יותר צפונה
-        [T.win, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])], [T.walk - 0.5, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])],
+        [T.fri2 - 0.47, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.42, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.37, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.fri2, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])],
+        // LECHEM_SEEN_702: בשחר - שתי המשמרות ממזרח למזבח, והוא וההיכל מאחוריהן (עד כאן המבט הכללי מן המזרח, מאה אמה מהן); בלשכת הגזית - מתוך הלשכה, כמו בסדר הבוקר (עד כאן ממרומים, תשעים
+        // אמה מעליה); והמעברים - חיתוך של חלק עשרים של שנייה ולא חצי שנייה דרך הכתלים
+        ...cut(T.dawn, [[tx + 6, ty + 3.5, tz + 6], [tx, ty, tz]], [[90.2, 20.8, 2.4], [78, 17.6, 0]]),
+        ...cut(T.gazit, [[89.2, 20.6, 1.6], [78, 17.8, 0]], [[86.2, 24.4, -60.7 + GZD], [86.3, 14.9, -67.6 + GZD]]),
+        // (עד כאן: עין [83.5, 104.4, -42.1], מטרה [83.5, 15, -82.5] - GAZIT_GAP_603, GAZIT_FULL_603)
+        ...cut(T.win, [[85.4, 23.4, -61 + GZD], [86.3, 15.1, -67.4 + GZD]], [[84.8, 21.6, -24.95], [90.3, 21.4, -24.95]]),
+        [T.walk - 0.1, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])], [T.walk - 0.05, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])],
         // LECHEM_EYE_503 (031: הנושאים מוסתרים מאחורי כותל האולם): המבט על קו הפתח (|z| < 9.4), ומביט פנימה
         AL.tight ? [T.walk, P([37.5, 29, -33]), P([38, 17.5, -14])] : [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([38, 28, -8]), P([18, 19, -8])],
         [T.marble - 1, P([10, 26, -15]), P([4, 23.5, -6.9])], [T.lift + 1, P([10, 26, -15]), P([4, 23.5, -6.9])],
@@ -413,7 +449,10 @@
         // SOUTH_SEEN_503 (הערות יוני 12.2026, ב2 46; הסריקה 21: ״לא רואים את היציאה לדרום״): הצפון 5 שניות, והדרום - קרוב יותר (12 עד כאן) וארוך יותר (8 שניות)
         ...[T.div, T.div + 5].map((t) => [t, P(far ? [82, fD(71, zD - 0.8) + 8.5, zD - 6] : [71, fD(71, zD - 0.8) + 10, -46]), P([71, fD(71, zD - 0.8) + 1.5, zD - 0.8])]),
         [T.div + 6.5, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])], [T.div1, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
-        [T.eve, P([160, 70, 70]), P([50, 16, 0])], [T.end, P([160, 70, 70]), P([50, 16, 0])]
+        // LECHEM_SEEN_702: בין הערבים - אחרי שני הכהנים העולים בכבש; ובהגפת הדלתות - מתוך ההיכל, מול השער הגדול (עד כאן המבט הכללי מן המזרח, חמש עשרה שניות)
+        ...cut(T.eve, [[79.5, fD(73, 31.8) + 6.5, 41.5], [72.5, fD(72.5, 31.8) + 1.5, 31.8]], [[X(68), fM(60) + 7, Z(61)], [X(55.5), fM(59) + 2, Z(59)]]),
+        ...cut(CUTD, [[X(68), fM(36) + 7, Z(45)], [X(55.5), fM(36) + 2, Z(35.5)]], GATE_TK() ? [[-19.5, LV.HEI + 5.4, 0.8], [-4.5, LV.HEI + 3.6, 0]] : [[-21, LV.HEI + 11, 6], [-2, LV.HEI + 9, 0]]),
+        [T.end, P(GATE_TK() ? [-23, LV.HEI + 6.6, 0.8] : [-21, LV.HEI + 11, 6]), P(GATE_TK() ? [-4.5, LV.HEI + 4.2, 0] : [-2, LV.HEI + 9, 0])]
       ];
     };
     // ---- start, stop

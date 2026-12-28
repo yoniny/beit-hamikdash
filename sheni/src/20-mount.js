@@ -384,6 +384,7 @@
         for (const sd of [-1, 1]) {
           const pk = new Mesh(body(x0, [[0, 0], [L, yf], [L, yf + 1.2], [0, 1.2]], 0.5, x0 + sd * (RW / 2 - 0.25)), M2.stoneLight);
           pk.castShadow = true; g.add(pk);
+          pk.userData.walkBarrier = true;   // SCAN_702 (C-018): במצב הליכה מעקה הכבש הוא גדר - עד כאן טיפסו עליו (אמה וחומש), ומשם ירדו שלוש עשרה אמות אל המדרון
         }
       }
       ctx2.shared.chuldaRamp = { xs: [0, 110], z0: Z0, zf, yf, w: RW, yAt: (z) => -(Math.min(zf, Math.max(Z0, z)) - Z0) * SL };
@@ -442,7 +443,7 @@
       tier(YB, YM, BAY / 2, YB + 0.4);          // the lower row: hollows on 5, 15, ... 145 (their floors under the ground by the wall)
       tier(YM, YD, BAY, YM + 0.03);             // the upper row: hollows on 10, 20, ... 140 - over the lower piers; its piers over the lower hollows
       H2.box(cw, LEN, 1, WID, M2.pave, X0 + LEN / 2, YD, 0);                                            // the way itself, its top level with the gate's sill
-      for (const sz of [-1, 1]) H2.box(cw, LEN, 1, 0.5, M2.stoneSmooth, X0 + LEN / 2, 0, sz * (WID / 2 - 0.25));   // a low kerb
+      for (const sz of [-1, 1]) H2.box(cw, LEN, 1, 0.5, M2.stoneSmooth, X0 + LEN / 2, 0, sz * (WID / 2 - 0.25)).userData.walkBarrier = true;   // a low kerb   // SCAN_702 (C-018): וכן שפת כבש הפרה, שמעל הקדרון
       ctx2.labels.push(
         { text: "כבש הפרה — כיפין על גבי כיפין, וכיפה כנגד האוטם (פרה ג, ו)", x: X0 + 55, y: 7, z: 0, size: 2.6, layer: "parahKippin" },
         { text: "הכבש מגיע אל הר המשחה", x: X0 + LEN - 6, y: 4.5, z: 0, size: 2, layer: "parahKippin" });

@@ -849,6 +849,7 @@
         pyre3.visible = flame3.visible = this.count >= 3;
         pyre4.visible = flame4.visible = this.count >= 4;
         pyreYK.visible = flameYK.visible = this.yk;
+        if (this.light) this.light.position.set(this.count >= 3 ? E2X : E1X, TOP + 1.6, this.count >= 3 ? E2Z : E1Z);   // SCAN_702 (C-004): אור הגחלים נשאר במקום המערכה השלישית גם כשאינה (רבי יהודה: שתיים) - כתם אור על מזבח ריק; עכשיו הוא עובר אל השנייה
       },
       get() { return { count: this.count, yk: this.yk }; }
     };
@@ -858,6 +859,7 @@
     const emberLight = new PointLight(0xff8a30, 6, 22, 1.8);
     emberLight.position.set(E2X, TOP + 1.6, E2Z);
     g.add(emberLight);
+    ctx.shared.maarachot.light = emberLight;   // SCAN_702 (C-004)
     const smokeTexture = (() => {
       const cv = document.createElement("canvas");
       cv.width = cv.height = 128;
