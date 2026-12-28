@@ -654,6 +654,8 @@
       // משטח קטן בין קצה המעלה שבגובה הקומה ובין שפת הפתח שבתקרה (x ‎-32.4..-31.6); עד 5.0.2 ההולך בלולים נפל שם בחזרה לקומה התחתונה.
       // מידותיו - בחירת מודל
       for (const yTop of [SY[1], SY[2]]) H.box(yrG, WELL.x1 + 0.4 - (LUL_X + 1.6), 0.3, 1.9, M.stoneSmooth, (WELL.x1 + 0.4 + LUL_X + 1.6) / 2, yTop - 0.3, LUL_Z - 1.45);   // (עד 0.4 מעבר לשפת הפתח - על הקורות)
+      // SCAN_702 (C-024): מי שנלחץ אל צד הגרם היה מטפס עליו שתי אמות בבת אחת, והעין קפצה מ־12 ל־14 וממעלה 16.5 אל הקומה (18). עכשיו עולים רק מעלה אחר מעלה
+      for (const q of [yrG, yrE]) q.traverse((o) => { if (o.isMesh) o.userData.walkNoClimb = true; });
     }
     // hatches (the opening "to the chamber above", Rashi on 6:8): dark 2 x 2 plates on the beams at y 18 and 24, 3 west of each chamber's
     // centre (model choice: clear of the doorways and of the section's cut); the לולים chamber has the stairwell instead
