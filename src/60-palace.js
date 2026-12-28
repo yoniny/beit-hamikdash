@@ -3894,7 +3894,8 @@
     ctx.shared.flyPoints.kingsHouse = { pos: [91.5, Y + 6, 392.5], target: [69, Y + 3, 384.5] };
     // 1.0.1-L (FIXES L.22, L.33): the garden in the king's court, from high over the lane before its south gate, along the way between the
     // beds toward his door (for the UI's place of the garden; the 1.0.1-K camera looked over the roof of בית בת פרעה, which left the court)
-    ctx.shared.flyPoints.garden = { pos: [103, Y + 62, 452], target: [103, Y - 2, 413] };   // GARDEN_VIEW_603 (יוני: ״המבט... מציג רק את החלק השמאלי״): כל הגן, שתי הערוגות, מלמעלה ומדרום (עד 6.0.3 הערוגה המערבית בלבד)   // GARDEN_FRUIT_503: before the west bed, where every kind stands named
+    ctx.shared.flyPoints.garden = { pos: [103, Y + 62, 452], target: [103, Y - 2, 413], walk: [103, 416, Math.PI, Y + 3] };   // SCAN_702 (M-007): walk - בגן עצמו (נקודת המבט מתחת לקרקע הגן, וההולך עמד תחתיה)
+      // GARDEN_VIEW_603 (יוני: ״המבט... מציג רק את החלק השמאלי״): כל הגן, שתי הערוגות, מלמעלה ומדרום (עד 6.0.3 הערוגה המערבית בלבד)   // GARDEN_FRUIT_503: before the west bed, where every kind stands named
     // 1.0.1-L (FIXES L.33): החצר האחרת from the east, high: the king's court with its own wall and gates, the garden and בית המלך, the lane
     // and the great court's north wall with its gate, the forest house's north end beyond them
     ctx.shared.flyPoints.otherCourt = { pos: [205, 85, 420], target: [100, Y + 2, 410] };

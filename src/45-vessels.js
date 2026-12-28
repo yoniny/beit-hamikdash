@@ -467,7 +467,8 @@
       // for the turn steps of 70-ui.js orbitBy reported in the round-L report
       oxenFlyPoint() {
         const p = placement[placement.current] || placement.rashi, sg = p.z < 0 ? 1 : -1;
-        return { pos: [p.x - 7.5, F + 3.4, p.z + sg * 14.5], target: [p.x, F + 3.0, p.z + sg * 5.5] };
+        return { pos: [p.x - 7.5, F + 3.4, p.z + sg * 14.5], target: [p.x, F + 3.0, p.z + sg * 5.5],
+          walk: [p.x - 5, p.z + sg * 13.5, Math.atan2(5, -sg * 13.5)] };   // SCAN_702 (M-007): ההולך מתחיל לפני הבקר (עד כאן - ביניהם, בתוך גופם)
       },
       set(key) {
         if (key !== "rashi" && key !== "radak") return placement.current;   // only the two opinions are valid keys

@@ -3865,6 +3865,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           } else box.appendChild(pb);
           placeBtns.push(pb);
           if (!placeBtnByT[it.t]) { placeBtnByT[it.t] = pb; placeItemByT[it.t] = it; }   // 1.0.1-J: for the presentation (ctx.ui.placeButton)
+          if (it.walk) (ctx.shared.walkPlaces || (ctx.shared.walkPlaces = [])).push(it);   // SCAN_702 (A-010 עד A-012): מאיפה מתחילה ההליכה מכאן (90-entry.js, ent_walkViewStart)
           placeList.push({ title: it.t, group: gname, view: it.view && viewKeySet.has(it.view) ? it.view : null,
             fp: it.view && resolveFp(it.view) ? it.view : null, info: it.key ? ui_INFO[it.key] || "" : it.info || "",
             //@@slot buildUI.after-tgt-2
@@ -6111,7 +6112,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (typeof ent_walkerFig !== "function" || typeof ent_wm === "undefined") return null;
             const fig = ent_walkerFig();
             if (!fig || !fig.isObject3D) return null;
-            const keep = { parent: fig.parent, vis: fig.visible, pos: fig.position.clone(), quat: fig.quaternion.clone() };
+            const keep = { parent: fig.parent, vis: fig.visible, pos: fig.position.clone(), rot: fig.rotation.clone() };   // SCAN_702 (M-009): הזוויות עצמן, ולא הקווטרניון - כשפניו לאחור (יותר מתשעים מעלות) הוא חוזר בזווית x של מאה ושמונים, וההליכה, שקובעת רק את y ואת z, העמידה את הדמות הפוכה, ראשה בתוך הרצפה
             const cone = ent_wm.cone, coneVis = cone ? cone.visible : true;
             const lods = [];
             fig.traverse((o) => { const cr = o.userData && o.userData.crowd; if (cr && cr.lod && cr.lod.near) lods.push(cr.lod); });
@@ -6161,7 +6162,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               scn.traverse((o) => { if (o.isLight && o.shadow && typeof o.shadow.dispose === "function") { try { o.shadow.dispose(); } catch (_) {} } });   // FLY_HITCH_603
               if (keep.parent) keep.parent.add(fig); else scn.remove(fig);
               fig.position.copy(keep.pos);
-              fig.quaternion.copy(keep.quat);
+              fig.rotation.copy(keep.rot);
               fig.visible = keep.vis;
               if (cone) cone.visible = coneVis;
               lods.forEach((L, i) => { L.near.visible = lodKeep[i][0]; if (L.mid) L.mid.visible = lodKeep[i][1]; if (L.far) L.far.visible = lodKeep[i][2]; });
