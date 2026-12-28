@@ -510,7 +510,19 @@
       // EXH_FLY_700 (יוני, 17.12.2026: ״במקל מופיע הסירות... במגרפה מופיע הסכין״): המבט כוון אל exhPos(i), בלי ההזזה של העמדה כולה
       // (WARP - g.position) ובלי מרכז הכלים עצמם; עכשיו - אל מרכז הכלים כפי שהם עומדים (centers, נמדד בבנייה), וגובה המבט לפי גובהם
       centers: {},
+      // EXH_CENTER_702 (C-019, C-021, הסריקה הכללית): המקומות שלמטה (flyShown) נמדדים כפי שהם מוצגים, והטיסה (90-entry.js flyTo) מעבירה כל מבט דרך WARP.p - ולכן הוא זז
+      // פעמיים: 2.5 אמות מזרחה מן הכלי, אל הרווח שבינו ובין הכלי הבא, ובכלי האחרון 7.5, מחוץ לתמונה. כאן - מן המקום המוצג אל מספרי הבית שמהם הוא נוצר (בחיפוש חוצה:
+      // ההזזה אינה אחידה, אבל עולה תמיד)
       fly(k) {
+        const un = (q) => {
+          const h = q.slice();
+          if (typeof WARP === "undefined" || !WARP.on) return h;
+          for (const ax of [0, 2]) { let lo = q[ax] - 12, hi = q[ax] + 12; for (let i = 0; i < 40; i++) { h[ax] = (lo + hi) / 2; if (h[ax] + WARP.d(h[0], h[2])[ax ? 1 : 0] < q[ax]) lo = h[ax]; else hi = h[ax]; } }
+          return h;
+        }, f = this.flyShown(k);
+        return { pos: un(f.pos), target: un(f.target) };
+      },
+      flyShown(k) {
         const C = this.centers[k];
         if (C && C.h < 0.75) return { pos: [C.x, C.top + 3.7, C.z + 3.5], target: [C.x, C.y, C.z + 0.1] };   // EXH_LOW_702: כלי שמונח שטוח (המקל, הפקיע, המפתחות, הסכין) - המבט מלמעלה ומקרוב, אחרת רואים רק את צדו הדק
         if (C) return { pos: [C.x, C.top + 2.2, C.z + 6.0], target: [C.x, C.y, C.z] };   // (EXH_APART_700: קרוב יותר - הכלים עד 3.6 לרוחב, לא 4.4)
