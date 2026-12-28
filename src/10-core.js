@@ -494,6 +494,9 @@
   }
   // a copy of a gold material in another kind (for a place that shares its recipe with plain-gold places)
   function goldKindCopy(mat, kind) { const c = mat.clone(); c.userData = {}; return goldKind(c, kind); }
+  var TM_HOUSE1 = "r";   // ENGLISH_702: אות הבית (תקצירי הכרטיסים באנגלית)
+  //@@include en-dict
+  //@@include english
   //@@include copper
   //@@include vessel-kit
   //@@include cloth-kit
@@ -503,6 +506,8 @@
   //@@include rock-kit
   //@@include chest-kit
   //@@include timber-kit
+  //@@include furn-kit
+  //@@include throne-kit
   //@@include tree-kit
   //@@include char-log
   //@@include water
@@ -627,10 +632,11 @@
         p.absarc(hc, straight, w2, 0, Math.PI, false);
         p.lineTo(hc - w2, 0);
       } else {
-        p.moveTo(hc - w2, 0);
-        p.lineTo(hc + w2, 0);
-        p.lineTo(hc + w2, hh);
-        p.lineTo(hc - w2, hh);
+        const b0 = o.y0 > 0 ? o.y0 : 0;   // y0 - פתח מוגבה: חלון (כמו בבית שני, YACHIN_WIN_501)
+        p.moveTo(hc - w2, b0);
+        p.lineTo(hc + w2, b0);
+        p.lineTo(hc + w2, b0 + hh);
+        p.lineTo(hc - w2, b0 + hh);
         p.closePath();
       }
       shape.holes.push(p);
@@ -668,6 +674,7 @@
     const mesh = new Mesh(merged, mat);
     mesh.castShadow = mesh.receiveShadow = true;
     g.add(mesh);
+    if (!ramp && mat && mat.userData && mat.userData.wood) tm_stairDress(g, { steps, tread, rise, width, mat });   // TIMBER_702
     const rotY = { W: Math.PI, E: 0, N: Math.PI / 2, S: -Math.PI / 2 }[dir];
     g.rotation.y = rotY;
     g.position.set(x, y, z);

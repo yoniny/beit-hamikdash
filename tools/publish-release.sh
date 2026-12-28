@@ -65,17 +65,25 @@ case "$cmd" in
     TREE=$(printf '%s\n' "$ROWS" | git mktree)
     C=$(git commit-tree "$TREE" -m "html $VER — הקובץ לצפייה בלי אוצריא, לכפתור ״בדיקת עדכונים״" -m "$TRAILER")
     for R in "$REPO" "$OLD"; do git push -f "https://github.com/$R" "$C:refs/heads/html"; done
-    # the check: what the button will read (a query string passes the cache of raw.githubusercontent.com)
-    sleep 3
+    # הבדיקה: מה שהכפתור יקרא. raw.githubusercontent.com מתעדכן באיחור (עד חמש דקות; ב־7.0.1 הבדיקה הודיעה על שגיאה אף שהדחיפה הצליחה) - לכן בודקים שוב ושוב עד חמש דקות
     for R in "$REPO" "$OLD"; do
-      GOT=$(curl -sS "https://raw.githubusercontent.com/$R/html/version.txt?t=$(date +%s)")
-      [ "$(echo "$GOT" | head -1)" = "$VER" ] || { echo "version.txt on GitHub ($R): $GOT"; exit 1; }
-      curl -sS -o "$T/back.html" "https://raw.githubusercontent.com/$R/html/beit-hamikdash.html?t=$(date +%s)"
-      [ "$(sha256sum "$T/back.html" | cut -d' ' -f1)" = "$SHA" ] || { echo "the file on GitHub differs ($R)"; exit 1; }
-      if [ -n "$PKG" ]; then
-        curl -sS -o "$T/back.otzplugin" "https://raw.githubusercontent.com/$R/html/beit-hamikdash.otzplugin?t=$(date +%s)"
-        [ "$(sha256sum "$T/back.otzplugin" | cut -d' ' -f1)" = "$PSHA" ] || { echo "the .otzplugin on GitHub differs ($R)"; exit 1; }
-      fi
+      OKR=""; END=$(( $(date +%s) + 330 ))
+      while :; do
+        GOT=$(curl -sS "https://raw.githubusercontent.com/$R/html/version.txt?t=$(date +%s)" | head -1 || true)
+        if [ "$GOT" = "$VER" ]; then
+          curl -sS -o "$T/back.html" "https://raw.githubusercontent.com/$R/html/beit-hamikdash.html?t=$(date +%s)" || true
+          if [ "$(sha256sum "$T/back.html" 2>/dev/null | cut -d' ' -f1)" = "$SHA" ]; then
+            if [ -z "$PKG" ]; then OKR=1
+            else
+              curl -sS -o "$T/back.otzplugin" "https://raw.githubusercontent.com/$R/html/beit-hamikdash.otzplugin?t=$(date +%s)" || true
+              [ "$(sha256sum "$T/back.otzplugin" 2>/dev/null | cut -d' ' -f1)" = "$PSHA" ] && OKR=1
+            fi
+          fi
+        fi
+        [ -n "$OKR" ] && { echo "$R: הקובץ באתר עדכני"; break; }
+        [ "$(date +%s)" -ge "$END" ] && { echo "$R: אחרי חמש דקות עדיין לא עדכני (version.txt: $GOT). הדחיפה עצמה הצליחה; לבדוק שוב בעוד כמה דקות"; exit 1; }
+        echo "$R: עוד לא עדכני, בודק שוב בעוד חצי דקה"; sleep 30
+      done
     done
     echo "html: $VER ($SIZE bytes, $SHA) - OK"
     ;;

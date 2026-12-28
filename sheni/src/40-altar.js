@@ -1813,8 +1813,7 @@
         bump.repeat.set(5, 2);
         return new MeshStandardMaterial({ color: 0xffffff, map: tex, bumpMap: bump, bumpScale: 0.5, roughness: 1, metalness: 0 });
       })();
-      const geo = new SphereGeometry(1, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2);
-      geo.scale(4.5, 3, 4.5);
+      const geo = tm_ashHeapG(4.5, 3, 5.1, 210); ashMat.vertexColors = true;   // VINE_702: אותה כיפה ואותו אפר שחור - פניה אינן חלקות, אפר שגלש לרגליה ורסיסי פחם (עד כאן כיפה חלקה)
       const m = new Mesh(geo, ashMat);
       m.position.set(ACX, TOP, ACZ);
       m.castShadow = m.receiveShadow = true;
@@ -1840,7 +1839,7 @@
       table.add(slab);
       // 1.9.3: the flat layer of ash on the table - the same ash, its picture stretched to the table's own measures (a shape's
       // picture runs by amot, and at the heap's repeat it shrank to a fine net of dots)
-      const ashFlat = ashMat.clone();
+      const ashFlat = ashMat.clone(); ashFlat.vertexColors = false;
       ashFlat.map = ashMat.map.clone();
       ashFlat.bumpMap = ashMat.bumpMap.clone();
       for (const t of [ashFlat.map, ashFlat.bumpMap]) { t.repeat.set(0.13, 0.13); t.needsUpdate = true; }
@@ -1853,8 +1852,7 @@
       ashTop.rotation.x = -Math.PI / 2;
       ashTop.position.set(ACX, TOP + 1.01, ACZ);
       table.add(ashTop);
-      const heap = new Mesh(new SphereGeometry(1, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), ashMat);
-      heap.scale.set(4, 1.5, 4);
+      const heap = new Mesh(tm_ashHeapG(4, 1.5, 3.3, 120), ashMat);   // VINE_702
       heap.position.set(ACX, TOP + 1, ACZ);
       table.add(heap);
       // DESHEN_PLACE_503 (יוני, 13.12.2026, 15:25: ״לא יכול להיות ערמת דשן ליד הכבש כי הרי כתוב שהי נבלע הדשן תעשה רק ריבוע עם שלט מקום הדשן״ - בלי ערמה קבועה; קודם: ״תוסיף מודל דשן... ותראה גם ריבוע שיציג את מקום הדשן״; ״מיקום הערמה - ב״): מקום הדשן שבמזרח
@@ -2537,7 +2535,7 @@
      
       pause: () => M.pause(), resume: () => M.resume(), paused: () => M.paused(), restart: () => M.demo(),   // 1.9.2; MUKHNI_PAUSE_G16
       // DEMO_FRAC_503 (הערות יוני 12.2026, ב2 43: ״פס ההדגמות לא התעדכן בהדגמת המוכני״): חלק ההדגמה שעבר, לפס
-      frac: () => { if (M.t0 < 0) return -1; const e = ((M.held >= 0 ? M.held : performance.now()) - M.t0) / (ctx2.shared.demoSlow || 1.5); return Math.max(0, Math.min(1, e / (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000))); } });
+      frac: () => { if (M.t0 < 0) return -1; const e = ((M.held >= 0 ? M.held : performance.now()) - M.t0) / (ctx2.shared.demoSlow || 1.5); return Math.max(0, Math.min(1, e / (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000))); }, total: () => (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000) * (ctx2.shared.demoSlow || 1.5) });   // DEMO_SCRUB_702: total
     ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
     // KIYOR_VIEW_S2 (the user: "מבט לא נכון. לדעתי צריך מהכיוון השני, לראות גם את הכיור וגם את המוכני"): from the south-west - the toothed
     // wheel (on the windlass's south side), the well and the laver all seen; until now from the north-east, the wheel behind the laver

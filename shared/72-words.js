@@ -105,7 +105,7 @@
       if (r.box) return r.box;
       if (r.__wbox === undefined) {
         const cap = ui_stripSrc(r.cap || "");
-        r.__wbox = Array.from(panel.querySelectorAll(".tm-op")).find((b) => { const c = b.querySelector(".cap"); return !!c && c.textContent === cap; }) || null;
+        r.__wbox = Array.from(panel.querySelectorAll(".tm-op")).find((b) => { const c = b.querySelector(".cap"); return !!c && (c.textContent === cap || c.textContent === tm_en(cap)); }) || null;
       }
       return r.__wbox;
     };

@@ -704,6 +704,7 @@
         return crc(P(i - 1), P(i), P(i + 1), P(i + 2), u);
       };
       const caption = (text) => {
+        text = tm_en(text);   // ENGLISH_702
         if (!capEl) {
           capEl = document.createElement("div");
           capEl.id = "tm-walk-cap";
@@ -791,6 +792,9 @@
           const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW, end = S.keys[S.keys.length - 1][0];
           return end > 0 ? Math.max(0, Math.min(1, t / end)) : 0;
         },
+        // DEMO_SCRUB_702 (יוני, 27.12.2026, 53 - ציר זמן שאפשר לגרור): המילישניות (של שעון ההדגמה) מן הרגע הזה אל החלק f (0 עד 1); והשלבים: [חלק, כיתוב]
+        seekMs(f) { if (!S) return null; const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW, end = S.keys[S.keys.length - 1][0]; return (Math.max(0, Math.min(0.995, f)) * end - t) * 1000 * SLOW; },
+        marks() { if (!S) return []; const end = S.keys[S.keys.length - 1][0]; return end > 0 ? S.caps.map(([t, x]) => [t / end, x]).filter((q) => q[0] < 1) : []; },
         stop,
         get on() { return !!S; },
         now() { if (!S) return -1; return ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW - LEAD; }   // DEMO_PAUSE_207: stands while paused

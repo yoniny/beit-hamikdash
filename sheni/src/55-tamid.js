@@ -2133,7 +2133,7 @@
       { const big = new Mesh(ashMound(9, 2.2, 40, 31), MAT.ash); big.receiveShadow = true; big.castShadow = true; dump.add(big);
         for (const [x, z, r, h, sd] of [[-11, 4, 4.5, 1.1, 37], [9, -7, 3.8, 0.9, 41], [-6, -10, 3.0, 0.7, 43], [12, 6, 2.6, 0.5, 47]]) { const m = new Mesh(ashMound(r, h, 18, sd), MAT.ash); m.position.set(x, 0, z); m.receiveShadow = true; dump.add(m); }
         const sp = new Mesh(ashMound(16, 0.08, 30, 53), MAT.ash); sp.position.y = -0.03; sp.receiveShadow = true; dump.add(sp);   // the thin spread round
-        const rk = std(0x8f8676, { roughness: 1, flatShading: true }), rg = new DodecahedronGeometry(1, 0);
+        const rk = tm_rockMat(0xab9f88), rg = tm_rockGeo(57, 1);   // ROCK_702 (עד כאן שנים־עשר־פאון)
         let q = 61; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
         for (let k = 0; k < 22; k++) { const a2 = rn() * Math.PI * 2, r = 15 + rn() * 5, m = new Mesh(rg, rk); m.position.set(Math.cos(a2) * r, 0.1, Math.sin(a2) * r); m.scale.set(0.5 + rn() * 0.9, 0.3 + rn() * 0.5, 0.5 + rn() * 0.8); m.rotation.set(rn(), rn() * 3, rn()); m.castShadow = true; dump.add(m); }
         dump.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); }
@@ -6970,7 +6970,7 @@
         const caps = capsOf(ORD[KB.run][i]);
         let c = caps.length ? caps[0][1] : "";
         for (const q of caps) if (q[0] <= s2) c = q[1];
-        if (c !== KB.last) { KB.last = c; capK().textContent = c; }
+        if (c !== KB.last) { KB.last = c; capK().textContent = tm_en(c); }   // ENGLISH_702
         if (sec > Dk + 4) stopK();
       });
       // SCAN_501 (2, 3): while the chain runs the chatat's blood (its own demonstration, its own entry) - its pause is that entry's (this
@@ -7056,7 +7056,7 @@
         const caps = (DATA.stages.kiyor12 && DATA.stages.kiyor12.caps) || [];
         let c = caps.length ? caps[0][1] : "";
         for (const q of caps) if (q[0] <= sec) c = q[1];
-        if (c !== KD.last) { KD.last = c; if (KD.txt) KD.txt.textContent = c; }
+        if (c !== KD.last) { KD.last = c; if (KD.txt) KD.txt.textContent = tm_en(c); }
         if (sec > D + 4) stop();   // the last picture a while, then the model as it was
       });
       (SH.demoStops || (SH.demoStops = [])).push({ id: "kiddush-demo", running: () => KD.run, stop,

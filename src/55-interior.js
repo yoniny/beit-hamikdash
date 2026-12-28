@@ -1227,10 +1227,11 @@
     // the gold of the vessels (tables, menorot, the golden altar, the cherubim; 7:48-49, 6:28): goldStd with a warmer, more saturated colour
     // than M.gold's cream and a little more warm glow, so a gold vessel reads as gold, not cream or brown, in the closed house (compared in
     // pictures: M.gold, 0xFFE7A8, 0xFFE09A, 0xFFD873 - review K.4; the user: "מזבח הזהב אינו מוצג אצלך כזהב")
-    const vesselGold = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
+    const vesselGold = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 }); vesselGold.userData.tmNat = [0, 0, 0.018, 0];   // METAL_WAVE_702: זהב מרוקע - הברק נשבר בגלים קלים
     const menorahGold = goldKind(goldStd(int_almondTex(), { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55, bumpScale: 0.06 }), "sagur");   // 1.0.1-L (verifier of L.73): the same gold, its ornaments "משקדים"
     const tableGold = vesselGold;                                                 // the tables and their vessels (I Kings 7:48 "זהב")
     const goldAltar = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.26, emissive: 0x6b4a10, emissiveIntensity: 0.55 });   // the golden altar: polished
+    goldAltar.userData.tmNat = [0, 0, 0.015, 0];
     const fretMat = goldStd(int_fretTex(), { alphaTest: 0.5, side: DoubleSide, roughness: 0.25 });   // its crown (Ex 30:3)
     const cedarBoards = std(int_plankTex(), { roughness: 0.72 });                 // the altar's cedar boards (6:20), upright planks as the book draws them
     const altarStone = std(int_speckleTex("stone", "#a3a29c", ["rgba(70,70,68,0.45)", "rgba(222,222,216,0.5)", "rgba(120,118,112,0.5)"], 260, 2.6), { roughness: 0.86 });
@@ -1603,6 +1604,7 @@
         };
         (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "int-doors-demo", running: () => D.t0 >= 0, stop: () => D.stop(),
           pause: () => D.pause(), resume: () => D.resume(), paused: () => D.pausedAt !== null, restart: () => { D.stop(); D.demo(true); },   // 1.3.4: any switch stops it
+          frac: () => (D.t0 < 0 ? -1 : Math.max(0, Math.min(1, ((D.pausedAt !== null ? D.pausedAt : performance.now()) - D.t0) / 1000 / ((ctx.shared && ctx.shared.demoSlow) || 1.5) / 8.5))), total: () => 8500 * ((ctx.shared && ctx.shared.demoSlow) || 1.5),   // DEMO_SCRUB_702
           // RESOUND_503 (הערות יוני, א 50): מה שנשאר מן הקולות, מן השנייה שבה ההדגמה עומדת - אחרי ״המשך״, ״קדימה״ ו״אחורה״
           resound: () => {
             if (D.t0 < 0) return;
@@ -2148,7 +2150,7 @@
       // sideNS (toward the middle lamp) and sideEW (all toward -x, the west), chosen per menorah in buildLayout.
       const sideNS = mergeGeometries([-3, -2, -1, 1, 2, 3].map((dx) => int_nozzle211(-Math.sign(dx), 0, dx * LAMP_R)));
       const sideEW = mergeGeometries([-3, -2, -1, 1, 2, 3].map((dx) => int_nozzle211(-1, 0, dx * LAMP_R)));
-      const sbox = (w, h, d, y, z) => { const b = uvWorldBox(new BoxGeometry(w, h, d), w, h, d); b.translate(0, y + h / 2, z); steps.push(b); };
+      const sbox = (w, h, d, y, z) => steps.push(tm_vkBox(w, d, 0.02, [[0.022, 0], [0.022, h - 0.085], [0.008, h - 0.068], [0, h - 0.052], [0, h - 0.014], [0.014, h]], { top: true }).translate(0, y, z));   // STEP_NOSE_702: לכל מעלה שפה, והפינות מעוגלות מעט; המידות - כמו שהיו (עד כאן תיבה חדה)
       const ST_R = 8.5 * MEN_T / 3;                                                    // A19: a third of 8.5 tefachim
       sbox(1.2, ST_R, 1.5, 0, -1.05);                                                  // the three steps (L.71; A19): treads 0.5 from z -0.3 outward, 9 tefachim in all
       sbox(1.2, ST_R, 1, ST_R, -0.8);

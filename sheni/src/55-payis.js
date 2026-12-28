@@ -425,7 +425,7 @@
       if (!capEl.style.left) capEl.style.left = "50%";
     };
     const caption = (text) => {
-      capBuild();
+      capBuild(); text = tm_en(text);   // ENGLISH_702
       if (capTxt.textContent !== (text || "")) capTxt.textContent = text || "";
       capTxt.style.display = text ? "block" : "none";
     };
@@ -1080,7 +1080,7 @@
       if (cam && oc && oc.target) R.blend = { pos: cam.position.toArray(), tg: oc.target.toArray(), at: performance.now() };
     };
     (SH.demoStops || (SH.demoStops = [])).push({ id: "crt-payis-demo", running: () => !!RUN, stop: () => { if (!KEEP) stop(); },
-      pause: pauseRun, resume: resumeRun, paused: () => !!(RUN && RUN.paused != null), restart: () => start(), frac: () => (RUN && typeof RUN.frac === "number" ? RUN.frac : -1) });
+      pause: pauseRun, resume: resumeRun, paused: () => !!(RUN && RUN.paused != null), restart: () => start(), frac: () => (RUN && typeof RUN.frac === "number" ? RUN.frac : -1), total: () => (RUN && RUN.S ? RUN.S.dur * 1000 / PACE : 0), seek: (f) => { if (!RUN) return; RUN.paused = null; SH.payis.seek(f * RUN.S.dur); } });   // DEMO_SCRUB_702: האירועים והדמויות נבנים מחדש מן הרגע שנבחר
     SH.demoStops.push({ id: "payis-garments", running: () => !!GAR, stop: () => garmentsOff() });
     const MB = Array.isArray(SH.modelButtons) ? SH.modelButtons : (SH.modelButtons = []);
     MB.push({

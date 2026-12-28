@@ -90,28 +90,17 @@
     const lampG = grp("heleneLamp", true), shamG = grp("heleneShamshit", false), tabG = grp("heleneTablet", true);
     {
       const LX = 4.6, LY = 48.6;   // in the ulam, 3 amot before the wall, over the vine
-      mesh(lampG, new CylinderGeometry(0.05, 0.05, 9.4, 6), M2.gold, LX, LY + 1.1 + 4.7, 0);   // the chain to the ulam's height
-      const bowl = new LatheGeometry([[0, -0.55], [0.35, -0.5], [0.75, -0.25], [0.95, 0.15], [1.0, 0.35], [0.88, 0.4], [0.7, 0.2], [0.3, 0.05], [0.12, 0.6], [0.16, 1.1], [0, 1.15]].map(([r, y]) => new Vector2(r, y)), 28);
-      mesh(lampG, bowl, M2.gold, LX, LY, 0);
-      const ring = new TorusGeometry(1.45, 0.07, 8, 40);
-      const rm = mesh(lampG, ring, M2.gold, LX, LY + 0.25, 0); rm.rotation.x = Math.PI / 2;
-      const cup = new LatheGeometry([[0, 0], [0.16, 0.02], [0.28, 0.18], [0.3, 0.3], [0.24, 0.3], [0.12, 0.12], [0, 0.1]].map(([r, y]) => new Vector2(r, y)), 14);
-      const arm = new CylinderGeometry(0.04, 0.04, 1.0, 6);
-      for (let i = 0; i < 8; i++) {   // eight cups round it (their number - a model choice)
-        const a = (i / 8) * Math.PI * 2, cx = Math.cos(a) * 1.45, cz = Math.sin(a) * 1.45;
-        mesh(lampG, cup, M2.gold, LX + cx, LY + 0.3, cz);
-        const am = mesh(lampG, arm, M2.gold, LX + cx * 0.62, LY + 0.25, cz * 0.62); am.rotation.z = Math.PI / 2; am.rotation.y = -a;
-      }
+      tm_nivreshet(lampG, LX, LY, 0, 10.5, tm_vgold(M2.gold));   // VINE_702: שרשרת, גוף חרוט, שמונה קנים ובזיכים (עד כאן מוט, קערה וגלילים ישרים)
       lbl("הנברשת של הילני — כרש״י וברטנורא: מנורה (יומא ג, י)", LX + 0.5, LY + 3.2, 0, 1.4, "heleneLamp");
     }
     {
       const SY = 46.6, R = 3.4, X = wallX + 0.3;   // the fan over the doorway, on the wall above the vine
       const polished = new MeshStandardMaterial({ color: 0xffe08a, metalness: 0.35, roughness: 0.22, emissive: 0x8a6418, emissiveIntensity: 0.6, side: DoubleSide });
-      const fan = new CircleGeometry(R, 40, 0, Math.PI);
+      const fan = tm_fanG(R);   // VINE_702
       const f = mesh(shamG, fan, polished, X, SY, 0); f.rotation.y = Math.PI / 2;
       const rim = mesh(shamG, new TorusGeometry(R, 0.12, 6, 40, Math.PI), M2.bronze, X + 0.02, SY, 0); rim.rotation.y = Math.PI / 2;
       mesh(shamG, new BoxGeometry(0.14, 0.24, R * 2 + 0.3), M2.bronze, X, SY - 0.12, 0);   // its base line
-      const ray = new BoxGeometry(0.08, R * 0.92, 0.16);
+      const ray = new CylinderGeometry(0.035, 0.085, R * 0.94, 7).scale(0.8, 1, 1);
       for (let i = 0; i <= 12; i++) {   // the rays of the fan (a model choice)
         const a = (i / 12) * Math.PI, r = mesh(shamG, ray, M2.bronze, X + 0.06, SY + Math.sin(a) * R * 0.5, -Math.cos(a) * R * 0.5);
         r.rotation.x = a - Math.PI / 2;
@@ -284,7 +273,7 @@
         // בזמן ההדגמה הקבוע מוסתר (57-parah.js). בקבוצה פנימית משלו: החיצונית מוסתרת עם גגות הלשכות
         const solo = new Group(); hold.add(solo); (SH.beitEvenSolo || (SH.beitEvenSolo = [])).push(solo);
         try { tm_people(ctx2).crowd(solo, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, armsDown: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
-        H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // ספסל ליד הכותל
+        { const bn = new Mesh(tm_benchG(2.4, 1.0, 0.8), M2.cedar); bn.position.set(89.2, yy, zz); bn.castShadow = bn.receiveShadow = true; bn.name = "beitEvenBench"; grp2.add(bn); }   // ספסל ליד הכותל   // GOODS_702
       }
       // FLOAT_KOHEN_603 (יוני, 14.12.2026: ״הכהן באויר לשכת האבן״, ״נשאר כך גם במבט לשכת הגזית״): העלייה מוסתרת עם גגות הלשכות
       // (ctx2.lishkotCut), אבל הכהן והספסל נוספו אליה אחרי שהועברו חלקיה לרשימה - ולכן נשארו תלויים באוויר מעל הגג הפתוח. עכשיו גם הם
@@ -750,10 +739,10 @@
         rashi: { HH: 50, CUPR: 1.7, TOPY: Y0 + 50 - 1.0, cupS: 1 },
         ty: { HH: 50, CUPR: 1.25, TOPY: Y0 + 50 + 3.0, cupS: 0.62 }
       };
-      const shaftG = new LatheGeometry([[0, 0], [2.1, 0], [2.1, 0.7], [1.3, 1.0], [0.8, 1.8], [0.66, 8], [0.55, 28], [0.48, 50 - 2.4], [0.9, 50 - 1.8], [0.55, 50 - 1.4], [0.5, 50 - 1.0], [0, 50 - 1.0]].map(([r, y]) => new Vector2(r, y)), 20);
+      const shaftG = tm_lampShaftG(50);   // VINE_702: בסיס מדורג, עמוד מחורץ וכפתורים (עד כאן מוט חלק)
       // the Tiferet Yisrael's lamp: a golden lamp of three amot (its base, a shaft, a knop under the arms) - on the stand's top (y 0 here)
       const tyLampG = new LatheGeometry([[0, 0], [0.62, 0], [0.62, 0.18], [0.38, 0.32], [0.24, 0.6], [0.2, 2.3], [0.42, 2.62], [0.26, 2.84], [0.24, 3.0], [0, 3.0]].map(([r, y]) => new Vector2(r, y)), 18);
-      const cupG = new LatheGeometry([[0, 0], [0.3, 0], [0.34, 0.06], [0.62, 0.34], [0.7, 0.55], [0.66, 0.58], [0.58, 0.4], [0.3, 0.14], [0, 0.14]].map(([r, y]) => new Vector2(r, y)), 18);
+      const cupG = tm_lampCupG();   // VINE_702
       const oilM = new MeshStandardMaterial({ color: 0xc9a227, roughness: 0.25, metalness: 0.1 });
       const wickM = new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 });
       // a flame: a soft sprite (additive), drawn once
@@ -787,7 +776,8 @@
         if (S.built) return S;
         S.built = true;
         const F = FORM[S.form], CUPR = F.CUPR, RT = CUPR + 0.8, TOPY = F.TOPY, G = S.G;
-        const armG = new BoxGeometry(CUPR, 0.22 * (S.form === "ty" ? 0.6 : 1), 0.26 * (S.form === "ty" ? 0.6 : 1)); armG.translate(CUPR / 2, 0, 0);
+        const armG = tm_vkTube([[0.12, -0.78, 0], [0.4, -0.86, 0], [0.72, -0.72, 0], [0.92, -0.42, 0], [1, 0, 0]].map(([x, y, z]) => [x * CUPR, y * F.cupS, z]), (u) => (0.16 - 0.05 * u) * F.cupS, { rad: 9, seg: 20 });   // VINE_702: זרוע כפופה (עד כאן קורה ישרה)
+       
         const rails = [], rungs = [];
         const railLen = Math.hypot(RB - RT, TOPY - 0.6 - Y0);
         const tilt = Math.atan2(RB - RT, TOPY - 0.6 - Y0);
@@ -993,7 +983,8 @@
         }
       };
       (SH.demoStops || (SH.demoStops = [])).push({ id: "simcha-lamps", running: () => SH.simchaDemo.running(), stop: () => SH.simchaDemo.stop(),
-        pause: () => SH.simchaDemo.pause(), resume: () => SH.simchaDemo.resume(), paused: () => SH.simchaDemo.paused(), restart: () => SH.simchaDemo.start() });
+        pause: () => SH.simchaDemo.pause(), resume: () => SH.simchaDemo.resume(), paused: () => SH.simchaDemo.paused(), restart: () => SH.simchaDemo.start(),
+        frac: () => (D.t0 < 0 ? -1 : Math.max(0, Math.min(1, ((D.held >= 0 ? D.held : performance.now() / 1000) - D.t0) / 23.5))), total: () => 23500 });   // DEMO_SCRUB_702
       SH.features = SH.features || {};
       // TEF_SIMCHA_482 (the user, 2.12.2026: "שמחת בית השואבה 1. הפרחי כהונה עם תפילין למרות שזה בלילה"): while the golden lamps are shown -
       // in the demonstration or by their own place (the young priests on the ladders, pouring the oil) - none wears tefillin: it is the
@@ -3055,7 +3046,7 @@
         // the caption
         let txt = "";
         for (const [ct, x] of CAPS) if (t >= ct) txt = typeof x === "function" ? x() : x;
-        const c = capEl();
+        const c = capEl(); txt = tm_en(txt);   // ENGLISH_702
         if (c.textContent !== txt) c.textContent = txt;
         c.style.display = txt ? "block" : "none";
       };
@@ -3544,7 +3535,7 @@
       const stopCam = () => { camT0 = -1; };
       for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, stopCam, true);   // המשתמש לוקח את המבט
       (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => { stopCam(); if (acap) acap.style.display = "none"; SH.features.aravah.off(); },
-        frac: () => (AG.visible ? aFrac() : -1),
+        frac: () => (AG.visible ? aFrac() : -1), total: () => pathNow().len / AR_SP * 1000,   // DEMO_SCRUB_702: הקפה אחת
         roundLeft: () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? Math.max(0, per - (((t % per) + per) % per)) : 0; },
         pause: () => { if (AG.visible && AR.pausedAt == null) AR.pausedAt = performance.now(); },
         resume: () => { if (AR.pausedAt == null) return; AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; },
@@ -3554,7 +3545,7 @@
         if (!AG.visible) { if (acap && acap.style.display !== "none") acap.style.display = "none"; camT0 = -1; return; }
         sync();
         pose();
-        { const f = aFrac(); let txt = ""; for (const [t0, tx] of ACAPS) if (f >= t0) txt = tx; const el = acapEl(); if (el.textContent !== txt) el.textContent = txt; if (el.style.display !== "block") el.style.display = "block"; }   // ARAVAH_CAP_503
+        { const f = aFrac(); let txt = ""; for (const [t0, tx] of ACAPS) if (f >= t0) txt = tx; txt = tm_en(txt); const el = acapEl(); if (el.textContent !== txt) el.textContent = txt; if (el.style.display !== "block") el.style.display = "block"; }   // ARAVAH_CAP_503
         camStep();
       });
     }
@@ -4363,8 +4354,8 @@
       const TL = 4.4, TW = 1.6, TH = 1.3;
       mesh(SG2, new BoxGeometry(TW, 0.12, TL), stoneT, CX, F + TH - 0.06, CZ);   // the table: its top over the knees of the seated (bench 0.9)
       for (const lx of [-1, 1]) for (const lz of [-1, 1]) mesh(SG2, new BoxGeometry(0.16, TH - 0.12, 0.16), stoneT, CX + lx * (TW / 2 - 0.15), F + (TH - 0.12) / 2, CZ + lz * (TL / 2 - 0.2));
-      for (const sd of [-1, 1]) mesh(SG2, new BoxGeometry(0.6, 0.9, TL), benchM, CX + sd * (TW / 2 + 0.75), F + 0.45, CZ);   // the benches
-      for (const sz of [-1, 1]) mesh(SG2, new BoxGeometry(0.7, 0.9, 0.6), benchM, CX, F + 0.45, CZ + sz * (TL / 2 + 0.75));   // a stool at each end
+      for (const sd of [-1, 1]) mesh(SG2, tm_benchG(TL, 0.6, 0.9), benchM, CX + sd * (TW / 2 + 0.75), F, CZ);   // the benches   // GOODS_702: ספסלים של קרשים ורגליים (עד כאן תיבות)
+      for (const sz of [-1, 1]) mesh(SG2, tm_benchG(0.7, 0.6, 0.9).rotateY(Math.PI / 2), benchM, CX, F, CZ + sz * (TL / 2 + 0.75));   // a stool at each end
       const TY = F + TH;
       const seats = [];
       for (const sd of [-1, 1]) for (const k of [-1, 0, 1]) seats.push([CX + sd * (TW / 2 + 0.75), CZ + k * 1.35, sd < 0 ? Math.PI / 2 : -Math.PI / 2]);
@@ -5701,12 +5692,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // the exit: an arched opening in the wall's foot, a sill, and the small stream down to the valley
         { const ex = WALL_E + 0.08; const hole = new Mesh(new CircleGeometry(1.05, 18, 0, Math.PI), darkM); hole.rotation.y = Math.PI / 2; hole.position.set(ex, yX - 0.05, EXZ); AQ.add(hole);
           const low = new Mesh(new PlaneGeometry(2.1, 0.45), darkM); low.rotation.y = Math.PI / 2; low.position.set(ex, yX - 0.27, EXZ); AQ.add(low);
-          const arch = new Mesh(new TorusGeometry(1.18, 0.2, 6, 14, Math.PI), stoneM); arch.rotation.y = Math.PI / 2; arch.position.set(ex + 0.05, yX - 0.05, EXZ); arch.castShadow = true; AQ.add(arch);
+          { const VS = []; for (let i = 0; i < 9; i++) { const a = (i + 0.5) / 9 * Math.PI, sh = new Shape(), r0 = 1.02, r1 = 1.44 + 0.05 * hash(i * 3.3), h = Math.PI / 18 - 0.012; sh.moveTo(r0 * Math.cos(a - h), r0 * Math.sin(a - h)); sh.lineTo(r1 * Math.cos(a - h), r1 * Math.sin(a - h)); sh.lineTo(r1 * Math.cos(a + h), r1 * Math.sin(a + h)); sh.lineTo(r0 * Math.cos(a + h), r0 * Math.sin(a + h)); sh.closePath(); VS.push(new ExtrudeGeometry(sh, { depth: 0.2 + 0.03 * hash(i * 7.7), bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 1, curveSegments: 1 })); }
+            for (const q of [-1, 1]) VS.push(new ExtrudeGeometry((() => { const s = new Shape(); s.moveTo(q * 1.03, -0.5); s.lineTo(q * 1.47, -0.5); s.lineTo(q * 1.47, -0.02); s.lineTo(q * 1.03, -0.02); s.closePath(); return s; })(), { depth: 0.22, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 1 }));
+            const arch = new Mesh(tm_mgI(VS.map((g) => (g.index ? g.toNonIndexed() : g))), stoneM); arch.rotation.y = Math.PI / 2; arch.position.set(ex - 0.06, yX - 0.05, EXZ); arch.castShadow = arch.receiveShadow = true; arch.name = "amahArch"; AQ.add(arch); }   // אבני קשת (עד כאן טבעת עגולה)
           piece([ex, yX - 0.5, EXZ], [ex + 1.8, yX - 0.62, EXZ], 2.1, 0.22, stoneM, null);   // the sill
           // KIDRON_RILL_420 (the user 24.11.2026 23:42: "קצת לא הגיוני שיש פס של מים, זה אמור להיות יותר קולח"): over the sill and down to
           // the valley as running water - one soft ribbon, winding with the ground, narrow at the opening and wider below, its edges in the
           // earth, its ripples running east (until now fourteen straight boxes of one colour, a strip)
-          { const sillW = tm_waterRibbon([[ex - 0.1, EXZ], [ex + 1.85, EXZ]], { width: () => 0.3, ground: (x) => yX - 0.39 - (x - ex) / 1.8 * 0.12, lift: 0.02, edge: 0.9, speed: 1.9, scale: 0.3 });
+          { const sillW = tm_waterRibbon([[ex - 0.1, EXZ], [ex + 1.85, EXZ]], { width: () => 0.3, ground: (x) => yX - 0.39 - (x - ex) / 1.8 * 0.12, lift: 0.02, edge: 0.9, speed: 1.9, scale: 0.3, color: 0x54747c, emissive: 0x13262b, glow: 0.3 });
             AQ.add(sillW);
             const RP = [];
             const wz = (u) => Math.sin(u * 5.3 + 0.4) * 1.6 + Math.sin(u * 14.1 + 1.3) * 0.5;
@@ -5718,7 +5711,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               for (let k = 1; k <= 12; k++) { const u = k / 12; RP.push([last[0] + (488 - last[0]) * u, last[1] + (EXZ + 4 - last[1]) * u + Math.sin(u * Math.PI) * 1.2]); }
               for (let k = 1; k <= 8; k++) { const a = -Math.PI / 2 + (k / 8) * (Math.PI / 2); RP.push([488 + 12 * Math.cos(a), EXZ + 16 + 12 * Math.sin(a)]); }   // העיקול אל הגיא (ממזרח לדרום)
               for (let k = 1; k <= 18; k++) { const u = k / 18; RP.push([500 + Math.sin(u * 7.3) * 3, EXZ + 16 + u * 334]); } }   // (from the sill's lip, in line with it - until now 0.5 aside and 0.2 under it: the water seemed to run away beside the sill)
-            const rill = tm_waterRibbon(RP, { width: (u) => (0.3 + 0.5 * Math.min(1, u * 4)) * (1 + (0.22 * Math.sin(u * 37) + 0.12 * Math.sin(u * 83 + 2)) * Math.min(1, u * 10)), ground: (x, z, f) => { const gy = groundAt(x, z, yX + 6, f == null ? yX - 0.7 : f), k = (x - ex - 1.85) / 0.35; return k < 1 ? yX - 0.53 + (gy - yX + 0.53) * Math.max(0, k) : gy; }, lift: 0.04, speed: 1.6, scale: 0.4, alpha: (u) => Math.min(1, (1 - u) / 0.1) });   // (it sinks into the valley's ground at its end, not cut)
+            const rill = tm_waterRibbon(RP, { width: (u) => (0.3 + 0.5 * Math.min(1, u * 4)) * (1 + (0.22 * Math.sin(u * 37) + 0.12 * Math.sin(u * 83 + 2)) * Math.min(1, u * 10)), ground: (x, z, f) => { const gy = groundAt(x, z, yX + 6, f == null ? yX - 0.7 : f), k = (x - ex - 1.85) / 0.35; return k < 1 ? yX - 0.53 + (gy - yX + 0.53) * Math.max(0, k) : gy; }, lift: 0.04, speed: 1.6, scale: 0.4, color: 0x54747c, emissive: 0x13262b, glow: 0.3, alpha: (u) => Math.min(1, (1 - u) / 0.1) });   // STREAM_702: גוון מים צלולים על עפר (עד כאן כחול של צבע)
+            tm_streamBanks(AQ, RP, { w: 0.62, len: 150, stones: 170, tufts: 110, seed: 5, ground: (x, z) => groundAt(x, z, yX + 6, yX - 0.7) });   // גדות: עפר רטוב, אבנים ועשב
+              // (it sinks into the valley's ground at its end, not cut)
             AQ.add(rill);
             const fo = new Mesh(new CircleGeometry(0.42, 18).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0xeef6fb, roughness: 0.5, transparent: true, opacity: 0.55, depthWrite: false }));   // a little foam where it comes off the sill
             fo.position.set(ex + 2.3, groundAt(ex + 2.3, EXZ, yX + 6, yX - 0.7) + 0.06, EXZ); fo.scale.set(1, 1, 0.75); fo.userData.noPick = true; AQ.add(fo); }
@@ -5734,7 +5729,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         }
         // its water (KIDRON_RILL_420: running in the channel - one ribbon along it, its ripples carried east to the mount; until now a strip of boxes)
         { const yAt = (x) => { for (let i = 1; i < OUT.length; i++) { const a = OUT[i - 1], b = OUT[i]; if (x <= b[0] || i === OUT.length - 1) { const k = Math.max(0, Math.min(1, (x - a[0]) / ((b[0] - a[0]) || 1))); return a[1] + (b[1] - a[1]) * k; } } return OUT[0][1]; };
-          AQ.add(tm_waterRibbon(OUT.map((q) => [q[0], q[2]]), { width: () => 0.3, ground: (x) => yAt(x) + 0.2, lift: 0.03, edge: 1, speed: 1.4, scale: 0.35 })); }
+          AQ.add(tm_waterRibbon(OUT.map((q) => [q[0], q[2]]), { width: () => 0.3, ground: (x) => yAt(x) + 0.2, lift: 0.03, edge: 1, speed: 1.4, scale: 0.35, color: 0x54747c, emissive: 0x13262b, glow: 0.3 })); }
         const yW = OUT[OUT.length - 1][1];
         const E2 = [[WALL_W - 2, yW, EZ], [WALL_W + 7, Math.min(yW, -2.5), EZ], [RX - 3, -2.5, EZ], [RX, -2.5, EZ]];
         line(E2, 1.0, 0.8, stoneM, XRE);
@@ -5755,13 +5750,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // ומשם אל האמה. מקומו האמיתי רחוק מן הקצה המצויר: הוא עומד כאן, בקצה, כסימן (בחירת מודל), וכך כתוב על הלוח. גובהו - אביי
           // ביומא לא. (107:740): ״שמע מיניה עין עיטם גבוה מקרקע עזרה עשרים ושלש אמות״; ומהו - רש״י שם (2157:1138): ״ולפי ענין
           // המקראות נראה לי שהוא מעיין מי נפתוח״. צורת הסלע והבריכה - בחירת מודל
-          { const sx = w0[0] - 5, sg = groundAt(sx, EZ, 80, w0[1] - 0.85), rockM = new MeshStandardMaterial({ color: 0x8d7d63, roughness: 0.97 }), mossM = new MeshStandardMaterial({ color: 0x5f6b3a, roughness: 1 });
-            const rk = (r, x, y, z, sx2, sy2, sz2, m) => { const o = new Mesh(new DodecahedronGeometry(r, 1), m || rockM); o.position.set(x, y, z); o.scale.set(sx2, sy2, sz2); o.rotation.set(x * 0.13, z * 0.31, y * 0.07); o.castShadow = o.receiveShadow = true; AQ.add(o); };
-            rk(3.2, sx - 2.4, sg + 1.6, EZ, 1.1, 0.8, 1.2); rk(2.2, sx - 1.2, sg + 2.6, EZ - 2.6, 1, 0.9, 1); rk(2.0, sx - 1.0, sg + 2.3, EZ + 2.8, 1, 0.85, 1); rk(1.2, sx - 3.2, sg + 4.0, EZ + 0.6, 1, 1, 1, mossM);
-            const pool = new Mesh(new CylinderGeometry(1.9, 1.9, 0.22, 28), waterM); pool.position.set(sx + 1.2, sg + 0.35, EZ); AQ.add(pool);
-            const rim = new Mesh(new TorusGeometry(1.95, 0.28, 8, 28).rotateX(Math.PI / 2), capM); rim.position.set(sx + 1.2, sg + 0.42, EZ); AQ.add(rim);
-            piece([sx - 0.6, sg + 1.4, EZ], [sx + 0.4, sg + 0.5, EZ], 0.22, 0.5, waterM, null);   // the water coming out of the rock
-            piece([sx + 3.1, sg + 0.35, EZ], [w0[0], w0[1] - 0.05, EZ], 0.3, 0.2, waterM, null);   // from the pool into the channel
+          { const sx = w0[0] - 5, sg = groundAt(sx, EZ, 80, w0[1] - 0.85);
+            tm_springHead(AQ, { x: sx + 1.2, z: EZ, y: sg, to: [w0[0] + 0.1, w0[1] + 0.2, EZ], seed: 9 });   // ROCK_702: סלע מדורג, סדק, נפילת מים ובריכה טבעית (עד כאן כדורים של אבן וגליל כחול)
             const cv2 = document.createElement("canvas"); cv2.width = 768; cv2.height = 288; const c3 = cv2.getContext("2d");
             c3.fillStyle = "#efe4c8"; c3.fillRect(0, 0, 768, 288); c3.strokeStyle = "#6b4a24"; c3.lineWidth = 8; c3.strokeRect(4, 4, 760, 280);
             c3.fillStyle = "#3a2a14"; c3.direction = "rtl"; c3.textAlign = "center";
@@ -5830,8 +5820,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       ashM.vertexColors = ashD.vertexColors = true; ashM.color.set(0x8d8880); ashD.color.set(0x5f5a54);
       mkD(moundG(7, 2.3, 13, 48, 31), ashM, -6, -0.05, 0);                       // ערמת הדשן שנשפך (״שפך הדשן״)
       for (const [x, z, r, h, sd] of [[-13.5, 4.8, 3.6, 0.95, 37], [-2.6, -7.4, 3.1, 0.8, 41], [-3.4, 6.9, 2.7, 0.6, 43]]) mkD(moundG(r, h, 8, 30, sd), ashM, x, -0.05, z);
-      const rn7 = rnd7(61), rockG = new DodecahedronGeometry(1, 0);
-      const rock = (x, z, a, b, c, y) => { const o = mkD(rockG, stoneM2, x, y, z); o.scale.set(a, b, c); o.rotation.set((rn7() - 0.5) * 0.5, rn7() * 6.28, (rn7() - 0.5) * 0.5); return o; };
+      const rn7 = rnd7(61), rockG = tm_rockGeo(59, 1), rockM7 = tm_rockMat(0xada18a);   // ROCK_702 (עד כאן שנים־עשר־פאון)
+      const rock = (x, z, a, b, c, y) => { const o = mkD(rockG, rockM7, x, y, z); o.scale.set(a, b, c); o.rotation.set((rn7() - 0.5) * 0.5, rn7() * 6.28, (rn7() - 0.5) * 0.5); return o; };
       for (let k = 0; k < 15; k++) { const a = ((k + (rn7() - 0.5) * 0.35) / 15) * Math.PI * 2, r = 3.25 + (rn7() - 0.5) * 0.35; rock(6 + Math.cos(a) * r, Math.sin(a) * r, 0.42 + rn7() * 0.2, 0.3 + rn7() * 0.16, 0.38 + rn7() * 0.18, 0.14); }   // טבעת מקום השריפה
       for (let k = 0; k < 9; k++) { const a = rn7() * Math.PI * 2, r = 13 + rn7() * 5; rock(-4 + Math.cos(a) * r, Math.sin(a) * r, 0.4 + rn7() * 0.7, 0.25 + rn7() * 0.35, 0.4 + rn7() * 0.6, 0.05); }
       mkD(moundG(2.9, 0.24, 6, 26, 53), ashD, 6, 0.02, 0);
@@ -5892,6 +5882,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const mClay = std(0x9b5a3a), mBronze = std(0x8c6a32, { metalness: 0.7, roughness: 0.4 }), mGold = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
         const mMeat = std(0x8a2d25, { roughness: 0.7 }), mFat = std(0xd9c3a3), mWool = std(0xe9e3d2, { roughness: 1 }), mWoolG = std(0x9d968a, { roughness: 1 });
         const mWater = std(0x5f7f8a, { roughness: 0.2, metalness: 0.1 }), mCloth = [0x7a3b2e, 0x3f5a6e, 0x8a7a3e, 0x5c4a6a, 0xe0d6c0].map((c) => std(c, { side: DoubleSide }));
+        const mAwn = mCloth.map((m, k) => { const c = m.clone(); c.map = tm_stripeTex(k); c.roughness = 1; return c; });   // GOODS_702
         const mSpice = [0xb5462a, 0xd9a520, 0x6b4a2a, 0x5f7a3a].map((c) => std(c));
         const mGlow = new MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff6a10, emissiveIntensity: 1.2 });
         // כל גובה מן הקרקע המוצגת (רשת השטח עצמה), נקרא לפני שדבר מן השוק עומד
@@ -5995,7 +5986,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           const ov = kind === "ptm" ? 1.6 : 0.4, ry = ((i * 7 + j * 3) % 3) * 0.3;   // (גג כל חנות מעט גבוה או נמוך משל שכנתה)
           for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, fl + HT, fl + HT + ry, Math.min(zf, zb), Math.max(zf, zb));
           box(S, mStone, x0, x1, fl + HT, fl + HT + ry, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));
-          box(S, mRoof, x0 + 0.04, x1 - 0.04, fl + HT + ry, fl + HT + ry + 0.4, Math.min(zb, zf + f * ov), Math.max(zb, zf + f * ov));    // הגג (מעל דלת של חנות סגורה - סוכך)
+          { const za = Math.min(zb, zf + f * ov), zc = Math.max(zb, zf + f * ov), yb = fl + HT + ry, n = Math.round((W - 0.08) / 0.74), pw = (W - 0.08) / n; box(S, mRoof, x0 + 0.06, x1 - 0.06, yb, yb + 0.26, za + 0.04, zc - 0.04); for (let k = 0; k < n; k++) addTo(S, mRoof, tm_plank(pw - 0.03, 0.13, zc - za + 0.1 * hash(k * 3.7 + x0)).translate(x0 + 0.04 + (k + 0.5) * pw, yb + 0.325 + 0.018 * hash(k * 5.1 + x0), (za + zc) / 2)); for (const q of [0.14, 0.86]) addTo(S, mWoodD, tm_plank(W - 0.1, 0.07, 0.2).translate((x0 + x1) / 2, yb + 0.43, za + (zc - za) * q)); }   // GOODS_702: גג של קרשים (עד כאן לוח אחד)    // הגג (מעל דלת של חנות סגורה - סוכך)
           for (let k = 0; k < 5; k++) { const bx = x0 + 1 + k * (W - 2) / 4; box(S, mWoodD, bx - 0.14, bx + 0.14, fl + HT + ry - 0.32, fl + HT + ry, Math.min(zb, zf + f * 0.3), Math.max(zb, zf + f * 0.3)); }   // קצות הקורות שתחתיו
           const cx = (x0 + x1) / 2;
           if (kind === "ptm") {
@@ -6057,7 +6048,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             return;
           }
           // חזית פתוחה: דלפק, ומעבר בצדו; מעליו סוכך בד, צבעו לפי החנות
-          { const a = 0.32, L = 2.4, aw = new BoxGeometry(W - 0.8, 0.05, L).rotateX(f * a); addTo(Gd, mCloth[(i * 3 + j) % 5], aw.translate((x0 + x1) / 2, fl + HT - 0.45 - Math.sin(a) * L / 2, zf + f * (0.3 + Math.cos(a) * L / 2))); }
+          { const aw = tm_awningG(W - 0.8, 2.4, 0.32, i * 5 + j * 11 + f); for (const [q, m] of [[aw.cloth, mAwn[(i * 3 + j) % 5]], [aw.wood, mWoodD]]) { if (f < 0) q.rotateY(Math.PI); addTo(Gd, m, q.translate((x0 + x1) / 2, fl + HT - 0.45, zf + f * 0.3)); } }   // GOODS_702: בד ששוקע בין החבלים, פסים ושוליים (עד כאן לוח)
           const cz0 = Math.min(zf, zf - f * 1.0), cz1 = Math.max(zf, zf - f * 1.0);
           box(S, mStoneD, x0 + T, x1 - T - 2.6, base, fl + 1.6, cz0, cz1);   // (1.6: קרן הברך של ההולך פוגשת בו - הוא אינו נכנס לתוכו)
           const top = fl + 1.6, czm = zf - f * 0.5;
@@ -6092,7 +6083,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             for (let k = 0; k < 3; k++) basket(Gd, 0.7, x0 + 1.4 + k * 1.3, top, czm);
             for (let k = 0; k < 4; k++) addTo(Gd, mCloth[(k + i) % 5], new CylinderGeometry(0.22, 0.22, 1.6, 10).rotateZ(Math.PI / 2).translate(cx + 0.2, fl + 2.3 + k * 0.48, zi(D - 0.9)));
             box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + 2.0, fl + 2.06, zi(D - 1.2), zi(D - 0.5));
-            for (let k = 0; k < 2; k++) { const bx = x1 - 1.6 - k * 1.2, bz = zf + f * 0.9; sph(Gd, mCloth[(k + 2 + i) % 5], 0.5, 0.42, 0.45, bx, gAt(bx, bz) + 0.62, bz); }
+            for (let k = 0; k < 2; k++) { const bx = x1 - 1.6 - k * 1.2, bz = zf + f * 0.9; addTo(Gd, mAwn[(k + 2 + i) % 5], tm_bundleG(i * 7 + j * 3 + k, 0.46).rotateY(k * 1.3 + i).translate(bx, gAt(bx, bz) + 0.2, bz)); }   // GOODS_702: צרור של בד קשור (עד כאן כדור)
           }
           SKO.spots.merchants.push([cx - 1.2, zf - f * 2.0, f > 0 ? 0 : Math.PI, fl]);   // הסוחר, מאחורי הדלפק, פניו אל הרחוב
         };
@@ -6110,7 +6101,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             const x0 = UX0 + 1 + i * 13.2, x1 = x0 + 12.6, zb = zf - f * 12;
             box(S, mStone, x0, x1, UY, UY + 5.5, Math.min(zb, zb + f * T), Math.max(zb, zb + f * T));
             for (const xs of [x0, x1 - T]) box(S, mStone, xs, xs + T, UY, UY + 5.5, Math.min(zf, zb), Math.max(zf, zb));
-            box(S, mRoof, x0 - 0.1, x1 + 0.1, UY + 5.5, UY + 5.95, Math.min(zb, zf + f * 1.4), Math.max(zb, zf + f * 1.4));
+            { const za = Math.min(zb, zf + f * 1.4), zc = Math.max(zb, zf + f * 1.4), yb = UY + 5.5, n = Math.round((x1 - x0 + 0.2) / 0.78), pw = (x1 - x0 + 0.2) / n; box(S, mRoof, x0 - 0.08, x1 + 0.08, yb, yb + 0.3, za + 0.04, zc - 0.04); for (let k = 0; k < n; k++) addTo(S, mRoof, tm_plank(pw - 0.03, 0.13, zc - za + 0.1 * hash(k * 2.9 + x0)).translate(x0 - 0.1 + (k + 0.5) * pw, yb + 0.37 + 0.018 * hash(k * 5.1 + x0), (za + zc) / 2)); for (const q of [0.14, 0.86]) addTo(S, mWoodD, tm_plank(x1 - x0 + 0.18, 0.07, 0.2).translate((x0 + x1) / 2, yb + 0.475, za + (zc - za) * q)); }   // GOODS_702
           }
         }
         // הכובסים (הפירוש הראשון של הברטנורא): שקתות אבן עם מים, ובגדים תלויים על חבלים לייבוש
@@ -6132,7 +6123,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           jar(Wa, mClay, 1.2, UX0 + 5.3 + k * 12, UY, -230.2);
         }
         for (const bx of [UX0 + 11.6, UX0 + 35.6]) { basket(Wa, 1.0, bx, UY, -224.8); for (let h = 0; h < 3; h++) box(Wa, mCloth[(h + 2) % 5], bx - 0.3, bx + 0.3, UY + 0.33 + h * 0.05, UY + 0.37 + h * 0.05, -225.05, -224.55); }
-        for (const lz of [-241, -223]) { cyl(Wa, mWoodD, 0.025, 0.025, 30, UX0 + 19, UY + 3.4, lz, 4, 0, Math.PI / 2); for (let k = 0; k < 6; k++) addTo(Wa, mCloth[(k + (lz > -232 ? 2 : 0)) % 5], new PlaneGeometry(2.2, 1.6).translate(UX0 + 6.5 + k * 4.6, UY + 2.6, lz)); }
+        for (const lz of [-241, -223]) { cyl(Wa, mWoodD, 0.025, 0.025, 30, UX0 + 19, UY + 3.4, lz, 4, 0, Math.PI / 2); for (let k = 0; k < 6; k++) { const q = (k + (lz > -232 ? 2 : 0)) % 5, kd = (k * 2 + (lz > -232 ? 1 : 0)) % 3 === 1 ? 1 : 0; addTo(Wa, kd ? mAwn[q] : mCloth[q], tm_garmentG(kd, kd ? 2.0 : 2.3, kd ? 1.9 : 2.35, k * 3 + lz).translate(UX0 + 6.5 + k * 4.6, UY + 3.4, lz)); } }   // GOODS_702: כותנות ויריעות תלויות (עד כאן לוחות)
         // ---- שוק הבהמות, בקצה המזרחי: שלוש דירים של עמודים ומוטות (מעבר מן הרחוב), צאן ובקר
         const pen = (x0, x1, z0, z1, gapAt) => {
           const post = (x, z) => cyl(S, mWoodD, 0.12, 0.14, 1.9, x, gAt(x, z) + 0.75, z, 6);
@@ -6146,7 +6137,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         };
         pen(336, 362, -292, -266, "w"); pen(336, 348, -258, -244, "s"); pen(352, 362, -258, -244, "s");
         box(S, mStone, 340, 348, gAt(344, -283) - 0.6, gAt(344, -283) + 0.8, -284.5, -283);   // a trough
-        { const mHay = std(0xc9a85a, { roughness: 1 }); SKO.hay = [[358.5, -288.5], [359.5, -269.5], [338.6, -255.8]]; for (const [hx, hz] of SKO.hay) sph(Gd, mHay, 1.1, 0.45, 0.8, hx, gAt(hx, hz) + 0.3, hz); }
+        { const mHay = std(0xc9a85a, { roughness: 1 }); SKO.hay = [[358.5, -288.5], [359.5, -269.5], [338.6, -255.8]]; for (const [hx, hz] of SKO.hay) addTo(Gd, tm_strawM(), tm_ringBody([[1.25, 0], [1.12, 0.1], [0.92, 0.28], [0.62, 0.42], [0.3, 0.5], [0.02, 0.52]], 26, (a, u) => 1 + 0.1 * Math.sin(3 * a + hx) + 0.06 * Math.sin(7 * a + hz + u * 5), (p) => { p[2] *= 0.8; }, [2.6, 1]).translate(hx, gAt(hx, hz) + 0.05, hz)); }   // GOODS_702
         box(S, mStone, 353, 361, gAt(357, -257) - 0.6, gAt(357, -257) + 0.8, -257.6, -256.6); box(S, mWater, 353.2, 360.8, gAt(357, -257) + 0.7, gAt(357, -257) + 0.74, -257.45, -256.75);
         box(S, mWater, 340.2, 347.8, gAt(344, -283) + 0.7, gAt(344, -283) + 0.74, -284.3, -283.2);
         flush(S, SK, true); flush(Gd, SK, false);

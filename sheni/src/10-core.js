@@ -502,6 +502,9 @@
       opts
     ));
   }
+  var TM_HOUSE1 = "s";   // ENGLISH_702: אות הבית (תקצירי הכרטיסים באנגלית)
+  //@@include en-dict
+  //@@include english
   //@@include copper
   //@@include vessel-kit
   //@@include cloth-kit
@@ -510,6 +513,9 @@
   //@@include rock-kit
   //@@include chest-kit
   //@@include timber-kit
+  //@@include furn-kit
+  //@@include goods-kit
+  //@@include vine-kit
   //@@include inn-house
   //@@include ir-sheni
   //@@include amah-open

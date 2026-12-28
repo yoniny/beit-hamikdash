@@ -11,12 +11,12 @@
   function tm_silver(o) {
     o = o || {};
     const m = new MeshStandardMaterial({ color: 0xe6eaef, metalness: 0.55, roughness: o.rough == null ? 0.25 : o.rough, envMapIntensity: 1.3, emissive: 0x59606a, emissiveIntensity: o.glow == null ? 0.38 : o.glow, side: o.side || 0 });
-    m.userData.silver = true; return m;
+    m.userData.silver = true; m.userData.tmNat = [0, 0, 0.018, 0]; return m;
   }
   function tm_vgold(src, o) {
     const m = new MeshStandardMaterial({ color: 0xf0c04e, metalness: 0.62, roughness: 0.27, envMapIntensity: 1.35, emissive: 0x5a400f, emissiveIntensity: 0.5 });
     if (src && src.envMap) m.envMap = src.envMap;
-    if (o && o.side) m.side = o.side; return m;
+    if (o && o.side) m.side = o.side; m.userData.tmNat = [0, 0, 0.02, 0]; return m;   // METAL_WAVE_702
   }
   // הבסיס: טבעות של נקודות [x, z, nx, nz] לאורך חתך; ring(h) - הטבעת במידה h, out(h) - כמה היא יוצאת החוצה
   function tm_vkLoft(ring, out, prof, o) {

@@ -96,7 +96,7 @@ vec2 tmGround( vec3 w, float up ) {
 	return vec2( exp( -max( d, 0.0 ) * 0.9 ) * 0.8, min( 0.6, L ) );
 }`;
   // עצי הזית - רק מזרחה, מחצי הר הזיתים ומעלה (NATURE_SOURCES_702). rect - הר הבית; keep - מה שנשאר פנוי: מזרחה, כבש הפרה וקו הראייה מראש הר המשחה (z ‎±48) וראש ההר עצמו; דרומה, הכבשים והדרך אל השילוח; מערבה, הכבש שלפני השער
-  var ent_natGrove = { rect: [CO.harW, CO.harE, CO.harN, CO.harS], C: [103, 82], n: 900, seed: 7021, wild: (x, z) => x > 800 + 60 * Math.sin(z * 0.0061) + 25 * Math.sin(z * 0.023), keep: [[340, 1240, -48, 48], [1085, 1215, -70, 70], [-290, 170, 320, 660], [-290, -140, -56, 56]] };
+  var ent_natGrove = { rect: [CO.harW, CO.harE, CO.harN, CO.harS], C: [103, 82], n: 900, seed: 7021, wild: (x, z) => x > 800 + 60 * Math.sin(z * 0.0061) + 25 * Math.sin(z * 0.023), keep: [[340, 1240, -48, 48], [1085, 1215, -70, 70], [-290, 215, 320, 660], [-290, -140, -56, 56], [108, 372, -300, -196]] };
 //@@end after-camera-note
 //@@begin cam_decide
     cam.mode = (ent_wm.on || cam.lookForce || cam.roofed && (cam.lookLock || p.distanceTo(q) > CAM_NEAR)) ? "look" : "orbit";   // 1.6.0: walk mode is always "look"
