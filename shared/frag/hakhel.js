@@ -419,8 +419,10 @@
       // HAKHEL_PASS_700 (ממצא 9): גם כשהספר עובר מיד ליד המבט עמד, ובתחילת כל מסירה שום דבר לא זז כשתי שניות - המבט הולך לאט מערבה, עם הספר
       const passB = [[CX - 2.4, y + 3.4, -10.2], [CX - 1.9, y + 1.9, -2.9]];
       const readB = [[CX + 8.0, y + 3.6, 5.6], [CX - 0.6, y + 1.9, 0]], read2B = [[CX + 6.2, y + 5.0, -8.4], [CX - 0.4, y + 1.8, 0]];
+      // HAKHEL_OPEN_702 (סריקת ההדגמות, M-036): o.open - שני מבטי הפתיחה, כשבבית הזה עומד בניין בין העין הרגילה לבין הבימה (בבית ראשון - גג לשכת הסנהדרין שעל פתח העזרה מילא את תחתית התמונה)
+      const op0 = o.open ? [o.open[0], wide[1]] : wide, op1 = o.open ? [o.open[1], wide2[1]] : wide2;
       return [
-        [0, ...wide], [T.bim - 1, ...wide2], [T.bim + 3, ...bim], [T.bim + 4.6, ...take], [T.pass0 - 0.4, ...take], [T.pass0 + 1.5, ...pass], [T.pass0 + 3 * T.pD, ...passB], [T.recv, ...recv], [T.sit + 1, ...recv],
+        [0, ...op0], [T.bim - 1, ...op1], [T.bim + 3, ...bim], [T.bim + 4.6, ...take], [T.pass0 - 0.4, ...take], [T.pass0 + 1.5, ...pass], [T.pass0 + 3 * T.pD, ...passB], [T.recv, ...recv], [T.sit + 1, ...recv],
         [T.bless0 + 2, ...read], [T.read0 + 3 * T.rD, ...readB], [T.read0 + 4.5 * T.rD, ...read2], [T.close + 1, ...read2B], [T.bless1 + 9, ...read], [T.end - 6, ...wide2], [T.end, ...end]
       ];
     };
