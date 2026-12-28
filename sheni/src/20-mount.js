@@ -525,7 +525,7 @@
         try { tm_people(ctx2).crowd(fig, [[OLV.x, 0, -Math.PI / 2]], { y: yTop + 0.4, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, exact: true, name: "parahPriest", feet: "bare" }); } catch (_) {}   // FEET_484 (the user's decision 112, 5.12.2026 19:10: "יחף") - outside the Mount, and barefoot
       };
       ctx2.labels.push(
-        { text: "״שהכהן השורף את הפרה עומד בראש הר המשחה, ומתכוון ורואה בפתחו של היכל בשעת הזית הדם״ (מידות ב, ד)", x: OLV.x - 10, y: E + 9, z: 0, size: 4, layer: "parahSight", far: 1600 },
+        { text: "״שהכהן השורף את הפרה עומד בראש הר המשחה, ומתכון ורואה בפתחו של היכל בשעת הזית הדם״ (מידות ב, ד)", x: OLV.x - 10, y: E + 9, z: 0, size: 4, layer: "parahSight", far: 1600 },
         { text: "כאן הכותל נמוך — הקו עובר מעליו", x: CO.harE + 4, y: 34, z: 6, size: 2.4, layer: "parahSight", far: 1600 },
         { text: "פתח ההיכל — סוף קו הראייה מהר המשחה", x: DX + 3, y: yt + 6, z: 4, size: 2.4, layer: "parahSight", far: 1600 });
       let saved = null;
