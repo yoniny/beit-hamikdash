@@ -575,7 +575,7 @@
       if (m.userData.bowKey === key) return;
       m.userData.bowKey = key;
       if (dk < 1e-4 && bk < 1e-4) { if (m.userData.bowOrig) m.geometry = m.userData.bowOrig; return; }
-      if (!m.userData.bowGeo) { m.userData.bowOrig = m.geometry; m.userData.bowGeo = m.geometry.clone(); m.userData.bowBase = Float32Array.from(m.geometry.attributes.position.array); }
+      if (!m.userData.bowGeo) { const g0 = m.userData.bowOrig || (m.userData.bowOrig = m.geometry); m.userData.bowGeo = g0.clone(); m.userData.bowBase = Float32Array.from(g0.attributes.position.array); }
       const g = m.userData.bowGeo, P = g.attributes.position, B = m.userData.bowBase;
       // (the knees under its front, where two bones put them - the thigh from the hip (down and back with the stoop) to the knee, the shin
       // from the knee to the ankle, kit units: the cloth's front goes from the waist along the thigh, nearly level, round the knee and
@@ -610,6 +610,50 @@
       f.bend.position.y = y0 - (H ? H.drop : 0) * k; f.bend.position.z = -(H ? H.back : 0) * k;
       robeBow(f.body, (H ? H.drop : 0) * k / FS, (H ? H.back : 0) * k / FS, (H ? H.th : 0) * k, f.bend.position.y / FS);
       if (f.neck) f.neck.rotation.x = -(H ? H.lift : 0) * k;
+    };
+    // BOW_KNEES_702 (הסריקה של ההדגמות, 28.12.2026: המשתחווה נפל ישר כקרש, סביב כפות רגליו): ״קידה - על אפים... כריעה - על ברכים... השתחואה - זו פישוט ידים ורגלים״ (מגילה כב:).
+    // הוא יורד על ברכיו, נשען קדימה ונותן את כפות ידיו על הרצפה, ומשם משתטח, ידיו ורגליו פשוטות. bowDown(v): 0 עומד, 1 שטוח על הרצפה. במידות הערכה: הקרסול, הברך והמותן, הזוויות
+    // של השוק, הירך והגוף, והזרועות. bowSet(f, B) - על הדמות: הכותונת לאורך הרגליים המקופלות (גאומטריה אחת לכל המשתחווים יחד), המותן, הצוואר והרגליים. הדרך והקצב - בחירת מודל
+    const bowSm = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }, bowRd = (v) => Math.round(Math.max(0, Math.min(1, v)) * 400) / 400, BWM = new Map();
+    const bowDown = (v0) => {
+      const v = bowRd(v0); let B = BWM.get(v); if (B) return B;
+      const a = bowSm(v / 0.46), bt = bowSm((v - 0.4) / 0.42), bh = bowSm((v - 0.52) / 0.48), psi = 1.31 * a;
+      const Ay = 0.15 * Math.cos(psi) + 0.21 * Math.sin(psi), Az = 0.2 + 0.15 * Math.sin(psi) - 0.21 * Math.cos(psi), kh = 0.55 + (0.09 - 0.55) * a;
+      const fs = Math.acos(Math.max(-1, Math.min(1, (kh - Ay) / 0.4))), ft = -0.75 * Math.sin(Math.PI * a) - 0.1 * a + 1.44 * bh, th = 0.35 * Math.sin(Math.PI * a) * (1 - bt) + 0.12 * a * (1 - bt) + 1.49 * bt;
+      const ang = (y) => { const k1 = bowSm((y - 0.44) / 0.22), k2 = bowSm((y - 0.93) / 0.14); return fs + (ft - fs) * k1 + (th - ft) * k2; };
+      const C = [], N = 53, dy = 0.02; let y = Ay, z = Az;   // הקו שבאמצע הכותונת, מן הקרסול (0.15) ומעלה; ומתחתיו - השפה
+      for (let i = 0; i <= N; i++) { const q = ang(0.15 + i * dy); C.push([y, z, q]); y += dy * Math.cos(q); z += dy * Math.sin(q); }
+      const at = (yy) => { const u = (yy - 0.15) / dy; if (u <= 0) return [C[0][0] + (yy - 0.15) * Math.cos(C[0][2]), C[0][1] + (yy - 0.15) * Math.sin(C[0][2]), C[0][2]]; const i = Math.min(N - 1, Math.floor(u)), w = Math.min(1, u - i), p = C[i], q = C[i + 1]; return [p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w, p[2] + (q[2] - p[2]) * w]; };
+      const H = at(WAIST), Sy = H[0] + 0.728 * Math.cos(th), be = Math.acos(Math.max(-1, Math.min(1, (Sy - 0.05) / 0.7))), c = bowSm((0.86 - Sy) / 0.15);
+      B = { v, a, b: bh, psi, th, at, H, arm: (sd) => [-(th * bowSm(v / 0.3) + be + 0.22 * a * (1 - bt)) + 0.05 * (1 - bowSm(v / 0.2)), 0.08 + 0.34 * bh, -0.15 * (1 - bt) - 0.02], wrist: -(Math.PI / 2 - be) * c, palm: c, neck: -0.2 * bt - 0.1 * a * (1 - bt), dn: 1 - H[0], hand: H[1] + 0.728 * Math.sin(th) + 0.7 * Math.sin(be) };
+      if (BWM.size > 500) BWM.clear(); BWM.set(v, B); return B;
+    };
+    const BWG = [];   // מאגר קטן של גאומטריות: כל מי שבאותו רגע של ההשתחוויה - אותה גאומטריה
+    const bowRobe = (m, B) => {
+      if (!m || !m.geometry) return;
+      const g0 = m.userData.bowOrig || (m.userData.bowOrig = m.geometry), key = g0.uuid + "," + B.v.toFixed(4); m.userData.bowKey = "down";
+      let e = BWG.find((q) => q.key === key); const now = performance.now();
+      if (!e) {
+        e = BWG.find((q) => q.id === g0.uuid && now - q.at > 60);
+        if (!e) { const g = g0.clone(); e = { id: g0.uuid, g, base: Float32Array.from(g0.attributes.position.array) }; BWG.push(e); }
+        e.key = key; const P = e.g.attributes.position, b0 = e.base, fold = B.a * (1 - B.b);
+        for (let i = 0; i < P.count; i++) {
+          const x = b0[i * 3], y0 = b0[i * 3 + 1], z0 = b0[i * 3 + 2], c = B.at(y0), kn = Math.exp(-Math.pow((y0 - 0.56) / 0.17, 2)), sh = 1 - bowSm((y0 - 0.3) / 0.3);
+          const zz = z0 * (z0 > 0 ? 1 - 0.42 * kn * fold - 0.35 * sh * B.a : 1 - 0.3 * sh * B.a), s = Math.sin(c[2]), k = Math.cos(c[2]);
+          let Y = c[0] - s * zz, Z = c[1] + k * zz;
+          if (z0 < 0 && fold > 0) { const w = fold * bowSm((y0 - 0.2) / 0.3) * (1 - bowSm((y0 - 0.86) / 0.14)) * (-z0 / 0.2); Z -= 0.16 * w; }   // (מאחור הבד נופל מן המותניים אל העקבים, ואינו נצמד לשוקיים)
+          P.setXYZ(i, x * (1 + 0.1 * kn * B.a + 0.12 * sh * B.a), Math.max(0.012 + 0.006 * Math.abs(x), Y), Z);
+        }
+        P.needsUpdate = true; e.g.computeVertexNormals(); e.g.computeBoundingSphere(); if (e.g.boundingBox) e.g.computeBoundingBox();
+      }
+      e.at = now; m.geometry = e.g;
+    };
+    const bowSet = (f, B) => {
+      if (!f || !f.bend) return;
+      if (f.bend.userData.y0 == null) f.bend.userData.y0 = f.bend.position.y;
+      f.bend.position.y = B.H[0] * FS; f.bend.position.z = B.H[1] * FS; f.bend.rotation.x = B.th; f.bend.rotation.z = 0; bowRobe(f.body, B); if (f.neck) f.neck.rotation.x = B.neck;
+      const q = B.psi, c = Math.cos(q), s = Math.sin(q);   // כף הרגל עולה על בהונותיה (הבהונות 0.2 לפני הקרסול)
+      for (const sd of [1, -1]) { const m = sd > 0 ? f.fl : f.fr; if (!m) continue; m.position.set(sd * 0.1 * FS, 0.2 * s * FS, (0.2 - 0.2 * c) * FS); m.rotation.set(q, 0, 0); m.visible = true; }
     };
     // the feet (and in "ryose" the leg laid on the other) for a figure at kiddush, u 0..1 into it: from where they stand (+-0.1, 0) to
     // their places; the raised leg's thigh, knee, shin and foot (f.legs - the same in both houses) instead of its own foot
