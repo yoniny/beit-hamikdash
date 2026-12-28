@@ -1565,16 +1565,9 @@
     // (not user options): ulamTables = the tables' group (both readings), ulamTablesRyby / ulamTablesMishnah = empty groups gating the
     // north table's two labels. The fly point ulamTables (sec. 12) looks at both from inside the ulam.
     {
-      // silver on the recipe of GOLD_OPTS (10-core.js): a light colour, metalness 0.5 so the diffuse light counts and a faint cool emissive -
-      // with metalness 0.9 the table read dark grey inside the closed ulam (headless picture), as the old gold read brown
-      const silver = M.bronze.clone();
-      silver.emissive.set(0x2a2a2e);   // COPPER_C: not the copper's warm glow (a clone of M.bronze)
-      silver.color.set(0xf4f6f8);
-      silver.metalness = 0.5;
-      silver.roughness = 0.3;
-      silver.envMapIntensity = 1.3;
-      silver.emissive.set(0x40444a);
-      silver.emissiveIntensity = 0.45;
+      // SCAN_702 (C-006): שולחן הכסף (רבי יוסי ברבי יהודה) נראה לבן בדיוק כשולחן השיש (תנא קמא), ורק התווית שמעליו התחלפה. עכשיו הוא הכסף
+      // של שאר הכלים (tm_silver, shared/frag/vessel-kit.js), כמו השולחן של כסף שבמערב הכבש: מתכת כסופה, ולא לבן
+      const silver = tm_silver();
       const TB_L = 2, TB_W = 1, TB_H = 1.5, TB_X0 = HE + 1.2, TB_Z = 3.8;   // x 3.7..5.7, centres z -+3.8
       const gT = new Group();
       gT.name = "ulamTables";

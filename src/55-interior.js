@@ -3033,7 +3033,8 @@
           return { pos: [kp.x + 2.6 * n.x + 1.5 * tx, kp.y + 0.6, kp.z + 2.6 * n.z + 1.5 * tz], target: [kp.x, kp.y - 0.1, kp.z] };
         }
         const pv = pototKeys.pivot;
-        return pv ? { pos: [pv[0] + 2.1, pv[1] + 1.0, pv[2] + 2.3], target: [pv[0], pv[1] + 0.3, pv[2] + 0.15] } : null;
+        // SCAN_702 (C-005): העין עמדה צמוד לשולחן האולם (x 3.7), ורגלו מילאה שליש מן התמונה והציר נדחק לפינה. עכשיו מול הציר, מערבה מן השולחן
+        return pv ? { pos: [pv[0] + 0.85, pv[1] + 1.15, pv[2] + 2.3], target: [pv[0] - 0.05, pv[1] + 0.35, pv[2] + 0.1] } : null;
       }
     };
     ctx.shared.potot.set("rashi");
