@@ -14,6 +14,16 @@
     const grp = (name, visible) => { const g = new Group(); g.name = name; g.visible = visible !== false; ctx2.root.add(g); ctx2.layers[name] = g; return g; };
     const lbl = (text, x, y, z, size, layer) => ctx2.labels.push(Object.assign({ text, x, y, z, size: size || 1.2 }, layer ? { layer } : {}));
     const mesh = (g, geo, mat, x, y, z) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    // TORCH_GLARE_702 (M-027, הסריקה הכללית: ״האבוקות מסנוורות - כתם לבן במקום האנשים והאש״): שתי סיבות. (א) מנוע אורות הלילה (90-entry.js, FIRES_486) ספר את האבוקות שבידי ההולכים
+    // כמדורות: לכל ארבע אמות מהן זוהר של שש עשרה אמה, ושלושה אורות חזקים (עד 124) בתוך הקהל. עכשיו האבוקות שבידי אדם מסומנות noFire, ומאירות באורות של ההדגמה עצמה (התאורה הכללית, החזקה,
+    // לא השתנתה). (ב) הלהבה החיה היא תוספת אור בלבד, ומול רצפה מוארת היא נעלמת, והאבוקה נראתה כבויה. torchBody - הלהבה צפופה וכתומה יותר, ומכסה את מה שמאחוריה, כאש של ממש
+    const torchBody = (m) => {
+      const q = m && m.material, was = "gl_FragColor = vec4(col, pow(a, 1.25) * uOp);";
+      if (!q || typeof q.fragmentShader !== "string" || !q.fragmentShader.includes(was)) return m;
+      q.fragmentShader = q.fragmentShader.replace(was, "float fA = min(1.0, pow(a, 0.7) * uOp * 1.7); vec3 fC = mix(col, vec3(1.0, 0.42, 0.04), 0.5); gl_FragColor = vec4(fC * fA, fA * 0.95);");
+      q.blending = 1; q.premultipliedAlpha = true; q.needsUpdate = true;   // 1 - NormalBlending
+      return m;
+    };
     // the first surface under (x, z) from above, or along a ray - the places of the new pieces follow what the other modules built
     const rc = new Raycaster(), V0 = new Vector3(), V1 = new Vector3();
     const solid = (o) => o.isMesh && o.visible !== false && !(o.material && o.material.transparent && o.material.opacity < 0.5);
@@ -1314,7 +1324,7 @@
         // after him, denser; five small children; still six lights
         const COL = [0x2f6b3a, 0x5b3a8a, 0x2e5d9a, 0xc9a227, 0x9a3030, 0x2a8a80, 0xb86a2a, 0x6b7a2e, 0x8a3a6a, 0x3a4a8a, 0xa8552e, 0x40706a];
         const glowTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c2 = cv.getContext("2d"); const gr = c2.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(255,190,90,0.85)"); gr.addColorStop(0.4, "rgba(255,140,40,0.35)"); gr.addColorStop(1, "rgba(255,120,20,0)"); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); return new CanvasTexture(cv); })();
-        const glowM = new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: AdditiveBlending });
+        const glowM = new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.4 });   // TORCH_GLARE_702: מאה זהרים זה על זה היו לבן מלא
         const fol = [], LANES = [-2.0, -0.9, 0.9, 2.0];
         const KIDS = [17, 29, 53, 71, 88], LIT = [2, 20, 38, 56, 74, 92];
         for (let i = 0; i < 104; i++) {
@@ -1330,9 +1340,9 @@
             { const st = new Mesh(stickG, torchM); st.position.y = -0.35; T0.add(st); }
             // TORCHES_LIVE_N3 (the user: "כל הלפידים צריכים להיות באש חיה כמו במזבח"): the altar's live fire on the stick's head; the glow and the light stay on a marker at its foot
             fl = new Group(); fl.position.y = 1.1 - 0.35; T0.add(fl);   // TORCH_IN_HAND_603: ראש המקל
-            if (typeof SH.liveFlame === "function") SH.liveFlame(fl, 0, -0.05, 0, 0.17, 0.62, 0.95); else fl.add(new Mesh(flameG, flameM));
-            const gl = new Sprite(glowM); gl.scale.set(1.7, 1.7, 1); gl.position.y = 0.2; gl.userData.noPick = true; fl.add(gl);
-            if (LIT.includes(i)) { const lt = new PointLight(0xffa040, 42, 30, 1.5);   /* SHILOACH_ROUTE_G: brighter (the user: "יותר תאורה") */ lt.position.y = 0.25; fl.add(lt); }
+            if (typeof SH.liveFlame === "function") torchBody(SH.liveFlame(fl, 0, -0.05, 0, 0.17, 0.62, 0.95)); else fl.add(new Mesh(flameG, flameM));   // TORCH_GLARE_702
+            const gl = new Sprite(glowM); gl.scale.set(1.45, 1.45, 1); gl.position.y = 0.2; gl.userData.noPick = true; fl.add(gl);
+            if (LIT.includes(i)) { const lt = new PointLight(0xffa040, 5, 45, 0.7);   /* SHILOACH_ROUTE_G: brighter (the user: "יותר תאורה"); TORCH_GLARE_702: אותו אור על הדרך (ורחוק יותר), ובלי סינוור אמה מן האבוקה (עד כאן 42, 30, 1.5) */ lt.position.y = 0.25; fl.add(lt); }
           }
           const lead = i < 30, k = lead ? i : i - 30;
           // (dense: each keeps a distance in amot from him along the way - the walk is hurried, so a lag in seconds would spread them)
@@ -1381,6 +1391,7 @@
         if (SHL.D) return SHL.D;
         const DG = new Group();
         DG.name = "shiloachDemo";
+        DG.userData.noFire = true;   // TORCH_GLARE_702
         DG.visible = false;
         ctx2.root.add(DG);
         const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6);
@@ -2427,12 +2438,12 @@
       SH.eznGezuztra = { set(on) { demoOn = !!on; syncK = ""; sync(); }, get on() { return demoOn; }, SPANS, YB, DEP };
       lbl("הזיזים — לגזוזטרא של שמחת בית השואבה (תפארת ישראל, סוכה ה, ב)", 161, YB + 4.2, WN + 3, 1.3, "eznZizim");
       // ---- the demonstration's group (built at its first start) ----
-      const DG = grp("simchaShoeva", false);
+      const DG = grp("simchaShoeva", false); DG.userData.noFire = true;   // TORCH_GLARE_702: האבוקות של הרוקדים אינן מדורות של הלילה (מנורות הזהב - כמו שהיו)
       const silver = tm_silver();   // SILVER_SEEN_702
       const pitch = new MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.9, emissive: 0x3a1206, emissiveIntensity: 0.6 });
       const T0 = SH.simchaDemo && SH.simchaDemo.tex ? SH.simchaDemo.tex : null;
       const flameM = T0 ? new SpriteMaterial({ map: T0.flame, transparent: true, depthWrite: false, blending: AdditiveBlending }) : null;
-      const haloM = T0 ? new SpriteMaterial({ map: T0.halo, transparent: true, depthWrite: false, blending: AdditiveBlending }) : null;
+      const haloM = T0 ? new SpriteMaterial({ map: T0.halo, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.35 }) : null;   // TORCH_GLARE_702
       const FLS = [];   // every torch's flame (they flicker)
       // TORCH_702: מקל של ענף - לא ישר לגמרי, ובו שני מפרקים; ובראשו סמרטוטים כרוכים וטבולים, קשורים בחוט (עד כאן - גליל שש צלעות ועליו גליל). המידות - כמו שהיו
       const stickG = tm_woodUV(tm_ringBody([[0.01, 0], [0.05, 0.004], [0.058, 0.03], [0.056, 0.3], [0.064, 0.42], [0.055, 0.52], [0.052, 0.9], [0.06, 1.02], [0.05, 1.12], [0.046, 1.6], [0.01, 1.61]], 9, () => 1, (q, a, u) => { q[0] += 0.012 * Math.sin(u * 7); q[2] += 0.009 * Math.cos(u * 9); }, [1, 1]), 0.1, 1.6, 0.1);
@@ -2444,12 +2455,12 @@
         g.add(noP(new Mesh(stickG, wood)));
         g.add(noP(new Mesh(headG, pitch)));
         const live = fnc(SH.liveFlame) ? SH.liveFlame(g, 0, 1.8, 0, big ? 0.2 : 0.17, big ? 0.95 : 0.8, 1.0) : null;
-        if (live) noP(live);
+        if (live) noP(torchBody(live));   // TORCH_GLARE_702: האש נראית גם מול הרצפה המוארת
         else if (flameM) {   // (only where the live fire is missing: the soft sprite of before)
           const f = new Sprite(flameM); f.position.set(0, fy, 0); f.scale.set(0.55, 1.05, 1); f.renderOrder = 9; noP(f); g.add(f);
           f.userData.ph = FLS.length * 1.7; f.userData.k = 1; FLS.push(f);
         }
-        if (haloM) { const h = new Sprite(haloM); h.position.set(0, 2.2, 0); h.scale.setScalar(big ? 3.6 : 2.4); h.renderOrder = 8; noP(h); g.add(h); }
+        if (haloM) { const h = new Sprite(haloM); h.position.set(0, 2.2, 0); h.scale.setScalar(big ? 2.9 : 1.95); h.renderOrder = 8; noP(h); g.add(h); }
         return g;
       };
       // the fifteen steps (30-courts.js): the Rambam's half discs (the default) - step k (1 the lowest) is the ring of radius 22 - k/2 ..
