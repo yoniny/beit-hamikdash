@@ -892,7 +892,12 @@
       // LUL_BACK_702 (סריקת ההדגמות, M-045): הלולים הם בשיטת רש״י, ומי שבחר בצורת היציע לפי הרמב״ם - ההדגמה העבירה אותו לרש״י, והשאירה אותו שם. בסיומה השיטה שבחר חוזרת, והעין יוצאת אל המבט שלה
       // (אלא אם כן בחר בינתיים בעצמו - set מוחק את auto). כמו בכסא: THRONE_BACK_211
       let again = false;
-      const yrBack = () => { const YR = ctx.shared.yatziaReading, k = YR && YR.auto; if (!k || again) return; YR.set(k); if (ctx.ui && typeof ctx.ui.fly === "function") ctx.ui.fly([30, 70, 120], [-42, 16, 24]); };
+      const yrBack = () => {
+        const YR = ctx.shared.yatziaReading, k = YR && YR.auto, TR = ctx.shared.tour; let pres = false;
+        try { pres = !!(TR && typeof TR.state === "function" && TR.state().running); } catch (_) {}
+        if (!k || again || pres) return;   // (במצגת - השקופית עצמה מחזירה את השיטות ביציאה ממנה: runPlace)
+        YR.set(k); if (ctx.ui && typeof ctx.ui.fly === "function") ctx.ui.fly([30, 70, 120], [-42, 16, 24]);
+      };
       const finish = () => { lOn = false; mk.visible = false; secBack(); if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false); yrBack(); };
       ctx.shared.lulimDemo = () => {
         if (!W) return;
