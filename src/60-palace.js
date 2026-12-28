@@ -2266,12 +2266,40 @@
       };
       // the witnesses' scene of a version: every wheel turns, the dragon rocks, the lions rock, the eagles lift and beat their wings, the
       // lying creatures and the peacocks stir (the sources speak of voices: "קול" is shown as movement; model choice)
+      // WIT_FIGS_702 (סריקת ההדגמות, M-041): עד כאן הרעישו החיות מול אולם ריק - לא מלך ולא עדים, ובלי שום כתובית. עכשיו המלך יושב על כסאו, ושני עדים עומדים לפניו על הכבש: כשהרעש מתחיל הם נרתעים
+      // לאחור ורועדים, ובסוף מרכינים ראש (״אז תהיה חתת אלהים על העדים ואמרו בלבבם: נרחיקה־נא מדבר שקר״ - התרגום לעברית ששלח יוני, FIXES L.79). מספרם, מקומם ותנועתם - בחירת מודל. WD - אורך הסצנה
+      // (היה 7), כדי שיהיה זמן לקרוא את הכתובית
+      const WD = 8, WIT = { list: null };
+      const witFigs = () => {
+        if (WIT.list) return WIT.list;
+        WIT.list = [];
+        try {
+          const PP = tm_people(ctx);
+          [[-2.4, 1.5, 0x4a4f5a, 0], [-1.25, 1.8, 0x6b5a3e, 1]].forEach(([dx, dz, robe, i]) => {
+            const P = new Group(), R = new Group(); P.name = "throneWitness"; P.add(R); P.visible = false; midr.add(P);
+            PP.crowd(R, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe, tone: () => 1 + i, exact: true, armsDown: true, name: "throneWitnessMan" });
+            WIT.list.push({ P, R, dx, dz, i });
+          });
+        } catch (e) { console.warn("[palace] throne witnesses", e && e.message); }
+        return WIT.list;
+      };
+      const witScene = () => ({ a: 0, b: WD, f: (u, t) => {
+        const on = u > 0 && u < 1, st = (q) => { const v = Math.max(0, Math.min(1, q)); return v * v * (3 - 2 * v); };
+        sil.visible = on; silSeat.visible = on; silStand.visible = !on;
+        { const q = on ? silSeated : silStart; if (on) kingEnsure(); sil.position.set(q[0], q[1], q[2]); }   // (ובסוף - חזרה לתחתית המעלות: העלייה מתחילה משם, ובלי זה היא נפתחה כשהמלך כבר למעלה)
+        for (const w of on ? witFigs() : WIT.list || []) {
+          w.P.visible = on; if (!on) continue;
+          const k = st((t - 0.5 - w.i * 0.2) / 0.7), b = st((t - 5.0) / 1.3), z = w.dz + 0.85 * k;
+          w.P.position.set(X + w.dx - 0.3 * k, YT + SR * Math.max(0, 1 - z / RL), zF + z);
+          w.R.rotation.set(0.16 * k * (1 - b) - 0.11 * b, Math.PI, 0.02 * k * (1 - b) * Math.sin(t * 33 + w.i * 2));
+        }
+      } });
       const witnessTracks = (d) => {
-        const w = [T.allGears(0, 7, 4), T.rock(dragon, "z", 0.2, 22, 0, 7), T.spin(dragonGear, 0, 7, 4)];
-        for (const key of ["lions", "armLions", "hollowLions", "pillarLions"]) if (d[key]) for (const f of d[key]) w.push(T.rock(f.body, "x", 0.16, 17, 0, 7));
-        for (const e of d.eagles) w.push(T.bob(e.body, e.home[1], 0.2, 13, 0, 7), T.flap(e.R, 0, 7, 15), T.flap(e.L, 0, 7, 15));
-        if (d.beasts) for (const m of d.beasts) w.push(T.rock(m, "x", 0.14, 11, 0, 7));
-        if (d.peacocks) for (const m of d.peacocks) w.push(T.rock(m, "x", 0.2, 12, 0, 7));
+        const w = [witScene(), T.allGears(0, WD, 4), T.rock(dragon, "z", 0.2, 22, 0, WD), T.spin(dragonGear, 0, WD, 4)];
+        for (const key of ["lions", "armLions", "hollowLions", "pillarLions"]) if (d[key]) for (const f of d[key]) w.push(T.rock(f.body, "x", 0.16, 17, 0, WD));
+        for (const e of d.eagles) w.push(T.bob(e.body, e.home[1], 0.2, 13, 0, WD), T.flap(e.R, 0, WD, 15), T.flap(e.L, 0, WD, 15));
+        if (d.beasts) for (const m of d.beasts) w.push(T.rock(m, "x", 0.14, 11, 0, WD));
+        if (d.peacocks) for (const m of d.peacocks) w.push(T.rock(m, "x", 0.2, 12, 0, WD));
         return w;
       };
       const SCRIPTS = {};
@@ -2325,8 +2353,10 @@
       // midrash's words as each thing happens - letter for letter the library's (Targum Sheni in Aramaic, the user's Hebrew beside it)
       const CAP = {
         targumSheni: [
-          { t: 0, text: "״ומשים ית ריגלא על דרגא קדמיתא תורא דדהבא. פשיט ידיה על דרגא תיניינא״ (תרגום שני לאסתר א, ב) — וכשהיה מניח את רגלו על המדרגה הראשונה, שור הזהב היה מרים אותו למדרגה השנייה" },
-          { t: 2, text: "״והוון אריותא זחלין בוסמנין במסקיה מלכא שלמה למיתב על כורסיה״ — והיו האריות מזלפים בשמים בעלייתו של המלך שלמה לשבת על כסאו" },
+          { t: 0, text: "״ומשים ית ריגלא על דרגא קדמיתא תורא דדהבא. פשיט ידיה על דרגא תיניינא״ (תרגום שני לאסתר א, ב) — וכשהיה מניח את רגלו על המדרגה הראשונה, שור הזהב היה מרים אותו למדרגה השנייה",
+            cap: "״ומשים ית ריגלא על דרגא קדמיתא״ (תרגום שני לאסתר א, ב) — כשהניח רגלו על הראשונה, שור הזהב היה מרים אותו לשנייה" },
+          { t: 2, text: "״והוון אריותא זחלין בוסמנין במסקיה מלכא שלמה למיתב על כורסיה״ — והיו האריות מזלפים בשמים בעלייתו של המלך שלמה לשבת על כסאו",
+            cap: "״והוון אריותא זחלין בוסמנין״ — והיו האריות מזלפים בשמים בעלייתו" },
           { t: 4, text: "״ומן תיניינא לתליתאה״ — ומהשנייה לשלישית" },
           { t: 8, text: "״מן תליתאה לרביעיתא״ — מהשלישית לרביעית" },
           { t: 12, text: "״ומן רביעיתא לחמישיתא״ — מהרביעית לחמישית" },
@@ -2350,8 +2380,10 @@
           { t: 41.6, text: "״אל מקום השבת, כך מקבלין אותו, ובמקום השבת שרביט הזהב מאחוריו, ויונה נתונה בראשו ועטרה של זהב בפיה, כדי שיהא המלך יושב בשבת ועטרה של זהב נוגע ואינו נוגע״ (אסתר רבה א, יב)" },
         ],
         beitHamidrash: [
-          { t: 1.5, text: "״כשהמלך הופך פניו לצד ימינו היה רואה את הכתב שהיה ביד הארי של ימין, ומה כתוב בו, לא תכירו פנים במשפט (דברים א, יז), והופך פניו לצד שמאלו והיה כתוב בו לא תקח שוחד (שם טז, יט). וכן בכל האריות היה כתוב בהן מענינים אלו של משפט, כגון ודל לא תהדר בריבו (שמות כג, ג) וכיוצא בו״" },
-          { t: 4, text: "״נותן רגלו על מעלה ראשונה, והיה הגלגל חוזר, והארי פושט ידו של ימין והנשר כנפו של שמאל והמלך נשען עליהן״; ״על מעלה ראשונה אומר, תורת ה׳ תמימה״" },
+          { t: 1.5, text: "״כשהמלך הופך פניו לצד ימינו היה רואה את הכתב שהיה ביד הארי של ימין, ומה כתוב בו, לא תכירו פנים במשפט (דברים א, יז), והופך פניו לצד שמאלו והיה כתוב בו לא תקח שוחד (שם טז, יט). וכן בכל האריות היה כתוב בהן מענינים אלו של משפט, כגון ודל לא תהדר בריבו (שמות כג, ג) וכיוצא בו״", t1: 0,
+            cap: "״כשהמלך הופך פניו לצד ימינו היה רואה את הכתב שהיה ביד הארי של ימין... לא תכירו פנים במשפט... והופך פניו לצד שמאלו... לא תקח שוחד״" },
+          { t: 4, text: "״נותן רגלו על מעלה ראשונה, והיה הגלגל חוזר, והארי פושט ידו של ימין והנשר כנפו של שמאל והמלך נשען עליהן״; ״על מעלה ראשונה אומר, תורת ה׳ תמימה״",
+            cap: "״נותן רגלו על מעלה ראשונה... והארי פושט ידו של ימין והנשר כנפו של שמאל והמלך נשען עליהן״; ״תורת ה׳ תמימה״" },
           { t: 7, text: "״ועל מעלה שניה הגלגל חוזר, והנשר פושט כנפו של ימין וארי פושט ידו של שמאל והמלך נשען עליהן ועולה למעלה שלישית, וכן כולן״; ״בשניה עדות ה׳ נאמנה״" },
           { t: 14, text: "״בשלישית פקודי ה׳ ישרים״" },
           { t: 21, text: "״ברביעית מצות ה׳ ברה״" },
@@ -2514,7 +2546,7 @@
         { const C = CAP.targumSheni; C[6].t = tSeize - 0.3; C[7].t = t0; C[8].t = tD; C[9].t = tR; C[10].t = tDove; C[11].t = tDove + 8; }   // 1.3.7: the captions keep step with the new times
         SCRIPTS.targumSheni = { duration: tBack + 2.5, tracks: tr, states: new Int8Array(tr.length), captions: CAP.targumSheni };
         const w = witnessTracks(d);   // "וכד הוון עלין סהדיא דיסהדון קדם מלכא שלמה הוו מנגניא פקעין גלגילא חזרין תורין געיין אריותא נהמין..."
-        SCRIPTS.targumSheni.witnesses = { duration: 7, tracks: w, states: new Int8Array(w.length), captions: WCAP.targumSheni };
+        SCRIPTS.targumSheni.witnesses = { duration: WD, tracks: w, states: new Int8Array(w.length), captions: WCAP.targumSheni };
       };
       VBUILD.estherRabbah = () => {
         // ---- version "estherRabbah" (Esther Rabbah 1:12, Panim Acherim נוסח ב, Abba Gorion) ----
@@ -2661,7 +2693,7 @@
         { const C = CAP.estherRabbah; if (C.length === 9) { C.splice(6, 0, { t: tTop, text: "״וכן לכל מעלה ומעלה, והיה טווס של כסף טען במגנון למלך ומושיבו על הכסא״ (מדרש אבא גוריון)" }); C[7].t = tS - 0.6; C[8].t = tS + 1.9; C[9].t = tS + 9.9; } }
         SCRIPTS.estherRabbah = { duration: tS + 13.9, tracks: tr, states: new Int8Array(tr.length), captions: CAP.estherRabbah };
         const w = witnessTracks(d);   // "היו מנגנות פוקעים, גלגלות חוזרים, אריות נוהמין, נשרים פורחין, טווסין רצין"
-        SCRIPTS.estherRabbah.witnesses = { duration: 7, tracks: w, states: new Int8Array(w.length), captions: WCAP.estherRabbah };
+        SCRIPTS.estherRabbah.witnesses = { duration: WD, tracks: w, states: new Int8Array(w.length), captions: WCAP.estherRabbah };
       };
       VBUILD.beitHamidrash = () => {
         // ---- version "beitHamidrash" (Jellinek's Beit HaMidrash II, "דמות כסא שלמה") ----
@@ -2753,7 +2785,7 @@
         { const C = CAP.beitHamidrash; if (C.length === 13) { C[9].t = tE; C[10].t = tE + 3; C[11].t = tE + 12; C[12].t = tE + 16; } }   // 1.3.7: the captions keep step
         SCRIPTS.beitHamidrash = { duration: tE + 21, tracks: tr, states: new Int8Array(tr.length), captions: CAP.beitHamidrash };
         const w = witnessTracks(d);   // "היו הגלגלים של כסא חוזרין, ואריות נוהמין, ונשרים פורחין, וטווסין מצפצפין"
-        SCRIPTS.beitHamidrash.witnesses = { duration: 7, tracks: w, states: new Int8Array(w.length), captions: WCAP.beitHamidrash };
+        SCRIPTS.beitHamidrash.witnesses = { duration: WD, tracks: w, states: new Int8Array(w.length), captions: WCAP.beitHamidrash };
       };
       const ensure = (key) => {
         if (built[key]) return;
@@ -2850,6 +2882,7 @@
       let sndK = 0;   // SOUNDS_300: the highest step the king has reached in this run
       // THR_CAPS_702 (M-028, הסריקה הכללית): לשון המדרש לכל מעלה (CAP) הוצגה רק במצגת; כשמפעילים את העלייה מן הכפתור שליד הכסא ומן ״הדגמות״ לא היה בה הסבר כלל, ולא היה ידוע
       // מה עושות החיות. עכשיו היא מופיעה גם כאן, ככתובית של כל הדגמה, בזמן שמספיק לקריאה (tm_capRead); במצגת - רק בלוח השקופית, כמו שהיה
+      // THR_CAPS_702 (M-040): cap - נוסח קצר (אותה לשון, מקוצרת בשלוש נקודות) לכתוביות שהן ארוכות מזמנן, ו־t1 - מתי היא מתחילה כאן. הלשון המלאה - במצגת ובכרטיס
       const thrCapL = {};
       let thrSaid = "";
       const thrSay = (txt) => {
@@ -2858,9 +2891,16 @@
         const W = ctx.shared.walk;
         if (W && typeof W.say === "function") W.say(txt);
       };
+      // WIT_FIGS_702 (M-041): הכתובית של עדי השקר. לשון ״בית המדרש״ - ילקוט מדרשים, דמות כסא שלמה (אוצריא, ספר 7924, שורה 9)
+      const WSAY = {
+        targumSheni: [[0, "״הוו מנגניא פקעין גלגילא חזרין תורין געיין אריותא נהמין״ (תרגום שני לאסתר א, ב) — הגלגלים סובבים, השוורים גועים והאריות נוהמים"], [4.6, "״נסהד סהדות דקושטא״ — והעדים אומרים בליבם: נעיד עדות אמת"]],
+        estherRabbah: [[0, WCAP.estherRabbah[0].text]],
+        beitHamidrash: [[0, "״וכשהם מביאין את העדים להעיד לפני המלך, היו הגלגלים של כסא חוזרין, ואריות נוהמין, ונשרים פורחין, וטווסין מצפצפין, וכל כך למה, כדי לחטוף את העדים בלבם כדי להעיד אמת״ (ילקוט מדרשים, דמות כסא שלמה)"]]
+      };
+      const witCap = (t) => { let s = ""; for (const [ct, txt] of WSAY[throneVersion.current] || []) if (t >= ct) s = txt; return s; };
       const thrCap = (t) => {
         const k = throneVersion.current, W = ctx.shared.walk;
-        if (!thrCapL[k]) thrCapL[k] = W && typeof W.read === "function" ? W.read((CAP[k] || []).map((c) => [c.t, c.text]), SCRIPTS[k].duration, THR_SLOW()) : [];
+        if (!thrCapL[k]) thrCapL[k] = W && typeof W.read === "function" ? W.read((CAP[k] || []).map((c) => [c.t1 != null ? c.t1 : c.t, c.cap || c.text]), SCRIPTS[k].duration, THR_SLOW()) : [];
         let s = "";
         for (const [ct, txt] of thrCapL[k]) if (t >= ct) s = txt;
         return s;
@@ -2871,7 +2911,7 @@
         if (t >= anim.dur) { stopAll(); return; }
         evalAt(anim.tracks, anim.states, t);
         anim.lastT = t;
-        thrSay(anim.mode === "ascent" ? thrCap(t) : "");   // THR_CAPS_702
+        thrSay(anim.mode === "ascent" ? thrCap(t) : witCap(t));   // THR_CAPS_702
         // SOUNDS_300 (the user's item 6, 18.11.2026: "עליית המלך לכסא: נקישה בכל מעלה"): a click of the work each time the king reaches a
         // new step (once a step: his height swings a little as he leans and is lifted)
         if (anim.mode === "ascent" && !anim.paused) {

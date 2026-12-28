@@ -709,24 +709,72 @@
       ark_kiyorAt(king.g, LV, 3);
       king.g.rotation.y = -Math.PI / 2;
       g.add(king.g);
-      // the cloud of the heichal: puffs as the devir's (70-ui.js), born as the front passes them, from the devir's doorway out
+      // the cloud of the heichal, born as the front passes it, from the devir's doorway out
+      // ARK_CLOUD_702 (סריקת ההדגמות, M-032): ענן קודש הקדשים נעשה רך כבר ב־KK_CLOUD_488 (70-ui.js), וכאן נשארו הכדורים האטומים הישנים. עכשיו גם הענן הזה פלומות רכות,
+      // בגווני אותו ענן: כל פלומה לוח הפונה אל העין, שוליו נמוגים ותחתיתו מוצלת מעט; היא מופיעה, מתפשטת ונעה לאט. הכול בציור אחד. הסדר ממערב למזרח - העין עומדת במזרח.
+      // צורת הענן - בחירת מודל
       const KH = CO.HOUSE_H || 30;
       let seed = 5;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const puffs = [];
-      for (let ix = 0; ix < 9; ix++) for (let iz = 0; iz < 4; iz++) for (let iy = 0; iy < 4; iy++) {
-        const x = -41.6 + ix * 4.6 + (rnd() - 0.5) * 1.4, z = -6.9 + iz * 4.6 + (rnd() - 0.5) * 1.4, r = 3.4 + rnd() * 1.5;
-        const y = F + hr(x) + 1.0 + r * 0.9 + iy * ((KH - 2.5 - 1.8 * r) / 3) + (rnd() - 0.5) * 1.2;
-        puffs.push({ x, y: Math.min(y, F + KH - r * 0.8), z, r, ph: rnd() * 6.28, tb: T.cloud0 + ((x + 44) / 40.5) * (T.cloud1 - T.cloud0 - 1) + rnd() * 0.9 });
+      const puffs = [];   // (לא בתוך עובי פתח ההיכל, x > ‎-5.6: שם נחתכה הפלומה בקו ישר במשקוף)
+      const puff = (x1, y, z, r, x = Math.min(x1, -5.6)) => puffs.push({ x, y, z, r, f: F + hr(x), ph: rnd() * 6.28, tb: T.cloud0 + ((x + 44) / 40.5) * (T.cloud1 - T.cloud0 - 1) + rnd() * 0.9 - 0.4 });
+      for (let ix = 0; ix < 9; ix++) {
+        const x0 = -41.6 + ix * 4.6;
+        for (let iz = 0; iz < 4; iz++) for (let iy = 0; iy < 4; iy++) {
+          const x = x0 + (rnd() - 0.5) * 3, r = 3.4 + rnd() * 1.5, st = (KH - 1.5 - 1.5 * r) / 3, y = F + hr(x) + r * 0.72 + st * Math.max(0, iy + ((ix + iz) % 2 ? 0.5 : 0) - (iy ? 0.25 : 0) + (rnd() - 0.5) * 0.5);   // (מדורגות - שלא ייראו שכבות ישרות)
+          puff(x, Math.min(y, F + KH - r * 0.8), -6.6 + iz * 4.4 + (rnd() - 0.5) * 2, r);
+        }
+        for (let k = 0; k < 12; k++) { const r = 1.5 + rnd() * 1.1; puff(x0 + 0.6 + rnd() * 3, F + hr(x0) + r * 0.8 + rnd() * (KH - 3 - r * 2), (rnd() - 0.5) * 2 * (9.2 - r), r); }   // פלומות קטנות, בחזית של כל שורה
       }
-      const cloudMat = new MeshLambertMaterial({ color: 0xf1f3f7, emissive: 0x555a68 });
-      const cloud = new InstancedMesh(new IcosahedronGeometry(1, 2), cloudMat, puffs.length);
+      puffs.sort((p, q) => p.x - q.x);
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;   // שתי צורות של פלומה, זו לצד זו: שקיפות בלבד
+      {
+        const c = cv.getContext("2d");
+        for (let v = 0; v < 2; v++) for (let i = 0; i < 26; i++) {
+          const an = rnd() * 6.283, d = Math.sqrt(rnd()) * 34, R = (i < 6 ? 30 : 13) + rnd() * 10, x = 64 + v * 128 + Math.cos(an) * (d * (i < 6 ? 0.45 : 1)), y = 64 + Math.sin(an) * (d * (i < 6 ? 0.4 : 0.85));
+          const gr = c.createRadialGradient(x, y, 1, x, y, R), k = i < 6 ? 0.3 : 0.17;
+          gr.addColorStop(0, "rgba(255,255,255," + k + ")"); gr.addColorStop(0.5, "rgba(255,255,255," + k * 0.6 + ")"); gr.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = gr; c.fillRect(v * 128, 0, 128, 128);
+        }
+      }
+      const cg = new InstancedBufferGeometry(), pg = new PlaneGeometry(1, 1);
+      cg.setIndex(pg.index); cg.setAttribute("position", pg.attributes.position); cg.setAttribute("uv", pg.attributes.uv);
+      cg.setAttribute("aC", new InstancedBufferAttribute(new Float32Array(puffs.flatMap((p) => [p.x, p.y, p.z, p.f])), 4));
+      cg.setAttribute("aP", new InstancedBufferAttribute(new Float32Array(puffs.flatMap((p) => [p.r, p.ph, p.tb, rnd()])), 4));
+      cg.instanceCount = puffs.length;
+      const cloudMat = new ShaderMaterial({
+        uniforms: { uT: { value: 0 }, uK: { value: 0 }, uMap: { value: new CanvasTexture(cv) } },
+        transparent: true, depthWrite: false,
+        vertexShader: `attribute vec4 aC; attribute vec4 aP; uniform float uT; uniform float uK; varying vec2 vUv; varying vec4 vS;
+          void main(){
+            float s = clamp((uT - aP.z) / 2.4, 0.0, 1.0); s = s * s * (3.0 - 2.0 * s);
+            vec3 c = aC.xyz + vec3(sin(uK + aP.y), cos(uK * 0.8 + aP.y) * 0.7, sin(uK * 0.6 + aP.y * 1.3)) * 0.5;
+            float R = aP.x * 2.9 * mix(0.45, 1.0, s), a = (aP.w - 0.5) * 0.9;
+            vec2 q = vec2(position.x * cos(a) - position.y * sin(a), position.x * sin(a) + position.y * cos(a)) * R * vec2(1.0, 0.88);
+            vec4 mv = modelViewMatrix * vec4(c, 1.0); mv.xy += q; gl_Position = projectionMatrix * mv;
+            float fl = fract(aP.w * 7.3);
+            vUv = vec2(((fl < 0.5 ? uv.x : 1.0 - uv.x) + (fract(aP.w * 13.7) < 0.5 ? 0.0 : 1.0)) * 0.5, uv.y);
+            vS = vec4(s, 0.93 + 0.07 * fract(aP.w * 31.1), q.y / R, c.y + q.y - aC.w);
+          }`,
+        fragmentShader: `uniform sampler2D uMap; varying vec2 vUv; varying vec4 vS;
+          void main(){
+            float a = min(1.0, texture2D(uMap, vUv).a * 1.12) * vS.x * smoothstep(-0.1, 1.5, vS.w);
+            if (a < 0.004) discard;
+            float h = smoothstep(-0.30, 0.22, vS.z + (texture2D(uMap, vUv + vec2(0.02, 0.06)).a - 0.5) * 0.16);
+            gl_FragColor = vec4(mix(vec3(0.60, 0.63, 0.69), vec3(0.985, 0.975, 0.955), h) * vS.y, a);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`
+      });
+      const cloud = new Mesh(cg, cloudMat);
       cloud.name = "arkGatesCloud";
       cloud.frustumCulled = false;
+      cloud.renderOrder = 10;   // (אחרי ענן קודש הקדשים, 9 - הוא מאחוריו)
+      cloud.raycast = () => {};
       cloud.userData.noPick = true;
       cloud.visible = false;
       g.add(cloud);
-      Object.assign(D, { arkM, P, ext, plat, king, puffs, cloud, m4: new Matrix4(), q: new Quaternion(), v3: new Vector3(), s3: new Vector3() });
+      Object.assign(D, { arkM, P, ext, plat, king, cloud });
     };
     // the doors of the devir (both readings' leaves): closed01 0 = open as the model has them, 1 = shut ("דבקו"); a shake toward opening
     const doors = (c01, shake) => {
@@ -845,19 +893,9 @@
         D.king.pray([ARK_KING_PRAY[0] + a * 0.16 * Math.sin(t * 1.15), ARK_KING_PRAY[1] + a * 0.07 * Math.sin(t * 0.8 + 1), ARK_KING_PRAY[2] + a * 0.14 * Math.sin(t * 1.15 + 0.9)]);
       }
       // the cloud
-      const C = D.cloud, on = t >= T.cloud0;
+      const C = D.cloud, on = t >= T.cloud0 - 0.4;
       C.visible = on;
-      if (on) {
-        const k2 = performance.now() * 0.0004;
-        for (let i = 0; i < D.puffs.length; i++) {
-          const pf = D.puffs[i], s = ease((t - pf.tb) / 1.4) * pf.r;
-          D.v3.set(pf.x + Math.sin(k2 + pf.ph) * 0.5, pf.y + Math.cos(k2 * 0.8 + pf.ph) * 0.35, pf.z + Math.sin(k2 * 0.6 + pf.ph * 1.3) * 0.5);
-          D.s3.set(Math.max(1e-4, s * 1.15), Math.max(1e-4, s * 0.9), Math.max(1e-4, s * 1.15));
-          D.m4.compose(D.v3, D.q, D.s3);
-          C.setMatrixAt(i, D.m4);
-        }
-        C.instanceMatrix.needsUpdate = true;
-      }
+      if (on) { C.material.uniforms.uT.value = t; C.material.uniforms.uK.value = performance.now() * 0.0004; }   // ARK_CLOUD_702
       // the devir's own cloud (70-ui.js) comes with the heichal's
       if (t >= T.cloud0 - 0.4 && !D.cloudSet && ctx.ui && typeof ctx.ui.setCloud === "function") { D.cloudSet = true; ctx.ui.setCloud(true); }
       // (70-ui.js gives the devir its cloud back when the eye goes far from it after being near - the eye goes out to the king and back:

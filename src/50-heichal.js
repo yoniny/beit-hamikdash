@@ -830,7 +830,6 @@
       };
       const onRing = (s, r, dy) => { const th = s * Math.PI / 6; return [LUL_X + r * Math.cos(th), stepTop(s) + dy, LUL_Z + r * Math.sin(th)]; };
       const tOf = (s) => T0 + s * PER + (s > 11 ? PAUSE : 0);
-      const CX = X0 + 4.6;   // the eye in the opened segment, 4.6 east of the cut
       const keys = [
         [0.0, [TA_DOOR_X, F + 3.2, ZT + 6], [TA_DOOR_X, F + 2.4, TA_IN]],
         [2.2, [TA_DOOR_X, F + 3.2, ZT - 2.2], [TA_DOOR_X + 1.5, F + 2.8, TA_IN - 1]],
@@ -857,7 +856,9 @@
         if (s2 === 11) { const lk = lookAt(11); keys.push([tOf(11) + PAUSE / 2, eyeAt(11), [lk[0], lk[1] + 0.7, lk[2]]]); keys.push([tOf(11) + PAUSE, eyeAt(11), lookAt(11)]); }   // "על התיכנה": the pause on the middle storey
       }
       const tEnd = tOf(24);
-      keys.push([tEnd + 2.6, [CX - 0.6, SY[2] + 3.2, LUL_Z + 1.6], [LUL_X + 1.5, SY[2] + 1.2, LUL_Z]]);
+      // LUL_END_702 (M-031, סריקת ההדגמות: ״בסוף העלייה נראו בתמונה פסים כחולים - העין עברה דרך הכהן״): הוא יורד מן המעלה האחרונה מזרחה, והעין יצאה בקו ישר מזרחה - דרכו ודרך המחיצה.
+      // עכשיו היא נסוגה אל הפינה הצפונית־מערבית של התא שבקומה השלישית, ורואה את פי הלולים ואותו עומד לידם
+      keys.push([tEnd + 1.5, [LUL_X - 1.5, SY[2] + 3.9, LUL_Z - 3.3], [LUL_X + 2.4, SY[2] + 1.7, LUL_Z - 0.3]], [tEnd + 2.6, [LUL_X - 1.9, SY[2] + 4.0, LUL_Z - 3.4], [LUL_X + 2.4, SY[2] + 1.6, LUL_Z - 0.3]]);
       const caps = [
         [0, "״פתח הצלע התיכנה אל כתף הבית הימנית״ (מלכים א ו, ח)"],
         [2.2, "רש״י: ״שאחד מן התחתונים שבכותל דרומי, היה לו פתח אל החוץ, ודרך אותו פתח נכנסים לכולם״"],
@@ -888,14 +889,23 @@
         if (Y && secWas === false && Y.on) Y.set(false);
         secWas = dimsWas = null;
       };
-      const finish = () => { lOn = false; mk.visible = false; secBack(); if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false); };
+      // LUL_BACK_702 (סריקת ההדגמות, M-045): הלולים הם בשיטת רש״י, ומי שבחר בצורת היציע לפי הרמב״ם - ההדגמה העבירה אותו לרש״י, והשאירה אותו שם. בסיומה השיטה שבחר חוזרת, והעין יוצאת אל המבט שלה
+      // (אלא אם כן בחר בינתיים בעצמו - set מוחק את auto). כמו בכסא: THRONE_BACK_211
+      let again = false;
+      const yrBack = () => {
+        const YR = ctx.shared.yatziaReading, k = YR && YR.auto, TR = ctx.shared.tour; let pres = false;
+        try { pres = !!(TR && typeof TR.state === "function" && TR.state().running); } catch (_) {}
+        if (!k || again || pres) return;   // (במצגת - השקופית עצמה מחזירה את השיטות ביציאה ממנה: runPlace)
+        YR.set(k); if (ctx.ui && typeof ctx.ui.fly === "function") ctx.ui.fly([30, 70, 120], [-42, 16, 24]);
+      };
+      const finish = () => { lOn = false; mk.visible = false; secBack(); if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false); yrBack(); };
       ctx.shared.lulimDemo = () => {
         if (!W) return;
         // WALKER_KOHEN_501 (יוני: ״וכן עליה בלולים בבית ראשון״): a priest walks before the eye, as in the walk mode
         // he stands where the light stood (its place on the ring, its step), his face along his way; the light is not shown
         if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { kind: "kohen", at: () => (lOn && mk.visible && LW.ok ? [LW.x, LW.y, LW.z, LW.yaw] : null) });
         const YR = ctx.shared.yatziaReading;
-        if (YR && YR.mode !== "rashi" && typeof YR.set === "function") YR.set("rashi");
+        if (YR && YR.mode !== "rashi" && typeof YR.set === "function") { const k = YR.mode; YR.set("rashi"); YR.auto = k; }   // LUL_BACK_702
         lOn = true;
         tStart = performance.now() + W.LEAD * SLOW * 1000;
         W.run(keys, caps, finish, [[5.6, secOn]]);
@@ -938,11 +948,15 @@
         if (s2 <= 23) { const p = onRing(s2, 1.45, 0); mk.position.set(p[0], p[1], p[2]); const th = s2 * Math.PI / 6; LW.yaw = Math.atan2(-Math.sin(th), Math.cos(th));
           // LUL_PAUSE_700: בעמידה על הקומה האמצעית הוא פונה אל הקומה (החוצה מן העמוד) ושב אל דרכו
           { const up = (t - tOf(11)) / PAUSE; if (s2 === 11 && up > 0 && up < 1) { let d = Math.atan2(Math.cos(th), Math.sin(th)) - LW.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; LW.yaw += Math.sign(d) * 0.9 * Math.sin(Math.PI * up); } } }
-        else { const f = Math.min(1, (s2 - 23) / 1.5); mk.position.set(LUL_X + 1.45 + 1.6 * f, stepTop(23), LUL_Z); LW.yaw = Math.PI / 2; }
+        else { const f = Math.min(1, (s2 - 23) / 1.5); mk.position.set(LUL_X + 1.45 + 1.6 * f, stepTop(23), LUL_Z); LW.yaw = Math.PI / 2 + 1.1 * Math.max(0, Math.min(1, (t - tEnd - 0.5) / 0.8)); }   // LUL_END_702: ופונה מעט אל העין
         // WALKER_KOHEN_501: the priest's place - the light's, in the world (the light itself hidden: its parts, below)
         { const wp = mk.getWorldPosition(_lw); LW.x = wp.x; LW.y = wp.y; LW.z = wp.z; LW.ok = true; }
       });
-      (ctx.shared.demoStops || []).push({ id: "hei-lulim-demo", running: () => lOn, stop: () => ctx.shared.lulimStop() });
+      // LUL_BAR_702 (M-044): גם כאן ״מההתחלה״ בסרגל ההדגמה, ככל ההדגמות (ההליכה עצמה - "walk" - אינה יודעת להתחיל מחדש)
+      const walkOf = () => (ctx.shared.demoStops || []).find((d) => d.id === "walk");
+      (ctx.shared.demoStops || []).push({ id: "hei-lulim-demo", running: () => lOn, stop: () => ctx.shared.lulimStop(),
+        pause: () => { const w = walkOf(); if (w) w.pause(); }, resume: () => { const w = walkOf(); if (w) w.resume(); }, paused: () => { const w = walkOf(); return !!(w && w.paused()); },
+        restart: () => { again = true; try { ctx.shared.lulimStop(); } finally { again = false; } ctx.shared.lulimDemo(); } });
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
       ctx.shared.modelButtons.push({
         id: "hei-lulim-demo", label: "הדגמה: הליכה בלולין", labelOn: "עצור את ההדגמה", maxDist: 90,
@@ -1116,7 +1130,7 @@
       ctx.shared.yatziaReading = {
         mode: "rashi",
         set(m) {
-          this.mode = m === "rambam" ? "rambam" : "rashi";
+          this.mode = m === "rambam" ? "rambam" : "rashi"; this.auto = null;   // LUL_BACK_702: בחירה חדשה מבטלת את החזרה שאחרי הדגמת הלולין
           const rb = this.mode === "rambam";
           yrG.visible = yrE.visible = !rb;
           yaG.visible = rb;
