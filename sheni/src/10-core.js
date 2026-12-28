@@ -880,7 +880,7 @@
     return merged;
   }
   function colonnade(parent, positions, { height = 25, rShaft = 1, mat = null, style = "corinthian" } = {}) {
-    const geo = columnGeo({ height, rShaft, style });
+    const geo = tm_columnFar({ height, rShaft, style });   // PERF_702
     const material = mat || M.marble;
     const inst = new InstancedMesh(geo, material, positions.length);
     const m42 = new Matrix4();
@@ -888,7 +888,7 @@
       m42.makeTranslation(p.x, p.y || 0, p.z);
       inst.setMatrixAt(i, m42);
     });
-    inst.castShadow = inst.receiveShadow = true;
+    inst.castShadow = inst.receiveShadow = true; inst.__sg = tm_columnFar({ height, rShaft, style }, true);
     parent.add(inst); tm_nearColumns(inst, positions, { height, rShaft, style }, material);   // COLUMN_702
     return inst;
   }

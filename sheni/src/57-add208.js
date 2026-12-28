@@ -211,14 +211,14 @@
       // CHAMBERS_EAST_N2 (fix-n2): the Pinchas chamber now stands in the court of Israel (z -28.5..-19.5), so the thirteen chests stand in two
       // columns (x 85.5 and 88), seven rows 1.5 apart, from z -9.5 to -18.5 (one column, z -9.5..-34.7, until now)
       const X0 = 86.5, Z0 = -9.5, DZ = -1.5;   // the court of Israel's floor, east of the duchan (fix-b2, 22.11.2026, at fix-a2's request: the duchan and its steps moved 3 amot west, to touch the priests' court, x 82.5..85 - 84.0 until now stood on them)
+      // PERF_702: שלושה עשר עותקים של שני גופים (נחושת, ושפת הזהב), במקום שלושים ותשעה גופים
+      const SB = new InstancedMesh(tm_mgS([body, neck]), M2.bronze, 13), SL = new InstancedMesh(lip.clone().rotateY(Math.PI / 2).translate(0.38, 1.98, 0), M2.gold, 13), sm4 = new Matrix4();
       for (let i = 0; i < 13; i++) {
         const xi = i % 2 ? 88 : 85.5, z = Z0 + Math.floor(i / 2) * DZ, y = groundAt(xi, z, 40, LV.AZ);
-        const b = new Group(); b.position.set(xi, y, z); b.rotation.y = Math.PI;   // the curved mouths toward the court (west)
-        shG.add(b);
-        mesh(b, body, M2.bronze, 0, 0, 0);
-        mesh(b, neck, M2.bronze, 0, 0, 0);
-        const l = mesh(b, lip, M2.gold, 0.38, 1.98, 0); l.rotation.y = Math.PI / 2;
+        sm4.makeRotationY(Math.PI).setPosition(xi, y, z);   // the curved mouths toward the court (west)
+        SB.setMatrixAt(i, sm4); SL.setMatrixAt(i, sm4);
       }
+      for (const q of [SB, SL]) { q.castShadow = q.receiveShadow = true; q.instanceMatrix.needsUpdate = true; q.computeBoundingSphere(); shG.add(q); }
       lbl("שלשה עשר שופרות (שקלים ו, א; ו, ה)", X0, LV.AZ + 4.2, Z0 + 3 * DZ, 1.6);
     }
 
@@ -414,7 +414,7 @@
         for (const kind of ["s", "b"]) LST[kind].forEach((L, v) => { if (!L.length) return;
           const I = new InstancedMesh(COIN.geos[kind][v], COIN.mats[kind], L.length);
           L.forEach(([m, c2], j) => { I.setMatrixAt(j, m); I.setColorAt(j, c2); }); I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true;
-          I.castShadow = false; I.receiveShadow = true; I.userData.noPick = true; I.computeBoundingSphere(); chG.add(I); });
+          I.castShadow = false; I.receiveShadow = true; I.userData.noPick = true; I.computeBoundingSphere(); I.__md = 42; chG.add(I); });   // PERF_702: __md - מטבע שקטן מנקודה (מעבר ל־42 אמה) אינו מצויר; המילוי שתחתיו נשאר
       }
     }
 

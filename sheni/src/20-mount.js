@@ -557,7 +557,7 @@
     addRun("z", -130.5, -142, 277, 13, [0]);
     addRun("x", -160.5, -136, 326, 13.2, [55]);
     addRun("x", -150.5, -136, 326, 13.2, [55]);
-    H2.colonnade(g, colPos, { height: 22, rShaft: 1.1, mat: M2.marble, style: "corinthian" });
+    for (const q of tm_splitPos(colPos, 160)) H2.colonnade(g, q, { height: 22, rShaft: 1.1, mat: M2.marble, style: "corinthian" });   // PERF_702
     H2.box(g, 2.4, 1.6, 431, M2.stoneLight, 346, 22, 67.5);
     H2.box(g, 2.4, 1.6, 431, M2.stoneLight, 336, 22, 67.5);
     const roofE = H2.box(g, 17, 0.9, 431, M2.cedar, 342, 23.6, 67.5);
@@ -578,7 +578,7 @@
         if (Math.abs(x) < 8 || Math.abs(x - 110) < 8) continue;
         stoaPos.push({ x, z });
       }
-    H2.colonnade(g, stoaPos, { height: 25, rShaft: 1.35, mat: M2.marble, style: "corinthian" });
+    for (const q of tm_splitPos(stoaPos, 160)) H2.colonnade(g, q, { height: 25, rShaft: 1.35, mat: M2.marble, style: "corinthian" });
     for (const z of stoaRows) H2.box(g, 486, 1.8, 2.8, M2.stoneLight, CX, 25, z);
     const aisleN = H2.box(g, 486, 1, 16, M2.cedar, CX, 26.8, 294.5);
     const aisleS = H2.box(g, 486, 1, 16, M2.cedar, CX, 26.8, 320.5);

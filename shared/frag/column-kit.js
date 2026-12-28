@@ -18,14 +18,25 @@
     } else { S(tm_ringBody([[0.9, 0], [1.02, 0.1], [1.2, 0.3], [1.33, 0.5], [1.35, 0.6]].map((p) => [p[0] * R, cY + p[1] * R]), 32, () => 1, null, [1, 1])); const w = 1.29 * R; S(tm_vkBox(2 * w, 2 * w, 0.02 * R, [[0.06 * R, 0.6 * R], [0, 0.66 * R], [0, 0.8 * R], [-0.05 * R, 0.86 * R], [-0.05 * R, 1.06 * R], [-0.03 * R, 1.09 * R]].map((p) => [p[0], cY + p[1]]), { top: true, bot: true })); }
     const m = mergeGeometries(G, false); uvWorld(m, 1, 1); return m;
   }
+  // PERF_702: העמוד שרואים מרחוק (יותר מ־48 אמה; הקרובים - tm_columnFine), והצורה שמטילה צל: אותן מידות, בפחות צלעות (444 ו־84 משולשים, במקום 1,140). ההבדל קטן מנקודת מסך
+  function tm_columnFar(o, shadow) {
+    const R = o.rShaft, H = o.height, cor = o.style === "corinthian", bH = R * 0.55, sH = H - bH - R * 1.5, cY = bH + sH, n = shadow ? 12 : 16, G = [], C = (r1, r0, h, y) => G.push(new CylinderGeometry(r1, r0, h, n, 1, true).translate(0, y + h / 2, 0));
+    C(R * 1.45, R * 1.55, bH * 0.5, 0); if (shadow) C(R * 1.4, R * 1.4, bH * 0.5, bH * 0.5); else G.push(new TorusGeometry(R * 1.18, R * 0.22, 6, 16).rotateX(Math.PI / 2).translate(0, bH * 0.68, 0));
+    C(R * 0.82, R, sH, bH);
+    if (cor) { C(R * 1.25, R * 0.8, R * 1.1, cY); G.push(new BoxGeometry(R * 2.7, R * 0.4, R * 2.7).translate(0, cY + R * 1.3, 0)); if (!shadow) for (const x of [-1, 1]) for (const z of [-1, 1]) G.push(new SphereGeometry(R * 0.28, 6, 4).translate(x * R * 1.05, cY + R, z * R * 1.05)); }
+    else { C(R * 1.3, R * 0.85, R * 0.6, cY); G.push(new BoxGeometry(R * 2.5, R * 0.45, R * 2.5).translate(0, cY + R * 0.85, 0)); }
+    const m = mergeGeometries(G, false); if (!shadow) uvWorld(m, 1, 1); return m;
+  }
+  // מקומות של עמודים רבים, בקבוצות לפי האזור: קבוצה שמחוץ לשדה הראייה (או מחוץ למפת הצל הקרובה) אינה מצוירת
+  function tm_splitPos(pos, size) { const M = new Map(); for (const p of pos) { const k = Math.floor(p.x / size) + "|" + Math.floor(p.z / size); if (!M.has(k)) M.set(k, []); M.get(k).push(p); } return [...M.values()]; }
   // inst - העמודים כמו שהם; pos - מקומם. העמודים הקרובים לעין מקבלים את הגוף המפורט (בלי צל נוסף)
   function tm_nearColumns(inst, pos, o, mat) {
     const MAX = 20, RAD = 48; let im = null, last = -1e9; const v = new Vector3(), p0 = new Vector3(1e9, 0, 0), M = new Matrix4(), I = new Matrix4();
     inst.onBeforeRender = (_r, _s, cam) => {
       const n0 = performance.now(); if (n0 - last < 250 || !cam || !cam.isPerspectiveCamera) return; last = n0; v.setFromMatrixPosition(cam.matrixWorld); I.copy(inst.matrixWorld).invert(); v.applyMatrix4(I); if (v.distanceToSquared(p0) < 4) return; p0.copy(v);
       const L = []; for (const p of pos) { const dx = p.x - v.x, dz = p.z - v.z, dy = Math.max(0, v.y - ((p.y || 0) + o.height)), d = dx * dx + dz * dz + dy * dy; if (d < RAD * RAD) L.push([d, p]); } if (!L.length && !im) return; L.sort((a, b) => a[0] - b[0]);
-      if (!im) { const k = o.height.toFixed(2) + "|" + o.rShaft + "|" + o.style, C = tm_nearColumns.C || (tm_nearColumns.C = {}); im = new InstancedMesh(C[k] || (C[k] = tm_columnFine(o)), mat, MAX); im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; im.raycast = () => {}; im.userData.noPick = true; im.userData.walkNot = true; im.name = "columnsNear"; inst.add(im); }
-      const n = Math.min(MAX, L.length); for (let i = 0; i < n; i++) { const p = L[i][1]; im.setMatrixAt(i, M.makeTranslation(p.x, p.y || 0, p.z)); } im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true;
+      if (!im) { const k = o.height.toFixed(2) + "|" + o.rShaft + "|" + o.style, C = tm_nearColumns.C || (tm_nearColumns.C = {}); im = new InstancedMesh(C[k] || (C[k] = tm_columnFine(o)), mat, MAX); im.castShadow = false; im.receiveShadow = true; im.raycast = () => {}; im.userData.noPick = true; im.userData.walkNot = true; im.name = "columnsNear"; inst.add(im); }
+      const n = Math.min(MAX, L.length); for (let i = 0; i < n; i++) { const p = L[i][1]; im.setMatrixAt(i, M.makeTranslation(p.x, p.y || 0, p.z)); } im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true; im.boundingSphere = im.boundingBox = null;
     };
   }
   // ===== COLUMN_702 END

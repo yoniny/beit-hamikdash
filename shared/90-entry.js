@@ -396,10 +396,10 @@
   };
   // SHADOW_PROXY_701: רק בזמן ציור המפה - הגושים נראים, וחלקיהם אינם מטילים
   function shp_draw(sm, lights, scn, cam) {
-    if (!shp.chunks.size) return shc_render.call(sm, lights, scn, cam);
+    if (!shp.chunks.size) { shc_render.call(sm, lights, scn, cam); ent_occ.shadowEnd(); return; }
     for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = false; ck.mesh.visible = true; }
     try { return shc_render.call(sm, lights, scn, cam); }
-    finally { for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = true; ck.mesh.visible = false; } }
+    finally { ent_occ.shadowEnd(); for (const ck of shp.chunks.values()) { const L = ck.L; for (let i = 0; i < L.length; i++) L[i].castShadow = true; ck.mesh.visible = false; } }
   }
   renderer.domElement.addEventListener("webglcontextrestored", () => { shc.force = true; });
   // WEBGL_LOST_441 (the user 25.11.2026: black screens in the water-drawing celebration, the lighting of the lamps and the morning service,

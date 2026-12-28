@@ -308,7 +308,8 @@
     const GZH = { x: 80.25, z: -61.75, w: 4.5, d: 11.5 };   // NORTH_CHAMBERS_N2: the hall now stands x 76..91 (67..91 until now) - its floor, 13.5, shows through the priests' slab only from x 78 to 82.5
     // SALT_144_D: so too under the salt chamber's part in the priests' court (x 79.5..82.5, z 55..65; closed in the tunnel's reading)
     const SALTH = { x: 81, z: 60, w: 3, d: 10 };
-    herodFloor.push(...boxHoles(g, 176, 2.65, 135, M2.pave, -5.5, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))) }));   // ONE_FLIGHT_420
+    // (PODIUM_IN_702: גם דפנות הרצפה עצמה שני מאיות האמה פנימה מן הפנים הפנימיים של הכתלים, z ±67.5 ו־x ‎-93.5: כשהכותל נעשה שקוף, שני המישורים ריצדו זה בזה)
+    herodFloor.push(...boxHoles(g, 175.98, 2.65, 134.96, M2.pave, -5.49, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))) }));   // ONE_FLIGHT_420
     const ciPlug = H2.box(g, CIH.w, 2.65, CIH.d, M2.pave, CIH.x, 13.35, CIH.z);
     herodFloor.push(ciPlug);
     // FLOOR_SEAM_701: סביב מה שממלא את הפתחים שברצפה - לשכת הדוכן (הפקק), ושני האזורים שסביב באר הכיור
@@ -2883,11 +2884,11 @@
       return k;
     };
     // LOAD_211 (stage ג, the load time): many small pieces of one material baked into one mesh - the instruments were ~90 pieces a room
-    const bake211 = (tmp, parent) => {
+    const bake211 = (tmp, parent, inside) => {   // inside (PERF_702) - בחדר מקורה שהשמש אינה מגיעה אליו: אינו נכנס למפת הצל
       tmp.updateMatrixWorld(true);
       const byMat = new Map();
       tmp.traverse((o) => { if (o.isMesh) { const k = o.material; if (!byMat.has(k)) byMat.set(k, []); byMat.get(k).push(o.geometry.clone().applyMatrix4(o.matrixWorld)); } });
-      for (const [mat, list] of byMat) { const m = new Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; m.userData.noPick = true; parent.add(m); }
+      for (const [mat, list] of byMat) { const m = new Mesh(mergeGeometries(list), mat); m.castShadow = !inside; m.receiveShadow = true; m.userData.noPick = true; parent.add(m); }
     };
     const F_KLISHIR = (cx, cz, y) => {
       const sg = Math.sign(cz) || 1, inZ = (f) => cz - sg * f;   // inZ(f): f amot from the room's middle toward the steps
@@ -2939,7 +2940,7 @@
         for (const [lx, hy] of [[-0.8, 0.58], [0, 0.58], [0.8, 0.58], [-0.6, 1.98], [0.6, 1.98]]) for (const dz of [-0.06, 0.06]) {
           const c = new Mesh(new CylinderGeometry(0.2, 0.2, 0.03, 18), M2.bronze); c.position.set(sX + lx, y + hy + 0.05 + (dz > 0 ? 0.035 : 0), sZ + dz); tmp.add(c); }
       }
-      bake211(tmp, g);
+      bake211(tmp, g, true);
       // a table with the cymbals - two pairs - by the opening
       const tX = xE - 2.9, tZ = inZ(-1.0);
       tm_put(g, tm_tableG(1.6, 1.0, 1.32), M2.cedar, tX, y, tZ);   // FURN_702
@@ -5433,7 +5434,7 @@
       // model choices. A layer of its own (gatePalms), on by default.
       const palmG = new Group(); palmG.name = "gatePalms"; g.add(palmG); ctx2.layers.gatePalms = palmG;
       {
-        const tmp = new Group();
+        let tmp = new Group();
         // PALM_REAL_603 (יוני, 14.12.2026: ״את עצי התמרים בשער עזר"נ תעשה אמתים יותר״): תמרה בתבליט, כתמרה של ממש - גזע מתחדד בטבעות של
         // קשקשים, אחת עשרה כפות שעולות ונוטות למטה בקצותיהן, ובכל כפה עלעלים משני צדי השדרה, ושני אשכולות תמרים תחת הכותרת (עד 6.0.2 -
         // גזע של חצאי גלילים ותשע כפות של לוח שטוח). הצורה, המידות והזהב - בחירת מודל
@@ -5522,8 +5523,7 @@
         for (const gx of [-78, -48]) GATES.push(["x", -70.0, -1, gx, 13.5, 20, 5.0]);       // the north: the Nitzotz, the Korban
         GATES.push(["z", 97.9, 1, 0, 13.5, 20.7, 5.6]);                                     // Nikanor's (toward the women's court)
         GATES.push(["z", 231.0, 1, 0, 6, 20, 5.0]);                                         // the women's court's gate (to the chel)
-        for (const [axis, face, out, mid, y0, h, half] of GATES) for (const sd of [-1, 1]) palm(axis, face, out, mid + sd * (half + 0.75), y0, h);
-        bakeTo(tmp, palmG);
+        for (const [axis, face, out, mid, y0, h, half] of GATES) { tmp = new Group(); for (const sd of [-1, 1]) palm(axis, face, out, mid + sd * (half + 0.75), y0, h); bakeTo(tmp, palmG); }   // PERF_702: גוף לכל שער - שער שאינו בשדה הראייה אינו מצויר
         palmG.traverse((o) => { if (o.isMesh) o.userData.noFloor = true; });   // FLOOR_FAST_702: תמורות שעל הכתלים אינן רצפה (קרני הרצפה של ההולכים לא נבדקות מולן)
         ctx2.labels.push({ text: "״וְאֶל־אַיִל תִּמֹרִים״ (יחזקאל מ, טז) — תמרים בפתחי השערים", x: BECH_X, y: 36.5, z: 72.5, size: 1.4, layer: "gatePalms" });
         ctx2.labels.push({ text: "תמרים — ״וְאֶל־אַיִל תִּמֹרִים״ (יחזקאל מ, טז)", x: 233, y: 29.5, z: -9, size: 1.3, layer: "gatePalms" });
