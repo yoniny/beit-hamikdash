@@ -1,5 +1,6 @@
   // plugin/js/altar.js
   //@@include ramp-solid
+  //@@include smoke-col
   function slopedSlab(parent, H2, mat, x, w, z1, y1, z2, y2, th = 0.65) {
     const run = z2 - z1, drop = y2 - y1, len = Math.hypot(run, drop);
     const geo = H2.uvWorldBox(new BoxGeometry(w, th, len), w, th, len);
@@ -1582,6 +1583,7 @@
       const c = f.color, lum = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b;
       return Math.max(0, Math.min(1, lum / SMK.DAYLUM));
     };
+    tm_smokeSoft(smokeColumn, ctx2.scene);   // SMOKE_SOFT_702 (C-015): הציור החדש של העמוד, ישר כמקודם (shared/frag/smoke-col.js); בלי השורה הזאת - כמו שהיה
     mv.add(smokeColumn);
     // ===== 1.0.28: SPARKS rising from the great pyre (CPU particles, additive) + a soft orange GLOW over it.
     const PCX = (GP.x0 + GP.x1) / 2, SPARKS = 90;

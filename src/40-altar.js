@@ -34,6 +34,7 @@
 
   // 1.0.0: the fire on the altar: logs are instanced cylinders; the flames are animated cones; the smoke is 7 rising sprites.
   //@@include ramp-solid
+  //@@include smoke-col
   async function buildAltar(ctx) {
     const H2 = ctx.H, M2 = ctx.M, LV2 = ctx.LV, CO2 = ctx.CO;
     const g = new Group();
@@ -941,6 +942,7 @@
       const c = f.color, lum = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b;
       return Math.max(0, Math.min(1, lum / SMK.DAYLUM));
     };
+    tm_smokeSoft(smokeColumn, ctx.scene);   // SMOKE_SOFT_702 (C-015): הציור החדש של העמוד, ישר כמקודם (shared/frag/smoke-col.js); בלי השורה הזאת - כמו שהיה
     g.add(smokeColumn);
     // the ash heap (תפוח) in the middle of the top (model choice, as in the Second Temple model after Tamid 2:2)
     try {
