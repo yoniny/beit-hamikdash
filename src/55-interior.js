@@ -1108,7 +1108,7 @@
     coreMap.repeat.set(1, 11);
     haloMap.repeat.set(1, 7);
     haloMap.needsUpdate = true;
-    const mat = (map, op) => new MeshBasicMaterial({ map, alphaMap: fade, color: 0xf2f2f6, transparent: true, opacity: op, depthWrite: false, side: DoubleSide });
+    const mat = (map, op) => new MeshBasicMaterial({ map, alphaMap: fade, color: 0xffffff, vertexColors: true, transparent: true, opacity: op, depthWrite: false, side: DoubleSide });   // KETORET_702: הגוון - בקודקודים (tm_ketoretSmokeG)
     int_texCache.smoke = {
       coreMap, haloMap,
       core: mat(coreMap, 0.95), halo: mat(haloMap, 0.42),                // 1.0.1-L (L.53): denser (K.5: 0.8, 0.28)
