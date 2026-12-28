@@ -5,10 +5,105 @@
   // (שאילתת הסתרה של WebGL2; התיבה אינה נראית ואינה משנה דבר בתמונה). תא שפעמיים ברציפות לא נראה - גופיו אינם נשלחים לציור, עד שהתיבה שלו נראית שוב.
   // בטוח: קיר שנעשה שקוף, שער שנפתח או קיר שהוסר אינם מסתירים (הם אינם במפת העומק); התיבה מוגדלת לפי מהירות העין; תא שהעין בתוכו או שנכנס עכשיו לשדה הראייה
   // מצויר; גוף שזז יוצא מן התא ומצויר תמיד. נוגע רק בציור עצמו: visible של הגופים, הצל, הקרניים והלחיצות - כמו שהיו. window.__tmNoOcc = true - בלי
+  // AUTO_LOD_702 (יוני, 27.12.2026: ״רק שלא יפגע במהירות ובאיכות הצפיה״): גוף מפורט שרחוק מן העין מצויר ברשת דלילה יותר, ורק כשההבדל קטן מנקודה אחת של המסך; ובמפת הצל - כשהוא קטן מנקודה
+  // של המפה. הרשת הדלילה נעשית לבדה מן המפורטת, בזמן פנוי ובמנות קטנות: קודקודים שקרובים זה לזה פחות מנקודה מתאחדים אל החיצון שבהם (שהמתאר לא יתכווץ, ושלא ייפתח סדק בין פאות). לא נוגע
+  // בלחיצות, בהליכה ובגוף עצמו - רק בציור. גוף שהשטח שלו משתנה כשמדללים אותו (עלים, דשא, סבכה), גוף שקוף וגוף שהרשת שלו משתנה - אינם מדוללים. window.__tmNoLod = true - בלי
+  var ent_alod = (() => {
+    const F = [1.7, 3.2, 6.5, 13, 26], A = { on: true, q: [], sw: [], made: 0, swapped: 0, saved: 0, tiny: 0, px: 0, busy: false, sh: 0, fr: null, tx: 0, movedAt: -1e9, F, Q: 0.95, QS: 0.7 }, R = new WeakMap(), v = new Vector3(), last = new Vector3(1e9, 0, 0); let job = null;
+    const recOf = (g) => {   // הרשומה של הרשת: מידת הפירוט, ודרגות הדילול
+      let r = R.get(g); if (r !== undefined) return r;
+      const p = g.attributes.position, ix = g.index, n = (ix ? ix.count : p ? p.count : 0) / 3; r = null;
+      const plain = p && !p.isInterleavedBufferAttribute && p.itemSize === 3 && !g.isInstancedBufferGeometry && !(g.morphAttributes && g.morphAttributes.position) && g.drawRange.start === 0 && !(isFinite(g.drawRange.count) && g.drawRange.count < n * 3) && g.groups.length < 2;
+      if (plain && n >= 40 && p.count <= 400000) {
+        let e = 0, a = 0; const s = Math.max(1, Math.floor(n / 1500)); let m = 0; const P = p.array, I = ix && ix.array;
+        for (let t = 0; t < n; t += s) { const i = (I ? I[t * 3] : t * 3) * 3, j = (I ? I[t * 3 + 1] : t * 3 + 1) * 3, k = (I ? I[t * 3 + 2] : t * 3 + 2) * 3, x1 = P[j] - P[i], y1 = P[j + 1] - P[i + 1], z1 = P[j + 2] - P[i + 2], x2 = P[k] - P[i], y2 = P[k + 1] - P[i + 1], z2 = P[k + 2] - P[i + 2]; const q = Math.hypot(y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2); a += q; e += Math.sqrt(q); m++; }
+        if (m && e > 0 && a > 0) r = { n, e: e / m, ver: p.version, L: F.map(() => undefined) };   // e - שורש כפל השטח של משולש ממוצע
+      }
+      if (r) { const rr = r; g.addEventListener("dispose", () => { for (const G of rr.L) if (G) G.dispose(); R.delete(g); }); }
+      R.set(g, r); return r;
+    };
+    const make = function* (g, r, k) {   // דרגה k: תאים של F[k] פעמים מידת הפירוט. נעצרת כל כמה אלפי קודקודים, שהציור לא יתעכב
+      const p = g.attributes.position, nA = g.attributes.normal, ix = g.index, P = p.array, N = nA && !nA.isInterleavedBufferAttribute && nA.itemSize === 3 ? nA.array : null, I = ix && ix.array, c = r.e * F[k], V = p.count, T = r.n * 3, NEXT = 6000;
+      let x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30; for (let i = 0; i < V * 3; i += 3) { const a = P[i], b = P[i + 1], d = P[i + 2]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; if (d < z0) z0 = d; if (d > z1) z1 = d; }
+      const ny = Math.floor((y1 - y0) / c) + 2, nz = Math.floor((z1 - z0) / c) + 2; if (!((Math.floor((x1 - x0) / c) + 2) * ny * nz < 8e15)) return null; x0 -= c * 0.31; y0 -= c * 0.43; z0 -= c * 0.37;   // (הרשת מוסטת: שפאות עגולות במספר לא ייפלו על גבול התא)
+      const cell = new Int32Array(V), M = new Map(), cN = []; yield;
+      // נתונים נוספים שהציור עצמו משתמש בהם (איזה איבר זז, שלב התנועה): קודקודים מתאחדים רק כשהם שווים בהם, שיד לא תידבק לבגד בזמן תנועה
+      const X = Object.keys(g.attributes).filter((q) => !/^(position|normal|tangent|color|uv\d*)$/.test(q)).map((q) => g.attributes[q]).filter((q) => !q.isInstancedBufferAttribute && !q.isInterleavedBufferAttribute), SG = new Map(); if (X.length && !((Math.floor((x1 - x0) / c) + 2) * (ny + 1) * (nz + 1) < 2e12)) return null;
+      for (let i = 0; i < V; i++) { const j = i * 3; let key = (Math.floor((P[j] - x0) / c) * (ny + 1) + Math.floor((P[j + 1] - y0) / c)) * (nz + 1) + Math.floor((P[j + 2] - z0) / c);
+        if (X.length) { let h = 7; for (const q of X) for (let u = 0; u < q.itemSize; u++) h = (h * 31 + Math.round(q.array[i * q.itemSize + u] * 16)) % 9007199254; let w = SG.get(h); if (w === undefined) { w = SG.size; if (w > 4000) return null; SG.set(h, w); } key = key * 4096 + w; }
+        let q = M.get(key); if (q === undefined) { q = cN.length / 3; M.set(key, q); cN.push(0, 0, 0); } cell[i] = q; if (N) { cN[q * 3] += N[j]; cN[q * 3 + 1] += N[j + 1]; cN[q * 3 + 2] += N[j + 2]; } if (i % NEXT === NEXT - 1) yield; }
+      M.clear(); const C = cN.length / 3; if (C * 2 > r.n * 0.62 && C > V * 0.7) return null;
+      const top = new Float32Array(C).fill(-1e30), at = new Int32Array(C); for (let i = 0; i < V; i++) { const j = i * 3, q = cell[i], s = cN[q * 3] * P[j] + cN[q * 3 + 1] * P[j + 1] + cN[q * 3 + 2] * P[j + 2]; if (s > top[q]) { top[q] = s; at[q] = i; } } yield;   // הקודקוד החיצון שבתא
+      const id = new Int32Array(C * 6).fill(-1), vid = new Int32Array(V), rep = [], S = [];   // בכל תא - קודקוד אחד לכל צד שהפאות פונות אליו (שהפינות יישארו חדות)
+      for (let i = 0; i < V; i++) { const j = i * 3; let o = 0; if (N) { const a = Math.abs(N[j]), b = Math.abs(N[j + 1]), d = Math.abs(N[j + 2]); o = a >= b && a >= d ? (N[j] > 0 ? 0 : 1) : b >= d ? (N[j + 1] > 0 ? 2 : 3) : N[j + 2] > 0 ? 4 : 5; } const w = cell[i] * 6 + o; let q = id[w]; if (q < 0) { q = id[w] = rep.length; rep.push(i); S.push(0, 0, 0); } if (N) { S[q * 3] += N[j]; S[q * 3 + 1] += N[j + 1]; S[q * 3 + 2] += N[j + 2]; } vid[i] = q; if (i % NEXT === NEXT - 1) yield; }
+      const out = [], seen = new Set(), big = rep.length + 1; let a0 = 0, a1 = 0;
+      for (let t = 0; t < T; t += 3) {
+        const i = I ? I[t] : t, j = I ? I[t + 1] : t + 1, l = I ? I[t + 2] : t + 2, x = P[j * 3] - P[i * 3], y = P[j * 3 + 1] - P[i * 3 + 1], z = P[j * 3 + 2] - P[i * 3 + 2], X = P[l * 3] - P[i * 3], Y = P[l * 3 + 1] - P[i * 3 + 1], Z = P[l * 3 + 2] - P[i * 3 + 2]; a0 += Math.hypot(y * Z - z * Y, z * X - x * Z, x * Y - y * X);
+        if (t % (NEXT * 3) === 0 && t) yield; const u = cell[i], w = cell[j], h = cell[l]; if (u === w || w === h || u === h) continue;
+        let a = vid[i], b = vid[j], d = vid[l]; while (a > b || a > d) { const s = a; a = b; b = d; d = s; } const key = (a * big + b) * big + d; if (seen.has(key)) continue; seen.add(key); out.push(a, b, d);
+        const A1 = at[u] * 3, B1 = at[w] * 3, D1 = at[h] * 3, x2 = P[B1] - P[A1], y2 = P[B1 + 1] - P[A1 + 1], z2 = P[B1 + 2] - P[A1 + 2], X2 = P[D1] - P[A1], Y2 = P[D1 + 1] - P[A1 + 1], Z2 = P[D1 + 2] - P[A1 + 2]; a1 += Math.hypot(y2 * Z2 - z2 * Y2, z2 * X2 - x2 * Z2, x2 * Y2 - y2 * X2);
+      }
+      if (!out.length || out.length > T * 0.62 || a1 < a0 * 0.9 || a1 > a0 * 1.25) return null; yield;   // (השטח השתנה: עלווה, דשא, חוטים)
+      const n = rep.length, np = new Float32Array(n * 3), nn = N ? new Float32Array(n * 3) : null;
+      for (let q = 0; q < n; q++) { const w = at[cell[rep[q]]] * 3; np[q * 3] = P[w]; np[q * 3 + 1] = P[w + 1]; np[q * 3 + 2] = P[w + 2]; if (nn) { const h = Math.hypot(S[q * 3], S[q * 3 + 1], S[q * 3 + 2]); if (h > 1e-6) { nn[q * 3] = S[q * 3] / h; nn[q * 3 + 1] = S[q * 3 + 1] / h; nn[q * 3 + 2] = S[q * 3 + 2] / h; } else { const j = rep[q] * 3; nn[q * 3] = N[j]; nn[q * 3 + 1] = N[j + 1]; nn[q * 3 + 2] = N[j + 2]; } } }
+      const G = new BufferGeometry(); G.setAttribute("position", new Float32BufferAttribute(np, 3)); if (nn) G.setAttribute("normal", new Float32BufferAttribute(nn, 3));
+      for (const nm of Object.keys(g.attributes)) { if (nm === "position" || nm === "normal" && nn) continue; const q = g.attributes[nm]; if (q.isInstancedBufferAttribute) { G.setAttribute(nm, q); continue; } if (q.isInterleavedBufferAttribute) return null; const s = q.itemSize, B = new q.array.constructor(n * s); for (let i = 0; i < n; i++) for (let u = 0; u < s; u++) B[i * s + u] = q.array[rep[i] * s + u]; G.setAttribute(nm, new BufferAttribute(B, s, q.normalized)); }
+      G.setIndex(n > 65535 ? new Uint32BufferAttribute(out, 1) : new Uint16BufferAttribute(out, 1)); if (g.boundingSphere) G.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) G.boundingBox = g.boundingBox.clone(); G.name = g.name; G.__tris = out.length / 3; A.made++; return G;
+    };
+    const pump = () => {
+      A.busy = false; const t0 = performance.now(), slice = t0 - A.movedAt < 250 ? 2.5 : 9;   // (בזמן תנועה - מעט מאוד)
+      for (;;) {
+        if (!job) { const q = A.q.shift(); if (!q) break; const [g, r, k] = q; if (r.L[k] !== null || g.attributes.position.version !== r.ver) continue; job = { it: make(g, r, k), r, k }; }
+        let s; try { s = job.it.next(); } catch (_) { s = { done: true, value: null }; }
+        if (s.done) { job.r.L[job.k] = s.value || false; job = null; }
+        if (performance.now() - t0 > slice) break;
+      }
+      if (job || A.q.length) { A.busy = true; setTimeout(pump, 24); } else if (typeof ctx.requestRender === "function") ctx.requestRender();
+    };
+    const want = (g, r, k) => { r.L[k] = null; A.q.push([g, r, k]); if (!A.busy) { A.busy = true; setTimeout(pump, 60); } };
+    // רשומת הגוף: הרשת, קנה המידה הגדול ביותר, והאם הוא מתאים
+    const join = (o) => {
+      const m = o.material, g = o.geometry; o.__al = null; if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !g || !g.attributes || !g.attributes.position || !m || Array.isArray(m) || m.transparent || m.alphaTest > 0 || m.wireframe || o.userData.noLod || o.morphTargetInfluences && o.morphTargetInfluences.length) return null;
+      const n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); if (n < 1200) return null; const r = recOf(g); if (!r) return null; let s = 1;
+      if (o.isInstancedMesh) { const M = o.instanceMatrix.array, c = Math.min(o.count, 400), st = Math.max(1, Math.floor(o.count / c)); s = 0; for (let i = 0; i < o.count; i += st) { const j = i * 16; s = Math.max(s, M[j] * M[j] + M[j + 1] * M[j + 1] + M[j + 2] * M[j + 2], M[j + 4] * M[j + 4] + M[j + 5] * M[j + 5] + M[j + 6] * M[j + 6], M[j + 8] * M[j + 8] + M[j + 9] * M[j + 9] + M[j + 10] * M[j + 10]); } s = Math.sqrt(s) || 1; }
+      return (o.__al = { g, r, s });
+    };
+    A.begin = () => {
+      A.swapped = A.saved = A.tiny = 0; A.sh = 0; const h = renderer.domElement.height || 900; A.px = A.on && window.__tmNoLod !== true && camera.isPerspectiveCamera ? 2 / (camera.projectionMatrix.elements[5] * h) : 0; A.E = camera.position;
+      if (last.distanceToSquared(A.E) > 1e-6) { last.copy(A.E); A.movedAt = performance.now(); }
+    };
+    // במפת הצל: גודל נקודה של המפה, לפי האור שמצייר עכשיו (השמש, או המפה הקרובה)
+    A.shadow = () => { A.back(); A.sh = A.px > 0 ? 1 : 0; A.fr = null; };
+    const texel = (fr2) => { A.fr = fr2; A.tx = 0; for (const L of [sun, ent_near.light]) if (L && L.shadow && L.shadow._frustum === fr2 && L.shadow.camera.isOrthographicCamera) A.tx = Math.abs(L.shadow.camera.right - L.shadow.camera.left) / L.shadow.mapSize.x; };
+    // הגוף נמצא בשדה הראייה (של העין, או של האור). ← האם לצייר אותו, ובאיזו רשת:
+    // TINY_702: גוף שכולו קטן מנקודה אחת של המסך (או מפחות מנקודה של מפת הצל) אינו מצויר: כלי קטן בתוך לשכה, במבט על כל הר הבית. __md - פרט דק שמצויר רק עד מרחק זה מן העין;
+    // __sg - צורה פשוטה שמטילה את הצל במקום הגוף
+    A.pick = (o, fr2) => {
+      let g = o.geometry; const b = o.isInstancedMesh ? o.boundingSphere : g.boundingSphere; if (!b || !A.px) return true;
+      const e = o.matrixWorld.elements, sc = Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10])), rd = b.radius * sc; let c;
+      if (fr2) {
+        if (fr2 !== A.fr) texel(fr2); if (!A.tx) return true; if (rd < A.tx * 0.3) { A.tiny++; return false; } c = A.tx * A.QS;
+        if (o.__sg) { if (g !== o.__sg) { A.sw.push(o, g); o.geometry = o.__sg; } return true; }
+      } else {
+        v.copy(b.center).applyMatrix4(o.matrixWorld); const d = v.distanceTo(A.E); if (rd < d * A.px * 0.42 || o.__md > 0 && d - rd > o.__md) { A.tiny++; return false; }
+        if (d - rd < 6) return true; c = (d - rd) * A.px * A.Q;
+      }
+      let a = o.__al; if (a === null) return true; if (a === undefined) { a = join(o); if (!a) return true; } const r = a.r;
+      if (fr2 && a.at !== undefined && L2(o, a)) g = a.g;
+      if (a.g !== g) { o.__al = undefined; return true; } if (g.attributes.position.version !== r.ver) { o.__al = null; R.set(g, null); return true; }
+      c /= r.e * sc * a.s; if (c < F[0]) return true; let k = F.length - 1; while (F[k] > c) k--;   // כמה פעמים מידת הפירוט נכנסת בנקודה אחת
+      for (; k >= 0; k--) { const G = r.L[k]; if (G) { o.geometry = G; a.at = A.sw.length; A.sw.push(o, g); if (!fr2) { A.swapped++; A.saved += (r.n - G.__tris) * (o.isInstancedMesh ? o.count : 1); } return true; } if (G === undefined) want(g, r, k); }
+      return true;
+    };
+    // (שתי מפות צל זו אחר זו: הגוף חוזר לרשת שלו לפני שבוחרים לו רשת למפה השנייה)
+    const L2 = (o, a) => { const i = a.at; if (A.sw[i] !== o || !A.sw[i + 1]) return false; o.geometry = A.sw[i + 1]; A.sw[i] = A.sw[i + 1] = null; return true; };
+    A.back = () => { const L = A.sw; for (let i = 0; i < L.length; i += 2) if (L[i]) L[i].geometry = L[i + 1]; L.length = 0; };
+    window.__alod = A; return A;
+  })();
   var ent_occ = (() => {
     const gl = renderer.getContext(), TG = gl.ANY_SAMPLES_PASSED_CONSERVATIVE, OK = typeof gl.createQuery === "function" && !!TG;
     const S = { ok: OK, pass: false, cells: new Map(), list: [], queue: [], later: [], laterAt: 0, frame: 0, hid: 0, asked: 0, moved: 0, skipped: 0, lastEye: new Vector3(1e9, 0, 0), lastQ: new Quaternion(), lastFov: 0 };
-    if (!OK) return Object.assign(S, { begin() {}, shadowStart() {}, end() {} });
+    if (!OK) return Object.assign(S, { begin() {}, shadowStart() {}, shadowEnd() {}, end() {} });
     const CELL = 26, CY = 22, BIG = 34, HUGE = 620, G = new Group(), geo = new BoxGeometry(1, 1, 1), mat = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide, fog: false, toneMapped: false });
     mat.name = "tmOccBox"; G.name = "tmOccBoxes"; G.visible = false; G.matrixAutoUpdate = false; G.userData.noWarp = G.userData.noPick = true; scene.add(G);
     const b = new Box3(), v = new Vector3(), sz = new Vector3(), fr = new Frustum(), pm = new Matrix4();
@@ -92,7 +187,7 @@
           if (c) { if ((c.hid || c.ana) && this.__ocv === mark(this)) { S.skipped++; return false; } }
           else if (c === undefined) { this.__oc = null; S.queue.push(this); }
         }
-        return f.call(this, fr2);
+        const r = f.call(this, fr2); return r && !this.isSprite && (S.pass || ent_alod.sh) ? ent_alod.pick(this, S.pass ? null : fr2) : r;   // AUTO_LOD_702, TINY_702
       };
     }
     S.begin = () => {   // לפני הציור הראשי
@@ -126,11 +221,11 @@
           b.getSize(sz); b.getCenter(v); c.q.matrix.makeScale(sz.x, sz.y, sz.z).setPosition(v); c.q.matrixWorld.copy(c.q.matrix); c.q.visible = true; S.asked++; any = true; }
         c.inF = true;
       }
-      G.visible = any; S.pass = S.pass2 = true;
+      G.visible = any; S.pass = S.pass2 = true; ent_alod.begin();
     };
     S.act = act; S.behind = behind;   // לבדיקות
-    S.shadowStart = () => { S.pass = false; };   // מפת הצל מצוירת אחרי שנקבע מה בשדה הראייה: שם אין הסתרה
-    S.end = () => { S.pass = S.pass2 = false; G.visible = false; };
+    S.shadowStart = () => { S.pass = false; ent_alod.shadow(); }; S.shadowEnd = () => { ent_alod.back(); ent_alod.sh = 0; };   // מפת הצל מצוירת אחרי שנקבע מה בשדה הראייה: שם אין הסתרה
+    S.end = () => { S.pass = S.pass2 = false; G.visible = false; ent_alod.back(); ent_alod.sh = 0; };
     S.off = () => { for (const c of S.list) { c.hid = false; c.miss = 0; } };
     return S;
   })();

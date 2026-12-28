@@ -155,13 +155,15 @@
     const roof = H.box(SY, W + 1.2, 0.6, D + 1.2, M.stone, X, y0 + HH + 0.5, Z);
     roof.name = name + "Roof";
     let open = false;
-    (cx.shared.features || (cx.shared.features = {}))[name + "Roof"] = { key: name + "Roof", secs: 30, isOn: () => open, on: () => { open = true; roof.visible = false; }, off: () => { open = false; roof.visible = true; } };
+    (cx.shared.features || (cx.shared.features = {}))[name + "Roof"] = { key: name + "Roof", secs: 30, isOn: () => open, on: () => { open = true; roof.visible = false; shade(true); }, off: () => { open = false; roof.visible = true; shade(false); } };
+    const inner = [], shade = (v) => { for (const m of inner) m.castShadow = v; };   // PERF_702: תחת גג סגור הכלים שבפנים אינם נכנסים למפת הצל של השמש; כשהגג נפתח - נכנסים
     H.box(SY, W, 0.2, D, M.paveFine, X, y0 + 0.02, Z);   // הרצפה
     { const G = []; for (const w of wins) for (const sd of [-1, 1]) { const x = X + w.center, z = Z + sd * (D / 2 + 0.2), y = y0 + HH - 4.1; for (const e of [-1, 1]) G.push(tm_plank(0.1, 2.2, 0.14).translate(x + e * 0.55, y + 1.1, z), tm_plank(1.0, 0.1, 0.14).translate(x, y + 1.1 + e * 1.05, z)); for (const e of [-0.27, 0, 0.27]) G.push(tm_plank(0.05, 2.0, 0.05).translate(x + e, y + 1.1, z)); for (let k = 0; k < 6; k++) G.push(tm_plank(1.0, 0.05, 0.05).translate(x, y + 0.35 + k * 0.3, z + 0.03)); }
       const m = new Mesh(tm_mgI(G), M.cedar); m.castShadow = m.receiveShadow = true; m.userData.noPick = true; m.name = name + "Lattice"; SY.add(m); }
     if (syn) H.box(SY, 2, 0.6, 4.4, M.stoneSmooth, X + W / 2 + 1.0, y0, Z); else H.box(SY, 4.4, 0.6, 2, M.stoneSmooth, X, y0, Z + D / 2 + 1.6);   // מעלה לפני הפתח
     const lb = (t, x, y, z, size) => cx.labels.push({ text: t, x, y: y0 + y, z, size, layer: name });
     lb(text, X, HH + 4, Z, 2.2);
+    const n0 = SY.children.length;
     if (syn) {
       har_synagogue(C, SY, X, Z, W, D);
       lb("ההיכל, ובו ספר התורה", X - W / 2 + 2.2, 8.3, Z, 0.9); lb("הבימה — באמצע הבית", X + 0.6, 5.4, Z, 0.8); lb("ספסלים ושולחנות (בחירת מודל)", X + 5.5, 3.6, Z + 4.4, 0.7);
@@ -169,5 +171,6 @@
       har_midrash(C, SY, X, Z, (cx.shared.harMidrashItems = []));
       lb("ראש הישיבה — כסא מכובד על במה (בחירת מודל)", X, 9.2, Z - 4.9, 1.2); lb("ספסלים ושולחנות לתלמידים (בחירת מודל)", X - 4.7, 5.2, Z + 0.9, 1.2); lb("ארונות ספרים (בחירת מודל)", X + 8.9, 7, Z + 1, 1.2);
     }
+    for (const q of SY.children.slice(n0)) q.traverse((m) => { if (m.isMesh && m.castShadow) inner.push(m); }); shade(false);
     return SY;
   }

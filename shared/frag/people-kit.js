@@ -967,6 +967,9 @@
           if (key === selKey) return;
           selKey = key;
           if (!CL) makeCL();
+          // CROWD_SPHERE_702: מידת הקהל (לפיה יודעים אם הוא בשדה הראייה) נמדדת לפני שמקפלים ממנו דמות. עד כאן היא נמדדה אחרי הקיפול, בלי הדמות המקופלת, וכשהעין עברה אל דמות
+          // אחרת - גופה וראשה של הראשונה לא צוירו, ונשארו ממנה רק הידיים (בלשכת הנזירים: האיש שמצפון לדוד)
+          for (const im of [head, cloth].concat(hairs)) if (!im.boundingSphere && im.count > 0) im.computeBoundingSphere();
           for (const i of sel.keys()) { head.setMatrixAt(i, M[i]); cloth.setMatrixAt(i, M[i]); const sl = slots[i]; hairs[sl[0]].setMatrixAt(sl[1], M[i]); }
           sel.clear();
           for (const im of CL.hair) im.count = 0;
