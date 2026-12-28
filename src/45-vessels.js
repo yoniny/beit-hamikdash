@@ -1448,11 +1448,7 @@
       q.lean.rotation.x = 0.45;
       ark_setArm(q.L, [-0.35, -0.08, -0.1], 1); ark_setArm(q.R, [-0.35, -0.08, -0.1], -1);
       purpose.add(q.g); kidd.p = q;
-      const organM = new MeshStandardMaterial({ color: 0xc9a08c, roughness: 0.75 });
-      const og = new Group();
-      for (const [dx, dy, dz, sx, sy, sz] of [[0, 0, 0, 0.36, 0.22, 0.28], [0.12, -0.05, 0.22, 0.22, 0.16, 0.2], [-0.1, -0.06, -0.2, 0.2, 0.15, 0.18]]) {
-        const m = new Mesh(new SphereGeometry(1, 12, 8), organM); m.scale.set(sx, sy, sz); m.position.set(dx, dy, dz); og.add(m);
-      }
+      const og = tm_guts();   // GUTS_702 (M-030): הכרס ובני המעיים (עד כאן - שלושה כדורים)
       og.position.set(STOP[0] + VSL_TAP_R, F + 1.15, STOP[1] + VSL_PIPE_DZ);   // TAP_212_K: under the low nozzle (until now F + 1.5, under the tap at 4.05)
       purpose.add(og); kidd.organs = og;
     } catch (_) {}
@@ -1689,6 +1685,28 @@
     };
     apply();
     const snd = { wheels: null, flow: false };   // SOUNDS_300
+    // MECH_CAPS_702 (M-030, הסריקה הכללית): ההדגמה הייתה היחידה בלי שום הסבר - רק שתי תוויות קטנות ליד התחנות. עכשיו כתובית לכל שלב, כבכל הדגמה, בלשונות שכבר בכרטיס ״הדגמת המכונה — המסלול
+    // והמים״; בזמן שמספיק לקריאה (tm_capRead). במצגת - רק הלוח של השקופית (walk.say)
+    const mechC = { L: null, T: -1, said: "" };
+    const mechSay = () => {
+      const W = ctx.shared.walk;
+      if (!W || typeof W.say !== "function") return;
+      let s = "";
+      if (st.running) {
+        if (!mechC.L || mechC.T !== TL.total + TL.wash[0]) {
+          mechC.T = TL.total + TL.wash[0];
+          mechC.L = W.read([
+            [0, "המכונה מוליכה את הכיור אל מקום העבודה — ״למען יוכל להוליכם אל אשר יהיה הרוח והרצון להוליכם״ (רש״י מלכים א ז, לז)"],
+            [TL.wash[0] - 1.0, "בין האולם למזבח, ליד הכבש — קידוש ידיים ורגליים: ״ורחצו אהרן ובניו ממנו את ידיהם ואת רגליהם״ (שמות ל, יט)"],
+            [TL.wash[1] + 0.8, "ומשם אל שולחנות השיש שבבית המטבחים — ״שעליהן מדיחין את הקרבים״ (שקלים ו, ד)"],
+            [TL.pour[0] - 1.2, "״וקרבו וכרעיו ירחץ במים״ (ויקרא א, ט); ״מן מימי הכיור ידיחו קרבי העולה״ (רש״י דברי הימים ב ד, ו)"],
+            [TL.pour[1] + 2.5, "והמכונה חוזרת למקומה. המסלול והתחנות — בחירת מודל"]
+          ], TL.total, (ctx.shared && ctx.shared.demoSlow) || 1.5);
+        }
+        for (const [t, x] of mechC.L) if (st.tau >= t) s = x;
+      }
+      if (s !== mechC.said) { mechC.said = s; W.say(s); }
+    };
     ctx.animated.push((t) => {
       const now = typeof t === "number" && isFinite(t) ? t : performance.now();
       const dt = st.last == null ? 0 : Math.min(0.1, Math.max(0, (now - st.last) / 1000));
@@ -1723,6 +1741,7 @@
         changed = true;
       }
       if (changed) apply();
+      mechSay();   // MECH_CAPS_702
       // SOUNDS_300 (the user's items 1-2, 18.11.2026): the bronze wheels on the stone while the base drives ("וארבעה אופני נחשת למכונה
       // האחת", I Kings 7:30) - louder as it goes faster; and the tap's water at a stop (the washing of hands and feet, the rinsing at
       // the tables), for as long as the stop's window lasts
@@ -1917,6 +1936,16 @@
     // (the low nozzle's jet, 45-vessels.js kiddAt); the eye at his right (south-east of him, 4.5 out - the side whose lines to his head,
     // hips, hands and feet are clear from 3.5 to 5.5 out), 1.5 over the floor, on his middle. Until now [6.9, 4.2, 1.6] on [3.2, 0.7, 0]
     const FOL_KID = { pos: [5.1, 1.5, 5.54], aim: [2.13, 0.8, 2.15] };   // from the wash stop: x, F + y, z
+    // POUR_NEAR_702 (M-030, הסריקה הכללית: ״ההדחה נראית ממרחק עשרים וחמש אמות, והכהן נסתר מאחורי המכונה״): גם בתחנת ההדחה העין יורדת אל המעשה - מדרום־מזרח, מעל שולחנות השיש, מול פני
+    // הכהן: ידיו, הקרביים והמים. (המבט הרחוק של התחנה ממילא מדרום־מזרח, ולכן הדרך אליו ישרה.) בחירת מודל של המבט
+    const FOL_PR = { pos: [VSL_TAP_R + 3.3, 2.75, 5.2], aim: [VSL_TAP_R - 0.15, 1.25, -0.35] };   // מתחנת ההדחה: x, F + y, z
+    const folPr = (tau) => smooth(Math.min((tau - (TL.pour[0] - 1.0)) / 1.1, (TL.pour[1] + 0.8 - tau) / 1.1));
+    const prMix = (v, p, t) => {
+      const k = v.pc || 0; if (!(k > 0)) return;
+      const P = FOL_PR.pos, A = FOL_PR.aim, X = STOP[0], Z = STOP[1];
+      p[0] += (X + P[0] - p[0]) * k; p[1] += (F + P[1] - p[1]) * k; p[2] += (Z + P[2] - p[2]) * k;
+      t[0] += (X + A[0] - t[0]) * k; t[1] += (F + A[1] - t[1]) * k; t[2] += (Z + A[2] - t[2]) * k;
+    };
     const folKid = (tau) => smooth(Math.min((tau - (TL.wash[0] - 0.7)) / 1.2, (TL.wash[1] + 0.9 - tau) / 1.2));
     // FOLLOW_KID_301 (the user, 18.11.2026: "אין מעקב מצלמה במכונות", "במכונה יש בריחה של מצלמות"): from 2.0.14 to 3.0.0 the eye went to
     // the close view in a straight line, which passed almost straight over the base (the far view looks from the north, the close one
@@ -2006,6 +2035,7 @@
       out.tx += (lab[0] - out.tx) * kl;
       out.tz += (lab[1] - out.tz) * kl;
       out.kc = folKid(tau);                          // KIDDUSH_VIEW_214
+      out.pc = folPr(tau);                           // POUR_NEAR_702
       return out;
     };
     const folPos = (v, p) => {                      // the camera's place of a view, into the array p
@@ -2014,7 +2044,7 @@
       p[2] = v.tz - v.r * Math.cos(v.az);
       return p;
     };
-    const fo = { on: false, wait: 0, cur: { tx: 0, ty: 0, tz: 0, az: 0, r: 0, h: 0, kc: 0 }, want: { tx: 0, ty: 0, tz: 0, az: 0, r: 0, h: 0, kc: 0 },
+    const fo = { on: false, wait: 0, cur: { tx: 0, ty: 0, tz: 0, az: 0, r: 0, h: 0, kc: 0, pc: 0 }, want: { tx: 0, ty: 0, tz: 0, az: 0, r: 0, h: 0, kc: 0, pc: 0 },
       p: [0, 0, 0], t: [0, 0, 0], set: [0, 0, 0, 0, 0, 0], last: null, el: null, downs: new Map() };
     const folCam = () => (ctx.camera && ctx.controls && ctx.controls.target ? ctx.camera : null);
     // CAM_FOLLOW_G15 (the user, 24.11.2026: "המכונה מאבדת את המצלמה לאחר הקידוש הראשון"): the entry's guard (90-entry.js guardCamera) lifts the eye to
@@ -2036,7 +2066,7 @@
       if (!cam) return;
       folPos(fo.cur, fo.p);
       fo.t[0] = fo.cur.tx; fo.t[1] = fo.cur.ty; fo.t[2] = fo.cur.tz;
-      kidMix(fo.cur, fo.p, fo.t);                   // KIDDUSH_VIEW_214
+      kidMix(fo.cur, fo.p, fo.t); prMix(fo.cur, fo.p, fo.t);                   // KIDDUSH_VIEW_214
       folTab(fo.p);                                 // CAM_TABLES_G15
       folKeep(fo.p, fo.t);                          // FOLLOW_KID_301
       cam.position.set(fo.p[0], fo.p[1], fo.p[2]);
@@ -2046,7 +2076,7 @@
       cam.lookAt(ctx.controls.target);              // as OrbitControls' update does: this frame is drawn already aimed
       const s = fo.set;
       s[0] = fo.p[0]; s[1] = fo.p[1]; s[2] = fo.p[2]; s[3] = fo.t[0]; s[4] = fo.t[1]; s[5] = fo.t[2];
-      kidLab(fo.cur.kc > 0.25);
+      kidLab(fo.cur.kc > 0.25 || fo.cur.pc > 0.25);
     };
     const folMoved = () => {                        // has anything but the follow moved the camera since the last frame?
       const cam = folCam(), q = ctx.controls.target, s = fo.set, E = 0.02;
@@ -2080,7 +2110,7 @@
         Object.assign(fo.cur, fo.want);
         folPos(fo.cur, fo.p);
         fo.t[0] = fo.cur.tx; fo.t[1] = fo.cur.ty; fo.t[2] = fo.cur.tz;
-        kidMix(fo.cur, fo.p, fo.t);                 // KIDDUSH_VIEW_214
+        kidMix(fo.cur, fo.p, fo.t); prMix(fo.cur, fo.p, fo.t);                 // KIDDUSH_VIEW_214
         folTab(fo.p);                               // CAM_TABLES_G15
         folKeep(fo.p, fo.t);                        // FOLLOW_KID_301
         const fly = ctx.ui && typeof ctx.ui.fly === "function" ? ctx.ui.fly : typeof ctx.flyTo === "function" ? ctx.flyTo : null;
@@ -2113,7 +2143,7 @@
         const P = poseAt(((+tau || 0) % TL.total + TL.total) % TL.total, { x: 0, z: 0, alpha: 0, flow: 0 });
         const v = folView(((+tau || 0) % TL.total + TL.total) % TL.total, P.x, P.z, {});
         const p = folPos(v, [0, 0, 0]), t = [v.tx, v.ty, v.tz];
-        kidMix(v, p, t);                             // KIDDUSH_VIEW_214
+        kidMix(v, p, t); prMix(v, p, t);                             // KIDDUSH_VIEW_214
         folTab(p);                                   // CAM_TABLES_G15
         folKeep(p, t);                               // FOLLOW_KID_301
         return { pos: p, target: t, kc: v.kc };
@@ -2138,7 +2168,7 @@
       folView(st.tau, pose.x, pose.z, fo.want);
       const k = dt > 0 ? 1 - Math.exp(-dt / FOL_LAG) : 0, c = fo.cur, w = fo.want;
       c.tx += (w.tx - c.tx) * k; c.ty += (w.ty - c.ty) * k; c.tz += (w.tz - c.tz) * k;
-      c.az += (w.az - c.az) * k; c.r += (w.r - c.r) * k; c.h += (w.h - c.h) * k; c.kc += ((w.kc || 0) - (c.kc || 0)) * k;
+      c.az += (w.az - c.az) * k; c.r += (w.r - c.r) * k; c.h += (w.h - c.h) * k; c.kc += ((w.kc || 0) - (c.kc || 0)) * k; c.pc += ((w.pc || 0) - (c.pc || 0)) * k;
       folPut();
     });
 

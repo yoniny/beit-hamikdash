@@ -2855,10 +2855,8 @@
       const thrSay = (txt) => {
         if (txt === thrSaid) return;
         thrSaid = txt;
-        const W = ctx.shared.walk, T = ctx.shared.tour;
-        let tour = false;
-        try { tour = !!(T && typeof T.state === "function" && (T.state() || {}).running); } catch (_) {}
-        if (W && typeof W.say === "function") W.say(tour ? "" : txt);
+        const W = ctx.shared.walk;
+        if (W && typeof W.say === "function") W.say(txt);
       };
       const thrCap = (t) => {
         const k = throneVersion.current, W = ctx.shared.walk;

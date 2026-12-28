@@ -763,7 +763,9 @@
       };
       ctx.shared.walk = {
         LEAD,
-        say: caption, read: tm_capRead,   // THR_CAPS_702 (M-028): אותה כתובית ואותו זמן קריאה גם להדגמה שאינה הליכה (העלייה לכסא, 60-palace.js)
+        // THR_CAPS_702 (M-028), MECH_CAPS_702 (M-030): אותה כתובית ואותו זמן קריאה גם להדגמה שאינה הליכה (העלייה לכסא - 60-palace.js, המכונה - 45-vessels.js). במצגת - רק הלוח של השקופית
+        say: (txt) => { const T = ctx.shared.tour; let on = false; try { on = !!(T && typeof T.state === "function" && (T.state() || {}).running); } catch (_) {} caption(on ? "" : txt); },
+        read: tm_capRead,
         run(keys, caps, onEnd, events) {
           stop();
           caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702

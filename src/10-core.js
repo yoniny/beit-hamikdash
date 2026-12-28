@@ -502,6 +502,7 @@
   //@@include pit-kit
   //@@include copper
   //@@include vessel-kit
+  //@@include guts-kit
   //@@include cloth-kit
   //@@include kine
   //@@include city-kit
