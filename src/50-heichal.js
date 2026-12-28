@@ -2988,7 +2988,7 @@
         piece(grp, cyl, matW, 996, 0.0045, y1 - y0, x, (y0 + y1) / 2, z);   // the line: white under, red over
         piece(grp, cyl, matR, 997, 0.0028, y1 - y0, x, (y0 + y1) / 2, z);
         for (const y of [y0, y1]) { piece(grp, sph, matW, 998, 0.0085, 0, x, y, z); piece(grp, sph, matR, 999, 0.006, 0, x, y, z); }   // its two ends
-        TAGS.push({ grp, p: new Vector3(x, y0 + (y1 - y0) * lk, z), txt: name + " — " + amot(y1 - y0), el: null });   // the ruler's own label (below)
+        TAGS.push({ grp, x, z, y0, y1, k0: lk, k: lk, txt: name + " — " + amot(y1 - y0), el: null });   // the ruler's own label (below)
       };
       const R = { rashi: { x: PX, cap: [YB_C0, YB_TOP], rc: YB.rMax || YB.bellyR }, malbim: { x: PX + (E - HE), cap: [YB_SH1, YB_SH1 + 5], rc: 2.655 } };
       const at = (q, sd, deg, r) => { const a = (deg * Math.PI) / 180; return [q.x + Math.cos(a) * r, sd * PZ + sd * Math.sin(a) * r]; };   // on the pillar's face, deg from the east, outward
@@ -3006,6 +3006,14 @@
       const _mp = new Vector3();
       // the labels: the ruler's (.tm-measure-tag, shared/70-ui.js MEASURE_MANY_482) - a small dark red plate of a constant size on the screen,
       // over its point of the line; hidden behind the eye, outside the view, and when the measuring is off
+        // YB_TAGS_702 (הסריקה, C-003): מן החצר שני העמודים נראים זה כמעט אחרי זה, ו״העמוד — 18 אמות״ של האחד כיסה חלק מ״עד ראש הכותרת — 21 אמות״
+        // של חברו. עכשיו תווית שנתקלת בחברתה זזה על הקו שלה, למעלה או למטה, עד מקום פנוי - בכל זווית ובכל גודל מסך; וחוזרת למקומה כשהוא פנוי
+        const put = [];
+        const hit = (x, y, w, m) => put.some((r) => Math.abs(r[0] - x) < (r[2] + w) / 2 + m && Math.abs(r[1] - y) < 17 + m);
+        const spot = (t, k) => {
+          _mp.set(t.x, t.y0 + (t.y1 - t.y0) * k, t.z); t.grp.localToWorld(_mp); _mp.project(ctx.camera);
+          return _mp.z > -1 && _mp.z < 1 && Math.abs(_mp.x) < 1 && Math.abs(_mp.y) < 1 ? [rc.left + (_mp.x + 1) / 2 * rc.width, rc.top + (1 - _mp.y) / 2 * rc.height] : null;
+        };
       let tagsOn = false;
       (ctx.animated = ctx.animated || []).push(() => {   // the ruler's thickness: a constant part of the distance from the eye
         const any = MG.rashi.visible || MG.malbim.visible;
@@ -3014,11 +3022,21 @@
         const cp = ctx.camera.position, rc = ctx.renderer.domElement.getBoundingClientRect();
         if (any) for (const o of MK) { if (!o.m.parent.visible) continue; o.m.getWorldPosition(_mp); const r = Math.max(0.02, cp.distanceTo(_mp) * o.f); if (o.len) o.m.scale.set(r, o.len, r); else o.m.scale.set(r, r, r); }
         for (const t of TAGS) {
-          let on = any && t.grp.visible;
-          if (on) { _mp.copy(t.p); t.grp.localToWorld(_mp); _mp.project(ctx.camera); on = _mp.z > -1 && _mp.z < 1 && Math.abs(_mp.x) < 1 && Math.abs(_mp.y) < 1; }
+          let q = null;
+          if (any && t.grp.visible) {
+            const w = t.w || t.txt.length * 6.4 + 14; let nk = t.k0;
+            for (const [k, m] of [[t.k0, 6], [t.k, 1], [0.5, 3], [0.36, 3], [0.64, 3], [0.22, 3], [0.78, 3], [0.1, 3], [0.9, 3]]) {
+              const c = spot(t, k); if (!c) continue;
+              if (!hit(c[0], c[1], w, m)) { q = c; nk = k; break; }
+              if (!q) q = c;
+            }
+            t.k = nk;
+            if (q) put.push([q[0], q[1], w]);
+          }
+          const on = !!q;
           if (on && !t.el) { t.el = document.createElement("div"); t.el.className = "tm-measure-tag sm"; t.el.setAttribute("aria-hidden", "true"); t.el.textContent = t.txt; document.body.appendChild(t.el); }
-          if (on) { const x = rc.left + (_mp.x + 1) / 2 * rc.width, y = rc.top + (1 - _mp.y) / 2 * rc.height; t.el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px) translate(-50%,-135%)"; }
-          if (t.el) { const ds = on ? "block" : "none"; if (t.el.style.display !== ds) t.el.style.display = ds; }
+          if (on) t.el.style.transform = "translate(" + Math.round(q[0]) + "px," + Math.round(q[1]) + "px) translate(-50%,-135%)";
+          if (t.el) { const ds = on ? "block" : "none"; if (t.el.style.display !== ds) t.el.style.display = ds; if (on && !t.w) t.w = t.el.offsetWidth || 0; }
         }
       });
       let on = false;
