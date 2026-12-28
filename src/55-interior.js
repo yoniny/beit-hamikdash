@@ -1112,8 +1112,7 @@
     int_texCache.smoke = {
       coreMap, haloMap,
       core: mat(coreMap, 0.95), halo: mat(haloMap, 0.42),                // 1.0.1-L (L.53): denser (K.5: 0.8, 0.28)
-      coalGeo: new IcosahedronGeometry(0.055, 0),
-      coalMat: new MeshBasicMaterial({ color: 0xffffff })                // glowing: unlit, each coal its own colour (setColorAt)
+      coalMat: new MeshBasicMaterial({ color: 0xffffff, vertexColors: true })                // glowing: unlit, each coal its own colour (setColorAt)
     };
     return int_texCache.smoke;
   }
@@ -2328,14 +2327,8 @@
       // 1.0.1-K (K.5): the coals on the altar and the column of the incense smoke rising straight to the ceiling (int_smokeParts above); the
       // coals in a small heap on the middle of the top, in its north half (which keeps its gold when the altar's layers are shown)
       {
-        const cm = [];
-        for (let i = 0; i < 7; i++) {
-          const a = i * 2.39996, r = i ? 0.06 + 0.11 * Math.sqrt(i / 6) : 0, s = 0.75 + hash(i * 3.3 + 1) * 0.5;
-          cm.push(int_m4(ax + Math.cos(a) * r, FL + ALT_H + 0.035 * s, az - 0.13 + Math.sin(a) * r * 0.8, hash(i) * 3, hash(i * 2) * 3, 0, s, s * 0.8, s));
-        }
-        const coals = int_inst(lg, smokeParts.coalGeo, smokeParts.coalMat, cm, false);
-        const COAL = [0xff8a2a, 0xe8481a, 0x8a1e08, 0xffa040, 0x3a140a, 0xd0401a, 0x5a1a0a], col = new Color();
-        for (let i = 0; i < 7; i++) coals.setColorAt(i, col.setHex(COAL[i]));
+        // VESSEL_KIT_702 (tm_vkCoals): ערמת גחלים קטנה, גושים לא אחידים שלוהטים בסדקיהם ומעט אפר על גבם (עד כאן - שבעה גופים אדומים בעלי פאות). המקום והרוחב - כשהיו
+        const coals = new Mesh(tm_vkCoals(0.44, 0.37, 0.085, 58, 17), smokeParts.coalMat); coals.position.set(ax, FL + ALT_H + 0.004, az - 0.13); coals.userData.noPick = true; lg.add(coals);
         // 1.0.1-L (L.53, the user: "עבה קצת עשן הקטורת שיהיה יותר ברור"): the column thicker - the core 0.26 over the coals widening to 0.72
         // under the ceiling (K.5: 0.12 -> 0.42), the halo 0.6 -> 1.5 (K.5: 0.32 -> 0.95), both denser (int_smokeParts: more and stronger wisps,
         // so it reads against the gold walls too, not only against the curtain); still perfectly straight, "כמקל" (Yoma 38a, 53a)

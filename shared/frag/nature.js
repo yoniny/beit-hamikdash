@@ -119,7 +119,7 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
 		tmG1 = mix( tmG1, vec3( 1.20, 1.15, 1.16 ), max( smoothstep( 0.012, 0.06, tmSl ), 0.55 * smoothstep( 0.62, 0.80, tmVN( tmP * 0.052 + 40.0 ) ) ) * ( 0.25 + 0.5 * ( 1.0 - tmV ) ) );
 		tmG1 *= 0.90 + 0.20 * tmL4;
 		float tmH = vTmWP.y / 4.6 + 0.35 * sin( vTmWP.x * 0.021 ) + 0.3 * sin( vTmWP.z * 0.017 ), tmF = fract( tmH ), tmW = fwidth( tmH );
-		float tmT = smoothstep( 0.004, 0.02, tmSl ) * ( 1.0 - smoothstep( 0.18, 0.55, tmW ) ) * smoothstep( 0.42, 0.60, tmVN( tmP * 0.024 + 70.0 ) ) * smoothstep( 740.0, 860.0, vTmWP.x );   // (רק מעבר לקדרון: ״ואינה נזרעת ואינה נחרשת״)
+		float tmT = smoothstep( 0.004, 0.02, tmSl ) * ( 1.0 - smoothstep( 0.18, 0.55, tmW ) ) * smoothstep( 0.42, 0.60, tmVN( tmP * 0.024 + 70.0 ) ) * smoothstep( 740.0, 860.0, vTmWP.x );   /* (רק מעבר לקדרון: ״ואינה נזרעת ואינה נחרשת״) */
 		float tmW1 = tmT * smoothstep( 0.0, 0.02 + tmW, tmF ) * ( 1.0 - smoothstep( 0.075, 0.095 + tmW, tmF ) ), tmW2 = tmT * smoothstep( 0.09, 0.11 + tmW, tmF ) * ( 1.0 - smoothstep( 0.13, 0.19 + tmW, tmF ) );
 		tmG1 = mix( tmG1, vec3( 1.22, 1.17, 1.16 ) * ( 0.62 + 0.55 * tmVN( vec2( ( tmP.x + tmP.y ) * 1.1, vTmWP.y * 2.6 ) ) ), 0.75 * tmW1 ) * ( 1.0 - 0.30 * tmW2 );   // כותל טרסה נמוך, אבן על אבן, וצל תחתיו
 		diffuseColor.rgb *= tmG1;

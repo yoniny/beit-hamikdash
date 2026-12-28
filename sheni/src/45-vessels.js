@@ -547,8 +547,7 @@
     int_texCache.smoke = {
       coreMap, haloMap,
       core: mat(coreMap, 0.95), halo: mat(haloMap, 0.42),                // 1.0.1-L (L.53): denser (K.5: 0.8, 0.28)
-      coalGeo: new IcosahedronGeometry(0.055, 0),
-      coalMat: new MeshBasicMaterial({ color: 0xffffff })                // glowing: unlit, each coal its own colour (setColorAt)
+      coalMat: new MeshBasicMaterial({ color: 0xffffff, vertexColors: true })                // glowing: unlit, each coal its own colour (setColorAt)
     };
     return int_texCache.smoke;
   }
@@ -977,15 +976,9 @@
       const ax = ALT.x, az = ALT.z;
       let coalsMesh = null;   // 2.0 (55-tamid.js)
       {
-        const cm = [];
-        for (let i = 0; i < 7; i++) {
-          const a = i * 2.39996, r = i ? 0.06 + 0.11 * Math.sqrt(i / 6) : 0, sc = 0.75 + hash(i * 3.3 + 1) * 0.5;
-          cm.push(int_m4(ax + Math.cos(a) * r, FLA + ALT_TOP + 0.035 * sc, az - 0.13 + Math.sin(a) * r * 0.8, hash(i) * 3, hash(i * 2) * 3, 0, sc, sc * 0.8, sc));
-        }
-        const coals = int_inst(g, smokeParts.coalGeo, smokeParts.coalMat, cm, false);
+        // VESSEL_KIT_702 (tm_vkCoals): ערמת גחלים קטנה, גושים לא אחידים שלוהטים בסדקיהם ומעט אפר על גבם (עד כאן - שבעה גופים אדומים בעלי פאות). המקום והרוחב - כשהיו
+        const coals = new Mesh(tm_vkCoals(0.44, 0.37, 0.085, 58, 17), smokeParts.coalMat); coals.position.set(ax, FLA + ALT_TOP + 0.004, az - 0.13); coals.userData.noPick = true; g.add(coals);
         coalsMesh = coals;
-        const COAL = [0xff8a2a, 0xe8481a, 0x8a1e08, 0xffa040, 0x3a140a, 0xd0401a, 0x5a1a0a], col = new Color();
-        for (let i = 0; i < 7; i++) coals.setColorAt(i, col.setHex(COAL[i]));
       }
       const smoke = [];
       {
