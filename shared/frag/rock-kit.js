@@ -100,7 +100,7 @@
   }
   // כנף של שער, מקרשי עץ: רוחב w, גובה h; המישור - לאורך z (‎-w/2 עד w/2), העובי לאורך x; שני הצדדים. ← Group של שתי רשתות: עץ, וברזל (בריחים, מסמרים, צירים וטבעת)
   function tm_plankLeaf(w, h, woodM, ironM) {
-    const G = new Group(), W = [], I = [], bx = (L, x, y, z, a, b, c) => L.push(new BoxGeometry(a, b, c).translate(x, y, z)), n = Math.max(3, Math.round(w / 0.62)), pw = w / n; for (let i = 0; i < n; i++) bx(W, 0, h / 2 - 0.01 * (i % 2), -w / 2 + (i + 0.5) * pw, 0.13 + 0.012 * (i % 3), h - 0.03 * (i % 2), pw - 0.022);
+    const G = new Group(), W = [], I = [], bx = (L, x, y, z, a, b, c) => L.push((L === W ? tm_plank(a, b, c) : new BoxGeometry(a, b, c)).translate(x, y, z)), n = Math.max(3, Math.round(w / 0.62)), pw = w / n; for (let i = 0; i < n; i++) bx(W, 0, h / 2 - 0.01 * (i % 2), -w / 2 + (i + 0.5) * pw, 0.13 + 0.012 * (i % 3), h - 0.03 * (i % 2), pw - 0.022);
     for (const y of [0.09, 0.36, 0.64, 0.91]) { bx(W, 0.1, h * y, 0, 0.08, 0.34, w - 0.12); for (const s of [-1, 1]) { bx(I, s > 0 ? 0.15 : -0.085, h * y, 0, 0.03, 0.15, w - 0.05); for (let i = 0; i < n; i++) I.push(new SphereGeometry(0.045, 7, 5).translate(s > 0 ? 0.17 : -0.105, h * y, -w / 2 + (i + 0.5) * pw)); } }
     I.push(new TorusGeometry(0.17, 0.03, 7, 20).rotateY(Math.PI / 2).translate(-0.13, h * 0.44, w / 2 - 0.42)); const mg = (L) => mergeGeometries(L.map((g) => { const q = g.index ? g.toNonIndexed() : g; return q; }));
     for (const [L, m] of [[W, woodM], [I, ironM]]) { const q = new Mesh(mg(L), m); q.castShadow = q.receiveShadow = true; q.userData.noPick = q.userData.walkNot = true; G.add(q); } return G;

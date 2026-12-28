@@ -428,7 +428,7 @@
     // (the disc's edge lies inside the wall): 1.0.1-L: measured from the real triangles, with the shoulder plate that fills the square's top corners (3.78), 450.0 cubic amot = 2,000 bat. With the amah 48 cm a cubic amah is 110.6 litres: 2,000 bat = 450 cubic
     // amot = 49,766 litres (the user's 44,040 litres is the same 450 at 97.87 litres a cubic amah: the seah 7.34 litres, the amah 46.1 cm). ---
     {
-      const water = new Mesh(new CircleGeometry(5.4, 48), tm_water(new MeshStandardMaterial({ color: 0x173a66, roughness: 0.15, metalness: 0.1 }), { scale: 0.9 }));   // WATER_420
+      const water = new Mesh(new CircleGeometry(5.4, 48), tm_water(new MeshStandardMaterial({ color: 0x17424f, roughness: 0.15, metalness: 0.1 }), { scale: 1.5 }));   // WATER_420
       water.rotation.x = -Math.PI / 2;
       water.position.set(0, B + 4.935, 0);
       water.receiveShadow = true;
@@ -528,7 +528,7 @@
     H2.lathe(g, pts, BR, KX, Y0, KZ, 32);
     {
       // the water disc sits inside the rim (the profile's inner wall is at r 3.15 * SR at this height)
-      const water = new Mesh(new CircleGeometry(3.0 * SR, 28), tm_water(new MeshStandardMaterial({ color: 0x1f4a7a, roughness: 0.15, metalness: 0.1 }), { scale: 0.6 }));   // WATER_420
+      const water = new Mesh(new CircleGeometry(3.0 * SR, 28), tm_water(new MeshStandardMaterial({ color: 0x20505c, roughness: 0.15, metalness: 0.1 }), { scale: 0.8 }));   // WATER_420
       water.rotation.x = -Math.PI / 2;
       water.position.set(KX, Y0 + 3.45 * SY, KZ);
       water.receiveShadow = true;
@@ -1062,7 +1062,7 @@
     } catch (e) {
       console.warn("[vessels] relief texture skipped", e);
     }
-    const WAT = tm_water(new MeshStandardMaterial({ color: 0x1f4a7a, roughness: 0.15, metalness: 0.1 }), { scale: 0.5 });   // WATER_420
+    const WAT = tm_water(new MeshStandardMaterial({ color: 0x20505c, roughness: 0.15, metalness: 0.1 }), { scale: 0.7 });   // WATER_420
     const P = vsl_baseParts();
     const m4 = new Matrix4(), mS = new Matrix4(), mW = new Matrix4(), q = new Quaternion(), q2 = new Quaternion(), e = new Euler();
     const v = new Vector3(), one = new Vector3(1, 1, 1);

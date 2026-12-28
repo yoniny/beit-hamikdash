@@ -508,6 +508,8 @@
   //@@include kine
   //@@include city-kit
   //@@include rock-kit
+  //@@include chest-kit
+  //@@include timber-kit
   //@@include inn-house
   //@@include ir-sheni
   //@@include amah-open
@@ -640,6 +642,7 @@
         const bar = (w, h, x, yy) => { for (const sd of [-1, 1]) { const b = uvWorldBox(new BoxGeometry(w, h, rz), w, h, rz); b.translate(x, yy, sd * (thick / 2 + rz / 2)); parts.push(b); } };
         bar(st, H, st / 2, H / 2); bar(st, H, lw - st / 2, H / 2);
         for (const f of [0, 0.27, 0.73, 1]) bar(lw - 2 * st, rl, lw / 2, Math.min(H - rl / 2, Math.max(rl / 2, f * H)));
+        const DR = tm_doorDress(lw, H, thick, "metal"); if (DR.body) parts.push(DR.body);   // TIMBER_702 (shared/frag/timber-kit.js): טסים, מסמרים וטבעות
         const mg = mergeGeometries(parts, false); if (mg) { for (const q of parts) q.dispose(); geo = mg; } }
       const leaf = new Mesh(geo, mat);
       leaf.position.set(s * width / 2, 0.15, inset * inward);
@@ -809,11 +812,13 @@
         hr.translate(run / 2, -rise / 2 + railH, zz);
         parts.push(hr);
       }
-      rm = new Mesh(mergeGeometries(parts), railMat || mat);
+      const wd = mat && mat.userData && mat.userData.wood && !railMat;   // TIMBER_702: כבש של עץ (shared/frag/timber-kit.js)
+      rm = new Mesh(wd ? tm_rampRail({ run, rise, width, railH }) : mergeGeometries(parts), railMat || mat);
       rm.castShadow = true;
       rm.name = name + "Rail";
       g.add(rm);
     }
+    if (mat && mat.userData && mat.userData.wood) tm_rampDress(g, { run, rise, width, mat, name });
     g.rotation.y = { E: 0, W: Math.PI, N: Math.PI / 2, S: -Math.PI / 2 }[dir];
     g.position.set(x, y, z);
     g.userData.ramp = { run, rise, width };   // (לבדיקת מצב ההליכה בכל הכבשים, 14.12.2026)
