@@ -1071,11 +1071,11 @@
       const down = [V(A.x0 + 4, F + 26, A.z1 + 36), V(A.x0 + 16, F + 3, A.z1 + 8)], low = [V(A.x0 - 9.5, F + 5.6, A.z1 + 2.2), V(A.x0 + 1.2, F + 3.6, A.z1 - 3.2)];   // (the bird's blood below the red line, the sovev over it)
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
       // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
-      // והציפורן); wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
-      const bz9 = birdZ(A), hx9 = A.x0 - 0.06, holdV = [V(hx9 + 0.58, F + 2.24, bz9 - 0.05), V(hx9 + 0.05, F + 1.99, bz9 + 0.07)], neckV = [V(hx9 + 0.31, F + 2.36, bz9 + 0.5), V(hx9 + 0.04, F + 1.97, bz9 + 0.15)], wallV = [V(A.x0 + 0.02, F + 2.82, bz9 + 1.18), V(A.x0 + 0.74, F + 1.96, bz9 - 0.02)];
+      // והציפורן), והעוף מעט מעל אמצע התמונה - הכתובית למטה; wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
+      const bz9 = birdZ(A), hx9 = A.x0 - 0.06, holdV = [V(hx9 + 0.6, F + 2.25, bz9 - 0.05), V(hx9 + 0.05, F + 1.87, bz9 + 0.07)], neckV = [V(hx9 + 0.32, F + 2.38, bz9 + 0.52), V(hx9 + 0.04, F + 1.88, bz9 + 0.13)], wallV = [V(A.x0 + 0.02, F + 2.82, bz9 + 1.18), V(A.x0 + 0.74, F + 1.96, bz9 - 0.02)], wallL = [V(A.x0 - 0.42, F + 2.9, bz9 + 1.8), V(A.x0 + 0.7, F + 1.55, bz9 + 0.02)];   // wallL - בזמן המיצוי: גם הנזילה, והיסוד שתחתיה
       return [[0, ...ramp], [T.horn[0] - 3, ...ramp], [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
         [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
-        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.end, ...wallV]];
+        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
     };
     // ===== START, STOP
     const W = () => SH.walk;
@@ -1234,8 +1234,8 @@
     // on the floor round the ramp's foot to Beit HaDeshen; the way back - up the ramp's east half (״עולין דרך ימין״) and the small ramp
     const oways = (A) => {
       const WY = ways(A), P = OPL(A), d = WY.down;
-      const cut = A.tos ? d.length : d.length - 1;   // (Rashi's: not the last step to the yesod - he goes on round the ramp's foot)
-      const down = [WY.corner.se, WY.corner.ne, WY.corner.nw, ...d.slice(0, cut), [46.4 + A.RX, 34.6 + A.RZ], [46.4 + A.RX, 45.7 + A.RZ], [47.4 + A.RX, 46.2 + A.RZ], [64.4 + A.RX, 46.2 + A.RZ], [65.0 + A.RX, 45.4 + A.RZ], P.stand];   // OF_WAY_702: בין האיצטבאות לכבש, ולא על האיצטבאות (הוא עלה עליהן אמה וירד, בדרכו אל רגל הכבש)
+      // OF_WAY_702: הוא יורד בכבש הגדול עד רגלו, ומשם סביב רגל הכבש אל בית הדשן. עד כאן הוא ירד ממנו באמצעו, אל הדרך ליסוד, ומשם עלה על האיצטבאות (אמה) וירד מהן
+      const down = [WY.corner.se, WY.corner.ne, WY.corner.nw, ...(A.tos ? [...d.slice(0, 5), [49 + A.RX, A.ZT - 0.6]] : d.slice(0, 10)), [48.7 + A.RX, 38.2 + A.RZ], [48.7 + A.RX, 45.4 + A.RZ], [49.6 + A.RX, 46.2 + A.RZ], [64.2 + A.RX, 46.2 + A.RZ], [65.0 + A.RX, 45.4 + A.RZ], P.stand];
       const up = [P.stand, [65.0 + A.RX, 45.2 + A.RZ], [64.2 + A.RX, 46.0 + A.RZ], [61.8 + A.RX, 46.0 + A.RZ], [61.2 + A.RX, 45.2 + A.RZ], [60.6 + A.RX, A.ZT - 1.0], ...WY.up.slice(2)];   // (סביב רגל הכבש, ולא מעל צדו)
       return { down, up };
     };
@@ -1478,7 +1478,7 @@
       const saltV = [V(P.salt[0] - 0.35, F + 10.75, P.step[1] + 0.95), V(P.salt[0] + 0.33, F + 9.5, P.step[1] - 0.02)];   // MELIKA_702: מעל המזבח, מולו - ידו והמלח (עד כאן מאחוריו, וזרועו הסתירה)   // from the north-east, above: his arm and the heap
       // MELIKA_702: העוף עתה בגודלו - ולכן העין קרובה: Y(x, y, z) - נקודה במסגרת של הכהן העומד בקרן (פניו לדרום־מזרח): x לשמאלו, z לפניו
       const Y = (x, y, z) => V(P.c[0] + (x + z) * Math.SQRT1_2, yS + y, P.c[1] + (z - x) * Math.SQRT1_2);
-      const holdV = [Y(0.03, 2.24, 1.18), Y(-0.07, 1.99, 0.65)], neckV = [Y(-0.5, 2.36, 0.91), Y(-0.15, 1.97, 0.64)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
+      const holdV = [Y(0.03, 2.25, 1.2), Y(-0.07, 1.87, 0.65)], neckV = [Y(-0.51, 2.38, 0.93), Y(-0.15, 1.88, 0.63)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
       const below = [V(P.knee.wall + 2.1, F + 6.15, P.knee.z + 1.75), V(P.knee.wall + 0.1, F + 5.35, P.knee.z - 0.05)];   // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
       const fire = [V(P.pyre[0] + 8, F + 15.5, P.pyre[1] + 9.5), V(P.pyre[0] + 2.5, F + 10.5, P.pyre[1] + 3.5)];
       const high = [V(P.c[0] + 4.2, yS + 6.2, P.c[1] - 0.6), V(P.c[0] - 0.2, yS + 2.0, P.c[1] - 0.9)];   // high, outside the corner (the way between the close eyes)
@@ -1545,7 +1545,7 @@
       applyOC(0);
       Wk.run(okeysOC(), ocapsOC(), finishO);
       if (from > 0 && typeof Wk.seek === "function") Wk.seek(from);   // OLAT_OF_501: the switch (sh115) - from just before the crop
-      OF.until = typeof until === "number" ? until : null;   // SEG_ONLY_700 (יוני, 18.12.2026: ״רק החלק הזה״): the switch's part only - it ends after the crop
+      OF.from = from; OF.until = typeof until === "number" ? until : null;   // SEG_ONLY_700 (יוני, 18.12.2026: ״רק החלק הזה״): the switch's part only - it ends after the crop
       return true;
     };
     const stopO = () => { if (!OF.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finishO(); };
@@ -1561,8 +1561,8 @@
       pause: () => { const w = walkEntry(); if (w) w.pause(); },
       resume: () => { const w = walkEntry(); if (w) w.resume(); },
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
-      restart: () => { const u = OF.until; stopO(); if (u != null) { const T = otimes(); startO(T.cr0 - 2.5, u); } else startO(); }
+      restart: () => { const u = OF.until, f = OF.from; stopO(); if (u != null) startO(f, u); else startO(); }
     });
-    SH.olatOfDemo = { keys: () => okeysOC(), start: () => startO(0), CT: () => ctimesOC(), focus: (part) => { const T = otimes(); stopO(); return part === "crop" ? startO(T.cr0 - 2.5, T.cr1 + 1.2) : startO(0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); FLC.clear(); GO.visible = true; applyOC(t); return okeysOC(); }, D: () => DO,
+    SH.olatOfDemo = { keys: () => okeysOC(), start: () => startO(0), CT: () => ctimesOC(), focus: (part) => { const T = otimes(); stopO(); if (part === "melika") { const X = ctimesOC(); return startO(X.cs + 0.3, X.cs + X.C.end - X.c0 - 0.6); } return part === "crop" ? startO(T.cr0 - 2.5, T.cr1 + 1.2) : startO(0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); FLC.clear(); GO.visible = true; applyOC(t); return okeysOC(); }, D: () => DO,
       set: (k, v) => { if (k in OF && typeof v === "string") OF[k] = v; return OF[k]; } };
   }

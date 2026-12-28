@@ -59,7 +59,7 @@
         };
         // a flat piece with a picture of blood, its edge clear; the face toward +z (turn it as a plane), or up (flat: on a floor)
         const dmat = (kind, seed) => new MeshPhysicalMaterial({ map: tex(kind, seed), transparent: true, alphaTest: 0.04, depthWrite: false, roughness: 0.26, metalness: 0, clearcoat: 0.25,
-          clearcoatRoughness: 0.2, envMapIntensity: 0.4, specularIntensity: 0.35, emissive: 0xffffff, emissiveMap: tex(kind, seed), emissiveIntensity: 0.4, /* BLOOD_RED_702: גם בקיר שבצל הדם אדום כהה, ולא שחור */ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+          clearcoatRoughness: 0.2, envMapIntensity: 0.4, specularIntensity: 0.35, emissive: 0xffffff, emissiveMap: tex(kind, seed), emissiveIntensity: 0.6, /* BLOOD_RED_702: גם בקיר שבצל הדם אדום כהה, ולא שחור */ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
         const decal = (kind, w, h, seed, flat) => {
           const m = dmat(kind, seed);
           const g = new PlaneGeometry(w, h || w);
