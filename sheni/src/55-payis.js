@@ -515,12 +515,15 @@
       const adj = !!(SH.mokedGates && SH.mokedGates.mode === "adjacent");   // the Rosh's second reading of the house's gates: the gate to the chel in its east wall
       const camOpen = [[30, 62, -160], [-14, 14, -90]];   // MOKED_NORTH_503: פניו הצפוניים של בית המוקד עשר אמות צפונה יותר (30-courts.js)                     // the north side by night: the court's wall, Beit HaMoked and its stairs from the chel
       const camMokedN = [[-18, 37, -120], [-18, 17, -89]];                  // before its gate to the chel
-      const camMokedIn = [[-18, 52, -86], [-18, 16.6, -66]], camMokedNear = [[-18, 41, -78], [-18, 17, -64]];   // into its holy half (the roofs are off)
+      // PAYIS_NEAR_702 (M-022, הסריקה הכללית): עד עכשיו עמדה העין עשרים עד שלושים וחמש אמות מעל העיגול, והתקרבה רק באמצע הפייס - והמצנפת שנלקחת ומוחזרת,
+      // האצבעות והמניין נראו כנקודות. עכשיו היא יורדת אל העיגול בתחילת כל פייס, ועומדת קרוב עד סופו; ובפייס של שלושה עשר היא מתרחקת מעט
+      // כשמתחלקות העבודות, כדי שכל השמות ייראו
+      const camMokedIn = [[-18, 40, -80], [-18, 16.6, -65]], camMokedNear = [[-18, 29.5, -71.5], [-18, 16, -61.3]];   // into its holy half (the roofs are off)
       const camMokedS = [[-7, 34, -45], [-15.5, 18, -56]];                   // before its gate to the court (PAYIS_EYE_G12: from the side and lower - from straight above the front step hid the torch-bearers as they came out of the wicket)
       const camCourt = [[30, 230, 170], [30, 16, 35]], fovCourt = 38;       // the court from high in the south: the way behind the house and by the south, and the way by the north-east and the east
       const camMeet = [[62, 52, -20], [81, 17, 18]];
       const gzCam = (e, l) => [[e[0], e[1], e[2] + GZD], [l[0], l[1], l[2] + GZD]];   // PAYIS_PLACE_603
-      const camGazit = gzCam([86.6, 53, -57.5], [86.3, 16.6, -67.6]), camGazitNear = gzCam([88.8, 37.5, -60.6], [86, 16.2, -65.6]), camGazit13 = gzCam([88.6, 46, -56.6], [86.1, 15.8, -64.8]);   // the ring and the winners' tags above the caption
+      const camGazit = gzCam([84.5, 28, -59.2], [85.3, 13.5, -70.4]), camGazitNear = gzCam([86.2, 24.5, -60.7], [86.3, 14.8, -68]), camGazit13 = gzCam([86.2, 26.5, -59.8], [86.3, 15.2, -67.8]), camGazitTags = gzCam([86.3, 32, -60], [86.3, 14.4, -65.8]);   // the ring; the winners' tags above the caption
       // the altar where the rows "מקום המזבח" and "מידות המזבח" now put it (40-altar.js): the ramp's middle line and its shift
       const PL = SH.altarPlace, adz = PL && PL.dz && typeof PL.dz[PL.current] === "number" ? PL.dz[PL.current] : 0;
       const yose = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), rx = 55.5 + (yose ? 2 : 0), rz = adz + (yose ? -4 : 0);
@@ -613,7 +616,7 @@
         walkIn(T1, inTor, [-13.95, Y, -59.8], 0, 3);
         enterRing(MK, [-21.6, LV.KOH, -66.3], N, 0.8, 4.2);   // FLOOR_211: from beside the hearth, not through it
         t += 5.6;
-        cam(15.5, camMokedNear[0], camMokedNear[1]);
+        cam(2.4, camMokedNear[0], camMokedNear[1], 2.2);
         const d1 = lottery(MK, N, 4, 60, 0, { ring: T_RING + " — תפארת ישראל: בחצי בית המוקד שבקודש", hat: T_HAT, fingers: T_FING, num: numTxt("שישים"), count: "מונה והולך: ", win: "״הפיסו, זכה מי שזכה״ (תמיד א, ב) — " + T_WIN }, ["תורם את המזבח"]);
         t += d1;
         clearWins(0);
@@ -656,14 +659,15 @@
       cap(0, "״לשכת הגזית… פייס במזרחה, וזקן יושב במערבה״ (יומא כה.)");
       t += 3.6;
       if (reading !== "tamid") {
-        cam(15.5, camGazitNear[0], camGazitNear[1]);
+        cam(2.4, camGazitNear[0], camGazitNear[1], 2.2);
         const d1 = lottery(GZ, N, 4, 60, 0, { ring: T_RING, hat: T_HAT, fingers: T_FING, num: numTxt("שישים"), count: "מונה והולך: ", win: "הפייס הראשון: מי תורם את המזבח — " + T_WIN }, ["תורם את המזבח"]);
         t += d1;
         clearWins(0);
         cam(2.5, camGazit[0], camGazit[1]);
       }
       {
-        cam(15.9, camGazit13[0], camGazit13[1]);
+        cam(2.8, camGazit13[0], camGazit13[1], 2.2);
+        cam(27.8, camGazitTags[0], camGazitTags[1], 1.8);
         const d2 = lottery(GZ, N, 11, 100, 0.4, { ring: "הפייס השני: ״מי שוחט, מי זורק, מי מדשן מזבח הפנימי, מי מדשן את המנורה, מי מעלה אברים לכבש…״ (תמיד ג, א)", hat: T_HAT, fingers: T_FING, num: numTxt("מאה"),
           count: "מונה והולך: ", win: "רמב״ם (תמידין ד, ו): ״הפיס השני זוכין בו שלשה עשר על סדר עמידתן״" }, ROLES);
         t += d2 + 0.4;
@@ -695,7 +699,7 @@
       ev(0, () => stripes(P.avnet !== "butz"));
       cam(2.6, camGazit[0], camGazit[1], 2.4);
       {
-        cam(15.5, camGazitNear[0], camGazitNear[1]);
+        cam(2.4, camGazitNear[0], camGazitNear[1], 2.2);
         const d3 = lottery(GZ, NEW, 2, 60, 0, { ring: "הפייס השלישי: ״אמר להם, חדשים לקטרת באו והפיסו״ (תמיד ה, ב) — רמב״ם: ״מי שלא הקטיר קטרת מימיו יבוא ויפיס״", hat: T_HAT, fingers: T_FING, num: numTxt("שישים"),
           count: "מונה והולך: ", win: "״הפיסו, זכה מי שזכה״ (תמיד ה, ב) — זכה בקטורת" }, ["מקטיר קטורת"]);
         t += d3;
@@ -720,7 +724,7 @@
       });
       t += 4.4;
       {
-        cam(15.5, camGazit13[0], camGazit13[1]);
+        cam(2.4, camGazitNear[0], camGazitNear[1], 2.2);
         const d4 = lottery(GZ, N, 7, 100, 0, { ring: "הפייס הרביעי: ״חדשים עם ישנים באו והפיסו, מי מעלה אברים מן הכבש למזבח״ (תמיד ה, ב)", hat: T_HAT, fingers: T_FING, num: numTxt("מאה"),
           count: "מונה והולך: ", win: "רמב״ם (תמידין ד, ח): ״הפיסו וזכה מי שזכה״" }, ["מעלה אברים למזבח"]);
         t += d4;
