@@ -433,6 +433,7 @@
     // הכלים ומרחקיהם - בחירות מודל: ״המוצג כאן להמחשה בלבד״, לא מקומם ולא גודלם ביחס לבניין. הלשונות - אות באות מן הספרייה (תמיד 88,
     // מידות 89, ערכין 134)
     //@@include kel-kit
+    //@@include ash-kit
     // EXH_APART_700 (יוני, 17.12.2026 16:53: ״כל הכלים בתצוגת יחיד נכנסו אחד בתוך השני וצריך להרחיקם האחד מן השני״): מרחק 6.4 (היה 5.2),
     // וכל כלי עד 3.6 אמות לרוחב (היה 4.4) - בין כלי לכלי לפחות 2.8 אמות (היו 0.8)
     const EXH_AT = [104, 0, 150], EXH_SP = 6.4, EXH_H = 0.9, EXH_W = 3.6;   // EXH_BIG_603: מרחק 5.2 ושולחן נמוך (עד 6.0.2: 3.4 ו־1.6) - לכלים המוגדלים
@@ -1457,38 +1458,12 @@
       // שלא תתגלגל במדרון הכבש״; היכין (818:562, 564): ״ואת קערותיו מתרגמינן וית פסכתרוותיה״, ״מחזקת לתך הוא ט״ו סאין שהוא חצי כור״.
       // לכן: סיר גדול ורחב, פתוח מלמעלה (כופין אותו על הגחלים ועל השרץ), עם שתי שרשרות משני צדיו, ובתוכו אפר. לתך - כמאה וחמישים ליטר
       // (בשיעור סאה כשמונה עד עשרה ליטר): קוטר כאמה וחצי וגובה כשלושה רבעי אמה. המתכת, צורת הדפנות ואורך השרשרות - בחירת מודל
-      const ASHM = (() => {   // the ash: grey-white, finer and darker spots, a few unburnt bits
-        // (כמו התפוח - ״האפר צריך להיות כדשן שחור״, יוני 10.11.2026; 40-altar.js ashMat): שחור, כתמים כהים ובהירים מעט, גרגרים שחורים
-        // ומעט נקודות בהירות, ושברי פחם. עד הסריקה של 18.12 - אפור בהיר, שלא התאים לתפוח שממנו נלקח
-        const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d"); c.fillStyle = "#232120"; c.fillRect(0, 0, 256, 256);
-        let q = 29; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-        for (let k = 0; k < 9000; k++) { const t = rn(); c.fillStyle = t < 0.45 ? "#1a1918" : t < 0.8 ? "#3a3734" : t < 0.95 ? "#55514c" : "#9a958c"; c.globalAlpha = 0.35 + rn() * 0.5; const z = 0.6 + rn() * 1.8; c.fillRect(rn() * 256, rn() * 256, z, z); }
-        for (let k = 0; k < 160; k++) { c.fillStyle = "rgba(" + Math.round(2 + rn() * 10) + "," + Math.round(2 + rn() * 9) + "," + Math.round(2 + rn() * 8) + ",0.95)"; const z = 1 + rn() * 2.6; c.fillRect(rn() * 256, rn() * 256, z, z * (0.6 + rn() * 0.9)); }   // bits of charcoal
-        c.globalAlpha = 1; const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = RepeatWrapping; tx.colorSpace = SRGBColorSpace; tx.repeat.set(2, 2);
-        return std(0xffffff, { roughness: 1, map: tx, bumpMap: tx, bumpScale: 0.5 });
-      })();
+      // the ash: finer and darker spots, a few unburnt bits (shared/frag/ash-kit.js)
+      // (כמו התפוח - ״האפר צריך להיות כדשן שחור״, יוני 10.11.2026; 40-altar.js ashMat): שחור, כתמים כהים ובהירים מעט, גרגרים שחורים
+      // ומעט נקודות בהירות, ושברי פחם. עד הסריקה של 18.12 - אפור בהיר, שלא התאים לתפוח שממנו נלקח
+      const ASHM = tm_ashMat({ base: "#232120", spots: ["#1a1918", "#3a3734", "#55514c", "#9a958c"] });
       MAT.ash = ASHM;
-      // ASH_ROUND_700 (יוני, 20.12.2026, על הוצאת הדשן - תמונה של ערמת הדשן שבשפך הדשן: פירמידה מרובעת; ובתוך הפסכתר בלטו פינות אפורות
-      // מדפנותיו): ערמה עגולה - טבעות סביב מרכז, ושוליה על הקרקע. עד עכשיו לוח מרובע שפינותיו (מחוץ לעיגול) נשארו שטוחות, ובשמונה משבצות
-      // נראתה הערמה כפירמידה
-      const ashMound = (R, H, seg, seed) => {   // a heap of ash: round, uneven, with soft lumps
-        const NR = Math.max(4, seg), NA = Math.max(16, seg * 4), pos = [0, H, 0], uv = [0.5, 0.5], idx = [];
-        let q = seed; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-        for (let r = 1; r <= NR; r++) {
-          const d = r / NR;
-          for (let k = 0; k < NA; k++) {
-            const t = (k / NA) * Math.PI * 2, x = Math.cos(t) * R * d * (1 + (r < NR ? (rn() - 0.5) * 0.06 : 0)), z = Math.sin(t) * R * d;
-            const h = r === NR ? 0 : H * Math.pow(1 - d * d, 1.3) + 0.04 * H * Math.sin(x * 7 / R + z * 3 / R) * (1 - d) + (rn() - 0.5) * 0.05 * H * (1 - d);
-            pos.push(x, h, z); uv.push(0.5 + x / (2 * R), 0.5 + z / (2 * R));
-          }
-        }
-        const V = (r, k) => (r === 0 ? 0 : 1 + (r - 1) * NA + (k % NA));
-        const tri = (a, b, c) => { const ay = pos[a * 3 + 1], bx = pos[b * 3] - pos[a * 3], bz = pos[b * 3 + 2] - pos[a * 3 + 2], cx = pos[c * 3] - pos[a * 3], cz = pos[c * 3 + 2] - pos[a * 3 + 2]; if (bz * cx - bx * cz >= 0) idx.push(a, b, c); else idx.push(a, c, b); return ay; };   // (פנים כלפי מעלה)
-        for (let k = 0; k < NA; k++) tri(0, V(1, k), V(1, k + 1));
-        for (let r = 1; r < NR; r++) for (let k = 0; k < NA; k++) { tri(V(r, k), V(r + 1, k), V(r + 1, k + 1)); tri(V(r, k), V(r + 1, k + 1), V(r, k + 1)); }
-        const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(pos, 3)); gg.setAttribute("uv", new Float32BufferAttribute(uv, 2)); gg.setIndex(idx);
-        gg.computeVertexNormals(); return gg;
-      };
+      const ashMound = tm_ashMound;   // ASH_ROUND_700; ASH_KIT_702: ערמה עגולה ולא אחידה (shared/frag/ash-kit.js)
       prop("psk", (() => {
         const g = new Group(), cu = tm_copper(0xb7823e, 0.4, { metalness: 0.8 });   // VESSEL_KIT_702: הנחושת של כל הבית (עד כאן חום כהה)
         const prof = [[0.001, 0], [0.5, 0], [0.66, 0.08], [0.74, 0.3], [0.76, 0.62], [0.8, 0.7], [0.78, 0.72], [0.72, 0.66], [0.7, 0.3], [0.62, 0.11], [0.001, 0.06]].map(([x, y]) => new Vector2(x, y));

@@ -1099,20 +1099,45 @@
       [T.haza0, PV7("chatat-haza", "״ומזה מדמה על קיר המזבח למטה מאמצעו״ (ז, ו) — למטה מחוט הסיקרא. רש״י (מנחות ב:): ״אוחז בגוף העוף ומעלה ומוריד בכח והדם ניתז מעצמו״")],
       [T.mitz0, PV7("chatat-mitz", "״ושירי הדם מתמצים על היסוד״ (ז, ו). ברטנורא (זבחים ו, ד): ״שמקרב בית מליקתו למזבח ודחקו בקיר והדם מתמצה ויורד ליסוד״")]
     ]; };
+    // SCAN_702 (A-038, A-040): עין שהולכת עם הכהן. P - הדרך; s0, v - מתי יצא ובאיזו מהירות; ta עד tb - מתי; off(q, rest) - מקום העין ביחס אליו (x, גובה מעל רגליו, z; rest - כמה נשאר לו
+    // ללכת); ty - הגובה שהיא מביטה אליו, מעל רגליו: נמוך יותר - והוא גבוה יותר בתמונה, מעל כתובית ארוכה
+    const follow7 = (P, s0, v, ta, tb, off, ty = 1.7) => {
+      const out = [], n = Math.max(1, Math.ceil((tb - ta) / 1.1)), at = (t) => along(P, Math.min(P.len, Math.max(0, (t - s0) * v))), yAt = (t) => [-0.5, 0, 0.5].reduce((a, d) => { const q = at(t + d); return a + fl(q[0], q[1], F + 14, 30) / 3; }, 0);
+      for (let i = 0; i <= n; i++) { const t = ta + (tb - ta) * i / n, q = at(t), y = yAt(t), o = off(q, P.len - (t - s0) * v); out.push([t, [q[0] + o[0], y + o[1], q[1] + o[2]], [q[0], y + ty, q[1]]]); }
+      return out;
+    };
+    const upOff7 = (q) => [8.4, 4.6, Math.min(6.4, 57.4 - q[1])];   // בעלייה בכבש: מדרום־מזרח; ובתחתיתו - ממזרח, שלא תעמוד בתוך השער שבדרום
+    const outOf = (A, r, h) => { const cx = (A.x0 + 71.5) / 2, cz = (A.z1 - 19.5) / 2 + A.D; return (q) => { const dx = q[0] - cx, dz = q[1] - cz, l = Math.hypot(dx, dz) || 1; return [dx / l * r, h, dz / l * r]; }; };   // מבחוץ: מאמצע המזבח והלאה
+    // בדרך המהירה סביב המזבח (פי שלושה): העין מבחוץ ומלמעלה, ומסתובבת רק כמה שצריך כדי שהמזבח לא יסתיר אותו - היא נשארת במקומה עד שהוא פונה שישים מעלות ממנה (כך אינה חגה סביב
+    // המזבח הלוך ושוב). r - מרחקה ממנו, h - גובהה מעליו
+    const lazy7 = (A, P, r, h) => {
+      const cx = (A.x0 + 71.5) / 2, cz = (A.z1 - 19.5) / 2 + A.D, n = Math.max(2, Math.ceil(P.len / 0.5)), B = [], C = [], D7 = Math.PI / 3; let prev = null;
+      for (let i = 0; i <= n; i++) { const q = along(P, P.len * i / n); let a = Math.atan2(q[1] - cz, q[0] - cx); if (prev != null) a = prev + Math.atan2(Math.sin(a - prev), Math.cos(a - prev)); B.push(prev = a); }
+      let c = B[0]; { const e = B[Math.min(n, 30)] - B[0]; c += clamp(e, -D7, D7) * 0.8; }   // (מתחילה מעט לפניו)
+      for (const a of B) { if (a - c > D7) c = a - D7; else if (c - a > D7) c = a + D7; C.push(c); }
+      return (q, rest) => { const i = clamp((P.len - rest) / P.len * n, 0, n), w = 28; let s = 0, m = 0; for (let k = -w; k <= w; k += 4) { const j = clamp(Math.round(i + k), 0, n); s += C[j]; m++; } const a = s / m; return [Math.cos(a) * r, h, Math.min(Math.sin(a) * r, 59 - q[1])]; };
+    };
     const keys = () => {
       const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = times();
       // at each horn the eye stands out beside him, on his right (the hand that gives), a little above: his arm, the horn and its edge seen
       const WY = ways(A), side = (k) => { const c = WY.corner[k], h = A.horns[k], th = Math.atan2(h[0] - c[0], h[1] - c[1]), rx = -Math.cos(th), rz = Math.sin(th), o = A.out[k];
         return [V(c[0] + rx * 5.2 + o[0] * 1.6, F + 10.6, c[1] + rz * 5.2 + o[1] * 1.6), V(h[0] + o[0] * 0.3, F + 9.0, h[1] + o[1] * 0.3)]; };
-      const ramp = [V(77, F + 15, 33), V(59, F + 3, 27)], se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
-      const down = [V(A.x0 + 4, F + 26, A.z1 + 36), V(A.x0 + 16, F + 3, A.z1 + 8)], low = [V(A.x0 - 9.5, F + 5.6, A.z1 + 2.2), V(A.x0 + 1.2, F + 3.6, A.z1 - 3.2)];   // (the bird's blood below the red line, the sovev over it)
+      const se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
+      const low = [V(A.x0 - 8.2, F + 6.4, A.z1 + 1.6), V(A.x0 + 1.4, F - 0.6, A.z1 - 0.8)];   // (the bird's blood below the red line, the sovev over it)
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
       // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
       // והציפורן), והעוף מעט מעל אמצע התמונה - הכתובית למטה; wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
       const bz9 = birdZ(A), hx9 = A.x0 - 0.06, holdV = [V(hx9 + 0.6, F + 2.25, bz9 - 0.05), V(hx9 + 0.05, F + 1.87, bz9 + 0.07)], neckV = MK.mode !== "out" ? [V(hx9 - 0.09, F + 2.16, bz9 + 0.62), V(hx9 + 0.03, F + 1.92, bz9 + 0.12)] : [V(hx9 + 0.56, F + 2.12, bz9 + 0.12), V(hx9 + 0.03, F + 1.92, bz9 + 0.08)], wallV = [V(A.x0 + 0.02, F + 2.82, bz9 + 1.18), V(A.x0 + 0.74, F + 1.96, bz9 - 0.02)], wallL = [V(A.x0 - 0.42, F + 2.9, bz9 + 1.8), V(A.x0 + 0.7, F + 1.55, bz9 + 0.02)];   // wallL - בזמן המיצוי: גם הנזילה, והיסוד שתחתיה
-      return [[0, ...ramp], [T.horn[0] - 3, ...ramp], [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
+      // SCAN_702 (A-038): העין הולכת עם הכהן - בעלייה בכבש, ובירידה אל היסוד (לרש״י הוא חוזר סביב כל הסובב, כשלושים שניות). עד כאן עמדה רחוק ובמקומה: בתחילה לא היה בתמונה, ואחר כך
+      // היה זעיר, ורוב הדרך חזרה הסתיר אותו המזבח
+      const PU = hw(A, WY.up), PD = hw(A, WY.down), vUp = Math.max(V_UP, PU.len / (T.horn[0] - T.up0 - 0.2));
+      const oD = outOf(A, 9.5, 5.4), upK = follow7(PU, T.up0, vUp, 0, T.horn[0] - 2.6, upOff7);
+      // בסוף, בדרך ליסוד שליד הכבש, העין מאחוריו מדרום - ממערב עומדת המכונה של הכיור; ומשם בחיתוך אל המבט הקרוב, ממערב
+      const dn0 = follow7(PD, T.down0, V_DOWN, T.down0 + 1.2, T.pour0 - 2.0, (q, rest) => { const a = oD(q), w = sm((26 - rest) / 7); return [lerp(a[0], 1.0, w), lerp(a[1], 5.2, w), lerp(a[2], 9.5, w)]; }, -0.5), dnE = dn0[dn0.length - 1];
+      const dnK = dn0.concat([[T.pour0 - 1.55, dnE[1], dnE[2]], [T.pour0 - 1.5, ...low]]);
+      return [...upK, [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
         [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
-        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
+        ...dnK, [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
     };
     // ===== START, STOP
     const W = () => SH.walk;
@@ -1182,8 +1207,14 @@
         const g = new Group(), mk = (geo, m) => { const q = new Mesh(geo, m); q.castShadow = true; q.userData.noPick = true; g.add(q); return q; };
         const gD = KKx2.white(new CylinderGeometry(0.14, 0.123, 1, 12, 1, true).translate(0, 0.5, 0)), gK = KKx2.white(new SphereGeometry(0.14, 12, 8)), P = {};
         for (const sd of [1, -1]) P[sd] = { th: mk(gD, KKx2.mRobe), sh: mk(gD, KKx2.mRobe), kn: mk(gK, KKx2.mRobe), ft: mk(KFx.footG[sd], KKx2.mSkin) };
+        // SCAN_702 (A-041): הכתונת מכסה את שתי הברכיים יחד, והיא רצופה מן המותניים ועד הקרסוליים (עד כאן נראו מתחת לגופו שני כדורים לבנים וגלילים). lapG - שרוול שחתכו מלבן שפינותיו עגולות, וקצהו סגור
+        const lapG = (() => { const N = 28, r = 0.15, w = 0.19, pos = [], uv = [], idx = [], ring = (y) => { for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); pos.push(c * r + (Math.abs(c) < 1e-6 ? 0 : Math.sign(c)) * w, y, s * r); uv.push(i / N, y * 0.5); } };
+          ring(0); ring(1); ring(1); pos.push(0, 1, 0); uv.push(0.5, 0.5); const M = N + 1, e = 3 * M;
+          for (let i = 0; i < N; i++) idx.push(i, M + i, i + 1, i + 1, M + i, M + i + 1, e, 2 * M + i + 1, 2 * M + i);
+          const q = new BufferGeometry(); q.setAttribute("position", new Float32BufferAttribute(pos, 3)); q.setAttribute("uv", new Float32BufferAttribute(uv, 2)); q.setIndex(idx); q.computeVertexNormals(); return KKx2.white(q); })();
+        const lap = { th: mk(lapG, KKx2.mRobe), sh: mk(lapG, KKx2.mRobe), kn: mk(KKx2.white(new CapsuleGeometry(0.15, 0.38, 8, 18).rotateZ(Math.PI / 2)), KKx2.mRobe) };
         K.G.add(g);
-        K.kn = { g, P, feet: K.G.children.filter((q) => q.isMesh && (q.geometry === KFx.footG[1] || q.geometry === KFx.footG[-1])), up: new Vector3(0, 1, 0), d: new Vector3() };
+        K.kn = { g, P, lap, m4: new Matrix4(), vx: new Vector3(1, 0, 0), vz: new Vector3(), feet: K.G.children.filter((q) => q.isMesh && (q.geometry === KFx.footG[1] || q.geometry === KFx.footG[-1])), up: new Vector3(0, 1, 0), d: new Vector3() };
       }
       K.kn.g.visible = on;
       for (const f of K.kn.feet) f.visible = !on;
@@ -1195,6 +1226,9 @@
         seg(Q.th, Hp, Kp); Q.kn.position.set(Kp[0], Kp[1], Kp[2]); seg(Q.sh, Kp, [Ap[0], Ap[1] + 0.02, Ap[2] + 0.1]);
         Q.ft.rotation.set(Math.PI / 2, 0, 0); Q.ft.position.set(Ap[0], Ap[1] - 0.01 * FS, Ap[2] - 0.15 * FS);
       }
+      const kx = (0.14 + 0.06 * low + 0.14) / 0.34, N = K.kn, sleeve = (m, a2, b2, sx) => { const d = N.d.set(0, b2[0] - a2[0], b2[1] - a2[1]), n = d.length() || 1e-6; d.multiplyScalar(1 / n); N.vz.crossVectors(N.vx, d).normalize(); m.position.set(0, a2[0], a2[1]); m.quaternion.setFromRotationMatrix(N.m4.makeBasis(N.vx, d, N.vz)); m.scale.set(sx, n, 1); };
+      const hY = Math.max(hy, drop + 0.16), kY = drop + 0.1, kZ = hz + kz, aY = drop + 0.29, aZ = Math.min(hz + kz - 0.4 * FS, hz - 0.06) + 0.1;
+      sleeve(N.lap.th, [hY, hz], [kY, kZ], kx); sleeve(N.lap.sh, [kY, kZ], [aY, aZ], (0.15 + 0.15 * low + 0.1) / 0.34); N.lap.kn.position.set(0, kY, kZ); N.lap.kn.scale.set(kx, 1, 1);
     };
     const BKo = tm_bloodKit(GO);
     const mkO = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || GO).add(o); return o; };
@@ -1214,7 +1248,10 @@
         for (let i = 0; i < 9; i++) { const f = mkO(new SphereGeometry(1, 6, 4).scale(0.2, 0.05, 0.55), feath, crop), an = i * 0.7; f.position.set(Math.sin(an) * 0.8, -0.75 - 0.05 * (i % 3), 0.55 + Math.cos(an) * 0.6); f.rotation.set(0.5, an, 0); } }
       for (let i = 0; i < 3; i++) { const g = mkO(new TorusGeometry(0.42 - 0.07 * i, 0.12, 8, 18, 4.6), gut, crop); g.position.set(0.25 * (i - 1), 0.25, -0.75 - 0.2 * i); g.rotation.set(1.2 + 0.3 * i, 0.4 * i, 0.4); }
       crop.position.copy(DO.cropAt);
-      DO.hole = mkO(new SphereGeometry(1, 14, 8).scale(1.0, 0.5, 0.9), BKo.mat, bg); DO.hole.position.set(0, -1.72, 3.55); DO.hole.rotation.x = -0.7; DO.hole.visible = false;   // מקום המוראה אחר שהוסרה
+      // SCAN_702 (A-042): פתח לא אחיד, ועור ונוצות קטנות קרועים סביבו (עד כאן עיגול אדום חלק)
+      { const g = new SphereGeometry(1, 26, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), f = 1 + 0.16 * Math.sin(a * 3 + 0.7) + 0.11 * Math.sin(a * 5 + 2.1) + 0.07 * Math.sin(a * 9); p.setXYZ(i, x * f * 0.98, y * 0.42, z * f * 0.86); } g.computeVertexNormals(); DO.hole = mkO(g, BKo.mat, bg);
+        for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2 + (i % 3) * 0.13, r = 0.98 + (i % 4) * 0.07, f = mkO(new SphereGeometry(1, 7, 5).scale(0.17 + (i % 3) * 0.04, 0.05, 0.36 + (i % 4) * 0.07), feath, DO.hole); f.position.set(Math.cos(a) * r, 0.02 - (i % 2) * 0.09, Math.sin(a) * r * 0.9); f.rotation.set(0, Math.PI / 2 - a, 0); f.rotateX(-0.25 - (i % 3) * 0.16); f.castShadow = false; } }
+      DO.hole.position.set(0, -1.72, 3.55); DO.hole.rotation.x = -0.7; DO.hole.visible = false;   // מקום המוראה אחר שהוסרה
       DO.cleft = mkO(new SphereGeometry(1, 12, 8).scale(0.32, 0.35, 3.4), BKo.mat, bg); DO.cleft.position.set(0, 2.25, -0.4); DO.cleft.visible = false;
       DO.sB = mkO(new SphereGeometry(1, 18, 10).scale(2.6, 0.5, 4.2), salt, bg); DO.sB.position.set(0, 2.2, -0.4); DO.sB.visible = false;
       DO.sH = mkO(new SphereGeometry(1, 14, 8).scale(1.0, 0.35, 1.0), salt, DO.R.b.up); DO.sH.visible = false;
@@ -1511,22 +1548,24 @@
     ]; };
     const okeys = () => {
       const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = otimes(), P = OPL(A), yS = F + 6.0;
-      const foot = [V(67, F + 12.5, 45), V(56, F + 2.2, 38.5)], ramp = [V(79, F + 13, 33), V(68, F + 5, 20)];   // (the small ramp, up to the sovev)
+      // SCAN_702 (A-040): העין הולכת עם הכהן - בעלייה, ובדרך אל בית הדשן ובחזרה, סביב המזבח (עד כאן - מבט רחוק וקבוע: הכהן זעיר, וברוב הדרך המזבח מסתיר אותו)
+      const OW = oways(A), upK = follow7(hw(A, ways(A).up), T.up0, V_UP, 0, T.at - 1.5, upOff7), over7 = (P) => lazy7(A, P, 11, 12.5),
+        dnK = follow7(hw(A, OW.down), T.d0, VF, T.d0 + 1.0, T.d1 - 1.1, over7(hw(A, OW.down))), bkK = follow7(hw(A, OW.up), T.u0, VF, T.u0 + 1.0, T.u1 - 1.1, over7(hw(A, OW.up)));
       const close = [V(P.c[0] + 2.1, yS + 2.75, P.c[1] + 2.5), V(P.c[0] + 0.3, yS + 1.95, P.c[1] + 0.3)];   // before him, outside the corner, a little above: his face, his hands, the bird
       const saltV = [V(P.salt[0] - 0.35, F + 10.75, P.step[1] + 0.95), V(P.salt[0] + 0.33, F + 9.5, P.step[1] - 0.02)];   // MELIKA_702: מעל המזבח, מולו - ידו והמלח (עד כאן מאחוריו, וזרועו הסתירה)   // from the north-east, above: his arm and the heap
       // MELIKA_702: העוף עתה בגודלו - ולכן העין קרובה: Y(x, y, z) - נקודה במסגרת של הכהן העומד בקרן (פניו לדרום־מזרח): x לשמאלו, z לפניו
       const Y = (x, y, z) => V(P.c[0] + (x + z) * Math.SQRT1_2, yS + y, P.c[1] + (z - x) * Math.SQRT1_2);
       const holdV = [Y(0.03, 2.25, 1.2), Y(-0.07, 1.87, 0.65)], neckV = MK.mode !== "out" ? [Y(-0.61, 2.16, 0.52), Y(-0.11, 1.92, 0.64)] : [Y(-0.11, 2.12, 1.17), Y(-0.07, 1.92, 0.64)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
-      const below = [V(P.knee.wall + 2.1, F + 6.15, P.knee.z + 1.75), V(P.knee.wall + 0.1, F + 5.35, P.knee.z - 0.05)];   // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
+      const below = [V(P.knee.wall + 3.5, F + 7.3, P.knee.z + 2.9), V(P.knee.wall - 0.1, F + 5.75, P.knee.z - 0.15)];   // SCAN_702 (A-041): רחוק וגבוה יותר - גם ראשו וכתפיו בתמונה
+      // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
       const fire = [V(P.pyre[0] + 8, F + 15.5, P.pyre[1] + 9.5), V(P.pyre[0] + 2.5, F + 10.5, P.pyre[1] + 3.5)];
       const high = [V(P.c[0] + 4.2, yS + 6.2, P.c[1] - 0.6), V(P.c[0] - 0.2, yS + 2.0, P.c[1] - 0.9)];   // high, outside the corner (the way between the close eyes)
-      const tripV = [V(84, F + 24, 44), V(57, F + 3, 18)];   // the whole altar and the ramp, from the south-east, high
       const desh = [V(P.deshen[0] + 3.05, F + 4.0, P.deshen[1] - 1.5), V(P.deshen[0] + 0.6, F + 1.3, P.deshen[1] + 0.2)];
       // (מן הכריעה אל המלח, ומן השסיעה אל המלח - דרך מבט גבוה מחוץ לקרן: בדרך הישרה העין עברה דרך הכהן)
-      return [[0, ...foot], [3.5, ...foot], [8, ...ramp], [T.at - 3, ...ramp], [T.at + 0.2, ...holdV], [T.st0 - 0.9, ...holdV], [T.st0 + 0.1, ...neckV], [T.sep + 0.4, ...neckV], [T.tk0 + 0.4, ...partV], [T.kn0 + 0.1, ...partV], [T.kn0 + 0.9, ...below], [T.kn1, ...below],   // (הכריעה נראית מבחוץ: מלמעלה, בתחילתה, הכהן נראה כשוכב)
+      return [...upK, [T.at + 0.2, ...holdV], [T.st0 - 0.9, ...holdV], [T.st0 + 0.1, ...neckV], [T.sep + 0.4, ...neckV], [T.tk0 + 0.4, ...partV], [T.kn0 + 0.1, ...partV], [T.kn0 + 0.9, ...below], [T.kn1, ...below],   // (הכריעה נראית מבחוץ: מלמעלה, בתחילתה, הכהן נראה כשוכב)
         [T.hk1 + 0.6, ...below],
         [T.kn3 + 0.1, ...high], [T.hs0 + 0.6, ...saltV], [T.hs1 - 0.3, ...saltV], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.4, ...cropV], [T.cr1 + 0.2, ...cropV],
-        [T.d0 + 1.2, ...tripV], [T.d1 - 1.0, ...tripV], [T.p0 - 0.2, ...desh], [T.p1, ...desh], [T.u0 + 1.0, ...tripV], [T.u1 - 0.8, ...tripV],
+        ...dnK, [T.p0 - 0.2, ...desh], [T.p1, ...desh], ...bkK,
         [T.sh0 - 0.6, ...cropV], [T.tr1, ...cropV], [T.bs0 + 0.2, ...high], [T.bs0 + 0.9, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
     };
     // ===== OF_CHATAT_502 (יוני, 10.12.2026: ״צריך גם הדגמה לחטאת העוף. תכניס את זה, עולת העוף, חטאת העוף, בסלש כזה, באותה הדגמה, שיראו
