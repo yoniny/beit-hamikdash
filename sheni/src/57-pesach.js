@@ -1411,7 +1411,8 @@
       const hx = ROWS[1].x, zH = Z_HEAD, zE = Z_END;   // PESACH_ROWS_701: השורה השנייה במקומה החדש (48 עד עכשיו)
       const head = [[hx + 4.0, F + 4.1, zH + 1.4], [hx + 0.2, F + 1.6, zH - 0.7]];
       const L1 = LAMB_P(1), T1 = [L1[0] + D.throatL.x, L1[1] + D.throatL.z];   // RING_NECK_501: the second row's lamb by its ring - the neck in it, the cut and the bowl
-      const near = [[T1[0] - 0.5, F + 3.9, T1[1] - 2.5], [T1[0], F + 0.35, T1[1]]];   // (FABLE_SCAN_500 F15: higher - over the company's heads, not beside them)   // PESACH_SHECHITA_488: the second row's lamb, bound, close
+      // SCAN_702 (A-025): מדרום־מערב ומעט למעלה - השוחט הכפוף, הטלה שבטבעת, הכהן שבא לקבל, ובני החבורה עומדים מאחוריהם (עד כאן מלמעלה ומקרוב, מעל גבו: לא היה ברור מי עושה מה)
+      const near = [[T1[0] - 3.5, F + 4.8, T1[1] + 3.4], [T1[0] + 0.15, F + 0.55, T1[1] - 0.2]];   // (FABLE_SCAN_500 F15: higher - over the company's heads, not beside them)   // PESACH_SHECHITA_488: the second row's lamb, bound, close
       const mid1 = [[hx + 3.8, F + 4.0, rowZ(5) + 1.4], [hx + 0.3, F + 1.8, rowZ(6)]];
       // GOLD_ROW_501 (יוני, 9.12.2026: ״למה תוך כדי ההדגמה של הספלים לא רואים את הספלי זהב?... אולי צריך לעשות שורה-שורה״): המבט
       // עובר משורה של כסף (x 48) לשורה של זהב (x 56), מצד מערב שלה (בין השורות) - ״שורה שכלה כסף כסף, ושורה שכלה זהב זהב״
@@ -1423,7 +1424,7 @@
       const altarWide = [[68, 23, -18 + aZ], [51, 17.5, -9 + aZ]];
       const h7 = hookAt(1), hooks = [[h7[0] + 4.0, F + 2.9, h7[2] + 1.75], [h7[0] + 0.05, F + 1.5, h7[2] + 0.42]], hooksWide = [[62, 24, -38 + sZ], [52, 17.5, -51 + sZ]];
       const sticks = [[64.5, F + 3.6, -46.5], [66.5, F + 1.9, -52]];
-      const ex = [[64, 30, -38], [86, 16, -4]];
+      const ex = [[64, 30, -38], [86, 16, -4]], turn1 = [[72, 33, -30], [77, 16, 6]], turn2 = [[82, 38, -12], [56, 16, 5]];   // SCAN_702 (A-028): turn1, turn2 - מן השער אל המבט הרחב העין מסתובבת דרך דרום, ומה שהיא רואה תמיד לפניה (עד כאן הביטה לרגע ישר למטה)
       return [
         [0, ...wide], [3.5, ...wide],
         [c0.t0 + 0.8, ...gate], [c0.lock - 0.6, ...gate],
@@ -1441,9 +1442,9 @@
           ...(() => { const sp = altP(58.0, 30), yS = fl(sp[0], sp[1]); return [[c0.emu0 + 4.3, [sp[0] - 1.6, yS + 4.0, sp[1] + 4.4], [sp[0] + 0.2, yS + 1.6, sp[1] - 0.1]], [c0.emu0 + 4.0 + SALT_P, [sp[0] - 1.6, yS + 4.0, sp[1] + 4.4], [sp[0] + 0.2, yS + 1.6, sp[1] - 0.1]]]; })(),   // PESACH_SALT_702
           [c0.emu0 + 5.7 + SALT_P, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]], [c0.emu0 + 8.0 + SALT_P, [e1[0], F + 13.6, e1[1]], [l1[0], F + 10.3, l1[1]]]]; })(),
         [c0.exit0 - 1.8, ...hooksWide], [c0.exit0 + 0.6, ...ex], [c1.t0 + 2, ...ex],
-        [c1.lock + 0.4, ...wide], [c1.slay + 1, ...head], [c1.slay + RCV + SW * 2.5, ...mid1], [c1.slay + PASS_LEN - THR - 0.5, ...altarEnd], [c1.slay + PASS_LEN + 1.5, ...altarEnd],
+        [c1.t0 + 3.1, ...turn1], [c1.t0 + 4.3, ...turn2], [c1.lock + 0.4, ...wide], [c1.slay + 1, ...head], [c1.slay + RCV + SW * 2.5, ...mid1], [c1.slay + PASS_LEN - THR - 0.5, ...altarEnd], [c1.slay + PASS_LEN + 1.5, ...altarEnd],
         [c1.exit0 - 0.5, ...hooksWide], [c1.exit0 + 0.8, ...ex], [c2.t0 + 2, ...ex],
-        [c2.lock + 0.4, ...wide], [c2.slay + 1, ...mid1], [c2.slay + PASS_LEN - THR - 0.5, ...altarWide], [c2.exit0, ...altarWide],
+        [c2.t0 + 3.1, ...turn1], [c2.t0 + 4.3, ...turn2], [c2.lock + 0.4, ...wide], [c2.slay + 1, ...mid1], [c2.slay + PASS_LEN - THR - 0.5, ...altarWide], [c2.exit0, ...altarWide],
         [c2.exit0 + 1, ...ex], ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0 + 0.9, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 3.7, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 4.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]], [T.cup1 - 0.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]]] : []), ...(() => { const A = D.amah, V = A.view, X = A.X, z = A.ZW, wd = [[94, 66, 24], [42, 16, 6]], n1 = [V([X + 3.9, F + 4.7, z - 7.4]), V([X - 1.0, F + 1.95, z - 0.5])], n2 = [V([X + 3.3, F + 4.3, z - 6.6]), V([X - 0.9, F + 1.6, z - 0.9])], dn = [V([31, F + 18, 36]), V([45, F + 0.6, 62.0])]; return [[T.wash0 + 0.4, ...wd], [T.wash0 + 4.9, ...wd], [T.wash0 + 6.6, ...n1], [T.wash0 + 9.3, ...n1], [T.wash0 + 10.2, ...n2], [T.wash0 + 12.6, ...n2], [T.wash0 + 13.9, ...dn], [T.wash1, ...dn]]; })(),   // AMAH_OPEN_702: העזרה כולה; ליד הנקב - הפקק, הכהן והשליפה; ושוב העזרה כולה כשהיא מתנקה
         
         // PESACH_ROAST_488: over the mount to the oven, by it, and over its mouth - the spit, the hooks, the lamb in the fire's light

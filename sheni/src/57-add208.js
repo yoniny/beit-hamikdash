@@ -5522,7 +5522,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1;
         plus(d, b, t);
       };
-      const keys = () => { const dz = altDzB(), cr = BKC(), C = [cr.bx + 1.1, cr.bz - 1.75 + dz], SO = [[C[0] - 0.4, 22.5, C[1] + 8.7], [C[0] - 0.4, 17.4, C[1] + 0.2]];   // (SO - the corner from the south)
+      const keys = () => { const dz = altDzB(), cr = BKC(), C = [cr.bx + 1.1, cr.bz - 1.75 + dz];
+        // SCAN_702 (A-037): העין שמדרום לקרן עמדה בתוך הכיור עצמו, ושפת הנחושת שלו חצתה את התמונה כקו אדום. עכשיו, כשהכיור שם, היא
+        // עומדת לפניו (מצפונו), מעט נמוך יותר, באותה זווית; ובדרך אליה היא עוברת ממזרח לו
+        const KL = SH.kiyorLayout, kr = KL && KL.B && KL.D ? KL.D / 2 + 1.2 : 0, inK = kr > 0 && Math.hypot(C[0] - 0.4 - KL.B[0], C[1] + 8.7 - KL.B[1]) < kr;
+        const soX = C[0] + (inK ? 0.3 : -0.4), soD = inK ? Math.max(5, KL.B[1] - kr - C[1]) : 8.7, SO = [[soX, 17.4 + 5.1 * soD / 8.7 + (inK ? 0.3 : 0), C[1] + soD], [C[0] - 0.4, 17.4, C[1] + 0.2]];   // (SO - the corner from the south)
         return [
           [0, [22, RPb.yf + 5, RPb.zf + 18], [0, RPb.yf + 1.5, RPb.zf + 2]], [2.2, [20, RPb.yAt(RPb.zf - 12) + 5, RPb.zf - 4], [0, RPb.yAt(RPb.zf - 18) + 1.5, RPb.zf - 18]], [3.4, [20, RPb.yAt(RPb.zf - 28) + 5, RPb.zf - 22], [0, RPb.yAt(RPb.zf - 34) + 1.5, RPb.zf - 36]], [T.gate - 0.4, [12, 6, 352], [0, 2, 338]],
           [T.take + 0.2, [4, 5, 343], [0, 3, 333]],   // (MOUNT_SEEN_430: nearer the gate's middle - the eye goes in through the opening after them, not through the wall beside it)
@@ -5534,8 +5538,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             const MP = mountP(), tm0 = T.take + 0.2, tm1 = T.ezn0, Pm = (t) => at2(MP, (t - tm0) / (tm1 - tm0));
             let Lm = 0, Lx = 0; for (let i = 1; i < MP.length; i++) { const l = Math.hypot(MP[i][0] - MP[i - 1][0], MP[i][1] - MP[i - 1][1]); if (MP[i - 1][1] > 290.5) Lx += l; Lm += l; }
             const tX = tm0 + (tm1 - tm0) * Lx / Lm, follow = (t, dx, dy, dz, lx, lz) => { const q = Pm(t); return [t, [q[0] + dx, dy, q[1] + dz], [q[0] + lx, 1.5, q[1] + lz]]; };
-            return [[tm0 + 0.9, [-4, 8, 296], [-2.5, 3, 320]], [tX + 0.9, [-12, 24, 252], [-6, 2, 280]],
-              follow(tm0 + (tm1 - tm0) * 0.5, 26, 30, 24, -8, -20), follow(tm1 - 1.5, 22, 22, 20, -5, -14),
+            // SCAN_702 (A-035): מן הסטיו והלאה העין לפניהם ולצדם, ממזרח ומקרוב, כל הדרך אל הסורג (עד כאן מגובה שלושים אמה ומרחוק: הם נראו כנקודות)
+            return [[tm0 + 0.9, [-4, 8, 296], [-2.5, 0.8, 318]], [tX - 0.4, [-2.5, 8.5, 280], [-4, 1.2, 299]], [tX + 0.25, [7, 10, 265.5], [-4.2, 1.4, 282]], [tX + 0.9, [15, 11.5, 255.5], [-4.4, 1.5, 265]],
+              follow(tm0 + (tm1 - tm0) * 0.5, 18, 12, 8, -3, -5), follow(tm1 - 1.5, 17, 13, 12, -3, -9),
               ...(tyt() ? [[T.ezn0, [g + 26, 14, 122], [g + 1, 3, 92]], [T.ezn0 + 1.5, [g + 20, 14, 100], [g + 1, 4, 78]], [T.ezn0 + 5, [g + 16, 20, 100], [g + 1, 6, 74]]]
                 : (() => { const { ex, rf } = BKW.geo(), { xT, xf } = rf;   // BIKKURIM_WAY_420: the soreg's opening, along the chel, the ramp's foot, up the ramp
                   const d = ex > xf ? -1 : 1;   // DALK_TYT_440: ahead of him - west when the Delek is east of the foot
@@ -5550,6 +5555,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
                 const W2 = wayNow(T.dove), q = W2 ? at2(W2[0], clamp2((T.dove - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [38.3, 45, Math.PI], y = hAt(q[0], q[1], 30);
                 const E = [q[0] + 4.2, y + 3.6, q[1] + 4.8], L = [q[0] + 0.2, y + 2.1, q[1] + 0.3];   // (nearer: the doves were too small to see)
                 return [[T.dove - 0.5, E, L], [T.dove + 1.7, E, L]]; })()); })(),
+          ...(inK ? [[T.corner - 0.95, [KL.B[0] + kr + 1.2, 21, KL.B[1] + 0.6], [C[0] + 0.4, 17.8, C[1] + 1.5]]] : []),
           [T.corner - 0.5, SO[0], SO[1]],   // BIK_PLUS_487: from the south, clear of the laver's machine (until now from the south-west, through it)
           // HANDS_K: the waving from his left side, at the hands' height - the four hands under the basket, the two men whole to the waist
           ...(KF ? (() => { const yE = 2.62, fx = Math.sin(yE), fz = Math.cos(yE), lx = Math.cos(yE), lz = -Math.sin(yE), bx = cr.bx + fx * 0.78, bz = cr.bz + dz + fz * 0.78, y0 = hAt(cr.bx, cr.bz + dz, 30);
@@ -5557,7 +5563,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             const E = [bx - lx * 3.7, y0 + 2.4, bz - lz * 3.7], Lk = [bx, y0 + 2.05, bz];
             return [[T.wave0 - 0.2, E, Lk], [T.wave1 + 0.4, E, Lk], [T.put, SO[0], SO[1]]]; })()
             : [[T.wave0 + 0.6, SO[0], SO[1]], [T.put, SO[0], SO[1]]]),
-          [T.bow1, SO[0], SO[1]], [T.exit0 - 0.2, SO[0], SO[1]], [T.end, [C[0] - 0.4, 24.5, C[1] + 8.4], [C[0] - 0.2, 17.2, C[1] + 0.5]]   /* (higher; the laver stands just south of SO) */
+          [T.bow1, SO[0], SO[1]], [T.exit0 - 0.2, SO[0], SO[1]], [T.end, [soX, SO[0][1] + 2, C[1] + soD - 0.3], [C[0] - 0.2, 17.2, C[1] + 0.5]]   /* (higher; the laver stands just south of SO) */
         ]; };
       const caps = () => [
         [0, "״והשור הולך לפניהם, וקרניו מצופות זהב, ועטרת של זית בראשו״ (ביכורים ג, ג); ״החליל מכה לפניהם עד שמגיעין להר הבית״ (ג, ד) — עולים בכבש שלפני שער חולדה"],
