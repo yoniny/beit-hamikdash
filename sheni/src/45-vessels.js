@@ -735,28 +735,16 @@
       const lathe = (prof, seg) => new LatheGeometry(prof.map((p) => new Vector2(p[0], p[1])), seg);
       // the ornaments, each about its own foot at y 0, h high: a cup (a narrow goblet opening upward), a knob (an apple, radius r), a flower (a
       // calyx opening upward, its lip turned out, cut into six petals; s scales its width)
-      const cup = (h) => lathe([[0, 0], [0.026, 0], [0.026, h * 0.3], [0.042, h * 0.6], [0.068, h * 0.92], [0.076, h], [0.06, h], [0.034, h * 0.7], [0.018, h * 0.42], [0, h * 0.4]], 10);
-      const knob = (h, r) => { const s = new SphereGeometry(1, 12, 8); s.scale(r, h / 2, r); s.translate(0, h / 2, 0); return s; };
-      const flower = (h, s = 1) => {
-        const f = lathe([[0, 0], [0.04 * s, 0], [0.042 * s, h * 0.4], [0.082 * s, h * 0.8], [0.105 * s, h], [0.09 * s, h], [0.062 * s, h * 0.78], [0.044 * s, h * 0.5], [0, h * 0.48]], 18);
-        const p = f.attributes.position;
-        for (let i = 0; i < p.count; i++) {
-          const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = Math.min(1, Math.max(0, (y / h - 0.35) / 0.65)), c = Math.cos(6 * Math.atan2(x, z));
-          p.setXYZ(i, x * (1 + 0.26 * t * c), y + 0.14 * h * t * (c - 1) / 2, z * (1 + 0.26 * t * c));   // the petals: wider and higher at their tips
-        }
-        f.computeVertexNormals();
-        return f;
-      };
+      const cup = tm_menCup, knob = tm_menKnob, flower = tm_menFlower;   // MENORAH_KIT_702
       const group3 = (top, up, q) => {                                   // the last three tefachim (0.5) under a lamp: three cups, a knob, a flower
         const at = (d, g) => add(g, top.x - up.x * d, top.y - up.y * d, top.z - up.z * d, q, true);
         for (let i = 0; i < 3; i++) at(0.5 - 0.095 * i, cup(0.095));
         at(0.215, knob(0.125, 0.07));
         at(0.09, flower(0.09));
       };
-      for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 2; add(new CylinderGeometry(0.06, 0.075, 0.1, 8), Math.cos(a) * 0.3, 0.05, Math.sin(a) * 0.17); }   // the three feet
-      add(new BoxGeometry(0.9, 0.2, 0.5), 0, 0.2, 0);                                  // the base "כמין תבה"
+      for (const g of tm_menBase()) add(g, 0, 0, 0);                                   // the base "כמין תבה" and the three feet under it (MENORAH_KIT_702)
       add(flower(0.2, 1.35), 0, 0.3, 0, null, true);                                   // the lowest flower ("עד ירכה עד פרחה"), at the foot of the shaft
-      add(new CylinderGeometry(0.04, 0.04, 2.7, 10), 0, 1.65, 0);                      // the shaft, y 0.3..3
+      add(tm_menRod(0.04, 2.7), 0, 1.65, 0);                      // the shaft, y 0.3..3
       const KNOB_R = MEN_T / 2 * 1.05;                                                 // the knobs of one tefach: the 6th tefach's and the three that carry the branches
       add(cup(MEN_T), 0, 5 * MEN_T, 0, null, true);                                    // the 6th tefach: the cup on the shaft, its knob and its flower beside it (the book)
       add(knob(MEN_T, KNOB_R), -0.12, 5 * MEN_T, 0, null, true);
@@ -770,11 +758,11 @@
           const root = new Vector3(0, yk, 0), top = new Vector3(sx * LAMPX[k], 3, 0), up = top.clone().sub(root), len = up.length();
           up.normalize();
           const q = new Quaternion().setFromUnitVectors(UPV, up);
-          add(new CylinderGeometry(0.032, 0.032, len, 8), (root.x + top.x) / 2, (root.y + top.y) / 2, 0, q);   // the straight branch
+          add(tm_menRod(0.032, len), (root.x + top.x) / 2, (root.y + top.y) / 2, 0, q);   // the straight branch
           group3(top, up, q);                                                          // its three cups, knob and flower
         }
       });
-      for (const dx of [-3, -2, -1, 0, 1, 2, 3]) add(new CylinderGeometry(0.115, 0.071, 0.16, 8), dx * LAMP_R, 3.08, 0);   // the seven lamps ("נרתיה"); MENOROT_305: 0.13, 0.08 until 3.0.4
+      for (const dx of [-3, -2, -1, 0, 1, 2, 3]) add(tm_menLamp(), dx * LAMP_R, 3.08, 0);   // the seven lamps ("נרתיה"); MENOROT_305: 0.13, 0.08 until 3.0.4
       // LAMPS_MIDDLE_211 (stage ב, point 25; the user: V): "'אל מול פני המנורה יאירו שבעת הנרות' - מלמד שהיו מצדדין פניהם כלפי נר
       // אמצעי" (Menachot 98b); Rashi: the middle one "פי הפתילה כלפי מערב", "ושאר הפתילות מצודדות פיהן כלפי האמצעי". Each side lamp has
       // a spout (its wick's mouth) toward the middle; the middle lamp's spout (toward the west) is drawn apart (midSpout), for it turns
@@ -808,7 +796,6 @@
     const menorahGold = vsl_goldStd(int_almondTex(), { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55, bumpScale: 0.06 });
     const vesselGold = vsl_goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
     const crownMat = vsl_goldStd(int_crownTex(), { bumpScale: 0.7, roughness: 0.3 });
-    const fretMat = vsl_goldStd(int_fretTex(), { alphaTest: 0.5, side: DoubleSide, roughness: 0.25 });
     const silver = (tex, bump) => vsl_std(vsl_greyTex(tex), { color: 0xF4F4F8, metalness: 0.55, roughness: 0.3, envMapIntensity: 1.5, emissive: 0x6a6a72, emissiveIntensity: 0.6, bumpScale: bump || 0 });   // 1.5.0: brighter (the user: "כהה מדי")
     // 1.9.5 (the user: "בבעץ, והצבע גם צריך להיות כזה"): the colour of tin - a light silvery grey with a cool cast, matt; it was a dark
     // grey-brown (0x9a9892 with almost no light of its own), which read as iron or wood
@@ -957,19 +944,9 @@
     // the golden altar: a gold cube of 1 x 1 x 2 with its four horns (Ex 30:2 "ממנו קרנתיו") and the crown rail (Ex 30:3 "זר זהב סביב")
     {
       const ALT_W = 1, ALT_TOP = 2, ALT_HORN_H = INT_TEF, ALT_H = ALT_TOP - ALT_HORN_H, ALT_HORN = 0.18;
-      const hw = ALT_W / 2, hp = hw - ALT_HORN / 2;
-      const gold = [], fret = [];
-      const box = (arr, w, h, d, x, y, z) => { const b = uvWorldBox(new BoxGeometry(w, h, d), w, h, d); b.translate(ALT.x + x, FLA + y + h / 2, ALT.z + z); arr.push(b); };
-      box(gold, ALT_W, ALT_H, ALT_W, 0, 0, 0);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(gold, ALT_HORN, ALT_HORN_H + 0.06, ALT_HORN, sx * hp, ALT_H - 0.06, sz * hp);   // GOLD_ONE_701: הקרנות נכנסות מעט לתוך הגג, בלי קו ביניהן ובין הדופן
-      const FH = 0.09, FT = 0.012, FL2 = ALT_W - 2 * ALT_HORN, fz = hw - FT / 2 - 0.004;
-      for (const sz of [-1, 1]) box(fret, FL2, FH, FT, 0, ALT_H, sz * fz);
-      for (const sx of [-1, 1]) box(fret, FT, FH, FL2, sx * fz, ALT_H, 0);
-      const altMesh = new Mesh(mergeGeometries(gold), vesselGold);
-      altMesh.castShadow = altMesh.receiveShadow = true;
-      g.add(altMesh);
-      const fretMesh = new Mesh(mergeGeometries(fret), fretMat);
-      g.add(fretMesh);
+      // GOLD_ALTAR_702 (gold-altar.js): עמודי פינה, לוחות מפותחים וזר של עלים (עד כאן - תיבה חלקה ופס דק). המידות והקרנות - כמו שהיו
+      const GA = tm_goldAltarG(ALT_W, ALT_H, ALT_HORN, ALT_HORN_H);
+      for (const q of [GA.body, GA.crown]) { const m = new Mesh(q.translate(ALT.x, FLA, ALT.z), vesselGold); m.castShadow = m.receiveShadow = true; g.add(m); }
       // 1.5.0: the incense smoke rising perfectly straight from seven coals to the ceiling - "מתמר ועולה כמקל" (Yoma 38a; 53a "עד שמגיע
       // לשמי קורה"), the First Temple's display (int_smokeParts): a core and a halo plane, turned toward the camera, the wisps flow upward
       const smokeParts = int_smokeParts();

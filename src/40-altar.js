@@ -693,20 +693,12 @@
       // SHITIN_CLEAR_503 (הערות יוני 12.2026, 17: ״השיתין קצת מסתתרים תחת כבש היסוד״): הבור זז אמה ומחצה מערבה מן הקרן — מחוץ לכבש
       // היסוד שבשיטת התוספות (שיורד מן הקרן דרומה), ועדיין סמוך לקרן; השובל הרטוב נמשך מן הקרן אליו
       const PR = 0.6, PX = SHX - PR - 0.9, PZ = SHZ + PR + 0.2, PD = 1.6;
-      const holeMat = new MeshBasicMaterial({ color: 0x0b0907, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-      const disc = new Mesh(new CircleGeometry(PR, 32).rotateX(-Math.PI / 2), holeMat);
-      disc.position.set(PX, F + 0.012, PZ);
-      disc.name = "pitMouth";
+      // PIT_702 (pit-kit.js; סריקת ״מה עוד גס״, 28.12.2026: ״עיגול שחור שטוח על הרצפה, נראה כמו כתם״): פי הבור - רואים בו את קירותיו יורדים אל החושך; ומסביבו - שפה של אבנים קשתיות
+      const disc = new Mesh(new CircleGeometry(PR, 40), tm_pitMat({ R: PR, D: 5, row: 0.36, c: 0xcdbf9f, k: 0.62 }));
+      disc.rotation.x = -Math.PI / 2; disc.position.set(PX, F + 0.012, PZ);
+      disc.name = "pitMouth"; disc.receiveShadow = true;
       shitinG.add(disc);
-      const wallM = M2.stone.clone();
-      wallM.side = BackSide;
-      wallM.color.multiplyScalar(0.45);
-      const wall = new Mesh(new CylinderGeometry(PR, PR, PD, 32, 1, true), wallM);   // the pit's wall, seen down its mouth
-      wall.position.set(PX, F - PD / 2 + 0.01, PZ);
-      shitinG.add(wall);
-      const rim = new Mesh(new TorusGeometry(PR + 0.04, 0.05, 6, 32).rotateX(Math.PI / 2), M2.stoneSmooth);   // a low stone lip round the mouth
-      rim.position.set(PX, F + 0.02, PZ);
-      shitinG.add(rim);
+      { const n = 11, a = 2 * Math.PI / n - 0.035, S = new Shape(); S.absarc(0, 0, PR + 0.3, -a / 2, a / 2, false); S.absarc(0, 0, PR - 0.015, a / 2, -a / 2, true); const G = new ExtrudeGeometry(S, { depth: 0.05, bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.018, bevelSegments: 2, curveSegments: 5 }).rotateX(-Math.PI / 2), im = new InstancedMesh(G, M2.stoneSmooth, n), m = new Matrix4(), e = new Euler(), q = new Quaternion(), one = new Vector3(1, 1, 1), v = new Vector3(); for (let i = 0; i < n; i++) im.setMatrixAt(i, m.compose(v.set(PX, F + 0.012 + 0.006 * (i % 3), PZ), q.setFromEuler(e.set(0, i * 2 * Math.PI / n, 0)), one)); im.castShadow = im.receiveShadow = true; im.name = "pitRim"; shitinG.add(im); }
       const wet = new MeshBasicMaterial({ color: 0x3a2a1c, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
       const tdx = PX - SHX, tdz = PZ - SHZ, tl = Math.hypot(tdx, tdz);
       const trail = new Mesh(new PlaneGeometry(0.35, tl).rotateX(-Math.PI / 2), wet);   // "ויורדין מן המזבח ולרצפה ושותתין שם" - the wet trail into it
@@ -1269,10 +1261,10 @@
     // 1.2.8 (the user: "לבית ראשון הוסף תוך ציון שלא מאומת"): THE RUBUVA - the window 1 x 1 in the west side of the ramp (Rambam Beit
     // HaBechirah 2:14, of the Second Temple's altar; Zevachim 62b "רבובה היתה"). No source places it in Solomon's altar - told on the label.
     {
-      const darkMat = new MeshBasicMaterial({ color: 0x0f0c08 });
+
       const rx = ACX - 8 - 0.05, rz = ACZ + S / 2 + 14;   // the ramp is 16 wide (RW above); the window mid-way along it, near the ground
       H2.box(g, 0.1, 1.5, 1.5, M2.altarStone, rx, F + 0.15, rz);
-      H2.box(g, 0.1, 1, 1, darkMat, rx - 0.04, F + 0.4, rz);
+      { const w = new Mesh(new PlaneGeometry(1, 1), tm_pitMat({ box: [1, 1], D: 2.4, row: 0.5, c: 0xe9e2d2, k: 0.7 })); w.rotation.y = -Math.PI / 2; w.position.set(rx - 0.055, F + 0.9, rz); w.receiveShadow = true; g.add(w); }   // PIT_702: חלון שרואים את עומקו (עד כאן - ריבוע שחור)
       // UNVERIFIED_S1 (scan 1, finding 17; the user's decision): no source found in Otzaria that speaks of the rubuva in the First Temple's
       // ramp (37 places of "רבובה", none of them of the First Temple) - "לא נמצא מקור ישיר לבית ראשון" instead of "לבית ראשון לא מאומת"
       ctx.labels.push({ text: "רבובה — חלון בכבש (רמב״ם ב, יד; לא נמצא מקור ישיר לבית ראשון)", x: rx - 2, y: F + 3.2, z: rz, size: 1.2 });

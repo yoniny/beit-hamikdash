@@ -132,3 +132,33 @@
   // הנחת גאומטריה כגוף: ← Mesh
   function tm_put(par, g, m, x, y, z, ry) { const q = new Mesh(g, m); q.position.set(x, y, z); if (ry) q.rotation.y = ry; q.castShadow = q.receiveShadow = true; par.add(q); return q; }
   // ===== FURN_702 END
+  // BENCH_ARC_702: ספסל קשתי של עץ - ספסלי הדיינים (לשכת הגזית בשתי השיטות, ושתי הסנהדראות הקטנות). עד כאן - גוש אחד של עץ מן הרצפה ועד המושב. עכשיו: לוח מושב ששפתיו מעוגלות וסיביו לאורך הקשת, חישוק
+  // תחתיו, ורגליים חרוטות עם קושרת בין כל זוג. I, O - נקודות השפה הפנימית והחיצונית [x, z], זוג לכל תחנה; H - גובה המושב. הרוחב, הגובה והקו - כמו שהיו
+  function tm_arcBenchG(I, O, H, step) {
+    const n = I.length, L = [0], G = [], mid = (k) => [(I[k][0] + O[k][0]) / 2, (I[k][1] + O[k][1]) / 2]; for (let k = 1; k < n; k++) { const a = mid(k - 1), b = mid(k); L.push(L[k - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    const at = (k, side, d) => { const w = Math.hypot(O[k][0] - I[k][0], O[k][1] - I[k][1]) || 1, t = (side ? w - d : d) / w; return [I[k][0] + (O[k][0] - I[k][0]) * t, I[k][1] + (O[k][1] - I[k][1]) * t]; };
+    const band = (sec) => {   // sec: חתך סגור - [0 מן השפה הפנימית / 1 מן החיצונית, המרחק ממנה, הגובה]; לכל צלע של החתך קודקודים משלה, והנורמלים חלקים לאורך הקשת
+      const P = [], U = [], X = [], m = sec.length, pt = (j, k) => { const q = at(k, sec[j][0], sec[j][1]); return [q[0], sec[j][2], q[1]]; }; let v = 0;
+      for (let j = 0; j < m; j++) { const j2 = (j + 1) % m, A = pt(j, 0), B = pt(j2, 0), len = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]), b = P.length / 3; for (let k = 0; k < n; k++) { P.push(...pt(j, k), ...pt(j2, k)); U.push(L[k] / 2, v, L[k] / 2, v + len / 2); } for (let k = 0; k < n - 1; k++) { const a = b + 2 * k; X.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } v += len / 2 + 0.013; }
+      for (const k of [0, n - 1]) { const b = P.length / 3; for (let j = 0; j < m; j++) { P.push(...pt(j, k)); U.push(sec[j][1] / 2, sec[j][2] / 2); } for (let j = 1; j < m - 1; j++) { if (k) X.push(b, b + j + 1, b + j); else X.push(b, b + j, b + j + 1); } }
+      let V = 0; const g3 = (i) => [P[3 * i], P[3 * i + 1], P[3 * i + 2]]; for (let i = 0; i < X.length; i += 3) { const [a, b, c] = [g3(X[i]), g3(X[i + 1]), g3(X[i + 2])]; V += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }
+      if (V < 0) for (let i = 0; i < X.length; i += 3) { const t = X[i + 1]; X[i + 1] = X[i + 2]; X[i + 2] = t; }
+      const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(X); g.computeVertexNormals(); return g;
+    };
+    const T = 0.17, e = 0.045, ap = Math.min(0.24, (H - T) * 0.35), B0 = H - T - ap, B1 = H - T;
+    G.push(band([[0, e, H - T], [0, 0, H - T + e], [0, 0, H - e], [0, e * 0.3, H - e * 0.3], [0, e, H], [1, e, H], [1, e * 0.3, H - e * 0.3], [1, 0, H - e], [1, 0, H - T + e], [1, e, H - T]]));
+    for (const s of [0, 1]) G.push(band([[s, 0.1, B0], [s, 0.1, B1], [s, 0.16, B1], [s, 0.16, B0]]));
+    const N = Math.max(2, Math.round(L[n - 1] / (step || 1.7)));
+    for (let i = 0; i <= N; i++) {
+      const w = 0.16 + (L[n - 1] - 0.32) * i / N; let k = 0; while (k < n - 2 && L[k + 1] < w) k++; const t = (w - L[k]) / Math.max(1e-6, L[k + 1] - L[k]), lp = (Q) => [Q[k][0] + (Q[k + 1][0] - Q[k][0]) * t, Q[k][1] + (Q[k + 1][1] - Q[k][1]) * t], a = lp(I), b = lp(O), W = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / W, uz = (b[1] - a[1]) / W;
+      for (const d of [0.14, W - 0.14]) G.push(tm_vkLeg(H - T, 0.075, 12).translate(a[0] + ux * d, 0, a[1] + uz * d));
+      G.push(tm_plank(W - 0.28, 0.07, 0.05).rotateY(-Math.atan2(uz, ux)).translate((a[0] + b[0]) / 2, Math.min(0.24, (H - T) * 0.35), (a[1] + b[1]) / 2));
+    }
+    return tm_mgN(G);
+  }
+  // KEY_702: מפתח של נחושת, תלוי מראשו (y 0) ויורד L: טבעת לתליה, צווארון, קנה חרוט ושיניים. עד כאן - מוט של שש צלעות וקובייה
+  function tm_keyG(L) {
+    const G = [new TorusGeometry(0.024, 0.0065, 9, 26).translate(0, -0.028, 0), tm_vkLathe([[0.004, -L], [0.0125, -L + 0.004], [0.014, -L + 0.012], [0.0105, -L + 0.02], [0.0098, -L * 0.5], [0.0108, -0.085], [0.017, -0.08], [0.017, -0.073], [0.0115, -0.069], [0.0185, -0.063], [0.0185, -0.056], [0.008, -0.05]], 14, {})];
+    const b = (w, h, x, y) => G.push(tm_vkBox(w, 0.0125, 0.002, [[0.002, y], [0, y + 0.002], [0, y + h - 0.002], [0.002, y + h]], { top: true, bot: true, k: 2 }).translate(x, 0, 0)); b(0.022, 0.056, 0.018, -L + 0.022); for (const y of [0.022, 0.0435, 0.065]) b(0.02, 0.013, 0.038, -L + y); b(0.008, 0.03, 0.05, -L + 0.022);
+    return tm_mgN(G);
+  }

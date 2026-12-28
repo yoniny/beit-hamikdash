@@ -2222,6 +2222,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       ctx.shared.xcardWalk = (on) => {
         if (on && isPhone() && panel.style.display !== "none") burger.click();
         if (on && xOpen && isPhone()) setXMin(true);
+        // WALK_MENU_702 (סריקה C-014, 28.12.2026: בחלון של 900 פיקסלים הכרטיס עמד בהליכה באמצע התמונה, על מה שלפני ההולך): ההכרעה ״כרטיס חייב להיות פתוח במצב הליכה״ נשארת; בחלון צר התפריט נסגר בתחילת ההליכה, והכרטיס
+        // עומד במקומו, בימין, והאמצע פנוי. ☰ פותח אותו; ובסוף ההליכה הוא חוזר מעצמו
+        const narrowW = (window.innerWidth || 0) < 1180;
+        if (on && !isPhone() && narrowW && xOpen && panel.style.display !== "none" && PANES.mode() !== "auto") { ctx.shared.xcardWalk.menu = true; burger.click(); }
+        else if (!on && ctx.shared.xcardWalk.menu) { ctx.shared.xcardWalk.menu = false; if (panel.style.display === "none") burger.click(); }
         ctx.shared.xcardPlace();
         // WALK_CARD_OPEN_603 (יוני, 14.12.2026: ״כרטיס חייב להיות פתוח במצב הליכה - ולפחות בבית המוקד היא לא. תבדוק רוחבית״): במחשב
         // הכרטיס נשאר פתוח בתחילת ההליכה (עד כאן התקפל לכותרתו כשעמד באמצע התמונה); מקומו - ליד הלוח, בצד, צר כדי שלא יכסה את התמונה

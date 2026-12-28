@@ -1768,7 +1768,7 @@
         for (const q of [P, T]) G0.add(q);
         P.add(tentsP, housesP, fence); T.add(tentsT, housesT, davidT, tower); G0.add(pilgrims);
         // the square: a floor of beaten earth
-        H2.box(P, C.w, 0.25, C.d, floorM, C.x, gy, C.z);
+        { const b = H2.box(P, C.w, 0.25, C.d, floorM, C.x, gy, C.z); b.material = groundOf(b.geometry, C.x, C.z, 0xe2cfa6); }
         // Rashi's mound: the low wall round it and the earth within, high in the middle and falling to every side
         const LW = 2.0, LT = 0.9;
         for (const [sx, sz, lx, lz] of [[0, -1, C.w, LT], [0, 1, C.w, LT], [-1, 0, LT, C.d], [1, 0, LT, C.d]]) H2.box(T, lx, LW, lz, stoneM, C.x + sx * (hx - LT / 2), gy, C.z + sz * (hz - LT / 2));
@@ -1776,17 +1776,19 @@
         // a natural rounded hill: broad and round on top, its sides falling to the low wall (a dome, (1 - m²)^0.75), a little uneven
         // (the hill to 0.8 of the way to the low wall; a level ring of earth inside the wall round its foot)
         // its crown level (TOP) - David's houses stand on it ("ועליו בנה דוד בתים", Rashi there), the houses on the ground, not over the slope
-        const HR = 0.8, TOPH = 5.6, moundH = (lx, lz) => { const m = Math.min(1, Math.hypot(lx / (hx - LT), lz / (hz - LT)) / HR); return LW - 0.2 + Math.min(TOPH, 7.0 * Math.pow(1 - m * m, 0.75) + 0.3 * Math.sin(lx * 0.7) * Math.cos(lz * 0.45) * (1 - m)); };
+        // TEL_702 (סריקת ״מה עוד גס״, 28.12.2026: ״כיפה חלקה ומושלמת״): קו המתאר של התל אינו אליפסה מדויקת, ובצדדיו שקעים ובליטות; הגובה, הראש השטוח והחומה הנמוכה - כמו שהיו
+        const HR = 0.8, TOPH = 5.6, mR = (lx, lz) => { const a = Math.atan2(lz / (hz - LT), lx / (hx - LT)); return Math.hypot(lx / (hx - LT), lz / (hz - LT)) / HR * (1 + 0.05 * Math.sin(3 * a + 0.7) + 0.035 * Math.sin(5 * a + 2.1)); };
+        const moundH = (lx, lz) => { const m = Math.min(1, mR(lx, lz)); return LW - 0.2 + Math.min(TOPH, 7.0 * Math.pow(1 - m * m, 0.75) + (0.3 * Math.sin(lx * 0.7) * Math.cos(lz * 0.45) + 0.55 * tm_rockN(lx * 0.34, 3.1, lz * 0.34)) * (1 - m) * Math.min(1, m * 2)); };
+        const groundOf = (geo, x, z, hex) => { const u = geo.attributes.uv, q = geo.attributes.position; for (let i = 0; i < q.count; i++) u.setXY(i, (q.getX(i) + x) * 3.1, (q.getZ(i) + z) * 3.1); u.needsUpdate = true; const m = M2.ground ? M2.ground.clone() : new MeshStandardMaterial({ roughness: 1 }); m.color.setHex(hex); return m; };   // אדמה של ממש, במידת העולם (עד כאן - צבע חלק)
         // the hill (the coordinator's note: a clear hill, not a blur): a body of earth with its own light and shade and shadow, rising out of a
         // level floor of beaten earth in a clear line; stones on its sides; on its crown a level floor and a low retaining wall round it
-        const mR = (lx, lz) => Math.hypot(lx / (hx - LT), lz / (hz - LT)) / HR;
         {
           const IW = C.w - 2 * LT, ID = C.d - 2 * LT;
-          const fl = new Mesh(new PlaneGeometry(IW, ID).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0xc8b48d, roughness: 1 })); fl.position.set(C.x, gy + LW - 0.2 + 0.01, C.z); fl.receiveShadow = true; T.add(fl);   // the level floor round the hill
+          const flG = new PlaneGeometry(IW, ID).rotateX(-Math.PI / 2), fl = new Mesh(flG, groundOf(flG, C.x, C.z, 0xe2cfa6)); fl.position.set(C.x, gy + LW - 0.2 + 0.01, C.z); fl.receiveShadow = true; T.add(fl);   // the level floor round the hill
           const geo = new PlaneGeometry(IW, ID, 44, 70).rotateX(-Math.PI / 2), ps = geo.attributes.position;
           for (let i = 0; i < ps.count; i++) { const lx = ps.getX(i), lz = ps.getZ(i); ps.setY(i, mR(lx, lz) >= 1 ? LW - 0.2 - 0.3 : moundH(lx, lz)); }   // outside its foot - under the floor
           geo.computeVertexNormals();
-          const mm = new Mesh(geo, new MeshStandardMaterial({ color: 0xa88d5c, roughness: 1 })); mm.position.set(C.x, gy, C.z); mm.castShadow = mm.receiveShadow = true; T.add(mm);
+          const mm = new Mesh(geo, groundOf(geo, C.x, C.z, 0xc9ad7c)); mm.position.set(C.x, gy, C.z); mm.castShadow = mm.receiveShadow = true; T.add(mm);
           if (typeof tm_terrainRaycast === "function") tm_terrainRaycast(mm, 44, 70);   // WALK_CITY_483: the mound is the walker's now - its 6,000 triangles by the cell
           // stones on its sides
           const sg = tm_rockGeo(51, 1).scale(0.32, 0.32, 0.32), sm3 = tm_rockMat(0xa39476),   // ROCK_702 (עד כאן גביש בן עשרים פאות)
@@ -1794,9 +1796,10 @@
           let qs = 7071, nS = 0; const rs = () => (qs = (qs * 1664525 + 1013904223) >>> 0) / 4294967296;
           for (let i = 0; i < 400 && nS < 70; i++) { const lx = (rs() - 0.5) * IW, lz = (rs() - 0.5) * ID, m = mR(lx, lz); if (m < 0.55 || m > 0.97) continue; const k3 = 0.6 + rs() * 1.1; qq.setFromEuler(e.set(rs() * 3, rs() * 3, rs() * 3)); m4.compose(v.set(C.x + lx, gy + moundH(lx, lz) - 0.08, C.z + lz), qq, sc.set(k3, k3 * 0.7, k3)); st.setMatrixAt(nS++, m4); }
           st.count = nS; st.castShadow = true; st.userData.walkNot = true; T.add(st);
+          for (const [k, hex, N, s0] of [[0, 0x8f9a4e, 90, 0.5], [1, 0xb3a560, 70, 0.62]]) { const im = new InstancedMesh(tm_bladeGeo(71 + k, { n: 11, bend: 0.7, w: 0.05, r: 0.16 }), new MeshLambertMaterial({ color: hex, side: DoubleSide }), N); let n = 0; for (let i = 0; i < 900 && n < N; i++) { const lx = (rs() - 0.5) * IW, lz = (rs() - 0.5) * ID, m = mR(lx, lz); if (m < 0.56 || m > 1.0) continue; const s = s0 * (0.7 + 0.7 * rs()); qq.setFromEuler(e.set(0, rs() * 6.28, 0)); m4.compose(v.set(C.x + lx, gy + moundH(lx, lz) - 0.05, C.z + lz), qq, sc.set(s, s, s)); im.setMatrixAt(n++, m4); } im.count = n; im.userData.walkNot = true; im.receiveShadow = true; T.add(im); }   // עשבים על הצדדים
           // the crown: where the hill reaches TOPH - a level floor and a low retaining wall round its edge
           const mc = Math.sqrt(1 - Math.pow(TOPH / 7.0, 4 / 3)), ca = (hx - LT) * HR * mc, cb = (hz - LT) * HR * mc, cy = gy + LW - 0.2 + TOPH;
-          const cf = new Mesh(new CircleGeometry(1, 48).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0xcdb991, roughness: 1 })); cf.scale.set(ca, 1, cb); cf.position.set(C.x, cy + 0.04, C.z); cf.receiveShadow = true; T.add(cf);
+          const cf = new Mesh(new CircleGeometry(1, 48).rotateX(-Math.PI / 2), M2.ground ? M2.ground.clone() : new MeshStandardMaterial({ roughness: 1 })); cf.material.color.setHex(0xe6d3ab); { const u = cf.geometry.attributes.uv, q = cf.geometry.attributes.position; for (let i = 0; i < q.count; i++) u.setXY(i, q.getX(i) * ca * 3.1, q.getZ(i) * cb * 3.1); } cf.scale.set(ca, 1, cb); cf.position.set(C.x, cy + 0.04, C.z); cf.receiveShadow = true; T.add(cf);
           const NW = 30, wl = [];
           for (let i = 0; i < NW; i++) { const a0 = i / NW * Math.PI * 2, a1 = (i + 1) / NW * Math.PI * 2, x0 = Math.cos(a0) * ca, z0 = Math.sin(a0) * cb, x1 = Math.cos(a1) * ca, z1 = Math.sin(a1) * cb; wl.push([C.x + (x0 + x1) / 2, cy - 1.3, C.z + (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) + 0.12, 1.8, 0.55, -Math.atan2(z1 - z0, x1 - x0)]); }
           instBoxes(T, wl, stoneM, "milloCrownWall");
@@ -1933,7 +1936,7 @@
           for (let i = 0; i < ps.count; i++) { ps.setY(i, ins[i] ? hts[i] : hts[i] - 0.6); psS.setY(i, ins[i] ? hts[i] - 0.25 : hts[i]); }
           GRIDH = { x0, z0, nx, nz, dx: (x1 - x0) / nx, dz: (z1 - z0) / nz, a: Float32Array.from({ length: ps.count }, (_, i) => ps.getY(i)), b: Float32Array.from({ length: ps.count }, (_, i) => psS.getY(i)) }; ML.gridh = GRIDH;
           geo.computeVertexNormals(); geoS.computeVertexNormals();
-          const sm2 = new Mesh(geoS, new MeshStandardMaterial({ color: 0x8c7653, roughness: 1 })); sm2.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); sm2.receiveShadow = true; sm2.userData.noPick = true; sm2.name = "irDavidSlopes"; CG.add(sm2);
+          const sm2 = new Mesh(geoS, (() => { const u = geoS.attributes.uv, q = geoS.attributes.position; for (let i = 0; i < q.count; i++) u.setXY(i, (q.getX(i) + (x0 + x1) / 2) * 3.1, (q.getZ(i) + (z0 + z1) / 2) * 3.1); const m = M2.ground ? M2.ground.clone() : new MeshStandardMaterial({ roughness: 1 }); m.color.setHex(0xb09870); return m; })()); sm2.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); sm2.receiveShadow = true; sm2.userData.noPick = true; sm2.name = "irDavidSlopes"; CG.add(sm2);
           // CITY_KIT_702: אדמה כבושה (מרקם הקרקע של ההר, במידת העולם) - עד כאן צבע חלק
           { const uv = geo.attributes.uv; for (let i = 0; i < ps.count; i++) uv.setXY(i, (ps.getX(i) + (x0 + x1) / 2) * 3.1, (ps.getZ(i) + (z0 + z1) / 2) * 3.1); uv.needsUpdate = true; }
           const gmat = M2.ground ? M2.ground.clone() : new MeshStandardMaterial({ roughness: 1 }); gmat.color.setHex(0xd8c39c);
@@ -2255,8 +2258,12 @@
           // נטויות, וקצותיו נכנסו בהן), ורוחבו שמונה (היה תשע)
           const pgy = Math.max(groundAt(px - 5, pz), groundAt(px + 5, pz), groundAt(px, pz));
           const PGp = new Group(); PGp.position.set(px, 0, pz); PGp.rotation.y = Math.atan2(bx - ax, bz - az); outer.add(PGp);
-          pool.position.set(0, pgy + 0.25, 0); pool.userData.noPick = true; pool.userData.walkNot = true; PGp.add(pool);
+          // POOL_702 (סריקת ״מה עוד גס״: ״מלבן כחול שטוח... בלי שפה ובלי עומק״): המים נמוכים מן השפה, ובקצה הצפוני מעלות שיורדות אליהם; ועל הקירות - אבני כיסוי. המידות והמקום - כמו שהיו
+          pool.position.set(0, pgy - 0.22, 0); pool.userData.noPick = true; pool.userData.walkNot = true; PGp.add(pool);
           for (const [dx, dz, lx, lz] of [[-4.5, 0, 0.8, 23.6], [4.5, 0, 0.8, 23.6], [0, -11.4, 9.8, 0.8], [0, 11.4, 9.8, 0.8]]) H2.box(PGp, lx, 4.2, lz, M2.stoneLight || M2.stone, dx, pgy - 3.6, dz);
+          { const cap = tm_vkBox(1.86, 1.1, 0.05, [[0.05, 0], [0, 0.04], [0, 0.16], [0.07, 0.24]], { top: true, bot: true, k: 2 }), L = []; for (let i = 0; i < 12; i++) for (const s of [-1, 1]) L.push([s * 4.5, (i - 5.5) * 1.88 + (i % 2 ? 0.03 : -0.02), Math.PI / 2 + 0.012 * (i % 3 - 1)]); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) L.push([(i - 2.5) * 1.72, s * 11.4, 0.01 * (i % 3 - 1)]);
+            const im = new InstancedMesh(cap, M2.stoneLight || M2.stone, L.length), m = new Matrix4(), q = new Quaternion(), e = new Euler(), one = new Vector3(0.985, 1, 1), v = new Vector3(); L.forEach(([x, z, r], i) => im.setMatrixAt(i, m.compose(v.set(x, pgy + 0.58, z), q.setFromEuler(e.set(0, r, 0)), one))); im.castShadow = im.receiveShadow = true; im.name = "hezekiahPoolCap"; PGp.add(im);
+            const S = []; for (let i = 0; i < 5; i++) S.push(tm_vkBox(7.9, 0.62, 0.03, [[0.02, 0], [0.02, 3.55 - i * 0.42 - 0.12], [0, 3.55 - i * 0.42 - 0.08], [0, 3.55 - i * 0.42 - 0.02], [0.02, 3.55 - i * 0.42]], { top: true }).translate(0, pgy - 3.25, 10.7 - i * 0.6)); const sm = new Mesh(tm_mgN ? tm_mgN(S) : tm_mgI(S), M2.stoneSmooth || M2.stone); sm.castShadow = sm.receiveShadow = true; sm.name = "hezekiahPoolSteps"; PGp.add(sm); }
           ML.poolAt = [px, pz];
         }
         // towers on the wall (in Rashi's reading - the whole city a fortress, Rashi II Sam 5:6 "מצודת ציון נקראה יבוס")

@@ -2097,28 +2097,16 @@
       const lathe = (prof, seg) => new LatheGeometry(prof.map((p) => new Vector2(p[0], p[1])), seg);
       // the ornaments, each about its own foot at y 0, h high: a cup (a narrow goblet opening upward), a knob (an apple, radius r), a flower (a
       // calyx opening upward, its lip turned out, cut into six petals; s scales its width)
-      const cup = (h) => lathe([[0, 0], [0.026, 0], [0.026, h * 0.3], [0.042, h * 0.6], [0.068, h * 0.92], [0.076, h], [0.06, h], [0.034, h * 0.7], [0.018, h * 0.42], [0, h * 0.4]], 10);
-      const knob = (h, r) => { const s = new SphereGeometry(1, 12, 8); s.scale(r, h / 2, r); s.translate(0, h / 2, 0); return s; };
-      const flower = (h, s = 1) => {
-        const f = lathe([[0, 0], [0.04 * s, 0], [0.042 * s, h * 0.4], [0.082 * s, h * 0.8], [0.105 * s, h], [0.09 * s, h], [0.062 * s, h * 0.78], [0.044 * s, h * 0.5], [0, h * 0.48]], 18);
-        const p = f.attributes.position;
-        for (let i = 0; i < p.count; i++) {
-          const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = Math.min(1, Math.max(0, (y / h - 0.35) / 0.65)), c = Math.cos(6 * Math.atan2(x, z));
-          p.setXYZ(i, x * (1 + 0.26 * t * c), y + 0.14 * h * t * (c - 1) / 2, z * (1 + 0.26 * t * c));   // the petals: wider and higher at their tips
-        }
-        f.computeVertexNormals();
-        return f;
-      };
+      const cup = tm_menCup, knob = tm_menKnob, flower = tm_menFlower;   // MENORAH_KIT_702
       const group3 = (top, up, q) => {                                   // the last three tefachim (0.5) under a lamp: three cups, a knob, a flower
         const at = (d, g) => add(g, top.x - up.x * d, top.y - up.y * d, top.z - up.z * d, q, true);
         for (let i = 0; i < 3; i++) at(0.5 - 0.095 * i, cup(0.095));
         at(0.215, knob(0.125, 0.07));
         at(0.09, flower(0.09));
       };
-      for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 2; add(new CylinderGeometry(0.06, 0.075, 0.1, 8), Math.cos(a) * 0.3, 0.05, Math.sin(a) * 0.17); }   // the three feet
-      add(new BoxGeometry(0.9, 0.2, 0.5), 0, 0.2, 0);                                  // the base "כמין תבה"
+      for (const g of tm_menBase()) add(g, 0, 0, 0);                                   // the base "כמין תבה" and the three feet under it (MENORAH_KIT_702)
       add(flower(0.2, 1.35), 0, 0.3, 0, null, true);                                   // the lowest flower ("עד ירכה עד פרחה"), at the foot of the shaft
-      add(new CylinderGeometry(0.04, 0.04, 2.7, 10), 0, 1.65, 0);                      // the shaft, y 0.3..3
+      add(tm_menRod(0.04, 2.7), 0, 1.65, 0);                      // the shaft, y 0.3..3
       const KNOB_R = MEN_T / 2 * 1.05;                                                 // the knobs of one tefach: the 6th tefach's and the three that carry the branches
       add(cup(MEN_T), 0, 5 * MEN_T, 0, null, true);                                    // the 6th tefach: the cup on the shaft, its knob and its flower beside it (the book)
       add(knob(MEN_T, KNOB_R), -0.12, 5 * MEN_T, 0, null, true);
@@ -2132,11 +2120,11 @@
           const root = new Vector3(0, yk, 0), top = new Vector3(sx * LAMPX[k], 3, 0), up = top.clone().sub(root), len = up.length();
           up.normalize();
           const q = new Quaternion().setFromUnitVectors(UPV, up);
-          add(new CylinderGeometry(0.032, 0.032, len, 8), (root.x + top.x) / 2, (root.y + top.y) / 2, 0, q);   // the straight branch
+          add(tm_menRod(0.032, len), (root.x + top.x) / 2, (root.y + top.y) / 2, 0, q);   // the straight branch
           group3(top, up, q);                                                          // its three cups, knob and flower
         }
       });
-      for (const dx of [-3, -2, -1, 0, 1, 2, 3]) add(new CylinderGeometry(0.115, 0.071, 0.16, 8), dx * LAMP_R, 3.08, 0);   // the seven lamps ("נרתיה"); MENOROT_305: 0.13, 0.08 until 1.4.13
+      for (const dx of [-3, -2, -1, 0, 1, 2, 3]) add(tm_menLamp(), dx * LAMP_R, 3.08, 0);   // the seven lamps ("נרתיה"); MENOROT_305: 0.13, 0.08 until 1.4.13
       // LAMPS_MIDDLE_211 (as the Second Temple's 45-vessels.js; Menachot 98b "מלמד שהיו מצדדין פניהם כלפי נר אמצעי"; Rashi: the middle
       // "פי הפתילה כלפי מערב", "ושאר הפתילות מצודדות פיהן כלפי האמצעי"): a spout on every side lamp toward the middle; the middle one's,
       // toward the west, is set per menorah in buildLayout (each menorah has its own turn). Their form and size - model choices.
@@ -2225,10 +2213,10 @@
         out.all.push(m);
         return m;
       };
-      mesh(A.gAlways, goldAltar, null);
-      mesh(A.fAlways, fretMat, null, false);
-      mesh(A.gPlain, goldAltar, out.plain);
-      mesh(A.fPlain, fretMat, out.plain, false);
+      // GOLD_ALTAR_702: המזבח השלם - גוף מפותח וזר של עלים (gold-altar.js); הצורה הקודמת נשארת רק בתצוגת השכבות
+      { const GA = tm_goldAltarG(ALT_W, ALT_H, ALT_HORN, ALT_HORN_H); for (const g of [GA.body, GA.crown]) g.translate(ax, FL, az); mesh([GA.body], goldAltar, out.plain); mesh([GA.crown], goldAltar, out.plain); }
+      mesh(A.gAlways, goldAltar, out.layers);
+      mesh(A.fAlways, fretMat, out.layers, false);
       mesh(A.gCut, goldAltar, out.layers);
       mesh(A.cedar, cedarBoards, out.layers);
       mesh(A.stone, altarStone, out.layers);

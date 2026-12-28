@@ -498,6 +498,9 @@
   //@@include en-dict
   //@@include english
   //@@include panes
+  //@@include gold-altar
+  //@@include menorah-kit
+  //@@include pit-kit
   //@@include copper
   //@@include vessel-kit
   //@@include cloth-kit

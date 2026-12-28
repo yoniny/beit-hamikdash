@@ -2454,7 +2454,7 @@
     // the keys' slab of Beit HaMoked (a marble tablet of an amah, a ring). The exact spot - a model choice.
     {
       const sx = -8.6, sz = -7.4, sy = FL + houseRise(sx);
-      const sotahBase = H2.box(g, 1.12, 0.03, 1.12, new MeshBasicMaterial({ color: 0x15110b }), sx, sy, sz);   // (SOTAH_EARTH_700: מוסתר כשהטבלה מוגבהת - מתחתיה העפר)
+      const sotahBase = H2.box(g, 1.05, 0.012, 1.05, new MeshStandardMaterial({ color: 0x5a5044, roughness: 0.95 }), sx, sy, sz);   // (SOTAH_EARTH_700: מוסתר כשהטבלה מוגבהת - מתחתיה העפר)
       // SOTAH_LIFT_700 (יוני, 17.12.2026: ״אין מתג הסר את הטבלה״): הטבלה והטבעת בקבוצה משלה; במתג ״הסר את הטבלה״ היא מוגבהת ונשענת
       // ממערב למקומה (״וכשהוא מגביהה, נוטל עפר מתחתיה״), ונראה הבור הרדוד ובו העפר. עומק הבור, צבע העפר ומקום ההשענה - בחירת מודל
       const slab = new Group(); slab.name = "sotahSlab"; slab.position.set(sx, sy, sz); g.add(slab);

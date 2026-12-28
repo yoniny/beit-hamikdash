@@ -107,6 +107,13 @@
   pmrem.dispose();
   ent_room = pmrem = null;
   var sky = new Sky();
+  // TWILIGHT_702 (סריקת ״מה עוד גס״, 28.12.2026: בשקיעה ובזריחה - פס צר בצד השמש, ומולו שמים כמעט שחורים, והארץ מוארת): כשהשמש נמוכה המעבד הזה מחשב כמעט חושך רחוק ממנה. נוספה לו כיפת דמדומים - כחול עמוק למעלה,
+  // ורוד־סגול ליד האופק וכתום לצד השמש; היא נכנסת רק במקום שהשמים כהים, ורק כשהשמש בין שבע עשרה מעלות מעל האופק ובין אחת עשרה מתחתיו. ביום ובלילה - בלי שינוי
+  sky.material.fragmentShader = sky.material.fragmentShader.replace("// Clouds", `{ float sy = vSunDirection.y, tw = smoothstep( -0.2, -0.05, sy ) * ( 1.0 - smoothstep( 0.05, 0.3, sy ) );
+				if ( tw > 0.001 ) { float yy = max( direction.y, 0.0 ), tow = 0.5 + 0.5 * dot( normalize( direction.xz + 1e-5 ), normalize( vSunDirection.xz + 1e-5 ) ); tow *= tow;
+					vec3 low = mix( vec3( 0.20, 0.15, 0.25 ), vec3( 0.60, 0.29, 0.13 ), tow ), mid = mix( vec3( 0.11, 0.14, 0.27 ), vec3( 0.32, 0.24, 0.26 ), tow ), dome = mix( mix( low, mid, smoothstep( 0.0, 0.22, yy ) ), vec3( 0.045, 0.09, 0.20 ), smoothstep( 0.12, 0.85, yy ) );
+					texColor = mix( texColor, texColor / ( 1.0 + 0.55 * texColor ), tw ); texColor += dome * ( 0.3 + 0.7 * smoothstep( -0.2, 0.1, sy ) ) * tw * exp( -2.2 * texColor ); } }
+			// Clouds`);
   //@@slot after-sky
   sky.scale.setScalar(6e3);
   scene.add(sky);

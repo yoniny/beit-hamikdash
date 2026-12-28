@@ -2963,11 +2963,11 @@
     // to the yesod, which runs along the ramp's west side there. Now at z 29, its sill 2 above the floor - over the path (1.5 high there)
     // and under the ramp's walk (3.8): seen from the court and reached over the path. In rampG (it goes with the ramp)
     {
-      const darkMat = new MeshBasicMaterial({ color: 985864 });
+      const win = (par, y, z) => { const w = new Mesh(new PlaneGeometry(1, 1), tm_pitMat({ box: [1, 1], D: 2.4, row: 0.5, c: 0xe9e2d2, k: 0.7 })); w.rotation.y = -Math.PI / 2; w.position.set(47.345, y + 0.5, z); w.receiveShadow = true; par.add(w); };   // PIT_702: חלון שרואים את עומקו (עד כאן - ריבוע שחור)
       H2.box(rubD, 0.1, 1.5, 1.5, M2.stoneLight, 47.46, F + 1.75, 29);
-      H2.box(rubD, 0.1, 1, 1, darkMat, 47.4, F + 2, 29);
+      win(rubD, F + 2, 29);
       H2.box(rubT, 0.1, 1.5, 1.5, M2.stoneLight, 47.46, F + 0.65, 34.4);   // SMALL_RAMPS3_211: south of the third ramp, under the big ramp's walk (2.3 there)   // (SMALL_RAMPS_211's window on the third ramp - unused since SMALL_RAMPS2_211) west face - the window in its own
-      H2.box(rubT, 0.1, 1, 1, darkMat, 47.4, F + 0.9, 34.4);
+      win(rubT, F + 0.9, 34.4);
     }
     ctx2.layers.altarRubD = rubD;   // SMALL_RAMPS3_211: the window's label goes with the window of the reading
     ctx2.layers.altarRubT = rubT;

@@ -1149,7 +1149,9 @@
         // 1.9.1: the locks were under the pot and did not show - now larger and lighter, between the three stones at the hearth's edge (in
         // the fire, "תחת הדוד"), and a few more on the floor by the stool, where they shave
         const hairMat = new MeshStandardMaterial({ color: 0x5c3b22, roughness: 0.95, emissive: 0x1a0d05 });
-        const tuftAt = (x, y, z, r, k) => { const tuft = new Mesh(new SphereGeometry(0.42 * k, 12, 7), hairMat); tuft.scale.set(1.6, 0.45, 1.0); tuft.position.set(x, y, z); tuft.rotation.y = r; tuft.castShadow = true; g.add(tuft); };
+        // HAIR_702: תלתלים של ממש - קווצות דקות שמתעקלות זו על זו (עד כאן - גושים עגולים)
+        hairMat.side = DoubleSide; const tuftG = (sd) => { let q = sd * 7919 + 13; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, P = [], X = []; for (let i = 0; i < 64; i++) { const a0 = r() * 6.283, R0 = 0.1 + 0.26 * r(), ox = (r() - 0.5) * 0.62, oz = (r() - 0.5) * 0.34, sw = (r() < 0.5 ? -1 : 1) * (2.2 + 2.6 * r()), h0 = 0.02 + 0.13 * r() * (1 - 1.4 * Math.abs(ox)), W = 0.011 + 0.008 * r(), b = P.length / 3, m = 9; for (let k = 0; k <= m; k++) { const t = k / m, a = a0 + sw * t, R = R0 * (1 - 0.35 * t), x = ox + R * Math.cos(a), z = oz + R * 0.75 * Math.sin(a), y = 0.012 + h0 * Math.sin(Math.PI * (0.15 + 0.8 * t)), w = W * (1 - 0.7 * t * t); P.push(x + w * Math.cos(a), y, z + w * Math.sin(a), x - w * Math.cos(a), y + w * 0.7, z - w * Math.sin(a)); if (k < m) { const c = b + 2 * k; X.push(c, c + 1, c + 2, c + 1, c + 3, c + 2); } } } const g3 = new BufferGeometry(); g3.setAttribute("position", new Float32BufferAttribute(P, 3)); g3.setIndex(X); g3.computeVertexNormals(); return g3; }, TG = [tuftG(3), tuftG(11), tuftG(29)];
+        let tN = 0; const tuftAt = (x, y, z, r, k) => { const tuft = new Mesh(TG[tN++ % 3], hairMat); tuft.scale.setScalar(1.25 * k); tuft.position.set(x, y - 0.07, z); tuft.rotation.y = r; tuft.castShadow = true; g.add(tuft); };
         for (const [a, rr, r] of [[Math.PI / 3, 1.45, 0.3], [Math.PI, 1.5, -0.5], [5 * Math.PI / 3, 1.45, 1.1], [0.5, 1.7, 0.7], [3.6, 1.65, -1.2]]) tuftAt(cx + Math.cos(a) * rr, 6.32, cz + Math.sin(a) * rr, r, 1);
         for (const [dx, dz, r] of [[5.1, -4.1, 0.4], [6.8, -4.0, -0.8], [6.0, -3.6, 1.3]]) tuftAt(cx + dx, 6.08, cz + dz, r, 0.9);
         ctx2.shared.nazirFire = { x: cx, y: 6.25, z: cz };
@@ -1159,7 +1161,7 @@
         ctx2.animated.push((t) => {
           fl.intensity = 8.5 + Math.sin(t * 0.011) * 2 + Math.sin(t * 0.043) * 1.1;
         });
-        H2.box(g, 1.2, 1.0, 1.2, M2.stoneSmooth, cx + 6, 6, cz - 5);   // the stool
+        { const st = new Mesh(tm_stoolG(1.2, 1.0), M2.cedar); st.position.set(cx + 6, 6, cz - 5); st.castShadow = st.receiveShadow = true; g.add(st); }   // the stool (HAIR_702: שרפרף של עץ, עד כאן תיבת אבן)
         // (the razor: NEZIRIM_211 - in the hands of the one who cuts the hair, below; until 2.0.1 it lay on the stool)
         lbl("הדוד — ״מבשלין את שלמיהן״", cx, 11.5, cz, 1.3);
         lbl("השיער — ״ומשלחים תחת הדוד״", cx + 1.5, 7.6, cz + 2.4, 1.1);
@@ -4131,12 +4133,9 @@
         kr.rotation.x = HP;
         kr.position.set(0, 0, 0.0);
         keysG.add(kr);
-        const shaftG = new CylinderGeometry(0.012, 0.012, 0.28, 6), bitG = new BoxGeometry(0.05, 0.012, 0.05), bowG = new TorusGeometry(0.03, 0.009, 6, 12);
+        const keyG = tm_keyG(0.3).rotateX(-HP).translate(0, 0.004, 0.035);   // KEY_702: מונח על הקרקעית, מן הטבעת והחוצה
         [-0.55, 0.15, 0.85].forEach((an) => {
-          const k = new Group();
-          const sh = new Mesh(shaftG, M2.bronze); sh.rotation.x = HP; sh.position.z = 0.2; k.add(sh);
-          const bit = new Mesh(bitG, M2.bronze); bit.position.set(0.03, 0, 0.32); k.add(bit);
-          const bow = new Mesh(bowG, M2.bronze); bow.rotation.x = HP; bow.position.z = 0.06; k.add(bow);
+          const k = new Group(); { const q = new Mesh(keyG, M2.bronze); q.castShadow = true; k.add(q); }
           k.rotation.y = an;
           keysG.add(k);
         });
@@ -4417,14 +4416,8 @@
         return out;
       };
       {   // the judges' bench: half an oval ring, 0.45 high
-        const sh = new Shape();
-        sh.absellipse(0, 0, EA + BK, EB + BK, 0, Math.PI, false, 0);
-        sh.lineTo(-(EA - BF), 0);
-        sh.absellipse(0, 0, EA - BF, EB - BF, Math.PI, 0, true, 0);
-        sh.lineTo(EA + BK, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: 0.64 * PS, bevelEnabled: false, curveSegments: 96 });   // GAZIT_FULL_603: מושב לדמות של 1.4 (0.9 גובה)   // GAZIT_NORTH_503: מושב לאדם בגודל מלא
-        geo.rotateX(-Math.PI / 2);
-        geo.rotateY(Math.PI / 2);   // GAZIT_MEIRI_195: the bulge to the west (it was to the north)
+        const arc = (a, b) => Array.from({ length: 97 }, (_, k) => { const t = k / 96 * Math.PI; return [-b * Math.sin(t), -a * Math.cos(t)]; });   // GAZIT_MEIRI_195: הבטן למערב
+        const geo = tm_arcBenchG(arc(EA - BF, EB - BF), arc(EA + BK, EB + BK), 0.64 * PS);   // BENCH_ARC_702; GAZIT_FULL_603: מושב לדמות של 1.4
         const bench = new Mesh(geo, M2.cedar);
         bench.position.set(CX, FY, CZ);
         bench.castShadow = bench.receiveShadow = true;
@@ -4504,12 +4497,8 @@
       // שלם בצפון (רדיוס TA), במקום חצי אליפסה. אותו רוחב ואותו עומק
       const TA = 4.325, TB = 26, TL = TB - TA, TX = 83.5, TZ = -82.6;   // TY_CENTER_603 (יוני: ״תמרכז את הלשכה בשיטת התפארת ישראל״): באמצע רוחב הלשכה (x 84.175 עד עכשיו, ומעבר של אמה וחצי לאורך הכותל המערבי)
       {
-        const sh = new Shape();
-        const RO = TA + BK, RI = TA - BF;
-        sh.moveTo(RO, 0); sh.lineTo(RO, TL); sh.absarc(0, TL, RO, 0, Math.PI, false); sh.lineTo(-RO, 0);
-        sh.lineTo(-RI, 0); sh.lineTo(-RI, TL); sh.absarc(0, TL, RI, Math.PI, 0, true); sh.lineTo(RI, 0); sh.lineTo(RO, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: 0.64 * PS, bevelEnabled: false, curveSegments: 64 });
-        geo.rotateX(-Math.PI / 2);   // צורת y -> צפון (z שלילי), העומק -> למעלה
+        const RO = TA + BK, RI = TA - BF, side = (R) => { const P = []; for (let k = 0; k <= 26; k++) P.push([R, -TL * k / 26]); for (let k = 1; k < 48; k++) { const t = k / 48 * Math.PI; P.push([R * Math.cos(t), -TL - R * Math.sin(t)]); } for (let k = 0; k <= 26; k++) P.push([-R, -TL + TL * k / 26]); return P; };
+        const geo = tm_arcBenchG(side(RI), side(RO), 0.64 * PS);   // BENCH_ARC_702
         const bench = new Mesh(geo, M2.cedar);
         bench.position.set(TX, FY, TZ);
         bench.castShadow = bench.receiveShadow = true;
@@ -4730,11 +4719,8 @@
         lg2.position.set(cx, y, cz);
         g.add(lg2);
         // the judges' bench - half a ring - and the twenty-three on it
-        const sh = new Shape();
         const BH = 0.45 * CK / 0.7, BW = 0.42 + 0.13 * (CK - 1) / (LK - 1);   // גובה הספסל וחצי רחבו לפי קנה המידה של הדמויות
-        sh.absarc(0, 0, R + BW, 0, Math.PI, false); sh.lineTo(-(R - BW), 0); sh.absarc(0, 0, R - BW, Math.PI, 0, true); sh.lineTo(R + BW, 0);
-        const geo = new ExtrudeGeometry(sh, { depth: BH, bevelEnabled: false, curveSegments: 40 });   // LESSER_BIG_503: מושב לאדם בגודל מלא
-        geo.rotateX(-Math.PI / 2);   // the shape's y is the model's -z (the arc to the back wall); the bench rises 0.45 from the floor
+        const arc = (r) => Array.from({ length: 49 }, (_, k) => { const t = k / 48 * Math.PI; return [r * Math.cos(t), -r * Math.sin(t)]; }), geo = tm_arcBenchG(arc(R - BW), arc(R + BW), BH, 1.3);   // BENCH_ARC_702; LESSER_BIG_503: מושב לאדם בגודל מלא
         const bench = new Mesh(geo, M2.cedar);
         bench.position.set(0, 0, 0);
         bench.castShadow = bench.receiveShadow = true;
