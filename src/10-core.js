@@ -530,7 +530,7 @@
   // RAMP13_420: the almug of the gates' ramps and their railings - the colour of the king's ascent (60-palace.js), a reddish wood (a model choice)
   M.cedar.userData.wood = true;   // WOOD_GRAIN_702: הסיבים לאורך הקורש (H2.box, H2.cyl)
   M.almug = M.cedar.clone();
-  M.almug.color.set(0xb65a3e);   // TIMBER_702: מעט בהיר יותר (0x9a4a32 עד כאן) - הסיבים והמישקים נראים
+  M.almug.color.set(0xc9805f);   // TIMBER_702: חום־אדמדם של עץ (0x9a4a32 עד כאן - אדום כהה ואטום) - הסיבים והמישקים נראים
   function uvWorldBox(geo, w, h, d) {
     const uv = geo.attributes.uv, pos = geo.attributes.position;
     const nrm = geo.attributes.normal;
