@@ -2824,6 +2824,9 @@
           const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW, end = S.keys[S.keys.length - 1][0];
           return end > 0 ? Math.max(0, Math.min(1, t / end)) : 0;
         },
+        // DEMO_SCRUB_702 (יוני, 27.12.2026, 53 - ציר זמן שאפשר לגרור): המילישניות (של שעון ההדגמה) מן הרגע הזה אל החלק f (0 עד 1); והשלבים: [חלק, כיתוב]
+        seekMs(f) { if (!S) return null; const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW, end = S.keys[S.keys.length - 1][0]; return (Math.max(0, Math.min(0.995, f)) * end - t) * 1000 * SLOW; },
+        marks() { if (!S) return []; const end = S.keys[S.keys.length - 1][0]; return end > 0 ? S.caps.map(([t, x]) => [t / end, x]).filter((q) => q[0] < 1) : []; },
         // the walk's written second now, from its own start (after the lead-in)
         now() { if (!S) return -1; const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW; return (S.soft ? pw(S.soft.ts, S.soft.src, t) : t) - LEAD; },   // DEMO_PAUSE_207: stands while paused
         stop,
@@ -4025,27 +4028,7 @@
     g.add(rod);
     // 1.9.1 (the user: "גפן של זהב — מבט מרוחק יותר, שתיראה כולה"): a fuller vine - "וכל מי שהוא מתנדב עלה או גרגיר או אשכול, מביא
     // ותולה בה" (Middot 3:8): leaves along the rod and over the posts, and clusters of grapes hanging from it (their number - model choice)
-    const leafG = new BoxGeometry(0.85, 0.06, 0.62);
-    const leafMats = [], grapeMats = [];
-    for (let i = 0; i < 46; i++) {
-      const t = i / 45, onPost = i % 7 === 3;
-      leafMats.push(m4(
-        2.35 + Math.sin(i * 3.7) * 0.25,
-        onPost ? 30 + (i % 3) * 4.2 : 43.1 + Math.sin(i * 2.1) * 1.1,
-        onPost ? (i % 2 ? 5.7 : -5.7) + Math.sin(i) * 0.4 : -6 + t * 12,
-        Math.sin(i) * 0.7,
-        i * 0.9,
-        0.4 + Math.sin(i * 1.3) * 0.6
-      ));
-    }
-    for (let c = 0; c < 9; c++) {   // nine clusters: rows of grapes narrowing downward
-      const cz = -4.4 + c * 1.1, top = 42.6 - (c % 3) * 0.25;
-      for (const [row, n] of [[0, 4], [1, 3], [2, 3], [3, 2], [4, 1]]) for (let k = 0; k < n; k++) {
-        grapeMats.push(m4(2.45 + (k % 2) * 0.12, top - row * 0.26, cz + (k - (n - 1) / 2) * 0.24, 0, 0, 0, 1, 1, 1));
-      }
-    }
-    instMesh(g, leafG, M2.gold, leafMats, false);
-    instMesh(g, new SphereGeometry(0.15, 8, 8), M2.gold, grapeMats, false);
+    tm_goldVine(g, { x: 2.3, zp: 5.7, y0: F, yr: 43.5, mat: tm_vgold(M2.gold), clusters: Array.from({ length: 9 }, (_, c) => [-4.4 + c * 1.1, 42.6 - (c % 3) * 0.25, 0.92 + 0.12 * ((c * 5) % 3)]) });   // VINE_702: קנה, עלי גפן ואשכולות של ממש
     // 1.1.0: the two tables of the Ulam (Mishnah Shekalim 6:4; Rambam Beit HaBechirah 3:16; Menachot 99b): marble (the bread on its way in)
     // and gold (on its way out), inside the Ulam by the Heichal entrance. Size (2 x 1 amot like the shulchan) and sides (marble north, gold south): MODEL CHOICES.
     // 1.9.1 (the user: "שלחנות האולם תגדיל קצת ותן להם מבט יותר ברור"): 2.4 x 1.2, 1.6 high (model choice), with a rim; on the marble

@@ -948,6 +948,9 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-card .r a:hover{background:rgba(201,168,76,.3)}
 #tm-panel .tm-src.row-src{display:block;font-size:10px;color:var(--tm-ui-dim);margin:-3px 19px 6px 0;line-height:1.4;cursor:default}
 #tm-xcard{position:fixed;z-index:29;display:none;flex-direction:column;top:calc(var(--topbar-h, 56px) + 9px);right:242px;width:min(320px,86vw);max-height:calc(100vh - var(--topbar-h, 56px) - 93px);overflow:hidden;box-sizing:border-box;padding:8px 11px 9px;border-radius:10px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.95);color:var(--tm-ui-ink);font:12.5px/1.6 'Segoe UI',Arial,sans-serif;direction:rtl;text-align:right;box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px)}
+#tm-xcard.side{border-radius:0 0 12px 0;border-width:0 1px 1px 0;padding:12px 16px 12px;font-size:13.5px;box-shadow:0 0 18px rgba(0,0,0,.18);backdrop-filter:none;background:rgba(var(--tm-ui-rgb),.985)}
+#tm-xcard.side .tt{font-size:15px}
+#tm-xcard.side .r{max-height:30vh}
 #tm-xcard .h{flex:none;display:flex;align-items:flex-start;gap:6px;margin-bottom:4px}
 #tm-xcard .tt{flex:1;font-weight:700;color:var(--tm-ui-title);font-size:13px;line-height:1.4}
 #tm-xcard .x{flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);font-size:12px;line-height:1;cursor:pointer}
@@ -2124,7 +2127,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           xcard.style.left = "";
           xcard.style.top = "";
           xcard.style.width = "";
-          xcard.style.maxHeight = "";   // (DEMO_BAR_CARD_470 sets it in a wide window)
+          xcard.style.maxHeight = ""; xcard.style.height = ""; xcard.classList.remove("side"); if (typeof ctx.shared.viewPane === "function") ctx.shared.viewPane(0);   // (DEMO_BAR_CARD_470 sets it in a wide window; CARD_SIDE_702)
           let edge = H - 70;
           for (const id of ["tm-nav", "tm-compass", "tm-reset-all"].concat(ctx.shared.walkMode && ctx.shared.walkMode.on ? ["tm-walk-pad"] : [])) {   // RESET_FOOT_480: and "↺ חזרה למצב רגיל" (absolute since BAR_480: on a phone it stands over the stacked tools)   // WALK_CARD_470: in walk mode above the walker's pad too
             const el = document.getElementById(id);
@@ -2147,10 +2150,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const pe = document.getElementById("tm-walk-pip"), pr = pe && pe.style.display !== "none" ? pe.getBoundingClientRect() : null;
           if (pr && pr.width) lr = pr;
         }
+        // CARD_SIDE_702 (יוני, 27.12.2026, 53 - חלונית בצד התמונה, כבחירה): כשהמתג ״ההסברים בחלונית בצד״ דלוק - הכרטיס הוא חלונית קבועה משמאל, מן הסרגל העליון ועד המצפן, והתמונה
+        // זזה הצידה (camera.setViewOffset, 90-entry.js viewPane), כדי שמה שמסתכלים עליו יעמוד באמצע מה שנשאר. בטלפון, בהליכה ובמצגת - כמו שהיה
+        const sideOn = !lr && ctx.shared.cardSide === true && !xcard.classList.contains("min") && W >= 900;
+        xcard.classList.toggle("side", sideOn);
         const atLeft = !lr;   // 1.0.1-L: every card at the window's left edge, so that the subject in the middle stays clear; beside the panel only while the presentation's banner (or the walker) holds the left
-        xcard.style.left = atLeft ? "12px" : "";
+        xcard.style.left = sideOn ? "0" : atLeft ? "12px" : "";
         xcard.style.right = atLeft ? "auto" : rightGap + "px";
-        xcard.style.width = lr ? Math.max(180, Math.min(340, W - rightGap - lr.right - 8)).toFixed(0) + "px" : "";
+        const sideW = sideOn ? Math.round(Math.max(300, Math.min(440, W * 0.25))) : 0;
+        xcard.style.width = sideOn ? sideW + "px" : lr ? Math.max(180, Math.min(340, W - rightGap - lr.right - 8)).toFixed(0) + "px" : "";
+        if (typeof ctx.shared.viewPane === "function") ctx.shared.viewPane(sideW);
         const barH = ui_barH();   // 1.0.2: 9 px below the bar, as #tm-panel (the old 56 sat flush against the 56 px bar)
         let top = barH + 9;
         // WALK_CARD_470 (the check of F-A-7, 1.12.2026: the card folded at the walk's start stayed at its button's height in the panel - the
@@ -2184,8 +2193,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           }
         }
         if (below > top) top = below;
+        if (sideOn) { top = Math.max(barH, below); xcard.style.height = Math.max(200, foot - top).toFixed(0) + "px"; } else xcard.style.height = "";
         xcard.style.top = top.toFixed(0) + "px";
-        if (top + h > foot) xcard.style.maxHeight = Math.max(120, foot - top).toFixed(0) + "px";
+        if (sideOn) xcard.style.maxHeight = "none"; else if (top + h > foot) xcard.style.maxHeight = Math.max(120, foot - top).toFixed(0) + "px";
         if (!xPlacing && typeof ctx.shared.demoBarPlace === "function") { xPlacing = true; try { ctx.shared.demoBarPlace(); } catch (_) {} xPlacing = false; }
       };
       ctx.shared.xcardPlace = () => { if (!xPlacing) { xPlacing = true; try { placeXCard(); } catch (_) {} xPlacing = false; } };   // DEMO_BAR_CARD_470 (90-entry.js placeTop)
@@ -2214,6 +2224,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         xDemo = false; xFeat = null;   // CHIP_KEEPS_DEMO_T
         setXMin(false);
         xcard.style.display = "none";
+        if (typeof ctx.shared.viewPane === "function") ctx.shared.viewPane(0);   // CARD_SIDE_702
       };
       // open(title, content, refs, anchor, side, ops?, row?): the content is plain text, or HTML when it starts with a tag (ctx.ui.card); refs = [[label, ref], ...]
       // become links; 1.0.2: ops = the rows whose chips end the card (ids or rows; none from ctx.ui.card.open), row = the table's row that opened it
@@ -4265,6 +4276,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         "הכותל המערבי — הדגשה בצבע צף": "הכותל נצבע לשלושים שניות, לפי השיטה שנבחרה, ונכבה מעצמו.",
         "גוון אבן עתיקה": "החומות והלשכות בגוון חם של אבן ישנה. בלי הסימון — אבן בהירה.",
         "קולות בהדגמות": "הקולות שבהדגמות, וגם ב״יום ולילה״.",
+        "ההסברים בחלונית בצד": "ההסבר נפתח בחלונית קבועה משמאל, לכל גובה המסך, והתמונה זזה הצידה. בלי הסימון: כרטיס צף, כרגיל.",
         "התאמה למחשב חלש": "בזמן תנועה, כשהמחשב מתקשה, החדות יורדת מעט. ברגע שעוצרים היא חוזרת במלואה.",
         "איכות גבוהה: צל רך בפינות": "צל רך בפינות, בחיבורים ובתחתית הקירות. במחשב חלש זה עלול להאט את התנועה.",
         "אור חוזר מהקירות (כבד מאוד)": "אור שחוזר מהקירות ומהזהב אל מה שסביבם. במחשב חלש התנועה תאט מאוד."
@@ -4429,6 +4441,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         window.addEventListener("storage", (e) => { if (!e || e.key == null || e.key === "tm.sound.off") syncS(); });
         window.addEventListener("focus", syncS);
         document.addEventListener("visibilitychange", syncS);
+      }
+      // CARD_SIDE_702: ״ההסברים בחלונית בצד״ - כבוי כברירת מחדל; נשמר ב־"tm.card.side", מפתח אחד לשני הבתים
+      {
+        const rdC = () => { try { return localStorage.getItem("tm.card.side") === "1"; } catch (_) { return false; } };
+        ctx.shared.cardSide = rdC();
+        const setC = (on) => { ctx.shared.cardSide = !!on; try { localStorage.setItem("tm.card.side", on ? "1" : "0"); } catch (_) {} if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace(); };
+        const inpC = toggleRow("ההסברים בחלונית בצד", ctx.shared.cardSide, setC);
+        const syncC = () => { const o = rdC(); if (o === ctx.shared.cardSide) return; ctx.shared.cardSide = o; if (inpC) inpC.checked = o; if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace(); };
+        window.addEventListener("storage", (e) => { if (!e || e.key == null || e.key === "tm.card.side") syncC(); }); window.addEventListener("focus", syncC); document.addEventListener("visibilitychange", syncC);
       }
       // HQ_302 (the WebGPU round's STAGE2_LIGHT rows, in the regular engine): "soft shadow in corners" and, once it is ready, "light
       // bounced from the walls"; both off by default, kept between visits in localStorage "tm.hq.ao" / "tm.hq.gi" (one key for both

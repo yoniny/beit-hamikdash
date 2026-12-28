@@ -207,6 +207,16 @@
     return inst;
   }
 
+  // PLANKS_702: רצפה וגג של קרשים - קרשים באורך של עץ, מחוברים לסירוגין, וכל אחד בגוון, בסיבים ובגובה מעט אחרים (עד כאן קרש אחד לכל אורך האולם, וכולם זהים)
+  function pal_boards(parent, { x0, x1, z0, z1, y, h = 0.1, w = 1, gap = 0.04, mat, seg = 11, tone = 0.26, lift = 0.02, seed = 1, name }) {
+    const n = Math.max(1, Math.round((z1 - z0) / w)), pw = (z1 - z0) / n, G = [], C = [], V = pal_boards.V || (pal_boards.V = new Map()); if (!V.has(mat)) { const c = mat.clone(); c.vertexColors = true; V.set(mat, c); } const M2 = V.get(mat);
+    for (let i = 0; i < n; i++) for (let x = x0, k = 0; x < x1 - 0.01; k++) {
+      let l = k === 0 ? seg * (0.35 + 0.6 * hash(seed + i * 2.71)) : seg * (0.85 + 0.3 * hash(seed + i * 1.37 + k * 7.7)); if (x1 - x - l < seg * 0.3) l = x1 - x;
+      const g = tm_plank(l - 0.03, h, pw - gap).translate(x + l / 2, y - lift * hash(seed + i * 3.31 + k * 5.9), z0 + (i + 0.5) * pw), q = 1 + tone * (0.42 - hash(seed + i * 5.17 + k * 2.3)), u = 0.06 * (hash(seed + i * 1.9 + k * 4.1) - 0.5); for (let j = g.attributes.position.count; j > 0; j--) C.push(q * (1 + u), q, q * (1 - u)); G.push(g); x += l;
+    }
+    const geo = mergeGeometries(G, false); for (const g of G) g.dispose(); geo.setAttribute("color", new Float32BufferAttribute(C, 3)); const m = new Mesh(geo, M2); m.receiveShadow = true; m.name = name || "boards"; parent.add(m); return m;
+  }
+
   // [a, b] minus the intervals `cuts` -> the remaining runs (longer than 0.05)
   function pal_subtract(a, b, cuts) {
     let runs = [[a, b]];
@@ -336,27 +346,19 @@
   }
   // A round shield (מגן; Malbim on 10:16-17 "והמגן מרוח א'", the book: "מגינים רגילים המגינים רק מלפנים"): 1.44 across, a shallow
   // dome with a boss (form and size: model choice), its back at x = 0 and its face toward +x
-  function pal_shieldGeo() {
-    const rim = new CylinderGeometry(0.56, 0.72, 0.12, 12, 1, true);   // open: no back (it hangs against the wall) - 52 triangles in all
-    rim.translate(0, 0.06, 0);
-    const face = new CircleGeometry(0.56, 12);
-    face.rotateX(-Math.PI / 2);
-    face.translate(0, 0.12, 0);
-    const boss = new ConeGeometry(0.17, 0.16, 8, 1, true);
-    boss.translate(0, 0.2, 0);
-    const geo = mergeGeometries([rim, face, boss]);
-    geo.rotateZ(-Math.PI / 2);
-    return geo;
+  function pal_shieldGeo() {   // SHIELD_702: שפה מעובה, גוף קמור, טבעת סביב הטבור וטבור מחודד (עד כאן מצולע שטוח ובו חרוט). הקוטר כמו שהיה
+    const geo = new LatheGeometry([[0.72, 0], [0.74, 0.03], [0.725, 0.07], [0.675, 0.078], [0.65, 0.05], [0.5, 0.095], [0.29, 0.135], [0.245, 0.17], [0.2, 0.178], [0.165, 0.16], [0.1, 0.25], [0.035, 0.31], [0.001, 0.32]].map(([r, y]) => new Vector2(r, y)), 24);
+    geo.rotateZ(-Math.PI / 2); return geo;
   }
   // A צינה (Rashi on 10:16 "מקפת את האדם משלשה רוחותיו"; Metzudat Zion "יקיף כל הגוף"; the book p12R: tall curved shields standing
   // along the walls): a half-cylinder shell 1.6 across and 3 high (taller than the shoulders; model choice), its open side at x = 0
   // and its face toward +x, with a boss; standing on y = 0
-  function pal_tzinaGeo() {
-    const shell = new CylinderGeometry(0.8, 0.8, 3, 12, 1, true, 0, Math.PI);
-    shell.translate(0, 1.5, 0);
-    const boss = new ConeGeometry(0.16, 0.18, 8);
-    boss.rotateZ(-Math.PI / 2);
-    boss.translate(0.89, 1.75, 0);
+  function pal_tzinaGeo() {   // SHIELD_702: שפה מורמת סביב, צלע לאורך האמצע, ראש קשתי מעט, וטבור (עד כאן קליפה חלקה ובה חרוט). הרוחב והגובה כמו שהיו
+    const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, TH = [0, 0.03, 0.16, 0.2, 0.55, 0.95, 1.35, 1.47, 1.5708], T = TH.concat(TH.slice(0, -1).reverse().map((q) => Math.PI - q)), Q = [0, 0.03, 0.15, 0.19, 0.85, 1.5, 2.15, 2.81, 2.85, 2.97, 3], P = [], I = [], n = T.length;
+    for (const y of Q) for (const t of T) { const e = Math.min(t, Math.PI - t) * 0.8, d = Math.min(e, y, 3 - y), rim = 0.048 * sm(0, 0.025, d) * (1 - sm(0.12, 0.155, d)), rib = 0.05 * (1 - sm(0.03, 0.1, Math.abs(t - Math.PI / 2))) * sm(0.15, 0.2, d), r = 0.8 + rim + rib; P.push(r * Math.sin(t), y * (1 - 0.055 * Math.pow(Math.cos(t), 4)), r * Math.cos(t)); }
+    for (let j = 0; j < Q.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + n; I.push(a, a + 1, b, a + 1, b + 1, b); }
+    const shell = new BufferGeometry(); shell.setAttribute("position", new Float32BufferAttribute(P, 3)); shell.setAttribute("uv", new Float32BufferAttribute(P.filter((_, k) => k % 3 !== 0).map((v) => v / 2), 2)); shell.setIndex(I); shell.computeVertexNormals();
+    const boss = new LatheGeometry([[0.24, 0], [0.245, 0.03], [0.2, 0.05], [0.17, 0.045], [0.1, 0.14], [0.03, 0.2], [0.001, 0.205]].map(([r, y]) => new Vector2(r, y)), 16); boss.rotateZ(-Math.PI / 2); boss.translate(0.845, 1.75, 0);
     return mergeGeometries([shell, boss]);
   }
   // Gold vessels (10:21 "וכל כלי בית יער הלבנון זהב סגור"; "וכל כלי משקה המלך שלמה זהב"): a jug, a goblet, a bowl and a plate (lathe
@@ -1252,6 +1254,7 @@
     cedarFloor.color.set(0xB8865A);                 // cedar flooring, a little lighter than the beams (model choice): the base of deckMat below
     const gold = goldKind(M.gold.clone(), "mufaz");   // the throne: ivory overlaid with gold (I Kings 10:18 "ויצפהו זהב מופז"; GOLD_KINDS_452)
     if (TEX.goldSmooth) gold.map = TEX.goldSmooth.map;   // GOLD_ONE_701: הכיסא - זהב חלק, בלי קווי הלוחות
+    gold.userData.tmNat = [0, 0, 0.02, 0];   // METAL_WAVE_702: טסים מרוקעים - גלים קלים בברק
     const groove = new MeshStandardMaterial({ color: 0x5A4A38, roughness: 1 }); // joints between the big foundation stones
     const sill = M.stoneLight;                      // the foundation course of big stones (I Kings 7:10)
     // light cedar (pal_lightWoodTex): the 45 boards and the boards of the other reading (the book draws them pale), the thin boards and
@@ -1260,6 +1263,7 @@
     const lightWood = new MeshStandardMaterial({ map: pal_lightWoodTex(), roughness: 0.82, emissive: 0x2a1a0c, emissiveIntensity: 1 });
     // 1.0.1-L (Part 7, P3, the user: "הנסרים עדיין בהירים"; A23 "כך כתוב בפסוק כרותות ארזים"): every board of the forest house's roof (the 45 and the thin ones), its linings and the plank roofs of the halls are brown cedar; the pale wood stays only on the ceilings seen from inside
     const boardMat = new MeshStandardMaterial({ map: pal_lightWoodTex(), color: 0x8E6240, roughness: 0.85, emissive: 0x140b05, emissiveIntensity: 1 });
+    lightWood.userData.wood = boardMat.userData.wood = true;
     const cedarThin = boardMat;
     const deckMat = cedarFloor.clone();             // the floor of the forest house's upper storey: its underside is the lower storey's ceiling
     deckMat.emissive.set(0x3a2412);
@@ -1270,6 +1274,7 @@
     const mkGold = (extra) => (goldTex && typeof goldStd === "function" ? goldStd(goldTex, extra) : Object.assign(M.gold.clone(), extra || {}));
     const shieldGold = goldKind(mkGold({ roughness: 0.26, side: DoubleSide }), "shachut");   // GOLD_KINDS_452: "צנה זהב שחוט ... מגנים זהב שחוט" (10:16-17)
     const vesselGold = goldKind(mkGold({ roughness: 0.24, side: DoubleSide }), "sagur");    // GOLD_KINDS_452: "וכל כלי בית יער הלבנון זהב סגור" (10:21)
+    for (const m of [shieldGold, vesselGold]) m.userData.tmNat = [0, 0, 0.022, 0];   // METAL_WAVE_702
     // (the user 26.11.2026: "כלי המשקה היו גם זהב סגור" - the tables of vessels below stand for both, 10:21) - but the king's crown, his
     // figure's gold, the scroll's rollers and the spice vessels by the throne are no vessels of the forest house: plain gold (GOLD_KINDS_452)
     const plainGold = mkGold({ roughness: 0.24, side: DoubleSide });
@@ -1417,6 +1422,8 @@
     // (15 amot, down 5), a landing to turn on (x 75..83), a run back EAST beside the first (15 amot, down 5) to the terrace's level, and a
     // stretch at that level to the gate of the king's own court (x 99..107). All of almug on bodies down to the ground, a railing where one
     // may fall. (Until now one wedge, 16 wide, on a stone causeway.) The widths, the turn's side and the measures - model choices.
+    // TIMBER_702: פני המשטחים - קרשים, ובצדדים הגלויים - שלד של עמודים וקורות ולוחות (עד כאן תיבות חלקות)
+    const ascentDecks = (grp, mat, yT, yM) => { const zm = (NZ + TZ0) / 2, B0 = -21; tm_deckDress(grp, { x0: 98, x1: 108, z0: NZ, z1: zm, y: yT, mat, sides: { E: B0, S: Y }, name: "ascGate" }); tm_deckDress(grp, { x0: 75, x1: 83, z0: NZ, z1: TZ0, y: yM, mat, along: "x", sides: { W: B0 }, name: "ascTurn" }); tm_deckDress(grp, { x0: 98, x1: 108, z0: zm, z1: TZ0, y: Y, mat, sides: { E: B0 }, name: "ascLow" }); };
     const almugG = new Group();
     almugG.name = "ascentAlmug";
     g.add(almugG);
@@ -1428,6 +1435,7 @@
       H.box(almugG, XE - XB, yTop - BOT, ZM - NZ, almug, (XB + XE) / 2, BOT, (NZ + ZM) / 2);        // the landing at the gate
       H.box(almugG, XA - XL, yMid - BOT, TZ0 - NZ, almug, (XL + XA) / 2, BOT, (NZ + TZ0) / 2);      // the landing to turn on
       H.box(almugG, XE - XB, Y - BOT, TZ0 - ZM, almug, (XB + XE) / 2, BOT, (ZM + TZ0) / 2);         // the stretch at the terrace's level
+      ascentDecks(almugG, almug, yTop, yMid);
       H.ramp(almugG, { x: XB, y: yTop, z: (NZ + ZM) / 2, dir: "W", width: ZM - NZ, rise: half, slope: 3, mat: almug, base: yTop - half - BOT, name: "ascentRunA" });
       H.ramp(almugG, { x: XA, y: yMid, z: (ZM + TZ0) / 2, dir: "E", width: TZ0 - ZM, rise: half, slope: 3, mat: almug, base: Y - BOT, name: "ascentRunB" });
       const parts = [];
@@ -1473,7 +1481,7 @@
         H.stairs(grp, { width: ZM - NZ, totalRise: half, steps: 10, dir: "E", x: XA, y: yMid, z: (NZ + ZM) / 2, tread: (XB - XA) / 10, mat });
         H.stairs(grp, { width: TZ0 - ZM, totalRise: half, steps: 10, dir: "W", x: XB, y: Y, z: (ZM + TZ0) / 2, tread: (XB - XA) / 10, mat });
       };
-      build(ascRashi, M.almug || M.cedar);
+      build(ascRashi, M.almug || M.cedar); ascentDecks(ascRashi, M.almug || M.cedar, yTop, yMid);
       build(ascRadak, M.stoneSmooth);
       // Radak's almug pillars "לסמיכת התקרות": a row on each long side of both runs, and a ceiling of almug over each run, sloping with it
       const almug = M.almug || M.cedar, posts = [];
@@ -1565,7 +1573,8 @@
       const out = [];
       for (const list of by.values()) {
         const { w, h, d } = list[0];
-        const m = pal_instanced(parent, H.uvWorldBox(new BoxGeometry(w, h, d), w, h, d), mat, list.map((it) => ({ x: it.x, y: it.y + h / 2, z: it.z, ry: it.ry || 0 })), shadow);
+        const bg = H.uvWorldBox(new BoxGeometry(w, h, d), w, h, d); if (mat && mat.userData && mat.userData.wood) tm_woodUV(bg, w, h, d);   // WOOD_GRAIN_702: הסיבים לאורך הקורה
+        const m = pal_instanced(parent, bg, mat, list.map((it) => ({ x: it.x, y: it.y + h / 2, z: it.z, ry: it.ry || 0 })), shadow);
         if (name) m.name = name;
         out.push(m);
       }
@@ -1578,12 +1587,7 @@
     // 1.0.1-L: that paving now runs under בית המלך (the king's court, section 8); בית בת פרעה stands on the terrace's paving (top Y)
     const planks = (parent, xa, xb, za, zb) => {
       H.box(parent, xb - xa, 0.16, zb - za, jointMat, (xa + xb) / 2, Y, (za + zb) / 2).castShadow = false;
-      const n = Math.max(1, Math.round(zb - za)), w = (zb - za) / n, L = xb - xa;
-      const items = [];
-      for (let i = 0; i < n; i++) items.push({ x: (xa + xb) / 2, y: Y + 0.2, z: za + w * (i + 0.5) });
-      const m = pal_instanced(parent, H.uvWorldBox(new BoxGeometry(L, 0.1, w - 0.04), L, 0.1, w - 0.04), plankMat, items, false);
-      m.name = "cedarPlanks";
-      return m;
+      return pal_boards(parent, { x0: xa, x1: xb, z0: za, z1: zb, y: Y + 0.2, mat: plankMat, seed: Math.abs(xa * 0.7 + za), name: "cedarPlanks" });   // PLANKS_702
     };
     // a table: a top 0.15 thick and four legs (more when long), y = the floor under it (model choice for every table in the palace)
     const table = (list, cx, y, cz, lx, lz, h) => {
@@ -1634,10 +1638,7 @@
       W.roof = H.box(parent, xB - xA, 1, zB - zA, roofWood ? jointMat : roofMat, (xA + xB) / 2, Y + rA, (zA + zB) / 2);
       // 1.0.1-L (A23, the user: "בהחלט, כך כתוב בפסוק כרותות ארזים"; the book p13R): the slab is a dark bed and on it brown cedar planks 1 wide, the joints showing, as the plank floors
       if (roofWood) {
-        const nP = Math.max(1, Math.round(zB - zA)), wP = (zB - zA) / nP, LP = xB - xA, pl = [];
-        for (let i = 0; i < nP; i++) pl.push({ x: (xA + xB) / 2, y: Y + rA + 1.05, z: zA + wP * (i + 0.5) });
-        W.roofPlanks = pal_instanced(parent, H.uvWorldBox(new BoxGeometry(LP, 0.1, wP - 0.06), LP, 0.1, wP - 0.06), boardMat, pl, false);
-        W.roofPlanks.name = "cedarRoofPlanks";
+        W.roofPlanks = pal_boards(parent, { x0: xA, x1: xB, z0: zA, z1: zB, y: Y + rA + 1.05, gap: 0.06, mat: boardMat, tone: 0.4, lift: 0.03, seed: Math.abs(xA * 0.3 + zA * 1.7), name: "cedarRoofPlanks" });   // PLANKS_702
         if (roofList) roofList.push(W.roofPlanks);
       }
       // fascia beams on open sides (model choice): 1.5 x 1.2, hung under the roof slab (top at Y + rA), 0.1 proud of the open edge so
@@ -1667,7 +1668,7 @@
 
     // pillars 2.5 x 2.5 of cedar (I Kings 7:2 "עמודי ארזים"); two heights, instanced
     const P20 = [];   // {x, z}
-    const pillarGeo = (hh, pw = 2.5) => H.uvWorldBox(new BoxGeometry(pw, hh, pw), pw, hh, pw);
+    const pillarGeo = (hh, pw = 2.5) => tm_woodUV(H.uvWorldBox(new BoxGeometry(pw, hh, pw), pw, hh, pw), pw, hh, pw);   // WOOD_GRAIN_702
     // small windows 2 x 2 with the sill at b (model choice - the sources give no windows for these halls; only בית יער הלבנון has
     // windows, I Kings 7:4-5); win3: 2 x 3 (the king's house, 1.0.1-K)
     const win2 = (cs, b = 12) => cs.map((c) => ({ c, b, w: 2, h: 2 }));
@@ -1791,8 +1792,8 @@
       {
         const exG = new Group(); exG.name = "throneLayers"; exG.visible = false; g.add(exG);
         ctx.layers.throneLayers = exG;
-        const ivoryCore = new MeshStandardMaterial({ color: 0xFCFCF8, roughness: 0.38, emissive: 0xf2f2ec, emissiveIntensity: 0.75 });   // (the user: "שן של פיל היא לבנה")   // cream: in the side's shade a plain white read grey
-        const xF = X + BW / 2, zc = (bZ0 + bZ1) / 2, W = 2.8, Hh = 1.9, y0 = YT + 0.55, T = 0.07, B = 0.16;
+        const ivoryCore = new MeshStandardMaterial({ color: 0xFCFCF8, roughness: 0.38, emissive: 0xf2f2ec, emissiveIntensity: 0.5, map: tm_ivoryTex(), emissiveMap: tm_ivoryTex() });   // (the user: "שן של פיל היא לבנה")   // cream: in the side's shade a plain white read grey
+        const xF = X + BW / 2, zc = (bZ0 + bZ1) / 2, W = 2.8, Hh = 1.5, y0 = YT + 0.77, T = 0.07, B = 0.16;   // THRONE_702: בתוך המסגרת שבצד הגוף (עד כאן 1.9, 0.55)
         H.box(exG, 0.02, Hh, W, ivoryCore, xF + 0.011, y0, zc).name = "throneLayerIvory";                       // the ivory, bared
         for (const yy of [y0 - B, y0 + Hh]) H.box(exG, T, B, W + 2 * B, gold, xF + T / 2, yy, zc);              // the gold's cut edge
         for (const sz of [-1, 1]) H.box(exG, T, Hh, B, gold, xF + T / 2, y0, zc + sz * (W / 2 + B / 2));
@@ -1856,7 +1857,7 @@
       for (const s of [-1, 1]) {
         fit.rod(0.07, 0.07, X + s * 1.05, sTop + 0.6, zD - 0.55, X + s * 1.05, sTop + 0.6, zD + 0.8, 10)
           .ell(0.11, 0.11, 0.11, X + s * 1.05, sTop + 0.6, zD + 0.85, 0, 0, 0, 10, 7)
-          .rod(0.06, 0.06, X + s * 1.05, sTop - 0.85, zD + 0.7, X + s * 1.05, sTop + 0.6, zD + 0.7, 8);
+          .rod(0.05, 0.05, X + s * 1.05, sTop - 0.85, zD + 0.7, X + s * 1.05, sTop + 0.6, zD + 0.7, 8);
       }
       fit.box(1.3, 0.3, 0.6, X, top + DH + 0.15, zD + 1.3);   // the footstool (Malbim on II Chr 9:17 "שהיה הדום הרגל ג"כ מזהב")
       const fitMesh = new Mesh(fit.geo(), gold);
@@ -1883,6 +1884,7 @@
       ramp.castShadow = ramp.receiveShadow = true;
       ramp.name = "throneRamp";
       g.add(ramp);
+      { const tr = new Mesh(tm_throneTrim({ X, YT, top, bZ0, bZ1, BW, SW, ST, SR, zF, RW, RL, zD, DR, DH, sTop, BR, BYC, zDisc: BZC + BTH / 2 }), gold); tr.castShadow = tr.receiveShadow = true; tr.name = "throneTrim"; tr.userData.walkNot = true; g.add(tr); }   // THRONE_702
       lbl("כסא שלמה", X, Y + 9.5, zD, 2.5);
       // 1.3.7 (the user, 11.11.2026 19:03, of "תאורה חמה על הכיסא, וניצוץ שנע על הזהב": "מעולה"): a warm light before and above the throne,
       // and a small one that goes slowly to and fro over the steps, so that a glint wanders on the gold (their strength, colour and way:

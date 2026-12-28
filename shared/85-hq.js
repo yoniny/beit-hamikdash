@@ -617,7 +617,9 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
       const sky = shader.fragmentShader.indexOf("float tmSkyL") >= 0 ? "reflectedLight.indirectDiffuse *= ( 1.0 - tmSkyL ) * mix( vec3( 1.0 ), vec3( 1.16, 1.21, 1.32 ), tmNat.w );\n" : "";   // NATURE_702: האבן שבצל מוארת באור השמים הכחלחל
       shader.fragmentShader = DECL + shader.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + sky + BLOCK);
     }
-    for (const C of [MeshStandardMaterial, MeshPhysicalMaterial, MeshLambertMaterial]) C.prototype.onBeforeCompile = patch;
+    // מפתח התוכנית: מתכת עם גלים (tmNat[2]) מקבלת תוכנית משלה, גם כשהחומר הועתק (clone מעתיק את userData ולא את הפונקציה)
+    const natKey = function () { const f = this.onBeforeCompile, w = this.userData && this.userData.tmNat && this.userData.tmNat[2] > 0 ? "|metal" : ""; return (f === patch ? "tmNat" : f.toString()) + w; };
+    for (const C of [MeshStandardMaterial, MeshPhysicalMaterial, MeshLambertMaterial]) { C.prototype.onBeforeCompile = patch; C.prototype.customProgramCacheKey = natKey; }
     // ---- the prepass: each drawn object gets, for its duration, a MeshNormalMaterial of its own material's kind, or none
     const INVIS = new MeshBasicMaterial({ visible: false });
     const NM = new WeakMap(), NA = new WeakMap();

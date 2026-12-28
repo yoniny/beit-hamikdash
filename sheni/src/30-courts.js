@@ -2266,18 +2266,10 @@
         flesh: new MeshStandardMaterial({ map: flesh, roughness: 0.8, side: DoubleSide }),
         salt: new MeshStandardMaterial({ map: salt, bumpMap: salt, bumpScale: 1.5, roughness: 1 })
       };
-      // המתאר: רוחב 1, אורך 1 (x לרוחב, y לאורך, הצוואר למעלה)
-      const P = [[0, 0.5], [0.07, 0.46], [0.09, 0.38], [0.2, 0.36], [0.42, 0.42], [0.47, 0.37], [0.3, 0.28], [0.27, 0.12], [0.28, -0.1], [0.3, -0.24],
-        [0.48, -0.36], [0.44, -0.42], [0.24, -0.36], [0.1, -0.44], [0.04, -0.5]];
-      const outline = () => { const pts = []; for (const [px, py] of P) pts.push([px, py]); for (let i = P.length - 1; i >= 0; i--) if (P[i][0] > 0.001) pts.push([-P[i][0], P[i][1]]); return pts; };
       // עור: רוחב W, אורך L; דף גלי מעט (wv), שתי פאות: למעלה chosen (שער או בשר), ולמטה השנייה
       const hide = (W, L, top, bottom, wv) => {
-        const sh = new Shape(), pts = outline();
-        pts.forEach(([px, py], i) => (i ? sh.lineTo(px * W, py * L) : sh.moveTo(px * W, py * L)));
-        const gA = new ShapeGeometry(sh, 1), pa = gA.attributes.position, uv = gA.attributes.uv;
-        for (let i = 0; i < pa.count; i++) { const px = pa.getX(i), py = pa.getY(i); pa.setZ(i, wv * (Math.sin(px * 3.1 + py * 1.7) * 0.6 + Math.sin(py * 4.3) * 0.4)); uv.setXY(i, px / 1.2, py / 1.2); }
-        gA.computeVertexNormals();
-        const G = new Group(), a = new Mesh(gA, top), b = new Mesh(gA, bottom); b.position.z = -0.025; a.castShadow = b.castShadow = true; G.add(a); G.add(b);
+        const [gA, gB] = tm_hideG(W, L, W * 7.3 + L * 3.1 + (hide.n = (hide.n || 0) + 1), wv > 0.03);   // GOODS_702: מתאר חלק, קמטים ושוליים מתכרבלים (עד כאן מצולע שטוח)
+        const G = new Group(), a = new Mesh(gA, top), b = new Mesh(gB, bottom); a.castShadow = b.castShadow = true; G.add(a); G.add(b);
         return G;
       };
       return { M, hide };
@@ -2307,6 +2299,8 @@
     // 1.9.1: the linen and the sacks / loaves glow a little (emissive) - they lie at the bottom of rooms 13-20 high, in the walls' shade
     const linenMat = new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 });
     const sackMat = new MeshStandardMaterial({ color: 0xb79a6a, roughness: 1, emissive: 0x2a1f10 });
+    const sackB = tm_burlap({ emissive: 0x2a1f10, emissiveIntensity: 0.6 }), ropeB = new MeshStandardMaterial({ color: 0x8a6f42, roughness: 1 });
+    const sack = (par, x, y, z, r, h, ry) => { const q = tm_sackG(x * 1.3 + z * 2.1, r, h); for (const [ge, m] of [[q.body, sackB], [q.rope, ropeB]]) { const o = new Mesh(ge, m); o.position.set(x, y, z); o.rotation.y = ry || 0; o.castShadow = o.receiveShadow = true; o.name = "sack"; par.add(o); } };   // GOODS_702
     const darkMat = new MeshStandardMaterial({ color: 0x2a2622, roughness: 1 });
     // FILL_211 (stage ב, point 40; the user: "אכן למלא אבל עם מחשבה עמוקה ומלאה... אני רוצה ביצוע"): one standing figure at work in a
     // chamber (tm_people; its size and turn exact) - the figures, their places and what they hold: model choices (the cards say so)
@@ -2438,7 +2432,7 @@
       // בגובה משתנה מעט בכל זווית (רשת קוטבית, כמו ערמת הקטורת KETORET_REAL_700); לא חרוט חד. צורתה - בחירת מודל
       const cone = new Mesh(ct_saltHeap(2.2, 2.0, 7031), saltMat); cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
       const cone2 = new Mesh(ct_saltHeap(1.0, 0.85, 4417), saltMat); cone2.position.set(cx0 + 2.05, y, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
-      for (const [dx, dz, r] of [[2.35, -2.9, 0.3], [2.3, -1.4, -0.2], [2.4, 0.2, 0.5]]) { const sk = H2.box(g, 1.3, 1.5, 1, sackMat, cx0 + dx, y, cz + dz); sk.rotation.y = r; }
+      for (const [dx, dz, r] of [[2.35, -2.9, 0.3], [2.3, -1.4, -0.2], [2.4, 0.2, 0.5]]) sack(g, cx0 + dx, y, cz + dz, 0.62, 1.5, r);   // GOODS_702: שק של ממש (עד כאן קוביה)
       H2.box(g, 1.2, 0.5, 1.2, M2.cedar, cx0 - 2.4, y, cz);   // 1.8.0
       lbl("ערמת המלח — ״שם היו נותנים מלח לקרבן״", cx0, y + 5.4, cz, 1.5);
       // FILL_211: a priest fills a bowl from the heap, and on a marble table by the door bowls of salt stand ready - to be taken to the ramp,
@@ -2493,7 +2487,7 @@
       {
         // HIDES_REAL_603: העור פרוש על האמבט, צד הבשר למעלה ועליו גרגרי מלח; ערמה קטנה של מלח עליו, שממנה הכהן לוקח
         { const sp = HR.hide(1.95, 2.85, HR.M.flesh, HR.M.woolW, 0.015); sp.rotation.x = -Math.PI / 2; sp.position.set(cx + 0.95, y + 0.94, cz + 1.85); g.add(sp);
-          const hp = new Mesh(new SphereGeometry(0.3, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), HR.M.salt); hp.scale.set(1, 0.35, 1.2); hp.position.set(cx + 0.85, y + 0.95, cz + 1.7); hp.castShadow = true; g.add(hp); }
+          const hp = new Mesh(ct_saltHeap(0.34, 0.13, 9127), HR.M.salt); hp.position.set(cx + 0.85, y + 0.95, cz + 1.7); hp.castShadow = true; g.add(hp); }
         // CHAMBER_HANDS_441: he salts the hide ("שם היו מולחין עורות קדשים", Middot 5:3) - bowed over the tub, his left hand holds the hide
         // flat, his right takes salt from the heap on it and rubs it into the hide, to and fro
         worker(cx - 0.45, cz + 1.7, Math.PI / 2, y, "parvahPriest", 2, (w, sec) => {   // (his toes clear of the tub: 0.3 until the scan of 4.5.0)
@@ -3469,8 +3463,7 @@
           };
           fence("x", FZ, X0p, X1p);
           fence("z", DX, FZ, Z1p);
-          const straw = new MeshStandardMaterial({ color: 0xc8a75c, roughness: 1 });
-          H2.box(g, X1p - X0p, 0.04, Z1p - FZ, straw, lx0, LAMB_FLOOR, (FZ + Z1p) / 2);
+          { const sb = new Mesh(tm_strawBed(X0p, X1p, FZ, Z1p, LAMB_FLOOR, 61), tm_strawM()); sb.receiveShadow = true; sb.name = "lambStraw"; g.add(sb); }   // GOODS_702: מצע של קש (עד כאן לוח צהוב)
         }
         // five lambs in each pen, of every size from a young one to a yearling ("בן שנה")
         // MOKED_WIDE_211: fourteen in the wider pens (ten until 2.0.1) - "ומוסיפין עד לעולם"
@@ -4882,7 +4875,7 @@
         cone.position.set(74.5, 9.5, 60.5);
         cone.castShadow = cone.receiveShadow = true;
         tunG.add(cone);
-        for (const [x, z, r] of [[77.6, 58, 0.3], [77.8, 63, -0.2]]) { const sk = H2.box(tunG, 1.3, 1.5, 1, sackMat, x, 9.5, z); sk.rotation.y = r; }
+        for (const [x, z, r] of [[77.6, 58, 0.3], [77.8, 63, -0.2]]) sack(tunG, x, 9.5, z, 0.62, 1.5, r);
       }
       ctx2.labels.push(
         { text: "לשכת המלח — מחילה תחת עזרת כהנים, ופתחה לעזרת ישראל (צורת בית שני)", x: 86, y: 21, z: 60.5, size: 2, layer: "saltTunnel" },

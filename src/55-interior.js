@@ -1227,10 +1227,11 @@
     // the gold of the vessels (tables, menorot, the golden altar, the cherubim; 7:48-49, 6:28): goldStd with a warmer, more saturated colour
     // than M.gold's cream and a little more warm glow, so a gold vessel reads as gold, not cream or brown, in the closed house (compared in
     // pictures: M.gold, 0xFFE7A8, 0xFFE09A, 0xFFD873 - review K.4; the user: "מזבח הזהב אינו מוצג אצלך כזהב")
-    const vesselGold = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
+    const vesselGold = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 }); vesselGold.userData.tmNat = [0, 0, 0.018, 0];   // METAL_WAVE_702: זהב מרוקע - הברק נשבר בגלים קלים
     const menorahGold = goldKind(goldStd(int_almondTex(), { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55, bumpScale: 0.06 }), "sagur");   // 1.0.1-L (verifier of L.73): the same gold, its ornaments "משקדים"
     const tableGold = vesselGold;                                                 // the tables and their vessels (I Kings 7:48 "זהב")
     const goldAltar = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.26, emissive: 0x6b4a10, emissiveIntensity: 0.55 });   // the golden altar: polished
+    goldAltar.userData.tmNat = [0, 0, 0.015, 0];
     const fretMat = goldStd(int_fretTex(), { alphaTest: 0.5, side: DoubleSide, roughness: 0.25 });   // its crown (Ex 30:3)
     const cedarBoards = std(int_plankTex(), { roughness: 0.72 });                 // the altar's cedar boards (6:20), upright planks as the book draws them
     const altarStone = std(int_speckleTex("stone", "#a3a29c", ["rgba(70,70,68,0.45)", "rgba(222,222,216,0.5)", "rgba(120,118,112,0.5)"], 260, 2.6), { roughness: 0.86 });

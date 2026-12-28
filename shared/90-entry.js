@@ -4057,9 +4057,63 @@
       Object.assign(lP.style, { position: "absolute", right: "0", bottom: "0", height: "0.16rem", width: "0", borderRadius: "0.1rem", background: "#c9a84c", pointerEvents: "none", display: "none" });
       lP.setAttribute("aria-hidden", "true");
       el.appendChild(lP);   // (the bar is fixed always - docked or not: the line lies along its own foot)
+      scrubBuild();
       for (const b of [bR, bS, bBk, bFw, bSl, bFa]) if (b) b.setAttribute("data-full", b.textContent);
       el.style.zIndex = "60";   // BAR_TOP_420: over the top bar
       document.body.appendChild(el);
+    };
+    // DEMO_SCRUB_702 (יוני, 27.12.2026, על סעיף 53 - ציר זמן שאפשר לגרור בסרגל ההדגמה): קו ההתקדמות (DEMO_PROGRESS_487) הוא עכשיו ציר זמן: גוררים אותו, או לוחצים בו,
+    // וההדגמה עוברת לשם; בזמן הגרירה מוצגים הכיתוב של אותו שלב והאחוז. מימין לשמאל, ככיוון הקריאה. במקלדת: חץ שמאלה - קדימה, חץ ימינה - אחורה. הדגמה שהייתה מושהית נשארת
+    // מושהית במקום החדש. הדגמה שאינה הליכה זזה לפי החלק שעבר ממנה (frac)
+    let lT = null, lK = null, lG = null, lM = null, scrub = null, marksSig = "";
+    const fracNow = () => { const W = ctx.shared.walk; let f = W && W.on && fnc(W.frac) ? W.frac() : -1; if (f < 0) for (const d of live()) if (fnc(d.frac)) { const v = +d.frac(); if (v >= 0) { f = Math.min(1, v); break; } } return f; };
+    const seekTo = (f, last) => {
+      const W = ctx.shared.walk; let ms = null; f = Math.max(0, Math.min(0.995, f));
+      if (W && W.on && fnc(W.seekMs)) ms = W.seekMs(f);
+      else { const v = fracNow(); if (v > 0.004 && E.v > 300) ms = (f - v) * E.v / v; }
+      if (ms != null && Math.abs(ms) > 40) {
+        ctx.shared.demoResume(); tm_clock.jump(ms); E.v = Math.max(0, E.v + ms);
+        if (fnc(ctx.shared.sfxCut)) ctx.shared.sfxCut();
+      }
+      if (last) resound();
+    };
+    const scrubAt = (e) => { const r = lT.getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (r.right - e.clientX) / r.width)) : 0; };
+    const scrubTip = (f) => {
+      const W = ctx.shared.walk, M = W && W.on && fnc(W.marks) ? W.marks() : []; let cap = ""; for (const [q, x] of M) if (f >= q - 1e-4) cap = x;
+      cap = String(cap || "").replace(/[*@]|<[^>]*>/g, ""); if (cap.length > 90) cap = cap.slice(0, cap.lastIndexOf(" ", 88)) + "…";
+      lG.textContent = Math.round(f * 100) + "%" + (cap ? " — " + cap : ""); lG.style.display = "";
+      const r = lT.getBoundingClientRect(), w = lG.offsetWidth || 120, x = r.right - f * r.width, below = r.top < window.innerHeight / 2;
+      lG.style.left = Math.round(Math.max(6, Math.min(window.innerWidth - w - 6, x - w / 2))) + "px"; lG.style.top = below ? Math.round(r.bottom + 8) + "px" : Math.round(r.top - (lG.offsetHeight || 24) - 8) + "px";
+    };
+    const scrubPaint = (f) => { lP.style.width = (f * 100).toFixed(1) + "%"; lK.style.right = "calc(" + (f * 100).toFixed(1) + "% - 0.3rem)"; lT.setAttribute("aria-valuenow", String(Math.round(f * 100))); };
+    function scrubBuild() {
+      lT = document.createElement("div"); lT.id = "tm-dscrub";   // אזור הלחיצה: גבוה מן הקו, וקל לתפוס אותו גם במגע
+      Object.assign(lT.style, { position: "absolute", right: "0", left: "0", bottom: "-0.42rem", height: "0.95rem", cursor: "pointer", touchAction: "none", display: "none", outline: "none" });
+      for (const [k, v] of [["role", "slider"], ["tabindex", "0"], ["aria-label", "ציר הזמן של ההדגמה"], ["aria-valuemin", "0"], ["aria-valuemax", "100"]]) lT.setAttribute(k, v);
+      const ln = document.createElement("div"); Object.assign(ln.style, { position: "absolute", right: "0", left: "0", bottom: "0.42rem", height: "0.16rem", borderRadius: "0.1rem", background: "rgba(201,168,76,0.28)", pointerEvents: "none" });
+      lM = document.createElement("div"); Object.assign(lM.style, { position: "absolute", right: "0", left: "0", bottom: "0.42rem", height: "0.16rem", pointerEvents: "none" });
+      lK = document.createElement("div"); Object.assign(lK.style, { position: "absolute", bottom: "0.2rem", width: "0.6rem", height: "0.6rem", borderRadius: "50%", background: "#c9a84c", boxShadow: "0 0 0 0.1rem rgba(255,250,236,0.9), 0 0.06rem 0.25rem rgba(0,0,0,0.45)", pointerEvents: "none", transform: "scale(0.7)", transition: "transform 0.12s" });
+      for (const x of [ln, lM, lK]) lT.appendChild(x); el.insertBefore(lT, lP);
+      lG = document.createElement("div"); Object.assign(lG.style, { position: "fixed", zIndex: "62", display: "none", direction: "rtl", maxWidth: "min(30rem, 80vw)", padding: "0.25rem 0.55rem", borderRadius: "0.4rem", background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.94)", color: "#f4ead0", font: "clamp(0.66rem, 0.5rem + 0.45vw, 0.82rem)/1.35 var(--font-main, inherit)", boxShadow: "0 0.1rem 0.6rem rgba(0,0,0,0.4)", pointerEvents: "none", textAlign: "center" }); lG.setAttribute("aria-hidden", "true"); document.body.appendChild(lG);
+      const big = (on) => { lK.style.transform = on ? "scale(1.15)" : "scale(0.7)"; };
+      const hide = () => { if (!scrub) { lG.style.display = "none"; big(false); } };
+      lT.addEventListener("pointerdown", (e) => {
+        if (e.button > 0) return; e.preventDefault(); e.stopPropagation(); try { lT.setPointerCapture(e.pointerId); } catch (_) {}
+        scrub = { was: !!ctx.shared.demoPaused(), f: scrubAt(e), at: 0 }; big(true); scrubPaint(scrub.f); scrubTip(scrub.f); seekTo(scrub.f); scrub.at = window.performance.now();
+      });
+      lT.addEventListener("pointermove", (e) => {
+        const f = scrubAt(e); if (!scrub) { big(true); scrubTip(f); return; }
+        scrub.f = f; scrubPaint(f); scrubTip(f); const n = window.performance.now(); if (n - scrub.at > 140) { scrub.at = n; seekTo(f); }   // (תוך כדי גרירה - שבע פעמים בשנייה לכל היותר)
+      });
+      const end = (e) => { if (!scrub) return; const q = scrub; scrub = null; seekTo(q.f, true); if (q.was) setTimeout(() => ctx.shared.demoPause(), 160); hide(); paint(); };
+      lT.addEventListener("pointerup", end); lT.addEventListener("pointercancel", end); lT.addEventListener("lostpointercapture", end);
+      lT.addEventListener("pointerleave", hide); lT.addEventListener("click", (e) => e.stopPropagation());
+      lT.addEventListener("focus", () => big(true)); lT.addEventListener("blur", hide);
+      lT.addEventListener("keydown", (e) => { const d = { ArrowLeft: 0.02, ArrowUp: 0.02, ArrowRight: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key], f0 = Math.max(0, fracNow()); let f = d != null ? f0 + d : e.key === "Home" ? 0 : e.key === "End" ? 0.98 : null; if (f == null) return; e.preventDefault(); e.stopPropagation(); const was = !!ctx.shared.demoPaused(); f = Math.max(0, Math.min(0.99, f)); seekTo(f, true); scrubPaint(f); scrubTip(f); if (was) setTimeout(() => ctx.shared.demoPause(), 160); });
+    }
+    const scrubMarks = () => {   // סימן קטן בתחילת כל שלב (כיתוב)
+      const W = ctx.shared.walk, M = W && W.on && fnc(W.marks) ? W.marks() : [], sig = M.length + ":" + (M.length ? M[M.length - 1][0].toFixed(3) + String(M[0][1]).slice(0, 12) : ""); if (sig === marksSig) return; marksSig = sig; lM.textContent = "";
+      if (M.length < 2 || M.length > 60) return; for (const [q] of M) { if (q < 0.01) continue; const b = document.createElement("div"); Object.assign(b.style, { position: "absolute", right: (q * 100).toFixed(2) + "%", top: "0", bottom: "0", width: "0.09rem", background: "rgba(42,32,22,0.6)" }); lM.appendChild(b); }
     };
     // DPAUSE_LEFT_300: over whichever is higher, the compass or the nav row, 8 px above it; its left edge with the compass's
     // BAR_TOP_420 (the user, 24.11.2026: "את הבאנר הזה תגדיר בכל ההדגמות שיהיה בסרגל הקשיח, במיקום שמעל הכרטיס"; of the ways: "א" - in the
@@ -4236,7 +4290,7 @@
       const on = L.length > 0;
       if (on && !el) build();
       if (!el) return;
-      if (on !== shown) { el.style.display = on ? "flex" : "none"; shown = on; if (!on) rowAt(""); }   // DEMO_BAR_CARD_470: (gone - a card below its row comes back up)
+      if (on !== shown) { el.style.display = on ? "flex" : "none"; shown = on; if (!on) { rowAt(""); scrub = null; if (lG) lG.style.display = "none"; } }   // DEMO_BAR_CARD_470: (gone - a card below its row comes back up)
       if (!on) { E.v = 0; E.last = 0; if (tm_clock.rate !== 1 && !tourOn()) tm_clock.setRate(1); return; }   // DEMO_CLOCK_N1: no demonstration - the real time
       place();   // DPAUSE_LEFT_300
       const any = L.some((d) => !isPaused(d));
@@ -4259,8 +4313,8 @@
         let f = W && W.on && fnc(W.frac) ? W.frac() : -1;
         if (f < 0) for (const d of L) if (fnc(d.frac)) { const v = +d.frac(); if (v >= 0) { f = Math.min(1, v); break; } }
         const pw = f >= 0 ? (f * 100).toFixed(1) + "%" : "";
-        if (lP.style.width !== pw) lP.style.width = pw || "0";
-        lP.style.display = f >= 0 ? "" : "none";
+        if (!scrub) { if (lP.style.width !== pw) lP.style.width = pw || "0"; if (f >= 0) scrubPaint(f); }
+        lP.style.display = lT.style.display = f >= 0 ? "" : "none"; if (f >= 0) scrubMarks(); else if (lG.style.display !== "none") lG.style.display = "none";   // DEMO_SCRUB_702
         el.title = f >= 0 ? "ההדגמה — " + Math.round(f * 100) + "% עברו" : "";
       }
       {   // DEMO_HOUR_487
@@ -5919,7 +5973,14 @@
     camera.aspect = fitW / fitH;
     camera.updateProjectionMatrix();
     renderer.setSize(fitW, fitH);
+    if (ent_pane) { const q = ent_pane; ent_pane = 0; ctx.shared.viewPane(q); }   // CARD_SIDE_702
   }
+  // CARD_SIDE_702: חלונית ההסבר שמשמאל - מרכז התמונה זז ימינה בחצי רוחבה; 0 - כרגיל
+  var ent_pane = 0;
+  ctx.shared.viewPane = (px) => {
+    px = Math.max(0, Math.min(px || 0, fitW * 0.5)); if (px === ent_pane && (!px || (camera.view && camera.view.fullWidth === fitW && camera.view.fullHeight === fitH))) return; ent_pane = px;
+    if (px > 0) camera.setViewOffset(fitW, fitH, -px / 2, 0, fitW, fitH); else camera.clearViewOffset();
+  };
   window.addEventListener("resize", fitToWindow);
   document.addEventListener("visibilitychange", fitToWindow);
   setInterval(fitToWindow, 500);

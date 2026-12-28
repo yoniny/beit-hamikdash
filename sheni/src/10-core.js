@@ -510,6 +510,8 @@
   //@@include rock-kit
   //@@include chest-kit
   //@@include timber-kit
+  //@@include goods-kit
+  //@@include vine-kit
   //@@include inn-house
   //@@include ir-sheni
   //@@include amah-open

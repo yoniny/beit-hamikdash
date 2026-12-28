@@ -503,6 +503,7 @@
   //@@include rock-kit
   //@@include chest-kit
   //@@include timber-kit
+  //@@include throne-kit
   //@@include tree-kit
   //@@include char-log
   //@@include water
@@ -668,6 +669,7 @@
     const mesh = new Mesh(merged, mat);
     mesh.castShadow = mesh.receiveShadow = true;
     g.add(mesh);
+    if (!ramp && mat && mat.userData && mat.userData.wood) tm_stairDress(g, { steps, tread, rise, width, mat });   // TIMBER_702
     const rotY = { W: Math.PI, E: 0, N: Math.PI / 2, S: -Math.PI / 2 }[dir];
     g.rotation.y = rotY;
     g.position.set(x, y, z);

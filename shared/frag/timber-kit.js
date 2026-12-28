@@ -12,6 +12,24 @@
     }
     for (const [A, nm] of [[D, "Deck"], [S, "Frame"]]) { const m = new Mesh(tm_mgI(A), mat); m.castShadow = nm === "Frame"; m.receiveShadow = true; m.name = name + nm; m.userData.walkNot = m.userData.noPick = true; g.add(m); }
   }
+  // משטח של עץ (ראש התיבה y): פני קרשים, ובכל צד גלוי שלד - עמודים, קורת ראש, קורת סף וקורת אמצע, ולוחות עומדים ביניהם. sides: { N|S|E|W: גובה התחתית הגלויה }
+  function tm_deckDress(g, { x0, x1, z0, z1, y, mat, along, sides, name }) {
+    const D = [], S = [], W = x1 - x0, Z = z1 - z0, az = along !== "x", L = az ? Z : W, C = az ? W : Z, n = Math.max(2, Math.round(C / 0.7)), pw = C / n;
+    for (let i = 0; i < n; i++) { const u = (az ? x0 : z0) + (i + 0.5) * pw, y1 = y - 0.034 + 0.008 * hash(i * 4.3 + x0); D.push(az ? tm_plank(pw - 0.028, 0.09, L + 0.1).translate(u, y1, (z0 + z1) / 2) : tm_plank(L + 0.1, 0.09, pw - 0.028).translate((x0 + x1) / 2, y1, u)); }
+    for (const k of Object.keys(sides || {})) {
+      const yb = sides[k], H = y - yb; if (H < 0.9) continue; const ew = k === "E" || k === "W", len = ew ? Z : W, out = k === "E" || k === "S" ? 1 : -1, face = ew ? (out > 0 ? x1 : x0) : out > 0 ? z1 : z0, put = (u, yc, w, h, d, off) => S.push(ew ? tm_plank(d, h, w).translate(face + out * off, yc, z0 + u) : tm_plank(w, h, d).translate(x0 + u, yc, face + out * off));
+      put(len / 2, y - 0.3, len + 0.12, 0.42, 0.2, 0.08); put(len / 2, yb + 0.16, len + 0.12, 0.32, 0.2, 0.08); if (H > 5) put(len / 2, yb + H / 2, len, 0.3, 0.17, 0.08);
+      const m = Math.max(1, Math.round(len / 3.8)); for (let i = 0; i <= m; i++) put(0.17 + (len - 0.34) * i / m, yb + H / 2, 0.34, H - 0.1, 0.24, 0.09); const q = Math.max(2, Math.round(len / 0.62)); for (let i = 0; i < q; i++) put((i + 0.5) * len / q, yb + H / 2, len / q - 0.03, H - 0.4, 0.06, 0.02 + 0.012 * hash(i * 2.9 + yb));
+    }
+    for (const [A, nm] of [[D, "Deck"], [S, "Frame"]]) { if (!A.length) continue; const m = new Mesh(tm_mgI(A), mat); m.castShadow = nm === "Frame"; m.receiveShadow = true; m.name = (name || "deck") + nm; m.userData.walkNot = m.userData.noPick = true; g.add(m); }
+  }
+  // מדרגות של עץ, במערכת המדרגות (x - במעלה, y 0 - התחתית): קרש דריכה ששפתו בולטת, לוח עומד, וקורת צד לאורך השיפוע
+  function tm_stairDress(g, { steps, tread, rise, width, mat }) {
+    const P = [], run = steps * tread, L = Math.hypot(run, steps * rise), a = Math.atan2(rise, tread);
+    for (let i = 0; i < steps; i++) { P.push(tm_plank(tread + 0.08, 0.09, width + 0.08).translate(i * tread + tread / 2 - 0.04, (i + 1) * rise - 0.034, 0)); if (rise > 0.24) P.push(tm_plank(0.04, rise - 0.12, width - 0.02).translate(i * tread - 0.015, (i + 0.5) * rise - 0.04, 0)); }
+    for (const q of [-1, 1]) P.push(tm_plank(L, 0.42, 0.16).rotateZ(a).translate(run / 2 + 0.1, steps * rise / 2 - 0.16, q * (width / 2 + 0.03)));
+    const m = new Mesh(tm_mgI(P), mat); m.castShadow = m.receiveShadow = true; m.name = "stairPlanks"; m.userData.walkNot = m.userData.noPick = true; g.add(m);
+  }
   // המעקה: עמוד בכל שתי אמות ולו ראש, מאחז יד מעוגל, ושלב באמצע. המקום והגובה - כמו שהיו
   function tm_rampRail({ run, rise, width, railH }) {
     const P = [], ang = Math.atan2(rise, run), len = Math.hypot(run, rise);
