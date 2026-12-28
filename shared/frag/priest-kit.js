@@ -266,6 +266,8 @@
       v.applyAxisAngle(new Vector3(0, 1, 0), sd * 0.95);
       return ax ? v : v.multiplyScalar(FS);
     };
+    // MELIKA_702: פרקי האצבעות והאגודל של תנוחה, באמות ובמסגרת של פרק היד (כמו handWr) - לציפורן, ולמה שמונח ביד
+    const handSk = (sd, pose) => { const K = tm_hand({ sd, pose }).sk, up = new Vector3(0, 1, 0), T = (v) => v.clone().applyAxisAngle(up, sd * 0.95).multiplyScalar(FS); return { fingers: K.fingers.map((q) => ({ j: q.j.map(T), r: q.r.map((v) => v * FS) })), thumb: K.thumb.map(T) }; };
     const handOpen = (sd) => foreAt(handRaw(sd), FORE + 0.045);   // PRIEST_KIT_207: the same hand (handRaw: in its own frame, for 55-tamid.js)
     // the hand of "הצביעו": closed, one finger out (HAND_A2: tm_hand "point", the right hand)
     const handPoint = () => foreAt(handRaw(-1, "point"), FORE + 0.045);

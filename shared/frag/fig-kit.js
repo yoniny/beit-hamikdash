@@ -207,6 +207,21 @@
       const a = P.pts[i], b = P.pts[i + 1], u = (s - P.L[i]) / Math.max(1e-6, P.L[i + 1] - P.L[i]);
       return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), Math.atan2(b[0] - a[0], b[1] - a[1])];
     };
+    // WALK_TURN_702 (יוני, 27.12.2026: ״שהכול יהיה טבעי ואמיתי יותר״): הכיוון בנקודה s של הדרך, כשהוא פונה בהדרגה בפינות - ממוצע הכיוונים בקטע שסביבו (soft לכל צד),
+    // בזווית רציפה: גם פנייה לאחור נעשית סיבוב, ולא התהפכות
+    const yawAt = (P, s, soft) => {
+      if (!P.A) { P.A = []; for (let i = 0; i < P.pts.length - 1; i++) { const dx = P.pts[i + 1][0] - P.pts[i][0], dz = P.pts[i + 1][1] - P.pts[i][1]; let a = Math.hypot(dx, dz) < 1e-6 && i ? P.A[i - 1] : Math.atan2(dx, dz); if (i) { const d = a - P.A[i - 1]; a = P.A[i - 1] + Math.atan2(Math.sin(d), Math.cos(d)); } P.A.push(a); } }
+      s = clamp(s, 0, P.len);
+      const a = Math.max(0, s - soft), b = Math.min(P.len, s + soft); if (b - a < 1e-5) return along(P, s)[2];
+      let q = 0; for (let i = 0; i < P.A.length; i++) { const u = Math.min(b, P.L[i + 1]) - Math.max(a, P.L[i]); if (u > 0) q += u * P.A[i]; }
+      return q / (b - a);
+    };
+    // כיוון שתלוי בזמן (f) - מרוכך בזמן: ממוצע בחלון של w שניות לכל צד, בזווית רציפה (מי שמגיע ופונה אל עבודתו - פונה, ולא מתהפך ברגע אחד)
+    const softYaw = (f, t, w) => {
+      const N = 28; let q = 0, last = 0, sum = 0;
+      for (let i = 0; i <= N; i++) { const a = f(t - w + 2 * w * i / N), d = i ? a - last : 0; last = i ? last + Math.atan2(Math.sin(d), Math.cos(d)) : a; const k = Math.sin(Math.PI * (i + 0.5) / (N + 1)); q += last * k; sum += k; }
+      return q / sum;
+    };
     // walking along a way from t0 at v amot a second (from: the floor's ray height); he stands at its end
     const walkK = (K, P, t, t0, v, from, yaw1) => {
       // FABLE_SCAN_500 F22 (הסריקה האחרונה, 9.12.2026): הקרן אל הרצפה יוצאת מגובה from. בהר המשחה (from 160) היא הגיעה רק עד גובה 40,
@@ -255,5 +270,5 @@
     };
     // מקום על שפת המזרק בעולם (a - סביב הציר, מ־+z; -PI/2 - השפה הקדמית, אל הכלי מן היד)
     const mzLip = (mz, a, out) => { mz.updateMatrixWorld(true); return mz.localToWorld((out || new Vector3()).copy(mz.userData.lip(a))); };
-    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, stoop, stepOut, stoopFor, toArm, qArm, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
+    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, stoop, stepOut, stoopFor, toArm, qArm, toL, toW, reach, reachL, handW, fwd, way, along, yawAt, softYaw, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
   }

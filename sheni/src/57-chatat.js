@@ -23,6 +23,7 @@
   //@@include fig-kit
   //@@include mizrak
   //@@include walk-aside
+  //@@include bird
   async function buildChatat(ctx2) {
     const SH = ctx2.shared;
     // KOHEN_ZONE_603 (יוני, 14.12.2026: ״שערי העזרה״): במצב הליכה - בתוך העזרה (עזרת ישראל ועזרת הכהנים) הדמות בלבנים, ובעזרת הנשים
@@ -713,7 +714,74 @@
       const Fn = F.clone().normalize(), Nt = N.clone().addScaledVector(Fn, -N.dot(Fn)).normalize(), Bt = new Vector3().crossVectors(Fn, Nt);
       return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
     };
-    const BIRD_S = 1.6;
+    // ===== MELIKA_702 (דיווח ״המליקה ביד אחת״; יוני, 27.12.2026: ״49. א רק בדיוק הכי מדויק שבעולם״, 28.12.2026: ״170. 3; ב: 1״, ״מאושרים-הכל״ - 171, 172): אחיזת העוף
+    // בשתי הלשונות של הגמרא (זבחים סד:; 130:2186–2187), במתג (השורה sh_mlk); ברירת המחדל - הראשונה:
+    //   in  - ״אוחז גפיו בשתי אצבעות ושתי רגלים בשתי אצבעות, ומותח צוארה על רוחב גודלו, ומולקה״. כל אצבע במקומה - לפי רש״י (2191:3108–3109). ביד ימין לבדה:
+    //         ״אחת חטאת העוף ואחת עולת העוף באות מן החולין ביום וביד הימנית״ (תוספתא זבחים ז, ב; 217:45). הציפורן - של האצבע (הכרעתו)
+    //   out - ״ציפרא מלבר... ומותח צוארו על רוחב שתי אצבעותיו״: העוף על גב יד שמאל, וציפורן האצבע של ימין מולקת - רמב״ם פירוש המשנה (579:73), ברטנורא (639:237), יכין
+    //         (813:497). אחריה העוף עובר ליד ימין, להזאה ולמיצוי
+    // ההזאה: ״אוחז בגוף העוף ומעלה ומוריד בכח והדם ניתז מעצמו״ (רש״י מנחות ב:; 2186:39). המיצוי: ״סומכו ודוחקו בקיר כדי שיתמצה הדם״ (רש״י זבחים סד:; 2191:3118).
+    // ״כשם שמולק בחטאת העוף כך מולק בעולת העוף, אלא שבעולת העוף היה מבדיל״ (תוספתא ז, ג; 217:46) - אותה אחיזה גם בעולת העוף. גודל העוף - לפי היד, כעוף מצוי
+    const MK = SH.melikaMode || (SH.melikaMode = { mode: "in", set(m) { this.mode = m === "out" ? "out" : "in"; return this.mode; } });
+    const BH = tm_bird.HOLD, YUP = new Vector3(0, 1, 0);
+    // הציפורן של האצבע שליד האגודל: לוח דק על גבה, בולט מעט מעבר לקצה. מקומה - מפרקי האצבע של כל תנוחה (KK.handSk). גודלה - בחירת מודל, כדי שתיראה
+    const nailG = new SphereGeometry(1, 16, 10), nailM = new MeshStandardMaterial({ color: 0xecd3bf, roughness: 0.35 });
+    const mkNail = (K, sd) => {
+      const m = new Mesh(nailG, nailM); m.castShadow = false; m.userData.noPick = true; m.visible = false; m.name = "melikaNail"; K.arms[sd].hd.add(m);
+      let last = ""; const d = new Vector3(), n = new Vector3(), x = new Vector3(), M = new Matrix4();
+      return { m, to(pose) {
+        m.visible = !!pose; if (!pose || pose === last || !SH.priestKit.handSk) return; last = pose;
+        const F = SH.priestKit.handSk(sd, pose).fingers[0], T = F.j[3], r = F.r[2] * 0.92;
+        d.subVectors(T, F.j[2]).normalize(); n.subVectors(F.j[2], F.j[1]).normalize(); n.addScaledVector(d, -n.dot(d)).normalize();
+        m.quaternion.setFromRotationMatrix(M.makeBasis(x.crossVectors(n, d), n, d)); m.scale.set(r * 0.88, r * 0.22, r * 1.3); m.position.copy(T).addScaledVector(d, r * 0.45).addScaledVector(n, r * 0.7);
+      } };
+    };
+    // העוף של הדגמה: b - העוף (shared/frag/bird.js). inHand - ביד, באחיזה H; mixHands - עובר מיד ליד (u: 0..1), בלי קפיצה
+    const birdRig = (blood, par) => {
+      const b = tm_bird({ FS: KF.FS, blood }), m = new Matrix4(), A1 = new Matrix4(), B1 = new Matrix4(), p1 = new Vector3(), p2 = new Vector3(), q1 = new Quaternion(), q2 = new Quaternion(), s1 = new Vector3(), s2 = new Vector3();
+      let limb = null; b.g.visible = false; b.g.matrixAutoUpdate = false; par.add(b.g);
+      const setM = (P) => { if (b.g.parent !== P) P.add(b.g); b.g.matrixWorldNeedsUpdate = true; };
+      // העוף באוויר (נזרק, מונח): נושא שמקומו במספרי הבית - הזזת המידות (58-warp.js) חלה עליו כמו על כל דבר קטן שזז
+      const car = new Group(); car.visible = false; par.add(car);
+      const R = { b, m, car, S: 0.0125 * KF.FS,
+        limbs(H) { if (limb !== H) { limb = H; b.limbs(H); } },
+        inHand(K, H) { setM(K.arms[H.sd].hd); car.visible = false; b.grip(H, b.g.matrix); R.limbs(H); },
+        // (במיקום המוצג; ההפרש בין שתי הידיים של אותה דמות אינו תלוי בהזזה)
+        touch() { limb = null; },
+        world(K, H, out) { b.grip(H, m); return out.multiplyMatrices(K.arms[H.sd].hd.matrixWorld, m); },
+        // עובר מיד ליד: מן המצב (aA, HA) אל המצב (aB, HB). שני המצבים נמדדים כל אחד בשלמותו, ואז הידיים עומדות במקומן עכשיו (now) - והעוף ביניהן
+        mixHands(K, aA, HA, aB, HB, u, now) {
+          setArm(K, HA.sd, aA, null); K.G.updateMatrixWorld(true); R.world(K, HA, A1).decompose(p1, q1, s1);
+          setArm(K, HB.sd, aB, null); K.G.updateMatrixWorld(true); R.world(K, HB, B1).decompose(p2, q2, s2);
+          now(); K.G.updateMatrixWorld(true);
+          const hd = K.arms[HB.sd].hd; setM(hd); p1.lerp(p2, u); if (R.lift) p1.y += R.lift; b.g.matrix.compose(p1, q1.slerp(q2, u), s1).premultiply(A1.copy(hd.matrixWorld).invert()); limb = null; b.limbsMix(HA, HB, u);
+        },
+        // המקום והסיבוב (במספרי הבית) של דבר שמונח ביד במטריצה M
+        inWorld(K, sd, M, P, Q) { K.G.updateMatrixWorld(true); A1.multiplyMatrices(K.arms[sd].hd.matrixWorld, M).decompose(P, Q, s2); const e = K.G.matrixWorld.elements, S = K.st; P.x -= e[12] - S.x; P.y -= e[13] - S.y; P.z -= e[14] - S.z; return P; },
+        free(P, q, k) { setM(car); b.g.matrix.identity(); car.visible = true; car.position.copy(P); car.quaternion.copy(q); car.scale.setScalar(R.S * (k == null ? 1 : k)); },
+        // נקודה של העוף (בס״מ שלו) במספרי הבית: המקום המוצג, פחות ההזזה של הדמות שאוחזת בו
+        house(K, v, out) { K.G.updateMatrixWorld(true); b.g.updateWorldMatrix(true, false); (out || (out = new Vector3())).copy(v); b.g.localToWorld(out); const e = K.G.matrixWorld.elements, S = K.st; out.x -= e[12] - S.x; out.y -= e[13] - S.y; out.z -= e[14] - S.z; return out; }
+      };
+      return R;
+    };
+    // ---- פרק היד: { W, q } במסגרת של הזרוע. P (נקודה), Fv (כיוון האצבעות) ו־Nv (הכיוון שהכף פונה אליו) - במסגרת הזקופה של הדמות: x לשמאלו, y למעלה, z לפניו
+    const _bq = new Quaternion(), _bm = new Matrix4(), _bx = new Vector3(1, 0, 0);
+    const aimAt = (K, sd, P, Fv, Nv, off) => {   // off - הנקודה שביד שבאה אל P, במסגרת של פרק היד
+      const q = handQl(sd, Fv, Nv), W = new Vector3().copy(P); if (off) W.sub(off.clone().applyQuaternion(q));
+      const S = K.st, c = Math.cos(S.yaw), n = Math.sin(S.yaw), w = new Vector3(S.x + W.x * c + W.z * n, S.y + W.y, S.z - W.x * n + W.z * c);
+      q.premultiply(_bq.setFromAxisAngle(_bx, -(S.lean || 0) - (K.bw ? K.bw.th : 0)));
+      return { W: FK.toL(K, w, new Vector3()), q };
+    };
+    const aimB = (K, R, H, P, Fv, Nv, an) => { R.b.grip(H, _bm); const o = an ? new Vector3().copy(an) : new Vector3(); return aimAt(K, H.sd, P, Fv, Nv, o.applyMatrix4(_bm)); };
+    const aimNow = (K, sd) => ({ W: K.arms[sd].W.clone(), q: K.arms[sd].hd.quaternion.clone() });
+    const aimMix = (a, b, u) => ({ W: a.W.clone().lerp(b.W, u), q: a.q.clone().slerp(b.q, u) });
+    const setArm = (K, sd, a, pose) => FK.armTo(K.arms[sd], a.W, a.q, pose, FK.POLE_HOLD[sd]);
+    // היד שאוחזת את העוף: הנקודה an של העוף (בס״מ שלו; בלעדיה - מרכז גופו) באה אל P
+    const holdB = (K, R, H, P, Fv, Nv, pose, an) => { setArm(K, H.sd, aimB(K, R, H, P, Fv, Nv, an), pose); R.inHand(K, H); };
+    // האצבע המורה (ימין) יורדת אל נקודה: קצה הציפורן ב־P
+    const aimTip = (K, P, Fl) => { const f = SH.priestKit.handSk ? SH.priestKit.handSk(RH, "point").fingers[0] : null; return aimAt(K, RH, P, Fl, new Vector3(0, 0.35, -1), f ? f.j[3].clone().addScaledVector(new Vector3().subVectors(f.j[3], f.j[2]).normalize(), f.r[2] * 1.5) : new Vector3(0, -0.32, 0)); };
+    const toUp = (K, X, Y, Z, out) => { const S = K.st, c = Math.cos(S.yaw), n = Math.sin(S.yaw), dx = X - S.x, dz = Z - S.z; return (out || new Vector3()).set(c * dx - n * dz, Y - S.y, n * dx + c * dz); };   // נקודה של הבית במסגרת הזקופה שלו
+    const mix3 = (a, b, u) => new Vector3(lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u));
     // ---- the altar's measures now (40-altar.js): its place (SH.altarPlace, z), the Mishnah's or R. Yose's first (28), the small ramps' reading
     const AL = () => {
       const P = SH.altarPlace, D = P && P.dz && P.dz[P.current] != null ? P.dz[P.current] : 12.5;
@@ -743,29 +811,8 @@
       if (D) return D;
       D = {};
       D.k1 = kohen(11, "chatatPriest");
-      D.k2 = kohen(12, "chatatBirdPriest");
-      // NAIL_501 (יוני, 9.12.2026: ״הגדלת ציפורן לכהן המולק?״; ״ב, אצבע״): ״קוצץ ויורד בצפרן ממול ערף״ (רמב״ם מעשה הקרבנות ו, כג,
-      // 341:111); ״ויורד בצפרנו״ (ז, ו, 341:118). הציפורן של האצבע שליד האגודל ביד ימין - גדולה, כדי שתיראה (גודלה - בחירת מודל):
-      // לוח דק על גב קצה האצבע, ובולט מעט מעבר לה. מקומה - מן היד עצמה בתנוחת "point" (הנקודה הנמוכה ביותר - קצה האצבע; גב היד -
-      // הפוך מכף היד, shared/frag/arm-k.js handQ), והיא נראית רק במליקה (בה היד בתנוחה הזאת)
-      try {
-        const hd = D.k2.arms[RH].hd, KK = SH.priestKit, gP = KK && typeof KK.handWr === "function" ? KK.handWr(RH, "point") : null;
-        if (hd && gP) {
-          const pa = gP.attributes.position, v = new Vector3(), Tp = new Vector3(0, 1e9, 0);
-          let y0 = -1e9;
-          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.y < Tp.y) Tp.copy(v); if (v.y > y0) y0 = v.y; }
-          const Hl = y0 - Tp.y, r = 0.074 * Hl, C = new Vector3(); let n = 0;
-          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.distanceTo(Tp) < 2.6 * r) { C.add(v); n++; } }
-          C.multiplyScalar(1 / Math.max(1, n));
-          const dir = Tp.clone().sub(C).normalize(), back = new Vector3(RH * Math.sin(0.95), 0, Math.cos(0.95));
-          back.addScaledVector(dir, -back.dot(dir)).normalize();
-          const nail = new Mesh(new SphereGeometry(1, 14, 8).scale(r * 0.95, r * 0.28, r * 1.9), new MeshStandardMaterial({ color: 0xead7c6, roughness: 0.35 }));
-          nail.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(back, dir), back, dir));
-          nail.position.copy(Tp).addScaledVector(dir, -0.35 * r).addScaledVector(back, 0.78 * r);
-          nail.castShadow = false; nail.userData.noPick = true; nail.visible = false; nail.name = "melikaNail";
-          hd.add(nail); D.nail = nail; D.HL = Tp.length();
-        }
-      } catch (_) { D.nail = null; }
+      D.k2 = kohen(12, "chatatBirdPriest", null, { waist: true });
+      D.nail = mkNail(D.k2, RH);   // NAIL_501 (יוני, 9.12.2026: ״הגדלת ציפורן לכהן המולק?״; ״ב, אצבע״; ושוב ב־28.12.2026) - ציפורן האצבע, ביד ימין
       // the mizrak (shared/frag/mizrak.js): its blood within. MIZRAK_ROD_501: נאחז בקצה הידית (at: "rod")
       D.mz = tm_mizrak(goldM, { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 });
       D.mz.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
@@ -783,20 +830,7 @@
       // BLOOD_KIT_501: השפיכה כטיפות; השלולית על היסוד - צורה לא סגלגלה ומבריקה
       D.drip = BKt.drops(48);
       D.pool = BKt.decal("pool", 0.7, 0.7, 3, true);
-      // the bird (a turtledove or a young pigeon; its form - a model choice): its body along +z, its head and neck forward; the head on a pivot
-      // BIRD_SEEN_501 (יוני: ״לא רואים את העוף שהוא ממצה״): העוף גדול פי 1.6 (גודלו - בחירת מודל), ומבט קרוב אליו (keys)
-      { const g = new Group(), grey = std(0x8f8f96, { roughness: 0.85 }), dark = std(0x5e5e66, { roughness: 0.85 }), pink = std(0xc58a86, { roughness: 0.7 });
-        mk(new SphereGeometry(1, 14, 10).scale(0.085, 0.08, 0.15), grey, g);
-        for (const s of [-1, 1]) { const w = mk(new SphereGeometry(1, 10, 8).scale(0.03, 0.06, 0.14), dark, g); w.position.set(s * 0.075, 0.015, -0.02); }
-        const tl = mk(new BoxGeometry(0.09, 0.015, 0.14), dark, g); tl.position.set(0, 0.01, -0.19);
-        for (const s of [-1, 1]) { const lg = mk(new CylinderGeometry(0.006, 0.006, 0.08, 5), pink, g); lg.position.set(s * 0.03, -0.09, -0.02); }
-        const neck = new Group(); neck.position.set(0, 0.04, 0.12); g.add(neck);
-        mk(new CylinderGeometry(0.03, 0.04, 0.09, 8).rotateX(0.5).translate(0, 0.03, 0.02), grey, neck);
-        const hd = mk(new SphereGeometry(0.042, 10, 8), grey, neck); hd.position.set(0, 0.075, 0.05);
-        const bk = mk(new ConeGeometry(0.012, 0.035, 6).rotateX(Math.PI / 2), dark, neck); bk.position.set(0, 0.07, 0.095);
-        const cut = mk(new SphereGeometry(1, 8, 6).scale(0.03, 0.008, 0.02), bloodM, neck); cut.position.set(0, 0.06, 0.0); cut.visible = false;
-        g.scale.setScalar(BIRD_S); g.visible = false; G.add(g);
-        D.bird = { g, neck, cut }; }
+      D.bird = birdRig(bloodM, G);   // MELIKA_702: העוף עצמו - shared/frag/bird.js
       // its blood on the wall below the red line (the spots of the sprinkling) and its streak down to the yesod (the pressing)
       // BLOOD_KIT_501: ההזאה - כתם וטיפות שניתזו על הקיר; המיצוי - נזילות לאורך הקיר אל היסוד; ושם - שלולית קטנה
       D.spots = BKt.decal("splash", 0.46, 0.46, 5);
@@ -816,13 +850,16 @@
       return D;
     };
     // ---- the times (seconds)
-    const T = { up0: 1.0, horn: [15.2, 27.2, 39.2, 51.2], gift: 4.4, down0: 56.0, pour0: 79.0, pour1: 82.0, bird0: 82.5, melika0: 86.0, melika1: 89.0, haza0: 89.3, haza1: 91.8, mitz0: 92.1, mitz1: 96.0, end: 100 };   // MELIKA_501: יותר זמן לעוף
+    // MELIKA_702: st0, st1 - ״ומותח צוארה״; hits - שתי תנופות ההזאה. החלק של העוף ארוך בשש שניות: ארבע נקודות האחיזה נראות אחת אחת לפני המליקה
+    const T = { up0: 1.0, horn: [15.2, 27.2, 39.2, 51.2], gift: 4.4, down0: 56.0, pour0: 79.0, pour1: 82.0, bird0: 82.5, st0: 89.3, st1: 90.7, melika0: 91.8, melika1: 95.0, haza0: 96.4, haza1: 99.6, mitz0: 100.0, mitz1: 104.0, end: 108, hits: [97.9, 99.2] };   // MELIKA_501: יותר זמן לעוף
     const ORDER = ["se", "ne", "nw", "sw"];
     const V_DOWN = 4.6;
     // the times now: the way down is as long as the reading makes it (round the sovev in Rashi's) - the pouring and the bird after it
     const times = () => {
       const A = AL(), PDn = hw(A, ways(A).down), need = PDn.len / V_DOWN + 0.6, off = Math.max(0, need - (T.pour0 - T.down0));
-      const T2 = Object.assign({}, T); for (const k of ["pour0", "pour1", "bird0", "melika0", "melika1", "haza0", "haza1", "mitz0", "mitz1", "end"]) T2[k] = T[k] + off;
+      const T2 = Object.assign({}, T); for (const k of ["pour0", "pour1", "bird0", "st0", "st1", "melika0", "melika1", "haza0", "haza1", "mitz0", "mitz1", "end"]) T2[k] = T[k] + off;
+      T2.hits = T.hits.map((v) => v + off);
+      if (MK.mode === "out") { for (const k of ["haza0", "haza1", "mitz0", "mitz1", "end"]) T2[k] += 1.5; T2.hits = T2.hits.map((v) => v + 1.5); }   // MELIKA_702: בלשון השנייה - והעוף עובר ליד ימין
       return T2;
     };
     // the ways, in the altar's frame (x, local z)
@@ -848,8 +885,11 @@
     const hw = (A, pts) => way(pts.map(([x, z]) => [x, z + A.D]));
     const yawTo = (x, z, px, pz) => Math.atan2(px - x, pz - z);
     // walking along P from t0 at v amot a second; the floor's ray from over the altar
-    const walkOn = (K, P, t, t0, v, yaw1) => {
+    // WALK_TURN_702: בפינות הדרך הוא פונה בהדרגה, ולא בבת אחת; soft - חצי אורך הקטע שבו הוא פונה (shared/frag/fig-kit.js, yawAt)
+    const turnA = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
+    const walkOn = (K, P, t, t0, v, yaw1, soft) => {
       const s = (t - t0) * v, q = along(P, s), mv = s > 0 && s < P.len;
+      if (soft) q[2] = FK.yawAt(P, s, soft);
       let y = fl(q[0], q[1], F + 14, 30);
       // (a narrow cleft under his feet, both its sides higher - the hair between two walks: he steps over it)
       // CLEFT_CELL_701 (הסריקה הכללית, 23.12.2026): 0.6 ולא 0.35 - הרצפה נשמרת במשבצות של חצי אמה, ובמרחק 0.35 שני הצדדים נפלו לפעמים באותה משבצת עם
@@ -864,20 +904,30 @@
       const d = build(), A = AL(), WY = ways(A), K1 = d.k1, K2 = d.k2, T = times();
       for (const k of ORDER) for (const m of d.marks[k]) m.visible = false;
       if (d.mz) d.mz.visible = true;   // MIZ_BACK_701 (24.12.2026): בהדגמת עולת העוף (birdOnly) המזרק מוסתר, ולא חזר: מי שפתח אחריה את חטאת בהמה ראה את הכהן נותן את הדם בלי מזרק
-      d.drip.begin(); d.pool.visible = false; d.spots.visible = d.streak.visible = d.bpool.visible = false; d.bird.g.visible = false; d.bird.cut.visible = false;
+      d.drip.begin(); d.pool.visible = false; d.spots.visible = d.streak.visible = d.bpool.visible = false; d.bird.b.g.visible = false; if (d.nail) d.nail.to("");
       // ---- the first priest: up, round the four horns, down to the yesod
       const PU = hw(A, WY.up), PD = hw(A, WY.down);
       let phase = "up", hk = -1, hu = 0;
-      if (t < T.horn[0]) walkOn(K1, PU, t, T.up0, Math.max(V_UP, PU.len / (T.horn[0] - T.up0 - 0.2)));   // CHATAT_STEP_701: עד הקרן ממש (עד כאן נשארה אמה, והוא קפץ אותה)
+      const vUp = Math.max(V_UP, PU.len / (T.horn[0] - T.up0 - 0.2)), PR7 = [0, 1, 2].map((i) => hw(A, WY.round[i])), vR = (i) => Math.max(V_ROUND, PR7[i].len / (T.horn[i + 1] - T.horn[i] - T.gift - 0.1));
+      // WALK_TURN_702: לאן הוא פונה ברגע tt; ואחר כך - בריכוך של שליש שנייה לכל צד
+      const face1 = (tt) => {
+        const dir = (P, s) => along(P, s)[2], toHorn = (i) => { const c = WY.corner[ORDER[i]], h = A.horns[ORDER[i]]; return yawTo(c[0], c[1], h[0], h[1]); };
+        if (tt < T.horn[0]) return dir(PU, (tt - T.up0) * vUp);
+        if (tt < T.down0) { let i = 0; for (let j = 0; j < 4; j++) if (tt >= T.horn[j]) i = j; const u = tt - T.horn[i] - T.gift; return u < 0 || i > 2 ? toHorn(i) : dir(PR7[i], u * vR(i)); }
+        if (tt < T.pour0) return dir(PD, (tt - T.down0) * V_DOWN);
+        const e = WY.down[WY.down.length - 1]; return yawTo(e[0], e[1], A.x0 + 1.5, A.z1 - 0.5);
+      };
+      if (t < T.horn[0]) walkOn(K1, PU, t, T.up0, vUp);   // CHATAT_STEP_701: עד הקרן ממש (עד כאן נשארה אמה, והוא קפץ אותה)
       else if (t < T.down0) {
         for (let i = 0; i < 4; i++) if (t >= T.horn[i]) hk = i;
         const h0 = T.horn[hk], k = ORDER[hk], c = WY.corner[k], hc = A.horns[k];
         if (t < h0 + T.gift) { phase = "gift"; hu = (t - h0) / T.gift; stand(K1, c[0], fl(c[0], c[1] + A.D, F + 14, 30), c[1] + A.D, yawTo(c[0], c[1], hc[0], hc[1]), 0); }
-        else if (hk < 3) { phase = "round"; const P = hw(A, WY.round[hk]); walkOn(K1, P, t, h0 + T.gift, Math.max(V_ROUND, P.len / (T.horn[hk + 1] - h0 - T.gift - 0.1))); }
+        else if (hk < 3) { phase = "round"; walkOn(K1, PR7[hk], t, h0 + T.gift, vR(hk)); }
         else { phase = "wait"; stand(K1, c[0], fl(c[0], c[1] + A.D, F + 14, 30), c[1] + A.D, yawTo(c[0], c[1], hc[0], hc[1]), 0); }
       } else if (t < T.pour0) { phase = "down"; walkOn(K1, PD, t, T.down0, V_DOWN); }
       else { phase = "pour"; const e = WY.down[WY.down.length - 1], yb = [A.x0 + 1.5, A.z1 - 0.5], bk = win(t, T.pour1 + 0.4, T.pour1 + 1.6) * 1.6, ex = e[0] + bk * 0.25, ez = e[1] + bk;   // (and a step back after it)
         stand(K1, ex, fl(ex, ez + A.D, F + 14, 30), ez + A.D, yawTo(e[0], e[1], yb[0], yb[1]), 0.12 * win(t, T.pour0, T.pour0 + 0.6) * (1 - win(t, T.pour1, T.pour1 + 0.4))); }
+      K1.st.yaw = FK.softYaw(face1, t, 0.33); K1.G.rotation.y = K1.st.yaw;
       // the mizrak in his left hand, before him; his right hand: at rest, or dipping, giving on the horn's edge, wiping on the rim
       // MIZRAK_ROD_501: ביד שמאל, בקצה הידית; הכלי לפניו, אל אמצע גופו. בשפיכה הפה נוטה קדימה, אל היסוד (עד כ־70 מעלות), וחוזר
       const T0 = times(), gam = phase === "pour" ? 1.2 * win(t, T0.pour0, T0.pour0 + 0.8) * (1 - win(t, T0.pour1 + 0.1, T0.pour1 + 0.7)) : 0;
@@ -889,8 +939,11 @@
         if (hu < 0.2) reach(K1, RH, _q.copy(rim).add(new Vector3(0, -0.06 * Math.sin(hu / 0.2 * Math.PI), 0)), "point");
         else if (hu < 0.35) reach(K1, RH, _q.set(lerp(rim.x, ex, win(hu, 0.2, 0.35)), lerp(rim.y, top, win(hu, 0.2, 0.35)), lerp(rim.z, ez, win(hu, 0.2, 0.35))), "point");
         else if (hu < 0.8) reach(K1, RH, _q.set(ex, lerp(top, bot, win(hu, 0.35, 0.8)), ez), "point");
-        else reach(K1, RH, _q.copy(rim).add(new Vector3(0, 0.02, 0)), "point");
+        else { const u = win(hu, 0.8, 0.9); reach(K1, RH, _q.set(lerp(ex, rim.x, u), lerp(bot, rim.y + 0.02, u) + 0.1 * Math.sin(Math.PI * u), lerp(ez, rim.z, u)), "point"); }   // GIFT_SOFT_702: חוזרת מן הקרן אל השפה (ולא קופצת אליה)
       } else rest(K1, RH);
+      // GIFT_SOFT_702: ימין יוצאת אל הדם לפני שהוא נעמד מול הקרן, ואחרי המתן היא חוזרת אל צידו בהדרגה
+      { let g = 0; for (let i = 0; i < 4; i++) { const h0 = T.horn[i]; if (t < h0 && t > h0 - 0.55) g = Math.max(g, win(t, h0 - 0.55, h0)); const e = h0 + T.gift; if (t >= e && t < e + 0.55) g = Math.max(g, 1 - win(t, e, e + 0.55)); }
+        if (g > 0 && phase !== "gift") { const r0 = aimNow(K1, RH); reach(K1, RH, _q.copy(rim).add(new Vector3(0, 0.02 * (t % 1), 0)), "point"); setArm(K1, RH, aimMix(r0, aimNow(K1, RH), g), g > 0.4 ? "point" : "rest"); } }
       // the horns' marks: given, they stay
       for (let i = 0; i < 4; i++) {
         const h0 = T.horn[i]; if (t < h0 + T.gift * 0.35) continue;
@@ -914,32 +967,52 @@
       } else if (d.mz.userData.blood) d.mz.userData.blood.visible = true;
       if (t > T.pour0 + 0.8) { const pp = CH.poolSet ? CH.pool : _s.set(yb[0], yb[1] + 0.02, yb[2]); d.pool.visible = true; d.pool.position.set(pp.x, yb[1] + 0.012, pp.z); const g = win(t, T.pour0 + 0.8, T.pour1); d.pool.scale.set(0.3 + 0.7 * g, 1, 0.3 + 0.7 * g); }
       // ---- the second priest, the bird, at the south-west corner below - on the floor west of the yesod, his face east to the wall
-      const wx = A.x0 + 1.0, bz = birdZ(A), kx = A.x0 - 0.65;   // the wall's face (over the west yesod) and the place by the corner
-      stand(K2, kx, fl(kx, bz + A.D, F + 14, 30), bz + A.D, Math.PI / 2, t >= T.haza0 ? 0.18 : 0);
+      // MELIKA_702: העוף ביד ימין לבדה (in), או על גב יד שמאל (out); מותח את הצוואר, מולק בציפורן האצבע, מזה (״מעלה ומוריד בכח״), וסומך את בית המליקה אל הקיר
+      const wx = A.x0 + 1.0, bz = birdZ(A), inM = MK.mode !== "out", tn = win(t, T.haza0 - 0.7, T.haza0 + 0.4), rx = A.x0 - 0.66 + 0.34 * tn, bzz = bz + A.D;   // the wall's face (over the west yesod) and the place by the corner
+      // אל הקיר - פסיעה אחת: רגל ימין לפנים, ואחריה השמאלית
+      stand(K2, rx, fl(rx, bzz, F + 14, 30), bzz, Math.PI / 2, 0);
+      { const u = win(t, T.haza0 - 0.7, T.haza0 + 0.4), fR = 0.34 * clamp(u * 2, 0, 1) - 0.34 * u, fL = 0.34 * clamp(u * 2 - 1, 0, 1) - 0.34 * u; K2.feet[RH].position.z = fR; K2.feet[LH].position.z = fL; }
+      FK.stoop(K2, 0.1 + 0.3 * tn + 0.12 * win(t, T.mitz0 - 0.4, T.mitz0 + 0.5), 0);
       rest(K2);
       if (t >= T.bird0 - 3) {
-        // the bird in his left hand (its legs and wings between his fingers), its neck stretched forward; his right hand at its nape
-        const hold = t < T.haza0 ? 0 : t < T.mitz0 ? win(t, T.haza0, T.haza0 + 0.6) : 1, press = win(t, T.mitz0, T.mitz0 + 0.8);
-        const bx = lerp(lerp(kx + 0.6, wx - 0.4, hold), wx - 0.2, press), by = F + lerp(lerp(2.45, 2.75, hold), 2.35, press), bzz = bz + A.D;
-        reach(K2, LH, _q.set(bx - 0.08 * BIRD_S, by - 0.13 * BIRD_S, bzz + 0.1 * BIRD_S), "grip");   // HANDS_OUT_503: מתחת לגופו
-        const b = d.bird; b.g.visible = true; b.g.position.set(bx, by, bzz); b.g.rotation.set(0, Math.PI / 2, 0);
-        // BIRD_SEEN_501: במליקה היד הימנית מעל העורף, והאצבע יורדת אליו מלמעלה (״ויורד בצפרנו״) - פרק היד מעליו ומעט אליו
-        if (D.nail) D.nail.visible = t >= T.melika0 - 0.3 && t < T.melika1 + 0.2;   // NAIL_501
-        // NAIL_501: the finger down to the nape - the hand turned so (the fingers down and a little forward, the palm toward him, the nail
-        // toward the bird's head), the wrist above the nape by the hand's length, so that the fingertip is on it. (Until now the hand was
-        // not turned: the finger went on along the forearm, up into the air)
-        if (t >= T.melika0 - 0.3 && t < T.melika1 + 0.2) {
-          b.g.updateMatrixWorld(true); const nape = b.cut.localToWorld(_s.set(0, 0.04, 0));   // HANDS_OUT_503   // (the cut's place on the nape - the fingertip on it)
-          const yw = K2.st.yaw, cy = Math.cos(yw), sy = Math.sin(yw), Fl = _r.set(0, -0.96, 0.28).normalize();
-          const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (D.HL || 0.3) * 1.04;
-          reach(K2, RH, _q.copy(nape).addScaledVector(Fw, -L), "point", handQl(RH, Fl, new Vector3(0, 0.25, -1)));
+        const R = d.bird, b = R.b, wall = (y) => toUp(K2, wx - 0.012, y, bzz, new Vector3());
+        b.g.visible = true;
+        // הצוואר: חי - הראש מביט לצדדים; ״ומותח צוארה״; ״ויורד בצפרנו עד שיחתך הסימנין... ואינו מבדיל״ - נפתח מן העורף, ונשאר מחובר בצד הגרון
+        const st = win(t, T.st0, T.st1), mel = win(t, T.melika0 + 0.15, T.melika1), live = 0.7 * (win(t % 5.2, 0.5, 0.75) - 2 * win(t % 5.2, 2.1, 2.4) + win(t % 5.2, 3.9, 4.15));
+        b.pose(BH[inM ? "in" : "out"], BH.in, inM ? 0 : win(t, T.melika1 + 0.95, T.melika1 + 1.7), st, 0.4 * mel, live); b.blink(st > 0.4 ? 0.85 * mel : (t % 2.9 < 0.12 ? 1 : 0));
+        const cutP = b.cut.p, ip = t < T.melika0 - 0.5 ? 0 : t < T.melika1 + 0.2 ? 3 * win(t, T.melika0 - 0.5, T.melika0) + 3 * mel : 6 - 4 * win(t, T.melika1 + 0.2, T.melika1 + 0.7), pose = "mlk" + Math.round(ip);
+        // היד הימנית: לפניו; ואחר כך - אל הקיר. ההזאה: שתי תנופות - מעלה לאט ומוריד בכוח; המיצוי: בית המליקה דחוק בקיר
+        const hz = win(t, T.haza0 - 0.5, T.haza0 + 0.5), mt = win(t, T.mitz0 - 0.4, T.mitz0 + 0.5);
+        let sw = 0; for (const h of T.hits) sw += 0.2 * win(t, h - 0.75, h - 0.18) * (1 - win(t, h - 0.16, h)) - 0.07 * win(t, h - 0.1, h) * (1 - win(t, h, h + 0.35));
+        const P0 = new Vector3(inM ? -0.1 : -0.22, 2.0, 0.6), F0 = [0.5, 0, 0.85], N0 = [0.04, 0.97, -0.22], P1 = wall(F + 2.16 + sw); P1.z -= 0.36 - 0.06 * sw; const P2 = wall(F + 1.94);
+        const Fv = mix3(mix3(F0, [1, -0.05, 0.05], hz).toArray(), [1, -0.08, 0.02], mt), Nv = mix3(mix3(N0, [0, 0.62 - 0.5 * sw, 0.78], hz).toArray(), [0, 0.2, 0.98], mt);
+        const cutTop = new Vector3().copy(cutP).addScaledVector(b.cut.up, b.cut.h);
+        // הנקודה שמובילה את היד: לפני המיצוי - מרכז העוף; אל הקיר - בית המליקה
+        const an = new Vector3().lerp(cutTop, hz), P = P0.clone().lerp(P1, hz).lerp(P2, mt);
+        P.y += 0.004 * Math.sin(t * 2.1) * (1 - mt);
+        if (inM) { holdB(K2, R, BH.in, P, Fv, Nv, pose, an); if (d.nail) d.nail.to(t >= T.st0 - 0.3 && t < T.haza0 ? pose : ""); }
+        else {
+          // הלשון השנייה: על גב יד שמאל; ימין מולקת בציפורן האצבע, ואחר כך מקבלת את העוף ומזה (״ביד הימנית״)
+          const m1 = T.melika1, go = win(t, m1 + 0.15, m1 + 0.9), mv = win(t, m1 + 0.95, m1 + 1.7), back = win(t, m1 + 1.75, m1 + 2.5), restL = aimNow(K2, LH), restR = aimNow(K2, RH);
+          const aR = aimB(K2, R, BH.in, P, Fv, Nv, an), aL = aimB(K2, R, BH.out, new Vector3(0.1, 1.98, 0.62), new Vector3(0.5, 0, 0.85), new Vector3(0, -1, 0.05));
+          const left = () => { if (back < 1) setArm(K2, LH, aimMix(aL, restL, back), back > 0.4 ? "rest" : "mlkL"); else setArm(K2, LH, restL, "rest"); };
+          left();
+          if (mv <= 0) {
+            R.inHand(K2, BH.out);
+            const up = win(t, T.melika0 - 0.9, T.melika0 - 0.1);
+            if (up > 0) {
+              const c9 = R.house(K2, cutTop, _s), Q = toUp(K2, c9.x, c9.y, c9.z); Q.y += 0.02 - (0.045 * mel - 0.008 * Math.sin(t * 9) * mel * (1 - mel));
+              const aT = aimTip(K2, Q, new Vector3(0.12, -0.9, 0.4).normalize()), aA = go > 0 ? aimMix(aT, aR, go) : aimMix(restR, aT, up); if (go > 0) aA.W.y += 0.1 * Math.sin(Math.PI * go);
+              setArm(K2, RH, aA, go > 0.5 ? "mlk0" : up > 0.3 ? "point" : "rest"); if (d.nail) d.nail.to(go < 0.5 && up > 0.3 ? "point" : "");
+            }
+          } else { const right = () => setArm(K2, RH, aR, t > T.haza0 - 0.5 ? "mlk2" : "mlk0"); right(); if (mv < 1) R.mixHands(K2, aL, BH.out, aR, BH.in, mv, () => { left(); right(); }); else R.inHand(K2, BH.in); }
         }
-        // "ויורד בצפרנו עד שיחתך הסימנין... ואינו מבדיל" - the head bent back from the nape, still on
-        const mel = win(t, T.melika0, T.melika1); b.neck.rotation.x = 0.9 * mel; b.cut.visible = mel > 0.3;
-        // "ומזה מדמה על קיר המזבח למטה מאמצעו" - spots on the wall under the red line
-        if (t >= T.haza0 + 0.8) { d.spots.visible = true; d.spots.position.set(wx - 0.004, F + 2.8, bzz); d.spots.rotation.set(0, -Math.PI / 2, 0); const g = win(t, T.haza0 + 0.8, T.haza1); d.spots.scale.setScalar(0.4 + 0.6 * g); }
-        // "ושירי הדם מתמצים על היסוד" - the neck pressed to the wall, the blood running down to the yesod
-        if (t >= T.mitz0 + 0.6) { const g = win(t, T.mitz0 + 0.6, T.mitz1); d.streak.visible = true; d.streak.position.set(wx - 0.005, F + 2.4, bzz); d.streak.rotation.set(0, -Math.PI / 2, 0); d.streak.scale.set(1, Math.max(0.02, (2.4 - 1.0) * g), 1);
+        // ״ומזה מדמה על קיר המזבח למטה מאמצעו״ - הדם ניתז מן העוף אל הקיר, מתחת לחוט הסיקרא
+        const cw = R.house(K2, cutTop, _c), sp0 = _s.set(wx - 0.02, F + 2.24, bzz - 0.02);
+        for (const h of T.hits) if (t >= h - 0.1 && t < h + 0.45) d.drip.arc(cw, sp0, (t - h + 0.1) / 0.5, { n: 24, r: 0.0085, h: 0.05 });
+        if (t >= T.hits[0] + 0.12) { d.spots.visible = true; d.spots.position.set(wx - 0.004, F + 2.24, bzz - 0.02); d.spots.rotation.set(0, -Math.PI / 2, 0); d.spots.scale.setScalar(0.45 * win(t, T.hits[0] + 0.12, T.hits[0] + 0.4) + 0.45 * win(t, T.hits[1] + 0.12, T.hits[1] + 0.4)); }
+        // ״ושירי הדם מתמצים על היסוד״ - the neck pressed to the wall, the blood running down to the yesod
+        if (t >= T.mitz0 + 0.6) { const g = win(t, T.mitz0 + 0.6, T.mitz1); d.streak.visible = true; d.streak.position.set(wx - 0.005, F + 1.95, bzz); d.streak.rotation.set(0, -Math.PI / 2, 0); d.streak.scale.set(0.75, Math.max(0.02, (1.95 - 1.0) * g), 1);
           if (g > 0.85) { d.bpool.visible = true; d.bpool.position.set(wx - 0.45, F + 1.012, bzz); } }
       } else K2.G.visible = t >= T.down0;   // (he waits by the corner from when the first goes down)
       // the tags over their heads
@@ -967,7 +1040,7 @@
         "olatof-sh": ["ושסע אתו בכנפיו לא יבדיל", "ויקרא א, יז"],   // שורה 31 בטבלה (עולת העוף)
     };
     const PV7 = (key, s) => { const v = PSUKIM_700[key]; return v && v[0] ? "״" + v[0] + "״ (" + v[1] + "). " + s : s; };
-    const caps = () => { const T = times(); return [
+    const caps = () => { const T = times(), inM = MK.mode !== "out"; return [
       [0, PV7("chatat-0", "״חטאות הצבור והיחיד... ודמן טעון ארבע מתנות על ארבע קרנות. כיצד. עלה בכבש ופנה לסובב, ובא לו לקרן דרומית מזרחית, מזרחית צפונית, צפונית מערבית, מערבית דרומית״ (זבחים ה, ג)")],
       [6.5, "הרמב״ם (מעשה הקרבנות ה, י): ״עולה בכבש ופונה לימינו ומהלך על הסובב ונותן בקרן דרומית מזרחית תחלה״ — מן השליש התחתון של הכבש הגדול אל הכבש הקטן שבמזרחו, ובו עד הסובב"],
       [T.horn[0], "״וטובל אצבעו הימנית הסמוכה לגודל בדם. וסומך באצבעו הגדולה מכאן ובגודל מכאן ומחטא ויורד כנגד חדה של קרן עד שיכלה כל הדם שבאצבעו״ (רמב״ם, מעשה הקרבנות ה, ז) — ״מחצי מזבח ולמעלה״"],
@@ -975,13 +1048,19 @@
       [T.horn[1], "הקרן השנייה — מזרחית צפונית"], [T.horn[2], "הקרן השלישית — צפונית מערבית"], [T.horn[3], "הקרן הרביעית — מערבית דרומית"],
       [T.down0, PV7("chatat-down", "״ועל יסוד אותה הקרן שהשלים בה המתנות הוא שופך שירי הדם... זה יסוד דרומי״ (ה, י); ״שירי הדם היה שופך על יסוד דרומי״ (זבחים ה, ג)" + (SH.ramps && SH.ramps.tosafot ?  " — יורד בכבש שבמערב: ״לירידה, שבו יורדין מן המזבח להוליך בו שירים ליסוד דרומי״ (לחם שמים, בית הבחירה ב, יד)" : " — לרש״י (זבחים סד.) ״יש לו כבש קטן במזרח לפנות הימנו לסובב״, ובמערב אין; ולכן כשהגיע לקרן מערבית דרומית ״היה צריך לחזור על עקיבו״ (תוספות שם, על דברי רש״י) — חוזר סביב הסובב אל הכבש הקטן שבמזרח"))],
       [T.bird0, "״חטאת העוף נעשית למטה, וחטאת בהמה למעלה. עולת העוף נעשית למעלה, ועולת הבהמה למטה״ (קינים א, א)"],
-      [T.bird0 + 1.8, "״כיצד אוחז חטאת העוף בשעת מליקה. אוחז שתי רגליה בין שתי אצבעותיו ושתי אגפיה בין שתי אצבעותיו. ומותח צוארה אל רחב שתי אצבעותיו ומולק״ (רמב״ם ז, ח)"],
+      // MELIKA_702: כל נקודת אחיזה בלשון המקור - לפי השיטה שבמתג
+      [T.bird0 + 1.6, inM ? "״כיצד מולקין חטאת העוף? אוחז גפיו בשתי אצבעות ושתי רגלים בשתי אצבעות״ (זבחים סד:). רש״י: ״גוף העוף על כפו מבפנים ומכניס שני רגליה בין אצבע קטנה זרת לקמיצה ושני גפיה בין אמה לאצבע״"
+        : "״ציפרא מלבר; אוחז גפיו בשתי אצבעות ושני רגלים בשתי אצבעות״ (זבחים סד:). הרמב״ם (פירוש המשנה, זבחים ו, ד): ״שיאחוז שתי רגליו בשתי אצבעותיו מידו השמאלית והכנפים בין שתי האצבעות האחרות והעוף על גב ידו לא שיהיה בפנים על הכף״"],
+      [T.st0 - 0.6, inM ? "״ומותח צוארה על רוחב גודלו״ (שם). רש״י: ״שמכניס הצואר בין אצבע לגודל נמצא הגרון לצד גודלו ומותחו על גודלו והעורף מלמעלה״. והכול ״ביד הימנית״ (תוספתא זבחים ז, ב)"
+        : "״ומותח צוארו על רוחב שתי אצבעותיו״ (שם). ברטנורא (זבחים ו, ד): ״ופניו של עוף לצד גב ידו שיהיה הערף למעלה, ומותח צוארו הגרון על רחב של שתי אצבעותיו אצבע ואמה. ומולק בצפרנו״"],
       // MELIKA_501 (יוני: ״יש הבדל בין עולה לחטאת״): לשון המשנה בחטאת העוף, ומולה בעולת העוף
-      [T.melika0, PV7("chatat-melika", "״חטאת העוף כיצד היתה נעשית. היה מולק את ראשה ממול ערפה ואינו מבדיל״ (זבחים ו, ד). ובעולת העוף: ״היה מולק את ראשה ממול ערפה ומבדיל״ (ו, ה)")],
-      // YACHIN_HANDS_603 (יוני, 15.12.2026: ״מהיכין משמע שזו יד ימין״, ולהוסיף את לשונו לכיתוב): מה עושה כל יד - לשון היכין, אות באות מן הספרייה
-      [T.melika0 + 1.6, "״ומושיב העוף על אחורי כף ידו השמאלית... ומותח עור הגרון עם ב' הסימנים בידו הימנית על צד פנימית של אצבע ואמה, ואוחז להעור ההוא בין אצבע לאגודל... ואח\"כ קוצץ בצפרנו השדרה והמפרקת״ (תפארת ישראל, יכין זבחים ו, כב)"],
-      [T.haza0, PV7("chatat-haza", "״מולק אותה בקרן דרומית מערבית... ויורד בצפרנו עד שיחתך הסימנין או רב אחד מהן ואינו מבדיל הראש מן הגוף... ומזה מדמה על קיר המזבח למטה מאמצעו״ (ז, ו) — למטה מחוט הסיקרא")],
-      [T.mitz0, PV7("chatat-mitz", "״ושירי הדם מתמצים על היסוד״ (ז, ו) — המיצוי על היסוד שלמטה, והסובב למעלה, מעל חוט הסיקרא")]
+      [T.melika0 - 0.2, PV7("chatat-melika", "״חטאת העוף כיצד היתה נעשית. היה מולק את ראשה ממול ערפה ואינו מבדיל״ (זבחים ו, ד). ובעולת העוף: ״היה מולק את ראשה ממול ערפה ומבדיל״ (ו, ה)")],
+      // YACHIN_HANDS_603 (יוני, 15.12.2026: ״מהיכין משמע שזו יד ימין״, ולהוסיף את לשונו לכיתוב): מה עושה כל יד - לשון היכין, אות באות מן הספרייה. MELIKA_702: היכין
+      // מפרש בשתי ידיים, ולכן לשונו כאן כשהמתג על הלשון השנייה; ובלשון הראשונה - לשון הרמב״ם על החיתוך. בכרטיס - שניהם
+      [T.melika0 + 1.9, inM ? "״קוצץ ויורד בצפרן ממול ערף... וחותך שדרה ומפרקת בלא רב בשר״ (רמב״ם, מעשה הקרבנות ו, כג); ״ויורד בצפרנו עד שיחתך הסימנין או רב אחד מהן ואינו מבדיל הראש מן הגוף״ (ז, ו)"
+        : "״ומושיב העוף על אחורי כף ידו השמאלית... ומותח עור הגרון עם ב' הסימנים בידו הימנית על צד פנימית של אצבע ואמה, ואוחז להעור ההוא בין אצבע לאגודל... ואח\"כ קוצץ בצפרנו השדרה והמפרקת״ (תפארת ישראל, יכין זבחים ו, כב)"],
+      [T.haza0, PV7("chatat-haza", "״ומזה מדמה על קיר המזבח למטה מאמצעו״ (ז, ו) — למטה מחוט הסיקרא. רש״י (מנחות ב:): ״אוחז בגוף העוף ומעלה ומוריד בכח והדם ניתז מעצמו״")],
+      [T.mitz0, PV7("chatat-mitz", "״ושירי הדם מתמצים על היסוד״ (ז, ו). ברטנורא (זבחים ו, ד): ״שמקרב בית מליקתו למזבח ודחקו בקיר והדם מתמצה ויורד ליסוד״")]
     ]; };
     const keys = () => {
       const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = times();
@@ -991,10 +1070,12 @@
       const ramp = [V(77, F + 15, 33), V(59, F + 3, 27)], se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
       const down = [V(A.x0 + 4, F + 26, A.z1 + 36), V(A.x0 + 16, F + 3, A.z1 + 8)], low = [V(A.x0 - 9.5, F + 5.6, A.z1 + 2.2), V(A.x0 + 1.2, F + 3.6, A.z1 - 3.2)];   // (the bird's blood below the red line, the sovev over it)
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
-      const bz9 = birdZ(A), bird = [V(A.x0 - 2.6, F + 3.7, bz9 - 2.9), V(A.x0 + 0.35, F + 2.2, bz9)];
+      // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
+      // והציפורן); wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
+      const bz9 = birdZ(A), hx9 = A.x0 - 0.06, holdV = [V(hx9 + 0.58, F + 2.24, bz9 - 0.05), V(hx9 + 0.05, F + 1.99, bz9 + 0.07)], neckV = [V(hx9 + 0.31, F + 2.36, bz9 + 0.5), V(hx9 + 0.04, F + 1.97, bz9 + 0.15)], wallV = [V(A.x0 + 0.02, F + 2.82, bz9 + 1.18), V(A.x0 + 0.74, F + 1.96, bz9 - 0.02)];
       return [[0, ...ramp], [T.horn[0] - 3, ...ramp], [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
         [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
-        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.1, ...bird], [T.end, ...bird]];
+        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.end, ...wallV]];
     };
     // ===== START, STOP
     const W = () => SH.walk;
@@ -1084,50 +1165,25 @@
     const buildO = () => {
       if (DO) return DO;
       DO = {};
-      DO.k = FKO.kohen(13, "olatOfPriest");
-      // הציפורן (כמו NAIL_501 של המולק בחטאת)
-      try {
-        const hd = DO.k.arms[RH].hd, KK = SH.priestKit, gP = KK && typeof KK.handWr === "function" ? KK.handWr(RH, "point") : null;
-        if (hd && gP) {
-          const pa = gP.attributes.position, v = new Vector3(), Tp = new Vector3(0, 1e9, 0);
-          let y0 = -1e9;
-          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.y < Tp.y) Tp.copy(v); if (v.y > y0) y0 = v.y; }
-          const Hl = y0 - Tp.y, r = 0.074 * Hl, C = new Vector3(); let n = 0;
-          for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); if (v.distanceTo(Tp) < 2.6 * r) { C.add(v); n++; } }
-          C.multiplyScalar(1 / Math.max(1, n));
-          const dir = Tp.clone().sub(C).normalize(), back = new Vector3(RH * Math.sin(0.95), 0, Math.cos(0.95));
-          back.addScaledVector(dir, -back.dot(dir)).normalize();
-          const nail = new Mesh(new SphereGeometry(1, 14, 8).scale(r * 0.95, r * 0.28, r * 1.9), new MeshStandardMaterial({ color: 0xead7c6, roughness: 0.35 }));
-          nail.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(back, dir), back, dir));
-          nail.position.copy(Tp).addScaledVector(dir, -0.35 * r).addScaledVector(back, 0.78 * r);
-          nail.castShadow = false; nail.userData.noPick = true; nail.visible = false;
-          hd.add(nail); DO.nail = nail; DO.HL = Tp.length();
-        }
-      } catch (_) { DO.nail = null; }
-      // העוף: הגוף (בכף שמאל) והראש - שני חלקים, כי ״ומבדיל״; הכנפיים על צירים (השסע פותח אותן); המוראה, העור והנוצה שכנגדה ובני
-      // המעיים - חלק אחד שיוצא מן הגוף; וכתם דם בבית המליקה של כל חלק
-      const grey = std(0x8f8f96, { roughness: 0.85 }), dark = std(0x5e5e66, { roughness: 0.85 }), pink = std(0xc58a86, { roughness: 0.7 }), gut = std(0xb0656a, { roughness: 0.55 });
-      const body = new Group(), head = new Group();
-      mkO(new SphereGeometry(1, 14, 10).scale(0.085, 0.08, 0.15), grey, body);
-      const wings = [-1, 1].map((sd) => { const w = new Group(); w.position.set(sd * 0.06, 0.04, 0.04); body.add(w); const m = mkO(new SphereGeometry(1, 10, 8).scale(0.03, 0.06, 0.14), dark, w); m.position.set(sd * 0.015, -0.025, -0.06); return w; });
-      const tl = mkO(new BoxGeometry(0.09, 0.015, 0.14), dark, body); tl.position.set(0, 0.01, -0.19);
-      for (const sd of [-1, 1]) { const lg = mkO(new CylinderGeometry(0.006, 0.006, 0.08, 5), pink, body); lg.position.set(sd * 0.03, -0.09, -0.02); }
-      mkO(new CylinderGeometry(0.03, 0.035, 0.05, 8).rotateX(0.5).translate(0, 0.045, 0.13), grey, body);   // the stump of the neck
-      const cutB = mkO(new CircleGeometry(0.03, 12), BKo.mat, body); cutB.position.set(0, 0.066, 0.145); cutB.rotation.set(-1.07, 0, 0); cutB.visible = false;
-      const cleft = mkO(new PlaneGeometry(0.02, 0.2), BKo.mat, body); cleft.position.set(0, 0.081, -0.01); cleft.rotation.x = -Math.PI / 2; cleft.visible = false;
-      const crop = new Group(); crop.position.set(0, -0.035, 0.1); body.add(crop);
-      mkO(new SphereGeometry(0.03, 10, 8), pink, crop);
-      const skin = mkO(new SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, 1.1).scale(0.045, 0.02, 0.045), grey, crop); skin.rotation.x = Math.PI; skin.position.y = -0.018;
-      const guts = mkO(new TorusGeometry(0.022, 0.007, 6, 14, 4.4), gut, crop); guts.position.set(0, -0.02, -0.035); guts.rotation.set(1.2, 0, 0.4);
-      mkO(new CylinderGeometry(0.03, 0.035, 0.04, 8).rotateX(0.5).translate(0, 0.01, 0.0), grey, head);
-      const hs = mkO(new SphereGeometry(0.042, 10, 8), grey, head); hs.position.set(0, 0.045, 0.035);
-      const bk = mkO(new ConeGeometry(0.012, 0.035, 6).rotateX(Math.PI / 2), dark, head); bk.position.set(0, 0.04, 0.08);
-      const cutH = mkO(new CircleGeometry(0.03, 12), BKo.mat, head); cutH.position.set(0, -0.012, -0.012); cutH.rotation.set(Math.PI - 1.07, 0, 0); cutH.visible = false;
-      const salt = new MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.8 });
-      const sH = mkO(new SphereGeometry(0.05, 8, 6), salt, head); sH.position.set(0, 0.0, 0.01); sH.scale.set(1, 0.5, 1); sH.visible = false;
-      const sB = mkO(new SphereGeometry(1, 10, 6).scale(0.09, 0.03, 0.15), salt, body); sB.position.set(0, 0.07, 0); sB.visible = false;
-      for (const o of [body, head]) { o.scale.setScalar(BIRD_S); o.visible = false; GO.add(o); }
-      DO.b = { body, head, wings, cutB, cutH, cleft, crop, sH, sB };
+      DO.k = FKO.kohen(13, "olatOfPriest", null, { waist: true });
+      // MELIKA_702: אותו עוף ואותן אחיזות כמו בחטאת העוף (״כשם שמולק בחטאת העוף כך מולק בעולת העוף, אלא שבעולת העוף היה מבדיל״ - תוספתא זבחים ז, ג; 217:46).
+      // המוראה, העור והנוצה שכנגדה ובני המעיים - חלק אחד שיוצא מן החזה; השסע שבגב; והמלח על בית המליקה ועל הגוף. המידות בס״מ של העוף (shared/frag/bird.js)
+      DO.nail = mkNail(DO.k, RH);
+      DO.R = birdRig(BKo.mat, GO);
+      const bg = DO.R.b.g, pink = std(0xc58a86, { roughness: 0.7 }), gut = std(0xb0656a, { roughness: 0.55 }), feath = std(0xc49c94, { roughness: 0.85 }), salt = new MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.8 });
+      const crop = new Group(); bg.add(crop); DO.crop = crop; DO.cropAt = new Vector3(0, -1.15, 3.75);
+      mkO(new SphereGeometry(1, 14, 10).scale(1.2, 1.05, 1.2), pink, crop);
+      { const sk = mkO(new SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, 1.15).scale(1.35, 0.7, 1.35), feath, crop); sk.rotation.x = 2.2; sk.position.set(0, -0.35, 0.45);
+        for (let i = 0; i < 9; i++) { const f = mkO(new SphereGeometry(1, 6, 4).scale(0.2, 0.05, 0.55), feath, crop), an = i * 0.7; f.position.set(Math.sin(an) * 0.8, -0.75 - 0.05 * (i % 3), 0.55 + Math.cos(an) * 0.6); f.rotation.set(0.5, an, 0); } }
+      for (let i = 0; i < 3; i++) { const g = mkO(new TorusGeometry(0.42 - 0.07 * i, 0.12, 8, 18, 4.6), gut, crop); g.position.set(0.25 * (i - 1), 0.25, -0.75 - 0.2 * i); g.rotation.set(1.2 + 0.3 * i, 0.4 * i, 0.4); }
+      crop.position.copy(DO.cropAt);
+      DO.hole = mkO(new SphereGeometry(1, 14, 8).scale(1.0, 0.5, 0.9), BKo.mat, bg); DO.hole.position.set(0, -1.72, 3.55); DO.hole.rotation.x = -0.7; DO.hole.visible = false;   // מקום המוראה אחר שהוסרה
+      DO.cleft = mkO(new SphereGeometry(1, 12, 8).scale(0.32, 0.35, 3.4), BKo.mat, bg); DO.cleft.position.set(0, 2.25, -0.4); DO.cleft.visible = false;
+      DO.sB = mkO(new SphereGeometry(1, 18, 10).scale(2.6, 0.5, 4.2), salt, bg); DO.sB.position.set(0, 2.2, -0.4); DO.sB.visible = false;
+      DO.sH = mkO(new SphereGeometry(1, 14, 8).scale(1.0, 0.35, 1.0), salt, DO.R.b.up); DO.sH.visible = false;
+      // הראש לבדו: נושא לעצמו (באוויר), או בין האצבע לאגודל של ימין
+      DO.hcar = new Group(); DO.hcar.visible = false; GO.add(DO.hcar);
+      DO.ccar = new Group(); DO.ccar.visible = false; GO.add(DO.ccar);   // המוראה, אחר שהוסרה
       // הדם על הקיר: נזילה ממקום המיצוי (כמו המיצוי בחטאת); ובמיצוי שמתחת לסובב - עד הבליטה שלמטה ושם שלולית קטנה
       DO.run1 = mkO(new PlaneGeometry(0.22, 1).translate(0, -0.5, 0), BKo.dmat("run", 21)); DO.run2 = mkO(new PlaneGeometry(0.22, 1).translate(0, -0.5, 0), BKo.dmat("run", 22));
       for (const m of [DO.run1, DO.run2]) { m.castShadow = false; m.visible = false; m.renderOrder = 4; }
@@ -1171,7 +1227,7 @@
         // the walk: as one kneeling at the edge and bending over it, his hands down on the wall under the sovev
         knee: { z: c[1] - 0.1, root: 68.88, drop: 0.885, lean: 0.9, wall: 70.5 },
         deshen: [64.05 + A.RX, 32.6 + A.RZ],   /* DESHEN_PLACE_503: x + 0.55 = מרכז הערמה (64.6) */   // ״מקום שנותנין מראות העוף״ (the Tamid's heap)
-        stand: [65.4 + A.RX, 34.1 + A.RZ],   // where he stands to put them there
+        stand: [65.12 + A.RX, 33.6 + A.RZ],   // where he stands to put them there
         pyre: [61.9 + A.RX, 1.0 + A.RZ] };   // the great pyre (40-altar.js GP; 57-menachot.js PYRE)
     };
     // 13 ב / 16 ב: the way down - round the sovev from the south-east horn (״ומקיפין״) and down by the chatat's way (״ויורדין דרך שמאל״),
@@ -1179,8 +1235,8 @@
     const oways = (A) => {
       const WY = ways(A), P = OPL(A), d = WY.down;
       const cut = A.tos ? d.length : d.length - 1;   // (Rashi's: not the last step to the yesod - he goes on round the ramp's foot)
-      const down = [WY.corner.se, WY.corner.ne, WY.corner.nw, ...d.slice(0, cut), [44.3 + A.RX, 46.2 + A.RZ], [64.9 + A.RX, 46.1 + A.RZ], P.stand];
-      const up = [P.stand, [61.6 + A.RX, 45.2 + A.RZ], [60.6 + A.RX, A.ZT - 1.0], ...WY.up.slice(2)];
+      const down = [WY.corner.se, WY.corner.ne, WY.corner.nw, ...d.slice(0, cut), [46.4 + A.RX, 34.6 + A.RZ], [46.4 + A.RX, 45.7 + A.RZ], [47.4 + A.RX, 46.2 + A.RZ], [64.4 + A.RX, 46.2 + A.RZ], [65.0 + A.RX, 45.4 + A.RZ], P.stand];   // OF_WAY_702: בין האיצטבאות לכבש, ולא על האיצטבאות (הוא עלה עליהן אמה וירד, בדרכו אל רגל הכבש)
+      const up = [P.stand, [65.0 + A.RX, 45.2 + A.RZ], [64.2 + A.RX, 46.0 + A.RZ], [61.8 + A.RX, 46.0 + A.RZ], [61.2 + A.RX, 45.2 + A.RZ], [60.6 + A.RX, A.ZT - 1.0], ...WY.up.slice(2)];   // (סביב רגל הכבש, ולא מעל צדו)
       return { down, up };
     };
     // ---- the times
@@ -1188,8 +1244,9 @@
     const otimes = () => {
       const A = AL(), PU = hw(A, ways(A).up), at = OT0.up0 + PU.len / V_UP, OW = oways(A);
       const T = { up0: OT0.up0, at };
-      T.mel0 = at + 1.6; T.mel1 = T.mel0 + 3.2; T.sep = T.mel1 + 0.7;
-      T.kn0 = T.sep + 0.3; T.kn1 = T.kn0 + 1.4;   // he kneels at the edge
+      // MELIKA_702: האחיזה נראית מקרוב לפני המליקה; st0, st1 - ״ומותח צוארה״; אחרי שנבדל הראש (sep) - הגוף עובר לכף שמאל, והראש נשאר בין האצבע לאגודל של ימין (tk0, tk1)
+      T.st0 = at + 3.4; T.st1 = T.st0 + 1.3; T.mel0 = T.st1 + 1.1; T.mel1 = T.mel0 + 3.6; T.sep = T.mel1 + 0.3; T.tk0 = T.sep + 0.6; T.tk1 = T.tk0 + 1.0;
+      T.kn0 = T.tk1 + 0.4; T.kn1 = T.kn0 + 1.4;   // he kneels at the edge
       T.mitz0 = T.kn1; T.mitz1 = T.mitz0 + 3.6;   // the blood of the body and of the head, on the wall under the sovev
       T.hk0 = T.mitz1 + 0.3; T.hk1 = T.hk0 + 2.2;   // the head's cut pressed to the wall
       T.kn2 = T.hk1 + 0.2; T.kn3 = T.kn2 + 1.4;   // he stands up
@@ -1200,7 +1257,8 @@
       T.p0 = T.d1 + 0.2; T.p1 = T.p0 + 2.2;   // put there
       T.u0 = T.p1 + 0.2; T.u1 = T.u0 + hw(A, OW.up).len / VF;   // and back up to the corner
       T.sh0 = T.u1 + 1.0; T.sh1 = T.sh0 + 3.0;   // split by its wings
-      T.bs0 = T.sh1 + 0.5; T.bs1 = T.bs0 + 2.8;   // salted
+      T.tr0 = T.sh1 + 1.0; T.tr1 = T.tr0 + 0.9;   // MELIKA_702: הגוף עובר לימין - ובה המליחה והזריקה
+      T.bs0 = T.tr1 + 0.3; T.bs1 = T.bs0 + 2.8;   // salted
       T.bt0 = T.bs1 + 0.4; T.bt1 = T.bt0 + 1.7;   // thrown on the fires
       T.end = T.bt1 + 4.0;
       return T;
@@ -1208,40 +1266,40 @@
     // a throw: from P0 to P1 in u (0..1), its top h over the higher end
     const arc = (P0, P1, u, h, out) => { const y = lerp(P0.y, P1.y, u) + 4 * h * u * (1 - u); return out.set(lerp(P0.x, P1.x, u), y, lerp(P0.z, P1.z, u)); };
     const _o1 = new Vector3(), _o2 = new Vector3(), _o3 = new Vector3(), _o4 = new Vector3(), _o5 = new Vector3(), _qa = new Quaternion(), _qb = new Quaternion(), _e1 = new Euler();
-    // the bird's body held in his left hand: where it is (P), its yaw and pitch; the hand under it, behind its wings
-    const holdBody = (K, P, yaw, pitch) => {
-      const b = DO.b; b.body.visible = true; b.body.position.copy(P); b.body.rotation.set(pitch || 0, yaw, 0, "YXZ");
-      b.body.updateMatrixWorld(true);
-      reach(K, LH, b.body.localToWorld(_o4.set(-0.03, -0.13, -0.07)), "grip");   // HANDS_OUT_503 (הערות יוני 12.2026, ב2 54; הסריקה 35, 40: כף היד בתוך גוף העוף): מתחתיו, לא בתוכו
+    // MELIKA_702: הראש לבדו (העוף שמעבר לבית המליקה). קצהו החתוך הוא הנקודה המובילה: C - מקומו, d - הכיוון ממנו אל המקור, n - העורף. pin - באחיזת הצביטה של ימין, במסגרת כף היד
+    const HPIN = { C: [0.041, -0.1235, -0.094], d: [0.1, 0.12, 1], n: [0, -1, 0] };
+    const _hA = new Matrix4(), _hB = new Matrix4(), _hC = new Matrix4(), _hD = new Matrix4(), _hp = new Vector3(), _hp2 = new Vector3(), _hq1 = new Quaternion(), _hq2 = new Quaternion(), _hs = new Vector3(), _hs2 = new Vector3();
+    const headM = (b, C, d9, n9, k, out) => {   // המטריצה של הראש: קצהו החתוך ב־C, צווארו לכיוון d9 ועורפו ל־n9; k - קנה המידה
+      const c = b.cut, dd = d9.clone().normalize(), nn = n9.clone(); nn.addScaledVector(dd, -nn.dot(dd)).normalize();
+      _hC.makeBasis(new Vector3().crossVectors(c.up, c.t), c.up, c.t).transpose(); _hD.makeBasis(new Vector3().crossVectors(nn, dd), nn, dd).multiply(_hC);
+      const o = c.up.clone().multiplyScalar(c.hd).applyMatrix4(_hD).multiplyScalar(k);
+      return out.copy(_hD).scale(_hs.setScalar(k)).setPosition(C.x - o.x, C.y - o.y, C.z - o.z);
     };
-    // the head on the neck (before it is cut off): from the body's frame, bent back by `bend`
-    const headOnBody = (bend) => {
-      const b = DO.b; b.body.updateMatrixWorld(true);
-      b.head.position.copy(b.body.localToWorld(_o3.set(0, 0.06, 0.15)));
-      b.body.getWorldQuaternion(_qa); _qb.setFromEuler(_e1.set(-0.5 + 0.9 * bend, 0, 0)); b.head.quaternion.copy(_qa).multiply(_qb);
-      b.head.visible = true;
-    };
+    const pinM = (b, out) => headM(b, _hp.set(...HPIN.C), new Vector3(...HPIN.d), new Vector3(...HPIN.n), 0.0125, out).premultiply(new Matrix4().makeRotationY(-0.95)).premultiply(new Matrix4().makeScale(KF.FS, KF.FS, KF.FS));
+    const setUp = (b, par, M) => { const u = b.up; if (u.parent !== par) par.add(u); u.matrixAutoUpdate = false; u.matrix.copy(M); u.matrixWorldNeedsUpdate = true; };
+    const homeUp = (b) => { const u = b.up; if (u.parent !== b.g) { b.g.add(u); u.matrixAutoUpdate = true; } u.visible = true; };
     const applyO = (t) => {
-      const d = buildO(), A = AL(), WY = ways(A), K = d.k, T = otimes(), P = OPL(A), OW = oways(A), b = d.b, KN = P.knee;
+      const d = buildO(), A = AL(), WY = ways(A), K = d.k, T = otimes(), P = OPL(A), OW = oways(A), KN = P.knee, R = d.R, b = R.b;
       const Hp = (x, y, lz, out) => (out || new Vector3()).set(x, y, lz + A.D);
       const yS = fl(P.c[0], P.c[1] + A.D, F + 14, 30);   // the sovev's walk under him
       d.drip.begin();
       for (const o of [d.run1, d.run2]) o.visible = false;
-      d.pool.visible = false; b.cutB.visible = b.cutH.visible = b.cleft.visible = b.sH.visible = b.sB.visible = false; d.knife.visible = false;
-      for (const w of b.wings) w.rotation.set(0, 0, 0);
-      if (b.crop.parent !== b.body) b.body.add(b.crop);
-      b.crop.position.set(0, -0.035, 0.1); b.crop.rotation.set(0, 0, 0); b.crop.scale.setScalar(1); b.crop.visible = true;
+      d.pool.visible = d.cleft.visible = d.sH.visible = d.sB.visible = d.hole.visible = d.knife.visible = d.hcar.visible = d.ccar.visible = false; d.nail.to("");
       // ---- where he is: up the ramp; at the corner (his face to the horn); kneeling at the edge; at the salt; down and back
       // at the corner his face is outward, to the south-east (his back to the horn): the bird before him over the sovev's edge, seen from the court
       const yawC = Math.PI / 4, yawW = -Math.PI / 2, yawE = Math.PI / 2;
       const kn = win(t, T.kn0, T.kn1) * (1 - win(t, T.kn2, T.kn3));   // 0 standing .. 1 kneeling
       const atStep = win(t, T.hs0, T.hs0 + 0.8) * (1 - win(t, T.hs1 - 0.8, T.hs1)) + win(t, T.bs0, T.bs0 + 0.8) * (1 - win(t, T.bs1 - 0.8, T.bs1));
       let trip = 0;   // 1 while he is away (down, at Beit HaDeshen, back)
+      const dzP = yawTo(P.stand[0], P.stand[1], P.deshen[0] + 0.55, P.deshen[1]);
       let knD7 = 0, knL7 = 0;   // REAL_KNEEL_700
-      if (t < T.at) walkOn(K, hw(A, WY.up), t, T.up0, V_UP);
-      else if (t >= T.d0 && t < T.p0) { trip = 1; walkOn(K, hw(A, OW.down), t, T.d0, VF); }
-      else if (t >= T.p0 && t < T.u0) { trip = 1; const st = P.stand, dz = yawTo(st[0], st[1], P.deshen[0] + 0.55, P.deshen[1]); stand(K, st[0], fl(st[0], st[1] + A.D, F + 3, 10), st[1] + A.D, dz, 0.42 * win(t, T.p0 + 0.2, T.p0 + 0.8) * (1 - win(t, T.p1 - 0.6, T.p1))); }
-      else if (t >= T.u0 && t < T.u1) { trip = 1; walkOn(K, hw(A, OW.up), t, T.u0, VF); }
+      const PU7 = hw(A, WY.up), PD7 = hw(A, OW.down), PB7 = hw(A, OW.up), yT = (y) => { K.st.yaw = y; K.G.rotation.y = y; };
+      if (t < T.at) { walkOn(K, PU7, t, T.up0, V_UP, null, 0.45); yT(turnA(K.st.yaw, yawC, win(t, T.at - 0.55, T.at))); }
+      else if (t >= T.d0 && t < T.p0) { trip = 1; walkOn(K, PD7, t, T.d0, VF, null, 3); yT(turnA(turnA(yawC, K.st.yaw, win(t, T.d0, T.d0 + 0.5)), dzP, win(t, T.d1 - 0.35, T.p0))); }
+      else if (t >= T.p0 && t < T.u0) { trip = 1; const st = P.stand, dz = yawTo(st[0], st[1], P.deshen[0] + 0.55, P.deshen[1]); stand(K, st[0], fl(st[0], st[1] + A.D, F + 3, 10), st[1] + A.D, dz, 0);
+        FKO.stoopFor(K, [[RH, Hp(P.deshen[0] + 0.55, fl(P.deshen[0] + 0.55, P.deshen[1] + A.D, F + 3, 10) + 0.42, P.deshen[1])]], win(t, T.p0 + 0.2, T.p0 + 1.2) * (1 - win(t, T.p1 - 0.75, T.p1)));   // (כפוף במותניים, ולא נטוי כולו מן הרגליים)
+      }
+      else if (t >= T.u0 && t < T.u1) { trip = 1; walkOn(K, PB7, t, T.u0, VF, null, 3); yT(turnA(turnA(dzP, K.st.yaw, win(t, T.u0, T.u0 + 0.5)), yawC, win(t, T.u1 - 0.45, T.u1))); }
       else if (kn > 0) {
         // the kneeling: his root sinks (KN.drop) and he bends forward from it (KN.lean), his face east; the robe below the walk is hidden in the sovev
         const sx = lerp(P.c[0], KN.root, kn), sz = lerp(P.c[1], KN.z, kn), yw = lerp(yawC, yawE, sm(kn * 1.6));
@@ -1254,93 +1312,128 @@
       figKneel(FKO, K, knD7, knL7);   // REAL_KNEEL_700
       rest(K);
       const S = K.st, fw = (f, up, side, out) => FKO.toW(K, (out || _o1).set(side || 0, up, f), out || _o1);   // a point in his own frame (x: his left)
-      // ---- the parts of the bird
-      const sepd = t >= T.sep, bend = win(t, T.mel0 + 0.6, T.mel1);
-      // the wall under the sovev, on its east face, north of the corner (its face x = 70.5; the sovev's slab over it to 70.66)
-      const wallY = F + 5.47, wz = KN.z + A.D;
-      // OF_HOLD_502 (יוני, 10.12.2026: ״העוף, היד והיונה נתקעת בתוך הבן אדם״): the bird before him, clear of his robe - 0.6 before his middle (0.42 until now)
-      let bodyP = fw(0.6, KF.sy - 0.48, 0.1, new Vector3()), yawB = S.yaw + 0.25, pitchB = 0;
-      if (t >= T.mel0 - 0.6 && t < T.kn0) { const u = win(t, T.mel0 - 0.6, T.mel0); bodyP.lerp(fw(0.64, KF.sy - 0.16, -0.02, _o3), u); yawB = S.yaw + 0.25 * (1 - u) - 0.1 * u; }
-      // 11: the body's neck (its cut) pressed to the wall under his feet - the body upright, its neck down and in to the wall, his hand outside the slab
-      const press = (z0) => _o5.set(KN.wall + 0.24, wallY + 0.17, z0);
-      const mz = win(t, T.mitz0 - 0.6, T.mitz0 + 0.5) * (1 - win(t, T.hk1 - 0.4, T.kn2 + 0.4));
-      if (kn > 0.01 && t < T.kn3) { bodyP.lerp(press(wz - 0.3), mz); yawB = lerp(yawB, -Math.PI / 2, mz); pitchB = -1.25 * mz; }
-      const bsalt = win(t, T.bs0 + 0.6, T.bs0 + 1.3) * (1 - win(t, T.bs1 - 1.3, T.bs1 - 0.6));
-      const heapTop = Hp(P.salt[0] + 0.25, F + 9.3, P.salt[1], _o2);
-      if (t >= T.bs0 && t < T.bs1) bodyP.lerp(_o3.copy(heapTop).add(_o4.set(0.05, 0.2, 0.22)), bsalt);
-      if (t < T.bt0) { holdBody(K, bodyP, yawB, pitchB); b.body.scale.setScalar(BIRD_S); }
-      else {
-        rest(K, LH);
-        const u = clamp((t - T.bt0) / (T.bt1 - T.bt0), 0, 1), P1 = Hp(P.pyre[0], F + 11.4, P.pyre[1], _o3);
-        b.body.visible = t < T.bt1 + 1.4; b.body.position.copy(arc(bodyP, P1, u, 2.2, _o4)); b.body.rotation.set(-u * 6, yawB + u * 3, 0);
-        b.body.scale.setScalar(BIRD_S * Math.max(0.01, 1 - win(t, T.bt1 + 0.2, T.bt1 + 1.4)));
+      // ---- MELIKA_702: העוף, הראש והידיים. עד שנבדל הראש - באחיזת המליקה (כמו בחטאת העוף); ואז הגוף בכף שמאל, והראש בין האצבע לאגודל של ימין
+      const inM = MK.mode !== "out", H1 = inM ? BH.in : BH.out, sepd = t >= T.sep, tk = win(t, T.tk0, T.tk1), tr = win(t, T.tr0, T.tr1), V = (x, y, z) => new Vector3(x, y, z), UW = (x, y, z) => toUp(K, x, y, z), mx = (a, b, u) => a.clone().lerp(b, u);
+      const wallY = F + 5.47, wz = KN.z + A.D;   // the wall under the sovev, on its east face, north of the corner (its face x = 70.5; the sovev's slab over it to 70.66)
+      const heapTop = Hp(P.salt[0] + 0.25, F + 9.3, P.salt[1], new Vector3());
+      const st = win(t, T.st0, T.st1), mel = win(t, T.mel0 + 0.15, T.mel1), live = 0.7 * (win(t % 5.2, 0.5, 0.75) - 2 * win(t % 5.2, 2.1, 2.4) + win(t % 5.2, 3.9, 4.15));
+      const spl = win(t, T.sh0 + 0.5, T.sh1 - 0.5), roll = win(t, T.cr0 - 1.0, T.cr0 - 0.3) * (1 - win(t, T.cr1 + 0.05, T.cr1 + 0.6));   // roll - העוף על גבו בכף, כשמוציאים את המוראה
+      const spread = (u) => { const C = BH.cup, w = {}; for (const q of [1, -1]) { const c = C.wing[q]; w[q] = { p: c.p, L: [lerp(c.L[0], q * 0.86, u), lerp(c.L[1], 0.2, u), lerp(c.L[2], -0.42, u)], N: [lerp(c.N[0], q * 0.1, u), lerp(c.N[1], 1, u), 0] }; } return Object.assign({}, C, { wing: w }); };
+      b.g.visible = t < T.bt1 + 1.4;
+      if (sepd && (!d.M0 || d.M0.k !== MK.mode)) {   // מקום הראש באחיזה הראשונה, ברגע שנבדל
+        b.pose(H1, BH.cup, 0, 1, 0.42, 0); d.M0 = { k: MK.mode, m: new Matrix4() };
+        b.grip(H1, d.M0.m).multiply(_hA.makeTranslation(b.PV.x, b.PV.y, b.PV.z)).multiply(_hB.makeRotationFromQuaternion(_hq1.setFromAxisAngle(b.ax, 0.42)));
       }
-      // the head: on the neck; in his right hand; thrown on the fires
-      let headInHand = false;
-      if (!sepd) headOnBody(bend);
-      else if (t < T.ht0) headInHand = true;
-      else {
-        const u = clamp((t - T.ht0) / (T.ht1 - T.ht0), 0, 1), P0 = FKO.handW(K, RH, _o3).clone(), P1 = Hp(P.pyre[0], F + 11.4, P.pyre[1], _o4);
-        if (t < T.ht1 + 1.4) { b.head.visible = true; b.head.position.copy(arc(OF.h0 || P0, P1, u, 2.4, _o1)); b.head.rotation.set(u * 7, 0, u * 3); b.head.scale.setScalar(BIRD_S * Math.max(0.01, 1 - win(t, T.ht1 + 0.2, T.ht1 + 1.4))); }
-        else b.head.visible = false;
-      }
-      if (t < T.ht0 + 0.01) b.head.scale.setScalar(BIRD_S);
-      // ---- his right hand
-      if (t >= T.mel0 - 0.3 && t < T.sep + 0.05) {
-        // the melikah: the nail down at the nape (NAIL_501), from above the neck
-        b.head.updateMatrixWorld(true); const nape = b.head.localToWorld(_o3.set(0, 0.045, -0.02));   // HANDS_OUT_503: הציפורן על העורף, לא בתוך הצוואר
-        const yw = S.yaw, cy = Math.cos(yw), sy = Math.sin(yw), Fl = _r.set(0, -0.96, 0.28).normalize();
-        const Fw = _c.set(Fl.x * cy + Fl.z * sy, Fl.y, -Fl.x * sy + Fl.z * cy), L = (d.HL || 0.3) * 1.04;
-        reach(K, RH, _q.copy(nape).addScaledVector(Fw, -L), "point", handQl(RH, Fl, new Vector3(0, 0.25, -1)));
-        if (d.nail) d.nail.visible = true;
+      b.pose(tr > 0 ? BH.cup : H1, tr > 0 ? BH.in : BH.cup, tr > 0 ? tr : tk, st, 0.42 * mel, live); b.blink(st > 0.4 ? 0.85 * mel : (t % 2.9 < 0.12 ? 1 : 0));
+      const cutC = b.cut.p, cutTop = cutC.clone().addScaledVector(b.cut.up, b.cut.h), pinO = new Vector3(...HPIN.C).applyAxisAngle(YUP, -0.95).multiplyScalar(KF.FS);
+      const ip = t < T.mel0 - 0.5 ? 0 : t < T.sep ? 3 * win(t, T.mel0 - 0.5, T.mel0) + 3 * mel : 6 - win(t, T.sep, T.sep + 0.3), restL = aimNow(K, LH), restR = aimNow(K, RH);
+      // ---- הגוף: ליד ימין לבדה (או על גב שמאל); בכף שמאל - לפניו, אל הקיר, על גבו למוראה, ולשסע; ובימין - למלח ולזריקה
+      const arr = win(t, T.at - 0.6, T.at + 0.3), away = trip ? 1 : 0;
+      const aH = inM ? aimB(K, R, BH.in, mx(V(-0.22, 1.82, 0.5), V(-0.1, 2.0, 0.6), arr), V(0.5, 0, 0.85), V(0.04, 0.97, -0.22)) : aimB(K, R, BH.out, mx(V(0.2, 1.82, 0.5), V(0.1, 1.98, 0.62), arr), V(0.5, 0, 0.85), V(0, -1, 0.05));
+      const mz = win(t, T.mitz0 - 0.6, T.mitz0 + 0.5) * (1 - win(t, T.hk1 - 0.4, T.kn2 + 0.4)), cx = win(t, T.cr0 - 1.0, T.cr0 - 0.3) * (1 - win(t, T.cr1 + 0.05, T.cr1 + 0.6)) + win(t, T.sh0 - 0.7, T.sh0);
+      const cupP = mx(mx(V(0.2, 1.9, 0.52), V(0.1, 2.0, 0.62), cx), V(0.34, 1.32, 0.62), win(t, T.p0 + 0.2, T.p0 + 1.2) * (1 - win(t, T.p1 - 0.75, T.p1))), cupF = mx(V(-0.35, 0.12, 0.93), V(-0.45, 0.12, 0.88), cx);
+      let aC = aimB(K, R, BH.cup, cupP, cupF, V(0.05, 0.97, -0.2));
+      if (mz > 0) aC = aimMix(aC, aimB(K, R, BH.cup, UW(KN.wall + 0.014, wallY + 0.08, wz - 0.28), V(0, -0.72, -0.69), V(0, 0.69, -0.72), cutC), mz);
+      const c0 = win(t, T.tk0 - 0.6, T.tk0 + 0.3), aRb = aimB(K, R, BH.in, V(-0.16, 2.0, 0.56), V(0.5, 0, 0.85), V(0.04, 0.97, -0.22)), g0 = win(t, T.tr0 - 0.5, T.tr0 + 0.1);
+      if (t < T.tk0) {
+        const pose = inM ? "mlk" + Math.round(ip) : "mlkL";
+        setArm(K, H1.sd, aH, pose); R.inHand(K, H1);
+        if (inM && c0 > 0) setArm(K, LH, aimMix(restL, aC, c0), c0 > 0.3 ? "cup" : "rest");
+        if (inM && t >= T.st0 - 0.3 && t < T.sep + 0.3) d.nail.to(pose);
+      } else if (t < T.tr0) {
+        // כף שמאל באה מתחת לגוף ומקבלת אותו (בלשון השנייה: מגב היד אל הכף)
+        const now = () => { if (inM) { if (tk < 1) setArm(K, RH, aH, "mlk5"); setArm(K, LH, aimMix(restL, aC, c0), "cup"); } else setArm(K, LH, aimMix(aH, aC, tk), tk > 0.5 ? "cup" : "mlkL"); };
+        now(); R.lift = inM ? 0 : 0.1 * Math.sin(Math.PI * tk);
+        if (tk < 1) R.mixHands(K, aH, H1, aC, BH.cup, tk, now);
+        else if (roll > 0) { const C = BH.cup, an = Math.PI * roll; R.inHand(K, Object.assign({}, roll > 0.5 ? BH.cupB : C, { C: C.C, u: [Math.sin(an), 0, -Math.cos(an)] })); }   // (מתגלגל בכף סביב אורך גופו, אל גבו)
+        else if (spl > 0) { R.inHand(K, BH.cup); const Q = spread(spl); for (const q of [1, -1]) b.wingTo(q, Q.wing[q].p, Q.wing[q].L, Q.wing[q].N); R.touch(); }
+        else R.inHand(K, BH.cup);
+        if (g0 > 0) setArm(K, RH, aimMix(restR, aRb, g0), g0 > 0.3 ? "mlk1" : "rest");
+      } else if (t < T.bt0) {
+        const bsalt = win(t, T.bs0 + 0.6, T.bs0 + 1.3) * (1 - win(t, T.bs1 - 1.3, T.bs1 - 0.6)), wd = win(t, T.bt0 - 0.7, T.bt0);
+        let aR = aRb;
+        if (bsalt > 0) aR = aimMix(aR, aimB(K, R, BH.in, UW(heapTop.x + 0.03 * Math.sin(t * 5), heapTop.y + 0.2, heapTop.z + 0.05 * Math.cos(t * 5)), V(0.35, -0.35, 0.87), V(0, -0.92, -0.38)), bsalt);
+        if (wd > 0) aR = aimMix(aR, aimB(K, R, BH.in, V(-0.45, 2.6, -0.1), V(0.1, 0.8, -0.55), V(0, 0.55, 0.83)), wd);
+        const now = () => { setArm(K, LH, aC, "cup"); setArm(K, RH, aimMix(restR, aR, g0), "mlk1"); }; now(); R.lift = 0;
+        if (tr < 1) R.mixHands(K, aC, spread(1), aR, BH.in, tr, now); else { setArm(K, LH, aimMix(aC, restL, win(t, T.tr1, T.tr1 + 0.8)), t > T.tr1 + 0.35 ? "rest" : "cup"); R.inHand(K, BH.in); }
       } else {
-        if (d.nail) d.nail.visible = false;
-        if (headInHand) {
-          // the head in his right hand: beside the body; down at the wall (its cut - the mitzui, and ״והקיף בית מליקתו למזבח״); at the salt; up to throw
-          let hp = fw(0.4, KF.sy - 0.5, -0.32, new Vector3());
-          const hk = win(t, T.mitz0 - 0.6, T.mitz0 + 0.5) * (1 - win(t, T.hk1 - 0.4, T.kn2 + 0.4));
-          if (kn > 0.01 && t < T.kn3) hp.lerp(press(wz + 0.32), hk);
-          const hsu = win(t, T.hs0 + 0.6, T.hs0 + 1.3) * (1 - win(t, T.hs1 - 1.3, T.hs1 - 0.6));
-          if (t >= T.hs0 && t < T.hs1) hp.lerp(_o3.copy(heapTop).add(_o4.set(0.05, 0.12, -0.18)), hsu);
-          const wind = win(t, T.hs1, T.ht0);
-          if (wind > 0) hp.lerp(fw(0.1, KF.sy + 0.45, -0.35, _o3), wind);
-          b.head.visible = true; b.head.position.copy(hp); b.head.scale.setScalar(BIRD_S);
-          // its cut toward the wall while it is pressed (the head upside down, its cut east-west to the wall), else held up
-          b.head.rotation.set(Math.PI * 0.85 - 1.1 * hk, kn > 0.01 ? -Math.PI / 2 : S.yaw, 0, "YXZ");
-          b.head.updateMatrixWorld(true);
-          reach(K, RH, b.head.localToWorld(_o4.set(0, 0.0, -0.03)), "grip");
-          if (t >= T.hs1) OF.h0 = (OF.h0 || new Vector3()).copy(hp);
-        } else if (t >= T.cr0 - 0.6 && t < T.d0) {
-          // the crop with the skin and the feathers over it, and the entrails that come with it. 12: by hand (the Rambam: ״בידו״), or the
-          // knife round it first (the Bartenura: ״קודר בו כמין ארבה״) - two turns round the crop, then out by hand
-          b.body.updateMatrixWorld(true);
-          const at0 = b.body.localToWorld(_o3.set(0, -0.07, 0.165)).clone(),   /* HANDS_OUT_503: על הזפק שבחזהו, מבחוץ (עד כאן בתוך הגוף) */ knf = OF.crop === "knife", cut1 = T.cr0 + (knf ? 1.8 : 0.8), pull = win(t, cut1, T.cr1 - 0.4);
-          let hp = at0.clone();
-          if (knf && t < cut1) { const a = (t - T.cr0) / 1.8 * Math.PI * 4; b.body.localToWorld(hp.set(0.045 * Math.cos(a), -0.075, 0.1 + 0.045 * Math.sin(a))); }
-          else if (t >= cut1) { hp.add(_o4.set(0, -0.12 * pull, 0)); hp.addScaledVector(_o1.copy(fw(1, 0, 0, _o1)).sub(FKO.toW(K, _o4.set(0, 0, 0), new Vector3())).normalize(), -0.25 * pull); if (b.crop.parent !== GO) GO.attach(b.crop); b.crop.position.copy(hp); b.crop.scale.setScalar(BIRD_S); }
-          reach(K, RH, hp, "grip");
-          if (knf) { FKO.handW(K, RH, _o4); d.knife.visible = true; d.knife.position.copy(_o4); d.knife.lookAt(at0); }
-        } else if (trip) {
-          // he carries them in his right hand, down, and puts them on the heap (bending), and goes back up with his hands free of them
-          if (b.crop.parent !== GO) GO.attach(b.crop);
-          const putU = win(t, T.p0 + 0.6, T.p0 + 1.4), gy = fl(P.deshen[0] + 0.55, P.deshen[1] + A.D, F + 3, 10), onHeap = Hp(P.deshen[0] + 0.55, gy + 0.3, P.deshen[1], _o3);
-          if (t < T.p0 + 1.4) {
-            const hp = fw(0.38, KF.sy - 0.75, -0.3, _o4).lerp(_o1.copy(onHeap).add(_o5.set(0, 0.06, 0)), putU);
-            reach(K, RH, hp, "grip"); b.crop.position.copy(hp).add(_o5.set(0, -0.05, 0)); b.crop.scale.setScalar(BIRD_S);
-          } else { rest(K, RH); b.crop.position.copy(onHeap); b.crop.rotation.set(0.3, 1.1, 0); b.crop.scale.setScalar(BIRD_S); }
-        } else if (t >= T.sh0 - 0.5 && t < T.sh1 + 0.3) {
-          // ״ושסע אתו בכנפיו״ - ״בידו בלא סכין״: his right hand at the far wing, the wings drawn apart; the body not parted (״לא יבדיל״)
-          b.body.updateMatrixWorld(true);
-          reach(K, RH, b.body.localToWorld(_o3.set(-0.1, 0.05, 0.0)), "grip");
-        } else rest(K, RH);
+        const u = clamp((t - T.bt0) / (T.bt1 - T.bt0), 0, 1), P0 = new Vector3(), P1 = Hp(P.pyre[0], F + 11.4, P.pyre[1], _o3), th = aimB(K, R, BH.in, V(-0.45, 2.6, -0.1), V(0.1, 0.8, -0.55), V(0, 0.55, 0.83));
+        setArm(K, RH, th, "mlk1"); R.inWorld(K, RH, b.grip(BH.in, _hA), P0, _qa); R.limbs(BH.in);
+        R.free(arc(P0, P1, u, 2.2, _o4), _qb.setFromEuler(_e1.set(-u * 6, u * 3, 0)).multiply(_qa), Math.max(0.01, 1 - win(t, T.bt1 + 0.2, T.bt1 + 1.4)));
+        const fo = aimB(K, R, BH.in, V(-0.25, 2.35, 0.85), V(0.05, 0.1, 1), V(0, 0.9, -0.3));
+        setArm(K, RH, aimMix(aimMix(th, fo, win(t, T.bt0, T.bt0 + 0.25)), restR, win(t, T.bt0 + 0.35, T.bt0 + 1.2)), t > T.bt0 + 0.5 ? "rest" : "cup");
       }
-      // after it was put there, the crop lies on Beit HaDeshen
-      if (t >= T.u0) { const gy = fl(P.deshen[0] + 0.55, P.deshen[1] + A.D, F + 3, 10); if (b.crop.parent !== GO) GO.attach(b.crop); b.crop.position.copy(Hp(P.deshen[0] + 0.55, gy + 0.3, P.deshen[1], _o1)); b.crop.rotation.set(0.3, 1.1, 0); b.crop.scale.setScalar(BIRD_S); }
-      // the wings apart, the split on the back
-      const spl = win(t, T.sh0, T.sh1 - 0.8);
-      if (t >= T.sh0) { b.wings[0].rotation.z = -1.1 * spl; b.wings[1].rotation.z = 1.1 * spl; b.cleft.visible = spl > 0.2; b.cleft.scale.set(1 + 2 * spl, 1, 1); }
+      // ---- הראש: על הצוואר; ״ומבדיל״ - בין האצבע לאגודל; בית מליקתו אל הקיר, במלח, ואל האשים
+      if (!sepd) homeUp(b);
+      else if (t < T.ht0) {
+        const hs = win(t, T.hs0 + 0.6, T.hs0 + 1.3) * (1 - win(t, T.hs1 - 1.3, T.hs1 - 0.6)), wd = win(t, T.hs1 - 0.2, T.ht0), hd = K.arms[RH].hd;
+        let aR = aimAt(K, RH, V(-0.24, 1.95, 0.5), V(0.35, 0.1, 0.93), V(0, 0.98, -0.15), pinO);
+        if (mz > 0) aR = aimMix(aR, aimAt(K, RH, UW(KN.wall + 0.014, wallY + 0.06, wz + 0.3), V(0, -1, -0.1), V(0, 0.12, -0.99), pinO), mz);
+        if (hs > 0) aR = aimMix(aR, aimAt(K, RH, UW(heapTop.x + 0.02 * Math.sin(t * 6), heapTop.y + 0.16, heapTop.z - 0.1 + 0.04 * Math.cos(t * 6)), V(0.2, -0.45, 0.87), V(0, -0.9, -0.43), pinO), hs);
+        if (wd > 0) aR = aimMix(aR, aimAt(K, RH, V(-0.45, 2.62, -0.1), V(0.1, 0.8, -0.55), V(0, 0.55, 0.83), pinO), wd);
+        // מן האחיזה הראשונה (הראש נשאר במקומו שעל האגודל, או על גב שמאל) אל הצביטה
+        if (inM) { if (t >= T.tk0) setArm(K, RH, aimMix(aH, aR, tk), tk > 0.3 ? "pin" : "mlk5"); }
+        else { const g1 = win(t, T.sep - 0.1, T.tk0 - 0.05), aT = aimAt(K, RH, UW(...R.house(K, cutTop, _o1).toArray()), V(0.25, -0.75, 0.6), V(0.2, -0.45, -0.87), pinO); setArm(K, RH, t < T.tk0 ? aimMix(aT, aT, g1) : aimMix(aT, aR, tk), "pin"); }
+        const M0 = d.M0.m;
+        if (tk <= 0) { homeUp(b); }
+        else {
+          pinM(b, _hB);
+          if (tk < 1) {   // מיזוג במקום המוצג: מן היד שאחזה - אל הצביטה של ימין
+            K.G.updateMatrixWorld(true); _hC.multiplyMatrices(K.arms[H1.sd].hd.matrixWorld, M0); _hD.multiplyMatrices(hd.matrixWorld, _hB); _hC.decompose(_hp, _hq1, _hs); _hD.decompose(_hp2, _hq2, _hs2);
+            _hB.compose(_hp.lerp(_hp2, tk), _hq1.slerp(_hq2, tk), _hs).premultiply(_hA.copy(hd.matrixWorld).invert());
+          }
+          setUp(b, hd, _hB); b.up.visible = true;
+        }
+      } else {
+        b.up.visible = t < T.ht1 + 1.4; d.hcar.visible = b.up.visible;
+        if (b.up.visible) {
+        const u = clamp((t - T.ht0) / (T.ht1 - T.ht0), 0, 1), P0 = new Vector3(), P1 = Hp(P.pyre[0], F + 11.4, P.pyre[1], _o4), th = aimAt(K, RH, V(-0.45, 2.62, -0.1), V(0.1, 0.8, -0.55), V(0, 0.55, 0.83), pinO);
+        setArm(K, RH, th, "pin"); R.inWorld(K, RH, pinM(b, _hB), P0, _qa); setUp(b, d.hcar, _hA.identity());
+        d.hcar.position.copy(arc(P0, P1, u, 2.4, _o1)); d.hcar.quaternion.setFromEuler(_e1.set(u * 7, 0, u * 3)).multiply(_qa); d.hcar.scale.setScalar(R.S * Math.max(0.01, 1 - win(t, T.ht1 + 0.2, T.ht1 + 1.4)));
+        if (t < T.ht0 + 1.2) { const fo = aimAt(K, RH, V(-0.25, 2.35, 0.85), V(0.05, 0.1, 1), V(0, 0.9, -0.3), pinO); setArm(K, RH, aimMix(aimMix(th, fo, win(t, T.ht0, T.ht0 + 0.25)), restR, win(t, T.ht0 + 0.35, T.ht0 + 1.15)), t > T.ht0 + 0.5 ? "rest" : "pin"); } else setArm(K, RH, restR, "rest");
+        }
+      }
+      if (!inM && t >= T.mel0 - 0.9 && t < T.sep) {   // הלשון השנייה: ציפורן האצבע של ימין יורדת אל העורף
+        const up = win(t, T.mel0 - 0.9, T.mel0 - 0.1), c9 = R.house(K, cutTop, _o1), Q = UW(c9.x, c9.y, c9.z); Q.y += 0.02 - (0.045 * mel - 0.008 * Math.sin(t * 9) * mel * (1 - mel));
+        setArm(K, RH, aimMix(restR, aimTip(K, Q, V(0.12, -0.9, 0.4).normalize()), up), up > 0.3 ? "point" : "rest"); d.nail.to(up > 0.3 ? "point" : "");
+      }
+      // ---- המוראה, העור והנוצה ובני המעיים: בחזה; בין האצבע לאגודל; ועל בית הדשן. ״בידו״ (רמב״ם), או בסכין סביבה (ברטנורא)
+      { const knf = OF.crop === "knife", cut1 = T.cr0 + (knf ? 1.9 : 0.8), pull = win(t, cut1, T.cr1 - 0.3), hd = K.arms[RH].hd, C = d.crop, gyD = fl(P.deshen[0] + 0.55, P.deshen[1] + A.D, F + 3, 10), onHeap = Hp(P.deshen[0] + 0.55, gyD + 0.3, P.deshen[1], new Vector3());
+        const put = win(t, T.p0 + 0.6, T.p0 + 1.4), out = t >= cut1, laid = t >= T.p0 + 1.4;
+        d.hole.visible = out;
+        if (t >= T.cr0 - 0.8 && t < T.p1 + 0.4) {
+          const c9 = R.house(K, d.cropAt, _o1), at0 = UW(c9.x, c9.y, c9.z), a = (t - T.cr0) / 1.9 * Math.PI * 4;
+          if (knf && t > T.cr0 && t < cut1) at0.add(V(0.035 * Math.cos(a), 0.03, 0.035 * Math.sin(a)));
+          let aR = aimAt(K, RH, at0.add(V(-0.02 - 0.22 * pull, 0.012 + 0.2 * pull * (1 - 0.4 * pull), 0.03 * pull)), V(0.45, -0.72, 0.53), V(0.25, -0.5, -0.83), pinO);
+          const carry = win(t, T.cr1 - 0.3, T.d0 + 0.3); if (carry > 0) aR = aimMix(aR, aimAt(K, RH, V(-0.3, 1.75, 0.42), V(0.15, 0.1, 0.98), V(0.2, 0.9, -0.4), pinO), carry);
+          if (put > 0) aR = aimMix(aR, aimAt(K, RH, UW(onHeap.x, onHeap.y + 0.04, onHeap.z), V(0.1, -0.8, 0.6), V(0, -0.6, -0.8), pinO), put * (1 - win(t, T.p0 + 1.5, T.p1)));
+          setArm(K, RH, aimMix(restR, aR, win(t, T.cr0 - 0.8, T.cr0 - 0.05) * (1 - win(t, T.p0 + 1.6, T.p1 + 0.3))), t > T.p1 ? "rest" : "pin");
+          if (knf && t < cut1) { FK.handW(K, RH, _o4); d.knife.visible = true; const tip = FK.toW(K, at0, new Vector3()); d.knife.position.copy(tip).lerp(_o4, 0.55); d.knife.lookAt(tip); }
+        }
+        if (!out) { if (C.parent !== b.g) b.g.add(C); C.matrixAutoUpdate = true; C.position.copy(d.cropAt); C.rotation.set(0, 0, 0); C.scale.setScalar(1); }
+        else if (!laid) {
+          if (C.parent !== hd) hd.add(C); C.matrixAutoUpdate = false;
+          C.matrix.makeRotationY(-0.95).multiply(_hA.makeScale(KF.FS, KF.FS, KF.FS)).multiply(_hB.makeTranslation(HPIN.C[0], HPIN.C[1], HPIN.C[2] - 0.011)).multiply(_hC.makeRotationX(Math.PI / 2)).multiply(_hD.makeScale(0.0125, 0.0125, 0.0125));
+          const o0 = win(t, cut1, cut1 + 0.7), o1 = win(t, T.p0 + 0.7, T.p0 + 1.4);   // (יוצאת כמו שהייתה בחזה, ומסתובבת ביד; ולפני שהיא מונחת - אל מצבה על הדשן)
+          if (o0 < 1 || o1 > 0) {
+            K.G.updateMatrixWorld(true); _hA.multiplyMatrices(hd.matrixWorld, C.matrix).decompose(_hp, _hq1, _hs);
+            if (o0 < 1) { b.g.updateWorldMatrix(true, false); _hB.multiplyMatrices(b.g.matrixWorld, _hC.makeTranslation(d.cropAt.x, d.cropAt.y, d.cropAt.z)).decompose(_hp2, _hq2, _hs2); _hq1.slerp(_hq2, 1 - o0); _hp.lerp(_hp2, 1 - win(t, cut1, cut1 + 0.25)); }
+            else { d.ccar.parent.getWorldQuaternion(_hq2); _hq2.multiply(_qa.setFromEuler(_e1.set(0.3, 1.1, 0))); _hq1.slerp(_hq2, o1); }
+            C.matrix.compose(_hp, _hq1, _hs).premultiply(_hB.copy(hd.matrixWorld).invert());
+          }
+          C.matrixWorldNeedsUpdate = true;
+        }
+        else { if (C.parent !== d.ccar) d.ccar.add(C); C.matrixAutoUpdate = false; C.matrix.identity(); d.ccar.visible = true; d.ccar.position.copy(onHeap); d.ccar.rotation.set(0.3, 1.1, 0); d.ccar.scale.setScalar(R.S); }
+      }
+      // ---- ״ושסע אתו בכנפיו״ - ״בידו בלא סכין״: ימין אוחזת בכנף ומושכת, והגוף נשסע בין הכנפיים ואינו נבדל
+      if (t >= T.sh0 - 0.6 && t < T.tr0 - 0.5) {   // (ואחר כך ימין מקבלת את הגוף)
+        const c9 = R.house(K, _o2.set(-3.1 - 2.2 * spl, 0.9 + 0.8 * spl, -1.5), _o1), g = win(t, T.sh0 - 0.6, T.sh0 + 0.2) * (1 - win(t, T.sh1 - 0.1, T.tr0 - 0.52));
+        setArm(K, RH, aimMix(restR, aimAt(K, RH, UW(c9.x, c9.y, c9.z), V(0.6, -0.35, 0.72), V(0.55, -0.6, -0.55), pinO), g), g > 0.3 ? "pin" : "rest");
+      }
+      if (t >= T.sh0) { d.cleft.visible = spl > 0.12; d.cleft.scale.set(0.4 + 1.1 * spl, 1, 0.5 + 0.5 * spl); }
+      if (t >= T.hs0 + 1.2) { d.sH.visible = b.up.visible; d.sH.position.copy(b.cut.up).multiplyScalar(b.cut.hd); d.sH.quaternion.setFromUnitVectors(YUP, b.cut.t); }
+      d.sB.visible = t >= T.bs0 + 1.2 && b.g.visible;
       // the blood: the cuts; on the wall under the sovev, down to the ledge (Rashi, Zevachim 54a); a little pool on it
-      b.cutB.visible = sepd; b.cutH.visible = sepd;
       if (t >= T.mitz0 + 0.3) {
         const g = win(t, T.mitz0 + 0.3, T.hk1 + 1.5), y0 = wallY + 0.05, y1 = F + 0.62, len = Math.max(0.02, (y0 - y1) * g);
         d.run1.visible = d.run2.visible = true;
@@ -1348,21 +1441,22 @@
         d.run2.position.set(KN.wall + 0.004, y0, wz + 0.3); d.run2.rotation.set(0, Math.PI / 2, 0); d.run2.scale.set(1, Math.max(0.02, len * win(t, T.mitz0 + 0.8, T.hk1 + 2.0) / Math.max(1e-3, g)), 1);
         if (g > 0.95) { d.pool.visible = true; d.pool.position.set(KN.wall + 0.16, y1 + 0.012, wz); d.pool.scale.setScalar(0.6 + 0.4 * win(t, T.hk1 + 1.5, T.hk1 + 3)); }
       }
-      if (t >= T.hs0 + 1.2) b.sH.visible = true;
-      if (t >= T.bs0 + 1.2) b.sB.visible = t < T.bt1 + 1.4;
       // Beit HaDeshen, and the tags
       { const gy = fl(P.deshen[0], P.deshen[1] + A.D, F + 3, 10); d.ash.visible = true; d.ash.position.copy(Hp(P.deshen[0] + 0.55, gy, P.deshen[1], _o1));
-        d.tagA.visible = t >= T.cr0 - 1 && t < T.u0 + 2; d.tagA.position.set(d.ash.position.x, gy + 1.0, d.ash.position.z); }
+        d.tagA.visible = t >= T.cr0 - 1 && t < T.u0 + 2; d.tagA.position.set(d.ash.position.x, gy + 1.0, d.ash.position.z); if (t > T.p0 - 1 && t < T.u0 + 0.5) d.tagA.visible = false; }   // (במבט הקרוב השלט הסתיר את ידו; הכתובית אומרת)
       d.tagK.visible = t < T.at - 1 || (trip > 0 && !(t >= T.p0 - 0.4 && t < T.u0 + 0.6)); d.tagK.position.set(S.x, S.y + 3.25, S.z);
-      d.tagC.visible = t >= T.d0 && t < T.u0 + 2; if (d.tagC.visible) { b.crop.getWorldPosition(_o1); d.tagC.position.set(_o1.x, _o1.y + 0.45, _o1.z); }
-      d.tagH.visible = t >= T.ht0 && t < T.ht1 + 1.6; if (d.tagH.visible) { b.head.getWorldPosition(_o1); d.tagH.position.set(_o1.x, _o1.y + 0.35, _o1.z); }
-      d.tagB.visible = t >= T.bt0 && t < T.bt1 + 1.6; if (d.tagB.visible) { b.body.getWorldPosition(_o1); d.tagB.position.set(_o1.x, _o1.y + 0.4, _o1.z); }
+      d.tagC.visible = t >= T.d0 && t < T.u0 + 2 && !(t > T.p0 - 1 && t < T.p1 - 0.3); if (d.tagC.visible) { if (d.ccar.visible) _o1.copy(d.ccar.position); else FK.handW(K, RH, _o1); d.tagC.position.set(_o1.x, _o1.y + 0.45, _o1.z); }
+      d.tagH.visible = t >= T.ht0 && t < T.ht1 + 1.6; if (d.tagH.visible) { _o1.copy(d.hcar.position); d.tagH.position.set(_o1.x, _o1.y + 0.35, _o1.z); }
+      d.tagB.visible = t >= T.bt0 && t < T.bt1 + 1.6; if (d.tagB.visible) { _o1.copy(R.car.position); d.tagB.position.set(_o1.x, _o1.y + 0.4, _o1.z); }
       d.drip.end();
     };
     // ===== THE CAPTIONS and THE EYE
-    const ocaps = () => { const T = otimes(), knf = OF.crop === "knife"; return [
+    const ocaps = () => { const T = otimes(), knf = OF.crop === "knife", inM = MK.mode !== "out"; return [
       [0, "״עולת העוף כיצד היתה נעשית. עלה בכבש ופנה לסובב, בא לו לקרן דרומית מזרחית״ (זבחים ו, ה). ברטנורא: ״לפי שעולת העוף נעשית למעלה, דלא כתיב בעולת העוף יסוד, אלא בחטאת העוף בלבד״"],
       [T.at - 1.5, "ברטנורא: ״בא לו לקרן דרומית מזרחית. לפי שהיא קרובה לבית הדשן ששם משליך המראה והנוצה״"],
+      [T.at + 0.5, inM ? "״כשם שמולק בחטאת העוף כך מולק בעולת העוף, אלא שבעולת העוף היה מבדיל״ (תוספתא זבחים ז, ג). האחיזה ביד ימין לבדה — רש״י (זבחים סד:): ״גוף העוף על כפו מבפנים ומכניס שני רגליה בין אצבע קטנה זרת לקמיצה ושני גפיה בין אמה לאצבע״"
+        : "״כשם שמולק בחטאת העוף כך מולק בעולת העוף, אלא שבעולת העוף היה מבדיל״ (תוספתא זבחים ז, ג). ״ציפרא מלבר״ (זבחים סד:) — העוף על גב יד שמאל: ״והעוף על גב ידו לא שיהיה בפנים על הכף״ (רמב״ם, פירוש המשנה, זבחים ו, ד)"],
+      [T.st0 - 0.5, inM ? "רש״י (שם): ״שמכניס הצואר בין אצבע לגודל נמצא הגרון לצד גודלו ומותחו על גודלו והעורף מלמעלה ומולק״" : "ברטנורא (זבחים ו, ד): ״ומותח צוארו הגרון על רחב של שתי אצבעותיו אצבע ואמה. ומולק בצפרנו״"],
       [T.mel0, PV7("olatof-mel", "״היה מולק את ראשה ממול ערפה ומבדיל״ (זבחים ו, ה). הרמב״ם (מעשה הקרבנות ו, כג): ״כיצד מולקין. קוצץ ויורד בצפרן ממול ערף״; ״וצריך לחתך שני הסימנים בעולה כשהוא יורד״")],
       [T.sep, "״ומבדיל. ואם לא הבדיל פסולה״ (הרמב״ם ו, כ)"],
       [T.kn0, PV7("olatof-kn", "״וממצה את דמה על קיר המזבח״ (זבחים ו, ה); ״וממצה דם הראש ודם הגוף על קיר המזבח למעלה מן החוט שבאמצע המזבח״ (הרמב״ם ו, כ). בברייתא (זבחים סה.): ״אם עשאה למטה מרגליו, אפילו אמה – כשרה״; רש״י: ״שהחוט למטה מן הסובב אמה״")],
@@ -1381,18 +1475,21 @@
       const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = otimes(), P = OPL(A), yS = F + 6.0;
       const foot = [V(67, F + 12.5, 45), V(56, F + 2.2, 38.5)], ramp = [V(79, F + 13, 33), V(68, F + 5, 20)];   // (the small ramp, up to the sovev)
       const close = [V(P.c[0] + 2.1, yS + 2.75, P.c[1] + 2.5), V(P.c[0] + 0.3, yS + 1.95, P.c[1] + 0.3)];   // before him, outside the corner, a little above: his face, his hands, the bird
-      const saltV = [V(P.step[0] + 1.9, yS + 4.4, P.step[1] - 3.3), V(P.salt[0] + 0.3, yS + 2.7, P.step[1])];   // from the north-east, above: his arm and the heap
-      const below = [V(P.knee.wall + 4.6, F + 6.6, P.knee.z + 4.4), V(P.knee.wall, F + 4.9, P.knee.z - 0.3)];   // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
+      const saltV = [V(P.salt[0] - 0.35, F + 10.75, P.step[1] + 0.95), V(P.salt[0] + 0.33, F + 9.5, P.step[1] - 0.02)];   // MELIKA_702: מעל המזבח, מולו - ידו והמלח (עד כאן מאחוריו, וזרועו הסתירה)   // from the north-east, above: his arm and the heap
+      // MELIKA_702: העוף עתה בגודלו - ולכן העין קרובה: Y(x, y, z) - נקודה במסגרת של הכהן העומד בקרן (פניו לדרום־מזרח): x לשמאלו, z לפניו
+      const Y = (x, y, z) => V(P.c[0] + (x + z) * Math.SQRT1_2, yS + y, P.c[1] + (z - x) * Math.SQRT1_2);
+      const holdV = [Y(0.03, 2.24, 1.18), Y(-0.07, 1.99, 0.65)], neckV = [Y(-0.5, 2.36, 0.91), Y(-0.15, 1.97, 0.64)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
+      const below = [V(P.knee.wall + 2.1, F + 6.15, P.knee.z + 1.75), V(P.knee.wall + 0.1, F + 5.35, P.knee.z - 0.05)];   // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
       const fire = [V(P.pyre[0] + 8, F + 15.5, P.pyre[1] + 9.5), V(P.pyre[0] + 2.5, F + 10.5, P.pyre[1] + 3.5)];
       const high = [V(P.c[0] + 4.2, yS + 6.2, P.c[1] - 0.6), V(P.c[0] - 0.2, yS + 2.0, P.c[1] - 0.9)];   // high, outside the corner (the way between the close eyes)
       const tripV = [V(84, F + 24, 44), V(57, F + 3, 18)];   // the whole altar and the ramp, from the south-east, high
-      const desh = [V(P.stand[0] + 5.5, F + 6.5, P.stand[1] + 6.5), V(P.deshen[0] + 0.5, F + 1.0, P.deshen[1] - 0.5)];
+      const desh = [V(P.deshen[0] + 3.05, F + 4.0, P.deshen[1] - 1.5), V(P.deshen[0] + 0.6, F + 1.3, P.deshen[1] + 0.2)];
       // (מן הכריעה אל המלח, ומן השסיעה אל המלח - דרך מבט גבוה מחוץ לקרן: בדרך הישרה העין עברה דרך הכהן)
-      return [[0, ...foot], [3.5, ...foot], [8, ...ramp], [T.at - 3, ...ramp], [T.at - 0.6, ...close], [T.sep + 0.1, ...close], [T.kn0 + 0.7, ...below], [T.kn1, ...below],   // (הכריעה נראית מבחוץ: מלמעלה, בתחילתה, הכהן נראה כשוכב)
+      return [[0, ...foot], [3.5, ...foot], [8, ...ramp], [T.at - 3, ...ramp], [T.at + 0.2, ...holdV], [T.st0 - 0.9, ...holdV], [T.st0 + 0.1, ...neckV], [T.sep + 0.4, ...neckV], [T.tk0 + 0.4, ...partV], [T.kn0 + 0.1, ...partV], [T.kn0 + 0.9, ...below], [T.kn1, ...below],   // (הכריעה נראית מבחוץ: מלמעלה, בתחילתה, הכהן נראה כשוכב)
         [T.hk1 + 0.6, ...below],
-        [T.kn3 + 0.1, ...high], [T.hs0 + 0.6, ...saltV], [T.hs1 - 0.3, ...saltV], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.2, ...close], [T.cr1, ...close],
+        [T.kn3 + 0.1, ...high], [T.hs0 + 0.6, ...saltV], [T.hs1 - 0.3, ...saltV], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.4, ...cropV], [T.cr1 + 0.2, ...cropV],
         [T.d0 + 1.2, ...tripV], [T.d1 - 1.0, ...tripV], [T.p0 - 0.2, ...desh], [T.p1, ...desh], [T.u0 + 1.0, ...tripV], [T.u1 - 0.8, ...tripV],
-        [T.sh0 - 0.6, ...close], [T.sh1 + 0.1, ...close], [T.bs0 + 0.2, ...high], [T.bs0 + 0.9, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
+        [T.sh0 - 0.6, ...cropV], [T.tr1, ...cropV], [T.bs0 + 0.2, ...high], [T.bs0 + 0.9, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
     };
     // ===== OF_CHATAT_502 (יוני, 10.12.2026: ״צריך גם הדגמה לחטאת העוף. תכניס את זה, עולת העוף, חטאת העוף, בסלש כזה, באותה הדגמה, שיראו
     // שם את ההבדל... אפילו עם שלטים, וזה ברור מאוד״): after the olat ha'of, in the same demonstration, the chatat ha'of - the bird's part of
@@ -1466,6 +1563,6 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { const u = OF.until; stopO(); if (u != null) { const T = otimes(); startO(T.cr0 - 2.5, u); } else startO(); }
     });
-    SH.olatOfDemo = { keys: () => okeysOC(), start: () => startO(0), CT: () => ctimesOC(), focus: (part) => { const T = otimes(); stopO(); return part === "crop" ? startO(T.cr0 - 2.5, T.cr1 + 1.2) : startO(0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); GO.visible = true; applyOC(t); return okeysOC(); }, D: () => DO,
+    SH.olatOfDemo = { keys: () => okeysOC(), start: () => startO(0), CT: () => ctimesOC(), focus: (part) => { const T = otimes(); stopO(); return part === "crop" ? startO(T.cr0 - 2.5, T.cr1 + 1.2) : startO(0); }, stop: stopO, get T() { return otimes(); }, at: (t) => { buildO(); FKO.FLC.clear(); FLC.clear(); GO.visible = true; applyOC(t); return okeysOC(); }, D: () => DO,
       set: (k, v) => { if (k in OF && typeof v === "string") OF[k] = v; return OF[k]; } };
   }
