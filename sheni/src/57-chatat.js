@@ -764,6 +764,42 @@
       };
       return R;
     };
+    // MELIKA_CALLS_702 (יוני, 28.12.2026, על תמונת המליקה: ״לא ברור״): עד כאן נראתה המליקה מלמעלה - עורף וגב של ראש, בלי עין ומקור, ולא היה ברור מה הוא מה. עכשיו המבט מן הצד (neckV), ועל התמונה
+    // שלטים קצרים עם קו אל המקום: הראש, העורף, הציפורן, הגרון; ובאחיזה - הכנפיים והרגליים. show(K, R, nail, which): which - רשימה של [שם, dx, dy] (dx, dy - בחלקים של גובה התמונה, מן הנקודה)
+    const CALLS = (() => {
+      let g = null; const T = {}, _p = new Vector3(), _r = new Vector3(), _u = new Vector3(), _f = new Vector3(), _q = new Vector3(), _d = new Vector3(), _m = new Matrix4();
+      const TX = { head: "הראש", nape: "העורף — כאן המליקה", nail: "ציפורן האצבע", thumb: "הגרון — מתוח על הגודל", two: "הגרון — מתוח על אצבע ואמה", wing: "הכנפיים — בין אמה לאצבע", leg: "הרגליים — בין זרת לקמיצה" };
+      const mk1 = (k) => {
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 44, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif"; c.font = font; const w = Math.ceil(c.measureText(TX[k]).width) + 34, h = fs + 24; cv.width = w; cv.height = h; c.font = font;
+        c.fillStyle = "rgba(42,32,22,0.86)"; c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, h, 14); else c.rect(0, 0, w, h); c.fill(); c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(TX[k], w / 2, h / 2 + 2);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; const sp = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })), mt = new MeshBasicMaterial({ color: 0xffe7a8, depthTest: false, transparent: true, side: DoubleSide }), ln = new Mesh(new PlaneGeometry(1, 1), mt), dt = new Mesh(new CircleGeometry(1, 16), mt);
+        sp.renderOrder = 47; ln.renderOrder = dt.renderOrder = 46; for (const o of [sp, ln, dt]) { o.userData.noPick = true; o.castShadow = false; o.frustumCulled = false; g.add(o); } return { sp, ln, dt, k: w / h };
+      };
+      const at = (R, nail, k) => {
+        const b = R.b, C = b.cut; b.g.updateWorldMatrix(true, true);
+        if (k === "head") return b.skull.localToWorld(_p.set(0, 0.25, 1.0)); if (k === "nail") return nail && nail.m.visible ? nail.m.getWorldPosition(_p) : null;
+        if (k === "nape") return b.g.localToWorld(_p.copy(C.p).addScaledVector(C.up, C.h)); if (k === "thumb" || k === "two") return b.g.localToWorld(_p.copy(C.p).addScaledVector(C.up, -C.hd * 0.9));
+        if (k === "wing") return b.wing[1].localToWorld(_p.set(0.2, 0.1, -2.6)); return b.leg[1].localToWorld(_p.set(0, -1.6, 0));
+      };
+      return {
+        hide() { if (g) g.visible = false; },
+        show(R, nail, which) {
+          const cam = ctx2.camera; if (!cam) return; if (!g) { g = new Group(); g.name = "melikaCalls"; ctx2.scene.add(g); } g.visible = true; for (const k in T) T[k].sp.visible = T[k].ln.visible = T[k].dt.visible = false;
+          cam.updateMatrixWorld(); const e = cam.matrixWorld.elements; _r.set(e[0], e[1], e[2]); _u.set(e[4], e[5], e[6]); _f.set(e[8], e[9], e[10]);
+          for (const [k, dx, dy] of which) {
+            const P = at(R, nail, k); if (!P) continue; const o = T[k] || (T[k] = mk1(k)), D = Math.max(0.05, _q.setFromMatrixPosition(cam.matrixWorld).sub(P).dot(_f)), H = 2 * D * Math.tan((cam.fov * Math.PI) / 360), hS = 0.052 * H;
+            o.sp.position.copy(P).addScaledVector(_r, dx * H).addScaledVector(_u, dy * H); o.sp.scale.set(hS * o.k, hS, 1);
+            // הקו: מן הנקודה אל שפת השלט
+            const L = Math.hypot(dx, dy) * H, cut = Math.min(L * 0.8, Math.min(Math.abs(dx) > 1e-6 ? (hS * o.k * 0.5) / Math.abs(dx / Math.hypot(dx, dy)) : 1e9, Math.abs(dy) > 1e-6 ? (hS * 0.5) / Math.abs(dy / Math.hypot(dx, dy)) : 1e9)), l = L - cut;
+            _d.copy(_r).multiplyScalar(dx).addScaledVector(_u, dy).normalize(); _q.crossVectors(_f, _d); o.ln.quaternion.setFromRotationMatrix(_m.makeBasis(_d, _q, _f)); o.ln.position.copy(P).addScaledVector(_d, l / 2); o.ln.scale.set(l, 0.0035 * H, 1);
+            o.dt.quaternion.copy(cam.quaternion); o.dt.position.copy(P); o.dt.scale.setScalar(0.008 * H); o.sp.visible = o.ln.visible = o.dt.visible = true;
+          }
+        }
+      };
+    })();
+    // אילו שלטים, לפי הזמן והשיטה: בזמן האחיזה (hold) ובזמן המתיחה והמליקה (neck)
+    const callsAt = (t, T, m0, m1, h0, h1, inM) => (t > h0 && t < h1 ? (inM ? [["wing", 0.42, 0.2], ["leg", 0.3, -0.14]] : [["wing", -0.34, -0.3], ["leg", 0.2, -0.2]])
+      : t > T.st0 + 0.2 && t < m1 + 0.45 ? (inM ? [["head", 0.27, -0.09], ["nape", 0.4, 0.2], ...(t > m0 - 0.08 ? [["nail", 0.4, 0.09]] : []), ["thumb", -0.34, -0.24]] : [["head", -0.3, -0.04], ["nape", -0.42, 0.16], ...(t > m0 - 0.2 ? [["nail", 0.36, 0.26]] : []), ["two", -0.3, -0.26]]) : null);
     // ---- פרק היד: { W, q } במסגרת של הזרוע. P (נקודה), Fv (כיוון האצבעות) ו־Nv (הכיוון שהכף פונה אליו) - במסגרת הזקופה של הדמות: x לשמאלו, y למעלה, z לפניו
     const _bq = new Quaternion(), _bm = new Matrix4(), _bx = new Vector3(1, 0, 0);
     const aimAt = (K, sd, P, Fv, Nv, off) => {   // off - הנקודה שביד שבאה אל P, במסגרת של פרק היד
@@ -1014,7 +1050,8 @@
         // ״ושירי הדם מתמצים על היסוד״ - the neck pressed to the wall, the blood running down to the yesod
         if (t >= T.mitz0 + 0.6) { const g = win(t, T.mitz0 + 0.6, T.mitz1); d.streak.visible = true; d.streak.position.set(wx - 0.005, F + 1.95, bzz); d.streak.rotation.set(0, -Math.PI / 2, 0); d.streak.scale.set(0.75, Math.max(0.02, (1.95 - 1.0) * g), 1);
           if (g > 0.85) { d.bpool.visible = true; d.bpool.position.set(wx - 0.45, F + 1.012, bzz); } }
-      } else K2.G.visible = t >= T.down0;   // (he waits by the corner from when the first goes down)
+        { const cl = callsAt(t, T, T.melika0, T.melika1, T.bird0 + 1.6, T.bird0 + 4.7, inM); if (cl) CALLS.show(R, d.nail, cl); else CALLS.hide(); }
+      } else { K2.G.visible = t >= T.down0; CALLS.hide(); }   // (he waits by the corner from when the first goes down)
       // the tags over their heads
       const top1 = 3.25;
       d.drip.end();
@@ -1072,7 +1109,7 @@
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
       // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
       // והציפורן), והעוף מעט מעל אמצע התמונה - הכתובית למטה; wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
-      const bz9 = birdZ(A), hx9 = A.x0 - 0.06, holdV = [V(hx9 + 0.6, F + 2.25, bz9 - 0.05), V(hx9 + 0.05, F + 1.87, bz9 + 0.07)], neckV = [V(hx9 + 0.32, F + 2.38, bz9 + 0.52), V(hx9 + 0.04, F + 1.88, bz9 + 0.13)], wallV = [V(A.x0 + 0.02, F + 2.82, bz9 + 1.18), V(A.x0 + 0.74, F + 1.96, bz9 - 0.02)], wallL = [V(A.x0 - 0.42, F + 2.9, bz9 + 1.8), V(A.x0 + 0.7, F + 1.55, bz9 + 0.02)];   // wallL - בזמן המיצוי: גם הנזילה, והיסוד שתחתיה
+      const bz9 = birdZ(A), hx9 = A.x0 - 0.06, holdV = [V(hx9 + 0.6, F + 2.25, bz9 - 0.05), V(hx9 + 0.05, F + 1.87, bz9 + 0.07)], neckV = MK.mode !== "out" ? [V(hx9 - 0.09, F + 2.16, bz9 + 0.62), V(hx9 + 0.03, F + 1.92, bz9 + 0.12)] : [V(hx9 + 0.56, F + 2.12, bz9 + 0.12), V(hx9 + 0.03, F + 1.92, bz9 + 0.08)], wallV = [V(A.x0 + 0.02, F + 2.82, bz9 + 1.18), V(A.x0 + 0.74, F + 1.96, bz9 - 0.02)], wallL = [V(A.x0 - 0.42, F + 2.9, bz9 + 1.8), V(A.x0 + 0.7, F + 1.55, bz9 + 0.02)];   // wallL - בזמן המיצוי: גם הנזילה, והיסוד שתחתיה
       return [[0, ...ramp], [T.horn[0] - 3, ...ramp], [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
         [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
         [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
@@ -1081,7 +1118,7 @@
     const W = () => SH.walk;
     const leave = () => {
       if (!CH.saved) return;
-      const sv = CH.saved; CH.saved = null;
+      const sv = CH.saved; CH.saved = null; CALLS.hide();
       G.visible = false;
       if (sv.lg) sv.lg.visible = sv.labels;
       if (SH.demoHour) SH.demoHour.clear();
@@ -1400,7 +1437,7 @@
       // ---- המוראה, העור והנוצה ובני המעיים: בחזה; בין האצבע לאגודל; ועל בית הדשן. ״בידו״ (רמב״ם), או בסכין סביבה (ברטנורא)
       { const knf = OF.crop === "knife", cut1 = T.cr0 + (knf ? 1.9 : 0.8), pull = win(t, cut1, T.cr1 - 0.3), hd = K.arms[RH].hd, C = d.crop, gyD = fl(P.deshen[0] + 0.55, P.deshen[1] + A.D, F + 3, 10), onHeap = Hp(P.deshen[0] + 0.55, gyD + 0.3, P.deshen[1], new Vector3());
         const put = win(t, T.p0 + 0.6, T.p0 + 1.4), out = t >= cut1, laid = t >= T.p0 + 1.4;
-        d.hole.visible = out;
+        d.hole.visible = out; C.visible = out;   // MELIKA_CALLS_702: עד שהוא מוציא אותה, המוראה בתוך הגוף (מן הצד היא בלטה מן החזה כבר בשעת המליקה)
         if (t >= T.cr0 - 0.8 && t < T.p1 + 0.4) {
           const c9 = R.house(K, d.cropAt, _o1), at0 = UW(c9.x, c9.y, c9.z), a = (t - T.cr0) / 1.9 * Math.PI * 4;
           if (knf && t > T.cr0 && t < cut1) at0.add(V(0.035 * Math.cos(a), 0.03, 0.035 * Math.sin(a)));
@@ -1430,6 +1467,7 @@
         const c9 = R.house(K, _o2.set(-3.1 - 2.2 * spl, 0.9 + 0.8 * spl, -1.5), _o1), g = win(t, T.sh0 - 0.6, T.sh0 + 0.2) * (1 - win(t, T.sh1 - 0.1, T.tr0 - 0.52));
         setArm(K, RH, aimMix(restR, aimAt(K, RH, UW(c9.x, c9.y, c9.z), V(0.6, -0.35, 0.72), V(0.55, -0.6, -0.55), pinO), g), g > 0.3 ? "pin" : "rest");
       }
+      { const cl = callsAt(t, T, T.mel0, T.mel1, T.at + 0.4, T.st0 - 0.7, inM); if (cl && b.g.visible) CALLS.show(R, d.nail, cl); else CALLS.hide(); }
       if (t >= T.sh0) { d.cleft.visible = spl > 0.12; d.cleft.scale.set(0.4 + 1.1 * spl, 1, 0.5 + 0.5 * spl); }
       if (t >= T.hs0 + 1.2) { d.sH.visible = b.up.visible; d.sH.position.copy(b.cut.up).multiplyScalar(b.cut.hd); d.sH.quaternion.setFromUnitVectors(YUP, b.cut.t); }
       d.sB.visible = t >= T.bs0 + 1.2 && b.g.visible;
@@ -1478,7 +1516,7 @@
       const saltV = [V(P.salt[0] - 0.35, F + 10.75, P.step[1] + 0.95), V(P.salt[0] + 0.33, F + 9.5, P.step[1] - 0.02)];   // MELIKA_702: מעל המזבח, מולו - ידו והמלח (עד כאן מאחוריו, וזרועו הסתירה)   // from the north-east, above: his arm and the heap
       // MELIKA_702: העוף עתה בגודלו - ולכן העין קרובה: Y(x, y, z) - נקודה במסגרת של הכהן העומד בקרן (פניו לדרום־מזרח): x לשמאלו, z לפניו
       const Y = (x, y, z) => V(P.c[0] + (x + z) * Math.SQRT1_2, yS + y, P.c[1] + (z - x) * Math.SQRT1_2);
-      const holdV = [Y(0.03, 2.25, 1.2), Y(-0.07, 1.87, 0.65)], neckV = [Y(-0.51, 2.38, 0.93), Y(-0.15, 1.88, 0.63)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
+      const holdV = [Y(0.03, 2.25, 1.2), Y(-0.07, 1.87, 0.65)], neckV = MK.mode !== "out" ? [Y(-0.61, 2.16, 0.52), Y(-0.11, 1.92, 0.64)] : [Y(-0.11, 2.12, 1.17), Y(-0.07, 1.92, 0.64)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
       const below = [V(P.knee.wall + 2.1, F + 6.15, P.knee.z + 1.75), V(P.knee.wall + 0.1, F + 5.35, P.knee.z - 0.05)];   // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
       const fire = [V(P.pyre[0] + 8, F + 15.5, P.pyre[1] + 9.5), V(P.pyre[0] + 2.5, F + 10.5, P.pyre[1] + 3.5)];
       const high = [V(P.c[0] + 4.2, yS + 6.2, P.c[1] - 0.6), V(P.c[0] - 0.2, yS + 2.0, P.c[1] - 0.9)];   // high, outside the corner (the way between the close eyes)
@@ -1525,7 +1563,7 @@
     };
     const leaveO = () => {
       if (!OF.saved) return;
-      const sv = OF.saved; OF.saved = null;
+      const sv = OF.saved; OF.saved = null; CALLS.hide();
       GO.visible = false; G.visible = false; CH.birdOnly = false;
       if (sv.lg) sv.lg.visible = sv.labels;
       if (SH.demoHour) SH.demoHour.clear();
