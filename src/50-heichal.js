@@ -761,6 +761,7 @@
       };
       ctx.shared.walk = {
         LEAD,
+        say: caption, read: tm_capRead,   // THR_CAPS_702 (M-028): אותה כתובית ואותו זמן קריאה גם להדגמה שאינה הליכה (העלייה לכסא, 60-palace.js)
         run(keys, caps, onEnd, events) {
           stop();
           caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702

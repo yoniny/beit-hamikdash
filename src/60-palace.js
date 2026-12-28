@@ -2845,12 +2845,32 @@
       };
       // the one per-frame hook: the clock, the tracks; at the end everything returns to rest ("then everything returns to rest")
       let sndK = 0;   // SOUNDS_300: the highest step the king has reached in this run
+      // THR_CAPS_702 (M-028, הסריקה הכללית): לשון המדרש לכל מעלה (CAP) הוצגה רק במצגת; כשמפעילים את העלייה מן הכפתור שליד הכסא ומן ״הדגמות״ לא היה בה הסבר כלל, ולא היה ידוע
+      // מה עושות החיות. עכשיו היא מופיעה גם כאן, ככתובית של כל הדגמה, בזמן שמספיק לקריאה (tm_capRead); במצגת - רק בלוח השקופית, כמו שהיה
+      const thrCapL = {};
+      let thrSaid = "";
+      const thrSay = (txt) => {
+        if (txt === thrSaid) return;
+        thrSaid = txt;
+        const W = ctx.shared.walk, T = ctx.shared.tour;
+        let tour = false;
+        try { tour = !!(T && typeof T.state === "function" && (T.state() || {}).running); } catch (_) {}
+        if (W && typeof W.say === "function") W.say(tour ? "" : txt);
+      };
+      const thrCap = (t) => {
+        const k = throneVersion.current, W = ctx.shared.walk;
+        if (!thrCapL[k]) thrCapL[k] = W && typeof W.read === "function" ? W.read((CAP[k] || []).map((c) => [c.t, c.text]), SCRIPTS[k].duration, THR_SLOW()) : [];
+        let s = "";
+        for (const [ct, txt] of thrCapL[k]) if (t >= ct) s = txt;
+        return s;
+      };
       if (Array.isArray(ctx.animated)) ctx.animated.push(() => {
-        if (!anim.running) { sndK = 0; return; }
+        if (!anim.running) { sndK = 0; if (!anim.paused) thrSay(""); return; }
         const t = (performance.now() - anim.t0) / 1000 / THR_SLOW();
         if (t >= anim.dur) { stopAll(); return; }
         evalAt(anim.tracks, anim.states, t);
         anim.lastT = t;
+        thrSay(anim.mode === "ascent" ? thrCap(t) : "");   // THR_CAPS_702
         // SOUNDS_300 (the user's item 6, 18.11.2026: "עליית המלך לכסא: נקישה בכל מעלה"): a click of the work each time the king reaches a
         // new step (once a step: his height swings a little as he leans and is lifted)
         if (anim.mode === "ascent" && !anim.paused) {
