@@ -4330,7 +4330,7 @@
         const txt = c ? "🕐 " + DH.hm(c.h) : "";
         if (lH.textContent !== txt) lH.textContent = txt;
         lH.style.display = c ? "" : "none";
-        const tt = c ? "השעה בשלב הזה" + (c.label ? " — " + c.label : "") + (c.model ? " (בחירת מודל)" : "") : "";   // FABLE_FIX_500 (F6): "בחירת מודל", as everywhere in the plugin (the word of the hours was another)
+        const tt = c ? tm_en("השעה בשלב הזה") + (c.label ? " — " + tm_en(c.label) : "") + (c.model ? " (" + tm_en("בחירת מודל") + ")" : "") : "";   // FABLE_FIX_500 (F6): "בחירת מודל", as everywhere in the plugin (the word of the hours was another)
         if (lH.title !== tt) lH.title = tt;
       }
     };

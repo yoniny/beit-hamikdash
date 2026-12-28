@@ -1606,7 +1606,8 @@
 
     // pillars 2.5 x 2.5 of cedar (I Kings 7:2 "עמודי ארזים"); two heights, instanced
     const P20 = [];   // {x, z}
-    const pillarGeo = (hh, pw = 2.5) => tm_woodUV(H.uvWorldBox(new BoxGeometry(pw, hh, pw), pw, hh, pw), pw, hh, pw);   // WOOD_GRAIN_702
+    // PILLAR_702: עמוד מרובע של ארז - אדן בתחתיתו, פינות קטומות לאורכו, וכותרת מדורגת בראשו (עד כאן: תיבה). המידה החיצונה - אותה מידה; הצורה - בחירת מודל
+    const pillarGeo = (hh, pw = 2.5) => { const e = pw * 0.055, G = tm_vkBox(pw, pw, pw * 0.09, [[0.03, 0], [0, 0.04], [0, 0.42], [e * 0.45, 0.5], [e * 0.45, 0.62], [e, 0.72], [e, hh - 1.02], [e * 0.4, hh - 0.92], [e * 0.4, hh - 0.8], [e * 0.75, hh - 0.74], [e * 0.75, hh - 0.62], [0, hh - 0.4], [0, hh]], { grain: true, top: true, bot: true, k: 2 }); G.translate(0, -hh / 2, 0); return G; };
     // small windows 2 x 2 with the sill at b (model choice - the sources give no windows for these halls; only בית יער הלבנון has
     // windows, I Kings 7:4-5); win3: 2 x 3 (the king's house, 1.0.1-K)
     const win2 = (cs, b = 12) => cs.map((c) => ({ c, b, w: 2, h: 2 }));
@@ -3677,6 +3678,13 @@
     leaves("x", (pX0 + pX1) / 2, pZ0 + 1.5, Y, 4, 7.6, M.cedar, 0.5, -1);   // ajar outward (north), as the king's north door
     carpets.push({ x: (pX0 + pX1) / 2, y: FL, z: (pZ0 + pZ1) / 2 + 2, w: 12, d: 20 });
     for (const lx of [pX0 + 6, pX1 - 6]) lamps.push({ x: lx, y: FL, z: pZ1 - 6 });
+    // FURN_702: הבית היה ריק, חוץ משטיח ושני מנורות. מיטה בדרום, שתי ספות לאורך הכתלים, שולחן נמוך וכליו על השטיח וסביבו ארבעה שרפרפים, שתי תיבות, ושתי מנורות ליד הפתח - בחירת מודל
+    { const cxP = (pX0 + pX1) / 2, linen = new MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.96 }), put = (ge, m, n, x, z, ry) => { const q = new Mesh(ge, m); q.position.set(x, FL, z); q.rotation.y = ry || 0; q.name = n; q.castShadow = q.receiveShadow = true; g.add(q); };
+      const B = tm_bedG({ w: 4.6, d: 6.6, h: 1.2, H: 3.0 }); for (const [ge, m, n] of [[B.frame, M.cedar, "pharaohBed"], [B.head, gold, "pharaohBedHead"], [B.mat, linen, "pharaohBedMat"], [B.cover, cushion, "pharaohBedCover"], [B.pillows, linen, "pharaohBedPillows"]]) put(ge, m, n, cxP, pZ1 - 5.4, Math.PI);
+      const C = tm_couchG(2.2, 1.0, 6); for (const [x, ry] of [[pX0 + 3.1, Math.PI], [pX1 - 3.1, 0]]) { put(C.frame, M.cedar, "pharaohCouch", x, 587, ry); put(C.soft, cushion, "pharaohCouchSoft", x, 587, ry); }
+      table(kFurn, cxP, FL + 0.04, 587, 2, 3, 1.0); putVessels(g, cxP, FL + 1.04, 587, "z", 2.4, 3, 0.3);
+      for (const [dx, dz] of [[-2.1, -1.1], [-2.1, 1.1], [2.1, -1.1], [2.1, 1.1]]) kFurn.push({ x: cxP + dx, y: FL + 0.04, z: 587 + dz, k: "stoolP", geo: () => tm_stoolG(1.0, 0.85) });
+      for (const x of [pX0 + 3.4, pX1 - 3.4]) { const ch = tm_chest({ w: 1.5, l: 2.4, h: 1.5, wood: M.cedar, lock: 1 }); ch.position.set(x, FL, pZ1 - 13); ch.rotation.y = x < cxP ? 0 : Math.PI; ch.name = "pharaohChest"; g.add(ch); lamps.push({ x: x, y: FL, z: pZ0 + 3.6 }); } }
     lbl("בית בת פרעה", (pX0 + pX1) / 2, Y + 25, (pZ0 + pZ1) / 2, 6);
 
     // ===== 11. the instanced furnishing, pillars of the shared buildings and the foundation joints =====

@@ -178,7 +178,16 @@
     ];
     const standMat = M2.stoneSmooth.clone();   // darker than the court's floor, so that the gold reads on it
     standMat.color.set(0x8f8473);
-    for (const r of ROWS) box(g, r.w, r.y, r.d, standMat, KX, F, KZ + r.z);
+    // STAND_702: כל מדרגה - גוף אבן, ועליו לוחות אבן שפתם מסותתת ובולטת מעט לפנים, לוח לכל כלי (עד כאן: שלוש תיבות). הגבהים, והמקום שעליו עומד כל כלי - כמו שהיו
+    standMat.userData = Object.assign({}, standMat.userData, { tmNat: [0.16, 0.3, 0, 0] });
+    const slabMat = M2.stoneSmooth.clone(); slabMat.color.set(0xa69a86); slabMat.userData = Object.assign({}, slabMat.userData, { tmNat: [0.14, 0.2, 0, 0] });
+    for (const r of ROWS) {
+      box(g, r.w, r.y - 0.24, r.d, standMat, KX, F, KZ + r.z);
+      const n = Math.round(r.w / 7.1), sw = r.w / n, S = tm_vkBox(sw - 0.035, r.d + 0.2, 0.04, [[0.14, 0], [0.12, 0.02], [0.05, 0.055], [0.05, 0.075], [0, 0.1], [0, 0.2], [0.035, 0.24]], { top: true, bot: true, k: 2 });
+      const im = new InstancedMesh(S, slabMat, n), m = new Matrix4(), cl = new Color();
+      for (let i = 0; i < n; i++) { im.setMatrixAt(i, m.makeTranslation(KX - r.w / 2 + sw * (i + 0.5), F + r.y - 0.24, KZ + r.z + 0.1)); const q = 0.93 + 0.1 * Math.abs(Math.sin(i * 12.9 + r.z)); im.setColorAt(i, cl.setRGB(q, q * 0.995, q * 0.98)); }
+      im.receiveShadow = im.castShadow = true; im.name = "kelimStandSlabs"; g.add(im);
+    }
 
     const BUILD = {
       sirot: (t) => kel_sir(t, bronze),

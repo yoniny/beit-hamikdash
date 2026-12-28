@@ -1236,7 +1236,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const addCaption = (a, c) => {
         if (a.last) a.last.classList.remove("now");
         const e = mk("div", "cap now", null, elCaps);
-        fillSrc(e, c.text);   // (L.89: the bracket after the midrash's quote; the helper leaves the quote's own words)
+        fillSrc(e, tm_en(c.text));   // (L.89: the bracket after the midrash's quote; the helper leaves the quote's own words)
         a.last = e;
         showCaption(a, e);
       };
@@ -1843,7 +1843,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         if (tn - hrAt > 250 || tn < hrAt) {   // DEMO_HOUR_487
           hrAt = tn;
           const DH = ctx.shared.demoHour, c = running && DH ? DH.cur : null, txt = c ? "🕐 " + DH.hm(c.h) : "";
-          if (elHr.textContent !== txt) { elHr.textContent = txt; elHr.style.display = c ? "" : "none"; elHr.title = c ? "השעה בשלב הזה" + (c.model ? " (בחירת מודל)" : "") : ""; }   // FABLE_FIX_500 (F6): "בחירת מודל", as everywhere in the plugin (the word of the hours was another)
+          if (elHr.textContent !== txt) { elHr.textContent = txt; elHr.style.display = c ? "" : "none"; elHr.title = c ? tm_en("השעה בשלב הזה") + (c.model ? " (" + tm_en("בחירת מודל") + ")" : "") : ""; }   // FABLE_FIX_500 (F6): "בחירת מודל", as everywhere in the plugin (the word of the hours was another)
         }
         if (!running) return;
         const cf = confirmOpen();
