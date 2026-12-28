@@ -462,7 +462,7 @@
   function ui_makeLabelSprite(text, size) {
     const font = '600 48px "Segoe UI", Arial', fontSmall = '600 28px "Segoe UI", Arial';
     const pad = 26;
-    const lt = ui_labelText(lbl_S().mctx, ui_stripSrc(text), font, fontSmall);   // LAZY_LABELS_486: measured now, painted when first drawn
+    const lt = ui_labelText(lbl_S().mctx, tm_en(ui_stripSrc(tm_en(text))), font, fontSmall);   // LAZY_LABELS_486: measured now, painted when first drawn
     const tw = Math.max(8, Math.ceil(lt.w));
     const W = tw + pad * 2, H = 48 + pad * 2;
     const spr = new Sprite(new SpriteMaterial({ map: null, transparent: true, depthTest: true, depthWrite: false }));
@@ -972,7 +972,9 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-csearch-res button.r .t{display:block;font-size:13px;font-weight:700;color:var(--tm-ui-title)}
 #tm-csearch-res button.r .g{display:block;font-size:10.5px;color:var(--tm-ui-dim);margin-bottom:2px}
 #tm-csearch-res button.r .x b{color:var(--tm-ui-title);font-weight:700}
-#tm-xcard.min .b,#tm-xcard.min .r{display:none}
+#tm-xcard.min .b,#tm-xcard.min .r,#tm-xcard.min .tm-enx{display:none}
+.tm-enx{flex:none;direction:ltr;text-align:left;font-size:12.5px;line-height:1.5;color:var(--tm-ui-ink);background:rgba(201,168,76,.13);border-radius:7px;padding:6px 9px;margin:0 0 6px}
+#tm-en-sw{border:0;background:none;color:var(--tm-ui-ink);opacity:.62;font:11px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;padding:4px 7px;border-radius:6px;direction:ltr}#tm-en-sw:hover,#tm-en-sw:focus-visible{opacity:1;background:var(--tm-ui-btn)}
 #tm-xcard.min .h{margin-bottom:0}
 #tm-xcard.min .tt{cursor:pointer}
 #tm-xcard .b{flex:1 1 auto;min-height:0;overflow-y:auto;white-space:normal;padding-left:4px;color:var(--tm-ui-ink);overscroll-behavior:contain}
@@ -1140,6 +1142,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
   #tm-xcard .r{max-height:66px}}   /* (4.2.0's phone rule for the panel - 112 px over the foot - is html.tm-navfit now, BAR_480) */
 `;
   async function buildUI(ctx) {
+    tm_enDom(document.body);   // ENGLISH_702 (רק כשהמתג דלוק)
     try {
       const uiGroup = new Group();
       uiGroup.name = "ui";
@@ -1876,6 +1879,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const xMin = document.createElement("button");
       xMin.type = "button";
       xMin.className = "x";
+      let xEn = null;   // ENGLISH_702: התקציר באנגלית
       const setXMin = (on) => {
         xcard.classList.toggle("min", !!on);
         xMin.textContent = on ? "▴" : "▾";
@@ -2230,7 +2234,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // become links; 1.0.2: ops = the rows whose chips end the card (ids or rows; none from ctx.ui.card.open), row = the table's row that opened it
       const xcardOpen = (title, text, refs, anchor, side, ops, row) => {
         closeLabelCard();   // one card at a time
-        ui_fillSrc(xTitle, String(title || ""));   // 1.0.1-L (L.89)
+        ui_fillSrc(xTitle, tm_en(String(title || "")));   // 1.0.1-L (L.89)
+        if (TM_EN.on) { const e = tm_enCard(title); if (!xEn) { xEn = document.createElement("div"); xEn.className = "tm-enx tm-no-en"; xEn.dir = "ltr"; xcard.insertBefore(xEn, xBody); } xEn.textContent = e; xEn.style.display = e ? "" : "none"; }   // ENGLISH_702
         if (/^\s*</.test(String(text || ""))) { xBody.innerHTML = String(text); xBody.__raw = null; }
         //@@slot xcardOpen
         const rs = Array.isArray(refs) ? refs : [];
@@ -4217,7 +4222,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           det.appendChild(sm);
           det.appendChild(body);
           if (name === "הדגמות — שיטות") {
-            const dg = [...document.querySelectorAll("details.tm-pl")].find((x) => x.firstElementChild && x.firstElementChild.textContent === "הדגמות");
+            const dg = [...document.querySelectorAll("details.tm-pl")].find((x) => x.firstElementChild && (x.firstElementChild.textContent === "הדגמות" || x.firstElementChild.textContent === tm_en("הדגמות")));
             const box = dg && dg.querySelector(":scope > div");
             if (box) { const wrap = document.createElement("div"); wrap.className = "tm-ops-in"; wrap.appendChild(det); box.appendChild(wrap); continue; }
           }
@@ -4299,6 +4304,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           try { const o = document.getElementById("tm-news"); if (o) o.remove(); else if (ctx.ui && ctx.ui.news) ctx.ui.news.show(); } catch (_) {}
         });
         ft.appendChild(nw);
+        // ENGLISH_702: המתג הקטן של האנגלית, בתחתית החלון. ההחלפה - בטעינה מחדש של הדף; הבית השני מתחלף כשמציגים אותו
+        { const eb = document.createElement("button"); eb.type = "button"; eb.id = "tm-en-sw"; eb.className = "tm-no-en"; eb.textContent = TM_EN.on ? "עברית" : "English"; eb.title = TM_EN.on ? "בחזרה לעברית" : "English (partial): menus, names and captions; the sources stay in Hebrew";
+          eb.addEventListener("click", (e) => { e.stopPropagation(); TM_EN.set(!TM_EN.on); eb.textContent = "…"; eb.disabled = true; setTimeout(() => { try { location.reload(); } catch (_) { eb.textContent = "✓"; } }, 60); }); ft.appendChild(eb);
+          const other = () => { let v = TM_EN.on; try { v = localStorage.getItem("tm.lang") === "en"; } catch (_) {} if (v !== TM_EN.on && !document.hidden) { try { location.reload(); } catch (_) {} } }; document.addEventListener("visibilitychange", other); window.addEventListener("focus", other); }
         setPop.appendChild(ft);
       }
       document.body.appendChild(setPop);

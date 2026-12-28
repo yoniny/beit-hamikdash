@@ -502,6 +502,9 @@
       opts
     ));
   }
+  var TM_HOUSE1 = "s";   // ENGLISH_702: אות הבית (תקצירי הכרטיסים באנגלית)
+  //@@include en-dict
+  //@@include english
   //@@include copper
   //@@include vessel-kit
   //@@include cloth-kit

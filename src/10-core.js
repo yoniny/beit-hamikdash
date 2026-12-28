@@ -494,6 +494,9 @@
   }
   // a copy of a gold material in another kind (for a place that shares its recipe with plain-gold places)
   function goldKindCopy(mat, kind) { const c = mat.clone(); c.userData = {}; return goldKind(c, kind); }
+  var TM_HOUSE1 = "r";   // ENGLISH_702: אות הבית (תקצירי הכרטיסים באנגלית)
+  //@@include en-dict
+  //@@include english
   //@@include copper
   //@@include vessel-kit
   //@@include cloth-kit

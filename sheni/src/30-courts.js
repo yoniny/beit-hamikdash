@@ -1461,22 +1461,24 @@
           // the court, +45,000 inside the chamber)
           // OIL_JUGS_603 (יוני, 16.12.2026: ״השמנים בלשכת השמנים״): הכד הקרוב - כד של ממש: בסיס צר, כרס, כתף, צוואר ושפה, והפה סתום בפקק של
           // חרס (שבע פאות; עד עכשיו שש פאות וחמש נקודות, כגביע). הצורה - בחירת מודל
-          const jugHi = new LatheGeometry([[0.001, 0], [0.17, 0.01], [0.27, 0.14], [0.31, 0.34], [0.27, 0.54], [0.16, 0.68], [0.11, 0.76], [0.14, 0.84], [0.1, 0.87], [0.001, 0.88]].map((p) => new Vector2(p[0], p[1])), 7);
+          const jugHi = new LatheGeometry([[0.001, 0], [0.17, 0.01], [0.27, 0.14], [0.31, 0.34], [0.27, 0.54], [0.16, 0.68], [0.11, 0.76], [0.14, 0.84], [0.1, 0.87], [0.001, 0.88]].map((p) => new Vector2(p[0], p[1])), 9);
+          // JUG_NEAR_702: מקרוב (עד 13 אמות מן המדף) - כד עגול, ובו שפה, טבעת בצוואר ופקק; מספר הכדים שנראים כך קטן
+          const jugNear = new LatheGeometry([[0.001, 0], [0.13, 0], [0.165, 0.01], [0.225, 0.07], [0.275, 0.15], [0.304, 0.25], [0.31, 0.35], [0.297, 0.45], [0.262, 0.55], [0.205, 0.64], [0.15, 0.7], [0.12, 0.735], [0.126, 0.75], [0.11, 0.765], [0.108, 0.8], [0.13, 0.83], [0.146, 0.848], [0.14, 0.866], [0.112, 0.868], [0.1, 0.885], [0.06, 0.9], [0.001, 0.903]].map((p) => new Vector2(p[0], p[1])), 20);
           const jugLo = new LatheGeometry([[0.001, 0], [0.3, 0.3], [0.14, 0.86]].map((p) => new Vector2(p[0], p[1])), 5);
           const jugMat = clay.clone(), tint = new Color(), yAx = new Vector3(0, 1, 0), sets = [];
           jugMat.color.setHex(0xffffff);   // JUG_COLOR_211: the colour is the jugs' own (the instance tints), not the plaster's
           const byRack = new Map();
           for (const j of jugs) { if (!byRack.has(j[5])) byRack.set(j[5], []); byRack.get(j[5]).push(j); }
           for (const list of byRack.values()) {
-            const hi = new InstancedMesh(jugHi, jugMat, list.length), lo = new InstancedMesh(jugLo, jugMat, list.length);
+            const hi = new InstancedMesh(jugHi, jugMat, list.length), lo = new InstancedMesh(jugLo, jugMat, list.length), nr = new InstancedMesh(jugNear, jugMat, list.length); nr.visible = false;
             list.forEach((j, i) => {
               mm.compose(vp.set(j[0], j[1], j[2]), qq.setFromAxisAngle(yAx, j[4]), vs.set(j[3], j[3], j[3]));
-              hi.setMatrixAt(i, mm); lo.setMatrixAt(i, mm);
+              hi.setMatrixAt(i, mm); lo.setMatrixAt(i, mm); nr.setMatrixAt(i, mm);
               tint.setHSL(0.065 + rnd() * 0.025, 0.5 + rnd() * 0.12, 0.5 + rnd() * 0.07);   // JUG_COLOR_211: pale buff clay   // OIL_JUGS_603: חרס צהבהב־אדמדם, כחרס של ממש (עד עכשיו נראו לבנים, כחרסינה), ועדיין בהיר מן המדפים
-              hi.setColorAt(i, tint); lo.setColorAt(i, tint);
+              hi.setColorAt(i, tint); lo.setColorAt(i, tint); nr.setColorAt(i, tint);
             });
-            for (const im of [hi, lo]) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); g.add(im); }
-            sets.push([hi, lo]);
+            for (const im of [hi, lo, nr]) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); g.add(im); }
+            sets.push([hi, lo, nr]);
           }
           let lod = -1;
           if (ctx2.animated) ctx2.animated.push(() => {
@@ -1484,9 +1486,9 @@
             if (!cp) return;
             const dz = cp.z - (cz + g.position.z), dx = cp.x - cx, d2 = dx * dx + dz * dz + (cp.y - 8) * (cp.y - 8);
             const k = d2 < 35 * 35 ? 0 : d2 < 130 * 130 ? 1 : 2;
-            if (k === lod) return;
+            if (k === lod && k) return;
             lod = k;
-            for (const [hi, lo] of sets) { hi.visible = k === 0; lo.visible = k === 1; }
+            for (const [hi, lo, nr] of sets) { let n = false; if (k === 0) { const s = nr.boundingSphere, x = cp.x - (s.center.x + g.position.x), z = cp.z - (s.center.z + g.position.z), y = cp.y - s.center.y; n = Math.sqrt(x * x + y * y + z * z) - s.radius * 0.8 < 9; } nr.visible = n; hi.visible = k === 0 && !n; lo.visible = k === 1; }   // JUG_NEAR_702
           });
         }
         lbl("״שם היו נותנין יין ושמן״", cx, 12, cz, 1.4);

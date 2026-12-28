@@ -425,7 +425,7 @@
       if (!capEl.style.left) capEl.style.left = "50%";
     };
     const caption = (text) => {
-      capBuild();
+      capBuild(); text = tm_en(text);   // ENGLISH_702
       if (capTxt.textContent !== (text || "")) capTxt.textContent = text || "";
       capTxt.style.display = text ? "block" : "none";
     };

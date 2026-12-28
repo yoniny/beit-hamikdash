@@ -704,6 +704,7 @@
         return crc(P(i - 1), P(i), P(i + 1), P(i + 2), u);
       };
       const caption = (text) => {
+        text = tm_en(text);   // ENGLISH_702
         if (!capEl) {
           capEl = document.createElement("div");
           capEl.id = "tm-walk-cap";

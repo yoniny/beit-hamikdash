@@ -1,0 +1,7 @@
+// en-dict.mjs - בונה את shared/frag/en-dict.js מן המילון tools/en/dict.json (עברית → אנגלית). המפתח - גיבוב FNV-1a של העברית, כמו tm_enKey שב־shared/frag/english.js
+// הרצה: node tools/en-dict.mjs        (עם --check: רק בודק שהקובץ מעודכן)
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), D = JSON.parse(fs.readFileSync(path.join(R, 'tools/en/dict.json'), 'utf8')), key = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const O = {}, from = {}; for (const [he, en] of Object.entries(D)) { const k = key(he.trim()); if (from[k] && from[k] !== he.trim()) { console.error('שני מפתחות עם אותו גיבוב: ' + from[k] + ' / ' + he); process.exit(1); } from[k] = he.trim(); O[k] = en; }
+const out = '  // en-dict.js - נבנה בידי tools/en-dict.mjs מתוך tools/en/dict.json. לא לערוך כאן\n  var TM_EN_D = ' + JSON.stringify(O) + ';\n', f = path.join(R, 'shared/frag/en-dict.js');
+if (process.argv.includes('--check')) { if (fs.readFileSync(f, 'utf8') !== out) { console.error('shared/frag/en-dict.js אינו מעודכן: node tools/en-dict.mjs'); process.exit(1); } console.log('המילון מעודכן: ' + Object.keys(O).length); } else { fs.writeFileSync(f, out); console.log('המילון נכתב: ' + Object.keys(O).length + ' ערכים, ' + out.length + ' תווים'); }

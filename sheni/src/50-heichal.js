@@ -2693,6 +2693,7 @@
         return [e[0] + Math.sin(y) * c * d, e[1] + Math.sin(p) * d, e[2] + Math.cos(y) * c * d];
       };
       const caption = (text) => {
+        text = tm_en(text);   // ENGLISH_702
         if (!capEl) {
           capEl = document.createElement("div");
           capEl.id = "tm-walk-cap";
@@ -4897,7 +4898,7 @@
         }
         let txt = "";
         for (const [ct, x] of B.CAPS) if (t >= ct) txt = x;
-        if (B.cap.textContent !== txt) B.cap.textContent = txt;
+        txt = tm_en(txt); if (B.cap.textContent !== txt) B.cap.textContent = txt;
         B.cap.style.display = txt ? "block" : "none";
       });
       {

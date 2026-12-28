@@ -30,7 +30,8 @@
     // carries no source; the card keeps all of them. ui_stripSrc takes only a source's bracket (a measure in brackets stays), and a title
     // that is nothing but a bracket stays whole.
     // LAZY_LABELS_486 (70-ui.js, lbl_lazy): measured now on a shared canvas; its own canvas is painted when the label is first drawn
-    const lt = ui_labelText(lbl_S().mctx, ui_stripSrc(text), font, fontSmall);
+    const lt = ui_labelText(lbl_S().mctx, tm_en(ui_stripSrc(tm_en(text))), font, fontSmall);   // ENGLISH_702
+   
     const tw = Math.max(8, Math.ceil(lt.w));
     const W = tw + pad * 2, H = 48 + pad * 2;
     const paint = (c) => {
@@ -4080,7 +4081,7 @@
     const scrubAt = (e) => { const r = lT.getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (r.right - e.clientX) / r.width)) : 0; };
     const scrubTip = (f) => {
       const W = ctx.shared.walk, M = W && W.on && fnc(W.marks) ? W.marks() : []; let cap = ""; for (const [q, x] of M) if (f >= q - 1e-4) cap = x;
-      cap = String(cap || "").replace(/[*@]|<[^>]*>/g, ""); if (cap.length > 90) cap = cap.slice(0, cap.lastIndexOf(" ", 88)) + "…";
+      cap = tm_en(String(cap || "")).replace(/[*@]|<[^>]*>/g, ""); if (cap.length > 90) cap = cap.slice(0, cap.lastIndexOf(" ", 88)) + "…";
       lG.textContent = Math.round(f * 100) + "%" + (cap ? " — " + cap : ""); lG.style.display = "";
       const r = lT.getBoundingClientRect(), w = lG.offsetWidth || 120, x = r.right - f * r.width, below = r.top < window.innerHeight / 2;
       lG.style.left = Math.round(Math.max(6, Math.min(window.innerWidth - w - 6, x - w / 2))) + "px"; lG.style.top = below ? Math.round(r.bottom + 8) + "px" : Math.round(r.top - (lG.offsetHeight || 24) - 8) + "px";
@@ -4301,7 +4302,7 @@
       if (bSl) bSl.disabled = ri === 0;
       if (bFa) bFa.disabled = ri === RATES.length - 1;
       { const nw = tm_clock.now(); if (any && E.last) E.v += Math.max(0, nw - E.last); E.last = nw; }
-      const t = docked ? (any ? "⏸" : "▶") : any ? "⏸ השהה" : "▶ המשך";
+      const t = tm_en(docked ? (any ? "⏸" : "▶") : any ? "⏸ השהה" : "▶ המשך");
       bP.setAttribute("aria-label", any ? "השהה" : "המשך");
       if (bP.textContent !== t) bP.textContent = t;
       bP.title = any ? "השהיית ההדגמה. אפשר להסתובב ולהסתכל, ואחר כך להמשיך מאותו רגע." : "ממשיך את ההדגמה מהרגע שבו נעצרה.";

@@ -273,7 +273,7 @@
         // בזמן ההדגמה הקבוע מוסתר (57-parah.js). בקבוצה פנימית משלו: החיצונית מוסתרת עם גגות הלשכות
         const solo = new Group(); hold.add(solo); (SH.beitEvenSolo || (SH.beitEvenSolo = [])).push(solo);
         try { tm_people(ctx2).crowd(solo, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, armsDown: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
-        H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // ספסל ליד הכותל
+        { const bn = new Mesh(tm_benchG(2.4, 1.0, 0.8), M2.cedar); bn.position.set(89.2, yy, zz); bn.castShadow = bn.receiveShadow = true; bn.name = "beitEvenBench"; grp2.add(bn); }   // ספסל ליד הכותל   // GOODS_702
       }
       // FLOAT_KOHEN_603 (יוני, 14.12.2026: ״הכהן באויר לשכת האבן״, ״נשאר כך גם במבט לשכת הגזית״): העלייה מוסתרת עם גגות הלשכות
       // (ctx2.lishkotCut), אבל הכהן והספסל נוספו אליה אחרי שהועברו חלקיה לרשימה - ולכן נשארו תלויים באוויר מעל הגג הפתוח. עכשיו גם הם
@@ -739,10 +739,10 @@
         rashi: { HH: 50, CUPR: 1.7, TOPY: Y0 + 50 - 1.0, cupS: 1 },
         ty: { HH: 50, CUPR: 1.25, TOPY: Y0 + 50 + 3.0, cupS: 0.62 }
       };
-      const shaftG = new LatheGeometry([[0, 0], [2.1, 0], [2.1, 0.7], [1.3, 1.0], [0.8, 1.8], [0.66, 8], [0.55, 28], [0.48, 50 - 2.4], [0.9, 50 - 1.8], [0.55, 50 - 1.4], [0.5, 50 - 1.0], [0, 50 - 1.0]].map(([r, y]) => new Vector2(r, y)), 20);
+      const shaftG = tm_lampShaftG(50);   // VINE_702: בסיס מדורג, עמוד מחורץ וכפתורים (עד כאן מוט חלק)
       // the Tiferet Yisrael's lamp: a golden lamp of three amot (its base, a shaft, a knop under the arms) - on the stand's top (y 0 here)
       const tyLampG = new LatheGeometry([[0, 0], [0.62, 0], [0.62, 0.18], [0.38, 0.32], [0.24, 0.6], [0.2, 2.3], [0.42, 2.62], [0.26, 2.84], [0.24, 3.0], [0, 3.0]].map(([r, y]) => new Vector2(r, y)), 18);
-      const cupG = new LatheGeometry([[0, 0], [0.3, 0], [0.34, 0.06], [0.62, 0.34], [0.7, 0.55], [0.66, 0.58], [0.58, 0.4], [0.3, 0.14], [0, 0.14]].map(([r, y]) => new Vector2(r, y)), 18);
+      const cupG = tm_lampCupG();   // VINE_702
       const oilM = new MeshStandardMaterial({ color: 0xc9a227, roughness: 0.25, metalness: 0.1 });
       const wickM = new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 });
       // a flame: a soft sprite (additive), drawn once
@@ -776,7 +776,8 @@
         if (S.built) return S;
         S.built = true;
         const F = FORM[S.form], CUPR = F.CUPR, RT = CUPR + 0.8, TOPY = F.TOPY, G = S.G;
-        const armG = new BoxGeometry(CUPR, 0.22 * (S.form === "ty" ? 0.6 : 1), 0.26 * (S.form === "ty" ? 0.6 : 1)); armG.translate(CUPR / 2, 0, 0);
+        const armG = tm_vkTube([[0.12, -0.78, 0], [0.4, -0.86, 0], [0.72, -0.72, 0], [0.92, -0.42, 0], [1, 0, 0]].map(([x, y, z]) => [x * CUPR, y * F.cupS, z]), (u) => (0.16 - 0.05 * u) * F.cupS, { rad: 9, seg: 20 });   // VINE_702: זרוע כפופה (עד כאן קורה ישרה)
+       
         const rails = [], rungs = [];
         const railLen = Math.hypot(RB - RT, TOPY - 0.6 - Y0);
         const tilt = Math.atan2(RB - RT, TOPY - 0.6 - Y0);
@@ -3044,7 +3045,7 @@
         // the caption
         let txt = "";
         for (const [ct, x] of CAPS) if (t >= ct) txt = typeof x === "function" ? x() : x;
-        const c = capEl();
+        const c = capEl(); txt = tm_en(txt);   // ENGLISH_702
         if (c.textContent !== txt) c.textContent = txt;
         c.style.display = txt ? "block" : "none";
       };
@@ -3543,7 +3544,7 @@
         if (!AG.visible) { if (acap && acap.style.display !== "none") acap.style.display = "none"; camT0 = -1; return; }
         sync();
         pose();
-        { const f = aFrac(); let txt = ""; for (const [t0, tx] of ACAPS) if (f >= t0) txt = tx; const el = acapEl(); if (el.textContent !== txt) el.textContent = txt; if (el.style.display !== "block") el.style.display = "block"; }   // ARAVAH_CAP_503
+        { const f = aFrac(); let txt = ""; for (const [t0, tx] of ACAPS) if (f >= t0) txt = tx; txt = tm_en(txt); const el = acapEl(); if (el.textContent !== txt) el.textContent = txt; if (el.style.display !== "block") el.style.display = "block"; }   // ARAVAH_CAP_503
         camStep();
       });
     }
@@ -5748,13 +5749,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // ומשם אל האמה. מקומו האמיתי רחוק מן הקצה המצויר: הוא עומד כאן, בקצה, כסימן (בחירת מודל), וכך כתוב על הלוח. גובהו - אביי
           // ביומא לא. (107:740): ״שמע מיניה עין עיטם גבוה מקרקע עזרה עשרים ושלש אמות״; ומהו - רש״י שם (2157:1138): ״ולפי ענין
           // המקראות נראה לי שהוא מעיין מי נפתוח״. צורת הסלע והבריכה - בחירת מודל
-          { const sx = w0[0] - 5, sg = groundAt(sx, EZ, 80, w0[1] - 0.85), rockM = new MeshStandardMaterial({ color: 0x8d7d63, roughness: 0.97 }), mossM = new MeshStandardMaterial({ color: 0x5f6b3a, roughness: 1 });
-            const rk = (r, x, y, z, sx2, sy2, sz2, m) => { const o = new Mesh(new DodecahedronGeometry(r, 1), m || rockM); o.position.set(x, y, z); o.scale.set(sx2, sy2, sz2); o.rotation.set(x * 0.13, z * 0.31, y * 0.07); o.castShadow = o.receiveShadow = true; AQ.add(o); };
-            rk(3.2, sx - 2.4, sg + 1.6, EZ, 1.1, 0.8, 1.2); rk(2.2, sx - 1.2, sg + 2.6, EZ - 2.6, 1, 0.9, 1); rk(2.0, sx - 1.0, sg + 2.3, EZ + 2.8, 1, 0.85, 1); rk(1.2, sx - 3.2, sg + 4.0, EZ + 0.6, 1, 1, 1, mossM);
-            const pool = new Mesh(new CylinderGeometry(1.9, 1.9, 0.22, 28), waterM); pool.position.set(sx + 1.2, sg + 0.35, EZ); AQ.add(pool);
-            const rim = new Mesh(new TorusGeometry(1.95, 0.28, 8, 28).rotateX(Math.PI / 2), capM); rim.position.set(sx + 1.2, sg + 0.42, EZ); AQ.add(rim);
-            piece([sx - 0.6, sg + 1.4, EZ], [sx + 0.4, sg + 0.5, EZ], 0.22, 0.5, waterM, null);   // the water coming out of the rock
-            piece([sx + 3.1, sg + 0.35, EZ], [w0[0], w0[1] - 0.05, EZ], 0.3, 0.2, waterM, null);   // from the pool into the channel
+          { const sx = w0[0] - 5, sg = groundAt(sx, EZ, 80, w0[1] - 0.85);
+            tm_springHead(AQ, { x: sx + 1.2, z: EZ, y: sg, to: [w0[0] + 0.1, w0[1] + 0.2, EZ], seed: 9 });   // ROCK_702: סלע מדורג, סדק, נפילת מים ובריכה טבעית (עד כאן כדורים של אבן וגליל כחול)
             const cv2 = document.createElement("canvas"); cv2.width = 768; cv2.height = 288; const c3 = cv2.getContext("2d");
             c3.fillStyle = "#efe4c8"; c3.fillRect(0, 0, 768, 288); c3.strokeStyle = "#6b4a24"; c3.lineWidth = 8; c3.strokeRect(4, 4, 760, 280);
             c3.fillStyle = "#3a2a14"; c3.direction = "rtl"; c3.textAlign = "center";
@@ -5823,8 +5819,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       ashM.vertexColors = ashD.vertexColors = true; ashM.color.set(0x8d8880); ashD.color.set(0x5f5a54);
       mkD(moundG(7, 2.3, 13, 48, 31), ashM, -6, -0.05, 0);                       // ערמת הדשן שנשפך (״שפך הדשן״)
       for (const [x, z, r, h, sd] of [[-13.5, 4.8, 3.6, 0.95, 37], [-2.6, -7.4, 3.1, 0.8, 41], [-3.4, 6.9, 2.7, 0.6, 43]]) mkD(moundG(r, h, 8, 30, sd), ashM, x, -0.05, z);
-      const rn7 = rnd7(61), rockG = new DodecahedronGeometry(1, 0);
-      const rock = (x, z, a, b, c, y) => { const o = mkD(rockG, stoneM2, x, y, z); o.scale.set(a, b, c); o.rotation.set((rn7() - 0.5) * 0.5, rn7() * 6.28, (rn7() - 0.5) * 0.5); return o; };
+      const rn7 = rnd7(61), rockG = tm_rockGeo(59, 1), rockM7 = tm_rockMat(0xada18a);   // ROCK_702 (עד כאן שנים־עשר־פאון)
+      const rock = (x, z, a, b, c, y) => { const o = mkD(rockG, rockM7, x, y, z); o.scale.set(a, b, c); o.rotation.set((rn7() - 0.5) * 0.5, rn7() * 6.28, (rn7() - 0.5) * 0.5); return o; };
       for (let k = 0; k < 15; k++) { const a = ((k + (rn7() - 0.5) * 0.35) / 15) * Math.PI * 2, r = 3.25 + (rn7() - 0.5) * 0.35; rock(6 + Math.cos(a) * r, Math.sin(a) * r, 0.42 + rn7() * 0.2, 0.3 + rn7() * 0.16, 0.38 + rn7() * 0.18, 0.14); }   // טבעת מקום השריפה
       for (let k = 0; k < 9; k++) { const a = rn7() * Math.PI * 2, r = 13 + rn7() * 5; rock(-4 + Math.cos(a) * r, Math.sin(a) * r, 0.4 + rn7() * 0.7, 0.25 + rn7() * 0.35, 0.4 + rn7() * 0.6, 0.05); }
       mkD(moundG(2.9, 0.24, 6, 26, 53), ashD, 6, 0.02, 0);

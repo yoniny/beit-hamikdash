@@ -1788,7 +1788,8 @@
           const mm = new Mesh(geo, new MeshStandardMaterial({ color: 0xa88d5c, roughness: 1 })); mm.position.set(C.x, gy, C.z); mm.castShadow = mm.receiveShadow = true; T.add(mm);
           if (typeof tm_terrainRaycast === "function") tm_terrainRaycast(mm, 44, 70);   // WALK_CITY_483: the mound is the walker's now - its 6,000 triangles by the cell
           // stones on its sides
-          const sg = new IcosahedronGeometry(0.32, 0), sm3 = new MeshStandardMaterial({ color: 0x8a7a60, roughness: 1, flatShading: true }), st = new InstancedMesh(sg, sm3, 70), m4 = new Matrix4(), qq = new Quaternion(), e = new Euler(), v = new Vector3(), sc = new Vector3();
+          const sg = tm_rockGeo(51, 1).scale(0.32, 0.32, 0.32), sm3 = tm_rockMat(0xa39476),   // ROCK_702 (עד כאן גביש בן עשרים פאות)
+            st = new InstancedMesh(sg, sm3, 70), m4 = new Matrix4(), qq = new Quaternion(), e = new Euler(), v = new Vector3(), sc = new Vector3();
           let qs = 7071, nS = 0; const rs = () => (qs = (qs * 1664525 + 1013904223) >>> 0) / 4294967296;
           for (let i = 0; i < 400 && nS < 70; i++) { const lx = (rs() - 0.5) * IW, lz = (rs() - 0.5) * ID, m = mR(lx, lz); if (m < 0.55 || m > 0.97) continue; const k3 = 0.6 + rs() * 1.1; qq.setFromEuler(e.set(rs() * 3, rs() * 3, rs() * 3)); m4.compose(v.set(C.x + lx, gy + moundH(lx, lz) - 0.08, C.z + lz), qq, sc.set(k3, k3 * 0.7, k3)); st.setMatrixAt(nS++, m4); }
           st.count = nS; st.castShadow = true; st.userData.walkNot = true; T.add(st);
@@ -2329,7 +2330,8 @@
           const rock = new Mesh(geo5, rockM3); rock.castShadow = rock.receiveShadow = true; tombG.add(rock);
           const door = new Mesh(new BoxGeometry(1.0, dh, dw).translate(-0.5 + 0.04, dh / 2, 0), darkM); door.position.set(FX, 0, 0); tombG.add(door);   // the opening, cut into the face
           const golel = new Mesh(new CylinderGeometry(1.0, 1.0, 0.5, 14).rotateZ(Math.PI / 2), new MeshStandardMaterial({ color: 0xa8936e, roughness: 0.95, flatShading: true })); golel.position.set(FX + 0.65, 1.0, dw / 2 + 1.6); golel.rotation.x = 0.05; golel.castShadow = true; tombG.add(golel);   // the rolling stone, rolled aside
-          for (const [bx2, bz2, r2] of [[FX + 0.8, -W5 / 2 + 0.6, 1.3], [FX + 1.4, W5 / 2 - 0.4, 0.9], [FX - 0.4, -W5 / 2 - 0.4, 1.6]]) { const bd = new Mesh(new IcosahedronGeometry(r2, 0), rockM3); bd.position.set(bx2, r2 * 0.45, bz2); bd.rotation.set(bx2, bz2, r2); bd.castShadow = true; tombG.add(bd); }
+          for (const [bx2, bz2, r2] of [[FX + 0.8, -W5 / 2 + 0.6, 1.3], [FX + 1.4, W5 / 2 - 0.4, 0.9], [FX - 0.4, -W5 / 2 - 0.4, 1.6]]) { const bd = new Mesh(tm_rockGeo(53 + Math.round(r2 * 10)).scale(r2, r2, r2), tm_rockMat(0xb0a282));   // ROCK_702
+            bd.position.set(bx2, r2 * 0.45, bz2); bd.rotation.set(bx2, bz2, r2); bd.castShadow = true; tombG.add(bd); }
           tombG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
           ML.tombDoor = [ex5 + nx5 * FX, ty5 + 1, ez5 + nz5 * FX]; }
         // David's house (Nehemiah 12:37 "מעל לבית דויד"), and the tent he pitched for the ark until it went up to the Temple ("להעלות את־ארון
