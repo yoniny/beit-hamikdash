@@ -3345,7 +3345,7 @@
         } }
       boxes(forestRashi, M.cedar, seatW, true, "forestSummerSeats");
       boxes(forestRashi, M.gold, seatG, true, "forestSummerSeatsGold");
-      vlbl("forestRashi", "כסאות המלכים בבית הקיץ — ״בית מקרת מלכיא״ (רש״י ז, ב), ״בית הקיץ הוא עשוי לאויר״ (ז, ג); צורתם - בחירת מודל", X, yUp + 7, 532, 2.2);
+      vlbl("forestRashi", "כסאות המלכים בבית הקיץ — ״בית מקרת מלכיא״ (רש״י ז, ב), ״בית הקיץ הוא עשוי לאויר״ (ז, ג); צורתם — בחירת מודל", X, yUp + 7, 532, 2.2);
     }
     // אולם העמודים in this reading (Rashi 7:6 "אולם עשה לפני העמודים האלה, מבוא לבית, חמשים אמה ארכו, לרחבו של בית... ושלשים רחבו";
     // the book p13R: a LOW stone hall with small windows and a flat wooden roof between the house and the high ulam): 50 x 30, 12 high
@@ -3509,7 +3509,7 @@
       }
       boxes(grp, M.cedar, sW, true, "forestSummerSeats");
       boxes(grp, M.gold, sG, true, "forestSummerSeatsGold");
-      if (tabs.length) vlbl(lb, "כסאות המלכים — ״להכניס שם האויר״ (מצודת דוד ז, ב); צורתם - בחירת מודל", tabs[0][0] + 7, tabs[0][1] + 7, tabs[0][2], 2.2);
+      if (tabs.length) vlbl(lb, "כסאות המלכים — ״להכניס שם האויר״ (מצודת דוד ז, ב); צורתם — בחירת מודל", tabs[0][0] + 7, tabs[0][1] + 7, tabs[0][2], 2.2);
     }
 
     // ===== 8. החצר האחרת - the king's own court (rebuilt in 1.0.1-L, FIXES L.33; the user: "בית המלך היה בחצר אחרת לגמרי! ולא בתוך

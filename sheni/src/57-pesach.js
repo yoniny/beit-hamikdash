@@ -1534,10 +1534,11 @@
     };
     // the roasting alone (sh107: the legs and the innards hung outside it, or put inside it)
     const focus = (part) => {
+      relay(); relayT();   // SCAN_702 (B-043): לוח הזמנים לפי מתג הכוס שנבחר עכשיו (CUP_702: 8.4 שניות) - בלי זה הצלייה התחילה באמצעה, או ברחיצת העזרה
       if (part === "roast") return start(T.roast0 - 0.3, T.roast0 + 10);
       // PESACH_BLOOD_FOCUS_502 (יוני, 10.12.2026 16:28: ״אמור להביא רק את החלק הזה בהדגמה כמו בביכורים״): sh106 - הזריקה או השפיכה של
       // הקבוצה הראשונה, בשיטה שנבחרה: מן הבזך שמגיע אל הכהן הקרוב אצל המזבח, ועד אחרי הזריקה (או השפיכה) של ארבע השורות
-      if (part === "blood") { relay(); const c0 = C[0], t0 = c0.slay + RCV + (NP - 1) * SW; return start(t0 - 2.5, t0 + 0.4 * 3 + THR + 1.0); }   // (עד לפני שהמבט עובר אל העמודים)
+      if (part === "blood") { const c0 = C[0], t0 = c0.slay + RCV + (NP - 1) * SW; return start(t0 - 2.5, t0 + 0.4 * 3 + THR + 1.0); }   // (עד לפני שהמבט עובר אל העמודים)
       if (part === "cup") { SH.pesachCup.set("yehuda"); relay(); relayT(); return start(T.cup0 - 0.2, T.cup1 + 0.2); }   // CUP_702
       return start();
     };
@@ -1560,7 +1561,7 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { const a = PS.off, b = PS.segB; stop(); start(a, b); }
     });
-    SH.pesachDemo = { start: () => start(), focus, stop, get T() { return T; }, get C() { return C; }, keys: () => keys(), at: (t) => { prime(); G.visible = true; { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; } try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {} apply(t); }, done: () => { G.visible = false; leave(); },
+    SH.pesachDemo = { start: () => start(), focus, stop, get T() { relayT(); return T; }   /* (לפי מתג הכוס שנבחר עכשיו - B-043) */, get C() { return C; }, keys: () => keys(), at: (t) => { prime(); G.visible = true; { const lo = roastY() - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; } try { if (SH.viewLimits) { const [rx, rz] = ROAST_AT(); SH.viewLimits.include([rx + 9, roastY() - 2, rz + 10]); } } catch (_) {} apply(t); }, done: () => { G.visible = false; leave(); },
       // (for the checks: the moments of the first group's blood)
       marks: () => { const c0 = C[0]; return { slay: c0.slay, rcv: RCV, sw: SW, thr: THR, np: NP, throw0: c0.slay + RCV + (NP - 1) * SW, hang0: c0.hang0, own: OWN, emu0: c0.emu0, exit0: c0.exit0, end: T.end }; } };
   }

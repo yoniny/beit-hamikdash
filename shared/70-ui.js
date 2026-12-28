@@ -1928,7 +1928,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ["שלחנות האולם — ר׳ יוסי בר׳ יהודה", "שלחנות האולם — שיש וזהב"], ["פתח ההיכל ודלתותיו", "השער הגדול — ארבע הדלתות"],
         ["פתיחת דלתות ההיכל — הדגמה", "פתיחת השער הגדול — הדגמה"], ["ההיכל", "הקודש"], ["שיפוע רצפת הבית", "שיפוע רצפת הבית"],
         ["טבלת השיש — עפר הסוטה", "טבלת השיש — עפר הסוטה"], ["מנורת משה ועשר המנורות", "המנורה"], ["שלחן משה ועשרה השלחנות", "שלחן לחם הפנים"],
-        ["מזבח הזהב", "מזבח הזהב"], ["גילופי הקירות — כרובים, תמורות, פטורי ציצים, פקעים", "פיתוחי הקירות — כרובים דצורתא"],
+        ["מזבח הזהב", "מזבח הזהב"], ["גילופי הקירות — כרובים, תמרות, פטורי צצים, פקעים", "פיתוחי הקירות — כרובים דצורתא"],
         ["הפרוכת", "שתי הפרוכות — בין הקודש לקודש הקדשים"], ["קודש הקדשים — הדביר", "קודש הקדשים ואבן השתייה"], ["אבן השתייה", "קודש הקדשים ואבן השתייה"],
         ["הלול שאחורי בית הכפורת", "הלול שאחורי בית הכפורת"], ["היציע והתאים", "התאים — שלושים ושמונה בשלוש קומות"],
         ["עליית קודש הקדשים — מעל הדביר", "העלייה והלולין"]
@@ -2489,11 +2489,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const ref = refOf(r[1]);
           const t = ref && typeof ref === "object" ? ref : typeof ref === "string" ? ui_sefToOtz(ref) : null;
           if (!t || !t.book || t.index == null) return;
-          labels.push({ n: ui_srcNorm(r[0]), label: String(r[0]), ref });
+          labels.push({ n: ui_srcNorm(r[0]), b: ui_srcNorm(String(r[0]).split(" — ")[0]), label: String(r[0]), ref });   // b - התווית בלי מילות הפתיחה (״זבחים סד: — ״ציפרא מלבר״״). SCAN_702 (B-022)
           if (k === 0 && UI_SRC_TN_IDS.indexOf(t.book) >= 0) firstBook = t.book;   // the card's first ref only
         });
         const byLabel = (n) => {
           for (const L of labels) if (L.n === n) return L;
+          for (const L of labels) if (L.b === n) return L;   // סוגריים שבטקסט, ״(זבחים סד:)״ - אל הראשון שבאותו מקום
           return null;
         };
         const resolve = (body, bare) => {
@@ -2624,12 +2625,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const norm = (t) => String(t || "").replace(/[\u0591-\u05C7]/g, "").replace(/[׳״'"`]/g, "").replace(/[.,:;()\-–—]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
         // 1.0.1-L (last check): the marks are dropped, not spaced ("רדק" finds רד״ק, "מלבים" מלבי״ם). Each word of the query is looked for: "מנורה" finds מנורת and המנורות,
         // "שלחן" שולחן (without ו and י, and without a word's ending, when 3 letters are left); a word of one or two letters is a whole word with its prefixes: "ים" finds הים and והים, not every plural
-        const loose = (s) => s.replace(/[וי]/g, "");
+        // SCAN_702 (B-046): ״שולחן״ איבד כאן את הנון הסופית, ונשאר ״שלח״ - וכך הביא ראשון את ״מעיין השילוח״. עכשיו אותיות סופיות נקראות כרגילות (שלחן - שלחנות),
+        // ומסופה של המילה יורדים רק ה״א, ת״ו, ו־ים / ין של ריבוי
+        const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+        const loose = (s) => s.replace(/[וי]/g, "").replace(/[ךםןףץ]/g, (c) => FINALS[c]);
         const wordHit = (txt, w) => {
           if (w.length <= 2) return (" " + txt + " ").search(new RegExp(" [והבלמשכ]{0,2}" + w.replace(/[^\p{L}\p{N}]/gu, "") + " ", "u")) >= 0;
           const l = loose(w);
           if (l.length < 3) return txt.includes(w);
-          const st = l.replace(/[התםן]$/, "");
+          const st = /[הת]$|י[םן]$/.test(w) ? l.slice(0, -1) : l;
           return loose(txt).includes(st.length >= 3 ? st : l);
         };
         const textHit = (t, q) => { const n = norm(t); return q.split(" ").every((w) => wordHit(n, w)); };
@@ -5398,7 +5402,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         }, true);
         window.addEventListener("blur", hideTip);
         document.addEventListener("scroll", hideTip, true);
-        tip(burger, "הצג או הסתר את לוח הבקרה (המבטים, המקומות, השיטות והמקורות)");
+        tip(burger, "הצג או הסתר את התפריט (המבטים, המקומות, השיטות והמקורות)");
       }
       // ===== camera steps (the nav buttons, the arrow keys, the compass) =====
       // 1.0.1-L (L.49, the user: "מהירות הסיבוב במודל 360 הוא מהיר מדי כברירת מחדל - האט אותו, וסיבוב איטי השאר כך"): the turn step 0.045 -> 0.025 rad,

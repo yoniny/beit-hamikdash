@@ -3764,7 +3764,7 @@
       { text: "פתח ההיכל (מזוזות רבועות)", x: CO.xHouseE + 1.5, y: F + INT_HEI_DOOR_H + 2.5, z: 0, size: 2.2 },
       { text: "רתוקות הזהב", x: XW + 1.2, y: F + DOOR_UP + 17, z: -6, size: 1.8 },
       { text: "אמה טרקסין", x: XW + 0.8, y: F + DOOR_UP + INT_DEVIR_DOOR_H + 4.5, z: 0, size: 2.4 },   // 1.0.1-H: on the wall right above the doorway (y 28.5)
-      { text: "פתוחי מקלעות כרובים ותמרות ופטורי ציצים (ו, כט)", x: (XE + XW) / 2, y: F + 22, z: -HW + 1.2, size: 1.6 },   // 1.0.1-H: the carved north wall
+      { text: "פתוחי מקלעות כרובים ותמרת ופטורי צצים (ו, כט)", x: (XE + XW) / 2, y: F + 22, z: -HW + 1.2, size: 1.6 },   // 1.0.1-H: the carved north wall
       { text: "פתח הדביר (מזוזות חמישית)", x: XW + 1.5, y: F + DOOR_UP + INT_DEVIR_DOOR_H + 3.2, z: 0, size: 2 },   // 1.0.1-L (verifier of L.32): over the lintel and off the chain bar at y 26, which ran through its letters
       { text: "הפרוכת", x: XW + 1.2, y: F + 9, z: 0, size: 1.8 },
       { text: "הכרובים", x: ARK_X, y: F + 12, z: 0, size: 2.4 },

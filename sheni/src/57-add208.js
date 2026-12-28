@@ -6284,7 +6284,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       SH.modelButtons = SH.modelButtons || [];
       SH.modelButtons.push({
         id: "shuk-yerushalayim", label: "הצג את שווקי ירושלים", labelOn: "הסתר את שווקי ירושלים", maxDist: 700,
-        title: "שווקי ירושלים מצפון־מזרח להר הבית: הרקחים, הצורפים, הרוכלים, שוק של פטמים (או של צמרים), שוק הבהמות והשוק העליון. מקומם וצורתם - בחירת מודל.",
+        title: "שווקי ירושלים מצפון־מזרח להר הבית: הרקחים, הצורפים, הרוכלים, שוק של פטמים (או של צמרים), שוק הבהמות והשוק העליון. מקומם וצורתם — בחירת מודל.",
         anchor: () => [250, (SKO.spots.groundY || -27.8) + 14, -232],
         get: () => SK.visible,
         set: (on) => { if (ctx2.ui && typeof ctx2.ui.setLayer === "function") ctx2.ui.setLayer("shukYerushalayim", !!on); else SK.visible = !!on; if (on) SKO.build(); if (ctx2.requestRender) ctx2.requestRender(); }

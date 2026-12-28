@@ -1575,7 +1575,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         elOps.textContent = "";   // CHIP_KEEPS_DEMO_T
         elOps.style.display = "none";
         elVs.textContent = "";
-        elTxt.textContent = "השיטות, השכבות והמתגים שהיו לפני המצגת הוחזרו, וחזרנו למבט הכללי. אפשר להמשיך לבד בלוח הבקרה, או להתחיל שוב.";
+        elTxt.textContent = "השיטות, השכבות והמתגים שהיו לפני המצגת הוחזרו, וחזרנו למבט הכללי. אפשר להמשיך לבד בתפריט, או להתחיל שוב.";
         elCaps.textContent = "";
         bubW.classList.remove("on");
         elSrc.textContent = "";
