@@ -44,8 +44,8 @@
         for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const u = a / 5 - 0.5, v = b / 5 - 0.5; lo = Math.min(lo, at(u * w, v * d)); hiIn = Math.max(hiIn, at(u * (w - 0.9), v * (d - 0.9))); }
         for (const u of [-0.9, 0, 0.9]) for (const v of [0.1, 0.6, 1.1]) { const y = at(s + u, d / 2 + v) + PV; g0 = Math.min(g0, y); g1 = Math.max(g1, y); }
         const y = Math.max(g1 + 0.07, hiIn + 0.06); if (y - g0 > 1.36) return false;
-        const two = rr() < 0.34, k = recs.length; occ.push(R);
-        recs.push({ x, z, ry, w, d, y, base: lo - 0.8, h: (two ? 8.8 : 4.95) + rr() * 0.6, seed: k * 37 + 11, door: { s, w: dw, h: 4.0 }, step: y - g0, ali: !two && k % 5 < 2, open: k % 13 === 5 }); return true;
+        const q0 = rr(), two = q0 < 0.34, tri = q0 < 0.055, k = recs.length; occ.push(R);   // CITY_VARY_702: גבהים שונים, ומעט בתים של שלוש קומות
+        recs.push({ x, z, ry, w, d, y, base: lo - 0.8, h: tri ? 12.1 + rr() * 0.9 : two ? 8.2 + rr() * 1.8 : 4.95 + rr() * 1.2, seed: k * 37 + 11, door: { s, w: dw, h: 4.0 }, step: y - g0, ali: !two && k % 5 < 2, open: k % 13 === 5 }); return true;
       };
       // שורות הבתים לאורך כל רחוב, משני צדיו: צמודים זה לזה, ומדי פעם מעבר צר
       for (const S of ST) for (const sd of [-1, 1]) for (let i = 0; i + 1 < S.p.length; i++) {

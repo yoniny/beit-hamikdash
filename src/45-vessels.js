@@ -302,6 +302,25 @@
     return tm_copper(color, rough, { glow: glow == null ? 0.4 : glow, raw: color === 0xffffff });
   }
 
+  // SEA_KNOBS_702: פקעת שפניה פני בקר (רד״ק) - z החוצה מן הדופן, y למעלה; בסיסה ב־z 0. גוף כביצה, ועליו מצח, ארובות עיניים, חוטם בולט ונחיריים, עיניים, אוזניים וקרניים קצרות
+  function vsl_oxKnob() {
+    const nT = 15, nA = 26, P = [], I = [], g3 = (x, y, a, b, s, t) => Math.exp(-(((x - a) / s) ** 2) - (((y - b) / t) ** 2)), L = [];
+    for (let i = 0; i <= nT; i++) for (let j = 0; j <= nA; j++) {
+      const th = i / nT * Math.PI / 2, ph = j / nA * Math.PI * 2, st = Math.sin(th), low = Math.max(0, -Math.sin(ph)) * st, up = Math.max(0, Math.sin(ph)) * st;
+      let x = st * Math.cos(ph) * (0.118 - 0.034 * low * low + 0.012 * up), y = st * Math.sin(ph) * 0.158, z = 0.03 + Math.cos(th) * 0.128;
+      const ax = Math.abs(x); z += 0.062 * g3(x, y, 0, -0.085, 0.062, 0.05) + 0.016 * g3(x, y, 0, 0.07, 0.07, 0.05) + 0.012 * g3(ax, y, 0.058, 0.056, 0.022, 0.012) - 0.02 * g3(ax, y, 0.062, 0.028, 0.02, 0.016) - 0.014 * g3(ax, y, 0.026, -0.082, 0.009, 0.008) - 0.008 * g3(x, y, 0, -0.112, 0.05, 0.004);
+      if (i === nT) z = 0; P.push(x, y, z);
+    }
+    for (let i = 0; i < nT; i++) for (let j = 0; j < nA; j++) { const a = i * (nA + 1) + j, b = a + nA + 1; I.push(a, b, b + 1, a, b + 1, a + 1); }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(P.map((v, i) => (i % 3 === 2 ? null : v * 4)).filter((v) => v !== null), 2)); g.setIndex(I); g.computeVertexNormals(); L.push(g);
+    const rim = new CylinderGeometry(0.128, 0.13, 0.026, 26, 1).rotateX(Math.PI / 2).scale(1, 1.26, 1).translate(0, 0, 0.013); L.push(rim);
+    for (const s of [-1, 1]) {
+      L.push(new SphereGeometry(0.0155, 10, 7).scale(1, 0.85, 0.8).translate(s * 0.063, 0.029, 0.118));
+      L.push(tm_vkTube([[s * 0.05, 0.12, 0.085], [s * 0.088, 0.142, 0.1], [s * 0.118, 0.17, 0.118], [s * 0.122, 0.205, 0.128]], (u) => 0.019 * (1 - 0.82 * u), { rad: 8, seg: 8 }));
+      L.push(new SphereGeometry(1, 9, 6).scale(0.04, 0.017, 0.01).rotateZ(s * -0.25).translate(s * 0.122, 0.082, 0.074));
+    }
+    return tm_mgS(L);
+  }
   // The Sea (ים של שלמה). Built in a Group whose origin is on the court floor under the Sea's centre; moved by seaPlacement.set().
   function vsl_buildSea(ctx, parent) {
     const H2 = ctx.H, M2 = ctx.M, CO2 = ctx.CO, LV2 = ctx.LV;
@@ -428,8 +447,16 @@
         put(-HO, l, -Math.PI / 2);   // west face
         put(HO, l, Math.PI / 2);      // east face
       }
-      inst.castShadow = true;
+      inst.castShadow = true; inst.name = "sea-knobs";
       sea.add(inst);
+      // SEA_KNOBS_702 (יוני, 28.12.2026, 285: ״א״ - מתג לשתי השיטות, ברירת המחדל כרש״י): רש״י (מלכים א ז, כד) ״וצורת ביעין, תרגם יונתן״ - ביצים. רד״ק, מצודות, רלב״ג, מלבי״ם ואברבנאל: הגוף כביצה, והפנים
+      // פני בקר (דברי הימים ב ד, ג ״ודמות בקרים״). אותם מקומות, אותו מספר ואותה מידה. צורת הפנים - בחירת מודל. נבנה רק כשבוחרים בו
+      let oxI = null; const oxen = () => {
+        if (oxI) return oxI; oxI = new InstancedMesh(vsl_oxKnob(), BRK, inst.count); let n = 0;
+        for (const y of rows) for (let i = 0; i < PER; i++) { const l = -HI + 0.25 + i * 0.5, q = (x, z, a) => { oxI.setMatrixAt(n++, m42.makeRotationY(a).setPosition(x, y, z)); }; q(l, -HO, Math.PI); q(l, HO, 0); q(-HO, l, -Math.PI / 2); q(HO, l, Math.PI / 2); }
+        oxI.castShadow = true; oxI.name = "sea-knobs-oxen"; sea.add(oxI); return oxI;
+      };
+      ctx.shared.seaKnobs = { mode: "eggs", set(m) { this.mode = m === "oxen" ? "oxen" : "eggs"; const o = this.mode === "oxen"; if (o || oxI) oxen().visible = o; inst.visible = !o; if (typeof ctx.requestRender === "function") ctx.requestRender(); return this.mode; } };
     } catch (e) {
       console.warn("[vessels] sea knobs skipped", e);
     }

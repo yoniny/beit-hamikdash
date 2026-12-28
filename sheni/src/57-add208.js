@@ -218,6 +218,7 @@
         sm4.makeRotationY(Math.PI).setPosition(xi, y, z);   // the curved mouths toward the court (west)
         SB.setMatrixAt(i, sm4); SL.setMatrixAt(i, sm4);
       }
+      SB.__sg = tm_mgS([new LatheGeometry(prof, 12), new TubeGeometry(neckCurve, 8, 0.15, 8, false)]); SL.__sg = new TorusGeometry(0.15, 0.04, 5, 12).rotateY(Math.PI / 2).translate(0.38, 1.98, 0);   // (הצורה שמטילה את הצל)
       for (const q of [SB, SL]) { q.castShadow = q.receiveShadow = true; q.instanceMatrix.needsUpdate = true; q.computeBoundingSphere(); shG.add(q); }
       lbl("שלשה עשר שופרות (שקלים ו, א; ו, ה)", X0, LV.AZ + 4.2, Z0 + 3 * DZ, 1.6);
     }
@@ -824,8 +825,8 @@
         });
         {
           const mm = new Matrix4(), q = new Quaternion(), e = new Euler(), vp = new Vector3(), vs = new Vector3(1, 1, 1);
-          // LADDER_702: עמודי הסולם - עץ מקורצף, סיביו לאורכו; השלבים - מוטות עגולים שעוברים בעמודים (עד כאן - תיבות)
-          const rI = new InstancedMesh(tm_vkBox(0.15, 0.13, 0.03, [[0.015, 0], [0, 0.02], [0, railLen - 0.02], [0.015, railLen]], { top: true, bot: true, grain: true }).translate(0, -railLen / 2, 0), M2.cedar, rails.length);
+          // LADDER_702: עמודי הסולם - עץ מקורצף, סיביו לאורכו (בשישה עשר קטעים: משולש אחד של חמישים אמה צויר בחלקו גם לפני עמוד המנורה, כשורת נקודות); השלבים - מוטות עגולים שעוברים בעמודים (עד כאן - תיבות)
+          const rI = new InstancedMesh(tm_vkBox(0.15, 0.13, 0.03, [[0.015, 0], [0, 0.02]].concat(Array.from({ length: 15 }, (_, i) => [0, railLen * (i + 1) / 16]), [[0, railLen - 0.02], [0.015, railLen]]), { top: true, bot: true, grain: true }).translate(0, -railLen / 2, 0), M2.cedar, rails.length);
           rails.forEach(([x, y, z, yaw, t], i) => { e.set(0, 0, 0); q.setFromEuler(e.set(-t, yaw, 0, "YXZ")); mm.compose(vp.set(x, y, z), q, vs); rI.setMatrixAt(i, mm); });
           const gI = new InstancedMesh(tm_woodUV(new CylinderGeometry(0.046, 0.046, 1.24, 9).rotateZ(Math.PI / 2), 1.24, 0.1, 0.1), M2.cedar, rungs.length);
           rungs.forEach(([x, y, z, yaw], i) => { q.setFromEuler(e.set(0, yaw, 0, "YXZ")); mm.compose(vp.set(x, y, z), q, vs); gI.setMatrixAt(i, mm); });
@@ -5898,7 +5899,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const mClay = std(0x9b5a3a), mBronze = std(0x8c6a32, { metalness: 0.7, roughness: 0.4 }), mGold = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
         const mMeat = std(0x8a2d25, { roughness: 0.7 }), mFat = std(0xd9c3a3), mWool = std(0xe9e3d2, { roughness: 1 }), mWoolG = std(0x9d968a, { roughness: 1 });
         const mWater = std(0x5f7f8a, { roughness: 0.2, metalness: 0.1 }), mCloth = [0x7a3b2e, 0x3f5a6e, 0x8a7a3e, 0x5c4a6a, 0xe0d6c0].map((c) => std(c, { side: DoubleSide }));
-        const mAwn = mCloth.map((m, k) => { const c = m.clone(); c.map = tm_stripeTex(k); c.roughness = 1; return c; });   // GOODS_702
+        const mAwn = mCloth.map((m, k) => { const c = m.clone(); c.map = tm_stripeTex(k); c.roughness = 1; if (k < 4) c.color.lerp(new Color(0xd8c6a0), 0.42); return c; });   // GOODS_702
         const mSpice = [0xb5462a, 0xd9a520, 0x6b4a2a, 0x5f7a3a].map((c) => std(c));
         const mGlow = new MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff6a10, emissiveIntensity: 1.2 });
         // כל גובה מן הקרקע המוצגת (רשת השטח עצמה), נקרא לפני שדבר מן השוק עומד

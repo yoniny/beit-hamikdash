@@ -1037,14 +1037,15 @@
           }
           return out;
         };
+        const origOf = new WeakMap();   // החומר שממנו שוכפל. MAT_JSON_702: לא ב־userData - כל שכפול נוסף (המכסים של החתך) מעתיק אותו ב־JSON, עם כל המרקמים שלו
         const cutOf = (m) => {
-          const orig = m.userData && m.userData.__sfseeOrig ? m.userData.__sfseeOrig : m;
+          const orig = origOf.get(m) || m;
           let c = clones.get(orig);
           if (!c) {
             c = orig.clone();
             c.clippingPlanes = outP;
             c.clipIntersection = true;
-            c.userData = Object.assign({}, orig.userData, { __sfseeOrig: orig });
+            c.userData = Object.assign({}, orig.userData); origOf.set(c, orig);
             clones.set(orig, c);
           }
           return c;
@@ -1176,13 +1177,13 @@
             const m = o.material;
             live.push([o, m]);
             o.material = cutOf(m);
-            list.push([o, b, o.material.userData.__sfseeOrig]);
+            list.push([o, b, origOf.get(o.material)]);
           }
           build(list);
           seeW.visible = flag.visible = wayR.visible = wayT.visible = true;
         };
         const hide = () => {
-          for (const [o, m] of live) if (o.material && o.material.userData && o.material.userData.__sfseeOrig) o.material = m;
+          for (const [o, m] of live) if (o.material && origOf.has(o.material)) o.material = m;
           live = [];
           for (const c of seeW.children.slice()) {
             seeW.remove(c);
@@ -2665,8 +2666,10 @@
     {
       // 1.0.31: the 24 slaughter rings (Middot 3:5) STAND upright (the ring's plane is vertical), buried in the ground at the bottom with most of the ring above ground;
       // the animal's head is put through the ring. Before 1.0.31 they lay flat (rotateX) - wrong. Ring: inner radius 0.5 amah, tube 0.09; ~20% of the ring is below the floor.
-      const geo = new TorusGeometry(0.5, 0.09, 8, 24);
-      const inst = new InstancedMesh(geo, M2.bronze, 24);
+      // RING_FOOT_702 (סריקת ״מה עוד גס״, 28.12.2026: ״טבעות... בלי חיבור נראה לרצפה״): הטבעת עגולה בחתכה (14 צלעות), ובמקום שבו היא נכנסת אל האבן - צווארון נחושת קטן ומעוגל מכל צד. המקום, הגודל
+      // והצבע לא השתנו. הצווארון - בחירת מודל
+      const ringG = () => { const a = Math.asin(0.35 / 0.5), fx = Math.cos(a) * 0.5, G = [new TorusGeometry(0.5, 0.09, 14, 40)]; for (const sd of [-1, 1]) G.push(tm_vkSpin([[0.02, 0], [0.19, 0], [0.198, 0.012], [0.19, 0.028], [0.15, 0.04], [0.128, 0.062], [0.1, 0.075]], 20, 2).translate(sd * fx, -0.35, 0)); return tm_mgS(G); };
+      const geo = ringG(); const inst = new InstancedMesh(geo, M2.bronze, 24); inst.__sg = new TorusGeometry(0.5, 0.09, 6, 20);
       const m42 = new Matrix4();
       // RINGS_305 (the user, 20.11.2026 01:25 / 01:30): the arrangement - "ששה סדרים של ארבע ארבע" (the first Tanna, the default: six
       // rows north-south, four rings in each - each order one row, as Rabbeinu Shemaya: "היו הטבעות בשורה אחת ובכל סדר ארבעה טבעות") or
@@ -2701,7 +2704,7 @@
       // והפס - בחירת מודל. התווית - לפי הסידור שבתוקף (ארבע שכבות ריקות, BGL; ctx2.layers.bilga0..3)
       const BG = new Group(); BG.name = "bilgaRing";
       { const ironM = new MeshStandardMaterial({ color: 0x3c3a37, roughness: 0.55, metalness: 0.75 });
-        const r = new Mesh(new TorusGeometry(0.5, 0.09, 8, 24), M2.bronze); r.position.y = 0.35; r.castShadow = r.receiveShadow = true; BG.add(r);
+        const r = new Mesh(geo, M2.bronze); r.position.y = 0.35; r.castShadow = r.receiveShadow = true; BG.add(r);
         for (const sd of [-1, 1]) {   // the two clamps on its two feet, sunk in the floor stone
           const c = new Mesh(new BoxGeometry(0.34, 0.16, 0.36), ironM); c.position.set(sd * 0.47, 0.06, 0); c.castShadow = true; BG.add(c);
           for (const dz of [-0.13, 0.13]) { const b = new Mesh(new CylinderGeometry(0.035, 0.035, 0.05, 8), ironM); b.position.set(sd * 0.47 + sd * 0.1, 0.16, dz); BG.add(b); }   // (the bolts)
