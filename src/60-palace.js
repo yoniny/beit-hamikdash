@@ -1494,17 +1494,19 @@
         return out;
       };
       const inside = (runs, v) => runs.some(([ra, rb]) => v > ra + 0.3 && v < rb - 0.3);
+      // SCAN_702 (A-053): הנדבך (שתי אמות) הוא כותל ולא מדף - במצב הליכה, מי שנלחץ אל קרן בית יער הלבנון טיפס עליו ונכנס אל הבית דרך הכותל
+      const course = (m) => { m.name = "foundationCourse"; m.userData.walkBarrier = true; };
       // north / south strips (the full width plus the corners), then the east / west strips between them
       for (const [on, zc, zf, cuts] of [[sides.N, z0 - p / 2, z0 - p, doors.N], [sides.S, z1 + p / 2, z1 + p, doors.S]]) {
         if (!on) continue;
         const runs = pal_subtract(x0 - p, x1 + p, cuts);
-        for (const [a, b] of runs) H.box(parent, b - a, h, p, sill, (a + b) / 2, Y, zc).name = "foundationCourse";
+        for (const [a, b] of runs) course(H.box(parent, b - a, h, p, sill, (a + b) / 2, Y, zc));
         for (const s of joints(x1 - x0)) if (inside(runs, x0 + s)) jlist.push({ x: x0 + s, y: Y + h / 2, z: zf, ry: 0 });
       }
       for (const [on, xc, xf, cuts] of [[sides.W, x0 - p / 2, x0 - p, doors.W], [sides.E, x1 + p / 2, x1 + p, doors.E]]) {
         if (!on) continue;
         const runs = pal_subtract(z0, z1, cuts);
-        for (const [a, b] of runs) H.box(parent, p, h, b - a, sill, xc, Y, (a + b) / 2).name = "foundationCourse";
+        for (const [a, b] of runs) course(H.box(parent, p, h, b - a, sill, xc, Y, (a + b) / 2));
         for (const s of joints(z1 - z0)) if (inside(runs, z0 + s)) jlist.push({ x: xf, y: Y + h / 2, z: z0 + s, ry: HP });
       }
     };
@@ -1519,7 +1521,8 @@
         if (!by.has(k)) by.set(k, []);
         by.get(k).push(it);
       }
-      for (const list of own.values()) { const m = pal_instanced(parent, list[0].geo(), mat, list.map((it) => ({ x: it.x, y: it.y, z: it.z, ry: it.ry || 0 })), shadow); if (name) m.name = name; out.push(m); }
+      for (const list of own.values()) { const m = pal_instanced(parent, list[0].geo(), mat, list.map((it) => ({ x: it.x, y: it.y, z: it.z, ry: it.ry || 0 })), shadow); if (name) m.name = name; if (/^table/.test(list[0].k)) m.userData.walkBarrier = true;   // SCAN_702 (C-013): במצב הליכה אין מטפסים על שולחן ערוך - ההולך עלה על שולחן המלכים והלך בין הגביעים
+        out.push(m); }
       for (const list of by.values()) {
         const { w, h, d } = list[0];
         const bg = H.uvWorldBox(new BoxGeometry(w, h, d), w, h, d); if (mat && mat.userData && mat.userData.wood) tm_woodUV(bg, w, h, d);   // WOOD_GRAIN_702: הסיבים לאורך הקורה

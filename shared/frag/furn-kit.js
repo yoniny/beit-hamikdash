@@ -19,7 +19,7 @@
     for (let i = 0; i < n; i++) G.push(tm_plank(L - 2 * e - 0.012, t, bw - 0.014).translate(0, h - t / 2 - 0.004 * (i % 2), -W / 2 + (i + 0.5) * bw));
     for (const s of [-1, 1]) { G.push(tm_plank(e, t + 0.016, W + 0.04).translate(s * (L - e) / 2, h - t / 2 - 0.008, 0), tm_plank(2 * ix - lg, ah, 0.06).translate(0, ya, s * iz), tm_plank(0.06, ah, 2 * iz - lg).translate(s * ix, ya, 0)); }
     for (let i = 0; i < nl; i++) { const x = -ix + i * 2 * ix / (nl - 1); for (const s of [-1, 1]) G.push(tm_plank(lg, ah + 0.06, lg).translate(x, h - t - (ah + 0.06) / 2, s * iz), tm_legT(hl, 0.12).translate(x, 0, s * iz)); G.push(tm_plank(0.07, 0.1, 2 * iz - 0.02).translate(x, hl * 0.145, 0)); }
-    G.push(tm_plank(2 * ix, 0.09, 0.08).translate(0, hl * 0.145 + 0.03, 0)); const q = tm_mgI(G); if (lz > lx) q.rotateY(Math.PI / 2); return q;
+    G.push(tm_plank(2 * ix, 0.09, 0.08).translate(0, hl * 0.145 + 0.03, 0)); const q = tm_mgI(G); if (lz > lx) q.rotateY(Math.PI / 2); q.userData.tableTop = true; return q;   // SCAN_702 (C-013): tableTop - במצב הליכה אין מטפסים עליו (tm_put)
   }
   // ספסל של עץ: שני קרשי מושב, רגליים משולבות וקורה ביניהן. לאורך z; ראש המושב בגובה h
   function tm_benchG(len, d, h) {
@@ -130,7 +130,7 @@
   // מדף עומד: L (x), D (z), ys - גובהי המדפים, H - גובה העמודים, back - לוח אחורי בצד ‎-z
   function tm_shelfG(L, D, ys, H, back) { const G = [], n = Math.max(2, Math.round(L / 2.4) + 1); for (let i = 0; i < n; i++) for (const s of [-1, 1]) G.push(tm_plank(0.1, H, 0.1).translate((i / (n - 1) - 0.5) * (L - 0.12), H / 2, s * (D / 2 - 0.06))); for (const y of ys) { const m = Math.max(1, Math.round(D / 0.4)); for (let i = 0; i < m; i++) G.push(tm_plank(L, 0.07, D / m - 0.012).translate(0, y - 0.035, (i + 0.5) * D / m - D / 2)); for (const s of [-1, 1]) G.push(tm_plank(L - 0.1, 0.1, 0.05).translate(0, y - 0.12, s * (D / 2 - 0.04))); } if (back) { const m = Math.max(2, Math.round(L / 0.55)); for (let i = 0; i < m; i++) G.push(tm_plank(L / m - 0.012, H - 0.06, 0.04).translate((i + 0.5) * L / m - L / 2, H / 2 + 0.03, -D / 2 + 0.02)); } return tm_mgI(G); }
   // הנחת גאומטריה כגוף: ← Mesh
-  function tm_put(par, g, m, x, y, z, ry) { const q = new Mesh(g, m); q.position.set(x, y, z); if (ry) q.rotation.y = ry; q.castShadow = q.receiveShadow = true; par.add(q); return q; }
+  function tm_put(par, g, m, x, y, z, ry) { const q = new Mesh(g, m); q.position.set(x, y, z); if (ry) q.rotation.y = ry; q.castShadow = q.receiveShadow = true; if (g && g.userData && g.userData.tableTop) q.userData.walkBarrier = true; par.add(q); return q; }
   // ===== FURN_702 END
   // BENCH_ARC_702: ספסל קשתי של עץ - ספסלי הדיינים (לשכת הגזית בשתי השיטות, ושתי הסנהדראות הקטנות). עד כאן - גוש אחד של עץ מן הרצפה ועד המושב. עכשיו: לוח מושב ששפתיו מעוגלות וסיביו לאורך הקשת, חישוק
   // תחתיו, ורגליים חרוטות עם קושרת בין כל זוג. I, O - נקודות השפה הפנימית והחיצונית [x, z], זוג לכל תחנה; H - גובה המושב. הרוחב, הגובה והקו - כמו שהיו
