@@ -88,6 +88,17 @@
       batch.computeBoundingSphere();
       parent.add(batch);
     };
+    // RAIL_WALL_702 (C-017, הסריקה הכללית): בין מוט המעקה ובין המדרגות - לוח סמוי, לקרניים של מצב ההליכה בלבד (אינו מצויר). עד כאן עלו אל גרם המדרגות מן הצד, מתחת למוט, וירדו ממנו
+    // הצידה. הלוח הוא ילד של המוט, ונעלם עמו כשהמעקה אינו מוצג (RING_RAILS_420). q - ארבע הפינות, במידות המוט
+    const railWallM = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide });
+    const railWall = (rail, q) => {
+      const geo = new BufferGeometry(), cl = camera && camera.layers;
+      geo.setAttribute("position", new Float32BufferAttribute(q.flat(), 3)); geo.setIndex([0, 1, 2, 0, 2, 3]); geo.computeVertexNormals();
+      const m = new Mesh(geo, railWallM);
+      m.name = "railWall"; m.userData.noPick = m.userData.walkFloor = m.userData.walkBarrier = true;
+      m.layers = new Layers(); m.layers.test = (l) => l !== cl;
+      rail.add(m);
+    };
     const stairRail = (gS, o) => {
       const tread = o.tread || 0.75, n = o.steps, rise = o.totalRise / n, L = n * tread, HH = 1.35;
       const hAt = (x) => Math.min(n, Math.floor(x / tread) + 1) * rise;
@@ -105,6 +116,8 @@
         rail.position.set((x0 + x1) / 2, (y0 + y1) / 2, zz);
         rail.rotation.z = Math.atan2(y1 - y0, x1 - x0);
         gS.add(rail);
+        { const c = Math.cos(rail.rotation.z), s = Math.sin(rail.rotation.z), at = (x, y) => { const dx = x - rail.position.x, dy = y - rail.position.y; return [dx * c + dy * s, dy * c - dx * s, 0]; };
+          railWall(rail, [at(0, 0), at(L, o.totalRise), at(L, y1), at(0, y0)]); }   // RAIL_WALL_702
       }
       addRailPosts(gS, posts);
       return gS;
@@ -391,6 +404,7 @@
         }
         const r = new Mesh(new BoxGeometry(ax === "x" ? len : 0.13, 0.11, ax === "x" ? 0.13 : len), railMat);
         r.position.set(ax === "x" ? (a0 + a1) / 2 : fixed, y + HH, ax === "x" ? fixed : (a0 + a1) / 2);
+        railWall(r, [[-1, -HH], [1, -HH], [1, 0], [-1, 0]].map(([k, yy]) => (ax === "x" ? [k * len / 2, yy, 0] : [0, yy, k * len / 2])));   // RAIL_WALL_702
         parent.add(r);
       };
       for (const sd of sides) {
