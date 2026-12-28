@@ -322,7 +322,7 @@
         }
         return !!(sky && sun && hemi);
       };
-      const c1 = new Color(), c2 = new Color();
+      const c1 = new Color(), c2 = new Color(), DAWN_H = 1.8;
       const mixHex = (a, b, k) => c1.setHex(a).lerp(c2.setHex(b), k).getHex();
       const apply = (A, B, k) => {
         const L = (a, b) => a + (b - a) * k;
@@ -350,10 +350,16 @@
           if (!saved) return;
           const A = P[a], B = P[b || a];
           apply(A, B, Math.max(0, Math.min(1, k || 0)));
-          const dark = (A.el + (B.el - A.el) * (k || 0)) < 3;
+          const el = A.el + (B.el - A.el) * Math.max(0, Math.min(1, k || 0)), dark = el < 3;
           if (dark !== envOff) {
             envOff = dark;
             ctx2.scene.environment = dark ? null : saved.env;
+          }
+          // DAWN_ENV_702 (M-043): אור הסביבה נדלק כאן בבת אחת (הוא מתג: החומרים המכוונים נושאים אותו בעצמם - 10-core.js), והתמונה קפצה מדמדומים לצהריים. לכן אור הכיפה עולה
+          // בהדרגה לפני המתג, בגוון אור הסביבה, עד אותה בהירות, וברגע שהסביבה נדלקת הוא חוזר למידתו. DAWN_H - נמדד. לא בחשיפה: היא מחשיכה גם את השמים. כמו בבית ראשון (59-parallels.js)
+          if (dark && el > -2) {
+            const q = (el + 2) / 5, h = DAWN_H * q * q * (3 - 2 * q), w = h / (hemi.intensity + h);
+            hemi.intensity += h; hemi.color.lerp(c2.setHex(0xffffff), w); hemi.groundColor.lerp(c2.setHex(0xa89c88), w);
           }
         },
         end() {
