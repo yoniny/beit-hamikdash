@@ -1,15 +1,6 @@
   // HOUSES: sheni
   // ===== GOODS_702 (shared/frag/goods-kit.js) - שקים, צרורות, סוככים, בגדים תלויים, ספסלים, קש ועורות. יוני, 28.12.2026, 11:05: ״אני רוצה עוד!״ (אלמנטים שעוד אינם טבעיים).
   // עד כאן: קוביות, כדורים ולוחות חלקים. המקום, הגודל, הצבע והמספר - כמו שהיו; הצורה - בחירת מודל
-  // גוף מטבעות: prof - [רדיוס, גובה] מלמטה למעלה; f(זווית, u, i) - כופל הרדיוס; shape(p) - עיוות אחרון. ← גאומטריה חלקה, בלי תפר
-  function tm_ringBody(prof, n, f, shape, uvK) {
-    const P = [], U = [], I = [], m = prof.length, K = uvK || [2, 2], S = [0]; for (let i = 1; i < m; i++) S.push(S[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1])); const p = [0, 0, 0];
-    for (let i = 0; i < m; i++) for (let j = 0; j <= n; j++) { const a = j / n * Math.PI * 2, r = prof[i][0] * f(a, i / (m - 1), i); p[0] = Math.cos(a) * r; p[1] = prof[i][1]; p[2] = Math.sin(a) * r; if (shape) shape(p, a, i / (m - 1)); P.push(p[0], p[1], p[2]); U.push(j / n * K[0], S[i] * K[1]); }
-    for (let i = 0; i < m - 1; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
-    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
-    const N = g.attributes.normal; for (let i = 0; i < m; i++) { const a = i * (n + 1), b = a + n, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); } return g;
-  }
-  const tm_sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // שק קשור: כרס ששוקעת על הקרקע, קמטים אל הצוואר, חבל, ופה פרוע. r - רדיוס, h - גובה. ← { body, rope }
   function tm_sackG(seed, r, h, flat) {
     const s = seed * 2.37, k = [[0.02, 0.012], [0.62, 0], [0.9, 0.05], [1.02, 0.17], [1.06, 0.32], [1.03, 0.48], [0.94, 0.61], [0.76, 0.72], [0.47, 0.8], [0.26, 0.845], [0.21, 0.868], [0.24, 0.892], [0.35, 0.935], [0.46, 0.985], [0.42, 1], [0.2, 0.95], [0.02, 0.93]].map(([a, b]) => [a * r, b * h]), L = 0.1 * (hash(s) - 0.5), D = 0.08 * (hash(s + 3) - 0.5);
@@ -50,11 +41,6 @@
     const nx = 18, ny = 14, P = [], U = [], I = [], half = (v) => (kind ? 0.5 : v < 0.05 ? 0.5 : v < 0.3 ? 0.5 - 0.21 * tm_sm(0.22, 0.3, v) : 0.29 + 0.09 * (v - 0.3) / 0.7), fold = (u, v) => (0.02 + 0.055 * v) * Math.sin(u * 15 + seed) + 0.03 * v * Math.sin(u * 7 + seed * 2.1);
     for (const sd of [1, -1]) { const k0 = P.length / 3; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const v = j / ny, u = i / nx * 2 - 1, H = kind && sd < 0 ? h * 0.7 : h, sl = !kind ? 0.1 * h * Math.max(0, Math.abs(u) - 0.55) * (1 - v) : 0; P.push(u * half(v) * w, -v * H - sl - 0.012 * h * Math.sin(u * 3.1), sd * (0.028 + 0.05 * Math.sin(Math.PI * Math.min(1, v * 1.3)) * (1 - u * u * 0.6)) + fold(u, v)); U.push(u * half(v) * w / 1.6, v * h / 1.6); } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = k0 + j * (nx + 1) + i, b = a + nx + 1; if (sd > 0) I.push(a, b, a + 1, a + 1, b, b + 1); else I.push(a, a + 1, b, a + 1, b + 1, b); } }
     const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
-  }
-  // ספסל של עץ: שני קרשי מושב, רגליים משולבות וקורה ביניהן. לאורך z; ראש המושב בגובה h
-  function tm_benchG(len, d, h) {
-    const G = [], n = Math.max(2, Math.round(len / 2.1)), m = d > 0.5 ? 2 : 1; for (let i = 0; i < m; i++) G.push(tm_plank(d / m - 0.018, 0.1, len).translate((i - (m - 1) / 2) * d / m, h - 0.05, 0));
-    for (let i = 0; i < n; i++) { const z = (i / (n - 1) - 0.5) * (len - 0.62); for (const q of [-1, 1]) G.push(tm_plank(0.1, h - 0.06, 0.16).rotateZ(q * 0.11).translate(q * (d / 2 - 0.09 + 0.02), (h - 0.1) / 2, z)); G.push(tm_plank(d - 0.08, 0.1, 0.12).translate(0, h - 0.16, z), tm_plank(d - 0.14, 0.08, 0.07).translate(0, h * 0.32, z)); } G.push(tm_plank(0.07, 0.09, len - 0.55).translate(0, h * 0.32 + 0.02, 0)); return tm_mgI(G);
   }
   // מצע של קש: מרקם של גבעולים, ומעליו גבעולים פזורים
   function tm_strawM() {

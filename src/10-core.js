@@ -506,6 +506,7 @@
   //@@include rock-kit
   //@@include chest-kit
   //@@include timber-kit
+  //@@include furn-kit
   //@@include throne-kit
   //@@include tree-kit
   //@@include char-log
@@ -631,10 +632,11 @@
         p.absarc(hc, straight, w2, 0, Math.PI, false);
         p.lineTo(hc - w2, 0);
       } else {
-        p.moveTo(hc - w2, 0);
-        p.lineTo(hc + w2, 0);
-        p.lineTo(hc + w2, hh);
-        p.lineTo(hc - w2, hh);
+        const b0 = o.y0 > 0 ? o.y0 : 0;   // y0 - פתח מוגבה: חלון (כמו בבית שני, YACHIN_WIN_501)
+        p.moveTo(hc - w2, b0);
+        p.lineTo(hc + w2, b0);
+        p.lineTo(hc + w2, b0 + hh);
+        p.lineTo(hc - w2, b0 + hh);
         p.closePath();
       }
       shape.holes.push(p);

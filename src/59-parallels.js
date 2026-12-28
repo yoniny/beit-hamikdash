@@ -699,6 +699,7 @@
         pause: () => { if (AG.visible && AR.pausedAt === null) AR.pausedAt = performance.now(); },
         resume: () => { if (AR.pausedAt !== null) { AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; } },
         paused: () => AG.visible && AR.pausedAt !== null,
+        frac: () => { const per = PATH ? PATH.len / AR_SP : 0, t = ((AR.pausedAt !== null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return AG.visible && per > 0 ? (((t % per) + per) % per) / per : -1; }, total: () => (PATH ? PATH.len / AR_SP * 1000 : 0),   // DEMO_SCRUB_702: הקפה אחת
         restart: () => { const F2 = ctx.shared.features.aravah; F2.off(); F2.on(); } });
       ctx.animated.push(() => { if (!AG.visible || AR.pausedAt !== null) return; sync(); pose(); });
     }

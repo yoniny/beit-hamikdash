@@ -4460,6 +4460,14 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const syncC = () => { const o = rdC(); if (o === ctx.shared.cardSide) return; ctx.shared.cardSide = o; if (inpC) inpC.checked = o; if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace(); };
         window.addEventListener("storage", (e) => { if (!e || e.key == null || e.key === "tm.card.side") syncC(); }); window.addEventListener("focus", syncC); document.addEventListener("visibilitychange", syncC);
       }
+      // WARM_702: ״אור חם וקרני שמש״ - כבוי כברירת מחדל; נשמר ב־"tm.warm", מפתח אחד לשני הבתים. בתוך ההיכל - האור הרגיל
+      if (ctx.shared.daytime && typeof ctx.shared.daytime.warm === "function") {
+        const DT = ctx.shared.daytime, rdW = () => { try { return localStorage.getItem("tm.warm") === "1"; } catch (_) { return false; } };
+        if (rdW()) DT.warm(true);
+        const inpW = toggleRow("אור חם וקרני שמש", rdW(), (on) => { DT.warm(on); try { localStorage.setItem("tm.warm", on ? "1" : "0"); } catch (_) {} });
+        const syncW = () => { const o = rdW(); if (o === DT.isWarm) return; DT.warm(o); if (inpW) inpW.checked = o; };
+        window.addEventListener("storage", (e) => { if (!e || e.key == null || e.key === "tm.warm") syncW(); }); window.addEventListener("focus", syncW); document.addEventListener("visibilitychange", syncW);
+      }
       // HQ_302 (the WebGPU round's STAGE2_LIGHT rows, in the regular engine): "soft shadow in corners" and, once it is ready, "light
       // bounced from the walls"; both off by default, kept between visits in localStorage "tm.hq.ao" / "tm.hq.gi" (one key for both
       // houses, as "tm.sound.off"); ctx.shared.hq (90-entry.js, 85-hq.js) does the drawing. Each house follows the other's change

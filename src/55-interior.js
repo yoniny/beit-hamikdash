@@ -1604,6 +1604,7 @@
         };
         (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "int-doors-demo", running: () => D.t0 >= 0, stop: () => D.stop(),
           pause: () => D.pause(), resume: () => D.resume(), paused: () => D.pausedAt !== null, restart: () => { D.stop(); D.demo(true); },   // 1.3.4: any switch stops it
+          frac: () => (D.t0 < 0 ? -1 : Math.max(0, Math.min(1, ((D.pausedAt !== null ? D.pausedAt : performance.now()) - D.t0) / 1000 / ((ctx.shared && ctx.shared.demoSlow) || 1.5) / 8.5))), total: () => 8500 * ((ctx.shared && ctx.shared.demoSlow) || 1.5),   // DEMO_SCRUB_702
           // RESOUND_503 (הערות יוני, א 50): מה שנשאר מן הקולות, מן השנייה שבה ההדגמה עומדת - אחרי ״המשך״, ״קדימה״ ו״אחורה״
           resound: () => {
             if (D.t0 < 0) return;
@@ -2149,7 +2150,7 @@
       // sideNS (toward the middle lamp) and sideEW (all toward -x, the west), chosen per menorah in buildLayout.
       const sideNS = mergeGeometries([-3, -2, -1, 1, 2, 3].map((dx) => int_nozzle211(-Math.sign(dx), 0, dx * LAMP_R)));
       const sideEW = mergeGeometries([-3, -2, -1, 1, 2, 3].map((dx) => int_nozzle211(-1, 0, dx * LAMP_R)));
-      const sbox = (w, h, d, y, z) => { const b = uvWorldBox(new BoxGeometry(w, h, d), w, h, d); b.translate(0, y + h / 2, z); steps.push(b); };
+      const sbox = (w, h, d, y, z) => steps.push(tm_vkBox(w, d, 0.02, [[0.022, 0], [0.022, h - 0.085], [0.008, h - 0.068], [0, h - 0.052], [0, h - 0.014], [0.014, h]], { top: true }).translate(0, y, z));   // STEP_NOSE_702: לכל מעלה שפה, והפינות מעוגלות מעט; המידות - כמו שהיו (עד כאן תיבה חדה)
       const ST_R = 8.5 * MEN_T / 3;                                                    // A19: a third of 8.5 tefachim
       sbox(1.2, ST_R, 1.5, 0, -1.05);                                                  // the three steps (L.71; A19): treads 0.5 from z -0.3 outward, 9 tefachim in all
       sbox(1.2, ST_R, 1, ST_R, -0.8);

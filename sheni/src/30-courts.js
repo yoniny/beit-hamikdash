@@ -1267,8 +1267,7 @@
           }
           // the low table and the basket on it: thick round loaves ("חלות") and thin wafers ("רקיקים")
           const tx = cx - 6.5, tz = cz - 5.5, wick = new MeshStandardMaterial({ color: 0xa8843f, roughness: 0.95 }), bread = new MeshStandardMaterial({ color: 0xdcbd84, roughness: 0.9 }), wafer = new MeshStandardMaterial({ color: 0xead3a0, roughness: 0.9 });
-          H2.box(g, 2.0, 0.12, 1.3, M2.cedar, tx, 6.9, tz);
-          for (const [dx, dz] of [[-0.85, -0.5], [0.85, -0.5], [-0.85, 0.5], [0.85, 0.5]]) H2.box(g, 0.12, 0.9, 0.12, M2.cedar, tx + dx, 6, tz + dz);
+          tm_put(g, tm_tableG(2.0, 1.3, 1.02), M2.cedar, tx, 6, tz);   // FURN_702
           H2.lathe(g, [[0, 0], [0.5, 0], [0.62, 0.12], [0.7, 0.34], [0.66, 0.36], [0.56, 0.1], [0, 0.06]], wick, tx - 0.25, 7.02, tz, 18);
           for (let i = 0; i < 5; i++) { const a = i * 1.26, m = H2.cyl(g, 0.2, 0.2, 0.07, bread, tx - 0.25 + Math.cos(a) * 0.26, 7.12 + i * 0.045, tz + Math.sin(a) * 0.26, 14); m.rotation.z = 0.12 * Math.cos(a); m.rotation.x = 0.12 * Math.sin(a); }
           for (let i = 0; i < 4; i++) H2.cyl(g, 0.24, 0.24, 0.02, wafer, tx + 0.62, 7.035 + i * 0.024, tz + 0.1 + (i % 2) * 0.05, 14);
@@ -2297,7 +2296,7 @@
         g2.computeVertexNormals(); return g2; })();
       return (sx, sy, sz) => { const m = new Mesh(geo, mat); m.scale.set(sx, sy, sz); m.castShadow = true; return m; };
     })();
-    const clothMat = new MeshStandardMaterial({ color: 0x7d93b5, roughness: 0.9 });
+    const clothMat = new MeshStandardMaterial({ color: 0x7d93b5, roughness: 0.9 }), clothMat2 = new MeshStandardMaterial({ color: 0x7d93b5, roughness: 0.94, side: DoubleSide });
     // 1.9.1: the linen and the sacks / loaves glow a little (emissive) - they lie at the bottom of rooms 13-20 high, in the walls' shade
     const linenMat = new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 });
     const sackMat = new MeshStandardMaterial({ color: 0xb79a6a, roughness: 1, emissive: 0x2a1f10 });
@@ -2435,7 +2434,7 @@
       const cone = new Mesh(ct_saltHeap(2.2, 2.0, 7031), saltMat); cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
       const cone2 = new Mesh(ct_saltHeap(1.0, 0.85, 4417), saltMat); cone2.position.set(cx0 + 2.05, y, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
       for (const [dx, dz, r] of [[2.35, -2.9, 0.3], [2.3, -1.4, -0.2], [2.4, 0.2, 0.5]]) sack(g, cx0 + dx, y, cz + dz, 0.62, 1.5, r);   // GOODS_702: שק של ממש (עד כאן קוביה)
-      H2.box(g, 1.2, 0.5, 1.2, M2.cedar, cx0 - 2.4, y, cz);   // 1.8.0
+      tm_put(g, tm_stoolG(1.1, 0.8), M2.cedar, cx0 - 2.4, y, cz);   // 1.8.0   // FURN_702: שרפרף (עד כאן תיבה)
       lbl("ערמת המלח — ״שם היו נותנים מלח לקרבן״", cx0, y + 5.4, cz, 1.5);
       // FILL_211: a priest fills a bowl from the heap, and on a marble table by the door bowls of salt stand ready - to be taken to the ramp,
       // where the limbs were salted ("הלכו ונתנום מחצי הכבש ולמטה במערבו, ומלחום", Tamid 4:3)
@@ -2580,13 +2579,13 @@
       lbl("משם מסבה עולה לגג בית הפרוה", cx + 0.5, y + 5.2, cz - 5, 1.1);
     };
     await tm_yield();   // LOAD_SLICE_R10
+    // FURN_702: מיטת הכהן הגדול בשבעת הימים - 4.2 על 2.1, גובה 1; ry - סיבוב (הראש ב־‎-z שלה)
+    const kohenBed = (par, x, y, z, ry) => { const B = tm_bedG({ w: 2.2, d: 4.2, h: 1.0, H: 1.9 }), G = new Group(); for (const [ge, m] of [[B.frame, M2.cedar], [B.head, M2.cedar], [B.mat, linenMat], [B.cover, clothMat2], [B.pillows, linenMat]]) tm_put(G, ge, m, 0, 0, 0); G.position.set(x, y, z); G.rotation.y = ry; G.name = "kohenBed"; par.add(G); return G; };
     const F_ETZ = (cx, cz, y) => {   // the high priest's dwelling (Yoma 10a: a mezuzah, "שהיה בה בית דירה לכהן גדול")
-      H2.box(g, 4.2, 1, 2.2, M2.cedar, cx - 12, y, cz);
-      H2.box(g, 4, 0.5, 2, clothMat, cx - 12, y + 1, cz);
-      H2.box(g, 1, 0.5, 2, linenMat, cx - 10.4, y + 1.5, cz);                     // the pillow
-      H2.box(g, 3, 0.2, 1.8, M2.cedar, cx, y + 1.6, cz); for (const lx of [-1.3, 1.3]) for (const lz of [-0.7, 0.7]) H2.box(g, 0.18, 1.6, 0.18, M2.cedar, cx + lx, y, cz + lz);
-      for (const dx of [-2.6, 2.6]) H2.box(g, 1, 1, 1, M2.cedar, cx + dx, y, cz + 1.8);   // stools
-      H2.box(g, 3, 2.6, 1.4, cedarDark, cx + 12, y, cz);                                 // a chest
+      kohenBed(g, cx - 12, y, cz, -Math.PI / 2);   // FURN_702: מיטה, שולחן, שרפרפים ותיבה (עד כאן: תיבות חלקות). הראש - בצד ‎+x, כמו שהיה
+      tm_put(g, tm_tableG(3, 1.8, 1.8), M2.cedar, cx, y, cz);
+      for (const dx of [-2.6, 2.6]) tm_put(g, tm_stoolG(1, 1), M2.cedar, cx + dx, y, cz + 1.8);   // stools
+      { const ch = tm_chest({ w: 1.4, l: 3, h: 2.2, wood: cedarDark, lock: 1 }); ch.position.set(cx + 12, y, cz); ch.rotation.y = -Math.PI / 2; g.add(ch); }   // a chest
       lbl("דירת כהן גדול בשבעת הימים", cx, y + 7, cz, 1.3);
     };
     // 1.9.1 (the user: "למה לא רואים את פנים לשכת פנחס המלביש ולשכת עושי חביתין?"): each chamber has its own place, seen from straight
@@ -2604,20 +2603,20 @@
       const cupDark = new MeshStandardMaterial({ color: 0x4a2f1d, roughness: 0.9 });   // dark, so that the white garments are seen against it
       H2.box(g, 0.14, 4.2, CL, cupDark, shelfX + 0.53, y, CZ);
       for (const ez of [-CL / 2 + 0.06, CL / 2 - 0.06]) H2.box(g, 1.2, 4.2, 0.12, cupDark, shelfX, y, CZ + ez);
-      for (const sy of [0.9, 1.9, 2.9, 3.9]) H2.box(g, 1.3, 0.12, CL + 0.1, M2.cedar, shelfX - 0.05, y + sy, CZ);
-      for (let i = 0; i < 3; i++) for (const sy of [0.98, 1.98]) H2.box(g, 0.9, 0.35, 1, linenMat, shelfX - 0.1, y + sy, CZ - 1.17 + i * 1.17);   // folded tunics and breeches
-      for (let i = 0; i < 4; i++) H2.cyl(g, 0.32, 0.36, 0.42, linenMat, shelfX - 0.1, y + 2.98, CZ - 1.38 + i * 0.92, 12);                       // the hats
+      for (const sy of [0.9, 1.9, 2.9, 3.9]) for (const q of [-1, 0, 1]) tm_put(g, tm_plank(0.42, 0.1, CL + 0.1), M2.cedar, shelfX - 0.05 + q * 0.435, y + sy + 0.06, CZ);   // FURN_702
+      tm_put(g, tm_vkBox(1.42, CL + 0.24, 0.03, [[0.1, 0], [0.08, 0.05], [0.04, 0.09], [0, 0.13], [0, 0.2], [0.04, 0.23]], { top: true, bot: true }), cupDark, shelfX, y + 4.2, CZ);
+      for (let i = 0; i < 3; i++) for (const sy of [1.01, 2.01]) tm_put(g, tm_foldG(0.9, 0.42, 0.98, 4, i + sy), linenMat, shelfX - 0.1, y + sy, CZ - 1.17 + i * 1.17);   // folded tunics and breeches
+      for (let i = 0; i < 4; i++) tm_put(g, tm_ringBody([[0.02, 0.02], [0.33, 0.02], [0.37, 0.0], [0.39, 0.05], [0.36, 0.09], [0.385, 0.14], [0.35, 0.185], [0.37, 0.235], [0.33, 0.28], [0.34, 0.33], [0.28, 0.38], [0.24, 0.43], [0.12, 0.47], [0.02, 0.48]], 28, (a, u) => 1 + 0.018 * Math.sin(a + u * 26), null, [2, 1]), linenMat, shelfX - 0.1, y + 3.02, CZ - 1.38 + i * 0.92);   // the hats: כרוכים
       const beltCols = [0x3b5fa8, 0x8a2f6b, 0xb3262e, 0xf2ecdc];   // the belts in colours - a model choice (whether a common priest's belt was of kilayim is a dispute, Yoma 12b; not drawn as a reading)
       for (let i = 0; i < 4; i++) {
         const bm = new MeshStandardMaterial({ color: beltCols[i % 4], roughness: 0.9 });
-        H2.box(g, 0.9, 0.12, 0.8, bm, shelfX - 0.1, y + 3.98, CZ - 1.38 + i * 0.92);
+        tm_put(g, tm_foldG(0.86, 0.2, 0.74, 4, i + 5), bm, shelfX - 0.1, y + 4.02, CZ - 1.38 + i * 0.92);   // FURN_702: אבנט מקופל
       }
       // the rail's line: along the room's side away from the windows (SMALL_ROOMS_487: 1.45 from the middle; 2.75 until 4.8.6); PINCHAS_VIEW_487:
       // the west side (-z here), and lower (its top 4.55 over the floor, 5.45 until 4.8.6) - under the view of the windows, which looks over it
       const RZ = cz - 1.45;
-      H2.box(g, 3.0, 0.25, 0.25, M2.cedar, cx - 0.6, y + 4.3, RZ);                          // the rail, the tunics hanging from it
-      for (const lx of [-1.4, 1.4]) H2.box(g, 0.25, 4.3, 0.25, M2.cedar, cx - 0.6 + lx, y, RZ);
-      for (let i = 0; i < 3; i++) H2.box(g, 0.85, 3.2, 0.2, linenMat, cx - 1.5 + i * 0.9, y + 0.95, RZ);
+      tm_put(g, tm_railG(3.1, 4.55, 0.2), M2.cedar, cx - 0.6, y, RZ);                       // the rail, the tunics hanging from it   // FURN_702
+      { const ln2 = linenMat.clone(); ln2.side = DoubleSide; for (let i = 0; i < 3; i++) tm_put(g, tm_garmentG(0, 1.15, 3.2, i * 2 + 1), ln2, cx - 1.5 + i * 0.9, y + 4.3, RZ + 0.06 * (i % 2)); }
       lbl("בגדי כהונה — כתונת, מכנסים, אבנט ומגבעת", cx + 2.9, y + 4.7, cz, 0.85);   // PINCHAS_VIEW_487: over the cupboard (until 4.8.6 in the room's middle, 9 high - before the windows)   // NOTE 9 (U-57, 1): smaller - the walls cut it at both ends
       // PINCHAS_WINDOWS_211 (stage ב, point 38; the user: V, "+ table with a white garment"): the Rambam, Klei HaMikdash 8:8-9 (338:130-131):
       // "וששה ותשעים חלון היו במקדש להניח בהן הבגדים ארבעה חלונות לכל משמר. ושם כל משמר כתוב על חלונותיו. וכלן סתומות... כל המכנסים
@@ -2699,10 +2698,8 @@
         ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (scan 1, finding 5): a caption of the room's inside - not from afar, where it lay on the chamber's own name (ten views)
         // the table by the door (KLI_SHIR_211: the door west - the table east of the way in, under the windows), a white tunic folded on it
         const tX = cx - 0.6, tZ = cz + 1.2;   // (SMALL_ROOMS_487: cx - 0.1, cz - 1.5 until 4.8.6; PINCHAS_VIEW_487: under the windows, on the +z side)
-        H2.box(g, 1.7, 0.12, 1.1, M2.cedar, tX, y + 1.35, tZ);
-        for (const [lx, lz] of [[-0.7, -0.42], [0.7, -0.42], [-0.7, 0.42], [0.7, 0.42]]) H2.box(g, 0.12, 1.35, 0.12, M2.cedar, tX + lx, y, tZ + lz);
-        H2.box(g, 1.0, 0.16, 0.75, linenMat, tX, y + 1.47, tZ);
-        H2.box(g, 0.8, 0.1, 0.6, linenMat, tX + 0.05, y + 1.63, tZ - 0.02);
+        tm_put(g, tm_tableG(1.7, 1.1, 1.47), M2.cedar, tX, y, tZ);   // FURN_702
+        tm_put(g, tm_foldG(1.0, 0.3, 0.75, 4, 9), linenMat, tX, y + 1.47, tZ);
       }
     };
     await tm_yield();   // LOAD_SLICE_R10
@@ -2913,7 +2910,7 @@
       for (let i = 0; i < 6; i++) { const z = cz - 2.125 + i * 0.85; H2.box(g, 0.05, 0.12, 0.05, M2.bronze, xM2, y + 2.86, z); const k = lyreG(); k.position.set(xM2, y + 1.7, z); k.rotation.z = 0.03; tmp.add(k); }
       for (const dx of [9.6, 12.2, 14.8, 17.2]) { const k = harpG(); k.position.set(xW + dx, y, inZ(2.3)); k.rotation.y = sg > 0 ? 0 : Math.PI; tmp.add(k); }
       { const rX = xW + 11, rZ = inZ(-1.9), reedM = new MeshStandardMaterial({ color: 0xc8b47a, roughness: 0.7 });
-        H2.box(g, 3.2, 0.1, 0.7, M2.cedar, rX, y + 1.1, rZ); for (const lx of [-1.45, 1.45]) H2.box(g, 0.1, 1.1, 0.6, M2.cedar, rX + lx, y, rZ);
+        tm_put(g, tm_tableG(3.2, 0.7, 1.2), M2.cedar, rX, y, rZ);   // FURN_702
         for (let i = 0; i < 12; i++) { const f = new Mesh(new CylinderGeometry(0.035, 0.04, 0.85, 8), reedM); f.rotation.z = HP; f.position.set(rX, y + 1.2 + 0.04 * (i % 2), rZ - 0.28 + (i % 6) * 0.11); f.position.x += Math.floor(i / 6) * 0.95 - 0.47; tmp.add(f); }
         lbl("״אין פוחתין משני חלילין ולא מוסיפין על שנים עשר״ (ערכין ב, ג)", rX, y + 2.4, rZ, 0.7); }
       lbl("״אין פוחתין מתשעה כנורות, ומוסיפין עד לעולם״ (ערכין ב, ה)", xM2 + 0.6, y + 4.0, cz + 1.8, 0.7);
@@ -2927,8 +2924,7 @@
         for (let i = 0; i < 8; i++) { const x = xW + 3.55 + i * 0.68; H2.box(g, 0.05, 0.12, 0.05, M2.bronze, x, y + 2.86, zF); const k = lyreG(); k.position.set(x, y + 1.7, zF); k.rotation.y = lyY; tmp.add(k); }
         for (const dx of [5.6, 8.2, 13.4, 16.0]) { const k = harpG(); k.position.set(xW + dx, y, inZ(0.9)); k.rotation.y = sg > 0 ? 0 : Math.PI; tmp.add(k); }
         const sX = xW + 13.6, sZ = inZ(-1.95), reedM2 = new MeshStandardMaterial({ color: 0xc8b47a, roughness: 0.7 });
-        for (const lx of [-1.3, 1.3]) H2.box(g, 0.1, 2.3, 0.45, M2.cedar, sX + lx, y, sZ);
-        for (const hy of [0.55, 1.25, 1.95]) H2.box(g, 2.7, 0.06, 0.45, M2.cedar, sX, y + hy, sZ);
+        tm_put(g, tm_shelfG(2.7, 0.45, [0.61, 1.31, 2.01], 2.3), M2.cedar, sX, y, sZ);   // FURN_702
         for (let i = 0; i < 12; i++) { const f = new Mesh(new CylinderGeometry(0.035, 0.04, 0.85, 8), reedM2); f.rotation.z = HP; f.position.set(sX - 0.6 + Math.floor(i / 6) * 1.2, y + 1.31 + 0.04 * (i % 2), sZ - 0.15 + (i % 6) * 0.06); tmp.add(f); }
         for (const [lx, hy] of [[-0.8, 0.58], [0, 0.58], [0.8, 0.58], [-0.6, 1.98], [0.6, 1.98]]) for (const dz of [-0.06, 0.06]) {
           const c = new Mesh(new CylinderGeometry(0.2, 0.2, 0.03, 18), M2.bronze); c.position.set(sX + lx, y + hy + 0.05 + (dz > 0 ? 0.035 : 0), sZ + dz); tmp.add(c); }
@@ -2936,8 +2932,7 @@
       bake211(tmp, g);
       // a table with the cymbals - two pairs - by the opening
       const tX = xE - 2.9, tZ = inZ(-1.0);
-      H2.box(g, 1.6, 0.12, 1.0, M2.cedar, tX, y + 1.2, tZ);
-      for (const [lx, lz] of [[-0.68, -0.38], [0.68, -0.38], [-0.68, 0.38], [0.68, 0.38]]) H2.box(g, 0.1, 1.2, 0.1, M2.cedar, tX + lx, y, tZ + lz);
+      tm_put(g, tm_tableG(1.6, 1.0, 1.32), M2.cedar, tX, y, tZ);   // FURN_702
       for (const [ox, oz] of [[-0.42, -0.18], [-0.1, 0.2], [0.3, -0.16], [0.5, 0.22]]) {
         H2.cyl(g, 0.2, 0.2, 0.03, M2.bronze, tX + ox, y + 1.33, tZ + oz, 18);
         const boss = new Mesh(new SphereGeometry(0.045, 8, 6), M2.bronze); boss.position.set(tX + ox, y + 1.37, tZ + oz); g.add(boss);
@@ -3382,9 +3377,9 @@
           // ארבעה מגשים גדולים, בכל אחד עשרות חותמות, ומעל כל אחד שמו באותיות גדולות. גודל הדלפק, מקומו וצורת החותמות - בחירת מודל
           const sealsAt = (par, cx, cz, lay) => {
             const tz = cz - 5.6, L = 6.5, Dp = 1.8, Ht = 1.3;
-            H2.box(par, L, 0.14, Dp, M2.cedar, cx, FL + Ht - 0.14, tz);                                  // the top
-            H2.box(par, L - 0.3, Ht - 0.14, Dp - 0.5, M2.cedar, cx, FL, tz);                            // the body
-            H2.box(par, L - 0.1, 0.12, Dp - 0.3, M2.cedar, cx, FL, tz);                                 // הבסיס
+            { const G = [], W = L - 0.3, D2 = Dp - 0.5, h2 = Ht - 0.14, n = 7; for (let i = 0; i < 4; i++) G.push(tm_plank(L, 0.14, Dp / 4 - 0.012).translate(0, Ht - 0.07 - 0.004 * (i % 2), (i + 0.5) * Dp / 4 - Dp / 2));   // FURN_702: דלפק של קרשים, מסגרות ולוחות (עד כאן שלוש תיבות)
+              for (const s of [-1, 1]) { for (let i = 0; i <= n; i++) G.push(tm_plank(0.12, h2 - 0.12, 0.09).translate((i / n - 0.5) * (W - 0.12), h2 / 2 + 0.06, s * D2 / 2)); for (const yy of [0.2, h2 - 0.08]) G.push(tm_plank(W, 0.16, 0.08).translate(0, yy, s * D2 / 2)); for (let i = 0; i < n; i++) G.push(tm_plank(W / n - 0.12, h2 - 0.3, 0.05).translate(((i + 0.5) / n - 0.5) * (W - 0.12), h2 / 2 + 0.02, s * (D2 / 2 - 0.025))); G.push(tm_plank(0.08, h2 - 0.1, D2).translate(s * (W / 2 - 0.04), h2 / 2 + 0.05, 0)); }
+              G.push(tm_plank(L - 0.06, 0.13, Dp - 0.28).translate(0, 0.065, 0)); tm_put(par, tm_mgI(G), M2.cedar, cx, FL, tz); }
             for (const key of ["tk", "ba"]) {
               const S = SEAL_SETS[key], n = S.w.length, sg = new Group(), lay2 = lay.concat([key === "ba" ? "sealsBA" : "sealsTK"]);
               sg.name = "seals-" + key; sg.visible = key === "tk"; par.add(sg); sealGroups[key].push(sg);
@@ -4235,17 +4230,15 @@
         for (const s of [-1, 1]) { mould(LG, pierced, ox + s * 0.5, OY + 1.25, oz, 0); loaf(LG, crust, ox + s * 0.5, OY + 1.25, oz, 0); }
         // the table by the north wall: the first mould, the loaf in it still dough, and the third, with the loaf drawn out
         const tx0 = bx + 0.5, tz0 = bz - 2.5;
-        H2.box(LG, 3.8, 0.12, 1.2, wood, tx0, FL + 1.4, tz0);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) H2.box(LG, 0.14, 1.4, 0.14, wood, tx0 + sx * 1.75, FL, tz0 + sz * 0.45);
+        tm_put(LG, tm_tableG(3.8, 1.2, 1.52), wood, tx0, FL, tz0);   // FURN_702
         mould(LG, gold, tx0 - 1.1, FL + 1.56, tz0, HP); loaf(LG, dough, tx0 - 1.1, FL + 1.56, tz0, HP);
         mould(LG, gold, tx0 + 1.1, FL + 1.56, tz0, HP); loaf(LG, crust, tx0 + 1.1, FL + 1.56, tz0, HP);
         // the board by the west wall: ten loaves ready, five on each shelf
         const sx0 = bx - RMX + 0.7, sz0 = bz + 0.7;
         for (const yy of [1.15, 2.35]) {
-          H2.box(LG, 1.2, 0.1, 4.8, wood, sx0, FL + yy, sz0);
           for (let i = 0; i < 5; i++) loaf(LG, crust, sx0, FL + yy + 0.1, sz0 - 1.8 + i * 0.9, HP);
         }
-        for (const dz of [-2.3, 0, 2.3]) for (const dxp of [-0.5, 0.5]) H2.box(LG, 0.12, 2.35, 0.12, wood, sx0 + dxp, FL, sz0 + dz);
+        tm_put(LG, tm_shelfG(4.8, 1.2, [1.25, 2.45], 2.45), wood, sx0, FL, sz0, Math.PI / 2);   // FURN_702
         // the wood by the south wall
         for (let i = 0; i < 6; i++) { const lg2 = H2.cyl(LG, 0.13, 0.13, 1.6, wood, bx - 1.0 + (i % 3) * 0.3, FL - 0.67 + Math.floor(i / 3) * 0.26, bz + 2.8, 8); lg2.rotation.z = HP; }
         // the baker at the oven, his face to it, drawing a loaf out on his peel ("כשהוא רודה")
@@ -4642,11 +4635,9 @@
       // פתוחה?״): שתי הלשכות סגורות מכל צדיהן ומקורות; עד עכשיו דלתותיהן עמדו פתוחות למחצה, ופנים הלשכה נראה מבחוץ. עכשיו סגורות. רואים
       // את פנימן רק בהסרת הגגות (״פתח את הלשכות״, ומבט המקום) - כלי צפייה
       leaf(1.84, 73.5, FYK + 0.3, -64.85, 0);
-      H2.box(g, 3.9, 1, 2, M2.cedar, icx, FYK + 0.3, -61.3);                 // the bed, along the south wall
-      H2.box(g, 3.7, 0.5, 1.8, clothMat, icx, FYK + 1.3, -61.3);
-      H2.box(g, 0.9, 0.5, 1.8, linenMat, ix0 + 0.6, FYK + 1.8, -61.3);       // the pillow
-      H2.box(g, 1.2, 1.6, 1, cedarDark, ix0 + 0.7, FYK + 0.3, -64.4);        // a chest
-      H2.box(g, 0.8, 0.8, 0.8, M2.cedar, X1 - 0.6, FYK + 0.3, -63.2);        // a stool
+      kohenBed(g, icx, FYK + 0.3, -61.3, Math.PI / 2).scale.set(0.91, 1, 0.92);   // the bed, along the south wall, הראש ב־‎-x   // FURN_702
+      { const ch = tm_chest({ w: 1.0, l: 1.2, h: 1.6, wood: cedarDark, lock: 1, straps: 2 }); ch.position.set(ix0 + 0.7, FYK + 0.3, -64.4); ch.rotation.y = -Math.PI / 2; g.add(ch); }   // a chest
+      tm_put(g, tm_stoolG(0.8, 0.8), M2.cedar, X1 - 0.6, FYK + 0.3, -63.2);        // a stool
       lbl("דירת כהן גדול בשבעת הימים", icx, FYK + 7.3, -62.6, 1.1);
       lbl("לשכת העץ — לשכת כהן גדול (פרהדרין)", icx, 42.8, -67.5, 2);   // over the court's wall, beside the room: over the room itself it would hide it from above
       lbl("פתח לשכת העץ — אל החיל", 74.5, 25, -70.2, 1.2);

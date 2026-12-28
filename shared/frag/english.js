@@ -15,7 +15,7 @@
     if (!TM_EN.on || !root) return; const SKIP = "#tm-xcard .b, #tm-xcard .r, #tm-card .b, #tm-news .bd, .tm-no-en, textarea, input, script, style";
     const one = (n) => { const s = n.nodeValue; if (!s || !/[א-ת]/.test(s)) return; const p = n.parentElement; if (!p || p.closest(SKIP)) return; const e = tm_en(s); if (e === s) return; n.nodeValue = e; p.style.unicodeBidi = "plaintext"; };
     const attr = (el) => { for (const a of ["title", "aria-label", "placeholder"]) { const v = el.getAttribute(a); if (v && /[א-ת]/.test(v)) { const e = tm_en(v); if (e !== v) el.setAttribute(a, e); } } };
-    const walk = (x) => { if (x.nodeType === 3) return one(x); if (x.nodeType !== 1) return; attr(x); const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let q; while ((q = w.nextNode())) if (q.nodeType === 3) one(q); else attr(q); };
+    const walk = (x) => { if (x.nodeType === 3) return one(x); if (x.nodeType !== 1) return; attr(x); const w = document.createTreeWalker(x, 5); let q; while ((q = w.nextNode())) if (q.nodeType === 3) one(q); else attr(q); };
     walk(root); new MutationObserver((L) => { for (const m of L) if (m.type === "characterData") one(m.target); else if (m.type === "attributes") attr(m.target); else for (const a of m.addedNodes) walk(a); }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });
   }
   // ===== ENGLISH_702 END

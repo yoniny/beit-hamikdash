@@ -363,35 +363,9 @@
   }
   // Gold vessels (10:21 "וכל כלי בית יער הלבנון זהב סגור"; "וכל כלי משקה המלך שלמה זהב"): a jug, a goblet, a bowl and a plate (lathe
   // profiles in amot; their forms: model choice, as the book "צורת הכלים והמגינים להמחשה בלבד")
-  function pal_vesselGeos() {
-    // KING_VESSELS_503 (הערות יוני 12.2026, 45: ״כלי המלך שבביתו משום מה מתערבים עם חומר השלחנות, ונראה שיש לכלוך בכלים״): עד כאן
-    // כל כלי היה דופן אחת בלי עובי, ותוכו — הצד האחורי שלה — נראה כהה, ובו השתקפות השולחן. עכשיו לכל כלי דופן בעובי 0.025: הקו עולה
-    // מבחוץ עד השפה, ויורד מבפנים עד קרקעית פנימית, כך שהתוך הוא זהב מואר כמו החוץ
-    const L = (pts) => {
-      const T = 0.025, out = pts.map(([r, y]) => new Vector2(r, y)), inn = [];
-      for (let i = pts.length - 1; i >= 1; i--) inn.push(new Vector2(Math.max(0.001, pts[i][0] - T), Math.max(T, pts[i][1])));
-      inn.push(new Vector2(0, T));
-      return new LatheGeometry(out.concat(inn), 16);
-    };
-    return {
-      jug: L([[0, 0], [0.16, 0], [0.24, 0.12], [0.27, 0.36], [0.2, 0.6], [0.09, 0.74], [0.09, 0.88], [0.15, 0.96]]),
-      goblet: L([[0, 0], [0.15, 0], [0.13, 0.04], [0.035, 0.1], [0.035, 0.3], [0.13, 0.38], [0.18, 0.56]]),
-      bowl: L([[0, 0], [0.2, 0], [0.33, 0.1], [0.4, 0.22]]),
-      plate: L([[0, 0], [0.3, 0], [0.46, 0.05], [0.5, 0.08]])
-    };
-  }
+  function pal_vesselGeos() { return { jug: tm_tableVesselG("jug"), goblet: tm_tableVesselG("goblet"), bowl: tm_tableVesselG("bowl"), plate: tm_tableVesselG("plate") }; }   // FURN_702: חריצים, ידית ופיה; לכל כלי דופן שיש לה עובי, כדי שהתוך יהיה מואר כמו החוץ (KING_VESSELS_503)
   // An oil lampstand (model choice: no source describes the palace lamps): a bronze stand 3.6 high and its flame
-  function pal_lampGeos() {
-    const base = new CylinderGeometry(0.12, 0.45, 0.3, 10);
-    base.translate(0, 0.15, 0);
-    const pole = new CylinderGeometry(0.05, 0.06, 3.1, 6);
-    pole.translate(0, 1.85, 0);
-    const bowl = new CylinderGeometry(0.3, 0.12, 0.2, 10);
-    bowl.translate(0, 3.5, 0);
-    const flame = new ConeGeometry(0.09, 0.32, 6);
-    flame.translate(0, 3.76, 0);
-    return { stand: mergeGeometries([base, pole, bowl]), flame };
-  }
+  function pal_lampGeos() { return tm_oilStandG(); }   // FURN_702
   // ---- 1.0.1-L (FIXES L.57): the golden figures of Solomon's throne - the lions of the verse (I Kings 10:19-20) and the creatures of the
   // midrash (Targum Sheni on Esther 1:2, to which Rashi refers on II Chr 9:19; Esther Rabbah 1:12; Midrash Abba Gorion; Panim Acherim).
   // Their forms are model choices: simple solids merged into one geometry per figure, every figure facing +x (its right side is +z) and
@@ -544,13 +518,7 @@
   }
   // a golden chair, the sitter facing +x (the elders' seats and the two seats beside the throne - Targum Sheni "שבעין כורסוון דדהבא",
   // "ותרתין מותבנין דדהבא"): seat 0.9 x 0.9 at 0.85, a back 1.25 above it with a rounded top, four legs (form: model choice)
-  function pal_chairGeo() {
-    const f = pal_fig();
-    f.box(0.9, 0.1, 0.9, 0, 0.8, 0).box(0.1, 1.15, 0.9, -0.4, 1.425, 0).ell(0.05, 0.12, 0.45, -0.4, 2.0, 0, 0, 0, 0, 8, 4);
-    for (const [x, z] of [[0.38, 0.38], [0.38, -0.38], [-0.38, 0.38], [-0.38, -0.38]]) f.box(0.09, 0.75, 0.09, x, 0.375, z);
-    for (const z of [-0.42, 0.42]) f.box(0.8, 0.07, 0.07, 0, 1.15, z).box(0.07, 0.3, 0.07, 0.36, 1.0, z);   // arm rests
-    return f.geo();
-  }
+  function pal_chairGeo() { const A = tm_armchairG({ w: 0.9, d: 0.9, seat: 0.85, back: 2.05, arm: 1.22, seg: 8 }); return tm_mgN([A.frame, A.trim, A.pad]); }   // FURN_702 (עד כאן: תיבות)
 
   // ---- 1.0.1-L (FIXES L.78-L.81): the parts of the throne's midrashic versions and of the king's ascent (forms: model choices) ----
   // a lion's stretched forepaw on side s (+1 right / -1 left) as a part of its own, its pivot (the shoulder) at the origin - the moving part
@@ -1207,38 +1175,6 @@
   }
   // The carpets' weave (model choice: purple, blue and crimson - ארגמן, תכלת ושני - in lozenges), drawn once into a 256 canvas and
   // repeated every 3 amot
-  function pal_carpetTex() {
-    const s = 256, cv = document.createElement("canvas");
-    cv.width = cv.height = s;
-    const c = cv.getContext("2d");
-    c.fillStyle = "#6a1e3c";
-    c.fillRect(0, 0, s, s);
-    c.strokeStyle = "#2b3d78";
-    c.lineWidth = 14;
-    for (const [x, y] of [[0, s / 2], [s / 2, 0], [s, s / 2], [s / 2, s]]) {
-      c.beginPath();
-      c.moveTo(x - s / 2, y);
-      c.lineTo(x, y - s / 2);
-      c.lineTo(x + s / 2, y);
-      c.lineTo(x, y + s / 2);
-      c.closePath();
-      c.stroke();
-    }
-    c.fillStyle = "#c8a24a";
-    for (const [x, y] of [[s / 2, s / 2], [0, 0], [s, 0], [0, s], [s, s]]) {
-      c.beginPath();
-      c.arc(x, y, 18, 0, 7);
-      c.fill();
-    }
-    c.fillStyle = "rgba(255,240,220,0.08)";
-    for (let i = 0; i < s; i += 4) c.fillRect(0, i, s, 1);
-    const t = new CanvasTexture(cv);
-    t.wrapS = t.wrapT = RepeatWrapping;
-    t.colorSpace = SRGBColorSpace;
-    t.repeat.set(1 / 3, 1 / 3);
-    t.anisotropy = 4;
-    return t;
-  }
 
   async function buildPalace(ctx) {
     const { H, M, CO, LV } = ctx;
@@ -1285,7 +1221,6 @@
     const leaf = new MeshStandardMaterial({ color: 0x4B7A30, roughness: 0.95 });
     const bark = new MeshStandardMaterial({ color: 0x6B4F33, roughness: 1 });
     const flameMat = new MeshStandardMaterial({ color: 0xFFD080, emissive: 0xFF9A2A, emissiveIntensity: 1.8, roughness: 1 });
-    const carpetMat = new MeshStandardMaterial({ map: pal_carpetTex(), roughness: 1 });
     const cushion = new MeshStandardMaterial({ color: 0x6E2350, roughness: 0.95 });   // argaman-purple cushions and covers (model choice)
     const VG = pal_vesselGeos(), LG = pal_lampGeos();
 
@@ -1451,6 +1386,10 @@
       railLine(XL + 0.2, TZ0 - 0.2, XA, TZ0 - 0.2, yMid);         // and its south side (the king's court's wall below it)
       const rm = new Mesh(mergeGeometries(parts), almug); rm.castShadow = true; rm.name = "ascentRails"; almugG.add(rm);
       ctx.shared.kingAscent = { gate: [103, yTop, (NZ + ZM) / 2], runA: [XB, XA, (NZ + ZM) / 2], turn: [(XL + XA) / 2, yMid, ZM], runB: [XA, XB, (ZM + TZ0) / 2], court: [103, Y, TZ0], yTop, yMid, yLow: Y };
+      // ASC_WALK_702 (דיווח, 27.12.2026: ״במדרגות שבין הר הבית לבית המלך יש מקום שבמצב הליכה הוא מועד לנפילה, בין הגרם הראשון לשני, שאין משם אפשרות לעלות״): לרש״י אין מעקה, ומי שסטה נפל אל בין
+      // העלייה לחומת חצר המלך. קירות שקופים בשפות הגלויות, להולך בלבד, בכל שלוש הקריאות
+      { const inv = new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false }), e = 0.1, wl = (x0, x1, z0, z1, y0, y1) => { const q = new Mesh(new BoxGeometry(Math.max(0.06, x1 - x0), y1 - y0, Math.max(0.06, z1 - z0)), inv); q.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); q.userData.noPick = q.userData.walkFloor = true; q.name = "ascentWalkBar"; g.add(q); };
+        wl(XA, XE, ZM, ZM, Y + 0.4, yTop + 4.5); wl(XL, XB, TZ0 - e, TZ0 - e, Y - 1, yMid + 4.5); wl(XL + e, XL + e, NZ, TZ0, yMid - 1, yMid + 4.5); wl(XE - e, XE - e, NZ, ZM, yTop - 1, yTop + 4.5); wl(XE - e, XE - e, ZM, TZ0, Y - 1, Y + 4.5); }
       lbl("העלייה מבית המלך — מעצי אלמוגים, בלי מעלות, ובה מעקה (רלב״ג, מלבי״ם, אברבנאל)", 90, 8, (landZ0 + TZ0) / 2, 5);
       palLabels[palLabels.length - 1].layers = ["palace", "ascentAlmug"];
       delete palLabels[palLabels.length - 1].layer;
@@ -1564,13 +1503,14 @@
     // instanced boxes of several sizes: items [{x, y (= bottom), z, w, h, d, ry?}] grouped by size, one InstancedMesh per size with
     // world-scaled UVs (1.0.1-K: the beams, the deck, the boards, the linings and the furniture)
     const boxes = (parent, mat, items, shadow = true, name = null) => {
-      const by = new Map();
+      const by = new Map(), own = new Map(), out = [];
       for (const it of items) {
+        if (it.geo) { if (!own.has(it.k)) own.set(it.k, []); own.get(it.k).push(it); continue; }   // FURN_702: רהיט שלם (שולחן, ספסל, כיסא) - גאומטריה משלו; y - הרצפה שתחתיו
         const k = it.w.toFixed(3) + "|" + it.h.toFixed(3) + "|" + it.d.toFixed(3);
         if (!by.has(k)) by.set(k, []);
         by.get(k).push(it);
       }
-      const out = [];
+      for (const list of own.values()) { const m = pal_instanced(parent, list[0].geo(), mat, list.map((it) => ({ x: it.x, y: it.y, z: it.z, ry: it.ry || 0 })), shadow); if (name) m.name = name; out.push(m); }
       for (const list of by.values()) {
         const { w, h, d } = list[0];
         const bg = H.uvWorldBox(new BoxGeometry(w, h, d), w, h, d); if (mat && mat.userData && mat.userData.wood) tm_woodUV(bg, w, h, d);   // WOOD_GRAIN_702: הסיבים לאורך הקורה
@@ -1591,14 +1531,12 @@
     };
     // a table: a top 0.15 thick and four legs (more when long), y = the floor under it (model choice for every table in the palace)
     const table = (list, cx, y, cz, lx, lz, h) => {
-      list.push({ x: cx, y: y + h - 0.15, z: cz, w: lx, h: 0.15, d: lz });
-      const nx = lx > 8 ? 3 : 2, nz = lz > 8 ? 3 : 2;
-      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-        if (i > 0 && i < nx - 1 && j > 0 && j < nz - 1) continue;
-        list.push({ x: cx - lx / 2 + 0.3 + i * (lx - 0.6) / (nx - 1), y, z: cz - lz / 2 + 0.3 + j * (lz - 0.6) / (nz - 1), w: 0.25, h: h - 0.15, d: 0.25 });
-      }
+      list.push({ x: cx, y, z: cz, k: "table|" + lx + "|" + lz + "|" + h, geo: () => tm_tableG(lx, lz, h) });   // FURN_702 (עד כאן: תיבה, ורגליים מרובעות)
     };
     // vessels on a table top: n along the table's long axis, alternating sides (the types cycle; model choice)
+    // FURN_702: כיסא ידיות של ארז, עטוריו זהב וכר עליו: המושב 1.22, המשענת 3.12, הידיות 1.92 (המידות שהיו); fx - לאן פניו (‎±1)
+    const summerSeat = (W, G, x, y, z, fx) => { const it = { x, y, z, ry: fx > 0 ? 0 : Math.PI }; W.push(it); G.push(it); }, SEAT = { w: 1.4, d: 1.4, seat: 1.22, back: 3.12, arm: 1.95 };
+    const summerSeats = (grp, W, G) => { const A = tm_armchairG(SEAT); void G; pal_instanced(grp, A.frame, M.cedar, W, true).name = "forestSummerSeats"; pal_instanced(grp, A.trim, M.gold, W, true).name = "forestSummerSeatsGold"; pal_instanced(grp, A.pad, cushion, W, false).name = "forestSummerPads"; };
     const VTYPES = ["jug", "goblet", "bowl", "goblet", "plate", "goblet"];
     const vessels = { jug: new Map(), goblet: new Map(), bowl: new Map(), plate: new Map() };   // type -> parent -> items
     const putVessels = (parent, cx, y, cz, along, len, n, spread = 0.45) => {
@@ -3205,25 +3143,31 @@
     boxes(forestRashi, deckMat, deckItems, true, "rashiUpperFloor");
     { const sg = H.stairs(forestRashi, { width: ST.x1 - ST.x0, totalRise: yUp - Y, steps: ST.n, dir: "N", x: (ST.x0 + ST.x1) / 2, y: Y, z: ST.z1, tread: ST.tr, mat: M.cedar }); sg.name = "rashiStairs";
       // המעקה ממערב לפתח, על הרצפה העליונה: עמודונים, ומאחז; וקיר שקוף 3.6 גובה לפניו (ההולך מדלג על מכשול נמוך)
-      const xr = ST.x0 - 0.26, rl = zIn1 - ST.z0;
-      const rail = [];
-      for (let k = 0; k <= 6; k++) rail.push({ x: xr, y: yUp, z: ST.z0 + 0.3 + k * (rl - 0.6) / 6, w: 0.14, h: 1.1, d: 0.14 });
-      boxes(forestRashi, M.cedar, rail, true, "rashiStairRailPosts");
-      boxes(forestRashi, M.cedar, [{ x: xr, y: yUp + 1.05, z: (ST.z0 + zIn1) / 2, w: 0.12, h: 0.1, d: rl }], true, "rashiStairRail");
-      const wb = new Mesh(new BoxGeometry(0.06, 3.6, rl), new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false }));
-      wb.position.set(xr, yUp + 1.8, (ST.z0 + zIn1) / 2); wb.userData.noPick = true; wb.userData.walkFloor = true; wb.name = "rashiStairWalkBar"; forestRashi.add(wb);
+      // FOREST_WALK_702 (דיווחים, 27.12.2026: ״באמצע העליה נפלתי מהמדרגות לצד ימין ונתקעתי״; ״כשאני ממשיך כאן ישר אני פתאום נופל לקומה מתחת״): המעקה - גם ממזרח (בקומה התחתונה עומדים שם רק
+      // עמודים, ולא כותל), וההולך בקומה העליונה עומד על משטח רציף אחד (שקוף), ולא על כל קרש לבדו - בין הקרשים רווח דק, ומי שעבר עליו בדיוק נפל
+      const rl = zIn1 - ST.z0, inv0 = new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false });
+      for (const xr of [ST.x0 - 0.26, ST.x1 + 0.26]) {
+        const rail = [];
+        for (let k = 0; k <= 6; k++) rail.push({ x: xr, y: yUp, z: ST.z0 + 0.3 + k * (rl - 0.6) / 6, w: 0.14, h: 1.1, d: 0.14 });
+        boxes(forestRashi, M.cedar, rail, true, "rashiStairRailPosts");
+        boxes(forestRashi, M.cedar, [{ x: xr, y: yUp + 1.05, z: (ST.z0 + zIn1) / 2, w: 0.12, h: 0.1, d: rl }], true, "rashiStairRail");
+        const wb = new Mesh(new BoxGeometry(0.06, 3.6, rl), inv0);
+        wb.position.set(xr, yUp + 1.8, (ST.z0 + zIn1) / 2); wb.userData.noPick = true; wb.userData.walkFloor = true; wb.name = "rashiStairWalkBar"; forestRashi.add(wb);
+      }
+      for (const [xa, xb, za, zb] of [[RX[0], ST.x0 - 0.16, zIn0, zIn1], [ST.x1 + 0.16, RX[3], zIn0, zIn1], [ST.x0 - 0.16, ST.x1 + 0.16, zIn0, ST.z0]]) { const q = new Mesh(new BoxGeometry(xb - xa, 0.02, zb - za), inv0); q.position.set((xa + xb) / 2, yUp - 0.01, (za + zb) / 2); q.userData.noPick = q.userData.walkFloor = true; q.name = "rashiUpperWalkFloor"; forestRashi.add(q); }
       // STAIR_RAIL_503 (יוני: ״תוסיף מעקה למדרגות״): מעקה ארז לאורך הצד הפתוח של המדרגות (ממערב; ממזרח - כותל הקורות): עמודון בכל מעלה רביעית,
       // ומאחז נוטה כשיפוע המדרגות, 1.1 מעל המעלות; וקיר שקוף מעל כל מעלה (הוא נמדד מן המעלה - העולה עובר, ואינו נופל ממנה)
-      const rise = (yUp - Y) / ST.n, xs = ST.x0 - 0.08, inv = new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false });
-      const sp = [];
-      for (let i = 0; i < ST.n; i += 4) sp.push({ x: xs, y: Y + (i + 1) * rise, z: ST.z1 - (i + 0.5) * ST.tr, w: 0.14, h: 1.1, d: 0.14 });
-      sp.push({ x: xs, y: yUp, z: ST.z0 + 0.3, w: 0.14, h: 1.1, d: 0.14 });
-      boxes(forestRashi, M.cedar, sp, true, "rashiStairSideRailPosts");
-      const run = ST.n * ST.tr, rl2 = Math.hypot(run, yUp - Y);
-      const hr = new Mesh(new BoxGeometry(0.12, 0.1, rl2), M.cedar); hr.rotation.x = Math.atan2(yUp - Y, run);
-      hr.position.set(xs, (Y + yUp) / 2 + 0.5 * rise + 1.1, (ST.z0 + ST.z1) / 2); hr.castShadow = true; hr.name = "rashiStairSideRail"; forestRashi.add(hr);
-      for (let i = 0; i < ST.n; i++) { const b2 = new Mesh(new BoxGeometry(0.06, 3.6, ST.tr), inv); b2.position.set(xs, Y + (i + 1) * rise + 0.45 + 1.8, ST.z1 - (i + 0.5) * ST.tr);
-        b2.userData.noPick = true; b2.userData.walkFloor = true; b2.name = "rashiStairSideWalkBar"; forestRashi.add(b2); } }
+      const rise = (yUp - Y) / ST.n, inv = inv0;
+      for (const xs of [ST.x0 - 0.08, ST.x1 + 0.08]) {   // FOREST_WALK_702: משני הצדדים (עד כאן - ממערב בלבד)
+        const sp = [];
+        for (let i = 0; i < ST.n; i += 4) sp.push({ x: xs, y: Y + (i + 1) * rise, z: ST.z1 - (i + 0.5) * ST.tr, w: 0.14, h: 1.1, d: 0.14 });
+        sp.push({ x: xs, y: yUp, z: ST.z0 + 0.3, w: 0.14, h: 1.1, d: 0.14 });
+        boxes(forestRashi, M.cedar, sp, true, "rashiStairSideRailPosts");
+        const run = ST.n * ST.tr, rl2 = Math.hypot(run, yUp - Y);
+        const hr = new Mesh(tm_plank(0.12, 0.1, rl2), M.cedar); hr.rotation.x = Math.atan2(yUp - Y, run);
+        hr.position.set(xs, (Y + yUp) / 2 + 0.5 * rise + 1.1, (ST.z0 + ST.z1) / 2); hr.castShadow = true; hr.name = "rashiStairSideRail"; forestRashi.add(hr);
+        for (let i = 0; i < ST.n; i++) { const b2 = new Mesh(new BoxGeometry(0.06, 3.6, ST.tr), inv); b2.position.set(xs, Y + (i + 1) * rise + 0.45 + 1.8, ST.z1 - (i + 0.5) * ST.tr);
+          b2.userData.noPick = true; b2.userData.walkFloor = true; b2.name = "rashiStairSideWalkBar"; forestRashi.add(b2); } } }
     // the upper walls (Rashi 7:3 "מחצות עליונות שעל הכרותות... כלן פתחים וחלונות"; 7:6 "העמודים לארג בהן צלעות"; the book: close-set
     // logs): 48 logs 2 thick per row, 17.5 high (y 1.5..19). Openings (in logs; model choice after the book's drawing): the two outer
     // walls have 6 lower windows 4 x 3 (sill 3.5 above the floor) and 6 upper windows 2 x 3.5 (sill 10), staggered; the two inner walls
@@ -3338,15 +3282,9 @@
       for (const [xa, xb] of halls3) { const cx = (xa + xb) / 2;
         for (const tz of [486, 532]) for (const sd of [-1, 1]) for (const dz of [-4, 0, 4]) {
           const z = tz + dz, x = cx + sd * 2.2, fx = -sd;   // fx: לאן פניו (אל השולחן; השולחן 2.5 רוחבו)
-          seatW.push({ x, y: yUp + 1.0, z, w: 1.4, h: 0.22, d: 1.4 });                                  // המושב
-          for (const [lx, lz] of [[-0.6, -0.6], [-0.6, 0.6], [0.6, -0.6], [0.6, 0.6]]) seatW.push({ x: x + lx, y: yUp, z: z + lz, w: 0.16, h: 1.0, d: 0.16 });   // הרגליים
-          seatW.push({ x: x - fx * 0.65, y: yUp + 1.22, z, w: 0.16, h: 1.9, d: 1.4 });                    // המשענת
-          for (const az of [-0.62, 0.62]) seatW.push({ x, y: yUp + 1.22, z: z + az, w: 1.3, h: 0.7, d: 0.14 });   // מסעדי הידיים
-          seatG.push({ x: x - fx * 0.65, y: yUp + 3.12, z, w: 0.22, h: 0.14, d: 1.5 });                   // עטרת זהב בראש המשענת
-          seatG.push({ x, y: yUp + 1.2, z, w: 1.44, h: 0.04, d: 1.44 });                                 // שפת זהב למושב
+          summerSeat(seatW, seatG, x, yUp, z, fx);   // FURN_702 (עד כאן: תיבות)
         } }
-      boxes(forestRashi, M.cedar, seatW, true, "forestSummerSeats");
-      boxes(forestRashi, M.gold, seatG, true, "forestSummerSeatsGold");
+      summerSeats(forestRashi, seatW, seatG);
       vlbl("forestRashi", "כסאות המלכים בבית הקיץ — ״בית מקרת מלכיא״ (רש״י ז, ב), ״בית הקיץ הוא עשוי לאויר״ (ז, ג); צורתם — בחירת מודל", X, yUp + 7, 532, 2.2);
     }
     // אולם העמודים in this reading (Rashi 7:6 "אולם עשה לפני העמודים האלה, מבוא לבית, חמשים אמה ארכו, לרחבו של בית... ושלשים רחבו";
@@ -3502,15 +3440,9 @@
       const sW = [], sG = [];
       for (const [tx, ty, tz] of tabs) for (const sd of [-1, 1]) for (const dz of [-4, 0, 4]) {
         const z = tz + dz, x = tx + sd * 2.2, fx = -sd;
-        sW.push({ x, y: ty + 1.0, z, w: 1.4, h: 0.22, d: 1.4 });
-        for (const [lx, lz] of [[-0.6, -0.6], [-0.6, 0.6], [0.6, -0.6], [0.6, 0.6]]) sW.push({ x: x + lx, y: ty, z: z + lz, w: 0.16, h: 1.0, d: 0.16 });
-        sW.push({ x: x - fx * 0.65, y: ty + 1.22, z, w: 0.16, h: 1.9, d: 1.4 });
-        for (const az of [-0.62, 0.62]) sW.push({ x, y: ty + 1.22, z: z + az, w: 1.3, h: 0.7, d: 0.14 });
-        sG.push({ x: x - fx * 0.65, y: ty + 3.12, z, w: 0.22, h: 0.14, d: 1.5 });
-        sG.push({ x, y: ty + 1.2, z, w: 1.44, h: 0.04, d: 1.44 });
+        summerSeat(sW, sG, x, ty, z, fx);   // FURN_702
       }
-      boxes(grp, M.cedar, sW, true, "forestSummerSeats");
-      boxes(grp, M.gold, sG, true, "forestSummerSeatsGold");
+      summerSeats(grp, sW, sG);
       if (tabs.length) vlbl(lb, "כסאות המלכים — ״להכניס שם האויר״ (מצודת דוד ז, ב); צורתם — בחירת מודל", tabs[0][0] + 7, tabs[0][1] + 7, tabs[0][2], 2.2);
     }
 
@@ -3694,15 +3626,15 @@
     // the dining hall (x 66..94.25): the king's table on a dais at the head, his gold chair, two long tables with benches for "his
     // servants" (Malbim: seated by rank), gold vessels (10:21), a carpet between the tables, four lamps
     // 1.0.1-K review (palace-courts-3): the dais x 66..72 (it ended at 71, so the table's east legs, x 71.08..71.33, stood 0.5 in the air)
-    kFurn.push({ x: 69, y: FL, z: 384.5, w: 6, h: 0.5, d: 12 });                   // the dais (model choice)
+    kFurn.push({ x: 69, y: FL, z: 384.5, w: 5.9, h: 0.42, d: 11.9 });              // the dais (model choice)
+    tm_deckDress(g, { x0: 66, x1: 72, z0: 378.5, z1: 390.5, y: FL + 0.5, mat: M.cedar, along: "z", sides: { N: FL, S: FL, E: FL, W: FL }, name: "kingDais" });   // TIMBER_702: קרשים
     table(kFurn, 70.5, FL + 0.5, 384.5, 2, 7, 1.5);                                // the king's table (x 69.5..71.5, all four legs on the dais)
-    kGold.push({ x: 67.4, y: FL + 0.5, z: 384.5, w: 1.4, h: 1.0, d: 1.4 }, { x: 66.6, y: FL + 0.5, z: 384.5, w: 0.2, h: 2.8, d: 1.4 });    // the king's chair: seat, back
+    { const A = tm_armchairG({ w: 1.5, d: 1.5, seat: 1.0, back: 2.8, arm: 1.65 }), at = [67.32, FL + 0.5, 384.5]; for (const [ge, m, n] of [[A.frame, gold, "kingChair"], [A.trim, gold, "kingChairTrim"], [A.pad, cushion, "kingChairPad"]]) { const q = new Mesh(ge, m); q.position.set(...at); q.name = n; q.receiveShadow = true; g.add(q); } }   // the king's chair   // FURN_702 (עד כאן: תיבות)
     // KING_ARMS_503 (הערות יוני 12.2026, 45: ״הוסף ידיות לכסא המלך בביתו״): שתי ידיות — עמוד קדמי ומשענת עליו, מן הגב עד שפת המושב (בחירת מודל)
-    for (const sz of [-0.62, 0.62]) kGold.push({ x: 68.0, y: FL + 1.5, z: 384.5 + sz, w: 0.14, h: 0.55, d: 0.14 }, { x: 67.38, y: FL + 2.05, z: 384.5 + sz, w: 1.38, h: 0.1, d: 0.22 });
     putVessels(g, 70.5, FL + 2.0, 384.5, "z", 6, 5, 0.35);
     for (const tz of [379.5, 389.5]) {
       table(kFurn, 83, FL, tz, 18, 2.5, 1.5);
-      for (const s of [-1, 1]) kFurn.push({ x: 83, y: FL, z: tz + s * 2.05, w: 18, h: 0.9, d: 0.8 });   // benches
+      for (const s of [-1, 1]) kFurn.push({ x: 83, y: FL, z: tz + s * 2.05, ry: Math.PI / 2, k: "bench18", geo: () => tm_benchG(18, 0.8, 0.9) });   // benches   // FURN_702
       putVessels(g, 83, FL + 1.5, tz, "x", 16, 16, 0.55);
     }
     carpets.push({ x: 82.5, y: FL, z: 384.5, w: 20, d: 2.6 });
@@ -3713,17 +3645,14 @@
     carpets.push({ x: KC, y: FL, z: 384.5, w: 3, d: 23 });
     for (const [lx, lz] of [[97, 374.2], [109, 374.2], [97, 394.8], [109, 394.8]]) lamps.push({ x: lx, y: FL, z: lz });
     // the bedchamber (x 111.75..125.25): the bed (cedar frame, a gold head-board, a purple cover; Song 3:7), a chest, a carpet, lamps
-    kFurn.push({ x: 118.5, y: FL, z: 376.5, w: 5, h: 1.2, d: 7 });                  // the bed frame, its head at the north wall
-    kCushion.push({ x: 118.5, y: FL + 1.2, z: 376.75, w: 4.8, h: 0.35, d: 6.5 });  // the cover
-    kGold.push({ x: 118.5, y: FL, z: 372.85, w: 5.2, h: 3.2, d: 0.3 });            // the head-board
-    kFurn.push({ x: 113.6, y: FL, z: 393.6, w: 2.5, h: 1.6, d: 1.6 });             // a chest
+    { const B = tm_bedG({ w: 5, d: 7, h: 1.2, H: 3.2 }), linen = new MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.96 }); for (const [ge, m, n] of [[B.frame, M.cedar, "kingBed"], [B.head, gold, "kingBedHead"], [B.mat, linen, "kingBedMat"], [B.cover, cushion, "kingBedCover"], [B.pillows, linen, "kingBedPillows"]]) { const q = new Mesh(ge, m); q.position.set(118.5, FL, 376.5); q.name = n; q.castShadow = q.receiveShadow = true; g.add(q); }   // the bed, its head at the north wall   // FURN_702 (עד כאן: שלוש תיבות)
+      const ch = tm_chest({ w: 1.6, l: 2.5, h: 1.6, wood: M.cedar, lock: 1 }); ch.position.set(113.6, FL, 393.6); ch.rotation.y = Math.PI / 2; ch.name = "kingChest"; g.add(ch); }   // a chest
     carpets.push({ x: 118.5, y: FL, z: 385.5, w: 9, d: 6 });
     for (const [lx, lz] of [[113.3, 374.2], [123.7, 374.2]]) lamps.push({ x: lx, y: FL, z: lz });
     lbl("בית המלך — חדר המשכב (שיר השירים ג, ז)", 118.5, Y + 9, 384.5, 2.2);
     // the sitting room (x 126.75..140): two couches with purple cushions, a low table with vessels, a carpet, lamps
     for (const cz of [378, 391]) {
-      kFurn.push({ x: 138.3, y: FL, z: cz, w: 2.2, h: 1.0, d: 6 });
-      kCushion.push({ x: 138.3, y: FL + 1.0, z: cz, w: 2.0, h: 0.3, d: 5.8 });
+      const C = tm_couchG(2.2, 1.0, 6); for (const [ge, m, n] of [[C.frame, M.cedar, "kingCouch"], [C.soft, cushion, "kingCouchSoft"]]) { const q = new Mesh(ge, m); q.position.set(138.3, FL, cz); q.name = n; q.receiveShadow = true; g.add(q); }   // FURN_702
     }
     table(kFurn, 134, FL + 0.04, 384.5, 2, 3, 1.0);                               // on the carpet
     putVessels(g, 134, FL + 1.04, 384.5, "z", 2.4, 3, 0.3);
@@ -3760,9 +3689,7 @@
       pal_instanced(g, LG.flame, flameMat, lamps.map((p) => ({ x: p.x, y: p.y, z: p.z })), false).name = "lampFlames";
     }
     for (const c of carpets) {
-      const m = H.box(g, c.w, 0.04, c.d, carpetMat, c.x, c.y, c.z);
-      m.castShadow = false;
-      m.name = "carpet";
+      const m = tm_carpet(c.w, c.d); m.position.set(c.x, c.y, c.z); g.add(m);   // FURN_702: שדה, מסגרת וגדילים (עד כאן: לוח חלק)
     }
     pal_instanced(g, pillarGeo(20), M.cedar, P20.map((p) => ({ x: p.x, y: Y + 10, z: p.z })));
     try {
@@ -3976,12 +3903,13 @@
       };
       const thrA1 = [0, 0, 0], thrA2 = [0, 0, 0], thrA3 = [0, 0, 0];   // reused: no allocation per frame
       const A1 = () => thrSide(-1, 0, thrA1), A2 = () => thrSide(1, 0, thrA2);
+      const thrSlow = () => (ctx.shared && ctx.shared.demoSlow) || 1.5, thrFrac = (q) => (q.running || q.paused) && q.duration > 0 ? Math.max(0, Math.min(1, (q.elapsed() || 0) / q.duration)) : -1;   // DEMO_SCRUB_702
       (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push(   // 1.3.4: any switch stops the scene
         // DEMO_PAUSE_207: a paused scene still counts as running (a switch ends it); the bar resumes it or starts it again
         { id: "palaceThroneAscent", running: () => thrAPI.ascent.running || thrAPI.ascent.paused, stop: () => { thrAPI.ascent.reset(); const R = ctx.shared.__thrRestore; if (R) { ctx.shared.__thrRestore = null; R(); } },   /* FABLE_700 (11) */
-          pause: () => thrAPI.ascent.pause(), resume: () => thrAPI.ascent.resume(), paused: () => thrAPI.ascent.paused, restart: () => thrAPI.ascent.start() },
+          pause: () => thrAPI.ascent.pause(), resume: () => thrAPI.ascent.resume(), paused: () => thrAPI.ascent.paused, restart: () => thrAPI.ascent.start(), frac: () => thrFrac(thrAPI.ascent), total: () => thrAPI.ascent.duration * 1000 * thrSlow() },   // DEMO_SCRUB_702
         { id: "palaceThroneWitnesses", running: () => thrAPI.witnesses.running || thrAPI.witnesses.paused, stop: () => { thrAPI.witnesses.reset(); const R = ctx.shared.__thrRestore; if (R) { ctx.shared.__thrRestore = null; R(); } },   /* FABLE_700 (11) */
-          pause: () => thrAPI.witnesses.pause(), resume: () => thrAPI.witnesses.resume(), paused: () => thrAPI.witnesses.paused, restart: () => thrAPI.witnesses.start() });
+          pause: () => thrAPI.witnesses.pause(), resume: () => thrAPI.witnesses.resume(), paused: () => thrAPI.witnesses.paused, restart: () => thrAPI.witnesses.start(), frac: () => thrFrac(thrAPI.witnesses), total: () => thrAPI.witnesses.duration * 1000 * thrSlow() });
       ctx.shared.modelButtons.push({
         id: "palaceThroneAscent", label: "הצג את עליית המלך לכסא", labelOn: "עצור את העלייה", maxDist: 150, layer: "palace",
         title: "מציג את עליית המלך לכסא (המלך בלבוש מלכות) לפי המדרש שנבחר בתפריט, תחת ״שיטות ומחלוקות״: בכל מעלה חוזר גלגל המנגנון — ״חוזר הגלגל בתוך המגנון״ (מדרש אבא גוריון) — והארי פושט את ידו והנשר את כנפו לקראת העולה, ״והארי, פושט את ידו של ימין, והנשר גפו של שמאל... והנשר פושט גפו של ימין, והארי ידו של שמאל״ (אבא גוריון; אסתר רבה א, יב ״עלה במעלה הראשונה והארי פושט לו יד, ובשניה נשר פושט לו יד״); ובסוף יונת הזהב פותחת את הארון ומביאה את ספר התורה אל ידו של המלך. לתרגום שני: בכל מעלה שתי החיות שבה פושטות לו יד (בראשונה השור והארי), הנשרים מושיבים אותו, הנשר הגדול מניח את הכתר, והאריות מזלפים בשמים. בסוף הכל חוזר למנוחה.",

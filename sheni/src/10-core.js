@@ -513,6 +513,7 @@
   //@@include rock-kit
   //@@include chest-kit
   //@@include timber-kit
+  //@@include furn-kit
   //@@include goods-kit
   //@@include vine-kit
   //@@include inn-house

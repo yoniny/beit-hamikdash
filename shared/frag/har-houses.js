@@ -20,16 +20,22 @@
     return (har_mats.m = {
       wd: M.cedar, wd2: new MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.8 }), cloth: new MeshStandardMaterial({ color: 0x7a2a22, roughness: 0.92 }),
       blue: new MeshStandardMaterial({ color: 0x2b3a78, roughness: 0.9 }), brass: new MeshStandardMaterial({ color: 0xb8923a, roughness: 0.4, metalness: 0.5 }),
-      paper: new MeshStandardMaterial({ color: 0xeee6cf, roughness: 0.8 }), rod: new MeshStandardMaterial({ color: 0x3e2a18, roughness: 0.7 })
+      paper: new MeshStandardMaterial({ color: 0xeee6cf, roughness: 0.8 }), rod: new MeshStandardMaterial({ color: 0x3e2a18, roughness: 0.7 }),
+      cloth2: new MeshStandardMaterial({ color: 0x7a2a22, roughness: 0.94, side: DoubleSide }), blue2: new MeshStandardMaterial({ color: 0x2b3a78, roughness: 0.92, side: DoubleSide }), flame: new MeshBasicMaterial({ color: 0xffd98a })
     });
   }
   // מגילה פתוחה על שולחן: היריעה, ומשני צדיה הגלילים. ax "x" - הגלילים לאורך x
   function har_openScroll(tmp, H, q, x, y, z, w, d, ax) {
     H.box(tmp, w, 0.035, d, q.paper, x, y, z);
+    { const ink = new Mesh(new PlaneGeometry(1, 1), har_ink()); ink.rotation.x = -Math.PI / 2; if (ax === "x") { ink.scale.set(w * 0.9, d * 0.72, 1); } else { ink.scale.set(d * 0.9, w * 0.72, 1); ink.rotation.z = Math.PI / 2; } ink.position.set(x, y + 0.04, z); tmp.add(ink); }   // FURN_702: שורות הכתב (בלי אותיות)
     for (const s of [-1, 1]) {
-      const roll = new Mesh(new CylinderGeometry(0.085, 0.085, (ax === "x" ? w : d) - 0.04, 10), q.paper), rod = new Mesh(new CylinderGeometry(0.03, 0.03, (ax === "x" ? w : d) + 0.26, 8), q.rod);
+      const roll = new Mesh(new CylinderGeometry(0.085, 0.085, (ax === "x" ? w : d) - 0.04, 16), q.paper), rod = new Mesh(tm_turn([[0.02, 0], [0.045, 0.02], [0.05, 0.06], [0.03, 0.09], [0.03, (ax === "x" ? w : d) + 0.17], [0.05, (ax === "x" ? w : d) + 0.2], [0.045, (ax === "x" ? w : d) + 0.24], [0.02, (ax === "x" ? w : d) + 0.26]], 10).translate(0, -((ax === "x" ? w : d) + 0.26) / 2, 0), q.rod);
       for (const m of [roll, rod]) { if (ax === "x") { m.rotation.z = Math.PI / 2; m.position.set(x, y + 0.09, z + s * d / 2); } else { m.rotation.x = Math.PI / 2; m.position.set(x + s * w / 2, y + 0.09, z); } tmp.add(m); }
     }
+  }
+  function har_ink() {   // עמודי כתב של מגילה: שורות דקות של דיו, בלי אותיות
+    if (har_ink.M) return har_ink.M; const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d"); let q = 97; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; x.fillStyle = "#33261a"; for (let k = 0; k < 3; k++) for (let i = 0; i < 14; i++) { let u = 8 + k * 84; const e = u + 72; while (u < e) { const l = 3 + r() * 9; x.globalAlpha = 0.45 + 0.35 * r(); x.fillRect(u, 8 + i * 8.2, Math.min(l, e - u), 2.6); u += l + 2.2; } }
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return (har_ink.M = new MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }));
   }
   function har_synagogue(C, SY, X, Z, W, D) {
     const { H, M, y0 } = C, q = har_mats(M), tmp = new Group(), FL = y0 + 0.22;
@@ -37,29 +43,35 @@
     // ההיכל, על שתי מעלות, באמצע הכותל המערבי: ארון עץ, שתי דלתות ולפניהן פרוכת, ומעליו כרכוב
     bx(2.6, 0.3, 5.0, M.stoneSmooth, xw + 1.3, FL, 0); bx(1.9, 0.3, 4.2, M.stoneSmooth, xw + 0.95, FL + 0.3, 0);
     const HF = FL + 0.6;
-    bx(1.15, 0.35, 3.1, q.wd2, xw + 0.58, HF, 0); bx(1.05, 4.6, 0.3, q.wd, xw + 0.53, HF + 0.35, -1.4); bx(1.05, 4.6, 0.3, q.wd, xw + 0.53, HF + 0.35, 1.4); bx(0.8, 4.6, 2.6, q.wd2, xw + 0.4, HF + 0.35, 0);
-    bx(1.25, 0.3, 3.4, q.wd2, xw + 0.63, HF + 4.95, 0); bx(1.1, 0.55, 2.4, q.wd, xw + 0.55, HF + 5.25, 0); bx(0.95, 0.4, 1.3, q.wd, xw + 0.48, HF + 5.8, 0);
-    for (const s of [-1, 1]) { bx(0.06, 4.1, 1.22, q.wd, xw + 0.84, HF + 0.5, s * 0.63); bx(0.05, 1.7, 0.86, q.wd2, xw + 0.88, HF + 0.75, s * 0.63); bx(0.05, 1.5, 0.86, q.wd2, xw + 0.88, HF + 2.75, s * 0.63); }
-    bx(0.08, 0.08, 2.9, q.brass, xw + 1.02, HF + 4.72, 0);
-    for (const s of [-1, 1]) { bx(0.07, 4.0, 0.62, q.blue, xw + 1.02, HF + 0.72, s * 1.06); bx(0.08, 0.14, 0.62, q.brass, xw + 1.025, HF + 0.72, s * 1.06); }   // הפרוכת, פתוחה לשני הצדדים
+    // FURN_702: בסיס וכרכובים מעוצבים, שני עמודים חרוטים, גמלון, דלתות של קרשים ופרוכת בקפלים (עד כאן: תיבות חלקות; המידות - כמו שהיו)
+    const ge = (g, mat, x, y, z) => { const m = new Mesh(g, mat); m.position.set(X + x, y, Z + z); tmp.add(m); return m; };
+    ge(tm_vkBox(1.25, 3.3, 0.03, [[0, 0], [0, 0.16], [0.03, 0.19], [0.05, 0.25], [0.1, 0.29], [0.1, 0.35]], { top: true }), q.wd2, xw + 0.63, HF, 0); bx(1.05, 4.6, 0.3, q.wd, xw + 0.53, HF + 0.35, -1.4); bx(1.05, 4.6, 0.3, q.wd, xw + 0.53, HF + 0.35, 1.4); bx(0.8, 4.6, 2.6, q.wd2, xw + 0.4, HF + 0.35, 0);
+    ge(tm_vkBox(1.42, 3.62, 0.03, [[0.24, 0], [0.2, 0.05], [0.16, 0.07], [0.14, 0.12], [0.06, 0.17], [0.02, 0.2], [0, 0.23], [0, 0.29], [0.05, 0.32]], { top: true, bot: true }), q.wd2, xw + 0.71, HF + 4.95, 0);
+    { const S = new Shape(); S.moveTo(-1.55, 0); S.lineTo(1.55, 0); S.bezierCurveTo(1.5, 0.3, 1.05, 0.28, 0.85, 0.42); S.bezierCurveTo(0.6, 0.6, 0.5, 0.95, 0, 1.0); S.bezierCurveTo(-0.5, 0.95, -0.6, 0.6, -0.85, 0.42); S.bezierCurveTo(-1.05, 0.28, -1.5, 0.3, -1.55, 0); ge(new ExtrudeGeometry(S, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 12, steps: 1 }).rotateY(Math.PI / 2), q.wd, xw + 0.35, HF + 5.27, 0);
+      for (let i = 0; i < 8; i++) ge(new SphereGeometry(0.11, 8, 5).scale(0.45, 1.3, 0.6).translate(0, 0.2, 0).rotateX(i / 8 * 6.28318), q.brass, xw + 0.91, HF + 5.72, 0); ge(new SphereGeometry(0.1, 12, 8).scale(0.6, 1, 1), q.brass, xw + 0.92, HF + 5.72, 0); }
+    for (const s of [-1, 1]) { ge(tm_turn([[0.16, 0], [0.17, 0.1], [0.12, 0.16], [0.15, 0.22], [0.1, 0.3], [0.115, 0.5], [0.12, 1.4], [0.105, 3.7], [0.14, 3.78], [0.1, 3.86], [0.13, 4.05], [0.19, 4.35], [0.19, 4.6]], 18), q.wd, xw + 1.1, HF + 0.35, s * 1.4);
+      const D2 = tm_doorDress(1.2, 4.1, 0.08, "wood"), r = s * Math.PI / 2; if (D2.trim) D2.trim.scale(0.86, 1, 1);   // (הטבעות לא נפגשות באמצע)
+      bx(0.06, 4.1, 1.2, q.wd, xw + 0.84, HF + 0.5, s * 0.63); for (const [g, mt] of [[D2.body, q.wd], [D2.trim, q.brass]]) if (g) ge(g.rotateY(r), mt, xw + 0.84, HF + 0.5, s * 1.23); }
+    ge(tm_turn([[0.03, 0], [0.07, 0.03], [0.07, 0.09], [0.035, 0.13], [0.035, 2.87], [0.07, 2.91], [0.07, 2.97], [0.03, 3.0]], 12).rotateX(Math.PI / 2), q.brass, xw + 1.3, HF + 4.72, -1.5);
+    for (const s of [-1, 1]) { ge(tm_drapeG(0.7, 4.0, 4, 0.055, 2 + s).rotateY(Math.PI / 2), q.blue2, xw + 1.3, HF + 0.72, s * 1.05); ge(tm_drapeG(0.7, 0.16, 4, 0.057, 2 + s).rotateY(Math.PI / 2), q.brass, xw + 1.306, HF + 0.6, s * 1.05); }   // הפרוכת, פתוחה לשני הצדדים
     // הזקנים: ספסל משני צדי ההיכל, גבו אל הכותל, פניהם אל העם
-    for (const s of [-1, 1]) { bx(1.5, 0.3, 3.9, M.stoneSmooth, xw + 0.75, FL, s * (D / 2 - 1.2 - 1.95)); bx(0.75, 0.12, 3.6, q.wd, xw + 0.5, FL + 1.1, s * (D / 2 - 1.2 - 1.95)); bx(0.1, 1.5, 3.6, q.wd2, xw + 0.08, FL + 1.1, s * (D / 2 - 1.2 - 1.95)); for (const e of [-1, 0, 1]) bx(0.65, 0.8, 0.12, q.wd2, xw + 0.5, FL + 0.3, s * (D / 2 - 1.2 - 1.95) + e * 1.7); }
+    for (const s of [-1, 1]) { bx(1.5, 0.3, 3.9, M.stoneSmooth, xw + 0.75, FL, s * (D / 2 - 1.2 - 1.95)); ge(tm_settleG(3.6, 0.75, 0.92, 2.3), q.wd, xw + 0.55, FL + 0.3, s * (D / 2 - 1.2 - 1.95)); }
     // התיבה: לפני ההיכל, על הארץ, ומפה עליה; ומקום שליח הציבור ממזרח לה, על הארץ (מחצלת)
     const TX = xw + 4.1;
-    bx(0.95, 2.0, 1.7, q.wd2, TX, FL, 0); bx(1.05, 0.1, 1.85, q.wd, TX, FL + 2.0, 0); bx(1.07, 0.5, 1.2, q.cloth, TX, FL + 1.62, 0); bx(1.0, 0.03, 1.2, q.cloth, TX, FL + 2.1, 0);
-    bx(1.5, 0.03, 1.9, q.cloth, TX + 1.5, FL, 0);
+    { const ch = tm_chest({ w: 0.95, l: 1.7, h: 2.1, wood: q.wd, lock: 0 }); ch.position.set(X + TX, FL, Z); tmp.add(ch); ge(tm_coverG(1.12, 1.15, 2.135, 0.5, 5, 0, 0.05), q.cloth2, TX, FL, 0); }
+    { const cp = tm_carpet(1.5, 1.9); cp.position.set(X + TX + 1.5, FL, Z); SY.add(cp); }
     // הבימה באמצע הבית: שתי מעלות ממזרח ושתיים ממערב, מעקה מצפון ומדרום, ועליה שולחן וספר התורה
     const BX = 0.6, BH = 0.9;
-    bx(3.2, BH, 3.2, M.stoneSmooth, BX, FL, 0); for (const s of [-1, 1]) { bx(0.5, 0.6, 1.8, M.stoneSmooth, BX + s * 1.85, FL, 0); bx(0.5, 0.3, 1.8, M.stoneSmooth, BX + s * 2.35, FL, 0); }
-    for (const s of [-1, 1]) { bx(3.1, 0.12, 0.12, q.wd, BX, FL + BH + 1.35, s * 1.5); for (const e of [-1.45, -0.5, 0.5, 1.45]) bx(0.12, 1.35, 0.12, q.wd2, BX + e, FL + BH, s * 1.5); }
-    bx(1.15, 1.5, 1.9, q.wd2, BX - 0.35, FL + BH, 0); bx(1.35, 0.12, 2.15, q.wd, BX - 0.35, FL + BH + 1.5, 0); bx(1.37, 0.34, 2.17, q.blue, BX - 0.35, FL + BH + 1.3, 0);
-    har_openScroll(tmp, H, q, X + BX - 0.35, FL + BH + 1.63, Z, 0.85, 1.1, "x");
+    ge(tm_vkBox(3.3, 3.3, 0.04, [[0, 0], [0, 0.12], [0.03, 0.17], [0.09, 0.2], [0.1, 0.24], [0.1, BH - 0.22], [0.06, BH - 0.18], [0.02, BH - 0.14], [0, BH - 0.1], [0, BH - 0.02], [0.02, BH]], { top: true }), M.stoneSmooth, BX, FL, 0); for (const s of [-1, 1]) { bx(0.5, 0.6, 1.8, M.stoneSmooth, BX + s * 1.85, FL, 0); bx(0.5, 0.3, 1.8, M.stoneSmooth, BX + s * 2.35, FL, 0); }
+    for (const s of [-1, 1]) { ge(tm_vkBox(3.0, 0.17, 0.05, [[0.03, 0], [0, 0.03], [0, 0.09], [0.04, 0.13]], { top: true, bot: true }), q.wd, BX, FL + BH + 1.33, s * 1.5); bx(2.9, 0.09, 0.1, q.wd, BX, FL + BH + 0.12, s * 1.5); for (const e of [-1.45, 1.45]) { bx(0.17, 1.52, 0.17, q.wd, BX + e, FL + BH, s * 1.5); ge(tm_turn([[0.09, 0], [0.11, 0.03], [0.05, 0.08], [0.1, 0.17], [0.08, 0.25], [0.01, 0.31]], 12), q.brass, BX + e, FL + BH + 1.52, s * 1.5); }
+      for (let i = 1; i < 10; i++) ge(tm_turn([[0.045, 0], [0.06, 0.05], [0.03, 0.1], [0.055, 0.36], [0.03, 0.62], [0.055, 0.9], [0.03, 1.02], [0.045, 1.12]], 9), q.wd, BX - 1.45 + i * 0.29, FL + BH + 0.21, s * 1.5); }
+    ge(tm_tableG(1.35, 2.15, 1.6), q.wd, BX - 0.35, FL + BH, 0); ge(tm_coverG(1.4, 2.2, 1.615, 0.42, 7, 2, 0.05), q.blue2, BX - 0.35, FL + BH, 0);
+    har_openScroll(tmp, H, q, X + BX - 0.35, FL + BH + 1.645, Z, 0.85, 1.1, "x");
     // כל העם: שש שורות משני צדי הדרך שבאמצע, פניהם מערבה; לפני כל שורה שולחן (בקשת יוני, 24.11.2026: ״הוספת ספסלים ושלחנות״), בלי ספרים
     const L = 3.9, zc = 2.45 + L / 2;
     for (const s of [-1, 1]) for (let k = 0; k < 6; k++) {
       const cr = -5.1 + k * 2.8, b = cr + 1.0, t = cr - 0.2;
-      bx(0.7, 0.12, L, q.wd, b, FL + 0.78, s * zc); for (const e of [-1, 1]) bx(0.6, 0.78, 0.12, q.wd2, b, FL, s * zc + e * (L / 2 - 0.3)); bx(0.06, 0.1, L, q.wd2, b - 0.32, FL + 0.5, s * zc);
-      bx(1.15, 0.12, L, q.wd, t, FL + 1.38, s * zc); for (const e of [-1, 1]) bx(0.95, 1.38, 0.14, q.wd2, t, FL, s * zc + e * (L / 2 - 0.3)); bx(0.08, 0.12, L - 0.6, q.wd2, t, FL + 1.0, s * zc);
+      ge(tm_benchG(L, 0.7, 0.9), q.wd, b, FL, s * zc); ge(tm_tableG(1.15, L, 1.5), q.wd, t, FL, s * zc);   // FURN_702
     }
     har_merge(SY, tmp);
   }
@@ -69,39 +81,32 @@
     const { H, M, y0 } = C, q = har_mats(M), tmp = new Group(), FL = y0 + 0.22, S = -1;   // S - הצד: z במידות הישנות (ראש הישיבה בדרום) מתהפך
     const reg = (name, cx, cz, sx, sz, yb, yt) => items.push({ name, x0: X + cx - sx / 2, x1: X + cx + sx / 2, z0: Z + S * cz - sz / 2, z1: Z + S * cz + sz / 2, y0: yb, y1: yt });
     const bx = (w, h, d, mat, x, y, z) => H.box(tmp, w, h, d, mat, X + x, y, Z + S * z);
-    const cyl = (r0, r1, h, mat, x, y, z, seg = 10) => { const m = new Mesh(new CylinderGeometry(r0, r1, h, seg), mat); m.position.set(X + x, y + h / 2, Z + S * z); tmp.add(m); return m; };
+    const ge = (g, mat, x, y, z) => { const m = new Mesh(g, mat); m.position.set(X + x, y, Z + S * z); tmp.add(m); return m; };
     // (א) שורות התלמידים: שני טורים, שלוש שורות בכל אחד - ספסל, ולפניו שולחן ארוך ועליו מגילות; פניהם אל ראש הישיבה
     const ROWS = [-3.6, -0.9, 1.8], TL = 5.6;
     for (const sx of [-1, 1]) for (const zc of ROWS) {
       const cx = sx * 4.7, bz = zc - 1.0, tz = zc + 0.2;
-      bx(TL, 0.12, 0.7, q.wd, cx, FL + 0.78, bz);
-      for (const e of [-1, 1]) bx(0.12, 0.78, 0.6, q.wd2, cx + e * (TL / 2 - 0.35), FL, bz);
-      bx(TL, 0.1, 0.06, q.wd2, cx, FL + 0.5, bz + 0.32);
+      ge(tm_benchG(TL, 0.7, 0.9).rotateY(Math.PI / 2), q.wd, cx, FL, bz);   // FURN_702
       reg("bench", cx, bz, TL, 0.7, FL, FL + 0.9);
-      bx(TL, 0.12, 1.3, q.wd, cx, FL + 1.38, tz);
-      for (const e of [-1, 1]) bx(0.14, 1.38, 1.1, q.wd2, cx + e * (TL / 2 - 0.35), FL, tz);
-      bx(TL - 0.7, 0.12, 0.08, q.wd2, cx, FL + 1.0, tz);
+      ge(tm_tableG(TL, 1.3, 1.5), q.wd, cx, FL, tz);
       for (let k = -1; k <= 1; k++) har_openScroll(tmp, H, q, X + cx + k * 1.7, FL + 1.5, Z + S * (tz - 0.1), 0.85, 0.6, "z");
       reg("table", cx, tz, TL, 1.3, FL, FL + 1.5 + 0.18);
     }
     // (ג) מקומו של ראש הישיבה: במה (שישים מאיות אמה) ומעלה לפניה, שטיח, כסא מכובד, שולחן עיון, שתי מנורות, ויריעה על הכותל שמאחוריו
     const PT = FL + 0.6;
-    bx(7.2, 0.6, 3.0, M.stoneSmooth, 0, FL, 4.9); reg("platform", 0, 4.9, 7.2, 3.0, FL, PT);
+    ge(tm_vkBox(7.2, 3.0, 0.04, [[0.02, 0], [0.02, 0.1], [0.07, 0.15], [0.08, 0.2], [0.08, 0.4], [0.04, 0.45], [0, 0.49], [0, 0.57], [0.03, 0.6]], { top: true }), M.stoneSmooth, 0, FL, 4.9); reg("platform", 0, 4.9, 7.2, 3.0, FL, PT);
     bx(5.4, 0.3, 0.45, M.stoneSmooth, 0, FL, 3.2); reg("step", 0, 3.2, 5.4, 0.45, FL, FL + 0.3);
-    bx(4.6, 0.03, 2.4, q.cloth, 0, PT, 4.9);
+    { const cp = tm_carpet(5.6, 2.5); cp.position.set(X, PT, Z + S * 4.75); SY.add(cp); }
     const CZ = 5.45;
-    bx(1.7, 0.14, 1.4, q.wd2, 0, PT + 0.95, CZ); bx(1.5, 0.16, 1.2, q.cloth, 0, PT + 1.09, CZ - 0.02);
-    for (const ex of [-1, 1]) for (const ez of [-1, 1]) bx(0.16, 0.95, 0.16, q.wd2, ex * 0.75, PT, CZ + ez * 0.58);
-    bx(1.7, 2.7, 0.14, q.wd2, 0, PT + 1.09, CZ + 0.68); bx(1.3, 0.9, 0.04, q.cloth, 0, PT + 1.9, CZ + 0.59);
-    for (const ex of [-1, 1]) { bx(0.14, 0.12, 1.3, q.wd2, ex * 0.86, PT + 1.75, CZ - 0.02); bx(0.14, 0.66, 0.14, q.wd2, ex * 0.86, PT + 1.09, CZ - 0.58); bx(0.2, 0.34, 0.2, q.brass, ex * 0.84, PT + 3.79, CZ + 0.68); }
+    { const A = tm_armchairG({ w: 1.4, d: 1.7, seat: 1.09, back: 3.75, arm: 1.87 }); for (const [g, mt] of [[A.frame, q.wd2], [A.trim, q.brass], [A.pad, q.cloth2]]) ge(g.rotateY(-Math.PI / 2), mt, 0, PT + 0.04, CZ); }   // FURN_702: כיסא ידיות, פניו אל התלמידים
     reg("chair", 0, CZ + 0.05, 1.9, 1.5, PT, PT + 4.13);
     const DZ = 4.1;
-    bx(2.4, 0.12, 0.9, q.wd, 0, PT + 1.4, DZ);
-    for (const ex of [-1, 1]) bx(0.14, 1.4, 0.8, q.wd2, ex * 1.05, PT, DZ);
-    har_openScroll(tmp, H, q, X, PT + 1.52, Z + S * DZ, 0.9, 0.55, "z");
+    ge(tm_tableG(2.4, 0.9, 1.5), q.wd, 0, PT + 0.04, DZ);
+    har_openScroll(tmp, H, q, X, PT + 1.545, Z + S * DZ, 0.9, 0.55, "z");
     reg("desk", 0, DZ, 2.4, 0.9, PT, PT + 1.7);
-    for (const ex of [-1, 1]) { cyl(0.28, 0.34, 0.12, q.brass, ex * 3.1, PT, 4.2); cyl(0.07, 0.07, 3.4, q.brass, ex * 3.1, PT + 0.12, 4.2); cyl(0.3, 0.12, 0.28, q.brass, ex * 3.1, PT + 3.5, 4.2); reg("lamp", ex * 3.1, 4.2, 0.7, 0.7, PT, PT + 3.78); }
-    bx(4.6, 4.4, 0.06, q.cloth, 0, FL + 1.2, 6.33); bx(4.9, 0.14, 0.12, q.brass, 0, FL + 5.6, 6.3); bx(4.6, 0.12, 0.08, q.brass, 0, FL + 1.1, 6.32);
+    for (const ex of [-1, 1]) { const O = tm_oilStandG(); ge(O.stand, q.brass, ex * 3.1, PT, 4.2); ge(O.flame, q.flame, ex * 3.1, PT, 4.2); reg("lamp", ex * 3.1, 4.2, 0.7, 0.7, PT, PT + 3.78); }
+    ge(tm_drapeG(4.6, 4.4, 13, 0.075, 4), q.cloth2, 0, FL + 1.2, 6.27); ge(tm_drapeG(4.6, 0.2, 13, 0.077, 4), q.brass, 0, FL + 1.05, 6.265);
+    ge(tm_turn([[0.03, 0], [0.09, 0.05], [0.09, 0.13], [0.045, 0.18], [0.045, 4.92], [0.09, 4.97], [0.09, 5.05], [0.03, 5.1]], 12).rotateZ(Math.PI / 2), q.brass, 2.55, FL + 5.64, 6.26);
     reg("hanging", 0, 6.33, 4.9, 0.14, FL + 1.1, FL + 5.74);
     // (ב) ארונות הספרים: לאורך כותלי המזרח והמערב (ארבעה בכל אחד), ושניים בכל צד של ראש הישיבה; חמישה מדפים, ועליהם מגילות גלולות
     const CASES = [], CD = 0.9, CHT = 4.46, SH = 0.86;
@@ -115,6 +120,7 @@
       if (z) bx(0.1, CHT, c.L, q.wd2, c.cx - into * (CD / 2 - 0.05), FL, c.cz); else bx(c.L, CHT, 0.1, q.wd2, c.cx, FL, c.cz + (CD / 2 - 0.05));
       for (const e of [-1, 1]) { if (z) bx(CD, CHT, 0.1, q.wd2, c.cx, FL, c.cz + e * (c.L / 2 - 0.05)); else bx(0.1, CHT, CD, q.wd2, c.cx + e * (c.L / 2 - 0.05), FL, c.cz); }
       for (let k = 0; k <= 5; k++) bx(aw, 0.12, ad, q.wd, c.cx, FL + (k === 0 ? 0 : k === 5 ? CHT - 0.12 : 0.1 + k * SH - 0.06), c.cz);
+      ge(tm_vkBox(aw + 0.2, ad + 0.16, 0.03, [[0.1, 0], [0.09, 0.05], [0.05, 0.09], [0.03, 0.14], [0, 0.18], [0, 0.24], [0.04, 0.27]], { top: true, bot: true }), q.wd2, c.cx, FL + CHT, c.cz); ge(tm_vkBox(aw + 0.1, ad + 0.08, 0.03, [[0, 0], [0, 0.1], [0.03, 0.14], [0.05, 0.16]], {}), q.wd2, c.cx, FL, c.cz);   // FURN_702: כרכוב ובסיס
       reg("bookcase", c.cx, c.cz, aw, ad, FL, FL + CHT);
       for (let k = 0; k < 5; k++) {
         const by = FL + (k === 0 ? 0.12 : 0.1 + k * SH + 0.06), r = 0.15, n = Math.floor((c.L - 0.24) / (2 * r + 0.01));
@@ -136,7 +142,8 @@
     const { ctx: cx, H, M, g, y0 } = C, SY = new Group(), syn = kind === "syn";
     SY.name = name; g.add(SY); cx.layers[name] = SY;
     const door = [{ center: 0, width: 3, height: 6 }], wall = (o) => H.wall(SY, Object.assign({ height: HH, thickness: 1.2, mat: M.stoneLight, y: y0, openings: [] }, o));
-    wall({ axis: "x", length: W, cx: X, cz: Z - D / 2 }); wall({ axis: "x", length: W, cx: X, cz: Z + D / 2, openings: syn ? [] : door });   // הפתח: בית המדרש - בדרום
+    const nw = Math.floor((W - 6) / 3), wins = []; for (let i = 0; i < nw; i++) wins.push({ center: -(nw - 1) * 1.5 + i * 3, width: 1.2, height: 2.2, y0: HH - 4.1 });   // FURN_702: חלונות פתוחים וסורג של עץ (עד כאן: מלבן שחור על הכותל)
+    wall({ axis: "x", length: W, cx: X, cz: Z - D / 2, openings: wins }); wall({ axis: "x", length: W, cx: X, cz: Z + D / 2, openings: syn ? wins : door.concat(wins) });   // הפתח: בית המדרש - בדרום
     wall({ axis: "z", length: D - 1.2, cx: X - W / 2 + 0.6, cz: Z }); wall({ axis: "z", length: D - 1.2, cx: X + W / 2 - 0.6, cz: Z, openings: syn ? door : [] });   // בית הכנסת - במזרח
     for (let i = 0; i < 6; i++) H.box(SY, 0.5, 0.5, D + 1.2, M.cedar, X - W / 2 + 0.3 + i * ((W - 0.6) / 5), y0 + HH, Z);
     for (const sd of [-1, 1]) H.box(SY, W + 1.2, 0.5, 0.6, M.stone, X, y0 + HH, Z + sd * (D / 2 + 0.3));
@@ -146,10 +153,8 @@
     let open = false;
     (cx.shared.features || (cx.shared.features = {}))[name + "Roof"] = { key: name + "Roof", secs: 30, isOn: () => open, on: () => { open = true; roof.visible = false; }, off: () => { open = false; roof.visible = true; } };
     H.box(SY, W, 0.2, D, M.paveFine, X, y0 + 0.02, Z);   // הרצפה
-    const dark = new MeshBasicMaterial({ color: 0x1d1610 }), nw = Math.floor((W - 6) / 3);
-    for (let i = 0; i < nw; i++) for (const sd of [-1, 1]) {   // חלונות גבוהים בכתלים הארוכים
-      const w = new Mesh(new PlaneGeometry(1.2, 2.2), dark); w.position.set(X - (nw - 1) * 1.5 + i * 3, y0 + HH - 3, Z + sd * (D / 2 + 0.62)); w.rotation.y = sd > 0 ? 0 : Math.PI; w.userData.noPick = true; SY.add(w);
-    }
+    { const G = []; for (const w of wins) for (const sd of [-1, 1]) { const x = X + w.center, z = Z + sd * (D / 2 + 0.2), y = y0 + HH - 4.1; for (const e of [-1, 1]) G.push(tm_plank(0.1, 2.2, 0.14).translate(x + e * 0.55, y + 1.1, z), tm_plank(1.0, 0.1, 0.14).translate(x, y + 1.1 + e * 1.05, z)); for (const e of [-0.27, 0, 0.27]) G.push(tm_plank(0.05, 2.0, 0.05).translate(x + e, y + 1.1, z)); for (let k = 0; k < 6; k++) G.push(tm_plank(1.0, 0.05, 0.05).translate(x, y + 0.35 + k * 0.3, z + 0.03)); }
+      const m = new Mesh(tm_mgI(G), M.cedar); m.castShadow = m.receiveShadow = true; m.userData.noPick = true; m.name = name + "Lattice"; SY.add(m); }
     if (syn) H.box(SY, 2, 0.6, 4.4, M.stoneSmooth, X + W / 2 + 1.0, y0, Z); else H.box(SY, 4.4, 0.6, 2, M.stoneSmooth, X, y0, Z + D / 2 + 1.6);   // מעלה לפני הפתח
     const lb = (t, x, y, z, size) => cx.labels.push({ text: t, x, y: y0 + y, z, size, layer: name });
     lb(text, X, HH + 4, Z, 2.2);

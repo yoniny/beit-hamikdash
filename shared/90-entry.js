@@ -4071,9 +4071,10 @@
     const seekTo = (f, last) => {
       const W = ctx.shared.walk; let ms = null; f = Math.max(0, Math.min(0.995, f));
       if (W && W.on && fnc(W.seekMs)) ms = W.seekMs(f);
-      else { const v = fracNow(); if (v > 0.004 && E.v > 300) ms = (f - v) * E.v / v; }
+      else if (live().some((q) => fnc(q.seek))) { ctx.shared.demoResume(); try { live().find((q) => fnc(q.seek)).seek(f); } catch (_) {} E.last = tm_clock.now(); if (fnc(ctx.shared.sfxCut)) ctx.shared.sfxCut(); }   // הדגמה שיש לה קפיצה משלה (הפיס)
+      else { const v = fracNow(), d = v >= 0 ? live().find((q) => fnc(q.total) && q.total() > 0) : null; if (d) ms = (f - v) * d.total(); else if (v > 0.004 && E.v > 300) ms = (f - v) * E.v / v; }   // total() - אורך ההדגמה, במילישניות של שעון ההדגמה
       if (ms != null && Math.abs(ms) > 40) {
-        ctx.shared.demoResume(); tm_clock.jump(ms); E.v = Math.max(0, E.v + ms);
+        ctx.shared.demoResume(); tm_clock.jump(ms); E.v = Math.max(0, E.v + ms); E.last = tm_clock.now();
         if (fnc(ctx.shared.sfxCut)) ctx.shared.sfxCut();
       }
       if (last) resound();
@@ -5030,6 +5031,18 @@
         state: () => ({ groups: F.groups.length, lightsIn: F.lightsIn, ready: F.ready, glows: F.glows.filter((s) => s.visible).length })
       }
     };
+    // WARM_702 (70.9 - ״אפשר כמתג בהגדרות״): ״אור חם וקרני שמש״, כבוי כברירת מחדל. משתנים רק ערכים קיימים - צבע השמש, צבע השמים, האוויר שבמרחק - ונוספת הילה אחת סביב השמש (תמונה אחת): אין שלב ציור נוסף ואין צל נוסף.
+    // בהיכל - האור הרגיל (״בהיכל אין מוסיפים אור חיצוני״). בלילה ובהדגמות שיש להן אור משלהן - אינו נוגע
+    { const D1 = Object.assign({}, DAY), KL = KEYS[KEYS.length - 1], U = sky.material.uniforms, W = { on: false, inn: false, act: false, halo: null, chk: 0 }, U0 = [U.turbidity.value, U.rayleigh.value, U.mieCoefficient.value, U.mieDirectionalG.value];
+      const HOT = { sunI: DAY.sunI * 1.05, sunC: 0xffcf98, hemI: DAY.hemI * 1.04, hemC: 0xd9cfc0, gndC: 0x9a7c50, fog: mix(DAY.fog, 0xf1d7ae, 0.5), exp: DAY.exp }, IN = TM_HOUSE1 === "r" ? [-48, 18.3, 10, 11, 60] : [-66, -4.6, 10, 21, 68];
+      const halo = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, "rgba(255,240,205,0.95)"); q.addColorStop(0.07, "rgba(255,226,170,0.62)"); q.addColorStop(0.26, "rgba(255,205,140,0.2)"); q.addColorStop(0.6, "rgba(255,190,120,0.06)"); q.addColorStop(1, "rgba(255,180,110,0)"); g.fillStyle = q; g.fillRect(0, 0, 256, 256);
+        g.globalCompositeOperation = "lighter"; for (let i = 0; i < 11; i++) { const a = i * 2.39996 + 0.3, L = 74 + 50 * hash(i * 1.7), w = 0.035 + 0.05 * hash(i * 3.1), r = g.createRadialGradient(128, 128, 6, 128, 128, L); r.addColorStop(0, "rgba(255,222,165,0.2)"); r.addColorStop(1, "rgba(255,205,140,0)"); g.fillStyle = r; g.beginPath(); g.moveTo(128, 128); g.arc(128, 128, L, a - w, a + w); g.fill(); }
+        const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; const s = new Sprite(new SpriteMaterial({ map: t, transparent: true, blending: AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })); s.scale.setScalar(1500); s.frustumCulled = false; s.raycast = () => {}; s.renderOrder = -3; s.name = "tm-sunHalo"; s.userData.noPick = s.userData.noFire = true; scene.add(s); return s; };
+      const put = () => { const v = W.on && !W.inn; if (v === W.act) return; W.act = v; Object.assign(DAY, v ? HOT : D1); Object.assign(KL, DAY, { el: EL0 }); const u = v ? [7.2, 1.15, 0.0085, 0.86] : U0; U.turbidity.value = u[0]; U.rayleigh.value = u[1]; U.mieCoefficient.value = u[2]; U.mieDirectionalG.value = u[3]; if (S.on) apply(); else if (nightK() <= 0.001) restore(); if (v && !W.halo) W.halo = halo(); if (W.halo) W.halo.visible = v; };
+      ctx.animated.push(() => { if (!W.on && !W.act) return; const p = camera.position; W.inn = p.x > IN[0] && p.x < IN[1] && Math.abs(p.z) < IN[2] && p.y > IN[3] && p.y < IN[4]; put(); if (!W.act) return;
+        const h = W.halo, d = U.sunPosition.value, el = d.y / (d.length() || 1); h.material.opacity = 0.62 * Math.max(0, Math.min(1, (el + 0.02) / 0.12)) * (1 - nightK()); h.visible = h.material.opacity > 0.01; h.position.copy(d).normalize().multiplyScalar(2300).add(p);
+        if (!S.on && ++W.chk % 30 === 0 && sun.color.getHex() === D1.sunC && Math.abs(sun.intensity - D1.sunI) < 1e-6) restore(); });   // הדגמה שהחזירה את אור היום הרגיל - האור החם חוזר
+      Object.assign(api, { warm(on) { W.on = !!on; if (!W.on) put(); if (ctx && typeof ctx.requestRender === "function") ctx.requestRender(); }, get isWarm() { return W.on; } }); }
     ctx.shared.daytime = api;
     return api;
   })();

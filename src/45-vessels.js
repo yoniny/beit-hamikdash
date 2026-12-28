@@ -984,6 +984,8 @@
       sq.rotateX(-Math.PI / 2);                     // extrusion upward
       sq.translate(0, 3.0, 0);
       ken.push(sq);
+      for (const [y, h, t] of [[3.0, 0.1, 0.03], [3.1, 0.035, 0.016], [3.865, 0.035, 0.016], [3.9, 0.1, 0.03]]) for (let i = 0; i < 4; i++) ken.push(new BoxGeometry(2.2 + 2 * t, h, t).translate(0, y + h / 2, 1.1 + t / 2).rotateY(i * Math.PI / 2).toNonIndexed());   // KIYOR_RIM_702: שפה למעלה ולמטה באמה המרובעת
+      for (let i = 0; i < 4; i++) ken.push(new BoxGeometry(0.08, 0.73, 0.016).translate(-1.06, 3.5, 1.108).rotateY(i * Math.PI / 2).toNonIndexed(), new BoxGeometry(0.08, 0.73, 0.016).translate(1.06, 3.5, 1.108).rotateY(i * Math.PI / 2).toNonIndexed());
     }
     // the laver (1.0.1-L, L.62 - the user: "כל כיור היה בגודל 40 בת (40 איפות = 880 ליטר)"; 7:38 "ארבעים בת יכיל הכיור האחד ארבע באמה
     // הכיור האחד"): a cylinder 4 high (y 3.005..7.0: Metzudat David 7:38 "גבהו של הכיור"; Malbim "ארבע באמה הוא בגובה") and 1.9 across
@@ -994,7 +996,7 @@
     // 6.9: 9.22 cubic amot = 41.0 bat by the real circle. Was 1.75 across, 1.6 inside = 7.8 cubic amot (35 bat). With its two taps (vsl_tapGeometry, L.9)
     // in the same geometry, so that they are instanced with it, ride on the moving base and rise with the explode. DEV note: Ralbag 7:38
     // reads the 4 as the diameter ("וזכר שקוט' הכיור היה ארבע באמה") - not built.
-    const laver = mergeGeometries([new LatheGeometry([[0.01, 3.005], [0.92, 3.005], [0.95, 3.04], [0.95, 6.85], [1.01, 6.9], [1.01, 7.0],
+    const laver = mergeGeometries([new LatheGeometry([[0.01, 3.005], [0.92, 3.005], [0.95, 3.04], [0.95, 4.06], [0.966, 4.075], [0.972, 4.11], [0.966, 4.145], [0.95, 4.16], [0.95, 4.22], [0.962, 4.235], [0.95, 4.25], [0.95, 6.5], [0.962, 6.515], [0.95, 6.53], [0.95, 6.59], [0.966, 6.605], [0.972, 6.64], [0.966, 6.675], [0.95, 6.69], [0.95, 6.85], [1.01, 6.9], [1.01, 7.0],   // KIYOR_RIM_702: שני חישוקים דקים בדופן; המידות - כמו שהיו
       [0.935, 7.0], [0.875, 6.95], [0.875, 3.05], [0.01, 3.05]].map((p) => new Vector2(p[0], p[1])), 40)].concat(vsl_tapGeometry(4.2, 0.97, 2.0, VSL_PIPE_Y)));   // TAP_212_K: with the pipes
     const water = new CircleGeometry(0.86, 32).rotateX(-Math.PI / 2).translate(0, 6.9, 0);
     // the wheel (axle along z, centred at the origin): rim (חשוק), 16 spokes (חשרים), hub (גב) - 7:33 "ידותם וגביהם וחשקיהם וחשריהם";
@@ -1784,7 +1786,7 @@
     };
     (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "mechonaDemo", running: () => st.running || st.homing, stop: () => demo.reset(),
       pause: () => demo.pause(), resume: () => demo.resume(), paused: () => st.paused, restart: () => demo.restart(),   // G15: the bar of the demonstrations
-      roundLeft: () => Math.max(0, TL.total - st.tau), frac: () => (st.running ? st.tau / TL.total : -1) });   // DEMO_FRAC_503   // TOUR_DEMO_HOLD_206: it goes round and round - a slide of the presentation shows one round   // 1.3.4: any switch parks it at once
+      roundLeft: () => Math.max(0, TL.total - st.tau), frac: () => (st.running ? st.tau / TL.total : -1), total: () => TL.total * 1000 * ((ctx.shared && ctx.shared.demoSlow) || 1.5) });   // DEMO_FRAC_503   // DEMO_SCRUB_702: total   // TOUR_DEMO_HOLD_206: it goes round and round - a slide of the presentation shows one round   // 1.3.4: any switch parks it at once
     // MECHONA_HOLD_482 (found while moving the tables, RINGS_OFF_482): the base's stop is reckoned from the usual layout's tables; in the
     // Ra'avyah's layout a row of tables stands across it (30-courts.js, SLAUGHTER_SPLIT_211, since 1.4.4) and the base stopped inside
     // two of them. While the demonstration runs the usual layout is shown, and the viewer's choice comes back when the base parks - as

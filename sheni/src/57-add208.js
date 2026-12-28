@@ -983,7 +983,8 @@
         }
       };
       (SH.demoStops || (SH.demoStops = [])).push({ id: "simcha-lamps", running: () => SH.simchaDemo.running(), stop: () => SH.simchaDemo.stop(),
-        pause: () => SH.simchaDemo.pause(), resume: () => SH.simchaDemo.resume(), paused: () => SH.simchaDemo.paused(), restart: () => SH.simchaDemo.start() });
+        pause: () => SH.simchaDemo.pause(), resume: () => SH.simchaDemo.resume(), paused: () => SH.simchaDemo.paused(), restart: () => SH.simchaDemo.start(),
+        frac: () => (D.t0 < 0 ? -1 : Math.max(0, Math.min(1, ((D.held >= 0 ? D.held : performance.now() / 1000) - D.t0) / 23.5))), total: () => 23500 });   // DEMO_SCRUB_702
       SH.features = SH.features || {};
       // TEF_SIMCHA_482 (the user, 2.12.2026: "שמחת בית השואבה 1. הפרחי כהונה עם תפילין למרות שזה בלילה"): while the golden lamps are shown -
       // in the demonstration or by their own place (the young priests on the ladders, pouring the oil) - none wears tefillin: it is the
@@ -3534,7 +3535,7 @@
       const stopCam = () => { camT0 = -1; };
       for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, stopCam, true);   // המשתמש לוקח את המבט
       (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => { stopCam(); if (acap) acap.style.display = "none"; SH.features.aravah.off(); },
-        frac: () => (AG.visible ? aFrac() : -1),
+        frac: () => (AG.visible ? aFrac() : -1), total: () => pathNow().len / AR_SP * 1000,   // DEMO_SCRUB_702: הקפה אחת
         roundLeft: () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? Math.max(0, per - (((t % per) + per) % per)) : 0; },
         pause: () => { if (AG.visible && AR.pausedAt == null) AR.pausedAt = performance.now(); },
         resume: () => { if (AR.pausedAt == null) return; AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; },
