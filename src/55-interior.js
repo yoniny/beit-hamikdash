@@ -1112,7 +1112,7 @@
     int_texCache.smoke = {
       coreMap, haloMap,
       core: mat(coreMap, 0.95), halo: mat(haloMap, 0.42),                // 1.0.1-L (L.53): denser (K.5: 0.8, 0.28)
-      coalMat: new MeshBasicMaterial({ color: 0xffffff, vertexColors: true })                // glowing: unlit, each coal its own colour (setColorAt)
+      ketoret: tm_emberMat(true)                // KETORET_702 (ember.js): הגחלים והקטורת שעליהן
     };
     return int_texCache.smoke;
   }
@@ -1231,7 +1231,6 @@
     const menorahGold = goldKind(goldStd(int_almondTex(), { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55, bumpScale: 0.06 }), "sagur");   // 1.0.1-L (verifier of L.73): the same gold, its ornaments "משקדים"
     const tableGold = vesselGold;                                                 // the tables and their vessels (I Kings 7:48 "זהב")
     const goldAltar = goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.26, emissive: 0x6b4a10, emissiveIntensity: 0.55 });   // the golden altar: polished
-    goldAltar.userData.tmNat = [0, 0, 0.015, 0];
     const fretMat = goldStd(int_fretTex(), { alphaTest: 0.5, side: DoubleSide, roughness: 0.25 });   // its crown (Ex 30:3)
     const cedarBoards = std(int_plankTex(), { roughness: 0.72 });                 // the altar's cedar boards (6:20), upright planks as the book draws them
     const altarStone = std(int_speckleTex("stone", "#a3a29c", ["rgba(70,70,68,0.45)", "rgba(222,222,216,0.5)", "rgba(120,118,112,0.5)"], 260, 2.6), { roughness: 0.86 });
@@ -2213,14 +2212,12 @@
         out.all.push(m);
         return m;
       };
-      // GOLD_ALTAR_702: המזבח השלם - גוף מפותח וזר של עלים (gold-altar.js); הצורה הקודמת נשארת רק בתצוגת השכבות
-      { const GA = tm_goldAltarG(ALT_W, ALT_H, ALT_HORN, ALT_HORN_H); for (const g of [GA.body, GA.crown]) g.translate(ax, FL, az); mesh([GA.body], goldAltar, out.plain); mesh([GA.crown], goldAltar, out.plain); }
-      // ALTAR_LAYERS_702: גם בתצוגת השכבות (שבה נפתח המקום ״מזבח הזהב״) החצי שנשאר זהב, והרצועה שלמטה - בצורה המפותחת: אותו גוף עצמו, חתוך. פני החיתוך - זהב חלק
-      { const GA = tm_goldAltarG(ALT_W, ALT_H, ALT_HORN, ALT_HORN_H), rc = 0.026, sq = 0.145, wi = hw - rc, nb = tm_clipG(GA.body, [0, 0, 1], 0), sb = tm_clipG(tm_clipG(GA.body, [0, 0, -1], 0), [0, 1, 0], ALT_CUT), cn = tm_clipG(GA.crown, [0, 0, 1], 0), F = [], up = [0, 1, 0];
-        F.push([[-wi, ALT_CUT, 0], [wi, ALT_CUT, 0], [wi, ALT_H, 0], [-wi, ALT_H, 0], [0, 0, 1]], [[-wi, ALT_CUT, wi], [wi, ALT_CUT, wi], [wi, ALT_CUT, 0], [-wi, ALT_CUT, 0], up]);
-        for (const s of [-1, 1]) { const x = [s * hw, s * (hw - sq), s * wi]; F.push([[x[0], ALT_CUT, hw], [x[1], ALT_CUT, hw], [x[1], ALT_CUT, wi], [x[0], ALT_CUT, wi], up], [[x[0], ALT_CUT, wi], [x[2], ALT_CUT, wi], [x[2], ALT_CUT, hw - sq], [x[0], ALT_CUT, hw - sq], up]); }
-        const fc = tm_facesGeo(F.map((q) => q.slice(0, 4).map((p) => [ax + p[0], FL + p[1], az + p[2]]).concat([q[4]]))); for (const g of [nb, sb, cn]) g.translate(ax, FL, az);
-        mesh([nb, sb], goldAltar, out.layers); mesh([cn], goldAltar, out.layers); mesh([fc], goldAltar, out.layers); for (const l of [A.gAlways, A.fAlways, A.gCut]) for (const g of l) g.dispose(); }
+      // המראה של מזבח הזהב - כמו ב־7.0.1 (יוני, 28.12.2026, 22:33: ״למה נגעת במזבח הזהב?״): אין לו עיטורים שאין להם מקור
+      mesh(A.gAlways, goldAltar, null);
+      mesh(A.fAlways, fretMat, null, false);
+      mesh(A.gPlain, goldAltar, out.plain);
+      mesh(A.fPlain, fretMat, out.plain, false);
+      mesh(A.gCut, goldAltar, out.layers);
       mesh(A.cedar, cedarBoards, out.layers);
       mesh(A.stone, altarStone, out.layers);
       for (const m of out.layers) m.visible = false;
@@ -2320,18 +2317,15 @@
       // 1.0.1-K (K.5): the coals on the altar and the column of the incense smoke rising straight to the ceiling (int_smokeParts above); the
       // coals in a small heap on the middle of the top, in its north half (which keeps its gold when the altar's layers are shown)
       {
-        // VESSEL_KIT_702 (tm_vkCoals): ערמת גחלים קטנה, גושים לא אחידים שלוהטים בסדקיהם ומעט אפר על גבם (עד כאן - שבעה גופים אדומים בעלי פאות). המקום והרוחב - כשהיו
-        const coals = new Mesh(tm_vkCoals(0.44, 0.37, 0.085, 58, 17), smokeParts.coalMat); coals.position.set(ax, FL + ALT_H + 0.004, az - 0.13); coals.userData.noPick = true; lg.add(coals);
+        // KETORET_702 (ember.js, שם המקורות): שכבה שטוחה של גחלים על כל הגג, ועליה הקטורת. שני חצאים - בתצוגת השכבות מוסר הדרומי (שם מוסר גם זהב הגג), ושתי מידות - לשיטת שתי אמות על שתי אמות
+        out.bed = [[1, -1], [1, 1], [2, -1], [2, 1]].map(([f, sd]) => { const m = new Mesh(tm_ketoretG(ALT_W * f, ALT_HORN * f, 23, sd), smokeParts.ketoret.mat); m.position.set(ax, FL + ALT_H + 0.002, az); m.userData.noPick = true; m.castShadow = false; m.receiveShadow = true; m.userData.bedF = f; m.visible = f === 1; m.name = "ketoretBed"; const h = new Group(); h.add(m); lg.add(h); if (sd > 0) out.altarParts.plain.push(h); return m; });
         // 1.0.1-L (L.53, the user: "עבה קצת עשן הקטורת שיהיה יותר ברור"): the column thicker - the core 0.26 over the coals widening to 0.72
         // under the ceiling (K.5: 0.12 -> 0.42), the halo 0.6 -> 1.5 (K.5: 0.32 -> 0.95), both denser (int_smokeParts: more and stronger wisps,
         // so it reads against the gold walls too, not only against the curtain); still perfectly straight, "כמקל" (Yoma 38a, 53a)
         const y0 = FL + ALT_H + 0.05, y1 = F + KH - 0.25, ht = y1 - y0;
         for (const [mat, w0, w1] of [[smokeParts.core, 0.26, 0.72], [smokeParts.halo, 0.6, 1.5]]) {
-          const geo = new PlaneGeometry(1, ht, 1, 8);
-          const p = geo.attributes.position;
-          for (let i = 0; i < p.count; i++) { const tt = p.getY(i) / ht + 0.5; p.setX(i, p.getX(i) * (w0 + (w1 - w0) * tt)); }   // widening a little upward
-          const m = new Mesh(geo, mat);
-          m.position.set(ax, y0 + ht / 2, az - 0.13);
+          const m = new Mesh(tm_ketoretSmokeG(ht, w0, w1, w0 < 0.4 ? 0.6 : 0.96), mat);   // KETORET_702: עולה מכל פני הגחלים, באמצע המזבח (עד כאן מערמה קטנה שבחציו הצפוני)
+          m.position.set(ax, y0 + ht / 2, az);
           m.castShadow = m.receiveShadow = false;
           m.renderOrder = 2;
           // 1.0.1-K review (interior-3): the smoke is no surface - the UI's measure tool and label clicks skip it (userData.noPick, the UI's
@@ -2431,6 +2425,7 @@
           const P = layouts[key].altarParts;
           if (!P || !P.all) continue;
           for (const m of P.all) { m.scale.set(f, 1, f); m.position.set((1 - f) * P.ax, 0, (1 - f) * P.az); }
+          for (const m of layouts[key].bed || []) m.visible = m.userData.bedF === f;   // KETORET_702: הגחלים והקטורת - על כל הגג, בכל מידה
         }
         if (ctx.requestRender) ctx.requestRender();
         return this.current;
@@ -2627,15 +2622,13 @@
           // 1.0.1-K (K.5): the smoke's planes turn about the vertical toward the camera (a column seen from any side; no allocation)
           const cam = ctx.camera;
           if (cam && cam.position) {
-            const ang = Math.atan2(cam.position.x - L.altar.x, cam.position.z - (L.altar.z - 0.13));
+            const ang = Math.atan2(cam.position.x - L.altar.x, cam.position.z - L.altar.z);
             for (let i = 0; i < L.smoke.length; i++) L.smoke[i].rotation.y = ang;
           }
         }
         // the smoke flows upward (the wisps' texture offsets; shared by both layouts) and the coals glow
         smokeParts.coreMap.offset.y = -((t * 1.6e-4) % 1);
         smokeParts.haloMap.offset.y = -((t * 1.05e-4 + 0.37) % 1);
-        const glow = 0.86 + 0.1 * Math.sin(t * 0.0042) + 0.05 * Math.sin(t * 0.0131 + 1.3);
-        smokeParts.coalMat.color.setRGB(glow, glow, glow);
       });
     }
 

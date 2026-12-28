@@ -498,7 +498,6 @@
   //@@include en-dict
   //@@include english
   //@@include panes
-  //@@include gold-altar
   //@@include menorah-kit
   //@@include pit-kit
   //@@include copper
@@ -517,6 +516,7 @@
   //@@include king-garden
   //@@include char-log
   //@@include water
+  //@@include ember
   var M = {
     stone: std(TEX.stone, { roughness: 0.72, envMapIntensity: 0.55, bumpScale: 0.7 }),
     stoneWorn: std(TEX.kotel, { roughness: 0.72, envMapIntensity: 0.55, bumpScale: 0.7 }),   // STONE_WHOLE_702: חומת הר הבית

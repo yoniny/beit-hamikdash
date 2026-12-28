@@ -547,7 +547,7 @@
     int_texCache.smoke = {
       coreMap, haloMap,
       core: mat(coreMap, 0.95), halo: mat(haloMap, 0.42),                // 1.0.1-L (L.53): denser (K.5: 0.8, 0.28)
-      coalMat: new MeshBasicMaterial({ color: 0xffffff, vertexColors: true })                // glowing: unlit, each coal its own colour (setColorAt)
+      ketoret: tm_emberMat(true)                // KETORET_702 (ember.js): הגחלים והקטורת שעליהן
     };
     return int_texCache.smoke;
   }
@@ -796,6 +796,7 @@
     const menorahGold = vsl_goldStd(int_almondTex(), { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55, bumpScale: 0.06 });
     const vesselGold = vsl_goldStd(TEX.goldSmooth, { color: 0xFFDC86, roughness: 0.3, emissive: 0x6b4a10, emissiveIntensity: 0.55 });
     const crownMat = vsl_goldStd(int_crownTex(), { bumpScale: 0.7, roughness: 0.3 });
+    const fretMat = vsl_goldStd(int_fretTex(), { alphaTest: 0.5, side: DoubleSide, roughness: 0.25 });
     const silver = (tex, bump) => vsl_std(vsl_greyTex(tex), { color: 0xF4F4F8, metalness: 0.55, roughness: 0.3, envMapIntensity: 1.5, emissive: 0x6a6a72, emissiveIntensity: 0.6, bumpScale: bump || 0 });   // 1.5.0: brighter (the user: "כהה מדי")
     // 1.9.5 (the user: "בבעץ, והצבע גם צריך להיות כזה"): the colour of tin - a light silvery grey with a cool cast, matt; it was a dark
     // grey-brown (0x9a9892 with almost no light of its own), which read as iron or wood
@@ -944,29 +945,36 @@
     // the golden altar: a gold cube of 1 x 1 x 2 with its four horns (Ex 30:2 "ממנו קרנתיו") and the crown rail (Ex 30:3 "זר זהב סביב")
     {
       const ALT_W = 1, ALT_TOP = 2, ALT_HORN_H = INT_TEF, ALT_H = ALT_TOP - ALT_HORN_H, ALT_HORN = 0.18;
-      // GOLD_ALTAR_702 (gold-altar.js): עמודי פינה, לוחות מפותחים וזר של עלים (עד כאן - תיבה חלקה ופס דק). המידות והקרנות - כמו שהיו
-      const GA = tm_goldAltarG(ALT_W, ALT_H, ALT_HORN, ALT_HORN_H);
-      for (const q of [GA.body, GA.crown]) { const m = new Mesh(q.translate(ALT.x, FLA, ALT.z), vesselGold); m.castShadow = m.receiveShadow = true; g.add(m); }
+      // המראה של מזבח הזהב - כמו ב־7.0.1 (יוני, 28.12.2026, 22:33: ״למה נגעת במזבח הזהב?״): אין לו עיטורים שאין להם מקור
+      const hw = ALT_W / 2, hp = hw - ALT_HORN / 2;
+      const gold = [], fret = [];
+      const box = (arr, w, h, d, x, y, z) => { const b = uvWorldBox(new BoxGeometry(w, h, d), w, h, d); b.translate(ALT.x + x, FLA + y + h / 2, ALT.z + z); arr.push(b); };
+      box(gold, ALT_W, ALT_H, ALT_W, 0, 0, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(gold, ALT_HORN, ALT_HORN_H + 0.06, ALT_HORN, sx * hp, ALT_H - 0.06, sz * hp);   // GOLD_ONE_701: הקרנות נכנסות מעט לתוך הגג, בלי קו ביניהן ובין הדופן
+      const FH = 0.09, FT = 0.012, FL2 = ALT_W - 2 * ALT_HORN, fz = hw - FT / 2 - 0.004;
+      for (const sz of [-1, 1]) box(fret, FL2, FH, FT, 0, ALT_H, sz * fz);
+      for (const sx of [-1, 1]) box(fret, FT, FH, FL2, sx * fz, ALT_H, 0);
+      const altMesh = new Mesh(mergeGeometries(gold), vesselGold);
+      altMesh.castShadow = altMesh.receiveShadow = true;
+      g.add(altMesh);
+      const fretMesh = new Mesh(mergeGeometries(fret), fretMat);
+      g.add(fretMesh);
       // 1.5.0: the incense smoke rising perfectly straight from seven coals to the ceiling - "מתמר ועולה כמקל" (Yoma 38a; 53a "עד שמגיע
       // לשמי קורה"), the First Temple's display (int_smokeParts): a core and a halo plane, turned toward the camera, the wisps flow upward
       const smokeParts = int_smokeParts();
       const ax = ALT.x, az = ALT.z;
       let coalsMesh = null;   // 2.0 (55-tamid.js)
       {
-        // VESSEL_KIT_702 (tm_vkCoals): ערמת גחלים קטנה, גושים לא אחידים שלוהטים בסדקיהם ומעט אפר על גבם (עד כאן - שבעה גופים אדומים בעלי פאות). המקום והרוחב - כשהיו
-        // COALS_ROOF_702: הגחלים והעשן עמדו בגובה ראשי הקרנות - טפח באוויר מעל הגג; עכשיו הם על הגג עצמו (הקרנות גבוהות ממנו טפח)
-        const coals = new Mesh(tm_vkCoals(0.44, 0.37, 0.085, 58, 17), smokeParts.coalMat); coals.position.set(ax, FLA + ALT_H + 0.004, az - 0.13); coals.userData.noPick = true; g.add(coals);
+        // KETORET_702 (ember.js, שם המקורות): שכבה שטוחה של גחלים על כל הגג, ועליה הקטורת (COALS_ROOF_702: הם על הגג עצמו; עד 7.0.1 ריחפו טפח מעליו)
+        const coals = new Mesh(tm_ketoretG(ALT_W, ALT_HORN, 23), smokeParts.ketoret.mat); coals.position.set(ax, FLA + ALT_H + 0.002, az); coals.userData.noPick = true; coals.receiveShadow = true; coals.name = "ketoretBed"; g.add(coals);
         coalsMesh = coals;
       }
       const smoke = [];
       {
         const y0 = FLA + ALT_H + 0.05, y1 = LV.HEI + 40 - 0.25, ht = y1 - y0;   // the Kodesh is 40 amot high (Middot 4:6)
         for (const [mat, w0, w1] of [[smokeParts.core, 0.26, 0.72], [smokeParts.halo, 0.6, 1.5]]) {
-          const geo = new PlaneGeometry(1, ht, 1, 8);
-          const pp = geo.attributes.position;
-          for (let i = 0; i < pp.count; i++) { const tt = pp.getY(i) / ht + 0.5; pp.setX(i, pp.getX(i) * (w0 + (w1 - w0) * tt)); }
-          const m = new Mesh(geo, mat);
-          m.position.set(ax, y0 + ht / 2, az - 0.13);
+          const m = new Mesh(tm_ketoretSmokeG(ht, w0, w1, w0 < 0.4 ? 0.6 : 0.96), mat);   // KETORET_702: עולה מכל פני הגחלים, באמצע המזבח
+          m.position.set(ax, y0 + ht / 2, az);
           m.castShadow = m.receiveShadow = false;
           m.renderOrder = 2;
           m.userData.noPick = true;
@@ -975,7 +983,7 @@
           smoke.push(m);
         }
       }
-      ctx2.shared.goldenAltar = { x: ax, z: az, top: FLA + ALT_H, smoke, coals: coalsMesh };   // 2.0 (55-tamid.js)
+      ctx2.shared.goldenAltar = { x: ax, z: az, top: FLA + ALT_H, smoke, coals: coalsMesh, ketoret: smokeParts.ketoret.U };   // 2.0 (55-tamid.js)
       ctx2.animated.push((t) => {
         if (ctx2.camera) {
           const ang = Math.atan2(ctx2.camera.position.x - ax, ctx2.camera.position.z - az);
@@ -983,8 +991,6 @@
         }
         smokeParts.coreMap.offset.y = -((t * 1.6e-4) % 1);
         smokeParts.haloMap.offset.y = -((t * 1.05e-4 + 0.37) % 1);
-        const glow = 0.86 + 0.1 * Math.sin(t * 0.0042) + 0.05 * Math.sin(t * 0.0131 + 1.3);
-        smokeParts.coalMat.color.setRGB(glow, glow, glow);
       });
     }
     // ---- the metal switch (the opinions table): the menorah and the table together, as the Gemara tells of the Hasmoneans' menorah and

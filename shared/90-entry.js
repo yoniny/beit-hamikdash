@@ -4035,7 +4035,7 @@
       // middle of the picture - at the left, over the compass and the nav row (place(), below)
       // DEMO_BAR_N1: two rows - the pause, the start again and the stop; below them the stages and the speed
       Object.assign(el.style, { position: "fixed", left: "0.5rem", bottom: "6rem", display: "none", flexDirection: "column", gap: "0.2rem", maxWidth: "calc(100vw - 1rem)", boxSizing: "border-box",
-        background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)", padding: "0.2rem 0.3rem", borderRadius: "0.45rem", zIndex: "41", boxShadow: "0 0.1rem 0.5rem rgba(0,0,0,0.35)" });
+        background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)", padding: "0.2rem 0.3rem 0.45rem", borderRadius: "0.45rem", zIndex: "41", boxShadow: "0 0.1rem 0.5rem rgba(0,0,0,0.35)" });
       const row1 = document.createElement("div"), row2 = document.createElement("div");
       for (const r of [row1, row2]) Object.assign(r.style, { display: "flex", gap: "0.2rem", alignItems: "center", justifyContent: "center", flexWrap: "wrap" });
       bP = mk("⏸ השהה", "השהיית ההדגמה. אפשר להסתובב ולהסתכל, ואחר כך להמשיך מאותו רגע.", () => (live().some((d) => !isPaused(d)) ? ctx.shared.demoPause() : ctx.shared.demoResume()));
@@ -4139,7 +4139,7 @@
       for (const [b, sg] of SIGNS()) if (b && sg) b.textContent = on ? sg : b.getAttribute("data-full") || b.textContent;
       for (const r of el.children) r.style.flexWrap = on ? "nowrap" : "wrap";
       for (const r of el.children) r.style.gap = on ? "0.12rem" : "0.2rem";
-      el.style.gap = on ? "0.12rem" : "0.2rem"; el.style.padding = on ? "0" : "0.2rem 0.3rem";
+      el.style.gap = on ? "0.12rem" : "0.2rem"; el.style.padding = on ? "0 0 0.42rem" : "0.2rem 0.3rem 0.45rem";   // SCRUB_GAP_702: ציר הזמן מתחת לכפתורים, ולא על שפתם
       for (const b of el.querySelectorAll("button")) b.style.padding = on ? "0.1em 0.42em" : "0.1em 0.55em";
       el.style.background = on ? "transparent" : "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)"; el.style.boxShadow = on ? "none" : "0 0.1rem 0.5rem rgba(0,0,0,0.35)";
       // BAR_COLORS_451 (the user 26.11.2026: "פס ההדגמה נמצא אך הוא בהיר ולא נראה כלל עשה אותו בצבעי הסרגל (כולל צבע הגופן)"): in the top bar
@@ -4183,7 +4183,7 @@
         const w = el.offsetWidth || 240, h = el.offsetHeight || 28;
         for (const [x0, x1] of slots) {
           if (x1 - x0 < w) continue;
-          el.style.background = "transparent"; el.style.boxShadow = "none"; el.style.padding = "0";
+          el.style.background = "transparent"; el.style.boxShadow = "none"; el.style.padding = "0 0 0.42rem";
           el.style.left = Math.round(x0) + "px"; el.style.top = Math.round(r.top + (r.height - h) / 2) + "px"; el.style.bottom = "auto";
           rowAt("dock");
           return true;
@@ -4191,7 +4191,7 @@
       }
       // under the top bar, at its left (one row, on a dark ground - it lies over the picture)
       const h = el.offsetHeight || 28;
-      el.style.background = "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)"; el.style.boxShadow = "0 0.1rem 0.5rem rgba(0,0,0,0.35)"; el.style.padding = "0.15rem 0.25rem";
+      el.style.background = "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)"; el.style.boxShadow = "0 0.1rem 0.5rem rgba(0,0,0,0.35)"; el.style.padding = "0.15rem 0.25rem 0.42rem";
       // DEMO_BAR_CARD_470 (the scan of 1.12.2026: in a window of 800 - 1100 px this row lay on the open card's ✕ and ▾ - the card could be
       // neither closed nor folded while the demonstration ran, and a press there changed its speed): an explanation card at the left
       // (#tm-xcard) - the row starts at the card's right when it fits before the panel (or the window's edge); where it does not, the card

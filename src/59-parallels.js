@@ -172,7 +172,7 @@
       // VESSEL_KIT_702: הזהב הירוק והאדום - כמו בבית שני (עד כאן מראה כמעט גמורה, ושניהם נראו כהים); המחתות והגחלים - מערכת הכלים
       const goldRed = new MeshStandardMaterial({ color: 0xf0a060, roughness: 0.34, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x6a2a0c, emissiveIntensity: 0.5 });
       const goldGreen = new MeshStandardMaterial({ color: 0xe6e07a, roughness: 0.34, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x4a4a10, emissiveIntensity: 0.45 });
-      const coalV = new MeshBasicMaterial({ vertexColors: true });
+      const coalV = tm_emberMat();   // EMBER_702
       const part = (q, geo, mat, x, y, z) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; q.add(m); return m; };
       const MX = ACX - 17.6, MZ = [13.2, 14.8, 16.4];   // x 37.4, west of the tables (x 39..40.2)
       const one = (z, mat, w, d, h, th, handle, coals, ring) => {
@@ -1108,7 +1108,7 @@
         for (const [mat, list] of by) {
           if (list.length < 3) continue;
           let mg = null;
-          try { mg = mergeGeometries(list.map((o) => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })); } catch (_) { mg = null; }
+          try { mg = tm_mgS(list.map((o) => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })); } catch (_) { mg = null; }
           if (!mg) continue;
           const m = new Mesh(mg, mat);
           m.castShadow = list.some((o) => o.castShadow); m.receiveShadow = true; m.userData.noPick = true;

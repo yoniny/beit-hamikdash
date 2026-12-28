@@ -1,0 +1,114 @@
+  // ===== EMBER_702 (shared/frag/ember.js) - גחלים לוחשות, והקטורת שעליהן, בשני הבתים. יוני, 28.12.2026, 22:38, על גיליון 497: ״לא נראה גחלים ולא נראה קטורת, חפש מקורות״.
+  // המקורות (ספריית אוצריא, אות באות):
+  // הגחלים - ״ונוטל מן הגחלים שנתאכלו במערכה שניה״ (רמב״ם, תמידין ומוספין ג, ה; 344:36); ״מביא מן הלוחשות״ - לא כבויות ולא שלהבת (פסחים עה:; 106:2329); ״גחלים בוערות נראות
+  //   כמתנענעות ולוחשות זו לזו״ (רש״י פסחים כז:; 2162:1164). לכן: גוש שחור ואפר על גבו, אש בסדקיו ובין גחלת לגחלת, והאור שבהן נע. בלי שלהבת.
+  // הסידור - ״צבר את הגחלים על גבי המזבח, ורדדן בשולי המחתה״ (תמיד ו, ב; 138:207); ״לפיכך הוא מרקען ופושטן שלא יהיו משפעים אילך ואילך״ (ברטנורא; 634:210); ״מרקען ומפשט אותן על
+  //   פני כל המזבח״ (תוספות יום טוב ו, ג; 944:202). לכן: שכבה אחת שטוחה על כל הגג, מקרן לקרן ועד הזר, ולא ערמה. שלושת קבין (יומא מג:; 107:1094) הם 0.0375 אמה מעוקבת
+  //   (ארבעים סאה - שלוש אמות מעוקבות), ועל גג של אמה הם שכבה של גחלת אחת.
+  // הקטורת - ״ומתחיל ומשליך הקטרת על האש בנחת כמי שמרקד סלת עד שתתרדד על כל האש״ (רמב״ם שם ג, ח; 344:39). לכן: אבקה, דק, על גב כל הגחלים.
+  // בחירת מודל: גודל הגחלת, הגוונים, וכמה מן הגחלים נראה מתחת לקטורת.
+  //   tm_vkCoals(w, d, h, n, seed) - ערמה של גחלים (במחתה, בתנור). tm_ketoretG(W, hn, seed, side) - השכבה שעל גג המזבח: W - רוחבו, hn - רוחב הקרן, side - ‏0 הכול, ‏1- חציה הצפוני, 1 הדרומי.
+  //   tm_emberMat() - החומר של כל הגחלים; tm_emberMat(true) -> { mat, U } - חומר לשכבת המזבח, ומה שמשתנה בה: U.x - כמה מן הקטורת כבר פזורה (0-1, מן הצד הרחוק, המערבי, אל הקרוב),
+  //   U.y - רידוד (0 - צבורות, 1 - מרודדות), U.z - כמה מן הגחלים כבר על המזבח (0-1).
+  // הצבע שבכל קודקוד אינו צבע אלא נתון: אדום - כמה הוא נמוך ולוהט, ירוק - מספר אקראי של הגחלת, כחול - 1 במצע האש שמתחתיהן.
+  let tm_emberU = null;
+  function tm_emberUnit() {
+    if (tm_emberU) return tm_emberU; const g = new IcosahedronGeometry(1, 1), p = g.attributes.position, K = new Map(), P = [], I = [];
+    for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], k = v.map((q) => Math.round(q * 1e4)).join(); let j = K.get(k); if (j == null) { j = P.length; K.set(k, j); P.push(v); } I.push(j); } g.dispose(); return (tm_emberU = { P, I });
+  }
+  // L: [x, y, z, r, seed] לכל גחלת; F: מלבנים של מצע האש [x0, z0, x1, z1]; H(i) - היסט אל מקומה כשהן צבורות
+  function tm_emberG(L, F, H) {
+    const U = tm_emberUnit(), P = [], C = [], I = [], O = [];
+    for (let i = 0; i < L.length; i++) {
+      const [x, y, z, r, sd] = L[i]; let q = (Math.floor(sd * 1e6) + 17) % 2147483647; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let k = 0; k < 4; k++) rn();
+      const a = rn() * 6.283, ca = Math.cos(a), sa = Math.sin(a), sx = r * (0.95 + 0.5 * rn()), sy = r * (0.52 + 0.22 * rn()), sz = r * (0.78 + 0.3 * rn()), tx = (rn() - 0.5) * 0.45, tz = (rn() - 0.5) * 0.45, id = rn(), k1 = 1.5 + 2.5 * rn(), k2 = 1.5 + 2.5 * rn(), ph = rn() * 6.283, b0 = P.length / 3, off = H ? H(i) : null;
+      for (const [px, py, pz] of U.P) {   // גוש עץ שרוף: פינות קהות, פאות לא שוות
+        const w = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.68), b = 0.9 + 0.13 * Math.sin(px * k1 + ph) * Math.cos(pz * k2 - ph) + 0.09 * Math.sin(py * 4 + ph * 2), X = w(px) * sx * b, Z = w(pz) * sz * b, Y = w(py) * sy * b + X * tx + Z * tz;
+        P.push(x + X * ca - Z * sa, Math.max(0.001, y + Y), z + X * sa + Z * ca); C.push(Math.max(0, Math.min(1, 0.46 - 0.8 * py)), id, 0); if (off) O.push(off[0], off[1], off[2]);
+      }
+      for (const j of U.I) I.push(b0 + j);
+    }
+    for (const [x0, z0, x1, z1] of F || []) { const b0 = P.length / 3; for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]) { P.push(x, 0.002, z); C.push(1, 0, 1); if (H) O.push(0, 0, 0); } I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3); }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("color", new Float32BufferAttribute(C, 3)); if (H) g.setAttribute("aHp", new Float32BufferAttribute(O, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
+  function tm_vkCoals(w, d, h, n, seed) {
+    let q = seed || 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [], m = Math.min(w, d);
+    for (let i = 0; i < n; i++) { const r = Math.max(0.026, m * (0.07 + 0.045 * rn())), x = (rn() - 0.5) * (w - r * 2.2), z = (rn() - 0.5) * (d - r * 2.2), e = 1 - Math.pow(Math.max(Math.abs(x) / (w / 2), Math.abs(z) / (d / 2)), 2); L.push([x, r * 0.45 + rn() * h * e, z, r, rn()]); }
+    return tm_emberG(L, [[-w / 2 + 0.004, -d / 2 + 0.004, w / 2 - 0.004, d / 2 - 0.004]]);
+  }
+  function tm_ketoretG(W, hn, seed, side) {
+    let q = seed || 23; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [], E = W / 2 - 0.022, hi = W / 2 - hn - 0.004, s = 0.083, dz = s * 0.866, nz = Math.ceil(E / dz) + 1, nx = Math.ceil(E / s) + 1;
+    for (let j = -nz; j <= nz; j++) for (let i = -nx; i <= nx; i++) {
+      const r = 0.037 + 0.011 * rn(), a = rn(), b = rn(), sd = rn(), R = r * 1.12; let x = (i + (j & 1) * 0.5) * s + (a - 0.5) * 0.026, z = j * dz + (b - 0.5) * 0.026;
+      if (Math.abs(x) > E + 0.012 || Math.abs(z) > E + 0.012) continue; x = Math.max(-E + R, Math.min(E - R, x)); z = Math.max(-E + R, Math.min(E - R, z));
+      if (Math.abs(x) + R > hi && Math.abs(z) + R > hi) { const ex = Math.abs(x) + R - hi, ez = Math.abs(z) + R - hi; if (Math.min(ex, ez) > 0.034) continue; if (ex < ez) x -= Math.sign(x) * ex; else z -= Math.sign(z) * ez; }   // לא לתוך הקרן
+      L.push([x, r * 0.4 + 0.012 * sd, z, r, sd]);
+    }
+    const K = L.filter((l) => !side || (side < 0 ? l[2] < 0 : l[2] >= 0)), z0 = side > 0 ? 0 : -1, z1 = side < 0 ? 0 : 1;
+    const F = [[-E, z0 * hi, -hi, z1 * hi], [-hi, z0 * E, hi, z1 * E], [hi, z0 * hi, E, z1 * hi]];
+    const HP = (i) => { const l = K[i]; let k = (Math.floor(l[4] * 1e6) + 5) % 2147483647; const r2 = () => (k = (k * 16807) % 2147483647) / 2147483647; for (let t = 0; t < 3; t++) r2(); const rr = 0.29 * W * Math.sqrt(r2()), a = r2() * 6.283, x = rr * Math.cos(a), z = rr * Math.sin(a), y = (0.24 * (1 - rr / (0.31 * W))) * r2() * W; return [x - l[0], y, z - l[2]]; };   // המקום בערמה (לפני הרידוד)
+    return tm_emberG(K, F, HP);
+  }
+  function tm_emberMat(bed) {
+    if (!bed && tm_emberMat.M) return tm_emberMat.M;
+    const m = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0 }), U = { value: new Vector4(1, 1, 1, bed ? 1 : 0) };
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uKet = U; sh.uniforms.uTmT = tm_waterU.uTmT;
+      sh.vertexShader = "uniform vec4 uKet;\nvarying vec3 vKp;\nvarying vec3 vKn;\nvarying vec3 vKc;\n" + (bed ? "attribute vec3 aHp;\n" : "") + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvKp = position; vKn = normal; vKc = color;\n" +
+        (bed ? "\tif ( color.z > 0.5 ) transformed.xz *= mix( 0.4, 1.0, uKet.y ) * step( 0.02, uKet.z );\n\telse { transformed += aHp * ( 1.0 - uKet.y ); if ( color.y > uKet.z ) transformed = vec3( 0.0, -0.05, 0.0 ); }\n" : ""));
+      const FN = `
+uniform vec4 uKet;
+uniform float uTmT;
+varying vec3 vKp;
+varying vec3 vKn;
+varying vec3 vKc;
+float kHs( vec3 p ) { p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+float kNs( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( mix( kHs( i ), kHs( i + vec3( 1.0, 0.0, 0.0 ) ), f.x ), mix( kHs( i + vec3( 0.0, 1.0, 0.0 ) ), kHs( i + vec3( 1.0, 1.0, 0.0 ) ), f.x ), f.y ),
+		mix( mix( kHs( i + vec3( 0.0, 0.0, 1.0 ) ), kHs( i + vec3( 1.0, 0.0, 1.0 ) ), f.x ), mix( kHs( i + vec3( 0.0, 1.0, 1.0 ) ), kHs( i + vec3( 1.0, 1.0, 1.0 ) ), f.x ), f.y ), f.z ); }
+`;
+      const COL = `
+	vec3 kq = vKp + vec3( 3.1, 5.7, 1.3 );
+	float kfw = length( fwidth( vKp ) ), kFl = step( 0.5, vKc.z ), kUp = normalize( vKn ).y;
+	float k1 = kNs( kq * 46.0 + vKc.y * 19.0 ), k2 = mix( kNs( kq * 128.0 ), 0.5, smoothstep( 0.4, 1.2, kfw * 128.0 ) ), k3 = mix( kNs( kq * 470.0 ), 0.5, smoothstep( 0.4, 1.1, kfw * 470.0 ) );
+	float kWv = 0.66 + 0.34 * sin( uTmT * ( 0.9 + 1.5 * vKc.y ) + vKc.y * 43.0 + 6.0 * kNs( kq * 6.0 + vec3( 0.0, uTmT * 0.3, 0.0 ) ) );
+	float kCr = ( 1.0 - smoothstep( 0.0, 0.055, abs( k1 - 0.5 ) ) ) * smoothstep( 0.3, 0.8, vKc.y + 0.25 );
+	float kHot = clamp( vKc.x * vKc.x * ( 1.0 + 0.9 * k2 ) + kCr * ( 0.3 + 0.6 * vKc.x ), 0.0, 1.0 );
+	kHot = mix( kHot, clamp( 0.3 + 1.1 * k1, 0.0, 1.0 ), kFl );
+	float kAs = smoothstep( 0.42, 0.78, 0.55 * k1 + 0.4 * k2 + 0.3 * kUp );
+	vec3 kAl = mix( vec3( 0.02, 0.016, 0.014 ), vec3( 0.36, 0.335, 0.31 ), kAs * 0.8 * ( 1.0 - kFl ) );
+	float kFr = uKet.w * smoothstep( 0.0, 0.16, uKet.x * 1.22 - 0.06 - ( vKp.x + 0.5 ) );
+	float kPw = kFr * ( 1.0 - kFl ) * smoothstep( 0.30, 0.52, 0.62 * kUp + 0.5 * ( k2 - 0.5 ) + 0.42 * ( k1 - 0.5 ) + 0.1 );
+	vec3 kPc = mix( vec3( 0.13, 0.055, 0.022 ), vec3( 0.56, 0.33, 0.13 ), clamp( 0.85 * k3 + 0.3 * k2 - 0.08, 0.0, 1.0 ) );
+	float kRm = 4.0 * kPw * ( 1.0 - kPw );
+	kAl = mix( kAl, kPc, kPw ) * ( 1.0 - 0.45 * kRm );
+	kHot = kHot * ( 1.0 - 0.97 * kPw ) + 0.22 * kRm * kWv * vKc.x;
+	diffuseColor.rgb = kAl;
+`;
+      const NRM = `
+	{ float kHb = 0.55 * k1 + 0.45 * k2 + 0.25 * kPw; vec3 kdx = dFdx( - vViewPosition ), kdy = dFdy( - vViewPosition ), kr1 = cross( kdy, normal ), kr2 = cross( normal, kdx ); float kDt = dot( kdx, kr1 ); vec3 kGr = sign( kDt ) * ( dFdx( kHb ) * kr1 + dFdy( kHb ) * kr2 ); normal = normalize( abs( kDt ) * normal - 0.016 * kGr ); }
+`;
+      const EMI = `
+	{ float kE = kHot * kWv; totalEmissiveRadiance = ( mix( vec3( 0.62, 0.045, 0.004 ), vec3( 1.0, 0.27, 0.03 ), smoothstep( 0.12, 0.62, kE ) ) + vec3( 0.3, 0.42, 0.12 ) * smoothstep( 0.55, 1.0, kE ) ) * kE * 2.6; }
+`;
+      sh.fragmentShader = FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + COL).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + NRM).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + EMI);
+      const pf = Object.getPrototypeOf(this).onBeforeCompile; if (typeof pf === "function") pf.call(this, sh);   // הצל, הבליעה והאור המוחזר של המנוע (85-hq.js)
+    };
+    m.customProgramCacheKey = () => (bed ? "tmEmberBed" : "tmEmber");
+    if (bed) return { mat: m, U: U.value }; return (tm_emberMat.M = m);
+  }
+  // הקטורת עצמה - ביד, בבזך, בכף ובמחתה: אבקה (״דקה מן הדקה״ - כריתות ו:) בגווני הסממנים. KETORET_REAL_700, מן הבזך שבעבודת הבוקר. הגוונים - בחירת מודל
+  function tm_ketoretM() {
+    if (tm_ketoretM.M) return tm_ketoretM.M; let sd = 13; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d"); c2.fillStyle = "#6a3f22"; c2.fillRect(0, 0, 256, 256);
+    const TON = ["#4f2c16", "#7a4a26", "#8e5a2e", "#5b2f1e", "#9a6232", "#a87c44", "#3a2214", "#83492b"]; for (let i = 0; i < 14000; i++) { c2.fillStyle = TON[Math.floor(rr() * TON.length)]; c2.globalAlpha = 0.25 + rr() * 0.35; const z = 0.5 + rr() * 0.9; c2.fillRect(rr() * 256, rr() * 256, z, z); }
+    c2.globalAlpha = 1; const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.wrapS = tx.wrapT = RepeatWrapping; tx.repeat.set(2, 2); tx.anisotropy = 8; return (tm_ketoretM.M = new MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0, side: DoubleSide }));
+  }
+  // עמוד העשן שעולה מן הקטורת: ״מתמר ועולה כמקל״ (יומא לח.; 107:908), ״זוקף ומתמר כמקל״ (רש״י; 2157:1437). ht - גובהו, w0 - רוחבו מעל המזבח, w1 - למעלה, wb - ברגליו: הוא עולה מכל פני הגחלים
+  // ונאסף לעמוד אחד. (בחירת מודל: הרוחב)
+  function tm_ketoretSmokeG(ht, w0, w1, wb) {
+    const Y = [0, 0.1, 0.24, 0.42, 0.66, 1.0, 1.5, 2.4, 4, 7, 11, 16, 21, 1e9].map((y) => Math.min(y, ht)), n = Y.length - 1, g = new PlaneGeometry(1, ht, 1, n), p = g.attributes.position, u = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) { const y = Y[n - Math.floor(i / 2)], b = tm_sm(0, 1.1, y), w = (wb + (w0 - wb) * b) * (1 - b) + (w0 + (w1 - w0) * y / ht) * b; p.setXY(i, Math.sign(p.getX(i)) * w / 2, y - ht / 2); u.setY(i, y / ht); }
+    p.needsUpdate = u.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+  }
+  // ===== EMBER_702 END
