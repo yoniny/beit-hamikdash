@@ -71,6 +71,7 @@
           for (let j = 0; j <= NW; j++) { const o = (j / NW * 2 - 1) * w, X = x - tz * o, Z = z + tx * o; pos.push(X, gy(X, Z) + up, Z); uv.push(X * 2.2, Z * 2.2); } if (k) for (let j = 0; j < NW; j++) { const a = b0 + (k - 1) * (NW + 1) + j, c = a + NW + 1; idx.push(a, a + 1, c, a + 1, c + 1, c); } });
       };
       for (const S of ST) strip(S.p, S.w + 0.12, PV); for (const x of LANES) strip([[x, LZ[0]], [x, LZ[1]]], LW, PV - 0.035); for (const x of RP.xs) { strip([[x, RP.zf - 2.2], [x, 503]], 17.4, PV - 0.02); strip([[x, 510.6], [x, 532]], 17.4, PV - 0.02); }   // הכיכר
+      strip([[-120.5, 525], [-131, 529.4], [-138.5, 531.5]], 2.2, PV - 0.05);   // המשך השדרה אל המעיין, במקום פס הדרך
       const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
       { const nr = g.attributes.normal; for (let i = 0; i < nr.count; i++) if (nr.getY(i) < 0) { nr.setXYZ(i, -nr.getX(i), -nr.getY(i), -nr.getZ(i)); } } const pm = M2.paveFine.clone(); pm.side = DoubleSide; pm.polygonOffset = true; pm.polygonOffsetFactor = pm.polygonOffsetUnits = -4;   // מעל פס הדרך אל השילוח (57-add208.js, ‎-2)
      
@@ -95,7 +96,7 @@
       if (on && !vl) { vl = VL.get(); for (const p of [[-124, -56, 574], [194, -56, 574], [-124, -56, 440]]) VL.include(p); VL.set({ R0: VL.get().R }); low0 = SH.camLow; if (!(typeof low0 === "number" && low0 <= LOW)) SH.camLow = LOW; }
       else if (!on && vl) { VL.set(vl); vl = null; if (SH.camLow === LOW) { if (low0 === undefined) delete SH.camLow; else SH.camLow = low0; } }
     } catch (_) {} };
-    ctx2.animated.push((ms) => { if (!!vl !== (IR.visible && held == null)) limits(IR.visible && held == null); if (!IR.visible) return; if (!O.built) O.build(); tm_cityFrame(ctx2, ms); });
+    ctx2.animated.push((ms) => { if (!!vl !== (IR.visible && held == null)) limits(IR.visible && held == null); if (SH.shiloachPath && SH.shiloachPath.visible === IR.visible) SH.shiloachPath.visible = !IR.visible; if (!IR.visible) return; if (!O.built) O.build(); tm_cityFrame(ctx2, ms); });
     (SH.modelButtons || (SH.modelButtons = [])).push({ id: "ir-yerushalayim", label: "הצג את בתי ירושלים", labelOn: "הסתר את בתי ירושלים", maxDist: 460,
       title: "רחובות ובתים בירושלים, מדרום להר הבית, לרגלי שערי חולדה. אפשר להיכנס לבתים במצב הליכה. מקומם, מספרם וצורתם - בחירת מודל.",
       anchor: () => [52, -42, 512], get: () => IR.visible, set: (on) => { if (ctx2.ui && typeof ctx2.ui.setLayer === "function") ctx2.ui.setLayer("irYerushalayim", !!on); else IR.visible = !!on; if (on) O.build(); if (ctx2.requestRender) ctx2.requestRender(); } });

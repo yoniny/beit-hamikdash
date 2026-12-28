@@ -30,7 +30,9 @@
     m.roughness = Math.min(m.roughness == null ? 1 : m.roughness, mode === 2 ? 0.18 : 0.1);
     m.metalness = 0;
     m.envMapIntensity = 0.35;   // (the scene's environment is a room's light - the sky is drawn here, below)
-    m.userData.tmWater = { mode, flow: fl.slice(), scale: o.scale == null ? 1 : o.scale, amp: o.amp == null ? 1 : o.amp, refl: o.refl == null ? 1 : o.refl };
+    // WATER_ENV_702 (נמצא ברחיצת העזרה, 28.12.2026: כתמים לבנים מרובעים במים): ב־three.js r187 המספר שלמעלה אינו חל על אור הסביבה של הסצנה (רק scene.environmentIntensity), ולכן
+    // כל המים שיקפו חדר עם חלונות בהירים. עכשיו ההחלשה נעשית כאן, בהצללה של המים עצמם; o.env - כמה ממנה (0.35, כמו שנקבע מלכתחילה)
+    m.userData.tmWater = { mode, flow: fl.slice(), scale: o.scale == null ? 1 : o.scale, amp: o.amp == null ? 1 : o.amp, refl: o.refl == null ? 1 : o.refl, env: o.env == null ? 0.35 : o.env };
     const W = m.userData.tmWater;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uTmT = tm_waterU.uTmT;
@@ -47,6 +49,7 @@
       sh.uniforms.uTmS = { value: W.scale };
       sh.uniforms.uTmA = { value: W.amp };
       sh.uniforms.uTmR = { value: W.refl };
+      sh.uniforms.uTmE = { value: W.env };
       sh.vertexShader = "varying vec3 vTmWP;\n" + (mode === 3 ? "attribute vec2 tmA; attribute vec2 tmT; varying vec2 vTmA; varying vec2 vTmT;\n" : "") + sh.vertexShader.replace("#include <begin_vertex>", [
         "#include <begin_vertex>",
         mode === 3 ? "  vTmA = tmA; vTmT = tmT;" : "",
@@ -56,7 +59,7 @@
         "  vTmWP = (modelMatrix * vec4(transformed, 1.0)).xyz;",
         "#endif"].join("\n"));
       sh.fragmentShader = [
-        "uniform float uTmT; uniform vec3 uTmHor; uniform vec3 uTmZen; uniform vec2 uTmFlow; uniform float uTmS; uniform float uTmA; uniform float uTmR;",
+        "uniform float uTmT; uniform vec3 uTmHor; uniform vec3 uTmZen; uniform vec2 uTmFlow; uniform float uTmS; uniform float uTmA; uniform float uTmR; uniform float uTmE;",
         "varying vec3 vTmWP;",
         mode === 3 ? "varying vec2 vTmA; varying vec2 vTmT;" : "",
         "float tmWh(vec2 p) {",
@@ -82,6 +85,7 @@
             : mode === 2 ? "    vec3 dW = vec3(0.0, -(hz - h0) / e, 0.0) * uTmA * 0.05;" : "    vec3 dW = vec3(-(hx - h0) / e, 0.0, -(hz - h0) / e) * uTmA * 0.07;",
           "    normal = normalize(normal + (viewMatrix * vec4(dW, 0.0)).xyz);",
           "  }"].join("\n"))
+        .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  reflectedLight.indirectSpecular *= uTmE;")
         .replace("#include <opaque_fragment>", [
           "  {",
           "    vec3 Vw = normalize(cameraPosition - vTmWP), Nw = inverseTransformDirection(normal, viewMatrix);",

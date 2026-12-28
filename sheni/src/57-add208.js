@@ -1094,7 +1094,7 @@
         pg.setIndex(idx);
         pg.computeVertexNormals();
         const pm = new Mesh(pg, mPath);
-        pm.receiveShadow = true;
+        pm.receiveShadow = true; SH.shiloachPath = pm;   // IR_SHENI_702: כשבתי ירושלים מוצגים - השדרה המרוצפת במקומו
         SG.add(pm);
         SG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
       };

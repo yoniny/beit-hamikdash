@@ -588,7 +588,7 @@
       D.washTx = new CanvasTexture(D.washCv);
       const wM2 = waterM.clone(); wM2.alphaMap = D.washTx; wM2.color.set(0x7fb0d8); wM2.emissive = wM2.emissive || null;
       // AMAH_OPEN_702: עד הכותל הדרומי ממש (67.4; עד כאן 56), ומים חיים - אדוות והשתקפות של השמים (water.js), ולא צבע תכלת
-      tm_water(wM2, { mode: "still", scale: 0.8, amp: 1.2 });
+      tm_water(wM2, { mode: "still", scale: 1.5, amp: 0.5, refl: 0.28, env: 0.08 }); wM2.roughness = 0.34;
       D.amah = tm_amahOpen(ctx2, G, { F, KK });
       D.water = new Mesh(new PlaneGeometry(64, 123.4).rotateX(-Math.PI / 2), wM2); D.water.position.set(44, F + 0.04, 5.7); D.water.renderOrder = 3; D.water.userData.noPick = true; D.water.visible = false; G.add(D.water);
       // PESACH_BLOOD_488 (a report the user sent, 8.12.2026 17:54: "אתם עושים דוכנים שיעמדו כשהדם ממלא את העזרה אבל לא עושים בקרבן פסח שהדם
@@ -1225,8 +1225,8 @@
           if (wDr <= 0) blob(mx, mz, 3 + 132 * Math.pow(wSp, 1.25), 0.13); else blob(hx, hz, Math.max(0.5, 152 * (1 - sm(wDr))), 0.16);
           d.washTx.needsUpdate = true;
           // the water over the blood mixes with it: from clear blue to a reddish brown as it covers the floor; so it goes out by the hole, clearer to its end
-          const mix = sm(wSp), end = 1 - wLv, m = d.water.material; m.opacity = lerp(lerp(0.7, 0.93, mix), 0.4, end);
-          m.color.setRGB(lerp(lerp(0.42, 0.42, mix), 0.55, end), lerp(lerp(0.58, 0.17, mix), 0.5, end), lerp(lerp(0.68, 0.17, mix), 0.5, end));
+          const mix = sm(wSp), end = 1 - wLv, m = d.water.material; m.opacity = lerp(lerp(0.72, 0.94, mix), 0.62, end); m.roughness = lerp(0.34, 0.85, end);
+          m.color.setRGB(lerp(lerp(0.3, 0.2, mix), 0.3, end), lerp(lerp(0.46, 0.022, mix), 0.1, end), lerp(lerp(0.58, 0.02, mix), 0.09, end));
         }
       }
       // PESACH_BLOOD_488: the blood over the floor - in the third group (the user, 18:19: "הדם, צריך להיות רק לאחר הכת השלישית (רק אז היו כמויות
@@ -1442,7 +1442,7 @@
         [c1.lock + 0.4, ...wide], [c1.slay + 1, ...head], [c1.slay + RCV + SW * 2.5, ...mid1], [c1.slay + PASS_LEN - THR - 0.5, ...altarEnd], [c1.slay + PASS_LEN + 1.5, ...altarEnd],
         [c1.exit0 - 0.5, ...hooksWide], [c1.exit0 + 0.8, ...ex], [c2.t0 + 2, ...ex],
         [c2.lock + 0.4, ...wide], [c2.slay + 1, ...mid1], [c2.slay + PASS_LEN - THR - 0.5, ...altarWide], [c2.exit0, ...altarWide],
-        [c2.exit0 + 1, ...ex], ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0 + 0.9, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 3.7, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 4.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]], [T.cup1 - 0.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]]] : []), ...(() => { const A = D.amah, X = A.X, z = A.ZW, wd = [[98, 46, 30], [44, 16, 8]], n1 = [[X + 3.6, F + 3.9, z - 5.6], [X - 0.55, F + 1.15, z - 0.4]], n2 = [[X + 3.1, F + 3.7, z - 5.0], [X - 0.45, F + 0.95, z - 0.5]], dn = [[86, 40, -14], [45, 16, 34]]; return [[T.wash0 + 0.4, ...wd], [T.wash0 + 4.9, ...wd], [T.wash0 + 6.6, ...n1], [T.wash0 + 9.3, ...n1], [T.wash0 + 10.2, ...n2], [T.wash0 + 12.4, ...n2], [T.wash0 + 13.9, ...dn], [T.wash1, ...dn]]; })(),   // AMAH_OPEN_702: העזרה כולה; ליד הנקב - הפקק, הכהן והשליפה; ושוב העזרה כולה כשהיא מתנקה
+        [c2.exit0 + 1, ...ex], ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0 + 0.9, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 3.7, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 4.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]], [T.cup1 - 0.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]]] : []), ...(() => { const A = D.amah, V = A.view, X = A.X, z = A.ZW, wd = [[94, 66, 24], [42, 16, 6]], n1 = [V([X + 3.9, F + 4.7, z - 7.4]), V([X - 1.0, F + 1.95, z - 0.5])], n2 = [V([X + 3.3, F + 4.3, z - 6.6]), V([X - 0.9, F + 1.6, z - 0.9])], dn = [V([31, F + 18, 36]), V([45, F + 0.6, 62.0])]; return [[T.wash0 + 0.4, ...wd], [T.wash0 + 4.9, ...wd], [T.wash0 + 6.6, ...n1], [T.wash0 + 9.3, ...n1], [T.wash0 + 10.2, ...n2], [T.wash0 + 12.6, ...n2], [T.wash0 + 13.9, ...dn], [T.wash1, ...dn]]; })(),   // AMAH_OPEN_702: העזרה כולה; ליד הנקב - הפקק, הכהן והשליפה; ושוב העזרה כולה כשהיא מתנקה
         
         // PESACH_ROAST_488: over the mount to the oven, by it, and over its mouth - the spit, the hooks, the lamb in the fire's light
         ...(() => { const [rx, rz] = ROAST_AT(), y = roastY(); return [
@@ -1553,6 +1553,8 @@
       try { apply(t); } catch (e) { if (!PS.warned) { PS.warned = true; console.warn("[pesach]", e && e.message); } }
       if (SH.demoHour) SH.demoHour.set(hourAt(t), t < C[0].t0 ? "התמיד של בין הערבים" : t < T.wash0 ? "שחיטת הפסח — כת " + ["ראשונה", "שניה", "שלישית"][Math.max(0, cycAt(t))] : t < T.end0 ? "רחיצת העזרה" : "", true);
       if (sndT >= 0 && t > sndT && t - sndT < 1 && typeof SH.sfx === "function") { for (const b of BLASTS()) if (sndT < b && t >= b) { try { SH.sfx("trumpets"); } catch (_) {} } }
+      // AMAH_OPEN_702: קול המים כשהם פושטים, וכשהפקק נשלף
+      if (sndT >= 0 && t > sndT && t - sndT < 1 && typeof SH.sfx === "function" && D && D.amah) for (const [q, d, g] of [[T.wash0 + D.amah.T.sp0, 4.5, 0.5], [T.wash0 + D.amah.T.out0 + 0.1, 5.5, 0.9]]) if (sndT < q && t >= q) { try { SH.sfx("water", { dur: d, gain: g }); } catch (_) {} }
       sndT = t;
     });
     const walkEntry = () => (SH.demoStops || []).find((q) => q.id === "walk");
