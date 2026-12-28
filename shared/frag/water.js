@@ -30,7 +30,9 @@
     m.roughness = Math.min(m.roughness == null ? 1 : m.roughness, mode === 2 ? 0.18 : 0.1);
     m.metalness = 0;
     m.envMapIntensity = 0.35;   // (the scene's environment is a room's light - the sky is drawn here, below)
-    m.userData.tmWater = { mode, flow: fl.slice(), scale: o.scale == null ? 1 : o.scale, amp: o.amp == null ? 1 : o.amp, refl: o.refl == null ? 1 : o.refl };
+    // WATER_ENV_702 (נמצא ברחיצת העזרה, 28.12.2026: כתמים לבנים מרובעים במים): ב־three.js r187 המספר שלמעלה אינו חל על אור הסביבה של הסצנה (רק scene.environmentIntensity), ולכן
+    // כל המים שיקפו חדר עם חלונות בהירים. עכשיו ההחלשה נעשית כאן, בהצללה של המים עצמם; o.env - כמה ממנה (0.35, כמו שנקבע מלכתחילה)
+    m.userData.tmWater = { mode, flow: fl.slice(), scale: o.scale == null ? 1 : o.scale, amp: o.amp == null ? 1 : o.amp, refl: o.refl == null ? 1 : o.refl, env: o.env == null ? 0.35 : o.env };
     const W = m.userData.tmWater;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uTmT = tm_waterU.uTmT;
@@ -47,6 +49,7 @@
       sh.uniforms.uTmS = { value: W.scale };
       sh.uniforms.uTmA = { value: W.amp };
       sh.uniforms.uTmR = { value: W.refl };
+      sh.uniforms.uTmE = { value: W.env };
       sh.vertexShader = "varying vec3 vTmWP;\n" + (mode === 3 ? "attribute vec2 tmA; attribute vec2 tmT; varying vec2 vTmA; varying vec2 vTmT;\n" : "") + sh.vertexShader.replace("#include <begin_vertex>", [
         "#include <begin_vertex>",
         mode === 3 ? "  vTmA = tmA; vTmT = tmT;" : "",
@@ -56,13 +59,17 @@
         "  vTmWP = (modelMatrix * vec4(transformed, 1.0)).xyz;",
         "#endif"].join("\n"));
       sh.fragmentShader = [
-        "uniform float uTmT; uniform vec3 uTmHor; uniform vec3 uTmZen; uniform vec2 uTmFlow; uniform float uTmS; uniform float uTmA; uniform float uTmR;",
+        "uniform float uTmT; uniform vec3 uTmHor; uniform vec3 uTmZen; uniform vec2 uTmFlow; uniform float uTmS; uniform float uTmA; uniform float uTmR; uniform float uTmE;",
         "varying vec3 vTmWP;",
         mode === 3 ? "varying vec2 vTmA; varying vec2 vTmT;" : "",
+        // WATER_NOISE_702 (יוני, 28.12.2026: ״אני רוצה עוד!״; ״לא לשכוח גם את הר הבית, העזרה, ובית המקדש״): עד כאן - סכום של ארבעה גלי סינוס: מלמעלה ומרחוק הם נראו כמרצפות (הים, הכיורות).
+        // עכשיו גלים שאינם חוזרים: רעש חלק בשלושה גדלים, מעוות ברעש רחב, וכל אחד נודד לכיוון שלו
+        "float tmWr(vec2 q) { vec3 a = fract(vec3(q.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }",
+        "float tmWg(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(tmWr(i), tmWr(i + vec2(1.0, 0.0)), f.x), mix(tmWr(i + vec2(0.0, 1.0)), tmWr(i + vec2(1.0, 1.0)), f.x), f.y) * 2.0 - 1.0; }",
         "float tmWh(vec2 p) {",
-        "  float t = uTmT;",
-        "  return sin(dot(p, vec2(1.0, 0.35)) * 2.1 + t * 1.3) * 0.5 + sin(dot(p, vec2(-0.45, 1.0)) * 2.9 + t * 1.7) * 0.35",
-        "    + sin(dot(p, vec2(0.8, -0.7)) * 4.3 + t * 2.3) * 0.2 + sin(dot(p, vec2(-0.9, -0.25)) * 6.7 + t * 3.1) * 0.12;",
+        "  float t = uTmT; p += 300.0;",
+        "  vec2 q = p + 1.3 * vec2(tmWg(p * 0.31 + vec2(t * 0.19, -t * 0.12)), tmWg(p * 0.31 + vec2(17.3 - t * 0.15, 43.1 + t * 0.17)));",
+        "  return tmWg(q * 0.85 + vec2(t * 0.55, t * 0.37)) * 0.95 + tmWg(q * 1.9 - vec2(t * 0.8, -t * 0.5)) * 0.42 + tmWg(q * 4.1 + vec2(-t * 1.0, t * 1.3)) * 0.16;",
         "}",
         "vec2 tmWp() {",
         mode === 3 ? "  return vec2((vTmA.x - uTmFlow.x * uTmT) * 1.3, vTmA.y * 3.2) / uTmS;"   // along the stream (carried with it, stretched along it), across it
@@ -76,12 +83,13 @@
         .replace("#include <normal_fragment_maps>", [
           "#include <normal_fragment_maps>",
           "  {",
-          "    vec2 p = tmWp(); float e = 0.05;",
+          "    vec2 p = tmWp(); float e = 0.05, fw = max(length(dFdx(p)), length(dFdy(p))), ff = 1.0 / (1.0 + 3.0 * fw * fw);",   // ff - מרחוק הגלים קטנים מנקודה, ונמוגים (לא מנצנצים)
           "    float h0 = tmWh(p), hx = tmWh(p + vec2(e, 0.0)), hz = tmWh(p + vec2(0.0, e));",
-          mode === 3 ? "    vec3 T3 = vec3(vTmT.x, 0.0, vTmT.y), N3 = vec3(-vTmT.y, 0.0, vTmT.x); vec3 dW = (-(hx - h0) / e * 1.3 * T3 - (hz - h0) / e * 3.2 * N3) * uTmA * 0.03;"
-            : mode === 2 ? "    vec3 dW = vec3(0.0, -(hz - h0) / e, 0.0) * uTmA * 0.05;" : "    vec3 dW = vec3(-(hx - h0) / e, 0.0, -(hz - h0) / e) * uTmA * 0.07;",
+          mode === 3 ? "    vec3 T3 = vec3(vTmT.x, 0.0, vTmT.y), N3 = vec3(-vTmT.y, 0.0, vTmT.x); vec3 dW = (-(hx - h0) / e * 1.3 * T3 - (hz - h0) / e * 3.2 * N3) * uTmA * 0.03 * ff;"
+            : mode === 2 ? "    vec3 dW = vec3(0.0, -(hz - h0) / e, 0.0) * uTmA * 0.05 * ff;" : "    vec3 dW = vec3(-(hx - h0) / e, 0.0, -(hz - h0) / e) * uTmA * 0.07 * ff;",
           "    normal = normalize(normal + (viewMatrix * vec4(dW, 0.0)).xyz);",
           "  }"].join("\n"))
+        .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  reflectedLight.indirectSpecular *= uTmE;")
         .replace("#include <opaque_fragment>", [
           "  {",
           "    vec3 Vw = normalize(cameraPosition - vTmWP), Nw = inverseTransformDirection(normal, viewMatrix);",

@@ -1176,10 +1176,10 @@
           const sx = cx + 6, sz = cz - 5, ys = toFire(sx, sz);
           PN.crowd(g, [[sx, sz, ys]], { y: 7.0, s: 1.4, pose: "bench", seat: 1.0, kind: "worker", robe: ROBES[0], tone: () => 3, shadow: true, fwd: 0.3, name: "nazir-seated", exact: true });
           const bx = sx - Math.sin(ys) * 1.05, bz = sz - Math.cos(ys) * 1.05;
-          PN.crowd(g, [[bx, bz, ys]], { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[1], tone: () => 2, shadow: true, name: "nazir-barber" });
+          PN.crowd(g, [[bx, bz, ys]], { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[1], tone: () => 2, shadow: true, armsDown: false, name: "nazir-barber" });
           { const rz = H2.box(g, 0.1, 0.03, 0.42, M2.bronze, bx + Math.sin(ys) * 0.5 + Math.cos(ys) * 0.12, 8.02, bz + Math.cos(ys) * 0.5 - Math.sin(ys) * 0.12); rz.rotation.y = ys; }   // the razor, in his hand
           const by = [[cx - 2.7, cz + 0.6], [cx + 0.4, cz - 2.8]];
-          PN.crowd(g, by.map(([x, z]) => [x, z, toFire(x, z)]), { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[2], tone: (i) => 2 + i, shadow: true, name: "nazir-pot", exact: true });
+          PN.crowd(g, by.map(([x, z]) => [x, z, toFire(x, z)]), { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[2], tone: (i) => 2 + i, shadow: true, armsDown: false, name: "nazir-pot", exact: true });
           // NAZIR_LOCKS_211 (the user, 15.11.2026 08:25: "הנזיר צריך להיות עם ממש הרבה שיער, כמו רסטות"): THE NAZIRITES' HAIR, uncut all the
           // days of the vow ("תער לא יעבור על ראשו... גדל פרע שער ראשו", Numbers 6:5) - long thick locks from under the kippah, down the back
           // and over the shoulders: the one seated before the razor and the two by the pot. Their number, length and form - model choices.
@@ -1498,7 +1498,7 @@
         // "היו נותנין יין ושמן" (Middot 2:5, Abba Shaul). The sources do not bind him to THIS chamber: the user's decision and a MODEL CHOICE (the card
         // says so). A man in the plain robe of "an appointee" (his tribe is not said), in the aisle between the two doors, facing the table of the
         // measures; his place, face and dress - model choices. (The fifteen appointees' layer keeps his plate and disc, without a second figure.)
-        try { tm_people(ctx2).crowd(g, [[OILX, cz, -Math.PI / 2]], { y: 6, s: 1.5, pose: "stand", kind: "worker", robe: 0x56606e, tone: () => 2, exact: true, name: "achiyaShemanim" }); } catch (_) {}
+        try { tm_people(ctx2).crowd(g, [[OILX, cz, -Math.PI / 2]], { y: 6, s: 1.5, pose: "stand", kind: "worker", robe: 0x56606e, tone: () => 2, exact: true, armsDown: false, name: "achiyaShemanim" }); } catch (_) {}
         lbl("אחיה — הממונה על הנסכים", OILX, 11.4, cz, 1.2);
         // ACHIYA_COUNTER_503 (הערות יוני 12.2026, ב2 6: ״את אחיה בלשכת השמנים — תוסיף לו דלפק מאבן ועליו שמנים וכלי המדידה״): לפניו דלפק אבן,
         // ועליו שני כדי שמן וחמש מדות קטנות של לח בגדלים יורדים. הדלפק, מקומו ומידותיו — בחירת מודל

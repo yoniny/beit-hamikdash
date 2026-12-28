@@ -498,6 +498,12 @@
   //@@include vessel-kit
   //@@include cloth-kit
   //@@include kine
+  //@@include city-kit
+  //@@include tent-kit
+  //@@include rock-kit
+  //@@include chest-kit
+  //@@include timber-kit
+  //@@include tree-kit
   //@@include char-log
   //@@include water
   var M = {
@@ -524,7 +530,7 @@
   // RAMP13_420: the almug of the gates' ramps and their railings - the colour of the king's ascent (60-palace.js), a reddish wood (a model choice)
   M.cedar.userData.wood = true;   // WOOD_GRAIN_702: הסיבים לאורך הקורש (H2.box, H2.cyl)
   M.almug = M.cedar.clone();
-  M.almug.color.set(0x9a4a32);
+  M.almug.color.set(0xb65a3e);   // TIMBER_702: מעט בהיר יותר (0x9a4a32 עד כאן) - הסיבים והמישקים נראים
   function uvWorldBox(geo, w, h, d) {
     const uv = geo.attributes.uv, pos = geo.attributes.position;
     const nrm = geo.attributes.normal;
@@ -701,11 +707,13 @@
         hr.translate(run / 2, -rise / 2 + railH, zz);
         parts.push(hr);
       }
-      rm = new Mesh(mergeGeometries(parts), railMat || mat);
+      const wd = mat && mat.userData && mat.userData.wood && !railMat;   // TIMBER_702: כבש של עץ (shared/frag/timber-kit.js)
+      rm = new Mesh(wd ? tm_rampRail({ run, rise, width, railH }) : mergeGeometries(parts), railMat || mat);
       rm.castShadow = true;
       rm.name = name + "Rail";
       g.add(rm);
     }
+    if (mat && mat.userData && mat.userData.wood) tm_rampDress(g, { run, rise, width, mat, name });
     g.rotation.y = { E: 0, W: Math.PI, N: Math.PI / 2, S: -Math.PI / 2 }[dir];
     g.position.set(x, y, z);
     g.userData.ramp = { run, rise, width };   // (לבדיקת מצב ההליכה בכל הכבשים, 14.12.2026)

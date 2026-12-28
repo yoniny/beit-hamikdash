@@ -210,6 +210,8 @@
         tr(H2.box(leaf, lt, doorH, pw, doorMat, 0, 0, -s * (pw / 2 + 0.05)));
         leafFrame(leaf, false, pw, doorH, lt, -s * (pw / 2 + 0.05), doorMat);
       }
+      // TIMBER_702 (shared/frag/timber-kit.js): דלת ארז - לוחות, צירים ומסמרים; דלת מצופה נחושת - טסים מרוקעים. ההופכי - סיבוב, ולא שיקוף (שני פני הכנף שווים)
+      { const wd = !!(doorMat.userData && doorMat.userData.wood), DR = tm_doorDress(pw, doorH, lt, wd ? "wood" : "metal"); for (const [q, m] of [[DR.body, doorMat], [DR.trim, wd ? tm_chestMetal() : doorMat]]) if (q) { q.translate(0.05, 0, 0); if (axis === "x") { if (s > 0) q.rotateY(Math.PI); } else q.rotateY(s > 0 ? Math.PI / 2 : -Math.PI / 2); const e = new Mesh(q, m); e.castShadow = false; e.receiveShadow = true; e.userData.noPick = true; leaf.add(e); tr(e); } }
       leaf.rotation.y = s * ajar * inward;
       leaf.userData.tmLeaf = true;   // GATES_HOUR_487: the hour shuts it (rotation 0) at night - 30-courts.js, 90-entry.js
       parent.add(leaf);
@@ -892,10 +894,8 @@
       for (const q of [yhOut, yhIn, fM, fRG, fRA]) yh.add(q);
       ctx.layers.yehoyadaMalbim = fM; ctx.layers.yehoyadaRashiGate = fRG; ctx.layers.yehoyadaRashiAltar = fRA;
       const chest = (par, x, y, z) => {
-        H2.box(par, R.w, bodyH, R.l, chestMat, x, y, z);                                                 // body 1.2 x 1.0 x 2
-        H2.box(par, R.w + 0.1, lidH, R.l + 0.1, chestMat, x, y + bodyH, z);                               // lid 1.3 x 0.2 x 2.1, 0.05 proud all round
-        H2.box(par, 0.12, 0.03, R.l * 0.6, slotMat, x, y + R.h, z);                                       // the slot: 0.12 x 1.2, a hair above the lid
-        for (const yb of [0.3, 0.75]) H2.box(par, R.w + 0.06, 0.14, R.l + 0.06, M2.bronze, x, y + yb, z); // 2 bronze bands, 0.14 high, 0.03 proud (model choice)
+        // CHEST_702 (shared/frag/chest-kit.js): תיבה של קרשים, ובמכסה חריץ של ממש. המידות, מספר הרצועות וחומרן - כמו שהיו; שאר הפרטים - בחירת מודל
+        const q = tm_chest({ w: R.w, l: R.l, h: R.h, wood: chestMat, slot: R.l * 0.6, sw: 0.12, straps: 2 }); q.position.set(x, y, z); par.add(q);
       };
       chest(yhOut, R.x, WC.y, R.z);
       ctx.labels.push({ text: "ארון יהוידע שבשער — לתקלין עתיקין (דברי הימים ב כד, ח; מלבי״ם)", x: R.x, y: WC.y + 3.0, z: R.z, size: 1.0, layers: ["yehoyada", "yehoyadaMalbim"] });

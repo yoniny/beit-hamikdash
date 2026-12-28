@@ -283,7 +283,7 @@
         // BEIT_EVEN_ONE_701 (הסריקה האחרונה, 24.12.2026): בתחילת הדגמת הפרה עמדו בלשכה שני כהנים - הכהן השורף של ההדגמה, והכהן הקבוע, שהוא אותו כהן עצמו.
         // בזמן ההדגמה הקבוע מוסתר (57-parah.js). בקבוצה פנימית משלו: החיצונית מוסתרת עם גגות הלשכות
         const solo = new Group(); hold.add(solo); (SH.beitEvenSolo || (SH.beitEvenSolo = [])).push(solo);
-        try { tm_people(ctx2).crowd(solo, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
+        try { tm_people(ctx2).crowd(solo, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, armsDown: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
         H2.box(grp2, 1.2, 0.5, 2.4, M2.cedar, 89.2, yy, zz);   // ספסל ליד הכותל
       }
       // FLOAT_KOHEN_603 (יוני, 14.12.2026: ״הכהן באויר לשכת האבן״, ״נשאר כך גם במבט לשכת הגזית״): העלייה מוסתרת עם גגות הלשכות
@@ -1058,15 +1058,15 @@
         // priest's own figure (SHL.offF)
         const SP = SHL.SP, gy = groundY(SP.x, SP.z - 0.9, 20), offF = SHL.offF || { y: 1.2 };
         SP.gy = gy;
-        SP.y = gy + Math.max(1.15, offF.y + 0.34);   // the opening
+        SP.y = gy + Math.max(1.15, offF.y + 0.6);   // the opening. STREAM_702: הפתח גבוה מפי הצלוחית בשש עשיריות אמה, והזרם עובר בדיוק בפיה (meetY)
         SP.base = gy + 0.36;
         // SHILOACH_KIT_B2 (fix-b2, 22.11.2026 - the coordinator: "להוציא את כל בניית המעין... לקטע משותף, shared/frag/shiloach.js"): the
         // cliff, the small opening, the fall, the basin, the great pool, the green, the lights and the roar - one build for both houses
         // (tm_shiloach). Until now here: the pool's walls and water, a block of stone with a spout, a stone basin and a thin stream, a
         // hillside of rough rocks with a cave of churning water over the opening (SPRING_CAVE_B2), boulders, ferns and the rill
         SHL.kit = tm_shiloach(ctx2, { x: SP.x, z: SP.z, mouthY: SP.y, yaw: 0, ground: (x, z) => groundY(x, z, 20), parent: SG, seed: 5507, name: "shiloachSpring",
-          basinY: SP.base, basinDz: 0.55, fallZ: SP.z - SP.zT, pool: null, lake: { dx: SHL.POOL[0] - SP.x, dz: SHL.POOL[1] - SP.z, rx: 3.2, rz: 2.3 },   // NATURAL_POOL_B2 (decision 122 b): the fall drops into a natural pool; the walled pool of before - gone
-          lights: { torch: 85, moon: 34 }, sfx: (n, op) => { if (typeof SH.sfx === "function") SH.sfx(n, op); }, roar: { name: "water", dur: 4.5, gain: 3.2 } });
+          basinY: SP.base, meetY: gy + offF.y, basinDz: 0.55, fallZ: SP.z - SP.zT, pool: null, lake: { dx: SHL.POOL[0] - SP.x, dz: SHL.POOL[1] - SP.z, rx: 3.2, rz: 2.3 },   // NATURAL_POOL_B2 (decision 122 b): the fall drops into a natural pool; the walled pool of before - gone
+          lights: { torch: 46, moon: 20 }, sfx: (n, op) => { if (typeof SH.sfx === "function") SH.sfx(n, op); }, roar: { name: "water", dur: 4.5, gain: 3.2 } });
         SHL.kit.batchPlants();
         // WALK_SPRING_483 (as the First Temple's, the slot buildUI of its 70-ui.slots.js): walk mode from the place "מעיין השילוח" (its
         // view: 70-ui.slots.js, tg [-131, -51.5, 540], cam [-150, -26, 500] - the two must stay as they are there) started under the point
@@ -1094,7 +1094,7 @@
         pg.setIndex(idx);
         pg.computeVertexNormals();
         const pm = new Mesh(pg, mPath);
-        pm.receiveShadow = true;
+        pm.receiveShadow = true; SH.shiloachPath = pm;   // IR_SHENI_702: כשבתי ירושלים מוצגים - השדרה המרוצפת במקומו
         SG.add(pm);
         SG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
       };
@@ -1315,7 +1315,7 @@
         for (let i = 0; i < 104; i++) {
           const G = new Group(); G.visible = false; DG.add(G);
           const kid = KIDS.includes(i), boy = !kid && i % 5 === 3;
-          PP.crowd(G, [[0, 0, 0]], { y: 0, s: kid ? 0.8 : boy ? 1.05 : 1.4, pose: "stand", kind: kid || boy ? "student" : "worker", robe: COL[(i * 5) % COL.length], tone: () => i % 4, exact: true, name: "shiloachProcession" });
+          PP.crowd(G, [[0, 0, 0]], { y: 0, s: kid ? 0.8 : boy ? 1.05 : 1.4, pose: "stand", kind: kid || boy ? "student" : "worker", robe: COL[(i * 5) % COL.length], tone: () => i % 4, exact: true, armsDown: kid, name: "shiloachProcession" });
           let fl = null;
           if (!kid) {
             // TORCH_IN_HAND_603 (יוני, 15.12.2026: ״המלווים ההולכים עם הלפידים אינם מחזיקים אותם אלא הלפידים באוויר״): הלפיד בתוך כף היד הימנית
@@ -2690,7 +2690,7 @@
           // הלפיד עמד באוויר, חצי אמה מימין לרוקד. עכשיו - בידו הימנית, אחוז בתחתית מקלו, ונוטה מעט החוצה; ושני הזורקים - בלי זרועות ההמון,
           // וזרועות נעות (PP.rig) שידיהן הולכות עם הלפידים שהן זורקות ומקבלות
           const JUG = i === 3 || i === 10, RB = [0x2e3038, 0x3a3226, 0x2c3444][i % 3], TN = i % 3 === 0 ? 0 : 1;
-          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: RB, tone: () => TN, exact: true, maxLv: 0, name: "simchaDancer", arms: JUG ? false : undefined });   // SIMCHA_NEAR_700: תמיד בדמות המלאה (למטה, אצל שני הכהנים)
+          PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: RB, tone: () => TN, exact: true, maxLv: 0, armsDown: false, name: "simchaDancer", arms: JUG ? false : undefined });   // SIMCHA_NEAR_700: תמיד בדמות המלאה (למטה, אצל שני הכהנים)
           const d = { G, ph: (i / NDANCE) * Math.PI * 2, hop: i * 0.37, tor: [] };
           if (JUG) {   // "בארבע אבוקות... זורק זו ומקבל את זו" (the Bartenura)
             for (let k = 0; k < 4; k++) { const t = torch(k === 0, 1.9); G.add(t); d.tor.push(t); }
@@ -2714,7 +2714,7 @@
           //@@include arm-k
           const G = new Group(), Tl = new Group(); DG.add(G); G.add(Tl);
           const AKr = tm_armK(SH.priestKit);
-          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: AKr ? 1.4 : 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, maxLv: 0, name: "simchaRSBG", arms: AKr ? false : undefined });   // (1.4 - the arms' measure, as the walkers in the aravah)
+          PP.crowd(Tl, [[0, 0, 0]], { y: 0, s: AKr ? 1.4 : 1.45, pose: "stand", kind: "worker", robe: 0x24324e, tone: () => 1, exact: true, maxLv: 0, armsDown: false, name: "simchaRSBG", arms: AKr ? false : undefined });   // (1.4 - the arms' measure, as the walkers in the aravah)
           let arms = null;
           if (AKr) {
             const sm3 = new MeshStandardMaterial({ color: 0x24324e, vertexColors: true, roughness: 0.9 });
@@ -3321,7 +3321,7 @@
             for (let i = 0; i < n; i++) {
               const G = new Group(); G.visible = false; AG.add(G);
               const rc = Array.isArray(robe) ? robe[i % robe.length] : robe;
-              PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind, robe: rc, tone: () => i % 4, exact: true, avnet: kind === "kohen" ? undefined : false, name, arms: AK ? false : undefined });
+              PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind, robe: rc, tone: () => i % 4, exact: true, avnet: kind === "kohen" ? undefined : false, armsDown: false, name, arms: AK ? false : undefined });
               if (AK) {
                 const sm3 = sleeveOf[rc] || (sleeveOf[rc] = new MeshStandardMaterial({ color: rc, vertexColors: true, roughness: 0.9 }));
                 if (israel) G.userData.hold = AK.four(G, sm3);
@@ -4032,7 +4032,7 @@
       const build = () => {
         if (MZ.built) return; MZ.built = true;
         G = grp("metzoraDemo", false);
-        const PP = tm_people(ctx2), fig = (o) => { const q = new Group(); try { PP.crowd(q, [[0, 0, 0]], Object.assign({ y: 0, s: 1.4, pose: "stand", exact: true, shadow: true }, o)); } catch (_) {} G.add(q); return q; };
+        const PP = tm_people(ctx2), fig = (o) => { const q = new Group(); try { PP.crowd(q, [[0, 0, 0]], Object.assign({ y: 0, s: 1.4, pose: "stand", exact: true, shadow: true, armsDown: false }, o)); } catch (_) {} G.add(q); return q; };
         mzA = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzA" });
         FKm = typeof tm_figKit === "function" && SH.priestKit ? tm_figKit(ctx2, SH.priestKit, G) : null;
         if (!FKm) { console.warn("[metzora] no figures' kit"); return; }
@@ -5072,7 +5072,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const build = () => {
         if (D) return D;
         const PP = tm_people(ctx2);
-        const fig = (kind, robe, s2, name, tone) => { const G = new Group(), L = new Group(); G.add(L); BG.add(G); PP.crowd(L, [[0, 0, 0]], { y: 0, s: s2 || 1.4, pose: "stand", kind, robe, tone: () => tone || 1, exact: true, avnet: kind === "kohen" ? undefined : false, name }); G.visible = false; return { G, L }; };
+        const fig = (kind, robe, s2, name, tone) => { const G = new Group(), L = new Group(); G.add(L); BG.add(G); PP.crowd(L, [[0, 0, 0]], { y: 0, s: s2 || 1.4, pose: "stand", kind, robe, tone: () => tone || 1, exact: true, avnet: kind === "kohen" ? undefined : false, armsDown: false, name }); G.visible = false; return { G, L }; };
         const weaveG = tm_vkBasket(WALLk, { n: 28, rows: 11, k: 4, amp: 0.0105, rim: LIP });   // WICKER_702: והשפה (LIP) שזורה, HANDS_K: the rolled rim ("ואוחזו בשפתותיו")
         // BIK_FRUIT_487 (the user, 8.12.2026 07:26: "את הפירות של הביכורים אני רוצה אמיתיים!"; 414 ב - the fruits only, no ears of grain):
         // the fruits in their own shapes and sizes (until now coloured balls) - clusters of grapes, figs, pomegranates with their crown,
@@ -6292,6 +6292,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         set: (on) => { if (ctx2.ui && typeof ctx2.ui.setLayer === "function") ctx2.ui.setLayer("shukYerushalayim", !!on); else SK.visible = !!on; if (on) SKO.build(); if (ctx2.requestRender) ctx2.requestRender(); }
       });
     }
+    // IR_SHENI_702 (יוני, 28.12.2026: ״כל ירושלים, תעשה שדרה... שיהיה רצף, מלא בתים״): רחובות ובתים מדרום להר הבית (shared/frag/ir-sheni.js)
+    try { tm_irSheni(ctx2, tm_terrainTri(ctx2, 220)); } catch (e) { console.warn("[ir]", e && e.message); }
     // ORDER_B2 (fix-b2, 22.11.2026 - the user's decisions 16 and 24: "בסדר היום" in the Second Temple's cards): a place -> the stage of the
     // morning service done in it (55-tamid.js, its stages' ids); the card's link starts the presentation "סדר עבודת הבוקר" at that stage
     // (70-ui.js renderLinks). The choice of the stage for each place - a model choice.

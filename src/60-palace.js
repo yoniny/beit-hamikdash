@@ -1276,7 +1276,7 @@
     const plankMat = M.cedar.clone();
     plankMat.color.set(0xC99868);                   // cedar floor planks (7:7), light (model choice)
     const jointMat = new MeshStandardMaterial({ color: 0x3A2A1C, roughness: 1 });   // the dark bed under the planks: the joints read as lines
-    const grass = new MeshStandardMaterial({ color: 0x6A8A3A, roughness: 1 });
+    const grass = new MeshStandardMaterial({ color: 0x6b553a, roughness: 1 });   // TREE_702: ערוגת אדמה, והדשא עליה (tree-kit.js tm_lawn)
     const leaf = new MeshStandardMaterial({ color: 0x4B7A30, roughness: 0.95 });
     const bark = new MeshStandardMaterial({ color: 0x6B4F33, roughness: 1 });
     const flameMat = new MeshStandardMaterial({ color: 0xFFD080, emissive: 0xFF9A2A, emissiveIntensity: 1.8, roughness: 1 });
@@ -3597,107 +3597,8 @@
         pilpel: { name: "פלפלין", h: 1.1, stems: 1, spread: 0.75, up: 0.2, L0: 1.6, droop: true, leaf: [0.12, 0.03, 0x46702C], per: 28, fruit: [0xC6301E, 0.045, 1.0, "string"], fp: 0.7 },
       };
       const geos = {};
-      // a leaf: a flat blade from its base p along d (unit), facing n (unit) - "lobed" (fig, vine) has three lobes; "blossom" five petals
-      const leafAdd = (P, p, d, n, Lf, Wf, kind) => {
-        const sx = n[1] * d[2] - n[2] * d[1], sy = n[2] * d[0] - n[0] * d[2], sz = n[0] * d[1] - n[1] * d[0];   // across the blade
-        const pt = (u, v) => [p[0] + d[0] * u + sx * v, p[1] + d[1] * u + sy * v, p[2] + d[2] * u + sz * v];
-        const tri = (A, B, C) => P.push(...A, ...B, ...C);
-        if (kind === "blossom") { const c0 = pt(0.02, 0); for (let k = 0; k < 5; k++) { const a1 = k * 1.2566, a2 = a1 + 0.9; tri(c0, pt(0.02 + Lf * Math.cos(a1), Wf * Math.sin(a1)), pt(0.02 + Lf * Math.cos(a2), Wf * Math.sin(a2))); } return; }
-        if (kind === "lobed") {
-          const b0 = pt(0, 0), m = pt(Lf * 0.45, 0);
-          for (const [u, v] of [[Lf, 0], [Lf * 0.55, Wf * 0.5], [Lf * 0.55, -Wf * 0.5]]) { const tip = pt(u, v); tri(b0, pt(u * 0.5 + v * 0.35, v * 0.6 + Wf * 0.12), tip); tri(b0, tip, pt(u * 0.5 - v * 0.35, v * 0.6 - Wf * 0.12)); }
-          tri(b0, m, pt(Lf * 0.2, Wf * 0.3)); tri(b0, pt(Lf * 0.2, -Wf * 0.3), m);
-          return;
-        }
-        const b0 = pt(0, 0), l = pt(Lf * 0.4, Wf * 0.5), t = pt(Lf, 0), r = pt(Lf * 0.4, -Wf * 0.5);
-        tri(b0, l, t); tri(b0, t, r);
-      };
-      const LEAF_K = 2.1;   // the leaves a half larger than life, so that the crown reads from the garden's view (model choice)
-      const nrm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-      const spGeo = (k) => {
-        if (geos[k]) return geos[k];
-        const o = SP[k], t = pal_fig(), f = pal_fig(), LP = [];
-        let hasF = false, seed = 1;
-        const rr = () => rnd(seed++ + k.length * 97);
-        if (o.palm) {
-          const pp = pal_palmParts();
-          return (geos[k] = { trunk: pp.trunk, crown: pp.fronds, fruit: pp.dates, palm: pp.top });
-        }
-        const leafGeo = () => { const lg = new BufferGeometry(); lg.setAttribute("position", new BufferAttribute(new Float32Array(LP), 3)); lg.computeVertexNormals(); return lg; };
-        if (o.arbor) {   // a vine on a booth: four posts, beams and laths; the vine's branches run over the laths, its leaves on them, the clusters hang under
-          for (const [px, pz] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) t.rod(0.08, 0.07, px, 0, pz, px, 2.6, pz, 6);
-          for (const pz of [-1.5, 1.5]) t.rod(0.07, 0.07, -1.7, 2.6, pz, 1.7, 2.6, pz, 5);
-          for (let i = -3; i <= 3; i++) t.rod(0.04, 0.04, i * 0.5, 2.68, -1.7, i * 0.5, 2.68, 1.7, 4);
-          t.path(0.1, 0.05, [[1.5, 0, 1.5], [1.35, 0.9, 1.6], [1.55, 1.8, 1.4], [1.4, 2.7, 1.5]], 6);
-          t.path(0.09, 0.05, [[-1.5, 0, -1.5], [-1.4, 1.0, -1.65], [-1.6, 1.9, -1.4], [-1.45, 2.7, -1.5]], 6);
-          for (let c = 0; c < 6; c++) {   // canes over the top
-            const z0 = -1.4 + c * 0.56, pts = [];
-            for (let i = 0; i <= 6; i++) pts.push([-1.6 + i * 0.53, 2.76 + 0.05 * Math.sin(i + c), z0 + 0.12 * Math.sin(i * 1.7 + c)]);
-            t.path(0.03, 0.015, pts, 4);
-            for (let i = 0; i < 18; i++) {
-              const q = pts[Math.floor(rr() * 6)], az = rr() * 6.283;
-              leafAdd(LP, [q[0] + 0.15 * Math.cos(az), q[1] + 0.02, q[2] + 0.15 * Math.sin(az)], nrm3([Math.cos(az), 0.25, Math.sin(az)]), nrm3([0.15 * (rr() - 0.5), 1, 0.15 * (rr() - 0.5)]), o.leaf[0] * (0.8 + 0.4 * rr()), o.leaf[1], "lobed");
-            }
-          }
-          for (let k2 = 0; k2 < 14; k2++) {   // the clusters, hanging under the canes
-            const cx = (rr() - 0.5) * 2.9, cz = (rr() - 0.5) * 2.9;
-            f.rod(0.012, 0.012, cx, 2.74, cz, cx, 2.6, cz, 3);
-            for (let j = 0; j < 16; j++) { const lay = Math.floor(j / 4), r = 0.11 * (1 - lay * 0.2), a2 = j * 2.4; f.ell(0.06, 0.06, 0.06, cx + r * Math.cos(a2), 2.56 - lay * 0.1, cz + r * Math.sin(a2), 0, 0, 0, 6, 4); }
-            hasF = true;
-          }
-          return (geos[k] = { trunk: t.geo(), crown: leafGeo(), fruit: hasF ? f.geo() : null });
-        }
-        // the skeleton: the trunk (or stems), then main branches, branches and twigs; on every twig its leaves, and on some its fruit
-        const twig = (p, d, L) => {
-          const e = [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L];
-          t.rod(0.018, 0.01, ...p, ...e, 3);
-          for (let i = 0, nl = o.per; i < nl; i++) {   // leaves along the twig and round its end, each turned out and a little up
-            const u = 0.25 + 0.75 * rr(), az = rr() * 6.283;
-            const q = [p[0] + d[0] * L * u, p[1] + d[1] * L * u, p[2] + d[2] * L * u];
-            const dir = nrm3([d[0] * 0.5 + Math.cos(az), d[1] * 0.5 + (o.droop ? -0.5 : 0.15) + 0.4 * (rr() - 0.5), d[2] * 0.5 + Math.sin(az)]);
-            const nn = nrm3([-dir[0] * dir[1], 1 - dir[1] * dir[1] + 0.2, -dir[2] * dir[1]]);
-            leafAdd(LP, q, dir, nn, LEAF_K * o.leaf[0] * (0.75 + 0.5 * rr()), LEAF_K * o.leaf[1] * (0.8 + 0.4 * rr()), o.leaf[3]);
-          }
-          if (o.fruit && rr() < o.fp) {   // the fruit: on its stalk, under the twig, among the leaves
-            const [, fr, fh, kind] = o.fruit, u = 0.55 + 0.4 * rr(), q = [p[0] + d[0] * L * u, p[1] + d[1] * L * u, p[2] + d[2] * L * u];
-            if (kind === "pod") for (let j = 0; j < 3; j++) { const ox = 0.06 * (j - 1); f.path(fr, fr * 0.7, [[q[0] + ox, q[1], q[2]], [q[0] + ox + 0.03, q[1] - 0.18, q[2] + 0.02], [q[0] + ox + 0.08, q[1] - 0.36, q[2] + 0.05]], 4); }
-            else if (kind === "bunch") for (let j = 0; j < 5; j++) f.ell(fr, fr * fh, fr, q[0] + 0.05 * Math.cos(j * 1.3), q[1] - 0.04 - 0.03 * j, q[2] + 0.05 * Math.sin(j * 1.3), 0, 0, 0, 4, 3);
-            else if (kind === "string") for (let j = 0; j < 9; j++) f.ell(fr, fr, fr, q[0] + 0.03 * Math.sin(j), q[1] - 0.05 - j * 0.045, q[2] + 0.03 * Math.cos(j), 0, 0, 0, 4, 2);
-            else if (kind === "sit") f.ell(fr, fr * fh, fr, q[0], q[1] - fr * 0.6, q[2], 0, 0, 0, 6, 4);
-            else { const sl = 0.06 + fr * 0.4; f.rod(0.01, 0.01, ...q, q[0], q[1] - sl, q[2], 3); f.ell(fr, fr * fh, fr, q[0], q[1] - sl - fr * fh * 0.9, q[2], 0, 0, 0, 7, 5);
-              if (k === "rimon") { const yb = q[1] - sl - fr * fh * 1.85; f.rod(0.045, 0.06, q[0], yb + 0.02, q[2], q[0], yb - 0.06, q[2], 6); }   // the pomegranate's crown, at its bottom
-            }
-            hasF = true;
-          }
-        };
-        const branch = (p, d, L, r, lvl) => {
-          const e = [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L];
-          t.rod(r, r * 0.65, ...p, ...e, lvl ? 5 : 7);
-          const kids = lvl === 0 ? 3 : 3;
-          for (let i = 0; i < kids; i++) {
-            const az = rr() * 6.283, sp = o.spread * (0.6 + 0.5 * rr());
-            let nd = nrm3([d[0] + Math.sin(sp) * Math.cos(az), d[1] + o.up - (o.droop && lvl ? 0.35 : 0), d[2] + Math.sin(sp) * Math.sin(az)]);
-            const at = 0.55 + 0.45 * rr(), q = [p[0] + d[0] * L * at, p[1] + d[1] * L * at, p[2] + d[2] * L * at];
-            if (lvl < 2) branch(q, nd, L * 0.6, r * 0.6, lvl + 1);
-            else twig(q, nd, L * 0.7);
-          }
-          twig(e, d, L * 0.45);
-        };
-        const stems = o.stems || 1;
-        for (let s2 = 0; s2 < stems; s2++) {
-          const az0 = s2 * 6.283 / stems + 0.4, lean = stems > 1 ? 0.25 : 0;
-          const top = [lean * Math.cos(az0) * o.h, o.h, lean * Math.sin(az0) * o.h];
-          if (o.twist) t.path(0.34, 0.22, [[0, 0, 0], [0.2, o.h * 0.35, -0.12], [-0.15, o.h * 0.7, 0.16], top], 7);
-          else t.rod(stems > 1 ? 0.12 : 0.22, stems > 1 ? 0.09 : 0.16, 0, 0, 0, ...top, 7);
-          const nMain = stems > 1 ? 2 : 4;
-          for (let i = 0; i < nMain; i++) {
-            const az = az0 + i * 6.283 / nMain + 0.3 * rr();
-            branch(top, nrm3([Math.sin(o.spread) * Math.cos(az), Math.cos(o.spread) + o.up * 0.5, Math.sin(o.spread) * Math.sin(az)]), o.L0 * (0.85 + 0.3 * rr()), stems > 1 ? 0.08 : 0.12, 0);
-          }
-        }
-        const lg = leafGeo();
-        return (geos[k] = { trunk: t.geo(), crown: lg, fruit: hasF ? f.geo() : null, topY: (() => { lg.computeBoundingBox(); return lg.boundingBox.max.y; })() });
-      };
+      // TREE_702 (shared/frag/tree-kit.js): הגזע, הענפים, העלווה והפירות
+      const spGeo = (k) => geos[k] || (geos[k] = SP[k].palm ? ((pp) => ({ trunk: pp.trunk, crown: pp.fronds, fruit: pp.dates, palm: pp.top }))(pal_palmParts()) : tm_fruitTree(k, SP[k]));
       const items = {};
       const plant = (k, x, z, i, named) => {
         (items[k] = items[k] || []).push({ x, y: Y + 0.3, z, s: (SP[k].palm || SP[k].arbor ? 1 : 1.35) * (0.9 + 0.2 * rnd(i * 7.3 + 1)), ry: rnd(i + 900) * 6.283 });
@@ -3714,13 +3615,14 @@
         plant(nk || KEYS[(i * 5 + j * 7 + 3) % 12], xw, z, ti++, !!nk);
         plant(KEYS[(i * 7 + j * 5 + 1) % 12], xe, z, ti++, false);
       }
-      const barkM = gm("bark", 0x6B4F33, { roughness: 1 });
+      for (const [a, b] of [[37, 88.5], [117.5, 169]]) tm_lawn(g, a, b, GZ0, GZ1, Y + 0.3, a > 100 ? 77 : 41, Object.keys(items).flatMap((k) => items[k].map((t) => [t.x, t.z, 0.5])));
+      const barkM = tm_barkMat();
       // CITY_TREES_503 (יוני, 14.12.2026: ״גם את העצים שבעיר דוד תעשה אמתיים״): אותם העצים גם בגן המלך שבעיר דוד (59-parallels.js, שנבנה
       // לפני הארמון: רושם את מקומות עציו ב־ctx.shared.cityTrees, והם נבנים כאן, באותה הדרך, בקבוצה שלו)
       const kinds = (par, its, tag) => { for (const k of KEYS) {
         if (!its[k]) continue;
         const G = spGeo(k), o = SP[k];
-        const leafM = o.palm ? gm("palmLeaf", 0x4F8034, { side: DoubleSide, emissive: 0x20361A, emissiveIntensity: 0.6 }) : gm("leaf_" + k, o.leaf[2], { side: DoubleSide, roughness: 0.8 });
+        const leafM = o.palm ? gm("palmLeaf", 0x4F8034, { side: DoubleSide, emissive: 0x20361A, emissiveIntensity: 0.6 }) : tm_leafMat(k);
         if (o.palm) {
           pal_instanced(par, G.trunk, gm("palmBark", 0x8C6A42, { roughness: 0.95 }), its[k]).name = tag + "Trunk_" + k;
           const top = its[k].map((it) => ({ x: it.x + G.palm[0] * it.s * Math.cos(it.ry), y: it.y + G.palm[1] * it.s, z: it.z - G.palm[0] * it.s * Math.sin(it.ry), s: it.s, ry: it.ry }));
@@ -3730,7 +3632,7 @@
         }
         pal_instanced(par, G.trunk, barkM, its[k]).name = tag + "Trunk_" + k;
         pal_instanced(par, G.crown, leafM, its[k]).name = tag + "Crown_" + k;
-        if (G.fruit) pal_instanced(par, G.fruit, gm("fruit_" + k, o.fruit[0], { roughness: 0.55 }), its[k]).name = tag + "Fruit_" + k;
+        if (G.fruit) pal_instanced(par, G.fruit, tm_fruitMat(), its[k]).name = tag + "Fruit_" + k;
       } };
       // (עיר דוד נבנית לפעמים רק כשמציגים אותה - אחרי הארמון: אז היא קוראת לפונקציה הזו בעצמה, ctx.shared.cityTreesPlant)
       const plantCity = (CT) => {
@@ -3745,7 +3647,7 @@
       for (const k of KEYS) {
         if (!items[k]) continue;
         const G = spGeo(k), o = SP[k];
-        const leafM = o.palm ? gm("palmLeaf", 0x4F8034, { side: DoubleSide, emissive: 0x20361A, emissiveIntensity: 0.6 }) : gm("leaf_" + k, o.leaf[2], { side: DoubleSide, roughness: 0.8 });
+        const leafM = o.palm ? gm("palmLeaf", 0x4F8034, { side: DoubleSide, emissive: 0x20361A, emissiveIntensity: 0.6 }) : tm_leafMat(k);
         if (o.palm) {   // the palm's crown stands on its leaning trunk's top
           pal_instanced(g, G.trunk, gm("palmBark", 0x8C6A42, { roughness: 0.95 }), items[k]).name = "gardenTrunk_" + k;
           const top = items[k].map((it) => ({ x: it.x + G.palm[0] * it.s * Math.cos(it.ry), y: it.y + G.palm[1] * it.s, z: it.z - G.palm[0] * it.s * Math.sin(it.ry), s: it.s, ry: it.ry }));
@@ -3755,7 +3657,7 @@
         }
         pal_instanced(g, G.trunk, barkM, items[k]).name = "gardenTrunk_" + k;
         pal_instanced(g, G.crown, leafM, items[k]).name = "gardenCrown_" + k;
-        if (G.fruit) pal_instanced(g, G.fruit, gm("fruit_" + k, o.fruit[0], { roughness: 0.55 }), items[k]).name = "gardenFruit_" + k;
+        if (G.fruit) pal_instanced(g, G.fruit, tm_fruitMat(), items[k]).name = "gardenFruit_" + k;
       }
       lbl("הגן (קהלת ב, ה)", X, Y + 6, GZC, 4);   // 1.0.1-L: was "הגן והבריכה (קהלת ב, ה–ו)" over the pool (z 429.5); now over the way between the beds
     }

@@ -825,7 +825,10 @@
     let closeWarm = false;   // FLY_HITCH_603
     const LOD = [], m4 = new Matrix4(), qt = new Quaternion(), sc = new Vector3(), ps = new Vector3(), up = new Vector3(0, 1, 0), c3 = new Color(), wp = new Vector3();
     const crowd = (parent, pts, o) => {
-      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, !!o.armsDown && o.pose === "stand" && o.kind !== "scribe", !!o.shaved, o.tef === true && o.kind !== "kohen" && o.kind !== "levi"), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
+      // ARMS_DOWN_702 (יוני, 28.12.2026, 09:10, על אנשים ברחובות עיר דוד: ״למה הידיים שלו לא צמודות לגוף? זה נראה לי משותף לכל האנשים ההולכים״): מי שעומד או הולך ואינו אוחז
+      // דבר - זרועותיו לצדי גופו. עד כאן זו הייתה בחירה של כל מקום (o.armsDown), וברירת המחדל - ידיים מושטות לפנים. מי שאוחז או עושה (ספר, לפיד, מוט, סל) - armsDown: false במקומו
+      const dnA = o.armsDown != null ? !!o.armsDown : o.arms !== false && (o.kind === "worker" || o.kind === "student" || o.kind === "woman" || o.kind === "gentile");
+      const n = pts.length, L = o.pose === "bench" ? o.seat / o.s : 0, G = build(o.pose, L, o.kind, o.robe, !!o.young, o.arms === false, o.mum, dnA && o.pose === "stand" && o.kind !== "scribe", !!o.shaved, o.tef === true && o.kind !== "kohen" && o.kind !== "levi"), mCl0 = o.mum && o.mum.legOut ? (() => { const m = clothMat(o.robe).clone(); m.side = DoubleSide; return m; })() : clothMat(o.robe);   // MUMIN_W: the raised hem - its inner side seen
       const near = new Group(), mid = new Group(), far = new Group(), anchor = new Group();
       const mk = (g, m, c) => { const im = new InstancedMesh(g, m, c || n); im.castShadow = false; im.receiveShadow = true; im.userData.noPick = true; if (o.name) im.name = o.name; return im; };   // (PEOPLE_KIT_205: no figure casts a shadow)
       const cloth = mk(G.cloth, mCl0), skin = G.skin ? mk(G.skin, mSkin) : null, head = mk(G.head, mSkin), hairs = G.hair.map((g) => mk(g, mHairA)), cnt = hairs.map(() => 0), fm = mk(G.far, mFar);   // FACE_E: head (and the hair's texture)
