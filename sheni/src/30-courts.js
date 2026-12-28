@@ -3889,7 +3889,9 @@
             bodyI.setMatrixAt(i, m4.compose(v3.set(L.wx + L.nx * 0.13, L.y + 0.045, L.wz + L.nz * 0.13), q4, s3.set(1, 1, 1)));
             flameI.setMatrixAt(i, m4.compose(v3.set(L.f[0], L.f[1], L.f[2]), qI, s3.set(1, 1, 1)));
           });
-          for (const I of [shelfI, bodyI, flameI]) { I.computeBoundingSphere(); root.add(I); }
+          // TEVILA_LAMPS_702 (M-023, הסריקה הכללית): שלושת זוגות הנרות שבמחילה תחת בית המוקד זזו עם הבית 2.5 צפונה, והמחילה לא - והם נבלעו בסלע, ועל הכתלים
+          // נשארו כתמי אור בלי נר. עכשיו הם זזים כמו כותלי המחילה
+          for (const I of [shelfI, bodyI, flameI]) { I.userData.warpNoRooms = true; I.computeBoundingSphere(); root.add(I); }
           const glowTex = (() => {
             const c = document.createElement("canvas");
             c.width = c.height = 64;
@@ -3999,10 +4001,17 @@
           {   // TOWEL_REAL_503: המטפחת שבידו מתנודדת - חלקה התחתון מאחר אחרי תנועות היד וחוזר (קפיץ מרוסן)
             const P = towelProp.geometry.attributes.position, B0 = towelProp.geometry.userData.base, last = new Vector3(), wp = new Vector3();
             let vx = 0, vz = 0, ox = 0, oz = 0, had = false;
+            // TOWEL_DOWN_702 (M-024, הסריקה הכללית): המטפחת הייתה קבועה בצירי כף היד, וכשהרים את ידו אל פניו עמדה זקופה באוויר מעל ראשו כמו לוח. עכשיו היא תלויה
+            // מן היד כלפי מטה, לרוחב גופו (yaw - פני הכהן, מן ההדגמה), מעט לפניו
+            const hq = new Quaternion(), yq = new Quaternion(), yAx = new Vector3(0, 1, 0);
             ctx2.animated.push(() => {
               if (!towelProp.parent || !towelProp.visible) { had = false; return; }
+              const yw = towelProp.userData.yaw || 0, cw = Math.cos(yw), sw = Math.sin(yw);
+              towelProp.parent.getWorldQuaternion(hq).invert();
+              towelProp.quaternion.copy(hq).multiply(yq.setFromAxisAngle(yAx, yw));
+              towelProp.position.set(sw * 0.05, 0.03, cw * 0.05).applyQuaternion(hq);
               towelProp.getWorldPosition(wp);
-              if (had) { const dx = wp.x - last.x, dz = wp.z - last.z; vx += -dx * 6 - ox * 0.18 - vx * 0.12; vz += -dz * 6 - oz * 0.18 - vz * 0.12; ox = Math.max(-0.35, Math.min(0.35, ox + vx * 0.016)); oz = Math.max(-0.35, Math.min(0.35, oz + vz * 0.016)); }
+              if (had) { const wx = wp.x - last.x, wz = wp.z - last.z, dx = wx * cw - wz * sw, dz = wx * sw + wz * cw; vx += -dx * 6 - ox * 0.18 - vx * 0.12; vz += -dz * 6 - oz * 0.18 - vz * 0.12; ox = Math.max(-0.35, Math.min(0.35, ox + vx * 0.016)); oz = Math.max(-0.35, Math.min(0.35, oz + vz * 0.016)); }
               last.copy(wp); had = true;
               for (let i = 0; i < P.count; i++) { const yy = -B0[i * 3 + 1] / 1.15, f = yy * yy; P.setX(i, B0[i * 3] + ox * f * 0.6); P.setZ(i, B0[i * 3 + 2] + oz * f); }
               P.needsUpdate = true;
