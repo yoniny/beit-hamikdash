@@ -22,7 +22,7 @@
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const woodM = std(0x8a6644, { roughness: 0.82 }), woodDk = std(0x6a4a30, { roughness: 0.85 }), parchM = std(0xeee2c4, { roughness: 0.9, side: DoubleSide });
-    const silverM = std(0xe2e6ec, { metalness: 0.85, roughness: 0.25 }), goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
+    const silverM = tm_silver(), goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
     const _p = new Vector3(), _q = new Vector3();
     // ---- the place: the middle of the women's court (10-core.js CO: eznW 93.5, eznE 228.5)

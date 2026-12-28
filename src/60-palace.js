@@ -457,7 +457,11 @@
   // a standing lion (10:19-20 "ושנים אריות עמדים... ושנים עשר אריים עמדים"), 1.6 long and 1.15 high; paw = 0, or +1 / -1: that forepaw
   // (right / left) raised and stretched to the side - "והארי פושט לו יד" (Esther Rabbah 1:12), "והארי פושט את ידו של ימין" (Abba Gorion)
   // 1.0.1-L (L.78-L.81): omit = +1 / -1 - that forepaw is left out, a moving part (pal_lionPawGeo) supplies it; lo = low-resolution solids
+  // BEAST_702 (סעיף 51): האריות, הבהמות, החיות והעופות של הכיסא - גוף אחד חלק ושלם (shared/frag/kine.js); עד כאן כדורים וגלילים. שם הפנים אל +z, וכאן אל +x: pal_kine מסובב.
+  // הצד הימני (+1) כאן הוא x שלילי שם. המידות, המקומות והאיברים הנעים - כמו שהיו. הדמויות הקטנות שעל כיסאות הזקנים (lo) - כמו שהיו
+  function pal_kine(g) { return g.clone().rotateY(Math.PI / 2); }
   function pal_lionStandGeo(paw = 0, omit = 0, lo = false) {
+    if (!lo) return pal_kine(tm_beast.lion({ omit: -omit || 0, paw: -paw || 0 }).geo);
     const f = pal_fig(lo);
     f.ell(0.46, 0.21, 0.19, -0.02, 0.62, 0)                       // body
       .ell(0.25, 0.26, 0.23, 0.3, 0.7, 0)                          // chest and shoulders
@@ -493,6 +497,7 @@
   // stretched out level to the side - "ובשניה נשר פושט לו יד" (Esther Rabbah 1:12), "והנשר גפו של שמאל" (Abba Gorion)
   // 1.0.1-L (L.78-L.81): omit = +1 / -1 - that wing is left out, 2 - both; moving parts (pal_eagleWingGeo) supply them; lo = low-resolution solids
   function pal_eagleGeo(spread = 0, omit = 0, lo = false) {
+    if (!lo && omit === 2) return pal_kine(tm_beast.fowl("eagle", 2).geo);   // BEAST_702: הכנפיים - איברים נעים (pal_eagleWingGeo)
     const f = pal_fig(lo);
     f.ell(0.15, 0.27, 0.15, 0, 0.5, 0, -0.15)                     // body, upright, the breast a little forward
       .ell(0.085, 0.09, 0.08, 0.07, 0.84, 0)                       // head
@@ -529,120 +534,11 @@
   // דרגא תניינא רביע דיבא דדהבא ולקבליה רביע תלה דדהבא. ועל דרגא תליתאה רביע נמרא די דהבא ולקבליה רביע אינקה דדהבא. ועל דרגא רביעאה רביע
   // נשרא דדהבא ולקבליה טווסא דדהבא. ועל דרגא חמישיתא רביע שונרא דדהבא ולקבליה תרנגולא דדהבא. ועל דרגא שתיתאה רביע בר נצא דדהבא ולקבליה
   // ציפר דדהבא" (the pairs of Isaiah 11:6-7). kind: ox, lion, wolf, lamb, leopard, kid, eagle, peacock, cat, rooster, hawk, bird, dove
-  function pal_beastGeo(kind, omit = 0) {   // 1.3.7: omit = +1 / -1 - that foreleg (a bird: that folded wing) is left out, a moving limb supplies it
-    const f = pal_fig();
-    // a lying four-footed body: length L, height H, width W; the forelegs stretched forward on the ground, the haunches at the sides
-    const lying = (L, H, W) => {
-      f.ell(L / 2, H / 2, W / 2, 0, H / 2 + 0.02, 0);
-      for (const s of [-1, 1]) {
-        if (s !== omit) {
-          f.rod(0.05 * H / 0.4, 0.04 * H / 0.4, L * 0.28, 0.06, s * W * 0.3, L * 0.5 + 0.1, 0.045, s * W * 0.3);
-          f.ell(0.06 * H / 0.4, 0.035, 0.05 * H / 0.4, L * 0.5 + 0.13, 0.035, s * W * 0.3);
-        }
-        f.ell(L * 0.17, H * 0.32, W * 0.2, -L * 0.28, H * 0.38, s * W * 0.38);
-      }
-    };
-    const eyes = (x, y, z, r) => { for (const e of [-1, 1]) f.ell(r, r, r * 0.9, x, y, e * z, 0, 0, 0, 5, 3); };   // 1.3.7 (the figures' details)
-    const bird = (bl, bh, bw, by, hx, hy, hr) => {   // a sitting bird: body, head, beak, folded wings, legs hidden under it
-      f.ell(bl, bh, bw, 0, by, 0, -0.12).ell(hr, hr * 1.05, hr * 0.92, hx, hy, 0).cone(hr * 0.45, hx + hr * 0.7, hy - hr * 0.1, 0, hx + hr * 1.7, hy - hr * 0.25, 0);
-      eyes(hx + hr * 0.5, hy + hr * 0.28, hr * 0.68, hr * 0.2);
-      for (const s of [-1, 1]) if (s !== omit) f.ell(bl * 0.85, bh * 0.75, 0.035, -bl * 0.15, by + bh * 0.1, s * bw * 0.85, -0.25);
-    };
-    if (kind === "ox") {
-      lying(1.0, 0.5, 0.46);
-      f.rod(0.13, 0.11, 0.3, 0.35, 0, 0.56, 0.5, 0, 12)            // neck (1.3.7: round, and from inside the body - its flat end showed as a block)
-        .ell(0.16, 0.14, 0.14, 0.62, 0.52, 0).ell(0.1, 0.09, 0.12, 0.75, 0.45, 0)   // head, muzzle
-        .ell(0.06, 0.025, 0.04, 0.57, 0.6, 0.16).ell(0.06, 0.025, 0.04, 0.57, 0.6, -0.16)   // ears
-        .path(0.035, 0.012, [[0.62, 0.62, 0.08], [0.63, 0.68, 0.2], [0.68, 0.78, 0.26]]).path(0.035, 0.012, [[0.62, 0.62, -0.08], [0.63, 0.68, -0.2], [0.68, 0.78, -0.26]])   // horns
-        .path(0.025, 0.02, [[-0.48, 0.4, 0], [-0.58, 0.2, 0.05], [-0.56, 0.05, 0.12]]);   // tail
-      eyes(0.7, 0.585, 0.105, 0.024);
-      eyes(0.845, 0.455, 0.045, 0.016);                                              // nostrils
-      for (const e of [-1, 1]) if (e !== omit) for (const dz of [-0.03, 0.03]) f.ell(0.045, 0.036, 0.028, 0.7, 0.036, e * 0.138 + dz, 0, 0, 0, 6, 4);   // the cloven hooves of the forelegs
-    } else if (kind === "lion") {
-      lying(0.95, 0.42, 0.38);
-      f.ell(0.18, 0.26, 0.23, 0.43, 0.5, 0, 0.2).ell(0.13, 0.13, 0.12, 0.54, 0.56, 0).ell(0.08, 0.065, 0.085, 0.66, 0.51, 0)
-        .ell(0.03, 0.04, 0.025, 0.47, 0.7, 0.09).ell(0.03, 0.04, 0.025, 0.47, 0.7, -0.09)
-        .path(0.03, 0.022, [[-0.46, 0.22, 0], [-0.7, 0.05, 0.08], [-0.86, 0.05, 0.18]]).ell(0.06, 0.05, 0.06, -0.9, 0.06, 0.2);
-      eyes(0.62, 0.62, 0.065, 0.02);
-      for (let i = 0; i < 14; i++) { const a = i * 2 * Math.PI / 14; f.ell(0.055, 0.065, 0.055, 0.41, 0.52 + 0.2 * Math.cos(a), 0.185 * Math.sin(a), 0.2, a, 0, 6, 4); }   // the mane in tufts
-    } else if (kind === "wolf") {
-      lying(0.95, 0.34, 0.3);
-      f.rod(0.09, 0.08, 0.28, 0.2, 0, 0.52, 0.4, 0, 10).ell(0.12, 0.1, 0.1, 0.56, 0.44, 0).cone(0.065, 0.64, 0.42, 0, 0.86, 0.38, 0)
-        .cone(0.04, 0.53, 0.51, 0.06, 0.51, 0.67, 0.08).cone(0.04, 0.53, 0.51, -0.06, 0.51, 0.67, -0.08)   // pointed ears
-        .ell(0.25, 0.075, 0.075, -0.62, 0.13, 0.04, 0.25);                                                     // bushy tail
-      eyes(0.62, 0.485, 0.07, 0.017);
-    } else if (kind === "lamb") {
-      lying(0.72, 0.42, 0.42);
-      for (const [x, y, z] of [[0.15, 0.4, 0.1], [-0.05, 0.42, -0.1], [-0.2, 0.38, 0.12], [0.05, 0.36, 0.2], [-0.12, 0.34, -0.2], [0.2, 0.33, -0.17]]) f.ell(0.11, 0.09, 0.11, x, y, z, 0, 0, 0, 7, 5);   // the wool
-      f.ell(0.1, 0.11, 0.085, 0.44, 0.44, 0).ell(0.055, 0.05, 0.05, 0.52, 0.4, 0)
-        .ell(0.07, 0.02, 0.035, 0.42, 0.47, 0.12, 0, 0, 0.4).ell(0.07, 0.02, 0.035, 0.42, 0.47, -0.12, 0, 0, -0.4);   // drooping ears
-      eyes(0.5, 0.485, 0.058, 0.016);
-    } else if (kind === "leopard") {
-      lying(1.05, 0.3, 0.28);
-      f.rod(0.08, 0.075, 0.315, 0.157, 0, 0.56, 0.32, 0, 10).ell(0.11, 0.1, 0.1, 0.62, 0.36, 0).ell(0.06, 0.05, 0.06, 0.71, 0.33, 0)
-        .ell(0.032, 0.035, 0.025, 0.58, 0.45, 0.06).ell(0.032, 0.035, 0.025, 0.58, 0.45, -0.06)
-        .path(0.03, 0.02, [[-0.5, 0.2, 0], [-0.78, 0.07, 0.1], [-0.95, 0.12, 0.24], [-0.98, 0.26, 0.3]]);   // the long tail
-      for (const [x, z] of [[0.25, 0.1], [0.05, -0.12], [-0.15, 0.1], [-0.3, -0.06], [0.15, -0.05]]) f.ell(0.035, 0.012, 0.035, x, 0.315, z);   // spots, raised
-      eyes(0.685, 0.405, 0.062, 0.017);
-    } else if (kind === "kid") {
-      lying(0.66, 0.34, 0.3);
-      f.rod(0.07, 0.06, 0.18, 0.22, 0, 0.38, 0.42, 0, 10).ell(0.095, 0.1, 0.08, 0.42, 0.46, 0).ell(0.06, 0.05, 0.055, 0.5, 0.41, 0)
-        .path(0.022, 0.006, [[0.4, 0.54, 0.035], [0.36, 0.62, 0.045], [0.31, 0.66, 0.05]]).path(0.022, 0.006, [[0.4, 0.54, -0.035], [0.36, 0.62, -0.045], [0.31, 0.66, -0.05]])   // short horns
-        .cone(0.03, 0.49, 0.37, 0, 0.5, 0.28, 0)                                                                    // beard
-        .ell(0.06, 0.02, 0.03, 0.39, 0.49, 0.1, 0, 0, 0.3).ell(0.06, 0.02, 0.03, 0.39, 0.49, -0.1, 0, 0, -0.3)
-        .rod(0.02, 0.01, -0.32, 0.3, 0, -0.36, 0.4, 0);                                                             // short tail
-      eyes(0.475, 0.5, 0.055, 0.015);
-    } else if (kind === "cat") {
-      lying(0.6, 0.28, 0.24);
-      f.ell(0.1, 0.095, 0.095, 0.37, 0.36, 0).ell(0.045, 0.035, 0.05, 0.45, 0.33, 0)
-        .cone(0.035, 0.37, 0.43, 0.055, 0.37, 0.53, 0.07).cone(0.035, 0.37, 0.43, -0.055, 0.37, 0.53, -0.07)   // pointed ears
-        .path(0.025, 0.018, [[-0.3, 0.12, 0], [-0.38, 0.05, 0.14], [-0.15, 0.03, 0.2], [0.1, 0.04, 0.18]]);   // the tail round the body
-      eyes(0.44, 0.395, 0.052, 0.016);
-    } else if (kind === "eagle" || kind === "hawk") {
-      const k = kind === "hawk" ? 0.75 : 1;
-      bird(0.2 * k, 0.15 * k, 0.14 * k, 0.17 * k, 0.17 * k, 0.33 * k, 0.075 * k);
-      f.ell(0.025 * k, 0.035 * k, 0.022 * k, 0.33 * k, 0.28 * k, 0)                                                // the hooked beak's tip
-        .ell(0.17 * k, 0.03 * k, 0.1 * k, -0.24 * k, 0.12 * k, 0, 0.3);                                            // tail
-    } else if (kind === "peacock") {
-      bird(0.16, 0.13, 0.12, 0.16, 0.2, 0.62, 0.05);
-      f.rod(0.04, 0.03, 0.1, 0.24, 0, 0.19, 0.58, 0);                                                                // the long neck
-      for (const z of [-0.04, -0.02, 0, 0.02, 0.04]) f.rod(0.006, 0.006, 0.19, 0.66, z * 0.6, 0.17, 0.76, z * 1.6).ell(0.014, 0.014, 0.014, 0.17, 0.765, z * 1.6);   // crest (1.3.7: five)
-      // THRONE_PALMS_137 - 1.3.7 (the user, of "זנב פרוש וציצה": "מצוינות"): the tail spread wide - a fan of thirteen feathers, each with its
-      // "eye", over a thin half disc (until 1.3.6 a plain half disc with seven knobs)
-      const fan = new CylinderGeometry(0.46, 0.46, 0.02, 20, 1, false, 0, Math.PI);
-      fan.rotateZ(Math.PI / 2);
-      fan.translate(-0.16, 0.18, 0);
-      f.add(fan);
-      for (let i = 0; i < 13; i++) {
-        const a = Math.PI * (i + 0.5) / 13, sy = Math.sin(a), cz = Math.cos(a);
-        f.rod(0.012, 0.006, -0.15, 0.2, 0, -0.15, 0.18 + 0.66 * sy, 0.66 * cz, 4);
-        f.ell(0.016, 0.075, 0.05, -0.146, 0.18 + 0.58 * sy, 0.58 * cz, 0, a - Math.PI / 2, 0, 6, 4);
-        f.ell(0.02, 0.03, 0.03, -0.14, 0.18 + 0.58 * sy, 0.58 * cz, 0, 0, 0, 5, 4);
-      }
-    } else if (kind === "rooster") {
-      bird(0.15, 0.13, 0.11, 0.17, 0.12, 0.4, 0.065);
-      f.ell(0.055, 0.035, 0.012, 0.12, 0.48, 0).ell(0.022, 0.03, 0.012, 0.17, 0.33, 0)                             // comb, wattle
-        .rod(0.035, 0.04, 0.07, 0.25, 0, 0.11, 0.36, 0);                                                           // neck
-      for (const [z, h] of [[0.03, 0.42], [0, 0.48], [-0.03, 0.38]]) f.path(0.03, 0.01, [[-0.1, 0.25, z], [-0.2, h, z * 1.5], [-0.3, h - 0.08, z * 2], [-0.33, h - 0.2, z * 2]]);   // the arched tail
-    } else if (kind === "bird") {
-      bird(0.11, 0.085, 0.08, 0.1, 0.1, 0.19, 0.05);
-      f.ell(0.1, 0.018, 0.05, -0.13, 0.12, 0, 0.3);
-    } else if (kind === "bear") {   // 1.0.1-L (L.81): "ברביעית דוב כנגד צבי" (Beit HaMidrash; Abba Gorion "רביעית צבי [וכנגדו] דוב")
-      lying(0.95, 0.5, 0.5);
-      f.ell(0.19, 0.17, 0.17, 0.5, 0.48, 0).ell(0.1, 0.08, 0.09, 0.66, 0.42, 0)             // head, snout
-        .ell(0.05, 0.05, 0.03, 0.46, 0.63, 0.11).ell(0.05, 0.05, 0.03, 0.46, 0.63, -0.11);   // round ears
-      eyes(0.63, 0.545, 0.095, 0.021);
-    } else if (kind === "deer") {   // the צבי: a slender lying body, a long neck and small antlers
-      lying(0.8, 0.34, 0.26);
-      f.rod(0.07, 0.06, 0.286, 0.193, 0, 0.5, 0.62, 0, 10).ell(0.1, 0.09, 0.075, 0.56, 0.68, 0).ell(0.05, 0.04, 0.045, 0.66, 0.65, 0)   // neck, head, muzzle
-        .ell(0.05, 0.02, 0.03, 0.52, 0.74, 0.08, 0, 0, 0.5).ell(0.05, 0.02, 0.03, 0.52, 0.74, -0.08, 0, 0, -0.5);                 // ears
-      for (const s of [-1, 1]) f.path(0.02, 0.008, [[0.54, 0.76, s * 0.04], [0.5, 0.92, s * 0.1], [0.44, 1.02, s * 0.16]]).path(0.015, 0.006, [[0.5, 0.92, s * 0.1], [0.56, 1.0, s * 0.14]]);   // antlers
-      eyes(0.61, 0.71, 0.056, 0.016);
-    } else if (kind === "dove") {
-      bird(0.14, 0.11, 0.1, 0.12, 0.13, 0.26, 0.06);
-      f.ell(0.13, 0.022, 0.08, -0.17, 0.12, 0, 0.25);
-    }
-    return f.geo();
+  function pal_beastGeo(kind, omit = 0) {
+    const om = -omit || 0;   // BEAST_702
+    if (tm_beast.LYING[kind]) return pal_kine(tm_beast.lying(kind, om).geo);
+    if (kind === "peacock") return pal_kine(mergeGeometries([tm_beast.fowl("peacock", om).geo.clone(), tm_beast.fan(0.2, -0.13, 0.72, 13)]));
+    return pal_kine(tm_beast.fowl(kind === "eagle" ? "eagleSit" : kind, om).geo);
   }
   // a golden chair, the sitter facing +x (the elders' seats and the two seats beside the throne - Targum Sheni "שבעין כורסוון דדהבא",
   // "ותרתין מותבנין דדהבא"): seat 0.9 x 0.9 at 0.85, a back 1.25 above it with a rounded top, four legs (form: model choice)
@@ -657,10 +553,9 @@
   // ---- 1.0.1-L (FIXES L.78-L.81): the parts of the throne's midrashic versions and of the king's ascent (forms: model choices) ----
   // a lion's stretched forepaw on side s (+1 right / -1 left) as a part of its own, its pivot (the shoulder) at the origin - the moving part
   // of a lion whose body was built with that leg left out; as long as the leg it replaces (0.55), so at rest it stands on the ground
-  function pal_lionPawGeo(s) {
-    const f = pal_fig();
-    f.rod(0.085, 0.065, 0, 0, 0, 0.30, 0.20, s * 0.42).ell(0.085, 0.06, 0.08, 0.33, 0.21, s * 0.46);
-    return f.geo();
+  function pal_lionPawGeo(s) {   // BEAST_702: נבנית כשהיא עומדת על הקרקע (כף הרגל לפנים), ומסובבת אל הכיוון שבו mkLimb מצפה לה (הכיוון המושט)
+    const q = new Quaternion().setFromUnitVectors(new Vector3(0.30, 0.20, s * 0.42).normalize(), new Vector3(0.04, -0.5, 0).normalize());
+    return pal_kine(tm_beast.lionLeg([0, -0.56, 0.03])).applyQuaternion(q.invert());
   }
   // a lion's foreleg holding an inscribed tablet at its end (Beit HaMidrash "וכתב מורשם בידיהם"), built along +x from the shoulder, the tablet's
   // face toward +x (the text is a plane in front of it, see lionAt in buildPalace)
@@ -677,16 +572,8 @@
   }
   // 1.3.7: the moving foreleg of a lying creature of length L and height H (the leg pal_beastGeo's `omit` leaves out), its shoulder at the
   // origin, along +x; and the moving wing of a sitting bird (body length bl, height bh), its shoulder at the origin, along +x
-  function pal_beastLegGeo(L, H) {
-    const f = pal_fig(), n = L * 0.22 + 0.1, k = H / 0.4;
-    f.rod(0.05 * k, 0.04 * k, 0, 0, 0, n, 0, 0).ell(0.06 * k, 0.035, 0.05 * k, n + 0.03, -0.01, 0);
-    return f.geo();
-  }
-  function pal_birdWingGeo(bl, bh) {
-    const f = pal_fig();
-    f.ell(bl * 0.85, bh * 0.75, 0.035, bl * 0.85, 0, 0);
-    return f.geo();
-  }
+  function pal_beastLegGeo(kind) { return pal_kine(tm_beast.foreleg(kind)); }   // BEAST_702
+  function pal_birdWingGeo(bl, bh) { return pal_kine(tm_beast.wingFold(bl * 1.75, bh * 0.85)); }
   // 1.0.1-L (the user: "הוספת רעש, בעדי שקר?"): the witnesses' noise, generated (no files; the plugin is offline): a low rumble of wheels (brown noise through a low-pass, swelling) and lions' roars (falling sawtooth
   // through a low-pass), moderate volume (peak gain 0.22). The context is made on the first play, which comes from a click; anything missing or refused leaves it silent. muted: the pill "השתק את הרעש"
   const pal_witSound = {
@@ -826,27 +713,9 @@
   // an eagle's wing on side s, spread nearly level, its pivot (the shoulder) at the origin - the moving part of an eagle built without that wing.
   // 1.0.1-L (L.81): a plate of beaten gold with a curved leading edge and a trailing edge of six feather tips, the coverts and the feathers' ridges raised on its
   // front face, its trailing edge swept back, so it shows its breadth from the front and from the side alike (two ellipsoids read as a rabbit's ears; form: model choice)
-  function pal_eagleWingGeo(s) {
-    const w = pal_fig();
-    const sh = new Shape();
-    sh.moveTo(0, -0.03);
-    sh.quadraticCurveTo(0.42, -0.1, 0.86, 0);
-    const EDGE = [[0.8, 0.1], [0.7, 0.085], [0.72, 0.2], [0.58, 0.16], [0.6, 0.29], [0.46, 0.22], [0.46, 0.34], [0.33, 0.25], [0.31, 0.35], [0.2, 0.25], [0.16, 0.31], [0.04, 0.18]];
-    for (const [u, v] of EDGE) sh.lineTo(u, v);
-    sh.closePath();
-    const plate = new ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false, curveSegments: 4 });
-    plate.translate(0, 0, -0.015);
-    w.add(plate);
-    const fr = s * 0.016;   // the front face (toward the figure's +x) is +n on the right wing, -n on the left
-    w.ell(0.27, 0.085, 0.05, 0.27, 0.035, fr, -0.08);   // the coverts, thick enough that a wing seen edge-on reads as a wing and not a spike
-    w.rod(0.04, 0.014, 0.02, -0.025, 0, 0.84, -0.005, 0, 5);   // the arm along the leading edge
-    for (let i = 0; i < EDGE.length; i += 2) w.rod(0.013, 0.006, 0.12 + i * 0.045, 0.06, fr, EDGE[i][0] - 0.01, EDGE[i][1] - 0.02, fr, 3);
-    const g = w.geo();
-    const A = 1.3, SW = 0.28;   // the wing's axis (1.3 from upright, as the limb's stretched direction in eagleAt); the sweep of its trailing edge (at 0.6 the far wing of a figure turned 40 degrees, Targum Sheni's, showed edge-on, a spike)
-    const a = new Vector3(0, Math.cos(A), s * Math.sin(A));
-    const b = new Vector3(0, -Math.sin(A), s * Math.cos(A)).multiplyScalar(Math.cos(SW)).add(new Vector3(-Math.sin(SW), 0, 0));
-    g.applyMatrix4(new Matrix4().makeBasis(a, b, new Vector3().crossVectors(a, b)));
-    return g;
+  function pal_eagleWingGeo(s, SW = 0.28) {   // BEAST_702: אברות ונוצות כיסוי, על הזרוע שבשפה הקדמית (עד כאן לוח חתוך)
+    const A = 1.3;   // הכיוון שבו הכנף בנויה (כמו out שב־eagleAt), והאברות יורדות ממנה ומעט לאחור (SW): כך רוחבה נראה גם מלפנים וגם מן הצד. נשר שמצודד אל הצופה - SW גדול, והן נוטות לאחור
+    return pal_kine(tm_beast.eagleWing([-s * Math.sin(A), Math.cos(A), 0], 0.84, [-s * Math.cos(A) * Math.cos(SW), -Math.sin(A) * Math.cos(SW), -Math.sin(SW)]));
   }
   // a cog-wheel of the mechanism ("חוזר הגלגל בתוך המגנון" - Abba Gorion): a disc of radius r with n teeth, its axis along z (facing the hall)
   function pal_gearGeo(r = 0.4, n = 10, t = 0.12) {
@@ -2058,7 +1927,7 @@
         ctx.labels.push(l);
       };
       // ---- figure geometries (made once, on first use, shared by the versions) and the placing helpers ----
-      const geoCache = {};
+      const geoCache = {}, goldV = gold.clone(); goldV.vertexColors = true;   // BEAST_702: אותו הזהב, והצל שבקודקודים (עיניים, רעמה, נוצות)
       const once = (key, make) => geoCache[key] || (geoCache[key] = make());
       const gLion = (paw) => once("lion" + paw, () => pal_lionStandGeo(0, paw));     // paw +1 / -1: that foreleg left out, a moving limb supplies it
       const beastGeo = (kind, omit = 0) => once("beast_" + kind + (omit || ""), () => pal_beastGeo(kind, omit));
@@ -2075,7 +1944,7 @@
       // a moving limb (a paw, a wing): a child of the figure's own mesh at its joint, so it follows every move and turn of the body; the
       // inner Group's quaternion slides between the rest pose and the stretched pose, set(u) with u 0 (rest) .. 1 (stretched)
       const V_A = new Vector3(), V_B = new Vector3();
-      const mkLimb = (body, geo, mat, pivot, dirBuilt, dirRest, dirOut, name) => {
+      const mkLimb = (body, geo, mat, pivot, dirBuilt, dirRest, dirOut, name, tip = 0, wide = 0) => {   // BEAST_702: tip - אורך הכף: האיבר מתארך בין הכתף לכף, והכף עצמה אינה נמתחת. wide - כמה מתרחבת הכנף כשהיא נפרשת
         const joint = new Group();
         joint.position.set(pivot[0], pivot[1], pivot[2]);
         const inner = new Group();
@@ -2095,11 +1964,17 @@
         body.add(joint);
         let LEN = 0.01;
         { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) LEN = Math.max(LEN, pa.getX(i) * axis.x + pa.getY(i) * axis.y + pa.getZ(i) * axis.z); }
+        let ext = null;
+        if (tip) {
+          const g = geo.clone(), P = g.attributes.position, B = P.array.slice(), A = new Float32Array(P.count); let last = 0; m.geometry = g; m.frustumCulled = false;
+          for (let i = 0; i < P.count; i++) A[i] = Math.max(0, Math.min(1, (B[i * 3] * axis.x + B[i * 3 + 1] * axis.y + B[i * 3 + 2] * axis.z) / Math.max(0.05, LEN - tip)));
+          ext = (e) => { if (Math.abs(e - last) < 1e-4) return; last = e; for (let i = 0; i < P.count; i++) { P.array[i * 3] = B[i * 3] + axis.x * e * A[i]; P.array[i * 3 + 1] = B[i * 3 + 1] + axis.y * e * A[i]; P.array[i * 3 + 2] = B[i * 3 + 2] + axis.z * e * A[i]; } P.needsUpdate = true; };
+        }
         const qT = new Quaternion(), vT = new Vector3();
         const qRest = new Quaternion().setFromUnitVectors(V_A.set(...dirBuilt).normalize(), V_B.set(...dirRest).normalize());
         const qOut = new Quaternion().setFromUnitVectors(V_A.set(...dirBuilt).normalize(), V_B.set(...dirOut).normalize());
         inner.quaternion.copy(qRest);
-        const part = { inner, u: 0, LEN, mesh: m, set: (u) => { part.u = u; st.scale.x = 1; inner.quaternion.slerpQuaternions(qRest, qOut, u); },
+        const part = { inner, u: 0, LEN, mesh: m, set: (u) => { part.u = u; st.scale.set(1, 1, 1); if (ext) ext(0); inner.quaternion.slerpQuaternions(qRest, qOut, u); },
           // reach(u, x, y, z): u 0 = at rest, u 1 = the limb's tip exactly at the world point (x, y, z); the figure itself does not move (allocates nothing)
           reach: (u, wx, wy, wz) => {
             const c = Math.cos(body.rotation.y), sn = Math.sin(body.rotation.y), sc = body.scale.x, dx = wx - body.position.x, dz = wz - body.position.z;
@@ -2107,7 +1982,7 @@
             const len = vT.length();
             qT.setFromUnitVectors(axis, vT.multiplyScalar(1 / len));
             inner.quaternion.copy(qRest).slerp(qT, u);
-            st.scale.x = 1 + (len / LEN - 1) * u;
+            if (ext) ext((len - LEN) * u); else { st.scale.x = 1 + (len / LEN - 1) * u; if (wide) st.scale.y = st.scale.z = 1 + (st.scale.x - 1) * wide; }
             part.u = u;
           } };
         return part;
@@ -2115,11 +1990,11 @@
       // a lion standing at (x, y, z), turned ry, scale s. paw = +1 / -1: that forepaw is a moving limb, a leg at rest and stretched to the side
       // (+z of the figure = its right); tabMat: instead it holds an inscribed tablet before its chest and raises it (Beit HaMidrash)
       const lionAt = (grp, x, y, z, ry, s, paw = 0, tabMat = null, name = "lion") => {
-        const body = put(grp, gLion(paw), gold, x, y, z, ry, s, name);
+        const body = put(grp, gLion(paw), goldV, x, y, z, ry, s, name);
         const fig = { body, paw: null, home: [x, y, z], ry };
         if (paw) {
           const out = [0.30, 0.20, paw * 0.42];
-          fig.paw = mkLimb(body, once("paw" + paw, () => pal_lionPawGeo(paw)), gold, [0.32, 0.62, paw * 0.13], out, [0.04, -0.5, 0], out, name + "Paw");
+          fig.paw = mkLimb(body, once("paw" + paw, () => pal_lionPawGeo(paw)), goldV, [0.32, 0.62, paw * 0.13], out, [0.04, -0.5, 0], out, name + "Paw", 0.2);
         }
         if (tabMat) {
           // 1.0.1-L (the user: "הצגת האיסורים צריכה להיות מובלטת וגדולה יותר"): a plate 2.6 x 1.7 that the lion raises over its head, facing the hall, while the king reads; small before its chest at rest
@@ -2140,11 +2015,11 @@
         return fig;
       };
       // an eagle standing at (x, y, z), turned ry, scale s: both wings are moving limbs, raised at rest and spread level when stretched
-      const eagleAt = (grp, x, y, z, ry, s, name = "eagle") => {
-        const body = put(grp, once("eagleBody", () => pal_eagleGeo(0, 2)), gold, x, y, z, ry, s, name);
+      const eagleAt = (grp, x, y, z, ry, s, name = "eagle", sw = 0.28) => {
+        const body = put(grp, once("eagleBody", () => pal_eagleGeo(0, 2)), goldV, x, y, z, ry, s, name);
         const wing = (side) => {
           const out = [0, Math.cos(1.3), side * Math.sin(1.3)];
-          return mkLimb(body, once("wing" + side, () => pal_eagleWingGeo(side)), gold, [-0.04, 0.62, side * 0.12], out, [0, Math.cos(0.72), side * Math.sin(0.72)], out, name + "Wing");
+          return mkLimb(body, once("wing" + side + "_" + sw, () => pal_eagleWingGeo(side, sw)), goldV, [-0.04, 0.62, side * 0.12], out, [0, Math.cos(0.72), side * Math.sin(0.72)], out, name + "Wing", 0, 0.12);
         };
         return { body, R: wing(1), L: wing(-1), home: [x, y, z], ry };
       };
@@ -2156,16 +2031,16 @@
       const BIRD_DIM = { eagle: [0.2, 0.15, 0.14, 0.17], peacock: [0.16, 0.13, 0.12, 0.16], rooster: [0.15, 0.13, 0.11, 0.17], bird: [0.11, 0.085, 0.08, 0.1], dove: [0.14, 0.11, 0.1, 0.12] };
       const beastLimb = (mesh, kind, side) => {
         const q = BEAST_DIM[kind];
-        if (q) return mkLimb(mesh, once("bleg_" + kind, () => pal_beastLegGeo(q[0], q[1])), gold, [q[0] * 0.28, 0.06, side * q[2] * 0.3], [1, 0, 0], [1, -0.05, 0], [1, 0, 0], "beastLeg");
+        if (q) return mkLimb(mesh, once("bleg_" + kind, () => pal_beastLegGeo(kind)), goldV, [q[0] * 0.28, 0.06, side * q[2] * 0.3], [1, 0, 0], [1, -0.05, 0], [1, 0, 0], "beastLeg", q[1] * 0.42);
         const b = BIRD_DIM[kind];
-        return mkLimb(mesh, once("bwing_" + kind, () => pal_birdWingGeo(b[0], b[1])), gold, [b[0] * 0.55, b[3] + b[1] * 0.1, side * b[2] * 0.85], [1, 0, 0], [-1, -0.25, 0], [1, 0.2, 0], "beastWing");
+        return mkLimb(mesh, once("bwing_" + kind, () => pal_birdWingGeo(b[0], b[1])), goldV, [b[0] * 0.55, b[3] + b[1] * 0.1, side * b[2] * 0.85], [1, 0, 0], [-1, -0.25, 0], [1, 0.2, 0], "beastWing", 0, 0.3);
       };
       const pairsAt = (grp, PAIRS, limbs = 0) => {
         const out = [];
         out.limbs = [null];
         PAIRS.forEach(([e, w], i) => {
           const k = i + 1, mvb = k <= limbs;
-          const mE = put(grp, beastGeo(e, mvb ? -1 : 0), gold, X + 2.05, stepY(k), stepZ(k), Math.PI, 1, "beast_" + e), mW = put(grp, beastGeo(w, mvb ? 1 : 0), gold, X - 2.05, stepY(k), stepZ(k), 0, 1, "beast_" + w);
+          const mE = put(grp, beastGeo(e, mvb ? -1 : 0), goldV, X + 2.05, stepY(k), stepZ(k), Math.PI, 1, "beast_" + e), mW = put(grp, beastGeo(w, mvb ? 1 : 0), goldV, X - 2.05, stepY(k), stepZ(k), 0, 1, "beast_" + w);
           out.push(mE, mW);
           out.limbs.push(mvb ? [beastLimb(mE, e, -1), beastLimb(mW, w, 1)] : null);
         });
@@ -2558,7 +2433,7 @@
         d.lions = []; d.eagles = [];
         for (let k = 1; k <= 6; k++) for (const e of [-1, 1]) {
           d.lions.push(lionAt(grp, X + e * 4.5, stepY(k), stepZ(k), e > 0 ? Math.PI + TURN : -TURN, 0.7, -e));   // 1.0.1-L (Part 7, P2): the forepaw on the hall's side is a moving limb, as in the other versions
-          d.eagles.push(eagleAt(grp, X + e * 3.55, stepY(k), stepZ(k), e > 0 ? -TURN : Math.PI + TURN, 0.85));
+          d.eagles.push(eagleAt(grp, X + e * 3.55, stepY(k), stepZ(k), e > 0 ? -TURN : Math.PI + TURN, 0.85, "eagle", 1.1));
         }
         d.armLions = [-1, 1].map((e) => lionAt(grp, X + e * 2.75, top, zD + 0.5, -HP, 0.72));
         d.beasts = pairsAt(grp, [["ox", "lion"], ["wolf", "lamb"], ["leopard", "kid"], ["eagle", "peacock"], ["cat", "rooster"], ["eagle", "bird"]], 5);   // 1.3.7: the pairs of the five lower steps stretch a limb in the ascent; 1.0.1-L (A25, "נשר"): the sixth pair's "בר נצא" as the Hebrew translation: an eagle
@@ -2602,9 +2477,9 @@
             }
           }); }
         d.doveHome = [MEN_X, top + (PAL_MEN.TOP + 0.17) * MEN_S, MEN_Z + 0.2];   // MENORAH_BESIDE_460: on the menorah's head (the stem = "עמודא"), where it moved
-        d.dove = put(grp, beastGeo("dove"), gold, d.doveHome[0], d.doveHome[1], d.doveHome[2], -HP, 0.9, "throneDove");
+        d.dove = put(grp, beastGeo("dove"), goldV, d.doveHome[0], d.doveHome[1], d.doveHome[2], -HP, 0.9, "throneDove");
         // 1.0.1-L: the bird in its hand is a child of the dove, so it goes where the dove goes ("אחידא בר נצא בידה"; an eagle, as the Hebrew translation "האוחזת נשר בידה"; A25)
-        { const held = new Mesh(beastGeo("eagle"), gold); held.position.set(0.3, -0.02, 0); held.scale.setScalar(0.35); held.castShadow = true; held.name = "throneHeldEagle"; d.dove.add(held); }
+        { const held = new Mesh(beastGeo("eagle"), goldV); held.position.set(0.3, -0.02, 0); held.scale.setScalar(0.35); held.castShadow = true; held.name = "throneHeldEagle"; d.dove.add(held); }
         put(grp, pal_vineVaultGeo(24, 3.3, 613.1, 616.7, 5.4), gold, X, top, 0, 0, 1, "throneVines");
         d.greatEagle = eagleAt(grp, X + 1.9, top, 613.1, -HP, 1.2, "throneGreatEagle");
         d.crownHome = [X + 1.9, top, 613.75]; d.crownHead = [X, sTop + PAL_KING.HEAD - 0.1, zCrown];   // KING_211: on the king's head (the silhouette's: sTop + 2.4)   // 1.0.1-L: at the great eagle's feet, no stand (the midrash has none); on the head's very place (throne.head)
@@ -2726,7 +2601,7 @@
         sc.rod(0.07, 0.07, X, top + DH, scZ, X, scY, scZ, 10).rod(0.06, 0.06, X, scY, scZ, X, scY, dvZ + 0.06, 10).ell(0.09, 0.09, 0.09, X, scY, scZ, 0, 0, 0, 8, 6);
         sc.rod(0.014, 0.014, X, scY + 0.3, dvZ + 0.232, X, crY + 0.16, dvZ + 0.232, 5);   // the link from the beak's tip (the dove's scale 1: y 0.245, x 0.232) to the crown's rim
         put(grp, sc.geo(), gold, 0, 0, 0, 0, 1, "throneSceptre");
-        put(grp, beastGeo("dove"), gold, X, scY + 0.06, dvZ, -HP, 1, "throneSceptreDove");
+        put(grp, beastGeo("dove"), goldV, X, scY + 0.06, dvZ, -HP, 1, "throneSceptreDove");
         put(grp, pal_crownGeo(), plainGold, X, crY, dvZ + 0.42, 0, 1, "throneCrown");
         // Panim Acherim: "ושני אריות של זהב היו עומדים על מעלה ראשונה, ושני עמודים של שיש היו עומדים על ראש האריות, ושני גפנים של זהב עומדות משני צדי
         // הכסא, ומצילות על ראשי העמודים, ושני אריות של זהב חלולים היו עומדות כנגד הראשון, והיו מלאים כל מיני בשמים, שהיו זולפים בשמים, כשהיה המלך שלמה
@@ -2740,7 +2615,7 @@
         const sprW = mkSpray(grp, 50, X - 7, YT + 0.72, zF - 0.3, 0.45, 1), sprE = mkSpray(grp, 50, X + 7, YT + 0.72, zF - 0.3, -0.45, 1);
         palmsAt(grp, d);
         d.doveHome = [X - PX, pTop, PZ];
-        d.dove = put(grp, beastGeo("dove"), gold, d.doveHome[0], d.doveHome[1], d.doveHome[2], -HP, 1, "throneDove");
+        d.dove = put(grp, beastGeo("dove"), goldV, d.doveHome[0], d.doveHome[1], d.doveHome[2], -HP, 1, "throneDove");
 
         // -- the ascent, 1.0.1-L (the user: "צריך להיות יותר איטית הושטת הידים (זכור! ידים עד אמצע הכסא, צריך שהמלך ישען עליהם)"): 6 s a step: the foot on the step, the wheel, the paw and the wing go out slowly, 2.6 s, to the very middle where
         // the foot stands, and stay 1.2 s while he leans ("והמלך נשען עליהם"), and return; no figure leaves its place in the climb --
@@ -2865,7 +2740,7 @@
         const vg = once("spiceBowl", () => pal_vesselGeos().bowl);
         for (const s of [-1, 1]) put(grp, vg, plainGold, X + s * 4.3, top, 616.3, 0, 1.4, "throneSpiceVessel");
         d.doveHome = [X, backTop, backZ];
-        d.dove = put(grp, beastGeo("dove"), gold, d.doveHome[0], d.doveHome[1], d.doveHome[2], -HP, 1, "throneDove");
+        d.dove = put(grp, beastGeo("dove"), goldV, d.doveHome[0], d.doveHome[1], d.doveHome[2], -HP, 1, "throneDove");
         // "ועל כל קתדרא וקתדרא שני אריות ושני נשרים, ומכוונים אחד כנגד אחד, ועומדין על רגליהן": two small lions on the arm-rests and two eagles on the back's top
         // of every chair of the seventy, facing each other (instanced, low-resolution solids; their size: model choice)
         const rotY = (lx, lz, ry) => [lx * Math.cos(ry) + lz * Math.sin(ry), -lx * Math.sin(ry) + lz * Math.cos(ry)];

@@ -47,7 +47,7 @@
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const F = LV.KOH, TOP = F + 9;
     const goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
-    const silverM = std(0xd9dde3, { metalness: 0.85, roughness: 0.25 }), copperM = std(0xa0643a, { metalness: 0.6, roughness: 0.45 });
+    const silverM = tm_silver({ side: DoubleSide }), copperM = std(0xa0643a, { metalness: 0.6, roughness: 0.45 });
     const ironM = std(0x3a3a3e, { metalness: 0.6, roughness: 0.5 }), woodM = std(0x7a5634, { roughness: 0.85 }), clayM = std(0xb98457, { roughness: 0.9 });
     const flourM = std(0xf3efe4, { roughness: 0.95 }), oilM = std(0xd9b43c, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 });
     const waterM = std(0xbfd8e6, { roughness: 0.1, transparent: true, opacity: 0.6 }), mixM = std(0xeadba0, { roughness: 0.9 });

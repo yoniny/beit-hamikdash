@@ -114,8 +114,8 @@
     const KF = (() => {
       const FS = KK.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => KK.white(q);
       return { FS, up: KK.UP * FS, fo: KK.FORE * FS, sx: KK.SH_X * FS, sy: KK.SH_Y * FS,
-        upG: sc(mergeGeometries([W1(KK.sph(0.07, 0.07, 0.07, 14, 10)), W1(KK.at(new CylinderGeometry(0.07, 0.058, KK.UP, 14), 0, -KK.UP / 2, 0)), W1(KK.at(KK.sph(0.058, 0.058, 0.058, 12, 8), 0, -KK.UP, 0))]), FS),
-        foG: sc(W1(KK.at(new CylinderGeometry(0.056, 0.046, KK.FORE, 14), 0, -KK.FORE / 2, 0)), FS),
+        upG: sc(KK.sleeveUp(KK.UP).clone(), FS),
+        foG: sc(KK.sleeveFo(KK.FORE).clone(), FS),
         footG: { 1: sc(KK.footGeo(1).translate(-0.1, 0, 0), FS), "-1": sc(KK.footGeo(-1).translate(0.1, 0, 0), FS) },
         neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0),
         // the Israelite's kippah (as the bikkurim's, 57-add208.js HANDS_K)
@@ -164,7 +164,7 @@
     const kohen = (n, name, robe, waist) => {
       const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || "";
       const add = (par, geo, m) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
-      const priest = robe == null, robeM = priest ? KK.mRobe : new MeshStandardMaterial({ color: robe, vertexColors: true, roughness: 0.92 });
+      const priest = robe == null, robeM = priest ? KK.mRobe : KK.clothMat(robe);
       waist = !!(waist && KK.gRobeLow && KK.gRobeUp && KK.WAIST && KK.kidBody);
       const WY = waist ? KK.WAIST * KF.FS : 0;
       let B = null, U = S, AR = lean, low = null;
@@ -233,7 +233,7 @@
     };
     // ---- the materials
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o || {}));
-    const silverM = std(0xe4e8ee, { metalness: 0.55, roughness: 0.22, emissive: 0x5a6068, emissiveIntensity: 0.35, side: DoubleSide });   // (as the Tamid's bowl, MIZRAK_SILVER_A2)
+    const silverM = tm_silver({ side: DoubleSide });   // (as the Tamid's bowl, MIZRAK_SILVER_A2)
     const goldM = M2.gold || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
     //@@include blood-kit
     const BKp = tm_bloodKit(G), bloodM = BKp.mat;   // BLOOD_KIT_501: הדם - רטוב ומבריק; השפיכה כטיפות; השלולית והנזילה כתמונות של דם
@@ -365,18 +365,27 @@
     const OV_YH = OV.H - 0.26, OV_MOUTH = OV_YH - 0.46;   // the hooks' height; the lamb's mouth (on the spit, under the legs and entrails)
     const buildRoast = () => {
       const R = { g: new Group() }; R.g.name = "pesachRoast"; R.g.visible = false; G.add(R.g);
-      const clayM = R.clayM = std(0xa8754e, { roughness: 0.95 }), sootM = R.sootM = std(0x2b1e16, { roughness: 1, side: DoubleSide }), ironM = std(0x4f545c, { roughness: 0.45, metalness: 0.55 });
+      const clayM = R.clayM = std(0xffffff, { roughness: 0.95, vertexColors: true }), sootM = R.sootM = std(0x2b1e16, { roughness: 1, side: DoubleSide }), ironM = std(0x4f545c, { roughness: 0.45, metalness: 0.55 });
       const add = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; o.userData.noPick = true; (par || R.g).add(o); return o; };
       // the oven: a jar of clay, open above - its outside to the rim, and its inside, black with the soot
-      add(new LatheGeometry([[0.001, 0], [OV.R0, 0], [OV.R0 + 0.05, 0.6], [(OV.R0 + OV.R1) / 2 + 0.07, OV.H * 0.62], [OV.R1 + 0.03, OV.H - 0.1], [OV.R1, OV.H], [OV.R1 - OV.TH, OV.H]].map(([r, y]) => new Vector2(r, y)), 40), clayM);
+      // OVEN_REAL_702 (״תיקון ושיפוור אלמנטים״): חרס שנבנה ביד - חוליות טיט זו על זו, דופן לא אחידה, גווני שריפה, ופיח סביב הפה ולמטה (עד כאן גליל חלק בצבע אחד). המידות - כמו שהיו
+      { const pr = [[0.001, 0], [OV.R0, 0]], ro = (y) => { const Q = [[0, OV.R0], [0.6, OV.R0 + 0.05], [OV.H * 0.62, (OV.R0 + OV.R1) / 2 + 0.07], [OV.H - 0.1, OV.R1 + 0.03], [OV.H, OV.R1]]; let i = 1; while (i < Q.length - 1 && y > Q[i][0]) i++; const a = Q[i - 1], b = Q[i], u = (y - a[0]) / (b[0] - a[0]), w = u * u * (3 - 2 * u); return a[1] + (b[1] - a[1]) * w; };
+        for (let k = 1; k <= 58; k++) { const y = (OV.H - 0.1) * k / 58; pr.push([ro(y) + 0.012 * Math.abs(Math.sin(y / 0.27 * Math.PI)) - 0.006, y]); }
+        pr.push([OV.R1 + 0.045, OV.H - 0.075], [OV.R1 + 0.05, OV.H - 0.035], [OV.R1 + 0.03, OV.H - 0.006], [OV.R1 - 0.01, OV.H + 0.004], [OV.R1 - OV.TH + 0.02, OV.H - 0.002], [OV.R1 - OV.TH, OV.H - 0.02]);
+        const g7 = new LatheGeometry(pr.map(([r, y]) => new Vector2(r, y)), 64), P = g7.attributes.position, C = new Float32Array(P.count * 3), c = new Color(), a0 = new Color(0xb27a50), a1 = new Color(0x8f5b3a), a2 = new Color(0xc99667), so = new Color(0x2a1c14);
+        for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), th = Math.atan2(z, x), r = Math.hypot(x, z), n1 = Math.sin(th * 3 + y * 2.1) * Math.cos(th * 2 - y * 3.7) + 0.5 * Math.sin(th * 7 + y * 6.3 + 1.7), k = 1 + 0.008 * n1;
+          if (r > 0.1 && r > OV.R1 - OV.TH + 0.01) P.setXYZ(i, x * k, y, z * k);
+          c.copy(a0).lerp(n1 > 0 ? a2 : a1, Math.min(0.75, Math.abs(n1) * 0.55)).multiplyScalar(0.86 + 0.14 * Math.abs(Math.sin(y / 0.27 * Math.PI)));
+          const s7 = Math.max(0, 1 - y / (0.42 + 0.16 * Math.sin(th * 5 + 1))) * 0.75 + Math.max(0, (y - OV.H + 0.42 + 0.14 * Math.sin(th * 4 + 2) + 0.06 * Math.sin(th * 11)) / 0.42) * 0.8; c.lerp(so, Math.min(0.92, s7));
+          C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }
+        g7.setAttribute("color", new Float32BufferAttribute(C, 3)); g7.computeVertexNormals(); add(g7, clayM); }
       add(new LatheGeometry([[OV.R1 - OV.TH, OV.H - 0.001], [OV.R1 - OV.TH + 0.03, OV.H - 0.12], [(OV.R0 + OV.R1) / 2 - OV.TH + 0.07, OV.H * 0.62], [OV.R0 - OV.TH + 0.02, 0.6], [OV.R0 - OV.TH, 0.1], [0.001, 0.1]].map(([r, y]) => new Vector2(r, y)), 40), sootM);
       // the fire below (the Rambam 8:10 "והאש למטה"): the coals, a few small flames, and their light up the oven
-      const coalM = new MeshStandardMaterial({ color: 0x3a1a0c, emissive: 0xd0480f, emissiveIntensity: 1.3, roughness: 1 });
       const bedM = new MeshStandardMaterial({ color: 0x2a1408, emissive: 0x7a2406, emissiveIntensity: 0.9, roughness: 1 });
       { const bed = add(new CircleGeometry(OV.R0 - OV.TH - 0.02, 24).rotateX(-Math.PI / 2), bedM); bed.position.y = 0.12; bed.castShadow = false; }   // the embers' bed
-      for (let k = 0; k < 26; k++) { const a = k * 2.4, r = 0.08 + (k % 7) * 0.1; const m = add(new SphereGeometry(0.045 + (k % 3) * 0.015, 7, 5), coalM); m.castShadow = false; m.scale.y = 0.55; m.position.set(Math.cos(a) * r, 0.15, Math.sin(a) * r); }
-      const flameM = new MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.75, depthWrite: false });
-      R.flames = []; for (let k = 0; k < 6; k++) { const f = new Mesh(new ConeGeometry(0.08, 0.42, 8).translate(0, 0.21, 0), flameM); const a = k * 1.1; f.position.set(Math.cos(a) * 0.24, 0.2, Math.sin(a) * 0.24); f.userData.noPick = true; R.g.add(f); R.flames.push(f); }
+      { const m = add(tm_vkCoals(1.24, 1.24, 0.12, 120, 23), new MeshBasicMaterial({ vertexColors: true })); m.castShadow = false; m.position.y = 0.1; }   // VESSEL_KIT_702: גחלים ממש
+      R.flames = [];   // האש החיה של המזבח (עד כאן שישה חרוטים); נמוכה, הרחק מן הטלה
+      if (typeof SH.liveFlame === "function") for (const [x, z, r, h] of [[0, 0, 0.2, 0.62], [0.32, 0.18, 0.15, 0.46], [-0.3, 0.2, 0.16, 0.5], [0.12, -0.36, 0.14, 0.42], [-0.26, -0.28, 0.13, 0.4]]) { const f = SH.liveFlame(R.g, x, 0.17, z, r, h, 0.85); if (f && f.userData) f.userData.noPick = true; }
       R.light = new PointLight(0xff8a3a, 0, 5, 1.6); R.light.position.set(0, 0.75, 0); R.g.add(R.light);
       // the hooks (464 ג): two of iron out of the oven's inside under its mouth, their ends round the spit - it hangs along the oven
       const rIn = OV.R1 - OV.TH + 0.04;

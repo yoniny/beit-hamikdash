@@ -659,7 +659,7 @@
       //    שקים וערמת תבואה
       const LMAT = {
         clay: new MeshStandardMaterial({ color: 0xA35A32, roughness: 0.9 }), wine: new MeshStandardMaterial({ color: 0x5E0E1A, roughness: 0.25 }),
-        silver: new MeshStandardMaterial({ color: 0xC9CCD0, metalness: 0.8, roughness: 0.3 }), parch: new MeshStandardMaterial({ color: 0xE9DDBF, roughness: 0.85, side: DoubleSide }),
+        silver: tm_silver(), parch: new MeshStandardMaterial({ color: 0xE9DDBF, roughness: 0.85, side: DoubleSide }),
         ink: new MeshStandardMaterial({ color: 0x1A1612, roughness: 0.5 }), sack: new MeshStandardMaterial({ color: 0xB49D72, roughness: 1 }),
         grain: new MeshStandardMaterial({ color: 0xD8B45A, roughness: 1 }), iron: new MeshStandardMaterial({ color: 0x55504A, metalness: 0.6, roughness: 0.5 }),
         wool: new MeshStandardMaterial({ color: 0xD9CFBD, roughness: 1 })
@@ -679,7 +679,7 @@
       const LM2 = {
         clay: new MeshStandardMaterial({ map: clayT, roughness: 0.85, side: DoubleSide }) /* JAR_INSIDE_603: פי הכד פתוח. בחומר חד־צדדי פנים הכד לא צויר, ומלמעלה ראו דרכו את הרצפה. */, sack: new MeshStandardMaterial({ map: burlapT, roughness: 1 }),
         grain: new MeshStandardMaterial({ map: grainT, roughness: 0.95 }), rope: new MeshStandardMaterial({ color: 0x8a6a3c, roughness: 1 }),
-        silver: new MeshStandardMaterial({ color: 0xd4d6da, metalness: 0.9, roughness: 0.22 }), bronze: new MeshStandardMaterial({ color: 0xa06b35, metalness: 0.8, roughness: 0.35 })
+        silver: tm_silver(), bronze: tm_copper(0xb7823e, 0.35, { metalness: 0.8 })
       };
       const lathe = (pts, mat, x, y, z, seg) => { const m = new Mesh(new LatheGeometry(pts.map(([r, h]) => new Vector2(r, h)), seg || 22), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
       // a storage jar (pithos): foot, belly, shoulder, neck and a rolled rim; two handles from the shoulder

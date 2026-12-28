@@ -831,9 +831,8 @@
       // ---- the figures on the kit (as 55-tamid.js makeFigKit): the arms in amot - the sleeve from the shoulder to the elbow, the forearm
       // to the wrist, the open hand in its own wrist frame; the feet; the neck
       const FS = K.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => K.white(q);
-      const upper = (up) => sc(mergeGeometries([W1(K.sph(0.07, 0.07, 0.07, 14, 10)), W1(K.at(new CylinderGeometry(0.07, 0.058, up / FS, 14), 0, -up / FS / 2, 0)),
-        W1(K.at(K.sph(0.058, 0.058, 0.058, 12, 8), 0, -up / FS, 0))]), FS);
-      const fore = (fo) => sc(W1(K.at(new CylinderGeometry(0.056, 0.046, fo / FS, 14), 0, -fo / FS / 2, 0)), FS);
+      const upper = (up) => sc(K.sleeveUp(up / FS).clone(), FS);   // CLOTH_702
+      const fore = (fo) => sc(K.sleeveFo(fo / FS).clone(), FS);
       const handW = (side) => sc(K.at(K.handRaw(side), 0, -0.045, 0), FS);
       const foot = (side) => sc(K.footGeo(side).translate(-side * 0.1, 0, 0), FS);
       const AP = { sx: K.SH_X * FS, sy: K.SH_Y * FS, up: K.UP * FS, fo: K.FORE * FS };   // the priest's own arm

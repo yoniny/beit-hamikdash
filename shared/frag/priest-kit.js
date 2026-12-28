@@ -143,6 +143,8 @@
     // FACE_REAL_A2 - the user: "הפרצוף עצמו קצת נראה כבובה")
     const FACE = tm_face();
     const mRobe = mat(0xffffff, { map: texRobe, vertexColors: true, roughness: 0.92 });   // PAYIS_WHITE: one white for every priest
+    // CLOTH_702: בגד צבעוני (ישראל, לוי): אותו הצבע, ועליו אריג דק של חוטי שתי וערב (עד כאן צבע חלק, כפלסטיק). clothMat(צבע) - חומר חדש, והמרקם משותף
+    const clothMat = (color, extra) => mat(color, Object.assign({ map: tm_clothTex(), vertexColors: true, roughness: 0.92 }, extra || {}));
     const mHat = mat(0xffffff, { vertexColors: true, roughness: 0.93 });
     const mFace = mat(0xffffff, { map: FACE.tex.skin, roughness: 0.74 });
     const mEye = mat(0xffffff, { map: FACE.tex.eye, roughness: 0.14 });
@@ -203,24 +205,32 @@
     // breadth and depth at each height; soft folds of the cloth below the avnet
     const BODY = [[0.1, 0.207, 0.166], [0.5, 0.205, 0.164], [1.0, 0.201, 0.16], [1.2, 0.199, 0.158], [1.33, 0.193, 0.15], [1.45, 0.197, 0.152], [1.58, 0.216, 0.158], [1.68, 0.244, 0.156], [1.745, 0.264, 0.146], [1.79, 0.242, 0.128], [1.83, 0.186, 0.11], [1.87, 0.116, 0.09], [1.9, 0.076, 0.076]];
     const bX = BODY.map((r) => [r[0], r[1]]), bZ = BODY.map((r) => [r[0], r[2]]);
-    const gRobeBody = surf(40, 30, (u, v, o) => {
-      const y = v < 0.6 ? 0.1 + 2 * v : 1.3 + (v - 0.6) * 1.5, a = u * TAU + Math.PI, k = Math.max(0, (1.3 - y) / 1.2);
-      const fold = Math.sin(7 * a + 0.8) * 0.6 + Math.sin(11 * a + 2.1) * 0.4, m = 1 + 0.02 * k * fold;
-      o.x = spl(bX, y) * m * Math.sin(a);
+    // CLOTH_702: קפלי הבד - shared/frag/cloth-kit.js (tm_clothF). עד כאן - גליל כמעט חלק
+    const NU = 64, clothF = tm_clothF;
+    // הכתף: בד שמכסה את ראש השרוול, מן הצוואר והחוצה, ויורד עמו מעט (עד כאן ראש השרוול בלט בצד הגוף ככדור). חלק מן הגוף - אינו זז עם הזרוע; המקום - SH_X, SH_Y שלמטה
+    const shCap = (sd) => surf(18, 13, (u, v, o) => {
+      const a = u * TAU, cy = 1.728, dn = 0.072, y = cy - dn + (dn + 0.072) * v, up = Math.max(0, (y - cy) / 0.072), s = Math.max(0, Math.min(1, v / 0.6)), q = s * s * (3 - 2 * s);
+      const r = up > 0 ? 0.0765 * Math.sqrt(Math.max(0, 1 - up * up)) : 0.0702 + 0.0063 * Math.sqrt(Math.max(0, (y - cy + dn) / dn)), dx = Math.cos(a);
+      o.x = sd * (0.252 + (dx > 0 ? r : r + 0.075 * q * Math.sqrt(Math.max(0, 1 - up * up * 0.6))) * dx); o.y = y; o.z = -sd * r * 1.02 * Math.sin(a);
+      o.c = 0.93 + 0.07 * Math.min(1, v * 5); o.tv = (y - 0.1) / 1.8;
+    });
+    const gRobeBody0 = surf(NU, 38, (u, v, o) => {
+      const y = v < 0.6 ? 0.1 + 2 * v : 1.3 + (v - 0.6) * 1.5, a = u * TAU + Math.PI, F = clothF(a, y);
+      o.x = spl(bX, y) * F[0] * Math.sin(a);
       o.y = y;
-      o.z = spl(bZ, y) * m * Math.cos(a);
-      o.c = 1 - 0.11 * k * Math.max(0, -fold);
+      o.z = spl(bZ, y) * F[0] * Math.cos(a);
+      o.c = F[1];
       o.tv = (y - 0.1) / 1.8;
     });
+    const gRobeBody = mergeGeometries([gRobeBody0, shCap(1), shCap(-1)]);
     //@@slot top-note
     const WAIST = 1.0;
-    const robeBand = (y0, y1, rows, grow) => surf(40, rows, (u, v, o) => {
-      const y = y0 + (y1 - y0) * v, a = u * TAU + Math.PI, k = Math.max(0, (1.3 - y) / 1.2);
-      const fold = Math.sin(7 * a + 0.8) * 0.6 + Math.sin(11 * a + 2.1) * 0.4, m = (1 + 0.02 * k * fold) * (typeof grow === "function" ? grow(v) : grow);
+    const robeBand = (y0, y1, rows, grow) => surf(NU, rows, (u, v, o) => {
+      const y = y0 + (y1 - y0) * v, a = u * TAU + Math.PI, F = clothF(a, y), m = F[0] * (typeof grow === "function" ? grow(v) : grow);
       o.x = spl(bX, y) * m * Math.sin(a);
       o.y = y;
       o.z = spl(bZ, y) * m * Math.cos(a);
-      o.c = 1 - 0.11 * k * Math.max(0, -fold);
+      o.c = F[1];
       o.tv = (y - 0.1) / 1.8;
     });
     //@@slot ROWS
@@ -228,21 +238,41 @@
     const part = (j0, j1) => {
       const q = new BufferGeometry();
       for (const k of ["position", "uv", "color", "normal"]) q.setAttribute(k, gRobeAll.attributes[k]);
-      q.setIndex(Array.from(gRobeAll.index.array.slice(j0 * 40 * 6, j1 * 40 * 6)));
+      q.setIndex(Array.from(gRobeAll.index.array.slice(j0 * NU * 6, j1 * NU * 6)));
       return q;
     };
-    const gRobeLow = mergeGeometries([part(0, CUT), robeBand(WAIST - 0.02, WAIST + 0.16, 6, (v) => 0.97 - 0.4 * v * v)]);
-    const gRobeUp = part(CUT, ROWS);
+    // CLOTH_702: שורה אחת חופפת מעל קו המותניים - בלעדיה נראה שם קו דק בהיר, בחיבור שבין שני חלקי הכתונת
+    const gRobeLow = mergeGeometries([part(0, CUT + 1), robeBand(WAIST - 0.02, WAIST + 0.16, 6, (v) => 0.97 - 0.4 * v * v)]);
+    const gRobeUp = mergeGeometries([part(CUT, ROWS), shCap(1), shCap(-1)]);
     // an arm hanging from the shoulder (its origin), a little bent at the elbow: the sleeve to the wrist (its top is the shoulder's
     // own roundness - no ball on it)
     const SH_X = 0.252, SH_Y = 1.728, BEND = 0.2, UP = 0.36, FORE = 0.34;
     const foreAt = (q, d) => at(rot(at(q, 0, -d, 0), -BEND), 0, -UP, 0);   // a piece at the distance d along the forearm from the elbow
-    const sleeveGeo = () => mergeGeometries([
-      sph(0.07, 0.07, 0.07, 14, 10),
-      at(new CylinderGeometry(0.07, 0.058, UP, 14), 0, -UP / 2, 0),
-      at(sph(0.058, 0.058, 0.058, 12, 8), 0, -UP, 0),
-      foreAt(new CylinderGeometry(0.056, 0.046, FORE, 14), FORE / 2)
-    ].map(white));
+    // CLOTH_702: השרוול - גוף אחד מן הכתף ועד מעבר למרפק, ומן המרפק עד פס היד: קמטים סביב המרפק, משיכה מן הכתף, ושפה כפולה בקצהו. הרדיוסים - כמו שהיו (0.07, 0.058; 0.056, 0.046):
+    // התפילין של יד והאחיזות נמדדו לפיהם. sleeveUp(up), sleeveFo(fo) - במידות של הערכה; הציר ב־0, אל -y. כל הדמויות לוקחות מכאן
+    const uvK = (q, k) => { const a = q.attributes.uv; for (let i = 0; i < a.count; i++) a.setX(i, a.getX(i) * k); return q; };   // (האריג שעל השרוול - בגודל האריג שעל הגוף)
+    const SLG = {}, wrk = (a, d, s) => 0.0042 * Math.exp(-Math.pow(d / 0.085, 2)) * Math.cos(d * 150 + 1.6 * Math.sin(a + s) + s) * (0.65 + 0.35 * Math.cos(a - 0.4));
+    const sleeveUp = (up) => SLG["u" + up.toFixed(4)] || (SLG["u" + up.toFixed(4)] = uvK(surf(18, 26, (u, v, o) => {
+      const a = -u * TAU, c = 0.07, L = up + 0.058, y = v < 0.16 ? c * Math.cos(v / 0.16 * Math.PI / 2) : v > 0.9 ? -up - 0.058 * Math.sin((v - 0.9) / 0.1 * Math.PI / 2) : -(v - 0.16) / 0.74 * up;
+      let r = y > 0 ? c * Math.sin(v / 0.16 * Math.PI / 2) : y < -up ? 0.058 * Math.cos((v - 0.9) / 0.1 * Math.PI / 2) : 0.07 - 0.012 * (-y / up);
+      const k = Math.min(1, Math.max(0, (y + up + 0.058) / 0.06)) * Math.min(1, Math.max(0, (0.05 - y) / 0.08)), lg = Math.cos(5 * a + 0.8 + 6 * y) + 0.3 * Math.cos(10 * a + 2);
+      const w = wrk(a, y + up, 0.3), dr = 0.0026 * lg * Math.exp(-Math.pow((y + 0.12) / 0.16, 2));
+      r = Math.max(0.0004, r + k * (w + dr));
+      o.x = r * Math.sin(a); o.y = y; o.z = r * Math.cos(a);
+      o.c = 1 - k * (0.16 * Math.max(0, -w / 0.0042) + 0.1 * Math.max(0, -lg) * Math.exp(-Math.pow((y + 0.12) / 0.16, 2)));
+      o.tv = -y / 1.8;
+    }), 0.31));
+    const sleeveFo = (fo) => SLG["f" + fo.toFixed(4)] || (SLG["f" + fo.toFixed(4)] = (() => {
+      const P = [[0.052, 0.03], [0.056, 0.012], [0.056, 0]], n = 13; for (let i = 1; i <= n; i++) P.push([0.056 - 0.01 * i / n, -fo * i / n * (1 - 0.02)]);
+      P.push([0.0476, -fo * 0.984], [0.048, -fo * 0.996], [0.0465, -fo], [0.041, -fo + 0.002], [0.0005, -fo + 0.004]);
+      return uvK(surf(18, P.length - 1, (u, v, o) => {
+        const i = Math.round(v * (P.length - 1)), p = P[i], a = -u * TAU, y = p[1], hem = i > P.length - 6, w = hem ? 0 : wrk(a, y + 0.02, 1.9), lg = Math.cos(4 * a + 1.4 - 7 * y), k = hem || y > 0.02 ? 0 : Math.sin(Math.PI * Math.min(1, -y / fo + 0.05)), r = Math.max(0.0004, p[0] + w + 0.0016 * lg * k);
+        o.x = r * Math.sin(a); o.y = y; o.z = r * Math.cos(a);
+        o.c = i >= P.length - 2 ? 0.6 : i === P.length - 5 ? 0.8 : 1 - 0.16 * Math.max(0, -w / 0.0042) - 0.09 * k * Math.max(0, -lg);
+        o.tv = -y / 1.8;
+      }), 0.26);
+    })());
+    const sleeveGeo = () => mergeGeometries([sleeveUp(UP).clone(), foreAt(sleeveFo(FORE).clone(), 0)]);
     // the hand (sd: the arm's side - the thumb is to the front). HAND_A2 (the user: "הידיים נראות מזעזע! אין קשר ביניהם לבין ידיים"): the
     // hand of shared/frag/hand.js (tm_hand) - a palm, four fingers of three joints, a thumb - in this kit's old frame: the wrist HAND_W
     // over its origin (the places that put it - handW, hand(side, fo), handOpen - as they were), turned so that the palm is toward the

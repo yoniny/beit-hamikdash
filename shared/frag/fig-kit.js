@@ -64,8 +64,8 @@
     const KF = (() => {
       const FS = KK.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => KK.white(q);
       return { FS, up: KK.UP * FS, fo: KK.FORE * FS, sx: KK.SH_X * FS, sy: KK.SH_Y * FS,
-        upG: sc(mergeGeometries([W1(KK.sph(0.07, 0.07, 0.07, 14, 10)), W1(KK.at(new CylinderGeometry(0.07, 0.058, KK.UP, 14), 0, -KK.UP / 2, 0)), W1(KK.at(KK.sph(0.058, 0.058, 0.058, 12, 8), 0, -KK.UP, 0))]), FS),
-        foG: sc(W1(KK.at(new CylinderGeometry(0.056, 0.046, KK.FORE, 14), 0, -KK.FORE / 2, 0)), FS),
+        upG: sc(KK.sleeveUp(KK.UP).clone(), FS),
+        foG: sc(KK.sleeveFo(KK.FORE).clone(), FS),
         footG: { 1: sc(KK.footGeo(1).translate(-0.1, 0, 0), FS), "-1": sc(KK.footGeo(-1).translate(0.1, 0, 0), FS) },
         neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0),
         kipG: (() => { try { return W1(KK.at(KK.rot(KK.sph(KK.HR[0] * 1.09, KK.HR[1] * 1.09, KK.HR[2] * 1.09, 28, 7, 0, Math.PI * 2, 0, 0.99), -0.14), 0, KK.HEAD_Y + 0.002, -0.004)); } catch (_) { return null; } })(),
@@ -101,7 +101,7 @@
       o = o || {};
       const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || ""; g.visible = false;
       const add = (par, geo, m) => { const q = new Mesh(geo, m); q.castShadow = true; q.userData.noPick = true; par.add(q); return q; };
-      const priest = robe == null, robeM = priest ? KK.mRobe : new MeshStandardMaterial({ color: robe, vertexColors: true, roughness: 0.92 });
+      const priest = robe == null, robeM = priest ? KK.mRobe : KK.clothMat(robe);
       // STAND_BENT_700 (יוני, 20.12.2026: ״צריך להיות בעמידה! אפשר כיפוף, אבל בעמידה״): o.waist - דמות עם מותניים, שיכולה לעמוד כפופה
       // (stoop): הכתונת בשני חלקים במותניים (כמו הדמויות של 55-tamid.js), וכל מה שמעליהם - הגוף העליון, הראש, האבנט והזרועות - בקבוצה
       // B שמסתובבת שם. בלי o.waist - הדמות כמו שהייתה, גוף אחד

@@ -504,7 +504,10 @@
   }
   //@@include copper
   //@@include vessel-kit
+  //@@include cloth-kit
+  //@@include kine
   //@@include carcass
+  //@@include fruit-kit
   //@@include char-log
   //@@include water
   // GATE_PANELS_603: מפת בליטה של זהב מרוקע (ציפוי של טסי זהב על העץ) - שקעים קטנים של פטיש, אריח של שתי אמות

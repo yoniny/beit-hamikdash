@@ -489,26 +489,24 @@
         const b = new Box3(), c = new Vector3();
         EXH_LIST.forEach((e, i) => {
           const p = exhPos(i);
-          const silverM = new MeshStandardMaterial({ color: 0xd9dade, metalness: 0.9, roughness: 0.26 }), goldM = new MeshStandardMaterial({ color: 0xd2ab3e, metalness: 0.85, roughness: 0.3 });
+          const silverM = tm_silver(), goldM = tm_vgold(ctx2.M && ctx2.M.gold);   // SILVER_SEEN_702
           // make: כלי של הדגמה אחרת - אותן הצורות שבה (57-add208.js: jugGeo של ״צלוחית של זהב״; basketG ושפת הסל LIP של הביכורים, וחומרי WMt)
           const made = () => {
             if (e.make === "tzlochit") return [new Mesh(mergeGeometries([
               new LatheGeometry([[0.001, 0], [0.065, 0], [0.105, 0.045], [0.118, 0.12], [0.098, 0.19], [0.05, 0.235], [0.044, 0.27], [0.062, 0.3], [0.001, 0.3]].map(([r, y]) => new Vector2(r, y)), 20),
               new TorusGeometry(0.075, 0.013, 6, 14, Math.PI * 1.15).rotateZ(-Math.PI * 0.62).translate(-0.1, 0.17, 0),
-              new ConeGeometry(0.03, 0.08, 8, 1, true).rotateZ(-Math.PI / 2.6).translate(0.07, 0.29, 0)]), new MeshStandardMaterial({ color: 0xd8ad45, metalness: 0.9, roughness: 0.28 }))];
+              new ConeGeometry(0.03, 0.08, 8, 1, true).rotateZ(-Math.PI / 2.6).translate(0.07, 0.29, 0)]), tm_vgold(ctx2.M && ctx2.M.gold))];
             // KALTOT_WEAVE_503 (יוני: ״מזה?״ - בלי פירות נראו כקערות): קלוע - צלעות עומדות ושלוש חגורות סביב (״קפות מצפות כסף וזהב״ - הברטנורא;
             // ״סלי נצרים של ערבה קלופה״), ובתוכם ערמת פירות משבעת המינים: ענבים, תאנים ורמונים. הקליעה והפירות - בחירות מודל
-            if (e.make === "baskets") return [silverM, goldM, new MeshStandardMaterial({ color: 0xd8c9a3, roughness: 0.92 })].map((m, bi) => { const B = new Group();
-              const wallR = (y) => 0.22 + (0.36 - 0.22) * Math.min(1, y / 0.3);
-              B.add(new Mesh(new LatheGeometry([[0.001, 0], [0.22, 0], [0.3, 0.12], [0.34, 0.3], [0.36, 0.34], [0.33, 0.34], [0.3, 0.13], [0.2, 0.03], [0.001, 0.03]].map(([r, y]) => new Vector2(r, y)), 18), m));
-              B.add(new Mesh(new TorusGeometry(0.385, 0.026, 10, 48).rotateX(Math.PI / 2).translate(0, 0.335, 0), m));
-              const rib = new CylinderGeometry(0.011, 0.011, 0.34, 5);
-              for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, s = new Mesh(rib, m); s.position.set(Math.cos(a) * 0.31, 0.17, Math.sin(a) * 0.31); s.rotation.set(Math.sin(a) * 0.38, 0, -Math.cos(a) * 0.38, "XYZ"); B.add(s); }
-              for (const y of [0.09, 0.18, 0.27]) B.add(new Mesh(new TorusGeometry(wallR(y) + 0.012, 0.012, 6, 40).rotateX(Math.PI / 2).translate(0, y, 0), m));
-              const grape = new MeshStandardMaterial({ color: 0x4b2160, roughness: 0.5 }), fig = new MeshStandardMaterial({ color: 0x6f7f34, roughness: 0.7 }), pom = new MeshStandardMaterial({ color: 0xa3262f, roughness: 0.55 });
-              const fruit = (r, mt, x, y, z) => { const f = new Mesh(new SphereGeometry(r, 10, 8), mt); f.position.set(x, y, z); B.add(f); };
-              for (let k = 0; k < 9; k++) { const a = k * 2.1 + bi, d = 0.05 + (k % 3) * 0.06; fruit(0.024, grape, Math.cos(a) * d * 0.6 - 0.08, 0.36 - d * 0.2, Math.sin(a) * d * 0.6); }
-              fruit(0.07, pom, 0.1, 0.36, 0.04); fruit(0.065, pom, -0.02, 0.38, -0.1); fruit(0.05, fig, 0.12, 0.34, -0.12); fruit(0.05, fig, -0.14, 0.34, 0.12);
+// WICKER_702, FRUIT_KIT_702: סל קלוע ממש והפירות של הביכורים (עד כאן צלעות וטבעות על קערה, וכדורים). של כסף ושל זהב - ״קפות מצפות״, קלועות גם הן
+            if (e.make === "baskets") return [tm_silver({ side: DoubleSide }), tm_vgold(ctx2.M && ctx2.M.gold, { side: DoubleSide }), tm_wickerMat()].map((m, bi) => { const B = new Group(), FK = tm_fruits();
+              m.vertexColors = true;
+              B.add(new Mesh(tm_vkBasket([[0.22, 0], [0.3, 0.12], [0.34, 0.3], [0.36, 0.34]], { n: 28, rows: 11, k: 4, amp: 0.0105, rim: { R: 0.385, y: 0.335, r: 0.026 } }), m));
+              B.add(new Mesh(new SphereGeometry(0.3, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.22, 1).translate(0, 0.29, 0), new MeshStandardMaterial({ color: 0x3a2a26, roughness: 0.8 })));
+              const F7 = { pom: FK.pom(0.08, 0xb3262c), fig: FK.fig(1.05, 0x4a2147, 0x7c6a3e), figG: FK.fig(1, 0x6c7a34, 0x9aa858), gr: FK.grapes(0.0185, 7, 0x3a1c48, 11 + bi), grG: FK.grapes(0.018, 6, 0x9fae4c, 37 + bi) }, put = (k, x, y, z, rx, ry, rz) => { const f = new Mesh(F7[k], FK.mat); f.position.set(x, y, z); f.rotation.set(rx, ry, rz); B.add(f); };
+              const V7 = new Group(); V7.rotation.y = bi * 1.9;
+              for (const q of [["pom", 0.12, 0.37, 0.06, -0.15, 0.3, 0.3], ["pom", -0.06, 0.375, -0.11, 0.2, 1.1, -0.2], ["pom", -0.15, 0.35, 0.13, 0.4, 2, 0.1], ["fig", 0.17, 0.34, -0.12, 0.3, 0, 0.2], ["figG", -0.2, 0.34, -0.02, -0.3, 1, 0.3], ["fig", 0.02, 0.39, 0.04, -0.2, 2, 0.1], ["figG", 0.05, 0.35, 0.22, 0.5, 0.4, -0.2], ["gr", 0.05, 0.4, -0.16, 1.45, 0, 0.4], ["grG", -0.13, 0.385, 0.02, 1.5, 0.6, -0.9], ["gr", 0.2, 0.35, 0.02, 1.35, 0, 1.6]]) { put(...q); V7.add(B.children[B.children.length - 1]); }
+              B.add(V7);
               return B; });
             return [];
           };
@@ -1017,9 +1015,8 @@
         const K = KIT, FS = K.FS, sc = (q, s) => q.scale(s, s, s);
         const W1 = (q) => K.white(q);
         // an arm in amot: the sleeve from the shoulder to the elbow (up) and from the elbow to the wrist (fore), the priest's radii
-        const upper = (up) => sc(mergeGeometries([W1(K.sph(0.07, 0.07, 0.07, 14, 10)), W1(K.at(new CylinderGeometry(0.07, 0.058, up / FS, 14), 0, -up / FS / 2, 0)),
-          W1(K.at(K.sph(0.058, 0.058, 0.058, 12, 8), 0, -up / FS, 0))]), FS);
-        const fore = (fo) => sc(W1(K.at(new CylinderGeometry(0.056, 0.046, fo / FS, 14), 0, -fo / FS / 2, 0)), FS);
+        const upper = (up) => sc(K.sleeveUp(up / FS).clone(), FS);   // CLOTH_702
+        const fore = (fo) => sc(K.sleeveFo(fo / FS).clone(), FS);
         const hand = (side, fo) => sc(K.at(K.handRaw(side), 0, -(fo / FS + 0.045), 0), FS);
         const handW = (side) => sc(K.at(K.handRaw(side), 0, -0.045, 0), FS);   // BIRKAT_HANDS_A2: the hand in its own wrist frame
         const foot = (side) => sc(K.footGeo(side).translate(-side * 0.1, 0, 0), FS);
@@ -1035,7 +1032,7 @@
           knee: W1(K.sph(0.09 * FS, 0.09 * FS, 0.09 * FS, 12, 8)),
           shin: W1(new CylinderGeometry(0.04 * FS, 0.05 * FS, 1, 10, 1, true).translate(0, 0.5, 0)),
           neck: sc(K.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0), 1),
-          mLev: K.mat(COL.levite, { vertexColors: true, roughness: 0.9 }), mLevCap: K.mat(COL.levCap, { roughness: 0.9 }),
+          mLev: K.clothMat(COL.levite), mLevCap: K.mat(COL.levCap, { roughness: 0.9 }),
           // HAND_A2 (the user: "הידיים נראות מזעזע"): the kit's hand (shared/frag/hand.js) in its poses - rest, open (the blessing), flat
           // (kiddush), grip (round a handle), point ("הצביעו") - in the wrist's frame; the grip's place: the middle of the closed hand
           hands: K.handWr ? Object.fromEntries(["rest", "open", "flat", "grip", "fist", "point", "bless"].map((k) => [k, { 1: K.handWr(1, k), "-1": K.handWr(-1, k) }])) : null,
@@ -1431,9 +1428,11 @@
         const g = new Group();
         // PAN_OPEN_603 (יוני, 14.12.2026: ״איך זה מחתה, בדיוק?״): עד 6.0.2 גוש מלא. עכשיו כלי פתוח - שולי מתכת דקים, ארבע דפנות נמוכות
         // ושפה, ״בית קבול יש להם לטל בהן גחלים״ (רש״י שמות כז, ג); הגחלים בתוכו. המידות - בחירת מודל
-        const W = 0.62, H = 0.13, Z0 = 0.62;   // VESSEL_KIT_702: פינות מעוגלות, שפה, ובית יד שיוצא מן הדופן ונגמר בטבעת; בית היד - בעובי שהיד סוגרת (HAND_GRIP_A2: 0.028)
+        // PAN_KAV_702: ״בכל יום חותה בשל ארבעת קבין ומערה בתוך של שלשת קבין״ (יומא ד, ד, 55:34) - של זהב קטנה, בשורש השלישי של שלושה רבעים (0.909); עד כאן שתיהן במידה אחת.
+        // ובלי טבעת בראשן (״בכל יום לא היה לה ניאשתיק״, יומא מד:)
+        const kv = mat === MAT.gold ? 0.909 : 1, W = 0.62 * kv, H = 0.13 * kv, Z0 = 0.62;   // VESSEL_KIT_702: פינות מעוגלות, שפה, ובית יד שיוצא מן הדופן; בית היד - בעובי שהיד סוגרת (HAND_GRIP_A2: 0.028)
         g.add(mesh(tm_vkPan(W, H, Z0, 0.08, -0.275, 0.028), mat));
-        const coals = mesh(tm_vkCoals(W - 0.07, W - 0.07, 0.085, 46, mat === MAT.gold ? 11 : 5), MAT.coal || (MAT.coal = new MeshBasicMaterial({ vertexColors: true })), 0, 0.03, Z0);   // גחלים ממש (עד כאן לוח כתום)
+        const coals = mesh(tm_vkCoals(W - 0.07, W - 0.07, 0.085 * kv, 46, mat === MAT.gold ? 11 : 5), MAT.coal || (MAT.coal = new MeshBasicMaterial({ vertexColors: true })), 0, 0.03, Z0);   // גחלים ממש (עד כאן לוח כתום)
         coals.visible = false; coals.castShadow = false;
         g.add(coals);
         g.userData.coals = coals;
@@ -2067,7 +2066,7 @@
         for (const k of [0.33, 0.6]) { at(0.014, k - 0.02); at(0.026, k - 0.01); at(0.028, k); at(0.026, k + 0.01); at(0.014, k + 0.02); }
         for (let i = 0; i <= 10; i++) { const u = i / 10; at(0.015 + 0.11 * Math.pow(u, 3.2), 0.78 + u * 0.22); }
         const m2 = MAT.silver.clone(); m2.side = DoubleSide;
-        const g = new Group(); g.add(mesh(new LatheGeometry(P, 18).rotateX(HP), m2, 0, 0, -0.05)); return g; };
+        const g = new Group(); g.add(mesh(new LatheGeometry(P, 32).rotateX(HP), m2, 0, 0, -0.05)); return g; };
       prop("tru1", trumpet(), { p: [0, 0, 0], r: [-1.1, 0, 0] }, false);
       prop("tru2", trumpet(), { p: [0, 0, 0], r: [-1.1, 0, 0] }, false);
       // CYMBAL_603 (יוני, 14.12.2026: ״זה צלצל?״): עד 6.0.2 שני דיסקים שטוחים. עכשיו שתי צלחות נחושת כצלצלים: באמצע כל צלחת כיפה בולטת,
@@ -2076,7 +2075,7 @@
         const g = new Group(), R = 0.28, T = 0.008;
         const prof = [[0.001, 0.07], [0.04, 0.068], [0.075, 0.05], [0.085, 0.02], [0.12, 0.012], [R * 0.8, 0.004], [R, 0], [R, -T], [R * 0.8, 0.004 - T], [0.12, 0.012 - T], [0.085, 0.02 - T], [0.075, 0.05 - T], [0.04, 0.068 - T], [0.001, 0.07 - T]];
         const m2 = MAT.bronze.clone(); m2.side = DoubleSide;
-        const plate = new Mesh(new LatheGeometry(prof.map(([r, y]) => new Vector2(r, y)), 32).rotateZ(sd * HP), m2);
+        const plate = new Mesh(new LatheGeometry(prof.map(([r, y]) => new Vector2(r, y)), 48).rotateZ(sd * HP), m2);
         plate.castShadow = true; g.add(plate);
         const strap = new Mesh(new TorusGeometry(0.035, 0.008, 6, 12, Math.PI).rotateY(HP).rotateZ(sd * HP), new MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.9 }));
         strap.position.set(-sd * 0.07, 0, 0); g.add(strap);
@@ -2090,22 +2089,16 @@
         // KINOR_FRAME_503 (יוני, 14.12.2026, על הכינור שבעמדת התצוגה: ״חתוך״): עד עכשיו המסגרת הייתה קשת אחת של 234° - זרוע שמאל ירדה עד
         // למטה, וזרוע ימין נקטעה באמצע. עכשיו מסגרת שלמה: תיבת קול למטה, שתי זרועות שוות נוטות מעט החוצה, וקורה עליהן, והמיתרים מן התיבה
         // עד הקורה. הצורה - בחירת מודל
-        g.add(mesh(new BoxGeometry(0.46, 0.14, 0.1), MAT.wood, 0, 0.07, 0));
-        for (const sd of [-1, 1]) { const arm = mesh(new CylinderGeometry(0.026, 0.032, 0.54, 6), MAT.wood, sd * 0.245, 0.38, 0); arm.rotation.z = -sd * 0.17; g.add(arm); }
-        g.add(mesh(new BoxGeometry(0.7, 0.05, 0.06), MAT.wood, 0, 0.64, 0));
         // KINOR7_A2 (fix-a2; approved by the user's rule - the source is explicit): seven strings - Arachin 13b (134:437): "כנור של מקדש
         // של שבעת נימין היה" (five until now; in the instruments' chambers already seven)
-        for (let s = -3; s <= 3; s++) g.add(mesh(new CylinderGeometry(0.004, 0.004, 0.48, 3), MAT.salt, s * 0.055, 0.38, 0));   // KINOR_FRAME_503: מן התיבה (0.14) עד הקורה (0.62)
+        { const K7 = tm_kinor(); g.add(mesh(K7.wood, MAT.wood), mesh(K7.str, MAT.salt)); }   // SHIR_702: כינור שנבנה, shared/frag/vessel-kit.js
         prop("lyre" + i, g, { p: [0, 0.1, 0.05], r: [0, 0, 0] });   // MUSICIANS_305: upright (false until 2.0.13), on the hand (0.2 above it)
       }
       for (let i = 1; i <= 2; i++) {   // LEVITES_211: two harps (נבלים) - a tall frame with a resonator below and more strings; the form - model choice
         const g = new Group();
-        g.add(mesh(new BoxGeometry(0.09, 0.95, 0.11), MAT.wood, 0, 0.47, 0));
-        g.add(mesh(new BoxGeometry(0.56, 0.07, 0.09), MAT.wood, 0.27, 0.92, 0));
-        g.add(mesh(new BoxGeometry(0.58, 0.14, 0.14), MAT.wood, 0.28, 0.07, 0));
         // NEVEL10_A2 (the user's decision 66): ten strings - "בנבל עשור" (Psalms 33:2, in Arachin 13b 134:440), "של עשר נימין" (Rashi
         // there, 2190:507); seven until now. (Rashi's other reading - a wind instrument "כמפוח של נפחים", 2190:509 - in the stage's text.)
-        for (let s = 1; s <= 10; s++) g.add(mesh(new CylinderGeometry(0.0035, 0.0035, 0.74, 3), MAT.salt, s * 0.049, 0.51, 0));
+        { const K7 = tm_nevel.t || (tm_nevel.t = tm_nevel(0.95, 0.56, 0.06, 10)); g.add(mesh(K7.wood, MAT.wood), mesh(K7.str, MAT.salt)); }   // SHIR_702
         prop("nevel" + i, g, { p: [0, 0.05, -0.05], r: [0, Math.PI, 0] });   // MUSICIANS_305: upright, its strings toward his middle, its foot at the hand
       }
       // the role tags over the figures (sprites, drawn over everything on a dark plate)

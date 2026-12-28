@@ -7,7 +7,7 @@
   //   tm_vkBox(w, d, r, prof, o)            גוף מלבני בעל פינות מעוגלות: prof - [כמה פנימה, גובה]. o.grain - הסיבים (או הגידים) לאורך הגובה; o.top, o.bot - מכסה
   //   tm_vkTube(pts, R, o)                  מוט כפוף בעובי משתנה: R - מספר, או R(u)
   //   tm_vkTop / tm_vkLeg / tm_vkPost / tm_vkStone / tm_vkHook   לוח של שולחן, רגל, קורת ארז, עמוד ננס, אונקלי
-  //   tm_vkPan(mat) / tm_vkCoals(...)       מחתה וגחלים.  tm_vkBlade(...) - להב של סכין
+  //   tm_vkPan(...) / tm_vkCoals(...)       מחתה וגחלים.  tm_vkBlade(...) - להב של סכין.  tm_vkBasket(prof, o) / tm_wickerMat(c) - סל קלוע
   function tm_silver(o) {
     o = o || {};
     const m = new MeshStandardMaterial({ color: 0xe6eaef, metalness: 0.55, roughness: o.rough == null ? 0.25 : o.rough, envMapIntensity: 1.3, emissive: 0x59606a, emissiveIntensity: o.glow == null ? 0.38 : o.glow, side: o.side || 0 });
@@ -101,13 +101,15 @@
     }
     return mergeGeometries(P);
   }
-  // מחתה: תיבה פתוחה בעלת פינות מעוגלות ושפה, ובית יד שיוצא ממנה אל טבעת בקצהו. W - רוחבה, H - גובהה, Z0 - מרכזה; בית היד לאורך z בגובה y, מן zA (הקצה) עד התיבה
-  function tm_vkPan(W, H, Z0, y, zA, r) {
-    const T = 0.022, tray = tm_vkBox(W + 0.02, W + 0.02, 0.07, [[0.05, 0], [0.018, 0.008], [0.01, 0.03], [0.004, H - 0.022], [-0.012, H - 0.014], [-0.014, H - 0.004], [0.004, H + 0.004], [T + 0.008, H - 0.006], [T + 0.014, 0.04], [T + 0.03, 0.024]], { bot: true, top: true, k: 5 }); tray.translate(0, 0, Z0);
-    const z1 = Z0 - W / 2, bar = tm_vkTube([[0, y, zA + 0.03], [0, y, zA + 0.3], [0, y, z1 - 0.08], [0, y, z1 + 0.006]], (u) => (u > 0.86 ? r * (1 + (u - 0.86) * 5) : r), { seg: 14, rad: 12 });
-    const ring = new TorusGeometry(r * 1.15, r * 0.42, 8, 18); ring.rotateX(Math.PI / 2); ring.translate(0, y, zA - 0.002);
-    const plate = tm_vkBox(0.13, H * 0.72, 0.03, [[0, 0], [0, 0.008], [0.01, 0.016]], { top: true, k: 3 }); plate.rotateX(-Math.PI / 2); plate.translate(0, y - 0.01, z1 - 0.004);
-    return mergeGeometries([tray, bar, ring, plate]);
+  // מחתה: תיבה פתוחה בעלת פינות מעוגלות ושפה, ובית יד שיוצא ממנה. o.D - עומקה (בלעדיו כרוחבה), o.T - עובי דופנה, o.ring - טבעת בראשה: ״בכל יום לא היה לה ניאשתיק, והיום
+  // היה לה ניאשתיק״ (יומא מד:, 107:1130), ״טבעת בראשה שמקשקש ומשמיע קול״ (רש״י, 2157:1718) - רק ליום הכיפורים; בלעדיה - ראש עגול. W - רוחבה, H - גובהה, Z0 - מרכזה; בית היד לאורך z בגובה y, מן zA (הקצה) עד התיבה
+  function tm_vkPan(W, H, Z0, y, zA, r, o) {
+    o = o || {}; const D = o.D || W, T = o.T || 0.022, tray = tm_vkBox(W + 0.02, D + 0.02, 0.07, [[0.05, 0], [0.018, 0.008], [0.01, 0.03], [0.004, H - 0.022], [-0.012, H - 0.014], [-0.014, H - 0.004], [0.004, H + 0.004], [T + 0.008, H - 0.006], [T + 0.014, 0.04], [T + 0.03, 0.024]], { bot: true, top: true, k: 5 }); tray.translate(0, 0, Z0);
+    const z1 = Z0 - D / 2, L = z1 - zA, bar = tm_vkTube([[0, y, zA + 0.02], [0, y, zA + L * 0.45], [0, y, z1 - Math.min(0.08, L * 0.2)], [0, y, z1 + 0.006]], (u) => (u > 0.86 ? r * (1 + (u - 0.86) * 5) : r), { seg: 14, rad: 12 });
+    const ring = tm_vkLathe([[0.0005, -1.25], [0.62, -1.08], [1.08, -0.62], [1.25, 0], [1.08, 0.62], [0.96, 0.9], [1.12, 1.02], [1.12, 1.3], [0.9, 1.42]].map((p) => [p[0] * r, p[1] * r]), 20); ring.rotateX(Math.PI / 2); ring.translate(0, y, zA + 0.012);   // הראש העגול
+    if (o.ring) { const nq = new TorusGeometry(0.058, 0.011, 10, 28); nq.rotateY(Math.PI / 2); nq.translate(0, y - 0.05, zA - r * 1.25); const eye = new TorusGeometry(0.02, 0.008, 8, 14); eye.translate(0, y - 0.004, zA - r * 1.25); return mergeGeometries([tray, bar, ring, plateOf(), nq, eye]); }
+    function plateOf() { const q = tm_vkBox(0.13, H * 0.72, 0.03, [[0, 0], [0, 0.008], [0.01, 0.016]], { top: true, k: 3 }); q.rotateX(-Math.PI / 2); q.translate(0, y - 0.01, z1 - 0.004); return q; }
+    return mergeGeometries([tray, bar, ring, plateOf()]);
   }
   // בזך: קערה רחבה ונמוכה. R - חצי רוחב השפה, r - של התחתית, h - גובהה
   function tm_vkDish(R, r, h) { return tm_vkLathe([[r * 0.8, 0], [r * 0.97, 0.002], [r, h * 0.08], [r * 1.0 + (R - r) * 0.3, h * 0.4], [r + (R - r) * 0.72, h * 0.75], [R * 0.988, h * 0.96], [R * 1.012, h], [R * 1.012, h * 1.07], [R * 0.985, h * 1.08], [R * 0.955, h * 0.98], [r + (R - r) * 0.55, h * 0.66], [r * 0.98, h * 0.28], [r * 0.88, h * 0.2]], 48, { bot: true, top: true }); }
@@ -133,6 +135,74 @@
     for (let i = 0; i < S.length - 1; i++) for (let k = 0; k < 5; k++) { const a = i * 5 + k, b = i * 5 + (k + 1) % 5; idx.push(a, a + 5, b, b, a + 5, b + 5); }
     const e = (S.length - 1) * 5; idx.push(e, e + 2, e + 1, e, e + 3, e + 2, e, e + 4, e + 3); idx.push(0, 1, 2, 0, 2, 3, 0, 3, 4);
     const g0 = new BufferGeometry(); g0.setAttribute("position", new Float32BufferAttribute(pos, 3)); g0.setIndex(idx); const g = g0.toNonIndexed(); g.computeVertexNormals(); g.setAttribute("uv", new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g;
+  }
+  // WICKER_702: סל קלוע ממש - נצרים עומדים, וזרדים שעוברים לפניהם ומאחוריהם חליפות (״סלי נצרים של ערבה קלופה״, ביכורים ג, ח; עד כאן קערה חלקה). הצבע שבקודקודים - צל שבין הזרדים וגוון של
+  // כל זרד, על צבע החומר (ערבה, כסף או זהב; vertexColors). prof - [רדיוס, גובה] של הדופן; o.n - מספר הנצרים (זוגי), o.rows - שורות, o.k - דגימות לנצר, o.amp - עומק הקליעה,
+  // o.rim - { R, y, r } שפה שזורה, o.bot - תחתית. בלי מרקם ובלי uv
+  function tm_vkBasket(prof, o) {
+    o = o || {};
+    const n = o.n || 26, rows = o.rows || 11, K = o.k || 3, A = o.amp || 0.011, y0 = prof[0][1], y1 = prof[prof.length - 1][1], H = (y1 - y0) / rows, N = n * K, V = K > 2 ? [-1, -0.62, 0, 0.62, 1] : [-1, 0, 1], pos = [], col = [], idx = [];
+    const R = (y) => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) { const a = prof[i - 1], b = prof[i]; return a[0] + (b[0] - a[0]) * Math.max(0, (y - a[1]) / (b[1] - a[1])); } return prof[prof.length - 1][0]; };
+    const hs = (a, b) => { const s = Math.sin(a * 12.9 + b * 78.2) * 43758.5; return s - Math.floor(s); }, put = (x, y, z, c, w) => { pos.push(x, y, z); col.push(c, c * (0.985 + 0.02 * w), c * (0.93 + 0.08 * w)); };
+    const grid = (s, a, b, wrap) => { for (let i = 0; i < a - 1; i++) for (let j = 0; j < (wrap ? b : b - 1); j++) { const p = s + i * b + j, q = s + i * b + (j + 1) % b; idx.push(p, p + b, q, q, p + b, q + b); } };
+    for (let k = 0; k < rows; k++) {   // הזרדים
+      const s = pos.length / 3, yc = y0 + (k + 0.5) * H, hh = H * 0.57, tn = 0.86 + 0.14 * hs(k, 3);
+      for (const v of V) for (let c = 0; c < N; c++) {
+        const th = c / N * Math.PI * 2, w = Math.cos(c / K * Math.PI + k * Math.PI), e = Math.sqrt(1 - v * v), y = yc + v * hh + 0.0012 * Math.sin(th * 3 + k), r = R(y) + A * w + hh * 0.55 * e;
+        put(Math.cos(th) * r, y, Math.sin(th) * r, tn * (0.42 + 0.58 * e) * (0.8 + 0.1 * (w + 1)) * (0.95 + 0.1 * hs(k, Math.floor(c / K / 3))), hs(k, 9));
+      }
+      grid(s, V.length, N, true);
+    }
+    for (let j = 0; j < n; j++) {   // הנצרים העומדים
+      const th = j / n * Math.PI * 2, rs = A * 0.78, s = pos.length / 3, S = [[-1, 0], [-0.6, 0.8], [0.6, 0.8], [1, 0], [0.6, -0.8], [-0.6, -0.8]], m = K > 2 ? 5 : 3, tn = 0.8 + 0.16 * hs(j, 5);
+      for (let i = 0; i < m; i++) { const y = y0 + (y1 - y0) * i / (m - 1), r = R(y); for (const q of S) { const x = r + q[1] * rs, z = q[0] * rs; put(Math.cos(th) * x - Math.sin(th) * z, y, Math.sin(th) * x + Math.cos(th) * z, tn, hs(j, 2)); } }
+      grid(s, m, 6, true);
+    }
+    if (o.bot !== false) {   // התחתית: טבעות של זרדים
+      const m = K > 2 ? 9 : 4, s = pos.length / 3, M = Math.max(16, Math.round(n * 0.9)), r0 = R(y0);
+      for (let i = 0; i <= m * 2; i++) for (let c = 0; c < M; c++) { const r = Math.max(0.001, r0 * 1.02 * i / (m * 2)), th = c / M * Math.PI * 2, up = i % 2; put(Math.cos(th) * r, y0 + 0.006 + 0.007 * up, Math.sin(th) * r, (up ? 0.86 : 0.45) * (0.94 + 0.1 * hs(i, 7)), 0.5); }
+      grid(s, m * 2 + 1, M, true);
+    }
+    if (o.rim) {   // השפה: שני זרדים שזורים. עוביה אינו עובר את r
+      const s = pos.length / 3, M = K > 2 ? 10 : 6, T = Math.round(n * (K > 2 ? 4 : 2)), tw = Math.round(n * 0.7);
+      for (let i = 0; i <= T; i++) for (let c = 0; c < M; c++) { const th = i / T * Math.PI * 2, a = c / M * Math.PI * 2, g = Math.abs(Math.cos(a + th * tw / 2)), r = o.rim.r * (0.8 + 0.2 * g), x = o.rim.R + Math.cos(a) * r; put(Math.cos(th) * x, o.rim.y + Math.sin(a) * r, Math.sin(th) * x, 0.5 + 0.46 * g, 0.4); }
+      grid(s, T + 1, M, true);
+    }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("color", new Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  function tm_wickerMat(c) { return new MeshStandardMaterial({ color: c == null ? 0xe4d3a8 : c, roughness: 0.82, vertexColors: true, side: 2 }); }
+  // SHIR_702: הכינור והנבל - כלים שנבנו: תיבת קול מעוגלת, זרועות מתעקלות, קורה בעלת ראשים ועליה כריכות המיתרים, גשר, ושבעה מיתרים (ערכין יג:: ״כנור של מקדש של שבעת נימין היה״); הנבל -
+  // תיבה, עמוד, צוואר מתעקל ובו יתדות, ועשרה מיתרים (״נבל עשור״). עד כאן תיבות ומוטות ישרים. הצורה - בחירת מודל; הגובה והרוחב - כמו שהיו. מחזירות { wood, str } - שני גופים
+  function tm_kinor() {
+    if (tm_kinor.G) return tm_kinor.G;
+    const W = [], S = [], box = tm_vkBox(0.47, 0.105, 0.05, [[0.055, 0], [0.018, 0.008], [0.004, 0.028], [0, 0.06], [0.006, 0.1], [0.02, 0.13], [0.05, 0.148]], { top: true, bot: true, k: 5, grain: true });
+    { const P = box.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), u = x / 0.235; P.setXYZ(i, x * (1 - 0.1 * (1 - y / 0.148)), y - 0.018 * u * u + 0.018, z * (1 + 0.32 * (1 - u * u))); } box.computeVertexNormals(); }   // תיבה שכרסה תפוחה מעט
+    W.push(box);
+    for (const sd of [-1, 1]) W.push(tm_vkTube([[sd * 0.19, 0.1, 0], [sd * 0.225, 0.19, 0], [sd * 0.268, 0.32, 0.004], [sd * 0.262, 0.46, 0], [sd * 0.272, 0.57, -0.006], [sd * 0.3, 0.672, -0.02]], (u) => 0.029 - 0.013 * u + 0.006 * Math.pow(Math.max(0, (u - 0.86) / 0.14), 2), { seg: 22, rad: 10 }));
+    W.push(tm_vkTube([[-0.35, 0.628, 0], [-0.17, 0.634, 0], [0.17, 0.634, 0], [0.35, 0.628, 0]], (u) => 0.02 + 0.009 * Math.exp(-Math.pow((u - 0.018) / 0.022, 2)) + 0.009 * Math.exp(-Math.pow((u - 0.982) / 0.022, 2)), { seg: 34, rad: 10 }));
+    W.push(new BoxGeometry(0.3, 0.012, 0.018).translate(0, 0.112, 0.071), new BoxGeometry(0.33, 0.02, 0.014).translate(0, 0.045, 0.068));   // הגשר, ומקום קשירת המיתרים
+    { const r = new TorusGeometry(0.026, 0.005, 8, 24); r.translate(0, 0.08, 0.0685); W.push(r); }
+    for (let s = -3; s <= 3; s++) {
+      const x0 = s * 0.043, x1 = s * 0.055; S.push(tm_vkTube([[x0 * 0.9, 0.045, 0.076], [x0, 0.118, 0.082], [x1, 0.36, 0.054], [x1, 0.625, 0.023]], 0.0026, { seg: 6, rad: 5 }));
+      const k = new TorusGeometry(0.0225, 0.0045, 6, 14); k.rotateY(Math.PI / 2); k.translate(x1, 0.634, 0); S.push(k);
+    }
+    const fx = (L) => { for (const g of L) if (!g.attributes.uv) g.setAttribute("uv", new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return mergeGeometries(L); };
+    return (tm_kinor.G = { wood: fx(W), str: fx(S) });
+  }
+  // H - גובה, L - אורך התיבה (לאורך x; העמוד ב־x 0), dn - בכמה יורד הצוואר בקצהו (0 - מסגרת שלמה, ועמוד דק בצד השני)
+  function tm_nevel(H, L, dn, n) {
+    const W = [], S = [], bh = H * 0.13, bd = L * 0.24, yT = (x) => H * 0.97 - dn * Math.pow(x / L, 1.15) + H * 0.035 * Math.sin(Math.PI * 1.6 * x / L);
+    W.push(tm_vkBox(L * 1.1, bd, bd * 0.42, [[bd * 0.3, 0], [bd * 0.06, bh * 0.1], [0, bh * 0.4], [0.004, bh * 0.75], [bd * 0.1, bh * 0.95], [bd * 0.24, bh]], { top: true, bot: true, k: 5, grain: true }).translate(L * 0.49, 0, 0));
+    W.push(tm_vkLathe([[1.3, bh * 0.9], [1.3, bh * 1.05], [1.0, bh * 1.15], [0.95, H * 0.3], [0.86, H * 0.7], [0.84, H * 0.85], [1.12, H * 0.87], [1.12, H * 0.89], [0.85, H * 0.91], [0.8, H * 1.0]].map((p) => [p[0] * L * 0.055, p[1]]), 16));
+    { const P = [[-L * 0.05, H * 1.03, 0], [0, H * 0.985, 0]]; for (let i = 1; i <= 6; i++) P.push([L * i / 6, yT(L * i / 6), 0]); P.push([L * 1.05, yT(L) + H * 0.02, 0]); W.push(tm_vkTube(P, (u) => L * (0.056 - 0.016 * u), { seg: 30, rad: 10 })); }
+    if (dn < H * 0.3) W.push(tm_vkTube([[L * 0.985, bh * 0.9, 0], [L * 1.01, H * 0.45, 0], [L * 1.0, yT(L), 0]], L * 0.03, { seg: 14, rad: 8 }));
+    for (let s = 0; s < n; s++) {
+      const x = L * (0.12 + 0.8 * s / (n - 1)), y = yT(x); S.push(new CylinderGeometry(L * 0.005, L * 0.005, y - bh, 5).translate(x, (y + bh) / 2, bd * 0.02));
+      const k = new CylinderGeometry(L * 0.012, L * 0.009, L * 0.16, 6); k.rotateX(Math.PI / 2); k.translate(x, y, 0); W.push(k);
+    }
+    W.push(new BoxGeometry(L * 0.86, bh * 0.1, bd * 0.12).translate(L * 0.52, bh * 1.02, 0));
+    const fx = (Q) => { for (const g of Q) if (!g.attributes.uv) g.setAttribute("uv", new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return mergeGeometries(Q); };
+    return { wood: fx(W), str: fx(S) };
   }
   // WOOD_GRAIN_702: מרקם הארז, מקרוב: פסי גוון, סיבים דקים, נקבוביות ומעט עיניים (עד כאן 46 קווים על שמונה אמות). הגוון הכללי - כמו שהיה
   function tm_cedarDraw(c, s) {

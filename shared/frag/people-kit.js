@@ -564,7 +564,15 @@
         }
       });
     };
-    const arm = (S, E, W) => [shade(at(sph(0.074, 0.074, 0.074, 6, 4), S[0], S[1], S[2]), 1), shade(limb(S, E, 0.072, 0.06, 6), 0.95), shade(at(sph(0.06, 0.06, 0.06, 6, 3), E[0], E[1], E[2]), 0.95), shade(limb(E, W, 0.058, 0.048, 6), 0.9)];
+    // CLOTH_702: הגוף של הקרובים אל העין: אותה צורה, 48 סביב, בקפלים של cloth-kit; השרוול - צינור אחד מן הכתף ועד פס היד, מתעקל במרפק ובו קמטים
+    const robeHi = (seated) => { const y0 = seated ? 0.98 : 0.1, n = seated ? 26 : 44, yo = seated ? -OFF : 0; return surf(48, n, (u, v, o) => { const y = y0 + (1.9 - y0) * v, a = u * TAU + Math.PI, F = tm_clothF(a, y); o.x = spl(bX, y) * F[0] * Math.sin(a); o.y = y + yo; o.z = spl(bZ, y) * F[0] * Math.cos(a); o.c = F[1]; o.tv = (y - 0.1) / 1.8; }); };
+    const armHi = (S, E, W) => {
+      const m = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], l1 = Math.hypot(E[0] - S[0], E[1] - S[1], E[2] - S[2]), l2 = Math.hypot(W[0] - E[0], W[1] - E[1], W[2] - E[2]), ue = l1 / (l1 + l2), sd = S[0] < 0 ? -1 : 1;
+      const q = tm_vkTube([S, m(S, E, 0.5), m(S, E, 0.86), m(E, W, 0.14), m(E, W, 0.55), W], (u) => { const d = (u - ue) * (l1 + l2), t = u < ue ? 0.071 - 0.011 * (u / ue) : 0.06 - 0.012 * ((u - ue) / (1 - ue)); return t + 0.0034 * Math.exp(-Math.pow(d / 0.085, 2)) * Math.cos(d * 150) + (u > 0.985 ? 0.0015 : 0); }, { seg: 34, rad: 14 });
+      const uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.3, uv.getY(i) * 0.36);
+      return [shade(at(sph(0.098, 0.0735, 0.078, 18, 12), S[0] - sd * 0.022, S[1] + 0.001, S[2]), 1), shade(q, 0.97)];
+    };
+    const armLo = (S, E, W) => [shade(at(sph(0.074, 0.074, 0.074, 6, 4), S[0], S[1], S[2]), 1), shade(limb(S, E, 0.072, 0.06, 6), 0.95), shade(at(sph(0.06, 0.06, 0.06, 6, 3), E[0], E[1], E[2]), 0.95), shade(limb(E, W, 0.058, 0.048, 6), 0.9)];
     // a hand lying flat: the palm, the fingers a little bent, the thumb at the inner side (sd: the arm's side; dir: its way, from +z).
     // HAND_A2 (the user: "הידיים נראות מזעזע"): the hand of shared/frag/hand.js (tm_hand, in fewer faces) - from the wrist along +z,
     // the palm down; until now three balls
@@ -643,6 +651,7 @@
     // and the pen only when it is a scribe (kind "worker": the same body, its two hands before it)
     const clothOf = {};
     const clothMat = (robe) => (robe == null ? mCloth : clothOf[robe] || (clothOf[robe] = (() => { const m = mCloth.clone(); m.color.setHex(robe); return m; })()));
+    const HIM = new Map(), clothHi = (m0) => { if (!HIM.has(m0)) { const m = m0.clone(); m.map = tm_clothTex(); HIM.set(m0, m); } return HIM.get(m0); };   // CLOTH_702: אותו הצבע, ועליו האריג - לקרובים אל העין
     // MUMIN_W: `mum` - { key, legOut (above), warp(v, part) - every point of the figure, [x, y, z] in its own units, moved (a bent back) }
     const warpGeo = (q, f, part) => {   // the points moved, the normals turned by the move's own Jacobian (no seam where a body was joined)
       if (!q) return q;
@@ -687,6 +696,8 @@
       const wrap = TAL.on(kind, pose);   // TALLIT_REAL_603: דיין עטוף - בלי כיפה (הטלית על ראשו), בכל הרמות
       if (seated) cloth.push(robe([0.98, 1.13, 1.28, 1.43, 1.58, 1.644, 1.708, 1.772, 1.836, 1.9], -OFF, false));
       else cloth.push(robe([0.1, 0.4, 0.7, 1.0, 1.3, 1.45, 1.58, 1.644, 1.708, 1.772, 1.836, 1.9], 0, true));
+      // CLOTH_702: לששת הקרובים אל העין (crowd: close) - גם הגוף שלם: קפלים, כתפיים ושרוולים (robeHi, armHi); ARH - קווי הזרועות, LOW - מה שהם מחליפים
+      const ARH = [], LOW = new Set([cloth[0]]), arm = (S, E, W) => { ARH.push([S, E, W]); const q = armLo(S, E, W); for (const g of q) LOW.add(g); return q; };
       for (const sd of [-1, 1]) {
         if (pose === "bench") {
           const HO = sd === legOut ? handOnLeg(L, sd) : mum && mum.hand && mum.hand[sd] ? handAt(sd, mum.hand[sd]) : null;   // MUMIN_W: the hand of the stretched leg's side lies on its thigh, along its slope; or where the caller puts it
@@ -744,7 +755,7 @@
       const rgba = (q) => { const c = q.attributes.color, a = new Float32Array(c.count * 4); for (let i = 0; i < c.count; i++) { a[i * 4] = c.getX(i); a[i * 4 + 1] = c.getY(i); a[i * 4 + 2] = c.getZ(i); a[i * 4 + 3] = 1; } q.setAttribute("color", new Float32BufferAttribute(a, 4)); return q; };   // (face.js's hair has an alpha)
       const hairOf = (d) => beards.map(([b, len, w2]) => mergeGeometries([F2(FACE.hair({ d, len, w2, beard: b }))].concat(kind === "student" ? peyot().map((q) => rgba(headT(q))) : kind === "gentile" ? [rgba(headT(capHair(16, 6)))] : [])));
       let closeG = null;   // (the full face is made only when one of the crowd first comes near the eye)
-      const head = F2(FACE.head("lo")), hair = hairOf("lo"), close = { HY, geo: () => closeG || (closeG = { head: F2(FACE.head("hi")), eyes: F2(FACE.eyes()), hair: hairOf("hi") }) };
+      const head = F2(FACE.head("lo")), hair = hairOf("lo"), close = { HY, geo: () => closeG || (closeG = { head: F2(FACE.head("hi")), eyes: F2(FACE.eyes()), hair: hairOf("hi"), cloth: mergeGeometries([robeHi(seated)].concat(...ARH.map((q) => armHi(...q)), cloth.filter((g) => !LOW.has(g)))) }) };
       // PEOPLE_KIT_205 - the plain figure (from ~22 amot): the same body in a few faces - the robe, the lap, the arms, the kippah; the
       // head with its painted face; the beard (or a young man's hair and peyot) in its own colour
       const mc = [], ms = [], mh = [];
@@ -807,7 +818,7 @@
         for (const k of ["cloth", "skin", "hair", "avnet"]) warpGeo(mid[k], f, "mid-" + k);
         const g0 = close.geo;
         let gW = null;
-        close.geo = () => gW || (gW = (() => { const C = g0(); warpGeo(C.head, f, "head"); warpGeo(C.eyes, f, "eyes"); C.hair.forEach((q) => warpGeo(q, f, "hair")); return C; })());
+        close.geo = () => gW || (gW = (() => { const C = g0(); warpGeo(C.head, f, "head"); warpGeo(C.eyes, f, "eyes"); C.hair.forEach((q) => warpGeo(q, f, "hair")); warpGeo(C.cloth, f, "cloth"); return C; })());
       }
       return (cache[key] = R0);
     };
@@ -898,10 +909,10 @@
       let CL = null, clAll = [];
       const makeCL = () => {
         const C = G.close.geo();
-        CL = { head: mk(C.head, mSkin, CLOSE_N), eyes: mk(C.eyes, mEyeP, CLOSE_N), hair: C.hair.map((g) => mk(g, mHairHi, CLOSE_N)) };
-        clAll = [CL.head, CL.eyes].concat(CL.hair);
+        CL = { head: mk(C.head, mSkin, CLOSE_N), eyes: mk(C.eyes, mEyeP, CLOSE_N), cloth: mk(C.cloth, clothHi(mCl0), CLOSE_N), hair: C.hair.map((g) => mk(g, mHairHi, CLOSE_N)) };   // CLOTH_702: cloth
+        clAll = [CL.head, CL.eyes, CL.cloth].concat(CL.hair);
         for (const im of clAll) { im.count = 0; im.visible = false; im.frustumCulled = false; near.add(im); im.updateMatrixWorld(true); }
-        if (o.shaved) { for (const im of CL.hair) im.visible = false; clAll = [CL.head, CL.eyes]; }   // SHAVED_603: גם בפנים הקרובות - בלי שיער, זקן וגבות   // (made during a frame: placed at once)
+        if (o.shaved) { for (const im of CL.hair) im.visible = false; clAll = [CL.head, CL.eyes, CL.cloth]; }   // SHAVED_603: גם בפנים הקרובות - בלי שיער, זקן וגבות   // (made during a frame: placed at once)
       };
       // FLY_HITCH_603: הקהל הראשון של הערכה בונה את הפנים הקרובות מיד (מוסתרות, בלי אף דמות) - ובהן צבע לכל מופע, כמו בשימוש - כדי
       // שההידור שבטעינה יכין את התוכניות שלהן. עד כאן הן נבנו רק כשהעין התקרבה, וההידור עצר את התעופה באמצע (״לשונית המזבח״)
@@ -933,8 +944,9 @@
         hk.setMatrixAt(hj, M[i]); hk.setColorAt(hj, CH[i]);
         sel.set(i, [j, sl[0], hj]);
         head.setMatrixAt(i, Z0); hairs[sl[0]].setMatrixAt(sl[1], Z0);
+        CL.cloth.setMatrixAt(j, M[i]); cloth.setMatrixAt(i, Z0);   // CLOTH_702
       };
-      const flagAll = () => { for (const im of clAll.concat([head], hairs)) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } };
+      const flagAll = () => { for (const im of clAll.concat([head, cloth], hairs)) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } };
       const close = {
         update(cam, f) {
           // Selecting the same six faces does not need a per-figure distance scan, sort and temporary arrays every frame.
@@ -952,11 +964,11 @@
           if (key === selKey) return;
           selKey = key;
           if (!CL) makeCL();
-          for (const i of sel.keys()) { head.setMatrixAt(i, M[i]); const sl = slots[i]; hairs[sl[0]].setMatrixAt(sl[1], M[i]); }
+          for (const i of sel.keys()) { head.setMatrixAt(i, M[i]); cloth.setMatrixAt(i, M[i]); const sl = slots[i]; hairs[sl[0]].setMatrixAt(sl[1], M[i]); }
           sel.clear();
           for (const im of CL.hair) im.count = 0;
           cand.forEach(([, i], j) => putClose(i, j));
-          CL.head.count = CL.eyes.count = cand.length;
+          CL.head.count = CL.eyes.count = CL.cloth.count = cand.length;
           for (const im of clAll) im.visible = im.count > 0;
           flagAll();
         }
@@ -990,7 +1002,7 @@
           if (ftB) (SHOD[i] ? ftS : ftB).setMatrixAt(ftAt[i], m);   // FEET_484
           poseVersion++;
           const c = sel.get(i), sl = slots[i];
-          if (c) { CL.head.setMatrixAt(c[0], m); CL.eyes.setMatrixAt(c[0], m); CL.hair[c[1]].setMatrixAt(c[2], m); }   // FACE_E: a near one - its full face moves
+          if (c) { CL.head.setMatrixAt(c[0], m); CL.eyes.setMatrixAt(c[0], m); CL.cloth.setMatrixAt(c[0], m); cloth.setMatrixAt(i, Z0); CL.hair[c[1]].setMatrixAt(c[2], m); }   // FACE_E: a near one - its full face moves
           else { head.setMatrixAt(i, m); if (sl) hairs[sl[0]].setMatrixAt(sl[1], m); }
         },
         done() { if (!disposed) for (const im of allIm.concat([head], hairs, clAll, ftB ? [ftB, ftS] : [], talAll)) im.instanceMatrix.needsUpdate = true; },   // TALLIT_REAL_603: talAll

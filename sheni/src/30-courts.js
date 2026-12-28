@@ -2330,8 +2330,8 @@
       if (!K || !K.handWr || !K.gRobeLow || !K.gRobeUp) return null;
       const FS = K.FS, WY = (K.WAIST || 0) * FS, sc = (q) => q.scale(FS, FS, FS), W1 = (q) => K.white(q);
       const up = K.UP * FS, fo = K.FORE * FS, sx = K.SH_X * FS, sy = K.SH_Y * FS;
-      const gUp = sc(mergeGeometries([W1(K.sph(0.07, 0.07, 0.07, 14, 10)), W1(K.at(new CylinderGeometry(0.07, 0.058, K.UP, 14), 0, -K.UP / 2, 0)), W1(K.at(K.sph(0.058, 0.058, 0.058, 12, 8), 0, -K.UP, 0))]));
-      const gFo = sc(W1(K.at(new CylinderGeometry(0.056, 0.046, K.FORE, 14), 0, -K.FORE / 2, 0)));
+      const gUp = sc(K.sleeveUp(K.UP).clone());
+      const gFo = sc(K.sleeveFo(K.FORE).clone());
       const g0 = new Group(), S = new Group(), bend = new Group(), U = new Group();
       g0.name = w.name + "Moving";
       S.scale.setScalar(FS); g0.add(S);
@@ -2869,18 +2869,14 @@
     const strMat = new MeshStandardMaterial({ color: 0xece2c6, roughness: 0.6 });
     const lyreG = () => {   // a kinor: a sound box, two arms and a yoke, seven strings; its face toward +x
       const k = new Group();
-      const bx = new Mesh(new BoxGeometry(0.12, 0.45, 0.52), M2.cedar); bx.position.y = 0.22; k.add(bx);
-      for (const sgn of [-1, 1]) { const a = new Mesh(new CylinderGeometry(0.028, 0.034, 0.74, 6), M2.cedar); a.position.set(0, 0.8, sgn * 0.25); a.rotation.x = sgn * 0.14; k.add(a); }
-      const yk = new Mesh(new CylinderGeometry(0.026, 0.026, 0.68, 6), M2.cedar); yk.rotation.x = HP; yk.position.y = 1.15; k.add(yk);
-      for (let i = 0; i < 7; i++) { const st = new Mesh(new BoxGeometry(0.006, 0.7, 0.006), strMat); st.position.set(0.065, 0.8, -0.18 + i * 0.06); k.add(st); }
+      const K7 = tm_kinor();   // SHIR_702: shared/frag/vessel-kit.js
+      for (const [q, m] of [[K7.wood, M2.cedar], [K7.str, strMat]]) k.add(new Mesh(lyreG[m === strMat ? "s" : "w"] || (lyreG[m === strMat ? "s" : "w"] = q.clone().scale(0.93, 1.82, 1.25).rotateY(HP)), m));
       return k;
     };
     const harpG = () => {   // a nevel - larger: an upright pillar, a sound box along its foot, a neck from the pillar's head down to the box's end, ten strings
       const k = new Group();
-      const pil = new Mesh(new CylinderGeometry(0.05, 0.06, 1.9, 8), M2.cedar); pil.position.set(0, 0.95, 0); k.add(pil);
-      const box = new Mesh(new BoxGeometry(0.22, 0.26, 1.0), M2.cedar); box.position.set(0, 0.13, 0.5); k.add(box);
-      const nk = new Mesh(new CylinderGeometry(0.04, 0.05, 1.32, 8), M2.cedar); nk.position.set(0, 1.35, 0.5); nk.rotation.x = Math.atan2(1.0, -0.9); k.add(nk);
-      for (let i = 0; i < 10; i++) { const zz = 0.08 + i * 0.09, top = 1.9 - (zz / 1.0) * 0.9, len = top - 0.26; const st = new Mesh(new BoxGeometry(0.006, len, 0.006), strMat); st.position.set(0, 0.26 + len / 2, zz); k.add(st); }
+      const K7 = harpG.K || (harpG.K = (() => { const q = tm_nevel(1.9, 1.0, 0.86, 10); q.wood.rotateY(-HP); q.str.rotateY(-HP); return q; })());   // SHIR_702
+      k.add(new Mesh(K7.wood, M2.cedar), new Mesh(K7.str, strMat));
       return k;
     };
     // LOAD_211 (stage ג, the load time): many small pieces of one material baked into one mesh - the instruments were ~90 pieces a room

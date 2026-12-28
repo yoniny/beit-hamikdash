@@ -1526,11 +1526,13 @@
       ctx.layers.ulamTablesRyby = gRy;
       ctx.layers.ulamTablesMishnah = gMi;
       const table = (name, mat, z) => {
-        const x0 = TB_X0, x1 = TB_X0 + TB_L, z0 = z - TB_W / 2, z1 = z + TB_W / 2, yT = F + TB_H, yP = F + 0.02;   // on the paving skin (0.02)
-        const b = [{ x0, x1, y0: yT - 0.12, y1: yT, z0, z1 }];
-        for (const [lx, lz] of [[x0 + 0.08, z0 + 0.08], [x1 - 0.23, z0 + 0.08], [x0 + 0.08, z1 - 0.23], [x1 - 0.23, z1 - 0.23]]) b.push({ x0: lx, x1: lx + 0.15, y0: yP, y1: yT - 0.12, z0: lz, z1: lz + 0.15 });
-        for (const az of [z0 + 0.08, z1 - 0.14]) b.push({ x0: x0 + 0.23, x1: x1 - 0.23, y0: yT - 0.4, y1: yT - 0.12, z0: az, z1: az + 0.06 });
-        return hei_boxMesh(gT, b, mat, name, true);
+        // VESSEL_KIT_702: לוח בעל שפה מעוגלת, רגליים חרוטות ומסגרת תחתיו, בצורת שולחנות האולם של בית שני. המידות (2 על 1 על 1.5) - כמו שהיו
+        const H7 = TB_H - 0.02, LG = H7 - 0.14, P7 = [tm_vkTop(TB_L, 0.14, TB_W).translate(0, LG, 0)];
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) P7.push(tm_vkLeg(LG, 0.095).translate(sx * (TB_L / 2 - 0.16), 0, sz * (TB_W / 2 - 0.16)));
+        for (const sz of [-1, 1]) P7.push(new BoxGeometry(TB_L - 0.42, 0.2, 0.05).translate(0, LG - 0.1, sz * (TB_W / 2 - 0.16)));
+        for (const sx of [-1, 1]) P7.push(new BoxGeometry(0.05, 0.2, TB_W - 0.42).translate(sx * (TB_L / 2 - 0.16), LG - 0.1, 0));
+        const m7 = new Mesh(mergeGeometries(P7), mat); m7.name = name; m7.position.set(TB_X0 + TB_L / 2, F + 0.02, z); m7.castShadow = m7.receiveShadow = true; gT.add(m7);
+        return m7;
       };
       const tEntry = table("ulam-table-entry", silver, -TB_Z);  // north: silver (ryby) or marble (mishnah)
       table("ulam-table-gold", M.gold, TB_Z);                   // south: gold in both readings

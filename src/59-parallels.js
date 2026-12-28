@@ -123,16 +123,13 @@
     {
       const TG = new Group();
       TG.name = "rampTables";
-      const silver = M2.bronze.clone();   // TABLES_VIEW_503: הכסף כבבית שני — מתכת כסופה, ולא לבן כשיש
-      silver.emissiveIntensity = 0;
-      silver.color.set(13421772);
-      silver.metalness = 0.9;
-      silver.roughness = 0.3;
+      const silver = tm_silver();   // TABLES_VIEW_503: הכסף כבבית שני — מתכת כסופה, ולא לבן כשיש; SILVER_SEEN_702: ולא מראה שחורה
       const TW = 1.2, TD = 1.6, LEG = 1.25, TT = 0.25;
       const MB = [ACX - 15.4, 13.6], SV = [ACX - 15.4, 15.8];   // x 39.6 (the yesod's west face at 43), z 13.6 / 15.8 (its south face at 12): off the view of the small ramps (flyPoints.mizbeachRamps)
       const mkTable = (mat, tx, tz) => {
-        H2.box(TG, TW, TT, TD, mat, tx, AZ + LEG, tz);
-        for (const lx of [-1, 1]) for (const lz of [-1, 1]) H2.box(TG, 0.16, LEG, 0.16, mat, tx + lx * (TW / 2 - 0.12), AZ, tz + lz * (TD / 2 - 0.12));
+        const P7 = [tm_vkTop(TW, TT, TD).translate(0, LEG, 0)];   // VESSEL_KIT_702: כשולחנות שבבית שני
+        for (const lx of [-1, 1]) for (const lz of [-1, 1]) P7.push(tm_vkLeg(LEG, 0.105).translate(lx * (TW / 2 - 0.16), 0, lz * (TD / 2 - 0.16)));
+        const m7 = new Mesh(mergeGeometries(P7), mat); m7.position.set(tx, AZ, tz); m7.castShadow = m7.receiveShadow = true; TG.add(m7);
       };
       mkTable(M2.marble, MB[0], MB[1]);
       mkTable(silver, SV[0], SV[1]);
@@ -171,29 +168,20 @@
       const ag = altarG();
       (ag || g).add(MG);
       ctx.layers.machtot = MG;
-      const silverM = new MeshStandardMaterial({ color: 0xd9d9de, metalness: 0.85, roughness: 0.3 });
-      const goldGreen = new MeshStandardMaterial({ color: 0xc8b04a, metalness: 0.9, roughness: 0.32 });
-      const goldRed = new MeshStandardMaterial({ color: 0xd88a3a, metalness: 0.9, roughness: 0.3 });
-      const coalM = new MeshStandardMaterial({ color: 0x2a1408, emissive: 0xc8400c, emissiveIntensity: 0.8, roughness: 0.9 });
+      const silverM = tm_silver();   // SILVER_SEEN_702
+      // VESSEL_KIT_702: הזהב הירוק והאדום - כמו בבית שני (עד כאן מראה כמעט גמורה, ושניהם נראו כהים); המחתות והגחלים - מערכת הכלים
+      const goldRed = new MeshStandardMaterial({ color: 0xf0a060, roughness: 0.34, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x6a2a0c, emissiveIntensity: 0.5 });
+      const goldGreen = new MeshStandardMaterial({ color: 0xe6e07a, roughness: 0.34, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x4a4a10, emissiveIntensity: 0.45 });
+      const coalV = new MeshBasicMaterial({ vertexColors: true });
       const part = (q, geo, mat, x, y, z) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; q.add(m); return m; };
-      // a pan: the floor and four sides, w x d, h high, the sides th thick (an open box)
-      const pan = (q, mat, w, h, d, th) => {
-        part(q, new BoxGeometry(w, th, d), mat, 0, th / 2, 0);
-        part(q, new BoxGeometry(w, h, th), mat, 0, h / 2, d / 2 - th / 2);
-        part(q, new BoxGeometry(w, h, th), mat, 0, h / 2, -d / 2 + th / 2);
-        part(q, new BoxGeometry(th, h, d), mat, w / 2 - th / 2, h / 2, 0);
-        part(q, new BoxGeometry(th, h, d), mat, -w / 2 + th / 2, h / 2, 0);
-      };
       const MX = ACX - 17.6, MZ = [13.2, 14.8, 16.4];   // x 37.4, west of the tables (x 39..40.2)
       const one = (z, mat, w, d, h, th, handle, coals, ring) => {
         const q = new Group();
         q.position.set(MX, AZ, z);
         q.rotation.y = Math.PI / 2;          // the pan's own z -> the world's x; its handle (toward -z) -> the west
         MG.add(q);
-        pan(q, mat, w, h, d, th);
-        part(q, new BoxGeometry(0.05, 0.04, handle), mat, 0, h * 0.62, -d / 2 - handle / 2);
-        if (coals) part(q, new BoxGeometry(w - 2 * th - 0.02, 0.05, d - 2 * th - 0.02), coalM, 0, h * 0.55, 0);
-        if (ring) { const r = part(q, new TorusGeometry(0.06, 0.014, 8, 18), mat, 0, h * 0.62 - 0.065, -d / 2 - handle); r.rotation.y = Math.PI / 2; }
+        part(q, tm_vkPan(w, h, 0, h * 0.62, -d / 2 - handle, 0.024, { D: d, T: th, ring }), mat, 0, 0, 0);
+        if (coals) part(q, tm_vkCoals(w - 2 * th - 0.03, d - 2 * th - 0.03, h * 0.62, 90, 5 + Math.round(z)), coalV, 0, 0.026, 0);
       };
       one(MZ[0], silverM, 0.5, 0.62, 0.2, 0.045, 0.34, false, false);      // every day: of silver, four kav
       one(MZ[1], goldGreen, 0.46, 0.56, 0.18, 0.045, 0.34, true, false);    // every day: of gold, three kav, thick, a short handle
@@ -980,7 +968,7 @@
         ctx.root.add(DG);
         const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6);
         for (const f of [p, t1, t2]) DG.add(f.g);
-        const gold = new MeshStandardMaterial({ color: 0xd8ad45, metalness: 0.9, roughness: 0.28 });
+        const gold = tm_vgold(ctx.M && ctx.M.gold);   // SILVER_SEEN_702
         const jugGeo = () => mergeGeometries([   // a golden jug with a handle and a lip, as Chalamish draws it (the Second Temple's)
           new LatheGeometry([[0.001, 0], [0.065, 0], [0.105, 0.045], [0.118, 0.12], [0.098, 0.19], [0.05, 0.235], [0.044, 0.27], [0.062, 0.3], [0.001, 0.3]].map(([r, y]) => new Vector2(r, y)), 20),
           new TorusGeometry(0.075, 0.013, 6, 14, Math.PI * 1.15).rotateZ(-Math.PI * 0.62).translate(-0.1, 0.17, 0),
@@ -993,7 +981,7 @@
         // the water going down from the top to the floor and the pit (NO_BOWLS_168): falls and sheets, rebuilt when the altar changes
         const cascade = new Group(); cascade.visible = false; DG.add(cascade);
         const cascM = tm_water(new MeshStandardMaterial({ color: 0x8fcaf2, transparent: true, opacity: 0.75, roughness: 0.08, metalness: 0.0, depthWrite: false }), { mode: "fall", scale: 0.5 });   // WATER_420
-        const silver = new MeshStandardMaterial({ color: 0xe6e6ea, metalness: 0.85, roughness: 0.25, side: DoubleSide });
+        const silver = tm_silver({ side: DoubleSide });   // SILVER_SEEN_702
         for (const f of [t1, t2]) {   // the silver trumpets (Numbers 10:2), from the mouth forward and up
           const tr = new Group();
           const tube = new Mesh(new CylinderGeometry(0.022, 0.026, 1.25, 10), silver); tube.position.y = 0.625;
@@ -1074,11 +1062,7 @@
           {
             const wood = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), str = new MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.4 });
             const LY = new Group(); LY.position.set(0.0, 1.95, 0.72); LY.rotation.x = -0.35; LY.scale.setScalar(1.8); lev.add(LY);   /* LEVI_LYRE_503 (יוני, 13.12.2026: ״אין לו כינור וגם אינו נראה כלוי״): הכינור היה בגובה המותניים ובתוך הגלימה - נסתר; עכשיו לפני החזה, גדול פי 1.8 */
-            const armL = (sx) => { const c = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(sx * 0.12, 0, 0), new Vector3(sx * 0.2, 0.25, 0), new Vector3(sx * 0.16, 0.5, 0)]), 8, 0.02, 5, false), wood); LY.add(c); };
-            armL(-1); armL(1);
-            const bar = new Mesh(new CylinderGeometry(0.018, 0.018, 0.4, 6).rotateZ(Math.PI / 2), wood); bar.position.y = 0.5; LY.add(bar);
-            const bx = new Mesh(new BoxGeometry(0.3, 0.1, 0.06), wood); LY.add(bx);
-            for (let kk = -3; kk <= 3; kk++) { const sm = new Mesh(new CylinderGeometry(0.003, 0.003, 0.46, 3), str); sm.position.set(kk * 0.03, 0.26, 0.02); LY.add(sm); }   // seven strings (Arachin 13b)
+{ const K7 = tm_kinor(), a7 = new Mesh(K7.wood, wood), b7 = new Mesh(K7.str, str); for (const q of [a7, b7]) { q.scale.set(0.62, 0.8, 0.7); q.position.y = -0.05; q.castShadow = true; LY.add(q); } }   // SHIR_702: שבעה מיתרים (Arachin 13b)
           }
           // the Levites with the song east of the altar - "עמדים מזרח למזבח" (II Chr 5:12; 40-altar.js, the place of the singers), flutes among
           // them (Arachin 2:3 "ובשמונת ימי החג... החליל מכה לפני המזבח"); their faces to the people, east (the user's decision 99). In the altar's group

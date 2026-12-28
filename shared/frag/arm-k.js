@@ -14,8 +14,8 @@
       if (!K || !K.handWr || !K.handAt) return null;
       const FS = K.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => K.white(q);
       const up = K.UP * FS, fo = K.FORE * FS, sx = K.SH_X * FS, sy = K.SH_Y * FS;
-      const upG = sc(mergeGeometries([W1(K.sph(0.07, 0.07, 0.07, 14, 10)), W1(K.at(new CylinderGeometry(0.07, 0.058, K.UP, 14), 0, -K.UP / 2, 0)), W1(K.at(K.sph(0.058, 0.058, 0.058, 12, 8), 0, -K.UP, 0))]), FS);
-      const foG = sc(W1(K.at(new CylinderGeometry(0.056, 0.046, K.FORE, 14), 0, -K.FORE / 2, 0)), FS);
+      const upG = sc(K.sleeveUp(K.UP).clone(), FS);
+      const foG = sc(K.sleeveFo(K.FORE).clone(), FS);
       const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _w = new Vector3();
       const cl = (v, a, b) => (v < a ? a : v > b ? b : v);
       // an arm on `parent` (the figure's frame), its shoulder at (sd sx, sy, 0); mid - the hand in fewer faces (from a few amot)

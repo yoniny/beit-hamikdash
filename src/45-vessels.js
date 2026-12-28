@@ -283,65 +283,14 @@
   var VSL_OX_LAT = 1.5;           // the three oxen of a side 1.5 apart centre to centre: 0.22 between the 1.28-wide bodies (model choice)
   var VSL_OX_PITCH = 0.95;        // the head's long axis 54 degrees below the horizontal: the broad forehead faces forward, the muzzle
                                   // forward and down, as the book p16 draws the heads (model choice)
-  function vsl_oxGeometry(HO, BACK) {
-    const body = [], dark = [];
-    const BW = 0.64, BH = 0.97;                       // trunk: 1.28 wide, 1.94 deep (model choice)
-    const XR = 2.45, XC = 5.55;                       // rump and chest ends of the trunk (3.1 long)
-    const CY = BACK - BH;                             // 2.46: the trunk's axis; the back touches the basin's bottom
-    {
-      const g = new CapsuleGeometry(BW, XC - XR - 2 * BW, 6, 16);   // 16 round: a vertex exactly on the back line
-      g.rotateZ(-Math.PI / 2);                        // along x
-      g.scale(1, BH / BW, 1);
-      g.translate((XR + XC) / 2, CY, 0);
-      body.push(g);
-    }
-    body.push(vsl_ell(0.56, 0.44, 0.6, 4.95, CY + 0.3, 0, 0, 0, 14, 10));    // shoulders (top 3.2, under the basin)
-    body.push(vsl_ell(0.62, 0.5, 0.62, 3.0, CY + 0.25, 0, 0, 0, 14, 10));    // haunches (top 3.21)
-    // legs: one smooth taper each from the body to the hoof (dark), slender like the book's; forelegs at the basin's edge line
-    for (const lx of [5.0, 2.95]) for (const lz of [-0.34, 0.34]) {
-      body.push(vsl_rod([lx, 0.12, lz], [lx, 2.05, lz], 0.095, 0.21, 10));
-      const hoof = new CylinderGeometry(0.105, 0.13, 0.14, 10);
-      hoof.translate(lx + 0.02, 0.07, lz);
-      dark.push(hoof);
-    }
-    // tail hanging from the rump, with its tuft
-    body.push(vsl_taperTube([[2.52, 3.05, 0], [2.36, 2.75, 0], [2.32, 2.2, 0], [2.34, 1.5, 0]], 0.05, 0.03, 14, 6));
-    body.push(vsl_ell(0.075, 0.16, 0.075, 2.34, 1.4, 0, 0, 0, 8, 6));
-    // neck: deep and narrow, from the shoulders forward and up to the back of the head (its top 3.3 at the shoulder, under the basin,
-    // rising only past the outer wall at x 5.17)
-    body.push(vsl_rod([5.05, 2.8, 0], [6.22, 3.12, 0], 0.5, 0.38, 16, 0.8));
-    // dewlap: a thin fold hanging from the throat to the brisket (the book; a mark of cattle)
-    body.push(vsl_ell(0.58, 0.21, 0.09, 5.72, 2.2, 0, 0, 0.85, 12, 8));
-    // --- the head (the book: a big broad head, the forehead flat, a squared muzzle, eyes on the sides, ears out to the sides under
-    // short thick horns that curve out and up), built in its own frame: u along the face from the poll to the muzzle, v = the forehead
-    // side, w across; then pitched and placed so that the muzzle tip is exactly 2 amot beyond the basin's outer wall ---
-    const hb = [], hd = [];
-    hb.push(vsl_superEll(0.4, 0.31, 0.39, 0.6, 0, 0.28, -0.04, 0));         // skull: boxy, the broad flat forehead on its v side
-    hb.push(vsl_superEll(0.43, 0.24, 0.3, 0.7, 0.12, 0.8, -0.07, 0));       // face, narrowing a little toward the muzzle
-    hb.push(vsl_superEll(0.18, 0.2, 0.31, 0.62, 0, 1.17, -0.08, 0));        // broad squared muzzle (0.62 across, 0.4 deep)
-    hb.push(vsl_ell(0.3, 0.1, 0.22, 0.92, -0.27, 0, 0, 0, 12, 8));                        // jaw
-    hb.push(vsl_ell(0.09, 0.08, 0.3, 0.04, 0.12, 0, 0, 0, 10, 8));           // poll ridge between the horn bases
-    for (const s of [-1, 1]) {
-      hd.push(vsl_ell(0.035, 0.06, 0.05, 1.338, -0.05, s * 0.12, 0, 0, 8, 6));    // nostrils
-      hd.push(vsl_ell(0.075, 0.075, 0.05, 0.44, 0.06, s * 0.37, 0, 0, 10, 8));    // eyes
-      hb.push(vsl_ell(0.07, 0.13, 0.2, 0.14, -0.04, s * 0.47, s * 0.3, 0, 10, 8)); // ears out to the sides (to 0.66), drooping a little
-      // horns: short and thick, out to the side and up, the tips turning in (in the ox frame: out, up and a little forward)
-      hb.push(vsl_taperTube([[0.06, 0.13, s * 0.3], [0.02, 0.17, s * 0.47], [-0.04, 0.31, s * 0.58], [-0.07, 0.47, s * 0.58],
-        [-0.03, 0.57, s * 0.5]], 0.095, 0.025, 14, 7));
-    }
-    hd.push(vsl_ell(0.05, 0.014, 0.24, 1.27, -0.255, 0, 0, 0, 8, 6));        // mouth line
-    const headBody = mergeGeometries(hb), headDark = mergeGeometries(hd);
-    headBody.rotateZ(-VSL_OX_PITCH);
-    headDark.rotateZ(-VSL_OX_PITCH);
-    headBody.computeBoundingBox();
-    const tx = HO + VSL_OX_PROTRUDE - headBody.boundingBox.max.x;            // the muzzle tip exactly 2 amot beyond the outer wall
-    const ty = 3.55;                                                          // the poll at 3.55 (beyond the wall): the eyes at ~3.25, just under
-                                                                              // the basin's bottom line, the horn tips at ~3.9 (the book p16)
-    headBody.translate(tx, ty, 0);
-    headDark.translate(tx, ty, 0);
-    body.push(headBody);
-    dark.push(headDark);
-    return { body: mergeGeometries(body), dark: mergeGeometries(dark) };
+  // BEAST_702 (סעיף 51; יוני, 27.12.2026: ״א״א למה לא?״): גוף אחד חלק ושלם - שרירים, צלעות, צוואר, ראש ורגליים (shared/frag/kine.js); עד כאן גליל, מוטות וראש מודבק. מקומו ומידותיו כמו
+  // שהיו: האחוריים 2.45 מן הציר, החזה 5.55, הרגליים הקדמיות 5.0, הגב נושא את הים, וקצה החוטם שתי אמות מחוץ לדופן. החלקים הכהים (עיניים, נחיריים, פה ופרסות) - בצבעי הקודקודים
+  function vsl_oxGeometry(HO, BACK, h) {   // h - צפיפות הרשת: 0.082 מקרוב, 0.17 מרחוק
+    const HS = 1.24, HN = { k: 0.62, r: 1.12 }, head = tm_beast.oxHead(HS, HN, 0.05, 0.3).clone();   // הקרניים - קצרות ועבות, כמו בציור הספר
+    head.scale(HS, HS, HS); head.rotateX(VSL_OX_PITCH); head.computeBoundingBox();
+    const g = tm_beast.ox({ back: BACK, rump: 2.45, chest: 5.55, hw: 0.63, belly: 1.52, fz: 5.0, hz: 3.02, lx: 0.34, poll: [3.6, HO + VSL_OX_PROTRUDE - head.boundingBox.max.z], pitch: VSL_OX_PITCH, hs: HS, horn: HN, h, hump: 0, ls: 1.22 }).geo.clone();
+    g.rotateY(Math.PI / 2);   // לפנים - אל +x
+    return g;
   }
   // 1.0.1-K bronze for every vessel: a clone of M.bronze, polished and warm, so it reads as bright copper-bronze like the book's
   // and not as dull brown in the shade (the user; K.3 "polished, not dull brown"): metalness 0.75 lets the hemisphere light count, a
@@ -378,8 +327,8 @@
     // 7.17 (the muzzles) along each side's facing, 2.12 across it (1.5 + the 0.62 half-body; horns and ears stay inside that). The rumps
     // end 2.45 from the axis: two oxen that meet at a corner keep 0.13 between them. ---
     {
-      const og = vsl_oxGeometry(HO, B - T);
-      const ox = new InstancedMesh(og.body, BRO, 12), oxd = new InstancedMesh(og.dark, BRX, 12);
+      const BROV = BRO.clone(); BROV.vertexColors = true;   // BEAST_702
+      const ox = new InstancedMesh(vsl_oxGeometry(HO, B - T, 0.082), BROV, 12), far = new InstancedMesh(vsl_oxGeometry(HO, B - T, 0.17), BROV, 12), lod = new LOD();   // מרחוק - רשת דלילה, למהירות
       const m42 = new Matrix4(), q = new Quaternion(), e = new Euler(), p = new Vector3(), s = new Vector3(1, 1, 1);
       let k = 0;
       for (let side = 0; side < 4; side++) {        // 0 east (+x), 1 south (+z), 2 west (-x), 3 north (-z)
@@ -389,15 +338,13 @@
           q.setFromEuler(e);
           p.set(l * Math.sin(ang), 0, l * Math.cos(ang));   // sideways along the turned z axis
           m42.compose(p, q, s);
-          ox.setMatrixAt(k, m42);
-          oxd.setMatrixAt(k, m42);
+          ox.setMatrixAt(k, m42); far.setMatrixAt(k, m42);
           k++;
         }
       }
-      ox.castShadow = ox.receiveShadow = true;
-      oxd.castShadow = true;
-      ox.name = "yam-oxen";
-      sea.add(ox, oxd);
+      ox.castShadow = ox.receiveShadow = far.castShadow = far.receiveShadow = true;
+      ox.name = "yam-oxen"; far.name = "yam-oxen-far";
+      lod.addLevel(ox, 0); lod.addLevel(far, 34, 0.05); sea.add(lod);
     }
 
     // --- the basin: floor slab 1 tefach (model choice after the wall thickness), square part 10 x 10 inside, walls 1 tefach ---

@@ -1357,7 +1357,7 @@
       KG.visible = false;
       cellsG.add(KG);
       ctx2.layers.kelim = KG;
-      const silverK = new MeshStandardMaterial({ color: 0xcfd3d8, metalness: 0.9, roughness: 0.28 });
+      const silverK = tm_silver();   // SILVER_SEEN_702
       const prof = (pts) => new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), 14);
       const SHAPES = [prof([[0, 0], [0.07, 0], [0.09, 0.03], [0.15, 0.11], [0.17, 0.16], [0.155, 0.16], [0.13, 0.11], [0, 0.04]]),            // a bowl
         prof([[0, 0], [0.06, 0], [0.05, 0.02], [0.02, 0.05], [0.02, 0.14], [0.07, 0.19], [0.09, 0.3], [0.075, 0.3], [0.05, 0.2], [0, 0.17]]),  // a cup on a stem
@@ -2402,7 +2402,7 @@
       // word - the two who gave), of gold and of silver. MODEL CHOICES: in the two windows nearest the ulam, the gold one south and the silver
       // north; their size; the chain they hang by
       {
-        const silverM = new MeshStandardMaterial({ color: 0xe2e6ec, metalness: 0.85, roughness: 0.25 }), goldM2 = M2.gold.clone();
+        const silverM = tm_silver(), goldM2 = M2.gold.clone();   // SILVER_SEEN_702
         const crownG = (() => { const parts = [new CylinderGeometry(0.42, 0.4, 0.3, 28, 1, true)]; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; parts.push(new ConeGeometry(0.06, 0.2, 6).translate(Math.cos(a) * 0.42, 0.25, Math.sin(a) * 0.42)); parts.push(new SphereGeometry(0.035, 8, 6).translate(Math.cos(a) * 0.42, 0.37, Math.sin(a) * 0.42)); } parts.push(new TorusGeometry(0.41, 0.03, 6, 28).rotateX(Math.PI / 2).translate(0, -0.15, 0)); return mergeGeometries(parts.map((q) => q.index ? q.toNonIndexed() : q)); })();
         const CR = new Group(); CR.name = "heichalAtarot"; CR.visible = false; g.add(CR);
         const xC = XH[XH.length - 1];
@@ -2855,8 +2855,8 @@
         try {
           const FS = K.FS, sc = (q) => q.scale(FS, FS, FS), W1 = (q) => K.white(q);
           const up = K.UP * FS, fo = K.FORE * FS, sx = K.SH_X * FS, sy = K.SH_Y * FS;
-          const gUp = sc(mergeGeometries([W1(K.sph(0.07, 0.07, 0.07, 14, 10)), W1(K.at(new CylinderGeometry(0.07, 0.058, up / FS, 14), 0, -up / FS / 2, 0)), W1(K.at(K.sph(0.058, 0.058, 0.058, 12, 8), 0, -up / FS, 0))]));
-          const gFo = sc(W1(K.at(new CylinderGeometry(0.056, 0.046, fo / FS, 14), 0, -fo / FS / 2, 0)));
+          const gUp = sc(K.sleeveUp(up / FS).clone());
+          const gFo = sc(K.sleeveFo(fo / FS).clone());
           const gHand = (side, pose) => sc(K.at(K.handRaw(side, pose), 0, -(fo / FS + 0.045), 0));
           // HAND_A2: the hand at rest, and closed round what he holds (o.props, o.key - setActor); the grip's place: the closed hand's middle
           const gHands = { rest: { 1: gHand(1), "-1": gHand(-1) }, grip: { 1: gHand(1, "grip"), "-1": gHand(-1, "grip") } };
@@ -5576,7 +5576,7 @@
       const goldRed = new MeshStandardMaterial({ color: 0xf0a060, roughness: 0.34, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x6a2a0c, emissiveIntensity: 0.5 });      // "והיום אדום"
       const goldGreen = new MeshStandardMaterial({ color: 0xe6e07a, roughness: 0.34, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x4a4a10, emissiveIntensity: 0.45 });    // "זהבה ירוק"
       const silverM = new MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.32, metalness: 0.5, envMapIntensity: 1.3, emissive: 0x4a5058, emissiveIntensity: 0.45 });
-      const coalM = new MeshStandardMaterial({ color: 0x6b1a08, emissive: 0xff4a12, emissiveIntensity: 0.95, roughness: 0.9 });
+      const coalV = new MeshBasicMaterial({ vertexColors: true });   // VESSEL_KIT_702: הגחלים (צבען בעצמן)
       const bloodM = new MeshPhysicalMaterial({ color: 0x740509, roughness: 0.28, metalness: 0, envMapIntensity: 0.2, specularIntensity: 0.15, emissive: 0x300205 });   // BLOOD_RED_702: אדום מכל צד
       const incM = new MeshStandardMaterial({ color: 0xf1ead8, roughness: 0.95 });
       // MIZRAK_A2 (the user: "הוא נראה כספל מאורך, רק מחודד בסופו"): the shared cone with its rod (shared/frag/mizrak.js), of gold, and
@@ -5589,15 +5589,6 @@
         m.position.set(x, y, z);
         parent.add(m);
         return m;
-      };
-      // an open pan: w across (x), d along (z), h high, its walls th thick; (x, y, z) - the middle of its floor's underside
-      const pan = (grp, mat, w, h, d, th, x, y, z) => {
-        const add = (bw, bh, bd, bx, by, bz) => { const m = noP(new Mesh(new BoxGeometry(bw, bh, bd), mat)); m.position.set(x + bx, y + by, z + bz); m.castShadow = true; grp.add(m); };
-        add(w, th, d, 0, th / 2, 0);
-        add(th, h, d, -w / 2 + th / 2, h / 2, 0);
-        add(th, h, d, w / 2 - th / 2, h / 2, 0);
-        add(w, h, th, 0, h / 2, -d / 2 + th / 2);
-        add(w, h, th, 0, h / 2, d / 2 - th / 2);
       };
       const part = (grp, geo, mat, x, y, z) => { const m = noP(new Mesh(geo, mat)); m.position.set(x, y, z); m.castShadow = true; grp.add(m); return m; };
 
@@ -5648,9 +5639,8 @@
           mq.position.set(XF - 6.5, AZ + 0.05, ZF);
           mq.rotation.y = Math.PI / 2;
           cG.add(mq);
-          pan(mq, goldRed, 0.46, 0.18, 0.56, 0.018, 0, 0, 0);
-          part(mq, new BoxGeometry(0.05, 0.04, 0.95), goldRed, 0, 0.11, -0.755);
-          part(mq, new BoxGeometry(0.42, 0.05, 0.52), coalM, 0, 0.1, 0);
+          part(mq, tm_vkPan(0.46, 0.18, 0, 0.11, -1.23, 0.024, { D: 0.56, T: 0.018, ring: true }), goldRed, 0, 0, 0);   // VESSEL_KIT_702
+          part(mq, tm_vkCoals(0.39, 0.49, 0.11, 90, 13), coalV, 0, 0.026, 0);
           lblY("הרובד הרביעי של המחתה — ״מירידתו מן הכבש״ (תוספות יום טוב: ״לכאורה״)", XF - 6.5, AZ + 3.0, ZF, 1.0, ["rovad4"], "#2fa84f");
           // the ramp goes with the altar: its place in the court (ctx2.shared.altarPlace - the Tannaim's dispute; the ramp's numbers
           // above are in the altar's own frame, which the place moves by dz in z: 12.5 for the Mishnah, the default) and R. Yose's first
@@ -5731,10 +5721,9 @@
           q.position.set(MX, MY, z);
           q.rotation.y = Math.PI / 2;          // the pan's own z -> the world's x; its handle (toward -z) -> the west
           MG.add(q);
-          pan(q, mat, w, h, d, th, 0, 0, 0);
-          part(q, new BoxGeometry(0.05, 0.04, handle), mat, 0, h * 0.62, -d / 2 - handle / 2);
-          if (coals) part(q, new BoxGeometry(w - 2 * th - 0.02, 0.05, d - 2 * th - 0.02), coalM, 0, h * 0.55, 0);
-          if (ring) { const r = part(q, new TorusGeometry(0.06, 0.014, 8, 18), mat, 0, h * 0.62 - 0.065, -d / 2 - handle); r.rotation.y = Math.PI / 2; }
+          // VESSEL_KIT_702: כלי שיש לו פינות, שפה ובית יד, וגחלים ממש; עובי הדופן, אורך היד והטבעת - לפי הסוגיה, כמו שהיו
+          part(q, tm_vkPan(w, h, 0, h * 0.62, -d / 2 - handle, 0.024, { D: d, T: th, ring }), mat, 0, 0, 0);
+          if (coals) part(q, tm_vkCoals(w - 2 * th - 0.03, d - 2 * th - 0.03, h * 0.62, 90, 5 + Math.round(z)), coalV, 0, 0.026, 0);
         };
         one(MZ[0], silverM, 0.5, 0.62, 0.2, 0.045, 0.34, false, false);      // every day: of silver, four kav
         one(MZ[1], goldGreen, 0.46, 0.56, 0.18, 0.045, 0.34, true, false);    // every day: of gold, three kav, thick, a short handle
@@ -5783,13 +5772,13 @@
         const mkProps = () => {
           const r = new Group(), l = new Group();
           r.rotation.x = l.rotation.x = 1.55;   // (the forearm lies forward: the hand's frame back to his own)
-          part(r, new BoxGeometry(0.045, 0.035, 0.95), goldRed, 0, -0.1, -0.03);
-          pan(r, goldRed, 0.4, 0.13, 0.46, 0.02, 0, -0.14, 0.66);
-          part(r, new BoxGeometry(0.34, 0.05, 0.4), coalM, 0, -0.06, 0.66);
+          part(r, tm_vkPan(0.4, 0.13, 0.66, 0.04, -0.505, 0.022, { D: 0.46, T: 0.018, ring: true }), goldRed, 0, -0.14, 0);   // VESSEL_KIT_702: ״והיום ארכה״, ״רך״, ״והיום היה לה ניאשתיק״
+          part(r, tm_vkCoals(0.34, 0.4, 0.075, 84, 9), coalV, 0, -0.118, 0.66);
           // KAF_GRIP_700 (יוני, 19.12.2026: ״כהן בקטורת״ - היד אוחזת את הכף בפינה, בקצה האצבעות): בית היד של הכף עובר עכשיו באמצע היד הסגורה
           // (עד כאן עבר 0.03 מתחת למרכז האחיזה, והיד הייתה 0.07 מקצהו - נמדד), ארוך ועבה מעט יותר, והיד באמצעו. המידות - בחירת מודל
-          part(l, new BoxGeometry(0.042, 0.036, 0.4), M2.gold, 0, 0, 0.08);
-          noP(H2.lathe(l, [[0, 0], [0.06, 0], [0.13, 0.07], [0.145, 0.085], [0.12, 0.085], [0.05, 0.03], [0, 0.03]], M2.gold, 0, -0.045, 0.38, 16));
+          { const vg = tm_vgold(M2.gold);   // VESSEL_KIT_702: כף שיש לה בית יד עגול, ראש, וקערה עמוקה
+            part(l, mergeGeometries([tm_vkTube([[0, 0, -0.1], [0, 0, 0.06], [0, 0, 0.2], [0, -0.004, 0.265]], (u) => 0.02 * (1 - 0.18 * u), { seg: 12, rad: 12 }), new SphereGeometry(0.027, 14, 10).translate(0, 0, -0.112)]), vg, 0, 0, 0);
+            part(l, tm_vkDish(0.146, 0.085, 0.085), vg, 0, -0.045, 0.38); }
           const heap = part(l, new SphereGeometry(0.11, 12, 8), incM, 0, 0.045, 0.38);
           heap.scale.set(1, 0.55, 1);
           return { r, l, heap };
@@ -5932,13 +5921,13 @@
         const KKX = { stone: -61.5, stand: -59.0 }, KK_TOP = FY(KKX.stone) + 0.2;
         const KKG = new Group(); KKG.name = "ykInside"; KKG.visible = false; g.add(KKG);
         const panPut = new Group(); KKG.add(panPut);
-        pan(panPut, goldRed, 0.4, 0.13, 0.46, 0.02, 0, 0, 0);
-        part(panPut, new BoxGeometry(0.34, 0.05, 0.4), coalM, 0, 0.045, 0);
-        part(panPut, new BoxGeometry(0.045, 0.035, 0.95), goldRed, 0, 0.1, 0.7);   // the long handle (toward him)
+        part(panPut, tm_vkPan(0.4, 0.13, 0, 0.09, -1.175, 0.022, { D: 0.46, T: 0.018, ring: true }).rotateY(Math.PI), goldRed, 0, 0, 0);   // the long handle (toward him); VESSEL_KIT_702: אותה המחתה שבידו
+        part(panPut, tm_vkCoals(0.34, 0.4, 0.06, 84, 9), coalV, 0, 0.022, 0);
         panPut.rotation.y = Math.PI / 2; panPut.position.set(KKX.stone + 0.5, KK_TOP, 0);
         const spoonPut = new Group(); KKG.add(spoonPut);
-        part(spoonPut, new BoxGeometry(0.035, 0.03, 0.3), M2.gold, 0, 0.02, -0.14);
-        noP(H2.lathe(spoonPut, [[0, 0], [0.06, 0], [0.13, 0.07], [0.145, 0.085], [0.12, 0.085], [0.05, 0.03], [0, 0.03]], M2.gold, 0, 0, 0.08, 16));
+        { const vg = tm_vgold(M2.gold);   // VESSEL_KIT_702: אותה הכף
+          part(spoonPut, mergeGeometries([tm_vkTube([[0, 0.02, -0.3], [0, 0.026, -0.2], [0, 0.035, -0.1], [0, 0.04, -0.03]], (u) => 0.02 * (1 - 0.18 * u), { seg: 12, rad: 12 }), new SphereGeometry(0.027, 14, 10).translate(0, 0.02, -0.31)]), vg, 0, 0.006, 0);
+          part(spoonPut, tm_vkDish(0.146, 0.085, 0.085), vg, 0, 0, 0.08); }
         spoonPut.rotation.y = Math.PI / 2; spoonPut.position.set(KKX.stone + 0.4, KK_TOP, 0.62);
         const heapOn = part(KKG, new SphereGeometry(0.11, 12, 8), incM, KKX.stone + 0.36, KK_TOP + 0.08, 0);   // "לפנים במחתה" - on its far side
         // POWDER_700 (דיווח משתמש באוצריא, 18.12.2026, שהעביר יוני: ״הנחת הקטורת נעשית בזריקה על הגחלים, צריך להדגים איך הוא מפזר את

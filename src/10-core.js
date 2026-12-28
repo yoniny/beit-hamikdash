@@ -496,6 +496,8 @@
   function goldKindCopy(mat, kind) { const c = mat.clone(); c.userData = {}; return goldKind(c, kind); }
   //@@include copper
   //@@include vessel-kit
+  //@@include cloth-kit
+  //@@include kine
   //@@include char-log
   //@@include water
   var M = {

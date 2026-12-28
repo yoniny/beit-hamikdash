@@ -189,5 +189,17 @@
         return api;
       };
       make.HOLD = HOLD;
+      // BIRD_STILL_702: עוף של רקע, שאינו זז (הגוזלות שמאחורי סלי הביכורים): כל חלקיו גוף אחד בחומר אחד. b - עוף שכבר הועמד; מחזירה { geo, mat }, במידות ובמסגרת של העוף (ס״מ)
+      make.still = (b) => {
+        b.g.updateMatrixWorld(true); const inv = b.g.matrixWorld.clone().invert(), out = [];
+        b.g.traverse((q) => {
+          if (!q.isMesh) return; for (let p = q; p && p !== b.g; p = p.parent) if (!p.visible) return;
+          const g = q.geometry.index ? q.geometry.toNonIndexed() : q.geometry.clone(), n = g.attributes.position.count, k = q.material.color, src = q.material.vertexColors ? g.attributes.color : null, c = new Float32Array(n * 3), h = new BufferGeometry();
+          g.applyMatrix4(new Matrix4().multiplyMatrices(inv, q.matrixWorld));
+          for (let i = 0; i < n; i++) { c[i * 3] = k.r * (src ? src.getX(i) : 1); c[i * 3 + 1] = k.g * (src ? src.getY(i) : 1); c[i * 3 + 2] = k.b * (src ? src.getZ(i) : 1); }
+          h.setAttribute("position", g.attributes.position); h.setAttribute("normal", g.attributes.normal); h.setAttribute("color", new Float32BufferAttribute(c, 3)); out.push(h);
+        });
+        return { geo: mergeGeometries(out), mat: CACHE.mV };
+      };
       return make;
     })();

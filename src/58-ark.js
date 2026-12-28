@@ -12,7 +12,7 @@
     //@@include hand
     //@@include strap
     //@@include priest-kit
-    return (ark_kit.kit = { FS, HEAD_Y, HAT_Y, SH_X, SH_Y, UP, FORE, HR, HS, EYE, ER, TAU, rnd, sstep, spl, surf, sph, at, rot, white, flatUV, cnv, WAIST, gRobeLow, gRobeUp,
+    return (ark_kit.kit = { FS, HEAD_Y, HAT_Y, SH_X, SH_Y, UP, FORE, HR, HS, EYE, ER, TAU, rnd, sstep, spl, surf, sph, at, rot, white, sleeveUp, sleeveFo, clothMat, flatUV, cnv, WAIST, gRobeLow, gRobeUp,
       BODY, bX, bZ, gRobeBody, gSash, gHat, gCap, headOn, hairGeo, handRaw, handWr, handAt, footGeo, mat, mRobe, mSkin, mHand, mHat, mFace, mEye, mSashDyed, mSashWhite,
       mBeards, texHair, MIG, TEF, tefSet, tefOn, tefArm, tefHand, gTefR, mTef, kidHands, kidHZ, kidLegs, kidBody });   // HANDS_K: kidBody (KIDDUSH_CROUCH_K)   // MIGBAAT_A2, TEFILLIN_A2 (ARK_TEF_M: the ark's priests too - with them)
   }
@@ -21,9 +21,8 @@
   function ark_kitArms() {
     if (ark_kitArms.kg) return ark_kitArms.kg;
     const K = ark_kit(), FS = K.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => K.white(q);
-    const upper = (up) => sc(mergeGeometries([W1(K.sph(0.07, 0.07, 0.07, 14, 10)), W1(K.at(new CylinderGeometry(0.07, 0.058, up / FS, 14), 0, -up / FS / 2, 0)),
-      W1(K.at(K.sph(0.058, 0.058, 0.058, 12, 8), 0, -up / FS, 0))]), FS);
-    const fore = (fo) => sc(W1(K.at(new CylinderGeometry(0.056, 0.046, fo / FS, 14), 0, -fo / FS / 2, 0)), FS);
+    const upper = (up) => sc(K.sleeveUp(up / FS).clone(), FS);   // CLOTH_702
+    const fore = (fo) => sc(K.sleeveFo(fo / FS).clone(), FS);
     const hand = (side, fo, pose) => sc(K.at(K.handRaw(side, pose), 0, -(fo / FS + 0.045), 0), FS);
     const foot = (side) => sc(K.footGeo(side).translate(-side * 0.1, 0, 0), FS);
     const P = { sx: K.SH_X * FS, sy: K.SH_Y * FS, up: K.UP * FS, fo: K.FORE * FS };

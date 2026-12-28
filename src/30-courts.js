@@ -839,9 +839,10 @@
       };
       // RINGS_OFF_482: no rings (CRT_SLAUGHTER above) - the floor between the altar and the tables is open
       // the eight marble tables: a slab on four legs, two lines of four running north-south
-      const tw = SL.tableW, td = SL.tableD, th = SL.tableH, legW = 0.2, slab = 0.25;
-      const tableParts = [H2.uvWorldBox(new BoxGeometry(tw, slab, td), tw, slab, td).translate(0, th - slab / 2, 0)];
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) tableParts.push(H2.uvWorldBox(new BoxGeometry(legW, th - slab, legW), legW, th - slab, legW).translate(sx * (tw / 2 - legW / 2 - 0.1), (th - slab) / 2, sz * (td / 2 - legW / 2 - 0.1)));
+      // VESSEL_KIT_702 (יוני, 27.12.2026: ״תיקון ושיפוור אלמנטים!״): השולחנות, הננסין, קורות הארז והאונקליות - מערכת הכלים, כמו בבית שני. המידות והמקומות - כמו שהיו
+      const tw = SL.tableW, td = SL.tableD, th = SL.tableH, slab = 0.25;
+      const tableParts = [tm_vkTop(tw, slab, td).translate(0, th - slab, 0)];
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) tableParts.push(tm_vkLeg(th - slab, 0.115).translate(sx * (tw / 2 - 0.2), 0, sz * (td / 2 - 0.2)));
       const tableAt = [];
       for (const tz of SL.tableRows) for (const tx of SL.tableCols) tableAt.push([tx, AZ, tz]);
       const tableGeo = mergeGeometries(tableParts);
@@ -851,16 +852,12 @@
       // above the floor) on the east, north and south faces; each hook a rod out of the face with an upturned tip
       const pillarAt = [];
       for (const pz of SL.pillarRows) for (const px of SL.pillarCols) pillarAt.push([px, AZ, pz]);
-      inst(H2.uvWorldBox(new BoxGeometry(SL.pillarW, SL.pillarH, SL.pillarW), SL.pillarW, SL.pillarH, SL.pillarW).translate(0, SL.pillarH / 2, 0), M2.stoneSmooth, pillarAt, "slaughterPillars", true, layG.book);
-      inst(H2.uvWorldBox(new BoxGeometry(SL.postW, SL.postH, SL.postW), SL.postW, SL.postH, SL.postW).translate(0, SL.pillarH + SL.postH / 2, 0), M2.cedar, pillarAt, "slaughterPosts", true, layG.book);
-      const hookParts = [], rodL = 0.32, tipL = 0.2, hr = 0.035;
-      for (const [dx, dz] of [[1, 0], [0, -1], [0, 1]]) for (const hy of SL.hookY) {          // the east, north and south faces
-        const rod = new CylinderGeometry(hr, hr, rodL, 8);
-        if (dx) rod.rotateZ(Math.PI / 2); else rod.rotateX(Math.PI / 2);                        // the rod along x or along z
-        rod.translate(dx * (SL.postW / 2 + rodL / 2 - 0.02), hy, dz * (SL.postW / 2 + rodL / 2 - 0.02));
-        hookParts.push(rod);
-        hookParts.push(new CylinderGeometry(hr, hr, tipL, 8).translate(dx * (SL.postW / 2 + rodL - 0.02), hy + tipL / 2 - hr, dz * (SL.postW / 2 + rodL - 0.02)));
-      }
+      const lowStone = tm_vkStone(SL.pillarW * 0.52, SL.pillarW * 0.46, SL.pillarH), postG = tm_vkPost(SL.postW, SL.postH).translate(0, SL.pillarH, 0);
+      inst(lowStone, M2.stoneSmooth, pillarAt, "slaughterPillars", true, layG.book);
+      inst(postG, M2.cedar, pillarAt, "slaughterPosts", true, layG.book);
+      const hook0 = tm_vkHook(0.34, 0.2, 0.045), hookAt = (dx, dz, off, hy) => hook0.clone().rotateY(dz ? -dz * Math.PI / 2 : dx < 0 ? Math.PI : 0).translate(dx * off, hy, dz * off);
+      const hookParts = [];
+      for (const [dx, dz] of [[1, 0], [0, -1], [0, 1]]) for (const hy of SL.hookY) hookParts.push(hookAt(dx, dz, SL.postW / 2, hy));   // the east, north and south faces
       const hookGeo = mergeGeometries(hookParts);
       // 1.3.4 (the user, 10.11.2026: "תוסיף כפתור לאונקליות"; as the Second Temple plugin 1.9.2): every hooks' instance has a twin in a
       // floating colour, lit by the button "האונקליות" (below) for 15 s
@@ -884,22 +881,16 @@
       // 1.0.1-L (A5, A6): the Meiri's layout - the same places, a taller stone, short beams from pillar to pillar along each row, hooks on the beams
       {
         const BM = CRT_SLAUGHTER_BEAM, by = BM.pillarH, span = SL.pillarCols[1] - SL.pillarCols[0];
-        inst(H2.uvWorldBox(new BoxGeometry(SL.pillarW, by, SL.pillarW), SL.pillarW, by, SL.pillarW).translate(0, by / 2, 0), M2.stoneSmooth, pillarAt, "slaughterPillars-meiri", true, layG.meiri);
+        inst(tm_vkStone(0.42, 0.35, by), M2.stoneSmooth, pillarAt, "slaughterPillars-meiri", true, layG.meiri);
         const beamAt = [], beamHookAt = [];
         for (const pz of SL.pillarRows) for (let i = 0; i + 1 < SL.pillarCols.length; i++) {
           beamAt.push([SL.pillarCols[i] + span / 2, AZ, pz]);
           for (let k = 1; k <= BM.hooksPerSpan; k++) beamHookAt.push([SL.pillarCols[i] + k * span / (BM.hooksPerSpan + 1), AZ, pz]);
         }
-        inst(H2.uvWorldBox(new BoxGeometry(span - 0.04, BM.beamH, BM.beamW), span - 0.04, BM.beamH, BM.beamW).translate(0, by + BM.beamH / 2, 0), M2.cedar, beamAt, "slaughterBeams", true, layG.meiri);
+        inst(tm_vkPost(BM.beamW, span - 0.04).translate(0, -(span - 0.04) / 2, 0).rotateZ(Math.PI / 2).translate(0, by + BM.beamH / 2, 0), M2.cedar, beamAt, "slaughterBeams", true, layG.meiri);
         // one hook on each side and one under the beam ("בשני הצדדים ושטח התחתון")
-        const parts = [];
-        for (const dz of [-1, 1]) {
-          const hy = by + BM.beamH / 2;
-          parts.push(new CylinderGeometry(hr, hr, rodL, 8).rotateX(Math.PI / 2).translate(0, hy, dz * (BM.beamW / 2 + rodL / 2 - 0.02)));
-          parts.push(new CylinderGeometry(hr, hr, tipL, 8).translate(0, hy + tipL / 2 - hr, dz * (BM.beamW / 2 + rodL - 0.02)));
-        }
-        parts.push(new CylinderGeometry(hr, hr, rodL, 8).translate(0, by - rodL / 2 + 0.02, 0));
-        parts.push(new CylinderGeometry(hr, hr, tipL, 8).rotateX(Math.PI / 2).translate(0, by - rodL + 0.02, tipL / 2));
+        const parts = [hookAt(0, -1, BM.beamW / 2, by + BM.beamH / 2), hookAt(0, 1, BM.beamW / 2, by + BM.beamH / 2)];
+        parts.push(hook0.clone().rotateZ(-Math.PI / 2).rotateY(-Math.PI / 2).translate(0, by, 0));
         twin(inst(mergeGeometries(parts), ironSl, beamHookAt, "slaughterHooks-meiri", false, layG.meiri));
       }
       // SLAUGHTER_SPLIT_211 (the user, 14-15.11.2026: the option "ראבי״ה והגר״א — שורה אחת" joined two readings that are not one; his
@@ -923,11 +914,11 @@
       {
         const R = CRT_SLAUGHTER_ROW, tw2 = R.tableW, td2 = R.tableD, TZ = SL.tablesZ0 - 4 - td2 / 2, PZ = SL.tablesZ0 - 4 - td2 - 4 - SL.pillarW / 2;   // -41.5 and -47 (until RINGS_OFF_482 -47 and -52.5)
         const rowAt = R.cols.map((x) => [x, AZ, PZ]);
-        const t2 = [H2.uvWorldBox(new BoxGeometry(tw2, slab, td2), tw2, slab, td2).translate(0, th - slab / 2, 0)];
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) t2.push(H2.uvWorldBox(new BoxGeometry(legW, th - slab, legW), legW, th - slab, legW).translate(sx * (tw2 / 2 - legW / 2 - 0.05), (th - slab) / 2, sz * (td2 / 2 - legW / 2 - 0.1)));
+        const t2 = [tm_vkTop(tw2, slab, td2).translate(0, th - slab, 0)];
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) t2.push(tm_vkLeg(th - slab, 0.1).translate(sx * (tw2 / 2 - 0.15), 0, sz * (td2 / 2 - 0.18)));
         inst(mergeGeometries(t2), M2.marble, R.cols.map((x) => [x, AZ, TZ]), "slaughterTables-raavyah", true, layG.raavyah);
-        inst(H2.uvWorldBox(new BoxGeometry(SL.pillarW, SL.pillarH, SL.pillarW), SL.pillarW, SL.pillarH, SL.pillarW).translate(0, SL.pillarH / 2, 0), M2.stoneSmooth, rowAt, "slaughterPillars-raavyah", true, layG.raavyah);
-        inst(H2.uvWorldBox(new BoxGeometry(SL.postW, SL.postH, SL.postW), SL.postW, SL.postH, SL.postW).translate(0, SL.pillarH + SL.postH / 2, 0), M2.cedar, rowAt, "slaughterPosts-raavyah", true, layG.raavyah);
+        inst(lowStone, M2.stoneSmooth, rowAt, "slaughterPillars-raavyah", true, layG.raavyah);
+        inst(postG, M2.cedar, rowAt, "slaughterPosts-raavyah", true, layG.raavyah);
         twin(inst(hookGeo, ironSl, rowAt, "slaughterHooks-raavyah", false, layG.raavyah));
       }
       {
@@ -935,20 +926,17 @@
         // ran on to z -59.5 and would have gone into the hall (its south face z -58); ending at z -57 it stands clear of it, an amah.
         const PW = 0.5, GXG = scx, Z0 = SL.tablesZ0 - 4, ZP0 = Z0 - 4 - PW / 2, ZP1 = wallIn + 8 + PW / 2, STEP = (ZP0 - ZP1) / 7;   // the eighth table -40.5..-44.5; the pillars' centres -44.75 .. -56.75, 1.71 apart
         const colAt = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [GXG, AZ, ZP0 - i * STEP]);
-        inst(H2.uvWorldBox(new BoxGeometry(PW + 0.1, SL.pillarH, PW + 0.1), PW + 0.1, SL.pillarH, PW + 0.1).translate(0, SL.pillarH / 2, 0), M2.stoneSmooth, colAt, "slaughterPillars-gra", true, layG.gra);
-        inst(H2.uvWorldBox(new BoxGeometry(PW, SL.postH, PW), PW, SL.postH, PW).translate(0, SL.pillarH + SL.postH / 2, 0), M2.cedar, colAt, "slaughterPosts-gra", true, layG.gra);
+        inst(tm_vkStone(0.32, 0.285, SL.pillarH), M2.stoneSmooth, colAt, "slaughterPillars-gra", true, layG.gra);
+        inst(tm_vkPost(PW, SL.postH).translate(0, SL.pillarH, 0), M2.cedar, colAt, "slaughterPosts-gra", true, layG.gra);
         const ew = [];
-        for (const dx of [-1, 1]) for (const hy of SL.hookY) {
-          ew.push(new CylinderGeometry(hr, hr, rodL, 8).rotateZ(Math.PI / 2).translate(dx * (PW / 2 + rodL / 2 - 0.02), hy, 0));
-          ew.push(new CylinderGeometry(hr, hr, tipL, 8).translate(dx * (PW / 2 + rodL - 0.02), hy + tipL / 2 - hr, 0));
-        }
+        for (const dx of [-1, 1]) for (const hy of SL.hookY) ew.push(hookAt(dx, 0, PW / 2, hy));
         twin(inst(mergeGeometries(ew), ironSl, colAt, "slaughterHooks-gra", false, layG.gra));
         const tl = Math.max(0.45, STEP - (PW + 0.1) - 0.08), thS = 1.0;
-        const small = [H2.uvWorldBox(new BoxGeometry(1.2, 0.2, tl), 1.2, 0.2, tl).translate(0, thS - 0.1, 0)];
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) small.push(H2.uvWorldBox(new BoxGeometry(0.12, thS - 0.2, 0.12), 0.12, thS - 0.2, 0.12).translate(sx * 0.5, (thS - 0.2) / 2, sz * (tl / 2 - 0.07)));
+        const small = [tm_vkTop(1.2, 0.2, tl).translate(0, thS - 0.2, 0)];
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) small.push(tm_vkLeg(thS - 0.2, 0.075).translate(sx * 0.48, 0, sz * (tl / 2 - 0.1)));
         inst(mergeGeometries(small), M2.marble, [0, 1, 2, 3, 4, 5, 6].map((i) => [GXG, AZ, ZP0 - (i + 0.5) * STEP]), "slaughterTables-gra", true, layG.gra);
-        const big = [H2.uvWorldBox(new BoxGeometry(1.2, slab, 4), 1.2, slab, 4).translate(0, th - slab / 2, 0)];
-        for (const sx of [-1, 1]) for (const sz of [-1, 0, 1]) big.push(H2.uvWorldBox(new BoxGeometry(legW, th - slab, legW), legW, th - slab, legW).translate(sx * 0.45, (th - slab) / 2, sz * 1.8));
+        const big = [tm_vkTop(1.2, slab, 4).translate(0, th - slab, 0)];
+        for (const sx of [-1, 1]) for (const sz of [-1, 0, 1]) big.push(tm_vkLeg(th - slab, 0.1).translate(sx * 0.45, 0, sz * 1.8));
         inst(mergeGeometries(big), M2.marble, [[GXG, AZ, Z0 - 2]], "slaughterTable8-gra", true, layG.gra);
       }
       // the switch (1.0.1-L, A5, A6): the UI's opinion row sets it; default "book"
