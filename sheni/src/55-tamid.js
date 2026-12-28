@@ -503,25 +503,25 @@
     // רק כשהעמדה דולקת); מקומן במספרי הבית, כמו המבט (WARP - כמו שאר התוויות)
     const EXH_LAYER = new Group(); EXH_LAYER.name = "tamidExhibitLayer"; EXH_LAYER.visible = false; ctx2.scene.add(EXH_LAYER); ctx2.layers.tamidExhibit = EXH_LAYER;
     const exhPos = (i) => [EXH_AT[0] + i * EXH_SP, EXH_AT[1] + EXH_H, EXH_AT[2]];
-    EXH_LIST.forEach((e, i) => { const p = exhPos(i); ctx2.labels.push({ text: e.name, x: p[0], y: p[1] + 3.9, z: p[2] - 0.6, size: 1.0, layer: "tamidExhibit" }); });
+    // EXH_CENTER_702 (C-019, C-021, הסריקה הכללית): העמדה כולה זזה כגוף אחד, והמבטים והתוויות מועברים כל אחד לפי מקומו (WARP) - ולכן המבט זז פעמיים, ותוויות שני הכלים האחרונים (״קלתות״,
+    // ״הכינור״) עמדו חמש אמות מן הכלי. exhUn - מן המקום המוצג אל מספרי הבית שמהם הוא נוצר (בחיפוש חוצה: ההזזה אינה אחידה, אבל עולה תמיד)
+    const exhUn = (q) => {
+      const h = q.slice();
+      if (typeof WARP === "undefined" || !WARP.on) return h;
+      for (const ax of [0, 2]) { let lo = q[ax] - 12, hi = q[ax] + 12; for (let i = 0; i < 40; i++) { h[ax] = (lo + hi) / 2; if (h[ax] + WARP.d(h[0], h[2])[ax ? 1 : 0] < q[ax]) lo = h[ax]; else hi = h[ax]; } }
+      return h;
+    };
+    { const c = [EXH_AT[0] + (EXH_LIST.length - 1) * EXH_SP / 2, EXH_AT[1], EXH_AT[2]]; let o = [0, 0]; try { const q = WARP.p(c); o = [q[0] - c[0], q[2] - c[2]]; } catch (_) {}   // הזזת העמדה, כמו ב־build
+      EXH_LIST.forEach((e, i) => { const p = exhPos(i), q = exhUn([p[0] + o[0], p[1] + 3.9, p[2] + o[1] - 0.6]); ctx2.labels.push({ text: e.name, x: q[0], y: q[1], z: q[2], size: 1.0, layer: "tamidExhibit" }); }); }
     const EXH = {
       g: null, on: false, list: EXH_LIST,
       // (במספרי הבית: התפריט מעביר את המבט דרך WARP, והעמדה נבנית במקומות שאחרי WARP.p - שניהם נפגשים)
       // EXH_FLY_700 (יוני, 17.12.2026: ״במקל מופיע הסירות... במגרפה מופיע הסכין״): המבט כוון אל exhPos(i), בלי ההזזה של העמדה כולה
       // (WARP - g.position) ובלי מרכז הכלים עצמם; עכשיו - אל מרכז הכלים כפי שהם עומדים (centers, נמדד בבנייה), וגובה המבט לפי גובהם
       centers: {},
-      // EXH_CENTER_702 (C-019, C-021, הסריקה הכללית): המקומות שלמטה (flyShown) נמדדים כפי שהם מוצגים, והטיסה (90-entry.js flyTo) מעבירה כל מבט דרך WARP.p - ולכן הוא זז
-      // פעמיים: 2.5 אמות מזרחה מן הכלי, אל הרווח שבינו ובין הכלי הבא, ובכלי האחרון 7.5, מחוץ לתמונה. כאן - מן המקום המוצג אל מספרי הבית שמהם הוא נוצר (בחיפוש חוצה:
-      // ההזזה אינה אחידה, אבל עולה תמיד)
-      fly(k) {
-        const un = (q) => {
-          const h = q.slice();
-          if (typeof WARP === "undefined" || !WARP.on) return h;
-          for (const ax of [0, 2]) { let lo = q[ax] - 12, hi = q[ax] + 12; for (let i = 0; i < 40; i++) { h[ax] = (lo + hi) / 2; if (h[ax] + WARP.d(h[0], h[2])[ax ? 1 : 0] < q[ax]) lo = h[ax]; else hi = h[ax]; } }
-          return h;
-        }, f = this.flyShown(k);
-        return { pos: un(f.pos), target: un(f.target) };
-      },
+      // EXH_CENTER_702: המקומות שלמטה (flyShown) נמדדים כפי שהם מוצגים, והטיסה (90-entry.js flyTo) מעבירה כל מבט דרך WARP.p - ולכן הוא עמד 2.5 אמות מזרחה מן הכלי, ברווח שבינו ובין
+      // הכלי הבא, ובכלי האחרון 7.5, מחוץ לתמונה
+      fly(k) { const f = this.flyShown(k); return { pos: exhUn(f.pos), target: exhUn(f.target) }; },
       flyShown(k) {
         const C = this.centers[k];
         if (C && C.h < 0.75) return { pos: [C.x, C.top + 3.7, C.z + 3.5], target: [C.x, C.y, C.z + 0.1] };   // EXH_LOW_702: כלי שמונח שטוח (המקל, הפקיע, המפתחות, הסכין) - המבט מלמעלה ומקרוב, אחרת רואים רק את צדו הדק
