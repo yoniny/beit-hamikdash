@@ -204,10 +204,10 @@
     const shG = grp("shofarot", true);
     {
       const prof = [[0, 0], [0.52, 0], [0.56, 0.08], [0.52, 0.45], [0.44, 0.85], [0.33, 1.15], [0.24, 1.32], [0.2, 1.4], [0, 1.4]].map(([r, y]) => new Vector2(r, y));
-      const body = new LatheGeometry(prof, 20);
+      const body = tm_shofarBodyG();   // SPIN_702 (הצדודית כמו prof, מעוגלת)
       const neckCurve = new CatmullRomCurve3([new Vector3(0, 1.36, 0), new Vector3(0, 1.62, 0), new Vector3(0.12, 1.86, 0), new Vector3(0.38, 1.98, 0)]);
-      const neck = new TubeGeometry(neckCurve, 16, 0.15, 10, false);
-      const lip = new TorusGeometry(0.15, 0.04, 6, 16);
+      const neck = new TubeGeometry(neckCurve, 24, 0.15, 24, false);
+      const lip = new TorusGeometry(0.15, 0.04, 10, 28);
       // CHAMBERS_EAST_N2 (fix-n2): the Pinchas chamber now stands in the court of Israel (z -28.5..-19.5), so the thirteen chests stand in two
       // columns (x 85.5 and 88), seven rows 1.5 apart, from z -9.5 to -18.5 (one column, z -9.5..-34.7, until now)
       const X0 = 86.5, Z0 = -9.5, DZ = -1.5;   // the court of Israel's floor, east of the duchan (fix-b2, 22.11.2026, at fix-a2's request: the duchan and its steps moved 3 amot west, to touch the priests' court, x 82.5..85 - 84.0 until now stood on them)
@@ -1386,10 +1386,7 @@
         for (const f of [p, t1, t2, t3, t4, t5, t6]) DG.add(f.g);
         // the golden flask (its form - a model choice), in his right hand
         const gold = tm_vgold(ctx2.M && ctx2.M.gold);   // SILVER_SEEN_702: כלי של זהב, כזהב שבשאר ההדגמות
-        const jugGeo = () => mergeGeometries([   // SHILOACH_CHALAMISH_B2: a golden jug, with a handle and a lip, as Chalamish draws it (pp. 12-14)
-          new LatheGeometry([[0.001, 0], [0.065, 0], [0.105, 0.045], [0.118, 0.12], [0.098, 0.19], [0.05, 0.235], [0.044, 0.27], [0.062, 0.3], [0.001, 0.3]].map(([r, y]) => new Vector2(r, y)), 20),
-          new TorusGeometry(0.075, 0.013, 6, 14, Math.PI * 1.15).rotateZ(-Math.PI * 0.62).translate(-0.1, 0.17, 0),
-          new ConeGeometry(0.03, 0.08, 8, 1, true).rotateZ(-Math.PI / 2.6).translate(0.07, 0.29, 0)]);
+        const jugGeo = () => tm_goldFlaskG();   // SHILOACH_CHALAMISH_B2: a golden jug, with a handle and a lip, as Chalamish draws it (pp. 12-14); FLASK_702
         const flask = new Mesh(jugGeo(), gold);
         flask.castShadow = true;
         flask.userData.noPick = true;
@@ -5910,12 +5907,15 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // SHUK_REAL_503: כד ככד (מחרטה: רגל צרה, כרס מלאה, צוואר ושפה) וסל קלוע (מחרטה, דפנו
         // מפוספס במרקם קלוע); מידותיהם באמות
         const JAR = [[0, 0], [0.09, 0], [0.12, 0.05], [0.22, 0.22], [0.25, 0.36], [0.22, 0.5], [0.11, 0.62], [0.08, 0.7], [0.1, 0.74], [0.085, 0.76]].map(([r, y]) => new Vector2(r, y));
-        const jar = (bag, m, k, x, y, z) => addTo(bag, m, new LatheGeometry(JAR, 14).scale(k, k, k).translate(x, y, z));
+        const JARG = (() => { const h = tm_vkTube([[0.095, 0.69, 0], [0.19, 0.7, 0], [0.245, 0.58, 0], [0.225, 0.46, 0]], () => 0.018, { rad: 6, seg: 10 }), r = new TorusGeometry(0.088, 0.012, 6, 24).rotateX(Math.PI / 2).translate(0, 0.655, 0); return mergeGeometries([tm_vkSpin(JAR.map((v) => [Math.max(0.001, v.x), v.y]), 26, 3), h, h.clone().rotateY(Math.PI), r]); })();   // SPIN_702: כרס מעוגלת, טבעת בצוואר ושתי ידיות
+        const jar = (bag, m, k, x, y, z) => addTo(bag, m, JARG.clone().rotateY(((x * 7.3 + z * 3.1) % 6.28)).scale(k, k, k).translate(x, y, z));
         const mBasket = tm_wickerMat(0xbb9258), weaveS = tm_vkBasket([[0.4, 0.02], [0.5, 0.3], [0.515, 0.34]], { n: 18, rows: 7, k: 2, amp: 0.016, rim: { R: 0.52, y: 0.345, r: 0.03 } });   // WICKER_702
         const basket = (bag, k, x, y, z) => addTo(bag, mBasket, weaveS.clone().scale(k, k, k).translate(x, y, z));
         const MEAT = [[0, 0], [0.07, -0.02], [0.1, -0.12], [0.2, -0.35], [0.27, -0.62], [0.25, -0.85], [0.15, -1.02], [0, -1.06]].map(([r, y]) => new Vector2(r, y));
         const mMeat2 = std(0x9b3a2c, { roughness: 0.6 });   // (מוחלף למטה בבשר בעל המרקם)
         const SACK = [[0, 0], [0.46, 0.02], [0.55, 0.3], [0.52, 0.9], [0.3, 1.2], [0.14, 1.32], [0.2, 1.42], [0.1, 1.48], [0, 1.48]].map(([r, y]) => new Vector2(r, y));
+        // SPIN_702: שק - בד רפוי: קפלים אנכיים שמתכנסים אל הקשר, ובטן שנשענת על הרצפה (עד כאן גוף חלק של מחרטה)
+        const SACKG = (() => { const g3 = tm_vkSpin(SACK.map((v) => [Math.max(0.001, v.x), v.y]), 40, 3), P3 = g3.attributes.position; for (let i = 0; i < P3.count; i++) { const x3 = P3.getX(i), y3 = P3.getY(i), z3 = P3.getZ(i), a3 = Math.atan2(z3, x3), w3 = Math.max(0, Math.min(1, (y3 - 0.55) / 0.6)), f3 = 1 + Math.sin(a3 * 9 + Math.sin(a3 * 2) * 1.4) * (0.012 + 0.075 * w3) + Math.sin(a3 * 3 + 1) * 0.035 * (1 - w3); P3.setXYZ(i, x3 * f3, y3 + Math.sin(a3 * 2 + 0.7) * 0.03 * w3, z3 * f3); } return tm_spinNormals(g3); })();
         const sk = document.createElement("canvas"); sk.width = sk.height = 64; { const g2 = sk.getContext("2d"); g2.fillStyle = "#b9a47c"; g2.fillRect(0, 0, 64, 64); g2.strokeStyle = "rgba(90,70,40,0.35)"; for (let k = 0; k < 64; k += 3) { g2.beginPath(); g2.moveTo(k, 0); g2.lineTo(k, 64); g2.stroke(); g2.beginPath(); g2.moveTo(0, k); g2.lineTo(64, k); g2.stroke(); } }
         const skT = tmSrgb(new CanvasTexture(sk)); skT.wrapS = skT.wrapT = 1000; skT.repeat.set(4, 3);
         const mSack = new MeshStandardMaterial({ map: skT, roughness: 1 });
@@ -5958,6 +5958,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const FLASK = [[0, 0], [0.06, 0], [0.08, 0.05], [0.08, 0.14], [0.03, 0.2], [0.025, 0.28], [0.035, 0.3], [0, 0.3]].map(([r, y]) => new Vector2(r, y));
         const mGlassG = std(0x6f8f74, { roughness: 0.25, metalness: 0.1 }), mGlassB = std(0x5a6f99, { roughness: 0.25, metalness: 0.1 }), mSilver = tm_silver();
         const BOWL = [[0, 0], [0.14, 0], [0.24, 0.05], [0.3, 0.14], [0.28, 0.15], [0.2, 0.07], [0, 0.04]].map(([r, y]) => new Vector2(r, y));
+        const spin = (P, n) => tm_vkSpin(P.map((v) => [Math.max(0.001, v.x), v.y]), n, 3), FLASKG = spin(FLASK, 20), BOWLG = spin(BOWL, 26);   // SPIN_702
         const rugC = (c1, c2, c3) => { const cv2 = document.createElement("canvas"); cv2.width = 64; cv2.height = 96; const g2 = cv2.getContext("2d"); g2.fillStyle = c1; g2.fillRect(0, 0, 64, 96); g2.fillStyle = c2; g2.fillRect(6, 6, 52, 84); g2.fillStyle = c1; g2.fillRect(12, 12, 40, 72); g2.fillStyle = c3; for (let y = 20; y < 80; y += 14) { g2.beginPath(); g2.moveTo(32, y); g2.lineTo(44, y + 7); g2.lineTo(32, y + 14); g2.lineTo(20, y + 7); g2.fill(); } for (let y = 0; y < 96; y += 4) { g2.fillStyle = "rgba(255,255,255,0.08)"; g2.fillRect(0, y, 64, 1); } return new MeshStandardMaterial({ map: tmSrgb(new CanvasTexture(cv2)), roughness: 1, side: DoubleSide }); };
         const mRugs = [rugC("#7a2a22", "#d1a85a", "#1f3a5a"), rugC("#26405e", "#c9b27a", "#8a2a22"), rugC("#5d4a2a", "#a8432e", "#e0d2b0")];
         const woolTex = (c1, c2) => { const cv2 = document.createElement("canvas"); cv2.width = 32; cv2.height = 128; const g2 = cv2.getContext("2d"); g2.fillStyle = c1; g2.fillRect(0, 0, 32, 128); for (let y = 0; y < 128; y += 3) { g2.fillStyle = c2; g2.fillRect(0, y, 32, 1); } return new MeshStandardMaterial({ map: tmSrgb(new CanvasTexture(cv2)), roughness: 1 }); };
@@ -6043,7 +6044,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             for (let k = 0; k < 9; k++) hank(Wo, x0 + 1.3 + k * 0.9, fl + 3.85, zi(3.35), k, true);
             for (const sy of [1.4, 2.4]) { box(Wo, mWoodD, x0 + 0.8, x1 - 0.8, fl + sy, fl + sy + 0.08, zi(D - 1.2), zi(D - 0.5)); for (let k = 0; k < 12; k++) hank(Wo, x0 + 1.1 + k * 0.7, fl + sy + 0.13, zi(D - 0.85), k + 3, false); }
             for (let k = 0; k < 3; k++) { const bx = x0 + 2.2 + k * 2.4, bz = zi(6.0); basket(Wo, 1.1, bx, fl, bz); for (let h = 0; h < 4; h++) hank(Wo, bx - 0.2 + (h % 2) * 0.35, fl + 0.36 + Math.floor(h / 2) * 0.12, bz - 0.15 + (h % 2) * 0.1, h + k, false); }
-            for (let k = 0; k < 2; k++) { const bx = x0 + 3.4 + k * 2.4, bz = zi(7.8); addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(0.9, 0.85, 0.9).translate(bx, fl, bz)); }
+            for (let k = 0; k < 2; k++) { const bx = x0 + 3.4 + k * 2.4, bz = zi(7.8); addTo(Wo, mSack, SACKG.clone().scale(0.9, 0.85, 0.9).translate(bx, fl, bz)); }
             // GOODS_OUT_603 (יוני, 14.12.2026, 22: ״כן״ - שהסחורה תיראה מן הרחוב): לפני כל חנות פתוחה, תחת שולי הגג - בשני האופנים:
             // קורה על שני עמודים, ועליה רבעי בשר תלויים, ושולחן קטן ובו נתחים; או מוט ועליו פקעות צמר, ושני שקים. בחנות הנעולה -
             // כלום (״נועלין פתח חנותן״). המקום והכמות - בחירת מודל
@@ -6057,7 +6058,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
                 for (let k = 0; k < 3; k++) addTo(Bu, mRed, new SphereGeometry(1, 10, 6).scale(0.2, 0.1, 0.15).rotateY(k * 0.9).translate(cx + 2.2 + k * 0.42, tg + 1.43, tz)); }
               box(Wo, mWoodD, x0 + 1.0, x1 - 1.0, gM + 3.3, gM + 3.42, zo - 0.07, zo + 0.07);
               for (let k = 0; k < 7; k++) hank(Wo, x0 + 1.6 + k * 0.95, gM + 3.28, zo, k + 5, true);
-              for (let k = 0; k < 2; k++) { const bx = cx + 1.9 + k * 1.3, bz = zf + f * 1.3; addTo(Wo, mSack, new LatheGeometry(SACK, 16).scale(0.75, 0.7, 0.75).translate(bx, gAt(bx, bz), bz)); }
+              for (let k = 0; k < 2; k++) { const bx = cx + 1.9 + k * 1.3, bz = zf + f * 1.3; addTo(Wo, mSack, SACKG.clone().scale(0.75, 0.7, 0.75).translate(bx, gAt(bx, bz), bz)); }
             }
             return;
           }
@@ -6067,10 +6068,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           box(S, mStoneD, x0 + T, x1 - T - 2.6, base, fl + 1.6, cz0, cz1);   // (1.6: קרן הברך של ההולך פוגשת בו - הוא אינו נכנס לתוכו)
           const top = fl + 1.6, czm = zf - f * 0.5;
           if (kind === "rok") {
-            for (let k = 0; k < 6; k++) addTo(Gd, k % 2 ? mGlassG : mGlassB, new LatheGeometry(FLASK, 10).translate(x0 + 2.75 + k * 0.28, top, czm + f * 0.25));
+            for (let k = 0; k < 6; k++) addTo(Gd, k % 2 ? mGlassG : mGlassB, FLASKG.clone().translate(x0 + 2.75 + k * 0.28, top, czm + f * 0.25));
             balance(Gd, x0 + 5.6, top, czm);
             box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + 4.6, fl + 4.7, zi(D - 1.1), zi(D - 0.5)); for (let k = 0; k < 9; k++) jar(Gd, k % 2 ? mClay : mStoneD, 0.5, x0 + 1.2 + k * 0.95, fl + 4.7, zi(D - 0.8));
-            for (let k = 0; k < 3; k++) { const sx = x0 + 1.4 + k * 1.3, sz = zi(5.6); addTo(Gd, mSack, new LatheGeometry(SACK, 14).scale(0.6, 0.55, 0.6).translate(sx, fl, sz)); addTo(Gd, mSpice[(k + 1) % 4], new ConeGeometry(0.26, 0.2, 12).translate(sx, fl + 0.72, sz)); }
+            for (let k = 0; k < 3; k++) { const sx = x0 + 1.4 + k * 1.3, sz = zi(5.6); addTo(Gd, mSack, SACKG.clone().scale(0.6, 0.55, 0.6).translate(sx, fl, sz)); addTo(Gd, mSpice[(k + 1) % 4], new ConeGeometry(0.26, 0.2, 12).translate(sx, fl + 0.72, sz)); }
             for (let k = 0; k < 3; k++) jar(Gd, mClay, 0.85 + (k % 2) * 0.2, x0 + 1.4 + k * 0.9, top, czm);
             cyl(Gd, mStoneD, 0.32, 0.26, 0.3, x0 + 4.6, top + 0.15, czm, 14); cyl(Gd, mWoodD, 0.05, 0.06, 0.55, x0 + 4.65, top + 0.45, czm, 6, 0, 0.4);
             for (let k = 0; k < 4; k++) { const bx = x0 + 1.4 + k * 1.6, bz = zf + f * 1.0, by = gAt(bx, bz) + 0.2; basket(Gd, 1.0, bx, by, bz); addTo(Gd, mSpice[k], new ConeGeometry(0.46, 0.38, 14).translate(bx, by + 0.5, bz)); }
@@ -6082,7 +6083,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             for (let k = 0; k < 4; k++) cyl(Gd, mGold, 0.08, 0.1, 0.24, x0 + 1.5 + k * 1.4, top + 0.12, czm + f * 0.2, 10);
             box(Gd, mCloth[1], x0 + 0.9, x1 - 3.4, top, top + 0.015, czm - 0.42, czm + 0.42);   // בד כהה על הדלפק, והתכשיטים עליו
             for (let k = 0; k < 10; k++) { const q = new TorusGeometry(0.07 + (k % 3) * 0.03, 0.018, 6, 14).rotateX(Math.PI / 2); addTo(Gd, k % 3 ? mGold : mSilver, q.translate(x0 + 1.1 + k * 0.55, top + 0.03, czm - f * 0.25)); }
-            for (let k = 0; k < 3; k++) addTo(Gd, mGold, new LatheGeometry(FLASK, 10).scale(1.2, 1.1, 1.2).translate(x0 + 4.0 + k * 0.5, top + 0.015, czm + f * 0.28));
+            for (let k = 0; k < 3; k++) addTo(Gd, mGold, FLASKG.clone().scale(1.2, 1.1, 1.2).translate(x0 + 4.0 + k * 0.5, top + 0.015, czm + f * 0.28));
             balance(Gd, x1 - 3.7, top, czm);
             // שולחן העבודה שמאחור: כליו, כור ההיתוך, והמפוח ליד הכבשן
             box(Gd, mWood, x0 + 0.8, x0 + 5.5, fl + 1.2, fl + 1.32, zi(D - 1.4), zi(D - 0.55)); box(Gd, mWoodD, x0 + 0.9, x0 + 1.05, fl, fl + 1.2, zi(D - 1.3), zi(D - 0.65)); box(Gd, mWoodD, x0 + 5.25, x0 + 5.4, fl, fl + 1.2, zi(D - 1.3), zi(D - 0.65));
@@ -6091,7 +6092,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             addTo(Gd, mSack, new BoxGeometry(0.7, 0.25, 0.45).translate(x1 - 2.75, fl + 0.6, zi(D - 1.5))); cyl(Gd, mWoodD, 0.04, 0.06, 0.5, x1 - 2.25, fl + 0.6, zi(D - 1.5), 6, 0, Math.PI / 2);
           } else {   // הרוכלים: סלים, גלילי בד, חבילות; שטיחים תלויים על הכתלים, קערות, חבל, ועוד סלים על הרצפה
             for (const [sx, k] of [[x0 + T + 0.02, 0], [x1 - T - 0.02, 1]]) addTo(Gd, mRugs[(k + i + j) % 3], new PlaneGeometry(2.6, 3.6).rotateY(Math.PI / 2).translate(sx + (k ? -0.01 : 0.01), fl + 2.6, zi(5.6)));
-            for (let k = 0; k < 4; k++) for (let h = 0; h < 3 - (k % 2); h++) addTo(Gd, k % 2 ? mClay : mStoneD, new LatheGeometry(BOWL, 14).translate(x0 + 3.6 + k * 0.7, top + h * 0.06, czm));
+            for (let k = 0; k < 4; k++) for (let h = 0; h < 3 - (k % 2); h++) addTo(Gd, k % 2 ? mClay : mStoneD, BOWLG.clone().translate(x0 + 3.6 + k * 0.7, top + h * 0.06, czm));
             for (let k = 0; k < 3; k++) { basket(Gd, 0.9, x0 + 1.4 + k * 1.2, fl, zi(6.2)); basket(Gd, 0.75, x0 + 1.4 + k * 1.2, fl + 0.3, zi(6.2)); }
             addTo(Gd, mSack, new TorusGeometry(0.3, 0.09, 8, 18).rotateX(Math.PI / 2).translate(x1 - 1.5, fl + 0.09, zi(6.6))); addTo(Gd, mSack, new TorusGeometry(0.26, 0.08, 8, 18).rotateX(Math.PI / 2).translate(x1 - 1.5, fl + 0.25, zi(6.6)));
             for (let k = 0; k < 3; k++) basket(Gd, 0.7, x0 + 1.4 + k * 1.3, top, czm);

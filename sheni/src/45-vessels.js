@@ -954,12 +954,13 @@
       let coalsMesh = null;   // 2.0 (55-tamid.js)
       {
         // VESSEL_KIT_702 (tm_vkCoals): ערמת גחלים קטנה, גושים לא אחידים שלוהטים בסדקיהם ומעט אפר על גבם (עד כאן - שבעה גופים אדומים בעלי פאות). המקום והרוחב - כשהיו
-        const coals = new Mesh(tm_vkCoals(0.44, 0.37, 0.085, 58, 17), smokeParts.coalMat); coals.position.set(ax, FLA + ALT_TOP + 0.004, az - 0.13); coals.userData.noPick = true; g.add(coals);
+        // COALS_ROOF_702: הגחלים והעשן עמדו בגובה ראשי הקרנות - טפח באוויר מעל הגג; עכשיו הם על הגג עצמו (הקרנות גבוהות ממנו טפח)
+        const coals = new Mesh(tm_vkCoals(0.44, 0.37, 0.085, 58, 17), smokeParts.coalMat); coals.position.set(ax, FLA + ALT_H + 0.004, az - 0.13); coals.userData.noPick = true; g.add(coals);
         coalsMesh = coals;
       }
       const smoke = [];
       {
-        const y0 = FLA + ALT_TOP + 0.05, y1 = LV.HEI + 40 - 0.25, ht = y1 - y0;   // the Kodesh is 40 amot high (Middot 4:6)
+        const y0 = FLA + ALT_H + 0.05, y1 = LV.HEI + 40 - 0.25, ht = y1 - y0;   // the Kodesh is 40 amot high (Middot 4:6)
         for (const [mat, w0, w1] of [[smokeParts.core, 0.26, 0.72], [smokeParts.halo, 0.6, 1.5]]) {
           const geo = new PlaneGeometry(1, ht, 1, 8);
           const pp = geo.attributes.position;
@@ -974,7 +975,7 @@
           smoke.push(m);
         }
       }
-      ctx2.shared.goldenAltar = { x: ax, z: az, top: FLA + ALT_TOP, smoke, coals: coalsMesh };   // 2.0 (55-tamid.js)
+      ctx2.shared.goldenAltar = { x: ax, z: az, top: FLA + ALT_H, smoke, coals: coalsMesh };   // 2.0 (55-tamid.js)
       ctx2.animated.push((t) => {
         if (ctx2.camera) {
           const ang = Math.atan2(ctx2.camera.position.x - ax, ctx2.camera.position.z - az);
