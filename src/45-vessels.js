@@ -373,7 +373,19 @@
       [HO, B + SQ], [HO, B + SQ + RD - 0.55], [HO + 0.13, B + SQ + RD - 0.25], [HO + 0.45, B + SQ + RD - 0.02], [HO + 0.73, B + SQ + RD + 0.1],
       [HO + 0.63, B + SQ + RD + 0.14], [HO + 0.33, B + SQ + RD + 0.02], [HO, B + SQ + RD - 0.22], [HI + 0.02, B + SQ + RD - 0.5],
       [HI, B + SQ + RD - 0.7], [HI, B + SQ]
-    ], BRS, 0, 0, 0, 48);
+    ], BRS, 0, 0, 0, 96);   // SEA_FORM_702: 96 צלעות (היו 48)
+    // SEA_FORM_702: שוליים יצוקים - חבל עגול בתחתית החלק המרובע ובראשו, שני פסים דקים שביניהם שני טורי הפקעים, פינות מעוגלות, וטבעת במקום שבו העגול יושב על המרובע (עד כאן -
+    // תיבה חדת פינות וגליל חלק). מידות הים אינן משתנות: הכול מחוץ לדופן, עד 0.07 אמה. בחירת מודל
+    try {
+      const E = [], bead = (r, y, o) => { for (const [ry, x, z] of [[0, 0, 1], [0, 0, -1], [1, 1, 0], [1, -1, 0]]) { const g = new CylinderGeometry(r, r, 2 * o, 14, 1).rotateZ(Math.PI / 2); if (ry) g.rotateY(Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * r * 6.28, uv.getY(i) * 2 * o); E.push(g.translate(x * o, y, z * o)); } for (const sx of [-1, 1]) for (const sz of [-1, 1]) E.push(new SphereGeometry(r, 14, 10).translate(sx * o, y, sz * o)); };
+      const ring = (R, y, r) => { const g = new TorusGeometry(R, r, 10, 96).rotateX(Math.PI / 2).translate(0, y, 0), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * R * 6.28, uv.getY(i) * r * 6.28); E.push(g); };
+      bead(0.085, B - T + 0.085, HO - 0.015); bead(0.03, B + 0.13, HO + 0.004); bead(0.03, B + 2.03, HO + 0.004); bead(0.03, B + 2.955, HO - 0.004); bead(0.075, B + SQ - 0.045 + 0.02, HO - 0.03);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) E.push(new CylinderGeometry(0.06, 0.06, SQ, 14, 1).translate(sx * (HO - 0.035), B + SQ / 2, sz * (HO - 0.035)));
+      ring(HO + 0.012, B + SQ + 0.05, 0.062); ring(HO + 0.004, B + SQ + 0.16, 0.026); ring(HO + 0.004, B + SQ + RD - 0.63, 0.028);
+      const em = new Mesh(tm_mgN(E), BRS); em.castShadow = em.receiveShadow = true; em.name = "sea-edges"; sea.add(em);
+    } catch (e) {
+      console.warn("[vessels] sea edges skipped", e);
+    }
     // 1.0.1-L (the user: "על שפת הים של שלמה צריך להיות עיטור שושנים דק"): a thin flat frieze of lilies on the flare's outer face - I Kings 7:26
     // "ושפתו כמעשה שפת כוס פרח שושן", Rashi "שאצל פיו היה דק ומרקע ומרדד": drawn, not raised (vsl_motif "lily", as on the bases). A second surface
     // 0.012 outside the flare, following its profile. The number of lilies (48) and their height (the flare's) are model choices.
@@ -400,19 +412,21 @@
     // Rashi "בשלש אמות תחתונות שהיו מרבעות"; Radak: eggs with oxen faces; the book draws them at the top of the square part). Rows at 2.3 and
     // 2.7 above the basin floor, one every half amah = 80 per row (model choice; Rashi/Radak/Metzudot read "עשר באמה" as ten amot per side) ---
     try {
-      const knob = new SphereGeometry(0.12, 8, 6);
-      knob.scale(1, 1.3, 1);
+      // SEA_FORM_702 (סריקת ״מה עוד גס״, 28.12.2026: ״גוף חלק לגמרי״): פקעת יצוקה - ביצה על כן דק, חלקה גם מקרוב (עד כאן כדור של שמונה צלעות). מקומן, מספרן ומידתן - כמו שהיו
+      const knob = tm_vkSpin([[0.001, 0.0], [0.128, 0.0], [0.13, 0.012], [0.112, 0.026], [0.106, 0.036], [0.118, 0.066], [0.114, 0.108], [0.088, 0.152], [0.045, 0.18], [0.001, 0.188]], 16, 2); knob.scale(1, 1, 1.28);
       const rows = [B + 2.3, B + 2.7];
       const PER = 20;                               // per side per row
       const inst = new InstancedMesh(knob, BRK, 4 * PER * rows.length);
-      const m42 = new Matrix4();
+      const m42 = new Matrix4(), knobM = new Matrix4().makeRotationX(Math.PI / 2);
       let k = 0;
       for (const y of rows) for (let i = 0; i < PER; i++) {
         const l = -HI + 0.25 + i * 0.5;
-        m42.makeTranslation(l, y, -(HO + 0.06)); inst.setMatrixAt(k++, m42);   // north face
-        m42.makeTranslation(l, y, HO + 0.06); inst.setMatrixAt(k++, m42);      // south face
-        m42.makeTranslation(-(HO + 0.06), y, l); inst.setMatrixAt(k++, m42);   // west face
-        m42.makeTranslation(HO + 0.06, y, l); inst.setMatrixAt(k++, m42);      // east face
+        // (ציר הפקעת - החוצה מן הדופן, וארכה - לגובה)
+        const put = (x, z, a) => { m42.makeRotationY(a).multiply(knobM); m42.setPosition(x, y, z); inst.setMatrixAt(k++, m42); };
+        put(l, -HO, Math.PI);   // north face
+        put(l, HO, 0);      // south face
+        put(-HO, l, -Math.PI / 2);   // west face
+        put(HO, l, Math.PI / 2);      // east face
       }
       inst.castShadow = true;
       sea.add(inst);

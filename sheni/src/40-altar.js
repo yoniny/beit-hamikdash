@@ -887,11 +887,13 @@
       const sfG = new Group();   // 1.9.1: the bowls and their holes - R. Yose's first altar moves them to its own south-west horn
       mv.add(sfG);
       ctx2.shared.__sfG = sfG;
-      for (const x of BX) H2.lathe(sfG, bowlPts, sil, x, TOP + 0.05, BZ, 16);
+      // SPIN_702: ספל של כסף - דופן כפולה, כרס מעוגלת, שפה מגולגלת וחגורה (עד כאן שש עשרה צלעות וחמש שבירות); הרדיוסים, הגובה והקרקעית - כמו bowlPts
+      { const bg = tm_mgN([tm_vkSpin([[0.23, 0.0], [0.262, 0.05], [0.305, 0.115], [0.334, 0.19], [0.342, 0.265], [0.33, 0.318], [0.308, 0.35], [0.306, 0.366], [0.298, 0.374], [0.288, 0.366], [0.29, 0.348], [0.314, 0.31], [0.325, 0.262], [0.316, 0.19], [0.288, 0.12], [0.235, 0.03], [0.205, 0.002], [0.02, 0.0]], 48, 2), new TorusGeometry(0.341, 0.008, 8, 48).rotateX(Math.PI / 2).translate(0, 0.262, 0), new TorusGeometry(0.335, 0.005, 8, 48).rotateX(Math.PI / 2).translate(0, 0.292, 0)]);
+        for (const x of BX) { const m = new Mesh(bg, sil); m.position.set(x, TOP + 0.05, BZ); m.castShadow = m.receiveShadow = true; sfG.add(m); } }
       // SFALIM_303: the lime round each bowl's foot - a ring, open in the middle (a whole cylinder's top covered the bowl's floor and the
       // hole in it): its top from the bowl's side out, then down to the top of the altar
       const lime = new MeshStandardMaterial({ color: 0xEEEADF, roughness: 0.95, metalness: 0, side: DoubleSide });
-      const limeGeo = new LatheGeometry([new Vector2(0.27, 0.12), new Vector2(0.31, 0.12), new Vector2(0.41, 0)], 20);
+      const limeGeo = new LatheGeometry([new Vector2(0.27, 0.12), new Vector2(0.31, 0.12), new Vector2(0.41, 0)], 48);
       for (const x of BX) {
         const m = new Mesh(limeGeo, lime);
         m.position.set(x, TOP, BZ);
