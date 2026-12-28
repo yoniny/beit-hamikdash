@@ -313,7 +313,7 @@
       return m;
     };
     ctx2.shared.shushanCity = shushanCity;
-    { const sc = shushanCity(); sc.position.set(CO.harE + T / 2 + 0.6, 20.42, 0); sc.scale.set(0.94, 0.98, 1); g.add(sc); H2.occ(sc).userData.fadeWith = wallE; ctx2.shared.shushanPic = sc; }
+    { const sc = shushanCity(); sc.position.set(CO.harE + T / 2 + 1.02, 20.42, 0); sc.scale.set(0.94, 0.98, 1); g.add(sc); H2.occ(sc).userData.fadeWith = wallE; ctx2.shared.shushanPic = sc; }
     // 1.9.1: the readings' switch - whatever was built to fade with the gate piece (the trim, the emblem, the foundation, the pilasters)
     // follows the active reading's gate piece
     {

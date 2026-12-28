@@ -6322,10 +6322,11 @@
         a.hold("s2", id, "R", 15.5); a.pose("s2", "carry", 16.3, 16.6);
       };
       stg("olahE", "עולה — המליחה וההעלאה", 34.4, [[0.2, PK("KC.ram")], [15.6, PK("KC.up")], [19.4, PK("KC.fire")], [22.4, KC.arr]]);
+      const OLAHE_WAY = (stand) => [...roundNW(), [laneW(38.4), -10], [laneW(38.4), 26], [laneW(38.2), 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), stand], ST2 = () => [RX0(), onRamp(2)[1] + 0.6];   // SEEN_EYE_702
       SC.olahE = (a) => {
         const h = HOOK(), at = FLAY_AT(h[0], h[2]), s = onRamp(2), stand = [RX0(), s[1] + 0.6];
         a.hold("s2", "bzk", "R", 0);
-        a.walk("s2", [a.from("s2", at), ...roundNW(), [laneW(38.4), -10], [laneW(38.4), 26], [laneW(38.2), 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), stand], 0, 8.6, { carry: true, yaw: -HP });
+        a.walk("s2", [a.from("s2", at), ...OLAHE_WAY(stand)], 0, 8.6, { carry: true, yaw: -HP });
         saltOn(a, "bzk", s, stand);
         a.tag("s2", "מולח את האיברים", 10.0, 15.2);
         // RAMP_THROW_701: מראש הכבש; ואחר כך עולה ועורך אותם
@@ -6429,15 +6430,15 @@
       // EIMURIM_SALT_702: גם אימורי השלמים נמלחים על הכבש
       const SHL_LATE = 2.6, SHL_ADD = 11.4;   // SHL_LATE - המליחה אחרי זו שבשעון של העולה; SHL_ADD - כמה התארך השלב
       stg("shlE", "שלמים — האימורים על המזבח", 18.4 + SHL_ADD, [[0.2, "האימורים — אל המזבח"], [10.8, "״על כל־קרבנך תקריב מלח״ (ויקרא ב, יג). ״ואחר שמניפן מולח האימורין ומקטירן על גבי המזבח״ (רמב״ם, מעשה הקרבנות ט, יא)"], [21.8, "האימורים — על האש שעל המזבח"], [14.0 + SHL_ADD, PK("KC.eat")]]);
+      const SHLE_WAY = (stand) => { const e1 = A(75.6, 13.6), e2 = A(71.4, 47.0), eW = e2[1] > 50.9 ? [e1, [71.2, 50.2], [71.25, Math.min(e2[1], 58)], e2] : [e1, e2]; return [...eW, A(60.2, 46.4), A(51.6, 45.4), stand]; };   // SEEN_EYE_702
       SC.shlE = (a) => {
         a.hold("s2", "eim", "R", 0);
         // SHL_EAST_502: from the waving south, east of the small ramp and Beit HaDeshen, to the big ramp's foot, and up (until now across them)
         // SHL_ROUND_701 (הסריקה הכללית, 23.12.2026 - הבדיקה החדשה של קירות בהליכה מהירה): הצלע שאל רגל הכבש חתכה את הפינה הצפונית־מערבית
         // של חדר המסיבה (כותלו המערבי, x 72 עד 72.5, מ־z 51.4 ודרומה כפי שהוא מוצג) - הכהן הלך בתוך הכותל כשלוש אמות. עכשיו הוא עובר ממערב
         // לכותל, כשני שלישי אמה ממנו. כשהמזבח עומד צפונה מכאן הדרך נגמרת לפני החדר, ונשארת כמות שהיא
-        const e1 = A(75.6, 13.6), e2 = A(71.4, 47.0), eW = e2[1] > 50.9 ? [e1, [71.2, 50.2], [71.25, Math.min(e2[1], 58)], e2] : [e1, e2];
         const s = onRamp(2), stand = [RX0(), s[1] + 0.6];
-        a.walk("s2", [a.from("s2", PRI_T()), ...eW, A(60.2, 46.4), A(51.6, 45.4), stand], 0, 11.0, { carry: true, yaw: -HP });
+        a.walk("s2", [a.from("s2", PRI_T()), ...SHLE_WAY(stand)], 0, 11.0, { carry: true, yaw: -HP });
         const b = a.later(SHL_LATE);
         saltOn(b, "eim", s, stand);
         b.tag("s2", "כהן — מולח את האימורים", 10.0, 15.2);
@@ -6845,6 +6846,34 @@
         if (!K) { K = []; const P = pathOf(avoidKiyor(P0, true)); for (let i = 0; i <= n; i++) { const u = i / n, q = pathAt(P, P.len * lerp(u, smooth(u), 0.35)), b = pathAt(P, P.len * lerp(u, smooth(u), 0.35) + 2.5); K.push([u, [q.x + off[0], q.y + off[1], q.z + off[2]], [b.x, q.y + 1.5, b.z]]); } flMemo.set(key, K); }
         return K.map(([u, e, l]) => [t0 + (t1 - t0) * u, e, l]);
       };
+      // SEEN_EYE_702 (הבדיקה ״הדמות העיקרית נראית״, 28.12.2026: בעולה, כשהכהן עובר בין המזבח לכיור, הסתיר אותו המוכני כשנייה; ובשלמים, בדרך אל הכבש, עברה העין צמוד לכותלו,
+      // והתמונה כולה הייתה אבן): כמו followEye, אבל כל נקודת עין נבדקת - הקו ממנה אל ראשו ואל ידיו פנוי. אם לא - העין סובבת אותו או עולה, הכי מעט ביחס לנקודה שלפניה
+      // rel: ההיסט ביחס לכיוון הליכתו (הציר השלישי - לפניו, הראשון - לשמאלו), והעין מקדימה אותו גם אחרי שהוא פונה
+      const seenEye = (name, P0, t0, t1, off, n = 16, rel = false) => {
+        const L = SH.kiyorLayout, key = "seen|" + name + "|" + D + "|" + isYose() + "|" + !!(SH.ramps && SH.ramps.tosafot) + "|" + ((L && L.key) || "") + "|" + P0.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(";"); let K = flMemo.get(key);
+        if (!K) {
+          K = []; const P = pathOf(avoidKiyor(P0, true)), R = Math.hypot(off[0], off[2]), A0 = Math.atan2(off[0], off[2]), at = (u) => pathAt(P, P.len * lerp(u, smooth(u), 0.35)); let a0 = 0, e0 = 0;
+          const free = (E, T) => { const h = SH.sightHit(E, T); return h == null || h >= Math.hypot(E[0] - T[0], E[1] - T[1], E[2] - T[2]) - 0.35; };
+          for (let i = 0; i <= n; i++) {
+            // (הקו נבדק לא רק ברגע עצמו, אלא גם במחצית הדרך אל הנקודות הסמוכות - והעין זזה עמו)
+            const A1 = A0 + (rel ? ((d) => { const p = pathAt(P, d - 4), r = pathAt(P, d + 4); return Math.atan2(r.x - p.x, r.z - p.z); })(P.len * lerp(i / n, smooth(i / n), 0.35)) : 0);
+            const u = i / n, q = at(u), b = pathAt(P, q.d != null ? q.d + 1.6 : P.len * lerp(u, smooth(u), 0.35) + 1.6), near = [q, at(Math.min(1, u + 0.5 / n)), at(Math.max(0, u - 0.5 / n)), at(Math.min(1, u + 0.25 / n)), at(Math.max(0, u - 0.25 / n))]; let best = null, bc = 1e9;
+            const C = []; for (const de of [0, 0.25, 0.5, 0.8, 1.2]) for (const da of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.8, -1.8, 2.2, -2.2, 2.7, -2.7]) C.push([Math.abs(da - a0) * 1.5 + Math.abs(de - e0) * 0.8 + 0.25 * Math.abs(da) + 0.45 * de, da, de]);
+            C.sort((x, y) => x[0] - y[0]);
+            for (const [c, da, de] of C) {
+              if (c >= bc) break;
+              const Rk = R * (1 - 0.4 * Math.min(1, de)), ox = Math.sin(A1 + da) * Rk, oy = off[1] + de * R * 0.9, oz = Math.cos(A1 + da) * Rk; let bad = 0;
+              if (fnc(SH.sightHit)) for (const m of near) { if (!free([m.x + ox, m.y + oy, m.z + oz], [m.x, m.y + 2.2, m.z])) { bad++; if (c + bad * 3 >= bc) break; } }
+              // (וגם סביבו - שלא תעמוד כנף דלת או כותל על חצי התמונה)
+              if (c + bad * 3 < bc && fnc(SH.sightHit)) { const l = Math.hypot(ox, oz) || 1, px = oz / l * 2.8, pz = -ox / l * 2.8; for (const [k, h] of [[-1, 0.9], [1, 0.9], [-1, 3.6], [1, 3.6]]) { if (!free([q.x + ox, q.y + oy, q.z + oz], [q.x + px * k, q.y + h, q.z + pz * k])) bad += 0.25; if (c + bad * 3 >= bc) break; } }
+              if (c + bad * 3 < bc) { bc = c + bad * 3; best = [[q.x + ox, q.y + oy, q.z + oz], da, de]; }
+            }
+            a0 = best[1]; e0 = best[2]; K.push([u, best[0], [b.x, q.y + 1.5, b.z]]);
+          }
+          flMemo.set(key, K);
+        }
+        return K.map(([u, e, l]) => [t0 + (t1 - t0) * u, e, l]);
+      };
       const lsCam = (lx, lz) => { const hd = headAt(lx, lz, -HP), tl = (W && W.lamb && W.lamb.thL) || { x: 0.74, z: 0.75 }, th = [lx + tl.x, lz + tl.z], fy = floorAt(lx, lz);
         // SEMICHA_VIEW_700 (יוני, 19.12.2026, על גיליון הסמיכה: ״צריך לראות את הבעלים עצמו! (מבט מרוחק יותר)״): מבט הסמיכה מרוחק - הבעלים כולו,
         // הבהמה כולה, ושתי ידיו על ראשה. הכיוון נבחר בחישוב: קרן מן העין אל כל אחת משתי הידיים מול משולשי הקרניים, הבהמה וגוף הבעלים -
@@ -6857,10 +6886,7 @@
         olahF: () => [[0, ...swPick(1)], wEye(2.3, 2, 3), wEye(3.4, -8, -8), [2.6 + BACK_ADD, RK(44, F + 6, -24), RK(42, F + 1, -30)], ...carryEye(6.75, 7.8 + FL_ADD), [22.4 + FL_X + FL_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],   // BACK_WALK_701; CARRY_PACE_701: העין אחרי הנושא
         // CARRY_PACE_701: בעבודת הבוקר העין עמדה כל השלב מול האונקלי, והנושא בא מאחוריה. עכשיו היא רואה את ההרמה, ובאה אחריו
         hefshet: () => [[0, RK(47.4, F + 5.6, -24.6), RK(42, F + 1, -30.4)], [1.2, RK(47.4, F + 5.6, -24.6), RK(42, F + 1, -30.4)], ...carryEye(2.15, 3.1 + HEF_ADD).slice(1), [46 + HEF_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)]],
-        olahE: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [3, [30, F + 12, -22], [38.4, F + 1, -8]], [6.4, [29, F + 11, 40], [38.8, F + 1.2, 31]],
-          // KIYOR_CAM_502 (יוני, 10.12.2026: המצלמה ב־58 בתוך עצם כתום): הכלי שליד המזבח (x 36.5-39.9, z 34.5-37.9). RAMP_THROW_701: מדרום לו ומעליו, אחרי הכהן שעוקף אותו
-          // אל רגל הכבש (עד כאן מילא הכלי את התמונה, והכהן היה מחוצה לה)
-          [7.5, V3(29.5, F + 9.5, 46.5), V3(45.5, F + 1.2, 39.5)],
+        olahE: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], ...(() => { const h = HOOK(), q = FLAY_AT(h[0], h[2]); return seenEye("olahE", [q, ...OLAHE_WAY(ST2())], 0, 8.6, [-8.5, 8.5, 5.5]).slice(1); })(),
           ...saltEye(0), [21.7, ...thrE()], [21.8, ...pikE()], [24.6, ...pikE()], [26.4, ...arrE()], [29.9, ...arrE()], [31.4, ...extE()], [34.4, ...extE()]],   // RAMP_THROW_701; ובעלייתו המבט מאחוריו, מדרום (עד כאן עבר מעליו, ונראה רק הכבש)
         // SHL_EAST_502: the eyes after the place (east of the altar) and the ways round it
         shlS: () => { const [lx, lz] = SS(), C2 = lsCam(lx, lz), o = [[lx + 6.3, F + 5, lz + 6.4], [lx + 0.2, F + 0.8, lz - 0.2]]; return [[0, ...o], [2.4, ...o], [3.4, ...C2.side], [8.3, ...C2.side], [9.3, ...C2.slay], [12.9, ...C2.slay], [14, [lx + 4.6, F + 3, lz + 4], [lx + 0.4, F + 0.4, lz]]]; },
@@ -6870,7 +6896,7 @@
         shlT: () => [[0, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], ...followEye("shlBack", SHL_BACK, 0.3, 10.8, [6.0, 6.2, 7.6]).slice(1, -1),
           [12.0, V3(78.0, F + 3.7, 2.2), V3(77.7, F + 1.95, -3)], [28.2, V3(78.0, F + 3.7, 2.2), V3(77.7, F + 1.95, -3)]],
         // (the scan of 10.12.2026, 15: the keys in order - near the fire until 13.6, then to the owner, before the eating's caption at 14)
-        shlE: () => [[0, V3(78.0, F + 3.7, 2.2), V3(77.7, F + 1.95, -3)], [3.4, V3(86, F + 10, 30), V3(73, F + 1, 28)], [6.2, V3(62, F + 14, 30), V3(71, F + 1, 43)], [8.8, V3(46, F + 12, 52), V3(55, F + 1, 45)]].concat(saltEye(SHL_LATE), [[23.6, ...thrE()], [25.6, V3(79.0, F + 4.0, 3.2), V3(77.6, F + 1.9, -3)], [18.4 + SHL_ADD, V3(79.0, F + 4.0, 3.2), V3(77.6, F + 1.9, -3)]])
+        shlE: () => [[0, V3(78.0, F + 3.7, 2.2), V3(77.7, F + 1.95, -3)], ...seenEye("shlE", [PRI_T(), ...SHLE_WAY(ST2())], 0, 11.0, [-3.8, 7.6, 8.6], 16, true).slice(1)].concat(saltEye(SHL_LATE), [[23.6, ...thrE()], [25.6, V3(79.0, F + 4.0, 3.2), V3(77.6, F + 1.9, -3)], [18.4 + SHL_ADD, V3(79.0, F + 4.0, 3.2), V3(77.6, F + 1.9, -3)]])
       });
       Object.assign(VIEW, {
         olahS: () => VIEW.akedah(), olahD: () => [V3(80, 40, -45), V3(55, 18, 0)], olahF: () => [HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)],
