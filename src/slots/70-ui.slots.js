@@ -365,7 +365,7 @@
     azarah: "חצר הכהנים — ״החצר הפנימית״ (מלכים א ו, לו): שלושה טורי גזית וטור כרותות ארזים.\nמידותיה (187 על 135) ושבעת שעריה — על פי מסכת מדות (ה, א; א, ד), כי במלכים אין מידה לחצר. רצפתה לוחות שיש — ״ואבני שיש לרב״ (דברי הימים א כט, ב), ורש״י שם: ״לעמודים ושלחנות ולרצפה״.\nבמודל: בה מזבח הנחושת ובצפונו בית המטבחים (השלמה מבית שני); **הים בקרן המזרחית הצפונית** (רש״י), ועשר המכונות וכיור משה בגוש אחד מדרום לציר הבית, מול אגף האולם הדרומי; ולשכת הגזית על החומה הצפונית, בין השער הצפוני לים.",
     mizbeach: "מזבח הנחושת (דברי הימים ב ד, א): **עשרים אמה אורך, עשרים רוחב ועשר גובה**.\nהשלמת מודל: הכבש מדרום (״ולא תעלה במעלת על מזבחי״, שמות כ, כג; מידותיו כמדות ג, ג) והקרנות (כמזבח המשכן, שמות כז, ב; מדות ג, א). סביבו היסוד, הסובב וחוט הסיקרא, כמשנה (מדות ג, א; זבחים סב.), והכבש ״פורח אמה על יסוד ואמה על סובב״ (זבחים סב:) — השלמה.",
     // 1.0.1-L (L.7 / L.75, the user: "כרש\"י ובספר"; vessels.json): the Sea in the inner court's CORNER, north-east for Rashi (the default)
-    yam: "הים (מלכים א ז, כג–כו): עשר אמות משפה אל שפה, חמש אמות קומתו, ״ועביו טפח״ ו״אלפים בת יכיל״ (ז, כו) — ובמודל 450 אמה מעוקבת, ראו ״צורת הים״ בהמשך — ועומד על שנים עשר בקר: פניהם לחוץ ואחוריהם ״ביתה״ (ז, כה). שלוש אמותיו התחתונות מרובעות ושתיים העליונות עגולות (עירובין יד:).\nמקומו — במקצוע, בקרן העזרה: ״ואת הים נתן מכתף הבית הימנית קדמה ממול נגב״ (ז, לט).\nרש״י: ״מקצוע מזרחית צפונית, כנגד האויר שבין כתל צפוני של בית לצד כתל העזרה״ — **ברירת המחדל**, ממזרח לצפון בית המטבחים.\nבקצרה — המחלוקת: לרד״ק, מצודות ורלב״ג ולרש״י על דברי הימים ב ד, י — במקצוע המזרחית־דרומית (המתג ״מקום הים״ בתפריט, תחת ״שיטות ומחלוקות״).\nבמודל: ציר הים 11 אמות מן הכתלים — בחירת מודל; המקורות אומרים ״מקצוע״ ולא מרחק.",
+    yam: "הים (מלכים א ז, כג–כו): עשר אמות משפה אל שפה, חמש אמות קומתו, ״ועביו טפח״ ו״אלפים בת יכיל״ (ז, כו) — ובמודל 450 אמה מעוקבת, ראו ״צורת הים״ בהמשך — ועומד על שנים עשר בקר: פניהם לחוץ ואחוריהם ״ביתה״ (ז, כה). שלוש אמותיו התחתונות מרובעות ושתיים העליונות עגולות (עירובין יד:).\nמקומו — במקצוע, בקרן העזרה: ״ואת הים נתן מכתף הבית הימנית קדמה ממול נגב״ (ז, לט).\nרש״י: ״מקצוע מזרחית צפונית, כנגד האויר שבין כתל צפוני של בית לצד כתל העזרה״ — **ברירת המחדל**, ממזרח לצפון בית המטבחים.\nבקצרה — המחלוקת: לרד״ק, מצודות ורלב״ג ולרש״י על דברי הימים ב ד, י — במקצוע המזרחית־דרומית (המתג ״מקום הים״ בתפריט, תחת ״שיטות ומחלוקות״).\nהפקעים: שני טורים סביב, מתחת לשפה (ז, כד). לרש״י — ביצים; לרד״ק ולמצודות — ביצים שפניהן פני בקר (המתג ״הפקעים שבים״).\nבמודל: ציר הים 11 אמות מן הכתלים — בחירת מודל; המקורות אומרים ״מקצוע״ ולא מרחק.",
     // 1.0.1-K (K.3): the bases rebuilt after Rashi, "בעל צורת הבית" and the book. 1.0.1-L (L.40, L.64, L.77; vessels.json): ALL TEN in one
     // block of 2 x 5 south of the house with Moses' laver between the rows (the book p. לח), their purpose, the pills (L.51: no panel places)
     mechonot: "עשר המכונות (מלכים א ז, כז–לט): ״ארבע באמה ארך המכונה האחת וארבע באמה רחבה ושלש באמה קומתה״; על כל אחת כן וכיור של ארבעים בת.\nמקומן: כולן במקום אחד, שתי שורות של חמש וכיור משה ביניהן — רש״י: ״ויתן חמשה מימין. לכיור של משה״ (רש״י דברי הימים ב ד, ו); רד״ק: ״מימין כיור משה ומשמאלו״ (רד״ק דברי הימים ב ד, ו). מקום השורות במודל (בחירת מודל): מדרום לציר הבית, מול אגף האולם הדרומי, בינו לבין הכבש — השורה הצפונית בין האגף לכבש, והדרומית מעט מדרום להם.\nתפקידן: ״את מעשה העולה ידיחו בם״ (דברי הימים ב ד, ו) וקידוש ידיהם ורגליהם של הכהנים — רש״י: ״לרחצה בהם. קדוש ידים ורגלים״ (רש״י שם); רד״ק: ״והכיורים היו לרחוץ מהם הכהנים ידיהם ורגליהם ולהדיח בהם מעשה העולה״ (רד״ק ז, לט).\nבמודל: על המכונה שבשורה הצפונית שני כפתורים — ״הבא את הכיור לקידוש ידים ורגלים ולהדחת העולה״ ו״פרק: כיור, כן ומכונה״; ובלוח ״המזבח וכלי הנחושת״: ״המכונות מקרוב״. גובה הברז — בחירת מודל.",
@@ -541,7 +541,7 @@
         heichalFront: ["aliyot", "ulamRambam", "kalaOrev"], aliyot: ["aliyot", "kalaOrev"],
         ulamInside: ["ulamRambam", "ulamCeiling", "ulamTables"],   // 1.3.5: the ceiling (ulamTables: below, with the loaves' shape)
         yachinBoaz: ["pillarCapital"], yachinBoazFull: ["pillarCapital"], boazFar: ["pillarCapital"], yachinBoazCapital: ["pillarCapital"],
-        yam: ["seaPlacement"], yamOxen: ["seaPlacement"],
+        yam: ["seaPlacement", "seaKnobs"], yamOxen: ["seaPlacement"],
         kodesh: ["kodeshLayout", "kodeshOpinion"], menorot: ["kodeshLayout", "kodeshOpinion"], shulchanot: ["kodeshLayout", "kodeshOpinion", "breadShape"],
         shulchanMoshe: ["kodeshLayout", "kodeshOpinion", "breadShape"], ulamTables: ["ulamTables", "breadShape"],   // SHOWBREAD_SHAPE_211
         devirDoor: ["devirDoor", "potot"], heichalDoor: ["potot"], cherubim: ["cherubPose"],   // 1.3.3: potot
@@ -590,7 +590,7 @@
       };
       const UI_OPS_L = [
         [/^(?:יכין|בועז)/, ["pillarCapital"]],
-        [/^(?:הים(?:\s|$)|ים של שלמה)/, ["seaPlacement"]],
+        [/^(?:הים(?:\s|$)|ים של שלמה)/, ["seaPlacement", "seaKnobs"]],
         [/^מזבח הנחושת/, ["altarPlace", "altarRTam", "altarYose", "altarKarkov", "altarLook", "altarRamps", "maarachot", "maarachotYK"]],
         [/^היסוד/, ["altarRTam"]],   // 1.3.7: R. Tam's reading on the yesod's own label   // 1.2.3: the place's chips on the altar's own label too
         [/^(?:היסוד|הסובב|הכבשים הקטנים|כבש קטן|שני כבשים קטנים)/, ["altarRamps", "altarLook"]],   // ALTAR_LOOK_ALL_503 (הערות יוני 12.2026, 16)
@@ -2963,6 +2963,16 @@
           fly: () => fly(uiSeaCam(), uiSeaTg()),   // 1.0.1-L (Part 7, U4): from above, both readings
           disabled: !(sp && typeof sp.set === "function")
         });
+        // SEA_KNOBS_702 (יוני, 28.12.2026, 285: ״א״): ctx.shared.seaKnobs (45-vessels.js)
+        opRow({
+          id: "seaKnobs", short: "הפקעים שבים", cardFly: true, chips: { eggs: "רש״י: ביצים", oxen: "רד״ק ומצודות: פני בקר" }, cap: "הפקעים שבים",
+          refs: [["מלכים א ז, כד", V(10, 7, 24)], ["דברי הימים ב ד, ג", V(39, 4, 3)], ["רש״י מלכים א ז, כד", { book: 3673, index: 387 }], ["רש״י דברי הימים ב ד, ג", { book: 3662, index: 118 }], ["רד״ק מלכים א ז, כד", { book: 3540, index: 467 }], ["מצודת ציון מלכים א ז, כד", { book: 3449, index: 250 }], ["מלבי״ם מלכים א ז, כד", { book: 3394, index: 380 }]],
+          options: [["eggs", "רש״י — ביצים", "רש״י (מלכים א ז, כד): ״וצורת ביעין, תרגם יונתן״. ובדברי הימים (ב ד, ג): ״פקעים כגון שעושין לכוסות״, ״עגולים משום נוי״.\nבמודל (**ברירת המחדל**): ביצים חלקות, יצוקות עם הים."],
+            ["oxen", "רד״ק ומצודות — ביצים שפניהן פני בקר", "בדברי הימים (ב ד, ג) נאמר במקום פקעים ״ודמות בקרים״. רד״ק (מלכים א ז, כד): ״גופם היה עגול כדמות בצים ופניהם היו דמות פני בקרים״. מצודת ציון: ״כי עשו בהם צורות ראשי בקרים״. מלבי״ם: ״שעל הבצים הבולטות היה חקוק כדמות בקר״. וכן רלב״ג ואברבנאל.\nבמודל: אותם מקומות ואותן מידות, ולכל פקעת מצח, עיניים, חוטם, אוזניים וקרניים קצרות. צורת הפנים — בחירת מודל."]],
+          current: (ctx.shared.seaKnobs || {}).mode || "eggs", onPick: (k) => { if (ctx.shared.seaKnobs) ctx.shared.seaKnobs.set(k); },
+          fly: () => { const SP = ctx.shared.seaPlacement, q = SP && SP[SP.current]; if (!q || typeof SP.oxenFlyPoint !== "function") return; const F = SP.oxenFlyPoint().target[1] - 3, sg = q.z < 0 ? 1 : -1; fly([q.x - 1.9, F + 7, q.z + sg * 8.7], [q.x - 1.1, F + 6.05, q.z + sg * 5.2]); },
+          disabled: !ctx.shared.seaKnobs
+        });
         // 4. the arrangement of the tables and the menorot (Menachot 98b)
         layoutRow = opRow({
           id: "kodeshLayout", short: "סידור הכלים", chips: { rabbi: "רבי — מזרח ומערב", rashbash: "ר׳ אלעזר בר״ש: צפון ודרום" },
@@ -3384,7 +3394,7 @@
           // of a group "עוד"
           ["בית שלמה", ["forestHouse", "throneVersion", "c2", "c3", "d4"]],
           ["הר הבית והחצרות", ["lesserPlace", "yehoyadaChests", "d1", "eastSteps", "gazitReading", "sanhedrinRows", "slaughterLayout"]],
-          ["המזבח וכלי הנחושת", ["altarPlace", "seaPlacement", "kiyorPlace", "altarLook", "altarYose", "maarachot", "maarachotYK", "altarKarkov", "altarRTam", "rampGap", "altarRamps", "c1", "pillarCapital"]],
+          ["המזבח וכלי הנחושת", ["altarPlace", "seaPlacement", "seaKnobs", "kiyorPlace", "altarLook", "altarYose", "maarachot", "maarachotYK", "altarKarkov", "altarRTam", "rampGap", "altarRamps", "c1", "pillarCapital"]],
           ["הבית מבחוץ והיציע", ["ulamRambam", "aliyot", "ulamTables", "ulamCeiling", "kalaOrev", "yatziaShape", "lulKind"]],
           ["הבית מבפנים", ["potot", "d2", "kodeshLayout", "kodeshOpinion", "breadShape", "d6", "devirDoor", "devirGold", "devirHeight", "d3", "cherubPose", "arkLayout", "d5"]],
           ["הכהנים", ["scaleFigure", "priestBelt", "priestGarments", "hpEphod", "hpMitz", "kidReading"]]
