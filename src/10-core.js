@@ -501,6 +501,7 @@
   //@@include city-kit
   //@@include tent-kit
   //@@include rock-kit
+  //@@include tree-kit
   //@@include char-log
   //@@include water
   var M = {
