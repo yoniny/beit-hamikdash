@@ -889,14 +889,18 @@
         if (Y && secWas === false && Y.on) Y.set(false);
         secWas = dimsWas = null;
       };
-      const finish = () => { lOn = false; mk.visible = false; secBack(); if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false); };
+      // LUL_BACK_702 (סריקת ההדגמות, M-045): הלולים הם בשיטת רש״י, ומי שבחר בצורת היציע לפי הרמב״ם - ההדגמה העבירה אותו לרש״י, והשאירה אותו שם. בסיומה השיטה שבחר חוזרת, והעין יוצאת אל המבט שלה
+      // (אלא אם כן בחר בינתיים בעצמו - set מוחק את auto). כמו בכסא: THRONE_BACK_211
+      let again = false;
+      const yrBack = () => { const YR = ctx.shared.yatziaReading, k = YR && YR.auto; if (!k || again) return; YR.set(k); if (ctx.ui && typeof ctx.ui.fly === "function") ctx.ui.fly([30, 70, 120], [-42, 16, 24]); };
+      const finish = () => { lOn = false; mk.visible = false; secBack(); if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false); yrBack(); };
       ctx.shared.lulimDemo = () => {
         if (!W) return;
         // WALKER_KOHEN_501 (יוני: ״וכן עליה בלולים בבית ראשון״): a priest walks before the eye, as in the walk mode
         // he stands where the light stood (its place on the ring, its step), his face along his way; the light is not shown
         if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(true, { kind: "kohen", at: () => (lOn && mk.visible && LW.ok ? [LW.x, LW.y, LW.z, LW.yaw] : null) });
         const YR = ctx.shared.yatziaReading;
-        if (YR && YR.mode !== "rashi" && typeof YR.set === "function") YR.set("rashi");
+        if (YR && YR.mode !== "rashi" && typeof YR.set === "function") { const k = YR.mode; YR.set("rashi"); YR.auto = k; }   // LUL_BACK_702
         lOn = true;
         tStart = performance.now() + W.LEAD * SLOW * 1000;
         W.run(keys, caps, finish, [[5.6, secOn]]);
@@ -943,7 +947,11 @@
         // WALKER_KOHEN_501: the priest's place - the light's, in the world (the light itself hidden: its parts, below)
         { const wp = mk.getWorldPosition(_lw); LW.x = wp.x; LW.y = wp.y; LW.z = wp.z; LW.ok = true; }
       });
-      (ctx.shared.demoStops || []).push({ id: "hei-lulim-demo", running: () => lOn, stop: () => ctx.shared.lulimStop() });
+      // LUL_BAR_702 (M-044): גם כאן ״מההתחלה״ בסרגל ההדגמה, ככל ההדגמות (ההליכה עצמה - "walk" - אינה יודעת להתחיל מחדש)
+      const walkOf = () => (ctx.shared.demoStops || []).find((d) => d.id === "walk");
+      (ctx.shared.demoStops || []).push({ id: "hei-lulim-demo", running: () => lOn, stop: () => ctx.shared.lulimStop(),
+        pause: () => { const w = walkOf(); if (w) w.pause(); }, resume: () => { const w = walkOf(); if (w) w.resume(); }, paused: () => { const w = walkOf(); return !!(w && w.paused()); },
+        restart: () => { again = true; try { ctx.shared.lulimStop(); } finally { again = false; } ctx.shared.lulimDemo(); } });
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
       ctx.shared.modelButtons.push({
         id: "hei-lulim-demo", label: "הדגמה: הליכה בלולין", labelOn: "עצור את ההדגמה", maxDist: 90,
@@ -1117,7 +1125,7 @@
       ctx.shared.yatziaReading = {
         mode: "rashi",
         set(m) {
-          this.mode = m === "rambam" ? "rambam" : "rashi";
+          this.mode = m === "rambam" ? "rambam" : "rashi"; this.auto = null;   // LUL_BACK_702: בחירה חדשה מבטלת את החזרה שאחרי הדגמת הלולין
           const rb = this.mode === "rambam";
           yrG.visible = yrE.visible = !rb;
           yaG.visible = rb;
