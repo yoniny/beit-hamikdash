@@ -2402,7 +2402,7 @@
     for (const k of [0.45, 0.75, 1.05]) {
       const x = W.x + ux * k, z = W.z + uz * k, y = ent_walkerFloor(x, z, W.fy + WALK_CLIMB + 0.1);
       if (!Number.isFinite(y) || y <= W.fy + WALK_UP - 0.05 || y > W.fy + WALK_CLIMB + 0.05) continue;
-      { const hb = hit(x, y + 0.3, z, 0, -1, 0, 0.6); if (hb && hb.object && hb.object.userData && hb.object.userData.walkBarrier) continue; }   // WALK_BARRIER_483: a fence's top is no ledge
+      { const hb = hit(x, y + 0.3, z, 0, -1, 0, 0.6), ud = hb && hb.object && hb.object.userData; if (ud && (ud.walkBarrier || ud.walkNoClimb)) continue; }   // WALK_BARRIER_483: a fence's top is no ledge; SCAN_702 (C-024): walkNoClimb - עולים עליו רק ברגל, מעלה אחר מעלה, ולא בטיפוס מן הצד
       if (hit(W.x, y + 1.3, W.z, ux, 0, uz, k + 0.2) || hit(W.x, y + W.eye - 0.2, W.z, ux, 0, uz, k + 0.2)) continue;   // a wall over the ledge
       if (hit(x, y + 0.15, z, 0, 1, 0, W.eye + 0.3)) continue;   // a roof over it, under his head
       if (!ent_walkerClimbOk(x, z, y, ux, uz)) continue;   // WALK_CLIMB_GUARD_212: a ledge to stand on - not a rim over a drop, not into a solid

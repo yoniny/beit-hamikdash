@@ -1188,7 +1188,10 @@
     // ---- materials (clones; the First Temple walls are hewn stone, I Kings 7:9-11: "אבנים יקרת כמדות גזית מגררות במגרה") ----
     const cedarFloor = M.cedar.clone();
     cedarFloor.color.set(0xB8865A);                 // cedar flooring, a little lighter than the beams (model choice): the base of deckMat below
-    const gold = goldKind(M.gold.clone(), "mufaz");   // the throne: ivory overlaid with gold (I Kings 10:18 "ויצפהו זהב מופז"; GOLD_KINDS_452)
+    // THR_GOLD_702 (M-029, הסריקה הכללית: ״כשהגג פתוח הכיסא כולו כתם צהוב אחד, והאריות, הנשרים והמדרגות אינם נבדלים״): המופז נשאר בהיר ומבריק מכל זהב, אבל בלי אור עצמי חזק ועם פחות
+    // בבואה של השמים - וכל צורה מקבלת צל. (הגוון והרוויה - כמו שנקבעו, KINDS_HSL_460)
+    const mufazSeen = (m) => { m.emissiveIntensity *= 0.3; m.envMapIntensity *= 0.62; const q = { h: 0, s: 0, l: 0 }; m.color.getHSL(q); m.color.setHSL(q.h, q.s, q.l * 0.93); return m; };
+    const gold = mufazSeen(goldKind(M.gold.clone(), "mufaz"));   // the throne: ivory overlaid with gold (I Kings 10:18 "ויצפהו זהב מופז"; GOLD_KINDS_452)
     if (TEX.goldSmooth) gold.map = TEX.goldSmooth.map;   // GOLD_ONE_701: הכיסא - זהב חלק, בלי קווי הלוחות
     gold.userData.tmNat = [0, 0, 0.02, 0];   // METAL_WAVE_702: טסים מרוקעים - גלים קלים בברק
     const groove = new MeshStandardMaterial({ color: 0x5A4A38, roughness: 1 }); // joints between the big foundation stones
@@ -1548,7 +1551,7 @@
     // vessels on a table top: n along the table's long axis, alternating sides (the types cycle; model choice)
     // FURN_702: כיסא ידיות של ארז, עטוריו זהב וכר עליו: המושב 1.22, המשענת 3.12, הידיות 1.92 (המידות שהיו); fx - לאן פניו (‎±1)
     const summerSeat = (W, G, x, y, z, fx) => { const it = { x, y, z, ry: fx > 0 ? 0 : Math.PI }; W.push(it); G.push(it); }, SEAT = { w: 1.4, d: 1.4, seat: 1.22, back: 3.12, arm: 1.95 };
-    const summerSeats = (grp, W, G) => { const A = tm_armchairG(SEAT); void G; pal_instanced(grp, A.frame, M.cedar, W, true).name = "forestSummerSeats"; pal_instanced(grp, A.trim, M.gold, W, true).name = "forestSummerSeatsGold"; pal_instanced(grp, A.pad, cushion, W, false).name = "forestSummerPads"; };
+    const summerSeats = (grp, W, G) => { const A = tm_armchairG(SEAT); void G; for (const [ge, m, n, sh] of [[A.frame, M.cedar, "forestSummerSeats", true], [A.trim, M.gold, "forestSummerSeatsGold", true], [A.pad, cushion, "forestSummerPads", false]]) { const q = pal_instanced(grp, ge, m, W, sh); q.name = n; q.userData.walkBarrier = true; } };   // SCAN_702 (C-013): במצב הליכה עלה ההולך על הכיסא וירד מצדו השני; כיסא עוקפים
     const VTYPES = ["jug", "goblet", "bowl", "goblet", "plate", "goblet"];
     const vessels = { jug: new Map(), goblet: new Map(), bowl: new Map(), plate: new Map() };   // type -> parent -> items
     const putVessels = (parent, cx, y, cz, along, len, n, spread = 0.45) => {
@@ -2845,12 +2848,30 @@
       };
       // the one per-frame hook: the clock, the tracks; at the end everything returns to rest ("then everything returns to rest")
       let sndK = 0;   // SOUNDS_300: the highest step the king has reached in this run
+      // THR_CAPS_702 (M-028, הסריקה הכללית): לשון המדרש לכל מעלה (CAP) הוצגה רק במצגת; כשמפעילים את העלייה מן הכפתור שליד הכסא ומן ״הדגמות״ לא היה בה הסבר כלל, ולא היה ידוע
+      // מה עושות החיות. עכשיו היא מופיעה גם כאן, ככתובית של כל הדגמה, בזמן שמספיק לקריאה (tm_capRead); במצגת - רק בלוח השקופית, כמו שהיה
+      const thrCapL = {};
+      let thrSaid = "";
+      const thrSay = (txt) => {
+        if (txt === thrSaid) return;
+        thrSaid = txt;
+        const W = ctx.shared.walk;
+        if (W && typeof W.say === "function") W.say(txt);
+      };
+      const thrCap = (t) => {
+        const k = throneVersion.current, W = ctx.shared.walk;
+        if (!thrCapL[k]) thrCapL[k] = W && typeof W.read === "function" ? W.read((CAP[k] || []).map((c) => [c.t, c.text]), SCRIPTS[k].duration, THR_SLOW()) : [];
+        let s = "";
+        for (const [ct, txt] of thrCapL[k]) if (t >= ct) s = txt;
+        return s;
+      };
       if (Array.isArray(ctx.animated)) ctx.animated.push(() => {
-        if (!anim.running) { sndK = 0; return; }
+        if (!anim.running) { sndK = 0; if (!anim.paused) thrSay(""); return; }
         const t = (performance.now() - anim.t0) / 1000 / THR_SLOW();
         if (t >= anim.dur) { stopAll(); return; }
         evalAt(anim.tracks, anim.states, t);
         anim.lastT = t;
+        thrSay(anim.mode === "ascent" ? thrCap(t) : "");   // THR_CAPS_702
         // SOUNDS_300 (the user's item 6, 18.11.2026: "עליית המלך לכסא: נקישה בכל מעלה"): a click of the work each time the king reaches a
         // new step (once a step: his height swings a little as he leans and is lifted)
         if (anim.mode === "ascent" && !anim.paused) {
@@ -3703,6 +3724,8 @@
     boxes(g, M.cedar, kFurn, false, "kingFurniture");
     boxes(g, gold, kGold, false, "kingGold");
     boxes(g, cushion, kCushion, false, "kingCushions");
+    // SCAN_702 (C-013): גם על המיטות, הספות, התיבות וכיסא המלך אין מטפסים במצב הליכה - עוקפים אותם
+    for (const o of g.children) if (/^(kingBed|kingChest|kingChair|pharaohBed|pharaohCouch|pharaohChest)/.test(o.name || "")) o.traverse((m) => { if (m.isMesh) m.userData.walkBarrier = true; });
     for (const t of Object.keys(vessels)) for (const [parent, list] of vessels[t]) pal_instanced(parent, VG[t], vesselGold, list, false).name = "vessels_" + t;
     if (lamps.length) {
       pal_instanced(g, LG.stand, M.bronze, lamps.map((p) => ({ x: p.x, y: p.y, z: p.z })), false).name = "lampStands";
