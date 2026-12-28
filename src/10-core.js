@@ -508,6 +508,7 @@
   //@@include tent-kit
   //@@include rock-kit
   //@@include chest-kit
+  //@@include door-kit
   //@@include timber-kit
   //@@include furn-kit
   //@@include column-kit

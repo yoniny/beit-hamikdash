@@ -3935,7 +3935,7 @@
       // KETORET_702 (יוני, 28.12.2026, 22:38: ״לא נראה קטורת, חפש מקורות״). הסדר - רמב״ם, תמידין ומוספין ג, ז-ט (344:38-40): ״וזה שבידו הכף נוטל את הבזך מתוך הכף ונותנו לאוהבו או לקרובו... נותן לו לתוך
       // חפניו... ומשתחוה ויוצא. ואומרין לזה המקטיר הזהר שלא תתחיל מלפניך שלא תכוה. ומתחיל ומשליך הקטרת על האש בנחת כמי שמרקד סלת עד שתתרדד על כל האש״. עד כאן הוא החזיק כף ריקה ליד המזבח,
       // והקטורת לא נראתה. מקומם של השניים, התנועות והזמנים - בחירת מודל
-      const g = GA(), top = g.top, sk = [g.x + 1.16, g.z], sf = [g.x + 1.72, g.z - 1.3], M = [sk[0] - 0.56, top + 0.78, g.z];
+      const g = GA(), top = g.top, sk = [g.x + 1.16, g.z], sf = [g.x + 1.42, g.z - 1.42], M = [sk[0] - 0.5, top + 0.5, g.z];
       a.set("coals", 1, 0); a.set("flat", 1, 0);
       a.walk("k", [...route(a.from("k", [27, 3.4]), [-6, 0.4]), [-24, 0.4], sk], 0, 5, { hold: true, yaw: -HP });
       a.walk("f", [...route(a.from("f", [27, 7.4]), [-6, -0.8]), [-24, -0.8], sf], 0.3, 5.3, { yaw: Math.atan2(M[0] - sf[0], M[2] - sf[1]) });
@@ -3944,7 +3944,7 @@
       a.hold("f", "kaf", "L", 6.8);
       a.tag("f", "אוהבו או קרובו", 6, 12);
       // ״נותנו לו בחפניו״: הבזך נוטה מעל כפות ידיו
-      { const dx = M[0] - sf[0], dz = M[2] - sf[1], l = Math.hypot(dx, dz) || 1, H = [M[0] - dx / l * 0.3, M[1] + 0.2, M[2] - dz / l * 0.3];
+      { const dx = M[0] - sf[0], dz = M[2] - sf[1], l = Math.hypot(dx, dz) || 1, H = [M[0] - dx / l * 0.3, M[1] + 0.19, M[2] - dz / l * 0.3];
         a.work("f", () => ({ R: H, lean: 0.06, stoop: 0 }), 7.8, 10.6);
         a.ramp("bzTip", 0, 1, 8.3, 9.0); a.ramp("bzTip", 1, 0, 10.1, 10.6);
         a.ramp("bzK", 1, 0, 8.8, 10.1); a.ramp("palmK", 0, 1, 8.9, 10.2);
@@ -3963,11 +3963,11 @@
       const T0 = 17.8, T1 = 22.0;
       a.work("k", (t) => {
         const up = smooth(clamp((t - 17.1) / 0.7, 0, 1)) * smooth(clamp((22.7 - t) / 0.6, 0, 1)), u = clamp((t - T0) / (T1 - T0), 0, 1), op = up * smooth(clamp((t - T0 + 0.15) / 0.3, 0, 1)), z = 0.2 * Math.sin(u * 6 * Math.PI) * up;
-        const c = [lerp(M[0], g.x - 0.26 + 0.56 * u, up), lerp(M[1], top + 0.4, up), g.z + z], h = lerp(0.062, 0.075, op), n = (sd) => [0, lerp(1, 0.55, op), -sd * lerp(0.35, 0.85, op)], F = (sd) => [-1, lerp(0.05, -0.3, up), sd * -0.2];
+        const c = [lerp(M[0], g.x - 0.26 + 0.56 * u, up), lerp(M[1], top + 0.5, up), g.z + z], h = lerp(0.062, 0.075, op), n = (sd) => [0, lerp(1, 0.55, op), -sd * lerp(0.35, 0.85, op)], F = (sd) => [-1, lerp(0.05, -0.3, up), sd * -0.2];
         const R = { P: [c[0], c[1], c[2] - h], F: F(-1), N: n(-1) }, L = { P: [c[0], c[1], c[2] + h], F: F(1), N: n(1) }; return { R: R.P, L: L.P, palm: { R, L, shape: "cup" }, lean: 0, stoop: 1, bend: 0.2, tIn: 0.6, tOut: 0.5 };
       }, 7.2, 23.2);
       a.ramp("palmK", 1, 0, T0, T1);
-      { const u = clamp((a.tau - T0) / (T1 - T0), 0, 1), x = g.x - 0.26 + 0.56 * u, z = g.z + 0.2 * Math.sin(u * 6 * Math.PI); a.set("grain", { a: [x, top + 0.38, z], b: [x, top + 0.06, z], r: 0.09 }, T0); a.set("grain", null, T1); }
+      { const u = clamp((a.tau - T0) / (T1 - T0), 0, 1), x = g.x - 0.26 + 0.56 * u, z = g.z + 0.2 * Math.sin(u * 6 * Math.PI); a.set("grain", { a: [x, top + 0.46, z], b: [x, top + 0.05, z], r: 0.085 }, T0); a.set("grain", null, T1); }
       a.set("pow", 0, 0); a.ramp("pow", 0, 1, T0 + 0.1, T1 + 0.2);
       a.ramp("smoke", 0, 1, T0 + 0.7, T1 + 0.8);
       a.fx("hiss", T0 + 0.3);   // SOUND_211: the incense on the coals
@@ -5363,8 +5363,8 @@
       const bz = W.props.bazach && W.props.bazach.o.getObjectByName("ketoretHeap"); if (bz) { bz.visible = N.bzK > 0.03; bz.scale.set(0.55 + 0.45 * N.bzK, Math.max(0.05, N.bzK), 0.55 + 0.45 * N.bzK); }
       if (!KTX) {
         if (!(N.palmK > 0.02) && !N.grain) return;
-        const h = new Mesh(new SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), tm_ketoretM()), gr = new InstancedMesh(new IcosahedronGeometry(1, 0), tm_ketoretM(), 96); h.name = "ketoretPalms"; h.castShadow = true; gr.frustumCulled = false; gr.name = "ketoretGrains"; gr.userData.noPick = h.userData.noPick = true; W.group.add(h); W.group.add(gr);
-        let q = 77; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; KTX = { h, gr, P: Array.from({ length: 96 }, () => [rn(), rn() * 6.283, Math.sqrt(rn()), 0.0075 + 0.007 * rn()]), m: new Matrix4(), q: new Quaternion(), e: new Euler(), v: new Vector3(), s: new Vector3() };
+        const h = new Mesh(new SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), tm_ketoretM()), gr = new InstancedMesh(new IcosahedronGeometry(1, 0), tm_ketoretM(), 190); h.name = "ketoretPalms"; h.castShadow = true; gr.frustumCulled = false; gr.name = "ketoretGrains"; gr.userData.noPick = h.userData.noPick = true; W.group.add(h); W.group.add(gr);
+        let q = 77; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; KTX = { h, gr, P: Array.from({ length: 190 }, () => [rn(), rn() * 6.283, Math.sqrt(rn()), 0.0085 + 0.0085 * rn()]), m: new Matrix4(), q: new Quaternion(), e: new Euler(), v: new Vector3(), s: new Vector3() };
       }
       const f = W.figs.k, w = f && f.st.pose === "work" && f.st.wk && f.st.wk.palm; KTX.h.visible = N.palmK > 0.02 && !!w && f.st.vis;
       if (KTX.h.visible) { const k = Math.cbrt(N.palmK), A = w.R.P, B = w.L.P; KTX.h.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 0.012, (A[2] + B[2]) / 2); KTX.h.scale.set(0.1 * k, 0.052 * k, 0.085 * k); }
