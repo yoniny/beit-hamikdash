@@ -9,21 +9,21 @@
   // של המפה. הרשת הדלילה נעשית לבדה מן המפורטת, בזמן פנוי ובמנות קטנות: קודקודים שקרובים זה לזה פחות מנקודה מתאחדים אל החיצון שבהם (שהמתאר לא יתכווץ, ושלא ייפתח סדק בין פאות). לא נוגע
   // בלחיצות, בהליכה ובגוף עצמו - רק בציור. גוף שהשטח שלו משתנה כשמדללים אותו (עלים, דשא, סבכה), גוף שקוף וגוף שהרשת שלו משתנה - אינם מדוללים. window.__tmNoLod = true - בלי
   var ent_alod = (() => {
-    const F = [1.7, 3.2, 6.5, 13, 26], A = { on: true, q: [], sw: [], made: 0, swapped: 0, saved: 0, tiny: 0, px: 0, busy: false, sh: 0, fr: null, tx: 0, movedAt: -1e9, F, Q: 0.95, QS: 0.7 }, R = new WeakMap(), v = new Vector3(), last = new Vector3(1e9, 0, 0); let job = null;
-    const recOf = (g) => {   // הרשומה של הרשת: מידת הפירוט, ודרגות הדילול
+    const F = [1.7, 3.2, 6.5, 13, 26], FS = [0.03, 0.06, 0.12, 0.25, 0.5], A = { on: true, q: [], sw: [], made: 0, swapped: 0, saved: 0, tiny: 0, px: 0, busy: false, sh: 0, fr: null, tx: 0, movedAt: -1e9, Q: 0.95, QS: 0.8 }, R = new WeakMap(), v = new Vector3(), last = new Vector3(1e9, 0, 0); let job = null;
+    const recOf = (g, sh) => {   // הרשומה של הרשת: מידת הפירוט, ודרגות הדילול. C - גודל התא בכל דרגה: ברשת רגילה לפי הפירוט שלה; בגוש של מפת הצל (כתלים וכלים יחד) - מידות קבועות
       let r = R.get(g); if (r !== undefined) return r;
       const p = g.attributes.position, ix = g.index, n = (ix ? ix.count : p ? p.count : 0) / 3; r = null;
       const plain = p && !p.isInterleavedBufferAttribute && p.itemSize === 3 && !g.isInstancedBufferGeometry && !(g.morphAttributes && g.morphAttributes.position) && g.drawRange.start === 0 && !(isFinite(g.drawRange.count) && g.drawRange.count < n * 3) && g.groups.length < 2;
-      if (plain && n >= 40 && p.count <= 400000) {
+      if (plain && n >= 40 && p.count <= (sh ? 900000 : 400000)) {
         let e = 0, a = 0; const s = Math.max(1, Math.floor(n / 1500)); let m = 0; const P = p.array, I = ix && ix.array;
         for (let t = 0; t < n; t += s) { const i = (I ? I[t * 3] : t * 3) * 3, j = (I ? I[t * 3 + 1] : t * 3 + 1) * 3, k = (I ? I[t * 3 + 2] : t * 3 + 2) * 3, x1 = P[j] - P[i], y1 = P[j + 1] - P[i + 1], z1 = P[j + 2] - P[i + 2], x2 = P[k] - P[i], y2 = P[k + 1] - P[i + 1], z2 = P[k + 2] - P[i + 2]; const q = Math.hypot(y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2); a += q; e += Math.sqrt(q); m++; }
-        if (m && e > 0 && a > 0) r = { n, e: e / m, ver: p.version, L: F.map(() => undefined) };   // e - שורש כפל השטח של משולש ממוצע
+        if (m && e > 0 && a > 0) r = { n, e: e / m, C: sh ? FS : F.map((f) => (f * e) / m), sh, ver: p.version, L: F.map(() => undefined) };   // e - שורש כפל השטח של משולש ממוצע
       }
       if (r) { const rr = r; g.addEventListener("dispose", () => { for (const G of rr.L) if (G) G.dispose(); R.delete(g); }); }
       R.set(g, r); return r;
     };
-    const make = function* (g, r, k) {   // דרגה k: תאים של F[k] פעמים מידת הפירוט. נעצרת כל כמה אלפי קודקודים, שהציור לא יתעכב
-      const p = g.attributes.position, nA = g.attributes.normal, ix = g.index, P = p.array, N = nA && !nA.isInterleavedBufferAttribute && nA.itemSize === 3 ? nA.array : null, I = ix && ix.array, c = r.e * F[k], V = p.count, T = r.n * 3, NEXT = 6000;
+    const make = function* (g, r, k) {   // דרגה k: תאים של C[k]. נעצרת כל כמה אלפי קודקודים, שהציור לא יתעכב
+      const p = g.attributes.position, nA = g.attributes.normal, ix = g.index, P = p.array, N = nA && !nA.isInterleavedBufferAttribute && nA.itemSize === 3 ? nA.array : null, I = ix && ix.array, c = r.C[k], V = p.count, T = r.n * 3, NEXT = 6000;
       let x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30; for (let i = 0; i < V * 3; i += 3) { const a = P[i], b = P[i + 1], d = P[i + 2]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; if (d < z0) z0 = d; if (d > z1) z1 = d; }
       const ny = Math.floor((y1 - y0) / c) + 2, nz = Math.floor((z1 - z0) / c) + 2; if (!((Math.floor((x1 - x0) / c) + 2) * ny * nz < 8e15)) return null; x0 -= c * 0.31; y0 -= c * 0.43; z0 -= c * 0.37;   // (הרשת מוסטת: שפאות עגולות במספר לא ייפלו על גבול התא)
       const cell = new Int32Array(V), M = new Map(), cN = []; yield;
@@ -32,7 +32,7 @@
       for (let i = 0; i < V; i++) { const j = i * 3; let key = (Math.floor((P[j] - x0) / c) * (ny + 1) + Math.floor((P[j + 1] - y0) / c)) * (nz + 1) + Math.floor((P[j + 2] - z0) / c);
         if (X.length) { let h = 7; for (const q of X) for (let u = 0; u < q.itemSize; u++) h = (h * 31 + Math.round(q.array[i * q.itemSize + u] * 16)) % 9007199254; let w = SG.get(h); if (w === undefined) { w = SG.size; if (w > 4000) return null; SG.set(h, w); } key = key * 4096 + w; }
         let q = M.get(key); if (q === undefined) { q = cN.length / 3; M.set(key, q); cN.push(0, 0, 0); } cell[i] = q; if (N) { cN[q * 3] += N[j]; cN[q * 3 + 1] += N[j + 1]; cN[q * 3 + 2] += N[j + 2]; } if (i % NEXT === NEXT - 1) yield; }
-      M.clear(); const C = cN.length / 3; if (C * 2 > r.n * 0.62 && C > V * 0.7) return null;
+      M.clear(); const C = cN.length / 3; if (!r.sh && C * 2 > r.n * 0.62 && C > V * 0.7) return null;
       const top = new Float32Array(C).fill(-1e30), at = new Int32Array(C); for (let i = 0; i < V; i++) { const j = i * 3, q = cell[i], s = cN[q * 3] * P[j] + cN[q * 3 + 1] * P[j + 1] + cN[q * 3 + 2] * P[j + 2]; if (s > top[q]) { top[q] = s; at[q] = i; } } yield;   // הקודקוד החיצון שבתא
       const id = new Int32Array(C * 6).fill(-1), vid = new Int32Array(V), rep = [], S = [];   // בכל תא - קודקוד אחד לכל צד שהפאות פונות אליו (שהפינות יישארו חדות)
       for (let i = 0; i < V; i++) { const j = i * 3; let o = 0; if (N) { const a = Math.abs(N[j]), b = Math.abs(N[j + 1]), d = Math.abs(N[j + 2]); o = a >= b && a >= d ? (N[j] > 0 ? 0 : 1) : b >= d ? (N[j + 1] > 0 ? 2 : 3) : N[j + 2] > 0 ? 4 : 5; } const w = cell[i] * 6 + o; let q = id[w]; if (q < 0) { q = id[w] = rep.length; rep.push(i); S.push(0, 0, 0); } if (N) { S[q * 3] += N[j]; S[q * 3 + 1] += N[j + 1]; S[q * 3 + 2] += N[j + 2]; } vid[i] = q; if (i % NEXT === NEXT - 1) yield; }
@@ -43,7 +43,7 @@
         let a = vid[i], b = vid[j], d = vid[l]; while (a > b || a > d) { const s = a; a = b; b = d; d = s; } const key = (a * big + b) * big + d; if (seen.has(key)) continue; seen.add(key); out.push(a, b, d);
         const A1 = at[u] * 3, B1 = at[w] * 3, D1 = at[h] * 3, x2 = P[B1] - P[A1], y2 = P[B1 + 1] - P[A1 + 1], z2 = P[B1 + 2] - P[A1 + 2], X2 = P[D1] - P[A1], Y2 = P[D1 + 1] - P[A1 + 1], Z2 = P[D1 + 2] - P[A1 + 2]; a1 += Math.hypot(y2 * Z2 - z2 * Y2, z2 * X2 - x2 * Z2, x2 * Y2 - y2 * X2);
       }
-      if (!out.length || out.length > T * 0.62 || a1 < a0 * 0.9 || a1 > a0 * 1.25) return null; yield;   // (השטח השתנה: עלווה, דשא, חוטים)
+      if (!out.length || out.length > T * (r.sh ? 0.85 : 0.62) || a1 < a0 * 0.9 || a1 > a0 * 1.25) return null; yield;   // (השטח השתנה: עלווה, דשא, חוטים)
       const n = rep.length, np = new Float32Array(n * 3), nn = N ? new Float32Array(n * 3) : null;
       for (let q = 0; q < n; q++) { const w = at[cell[rep[q]]] * 3; np[q * 3] = P[w]; np[q * 3 + 1] = P[w + 1]; np[q * 3 + 2] = P[w + 2]; if (nn) { const h = Math.hypot(S[q * 3], S[q * 3 + 1], S[q * 3 + 2]); if (h > 1e-6) { nn[q * 3] = S[q * 3] / h; nn[q * 3 + 1] = S[q * 3 + 1] / h; nn[q * 3 + 2] = S[q * 3 + 2] / h; } else { const j = rep[q] * 3; nn[q * 3] = N[j]; nn[q * 3 + 1] = N[j + 1]; nn[q * 3 + 2] = N[j + 2]; } } }
       const G = new BufferGeometry(); G.setAttribute("position", new Float32BufferAttribute(np, 3)); if (nn) G.setAttribute("normal", new Float32BufferAttribute(nn, 3));
@@ -64,7 +64,7 @@
     // רשומת הגוף: הרשת, קנה המידה הגדול ביותר, והאם הוא מתאים
     const join = (o) => {
       const m = o.material, g = o.geometry; o.__al = null; if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !g || !g.attributes || !g.attributes.position || !m || Array.isArray(m) || m.transparent || m.alphaTest > 0 || m.wireframe || o.userData.noLod || o.morphTargetInfluences && o.morphTargetInfluences.length) return null;
-      const n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); if (n < 1200) return null; const r = recOf(g); if (!r) return null; let s = 1;
+      const n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); if (n < 1200) return null; const r = recOf(g, !!o.userData.tmShadowProxy); if (!r) return null; let s = 1;
       if (o.isInstancedMesh) { const M = o.instanceMatrix.array, c = Math.min(o.count, 400), st = Math.max(1, Math.floor(o.count / c)); s = 0; for (let i = 0; i < o.count; i += st) { const j = i * 16; s = Math.max(s, M[j] * M[j] + M[j + 1] * M[j + 1] + M[j + 2] * M[j + 2], M[j + 4] * M[j + 4] + M[j + 5] * M[j + 5] + M[j + 6] * M[j + 6], M[j + 8] * M[j + 8] + M[j + 9] * M[j + 9] + M[j + 10] * M[j + 10]); } s = Math.sqrt(s) || 1; }
       return (o.__al = { g, r, s });
     };
@@ -91,7 +91,7 @@
       let a = o.__al; if (a === null) return true; if (a === undefined) { a = join(o); if (!a) return true; } const r = a.r;
       if (fr2 && a.at !== undefined && L2(o, a)) g = a.g;
       if (a.g !== g) { o.__al = undefined; return true; } if (g.attributes.position.version !== r.ver) { o.__al = null; R.set(g, null); return true; }
-      c /= r.e * sc * a.s; if (c < F[0]) return true; let k = F.length - 1; while (F[k] > c) k--;   // כמה פעמים מידת הפירוט נכנסת בנקודה אחת
+      c /= sc * a.s; if (c < r.C[0]) return true; let k = r.C.length - 1; while (r.C[k] > c) k--;   // הדרגה הדלילה ביותר שהתא שלה קטן מנקודה אחת
       for (; k >= 0; k--) { const G = r.L[k]; if (G) { o.geometry = G; a.at = A.sw.length; A.sw.push(o, g); if (!fr2) { A.swapped++; A.saved += (r.n - G.__tris) * (o.isInstancedMesh ? o.count : 1); } return true; } if (G === undefined) want(g, r, k); }
       return true;
     };
