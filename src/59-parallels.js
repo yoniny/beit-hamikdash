@@ -1764,6 +1764,7 @@
         const P = new Group(), T = new Group(), tentsP = new Group(), tentsT = new Group(), housesP = new Group(), housesT = new Group(), davidT = new Group(), fence = new Group(), tower = new Group(), pilgrims = new Group();
         for (const q of [P, T]) G0.add(q);
         P.add(tentsP, housesP, fence); T.add(tentsT, housesT, davidT, tower); G0.add(pilgrims);
+        const groundOf = (geo, x, z, hex) => { const u = geo.attributes.uv, q = geo.attributes.position; for (let i = 0; i < q.count; i++) u.setXY(i, (q.getX(i) + x) * 3.1, (q.getZ(i) + z) * 3.1); u.needsUpdate = true; const m = M2.ground ? M2.ground.clone() : new MeshStandardMaterial({ roughness: 1 }); m.color.setHex(hex); return m; };   // אדמה של ממש, במידת העולם (עד כאן - צבע חלק)
         // the square: a floor of beaten earth
         { const b = H2.box(P, C.w, 0.25, C.d, floorM, C.x, gy, C.z); b.material = groundOf(b.geometry, C.x, C.z, 0xe2cfa6); }
         // Rashi's mound: the low wall round it and the earth within, high in the middle and falling to every side
@@ -1776,7 +1777,6 @@
         // TEL_702 (סריקת ״מה עוד גס״, 28.12.2026: ״כיפה חלקה ומושלמת״): קו המתאר של התל אינו אליפסה מדויקת, ובצדדיו שקעים ובליטות; הגובה, הראש השטוח והחומה הנמוכה - כמו שהיו
         const HR = 0.8, TOPH = 5.6, mR = (lx, lz) => { const a = Math.atan2(lz / (hz - LT), lx / (hx - LT)); return Math.hypot(lx / (hx - LT), lz / (hz - LT)) / HR * (1 + 0.05 * Math.sin(3 * a + 0.7) + 0.035 * Math.sin(5 * a + 2.1)); };
         const moundH = (lx, lz) => { const m = Math.min(1, mR(lx, lz)); return LW - 0.2 + Math.min(TOPH, 7.0 * Math.pow(1 - m * m, 0.75) + (0.3 * Math.sin(lx * 0.7) * Math.cos(lz * 0.45) + 0.55 * tm_rockN(lx * 0.34, 3.1, lz * 0.34)) * (1 - m) * Math.min(1, m * 2)); };
-        const groundOf = (geo, x, z, hex) => { const u = geo.attributes.uv, q = geo.attributes.position; for (let i = 0; i < q.count; i++) u.setXY(i, (q.getX(i) + x) * 3.1, (q.getZ(i) + z) * 3.1); u.needsUpdate = true; const m = M2.ground ? M2.ground.clone() : new MeshStandardMaterial({ roughness: 1 }); m.color.setHex(hex); return m; };   // אדמה של ממש, במידת העולם (עד כאן - צבע חלק)
         // the hill (the coordinator's note: a clear hill, not a blur): a body of earth with its own light and shade and shadow, rising out of a
         // level floor of beaten earth in a clear line; stones on its sides; on its crown a level floor and a low retaining wall round it
         {

@@ -2,7 +2,7 @@
   // עד כאן הכבש היה טריז אדום חלק, והדלת - לוח חלק במסגרת. החומר, המידות, השיפוע והמעקה - כמו שהיו; הקרשים, השלד, הטסים, המסמרים והטבעות - בחירת מודל
   // MERGE_SAFE_702: מיזוג של גופים שלחלקם יש מפתח (index) ולחלקם אין - למי שאין ניתן מפתח פשוט. בלי זה המיזוג נכשל, וכל מה שאחריו במודול אינו נבנה (כך נעלמה עיר דוד בבנייה אחת)
   const tm_mgS = (L) => { if (L.some((g) => g.index) && !L.every((g) => g.index)) for (const g of L) if (!g.index) { const n = g.attributes.position.count, a = new Array(n); for (let i = 0; i < n; i++) a[i] = i; g.setIndex(a); } return mergeGeometries(L, false); };
-  const tm_mgI = (L) => { const q = mergeGeometries(L, false); for (const g of L) g.dispose(); return q; };
+  const tm_mgI = (L) => { const q = tm_mgS(L); for (const g of L) g.dispose(); return q; };
   // כבש של עץ, במערכת הכבש (x - במורד, y 0 - ראשו): מהלך של קרשים לרוחב, ובצדדים שלד - קורה לאורך השיפוע, קורת סף, עמודים ואלכסונים
   function tm_rampDress(g, { run, rise, width, mat, name }) {
     const L = Math.hypot(run, rise), ang = Math.atan2(rise, run), c = Math.cos(ang), s = Math.sin(ang), D = [], S = [], along = (geo, u, off, z) => geo.rotateZ(-ang).translate(u * c + off * s, -u * s + off * c, z), n = Math.max(3, Math.round(L / 0.66)), pw = L / n;
