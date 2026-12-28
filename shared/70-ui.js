@@ -7035,6 +7035,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // PILL_SCOPE_N8: the removal / opening pills are not drawn over a demonstration or the presentation (the demonstration bar and its
           // own buttons are there to stop it), and a pill with a scope() only while the place that it belongs to is the one pressed
           if (b.removal && sceneBusy()) return null;
+          // SCAN_702 (M-004): וכן כל כפתור אחר שאינו פעיל (״פתח את הטבלא — יורדין לשית״ עמד על גופו של הכהן בהדגמות הקרבנות), חוץ מכפתורי ההדגמות עצמן
+          if (!b.removal && !b.keepDemos && !pillIsDemo(b) && !(b.get && b.get()) && sceneBusy()) return null;
           if (typeof b.scope === "function" && !(b.get && b.get())) { let ok = false; try { ok = !!b.scope(uiPlaceCtx); } catch (_) {} if (!ok) return null; }
           // DEMO_PILL_SCOPE_603 (יוני, 14.12.2026: ״כשאני מסתכל על מבט, פתאום קופץ לי הדגמת המוכני... כמו כניסה לאולם. האם אפשר להביא את זה
           // רק כשזה המבט על זה?״): כפתור של הדגמה (או ״כניסה לאולם״) בלי scope משלו - רק כשהמקום שנבחר בתפריט עוסק בו: כותרתו מכילה
