@@ -65,6 +65,7 @@
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const stoneM = std(0xb8b0a0, { roughness: 0.85 }), stoneDk = std(0x8e877a, { roughness: 0.9 }), ashM = std(0x6f6a66, { roughness: 1 }), charM = std(0x1d1916, { roughness: 1 });
     //@@include blood-kit
+    //@@include ash-kit
     const BKr = tm_bloodKit(G), bloodM = BKr.mat, waterM = std(0x7fa9c4, { roughness: 0.1, metalness: 0.1 }), boardM = std(0x8a6a44, { roughness: 0.85 });
     const ropeM = std(0xb69a62, { roughness: 0.95 }), hyssopM = std(0x6f8a3c, { roughness: 0.8 }), scarletM = std(0xb0182a, { roughness: 0.85 }), cedarM = std(0x9a4e2c, { roughness: 0.7 });
     const bladeM = std(0xd8dde2, { metalness: 0.8, roughness: 0.25 });
@@ -218,7 +219,7 @@
       // ---- the fire: the altar's live flames (40-altar.js ctx2.shared.liveFlame) in the pyre - its face, its courses, its top; the smoke
       D.fl = [];
       if (ctx2.shared.liveFlame) {
-        const add = (x, y, z, r, h, op, ph) => { const f = ctx2.shared.liveFlame(D.olv, x, y, z, r, h, op); f.userData.op0 = op; f.userData.w0 = f.userData.w; f.userData.h0 = f.userData.h; f.userData.ph = ph; f.visible = false; D.fl.push(f); };
+        const add = (x, y, z, r, h, op, ph) => { const f = ctx2.shared.liveFlame(D.olv, x, y, z, r, h, op); f.userData.op0 = op; f.userData.w0 = f.userData.w; f.userData.h0 = f.userData.h; f.userData.y0 = y; f.userData.ph = ph; f.visible = false; D.fl.push(f); };
         add(-2.7, 0.25, 0, 0.5, 1.6, 0.95, 0);   // the face (west)
         for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(Math.cos(a) * 1.9, 0.3, Math.sin(a) * 1.9, 0.75, 3.2, 0.85, 1); }
         for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.4; add(Math.cos(a) * 1.4, 2.0, Math.sin(a) * 1.4, 0.8, 3.6, 0.85, 2); }
@@ -229,10 +230,12 @@
       for (let k = 0; k < 22; k++) { const s = new Sprite(new SpriteMaterial({ map: D.smokeT, color: 0x6a6460, transparent: true, opacity: 0, depthWrite: false })); s.raycast = () => {}; s.userData.noPick = true; s.visible = false; D.olv.add(s); D.smoke.push(s); }
       D.split = mk(new BoxGeometry(0.12, 0.08, 1.9), std(0xff7a24, { emissive: 0xff5a10, emissiveIntensity: 1.4 }));   // the burst (3:10)
       // ---- the ash: the heap, the sticks or the stone mallets, the sieves (wood or stone); the three parts' jars and the watches' small ones
-      D.heap = mk(new ConeGeometry(2.2, 1.3, 20, 1), ashM, D.olv);
-      D.heap2 = mk(new ConeGeometry(0.9, 0.42, 16, 1), std(0x9a9590, { roughness: 1 }), D.olv);
+      // SCAN_702 (A-034): ערמה עגולה ולא אחידה, במרקם של אפר, ושברי פחם לא אחידים (עד כאן חרוט חלק וקוביות); וכל הבסיס ב־0
+      D.heap = mk(tm_ashMound(2.2, 1.15, 16, 11), tm_ashMat({ base: "#756f69", spots: ["#5a554f", "#8a847c", "#a8a29a", "#c9c4bb"], char: 420 }), D.olv);
+      D.heap2 = mk(tm_ashMound(0.9, 0.42, 10, 5), tm_ashMat({ base: "#9d9791", spots: ["#8b857e", "#aaa49c", "#bcb6ae", "#d6d1c8"], char: 0 }), D.olv);
+      D.heapY = (r) => 1.15 * Math.pow(Math.max(0, 1 - (r / 2.2) ** 2), 1.3); const charG = [1, 2, 3, 4].map((k) => tm_charBit(0.14, k));
       D.coals = [];
-      for (let k = 0; k < 14; k++) { const c = mk(new BoxGeometry(0.22, 0.12, 0.16), charM, D.olv); c.rotation.set(k, k * 2, k * 3); D.coals.push(c); }
+      for (let k = 0; k < 14; k++) { const c = mk(charG[k % 4], charM, D.olv); c.rotation.set(k, k * 2, k * 3); D.coals.push(c); }
       D.bone = mk(new CylinderGeometry(0.06, 0.07, 0.5, 6), std(0xd8d0bc, { roughness: 0.9 }), D.olv); D.bone.rotation.z = Math.PI / 2;
       D.beaters = [0, 1].map(() => { const g2 = new Group(); G.add(g2); const st = mk(new CylinderGeometry(0.04, 0.05, 1.6, 6), boardM, g2); st.position.y = 0.6; const hd = mk(new BoxGeometry(0.34, 0.22, 0.22), stoneDk, g2); hd.position.y = 0.78; const hs = mk(new CylinderGeometry(0.035, 0.035, 0.8, 6), boardM, g2); hs.position.y = 0.28; return { g: g2, st, hd, hs }; });   // MALLET_HELD_603 (דיווח משתמש, 15.12.2026: ״בחביטת אפר הפרה לרבי ישמעאל - בזמן החביטה המקבות נראים חתוכים״): הקת בתוך הידיים והראש בקצה - עד כה הקת התחילה כשמונה עשיריות אמה מעל הידיים, והראש ירד אל תוך הרצפה
       D.sieve = new Group(); G.add(D.sieve);
@@ -245,7 +248,13 @@
       // ---- the line of sight from his eye to the heichal's door (as 20-mount.js parahSight, drawn over everything)
       D.sight = new Group(); G.add(D.sight);
       { const lm = new MeshBasicMaterial({ color: 0x14285e, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false });
-        D.sightL = new Mesh(new CylinderGeometry(0.14, 0.14, 1, 10, 1, true), lm); D.sightL.renderOrder = 8; D.sightL.userData.noPick = true; D.sight.add(D.sightL); }
+        D.sightL = new Mesh(new CylinderGeometry(0.14, 0.14, 1, 10, 1, true), lm); D.sightL.renderOrder = 8; D.sightL.userData.noPick = true; D.sight.add(D.sightL);
+        // SCAN_702 (A-031): תחילת הקו סגורה (עד כאן צינור פתוח, שנראה כקצה חץ), ושלט אומר מהו
+        D.sightE = new Mesh(new SphereGeometry(0.14, 14, 10), lm); D.sightE.renderOrder = 8; D.sightE.userData.noPick = true; D.sight.add(D.sightE);
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif", tx9 = "קו ראייתו — אל פתח ההיכל"; c.font = font;
+        const w = Math.ceil(c.measureText(tx9).width) + 36, h = fs + 26; cv.width = w; cv.height = h; c.font = font; c.fillStyle = "rgba(20,40,94,0.86)"; c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, h, 14); else c.rect(0, 0, w, h); c.fill();
+        c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(tx9, w / 2, h / 2 + 2);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; D.sightT = new Sprite(new SpriteMaterial({ map: tx, depthTest: false, transparent: true })); D.sightT.renderOrder = 46; D.sightT.raycast = () => {}; D.sightT.userData.noPick = true; D.sightT.center.set(0.5, 0); D.sightT.scale.set(0.62 * w / h, 0.62, 1); D.sight.add(D.sightT); }
       // the groups that stand in the courts move as one (58-warp.js), their things with them
       for (const g2 of [D.urn, D.ram, D.stick, D.hyssop]) g2.traverse((o) => { if (o !== g2) o.userData.noWarp = true; });
       // the materials that burn: the heifer's (its hide to coal) and the logs'
@@ -474,15 +483,16 @@
         // the fire's strength: lit at its face, the courses, the top; it bursts; it dies down
         const fire = t < T.ins ? 0 : ashed ? 0 : Math.min(win(t, T.ins, T.ins + 8), 1 - 0.75 * win(t, T.thr2 + 2, T.ashT));
         const lvl = [win(t, T.ins, T.ins + 2), win(t, T.ins + 1.5, T.ins + 6), win(t, T.ins + 4, T.ins + 10), win(t, T.ins + 8, T.burst - 1)];
-        for (const f of D.fl) { const ph = f.userData.ph, k = lvl[ph] * (1 - 0.75 * win(t, T.thr2 + 2, T.ashT)) * (t >= T.burst && t < T.burst + 3 && ph === 3 ? 1.35 : 1); f.visible = !ashed && k > 0.02; f.userData.op = f.userData.op0 * k; f.userData.h = f.userData.h0 * (0.35 + 0.65 * k); f.userData.w = f.userData.w0 * (0.6 + 0.4 * k); }
+        const fall = win(t, T.ashT - 2.4, T.ashT);   // SCAN_702 (A-034): קריסת העצים בסוף השריפה
+        for (const f of D.fl) { f.position.y = f.userData.y0 * (1 - 0.9 * fall); const ph = f.userData.ph, k = lvl[ph] * (1 - 0.75 * win(t, T.thr2 + 2, T.ashT)) * (t >= T.burst && t < T.burst + 3 && ph === 3 ? 1.35 : 1); f.visible = !ashed && k > 0.02; f.userData.op = f.userData.op0 * k; f.userData.h = f.userData.h0 * (0.35 + 0.65 * k); f.userData.w = f.userData.w0 * (0.6 + 0.4 * k); }
         const burnt = win(t, T.ins + 4, T.ashT), cowB = win(t, T.burst - 6, T.ashT);
         burnSet(D.woods, burnt * 0.9, fire * 0.1); burnSet(D.burnM, cowB * 0.94, win(t, T.burst - 2, T.burst) * 0.12 * (1 - win(t, T.thr2 + 2, T.ashT)));
         D.smoke.forEach((s, i) => { const on = !ashed && fire > 0.05, k = (t * 0.22 + i / D.smoke.length) % 1; s.visible = on; if (!on) return; s.position.set(Math.sin(i * 2.1) * 0.8 + k * 4, D.deckY + 1 + k * 26, Math.cos(i * 1.7) * 0.8 - k * 2); const sz = 2.5 + k * 9; s.scale.set(sz, sz, 1); s.material.opacity = fire * 0.45 * (1 - k) * Math.min(1, k * 5); });
         // the heap, the coals, the bone (after it is burnt)
-        { const hy = t < T.div0 ? 1 : 1 - 0.85 * win(t, T.div0 + 1, T.div0 + 6); D.heap.visible = ashed; D.heap.position.set(0, 0.65 * hy + (D.lowA || 0), 0); D.heap.scale.set(1, hy, 1); }   // PARAH_WALKS_701: הבסיס על הקרקע (עד כאן הערמה הקטנה ריחפה כחצי אמה)
-        D.heap2.visible = ashed && t > T.beat0 + 3; { const k2 = 0.4 + 0.6 * win(t, T.beat0 + 3, T.div0); D.heap2.position.set(-2.6, 0.21 * k2 + (D.lowB || 0), 2.2); D.heap2.scale.setScalar(k2); }
-        D.coals.forEach((c, i) => { c.visible = ashed && t < T.beat0 + 8 + i * 0.5; c.position.set(Math.cos(i * 2.4) * (0.6 + (i % 4) * 0.35), 0.75 - (i % 4) * 0.12, Math.sin(i * 2.4) * (0.6 + (i % 4) * 0.35)); });
-        D.bone.visible = ashed && t < T.beat0 + 11; D.bone.position.set(0.7, 0.62, -0.4);
+        { const hy = t < T.div0 ? 0.15 + 0.85 * win(t, T.ashT - 2.4, T.ashT) : 1 - 0.85 * win(t, T.div0 + 1, T.div0 + 6); D.heap.visible = t > T.ashT - 2.4; D.heap.position.set(0, D.lowA || 0, 0); D.heap.scale.set(0.6 + 0.4 * Math.min(1, hy / 0.6), hy, 0.6 + 0.4 * Math.min(1, hy / 0.6)); if (t >= T.div0) D.heap.scale.x = D.heap.scale.z = 1; }   // PARAH_WALKS_701: הבסיס על הקרקע (עד כאן הערמה הקטנה ריחפה כחצי אמה)
+        D.heap2.visible = ashed && t > T.beat0 + 3; { const k2 = 0.4 + 0.6 * win(t, T.beat0 + 3, T.div0); D.heap2.position.set(-2.6, D.lowB || 0, 2.2); D.heap2.scale.setScalar(k2); }
+        D.coals.forEach((c, i) => { c.visible = ashed && t < T.beat0 + 8 + i * 0.5; const r = 0.45 + (i % 5) * 0.3; c.position.set(Math.cos(i * 2.4) * r, D.heapY(r) + 0.02 + (D.lowA || 0), Math.sin(i * 2.4) * r); });
+        D.bone.visible = ashed && t < T.beat0 + 11; D.bone.position.set(0.7, D.heapY(0.81) + 0.03 + (D.lowA || 0), -0.4);
         // the heifer: led up, bound, lifted onto the pyre and lying there; she burns
         if (D.cow) {
           if (t < T.lift0) {
@@ -490,7 +500,7 @@
             oxPose(D.cow, q[0], q[1], mv ? q[2] : -Math.PI / 2, mv, t, 160); D.cowQ = [q[0], q[1], mv ? q[2] : -Math.PI / 2, mv];
           } else {
             const f = win(t, T.lift0, T.lift1), x = lerp(X0 + 5.4, X0 - 0.45, f), z = lerp(Z0 + 2.2, Z0 - 0.15, f), y = lerp(fl(X0 + 5.4, Z0 + 2.2, 160, 260), dk, f) + Math.sin(f * Math.PI) * 0.8;
-            const sink = t > T.burst + 6 ? win(t, T.burst + 6, T.ashT) * 2.2 : 0;
+            const sink = (t > T.burst + 6 ? win(t, T.burst + 6, T.ashT) * 2.2 : 0) + (D.deckY - 0.6) * fall;
             cowLie(x, y - sink, z, cowB);
             if (ashed) D.cow.G.visible = false;
           }
@@ -498,7 +508,8 @@
         if (t >= T.burst && t < T.burst + 3) { D.split.visible = true; D.split.position.set(X0 - 1.0, dk + 0.4, Z0); D.split.scale.set(1, 1, win(t, T.burst, T.burst + 0.6)); }
         // the logs sink as they burn
         for (const l of D.logs) l.scale.set(1 - 0.3 * burnt, 1, 1 - 0.3 * burnt);
-        D.pyre.position.y = -1.2 * win(t, T.thr2 + 1, T.ashT);
+        // SCAN_702 (A-034): בסוף השריפה העצים קורסים, והערמה עולה במקומם (עד כאן התחלפו בבת אחת)
+        D.pyre.position.y = -1.2 * win(t, T.thr2 + 1, T.ashT - 2.2) - (D.deckY - 0.6) * fall;
         // ---- the priest
         const K = D.P, pe = [X0 + 1.45, Z0 + 0.6];
         const SVW = way([[X0 + 6.3, Z0 - 2.4], [X0 + 6.4, Z0 + 5.9], [X0 - 2.6, Z0 + 5.9], [X0 - 2.6, Z0 + 3.4]]), SVV = 3.9, SV0 = T.thr2 + 1.75, SV1 = SV0 + SVW.len / SVV;
@@ -579,7 +590,7 @@
               const rub = Math.sin(t * 7) * 0.16;   // WIPE_501 (יוני: ״לא רואים שהוא מקנח בגוף הפרה״): to and fro on her flank
               reach(K, RH, _p.set(X0 + 0.6 + rub, dk + 0.9, Z0 - 0.2), "flat"); if (t > T.sp0 + 7 * T.spD + 0.6) reach(K, LH, _q.set(X0 + 0.6 - rub, dk + 0.85 + g * 0.1, Z0 + 0.3), "flat");
             }
-            D.sight.visible = t < T.wipe1; if (D.sight.visible) { const eye = toW(K, new Vector3(0, KF.sy + 0.42, 0.1)), door = O.door ? new Vector3(O.door[0], O.door[1], O.door[2]) : new Vector3(1.65, 30, 0); rodSet(D.sightL, eye.clone().lerp(door, 3.5 / eye.distanceTo(door)), door); }
+            D.sight.visible = t < T.wipe1; if (D.sight.visible) { const eye = toW(K, new Vector3(0, KF.sy + 0.42, 0.1)), door = O.door ? new Vector3(O.door[0], O.door[1], O.door[2]) : new Vector3(1.65, 30, 0); const st9 = eye.clone().lerp(door, 3.5 / eye.distanceTo(door)); rodSet(D.sightL, st9, door); D.sightE.position.copy(st9); D.sightT.position.copy(eye).lerp(door, 11 / eye.distanceTo(door)); D.sightT.position.y += 0.35; }
           }
         } else if (t < T.light0 + 0.5) {
           // down the ladder; the helper hands him the lit bundle
@@ -752,9 +763,10 @@
       const beIn = [[cx + dx * 4.4 + px * 1.2, by + 3.3, cz + dz * 4.4 + pz * 1.2], [cx - dx * 1.5, by + 2.3, cz - dz * 1.5]];
       const beOut = [[cx + dx * 10.5 + px * 4.5, by + 4.2, cz + dz * 10.5 + pz * 4.5], [cx + dx * 5, by + 2.2, cz + dz * 5]];
       const pool = [[qx + 9, sy + 6.5, qz - 15], [qx + 0.5, sy + 1.2, qz - 3]], pool2 = [[qx + 4.5, sy + 4.2, qz - 12.5], [qx, sy + 1.5, qz - 4]];
-      const mt = [[2.5, ry + 6.5, zs + 12], [0, ry + 2.5, zs - 3]], urn = [[GX + 9.5, uy + 4.2, -4.5], [GX + 2.0, uy + 1.4, 3.2]], urn2 = [[GX + 6.5, uy + 3.2, -1.2], [GX + 1.2, uy + 1.3, 3.8]];
-      const out1 = [[E - 13, 4.4, -5.5], [E + 6, 2.0, 0]], out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
-      const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 2.2, TZ - 6.5]], lay = [[TX + 7.5, Y + 3.8, TZ - 4.2], [TX + 1.0, Y + 2.5, TZ - 6.9]];
+      const mt = [[2.5, ry + 6.5, zs + 12], [0, ry + 2.5, zs - 3]], urn = [[GX + 9.5, uy + 4.2, -4.5], [GX + 2.0, uy + 1.4, 3.2]], urn2 = [[GX + 8.6, uy + 4.4, -3.2], [GX + 3.0, uy - 0.1, 4.3]];   // SCAN_702 (A-029): גם הזכר בתמונה כשהוא נרתע לאחוריו, והכול מעל הכתובית
+      const out1 = [[E - 31, 8.4, -4.6], [E - 12, 1.2, 0]],   // SCAN_702 (A-030): מאחוריהם ומלמעלה, והם הולכים אל השער הפתוח (עד כאן העין עמדה לפניהם, והתמונה הייתה ריקה עד שכהן אחד עבר בקצה שלה)
+        out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
+      const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 2.2, TZ - 6.5]], lay = [[TX - 4.8, Y + 4.2, TZ - 12.6], [TX + 1.0, Y + 1.5, TZ - 5.6]];   // SCAN_702 (A-033): מצפון־מערב, מול פתח בית הטבילה - הסמיכה, הכניסה לטבילה והיציאה ממנה (עד כאן נראה כותל הבית מן הצד, והפתח לא)
       const pyreW = [[X0 + 13, Y + 7.5, Z0 + 13], [X0, Y + 2.8, Z0]], lift = [[X0 + 12, Y + 5.5, Z0 + 8], [X0 + 1, Y + 3.2, Z0 + 0.5]];
       // PARAH_CUT_501: the slaughter and the receiving (until 5.0.1 from the south-west, low; until then over his back - now: PARAH_THROAT_502 below);
       // WIPE_501: the wiping from the north-east, by her flank (he stands south-east of her)

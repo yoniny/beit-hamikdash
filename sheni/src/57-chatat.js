@@ -1067,15 +1067,21 @@
       // at each horn the eye stands out beside him, on his right (the hand that gives), a little above: his arm, the horn and its edge seen
       const WY = ways(A), side = (k) => { const c = WY.corner[k], h = A.horns[k], th = Math.atan2(h[0] - c[0], h[1] - c[1]), rx = -Math.cos(th), rz = Math.sin(th), o = A.out[k];
         return [V(c[0] + rx * 5.2 + o[0] * 1.6, F + 10.6, c[1] + rz * 5.2 + o[1] * 1.6), V(h[0] + o[0] * 0.3, F + 9.0, h[1] + o[1] * 0.3)]; };
-      const ramp = [V(77, F + 15, 33), V(59, F + 3, 27)], se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
-      const down = [V(A.x0 + 4, F + 26, A.z1 + 36), V(A.x0 + 16, F + 3, A.z1 + 8)], low = [V(A.x0 - 9.5, F + 5.6, A.z1 + 2.2), V(A.x0 + 1.2, F + 3.6, A.z1 - 3.2)];   // (the bird's blood below the red line, the sovev over it)
+      const se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
+      const low = [V(A.x0 - 9.5, F + 5.6, A.z1 + 2.2), V(A.x0 + 1.2, F + 3.6, A.z1 - 3.2)];   // (the bird's blood below the red line, the sovev over it)
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
       // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
       // והציפורן), והעוף מעט מעל אמצע התמונה - הכתובית למטה; wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
       const bz9 = birdZ(A), hx9 = A.x0 - 0.06, holdV = [V(hx9 + 0.6, F + 2.25, bz9 - 0.05), V(hx9 + 0.05, F + 1.87, bz9 + 0.07)], neckV = [V(hx9 + 0.32, F + 2.38, bz9 + 0.52), V(hx9 + 0.04, F + 1.88, bz9 + 0.13)], wallV = [V(A.x0 + 0.02, F + 2.82, bz9 + 1.18), V(A.x0 + 0.74, F + 1.96, bz9 - 0.02)], wallL = [V(A.x0 - 0.42, F + 2.9, bz9 + 1.8), V(A.x0 + 0.7, F + 1.55, bz9 + 0.02)];   // wallL - בזמן המיצוי: גם הנזילה, והיסוד שתחתיה
-      return [[0, ...ramp], [T.horn[0] - 3, ...ramp], [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
+      // SCAN_702 (A-038): העין הולכת עם הכהן - בעלייה בכבש, ובירידה אל היסוד (לרש״י הוא חוזר סביב כל הסובב, כשלושים שניות). עד כאן עמדה רחוק ובמקומה: בתחילה לא היה בתמונה, ואחר כך
+      // היה זעיר, ורוב הדרך חזרה הסתיר אותו המזבח. off(q) - מקום העין ביחס אליו
+      const flw = (P, s0, v, ta, tb, off) => { const out = [], n = Math.max(1, Math.ceil((tb - ta) / 1.1)), at = (t) => along(P, Math.min(P.len, Math.max(0, (t - s0) * v))), yAt = (t) => [-0.5, 0, 0.5].reduce((a, d) => { const q = at(t + d); return a + fl(q[0], q[1], F + 14, 30) / 3; }, 0);
+        for (let i = 0; i <= n; i++) { const t = ta + (tb - ta) * i / n, q = at(t), y = yAt(t), o = off(q); out.push([t, [q[0] + o[0], y + o[1], q[1] + o[2]], [q[0], y + 1.7, q[1]]]); } return out; };
+      const PU = hw(A, WY.up), PD = hw(A, WY.down), cx = (A.x0 + 71.5) / 2, cz = (A.z1 - 19.5) / 2 + A.D, vUp = Math.max(V_UP, PU.len / (T.horn[0] - T.up0 - 0.2));
+      const upK = flw(PU, T.up0, vUp, 0, T.horn[0] - 2.6, () => [8.4, 4.6, 6.4]), dnK = flw(PD, T.down0, V_DOWN, T.down0 + 1.2, T.pour0 - 2.4, (q) => { const dx = q[0] - cx, dz = q[1] - cz, l = Math.hypot(dx, dz) || 1; return [dx / l * 9.5, 5.4, dz / l * 9.5]; });
+      return [...upK, [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
         [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
-        [T.down0 + 3, ...down], [T.pour0 - 2, ...down], [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
+        ...dnK, [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
     };
     // ===== START, STOP
     const W = () => SH.walk;

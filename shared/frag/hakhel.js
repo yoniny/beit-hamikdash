@@ -109,6 +109,8 @@
       const TAG_H = 0.46;
       const mkTag = (text) => { const v = tagMat(text), sp = new Sprite(v.m); sp.renderOrder = 45; sp.center.set(0.5, 0); sp.scale.set(TAG_H * v.aspect, TAG_H, 1); sp.visible = false; G.add(sp); return sp; };
       D.tags = { chz: mkTag("חזן הכנסת"), rosh: mkTag("ראש הכנסת"), seg: mkTag("הסגן"), hp: mkTag("כהן גדול"), king: mkTag("המלך"), tr: [mkTag("תוקע בחצוצרה"), mkTag("תוקע בחצוצרה")] };
+      // SCAN_702 (A-036): שלט שמוגבה כדי שלא יכסה את שכנו - קו דק יורד ממנו אל ראש האיש (עד כאן לא היה ברור של מי הוא)
+      { const lm = new SpriteMaterial({ color: 0x2a2016, opacity: 0.84, depthTest: false, transparent: true }); D.stems = {}; for (const k of ["chz", "rosh", "hp"]) { const s = new Sprite(lm); s.renderOrder = 44; s.center.set(0.5, 0); s.raycast = () => {}; s.userData.noPick = true; s.visible = false; G.add(s); D.stems[k] = s; } }
       const crownY = (KK.HEAD_Y + KK.HR[1] * 0.62) * KF.FS;
       D.crown = mk(crownG, goldDS, D.king.L); D.crown.position.set(0, crownY, -0.01);
       // the seated king (the people kit's figure on a bench) with his crown, for the reading sitting. HAKHEL_SIT_488 (the user, 20:06: "ב:
@@ -274,7 +276,7 @@
     const hideAll = () => {
       for (const K of [D.chz, D.rosh, D.seg, D.king, ...D.tr]) K.G.visible = false;
       if (D.hp) D.hp.g.visible = false;
-      if (D.tags) for (const sp of [D.tags.chz, D.tags.rosh, D.tags.seg, D.tags.hp, D.tags.king, ...D.tags.tr]) sp.visible = false;
+      if (D.tags) for (const sp of [D.tags.chz, D.tags.rosh, D.tags.seg, D.tags.hp, D.tags.king, ...D.tags.tr, ...Object.values(D.stems)]) sp.visible = false;
       D.kingSitH.visible = D.kingSitTo.visible = D.kingSitTc.visible = false; D.scroll.visible = false; for (const t of D.trumpets) t.visible = false;
     };
     const holdF = (K, f) => { reachL(K, RH, -0.2, KF.sy - 0.45 + f, 0.42, "grip"); reachL(K, LH, 0.2, KF.sy - 0.45 + f, 0.42, "grip"); };
@@ -372,10 +374,10 @@
       // HAKHEL_TAGS_488: each one's name over his head, where he is now
       if (D.tags) {
         const top = D.crown ? D.crown.position.y + 0.32 : 3.2;
-        const put = (sp, x, yy, z) => { sp.position.set(x, yy, z); sp.visible = true; };
+        const put = (sp, x, yy, z, up, stem) => { sp.position.set(x, yy, z); sp.visible = true; if (stem) { stem.visible = up > 0.3; stem.position.set(x, yy - up + 0.06, z); stem.scale.set(0.035, up - 0.04, 1); } };
         // (each a little higher than his neighbour, so that the tags of the five standing side by side do not cover one another)
-        [[D.chz, D.tags.chz, back > 0.5 ? 1.1 : 0] /* TAGS_BACK_700 (ממצא 11): כשהארבעה עומדים אצל המעקה המערבי, מאחורי המלך הקורא, שלט החזן עולה מעל שלט ראש הכנסת - במבט הקריאה הוא נגע בשלט ״המלך״ */, [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z); });
-        if (D.hp && D.hp.g.visible && D.hp.st) put(D.tags.hp, D.hp.st.x, D.hp.st.y + top + 0.95, D.hp.st.z);
+        [[D.chz, D.tags.chz, back > 0.5 ? 1.1 : 0] /* TAGS_BACK_700 (ממצא 11): כשהארבעה עומדים אצל המעקה המערבי, מאחורי המלך הקורא, שלט החזן עולה מעל שלט ראש הכנסת - במבט הקריאה הוא נגע בשלט ״המלך״ */, [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z, up, sp === D.tags.chz ? D.stems.chz : sp === D.tags.rosh ? D.stems.rosh : null); });
+        if (D.hp && D.hp.g.visible && D.hp.st) put(D.tags.hp, D.hp.st.x, D.hp.st.y + top + 0.95, D.hp.st.z, 0.95, D.stems.hp);
         for (const KS of [D.kingSitH, D.kingSitTo, D.kingSitTc]) if (KS.visible) put(D.tags.king, KS.position.x + Math.sin(KS.rotation.y) * 0.42, KS.position.y + (KS.userData.top || 3) + 0.18, KS.position.z + Math.cos(KS.rotation.y) * 0.42);
       }
     };
