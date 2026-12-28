@@ -199,12 +199,39 @@
     // before (x 47..73): in the open court, west of the building. Now: the ring in the hall's east half, as the lots demo's
     // (55-payis.js: its centre (84, -67)), the way in by the hall's own door, and the lots demo's eye over it.
     const GZD = ctx2.shared.payisDz != null ? ctx2.shared.payisDz : 0;   /* PAYIS_HOLY_603: מקום העיגול כפי שהלשכה נותנת אותו (30-courts.js), בחלק שבקודש */   // PAYIS_PLACE_603 (55-payis.js): מקום הפייס שבע אמות צפונה, והמבט שעליו עמו
-    const GZV = [[86.6, 53, -57.5 + GZD], [86.3, 16.6, -67.6 + GZD]];   // the hall of hewn stone from above its south wall (its roof opened)
+    // SCAN_702 (A-048): העין בתוך הלשכה, אחת עשרה אמות מעל הרצפה - רואים את הפנים, את האצבעות ואת התוויות (עד כאן מגובה ארבעים אמה: העיגול היה כתם קטן)
+    const GZV = [[86.2, 24.5, -60.7 + GZD], [86.3, 14.6, -68 + GZD]];   // the hall of hewn stone from inside, above its south wall's foot (its roof opened)
     const menView = () => {
       const m = SH.menorah;
       if (!m) return [[-31, 27.5, 9], [-37, 26.5, 6.5]];
       const M = m.MEN;
       return m.ew ? [[M.x + 4.6, m.FL + 4, M.z - 5.6], [M.x, m.FL + 2.5, M.z]] : [[M.x + 5.2, m.FL + 3.7, M.z - 2.6], [M.x, m.FL + 2.4, M.z]];
+    };
+    // SCAN_702 (A-049, M-017): עין שהולכת עם דמות (goEye). בשלבים שבהם מישהו הולך דרך ארוכה עמדה העין במקומה, והתמונה הייתה ריקה או שהוא נראה בה כנקודה: השוחט - אחת עשרה שניות של
+    // לשכה ריקה; הזוכה במחתה - עשר שניות; השניים שמוציאים את דישון המזבח הפנימי והמנורה - כל השלב, מן המבט הכללי על המקדש כולו (לשלב לא היה מבט משלו); הטלה בדרכו לבית
+    // המטבחיים; והיחיד שהולך אל הכיור. GO_EYE - לכל שלב: עד איזו שנייה, אחרי מי (המפתח של הדמות), ומקום העין ביחס אליו לפי מקומו (g) או לפי השנייה. המקומות נבחרו כך שאין
+    // ביניהם דבר, ושהעין אינה בתוך קיר: בנתיב הצפוני - לאורכו; לאורך המזבח - מעליו; ומדרום - לפני הלשכות. בחירת מודל
+    const LAMB_IN = 5.6 + LAMB_ADD, ramp01 = (v, a, b) => smooth(clamp((v - a) / (b - a), 0, 1)), mix3 = (p, q, u) => p.map((v, i) => lerp(v, q[i], u));
+    const byTime = (K, t) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; return mix3(K[i][1], K[i + 1][1], ramp01(t, K[i][0], K[i + 1][0])); };
+    const lambOff = (z) => mix3([4, 12.5, Math.min(9, 55 - z)], [11.5, 7.5, -1.5], ramp01(-z, 28, 46));   // מן הכיור צפונה לאורך המזבח, מעל שפתו; ובנתיב הצפוני - מאחוריו
+    const DESH_OFF = [[0, [16, 11, 6]], [2.3, [14, 12, 4]], [3.8, [14, 15, 1]], [5.3, [13.5, 17, -6]], [6.8, [10, 14.5, -11]], [8.3, [2, 14, -12]], [9.8, [6, 10, -7]], [11.4, [6.9, 7.2, -2.5]], [12.5, [6.9, 7.2, -2.5]]];   // מעל המזבח והכבש, והם מקיפים אותם; ובסוף - ממזרח ומעט מצפון, אל מקום הדשן שלפניהם
+    const GO_EYE = {
+      lamb: { to: () => LAMB_IN, who: "s1", off: (g) => lambOff(g.z) },
+      kiyor: { to: () => 8.3, who: "t", off: (g) => mix3([-11.5, 7.5, -1], [2, 9, -11], ramp01(g.z, -47, -30)) },   // ״ולא נר בידו, אלא מהלך לאור המערכה״ (תמיד א, ד): מאחוריו
+      machta: { to: () => 8.15, who: "mc", off: (g) => mix3([-3, 10, 10], [9, 10, Math.max(2, Math.min(9, 54 - g.z))], ramp01(g.z, -46, -30)) },
+      deshen: { to: () => 1e9, who: "s3", off: (g, sec) => byTime(DESH_OFF, sec) },
+      tobeit: { to: () => 1e9, who: "s1", ty: 1.3, off: (g) => mix3([11.5, 7.5, -1.5], [9.5, 8, 7], ramp01(g.x, 24, 40)) }   // לפניהם, ופניהם אליה
+    };
+    const LEY = { id: "", sec: -9, cam: new Vector3(), tg: new Vector3() };
+    const goEye = (id, sec) => {
+      const E = GO_EYE[id]; if (!E || sec >= E.to()) return false;
+      const f = W && W.figs[E.who]; if (!f || !f.st || !f.st.vis || !f.g) return false;
+      const g = f.g.getWorldPosition(new Vector3()), o = E.off(g, sec), dt = sec - LEY.sec, first = LEY.id !== id || !(dt > 0 && dt < 0.5), near = first && sec < 0.6 && ctx2.camera.position.distanceTo(g) < 24;
+      if (near) { LEY.cam.copy(ctx2.camera.position); LEY.tg.copy(ctx2.controls.target); }   // (מן המקום שאליו עפה השקופית)
+      const k = near ? 0.06 : first ? 1 : 1 - Math.exp(-dt / 0.28);   // (מחליקה אחריו; בקפיצה של השעון - מיד במקומה)
+      LEY.tg.lerp(new Vector3(g.x, g.y + (E.ty || 1.7), g.z), k); LEY.cam.lerp(new Vector3(g.x + o[0], g.y + o[1], g.z + o[2]), k); LEY.sec = sec; LEY.id = id;
+      ctx2.camera.position.copy(LEY.cam); ctx2.controls.target.copy(LEY.tg); ctx2.camera.lookAt(LEY.tg);
+      return true;
     };
     const VIEW = {
       // TAMID_VIEWS_207: the eyes that stood inside a wall in the current model (moked, lot1, patrol, lamb) - from where the place is seen
@@ -213,9 +240,9 @@
       // stone ledges and the four rooms are seen whole
       ihb: () => CAMK.ihb()[0].slice(1), gevini: () => CAMK.gevini()[0].slice(1),   // NIGHT_WATCH_305
       moked: () => CAMK.moked()[0].slice(1),   // NIGHT_WATCH_305: the moving eye's first key (MOKED_WIDE_211's eye at its end)
-      lot1: (o) => (o === "rambam" ? GZV : [[-18, 50.5, -58.6], [-18, 15, -69]]),
+      lot1: (o) => (o === "rambam" ? GZV : [[-18, 30.5, -59], [-18, 14, -70.3]]),   // SCAN_702 (M-016): קרוב יותר - העיגול סביב האש והאצבעות (עד כאן מגובה 35 אמה מעל הרצפה: חמישה אחוזים מגובה התמונה)
       patrol: () => CAMK.patrol()[0].slice(1),
-      kiyor: () => CAMK.kiyor()[0].slice(1),   // KIYOR_A2; KIYOR_VIEW_S2: the moving eye's first key (CAMK.kiyor)
+      kiyor: () => [[-27, 24, -51], [-15.5, 18, -50]],   // KIYOR_A2; KIYOR_VIEW_S2: the moving eye's first key (CAMK.kiyor); SCAN_702 (M-017): תחילה מאחורי ההולך (GO_EYE)
       // KIYOR_A2: the twelve round the laver; KIYOR_PLACE_470: where the laver stands now (40-altar.js ctx2.shared.kiyorLayout) - from the
       // south-east, above the ring of the twelve (on the steps or the court's floor)
       kiyor12: () => { const L = KLAY(); if (!L) return [[34.5, 28, 44.5], [22, 17.6, 54.7]]; return [[L.B[0] + 10.5, L.hB + 11, L.B[1] + 11.5], [L.B[0], (F + L.hB) / 2 + 1.2, L.B[1]]]; },
@@ -226,9 +253,9 @@
       gezirin: () => [V3(84, 42, 20), V3(61.5, 27, 1)],
       lot2: () => GZV,
       barkai: () => [[40, 46, -60], [120, 40, -40]],
-      lamb: () => CAMK.lamb()[0].slice(1),   // NIGHT_VIEWS_209: the moving eye (CAMK.lamb)
-      tobeit: () => (altN() < -20 ? [[40, 52, -6], [22, 16, -46]] : [[70, 34, -10], [26, 16, -44]]),   // ALTAR_NORTH_701
-      keys: () => [[52, 32, 24], [16, 22, 0]],
+      lamb: () => { const L = KLAY(); if (!L) return CAMK.lamb()[0].slice(1); const x = L.B[0] + 0.5, z = L.B[1] + 6, o = lambOff(z); return [[x + o[0], F + 1 + o[1], z + o[2]], [x, F + 2.7, z]]; },   // NIGHT_VIEWS_209: the moving eye (CAMK.lamb); SCAN_702 (A-049): קודם אצל הכיור, שממנו הוא יוצא
+      tobeit: () => [[-5, 23.5, -51.5], [-16.7, 17.3, -50]],   // ALTAR_NORTH_701; SCAN_702 (M-017): לפני הטלה והשוחט (GO_EYE)
+      keys: () => CAMK.keys()[0].slice(1),
       gate: () => [[34, 30, 12], [1, 26, -7]],
       inner: () => [[-20, 27.6, 7], [-32.25, 24.4, 0]],   // ALTAR_EAST_305
       lamps5: menView,
@@ -239,7 +266,8 @@
       melach: () => [V3(37.8, 22.6, 34.9), V3(48.6, 19.2, 35.5)],   // SALT_STAGE_S2: from the west, a little above - the nine in their row on the ramp's lower half, the parts before them
       shema: () => GZV,
       lot34: () => GZV,
-      machta: () => [V3(80, 44, 50), V3(52, 22, 20)],
+      machta: () => [[82.5, 23.5, -46], [85.5, 15.5, -56]],   // SCAN_702 (M-017): תחילה עם הזוכה במחתה, היוצא מן הלשכה (GO_EYE)
+      deshen: () => [[36, F + 17, 4], [20.5, F + 7.5, -2]],   // SCAN_702 (M-017): לשלב לא היה מבט משלו
       magrefa: () => [[106, 40, -30], [40, 18, 0]],
       teni: () => [[-20, 28, 8], [-32.25, 24, 0]],   // ALTAR_EAST_305
       lamps2: menView,
@@ -255,6 +283,8 @@
     };
     // a stage whose eye moves with it: keyframes [sec, pos, target] (smoothed between them), from the slide's own view at 0
     const CAMK = {
+      // SCAN_702 (M-017): השניים עומדים לפני פתח ההיכל כל השלב - העין מתקרבת אליהם ורואה את הטני ואת הכוז שבידיהם (עד כאן מרחוק: שבעה אחוזים מגובה התמונה)
+      keys: () => [[0, [42, 30.5, 17], [14, 22.6, 0]], [6, [24.5, 26.4, 8.2], [11.4, 23.7, 0]], [14, [24.5, 26.4, 8.2], [11.4, 23.7, 0]]],
       // MACHTA_VIEW_420 (the user 24.11.2026: "מחתה במזבח לא לוקח מהמערכה הולך קדימה יותר"): the one with the fire-pan - at the second pyre
       // (its coals, 40-altar.js addPyre(46, 5)), from the south-east over the altar's top; then at the silver table west of the ramp
       machta: () => { const P = A(46, 5), S = A(40, 18.2);
@@ -310,19 +340,19 @@
       // (its south-west room) and out with the lamb; when they reach the gate, a cut to the court, south-east of the gate, where it is
       // given to drink from the gold cup and examined by the torch's light (12-22.5). A cut, not a flight: every way from above the
       // hall down to the court passes through the gate's open leaves (gold, twenty amot high)
-      lamb: () => [[0, [-19, 46, -58], [-21.5, 16, -66]], [9.4 + LAMB_ADD, [-19, 46, -58], [-21.5, 16, -66]],   // LAMB_WALK_701
+      lamb: () => [[0, [-16, 32, -58], [-21, 14, -65.5]], [9.4 + LAMB_ADD, [-16, 32, -58], [-21, 14, -65.5]],   // LAMB_WALK_701; SCAN_702 (A-049): מקרוב - השוחט ולשכת הטלאים (עד כאן מגובה שלושים אמה מעל הרצפה)
         [9.5 + LAMB_ADD, [-12.4, 19.3, -44.2], [-17.0, 16.4, -50.2]], [24 + LAMB_ADD, [-12.4, 19.3, -44.2], [-17.0, 16.4, -50.2]]],   /* STAND_BENT_700: מעט רחוק וגבוה יותר - המשקה עומד עכשיו (כפוף), וראשו בתוך התמונה */   // CUP_CLOSE_420 (the user 24.11.2026: "לא רואים את ספל הזהב"): near - the lamb, the cup and the torch (until now from [-3, 29, -37])
-      patrol: () => [[0, [-18, 50.5, -58.6], [-18, 15, -68]], [9, [-18, 50.5, -58.6], [-18, 15, -68]],   // NIGHT_VIEWS_209 (the first nine seconds)
+      patrol: () => [[0, [-18, 32, -58.8], [-18, 14.3, -69.6]], [9, [-18, 32, -58.8], [-18, 14.3, -69.6]],   // NIGHT_VIEWS_209 (the first nine seconds); SCAN_702 (M-016): קרוב יותר - הרמת הטבלה והיציאה באבוקות
         // (NIGHT_VIEWS_209: up above the hall first - straight on to the high eye, the way passed ten amot over the house's roof)
         [12, [-18, 150, -60], [-18, 15, -45]],
-        [15, [10, 210, 150], [0, 16, 0]], [23, [10, 210, 150], [0, 16, 0]],
+        [15, [8, 158, 88], [8, 14, 10]], [23, [8, 158, 88], [8, 14, 10]],   // SCAN_702 (M-016): קרוב יותר (עד כאן מגובה 210) - שתי האבוקות מקיפות את העזרה
         [27, [88.5, 21.6, 27.4], [88.5, 15.4, 17.2]], [34, [88.5, 21.6, 27.4], [88.5, 15.4, 17.2]]],   // (SMALL_ROOMS_487: x 88.5, the chamber's middle - 87 until 4.8.6)   // CHAV_IN_420 (the user 24.11.2026: "מבט מבפנים ולא מבחוץ - לא רואים כלום"): from inside the chavitin makers' chamber (its roof open), out through its door to the meeting; until now from above the chambers' roofs
       // DAM_VIEW_501 (יוני, 9.12.2026: ״תוסיף שחיטה ממש גם בעבודת הבוקר, שרואים כמו קורבן פסח, חתך, דם״; ״בזריקה בדרום מערב, מוכני
       // מסתיר, צריך למצוא מבט חדש״): מקרוב, ממזרח לטבעת - החתך, הדם והמזרק תחתיו - עד שהמקבל קם; אחר כך הקרן המזרחית צפונית כמו
       // שהיה; בקרן המערבית דרומית ובשפיכה על היסוד הדרומי - מדרום־מערב ומלמעלה, מעל הכיור והמוכני (הם עומדים ממש ממערב לקרן)
       dam: () => { const [lx, lz] = LAMB_AT(), th = [lx + 0.743, lz + 0.745], q7 = SBV().cam, rE = [th[0] + q7[0], F + q7[1], th[1] + q7[2]], rT = [th[0] + q7[3], F + q7[4], th[1] + q7[5]], neE = [77, 27, Math.max(-50.5, D - 41)];   // (neE - ALTAR_NORTH_701: לפני הלשכות שבצפון, לא בתוכן)   // STAND_BENT_700: מן הדרום - שני העומדים הכפופים מן הצד (עד כאן מדרום־מזרח, מקרוב: השוחט העומד הסתיר)
         return [[0, rE, rT], [2.3, rE, rT], [4.6, neE, V3(68, 18, -17)], [7.8, neE, V3(68, 18, -17)], ...holEye(7.8, 3.2 + HOL_ADD),   // HOLACHA_701   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
-          ...(isYose() ? swEye(11.3 + HOL_ADD, 13.6 + HOL_ADD, 15.0 + HOL_ADD, 20 + HOL_ADD) : [[11.3 + HOL_ADD, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [13.4 + HOL_ADD, V3(31, 35, 22.5), V3(39.2, 18.2, 12.9)], [14.6 + HOL_ADD, V3(31, 35, 22.5), V3(41, 17.2, 13.6)], [20 + HOL_ADD, V3(31, 35, 22.5), V3(41, 17.2, 13.6)]]) ]; }
+          ...swEye(11.3 + HOL_ADD, 13.6 + HOL_ADD, 15.0 + HOL_ADD, 20 + HOL_ADD) /* SCAN_702 (M-018): כמו בכל הקרבנות (SW_EYE_701). עד כאן, במזבח הרגיל, הסתירה המכונה של הכיור את הכהן בשפיכה כולה */ ]; }
     };
     // KIDDUSH_VIEW_K (fix-k, 23.11.2026 - the user: "הזווית לא נכונה. אני רוצה שיראו איך הוא מקדש ממש"; the coordinator: from the side - the
     // whole figure, the tap, and the right hand flat on the back of the right foot): while he sanctifies, the eye goes to his right side -
@@ -368,7 +398,11 @@
       return K0.filter((k) => k[0] < sec0).concat([at(sec0), [sec0 + 0.8, E, T], [sec1 - 0.8, E, T], at(sec1)], K0.filter((k) => k[0] > sec1));
     };
     { const k0 = CAMK.kiyor; if (k0) CAMK.kiyor = (o) => kidSide(6, 15.2, 20.2, k0(o)); }
-    { const v12 = VIEW.kiyor12; CAMK.kiyor12 = () => { const v = v12(); return kidSide(TM.kidd === "ryose" ? 0 : 6, 8.2, 15.8, [[0, v[0], v[1]], [30, v[0], v[1]]]); }; }   // KIDD_HELP_T_441: in R. Yose's reading the eye at the upper spout (s1 and his fellow)
+    // SCAN_702 (M-017): שש השניות הראשונות הראו כיור בלי איש. עכשיו העין רואה את השנים עשר רצים אליו - יוצאים מלשכת הגזית ומתחלקים משני צדי המזבח, ואחר כך לאורך מערבו - ומגיעה עמם אל
+    // הכיור. (בהדגמת הקידוש העצמאית, שמתחילה כשהם כבר עומדים שם - כמו שהיה)
+    { const v12 = VIEW.kiyor12, run12 = () => [[[30, F + 20, 6], [60, F, -40]], [[26, F + 18, 16], [40, F, 2]]];
+      CAMK.kiyor12 = () => { const v = v12(), [a, b] = run12(); return kidSide(TM.kidd === "ryose" ? 0 : 6, 8.2, 15.8, (TM.solo ? [[0, v[0], v[1]]] : [[0, a[0], a[1]], [2.8, a[0], a[1]], [4.9, b[0], b[1]], [6.9, v[0], v[1]]]).concat([[30, v[0], v[1]]])); };
+      VIEW.kiyor12 = () => (TM.solo ? v12() : run12()[0]); }   // KIDD_HELP_T_441: in R. Yose's reading the eye at the upper spout (s1 and his fellow)
     // SCAN_702 (M-002): עין שהולכת אחרי מישהו היא שורת מפתחות צפופה (כשניים בשנייה). עד כאן התרככה כל תנועה בין שני מפתחות לעצמה: העין נעצרה כמעט בכל מפתח
     // ושבה והאיצה (בהולכה של העולה: מאמה וחצי בשנייה עד עשרים ושתיים, חמש עשרה עצירות בשש שניות), והכהן רעד בתמונה. ckV - המהירות נמשכת דרך מפתח שמשני
     // צדדיו קטעים קצרים (עד 1.3 שניות), בלי לחרוג מן הדרך. בקצוות, במקום שהעין עומדת ובמפתחות הרחוקים זה מזה - אפס, כמו שהיה
@@ -3002,9 +3036,12 @@
     // נתיבים (z ‎-51.2 עד ‎-50.6, ועוד 0.7 ו־1.4 צפונה) - והנתיב הצפוני עבר בתוך שורת העמודים הננסין שבבית המטבחיים (z ‎-52.5; העמוד מ־‎-53.02
     // עד ‎-51.98, והאונקליות עד ‎-51.73), והאמצעי באונקליות. עכשיו, אחרי קצה מעלות האולם (x 36.6, z ‎-50.4), הדרך יורדת 1.5 אמות דרומה (z ‎-49.7),
     // והנתיב הצפוני עובר שש עשיריות אמה מדרום לאונקליות. שולחנות השיש (z ‎-45.25 עד ‎-40.75) רחוקים ממנה
-    const EAST = [[-14, -52.4], [36, -51.2], [40.5, -49.7], [62, -49.7], [74.5, -47], [75.4, -20], [75.4, 14.4], [86.6, 16.2]];   // (SMALL_ROOMS_487: the end x 86.6 and 89.0 - before the door's middle, x 88.5; 85.0 and 87.4 until 4.8.6)   // CHAMBERS_EAST_N2: the lane x 74.5..75.4 and the end before the door in the chamber's north wall (z 19.5)
+    // SCAN_702 (M-015): לשכת עושי חביתין מוצגת כשתי אמות וחצי מזרחה מן המספרים שכאן (WARP), והדמויות עמדו ממערב לפתחה - והעין שבתוך הלשכה ראתה רק תוויות. עכשיו - לפני הפתח המוצג:
+    // הכת שבאה מן המזרח (ומגיעה ראשונה) במזרחו, והכת שבאה מן המערב במערבו, ופניהם אלו אל אלו
+    const CVX = MKW(88.5, 18.7)[0];
+    const EAST = [[-14, -52.4], [36, -51.2], [40.5, -49.7], [62, -49.7], [74.5, -47], [75.4, -20], [75.4, 14.4], [CVX + 0.9, 16.2]];   // (SMALL_ROOMS_487: the end x 86.6 and 89.0 - before the door's middle, x 88.5; 85.0 and 87.4 until 4.8.6)   // CHAMBERS_EAST_N2: the lane x 74.5..75.4 and the end before the door in the chamber's north wall (z 19.5)
     const WEST = [[-22, -52.4], [-80, -52.4], [-88.4, -44], [-88.4, 44], [-80, 53.6], [16, 53.6], [44.5, 54.2],   // PLATFORM_215: z 53.6 (52.2 until 2.0.14 - the third, 1.4 inside, walked in the ulam's platform)
-      [66, 54.2], [73, 46], [75.4, 28], [75.4, 14.8], [88.5, 16.2]];   // PATROL_END_700: 88.5 (89.0 עד כאן)
+      [66, 54.2], [73, 46], [75.4, 28], [75.4, 14.8], [CVX - 1.3, 16.2]];   // PATROL_END_700: 88.5 (89.0 עד כאן)
     SC.patrol = (a) => {
       const night = a.prev === "moked" || a.prev === "gevini";   // (the Rambam's order; NIGHT_WATCH_305)
       a.roofs(0, 9);
@@ -3067,7 +3104,7 @@
         }
         return res;
       };
-      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18 + side * 0.6, -59.6]), MKP([-18 + side * 0.6, -55.4]), ...lulRound(list.map(([x, z], j) => j === list.length - 1 ? [x - 0.2 * i * side, z - 1.2 * i] : [x + (i ? -0.9 * i * side : 0), z - 0.7 * i]), i)], t1, t2);
+      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18 + side * 0.6, -59.6]), MKP([-18 + side * 0.6, -55.4]), ...lulRound(list.map(([x, z], j) => j === list.length - 1 ? [x - 0.2 * i * side, z - 1.2 * i] : [x + (i ? -0.9 * i * side : 0), z - 0.7 * i]), i)], t1, t2, { yaw: -side * HP });
       E.forEach((k, i) => out(k, i, EAST, t0 + 3 + i * 0.4, 24.6 + i * 0.4, 1));
       Wg.forEach((k, i) => out(k, i, WEST, t0 + 3.2 + i * 0.4, 27 + i * 0.4, -1));
       stay.forEach((k, i) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18, -59.6]), MKP([-18, -55.4]), [-21.4 + i * 1.6, -51.8 + (i % 2) * 0.8]], t0 + 4 + i * 0.4, t0 + 7.5 + i * 0.4, { yaw: Math.PI }));   // MOKED_SHOWN_700
@@ -3076,7 +3113,7 @@
       a.tag("b1", "״שלום״", 28.6, 35);
       a.tag("b3", "״הכל שלום״", 29.6, 36.5);
       a.roofs(26, 1e9);   // CHAV_IN_420: the chambers' roofs open for the eye inside
-      a.at("cv", 88.5, 18.7, Math.PI, 31);   // CHAV_DOOR_503 (הסריקה 12.2026, ב2 6: ״עושי חביתין בתוך עמוד״): z 18.7 - לפני הפתח, בעזרת ישראל; ב־20.5 עמד בתוך כנף הדלת, הפתוחה פנימה   // (SMALL_ROOMS_487: x 88.5, the door's middle - 87 until 4.8.6)   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
+      a.at("cv", CVX - 0.2, 18.7, Math.PI, 31);   // CHAV_DOOR_503 (הסריקה 12.2026, ב2 6: ״עושי חביתין בתוך עמוד״): z 18.7 - לפני הפתח, בעזרת ישראל; ב־20.5 עמד בתוך כנף הדלת, הפתוחה פנימה   // (SMALL_ROOMS_487: x 88.5, the door's middle - 87 until 4.8.6)   // "העמידו עושי חבתים לעשות חבתים" (CHAMBERS_EAST_N2: in the door of the chamber, in the court of Israel - the door in its north wall, x 87, z 19.5; his face north, to those who come; KLI_SHIR_211: x 96.7, z 24 until now)
       a.tag("cv", "עושי חביתין", 31);
       a.set("torches", [0, 0], 33.6);
       a.gone("torch1", 33.6); a.gone("torch2", 33.6);
@@ -3150,9 +3187,9 @@
         const side = [W8.p[0] - Math.cos(W8.yaw) * 0.7 + Math.sin(W8.yaw) * 0.15, W8.p[1] + Math.sin(W8.yaw) * 0.7 + Math.cos(W8.yaw) * 0.15];
         a.go("b1", side, 9.0, 15.2, { yaw: W8.yaw + Math.PI / 2 });
         a.pose("b1", "support", 15.8, 19.6);
-        a.tag("t", "מסובב את הגלגל ומעלה את הכיור; ואחר כך מקדש — ״מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״, ״וחבירו מסייעו״", 9.6, 19.6);
+        a.tag("t", "מסובב את הגלגל ומעלה את הכיור", 9.6, 14.6); a.tag("t", "מקדש — ״מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״", 15.0, 19.6);   // SCAN_702 (A-051)
         a.tag("b1", "״וחבירו מסייעו״ — לרבי יוסי ברבי יהודה", 15.8, 19.6);
-      } else a.tag("t", "מסובב את הגלגל ומעלה את הכיור; ואחר כך מקדש — יד ימין על רגל ימין ויד שמאל על רגל שמאל, שוחה ומקדש", 9.6, 19.6);
+      } else { a.tag("t", "מסובב את הגלגל ומעלה את הכיור", 9.6, 14.6); a.tag("t", "שוחה ומקדש — יד ימין על רגל ימין, ויד שמאל על רגל שמאל", 15.0, 19.6); }   // SCAN_702 (A-051): כל מעשה ותוויתו (עד כאן תווית אחת ארוכה לשניהם, לרוחב כל התמונה, על הגלגל ועל הכיור)
     };
     // KIYOR_A2 (the user's decision 83): THE TWELVE AT ONCE - "כדי שיהיו שנים עשר אחיו הכהנים העסוקין בתמיד מקדשין ידיהן ורגליהן בבת
     // אחת. תנא: שחרית במילואו — מקדש ידיו ורגליו מן העליון" (Yoma 37a, 107:888): s1 at the upper spout, s2..s12 at the eleven. In R. Yose
@@ -5910,7 +5947,8 @@
       }
       // the moving eye of a stage (CAMK), after the slide's own flight (sec > 0) and never while the viewer holds the presentation
       const ck = CAMK[list[i]];
-      if (ck && sec > 0.02 && !tourHeld() && ctx2.camera && ctx2.controls) {
+      if (GO_EYE[list[i]] && sec > 0.02 && !tourHeld() && ctx2.camera && ctx2.controls && goEye(list[i], sec)) { /* SCAN_702 (A-049, M-017): העין עם ההולך */ }
+      else if (ck && sec > 0.02 && !tourHeld() && ctx2.camera && ctx2.controls) {
         const [p0, t0] = camKey(ck(o), sec), p = WARP.p(p0), t = WARP.p(t0);   // WARP_487: the key's numbers, as shown
         ctx2.camera.position.set(p[0], p[1], p[2]);
         ctx2.controls.target.set(t[0], t[1], t[2]);
@@ -6806,6 +6844,8 @@
       CAMK.chtS = () => { const [lx, lz] = LAMB_AT(); return CAMK.olahS().slice(0, -1).concat(seenEye("chtS", [[lx - 1, lz + 1], ...CHTS_WAY()], 14.0, 21.6, [-1.5, 5.2, 8.0], 15, true, 2.0)); };
       CAMK.chtE = () => [[0, ...swPick(1)]].concat(seenEye("eimUp", [...FROM_YS().slice(0, -1), ST2()], 0.8, 8.4, [-3.0, 5.4, 7.6], 14).slice(1), saltEye(0), [[21.4, ...thrE()],   // FIRE_NEAR_502   // RAMP_THROW_701   // EIMURIM_SALT_702
         [22.4, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]], [22 + EM_ADD, [84.5, F + 5.6, 37.5], [77.2, F + 1.4, 45]]]);
+      // SCAN_702 (M-017): הזוכה במחתה עולה בכבש - העין עמו, מדרום־מזרח (עד השנייה 8.15 - GO_EYE); משם, כמו עד כאן: אצל המערכה השנייה, ואצל שולחן הכסף
+      { const m0 = CAMK.machta; CAMK.machta = () => { const K = m0(); return seenEye("mcUp", [A(66, 35.4), A(64.6, 42.2), A(60.4, 41.4), A(60.6, 12.2), A(52, 8.6), A(47.7, 5.0)], 8.2, 12.8, [9, 8.5, 6], 12).concat([[13.6, ...K[3].slice(1)]], K.slice(3)); }; }
       CAMK.ashS = () => CAMK.olahS(); CAMK.ashD = () => CAMK.olahD(); CAMK.ashE = () => CAMK.chtE();
       CAMK.ashF = () => CAMK.olahF().slice(0, -1).concat([[20.4 + FL_X + FL_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4 + FL_X + FL_ADD, [30, F + 12, -22], [38.4, F + 1, -8]], wEye(23.7 + FL_X + FL_ADD, -2, 5), [24.8 + FL_X + FL_ADD, ...swPick(1)]]);   // ASHAM_FLAY_700: כבעולה, ובסוף אחרי הכהן אל הכבש   // ASHAM_700: כעולה וכחטאת
       VIEW.ashS = () => VIEW.olahS(); VIEW.ashD = () => VIEW.olahD(); VIEW.ashE = () => VIEW.chtE(); VIEW.ashF = () => VIEW.olahF(); CAMK.chtF = () => CAMK.ashF(); VIEW.chtF = () => VIEW.olahF();   // FLAY_ISRAEL_701
@@ -7080,7 +7120,8 @@
         id: "tamid-demo", label: "הדגמה: סדר עבודת הבוקר", labelOn: "עצור את ההדגמה", maxDist: 150,
         title: "סדר עבודת הבוקר לפי מסכת תמיד — מבית המוקד בלילה ועד שיר הלויים, שלב אחר שלב, בלשון המשנה ובסדר שנבחר בתפריט, תחת ״שיטות ומחלוקות״ (אביי או הרמב״ם).",
         anchor: () => [ACX, TOP0 + 7.5, ACZ + 14 + altDz()],
-        show: () => !(ctx2.layers && ctx2.layers.altar28 && ctx2.layers.altar28.visible && (!ctx2.layers.altarMside || ctx2.layers.altarMside.visible)),   // MEASURES_211: not over the plates of the altar's measures (MEAS_BEHIND_470: while they are seen)
+        // SCAN_702 (M-015): וכשהיא רצה הוא אינו מוצג - ״עצור את ההדגמה״ ריחף מעל ראש המזבח ומעל הכהנים כל זמן סדר הבוקר, ועצירה יש בסרגל של המצגת
+        show: () => !(function () { const T = SH.tour; try { const s = T && fnc(T.state) ? T.state() : null; return !!(s && s.running && s.mode === "tamid"); } catch (_) { return false; } })() && !(ctx2.layers && ctx2.layers.altar28 && ctx2.layers.altar28.visible && (!ctx2.layers.altarMside || ctx2.layers.altarMside.visible)),   // MEASURES_211: not over the plates of the altar's measures (MEAS_BEHIND_470: while they are seen)
         get: () => { const T = SH.tour; try { const s = T && fnc(T.state) ? T.state() : null; return !!(s && s.running && s.mode === "tamid"); } catch (_) { return false; } },
         set: (on) => { const T = SH.tour; if (!T) return; if (on) T.start("tamid"); else if (fnc(T.stop)) T.stop(); }
       });
