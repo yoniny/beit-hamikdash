@@ -461,8 +461,66 @@
           });
         } else if (GW.saved) { for (const [o, r] of GW.saved) o.rotation.y = r; GW.saved = null; }
       };
+      // PILGRIM_LIFE_702 (סריקת ההדגמות, M-035: ההולך היה לבדו בהר הבית הריק כל ההדגמה; ״הכול צריך להיראות חי ואמיתי״): עולי רגלים הולכים לפניו באותה דרך, איש ובניו, ואחרים עומדים
+      // בחצר ומדברים; וכשהכתובית מביאה את ״חוץ ממי שארעו דבר, שהוא מקיף לשמאל״ - בא אחד ממול, כנגד ההולכים, ועובר על פניהם. הם הולכים לפי מקום העין: כשההדגמה מושהית הם עומדים.
+      // דמויות ההולכים - של ערכת ההדגמות (fig-kit), ידיהן לצדי הגוף ומתנדנדות עם הצעד. מספרם, בגדיהם ומקומם - בחירת מודל
+      const LIFE = { G: null, W: [], M: null, P: null };
+      const lifeY = (x, z) => (x > WE ? rY(x) : z < MR.wallFace.N ? LV2.HAR - Math.min(RUN, MR.wallFace.N - z) / 3 : LV2.HAR);   // הכבש המזרחי, החצר, והכבש הצפוני
+      const lifeBuild = () => {
+        if (LIFE.G) return;
+        const G = LIFE.G = new Group(); G.name = "pilgrimsOnMount"; G.userData.noPickTree = true; G.visible = false; ctx.root.add(G);
+        const FK = typeof tm_figKit === "function" && typeof ark_kit === "function" ? tm_figKit(ctx, ark_kit(), G) : null;
+        const RB = [0x5a4a36, 0x3e4a58, 0x7a6a50, 0x46503a, 0x6a5038, 0x384a66, 0x6e4436, 0x8a7a5c];
+        // [כמה אמות לפני העין, כמה לימין הדרך, גודל (פחות מאחת - ילד)]
+        if (FK) [[16, 4.6, 1], [17.2, 5.9, 0.74], [25, -3.3, 1], [26.4, -4.7, 0.8], [35, 3.3, 1], [36.2, 4.8, 1], [46, -4.3, 1], [47.2, -2.9, 0.78], [48.1, -5.5, 0.68], [60, 2.6, 1], [61.3, 4.1, 1], [74, -2.3, 1], [75.8, -3.9, 1], [77, 3.1, 1], [93, 1.9, 1], [95, -2.1, 1], [97, 4, 0.8]]
+          .forEach(([d, sd, sc], i) => { const K = FK.kohen(i + 2, "pilgrimOnMount" + i, RB[(i * 3) % RB.length], { sc }); K.G.traverse((m) => { m.userData.walkNot = true; }); LIFE.W.push({ K, d, sd, ph: i * 1.3 }); });
+        if (FK) { const K = FK.kohen(5, "pilgrimMourner", 0x3a3632); K.G.traverse((m) => { m.userData.walkNot = true; }); LIFE.M = { K, ph: 0 };
+          // תגית מעל ראשו, כמו התגיות של הדגמת הקהל: מרחוק אי אפשר להכיר מיהו
+          const cv = document.createElement("canvas"), c = cv.getContext("2d"), tx = "אבל — מקיף לשמאל", font = "600 46px 'Segoe UI', Arial, sans-serif"; c.font = font; const w = Math.ceil(c.measureText(tx).width) + 36, h = 72;
+          cv.width = w; cv.height = h; c.font = font; c.fillStyle = "rgba(42,32,22,0.84)"; c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, h, 14); else c.rect(0, 0, w, h); c.fill();
+          c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(tx, w / 2, h / 2 + 2);
+          const ct = new CanvasTexture(cv); ct.colorSpace = SRGBColorSpace; const sp = new Sprite(new SpriteMaterial({ map: ct, depthTest: false, transparent: true })); sp.center.set(0.5, 0); sp.renderOrder = 45; sp.userData.noPick = true; sp.visible = false; G.add(sp); LIFE.M.tag = sp; LIFE.M.asp = w / h; }
+        LIFE.FK = FK;
+        try {   // העומדים בחצר, חבורות חבורות, פניהם זה אל זה
+          const PP = tm_people(ctx), sets = RB.slice(0, 5).map(() => []);
+          [[292, -62, 4], [268, -96, 3], [296, -112, 3], [236, -118, 4], [204, -112, 3], [176, -120, 4], [148, -114, 3], [70, -120, 4]].forEach(([x, z, n], k) => {
+            for (let i = 0; i < n; i++) { const a = k * 1.1 + i * 6.283 / n, r = 1.25 + 0.2 * ((i + k) % 2); sets[(k + i * 2) % sets.length].push([x + Math.cos(a) * r, z + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a))]); }
+          });
+          sets.forEach((L, i) => { if (L.length) PP.crowd(G, L, { y: LV2.HAR, s: 1.4, pose: "stand", kind: "worker", robe: RB[(i * 2 + 1) % RB.length], tone: (j) => (i + j) % 4, name: "pilgrimsStanding" }); });
+        } catch (e) { console.warn("[parallels] pilgrims", e && e.message); }
+      };
+      const lifeAt = () => {
+        const P = LIFE.P, FK = LIFE.FK; if (!P || !FK) return;
+        const c = ctx.camera.position;
+        let best = 0, bd = Infinity;   // מקום העין לאורך הדרך
+        for (let i = 1; i < P.pts.length; i++) { const a = P.pts[i - 1], b = P.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((c.x - a[0]) * dx + (c.z - a[1]) * dz) / L2)), d = Math.hypot(c.x - a[0] - dx * u, c.z - a[1] - dz * u); if (d < bd - 1e-6) { bd = d; best = P.S[i - 1] + Math.sqrt(L2) * u; } }
+        const at = (q) => { let i = 1; while (i < P.S.length - 1 && q > P.S[i]) i++; const a = P.pts[i - 1], b = P.pts[i], L = P.S[i] - P.S[i - 1] || 1, u = (q - P.S[i - 1]) / L; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+        const moved = LIFE.s == null ? 0 : best - LIFE.s; LIFE.s = best;
+        const put = (w, q, sd, back) => {
+          const m = 5, p0 = at(q - m), p1 = at(q + m), pc = at(q), p = [(p0[0] + p1[0] + 2 * pc[0]) / 4, (p0[1] + p1[1] + 2 * pc[1]) / 4], y0 = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);   // (הפינות מעוגלות)
+          const gate = Math.min(Math.abs(p[0] - WE), Math.abs(p[1] - MR.wallFace.N)), k = p[0] > WE - 8 || p[1] < MR.wallFace.N + 8 ? (gate < 9 ? 0.62 : 0.9) : 1.15;   // בשער ובכבש - סמוך לאמצע
+          const X = p[0] - Math.cos(y0) * sd * k, Z = p[1] + Math.sin(y0) * sd * k;
+          w.ph += Math.min(0.5, Math.abs(moved) * 1.15); FK.stand(w.K, X, lifeY(X, Z), Z, back ? y0 + Math.PI : y0, 0); FK.stroll(w.K, w.ph, Math.abs(moved) > 1e-3 ? 1 : 0);
+        };
+        for (const w of LIFE.W) put(w, best + w.d + 2.2 * Math.sin((best + w.d * 9) / 37), w.sd, false);
+        const M = LIFE.M, q = P.meet + (P.meet - best) * 0.9;   // ״מקיף לשמאל״: ממול, משמאל להולכים
+        if (M) {
+          const on = q > best - 14 && q < best + 150 && q < P.S[P.S.length - 1] - 60; if (on) put(M, q, -3.4, true); else M.K.G.visible = false;
+          M.tag.visible = on && q > best + 5; if (M.tag.visible) { const p = M.K.G.position, k = Math.max(0.6, Math.hypot(p.x - c.x, p.z - c.z) * 0.021); M.tag.position.set(p.x, p.y + 3.35, p.z); M.tag.scale.set(k * M.asp, k, 1); }
+        }
+      };
+      ctx.animated.push(() => {   // (בזמן שהעין עוד טסה אל תחילת ההליכה הם אינם מוצגים, כמו ההולך עצמו)
+        if (!PW.run || !LIFE.G || !LIFE.P) return;
+        const Wk = ctx.shared.walk; LIFE.G.visible = !!(Wk && Wk.on && typeof Wk.now === "function" && Wk.now() > -0.3); if (LIFE.G.visible) lifeAt();
+      });
+      const lifeOn = (K) => {
+        lifeBuild(); const pts = K.map((k) => [k[1][0], k[1][2]]); pts.push([pts[pts.length - 1][0], MR.wallFace.N - RUN - 60]);
+        const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        const j = pts.findIndex((p) => p[1] < -100); LIFE.P = { pts, S, meet: S[j] - 58 }; LIFE.s = null;   // הפגישה - באמצע הצד המזרחי, בזמן הכתובית
+      };
       const finish = () => {
         PW.run = false;
+        if (LIFE.G) LIFE.G.visible = false;   // PILGRIM_LIFE_702
         gatesWide(false);   // PILGRIM_GATES_700
         if (ctx.shared.demoWalker) ctx.shared.demoWalker.set(false);   // PILGRIM_FIG_488
         const sv = PW.saved;
@@ -487,6 +545,7 @@
         // בגודל מלא - מגיעה מערבה עד x 316, והפנייה צפונה ב־x 318 עברה בתוכה (גם קודם עברה העין ארבע עשיריות אמה מכותלה). במצב הזה
         // ההולך ממשיך מערבה עוד שבע אמות, ופונה צפונה ב־x 311, ממערב ללשכה. המסלול - בחירת מודל (כמו קודם)
         const LP = ctx.shared.lesserPlace, K = LP && LP.mode === "mount" ? KEYS.slice(0, 4).concat([[14, [WE - 16, Y, 0], [WE - 44, Y, -3]], [17, [314, Y, -4], [311, Y, -40]], [19, [311, Y, -24], [311, Y, -100]]], KEYS.slice(6)) : KEYS;
+        try { lifeOn(K); } catch (e) { console.warn("[parallels] pilgrims life", e && e.message); }   // PILGRIM_LIFE_702
         Wk.run(K, CAPS, finish);
         return true;
       };
@@ -702,7 +761,31 @@
         paused: () => AG.visible && AR.pausedAt !== null,
         frac: () => { const per = PATH ? PATH.len / AR_SP : 0, t = ((AR.pausedAt !== null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return AG.visible && per > 0 ? (((t % per) + per) % per) / per : -1; }, total: () => (PATH ? PATH.len / AR_SP * 1000 : 0),   // DEMO_SCRUB_702: הקפה אחת
         restart: () => { const F2 = ctx.shared.features.aravah; F2.off(); F2.on(); } });
-      ctx.animated.push(() => { if (!AG.visible || AR.pausedAt !== null) return; sync(); pose(); });
+      // ARAVAH_CAP_702 (סריקת ההדגמות, M-039): בבית שני תוקן זה כבר ב־ARAVAH_CAP_503 (״מצלמה קבועה, בלי כתובית״), וכאן נשאר מבט אחד, רחוק ועומד, בלי שום הסבר. עכשיו כתובית בלשון המשנה לפי חלקי ההקפה
+      // (walk.say - במצגת רק הלוח של השקופית); וכשההדגמה נפתחת מן התפריט, העין מקיפה לאט את המזבח, קרוב אל המקיפים: קשת מצפון, דרך המזרח, אל הדרום ובחזרה (לא ממערב - שם המכונות והאולם),
+      // סיבוב אחד, ונשארת. כל נגיעה של המשתמש עוצרת אותה. הקשת - בחירת מודל
+      const ACAPS = [
+        [0, "״מצות ערבה כיצד, מקום היה למטה מירושלים, ונקרא מוצא... ובאין וזוקפין אותן בצדי המזבח, וראשיהן כפופין על גבי המזבח״ (סוכה ד, ה)"],
+        [0.34, "״תקעו והריעו ותקעו. בכל יום מקיפין את המזבח פעם אחת, ואומרים, אנא ה׳ הושיעה נא, אנא ה׳ הצליחה נא״ (סוכה ד, ה)"],
+        [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
+      let aSaid = "", camT0 = -1;
+      const aSay = (txt) => { const Wk = ctx.shared.walk; if (txt === aSaid || !Wk || typeof Wk.say !== "function") return; aSaid = txt; Wk.say(txt); };
+      const arcAt = (u) => { const a = -1.75 + 3.4 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), dz = altarDz(), R = 30.5; return { pos: [ACX + 0.5 + R * Math.cos(a), AZ + 17 + 3.5 * Math.max(0, Math.sin(a)), dz + 1.5 + R * Math.sin(a)], target: [ACX, AZ + 4.5, dz + 3 * Math.max(0, Math.sin(a))] }; };
+      ctx.shared.aravah.tour = () => { camT0 = performance.now(); };
+      ctx.shared.aravah.view = () => arcAt(0);   // מבט המקום (70-ui.slots.js) - תחילת הקשת, שלא תהיה קפיצה
+      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, () => { camT0 = -1; }, true);
+      ctx.animated.push(() => {
+        if (!AG.visible) { aSay(""); camT0 = -1; return; }
+        const now = performance.now();
+        if (AR.pausedAt !== null) { if (camT0 >= 0) camT0 += now - (AR.camAt || now); AR.camAt = now; return; }
+        AR.camAt = now; sync(); pose();
+        const per = PATH ? PATH.len / AR_SP : 0, k = per > 0 ? (((now - AR.t0) / 1000) % per) / per : 0;
+        let c = ACAPS[0]; for (const q of ACAPS) if (k >= q[0]) c = q; aSay(c[1]);
+        if (camT0 < 0 || !ctx.camera || !ctx.controls) return;
+        if (typeof ctx.camFlying === "function" && ctx.camFlying()) { camT0 = now; return; }   // אחרי טיסת המקום
+        const u = (now - camT0) / 1000 / 78; if (u >= 1) { camT0 = -1; return; }
+        const v = arcAt(u); ctx.camera.position.set(...v.pos); ctx.controls.target.set(...v.target);
+      });
     }
 
     // ---------- 9. THE WATER'S LIBATION FROM THE SHILOACH - A DEMONSTRATION (SHILOACH_305 / SHILOACH_CHALAMISH_B2 of the Second Temple) ----------
@@ -962,10 +1045,12 @@
         return [S.spout[0] - (o.x * c + o.z * n), S.spout[2] - (-o.x * n + o.z * c)];
       };
       const standYaw = () => { const S = SP1(); if (!S) return 0; if (S.kit && S.kit.lake && S.kit.standFor) return S.kit.standFor(SHL.offF || { x: 0, z: 0.9 }).yaw; return S.yaw || 0; };
+      //@@include torch-body
       const buildDemo = () => {
         if (SHL.D) return SHL.D;
         const DG = new Group();
         DG.name = "shiloachDemo1";
+        DG.userData.noFire = true;   // TORCH_LIVE_702 (M-033): האבוקות שביד אינן מדורות של מנוע הלילה - הזוהר הגדול שלו נגרר אחרי ההולכים, במקום שאין בו אדם (כבבית שני, TORCH_GLARE_702)
         DG.visible = false;
         ctx.root.add(DG);
         const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6);
@@ -1034,8 +1119,8 @@
           const stickG = new CylinderGeometry(0.025, 0.035, 1.1, 6).translate(0, 0.55, 0), flameG = new ConeGeometry(0.11, 0.36, 8).translate(0, 0.18, 0);
           const COL = [0x2f6b3a, 0x5b3a8a, 0x2e5d9a, 0xc9a227, 0x9a3030, 0x2a8a80, 0xb86a2a, 0x6b7a2e, 0x8a3a6a, 0x3a4a8a, 0xa8552e, 0x40706a];
           const glowTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c2 = cv.getContext("2d"); const gr = c2.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(255,190,90,0.85)"); gr.addColorStop(0.4, "rgba(255,140,40,0.35)"); gr.addColorStop(1, "rgba(255,120,20,0)"); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); return new CanvasTexture(cv); })();
-          const glowM = new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: AdditiveBlending });
-          const fol = [], LANES = [-2.0, -0.9, 0.9, 2.0];
+          const glowM = new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.4 });   // TORCH_LIVE_702: מאה זהרים זה על זה היו לבן מלא
+          const fol = [], LANES = [-2.0, -0.9, 0.9, 2.0], lts = [];
           const KIDS = [17, 29, 53, 71, 88], LIT = [2, 20, 38, 56, 74, 92];   // ROUTE_CROWD (as the Second Temple's ROUTE_CROWD_B2; the user: "מלא אנשים"): 104, thirty ahead of him
           for (let i = 0; i < 104; i++) {
             const G = new Group(); G.visible = false; DG.add(G);
@@ -1048,12 +1133,20 @@
               // המקל יורד ממנה 0.35 ועולה 0.75, נוטה מעט קדימה והחוצה לימין, כדי שהאש לא תהיה מול הפנים
               const sc = boy ? 1.05 : 1.4, T0 = new Group(); T0.position.set(-0.085 * sc, 1.45 * sc, 0.33 * sc); T0.rotation.set(0.15, 0, 0.28); G.add(T0);
               { const st = new Mesh(stickG, torchM); st.position.y = -0.35; T0.add(st); }
-              fl = new Mesh(flameG, flameM); fl.position.y = 1.1 - 0.35; T0.add(fl);   // TORCH_IN_HAND_603: ראש המקל
-              const gl = new Sprite(glowM); gl.scale.set(1.7, 1.7, 1); gl.position.y = 0.2; gl.userData.noPick = true; fl.add(gl);
-              if (LIT.includes(i)) { const lt = new PointLight(0xffa040, 22, 20, 1.6); lt.position.y = 0.25; fl.add(lt); }   // six lights in all (each light costs every material)
+              fl = new Group(); fl.position.y = 1.1 - 0.35; T0.add(fl);   // TORCH_IN_HAND_603: ראש המקל
+              if (fnc(ctx.shared.liveFlame)) tm_torchBody(ctx.shared.liveFlame(fl, 0, -0.05, 0, 0.17, 0.62, 0.95)); else fl.add(new Mesh(flameG, flameM));   // TORCH_LIVE_702 (M-033): האש של המזבח, במקום חרוט כתום
+              const gl = new Sprite(glowM); gl.scale.set(1.45, 1.45, 1); gl.position.y = 0.2; gl.userData.noPick = true; fl.add(gl);
+              // six lights in all (each light costs every material). TORCH_LIVE_702: הם עומדים בקבוצת ההדגמה עצמה, דולקים או כבויים - מספרם קבוע כל זמן ההדגמה. עד כאן נוספו ונגרעו באמצעה,
+              // ובכל פעם הוכנו מחדש כל חומרי המודל, והתמונה נעצרה. אור רך ורחוק במקום חזק וקרוב, כבבית שני
+              if (LIT.includes(i)) { const lt = new PointLight(0xffa040, 0, 45, 0.7); DG.add(lt); lts.push([lt, fl]); }
             }
             const lead = i < 30, k = lead ? i : i - 30;   // dense: each keeps a distance in amot from him (as there)
-            fol.push({ G, fl, lag: i * 0.37, d: lead ? -(1.2 + k * 0.34) : 1.0 + k * 0.36, side: LANES[i % 4] + (((i * 7) % 5) - 2) * 0.08, rank: lead ? k * 0.34 : 0 });
+            fol.push({ G, fl, lag: i * 0.37, d: lead ? -(1.2 + k * 0.34) : 1.0 + k * 0.36, side: LANES[i % 4] + (((i * 7) % 5) - 2) * 0.08, rank: lead ? k * 0.34 : 0,
+              // TORCH_WAIT_702 (M-034): מקום ההמתנה שלו מחוץ לשער המזרחי של החצר החיצונה, ו־w0 - המקום בדרך שבו הוא מצטרף אל השורה. שנים עשר ליד הכבש, שמונה עשר מולו, והשאר משני צדי הדרך
+              w0: (lead ? 21 + (k % 9) * 1.1 : 35 + (k % 25) * 1.45) + ((i * 13) % 7) * 0.07,
+              wait: !lead ? null : k < 12 ? [231.3 + (k % 4) * 1.75 + ((i * 11) % 5) * 0.08, 7.7 + Math.floor(k / 4) * 1.55 + ((i * 7) % 5) * 0.08]
+                : [243.7 + ((k - 12) % 3) * 1.45 + ((i * 11) % 5) * 0.08, -7.6 + Math.floor((k - 12) / 3) * 1.95 + ((i * 7) % 5) * 0.08],
+              ws: (i % 2 ? 1 : -1) * (2.5 + Math.floor(k / 25) * 1.25 + ((i * 11) % 5) * 0.09) });
           }
           // a Levite with a lyre at the spring
           const lev = new Group(); DG.add(lev); lev.visible = false;
@@ -1074,7 +1167,7 @@
             const fm = new Mesh(new CylinderGeometry(0.026, 0.034, 0.62, 8), reed);   // from the mouth forward and down (he faces east, +x)
             fm.position.set(LX + 0.17 + 0.19, AZ + 1.86 - 0.25, LZ[i]); fm.rotation.z = 0.64; fm.castShadow = true; fm.userData.noPick = true; duch.add(fm);
           }
-          Object.assign(D2, { w, wjug, wwine, sg, sud, watch, fol, lev, duch });
+          Object.assign(D2, { w, wjug, wwine, sg, sud, watch, fol, lts, lev, duch });
         } catch (e) { console.warn("[parallels] shiloach people", e && e.message); }
         try { SHL.offF = measure(D2, ARM.fill, FILL_LEAN, 0); SHL.offP = measure(D2, ARM.pour, POUR_LEAN, TILT); } catch (e) { console.warn("[parallels] shiloach measure", e && e.message); }
         return D2;
@@ -1352,22 +1445,28 @@
         // the procession, from the great court's east gate out (decl1 + 1.2) to the gate that stands for the Water Gate (they stay below
         // it while the two blow): the way they walk - his, if it is one of theirs (proc, stairs, terrain), else the last of theirs before it
         // (they wait at its end, in their ranks)
-        let pw = null;
-        if (t >= T.decl1 + 1.2 && t < T.blow1 + 1.0) for (const q of WS) if ((q.proc || q.stairs || q.terrain) && t >= q.t[0] - 0.01) pw = q;
+        // TORCH_WAIT_702 (M-034): עד כאן הופיעו כולם בבת אחת סביב הכהן, אחרי שכבר רץ לבדו כמה שניות בחצר ריקה. עכשיו הם ממתינים לו מחוץ לשער, משני צדי הדרך, מעת שהשניים
+        // תוקעים והולכים, ומצטרפים אליו כשהוא יוצא: כל אחד עומד במקומו עד שהשורה שלו מגיעה אליו (בחירת מודל)
+        const W0 = WS.find((q) => q.proc);
+        let pw = t >= T.walk0 && t < T.decl1 + 0.2 ? W0 : null;
+        if (t >= T.decl1 + 0.2 && t < T.blow1 + 1.0) for (const q of WS) if ((q.proc || q.stairs || q.terrain) && t >= q.t[0] - 0.01) pw = q;
         const S = SP1(), sf = standF(), syw = S ? S.yaw || 0 : 0, sc = Math.cos(syw), sn = Math.sin(syw);
         // at the spring they stand in an arc behind him (the kit's frame: before its face, -z), clear of the pool on his east and of the
         // eye at his west side
         const atK = S ? smooth(clamp((t - (T.path1 - 0.6)) / 1.8, 0, 1)) * (1 - smooth(clamp((t - T.back0) / 1.0, 0, 1))) : 0;
         const pwI = pw ? WS.indexOf(pw) : -1;
-        const Sp = !pw ? 0 : pw === wp ? clamp((t - pw.t[0]) / Math.max(1e-3, pw.t[1] - pw.t[0]), 0, 1) * plen(pw.pts) : plen(pw.pts);
+        const Sp = !pw || t < pw.t[0] ? 0 : pw === wp ? clamp((t - pw.t[0]) / Math.max(1e-3, pw.t[1] - pw.t[0]), 0, 1) * plen(pw.pts) : plen(pw.pts);
         D2.fol.forEach((F, i) => {
           F.G.visible = !!pw;
           if (!pw) return;
           let w = pw, L = plen(w.pts), S2 = Sp - F.d;
           if (S2 < 0 && pwI > 0) { const pv = WS[pwI - 1]; if (pv.proc || pv.stairs || pv.terrain) { w = pv; L = plen(w.pts); S2 = Math.max(0, L + S2); } }
+          const wt = w === W0 ? smooth(clamp((S2 - F.w0) / 9, 0, 1)) : 1;   // TORCH_WAIT_702: 0 - עוד ממתין, 1 - הולך בשורתו
+          if (w === W0) S2 = Math.max(S2, F.w0);
           S2 = clamp(S2, 0, Math.max(0, L - 1.6 - F.rank));
-          const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), yaw = qq[2];
-          let x = qq[0] + Math.cos(yaw) * F.side, z = qq[1] - Math.sin(yaw) * F.side;
+          const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), yaw = qq[2], sd = F.wait ? F.side : lerp(F.ws, F.side, wt);
+          let x = qq[0] + Math.cos(yaw) * sd, z = qq[1] - Math.sin(yaw) * sd;
+          if (wt < 1 && F.wait) { x = lerp(F.wait[0], x, wt); z = lerp(F.wait[1], z, wt); }
           // LIB_RAIL_503 (יוני, הערה 51 ו־13.12.2026: ״עוברות במעקה״): על הכבש שלפני השער המערבי של הר הבית (רחבו 14, ציר z 0, x -233.5..-149.5)
           // השורות החיצוניות, בפנייה שבסופו, יצאו אל המעקה (z ±7) - נשארות בתוכו, 1.2 מן המעקה
           if (x < -149 && x > -236) z = clamp(z, -5.8, 5.8);
@@ -1379,10 +1478,12 @@
             x = lerp(x, ax, atK); z = lerp(z, az, atK); near = 60;
             if (atK > 0.5) ry = Math.atan2(sf[0] - x, sf[1] - z);
           }
-          F.G.position.set(x, yAt(D2, x, z, near) + (u > 0 && u < 0.999 && atK < 0.99 ? Math.abs(Math.sin(t * 8 + F.lag)) * 0.04 : 0), z);
+          if (wt === 0) ry = Math.atan2(228 - x, -z);   // TORCH_WAIT_702: פניו אל השער
+          F.G.position.set(x, yAt(D2, x, z, near) + (wt > 0 && u > 0 && u < 0.999 && atK < 0.99 ? Math.abs(Math.sin(t * 8 + F.lag)) * 0.04 : 0), z);
           F.G.rotation.y = ry;
           if (F.fl) F.fl.scale.set(fl, 0.9 + 0.2 * Math.sin(t * 23 + F.lag * 3), fl);
         });
+        for (const [lt, f] of D2.lts) { lt.intensity = pw ? 5 * fl : 0; if (pw) { f.updateWorldMatrix(true, false); lt.position.setFromMatrixPosition(f.matrixWorld); lt.position.y += 0.25; } }   // TORCH_LIVE_702
         if (S && fnc(S.lights)) S.lights(SHL.run && t >= T.path1 - 2.8 && t < T.back0 + 2.4);   // SCAN_702 (M-019): העין מגיעה אל המעיין ב־path1 פחות 2.2, והאורות נדלקו רק שנייה אחריה - שתי שניות של תמונה שחורה
         // the Levite with the lyre at the spring: on its east, by the pool's corner, his face to the priest (seen behind him from the eye)
         const lvOn = !!S && t >= T.path1 - 1 && t < T.back0 + 1.6;
@@ -1464,8 +1565,10 @@
           off(T.back0 + 3.2, [-24, 20, -40]), off(T.back0 + 7.5, [-24, 20, -40]),   // northward: before them, looking back at them
           off(T.back0 + 9.6, [-30, 18, -34]), off(T.backS - 1.7, [-36, 17, -20]),   // SCAN_702 (M-019): ועמם עד מרגלות הכבש. עד כאן עברה העין לשם לבדה, ושלוש שניות נראתה קרקע ריקה
           [T.backS - 0.6, [-256, -12, 26], [-234, -27, 2]], [T.back1 - 0.4, [-190, 8, 22], [-150, 2, 0]],
-          off(T.back1 + 0.9, [22, 34, 54]), off(T.back1 + 3.2, [24, 32, 50]), off(T.wg0 - 1.4, [2, 30, 34]),   // across the great court, from high in the south-east   // SCAN_702 (M-019): קרוב יותר (עד כאן תשעים אמה מהם), ובסוף מדרום - הבית שבחצר הסתיר מחצית מהם
-          [T.wg0 - 0.2, [40, 17, 120], [40, 4, 92]], [T.wg1 - 0.4, [40, 15.5, 110], [40, 7.5, 73]], [T.blow1, [40, 15.4, 109], [40, 7.6, 73.2]],   // LIB_CAM_503 (הסריקה: ״מבט בתוך קיר״ בשער המים): מדרום, על ציר הכבש - עד עכשיו מדרום־מזרח (56, 96), וכותל עמד לפניו
+          // SCAN_702 (M-019): קרוב יותר (עד כאן תשעים אמה מהם). M-038: ועוד יותר קרוב, ובסוף ממולם, מצפון לבית המדרש שבהר הבית (x 30..50, z 105..119, גובהו 12): עד כאן עמדה העין מעל גגו,
+          // והגג מילא את חצי התמונה כל זמן התקיעה בשער
+          off(T.back1 + 0.9, [16, 22, 34]), off(T.back1 + 3.2, [18, 20, 32]), off(T.wg0 - 1.4, [23, 21, 7]),   // across the great court, from high in the south-east
+          [T.wg0 - 0.2, [40, 12.5, 103.2], [40, 4, 88]], [T.wg1 - 0.4, [40, 11, 102.6], [40, 7.5, 73]], [T.blow1, [40, 10.8, 101.6], [40, 7.6, 73.2]],   // LIB_CAM_503 (הסריקה: ״מבט בתוך קיר״ בשער המים): מדרום, על ציר הכבש - עד עכשיו מדרום־מזרח (56, 96), וכותל עמד לפניו
           [T.blow1 + 1.0, [72, 34, 92], [48, 6, 60]], [T.blow1 + 1.5, [74, 32, 66], [55, 8, 52]],   /* LIB_WALL_700 (הצילום בשנייה 200: העין עברה בתוך כותל החצר הפנימית - z 65..70, עד גובה 26): מעל הכותל, ורק בתוך החצר יורדת */
           [T.in1 - 0.8, [76, 18, A1[1] + 18], [57, 8, A1[1] + 8]], [T.ramp1 - 1.0, [72, 22, A1[1] - 2], [57, 13, A1[1] - 12]],
           [T.top1, [33, 22, B[1] + 11], [B[0] + 3, 15.5, B[1] - 1]], [T.pour0 + 0.8, [41, 20.4, B[1] + 8.6], [B[0] + 0.3, 16.2, B[1] - 0.4]],

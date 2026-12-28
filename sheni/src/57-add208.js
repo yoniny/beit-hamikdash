@@ -17,13 +17,8 @@
     // TORCH_GLARE_702 (M-027, הסריקה הכללית: ״האבוקות מסנוורות - כתם לבן במקום האנשים והאש״): שתי סיבות. (א) מנוע אורות הלילה (90-entry.js, FIRES_486) ספר את האבוקות שבידי ההולכים
     // כמדורות: לכל ארבע אמות מהן זוהר של שש עשרה אמה, ושלושה אורות חזקים (עד 124) בתוך הקהל. עכשיו האבוקות שבידי אדם מסומנות noFire, ומאירות באורות של ההדגמה עצמה (התאורה הכללית, החזקה,
     // לא השתנתה). (ב) הלהבה החיה היא תוספת אור בלבד, ומול רצפה מוארת היא נעלמת, והאבוקה נראתה כבויה. torchBody - הלהבה צפופה וכתומה יותר, ומכסה את מה שמאחוריה, כאש של ממש
-    const torchBody = (m) => {
-      const q = m && m.material, was = "gl_FragColor = vec4(col, pow(a, 1.25) * uOp);";
-      if (!q || typeof q.fragmentShader !== "string" || !q.fragmentShader.includes(was)) return m;
-      q.fragmentShader = q.fragmentShader.replace(was, "float fA = min(1.0, pow(a, 0.7) * uOp * 1.7); vec3 fC = mix(col, vec3(1.0, 0.42, 0.04), 0.5); gl_FragColor = vec4(fC * fA, fA * 0.95);");
-      q.blending = 1; q.premultipliedAlpha = true; q.needsUpdate = true;   // 1 - NormalBlending
-      return m;
-    };
+    //@@include torch-body
+    const torchBody = tm_torchBody;
     // the first surface under (x, z) from above, or along a ray - the places of the new pieces follow what the other modules built
     const rc = new Raycaster(), V0 = new Vector3(), V1 = new Vector3();
     const solid = (o) => o.isMesh && o.visible !== false && !(o.material && o.material.transparent && o.material.opacity < 0.5);

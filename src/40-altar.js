@@ -810,7 +810,7 @@
     ].join("\n");
     const flameGeo = new PlaneGeometry(1, 1);
     flameGeo.translate(0, 0.5, 0);
-    const addFlame = (x, y, z, r, h, color, op) => {
+    const addFlame = (x, y, z, r, h, color, op, parent) => {   // parent - קבוצה אחרת (האבוקות, למטה)
       const mat = new ShaderMaterial({
         uniforms: { uTime: { value: 0 }, uSeed: { value: flames.length * 7.31 }, uOp: { value: op * FIRE.heat }, uSize: { value: new Vector2(r * 2.6, h * 1.35) } },
         vertexShader: flameVS, fragmentShader: flameFS, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false
@@ -824,10 +824,12 @@
       m.userData.w = r * 2.6;
       m.userData.h = h * 1.35;
       m.userData.noPick = true;
-      g.add(m);
+      (parent || g).add(m);
       flames.push(m);
       return m;
     };
+    // TORCH_LIVE_702 (M-033; יוני, 24.11.2026: ״כל הלפידים צריכים להיות באש חיה כמו במזבח״ - ובבית ראשון נשארו חרוטים כתומים): האש של המזבח לאבוקות התהלוכה (59-parallels.js), כבבית שני
+    ctx.shared.liveFlame = (parent, x, y, z, r, h, op) => addFlame(x, y, z, r, h, 16758832, op == null ? 0.9 : op, parent);
     {
       const fx = [PX - 1.3, PX, PX + 1.3], fz = [PZ - 1.6, PZ, PZ + 1.6];
       let fi = 0;
