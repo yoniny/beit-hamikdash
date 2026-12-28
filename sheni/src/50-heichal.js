@@ -2671,6 +2671,8 @@
     const SLOW = ctx2.shared.demoSlow || (ctx2.shared.demoSlow = 1.5);
     //@@include cap-read
     const DEMO_STOPS = ctx2.shared.demoStops || (ctx2.shared.demoStops = []);   // 90-entry.js stopDemos: any switch stops these first
+    // BAR_RESTART_702 (סריקת ההדגמות, M-047): ״מההתחלה״ בסרגל ההדגמה גם להדגמה שכולה הליכה (המסבה, כניסת הכהן הגדול): ההליכה עצמה, "walk", אינה יודעת להתחיל מחדש, והכפתור לא הופיע
+    const barOf = (restart) => { const w = () => DEMO_STOPS.find((d) => d.id === "walk"); return { pause: () => { const q = w(); if (q) q.pause(); }, resume: () => { const q = w(); if (q) q.resume(); }, paused: () => { const q = w(); return !!(q && q.paused()); }, restart }; };
     const DW = (() => {
       const LEAD = 1.4;
       let S = null, capEl = null;
@@ -3292,7 +3294,7 @@
             } : null });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
       };
       ctx2.shared.mesibahStop = () => stopM(false);
-      DEMO_STOPS.push({ id: "hei-mesibah-demo", running: () => mOn, stop: () => stopM(false) });
+      DEMO_STOPS.push(Object.assign({ id: "hei-mesibah-demo", running: () => mOn, stop: () => stopM(false) }, barOf(() => { stopM(false); ctx2.shared.mesibahDemo(); })));   // BAR_RESTART_702
       const MBm = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
       MBm.push({
         id: "hei-mesibah-demo", label: "הדגמה: הליכה במסבה", labelOn: "עצור את ההדגמה", maxDist: 150,   // 1.9.2: from the north of the house only, seen
@@ -3869,7 +3871,12 @@
         // DEMO_PAUSE_207: the clock stands; the doors' sound waits with it (its context suspended - the scheduled sounds keep their seconds)
         pause: () => { if (G.t0 >= 0 && G.pausedAt == null) { G.pausedAt = performance.now(); SFX.suspend(); } },
         resume: () => { if (G.pausedAt != null) { G.t0 += performance.now() - G.pausedAt; G.pausedAt = null; SFX.resume(); } },
-        paused: () => G.pausedAt != null });
+        paused: () => G.pausedAt != null,
+        restart: () => {   // BAR_RESTART_702. (בתוך הדגמת הפשפש פתיחת הדלתות היא רק חלק ממנה, ושתיהן רצות: ״מההתחלה״ - של הפשפש)
+          const P = DEMO_STOPS.find((d) => d.id === "hei-pish-demo");
+          if (P && P.running() && typeof P.restart === "function") return P.restart();
+          DW.stop(); G.stop(); G.demo(null, true);
+        } });
       function apply(e) {
         const k = G.mode, L = LOCK[k], B = BAR[k];
         const clamp = (u) => Math.min(1, Math.max(0, u));
@@ -6274,7 +6281,7 @@
             if (t0 != null && t > t0 && t - t0 < 1 && t0 < Y.tIn && t >= Y.tIn && typeof SH.sfx === "function") SH.sfx("hiss", { dur: 3 });
           } catch (_) {}
         });
-        DEMO_STOPS.push({ id: "hei-yk-entry", running: () => Y.t0 >= 0, stop: () => Y.stop() });
+        DEMO_STOPS.push(Object.assign({ id: "hei-yk-entry", running: () => Y.t0 >= 0, stop: () => Y.stop() }, barOf(() => Y.start())));   // BAR_RESTART_702
         const MBy = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
         const ANC = [-40.5, FY(-40.5) + 8.2, 0];
         MBy.push({
