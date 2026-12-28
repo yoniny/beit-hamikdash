@@ -4079,9 +4079,10 @@
       }
       if (last) resound();
     };
+    const marksNow = () => { const W = ctx.shared.walk; if (W && W.on) return fnc(W.marks) ? W.marks() : []; for (const d of live()) if (fnc(d.marks)) { try { return d.marks() || []; } catch (_) {} } return []; };   // [[חלק, כיתוב]]
     const scrubAt = (e) => { const r = lT.getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (r.right - e.clientX) / r.width)) : 0; };
     const scrubTip = (f) => {
-      const W = ctx.shared.walk, M = W && W.on && fnc(W.marks) ? W.marks() : []; let cap = ""; for (const [q, x] of M) if (f >= q - 1e-4) cap = x;
+      const M = marksNow(); let cap = ""; for (const [q, x] of M) if (f >= q - 1e-4) cap = x;
       cap = tm_en(String(cap || "")).replace(/[*@]|<[^>]*>/g, ""); if (cap.length > 90) cap = cap.slice(0, cap.lastIndexOf(" ", 88)) + "…";
       lG.textContent = Math.round(f * 100) + "%" + (cap ? " — " + cap : ""); lG.style.display = "";
       const r = lT.getBoundingClientRect(), w = lG.offsetWidth || 120, x = r.right - f * r.width, below = r.top < window.innerHeight / 2;
@@ -4114,7 +4115,7 @@
       lT.addEventListener("keydown", (e) => { const d = { ArrowLeft: 0.02, ArrowUp: 0.02, ArrowRight: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key], f0 = Math.max(0, fracNow()); let f = d != null ? f0 + d : e.key === "Home" ? 0 : e.key === "End" ? 0.98 : null; if (f == null) return; e.preventDefault(); e.stopPropagation(); const was = !!ctx.shared.demoPaused(); f = Math.max(0, Math.min(0.99, f)); seekTo(f, true); scrubPaint(f); scrubTip(f); if (was) setTimeout(() => ctx.shared.demoPause(), 160); });
     }
     const scrubMarks = () => {   // סימן קטן בתחילת כל שלב (כיתוב)
-      const W = ctx.shared.walk, M = W && W.on && fnc(W.marks) ? W.marks() : [], sig = M.length + ":" + (M.length ? M[M.length - 1][0].toFixed(3) + String(M[0][1]).slice(0, 12) : ""); if (sig === marksSig) return; marksSig = sig; lM.textContent = "";
+      const M = marksNow(), sig = M.length + ":" + (M.length ? M[M.length - 1][0].toFixed(3) + String(M[0][1]).slice(0, 12) : ""); if (sig === marksSig) return; marksSig = sig; lM.textContent = "";
       if (M.length < 2 || M.length > 60) return; for (const [q] of M) { if (q < 0.01) continue; const b = document.createElement("div"); Object.assign(b.style, { position: "absolute", right: (q * 100).toFixed(2) + "%", top: "0", bottom: "0", width: "0.09rem", background: "rgba(42,32,22,0.6)" }); lM.appendChild(b); }
     };
     // DPAUSE_LEFT_300: over whichever is higher, the compass or the nav row, 8 px above it; its left edge with the compass's
@@ -4267,6 +4268,11 @@
       const W = ctx.shared.walk;
       let ms = null;
       if (W && W.on && fnc(W.stageMs)) ms = W.stageMs(dir);
+      else if (live().some((q) => fnc(q.seek)) && fracNow() >= 0) {   // DEMO_SCRUB_702: הדגמה שיש לה קפיצה משלה - אל תחילת השלב הבא, השלב הזה או הקודם (לפי כיתוביה); בלי כיתובים - צעד
+        const v = fracNow(), M = marksNow(), d = live().find((q) => fnc(q.seek)), T = fnc(d.total) ? +d.total() : 0, st = T > 0 ? Math.min(0.25, STEP_MS() / T) : 0.1; let f = Math.max(0, v + dir * st);
+        if (M.length > 1) { const n = M.find((q) => q[0] > v + 0.002), b = M.filter((q) => q[0] < v - 0.012); f = dir > 0 ? (n ? n[0] + 2e-4 : v + st) : b.length ? b[b.length - 1][0] : 0; }
+        seekTo(f, true); return;
+      }
       else if (dir > 0) ms = STEP_MS();
       else if (E.v > STEP_MS() + 500) ms = -STEP_MS();
       else { const L = live(), d = L.find((q) => q.id !== "walk" && fnc(q.restart)) || L.find((q) => fnc(q.restart)); if (d) { d.restart(); E.v = 0; } return; }   // PISH_RESTART_503

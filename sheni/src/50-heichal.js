@@ -4831,6 +4831,7 @@
       };
       DEMO_STOPS.push({ id: "mes-tevila-demo", running: () => D.run, stop,
         frac: () => (D.run && built && built.tEnd > 0 ? Math.max(0, Math.min(1, tNow() / built.tEnd)) : -1),   // DEMO_FRAC_503 (הסריקה, ב2 1: פס ההתקדמות לא זז)
+        seek: (f) => ctx2.shared.tevilaDemo.seek(f * built.tEnd), marks: () => (D.run && built ? built.CAPS.filter((q) => q[1]).map(([t, x]) => [t / built.tEnd, x]) : []),   // DEMO_SCRUB_702
         pause: () => { if (D.run && D.pausedAt == null) D.pausedAt = performance.now(); },
         resume: () => {
           if (D.pausedAt == null) return;

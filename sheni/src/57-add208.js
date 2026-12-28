@@ -3097,7 +3097,9 @@
         resume: () => { if (D.pausedAt == null) return; D.t0 += performance.now() - D.pausedAt; D.pausedAt = null; D.resync = true; },
         resound: () => { D.resync = true; },   // TRUMPET_SYNC_700: אחרי השהיה, דילוג או שינוי מהירות (90-entry.js RESOUND_503) - מה שנשאר מן התקיעה שבאמצעה
         paused: () => D.pausedAt != null,
-        restart: () => start() });
+        restart: () => start(),
+        frac: () => (D.run ? Math.max(0, Math.min(1, tNow() / TEND)) : -1), seek: (f) => SH.simchaShoeva.seek(f * TEND),   // DEMO_SCRUB_702
+        marks: () => CAPS.map(([t, x]) => [t / TEND, typeof x === "function" ? x() : x]).filter((q) => q[1]) });
       SH.simchaShoeva = { start, stop, get on() { return D.run; },
         seek(t) { if (D.run) { D.t0 = (D.pausedAt != null ? D.pausedAt : performance.now()) - t * 1000 * SLOW(); D.fl = FLY.findIndex((f) => f[0] > t); if (D.fl < 0) D.fl = FLY.length; D.snd = t; D.resync = true; } },   // (the tests' way to a moment)
         info: () => ({ people: B ? B.nPeople : 0, dancers: B ? B.dancers.length : 0 }) };

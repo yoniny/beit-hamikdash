@@ -68,6 +68,11 @@
 #tm-tour-box .bub .br a:hover{background:rgba(221,185,101,.34)}
 #tm-tour-box .prog{height:3px;background:rgba(201,168,76,.18);flex:none}
 #tm-tour-box .prog .bar{height:100%;width:0;background:#c9a84c}
+#tm-tour-box .prog.scr{height:6px;position:relative;cursor:pointer;touch-action:none;background:rgba(201,168,76,.28)}
+#tm-tour-box .prog.scr::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+#tm-tour-box .prog.scr .bar{position:relative}
+#tm-tour-box .prog.scr .bar::after{content:"";position:absolute;left:-6px;top:-3px;width:12px;height:12px;border-radius:50%;background:#f2d48a;box-shadow:0 0 0 1px rgba(26,18,0,.5)}
+#tm-tour-box .prog.scr:focus-visible{outline:2px solid #f2d48a;outline-offset:3px}
 #tm-tour-box .ctl{display:flex;gap:5px;padding:7px 10px 4px;flex:none}
 #tm-tour-box .ctl button{flex:1 1 0;min-width:0;background:var(--tm-ui-btn,rgba(201,168,76,.13));border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));color:var(--tm-ui-ink,#f0e4c8);
   border-radius:7px;padding:5px 2px;font:12px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden}
@@ -921,6 +926,24 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       }
       const progEl = mk("div", "prog", null, box);
       const bar = mk("div", "bar", null, progEl);
+      // DEMO_SCRUB_702 (יוני, 27.12.2026, סעיף 53): שלב שיש לו ציר זמן משלו (סדר עבודת הבוקר, כיסא שלמה) - גם כאן גוררים את הפס אל כל רגע, והכיתובים שעד אותו רגע מוצגים
+      const animSeek = (f) => {
+        const rt = cur, a = rt && rt.anim; if (!a || !running || (a.done && rt.s.anim !== "tamid")) return;
+        const S = 1000 * speed, lo = (a.base + tour_ANIM_LEAD) * S, hi = Math.max(lo, lo + a.dur * S - 80);
+        elapsed = Math.max(lo, Math.min(hi, f * total)); a.done = false;
+        const at = elapsed / S - tour_ANIM_LEAD - a.base; let i = 0; while (i < a.caps.length && a.caps[i].t <= at) i++;
+        if (i !== a.i) { while (elCaps.children.length > (a.keep || 0)) elCaps.removeChild(elCaps.lastChild); a.i = 0; a.last = elCaps.lastChild; while (a.i < i) addCaption(a, a.caps[a.i++]); }
+        bar.style.width = Math.min(100, elapsed / total * 100).toFixed(1) + "%"; progEl.setAttribute("aria-valuenow", String(Math.round(elapsed / total * 100)));
+        if (fnc(ctx.shared.sfxCut)) call(ctx.shared.sfxCut); if (fnc(ctx.requestRender)) ctx.requestRender();
+      };
+      let scOn = false, scDrag = false;
+      progEl.setAttribute("role", "slider"); progEl.setAttribute("aria-label", "ציר הזמן של השלב"); progEl.setAttribute("aria-valuemin", "0"); progEl.setAttribute("aria-valuemax", "100");
+      const scAt = (e) => { const r = progEl.getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (r.right - e.clientX) / r.width)) : 0; };
+      const scrubber = (rt) => { const on = !!(rt && rt.anim && (!rt.anim.done || rt.s.anim === "tamid")); if (on === scOn) return; scOn = on; progEl.classList.toggle("scr", on); if (on) { progEl.tabIndex = 0; progEl.title = "גוררים כדי לעבור לרגע אחר בשלב הזה"; } else { progEl.removeAttribute("tabindex"); progEl.title = ""; scDrag = false; } };
+      progEl.addEventListener("pointerdown", (e) => { if (!scOn) return; e.preventDefault(); e.stopPropagation(); scDrag = true; try { progEl.setPointerCapture(e.pointerId); } catch (_) {} animSeek(scAt(e)); });
+      progEl.addEventListener("pointermove", (e) => { if (scDrag) animSeek(scAt(e)); });
+      for (const ev of ["pointerup", "pointercancel"]) progEl.addEventListener(ev, () => { scDrag = false; });
+      progEl.addEventListener("keydown", (e) => { const d = { ArrowLeft: 0.02, ArrowUp: 0.02, ArrowRight: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key]; if (!scOn || d == null) return; e.preventDefault(); e.stopPropagation(); animSeek(elapsed / total + d); });
       const ctl = mk("div", "ctl", null, box);
       const bPrev = mk("button", "prev", "→ הקודם", ctl), bPause = mk("button", "pause", "⏸ השהה", ctl);
       const bNext = mk("button", "next", "הבא ←", ctl), bStop = mk("button", "stop", "✕ סיום", ctl);
@@ -1238,6 +1261,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
             a.caps = n.caps;
             a.i = 0;
             addCaption(a, { text: tour_THRONE.leadW });
+            a.keep = elCaps.children.length;   // DEMO_SCRUB_702
             let ok = false;
             try {
               ok = n.api.start();
@@ -1852,7 +1876,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         // 1.0.1-L (L.34): the explanation card stays closed while the tour runs; while the user himself paused it, a card he opened from the
         // panel may stay beside the panel (on a phone it would lie over the banner: closed)
         if (U.card && fnc(U.card.isOpen) && U.card.isOpen() && (!paused || narrow())) closeXCard();
-        if (!hold) elapsed += dt;
+        if (!hold && !scDrag) elapsed += dt;
+        scrubber(rt);
         if (rt) animStep(rt);   // 1.0.1-L: (held too: the timeline stays at the same moment)
         if (hold) return;
         if (rt) {

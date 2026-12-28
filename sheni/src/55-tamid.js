@@ -6980,7 +6980,11 @@
         pause: () => { if (KB.run && KB.pausedAt == null) KB.pausedAt = performance.now(); },
         resume: () => { if (KB.pausedAt == null) return; KB.t0 += performance.now() - KB.pausedAt; KB.pausedAt = null; },
         paused: () => { if (KB.chain && !KB.run) { const e2 = chEnt(); return !!(e2 && fnc(e2.paused) && e2.paused()); } return KB.pausedAt != null; },
-        restart: () => { const k = KB.whole || KB.run; if (KB.run || KB.chain) startK(k); } });
+        restart: () => { const k = KB.whole || KB.run; if (KB.run || KB.chain) startK(k); },
+        // DEMO_SCRUB_702: ציר הזמן - החלק שעבר, קפיצה, וכיתובי השלבים (החטאת: כל חלק והציר שלו; הדם שבאמצע - הליכה, והציר שלה)
+        frac: () => { if (!KB.run) return -1; const now = KB.pausedAt != null ? KB.pausedAt : performance.now(); return clamp((now - KB.t0) / 1000 / slowK() / total(KB.run), 0, 1); },
+        seek: (f) => { if (KB.run) KB.t0 = (KB.pausedAt != null ? KB.pausedAt : performance.now()) - f * total(KB.run) * 1000 * slowK(); },
+        marks: () => { if (!KB.run) return []; const Dk = total(KB.run), o = []; let t = 0; for (const id of ORD[KB.run]) { for (const q of capsOf(id)) o.push([(t + q[0]) / Dk, q[1]]); t += DATA.stages[id].dur; } return o; } });
       const api = (k) => ({ start: () => startK(k), stop: stopK, get on() { return KB.run === k; }, dur: () => total(k),
         seek(t) { if (KB.run === k) KB.t0 = (KB.pausedAt != null ? KB.pausedAt : performance.now()) - t * 1000 * slowK(); } });
       SH.olahDemo = api("olah");
@@ -7063,7 +7067,10 @@
         pause: () => { if (KD.run && KD.pausedAt == null) KD.pausedAt = performance.now(); },
         resume: () => { if (KD.pausedAt == null) return; KD.t0 += performance.now() - KD.pausedAt; KD.pausedAt = null; },
         paused: () => KD.pausedAt != null,
-        restart: () => start() });
+        restart: () => start(),
+        frac: () => (KD.run ? clamp(((KD.pausedAt != null ? KD.pausedAt : performance.now()) - KD.t0) / 1000 / slow() / dur(), 0, 1) : -1),   // DEMO_SCRUB_702
+        seek: (f) => SH.kiddushDemo.seek(f * dur()),
+        marks: () => ((DATA.stages.kiyor12 && DATA.stages.kiyor12.caps) || []).map((q) => [q[0] / dur(), q[1]]) });
       SH.kiddushDemo = { start, stop, get on() { return KD.run; }, seek(t) { if (KD.run) KD.t0 = (KD.pausedAt != null ? KD.pausedAt : performance.now()) - t * 1000 * slow(); } };
     }
     // ---------------------------------------------------------------- the button on the model (over the altar), as the other demonstrations

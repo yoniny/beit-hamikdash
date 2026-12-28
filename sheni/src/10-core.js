@@ -514,6 +514,7 @@
   //@@include chest-kit
   //@@include timber-kit
   //@@include furn-kit
+  //@@include column-kit
   //@@include goods-kit
   //@@include vine-kit
   //@@include inn-house
@@ -880,7 +881,7 @@
       inst.setMatrixAt(i, m42);
     });
     inst.castShadow = inst.receiveShadow = true;
-    parent.add(inst);
+    parent.add(inst); tm_nearColumns(inst, positions, { height, rShaft, style }, material);   // COLUMN_702
     return inst;
   }
   function crenellate(parent, { x1, z1, x2, z2, y, mat = M.stoneLight, h = 1.5, w = 1.5, gap = 1.4, depth = 0.9 }) {

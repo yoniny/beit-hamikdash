@@ -2371,11 +2371,13 @@
               if (u >= 1) on = false;
             });
           };
-          return { start(delay) { hook(); on = false; pz = -1; pend = true; let tries = 0; const go = () => { const cam = ctx.camera; if (!cam) return; if (typeof ctx.camFlying === "function" && ctx.camFlying() && tries++ < 25) { setTimeout(go, 300); return; } a0 = Math.atan2((cam.position.z - C[1]) / RZ, (cam.position.x - C[0]) / RX); t0 = performance.now(); last = t0; pend = false; on = true; }; if (delay) setTimeout(go, delay); else go(); }, stop: end, get on() { return on; }, running: () => on || pend, pause() { if (on && pz < 0) pz = performance.now(); }, resume() { if (pz >= 0) { t0 += performance.now() - pz; last = performance.now(); pz = -1; } }, paused: () => pz >= 0 };
+          return { start(delay) { hook(); on = false; pz = -1; pend = true; let tries = 0; const go = () => { const cam = ctx.camera; if (!cam) return; if (typeof ctx.camFlying === "function" && ctx.camFlying() && tries++ < 25) { setTimeout(go, 300); return; } a0 = Math.atan2((cam.position.z - C[1]) / RZ, (cam.position.x - C[0]) / RX); t0 = performance.now(); last = t0; pend = false; on = true; }; if (delay) setTimeout(go, delay); else go(); }, stop: end, get on() { return on; }, running: () => on || pend, pause() { if (on && pz < 0) pz = performance.now(); }, resume() { if (pz >= 0) { t0 += performance.now() - pz; last = performance.now(); pz = -1; } }, paused: () => pz >= 0,
+            frac: () => (on ? Math.min(1, ((pz >= 0 ? pz : performance.now()) - t0) / DUR) : -1), seek(f) { if (on) { const nw = pz >= 0 ? pz : performance.now(); t0 = nw - f * DUR; last = nw; } } };   // DEMO_SCRUB_702
         })();
         ctx.shared.gatesOrbit = gatesOrbit;   // GATES_DEMO_451: the demonstration's place starts it
         (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "gates-orbit-demo", running: () => gatesOrbit.running(), stop: () => gatesOrbit.stop(),
-          pause: () => gatesOrbit.pause(), resume: () => gatesOrbit.resume(), paused: () => gatesOrbit.paused(), restart: () => gatesOrbit.start(0) });   // GATES_DEMO_451: the bar - pause, resume, again, stop
+          pause: () => gatesOrbit.pause(), resume: () => gatesOrbit.resume(), paused: () => gatesOrbit.paused(), restart: () => gatesOrbit.start(0),
+          frac: () => gatesOrbit.frac(), seek: (f) => gatesOrbit.seek(f) });   // GATES_DEMO_451: the bar - pause, resume, again, stop
         opRow({
           id: "sh9", short: "שער העליון", cardFly: true,
           cap: "שער העליון",
