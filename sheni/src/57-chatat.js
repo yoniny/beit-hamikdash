@@ -22,6 +22,7 @@
   // MODEL CHOICES: where each one stands, the gestures, the times, the eye; the bird's form; the blood's marks.
   //@@include fig-kit
   //@@include mizrak
+  //@@include walk-aside
   async function buildChatat(ctx2) {
     const SH = ctx2.shared;
     // KOHEN_ZONE_603 (יוני, 14.12.2026: ״שערי העזרה״): במצב הליכה - בתוך העזרה (עזרת ישראל ועזרת הכהנים) הדמות בלבנים, ובעזרת הנשים
@@ -182,12 +183,14 @@
         W.pv = null; W.tx = null; W.wait = 0.5;
         return false;
       };
+      const aside = tm_walkAside(cellAt); let meAt = null;   // WALKERS_ASIDE_702 (shared/frag/walk-aside.js)
       let lastT = null;
       ctx2.animated.push((tms) => {
         { const wm = ctx2.shared.walkMode, tg = ctx2.controls && ctx2.controls.target, cm = ctx2.camera; closeT = !(wm && wm.on) && tg && cm && cm.position.distanceTo(tg) < 14 ? tg : null; }
         const t = tms / 1000, dt = lastT == null ? 0 : Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
         const cam = ctx2.camera; if (!cam) return;
         cam.getWorldPosition(_cp);
+        { const wm = ctx2.shared.walkMode; meAt = wm && wm.on && typeof wm.at === "function" ? wm.at() : null; }   // WALKERS_ASIDE_702
         const busy = demoOn();
         wlOne = false; ahBudget = 0; ahFly = !!(ctx2.shared.isFlying && ctx2.shared.isFlying());   // WALK_AHEAD_700: הקרניים שנורו בפריים הזה; בזמן תעופה - בלי בדיקה
           for (const Z of ZONES) {
@@ -201,6 +204,7 @@
           if (!Z.shown) { const fl = ctx2.shared.isFlying; if (fl && fl()) continue; Z.shown = true; }
           for (const W of Z.W) {
             W.K.G.visible = walkerShown(W);
+            if (meAt && W.K.G.visible && aside(meAt, Z, W, dt)) { W.ph += dt * 10; if (W.wait > 0 || W.tx == null || W.pv) { FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); if (W.pv) { W.pv = null; W.tx = null; W.wait = 0.4; } } }   // WALKERS_ASIDE_702
             if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
             if (W.tx == null) { pick(Z, W); continue; }
             if (W.pv) {   // WALK_AHEAD_700: עומד עד שדרכו נבדקה - שתי קרניים בפריים לכל ההולכים יחד (מספר קבוע, לא תקציב זמן: הלקח של WALKERS_LAZY_700); לא בזמן תעופה; ומי שלא נבדק בתוך שנייה וחומש יוצא לדרכו כמו עד כאן

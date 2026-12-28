@@ -3690,6 +3690,7 @@
   };
   //@@slot after-root
   ctx.shared.batch = { stats: () => ent_batch.stats(), off: () => ent_batch.off(), list: () => ent_batch.B.batches.map((b) => b.mesh), undoAt: (i) => ent_batch.undo(ent_batch.B.batches[i]) };   // BATCH_R15 (list, undoAt - for the tests)
+  if (ctx.shared.walkMode) ctx.shared.walkMode.at = () => [ent_wm.x, ent_wm.fy, ent_wm.z];   // WALKERS_ASIDE_702: איפה עומד ההולך (ההולכים האחרים זזים מדרכו)
   if (ctx.shared.walkMode) ctx.shared.walkMode.nudge = ent_walkNudge;   // WALK_FLOOR_A2 (4): 70-ui.js zoomBy, in walk mode
   if (ctx.shared.walkMode) ctx.shared.walkMode.turnPulse = ent_walkTurnPulse;   // TURN_DIR_NZR: 70-ui.js orbitBy, in walk mode
   ctx.shared.demoWalker = { set: ent_pwSet, get on() { return ent_pw.on; }, dbg: () => ent_pw };   // PILGRIM_FIG_488: the pilgrim's walk (both houses)

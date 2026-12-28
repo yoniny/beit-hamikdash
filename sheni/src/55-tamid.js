@@ -2738,7 +2738,7 @@
           if (tau < t0 || tau >= t1) return;
           const f = fig(k), md = TWO[id] || "side", rim = md === "rim", d = twoDim(id), q = f.st, fd = d.fw + (rim ? 0.2 : 0.24), yw = Math.atan2(spot[0] - q.x, spot[2] - q.z), sn = Math.sin(yw), c = Math.cos(yw);
           q.yaw = yw;
-          const hi = [q.x + sn * fd, floorAt(q.x, q.z) + f.A.sy - (rim ? 0.66 : 0.72), q.z + c * fd], lo = [spot[0], spot[1] + d.hy, spot[2]], u0 = clamp((tau - t0) / (t1 - t0), 0, 1), u = held ? smooth(o.up ? 1 - u0 : u0) : 1, p = [lerp(hi[0], lo[0], u), lerp(hi[1], lo[1], u), lerp(hi[2], lo[2], u)];
+          const hi = [q.x + sn * fd, (q.yFix ? q.y : floorAt(q.x, q.z)) + f.A.sy - (rim ? 0.66 : 0.72), q.z + c * fd], lo = [spot[0], spot[1] + d.hy, spot[2]], u0 = clamp((tau - t0) / (t1 - t0), 0, 1), u = held ? smooth(o.up ? 1 - u0 : u0) : 1, p = [lerp(hi[0], lo[0], u), lerp(hi[1], lo[1], u), lerp(hi[2], lo[2], u)];
           a.work(k, () => ({ R: [p[0] - c * d.half, p[1], p[2] + sn * d.half], L: [p[0] + c * d.half, p[1], p[2] - sn * d.half], lean: 0, stoop: 1, in1: held || o.rel, out1: held || o.down, tIn: 0.7, tOut: 0.5 }), t0, t1);
         },
         // HAND_TO_HAND_702 (דיווח מאוצריא על 7.0.1, 27.12.2026: ״כשהבעלים מביא לכהן את העור או האימורים אינו מוסר מיד ליד, אלא ידי הכהן מגיעות עד גוף הבעלים, וכן ידי
@@ -3512,18 +3512,27 @@
       a.at(k, w.stand[0], w.stand[1], w.yaw, t1 + 0.05, { y: w.y });
       return w;
     };
+    // RIGHT_LAMP_702: הצעדים הקטנים שעל האבן שלפני המנורה - seq: [[שנייה, נר], ...]; t1 - חוזר לאמצע; עד t2. ימינו מול הנר, ולא יותר מחצי אמה לכל צד (האבן רחבה אמה וחצי)
+    const lampSteps = (a, k, w, seq, t1, t2) => {
+      if (a.tau < seq[0][0] - 0.6 || a.tau >= t2) return;
+      const c = Math.cos(w.yaw), sn = Math.sin(w.yaw), off = (i) => { const q = SH.menorah.lampPos(i), dx = q[0] - w.stand[0], dz = q[2] - w.stand[1]; return clamp(dx * c - dz * sn + 0.2, -0.42, 0.5); };
+      let s7 = 0; for (const [t, i] of seq) s7 = lerp(s7, off(i), smooth(clamp((a.tau - t + 0.55) / 0.7, 0, 1))); s7 *= 1 - smooth(clamp((a.tau - t1) / 0.8, 0, 1));
+      a.at(k, w.stand[0] + c * s7, w.stand[1] - sn * s7, w.yaw, seq[0][0] - 0.6, { y: w.y });
+    };
     SC.lamps5 = (a) => {
       const L = lampSets();
       for (const i of L.five) a.lamp(i, 0, 0, 0, 0.1);
       const w = toMenorah(a, "s4", 0, 5, true);
+      const w7 = lampSteps(a, "s4", w, L.five.map((i, n) => [6 + n * 2.6, i]), 19.6, 26.4);   // RIGHT_LAMP_702: פוסע מעט לצד, כך שכל נר לפני ימינו
+      a.hold("s4", "kuz", "L", 5.3);   // RIGHT_LAMP_702: הכוז בשמאלו כל הזמן, ובימינו הוא מטיב
       L.five.forEach((i, n) => {
         const t = 6 + n * 2.6;
         a.trim("s4", i, t, t + 2.6);   // LAMPS_HANDS_219: his hand at this lamp while it is dressed (and lit, in the Rambam's reading)
-        a.hold("s4", "kuz", i > 3 ? "R" : "L", t);   // the kuz in his other hand (the lamps past the middle are on his left, in both readings)
         if (L.light) a.lamp(i, 0, 1, t + 1.8, t + 2.4);   // the Rambam: "ומדליק נר שכבה" (3:12)
       });
-      a.hold("s4", "kuz", "R", 19);   // LAMPS_HANDS_219: until now "reach" 6..19.5 - both hands 1.2..1.4 amot over the lamps
-      a.put("kuz", w.kuz[0], w.kuzY, w.kuz[1], 25.5, w.yaw);
+      a.put("kuz", w.kuz[0], w.kuzY, w.kuz[1], 24.6, w.yaw);
+      a.face("s4", Math.atan2(w.kuz[0] - w.stand[0], w.kuz[1] - w.stand[1]), 22.2);   // (פונה אל המעלות, ואז מתכופף)
+      a.setDown("s4", "kuz", [w.kuz[0], w.kuzY, w.kuz[1]], 24.6); void w7;   // (מתכופף ומניחו על המעלה השנייה; עד כאן ירד הכוז לבדו)
       a.walk("s4", [w.stand, w.ap, w.pre, [-29, 3], [-6, 1.4], [10.6, 2.6]], 26.5, 29.6, { yaw: HP });
       a.tag("s4", "מטיב חמש נרות", 6, 21);
     };
@@ -3896,12 +3905,13 @@
     SC.lamps2 = (a) => {
       const L = lampSets();
       const w = toMenorah(a, "s4", 0, 4.6, false);
+      lampSteps(a, "s4", w, [[5.3, L.east]], 11.4, 12.55);   // RIGHT_LAMP_702
       a.trim("s4", L.east, 5.2, 11.2);   // LAMPS_HANDS_219: his hand at the eastern lamp while it is dressed (until now "reach" 5..12, over the lamps)
       if (L.light) { a.lamp(L.east, 1, 0.5, 6, 7.5); a.lamp(L.east, 0.5, 1, 9, 10.5); }   // the Rambam: "ונר שמצאו שלא כבה מתקנו" (3:12)
       else a.lamp(L.east, 1, 0, 6, 8);                                                          // the Bartenura: new oil and wick, left unlit until the evening
       a.tag("s4", L.light ? "מתקן את הנר שמצפון לאמצעי — האמצעי, הנר המערבי, נשאר דולק" : TM.lamps === "rashiMen" ? "מדשן את המזרחי שבשניים — המערבי, הקיצוני שבמערב, נשאר דולק" : "מדשן את המזרחי — המערבי, השני מן המזרח, נשאר דולק", 6, 16);
-      a.walk("s4", [w.stand, w.ap], 12.6, 13.6);
-      a.hold("s4", "kuz", "R", 14);
+      a.walk("s4", [w.stand, w.ap], 12.6, 13.2);
+      a.hold("s4", "kuz", "L", 14); a.pickUp("s4", "kuz", [w.kuz[0], w.kuzY, w.kuz[1]], 14);   // RIGHT_LAMP_702
       a.face("s4", -HP, 14.7); a.pose("s4", "prostrate", 14.8, 17.6);   // PROSTRATE_WEST_209: toward the devir (he stood at the menorah)
       a.walk("s4", [w.ap, w.pre, [-29, 3], [-6, 1.4], [15, 2], [19.2, 4.6]], 18, 21.6, { hold: true, yaw: HP });
     };
@@ -4074,7 +4084,7 @@
         // ASH_PLACE_215: the two lanes across the ramp's foot lie north of its edge (z 55.2, where the chambers begin - until 2.0.14 the
         // second walked in their wall), and the two stand south of the small ramp (x 63.5..65.7, to z 44.4 - the first stood in it)
         const ap = A(65.7, 33.55 + i * 1.1), st = a.from(k, [19.2, i ? 4.6 : -4.6]);
-        a.hold(k, p, "R", 0);
+        a.hold(k, p, p === "kuz" ? "L" : "R", 0);
         // ASH_ROW_701 (הסריקה הכללית, 23.12.2026): הצלע האחרונה, צפונה אל מקום הדשן, עברה לאורך שפת שורת האיצטבאות ולא עליה (x 66 עד 65.7;
         // השורה מ־66.25) - והשניים הלכו שם שני שלישי אמה עד אמה מעל הרצפה. עכשיו הם הולכים על השורה עצמה, ויורדים ממנה אל מקומם שליד הערמה
         const q4 = A(66.0, 39.6), xr = rowLane(q4[0], Math.min(q4[1], ap[1]), Math.max(q4[1], ap[1]));
@@ -4341,7 +4351,7 @@
     // its flame, ctx2.shared.menorah.lampPos) - the hand on the lamp's side of him; the target in the frame of the arm's parent, as kidFoot's
     const trimArm = (f, s) => {
       const q = SH.menorah.lampPos(s.lamp), c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = q[0] - s.x, dz = q[2] - s.z;
-      const lx = dx * c - dz * sn, lz = dx * sn + dz * c, side = lx > 0.05 ? 1 : -1, A = f.A, WY = f.bend ? f.bend.position.y : 0;
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c, side = -1, A = f.A   /* RIGHT_LAMP_702 (דיווח, 26.12.2026: ״הכהן מדליק את המנורה ביד שמאל????״): תמיד בימין (״כל עבודה... בימין״). עד כאן - ביד הקרובה אל הנר */, WY = f.bend ? f.bend.position.y : 0;
       return { side, arm: reach([side * A.sx, A.sy - WY, 0], [lx, q[1] - s.y - WY, lz - 0.12], A.up, A.fo + gripDown(), side) };
     };
     // WORK_HANDS_501: an arm to a point of the world (as trimArm to a lamp): the side's shoulder to the closed hand's middle
@@ -4666,6 +4676,12 @@
         f.luT = nowL; f.luX = s.x; f.luZ = s.z;
         py = Math.max(yb + f.lu, groundUp(s.x, yb, s.z));   // ROW_BASE_701
       }
+      // STAIR_SOFT_702 (הסריקה של התנועות, 28.12.2026): מי שעלה במדרגה הוגבה בבת אחת חצי אמה (העולה אל המנורה, היורד מן האבן שלפניה). עכשיו הגוף עולה ויורד
+      // בכחמישית שנייה. מדרון (הכבש) אינו מתעכב: רק מה ששיפועו גדול מ־0.45 נחשב מדרגה. המשך - בחירת מודל
+      { const n7 = performance.now(), dt7 = n7 - (f.syT || 0), h7 = f.syY == null ? 9 : Math.hypot(s.x - f.syX, s.z - f.syZ), d7 = f.syY == null ? 0 : py - f.syY;
+        if (N.leap || h7 > 1.5 || !(dt7 >= 0 && dt7 < 500) || Math.abs(d7) > 1.3) f.syO = 0;
+        else { f.syO = (f.syO || 0) * Math.exp(-dt7 / 105); if (Math.abs(d7) > 0.12 + 0.45 * h7) f.syO -= d7; if (Math.abs(f.syO) < 2e-3) f.syO = 0; }
+        f.syT = n7; f.syY = py; f.syX = s.x; f.syZ = s.z; py += f.syO; }
       f.g.position.set(s.x, py, s.z);
       f.g.rotation.y = s.yaw;
       const p = s.pose;
@@ -4675,11 +4691,13 @@
         const sw = Math.sin(s.ph);
         R = p === "walkHang" ? POSES.hang[0] : p === "walkCarry" ? POSES.carry[0] : p === "walkHold" ? POSES.hold[0] : [-0.32 * sw, 0.08, -0.25];
         Lv = p === "walkHang" ? POSES.hang[1] : p === "walkCarry" ? POSES.carry[1] : [0.32 * sw, 0.08, -0.25];
+        if (p === "walkHold" && f.hL && !f.hR) { Lv = POSES.hold[0]; R = [-0.32 * sw, 0.08, -0.25]; }   // HOLD_LEFT_702: מי שהכלי בשמאלו - שמאלו כפופה, וימינו חופשית
         bob = Math.abs(Math.cos(s.ph)) * 0.035;
         fz0 = 0.17 * sw; fz1 = -0.17 * sw;
       } else {
         const P0 = POSES[p] || POSES.stand, t = s.t || 0;
         R = P0[0]; Lv = P0[1]; lean = P0[2];
+        if (p === "hold" && f.hL && !f.hR) { R = P0[1]; Lv = P0[0]; }   // HOLD_LEFT_702
         if (p === "throw") { const u = clamp(t / 0.7, 0, 1); R = [lerp(0.7, -1.5, u), 0.05, lerp(-0.6, -0.2, u)]; }
         else if (p === "wave") R = [-2.6, 0.35 + 0.35 * Math.sin(t * 9), -0.2];
         else if (p === "cymbal") { const u = Math.abs(Math.sin(t * 5)); R = Lv = [-1.0, 0.15 + 0.5 * u, -1.25]; }
@@ -4729,6 +4747,7 @@
           const H = trimArm(f, s), tl = s.tl == null ? 9 : s.tl, u = smooth(clamp(t / 0.4, 0, 1)) * smooth(clamp(tl / 0.3, 0, 1));
           const mix = (q, w) => [lerp(q[0], w[0], u), lerp(q[1], w[1], u), lerp(q[2], w[2], u)];
           if (H.side < 0) R = mix(POSES.stand[0], H.arm); else Lv = mix(POSES.stand[1], H.arm);
+          if (f.hL && !f.hR) Lv = reach([f.A.sx, f.A.sy - (f.bend ? f.bend.position.y : 0), 0], [0.54, 1.42 - (f.bend ? f.bend.position.y : 0), 0.06], f.A.up, f.A.fo + gripDown(), 1);   // RIGHT_LAMP_702: הכוז בשמאלו, לצדו - ולא בין קני המנורה
         }
         else if ((p === "kidR" || p === "kidL") && f.legs && SH.priestKit) {   // KIDDUSH_FOOT_213: the foot raised, the hand on it
           const side = p === "kidR" ? -1 : 1, tl = s.tl == null ? 9 : s.tl;
@@ -5918,7 +5937,8 @@
       }
       if (fnc(TM.qa)) { try { TM.qa(API(1e9, "qa", null)); } catch (e) { console.warn("[tamid] qa:", e && e.message); } }
       if (TM.garbDx && W.garbWas !== TM.begadim) { W.garbWas = TM.begadim; TM.garbDx(); }   // BEGADIM_702
-      for (const id in W.figs) W.figs[id].two7 = "";
+      for (const id in W.figs) { const f7 = W.figs[id]; f7.two7 = ""; f7.hL = f7.hR = false; }
+      for (const id in W.props) { const q = W.props[id].st; if (q.vis && q.fig && W.figs[q.fig]) { if (q.hand === "L") W.figs[q.fig].hL = true; else W.figs[q.fig].hR = true; } }   // HOLD_LEFT_702
       for (const id in W.props) { const q = W.props[id].st; if (q.vis && q.fig && W.figs[q.fig] && (TWO[id] || q.two)) W.figs[q.fig].two7 = "2"; }   // POSE_SOFT_702: מי שנושא בשתי ידיו - ומי שהדבר יצא מידיו
       spread(list[i]);   // SPREAD_702
       for (const id in W.figs) applyFig(W.figs[id]);

@@ -3901,7 +3901,7 @@
       // IDLE_CUT_700 (סריקת פייבל, ממצא 4: כחמש וחצי שניות בלי שום תנועה תחת כתובית הטבילה; יוני, 20.12.2026: ״32. א ולאחד כתוביות״): שלב
       // הטבילה קצר בשלוש שניות (MZ_CUT), וכתוביתו וכתובית שער ניקנור - כתובית אחת, שנקראת בזמן שהמבט עובר מלשכת המצורעים אל השער
       const CAPS = (yeh) => [
-        [0, "״והמצרע טבל בלשכת המצרעים״ (נגעים יד, ח) — ״צפונית מערבית, היא היתה לשכת מצרעים״ (מידות ב, ה). " + PV7("mz-nik", "״בא ועמד בשער נקנור״ (נגעים יד, ח)")]].concat(yeh ? [
+        [0, "״והמצרע טבל בלשכת המצרעים״ (נגעים יד, ח) — ״צפונית מערבית, היא היתה לשכת מצרעים״ (מידות ב, ה). " + PV7("mz-nik", "״בא ועמד בשער נקנור״ (נגעים יד, ח). הקו האדום שעל הרצפה — ממנו ולפנים העזרה")]].concat(yeh ? [
         [10, PV7("mz-blood", "״הכניס ראשו, ונתן על תנוך אזנו. ידו, ונתן על בהן ידו. רגלו, ונתן על בהן רגלו. רבי יהודה אומר, שלשתם היה מכניס כאחד״ (נגעים יד, ט)")]] : [
         [10, PV7("mz-blood", "״הכניס ראשו, ונתן על תנוך אזנו״ (נגעים יד, ט)")],
         [14, "״ידו, ונתן על בהן ידו״"],
@@ -3914,21 +3914,30 @@
       // CLOSE_LOOK_603 (יוני, 15.12.2026: ״תוסיף מבט קרוב״): ברגע הנתינה על כל מקום - תנוך האוזן, בהן היד, בהן הרגל, והראש - העין מתקרבת
       // מימינו של המצורע, כאמה ממנו (פניו למערב, ימינו לצד z הקטן), ואחר כך חוזרת. נקודות המבט לפי המקומות שנמדדו על הדמות (SPOTS)
       // CLOSE_SPOTS_700: המבטים הקרובים נגזרים מן המקומות עצמם (אחרי תיקון הנטייה): מצפון ומעט ממזרח ומלמעלה - אצבע הכהן באה מן הצד
-      const SPH = (k, ln) => { const sp = [[-0.197, 2.886, -0.024], [-0.491, 1.371, 0.0], [-0.149, 0.033, 0.231], [0.0, 3.083, 0.124]][k], c = Math.cos(ln), sn = Math.sin(ln), y = sp[1] * c - sp[2] * sn, z = sp[1] * sn + sp[2] * c; return [95.2 - z, 13.5 + y, 2.6 + sp[0]]; };   // (הדמות פונה מערבה: z שלה - מערבה, x שלה - דרומה)
-      const CLK = (k, ln, e) => { const q = SPH(k, ln); return [[q[0] + e[0], q[1] + e[1], q[2] + e[2]], q]; };
-      // KAF_IN_VIEW_700 (סריקת פייבל, 20.12.2026: בבהן היד ובבהן הרגל המבט הקרוב היה על הבהן בלבד, והכף שבשמאל הכהן - שבה האצבע טובלת לפני
-      // כל נתינה - מחוץ לתמונה; יוני 07:12: ״רואים גם את 2 הפעולות מקרוב״): העין אל האמצע שבין הבהן לכף, ורחוקה יותר באותו כיוון
-      // (נמדד: הכף כ־0.97 מבהן היד וכ־1.44 מבהן הרגל; עד כאן העין על הבהן, 1.4 ו־1.5 ממנה). בבהן הרגל - מדרום ונמוך, 2.4 מן האמצע:
-      // מלמעלה הסתיר גבו הכפוף של הכהן את הבהן
-      const CLM = (k, ln, e, d) => { const q = SPH(k, ln), t = [q[0] + d[0], q[1] + d[1], q[2] + d[2]]; return [[t[0] + e[0], t[1] + e[1], t[2] + e[2]], t]; };
-      const CL_EAR = CLK(0, 0.16, [0.35, 0.3, -1.3]), CL_HAND = CLM(1, 0.08, [0.56, 0.56, -1.56], [-0.275, 0.21, -0.34]), CL_FOOT = CLM(2, 0.05, [-0.22, 0.62, -2.3], [-0.33, 0.65, -0.42])   /* STAND_BENT_700: מדרום־מערב ונמוך - היד של הכהן העומד באה אל הבוהן מצפון־מערב, והעין רואה אותה מן הצד (עד כאן [0.8, 1.15, -0.9], ויד הכהן הוסתרה בגלימת המצורע) */, CL_HEAD = CLK(3, 0.16, [0.6, 0.55, -1.35]);
-      const WIDE = [[104, 17.6, -0.5], [93.8, 14.8, 1.6]], MID = [[98.6, 16.6, 0.2], [94.2, 15.2, 1.9]], POUR = [[95.6, 16.3, -0.5], [93.95, 15.6, 1.0]];   // (POUR: היציקה מן הלוג לכף חברו, מקרוב)
+      // METZORA_IN_702 (שני דיווחים על 7.0.1, 26–27.12.2026: ״אינני רואה הבדל בין חכמים לר״י, כמו״כ המצורע עומד בשער ניקנור ואינו מכניס את ראשו ידו ורגלו
+      // כלל לעזרה״): נמדד - המצורע עמד בתוך עובי השער (95.2), והעזרה מתחילה אחריו (91): נטה 0.46 אמה, ולא הגיע אליה. גופו היה עשוי יחידה אחת, ולכן גם
+      // לחכמים וגם לרבי יהודה נראתה אותה נטייה. עכשיו: הוא עומד בסוף השער, רגליו מחוץ לקו העזרה; לחכמים - מכניס ראשו (כפוף במותניים, ידיו על ירכיו
+      // מחוץ לקו) ומוציאו, מכניס ידו ומוציאה, מכניס רגלו ומוציאה; לרבי יהודה - שלושתם כאחד, ועומד כך עד סוף שלוש הנתינות. קו על הרצפה מראה היכן
+      // מתחילה העזרה. הכהן וחברו עומדים בעזרה. המקומות, התנועות והקו - בחירת מודל
+      const BX = 91, MZX = BX + 0.32;
+      // כמה מראשו, מידו ומרגלו בפנים (0..1) בכל רגע
+      const mzIn = (t, yeh) => { const g = (a, b, u) => sm7((t - a) / u) * (1 - sm7((t - b) / u));
+        return yeh ? [Math.max(g(9.6, 14.2, 0.75), g(31.2, 38.7, 0.6)), Math.max(g(9.6, 14.2, 0.75), g(31.2, 36, 0.6)), Math.max(g(9.6, 14.2, 0.75), g(31.2, 36, 0.6))]
+          : [Math.max(g(9.9, 12.5, 0.7), g(31.3, 32.75, 0.5), g(36.3, 38.7, 0.5)), Math.max(g(13.5, 16.5, 0.7), g(33, 34.35, 0.5)), Math.max(g(17.5, 20.7, 0.7), g(34.55, 36, 0.5))]; };
+      const SPW = (k, t, yeh) => { poseMz(t, yeh); const v = spotAt(k); return [v.x, v.y, v.z]; };
       const K = (t, v) => [t, v[0], v[1]];
-      const KEYS_FOR = (yeh) => [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]], K(8.5, WIDE), K(9.6, WIDE),
-        ...(yeh ? [K(10.3, CL_EAR), K(10.9, CL_EAR), K(11.5, CL_HAND), K(12.1, CL_HAND), K(12.7, CL_FOOT), K(13.6, CL_FOOT), K(15, WIDE)]
-          : [K(10.6, CL_EAR), K(13.3, CL_EAR), K(14.5, CL_HAND), K(17.3, CL_HAND), K(18.5, CL_FOOT), K(21, CL_FOOT)]),
-        K(22.2, POUR), K(25.6, POUR), K(26.6, MID), K(31.2, MID), K(31.9, CL_EAR), K(33.1, CL_EAR), K(33.6, CL_HAND), K(34.7, CL_HAND), K(35.2, CL_FOOT), K(36.3, CL_FOOT), K(37.0, CL_HEAD), K(38.6, CL_HEAD), K(END, MID)];
-      const KEYS = KEYS_FOR(false);
+      const KEYS_FOR = (yeh) => {
+        const tb = TB(yeh), CLK = (k, t, e) => { const q = SPW(k, t, yeh); return [[q[0] + e[0], q[1] + e[1], q[2] + e[2]], q]; };
+        // KAF_IN_VIEW_700 (סריקת פייבל, 20.12.2026: בבהן היד ובבהן הרגל המבט הקרוב היה על הבהן בלבד, והכף שבשמאל הכהן - שבה האצבע טובלת לפני
+        // כל נתינה - מחוץ לתמונה; יוני 07:12: ״רואים גם את 2 הפעולות מקרוב״): העין אל האמצע שבין הבהן לכף, ורחוקה יותר באותו כיוון
+        const CLM = (k, t, e, d) => { const q = SPW(k, t, yeh), m = [q[0] + d[0], q[1] + d[1], q[2] + d[2]]; return [[m[0] + e[0], m[1] + e[1], m[2] + e[2]], m]; };
+        const EAR = (t) => CLK(0, t, [0.75, 0.35, -1.7]), HAND = (t) => CLM(1, t, [0.7, 0.75, -1.75], [-0.3, 0.1, -0.2]), FOOT = (t) => CLM(2, t, [0.5, 0.75, -2.5], [-0.33, 0.6, -0.3]), HEAD = (t) => CLK(3, t, [0.8, 0.6, -1.6]);
+        // SIDE - מצפון, לאורך הקו: רואים את כולו, ומה ממנו בפנים; MID - ממזרח, אל ההזאות; POUR - היציקה מן הלוג לכף חברו, מקרוב
+        const SIDE = [[91.9, 17.0, -3.9], [90.45, 14.95, 2.2]], NEAR = [[91.6, 16.4, -2.5], [90.6, 15.0, 2.2]], MID = [[94.3, 16.6, 0.2], [89.9, 15.2, 1.9]], POUR = [[KX + 1.65, 16.3, -0.5], [KX, 15.6, 1.0]];
+        return [[0, [118.6, 10.4, -42.2], [113.5, 4.6, -47.5]], [5, [118.4, 10.2, -42.4], [113.5, 4.6, -47.5]], K(8.5, SIDE), K(yeh ? 10.7 : 10.5, SIDE),
+          ...(yeh ? [K(11.2, EAR(tb[0])), K(11.85, EAR(tb[0])), K(12.3, HAND(tb[1])), K(12.95, HAND(tb[1])), K(13.4, FOOT(tb[2])), K(14.05, FOOT(tb[2])), K(15, SIDE)]
+            : [K(10.95, EAR(tb[0])), K(11.8, EAR(tb[0])), K(12.7, NEAR), K(14.1, NEAR), K(14.8, HAND(tb[1])), K(15.8, HAND(tb[1])), K(16.7, NEAR), K(18.1, NEAR), K(18.8, FOOT(tb[2])), K(19.9, FOOT(tb[2])), K(20.9, NEAR), K(21.2, NEAR)]),
+          K(22.2, POUR), K(25.6, POUR), K(26.6, MID), K(30.7, MID), K(31.6, NEAR), K(31.9, EAR(TO[0])), K(32.75, EAR(TO[0])), K(33.4, HAND(TO[1])), K(34.4, HAND(TO[1])), K(35, FOOT(TO[2])), K(36.05, FOOT(TO[2])), K(36.9, HEAD(TO[3])), K(38.4, HEAD(TO[3])), K(END, SIDE)]; };
       // METZORA_SKIP_603 (יוני, 15.12.2026: ״תאחד את הכתובית ותקצר״): לרבי יהודה שלוש הנתינות נגמרות בשנייה 13.6, ועד היציקה (22) לא קרה דבר.
       // כתובית אחת למשנה כולה, ומן השנייה 15 ההדגמה מדלגת 6 שניות: מה שאחרי 15 בא 6 שניות קודם (המבטים, הכתוביות והסוף)
       const MZ_SKIP = 6, MZ_FROM = 15;
@@ -3939,14 +3948,14 @@
       // נפתרות אל מקום היד. הכהן הנותן עומד כל העת מול המצורע; הדם בכף שמאלו (״קיבל כהן ביד״, כהכרעת יוני), ואצבע ימינו טובלת בכף ונוגעת
       // בתנוך האוזן, בבהן היד ובבהן הרגל - לדם, ואחר כך לשמן; לבהן הרגל הוא כורע. חברו עומד לשמאלו, פניו אל המצורע, לוג השמן בתוך ידו
       // (אחוז בצווארו), והוא מטה אותו ויוצק אל כף חברו. בהזאות הכהן פונה למערב, כנגד בית קודש הקדשים. המקומות והתנועות - בחירת מודל
-      let G = null, mzA = null, mzB = null, k1 = null, k2 = null, jug = null, stream = null, drops = [], FKm = null;
-      const SPOTS = [
-        { p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן, החלק הקשיח (הכרעת יוני, 15.12.2026)
-        { p: [-0.491, 1.371, 0.0], n: [-0.54, 0.17, 0.83], r: 0.010, drip: true },  // בוהן יד ימנית: הפרק האחרון של האגודל, מבחוץ
-        { p: [-0.149, 0.033, 0.231], n: [0, 1, 0], r: 0.011, drip: false },     // בוהן רגל ימנית: על האצבע הגדולה, מלמעלה
-        { p: [0.0, 3.083, 0.124], n: [0, 0.67, 0.74], r: 0.04, drip: false }        // הראש: השמן הנותר בכף, על ראש המיטהר
+      let G = null, mzA = null, mz = null, mzB = null, line = null, k1 = null, k2 = null, jug = null, stream = null, drops = [], FKm = null;
+      const SPOTS = [   // on: על מה - body (הגוף העליון, ביחידות הדמות), hand (יד ימין, במסגרת שלה), foot (כף רגל ימין, במסגרת שלה)
+        { on: "body", p: [-0.197, 2.886, -0.024], n: [-1, 0, 0], r: 0.016, drip: true },    // תנוך אוזן ימנית: הגדר שבאמצע האוזן, החלק הקשיח (הכרעת יוני, 15.12.2026)
+        { on: "hand", p: [0.028, -0.15, 0.056], n: [0, 0, 1], r: 0.010, drip: false },  // בוהן יד ימנית: הפרק האחרון של האגודל, מבחוץ (היד מושטת, והאגודל למעלה)
+        { on: "foot", p: [-0.009, 0.033, 0.231], n: [0, 1, 0], r: 0.011, drip: false },     // בוהן רגל ימנית: על האצבע הגדולה, מלמעלה
+        { on: "body", p: [0.0, 3.083, 0.124], n: [0, 0.67, 0.74], r: 0.04, drip: false }        // הראש: השמן הנותר בכף, על ראש המיטהר
       ];
-      const FY = 13.5, MZX = 95.2, KX = 93.95, ZZ = 2.6, KZ = 1.6, K2X = 93.7, K2Z = 0.45, K2YAW = 0.74;
+      const FY = 13.5, KX = 89.65, ZZ = 2.6, KZ = 1.6, K2X = 89.4, K2Z = 0.45, K2YAW = 0.74;
       const sm7 = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
       // ---- SHAVE_700 (יוני, 19.12.2026: ״תוסיף להדגמת המצורע את תגלחת השער... (מישהו אחר מגלח אותו...) שים לב שהשער נופל לרצפה״; והכרעתו
       // אחר כך: תמונה מקדימה, ״ביום השביעי״ - כהן מגלח בתער, בלי לקבוע מקום, לא בלשכת המצורעים): שבע שניות לפני ההדגמה. המצורע עומד,
@@ -4032,9 +4041,15 @@
         G = grp("metzoraDemo", false);
         const PP = tm_people(ctx2), fig = (o) => { const q = new Group(); try { PP.crowd(q, [[0, 0, 0]], Object.assign({ y: 0, s: 1.4, pose: "stand", exact: true, shadow: true }, o)); } catch (_) {} G.add(q); return q; };
         mzA = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzA" });
-        mzB = fig({ kind: "worker", robe: 0xeeeae0, shaved: true, armsDown: true, name: "mzB" }); mzB.rotation.order = "YXZ";
         FKm = typeof tm_figKit === "function" && SH.priestKit ? tm_figKit(ctx2, SH.priestKit, G) : null;
         if (!FKm) { console.warn("[metzora] no figures' kit"); return; }
+        // METZORA_IN_702: המיטהר - דמות של הערכה, עם מותניים, ידיים ורגל שזזות; מגולח (השער, הזקן והגבות אינם מצוירים), והכיפה צמודה לקרקפת
+        mz = FKm.kohen(1, "mzB", 0xeeeae0, { waist: true }); mzB = mz.G;
+        { const F = mz.hg && mz.hg.userData.face; if (F) { F.noHair = true; if (F.hair.lo) F.hair.lo.visible = false; if (F.hair.hi) F.hair.hi.visible = false; } }
+        mzB.traverse((q) => { if (q.isMesh && q.material === FKm.KF.kipM) { q.scale.setScalar(0.945); q.position.y = FKm.KK.HEAD_Y * 0.055; } });
+        // הקו שבו מתחילה העזרה: פס דק על הרצפה, בסוף עובי השער (הכתובית אומרת מהו)
+        line = new Group(); G.add(line);
+        { const lm = new MeshStandardMaterial({ color: 0x7c1d14, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), ln = new Mesh(new BoxGeometry(0.05, 0.012, 9.6), lm); ln.position.set(BX, FY + 0.012, 0); line.add(ln); }
         k1 = FKm.kohen(3, "mzK1", undefined, { waist: true }); k2 = FKm.kohen(6, "mzK2");   // STAND_BENT_700: לכהן הנותן - מותניים (עומד וכפוף אל בוהן הרגל)
         {   // LOG_VESSEL_603 (יוני: ״והכלי שם עדין לא ברור״): לוג השמן - פך קטן של חרס: בסיס, כרס, כתף, צוואר צר ושפה, וידית; גובהו כשליש אמה
           const prof = [[0, 0], [0.055, 0], [0.075, 0.03], [0.095, 0.1], [0.09, 0.16], [0.06, 0.21], [0.033, 0.24], [0.03, 0.3], [0.045, 0.325], [0.04, 0.335]].map(([r, y]) => new Vector2(r, y));
@@ -4064,7 +4079,7 @@
             const tr = new Mesh(new SphereGeometry(1, 8, 6), mat); tr.scale.set(sp.r * 0.16, sp.r * 0.75, sp.r * 0.12);
             tr.position.copy(d.position).multiplyScalar(0.62); m.add(tr);
           }
-          mzB.add(m); return m;
+          (sp.on === "hand" ? mz.arms[-1].hd : sp.on === "foot" ? mz.feet[-1] : mz.AR).add(m); return m;   // METZORA_IN_702: כל כתם על האבר עצמו, והולך עמו
         };
         MZ.bl = [0, 1, 2].map((i) => mark(bloodM, SPOTS[i], 0.002)); MZ.ol = [0, 1, 2, 3].map((i) => mark(oilM, Object.assign({}, SPOTS[i], { r: SPOTS[i].r * (i === 3 ? 1 : 1.15) }), 0.004));
         // METZORA_ARMS_700: הדם והשמן בכף שמאלו של הכהן - על היד עצמה (במסגרת של היד: אמצע הכף, ומעט מעליה לכיוון שהכף פונה אליו)
@@ -4084,23 +4099,36 @@
         buildShave();
         for (const o of [G]) o.traverse((q) => { q.userData.noPick = true; });
       };
-      // נטיית המצורע פנימה (ראשו, ידו, רגלו), ברכות; ולרבי יהודה - אחת לשלושתם
-      const LEANS = (yeh) => yeh ? [[0, 0], [10, 0.12], [22, 0], [31.5, 0.1], [36.5, 0.16]] : [[0, 0], [10, 0.16], [14, 0.08], [18, 0.05], [22, 0], [31.5, 0.1], [36.5, 0.16]];
-      const leanAt = (t, yeh) => { const L = LEANS(yeh); let i = 0; while (i < L.length - 1 && t >= L[i + 1][0]) i++; const prev = i ? L[i - 1][1] : 0; return prev + (L[i][1] - prev) * sm7((t - L[i][0]) / 0.5); };
-      const TB = (yeh) => (yeh ? [10.6, 11.8, 13] : [11, 15, 19]), TO = [32.2, 33.8, 35.4, 37.2], SPR = (i) => 26.3 + i * 0.7;
+      const TB = (yeh) => (yeh ? [11.5, 12.6, 13.7] : [11.3, 15.2, 19.2]), TO = [32.2, 33.8, 35.4, 37.2], SPR = (i) => 26.3 + i * 0.7;
       const _p1 = new Vector3(), _p2 = new Vector3(), _p3 = new Vector3(), _p4 = new Vector3();
       // (הכול במסגרת של קבוצת ההדגמה G - היא עצמה מוזזת עם המקום המוצג, ולכן אין מערבבים כאן מקומות ״בעולם״)
       // נקודה של היד (במסגרת של היד) במספרי ההדגמה: דרך מקום היד וסיבובה במסגרת הדמות - בלי matrixWorld (המקום המוצג מוזז, 58-warp)
       const handPt = (K, sd, v) => { const hd = K.arms[sd].hd; return FKm.toW(K, v.applyQuaternion(hd.quaternion).add(hd.position)); };
-      // (המקום מחושב ממספרי ההדגמה בלבד, בלי המטריצה של הדמות: 58-warp מזיז את המטריצות של הדמויות המוצגות, ומן ההרצה השנייה המקום יצא שתי אמות וחצי מזרחה)
-      const spotW = (k, t, yeh) => { const q = SPH(k, leanAt(t, yeh)), n = SPOTS[k].n; return new Vector3(q[0] - n[2] * 0.012, q[1] + n[1] * 0.012, q[2] + n[0] * 0.012); };
+      // METZORA_IN_702: תנוחת המיטהר ברגע t - כפוף במותניים לפי הראש, יד ימין מושטת לפי היד, ורגל ימין קדימה לפי הרגל
+      const _z1 = new Vector3(), _z2 = new Vector3(), _zq = new Quaternion(), QIN = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);   // (היד המושטת: האצבעות לפניו והאגודל למעלה)
+      const poseMz = (t, yeh) => {
+        const [h, a, f] = mzIn(t, yeh), KF = FKm.KF;
+        FKm.stand(mz, MZX, FY, ZZ, -Math.PI / 2, 0); FKm.stoop(mz, 0.55 * h + 0.1 * a * (1 - h), 0); FKm.stepOut(mz, FKm.RH, 0.62 * f);
+        for (const sd of [FKm.RH, FKm.LH]) {
+          _z1.set(sd * (KF.sx + 0.07), KF.sy - (KF.up + KF.fo) * 0.985, 0.1).lerp(_z2.set(sd * 0.31, 1.36, 0.22), h);   // עומד: הידיים תלויות; כפוף: על ירכיו, מחוץ לקו
+          const q = sd === FKm.RH ? a : 0; if (q > 0) _z1.lerp(_z2.set(-0.56, 2.0 - 0.1 * h, 0.74), q);
+          FKm.armTo(mz.arms[sd], FKm.toArm(mz, _z1, _z2), null, "rest", q > 0.5 ? FKm.POLE_HOLD[sd] : FKm.POLE_HANG[sd]);
+          if (q > 0) { const hd = mz.arms[sd].hd; hd.quaternion.slerp(FKm.qArm(mz, QIN, _zq), q); }
+        }
+      };
+      // מקום אבר ברגע זה, במספרי ההדגמה (בלי המטריצה של הדמות: 58-warp מזיז את המטריצות של הדמויות המוצגות); o - כמה מחוץ לעור
+      const spotAt = (k, o) => { const S = SPOTS[k], v = new Vector3(S.p[0] + S.n[0] * (o || 0), S.p[1] + S.n[1] * (o || 0), S.p[2] + S.n[2] * (o || 0));
+        if (S.on === "hand") return handPt(mz, -1, v);
+        if (S.on === "foot") { const ft = mz.feet[-1].position; v.add(ft); return new Vector3(MZX - v.z, FY + v.y, ZZ + v.x); }   // (פניו מערבה: z שלו - מערבה, x שלו - דרומה)
+        return FKm.toW(mz, v, new Vector3()); };
+      const spotW = (k, t, yeh) => { poseMz(t, yeh); return spotAt(k, 0.012); };
       // STAND_BENT_700 (יוני, 20.12.2026 06:14: ״צריך להיות בעמידה! אפשר כיפוף, אבל בעמידה״): הכהן הנותן עומד תמיד על שתי כפות רגליו. אל
       // תנוך האוזן, בוהן היד והראש הוא מתכופף מעט במותניים; אל בוהן הרגל - כפוף כאדם כפוף (במותניים עד 80 מעלות, והשאר מן הברכיים -
       // FKm.stoop), ועומד לשם כך מדרום־מערב לרגל, באלכסון: גופו הכפוף עובר לצד המצורע ולא לתוכו (בוהן הרגל רבע אמה לפני גוף המצורע;
       // כפוף מולו, ראשו היה נכנס בו). עד כאן כרע שם על ברכיו (ולפני כן הונמך אל תוך הרצפה). המקום, ההליכה אליו והכיפוף - בחירות מודל
       // REACH_SURE_700 (יוני, 20.12.2026: ״תבדוק שהכהן בטוח מגיע עד לתנוך, בהן - יד ורגל (!) בשתי הנתינות״): התנוחה נבחרת לפי המרחק
       // שנשאר בפועל בין קצה האצבע למקום (אחרי סבבי התיקון של היד) - הראשונה שבה האצבע מגיעה (עד 0.012 אמה), מן הזקופה אל הכפופה
-      const PLC = [[KX, KZ, Math.PI / 2], [94.05, 2.75, Math.PI * 0.75]], SBP = [];
+      const PLC = [[KX, KZ, Math.PI / 2], [89.52, 2.75, Math.PI * 0.75]], SBP = [];
       for (let i = 0; i <= 12; i++) SBP.push([1.39 * i / 12, 0]);
       for (let d = 0.04; d <= 0.61; d += 0.04) SBP.push([1.39, d]);
       const poseFor = (P, pl) => { let best = SBP[SBP.length - 1], bE = 9; const Q = PLC[pl];
@@ -4117,11 +4145,12 @@
       const toeW = (t, yeh) => { let w = 0; for (const tT of [TB(yeh)[2], TO[2]]) w = Math.max(w, sm7((t - (tT - 0.88)) / 0.68) * (1 - sm7((t - (tT + 0.36)) / 0.7))); return w; };
       // מפתחות התנועה של הכהן הנותן: [t, "dip" | נקודה בעולם | { l: נקודה במסגרתו }, כיפוף המותניים, ירידת הירכיים]
       const keysK1 = (yeh) => { const K = [[0, "dip", 0, 0]];
-        const ev = (tT, k) => { const P = spotW(k, tT, yeh), [dr, ln] = poseFor(P, k === 2 ? 1 : 0); K.push([tT - 0.85, "dip", 0, 0], [tT - 0.55, "dip", 0, 0], [tT - 0.05, P, dr, ln], [tT + 0.32, P, dr, ln]); };
-        TB(yeh).forEach((tT, i) => ev(tT, i));
+        const ev = (tT, k, tN) => { const P = spotW(k, tT, yeh), [dr, ln] = poseFor(P, k === 2 ? 1 : 0); K.push([tT - 0.85, "dip", 0, 0], [tT - 0.55, "dip", 0, 0], [tT - 0.05, P, dr, ln], [tT + 0.32, P, dr, ln]);
+          if (tN - 0.85 > tT + 1) K.push([tT + 0.95, "dip", 0, 0]); };   // METZORA_IN_702: מזדקף ומשיב את ידו מיד (עד כאן - לאט, עד הנתינה הבאה; ולרבי יהודה קפץ מכפוף לזקוף, במקום שבו ההדגמה מדלגת)
+        TB(yeh).forEach((tT, i, L) => ev(tT, i, i < 2 ? L[i + 1] : 21.2));
         K.push([21.2, "dip", 0, 0]);
         for (let i = 0; i < 7; i++) { const t1 = SPR(i); K.push([t1 - 0.32, "dip", 0, 0], [t1 - 0.12, "dip", 0, 0], [t1 + 0.12, { l: [-0.3, 2.45, 1.0] }, 0, 0], [t1 + 0.3, { l: [-0.3, 2.3, 1.0] }, 0, 0]); }
-        TO.forEach((tT, i) => ev(tT, i));
+        TO.forEach((tT, i, L) => ev(tT, i, i < 3 ? L[i + 1] : END));
         K.push([END + 1, "dip", 0, 0]);
         return K; };
       const yawK1 = (t) => Math.PI / 2 - Math.PI * (sm7((t - 25.7) / 0.6) - sm7((t - 31.4) / 0.6));   // מזרחה אל המצורע; בהזאות - מערבה, כנגד בית קודש הקדשים
@@ -4131,10 +4160,7 @@
         if (MZ.kYeh !== yeh || !MZ.keys) { MZ.keys = keysK1(yeh); MZ.kYeh = yeh; }
         mzA.visible = false;   // (הטבילה - בכתובית ובמבט על בית הטבילה, והמצורע המגולח שעומד שם; דמות שנייה בבור לא ישבה בו נכון)
         const atGate = t >= 6.2; mzB.visible = k1.G.visible = k2.G.visible = atGate;
-        mzB.position.set(MZX, FY, ZZ); mzB.rotation.y = -Math.PI / 2;
-        // LEAN_IN_700 (הסריקה של 19.12.2026): ״הכניס ראשו... ידו... רגלו״ - נוטה פנימה, מערבה, אל הכהן. עד כאן הסימן היה הפוך, והמצורע נטה
-        // לאחור, החוצה (נמדד: תנוך האוזן חצי אמה ממזרח לרגליו במקום חצי אמה ממערב להן)
-        mzB.rotation.x = leanAt(t, yeh);
+        poseMz(t, yeh); mzB.visible = line.visible = atGate;   // METZORA_IN_702 (LEAN_IN_700 לפניו: נטייה של הגוף כולו)
         const tb = TB(yeh);
         for (let i = 0; i < 3; i++) MZ.bl[i].visible = atGate && t >= tb[i];   // (מקומם קבוע - נקבע בבנייה)
         for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= TO[i];
@@ -4160,7 +4186,7 @@
         // REACH_SURE_700: סבבי התיקון אינם מתכנסים תמיד (בקצה ההישג) - נשמר הסבב שבו קצה האצבע היה הקרוב ביותר אל המקום
         let bE7 = 9, bW7 = Wt.clone();
         for (let n = 0; n < 8; n++) { FKm.reach(k1, FKm.RH, Wt, "point"); const tipW = handPt(k1, -1, _p3.copy(MZ.tip)), e7 = tipW.distanceTo(tgt); if (e7 < bE7) { bE7 = e7; bW7.copy(Wt); } Wt.add(tgt).sub(tipW); }
-        FKm.reach(k1, FKm.RH, bW7, "point");
+        FKm.reach(k1, FKm.RH, bW7, "point"); MZ.err = bE7; MZ.sp = [0, 1, 2, 3].map((k) => spotAt(k));   // (לבדיקות)
         // ---- חברו: לשמאלו, פניו אל המצורע; הלוג בימינו, אחוז בצווארו; ביציקה - מוטה אל כף חברו
         FKm.stand(k2, K2X, FY, K2Z, K2YAW, 0); FKm.rest(k2, FKm.LH);
         const Pl = FKm.toL(k2, palmW), C0 = _p1.set(-0.24, 1.9, 0.5), hx2 = Pl.x - C0.x, hz2 = Pl.z - C0.z, hl = Math.hypot(hx2, hz2) || 1, dx = hx2 / hl, dz = hz2 / hl;
@@ -4797,52 +4823,45 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const PtC = (s0) => { const f = clamp2(s0 / ds, 0, n), i = Math.min(n - 1, Math.floor(f)), u = f - i; return [X[i] + (X[i + 1] - X[i]) * u, Z[i] + (Z[i + 1] - Z[i]) * u]; };
         const PC = oxProf(PtC, L);
         BG.visible = was;
-        // the pace: on the flat of the women's court 22 amot a second (the demonstration's own hurried pace: the people go at 29), on every
-        // flight of steps 4.5 (a hoof on each step, not sliding), from the fifteen steps through the Nikanor gate to the duchan 15, in the
-        // priests' court 7, slowing to its place; never faster or slower by more than 30 amot a second in each second (no leap in the pace)
-        const vRaw = new Float64Array(n + 1);
-        let top15 = -1;
-        for (const e of PC.edges) if (PC.hAtS(e + 0.01) > 13.2 && PC.hAtS(e + 0.01) < 13.8 && top15 < 0) top15 = e;
-        if (top15 < 0) top15 = L - 60;
-        for (let i = 0; i <= n; i++) {
-          const s0 = i * ds;
-          const hh = PC.hAtS(s0); let v = Z[i] > 99 ? MOUNT_V : hh < 0.3 ? 14 : hh < 13.3 ? 7 : Z[i] > 66 ? 5 : 8, stp = false;   // BIKKURIM_N9: by the floor - the chel 14, the ramp 7, the gate 5, the court 8
-          for (const e of PC.edges) if (Math.abs(e - s0) < 1.2) stp = true;
-          if (stp) v = 4.5;
-          if (s0 < 0.01) v = 6;
-          if (L - s0 < 0.01) v = 0;
-          vRaw[i] = v;
-        }
-        const V = Float64Array.from(vRaw), A2 = 2 * 30 * ds;
-        for (let i = 1; i <= n; i++) V[i] = Math.min(V[i], Math.sqrt(V[i - 1] * V[i - 1] + A2));
-        for (let i = n - 1; i >= 0; i--) V[i] = Math.min(V[i], Math.sqrt(V[i + 1] * V[i + 1] + A2));
-        for (let i = 0; i <= n; i++) V[i] = Math.max(V[i], 0.25);
-        const tA = (OXA.z0 - OXA.zh) / OXA.v, Tm = new Float64Array(n + 1); Tm[0] = Math.max(tA + 0.08, OXC.t0 || 0); for (let i = 1; i <= n; i++) Tm[i] = Tm[i - 1] + ds * 2 / (V[i] + V[i - 1]);
-        // STEPS_TYT_420 (the user: "השור עולה איתו?"): in Tiferet Yisrael's reading the way has no ramp and is short - the ox would be in the
-        // court long before the bringer. It keeps with him: at the foot of the twelve steps a moment before him, up the steps and through the
-        // gate beside him (the time between stretched to his), into the court a little before him
-        {   // (BIKKURIM_WAY_420: in both readings - the ramp's way is long too)
-          let iA = -1, iB = -1; for (let i = 0; i <= n; i++) { if (iA < 0 && Z[i] < 80) iA = i; if (iB < 0 && Z[i] < 64.5) iB = i; }   // (SOUTH_SMALL_430: into the court - z 64.5; 60 until now - the ox's place, z 61, is never under 60 now)
-          if (iA > 0 && iB > iA) {
-            const d0 = (T.ezn0 + 1.0) - Tm[iA]; for (let i = 0; i <= n; i++) Tm[i] += d0;
-            const k = ((T.nik - 0.6) - Tm[iA]) / (Tm[iB] - Tm[iA]), tB = Tm[iB];
-            for (let i = iA + 1; i <= iB; i++) { Tm[i] = Tm[iA] + (Tm[i] - Tm[iA]) * k; V[i] /= k; }
-            const d1 = Tm[iB] - tB; for (let i = iB + 1; i <= n; i++) Tm[i] += d1;
-            // MOUNT_SEEN_430: and from the gate of Chulda to the chel - from the second way A ends (no hidden time between them), its pace
-            // over the mount the same throughout
-            const tE = Tm[iA], k0 = (tE - tA) / Math.max(1e-6, tE - Tm[0]);
-            if (k0 > 0) for (let i = 0; i < iA; i++) { Tm[i] = tE - (tE - Tm[i]) * k0; V[i] /= k0; }
+        // OX_WITH_702 (שני דיווחים, 23.12 ו־27.12.2026: ״לאורך כל הדרך השור ׳בורח׳ למביאים את הביכורים... למשל בכניסה להר, שכולם מחכים והשור נכנס בריצה
+        // להר הבית״): נמדד - השור הלך לפי לוח זמנים משלו, ומרחקו מן המביא השתנה מאמה וחצי עד 35 אמות; כשהמביא קיבל את הסל בשער, השור רץ 28 אמות
+        // לתוך הר הבית. עכשיו הוא הולך עמו: בכל רגע מקומו נגזר ממקום המביא - כשש אמות לפניו לאורך הדרך (״והשור הולך לפניהם״, ביכורים ג, ג). המביא עומד -
+        // והשור עומד; המביא ממהר - והוא ממהר עמו. רק בעזרה, אחרי השער, הוא ממשיך לבדו אל מקום עמידתו. המרחק - בחירת מודל
+        // S - הדרך כולה באמות (הכבש, ואחריו הדרך החלקה) לכל רגע, בצעדים של שישים לשנייה
+        const LA0 = OXA.z0 - OXA.zh, FPS = 60, nT = Math.ceil((T.nik + 30) * FPS), S = new Float64Array(nT + 1), LEAD = 6;
+        {
+          const W = SW(), man = (tm) => { let c = W[0]; for (const w of W) if (tm >= w[1] - 0.01) c = w; return at2(c[0], clamp2((Math.min(tm, c[2]) - c[1]) / Math.max(1e-3, c[2] - c[1]), 0, 1)); };
+          let ip = 0, best = 0, tc = -1;
+          for (let k = 0; k <= nT; k++) {
+            const t = k / FPS, q = tc < 0 ? man(t) : null; let P2;
+            if (tc >= 0) P2 = best + 6 / FPS;   // (בעזרה: לבדו, אל מקומו)
+            else {
+              if (q[1] > OXA.zh) P2 = OXA.z0 - q[1];
+              else {   // המקום הקרוב ביותר אל המביא לאורך דרכו של השור, קדימה בלבד
+                let b = 1e9, bi = ip; for (let i = ip; i <= Math.min(n, ip + Math.ceil(14 / ds)); i++) { const d = (X[i] - q[0]) * (X[i] - q[0]) + (Z[i] - q[1]) * (Z[i] - q[1]); if (d < b) { b = d; bi = i; } }
+                ip = bi; P2 = LA0 + bi * ds;
+              }
+              P2 += 7.5 + (LEAD - 7.5) * sm2(clamp2((t - 0.4) / 3, 0, 1));
+              if (t > T.ezn1 && q[1] < 65.5) tc = t;
+            }
+            best = Math.max(best, Math.min(P2, LA0 + L)); S[k] = best;
           }
+          // מוחלק: פעמיים ממוצע של 0.28 שנייה לכל צד - בלי זינוק ובלי עצירה בבת אחת
+          for (let p = 0; p < 2; p++) { const w = Math.round(0.28 * FPS), A = Float64Array.from(S); let sum = 0, c = 0; for (let j = 0; j <= Math.min(nT, w); j++) { sum += A[j]; c++; }
+            for (let k = 0; k <= nT; k++) { S[k] = sum / c; if (k + w + 1 <= nT) { sum += A[k + w + 1]; c++; } if (k - w >= 0) { sum -= A[k - w]; c--; } } }
+          const S0 = S[0]; for (let k = 0; k <= nT && k < 1.2 * FPS; k++) S[k] -= S0 * (1 - k / (1.2 * FPS));
+          for (let k = 1; k <= nT; k++) if (S[k] < S[k - 1]) S[k] = S[k - 1];
         }
+        const sAt = (t) => { const f = clamp2(t * FPS, 0, nT - 1e-6), k = Math.floor(f); return S[k] + (S[k + 1] - S[k]) * (f - k); };
+        const vAt = (t) => (t <= 0 || t >= nT / FPS - 0.05 ? 0 : (sAt(t + 0.03) - sAt(t - 0.03)) / 0.06);
         // the step's phase through the whole demonstration (dφ/dt - the pace over the stride, at most FMAX) and its breadth (eased)
         const PH = [], AMP = [], STRd = [], dt = 1 / 120;
         let ph = 0, amp = 1;   // (it is walking already at the start)
-        const vAt = (t) => { if (t < tA) return OXA.v; if (t < Tm[0] || t >= Tm[n]) return 0; let a = 0, b2 = n; while (b2 - a > 1) { const m = (a + b2) >> 1; if (Tm[m] <= t) a = m; else b2 = m; } return V[a]; };
         // (the step's breadth: so that a hoof on the floor stays where it came down - the pace times the time on the floor - at most 0.9 on
         // the flat and 0.6 on steps of 45 degrees; on a slope shorter and quicker steps - up to 4 a second on the steps)
-        const slAt = (t) => { let P2 = PA, s0; if (t < tA) s0 = OXA.zs - (OXA.z0 - OXA.v * t); else if (t < Tm[0]) return 0; else { P2 = PC; let a = 0, b2 = n; if (t >= Tm[n]) a = n; else while (b2 - a > 1) { const m = (a + b2) >> 1; if (Tm[m] <= t) a = m; else b2 = m; } s0 = a * ds; } return Math.abs(Math.sin(Math.atan2(P2.gS(s0 + 1.0) - P2.gS(s0 - 1.15), 2.15))) / 0.7071; };
+        const slAt = (t) => { const q = sAt(t), P2 = q < LA0 ? PA : PC, s0 = q < LA0 ? OXA.zs - OXA.z0 + q : q - LA0; return Math.abs(Math.sin(Math.atan2(P2.gS(s0 + 1.0) - P2.gS(s0 - 1.15), 2.15))) / 0.7071; };
         for (let t = 0; t <= 80; t += dt) { const v = vAt(t), sl = Math.min(1, slAt(t)), f = Math.min(v / OXG.STRIDE, OXG.FMAX + 2 * sl); PH.push(ph); AMP.push(amp); STRd.push(amp * clamp2(f > 1e-3 ? v * OXG.DUTY / f : OXG.STR, 0, 0.9 - 0.3 * sl)); ph += f * dt; amp += clamp2(clamp2(v / 1.2, 0, 1) - amp, -dt / 0.6, dt / 0.6); }
-        return (OXC.tab = { curve, L, n, ds, X, Z, V, Tm, PA, PC, PH, AMP, STRd, vAt, tA, top15 });
+        return (OXC.tab = { curve, L, n, ds, X, Z, LA0, sAt, PA, PC, PH, AMP, STRd, vAt });
       };
       const fnc2 = (f) => typeof f === "function";
       const _ox = { q: new Quaternion(), q2: new Quaternion(), v: new Vector3(), v2: new Vector3(), t3: new Vector3(), m: new Matrix4(), Y: new Vector3(0, 1, 0), D: new Vector3(0, -1, 0) };
@@ -4852,13 +4871,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           yaw: (s0) => { const a = Math.max(0, Math.min(tb.n - 8, Math.round(s0 / tb.ds) - 4)); return Math.atan2(tb.X[a + 8] - tb.X[a], tb.Z[a + 8] - tb.Z[a]); } };
       const oxS = (t) => {
         const tb = oxTables();
-        if (t < tb.tA) return { w: "A", s: OXA.zs - (OXA.z0 - OXA.v * Math.max(0, t)), v: OXA.v };
-        if (t < tb.Tm[0]) return { w: null };
-        let a = 0, b2 = tb.n; const n = tb.n;
-        if (t >= tb.Tm[n]) return { w: "C", s: n * tb.ds, v: 0 };
-        while (b2 - a > 1) { const m = (a + b2) >> 1; if (tb.Tm[m] <= t) a = m; else b2 = m; }
-        const f = clamp2((t - tb.Tm[a]) / (tb.Tm[a + 1] - tb.Tm[a]), 0, 1);
-        return { w: "C", s: (a + f) * tb.ds, v: tb.V[a] + (tb.V[a + 1] - tb.V[a]) * f };
+        const q = tb.sAt(Math.max(0, t)), v = tb.vAt(t);   // OX_WITH_702
+        return q < tb.LA0 ? { w: "A", s: OXA.zs - OXA.z0 + q, v } : { w: "C", s: Math.min(tb.L, q - tb.LA0), v };
       };
       const phInv = (tb, val) => { const P = tb.PH; let a = 0, b2 = P.length - 1; if (val <= P[0]) return 0; if (val >= P[b2]) return b2 / 120; while (b2 - a > 1) { const m = (a + b2) >> 1; if (P[m] < val) a = m; else b2 = m; } return (a + clamp2((val - P[a]) / Math.max(1e-9, P[b2] - P[a]), 0, 1)) / 120; };
       const oxPose = (o, t) => {
@@ -5827,7 +5841,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             c3.font = "bold 30px Arial"; c3.fillText("״שמע מיניה עין עיטם גבוה מקרקע עזרה", 384, 130); c3.fillText("עשרים ושלש אמות״ (יומא לא.)", 384, 168);
             c3.font = "26px Arial"; c3.fillText("רש״י: ״נראה לי שהוא מעיין מי נפתוח״", 384, 214); c3.fillText("במודל: בקצה האמה המצוירת — מקומו רחוק יותר", 384, 254);
             const tx3 = new CanvasTexture(cv2); tx3.colorSpace = SRGBColorSpace;
-            const bd = new Mesh(new PlaneGeometry(6.4, 2.4), new MeshStandardMaterial({ map: tx3, roughness: 0.8, side: DoubleSide })); bd.position.set(sx + 1.6, sg + 3.6, EZ + 6.2); AQ.add(bd);
+            // SIGN_SIDES_702 (דיווח: ״השלט ׳עין עיטם׳ הפוך״ - מאחוריו נראו האותיות כבמראה): שני פנים, גב אל גב
+            const bM = new MeshStandardMaterial({ map: tx3, roughness: 0.8 }); for (const ry of [0, Math.PI]) { const bd = new Mesh(new PlaneGeometry(6.4, 2.4), bM); bd.position.set(sx + 1.6, sg + 3.6, EZ + 6.2 + (ry ? -0.012 : 0.012)); bd.rotation.y = ry; AQ.add(bd); }
             for (const dx of [-2.8, 2.8]) mesh(AQ, new BoxGeometry(0.16, 3.6, 0.16), capM, sx + 1.6 + dx, sg + 1.8, EZ + 6.15);
             R.eitam = [sx, sg, EZ];
             if (SH.viewLimits && typeof SH.viewLimits.include === "function") SH.viewLimits.include([sx - 8, sg - 2, EZ + 16]); }

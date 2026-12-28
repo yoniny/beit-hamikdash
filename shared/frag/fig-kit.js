@@ -125,7 +125,7 @@
       if (tef && KK.tefOn) KK.tefOn(hg);
       const fl2 = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl2.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
       const sc = o.sc || 1; g.scale.setScalar(sc);
-      const K = { G: g, L: lean, sc, arms: { 1: arm(AR, 1, robeM), "-1": arm(AR, -1, robeM) }, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 }, B, low, WY, bw: null };
+      const K = { G: g, L: lean, sc, arms: { 1: arm(AR, 1, robeM), "-1": arm(AR, -1, robeM) }, st: { x: 0, y: 0, z: 0, yaw: 0, lean: 0 }, B, low, WY, bw: null, U, AR, hg, feet: { 1: fl2, "-1": fr } };
       if (tef && !priest && KK.tefArm) { const A = K.arms[1]; KK.tefArm(A.up, A.fo, KF.up, KF.fo, 0.07 * KF.FS, 0.056 * KF.FS, robeM, A.hd, 1); }   // TEF_YAD_701
       rest(K);
       return K;
@@ -143,6 +143,25 @@
       K.bw = on ? { th, d, c: Math.cos(th), s: Math.sin(th) } : null;
       K.B.rotation.x = th;
       KK.kidBody({ bend: K.B, body: K.low, neck: null }, on ? { drop: d, back: 0.55 * d, th, lift: 0 } : null, on ? 1 : 0);
+    };
+    // STEP_OUT_702 (״הכניס... רגלו״, נגעים יד, ט): רגל אחת (sd) מושטת קדימה f אמות והשנייה במקומה; הכתונת שמעליה נמשכת עמה - בשוליה הרבה, ובמותניים כלום.
+    // רק לדמות עם מותניים. נקראת אחרי stand ו־stoop. שיעור המשיכה - בחירת מודל
+    const stepOut = (K, sd, f) => {
+      f = f > 1e-3 ? f : 0;
+      K.feet[sd].position.z = f; K.feet[-sd].position.z = 0;
+      const m = K.low; if (!m) return;
+      if (!f) { if (m.userData.st0 && m.geometry === m.userData.st1) m.geometry = m.userData.st0; m.userData.stK = null; return; }
+      if (!m.userData.st1) { m.userData.st0 = m.geometry; m.userData.st1 = m.geometry.clone(); m.userData.stB = Float32Array.from(m.geometry.attributes.position.array); }
+      const g = m.userData.st1, k = sd + ":" + f.toFixed(3); m.geometry = g;
+      if (m.userData.stK === k) return;
+      m.userData.stK = k;
+      const B = m.userData.stB, P = g.attributes.position, s = 0.72 * f / KF.FS;
+      for (let i = 0; i < P.count; i++) {
+        const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2], w = clamp((0.92 - y) / 0.8, 0, 1), a = clamp((x * sd + 0.06) / 0.2, 0, 1), b = clamp((z + 0.12) / 0.24, 0, 1);
+        const q = w * (0.12 + 0.88 * a * a * (3 - 2 * a)) * (0.3 + 0.7 * b * b * (3 - 2 * b));
+        P.setXYZ(i, x, y + 0.05 * f * q, z + s * q);
+      }
+      P.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
     };
     // הכיפוף הקטן ביותר שבו כל יד מגיעה אל מקומה: hands - [[יד (RH / LH), נקודה בעולם], ...]; u - כמה מן הכיפוף עכשיו (0..1, לכניסה
     // וליציאה הדרגתית). קודם במותניים (עד 80 מעלות), ורק אז מן הברכיים. מחזירה { th, d } המלאים. הזרוע עד 0.97 מאורכה
@@ -236,5 +255,5 @@
     };
     // מקום על שפת המזרק בעולם (a - סביב הציר, מ־+z; -PI/2 - השפה הקדמית, אל הכלי מן היד)
     const mzLip = (mz, a, out) => { mz.updateMatrixWorld(true); return mz.localToWorld((out || new Vector3()).copy(mz.userData.lip(a))); };
-    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, stoop, stoopFor, toArm, qArm, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
+    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, stoop, stepOut, stoopFor, toArm, qArm, toL, toW, reach, reachL, handW, fwd, way, along, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
   }
