@@ -739,9 +739,10 @@
         rashi: { HH: 50, CUPR: 1.7, TOPY: Y0 + 50 - 1.0, cupS: 1 },
         ty: { HH: 50, CUPR: 1.25, TOPY: Y0 + 50 + 3.0, cupS: 0.62 }
       };
+      const lampAu = tm_vgold(M2.gold);   // SIMCHA_GOLD_702: זהב חלק של כלים, בלי קווי הלוחות של הכתלים (GOLD_ONE_701)
       const shaftG = tm_lampShaftG(50);   // VINE_702: בסיס מדורג, עמוד מחורץ וכפתורים (עד כאן מוט חלק)
       // the Tiferet Yisrael's lamp: a golden lamp of three amot (its base, a shaft, a knop under the arms) - on the stand's top (y 0 here)
-      const tyLampG = new LatheGeometry([[0, 0], [0.62, 0], [0.62, 0.18], [0.38, 0.32], [0.24, 0.6], [0.2, 2.3], [0.42, 2.62], [0.26, 2.84], [0.24, 3.0], [0, 3.0]].map(([r, y]) => new Vector2(r, y)), 18);
+      const tyLampG = tm_vkSpin([[0.001, 0], [0.6, 0], [0.63, 0.04], [0.62, 0.14], [0.55, 0.19], [0.5, 0.26], [0.36, 0.34], [0.26, 0.56], [0.21, 0.9], [0.195, 1.15], [0.27, 1.22], [0.29, 1.3], [0.27, 1.38], [0.195, 1.46], [0.19, 2.2], [0.24, 2.36], [0.4, 2.52], [0.43, 2.64], [0.38, 2.76], [0.26, 2.86], [0.24, 3.0], [0.001, 3.0]], 44, 3);   // SPIN_702
       const cupG = tm_lampCupG();   // VINE_702
       const oilM = new MeshStandardMaterial({ color: 0xc9a227, roughness: 0.25, metalness: 0.1 });
       const wickM = new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 });
@@ -785,20 +786,21 @@
         const railLen = Math.hypot(RB - RT, TOPY - 0.6 - Y0);
         const tilt = Math.atan2(RB - RT, TOPY - 0.6 - Y0);
         SPOT[S.at].forEach(([mx, mz], si) => {
-          if (S.form === "rashi") { const sh = new Mesh(shaftG, M2.gold); sh.position.set(mx, Y0, mz); sh.castShadow = true; sh.receiveShadow = true; G.add(sh); }
+          if (S.form === "rashi") { const sh = new Mesh(shaftG, lampAu); sh.position.set(mx, Y0, mz); sh.castShadow = true; sh.receiveShadow = false; G.add(sh);   // (צל של החריצים על עצמם נראה כשורות של נקודות)
+          }
           else {
             // the stand: a square pillar of stone, its foot and its top wider (model choices), and the golden lamp on it
             const st = H2.box(G, 2.4, F.HH - 1.4, 2.4, M2.stoneLight, mx, Y0 + 0.7, mz); st.castShadow = true;
             H2.box(G, 3.8, 0.7, 3.8, M2.stone, mx, Y0, mz);
             H2.box(G, 3.4, 0.7, 3.4, M2.stone, mx, Y0 + F.HH - 0.7, mz);
-            const lp = new Mesh(tyLampG, M2.gold); lp.position.set(mx, Y0 + F.HH, mz); lp.castShadow = true; G.add(lp);
+            const lp = new Mesh(tyLampG, lampAu); lp.position.set(mx, Y0 + F.HH, mz); lp.castShadow = true; G.add(lp);
           }
           const r0 = SROT[S.at][si], c0 = Math.cos(r0), s0 = Math.sin(r0);
           [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([a, b]) => [a * c0 - b * s0, a * s0 + b * c0]).forEach(([dx, dz]) => {
             const yaw = Math.atan2(dx, dz);
-            const arm = new Mesh(armG, M2.gold); arm.position.set(mx, TOPY - 0.35 * F.cupS, mz); arm.rotation.y = yaw - Math.PI / 2; G.add(arm);
+            const arm = new Mesh(armG, lampAu); arm.position.set(mx, TOPY - 0.35 * F.cupS, mz); arm.rotation.y = yaw - Math.PI / 2; G.add(arm);
             const cx = mx + dx * CUPR, cz = mz + dz * CUPR;
-            const cup = new Mesh(cupG, M2.gold); cup.position.set(cx, TOPY - 0.3 * F.cupS, cz); cup.scale.setScalar(F.cupS); cup.castShadow = true; G.add(cup);
+            const cup = new Mesh(cupG, lampAu); cup.position.set(cx, TOPY - 0.3 * F.cupS, cz); cup.scale.setScalar(F.cupS); cup.castShadow = true; G.add(cup);
             const oil = new Mesh(new CylinderGeometry(0.6 * F.cupS, 0.6 * F.cupS, 0.03, 16), oilM); oil.position.set(cx, TOPY + 0.12 * F.cupS, cz); oil.visible = false; G.add(oil); S.oils.push(oil);
             const wick = new Mesh(new CylinderGeometry(0.09 * F.cupS, 0.11 * F.cupS, 0.5 * F.cupS, 8), wickM); wick.position.set(cx, TOPY + 0.2 * F.cupS, cz); G.add(wick);
             // LIVE_FIRE_304: the cup burns with the altar's live fire (40-altar.js, ctx2.shared.liveFlame) - "הפתילה העבה ביותר והבעירוה"
@@ -3477,7 +3479,7 @@
         const waterG = new CylinderGeometry(1.2, 1.2, 0.02, 32);
         let q = 1812026; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
         for (const [x, z] of [[79.8, -28], [79.8, -24.5], [79.8, -21]]) {   // GIGIYOT_FLOOR_700 (יוני, 19.12.2026: ״לא יכול להיות בתוך האיצטבאות״): על רצפה פנויה בצפון־מזרח המזבח, בין סוף האיצטבאות (x 76) לבין המדרגה (x 83)
-          const t = new Mesh(tubG, M2.gold); t.position.set(x, F, z); t.castShadow = true; GG.add(t);
+          const t = new Mesh(tubG, tm_vgold(M2.gold)); t.position.set(x, F, z); t.castShadow = true; GG.add(t);
           const w = new Mesh(waterG, waterM); w.position.set(x, F + 0.92, z); GG.add(w);
           for (let k = 0; k < 9; k++) {   // ערבות ארוכות, עומדות בגיגית ונוטות לצדדים
             const a = rr() * Math.PI * 2, r0 = rr() * 0.6, lean = 0.12 + rr() * 0.18, H = 5.5 + rr() * 2.5;
@@ -3663,7 +3665,7 @@
           if (f != null && s0 == null) s0 = i;
         }
       }
-      const mergeTo = (list, mat, g) => { if (!list.length) return null; const m = new Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+      const mergeTo = (list, mat, g) => { if (!list.length) return null; const m = new Mesh(tm_mgS(list), mat); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
       // EXEDRA_FADE_420 (the scan of 4.2.0: the views of Pinchas's chamber and of the Chavitin makers' chamber, from above with their roofs
       // opened, saw the Rambam's overhang over their fronts instead of the rooms): the overhang and its corbels - and the Bartenura's covering
       // - fade like the walls when they stand between the eye and what it looks at (the walls' fading, 70-ui.js)
@@ -5970,7 +5972,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           return mergeGeometries(out);
         })();
         const hank = (bag, x, y, z, k, hanging) => { const q = hankG.clone(); if (!hanging) q.rotateZ(Math.PI / 2).translate(0.31, 0.04, 0); q.rotateY((k % 3) * 0.2 - 0.2); addTo(bag, mHank[k % 4], q.translate(x, y, z)); };
-        const flush = (bag, par, pick) => { for (const [m, qs] of bag) { const o = new Mesh(mergeGeometries(qs), m); o.castShadow = true; o.receiveShadow = true; if (!pick) o.userData.noPick = true; par.add(o); } };
+        const flush = (bag, par, pick) => { for (const [m, qs] of bag) { const o = new Mesh(tm_mgS(qs), m); o.castShadow = true; o.receiveShadow = true; if (!pick) o.userData.noPick = true; par.add(o); } };
         // ---- הריצוף: רצפת אבן שהולכת אחרי הקרקע (כל קודקוד 0.2 מעליה), ושפתה אבן שפה נמוכה
         // (שני חלקים: הרחוב ושתי שורות החנויות שבו, ושוק הבהמות בקצהו המזרחי - שנוסף אחרון: הגבהים שלמטה
         // נקראים מן הקרקע, לא ממנו)

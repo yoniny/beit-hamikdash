@@ -176,11 +176,10 @@
       { y: 2.2, z: 0, w: 43, d: 6.5, keys: 6, pitch: 7 },
       { y: 3.6, z: -6.5, w: 43, d: 6.5, keys: 5, pitch: 7 }   // 0, +-7, +-14: between the middle row's +-3.5, +-10.5, +-17.5, nothing hides behind a tall one
     ];
-    const standMat = M2.stoneSmooth.clone();   // darker than the court's floor, so that the gold reads on it
-    standMat.color.set(0x8f8473);
+    const standMat = new MeshStandardMaterial({ color: 0x8c8273, roughness: 0.88 });   // darker than the court's floor, so that the gold reads on it. STAND_702: אבן חלקה, גוש אחד (עד כאן מרקם של כותל - לבנים קטנות גם על פני הלוחות)
     // STAND_702: כל מדרגה - גוף אבן, ועליו לוחות אבן שפתם מסותתת ובולטת מעט לפנים, לוח לכל כלי (עד כאן: שלוש תיבות). הגבהים, והמקום שעליו עומד כל כלי - כמו שהיו
     standMat.userData = Object.assign({}, standMat.userData, { tmNat: [0.16, 0.3, 0, 0] });
-    const slabMat = M2.stoneSmooth.clone(); slabMat.color.set(0xa69a86); slabMat.userData = Object.assign({}, slabMat.userData, { tmNat: [0.14, 0.2, 0, 0] });
+    const slabMat = new MeshStandardMaterial({ color: 0xa3988a, roughness: 0.8 }); slabMat.userData = Object.assign({}, slabMat.userData, { tmNat: [0.14, 0.2, 0, 0] });
     for (const r of ROWS) {
       box(g, r.w, r.y - 0.24, r.d, standMat, KX, F, KZ + r.z);
       const n = Math.round(r.w / 7.1), sw = r.w / n, S = tm_vkBox(sw - 0.035, r.d + 0.2, 0.04, [[0.14, 0], [0.12, 0.02], [0.05, 0.055], [0.05, 0.075], [0, 0.1], [0, 0.2], [0.035, 0.24]], { top: true, bot: true, k: 2 });

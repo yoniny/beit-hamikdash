@@ -1,5 +1,7 @@
   // ===== TIMBER_702 (shared/frag/timber-kit.js) - כבשי האלמוגים שלפני השערים, ודלתות השערים. יוני, 28.12.2026, 11:13: ״לא לשכוח גם את הר הבית, העזרה, ובית המקדש״.
   // עד כאן הכבש היה טריז אדום חלק, והדלת - לוח חלק במסגרת. החומר, המידות, השיפוע והמעקה - כמו שהיו; הקרשים, השלד, הטסים, המסמרים והטבעות - בחירת מודל
+  // MERGE_SAFE_702: מיזוג של גופים שלחלקם יש מפתח (index) ולחלקם אין - למי שאין ניתן מפתח פשוט. בלי זה המיזוג נכשל, וכל מה שאחריו במודול אינו נבנה (כך נעלמה עיר דוד בבנייה אחת)
+  const tm_mgS = (L) => { if (L.some((g) => g.index) && !L.every((g) => g.index)) for (const g of L) if (!g.index) { const n = g.attributes.position.count, a = new Array(n); for (let i = 0; i < n; i++) a[i] = i; g.setIndex(a); } return mergeGeometries(L, false); };
   const tm_mgI = (L) => { const q = mergeGeometries(L, false); for (const g of L) g.dispose(); return q; };
   // כבש של עץ, במערכת הכבש (x - במורד, y 0 - ראשו): מהלך של קרשים לרוחב, ובצדדים שלד - קורה לאורך השיפוע, קורת סף, עמודים ואלכסונים
   function tm_rampDress(g, { run, rise, width, mat, name }) {

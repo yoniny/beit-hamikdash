@@ -20,7 +20,7 @@
     tmp.traverse((o) => { if (o.isMesh) { if (!byMat.has(o.material)) byMat.set(o.material, []); byMat.get(o.material).push(o.geometry.clone().applyMatrix4(o.matrixWorld)); } });
     const out = [];
     for (const [mat, list] of byMat) {
-      const m = new Mesh(mergeGeometries(list), mat);
+      const m = new Mesh(tm_mgS(list), mat);
       m.castShadow = !!(opts && opts.shadow);
       m.receiveShadow = true;
       if (opts && opts.noPick) m.userData.noPick = true;

@@ -32,4 +32,15 @@
     for (const g of face.concat(cr)) g.dispose();
     return { body: tm_mgI(B), crown: tm_mgI(C) };
   }
+  // tm_clipG - חיתוך של גוף במישור: נשאר מה ש־n·p קטן מ־d (לתצוגת השכבות של בית ראשון: חצי מן המזבח בזהב המפותח, והחצי השני פתוח)
+  function tm_clipG(g, n, d) {
+    const q = g.index ? g.toNonIndexed() : g, K = Object.keys(q.attributes), S = K.map((k) => q.attributes[k].itemSize), O = K.map(() => []), P = q.attributes.position, v = (i) => K.map((k, a) => { const r = []; for (let c = 0; c < S[a]; c++) r.push(q.attributes[k].array[i * S[a] + c]); return r; }), pi = K.indexOf("position");
+    const dist = (w) => n[0] * w[pi][0] + n[1] * w[pi][1] + n[2] * w[pi][2] - d, mix = (a, b, t) => a.map((r, k) => r.map((x, c) => x + (b[k][c] - x) * t));
+    for (let i = 0; i < P.count; i += 3) {
+      const T = [v(i), v(i + 1), v(i + 2)], D = T.map(dist), R = [];
+      for (let k = 0; k < 3; k++) { const a = T[k], b = T[(k + 1) % 3], da = D[k], db = D[(k + 1) % 3]; if (da <= 0) R.push(a); if ((da < 0 && db > 0) || (da > 0 && db < 0)) R.push(mix(a, b, da / (da - db))); }
+      for (let k = 1; k + 1 < R.length; k++) for (const w of [R[0], R[k], R[k + 1]]) w.forEach((r, a) => O[a].push(...r));
+    }
+    const o = new BufferGeometry(); K.forEach((k, a) => o.setAttribute(k, new Float32BufferAttribute(O[a], S[a]))); return o;
+  }
   // ===== GOLD_ALTAR_702 END
