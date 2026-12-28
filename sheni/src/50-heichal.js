@@ -2870,22 +2870,27 @@
           g0.add(lean);
           S.scale.setScalar(FS);
           lean.add(S);
-          const body = new Mesh(K.gRobeBody, K.mRobe);
+          // SCAN_702 (M-010; כמו STAND_BENT_700 בשאר הדמויות): הוא מתכופף מן המותניים. עד כאן נטה כולו מן הרגליים, כמו מקל, כשהניח את המחתה וכשצבר את הקטורת. הכתונת בשני חלקים: low - עד
+          // המותניים, ובקבוצה B, שמסתובבת במותניים - כל מה שמעליהם (U - הגוף והראש, AR - הזרועות). כשהוא זקוף - כמו שהיה
+          const waist = !!(K.gRobeLow && K.gRobeUp && K.WAIST && K.kidBody), WY = waist ? K.WAIST * FS : 0;
+          const B = waist ? new Group() : null, U = waist ? new Group() : S, AR = waist ? new Group() : lean, low = waist ? new Mesh(K.gRobeLow, K.mRobe) : null;
+          if (waist) { B.position.y = WY; lean.add(B); U.scale.setScalar(FS); U.position.y = AR.position.y = -WY; B.add(U, AR); low.castShadow = true; S.add(low); }
+          const body = new Mesh(waist ? K.gRobeUp : K.gRobeBody, K.mRobe);
           body.castShadow = true;
-          S.add(body);
-          S.add(new Mesh(K.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0), K.mSkin));   // the neck
+          U.add(body);
+          U.add(new Mesh(K.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0), K.mSkin));   // the neck
           const sash = new Mesh(K.gSash, K.mSashDyed);   // KOH_CARRY_211: white in the reading "של בוץ", and for the High Priest on Yom Kippur (o.white)
-          S.add(sash);
-          const hgA = K.headOn(S, K.HEAD_Y, K.mBeards[1 % K.mBeards.length], 1); if (K.tefOn) K.tefOn(hgA);   // TEFILLIN_A2 (fix-a2's request; the user's decision 67): the head's tefillin - gone by themselves on Yom Kippur (55-payis.js, ykEntry)
+          U.add(sash);
+          const hgA = K.headOn(U, K.HEAD_Y, K.mBeards[1 % K.mBeards.length], 1); if (K.tefOn) K.tefOn(hgA);   // TEFILLIN_A2 (fix-a2's request; the user's decision 67): the head's tefillin - gone by themselves on Yom Kippur (55-payis.js, ykEntry)
           const hat = new Mesh(K.gHat, K.mHat);
           hat.position.y = K.HAT_Y;
-          S.add(hat);
+          U.add(hat);
           const mRobeX = K.mRobe.clone(), mSkinX = (K.mHand || K.mSkin).clone();   // the right arm's own materials (drawn over the stone inside a wall)
           mRobeX.transparent = mSkinX.transparent = true;
           const arm = (side, mR, mS) => {
             const sh = new Group();
             sh.position.set(side * sx, sy, 0);
-            lean.add(sh);
+            AR.add(sh);
             const m1 = new Mesh(gUp, mR);
             sh.add(m1);
             const el = new Group();
@@ -2914,7 +2919,7 @@
             const bow = new Mesh(new TorusGeometry(0.075, 0.024, 8, 18), keyM); bow.position.x = -0.05; key.add(bow);
             for (const m of key.children) { m.castShadow = true; m.userData.noPick = true; } }
           g.add(key);
-          A = { g0, lean, L, R, fl, fr, key, sash, K, white: false, props: null, mats: [mRobeX, mSkinX, keyM], P: { sx, sy, up, fo, gd: -gAt(1).y }, gHands, ph: 0, wk: 0, yaw: 0, yawT: null, last: null, xray: false };
+          A = { g0, lean, B, U, low, body, WY, bw: null, L, R, fl, fr, key, sash, K, white: false, props: null, mats: [mRobeX, mSkinX, keyM], P: { sx, sy, up, fo, gd: -gAt(1).y }, gHands, ph: 0, wk: 0, yaw: 0, yawT: null, last: null, xray: false };
         } catch (_) { bad = true; A = null; }
         return A;
       };
@@ -2947,7 +2952,18 @@
       const toLocal = (a, p, out) => {   // a point of the world in his own frame
         const dx = p[0] - a.g0.position.x, dz = p[2] - a.g0.position.z, c = Math.cos(a.yaw), sn = Math.sin(a.yaw);
         const ly = p[1] - a.g0.position.y - a.lean.position.y, lz = dx * sn + dz * c, th = a.lean.rotation.x;   // YK_KK_488: his bow (o.lean) - the point in the bowed frame
+        if (a.bw) { const b = a.bw, yy = ly - (a.WY - b.d), zz = lz + 0.55 * b.d; return out.set(dx * c - dz * sn, yy * b.c + zz * b.s + a.WY, -yy * b.s + zz * b.c); }   // SCAN_702 (M-010)
         return th ? out.set(dx * c - dz * sn, ly * Math.cos(th) + lz * Math.sin(th), -ly * Math.sin(th) + lz * Math.cos(th)) : out.set(dx * c - dz * sn, ly, lz);
+      };
+      // SCAN_702 (M-010): הכיפוף הקטן ביותר שבו שתי הידיים מגיעות אל מקומן - במותניים (עד 80 מעלות), ורק אז מן הברכיים (עד שלוש עשיריות); באותו חשבון של stoopFor (fig-kit.js)
+      const bowTo = (a, pts, k) => {   // k - כמה מן הכיפוף עכשיו, שלא יקפוץ אליו
+        a.bw = null;
+        const P = a.P, RR = (P.up + P.fo) * 0.97, SY = P.sy - a.WY, L = pts.filter((v) => v[1]).map(([sd, p]) => { const q = toLocal(a, p, new Vector3()); return [q.x - sd * P.sx, q.y, q.z]; });
+        const far = (th, d) => { const c = Math.cos(th), sn = Math.sin(th); let m = 0; for (const [x, y, z] of L) { const yy = y - (a.WY - d), zz = z + 0.55 * d; m = Math.max(m, Math.hypot(x, yy * c + zz * sn - SY, -yy * sn + zz * c)); } return m; };
+        const least = (fn, hi) => { if (fn(0)) return 0; if (!fn(hi)) return hi; let lo = 0, v = hi; for (let i = 0; i < 14; i++) { const m = (lo + v) / 2; if (fn(m)) v = m; else lo = m; } return v; };
+        let th = least((q) => far(q, 0) <= RR, 1.39), d = th >= 1.389 ? least((q) => far(1.39, q) <= RR, 0.3) : 0;
+        th *= k; d *= k;
+        a.bw = th > 1e-3 ? { th, d, c: Math.cos(th), s: Math.sin(th) } : null;
       };
       const pose = (o) => {
         const a = A || build();
@@ -2970,7 +2986,10 @@
         a.g0.position.set(o.x, o.y, o.z);
         a.g0.rotation.y = a.yaw;
         a.lean.position.y = Math.abs(Math.cos(a.ph)) * 0.035 * wk;
-        a.lean.rotation.x = o.lean || 0;   // YK_KK_488: a bow from the feet (forward)
+        // YK_KK_488: a bow (forward); SCAN_702 (M-010): מן המותניים, כמה שהידיים צריכות
+        a.lean.rotation.x = 0;
+        if (a.B) { if (o.lean > 0.001) bowTo(a, [[-1, o.armR && o.armR.p], [1, o.armL && o.armL.p]], Math.min(1, o.lean / 0.3)); else a.bw = null; const b = a.bw; a.B.rotation.x = b ? b.th : 0; a.K.kidBody({ bend: a.B, body: a.low, neck: null }, b ? { drop: b.d, back: 0.55 * b.d, th: b.th, lift: 0 } : null, b ? 1 : 0); }
+        else a.lean.rotation.x = o.lean || 0;
         const st7 = o.stride == null ? 1 : o.stride;   // PAN_CLEAR_700 (ה): פסיעה קצרה (בין שתי הפרוכות)
         a.fl.position.z = 0.17 * sw * wk * st7;
         a.fr.position.z = -0.17 * sw * wk * st7;
@@ -4751,7 +4770,7 @@
       const ownOn = () => {
         const a = KOH.actor;
         if (!a || own.saved) return;
-        const K = a.K, S = a.lean.children.find((o) => o.isGroup && o.children.some((m) => m.geometry === K.gRobeBody));
+        const K = a.K, S = a.U || a.lean.children.find((o) => o.isGroup && o.children.some((m) => m.geometry === K.gRobeBody));
         if (!S) return;
         if (!own.mat) {
           own.mat = typeof K.mat === "function" ? K.mat(0xc4b79a, { vertexColors: true, roughness: 0.95 }) : new MeshStandardMaterial({ color: 0xc4b79a, roughness: 0.95, vertexColors: true });
@@ -4762,9 +4781,10 @@
           own.cap.castShadow = true;
           own.cap.userData.noPick = true;
         }
-        const bodyM = S.children.find((m) => m.geometry === K.gRobeBody), hat = S.children.find((m) => m.geometry === K.gHat);
+        const bodyM = a.body || S.children.find((m) => m.geometry === K.gRobeBody), hat = S.children.find((m) => m.geometry === K.gHat);
         const arms = [a.L.meshes[0], a.L.meshes[1], a.R.meshes[0], a.R.meshes[1]];
-        own.saved = { S, bodyM, hat, hatV: hat ? hat.visible : true, sashV: a.sash.visible, body: bodyM ? bodyM.material : null, arms: arms.map((m) => [m, m.material]) };
+        own.saved = { S, bodyM, hat, hatV: hat ? hat.visible : true, sashV: a.sash.visible, body: bodyM ? bodyM.material : null, arms: arms.concat(a.low || []).map((m) => [m, m.material]) };
+        if (a.low) a.low.material = own.mat;
         if (bodyM) bodyM.material = own.mat;
         for (const m of arms) m.material = own.mat;
         if (hat) hat.visible = false;
@@ -5967,6 +5987,9 @@
           put(66, () => { const w = onWall(); return { k: 3, d: rnd() * 1.6, r: 2.4 + rnd() * 3.0, w, to: [-64 + rnd() * 17.5, F + 1.2 + rnd() * 18, -8.6 + rnd() * 17.2] }; }); }
         const lin = (pts, v, t0) => { const o = [[t0, pts[0][0], pts[0][1]]]; for (let i = 1; i < pts.length; i++) o.push([o[i - 1][0] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / v, pts[i][0], pts[i][1]]); return o; };
         const INS = {};
+        // SCAN_702 (B-034): שתי הכתוביות על הצבירה (מן הצד הפנימי של המחתה אל עצמו) הוצגו שנייה וחצי כל אחת, והצבירה עצמה עברה בשנייה ושבע עשיריות. עכשיו הוא צובר לאט:
+        // חמש שניות כתובות יותר (HEAP_ADD), ורק עשן דק עולה מן הגחלים; אחריה עולה עמוד העשן, וכל מה שאחריו זז עמו
+        const HEAP_ADD = 5;
         const C_PUT = "הרמב״ם: ״הגיע לארון נותן המחתה בין שני הבדים, ובבית שני שלא היה ארון היה מניחה על אבן השתיה״ (עבודת יום הכפורים ד, א)";
         const C_SPOON = "״ואוחז שפת הכף בראשי אצבעותיו או בשניו, ומערה הקטרת בגודלו לתוך חפניו, עד שמחזירה למלא חפניו כשהיתה. וזו היא עבודה קשה שבמקדש״ (שם)";
         const C_HEAP = "״וצובר את הקטרת על גבי הגחלים בידו לפנים במחתה, כדי שתהיה הקטרת קרובה לארון ורחוקה מפניו, שלא יכוה״ (שם)";
@@ -5986,9 +6009,6 @@
             const u = L2 > 1e-9 ? ((b0[0] - a[0]) * vx + (b0[1] - a[1]) * vz) / L2 : -1;
             if (u >= 0 && u <= 1 && Math.hypot(a[0] + vx * u - b0[0], a[1] + vz * u - b0[1]) < 0.35) { wayOut.push(b0); break; }
             wayOut.push(b);
-        // SCAN_702 (B-034): שתי הכתוביות על הצבירה (מן הצד הפנימי של המחתה אל עצמו) הוצגו שנייה וחצי כל אחת, והצבירה עצמה עברה בשנייה ושבע עשיריות. עכשיו הוא צובר לאט:
-        // חמש שניות כתובות יותר (HEAP_ADD), ורק עשן דק עולה מן הגחלים; אחריה עולה עמוד העשן, וכל מה שאחריו זז עמו
-        const HEAP_ADD = 5;
           }
           const I = { s0, sg, tin, tArr, rel: tArr + 1.6, pl1: tArr + 3, hp0: tArr + 8, pour: tArr + 9.6, pd: 1.7 + HEAP_ADD, hp1: tArr + 11.5 + HEAP_ADD, wt1: tArr + 22.5 + HEAP_ADD };   // SMOKE_STAFF_701: ממתין חמש שניות וחצי יותר - עד שהבית מתמלא, שלב אחר שלב
           I.out = lin(wayOut, 1.6, I.wt1); I.b0t = I.out[I.out.length - 1][0];
@@ -6080,11 +6100,12 @@
             { const t0 = I.pl1 + 2.0, t1 = I.hp0 - 0.4, k = Math.max(0.15, Math.min(1, (t - t0) / (t1 - t0))), on = t >= t0 && t < t1;
               handful.scale.set(k, 0.6 * k, k);
               for (const G of GRAINS) { G.m.visible = on; if (on) { const f = ((t * 2.2 + G.ph) % 1); G.m.position.set(ST - 0.52 - 0.1 * f + (G.ph - 0.5) * 0.03, y0 + 1.95 - 0.1 * f, 0.11 - 0.08 * f); } } }
-          } else if (t < I.hp1) {   // POWDER_700: he bends over the pan, and from its far end toward himself lets the incense run from between his hands onto the coals
-            const b = Math.min(1, (t - I.hp0) / 1.17) * Math.min(1, (I.hp1 - t) / 0.58), sw = Math.min(1, Math.max(0, (t - I.pour) / I.pd));
-            o.lean = 0.6 * b; o.base = "hold"; o.props = { r: null, l: t < I.hp0 + 0.6 ? pr.l : null };
-            const hx = t < I.pour ? ST - 0.7 - (ST - 0.7 - POW_FAR) * b : POW_FAR + (POW_NEAR - POW_FAR) * sw, hy = (t < I.pour ? y0 + 1.85 - (y0 + 1.85 - (KK_TOP + 0.42)) * b : KK_TOP + 0.42);
-            o.armR = { p: [hx + 0.05, hy, -0.07], w: 1 }; o.armL = { p: [hx + 0.05, hy + 0.05, 0.09], w: 1 };
+          } else if (t < I.hp1 + 0.9) {   // POWDER_700: he bends over the pan, and from its far end toward himself lets the incense run from between his hands onto the coals
+            // SCAN_702 (M-010): ובסופה הוא מזדקף עם ידיו, תשע עשיריות שנייה (עד כאן - גופו הזדקף בעוד ידיו למטה)
+            const b = bell(Math.min(1, (t - I.hp0) / 1.17, (I.hp1 + 0.9 - t) / 0.9) / 2), sw = Math.min(1, Math.max(0, (t - I.pour) / I.pd));
+            o.lean = 0.6 * b; o.base = t < I.hp1 ? "hold" : "rest"; o.props = { r: null, l: t < I.hp0 + 0.6 ? pr.l : null };
+            const hx = ST - 0.7 - (ST - 0.7 - (POW_FAR + (POW_NEAR - POW_FAR) * sw)) * b, hy = y0 + 1.85 - (y0 + 1.85 - (KK_TOP + 0.42)) * b, hw = t < I.hp1 ? 1 : Math.min(1, b / 0.4);
+            o.armR = { p: [hx + 0.05, hy, -0.07], w: hw }; o.armL = { p: [hx + 0.05, hy + 0.05, 0.09], w: hw };
             handful.position.set(hx, hy - 0.05, 0.01); { const k = Math.max(0.05, 1 - sw); handful.scale.set(k, 0.6 * k, k); }
             for (let i = 0; i < POW.length; i++) POW[i].visible = sw > 0 && i / (POW.length - 1) <= sw + 0.02;
             const pouring = t >= I.pour && sw < 1;
