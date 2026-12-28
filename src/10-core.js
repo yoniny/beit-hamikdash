@@ -497,6 +497,7 @@
   var TM_HOUSE1 = "r";   // ENGLISH_702: אות הבית (תקצירי הכרטיסים באנגלית)
   //@@include en-dict
   //@@include english
+  //@@include panes
   //@@include copper
   //@@include vessel-kit
   //@@include cloth-kit
@@ -510,6 +511,7 @@
   //@@include column-kit
   //@@include throne-kit
   //@@include tree-kit
+  //@@include king-garden
   //@@include char-log
   //@@include water
   var M = {

@@ -1697,13 +1697,16 @@
     for (const [grp, nx] of [[g13, NASHIM_X], [g13r, SHIR_R_X]]) {
       for (const s of [-1, 1]) {
         const sx = s < 0 ? nx : SMALL_X;
-        H2.occ(H2.box(grp, 5.6, 0.9, 6.2, M2.stoneLight, sx, 21.5, 67.5 * s));
-        H2.doors(grp, { axis: "x", cx: sx, cz: 67.5 * s, y: 13.5, width: 4, height: 8, inward: -s, mat: M2.gateGold, open: 1.1, inset: 2, thick: 0.3 });
+        // UPPER_GATE_702 (יוני, 28.12.2026, 17:10: ״יש שער אחד בבית שני שהדלתות לא סוגרות את כל הפתח ולא מסתבר שהיה כך״): בשער העליון הפתח נמתח בהזזת החצרות לשש אמות וחצי (‎-92.5 עד ‎-86),
+        // והדלתות נשארו ברוחב ארבע. עכשיו הדלתות, המשקוף והמעלות - ברוחב הפתח, ובאמצעו
+        const wd = s < 0 ? 4 : 6.5, px = s < 0 ? sx : SMALL_X - 1.25;
+        const lin = H2.occ(H2.box(grp, wd + 1.6, 0.9, 6.2, M2.stoneLight, px, 21.5, 67.5 * s)), dr = H2.doors(grp, { axis: "x", cx: px, cz: 67.5 * s, y: 16, width: wd, height: 5.5, inward: -s, mat: M2.gateGold, open: 1.1, inset: 2, thick: 0.3 });   // DOOR_FOOT_702: בראש המעלות שבשער (רצפת העזרה, 16)
+        if (s > 0) lin.userData.warpAt = dr.userData.warpAt = [-86, 70];
       }
       for (const z of SMALL_Z) {
         const wt = WEST_T.get(grp);   // WEST2_D
         H2.occ(H2.box(wt, 6.2, 0.9, 5.6, M2.stoneLight, -93.5, 21.5, z));
-        H2.doors(wt, { axis: "z", cx: -93.5, cz: z, y: 13.5, width: 4, height: 8, inward: 1, mat: M2.gateGold, open: 0, inset: 2, thick: 0.3 });
+        H2.doors(wt, { axis: "z", cx: -93.5, cz: z, y: 16, width: 4, height: 5.5, inward: 1, mat: M2.gateGold, open: 0, inset: 2, thick: 0.3 });
       }
     }
     ctx2.labels.push(
@@ -1898,13 +1901,14 @@
     // like gold (2:3 "מפני שנחשתן מצהיב"; Yoma 38a: Nikanor's doors, saved from the sea). The wickets of Nikanor: leaves too, smaller. The
     // leaves stand ajar into the court (an angle - model choice), so the gate reads as a gate and the way through stays open (GATE_K: the
     // women's-court gate's two leaves too, below - until now 0.3 off shut).
-    for (const [, x] of gN) H2.doors(g, { axis: "x", cx: x, cz: -67.5, y: 13.5, width: 10, height: 20, inward: 1, mat: M2.gateGold, open: 1.1, inset: 2 });
-    for (const [, x] of gS) H2.doors(g, { axis: "x", cx: x, cz: 67.5, y: 13.5, width: 10, height: 20, inward: -1, mat: M2.gateGold, open: 1.1, inset: 2 });
+    // DOOR_FOOT_702: הדלתות עומדות בצד הפנימי של השער, בראש המעלות שבו, על רצפת עזרת הכהנים (16) - ותחתיתן שם. עד כאן התחילו בגובה הסף החיצוני (13.5), ושתי אמות וחצי שלהן, ובהן הטבעת, היו שקועות ברצפה
+    for (const [, x] of gN) H2.doors(g, { axis: "x", cx: x, cz: -67.5, y: 16, width: 10, height: 17.5, inward: 1, mat: M2.gateGold, open: 1.1, inset: 2 });
+    for (const [, x] of gS) H2.doors(g, { axis: "x", cx: x, cz: 67.5, y: 16, width: 10, height: 17.5, inward: -1, mat: M2.gateGold, open: 1.1, inset: 2 });
     // 1.9.5 (a remark sent on to the user, 11.11.2026: "לפי הדגם דלתות שער ניקנור סותמות את העזרה"): the two leaves stood open into the
     // court of Israel - four of its eleven amot. Now they stand open in the gate's own thickness, each leaf (five amot) against a side
     // of the passage (five amot deep) - as the heichal's outer doors, "נפתחות לתוך הפתח לכסות עביו של כתל" (Middot 4:1). For Nikanor's
     // gate no source tells the way its doors opened: a model choice.
-    H2.doors(g, { axis: "z", cx: 93.5, cz: 0, y: 13.5, width: 10, height: 20, inward: -1, mat: M2.nikanorBronze, open: Math.PI / 2, inset: -2.45 });
+    H2.doors(g, { axis: "z", cx: 93.5, cz: 0, y: 13.5, width: 10, height: 20, inward: -1, mat: M2.nikanorBronze, trimMat: M2.nikanorTrim, dress: tm_nikanorDress, open: Math.PI / 2, inset: -2.45 });   // NIKANOR_702
     // PUNCH_702: כותל עם פתחים כגוף אחד (בלי חיבורים - שלא ייראו קווים בין החלקים). alongX: לאורך x (או z); u - לאורכו, v - לגובה, f0..f1 - עוביו; פתח שנוגע
     // בתחתית - חריץ במתאר. המרקם לפי המקום עצמו
     const punchWall = (alongX, u0, u1, v0, v1, f0, f1, holes) => {
@@ -1980,7 +1984,7 @@
       ctx2.shared.avitBusy = busy;
       ctx2.shared.avitTowers = { on: false, set(v) { this.on = !!v; show(this); if (this.on && !tI) tI = setInterval(() => show(this), 400); if (!this.on && tI) { clearInterval(tI); tI = 0; } return this.on; } };
     }
-    for (const z of [-12, 12]) H2.doors(g, { axis: "z", cx: 93.5, cz: z, y: 13.5, width: 4, height: 8, inward: -1, mat: M2.nikanorBronze, open: z < 0 ? 1.1 : 0.0, inset: 2, thick: 0.3 });
+    for (const z of [-12, 12]) H2.doors(g, { axis: "z", cx: 93.5, cz: z, y: 13.5, width: 4, height: 8, inward: -1, mat: M2.nikanorBronze, trimMat: M2.nikanorTrim, dress: tm_nikanorDress, open: z < 0 ? 1.1 : 0.0, inset: 2, thick: 0.3 });
     lbl("דלתות ניקנור — נחושת שמצהיבה כזהב", 97, 24, 0, 1.2);
     // MEZUZAH_211 (stage ב, point 19; the user: V): "כל השערים שהיו שם לא היה להם מזוזה, חוץ משער ניקנור, שלפנים ממנו לשכת פרהדרין" (Yoma
     // 11a, 107:222). On the northern post - the right of one who comes in westward - in the outer tefach of the way in, at the start of the

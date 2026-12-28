@@ -948,9 +948,6 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-card .r a:hover{background:rgba(201,168,76,.3)}
 #tm-panel .tm-src.row-src{display:block;font-size:10px;color:var(--tm-ui-dim);margin:-3px 19px 6px 0;line-height:1.4;cursor:default}
 #tm-xcard{position:fixed;z-index:29;display:none;flex-direction:column;top:calc(var(--topbar-h, 56px) + 9px);right:242px;width:min(320px,86vw);max-height:calc(100vh - var(--topbar-h, 56px) - 93px);overflow:hidden;box-sizing:border-box;padding:8px 11px 9px;border-radius:10px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.95);color:var(--tm-ui-ink);font:12.5px/1.6 'Segoe UI',Arial,sans-serif;direction:rtl;text-align:right;box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px)}
-#tm-xcard.side{border-radius:0 0 12px 0;border-width:0 1px 1px 0;padding:12px 16px 12px;font-size:13.5px;box-shadow:0 0 18px rgba(0,0,0,.18);backdrop-filter:none;background:rgba(var(--tm-ui-rgb),.985)}
-#tm-xcard.side .tt{font-size:15px}
-#tm-xcard.side .r{max-height:30vh}
 #tm-xcard .h{flex:none;display:flex;align-items:flex-start;gap:6px;margin-bottom:4px}
 #tm-xcard .tt{flex:1;font-weight:700;color:var(--tm-ui-title);font-size:13px;line-height:1.4}
 #tm-xcard .x{flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);font-size:12px;line-height:1;cursor:pointer}
@@ -1720,6 +1717,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           tx.appendChild(span);
           const dsc = rowInto.tmDesc && rowInto.tmDesc[text];
           if (dsc) { const ds = document.createElement("span"); ds.className = "d"; ds.textContent = dsc; tx.appendChild(ds); }
+          const tpp = rowInto.tmTip && rowInto.tmTip[text]; if (tpp) { lab.dataset.tipT = text; lab.dataset.tip = tpp; }   // SET_TIPS_702
           lab.appendChild(tx);
           lab.appendChild(inp);
           rowInto.appendChild(lab);
@@ -2113,6 +2111,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         }
         return true;
       };
+      // CARD_SW_702 (יוני, 28.12.2026, 17:10: ״הוסף מתג וכרטיס למגינים״): מתג של ממש בראש כרטיס של מקום - UI_CARD_SW[שם המקום] = [[השם, () => דלוק?, (דלוק) => ..., הסבר]]
+      const renderSw = (title) => {
+        for (const e of xcard.querySelectorAll(".swr")) e.remove();
+        const L = (ctx.shared.cardSwitches || {})[title]; if (!Array.isArray(L)) return;
+        for (const [name, isOn, setOn, about] of L) {
+          const lab = document.createElement("label"); lab.className = "swr"; const nm = document.createElement("span"); nm.textContent = tm_en(name); const inp = document.createElement("input"); inp.type = "checkbox"; inp.setAttribute("role", "switch");
+          try { inp.checked = !!isOn(); } catch (_) {} if (about) { lab.dataset.tipT = name; lab.dataset.tip = about; }
+          inp.addEventListener("change", () => { try { setOn(inp.checked); inp.checked = !!isOn(); } catch (_) {} }); lab.appendChild(nm); lab.appendChild(inp); xcard.insertBefore(lab, xOps);
+        }
+      };
       // the panel's card: a card opened from the table (xRow) shows the new reading's explanation, as the table's button does
       const xChipPicked = (row, key) => {
         if (xRow !== row) return;
@@ -2121,6 +2129,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       };
       // the card's place: beside the panel's edge (right of the panel when it is shown, else at the window's edge), its top at the clicked
       // button's top, clamped so that it stays inside the window above the nav row; a phone uses the CSS bottom sheet (no inline top)
+      // PANES_702 (shared/frag/panes.js): התפריט והכרטיס - כרגיל, ליד התמונה, או נסתרים בצדדים
+      const PANES = tm_panes(ctx, { panel, xcard, burger, isPhone: () => isPhone(window.innerWidth || 0), open: () => xOpen, title: () => xTitle.textContent, barH: () => ui_barH(), place: () => { if (xOpen) placeXCard(); }, bar: () => { if (typeof ctx.shared.barPlace === "function") ctx.shared.barPlace(); } });
       let xPlacing = false;   // DEMO_BAR_CARD_470: placeXCard and the bar's placeTop call each other once at most
       const placeXCard = () => {
         if (!xOpen) return;
@@ -2131,7 +2141,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           xcard.style.left = "";
           xcard.style.top = "";
           xcard.style.width = "";
-          xcard.style.maxHeight = ""; xcard.style.height = ""; xcard.classList.remove("side"); if (typeof ctx.shared.viewPane === "function") ctx.shared.viewPane(0);   // (DEMO_BAR_CARD_470 sets it in a wide window; CARD_SIDE_702)
+          xcard.style.maxHeight = ""; xcard.style.height = ""; xcard.classList.remove("side"); PANES.card = false; PANES.sync();   // (DEMO_BAR_CARD_470 sets it in a wide window; PANES_702)
           let edge = H - 70;
           for (const id of ["tm-nav", "tm-compass", "tm-reset-all"].concat(ctx.shared.walkMode && ctx.shared.walkMode.on ? ["tm-walk-pad"] : [])) {   // RESET_FOOT_480: and "↺ חזרה למצב רגיל" (absolute since BAR_480: on a phone it stands over the stacked tools)   // WALK_CARD_470: in walk mode above the walker's pad too
             const el = document.getElementById(id);
@@ -2142,7 +2152,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           return;
         }
         xcard.style.bottom = "";
-        const shown = panel.style.display !== "none", rightGap = shown ? 242 : 12;
+        const shown = panel.style.display !== "none", rightGap = PANES.rightGap();   // PANES_702: 242 - התפריט כרגיל; 12 - בלעדיו, או כשהוא נסתר בצד
         // the presentation's banner on the left (a card opened while it is paused) is never overlapped: the card narrows in a small window
         const tb = document.getElementById("tm-tour-box");
         const tr = tb && typeof tb.getBoundingClientRect === "function" ? tb.getBoundingClientRect() : null;
@@ -2154,16 +2164,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const pe = document.getElementById("tm-walk-pip"), pr = pe && pe.style.display !== "none" ? pe.getBoundingClientRect() : null;
           if (pr && pr.width) lr = pr;
         }
-        // CARD_SIDE_702 (יוני, 27.12.2026, 53 - חלונית בצד התמונה, כבחירה): כשהמתג ״ההסברים בחלונית בצד״ דלוק - הכרטיס הוא חלונית קבועה משמאל, מן הסרגל העליון ועד המצפן, והתמונה
-        // זזה הצידה (camera.setViewOffset, 90-entry.js viewPane), כדי שמה שמסתכלים עליו יעמוד באמצע מה שנשאר. בטלפון, בהליכה ובמצגת - כמו שהיה
-        const sideOn = !lr && ctx.shared.cardSide === true && !xcard.classList.contains("min") && W >= 900;
+        // PANES_702 (shared/frag/panes.js; עד 28.12.2026 - CARD_SIDE_702): ״ליד התמונה״ - הכרטיס הוא טור קבוע משמאל, מן הסרגל העליון ועד למטה; בטלפון, בהליכה ובמצגת - כמו שהיה
+        const pm = PANES.mode(), sideOn = !lr && pm === "beside" && !xcard.classList.contains("min");
+        PANES.card = !lr && (pm === "auto" || sideOn);
         xcard.classList.toggle("side", sideOn);
         const atLeft = !lr;   // 1.0.1-L: every card at the window's left edge, so that the subject in the middle stays clear; beside the panel only while the presentation's banner (or the walker) holds the left
         xcard.style.left = sideOn ? "0" : atLeft ? "12px" : "";
         xcard.style.right = atLeft ? "auto" : rightGap + "px";
-        const sideW = sideOn ? Math.round(Math.max(300, Math.min(440, W * 0.25))) : 0;
+        const sideW = sideOn ? PANES.cardW() : 0;
         xcard.style.width = sideOn ? sideW + "px" : lr ? Math.max(180, Math.min(340, W - rightGap - lr.right - 8)).toFixed(0) + "px" : "";
-        if (typeof ctx.shared.viewPane === "function") ctx.shared.viewPane(sideW);
+        PANES.sync();
         const barH = ui_barH();   // 1.0.2: 9 px below the bar, as #tm-panel (the old 56 sat flush against the 56 px bar)
         let top = barH + 9;
         // WALK_CARD_470 (the check of F-A-7, 1.12.2026: the card folded at the walk's start stayed at its button's height in the panel - the
@@ -2197,7 +2207,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           }
         }
         if (below > top) top = below;
-        if (sideOn) { top = Math.max(barH, below); xcard.style.height = Math.max(200, foot - top).toFixed(0) + "px"; } else xcard.style.height = "";
+        if (sideOn) { top = Math.max(barH, below); xcard.style.height = Math.max(200, H - top).toFixed(0) + "px"; } else xcard.style.height = "";   // PANES_702: עד תחתית המסך (המצפן והסרגל זזים לצדו)
         xcard.style.top = top.toFixed(0) + "px";
         if (sideOn) xcard.style.maxHeight = "none"; else if (top + h > foot) xcard.style.maxHeight = Math.max(120, foot - top).toFixed(0) + "px";
         if (!xPlacing && typeof ctx.shared.demoBarPlace === "function") { xPlacing = true; try { ctx.shared.demoBarPlace(); } catch (_) {} xPlacing = false; }
@@ -2228,7 +2238,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         xDemo = false; xFeat = null;   // CHIP_KEEPS_DEMO_T
         setXMin(false);
         xcard.style.display = "none";
-        if (typeof ctx.shared.viewPane === "function") ctx.shared.viewPane(0);   // CARD_SIDE_702
+        PANES.sync();   // PANES_702
       };
       // open(title, content, refs, anchor, side, ops?, row?): the content is plain text, or HTML when it starts with a tag (ctx.ui.card); refs = [[label, ref], ...]
       // become links; 1.0.2: ops = the rows whose chips end the card (ids or rows; none from ctx.ui.card.open), row = the table's row that opened it
@@ -2244,6 +2254,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         xRow = row || null;
         xDemo = false; xFeat = null;   // CHIP_KEEPS_DEMO_T (the place's button marks it again when its click started a demonstration)
         renderChips(xOps, xOpsIds, xChipPicked);
+        renderSw(title);   // CARD_SW_702
         renderLinks(title);   // SAME_PLACE_B2 / ORDER_B2
         xAnchor = anchor || null;
         xSide = side || null;
@@ -2252,6 +2263,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         xBody.scrollTop = 0;
         xRefs.scrollTop = 0;
         placeXCard();
+        PANES.peek();   // PANES_702: כשהכרטיס נסתר בצד - כרטיס חדש מוצג חמש שניות
       };
       xClose.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -4275,16 +4287,28 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         return sc;
       };
       const setTheme = setSec("ערכת צבעים");   // האריחים - בבלוק של ערכות הצבעים
+      { const sc = setSec("התפריט וההסברים"); PANES.section(sc); }   // PANES_702: כרגיל, ליד התמונה, או נסתרים בצדדים
       const setRows = setSec("תצוגה");
       setRows.tmDesc = {
         "תוויות": "שמות המקומות, על המודל עצמו.",
         "הכותל המערבי — הדגשה בצבע צף": "הכותל נצבע לשלושים שניות, לפי השיטה שנבחרה, ונכבה מעצמו.",
         "גוון אבן עתיקה": "החומות והלשכות בגוון חם של אבן ישנה. בלי הסימון — אבן בהירה.",
         "קולות בהדגמות": "הקולות שבהדגמות, וגם ב״יום ולילה״.",
-        "ההסברים בחלונית בצד": "ההסבר נפתח בחלונית קבועה משמאל, לכל גובה המסך, והתמונה זזה הצידה. בלי הסימון: כרטיס צף, כרגיל.",
         "התאמה למחשב חלש": "בזמן תנועה, כשהמחשב מתקשה, החדות יורדת מעט. ברגע שעוצרים היא חוזרת במלואה.",
         "איכות גבוהה: צל רך בפינות": "צל רך בפינות, בחיבורים ובתחתית הקירות. במחשב חלש זה עלול להאט את התנועה.",
-        "אור חוזר מהקירות (כבד מאוד)": "אור שחוזר מהקירות ומהזהב אל מה שסביבם. במחשב חלש התנועה תאט מאוד."
+        "אור חוזר מהקירות (כבד מאוד)": "אור שחוזר מהקירות ומהזהב אל מה שסביבם. במחשב חלש התנועה תאט מאוד.",
+        "אור חם וקרני שמש": "בחוץ: אור שמש חם ורך, וקרניים סביב השמש. בתוך ההיכל האור אינו משתנה."
+      };
+      // SET_TIPS_702 (יוני, 28.12.2026, 17:27: ״שבריחוף מעל המתג יהיה הסבר מה הוא עושה - אגב אולי כדאי על כל מתגי ההגדרות״): מה עושה כל מתג, דלוק וכבוי - בריחוף, ליד החלון
+      setRows.tmTip = {
+        "תוויות": "דלוק: מעל כל מקום במודל כתוב שמו. לחיצה על השם פותחת את ההסבר שלו.\nכבוי: התמונה נקייה, בלי שמות. התפריט ממשיך לעבוד כרגיל.",
+        "הכותל המערבי — הדגשה בצבע צף": "מדליקים, והכותל המערבי נצבע לשלושים שניות בצבע בולט, לפי השיטה שנבחרה בתפריט. כך רואים מיד היכן הוא.\nאחר כך הצבע נכבה מעצמו. אפשר גם לכבות מיד.",
+        "גוון אבן עתיקה": "דלוק: החומות והלשכות בגוון חם, כאבן ישנה. האולם, ההיכל וקודש הקדשים נשארים בהירים.\nכבוי: כל האבנים בהירות.\nזהו צבע בלבד. המידות והצורה אינן משתנות.",
+        "קולות בהדגמות": "דלוק: שומעים את קולות ההדגמות: תקיעות, מים, שערים וצעדים. וכן את הקולות שב״יום ולילה״.\nכבוי: הכול בשקט.",
+        "אור חם וקרני שמש": "דלוק: מחוץ לבית אור השמש חם ורך יותר, וסביב השמש נראות קרני אור.\nכבוי: אור יום רגיל.\nבתוך ההיכל האור אינו משתנה בשני המצבים.",
+        "איכות גבוהה: צל רך בפינות": "דלוק: בכל פינה, חיבור ותחתית של קיר נוסף צל עדין, והתמונה עמוקה יותר.\nכבוי: בלי הצל הזה, והתנועה מהירה יותר.\nאם התנועה נעשית איטית, כדאי לכבות.",
+        "אור חוזר מהקירות (כבד מאוד)": "דלוק: האור פוגע בקירות ובזהב, וחוזר אל מה שסביבם.\nכבוי: אור ישיר בלבד.\nזהו המתג הכבד ביותר. הוא מתאים רק למחשב עם כרטיס מסך חזק.",
+        "התאמה למחשב חלש": "דלוק: כשהתנועה נעשית איטית, החדות יורדת מעט כדי שהתנועה תהיה חלקה. ברגע שעוצרים, התמונה חוזרת לחדות מלאה.\nכבוי: חדות מלאה תמיד, גם אם התנועה איטית."
       };
       {
         const ft = document.createElement("div");
@@ -4451,15 +4475,6 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         window.addEventListener("focus", syncS);
         document.addEventListener("visibilitychange", syncS);
       }
-      // CARD_SIDE_702: ״ההסברים בחלונית בצד״ - כבוי כברירת מחדל; נשמר ב־"tm.card.side", מפתח אחד לשני הבתים
-      {
-        const rdC = () => { try { return localStorage.getItem("tm.card.side") === "1"; } catch (_) { return false; } };
-        ctx.shared.cardSide = rdC();
-        const setC = (on) => { ctx.shared.cardSide = !!on; try { localStorage.setItem("tm.card.side", on ? "1" : "0"); } catch (_) {} if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace(); };
-        const inpC = toggleRow("ההסברים בחלונית בצד", ctx.shared.cardSide, setC);
-        const syncC = () => { const o = rdC(); if (o === ctx.shared.cardSide) return; ctx.shared.cardSide = o; if (inpC) inpC.checked = o; if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace(); };
-        window.addEventListener("storage", (e) => { if (!e || e.key == null || e.key === "tm.card.side") syncC(); }); window.addEventListener("focus", syncC); document.addEventListener("visibilitychange", syncC);
-      }
       // WARM_702: ״אור חם וקרני שמש״ - כבוי כברירת מחדל; נשמר ב־"tm.warm", מפתח אחד לשני הבתים. בתוך ההיכל - האור הרגיל
       if (ctx.shared.daytime && typeof ctx.shared.daytime.warm === "function") {
         const DT = ctx.shared.daytime, rdW = () => { try { return localStorage.getItem("tm.warm") === "1"; } catch (_) { return false; } };
@@ -4479,11 +4494,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         let aoOn = rd("tm.hq.ao"), giOn = HQ.giReady ? rd("tm.hq.gi") : false;
         HQ.set(aoOn, giOn);
         const inpAO = toggleRow("איכות גבוהה: צל רך בפינות", aoOn, (on) => { aoOn = on; wr("tm.hq.ao", on); HQ.set(aoOn, giOn); });
-        if (inpAO && inpAO.parentNode) inpAO.parentNode.title = "צל רך בפינות, בחיבורים ובתחתית הקירות. במחשב חלש זה עלול להאט את התנועה.";
         let inpGI = null;
         if (HQ.giReady) {
           inpGI = toggleRow("אור חוזר מהקירות (כבד מאוד)", giOn, (on) => { giOn = on; wr("tm.hq.gi", on); HQ.set(aoOn, giOn); });
-          if (inpGI && inpGI.parentNode) inpGI.parentNode.title = "אור שחוזר מהקירות ומהזהב אל מה שסביבם. כבד מאוד: במחשב חלש התנועה תאט מאוד.";
         }
         const syncHQ = () => {
           const a = rd("tm.hq.ao"), g = HQ.giReady ? rd("tm.hq.gi") : false;
@@ -4719,8 +4732,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           drop();
           let url = "";
           try {
-            ctx.renderer.render(ctx.scene, ctx.camera);
-            url = ctx.renderer.domElement.toDataURL("image/jpeg", 0.9);
+            ctx.shared.viewWhole(() => { ctx.renderer.render(ctx.scene, ctx.camera); url = ctx.renderer.domElement.toDataURL("image/jpeg", 0.9); });   // PANES_702: בלי הזזת הטורים
           } catch (e) {
             console.warn("[ui.js] print picture: " + (e && e.message ? e.message : e));
           }
@@ -4935,7 +4947,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const saveImg = () => {
           if (busy) return;
           let c = null;
-          try { c = imgCanvas(); } catch (e) { console.warn("[ui.js] save picture: " + (e && e.message ? e.message : e)); }
+          try { c = ctx.shared.viewWhole(imgCanvas); } catch (e) { console.warn("[ui.js] save picture: " + (e && e.message ? e.message : e)); }
           closeP();
           if (!c || !c.width || !c.height) { tmToast("התמונה לא נשמרה, נסו שוב"); return; }
           const d = new Date(), p2 = (n) => (n < 10 ? "0" : "") + n;
@@ -5046,7 +5058,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           it.type = "button";
           it.className = "th";
           it.dataset.k = t.k;
-          it.setAttribute("role", "radio");
+          it.setAttribute("role", "radio"); it.dataset.tipT = t.n; it.dataset.tip = "צובע את התפריט, את הכרטיסים ואת הסרגלים.\nהמודל עצמו אינו משתנה.";   // SET_TIPS_702
           const sp = document.createElement("span");
           sp.className = "sp";
           const nm = document.createElement("span");
@@ -5361,14 +5373,20 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const showTip = (el) => {
           const text = el && el.isConnected !== false ? textOf(el) : null;
           if (!text) return;
-          ui_fillSrc(tipEl, text);
+          const tT = el.dataset ? el.dataset.tipT : "", inS = el.closest ? el.closest("#tm-settings") : null; tipEl.classList.toggle("set", !!tT);
+          if (tT) { tipEl.textContent = ""; const b = document.createElement("b"); b.textContent = tT; tipEl.appendChild(b); for (const t of text.split("\n")) { const d = document.createElement("div"), m = /^(דלוק|כבוי): (.*)$/.exec(t); if (m) { const k = document.createElement("i"); k.textContent = m[1] + ":"; d.appendChild(k); d.appendChild(document.createTextNode(" ")); const v = document.createElement("span"); v.textContent = m[2]; d.appendChild(v); } else d.textContent = t; tipEl.appendChild(d); } }   // SET_TIPS_702: שם המתג, ומה הוא עושה
+          else ui_fillSrc(tipEl, text);
           tipEl.style.left = "0px";
           tipEl.style.top = "0px";
           tipEl.style.display = "block";
           const r = el.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight, W = window.innerWidth, H = window.innerHeight;
-          const x = Math.max(6, Math.min(W - tw - 6, r.left + r.width / 2 - tw / 2));
+          let x = Math.max(6, Math.min(W - tw - 6, r.left + r.width / 2 - tw / 2));
           let y = r.top - th - 8;
           if (y < 6) y = Math.min(H - th - 6, r.bottom + 8);
+          if (inS && tT) {   // SET_TIPS_702: ליד חלון ההגדרות, בגובה השורה - לא על השורות שבו
+            const q = inS.getBoundingClientRect(), xr = q.right + 10, xl = q.left - tw - 10;
+            if (xr + tw <= W - 6 || xl >= 6) { x = xl >= 6 ? xl : xr; y = Math.max(ui_barH() + 6, Math.min(H - th - 6, r.top + r.height / 2 - th / 2)); }
+          }
           tipEl.style.left = x.toFixed(0) + "px";
           tipEl.style.top = y.toFixed(0) + "px";
           tipFor = el;
@@ -6593,7 +6611,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (compass.style.transform !== sT) compass.style.transform = sT;
             if (bar.style.transform !== sT) bar.style.transform = sT;
             const pn = document.getElementById("tm-panel");
-            const pOn = !!(pn && pn.style.display !== "none" && getComputedStyle(pn).display !== "none");
+            const pOn = !!(pn && pn.style.display !== "none" && getComputedStyle(pn).display !== "none") && PANES.mode() !== "auto";   // PANES_702: תפריט נסתר בצד - כאילו אינו
             const pr = pOn ? pn.getBoundingClientRect() : null;
             const right = pr && pr.width > 0 ? pr.left - 10 : W - 10;
             const measuring = bar.classList.contains("measuring");
@@ -6628,7 +6646,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               // and the whole bar 8 px over the window's foot and 12 from its left (18 and 22 until now). 22:22: "לא, סרגל צף, כמו סרגל מדידה
               // שאני מפעיל פעם חייב להיות באמצע. אני לא רוצה להסיר את העיניים. רק הסרגל הקבוע" - what floats while a tool is on stays in the
               // middle of the free view: the measuring strip (it takes the tools' place) here, the walk's hint below
-              const mid = (pr && pr.width > 0 ? pr.left : W) / 2;
+              const mid = (PANES.l + (pr && pr.width > 0 ? pr.left : W)) / 2;   // PANES.l - PANES_702
               left = measuring ? Math.max(L2, Math.min(right - w, mid - w / 2)) : L2;
               // BAR_FIT_481: the tools' foot on the dial's foot - one line with the dial and the zoom pill (the caption is above the dial)
               const dl = compass.querySelector(".dial"), dr = dl ? dl.getBoundingClientRect() : null;
@@ -6685,7 +6703,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               }
               el.classList.toggle("dock", docked);
               if (docked) continue;
-              const aR = pr && pr.width > 0 ? pr.left - 8 : W - 8, mid2 = el === hint ? (pr && pr.width > 0 ? pr.left : W) / 2 : br.left + br.width / 2;   // BAR_LEFT_482: the walk's hint in the middle of the free view, a tool's window over the tools
+              const aR = pr && pr.width > 0 ? pr.left - 8 : W - 8, mid2 = el === hint ? (PANES.l + (pr && pr.width > 0 ? pr.left : W)) / 2 : br.left + br.width / 2;   // BAR_LEFT_482: the walk's hint in the middle of the free view, a tool's window over the tools
               let foot = br.top - (lift + 6) * S, aL = foot > cr.top - 8 ? cr.right + 10 : 8;
               let pw = Math.min(392 * P, aR - aL);
               if (pw < 320 * P) { aL = 8; foot = Math.min(foot, cr.top - 10); pw = Math.min(392 * P, aR - aL); }
@@ -6708,7 +6726,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             document.documentElement.classList.toggle("tm-navfit", gap > 0);
             if (gap > 0) document.documentElement.style.setProperty("--tm-nav-gap", gap + "px");
             const toast = document.getElementById("toast");
-            if (toast) toast.style.bottom = Math.round(Hh - Math.min(br.top, cr.top) + 10) + "px";
+            if (toast) { toast.style.bottom = Math.round(Hh - Math.min(br.top, cr.top) + 10) + "px"; toast.style.left = PANES.l || PANES.r ? Math.round((PANES.l + W - PANES.r) / 2) + "px" : ""; }
             if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace();
             if (typeof ctx.shared.walkPadPlace === "function") ctx.shared.walkPadPlace();
           } catch (e) { console.warn("[bar] place:", e && e.message); }

@@ -505,6 +505,7 @@
   var TM_HOUSE1 = "s";   // ENGLISH_702: אות הבית (תקצירי הכרטיסים באנגלית)
   //@@include en-dict
   //@@include english
+  //@@include panes
   //@@include copper
   //@@include vessel-kit
   //@@include cloth-kit
@@ -513,6 +514,7 @@
   //@@include rock-kit
   //@@include chest-kit
   //@@include timber-kit
+  //@@include nikanor
   //@@include furn-kit
   //@@include column-kit
   //@@include goods-kit
@@ -545,7 +547,9 @@
     // 1.5.0: the gates' doors - gold (Middot 2:3 "כל השערים שהיו שם נשתנו להיות של זהב"), and Nikanor's bronze "שנחשתן מצהיב" - a bronze
     // that yellows like gold (Yoma 38a), a little darker and warmer than the gold
     gateGold: new MeshStandardMaterial({ color: 0xF2D27A, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3, emissive: 0x4a3608, emissiveIntensity: 0.3, bumpMap: hammeredTex(), bumpScale: 0.12 }),   // GATE_PANELS_603: זהב מרוקע ביד - גלים קלים
-    nikanorBronze: new MeshStandardMaterial({ color: 0xE7BA5C, metalness: 0.9, roughness: 0.32, envMapIntensity: 1.25, emissive: 0x42300a, emissiveIntensity: 0.28 }),   // 1.8.0 (the user: "יותר דומה לזהב אבל עדיין נחושת"): nearer the gates' gold (0xF2D27A), still a deeper, warmer bronze
+    // NIKANOR_702 (יוני, 28.12.2026: ״נחושת (!) שדומה במקצת לזהב״): נחושת מוצהבת וממורטת; והפיתוחים שעליה - בהירים יותר (עד כאן 0xE7BA5C - כמעט זהב)
+    nikanorBronze: new MeshStandardMaterial({ color: 0xE2914A, metalness: 0.9, roughness: 0.26, envMapIntensity: 1.65, emissive: 0x5a2c10, emissiveIntensity: 0.42, bumpMap: hammeredTex(), bumpScale: 0.1 }),
+    nikanorTrim: new MeshStandardMaterial({ color: 0xEDA85C, metalness: 0.92, roughness: 0.21, envMapIntensity: 1.7, emissive: 0x5a3210, emissiveIntensity: 0.36 }),   // 1.8.0 (the user: "יותר דומה לזהב אבל עדיין נחושת"): nearer the gates' gold (0xF2D27A), still a deeper, warmer bronze
     cedar: std(TEX.cedar, { roughness: 0.8 }),
     pave: std(TEX.pave, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
     paveFine: std(TEX.paveFine, { roughness: 0.6, envMapIntensity: 0.55, bumpScale: 0.35 }),
@@ -635,30 +639,29 @@
   // 1.5.0 (the user: "שער ניקנור למה לא מצויר?" / the gates' doors): two door leaves in a gate's opening, hinged at the jambs and swung
   // into the court by `open` radians. axis "x": the wall runs along x and inward is +z when inward = 1; axis "z": the wall runs along z and
   // inward is +x when inward = 1. (cx, cz) the opening's centre, y its threshold, width x height the opening, thick the leaf, mat its material
-  function doors(parent, { axis = "x", cx = 0, cz = 0, y = 0, width = 10, height = 20, inward = 1, mat, open = 1.0, thick = 0.4, inset = 0 }) {
+  function doors(parent, { axis = "x", cx = 0, cz = 0, y = 0, width = 10, height = 20, inward = 1, mat, open = 1.0, thick = 0.4, inset = 0, dress = null, trimMat = null }) {
     const grp = new Group();
     grp.userData.tmDoors = { inward, open };   // DOORS_TAG_195: the lotteries' night (55-payis.js) shuts every gate and gives it back
     grp.userData.walkDoor = true;   // WALK_DOOR_480: the leaves (and what rides on them) are no wall for the walker (90-entry.js ent_solids)
-    const lw = width / 2 - 0.1;
+    // DOORS_SHUT_702 (יוני, 28.12.2026, 17:10 - ״שהדלתות לא סוגרות את כל הפתח״): שתי הכנפות נפגשות (עד כאן נשאר ביניהן רווח של חמישית אמה, בכל השערים), ופס כיסוי של אותה מתכת על קו המפגש
+    const lw = width / 2 - 0.012;
     for (const s of [-1, 1]) {
-      let geo = uvWorldBox(new BoxGeometry(lw, height - 0.3, thick), lw, height - 0.3, thick);
+      let trim = null, geo = uvWorldBox(new BoxGeometry(lw, height - 0.3, thick), lw, height - 0.3, thick);
       geo.translate(lw / 2, (height - 0.3) / 2, 0);                         // the hinge at the leaf's own x 0
       // GATE_PANELS_603 (חלק ד, מראה מציאותי): כנף של שער אינה לוח חלק - מסגרת בולטת (שני עמודים, וארבעה שלבים לרוחב, והפס של הנחושת באמצע) בשני צדי הכנף,
       // באותו זהב, וביניהם לוחות שקועים. צורת המסגרת ומידותיה - בחירת מודל (צורת הדלתות אינה מתוארת במקורות)
       { const H = height - 0.3, st = Math.min(0.85, lw * 0.17), rl = Math.min(0.8, H * 0.045), rz = 0.16, parts = [geo];
         const bar = (w, h, x, yy) => { for (const sd of [-1, 1]) { const b = uvWorldBox(new BoxGeometry(w, h, rz), w, h, rz); b.translate(x, yy, sd * (thick / 2 + rz / 2)); parts.push(b); } };
         bar(st, H, st / 2, H / 2); bar(st, H, lw - st / 2, H / 2);
-        for (const f of [0, 0.27, 0.73, 1]) bar(lw - 2 * st, rl, lw / 2, Math.min(H - rl / 2, Math.max(rl / 2, f * H)));
-        const DR = tm_doorDress(lw, H, thick, "metal"); if (DR.body) parts.push(DR.body);   // TIMBER_702 (shared/frag/timber-kit.js): טסים, מסמרים וטבעות
+        for (const f of H < 7 && !dress ? [0, 0.46, 1] : [0, 0.27, 0.73, 1]) bar(lw - 2 * st, rl, lw / 2, Math.min(H - rl / 2, Math.max(rl / 2, f * H)));   // (דלת נמוכה - שני לוחות, לא שלושה)
+        if (s < 0) for (const sd of [-1, 1]) { const b = uvWorldBox(new BoxGeometry(0.24, H, 0.1), 0.24, H, 0.1); b.translate(lw - 0.02, H / 2, sd * (thick / 2 + rz + 0.05)); parts.push(b); }   // DOORS_SHUT_702: פס הכיסוי
+        const DR = dress ? dress(lw, H, thick) : tm_doorDress(lw, H, thick, "metal"); if (DR.body) parts.push(DR.body); trim = DR.trim;   // TIMBER_702 (shared/frag/timber-kit.js): טסים, מסמרים וטבעות
         const mg = mergeGeometries(parts, false); if (mg) { for (const q of parts) q.dispose(); geo = mg; } }
       const leaf = new Mesh(geo, mat);
-      leaf.position.set(s * width / 2, 0.15, inset * inward);
+      leaf.position.set(s * width / 2, 0.06, inset * inward);
       leaf.rotation.y = s < 0 ? -open * inward : Math.PI + open * inward;   // the left leaf swings one way, the right the other, both inward
       leaf.castShadow = leaf.receiveShadow = true;
-      // a bronze stud band across each leaf, and a frame (model choices - the doors' look is not described)
-      const band = new Mesh(uvWorldBox(new BoxGeometry(lw - 0.2, 0.35, thick + 0.08), lw - 0.2, 0.35, thick + 0.08), M.bronze);
-      band.position.set(lw / 2, height * 0.5, 0);
-      leaf.add(band);
+      if (dress && trim) { const tr = new Mesh(trim, trimMat || mat); tr.castShadow = tr.receiveShadow = true; leaf.add(tr); }   // NIKANOR_702: פיתוחים מחומר משלהם. (פס הנחושת השטוח שהיה באמצע כל כנף ירד: מאז TIMBER_702 הלוחות המורמים כיסו אותו, ומה שנשאר ממנו נראה כפסים אדומים)
       grp.add(leaf);
     }
     if (axis === "z") grp.rotation.y = Math.PI / 2;

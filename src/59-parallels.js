@@ -1844,6 +1844,7 @@
         ML.parts = { P, T, tentsP, tentsT, housesP, housesT, davidT, fence, tower, pilgrims, gy };
         return ML.parts;
       };
+      const applyGarden = () => { const L = ctx.layers, o = ML.garden !== "in"; if (L.kingGardenOut) L.kingGardenOut.visible = o; if (L.kingGardenIn) L.kingGardenIn.visible = !o; };   // KING_GARDEN_702
       const applyMillo = () => {
         FL.plaza.visible = ML.form === "plaza"; FL.tel.visible = ML.form === "tel"; FL.before.visible = ML.time === "before"; FL.after.visible = ML.time !== "before"; FL.hez.visible = ML.time === "hezekiah";
         FL.fortSep.visible = ML.fortress === "sep"; FL.fortRashi.visible = ML.fortress === "rashi";
@@ -2284,8 +2285,10 @@
           // SHIELD_702 (יוני, 28.12.2026, 11:05: ״אני רוצה עוד!״): מגינים של ממש - גוף קמור מצופה עור, שפה, טבור ומסמרים של נחושת (rock-kit.js tm_shield); עד כאן עיגולים שטוחים
           const SG = tm_shield(), sh = new InstancedMesh(SG.body, new MeshStandardMaterial({ color: 0xffffff, roughness: 0.72 }), 4 * 3 * 5), sh2 = new InstancedMesh(SG.metal, new MeshStandardMaterial({ color: 0x9c7440, roughness: 0.46, metalness: 0.72 }), 4 * 3 * 5), m4 = new Matrix4(), qq = new Quaternion(), e = new Euler(), v = new Vector3(), one = new Vector3(1.02, 1.02, 1.02), SC = [0x7a4428, 0x8a2c1e, 0x5b3620, 0x9a6a34, 0x6d2a22], cl = new Color();
           let n = 0; for (let f = 0; f < 4; f++) for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const a = f * Math.PI / 2, u = (c - 2) * 2.0, y = ty + TH - 6 - r * 3.4; v.set(tx + Math.sin(a) * (TS / 2 + 0.03) + Math.cos(a) * u, y, tz + Math.cos(a) * (TS / 2 + 0.03) - Math.sin(a) * u); qq.setFromEuler(e.set(0, a, 0)); m4.compose(v, qq, one); sh.setMatrixAt(n, m4); sh2.setMatrixAt(n, m4); sh.setColorAt(n, cl.setHex(SC[(f * 7 + r * 3 + c * 2) % 5])); n++; }
-          sh2.castShadow = true; sh2.userData.noPick = sh2.userData.walkNot = true; towerG.add(sh2);
-          sh.castShadow = true; sh.userData.noPick = true; sh.userData.walkNot = true; towerG.add(sh); }
+          // SHIELD_SW_702 (יוני, 28.12.2026, 17:10: ״הוסף מתג וכרטיס למגינים״): המגינים בקבוצה משלהם - features.towerShields; דלוקים מראש
+          const shG = new Group(); shG.name = "towerShields"; shG.visible = ML.shields !== false; towerG.add(shG); ML.shieldG = shG; ML.shieldAt = [tx, ty + TH - 9, tz];
+          sh2.castShadow = true; sh2.userData.noPick = sh2.userData.walkNot = true; shG.add(sh2);
+          sh.castShadow = true; sh.userData.noPick = true; sh.userData.walkNot = true; shG.add(sh); }
         // the stairs down from the city to the pool of the Shiloach (Nehemiah 3:15 "ועד־המעלות היורדות מעיר דויד", after "חומת ברכת השלח
         // לגן־המלך"; the Ralbag there, 3635:56 "הנה מציון שהיא עיר דוד היו יורדות מעלות עד חומת ירושלים") - between two low parapets
         const stairG = new Group(); CG.add(stairG);
@@ -2295,20 +2298,18 @@
           instBoxes(stairG, sl, M2.stoneLight || M2.stone, "irDavidStairs"); instBoxes(stairG, rl, M2.stoneLight || M2.stone, "irDavidStairsRail"); }
         // the king's garden by the pool (decision 161): walled, a court of the king's own within the city - a few trees and bushes, no orchard
         // ("ברכת השלח לגן־המלך", Nehemiah 3:15; the Malbim 3370:85 "והגן והברכה היו תוך חומת העיר")
-        const gardenG = new Group(); CG.add(gardenG);
-        { const G2 = GARDEN_C, gy2 = (x, z) => meshH(x, z), wt = 0.7, wh = 1.9, cx4 = G2.x, cz4 = G2.z, hx4 = G2.w / 2, hz4 = G2.d / 2;
-          for (const [sx, sz, lx, lz] of [[0, -1, G2.w, wt], [0, 1, G2.w, wt], [-1, 0, wt, G2.d - 4], [1, 0, wt, G2.d]]) H2.box(gardenG, lx, wh + 2, lz, M2.stoneLight || M2.stone, cx4 + sx * (hx4 - wt / 2), gy2(cx4 + sx * hx4, cz4 + sz * hz4) - 2, cz4 + sz * (hz4 - wt / 2) + (sx === -1 ? 2 : 0)).name = "irDavidGardenWall";   // (WALK_CITY_483: a fence for the walker - the garden is entered at its opening)
-          const trunkM = new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 }), leafM2 = [0x4f7f3a, 0x3f6f30, 0x5a8a40].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.85 }));
-          const bushM2 = [[0.86, 1.12, 0.62], [0.7, 0.98, 0.52], [1.0, 1.18, 0.7]].map((c) => tm_bushMat(c));   // ROCK_702: שיחים של עלים (עד כאן - כדורים)
-          let q2 = 1610; const r2 = () => (q2 = (q2 * 1664525 + 1013904223) >>> 0) / 4294967296;
-          const n0T = gardenG.children.length;   // CITY_TREES_503: (למטה)
-          for (let i = 0; i < 7; i++) { const x = cx4 + (r2() - 0.5) * (G2.w - 5), z = cz4 + (r2() - 0.5) * (G2.d - 4.5), y = gy2(x, z); const tr = new Mesh(new CylinderGeometry(0.2, 0.28, 3, 6).translate(0, 1.5, 0), trunkM); tr.position.set(x, y, z); gardenG.add(tr); const cn = new Mesh(new SphereGeometry(1.6, 10, 8), leafM2[i % 3]); cn.position.set(x, y + 3.8, z); cn.scale.set(1, 0.85, 1); cn.castShadow = true; gardenG.add(cn); }
-          // CITY_TREES_503 (יוני: ״גם את העצים שבעיר דוד תעשה אמתיים״): מקומות העצים האלה נרשמים, והארמון (60-palace.js, REAL_TREES_503) בונה
-          // בהם עצים אמתיים - גזע, ענפים, עלים ופרי - ומסיר את אלה (גזע וכדור)
-          { const olds = gardenG.children.slice(n0T); ctx.shared.cityTrees = { parent: gardenG, old: olds,
-              spots: olds.filter((m) => m.geometry && m.geometry.type === "CylinderGeometry").map((m) => [m.position.x, m.position.y, m.position.z]) };
-            if (typeof ctx.shared.cityTreesPlant === "function") ctx.shared.cityTreesPlant(ctx.shared.cityTrees); }
-          for (let i = 0; i < 12; i++) { const x = cx4 + (r2() - 0.5) * (G2.w - 3), z = cz4 + (r2() - 0.5) * (G2.d - 3), y = gy2(x, z); const b2 = new Mesh(tm_bushGeo(i % 4 + 1, 40), bushM2[i % 3]); b2.position.set(x, y - 0.05, z); b2.rotation.y = i * 1.3; b2.castShadow = true; b2.scale.set(1.05, 0.95, 1.05); b2.userData.walkNot = true; gardenG.add(b2); } }   // (WALK_CITY_483: the low bushes are not the walker's - an amah of leaves is neither a wall nor a step; the trees are)
+        const gardenG = new Group(); gardenG.name = "kingGardenIn"; CG.add(gardenG); ctx.layers.kingGardenIn = gardenG;
+        // KING_GARDEN_702: הגן שמחוץ לחומה (king-garden.js) - בין החומה שמדרום־מערב ובין המעיין, ושער בין החומותיים נפתח אל השביל שבאמצעו. u - לאורך החומה מן הפינה POLY[6], d - החוצה ממנה
+        { const [ax, az] = POLY[6], [bx, bz] = POLY[5], L = Math.hypot(bx - ax, bz - az), ex = (bx - ax) / L, ez = (bz - az) / L, nx = -ez, nz = ex, u0 = 3, d0 = 2.6, W = 34, D = 30, KG = new Group(); KG.name = "kingGardenOut";
+          let top = -Infinity; for (let i = 0; i <= 6; i++) for (let j = 1; j <= 5; j++) { const u = u0 + W * i / 6, d = d0 + 3 + (D - 3) * j / 5; top = Math.max(top, TH(ax + ex * u + nx * d, az + ez * u + nz * d)); }
+          KG.position.set(ax + ex * u0 + nx * d0, top + 0.08, az + ez * u0 + nz * d0); KG.rotation.y = -Math.atan2(ez, ex); CG.add(KG); ctx.layers.kingGardenOut = KG; ML.gardenOutAt = [ax + ex * (u0 + W / 2) + nx * (d0 + D / 2), top, az + ez * (u0 + W / 2) + nz * (d0 + D / 2)];
+          const spots = tm_kingGarden(KG, { W, D, M2 }), CT = { parent: KG, old: [], spots }; if (typeof ctx.shared.cityTreesPlant === "function") ctx.shared.cityTreesPlant(CT); else (ctx.shared.cityTreesMore = ctx.shared.cityTreesMore || []).push(CT); }
+        applyGarden();
+        // KING_GARDEN_702: גם הגן שבתוך החומה (המלבי״ם) - באותו כלי: גדר, שבילים, ערוגות, ברכה ודשא (עד כאן גדר, שבעה עצים ושיחים על חול). במידות של שש עשיריות, ופתחו לצפון, אל המעלות היורדות מן העיר
+        { const G2 = GARDEN_C, k = 0.62, W = 34, D = 30, hw = W * k / 2, hd = D * k / 2, KI = new Group(); KI.name = "kingGardenInBuilt"; let top = -Infinity; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) top = Math.max(top, meshH(G2.x - hw + W * k * i / 6, G2.z - hd + D * k * j / 6));
+          KI.position.set(G2.x + hw, top + 0.06, G2.z + hd); KI.rotation.y = Math.PI; KI.scale.set(k, 1, k); gardenG.add(KI); const all = tm_kingGarden(KI, { W, D, M2, back: true }), spots = [0, 3, 4, 6, 8, 10].map((i) => [G2.x + hw - all[i][0] * k, top + 0.06, G2.z + hd - all[i][2] * k]);
+          // CITY_TREES_503 (יוני: ״גם את העצים שבעיר דוד תעשה אמתיים״): הארמון (60-palace.js, REAL_TREES_503) נוטע במקומות האלה עצים של ממש
+          ctx.shared.cityTrees = { parent: gardenG, old: [], spots }; if (typeof ctx.shared.cityTreesPlant === "function") ctx.shared.cityTreesPlant(ctx.shared.cityTrees); }
         // David's tombs (decisions 162, 167 b; the coordinator's notes): an opening hewn in the rock - a mass of natural rock against the wall's
         // outer side (an uneven face, the rock's colour, no built wall and no roof), a dark rectangular opening cut in its face, the rolling
         // stone beside it ("עד־נגד קברי דויד ועד־הברכה", Nehemiah 3:16; the Radbaz) - no tunnel. The group's frame: origin on the wall's line, +x out.
@@ -2418,6 +2419,12 @@
         poolAt: () => (ML.poolAt ? [ML.poolAt[0], gyAt(ML.poolAt[0], ML.poolAt[1]), ML.poolAt[1]] : null)   // HEZEKIAH_VIEW_501: המקוה שבין שתי החומות
       };
       applyMillo();
+      const setShields = (on) => { ML.shields = !!on; if (ML.shieldG) ML.shieldG.visible = ML.shields; if (typeof ctx.requestRender === "function") ctx.requestRender(); };
+      (ctx.shared.features = ctx.shared.features || {}).towerShields = { key: "towerShields", timed: false, isOn: () => IR.visible && ML.shields !== false, on: () => { if (!IR.visible) setLayer(true); setShields(true); }, off: () => setShields(false) };   // SHIELD_SW_702
+      (ctx.shared.cardSwitches = ctx.shared.cardSwitches || {})["מגדל דוד — המגינים התלויים עליו"] = [["המגינים שעל המגדל", () => ML.shields !== false, (on) => setShields(on), "דלוק: המגינים תלויים על כתלי המגדל, ״כמגדל דויד״.\nכבוי: המגדל בלי המגינים."]];   // CARD_SW_702
+      ctx.shared.towerShieldsAt = () => ML.shieldAt || [ML.towerAt[0], ridgeH(ML.towerAt[0], ML.towerAt[1]) + 26, ML.towerAt[1]];
+      // KING_GARDEN_702 (יוני, 28.12.2026, 257: ״ג״): out - מחוץ לחומה, מן החומה ועד מי השילוח (תרגום קהלת ב, ה; ברירת המחדל); in - בתוך החומה (מלבי״ם נחמיה ג, יד)
+      ctx.shared.kingGarden = { get mode() { return ML.garden === "in" ? "in" : "out"; }, set(k) { ML.garden = k === "in" ? "in" : "out"; applyGarden(); if (typeof ctx.shared.solidsChanged === "function") ctx.shared.solidsChanged(); if (typeof ctx.requestRender === "function") ctx.requestRender(); return this.mode; } };
       (ctx.shared.features = ctx.shared.features || {}).irDavid = { key: "irDavid", timed: false, isOn: () => IR.visible, on: () => setLayer(true), off: () => setLayer(false) };
       ctx.labels.push({ text: "המלוא — רחבה פנויה לאסיפת העם (רד״ק; ספר השרשים)", x: MILLO_C.x, y: -2, z: MILLO_C.z, size: 2.2, far: 240, layers: ["irDavid", "milloPlaza"] });
       ctx.labels.push({ text: "המלוא — ״הקף חומה נמוכה, וממלאין אותה עפר, וגבה התל באמצע״ (רש״י שמואל ב ה, ט)", x: MILLO_C.x, y: 0, z: MILLO_C.z, size: 2.2, far: 240, layers: ["irDavid", "milloTel"] });
@@ -2429,7 +2436,8 @@
       ctx.labels.push({ text: "מצודת ציון — העיר כולה מצודה (רש״י שמואל ב ה, ו)", x: 105, y: 4, z: 780, size: 2.4, far: 240, layers: ["irDavid", "irFortRashi"] });
       ctx.labels.push({ text: "מגדל דוד — ״הוא מצודת ציון״ (רש״י שיר השירים ד, ד); מגינים על כתליו", x: ML.towerAt[0], y: 27, z: ML.towerAt[1], size: 1.8, far: 240, layers: ["irDavid"] });
       ctx.labels.push({ text: "״המעלות היורדות מעיר דויד״ (נחמיה ג, טו)", x: (STAIR_C.a[0] + STAIR_C.b[0]) / 2 + 6, y: -12, z: (STAIR_C.a[1] + STAIR_C.b[1]) / 2, size: 1.8, far: 240, layers: ["irDavid"] });
-      ctx.labels.push({ text: "גן המלך (נחמיה ג, טו)", x: GARDEN_C.x, y: -14, z: GARDEN_C.z, size: 1.8, far: 240, layers: ["irDavid"] });
+      ctx.labels.push({ text: "גן המלך (נחמיה ג, טו)", x: GARDEN_C.x, y: -14, z: GARDEN_C.z, size: 1.8, far: 240, layers: ["irDavid", "kingGardenIn"] });
+      { const [ax, az] = POLY[6], [bx, bz] = POLY[5], L = Math.hypot(bx - ax, bz - az), ex = (bx - ax) / L, ez = (bz - az) / L; ctx.labels.push({ text: "גן המלך — ״מן שור קרתא דבירושלם עד כיף מיא דשילוח״ (תרגום קהלת ב, ה)", x: ax + ex * 20 - ez * 18, y: -15, z: az + ez * 20 + ex * 18, size: 1.8, far: 240, layers: ["irDavid", "kingGardenOut"] }); }   // KING_GARDEN_702
       ctx.labels.push({ text: "קברי בית דוד — מחוץ לחומה (רדב״ז)", x: TOMBS_AT[0], y: -20.5, z: TOMBS_AT[1], size: 1.8, far: 240, layers: ["irDavid"] });   // low, over the rock - apart from the garden's label
       ctx.labels.push({ text: "ברכת השלח — בתוך החומה (מלבי״ם)", x: POOL_AT[0], y: -12, z: POOL_AT[1], size: 1.8, far: 240, layers: ["irDavid"] });
       ctx.labels.push({ text: "המשנה — לשיטת ״יש שפותרים״ ברש״י (מלכים ב כב, יד): ״בין שתי החומות, שהיא משנה לעיר״", x: -17, y: -14, z: 800, size: 1.6, far: 240, layers: ["irDavid", "irHezekiah"] });

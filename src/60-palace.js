@@ -1358,21 +1358,29 @@
     // stretch at that level to the gate of the king's own court (x 99..107). All of almug on bodies down to the ground, a railing where one
     // may fall. (Until now one wedge, 16 wide, on a stone causeway.) The widths, the turn's side and the measures - model choices.
     // TIMBER_702: פני המשטחים - קרשים, ובצדדים הגלויים - שלד של עמודים וקורות ולוחות (עד כאן תיבות חלקות)
-    const ascentDecks = (grp, mat, yT, yM) => { const zm = (NZ + TZ0) / 2, B0 = -21; tm_deckDress(grp, { x0: 98, x1: 108, z0: NZ, z1: zm, y: yT, mat, sides: { E: B0, S: Y }, name: "ascGate" }); tm_deckDress(grp, { x0: 75, x1: 83, z0: NZ, z1: TZ0, y: yM, mat, along: "x", sides: { W: B0 }, name: "ascTurn" }); tm_deckDress(grp, { x0: 98, x1: 108, z0: zm, z1: TZ0, y: Y, mat, sides: { E: B0 }, name: "ascLow" }); };
+    // ASC_CLEAR_702 (יוני, 28.12.2026, 17:10, על תמונת העלייה: ״למה אין סימטריה בין הגדר/כבש - משהו נתקע שם״): המהלך השני והמשטח שבמערב נשענו על חומת חצר המלך, וקורת הארז שבראשה נראתה כנכנסת לתוכם. עכשיו
+    // העלייה עומדת בפני עצמה - רווח של אמה וחצי (TZE) בינה לבין החומה, כרווח שמצפונה; ורק המשטח שלפני השער מגיע עד החומה. בשני צדי כל מהלך וסביב כל משטח - אותה קורת שפה נמוכה (אינה מעקה). בחירת מודל
+    const TZE = TZ0 - 1.5;
+    const ascentDecks = (grp, mat, yT, yM) => { const zm = (NZ + TZE) / 2, B0 = -21, xa = 83, xb = 98; tm_deckDress(grp, { x0: 98, x1: 108, z0: NZ, z1: zm, y: yT, mat, sides: { E: B0, S: Y }, name: "ascGate" }); tm_deckDress(grp, { x0: 75, x1: 83, z0: NZ, z1: TZE, y: yM, mat, along: "x", sides: { W: B0, S: B0 }, name: "ascTurn" }); tm_deckDress(grp, { x0: 98, x1: 108, z0: zm, z1: TZ0, y: Y, mat, sides: { E: B0 }, name: "ascLow" }); tm_deckDress(grp, { x0: xa, x1: xb, z0: zm, z1: TZE, y: Y, mat, sides: { S: B0 }, noDeck: true, name: "ascRunB" });
+      const E = [], cw = 0.34, ch = 0.5, up = 0.26, dy = yT - yM, L = Math.hypot(xb - xa, dy), a = Math.atan2(dy, xb - xa), flat = (x0, x1, z0, z1, y) => E.push((x1 - x0 > z1 - z0 ? tm_plank(x1 - x0, ch, cw) : tm_plank(cw, ch, z1 - z0)).translate((x0 + x1) / 2, y + up - ch / 2, (z0 + z1) / 2)), run = (z, y0, s) => E.push(tm_plank(L + 0.3, ch, cw).rotateZ(s * a).translate((xa + xb) / 2, y0 + dy / 2 + up - ch / 2 + 0.25, z));
+      for (const z of [NZ + cw / 2, zm - cw / 2]) run(z, yM, 1); for (const z of [zm + cw / 2, TZE - cw / 2]) run(z, Y, -1);   // שני צדי כל מהלך
+      flat(75, 83, NZ, NZ + cw, yM); flat(75, 83, TZE - cw, TZE, yM); flat(75, 75 + cw, NZ + cw, TZE - cw, yM);   // המשטח שבמערב
+      flat(98, 108, zm - cw, zm, yT); flat(108 - cw, 108, NZ, zm - cw, yT); flat(108 - cw, 108, zm, TZ0, Y);   // המשטח שלפני שער הר הבית, והמשטח שלפני שער החצר
+      const m = new Mesh(tm_mgI(E), mat); m.castShadow = m.receiveShadow = true; m.name = "ascEdges"; m.userData.walkNot = m.userData.noPick = true; grp.add(m); };
     const almugG = new Group();
     almugG.name = "ascentAlmug";
     g.add(almugG);
     const landZ0 = NZ;
     {
       const almug = M.almug || M.cedar;
-      const yTop = LV.HAR + LIP, yMid = (yTop + Y) / 2, half = yTop - yMid, ZM = (NZ + TZ0) / 2;   // the two runs' strips: z 335..343.75 and 343.75..352.5
+      const yTop = LV.HAR + LIP, yMid = (yTop + Y) / 2, half = yTop - yMid, ZM = (NZ + TZE) / 2;   // the two runs' strips: z 335..343 and 343..351 (ASC_CLEAR_702)
       const BOT = -30, XL = 75, XA = 83, XB = 98, XE = 108;
       H.box(almugG, XE - XB, yTop - BOT, ZM - NZ, almug, (XB + XE) / 2, BOT, (NZ + ZM) / 2);        // the landing at the gate
-      H.box(almugG, XA - XL, yMid - BOT, TZ0 - NZ, almug, (XL + XA) / 2, BOT, (NZ + TZ0) / 2);      // the landing to turn on
+      H.box(almugG, XA - XL, yMid - BOT, TZE - NZ, almug, (XL + XA) / 2, BOT, (NZ + TZE) / 2);      // the landing to turn on
       H.box(almugG, XE - XB, Y - BOT, TZ0 - ZM, almug, (XB + XE) / 2, BOT, (ZM + TZ0) / 2);         // the stretch at the terrace's level
       ascentDecks(almugG, almug, yTop, yMid);
       H.ramp(almugG, { x: XB, y: yTop, z: (NZ + ZM) / 2, dir: "W", width: ZM - NZ, rise: half, slope: 3, mat: almug, base: yTop - half - BOT, name: "ascentRunA" });
-      H.ramp(almugG, { x: XA, y: yMid, z: (ZM + TZ0) / 2, dir: "E", width: TZ0 - ZM, rise: half, slope: 3, mat: almug, base: Y - BOT, name: "ascentRunB" });
+      H.ramp(almugG, { x: XA, y: yMid, z: (ZM + TZE) / 2, dir: "E", width: TZE - ZM, rise: half, slope: 3, mat: almug, base: Y - BOT, name: "ascentRunB" });
       const parts = [];
       const railLine = (x0, z0, x1, z1, y) => {
         const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2));
@@ -1382,14 +1390,15 @@
       railLine(XB + 0.2, ZM - 0.2, XE - 0.2, ZM - 0.2, yTop);     // the gate's landing: over the stretch below (10 amot)
       railLine(XE - 0.2, NZ + 0.3, XE - 0.2, ZM - 0.2, yTop);     // and its east side
       railLine(XE - 0.2, ZM + 0.2, XE - 0.2, TZ0 - 0.2, Y);       // the stretch's east side
-      railLine(XL + 0.2, NZ + 0.3, XL + 0.2, TZ0 - 0.2, yMid);    // the turning landing's west side
-      railLine(XL + 0.2, TZ0 - 0.2, XA, TZ0 - 0.2, yMid);         // and its south side (the king's court's wall below it)
+      railLine(XL + 0.2, NZ + 0.3, XL + 0.2, TZE - 0.2, yMid);    // the turning landing's west side
+      railLine(XL + 0.2, TZE - 0.2, XA, TZE - 0.2, yMid);         // and its south side
+      railLine(XL + 0.2, NZ + 0.2, XA, NZ + 0.2, yMid);           // and its north side
       const rm = new Mesh(mergeGeometries(parts), almug); rm.castShadow = true; rm.name = "ascentRails"; almugG.add(rm);
-      ctx.shared.kingAscent = { gate: [103, yTop, (NZ + ZM) / 2], runA: [XB, XA, (NZ + ZM) / 2], turn: [(XL + XA) / 2, yMid, ZM], runB: [XA, XB, (ZM + TZ0) / 2], court: [103, Y, TZ0], yTop, yMid, yLow: Y };
+      ctx.shared.kingAscent = { gate: [103, yTop, (NZ + ZM) / 2], runA: [XB, XA, (NZ + ZM) / 2], turn: [(XL + XA) / 2, yMid, ZM], runB: [XA, XB, (ZM + TZE) / 2], court: [103, Y, TZ0], yTop, yMid, yLow: Y };
       // ASC_WALK_702 (דיווח, 27.12.2026: ״במדרגות שבין הר הבית לבית המלך יש מקום שבמצב הליכה הוא מועד לנפילה, בין הגרם הראשון לשני, שאין משם אפשרות לעלות״): לרש״י אין מעקה, ומי שסטה נפל אל בין
       // העלייה לחומת חצר המלך. קירות שקופים בשפות הגלויות, להולך בלבד, בכל שלוש הקריאות
       { const inv = new MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false }), e = 0.1, wl = (x0, x1, z0, z1, y0, y1) => { const q = new Mesh(new BoxGeometry(Math.max(0.06, x1 - x0), y1 - y0, Math.max(0.06, z1 - z0)), inv); q.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); q.userData.noPick = q.userData.walkFloor = true; q.name = "ascentWalkBar"; g.add(q); };
-        wl(XA, XE, ZM, ZM, Y + 0.4, yTop + 4.5); wl(XL, XB, TZ0 - e, TZ0 - e, Y - 1, yMid + 4.5); wl(XL + e, XL + e, NZ, TZ0, yMid - 1, yMid + 4.5); wl(XE - e, XE - e, NZ, ZM, yTop - 1, yTop + 4.5); wl(XE - e, XE - e, ZM, TZ0, Y - 1, Y + 4.5); }
+        wl(XA, XE, ZM, ZM, Y + 0.4, yTop + 4.5); wl(XL, XB, TZE - e, TZE - e, Y - 1, yMid + 4.5); wl(XB, XB, TZE, TZ0, Y - 1, Y + 4.5); wl(XL + e, XL + e, NZ, TZE, yMid - 1, yMid + 4.5); wl(XE - e, XE - e, NZ, ZM, yTop - 1, yTop + 4.5); wl(XE - e, XE - e, ZM, TZ0, Y - 1, Y + 4.5); }
       lbl("העלייה מבית המלך — מעצי אלמוגים, בלי מעלות, ובה מעקה (רלב״ג, מלבי״ם, אברבנאל)", 90, 8, (landZ0 + TZ0) / 2, 5);
       palLabels[palLabels.length - 1].layers = ["palace", "ascentAlmug"];
       delete palLabels[palLabels.length - 1].layer;
@@ -1409,22 +1418,22 @@
     g.add(ascRashi); g.add(ascRadak);
     {
       const A = ctx.shared.kingAscent, yTop = A.yTop, yMid = A.yMid, BOT = -30, XL = 75, XA = 83, XB = 98, XE = 108;
-      const ZM = (NZ + TZ0) / 2, half = yTop - yMid;
+      const ZM = (NZ + TZE) / 2, half = yTop - yMid;
       const build = (grp, mat) => {
         H.box(grp, XE - XB, yTop - BOT, ZM - NZ, mat, (XB + XE) / 2, BOT, (NZ + ZM) / 2);
-        H.box(grp, XA - XL, yMid - BOT, TZ0 - NZ, mat, (XL + XA) / 2, BOT, (NZ + TZ0) / 2);
+        H.box(grp, XA - XL, yMid - BOT, TZE - NZ, mat, (XL + XA) / 2, BOT, (NZ + TZE) / 2);
         H.box(grp, XE - XB, Y - BOT, TZ0 - ZM, mat, (XB + XE) / 2, BOT, (ZM + TZ0) / 2);
         // run A: from the turning landing (x 83, yMid) up EAST to the gate's landing (x 98, yTop); run B: from the stretch (x 98, Y) up WEST to the turning landing
         H.box(grp, XB - XA, yMid - BOT, ZM - NZ, mat, (XA + XB) / 2, BOT, (NZ + ZM) / 2);
-        H.box(grp, XB - XA, Y - BOT, TZ0 - ZM, mat, (XA + XB) / 2, BOT, (ZM + TZ0) / 2);
+        H.box(grp, XB - XA, Y - BOT, TZE - ZM, mat, (XA + XB) / 2, BOT, (ZM + TZE) / 2);
         H.stairs(grp, { width: ZM - NZ, totalRise: half, steps: 10, dir: "E", x: XA, y: yMid, z: (NZ + ZM) / 2, tread: (XB - XA) / 10, mat });
-        H.stairs(grp, { width: TZ0 - ZM, totalRise: half, steps: 10, dir: "W", x: XB, y: Y, z: (ZM + TZ0) / 2, tread: (XB - XA) / 10, mat });
+        H.stairs(grp, { width: TZE - ZM, totalRise: half, steps: 10, dir: "W", x: XB, y: Y, z: (ZM + TZE) / 2, tread: (XB - XA) / 10, mat });
       };
       build(ascRashi, M.almug || M.cedar); ascentDecks(ascRashi, M.almug || M.cedar, yTop, yMid);
       build(ascRadak, M.stoneSmooth);
       // Radak's almug pillars "לסמיכת התקרות": a row on each long side of both runs, and a ceiling of almug over each run, sloping with it
       const almug = M.almug || M.cedar, posts = [];
-      const runs = [{ z0: NZ, z1: ZM, yA: yMid, yB: yTop, up: 1 }, { z0: ZM, z1: TZ0, yA: Y, yB: yMid, up: -1 }];
+      const runs = [{ z0: NZ, z1: ZM, yA: yMid, yB: yTop, up: 1 }, { z0: ZM, z1: TZE, yA: Y, yB: yMid, up: -1 }];
       for (const r of runs) {
         for (let i = 0; i <= 5; i++) {
           const x = XA + 0.3 + (XB - XA - 0.6) * i / 5, f = r.up > 0 ? i / 5 : 1 - i / 5, yb = r.yA + (r.yB - r.yA) * f;
@@ -3578,7 +3587,7 @@
           if (CT.old) CT.old.forEach((m) => { m.visible = false; if (m.parent) m.parent.remove(m); });
         } };
       ctx.shared.cityTreesPlant = plantCity;
-      plantCity(ctx.shared.cityTrees);
+      plantCity(ctx.shared.cityTrees); (ctx.shared.cityTreesMore || []).forEach(plantCity);   // KING_GARDEN_702: גם הגן שמחוץ לחומה
       for (const k of KEYS) {
         if (!items[k]) continue;
         const G = spGeo(k), o = SP[k];

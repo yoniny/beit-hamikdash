@@ -760,8 +760,11 @@
         c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64);
       }
       const htx = new CanvasTexture(hcv); htx.colorSpace = SRGBColorSpace;
-      const jarG = new LatheGeometry([[0, 0], [0.16, 0], [0.24, 0.12], [0.25, 0.34], [0.14, 0.52], [0.1, 0.6], [0.13, 0.66], [0, 0.66]].map(([r, y]) => new Vector2(r, y)), 12);
-      const jarM = new MeshStandardMaterial({ color: 0xb06a3c, roughness: 0.85 });
+      // SIMCHA_JAR_702 (יוני, 28.12.2026, 17:18: ״האם עברת על כלל האלמנטים (לדוג׳ המנורות של שמחת בית השואבה) לריאליזם?״): כד של חרס - כרס, צוואר, שפה מעובה וחלל, שתי ידיות וחריצי אובניים, ושמן בתוכו
+      // (עד כאן - שמונה טבעות של צבע אחד). הגובה, רוחב הכרס והפה - כמו שהיו: הידיים אוחזות בהם (youthArms)
+      const jarG = (() => { const b = tm_ringBody([[0.01, 0], [0.13, 0], [0.145, 0.014], [0.17, 0.05], [0.218, 0.12], [0.243, 0.2], [0.25, 0.28], [0.246, 0.35], [0.22, 0.43], [0.172, 0.5], [0.126, 0.55], [0.104, 0.59], [0.103, 0.618], [0.122, 0.64], [0.136, 0.652], [0.13, 0.662], [0.106, 0.655], [0.09, 0.625], [0.09, 0.59], [0.11, 0.555], [0.01, 0.553]], 30, (a, u, i) => 1 + (i > 2 && i < 10 ? 0.012 * Math.sin(i * 2.6 + 0.6 * Math.sin(a * 2)) : 0), null, [3, 3]), G = [b];
+        for (const s of [-1, 1]) G.push(tm_vkTube([[s * 0.1, 0.6, 0], [s * 0.17, 0.622, 0], [s * 0.215, 0.575, 0], [s * 0.222, 0.5, 0], [s * 0.196, 0.445, 0]], (u) => 0.021 + 0.006 * Math.abs(u - 0.5), { rad: 8, seg: 14 })); return tm_mgI(G); })();
+      const jarM = tm_rockMat(0xb8744a, { roughness: 0.78, bumpScale: 0.8 });
       const YS = 1.3;
       const LAMP = { at: "mid", form: "rashi" };
       const SET = {};
@@ -819,9 +822,10 @@
         });
         {
           const mm = new Matrix4(), q = new Quaternion(), e = new Euler(), vp = new Vector3(), vs = new Vector3(1, 1, 1);
-          const rI = new InstancedMesh(new BoxGeometry(0.14, railLen, 0.14), M2.cedar, rails.length);
+          // LADDER_702: עמודי הסולם - עץ מקורצף, סיביו לאורכו; השלבים - מוטות עגולים שעוברים בעמודים (עד כאן - תיבות)
+          const rI = new InstancedMesh(tm_vkBox(0.15, 0.13, 0.03, [[0.015, 0], [0, 0.02], [0, railLen - 0.02], [0.015, railLen]], { top: true, bot: true, grain: true }).translate(0, -railLen / 2, 0), M2.cedar, rails.length);
           rails.forEach(([x, y, z, yaw, t], i) => { e.set(0, 0, 0); q.setFromEuler(e.set(-t, yaw, 0, "YXZ")); mm.compose(vp.set(x, y, z), q, vs); rI.setMatrixAt(i, mm); });
-          const gI = new InstancedMesh(new BoxGeometry(1.0, 0.09, 0.09), M2.cedar, rungs.length);
+          const gI = new InstancedMesh(tm_woodUV(new CylinderGeometry(0.046, 0.046, 1.24, 9).rotateZ(Math.PI / 2), 1.24, 0.1, 0.1), M2.cedar, rungs.length);
           rungs.forEach(([x, y, z, yaw], i) => { q.setFromEuler(e.set(0, yaw, 0, "YXZ")); mm.compose(vp.set(x, y, z), q, vs); gI.setMatrixAt(i, mm); });
           for (const im of [rI, gI]) { im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.receiveShadow = true; im.userData.noPick = true; G.add(im); }
         }
@@ -846,7 +850,7 @@
             const jar = new Mesh(jarG, jarM); jar.position.set(0, 1.05 * YS, 0.36 * YS); jar.castShadow = true; YG.add(jar);
             // the oil's stream from the jar's mouth into the cup (SIMCHA_POUR_214): a thin rod, set every frame of the pouring
             const run = new Mesh(new CylinderGeometry(0.035, 0.05, 1, 8, 1, true).translate(0, -0.5, 0), oilM); run.visible = false; run.userData.noPick = true; run.userData.noWarp = true;   /* POUR_NOWARP_700 (יוני, 20.12.2026: ״השמן יוצא מחוץ לספלים של פרחי כהונה״): מקומו נקבע בכל פריים מפי הכד כפי שהוא מוצג (אחרי הזזת המידות) - ואז הוזז שוב כיחידה קטנה, אל מחוץ לספל */ G.add(run);
-            S.youths.push({ G: YG, jar, foot, top, cup: k, run, cx, cz, nR });
+            S.youths.push({ G: YG, jar, foot, top, cup: k, run, cx, cz, nR, lean: (RB - RT) / LH, front: 0, hand: 1.98 }); jar.position.set(-0.62, 1.23, -0.04);   // YOUTH_CLIMB_702
           });
           // YOUTH_HOLD_700: זרועות אחת לכל פרחי הכהונה של המערכה (PP.rig, InstancedMesh אחד לכל חלק). ההזזה של המידות מזיזה את YG
           // כיחידה (58-warp U), ולכן הזרועות - שאינן בתוך YG - מחושבות מ־YG.matrix (המוזז) בכל פריים שהמערכה נראית (youthArms)
@@ -896,7 +900,9 @@
       // YOUTH_HOLD_700: הזרועות של פרחי הכהונה - כפות הידיים על שני צדי הכד (בשלוש עשיריות מגובהו, מחוץ לכרסו), לפי מקום הכד וסיבובו
       // עצמם (לא jar.matrix); שתי עצמות, 0.33 ו־0.30 ביחידות הדמות (הזרוע של הערכה, כמו אצל האוכלים), המרפק החוצה ולמטה
       const _yq = new Quaternion(), _ym = new Matrix4(), _yM = new Matrix4(), _ySc = new Matrix4().makeScale(YS, YS, YS), _y1 = new Vector3(1, 1, 1);
-      const _yS = new Vector3(), _yP = new Vector3(), _yU = new Vector3(), _yE = new Vector3(), _yW = new Vector3(), _yN = new Vector3();
+      const _yS = new Vector3(), _yP = new Vector3(), _yU = new Vector3(), _yE = new Vector3(), _yW = new Vector3(), _yN = new Vector3(), _yH = new Vector3();
+      // YOUTH_CLIMB_702: מקום הכד - על המותן הימנית (f 0) או לפניו (f 1); lift - הרמתו אל הספל
+      const jarAt = (Y, f, lift, pour) => { Y.front = f; Y.jar.rotation.x = 1.3 * pour; Y.jar.position.set(-0.62 * (1 - f), 1.23 + (1.05 * YS - 1.23) * f + 0.36 * lift * YS, -0.04 + (0.36 * YS + 0.04) * f); };
       const youthArms = (C) => {
         if (!C || !C.rig) return;
         const L1 = 0.33, L2 = 0.3;
@@ -904,16 +910,21 @@
           Y.G.updateMatrix();
           _yM.multiplyMatrices(Y.G.matrix, _ySc);
           _ym.compose(Y.jar.position, _yq.setFromEuler(Y.jar.rotation), _y1);
+          // YOUTH_CLIMB_702 (יוני, 28.12.2026, 17:18 - מעבר על מנורות השמחה; הכלל: ״שכל יד תאחז בכלי, ושכלי שביד לא ייכנס לתוך קיר...״): בעלייה ובירידה הכד על מותנו הימנית, ויד ימין מקיפה אותו; ויד שמאל אוחזת
+          // בעמוד הסולם, ועולה לפני הרגליים (עד כאן החזיק את הכד לפניו בשתי ידיו, והכד עבר בתוך שלבי הסולם). f - כמה הכד לפניו (0 - על המותן, 1 - לפניו, לשפיכה)
+          const f = Y.front || 0;
           for (const sd of [1, -1]) {
             _yS.set(sd * 0.245, 1.708, 0);
-            _yP.set(sd * 0.27, 0.3, 0.02).applyMatrix4(_ym).multiplyScalar(1 / YS);   // כף היד, ביחידות הדמות
+            _yP.set(sd * 0.27, 0.3, 0.02); if (sd < 0) _yP.lerp(_yH.set(-0.09, 0.27, 0.262), 1 - f); _yP.applyMatrix4(_ym);
+            if (sd > 0 && f < 1) { const hy = Y.hand == null ? 1.98 : Y.hand; _yP.lerp(_yH.set(0.5, Math.max(1.5, hy), 0.235 + Y.lean * Math.max(1.5, hy)), 1 - f); }
+            _yP.multiplyScalar(1 / YS);   // כף היד, ביחידות הדמות
             _yU.subVectors(_yP, _yS).normalize();
             _yW.copy(_yP).addScaledVector(_yU, -0.07);   // פרק היד - מעט לפני כף היד (היד נמשכת לאורך האמה)
             _yU.subVectors(_yW, _yS);
             const D = Math.min(L1 + L2 - 1e-3, _yU.length());
             _yU.normalize();
             const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-            _yN.set(sd, -0.6, -0.2); _yN.addScaledVector(_yU, -_yN.dot(_yU)).normalize();
+            _yN.set(sd, -0.6, -0.2); if (sd < 0) _yN.lerp(_yH.set(-0.4, -0.25, 0.85), 1 - f); _yN.addScaledVector(_yU, -_yN.dot(_yU)).normalize();
             _yE.copy(_yS).addScaledVector(_yU, a).addScaledVector(_yN, h);
             _yW.copy(_yS).addScaledVector(_yU, D);
             C.rig.arm(i, sd, _yM, _yS, _yE, _yW);
@@ -924,13 +935,13 @@
       const pose = (t) => {
         const C = cur(), F = FORM[C.form];
         const up = ss(1.5, 11.5, t) * (1 - ss(14.5, 23, t)), pour = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 11.5) / 2)));
-        const lift = ss(10.9, 11.5, t) * (1 - ss(13.5, 14.2, t));
+        const lift = ss(11.15, 11.6, t) * (1 - ss(13.5, 14.1, t)), front = ss(11.05, 11.6, t) * (1 - ss(13.55, 14.35, t));
         for (const Y of C.youths) {
           // LADDER_RUNG_700: עולה ויורד שלב שלב - עומד על שלב, ועובר אל הבא (עד כאן החליק לאורך הסולם, ורגליו בין השלבים)
           const nq = up * (Y.nR || 1), nb = Math.floor(nq + 1e-6), ue = Math.min(1, (nb + ss(0.45, 1, nq - nb)) / (Y.nR || 1));
           Y.G.position.set(Y.foot[0] + (Y.top[0] - Y.foot[0]) * ue, Y.foot[1] + (Y.top[1] - Y.foot[1]) * ue, Y.foot[2] + (Y.top[2] - Y.foot[2]) * ue);
-          Y.jar.rotation.x = 1.3 * pour;
-          Y.jar.position.y = (1.05 + 0.36 * lift) * YS;
+          jarAt(Y, front, lift, pour);
+          { const LHr = F.TOPY - 0.6 - Y0, by = ue * Y.nR * 0.9; Y.hand = Math.min(1.98 + 0.9 * (nb + ss(0, 0.45, nq - nb)) - by, LHr - 0.06 - by); }   // היד על עמוד הסולם: עולה לפני הגוף, ונשארת במקומה כשהוא עולה
           const on = pour > 0.35;
           if (Y.run.visible !== on) Y.run.visible = on;
           if (on) {
@@ -944,11 +955,11 @@
         C.oils.forEach((o) => { o.visible = t >= 12.3; });
         const lit = (i) => t >= 13.5 + (i % 4) * 0.25;
         C.flames.forEach((f, i) => { f.visible = lit(i); });
-        C.halos.forEach((h, i) => { h.visible = t >= 13.6 + i * 0.15; });
+        const nk = SH.daytime && typeof SH.daytime.nightK === "function" ? SH.daytime.nightK() : 0; C.halos.forEach((h, i) => { h.visible = t >= 13.6 + i * 0.15; h.material.opacity = 0.1 + 0.9 * nk; h.scale.setScalar(7 + 9 * nk); });   // HALO_DAY_702: ההילה הגדולה - בלילה; ביום רק זוהר קטן סביב הלהבות (עד כאן - ארבעה עיגולים לבנים על השמים)
         youthArms(C);   // YOUTH_HOLD_700
         caps(t);
       };
-      const resetSet = (C) => { for (const Y of C.youths) { Y.G.position.set(Y.foot[0], Y.foot[1], Y.foot[2]); Y.jar.rotation.x = 0; Y.jar.position.y = 1.05 * YS; Y.run.visible = false; } C.oils.forEach((o) => { o.visible = false; }); C.flames.forEach((f) => { f.visible = false; }); C.halos.forEach((h) => { h.visible = false; }); };
+      const resetSet = (C) => { for (const Y of C.youths) { Y.G.position.set(Y.foot[0], Y.foot[1], Y.foot[2]); jarAt(Y, 0, 0, 0); Y.hand = 1.98; Y.run.visible = false; } youthArms(C); C.oils.forEach((o) => { o.visible = false; }); C.flames.forEach((f) => { f.visible = false; }); C.halos.forEach((h) => { h.visible = false; }); };
       // Cleanup must not build an unseen set: leaving another place or changing a roof can stop these lamps before first use.
       const reset = () => { caps(-1); D.t0 = -1; if (S) resetSet(S); };
       // SIMCHA_STOP_211 (the function review, F1-06 / F1-07; U-50): stop / pause / resume / restart, an entry in demoStops, and the two
@@ -2423,8 +2434,9 @@
       const flameM = T0 ? new SpriteMaterial({ map: T0.flame, transparent: true, depthWrite: false, blending: AdditiveBlending }) : null;
       const haloM = T0 ? new SpriteMaterial({ map: T0.halo, transparent: true, depthWrite: false, blending: AdditiveBlending }) : null;
       const FLS = [];   // every torch's flame (they flicker)
-      const stickG = new CylinderGeometry(0.045, 0.06, 1.6, 6).translate(0, 0.8, 0);
-      const headG = new CylinderGeometry(0.11, 0.075, 0.3, 8).translate(0, 1.72, 0);
+      // TORCH_702: מקל של ענף - לא ישר לגמרי, ובו שני מפרקים; ובראשו סמרטוטים כרוכים וטבולים, קשורים בחוט (עד כאן - גליל שש צלעות ועליו גליל). המידות - כמו שהיו
+      const stickG = tm_woodUV(tm_ringBody([[0.01, 0], [0.05, 0.004], [0.058, 0.03], [0.056, 0.3], [0.064, 0.42], [0.055, 0.52], [0.052, 0.9], [0.06, 1.02], [0.05, 1.12], [0.046, 1.6], [0.01, 1.61]], 9, () => 1, (q, a, u) => { q[0] += 0.012 * Math.sin(u * 7); q[2] += 0.009 * Math.cos(u * 9); }, [1, 1]), 0.1, 1.6, 0.1);
+      const headG = tm_mgI([tm_ringBody([[0.01, 1.545], [0.05, 1.55], [0.078, 1.59], [0.1, 1.65], [0.113, 1.72], [0.115, 1.78], [0.103, 1.84], [0.07, 1.885], [0.01, 1.9]], 20, (a, u, i) => 1 + 0.075 * Math.sin(3 * a + i * 2.4) + 0.04 * Math.sin(7 * a - i * 1.7), null, [2, 2]), ...[1.575, 1.66, 1.75].map((y, i) => new TorusGeometry([0.072, 0.112, 0.12][i], 0.011, 5, 18).rotateX(Math.PI / 2 + 0.16 * (i - 1)).translate(0, y, 0))]);
       // a torch: the stick, its pitch-head and the fire on it - LIVE_FIRE_304 (the user, 20:43: "האש בלפידים צריכה להיות ממש חיה. אש
       // אש אמיתית"): the altar's live fire (40-altar.js, ctx2.shared.liveFlame), and round it a warm glow; its foot at the group's origin
       const torch = (big, fy = 2.25) => {

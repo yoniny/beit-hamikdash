@@ -27,7 +27,7 @@
   // מגילה פתוחה על שולחן: היריעה, ומשני צדיה הגלילים. ax "x" - הגלילים לאורך x
   function har_openScroll(tmp, H, q, x, y, z, w, d, ax) {
     H.box(tmp, w, 0.035, d, q.paper, x, y, z);
-    { const ink = new Mesh(new PlaneGeometry(1, 1), har_ink()); ink.rotation.x = -Math.PI / 2; if (ax === "x") { ink.scale.set(w * 0.9, d * 0.72, 1); } else { ink.scale.set(d * 0.9, w * 0.72, 1); ink.rotation.z = Math.PI / 2; } ink.position.set(x, y + 0.04, z); tmp.add(ink); }   // FURN_702: שורות הכתב (בלי אותיות)
+    { const ink = new Mesh(new PlaneGeometry(1, 1), har_ink()); ink.rotation.x = -Math.PI / 2; if (ax === "x") { ink.scale.set(d * 0.8, w * 0.78, 1); ink.rotation.z = Math.PI / 2; } else ink.scale.set(w * 0.8, d * 0.78, 1); ink.position.set(x, y + 0.04, z); tmp.add(ink); }   // FURN_702: שורות הכתב (בלי אותיות). INK_702 (יוני, 28.12.2026, 17:10: ״הכתב מאוזן במקום מאונך״): השורות נמתחות מגליל אל גליל, והעמודים זה ליד זה, כמו בספר תורה (עד כאן - מסובבות ברבע סיבוב)
     for (const s of [-1, 1]) {
       const roll = new Mesh(new CylinderGeometry(0.085, 0.085, (ax === "x" ? w : d) - 0.04, 16), q.paper), rod = new Mesh(tm_turn([[0.02, 0], [0.045, 0.02], [0.05, 0.06], [0.03, 0.09], [0.03, (ax === "x" ? w : d) + 0.17], [0.05, (ax === "x" ? w : d) + 0.2], [0.045, (ax === "x" ? w : d) + 0.24], [0.02, (ax === "x" ? w : d) + 0.26]], 10).translate(0, -((ax === "x" ? w : d) + 0.26) / 2, 0), q.rod);
       for (const m of [roll, rod]) { if (ax === "x") { m.rotation.z = Math.PI / 2; m.position.set(x, y + 0.09, z + s * d / 2); } else { m.rotation.x = Math.PI / 2; m.position.set(x + s * w / 2, y + 0.09, z); } tmp.add(m); }
@@ -78,7 +78,7 @@
   // בית המדרש (MIDRASH_FURNISH_N13, יוני 24.11.2026: ספסלים ושולחנות לתלמידים, ארונות ספרים, ומקום מיוחד לראש הישיבה): הכול כמו שהיה, והבית הפוך - המקום המיוחד
   // בצפון, הפתח בדרום. כל חפץ נרשם ב־items (שם, תיבה) - לבדיקה שאין חפץ בתוך חפץ
   function har_midrash(C, SY, X, Z, items) {
-    const { H, M, y0 } = C, q = har_mats(M), tmp = new Group(), FL = y0 + 0.22, S = -1;   // S - הצד: z במידות הישנות (ראש הישיבה בדרום) מתהפך
+    const { H, M, y0 } = C, q = har_mats(M), tmp = new Group(), FL = y0 + 0.22, S = -1, fires = [];   // S - הצד: z במידות הישנות (ראש הישיבה בדרום) מתהפך; fires - להבות המנורות
     const reg = (name, cx, cz, sx, sz, yb, yt) => items.push({ name, x0: X + cx - sx / 2, x1: X + cx + sx / 2, z0: Z + S * cz - sz / 2, z1: Z + S * cz + sz / 2, y0: yb, y1: yt });
     const bx = (w, h, d, mat, x, y, z) => H.box(tmp, w, h, d, mat, X + x, y, Z + S * z);
     const ge = (g, mat, x, y, z) => { const m = new Mesh(g, mat); m.position.set(X + x, y, Z + S * z); tmp.add(m); return m; };
@@ -104,7 +104,7 @@
     ge(tm_tableG(2.4, 0.9, 1.5), q.wd, 0, PT + 0.04, DZ);
     har_openScroll(tmp, H, q, X, PT + 1.545, Z + S * DZ, 0.9, 0.55, "z");
     reg("desk", 0, DZ, 2.4, 0.9, PT, PT + 1.7);
-    for (const ex of [-1, 1]) { const O = tm_oilStandG(); ge(O.stand, q.brass, ex * 3.1, PT, 4.2); ge(O.flame, q.flame, ex * 3.1, PT, 4.2); reg("lamp", ex * 3.1, 4.2, 0.7, 0.7, PT, PT + 3.78); }
+    for (const ex of [-1, 1]) { const O = tm_oilStandG(); ge(O.stand, q.brass, ex * 3.1, PT, 4.2); O.flame.dispose(); for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28318; fires.push([X + ex * 3.1 + Math.cos(a) * 0.345, PT + 3.535, Z + S * 4.2 + Math.sin(a) * 0.345]); } reg("lamp", ex * 3.1, 4.2, 0.7, 0.7, PT, PT + 3.78); }
     ge(tm_drapeG(4.6, 4.4, 13, 0.075, 4), q.cloth2, 0, FL + 1.2, 6.27); ge(tm_drapeG(4.6, 0.2, 13, 0.077, 4), q.brass, 0, FL + 1.05, 6.265);
     ge(tm_turn([[0.03, 0], [0.09, 0.05], [0.09, 0.13], [0.045, 0.18], [0.045, 4.92], [0.09, 4.97], [0.09, 5.05], [0.03, 5.1]], 12).rotateZ(Math.PI / 2), q.brass, 2.55, FL + 5.64, 6.26);
     reg("hanging", 0, 6.33, 4.9, 0.14, FL + 1.1, FL + 5.74);
@@ -132,11 +132,15 @@
         }
       }
     }
+    // MIDRASH_FIRE_702: הלהבות של שתי המנורות - אש חיה, כבמנורה (lamp-fire.js); עד כאן - טיפות של צבע אחד
+    { const LF = tm_lampFire(C.ctx && C.ctx.animated), im = new InstancedMesh(LF.geo, LF.mat, fires.length), m = new Matrix4(); fires.forEach((p, i) => im.setMatrixAt(i, m.makeScale(0.9, 0.85, 0.9).setPosition(p[0], p[1], p[2]))); im.computeBoundingSphere(); SY.add(tm_lampFireMesh(im)); }
     har_merge(SY, tmp);
     const M4 = new Matrix4(), R4 = new Matrix4(), cc = new Color(), TONES = [0xe9dfc4, 0xe2d5b4, 0xd8c8a2, 0xefe7d2, 0xcfbd96];
     const mkI = (geo, mat, tint) => { const m = new InstancedMesh(geo, mat, rolls.length); rolls.forEach((b, i) => { if (b[3]) R4.makeRotationZ(Math.PI / 2); else R4.makeRotationX(Math.PI / 2); M4.makeTranslation(X + b[0], b[1], Z + S * b[2]).multiply(R4); m.setMatrixAt(i, M4); if (tint) m.setColorAt(i, cc.setHex(TONES[(i * 7) % 5])); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = m.receiveShadow = true; m.userData.noPick = true; SY.add(m); };
-    mkI(new CylinderGeometry(0.145, 0.145, 0.62, 10), new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), true);
-    mkI(new CylinderGeometry(0.045, 0.045, 0.8, 6), q.rod, false);
+    // ROLL_702: המגילות הגלולות - עגולות, ובקצותיהן רואים את הכריכות זו על זו; והמוטות - חרוטים, עם כפתור בכל קצה (עד כאן - עשר צלעות ושש צלעות)
+    const cap = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#f4ecd8"; x.fillRect(0, 0, 64, 64); x.strokeStyle = "rgba(96,74,44,.62)"; x.lineWidth = 1.1; x.beginPath(); for (let a = 0; a < 6.2832 * 7.5; a += 0.12) { const r = 9 + 22.5 * a / (6.2832 * 7.5), u = 32 + r * Math.cos(a), v = 32 + r * Math.sin(a); if (a) x.lineTo(u, v); else x.moveTo(u, v); } x.stroke(); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return new MeshStandardMaterial({ map: t, roughness: 0.85 }); })();
+    mkI(new CylinderGeometry(0.145, 0.145, 0.62, 20), [new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), cap, cap], true);
+    mkI(tm_turn([[0.012, -0.4], [0.04, -0.395], [0.05, -0.372], [0.036, -0.345], [0.03, -0.33], [0.03, 0.33], [0.036, 0.345], [0.05, 0.372], [0.04, 0.395], [0.012, 0.4]], 10), q.rod, false);
   }
   function har_house(C, name, X, Z, W, D, HH, text, kind) {
     const { ctx: cx, H, M, g, y0 } = C, SY = new Group(), syn = kind === "syn";

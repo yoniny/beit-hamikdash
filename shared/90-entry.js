@@ -3819,7 +3819,7 @@
       try {
         const W = window.innerWidth || 0, pn = document.getElementById("tm-panel");
         const pr = pn && pn.style.display !== "none" ? pn.getBoundingClientRect() : null;
-        const free = pr && pr.width > 0 && pr.left > W * 0.4 && W > (typeof ui_PHONE_MAX === "number" ? ui_PHONE_MAX : 639) ? pr.left : 0;
+        const free = pr && pr.width > 0 && pr.left > W * 0.4 && pr.left < W && W > (typeof ui_PHONE_MAX === "number" ? ui_PHONE_MAX : 639) ? pr.left : 0;
         for (const id of CAPS) {
           const el = document.getElementById(id);
           if (!el || el.style.display === "none") continue;
@@ -3830,8 +3830,9 @@
           // משמאל מצר אותה משני צדי האמצע - עד שפתו; ורק כשאין כך מקום ל־320 פיקסלים - באמצע החלק שבין הכרטיס ללוח
           let cL = 0;
           try { const xc = document.getElementById("tm-xcard"); if (xc && xc.style.display !== "none" && !xc.classList.contains("min")) { const r = xc.getBoundingClientRect(); if (r.width > 0 && r.right < W * 0.5 && r.bottom > (window.innerHeight || 0) - 220) cL = r.right; } } catch (_) {}
+          const PN = ctx.shared.panes, bes = !!(PN && PN.mode && PN.mode() === "beside" && (PN.l || PN.r)); if (bes) cL = PN.l;   // PANES_702: ״ליד התמונה״ - באמצע מה שבין שני הטורים
           const R0 = free || W, halfP = free ? Math.round(2 * (free - W / 2) - 24) : 100000, halfC = cL ? Math.round(2 * (W / 2 - cL) - 24) : 100000;
-          const half = Math.min(halfP, halfC), mid = half >= 320;
+          const half = Math.min(halfP, halfC), mid = half >= 320 && !bes;
           const left = mid ? "50%" : Math.round((cL + R0) / 2) + "px";
           const mw = !free && !cL ? el.dataset.mw0 : "min(" + (el.dataset.mw0 || "760px") + ", " + (mid ? half : Math.max(160, Math.round(R0 - cL - 24))) + "px)";
           if (el.style.left !== left) el.style.left = left;
@@ -5993,14 +5994,17 @@
     camera.aspect = fitW / fitH;
     camera.updateProjectionMatrix();
     renderer.setSize(fitW, fitH);
-    if (ent_pane) { const q = ent_pane; ent_pane = 0; ctx.shared.viewPane(q); }   // CARD_SIDE_702
+    if (ent_pane) { const q = ent_pane; ent_pane = null; ctx.shared.viewPane(q[0], q[1]); }   // PANES_702
   }
-  // CARD_SIDE_702: חלונית ההסבר שמשמאל - מרכז התמונה זז ימינה בחצי רוחבה; 0 - כרגיל
-  var ent_pane = 0;
-  ctx.shared.viewPane = (px) => {
-    px = Math.max(0, Math.min(px || 0, fitW * 0.5)); if (px === ent_pane && (!px || (camera.view && camera.view.fullWidth === fitW && camera.view.fullHeight === fitH))) return; ent_pane = px;
-    if (px > 0) camera.setViewOffset(fitW, fitH, -px / 2, 0, fitW, fitH); else camera.clearViewOffset();
+  // PANES_702 (shared/frag/panes.js): התפריט והכרטיס כטורים קבועים בצדדים - מרכז התמונה באמצע מה שביניהם (l, r - הרוחב המכוסה משמאל ומימין; 0, 0 - כרגיל). viewWhole(f): מצייר בלי ההזזה (הדפסה, שמירת תמונה)
+  var ent_pane = null;
+  ctx.shared.viewPane = (l, r) => {
+    l = Math.max(0, Math.min(l || 0, fitW * 0.45)); r = Math.max(0, Math.min(r || 0, fitW * 0.45)); const dx = (r - l) / 2, v = camera.view;
+    if (!l && !r) { if (ent_pane) { ent_pane = null; camera.clearViewOffset(); if (ctx.requestRender) ctx.requestRender(); } return; }
+    ent_pane = [l, r]; if (v && v.enabled && v.fullWidth === fitW && v.fullHeight === fitH && v.offsetX === dx && v.offsetY === 0) return;
+    camera.setViewOffset(fitW, fitH, dx, 0, fitW, fitH); if (ctx.requestRender) ctx.requestRender();
   };
+  ctx.shared.viewWhole = (f) => { const q = ent_pane; if (q) camera.clearViewOffset(); try { return f(); } finally { if (q) { ent_pane = null; ctx.shared.viewPane(q[0], q[1]); } } };
   window.addEventListener("resize", fitToWindow);
   document.addEventListener("visibilitychange", fitToWindow);
   setInterval(fitToWindow, 500);
