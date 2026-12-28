@@ -971,10 +971,7 @@
         const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6);
         for (const f of [p, t1, t2]) DG.add(f.g);
         const gold = tm_vgold(ctx.M && ctx.M.gold);   // SILVER_SEEN_702
-        const jugGeo = () => mergeGeometries([   // a golden jug with a handle and a lip, as Chalamish draws it (the Second Temple's)
-          new LatheGeometry([[0.001, 0], [0.065, 0], [0.105, 0.045], [0.118, 0.12], [0.098, 0.19], [0.05, 0.235], [0.044, 0.27], [0.062, 0.3], [0.001, 0.3]].map(([r, y]) => new Vector2(r, y)), 20),
-          new TorusGeometry(0.075, 0.013, 6, 14, Math.PI * 1.15).rotateZ(-Math.PI * 0.62).translate(-0.1, 0.17, 0),
-          new ConeGeometry(0.03, 0.08, 8, 1, true).rotateZ(-Math.PI / 2.6).translate(0.07, 0.29, 0)]);
+        const jugGeo = () => tm_goldFlaskG();   // a golden jug with a handle and a lip, as Chalamish draws it (the Second Temple's); FLASK_702
         const flask = new Mesh(jugGeo(), gold);
         flask.castShadow = true; flask.userData.noPick = true; flask.position.set(0, -0.2, 0.02);
         p.R.grip.add(flask);
@@ -1585,9 +1582,9 @@
       g.add(shG);
       ctx.layers.shofarot13 = shG;
       const prof = [[0, 0], [0.52, 0], [0.56, 0.08], [0.52, 0.45], [0.44, 0.85], [0.33, 1.15], [0.24, 1.32], [0.2, 1.4], [0, 1.4]].map(([r, y]) => new Vector2(r, y));
-      const body = new LatheGeometry(prof, 20);
-      const neck = new TubeGeometry(new CatmullRomCurve3([new Vector3(0, 1.36, 0), new Vector3(0, 1.62, 0), new Vector3(0.12, 1.86, 0), new Vector3(0.38, 1.98, 0)]), 16, 0.15, 10, false);
-      const lip = new TorusGeometry(0.15, 0.04, 6, 16);
+      const body = tm_shofarBodyG();   // SPIN_702 (הצדודית כמו prof, מעוגלת)
+      const neck = new TubeGeometry(new CatmullRomCurve3([new Vector3(0, 1.36, 0), new Vector3(0, 1.62, 0), new Vector3(0.12, 1.86, 0), new Vector3(0.38, 1.98, 0)]), 24, 0.15, 24, false);
+      const lip = new TorusGeometry(0.15, 0.04, 10, 28);
       const X0 = 80, Z0 = -10.5, DZ = -2.1, tmp = new Group();
       for (let i = 0; i < 13; i++) {
         const b = new Group(); b.position.set(X0, AZ, Z0 + i * DZ); b.rotation.y = Math.PI;   // the curved mouths toward the court (west)

@@ -1388,10 +1388,9 @@
         // oil jugs - one InstancedMesh (~1,400 jugs, ~56 triangles each, no shadows), drawn only within 130 amot of the chamber (from
         // further a jug is less than a pixel); the shelves themselves - one InstancedMesh of boards and posts. The aisle from the door
         // to the west wall, the wine and the measures stay clear. The shelves' measures, their number and the jugs' form - model choices.
-        const smallJar = new LatheGeometry(
-          [[0, 0], [0.42, 0.05], [0.6, 0.45], [0.6, 0.85], [0.38, 1.2], [0.24, 1.35], [0.3, 1.5]].map((p) => new Vector2(p[0], p[1])),
-          16
-        );
+        // WINE_JAR_702: כד יין - כרס מעוגלת, כתף, צוואר עם טבעת ושפה, ושתי ידיות (עד כאן שש עשרה צלעות ושש שבירות, בלי ידיות). המידות כמו שהיו
+        const jarH = (s) => tm_vkTube([[s * 0.23, 1.33, 0], [s * 0.4, 1.37, 0], [s * 0.53, 1.2, 0], [s * 0.51, 1.0, 0]], () => 0.045, { rad: 8, seg: 16 });
+        const smallJar = tm_mgN([tm_vkSpin([[0.001, 0], [0.3, 0.0], [0.36, 0.02], [0.4, 0.09], [0.52, 0.3], [0.605, 0.6], [0.595, 0.85], [0.47, 1.09], [0.3, 1.22], [0.225, 1.3], [0.225, 1.37], [0.27, 1.44], [0.31, 1.475], [0.3, 1.505], [0.25, 1.49], [0.205, 1.38], [0.2, 1.2], [0.19, 1.16]], 44, 3), new TorusGeometry(0.235, 0.022, 8, 36).rotateX(Math.PI / 2).translate(0, 1.32, 0), jarH(1), jarH(-1)]);
         const wineMat = new MeshStandardMaterial({ color: 0x5a0d18, roughness: 0.25 });
         for (let i = 0; i < 6; i++) {   // the wine - six small jars in a row, the wine not up to their mouths
           const j = new Mesh(smallJar, clay);

@@ -512,6 +512,7 @@
       centers: {},
       fly(k) {
         const C = this.centers[k];
+        if (C && C.h < 0.75) return { pos: [C.x, C.top + 3.7, C.z + 3.5], target: [C.x, C.y, C.z + 0.1] };   // EXH_LOW_702: כלי שמונח שטוח (המקל, הפקיע, המפתחות, הסכין) - המבט מלמעלה ומקרוב, אחרת רואים רק את צדו הדק
         if (C) return { pos: [C.x, C.top + 2.2, C.z + 6.0], target: [C.x, C.y, C.z] };   // (EXH_APART_700: קרוב יותר - הכלים עד 3.6 לרוחב, לא 4.4)
         // (before the stand is built - not built here, it builds the whole morning world: the same WARP shift as build())
         const cx = EXH_AT[0] + (EXH_LIST.length - 1) * EXH_SP / 2; let o = { x: 0, z: 0 };
@@ -542,10 +543,7 @@
           const silverM = tm_silver(), goldM = tm_vgold(ctx2.M && ctx2.M.gold);   // SILVER_SEEN_702
           // make: כלי של הדגמה אחרת - אותן הצורות שבה (57-add208.js: jugGeo של ״צלוחית של זהב״; basketG ושפת הסל LIP של הביכורים, וחומרי WMt)
           const made = () => {
-            if (e.make === "tzlochit") return [new Mesh(mergeGeometries([
-              new LatheGeometry([[0.001, 0], [0.065, 0], [0.105, 0.045], [0.118, 0.12], [0.098, 0.19], [0.05, 0.235], [0.044, 0.27], [0.062, 0.3], [0.001, 0.3]].map(([r, y]) => new Vector2(r, y)), 20),
-              new TorusGeometry(0.075, 0.013, 6, 14, Math.PI * 1.15).rotateZ(-Math.PI * 0.62).translate(-0.1, 0.17, 0),
-              new ConeGeometry(0.03, 0.08, 8, 1, true).rotateZ(-Math.PI / 2.6).translate(0.07, 0.29, 0)]), tm_vgold(ctx2.M && ctx2.M.gold))];
+            if (e.make === "tzlochit") return [new Mesh(tm_goldFlaskG(), tm_vgold(ctx2.M && ctx2.M.gold))];
             // KALTOT_WEAVE_503 (יוני: ״מזה?״ - בלי פירות נראו כקערות): קלוע - צלעות עומדות ושלוש חגורות סביב (״קפות מצפות כסף וזהב״ - הברטנורא;
             // ״סלי נצרים של ערבה קלופה״), ובתוכם ערמת פירות משבעת המינים: ענבים, תאנים ורמונים. הקליעה והפירות - בחירות מודל
 // WICKER_702, FRUIT_KIT_702: סל קלוע ממש והפירות של הביכורים (עד כאן צלעות וטבעות על קערה, וכדורים). של כסף ושל זהב - ״קפות מצפות״, קלועות גם הן
@@ -604,7 +602,7 @@
               const hy = lo.y + (hi.y - lo.y) * 0.34, yw = v.set(0, hy, 0).applyMatrix4(ig.matrixWorld).y; let R = 0; for (let k = 0; k < 6; k++) { rc.set(new Vector3(tip.x, yw, tip.z), new Vector3(Math.cos(k * 1.047), 0, Math.sin(k * 1.047))); rc.far = 3; const h = rc.intersectObject(o, true); if (h.length) R = Math.max(R, h[h.length - 1].distance); } R /= s; if (!(R > 0.005)) continue;
               const t0 = tip.clone().applyMatrix4(inv), tb = (hi.y - lo.y) * 0.014, G3 = [new TorusGeometry(R + tb * 1.1, tb, 9, 40).rotateX(Math.PI / 2).translate(0, hy, 0)]; for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.5, c3 = Math.cos(a), s3 = Math.sin(a), q = (r, y) => [c3 * r, y, s3 * r]; G3.push(tm_vkTube([q(R + tb, hy), q(R + tb * 5, hy * 0.72 + lo.y * 0.28), q(R + tb * 3.4, hy * 0.35 + lo.y * 0.65), q(R + tb * 6.4, lo.y + tb)], () => tb * 0.85, { rad: 8, seg: 16 }), new SphereGeometry(tb * 1.5, 10, 7).scale(1, 0.6, 1).translate(c3 * (R + tb * 6.4), lo.y + tb * 0.9, s3 * (R + tb * 6.4))); }
               const st = new Mesh(tm_mgN(G3), br); st.position.set(t0.x, 0, t0.z); st.castShadow = true; ig.add(st); } }
-          { g.updateMatrixWorld(true); const wb = new Box3().setFromObject(ig), wc = wb.getCenter(new Vector3()); this.centers[e.k] = { x: wc.x, y: wc.y, z: wc.z, top: wb.max.y }; }   // EXH_FLY_700
+          { g.updateMatrixWorld(true); const wb = new Box3().setFromObject(ig), wc = wb.getCenter(new Vector3()); this.centers[e.k] = { x: wc.x, y: wc.y, z: wc.z, top: wb.max.y, h: wb.max.y - wb.min.y }; }   // EXH_FLY_700
         });
         ctx2.scene.add(g); this.g = g; this.sync(); return g;
       },
