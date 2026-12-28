@@ -1449,7 +1449,7 @@
         for (let i = 0; i <= 10; i++) { const cb = new Mesh(new BoxGeometry(0.3, 0.3, W), almug); cb.position.set(-L / 2 + L * i / 10, 0.42, 0); cb.castShadow = true; roof.add(cb); }   // the cross beams
         const pl = new Mesh(new BoxGeometry(L + 0.6, 0.12, W + 0.2), almug); pl.position.set(0, 0.63, 0); pl.castShadow = true; roof.add(pl);   // the boards
       }
-      const colG = new CylinderGeometry(0.2, 0.24, 1, 14), capG = new BoxGeometry(0.55, 0.22, 0.55);
+      const colG = new CylinderGeometry(0.2, 0.24, 1, 24), capG = new BoxGeometry(0.55, 0.22, 0.55);
       for (const pp of posts) {
         const m = new Mesh(colG, almug); m.scale.y = pp.h - 0.4; m.position.set(pp.x, pp.y + (pp.h - 0.4) / 2 + 0.2, pp.z); m.castShadow = true; m.name = "radakPillar"; ascRadak.add(m);
         for (const yy of [pp.y + 0.11, pp.y + pp.h - 0.11]) { const c2 = new Mesh(capG, almug); c2.position.set(pp.x, yy, pp.z); ascRadak.add(c2); }   // base and capital

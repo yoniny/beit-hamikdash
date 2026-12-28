@@ -2262,7 +2262,7 @@
       armG = new Group(); armG.position.set(0, AYr, 0); craneG.add(armG);
       {
         const arm = new Mesh(new BoxGeometry(ARM + 0.9, 0.36, 0.32), M2.cedar); arm.position.set(ARM / 2 + 0.05, 0, 0); arm.castShadow = true; armG.add(arm);
-        const collar = new Mesh(new CylinderGeometry(0.34, 0.34, 0.5, 12), M2.cedar); collar.position.y = -0.38; armG.add(collar);
+        const collar = new Mesh(new CylinderGeometry(0.34, 0.34, 0.5, 24), M2.cedar); collar.position.y = -0.38; armG.add(collar);
         const br2 = new Mesh(tm_vkPost(0.22, 2.5, 0.03).translate(0, -1.25, 0).rotateZ(Math.PI / 2), M2.cedar); br2.position.set(0.95, -0.85, 0); br2.rotation.z = 0.72; br2.castShadow = true; armG.add(br2);
         for (const x of [0.25, ARM]) {
           const pl = new Mesh(tm_vkLathe([[0.1, -0.09], [0.16, -0.09], [0.175, -0.07], [0.38, -0.07], [0.4, -0.08], [0.435, -0.08], [0.44, -0.068], [0.37, -0.022], [0.362, 0], [0.37, 0.022], [0.44, 0.068], [0.435, 0.08], [0.4, 0.08], [0.38, 0.07], [0.175, 0.07], [0.16, 0.09], [0.1, 0.09]], 40, { top: true, bot: true }), pulMat); pl.rotation.x = Math.PI / 2; pl.position.set(x, 0.42, 0); armG.add(pl);

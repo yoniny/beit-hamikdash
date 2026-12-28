@@ -3652,7 +3652,7 @@
           const nC = Math.max(2, Math.round(L / 5) + 1);
           for (let i = 0; i < nC; i++) {
             const a = a0 + 0.6 + (L - 1.2) * i / (nC - 1), [qx, qz] = P(T, a, DEP - 0.5);
-            geo.col.push(new CylinderGeometry(0.38, 0.44, 9.2, 12).translate(qx, Y + 0.5 + 4.6, qz));
+            geo.col.push(new CylinderGeometry(0.38, 0.44, 9.2, 20).translate(qx, Y + 0.5 + 4.6, qz));
             box(geo.bStone, 1.2, 0.5, 1.2, qx, Y, qz);
             box(geo.bStone, 1.1, 0.5, 1.1, qx, Y + 9.7, qz);
           }
