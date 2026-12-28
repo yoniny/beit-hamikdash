@@ -770,7 +770,8 @@
         [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
       let aSaid = "", camT0 = -1;
       const aSay = (txt) => { const Wk = ctx.shared.walk; if (txt === aSaid || !Wk || typeof Wk.say !== "function") return; aSaid = txt; Wk.say(txt); };
-      const arcAt = (u) => { const a = -1.75 + 3.4 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), dz = altarDz(), R = 30.5; return { pos: [ACX + 0.5 + R * Math.cos(a), AZ + 17 + 3.5 * Math.max(0, Math.sin(a)), dz + 1.5 + R * Math.sin(a)], target: [ACX, AZ + 4.5, dz + 3 * Math.max(0, Math.sin(a))] }; };
+      // (העין נמוכה ורחוקה די כדי שהמקיפים ייראו מעל הכתובית: מצפון 44 אמות, במזרח 34 - עד כותל החצר - ונמוכה יותר)
+      const arcAt = (u) => { const a = -1.75 + 2.7 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), dz = altarDz(), n = Math.sin(a); return { pos: [ACX + 0.5 + 34 * Math.cos(a), AZ + 8 + 6 * Math.abs(n), dz + 1.5 + 44 * n], target: [ACX, AZ + 1.5, dz + 3 * Math.max(0, n)] }; };
       ctx.shared.aravah.tour = () => { camT0 = performance.now(); };
       ctx.shared.aravah.view = () => arcAt(0);   // מבט המקום (70-ui.slots.js) - תחילת הקשת, שלא תהיה קפיצה
       for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, () => { camT0 = -1; }, true);
@@ -920,7 +921,7 @@
       })();
       // ---- the night (the Second Temple's 55-payis.js NIGHT, carried over: the sky's sun under the horizon, the lights low; the dawn)
       const NIGHT = ctx.shared.nightKit || (ctx.shared.nightKit = (() => {
-        let sky = null, sun = null, hemi = null, saved = null;
+        let sky = null, sun = null, hemi = null, saved = null, envOff = false;
         const P = {
           night: { el: -16, az: 0.15, sunI: 0.5, sunC: 0x8fa6d8, hemI: 1.35, hemC: 0x7f8fc4, gndC: 0x3d4668, fog: 0x0a0f1c, exp: 1.0 },
           alot: { el: -11, az: 0.15, sunI: 0.5, sunC: 0x94a9d8, hemI: 1.35, hemC: 0x7f8fc4, gndC: 0x3d4668, fog: 0x121829, exp: 1.0 },
@@ -936,7 +937,7 @@
           }
           return !!(sky && sun && hemi);
         };
-        const c1 = new Color(), c2 = new Color();
+        const c1 = new Color(), c2 = new Color(), DAWN_C = 0.6;
         const mixHex = (a, b, k) => c1.setHex(a).lerp(c2.setHex(b), k).getHex();
         const apply = (A, B, k) => {
           const L = (a, b) => a + (b - a) * k;
@@ -956,17 +957,18 @@
             if (!find() || saved) return !!saved;
             saved = { sp: sky.material.uniforms.sunPosition.value.clone(), sunI: sun.intensity, sunC: sun.color.getHex(), hemI: hemi.intensity,
               hemC: hemi.color.getHex(), gndC: hemi.groundColor.getHex(), fog: ctx.scene.fog ? ctx.scene.fog.color.getHex() : 0,
-              exp: ctx.renderer.toneMappingExposure, envI: ctx.scene.environmentIntensity };
+              exp: ctx.renderer.toneMappingExposure, env: ctx.scene.environment };
             return true;
           },
           set(a, b, k) {
             if (!saved) return;
             const A = P[a], B = P[b || a];
             apply(A, B, Math.max(0, Math.min(1, k || 0)));
-            // DAWN_ENV_702 (M-043): אור הסביבה עולה עם השמש בהדרגה (0 מתחת לאופק, מלא בבוקר). עד כאן הוא כבה ונדלק בבת אחת: בעלות השחר קפצה התמונה מדמדומים לצהריים, ובכל פעם הוכנו מחדש כל
-            // חומרי המודל והתמונה נעצרה
-            const el = A.el + (B.el - A.el) * Math.max(0, Math.min(1, k || 0)), q = Math.max(0, Math.min(1, (el + 2) / 11));
-            ctx.scene.environmentIntensity = saved.envI * q * q * (3 - 2 * q);
+            const el = A.el + (B.el - A.el) * Math.max(0, Math.min(1, k || 0)), dark = el < 3;
+            if (dark !== envOff) { envOff = dark; ctx.scene.environment = dark ? null : saved.env; }
+            // DAWN_ENV_702 (M-043): אור הסביבה נדלק כאן בבת אחת (הוא מתג: החומרים המכוונים נושאים אותו בעצמם - 10-core.js), והתמונה קפצה מדמדומים לצהריים. החשיפה יורדת באותו רגע כדי
+            // הבהירות שנוספה, ועולה בהדרגה עד הבוקר. DAWN_C - נמדד: היחס שבו התמונה שלפני המתג ושאחריו בהירות במידה שווה
+            if (!dark) { const q = Math.max(0, Math.min(1, (el - 3) / 6)); ctx.renderer.toneMappingExposure *= DAWN_C + (1 - DAWN_C) * q * q * (3 - 2 * q); }
           },
           end() {
             if (!saved) return;
@@ -975,7 +977,8 @@
             hemi.intensity = saved.hemI; hemi.color.setHex(saved.hemC); hemi.groundColor.setHex(saved.gndC);
             if (ctx.scene.fog) ctx.scene.fog.color.setHex(saved.fog);
             ctx.renderer.toneMappingExposure = saved.exp;
-            ctx.scene.environmentIntensity = saved.envI;
+            ctx.scene.environment = saved.env;
+            envOff = false;
             saved = null;
           },
           get on() { return !!saved; }

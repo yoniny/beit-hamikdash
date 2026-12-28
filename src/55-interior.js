@@ -1404,6 +1404,7 @@
         })();
         // DOORS_CAPS_702 (סריקת ההדגמות, M-037): לשון הפסוק ורש״י בכתובית הרגילה של ההדגמות (walk.say, 50-heichal.js). עד כאן היו אלה שתי תוויות ארוכות וקטנות, תלויות באולם וחתוכות בעמודים, ולא נקראו
         const DCAP = ["״והפתות לדלתות הבית... זהב״ (מלכים א ז, נ). רש״י: ״מפתחות... שמפתחין בהם את המנעול״", "״ושתי דלתות עצי ברושים שני צלעים הדלת האחת גלילים״ (מלכים א ו, לד)"];
+        const DMID = [[11.5, F + 5.8, 4.0], [1.0, F + 2.3, -0.3]], DWIDE = [[25, F + 9.5, 2.5], [3.5, F + 7.6, 0]];   // DOORS_CAPS_702: המבט הקרוב והרחב מכוונים מעט נמוך יותר, שהכהן וידיו ייראו מעל הכתובית
         let dcap = "";
         const doorSay = (txt) => { const Wk = ctx.shared.walk; if (txt === dcap || !Wk || typeof Wk.say !== "function") return; dcap = txt; Wk.say(txt); };
         const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * u));
@@ -1550,16 +1551,16 @@
               clearTimeout(D.__mid);
               // 1.3.4: from the steps before the ulam, through its doorway (10 x 22), at the whole heichal doorway; the target stands in the
               // ulam before the shut doors - nothing between it and the eye (the target inside the house pulled the eye to the leaves)
-              const wide = () => ctx.ui.fly([25, F + 9.5, 2.5], [3.5, F + 9, 0]);
+              const wide = () => ctx.ui.fly(...DWIDE);
               // DOORS_PRIEST_302: between the two a nearer view, from inside the ulam south-east of the doorway (clear of the gold table and
               // of Boaz), while he pushes the leaves and they open; the wide view once he goes in (his way ends out of its sight)
-              const mid = () => ctx.ui.fly([11.5, F + 6.5, 4.0], [1.0, F + 4.0, -0.3]);
+              const mid = () => ctx.ui.fly(...DMID);
               // DOORS_CUT_503 (הסריקה, ממצא 7: ״בתחילת ההדגמה המצלמה עוברת דרך עמוד ודרך קיר, בטיסה אל הפתח״): הטיסה הישרה מן המבט שהיה אל
               // המנעול עברה דרך העמודים והכתלים. עכשיו - חיתוך אל המבט הרחב שלפני האולם (על הציר, אין בינו ובין הפתח כלום), ומשם הטיסה פנימה
               try {
                 const cam = ctx.camera, ct = ctx.controls;
                 if (cam && ct && ct.target && cam.position.distanceTo(new Vector3(25, F + 9.5, 2.5)) > 6) {
-                  cam.position.set(25, F + 9.5, 2.5); ct.target.set(3.5, F + 9, 0); if (typeof ct.update === "function") ct.update(); if (ctx.requestRender) ctx.requestRender();
+                  cam.position.set(...DWIDE[0]); ct.target.set(...DWIDE[1]); if (typeof ct.update === "function") ct.update(); if (ctx.requestRender) ctx.requestRender();
                 }
               } catch (_) {}
               if (keyOn && heiKey) {
@@ -1589,8 +1590,8 @@
             if (this.__fly && ctx.ui && typeof ctx.ui.fly === "function") {
               const SLr = (ctx.shared && ctx.shared.demoSlow) || 1.5;
               const ms = performance.now() - this.t0;
-              if (ms < 1800 * SLr) this.__mid = setTimeout(() => { if (D.t0 >= 0 && D.pausedAt === null) ctx.ui.fly([11.5, F + 6.5, 4.0], [1.0, F + 4.0, -0.3]); }, 1800 * SLr - ms);
-              if (ms < 5000 * SLr) this.__wide = setTimeout(() => { if (D.t0 >= 0 && D.pausedAt === null) ctx.ui.fly([25, F + 9.5, 2.5], [3.5, F + 9, 0]); }, 5000 * SLr - ms);
+              if (ms < 1800 * SLr) this.__mid = setTimeout(() => { if (D.t0 >= 0 && D.pausedAt === null) ctx.ui.fly(...DMID); }, 1800 * SLr - ms);
+              if (ms < 5000 * SLr) this.__wide = setTimeout(() => { if (D.t0 >= 0 && D.pausedAt === null) ctx.ui.fly(...DWIDE); }, 5000 * SLr - ms);
             }
           },
           stop() {
