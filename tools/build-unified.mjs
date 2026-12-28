@@ -23,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { cleanHtml, cleanJs, cleanLiterals, leftovers } from './strip-comments.mjs';   // NO_NOTES_702: הערות הפיתוח אינן נארזות
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const U = path.join(root, 'unified');
@@ -95,8 +96,8 @@ const BASE = JSON.parse(read(path.join(U, 'base-books.json')));
 for (const h of ['rishon', 'sheni']) {
   const dir = path.resolve(src[h]);
   const m = JSON.parse(read(path.join(dir, 'manifest.json')));
-  const html = read(path.join(dir, 'index.html'));
-  const bundle = read(path.join(dir, 'bundle.js'));
+  const html = await cleanHtml(read(path.join(dir, 'index.html')));
+  const bundle = cleanLiterals(read(path.join(dir, 'bundle.js'))).code;
   if (!html.includes('<script src="./bundle.js"></script>')) throw new Error(h + ': index.html does not load ./bundle.js as expected');
   // LIB_SHARED_486 (tools/lib-split.mjs): three.js is the house's lib.js, loaded by its page before bundle.js
   if (!fs.existsSync(path.join(dir, 'lib.js'))) throw new Error(h + ': no lib.js beside bundle.js (LIB_SHARED_486: build the house with the build of 4.8.6 or later)');
@@ -212,7 +213,7 @@ function programNodes(p) {
 }
 
 // ---------- the shell ----------
-const bridge = read(path.join(U, 'house-bridge.js'));
+const bridge = await cleanJs(read(path.join(U, 'house-bridge.js')));
 const bg = read(path.join(U, 'background.svg')).replace(/<\?xml[^>]*>\s*/, '').trim();
 function shell(standalone, sourcesHtml) {
   const cfg = { standalone, item: UNI_ID, houses: {}, common: BOOKS.common };   // ONE_BUTTON_700: the one button's id
@@ -260,9 +261,9 @@ fs.writeFileSync(path.join(P, 'lib.js'), houses.rishon.lib, 'utf8');   // LIB_SH
 // plugin's choice screen too; in Otzaria it reads version.txt and downloads the .otzplugin through Otzaria (network.fetchStream,
 // network.download), in the one-file HTML as before
 {
-  const page0 = shell(false);
+  const page0 = await cleanHtml(shell(false));
   if (page0.split('</body>').length !== 2) throw new Error('shell.html: one </body> expected');
-  const upd0 = '<script>' + read(path.join(U, 'update-check.js')).split('__PLUGIN_VERSION__').join(version).replace(/<\/script/gi, '<\\/script') + '</script>';
+  const upd0 = '<script>' + (await cleanJs(read(path.join(U, 'update-check.js')).split('__PLUGIN_VERSION__').join(version))).replace(/<\/script/gi, '<\\/script') + '</script>';
   fs.writeFileSync(path.join(P, 'index.html'), page0.replace('</body>', () => upd0 + '\n</body>'), 'utf8');
 }
 fs.writeFileSync(path.join(P, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
@@ -296,6 +297,7 @@ execFileSync('node', ['--check', path.join(P, 'lib.js')], { stdio: 'inherit' });
   // tools/design-check.py holds the same rules; a page that breaks them fails the build here and not in the store.
   execFileSync('python3', ['-I', path.join(root, 'tools', 'design-check.py'), ...list.filter((f) => /\.html?$/i.test(f))], { stdio: 'inherit', timeout: 60000 });
 }
+{ const bad = []; for (const f of ['index.html', 'house-bridge.js', 'rishon/index.html', 'rishon/bundle.js', 'sheni/index.html', 'sheni/bundle.js']) for (const t of leftovers(read(path.join(P, f)))) bad.push(f + ': ' + t); if (bad.length) throw new Error('NO_NOTES_702: הערות פיתוח נשארו בחבילה:\n' + bad.join('\n')); log('אין הערות פיתוח בחבילה'); }
 log('plugin folder: ' + P);
 
 // ---------- the .otzplugin ----------
@@ -327,8 +329,8 @@ if (!argv.includes('--no-pack')) {
   const file = path.join(out, 'בית המקדש - לצפייה בלי אוצריא - גרסה ' + version + '.html');
   // 2.0.18 (the user: "במקום זה יהיה גם כפתור בדיקת העדכונים ולא כמו שהוא עכשיו בתוך התפריט"): unified/update-check.js goes into the
   // CHOICE SCREEN of this file (its bar), no longer into each house's page
-  const upd = inlineScript(read(path.join(U, 'update-check.js')).split('__PLUGIN_VERSION__').join(version));
-  const page = shell(true, parts);
+  const upd = inlineScript(await cleanJs(read(path.join(U, 'update-check.js')).split('__PLUGIN_VERSION__').join(version)));
+  const page = await cleanHtml(shell(true, parts));
   if (page.split('</body>').length !== 2) throw new Error('shell.html: one </body> expected');
   fs.writeFileSync(file, page.replace('</body>', () => upd + '\n</body>'), 'utf8');
   log('standalone: ' + file + ' (' + fs.statSync(file).size + ' bytes)');

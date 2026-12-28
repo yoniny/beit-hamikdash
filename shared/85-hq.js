@@ -597,6 +597,9 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
 #endif
 #endif
 `;
+    // METAL_WAVE_702 (יוני, 28.12.2026: ״לא לשכוח גם את הר הבית, העזרה, ובית המקדש״): מתכת יצוקה ומרוקעת אינה ישרה כזכוכית - גלים קלים בפנים (לפי המקום בעולם), והברק נשבר בהם. tmNat[2] - החוזק.
+    // הצבע אינו משתנה. מרחוק הגלים נמוגים. החומרים שיש להם (tm_copper) - הצללה משלהם (customProgramCacheKey)
+    const METAL_FRAG = "\n\t{ vec3 tmq = vTmW * 2.6; float tmfw = length( fwidth( vTmW ) ); vec3 tmw = vec3( sin( tmq.y * 1.3 + 2.0 * sin( tmq.z * 0.7 ) ) + 0.5 * sin( tmq.z * 2.9 + tmq.x * 1.7 ), sin( tmq.z * 1.2 + 2.0 * sin( tmq.x * 0.8 ) ) + 0.5 * sin( tmq.x * 3.1 + tmq.y * 1.9 ), sin( tmq.x * 1.25 + 2.0 * sin( tmq.y * 0.75 ) ) + 0.5 * sin( tmq.y * 2.7 + tmq.z * 2.1 ) ); normal = normalize( normal + ( viewMatrix * vec4( tmw, 0.0 ) ).xyz * tmNat.z / ( 1.0 + 14.0 * tmfw * tmfw ) ); }\n";
     const NEAR_BEGIN = "#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( SHADOWMAP_TYPE_PCF )\n\ttmNearW = vTmW + inverseTransformDirection( nonPerturbedNormal, viewMatrix ) * tmNearP.y;\n#endif\n" +
       ShaderChunk.lights_fragment_begin.replace("getShadow( directionalShadowMap[ i ]", "tmSunShadow( directionalShadowMap[ i ]");
     const NEAR_OK = NEAR_BEGIN.indexOf("tmSunShadow(") >= 0;
@@ -607,6 +610,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
       if (shader.vertexShader.indexOf("#include <project_vertex>") >= 0 && shader.fragmentShader.indexOf("#include <color_fragment>") >= 0) {
         shader.vertexShader = "varying vec3 vTmW;\n" + shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>" + NAT_VERT);
         shader.fragmentShader = NAT_DECL + shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + NAT_FRAG);
+        if (nat[2] > 0) shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>" + METAL_FRAG);
         if (NEAR_OK) shader.fragmentShader = shader.fragmentShader.replace("#include <shadowmap_pars_fragment>", "#include <shadowmap_pars_fragment>\n" + NEAR_FN).replace("#include <lights_fragment_begin>", NEAR_BEGIN);
       }
       if (shader.fragmentShader.indexOf("#include <aomap_fragment>") < 0) return;

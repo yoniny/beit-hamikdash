@@ -23,7 +23,7 @@
   }
   // כנף של שער, במערכת שלה: x - מן הציר (0) אל שפתה (w), y - מן הסף, z - עובייה סביב 0. kind: "metal" - מצופה טסים, "wood" - עץ. ← { body: באותו חומר של הכנף, trim: מסמרים, טבעת וצירים (לעץ) }
   function tm_doorDress(w, h, d, kind) {
-    const B = [], T = [], M = kind === "metal" ? B : T, st = Math.min(0.85, w * 0.17), rl = Math.min(0.8, h * 0.045), rz = 0.16, F = [0, 0.27, 0.73, 1].map((f) => Math.min(h - rl, Math.max(0, f * h - rl / 2))), bx = (A, a, b, c, x, y, z) => A.push((kind === "wood" && A === B ? tm_plank(a, b, c) : uvWorldBox(new BoxGeometry(a, b, c), a, b, c)).translate(x, y, z)), nail = (x, y, z, sd, r) => M.push(new ConeGeometry(r || 0.075, (r || 0.075) * 0.75, 6, 1).rotateX(sd * Math.PI / 2).translate(x, y, z));
+    const B = [], T = [], M = kind === "metal" ? B : T, st = Math.min(0.85, w * 0.17), rl = Math.min(0.8, h * 0.045), rz = 0.16, F = [0, 0.27, 0.73, 1].map((f) => Math.min(h - rl, Math.max(0, f * h - rl / 2))), bx = (A, a, b, c, x, y, z) => A.push((kind === "wood" && A === B ? tm_plank(a, b, c) : uvWorldBox(new BoxGeometry(a, b, c), a, b, c)).translate(x, y, z)), nail = (x, y, z, sd, r) => M.push(new ConeGeometry(r || 0.075, (r || 0.075) * 0.42, 7, 1).rotateX(sd * Math.PI / 2).translate(x, y, z));
     for (const sd of [-1, 1]) {
       const zp = sd * d / 2, zf = sd * (d / 2 + rz);
       for (let k = 0; k < 3; k++) {

@@ -28,6 +28,7 @@
       color: col, roughness: 0.75 * (rough == null ? 0.32 : rough), metalness: o.metalness == null ? 0.75 : o.metalness, envMapIntensity: o.env == null ? 2.2 : o.env,
       emissive: new Color().setHSL(o.raw ? 0.04 : hsl.h, 0.85, 0.12), emissiveIntensity: o.glow == null ? 0.5 : o.glow
     });
+    m.userData.tmNat = [0, 0, o.wave == null ? 0.03 : o.wave, 0]; m.customProgramCacheKey = () => "tmMetal";   // METAL_WAVE_702 (85-hq.js)
     m.userData.copper = { hex: hex == null ? 0xb87a3e : hex, rough: m.roughness, raw: !!o.raw };   // (a mark: the house's coppers can be found in the scene)
     return m;
   }
