@@ -503,10 +503,10 @@
           w.ph += Math.min(0.5, Math.abs(moved) * 1.15); FK.stand(w.K, X, lifeY(X, Z), Z, back ? y0 + Math.PI : y0, 0); FK.stroll(w.K, w.ph, Math.abs(moved) > 1e-3 ? 1 : 0);
         };
         for (const w of LIFE.W) put(w, best + w.d + 2.2 * Math.sin((best + w.d * 9) / 37), w.sd, false);
-        const M = LIFE.M, q = P.meet + (P.meet - best) * 0.9;   // ״מקיף לשמאל״: ממול, משמאל להולכים
+        const M = LIFE.M, q = P.meet + (P.meet - best) * 0.55;   // ״מקיף לשמאל״: ממול, משמאל להולכים
         if (M) {
           const on = q > best - 14 && q < best + 150 && q < P.S[P.S.length - 1] - 60; if (on) put(M, q, -3.4, true); else M.K.G.visible = false;
-          M.tag.visible = on && q > best + 5; if (M.tag.visible) { const p = M.K.G.position, k = Math.max(0.6, Math.hypot(p.x - c.x, p.z - c.z) * 0.021); M.tag.position.set(p.x, p.y + 3.35, p.z); M.tag.scale.set(k * M.asp, k, 1); }
+          M.tag.visible = on && q > best + 5; if (M.tag.visible) { const p = M.K.G.position, k = Math.max(0.6, Math.hypot(p.x - c.x, p.z - c.z) * 0.025); M.tag.position.set(p.x, p.y + 3.35, p.z); M.tag.scale.set(k * M.asp, k, 1); }
         }
       };
       ctx.animated.push(() => {   // (בזמן שהעין עוד טסה אל תחילת ההליכה הם אינם מוצגים, כמו ההולך עצמו)
@@ -516,7 +516,7 @@
       const lifeOn = (K) => {
         lifeBuild(); const pts = K.map((k) => [k[1][0], k[1][2]]); pts.push([pts[pts.length - 1][0], MR.wallFace.N - RUN - 60]);
         const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-        const j = pts.findIndex((p) => p[1] < -100); LIFE.P = { pts, S, meet: S[j] - 58 }; LIFE.s = null;   // הפגישה - באמצע הצד המזרחי, בזמן הכתובית
+        const j = pts.findIndex((p) => p[1] < -100); LIFE.P = { pts, S, meet: S[j] - 20 }; LIFE.s = null;   // הפגישה - לפני הפינה הצפונית־מזרחית, באמצע הכתובית שעליו: הוא נראה מתקרב כל זמן הקריאה
       };
       const finish = () => {
         PW.run = false;
