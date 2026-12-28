@@ -1058,14 +1058,14 @@
         // priest's own figure (SHL.offF)
         const SP = SHL.SP, gy = groundY(SP.x, SP.z - 0.9, 20), offF = SHL.offF || { y: 1.2 };
         SP.gy = gy;
-        SP.y = gy + Math.max(1.15, offF.y + 0.34);   // the opening
+        SP.y = gy + Math.max(1.15, offF.y + 0.6);   // the opening. STREAM_702: הפתח גבוה מפי הצלוחית בשש עשיריות אמה, והזרם עובר בדיוק בפיה (meetY)
         SP.base = gy + 0.36;
         // SHILOACH_KIT_B2 (fix-b2, 22.11.2026 - the coordinator: "להוציא את כל בניית המעין... לקטע משותף, shared/frag/shiloach.js"): the
         // cliff, the small opening, the fall, the basin, the great pool, the green, the lights and the roar - one build for both houses
         // (tm_shiloach). Until now here: the pool's walls and water, a block of stone with a spout, a stone basin and a thin stream, a
         // hillside of rough rocks with a cave of churning water over the opening (SPRING_CAVE_B2), boulders, ferns and the rill
         SHL.kit = tm_shiloach(ctx2, { x: SP.x, z: SP.z, mouthY: SP.y, yaw: 0, ground: (x, z) => groundY(x, z, 20), parent: SG, seed: 5507, name: "shiloachSpring",
-          basinY: SP.base, basinDz: 0.55, fallZ: SP.z - SP.zT, pool: null, lake: { dx: SHL.POOL[0] - SP.x, dz: SHL.POOL[1] - SP.z, rx: 3.2, rz: 2.3 },   // NATURAL_POOL_B2 (decision 122 b): the fall drops into a natural pool; the walled pool of before - gone
+          basinY: SP.base, meetY: gy + offF.y, basinDz: 0.55, fallZ: SP.z - SP.zT, pool: null, lake: { dx: SHL.POOL[0] - SP.x, dz: SHL.POOL[1] - SP.z, rx: 3.2, rz: 2.3 },   // NATURAL_POOL_B2 (decision 122 b): the fall drops into a natural pool; the walled pool of before - gone
           lights: { torch: 85, moon: 34 }, sfx: (n, op) => { if (typeof SH.sfx === "function") SH.sfx(n, op); }, roar: { name: "water", dur: 4.5, gain: 3.2 } });
         SHL.kit.batchPlants();
         // WALK_SPRING_483 (as the First Temple's, the slot buildUI of its 70-ui.slots.js): walk mode from the place "מעיין השילוח" (its

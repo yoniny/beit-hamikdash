@@ -507,6 +507,7 @@
   //@@include cloth-kit
   //@@include kine
   //@@include city-kit
+  //@@include rock-kit
   //@@include inn-house
   //@@include ir-sheni
   //@@include amah-open

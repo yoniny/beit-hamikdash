@@ -1127,9 +1127,9 @@
           const C = SPRING_C, yaw = C.yaw || 0, c = Math.cos(yaw), n = Math.sin(yaw);
           const Wl = (lx, lz) => [C.x + lx * c + lz * n, C.z - lx * n + lz * c];   // the kit's frame -> the world (as tm_shiloach's own)
           const g0 = Wl(0, -0.9), gy = groundY(g0[0], g0[1], 60);
-          const mouthY = gy + Math.max(1.15, SHL.offF.y + 0.34), basinY = gy + 0.36;
+          const mouthY = gy + Math.max(1.15, SHL.offF.y + 0.6), basinY = gy + 0.36;   // STREAM_702: הפתח גבוה מפי הצלוחית בשש עשיריות אמה, והזרם עובר בדיוק בפיה (meetY)
           const kit = tm_shiloach(ctx, { x: C.x, z: C.z, mouthY, yaw, ground: (x, z) => groundY(x, z, 60), parent: ctx.root, seed: 4706, name: "shiloachSpring1",
-            basinY, basinDz: 0.55, fallZ: 0.5, pool: C.pool || null, lake: C.lake, lights: { torch: 85, moon: 34 },   // NATURAL_POOL (122 b): the fall into a natural pool; the walled pool - the Shiloach's, within the city's wall
+            basinY, meetY: gy + SHL.offF.y, basinDz: 0.55, fallZ: 0.5, pool: C.pool || null, lake: C.lake, lights: { torch: 85, moon: 34 },   // NATURAL_POOL (122 b): the fall into a natural pool; the walled pool - the Shiloach's, within the city's wall
             sfx: (nm, op) => { if (fnc(ctx.shared.sfx)) ctx.shared.sfx(nm, op); }, roar: { name: "water", dur: 4.5, gain: 3.2 } });
           // the kit's rill from the fall to the great pool (one flat strip, 0x8fc3ec) runs here about 55 amot - across the slope and through the
           // city's wall at one height; not drawn (the coordinator's note: "a thin blue line out of the wall") - the water's way to the pool
@@ -1803,17 +1803,17 @@
         const yT = (x, z) => gy + moundH(x - C.x, z - C.z), yTs = (x, z, w) => { const r = []; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) r.push(yT(x + u * w, z + v * w)); return r; };
         const yTmin = (x, z, w) => Math.min(...yTs(x, z, w)), onHill = (x, z, w, ry) => { const r = yTs(x, z, w), lo = Math.min(...r) - 0.3; return [x, lo, z, w, w, ry || 0, Math.max(...r) - lo + 3.0]; };   // a house on the hill: its foundation down to the lowest ground
         // the pilgrims' tents (before Solomon): four-sided, of cloth
-        const tentFlat = tentMs.map((m) => { const q = m.clone(); q.flatShading = true; return q; });   // crisp cloth faces
-        const tentGeo = new CylinderGeometry(1.5, 1.5, 3.4, 3, 1, false).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 0.75, 0);   // a ridge tent: a prism of cloth, its ridge along x
-        const tent = (parent, x, y, z, i) => { const t = new Mesh(tentGeo, tentFlat[i % tentFlat.length]); t.position.set(x, y, z); t.rotation.y = (i * 0.7) % 1.5; t.castShadow = true; t.userData.noPick = true; parent.add(t); };
-        let k = 0;
-        for (let iz = 0; iz < 5; iz++) for (let ix = 0; ix < 3; ix++) { const x = C.x - hx + 5 + ix * ((C.w - 10) / 2) + ((iz % 2) ? 1.2 : -1.2), z = C.z - hz + 5 + iz * ((C.d - 10) / 4); tent(tentsP, x, gy + 0.25, z, k++); }
+        // TENT_702 (יוני, 28.12.2026: ״יש עוד אלמנטים שלא עברו ריאליזם?״): יריעות על עמודים, חבלים ויתדות (shared/frag/tent-kit.js); עד כאן - מנסרות אטומות
+        const TENTS = [];
+        for (let iz = 0; iz < 5; iz++) for (let ix = 0; ix < 3; ix++) { const k = TENTS.length, x = C.x - hx + 5 + ix * ((C.w - 10) / 2) + ((iz % 2) ? 1.0 : -1.0), z = C.z - hz + 5 + iz * ((C.d - 10) / 4); TENTS.push({ x, y: gy + 0.25, z, ry: ix === 0 ? 0.12 * (k % 3 - 1) : ix === 2 ? Math.PI + 0.12 * (k % 3 - 1) : (iz % 2 ? 1.2 : -1.3) + 0.1 * (k % 3), L: 4.4 + (k * 0.37) % 0.9, W: 3.8 + (k * 0.23) % 0.6, H: 3.2 + (k * 0.19) % 0.5, col: [0xd9ccb0, 0x6e543c, 0xb59a6e, 0x4f4036][(k * 3 + iz) % 4], seed: k + 3 }); }
+        tm_tents(tentsP, TENTS, "milloTents", ctx.camera);
         // (Rashi's mound: no tents on it - the pilgrims' tents and the pilgrims are on the open square, the default reading)
         // the pilgrims: men, standing and sitting by the tents
         try {
           const PPm = tm_people(ctx), ptsS = [], ptsG = [];
           let q = 15011; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
-          for (let i = 0; i < 18; i++) { const x = C.x + (rr() - 0.5) * (C.w - 6), z = C.z + (rr() - 0.5) * (C.d - 6); (i % 3 ? ptsS : ptsG).push([x, z, rr() * 6.28]); }
+          const inTent = (x, z, m) => TENTS.some((t) => { const c = Math.cos(t.ry), n = Math.sin(t.ry), dx = x - t.x, dz = z - t.z; return Math.abs(dx * c - dz * n) < t.L / 2 + m && Math.abs(dx * n + dz * c) < t.W / 2 + m * 0.6; });   // (לא בתוך אוהל ולא על חבליו)
+          for (let i = 0, g = 0; i < 18 && g < 400; g++) { const x = C.x + (rr() - 0.5) * (C.w - 6), z = C.z + (rr() - 0.5) * (C.d - 6); if (inTent(x, z, 1.5)) continue; (i % 3 ? ptsS : ptsG).push([x, z, rr() * 6.28]); i++; }
           const COLS = [0x6b5a3e, 0x4a4f5a, 0x5c4a3a, 0x3e4a5e, 0x7a6a50];
           PPm.crowd(pilgrims, ptsS, { y: gy + 0.25, s: 1.4, pose: "stand", kind: "worker", robe: COLS[1], tone: (i) => i % 4, name: "milloPilgrims" });
           PPm.crowd(pilgrims, ptsG, { y: gy + 0.25, s: 1.4, pose: "ground", kind: "worker", robe: COLS[3], tone: (i) => (i + 2) % 4, name: "milloPilgrimsSit" });
@@ -1955,7 +1955,7 @@
         const STREET = [[84, 893], [96, 862], [104, 832], [100, 808], [93, 799]], ST_HW = 3;
         const streetD = (x, z) => { let d = Infinity; for (let i = 0; i + 1 < STREET.length; i++) d = Math.min(d, segDist(x, z, STREET[i], STREET[i + 1])); return d; };
         ML.street = STREET;
-        const FZ = ML.fort, clearBase = (x, z) => !(Math.abs(x - MILLO_C.x) < MILLO_C.w / 2 + 5 && Math.abs(z - MILLO_C.z) < MILLO_C.d / 2 + 5) && !(x > FZ.x0 - 6 && x < FZ.x1 + 6 && z > FZ.z0 - 6 && z < FZ.z1 + 6) && !(Math.abs(x - ML.davidAt[0]) < 14 && Math.abs(z - ML.davidAt[1]) < 12) && Math.hypot(x - POOL_AT[0], z - POOL_AT[1]) > 15 && !(Math.abs(x - GARDEN_C.x) < GARDEN_C.w / 2 + 4 && Math.abs(z - GARDEN_C.z) < GARDEN_C.d / 2 + 4) && Math.hypot(x - TOMBS_AT[0], z - TOMBS_AT[1]) > 10 && segDist(x, z, STAIR_C.a, STAIR_C.b) > 7;
+        const FZ = ML.fort, clearBase = (x, z) => !(Math.abs(x - MILLO_C.x) < MILLO_C.w / 2 + 5 && Math.abs(z - MILLO_C.z) < MILLO_C.d / 2 + 5) && !(x > FZ.x0 - 6 && x < FZ.x1 + 6 && z > FZ.z0 - 6 && z < FZ.z1 + 6) && !(Math.abs(x - ML.davidAt[0]) < 14 && Math.abs(z - ML.davidAt[1]) < 12) && !(Math.abs(x - ML.davidAt[0] - 24) < 11.5 && Math.abs(z - ML.davidAt[1] - 2) < 9.5) && Math.hypot(x - POOL_AT[0], z - POOL_AT[1]) > 15 && !(Math.abs(x - GARDEN_C.x) < GARDEN_C.w / 2 + 4 && Math.abs(z - GARDEN_C.z) < GARDEN_C.d / 2 + 4) && Math.hypot(x - TOMBS_AT[0], z - TOMBS_AT[1]) > 10 && segDist(x, z, STAIR_C.a, STAIR_C.b) > 7;
         const clear = (x, z) => clearBase(x, z) && streetD(x, z) > 6.4;   // IR_STREET_503: the street's own houses are placed apart (below)
         let q = 5303; const rr = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
         // the houses on the terraces (the coordinator's note): rows along the heights - each terrace a lane on its lower side and a row of
@@ -2187,7 +2187,7 @@
         // The leaves are not the walker's (userData.walkNot): the gate is open.
         const gatesG = new Group(); CG.add(gatesG);
         {
-          const woodM = new MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.8 }), D = WT + 0.8, gnd = (x, z) => Math.max(meshH(x, z), TH(x, z));
+          const woodM = M2.cedar || new MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.8 }), ironM = new MeshStandardMaterial({ color: 0x3d3a38, roughness: 0.55, metalness: 0.55 }), D = WT + 0.8, gnd = (x, z) => Math.max(meshH(x, z), TH(x, z));
           for (const G of GATES) {
             const ry = -Math.atan2(G.dz, G.dx), P = (a, b) => [G.x + G.dx * a + G.nx * b, G.z + G.dz * a + G.nz * b];
             const put = (w, h, d, mat, a, b, y) => { const [x, z] = P(a, b), m = H2.box(gatesG, w, h, d, mat, x, y, z); m.rotation.y = ry; return m; };
@@ -2198,7 +2198,7 @@
             put(GATE.w + 0.2, sill - (lo - 0.8), D, stoneM, 0, 0, lo - 0.8).userData.walkTread = true;   // the threshold
             for (const sd of [-1, 1]) { const a = sd * (GATE.w / 2 + GATE.pier / 2), [x, z] = P(a, 0), yb = Math.min(TH(x, z), lo) - 1.5; put(GATE.pier, top - yb, D, wallM, a, 0, yb); }   // the piers
             put(GATE.w + 0.2, top - (sill + GATE.h), D, wallM, 0, 0, sill + GATE.h);   // over the opening
-            for (const sd of [-1, 1]) { const lw = GATE.w / 2 - 0.15, lf = put(0.22, GATE.h - 0.2, lw, woodM, sd * (GATE.w / 2 - 0.13), D / 2 + lw / 2, sill); lf.userData.walkNot = true; }   // the leaves, open
+            for (const sd of [-1, 1]) { const lw = GATE.w / 2 - 0.15, lf = tm_plankLeaf(lw, GATE.h - 0.2, woodM, ironM), [x, z] = P(sd * (GATE.w / 2 - 0.13), D / 2 + lw / 2); lf.position.set(x, sill + 0.03, z); lf.rotation.y = ry + (sd > 0 ? Math.PI : 0); gatesG.add(lf); }   // PLANK_702: קרשים, בריחים, מסמרים וטבעת (עד כאן - לוח חלק)   // the leaves, open
             for (const side of [-1, 1]) for (let k = 1; k <= 14; k++) {   // the steps: outside (-1) and inside (1)
               const b = side * (D / 2 + (k - 0.5) * 1.0), g = Math.min(gnd(...P(-GATE.w / 2, b)), gnd(...P(0, b)), gnd(...P(GATE.w / 2, b))), yt = sill - 0.5 * k;
               if (yt <= g + 0.25) break;
@@ -2267,13 +2267,22 @@
           H2.box(fortG, w, FH, FT2, wallM, (F.x0 + F.x1) / 2, fy, F.z0 + FT2 / 2);
           H2.box(fortG, FT2, FH, d, wallM, F.x0 + FT2 / 2, fy, (F.z0 + F.z1) / 2); H2.box(fortG, FT2, FH, d, wallM, F.x1 - FT2 / 2, fy, (F.z0 + F.z1) / 2);
           for (const sd of [-1, 1]) H2.box(fortG, (w - gw) / 2, FH, FT2, wallM, (F.x0 + F.x1) / 2 + sd * (gw / 2 + (w - gw) / 4), fy, F.z1 - FT2 / 2);
-          for (const [cx3, cz3] of [[F.x0, F.z0], [F.x1, F.z0], [F.x0, F.z1], [F.x1, F.z1]]) H2.box(fortG, 7, FH + 5, 7, wallM, cx3, fy, cz3); }
+          for (const [cx3, cz3] of [[F.x0, F.z0], [F.x1, F.z0], [F.x0, F.z1], [F.x1, F.z1]]) H2.box(fortG, 7, FH + 5, 7, wallM, cx3, fy, cz3);
+          // FORT_702 (יוני, 28.12.2026, 11:05: ״אני רוצה עוד!״): בתים של אנשי המצודה לאורך הכתלים מבפנים, פתחיהם אל החצר ונכנסים אליהם, ובור מים באמצע. עד כאן - חצר ריקה בין ארבעה כתלים. הכול - בחירת מודל
+          const py = fy + 3, FR = [], add = (x, z, ry, w, i) => FR.push({ x, z, ry, w, d: 7, y: py + 0.17, base: py - 1.2, h: i % 3 === 1 ? 8.7 : 5.0 + (i % 2) * 0.35, seed: 700 + i * 13, door: { s: (i % 3 - 1) * 1.5, w: 1.9, h: 4.0 }, step: 0.17, ali: i % 4 === 2 });
+          for (let i = 0; i < 6; i++) add(F.x0 + 9.2 + i * 8.25, F.z0 + FT2 + 3.55, 0, 8.2, i); for (let i = 0; i < 4; i++) add(F.x0 + FT2 + 3.55, F.z0 + 19 + i * 8.55, Math.PI / 2, 8.5, 7 + i); for (let i = 0; i < 4; i++) add(F.x1 - FT2 - 3.55, F.z0 + 20 + i * 8.55, -Math.PI / 2, 8.5, 12 + i);
+          ML.fortKit = tm_city(fortG, M2, FR, { name: "fortHouse", ground: () => py, camera: ctx.camera });
+          { const cx = (F.x0 + F.x1) / 2, cz = (F.z0 + F.z1) / 2 + 2, W = new Group(); W.position.set(cx, py, cz); fortG.add(W); const curb = new Mesh(new LatheGeometry([[1.25, -0.3], [1.75, -0.3], [1.78, 0.0], [1.68, 0.95], [1.72, 1.08], [1.3, 1.08], [1.25, 0.9], [1.25, -0.3]].map(([a, b]) => new Vector2(a, b)), 28), M2.stoneLight || M2.stone); curb.castShadow = curb.receiveShadow = true; W.add(curb);
+            const wt = new Mesh(new CircleGeometry(1.26, 28).rotateX(-Math.PI / 2), tm_water(new MeshStandardMaterial({ color: 0x24404a, roughness: 0.1 }), { mode: "still", scale: 0.6 })); wt.position.y = 0.35; W.add(wt); const wd = M2.cedar || M2.stone; for (const x of [-1.95, 1.95]) { const p = new Mesh(new CylinderGeometry(0.11, 0.13, 4.2, 9).translate(0, 2.1, 0), wd); p.position.x = x; p.castShadow = true; W.add(p); } const br = new Mesh(new CylinderGeometry(0.12, 0.12, 4.3, 10).rotateZ(Math.PI / 2), wd); br.position.y = 3.95; br.castShadow = true; W.add(br);
+            const rp = new Mesh(new CylinderGeometry(0.022, 0.022, 2.1, 6), new MeshStandardMaterial({ color: 0xb8a37a, roughness: 1 })); rp.position.y = 2.95; W.add(rp); const bk = new Mesh(new LatheGeometry([[0.001, 0], [0.2, 0], [0.27, 0.42], [0.24, 0.42], [0.18, 0.05], [0.001, 0.05]].map(([a, b]) => new Vector2(a, b)), 16), wd); bk.position.y = 1.48; bk.castShadow = true; W.add(bk); W.traverse((o) => { if (o.isMesh && o !== curb) o.userData.walkNot = true; }); } }
         const towerG = new Group(); CG.add(towerG);
         { const [tx, tz] = ML.towerAt, ty = ridgeH(tx, tz) - 1, TS = 11, TH = 36;
           H2.box(towerG, TS, TH, TS, M2.stoneLight || M2.stone, tx, ty, tz);
           for (const [dx, dz] of [[-4, -4], [-4, 0], [-4, 4], [0, -4], [0, 4], [4, -4], [4, 0], [4, 4]]) H2.box(towerG, 1.6, 1.6, 1.6, M2.stoneLight || M2.stone, tx + dx, ty + TH, tz + dz);
-          const sh = new InstancedMesh(new CylinderGeometry(0.75, 0.75, 0.14, 14).rotateX(Math.PI / 2), M2.bronze, 4 * 3 * 5), m4 = new Matrix4(), qq = new Quaternion(), e = new Euler(), v = new Vector3(), one = new Vector3(1, 1, 1);
-          let n = 0; for (let f = 0; f < 4; f++) for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const a = f * Math.PI / 2, u = (c - 2) * 2.0, y = ty + TH - 6 - r * 3.4; v.set(tx + Math.sin(a) * (TS / 2 + 0.1) + Math.cos(a) * u, y, tz + Math.cos(a) * (TS / 2 + 0.1) - Math.sin(a) * u); qq.setFromEuler(e.set(0, a, 0)); m4.compose(v, qq, one); sh.setMatrixAt(n++, m4); }
+          // SHIELD_702 (יוני, 28.12.2026, 11:05: ״אני רוצה עוד!״): מגינים של ממש - גוף קמור מצופה עור, שפה, טבור ומסמרים של נחושת (rock-kit.js tm_shield); עד כאן עיגולים שטוחים
+          const SG = tm_shield(), sh = new InstancedMesh(SG.body, new MeshStandardMaterial({ color: 0xffffff, roughness: 0.72 }), 4 * 3 * 5), sh2 = new InstancedMesh(SG.metal, new MeshStandardMaterial({ color: 0x9c7440, roughness: 0.46, metalness: 0.72 }), 4 * 3 * 5), m4 = new Matrix4(), qq = new Quaternion(), e = new Euler(), v = new Vector3(), one = new Vector3(1.02, 1.02, 1.02), SC = [0x7a4428, 0x8a2c1e, 0x5b3620, 0x9a6a34, 0x6d2a22], cl = new Color();
+          let n = 0; for (let f = 0; f < 4; f++) for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const a = f * Math.PI / 2, u = (c - 2) * 2.0, y = ty + TH - 6 - r * 3.4; v.set(tx + Math.sin(a) * (TS / 2 + 0.03) + Math.cos(a) * u, y, tz + Math.cos(a) * (TS / 2 + 0.03) - Math.sin(a) * u); qq.setFromEuler(e.set(0, a, 0)); m4.compose(v, qq, one); sh.setMatrixAt(n, m4); sh2.setMatrixAt(n, m4); sh.setColorAt(n, cl.setHex(SC[(f * 7 + r * 3 + c * 2) % 5])); n++; }
+          sh2.castShadow = true; sh2.userData.noPick = sh2.userData.walkNot = true; towerG.add(sh2);
           sh.castShadow = true; sh.userData.noPick = true; sh.userData.walkNot = true; towerG.add(sh); }
         // the stairs down from the city to the pool of the Shiloach (Nehemiah 3:15 "ועד־המעלות היורדות מעיר דויד", after "חומת ברכת השלח
         // לגן־המלך"; the Ralbag there, 3635:56 "הנה מציון שהיא עיר דוד היו יורדות מעלות עד חומת ירושלים") - between two low parapets
@@ -2288,6 +2297,7 @@
         { const G2 = GARDEN_C, gy2 = (x, z) => meshH(x, z), wt = 0.7, wh = 1.9, cx4 = G2.x, cz4 = G2.z, hx4 = G2.w / 2, hz4 = G2.d / 2;
           for (const [sx, sz, lx, lz] of [[0, -1, G2.w, wt], [0, 1, G2.w, wt], [-1, 0, wt, G2.d - 4], [1, 0, wt, G2.d]]) H2.box(gardenG, lx, wh + 2, lz, M2.stoneLight || M2.stone, cx4 + sx * (hx4 - wt / 2), gy2(cx4 + sx * hx4, cz4 + sz * hz4) - 2, cz4 + sz * (hz4 - wt / 2) + (sx === -1 ? 2 : 0)).name = "irDavidGardenWall";   // (WALK_CITY_483: a fence for the walker - the garden is entered at its opening)
           const trunkM = new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 }), leafM2 = [0x4f7f3a, 0x3f6f30, 0x5a8a40].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.85 }));
+          const bushM2 = [[0.86, 1.12, 0.62], [0.7, 0.98, 0.52], [1.0, 1.18, 0.7]].map((c) => tm_bushMat(c));   // ROCK_702: שיחים של עלים (עד כאן - כדורים)
           let q2 = 1610; const r2 = () => (q2 = (q2 * 1664525 + 1013904223) >>> 0) / 4294967296;
           const n0T = gardenG.children.length;   // CITY_TREES_503: (למטה)
           for (let i = 0; i < 7; i++) { const x = cx4 + (r2() - 0.5) * (G2.w - 5), z = cz4 + (r2() - 0.5) * (G2.d - 4.5), y = gy2(x, z); const tr = new Mesh(new CylinderGeometry(0.2, 0.28, 3, 6).translate(0, 1.5, 0), trunkM); tr.position.set(x, y, z); gardenG.add(tr); const cn = new Mesh(new SphereGeometry(1.6, 10, 8), leafM2[i % 3]); cn.position.set(x, y + 3.8, z); cn.scale.set(1, 0.85, 1); cn.castShadow = true; gardenG.add(cn); }
@@ -2296,7 +2306,7 @@
           { const olds = gardenG.children.slice(n0T); ctx.shared.cityTrees = { parent: gardenG, old: olds,
               spots: olds.filter((m) => m.geometry && m.geometry.type === "CylinderGeometry").map((m) => [m.position.x, m.position.y, m.position.z]) };
             if (typeof ctx.shared.cityTreesPlant === "function") ctx.shared.cityTreesPlant(ctx.shared.cityTrees); }
-          for (let i = 0; i < 12; i++) { const x = cx4 + (r2() - 0.5) * (G2.w - 3), z = cz4 + (r2() - 0.5) * (G2.d - 3), y = gy2(x, z); const b2 = new Mesh(new SphereGeometry(0.8, 8, 6), leafM2[(i + 1) % 3]); b2.position.set(x, y + 0.5, z); b2.scale.set(1.2, 0.7, 1.1); b2.userData.walkNot = true; gardenG.add(b2); } }   // (WALK_CITY_483: the low bushes are not the walker's - an amah of leaves is neither a wall nor a step; the trees are)
+          for (let i = 0; i < 12; i++) { const x = cx4 + (r2() - 0.5) * (G2.w - 3), z = cz4 + (r2() - 0.5) * (G2.d - 3), y = gy2(x, z); const b2 = new Mesh(tm_bushGeo(i % 4 + 1, 40), bushM2[i % 3]); b2.position.set(x, y - 0.05, z); b2.rotation.y = i * 1.3; b2.castShadow = true; b2.scale.set(1.05, 0.95, 1.05); b2.userData.walkNot = true; gardenG.add(b2); } }   // (WALK_CITY_483: the low bushes are not the walker's - an amah of leaves is neither a wall nor a step; the trees are)
         // David's tombs (decisions 162, 167 b; the coordinator's notes): an opening hewn in the rock - a mass of natural rock against the wall's
         // outer side (an uneven face, the rock's colour, no built wall and no roof), a dark rectangular opening cut in its face, the rolling
         // stone beside it ("עד־נגד קברי דויד ועד־הברכה", Nehemiah 3:16; the Radbaz) - no tunnel. The group's frame: origin on the wall's line, +x out.
@@ -2325,8 +2335,16 @@
         // David's house (Nehemiah 12:37 "מעל לבית דויד"), and the tent he pitched for the ark until it went up to the Temple ("להעלות את־ארון
         // ברית־ה׳ מעיר דוד", I Kings 8:1) - the tent only before Solomon's house of God
         const davidG = new Group(), arkTent = new Group(); CG.add(davidG, arkTent);
-        { const [dx2, dz2] = ML.davidAt, [dg0, dg1] = footMin(dx2, dz2, 22, 14, 0, 6), dy = dg0 - 0.5; H2.box(davidG, 22, dg1 + 9 - dy, 14, M2.stoneLight || M2.stone, dx2, dy, dz2); H2.box(davidG, 23, 0.6, 15, roofM, dx2, dg1 + 9, dz2); check(dx2, dz2, 22, 14, 0, dy);
-          const tx2 = dx2 + 24, tz2 = dz2 + 2, ty2 = footMin(tx2, tz2, 11, 8, 0, 4)[0] - 0.2; const tm2 = new Mesh(new ConeGeometry(4.2, 5.5, 4, 1, true).rotateY(Math.PI / 4).translate(0, 2.75, 0), tentMs[0]); tm2.position.set(tx2, ty2, tz2); tm2.scale.set(1.4, 1, 1); tm2.castShadow = true; arkTent.add(tm2); ML.arkAt = [tx2, ty2, tz2]; }
+        // DAVID_HOUSE_702 (יוני, 28.12.2026: ״ולא קופסאות שימורים״; ״אין אפשרות כניסה לבתים בעיר דוד ובכל המקומות״): בית גדול של אבן ושל ארז (״ועצי ארזים וחרשי עץ וחרשי אבן קיר ויבנו־בית לדוד״,
+        // שמואל ב ה, יא), שנכנסים אליו; ובו - מעל המיטה - הכינור (״כנור היה תלוי למעלה ממטתו של דוד״, ברכות ג:, 103:81). המידות, החלונות והכלים - בחירת מודל. עד כאן - תיבה וגג שטוח
+        { const [dx2, dz2] = ML.davidAt, [dg0, dg1] = footMin(dx2, dz2, 22, 14, 0, 6), fy = dg1 + 0.22, gd = Math.min(...[-1.4, 0, 1.4].map((u) => meshH(dx2 + 11.7, dz2 - u))), W2 = [];
+          for (const s of [-4.7, 4.7]) W2.push([0, s, 2.3, 1.0, 1.7]); for (const s of [-4.8, -1.65, 1.65, 4.8]) W2.push([0, s, 7.0, 1.0, 1.75]); for (const f of [1, 3]) { for (const s of [-7.2, 0, 7.2]) W2.push([f, s, 2.6, 0.85, 1.4]); for (const s of [-8, -4, 0, 4, 8]) W2.push([f, s, 7.0, 0.95, 1.7]); } for (const s of [-3.4, 0, 3.4]) W2.push([2, s, 7.0, 0.95, 1.7]);
+          const rec = { x: dx2, z: dz2, ry: Math.PI / 2, w: 14, d: 22, y: fy, base: dg0 - 0.9, h: 10.2, T: 0.8, par: 1.9, tone: 0, seed: 12, step: Math.max(0, fy - gd), door: { s: 0, w: 3.1, h: 5.3 }, open: true, ali: true, win: W2,
+            room: [["bed", -4.6, -8.9, 1.75, 0.8], ["chest", -1.9, -9.6, 0.65, 0.35], ["table", 4.2, -8.7, 1.1, 0.62], ["jar", 5.7, -9.7, 0.3, 0.3], ["rug", 0, -1.2, 2.3, 5.2], ["post", -3.4, -4.6, 0.27, 0.27], ["post", 3.4, -4.6, 0.27, 0.27], ["post", -3.4, 1.8, 0.27, 0.27], ["post", 3.4, 1.8, 0.27, 0.27], ["chest", -5.6, 3.6, 0.35, 0.75], ["jar", 5.6, 7.6, 0.3, 0.3], ["jarS", 5.0, 8.4, 0.22, 0.22]] };
+          ML.davidKit = tm_city(davidG, M2, [rec], { name: "davidHouse", ground: meshH, camera: ctx.camera }); ML.davidRec = rec; check(dx2, dz2, 22, 14, 0, dg0 - 0.5);
+          { const K7 = tm_kinor(), g7 = new Group(), wm = new MeshStandardMaterial({ color: 0x7a4a26, roughness: 0.55 }), sm = new MeshStandardMaterial({ color: 0xe9dcc0, roughness: 0.6 }); for (const [ge, m] of [[K7.wood, wm], [K7.str, sm]]) { const q = new Mesh(ge, m); q.castShadow = true; q.userData.walkNot = true; g7.add(q); }
+            { const pg = new Mesh(new CylinderGeometry(0.03, 0.03, 0.26, 6).rotateX(Math.PI / 2), wm); pg.position.set(0, 0.62, -0.05); pg.userData.walkNot = true; g7.add(pg); } g7.scale.setScalar(1.15); g7.rotation.y = Math.PI / 2; g7.position.set(dx2 - 11 + 0.8 + 0.12, fy + 2.75, dz2 + 4.6); g7.name = "kinorDavid"; davidG.add(g7); ML.kinorAt = g7.position; }
+          const tx2 = dx2 + 24, tz2 = dz2 + 2, ty2 = footMin(tx2, tz2, 11, 8, 0, 4)[0] - 0.2; tm_tents(arkTent, [{ x: tx2, y: ty2, z: tz2, ry: 0, L: 11, W: 7.6, H: 6.0, poles: 3, closed: true, col: 0xe4dac4, seed: 41 }], "arkTent", ctx.camera); ML.arkAt = [tx2, ty2, tz2]; }   // TENT_702: אוהל של יריעות, סגור משני קצותיו (עד כאן - חרוט)
         CG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
         // WALK_CITY_N7 (fix-n7, 24.11.2026): what one stands on in walk mode - the city's ground, the slopes outside the wall, the steps, the
         // courts and the stairs down to the pool of the Shiloach (shared/90-entry.js ent_solids: userData.walkFloor).
@@ -2387,7 +2405,7 @@
         } catch (e) { console.warn("[parallels] ir david view limits", e && e.message); }
         return IR.visible;
       };
-      ctx.shared.irDavid = { houses: () => (ML.cityKit ? ML.cityKit.doors : []), get on() { return IR.visible; }, set: setLayer, millo: MILLO_C, ground: (x, z) => ridgeH(x, z), buildChannel: () => buildChannel(), rebuildChannel: () => { ML.chSig = null; return buildChannel(); }, channel: () => ML.channel || null, drawnH: (x, z) => drawnH(x, z), poly: () => IR_C.poly, gates: () => GATES.map((G) => ({ wall2: G.wall2 || null, id: G.id, x: G.x, z: G.z, dx: G.dx, dz: G.dz, nx: G.nx, nz: G.nz, sill: G.sill, top: G.topY, w: GATE.w, h: GATE.h })), stats: () => ({ houses: ML.cityCount || 0, terraces: ML.terraceCount || 0, courts: ML.courtCount || 0, flights: ML.stepFlights || 0, check: ML.chk || null, milloCheck: ML.milloChk || null, millo: !!ML.parts, err: ML.err, errC: ML.errC, buildMs: ML.buildMs }) };
+      ctx.shared.irDavid = { houses: () => (ML.cityKit ? ML.cityKit.doors.concat(ML.davidKit ? ML.davidKit.doors : [], ML.fortKit && ML.fortress === "sep" ? ML.fortKit.doors : []) : []), get on() { return IR.visible; }, set: setLayer, millo: MILLO_C, ground: (x, z) => ridgeH(x, z), buildChannel: () => buildChannel(), rebuildChannel: () => { ML.chSig = null; return buildChannel(); }, channel: () => ML.channel || null, drawnH: (x, z) => drawnH(x, z), poly: () => IR_C.poly, gates: () => GATES.map((G) => ({ wall2: G.wall2 || null, id: G.id, x: G.x, z: G.z, dx: G.dx, dz: G.dz, nx: G.nx, nz: G.nz, sill: G.sill, top: G.topY, w: GATE.w, h: GATE.h })), stats: () => ({ houses: ML.cityCount || 0, terraces: ML.terraceCount || 0, courts: ML.courtCount || 0, flights: ML.stepFlights || 0, check: ML.chk || null, milloCheck: ML.milloChk || null, millo: !!ML.parts, err: ML.err, errC: ML.errC, buildMs: ML.buildMs }) };
       ctx.shared.millo = {
         get form() { return ML.form; }, get time() { return ML.time; },
         setForm(f) { ML.form = f === "tel" ? "tel" : "plaza"; applyMillo(); return ML.form; },
@@ -2436,7 +2454,7 @@
           NAMEF.visible = !cp || Math.hypot(cp.x - 105, cp.y + 15, cp.z - 850) > 260;
         }); }
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
-      ctx.shared.cityToggle = { label: "ירושלים — עיר דוד והמלוא", title: "הבתים והרחובות של ירושלים: עיר דוד והמלוא", get: () => IR.visible, free: (x, z) => (IR.visible && ML.cityKit ? tm_cityFree(ML.cityKit.doors, x, z) : null), set: (on) => { setLayer(on); if (ctx.ui && typeof ctx.ui.setLayer === "function") ctx.ui.setLayer("irDavid", !!on); if (ctx.requestRender) ctx.requestRender(); } };   // CITY_SWITCH_702: המתג שבתיבת ההליכה (shared/90-entry.js)
+      ctx.shared.cityToggle = { label: "ירושלים — עיר דוד והמלוא", title: "הבתים והרחובות של ירושלים: עיר דוד והמלוא", get: () => IR.visible, y: (x, z) => { const O = ctx.shared.irDavid; return O && fnc(O.drawnH) ? O.drawnH(x, z) : NaN; }, free: (x, z) => (IR.visible && ML.cityKit ? tm_cityFree(ctx.shared.irDavid.houses(), x, z) : null), set: (on) => { setLayer(on); if (ctx.ui && typeof ctx.ui.setLayer === "function") ctx.ui.setLayer("irDavid", !!on); if (ctx.requestRender) ctx.requestRender(); } };   // CITY_SWITCH_702: המתג שבתיבת ההליכה (shared/90-entry.js)
       ctx.shared.modelButtons.push({ id: "par-irDavid", label: "הצג את עיר דוד והמלוא", labelOn: "הסתר את עיר דוד", title: "עיר דוד — אינה מוצגת עד שמדליקים אותה: הבתים, המלוא (ומקום החומה והמצודה — לפי המקורות)",
         anchor: [105, 0, 700], maxDist: 320, get: () => IR.visible, set: (on) => { setLayer(on); } });
     }

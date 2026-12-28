@@ -1428,7 +1428,10 @@
   function ent_walkCityFree(on) {
     const W = ent_wm; if (!W.on) return;
     try {
-      const CT = ctx.shared.cityToggle, q = on && CT && typeof CT.free === "function" ? CT.free(W.x, W.z) : null; if (q) { const yq = ent_walkerFloor(q[0], q[2], q[1] + WALK_UP); if (Number.isFinite(yq)) { W.x = q[0]; W.z = q[2]; W.fy = yq; } }
+      const CT = ctx.shared.cityToggle;
+      // (העיר שבבית ראשון עומדת על רכס שנדלק עמה, גבוה מן הקרקע שהייתה שם: עולה עמו)
+      if (on && CT && typeof CT.y === "function") { const g = CT.y(W.x, W.z), f = Number.isFinite(g) && g > W.fy + 0.2 ? ent_walkerFloor(W.x, W.z, g + 2.6) : NaN; if (Number.isFinite(f) && f > W.fy) W.fy = f; }
+      const q = on && CT && typeof CT.free === "function" ? CT.free(W.x, W.z) : null; if (q) { const yq = ent_walkerFloor(q[0], q[2], q[1] + WALK_UP); if (Number.isFinite(yq)) { W.x = q[0]; W.z = q[2]; W.fy = yq; } }
       const y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP); if (Number.isFinite(y) && (!on || y < W.fy)) W.fy = y;
       ent_walkerNear(W.x, W.z, W.fy, 1);
       if (!ent_walkerClear(W.x, W.z, W.fy) || ent_walkerBarrier(W.x, W.z, W.fy)) { const f = ent_walkerFree(); if (f) { W.x = f[0]; W.z = f[1]; W.fy = f[2]; } }

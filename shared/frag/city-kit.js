@@ -43,7 +43,7 @@
       if (!D) { at(W, 0, 0, H.base, H.w, top - H.base, H.d); continue; }
       const hh = D.yC - H.base; for (const sd of [-1, 1]) at(W, sd * (hw - T / 2), 0, H.base, T, hh, H.d); at(W, 0, -hd + T / 2, H.base, H.w, hh, T);
       at(W, (D.a - hw) / 2, hd - T / 2, H.base, D.a + hw, hh, T); at(W, (D.b + hw) / 2, hd - T / 2, H.base, hw - D.b, hh, T); at(W, (D.a + D.b) / 2, hd - T / 2, D.y1, D.b - D.a, D.yC - D.y1, T); at(W, 0, 0, D.yC, H.w, top - D.yC, H.d);
-      for (const [k, u, v, a, d] of tm_cityRoom(H)) if (k === "bed" || k === "table" || k === "chest") at(W, u, v, H.y, 2 * a, k === "table" ? 1.44 : 0.95, 2 * d);
+      for (const [k, u, v, a, d] of tm_cityRoom(H)) if (k === "bed" || k === "table" || k === "chest" || k === "post") at(W, u, v, H.y, 2 * a, k === "table" ? 1.44 : k === "post" ? D.yC - H.y - 0.1 : 0.95, 2 * d);
       at(F, 0, 0, H.base, H.w - 0.02, H.y - H.base, H.d - 0.02); for (const [y, v0, v1, yg] of tm_citySteps(H)) at(F, D.s, (v0 + v1) / 2, yg, D.s1 - D.s0 + 0.6, y - yg, v1 - v0);
     }
     const mk = (L, nm, up) => {
@@ -108,9 +108,10 @@
     const TW = H.T || C.T, yC = DR ? DR.yC : H.y;   // yC - תקרת החדר
     if (!H.plain) {
       const put = (f, s, y, w, h) => { const L = f % 2 ? hd : hw; if (Math.abs(s) + w / 2 > L - TW - 0.25 || y + h > yR - 0.25 || (y < yC + 0.3 && y + h > yC - 0.12)) return; const r = [s - w / 2, s + w / 2, y, y + h]; for (const o of holes[f]) if (r[0] < o[1] + 0.35 && r[1] > o[0] - 0.35 && r[2] < o[3] + 0.3 && r[3] > o[2] - 0.3) return; holes[f].push(r); win.push([f, r]); };
-      const n0 = 1 + Math.floor(rr() * 2); for (let i = 0; i < 3; i++) { const s = (rr() * 2 - 1) * (hw - 0.8); if (i < n0 + 1) put(0, s, H.y + 2.25 + rr() * 0.35, 0.62 + rr() * 0.15, 0.78 + rr() * 0.2); }
-      if (two) { const k = hw > 2.6 ? 3 : 2; for (let i = 0; i < k; i++) { const s = ((i + 0.5) / k * 2 - 1) * (hw - 0.5) + (rr() - 0.5) * 0.4; if (rr() < 0.86) put(0, s, H.y + H.h - 2.15, 0.8, 1.05); } }
-      for (const f of [1, 3, 2]) { const L = f === 2 ? hw : hd; for (let i = 0; i < 2; i++) { const s = (rr() * 2 - 1) * (L - 0.8), a = rr(), b = rr(); if (a < 0.45) put(f, s, two && b < 0.6 ? H.y + H.h - 2.1 : H.y + 2.3, 0.62, 0.85); } }
+      if (H.win) { for (const q of H.win) put(q[0], q[1], H.y + q[2], q[3], q[4]); }   // חלונות קבועים (בית דוד): [כותל, מקום לאורכו, גובה מן הסף, רוחב, גובה]
+      const n0 = H.win ? -1 : 1 + Math.floor(rr() * 2); for (let i = 0; i < 3 && !H.win; i++) { const s = (rr() * 2 - 1) * (hw - 0.8); if (i < n0 + 1) put(0, s, H.y + 2.25 + rr() * 0.35, 0.62 + rr() * 0.15, 0.78 + rr() * 0.2); }
+      if (two && !H.win) { const k = hw > 2.6 ? 3 : 2; for (let i = 0; i < k; i++) { const s = ((i + 0.5) / k * 2 - 1) * (hw - 0.5) + (rr() - 0.5) * 0.4; if (rr() < 0.86) put(0, s, H.y + H.h - 2.15, 0.8, 1.05); } }
+      for (const f of H.win ? [] : [1, 3, 2]) { const L = f === 2 ? hw : hd; for (let i = 0; i < 2; i++) { const s = (rr() * 2 - 1) * (L - 0.8), a = rr(), b = rr(); if (a < 0.45) put(f, s, two && b < 0.6 ? H.y + H.h - 2.1 : H.y + 2.3, 0.62, 0.85); } }
     }
     // ---- הכתלים, עד ראש המעקה
     for (let f = 0; f < 4; f++) wall(BX, f, f % 2 ? hd : hw, H.base, yT, near ? holes[f] : [], H.y - (f === 0 ? (H.step || 0) : 0));
@@ -220,6 +221,8 @@
           bx(B.plain, u, v, a - 0.05, d - 0.05, H.y + 0.62, H.y + 0.8, LIN); if (al) { bx(B.plain, u + a * 0.18, v, a * 0.78, d - 0.01, H.y + 0.8, H.y + 0.88, BLK); bx(B.plain, u - a * 0.8, v, a * 0.15, d * 0.7, H.y + 0.8, H.y + 0.98, mul(LIN, 1.15)); } else { bx(B.plain, u, v + d * 0.18, a - 0.01, d * 0.78, H.y + 0.8, H.y + 0.88, BLK); bx(B.plain, u, v - d * 0.8, a * 0.7, d * 0.15, H.y + 0.8, H.y + 0.98, mul(LIN, 1.15)); } }
         else if (kind === "table") { bx(B.wood, u, v, a, d, H.y + 1.32, H.y + 1.44, mul(WD, 1.15)); for (const i of [-1, 1]) for (const k of [-1, 1]) bx(B.wood, u + i * (a - 0.09), v + k * (d - 0.09), 0.06, 0.06, H.y, H.y + 1.32, WD, true);
           bx(B.plain, u + a * 0.3, v, 0.13, 0.09, H.y + 1.44, H.y + 1.52, [0.3, 0.11, 0.05]); bx(B.plain, u + a * 0.3 + 0.12, v, 0.018, 0.018, H.y + 1.5, H.y + 1.6, [2.6, 1.5, 0.5]); bx(B.plain, u - a * 0.4, v, 0.16, 0.16, H.y + 1.44, H.y + 1.5, [0.34, 0.14, 0.07]); }
+        else if (kind === "post") { bx(B.wood, u, v, a, d, H.y, yC - 0.2, WD, true); bx(B.wood, u, v, a + 0.12, d + 0.12, yC - 0.46, yC - 0.2, mul(WD, 1.1)); bx(B.trim, u, v, a + 0.12, d + 0.12, H.y, H.y + 0.22, mul(tone, 0.8)); }   // עמוד של ארז, אדן וכותרת
+        else if (kind === "rug") { bx(B.plain, u, v, a, d, H.y + 0.013, H.y + 0.03, BLK); bx(B.plain, u, v, a - 0.22, d - 0.22, H.y + 0.03, H.y + 0.034, mul(BLK, 1.7)); }
         else if (kind === "chest") { bx(B.wood, u, v, a, d, H.y + 0.06, H.y + 0.85, WD); bx(B.wood, u, v, a + 0.04, d + 0.04, H.y + 0.85, H.y + 0.95, mul(WD, 1.2)); }
         else lathe({ u, v, hw: 0, hd: 0 }, 0, 0, H.y, kind === "jar" ? 0.95 : 0.66, mul(CLAY, 0.7), JAR);
       }
