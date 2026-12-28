@@ -68,6 +68,9 @@
     // רץ (בשיאו כשלושים אמה בשנייה). השלב התארך ב־5.4 שניות; הבאת הטלה, השקייתו והאבוקות - אחריו, כסדרן (SC.lamb, CAMK.lamb). המשכים - בחירת מודל
     const LAMB_ADD = 5.4;
     { const L = DATA.stages && DATA.stages.lamb; if (L && !L.add701) { L.add701 = LAMB_ADD; L.dur += LAMB_ADD; L.caps = (L.caps || []).map(([t, w]) => [t < 6 ? t : t + LAMB_ADD, w]); } }
+    // KETORET_702, BOW_KNEES_702: שלב הגחלים 18.8 שניות (17), ושלב הקטורת 31.5 (30): הנכנס מרים את המחתה לפני שהוא קרב, והמשתחווה יורד על ברכיו ופוסע לאחוריו
+    { const L = DATA.stages && DATA.stages.gechalim; if (L && L.dur < 18.8) { L.caps = (L.caps || []).map(([t, w]) => [t < 5 ? t : t < 11 ? t + 0.7 : t + 1.4, w]); L.dur = 18.8; } }
+    { const L = DATA.stages && DATA.stages.ketoret; if (L && L.dur < 31.4) { L.caps = (L.caps || []).map(([t, w]) => [t < 11 ? t : t + 1.4, w]); L.dur = 31.5; } }
     const F = LV.KOH, MK = 13.5, HEI = LV.HEI, ACX = 55.5, ACZ = -3.5, TOP0 = F + 9;
     const SH = ctx2.shared;
     const KID = {};   // KIDDUSH_FOOT_213: the raised leg, the hand's place on the foot, the priest's spots and the stream (below)
@@ -226,6 +229,9 @@
       kiyor: { to: () => 8.3, who: "t", off: (g) => mix3([-11.5, 7.5, -1], [2, 9, -11], ramp01(g.z, -47, -30)) },   // ״ולא נר בידו, אלא מהלך לאור המערכה״ (תמיד א, ד): מאחוריו
       machta: { to: () => 8.15, who: "mc", off: (g) => mix3([-3, 10, 10], [9, 10, Math.max(2, Math.min(9, 54 - g.z))], ramp01(g.z, -46, -30)) },
       deshen: { to: () => 1e9, who: "s3", off: (g, sec) => byTime(DESH_OFF, sec) },
+      // HEI_IN_702 (C-028, הסריקה: ארבע שניות של היכל ריק בראש השלב): נכנסים עמו מן האולם אל ההיכל, מאחוריו ומעליו; into - כמה זמן העין עוברת ממנו אל המצלמה של השלב
+      gechalim: { to: () => 5.2, into: 2, who: "mc", ty: 2.1, off: (g) => [7, 4.6, 1.3 - 0.35 * g.z] },
+      ketoret: { to: () => 5.6, into: 2, who: "k", ty: 2.1, off: (g) => [7.4, 4.8, 0.6 - 0.35 * g.z] },
       tobeit: { to: () => 1e9, who: "s1", ty: 1.3, off: (g) => mix3([11.5, 7.5, -1.5], [9.5, 8, 7], ramp01(g.x, 24, 40)) }   // לפניהם, ופניהם אליה
     };
     const LEY = { id: "", sec: -9, cam: new Vector3(), tg: new Vector3() };
@@ -236,7 +242,9 @@
       if (near) { LEY.cam.copy(ctx2.camera.position); LEY.tg.copy(ctx2.controls.target); }   // (מן המקום שאליו עפה השקופית)
       const k = near ? 0.06 : first ? 1 : 1 - Math.exp(-dt / 0.28);   // (מחליקה אחריו; בקפיצה של השעון - מיד במקומה)
       LEY.tg.lerp(new Vector3(g.x, g.y + (E.ty || 1.7), g.z), k); LEY.cam.lerp(new Vector3(g.x + o[0], g.y + o[1], g.z + o[2]), k); LEY.sec = sec; LEY.id = id;
-      ctx2.camera.position.copy(LEY.cam); ctx2.controls.target.copy(LEY.tg); ctx2.camera.lookAt(LEY.tg);
+      ctx2.camera.position.copy(LEY.cam); ctx2.controls.target.copy(LEY.tg);
+      if (E.into && CAMK[id] && sec > E.to() - E.into) { const w = ramp01(sec, E.to() - E.into, E.to()), [p0, t0] = camKey(CAMK[id](TM.order), sec), p = WARP.p(p0), t = WARP.p(t0); ctx2.camera.position.lerp(new Vector3(p[0], p[1], p[2]), w); ctx2.controls.target.lerp(new Vector3(t[0], t[1], t[2]), w); }   // HEI_IN_702
+      ctx2.camera.lookAt(ctx2.controls.target);
       return true;
     };
     const VIEW = {
@@ -277,8 +285,8 @@
       magrefa: () => [[106, 40, -30], [40, 18, 0]],
       teni: () => [[-20, 28, 8], [-32.25, 24, 0]],   // ALTAR_EAST_305
       lamps2: menView,
-      gechalim: () => [[-25.6, 28.4, -6.4], [-31.9, 24.2, 0]],   // KETORET_702: מצפון - מצד ימינו, היד האוחזת במחתה
-      ketoret: () => [[-24, 28.2, 7], [-31.6, 24.6, 0]],   // ALTAR_EAST_305
+      gechalim: () => [[34, 26.7, 4.8], [27, 24.2, 5.4]],   // KETORET_702; HEI_IN_702: תחילה עם הנכנס (GO_EYE)
+      ketoret: () => [[34.4, 26.9, 2.8], [27, 24.2, 3.4]],
       // BIRKAT_VIEW_209: the eye stood on the altar's top, in its fire - now in the court between the ulam and the altar, at the south
       birkat: () => [[34, 27, 20], [20, 20.5, -1]],
       haalaah: () => [V3(82, 46, 42), V3(57, 24, 8)],
@@ -288,11 +296,12 @@
       sof: () => [[150, 130, 130], [30, 16, 0]]
     };
     // a stage whose eye moves with it: keyframes [sec, pos, target] (smoothed between them), from the slide's own view at 0
+    const KT0 = 14.9;   // KETORET_702: הרגע שבו ״אוהבו או קרובו״ יצא מן ההיכל, והתמונה עוברת אל העזרה (״פרשו העם״)
     const CAMK = {
       // KETORET_702: מקרוב, אל גג מזבח הזהב - הצבירה, הרידוד והפיזור. ובאמצע - ״פרשו העם״: מבחוץ, הממונה שבפתח והכהנים הפורשים מן המעלות
-      gechalim: () => [[0, [-25.6, 28.4, -6.4], [-31.9, 24.2, 0]], [3.6, [-25.6, 28.4, -6.4], [-31.9, 24.2, 0]], [5.6, [-29.6, 26.7, -3.1], [-31.95, 24.05, 0.05]], [11.2, [-29.6, 26.7, -3.1], [-31.95, 24.05, 0.05]], [13, [-25.6, 28.4, -6.4], [-30.4, 23.6, 0]], [17, [-25.6, 28.4, -6.4], [-30.4, 23.6, 0]]],
-      ketoret: () => [[0, [-24, 28.2, 7], [-31.6, 24.6, 0]], [4, [-24, 28.2, 7], [-31.6, 24.6, 0]], [6.4, [-34.1, 26.6, 2.5], [-31.5, 24.5, -0.35]], [10.8, [-34.1, 26.6, 2.5], [-31.5, 24.5, -0.35]], [13.3, [-33.4, 27.2, 4.4], [-30.6, 24.2, 0]],
-        [13.34, [43, 29.5, 17], [24, 20.5, -5]], [17.1, [41, 29, 15.5], [26, 20, -7]], [17.14, [-30.3, 26.5, 2.7], [-32.0, 24.0, -0.05]], [22.4, [-30.3, 26.5, 2.7], [-32.0, 24.0, -0.05]], [24.4, [-24, 28.2, 7], [-30.8, 25.4, 0]], [30, [-24, 28.2, 7], [-30.8, 25.4, 0]]],
+      gechalim: () => [[0, [-25.6, 28.4, -6.4], [-31.9, 24.2, 0]], [3.8, [-25.6, 28.4, -6.4], [-31.9, 24.2, 0]], [6.2, [-29.6, 26.7, -3.1], [-31.95, 24.05, 0.05]], [11.7, [-29.6, 26.7, -3.1], [-31.95, 24.05, 0.05]], [13.4, [-26.2, 27.2, -6.2], [-28.9, 23.3, 0.1]], [18.8, [-25.4, 27.4, -6.4], [-27.0, 23.4, 0.1]]],
+      ketoret: () => [[0, [-24, 28.2, 7], [-31.6, 24.6, 0]], [4, [-24, 28.2, 7], [-31.6, 24.6, 0]], [6.4, [-34.9, 26.6, -0.7], [-31.2, 24.35, -0.75]], [10.9, [-34.9, 26.6, -0.7], [-31.2, 24.35, -0.75]], [12.6, [-33.0, 27.0, -5.6], [-28.6, 23.2, -1.2]], [KT0 - 0.08, [-33.0, 27.0, -5.6], [-28.6, 23.2, -1.2]],
+        [KT0 - 0.04, [43, 29.5, 17], [24, 20.5, -5]], [KT0 + 3.7, [41, 29, 15.5], [26, 20, -7]], [KT0 + 3.74, [-30.3, 26.5, 2.7], [-32.0, 24.0, -0.05]], [KT0 + 9.0, [-30.3, 26.5, 2.7], [-32.0, 24.0, -0.05]], [KT0 + 11.0, [-26.6, 27.4, 6.0], [-29.4, 23.4, 0]], [KT0 + 17, [-25.6, 27.4, 6.2], [-27.4, 23.4, 0]]],
       // SCAN_702 (M-017): השניים עומדים לפני פתח ההיכל כל השלב - העין מתקרבת אליהם ורואה את הטני ואת הכוז שבידיהם (עד כאן מרחוק: שבעה אחוזים מגובה התמונה)
       keys: () => [[0, [42, 30.5, 17], [14, 22.6, 0]], [6, [24.5, 26.4, 8.2], [11.4, 23.7, 0]], [14, [24.5, 26.4, 8.2], [11.4, 23.7, 0]]],
       // MACHTA_VIEW_420 (the user 24.11.2026: "מחתה במזבח לא לוקח מהמערכה הולך קדימה יותר"): the one with the fire-pan - at the second pyre
@@ -361,7 +370,8 @@
       // מסתיר, צריך למצוא מבט חדש״): מקרוב, ממזרח לטבעת - החתך, הדם והמזרק תחתיו - עד שהמקבל קם; אחר כך הקרן המזרחית צפונית כמו
       // שהיה; בקרן המערבית דרומית ובשפיכה על היסוד הדרומי - מדרום־מערב ומלמעלה, מעל הכיור והמוכני (הם עומדים ממש ממערב לקרן)
       dam: () => { const [lx, lz] = LAMB_AT(), th = [lx + 0.743, lz + 0.745], q7 = SBV().cam, rE = [th[0] + q7[0], F + q7[1], th[1] + q7[2]], rT = [th[0] + q7[3], F + q7[4], th[1] + q7[5]], neE = [77, 27, Math.max(-50.5, D - 41)];   // (neE - ALTAR_NORTH_701: לפני הלשכות שבצפון, לא בתוכן)   // STAND_BENT_700: מן הדרום - שני העומדים הכפופים מן הצד (עד כאן מדרום־מזרח, מקרוב: השוחט העומד הסתיר)
-        return [[0, rE, rT], [2.3, rE, rT], [4.6, neE, V3(68, 18, -17)], [7.8, neE, V3(68, 18, -17)], ...holEye(7.8, 3.2 + HOL_ADD),   // HOLACHA_701   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
+        const [rx, rz] = RING2, SB = SBV(), nr = [V3(79, F + 5, -27), V3(72, F + 1.5, -19.5)]; void neE;   // SCAN_702 (C-030): הולכים עמו אל הקרן, ורואים את הזריקה מקרוב (עד כאן משלושים וחמש אמה)
+        return [[0, rE, rT], [2.1, rE, rT], ...holEye(2.2, 3.4, "tam1", () => [[th[0] + SB.mx, th[1] + SB.mz], [th[0] + SB.mx - 0.15, th[1] + 1.3], [rx - 0.6, altN() < -12 ? altN() - 1.3 : -9.6], A(71.6, -21.4), A(72.4, -20.4)]), [6.1, ...nr], [7.8, ...nr], ...holEye(7.8, 3.2 + HOL_ADD),   // HOLACHA_701   // DAM_CLEAR_420: x 86 stood in Pinchas' chamber (in the court of Israel since CHAMBERS_EAST_N2)
           ...swEye(11.3 + HOL_ADD, 13.6 + HOL_ADD, 15.0 + HOL_ADD, 20 + HOL_ADD) /* SCAN_702 (M-018): כמו בכל הקרבנות (SW_EYE_701). עד כאן, במזבח הרגיל, הסתירה המכונה של הכיור את הכהן בשפיכה כולה */ ]; }
     };
     // KIDDUSH_VIEW_K (fix-k, 23.11.2026 - the user: "הזווית לא נכונה. אני רוצה שיראו איך הוא מקדש ממש"; the coordinator: from the side - the
@@ -2679,6 +2689,7 @@
           const q = pathAt(Pth, d);
           Object.assign(f.st, { vis: true, x: q.x, y: q.y, z: q.z, yFix: false });
           if (q.yaw != null && u < 1) f.st.yaw = q.yaw;
+          if (o.back && u < 1) f.st.yaw += Math.PI;   // BACK_OUT_702: ״כל שהשלים עבודה ונסתלק לו אינו יוצא ואחוריו להיכל אלא מהלך אחורנית מעט מעט״ (רמב״ם, בית הבחירה ז, ד) - פניו אל ההיכל, והוא פוסע לאחוריו
           if (u < 1) { const v = Pth.len / T; f.st.pose = o.hang ? "walkHang" : o.carry ? "walkCarry" : o.hold ? "walkHold" : "walk"; f.st.ph = v > 3.2 ? (tau - t0) * 14 : d * 4.5; }
           else { if (q.yaw != null) f.st.yaw = q.yaw; f.st.pose = o.end || "stand"; if (o.yaw != null) f.st.yaw = o.yaw; }
         },
@@ -2696,6 +2707,20 @@
           if (yaw != null) f.st.yaw = yaw;
         },
         pose(k, p, t0, t1 = 1e9) { if (tau >= t0 && tau < t1) { const f = fig(k); f.st.pose = p; f.st.t = tau - t0; f.st.tl = t1 - tau; } },
+        // BOW_KNEES_702: משתחווה. things - [[כלי, יד], ...]: כשידיו יורדות אל הרצפה הוא מניח שם את מה שבידו, וכשהוא קם הוא נוטל אותו
+        bow(k, t0, t1, things) {
+          a.pose(k, "prostrate", t0, t1); const K = SH.priestKit, DN = t1 - t0, on = t0 + Math.min(1.7, 0.44 * DN) * 0.78, off = t1 - Math.min(1.4, 0.38 * DN) * 0.78;
+          if (!things || tau < on || !K || !K.bowDown) return;
+          if (tau >= off) { for (const [p, hand] of things) a.hold(k, p, hand, off); return; }
+          const q = fig(k).st, B = K.bowDown(0.78), FS = K.FS, sn = Math.sin(q.yaw), c = Math.cos(q.yaw), fw = (B.hand + 0.06) * FS;
+          for (const [p, hand] of things) { const sd = (hand === "L" ? 1 : -1) * 0.72; a.put(p, q.x + sn * fw + c * sd, null, q.z + c * fw - sn * sd, on, q.yaw); }
+        },
+        // פסיעה קטנה בזמן שידיו עסוקות (work): מ־p0 אל p1, פניו yaw
+        stepWork(k, p0, p1, yaw, fn, t0, t1) {
+          if (tau < t0 || tau >= t1) return;
+          const u = smooth(clamp((tau - t0) / (t1 - t0), 0, 1)), L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); a.at(k, lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u), yaw, t0);
+          a.work(k, (t) => Object.assign(fn(t), { ph: u * L * 4.5, in1: true, out1: true }), t0, t1);
+        },
         // LAMPS_HANDS_219: at lamp i of the menorah from t0 to t1 - the hand on its side at its wick's mouth (applyFig, trimArm)
         trim(k, i, t0, t1) { if (tau >= t0 && tau < t1) { const f = fig(k); f.st.pose = "trim"; f.st.lamp = i; f.st.t = tau - t0; f.st.tl = t1 - tau; } },
         // WORK_HANDS_501: from t0 to t1 his hands at points of the world - fn(tau) -> { R: [x, y, z], L: [x, y, z], lean } (one of them may be
@@ -3559,7 +3584,7 @@
         .forEach(([k, x, z, yaw], i) => { a.go(k, [x, z], 0.3 + i * 0.15, 3.6 + i * 0.15, { yaw }); a.pose(k, "hold", 4 + i * 0.1); });
       // KNIFE_ON_NECK_700: השוחט ממזרח לצוואר ממש (עד כאן אמה מצפון לו - תלש ושחט באוויר)
       const SB = SBV(), thA = [lx + W.lamb.thL.x, lz + W.lamb.thL.z], thYA = floorAt(thA[0], thA[1]) + (W.lamb.thL ? W.lamb.thL.y : 0.32);
-      a.go("s1", [thA[0] + SB.sx, thA[1] + SB.sz], 0.8, 3.2, { yaw: -HP });   // "השוחט עומד במזרח ופניו למערב"
+      a.go("s1", [thA[0] + SB.sx, thA[1] + SB.sz], 0.8, 3.2, { yaw: SB.sy });   // "השוחט עומד במזרח ופניו למערב"
       a.go("s2", [thA[0] + SB.mx, thA[1] + SB.mz], 0, 8, { yaw: HP });   // STAND_BENT_700: המקבל ממתין במקום שבו יקבל
       a.hold("s2", "mizrak", "R", 8.2);
       a.tag("s2", "המקבל — הזורק", 9);
@@ -3569,14 +3594,15 @@
       // TAMID_SHECHITA_488: before the slaughter the wool is plucked from the place of the cut (Chullin 30b; the Rema, YD 24:8) - the
       // slaughterer bowed over its neck (the knife in his hand - KNIFE_A2)
       // STAND_BENT_700: עומד וכפוף אל הצוואר - שמאלו תולשת את הצמר שעל הגרון, וימינו (והסכין בה) לידו
-      a.work("s1", (tau) => { const w = Math.sin(tau * 6) * 0.03; return { R: [thA[0] + 0.42, thYA + 0.3, thA[1] - 0.02], L: [thA[0] + 0.06, thYA + 0.1 + Math.abs(w), thA[1] + 0.05 + w], lean: 0, stoop: 1 }; }, 5.2, 9.8);
+      a.work("s1", (tau) => { const w = Math.sin(tau * 6) * 0.03; return { R: [thA[0] + 0.42, thYA + 0.3, thA[1] - 0.02], L: [thA[0] + 0.06, thYA + 0.1 + Math.abs(w), thA[1] + 0.05 + w], lean: 0, stoop: 1, top: 1.12 }; }, 5.2, 9.8);
       a.lambSet("pluck", 0, 1, 5.6, 9.4);
       a.tag("s1", "תולש את הצמר שבצוואר", 5.2, 9.8);
     };
     // STAND_BENT_700: מקומות העומדים בשחיטה ובקבלה, מן הגרון (th): השוחט ממזרח לצוואר (sx, sz), פניו למערב; המקבל ממערב־צפון לו
     // (mx, mz), פניו למזרח, וימינו אוחזת את ידית המזרק ב־(hx, hy, hz) כך שפי המזרק תחת החתך. שניהם עומדים וכפופים. בחירות מודל
     // MZ_TILT_700: היד במקום אחר (עד כאן 0.113, 0.309, 0.102), כך שבנטייה החדשה פי המזרק 0.035 תחת החתך, במרכזו
-    const SBV = () => ({ sx: 1.2, sz: 0.3, mx: -1.35, mz: -0.55, hx: 0.307, hy: 0.342, hz: -0.069, cam: [0.15, 1.35, 3.55, -0.05, 0.95, -0.1] });   // (המבט: יוני, 25: ״תקריב יותר רק שלא יחתך האדם״ - 3.55 אמות במקום 4.3; שתי הדמויות שלמות, עם המגבעת)
+    // KNEES_702: השוחט מעט דרומה (z 0.6, היה 0.3) ופניו אל הגרון ממש (sy), והעין מדרום ומעט ממערב (15 מעלות) - הראשים של השניים נראים כל אחד לעצמו
+    const SBV = () => ({ sx: 1.28, sz: 0.6, sy: Math.atan2(0.1 - 1.28, 0.2 - 0.6), mx: -1.35, mz: -0.55, hx: 0.307, hy: 0.342, hz: -0.069, cam: [-0.8, 1.35, 3.48, -0.05, 0.95, -0.1] });   // (המבט: יוני, 25: ״תקריב יותר רק שלא יחתך האדם״ - 3.55 אמות במקום 4.3; שתי הדמויות שלמות, עם המגבעת)
     // HOLACHA_701 (דיווח משתמש, 23.12.2026: ״בהדגמת עולת בהמה ובהדגמת שלמים, בין זריקה אחת לשנייה המצלמה בורחת לרצפה, במקום לעקוב אחרי הכהן שמוליך את הדם -
     // מצוות הולכה, אחת מארבע עבודות״): שבעים אמה סביב המזבח, בשלוש שניות וחצי - הכהן רץ, והעין קיצרה את דרכה דרך הרצפה. עכשיו ההליכה ארוכה בשלוש שניות, והעין הולכת
     // עמו: מחוץ למזבח, מעט אחריו ומעליו, ופניה אליו כל הדרך. ובמקום שמשהו מסתיר אותו - העין עולה. וכן בתמיד של עבודת הבוקר. המרחק, הגובה והקצב - בחירת מודל
@@ -3633,10 +3659,10 @@
         const sw0 = [th[0] + SB.sx, th[1] + SB.sz], thY = thY0;
         const knf = (tau) => onThroat(th, thY, tau >= 0.1 && tau < 1.0 ? Math.sin((tau - 0.1) * 9) * 0.07 : 0, clamp((tau - 0.2) / 0.7, 0, 1), smooth(clamp((tau - 1.1) / 0.5, 0, 1)));   // KNIFE_THROAT_701
         if (a.tau < 1.9) {
-          a.at("s1", sw0[0], sw0[1], -HP, 0);
+          a.at("s1", sw0[0], sw0[1], SB.sy, 0);
           N.knAim = knf(a.tau);
-          a.work("s1", (tau) => ({ R: knf(tau).h, L: [th[0] + 0.08, thY + 0.2, th[1] + 0.33], lean: 0, stoop: 1 }), 0, 1.9);
-        } else a.at("s1", sw0[0], sw0[1], -HP, 1.9);
+          a.work("s1", (tau) => ({ R: knf(tau).h, L: [th[0] + 0.08, thY + 0.2, th[1] + 0.33], lean: 0, stoop: 1, top: 1.12 }), 0, 1.9);
+        } else a.at("s1", sw0[0], sw0[1], SB.sy, 1.9);
       }
       a.lambSet("cut", 0, 1, 0.2, 0.9);
       a.lambSet("sep", 0, 1, 0.9, 1.6);
@@ -3895,12 +3921,13 @@
       // BOW_SPOT_209 (the user, 13.11.2026 02:57: "...כאילו הוא משתחוה על המזבח"): he bowed where he stood, by the golden altar, and lay
       // over it - now he steps back east first, and bows toward the devir with the altar before him, not under him (model choice: 4.4 east)
       const bs = BOWSPOT(sp);
-      a.walk("s3", [sp, bs], 5.4, 6.1, { hold: true, yaw: -HP });
-      a.face("s3", -HP, 6.1); a.pose("s3", "prostrate", 6.2, 9.2);   // PROSTRATE_WEST_209: toward the devir
-      a.walk("s3", [bs, [-24, -1.6], [-6, -1.6], [15, -2], [19.2, -4.6]], 9.5, 13.6, { hold: true, yaw: HP });
+      a.walk("s3", [sp, bs], 5.6, 6.9, { hold: true, back: true, yaw: -HP });
+      a.bow("s3", 7.0, 10.2, [["teni", "R"]]);   // PROSTRATE_WEST_209: toward the devir
+      a.walk("s3", [bs, [bs[0] + 7, bs[1]]], 10.4, 13.6, { hold: true, back: true, yaw: -HP });   // BACK_OUT_702: פוסע לאחוריו; היציאה - בראש השלב הבא
     };
     SC.lamps2 = (a) => {
       const L = lampSets();
+      { const p = a.from("s3", null); if (p && p[0] < 14) a.walk("s3", [p, [-6, -1.6], [15, -2], [19.2, -4.6]], 0, 4.4, { hold: true, yaw: HP }); }   // BACK_OUT_702
       const w = toMenorah(a, "s4", 0, 4.6, false);
       lampSteps(a, "s4", w, [[5.3, L.east]], 11.4, 12.55);   // RIGHT_LAMP_702
       a.trim("s4", L.east, 5.2, 11.2);   // LAMPS_HANDS_219: his hand at the eastern lamp while it is dressed (until now "reach" 5..12, over the lamps)
@@ -3909,79 +3936,95 @@
       a.tag("s4", L.light ? "מתקן את הנר שמצפון לאמצעי — האמצעי, הנר המערבי, נשאר דולק" : TM.lamps === "rashiMen" ? "מדשן את המזרחי שבשניים — המערבי, הקיצוני שבמערב, נשאר דולק" : "מדשן את המזרחי — המערבי, השני מן המזרח, נשאר דולק", 6, 16);
       a.walk("s4", [w.stand, w.ap], 12.6, 13.2);
       a.hold("s4", "kuz", "L", 14); a.pickUp("s4", "kuz", [w.kuz[0], w.kuzY, w.kuz[1]], 14);   // RIGHT_LAMP_702
-      a.face("s4", -HP, 14.7); a.pose("s4", "prostrate", 14.8, 17.6);   // PROSTRATE_WEST_209: toward the devir (he stood at the menorah)
-      a.walk("s4", [w.ap, w.pre, [-29, 3], [-6, 1.4], [15, 2], [19.2, 4.6]], 18, 21.6, { hold: true, yaw: HP });
+      a.face("s4", -HP, 14.7); a.bow("s4", 14.8, 18.0, [["kuz", "L"]]);   // PROSTRATE_WEST_209: toward the devir (he stood at the menorah)
+      a.walk("s4", [w.ap, [w.ap[0] + 7.5, lerp(w.ap[1], 3, 0.6)]], 18.2, 21.6, { hold: true, back: true, yaw: -HP });   // BACK_OUT_702; היציאה - בראש השלב הבא
     };
     SC.gechalim = (a) => {
       // KETORET_702 (יוני, 28.12.2026, 22:38: ״לא נראה גחלים... חפש מקורות״): ״צובר את הגחלים על גבי המזבח הפנימי ומרדדן בשולי המחתה״ (רמב״ם, תמידין ומוספין ג, ז; 344:38). המחתה נוטה
       // על צדה והגחלים נצברות באמצע הגג; ואחר כך הוא עובר עליהן בתחתית המחתה, הלוך ושוב, עד שהן שטוחות ״על פני כל המזבח״ (תוספות יום טוב; 944:202). התנועות והזמנים - בחירת מודל
-      const g = GA(), sp = [g.x + 1.6, g.z + 0.3], top = g.top;
-      a.walk("mc", [...route(a.from("mc", [27, 5.4]), [-6, 1.2]), [-24, 1.2], sp], 0, 5, { hold: true, yaw: -HP });
+      const g = GA(), sp = [g.x + 1.6, g.z + 0.3], s0 = [g.x + 2.75, g.z + 0.3], top = g.top, bs = [g.x + 5.0, sp[1]];   // BOW_SPOT_209: משתחווה רחוק מן המזבח; s0 - כאן המחתה שבידו עוד אינה נוגעת בדופן
+      { const p = a.from("s4", null); if (p && p[0] < 14) a.walk("s4", [p, [-6, 1.4], [15, 2], [19.2, 4.6]], 0, 4.4, { hold: true, yaw: HP }); }   // BACK_OUT_702: המטיב יוצא, וזה נכנס
+      a.walk("mc", [...route(a.from("mc", [27, 5.4]), [-6, 1.2]), [-24, 1.2], s0], 0, 5, { hold: true, yaw: -HP });
       a.set("flat", 0, 0);
-      a.pose("mc", "tip", 5.3, 7.5);
-      a.ramp("panTip", 0, 1, 5.8, 6.4); a.ramp("panTip", 1, 0, 7.0, 7.5);
-      a.fx("coals", 6.0);   // SOUND_211
-      a.ramp("coals", 0.02, 1, 6.0, 7.0); a.set("coalsG", 0, 6.8);
-      a.ramp("panOut", 0, 1.25, 7.5, 7.9); a.ramp("panOut", 1.25, 0, 11.0, 11.5);
-      a.work("mc", (t) => { const w = (t - 8.1) * 2.6, k = smooth(clamp((t - 8.1) / 0.5, 0, 1)) * smooth(clamp((10.9 - t) / 0.4, 0, 1)); return { R: [g.x + 0.8 + 0.15 * k * Math.sin(w), top + 0.15 + 0.12 * (1 - k) + 0.24 * (1 - smooth(clamp((t - 8.3) / 2.1, 0, 1))), g.z - 0.02 + 0.17 * k * Math.cos(w * 0.77)], lean: 0.12, stoop: 1 }; }, 7.6, 11.1);   // בשולי המחתה
-      a.ramp("flat", 0, 1, 8.3, 10.6);
-      const bs = BOWSPOT(sp);   // BOW_SPOT_209: back from the golden altar before he bows
-      a.walk("mc", [sp, bs], 11.3, 12, { hold: true, yaw: -HP });
-      a.face("mc", -HP, 12); a.pose("mc", "prostrate", 12.1, 14.3);   // PROSTRATE_WEST_209: toward the devir
-      a.walk("mc", [bs, [-24, 1.2], [-6, 1.2], [15, 2], [19.2, 6.6]], 14.4, 16.6, { hold: true, yaw: HP });   // CUT_215: ends within the stage (17 s)
-      a.tag("mc", "צובר את הגחלים", 5.4, 7.6); a.tag("mc", "מרדד אותן בשולי המחתה", 7.8, 11);
+      // מרים את המחתה מעל גובה הגג, וקרב; ובסוף - פוסע לאחוריו והיא עוד מורמת (C-029: היא הייתה צמודה לדופן המזבח)
+      const up = [g.x + 0.95, top + 0.42, g.z - 0.05];
+      a.work("mc", () => ({ R: [up[0] + 0.95, up[1], up[2]], lean: 0.02, stoop: 1, tIn: 0.45, out1: true }), 4.9, 5.4);
+      a.stepWork("mc", s0, sp, -HP, () => ({ R: [lerp(up[0] + 0.95, up[0], smooth(clamp((a.tau - 5.4) / 0.6, 0, 1))), up[1], up[2]], lean: 0.02, stoop: 1 }), 5.4, 6.0);
+      a.at("mc", sp[0], sp[1], -HP, 6.0);
+      a.pose("mc", "tip", 6.0, 8.2);
+      a.ramp("panTip", 0, 1, 6.5, 7.1); a.ramp("panTip", 1, 0, 7.7, 8.2);
+      a.fx("coals", 6.7);   // SOUND_211
+      a.ramp("coals", 0.02, 1, 6.7, 7.7); a.set("coalsG", 0, 7.5);
+      a.ramp("panOut", 0, 1.25, 8.2, 8.6); a.ramp("panOut", 1.25, 0, 12.0, 12.5);
+      const rub = (t) => { const w = (t - 8.8) * 2.6, k = smooth(clamp((t - 8.8) / 0.5, 0, 1)) * smooth(clamp((11.6 - t) / 0.4, 0, 1)); return { R: [g.x + 0.8 + 0.15 * k * Math.sin(w), top + 0.15 + 0.12 * (1 - k) + 0.24 * (1 - smooth(clamp((t - 9.0) / 2.1, 0, 1))), g.z - 0.02 + 0.17 * k * Math.cos(w * 0.77)], lean: 0.12, stoop: 1 }; };   // בשולי המחתה
+      a.work("mc", (t) => Object.assign(rub(t), { out1: true }), 8.3, 11.7);
+      a.ramp("flat", 0, 1, 9.0, 11.3);
+      a.stepWork("mc", sp, s0, -HP, () => { const u = smooth(clamp((a.tau - 11.7) / 0.8, 0, 1)); return { R: [g.x + 0.8 + 1.1 * u, top + 0.27 + 0.2 * u, g.z - 0.02], lean: 0.12 * (1 - u), stoop: 1 }; }, 11.7, 12.5);
+      a.walk("mc", [s0, bs], 12.5, 13.4, { hold: true, back: true, yaw: -HP });
+      a.bow("mc", 13.5, 16.3, [["machtaG", "R"]]);   // ״והשתחוה ויצא״ (תמיד ו, ב). PROSTRATE_WEST_209: toward the devir
+      a.walk("mc", [bs, [bs[0] + 5.6, bs[1]]], 16.4, 18.8, { hold: true, back: true, yaw: -HP });
+      a.tag("mc", "צובר את הגחלים", 6.1, 8.3); a.tag("mc", "מרדד אותן בשולי המחתה", 8.5, 11.7);
     };
     SC.ketoret = (a) => {
       // KETORET_702 (יוני, 28.12.2026, 22:38: ״לא נראה קטורת, חפש מקורות״). הסדר - רמב״ם, תמידין ומוספין ג, ז-ט (344:38-40): ״וזה שבידו הכף נוטל את הבזך מתוך הכף ונותנו לאוהבו או לקרובו... נותן לו לתוך
       // חפניו... ומשתחוה ויוצא. ואומרין לזה המקטיר הזהר שלא תתחיל מלפניך שלא תכוה. ומתחיל ומשליך הקטרת על האש בנחת כמי שמרקד סלת עד שתתרדד על כל האש״. עד כאן הוא החזיק כף ריקה ליד המזבח,
       // והקטורת לא נראתה. מקומם של השניים, התנועות והזמנים - בחירת מודל
-      const g = GA(), top = g.top, sk = [g.x + 1.16, g.z], sf = [g.x + 1.72, g.z - 1.3], M = [sk[0] - 0.56, top + 0.78, g.z];
+      const g = GA(), top = g.top, sk = [g.x + 1.16, g.z], sf = [g.x + 1.3, g.z - 1.72], M = [sk[0] + 0.05, top + 0.47, g.z - 0.56], T9 = KT0 - 13.5;   // עומדים זה מול זה, מצפון לדרום (C-027: עד כאן צמודים, ונראו מן העין כגוף אחד)
       a.set("coals", 1, 0); a.set("flat", 1, 0);
-      a.walk("k", [...route(a.from("k", [27, 3.4]), [-6, 0.4]), [-24, 0.4], sk], 0, 5, { hold: true, yaw: -HP });
-      a.walk("f", [...route(a.from("f", [27, 7.4]), [-6, -0.8]), [-24, -0.8], sf], 0.3, 5.3, { yaw: Math.atan2(M[0] - sf[0], M[2] - sf[1]) });
+      { const p = a.from("mc", null); if (p && p[0] < 14) a.walk("mc", [p, [-6, 1.6], [15, 2.6], [19.2, 6.6]], 0, 4.6, { hold: true, yaw: HP }); }   // BACK_OUT_702
+      a.walk("k", [...route(a.from("k", [27, 3.4]), [-6, 0.4]), [-24, 0.4], sk], 0, 5, { hold: true, yaw: Math.PI });
+      a.walk("f", [...route(a.from("f", [27, 7.4]), [-6, -0.8]), [-24, -1.4], sf], 0.3, 5.3, { yaw: 0 });
       a.set("kafLid", 0, 5.5);
       a.hold("f", "bazach", "R", 5.8);   // "נוטל את הבזך מתוך הכף ונותנו לאוהבו או לקרובו"
       a.hold("f", "kaf", "L", 6.8);
       a.tag("f", "אוהבו או קרובו", 6, 12);
       // ״נותנו לו בחפניו״: הבזך נוטה מעל כפות ידיו
-      { const dx = M[0] - sf[0], dz = M[2] - sf[1], l = Math.hypot(dx, dz) || 1, H = [M[0] - dx / l * 0.3, M[1] + 0.2, M[2] - dz / l * 0.3];
+      { const dx = M[0] - sf[0], dz = M[2] - sf[1], l = Math.hypot(dx, dz) || 1, H = [M[0] - dx / l * 0.3, M[1] + 0.19, M[2] - dz / l * 0.3];
         a.work("f", () => ({ R: H, lean: 0.06, stoop: 0 }), 7.8, 10.6);
         a.ramp("bzTip", 0, 1, 8.3, 9.0); a.ramp("bzTip", 1, 0, 10.1, 10.6);
         a.ramp("bzK", 1, 0, 8.8, 10.1); a.ramp("palmK", 0, 1, 8.9, 10.2);
         a.set("grain", { a: [M[0] - dx / l * 0.1, M[1] + 0.2, M[2] - dz / l * 0.1], b: [M[0], M[1] + 0.05, M[2]], r: 0.045 }, 8.75); a.set("grain", null, 10.15); }
-      const bf = BOWSPOT(sf);
-      a.walk("f", [sf, bf], 10.8, 11.8, { hold: true, yaw: -HP });
-      a.face("f", -HP, 11.8); a.pose("f", "prostrate", 11.9, 13.7);   // ״ומשתחוה ויוצא״
-      a.walk("f", [bf, [-24, -1.6], [-6, -1.6], [15, -1], [19.2, 1.2], [19.2, 4.4]], 13.8, 17.2, { hold: true, yaw: HP });
+      const bf = [g.x + 5.0, sf[1]];   // BOW_SPOT_209
+      a.face("f", -HP, 10.9);
+      a.walk("f", [sf, bf], 11.0, 12.3, { hold: true, back: true, yaw: -HP });
+      a.bow("f", 12.4, 14.8, [["bazach", "R"], ["kaf", "L"]]);   // ״ומשתחוה ויוצא״
+      a.walk("f", [bf, [-24, -1.6], [-6, -1.6], [15, -1], [19.2, 1.2], [19.2, 4.4]], KT0, KT0 + 3.4, { hold: true, yaw: HP });
       a.go("mem", [16.2, -6], 0, 9, { yaw: -HP });
-      a.pose("mem", "point", 13.4, 16.4);
-      a.tag("mem", "הממונה: הקטר", 13.4, 17);
+      a.pose("mem", "point", 13.4 + T9, 16.4 + T9);
+      a.tag("mem", "הממונה: הקטר", 13.4 + T9, 17 + T9);
       // "פרשו העם" - the priests on the steps step back from between the ulam and the altar (model choice: to the north, by the rings)
-      REST.forEach((k, i) => a.go(k, [41 + (i % 4) * 1.6, Math.min(-21, altN() - 1.6) - Math.floor(i / 4) * 1.6], 13.8 + i * 0.05, 17 + i * 0.05, { yaw: -HP }));
-      ["b4", "e", "s11", "s12", "s13"].forEach((k, i) => a.go(k, [48 + i * 1.5, Math.min(-24.8, altN() - 1.6)], 14, 17.2, { yaw: -HP }));
-      // הקטורת בחפניו, ואחר כך על הגחלים: מן הצד הרחוק (מערב) אליו, הלוך ושוב לרוחב, ״בנחת״
-      const T0 = 17.8, T1 = 22.0;
+      REST.forEach((k, i) => a.go(k, [41 + (i % 4) * 1.6, Math.min(-21, altN() - 1.6) - Math.floor(i / 4) * 1.6], 13.8 + T9 + i * 0.05, 17 + T9 + i * 0.05, { yaw: -HP }));
+      ["b4", "e", "s11", "s12", "s13"].forEach((k, i) => a.go(k, [48 + i * 1.5, Math.min(-24.8, altN() - 1.6)], 14 + T9, 17.2 + T9, { yaw: -HP }));
+      // הקטורת בחפניו, ואחר כך על הגחלים: מן הצד הרחוק (מערב) אליו, הלוך ושוב לרוחב, ״בנחת״. את הקטורת הוא מקבל כשפניו אל אוהבו, ואז הוא פונה אל המזבח
+      const T0 = 17.8 + T9, T1 = 22.0 + T9, M2 = [sk[0] - 0.5, top + 0.47, g.z], TU = 11.4;
+      a.face("k", Math.PI, 5); if (a.tau >= TU) a.face("k", lerp(Math.PI, 1.5 * Math.PI, smooth(clamp((a.tau - TU) / 1.1, 0, 1))), TU);
       a.work("k", (t) => {
-        const up = smooth(clamp((t - 17.1) / 0.7, 0, 1)) * smooth(clamp((22.7 - t) / 0.6, 0, 1)), u = clamp((t - T0) / (T1 - T0), 0, 1), op = up * smooth(clamp((t - T0 + 0.15) / 0.3, 0, 1)), z = 0.2 * Math.sin(u * 6 * Math.PI) * up;
-        const c = [lerp(M[0], g.x - 0.26 + 0.56 * u, up), lerp(M[1], top + 0.4, up), g.z + z], h = lerp(0.062, 0.075, op), n = (sd) => [0, lerp(1, 0.55, op), -sd * lerp(0.35, 0.85, op)], F = (sd) => [-1, lerp(0.05, -0.3, up), sd * -0.2];
+        const up = smooth(clamp((t - T0 + 0.7) / 0.7, 0, 1)) * smooth(clamp((T1 + 0.7 - t) / 0.6, 0, 1)), u = clamp((t - T0) / (T1 - T0), 0, 1), op = up * smooth(clamp((t - T0 + 0.15) / 0.3, 0, 1)), z = 0.2 * Math.sin(u * 6 * Math.PI) * up;
+        const h = lerp(0.062, 0.075, op);
+        if (t < T0 - 1) {   // לפני הפנייה ובזמנה: חפניו לפניו, לפי הכיוון שאליו הוא פונה
+          const y = W.figs.k.st.yaw, sn = Math.sin(y), c = Math.cos(y), q = smooth(clamp((t - TU) / 1.1, 0, 1)), r = lerp(0.56, 0.5, q), C = [sk[0] + sn * r + 0.05 * (1 - q), lerp(M[1], M2[1], q), g.z + c * r], sd2 = (s7) => ({ P: [C[0] + c * s7 * h, C[1], C[2] - sn * s7 * h], F: [sn + c * -0.2 * s7, 0.05, c + sn * 0.2 * s7], N: [-c * s7 * 0.35, 1, sn * s7 * 0.35] }), R = sd2(-1), L = sd2(1);
+          return { R: R.P, L: L.P, palm: { R, L, shape: "cup" }, lean: 0, stoop: 1, bend: 0.2, tIn: 0.6, tOut: 0.5 };
+        }
+        const c = [lerp(M2[0], g.x - 0.26 + 0.56 * u, up), lerp(M2[1], top + 0.5, up), g.z + z], n = (sd) => [0, lerp(1, 0.55, op), -sd * lerp(0.35, 0.85, op)], F = (sd) => [-1, lerp(0.05, -0.3, up), sd * -0.2];
         const R = { P: [c[0], c[1], c[2] - h], F: F(-1), N: n(-1) }, L = { P: [c[0], c[1], c[2] + h], F: F(1), N: n(1) }; return { R: R.P, L: L.P, palm: { R, L, shape: "cup" }, lean: 0, stoop: 1, bend: 0.2, tIn: 0.6, tOut: 0.5 };
-      }, 7.2, 23.2);
+      }, 7.2, T1 + 1.2);
       a.ramp("palmK", 1, 0, T0, T1);
-      { const u = clamp((a.tau - T0) / (T1 - T0), 0, 1), x = g.x - 0.26 + 0.56 * u, z = g.z + 0.2 * Math.sin(u * 6 * Math.PI); a.set("grain", { a: [x, top + 0.38, z], b: [x, top + 0.06, z], r: 0.09 }, T0); a.set("grain", null, T1); }
+      { const u = clamp((a.tau - T0) / (T1 - T0), 0, 1), x = g.x - 0.26 + 0.56 * u, z = g.z + 0.2 * Math.sin(u * 6 * Math.PI); a.set("grain", { a: [x, top + 0.46, z], b: [x, top + 0.05, z], r: 0.085 }, T0); a.set("grain", null, T1); }
       a.set("pow", 0, 0); a.ramp("pow", 0, 1, T0 + 0.1, T1 + 0.2);
       a.ramp("smoke", 0, 1, T0 + 0.7, T1 + 0.8);
       a.fx("hiss", T0 + 0.3);   // SOUND_211: the incense on the coals
-      const bs = BOWSPOT(sk);   // BOW_SPOT_209: back from the golden altar before he bows
-      a.walk("k", [sk, bs], 23.3, 24.2, { yaw: -HP });
-      a.face("k", -HP, 24.2); a.pose("k", "prostrate", 24.3, 26.7);   // PROSTRATE_WEST_209: toward the devir
-      a.walk("k", [bs, [-24, 0.4], [-6, 0.4], [15, 1], [19.2, 2.6]], 26.8, 29.4, { yaw: HP });
-      a.tag("k", "המקטיר", 17.2, 27);
+      const bs = [g.x + 5.0, sk[1]];   // BOW_SPOT_209: back from the golden altar before he bows
+      a.walk("k", [sk, bs], T1 + 1.3, T1 + 2.7, { back: true, yaw: -HP });
+      a.bow("k", T1 + 2.8, T1 + 5.6);   // PROSTRATE_WEST_209: toward the devir
+      a.walk("k", [bs, [bs[0] + 5.6, bs[1]]], T1 + 5.7, T1 + 8.1, { back: true, yaw: -HP });
+      a.tag("k", "המקטיר", 17.2 + T9, T1 + 5);
     };
     SC.birkat = (a) => {
       a.set("smoke", 1, 0); a.set("coals", 1, 0);
       // "עמדו הראשונים לדרום אחיהם הכהנים, וחמשה כלים בידם: הטני ביד אחד, והכוז ביד אחד, והמחתה ביד אחד, והבזך ביד אחד, וכף וכסויה ביד אחד"
       [["s3", "teni"], ["s4", "kuz"], ["mc", "machtaG"], ["f", "bazach"], ["k", "kaf"]].forEach(([k, p], i) => {
         a.hold(k, p, "R", 0);
+        const p7 = a.from(k, null); if (p7 && p7[0] < 14) a.walk(k, [p7, [-6, 0.6], [15, 1.4], [18.6, 9.4 + i * 1.6], [20.9, 9.4 + i * 1.6]], 0, 6, { yaw: HP, hold: true }); else   // BACK_OUT_702: המקטיר עוד בדרכו החוצה
         a.go(k, [20.9, 9.4 + i * 1.6], 0, 6, { yaw: HP, hold: true });   // STEP_EDGE_420 (the user 24.11.2026: the blessing priests stood in the air - x 21.6 was the top step's very edge, 21.62..21.75): 0.75 in
       });
       const others = [...REST, "b4", "e", "s11", "s12", "s13"];
@@ -4399,10 +4442,13 @@
       const A = f.A, WY = f.bend.userData.y0 != null ? f.bend.userData.y0 : f.bend.position.y, c = Math.cos(s.yaw), sn = Math.sin(s.yaw), RR = (A.up + A.fo + gripDown()) * 0.96, cl = Math.cos(ln || 0), sl = Math.sin(ln || 0), pts = [];
       for (const [side, q] of [[-1, wk.R], [1, wk.L]]) if (q) { const dx = q[0] - s.x, dz = q[2] - s.z, lz0 = dx * sn + dz * c, ly0 = q[1] - s.y; pts.push([dx * c - dz * sn - side * A.sx, ly0 * cl + lz0 * sl, -ly0 * sl + lz0 * cl - 0.12]); }
       const far = (th, d) => { const cb = Math.cos(th), sb = Math.sin(th); let m = 0; for (const [x, y, z] of pts) { const yy = y - (WY - d), zz = z + 0.55 * d; m = Math.max(m, Math.hypot(x, yy * cb + zz * sb - (A.sy - WY), -yy * sb + zz * cb)); } return m; };
-      const TOP = 1.39, b0 = Math.min(wk.bend || 0, TOP);
+      // KNEES_702 (הסריקה של ההדגמות, A-002, C-030: שני הכפופים עמדו ברגליים ישרות וגב מאוזן, כשולחן, וראשיהם נגעו): עומד וכפוף כדרך בני אדם - הגב עד שבעים מעלות (wk.top - פחות),
+      // והשאר בכיפוף הברכיים; ורק כשגם כך הידיים אינן מגיעות - עד שמונים. הזוויות - בחירת מודל
+      let TOP = wk.top || 1.22; const b0 = Math.min(wk.bend || 0, TOP);
       const least = (fn, lo, hi, st) => { if (fn(lo)) return lo; let x = lo; while (x < hi && !fn(Math.min(hi, x + st))) x += st; if (x >= hi) return hi; let u = Math.min(hi, x + st); for (let i = 0; i < 10; i++) { const m = (x + u) / 2; if (fn(m)) u = m; else x = m; } return u; };
       const th = least((t) => far(t, 0) <= RR, b0, TOP, 0.05);
-      const d = far(th, 0) <= RR ? 0 : least((q) => far(TOP, q) <= RR, 0, 0.9, 0.03);
+      const d = far(th, 0) <= RR ? 0 : least((q) => far(TOP, q) <= RR, 0, 0.62, 0.03);
+      if (d > 0 && far(TOP, d) > RR + 1e-3) { TOP = 1.39; const t2 = least((t) => far(t, 0) <= RR, b0, TOP, 0.05); return { th: t2, d: far(t2, 0) <= RR ? 0 : least((q) => far(TOP, q) <= RR, 0, 0.9, 0.03) }; }
       return { th, d };
     };
     const kidReach = (f) => {
@@ -4711,7 +4757,7 @@
       f.g.rotation.y = s.yaw;
       const p = s.pose;
       let pitch = 0;   // PROSTRATE_FLAT_420
-      let R = POSES.stand[0], Lv = POSES.stand[1], lean = 0, bob = 0, fz0 = 0, fz1 = 0, bendA = 0, bendZ = 0, legR = 0, legL = 0, headA = 0, sitU = 0, sitZ = 0, kidU = 0, kidH = null, stoopOn = false;   // NIGHT_SIT_305: headA, sitU, sitZ   // KIDDUSH_FLAT_A2: kidU, kidH   // STAND_BENT_700: stoopOn
+      let R = POSES.stand[0], Lv = POSES.stand[1], lean = 0, bob = 0, fz0 = 0, fz1 = 0, bendA = 0, bendZ = 0, legR = 0, legL = 0, headA = 0, sitU = 0, sitZ = 0, kidU = 0, kidH = null, stoopOn = false, bowB = null, bowHP = null;   // NIGHT_SIT_305: headA, sitU, sitZ   // KIDDUSH_FLAT_A2: kidU, kidH   // STAND_BENT_700: stoopOn
       if (p === "walk" || p === "walkCarry" || p === "walkHold" || p === "walkHang") {
         const sw = Math.sin(s.ph);
         R = p === "walkHang" ? POSES.hang[0] : p === "walkCarry" ? POSES.carry[0] : p === "walkHold" ? POSES.hold[0] : [-0.32 * sw, 0.08, -0.25];
@@ -4739,7 +4785,11 @@
           bendZ = w[0]; bendA = w[1];
         }
         else if (p === "fingers") R = [R[0] + 0.06 * Math.sin(t * 2), R[1], R[2]];
-        else if (p === "prostrate") { const u = clamp(t / 1.2, 0, 1), d = t > 2.2 ? clamp((t - 2.2) / 0.8, 0, 1) : 0, k = smooth(u) * (1 - smooth(d)); lean = 0; pitch = 1.5 * k; R = Lv = [lerp(0.05, -2.9, k), 0.4 * k, 0]; }   // PROSTRATE_FLAT_420 (the user 24.11.2026, a picture of the bowing priests lying in the air: the body bent at the hips over straight legs, the trunk level at the waist's height): "השתחוויה זו פישוט ידים ורגלים" (Megillah 22b) - the whole body down on the ground, the arms out before him; it was lean 1.48 at the hips
+        else if (p === "prostrate") {   // BOW_KNEES_702: על ברכיו, על כפות ידיו, ומשם שטוח; וקם באותה דרך (priest-kit.js). הירידה והקימה - חלק ממשך התנוחה, כל כמה שהוא
+          const D = t + (s.tl == null ? 9 : s.tl), dn = Math.min(1.7, 0.44 * D), up = Math.min(1.4, 0.38 * D), v = Math.min(clamp(t / dn, 0, 1), clamp((D - t) / up, 0, 1)); lean = 0;
+          if (f.bend && SH.priestKit && SH.priestKit.bowDown) { bowB = SH.priestKit.bowDown(v); R = bowB.arm(-1); Lv = bowB.arm(1); bendA = bowB.th; headA = bowB.neck; }
+          else { const a = smooth(clamp(v / 0.46, 0, 1)), k = smooth(clamp((v - 0.42) / 0.58, 0, 1)); pitch = 1.5 * k; bowHP = [a, k]; R = Lv = [lerp(0.05 - 0.4 * a, -2.9, k), 0.4 * k, 0]; }
+        }   // PROSTRATE_FLAT_420 (the user 24.11.2026, a picture of the bowing priests lying in the air: the body bent at the hips over straight legs, the trunk level at the waist's height): "השתחוויה זו פישוט ידים ורגלים" (Megillah 22b) - the whole body down on the ground, the arms out before him; it was lean 1.48 at the hips
         else if (p === "knock") R = [-1.4 + 0.2 * Math.sin(t * 9), 0.05, -1.3];
         else if (p === "strike") {   // NIGHT_WATCH_305: raised high and brought down, twice in 1.4 seconds
           const ph = (t / 0.7) % 1, k = ph < 0.55 ? smooth(ph / 0.55) : 1 - smooth(Math.min(1, (ph - 0.55) / 0.2));
@@ -4758,7 +4808,7 @@
           const tl = s.tl == null ? 9 : s.tl, u = (s.wk.in1 ? 1 : smooth(clamp(t / (s.wk.tIn || 0.4), 0, 1))) * (s.wk.out1 ? 1 : smooth(clamp(tl / (s.wk.tOut || 0.3), 0, 1)));   // HAND_TO_HAND_702: in1, out1 - בלי מעבר (הידיים כבר על הדבר, או נשארות עליו)
           s.wkU = u;
           const mix = (q, w) => [lerp(q[0], w[0], u), lerp(q[1], w[1], u), lerp(q[2], w[2], u)];
-          lean = (s.wk.lean || 0) * u;
+          lean = (s.wk.lean || 0) * u; if (s.wk.ph != null) { const w7 = Math.sin(s.wk.ph); fz0 = 0.17 * w7; fz1 = -0.17 * w7; bob = Math.abs(Math.cos(s.wk.ph)) * 0.035; }   // BOW_KNEES_702: stepWork
           const st = f.bend && s.wk.stoop ? stoopFor(f, s, s.wk, s.wk.lean || 0) : null;   // STAND_BENT_700: עומד וכפוף ככל שידיו צריכות
           const bd = f.bend ? (st ? st.th : s.wk.bend || 0) * u : 0;   // KORBAN_501: a bow at the waist (the leaning on the lamb's head)
           if (bd) bendA = bd;
@@ -4820,8 +4870,9 @@
           R = mx(f.psFrom[0], R); Lv = mx(f.psFrom[1], Lv); if (Math.abs(lean) < 1 && Math.abs(f.psFrom[2]) < 1) lean = lerp(f.psFrom[2], lean, v8); if (!stoopOn && !kidH) bendA = lerp(f.psFrom[3], bendA, v8); f.psV = v8; if (f.psU >= 1) f.psFrom = null;
         }
       }
-      f.g.rotation.order = "YXZ"; f.g.rotation.x = pitch; if (pitch) f.g.position.y += 0.18 * (pitch / 1.5);   // PROSTRATE_FLAT_420: the whole figure forward onto the ground, about its feet
-      if (f.kBowed && !kidH && !stoopOn && SH.priestKit && SH.priestKit.kidBody) { SH.priestKit.kidBody(f, null, 0); f.kBowed = false; }   // HANDS_K: up again after kiddush
+      f.g.rotation.order = "YXZ"; f.g.rotation.x = pitch; // PROSTRATE_FLAT_420: the whole figure forward onto the ground, about its feet
+      if (bowHP) { const F7 = SH.priestKit ? SH.priestKit.FS : 1.4, kn = 0.55 * F7, Ky = lerp(kn, (0.09 + 0.12 * bowHP[1]) * F7, bowHP[0]); f.g.position.y += Ky - kn * Math.cos(pitch); const dz = 0.5 * F7 * bowHP[0] - kn * Math.sin(pitch); f.g.position.x += dz * Math.sin(s.yaw); f.g.position.z += dz * Math.cos(s.yaw); }   // BOW_KNEES_702: מי שגופו מחלק אחד (הכהן הגדול) - יורד על ברכיו, ונשען סביבן
+      if (f.kBowed && !kidH && !stoopOn && !bowB && SH.priestKit && SH.priestKit.kidBody) { SH.priestKit.kidBody(f, null, 0); f.kBowed = false; }   // HANDS_K: up again after kiddush
       setArm(f.R, R, -1);
       setArm(f.L, Lv, 1);
       // BIRKAT_HANDS_A2 (the user: "צריכים להושיט ידיים בדיוק כמו בחלמיש!" - B-07, B-25): in the blessing the arms go up straight before him,
@@ -4842,7 +4893,8 @@
           const th = A2.sh.rotation.x + A2.el.rotation.x, ph = (Math.PI - th) + (-Math.PI / 2 - th - (Math.PI - th)) * BLESS_PALM;
           _qW1.setFromAxisAngle(_vZ, -A2.sh.rotation.z); _qW2.setFromAxisAngle(_vX, ph); _qW3.setFromAxisAngle(_vY, -sd * 0.95);
           A2.wr.quaternion.copy(_qW1).multiply(_qW2).multiply(_qW3);   // (the shoulder's turn outward undone, then the wrist's bend and turn)
-        } else A2.wr.rotation.set(0, 0, 0);
+        } else if (bowB && bowB.palm > 0) { _qW1.setFromAxisAngle(_vX, bowB.wrist); _qW3.setFromAxisAngle(_vY, -sd * 0.95 * bowB.palm); A2.wr.quaternion.copy(_qW1).multiply(_qW3); }   // BOW_KNEES_702: כף היד שטוחה על הרצפה
+        else A2.wr.rotation.set(0, 0, 0);
       }
       if (kidH && f.R.wr) for (const [A2, sd] of [[f.R, -1], [f.L, 1]]) A2.wr.quaternion.slerpQuaternions(_qI, kidH.wq[sd], kidU);   // KIDDUSH_FLAT_A2: the palms down on the feet
       // HAND_A2: the hands' pose - open in the blessing and the greeting, flat on the feet in kiddush and on the floor in prostration and
@@ -4868,6 +4920,7 @@
       if (kidH && SH.priestKit.kidLegs) SH.priestKit.kidLegs(f, kidH, kidU);
       else if (f.kit) { const fx = 0.1 * SH.priestKit.FS; f.fl.position.x = fx; f.fr.position.x = -fx; f.fl.position.y = f.fr.position.y = 0; f.fl.rotation.set(0, 0, 0); f.fr.rotation.set(0, 0, 0); }
       f.fl.visible = f.fr.visible = lean < 1;
+      if (bowB) { SH.priestKit.bowSet(f, bowB); f.kBowed = true; }   // BOW_KNEES_702
       if (f.neck) f.neck.rotation.x = headA;   // NIGHT_SIT_305
       if (f.legs && (sitU > 0 || f.sitP)) setSit(f, sitU);   // NIGHT_SIT_305: on his stone - after the lean and the feet
       if (sitZ > 0) { f.lean.position.z = sitZ; f.fl.position.z += sitZ; f.fr.position.z += sitZ; }   // getting up: the body over the feet
@@ -4879,7 +4932,7 @@
         if (f.tag.material !== tm.m) f.tag.material = tm.m;
         // TAG_FIT_470: the plate's own place and size as they were (its foot over the head, 0.62 amah high), kept in f.tagB with the
         // figure's middle; fitTags (play's end, and every frame while the demonstration is on) keeps it in the picture
-        const ty = s.y + (lean > 1 ? 1.2 : 3.75);
+        const ty = s.y + (lean > 1 ? 1.2 : 3.75) - (bowB ? 2.4 * bowB.dn / 0.82 : 0);   // BOW_KNEES_702: השלט יורד עמו
         f.tagB = [s.x, ty, s.z, 0.62 * tm.aspect, 0.62, s.y + (lean > 1 ? 0.5 : 1.6)];
         f.tagS = s.tag;
         f.tag.scale.set(0.62 * tm.aspect, 0.62, 1);
@@ -5363,8 +5416,8 @@
       const bz = W.props.bazach && W.props.bazach.o.getObjectByName("ketoretHeap"); if (bz) { bz.visible = N.bzK > 0.03; bz.scale.set(0.55 + 0.45 * N.bzK, Math.max(0.05, N.bzK), 0.55 + 0.45 * N.bzK); }
       if (!KTX) {
         if (!(N.palmK > 0.02) && !N.grain) return;
-        const h = new Mesh(new SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), tm_ketoretM()), gr = new InstancedMesh(new IcosahedronGeometry(1, 0), tm_ketoretM(), 96); h.name = "ketoretPalms"; h.castShadow = true; gr.frustumCulled = false; gr.name = "ketoretGrains"; gr.userData.noPick = h.userData.noPick = true; W.group.add(h); W.group.add(gr);
-        let q = 77; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; KTX = { h, gr, P: Array.from({ length: 96 }, () => [rn(), rn() * 6.283, Math.sqrt(rn()), 0.0075 + 0.007 * rn()]), m: new Matrix4(), q: new Quaternion(), e: new Euler(), v: new Vector3(), s: new Vector3() };
+        const h = new Mesh(new SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), tm_ketoretM()), gr = new InstancedMesh(new IcosahedronGeometry(1, 0), tm_ketoretM(), 190); h.name = "ketoretPalms"; h.castShadow = true; gr.frustumCulled = false; gr.name = "ketoretGrains"; gr.userData.noPick = h.userData.noPick = true; W.group.add(h); W.group.add(gr);
+        let q = 77; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; KTX = { h, gr, P: Array.from({ length: 190 }, () => [rn(), rn() * 6.283, Math.sqrt(rn()), 0.0085 + 0.0085 * rn()]), m: new Matrix4(), q: new Quaternion(), e: new Euler(), v: new Vector3(), s: new Vector3() };
       }
       const f = W.figs.k, w = f && f.st.pose === "work" && f.st.wk && f.st.wk.palm; KTX.h.visible = N.palmK > 0.02 && !!w && f.st.vis;
       if (KTX.h.visible) { const k = Math.cbrt(N.palmK), A = w.R.P, B = w.L.P; KTX.h.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 0.012, (A[2] + B[2]) / 2); KTX.h.scale.set(0.1 * k, 0.052 * k, 0.085 * k); }
@@ -6219,14 +6272,14 @@
         // KORBAN_SLAY_502 (יוני, 10.12.2026: ״הבעלים לא באמת שוחט (לא רואים את פעולת השחיטה)״): עד כאן עמד אמה וחצי מן הגרון, זקוף, וזרועו
         // ישרה באוויר. עכשיו ממזרח לצוואר, כפוף מעליו: הסכין בימינו על הגרון, בהולכה והובאה; שמאלו על הראש, אוחז אותו. מקומו ותנועתו - בחירות מודל
         const SB = SBV(), ow = [th[0] + SB.sx, th[1] + SB.sz],   /* STAND_BENT_700: עומד ממזרח לצוואר, וכפוף אליו */ thY = floorAt(th[0], th[1]) + (W.lamb.thL ? W.lamb.thL.y : 0.32);
-        a.walk("own", [os, [lx + 0.25, lz + 1.72 * K7], [lx + 1.45, lz + 1.78 * K7], ow], 8.4, 9.6, { yaw: -HP });   // SEMICHA_PALMS_702: סביב ראש הבהמה, ולא מעליה
-        a.at("own", ow[0], ow[1], -HP, 9.6);
+        a.walk("own", [os, [lx + 0.25, lz + 1.72 * K7], [lx + 1.45, lz + 1.78 * K7], ow], 8.4, 9.6, { yaw: SB.sy });   // SEMICHA_PALMS_702: סביב ראש הבהמה, ולא מעליה
+        a.at("own", ow[0], ow[1], SB.sy, 9.6);
         a.hold("own", "knife", "R", 9.4);
         // KNIFE_ON_NECK_700: הלהב לרוחב הגרון (הטלה: ראשו לדרום, גופו לצפון - הצוואר לאורך z; השוחט ממזרח), ממזרח למערב; ידו על הידית.
         // בהולכה והובאה הלהב נע לאורכו, ויורד אל החתך. אחרי השחיטה (11.0) הוא מרים אותה מעט
         const knf = (tau) => onThroat(th, thY, tau >= 10.0 && tau < 11.0 ? Math.sin((tau - 10.0) * 9) * 0.07 : 0, clamp((tau - 10.2) / 0.7, 0, 1), Math.max(1 - smooth(clamp((tau - 9.95) / 0.25, 0, 1)), smooth(clamp((tau - 11.1) / 0.5, 0, 1))));   // KNIFE_THROAT_701
         if (a.tau >= 9.8 && a.tau < 12.6) N.knAim = knf(a.tau);
-        a.work("own", (tau) => ({ R: knf(tau).h, L: [th[0] + 0.08, thY + 0.2, th[1] + 0.33], lean: 0, stoop: 1 }), 9.8, 12.6);
+        a.work("own", (tau) => ({ R: knf(tau).h, L: [th[0] + 0.08, thY + 0.2, th[1] + 0.33], lean: 0, stoop: 1, top: 1.12 }), 9.8, 12.6);
         a.tag("own", "הבעלים — שוחט", 9.8, 12.6);
         a.go("s2", [th[0] - 1.6, th[1] + 1.4], 0, 6.0, { from: priFrom, yaw: Math.PI * 0.82 });
         a.hold("s2", "mizrak", "R", 1.0);

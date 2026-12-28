@@ -205,10 +205,11 @@
       const bw0 = K.bw; K.bw = null;
       const pts = hands.map(([sd, P]) => { const l = toL(K, P); return [l.x - sd * KF.sx, l.y, l.z]; });
       K.bw = bw0;
-      const RR = (KF.up + KF.fo) * 0.97, WY = K.WY, SY = KF.sy, TOP = 1.39;
+      const RR = (KF.up + KF.fo) * 0.97, WY = K.WY, SY = KF.sy; let TOP = 1.22;   // KNEES_702 (fig-kit.js)
       const far = (th, d) => { const c = Math.cos(th), sn = Math.sin(th); let m = 0; for (const [x, y, z] of pts) { const yy = y - (WY - d), zz = z + 0.55 * d; m = Math.max(m, Math.hypot(x, yy * c + zz * sn - (SY - WY), -yy * sn + zz * c)); } return m; };
       const least = (fn, lo, hi, st) => { if (fn(lo)) return lo; let x = lo; while (x < hi && !fn(Math.min(hi, x + st))) x += st; if (x >= hi) return hi; let v = Math.min(hi, x + st); for (let i = 0; i < 10; i++) { const m = (x + v) / 2; if (fn(m)) v = m; else x = m; } return v; };
-      const th = least((t) => far(t, 0) <= RR, 0, TOP, 0.05), d = far(th, 0) <= RR ? 0 : least((q) => far(TOP, q) <= RR, 0, 0.7, 0.03);
+      const sol = () => { const th = least((t) => far(t, 0) <= RR, 0, TOP, 0.05), d = far(th, 0) <= RR ? 0 : least((q) => far(TOP, q) <= RR, 0, 0.7, 0.03); return [th, d]; };
+      let [th, d] = sol(); if (d > 0 && far(TOP, d) > RR + 1e-3) { TOP = 1.39; [th, d] = sol(); }
       const k = u == null ? 1 : u;
       stoop(K, th * k, d * k);
       return { th, d };

@@ -515,6 +515,7 @@
   //@@include city-kit
   //@@include rock-kit
   //@@include chest-kit
+  //@@include door-kit
   //@@include timber-kit
   //@@include nikanor
   //@@include furn-kit
