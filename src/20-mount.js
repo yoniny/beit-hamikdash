@@ -915,7 +915,7 @@
         const PG = new Group(); PG.name = "yehoyadaPins"; PG.visible = false; yh.add(PG);
         const pm = new MeshBasicMaterial({ color: 0xf2c94c });
         for (const [px, py, pz] of [[R.x, WC.y + R.h, R.z], [YI.x, LV.AZ + R.h, YI.z]]) {
-          const st = new Mesh(new CylinderGeometry(0.35, 0.35, 16, 10), pm); st.position.set(px, py + 4 + 8, pz); PG.add(st);
+          const st = new Mesh(new CylinderGeometry(0.33, 0.37, 16, 22), pm); st.position.set(px, py + 4 + 8, pz); PG.add(st);
           const cn = new Mesh(new ConeGeometry(1.6, 3.2, 14), pm); cn.rotation.x = Math.PI; cn.position.set(px, py + 2.2, pz); PG.add(cn);
           for (const m of [st, cn]) m.userData.noPick = true;
         }

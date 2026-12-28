@@ -519,6 +519,7 @@
   //@@include timber-kit
   //@@include nikanor
   //@@include furn-kit
+  //@@include bread-kit
   //@@include column-kit
   //@@include goods-kit
   //@@include vine-kit
@@ -672,7 +673,7 @@
     parent.add(grp);
     return grp;
   }
-  function lathe(parent, pts, mat, x = 0, y = 0, z = 0, segs = 24) {
+  function lathe(parent, pts, mat, x = 0, y = 0, z = 0, segs = 40) {   // 40 (היו 24): קו המתאר של כלי עגול חלק גם מקרוב (SPIN_702)
     const v = pts.map((p) => new Vector2(p[0], p[1]));
     const geo = new LatheGeometry(v, segs);
     const m = new Mesh(geo, mat);
@@ -684,7 +685,7 @@
   // MEASURE_CUPS_603: מדה של לח - כלי נחושת חלול, שפה מתרחבת מעט ושפך קטן, ושמן בתוכו עד סמוך לשפה. r - חצי הרוחב, h - הגובה
   let MEAS_OIL = null;
   function measureCup(parent, r, h, x = 0, y = 0, z = 0) {
-    const t = Math.max(0.012, r * 0.08), segs = 18;
+    const t = Math.max(0.012, r * 0.08), segs = 30;
     const prof = [[0.001, 0], [r * 0.92, 0], [r, h * 0.12], [r, h * 0.82], [r * 1.06, h], [r * 1.06 - t, h], [r - t, h * 0.82], [r - t, h * 0.12], [r * 0.9 - t, t], [0.001, t]];
     const cup = new Mesh(new LatheGeometry(prof.map((p) => new Vector2(p[0], p[1])), segs), M.bronze);
     cup.position.set(x, y, z);

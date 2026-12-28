@@ -588,7 +588,7 @@
     parent.add(m);
     return m;
   }
-  function lathe(parent, pts, mat, x = 0, y = 0, z = 0, segs = 24) {
+  function lathe(parent, pts, mat, x = 0, y = 0, z = 0, segs = 40) {   // 40 (היו 24): קו המתאר של כלי עגול חלק גם מקרוב (SPIN_702)
     const v = pts.map((p) => new Vector2(p[0], p[1]));
     const geo = new LatheGeometry(v, segs);
     const m = new Mesh(geo, mat);

@@ -2215,9 +2215,12 @@
       };
       // GOLD_ALTAR_702: המזבח השלם - גוף מפותח וזר של עלים (gold-altar.js); הצורה הקודמת נשארת רק בתצוגת השכבות
       { const GA = tm_goldAltarG(ALT_W, ALT_H, ALT_HORN, ALT_HORN_H); for (const g of [GA.body, GA.crown]) g.translate(ax, FL, az); mesh([GA.body], goldAltar, out.plain); mesh([GA.crown], goldAltar, out.plain); }
-      mesh(A.gAlways, goldAltar, out.layers);
-      mesh(A.fAlways, fretMat, out.layers, false);
-      mesh(A.gCut, goldAltar, out.layers);
+      // ALTAR_LAYERS_702: גם בתצוגת השכבות (שבה נפתח המקום ״מזבח הזהב״) החצי שנשאר זהב, והרצועה שלמטה - בצורה המפותחת: אותו גוף עצמו, חתוך. פני החיתוך - זהב חלק
+      { const GA = tm_goldAltarG(ALT_W, ALT_H, ALT_HORN, ALT_HORN_H), rc = 0.026, sq = 0.145, wi = hw - rc, nb = tm_clipG(GA.body, [0, 0, 1], 0), sb = tm_clipG(tm_clipG(GA.body, [0, 0, -1], 0), [0, 1, 0], ALT_CUT), cn = tm_clipG(GA.crown, [0, 0, 1], 0), F = [], up = [0, 1, 0];
+        F.push([[-wi, ALT_CUT, 0], [wi, ALT_CUT, 0], [wi, ALT_H, 0], [-wi, ALT_H, 0], [0, 0, 1]], [[-wi, ALT_CUT, wi], [wi, ALT_CUT, wi], [wi, ALT_CUT, 0], [-wi, ALT_CUT, 0], up]);
+        for (const s of [-1, 1]) { const x = [s * hw, s * (hw - sq), s * wi]; F.push([[x[0], ALT_CUT, hw], [x[1], ALT_CUT, hw], [x[1], ALT_CUT, wi], [x[0], ALT_CUT, wi], up], [[x[0], ALT_CUT, wi], [x[2], ALT_CUT, wi], [x[2], ALT_CUT, hw - sq], [x[0], ALT_CUT, hw - sq], up]); }
+        const fc = tm_facesGeo(F.map((q) => q.slice(0, 4).map((p) => [ax + p[0], FL + p[1], az + p[2]]).concat([q[4]]))); for (const g of [nb, sb, cn]) g.translate(ax, FL, az);
+        mesh([nb, sb], goldAltar, out.layers); mesh([cn], goldAltar, out.layers); mesh([fc], goldAltar, out.layers); for (const l of [A.gAlways, A.fAlways, A.gCut]) for (const g of l) g.dispose(); }
       mesh(A.cedar, cedarBoards, out.layers);
       mesh(A.stone, altarStone, out.layers);
       for (const m of out.layers) m.visible = false;

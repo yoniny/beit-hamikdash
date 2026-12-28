@@ -147,8 +147,9 @@
       D.dough = mk(new SphereGeometry(1, 16, 12), doughM); D.dough.visible = false;
       D.loaves = []; D.wafers = [];
       for (let j = 0; j < 10; j++) {
-        D.loaves.push(mk(new CylinderGeometry(0.075, 0.08, 0.035, 14), doughM.clone()));
-        D.wafers.push(mk(new CylinderGeometry(0.085, 0.085, 0.012, 16), doughM.clone()));
+        const bmt = () => { const m = doughM.clone(); m.map = tm_crustTex(); return m; };   // BREAD_702 (shared/frag/bread-kit.js)
+        D.loaves.push(mk(tm_loafG(0.08, 0.035, j + 1).translate(0, -0.0175, 0), bmt()));
+        D.wafers.push(mk(tm_waferG(0.086, j + 1).translate(0, -0.004, 0), bmt()));
       }
       for (const q of D.loaves.concat(D.wafers)) q.visible = false;
       // הזרמים: השמן והמים מן הכד, הסלת מן הסל, הבלילה מן הקערה

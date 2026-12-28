@@ -4976,7 +4976,7 @@
     }
     // 1.4.0: the cedar beams across the ulam, from the house's wall (x 1.5) to the ulam's front wall (x 12.5), near its ceiling (Middot 3:8)
     await tm_yield();   // LOAD_SLICE_R10
-    const beamG = new CylinderGeometry(0.35, 0.35, 11, 10);
+    const beamG = new CylinderGeometry(0.35, 0.35, 11, 24);   // SPIN_702 (היו עשר צלעות)
     beamG.rotateZ(Math.PI / 2);
     (ctx2.sectionCut = ctx2.sectionCut || []).push(instMesh(g, beamG, M2.cedar, [-30, -15, 0, 15, 30].map((z) => m4(7, 60.5, z))));   // SECTION_E_700: עם הכותל שהן קבועות בו
     ctx2.labels.push({ text: "כלונסות של ארז — שלא יבעט", x: 7, y: 61.8, z: -15, size: 1.1 });

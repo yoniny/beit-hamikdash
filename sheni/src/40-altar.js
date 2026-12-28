@@ -887,11 +887,13 @@
       const sfG = new Group();   // 1.9.1: the bowls and their holes - R. Yose's first altar moves them to its own south-west horn
       mv.add(sfG);
       ctx2.shared.__sfG = sfG;
-      for (const x of BX) H2.lathe(sfG, bowlPts, sil, x, TOP + 0.05, BZ, 16);
+      // SPIN_702: ספל של כסף - דופן כפולה, כרס מעוגלת, שפה מגולגלת וחגורה (עד כאן שש עשרה צלעות וחמש שבירות); הרדיוסים, הגובה והקרקעית - כמו bowlPts
+      { const bg = tm_mgN([tm_vkSpin([[0.23, 0.0], [0.262, 0.05], [0.305, 0.115], [0.334, 0.19], [0.342, 0.265], [0.33, 0.318], [0.308, 0.35], [0.306, 0.366], [0.298, 0.374], [0.288, 0.366], [0.29, 0.348], [0.314, 0.31], [0.325, 0.262], [0.316, 0.19], [0.288, 0.12], [0.235, 0.03], [0.205, 0.002], [0.02, 0.0]], 48, 2), new TorusGeometry(0.341, 0.008, 8, 48).rotateX(Math.PI / 2).translate(0, 0.262, 0), new TorusGeometry(0.335, 0.005, 8, 48).rotateX(Math.PI / 2).translate(0, 0.292, 0)]);
+        for (const x of BX) { const m = new Mesh(bg, sil); m.position.set(x, TOP + 0.05, BZ); m.castShadow = m.receiveShadow = true; sfG.add(m); } }
       // SFALIM_303: the lime round each bowl's foot - a ring, open in the middle (a whole cylinder's top covered the bowl's floor and the
       // hole in it): its top from the bowl's side out, then down to the top of the altar
       const lime = new MeshStandardMaterial({ color: 0xEEEADF, roughness: 0.95, metalness: 0, side: DoubleSide });
-      const limeGeo = new LatheGeometry([new Vector2(0.27, 0.12), new Vector2(0.31, 0.12), new Vector2(0.41, 0)], 20);
+      const limeGeo = new LatheGeometry([new Vector2(0.27, 0.12), new Vector2(0.31, 0.12), new Vector2(0.41, 0)], 48);
       for (const x of BX) {
         const m = new Mesh(limeGeo, lime);
         m.position.set(x, TOP, BZ);
@@ -2262,7 +2264,7 @@
       armG = new Group(); armG.position.set(0, AYr, 0); craneG.add(armG);
       {
         const arm = new Mesh(new BoxGeometry(ARM + 0.9, 0.36, 0.32), M2.cedar); arm.position.set(ARM / 2 + 0.05, 0, 0); arm.castShadow = true; armG.add(arm);
-        const collar = new Mesh(new CylinderGeometry(0.34, 0.34, 0.5, 12), M2.cedar); collar.position.y = -0.38; armG.add(collar);
+        const collar = new Mesh(new CylinderGeometry(0.34, 0.34, 0.5, 24), M2.cedar); collar.position.y = -0.38; armG.add(collar);
         const br2 = new Mesh(tm_vkPost(0.22, 2.5, 0.03).translate(0, -1.25, 0).rotateZ(Math.PI / 2), M2.cedar); br2.position.set(0.95, -0.85, 0); br2.rotation.z = 0.72; br2.castShadow = true; armG.add(br2);
         for (const x of [0.25, ARM]) {
           const pl = new Mesh(tm_vkLathe([[0.1, -0.09], [0.16, -0.09], [0.175, -0.07], [0.38, -0.07], [0.4, -0.08], [0.435, -0.08], [0.44, -0.068], [0.37, -0.022], [0.362, 0], [0.37, 0.022], [0.44, 0.068], [0.435, 0.08], [0.4, 0.08], [0.38, 0.07], [0.175, 0.07], [0.16, 0.09], [0.1, 0.09]], 40, { top: true, bot: true }), pulMat); pl.rotation.x = Math.PI / 2; pl.position.set(x, 0.42, 0); armG.add(pl);

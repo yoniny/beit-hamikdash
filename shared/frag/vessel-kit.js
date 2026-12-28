@@ -60,7 +60,7 @@
   // שופר של תרומה (שקלים ו, ה: ״תבות צרות מלמעלה ורחבות מלמטה עקמות כעין שופר״ - הברטנורא): הצדודית והמידות כמו שהיו, מעוגלת, עם שפת בסיס, חגורה בכתף וטבעת בראש
   function tm_shofarBodyG() {
     const b = tm_vkSpin([[0.001, 0], [0.5, 0], [0.545, 0.015], [0.56, 0.06], [0.545, 0.1], [0.53, 0.14], [0.52, 0.45], [0.44, 0.85], [0.33, 1.15], [0.24, 1.32], [0.2, 1.4], [0.001, 1.4]], 44, 3), ring = (r, y, t) => new TorusGeometry(r, t, 8, 44).rotateX(Math.PI / 2).translate(0, y, 0);
-    return tm_mgN([b, ring(0.521, 0.42, 0.012), ring(0.521, 0.47, 0.012), ring(0.336, 1.14, 0.013), ring(0.19, 1.4, 0.02)]);
+    return tm_mgI([b, ring(0.521, 0.42, 0.012), ring(0.521, 0.47, 0.012), ring(0.336, 1.14, 0.013), ring(0.19, 1.4, 0.02)]);
   }
   // FLASK_702: ״צלוחית של זהב״ של ניסוך המים (סוכה ד, ט) - הצורה כמו בחלמיש (כד זהב, ידית ופה), והמידות כמו שהיו: רגל, כרס עם חגורה, צוואר עם טבעת, שפה משוכה לפה, וידית שיוצאת מן השפה ויורדת אל הכרס
   function tm_goldFlaskG() {
@@ -68,7 +68,7 @@
     const P = b.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = Math.max(0, Math.min(1, (y - 0.255) / 0.045)); if (k <= 0) continue; const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), u = Math.max(0, x / (r || 1)), q = Math.pow(u, 7) * k * k; P.setXYZ(i, x + q * 0.052, y + q * 0.012, z * (1 - 0.35 * q)); }
     tm_spinNormals(b);
     const ring = (r, y, t) => new TorusGeometry(r, t, 8, 44).rotateX(Math.PI / 2).translate(0, y, 0), h = tm_vkTube([[-0.05, 0.288, 0], [-0.085, 0.302, 0], [-0.135, 0.268, 0], [-0.152, 0.21, 0], [-0.142, 0.155, 0], [-0.112, 0.118, 0]], (s) => 0.0115 - 0.003 * Math.sin(Math.PI * (s || 0)), { rad: 9, seg: 26 });
-    return tm_mgN([b, ring(0.1185, 0.12, 0.0035), ring(0.1165, 0.133, 0.0022), ring(0.1165, 0.107, 0.0022), ring(0.0455, 0.243, 0.0045), h, new SphereGeometry(0.0155, 12, 9).scale(0.75, 1.15, 1).translate(-0.112, 0.116, 0), new SphereGeometry(0.011, 10, 8).translate(-0.088, 0.306, 0)]);
+    return tm_mgI([b, ring(0.1185, 0.12, 0.0035), ring(0.1165, 0.133, 0.0022), ring(0.1165, 0.107, 0.0022), ring(0.0455, 0.243, 0.0045), h, new SphereGeometry(0.0155, 12, 9).scale(0.75, 1.15, 1).translate(-0.112, 0.116, 0), new SphereGeometry(0.011, 10, 8).translate(-0.088, 0.306, 0)]);
   }
   function tm_vkBox(w, d, r, prof, o) {
     const K = (o && o.k) || 3;

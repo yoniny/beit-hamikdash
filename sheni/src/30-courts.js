@@ -263,7 +263,8 @@
     const ringPlugs = new Group(); ringPlugs.name = "ringPlugs"; g.add(ringPlugs);
     const ringIn = new Group(); ringIn.name = "ringGateSteps"; ringIn.visible = false; ringIn.userData.homeParent = g;   // (in the scene only in that reading - 20-mount.js chelSteps)
     ctx2.shared.ringGates = { plugs: ringPlugs, steps: ringIn };
-    boxHoles(g, 189.5, LV.AZ - 0.15, 140, M2.stone, (CO.azW - 2.5 + CO.azE) / 2, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat(KREG, [SALT_T, NTS_H]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D }))) });   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
+    // PODIUM_IN_702: פני הבסיס שני מאיות האמה פנימה מפני הכתלים שמעליו (z ±70, x -96): מ־13.5 עד 15.85 שניהם עמדו באותו מישור, ושני המרקמים ריצדו זה בתוך זה ליד מעלות השערים
+    boxHoles(g, 189.48, LV.AZ - 0.15, 139.96, M2.stone, (CO.azW - 2.5 + CO.azE) / 2 + 0.01, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat(KREG, [SALT_T, NTS_H]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D }))) });   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
     await tm_yield();   // LOAD_SLICE_R10
     ctx2.shared.stepsPlace = { mode: "inside", set() {} };
     (ctx2.shared.ringHide = ctx2.shared.ringHide || []).push(stairsR(g, { width: 14, totalRise: 6, steps: 12, dir: "W", x: 237, y: 0, z: 0, tread: 0.5 }));   // inside the chel (x 231..237); RAILS_211; ONE_FLIGHT_420: in the reading of one flight round the walls it is part of that flight
@@ -1268,11 +1269,15 @@
             ctx2.animated.push(() => { const c = ctx2.camera; if (!c) return; LKW.copy(LKC); g.localToWorld(LKW); const v = c.position.distanceTo(LKW) < 70; if (LK.visible !== v) LK.visible = v; });
           }
           // the low table and the basket on it: thick round loaves ("חלות") and thin wafers ("רקיקים")
-          const tx = cx - 6.5, tz = cz - 5.5, wick = new MeshStandardMaterial({ color: 0xa8843f, roughness: 0.95 }), bread = new MeshStandardMaterial({ color: 0xdcbd84, roughness: 0.9 }), wafer = new MeshStandardMaterial({ color: 0xead3a0, roughness: 0.9 });
+          const tx = cx - 6.5, tz = cz - 5.5, bread = tm_breadMat(0xe6c288), wafer = tm_breadMat(0xf2dcae);   // BREAD_702
           tm_put(g, tm_tableG(2.0, 1.3, 1.02), M2.cedar, tx, 6, tz);   // FURN_702
-          H2.lathe(g, [[0, 0], [0.5, 0], [0.62, 0.12], [0.7, 0.34], [0.66, 0.36], [0.56, 0.1], [0, 0.06]], wick, tx - 0.25, 7.02, tz, 18);
-          for (let i = 0; i < 5; i++) { const a = i * 1.26, m = H2.cyl(g, 0.2, 0.2, 0.07, bread, tx - 0.25 + Math.cos(a) * 0.26, 7.12 + i * 0.045, tz + Math.sin(a) * 0.26, 14); m.rotation.z = 0.12 * Math.cos(a); m.rotation.x = 0.12 * Math.sin(a); }
-          for (let i = 0; i < 4; i++) H2.cyl(g, 0.24, 0.24, 0.02, wafer, tx + 0.62, 7.035 + i * 0.024, tz + 0.1 + (i % 2) * 0.05, 14);
+          // BREAD_702: סל נצרים קלוע (עד כאן קערה חלקה), ובו חלות ורקיקים שאינם שווים זה לזה
+          { const wm = tm_wickerMat(0xbb9258), bk = new Mesh(tm_vkBasket([[0.48, 0.02], [0.6, 0.17], [0.67, 0.34]], { n: 22, rows: 7, k: 2, amp: 0.017, rim: { R: 0.675, y: 0.345, r: 0.034 } }), wm); bk.position.set(tx - 0.25, 7.02, tz); bk.castShadow = bk.receiveShadow = true; g.add(bk);
+            const at = (q, mt, x, y, z, rx, ry, rz) => { const m = new Mesh(q, mt); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+            for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.4; at(tm_loafG(0.215, 0.085, i + 1), bread, tx - 0.25 + Math.cos(a) * 0.27, 7.065, tz + Math.sin(a) * 0.27, 0.05 * Math.sin(a), i, -0.05 * Math.cos(a)); }
+            for (let i = 0; i < 4; i++) { const a = i * 1.571 + 1.15; at(tm_loafG(0.21, 0.08, i + 6), bread, tx - 0.25 + Math.cos(a) * 0.245, 7.158, tz + Math.sin(a) * 0.245, 0.09 * Math.sin(a), i + 2, -0.09 * Math.cos(a)); }
+            for (let i = 0; i < 2; i++) at(tm_loafG(0.205, 0.08, i + 11), bread, tx - 0.36 + i * 0.22, 7.248 + i * 0.03, tz - 0.05 + i * 0.12, 0.07, i * 2, 0.1 - i * 0.24);
+            for (let i = 0; i < 10; i++) at(tm_waferG(0.235, i + 1), wafer, tx + 0.64 + Math.sin(i * 2.4) * 0.018, 7.02 + i * 0.0165, tz + 0.1 + Math.cos(i * 1.9) * 0.02, 0.012 * Math.sin(i), i * 1.7, 0.012 * Math.cos(i)); }
           lbl("סל המצות — חלות ורקיקים (במדבר ו, טו)", tx, 8.7, tz, 1.1);
           // the logs for the fire, by the south wall
           for (let i = 0; i < 9; i++) { const row = i < 4 ? 0 : i < 7 ? 1 : 2, k = i < 4 ? i : i < 7 ? i - 4 : i - 7; const lg = H2.cyl(g, 0.17, 0.17, 2.4, M2.cedar, cx + 4.6 + (k + row * 0.5) * 0.36, 6.17 + row * 0.3, cz + 7.5, 8); lg.rotation.x = HP; }
@@ -1390,7 +1395,7 @@
         // to the west wall, the wine and the measures stay clear. The shelves' measures, their number and the jugs' form - model choices.
         // WINE_JAR_702: כד יין - כרס מעוגלת, כתף, צוואר עם טבעת ושפה, ושתי ידיות (עד כאן שש עשרה צלעות ושש שבירות, בלי ידיות). המידות כמו שהיו
         const jarH = (s) => tm_vkTube([[s * 0.23, 1.33, 0], [s * 0.4, 1.37, 0], [s * 0.53, 1.2, 0], [s * 0.51, 1.0, 0]], () => 0.045, { rad: 8, seg: 16 });
-        const smallJar = tm_mgN([tm_vkSpin([[0.001, 0], [0.3, 0.0], [0.36, 0.02], [0.4, 0.09], [0.52, 0.3], [0.605, 0.6], [0.595, 0.85], [0.47, 1.09], [0.3, 1.22], [0.225, 1.3], [0.225, 1.37], [0.27, 1.44], [0.31, 1.475], [0.3, 1.505], [0.25, 1.49], [0.205, 1.38], [0.2, 1.2], [0.19, 1.16]], 44, 3), new TorusGeometry(0.235, 0.022, 8, 36).rotateX(Math.PI / 2).translate(0, 1.32, 0), jarH(1), jarH(-1)]);
+        const smallJar = tm_mgI([tm_vkSpin([[0.001, 0], [0.3, 0.0], [0.36, 0.02], [0.4, 0.09], [0.52, 0.3], [0.605, 0.6], [0.595, 0.85], [0.47, 1.09], [0.3, 1.22], [0.225, 1.3], [0.225, 1.37], [0.27, 1.44], [0.31, 1.475], [0.3, 1.505], [0.25, 1.49], [0.205, 1.38], [0.2, 1.2], [0.19, 1.16]], 44, 3), new TorusGeometry(0.235, 0.022, 8, 36).rotateX(Math.PI / 2).translate(0, 1.32, 0), jarH(1), jarH(-1)]);
         const wineMat = new MeshStandardMaterial({ color: 0x5a0d18, roughness: 0.25 });
         for (let i = 0; i < 6; i++) {   // the wine - six small jars in a row, the wine not up to their mouths
           const j = new Mesh(smallJar, clay);
@@ -2770,7 +2775,7 @@
             x.fillStyle = g2; x.fillRect(cx0 - rr, yy - rr, rr * 2, rr * 2); }
           for (let i = 0; i < 70; i++) { x.fillStyle = "rgba(250,240,215,0.28)"; x.fillRect(cr() * W0, cr() * H0 * 0.6, 1, 1); } });
         const bakedMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(false), roughness: 0.8 }), doughMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(true), roughness: 0.9 });
-        const loafG = new LatheGeometry([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]].map(([r0, y0]) => new Vector2(r0, y0)), 20);
+        const loafG = new LatheGeometry([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]].map(([r0, y0]) => new Vector2(r0, y0)), 40);   // BREAD_702: ארבעים צלעות (היו עשרים)
         const loaf = (mat, x0, y0, z0, s0 = 1, rx = 0, ry = 0) => { const m = new Mesh(loafG, mat); m.position.set(x0, y0, z0); m.scale.setScalar(s0); m.rotation.set(rx, ry, 0, "YXZ"); m.castShadow = true; g.add(m); return m; };
         // two loaves stuck to the oven's inner wall, high - seen over the lip ("אופה")
         for (const [a0, h0] of [[Math.atan2(0.35, -0.94), 1.4], [Math.atan2(-0.8, -0.3), 1.25]]) { const rr = 0.86 - (h0 - 1.2) * 0.25; loaf(bakedMat, ovX + Math.sin(a0) * rr, y + h0, ovZ + Math.cos(a0) * rr, 0.9, -Math.PI / 2 + 0.12, a0 + Math.PI); }
@@ -4281,7 +4286,7 @@
             PPK.crowd(stat, [[kx + 1.15, kz, -HP]], { y: FL, s: 1.5, pose: "stand", kind: "levi", robe: ROBE, tone: () => 2, name: "lechemKneader" });
             (ctx2.shared.stations || (ctx2.shared.stations = [])).push({ kind: "knead", name: "lechemKneaderLive", x: kx + 0.98, y: FL, z: kz, yaw: -HP, stat, tool: dg, robe: ROBE, rosh: true, sc: 1.5 / 1.4, n: 48 }); }
           for (const [jx, jz, top] of [[bx - 2.5, bz + 1.5, flour], [bx - 1.6, bz + 2.0, null]]) {   // a jar of fine flour, a jar of warm water
-            H2.lathe(KN, [[0.22, 0], [0.4, 0.45], [0.42, 0.9], [0.3, 1.2], [0.33, 1.3]], clay, jx, FL, jz, 16);
+            H2.lathe(KN, [[0.22, 0], [0.4, 0.45], [0.42, 0.9], [0.3, 1.2], [0.33, 1.3]], clay, jx, FL, jz, 36);
             if (top) H2.cyl(KN, 0.3, 0.3, 0.05, top, jx, FL + 1.18, jz, 14);
           }
           const ring1 = new TorusGeometry(0.4, 0.035, 6, 20), net = new MeshStandardMaterial({ color: 0xcdbb94, roughness: 1, transparent: true, opacity: 0.55, side: DoubleSide });
