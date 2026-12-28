@@ -2999,6 +2999,13 @@
       const _mp = new Vector3();
       // the labels: the ruler's (.tm-measure-tag, shared/70-ui.js MEASURE_MANY_482) - a small dark red plate of a constant size on the screen,
       // over its point of the line; hidden behind the eye, outside the view, and when the measuring is off
+      let tagsOn = false;
+      (ctx.animated = ctx.animated || []).push(() => {   // the ruler's thickness: a constant part of the distance from the eye
+        const any = MG.rashi.visible || MG.malbim.visible;
+        if (!any && !tagsOn) return;
+        tagsOn = any;
+        const cp = ctx.camera.position, rc = ctx.renderer.domElement.getBoundingClientRect();
+        if (any) for (const o of MK) { if (!o.m.parent.visible) continue; o.m.getWorldPosition(_mp); const r = Math.max(0.02, cp.distanceTo(_mp) * o.f); if (o.len) o.m.scale.set(r, o.len, r); else o.m.scale.set(r, r, r); }
         // YB_TAGS_702 (הסריקה, C-003): מן החצר שני העמודים נראים זה כמעט אחרי זה, ו״העמוד — 18 אמות״ של האחד כיסה חלק מ״עד ראש הכותרת — 21 אמות״
         // של חברו. עכשיו תווית שנתקלת בחברתה זזה על הקו שלה, למעלה או למטה, עד מקום פנוי - בכל זווית ובכל גודל מסך; וחוזרת למקומה כשהוא פנוי
         const put = [];
@@ -3007,13 +3014,6 @@
           _mp.set(t.x, t.y0 + (t.y1 - t.y0) * k, t.z); t.grp.localToWorld(_mp); _mp.project(ctx.camera);
           return _mp.z > -1 && _mp.z < 1 && Math.abs(_mp.x) < 1 && Math.abs(_mp.y) < 1 ? [rc.left + (_mp.x + 1) / 2 * rc.width, rc.top + (1 - _mp.y) / 2 * rc.height] : null;
         };
-      let tagsOn = false;
-      (ctx.animated = ctx.animated || []).push(() => {   // the ruler's thickness: a constant part of the distance from the eye
-        const any = MG.rashi.visible || MG.malbim.visible;
-        if (!any && !tagsOn) return;
-        tagsOn = any;
-        const cp = ctx.camera.position, rc = ctx.renderer.domElement.getBoundingClientRect();
-        if (any) for (const o of MK) { if (!o.m.parent.visible) continue; o.m.getWorldPosition(_mp); const r = Math.max(0.02, cp.distanceTo(_mp) * o.f); if (o.len) o.m.scale.set(r, o.len, r); else o.m.scale.set(r, r, r); }
         for (const t of TAGS) {
           let q = null;
           if (any && t.grp.visible) {
