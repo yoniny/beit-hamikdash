@@ -1188,7 +1188,10 @@
     // ---- materials (clones; the First Temple walls are hewn stone, I Kings 7:9-11: "אבנים יקרת כמדות גזית מגררות במגרה") ----
     const cedarFloor = M.cedar.clone();
     cedarFloor.color.set(0xB8865A);                 // cedar flooring, a little lighter than the beams (model choice): the base of deckMat below
-    const gold = goldKind(M.gold.clone(), "mufaz");   // the throne: ivory overlaid with gold (I Kings 10:18 "ויצפהו זהב מופז"; GOLD_KINDS_452)
+    // THR_GOLD_702 (M-029, הסריקה הכללית: ״כשהגג פתוח הכיסא כולו כתם צהוב אחד, והאריות, הנשרים והמדרגות אינם נבדלים״): המופז נשאר בהיר ומבריק מכל זהב, אבל בלי אור עצמי חזק ועם פחות
+    // בבואה של השמים - וכל צורה מקבלת צל. (הגוון והרוויה - כמו שנקבעו, KINDS_HSL_460)
+    const mufazSeen = (m) => { m.emissiveIntensity *= 0.3; m.envMapIntensity *= 0.62; const q = { h: 0, s: 0, l: 0 }; m.color.getHSL(q); m.color.setHSL(q.h, q.s, q.l * 0.93); return m; };
+    const gold = mufazSeen(goldKind(M.gold.clone(), "mufaz"));   // the throne: ivory overlaid with gold (I Kings 10:18 "ויצפהו זהב מופז"; GOLD_KINDS_452)
     if (TEX.goldSmooth) gold.map = TEX.goldSmooth.map;   // GOLD_ONE_701: הכיסא - זהב חלק, בלי קווי הלוחות
     gold.userData.tmNat = [0, 0, 0.02, 0];   // METAL_WAVE_702: טסים מרוקעים - גלים קלים בברק
     const groove = new MeshStandardMaterial({ color: 0x5A4A38, roughness: 1 }); // joints between the big foundation stones
