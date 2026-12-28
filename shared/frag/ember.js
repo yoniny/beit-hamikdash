@@ -44,9 +44,10 @@
       if (Math.abs(x) + R > hi && Math.abs(z) + R > hi) { const ex = Math.abs(x) + R - hi, ez = Math.abs(z) + R - hi; if (Math.min(ex, ez) > 0.034) continue; if (ex < ez) x -= Math.sign(x) * ex; else z -= Math.sign(z) * ez; }   // לא לתוך הקרן
       L.push([x, r * 0.4 + 0.012 * sd, z, r, sd]);
     }
+    { const N0 = L.length; for (let t = 0; t < 900; t++) { const r = 0.02 + 0.008 * rn(), R = r * 1.1, x = (rn() * 2 - 1) * (E - R), z = (rn() * 2 - 1) * (E - R), sd = rn(); if (Math.abs(x) + R > hi && Math.abs(z) + R > hi) continue; let ok = true; for (let i = 0; i < L.length; i++) { const l = L[i]; if (Math.hypot(l[0] - x, l[2] - z) < (i < N0 ? l[3] * 0.98 : l[3] * 1.1) + r * 0.9) { ok = false; break; } } if (ok) L.push([x, r * 0.5, z, r, sd]); } }   // גחלים קטנות ברווחים
     const K = L.filter((l) => !side || (side < 0 ? l[2] < 0 : l[2] >= 0)), z0 = side > 0 ? 0 : -1, z1 = side < 0 ? 0 : 1;
     const F = [[-E, z0 * hi, -hi, z1 * hi], [-hi, z0 * E, hi, z1 * E], [hi, z0 * hi, E, z1 * hi]];
-    const HP = (i) => { const l = K[i]; let k = (Math.floor(l[4] * 1e6) + 5) % 2147483647; const r2 = () => (k = (k * 16807) % 2147483647) / 2147483647; for (let t = 0; t < 3; t++) r2(); const rr = 0.29 * W * Math.sqrt(r2()), a = r2() * 6.283, x = rr * Math.cos(a), z = rr * Math.sin(a), y = (0.24 * (1 - rr / (0.31 * W))) * r2() * W; return [x - l[0], y, z - l[2]]; };   // המקום בערמה (לפני הרידוד)
+    const HP = (i) => { const l = K[i]; let k = (Math.floor(l[4] * 1e6) + 5) % 2147483647; const r2 = () => (k = (k * 16807) % 2147483647) / 2147483647; for (let t = 0; t < 3; t++) r2(); const rr = 0.27 * W * Math.sqrt(r2()), a = r2() * 6.283, x = rr * Math.cos(a), z = rr * Math.sin(a), y = 0.32 * (1 - rr / (0.29 * W)) * Math.sqrt(r2()) * W; return [x - l[0], y, z - l[2]]; };   // המקום בערמה (לפני הרידוד)
     return tm_emberG(K, F, HP);
   }
   function tm_emberMat(bed) {
@@ -70,26 +71,27 @@ float kNs( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2
       const COL = `
 	vec3 kq = vKp + vec3( 3.1, 5.7, 1.3 );
 	float kfw = length( fwidth( vKp ) ), kFl = step( 0.5, vKc.z ), kUp = normalize( vKn ).y;
-	float k1 = kNs( kq * 46.0 + vKc.y * 19.0 ), k2 = mix( kNs( kq * 128.0 ), 0.5, smoothstep( 0.4, 1.2, kfw * 128.0 ) ), k3 = mix( kNs( kq * 470.0 ), 0.5, smoothstep( 0.4, 1.1, kfw * 470.0 ) );
+	float k1 = kNs( kq * 46.0 + vKc.y * 19.0 ), k2 = mix( kNs( kq * 128.0 ), 0.5, smoothstep( 0.4, 1.2, kfw * 128.0 ) ), k3 = mix( kNs( kq * 300.0 ), 0.5, smoothstep( 0.7, 1.9, kfw * 300.0 ) ), k4 = kNs( kq * 15.0 ), k5 = mix( kNs( kq * 215.0 + 7.3 ), 0.5, smoothstep( 0.7, 1.9, kfw * 215.0 ) );
 	float kWv = 0.66 + 0.34 * sin( uTmT * ( 0.9 + 1.5 * vKc.y ) + vKc.y * 43.0 + 6.0 * kNs( kq * 6.0 + vec3( 0.0, uTmT * 0.3, 0.0 ) ) );
-	float kCr = ( 1.0 - smoothstep( 0.0, 0.055, abs( k1 - 0.5 ) ) ) * smoothstep( 0.3, 0.8, vKc.y + 0.25 );
-	float kHot = clamp( vKc.x * vKc.x * ( 1.0 + 0.9 * k2 ) + kCr * ( 0.3 + 0.6 * vKc.x ), 0.0, 1.0 );
-	kHot = mix( kHot, clamp( 0.3 + 1.1 * k1, 0.0, 1.0 ), kFl );
-	float kAs = smoothstep( 0.42, 0.78, 0.55 * k1 + 0.4 * k2 + 0.3 * kUp );
-	vec3 kAl = mix( vec3( 0.02, 0.016, 0.014 ), vec3( 0.36, 0.335, 0.31 ), kAs * 0.8 * ( 1.0 - kFl ) );
+	float kCr = ( 1.0 - smoothstep( 0.0, 0.05, abs( k1 - 0.5 ) ) ) * smoothstep( 0.25, 0.7, vKc.y + 0.25 );
+	float kHot = clamp( vKc.x * vKc.x * ( 1.2 + 0.9 * k2 ) + kCr * ( 0.42 + 0.6 * vKc.x ), 0.0, 1.0 );
+	kHot = mix( kHot, clamp( 0.95 * k4 + 0.55 * k1 - 0.28, 0.02, 0.86 ), kFl );
+	float kAs = smoothstep( 0.44, 0.7, 0.62 * k1 + 0.4 * k2 + 0.16 * kUp );
+	vec3 kAl = mix( vec3( 0.012, 0.010, 0.010 ), vec3( 0.40, 0.375, 0.345 ), kAs * 0.85 * ( 1.0 - kFl ) );
 	float kFr = uKet.w * smoothstep( 0.0, 0.16, uKet.x * 1.22 - 0.06 - ( vKp.x + 0.5 ) );
-	float kPw = kFr * ( 1.0 - kFl ) * smoothstep( 0.30, 0.52, 0.62 * kUp + 0.5 * ( k2 - 0.5 ) + 0.42 * ( k1 - 0.5 ) + 0.1 );
-	vec3 kPc = mix( vec3( 0.13, 0.055, 0.022 ), vec3( 0.56, 0.33, 0.13 ), clamp( 0.85 * k3 + 0.3 * k2 - 0.08, 0.0, 1.0 ) );
-	float kRm = 4.0 * kPw * ( 1.0 - kPw );
-	kAl = mix( kAl, kPc, kPw ) * ( 1.0 - 0.45 * kRm );
-	kHot = kHot * ( 1.0 - 0.97 * kPw ) + 0.22 * kRm * kWv * vKc.x;
+	float kTh = smoothstep( 0.44, 0.60, k4 + 0.30 * ( k2 - 0.5 ) + 0.62 * ( k3 - 0.5 ) ) * smoothstep( 0.2, 0.62, kUp ), kDu = 0.92 * smoothstep( 0.60, 0.70, k3 ) * smoothstep( 0.1, 0.5, kUp );
+	float kPw = kFr * ( 1.0 - kFl ) * max( kTh, kDu );
+	vec3 kPc = mix( mix( vec3( 0.07, 0.022, 0.010 ), vec3( 0.42, 0.18, 0.05 ), smoothstep( 0.22, 0.56, k3 ) ), vec3( 0.62, 0.38, 0.14 ), smoothstep( 0.52, 0.74, k5 ) );
+	float kRm = 4.0 * kTh * ( 1.0 - kTh ) * kFr;
+	kAl = mix( kAl, kPc, kPw ) * ( 1.0 - 0.4 * kRm );
+	kHot = kHot * ( 1.0 - 0.95 * kPw ) + 0.16 * kRm * kWv;
 	diffuseColor.rgb = kAl;
 `;
       const NRM = `
-	{ float kHb = 0.55 * k1 + 0.45 * k2 + 0.25 * kPw; vec3 kdx = dFdx( - vViewPosition ), kdy = dFdy( - vViewPosition ), kr1 = cross( kdy, normal ), kr2 = cross( normal, kdx ); float kDt = dot( kdx, kr1 ); vec3 kGr = sign( kDt ) * ( dFdx( kHb ) * kr1 + dFdy( kHb ) * kr2 ); normal = normalize( abs( kDt ) * normal - 0.016 * kGr ); }
+	{ float kHb = ( 0.55 * k1 + 0.45 * k2 ) * ( 1.0 - 0.75 * kTh * kFr ) + ( 0.35 + 0.34 * k3 ) * kPw; vec3 kdx = dFdx( - vViewPosition ), kdy = dFdy( - vViewPosition ), kr1 = cross( kdy, normal ), kr2 = cross( normal, kdx ); float kDt = dot( kdx, kr1 ); vec3 kGr = sign( kDt ) * ( dFdx( kHb ) * kr1 + dFdy( kHb ) * kr2 ); normal = normalize( abs( kDt ) * normal - 0.016 * kGr ); }
 `;
       const EMI = `
-	{ float kE = kHot * kWv; totalEmissiveRadiance = ( mix( vec3( 0.62, 0.045, 0.004 ), vec3( 1.0, 0.27, 0.03 ), smoothstep( 0.12, 0.62, kE ) ) + vec3( 0.3, 0.42, 0.12 ) * smoothstep( 0.55, 1.0, kE ) ) * kE * 2.6; }
+	{ float kE = kHot * kWv; totalEmissiveRadiance = ( mix( vec3( 0.62, 0.045, 0.004 ), vec3( 1.0, 0.27, 0.03 ), smoothstep( 0.12, 0.62, kE ) ) + vec3( 0.3, 0.42, 0.12 ) * smoothstep( 0.55, 1.0, kE ) ) * kE * mix( 2.3, 1.7, kFl ); }
 `;
       sh.fragmentShader = FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + COL).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + NRM).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + EMI);
       const pf = Object.getPrototypeOf(this).onBeforeCompile; if (typeof pf === "function") pf.call(this, sh);   // הצל, הבליעה והאור המוחזר של המנוע (85-hq.js)
@@ -109,6 +111,8 @@ float kNs( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2
   function tm_ketoretSmokeG(ht, w0, w1, wb) {
     const Y = [0, 0.1, 0.24, 0.42, 0.66, 1.0, 1.5, 2.4, 4, 7, 11, 16, 21, 1e9].map((y) => Math.min(y, ht)), n = Y.length - 1, g = new PlaneGeometry(1, ht, 1, n), p = g.attributes.position, u = g.attributes.uv;
     for (let i = 0; i < p.count; i++) { const y = Y[n - Math.floor(i / 2)], b = tm_sm(0, 1.1, y), w = (wb + (w0 - wb) * b) * (1 - b) + (w0 + (w1 - w0) * y / ht) * b; p.setXY(i, Math.sign(p.getX(i)) * w / 2, y - ht / 2); u.setY(i, y / ht); }
+    // הגוון: ברגליו אפרפר־כחול, כדי שייראה גם על רצפת השיש הלבנה; ולמעלה בהיר, על הפרוכת והזהב
+    const C = []; for (let i = 0; i < p.count; i++) { const y = Y[n - Math.floor(i / 2)], b = tm_sm(0.6, 4.2, y); C.push(0.60 + 0.38 * b, 0.64 + 0.34 * b, 0.71 + 0.28 * b); } g.setAttribute("color", new Float32BufferAttribute(C, 3));
     p.needsUpdate = u.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); return g;
   }
   // ===== EMBER_702 END
