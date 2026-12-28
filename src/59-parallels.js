@@ -920,7 +920,7 @@
       })();
       // ---- the night (the Second Temple's 55-payis.js NIGHT, carried over: the sky's sun under the horizon, the lights low; the dawn)
       const NIGHT = ctx.shared.nightKit || (ctx.shared.nightKit = (() => {
-        let sky = null, sun = null, hemi = null, saved = null, envOff = false;
+        let sky = null, sun = null, hemi = null, saved = null;
         const P = {
           night: { el: -16, az: 0.15, sunI: 0.5, sunC: 0x8fa6d8, hemI: 1.35, hemC: 0x7f8fc4, gndC: 0x3d4668, fog: 0x0a0f1c, exp: 1.0 },
           alot: { el: -11, az: 0.15, sunI: 0.5, sunC: 0x94a9d8, hemI: 1.35, hemC: 0x7f8fc4, gndC: 0x3d4668, fog: 0x121829, exp: 1.0 },
@@ -956,15 +956,17 @@
             if (!find() || saved) return !!saved;
             saved = { sp: sky.material.uniforms.sunPosition.value.clone(), sunI: sun.intensity, sunC: sun.color.getHex(), hemI: hemi.intensity,
               hemC: hemi.color.getHex(), gndC: hemi.groundColor.getHex(), fog: ctx.scene.fog ? ctx.scene.fog.color.getHex() : 0,
-              exp: ctx.renderer.toneMappingExposure, env: ctx.scene.environment };
+              exp: ctx.renderer.toneMappingExposure, envI: ctx.scene.environmentIntensity };
             return true;
           },
           set(a, b, k) {
             if (!saved) return;
             const A = P[a], B = P[b || a];
             apply(A, B, Math.max(0, Math.min(1, k || 0)));
-            const dark = (A.el + (B.el - A.el) * (k || 0)) < 3;
-            if (dark !== envOff) { envOff = dark; ctx.scene.environment = dark ? null : saved.env; }
+            // DAWN_ENV_702 (M-043): אור הסביבה עולה עם השמש בהדרגה (0 מתחת לאופק, מלא בבוקר). עד כאן הוא כבה ונדלק בבת אחת: בעלות השחר קפצה התמונה מדמדומים לצהריים, ובכל פעם הוכנו מחדש כל
+            // חומרי המודל והתמונה נעצרה
+            const el = A.el + (B.el - A.el) * Math.max(0, Math.min(1, k || 0)), q = Math.max(0, Math.min(1, (el + 2) / 11));
+            ctx.scene.environmentIntensity = saved.envI * q * q * (3 - 2 * q);
           },
           end() {
             if (!saved) return;
@@ -973,8 +975,7 @@
             hemi.intensity = saved.hemI; hemi.color.setHex(saved.hemC); hemi.groundColor.setHex(saved.gndC);
             if (ctx.scene.fog) ctx.scene.fog.color.setHex(saved.fog);
             ctx.renderer.toneMappingExposure = saved.exp;
-            ctx.scene.environment = saved.env;
-            envOff = false;
+            ctx.scene.environmentIntensity = saved.envI;
             saved = null;
           },
           get on() { return !!saved; }
@@ -1263,7 +1264,8 @@
         // [-165, 345]: round the mount's south-western corner (its west wall x -150, its south wall z 333) - not over it
         // RAMP13_420: from the foot of the west gate's ramp (84 amot out, an amah in three - 20-mount.js), back south-east to the level strip by
         // the wall (clear of the rose garden, x -177..-150, z 12..38), and on as before
-        return [[-233.5, 0], [-208, 36], [-186, 92], [-170, 250], [-165, 345], [-110, 400], [-60, 560], [-36, 720], [-30, 860], A];
+        // VALLEY_CROWD_702: קודם ישר, עד מעבר לקצה הכבש, ורק אז דרומה - הדרך הישרה אל (‎-208, 36) עברה במעקה הכבש
+        return [[-233.5, 0], [-239.5, 3.5], [-238, 14], [-208, 42], [-186, 92], [-170, 250], [-165, 345], [-110, 400], [-60, 560], [-36, 720], [-30, 860], A];
       };
       const WAYS = () => {
         const V = valley(), Vr = V.slice().reverse();
@@ -1469,8 +1471,10 @@
           if (wt < 1 && F.wait) { x = lerp(F.wait[0], x, wt); z = lerp(F.wait[1], z, wt); }
           // LIB_RAIL_503 (יוני, הערה 51 ו־13.12.2026: ״עוברות במעקה״): על הכבש שלפני השער המערבי של הר הבית (רחבו 14, ציר z 0, x -233.5..-149.5)
           // השורות החיצוניות, בפנייה שבסופו, יצאו אל המעקה (z ±7) - נשארות בתוכו, 1.2 מן המעקה
-          if (x < -149 && x > -236) z = clamp(z, -5.8, 5.8);
-          else if (x <= -137 && x >= -149) z = clamp(z, -3.4, 3.4);   // LIB_GATE_503: ובשער עצמו - בין כנפיו הפתוחות (z ±5), גם בפנייה שלפניו
+          // VALLEY_CROWD_702 (M-042): רק על הכבש ובשער עצמם. עד כאן חל זה על כל מי שהיה בין שני הערכים של x - גם בעמק, מאה אמה דרומה משם: כל המלווים והאבוקות נשארו על הכבש,
+          // והכהן הלך לבדו בחושך, הלוך ושוב
+          if (w.stairs && x < -149 && x > -236) z = clamp(z, -5.8, 5.8);
+          else if (x <= -137 && x >= -149 && Math.abs(z) < 14) z = clamp(z, -3.4, 3.4);   // LIB_GATE_503: ובשער עצמו - בין כנפיו הפתוחות (z ±5), גם בפנייה שלפניו
           let ry = t >= w.t[1] && w.endYaw != null && w === wp ? w.endYaw : yaw, near = w.stairs ? lerp(w.stairs[0], w.stairs[1], u) + 1 : w.terrain ? 60 : 4;
           if (atK > 0) {
             const row = i % 8, k = Math.floor(i / 8), ph = (-45 + 50 * (k + 0.5 * (row % 2)) / 13.5) * Math.PI / 180, r = 5.5 + row * 1.1;   // six rows, before the cliff, clear of the pool and of the eye across it
@@ -1568,7 +1572,7 @@
           // SCAN_702 (M-019): קרוב יותר (עד כאן תשעים אמה מהם). M-038: ועוד יותר קרוב, ובסוף ממולם, מצפון לבית המדרש שבהר הבית (x 30..50, z 105..119, גובהו 12): עד כאן עמדה העין מעל גגו,
           // והגג מילא את חצי התמונה כל זמן התקיעה בשער
           off(T.back1 + 0.9, [16, 22, 34]), off(T.back1 + 3.2, [18, 20, 32]), off(T.wg0 - 1.4, [23, 21, 7]),   // across the great court, from high in the south-east
-          [T.wg0 - 0.2, [40, 12.5, 103.2], [40, 4, 88]], [T.wg1 - 0.4, [40, 11, 102.6], [40, 7.5, 73]], [T.blow1, [40, 10.8, 101.6], [40, 7.6, 73.2]],   // LIB_CAM_503 (הסריקה: ״מבט בתוך קיר״ בשער המים): מדרום, על ציר הכבש - עד עכשיו מדרום־מזרח (56, 96), וכותל עמד לפניו
+          [T.wg0 - 0.2, [40, 12.5, 103.2], [40, 4, 88]], [T.wg1 - 0.4, [40, 11, 101], [40, 7.5, 73]], [T.blow1, [40.4, 10.2, 85], [40, 8.1, 73.2]],   // LIB_CAM_503 (הסריקה: ״מבט בתוך קיר״ בשער המים): מדרום, על ציר הכבש - עד עכשיו מדרום־מזרח (56, 96), וכותל עמד לפניו
           [T.blow1 + 1.0, [72, 34, 92], [48, 6, 60]], [T.blow1 + 1.5, [74, 32, 66], [55, 8, 52]],   /* LIB_WALL_700 (הצילום בשנייה 200: העין עברה בתוך כותל החצר הפנימית - z 65..70, עד גובה 26): מעל הכותל, ורק בתוך החצר יורדת */
           [T.in1 - 0.8, [76, 18, A1[1] + 18], [57, 8, A1[1] + 8]], [T.ramp1 - 1.0, [72, 22, A1[1] - 2], [57, 13, A1[1] - 12]],
           [T.top1, [33, 22, B[1] + 11], [B[0] + 3, 15.5, B[1] - 1]], [T.pour0 + 0.8, [41, 20.4, B[1] + 8.6], [B[0] + 0.3, 16.2, B[1] - 0.4]],
