@@ -1266,6 +1266,48 @@
       bandWall(g, { axis: "x", from: HE, to: UI, fixed: s * (10 + UWT / 2), thickness: UWT, y0: F, y1: TOP, opening: { center: (HE + UI) / 2, width: 3, top: F + 7 }, skipFrom: true, into: ulamWalls });
       bandWall(g, { axis: "x", from: HE, to: UI, fixed: s * (ZW - UWT / 2), thickness: UWT, y0: F, y1: TOP, skipFrom: true, into: ulamWalls });
     }
+    // WICKET_702 (הסריקה, C-002: ״מלבן שחור מוחלט: אין בפנים רצפה, קיר או עומק״): עד כאן היו הפשפשים לוחות שחורים על פני הכותל. עכשיו הם פתחים
+    // של ממש: בשמונה האמות התחתונות של קרן האגף, במקום התיבות (הכותל האחורי, z ±27..±42, והכותל החיצוני) - שתי מנסרות באותם טורים (שלושה
+    // טורי גזית וטור ארזים), וביניהן מעבר באלכסון מן הקרן שבחוץ אל קרן חדר האגף. הרוחב, האלכסון ודלת העץ הפתוחה - בחירת מודל; הגובה והמקום - כמו שהיו
+    const WK_W = 2, WK_H = 8;
+    {
+      const low = (q) => q.y1 <= F + WK_H + 1e-3 && Math.min(Math.abs(q.z0), Math.abs(q.z1)) >= ZT - 1e-3;
+      ulamWalls.s = ulamWalls.s.filter((q) => !low(q));
+      ulamWalls.c = ulamWalls.c.filter((q) => !low(q));
+      const zi = ZW - UWT, geos = { s: [], c: [] };
+      const quad = (kind, p, q, n, y0, y1) => {   // p, q: [x, z]; n: כלפי חוץ
+        if (-(q[1] - p[1]) * n[0] + (q[0] - p[0]) * n[1] < 0) { const t = p; p = q; q = t; }
+        const L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = (a) => (Math.abs(n[0]) > 0.9 ? -a[1] : Math.abs(n[1]) > 0.9 ? a[0] : ((a[0] - p[0]) * (q[0] - p[0]) + (a[1] - p[1]) * (q[1] - p[1])) / L);
+        const ge = new BufferGeometry(), h = y1 - y0;
+        ge.setAttribute("position", new BufferAttribute(new Float32Array([p[0], y0, p[1], q[0], y0, q[1], q[0], y1, q[1], p[0], y1, p[1]]), 3));
+        ge.setAttribute("normal", new BufferAttribute(new Float32Array([n[0], 0, n[1], n[0], 0, n[1], n[0], 0, n[1], n[0], 0, n[1]]), 3));
+        ge.setAttribute("uv", new BufferAttribute(new Float32Array([u(p), 0, u(q), 0, u(q), h, u(p), h]), 2));
+        ge.setIndex([0, 1, 2, 0, 2, 3]);
+        geos[kind].push(ge);
+      };
+      const R2 = Math.SQRT1_2;
+      for (const s of [-1, 1]) {
+        const P = (x, z) => [x, s * z];
+        for (const [y0, y1, kind] of [[F, F + 3, "s"], [F + 3, F + 4, "c"], [F + 4, F + 7, "s"], [F + 7, F + 8, "c"]]) {
+          quad(kind, P(HE, ZT), P(HE, zi - WK_W), [1, 0], y0, y1);                      // הכותל האחורי: פניו אל חדר האגף,
+          quad(kind, P(HE, zi - WK_W), P(KE, ZW - WK_W), [R2, s * R2], y0, y1);        // אל המעבר,
+          quad(kind, P(KE, ZW - WK_W), P(KE, ZT), [-1, 0], y0, y1);                     // ואל המערב
+          quad(kind, P(KE + WK_W, ZW), P(HE + WK_W, zi), [-R2, -s * R2], y0, y1);      // הכותל החיצוני: אל המעבר,
+          quad(kind, P(HE + WK_W, zi), P(UI, zi), [0, -s], y0, y1);                     // אל החדר,
+          quad(kind, P(UI, zi), P(UI, ZW), [1, 0], y0, y1);
+          quad(kind, P(UI, ZW), P(KE + WK_W, ZW), [0, s], y0, y1);                      // ואל החצר
+        }
+        const cap = [P(KE, ZW - WK_W), P(KE, ZW), P(KE + WK_W, ZW), P(HE + WK_W, zi), P(HE, zi), P(HE, zi - WK_W)];   // תקרת המעבר (תחתית הטור שמעליו)
+        const ge = new BufferGeometry(), y = F + WK_H, ix = [];
+        for (let i = 1; i < 5; i++) ix.push(0, s > 0 ? i + 1 : i, s > 0 ? i : i + 1);
+        ge.setAttribute("position", new BufferAttribute(new Float32Array(cap.flatMap((c) => [c[0], y, c[1]])), 3));
+        ge.setAttribute("normal", new BufferAttribute(new Float32Array(cap.flatMap(() => [0, -1, 0])), 3));
+        ge.setAttribute("uv", new BufferAttribute(new Float32Array(cap.flatMap((c) => [c[0], -c[1]])), 2));
+        ge.setIndex(ix);
+        geos.s.push(ge);
+      }
+      for (const [kind, mat] of [["s", M.stone], ["c", M.cedar]]) { const m = new Mesh(mergeGeometries(geos[kind]), mat); m.name = "ulam-wicket-" + (kind === "s" ? "stone" : "cedar"); m.castShadow = m.receiveShadow = true; g.add(m); }
+    }
     hei_boxMesh(g, ulamWalls.s, M.stone, "ulam-walls-stone");     // the wings' back walls (sec. 2), the hall's side walls, the wings' outer walls
     hei_boxMesh(g, ulamWalls.c, M.cedar, "ulam-walls-cedar");
     // 1.3.5 (the user, 10.11.2026 22:12: "פשפשים וכו להוסיף"; as in the Second Temple's model): THE TWO WICKETS OF BEIT HACHALIFOT, AT THE
@@ -1273,26 +1315,42 @@
     // כולה לאכילת קדשי קדשים ולשחיטת קדשים קלים"; Rashi (book 2191, lines 2692, 2699): "ובאותן שני כתלים היו שני פתחים קטנים... ופתוחין
     // למערב", "דפתח להו בקרן זוית - של אולם, מקצת הפתח פונה לצפון ומקצתו למערב, וכן בדרום". Each wicket at the outer western corner of
     // its wing (x -3.5, z -42 / 42): two amot of it in the western face and two in the side face, eight high, from the ulam's floor (the
-    // otem's top, which runs on there as a terrace). The corner is solid (walls six thick), so it is drawn on the faces - dark, in a
-    // frame. Its width - a model choice. Hidden while the Rambam's ulam (ctx.layers.ulamRambam) stands over that corner.
+    // otem's top, which runs on there as a terrace). Its width - a model choice. A real opening since WICKET_702 (above). Shut while the
+    // Rambam's ulam (ctx.layers.ulamRambam) stands over that corner.
     {
       const wg = new Group();
       wg.name = "ulamWickets";
       g.add(wg);
       (ctx.layers = ctx.layers || {}).ulamWickets = wg;
-      const wkDark = new MeshBasicMaterial({ color: 0x15110b });
+      const plugS = [], plugC = [], leafB = [];
       for (const sg of [-1, 1]) {
-        H.box(wg, 0.06, 8, 2, wkDark, KE - 0.03, F, sg * (ZW - 1));                 // the part in the western face (|z| 40..42)
-        H.box(wg, 2, 8, 0.06, wkDark, KE + 1, F, sg * (ZW + 0.03));                 // the part in the side face (x -3.5..-1.5)
+        // WICKET_702: דלת הפשפש - כנף אחת של קרשי ארז, פתוחה אל תוך המעבר ונשענת על כותלו
+        const leaf = new Group(), lw = 2.62;
+        for (let i = 0; i < 4; i++) H.box(leaf, lw / 4 - 0.02, WK_H - 0.3, 0.13, M.cedar, lw / 8 + (i * lw) / 4, 0.1, 0);
+        for (const yb of [1.1, 3.9, 6.6]) { const b1 = new BoxGeometry(lw - 0.1, 0.3, 0.05); b1.translate(lw / 2, yb, 0.09 * sg); leafB.push([b1, leaf]); }
+        { const rg = new TorusGeometry(0.17, 0.035, 8, 20); rg.translate(lw - 0.35, 3.1, 0.15 * sg); leafB.push([rg, leaf]); }
+        leaf.position.set(KE + 0.41, F, sg * (ZW - WK_W - 0.09));   // הציר - במזוזה שבכותל המערבי
+        leaf.rotation.y = (sg * Math.PI) / 4;
+        wg.add(leaf);
+        for (const [y0, y1, L] of [[F, F + 3, plugS], [F + 3, F + 4, plugC], [F + 4, F + 7, plugS], [F + 7, F + 8, plugC]]) {
+          const zz = (a, b2) => (sg > 0 ? { z0: a, z1: b2 } : { z0: -b2, z1: -a }), v0 = -y0;
+          L.push(Object.assign({ x0: KE, x1: KE + WK_W, y0, y1, v0 }, zz(ZW - 0.06, ZW)), Object.assign({ x0: HE, x1: HE + 0.06, y0, y1, v0 }, zz(ZW - UWT - WK_W, ZW - UWT)),
+            Object.assign({ x0: HE, x1: HE + WK_W, y0, y1, v0 }, zz(ZW - UWT, ZW - UWT + 0.06)));
+        }
         H.box(wg, 0.3, 8.4, 0.4, M.stoneSmooth, KE - 0.1, F, sg * (ZW - 2.2));      // the frame: the jamb in the western face
         H.box(wg, 0.4, 8.4, 0.3, M.stoneSmooth, KE + 2.2, F, sg * (ZW + 0.1));      // the jamb in the side face
         H.box(wg, 0.3, 0.4, 2.5, M.stoneSmooth, KE - 0.1, F + 8, sg * (ZW - 1.05)); // the lintel, round the corner
         H.box(wg, 2.5, 0.4, 0.3, M.stoneSmooth, KE + 1.05, F + 8, sg * (ZW + 0.1));
         ctx.labels.push({ text: "פשפש בית החליפות — בקרן זווית, גבוה שמונה", x: KE - 1.6, y: F + 9.9, z: sg * (ZW + 1.2), size: 1.4, layer: "ulamWickets" });
       }
+      for (const [ge, leaf] of leafB) { const m = new Mesh(ge, M.bronze); m.castShadow = true; leaf.add(m); }
+      const plug = new Group();   // WICKET_702: בשיטת הרמב״ם לאולם הפתח סתום, באותם טורים, מן החצר ומחדר האגף
+      plug.name = "ulamWicketPlugs"; plug.visible = false; g.add(plug);
+      hei_boxMesh(plug, plugS, M.stone, "ulam-wicket-plug"); hei_boxMesh(plug, plugC, M.cedar, "ulam-wicket-plug");
       (ctx.animated = ctx.animated || []).push(() => {
         const want = !(ctx.layers.ulamRambam && ctx.layers.ulamRambam.visible);
         if (wg.visible !== want) wg.visible = want;
+        if (plug.visible === want) plug.visible = !want;
       });
     }
     // 1.3.5 (the user, 22:12: "פשפשים וכו להוסיף"): THE LUL BEHIND THE KAPORET - Zevachim 55b (book 130, line 1924) "לול קטן היה אחורי בית

@@ -293,20 +293,66 @@
     ctx2.layers = ctx2.layers || {};
     ctx2.layers.ulamMishnah = ulamM;
     ctx2.layers.ulamRambam = ulamR;
-    H2.box(ulamM, 11, 90, 15, M2.marble, 7, F, -42.5);   // בית החליפות north (z 35..50)
-    cut.push(H2.box(ulamM, 11, 90, 15, M2.marble, 7, F, 42.5));   // בית החליפות south
+    // WICKET_702 (הסריקה, C-002, כמו בבית ראשון: ״מלבן שחור מוחלט: אין בפנים רצפה, קיר או עומק״): עד כאן היו הפשפשים לוחות שחורים על פני הגוש.
+    // עכשיו הם פתחים של ממש: בשמונה האמות התחתונות של בית החליפות נפתח בקרן מעבר באלכסון, חמש אמות אל תוך הבניין, ואורו פוחת והולך; רצפה, תקרה,
+    // מזוזות ודלת עץ פתוחה. האגף עצמו אטום כמו שהיה (בשיטה זו). הרוחב, עומק המעבר והדלת - בחירת מודל; הגובה והמקום - כמו שהיו
+    const WK = { w: 2, h: 8, d: 5, x0: 1.5, x1: 12.5, zi: 35, zo: 50 };
+    const wkIn = M2.marble.clone(); wkIn.vertexColors = true;
+    const wkWing = (sg) => {
+      const list = [H2.box(ulamM, 11, 90 - WK.h, 15, M2.marble, 7, F + WK.h, 42.5 * sg)], inn = [];
+      // פני הגוש שמתחת, מארבעת צדדיו - לוחות (קופסאות, שעורקי השיש שלהן ממשיכים את של שכניהן: ent_uniformStone, 90-entry.js); ובקרן - הפתח
+      const TH = 0.12, PH = WK.h + 0.03;   // (3 מאיות מעל הקו - שלא ייראה חריץ בין הלוחות לגוש שמעליהם)
+      list.push(H2.box(ulamM, TH, PH, 15 - WK.w, M2.marble, WK.x0 + TH / 2, F, sg * (WK.zi + (15 - WK.w) / 2)), H2.box(ulamM, 11 - WK.w, PH, TH, M2.marble, WK.x0 + WK.w + (11 - WK.w) / 2, F, sg * (WK.zo - TH / 2)),
+        H2.box(ulamM, 11, PH, TH, M2.marble, 7, F, sg * (WK.zi + TH / 2)), H2.box(ulamM, TH, PH, 15, M2.marble, WK.x1 - TH / 2, F, sg * 42.5));
+      const P = (x, z) => [x, sg * z];
+      const quad = (to, pts, n, uv, col) => {   // pts: ארבע נקודות [x, y, z] לפי הסדר; n: כלפי חוץ
+        const e1 = [0, 1, 2].map((k) => pts[1][k] - pts[0][k]), e2 = [0, 1, 2].map((k) => pts[3][k] - pts[0][k]);
+        const f = (e1[1] * e2[2] - e1[2] * e2[1]) * n[0] + (e1[2] * e2[0] - e1[0] * e2[2]) * n[1] + (e1[0] * e2[1] - e1[1] * e2[0]) * n[2];
+        const ge = new BufferGeometry();
+        ge.setAttribute("position", new BufferAttribute(new Float32Array(pts.flat()), 3));
+        ge.setAttribute("normal", new BufferAttribute(new Float32Array([n, n, n, n].flat()), 3));
+        ge.setAttribute("uv", new BufferAttribute(new Float32Array(uv.flat()), 2));
+        if (col) ge.setAttribute("color", new BufferAttribute(new Float32Array(col.flatMap((c) => [c, c, c * 0.97])), 3));
+        ge.setIndex(f > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
+        to.push(ge);
+      };
+      // המעבר: שני כתליו, רצפתו ותקרתו - בשמונה חוליות, כהות והולכות פנימה; ובסופו חושך
+      const R2 = Math.SQRT1_2, N = 8, A = (t) => P(WK.x0 + t, WK.zo - WK.w - t), B = (t) => P(WK.x0 + WK.w + t, WK.zo - t), lum = (t) => 0.05 + 0.95 * Math.pow(1 - t / WK.d, 1.7);
+      for (let i = 0; i < N; i++) {
+        const t0 = (WK.d * i) / N, t1 = (WK.d * (i + 1)) / N, c0 = lum(t0), c1 = lum(t1), L0 = t0 * Math.SQRT2, L1 = t1 * Math.SQRT2, y0 = F + 0.02, y1 = F + WK.h;
+        for (const [Q, n] of [[A, [R2, 0, sg * R2]], [B, [-R2, 0, -sg * R2]]]) {
+          const a = Q(t0), b = Q(t1);
+          quad(inn, [[a[0], F, a[1]], [b[0], F, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], n, [[L0, 0], [L1, 0], [L1, WK.h], [L0, WK.h]], [c0, c1, c1, c0]);
+        }
+        const a0 = A(t0), a1 = A(t1), b0 = B(t0), b1 = B(t1);
+        quad(inn, [[a0[0], y0, a0[1]], [a1[0], y0, a1[1]], [b1[0], y0, b1[1]], [b0[0], y0, b0[1]]], [0, 1, 0], [[L0, 0], [L1, 0], [L1, 2.8], [L0, 2.8]], [c0, c1, c1, c0]);
+        quad(inn, [[a0[0], y1, a0[1]], [a1[0], y1, a1[1]], [b1[0], y1, b1[1]], [b0[0], y1, b0[1]]], [0, -1, 0], [[L0, 0], [L1, 0], [L1, 2.8], [L0, 2.8]], [c0 * 0.8, c1 * 0.8, c1 * 0.8, c0 * 0.8]);
+      }
+      { const c = P(WK.x0, WK.zo), a = A(0), b = B(0);   // הרצפה והתקרה שבקרן עצמה, לפני המעבר (משולש)
+        for (const [y, n] of [[F + 0.02, [0, 1, 0]], [F + WK.h, [0, -1, 0]]]) quad(inn, [[a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [c[0], y, c[1]]], n, [[0, 0], [0, 2.8], [-1.4, 1.4], [-1.4, 1.4]], [1, 1, 1, 1]); }
+      { const a = A(WK.d), b = B(WK.d); quad(inn, [[a[0], F, a[1]], [b[0], F, b[1]], [b[0], F + WK.h, b[1]], [a[0], F + WK.h, a[1]]], [-R2, 0, sg * R2], [[0, 0], [2.8, 0], [2.8, WK.h], [0, WK.h]], [0.05, 0.05, 0.05, 0.05]); }
+      { const m = new Mesh(mergeGeometries(inn), wkIn); m.name = "chalifotWicketPassage"; m.castShadow = m.receiveShadow = true; m.userData.noUniform = true; ulamM.add(m); list.push(m); }
+      return list;
+    };
+    wkWing(-1);              // בית החליפות north (z 35..50)
+    cut.push(...wkWing(1));   // בית החליפות south
     // 1.9.3 (the user, of the kuntres' author's note 5: "כן תמיד"; 21:02 "קרן זווית"): THE TWO WICKETS OF BEIT HACHALIFOT, WICKETS AT THE CORNER -
     // Zevachim 55b "רבי יוסי ברבי יהודה אומר: שני פשפשין היו בבית החליפות, וגובהן שמנה, כדי להכשיר את העזרה כולה לאכילת קדשי קדשים
     // ולשחיטת קדשים קלים" (130, line 1920); "והא איכא צדדין" - Rashi (2191, lines 2692, 2699): "ובאותן שני כתלים היו שני פתחים קטנים...
     // ופתוחין למערב", "דפתח להו בקרן זוית - של אולם, מקצת הפתח פונה לצפון ומקצתו למערב, וכן בדרום". So each wicket stands at the outer
     // western corner of its excess (x 1.5, z -50 / 50): two amot of it in the western face and two in the side face, eight high, from
-    // the ulam's floor. In this reading the wings are solid, so it is drawn on the faces - dark, in a frame. Its width - a model choice.
+    // the ulam's floor. Its width - a model choice. A real opening since WICKET_702 (above): here its frame and its door
     {
-      const wkDark = new MeshBasicMaterial({ color: 0x15110b });
       for (const sg of [-1, 1]) {
-        const wk = [
-          H2.box(ulamM, 0.06, 8, 2, wkDark, 1.47, F, 49 * sg),                 // the part in the western face (z 48..50)
-          H2.box(ulamM, 2, 8, 0.06, wkDark, 2.5, F, 50.03 * sg),               // the part in the side face (x 1.5..3.5)
+        // WICKET_702: דלת הפשפש - כנף אחת של קרשי ארז, פתוחה אל תוך המעבר ונשענת על כותלו
+        const leaf = new Group(), lw = 2.62;
+        for (let i = 0; i < 4; i++) H2.box(leaf, lw / 4 - 0.02, WK.h - 0.3, 0.13, M2.cedar, lw / 8 + (i * lw) / 4, 0.1, 0);
+        for (const yb of [1.1, 3.9, 6.6]) H2.box(leaf, lw - 0.1, 0.3, 0.05, M2.bronze, lw / 2, yb - 0.15, 0.09 * sg);
+        { const rg = new Mesh(new TorusGeometry(0.17, 0.035, 8, 20), M2.bronze); rg.position.set(lw - 0.35, 3.1, 0.15 * sg); leaf.add(rg); }
+        leaf.position.set(WK.x0 + 0.41, F, sg * (WK.zo - WK.w - 0.09));   // הציר - במזוזה שבכותל המערבי
+        leaf.rotation.y = (sg * Math.PI) / 4;
+        ulamM.add(leaf);
+        const wk = [leaf,
           H2.box(ulamM, 0.3, 8.4, 0.4, M2.stoneSmooth, 1.4, F, 47.8 * sg),     // the frame: the jamb in the western face
           H2.box(ulamM, 0.4, 8.4, 0.3, M2.stoneSmooth, 3.7, F, 50.1 * sg),     // the jamb in the side face
           H2.box(ulamM, 0.3, 0.4, 2.5, M2.stoneSmooth, 1.4, F + 8, 48.9 * sg), // the lintel, round the corner

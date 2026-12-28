@@ -382,13 +382,14 @@
         const ZA = 16, ZB = 36, TW = F + 34;   // TW: ראש הכותל (TOP של 50-heichal.js, 46)
         // (שני קטעים לכל טור: z ±16..±27 על כותל הבית - אל tmpE, ו־z ±27..±36 על כותל האולם; המרקם לפי העולם, ולכן בלי תפר ביניהם)
         for (const [za, zb, T] of [[ZA, 27, tmpE], [27, ZB, tmp]]) {
+          const zEnd = (y) => (zb === ZB && y < F + 8 - 1e-6 ? ZB - 2 : zb);   // WICKET_702 (50-heichal.js): בשמונה האמות התחתונות פתוח שם מעבר הפשפש
           for (const sgn of [-1, 1]) for (let yb = F + 3; yb < TW - 1e-6; yb += 4) {
-            const zc = sgn * (za + zb) / 2;   // (שלם: החלונות לפניו; עד כאן נקטע מולם, וברווח נראתה אבן הכותל שמאחוריו)
-            const bb = new Mesh(chUV(new BoxGeometry(0.06, 1, zb - za), XF + 0.03, yb + 0.5, zc, -yb), M2.cedar); bb.position.set(XF + 0.03, yb + 0.5, zc); T.add(bb);
+            const ze = zEnd(yb), zc = sgn * (za + ze) / 2;   // (שלם: החלונות לפניו; עד כאן נקטע מולם, וברווח נראתה אבן הכותל שמאחוריו)
+            const bb = new Mesh(chUV(new BoxGeometry(0.06, 1, ze - za), XF + 0.03, yb + 0.5, zc, -yb), M2.cedar); bb.position.set(XF + 0.03, yb + 0.5, zc); T.add(bb);
           }
           for (const sgn of [-1, 1]) for (let ya = F; ya < TW - 1e-6; ya += 4) {   // טורי הגזית שבין טורי הארזים
-            const yt = Math.min(ya + 3, TW), zc = sgn * (za + zb) / 2;
-            const sb = new Mesh(chUV(new BoxGeometry(0.06, yt - ya, zb - za), XF + 0.03, (ya + yt) / 2, zc, -ya), M2.stone); sb.position.set(XF + 0.03, (ya + yt) / 2, zc); T.add(sb);
+            const ze = zEnd(ya), yt = Math.min(ya + 3, TW), zc = sgn * (za + ze) / 2;
+            const sb = new Mesh(chUV(new BoxGeometry(0.06, yt - ya, ze - za), XF + 0.03, (ya + yt) / 2, zc, -ya), M2.stone); sb.position.set(XF + 0.03, (ya + yt) / 2, zc); T.add(sb);
           }
         }
       }
