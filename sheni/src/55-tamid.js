@@ -19,6 +19,8 @@
   async function buildTamid(ctx2) {
     const DATA = typeof TAMID_DATA !== "undefined" ? TAMID_DATA : null;
     if (!DATA) return;
+    // KETORET_702: שלב הגחלים ארוך בשלוש שניות - הצבירה והרידוד נראים, זה אחר זה - וכל כתובית עם המעשה שלה
+    { const q = DATA.stages && DATA.stages.gechalim; if (q && q.dur < 17) { q.dur = 17; if (q.caps && q.caps[1]) q.caps[1][0] = 7.6; } }
     // SALT_STAGE_S2 (fix-s2, 23.11.2026 - the user: "הדגמת הבוקר — שלב מליחת האברים לפני ההקטרה"; Tamid 4:3, 88:25: "הלכו ונתנום מחצי
     // הכבש ולמטה במערבו, ומלחום"): a stage of its own, "melach", right after "evarim" in both orders - the nine, who set the limbs, the
     // fine flour, the cakes and the wine on the ramp's lower half by its west side, salt them. Its caption is the Mishnah's words as the
@@ -1503,7 +1505,7 @@
         // ובלי טבעת בראשן (״בכל יום לא היה לה ניאשתיק״, יומא מד:)
         const kv = mat === MAT.gold ? 0.909 : 1, W = 0.62 * kv, H = 0.13 * kv, Z0 = 0.62;   // VESSEL_KIT_702: פינות מעוגלות, שפה, ובית יד שיוצא מן הדופן; בית היד - בעובי שהיד סוגרת (HAND_GRIP_A2: 0.028)
         g.add(mesh(tm_vkPan(W, H, Z0, 0.08, -0.275, 0.028), mat));
-        const coals = mesh(tm_vkCoals(W - 0.07, W - 0.07, 0.085 * kv, 46, mat === MAT.gold ? 11 : 5), MAT.coal || (MAT.coal = new MeshBasicMaterial({ vertexColors: true })), 0, 0.03, Z0);   // גחלים ממש (עד כאן לוח כתום)
+        const coals = mesh(tm_vkCoals(W - 0.07, W - 0.07, 0.085 * kv, 46, mat === MAT.gold ? 11 : 5), tm_emberMat(), 0, 0.03, Z0);   // EMBER_702: גחלים לוחשות
         coals.visible = false; coals.castShadow = false;
         g.add(coals);
         g.userData.coals = coals;
@@ -1608,17 +1610,7 @@
           for (let r = 1; r < RN; r++) for (let k = 0; k < SN; k++) idx.push(vi(r, k), vi(r, k + 1), vi(r + 1, k + 1), vi(r, k), vi(r + 1, k + 1), vi(r + 1, k));
           const pg = new BufferGeometry(); pg.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); pg.setAttribute("uv", new BufferAttribute(new Float32Array(uvs), 2)); pg.setIndex(idx);
           pg.computeVertexNormals();
-          let sd = 13; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-          if (!MAT.ketoret) {
-            const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c2 = cv.getContext("2d");
-            c2.fillStyle = "#6a3f22"; c2.fillRect(0, 0, 256, 256);
-            const TON = ["#4f2c16", "#7a4a26", "#8e5a2e", "#5b2f1e", "#9a6232", "#a87c44", "#3a2214", "#83492b"];
-            for (let i = 0; i < 14000; i++) { c2.fillStyle = TON[Math.floor(rr() * TON.length)]; c2.globalAlpha = 0.25 + rr() * 0.35; const z = 0.5 + rr() * 0.9; c2.fillRect(rr() * 256, rr() * 256, z, z); }
-            c2.globalAlpha = 1;
-            const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.wrapS = tx.wrapT = RepeatWrapping; tx.repeat.set(2, 2); tx.anisotropy = 8;
-            MAT.ketoret = new MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0, side: DoubleSide });
-          }
-          const heap = mesh(pg, MAT.ketoret, 0, 0.1, 0); heap.name = "ketoretHeap"; g.add(heap);
+          const heap = mesh(pg, tm_ketoretM(), 0, 0.1, 0); heap.name = "ketoretHeap"; g.add(heap);
         }
         return g;
       })(), { p: [0, -0.06, 0.12], r: [0, 0, 0] }).handle = { at: [0, 0.09, -0.19], dir: [1, 0, 0] };   // HANDS_LIMBS_503: בשפתו (עד עכשיו 0.12 מן היד)
@@ -2651,7 +2643,7 @@
       Object.assign(N, { pskFill: 0, kupFill: 0, dump: 0, inn: 0 });   // DESHEN_OUT_700; INN_HOUSE_702
       N.knAim = null;   // KNIFE_ON_NECK_700
       N.pskHold = null;   // PSK_CHAINS_700
-      Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, smoke: 0,
+      Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, flat: 1, pow: null, smoke: 0,
         blood: { ne: 0, sw: 0, ys: 0 }, chelG: 0, roofs: false, roofsShut: false, torches: [0, 0], coalsS: 0, coalsG: 0, teniAsh: 0, kafLid: 1, mizrak: 0, mzTilt: 0, panOut: 0, panTip: 0, jugTilt: 0, slab: 0, slabKeys: 1, fx: [], night: 1, ltAimPts: null, ltAimU: -1,
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0, bzSalt: 0, saltR: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
@@ -3913,16 +3905,22 @@
       a.walk("s4", [w.ap, w.pre, [-29, 3], [-6, 1.4], [15, 2], [19.2, 4.6]], 18, 21.6, { hold: true, yaw: HP });
     };
     SC.gechalim = (a) => {
-      const g = GA(), sp = [g.x + 1.6, g.z + 0.3];
+      // KETORET_702 (יוני, 28.12.2026, 22:38: ״לא נראה גחלים... חפש מקורות״): ״צובר את הגחלים על גבי המזבח הפנימי ומרדדן בשולי המחתה״ (רמב״ם, תמידין ומוספין ג, ז; 344:38). המחתה נוטה
+      // על צדה והגחלים נצברות באמצע הגג; ואחר כך הוא עובר עליהן בתחתית המחתה, הלוך ושוב, עד שהן שטוחות ״על פני כל המזבח״ (תוספות יום טוב; 944:202). התנועות והזמנים - בחירת מודל
+      const g = GA(), sp = [g.x + 1.6, g.z + 0.3], top = g.top;
       a.walk("mc", [...route(a.from("mc", [27, 5.4]), [-6, 1.2]), [-24, 1.2], sp], 0, 5, { hold: true, yaw: -HP });
-      a.pose("mc", "pour", 5.5, 8.5);
-      a.fx("coals", 5.8);   // SOUND_211
-      a.set("coalsG", 0, 7);
-      a.ramp("coals", 0, 1, 6, 8);
+      a.set("flat", 0, 0);
+      a.pose("mc", "tip", 5.3, 7.5);
+      a.ramp("panTip", 0, 1, 5.8, 6.4); a.ramp("panTip", 1, 0, 7.0, 7.5);
+      a.fx("coals", 6.0);   // SOUND_211
+      a.ramp("coals", 0.02, 1, 6.0, 7.0); a.set("coalsG", 0, 6.8);
+      a.work("mc", (t) => { const w = (t - 8.1) * 2.6, k = smooth(clamp((t - 8.1) / 0.5, 0, 1)) * smooth(clamp((10.9 - t) / 0.4, 0, 1)); return { R: [g.x + 0.78 + 0.13 * k * Math.sin(w), top + 0.12 + 0.1 * (1 - k), g.z + 0.05 + 0.2 * k * Math.cos(w * 0.77)], lean: 0.12, stoop: 0.15 }; }, 7.6, 11.1);   // בשולי המחתה
+      a.ramp("flat", 0, 1, 8.3, 10.6);
       const bs = BOWSPOT(sp);   // BOW_SPOT_209: back from the golden altar before he bows
-      a.walk("mc", [sp, bs], 8.6, 9.3, { hold: true, yaw: -HP });
-      a.face("mc", -HP, 9.3); a.pose("mc", "prostrate", 9.4, 11.6);   // PROSTRATE_WEST_209: toward the devir
-      a.walk("mc", [bs, [-24, 1.2], [-6, 1.2], [15, 2], [19.2, 6.6]], 11.6, 13.8, { hold: true, yaw: HP });   // CUT_215: ends within the stage (14 s; to 14.2 until 2.0.14 - he was set the last 3 amot at once)
+      a.walk("mc", [sp, bs], 11.3, 12, { hold: true, yaw: -HP });
+      a.face("mc", -HP, 12); a.pose("mc", "prostrate", 12.1, 14.3);   // PROSTRATE_WEST_209: toward the devir
+      a.walk("mc", [bs, [-24, 1.2], [-6, 1.2], [15, 2], [19.2, 6.6]], 14.4, 16.6, { hold: true, yaw: HP });   // CUT_215: ends within the stage (17 s)
+      a.tag("mc", "צובר את הגחלים", 5.4, 7.6); a.tag("mc", "מרדד אותן בשולי המחתה", 7.8, 11);
     };
     SC.ketoret = (a) => {
       const g = GA(), sk = [g.x + 1.7, g.z - 0.2], sf = [g.x + 2.5, g.z - 1.4];
@@ -3941,7 +3939,8 @@
       REST.forEach((k, i) => a.go(k, [41 + (i % 4) * 1.6, Math.min(-21, altN() - 1.6) - Math.floor(i / 4) * 1.6], 12.4 + i * 0.05, 16 + i * 0.05, { yaw: -HP }));
       ["b4", "e", "s11", "s12", "s13"].forEach((k, i) => a.go(k, [48 + i * 1.5, Math.min(-24.8, altN() - 1.6)], 12.6, 16.2, { yaw: -HP }));
       a.pose("k", "pour", 14, 18);
-      a.ramp("smoke", 0, 1, 15, 18);
+      a.set("flat", 1, 0); a.set("pow", 0, 0); a.ramp("pow", 0, 1, 14.4, 17.8);   // KETORET_702: ״בנחת כמי שמרקד סלת עד שתתרדד על כל האש״ (רמב״ם ג, ח; 344:39), מן הצד הרחוק ממנו
+      a.ramp("smoke", 0, 1, 15, 18.4);
       a.fx("hiss", 15);   // SOUND_211: the incense on the coals
       const bs = BOWSPOT(sk);   // BOW_SPOT_209: back from the golden altar before he bows
       a.walk("k", [sk, bs], 18.2, 18.9, { hold: true, yaw: -HP });
@@ -5075,7 +5074,7 @@
           _hY.copy(_hD).applyQuaternion(_hQ).setY(0);
           if (_hY.lengthSq() > 1e-8) { _hY.normalize(); _hZ.crossVectors(_hUp, _hY).normalize(); _hQ.premultiply(QA.setFromAxisAngle(_hZ, N.mzTilt * MZ_TILT)); }
         }
-        if (N.panTip > 0 && p === W.props.machtaS) { _hY.copy(_hD).applyQuaternion(_hQ).normalize(); _hQ.premultiply(QA.setFromAxisAngle(_hY, N.panTip * 0.9)); }   // MACHTA_POUR_701: נוטה על צדה, סביב הידית - הפתח הלאה ממנו
+        if (N.panTip > 0 && (p === W.props.machtaS || p === W.props.machtaG)) { _hY.copy(_hD).applyQuaternion(_hQ).normalize(); _hQ.premultiply(QA.setFromAxisAngle(_hY, N.panTip * 0.9)); }   // MACHTA_POUR_701: נוטה על צדה, סביב הידית - הפתח הלאה ממנו
         _hW.copy(_hD).applyQuaternion(_hQ).applyQuaternion(QB.copy(_hQE).invert());   // the handle's way in the elbow's frame
         A2.wr.quaternion.setFromUnitVectors(AX, _hW);
       } else {
@@ -5568,7 +5567,8 @@
       if (T && T.heap) { const h = T.heap; if (!h.userData.s0) h.userData.s0 = h.scale.clone(); const s0 = h.userData.s0; h.scale.set(s0.x * Math.sqrt(N.tap), s0.y * N.tap, s0.z * Math.sqrt(N.tap)); }
       const g = SH.goldenAltar;
       if (g) {
-        if (g.coals) g.coals.visible = N.coals > 0.5;
+        // KETORET_702 (ember.js): coals - כמה מן הגחלים כבר על המזבח, flat - צבורות או מרודדות, pow - כמה מן הקטורת כבר פזורה (בלי ערך: לפי העשן)
+        if (g.coals) { g.coals.visible = N.coals > 0.01; if (g.ketoret) g.ketoret.set(N.pow != null ? N.pow : N.smoke, N.flat, N.coals, 1); }
         for (const m of g.smoke || []) {
           const k = Math.max(0.02, N.smoke), ht = m.geometry.parameters ? m.geometry.parameters.height : 0;
           m.visible = N.smoke > 0.02;
@@ -5802,7 +5802,7 @@
       const T = SH.tapuach;
       if (T && T.heap && T.heap.userData.s0) T.heap.scale.copy(T.heap.userData.s0);
       const g = SH.goldenAltar;
-      if (g) { if (g.coals) g.coals.visible = true; for (const s of g.smoke || []) { s.visible = true; s.scale.y = 1; s.position.y = g.top + 0.05 + (s.geometry.parameters ? s.geometry.parameters.height / 2 : 0); } }
+      if (g) { if (g.coals) { g.coals.visible = true; if (g.ketoret) g.ketoret.set(1, 1, 1, 1); } for (const s of g.smoke || []) { s.visible = true; s.scale.y = 1; s.position.y = g.top + 0.05 + (s.geometry.parameters ? s.geometry.parameters.height / 2 : 0); } }
       for (const o of W.modelGez) o.visible = true;
       if (SH.altarNight && fnc(SH.altarNight.set)) SH.altarNight.set(0);   // NIGHT_COALS_304: the model's own pyres again
       chelGate(-1);   // CHEL_GATE_215: the leaves as they were

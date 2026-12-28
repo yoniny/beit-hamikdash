@@ -506,7 +506,6 @@
   //@@include en-dict
   //@@include english
   //@@include panes
-  //@@include gold-altar
   //@@include menorah-kit
   //@@include pit-kit
   //@@include copper
@@ -530,6 +529,7 @@
   //@@include fruit-kit
   //@@include char-log
   //@@include water
+  //@@include ember
   // GATE_PANELS_603: מפת בליטה של זהב מרוקע (ציפוי של טסי זהב על העץ) - שקעים קטנים של פטיש, אריח של שתי אמות
   function hammeredTex() {
     const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");

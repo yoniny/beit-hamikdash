@@ -383,7 +383,7 @@
       // the fire below (the Rambam 8:10 "והאש למטה"): the coals, a few small flames, and their light up the oven
       const bedM = new MeshStandardMaterial({ color: 0x2a1408, emissive: 0x7a2406, emissiveIntensity: 0.9, roughness: 1 });
       { const bed = add(new CircleGeometry(OV.R0 - OV.TH - 0.02, 24).rotateX(-Math.PI / 2), bedM); bed.position.y = 0.12; bed.castShadow = false; }   // the embers' bed
-      { const m = add(tm_vkCoals(1.24, 1.24, 0.12, 120, 23), new MeshBasicMaterial({ vertexColors: true })); m.castShadow = false; m.position.y = 0.1; }   // VESSEL_KIT_702: גחלים ממש
+      { const m = add(tm_vkCoals(1.24, 1.24, 0.12, 120, 23), tm_emberMat()); m.castShadow = false; m.position.y = 0.1; }   // VESSEL_KIT_702: גחלים ממש
       R.flames = [];   // האש החיה של המזבח (עד כאן שישה חרוטים); נמוכה, הרחק מן הטלה
       if (typeof SH.liveFlame === "function") for (const [x, z, r, h] of [[0, 0, 0.2, 0.62], [0.32, 0.18, 0.15, 0.46], [-0.3, 0.2, 0.16, 0.5], [0.12, -0.36, 0.14, 0.42], [-0.26, -0.28, 0.13, 0.4]]) { const f = SH.liveFlame(R.g, x, 0.17, z, r, h, 0.85); if (f && f.userData) f.userData.noPick = true; }
       R.light = new PointLight(0xff8a3a, 0, 5, 1.6); R.light.position.set(0, 0.75, 0); R.g.add(R.light);

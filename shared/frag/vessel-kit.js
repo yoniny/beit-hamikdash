@@ -110,20 +110,6 @@
     P.push(tm_vkTube([[0.004, 0.01, 0], [a * 0.35, 0.008, 0], [a * 0.68, -0.035, 0], [a * 0.93, -0.03, 0], [a * 1.06, 0.03, 0], [a * 1.07, tip * 0.6, 0], [a * 1.0, tip, 0]], (u) => (u < 0.7 ? r * (1 - 0.12 * u) : r * 0.916 * (1 - Math.pow((u - 0.7) / 0.3, 1.6) * 0.9)), { seg: 20, rad: 8 }));
     return mergeGeometries(P);
   }
-  // גחלים: גושים לא אחידים, לוהטים בתחתיתם ובסדקיהם, ומעט אפר על גבם. צבעם בעצמם (הם אור, ולא מוארים)
-  function tm_vkCoals(w, d, h, n, seed) {
-    let q = seed || 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, P = [], c = new Color(), hot = new Color(0xffa62e), mid = new Color(0xf0520e), dk = new Color(0x4a120a), ash = new Color(0x8d7f76);
-    for (let i = 0; i < n; i++) {
-      const g = new IcosahedronGeometry(1, 1), s = Math.min(w, d) * (0.075 + 0.05 * rn()), x = (rn() - 0.5) * (w - s * 2), z = (rn() - 0.5) * (d - s * 2), e = 1 - Math.pow(Math.max(Math.abs(x) / (w / 2), Math.abs(z) / (d / 2)), 2), y = s * 0.5 + rn() * h * e, p = g.attributes.position, C = new Float32Array(p.count * 3), a = rn() * 6.28, k1 = 2 + rn() * 3, k2 = 2 + rn() * 3, sx = s * (0.8 + rn() * 0.7), sy = s * (0.55 + rn() * 0.4), ca = Math.cos(a), sa = Math.sin(a);
-      for (let j = 0; j < p.count; j++) {
-        const px = p.getX(j), py = p.getY(j), pz = p.getZ(j), b = 1 + 0.16 * Math.sin(px * k1 + a) * Math.cos(pz * k2 + a * 2) + 0.1 * Math.sin(py * 5 + a * 3), X = px * sx * b, Y = py * sy * b, Z = pz * s * b;
-        p.setXYZ(j, x + X * ca - Z * sa, y + Y, z + X * sa + Z * ca);
-        const t = 0.5 + 0.5 * Math.sin(px * 7 + a * 5) * Math.cos(pz * 6 + a) + 0.25 * py; c.copy(hot).lerp(mid, Math.min(1, Math.max(0, t + 0.35))); if (py > 0.1) c.lerp(t > 0.55 ? ash : dk, Math.min(0.85, py * (0.45 + 0.5 * t))); C[j * 3] = c.r; C[j * 3 + 1] = c.g; C[j * 3 + 2] = c.b;
-      }
-      g.setAttribute("color", new BufferAttribute(C, 3)); g.computeVertexNormals(); P.push(g);
-    }
-    return mergeGeometries(P);
-  }
   // מחתה: תיבה פתוחה בעלת פינות מעוגלות ושפה, ובית יד שיוצא ממנה. o.D - עומקה (בלעדיו כרוחבה), o.T - עובי דופנה, o.ring - טבעת בראשה: ״בכל יום לא היה לה ניאשתיק, והיום
   // היה לה ניאשתיק״ (יומא מד:, 107:1130), ״טבעת בראשה שמקשקש ומשמיע קול״ (רש״י, 2157:1718) - רק ליום הכיפורים; בלעדיה - ראש עגול. W - רוחבה, H - גובהה, Z0 - מרכזה; בית היד לאורך z בגובה y, מן zA (הקצה) עד התיבה
   function tm_vkPan(W, H, Z0, y, zA, r, o) {
