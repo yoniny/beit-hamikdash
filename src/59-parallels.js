@@ -762,7 +762,7 @@
         frac: () => { const per = PATH ? PATH.len / AR_SP : 0, t = ((AR.pausedAt !== null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return AG.visible && per > 0 ? (((t % per) + per) % per) / per : -1; }, total: () => (PATH ? PATH.len / AR_SP * 1000 : 0),   // DEMO_SCRUB_702: הקפה אחת
         restart: () => { const F2 = ctx.shared.features.aravah; F2.off(); F2.on(); } });
       // ARAVAH_CAP_702 (סריקת ההדגמות, M-039): בבית שני תוקן זה כבר ב־ARAVAH_CAP_503 (״מצלמה קבועה, בלי כתובית״), וכאן נשאר מבט אחד, רחוק ועומד, בלי שום הסבר. עכשיו כתובית בלשון המשנה לפי חלקי ההקפה
-      // (walk.say - במצגת רק הלוח של השקופית); וכשההדגמה נפתחת מן התפריט, העין מקיפה לאט את המזבח, קרוב אל המקיפים: קשת מצפון, דרך המזרח, אל הדרום ובחזרה (לא ממערב - שם המכונות והאולם),
+      // (walk.say - במצגת רק הלוח של השקופית); וכשההדגמה נפתחת מן התפריט, העין מקיפה לאט את המזבח, קרוב אל המקיפים: קשת מצפון אל צפון־מזרח ובחזרה - שם הערבות (הן על היסוד, ובמזרח ובדרום אין יסוד; משם מילאו הכבש וכותל חלק את התמונה), ולא ממערב - שם המכונות והאולם;
       // סיבוב אחד, ונשארת. כל נגיעה של המשתמש עוצרת אותה. הקשת - בחירת מודל
       const ACAPS = [
         [0, "״מצות ערבה כיצד, מקום היה למטה מירושלים, ונקרא מוצא... ובאין וזוקפין אותן בצדי המזבח, וראשיהן כפופין על גבי המזבח״ (סוכה ד, ה)"],
@@ -771,7 +771,7 @@
       let aSaid = "", camT0 = -1;
       const aSay = (txt) => { const Wk = ctx.shared.walk; if (txt === aSaid || !Wk || typeof Wk.say !== "function") return; aSaid = txt; Wk.say(txt); };
       // (העין נמוכה ורחוקה די כדי שהמקיפים ייראו מעל הכתובית: מצפון 44 אמות, במזרח 34 - עד כותל החצר - ונמוכה יותר)
-      const arcAt = (u) => { const a = -1.75 + 2.7 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), dz = altarDz(), n = Math.sin(a); return { pos: [ACX + 0.5 + 34 * Math.cos(a), AZ + 8 + 6 * Math.abs(n), dz + 1.5 + 44 * n], target: [ACX, AZ + 1.5, dz + 3 * Math.max(0, n)] }; };
+      const arcAt = (u) => { const a = -1.8 + 1.3 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), dz = altarDz(), n = Math.sin(a); return { pos: [ACX + 0.5 + 34 * Math.cos(a), AZ + 8 + 6 * Math.abs(n), dz + 1.5 + 44 * n], target: [ACX, AZ + 1.5, dz + 3 * Math.max(0, n)] }; };
       ctx.shared.aravah.tour = () => { camT0 = performance.now(); };
       ctx.shared.aravah.view = () => arcAt(0);   // מבט המקום (70-ui.slots.js) - תחילת הקשת, שלא תהיה קפיצה
       for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, () => { camT0 = -1; }, true);
