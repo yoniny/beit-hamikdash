@@ -21,3 +21,12 @@
     for (let i = 1; i < n; i++) if (t[i] < t[i - 1] + 0.05) t[i] = t[i - 1] + 0.05;
     return C.map((c, i) => [t[i]].concat(c.slice(1)));
   };
+  // CAP_LAST_702 (M-026, הסריקה הכללית): לכתובית האחרונה אין אחריה ממי לשאול זמן, וההליכה נגמרה באמצע קריאתה (השילוח, הפרה, עולת העוף, המנחות). כשחסר לה, המבט האחרון עומד במקומו עוד כמה
+  // שחסר, עד חמש שניות כתובות. caps - אחרי tm_capRead. מחזיר את המפתחות, עם מפתח נוסף בסוף במקרה הצורך
+  const tm_capHold = (keys, caps, slow) => {
+    const n = (caps || []).length, e = keys[keys.length - 1];
+    if (!n || !e) return keys;
+    const w = String(caps[n - 1][1] || "").split(/[\s—–]+/).filter((x) => /[א-ת0-9]/.test(x)).length;
+    const lack = w ? (w / 3 + 0.3) / (slow || 1) - (e[0] + 0.4 - caps[n - 1][0]) : 0;
+    return lack > 0.3 ? keys.concat([[e[0] + Math.min(5, lack)].concat(e.slice(1))]) : keys;
+  };
