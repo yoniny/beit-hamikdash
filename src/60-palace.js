@@ -1548,7 +1548,7 @@
     // vessels on a table top: n along the table's long axis, alternating sides (the types cycle; model choice)
     // FURN_702: כיסא ידיות של ארז, עטוריו זהב וכר עליו: המושב 1.22, המשענת 3.12, הידיות 1.92 (המידות שהיו); fx - לאן פניו (‎±1)
     const summerSeat = (W, G, x, y, z, fx) => { const it = { x, y, z, ry: fx > 0 ? 0 : Math.PI }; W.push(it); G.push(it); }, SEAT = { w: 1.4, d: 1.4, seat: 1.22, back: 3.12, arm: 1.95 };
-    const summerSeats = (grp, W, G) => { const A = tm_armchairG(SEAT); void G; pal_instanced(grp, A.frame, M.cedar, W, true).name = "forestSummerSeats"; pal_instanced(grp, A.trim, M.gold, W, true).name = "forestSummerSeatsGold"; pal_instanced(grp, A.pad, cushion, W, false).name = "forestSummerPads"; };
+    const summerSeats = (grp, W, G) => { const A = tm_armchairG(SEAT); void G; for (const [ge, m, n, sh] of [[A.frame, M.cedar, "forestSummerSeats", true], [A.trim, M.gold, "forestSummerSeatsGold", true], [A.pad, cushion, "forestSummerPads", false]]) { const q = pal_instanced(grp, ge, m, W, sh); q.name = n; q.userData.walkBarrier = true; } };   // SCAN_702 (C-013): במצב הליכה עלה ההולך על הכיסא וירד מצדו השני; כיסא עוקפים
     const VTYPES = ["jug", "goblet", "bowl", "goblet", "plate", "goblet"];
     const vessels = { jug: new Map(), goblet: new Map(), bowl: new Map(), plate: new Map() };   // type -> parent -> items
     const putVessels = (parent, cx, y, cz, along, len, n, spread = 0.45) => {
@@ -3723,6 +3723,8 @@
     boxes(g, M.cedar, kFurn, false, "kingFurniture");
     boxes(g, gold, kGold, false, "kingGold");
     boxes(g, cushion, kCushion, false, "kingCushions");
+    // SCAN_702 (C-013): גם על המיטות, הספות, התיבות וכיסא המלך אין מטפסים במצב הליכה - עוקפים אותם
+    for (const o of g.children) if (/^(kingBed|kingChest|kingChair|pharaohBed|pharaohCouch|pharaohChest)/.test(o.name || "")) o.traverse((m) => { if (m.isMesh) m.userData.walkBarrier = true; });
     for (const t of Object.keys(vessels)) for (const [parent, list] of vessels[t]) pal_instanced(parent, VG[t], vesselGold, list, false).name = "vessels_" + t;
     if (lamps.length) {
       pal_instanced(g, LG.stand, M.bronze, lamps.map((p) => ({ x: p.x, y: p.y, z: p.z })), false).name = "lampStands";
