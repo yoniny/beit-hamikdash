@@ -1191,7 +1191,8 @@
       // the south-west corner from outside: the yesod's corner, the sovev, the red line, the western small ramps and the shitin
       // MIZBEACH_SW_S1 (scan 1, finding 19): higher, over the bases of the south row (two of their lavers hid a third of the old view, from
       // [SHX - 14, F + 10, SHZ + 15], and the labels crowded at its top): the corner, the yesod, the sovev and the red line, the shitin by them
-      ctx.shared.flyPoints.mizbeachSW = { pos: [SHX - 11.5, F + 23, SHZ + 13], target: [SHX + 2.5, F + 2, SHZ - 3] };
+      // SCAN_702 (A-024): walk - ההולך מתחיל על רצפת העזרה, ממערב למזבח, ופניו אל היסוד שבקרן הדרומית המערבית (עד כאן - על מכונה של כיור)
+      ctx.shared.flyPoints.mizbeachSW = { pos: [SHX - 11.5, F + 23, SHZ + 13], target: [SHX + 2.5, F + 2, SHZ - 3], walk: [SHX - 8, SHZ - 7, Math.atan2(9.6, 6), F + 2] };
     }
 
     // --- 1.0.2: the look of the altar - stone (1.0.1-L, the default) or Abarbanel's bronze plating; only the materials change ---
@@ -1497,7 +1498,7 @@
       ctx.shared.flyPoints.yesodSouth = { pos: [ACX + 25, F + 14, ACZ + 36], target: [ACX - 2, F + 3, ACZ + 12] };   // YESOD_SEE_503: מדרום־מזרח - פני המזבח הדרומיים, הכבש וחץ הזהב שמעליו (YESOD_GOLD_503)
       const FPK = ["mizbeach", "mizbeachSW", "mizbeachSE", "mizbeachRamps", "shitin", "mizbeachTop", "mizbeachMeasures", "leviim", "rampGap", "rampGapBare"];   // GAP_BARE_603: גם המבט הנוסף זז עם המזבח   // 1.3.3: the measures' view too
       const fp0 = {};
-      for (const k of FPK) if (ctx.shared.flyPoints[k]) fp0[k] = { pos: ctx.shared.flyPoints[k].pos.slice(), target: ctx.shared.flyPoints[k].target.slice() };
+      for (const k of FPK) if (ctx.shared.flyPoints[k]) fp0[k] = { pos: ctx.shared.flyPoints[k].pos.slice(), target: ctx.shared.flyPoints[k].target.slice(), walk: ctx.shared.flyPoints[k].walk };
       const PLACE = {
         title: "מקום המזבח בעזרה",
         current: "south",
@@ -1536,6 +1537,7 @@
             const f = ctx.shared.flyPoints[k];
             f.pos = [fp0[k].pos[0], fp0[k].pos[1], fp0[k].pos[2] + dz];
             f.target = [fp0[k].target[0], fp0[k].target[1], fp0[k].target[2] + dz];
+            if (fp0[k].walk) { f.walk = fp0[k].walk.slice(); f.walk[1] += dz; }   // SCAN_702 (A-024)
           }
           // 1.2.2: the mechona's demonstration stops beside the ramp - its route follows (45-vessels.js demo.rebuild)
           try { const m = ctx.shared.mechona; if (m && m.demo && typeof m.demo.rebuild === "function") m.demo.rebuild(); } catch (_) {}

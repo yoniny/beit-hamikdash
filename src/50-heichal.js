@@ -681,6 +681,7 @@
     // at ctx.shared.demoSlow of its written time (90-entry.js), and registers in ctx.shared.demoStops.
     if (!ctx.shared.walk) {
       const SLOW = ctx.shared.demoSlow || (ctx.shared.demoSlow = 1.5);
+      //@@include cap-read
       const DEMO_STOPS = ctx.shared.demoStops || (ctx.shared.demoStops = []);
       const LEAD = 1.4;
       let S = null, capEl = null, fov0 = 0;
@@ -761,6 +762,7 @@
         LEAD,
         run(keys, caps, onEnd, events) {
           stop();
+          caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702
           const cam = ctx.camera, c = ctx.controls;
           const k0 = [0, cam ? cam.position.toArray() : keys[0][1], c && c.target ? c.target.toArray() : keys[0][2]];
           if (cam && cam.isPerspectiveCamera) { fov0 = cam.fov; setFov(66); }
@@ -2403,7 +2405,7 @@
       ctx.labels.push(
         { text: "תקרת הגבים — קמורה, מצוירת ומצופה זהב (רש״י דברי הימים ב ג, ז; מלכים א ו, ט)", x: KE + 0.8, y: CEIL + 0.3, z: 0, size: 1.3 },
         { text: "תקרה קמורה — ״כמו ספינה וערבה הפוכה״ (רש״י)", x: -33, y: VS + 3.2, z: 0, size: 1.4 },
-        { text: "בית דילפא — חלל שתי אמות בין התקרות", x: KE + 0.8, y: CEIL + 2, z: 0, size: 1.3 },
+        { text: "בית דלפה — חלל שתי אמות בין התקרות", x: KE + 0.8, y: CEIL + 2, z: 0, size: 1.3 },
         { text: "שדרות בארזים — ארזים זה בצד זה, רצפת העלייה (רש״י ו, ט)", x: KE + 0.8, y: CEIL + 3.7, z: 0, size: 1.3 }
       );
       // over the devir only: a ceiling at 20 (I Kings 6:20 "עשרים אמה קומתו", Rashi: "עלית של בית קדשי הקדשים, נמוכה משל היכל"; Chazal in
@@ -2516,7 +2518,7 @@
           { x0: xS, x1: ax1, SB: [A0, 89], SC: [85, 128], AT, east: true }
         ];
         H.box(gWL, DE - DW, 1, 20, M.cedar, (DE + DW) / 2, DEV_TOP - 1, 0).name = "devir-sdeirot";   // the devir's שדרות: the first aliyah's floor over it
-        ctx.labels.push({ text: "תקרת הדביר — גבים, בית דילפא ושדרות; רצפת העלייה שמעליו (מצודת דוד ו, כ)", x: DE + 0.8, y: DEV_TOP - 2, z: 0, size: 1.2, layers: ["aliyot", "aliyotDevirLow"] });
+        ctx.labels.push({ text: "תקרת הדביר — גבים, בית דלפה ושדרות; רצפת העלייה שמעליו (מצודת דוד ו, כ)", x: DE + 0.8, y: DEV_TOP - 2, z: 0, size: 1.2, layers: ["aliyot", "aliyotDevirLow"] });
         const inW = 2 * 10;                                    // interior z +-10
         const WT4 = WT[3];                                     // 4
         const HOLE_X = [acx - 30, acx, acx + 30];              // the small windows' x (-54.5, -24.5, 5.5), 2 x 2, per side per story
@@ -2545,7 +2547,7 @@
               const skE = H.box(G, 0.1, y1 - y0, inW, M.gold, P.x1 - WT4 - 0.05, y0, 0);   // the east lining goes with the east wall (1.2.3)
               open.walls.push(skE);
               layerLabel(gA, (i === 0 ? "עלייה א׳" : "עלייה ב׳") + " — אוצר בית האלקים (אברבנאל מלכים א ח)", acx, y0 + 20, 0, 3.2);
-              layerLabel(gA, "גבים · בית דילפא · שדרות בארזים", P.x1 - WT4 + 0.8, y1 + 2, 0, 1.2);   // at the east end (1.2.3)
+              layerLabel(gA, "גבים · בית דלפה · שדרות בארזים", P.x1 - WT4 + 0.8, y1 + 2, 0, 1.2);   // at the east end (1.2.3)
             }
             if (P.west) H.box(G, 0.1, y1 - y0, inW, M.gold, P.x0 + WT4 + 0.05, y0, 0);
           }
@@ -2583,7 +2585,7 @@
         id: "hei-aliyot-open",
         label: "פתח את העליות",
         labelOn: "סגור את העליות",
-        title: "מסיר את הכותל הדרומי של העליות ומראה את פנים שתי העליות: רצפת הארזים (ה״שדרות״), ציפוי הזהב, ומעל כל עלייה תקרת הגבים, בית דילפא והשדרות.",
+        title: "מסיר את הכותל הדרומי של העליות ומראה את פנים שתי העליות: רצפת הארזים (ה״שדרות״), ציפוי הזהב, ומעל כל עלייה תקרת הגבים, בית דלפה והשדרות.",
         layer: "aliyot",
         anchor: () => [18.9, 90, 0],   // 1.2.3: on the east face
         maxDist: 300,

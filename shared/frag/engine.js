@@ -157,6 +157,9 @@
     const set = (i) => { if (i === S.i) return; if (!S.i) S.base = renderer.getPixelRatio(); S.i = i; renderer.setPixelRatio(S.base * LV[i]); n = sum = 0; };
     S.step = () => {
       const T = clock.now(), dt = T - t0; t0 = T;
+      // SCAN_702 (B-010): בזמן ״מכין את ההדגמה…״ (ctx.shared.renderHoldUntil, 55-tamid.js warmDemo) אין ציור, והתמונה האחרונה נשארת על המסך. שינוי החדות מוחק את משטח הציור,
+      // ולכן מי שסובב את המבט במחשב איטי ומיד הפעיל הדגמה ראה מסך ריק עד סוף ההכנה. עכשיו החדות חוזרת רק עם הציור הראשון שאחריה
+      const hold = ctx.shared.renderHoldUntil; if (hold && performance.now() < hold) return;
       const moved = p.distanceToSquared(camera.position) > 1e-8 || Math.abs(q.dot(camera.quaternion)) < 1 - 1e-10; if (moved) { p.copy(camera.position); q.copy(camera.quaternion); movedAt = T; }
       if (dt > 4 && dt < 1500 && T - movedAt < 400) { S.all.push(dt); if (S.all.length > 90) S.all.shift(); }
       if (!S.on || window.__tmNoAdapt === true || ent_xr.on || T - movedAt > 200) { if (S.i) set(0); n = sum = 0; before = 0; return; }

@@ -2270,8 +2270,23 @@
   }
   // התחלת ההליכה על ראש חפץ (תנור, נברשת, אבן המנורה): מקום קטן, סגור בשפות. הוא מתחיל על הרצפה שלידו - המקום הקרוב, עד שש אמות, שיש ממנו דרך הלאה,
   // או שהוא רחב ממנו הרבה (חדר סגור). [x, z, y], או null - להישאר
-  function ent_walkStartFit(x, z, fy) {
+  function ent_walkStartFit(x, z, fy, ex, ez) {
     if (!Number.isFinite(fy)) return null;
+    // SCAN_702 (M-003): ולא על ראש כלי שאפשר לרדת ממנו (מזבח הזהב, שלחן לחם הפנים): כשהרצפה נמוכה ממנו כמעט מכל צד - הוא עומד לפני הכלי, בצד שממנו הביט הצופה, ופניו אליו
+    // (הקו נבדק מעל ראשו: מאחורי כותל, או בתוך גוף סגור כמו המזבח - אינו מקום לרדת אליו)
+    { let low = 0; const past = (a, r) => { ent_walkerNear(x, z, fy, r); return !!ent_wbCast(x, fy + 3.6, z, Math.sin(a), 0, Math.cos(a), r + 0.4); };
+      for (let k = 0; k < 8; k++) { const y = ent_walkerFloor(x + Math.sin(k * Math.PI / 4) * 1.7, z + Math.cos(k * Math.PI / 4) * 1.7, fy + 0.3); if (y < fy - 0.9 && y > fy - 4 && !past(k * Math.PI / 4, 1.7)) low++; }
+      if (low >= 6) {
+        const a0 = Number.isFinite(ex) ? Math.atan2(ex - x, ez - z) : 0;
+        for (const r of [2.6, 3.3, 4, 5]) for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, Math.PI]) {
+          const sx = x + Math.sin(a0 + da) * r, sz = z + Math.cos(a0 + da) * r, y = ent_walkerFloor(sx, sz, fy + 0.3);
+          if (!(y < fy - 0.9 && y > fy - 4) || past(a0 + da, r)) continue;
+          ent_walkerNear(sx, sz, y, 1);
+          if (!ent_walkerClear(sx, sz, y) || ent_walkerBarrier(sx, sz, y)) continue;
+          const Q = ent_walkProbe(sx, sz, y); while (Q.open === undefined) ent_walkProbeRun(Q, 50);
+          if (Q.open || Q.n > 40) return [sx, sz, y, Math.atan2(x - sx, z - sz)];
+        }
+      } }
     const P = ent_walkProbe(x, z, fy); while (P.open === undefined) ent_walkProbeRun(P, 50);
     if (P.open || P.n >= 14) return null;
     let best = null, bn = Math.max(20, P.n * 3), tries = 0;
@@ -2290,7 +2305,8 @@
   // המקום הפתוח הקרוב להולך: בטבעות סביבו, עד ארבעים אמות, בגובה שלו או מעליו; קודם מקום שתחת השמים (רצפה נסתרת, מתחת לריצוף, אינה מקום). [x, z, y], או null
   function ent_walkerFree() {
     const W = ent_wm;
-    for (const sky of [true, false]) {
+    // SCAN_702 (M-005, A-016): קודם מקום בגובה שלו (מתא סגור הוא הועבר אל הגג שמעליו, שמונה עשרה אמות למעלה), ורק כשאין - גבוה ממנו
+    for (const [sky, dy] of [[true, 3], [true, 99], [false, 99]]) {
       let n = 0;
       for (let r = 1.5; r <= 40; r += 1.5) {
         const C = [];
@@ -2299,7 +2315,7 @@
           let last = NaN;
           for (const up of [WALK_UP, 9, 24]) {
             const y = ent_walkerFloor(x, z, W.fy + up);
-            if (!Number.isFinite(y) || y < W.fy - 6 || Math.abs(y - last) < 0.5) continue;
+            if (!Number.isFinite(y) || y < W.fy - 6 || Math.abs(y - W.fy) > dy || Math.abs(y - last) < 0.5) continue;
             last = y; C.push([x, z, y]);
           }
         }
@@ -2449,7 +2465,7 @@
     const g = W.fig;
     if (g) {
       g.position.set(W.x, Math.max(W.ey - W.eye, W.fy), W.z);   // WALK_PIP_470: on the floor at once when he steps up (the eased eye left him under the step's edge for a frame)
-      g.rotation.y = W.yaw;
+      g.rotation.x = 0; g.rotation.y = W.yaw;   // (x - SCAN_702, M-009)
       W.walked += moved;
       const sw = moved > 1e-5 ? Math.sin(W.walked * 2.6) * 0.5 : 0;
       if (W.legs && W.legs.length === 2) { W.legs[0].rotation.x = sw; W.legs[1].rotation.x = -sw; W.arms[0].rotation.x = -sw * 0.7; W.arms[1].rotation.x = sw * 0.7; g.rotation.z = 0; }
@@ -2472,10 +2488,10 @@
     ent_wm.resume = was;
   }
   function ent_walkViewStart(p, q) {   // WALK_VIEW_472: the walk's own start of the view the eye stands at, or null
-    const F = ctx && ctx.shared && ctx.shared.flyPoints;
-    if (!F) return null;
-    for (const k in F) {
-      const w = F[k];
+    const F = (ctx && ctx.shared && ctx.shared.flyPoints) || {}, V = Object.keys(F).map((k) => F[k]);
+    // SCAN_702 (A-010, A-011, A-012): גם מקום של התפריט (tg, cam) יכול לומר איפה מתחילה ההליכה ממנו - walk, מספרים או פונקציה (70-ui.js: ctx.shared.walkPlaces)
+    for (const it of (ctx && ctx.shared && ctx.shared.walkPlaces) || []) { const r = (v) => (typeof v === "function" ? v() : v); try { V.push({ pos: r(it.cam), target: r(it.tg), walk: r(it.walk) }); } catch (_) {} }
+    for (const w of V) {
       if (!w || !Array.isArray(w.walk) || !Array.isArray(w.pos) || !Array.isArray(w.target)) continue;
       // WARP_487: the view's numbers are the house's own; the eye stands where they are shown (ctx.shared.warpP), and so does the walk
       const wp = typeof ctx.shared.warpP === "function" ? ctx.shared.warpP : null, P = wp ? wp(w.pos) : w.pos, T = wp ? wp(w.target) : w.target;
@@ -2528,13 +2544,13 @@
       const v = cam.tmp.copy(q).sub(p); v.y = 0;
       if (v.lengthSq() < 1e-6) v.set(1, 0, 0);
       v.normalize();
-      let yaw = Math.atan2(v.x, v.z);
+      let yaw = Math.atan2(v.x, v.z), pitch = -0.08;
       let x = q.x, z = q.z, fy = ent_walkerFloor(q.x, q.z, q.y + 1.2);
       // WALK_VIEW_472 (the user, 1.12.2026 21:15, "4. כן": from the view "העזרה" of Beit Sheni he started in the pocket by the walk to the
       // yesod; he starts in the open court before the altar): a view of ctx.shared.flyPoints may say where the walk starts from it -
       // walk: [x, z, yaw] - while the eye still stands at that view (a few amot of slack: the flight's end, the camera's own corrections)
       const vw = ent_walkViewStart(p, q), vwY = vw ? ent_walkerFloor(vw[0], vw[1], vw[3] != null ? vw[3] : q.y + 3) : NaN;   // vw[3]: הגובה שממנו מחפשים את הרצפה, כשהמבט מכוון מתחת לה (WALK_BATH_702)
-      if (vw && Number.isFinite(vwY)) { x = vw[0]; z = vw[1]; fy = vwY; yaw = vw[2]; }
+      if (vw && Number.isFinite(vwY)) { x = vw[0]; z = vw[1]; fy = vwY; yaw = vw[2]; if (vw[4] != null) pitch = vw[4]; }   // vw[4]: מבטו למעלה או למטה (SCAN_702, A-012)
       // WALK_START_470 (the scan: from the first view - the house's middle under it - he started inside the closed house): from far off
       // (90 amot and more) he starts before what the view looks at - on the first floor with no roof over it, from the view's point toward
       // the eye - facing it; from near, under the view's point as before
@@ -2627,9 +2643,9 @@
       // WALK_EDGE_702: לא מתחת לריצוף ולא בתוך כבש (״שתי הסנהדראות הקטנות״, ״הכבש הגדול״: נקודת המבט נמוכה מן הרצפה שנראית, וההולך יצא לדרך בחלל שתחתיה) -
       // כשהעין מעל פני רצפה פתוחה, עד שש אמות וחצי מעל רגליו - הוא עומד עליה; ולא על ראש חפץ (ent_walkStartFit)
       if (Number.isFinite(fy)) { const yT = ent_walkerFloor(x, z, fy + 6.5); if (Number.isFinite(yT) && yT > fy + WALK_UP && p.y > yT + 2 && ent_walkOpen(x, yT, z)) { ent_walkerNear(x, z, yT, 1); if (ent_walkerClear(x, z, yT) && !ent_walkerBarrier(x, z, yT)) fy = yT; } }
-      try { const st = ent_walkStartFit(x, z, fy); if (st) { x = st[0]; z = st[1]; fy = st[2]; } } catch (_) {}
+      try { const st = ent_walkStartFit(x, z, fy, p.x, p.z); if (st) { x = st[0]; z = st[1]; fy = st[2]; if (st[3] != null) yaw = st[3]; } } catch (_) {}
       ent_we.edge = ent_we.pocket = null;
-      Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null, tight: false });
+      Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch, walked: 0, turnL: false, turnR: false, run: false, drag: null, tight: false });
       ent_walkerFig(); ent_wm.out = null;   // KOHEN_ZONE_603: בכל כניסה למצב הליכה - נקבע מחדש לפי המקום
       controls.enabled = false;
       ent_walkerPip(true);

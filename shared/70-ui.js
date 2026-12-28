@@ -300,7 +300,7 @@
     for (const [name, titles] of spec.groups) {
       const items = [];
       // MENU_TWICE_700 (יוני, 18.12.2026: ״5. בשתיהם״ - אמת המים בשתי קבוצות): מקום שנרשם בשתי קבוצות מופיע בשתיהן (בשנייה - העתק של הכפתור)
-      for (const w of titles) { const it = take(w); if (it) { items.push(it); taken.set(w, it); } else if (taken.has(w)) items.push(Object.assign({}, taken.get(w))); else console.warn("[ui.js] menu order: no place " + w); }
+      for (const w of titles) { const it = take(w); if (it) { items.push(it); taken.set(w, it); } else if (taken.has(w)) items.push(Object.assign({}, taken.get(w), { twice: true }));   /* SCAN_702 (B-016): twice - במצגת שקופית אחת (75-tour.js placesOf) */ else console.warn("[ui.js] menu order: no place " + w); }
       out.push([name, items]);
     }
     for (const g of PLACES) {
@@ -1928,7 +1928,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ["שלחנות האולם — ר׳ יוסי בר׳ יהודה", "שלחנות האולם — שיש וזהב"], ["פתח ההיכל ודלתותיו", "השער הגדול — ארבע הדלתות"],
         ["פתיחת דלתות ההיכל — הדגמה", "פתיחת השער הגדול — הדגמה"], ["ההיכל", "הקודש"], ["שיפוע רצפת הבית", "שיפוע רצפת הבית"],
         ["טבלת השיש — עפר הסוטה", "טבלת השיש — עפר הסוטה"], ["מנורת משה ועשר המנורות", "המנורה"], ["שלחן משה ועשרה השלחנות", "שלחן לחם הפנים"],
-        ["מזבח הזהב", "מזבח הזהב"], ["גילופי הקירות — כרובים, תמורות, פטורי ציצים, פקעים", "פיתוחי הקירות — כרובים דצורתא"],
+        ["מזבח הזהב", "מזבח הזהב"], ["גילופי הקירות — כרובים, תמרות, פטורי צצים, פקעים", "פיתוחי הקירות — כרובים דצורתא"],
         ["הפרוכת", "שתי הפרוכות — בין הקודש לקודש הקדשים"], ["קודש הקדשים — הדביר", "קודש הקדשים ואבן השתייה"], ["אבן השתייה", "קודש הקדשים ואבן השתייה"],
         ["הלול שאחורי בית הכפורת", "הלול שאחורי בית הכפורת"], ["היציע והתאים", "התאים — שלושים ושמונה בשלוש קומות"],
         ["עליית קודש הקדשים — מעל הדביר", "העלייה והלולין"]
@@ -2489,11 +2489,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const ref = refOf(r[1]);
           const t = ref && typeof ref === "object" ? ref : typeof ref === "string" ? ui_sefToOtz(ref) : null;
           if (!t || !t.book || t.index == null) return;
-          labels.push({ n: ui_srcNorm(r[0]), label: String(r[0]), ref });
+          labels.push({ n: ui_srcNorm(r[0]), b: ui_srcNorm(String(r[0]).split(" — ")[0]), label: String(r[0]), ref });   // b - התווית בלי מילות הפתיחה (״זבחים סד: — ״ציפרא מלבר״״). SCAN_702 (B-022)
           if (k === 0 && UI_SRC_TN_IDS.indexOf(t.book) >= 0) firstBook = t.book;   // the card's first ref only
         });
         const byLabel = (n) => {
           for (const L of labels) if (L.n === n) return L;
+          for (const L of labels) if (L.b === n) return L;   // סוגריים שבטקסט, ״(זבחים סד:)״ - אל הראשון שבאותו מקום
           return null;
         };
         const resolve = (body, bare) => {
@@ -2624,12 +2625,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const norm = (t) => String(t || "").replace(/[\u0591-\u05C7]/g, "").replace(/[׳״'"`]/g, "").replace(/[.,:;()\-–—]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
         // 1.0.1-L (last check): the marks are dropped, not spaced ("רדק" finds רד״ק, "מלבים" מלבי״ם). Each word of the query is looked for: "מנורה" finds מנורת and המנורות,
         // "שלחן" שולחן (without ו and י, and without a word's ending, when 3 letters are left); a word of one or two letters is a whole word with its prefixes: "ים" finds הים and והים, not every plural
-        const loose = (s) => s.replace(/[וי]/g, "");
+        // SCAN_702 (B-046): ״שולחן״ איבד כאן את הנון הסופית, ונשאר ״שלח״ - וכך הביא ראשון את ״מעיין השילוח״. עכשיו אותיות סופיות נקראות כרגילות (שלחן - שלחנות),
+        // ומסופה של המילה יורדים רק ה״א, ת״ו, ו־ים / ין של ריבוי
+        const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+        const loose = (s) => s.replace(/[וי]/g, "").replace(/[ךםןףץ]/g, (c) => FINALS[c]);
         const wordHit = (txt, w) => {
           if (w.length <= 2) return (" " + txt + " ").search(new RegExp(" [והבלמשכ]{0,2}" + w.replace(/[^\p{L}\p{N}]/gu, "") + " ", "u")) >= 0;
           const l = loose(w);
           if (l.length < 3) return txt.includes(w);
-          const st = l.replace(/[התםן]$/, "");
+          const st = /[הת]$|י[םן]$/.test(w) ? l.slice(0, -1) : l;
           return loose(txt).includes(st.length >= 3 ? st : l);
         };
         const textHit = (t, q) => { const n = norm(t); return q.split(" ").every((w) => wordHit(n, w)); };
@@ -3861,6 +3865,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           } else box.appendChild(pb);
           placeBtns.push(pb);
           if (!placeBtnByT[it.t]) { placeBtnByT[it.t] = pb; placeItemByT[it.t] = it; }   // 1.0.1-J: for the presentation (ctx.ui.placeButton)
+          if (it.walk) (ctx.shared.walkPlaces || (ctx.shared.walkPlaces = [])).push(it);   // SCAN_702 (A-010 עד A-012): מאיפה מתחילה ההליכה מכאן (90-entry.js, ent_walkViewStart)
           placeList.push({ title: it.t, group: gname, view: it.view && viewKeySet.has(it.view) ? it.view : null,
             fp: it.view && resolveFp(it.view) ? it.view : null, info: it.key ? ui_INFO[it.key] || "" : it.info || "",
             //@@slot buildUI.after-tgt-2
@@ -5398,7 +5403,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         }, true);
         window.addEventListener("blur", hideTip);
         document.addEventListener("scroll", hideTip, true);
-        tip(burger, "הצג או הסתר את לוח הבקרה (המבטים, המקומות, השיטות והמקורות)");
+        tip(burger, "הצג או הסתר את התפריט (המבטים, המקומות, השיטות והמקורות)");
       }
       // ===== camera steps (the nav buttons, the arrow keys, the compass) =====
       // 1.0.1-L (L.49, the user: "מהירות הסיבוב במודל 360 הוא מהיר מדי כברירת מחדל - האט אותו, וסיבוב איטי השאר כך"): the turn step 0.045 -> 0.025 rad,
@@ -6107,7 +6112,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (typeof ent_walkerFig !== "function" || typeof ent_wm === "undefined") return null;
             const fig = ent_walkerFig();
             if (!fig || !fig.isObject3D) return null;
-            const keep = { parent: fig.parent, vis: fig.visible, pos: fig.position.clone(), quat: fig.quaternion.clone() };
+            const keep = { parent: fig.parent, vis: fig.visible, pos: fig.position.clone(), rot: fig.rotation.clone() };   // SCAN_702 (M-009): הזוויות עצמן, ולא הקווטרניון - כשפניו לאחור (יותר מתשעים מעלות) הוא חוזר בזווית x של מאה ושמונים, וההליכה, שקובעת רק את y ואת z, העמידה את הדמות הפוכה, ראשה בתוך הרצפה
             const cone = ent_wm.cone, coneVis = cone ? cone.visible : true;
             const lods = [];
             fig.traverse((o) => { const cr = o.userData && o.userData.crowd; if (cr && cr.lod && cr.lod.near) lods.push(cr.lod); });
@@ -6157,7 +6162,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               scn.traverse((o) => { if (o.isLight && o.shadow && typeof o.shadow.dispose === "function") { try { o.shadow.dispose(); } catch (_) {} } });   // FLY_HITCH_603
               if (keep.parent) keep.parent.add(fig); else scn.remove(fig);
               fig.position.copy(keep.pos);
-              fig.quaternion.copy(keep.quat);
+              fig.rotation.copy(keep.rot);
               fig.visible = keep.vis;
               if (cone) cone.visible = coneVis;
               lods.forEach((L, i) => { L.near.visible = lodKeep[i][0]; if (L.mid) L.mid.visible = lodKeep[i][1]; if (L.far) L.far.visible = lodKeep[i][2]; });
@@ -7030,6 +7035,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // PILL_SCOPE_N8: the removal / opening pills are not drawn over a demonstration or the presentation (the demonstration bar and its
           // own buttons are there to stop it), and a pill with a scope() only while the place that it belongs to is the one pressed
           if (b.removal && sceneBusy()) return null;
+          // SCAN_702 (M-004): וכן כל כפתור אחר שאינו פעיל (״פתח את הטבלא — יורדין לשית״ עמד על גופו של הכהן בהדגמות הקרבנות), חוץ מכפתורי ההדגמות עצמן
+          if (!b.removal && !b.keepDemos && !pillIsDemo(b) && !(b.get && b.get()) && sceneBusy()) return null;
           if (typeof b.scope === "function" && !(b.get && b.get())) { let ok = false; try { ok = !!b.scope(uiPlaceCtx); } catch (_) {} if (!ok) return null; }
           // DEMO_PILL_SCOPE_603 (יוני, 14.12.2026: ״כשאני מסתכל על מבט, פתאום קופץ לי הדגמת המוכני... כמו כניסה לאולם. האם אפשר להביא את זה
           // רק כשזה המבט על זה?״): כפתור של הדגמה (או ״כניסה לאולם״) בלי scope משלו - רק כשהמקום שנבחר בתפריט עוסק בו: כותרתו מכילה

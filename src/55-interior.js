@@ -2512,16 +2512,17 @@
     // showed the carvings).
     const FP_BY_LAYOUT = {
       rabbi: {
-        shulchanot: { pos: [-29, 23, 3], target: [-41, 15, -4.6] },                 // from above the middle: Moses' table's long side and the two rows (1.2.2: 3 further back, the labels were cut)
+        // SCAN_702 (A-023): walk - ההולך מתחיל במעבר שבאמצע ההיכל ופניו אל הכלים (עד כאן - בין השולחנות או בין המנורות, וכמעט לא יכול לזוז)
+        shulchanot: { pos: [-29, 23, 3], target: [-41, 15, -4.6], walk: [-33, 0.4, Math.atan2(-8, -5)] },                 // from above the middle: Moses' table's long side and the two rows (1.2.2: 3 further back, the labels were cut)
         // 1.0.1-L (L.70): Moses' table close, from its EAST END along the aisle between the two rows (eye 3.4 above the floor): the loaves
         // "כמין תיבה פרוצה" are seen between the two towers only from the ends (K.4's south view saw the tower's plate), the table at the head
         // of the aisle "כתלמיד היושב לפני רבו"; the target on the east face of its east stack (x -40)
-        shulchanMoshe: { pos: [-36.2, 15.8, -5.15], target: [-40, 14.45, -5.25] },
-        menorot: { pos: [-29, 22, -2.5], target: [-42, 15, 5] },                     // the same, mirrored: the menorot's faces (branches east-west); 1.0.1-L: Moses' menorah at x -42; 1.2.2: 3 further back
+        shulchanMoshe: { pos: [-36.2, 15.8, -5.15], target: [-40, 14.45, -5.25], walk: [-36.2, -5.15, -Math.PI / 2] },
+        menorot: { pos: [-29, 22, -2.5], target: [-42, 15, 5], walk: [-33, -0.4, Math.atan2(-9, 5.4)] },                     // the same, mirrored: the menorot's faces (branches east-west); 1.0.1-L: Moses' menorah at x -42; 1.2.2: 3 further back
         // 1.0.1-L (L.13): the altar of one amah from a standing eye (3 above the floor): its roof with the coals, the horns, the crown and
         // the south face (the opened side); K.4 looked at the 2-high altar's mid height. The target 0.05 before its south face (the ray test:
         // a target inside the altar counts as blocked)
-        incenseAltar: { pos: [-24.25, 15, 2.1], target: [-26.75, 12.75, 0.55] }      // 1.0.1-L (L.69): the altar just east of the rows; ALTAR_EAST_305: x -26.75
+        incenseAltar: { pos: [-24.25, 15, 2.1], target: [-26.75, 12.75, 0.55], walk: [-22.6, 2.4, Math.atan2(-4.15, -2.4) + 0.3] }      // 1.0.1-L (L.69): the altar just east of the rows; ALTAR_EAST_305: x -26.75
       },
       rashbash: {
         // 1.0.1-K review (interior-5): from above the corridor between the columns, south of Moses' table (1.0.1-K: [-34.6, 20.5, 2]), the camera
@@ -2553,6 +2554,7 @@
       for (const k in src) {
         if (!fps[k] || !Array.isArray(fps[k].pos) || !Array.isArray(fps[k].target)) fps[k] = { pos: src[k].pos.slice(), target: src[k].target.slice() };
         else for (let i = 0; i < 3; i++) { fps[k].pos[i] = src[k].pos[i]; fps[k].target[i] = src[k].target[i]; }   // in place: holders of the object follow
+        if (src[k].walk) fps[k].walk = src[k].walk.slice(); else delete fps[k].walk;   // SCAN_702 (A-023)
       }
     };
     // 1.2.0 (the user): the incense smoke of every layout as one switch - the place "פתח הדביר" hides it for 15 s (70-ui.js)
@@ -3755,6 +3757,8 @@
     ctx.shared.devirCenter = { x: DEVIR_CX, y: F + DH / 2, z: 0 };     // {-54, 22, 0}: used by the UI's cloud
     // ARK_PLACE_D: the ark / even shetiya / cherubim line of this moment (70-ui.js place targets; 58-ark.js's demonstration)
     Object.defineProperty(ctx.shared, "arkX", { get: () => ARK_X + (ARK_REF.move ? ARK_REF.move.position.x : 0), enumerable: true, configurable: true });
+    // SCAN_702 (A-020): ההולך אינו עולה על הארון ועל הכפורת, ואינו מדלג עליהם (עד כאן טיפס עליהם כעל מדרגה גבוהה, והלך על הכפורת)
+    for (const o of ARK_PARTS.body) o.traverse((m) => { if (m.isMesh) m.userData.walkBarrier = true; });
     Object.defineProperty(ARK_PARTS, "x", { get: () => ARK_X + (ARK_REF.move ? ARK_REF.move.position.x : 0), enumerable: true, configurable: true });
 
     // ---- labels, fly points, cutaway ----
@@ -3764,7 +3768,7 @@
       { text: "פתח ההיכל (מזוזות רבועות)", x: CO.xHouseE + 1.5, y: F + INT_HEI_DOOR_H + 2.5, z: 0, size: 2.2 },
       { text: "רתוקות הזהב", x: XW + 1.2, y: F + DOOR_UP + 17, z: -6, size: 1.8 },
       { text: "אמה טרקסין", x: XW + 0.8, y: F + DOOR_UP + INT_DEVIR_DOOR_H + 4.5, z: 0, size: 2.4 },   // 1.0.1-H: on the wall right above the doorway (y 28.5)
-      { text: "פתוחי מקלעות כרובים ותמרות ופטורי ציצים (ו, כט)", x: (XE + XW) / 2, y: F + 22, z: -HW + 1.2, size: 1.6 },   // 1.0.1-H: the carved north wall
+      { text: "פתוחי מקלעות כרובים ותמרת ופטורי צצים (ו, כט)", x: (XE + XW) / 2, y: F + 22, z: -HW + 1.2, size: 1.6 },   // 1.0.1-H: the carved north wall
       { text: "פתח הדביר (מזוזות חמישית)", x: XW + 1.5, y: F + DOOR_UP + INT_DEVIR_DOOR_H + 3.2, z: 0, size: 2 },   // 1.0.1-L (verifier of L.32): over the lintel and off the chain bar at y 26, which ran through its letters
       { text: "הפרוכת", x: XW + 1.2, y: F + 9, z: 0, size: 1.8 },
       { text: "הכרובים", x: ARK_X, y: F + 12, z: 0, size: 2.4 },
