@@ -2275,7 +2275,7 @@
         WIT.list = [];
         try {
           const PP = tm_people(ctx);
-          [[-1.75, 1.5, 0x4a4f5a, 0], [-0.55, 1.8, 0x6b5a3e, 1]].forEach(([dx, dz, robe, i]) => {
+          [[-2.4, 1.5, 0x4a4f5a, 0], [-1.25, 1.8, 0x6b5a3e, 1]].forEach(([dx, dz, robe, i]) => {
             const P = new Group(), R = new Group(); P.name = "throneWitness"; P.add(R); P.visible = false; midr.add(P);
             PP.crowd(R, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe, tone: () => 1 + i, exact: true, armsDown: true, name: "throneWitnessMan" });
             WIT.list.push({ P, R, dx, dz, i });
@@ -2286,7 +2286,7 @@
       const witScene = () => ({ a: 0, b: WD, f: (u, t) => {
         const on = u > 0 && u < 1, st = (q) => { const v = Math.max(0, Math.min(1, q)); return v * v * (3 - 2 * v); };
         sil.visible = on; silSeat.visible = on; silStand.visible = !on;
-        if (on) { kingEnsure(); sil.position.set(silSeated[0], silSeated[1], silSeated[2]); }
+        { const q = on ? silSeated : silStart; if (on) kingEnsure(); sil.position.set(q[0], q[1], q[2]); }   // (ובסוף - חזרה לתחתית המעלות: העלייה מתחילה משם, ובלי זה היא נפתחה כשהמלך כבר למעלה)
         for (const w of on ? witFigs() : WIT.list || []) {
           w.P.visible = on; if (!on) continue;
           const k = st((t - 0.5 - w.i * 0.2) / 0.7), b = st((t - 5.0) / 1.3), z = w.dz + 0.85 * k;
