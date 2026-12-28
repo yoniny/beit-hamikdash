@@ -1565,14 +1565,15 @@
           off(T.decl1 + 0.8, [15, 16, 24]),   // מול פניו, כשהוא מקיף את החצר ממזרח (עד כאן הביטה העין אל הכותל, כי הדרך מתעגלת)
           off(T.decl1 + 1.6, [32, 20, 6]), off(T.decl1 + 3.2, [32, 22, 5]), off(T.decl1 + 4.8, [30, 23, 8]), off(T.east1 - 1.4, [20, 27, 25]),
           [T.east1, [-128, 26, 24], [-152, 3, 0]], [T.east1 + 1.4, [-178, 12, 38], [-195, -15, 0]], [T.steps1, [-256, -12, 26], [-234, -27, 2]],   // out by the west gate, over its wall (20), down its ramp (RAMP13_420: 84 amot)
-          off(T.steps1 + 3, [-22, 18, 30]), off(T.steps1 + 7, [-22, 18, 30]), off(T.steps1 + 10, [-24, 16, 26]),   // southward, west of the terrace and the city, before them
+          // VALLEY_CORNER_702 (M-046): הדרך מקיפה את פינת הר הבית (‎-165, 345), ובין שני מפתחות רחוקים העין הביטה בקו ישר, אל פינת הכותל, והם נדחקו אל שולי התמונה. מפתח בכל פנייה, הלוך וחזור
+          ...[3, 3.9, 4.6, 5.4, 6.2, 7, 7.8, 8.5, 9.2].map((q) => off(T.steps1 + q, [-22, 18, 30])), off(T.steps1 + 10, [-24, 16, 26]),   // southward, west of the terrace and the city, before them
           // the spring (as the Second Temple's: the cliff, the opening and the pool at a man's height; the filling closer, from the side)
           [T.path1 - 2.2, kp(10.5, sy + 9, -35.4), kp(2.5, sy + 4, -1.4)],
           (() => { const p = pAt(T.path1 - 0.4), sp = S.spout; return [T.path1 - 0.4, kp(10, sy + 4.5, -16), [lerp(p[0], sp[0], 0.35), sy + 1.6, lerp(p[2], sp[2], 0.35)]]; })(),   // he comes in, the cliff beside
           [T.rim1, kp(3.4, sy + 2.0, -5.6), kp(-0.4, M - 0.3, -0.4)], [T.fill1, kp(3.0, sy + 1.8, -5.0), kp(-0.4, M - 0.3, -0.4)],   // across the pool (as the Second Temple's)
           [T.fill1 + 0.6, kp(3.6, sy + 7.5, -7.5), kp(-0.4, M - 0.8, -0.4)],   // up from the pool's side first - over the crowd round it
           off(T.back0 + 1.2, [9, 12, 13]),   // he turns back with the full flask
-          off(T.back0 + 3.2, [-24, 20, -40]), off(T.back0 + 7.5, [-24, 20, -40]),   // northward: before them, looking back at them
+          off(T.back0 + 2.2, [-10, 17, -17]), ...[3.2, 4.4, 5.4, 6.5, 7.5].map((q) => off(T.back0 + q, [-24, 20, -40])),   // northward: before them, looking back at them
           off(T.back0 + 9.6, [-30, 18, -34]), off(T.backS - 1.7, [-36, 17, -20]),   // SCAN_702 (M-019): ועמם עד מרגלות הכבש. עד כאן עברה העין לשם לבדה, ושלוש שניות נראתה קרקע ריקה
           [T.backS - 0.6, [-256, -12, 26], [-234, -27, 2]], [T.back1 - 0.4, [-190, 8, 22], [-150, 2, 0]],
           // SCAN_702 (M-019): קרוב יותר (עד כאן תשעים אמה מהם). M-038: ועוד יותר קרוב, ובסוף ממולם, מצפון לבית המדרש שבהר הבית (x 30..50, z 105..119, גובהו 12): עד כאן עמדה העין מעל גגו,
