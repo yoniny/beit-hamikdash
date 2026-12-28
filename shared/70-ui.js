@@ -300,7 +300,7 @@
     for (const [name, titles] of spec.groups) {
       const items = [];
       // MENU_TWICE_700 (יוני, 18.12.2026: ״5. בשתיהם״ - אמת המים בשתי קבוצות): מקום שנרשם בשתי קבוצות מופיע בשתיהן (בשנייה - העתק של הכפתור)
-      for (const w of titles) { const it = take(w); if (it) { items.push(it); taken.set(w, it); } else if (taken.has(w)) items.push(Object.assign({}, taken.get(w))); else console.warn("[ui.js] menu order: no place " + w); }
+      for (const w of titles) { const it = take(w); if (it) { items.push(it); taken.set(w, it); } else if (taken.has(w)) items.push(Object.assign({}, taken.get(w), { twice: true }));   /* SCAN_702 (B-016): twice - במצגת שקופית אחת (75-tour.js placesOf) */ else console.warn("[ui.js] menu order: no place " + w); }
       out.push([name, items]);
     }
     for (const g of PLACES) {

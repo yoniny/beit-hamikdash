@@ -456,7 +456,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         let list = null;
         if (fnc(U.places)) list = call(U.places);
         // 1.3.7 / 1.9.5 (TOUR_ENGINE_204): a place whose matter is shown by another place's slide (item.noTour) has no slide of its own
-        if (Array.isArray(list) && list.length) return list.filter((p) => p && p.title && !(p.item && p.item.noTour));
+        if (Array.isArray(list) && list.length) return list.filter((p) => p && p.title && !(p.item && (p.item.noTour || p.item.twice)));   // twice - SCAN_702 (B-016): כפתור שני של אותו מקום (אמת המים, בשתי קבוצות)
         const titles = call(U.placeTitles);
         if (!Array.isArray(titles)) return [];
         const out = [];
@@ -798,10 +798,14 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         }
         const ts = throneSlides(throneAt >= 0 ? out[throneAt - 1].group : "");
         if (ts.length) out.splice(throneAt >= 0 ? throneAt : out.length, 0, ...ts);
+        const seenOpts = new Set();   // SCAN_702 (B-016): שורה של כרטיס בלבד שאפשרויותיה הן של שורה אחרת (sh51q, כמו sh51) - בלי שקופיות כפולות
         for (const row of rowsOf()) {
+          if (seenOpts.has(row.options)) continue;
+          seenOpts.add(row.options);
           //@@slot topicSlides
           const def = row.cur != null && row.options.some((o) => o[0] === row.cur) ? row.cur : row.options[0][0];
           for (const [key, label, info, infoRefs] of row.options.filter((o) => o[0] !== def)) {
+            if (!info && row.cardOnly) continue;   // SCAN_702 (B-018): לחיצות של כרטיס בלי הסבר (שני פני הפרוכת) - אינן שקופית
             out.push({ kind: "opinion", part: 1, group: row.group || "", row, key, def, title: label, sub: row.cap, text: info || "", refs: infoRefs || row.refs || [],
               then: optThen(row, key), out: tour_OUT });
           }

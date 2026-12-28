@@ -479,14 +479,14 @@
         if (!(opts && opts.onlyIds)) ctx.shared.__kiddOnly = false;   // KIDD_DEMO_430: the kiddush's own run only (70-ui.slots.js)
 //@@end start-3
 //@@begin showEnd
-        elPart.textContent = mode.key === "tamid" ? "סדר עבודת הבוקר" : mode.key === "verses" ? "לפי סדר הפסוקים" : mode.key === "kelim" ? "כלי עבודת הבוקר, אחד אחרי השני" : "לפי הנושאים";
+        elPart.textContent = mode.key === "tamid" ? "סדר עבודת הבוקר" : mode.key === "verses" ? "לפי סדר המשניות במסכת מידות" /* SCAN_702 (B-013): היה ״לפי סדר הפסוקים״, כמו בבית ראשון */ : mode.key === "kelim" ? "כלי עבודת הבוקר, אחד אחרי השני" : "לפי הנושאים";
 //@@end showEnd
 //@@begin finish
         if (mode && mode.key === "tamid" && ctx.shared.tamid) call(ctx.shared.tamid.end);   // 2.0 (55-tamid.js): the day and the model back
         ctx.shared.__kiddOnly = false;   // KIDD_DEMO_430
 //@@end finish
 //@@begin plan.list
-        const list = M.key === "tamid" ? tamidSlides() : M.key === "verses" ? verseSlides() : topicSlides();
+        const list = M.key === "tamid" ? tamidSlides() : M.key === "verses" ? verseSlides() : M.key === "kelim" ? kelimSlides() : topicSlides();   // SCAN_702 (B-014): kelim - כמו ב־start; בלעדיו חזרו שקופיות הנושאים
 //@@end plan.list
 //@@begin retamid
         // 2.0 (55-tamid.js): the slides again (the order or the lamps' reading changed), at the same stage

@@ -1055,7 +1055,7 @@
       // למזבח (במודל עשרים ושש וחצי אמה, מחזית האולם עד המזבח). המידות — בחירת מודל לבית ראשון
       zone("zoneYisrael", CO2.azE - 11, CO2.azE, -aw, aw, AZ, 0x4ad17a, "עזרת ישראל — מקום דריסת ישראל", 2.4);
       zone("zoneKohanim", CO2.azE - 22, CO2.azE - 11, -aw, aw, AZ, 0xffd23a, "עזרת כהנים — מקום דריסת הכהנים", 2.4);
-      zone("zoneUlamAltar", CO2.xUlamE, CO2.xAltarW, -aw, aw, AZ, 0xff5a5a, "בין האולם ולמזבח", 2.4);
+      // (״בין האולם ולמזבח״ - האזור השלישי - ב־59-parallels.js, עד היסוד ולפי מידת המזבח. SCAN_702 (B-017): כאן נבנה אותו אזור פעם שנייה, ושתי תוויות זהות הוצגו זו ליד זו)
       zone("zoneGreat", CO2.harW, CO2.harE, CO2.harN, CO2.harS, LV2.HAR, 0x3aa0ff, "החצר הגדולה — העזרה הגדולה (מלכים א ז, יב; דברי הימים ב ד, ט)", 6);
       if (typeof MNT_WC_SIZE === "number") zone("zoneOuter", CO2.azE, CO2.azE + MNT_WC_SIZE, -MNT_WC_SIZE / 2, MNT_WC_SIZE / 2, LV2.HAR + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3), 0xc07aff, "החצר החיצונה — החצר החדשה (דברי הימים ב כ, ה)", 4);
     }
