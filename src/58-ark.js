@@ -716,8 +716,8 @@
       const KH = CO.HOUSE_H || 30;
       let seed = 5;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const puffs = [];
-      const puff = (x, y, z, r) => puffs.push({ x, y, z, r, f: F + hr(x), ph: rnd() * 6.28, tb: T.cloud0 + ((x + 44) / 40.5) * (T.cloud1 - T.cloud0 - 1) + rnd() * 0.9 - 0.4 });
+      const puffs = [];   // (לא בתוך עובי פתח ההיכל, x > ‎-5.6: שם נחתכה הפלומה בקו ישר במשקוף)
+      const puff = (x1, y, z, r, x = Math.min(x1, -5.6)) => puffs.push({ x, y, z, r, f: F + hr(x), ph: rnd() * 6.28, tb: T.cloud0 + ((x + 44) / 40.5) * (T.cloud1 - T.cloud0 - 1) + rnd() * 0.9 - 0.4 });
       for (let ix = 0; ix < 9; ix++) {
         const x0 = -41.6 + ix * 4.6;
         for (let iz = 0; iz < 4; iz++) for (let iy = 0; iy < 4; iy++) {
