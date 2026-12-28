@@ -599,7 +599,7 @@
             for (let i = 0; i < n; i++) {
               const G = new Group(); G.visible = false; AG.add(G);
               const rc = Array.isArray(robe) ? robe[i % robe.length] : robe;
-              PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind, robe: rc, tone: () => i % 4, exact: true, avnet: kind === "kohen" ? undefined : false, name, arms: AK ? false : undefined });
+              PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind, robe: rc, tone: () => i % 4, exact: true, avnet: kind === "kohen" ? undefined : false, armsDown: false, name, arms: AK ? false : undefined });
               if (AK) {
                 const sm3 = sleeveOf[rc] || (sleeveOf[rc] = new MeshStandardMaterial({ color: rc, vertexColors: true, roughness: 0.9 }));
                 if (israel) G.userData.hold = AK.four(G, sm3);
@@ -1041,7 +1041,7 @@
           for (let i = 0; i < 104; i++) {
             const G = new Group(); G.visible = false; DG.add(G);
             const kid = KIDS.includes(i), boy = !kid && i % 5 === 3;
-            PP.crowd(G, [[0, 0, 0]], { y: 0, s: kid ? 0.8 : boy ? 1.05 : 1.4, pose: "stand", kind: kid || boy ? "student" : "worker", robe: COL[(i * 5) % COL.length], tone: () => i % 4, exact: true, name: "shiloachProcession1" });
+            PP.crowd(G, [[0, 0, 0]], { y: 0, s: kid ? 0.8 : boy ? 1.05 : 1.4, pose: "stand", kind: kid || boy ? "student" : "worker", robe: COL[(i * 5) % COL.length], tone: () => i % 4, exact: true, armsDown: kid, name: "shiloachProcession1" });
             let fl = null;
             if (!kid) {
               // TORCH_IN_HAND_603 (יוני, 15.12.2026: ״המלווים ההולכים עם הלפידים אינם מחזיקים אותם אלא הלפידים באוויר״): הלפיד בתוך כף היד הימנית
@@ -1754,9 +1754,11 @@
         poly = poly.filter((p2, j) => Math.hypot(p2[0] - poly[(j + 1) % poly.length][0], p2[1] - poly[(j + 1) % poly.length][1]) > 0.5);
         return poly.length >= 3 ? poly : null;
       };
-      const houses = (parent, pts, name) => {   // simple houses: walls 5 x 3.6 x 5 and a flat roof - two InstancedMeshes
-        instBoxes(parent, pts.map((p) => [p[0], p[1], p[2], p[3] || 5, p[6] || 3.6, p[4] || 5, p[5] || 0]), plasterM, name);   // p[6]: the walls' height (from p[1])
-        instBoxes(parent, pts.map((p) => [p[0], p[1] + (p[6] || 3.6), p[2], (p[3] || 5) + 0.4, 0.35, (p[4] || 5) + 0.4, p[5] || 0]), roofM, name + "Roof");
+      // CITY_KIT_702: גם בתי המלוא - מערכת הבתים המשותפת; הפתח אל מקום הרחבה (מאמצע הבתים והלאה), והתיבה השקופה - להולך
+      const houses = (parent, pts, name) => {   // simple houses, 5 x 5
+        const mx = pts.reduce((q, p) => q + p[0], 0) / pts.length;
+        const recs = pts.map((p, i) => { const w = p[3] || 5, d = p[4] || 5, dx = mx - p[0], ry = Math.abs(dx) > 1.5 ? (p[5] || 0) + (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : (p[5] || 0), y = p[1] + 0.1; return { x: p[0], z: p[2], ry, w, d, y, base: p[1] - 0.6, h: 4.95 + (i % 3) * 0.35, seed: i * 53 + name.length * 11, ali: i % 4 === 2 }; });
+        tm_city(parent, M2, recs, { name, camera: ctx.camera });
       };
       const buildMillo = () => {
         if (ML.parts) return ML.parts;
@@ -1929,7 +1931,10 @@
           GRIDH = { x0, z0, nx, nz, dx: (x1 - x0) / nx, dz: (z1 - z0) / nz, a: Float32Array.from({ length: ps.count }, (_, i) => ps.getY(i)), b: Float32Array.from({ length: ps.count }, (_, i) => psS.getY(i)) }; ML.gridh = GRIDH;
           geo.computeVertexNormals(); geoS.computeVertexNormals();
           const sm2 = new Mesh(geoS, new MeshStandardMaterial({ color: 0x8c7653, roughness: 1 })); sm2.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); sm2.receiveShadow = true; sm2.userData.noPick = true; sm2.name = "irDavidSlopes"; CG.add(sm2);
-          const rm = new Mesh(geo, new MeshStandardMaterial({ color: 0xcdb88f, roughness: 1 })); rm.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); rm.receiveShadow = true; rm.userData.noPick = true; rm.name = "irDavidGround"; CG.add(rm);
+          // CITY_KIT_702: אדמה כבושה (מרקם הקרקע של ההר, במידת העולם) - עד כאן צבע חלק
+          { const uv = geo.attributes.uv; for (let i = 0; i < ps.count; i++) uv.setXY(i, (ps.getX(i) + (x0 + x1) / 2) * 3.1, (ps.getZ(i) + (z0 + z1) / 2) * 3.1); uv.needsUpdate = true; }
+          const gmat = M2.ground ? M2.ground.clone() : new MeshStandardMaterial({ roughness: 1 }); gmat.color.setHex(0xd8c39c);
+          const rm = new Mesh(geo, gmat); rm.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); rm.receiveShadow = true; rm.userData.noPick = true; rm.name = "irDavidGround"; CG.add(rm);
           // WALK_CITY_483: the two grids are 13,000 triangles each, and every ray of the walker in the city went through all of them
           // (5 ms of his frame's 9, measured): the mount's own narrowing (tm_terrainRaycast, 10-core.js) - a ray visits only the cells under it
           if (typeof tm_terrainRaycast === "function") { tm_terrainRaycast(sm2, nx, nz); tm_terrainRaycast(rm, nx, nz); }
@@ -1965,19 +1970,22 @@
         const sep = (A, B) => { const ca = corners(A), cb = corners(B); for (const r of [A, B]) { const c = Math.cos(r[4]), n = Math.sin(r[4]); for (const [ax2, az2] of [[c, -n], [n, c]]) { let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const [x, z] of ca) { const d = x * ax2 + z * az2; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const [x, z] of cb) { const d = x * ax2 + z * az2; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } if (a1 < b0 || b1 < a0) return true; } } return false; };
         const free = (cx, cz, w, dd, ry) => { const R = [cx, cz, w / 2 + 0.25, dd / 2 + 0.25, ry]; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const L3 = OCC.get((Math.floor(cx / 12) + i) + "," + (Math.floor(cz / 12) + j)); if (L3) for (const q of L3) if (!sep(R, q)) return false; } return true; };
         const take = (cx, cz, w, dd, ry) => { const k2 = okey(cx, cz); if (!OCC.has(k2)) OCC.set(k2, []); OCC.get(k2).push([cx, cz, w / 2, dd / 2, ry]); };
-        const dr = [], wn = [];   // IR_STREET_503: each house's door (to its lane or its street) and its small windows
         let FRONT = 1;   // +1: the house's front at its local +z; -1: at its local -z (set by the caller: toward the lane or the street)
+        // CITY_KIT_702 (יוני, 28.12.2026: ״תעדכן בעיר דוד את הבתים ככה, שיראו ככה, ולא קופסאות שימורים״): הבית עצמו - כותל, פתח, חלונות, מעקה וגג - מערכת הבתים
+        // המשותפת (shared/frag/city-kit.js). המקומות, הרוחב והעומק נשארו כמו שהיו; הקומות גבוהות יותר (עד כאן שלוש אמות, והפתח נמוך מן האנשים). התיבות (hs) נשארות
+        // כקירות של מצב ההליכה, עד ראש המעקה, ואינן מצוירות
         const house = (cx, cz, w, dd, ry) => {   // walls from under the lowest ground of the footprint (a foundation down the slope), one storey or two
-          const [lo, hi] = foot(cx, cz, w, dd, ry), two = rr() < 0.3, top = hi + (two ? 5.8 : 3.1) + rr() * 0.4, ci = Math.floor(rr() * WALLC.length);
-          hs.push([cx, lo - 0.6, cz, w, top - lo + 0.6, dd, ry]); hsC.push(WALLC[ci]); check(cx, cz, w, dd, ry, lo - 0.6);
-          rf.push([cx, top, cz, w + 0.25, 0.28, dd + 0.25, ry]); rfC.push(ROOFC[(ci + Math.floor(rr() * 3)) % ROOFC.length]);
+          const [lo, hi] = foot(cx, cz, w, dd, ry), two = rr() < 0.3, rh = rr() * 0.4, ci = Math.floor(rr() * WALLC.length);
+          rr();   // (הסדר של המספרים נשמר - כדי שהבתים יעמדו בדיוק במקומם)
           const c = Math.cos(ry), n = Math.sin(ry), at = (u, v) => [cx + u * c + v * n, cz - u * n + v * c];   // local (u along the front, v out of it) -> world
           const fv = FRONT * (dd / 2 + 0.05), du = (rr() - 0.5) * Math.max(0, w - 2.4);
-          const [dx2, dz2] = at(du, fv), [g0] = footMin(dx2, dz2, 1.2, 0.3, ry, 3);
-          if (g0 + 2.4 < top - 0.3) dr.push([dx2, g0 - 0.05, dz2, 1.15, 2.35, 0.12, ry]);
-          const wu = du > 0 ? du - 1.9 : du + 1.9;
-          if (Math.abs(wu) < w / 2 - 0.6) { const [wx, wz] = at(wu, fv); wn.push([wx, g0 + 1.5, wz, 0.7, 0.65, 0.1, ry]); }
-          if (two) for (const u of [-w / 4, w / 4]) { const [wx, wz] = at(u, fv); if (top - 1.9 > g0 + 3) wn.push([wx, top - 1.9, wz, 0.75, 0.75, 0.1, ry]); }
+          const [dx2, dz2] = at(du, fv + FRONT * 0.3), [g0, g1] = footMin(dx2, dz2, 1.9, 0.8, ry, 3), dw = Math.min(1.9, w - 1.35);
+          // הסף: מעל כל הקרקע שבתוך החדר (הבית חלול, ונכנסים אליו - שלא תבלוט האדמה ברצפתו); ההפרש מן הרחוב - במעלות. במדרון תלול מדי (יותר מאמה ושליש) אין בית
+          let hiIn = -Infinity; for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const [px, pz] = at((a / 5 - 0.5) * (w - 0.9), (b / 5 - 0.5) * (dd - 0.9)); hiIn = Math.max(hiIn, meshH(px, pz)); }
+          const y = Math.max(g1 + 0.08, hiIn + 0.06), hh = (two ? 8.9 : 4.95) + rh, base = lo - 0.6, top = y + hh + tm_CITY.PAR;
+          if (y - g0 > 1.36) return;
+          hs.push([cx, base, cz, w, top - base, dd, ry]); hsC.push(0); check(cx, cz, w, dd, ry, base); rf.push(0); rfC.push(0);
+          hs[hs.length - 1].rec = { x: cx, z: cz, ry: FRONT > 0 ? ry : ry + Math.PI, w, d: dd, y, base, h: hh, tone: ci + (hs.length % 3 ? 0 : 2), seed: hs.length * 31 + 7, door: { s: FRONT * du * Math.max(0, w - dw - 1.1) / Math.max(0.1, w - 2.4), w: dw, h: 4.0 }, step: y - g0, ali: !two && hs.length % 5 < 2 && w > 4.4 };
         };
         const CXM = (IR_C.W + IR_C.E) / 2, CZM = (IR_C.N + IR_C.tip[1]) / 2;
         // flights of steps between the terraces: up each rise, every 30-40 amot along it; their places taken before the houses, the retaining
@@ -2007,7 +2015,7 @@
             FRONT = (Math.sin(ry) * nx3 + Math.cos(ry) * nz3) > 0 ? -1 : 1;   // the front toward the street
             let sPos = 1.5 + rr() * 1.5, run = 0;
             while (sPos < Le - 2) {
-              const w = 4.4 + rr() * 2.6, dd = 4 + rr() * 1.2; if (sPos + w > Le - 1) break;
+              const w = 5.6 + rr() * 2.8, dd = 5.6 + rr() * 1.4; if (sPos + w > Le - 1) break;   // CITY_KIT_702: בית שאפשר לגור בו (עד כאן 4.4-7 על 4-5.2; הבתים גבוהים עכשיו יותר, ונראו כמגדלים)
               const off = ST_HW + 0.35 + dd / 2, cx = ax + vx * (sPos + w / 2) + nx3 * off, cz = az + vz * (sPos + w / 2) + nz3 * off;
               sPos += w + 0.35 + rr() * 0.6; run++;
               if (run > 3 + rr() * 3) { sPos += 3; run = 0; }   // a lane between the houses
@@ -2025,7 +2033,7 @@
             FRONT = (Math.sin(ry0) * nx2 + Math.cos(ry0) * nz2) > 0 ? -1 : 1;   // IR_STREET_503: the front downhill, to the lane below the row
             let sPos = 2.5 + rr() * 2, run = 0;
             while (sPos < Le - 3 && hs.length < IR_C.houses) {
-              const yard = rr() < 0.16, w = yard ? 7.5 + rr() * 1.5 : 3.8 + rr() * 4.4, dd = yard ? 5.2 : 3.8 + rr() * 1.3;
+              const yard = rr() < 0.16, w = yard ? 9.6 + rr() * 1.5 : 5.4 + rr() * 3.6, dd = yard ? 6.6 : 5.4 + rr() * 1.3;   // CITY_KIT_702
               if (sPos + w > Le - 2.5) break;
               const jit = (rr() - 0.5) * 1.2, cx = ax + vx * (sPos + w / 2) + nx2 * jit, cz = az + vz * (sPos + w / 2) + nz2 * jit, ry = ry0 + (rr() - 0.5) * 0.16;   // rows not quite straight
               sPos += w + 0.4 + rr() * 1.1; run++;
@@ -2033,7 +2041,7 @@
               if (!inPoly(cx, cz) || !clear(cx, cz) || lowK(cx, cz) > 0.2 || rr() < 0.07 || !free(cx, cz, w, dd, ry)) continue;
               take(cx, cz, w, dd, ry);
               if (yard) {   // a house with its yard: the house at the yard's back corner, a low wall round the rest, open to the lane
-                const c = Math.cos(ry), n = Math.sin(ry), ux = c, uz = -n, sd = rr() < 0.5 ? -1 : 1, hw = 3.6 + rr() * 0.8, hd = 3.6;
+                const c = Math.cos(ry), n = Math.sin(ry), ux = c, uz = -n, sd = rr() < 0.5 ? -1 : 1, hw = 5.2 + rr() * 0.8, hd = 5.0;
                 const hx2 = cx + ux * sd * (w / 2 - hw / 2) + nx2 * (dd / 2 - hd / 2), hz2 = cz + uz * sd * (w / 2 - hw / 2) + nz2 * (dd / 2 - hd / 2);
                 house(hx2, hz2, hw, hd, ry);
                 const [lo, hi] = foot(cx, cz, w, dd, ry), wh = hi - lo + 1.7;
@@ -2083,15 +2091,9 @@
         if (tst.length) { instBoxes(CG, tst.filter((b, k) => k % 6 < 4), M2.stoneLight || M2.stone, "irDavidSteps"); instBoxes(CG, tst.filter((b, k) => k % 6 >= 4), M2.stoneLight || M2.stone, "irDavidStepSides"); }
         ML.stepFlights = tst.length / 6;
         const pts = hs;
-        instBoxesC(CG, hs, hsC, "irDavidHouses"); instBoxesC(CG, rf, rfC, "irDavidHousesRoof");
-        // IR_STREET_503: the doors (wood) and windows (dark) - only of the houses that stayed (the gates' ways took some)
-        {
-          const keepNear = (b) => hs.some((h) => Math.abs(h[0] - b[0]) < (h[3] + h[5]) / 2 + 0.6 && Math.abs(h[2] - b[2]) < (h[3] + h[5]) / 2 + 0.6);
-          const drK = dr.filter(keepNear), wnK = wn.filter(keepNear);
-          if (drK.length) instBoxes(CG, drK, new MeshStandardMaterial({ color: 0x5a3e26, roughness: 0.85 }), "irDavidDoors");
-          if (wnK.length) instBoxes(CG, wnK, new MeshStandardMaterial({ color: 0x2a2219, roughness: 1 }), "irDavidWindows");
-          ML.doorCount = drK.length;
-        }
+        // CITY_KIT_702: הבתים שנראים, ואתם הקירות והרצפות שההולך פוגש בהם - חלולים, עם פתח
+        { ML.cityKit = tm_city(CG, M2, hs.map((h) => h.rec), { name: "irDavidHouse", ground: meshH, camera: ctx.camera }); }
+        ML.doorCount = hs.length;
         // IR_STREET_503: the street's paving - a ribbon on the drawn ground (each point 0.12 over it), its stones by the amah
         {
           const PTS = []; for (let i = 0; i + 1 < STREET.length; i++) { const [ax, az] = STREET[i], [bx, bz] = STREET[i + 1], Le = Math.hypot(bx - ax, bz - az), N = Math.ceil(Le / 1.5); for (let k = 0; k < N; k++) PTS.push([ax + (bx - ax) * k / N, az + (bz - az) * k / N]); }
@@ -2109,7 +2111,9 @@
           // a few men on the street, at its sides
           try {
             const PPs = tm_people(ctx), pts = [];
-            for (let k = 3; k < PTS.length - 2; k += 4) { const [x, z] = PTS[k], [qx, qz] = PTS[k + 1], L = Math.hypot(qx - x, qz - z) || 1, tx = (qx - x) / L, tz = (qz - z) / L, sd = k % 8 < 4 ? 1 : -1, ex = x - tz * sd * (ST_HW - 0.9), ez = z + tx * sd * (ST_HW - 0.9); pts.push([ex, ez, Math.atan2(tx, tz) + (k % 3 ? 0 : Math.PI), Math.max(meshH(ex, ez), meshH(x, z)) + 0.12]); }
+            // CITY_KIT_702: נכנסים לבתים - ואיש אינו עומד לפני פתח (הוא קיר להולך)
+            const DP = ML.cityKit ? ML.cityKit.doors.map((h) => { const c = Math.cos(h.ry), n = Math.sin(h.ry), v = h.d / 2 + 0.9; return [h.x + h.dr.s * c + v * n, h.z - h.dr.s * n + v * c]; }) : [], byDoor = (x, z) => DP.some(([a, b]) => Math.hypot(a - x, b - z) < 2.0);
+            for (let k = 3; k < PTS.length - 2; k += 4) { const [x, z] = PTS[k], [qx, qz] = PTS[k + 1], L = Math.hypot(qx - x, qz - z) || 1, tx = (qx - x) / L, tz = (qz - z) / L, sd = k % 8 < 4 ? 1 : -1, ex = x - tz * sd * (ST_HW - 0.9), ez = z + tx * sd * (ST_HW - 0.9); if (byDoor(ex, ez)) continue; pts.push([ex, ez, Math.atan2(tx, tz) + (k % 3 ? 0 : Math.PI), Math.max(meshH(ex, ez), meshH(x, z)) + 0.12]); }
             const RBs = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x7a6a50];
             RBs.forEach((rb, ci) => { const my = pts.filter((p, k) => k % RBs.length === ci); if (my.length) PPs.crowd(CG, my, { y: my[0][3], s: 1.4, pose: "stand", kind: "worker", robe: rb, tone: (i) => (i + ci) % 4, name: "irDavidStreetMen" }); });
           } catch (e) { console.warn("[parallels] street people", e && e.message); }
@@ -2117,29 +2121,9 @@
           // אנשים שהולכים לאורך הרחוב, הלוך וחזור, כל אחד בצד שלו (״ימין״ ו״שמאל״ - 1.6 אמה מאמצעו), בקצב שלו. כל אחד - המון של דמות
           // אחת (tm_people) בקבוצה משלו, והקבוצה זזה; מתעדכנים רק כשהמבט קרוב לרחוב (ולא בזמן הדגמה). מספרם, בגדיהם וקצבם - בחירות מודל
           try {
-            const PPw = tm_people(ctx), RBw = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x7a6a50, 0x4a3e34, 0x384048, 0x5c5040];
-            const SL = [0]; for (let k = 1; k < STREET.length; k++) SL.push(SL[k - 1] + Math.hypot(STREET[k][0] - STREET[k - 1][0], STREET[k][1] - STREET[k - 1][1]));
-            const LEN = SL[SL.length - 1], cxS = STREET.reduce((s, p) => s + p[0], 0) / STREET.length, czS = STREET.reduce((s, p) => s + p[1], 0) / STREET.length;
-            const at = (s) => { s = Math.max(0, Math.min(LEN, s)); let k = 0; while (k < SL.length - 2 && s > SL[k + 1]) k++; const a2 = STREET[k], b2 = STREET[k + 1], u = (s - SL[k]) / Math.max(1e-6, SL[k + 1] - SL[k]); return [a2[0] + (b2[0] - a2[0]) * u, a2[1] + (b2[1] - a2[1]) * u, Math.atan2(b2[0] - a2[0], b2[1] - a2[1])]; };
-            const WS = RBw.map((rb, i) => { const g = new Group(); g.name = "irDavidWalker"; CG.add(g);
-              PPw.crowd(g, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: rb, exact: true, tone: () => i % 4, name: "irDavidWalkerFig" });
-              return { g, s: LEN * ((i * 0.37) % 1), dir: i % 2 ? 1 : -1, v: 2.6 + (i % 3) * 0.25,   /* (יוני, 18.12.2026 06:37: ״הולכים לאט״) */ ph: i, side: i % 2 ? 1 : -1 }; });
-            let lastW = null; const _cw = new Vector3();
-            ctx.animated.push((tms) => {
-              const tt = tms / 1000, dt = lastW == null ? 0 : Math.min(0.1, Math.max(0, tt - lastW)); lastW = tt;
-              const cam = ctx.camera; if (!cam) return; cam.getWorldPosition(_cw);
-              const busy = (ctx.shared.demoStops || []).some((d) => { try { return !!(d && d.running && d.running()); } catch (_) { return false; } });
-              const near = !busy && CG.visible !== false && Math.hypot(_cw.x - cxS, _cw.z - czS) < LEN / 2 + 260;   // WALKERS_FAR_603 / WALKERS_FAST_603 (יוני, 14.12.2026): נראים גם מרחוק, והולכים מהר יותר (1.9 עד 2.3 אמות בשנייה; עד 6.0.2 - 1.0 עד 1.3)
-              for (const W of WS) {
-                { const fl = ctx.shared.isFlying; W.g.visible = near && !(fl && fl() && !W.g.visible); } if (!W.g.visible) continue;   // (לא מופיעים באמצע תעופה)
-                W.s += W.dir * W.v * dt;
-                if (W.s > LEN - 1) { W.s = LEN - 1; W.dir = -1; } else if (W.s < 1) { W.s = 1; W.dir = 1; }
-                const [x, z, yw] = at(W.s), sd = W.side * W.dir, ox = Math.cos(yw) * 1.6 * sd, oz = -Math.sin(yw) * 1.6 * sd;
-                W.ph += dt * 13;
-                const px = x + ox, pz = z + oz, py = meshH(px, pz) + 0.12 + Math.abs(Math.sin(W.ph)) * 0.04;
-                W.g.position.set(px, py, pz); W.g.rotation.y = W.dir > 0 ? yw : yw + Math.PI;
-              }
-            });
+            // STROLL_702: דמויות שלמות, זרועותיהן לצדי הגוף ומתנדנדות עם הצעד (עד כאן גוש אחד קפוא, וידיו מושטות לפנים); ומפנות מקום למי שהולך במצב הליכה
+            const RBw = [0x5a4a36, 0x3e4a58, 0x6a5038, 0x46503a, 0x7a6a50, 0x4a3e34, 0x384048, 0x5c5040], cxS = STREET.reduce((q, p) => q + p[0], 0) / STREET.length, czS = STREET.reduce((q, p) => q + p[1], 0) / STREET.length;
+            tm_cityWalkers(ctx, { kit: tm_figKit(ctx, ark_kit(), CG), G: CG, pts: STREET, y: (x, z) => meshH(x, z) + 0.12, n: 8, lanes: [1.6, 0.9, 1.9], robes: RBw, center: [cxS, czS], name: "irDavidWalker" });
           } catch (e) { console.warn("[parallels] street walkers", e && e.message); }
         }
         if (courts.length) instBoxes(CG, courts, M2.stoneLight || M2.stone, "irDavidCourts");
@@ -2363,13 +2347,14 @@
         // What he walks ON is the ground, the slopes, the flights' steps, the stairs' treads, the terraces' walls (climbed from below when
         // under two amot, stepped down from above - the engine's own rules) and the gates' thresholds and steps (userData.walkTread);
         // everything else of the city is a barrier - a wall, never a floor, and no place for a walk to begin in or on (WALK_START_483).
-        CG.traverse((o) => { if (!o.isMesh || o.userData.walkNot) return; o.userData.walkFloor = true; if (!/^irDavid(Ground|Slopes|Steps|Stairs|Terraces|Street)$/.test(o.name) && !o.userData.walkTread) o.userData.walkBarrier = true; });
+        CG.traverse((o) => { if (!o.isMesh || o.userData.walkNot || o.userData.walkTread && o.userData.walkFloor) return; o.userData.walkFloor = true; if (!/^irDavid(Ground|Slopes|Steps|Stairs|Terraces|Street)$/.test(o.name) && !o.userData.walkTread) o.userData.walkBarrier = true; });
         ML.cityParts = { wallG, breachFill, outer, towers, fortG, towerG, stairG, davidG, arkTent };
         try { buildChannel(); } catch (e) { console.warn("[parallels] channel", e && e.message); }
         applyMillo();
       };
       const ensure = () => { if (!IR.visible) return; if (!ML.parts && !ML.failed) { try { buildMillo(); applyMillo(); } catch (e) { console.warn("[parallels] millo", e && e.message); ML.err = String(e && e.stack || e).slice(0, 300); ML.parts = null; ML.failed = true; } } if (!ML.city) { try { const t0 = performance.now(); buildCity(); ML.buildMs = Math.round(performance.now() - t0); } catch (e) { console.warn("[parallels] ir david", e && e.message); ML.errC = String(e && e.stack || e).slice(0, 300); } } };
       ctx.animated.push(() => { if (IR.visible && ((!ML.parts && !ML.failed) || !ML.city) && fnc(ctx.shared.floorY)) ensure(); });
+      ctx.animated.push((ms) => { if (IR.visible) tm_cityFrame(ctx, ms); });
       const setLayer = (on) => {
         IR.visible = !!on;
         if (on) {
@@ -2402,7 +2387,7 @@
         } catch (e) { console.warn("[parallels] ir david view limits", e && e.message); }
         return IR.visible;
       };
-      ctx.shared.irDavid = { get on() { return IR.visible; }, set: setLayer, millo: MILLO_C, ground: (x, z) => ridgeH(x, z), buildChannel: () => buildChannel(), rebuildChannel: () => { ML.chSig = null; return buildChannel(); }, channel: () => ML.channel || null, drawnH: (x, z) => drawnH(x, z), poly: () => IR_C.poly, gates: () => GATES.map((G) => ({ wall2: G.wall2 || null, id: G.id, x: G.x, z: G.z, dx: G.dx, dz: G.dz, nx: G.nx, nz: G.nz, sill: G.sill, top: G.topY, w: GATE.w, h: GATE.h })), stats: () => ({ houses: ML.cityCount || 0, terraces: ML.terraceCount || 0, courts: ML.courtCount || 0, flights: ML.stepFlights || 0, check: ML.chk || null, milloCheck: ML.milloChk || null, millo: !!ML.parts, err: ML.err, errC: ML.errC, buildMs: ML.buildMs }) };
+      ctx.shared.irDavid = { houses: () => (ML.cityKit ? ML.cityKit.doors : []), get on() { return IR.visible; }, set: setLayer, millo: MILLO_C, ground: (x, z) => ridgeH(x, z), buildChannel: () => buildChannel(), rebuildChannel: () => { ML.chSig = null; return buildChannel(); }, channel: () => ML.channel || null, drawnH: (x, z) => drawnH(x, z), poly: () => IR_C.poly, gates: () => GATES.map((G) => ({ wall2: G.wall2 || null, id: G.id, x: G.x, z: G.z, dx: G.dx, dz: G.dz, nx: G.nx, nz: G.nz, sill: G.sill, top: G.topY, w: GATE.w, h: GATE.h })), stats: () => ({ houses: ML.cityCount || 0, terraces: ML.terraceCount || 0, courts: ML.courtCount || 0, flights: ML.stepFlights || 0, check: ML.chk || null, milloCheck: ML.milloChk || null, millo: !!ML.parts, err: ML.err, errC: ML.errC, buildMs: ML.buildMs }) };
       ctx.shared.millo = {
         get form() { return ML.form; }, get time() { return ML.time; },
         setForm(f) { ML.form = f === "tel" ? "tel" : "plaza"; applyMillo(); return ML.form; },
@@ -2451,6 +2436,7 @@
           NAMEF.visible = !cp || Math.hypot(cp.x - 105, cp.y + 15, cp.z - 850) > 260;
         }); }
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
+      ctx.shared.cityToggle = { label: "ירושלים — עיר דוד והמלוא", title: "הבתים והרחובות של ירושלים: עיר דוד והמלוא", get: () => IR.visible, free: (x, z) => (IR.visible && ML.cityKit ? tm_cityFree(ML.cityKit.doors, x, z) : null), set: (on) => { setLayer(on); if (ctx.ui && typeof ctx.ui.setLayer === "function") ctx.ui.setLayer("irDavid", !!on); if (ctx.requestRender) ctx.requestRender(); } };   // CITY_SWITCH_702: המתג שבתיבת ההליכה (shared/90-entry.js)
       ctx.shared.modelButtons.push({ id: "par-irDavid", label: "הצג את עיר דוד והמלוא", labelOn: "הסתר את עיר דוד", title: "עיר דוד — אינה מוצגת עד שמדליקים אותה: הבתים, המלוא (ומקום החומה והמצודה — לפי המקורות)",
         anchor: [105, 0, 700], maxDist: 320, get: () => IR.visible, set: (on) => { setLayer(on); } });
     }

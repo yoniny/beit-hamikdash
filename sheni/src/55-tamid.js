@@ -1273,6 +1273,9 @@
       for (const id of ["bbv", "gev"]) { const f = makeFig(id, "K"); if (f.belt) f.belt.visible = false; }
       for (const id of ["ihb", "gk", "gn", "gc", "gp"]) makeFig(id, "L");
       if (KG) { const mI = KG.mLev.clone(); mI.color.setHex(0x56606e); figs.ihb.g.traverse((o) => { if (o.isMesh && o.material === KG.mLev) o.material = mI; }); }
+      // INN_HOUSE_702: בעל האושפיזא (יומא יב.), בבגד בצבע אחר מן הבעלים. הצבע והמראה - בחירת מודל
+      makeFig("inn", "L");
+      if (KG) { const mI = KG.mLev.clone(), mC = KG.mLevCap.clone(); mI.color.setHex(0x8a6a48); mC.color.setHex(0x4a3a2c); figs.inn.g.traverse((o) => { if (o.isMesh && o.material === KG.mLev) o.material = mI; else if (o.isMesh && o.material === KG.mLevCap) o.material = mC; }); }
       // ---- the high priest in his eight (Rambam, Klei HaMikdash 9 - 10; 10:3 "לובש המעיל. ועל המעיל האפוד והחשן וחוגר בחשב האפוד על
       // המעיל מתחת החשן... ואחר כך צונף במצנפת וקושר הציץ למעלה מן המצנפת ושערו היה נראה בין ציץ למצנפת ושם היה מניח תפלין"):
       //  the robe "כלו תכלת... ואין לו בית יד" (9:3), to the feet (the Ramban 28:31 "עד רגלי האדם"; its opening not drawn), on its hem
@@ -2603,7 +2606,7 @@
       }
       W.lamb.st = { vis: false, x: 0, y: 0, z: 0, yaw: 0, pose: "stand", ph: 0 };
       for (const id in W.props) { const p = W.props[id]; if (!p.st) p.st = {}; Object.assign(p.st, { vis: false, fig: null, hand: "R", x: 0, y: 0, z: 0, ry: 0, rx: 0, sc: 1, alt: null, turn: 0 }); }
-      Object.assign(N, { pskFill: 0, kupFill: 0, dump: 0 });   // DESHEN_OUT_700
+      Object.assign(N, { pskFill: 0, kupFill: 0, dump: 0, inn: 0 });   // DESHEN_OUT_700; INN_HOUSE_702
       N.knAim = null;   // KNIFE_ON_NECK_700
       N.pskHold = null;   // PSK_CHAINS_700
       Object.assign(N, { kidWater: 0, sleepers: 1, gate: 0, mukhni: 1, lamps: [1, 1, 1, 1, 1, 1, 1], tap: 1, l1: 0, l2: 0, gz: 0, glow: 0, ashGold: 1, coals: 0, smoke: 0,
@@ -2695,7 +2698,7 @@
           const md = TWO[id] || o.two || "side", rim = md === "rim", d = twoDim(id), tg = t - (o.reach || 0.75), tb = t + 0.45, tr = t - 0.7, te = t + (o.draw || 0.8);
           if (tau < Math.min(tg, tr) || tau >= te) return;
           const yg = Math.atan2(Q[0] - G[0], Q[1] - G[1]), fd = d.fw + (rim ? 0.2 : 0.24), up = rim ? 0.66 : 0.72;
-          const cen = (k, q, yaw) => [q[0] + Math.sin(yaw) * fd, floorAt(q[0], q[1]) + fig(k).A.sy - up, q[1] + Math.cos(yaw) * fd];
+          const cen = (k, q, yaw) => [q[0] + Math.sin(yaw) * fd, floorAt(q[0], q[1], q[2]) + fig(k).A.sy - up, q[1] + Math.cos(yaw) * fd];   // (q[2] - גובה מפורש, מחוץ להר)
           const cg = cen(gk, G, yg), cr = cen(rk, Q, yg + Math.PI), M = [(G[0] + Q[0]) / 2, Math.min(cg[1], cr[1]) - 0.02, (G[1] + Q[1]) / 2], dl = rim ? 0.24 : Math.max(0.1, d.fw * 0.5);
           const at = (c, yaw, q) => { const cs = Math.cos(yaw), sn = Math.sin(yaw), h = rim ? Math.sqrt(Math.max(0.01, d.half * d.half - q * q)) : d.half;
             return { R: [c[0] - h * cs - q * sn, c[1], c[2] + h * sn - q * cs], L: [c[0] + h * cs - q * sn, c[1], c[2] - h * sn - q * cs], off: [q * sn, q * cs], grab: rim ? [q / d.half, h / d.half] : [0, 1], lean: 0 }; };
@@ -5482,6 +5485,7 @@
       }
       for (const m of W.L1.concat(W.L2)) { const p0 = at0(m), q = y ? yoMap(p0.x, p0.z) : [p0.x, p0.z]; m.position.set(q[0], p0.y, q[1]); m.scale.set(y ? 5 / 6 : 1, 1, y ? 5 / 6 : 1); }
     };
+    const INN_AT = [-23, 502.7];   // INN_HOUSE_702: אמצע הפתח, ופני החזית (הפונה דרומה) - ממערב לרגלי הכבש של שער חולדה המערבי, על הדרך היורדת משם (״ויוצאין דרך שמאל״ - מידות ב, ב). המקום - בחירת מודל
     const applyWorld = () => {
       if (!!W.yoseNow !== isYose()) { W.yoseNow = isYose(); yoseMarks(W.yoseNow); }
       W.altarG.position.z = D;
@@ -5496,6 +5500,8 @@
       if (W.MAT.logNew) for (const lm of W.MAT.logNew) lm.emissiveIntensity = 0.55 * N.glow;   // FRESH_LOG_603
       { const P1 = W.props.psk, P2 = W.props.kup; for (const [P0, v] of [[P1, N.pskFill], [P2, N.kupFill]]) { const fl = P0 && P0.o.userData.fill; if (!fl) continue; if (fl.userData.y0 == null) fl.userData.y0 = fl.position.y;   // (יוני, 06:22: ״רואים שם ממש לקחו אפר?״ - האפר עולה בכלי בהדרגה, כשהתפוח קטן)
           fl.visible = v > 0.02; fl.scale.set(0.55 + 0.45 * Math.min(1, v), Math.max(0.05, Math.min(1, v)), 0.55 + 0.45 * Math.min(1, v)); fl.position.y = fl.userData.y0 - 0.32 * (1 - Math.min(1, v)); }   // DESHEN_OUT_700
+        // INN_HOUSE_702, IR_SHENI_702: בשלב של האכסניה מוצגים רחובות ירושלים (shared/frag/ir-sheni.js), ואחריו הם חוזרים למצבם
+        { const IY = SH.irYerushalayim, on = N.inn > 0.5; if (IY && (on || W.irHeld)) { IY.hold(on); W.irHeld = on; W.inn = IY.inn; } }
         if (W.dump) { W.dump.visible = N.dump > 0.5;
           // DESHEN_SPOT_700: במקום בית הדשן של השיטה הנבחרת (נקבע מחדש כשהשיטה מתחלפת); בית הדשן הקבוע מוסתר כל עוד הערמה של ההדגמה נראית
           const at = fnc(SH.deshenDumpAt) ? SH.deshenDumpAt() : (SH.deshenDump || [118, -540]), key = at[0].toFixed(1) + "," + at[1].toFixed(1);
@@ -6507,9 +6513,43 @@
       const _grR = new Raycaster(), _grC = new Map();
       const groundRay = (x, z) => { const k = Math.round(x * 2) + "," + Math.round(z * 2); if (_grC.has(k)) return _grC.get(k);
         let y = MK; try { _grR.set(new Vector3(x, 400, z), new Vector3(0, -1, 0)); _grR.far = 900; _grR.camera = ctx2.camera;
-          for (const h of _grR.intersectObjects(ctx2.root.children, true)) { const o = h.object; if (!o.isMesh || o.isSprite) continue; let ok = true; for (let q = o; q; q = q.parent) if (q.visible === false || q === W.group || q.name === "beitHadeshen") { ok = false; break; } if (!ok) continue; y = h.point.y; break; } } catch (_) {}   // DUMP_BURIED_701 (דיווח, 22.12.2026: ״המוציא את הדשן נכנס לתוך ערמת האפר, וכן ביציאתו״): בית הדשן הקבוע אינו קרקע - הקרן פגעה בראש ערמתו (שתי אמות ומעלה), וכל השפך של ההדגמה עמד בגובה הזה והכהן היה קבור בו עד צווארו
+          for (const h of _grR.intersectObjects(ctx2.root.children, true)) { const o = h.object; if (!o.isMesh || o.isSprite) continue; let ok = true; for (let q = o; q; q = q.parent) if (q.visible === false || (W && q === W.group) || q.name === "beitHadeshen") { ok = false; break; } if (!ok) continue; y = h.point.y; break; } } catch (_) {}   // DUMP_BURIED_701 (דיווח, 22.12.2026: ״המוציא את הדשן נכנס לתוך ערמת האפר, וכן ביציאתו״): בית הדשן הקבוע אינו קרקע - הקרן פגעה בראש ערמתו (שתי אמות ומעלה), וכל השפך של ההדגמה עמד בגובה הזה והכהן היה קבור בו עד צווארו
         _grC.set(k, y); return y; };
       const GH = (x, z) => [x, z, 1000 + groundRay(x, z)];   // נקודת דרך בגובה הקרקע המדויק (floorAt: h >= 900)
+      // ---- SHL_INN_702 (יוני, 28.12.2026, על השאלה ״האם להראות גם דמות של בעל הבית שמקבל את העור?״ - ״כן״): סוף השלמים. הבעלים מביא את עור השלמים אל בית אכסניתו
+      // שבירושלים, ובעל האושפיזא נוטל אותו מידו. יומא יב. (107:258): ״אין משכירין בתים בירושלים לפי שאינה שלהן. רבי אלעזר בר (צדוק) אומר: אף לא מטות. לפיכך, עורות קדשים —
+      // בעלי אושפיזכנין נוטלין אותן בזרוע. אמר אביי: שמע מינה, אורח ארעא למישבק איניש גולפא ומשכא לאושפיזיה״; רש״י (2157:336): ״עורות קדשים - של שלמי חגיגה ושמחה שעולי
+      // רגלים שוחטין ואוכלין שם״; הריטב״א (1940:145): ״והוא הדין של תודות ושלמים שלהם... בעלי אושפיזין נוטלין אותו בזרוע משום שכר מטות״. הבית - shared/frag/inn-house.js.
+      // המקום, השעה והתנועות - בחירת מודל. הרחובות והבתים שסביבו - shared/frag/ir-sheni.js (״כל ירושלים... שיהיה רצף, מלא בתים״)
+      const INN_GY = tm_terrainTri(ctx2, 220);
+      const LANE = (x, z) => [x, z, 1000 + INN_GY(x, z) + 0.14], INN_P = (x, z) => [x, z, 1000 + (W.inn && W.inn.FL != null ? W.inn.FL : INN_GY(INN_AT[0], INN_AT[1]) + 0.6)], INN_ST = () => [INN_AT[0], INN_AT[1] + 0.34, 1000 + (W.inn && W.inn.FL != null ? W.inn.Y0 + W.inn.ST : INN_GY(INN_AT[0], INN_AT[1]) + 0.35)];
+      const INN_Q = () => LANE(INN_AT[0] - 0.95, INN_AT[1] + 2.3), INN_G = () => LANE(INN_AT[0] - 0.95 + HAND_GAP, INN_AT[1] + 2.3);
+      stg("shlH", "שלמים — העור, לבעל האושפיזא", 17.5, [[0.2, "העור — לבעלים, והוא מביא אותו אל בית אכסניתו שבירושלים"], [5.6, "״לפיכך, עורות קדשים — בעלי אושפיזכנין נוטלין אותן בזרוע״ (יומא יב.); ריטב״א: ״משום שכר מטות״"], [11.6, "״אורח ארעא למישבק איניש גולפא ומשכא לאושפיזיה״ (שם) — דרך ארץ שהאורח מניח לבעל הבית את הקנקן ואת העור"]]);
+      SC.shlH = (a) => {
+        a.set("inn", 1, 0);
+        const X = INN_AT[0], Z = INN_AT[1], Q = INN_Q(), G = INN_G(), wayIn = [LANE(-1.5, 501.2), LANE(-6.0, 504.2), LANE(-13.5, 506.3), LANE(X + 5.0, Z + 3.2), G], s0 = LANE(-0.4, 498.8);
+        a.at("own", s0[0], s0[1], -HP, 0, { y: s0[2] - 1000 });
+        a.hold("own", "hide", "R", 0); a.pose("own", "carry", 0, 9.6);
+        a.walk("own", [s0, ...wayIn], 0.1, 7.4, { carry: true, yaw: -HP });
+        // בעל הבית יוצא אליו: מן החדר, אל הסף, ובמעלה אל הרחוב
+        const in0 = INN_P(X + 0.35, Z - 3.6), in1 = INN_P(X, Z - 0.5);
+        a.at("inn", in0[0], in0[1], 0, 0, { y: in0[2] - 1000 });
+        a.walk("inn", [in0, in1, INN_ST(), LANE(X - 0.45, Z + 1.3), Q], 4.0, 7.2, { yaw: HP });
+        a.handTo("own", "inn", "hide", G, Q, 9.6);
+        a.hold("inn", "hide", "R", 9.6); a.pose("inn", "carry", 9.6);
+        // הוא מכניס את העור אל הבית, והאורח נכנס אחריו
+        a.walk("inn", [Q, LANE(X - 0.45, Z + 1.3), INN_ST(), in1, INN_P(X + 0.8, Z - 2.6)], 11.2, 14.4, { carry: true, yaw: HP });
+        a.walk("own", [G, LANE(X + 0.55, Z + 1.35), INN_ST(), in1, INN_P(X - 0.6, Z - 2.2)], 13.6, 16.9, { yaw: Math.PI });
+        a.tag("own", "הבעלים — עור השלמים על ידיו", 0.3, 6.8);
+        a.tag("inn", "בעל האושפיזא — נוטל את העור", 7.4, 11.4);
+      };
+      CAMK.shlH = () => {
+        // מן האוויר מעל הגגות שמדרום לשדרה, אל תוך השדרה, ואל הפתח; ובסוף - לאורך השדרה, אל הכבש ואל כותל הר הבית
+        const X = INN_AT[0], Z = INN_AT[1], y = INN_GY(X, Z + 1);
+        return [[0, [X - 26, y + 30, Z + 58], [X + 16, y + 14, Z - 34]], [2.8, [X - 17, y + 17, Z + 26], [X + 11, y + 5.5, Z - 4]], [5.2, [X - 9.0, y + 6.4, Z + 7.2], [X + 3.5, y + 2.6, Z + 1.6]], [7.0, [X - 4.6, y + 3.7, Z + 7.6], [X + 0.4, y + 1.9, Z + 1.6]], [8.6, [X - 3.4, y + 3.6, Z + 8.0], [X + 0.05, y + 1.38, Z + 1.8]], [11.2, [X - 3.4, y + 3.6, Z + 8.0], [X + 0.05, y + 1.38, Z + 1.8]],
+          [14.0, [X - 4.0, y + 3.7, Z + 7.9], [X + 0.4, y + 1.9, Z + 0.4]], [17.5, [X - 9.5, y + 5.2, Z + 6.6], [X + 6, y + 3.4, Z - 0.6]]];
+      };
+      VIEW.shlH = () => { const y = INN_GY(INN_AT[0], INN_AT[1] + 1); return [[INN_AT[0] - 9.5, y + 5.2, INN_AT[1] + 6.6], [INN_AT[0] + 6, y + 3.4, INN_AT[1] - 0.6]]; };
       stg("dshT", "הוצאת הדשן — העלאת האפר על התפוח", 21.5, [[0.2, KD.kid], [9.2, KD.tap], [15.4, KD.rashi]]);
       // DESHEN_REBUILD_700 (יוני, 19.12.2026: ״לא רואים שם את הכהנים הולכים לא את המסלול של המזבח עד שכל אחד בעמדתו להוציא את הדשן...
       // בתחיל ההדגמה יש כמה שני׳ שאין שום תצוגה משתנית רק כתובת״; ״תבדוק שכל מה שרצית לבנות באמת נבנה״): השלב נבנה מחדש, ולא עוד שלב
@@ -6780,7 +6820,7 @@
       CAMK.ashF = () => CAMK.olahF().slice(0, -1).concat([[20.4 + FL_X + FL_ADD, HK(45.2, F + 3.6, -46.0), HK(49.3, F + 1.7, -51.6)], [22.4 + FL_X + FL_ADD, [30, F + 12, -22], [38.4, F + 1, -8]], wEye(23.7 + FL_X + FL_ADD, -2, 5), [24.8 + FL_X + FL_ADD, ...swPick(1)]]);   // ASHAM_FLAY_700: כבעולה, ובסוף אחרי הכהן אל הכבש   // ASHAM_700: כעולה וכחטאת
       VIEW.ashS = () => VIEW.olahS(); VIEW.ashD = () => VIEW.olahD(); VIEW.ashE = () => VIEW.chtE(); VIEW.ashF = () => VIEW.olahF(); CAMK.chtF = () => CAMK.ashF(); VIEW.chtF = () => VIEW.olahF();   // FLAY_ISRAEL_701
       VIEW.chtS = () => VIEW.olahS();   /* FABLE_700 (10): VIEW.olahS מוגדר בהמשך - עד כאן היה כאן ריק */ VIEW.chtE = () => swPick(1);
-      const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlF", "shlT", "shlE"], cht: ["chtS"], chtE: ["chtF", "chtE"], ash: ["ashS", "ashD", "ashF", "ashE"], dsh: ["dshT", "dshP", "dshO", "dshW"], dshB: ["dshO", "dshW"] };   // BEGADIM_702: dshB - רק הקטע של הבגדים   // DESHEN_OUT_700: dsh   // ASHAM_700: ash
+      const ORD = { olah: ["olahS", "olahD", "olahF", "olahE"], shl: ["shlS", "shlD", "shlF", "shlT", "shlE", "shlH"], cht: ["chtS"], chtE: ["chtF", "chtE"], ash: ["ashS", "ashD", "ashF", "ashE"], dsh: ["dshT", "dshP", "dshO", "dshW"], dshB: ["dshO", "dshW"] };   // BEGADIM_702: dshB - רק הקטע של הבגדים   // DESHEN_OUT_700: dsh   // ASHAM_700: ash
       for (const k in ORD) DATA.orders["korban_" + k] = ORD[k];
       // the moving eye of each stage (its keys: [second, eye, target]) - by the deed, near (the follow eye lost him on the long walks)
       // THROW_ROUND_701 (הסריקה הכללית, 23.12.2026): מן הקרן המזרחית־צפונית אל המערבית־דרומית המבט הולך עכשיו סביב המזבח, מצפונו וממערבו, כמו הכהן. עד כאן הוא עבר

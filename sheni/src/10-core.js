@@ -506,6 +506,10 @@
   //@@include vessel-kit
   //@@include cloth-kit
   //@@include kine
+  //@@include city-kit
+  //@@include inn-house
+  //@@include ir-sheni
+  //@@include amah-open
   //@@include carcass
   //@@include fruit-kit
   //@@include char-log

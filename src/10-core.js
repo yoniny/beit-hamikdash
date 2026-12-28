@@ -498,6 +498,7 @@
   //@@include vessel-kit
   //@@include cloth-kit
   //@@include kine
+  //@@include city-kit
   //@@include char-log
   //@@include water
   var M = {

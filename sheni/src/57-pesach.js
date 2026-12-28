@@ -308,7 +308,7 @@
     };
     relay();
     const T = { open: 0, wash0: 0, wash1: 0, end0: 0, end: 0 };
-    const relayT = () => { const last = C[C.length - 1], cup = SH.pesachCup.mode === "yehuda" ? 8.4 : 0; T.cup0 = last.exit1 + 0.3; T.cup1 = T.cup0 + cup; T.wash0 = last.exit1 + 0.5 + cup; T.wash1 = T.wash0 + 11;   /* AZARA_WASH_502: 11 (8 עד כאן) - הפשיטה, ואחריה פתיחת הנקב */ T.roast0 = T.wash1 + 3.2;   /* DEMO_SEG_501: אחרי המבט מעל ההר (wash1 + 1.6) - עד כאן המפתח שלו בא אחרי מפתח התנור */ T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
+    const relayT = () => { const last = C[C.length - 1], cup = SH.pesachCup.mode === "yehuda" ? 8.4 : 0; T.cup0 = last.exit1 + 0.3; T.cup1 = T.cup0 + cup; T.wash0 = last.exit1 + 0.5 + cup; T.wash1 = T.wash0 + 17.6;   /* AZARA_WASH_502: 11 (8 עד כאן) - הפשיטה, ואחריה פתיחת הנקב; AMAH_OPEN_702: 17.6 (shared/frag/amah-open.js T.end) - רואים את הכהן שולף את הפקק */ T.roast0 = T.wash1 + 3.2;   /* DEMO_SEG_501: אחרי המבט מעל ההר (wash1 + 1.6) - עד כאן המפתח שלו בא אחרי מפתח התנור */ T.roast1 = T.roast0 + 19; T.end0 = T.roast1; T.end = T.end0 + 5; };
     relayT();
     const cycAt = (t) => { for (let i = C.length - 1; i >= 0; i--) if (t >= C[i].t0) return i; return -1; };
     const curC = (t) => { const i = cycAt(t); return i >= 0 ? C[i] : null; };
@@ -541,7 +541,7 @@
         // STICK_SHOULDERS_501 (יוני, 9.12.2026 20:12: ״זה יוצא להם מהאזניים״ - המקל עבר בגובה הראש, בין שניים שעמדו זה ליד זה): ״מניח על כתפו
         // ועל כתף חבירו״ (ה, ט) - השניים עומדים זה מול זה, והמקל מונח על הכתף הימנית של האחד ועל השמאלית של חברו (שתיהן באותו צד), בגובה
         // הכתף ובצדי הראשים; הטלה תלוי באמצע, ביניהם
-        PP.crowd(g, [[-0.95, 0, Math.PI / 2], [0.95, 0, -Math.PI / 2]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[(i + 3) % ROBES.length], tone: () => 1, name: "pesachStick", exact: true });
+        PP.crowd(g, [[-0.95, 0, Math.PI / 2], [0.95, 0, -Math.PI / 2]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[(i + 3) % ROBES.length], tone: () => 1, armsDown: false, name: "pesachStick", exact: true });
         const SY = STICK_Y, SZ = STICK_Z;
         const stick = new Mesh(new CylinderGeometry(0.035, 0.035, 2.9, 8).rotateZ(Math.PI / 2), woodM); stick.position.set(0, SY, SZ); stick.castShadow = true; g.add(stick);
         const L = hungLamb("pesachStickLamb" + i); G.remove(L.H); g.add(L.H); L.H.position.set(0, SY - 0.06, SZ); L.H.rotation.y = Math.PI; L.H.visible = true;
@@ -587,7 +587,10 @@
       D.washCv = document.createElement("canvas"); D.washCv.width = 128; D.washCv.height = 224;
       D.washTx = new CanvasTexture(D.washCv);
       const wM2 = waterM.clone(); wM2.alphaMap = D.washTx; wM2.color.set(0x7fb0d8); wM2.emissive = wM2.emissive || null;
-      D.water = new Mesh(new PlaneGeometry(64, 112).rotateX(-Math.PI / 2), wM2); D.water.position.set(44, F + 0.04, 0); D.water.renderOrder = 3; D.water.userData.noPick = true; D.water.visible = false; G.add(D.water);
+      // AMAH_OPEN_702: עד הכותל הדרומי ממש (67.4; עד כאן 56), ומים חיים - אדוות והשתקפות של השמים (water.js), ולא צבע תכלת
+      tm_water(wM2, { mode: "still", scale: 0.8, amp: 1.2 });
+      D.amah = tm_amahOpen(ctx2, G, { F, KK });
+      D.water = new Mesh(new PlaneGeometry(64, 123.4).rotateX(-Math.PI / 2), wM2); D.water.position.set(44, F + 0.04, 5.7); D.water.renderOrder = 3; D.water.userData.noPick = true; D.water.visible = false; G.add(D.water);
       // PESACH_BLOOD_488 (a report the user sent, 8.12.2026 17:54: "אתם עושים דוכנים שיעמדו כשהדם ממלא את העזרה אבל לא עושים בקרבן פסח שהדם
       // באמת ממלא"): the court plugged and its floor under the blood - Pesachim 65b (106:2002): "למה פוקקין את העזרה? אמרו לו: שבח הוא לבני
       // אהרן שילכו עד ארכובותיהם בדם"; Rashi (2162:3076): "את נקב חומת העזרה שהדמים המתערבין באמה יוצאים בו לחוץ, והיו פוקקין אותו בכל
@@ -687,7 +690,7 @@
           return g.rotateX(-Math.PI / 2);
         };
         const og = D.flood.geometry; D.flood.geometry = holed(65.5, 134, 43.75, 0); og.dispose();
-        const ow = D.water.geometry; D.water.geometry = holed(64, 112, 44, 0); ow.dispose();
+        const ow = D.water.geometry; D.water.geometry = holed(64, 123.4, 44, 5.7); ow.dispose();
       };
       // BLOOD_POOL_501: עיגולי אדווה סביב רגליו של כל מי שעומד או הולך בדם - טבעות שמתרחבות ונמוגות (מי שעומד: אחת לזמן; מי שהולך: בכל צעד)
       { const rg = new RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), rm = new MeshBasicMaterial({ color: 0xb04a4a, transparent: true, opacity: 0.5, depthWrite: false });
@@ -1208,25 +1211,22 @@
       // the washing: the water over the court and away
       // AZARA_WASH_502: 0 .. 0.5 the water comes up at the amah's mouth (by the shitin) and spreads over the floor; 0.5 the hole is opened;
       // 0.55 .. 1 all draws back to the south wall's foot, where the amah leaves the court, and goes out
-      const wU = (t - T.wash0) / (T.wash1 - T.wash0), wSp = clamp(wU / 0.5, 0, 1), wDr = clamp((wU - 0.55) / 0.45, 0, 1);
-      { d.water.visible = wU > 0 && wU < 1;
+      // AMAH_OPEN_702 (יוני, 28.12.2026: ״שיראו שפותחים את אמת המים״): המים פושטים מפי האמה שליד השיתין על פני הדם העומד (הנקב פקוק), ומתערבים בו; הכהן שולף את הפקק מן הנקב
+      // שבכותל הדרומי, והכול יוצא: תחילה הגובה יורד, ואחר כך מה שנשאר על הרצפה נמשך אל הנקב. w - שניות מתחילת הרחיצה
+      const AT = d.amah.T, w = t - T.wash0, wOn = w > 0 && w < AT.end, wSp = clamp((w - AT.sp0) / (AT.sp1 - AT.sp0), 0, 1), wLv = 1 - sm((w - AT.dr0) / (AT.dr1 - 2.4 - AT.dr0)), wDr = clamp((w - (AT.dr1 - 4.4)) / 4.4, 0, 1);
+      { d.water.visible = wOn && wSp > 0;
         if (d.water.visible) {
           const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5;
-          const mx = 40, mz = 24.55 - 12.5 + dz, hx = 42, hz = 57.5;   // the amah's mouth by the shitin; its hole at the south wall's foot
-          const cv = d.washCv, c = cv.getContext("2d"), W2 = cv.width, H2 = cv.height, px = (x) => (x - 12) / 64 * W2, py = (z) => (z + 56) / 112 * H2, sc = W2 / 64;
-          c.globalCompositeOperation = "source-over"; c.fillStyle = "#000"; c.fillRect(0, 0, W2, H2);
-          const r1 = 4 + 128 * sm(wSp), g1 = c.createRadialGradient(px(mx), py(mz), 0, px(mx), py(mz), r1 * sc);
-          g1.addColorStop(0, "#fff"); g1.addColorStop(Math.max(0.05, 1 - 4 / r1), "#fff"); g1.addColorStop(1, "#000");
-          c.fillStyle = g1; c.fillRect(0, 0, W2, H2);
-          if (wDr > 0) {   // what is still there: within a shrinking reach of the hole
-            const r2 = Math.max(0.5, 130 * (1 - sm(wDr))), g2 = c.createRadialGradient(px(hx), py(hz), 0, px(hx), py(hz), r2 * sc);
-            g2.addColorStop(0, "#fff"); g2.addColorStop(Math.max(0.05, 1 - 5 / r2), "#fff"); g2.addColorStop(1, "#000");
-            c.globalCompositeOperation = "multiply"; c.fillStyle = g2; c.fillRect(0, 0, W2, H2); c.globalCompositeOperation = "source-over";
-          }
+          const mx = 40, mz = 24.55 - 12.5 + dz, hx = d.amah.hole[0], hz = d.amah.hole[2];   // the amah's mouth by the shitin; its hole in the south wall's foot
+          const cv = d.washCv, c = cv.getContext("2d"), W2 = cv.width, H2 = cv.height, px = (x) => (x - 12) / 64 * W2, py = (z) => (z + 56) / 123.4 * H2, sc = W2 / 64;
+          // שפת המים אינה עיגול: לשונות שמקדימות ומפגרות, ושוליים רכים
+          const blob = (x, z, R, wob) => { for (const [k, a] of [[1.0, 0.3], [0.975, 0.45], [0.95, 0.65], [0.925, 1]]) { c.globalAlpha = a; c.beginPath(); for (let i = 0; i <= 60; i++) { const b = i / 60 * Math.PI * 2, q = R * k * (1 + wob * (0.55 * Math.sin(b * 3 + 1.1) + 0.4 * Math.sin(b * 7 + 0.4 + w * 0.15) + 0.28 * Math.sin(b * 13 + 2.2))); const X = px(x) + Math.cos(b) * q * sc, Y = py(z) + Math.sin(b) * q * sc; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); } c.fill(); } c.globalAlpha = 1; };
+          c.globalCompositeOperation = "source-over"; c.fillStyle = "#000"; c.fillRect(0, 0, W2, H2); c.fillStyle = "#fff";
+          if (wDr <= 0) blob(mx, mz, 3 + 132 * Math.pow(wSp, 1.25), 0.13); else blob(hx, hz, Math.max(0.5, 152 * (1 - sm(wDr))), 0.16);
           d.washTx.needsUpdate = true;
-          d.water.material.opacity = 0.66;
-          // the water over the blood mixes with it: from clear blue to a reddish brown as it covers the floor; so it goes out by the hole
-          d.water.material.color.setRGB(lerp(0.5, 0.56, sm(wSp)), lerp(0.69, 0.33, sm(wSp)), lerp(0.85, 0.32, sm(wSp)));
+          // the water over the blood mixes with it: from clear blue to a reddish brown as it covers the floor; so it goes out by the hole, clearer to its end
+          const mix = sm(wSp), end = 1 - wLv, m = d.water.material; m.opacity = lerp(lerp(0.7, 0.93, mix), 0.4, end);
+          m.color.setRGB(lerp(lerp(0.42, 0.42, mix), 0.55, end), lerp(lerp(0.58, 0.17, mix), 0.5, end), lerp(lerp(0.68, 0.17, mix), 0.5, end));
         }
       }
       // PESACH_BLOOD_488: the blood over the floor - in the third group (the user, 18:19: "הדם, צריך להיות רק לאחר הכת השלישית (רק אז היו כמויות
@@ -1234,10 +1234,11 @@
       if (d.flood) {
         // BLOOD_THREE_702 (דיווח: ״זה אמור להתחיל כבר בכת ראשונה ולעלות בהדרגה״; יוני, 27.12.2026, 46: ״ב״ - מעט בשתי הכתות הראשונות, ומלא בשלישית): אחרי הראשונה שכבה דקה, אחרי השנייה
         // מעט יותר, ובשלישית - עד הארכובות. (הוראתו הקודמת, 8.12: רק בכת השלישית.) השיעור בכל כת - בחירת מודל
-        const c0 = C[0], c1 = C[1], c2 = C[2], upC = (q) => clamp((t - q.slay - RCV) / Math.max(1, q.exit0 - q.slay - RCV), 0, 1), up = c0 ? 0.055 * upC(c0) + 0.095 * upC(c1) + 0.85 * upC(c2) : 0, down = sm((wU - 0.36) / 0.18);   // AZARA_WASH_502: the blood stays until the water is over it, and goes with it (mixed in it - its colour)
-        const lv = BLOOD_D * up * (1 - down);
-        if (d.water.visible) d.water.position.y = F + Math.max(0.04, lv + 0.03);   // AZARA_WASH_502: over the blood
-        d.flood.visible = !!c0 && lv > 0.02;
+        const c0 = C[0], c1 = C[1], c2 = C[2], upC = (q) => clamp((t - q.slay - RCV) / Math.max(1, q.exit0 - q.slay - RCV), 0, 1), up = c0 ? 0.055 * upC(c0) + 0.095 * upC(c1) + 0.85 * upC(c2) : 0, down = w >= AT.sp1 ? 1 : 0;   // AZARA_WASH_502: the blood stays until the water is over it, and goes with it (mixed in it - its colour)
+        const lv = (BLOOD_D * up + 0.07 * sm(wSp)) * (w > 0 ? wLv : 1);   // AMAH_OPEN_702: גובה הנוזל העומד - הדם, ואחר כך הדם והמים, עד שהפקק נשלף
+        if (d.water.visible) d.water.position.y = F + Math.max(0.035, lv + 0.025);   // AZARA_WASH_502: over the blood
+        d.amah.at(w, lv, true);
+        d.flood.visible = !!c0 && lv > 0.02 && !down;
         if (d.flood.visible) {
           d.flood.position.y = F + lv;
           { const u0 = upC(c0), u1 = upC(c1), u2 = upC(c2), R = 0.5 + 3.5 * u0 + 7 * u1 + 49 * sm(u2 / 0.5), h = 0.24 + 0.2 * u0 + 0.22 * u1 + 0.35 * sm(u2 / 0.35); if (d.cover) d.cover(u2 > 0.5 ? 60 : R, u2 > 0.35 ? 1 : h);
@@ -1389,8 +1390,9 @@
         ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0, "״רבי יהודה אומר, כוס היה ממלא מדם התערבות, זרקו זריקה אחת על גבי המזבח״ (ה, ח); רש״י: ״המוטל על הרצפה״ — ״שאם ישפך דמו של אחד מהן, נמצא זה מכשירו״ (פסחים סה.)"], [T.cup0 + 5.6, "״ולא הודו לו חכמים״ (ה, ח)"]] : []),
         [T.wash0, sh ? "״ורוחצין את העזרה בשבת, שאין אסור שבות במקדש״ (רמב״ם קרבן פסח א, טז); במשנה: ״אלא שהכהנים מדיחים את העזרה שלא ברצון חכמים״ (ה, ח)" : "״שלמה כת שלישית ויצאת — רוחצים את העזרה״ (רמב״ם קרבן פסח א, טו)"],
         // AZARA_WASH_502: how they washed it - Rashi, Pesachim 64a (2162:3014), word for word
-        [T.wash0 + 1.4, "״אמת המים מהלכת בעזרה וכשהן רוצין להדיח העזרה פוקקין את נקב יציאתה והמים פושטין והולכין על גדותיה ומדיחין את כל העזרה״ (רש״י פסחים סד.)"],
-        [T.wash0 + 0.5 * (T.wash1 - T.wash0), "״ואחר כך פותחין הנקב והמים יוצאים״ (רש״י שם) — במודל: בנקב שבו אמת המים יוצאת מן העזרה, ליד הכותל הדרומי"],
+        [T.wash0 + 1.6, "״שאמת המים מהלכת בעזרה וכשהן רוצין להדיח העזרה פוקקין את נקב יציאתה והמים פושטין והולכין על גדותיה ומדיחין את כל העזרה״ (רש״י פסחים סד.)"],
+        [T.wash0 + 6.2, "הנקב פקוק: ״את נקב חומת העזרה שהדמים המתערבין באמה יוצאים בו לחוץ, והיו פוקקין אותו בכל ערבי פסחים״ (רש״י פסחים סה:)"],
+        [T.wash0 + 9.2, "״ואחר כך פותחין הנקב והמים יוצאים״ (רש״י פסחים סד.) — הכהן שולף את הפקק. מקום הנקב, הפקק והחבל — בחירת מודל"],
         [T.roast0 - 1.2, (sh ? "״חשכה — יצאו וצלו את פסחיהן״ (ה, י) — ברטנורא: ״שאין צליית הפסח דוחה את השבת״. " : "") + "״כיצד צולין את הפסח? מביאין שפוד של רמון, תוחבו מתוך פיו עד בית נקובתו״ (פסחים ז, א); ברטנורא: ״ולא שאר עצים, דמפקי מיא... ובשפוד של מתכת לא... דחם מקצתו חם כולו״"],
         [T.roast0 + 4.5, SH.pesachRoast.mode === "yossi" ? "״ונותן את כרעיו ואת בני מעיו לתוכו, דברי רבי יוסי הגלילי״ (ז, א)" : "״רבי עקיבא אומר: כמין בישול הוא זה, אלא תולין חוצה לו״ (ז, א); ברטנורא: ״תוחבן בשפוד למעלה מפיו של טלה. והלכה כרבי עקיבא״"],
         [T.roast0 + 9, "הרמב״ם (קרבן פסח ח, י): ״תוחבו מתוך פיו עד בית נקובתו בשפוד של עץ ותולהו לתוך התנור והאש למטה... ושפוד של רמון היו בוררין לצליתו כדי שלא יזרק את מימיו ויבשלהו״"],
@@ -1440,7 +1442,8 @@
         [c1.lock + 0.4, ...wide], [c1.slay + 1, ...head], [c1.slay + RCV + SW * 2.5, ...mid1], [c1.slay + PASS_LEN - THR - 0.5, ...altarEnd], [c1.slay + PASS_LEN + 1.5, ...altarEnd],
         [c1.exit0 - 0.5, ...hooksWide], [c1.exit0 + 0.8, ...ex], [c2.t0 + 2, ...ex],
         [c2.lock + 0.4, ...wide], [c2.slay + 1, ...mid1], [c2.slay + PASS_LEN - THR - 0.5, ...altarWide], [c2.exit0, ...altarWide],
-        [c2.exit0 + 1, ...ex], ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0 + 0.9, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 3.7, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 4.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]], [T.cup1 - 0.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]]] : []), [T.wash0 + 0.5, [100, 50, 44], [46, 16, 0]], [T.wash1, [100, 50, 44], [46, 16, 0]],
+        [c2.exit0 + 1, ...ex], ...(SH.pesachCup.mode === "yehuda" ? [[T.cup0 + 0.9, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 3.7, [49.5, F + 4.2, altarN() - 5.8], [52.0, F + 1.3, altarN() - 2.9]], [T.cup0 + 4.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]], [T.cup1 - 0.8, [49.3, F + 4.0, altarN() - 3.6], [52.0, F + 2.0, altarN() - 0.2]]] : []), ...(() => { const A = D.amah, X = A.X, z = A.ZW, wd = [[98, 46, 30], [44, 16, 8]], n1 = [[X + 3.6, F + 3.9, z - 5.6], [X - 0.55, F + 1.15, z - 0.4]], n2 = [[X + 3.1, F + 3.7, z - 5.0], [X - 0.45, F + 0.95, z - 0.5]], dn = [[86, 40, -14], [45, 16, 34]]; return [[T.wash0 + 0.4, ...wd], [T.wash0 + 4.9, ...wd], [T.wash0 + 6.6, ...n1], [T.wash0 + 9.3, ...n1], [T.wash0 + 10.2, ...n2], [T.wash0 + 12.4, ...n2], [T.wash0 + 13.9, ...dn], [T.wash1, ...dn]]; })(),   // AMAH_OPEN_702: העזרה כולה; ליד הנקב - הפקק, הכהן והשליפה; ושוב העזרה כולה כשהיא מתנקה
+        
         // PESACH_ROAST_488: over the mount to the oven, by it, and over its mouth - the spit, the hooks, the lamb in the fire's light
         ...(() => { const [rx, rz] = ROAST_AT(), y = roastY(); return [
           [T.wash1 + 1.6, [rx + 40, y + 70, rz - 40], [rx, y + 1, rz]],
@@ -1459,7 +1462,7 @@
       if (!PS.saved) return;
       const sv = PS.saved;
       PS.saved = null;
-      G.visible = false;
+      G.visible = false; if (D && D.amah) D.amah.at(-1e3, 0, false);
       const NG = SH.nightGates; if (NG && typeof NG.release === "function") { try { NG.release(); } catch (_) {} }
       if (SH.demoHour) SH.demoHour.clear();
       if (sv.slaughter && SH.slaughterLayout) { try { SH.slaughterLayout.set(sv.slaughter); } catch (_) {} }   // PESACH_HANG_488: the layout given back

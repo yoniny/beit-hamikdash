@@ -131,6 +131,12 @@
       return K;
     };
     const rest = (K, sd) => { for (const s of sd ? [sd] : [1, -1]) armTo(K.arms[s], hangW(K.arms[s]), null, "rest", POLE_HANG[s]); };
+    // STROLL_702: הליכה של ממש - כל זרוע מתנדנדת לצד הגוף כנגד הרגל שמנגד, והרגליים פוסעות. ph - שלב הצעד (פסיעה בכל חצי מחזור); a - 0 עומד, 1 הולך. השיעור - בחירת מודל
+    const _sw = new Vector3();
+    const stroll = (K, ph, a) => {
+      if (!(a > 0) && !K.strolled) return; K.strolled = a > 0; const s = Math.sin(ph) * a;
+      for (const sd of [1, -1]) { const A = K.arms[sd]; armTo(A, hangW(A).add(_sw.set(0, 0.05 * Math.abs(s), sd * s * 0.36)), null, "rest", POLE_HANG[sd]); const F = K.feet[sd]; F.position.z = -sd * s * 0.3; F.position.y = a > 0 ? Math.max(0, -sd * Math.cos(ph)) * 0.09 * a : 0; }
+    };
     // where he stands: his feet (x, y, z), his face (yaw: 0 to +z, PI/2 to +x) and his lean forward; a point of the house in his frame and back
     // K.ease (לא חובה; 57-parah.js PARAH_WALKS_701): מי שמקומו מתחלף מרגע לרגע פוסע אל המקום החדש, ואינו קופץ אליו
     const stand = (K, x, y, z, yaw, lean) => { if (K.ease) [x, y, z, yaw] = K.ease(x, y, z, yaw); K.st = { x, y, z, yaw, lean: lean || 0 }; K.G.position.set(x, y, z); K.G.rotation.y = yaw; K.L.rotation.x = lean || 0; K.G.visible = true; if (K.bw) stoop(K, 0, 0); };   // (STAND_BENT_700: כל העמדה מתחילה זקופה; מי שכפוף - stoop אחריה)
@@ -270,5 +276,5 @@
     };
     // מקום על שפת המזרק בעולם (a - סביב הציר, מ־+z; -PI/2 - השפה הקדמית, אל הכלי מן היד)
     const mzLip = (mz, a, out) => { mz.updateMatrixWorld(true); return mz.localToWorld((out || new Vector3()).copy(mz.userData.lip(a))); };
-    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, stoop, stepOut, stoopFor, toArm, qArm, toL, toW, reach, reachL, handW, fwd, way, along, yawAt, softYaw, walkK, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
+    return { floorAt, fl, FLC, KF, KK, kohen, rest, stand, stoop, stepOut, stoopFor, toArm, qArm, toL, toW, reach, reachL, handW, fwd, way, along, yawAt, softYaw, walkK, stroll, armTo, RH, LH, POLE_HOLD, POLE_HANG, hangW, holdAt, holdMz, mzLip };
   }

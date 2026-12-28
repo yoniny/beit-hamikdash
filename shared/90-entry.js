@@ -1260,7 +1260,7 @@
     ent_pw.figs = ent_pw.figs || {};
     if (ent_pw.figs[K]) return (ent_pw.g = ent_pw.figs[K]);
     const g = new Group(); g.name = K === "kohen" ? "tm-walk-kohen" : "tm-pilgrim"; g.visible = false;
-    try { if (typeof tm_people === "function") tm_people(ctx).crowd(g, [[0, 0, 0]], K === "kohen" ? { y: 0, s: 1.45, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, name: "tm-walk-kohen-man" } : { y: 0, s: 1.45, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 1, exact: true, name: "tm-pilgrim-man" }); } catch (_) {}
+    try { if (typeof tm_people === "function") tm_people(ctx).crowd(g, [[0, 0, 0]], K === "kohen" ? { y: 0, s: 1.45, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, armsDown: true, name: "tm-walk-kohen-man" } : { y: 0, s: 1.45, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 1, exact: true, name: "tm-pilgrim-man" }); } catch (_) {}
     if (!g.children.length) {   // (without the kit: a plain robe and a head)
       const m = new MeshStandardMaterial({ color: 0x6e5034, roughness: 0.9 }), sk = new MeshStandardMaterial({ color: 0xc89b7b, roughness: 0.8 });
       const b = new Mesh(new LatheGeometry([[0.01, 0], [0.58, 0], [0.5, 0.6], [0.42, 1.6], [0.4, 2.3], [0.28, 2.6], [0.01, 2.62]].map(([r, y]) => new Vector2(r, y)), 18), m); g.add(b);
@@ -1424,7 +1424,17 @@
   // מצב הליכה בעיר דוד״; יוני, 25: ״ג״ - שניהם): תיבה מתחת לתמונה הקטנה - ״אתה ליד: <המקום>״ (המקום שבתפריט שנקודת המבט שלו הקרובה
   // ביותר להולך, עד שלושים אמה; רחוק מכולם - הקרוב שבהם, ״בדרך אל״), ורשימה ״התחל ללכת מ…״ של המקומות העיקריים של הבית: בחירה בה
   // מעבירה את ההולך לשם (המבט של המקום, ומשם ההליכה מתחילה מחדש)
-  const ENT_WALK_FROM = ["עיר דוד", "מעיין השילוח", "הר הבית", "שערי חולדה", "עזרת נשים", "העזרה", "החצר הפנימית", "החצר הגדולה", "המזבח", "שער ניקנור", "בית המוקד", "לשכת הגזית", "שווקי ירושלים", "בית המלך", "בית יער הלבנון", "גנת הוורדים"];
+  // CITY_SWITCH_702: אחרי שהעיר נדלקה או כבתה סביב ההולך - אם הוא תקוע (עומד במקום של בית או של קיר), הוא עובר אל המקום הפתוח הקרוב, ואם אין רצפה תחתיו - יורד אל הקרקע
+  function ent_walkCityFree(on) {
+    const W = ent_wm; if (!W.on) return;
+    try {
+      const CT = ctx.shared.cityToggle, q = on && CT && typeof CT.free === "function" ? CT.free(W.x, W.z) : null; if (q) { const yq = ent_walkerFloor(q[0], q[2], q[1] + WALK_UP); if (Number.isFinite(yq)) { W.x = q[0]; W.z = q[2]; W.fy = yq; } }
+      const y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP); if (Number.isFinite(y) && (!on || y < W.fy)) W.fy = y;
+      ent_walkerNear(W.x, W.z, W.fy, 1);
+      if (!ent_walkerClear(W.x, W.z, W.fy) || ent_walkerBarrier(W.x, W.z, W.fy)) { const f = ent_walkerFree(); if (f) { W.x = f[0]; W.z = f[1]; W.fy = f[2]; } }
+    } catch (_) {}
+  }
+  const ENT_WALK_FROM = ["עיר דוד", "ירושלים", "מעיין השילוח", "הר הבית", "שערי חולדה", "עזרת נשים", "העזרה", "החצר הפנימית", "החצר הגדולה", "המזבח", "שער ניקנור", "בית המוקד", "לשכת הגזית", "שווקי ירושלים", "בית המלך", "בית יער הלבנון", "גנת הוורדים"];
   function ent_walkWherePlaces() {
     if (ent_wm.wherePl) return ent_wm.wherePl;
     const out = [];
@@ -1460,6 +1470,21 @@
         { let n = 0; const go = () => { n++; const fl = typeof ctx.camFlying === "function" && ctx.camFlying(); if (fl && n < 60) { setTimeout(go, 200); return; } try { ent_walkModeSet(true); } catch (_) {} }; setTimeout(go, 600); }
       });
       el.appendChild(sel);
+      // CITY_SWITCH_702 (יוני, 28.12.2026, 09:32: ״תשאיר את הבתים האלו גם כמתג - ירושלים + מצב הליכה״): בתי ירושלים - מתג גם כאן, באמצע ההליכה (ctx.shared.cityToggle של כל בית:
+      // { label, title, get(), set(on) }). בכיבוי - מי שעומד בתוך בית יורד אל הקרקע; בהדלקה - מי שעומד במקום של בית יוצא אל המקום הפתוח הקרוב
+      const CT = ctx && ctx.shared && ctx.shared.cityToggle;
+      if (CT) {
+        const lab = document.createElement("label"), inp = document.createElement("input"), kn = document.createElement("span"), tx = document.createElement("span");
+        lab.id = "tm-walk-city"; lab.title = CT.title || ""; lab.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer;user-select:none";
+        inp.type = "checkbox"; inp.setAttribute("role", "switch"); inp.style.cssText = "position:absolute;opacity:0;width:1px;height:1px";
+        kn.style.cssText = "flex:none;position:relative;width:32px;height:18px;border-radius:9px;border:1px solid rgba(255,210,90,.8);box-sizing:border-box;transition:background .15s";
+        const dot = document.createElement("span"); dot.style.cssText = "position:absolute;top:2px;width:12px;height:12px;border-radius:50%;transition:right .15s,background .15s"; kn.appendChild(dot);
+        tx.textContent = CT.label; lab.append(inp, kn, tx);
+        const paint = ent_wm.cityPaint = () => { const v = !!CT.get(); if (inp.checked !== v) inp.checked = v; kn.style.background = v ? "#c9a227" : "rgba(240,228,200,.14)"; dot.style.right = v ? "16px" : "2px"; dot.style.background = v ? "#fff8e8" : "#cdbb8a"; };
+        lab.addEventListener("pointerdown", (e) => e.stopPropagation());
+        inp.addEventListener("change", (e) => { e.stopPropagation(); try { CT.set(inp.checked); ent_sol.t = -1e9; ent_walkCityFree(inp.checked); } catch (_) {} paint(); inp.blur(); if (ctx.requestRender) ctx.requestRender(); });
+        el.appendChild(lab); paint();
+      }
       document.body.appendChild(el);
     }
     if (!el) return;
@@ -1473,6 +1498,7 @@
       } }
     const tick = () => {
       const here = el.querySelector("#tm-walk-here"), P = ent_walkWherePlaces();
+      if (ent_wm.cityPaint) ent_wm.cityPaint();   // CITY_SWITCH_702
       let best = null, bd = Infinity;
       for (const p of P) { const d = Math.hypot(p.x - ent_wm.x, p.z - ent_wm.z); if (d < bd) { bd = d; best = p; } }
       if (here) here.textContent = best ? (bd <= 30 ? "אתה ליד: " : "בדרך אל: ") + best.title : "";

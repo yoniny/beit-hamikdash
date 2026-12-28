@@ -238,8 +238,8 @@
         // WALKERS_EAGER_700: הפעם הראשונה שהדמויות נראות (העלאת הצורות, והציור הראשון שלהן ושל צלן) - לא באמצע תעופה, אלא כשהיא נגמרת
         if (!Z.shown) { const fl = ctx.shared.isFlying; if (fl && fl()) continue; Z.shown = true; }
         for (const W of Z.W) {
-          W.K.G.visible = walkerShown(W);
-          if (meAt && W.K.G.visible && aside(meAt, Z, W, dt)) { W.ph += dt * 10; if (W.wait > 0 || W.tx == null || W.pv) { FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); if (W.pv) { W.pv = null; W.tx = null; W.wait = 0.4; } } }   // WALKERS_ASIDE_702
+          W.K.G.visible = walkerShown(W); if (W.sw > 0 && (W.wait > 0 || W.tx == null || W.pv)) { W.sw = Math.max(0, W.sw - dt * 3); W.ph += dt * 6.2 * W.sw; FKW.stroll(W.K, W.ph, W.sw); }
+          if (meAt && W.K.G.visible && aside(meAt, Z, W, dt)) { W.ph += dt * 5; W.sw = Math.min(1, (W.sw || 0) + dt * 5); FKW.stroll(W.K, W.ph, W.sw); if (W.wait > 0 || W.tx == null || W.pv) { FKW.stand(W.K, W.x, W.y, W.z, W.yaw, 0); if (W.pv) { W.pv = null; W.tx = null; W.wait = 0.4; } } }   // WALKERS_ASIDE_702
           if (W.wait > 0) { W.wait -= dt; if (W.wait <= 0) pick(Z, W); continue; }
           if (W.tx == null) { pick(Z, W); continue; }
           if (W.pv) {   // WALK_AHEAD_700: עומד עד שדרכו נבדקה - שתי קרניים בפריים לכל ההולכים יחד (מספר קבוע, לא תקציב זמן: הלקח של WALKERS_LAZY_700); לא בזמן תעופה; ומי שלא נבדק בתוך שנייה וחומש יוצא לדרכו כמו עד כאן
@@ -258,8 +258,8 @@
           W.yaw += dy * Math.min(1, dt * 4);
           const s = Math.min(v, d); W.x += dx / d * s; W.z += dz / d * s;
           const c = cellAt(Z, W.x, W.z); if (c >= 0 && Z.ok[c]) W.y = Z.h[c];
-          W.ph += dt * 14;
-          FKW.stand(W.K, W.x, W.y + Math.abs(Math.sin(W.ph)) * 0.04, W.z, W.yaw, 0);
+          W.ph += dt * 6.2; W.sw = Math.min(1, (W.sw || 0) + dt * 3);   // STROLL_702: פסיעה של אמה וחצי (עד כאן רעד מהיר, וידיים שאינן זזות)
+          FKW.stand(W.K, W.x, W.y + Math.abs(Math.sin(W.ph)) * 0.03, W.z, W.yaw, 0); if (W.sh !== false) FKW.stroll(W.K, W.ph, W.sw);
         }
       }
     });
