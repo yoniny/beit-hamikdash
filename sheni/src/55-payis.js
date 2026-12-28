@@ -518,12 +518,12 @@
       // PAYIS_NEAR_702 (M-022, הסריקה הכללית): עד עכשיו עמדה העין עשרים עד שלושים וחמש אמות מעל העיגול, והתקרבה רק באמצע הפייס - והמצנפת שנלקחת ומוחזרת,
       // האצבעות והמניין נראו כנקודות. עכשיו היא יורדת אל העיגול בתחילת כל פייס, ועומדת קרוב עד סופו; ובפייס של שלושה עשר היא מתרחקת מעט
       // כשמתחלקות העבודות, כדי שכל השמות ייראו
-      const camMokedIn = [[-18, 40, -80], [-18, 16.6, -65]], camMokedNear = [[-18, 29.5, -71.5], [-18, 16, -61.3]];   // into its holy half (the roofs are off)
+      const camMokedIn = [[-18, 40, -80], [-18, 16.6, -65]], camMokedNear = [[-18, 31, -72.2], [-18, 16.5, -61.4]];   // into its holy half (the roofs are off)
       const camMokedS = [[-7, 34, -45], [-15.5, 18, -56]];                   // before its gate to the court (PAYIS_EYE_G12: from the side and lower - from straight above the front step hid the torch-bearers as they came out of the wicket)
       const camCourt = [[30, 230, 170], [30, 16, 35]], fovCourt = 38;       // the court from high in the south: the way behind the house and by the south, and the way by the north-east and the east
       const camMeet = [[62, 52, -20], [81, 17, 18]];
       const gzCam = (e, l) => [[e[0], e[1], e[2] + GZD], [l[0], l[1], l[2] + GZD]];   // PAYIS_PLACE_603
-      const camGazit = gzCam([84.5, 28, -59.2], [85.3, 13.5, -70.4]), camGazitNear = gzCam([86.2, 24.5, -60.7], [86.3, 14.8, -68]), camGazit13 = gzCam([86.2, 26.5, -59.8], [86.3, 15.2, -67.8]), camGazitTags = gzCam([86.3, 32, -60], [86.3, 14.4, -65.8]);   // the ring; the winners' tags above the caption
+      const camGazit = gzCam([84.5, 28, -59.2], [85.3, 13.5, -70.4]), camGazitNear = gzCam([86.2, 26, -60], [86.3, 15.2, -67.9]), camGazit13 = gzCam([86.2, 26.5, -59.8], [86.3, 15.2, -67.8]), camGazitTags = gzCam([86.3, 32, -60], [86.3, 14.4, -65.8]);   // the ring; the winners' tags above the caption
       // the altar where the rows "מקום המזבח" and "מידות המזבח" now put it (40-altar.js): the ramp's middle line and its shift
       const PL = SH.altarPlace, adz = PL && PL.dz && typeof PL.dz[PL.current] === "number" ? PL.dz[PL.current] : 0;
       const yose = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), rx = 55.5 + (yose ? 2 : 0), rz = adz + (yose ? -4 : 0);
