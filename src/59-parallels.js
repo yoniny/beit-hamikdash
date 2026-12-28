@@ -1386,7 +1386,7 @@
           F.G.rotation.y = ry;
           if (F.fl) F.fl.scale.set(fl, 0.9 + 0.2 * Math.sin(t * 23 + F.lag * 3), fl);
         });
-        if (S && fnc(S.lights)) S.lights(SHL.run && t >= T.path1 - 1.2 && t < T.back0 + 2.4);
+        if (S && fnc(S.lights)) S.lights(SHL.run && t >= T.path1 - 2.8 && t < T.back0 + 2.4);   // SCAN_702 (M-019): העין מגיעה אל המעיין ב־path1 פחות 2.2, והאורות נדלקו רק שנייה אחריה - שתי שניות של תמונה שחורה
         // the Levite with the lyre at the spring: on its east, by the pool's corner, his face to the priest (seen behind him from the eye)
         const lvOn = !!S && t >= T.path1 - 1 && t < T.back0 + 1.6;
         D2.lev.visible = lvOn;
@@ -1453,7 +1453,8 @@
         return [
           [0, [118, 15, 18], [96, 9.5, 0]], [3.4, [119, 14.5, 16], [97, 9, 0]], [T.walk0 + 1.6, [150, 17, 26], [122, 4, 0]], [T.out1 - 1.2, [196, 15, 24], [224, 4, 0]],
           [T.out1 + 0.8, [244, 12, 13], [224, 5, 0]], [T.decl1, [242, 13, 14], [224, 5, 0]],
-          off(T.decl1 + 1.6, [24, 18, 30]), off(T.decl1 + 4.0, [10, 26, 44]), off(T.east1 - 1.4, [26, 32, 30]),   // round the courts, from high in the south (over their chambers, 26)
+          // SCAN_702 (M-019): מאחוריהם, ממזרח ומלמעלה, לאורך הדרך. עד כאן מדרום - ובית הכנסת שבהר הבית (x 150, z 115) עמד בין העין לבינם, וארבע שניות נראה גגו בלבד
+          off(T.decl1 + 1.6, [32, 20, 6]), off(T.decl1 + 3.2, [32, 22, 5]), off(T.decl1 + 4.8, [30, 23, 8]), off(T.east1 - 1.4, [20, 27, 25]),
           [T.east1, [-128, 26, 24], [-152, 3, 0]], [T.east1 + 1.4, [-178, 12, 38], [-195, -15, 0]], [T.steps1, [-256, -12, 26], [-234, -27, 2]],   // out by the west gate, over its wall (20), down its ramp (RAMP13_420: 84 amot)
           off(T.steps1 + 3, [-22, 18, 30]), off(T.steps1 + 7, [-22, 18, 30]), off(T.steps1 + 10, [-24, 16, 26]),   // southward, west of the terrace and the city, before them
           // the spring (as the Second Temple's: the cliff, the opening and the pool at a man's height; the filling closer, from the side)
@@ -1463,8 +1464,9 @@
           [T.fill1 + 0.6, kp(3.6, sy + 7.5, -7.5), kp(-0.4, M - 0.8, -0.4)],   // up from the pool's side first - over the crowd round it
           off(T.back0 + 1.2, [9, 12, 13]),   // he turns back with the full flask
           off(T.back0 + 3.2, [-24, 20, -40]), off(T.back0 + 7.5, [-24, 20, -40]),   // northward: before them, looking back at them
+          off(T.back0 + 9.6, [-30, 18, -34]), off(T.backS - 1.7, [-36, 17, -20]),   // SCAN_702 (M-019): ועמם עד מרגלות הכבש. עד כאן עברה העין לשם לבדה, ושלוש שניות נראתה קרקע ריקה
           [T.backS - 0.6, [-256, -12, 26], [-234, -27, 2]], [T.back1 - 0.4, [-190, 8, 22], [-150, 2, 0]],
-          off(T.back1 + 0.9, [26, 44, 74]), off(T.back1 + 3.2, [26, 44, 74]), off(T.wg0 - 1.2, [22, 30, 52]),   // across the great court, from high in the south-east
+          off(T.back1 + 0.9, [22, 34, 54]), off(T.back1 + 3.2, [24, 32, 50]), off(T.wg0 - 1.4, [32, 28, 24]),   // across the great court, from high in the south-east   // SCAN_702 (M-019): קרוב יותר (עד כאן תשעים אמה מהם)
           [T.wg0 - 0.2, [40, 17, 120], [40, 4, 92]], [T.wg1 - 0.4, [40, 15.5, 110], [40, 7.5, 73]], [T.blow1, [40, 15.4, 109], [40, 7.6, 73.2]],   // LIB_CAM_503 (הסריקה: ״מבט בתוך קיר״ בשער המים): מדרום, על ציר הכבש - עד עכשיו מדרום־מזרח (56, 96), וכותל עמד לפניו
           [T.blow1 + 1.0, [72, 34, 92], [48, 6, 60]], [T.blow1 + 1.5, [74, 32, 66], [55, 8, 52]],   /* LIB_WALL_700 (הצילום בשנייה 200: העין עברה בתוך כותל החצר הפנימית - z 65..70, עד גובה 26): מעל הכותל, ורק בתוך החצר יורדת */
           [T.in1 - 0.8, [76, 18, A1[1] + 18], [57, 8, A1[1] + 8]], [T.ramp1 - 1.0, [72, 22, A1[1] - 2], [57, 13, A1[1] - 12]],
