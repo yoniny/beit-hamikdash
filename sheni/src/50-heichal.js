@@ -2623,6 +2623,7 @@
     // 1.9.2 (the user: "כל ההדגמות יותר איטיות"): every demonstration runs at SLOW of its written timing - the walk, the doors, the
     // captions and the sounds alike (all of them are written in "demo seconds"; the clocks below divide the real time by SLOW)
     const SLOW = ctx2.shared.demoSlow || (ctx2.shared.demoSlow = 1.5);
+    //@@include cap-read
     const DEMO_STOPS = ctx2.shared.demoStops || (ctx2.shared.demoStops = []);   // 90-entry.js stopDemos: any switch stops these first
     const DW = (() => {
       const LEAD = 1.4;
@@ -2783,6 +2784,7 @@
         LEAD,
         run(keys, caps, onEnd, events, opt) {
           stop();
+          caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702
           const cam = ctx2.camera, c = ctx2.controls;
           const k0 = [0, cam ? cam.position.toArray() : keys[0][1], c && c.target ? c.target.toArray() : keys[0][2]];
           if (cam && cam.isPerspectiveCamera) { fov0 = cam.fov; setFov(66); }
@@ -5984,8 +5986,11 @@
             const u = L2 > 1e-9 ? ((b0[0] - a[0]) * vx + (b0[1] - a[1]) * vz) / L2 : -1;
             if (u >= 0 && u <= 1 && Math.hypot(a[0] + vx * u - b0[0], a[1] + vz * u - b0[1]) < 0.35) { wayOut.push(b0); break; }
             wayOut.push(b);
+        // SCAN_702 (B-034): שתי הכתוביות על הצבירה (מן הצד הפנימי של המחתה אל עצמו) הוצגו שנייה וחצי כל אחת, והצבירה עצמה עברה בשנייה ושבע עשיריות. עכשיו הוא צובר לאט:
+        // חמש שניות כתובות יותר (HEAP_ADD), ורק עשן דק עולה מן הגחלים; אחריה עולה עמוד העשן, וכל מה שאחריו זז עמו
+        const HEAP_ADD = 5;
           }
-          const I = { s0, sg, tin, tArr, rel: tArr + 1.6, pl1: tArr + 3, hp0: tArr + 8, pour: tArr + 9.6, hp1: tArr + 11.5, wt1: tArr + 22.5 };   // SMOKE_STAFF_701: ממתין חמש שניות וחצי יותר - עד שהבית מתמלא, שלב אחר שלב
+          const I = { s0, sg, tin, tArr, rel: tArr + 1.6, pl1: tArr + 3, hp0: tArr + 8, pour: tArr + 9.6, pd: 1.7 + HEAP_ADD, hp1: tArr + 11.5 + HEAP_ADD, wt1: tArr + 22.5 + HEAP_ADD };   // SMOKE_STAFF_701: ממתין חמש שניות וחצי יותר - עד שהבית מתמלא, שלב אחר שלב
           I.out = lin(wayOut, 1.6, I.wt1); I.b0t = I.out[I.out.length - 1][0];
           I.tOpen = (I.out.find((q) => q[1] > -46.0) || I.out[I.out.length - 1])[0];
           INS[k] = I;
@@ -6006,7 +6011,7 @@
           const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
           KEYS[k] = K.slice(0, iH + 1).concat(inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
           { const L = KEYS[k][KEYS[k].length - 1]; KEYS[k].push([L[0] + 6, L[1], L[2]]); }   // (his short prayer, with its caption)
-          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.pour + 0.2, C_HEAP], [I.pour + 1.2, C_HEAP2], [I.hp1 + 0.3, C_UP], [I.hp1 + 4.6, C_DOWN], [I.hp1 + 8.6, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
+          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.hp0 + 2.5, C_HEAP], [I.pour + 4.3, C_HEAP2], [I.hp1 + 0.3, C_UP], [I.hp1 + 4.6, C_DOWN], [I.hp1 + 8.6, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
         }
         // AMAH_GAP_700 (יוני, 22 ב): בין שתי הפרוכות אמה שלמה, והוא הולך ביניהן ישר - גם בדרכו החוצה (בטיוטה, PAN_CLEAR_700 (ז), גופו הוסב לצד)
         const corr7 = (o) => o;
@@ -6027,10 +6032,10 @@
           spoonPut.visible = t >= I.hp0 + 0.6;
           heapOn.visible = false;   // POWDER_700: the heap is the row of powder (POW)
           if (t >= I.hp1) for (const m of POW) m.visible = true; else if (t < I.pour) for (const m of POW) m.visible = false;
-          const hfOn = t >= I.pl1 + 2.0 && t < I.pour + 1.7;   // POWDER_700: until the last of it has run out
+          const hfOn = t >= I.pl1 + 2.0 && t < I.pour + I.pd;   // POWDER_700: until the last of it has run out
           handful.visible = hfOn;
-          const s = t - (I.pour + 0.6), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];
-          smokeC.opacity = smokeM.opacity = s > 0 ? 0.95 * Math.min(1, s / 0.6) : 0;
+          const s = t - (I.hp1 - 1.3), s0 = Math.max(s, Math.min(0.3, (t - I.pour - 0.6) * 0.15)), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];   // (s0 - בשעת הצבירה: עשן דק, נמוך)
+          smokeC.opacity = smokeM.opacity = s0 > 0 ? 0.95 * Math.min(1, s0 / 0.6) : 0;
           // (כשהעין בתוך קודש הקדשים - בלי בדיקת עומק: הכתלים חתכו את הפתיתים שאצלם בקו ישר; מבחוץ - עם בדיקה, שלא ייראו דרך הפרוכת)
           { const cx = ctx2.camera ? ctx2.camera.position.x : 0, inn = cx < -46 && cx > -65; if (smokeM.depthTest === inn) { smokeM.depthTest = !inn; smokeM.needsUpdate = true; } }
           // SMOKE_STAFF_701
@@ -6038,8 +6043,8 @@
           for (const P of SMK) {
             const s1 = s - SMK_T[P.k];
             if (P.k === 0) {   // העמוד: ראשו עולה עד התקרה, והפתיתים שבו עולים ואינם פוסקים
-              const f = (s / RISE + P.d) % 1, top = cl1(s / RISE);
-              P.m.visible = s > 0 && f <= top;
+              const f = (((s / RISE + P.d) % 1) + 1) % 1, top = cl1(s0 / RISE);
+              P.m.visible = s0 > 0 && f <= top;
               if (P.m.visible) { const w = 0.1 + 0.28 * f, z2 = 0.7 + P.r * 1.5 * f + 0.3; P.m.position.set(ho[0] + Math.sin(P.a + s * 1.3) * w, ho[1] + (SMK_TOP - ho[1]) * f, ho[2] + Math.cos(P.a + s * 1.1) * w); P.m.scale.set(z2, z2 * 1.5, 1); }
               continue;
             }
@@ -6076,7 +6081,7 @@
               handful.scale.set(k, 0.6 * k, k);
               for (const G of GRAINS) { G.m.visible = on; if (on) { const f = ((t * 2.2 + G.ph) % 1); G.m.position.set(ST - 0.52 - 0.1 * f + (G.ph - 0.5) * 0.03, y0 + 1.95 - 0.1 * f, 0.11 - 0.08 * f); } } }
           } else if (t < I.hp1) {   // POWDER_700: he bends over the pan, and from its far end toward himself lets the incense run from between his hands onto the coals
-            const u = (t - I.hp0) / (I.hp1 - I.hp0), b = Math.min(1, u * 3) * Math.min(1, (1 - u) * 6), sw = Math.min(1, Math.max(0, (t - I.pour) / 1.7));
+            const b = Math.min(1, (t - I.hp0) / 1.17) * Math.min(1, (I.hp1 - t) / 0.58), sw = Math.min(1, Math.max(0, (t - I.pour) / I.pd));
             o.lean = 0.6 * b; o.base = "hold"; o.props = { r: null, l: t < I.hp0 + 0.6 ? pr.l : null };
             const hx = t < I.pour ? ST - 0.7 - (ST - 0.7 - POW_FAR) * b : POW_FAR + (POW_NEAR - POW_FAR) * sw, hy = (t < I.pour ? y0 + 1.85 - (y0 + 1.85 - (KK_TOP + 0.42)) * b : KK_TOP + 0.42);
             o.armR = { p: [hx + 0.05, hy, -0.07], w: 1 }; o.armL = { p: [hx + 0.05, hy + 0.05, 0.09], w: 1 };
