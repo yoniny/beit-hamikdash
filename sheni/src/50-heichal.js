@@ -2686,8 +2686,11 @@
         while (i < n - 2 && t > keys[i + 1][0]) i++;
         const u = (t - keys[i][0]) / Math.max(1e-6, keys[i + 1][0] - keys[i][0]);
         if (i === 0) { const e = u * u * (3 - 2 * u), a = keys[0][k], b = keys[1][k]; return [0, 1, 2].map((q) => a[q] + (b[q] - a[q]) * e); }
+        // CUT_HARD_702 (GATE_PLAN_702): חיתוך (tCut: עד חלק עשרים של שנייה, אל מקום רחוק) אינו תעופה: עד חציו המבט הראשון, ומשם השני. עד כאן עברה העין ארבע־חמש תמונות בתוך הכתלים. ומשני צדיו אין העקומה מושכת אל המבט שמעבר לו
+        const cut = (j) => j > 0 && j < n - 1 && keys[j + 1][0] - keys[j][0] <= 0.06 && Math.hypot(keys[j + 1][1][0] - keys[j][1][0], keys[j + 1][1][1] - keys[j][1][1], keys[j + 1][1][2] - keys[j][1][2]) > 6;
+        if (cut(i)) return (u < 0.5 ? keys[i] : keys[i + 1])[k].slice();
         const P = (j) => keys[Math.max(1, Math.min(n - 1, j))][k];
-        return crc(P(i - 1), P(i), P(i + 1), P(i + 2), u);
+        return crc(cut(i - 1) ? P(i) : P(i - 1), P(i), P(i + 1), cut(i + 1) ? P(i + 1) : P(i + 2), u);
       };
       // WALK_SOFT_204 (the user, 12.11.2026 02:14: "המצלמה במסיבה כשהיא פונה שמאלה/ימינה זווית המעבר יותר חלקה ולא ריצה מוזרה של
       // המצלמה ... בעיה זו קיימת גם בפשפשים"): until 2.0.3 the look POINT went by a curve from key to key - at a corner it swept from far
@@ -3688,6 +3691,18 @@
       // heichal's floor, the outer from over the doorway; then down to the eye again - R. Yehuda: a look at the north reveal, where the two
       // folded doors lie in the wall's thickness, 2.5 and 2.5 with half an amah of jamb at each end. The eye keeps clear of the turning leaves.
       const tCut = (t, a, b) => [[t - 0.1, a[0], a[1]], [t - 0.05, a[0], a[1]], [t, b[0], b[1]], [t + 0.05, b[0], b[1]]];   // GATE_TOP_702: חיתוך בין שני מבטים
+      // GATE_PLAN_702 (יוני, 29.12.2026, 14:22, על המבט מלמעלה: ״בטוח שרואים מספיק? או שצריך ליצור מבט כמו בגרסה 7.0.1 ואחורה?״): מבט־על ישר, חתוך בגובה ראשי הדלתות: המשקוף, הקיר שמעל הפתח והתקרות
+      // אינם מצוירים (המישור הקרוב של העדשה עומד שם), ורואים את עובי הכותל, את הכנפיים הנשכבות עליו ואת הכהן שביניהן. המזרח למעלה. עד כאן עמדה העין מתחת לתקרה, והקיר שמעל הפתח מילא שליש מן התמונה.
+      // PLAN_H - גובה העין מעל הרצפה, PLAN_CUT - גובה החתך, PLAN_FOV - זווית העדשה; planG - פני החתך של הכתלים, מקווקווים. הגבהים והצבע - בחירת מודל
+      const PLAN_H = 60, PLAN_CUT = 19.65, PLAN_FOV = 20.5, planV = (x, up) => [[x - 0.7, F + up + PLAN_H, 0], [x, F + up, 0]];
+      const planG = new Group(); planG.name = "gatePlan"; planG.visible = false; planG.userData.noPick = true; g.add(planG);
+      { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"); c.fillStyle = "#e2d3b0"; c.fillRect(0, 0, 64, 64); c.strokeStyle = "#b59b68"; c.lineWidth = 2; for (const o of [-64, -32, 0, 32, 64]) { c.beginPath(); c.moveTo(o, 64); c.lineTo(o + 64, 0); c.stroke(); }
+        const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = RepeatWrapping; tx.colorSpace = SRGBColorSpace; tx.anisotropy = 4; const mt = new MeshBasicMaterial({ map: tx });
+        for (const sd of [1, -1]) for (const [x0, x1, z0, z1] of [[-4.5, 1.5, 5, 17], [-17, -4.5, 9.4, 17]]) { const q = new PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), u = q.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * (x1 - x0) / 1.4, u.getY(i) * (z1 - z0) / 1.4); const m = new Mesh(q, mt); m.position.set((x0 + x1) / 2, F + PLAN_CUT - 0.12, sd * (z0 + z1) / 2); m.userData.noPick = true; m.raycast = () => {}; planG.add(m); } }
+      let planS = null;
+      const planCut = () => { const cam = ctx2.camera; if (!cam || !cam.isPerspectiveCamera) return; const up = OTK.on ? 6 : 0, on = G.t0 >= 0 && DW.on && cam.position.y > F + up + PLAN_H - 3 && Math.abs(cam.position.z) < 2;
+        if (on) { const nr = cam.position.y - F - up - PLAN_CUT; if (!planS) { planS = { near: cam.near, fov: cam.fov }; cam.fov = PLAN_FOV; cam.near = 0; cam.userData.planCut = true; planG.position.y = up; planG.visible = true; } if (Math.abs(cam.near - nr) > 0.005) { cam.near = nr; cam.updateProjectionMatrix(); } }   // (החתך עומד במקומו גם כשהעין זזה מעט)
+        else if (planS) { cam.near = planS.near; cam.fov = planS.fov; planS = null; cam.updateProjectionMatrix(); cam.userData.planCut = false; planG.visible = false; } };
       const WALKK = {
         tk: [
           [0.0, [-15, YE, 1.0], [-4.5, F + 3.0, -0.3]],
@@ -3705,8 +3720,8 @@
           // הכנפיים; אחר כך מלמעלה, הכנפיים נשכבות על עובי הכותל; ובסוף שוב מול הפתח. הכנפיים החיצונות נחות לאט יותר (secondPair), וכל מה שאחריהן - שתי שניות אחר כך
           [9.4, [-12.2, F + 8.8, 3.2], [-1.3, F + 2.8, -0.7]],
           [10.7, [-12.0, F + 8.7, 3.0], [-1.3, F + 2.8, -0.7]],
-          [11.9, [-7.6, F + 25.5, 0.6], [-1.9, F + 2.0, -0.1]],
-          [14.7, [-7.4, F + 25.0, 0.5], [-1.9, F + 2.0, -0.1]],
+          ...tCut(11.0, [[-12.0, F + 8.7, 3.0], [-1.3, F + 2.8, -0.7]], planV(-2.9, 0)), [11.4, ...planV(-2.9, 0)], [14.4, ...planV(-2.9, 0)],   // GATE_PLAN_702
+          ...tCut(14.8, planV(-2.9, 0), [[-10.8, F + 6.6, 1.9], [-0.7, F + 4.1, 0.5]]),
           [16.1, [-10.8, F + 6.6, 1.9], [-0.7, F + 4.1, 0.5]],
           [19.6, [-10.2, F + 5.6, 1.4], [-0.4, F + 4.4, 0.8]]
         ],
@@ -3717,8 +3732,8 @@
           [4.8, [-3.0, F + 11, 4.0], [0.2, F + 2.6, -1.3]],     // GATE_EYE_G12: lower and nearer, the priest seen whole between the doors
           [8.6, [-3.0, F + 11, 4.0], [0.2, F + 2.6, -1.3]],
           [9.7, [4.4, F + 9.2, 2.0], [-3.2, F + 3.2, -0.6]],   // GATE_OPEN_702: מן האולם, דרך הדלתות החיצונות שכבר נפתחו: הפנימיות מתקפלות אליו לשניים, וההיכל נגלה ביניהן
-          ...tCut(11.0, [[4.4, F + 9.0, 1.9], [-3.2, F + 3.2, -0.6]], [[-7.6, F + 25.5, 0.6], [-2.2, F + 2.0, -0.1]]),   // GATE_TOP_702: מצד ההיכל (באולם הנברשת מסתירה), ולכן בחיתוך ולא בתעופה דרך הכותל
-          [14.8, [-7.4, F + 25.0, 0.5], [-2.2, F + 2.0, -0.1]],
+          ...tCut(11.0, [[4.4, F + 9.0, 1.9], [-3.2, F + 3.2, -0.6]], planV(-1.9, 0)), [11.4, ...planV(-1.9, 0)], [14.4, ...planV(-1.9, 0)],   // GATE_PLAN_702
+          ...tCut(14.9, planV(-1.9, 0), [[-1.5, YE + 0.6, 3.6], [-1.5, F + 4.0, -5.6]]),
           [16.8, [-1.5, YE + 0.6, 3.6], [-1.5, F + 4.0, -5.6]],
           [18.4, [-6.0, YE, 0.6], [-24, F + 4.5, 0]],
           [19.6, [-10.5, YE, 0], [-31, F + 4.5, 0]]
@@ -3737,8 +3752,8 @@
           [8.4, [-13, F + 16, 8.0], [-6.0, F + 8.0, -1.2]],
           [9.4, [-12.2, F + 14.2, 3.2], [-1.3, F + 8.6, -0.7]],   // GATE_OPEN_702
           [10.7, [-12.0, F + 14.1, 3.0], [-1.3, F + 8.6, -0.7]],
-          [11.9, [-7.6, F + 31.5, 0.6], [-1.9, F + 8.0, -0.1]],   // GATE_TOP_702
-          [14.7, [-7.4, F + 31.0, 0.5], [-1.9, F + 8.0, -0.1]],
+          ...tCut(11.0, [[-12.0, F + 14.1, 3.0], [-1.3, F + 8.6, -0.7]], planV(-2.9, 6)), [11.4, ...planV(-2.9, 6)], [14.4, ...planV(-2.9, 6)],   // GATE_PLAN_702
+          ...tCut(14.8, planV(-2.9, 6), [[-10.8, F + 12.2, 2.3], [-0.7, F + 9.7, 0.5]]),
           [16.1, [-10.8, F + 12.2, 2.3], [-0.7, F + 9.7, 0.5]],
           [21.6, [-10.2, F + 11.2, 2.0], [-0.4, F + 10.0, 0.8]]
         ],
@@ -3749,8 +3764,8 @@
           [4.8, [-3.0, F + 17, 4.0], [0.2, F + 8.6, -1.3]],
           [8.6, [-3.0, F + 17, 4.0], [0.2, F + 8.6, -1.3]],
           [9.7, [4.4, F + 15.0, 2.0], [-3.2, F + 9.2, -0.6]],   // GATE_OPEN_702
-          ...tCut(11.0, [[4.4, F + 14.8, 1.9], [-3.2, F + 9.2, -0.6]], [[-7.6, F + 31.5, 0.6], [-2.2, F + 8.0, -0.1]]),   // GATE_TOP_702
-          [14.8, [-7.4, F + 31.0, 0.5], [-2.2, F + 8.0, -0.1]],
+          ...tCut(11.0, [[4.4, F + 14.8, 1.9], [-3.2, F + 9.2, -0.6]], planV(-1.9, 6)), [11.4, ...planV(-1.9, 6)], [14.4, ...planV(-1.9, 6)],   // GATE_PLAN_702
+          ...tCut(14.9, planV(-1.9, 6), [[-1.5, F + 9.8, 3.6], [-1.5, F + 10.0, -5.6]]),
           [16.8, [-1.5, F + 9.8, 3.6], [-1.5, F + 10.0, -5.6]],
           [18.4, [-3.6, F + 9.2, 0.6], [-13, F + 5.0, 0]],
           [19.6, [-3.8, F + 9.2, 0.3], [-15, F + 4.5, 0]],
@@ -3989,6 +4004,7 @@
         KOH.pose(o);
       }
       ctx2.animated.push(() => {
+        planCut();   // GATE_PLAN_702
         if (G.t0 < 0) return;
         if (G.pausedAt != null) return;   // DEMO_PAUSE_207
         const e = (performance.now() - G.t0) / 1000 / SLOW;

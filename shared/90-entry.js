@@ -5754,7 +5754,7 @@
     if (!controls) return;
     const d = camera.position.distanceTo(controls.target);
     const n = Number.isFinite(d) ? Math.max(CAM_NEAR_MIN, Math.min(CAM_NEAR_MAX, d * 0.2)) : CAM_NEAR_MAX;
-    if (Math.abs(n - camera.near) > camera.near * 0.05) {
+    if (!camera.userData.planCut && Math.abs(n - camera.near) > camera.near * 0.05) {   // (planCut: מבט־על חתוך - המישור הקרוב הוא החתך; GATE_PLAN_702)
       camera.near = n;
       camera.updateProjectionMatrix();
     }
