@@ -258,7 +258,9 @@
   // הולכים לאורך רחוב: דמויות שלמות (fig-kit), הלוך וחזור, כל אחת בצד שלה; מפנות מקום למי שהולך במצב הליכה. o: { kit, G, pts, y(x, z), n, lanes, robes, R, center }
   function tm_cityWalkers(ctx, o) {
     const FK = o.kit, P = o.pts, SL = [0]; if (!FK) return null; for (let i = 1; i < P.length; i++) SL.push(SL[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const LEN = SL[SL.length - 1], W = [];
-    const at = (s) => { let i = 0; while (i < SL.length - 2 && s > SL[i + 1]) i++; const a = P[i], b = P[i + 1], u = (s - SL[i]) / (SL[i + 1] - SL[i] || 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[0] - a[0], b[1] - a[1])]; };
+    const on = (s) => { let i = 0; while (i < SL.length - 2 && s > SL[i + 1]) i++; const a = P[i], b = P[i + 1], u = (s - SL[i]) / (SL[i + 1] - SL[i] || 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    // (M-087: הכיוון - מאמה וחצי לפניו אל אמה וחצי אחריו, כדי שבפינת הרחוב הוא יפנה בהדרגה; עד כאן זז שם הצידה בבת אחת)
+    const at = (s) => { const p = on(s), a = on(Math.max(0, s - 1.5)), b = on(Math.min(LEN, s + 1.5)); return [p[0], p[1], Math.atan2(b[0] - a[0], b[1] - a[1])]; };
     for (let i = 0; i < o.n; i++) { const K = FK.kohen(i + 3, (o.name || "cityWalker") + i, o.robes[i % o.robes.length]); K.G.traverse((m) => { m.userData.walkNot = true; }); W.push({ K, s: LEN * ((i * 0.37 + 0.05) % 1), dir: i % 2 ? 1 : -1, v: 2.4 + (i % 3) * 0.25, ph: i, o: o.lanes[i % o.lanes.length], lane: o.lanes[i % o.lanes.length], yaw: null }); }
     let last = null; const cw = new Vector3(), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), mx = Math.max(...o.lanes);
     ctx.animated.push((ms) => {
@@ -266,7 +268,7 @@
       cam.getWorldPosition(cw); const S = ctx.shared, near = Math.hypot(cw.x - o.center[0], cw.z - o.center[1]) < LEN / 2 + 260 && !(o.busy !== false && (S.demoStops || []).some((d) => { try { return !!(d && d.running && d.running()); } catch (_) { return false; } })), fl = S.isFlying && S.isFlying(), wm = S.walkMode && S.walkMode.on && S.walkMode.at ? S.walkMode.at() : null;
       for (const w of W) {
         const show = near && !(fl && !w.K.G.visible); w.K.G.visible = show; if (!show) continue;   // (לא מופיעים באמצע תעופה)
-        w.s += w.dir * w.v * dt; if (w.s > LEN - 1) { w.s = LEN - 1; w.dir = -1; } else if (w.s < 1) { w.s = 1; w.dir = 1; }
+        w.s += w.dir * w.v * dt; if (w.s > LEN - 1) { w.s = LEN - 1; w.dir = -1; w.o = -w.o; } else if (w.s < 1) { w.s = 1; w.dir = 1; w.o = -w.o; }   // (M-087: בסוף הרחוב הוא פונה וחוצה אל הצד השני בהליכה; עד כאן קפץ לשם - שתיים עד ארבע אמות בבת אחת)
         const [x, z, yw] = at(w.s), sd = w.dir, cy = Math.cos(yw) * sd, sy = Math.sin(yw) * sd; let want = w.lane;
         if (wm) { const dx = wm[0] - x, dz = wm[2] - z, al = dx * sy + dz * cy, sde = dx * cy - dz * sy; if (al > -1.5 && al < 6 && Math.abs(sde - w.o) < 1.7) want = sde > mx * 0.5 ? Math.max(-mx, sde - 2.1) : Math.min(mx + 0.4, sde + 2.1); }
         const o0 = w.o; w.o += Math.max(-dt * 2.6, Math.min(dt * 2.6, want - w.o)); const X = x + cy * w.o, Z = z - sy * w.o, goal = (sd > 0 ? yw : yw + Math.PI) + Math.atan2(w.o - o0, Math.max(0.01, w.v * dt)) * (dt > 0 ? 0.7 : 0);
