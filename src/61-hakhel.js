@@ -47,7 +47,7 @@
     let FK = null, men = null;
     const make = () => { if (!men) { FK = tm_figKit(ctx, ark_kit(), G); men = FK ? [0, 1].map((i) => FK.kohen(6 + i * 3, "mechonaMan" + (i + 1), null)) : []; } return men; };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (k) => { k = cl(k); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
-    const HF = 2.0, PL = 2.66, PS = 2.86, S1 = 1.0, end = (m) => m.t0 + m.dur;   // חצי רוחב המכונה; מקום המושך ומקום הדוחף ממרכזה; כל אחד לצדו
+    const HF = 2.0, PL = 2.66, PS = 3.22, S1 = 1.0, end = (m) => m.t0 + m.dur;   // חצי רוחב המכונה; מקום המושך ומקום הדוחף ממרכזה; כל אחד לצדו
     const C1 = [end(mv[1]) - 0.5, mv[2].t0 + 0.35], T3 = [mv[3].t0 - 1.1, mv[3].t0 - 0.2], C2 = [end(mv[3]) - 0.3, mv[4].t0 + 0.35];
     const HOLD = [[mv[0].t0 - 0.7, end(mv[0]) + 0.4], [mv[1].t0 - 0.6, C1[0] + 0.1], [C1[1] - 0.2, end(mv[2]) + 0.4], [mv[3].t0 - 0.25, C2[0] + 0.1], [C2[1] - 0.2, end(mv[4]) + 0.5]];
     const W1 = [[[-S1, -PL], [-2.95, -2.95], [-2.95, 0], [-PS, S1]], [[S1, -PL], [-1.6, -2.95], [-2.95, -2.6], [-PS, -S1]]], W2 = [[[-PL, S1], [-2.95, 0], [-2.8, -2.8], [-S1, -PS]], [[-PL, -S1], [-2.9, -2.9], [-0.6, -3.0], [S1, -PS]]];
@@ -60,6 +60,12 @@
       return [i ? S1 : -S1, -PS, 0, 2];
     };
     const V = [new Vector3(), new Vector3(), new Vector3(), new Vector3()], AX = new Vector3(), WD = new Vector3();
+    // הדוחף: כף פתוחה על דופן המכונה - האצבעות למעלה, והכף לפניו (בערכה: האצבעות ‎-y, והכף פונה אל הגוף, בזווית 0.95)
+    const PQ = {}, pushQ = (sd) => {
+      if (PQ[sd]) return PQ[sd]; const f0 = new Vector3(0, -1, 0), p0 = new Vector3(-Math.sin(sd * 0.95), 0, -Math.cos(0.95)), u = new Vector3(0, Math.cos(0.22), -Math.sin(0.22)), w = new Vector3(0, Math.sin(0.22), Math.cos(0.22));
+      const A = new Matrix4().makeBasis(f0, p0, new Vector3().crossVectors(f0, p0)).transpose(), B = new Matrix4().makeBasis(u, w, new Vector3().crossVectors(u, w)); return (PQ[sd] = { u, w, q: new Quaternion().setFromRotationMatrix(B.multiply(A)) });
+    };
+    const push = (K, sd, C) => { const R = pushQ(sd), FS = FK.KF.FS; FK.armTo(K.arms[sd], V[3].copy(C).addScaledVector(R.u, -0.07 * FS).addScaledVector(R.w, -0.02 * FS), R.q, "flat", FK.POLE_HOLD[sd]); };
     let was = false, gone = [0, 0], lastT = -1, lp = [null, null];
     const step = () => {
       const on = !M.demo.home; if (!on) { if (was) { was = false; lastT = -1; for (const K of men || []) K.G.visible = false; } return; }
@@ -72,10 +78,10 @@
         const ph = Math.PI * gone[i] / 1.75, w = q[3] ? hold : 0;
         FK.stand(K, x, p.y + Math.abs(Math.sin(ph)) * 0.035 * a, z, q[2], w * (q[3] === 2 ? 0.15 : 0.11)); FK.stroll(K, ph, a);
         if (w > 0) for (const sd of q[3] === 2 ? [1, -1] : [i ? 1 : -1]) {
-          const A = K.arms[sd], f0 = V[0].copy(A.W), hw = q[3] === 2 ? FK.fwd(x, z, q[2], PS - HF - 0.05, sd * 0.31) : FK.fwd(x, z, q[2], -(PL - HF - 0.05), sd * 0.24);
-          FK.toL(K, V[1].set(hw[0], p.y + (q[3] === 2 ? 2.52 : 1.6), hw[1]), V[2]);
-          FK.holdAt(K, sd, V[2], AX.set(-sd, 0, 0), q[3] === 2 ? WD.set(0, 0.42, -0.9) : WD.set(0, 0.72, 0.7), "fist", V[3]);
-          if (w < 0.999) { const u = sm(w); f0.lerp(A.W, u); FK.armTo(A, f0, null, u > 0.6 ? "fist" : "rest", u > 0.5 ? FK.POLE_HOLD[sd] : FK.POLE_HANG[sd]); }
+          const A = K.arms[sd], f0 = V[0].copy(A.W), hw = q[3] === 2 ? FK.fwd(x, z, q[2], PS - HF, sd * 0.34) : FK.fwd(x, z, q[2], -(PL - HF - 0.05), sd * 0.24);
+          FK.toL(K, V[1].set(hw[0], p.y + (q[3] === 2 ? 2.28 : 1.6), hw[1]), V[2]);
+          if (q[3] === 2) push(K, sd, V[2]); else FK.holdAt(K, sd, V[2], AX.set(-sd, 0, 0), WD.set(0, 0.72, 0.7), "fist", V[3]);
+          if (w < 0.999) { const u = sm(w); f0.lerp(A.W, u); FK.armTo(A, f0, null, q[3] === 1 && u > 0.6 ? "fist" : "rest", u > 0.5 ? FK.POLE_HOLD[sd] : FK.POLE_HANG[sd]); }
         }
       }
       lastT = tau;
