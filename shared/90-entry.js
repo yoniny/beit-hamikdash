@@ -446,6 +446,109 @@
   var camera = new PerspectiveCamera(48, viewWH[0] / viewWH[1], 0.5, 6e3);
   camera.position.set(430, 190, 240);
   //@@slot after-camera-note
+  // ===== PERF_800: מאגר האורות (יוני, 29.12.2026: ״הוא תקע כל הזמן״) =====
+  // נמצא: מספר האורות הנקודתיים שנראים הוא חלק ממפתח התוכנית של כל חומר מואר, והוא השתנה בין מצבים (6, 8, 9, 11: אורות הלילה, הלפיד והירח של השילוח,
+  // אורות ההדגמות). כל שינוי הידר מחדש את כל החומרים שבתמונה - זו הקפיאה במעבר בין מבטים, בכניסה להליכה ובתחילת הדגמה.
+  // התיקון: לפני כל ציור נבחרים רק האורות שמשפיעים באמת - עוצמה גדולה מאפס, וכדור הטווח של האור (distance) נוגע בשדה הראייה. אור אחר אינו משנה אף
+  // נקודה בתמונה, ולכן המראה זהה. המספר מושלם באורות ריקים (עוצמה 0) למדרגה קבועה, והמפתח משתנה רק במעבר בין מדרגות; כל מדרגה מהודרת פעם אחת
+  // (three.js שומר לכל חומר את תוכניותיו). אור מושמט ב־layers שלו ולא ב־visible, שהקוד של המודל אינו רואה שינוי. window.__tmNoLightPool = true - בלי
+  var ent_lp = (() => {
+    const L = { on: true, lights: [], pads: [], K: 0, n: 0, force: 0, TIERS: [6, 12], holdAt: 0, switches: 0 };
+    const fr = new Frustum(), pm = new Matrix4(), sp = new Sphere();
+    const upd = PointLight.prototype.updateMatrixWorld;
+    // כל אור נקודתי נרשם בעדכון המטריצה הראשון שלו (three.js מעדכן את כל העץ לפני כל ציור, גם את מה שמוסתר)
+    PointLight.prototype.updateMatrixWorld = function (f) { if (this.__lp === undefined) { if (this.userData.tmPad) this.__lp = 0; else { this.__lp = 1; this.__lpM = this.layers.mask || 1; L.lights.push(this); } } return upd.call(this, f); };
+    L.select = (cam) => {
+      if (!L.on || window.__tmNoLightPool === true) { if (L.K) { for (const o of L.lights) o.layers.mask = o.__lpM; for (const d of L.pads) d.visible = false; L.K = 0; } return; }
+      pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm);
+      let n = 0;
+      for (let i = L.lights.length - 1; i >= 0; i--) {
+        const o = L.lights[i]; let vis = true, top = o; for (let q = o; q; q = q.parent) { if (q.visible === false) vis = false; top = q; }
+        if (top !== scene) { o.layers.mask = o.__lpM; o.__lp = undefined; L.lights.splice(i, 1); continue; }   // (יצא מן הסצנה: יירשם שוב כשיחזור)
+        let act = vis && o.intensity > 0;
+        if (act && o.distance > 0) { const e = o.matrixWorld.elements; sp.center.set(e[12], e[13], e[14]); sp.radius = o.distance * 1.02 + 0.5; act = fr.intersectsSphere(sp); }
+        o.layers.mask = act ? o.__lpM : 0; if (act) n++;
+      }
+      // המדרגה: הקטנה שמספיקה. מדרגה גבוהה נשארת עשר שניות אחרי שנדרשה לאחרונה (שתי מצלמות בתמונה אחת, או אור שמהבהב על הסף, לא יחליפו מדרגה בכל תמונה)
+      let K = 0; for (const t of L.TIERS) if (n <= t) { K = t; break; } if (!K) K = Math.ceil(n / 6) * 6;
+      if (L.force > K) K = L.force;
+      const T = performance.now();
+      if (K >= L.K || L.force) { if (K > L.TIERS[0]) L.holdAt = T; } else if (T - L.holdAt < 10000 && T >= L.holdAt) K = L.K;
+      if (K !== L.K) { L.K = K; L.switches++; }
+      const need = K - n; L.n = n;
+      while (L.pads.length < need) { const d = new PointLight(0, 0, 1, 2); d.userData.tmPad = d.userData.noPick = d.userData.noWarp = true; d.name = "tmPadLight"; d.castShadow = false; d.matrixAutoUpdate = false; d.visible = false; scene.add(d); L.pads.push(d); }
+      for (let i = 0; i < L.pads.length; i++) L.pads[i].visible = i < need;
+    };
+    scene.onBeforeRender = function (r, s, cam) { L.select(cam); };
+    const c0 = renderer.compile;
+    renderer.compile = function (sc, cam, target) { if (sc === scene || target === scene) { scene.updateMatrixWorld(); L.select(cam); } return c0.call(this, sc, cam, target === undefined ? null : target); };
+    // הידור מראש של מדרגה (אורות הלילה, אורות ההדגמות): f נקראת כשהמדרגה K כפויה
+    L.withTier = (K, f) => { const p = L.force; L.force = K; try { return f(); } finally { L.force = p; } };
+    window.__lp = L; return L;
+  })();
+  // PERF_800 - שער התוכניות (הטלאי ב־three.js: setProgram, renderBufferDirect). יוני, 29.12.2026: ״פתאום ייתקע, חלקים לא יופיעו״ - לכן אין קפיאה ואין חור:
+  // בציור של הלולאה הראשית, גוף שתוכניתו עוד מתהדרת מצויר מיד בחומר תחליפי פשוט שתוכניתו מוכנה מן הטעינה (אותה צורה, אותו צבע - צבע החומר כפול הצבע
+  // הממוצע של המרקם שלו), וכשהתוכנית מוכנה - ציור נוסף בחומר שלו. חומר שאין לו תחליף נאמן (שקוף עם מרקם, גזור לפי מרקם, חומר ששינו את השיידר שלו,
+  // חומר שאינו מואר) מצויר בחומר שלו, בהמתנה, כמו עד כאן. בכל ציור אחר (צילום, הדפסה, התמונה הקטנה) השער כבוי. בלי הידור מקבילי - כבוי.
+  // window.__tmNoGate = true - בלי
+  var ent_gate = (() => {
+    const G = renderer.programGate = { on: false, ok: false, frame: 0, pending: new Set(), subbed: 0, polling: false, subs: 0 };
+    try { G.ok = !!renderer.getContext().getExtension("KHR_parallel_shader_compile"); } catch (_) {}
+    const poll = () => {
+      G.polling = false; let any = false;
+      for (const p of G.pending) { let r = true; try { r = p.isReady(); } catch (_) {} if (r) { p.__tmReady = true; G.pending.delete(p); any = true; } }
+      if (any) { try { shc.force = true; } catch (_) {} if (typeof ctx !== "undefined" && ctx && typeof ctx.requestRender === "function") ctx.requestRender(); }
+      if (G.pending.size && !G.polling) { G.polling = true; setTimeout(poll, 40); }
+    };
+    G.begin = () => { G.frame++; G.on = (G.ok || window.__tmForceGate === true) && window.__tmNoGate !== true;   // (__tmForceGate - לבדיקות, בדפדפן בלי הידור מקבילי) };
+    G.end = () => { G.on = false; if (G.pending.size && !G.polling) { G.polling = true; setTimeout(poll, 40); } };
+    // הצבע הממוצע של מרקם, פעם אחת (ציור התמונה אל נקודה אחת)
+    let cv = null, c2 = null;
+    const avg = (t) => {
+      if (t.__tmAvg !== undefined) return t.__tmAvg; let c = null;
+      try { const im = t.image; if (im && (im.width || im.videoWidth) && !im.data) { if (!cv) { cv = document.createElement("canvas"); cv.width = cv.height = 1; c2 = cv.getContext("2d", { willReadFrequently: true }); } c2.clearRect(0, 0, 1, 1); c2.drawImage(im, 0, 0, 1, 1); const d = c2.getImageData(0, 0, 1, 1).data; if (d[3] > 250) c = new Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, t.colorSpace === SRGBColorSpace ? SRGBColorSpace : LinearSRGBColorSpace); } } catch (_) {}
+      return (t.__tmAvg = c);
+    };
+    const own = Object.prototype.hasOwnProperty;   // (שינוי שיידר של חומר יחיד - אין לו תחליף; השינוי הכללי של האור והטבע, 85-hq.js, חל גם על התחליף)
+    // החומר התחליפי של חומר מואר (לכל צד שבו הוא מצויר); null - אין תחליף נאמן
+    G.sub = (m, o) => {
+      if (!(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) || own.call(m, "onBeforeCompile") || m.alphaTest > 0 || m.alphaMap || m.displacementMap || (m.transparent && m.map) || (o && (o.isSkinnedMesh || o.isBatchedMesh || o.morphTargetInfluences && o.morphTargetInfluences.length))) return null;
+      let mc = null; if (m.map) { mc = avg(m.map); if (!mc) return null; }
+      const cache = m.__tmSub || (m.__tmSub = {}); let q = cache[m.side];
+      if (!q) { q = cache[m.side] = new MeshLambertMaterial(); q.name = "tmSub"; q.userData.tmSub = true; G.subs++; }
+      q.color.copy(m.color); if (mc) q.color.multiply(mc);
+      if (m.emissive) { q.emissive.copy(m.emissive); q.emissiveIntensity = m.emissiveMap ? 0 : m.emissiveIntensity; }
+      if (q.vertexColors !== m.vertexColors || q.flatShading !== m.flatShading || q.transparent !== m.transparent || q.fog !== m.fog || q.wireframe !== m.wireframe || q.toneMapped !== m.toneMapped || q.clippingPlanes !== m.clippingPlanes || q.clipIntersection !== m.clipIntersection) {
+        q.vertexColors = m.vertexColors; q.flatShading = m.flatShading; q.transparent = m.transparent; q.fog = m.fog; q.wireframe = m.wireframe; q.toneMapped = m.toneMapped; q.clippingPlanes = m.clippingPlanes; q.clipIntersection = m.clipIntersection; q.needsUpdate = true; }
+      q.side = m.side; q.opacity = m.opacity; q.depthWrite = m.depthWrite; q.depthTest = m.depthTest; q.depthFunc = m.depthFunc; q.colorWrite = m.colorWrite; q.blending = m.blending; q.premultipliedAlpha = m.premultipliedAlpha;
+      q.polygonOffset = m.polygonOffset; q.polygonOffsetFactor = m.polygonOffsetFactor; q.polygonOffsetUnits = m.polygonOffsetUnits; q.clipShadows = m.clipShadows; q.forceSinglePass = true;
+      return q;
+    };
+    // התוכניות של החומרים התחליפיים, לכל גוף שבסצנה: גוף אחד מכל סוג (עותקים, צבע לעותק, צבע לקודקוד, צד, שקיפות, חיתוך), בשתי מדרגות האורות ועם החיתוך
+    // המקומי ובלעדיו. מהודרות ראשונות בטעינה, ולהן ממתינים תמיד (הן קצרות). ← החומרים
+    G.sigs = new Set();
+    G.warmSubs = (root, cam) => {
+      const L = [], mats = new Set();
+      root.traverse((o) => {
+        if (!o.isMesh || !o.geometry) return;
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          if (!m) continue; const sides = m.transparent && m.side === DoubleSide && !m.forceSinglePass ? [BackSide, FrontSide] : [m.side], s0 = m.side;
+          for (const sd of sides) {
+            const col = o.geometry.attributes && o.geometry.attributes.color;
+            const sig = [o.isInstancedMesh ? (o.instanceColor ? 2 : 1) : 0, m.vertexColors ? (col ? col.itemSize : 0) : -1, sd, m.transparent ? 1 : 0, m.flatShading ? 1 : 0, m.fog ? 1 : 0, m.wireframe ? 1 : 0, m.toneMapped ? 1 : 0, m.clippingPlanes ? m.clippingPlanes.length + (m.clipIntersection ? "i" : "") : 0, o.receiveShadow ? 1 : 0, o.geometry.attributes && o.geometry.attributes.normal ? 1 : 0, o.geometry.attributes && o.geometry.attributes.uv ? 1 : 0].join("|");
+            if (G.sigs.has(sig)) continue; m.side = sd; const q = G.sub(m, o); m.side = s0; if (!q) continue; G.sigs.add(sig);
+            const px = Object.create(o); px.material = q; L.push(px); mats.add(q);
+          }
+        }
+      });
+      if (!L.length) return mats;
+      const fake = { traverse: (f) => { for (const o of L) f(o); }, traverseVisible: () => {} }, lc = renderer.localClippingEnabled;
+      try { for (const K of ent_lp.TIERS) for (const clip of [false, true]) { renderer.localClippingEnabled = clip; ent_lp.withTier(K, () => renderer.compile(fake, cam, scene)); } } finally { renderer.localClippingEnabled = lc; }
+      return mats;
+    };
+    G.matsReady = (mats) => { for (const m of mats) { const pr = renderer.properties.get(m).programs; if (pr) for (const p of pr.values()) if (p && typeof p.isReady === "function" && !p.isReady()) return false; } return true; };
+    window.__gate = G; return G;
+  })();
   var ent_hq = HQ_make(renderer, scene, camera, { pre: (on) => { shc.skip = on; }, ground: ent_natGround });
   // 1.0.1-H: the controls are built by a function so that they can be rebuilt (OrbitControls keeps its drag deltas in a closure: once a
   // NaN gets in - a drag while the canvas had no height - update() re-applies it forever; see the guard in the animation loop)
@@ -4972,7 +5075,9 @@
         // compile(scene, camera, target) lights the scene's materials with the scene's lights AND the target's - here the three only.
         // Every material keeps each program it was given (three.js: materialProperties.programs), so the day's are not lost; ready =
         // every program of every material compiled (the main frames go on with the day's meanwhile)
-        const mats = renderer.compile(scene, camera, twin), t0 = performance.now();
+        // PERF_800: אורות הלילה מעלים את מספר האורות אל המדרגה הגבוהה של מאגר האורות (ent_lp), ולכן מהדרים את המדרגה הזאת, ולא סצנה תאומה עם שלושה אורות
+        const HI = ent_lp.TIERS[ent_lp.TIERS.length - 1];
+        const mats = ent_lp.withTier(HI, () => renderer.compile(scene, camera)), t0 = performance.now();
         // FLY_HITCH_603: the shadow pass's depth programs too - their key counts the lights, and with the three fires' lights it changes
         // (at 6.0.2: seven depth programs compiled in one frame when the eye came near the altar at night)
         try {
@@ -4984,7 +5089,7 @@
             renderer.localClippingEnabled = true;
             for (const m of renderer.compile(ds.tiny, camera)) mats.add(m);
             renderer.setRenderTarget(null);
-            for (const m of renderer.compile(scene, camera, twin)) mats.add(m);
+            for (const m of ent_lp.withTier(HI, () => renderer.compile(scene, camera))) mats.add(m);
             renderer.localClippingEnabled = false;
           }
           renderer.setRenderTarget(null);
@@ -5867,7 +5972,8 @@
       if (ent_load.printed) {
         try { ent_tagNear(); } catch (_) {}   // TAG_NEAR_702
         ent_occ.begin();   // OCCLUDE_702
-        try { renderer.render(scene, camera); } finally { ent_occ.end(); }
+        ent_gate.begin();   // PERF_800: שער התוכניות
+        try { renderer.render(scene, camera); } finally { ent_gate.end(); ent_occ.end(); }
         if (ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
       } else {
         const t0 = performance.now();
