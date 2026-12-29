@@ -153,7 +153,7 @@
       for (const q of D.loaves.concat(D.wafers)) q.visible = false;
       // הזרמים: השמן והמים מן הכד, הסלת מן הסל, הבלילה מן הקערה
       D.stream = mk(new CylinderGeometry(0.012, 0.016, 1, 6).translate(0, -0.5, 0), oilM); D.stream.castShadow = false; D.stream.visible = false;
-      D.flourS = mk(new CylinderGeometry(0.03, 0.045, 1, 8).translate(0, -0.5, 0), flourM); D.flourS.castShadow = false; D.flourS.visible = false;
+      D.flourS = mk(tm_pourG(0.026, 0.05, 6), flourM);   /* LUMP_702: זרם עם גרגירים (עד כאן גליל חלק) */ D.flourS.castShadow = false; D.flourS.visible = false;
       D.fly = mk(new SphereGeometry(0.05, 8, 6), std(0xeadfa6, { roughness: 0.8 })); D.fly.visible = false;   // הקמץ בדרכו אל האש
       const tagMat = (text) => {
         const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
@@ -407,7 +407,7 @@
           const g1 = win(t, T.flour, T.flour + 0.4), g2 = win(t, T.flour + 0.45, T.flour + 0.95), tilt = 1.45 * win(t, T.flour + 0.95, T.flour + 1.3) * (1 - win(t, T.flour + 1.9, T.flour + 2.1)), g4 = win(t, T.flour + 2.1, T.flour + 2.35), go = win(t, T.flour + 2.35, T.flour + 2.6);
           twoAct(d.basket, R_BSK + 0.01, 0.1, Math.PI, TP(...AT.basket), TP(0.27, 0.36, 0.5), g2 * (1 - g4), tilt, 0, g1, go);
           if (t > T.flour + 1.6) basketLevel(0.11 - 0.04 * win(t, T.flour + 1.2, T.flour + 1.9)); else if (t < T.flour + 1.2) basketLevel(0.11);
-          if (tilt > 1.3) { const lip = ptOf(d.basket, -R_BSK, 0.17, 0); d.flourS.visible = true; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.35, 0.06).y), 1); }
+          if (tilt > 1.3) { const lip = ptOf(d.basket, -R_BSK, 0.17, 0); d.flourS.visible = true; d.flourS.rotation.y = Math.floor(t * 16) * 2.4; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.35, 0.06).y), 1); }
         }
         if (t >= T.oil2 && t < T.oil2 + 1.8) jugAct(d.jug, RH, AT.jug, AT.mixer, T.oil2, T.oil2 + 1.6, oilM);
         // ״ובולל הסלת בו״ - the right hand round in the bowl, the left on its rim
@@ -423,7 +423,7 @@
         if (t >= T.toKli && t < T.toKli + 2.4) {
           const g1 = win(t, T.toKli, T.toKli + 0.4), g2 = win(t, T.toKli + 0.45, T.toKli + 0.95), tilt = 1.3 * win(t, T.toKli + 0.95, T.toKli + 1.25) * (1 - win(t, T.toKli + 1.7, T.toKli + 1.9)), g4 = win(t, T.toKli + 1.9, T.toKli + 2.2), go = win(t, T.toKli + 2.2, T.toKli + 2.4);
           twoAct(d.mixer, R_MIX + 0.01, 0.09, Math.PI, TP(...AT.mixer), TP(0, 0.6, 0.45), g2 * (1 - g4), 0, tilt, g1, go);
-          if (tilt > 1.1) { const lip = ptOf(d.mixer, 0, 0.15, R_MIX); d.flourS.visible = true; d.flourS.material = mixM; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.82, 0.1).y), 1); }
+          if (tilt > 1.1) { const lip = ptOf(d.mixer, 0, 0.15, R_MIX); d.flourS.visible = true; d.flourS.rotation.y = Math.floor(t * 16) * 2.4; d.flourS.material = mixM; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.82, 0.1).y), 1); }
         }
         if (t >= T.toKli + 1.0) kliLevel(0, 0.07 * win(t, T.toKli + 1.0, T.toKli + 1.7), mixM);
         // ״וצק לתוכה שמן״
@@ -563,7 +563,7 @@
         if (u >= BK.flour && u < BK.flour + 2.0) {
           const t0 = T.b[i - 1] + BK.flour, g1 = win(t, t0, t0 + 0.35), g2 = win(t, t0 + 0.4, t0 + 0.8), tilt = 1.45 * win(t, t0 + 0.8, t0 + 1.1) * (1 - win(t, t0 + 1.4, t0 + 1.6)), g4 = win(t, t0 + 1.6, t0 + 1.8), go = win(t, t0 + 1.8, t0 + 2.0);
           twoAct(d.basket, R_BSK + 0.01, 0.1, Math.PI, TP(...AT.basket), TP(0.27, 0.36, 0.5), g2 * (1 - g4), tilt, 0, g1, go);
-          if (tilt > 1.3) { const lip = ptOf(d.basket, -R_BSK, 0.17, 0); d.flourS.visible = true; d.flourS.material = flourM; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.35, 0.06).y), 1); }
+          if (tilt > 1.3) { const lip = ptOf(d.basket, -R_BSK, 0.17, 0); d.flourS.visible = true; d.flourS.rotation.y = Math.floor(t * 16) * 2.4; d.flourS.material = flourM; d.flourS.position.copy(lip); d.flourS.scale.set(1, Math.max(0.02, lip.y - TP(0, 0.35, 0.06).y), 1); }
         }
         if (!wafers && u >= BK.oil2 && u < BK.oil2 + 1.4) jugAct(d.jug, RH, AT.jug, AT.mixer, T.b[i - 1] + BK.oil2, T.b[i - 1] + BK.oil2 + 1.2, oilM);
         // ״לשה בפושרין״: the water from its jug (his left hand), then the kneading with his two hands

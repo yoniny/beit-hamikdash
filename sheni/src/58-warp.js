@@ -47,6 +47,7 @@
     // BENCH_FEET_487 (the user, 8.12.2026 01:52: "תעלה את רגלי הכהנים מעל האצטבא"): a figure (a group 2 to 5 amot high, no wider than
     // 2.6), and whatever small thing moves (the lamb, the limbs, the bowls), that stands over a row of the court's benches is drawn on its
     // top - the rows' height where its foot stands (57-add208.js SH.benches.liftAt, the rows as drawn); between the rows, on the floor
+    // BIK_GAP_702: userData.noRow - מי שהולך לאורך המעבר שבין שתי שורות: על רצפת העזרה (הריכוך של liftAt, שנועד למי שחוצה אותן, הרים אותו לגובהן)
     const BEN = () => ctx2.shared.benches || null;
     const tf = new Vector3();
     // ---- what moves as one: its matrix with the move at its anchor (live)
@@ -56,7 +57,7 @@
       if (s && WARP.on) {
         const p = this.position, P = this.parent, pe = P ? P.matrixWorld.elements : null, c = s.ck;
         if (!s.moved && (p.x !== s.p0[0] || p.y !== s.p0[1] || p.z !== s.p0[2])) s.moved = true;
-        const B = s.small && (s.fig || s.moved || this.userData.liftNow) ? BEN() : null, bv = B ? B.ver : 0;
+        const B = s.small && !this.userData.noRow && (s.fig || s.moved || this.userData.liftNow) ? BEN() : null, bv = B ? B.ver : 0;
         if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[9] !== bv || (pe && (c[3] !== pe[12] || c[4] !== pe[13] || c[5] !== pe[14] || c[6] !== pe[0] || c[7] !== pe[2] || c[8] !== pe[8]))) {
           c[0] = p.x; c[1] = p.y; c[2] = p.z; c[9] = bv;
           if (pe) { c[3] = pe[12]; c[4] = pe[13]; c[5] = pe[14]; c[6] = pe[0]; c[7] = pe[2]; c[8] = pe[8]; }

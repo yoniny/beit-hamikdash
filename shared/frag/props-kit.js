@@ -55,7 +55,7 @@
     for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) { const x = (i + (j & 1) * 0.5) * 0.058, y = j * 0.05; if (Math.hypot(x, y) > r - 0.07) continue; const p = new Path(); p.absarc(x, y, 0.0135, 0, Math.PI * 2, true); sh.holes.push(p); }
     const pl = new ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2);
     const rim = new LatheGeometry([[r - 0.05, 0], [r - 0.012, 0.004], [r, 0.03], [r, h - 0.02], [r - 0.012, h], [r - 0.032, h - 0.004], [r - 0.036, h * 0.5], [r - 0.045, 0.034]].map((q) => new Vector2(q[0], q[1])), 40);
-    const g = mergeGeometries([pl, rim.toNonIndexed()]); g.computeVertexNormals(); return g;
+    return mergeGeometries([pl, rim.toNonIndexed()]);   // (הנורמלים של שניהם כמות שהם: השפה חלקה, ואינה מצולעת)
   }
   // LUMP_702: גרגיר לבונה - גוש קטן לא אחיד, בפאות (עד כאן כדור);  tm_dustG(n, R, s) - n פירורי אפר מפוזרים בכדור של R
   function tm_lumpG(r, seed) {
@@ -68,13 +68,28 @@
     for (let i = 0; i < n; i++) { const r = 0.004 + 0.008 * rn() * rn(), g = new TetrahedronGeometry(r, 0); g.rotateX(rn() * 6).rotateY(rn() * 6); const a = rn() * 6.28, z = rn() * 2 - 1, q = Math.sqrt(1 - z * z) * R * Math.sqrt(rn()); g.translate(Math.cos(a) * q, z * R, Math.sin(a) * q); L.push(g); }
     return mergeGeometries(L);
   }
-  // tm_fillG(r1, r0, s) - סולת או בלילה שבתוך כלי: דיסקה בגובה אחד סביב 0 (נמתחת בגובהה, כגליל שהייתה), ופניה גבשושיים וגבוהים מעט באמצע
+  // tm_fillG(r1, r0, s) - סולת או בלילה שבתוך כלי: ערמה נמוכה שגובהה 1 סביב 0 (נמתחת בגובהה, כגליל שהייתה): גבוהה באמצע, גבשושית, ובה גושים קטנים
   function tm_fillG(r1, r0, seed) {
-    const rn = tm_rnd(seed || 4), N = 28, R = [0, 0.3, 0.55, 0.78, 0.93, 1], P = [], I = [], ph = [rn() * 6, rn() * 6, rn() * 6];
-    R.forEach((q, i) => { for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2, b = 0.3 * (1 - q * q) + (i === R.length - 1 ? 0 : 0.09 * (Math.sin(3 * a + ph[0]) * q + Math.sin(5 * a + ph[1]) * q * 0.7 + Math.cos(2 * a + ph[2]) * (1 - q)) + 0.06 * (rn() - 0.5)); P.push(Math.cos(a) * q * r1, 0.5 + b, Math.sin(a) * q * r1); } });
-    for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2; P.push(Math.cos(a) * r0, -0.5, Math.sin(a) * r0); }
-    for (let i = 0; i < R.length; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N; I.push(a, b, c, b, d, c); }
-    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+    const rn = tm_rnd(seed || 4), N = 40, K = 11, P = [], I = [], W = [];
+    for (let i = 0; i < 7; i++) W.push([(rn() - 0.5) * 9, (rn() - 0.5) * 9, rn() * 6.28, 0.5 + 0.5 * rn()]);   // גלים של ממש במישור: בלי קמט במרכז
+    const wav = (x, z) => { let v = 0; for (const [a, b, c, w] of W) v += w * Math.sin(a * x + b * z + c); return v / 4; };
+    for (let i = 0; i <= K; i++) for (let j = 0; j < N; j++) { const q = i / K, a = (j + (i & 1) * 0.5) / N * Math.PI * 2, x = Math.cos(a) * q, z = Math.sin(a) * q, e = 1 - Math.pow(q, 6); P.push(x * r1, 0.5 + 0.5 * (1 - q * q) + e * (0.34 * wav(x, z) + (i ? 0.1 * (rn() - 0.5) : 0)), z * r1); }
+    for (let j = 0; j < N; j++) { const a = (j + (K & 1) * 0.5) / N * Math.PI * 2; P.push(Math.cos(a) * r0, -0.5, Math.sin(a) * r0); }
+    for (let i = 0; i <= K; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N; if (i & 1) I.push(a, b, d, a, d, c); else I.push(a, b, c, b, d, c); }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    const L = [g.toNonIndexed()]; L[0].deleteAttribute("uv");
+    for (let i = 0; i < 16; i++) { const a = rn() * 6.28, q = 0.9 * Math.sqrt(rn()), x = Math.cos(a) * q, z = Math.sin(a) * q, k = tm_lumpG(r1 * (0.018 + 0.03 * rn()), i + 11); k.deleteAttribute("uv"); k.scale(1, 6, 1).translate(x * r1, 0.5 + 0.5 * (1 - q * q) + 0.34 * wav(x, z), z * r1); L.push(k); }
+    return mergeGeometries(L);
+  }
+  // tm_pourG(r0, r1, s) - סולת שנשפכת: זרם דק ולא אחיד שמתרחב כלפי מטה, וגרגירים סביבו; אורכו 1 (מ־0 עד 1-), ונמתח
+  function tm_pourG(r0, r1, seed) {
+    const rn = tm_rnd(seed || 5), N = 9, M = 14, P = [], I = [];
+    for (let i = 0; i <= M; i++) { const u = i / M, r = r0 + (r1 - r0) * u, x0 = 0.4 * r0 * Math.sin(u * 5 + 1), z0 = 0.4 * r0 * Math.cos(u * 4.3); for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2, q = r * (0.4 + 0.42 * rn()); P.push(x0 + Math.cos(a) * q, -u, z0 + Math.sin(a) * q); } }
+    for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N; I.push(a, b, a + N, b, b + N, a + N); }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    const L = [g.toNonIndexed()];
+    for (let i = 0; i < 60; i++) { const u = rn(), r = (r0 + (r1 - r0) * u) * (0.6 + 0.9 * rn()), a = rn() * 6.28, k = new TetrahedronGeometry(0.0025 + 0.004 * rn(), 0); k.deleteAttribute("uv"); k.rotateX(rn() * 6).scale(1, 5, 1).translate(Math.cos(a) * r, -u, Math.sin(a) * r); L.push(k); }
+    return mergeGeometries(L);
   }
   function tm_tangleG(r, n, seed) {
     const B = tm_propB(), rn = tm_rnd(seed || 9), dir = () => { const z = rn() * 2 - 1, t = rn() * Math.PI * 2, s = Math.sqrt(1 - z * z); return [Math.cos(t) * s, z, Math.sin(t) * s]; };

@@ -4603,7 +4603,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       let bowOK = false;
       let swMemo = null, swT = null, swK = "";
       const SW = () => {
-        const k = altDzB() + "|" + tyt() + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + BKW.geo().gx + "|" + BKC().bx + "," + BKC().bz + "|" + (SH.ulamSteps ? SH.ulamSteps.mode : "") + "|" + BK.wealth;
+        const k = altDzB() + "|" + tyt() + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + BKW.geo().gx + "|" + BKC().bx + "," + BKC().bz + "|" + (SH.ulamSteps ? SH.ulamSteps.mode : "") + "|" + BK.wealth + "|" + ((SH.benches && SH.benches.ver) || 0);
         if (swMemo && swT === T && swK === k) return swMemo;
         const W0 = SW0(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
         swMemo = AV ? W0.map((w) => (w[3] === "floor" && Array.isArray(w[0]) && w[0].length > 1 ? [AV(w[0])].concat(w.slice(1)) : w)) : W0; swT = T; swK = k;
@@ -4612,7 +4612,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const SW0 = () => { const dz = altDzB(), A = (x, z) => [x, z + dz], { gx: g, xb } = BKW.geo(), cr = BKC(), CN = (cr.zn ? [A(cr.lane, cr.zn)] : []), BW = bowSpot(), KT = [cr.kx - 0.55, cr.kz + dz + 1.05];
         bowOK = !!BW;
         // BIK_LANE_702 (M-055): ההקפה של הכיור (SH.kiyorAvoid) התחילה כבר בנקודה הקודמת, אחת עשרה אמות לפניו, והדרך חצתה באלכסון את שורת האיצטבאות. עכשיו הוא הולך ישר, במעבר שבין השורות, עד סמוך לכיור
-        const KLb = SH.kiyorLayout, LN = (() => { if (!KLb || !KLb.B || !(KLb.D > 0) || Math.abs(KLb.B[0] - 38.3) > KLb.D / 2 + 1.7) return []; const z = KLb.B[1] + KLb.D / 2 + 3.3; return z < 51 && z > cr.zs + dz + 1 ? [[38.3, z]] : []; })();
+        // BIK_GAP_702 (הבדיקה של ״הסל נכנס בגוף״, 29.12.2026): במעבר שבין שתי שורות האיצטבאות הוא ריחף אמה מעל הרצפה, ובכניסה אליו חצה את קצה השורה. נכנסים
+        // ויוצאים מחוץ לקצות השורות (GS מדרום, GN מצפון), והולכים על רצפת העזרה (userData.noRow, ב־58-warp.js)
+        const RB = SH.benches && SH.benches.on && typeof SH.benches.rects === "function" ? SH.benches.rects().filter((r) => r[1] > 37 && r[0] < 39.6 && r[3] > 45) : [];
+        const GS = RB.length ? Math.max(...RB.map((r) => r[3])) + 0.6 : 58.4, GN = RB.length ? Math.min(...RB.map((r) => r[2])) - 0.6 : 1e3;
+        const KLb = SH.kiyorLayout, LN = (() => { if (!KLb || !KLb.B || !(KLb.D > 0) || Math.abs(KLb.B[0] - 38.3) > KLb.D / 2 + 1.7) return []; const z = Math.min(KLb.B[1] + KLb.D / 2 + 3.3, GN); return z < 51 && z > cr.zs + dz + 1 ? [[38.3, z]] : []; })();
         return [
           [[[0, RPb.zf + 5], [0, 336]], 0.4, T.gate, "ramp"],
           [[[0, 336], [0, 333.5]], T.gate, T.take, "floor", 0],
@@ -4631,10 +4635,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // BACK_FORTH_430 (the user 25.11.2026: "המביא, בתחילת הגעתו לעזרה עושה הלוך וחזור כמה פעמים"): since the Bechorot gate moved east (x 30)
           // the lane's points (made for the gate at x -48: east 8 amot from the gate, then to x 30) took him east to 39.3, back west to 30 and
           // east again - now straight on from the gate toward the corner
-          [(tyt() ? [[g + 1.3, 59.2]].concat(g > 40 ? [[39.4, 58.6], [38.3, 58.4], [38.3, 57.5]] : [[38, 57.5]]) : g + 9.3 < 30 ? [[g + 1.3, 64], [g + 9.3, 61.5], [30, 61.5], [38, 57.5]] : g + 3.3 < 38 ? [[g + 1.3, 64], [g + 1.3, 60.6], [38, 57.5]]   /* DOOR_LEAF_441: straight on north past the open leaves (the east one's free edge at g+2.6, z 61), then to the corner - until now across the leaf */  : [[g + 1.3, 64], [g + 0.8, 60.6], [39.4, 58.6], [38.3, 58.4], [38.3, 57.5]])   /* SOUTH_SMALL_430: the gate east of x 38 - straight west, south of the ramp's foot and of the benches' ends (z 58), then into the gap between two rows (x 37.95..38.7) */.concat([[38.3, 52], ...LN, A(cr.lane, cr.zs), ...CN, A(cr.bx, cr.bz)]), T.nik, T.corner,   /* SOUTH_SMALL_430: x 38.3 - the middle of the gap between the rows (37.95..38.7); at 38 his shoulder was in the row */ "floor", 2.62],
+          [(tyt() ? [[g + 1.3, 59.2]].concat(g > 40 ? [[39.4, GS + 0.2], [38.3, GS]] : [[38.3, GS]]) : g + 9.3 < 30 ? [[g + 1.3, 64], [g + 9.3, 61.5], [30, 61.5], [38.3, GS]] : g + 3.3 < 38 ? [[g + 1.3, 64], [g + 1.3, 60.6], [38.3, GS]]   /* DOOR_LEAF_441: straight on north past the open leaves (the east one's free edge at g+2.6, z 61), then to the corner - until now across the leaf */  : [[g + 1.3, 64], [g + 0.8, 60.6], [39.4, GS + 0.2], [38.3, GS]])   /* SOUTH_SMALL_430: the gate east of x 38 - straight west, south of the ramp's foot and of the benches' ends (z 58), then into the gap between two rows (x 37.95..38.7) */.concat([[38.3, 52], ...LN, A(cr.lane, cr.zs), ...CN, A(cr.bx, cr.bz)]), T.nik, T.corner,   /* SOUTH_SMALL_430: x 38.3 - the middle of the gap between the rows (37.95..38.7); at 38 his shoulder was in the row */ "floor", 2.62],
           BW ? [[A(cr.bx, cr.bz), [BW[0], BW[1]]], T.bw0, T.bow0 - 0.15, "floor", BW[2]] : [[A(cr.bx, cr.bz), A(cr.bx, cr.bz)], T.bw0, T.bw0 + 0.01, "floor", -Math.PI / 2],   // BIK_BOW_702 (אין מקום להשתטח - הוא פונה במקומו אל ההיכל, וכורע)
           ...(BK.wealth === "rich" ? [[[BW ? [BW[0], BW[1]] : A(cr.bx, cr.bz), KT], T.bow1, T.ret0 - 0.5, "floor", Math.atan2(cr.kx - KT[0], cr.kz + dz - KT[1])]] : []),   // KALAT_702: אל הקלת, לקחתה
-          [[BK.wealth === "rich" ? KT : BW ? [BW[0], BW[1]] : A(cr.bx, cr.bz), ...CN, A(cr.lane, cr.zs + 0.8), ...LN, A(38.3, 39.5)].concat(g > 40 ? [[38.3, 57.5], [40, 58.6], [44, 59.4]] : [[38, 57.5], [34, 61.5]]), T.exit0, T.exit0 + 9, "floor"]   /* BIK_END_702: בהליכה, ולא בריצה (עד כאן - שלושים וחמש אמות בשלוש שניות) */   /* DALK_TYT_440: north of the ox's stand (38.5, 60.3) */   // SOUTH_SMALL_430: out of the rows, toward his gate (east of x 38)
+          [[BK.wealth === "rich" ? KT : BW ? [BW[0], BW[1]] : A(cr.bx, cr.bz), ...CN, A(cr.lane, cr.zs + 0.8), ...(LN.length ? LN : [A(38.3, 39.5)])].concat(g > 40 ? [[38.3, GS], [40, GS + 0.3], [44, 59.6]] : [[38.3, GS], [34, 61.5]]), T.exit0, T.exit0 + 9, "floor"]   /* BIK_END_702: בהליכה, ולא בריצה (עד כאן - שלושים וחמש אמות בשלוש שניות) */   /* DALK_TYT_440: north of the ox's stand (38.5, 60.3) */   // SOUTH_SMALL_430: out of the rows, toward his gate (east of x 38)
         ]; };
       const hCache = new Map();
       // STEPS_TYT_420 (the user: "את הדגמת הביכורים בשיטת התפאי - שיעלו על המדרגות, מה הבעיה?"): in Tiferet Yisrael's reading of the chel's twelve
@@ -5246,6 +5250,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           return B;
         };
         const bringer = KF ? kFig("worker", 0x7a5a2e, 3, "bikkurimBringer", true) : fig("worker", 0x7a5a2e, 1.4, "bikkurimBringer", 1);   // HANDS_K: the kit's figure, his arms moving
+        bringer.G.userData.noRow = true;   // BIK_GAP_702
         // BASKET_WARP_501 (יוני, 9.12.2026: ״מפה ועד הכניסה הסל לא נמצא בידים שלו - בורח״): מקום הסל נקבע מן המקום המוצג של הדמויות
         // (matrixWorld, שכבר מוזז ב־WARP), ועד עכשיו הוזז הסל שוב כיחידה של ההזזה - שתיים וחצי אמות דרומה, מן ההר ועד הכניסה לעזרה
         const myBasket = basket(true); myBasket.userData.noWarp = true; BG.add(myBasket);
