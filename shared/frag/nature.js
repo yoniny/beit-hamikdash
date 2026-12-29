@@ -3,17 +3,18 @@
   //  - גוון שמשתנה לאט על פני הכותל או הרצפה (גלים רחבים לפי המקום בעולם) - שובר את החזרה של דוגמת האבנים;
   //  - צל מגע (צל בלבד, בלי לכלוך ובלי בלאי - ״אבני היכל ועזרות שנפגמו או שנגממו פסולין״, רמב״ם בית הבחירה א, טו) בתחתית הכתלים, ועל הרצפה לאורך הכתלים (הפונקציה tmGround של כל בית יודעת איפה הרצפה ואיפה הכתלים הגדולים);
   //  - החוזק לכל חומר: material.userData.tmNat = [גוון, צל מגע, (שמור), אור השמים בצל]. חומר בלי tmNat - כמו שהיה, אותם פיקסלים
+  // GROUND_EDGE_702: הגבולות שבין הרצפות שב־tmGround נופלים בדיוק על פני כתלים (82.5, 96), ושם הצל התחלף מפיקסל לפיקסל ונראה כרשת נקודות. לכן נשאלת הנקודה שלפני הכותל, 0.04 אמה אל צד הצופה
   // userData עובר בהעתקת חומר (clone), ולכן גם כותל שנמוג או נחתך נשאר באותו מראה
   const NAT_VERT = "\n\t{ vec4 tmP4 = vec4( transformed, 1.0 );\n\t#ifdef USE_INSTANCING\n\ttmP4 = instanceMatrix * tmP4;\n\t#endif\n\tvTmW = ( modelMatrix * tmP4 ).xyz; }\n";
   // tmGround (של כל בית) מחזירה: x - צל המגע (0 עד 1); y - כמה מן השמים מוסתר לרצפה שליד כותל גבוה (0 עד 0.6), והוא מחליש רק את אור הסביבה
   const NAT_FRAG = `
 	float tmSkyL = 0.0;
 	if ( tmNat.x + tmNat.y > 0.0 ) {
-		vec3 tmN3 = cross( dFdx( vTmW ), dFdy( vTmW ) );
-		float tmUp = abs( tmN3.y ) / ( length( tmN3 ) + 1e-9 );
+		vec3 tmN3 = cross( dFdx( vTmW ), dFdy( vTmW ) ); tmN3 /= length( tmN3 ) + 1e-9;
+		float tmUp = abs( tmN3.y );
 		float tmA = sin( vTmW.x * 0.071 + 1.9 * sin( vTmW.y * 0.113 + 0.7 ) + vTmW.z * 0.053 ) * sin( vTmW.z * 0.067 - 1.7 * sin( vTmW.x * 0.047 + 2.1 ) + vTmW.y * 0.09 );
 		float tmB = sin( vTmW.x * 0.31 + vTmW.y * 0.43 + 2.3 * sin( vTmW.z * 0.23 ) ) * sin( vTmW.z * 0.37 - vTmW.y * 0.29 + 1.7 * sin( vTmW.x * 0.19 ) );
-		vec2 tmG = tmGround( vTmW, tmUp );
+		vec2 tmG = tmGround( vTmW + vec3( tmN3.x, 0.0, tmN3.z ) * 0.04, tmUp );
 		diffuseColor.rgb *= 1.0 + tmNat.x * ( 0.62 * tmA + 0.38 * tmB );
 		diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.95 ), clamp( tmA + 0.4 * tmB, 0.0, 1.0 ) * min( 1.0, tmNat.x * 8.0 ) );
 		diffuseColor.rgb *= 1.0 - tmNat.y * clamp( tmG.x, 0.0, 1.0 );

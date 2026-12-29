@@ -33,6 +33,12 @@
     }
     for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * Math.max(w, d) * 0.7, U.getY(i) * Math.max(h, d) * 0.7); g.computeVertexNormals(); return g;
   }
+  // CURB_702 (29.12.2026): חוליה של מדורה או של בור - אבנים מסותתות זו ליד זו במעגל, כל אחת מעט אחרת (עד כאן טבעת עגולה וחלקה, כאבוב). R - רדיוס האמצע, h - גובה, d - עובי, n - מספר האבנים; תחתיתה ב־y 0
+  function tm_curbG(R, h, d, n, seed) {
+    const L = [], f = (k) => { const q = Math.sin(k * 127.1 + (seed || 1) * 311.7) * 43758.5453; return q - Math.floor(q); };
+    for (let i = 0; i < n; i++) { const a = (i + 0.12 * (f(i) - 0.5)) / n * Math.PI * 2; L.push(tm_hewnG(Math.PI * 2 * R / n * 1.0, h * (0.92 + 0.16 * f(i + 40)), d * (0.94 + 0.12 * f(i + 80)), (seed || 1) + i).rotateY(-(a + Math.PI / 2) + 0.05 * (f(i + 9) - 0.5)).translate(Math.cos(a) * R, 0, Math.sin(a) * R)); }
+    return mergeGeometries(L);
+  }
   // בגד שנפל בערמה: קפלים גבוהים ונמוכים סביב מרכז, ושוליים שנגררים על הרצפה. r - רדיוס, h - גובה
   function tm_heapClothG(r, h, seed) {
     const NR = 22, NA = 72, P = [], U = [], I = [], s = (seed || 1) * 2.37;

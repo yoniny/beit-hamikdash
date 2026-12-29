@@ -8,6 +8,7 @@
     const HP = Math.PI / 2;
     const g = new Group();
     g.name = "courts";
+    const curbM = tm_rockMat(0xf3ead6, { bumpScale: 1.2 });   // CURB_702: אבן בלי קווי בנייה, לאבנים בודדות
     // 1.2.0: the roofs of the chambers, of בית המוקד and of the gates have their own list and pill (the heichal's cutaway stays the heichal's)
     ctx2.lishkotCut = [];
     {
@@ -1115,10 +1116,10 @@
         // ומשלחים תחת הדוד"; the Bartenura: the hair is burnt "באש שתחת היורה שמבשלים בה את השלמים, ככתוב ונתן על האש אשר תחת זבח השלמים"
         // (Numbers 6:18). A hearth (a stone ring, embers, logs and the altar's live flames - 40-altar.js, ctx2.shared.nazirFire), the pot
         // standing over it on three stones, locks of hair on the embers, and by the wall a stool with a razor. Sizes - model choices.
-        H2.ring(g, 1.5, 0.32, M2.stoneSmooth, cx, 6.25, cz);
+        tm_put(g, tm_curbG(1.52, 0.46, 0.5, 13, 3), curbM, cx, 5.98, cz);   // CURB_702: אבנים במעגל (עד כאן טבעת חלקה)
         emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz)); coalsOn(g, 1.28, 250, 0.12, 31, 0.072, cx, 6.24, cz);
         for (let i = 0; i < 5; i++) { const lg = charLog(H2.cyl(g, 0.16, 0.16, 2.2, M2.stone, cx, 4.98 + (i % 2) * 0.32, cz)); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
-        for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, st7 = new Mesh(tm_hewnG(0.62, 1.35, 0.56, 4 + i * 3), M2.stoneSmooth); st7.position.set(cx + Math.cos(a) * 1.25, 6 + 0.675, cz + Math.sin(a) * 1.25); st7.rotation.y = -a; st7.castShadow = st7.receiveShadow = true; g.add(st7); }   // PROP_702: אבני שפיתה (עד כאן קוביות)
+        for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, st7 = new Mesh(tm_hewnG(0.6, 1.74, 0.5, 4 + i * 3), curbM); st7.position.set(cx + Math.cos(a) * 1.2, 5.98, cz + Math.sin(a) * 1.2); st7.rotation.y = -a; st7.castShadow = st7.receiveShadow = true; g.add(st7); }   // PROP_702: אבני שפיתה (עד כאן קוביות)
         H2.lathe(g, tm_vkCurve([[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]]), M2.bronze, cx, 7.35, cz);   // the pot
         H2.cyl(g, 0.86, 0.86, 0.06, new MeshStandardMaterial({ color: 0x8f6a3e, roughness: 0.35, emissive: 0x2a1606, emissiveIntensity: 0.4 }), cx, 8.75, cz);   // the broth
         // NAZIR_MEAT_603 (יוני, 14.12.2026: ״תוסיף לדוד שמבשל את השלמים בלשכת הנזירים בשר ממש״): נתחי בשר מבושל בולטים מן המרק - איל
@@ -1217,7 +1218,7 @@
             // NAZIR_HAIR_603: צבע השיער של האיש עצמו, כפי ״tone״ שלו בערכת הדמויות (0 לבן, 1 אפור, 2 שחור־חום, 3 בהיר): היושב 3, שליד הדוד 2 ו־3
             const TONEC = [0xd8d4cc, 0x8d8a84, 0x2e231a, 0x9a7444], TONE_OF = [3, 2, 3];
             const put = (x, y, z, yaw, seated, k) => {
-              const m = new Mesh(tm_longHairG(2.075 - (seated ? 0.96 : 0), 11 + k * 7), new MeshStandardMaterial({ color: new Color(TONEC[TONE_OF[k % TONE_OF.length]]).multiplyScalar(1.35), map: tm_hairTex(), bumpMap: tm_hairTex(), bumpScale: 0.5, roughness: 0.62, metalness: 0, side: DoubleSide }));   // LONG_HAIR_702
+              const m = new Mesh(tm_longHairG(2.075 - (seated ? 0.96 : 0), 11 + k * 7), new MeshStandardMaterial({ color: new Color(TONEC[TONE_OF[k % TONE_OF.length]]).multiplyScalar(1.35), map: tm_hairTex(), roughness: 0.6, metalness: 0, side: DoubleSide }));   // LONG_HAIR_702
               m.position.set(x, y, z);
               m.rotation.y = yaw;
               m.scale.setScalar(1.4);
@@ -2347,6 +2348,7 @@
         A.bend.rotation.x = w.bend;
         for (const [A2, v] of [[A.R, w.armR], [A.L, w.armL]]) { A2.sh.rotation.set(v[0], 0, A2.side * v[1]); A2.el.rotation.set(v[2], 0, 0); A2.wr.rotation.set(v[3] || 0, 0, 0); }
         for (const [A2, k] of [[A.R, w.hands.R], [A.L, w.hands.L]]) if (A2.k !== k) { A2.k = k; A2.hand.geometry = ctx2.shared.priestKit.handWr(A2.side, k); }
+        if (w.after) w.after(w);   // SALT_SCOOP_702: מה שביד מתכוון אחרי שהגוף והזרועות במקומם
       }
     });
     await tm_yield();   // LOAD_SLICE_R10
@@ -2387,7 +2389,7 @@
     };
     const F_GOLAH = (cx, cz, y, roof, k = 1) => {   // "בור קבוע והגלגל נתון עליו, ומשם מספיקים מים לכל העזרה" (Middot 5:4); 1.9.5: k - its size (1 until 1.9.4)
       const wh = k < 1 ? 4.2 : 5.2;   // the wheel's height over the floor
-      H2.ring(g, 2.2 * k, 0.55 * k, M2.stoneSmooth, cx, y + 0.3 * k, cz);
+      tm_put(g, tm_curbG(2.12 * k, 0.84 * k, 0.86 * k, 15, 7), curbM, cx, y - 0.02, cz);   // CURB_702
       // GOLAH_WATER_503 (הערות יוני 12.2026, ב2 11: ״לשכת בור הגולה — צריך שיהיה בור במים כדברי המשנה״): המים היו בתוך גליל כהה סגור
       // (ראשו מעליהם) ולא נראו. עכשיו הבור פתוח: דופן כהה בלי מכסה, והמים בתוכו, מעט מתחת לשפת האבן — ״בור קבוע... ומשם מספיקים מים לכל העזרה״
       { const wall = new Mesh(new CylinderGeometry(1.66 * k, 1.66 * k, 0.6, 28, 1, true), darkMat.clone()); wall.material.side = DoubleSide; wall.position.set(cx, y + 0.3, cz); g.add(wall);
@@ -2413,7 +2415,7 @@
       // FILL_211: a priest fills a bowl from the heap, and on a marble table by the door bowls of salt stand ready - to be taken to the ramp,
       // where the limbs were salted ("הלכו ונתנום מחצי הכבש ולמטה במערבו, ומלחום", Tamid 4:3)
       {
-        const yw = Math.atan2(-0.15, 3.0), [bx, bz] = ahead211(cx0 - 0.3, cz - 1.4, yw, 0.5);
+        const yw = Math.atan2(-0.15, 3.0), [bx, bz] = ahead211(cx0 - 0.3, cz - 0.95, yw, 0.5);
         // SALT_BOWL_702: קערת נחושת עגולה, על רגל נמוכה ובשפה, ובה מלח גבוה באמצעו (עד כאן גליל של ארבע עשרה פאות ודיסקה); והכף - עץ חרוט
         const bowlG = tm_vkSpin([[0.001, 0.012], [0.11, 0.012], [0.128, 0], [0.142, 0.008], [0.138, 0.026], [0.2, 0.05], [0.262, 0.1], [0.292, 0.156], [0.304, 0.17], [0.296, 0.176], [0.278, 0.156], [0.246, 0.108], [0.18, 0.066], [0.001, 0.05]], 44, 3), saltG = ct_saltHeap(0.262, 0.085, 77);
         const bowlOf = () => { const q = new Group(); for (const [ge, m, yy] of [[bowlG, M2.bronze, 0], [saltG, saltMat, 0.118]]) { const o = new Mesh(ge, m); o.position.y = yy; o.castShadow = o.receiveShadow = true; q.add(o); } return q; };
@@ -2421,29 +2423,38 @@
         const still = bowl(bx, y + 1.2, bz);
         // CHAMBER_HANDS_441: he gathers salt from the heap into the bowl ("שם היו נותנים מלח לקרבן", Middot 5:3) - the bowl in his left
         // hand, a wooden scoop in his right: he bows, thrusts it into the heap, lifts it full and pours it into the bowl, again and again
-        const W = worker(cx0 - 0.3, cz - 1.4, yw, y, "saltPriest", 1, (w, sec) => {
-          const ph = (sec % 3.2) / 3.2, sm = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
-          const dip = sm(0.05, 0.3, ph) * (1 - sm(0.45, 0.65, ph)), pour = sm(0.65, 0.78, ph) * (1 - sm(0.88, 1, ph));
-          w.bend = 0.12 + 0.5 * dip;
-          w.armR = [-0.55 - 0.55 * dip - 0.25 * (1 - dip), 0.12 - 0.1 * dip, -0.9 + 0.75 * dip, -0.2 + 0.9 * pour];
-          w.armL = [-0.75 + 0.35 * dip, -0.05, -1.05 + 0.2 * dip, 0.15];
-          w.hands.R = w.hands.L = "grip";
-          if (w.grain) { w.grain.visible = pour > 0.3; w.grain.scale.y = 0.4 + 0.6 * pour; if (w.grain.visible && w.grain.parent) { w.grain.parent.updateWorldMatrix(true, false); w.grain.parent.getWorldQuaternion(w.grain.quaternion).invert(); } }
+        // SALT_SCOOP_702 (29.12.2026): הוא עומד ליד הערמה, תוחב בה את הכף עד המלח ושופך אל הקערה, והקערה ישרה בידו (עד כאן גרפה הכף באוויר, והקערה עמדה על צדה). הידיים מחושבות (armSolve);
+        // הקערה והכף מכוונות בכל תמונה לפי הגוף, ולא לפי סיבוב כף היד. התנועה - בחירת מודל
+        const SKT = [0, 0.2, 0.34, 0.5, 0.64, 0.8, 0.9, 1], key = (A, t) => { let k = 0; while (k < SKT.length - 2 && t > SKT[k + 1]) k++; let q = (t - SKT[k]) / (SKT[k + 1] - SKT[k]); q = q * q * (3 - 2 * q); const a = A[k], b = A[(k + 1) % 7]; return typeof a === "number" ? a + (b - a) * q : a.map((v, n) => v + (b[n] - v) * q); };
+        const KR = [[-0.36, 1.72, 0.66], [-0.32, 1.52, 0.95], [-0.28, 1.27, 1.06], [-0.33, 1.7, 0.85], [-0.24, 2.06, 0.44], [-0.24, 2.08, 0.44], [-0.27, 2.03, 0.5]], KL = [[0.44, 1.78, 0.62], [0.58, 1.6, 0.78], [0.6, 1.55, 0.86], [0.52, 1.7, 0.72], [0.4, 1.8, 0.6], [0.4, 1.8, 0.6], [0.4, 1.8, 0.6]];
+        const KB = [0.3, 0.7, 0.82, 0.5, 0.14, 0.14, 0.18], KD = [[0.2, -0.25, 0.95], [0.05, -0.6, 0.8], [0.05, -0.42, 0.9], [0.1, -0.05, 1], [0.5, 0, 0.86], [0.5, -0.04, 0.86], [0.45, -0.05, 0.9]], KU = [[0, 1, 0], [0, 0.8, 0.6], [0, 1, 0.3], [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]];
+        const W = worker(cx0 - 0.3, cz - 0.95, yw, y, "saltPriest", 1, (w, sec) => {
+          const t = (sec % 5.4) / 5.4, sm = (a, b) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, d = key(KD, t);
+          w.bend = key(KB, t); w.t = t; w.d = d; w.u = key(KU, t); w.roll = sm(0.66, 0.74) * (1 - sm(0.83, 0.92)); w.fill = t < 0.3 || t > 0.82 ? 0 : 1 - 0.85 * sm(0.7, 0.8);
+          w.armR = armSolve(w.bend, -1, key(KR, t), (w.al || 0) - Math.atan2(d[1], Math.hypot(d[0], d[2])));
+          w.armL = armSolve(w.bend, 1, key(KL, t), -1.3); w.hands.R = w.hands.L = "grip";
         });
         W.still = still;
         {
-          const bw = new Group(), bq = bowlOf(); bq.position.z = 0.22; bw.add(bq);   // held at its rim, before the hand
+          const bw = new Group(), bq = bowlOf(); bq.position.set(-0.27, -0.15, 0.15); bw.add(bq);   // held at its rim
           W.held.L = bw;
-          // the scoop: built along +y (the handle from the hand up to the cup at its end), then laid along the closed hand's ring (gripAx)
+          // the scoop: built along +y (the handle from the hand up to the cup at its end), the cup open toward +x
           const sc = new Group(), sci = new Group(), wood = M2.cedar; sc.add(sci);
-          sci.add(new Mesh(tm_vkSpin([[0.001, -0.1], [0.026, -0.094], [0.034, -0.07], [0.026, -0.04], [0.027, 0.1], [0.024, 0.2], [0.03, 0.3], [0.001, 0.32]], 16, 3), wood));
-          sci.add(new Mesh(tm_vkSpin([[0.001, -0.075], [0.06, -0.07], [0.108, -0.045], [0.133, 0.005], [0.142, 0.06], [0.137, 0.066], [0.126, 0.058], [0.114, 0.008], [0.09, -0.03], [0.001, -0.045]], 28, 3).rotateZ(-HP).translate(0, 0.4, 0.07), wood));   // the cup, open toward the palm's front
-          sci.add(new Mesh(ct_saltHeap(0.118, 0.05, 31).rotateZ(-HP).translate(0.028, 0.4, 0.07), saltMat));   // the salt in it
-          const gr = new Mesh(new CylinderGeometry(0.035, 0.06, 0.45, 8).translate(0, -0.22, 0), saltMat); gr.position.set(0.06, 0.4, 0.07); gr.visible = false; sci.add(gr); W.grain = gr;   // the salt poured out (it falls, whatever the hand's turn: set upright each frame)
+          sci.add(new Mesh(tm_vkSpin([[0.001, -0.12], [0.026, -0.114], [0.034, -0.09], [0.026, -0.05], [0.027, 0.1], [0.024, 0.2], [0.03, 0.31], [0.001, 0.33]], 16, 3), wood));
+          sci.add(new Mesh(tm_vkSpin([[0.001, -0.075], [0.06, -0.07], [0.108, -0.045], [0.133, 0.005], [0.142, 0.06], [0.137, 0.066], [0.126, 0.058], [0.114, 0.008], [0.09, -0.03], [0.001, -0.045]], 28, 3).rotateZ(-HP).translate(0, 0.44, 0), wood));
+          const sl = new Mesh(ct_saltHeap(0.118, 0.05, 31).rotateZ(-HP).translate(0.028, 0, 0), saltMat); sl.position.y = 0.44; sci.add(sl);   // the salt in it
+          for (const m of sci.children) m.castShadow = true;
+          const gr = new Mesh(tm_pourG(0.03, 0.06, 5), saltMat); gr.visible = false;   // the salt poured out
           W.held.R = sc;
-          W.onBuild = (w) => {
-            const K = ctx2.shared.priestKit, ax = K.handAt && K.handAt(-1, "gripAx");
-            if (ax && ax.lengthSq() > 1e-6) { sci.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), ax.clone().normalize()); sci.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 1.15)); }   // and leaned forward out of the fist, as a ladle is held
+          W.onBuild = (w) => { const K = ctx2.shared.priestKit, ax = K.handAt(-1, "gripAx"); w.al = Math.atan2(ax.y, ax.z); w.A.g0.add(gr); };
+          const q1 = new Quaternion(), q2 = new Quaternion(), qF = new Quaternion(), X = new Vector3(), Y = new Vector3(), Z = new Vector3(), M4 = new Matrix4(), P = new Vector3();
+          W.after = (w) => {
+            const A = w.A; A.g0.updateWorldMatrix(true, true); A.g0.getWorldQuaternion(q2);
+            bw.quaternion.copy(A.L.grip.getWorldQuaternion(q1).invert()).multiply(q2);
+            Y.set(...w.d).normalize(); X.set(...w.u); X.addScaledVector(Y, -X.dot(Y)).normalize(); Z.crossVectors(X, Y); qF.setFromRotationMatrix(M4.makeBasis(X, Y, Z)); qF.multiply(q1.setFromAxisAngle(P.set(0, 1, 0), -2.0 * w.roll));
+            sc.quaternion.copy(A.R.grip.getWorldQuaternion(q1).invert()).multiply(q2).multiply(qF);
+            sl.visible = w.fill > 0; sl.scale.setScalar(Math.max(0.2, w.fill));
+            gr.visible = w.roll > 0.55 && w.t < 0.84; if (gr.visible) { sc.updateWorldMatrix(true, true); sc.localToWorld(P.set(0.07, 0.44, 0)); A.g0.worldToLocal(P); gr.position.copy(P); gr.scale.set(1, Math.max(0.1, P.y - 1.77), 1); }
           };
         }
         const tx = cx0 - 2.45, tz = cz - 2.6;
@@ -3596,7 +3607,7 @@
         // HEARTH_ONE_501 (יוני, 9.12.2026: ״העצים לא מתחת לאש״): הטבעת, הגחלים והעצים בקבוצה אחת, שמוזזת כיחידה אחת (58-warp.js) - עד עכשיו
         // כל עץ הוזז לבדו, ובהדגמת הפייסות נראו העצים בצד המדורה
         const hearth = new Group(); hearth.name = "mokedHearth"; g.add(hearth);
-        H2.ring(hearth, 2.4, 0.35, M2.stoneSmooth, X, FL + 0.25, Z);
+        tm_put(hearth, tm_curbG(2.42, 0.56, 0.58, 19, 5), curbM, X, FL - 0.02, Z);   // CURB_702
         emberUV(H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z)); coalsOn(hearth, 2.07, 520, 0.18, 47, 0.085, X, FL + 0.4, Z);
         for (let i = 0; i < 6; i++) { const lg = charLog(H2.cyl(hearth, 0.22, 0.22, 3, M2.stone, X, FL - 0.95 + (i % 2) * 0.45, Z)); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
         // 1.9.1 (the user: "בבית המוקד כדאי לעשות אש אמיתית"): the two cones are gone - the hearth burns with the altar's live flames (the
@@ -4926,7 +4937,7 @@
     const patch = (par, x0, x1) => { const m = H2.box(par, x1 - x0, 2.65, 2.5, M2.pave, (x0 + x1) / 2, 13.35, 56.25); m.userData.warpNoRooms = true;
       const uv = m.geometry.attributes.uv, ps = m.geometry.attributes.position, nr = m.geometry.attributes.normal; for (let i = 0; i < uv.count; i++) if (nr.getY(i) > 0.5) uv.setXY(i, ps.getX(i) + m.position.x, ps.getZ(i) + m.position.z); uv.needsUpdate = true; return m; };
     // הטלאי המערבי - בקבוצה הראשית (CH3.up זזה עם החדר 2.5 דרומה, והטלאי עמה); הוא נראה רק כשהמסיבה על הקרקע (ראו CH3.set)
-    patch(g, 81, 82.5); CH3.patchUp = patch(g, 79.5, 81);
+    CH3.patchE = patch(g, 81, 82.5); CH3.patchUp = patch(g, 79.5, 81);   // PATCH_ONCE_702: בשיטת התוספות יש שם רצפה משלה - ושתיהן הבהבו זו על זו כלוח מנוקד
     const EX0 = 72.0, EX1 = 81.0, EZ0 = 48.9, EZ1 = 55.0, ET = 0.5, encM = M2.stone;
     // --- בועז ותפארת ישראל, ותוספות יום טוב: הלשכות על רצפת עזרת כהנים (16), גג הפרוה 30.7
     intoCH(CH3.up, () => {
@@ -5067,7 +5078,7 @@
     CH3.set = (m) => {
       CH3.mode = m === "ty" || m === "tyt" ? m : "tos";
       const tos = CH3.mode === "tos";
-      CH3.up.visible = !tos; if (CH3.patchUp) CH3.patchUp.visible = !tos; CH3.ty.visible = CH3.mode === "ty"; CH3.tyt.visible = CH3.mode === "tyt"; CH3.tos.visible = tos;
+      CH3.up.visible = !tos; if (CH3.patchUp) CH3.patchUp.visible = CH3.patchE.visible = !tos; CH3.ty.visible = CH3.mode === "ty"; CH3.tyt.visible = CH3.mode === "tyt"; CH3.tos.visible = tos;
       for (const o of CH3.hide) o.visible = !tos;
       for (const k of ["ty", "tyt"]) if (CH3.spirals[k]) CH3.spirals[k].off = CH3.mode !== k;
       if (CH3.spirals.tos) CH3.spirals.tos.off = !tos;
@@ -5109,7 +5120,7 @@
       ctx2.labels.push({ text: "״והרובים שומרים שם״ (תמיד א, א)", x: cx + 2.4, y: y + 5.8, z: cz, size: 0.8, far: 140 });
     }, { T: 0.8 });
     // SOUTH_SMALL_430: the room and the bath ON the wall's cap (its top 40.9) - until now from 40, in the cap: the bath was seen only when the cap faded, and the floor, the mortar and the figures were sunk in it
-    H2.ring(g, 1.8, 0.45, M2.stoneSmooth, WATER_X + 4, 41.3, 67.5);   // the bath on the Water Gate, beside the chamber (Yoma 31a) - AVTINAS_WEST_440: on the gate's eastern half, before the room's door
+    tm_put(g, tm_curbG(1.78, 0.8, 0.8, 14, 9), curbM, WATER_X + 4, 40.88, 67.5);   // CURB_702   // the bath on the Water Gate, beside the chamber (Yoma 31a) - AVTINAS_WEST_440: on the gate's eastern half, before the room's door
     H2.cyl(g, 1.35, 1.35, 0.12, water, WATER_X + 4, 41.2, 67.5);
     lbl("בית הטבילה שעל גבי שער המים — הטבילה הראשונה ביום הכיפורים", WATER_X + 4, 43.5, 67.5, 1.1);
     // 1.4.0: לשכת העץ - the wood chamber, "לשכת כהן גדול... אחורי שתיהן, וגג שלשתן שוה" (Middot 5:4): behind the two northern chambers,
