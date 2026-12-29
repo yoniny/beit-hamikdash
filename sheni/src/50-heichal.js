@@ -3371,6 +3371,7 @@
       const B = { x0: -82.7, x1: -64.75, y0: F, y1: F + 8, z0: -2, z1: 2 };   // LUL_INNER_603: עד פני הכותל שבתוך קודש הקודשים (‎-64.88, נמדד; ‎-65.3 עד עכשיו - והפנים הפנימיים נשארו שלמים: מבפנים נראה קיר, וההולך לא יצא)
       const planes = [new Plane(new Vector3(-1, 0, 0), B.x0), new Plane(new Vector3(1, 0, 0), -B.x1), new Plane(new Vector3(0, -1, 0), B.y0),
         new Plane(new Vector3(0, 1, 0), -B.y1), new Plane(new Vector3(0, 0, -1), B.z0), new Plane(new Vector3(0, 0, 1), -B.z1)];
+      const planesD = planes.slice(); planesD[2] = new Plane(new Vector3(0, -1, 0), B.y0);   // LUL_SEAM_702: הלוחות הכהים של הפתחים שברצפת התאים נחתכים מעט נמוך יותר (עד כאן נראה סביבם ברצפה קו שחור דק ומקוטע)
       const box = new Box3(new Vector3(B.x0, B.y0, B.z0), new Vector3(B.x1, B.y1, B.z1));
       const clones = new Map();
       let meshes = null, built = false;
@@ -3453,7 +3454,7 @@
         // LUL_FLICKER_701 (דיווח, 22.12.2026: ״למה הריצפה מתחת הדמות מהבהבת?״): החיתוך התחיל בדיוק בגובה רצפת התא שהלול עובר בו (22),
         // והרצפה נחתכה ולא נחתכה לסירוגין בכל תנועה של המבט. עכשיו הוא מתחיל מעט מעליה (ומתחת ללוח הפתח שבה, 22.02, שהבהב כמותה), והסף שבעובי הכתלים מעט מעליו
         B.y0 = win ? w0 : y0; B.y1 = win ? w1 : y1; B.z0 = -hz; B.z1 = hz;
-        planes[2].constant = win ? w0 : y0 + 0.0008; planes[3].constant = -B.y1; planes[4].constant = planes[5].constant = -hz; box.min.y = B.y0; box.max.y = B.y1; box.min.z = -hz; box.max.z = hz;
+        planes[2].constant = win ? w0 : y0 + 0.0008; planesD[2].constant = win ? w0 : y0 - 0.05; planes[3].constant = -B.y1; planes[4].constant = planes[5].constant = -hz; box.min.y = B.y0; box.max.y = B.y1; box.min.z = -hz; box.max.z = hz;
         const h = y1 - y0 + 0.04;
         for (const m of sides) { m.scale.y = h / 8.04; m.position.y = y0 - 0.02 + h / 2; }
         for (const m of sills) m.position.y = y0 + 0.005;   // LUL_FLICKER_701: ראשו 0.025 מעל הרצפה
@@ -3506,10 +3507,10 @@
           const m = o.material;
           if (!m || m.isShaderMaterial || m.isSpriteMaterial || (m.userData && m.userData.__lul)) continue;
           let c = clones.get(m);
-          if (!c) { c = m.clone(); c.clippingPlanes = planes; c.clipIntersection = true; c.userData = Object.assign({}, m.userData, { __lul: true }); clones.set(m, c); }
+          if (!c) { c = m.clone(); c.clippingPlanes = m === dark ? planesD : planes; c.clipIntersection = true; c.userData = Object.assign({}, m.userData, { __lul: true }); clones.set(m, c); }
           o.material = c;
         }
-        for (const c of clones.values()) if (c.clippingPlanes !== planes) { c.clippingPlanes = planes; c.clipIntersection = true; c.needsUpdate = true; }   // after a section
+        for (const [m0, c] of clones) { const pl = m0 === dark ? planesD : planes; if (c.clippingPlanes !== pl) { c.clippingPlanes = pl; c.clipIntersection = true; c.needsUpdate = true; } }   // after a section
         if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;
       });
       ctx2.shared.lulKind = { get mode() { return kind; }, keys: ["door", "window"], set(m) {
