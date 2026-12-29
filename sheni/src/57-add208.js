@@ -4259,7 +4259,10 @@
           Wk.run(keys, caps, back, [], { soft: true }); }
         return true;
       };
-      (SH.demoStops || (SH.demoStops = [])).push({ id: "metzoraDemo", running: () => MZ.run, stop });
+      // BAR_RESTART_702 (M-047): השהיה, המשך ו״מההתחלה״ בסרגל ההדגמה (ההליכה עצמה, "walk", אינה יודעת להתחיל מחדש, והכפתור לא הופיע)
+      const mzWalk = () => (SH.demoStops || []).find((d) => d.id === "walk");
+      (SH.demoStops || (SH.demoStops = [])).push({ id: "metzoraDemo", running: () => MZ.run, stop, pause: () => { const w = mzWalk(); if (w) w.pause(); }, resume: () => { const w = mzWalk(); if (w) w.resume(); },
+        paused: () => { const w = mzWalk(); return !!(w && w.paused()); }, restart: () => { stop(); start(); } });
       SH.metzoraDemo = { start, stop, get on() { return MZ.run; }, dbg: () => ({ G, mzB, k1, k2, jug, MZ, SH7, FKm, SPOTS, PRE, KX, KZ, FY, spotW, poseFor }) };   // (dbg - לבדיקות: הדמויות והכלים של ההדגמה)
     }
     // ---------- PILGRIM_B2 (fix-b2, 22.11.2026 - the user's decisions 19 and 29: "מסלול עולה רגל בגובה העין — כברטנורא"): THE PILGRIM'S

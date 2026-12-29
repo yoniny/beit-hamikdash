@@ -6930,6 +6930,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const f = revealView(id);
           if (f) fly(f.pos, f.target);
         };
+        // DEMO_SECTION_702 (הסריקה הכללית, M-050): שורת שיטה (רצפה שטוחה, אמה טרקסין) פותחת חתך לאורך הבית, והוא נשאר כל זמן שהעין בצד החתוך. הדגמה שהופעלה אחריה מכפתור שעל המודל או שבכרטיס
+        // רצה בבית חתוך, והנושאים שבצד החתוך לא נראו. מעכשיו מה שנפתח לזמן נסגר קודם, כמו בבחירת מקום מן התפריט
+        const demoClean = (b) => { try { if ((ctx.shared.demoStops || []).some((d) => d && d.id === b.id) && typeof ctx.shared.closeAuto === "function") ctx.shared.closeAuto(); } catch (_) {} };
         const revealPress = (b, auto, wasIn) => {
           const id = b.id, R = REVEAL[id];
           const pose = { pos: ctx.camera.position.toArray(), target: ctx.controls.target.toArray() };
@@ -6984,6 +6987,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             let was0;
             try { was0 = !!b.get(); } catch (_) { was0 = undefined; }
             if (!b.keepDemos && typeof ctx.shared.stopDemos === "function") ctx.shared.stopDemos(b.id);
+            if (!was0) demoClean(b);   // DEMO_SECTION_702
             // 1.0.1-L (L.27): the feature's own pill cancels the place's 15-second timer; the user's state stays
             if (PILL_FEATURE[b.id]) autoOff.cancel(PILL_FEATURE[b.id]);
             try {
@@ -7227,7 +7231,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             bt.type = "button";
             bt.className = "tm-more";
             bt.textContent = "▶ " + String(b.label || b.id || "");
-            bt.onclick = (e) => { e.stopPropagation(); try { b.set(!b.get()); } catch (_) {} cardPillsKey = ""; };
+            bt.onclick = (e) => { e.stopPropagation(); try { const w = !!b.get(); if (!w) demoClean(b); b.set(!w); } catch (_) {} cardPillsKey = ""; };   // DEMO_SECTION_702
             host.appendChild(bt);
           }
         };

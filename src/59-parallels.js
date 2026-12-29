@@ -498,7 +498,7 @@
         const moved = LIFE.s == null ? 0 : best - LIFE.s; LIFE.s = best;
         const put = (w, q, sd, back) => {
           const m = 5, p0 = at(q - m), p1 = at(q + m), pc = at(q), p = [(p0[0] + p1[0] + 2 * pc[0]) / 4, (p0[1] + p1[1] + 2 * pc[1]) / 4], y0 = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);   // (הפינות מעוגלות)
-          const gate = Math.min(Math.abs(p[0] - WE), Math.abs(p[1] - MR.wallFace.N)), k = p[0] > WE - 8 || p[1] < MR.wallFace.N + 8 ? (gate < 9 ? 0.62 : 0.9) : 1.15;   // בשער ובכבש - סמוך לאמצע
+          const gate = Math.min(Math.abs(p[0] - WE), Math.abs(p[1] - MR.wallFace.N)), g = Math.max(0, Math.min(1, (gate - 7) / 8)), k = 0.42 + ((p[0] > WE - 8 || p[1] < MR.wallFace.N + 8 ? 0.9 : 1.15) - 0.42) * g * g * (3 - 2 * g);   // בשער - סמוך לאמצע, בין הדלתות הפתוחות (הסריקה: שלושה חלפו דרך קצה הדלת); בכבש - בתוך המעקה
           const X = p[0] - Math.cos(y0) * sd * k, Z = p[1] + Math.sin(y0) * sd * k;
           w.ph += Math.min(0.5, Math.abs(moved) * 1.15); FK.stand(w.K, X, lifeY(X, Z), Z, back ? y0 + Math.PI : y0, 0); FK.stroll(w.K, w.ph, Math.abs(moved) > 1e-3 ? 1 : 0);
         };

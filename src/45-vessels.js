@@ -1936,6 +1936,9 @@
     // (the low nozzle's jet, 45-vessels.js kiddAt); the eye at his right (south-east of him, 4.5 out - the side whose lines to his head,
     // hips, hands and feet are clear from 3.5 to 5.5 out), 1.5 over the floor, on his middle. Until now [6.9, 4.2, 1.6] on [3.2, 0.7, 0]
     const FOL_KID = { pos: [5.1, 1.5, 5.54], aim: [2.13, 0.8, 2.15] };   // from the wash stop: x, F + y, z
+    // KID_HELPER_702 (M-048, הסריקה הכללית): לרבי יוסי בר׳ יהודה חברו מסייעו, והוא עומד מימינו - בדיוק בין העין לבינו, והמעשה כולו היה נסתר. בשיטה הזאת העין ממזרח (מלפניו ומימינו, צפונית לחברו),
+    // בין המכונה לכבש: ידיו ורגליו, וידי חברו שעליו. בחירת מודל של המבט
+    const FOL_KIDY = { pos: [4.9, 1.7, 1.0], aim: [2.35, 0.95, 2.1] }, kidView = () => (ctx.shared.kidReading === "ryose" ? FOL_KIDY : FOL_KID);
     // POUR_NEAR_702 (M-030, הסריקה הכללית: ״ההדחה נראית ממרחק עשרים וחמש אמות, והכהן נסתר מאחורי המכונה״): גם בתחנת ההדחה העין יורדת אל המעשה - מדרום־מזרח, מעל שולחנות השיש, מול פני
     // הכהן: ידיו, הקרביים והמים. (המבט הרחוק של התחנה ממילא מדרום־מזרח, ולכן הדרך אליו ישרה.) בחירת מודל של המבט
     const FOL_PR = { pos: [VSL_TAP_R + 3.3, 2.75, 5.2], aim: [VSL_TAP_R - 0.15, 1.25, -0.35] };   // מתחנת ההדחה: x, F + y, z
@@ -1962,7 +1965,7 @@
     const kidMix = (v, p, t) => {                  // the close view mixed into a view: p (the camera) and t (the aim), in place
       const k = v.kc || 0;
       if (!(k > 0)) return;
-      const P = FOL_KID.pos, A = FOL_KID.aim, cx = WASH[0], cz = WASH[1], O = FOL_ORB;
+      const KV = kidView(), P = KV.pos, A = KV.aim, cx = WASH[0], cz = WASH[1], O = FOL_ORB;
       t[0] += (cx + A[0] - t[0]) * k; t[1] += (F + A[1] - t[1]) * k; t[2] += (cz + A[2] - t[2]) * k;
       const a0 = Math.atan2(p[0] - cx, cz - p[2]), r0 = Math.hypot(p[0] - cx, p[2] - cz), h0 = p[1] - F;
       let a1 = Math.atan2(P[0], -P[2]);            // the close view's azimuth about the stop (160 degrees: south-south-east)

@@ -848,7 +848,7 @@
       // שלוש - 2.9 אמות ממנו (2.4 עד עכשיו), ושתי אמות מתחת למדרגה שלו - כדי שראשו ייכנס לתמונה
       const LAG = 4, RE = 1.9, EYE = 3.0, FOOT = [LUL_X + LUL_R + 1, stepTop(0) + EYE, LUL_Z];
       const eyeAt = (s) => (s < LAG ? FOOT : onRing(s - LAG, RE, EYE));
-      const lookAt = (s) => { const p = onRing(s, 1.45, 0.3); p[1] = stepTop(Math.min(s, 23)) + 1.9; return p; };   // WALKER_KOHEN_501: the priest's chest (until now his feet - the light - and his step above the captions)
+      const lookAt = (s) => { const p = onRing(s, 1.45, 0.3), u = Math.max(0, Math.min(1, (s - 1.5) / 3.5)); p[1] = stepTop(Math.min(s, 23)) + 1.9 + 0.85 * (1 - u * u * (3 - 2 * u)); return p; };   // LUL_HEAD_702 (M-052, הסריקה הכללית): במעלות הראשונות הוא סמוך אל העין, פחות משתי אמות, ושלוש שניות נראה גופו בלי ראש - המבט גבוה יותר, ויורד כשהוא מתרחק.   // WALKER_KOHEN_501: the priest's chest (until now his feet - the light - and his step above the captions)
       for (let s2 = 0; s2 <= 24; s2++) {
         keys.push([tOf(s2), eyeAt(s2), lookAt(s2)]);
         // LUL_PAUSE_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 1: בעמידה על הקומה האמצעית שום דבר לא זז, 2.5 שניות): באמצע העמידה המבט עולה מעט
