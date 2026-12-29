@@ -5,28 +5,31 @@
   const tm_capRead = (caps, end, slow) => {
     const C = (caps || []).map((c) => c.slice()).sort((a, b) => a[0] - b[0]), n = C.length;
     if (n < 2) return C;
-    const t0 = C.map((c) => c[0]), t = t0.slice(), stop = (i) => (i + 1 < n ? t[i + 1] : Math.max(end || 0, t0[n - 1]));
+    const t0 = C.map((c) => c[0]), t = t0.slice(), T = Math.max(end || 0, t0[n - 1]);
     const need = C.map((c) => { const w = String(c[1] || "").split(/[\s—–]+/).filter((x) => /[א-ת0-9]/.test(x)).length; return w ? Math.max(1.2, w / 3 + 0.3) / (slow || 1) : 0; });
-    for (let k = 0; k < 240; k++) {
+    // CAP_SHARE_702 (סריקת ההדגמות, M-078): כשיש בשתי כתוביות סמוכות מקום לשתיהן - הגבול זז רק כמה שחסר; וכשאין - הזמן מתחלק ביניהן לפי מספר המילים. עד כאן דחקה כתובית ארוכה את
+    // הקצרה שלידה: ״ומבדיל. ואם לא הבדיל פסולה״ (שמונה מילים) עמדה פחות משנייה, ו״ומלק את־ראשו״ (שלושים ושש) - שלוש, ליד כתובית שהיה לה זמן מיותר
+    for (let k = 0; k < 400; k++) {
       let moved = 0;
-      for (let i = 0; i < n; i++) {
-        const lack = need[i] - (stop(i) - t[i]);
-        if (lack <= 0.01) continue;
-        const later = i + 1 < n ? Math.min(lack / 2, t0[i + 1] + 2 - t[i + 1]) : 0, sooner = i ? Math.min(lack / 2, t[i] - (t0[i] - 1)) : 0;
-        if (later > 0) { t[i + 1] += later; moved += later; }
-        if (sooner > 0) { t[i] -= sooner; moved += sooner; }
+      for (let i = 0; i < n - 1; i++) {
+        const a = t[i], b = t[i + 1], c = i + 2 < n ? t[i + 2] : T, p = need[i], q = need[i + 1];
+        if (b - a >= p - 0.005 && c - b >= q - 0.005) continue;
+        const g0 = p + q <= c - a ? (b - a < p ? a + p : c - q) : a + (c - a) * p / (p + q);
+        const g = Math.min(c - 0.05, Math.max(a + 0.05, Math.min(t0[i + 1] + 2, Math.max(t0[i + 1] - 1, g0))));
+        moved += Math.abs(g - b);
+        t[i + 1] = g;
       }
-      if (moved < 0.01) break;
+      if (moved < 0.002) break;
     }
     for (let i = 1; i < n; i++) if (t[i] < t[i - 1] + 0.05) t[i] = t[i - 1] + 0.05;
     return C.map((c, i) => [t[i]].concat(c.slice(1)));
   };
   // CAP_LAST_702 (M-026, הסריקה הכללית): לכתובית האחרונה אין אחריה ממי לשאול זמן, וההליכה נגמרה באמצע קריאתה (השילוח, הפרה, עולת העוף, המנחות). כשחסר לה, המבט האחרון עומד במקומו עוד כמה
-  // שחסר, עד חמש שניות כתובות. caps - אחרי tm_capRead. מחזיר את המפתחות, עם מפתח נוסף בסוף במקרה הצורך
+  // שחסר, עד חמש שניות כתובות. מחזיר את המפתחות, עם מפתח נוסף בסוף במקרה הצורך. נקרא לפני tm_capRead - כדי שהאחרונה לא תיקח זמן מזו שלפניה, ואחריו - אם עוד חסר (M-078)
   const tm_capHold = (keys, caps, slow) => {
-    const n = (caps || []).length, e = keys[keys.length - 1];
-    if (!n || !e) return keys;
-    const w = String(caps[n - 1][1] || "").split(/[\s—–]+/).filter((x) => /[א-ת0-9]/.test(x)).length;
-    const lack = w ? (w / 3 + 0.3) / (slow || 1) - (e[0] + 0.4 - caps[n - 1][0]) : 0;
+    const L = (caps || []).reduce((m, c) => (!m || c[0] >= m[0] ? c : m), null), e = keys[keys.length - 1];
+    if (!L || !e) return keys;
+    const w = String(L[1] || "").split(/[\s—–]+/).filter((x) => /[א-ת0-9]/.test(x)).length;
+    const lack = w ? (w / 3 + 0.3) / (slow || 1) - (e[0] + 0.4 - L[0]) : 0;
     return lack > 0.3 ? keys.concat([[e[0] + Math.min(5, lack)].concat(e.slice(1))]) : keys;
   };

@@ -2818,10 +2818,12 @@
       };
       const W = {
         LEAD,
+        read: tm_capRead,   // CAP_KB_702: אותו זמן קריאה גם להדגמות הקרבנות (55-tamid.js)
         run(keys, caps, onEnd, events, opt) {
           stop();
-          caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702
           keys = tm_capHold(keys, caps, SLOW);   // CAP_LAST_702
+          caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702
+          keys = tm_capHold(keys, caps, SLOW);
           const cam = ctx2.camera, c = ctx2.controls;
           const k0 = [0, cam ? cam.position.toArray() : keys[0][1], c && c.target ? c.target.toArray() : keys[0][2]];
           if (cam && cam.isPerspectiveCamera) { fov0 = cam.fov; setFov(66); }

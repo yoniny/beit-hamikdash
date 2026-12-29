@@ -1507,6 +1507,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               const cam = ctx.camera.position, tg = ctx.controls.target;
               // RAYS_MANY_441: the walls' boxes once for all the rays below (ctx.raycast.many), not once a ray
               const occR = typeof ctx.raycast.many === "function" ? ctx.raycast.many(OCCL) : (r, h) => ctx.raycast(r, OCCL, h);
+              // SILL_WHOLE_702 (סריקת ההדגמות, M-085): מפתן השער ורצפתו נרשמו עם הקירות, ונעשו שקופים ושוב אטומים בזמן שהעין זזה (שריפת הפרה, ביציאה בשער המזרחי). גוף נמוך מאמה אינו קיר
+              const occLow = (o) => { let v = o.userData.tmLow; if (v === undefined) v = o.userData.tmLow = !!(ui_sizeOf(o, hideSz) && hideSz.y < 1); return v; };
               let inside = false;
               try { inside = underRoof(cam); } catch (_) { inside = false; }
               dir.subVectors(tg, cam).normalize();
@@ -1521,7 +1523,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
                 // 1.0.1-K review (ui-3): 3 amot short of the target (was 1): with a far "מרחק טשטוש" these rays reach the target, and the
                 // face of the wall it stands in faded with them (the eastGate view at 400: the gate's own wall); 3 = model choice
                 ray.far = Math.min(L - 3, FADE_DIST);
-                for (const h of occR(ray)) blocked.add(h.object);
+                for (const h of occR(ray)) if (!occLow(h.object)) blocked.add(h.object);
               }
               // 1.0.16: a wall right in front of the camera (within NEAR amot along the view direction) fades too,
               // even when the orbit target is on this side of it / on the wall itself (e.g. close to a gate).
@@ -1536,7 +1538,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
                 ray.set(cam, dd.normalize());
                 ray.near = 0;
                 ray.far = NEAR + 2;
-                for (const h of occR(ray)) blocked.add(h.object);
+                for (const h of occR(ray)) if (!occLow(h.object)) blocked.add(h.object);
               }
               // 1.0.2 (D): the building's walls that hide the target (see above); 1.0.4: and the pass (see above)
               let pass = false;
