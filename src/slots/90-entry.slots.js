@@ -70,16 +70,16 @@
   // HQ_302: the light toggles (85-hq.js); made before any material is compiled, since it adds its lines to every lit material
   // NATURE_702 (shared/frag/nature.js): איפה הרצפה ואיפה הכתלים הגדולים, כפי שנמדדו: העזרה x ‎±96 מבחוץ ו־‎±91 מבפנים, z ‎±70 ו־‎±65, רצפתה 6; החצר שממזרח לה
   // עד x 236, רצפתה 3; ההיכל: האולם x עד 18.5, z ‎±42, והבית x ‎-80.5 עד 2.5, z ‎±27. כתלי העזרה כאן נמוכים, ולכן הם כמעט אינם מסתירים שמים
-  var ent_natGround = `
+  // GROUND_BAKE_800 (יוני, 29.12.2026: ״הוא תקע כל הזמן״): עד כאן כל הנוסחה הייתה בתוכנית של כל חומר, והכפילה כמעט את זמן ההכנה שלה (נמדד במחשב שלו: 105 אלפיות השנייה לכל תוכנית). עכשיו
+  // מה שתלוי רק במקום שעל הרצפה (tmFloor: כמה היא קרובה לכותל, וכמה שמים הוא מסתיר) נאפה פעם אחת בטעינה אל תמונה קטנה, באותה נוסחה (85-hq.js), והתוכניות רק קוראות אותה.
+  // height - הגובה מעל הרצפה; floor - בתוך העזרות; out - סביבן, על הר הבית: [מרכז, חצי מידות, גובה הכתלים]; rect - התחום הנאפה (x0, z0, x1, z1)
+  var ent_natGround = { rect: [-97, -71, 237, 71], out: [70.0, 0.0, 166.0, 70.0, 9.0],
+    height: `float inZ = step( abs( w.z ), 67.5 ), az = inZ * step( abs( w.x ), 93.5 ), ez = inZ * step( 93.5, w.x ) * step( w.x, 236.0 );
+	float h = w.y - 6.0 * az - mix( 6.0, 3.0, step( 100.5, w.x ) ) * ez;`,
+    floor: `
 float tmLoss( float d, float hh ) { d = max( d, 0.0 ); return 0.5 - 0.5 * d / sqrt( d * d + hh * hh ); }
-vec2 tmGround( vec3 w, float up ) {
-	float inZ = step( abs( w.z ), 67.5 ), az = inZ * step( abs( w.x ), 93.5 ), ez = inZ * step( 93.5, w.x ) * step( w.x, 236.0 );
-	float h = w.y - 6.0 * az - mix( 6.0, 3.0, step( 100.5, w.x ) ) * ez;
-	if ( h < -0.6 || h > 9.0 ) return vec2( 0.0 );
-	if ( up < 0.5 ) return vec2( exp( -max( h, 0.0 ) * 0.62 ) * ( 1.0 - up ), 0.0 );
-	if ( abs( h ) > 0.45 ) return vec2( 0.0 );
-	vec2 p = w.xz;
-	float d, L;
+vec2 tmFloor( vec2 p, float az, float ez ) {
+	float d = 0.0, L = 0.0;
 	if ( az > 0.5 ) {
 		d = min( 65.0 - abs( p.y ), 91.0 - abs( p.x ) );
 		vec2 q1 = max( abs( p - vec2( 10.0, 0.0 ) ) - vec2( 8.5, 42.0 ), 0.0 ), q2 = max( abs( p - vec2( -39.0, 0.0 ) ) - vec2( 41.5, 27.0 ), 0.0 );
@@ -89,12 +89,9 @@ vec2 tmGround( vec3 w, float up ) {
 	} else if ( ez > 0.5 ) {
 		d = min( 65.0 - abs( p.y ), min( p.x - 101.0, 233.5 - p.x ) );
 		L = tmLoss( d, 4.0 );
-	} else {
-		d = length( max( abs( p - vec2( 70.0, 0.0 ) ) - vec2( 166.0, 70.0 ), 0.0 ) );
-		L = tmLoss( d, 9.0 );
 	}
-	return vec2( exp( -max( d, 0.0 ) * 0.9 ) * 0.8, min( 0.6, L ) );
-}`;
+	return vec2( exp( -max( d, 0.0 ) * 0.9 ), min( 0.6, L ) );
+}` };
   var ent_natGrove = { rect: [CO.harW, CO.harE, CO.harN, CO.harS], C: [103, 82], n: 900, seed: 7022, wild: (x, z) => x > 800 + 60 * Math.sin(z * 0.0061) + 25 * Math.sin(z * 0.023), keep: [[-440, 660, 333, 1480]] };
 //@@end after-camera-note
 //@@begin cam_decide
