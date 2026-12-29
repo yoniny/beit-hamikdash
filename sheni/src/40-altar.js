@@ -845,7 +845,8 @@
     // place, ctx2.shared.mokedFire) and under the Nazirites' pot (ctx2.shared.nazirFire); in g, not in mv - they do not move with the altar
     for (const [F, list] of [[ctx2.shared.mokedFire, [[0, 0, 0.95, 2.7, 0.85], [0.7, 0.45, 0.65, 1.9, 0.8], [-0.65, -0.4, 0.7, 2.1, 0.8], [0.25, -0.7, 0.5, 1.5, 0.75], [-0.3, 0.75, 0.55, 1.6, 0.75]]],
                              [ctx2.shared.nazirFire, [[0, 0, 0.75, 1.6, 0.8], [0.55, 0.3, 0.5, 1.2, 0.75], [-0.5, -0.3, 0.5, 1.3, 0.75]]],
-                             [ctx2.shared.ovenFire, [[0, 0.75, 0.3, 0.6, 0.7], [0.1, -0.8, 0.3, 0.6, 0.7], [-1.0, 0, 0.28, 0.55, 0.65], [1.05, 0.1, 0.28, 0.55, 0.65]]], [ctx2.shared.tevilaFire, [[0, 0, 0.55, 1.45, 0.95], [0.25, 0.15, 0.38, 1.05, 0.85], [-0.22, -0.14, 0.4, 1.15, 0.85]]]]) {   // LECHEM_211: low flames round the two moulds in the showbread's oven (30-courts.js)
+                             [ctx2.shared.ovenFire, [[0, 0.75, 0.3, 0.6, 0.7], [0.1, -0.8, 0.3, 0.6, 0.7], [-1.0, 0, 0.28, 0.55, 0.65], [1.05, 0.1, 0.28, 0.55, 0.65]]], [ctx2.shared.tevilaFire, [[0, 0, 0.55, 1.45, 0.95], [0.25, 0.15, 0.38, 1.05, 0.85], [-0.22, -0.14, 0.4, 1.15, 0.85]]],
+                             [ctx2.shared.chavStoveFire, [[0, -0.14, 0.13, 0.42, 0.85], [-0.05, 0.06, 0.15, 0.5, 0.9], [0.03, 0.2, 0.12, 0.36, 0.8]]]]) {   // LECHEM_211: low flames round the two moulds in the showbread's oven (30-courts.js)
       if (!F) continue;
       list.forEach(([dx, dz, r, h, op], i) => (F.flames || (F.flames = [])).push(addFlame(F.x + dx, F.y, F.z + dz, r, h, [16742942, 16758832, 16769162][i % 3], op, g)));   // 1.9.3: kept - the Nazirites' fire moves with its chamber (30-courts.js, eznChambers)
     }

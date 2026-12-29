@@ -198,6 +198,22 @@
     const fx = (L) => { for (const g of L) if (!g.attributes.uv) g.setAttribute("uv", new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return mergeGeometries(L); };
     return (tm_kinor.G = { wood: fx(W), str: fx(S) });
   }
+  // CLAY_LAMP_702: נר של חרס כבימי הבית השני - גוף עגול ונמוך, פתח מילוי בראשו, חוטם מתרחב לפתילה, וידית קטנה מאחור. החוטם אל ‎+z. col - גוון החרס; הצל אפוי בקודקודים
+  // (לחומר שאינו מואר). ← גאומטריה; הפתילה ב־[0, 0.062, 0.128]
+  function tm_clayLampG(col) {
+    const L = [tm_vkLathe([[0.002, 0], [0.05, 0], [0.054, 0.006], [0.08, 0.022], [0.093, 0.04], [0.09, 0.055], [0.072, 0.066], [0.05, 0.071], [0.044, 0.076], [0.034, 0.076], [0.03, 0.07], [0.027, 0.045], [0.002, 0.044]], 26),
+      tm_vkTube([[0, 0.036, 0.062], [0, 0.04, 0.095], [0, 0.047, 0.125], [0, 0.053, 0.146]], (u) => 0.03 + 0.008 * u * u, { seg: 10, rad: 14 }), new TorusGeometry(0.022, 0.0075, 7, 16, Math.PI * 1.25).rotateZ(-0.35).rotateY(Math.PI / 2).translate(0, 0.045, -0.092),
+      new CircleGeometry(0.017, 14).rotateX(-Math.PI / 2 + 0.2).translate(0, 0.0835, 0.128)], c0 = new Color(col), M = [];
+    L.forEach((g0, k) => { const g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position, N = g.attributes.normal, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), r = Math.hypot(x, z), lit = 0.5 + 0.34 * N.getY(i) + 0.26 * Math.max(0, N.getZ(i)) + 0.12 * Math.sin(x * 90 + z * 70), soot = k === 3 ? 0.06 : 1 - 0.75 * Math.max(0, Math.min(1, (z - 0.1) / 0.04)), hole = k === 0 && r < 0.031 ? 0.18 : 1, f = Math.max(0.12, lit) * soot * hole; C[i * 3] = c0.r * f; C[i * 3 + 1] = c0.g * f; C[i * 3 + 2] = c0.b * f; }
+      const q = new BufferGeometry(); q.setAttribute("position", P); q.setAttribute("normal", N); q.setAttribute("color", new BufferAttribute(C, 3)); M.push(q); });
+    return mergeGeometries(M);
+  }
+  // להבה של נר, בצורת טיפה: כתומה וכהה ליד הפתילה, צהובה ובהירה באמצע; בסיסה ב־0, גובהה 0.13
+  function tm_lampFlameG() {
+    const g = new LatheGeometry([[0.0005, 0], [0.01, 0.006], [0.0165, 0.022], [0.0175, 0.036], [0.0135, 0.062], [0.0075, 0.092], [0.0025, 0.118], [0.0004, 0.13]].map((p) => new Vector2(p[0], p[1])), 12), P = g.attributes.position, C = [], K = [[0, 0.95, 0.32, 0.06], [0.012, 1, 0.55, 0.12], [0.035, 1, 0.86, 0.45], [0.07, 1, 0.78, 0.3], [0.13, 1, 0.5, 0.1]];
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i); let k = 0; while (k < K.length - 2 && y > K[k + 1][0]) k++; const u = Math.max(0, Math.min(1, (y - K[k][0]) / (K[k + 1][0] - K[k][0]))); C.push(K[k][1] + (K[k + 1][1] - K[k][1]) * u, K[k][2] + (K[k + 1][2] - K[k][2]) * u, K[k][3] + (K[k + 1][3] - K[k][3]) * u); }
+    g.setAttribute("color", new Float32BufferAttribute(C, 3)); return g;
+  }
   // SCROLL_702: ספר נגלל, שוכב לאורך y סביב 0: רדיוס R, אורך L. בראשיו נראות כריכות הקלף, כל אחת מעט בולטת או שקועה; ולאורכו שפת היריעה. צבע בקודקודים (קלף, וצל בין הכריכות)
   function tm_scrollRollG(R, L, seed) {
     let q9 = (seed || 5) * 7919; const rn = () => (q9 = (q9 * 16807) % 2147483647) / 2147483647, N = 44, K = 15, P = [], C = [], I = [], A = [1, 1, 1], B = [0.5, 0.4, 0.26], ring = (rf, y, k) => { const b = P.length / 3; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = rf(a); P.push(Math.cos(a) * r, y, Math.sin(a) * r); for (let c = 0; c < 3; c++) C.push(A[c] + (B[c] - A[c]) * k); } return b; }, link = (a, b) => { for (let i = 0; i < N; i++) I.push(a + i, b + i, a + i + 1, a + i + 1, b + i, b + i + 1); };

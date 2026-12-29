@@ -126,9 +126,11 @@
     }
     up(B.plain, IN, -IN.hw, IN.hw, -IN.hd, IN.hd, yR, roof, 1, [0.86, 0.98, 1.02, 0.92]);
     // ---- עלייה על הגג: חדר קטן, פתחו אל הגג; גגו נמוך ממעקה (אין בו תשמיש)
+    let aliS = 0, aliD = 0;   // הצד שבו העלייה, ועומקה
     if (H.ali) {
       const w2 = Math.min(IN.hw * 2 - 1.2, 2.5 + rr() * 1.2), d2 = Math.min(IN.hd * 2 - 1.1, 2.4 + rr() * 0.6), sd = rr() < 0.5 ? -1 : 1;
       if (w2 > 1.7 && d2 > 1.7) {
+        aliS = sd; aliD = d2;
         const A = { u: sd * (IN.hw - w2 / 2 - 0.02), v: -(IN.hd - d2 / 2 - 0.02), hw: w2 / 2, hd: d2 / 2 }, y2 = yR + 3.55, t2 = y2 + 0.4, ds = (rr() - 0.5) * (w2 - 1.6), hl = [ds - 0.55, ds + 0.55, yR, yR + 2.75];
         for (let f = 0; f < 4; f++) wall(A, f, f % 2 ? A.hd : A.hw, yR, t2, near && f === 0 ? [hl] : [], yR);
         const A2 = { u: A.u, v: A.v, hw: A.hw - 0.25, hd: A.hd - 0.25 };
@@ -147,6 +149,8 @@
         quad(b, [W3(-a, y1, d), W3(a, y1, d), W3(a, y1, -d), W3(-a, y1, -d)], [0, 1, 0], [[-a, d], [a, d], [a, -d], [-a, -d]], col);
       };
       const STRAW = [0.4, 0.29, 0.125], LIN2 = [[0.62, 0.56, 0.45], [0.1, 0.17, 0.3], [0.34, 0.07, 0.05], [0.5, 0.38, 0.18], [0.16, 0.22, 0.12]], RW = IN.hw, RD = IN.hd, al = !!H.ali, y = yR;
+      // ROOF_HATCH_702 (29.12.2026): גם לגג שיש עליו עלייה עולים מן הבית - פתח ומכסה, לפני פתחה של העלייה, בצד הפנוי (עד כאן לא הייתה אליה שום דרך)
+      if (al && aliS && 2 * RD - aliD > 1.55) { const u = -aliS * (RW - 0.95), v = RD - 0.85; if (near) { box(B.trim, u, v, 0.66, 0.66, y, y + 0.16, TR); box(B.wood, u, v, 0.56, 0.56, y + 0.16, y + 0.24, wd); } else box(B.plain, u, v, 0.62, 0.62, y, y + 0.2, mul([0.2, 0.09, 0.04], wd[0])); }
       if (!al) {   // פתח הירידה: מסגרת אבן ומכסה קרשים, בפינה שמאחור
         const sd = r2() < 0.5 ? -1 : 1, u = sd * (RW - 0.95), v = -(RD - 0.95); if (near) { box(B.trim, u, v, 0.66, 0.66, y, y + 0.16, TR); box(B.wood, u, v, 0.56, 0.56, y + 0.16, y + 0.24, wd); } else box(B.plain, u, v, 0.62, 0.62, y, y + 0.2, mul([0.2, 0.09, 0.04], wd[0]));
         const kind = r2(), a = Math.min(RW - 0.35, 1.75), d = Math.min(RD - 0.35, 1.35), su = -sd * Math.max(0, RW - a - 0.25), sv = Math.max(0, RD - d - 0.3) * (r2() < 0.6 ? 1 : 0.2);

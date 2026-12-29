@@ -2349,7 +2349,8 @@
         g.translate(0, 0, -0.3);
         return g;
       })();
-      const wood = new MeshStandardMaterial({ color: 0x8a6a46, roughness: 0.85 });
+      // GALLERY_702: גזוזטרות של ממש - רצפת קרשים, עמודי מעקה מסותתים, מאחזים מעוגלי שפה וספסל על רגליים, בסיבי עץ (עד כאן תיבות בצבע אחד)
+      const wood = (M2.cedar || new MeshStandardMaterial({ color: 0x8a6a46, roughness: 0.85 })).clone(); if (M2.cedar) wood.color.multiplyScalar(1.25);
       const m4z = new Matrix4(), qz = new Quaternion(), vz = new Vector3(), sz1 = new Vector3(1, 1, 1), upY = new Vector3(0, 1, 0);
       for (const S of SPANS) {
         const L = S.b - S.a, nC = Math.max(2, Math.round(L / 2.5)), sp = L / nC;
@@ -2363,21 +2364,22 @@
         zizP[S.part].add(noP(zi));
         // the planks on them, and the railing at their outer edge (posts over the corbels, two rails, the two ends closed to the wall)
         const mid = at((S.a + S.b) / 2, DEP / 2);
-        const pl = new Mesh(S.ax === "x" ? new BoxGeometry(L, 0.22, DEP) : new BoxGeometry(DEP, 0.22, L), wood);
-        pl.position.set(mid[0], YB + 0.11, mid[1]); pl.castShadow = pl.receiveShadow = true;
+        const nB = Math.max(3, Math.round(L / 0.62)), bw = L / nB, pl = new InstancedMesh(S.ax === "x" ? tm_plank(bw - 0.025, 0.2, DEP) : tm_plank(DEP, 0.2, bw - 0.025), wood, nB);
+        for (let i = 0; i < nB; i++) { const [x, z] = at(S.a + (i + 0.5) * bw, DEP / 2 + 0.025 * Math.sin(i * 2.7)); m4z.compose(vz.set(x, YB + 0.105 + 0.012 * Math.sin(i * 1.9), z), qz.identity(), sz1); pl.setMatrixAt(i, m4z); }
+        pl.instanceMatrix.needsUpdate = true; pl.castShadow = pl.receiveShadow = true;
         plP[S.part].add(noP(pl));
-        const posts = new InstancedMesh(new BoxGeometry(0.18, RAILH, 0.18), wood, nC + 1);
+        const posts = new InstancedMesh(tm_vkLathe([[0.002, 0], [0.1, 0], [0.1, 0.12], [0.078, 0.15], [0.062, 0.2], [0.072, 0.3], [0.085, RAILH * 0.42], [0.066, RAILH * 0.62], [0.056, RAILH * 0.82], [0.076, RAILH - 0.1], [0.09, RAILH - 0.06], [0.09, RAILH], [0.002, RAILH]], 10).translate(0, -RAILH / 2, 0), wood, nC + 1);
         for (let i = 0; i <= nC; i++) { const [x, z] = at(S.a + Math.min(L - 0.09, Math.max(0.09, i * sp)), DEP - 0.12); m4z.compose(vz.set(x, YB + 0.22 + RAILH / 2, z), qz.identity(), sz1); posts.setMatrixAt(i, m4z); }
         posts.instanceMatrix.needsUpdate = true;
         plP[S.part].add(noP(posts));
         for (const h of [RAILH * 0.5, RAILH]) {
           const r = at((S.a + S.b) / 2, DEP - 0.12);
-          const rail = new Mesh(S.ax === "x" ? new BoxGeometry(L, 0.14, 0.14) : new BoxGeometry(0.14, 0.14, L), wood);
+          const rail = new Mesh(S.ax === "x" ? tm_plank(L, 0.14, h > RAILH * 0.7 ? 0.2 : 0.12) : tm_plank(h > RAILH * 0.7 ? 0.2 : 0.12, 0.14, L), wood);
           rail.position.set(r[0], YB + 0.22 + h, r[1]);
           plP[S.part].add(noP(rail));
           for (const u of [S.a + 0.07, S.b - 0.07]) {
             const e = at(u, (DEP - 0.12) / 2);
-            const end = new Mesh(S.ax === "x" ? new BoxGeometry(0.14, 0.14, DEP - 0.12) : new BoxGeometry(DEP - 0.12, 0.14, 0.14), wood);
+            const end = new Mesh(S.ax === "x" ? tm_plank(0.14, 0.14, DEP - 0.12) : tm_plank(DEP - 0.12, 0.14, 0.14), wood);
             end.position.set(e[0], YB + 0.22 + h, e[1]);
             plP[S.part].add(noP(end));
           }
@@ -2403,8 +2405,8 @@
         for (const S of SPANS) {
           const X = S.ax === "x", L = S.b - S.a, yaw = X ? (S.n > 0 ? 0 : Math.PI) : (S.n > 0 ? Math.PI / 2 : -Math.PI / 2), y = YB + 0.22, par = X ? plP[S.part] : eastW;
           const P = (u, off) => (X ? [u, S.w + S.n * off] : [S.w + S.n * off, u]);   // (along the span, out from the wall)
-          const bench = new Mesh(X ? new BoxGeometry(L - 0.4, 0.9, 0.5) : new BoxGeometry(0.5, 0.9, L - 0.4), wood);
-          { const q = P((S.a + S.b) / 2, 0.4); bench.position.set(q[0], y + 0.45, q[1]); } bench.castShadow = true;
+          const bench = new Mesh(tm_benchG(L - 0.4, 0.5, 0.9), wood); if (X) bench.rotation.y = Math.PI / 2;
+          { const q = P((S.a + S.b) / 2, 0.4); bench.position.set(q[0], y, q[1]); } bench.castShadow = true;
           par.add(noP(bench));
           const rows = [[], [], []], stand = [], girls = [];
           let i = 0;

@@ -2769,10 +2769,10 @@
         const sx = cx + 0.9, sz = cz + 1.3, STH = 1.45;
         H2.box(g, 1.15, STH, 1.1, brickM, sx, y, sz);                                            // the stove
         H2.box(g, 0.06, 0.42, 0.62, darkMat, sx - 0.56, y + 0.26, sz);                           // its fire's mouth, to the room
-        { const eb = new Mesh(new BoxGeometry(0.05, 0.16, 0.5), ember); eb.position.set(sx - 0.58, y + 0.36, sz); g.add(eb);
-          const flM = new MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.85, depthWrite: false }), fl = [];
-          for (const dz of [-0.14, 0.05, 0.18]) { const f0 = new Mesh(new ConeGeometry(0.07, 0.26, 7), flM); f0.position.set(sx - 0.6, y + 0.55, sz + dz); g.add(f0); fl.push(f0); }
-          if (Array.isArray(ctx2.animated)) ctx2.animated.push((t) => { if (!g.visible) return; const s0 = (t || performance.now()) / 1000; fl.forEach((f0, i) => { const k = 0.8 + 0.25 * Math.sin(s0 * 11 + i * 2.1) + 0.1 * Math.sin(s0 * 23 + i); f0.scale.set(1, k, 1); }); }); }
+        // CHAV_STOVE_702 (29.12.2026): בפי הכיריים גחלים של ממש, בולי עץ חרוכים ביניהן, ולהבות חיות כבשאר המדורות (עד כאן קופסה כתומה ושלושה חרוטים)
+        { const eb = new Mesh(tm_vkCoals(0.3, 0.56, 0.1, 34, 5), tm_emberMat()); eb.position.set(sx - 0.66, y + 0.02, sz); g.add(eb);
+          for (const [dz, a0] of [[-0.12, 0.25], [0.13, -0.2]]) { const lg = tm_charLog(new Mesh(new CylinderGeometry(0.045, 0.052, 0.62, 10), darkMat)); lg.rotation.set(0, a0, HP - 0.18); lg.position.set(sx - 0.68, y + 0.16, sz + dz); g.add(lg); }
+          ctx2.shared.chavStoveFire = { x: sx - 0.66, y: y + 0.1, z: sz }; }
         const panM = M2.bronze || darkMat, PY = y + STH;
         { const pan = lathe([[0.001, 0], [0.5, 0], [0.53, 0.02], [0.55, 0.12], [0.58, 0.14], [0.56, 0.15], [0.52, 0.03], [0.001, 0.025]], panM, 28); pan.position.set(sx, PY, sz); g.add(pan); }   // the pan - flat, with a rim (שפה)
         const oil = new Mesh(new CircleGeometry(0.51, 24), new MeshStandardMaterial({ color: 0xc9a227, roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.88 })); oil.geometry.rotateX(-Math.PI / 2); oil.position.set(sx, PY + 0.07, sz); g.add(oil);
@@ -2832,7 +2832,7 @@
         // BOWL_SIDES_700 (יוני, 20.12.2026: ״אני התכוונתי גם לכלי שעל החלות״ - ״מחורר״): הדופן הפנימית של הקערה נראתה רק מבחוץ, ומלמעלה
         // ראו דרכה את השולחן. עכשיו שני צדי הדופן מצוירים
         { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]], clayD, 32); bw.position.set(cx - 1.0, y + 1.5, cz - 1.15); g.add(bw);
-          const dg = new Mesh(new SphereGeometry(0.24, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), doughMat); dg.scale.set(1, 0.55, 1); dg.position.set(cx - 1.0, y + 1.56, cz - 1.15); g.add(dg); }
+          const dg = new Mesh(tm_moundG(0.25, 11, 0, true), doughMat); dg.scale.set(1, 0.6, 1); dg.position.set(cx - 1.0, y + 1.56, cz - 1.15); g.add(dg); }
         // the oil jar (two handles) and the sack of fine flour, open, the flour heaped in its mouth
         { const jar = lathe([[0.001, 0], [0.2, 0], [0.38, 0.25], [0.45, 0.6], [0.4, 0.95], [0.2, 1.12], [0.16, 1.28], [0.2, 1.32], [0.13, 1.33], [0.001, 1.3]], ovClay, 22); jar.position.set(cx - 2.9, y, cz + 1.35); g.add(jar);
           const jc = jar.geometry.attributes.position, jcol = new Float32Array(jc.count * 3).fill(0.92); jar.geometry.setAttribute("color", new BufferAttribute(jcol, 3));
@@ -2841,7 +2841,7 @@
           const sackM = new MeshStandardMaterial({ color: 0xffffff, map: sackT, roughness: 1, side: DoubleSide });
           const sk = lathe([[0.001, 0], [0.5, 0], [0.62, 0.15], [0.66, 0.5], [0.6, 0.85], [0.52, 1.05], [0.6, 1.12], [0.66, 1.1]], sackM, 18); sk.position.set(cx - 1.6, y, cz + 1.2); g.add(sk);
           const pa2 = sk.geometry.attributes.position; for (let i = 0; i < pa2.count; i++) { const xx = pa2.getX(i), zz = pa2.getZ(i), a0 = Math.atan2(zz, xx), yy = pa2.getY(i), k = 1 + 0.06 * Math.sin(a0 * 7 + yy * 3) * Math.min(1, yy * 2); pa2.setXYZ(i, xx * k, yy, zz * k); } sk.geometry.computeVertexNormals();
-          const fl2 = new Mesh(new SphereGeometry(0.56, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new MeshStandardMaterial({ color: 0xf4efe2, roughness: 1 })); fl2.scale.set(1, 0.4, 1); fl2.position.set(cx - 1.6, y + 1.0, cz + 1.2); g.add(fl2); }
+          const fl2 = new Mesh(tm_moundG(0.57, 17, 16, true), new MeshStandardMaterial({ color: 0xf4efe2, roughness: 1 })); fl2.scale.set(1, 0.42, 1); fl2.position.set(cx - 1.6, y + 1.0, cz + 1.2); g.add(fl2); }
       }
       lbl("חביתי כהן גדול — שתים עשרה חלות על מחבת", cx, y + 13, cz, 1.2);   // CHAVITIN_211: 13 over the floor (9 until 2.0.1) - over the eye of the views inside
       ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (finding 5): as the windows' caption in לשכת פנחס המלביש - not from afar (ten views)
@@ -3686,7 +3686,7 @@
           lamp(MX + SH, -4.3, MZ, -1, 0);                                 // at the stair's foot, by its last step (east)
           lamp(-103.2, YF + 2.4, -61.2, 0, 1); lamp(-101.2, YF + 2.4, -54.8, 0, -1); lamp(-98, YF + 2.4, -60.5, -1, 0);   // the bath
           lamp(-97.6, YF + 2.2, -60.6, 1, 0);                             // the toilet
-          for (const L of LAMPS) L.f = [L.wx + L.nx * 0.24, L.y + 0.07, L.wz + L.nz * 0.24];   // the flame, at the lamp's nozzle
+          for (const L of LAMPS) L.f = [L.wx + L.nx * 0.274, L.y + 0.1, L.wz + L.nz * 0.274];   // the flame, at the lamp's nozzle (CLAY_LAMP_702)
           const FIRE = { x: -96.6, z: -56.3 };
           const LIT = LAMPS.map((L) => [L.f[0], L.f[1] + 0.06, L.f[2], 0.8, 1.05]).concat([[FIRE.x, YF + 0.8, FIRE.z, 2.2, 2.0]]);   // [x, y, z, strength, reach]
           const AMB = [0.022, 0.022, 0.028];
@@ -3865,16 +3865,12 @@
           const m4 = new Matrix4(), q4 = new Quaternion(), qI = new Quaternion(), s3 = new Vector3(), v3 = new Vector3(), YAX = new Vector3(0, 1, 0);
           const nL = LAMPS.length;
           const shelfI = new InstancedMesh(uvWorldBox(new BoxGeometry(0.3, 0.07, 0.24), 0.3, 0.07, 0.24), new MeshBasicMaterial({ color: 0x9c876a, map: M2.stoneSmooth.map }), nL);
-          const bodyG = new SphereGeometry(0.1, 10, 6);
-          bodyG.scale(1, 0.48, 1.35);
-          const bodyI = new InstancedMesh(bodyG, new MeshBasicMaterial({ color: 0x9a5a34 }), nL);
-          const flameG = new ConeGeometry(0.03, 0.11, 7);
-          flameG.translate(0, 0.055, 0);
-          const flameI = new InstancedMesh(flameG, new MeshBasicMaterial({ color: 0xffd27a }), nL);
+          const bodyI = new InstancedMesh(tm_clayLampG(0xc98a5c).scale(1.2, 1.2, 1.2), new MeshBasicMaterial({ color: 0xffffff, vertexColors: true }), nL);   // CLAY_LAMP_702: נר של חרס, ולהבה כטיפה (עד כאן כדור פחוס וחרוט)
+          const flameI = new InstancedMesh(tm_lampFlameG().scale(1.2, 1.2, 1.2), new MeshBasicMaterial({ color: 0xffffff, vertexColors: true }), nL);
           LAMPS.forEach((L, i) => {
             q4.setFromAxisAngle(YAX, Math.atan2(L.nx, L.nz));
             shelfI.setMatrixAt(i, m4.compose(v3.set(L.wx + L.nx * 0.12, L.y - 0.035, L.wz + L.nz * 0.12), q4, s3.set(1, 1, 1)));
-            bodyI.setMatrixAt(i, m4.compose(v3.set(L.wx + L.nx * 0.13, L.y + 0.045, L.wz + L.nz * 0.13), q4, s3.set(1, 1, 1)));
+            bodyI.setMatrixAt(i, m4.compose(v3.set(L.wx + L.nx * 0.12, L.y, L.wz + L.nz * 0.12), q4, s3.set(1, 1, 1)));
             flameI.setMatrixAt(i, m4.compose(v3.set(L.f[0], L.f[1], L.f[2]), qI, s3.set(1, 1, 1)));
           });
           // TEVILA_LAMPS_702 (M-023, הסריקה הכללית): שלושת זוגות הנרות שבמחילה תחת בית המוקד זזו עם הבית 2.5 צפונה, והמחילה לא - והם נבלעו בסלע, ועל הכתלים
@@ -3903,24 +3899,14 @@
           });
           // ---- the fire: a ring of stones, the embers, the logs; its flames are the altar's (40-altar.js, ctx2.shared.tevilaFire)
           {
-            const stI = new InstancedMesh(new BoxGeometry(0.26, 0.2, 0.2), new MeshBasicMaterial({ color: 0x6a5c4e, map: M2.stoneSmooth.map }), 9);
-            for (let i = 0; i < 9; i++) {
-              const a = i / 9 * Math.PI * 2;
-              q4.setFromAxisAngle(YAX, a);
-              stI.setMatrixAt(i, m4.compose(v3.set(FIRE.x + Math.sin(a) * 0.55, YF + 0.1, FIRE.z + Math.cos(a) * 0.55), q4, s3.set(1, 1, 1)));
-            }
-            stI.computeBoundingSphere();
-            root.add(stI);
-            const emb = new Mesh(new CylinderGeometry(0.45, 0.48, 0.06, 16), new MeshBasicMaterial({ color: 0xff5a14 }));
-            emb.position.set(FIRE.x, YF + 0.03, FIRE.z);
-            root.add(emb);
-            const logM = new MeshBasicMaterial({ color: 0x3a2414 });
-            for (let i = 0; i < 4; i++) {
-              const lg = new Mesh(new CylinderGeometry(0.06, 0.07, 0.85, 7), logM);
-              lg.position.set(FIRE.x, YF + 0.12 + (i % 2) * 0.09, FIRE.z);
-              lg.rotation.set(0, i * Math.PI / 4, HP, "YXZ");
-              root.add(lg);
-            }
+            // TEVILA_FIRE_702: טבעת של אבני שדה שוליהן מוארות מן האש, מצע גחלים, ובולי עץ חרוכים זה על זה (עד כאן קוביות, עיגול כתום וגלילים). החומרים אינם מוארים - האור אפוי בקודקודים
+            const bake = (g0, f) => { const g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position, N = g.attributes.normal, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const c = f(P.getX(i), P.getY(i), P.getZ(i), N.getX(i), N.getY(i), N.getZ(i)); C[i * 3] = c[0]; C[i * 3 + 1] = c[1]; C[i * 3 + 2] = c[2]; } const q = new BufferGeometry(); q.setAttribute("position", P); q.setAttribute("normal", N); q.setAttribute("color", new BufferAttribute(C, 3)); return q; };
+            const fire = [], H9 = (n) => { const q = Math.sin(n * 91.7 + 3.1) * 43758.5453; return q - Math.floor(q); };
+            const lit = (x, y, z, nx, ny, nz, c) => { const r = Math.hypot(x, z) || 1, k = Math.max(0.1, 0.16 + 0.95 * Math.max(0, -(x * nx + z * nz) / r) + 0.3 * Math.max(0, ny)), w = 0.85 + 0.3 * H9(Math.round(x * 40) + Math.round(z * 40) * 7 + Math.round(y * 40) * 13); return [c[0] * k * w, c[1] * k * w * 0.72, c[2] * k * w * 0.46]; };
+            for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, r = 0.55 + 0.03 * H9(i), k = 0.12 + 0.035 * H9(i + 20); fire.push(bake(tm_rockGeo(3 + i * 5, 2).scale(k * 1.25, k, k).rotateY(H9(i + 40) * 6.28).translate(Math.sin(a) * r, k * 0.55, Math.cos(a) * r), (x, y, z, nx, ny, nz) => lit(x, y, z, nx, ny, nz, [0.62, 0.54, 0.44]))); }
+            for (let i = 0; i < 46; i++) { const a = H9(i + 60) * 6.28, d = 0.44 * Math.sqrt(H9(i + 120)), k = 0.035 + 0.04 * H9(i + 180), hot = H9(i + 240); fire.push(bake(new IcosahedronGeometry(k, 0).scale(1.2, 0.7, 1).rotateY(a * 3).translate(Math.cos(a) * d, 0.02 + 0.05 * (1 - d / 0.44) + 0.02 * hot, Math.sin(a) * d), (x, y, z, nx, ny) => { const g = 0.45 + 0.75 * hot * (0.6 + 0.4 * Math.max(0, -ny)); return hot > 0.3 ? [1.0 * g, 0.3 * g * g, 0.05 * g * g] : [0.09, 0.07, 0.065]; })); }
+            for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.3, L9 = 0.62 + 0.16 * H9(i + 300), g = tm_vkTube([[0, 0, 0], [0.012, L9 * 0.35, 0.008], [-0.008, L9 * 0.7, -0.01], [0, L9, 0]], (u) => 0.062 - 0.012 * u + 0.004 * Math.sin(u * 23 + i), { seg: 16, rad: 9 }); fire.push(bake(g.rotateX(1.02).rotateY(a).translate(-Math.sin(a) * 0.4, 0.06, -Math.cos(a) * 0.4), (x, y, z, nx, ny, nz) => { const e = Math.max(0, 1 - Math.hypot(x, z) / 0.3), k = 0.5 + 0.5 * Math.max(0, -ny) + 0.25 * H9(Math.round(y * 50) + Math.round(x * 50) * 3 + i); return [(0.13 + 0.75 * e * e) * k, (0.085 + 0.2 * e * e) * k, (0.06 + 0.02 * e) * k]; })); }
+            const fm = new Mesh(mergeGeometries(fire), new MeshBasicMaterial({ color: 0xffffff, vertexColors: true })); fm.position.set(FIRE.x, YF, FIRE.z); root.add(fm);
             ctx2.shared.tevilaFire = { x: FIRE.x, y: YF + 0.14, z: FIRE.z };
             const fg = new BufferGeometry();
             fg.setAttribute("position", new Float32BufferAttribute([FIRE.x, YF + 0.75, FIRE.z], 3));
@@ -4267,7 +4253,7 @@
           H2.box(KN, 0.9, 0.12, 1.9, wood, kx, FL + 0.95, kz);
           for (const s of [-1, 1]) { H2.box(KN, 0.9, 0.36, 0.08, wood, kx, FL + 1.07, kz + s * 0.91); H2.box(KN, 0.08, 0.36, 1.9, wood, kx + s * 0.41, FL + 1.07, kz); }
           for (const sx of [-1, 1]) for (const sz of [-1, 1]) H2.box(KN, 0.12, 0.95, 0.12, wood, kx + sx * 0.33, FL, kz + sz * 0.8);
-          const dg = new Mesh(new SphereGeometry(1, 20, 12), dough); dg.scale.set(0.3, 0.16, 0.62); dg.position.set(kx, FL + 1.2, kz); dg.name = "lechemDough"; KN.add(dg);
+          const dg = new Mesh(tm_moundG(1, 23, 0), dough); dg.scale.set(0.3, 0.17, 0.62); dg.position.set(kx, FL + 1.2, kz); dg.name = "lechemDough"; KN.add(dg);
           { // STATIONS_701: הלש - ידיו בבצק (עד כאן עמד בידיים כפופות באוויר, מעל שפת העריבה). הדמות החיה - 57-chatat.js; מרחוק - הדמות הפשוטה
             const stat = new Group(); stat.name = "lechemKneaderStat"; KN.add(stat);
             PPK.crowd(stat, [[kx + 1.15, kz, -HP]], { y: FL, s: 1.5, pose: "stand", kind: "levi", robe: ROBE, tone: () => 2, name: "lechemKneader" });

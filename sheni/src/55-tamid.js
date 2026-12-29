@@ -310,7 +310,7 @@
       lot34: () => [[0, ...gzEye(4.6, 6.4, 0.8, 1.4)], [2.4, ...gzEye(4.8, 7.4, -0.7, 0.9)], [16, ...gzEye(5.8, 7.0, -1.2, 1.2)]],
       // ״ברקאי״: אל הרואה שעל גג לשכת הגזית, והשחר לפניו; ובתקיעות - אל השניים שבשער ניקנור
       barkai: () => { const b = BKP(), E = (dx, dy, dz) => [b[0] + dx, b[1] + dy, b[2] + dz]; return [[0, [40, 46, -60], [120, 40, -40]], [1.2, [40, 46, -60], [120, 40, -40]], [4.4, E(-11.4, 5.4, -4.2), E(8, 2.1, 2.8)], [9.1, E(-10.2, 4.7, -3.6), E(8, 2.3, 2.8)],
-        [9.14, [94.9, 17.7, 5.4], [91.2, 15.8, -0.5]], [16, [94.7, 17.2, 4.4], [91.2, 15.8, -0.4]]]; },
+        [9.14, [95.3, 17.5, 4.0], [91.2, 15.8, -0.7]], [16, [95.0, 17.1, 3.6], [91.2, 15.8, -0.6]]]; },   // NIK_EYE_702 (29.12.2026): בתוך השער, לפני הכנף (עד כאן עברה העין דרך הכנף, ופיתוחיה נראו בחלל)
       // העקדה: מקרוב - האוחזים סביב הטלה שבטבעת, ואחר כך התלישה (באותו מבט של השחיטה, מעט רחוק יותר)
       akedah: () => { const [lx, lz] = LAMB_AT(), th = [lx + 0.743, lz + 0.745], q7 = SBV().cam, k = 1.3, E1 = [th[0] - 4.6, F + 4.9, th[1] + 8.4], T1 = [th[0] - 0.3, F + 1.1, th[1] - 0.9], T2 = [th[0] + q7[3], F + q7[4] + 0.1, th[1] + q7[5]], E2 = [T2[0] + (q7[0] - q7[3]) * k, F + 1.75, T2[2] + (q7[2] - q7[5]) * k];
         return [[0, E1, T1], [3.6, E1, T1], [5.6, E2, T2], [10.2, E2, T2], [13, [th[0] - 3.4, F + 3.4, th[1] + 6.0], [th[0] - 0.2, F + 1.2, th[1] - 0.5]], [16, [th[0] - 3.4, F + 3.4, th[1] + 6.0], [th[0] - 0.2, F + 1.2, th[1] - 0.5]]]; },
@@ -354,8 +354,8 @@
         K(11.2, [-80, 6.2, -83], [-71.3, 1.3, -76.7]), K(12.0, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]), K(18.3, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]),
         // NIGHT_SHOWN_700: השריפה - מן הצפון, מתוך החיל, קרוב: שולי הכסות שבצדו המערבי של השומר, בין השומר ובין איש הר הבית, והכסות שעל הארץ
         // לפני האבן (עד כאן מצפון־מערב, ואיש הר הבית עמד בין העין ובין האש; ועוד קודם - המשטח שלפני השער הסתיר את שניהם)
-        K(19.3, [-72.1, 3.6, -79.7], [-71.9, 0.8, -75.8]), K(21.6, [-72.1, 3.6, -79.7], [-71.9, 0.8, -75.8]),
-        K(22.6, [-68.4, 4.6, -80.3], [-71.5, 1.0, -76.0]), K(25.6, [-68.4, 4.6, -80.3], [-71.5, 1.0, -76.0]),   // (ואחר כך מצפון־מזרח: הכסות הבוערת לפני האבן, והשניים מימין לה)
+        K(19.3, [-72.2, 6.3, -81.4], [-71.9, 1.5, -75.9]), K(21.6, [-72.2, 6.1, -81.2], [-71.9, 1.5, -75.9]),   // NIGHT_HEADS_702 (29.12.2026): מעל הסורג, ורואים את השניים כולם (עד כאן נחתכו הראשים, והסורג כיסה חצי מן התמונה)
+        K(22.6, [-67.8, 6.3, -81.4], [-71.4, 1.5, -76.0]), K(25.6, [-67.9, 6.0, -81.1], [-71.4, 1.5, -76.0]),   // (ואחר כך מצפון־מזרח: הכסות הבוערת לפני האבן, והשניים מימין לה)
         K(27.0, [-84, 22, -100], [-98.5, 2, -78.5]), K(29.6, [-88, 12, -93], [-98.6, 1.8, -77.4]), K(30.2, [-88, 12, -93], [-98.6, 1.8, -77.4]),
         // WEST_ROUND_701: בן בבי ממערב לגרמי המדרגות, והמבט הולך עמו לכל אורך החיל המערבי. המפתחות לפי מקומו בכל רגע (נמדד: עד כאן הוא יצא מן התמונה לשנייה)
         [32.1, [-110, 10.3, -68], [-101.5, 1.7, -54]], [33.4, [-114, 9.5, -48], [-103.4, 1.6, -35]], [34.6, [-114, 9.2, -29], [-103.3, 1.7, -17]],
@@ -1801,7 +1801,8 @@
             cloakL.intensity = cf > 0.02 ? cf * (5 + 1.2 * Math.sin(tt * 13)) : 0;
             mCloak.color.copy(cloakCol).lerp(charCol, clamp(cf * 1.4, 0, 1) * 0.7);   // the cloth blackens as it burns
             for (const c of cloakCloth) c.visible = !(N.cloakCloth < 0.5);   // CLOAK_S2: the fire alone at the hem of the cloak he wears
-            kiyorL.intensity = N.kiyorLit > 0 ? 34 * N.kiyorLit : 0;   // KIYOR_LIGHT_S2
+            kiyorL.intensity = N.kiyorLit > 0 ? 34 * N.kiyorLit : N.gazitLit > 0 ? 46 * N.gazitLit : 0;   // KIYOR_LIGHT_S2; GAZIT_LIGHT_702: ואותו אור רך מעל העיגול שבלשכת הגזית, בפייס השני, שהוא לפני עלות השחר (עד כאן כמעט לא נראו הפנים והאצבעות)
+            if (N.gazitLit > 0 && !(N.kiyorLit > 0)) kiyorL.position.set(86.25, 13.5 + (SH.israelLift ? SH.israelLift() : 0) + 7.4, -67 + (SH.payisDz != null ? SH.payisDz : 0) - 1.5);
             if (N.kiyorLit > 0) { const L = KLAY(); if (L) kiyorL.position.set((L.B[0] + L.P[0] + L.C[0]) / 3, Math.max(L.hB, L.hP) + 9.5, (L.B[1] + L.P[1] + L.C[1]) / 3 + 3); }   // KIYOR_PLACE_470
           }
         };
@@ -2652,7 +2653,7 @@
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0, bzSalt: 0, saltR: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
-      N.kiyorLit = 0;   // KIYOR_LIGHT_S2
+      N.kiyorLit = 0; N.gazitLit = 0;   // KIYOR_LIGHT_S2, GAZIT_LIGHT_702
       resetHung();
     };
     const resetHung = () => Object.assign(N, { hung: 0, flay: 0, hHead: 0, hFore: 0, hRH: 0, hShk: 0, hOpen: 0, hBrs: 0, hFlR: 0, hNck: 0, hFlL: 0, p6k: 1, p6i: 1, pv: {} });   // TAMID_HEFSHET_488; pv - PASS_LIMB_702
@@ -3404,7 +3405,7 @@
       a.tag("b3", "״הציתו שתי המערכות באש״", 9.8, 13.6);   // MAARACHOT_211: Tamid 2:5 (88:11), as a caption
     };
     SC.lot2 = (a) => {
-      a.roofs();
+      a.roofs(); a.set("gazitLit", 1, 0); a.set("gazitLit", 0, 26.5);
       gather(a, ALLP, 0, 9);
       for (const k of ALLP) a.pose(k, "fingers", 10, 15);
       a.pose("mem", "point", 10.5, 15);
@@ -4596,16 +4597,21 @@
     // libation, 57-add208.js, too): a Group whose origin is the corner in the hand, the cloth along its -y (and -x); .userData.tick(t, k) ripples
     // it (k 0 - still, 1 - waved). Its measures (0.62 x 1.0) and the ripple - model choices.
     SH.makeSudar = () => {
-      const g = new Group(), W0 = 0.62, L0 = 1.0, geo = new PlaneGeometry(W0, L0, 6, 10);
+      // SUDAR_CLOTH_702: אותו סודר שחור, ועכשיו הוא בד: אריג, אמרה בשוליים, וקפלים שיוצאים מן הפינה שביד (עד כאן לוח חלק)
+      const g = new Group(), W0 = 0.62, L0 = 1.0, geo = new PlaneGeometry(W0, L0, 18, 28);
       geo.translate(-W0 / 2, -L0 / 2, 0);   // from the corner in the hand along the fingers' way (down by his side; up over the raised hand)
-      const pos = geo.attributes.position, base = Float32Array.from(pos.array);
-      const m = new Mesh(geo, new MeshStandardMaterial({ color: 0x17171c, roughness: 0.9, metalness: 0, side: DoubleSide }));
+      const pos = geo.attributes.position, base = Float32Array.from(pos.array), FD = new Float32Array(pos.count), CL = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) { const x = -base[i * 3], y = -base[i * 3 + 1], d = Math.hypot(x, y), th = Math.atan2(x, y), e = Math.min(x, y, W0 - x, L0 - y), hem = e < 0.028 ? 0.8 : 1;
+        FD[i] = 0.03 * Math.min(1, d * 1.5) * Math.sin(th * 13 + 0.7 + 0.8 * d) + 0.012 * d * Math.sin(th * 29 + d * 5) + 0.008 * Math.sin(x * 17 + 1) * Math.sin(y * 11); CL.fill(hem, i * 3, i * 3 + 3); }
+      geo.setAttribute("color", new BufferAttribute(CL, 3));
+      const wv = tm_clothTex().clone(); wv.repeat.set(5, 8); wv.needsUpdate = true;
+      const m = new Mesh(geo, new MeshStandardMaterial({ color: 0x25252b, map: wv, bumpMap: wv, bumpScale: 0.5, vertexColors: true, roughness: 0.86, metalness: 0, side: DoubleSide }));
       m.castShadow = true;
       g.add(m);
       g.userData.tick = (t, k) => {
         for (let i = 0; i < pos.count; i++) {
           const x = base[i * 3], y = base[i * 3 + 1], d = Math.hypot(x, y) / L0;
-          pos.array[i * 3 + 2] = (0.03 + 0.16 * k) * d * Math.sin(6.5 * d - (3 + 7 * k) * t) + 0.05 * k * d * d * Math.sin(2.1 * t);
+          pos.array[i * 3 + 2] = FD[i] * (1 - 0.45 * k) + (0.03 + 0.16 * k) * d * Math.sin(6.5 * d - (3 + 7 * k) * t) + 0.05 * k * d * d * Math.sin(2.1 * t);
           pos.array[i * 3] = x * (1 - 0.12 * k * d * (0.5 + 0.5 * Math.sin(4 * t + 3 * d)));
         }
         pos.needsUpdate = true;
