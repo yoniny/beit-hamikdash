@@ -440,7 +440,7 @@
         }
         if (t < T.pass) kliLevel(0, t >= T.toKli + 1.0 ? 0.07 : 0, mixM);
         // ---- THE PRIEST (only the fine flour's way)
-        K.G.visible = t >= T.pin && t < T.rest + 1.6;
+        K.G.visible = t >= T.pin && t < T.b[0] - 0.59;   // STAY_702 (M-113): עד חיתוך המצלמה (עד כאן נעלם לעינינו ליד האש, שתי שניות לפניו)
         if (K.G.visible) {
           const qK = TRK.priest(t), HK = [], post = []; let heapS = null;   // (STAND_BENT_700)
           const tabY = FL(P.SVP[0], P.SVP[1]) + P.STOP;

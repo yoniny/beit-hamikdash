@@ -1291,7 +1291,8 @@
       return;
     }
     // MES_JUMP_603: בזמן שהעין עוד טסה אל תחילת ההליכה (שעון ההליכה לפני אפס) הוא אינו מוצג - עד כאן נראה יורד מן השמיים עם העין
-    { const Wk = ctx.shared && ctx.shared.walk; let t0 = 0; try { t0 = Wk && Wk.on && typeof Wk.now === "function" ? Wk.now() : 0; } catch (_) {} if (t0 < 0) { g.visible = false; ent_pw.last = null; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.seenAt = -1e9; return; } }
+    // WALKER_START_702: ומי שהולך במסלול ההליכה עצמו (path) עומד שם וממתין לה
+    { const Wk = ctx.shared && ctx.shared.walk; let t0 = 0; try { t0 = Wk && Wk.on && typeof Wk.now === "function" ? Wk.now() : 0; } catch (_) {} if (t0 < 0 && !ent_pw.path) { g.visible = false; ent_pw.last = null; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.seenAt = -1e9; return; } }
     let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz);
     if (!(L > 1e-6)) return;
     dx /= L; dz /= L;

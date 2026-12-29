@@ -106,7 +106,7 @@
       D = {};
       // ---- the burning priest, two helpers (priests), two elders who lay their hands on him, two children
       D.P = kohen(0, "parahKohen", null, { waist: true });   // STAND_BENT_700: מותניים - עומד וכפוף אל הצוואר בשחיטה
-      D.H1 = kohen(2, "parahHelper1", null, { waist: true });   /* PARAH_WALKS_701: מתכופף אל הכד */ D.H2 = kohen(4, "parahHelper2", null);
+      D.H1 = kohen(2, "parahHelper1", null, { waist: true });   /* PARAH_WALKS_701: מתכופף אל הכד */ D.H2 = kohen(4, "parahHelper2", null, { waist: true });   /* LADDER_OFF_702: מתכופף אל הסולם */
       D.E1 = kohen(5, "parahElder1", 0x26262c); D.E2 = kohen(7, "parahElder2", 0x2e2a26);
       D.C1 = kohen(1, "parahChild1", 0xd6ccb4, { beard: "none", sc: 0.6 }); D.C2 = kohen(3, "parahChild2", 0xbcc6cf, { beard: "none", sc: 0.6 });
       // ---- the heifer (57-add208.js SH.oxBuild: a red hide, plain horns) and the two oxen with doors on their backs
@@ -503,7 +503,15 @@
         D.tev.position.set(TX - X0, fl(TX, TZ, 160, 260) - Y, TZ - Z0);
         for (const K of D.eld) { const [ex, ez, ey] = K.eld, x = X0 + ex, z = Z0 + ez; stand(K, x, fl(x, z, 160, 260), z, ey, 0); }
         const ashed = t >= T.ashT;
-        D.pyre.visible = !ashed; D.ladder.visible = !ashed && t < T.light0 + 2;
+        D.pyre.visible = !ashed; D.ladder.visible = true;
+        // LADDER_OFF_702 (M-113): אחרי שהכהן ירד מן הסולם, שני המסייעים נוטלים אותו משני צדיו, נושאים אותו זקוף אל מחוץ לגת, ומשכיבים אותו על הארץ במזרח (עד כאן נעלם לעינינו שתי שניות
+        // אחרי הירידה). מי שנוטל אותו, הדרך, המקום והזמנים - בחירת מודל. x - מקום הרגל, th - הנטייה מן האנך מזרחה, s - מקום האחיזה לאורך השלב
+        const LA0 = Math.atan2(1.2, D.deckY + 0.6), LL = Math.hypot(1.2, D.deckY + 0.6), LT = T.light0 + 4.0, LDT = 6.6, LD = (() => {
+          const u = clamp((t - LT) / LDT, 0, 1), up = sm(u / 0.13), go = sm((u - 0.12) / 0.5), dn = sm((u - 0.6) / 0.4), x = lerp(3.55, 9.0, go);
+          const gy = (q) => fl(X0 + q, Z0, 160, 260) - Y, th = lerp(lerp(-LA0, 0.06, up), Math.PI / 2 - (dn > 0 ? Math.atan2(gy(9.0 + LL) - gy(9.0), LL) : 0) - 0.02, dn), s = Math.min(1.62 / Math.max(0.05, Math.cos(th)), 4.7);
+          const y = u > 0 ? lerp(0, gy(x), go) + rimUp(X0 + x + s * Math.sin(th) - 0.05, Z0) * up + 0.28 * up * (1 - sm((u - 0.58) / 0.06)) : 0;   // (מעל שפת הגת - עולה עם הנושאים)
+          return { u, dn, x, y, th, s, P: (z, ds, o) => o.set(X0 + x + (s + ds) * Math.sin(th), Y + y + (s + ds) * Math.cos(th), Z0 + z) }; })();
+        { const f = -LD.th - LA0; D.ladder.rotation.z = f; D.ladder.position.set(LD.x - 3.55 * Math.cos(f), LD.y - 3.55 * Math.sin(f), 0); }
         // the fire's strength: lit at its face, the courses, the top; it bursts; it dies down
         const fire = t < T.ins ? 0 : ashed ? 0 : Math.min(win(t, T.ins, T.ins + 8), 1 - 0.75 * win(t, T.thr2 + 2, T.ashT));
         const lvl = [win(t, T.ins, T.ins + 2), win(t, T.ins + 1.5, T.ins + 6), win(t, T.ins + 4, T.ins + 10), win(t, T.ins + 8, T.burst - 1)];
@@ -686,6 +694,21 @@
         } else if (t < T.ashT) {
           stand(D.H1, X0 + 6.2, fl(X0 + 6.2, Z0 + 1.2, 160, 260), Z0 + 1.2, -Math.PI / 2, 0); rest(D.H1);
           stand(D.H2, X0 + 7.9, fl(X0 + 7.9, Z0 - 1, 160, 260), Z0 - 1, -Math.PI / 2 - 0.1, 0); rest(D.H2);   // (M-089: כאן, והדרך אל הכבירה מסביבם - הכהן אינו עובר בתוך אחד מהם)
+          // LADDER_OFF_702: הולכים אל הסולם, אוחזים בו משני צדיו, ונושאים אותו; ובסוף מתכופפים, מניחים אותו וחוזרים למקומם
+          if (t > T.light0 + 1.3 && t < LT + 13) [[D.H1, 1, [6.2, 1.2], T.light0 + 2.0, 2.2, LH], [D.H2, -1, [7.9, -1], T.light0 + 1.3, 2.5, RH]].forEach(([H, sd, P0h, ta, v, near]) => {
+            const lift7 = () => { const r = rimUp(H.st.x, H.st.z); H.st.y += r; H.G.position.y += r; }, z7 = sd * 0.81, home = sd > 0 ? -Math.PI / 2 : -Math.PI / 2 - 0.1;
+            const at7 = LD.P(sd * 0.45, 0, _r).x - 0.05 - 0.55 * LD.dn;   // (בסוף הסולם לפניו, והוא מתכופף אליו)
+            if (t < LT - 0.55) { if (t > ta) { walkK(H, way([[X0 + P0h[0], Z0 + P0h[1]], [X0 + 4.9, Z0 + sd], [X0 + 3.22, Z0 + z7]]), t, ta, v, 160, -Math.PI / 2); lift7(); rest(H); } return; }
+            if (t < LT + LDT + 0.6) {
+              const w = sm((t - LT + 0.55) / 0.5), off = sm((t - LT - LDT) / 0.5);
+              stand(H, at7, fl(at7, Z0 + z7, 160, 260), Z0 + z7, -Math.PI / 2 - sd * Math.PI * w, 0); lift7();
+              const A7 = LD.P(sd * 0.45, 0, _p), B7 = LD.P(sd * 0.45, 0.4, _q), k = Math.min(w, 1 - off);
+              FK.stoopFor(H, [[near, A7], [-near, B7]], k);
+              if (w > 0.6 && off < 0.4) { reach(H, near, A7, "grip"); reach(H, -near, B7, "grip"); } else rest(H);
+              return;
+            }
+            const xe = X0 + 9.0 + 4.7 * Math.sin(LD.th) - 0.6; walkK(H, way([[xe, Z0 + z7], [X0 + P0h[0], Z0 + P0h[1]]]), t, LT + LDT + 0.6, 2.2, 160, home); rest(H);
+          });
           if (t > T.desc0 && t < T.light0 + 0.6) { reachL(D.H1, RH, -0.15, KF.sy - 0.3, 0.5, "grip"); handW(D.H1, RH, _p); D.lite.position.copy(_p); D.lite.rotation.set(0.2, D.H1.st.yaw, 0); D.lite.visible = true; D.liteA.visible = SH.parahFire.mode !== "chariot"; D.liteC.visible = SH.parahFire.mode === "chariot"; }
           if (t > T.burst + 1 && t < T.bundle) { stand(D.H2, X0 + 7.0, fl(X0 + 7.0, Z0 - 2.6, 160, 260), Z0 - 2.6, -Math.PI / 2 - 0.3, 0); reachL(D.H2, RH, -0.15, KF.sy - 0.3, 0.5, "grip"); handW(D.H2, RH, _p); D.bundle.position.copy(_p); D.bundle.rotation.set(0.3, D.H2.st.yaw, 0.2); D.bundle.visible = true; D.tongue.visible = true; }
         } else {

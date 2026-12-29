@@ -2881,7 +2881,7 @@
         // [x, y, z של העין שם, הכיוון שם], או null כשנשארו פחות משתי אמות עד סוף ההליכה
         ahead(d) {
           if (!S) return null; const K7 = S.keys, end = K7[Math.min(K7.length - 1, S.cnt || K7.length - 1)][0]; let t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW, a = at(K7, t, 1), L = 0;
-          if (t < LEAD) return null;
+          if (t < LEAD) { t = LEAD; a = at(K7, t, 1); }   // WALKER_START_702 (M-113): בזמן שהעין טסה אל תחילת ההליכה הוא כבר עומד במקומו, לפניה (עד כאן הופיע שם ברגע אחד אחרי שהגיעה)
           while (t < end) { const t2 = Math.min(end, t + 0.08), b = at(K7, t2, 1), q = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (L + q >= d) { const u = (d - L) / Math.max(1e-6, q), p = a.map((v, i) => v + (b[i] - v) * u), c = at(K7, Math.min(end, t2 + 0.25), 1), e = at(K7, Math.max(0, t - 0.25), 1); return [p[0], p[1], p[2], Math.atan2(c[0] - e[0], c[2] - e[2])]; } L += q; a = b; t = t2; }
           return L > 2 ? [a[0], a[1], a[2], null] : null;
         },
@@ -4737,11 +4737,11 @@
           [tP2, tP3, (t) => { const x = xP + (-100.2 - xP) * sm((t - tP2) / (tP3 - tP2)); return { p: [x, poolY(x), -58.0], yaw: HP }; }]);
         // the towel: to the peg, taken, dried, hung back
         const tw = M.TOWEL, W1 = poly([[-100.2, M.YF, -58.0], [-100.9, M.YF, -60.35]]);
-        const tT0 = tP3, tT1 = tT0 + W1.len / 1.2, tT2 = tT1 + 1.0, tT3 = tT2 + 3.0, tT4 = tT3 + 0.6;
+        const tT0 = tP3, tT1 = tT0 + W1.len / 1.2, tT2 = tT1 + 1.0, tT3 = tT2 + 3.0, tT4 = tT3 + 1.1;
         LEGS.push([tT0, tT1, (t) => ({ p: W1.at((t - tT0) * 1.2), yaw: W1.yaw((t - tT0) * 1.2) })],
           [tT1, tT2, (t) => ({ p: W1.at(W1.len), yaw: Math.PI, armR: { p: [tw[0] + 0.05, tw[1] + 0.3, tw[2] + 0.05], w: sm((t - tT1) / 0.5) * (1 - sm((t - tT1 - 0.6) / 0.4)) }, towel: t >= tT1 + 0.55 })],
           [tT2, tT3, (t) => ({ p: W1.at(W1.len), yaw: -0.5, towel: true, dry: (t - tT2) / (tT3 - tT2) })],
-          [tT3, tT4, (t) => ({ p: W1.at(W1.len), yaw: Math.PI, towel: t < tT3 + 0.35 })]);
+          [tT3, tT4, (t) => ({ p: W1.at(W1.len), yaw: Math.PI, armR: { p: [tw[0] + 0.05, tw[1] + 0.3, tw[2] + 0.05], w: sm((t - tT3) / 0.5) * (1 - sm((t - tT3 - 0.65) / 0.4)) }, towel: t < tT3 + 0.6 })]);   // TOWEL_BACK_702 (M-113): ידו מביאה אותה אל היתד (עד כאן דילגה לשם מידו)
         // to the fire, and warmed before it
         const Fw = poly([[-100.9, M.YF, -60.35], [-99.2, M.YF, -58.2], [-97.4, M.YF, -58.0], [M.FIRE.x, M.YF, -57.85]]);
         const tF0 = tT4, tF1 = tF0 + Fw.len / 1.3, tF2 = tF1 + 4.2;

@@ -386,7 +386,7 @@
         od.userData.mound.visible = t < T.musaf1 - 1.5;
       }
       // the musaf's priest: שני הבזיכים, אחד בכל יד
-      if (t >= T.musaf && t < T.musaf1 + 2) {
+      if (t >= T.musaf && t < T.div) {   // STAY_702 (M-113): עד המבט הבא (עד כאן נעלם לעינינו על המזבח, שנייה לפניו)
         const p = along(R.musaf, t), F = D.musaf; putFig(F, p[0], p[1], FK.softYaw((q) => { const r = along(R.musaf, q); return r[2] != null ? r[2] : Math.PI; }, t, 0.3), 40); step(F, R.musaf, t, false);
         const g = t - (T.musaf1 - 1.5), th = g > -0.9 ? Math.sin(Math.PI * clamp((g + 0.9) / 1.7, 0, 1)) : 0;   // ומטיל את הלבונה על האש
         for (const [k, sd] of [[0, 1], [1, -1]]) { const od = D.sp.old[k]; if (g < 0) { od.visible = true; od.position.copy(at3(F, sd * 0.2, SP_Y + 0.22 * th, SP_D + 0.2 * th)); od.rotation.set(0.9 * th, F.st.yaw, 0); } hands(F, [[sd, at3(F, sd * 0.2, SP_Y - 0.05 + 0.22 * th, SP_D - 0.17 + 0.2 * th), Q_UP[sd], "flat"]], g < 0.3 ? 1 : 1 - win(g, 0.3, 1)); }
