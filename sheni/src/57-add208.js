@@ -4071,22 +4071,24 @@
         const yeh = SH.metzoraMode === "yehuda";
         if (MZ.kYeh !== yeh || !MZ.keys) { MZ.keys = keysK1(yeh); MZ.kYeh = yeh; }
         mzA.visible = false;   // (הטבילה - בכתובית ובמבט על בית הטבילה, והמצורע המגולח שעומד שם; דמות שנייה בבור לא ישבה בו נכון)
-        const atGate = t >= 6.2; mzB.visible = k1.G.visible = k2.G.visible = atGate;
-        poseMz(t, yeh); mzB.visible = line.visible = atGate;   // METZORA_IN_702 (LEAN_IN_700 לפניו: נטייה של הגוף כולו)
+        // METZORA_WAIT_702 (M-110, סריקת ההופעות, 29.12.2026): שני הכהנים עומדים בשער ניקנור ומחכים לו, ולא מופיעים כשהעין כבר שם; והמיטהר בא אל השער בהליכה
+        const atGate = t >= 6.2, wait = t >= 2.6; mzB.visible = atGate; k1.G.visible = k2.G.visible = wait;
+        poseMz(t, yeh); mzB.visible = atGate; line.visible = wait;   // METZORA_IN_702 (LEAN_IN_700 לפניו: נטייה של הגוף כולו)
         // METZORA_OUT_702 (הבדיקה של כל ההדגמות, 29.12.2026): בזמן שהכתובית אומרת ״והמצרע טבל בלשכת המצרעים״ נראתה דמות שעומדת ואינה זזה ליד בית הטבילה. עכשיו הוא יוצא ממנו, אחרי טבילתו,
         // לבוש (״וכבס את־בגדיו... ורחץ את־בשרו במים״, ויקרא יד, ט), והולך; והדמות העומדת מוסתרת כל זמן ההדגמה
         if (!MZ.st) MZ.st = ctx2.root.getObjectByName("metzoraShavedG") || null;
         if (MZ.st && MZ.st.visible) MZ.st.visible = false;
         if (!atGate) { const Pw = MZ.way || (MZ.way = FKm.way([[114.95, -46.88], [116.0, -47.1], [117.2, -47.12], [118.7, -46.55]])), sw = Pw.len * Math.max(0, Math.min(1, (t - 3.05) / 3.1)), q = FKm.along(Pw, sw), ph = sw * Math.PI / 0.9;
           FKm.stand(mz, q[0], 6 + Math.abs(Math.cos(ph)) * 0.02, q[1], FKm.yawAt(Pw, sw, 0.5), 0); FKm.stroll(mz, ph, 1); }
+        else if (t < 7.8) { const v = Math.max(0, Math.min(1, (t - 6.2) / 1.5)), dx = 3.8 * (1 - v) * (1 - v * v * 0.5), a = Math.min(1, (1 - v) * 4), ph = dx * Math.PI / 0.9; FKm.stand(mz, MZX + dx, FY + Math.abs(Math.cos(ph)) * 0.02 * a, ZZ, -Math.PI / 2, 0); FKm.stroll(mz, ph, a); }
         else if (mz.strolled) { FKm.stroll(mz, 0, 0); poseMz(t, yeh); }
         const tb = TB(yeh);
         for (let i = 0; i < 3; i++) MZ.bl[i].visible = atGate && t >= tb[i];   // (מקומם קבוע - נקבע בבנייה)
         for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= TO[i];
         MZ.bpalm.visible = atGate && t < 21.4; MZ.palm.visible = atGate && t >= 23 && t < 37.6;
-        jug.visible = atGate; stream.visible = false;
+        jug.visible = wait; stream.visible = false;
         for (const d of drops) d.visible = false;
-        if (!atGate) return;
+        if (!wait) return;
         // ---- הכהן הנותן: מקומו, כריעתו ונטייתו לפי המפתחות; שמאלו - הכף פתוחה לפניו; ימינו - האצבע אל הכף (טבילה) ואל המקום
         const K = MZ.keys; let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
         const A = K[i], B = K[i + 1], u = sm7((t - A[0]) / Math.max(0.01, B[0] - A[0]));
