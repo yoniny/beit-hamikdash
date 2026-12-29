@@ -529,7 +529,8 @@
       const camCourt = [[30, 230, 170], [30, 16, 35]], fovCourt = 38;       // the court from high in the south: the way behind the house and by the south, and the way by the north-east and the east
       const camMeet = [[62, 52, -20], [81, 17, 18]];
       const gzCam = (e, l) => [[e[0], e[1], e[2] + GZD], [l[0], l[1], l[2] + GZD]];   // PAYIS_PLACE_603
-      const camGazit = gzCam([84.5, 28, -59.2], [85.3, 13.5, -70.4]), camGazitNear = gzCam([86.2, 26, -60], [86.3, 15.2, -67.9]), camGazit13 = gzCam([86.2, 26.5, -59.8], [86.3, 15.2, -67.8]), camGazitTags = gzCam([86.3, 32, -60], [86.3, 14.4, -65.8]);   // the ring; the winners' tags above the caption
+      const camGazit = gzCam([84.5, 28, -59.2], [85.3, 13.5, -70.4]), camGazitNear = gzCam([86.2, 26, -60], [86.3, 15.2, -67.9]), camGazit13 = gzCam([86.2, 26.5, -59.8], [86.3, 15.2, -67.8]), camGazitTags = gzCam([86.3, 28.6, -58.4], [86.3, 14.2, -66.2]);   // TAGS_EYE_702 (29.12.2026): מתחת לרצפת בית האבן שעל הלשכה (עד כאן בגובה 32, מעליה - ובמשך שתים עשרה שנייה נראו השמות על רצפה ריקה)
+        // the ring; the winners' tags above the caption
       // the altar where the rows "מקום המזבח" and "מידות המזבח" now put it (40-altar.js): the ramp's middle line and its shift
       const PL = SH.altarPlace, adz = PL && PL.dz && typeof PL.dz[PL.current] === "number" ? PL.dz[PL.current] : 0;
       const yose = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), rx = 55.5 + (yose ? 2 : 0), rz = adz + (yose ? -4 : 0);

@@ -659,6 +659,7 @@
             FKS.reach(K, FKS.RH, PR, "fist"); FKS.reach(K, FKS.LH, PL, "fist");
           }
         };
+        const CR = { K: null, bad: false };
         const step = () => {
           ctx2.camera.getWorldPosition(E);
           const t = performance.now() / 1000;
@@ -680,6 +681,17 @@
               work[S.kind](S, t);
             } catch (e) { S.bad = true; if (S.K) S.K.G.visible = false; S.stat.visible = true; console.warn("[stations]", e && e.message); }
           }
+          // CRANK_702: המסובב את ידית המוכני, בהדגמת המוכני (40-altar.js): שתי ידיו בידית בכל הסיבוב, והגב מתכופף ומתיישר עמה. בלילה, כשהבור מכוסה - אינו שם
+          { const M = SH.mukhni, on = !CR.bad && M && M.t0 >= 0 && typeof M.crankAt === "function" && M.ph !== "night";
+            if (!on) { if (CR.K && CR.K.G.visible) CR.K.G.visible = false; }
+            else try {
+              if (!CR.K) CR.K = FKS.kohen(53, "mukhniKohen", null, { waist: true });
+              const q = M.crankSpot(), h = M.crankAt(M.now), K = CR.K;
+              FKS.stand(K, q[0], q[1], q[2], Math.PI / 2, 0);
+              PR.set(h[0], h[1], h[2] + 0.1); PL.set(h[0], h[1], h[2] - 0.1);
+              FKS.stoopFor(K, [[FKS.RH, PR], [FKS.LH, PL]], 1, { min: 0.05, top: 0.7, dmax: 0.02, R: (FKS.KF.up + FKS.KF.fo) * 0.97 + 0.08 });
+              for (const [sd, P] of [[FKS.RH, PR], [FKS.LH, PL]]) FKS.holdAt(K, sd, FKS.toL(K, P, C), dirL(K, 1, 0, 0, ax), dirL(K, 0, 0.25, -1, wd), "grip");
+            } catch (e) { CR.bad = true; if (CR.K) CR.K.G.visible = false; console.warn("[mukhni]", e && e.message); } }
         };
         return { step, L: L0, FKS };
       })();

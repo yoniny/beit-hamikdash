@@ -3188,7 +3188,7 @@
     };
     // west of the drum's handles (40-altar.js: until 4.6.2 the post x 17.4, z 58.05, the handles at x 16.05 - the spot [15.15, 57.15]);
     // KIYOR_PLACE_470: by the machine wherever it stands (ctx2.shared.kiyorLayout.C)
-    const wheelSpot = () => { const L = KLAY(); return L ? [L.C[0] - 2.25, L.C[1] - 0.9] : [15.15, 57.15]; };
+    const wheelSpot = () => { const M = SH.mukhni; if (M && fnc(M.crankSpot) && KLAY()) { const q = M.crankSpot(); return [q[0], q[2]]; } const L = KLAY(); return L ? [L.C[0] - 2.25, L.C[1] - 0.9] : [15.15, 57.15]; };   // CRANK_702: על בסיס המכונה, ליד הידית
     // PAN_TOS_701 (הכרעת יוני, 24.12.2026, 228: ״ב״): בכבשים של התוספות הזווית שבין הכבש הגדול למזבח סגורה - הכבש השלישי ממערב לה - והכהן קפץ מעליו אליה ובחזרה.
     // בשיטה הזאת המחתה מונחת מחוץ לכבשים הקטנים, בזווית שבין צדם המערבי למזבח, בין הדרך ליסוד לשולחנות; והוא בא אליה ויוצא ממנה על הרצפה, מדרום
     // המקומות נמדדו (24.12.2026, מפת גבהים ליד הכבשים בכל שיטה; A0 - בלי העתקה): במזבח שבמשנה - בין הדרך ליסוד לשלחן השיש. במזבח של רבי יוסי הזווית במקום אחר
@@ -3205,8 +3205,9 @@
       { const P7 = panAt(); a.put("machtaS", P7.at[0], null, P7.at[1], 0, P7.ry); }   // "והרי המחתה נתונה במקצוע בין הכבש למזבח, במערבו של כבש"
       const WHEEL_SPOT = wheelSpot();
       a.go("t", WHEEL_SPOT, 0, 9.4, { yaw: HP });   // PACE_215: round the house and the altar
-      a.pose("t", "carry", 9.6, 14.2);              // his hands on the wheel's handles
       a.ramp("mukhni", 1, 0, 9.8, 14);
+      // CRANK_702: שתי ידיו בידית, והיא מוליכה אותן (עד כאן עמד במרחק שתי אמות ממנה, וידיו באוויר)
+      if (SH.mukhni && fnc(SH.mukhni.crankAt)) a.work("t", () => { const h = SH.mukhni.crankAt((SH.mukhni.END || 5.6) * N.mukhni); return { R: [h[0], h[1], h[2] + 0.1], L: [h[0], h[1], h[2] - 0.1], stoop: true, top: 0.7, bend: 0.05, grab: [1, 0], tIn: 0.3 }; }, 9.5, 14.3); else a.pose("t", "carry", 9.6, 14.2);
       a.fx("mukhni", 10.6);
       const W8 = KID.flatSpot(6);                   // the spout on the laver's west side (40-altar.js: spout 6 at 270 degrees) - KIDDUSH_FLAT_A2
       a.walk("t", avoidKiyor([WHEEL_SPOT, W8.p]), 14.4, 15.6, { yaw: W8.yaw });   // KIYOR_PLACE_470: round the base and the machine

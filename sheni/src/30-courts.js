@@ -53,6 +53,8 @@
     const goldDoor = M2.gold.clone();
     // EMBERS_REAL_603 (חלק ד, מראה מציאותי): הגחלים (בית המוקד, מדורת לשכת הנזירים, התנור) היו משטח כתום אחיד. עכשיו גחלים: חתיכות
     // פחם כהות, שקצותיהן לוחשים, ובין החתיכות זוהר כתום־צהוב. הצורות והצבעים - בחירת מודל
+    // COALS_ROUND_702 (29.12.2026): על המשטח הלוהט - גחלים של ממש, זו ליד זו, שחור ואפר על גבן ואש בסדקיהן. במדורות של בית המוקד ושל הנזירים, בתנור לחם הפנים ובתנור החביתין
+    const coalsOn = (par, R, n, h, seed, r0, x, y, z) => { const m = new Mesh(tm_emberRound(R, n, h, seed, r0), tm_emberMat()); m.position.set(x, y, z); par.add(m); return m; };
     const ember = (() => {
       const S = 256, mk = () => { const c = document.createElement("canvas"); c.width = c.height = S; return c; };
       const em = mk(), e = em.getContext("2d"), cl = mk(), x = cl.getContext("2d"); let q = 9131; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -1114,7 +1116,7 @@
         // (Numbers 6:18). A hearth (a stone ring, embers, logs and the altar's live flames - 40-altar.js, ctx2.shared.nazirFire), the pot
         // standing over it on three stones, locks of hair on the embers, and by the wall a stool with a razor. Sizes - model choices.
         H2.ring(g, 1.5, 0.32, M2.stoneSmooth, cx, 6.25, cz);
-        emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz));
+        emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz)); coalsOn(g, 1.27, 62, 0.1, 31, 0.13, cx, 6.24, cz);
         for (let i = 0; i < 5; i++) { const lg = charLog(H2.cyl(g, 0.16, 0.16, 2.2, M2.cedar, cx, 4.98 + (i % 2) * 0.32, cz)); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
         for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; H2.box(g, 0.55, 1.35, 0.55, M2.stoneSmooth, cx + Math.cos(a) * 1.25, 6, cz + Math.sin(a) * 1.25); }
         H2.lathe(g, [[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]], M2.bronze, cx, 7.35, cz);   // the pot
@@ -2738,10 +2740,7 @@
           // the vent at its foot, toward the room, glowing (the draught of the fire)
           const vy = Math.atan2(cx - ovX, cz - ovZ), vent = new Mesh(new BoxGeometry(0.42, 0.3, 0.12), darkMat); vent.position.set(ovX + Math.sin(vy) * 1.05, y + 0.16, ovZ + Math.cos(vy) * 1.05); vent.rotation.y = vy; g.add(vent);
           const vg = new Mesh(new BoxGeometry(0.3, 0.18, 0.04), ember); vg.position.set(ovX + Math.sin(vy) * 1.115, y + 0.15, ovZ + Math.cos(vy) * 1.115); vg.rotation.y = vy; g.add(vg);
-          // the embers on its floor: a heap of coals, some glowing, some grey with ash (EMBERS_REAL_603 - ember)
-          const cg = new IcosahedronGeometry(0.11, 0);
-          for (let i = 0; i < 34; i++) { const a = cr() * 6.283, rr = Math.sqrt(cr()) * 0.72, c = new Mesh(cg, ember); c.position.set(ovX + Math.cos(a) * rr, y + 0.12 + (0.72 - rr) * 0.22 + cr() * 0.06, ovZ + Math.sin(a) * rr); c.scale.set(0.7 + cr() * 0.8, 0.5 + cr() * 0.5, 0.7 + cr() * 0.8); c.rotation.set(cr() * 3, cr() * 3, cr() * 3); g.add(c); }
-          const glow = new Mesh(new CircleGeometry(0.8, 24), new MeshBasicMaterial({ color: 0xff7a24, transparent: true, opacity: 0.5, depthWrite: false })); glow.geometry.rotateX(-Math.PI / 2); glow.position.set(ovX, y + 0.13, ovZ); g.add(glow);
+          coalsOn(g, 0.8, 52, 0.12, 23, 0.095, ovX, y + 0.07, ovZ);   // COALS_ROUND_702: גחלים לוחשות, כבשאר המדורות (עד כאן אבנים אדומות על עיגול ורוד)
         }
         // the loaves: baked (golden brown, darker at the rim and in spots) and raw (pale dough)
         // LOAF_CRUST_700 (יוני, 20.12.2026, תמונה של החלות שעל השולחן: ״למה זה מחורר?״): 420 נקודות כהות קטנות נראו כחורים. עכשיו קרום
@@ -3647,7 +3646,7 @@
         // כל עץ הוזז לבדו, ובהדגמת הפייסות נראו העצים בצד המדורה
         const hearth = new Group(); hearth.name = "mokedHearth"; g.add(hearth);
         H2.ring(hearth, 2.4, 0.35, M2.stoneSmooth, X, FL + 0.25, Z);
-        emberUV(H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z));
+        emberUV(H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z)); coalsOn(hearth, 2.05, 105, 0.12, 47, 0.18, X, FL + 0.4, Z);
         for (let i = 0; i < 6; i++) { const lg = charLog(H2.cyl(hearth, 0.22, 0.22, 3, M2.cedar, X, FL - 0.95 + (i % 2) * 0.45, Z)); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
         // 1.9.1 (the user: "בבית המוקד כדאי לעשות אש אמיתית"): the two cones are gone - the hearth burns with the altar's live flames (the
         // shader of 40-altar.js, made there for this place: ctx2.shared.mokedFire = { x, y, z }); the light flickers as before
@@ -4213,7 +4212,7 @@
         const ox = bx + 2.6, oz = bz + 1.1, OY = FL + 0.3;
         H2.cyl(LG, 2.0, 2.05, 0.3, M2.stoneSmooth, ox, FL, oz, 28);
         H2.lathe(LG, [[1.85, 0], [1.62, 2.3], [1.42, 2.3], [1.5, 0.45], [0, 0.45]], metal, ox, OY, oz, 32);
-        emberUV(H2.cyl(LG, 1.45, 1.45, 0.08, ember, ox, OY + 0.46, oz, 24));
+        emberUV(H2.cyl(LG, 1.45, 1.45, 0.08, ember, ox, OY + 0.46, oz, 24)); coalsOn(LG, 1.42, 70, 0.1, 59, 0.13, ox, OY + 0.54, oz);
         { const hole = new Mesh(new BoxGeometry(0.12, 0.5, 0.62), darkMat); hole.position.set(ox - 1.78, OY + 0.32, oz); LG.add(hole); }
         ctx2.shared.ovenFire = { x: ox, y: OY + 0.5, z: oz };
         for (const s of [-1, 1]) { mould(LG, pierced, ox + s * 0.5, OY + 1.25, oz, 0); loaf(LG, crust, ox + s * 0.5, OY + 1.25, oz, 0); }
