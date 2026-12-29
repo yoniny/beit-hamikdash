@@ -6937,7 +6937,7 @@
           return { R: lerp3(R0, R, u), L: lerp3(L0, L, u), lean: 0.05, bend: 0.2 * u, stoop: true };
         }, 7.0, 10.4);
         a.pose("dx", "carry", 10.4);
-        a.walk("dx", [GH(st[0], st[1]), GH(dx0 + 0.6, dz0 + 25), GH(dx0, dz0 + 45)], 11.0, 15.0, { carry: true });
+        a.walk("dx", [GH(st[0], st[1]), GH(dx0 + 0.6, dz0 + 27)], 11.0, 15.0, { carry: true });   // DUMP_END_702 (29.12.2026): הולך כדרך הליכתו, והעין אחריו עד הסוף (עד כאן רץ מעבר לעין, ושמונה שניות נראה התל לבדו)
         a.tag("dx", "אל שפך הדשן — ההליכה מוצגת מהר", 0.2, 6.8);
         a.tag("dx", "מניח את הדשן בנחת", 7.0, 10.4);
       };
@@ -6971,7 +6971,7 @@
         const on7 = (d) => { let i = 1; while (i < W7.length - 1 && L7[i] < d) i++; const u = clamp((d - L7[i - 1]) / (L7[i] - L7[i - 1]), 0, 1.4); return [lerp(W7[i - 1][0], W7[i][0], u), lerp(W7[i - 1][1], W7[i][1], u)]; };
         const go7 = []; for (let i = 0; i <= 9; i++) { const u = i / 9, p = on7(L7[5] * lerp(u, smooth(u), 0.35)), gy = groundRay(p[0], p[1]), n7 = smooth(clamp(u / 0.4, 0, 1)), ex = p[0] + lerp(5.5, 4.4, n7), ez = p[1] + lerp(17, 8.2, n7); go7.push([0.1 + 6.7 * u, [ex, Math.max(gy, groundRay(ex, ez)) + lerp(7.5, 3.9, n7), ez], [p[0] - 0.6, gy + 1.7, p[1] - lerp(7, 3.4, n7)]]); }
         const K = [[0, ...go7[0].slice(1)], ...go7,
-          [7.6, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [10.2, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [11.6, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]], [15, [x + 8, y + 4.5, z + 16], [x + 0.8, y + 1.2, z + 9]]];
+          [7.6, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [10.2, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [11.0, [sx2 + 3.4, gs + 2.6, sz2 + 1.2], [sx2 - 0.1, gs + 1.0, sz2 + 0.4]], [12.6, [x + 7.4, y + 4.0, z + 8.6], [x + 0.9, y + 1.5, z + 15.4]], [15, [x + 6.6, y + 4.6, z + 9.6], [x + 0.6, y + 1.5, z + 26]]];   // DUMP_END_702
         return K.map((k) => [k[0], un(k[1]), un(k[2])]); };
       VIEW.dshT = () => [V3(70, TOP + 8, 22), V3(56, TOP + 1, -3)];
       // ---- the beast's chatat, whole (38: "הסמיכה והשחיטה לפני הדם, והאימורים והאכילה אחריו"): the leaning, the slaughter in the north
