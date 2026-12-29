@@ -104,14 +104,15 @@
         D.cow.G.scale.setScalar(0.92);
         D.oxen = [0, 1].map((i) => {
           const o = SH.oxBuild({ parent: G, name: "parahOx" + i, plain: true });
-          const door = mk(new BoxGeometry(2.1, 0.12, 3.0), boardM, o.P); door.position.set(0, 2.78, -0.2);
-          for (const dz of [-1.1, 0, 1.1]) { const b = mk(new BoxGeometry(2.14, 0.06, 0.18), stoneDk, o.P); b.position.set(0, 2.86, -0.2 + dz); b.material = boardM; }
+          const bed = new Group(); o.P.add(bed);   // PARAH_ROPE_702: הדלת ומי שעליה - יחד
+          const door = mk(new BoxGeometry(2.1, 0.12, 3.0), boardM, bed); door.position.set(0, 2.78, -0.2);
+          for (const dz of [-1.1, 0, 1.1]) { const b = mk(new BoxGeometry(2.14, 0.06, 0.18), stoneDk, bed); b.position.set(0, 2.86, -0.2 + dz); b.material = boardM; }
           // the child sitting on the door (the people's kit, cross-legged), a stone cup in his hands
-          const rc = new Group(); rc.position.set(0, 2.84, -0.25); o.P.add(rc);
+          const rc = new Group(); rc.position.set(0, 2.84, -0.25); bed.add(rc);
           // RIDERS_501 (יוני: ״כשהם יורדים הם פתאום משתנים - לא אותן דמויות״): the rider in the robe's colour of the child who walks (D.C1 / D.C2)
           try { tm_people(ctx2).crowd(rc, [[0, 0, 0]], { y: 0, s: 0.85, pose: "ground", kind: "student", exact: true, name: "parahRider" + i, feet: "bare", robe: i ? 0xbcc6cf : 0xd6ccb4 }); } catch (e) { console.warn("[parah] rider", e && e.message); }
           const cup = mk(cupG, stoneM, rc); cup.position.set(0, 0.2, 0.26);
-          return { o, rc, cup };
+          return { o, rc, cup, bed };
         });
       }
       // ---- the stone vessels of Beit HaEven (placed by the switch when shown)
@@ -128,7 +129,7 @@
       for (let k = 0; k < 7; k++) { const s = mk(new CylinderGeometry(0.012, 0.016, 0.6, 5), hyssopM, D.hyssop); s.position.set(Math.cos(k) * 0.03, 0.3, Math.sin(k) * 0.03); s.rotation.set(Math.cos(k * 2) * 0.12, 0, Math.sin(k * 2) * 0.12); }
       D.drops = [0, 1, 2, 3, 4].map(() => mk(new SphereGeometry(0.03, 6, 4), waterM));
       // ---- the ropes from the riders' hands to the water (Rabbi Yose)
-      D.ropes = [rod(0.012, ropeM), rod(0.012, ropeM)];
+      D.ropes = [0, 1, 2, 3].map(() => rod(0.02, ropeM));   // (לכל ילד שניים: מידו אל קצה הדלת, ומשם אל המים)
       // ---- the urn (קלל) in the gate of the women's court - in a niche of the gate's southern side (Yachin: "כמין ארובה עמוקה בעובי
       // הכותל"; MODEL CHOICE: its size, the niche's depth), the ash at its mouth; the ram, the rope between its horns, the stick and its tangle
       D.urn = new Group(); G.add(D.urn);
@@ -281,7 +282,10 @@
       const pyre = [O.x, O.z], tev = [O.x - 15, O.z + 14];
       return { O, top, RP, POOL, harE, GX, be, pyre, tev,
         shlY: fl(POOL[0], POOL[1] - 3.3, 40, 160), urnY: fl(GX + 0.6, 4.3, 20), chelY: fl(GX + 5, 2, 20),
-        ox: [[POOL[0] + 3.4, POOL[1] - 5.6, -2.55], [POOL[0] - 1.6, POOL[1] - 6.6, 2.9]] };
+        ox: [[POOL[0] + 3.4, POOL[1] - 5.6, -2.55], [POOL[0] - 1.6, POOL[1] - 6.6, 2.9]],
+        // PARAH_ROPE_702 (סריקת ההדגמות, M-073: לרבי יוסי ישבו הילדים וגבם אל המים, והחבל ירד מחיקם דרך גופם ודרך הדלת - ומן העין של ההדגמה לא נראה כלום): השוורים עומדים וגבם אל שפת הבריכה,
+        // הדלת בולטת מעט אל המים, והילדים יושבים בקצה, פניהם אל המים, ומשלשלים את הכוס בחבל מעל קצה הדלת. המקומות - בחירת מודל
+        oxY: [[POOL[0] + 1.9, POOL[1] - 4.2, 3.09, POOL[0] + 1.6, POOL[1] - 0.75], [POOL[0] - 1.5, POOL[1] - 4.7, -3.08, POOL[0] - 1.35, POOL[1] - 1.55]] };
     };
     // ===== THE STATE AT SECOND t
     const _p = new Vector3(), _q = new Vector3(), _r = new Vector3();
@@ -365,6 +369,7 @@
       if (D && D.fdrops) D.fdrops.begin();
       try { applyIn(t); } finally { if (D && D.fdrops) D.fdrops.end(); }
     };
+    const seat = (X, back) => { X.bed.position.z = back ? -0.45 : 0; X.rc.position.z = back ? -1.22 : -0.25; X.rc.rotation.y = back ? Math.PI : 0; };   // PARAH_ROPE_702: פניו אל המים, בקצה הדלת
     const applyIn = (t) => {
       if (!D || !P0) return;
       hideAll();
@@ -390,10 +395,10 @@
       else if (t < T.mt0) {
         const [px, pz] = A.POOL;
         D.oxen.forEach((X, i) => {
-          const [ox, oz, oy] = A.ox[i], go = t > T.shlGo, P = way([[ox, oz], [ox + (i ? 2 : 0.5), oz - 6], [px + 8, pz - 18]]), s = go ? (t - T.shlGo) * 1.4 : 0, q = go ? along(P, s) : [ox, oz, oy];
+          seat(X, yose); const [ox, oz, oy, wx, wz] = (yose ? A.oxY : A.ox)[i], ry0 = T.fill0 + 3.5, ry1 = T.shlGo - 0.8, go = t > T.shlGo, P = way([[ox, oz], [ox + (i ? 2 : 0.5), oz - 6], [px + 8, pz - 18]]), s = go ? (t - T.shlGo) * 1.4 : 0, q = go ? along(P, s) : [ox, oz, oy];
           oxPose(X.o, q[0], q[1], go ? lerpA(oy, q[2], clamp(s / 2, 0, 1)) : oy, go, t, 40);
           const K = i ? D.C2 : D.C1, cup = i ? D.cup2 : D.cup1, down = !yose && t > T.fill0 && t < T.fill1;
-          X.rc.visible = !down; X.cup.visible = !down && !(yose && t > T.fill0 && t < T.fill1);
+          X.rc.visible = !down; X.cup.visible = !down && !(yose && t > ry0 && t < ry1);
           if (down) {
             // he goes down by the ox's side to the water, dips the cup and comes back (MODEL CHOICE: the way)
             // SHILOACH_501 (יוני, 9.12.2026: ״הם פונים ימינה במקום שמאלה לכיוון השילוח״): the oxen stand with their backs to the pool - he goes
@@ -405,12 +410,14 @@
             if (at) reachL(K, LH, 0.12, KF.sy - 1.35, 0.55, "flat"); else holdCup(K);
             rest(K, RH);
             cupIn(K, cup, null);
-          } else if (yose && t > T.fill0 && t < T.fill1) {
-            // Rabbi Yose: from his place he lets the cup down on a rope, fills it and draws it up
-            const u = (t - T.fill0) / (T.fill1 - T.fill0), dn = u < 0.4 ? u / 0.4 : u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
-            X.rc.updateMatrixWorld(true); _p.set(0, 0.35, 0.3).applyMatrix4(X.rc.matrixWorld);
-            const wtr = [lerp(px, ox, 0.42), lerp(pz, oz, 0.42)]; _q.set(lerp(_p.x, wtr[0], dn), lerp(_p.y, A.shlY + 0.15, dn), lerp(_p.z, wtr[1], dn));   // SHILOACH_501: to the water behind him
-            rodSet(D.ropes[i], _p, _q); cup.position.copy(_q).y -= 0.12; cup.visible = true;
+          } else if (yose && t > ry0 && t < ry1) {
+            // Rabbi Yose: from his place he lets the cup down on a rope, fills it and draws it up (PARAH_ROPE_702: over the door's edge - to the water before him; the act - while its caption stands)
+            const u = (t - ry0 - i * 0.35) / (ry1 - ry0 - 0.35), dn = sm(u < 0.36 ? u / 0.36 : u < 0.58 ? 1 : 1 - (u - 0.58) / 0.42), a = clamp(dn / 0.08, 0, 1), b = clamp((dn - 0.08) / 0.92, 0, 1);
+            let wy = A.shlY; try { const k = SH.shiloach.kit(); if (k && k.lake) wy = k.lake.y; } catch (_) {}
+            X.o.G.updateMatrixWorld(true); _p.set(0, 0.18, 0.3).applyMatrix4(X.rc.matrixWorld); _r.set(0, 0.08, 0.5).applyMatrix4(X.rc.matrixWorld);
+            if (b > 0) _q.set(lerp(_r.x, wx, b), lerp(_r.y, wy + 0.04, b), lerp(_r.z, wz, b)); else _q.copy(_p).lerp(_r, a);
+            if (b > 0) { rodSet(D.ropes[i], _p, _r); rodSet(D.ropes[i + 2], _r, _q); } else rodSet(D.ropes[i], _p, _q);
+            cup.position.copy(_q); if (b > 0) cup.position.y -= 0.12 * Math.min(1, b * 8); cup.visible = true;
           }
         });
       }
@@ -419,7 +426,7 @@
         const RP = A.RP, zs = RP.zf - 14;
         D.oxen.forEach((X, i) => {
           const x = i ? 1.6 : -1.6, s = clamp(T.mt0 + 1.5 - t, 0, 1.5) * 1.3, mv = t < T.mt0 + 1.5;
-          oxPose(X.o, x, zs + s, Math.PI, mv, t, 10);
+          seat(X, false); oxPose(X.o, x, zs + s, Math.PI, mv, t, 10);
           const off = t > T.mtWalk; X.rc.visible = !off; X.cup.visible = !off;
           if (off) { const K = i ? D.C2 : D.C1, P = way([[x + (i ? 1.4 : -1.4), zs], [x * 0.6, zs - 9]]); walkK(K, P, t, T.mtWalk + 0.4, 1.3, 10, Math.PI); holdCup(K); rest(K, RH); cupIn(K, i ? D.cup2 : D.cup1, null); }
         });
@@ -766,7 +773,7 @@
       const [X0, Z0] = A.pyre, Y = A.top, dk = Y + D.deckY, [TX, TZ] = A.tev, E = A.harE;
       const beIn = [[cx + dx * 4.4 + px * 1.2, by + 3.3, cz + dz * 4.4 + pz * 1.2], [cx - dx * 1.5, by + 0.95, cz - dz * 1.5]];   // SCAN_702 (M-060): המבט נמוך יותר - הכתוביות כאן בנות שלוש וארבע שורות, ומי שמדובר בו עומד מעליהן
       const beOut = [[cx + dx * 10.5 + px * 4.5, by + 4.2, cz + dz * 10.5 + pz * 4.5], [cx + dx * 5, by + 2.2, cz + dz * 5]];
-      const pool = [[qx + 9, sy + 6.5, qz - 15], [qx + 0.5, sy + 1.2, qz - 3]], pool2 = [[qx + 4.5, sy + 4.2, qz - 12.5], [qx, sy + 1.5, qz - 4]];
+      const pool = [[qx + 9, sy + 6.5, qz - 15], [qx + 0.5, sy + 1.2, qz - 3]], pool2 = SH.parahYose.mode === "yose" ? [[qx + 6.7, sy + 3.6, qz - 3.4], [qx + 1.0, sy + 1.4, qz - 2.8]] : [[qx + 4.5, sy + 4.2, qz - 12.5], [qx, sy + 1.5, qz - 4]];   // PARAH_ROPE_702: לרבי יוסי - מן הצד, והחבלים נראים
       const mt = [[2.5, ry + 6.5, zs + 12], [0, ry + 0.2, zs - 3]], urn = [[GX + 9.5, uy + 4.2, -4.5], [GX + 2.0, uy - 0.1, 3.2]], urn2 = [[GX + 10.4, uy + 5.0, -2.2], [GX + 2.6, uy - 2.6, 3.6]];   // SCAN_702 (A-029): גם הזכר בתמונה כשהוא נרתע לאחוריו, והכול מעל הכתובית
       const out1 = [[E - 31, 8.4, -4.6], [E - 12, 1.2, 0]],   // SCAN_702 (A-030): מאחוריהם ומלמעלה, והם הולכים אל השער הפתוח (עד כאן העין עמדה לפניהם, והתמונה הייתה ריקה עד שכהן אחד עבר בקצה שלה)
         out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
@@ -786,7 +793,7 @@
       const gateOut = [[E + 12, 6.2, -5.8], [E - 3, 1.8, 0]];   // (on the ramp, outside the gate, looking back at it as she comes out)
       for (let t = T.out0 + 9.5; t <= T.olv0 - 0.6 + 1e-6; t += 2) follow.push([t, [cowX(t) + 9, 6.2, -5.8], [cowX(t) - 0.5, 1.7, 0.3]]);   // (ahead of her, looking back: behind her the gate's walls)
       return [
-        [0, ...beIn], [T.shl0 - 0.6, ...beIn], ...cut(T.shl0, beIn, pool), [T.fill0 - 0.5, ...pool], [T.fill0 + 1.5, ...pool2], [T.fill1 + 1, ...pool2], [T.mt0 - 0.6, ...pool],
+        [0, ...beIn], [T.shl0 - 0.6, ...beIn], ...cut(T.shl0, beIn, pool), [T.fill0 - 0.5, ...pool], [T.fill0 + 1.5, ...pool2], [SH.parahYose.mode === "yose" ? T.shlGo - 0.2 : T.fill1 + 1, ...pool2], [T.mt0 - 0.6, ...pool],
         ...cut(T.mt0, pool, mt), [T.urn0 - 0.6, ...mt], ...cut(T.urn0, mt, urn), [T.thr - 0.3, ...urn], [T.hit + 0.5, ...urn2], [T.take + 3, ...urn2], [T.spr0 - 0.6, ...urn],
         ...cut(T.spr0, urn, beOut), [T.out0 - 0.6, ...beOut], ...cut(T.out0, beOut, out1), [T.out0 + 3.5, ...out1], ...cut(T.out0 + 3.6, out1, gateOut), [T.out0 + 8, ...gateOut], ...follow,
         ...cut(T.olv0, out3, olv), [T.lay - 0.5, ...olv], [T.lay + 0.6, ...lay], [T.tev1 - 0.5, ...lay], [T.pyre0, ...pyreW], [T.lift0 - 0.5, ...pyreW], [T.lift0 + 0.8, ...lift], [T.climb0 + 2.5, ...lift],
