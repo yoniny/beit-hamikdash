@@ -191,7 +191,7 @@
     const ULAM = { marble: [4, -6.9], gold: [4, 6.9],   // ULAM_NEAR_503 (הערות יוני 12.2026, ב2 27: ״שלחנות האולם הצמד אותם קצת יותר לפתח״): z ±8 -> ±6.9, ועמם עמידת הנושאים
       top: () => (floorAt(4, -9.6, 40) || 22) + 1.74 };
     // ---- the timeline (the written seconds; the screen's are SH.demoSlow times longer)
-    const T = { fri: 0, fri2: 11, dawn: 21, gazit: 31, win: 40, walk: 49, marble: 66, lift: 72, inh: 75, at: 88, ex: 90, ex1: 98, spx: 99, spx1: 105, out: 106, gold: 121, gold1: 125, musaf: 126, musaf1: 142, div: 145, div1: 159, eve: 160, doors: 167, end: 175 };   // LECHEM_ALIVE_702: חמש שניות נוספו ליציאה - עד כאן רצו עם הלחם (שמונה אמות לשנייה)
+    const T = { fri: 0, fri2: 11, dawn: 21, gazit: 31, win: 40, walk: 49, marble: 66, lift: 72, inh: 75, at: 88, ex: 90, ex1: 98, spx: 100.9, spx1: 105.4, out: 106, gold: 121, gold1: 125, musaf: 126, musaf1: 142, div: 145, div1: 159, eve: 160, doors: 167, end: 175 };   // LECHEM_ALIVE_702: חמש שניות נוספו ליציאה - עד כאן רצו עם הלחם (שמונה אמות לשנייה)
     const rY = () => SH.lechemOrder && SH.lechemOrder.mode === "yose";
     // the routes: [[t, x, z], ...] - each figure walks from point to point between the times; faces where it goes (or `face` when it stands)
     const N0 = [44, -14];
@@ -219,15 +219,27 @@
       // LECHEM_PASS_487 (the demonstrations' check): the eight walk abreast - north of the altar at x 38 (clear of its corner), within the
       // ulam's opening (|z| < 9.4 from x 22 to 12.5) and within the great gate (|z| < 4.4, x -6.5 .. 1.7 - the house's face); round the
       // east end of the tables in the ulam (their west end is a step from the house's face) (until now: through the altar's corner, the opening's side, the marble table and the gate's posts)
-      const inDoor = [[-2, -2.4], [-8, -2.6]];
+      // LECHEM_APART_702 (סריקת ההדגמות, M-088): איש אינו עובר בתוך חברו. עד כאן הוליכו נקודות משותפות שניים־שניים אל אותו מקום (ליד הפתח 0.09 אמה זה מזה), נותני הבזיכים עברו דרך
+      // נושאי המערכות ליד השלחן, וכתף אחת עברה במזוזת השער. לכל אחד עכשיו שביל משלו, אמה לפחות מחברו: בכניסה - נוטלי הבזיכים (6, 7), אחריהם נוטלי המערכות (4, 5), אחריהם נושאי
+      // החדשות (0, 1) ונושאי הבזיכים (2, 3) מצפונם; ואחרי שנדחפו המערכות פונים 0 ו־1 אל שני צדי השלחן, ומפנים מקום. בשער - עד 4.2 מאמצעו. נמדד בכל עשרים החלקים של השנייה
+      const uM = ULAM.marble[1] - UZ, uG = ULAM.gold[1] + UZ, _ = null, yo = rY() ? 4.6 : 0, n0 = N0[0], z0 = N0[1], SPX2 = 0.45, rl = T.ex1 + (typeof onTbl === "function" && onTbl() ? 1.5 : 0.9);   // rl - ידיהם של 0 ו־1 כבר עזבו את המערכות
       // the new rows' bearers
-      const uM = ULAM.marble[1] - UZ, uG = ULAM.gold[1] + UZ, _ = null, yo = rY() ? 4.6 : 0;
-      for (const [i, sx] of [[0, -1], [1, 1]]) R[i] = timed([[T.walk, N0[0] + i * 1.2, N0[1] - 1.5], [_, 38.4, -15.6 + i * 1.2], [_, 17, -8.6 + i * 1.2], [_, 8, -10.2], [T.marble, 4 + sx * SX, uM], [T.lift, 4 + sx * SX, uM], [_, 5.9 + i * 0.9, uM - 0.3], [_, 5.9 + i * 0.9, -6], [_, 0, i === 0 ? -2.4 : -1.5], ...inDoor.map(([x, z]) => [_, x, z + (i === 0 ? 0 : 0.9)]), [_, -24, -7.8], [T.at - 1, tx + sx * SX + EW, nN], [T.ex - 0.1 + yo, tx + sx * SX + EW, nN], [T.ex1, tx + sx * SX, nN], [T.ex1 + 1, tx + sx * SX, nN], [T.out, tx + sx * SX, nN2], [_, -14, -1.5 - i * 0.9], [_, -2, -1.5 - i * 0.9], [_, 12, -4 - i * 1.2], [T.gold1, 26, -9 - i * 1.2]]);
-      // the new spoons' bearers: after them, then into the middle
-      for (const [i, sx] of [[2, -1], [3, 1]]) R[i] = timed([[T.walk, N0[0] + 2.4, N0[1] - 1.5 + (i - 2) * 1.2], [_, 38.4, -13.2 + (i - 2) * 1.2], [_, 17, -6.2 + (i - 2) * 1.2], [_, 8, -11.2], [T.marble, 4 + sx * 0.7, uM - 1.5], [T.lift, 4 + sx * 0.7, uM - 1.5], [_, 6.6 + (i - 2) * 0.9, uM - 1.5], [_, 7.2 + (i - 2) * 0.9, -6.6], [_, 0, i === 2 ? -4.2 : -3.3], ...inDoor.map(([x, z]) => [_, x, z - 0.9 - (3 - i) * 0.9]), [_, -24.6, -9.0], [T.at, tx + sx * 0.75, nN2], [T.ex1 + 0.4, tx + sx * 0.75, nN2], [T.spx, tx + sx * 0.3, tz - SPZ], [T.spx1 + 0.4, tx + sx * 0.3, tz - SPZ], [T.out + 0.6, tx + sx * 0.75, nN2], [_, -14, -3.3 - (i - 2) * 0.9], [_, -2, -3.3 - (i - 2) * 0.9], [_, 12, -6 - (i - 2) * 1.2], [T.gold1, 26, -5 - (i - 2) * 1.2]]);
-      // those who take the old: before them, to the south side; out through the gate, then round the gold table's west side, one after the other
-      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = timed([[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [_, 38.4, -10.6 + (i - 4) * 1.2], [_, 17, -3.6 + (i - 4) * 1.2], [_, 6, -4], [_, -2, 1 + (i - 4)], [_, -8, 1.5 + (i - 4)], [T.walk + 30.6, tx + sx * 1.46, nS + 0.12], [SPK1 + 0.8, tx + sx * 1.46, nS + 0.12], [T.ex - 1.45, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS], [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1.2, tx + sx * SX - EW, nS], [T.out - 1, tx + sx * SX - EW, nS2], [_, -14, 1.5 + (i - 4) * 0.9], [_, -4, 1.5 + (i - 4) * 0.9], [_, 2.6, 1.5 + (i - 4) * 0.9], [_, 5.9 + (i - 4) * 0.9, 6], [_, 5.9 + (i - 4) * 0.9, uG + 0.3], [T.gold - 1.2, 4 + sx * SX, uG], [T.gold1 + 0.6, 4 + sx * SX, uG]]);
-      for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = timed([[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [_, 38.4, -8.2 + (i - 6) * 1.2], [_, 17, -1.2 + (i - 6) * 1.2], [_, 6, -1.8], [_, -2, 3 + (i - 6)], [_, -8, 3.5 + (i - 6)], [T.walk + 29, tx + sx * 0.3, tz + SPZ], [SPK1 + 0.1, tx + sx * 0.3, tz + SPZ], [SPK1 + 1.1, tx + sx * 0.75, nS2], [T.out, tx + sx * 0.75, nS2], [_, -14, 3.3 + (i - 6) * 0.9], [_, -4, 3.3 + (i - 6) * 0.9], [_, 2.6, 2.6 + (i - 6) * 0.9], [T.gold - 1.6, 4 + sx * 0.45, ULAM.gold[1] - SPZ - 0.9], [T.gold - 0.4, 4 + sx * 0.3, ULAM.gold[1] - SPZ], [T.gold1 + 0.6, 4 + sx * 0.3, ULAM.gold[1] - SPZ]]);
+      R[0] = timed([[T.walk, n0, z0 - 1.5], [_, 38.4, -13.2], [_, 17, -6.2], [_, 8, -8.1], [T.marble, 4 - SX, uM], [T.lift, 4 - SX, uM], [_, 5.9, uM - 0.2], [_, 5.9, -5.6], [_, 1.9, -1.4], [_, -2, -1.4], [_, -8, -1.5], [_, -30, -7.5], [T.at - 1, tx - SX + EW, nN], [T.ex - 0.1 + yo, tx - SX + EW, nN],
+        [T.ex1, tx - SX, nN], [rl, tx - SX, nN], [rl + 1.2, tx - 2.4, nN - 0.6], [T.out + 1.1, tx - 2.4, nN - 0.6], [_, -14, -1.4], [_, 2.4, -1.4], [_, 12, -3], [T.gold1, 21, -4]]);
+      R[1] = timed([[T.walk, n0 + 1.2, z0 - 1.5], [_, 38.4, -12], [_, 17, -5], [_, 9, -7.5], [T.marble, 4 + SX, uM], [T.lift, 4 + SX, uM], [_, 7.1, uM - 0.2], [_, 7.1, -5], [_, 1.9, -0.2], [_, -2, -0.2], [_, -8, -0.3], [_, -28.6, -6.8], [T.at - 1, tx + SX + EW, nN], [T.ex - 0.1 + yo, tx + SX + EW, nN],
+        [T.ex1, tx + SX, nN], [rl, tx + SX, nN], [rl + 1.2, tx + 2.4, nN - 0.6], [T.out, tx + 2.4, nN - 0.6], [_, -14, -1.2], [_, 2.4, -1.2], [_, 12, -3.4], [T.gold1, 26, -5]]);
+      // the new spoons' bearers: north of them, then into the middle
+      for (const [i, sx] of [[2, -1], [3, 1]]) { const k = i - 2;
+        R[i] = timed([[T.walk, n0 + 2.4, z0 - 1.5 + k * 1.2], [_, 38.4, -15.6 + k * 1.2], [_, 17, -8.6 + k * 1.2], [_, 8 + k * 1.2, -9.7 + k * 0.7], [T.marble, 4 + sx * 0.7, uM - 1.5], [T.lift + 0.6, 4 + sx * 0.7, uM - 1.5], [_, 6.5 + k * 1.2, uM - 1.5], [_, 6.5 + k * 1.2, -6 + k * 0.4], [_, 1.9, -3.8 + k * 1.2],
+          [_, -2, -3.8 + k * 1.2], [_, -8, -3.9 + k * 1.2], [_, -26 + k * 1.6, -8.9 + k * 0.3], [T.at, tx + sx * 0.75, nN2], [T.spx - 1, tx + sx * 0.75, nN2], [T.spx, tx + sx * SPX2, tz - SPZ], [T.spx1 + 0.4, tx + sx * SPX2, tz - SPZ], [T.out + 0.6, tx + sx * 0.8, nN2 + 0.15], [_, -14, -3.7 + (1 - k) * 0.9], [_, 2.4, -3.7 + (1 - k) * 0.9], [_, 12, -6.4 + (1 - k) * 1.1], [T.gold1, 26, -8.4 + (1 - k) * 1.2]]); }
+      // those who take the old spoons: first of all, to the middle of the south side; out before the rows, to the golden table
+      for (const [i, sx] of [[6, -1], [7, 1]]) { const k = i - 6;
+        R[i] = timed([[T.walk, n0 + 3.6, z0 + k * 1.2], [_, 38.4, -10.6 + k * 1.2], [_, 17, -3.6 + k * 1.2], [_, 6, -3.4 + k * 1.2], [_, -2, -1.2 + k * 1.2], [_, -8, -1.2 + k * 1.2], [_, -34.2 + k * 1.2, -5.3], [T.walk + 29, tx + sx * SPX2, tz + SPZ], [SPK1 + 0.1, tx + sx * SPX2, tz + SPZ], [SPK1 + 1.1, tx + sx * 0.75, nS2],
+          [T.out - 1, tx + sx * 0.75, nS2], [_, -14, 3.2 + k], [_, 2.4, 3.2 + k * 0.95], [T.gold - 1.6, 4 + sx * 0.5, ULAM.gold[1] - SPZ - 0.9], [T.gold - 0.4, 4 + sx * SPX2, ULAM.gold[1] - SPZ], [T.gold1 + 0.6, 4 + sx * SPX2, ULAM.gold[1] - SPZ]]); }
+      // those who take the old rows: after them, beside the table, and in when the spoons are out; out through the gate, then round the gold table's east end, one after the other
+      for (const [i, sx] of [[4, -1], [5, 1]]) { const k = i - 4;
+        R[i] = timed([[T.walk, n0 + 4.8, z0 + k * 1.2], [_, 38.4, -8.2 + k * 1.2], [_, 17, -1.2 + k * 1.2], [_, 6, -1 + k * 1.2], [_, -2, 1.2 + k * 1.2], [_, -8, 1.2 + k * 1.2], [_, -36.8 + k * 2.6, -4.4], [T.walk + 30.6, tx + sx * 1.46, nS + 0.12], [SPK1 + 0.8, tx + sx * 1.46, nS + 0.12], [T.ex - 1.45, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS],
+          [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1.2, tx + sx * SX - EW, nS], [T.out - 1.2, tx + sx * SX - EW, nS2], [T.out - 0.4 + (1 - k) * 0.4, tx + sx * SX - EW, nS2], [_, -14, 1 + (1 - k) * 1.2], [_, 2.4, 1 + (1 - k) * 1.2], [_, 5.9 + k, 6], [_, 5.9 + k, uG + 0.3], [T.gold - 0.6, 4 + sx * SX, uG], [T.gold1 + 0.6, 4 + sx * SX, uG]]); }
       // the musaf's priest with the two spoons: from the ramp's foot up to the altar's top (the Second House's ramp: x 47.5 .. 63.5, its foot at 58)
       R.musaf = timed([[T.musaf, 55.5, 58], [_, 55.5, 26], [_, 57.6, 22.4], [T.musaf1 - 1.9, 61.3, 19.9], [T.div, 61.3, 19.9]]).map(([t, x, z]) => [t, AL.X(x), AL.Z(z)]);   // LECHEM_ALIVE_702: עד המערכה הגדולה (עד כאן עמד בראש הכבש, עשרים אמה מן האש)   // LECHEM_ALTAR_701
       // the dividing: the incoming north of the altar - east of the rings, clear of the benches (seen from above) - the outgoing south of it
@@ -310,7 +322,7 @@
       // לאן פניו: ליד השלחן ובשלחנות האולם - אל השלחן; בצאתו מן ההיכל - אל הקודש, והוא מהלך לאחוריו (רמב״ם בית הבחירה ז, ד, כמו בעבודת הבוקר); ובשאר הדרך - אל הליכתו
       const faceOf = (i, q) => {
         const pts = R[i], p = along(pts, q);
-        if (Math.abs(p[0] - tx) < 3.6 && Math.abs(p[1] - tz) < 2.6 && q > T.at - 4 && q < T.out + 0.8) return p[1] < tz ? FACE.n : FACE.s;
+        if (Math.abs(p[0] - tx) < 3.6 && Math.abs(p[1] - tz) < 2.6 && q > (i > 3 ? T.walk + 28.2 : T.at - 4) && q < T.out + (i ? 0.8 : 1.1)) return p[1] < tz ? FACE.n : FACE.s;
         if (!p[3] && Math.abs(p[0] - 4) < 2.4 && Math.abs(Math.abs(p[1]) - 8) < 3.4) return p[1] < (p[1] < 0 ? ULAM.marble[1] : ULAM.gold[1]) ? FACE.n : FACE.s;
         const out = q > T.out - 1 && p[0] < -4 ? Math.PI : 0;
         if (p[2] != null) return p[2] + out;
