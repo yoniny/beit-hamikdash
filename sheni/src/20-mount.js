@@ -1129,13 +1129,20 @@
       for (const sd of [-1, 1]) {
         const sh = new Shape();
         sh.moveTo(0, 0); sh.lineTo(lw, 0); sh.lineTo(lw, h1); sh.lineTo(0, h0); sh.closePath();
-        const geo = new ExtrudeGeometry(sh, { depth: th, bevelEnabled: false });
+        let geo = new ExtrudeGeometry(sh, { depth: th, bevelEnabled: false });
         geo.translate(0, 0, -th / 2);
+        // TADI_DRESS_702: אותה מסגרת בולטת ואותם לוחות שבכל השערים (עד כאן - טס חלק ופס נחושת), ובראש הכנף - שלב אלכסוני, כשיפוע השער
+        { const rz = 0.16, st = Math.min(0.85, lw * 0.17), rl = 0.8, hb = h0 - 0.35, parts = [geo], tl = (h1 - h0) / lw, bar = (P) => { const q = new Shape(); P.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); for (const e of [-1, 1]) parts.push(new ExtrudeGeometry(q, { depth: rz, bevelEnabled: false }).translate(0, 0, e > 0 ? th / 2 : -th / 2 - rz)); }, yt = (x) => h0 + tl * x;
+          bar([[0, 0], [st, 0], [st, yt(st)], [0, h0]]); bar([[lw - st, 0], [lw, 0], [lw, h1], [lw - st, yt(lw - st)]]);   // העמודים
+          for (const f of [0, 0.27, 0.73, 1]) { const y = Math.min(hb - rl, Math.max(0, f * hb - rl / 2)); bar([[st, y], [lw - st, y], [lw - st, y + rl], [st, y + rl]]); }
+          bar([[st, yt(st) - 0.62], [lw - st, yt(lw - st) - 0.62], [lw - st, yt(lw - st)], [st, yt(st)]]);   // השלב האלכסוני
+          if (sd < 0) for (const e of [-1, 1]) parts.push(new BoxGeometry(0.24, h1 - 0.1, 0.1).translate(lw - 0.02, h1 / 2, e * (th / 2 + rz + 0.05)));
+          const DR = tm_metalDoor(lw, hb, th); if (DR.body) parts.push(DR.body);
+          const fx = parts.map((g) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!/^(position|normal|uv)$/.test(k)) q.deleteAttribute(k); if (!q.attributes.uv) q.setAttribute("uv", new Float32BufferAttribute(new Float32Array(q.attributes.position.count * 2), 2)); return q; }), mg = mergeGeometries(fx, false); if (mg) geo = mg; }
         const leaf = new Mesh(geo, M2.gateGold);
         leaf.position.set(sd * 5, 0.15, 2);
         leaf.rotation.y = sd < 0 ? -0.3 : Math.PI + 0.3;   // a little ajar into the Mount, so that their slanted heads are seen from outside ("טדי מן הצפון, לא היה משמש כלום", Middot 1:3); the other gates' leaves stand wide open
         leaf.castShadow = leaf.receiveShadow = true;
-        H2.box(leaf, lw - 0.2, 0.35, th + 0.08, M2.bronze, lw / 2, 9.8, 0);
         grp.add(leaf);
       }
       grp.position.set(55, 0, CO.harN);

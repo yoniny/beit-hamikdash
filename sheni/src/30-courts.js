@@ -3467,7 +3467,7 @@
             if (!list.length) continue;
             // BEAST_702: מקרוב - הכבש המפורט; מרחוק - הצורה הקלה
             const HD = tm_beast.herd(list.map(([x, z, yaw, k]) => { ee.set(0, yaw, 0); qq.setFromEuler(ee); return mm.compose(vp.set(x, LAMB_FLOOR, z), qq, vs.setScalar(k)).clone(); }), LK.mat, () => LK.pose(ps), () => LK.poseFar(ps), 24), tc = new Color();
-            for (const im of [HD.N, HD.F]) { list.forEach(([x, z], i) => { const tv = 0.9 + 0.1 * Math.abs(Math.sin(x * 12.9 + z * 78.2)); im.setColorAt(i, tc.setRGB(tv, tv * 0.985, tv * 0.955)); }); im.receiveShadow = true; im.name = "lambs"; }   // each lamb its own shade of white
+            for (const im of [HD.N, HD.F]) { list.forEach(([x, z], i) => { const tv = 0.62 + 0.2 * Math.abs(Math.sin(x * 12.9 + z * 78.2)); im.setColorAt(i, tc.setRGB(tv, tv * 0.955, tv * 0.87)); }); im.receiveShadow = true; im.name = "lambs"; }   // each lamb its own shade of white
             g.add(HD.lod);
           }
         }

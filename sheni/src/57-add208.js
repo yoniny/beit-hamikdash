@@ -6073,17 +6073,20 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const mFatOut = new MeshStandardMaterial({ map: fatT, bumpMap: fatT, bumpScale: 0.6, roughness: 0.45, side: DoubleSide }), mLeg = new MeshStandardMaterial({ map: fatT, bumpMap: fatT, bumpScale: 0.6, roughness: 0.45 });
         const mRibIn = new MeshStandardMaterial({ map: ribT, bumpMap: ribT, bumpScale: 0.8, roughness: 0.4, side: DoubleSide });
         const mRed = new MeshStandardMaterial({ map: redT, bumpMap: redT, bumpScale: 0.7, roughness: 0.38 });   // (שתי הקליפות דו־צדדיות: מן הבטן הפנימית קרובה לעין, ומן הגב - החיצונה)
+        // CARCASS_SHUK_702: הגוף המופשט של הקרבנות (shared/frag/carcass.js) - בלי ראש, פתוח בבטנו, תלוי בשתי רגליו האחוריות על שני ווים של ברזל (עד כאן גלילים וחרוטים)
+        let hung = null; const hungCarc = () => {
+          if (hung) return hung;
+          const b = tm_carcassBuild(ctx2.H.lambKit(), { parts: true }), W = new Group(), L = []; b.head.visible = false; if (b.P.belly) b.P.belly.visible = false;
+          b.g.rotation.x = Math.PI / 2; b.legs[2].rotation.x = b.legs[3].rotation.x = Math.PI / 2; b.legs[2].rotation.z = 0.12; b.legs[3].rotation.z = -0.12; b.legs[0].rotation.x = b.legs[1].rotation.x = -Math.PI / 2 + 0.25;
+          W.add(b.g); W.updateMatrixWorld(true); const hk = [2, 3].map((i) => b.legs[i].localToWorld(new Vector3(0, -0.37, -0.085))), m = hk[0].clone().add(hk[1]).multiplyScalar(0.5);
+          b.g.traverse((o) => { if (!o.isMesh) return; for (let q = o; q && q !== W; q = q.parent) if (q.visible === false) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld); L.push(g.index ? g.toNonIndexed() : g); });
+          const g = mergeGeometries(L).translate(-m.x, -m.y, -m.z); g.computeBoundingBox(); const S = 1.86 / Math.max(0.5, -g.boundingBox.min.y); g.scale(S, S, S);
+          return (hung = { g, hx: Math.abs(hk[0].x - m.x) * S });
+        };
         const carcass = (bag, x, yHook, z, k, face) => {   // פנים: הבטן הפתוחה אל +z (0) או אל -z (Math.PI)
-          const put = (m, q) => { q.scale(k, k, k); q.rotateY(face || 0); addTo(bag, m, q.translate(x, yHook, z)); };
-          put(mFatOut, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(1, 1, 0.7).translate(0, -0.42, 0));      // הגב והצדדים (חלב)
-          put(mRibIn, new LatheGeometry(CARC, 16, Math.PI / 2, Math.PI).scale(0.96, 0.99, 0.66).translate(0, -0.42, 0)); // הפנים: בשר וצלעות
-          for (const sd of [-1, 1]) {
-            put(mLeg, new CylinderGeometry(0.045, 0.12, 0.46, 10).translate(0, -0.23, 0).rotateZ(sd * 0.22).translate(sd * 0.1, 0, -0.04));   // רגל אחורית, עד הוו שלה
-            put(mBone, new SphereGeometry(0.045, 8, 6).translate(sd * 0.11, 0.0, -0.04));
-            put(mLeg, new CylinderGeometry(0.07, 0.04, 0.42, 8).translate(0, -0.21, 0).rotateX(-0.5).translate(sd * 0.13, -1.38, 0.06));    // רגל קדמית, תלויה
-          }
-          put(mFatOut, new ConeGeometry(0.09, 0.18, 10).rotateX(Math.PI).translate(0, -1.9, -0.02));   // the neck
-          for (const sd of [-1, 1]) { const c = new CylinderGeometry(0.012, 0.012, 0.3, 4); c.translate(sd * 0.11, 0.15, -0.04); put(mIron, c); }
+          const C = hungCarc(), put = (m, q) => { q.scale(k, k, k); q.rotateY((face || 0) + Math.PI); addTo(bag, m, q.translate(x, yHook, z)); };
+          put(tm_carcass().mat, C.g.clone());
+          for (const sd of [-1, 1]) { put(mIron, new CylinderGeometry(0.011, 0.011, 0.26, 6).translate(sd * C.hx, 0.19, 0)); put(mIron, new TorusGeometry(0.045, 0.011, 6, 14, Math.PI * 1.35).rotateZ(Math.PI * 0.95).rotateY(Math.PI / 2).translate(sd * C.hx, 0.02, 0)); }
         };
         const balance = (bag, x, y, z) => {
           cyl(bag, mWoodD, 0.025, 0.04, 0.62, x, y + 0.31, z, 6); box(bag, mBronze, x - 0.34, x + 0.34, y + 0.6, y + 0.63, z - 0.015, z + 0.015);
@@ -6348,7 +6351,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             const my = spots.filter((p, ii) => p[3] === ps && (ii >= nS) === !!goat); if (!my.length) continue;
             const HD = tm_beast.herd(my.map((p) => { Q.setFromAxisAngle(YA, p[2]); return M4.compose(V.set(p[0], gAt(p[0], p[1]) + 0.2, p[1]), Q, Sc).clone(); }), goat ? goatM : LK.mat, () => LK.pose(ps, !!goat, 1.7), () => LK.poseFar(ps), 34), tc = new Color();
             if (goat) HD.F.material = goatF;
-            my.forEach((p, k) => { const v = goat ? 0.62 + 0.85 * Math.abs(Math.sin(p[0] * 7.1 + p[1] * 3.3)) : 0.88 + 0.12 * Math.abs(Math.sin(p[0] * 12.9 + p[1] * 78.2)); for (const im of [HD.N, HD.F]) im.setColorAt(k, goat ? tc.setRGB(v, v * 0.97, v * 0.93) : tc.setRGB(v, v * 0.985, v * 0.95)); });
+            my.forEach((p, k) => { const v = goat ? 0.62 + 0.85 * Math.abs(Math.sin(p[0] * 7.1 + p[1] * 3.3)) : 0.58 + 0.26 * Math.abs(Math.sin(p[0] * 12.9 + p[1] * 78.2)); for (const im of [HD.N, HD.F]) im.setColorAt(k, goat ? tc.setRGB(v, v * 0.97, v * 0.93) : tc.setRGB(v, v * 0.955, v * 0.87)); });   // WOOL_TONE_702: צמר בגון שמנת (עד כאן לבן שרוף)
             for (const im of [HD.N, HD.F]) { im.userData.noPick = true; im.name = "shukSheep"; } SK.add(HD.lod);
           }
         } catch (e) { console.warn("[shuk] sheep", e && e.message); }
