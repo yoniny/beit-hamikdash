@@ -548,7 +548,7 @@
         kodeshHakodashim: ["devirHeight", "devirGold"],   // 1.3.7: the devir's height
         slaughterPlace: ["slaughterLayout"], slaughterPlaceClose: ["slaughterLayout"],
         forestInside: ["forestHouse"], forestRoof: ["forestHouse"], forestAv: ["forestHouse"], forestAlam: ["forestHouse"], forestUpper: ["forestHouse"],
-        throne: ["throneVersion"], throneSteps: ["throneVersion"],
+        throne: ["throneVersion"], throneSteps: ["throneVersion"], throneWitness: ["throneVersion"],
         heichalSouth: ["yatziaShape"], yatziaSection: ["yatziaShape"], yatziaDoor: ["yatziaShape"],   // 1.3.4: the yatzia's readings
         arkInside: ["arkLayout"],   // 1.3.3 (the user: "על הדרך תוסיף מתגי שיטות"): what is in the ark - R. Meir / R. Yehuda
         mizbeach: ["altarPlace", "altarRTam", "altarYose", "altarKarkov", "altarLook", "altarRamps", "maarachot", "maarachotYK"], mizbeachSE: ["altarRTam", "altarPlace"], mizbeachTop: ["maarachot", "maarachotYK", "altarYose"], mizbeachMeasures: ["altarYose"], sfalim: ["sfalim"],   // 1.3.3   // 1.0.2: the small ramps (ctx.shared.altarRamps; no row, no chips); 1.2.3: the altar's place too (the user)
@@ -761,7 +761,7 @@
           { t: "מצות ערבה", sub: "חגים", place: "מצות ערבה — הדגמה" },   // NAMES_482
           { t: "הקהל", sub: "חגים", place: "הקהל — הדגמה" },   // HAKHEL_488 (61-hakhel.js)
           { t: "עליית המלך לכסא", sub: "הדגמות שונות", place: "עליית המלך לכסא" },   // DEMO_CARD_S1: as the place itself - its card (which says the button moves to Esther Rabbah's throne), its feature and its camera (until now: the pill, with Targum Sheni's throne)
-          { t: "עדי השקר — הכסא מרעיש", sub: "הדגמות שונות", pill: "palaceThroneWitnesses", layer: "palace", run: thr, fly: "throneSteps", refs: [["תרגום שני לאסתר א, ב", { book: 3237, index: 17 }], ["פנים אחרים נוסח ב", { book: 274, index: 116 }]] },   // DEMO_FLY_301
+          { t: "עדי השקר — הכסא מרעיש", sub: "הדגמות שונות", pill: "palaceThroneWitnesses", layer: "palace", run: thr, fly: "throneWitness", refs: [["תרגום שני לאסתר א, ב", { book: 3237, index: 17 }], ["פנים אחרים נוסח ב", { book: 274, index: 116 }]] },   // DEMO_FLY_301
           { t: "הליכה בלולין", sub: "הדגמות שונות", pill: "hei-lulim-demo", card: "הליכה בלולין — הדגמה" },   // NAMES_482   // DEMO_CARD_S1
           { t: "הכנסת הארון — ״דבקו שערים״", sub: "הדגמות שונות", pill: "arkGatesDemo", card: "הכנסת הארון — ״דבקו שערים״ (הדגמה)" },
           { t: "הורדת האומנין בתיבות לקודש הקדשים", sub: "הדגמות שונות", pill: "omaninDemo", refs: [["משנה מדות ד, ה", { book: 89, index: 32 }], ["פסחים כו.", { book: 106, index: 774 }], ["תוספתא כלים בבא קמא א, ט", { book: 225, index: 10 }], ["רמב״ם בית הבחירה ד, יג", { book: 337, index: 74 }], ["רמב״ם בית הבחירה ז, כג", { book: 337, index: 133 }], ["דברי הימים ב כט, טז", ui_V(39, 29, 16)]] }   // DEMO_CARD_S1

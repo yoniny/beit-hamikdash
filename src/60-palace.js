@@ -2278,8 +2278,9 @@
         if (WIT.list) return WIT.list;
         WIT.list = [];
         try {
+          // WIT_VIEW_702 (סריקה, D-018): משני צדי הקו שבין העין למלך, והוא נראה ביניהם (עד כאן שניהם משמאל, מאחורי הכרטיס)
           const PP = tm_people(ctx);
-          [[-2.4, 1.5, 0x4a4f5a, 0], [-1.25, 1.8, 0x6b5a3e, 1]].forEach(([dx, dz, robe, i]) => {
+          [[-1.0, 1.5, 0x4a4f5a, 0], [1.9, 1.8, 0x6b5a3e, 1]].forEach(([dx, dz, robe, i]) => {
             const P = new Group(), R = new Group(); P.name = "throneWitness"; P.add(R); P.visible = false; midr.add(P);
             PP.crowd(R, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "worker", robe, tone: () => 1 + i, exact: true, armsDown: true, name: "throneWitnessMan" });
             WIT.list.push({ P, R, dx, dz, i });
@@ -2294,7 +2295,7 @@
         for (const w of on ? witFigs() : WIT.list || []) {
           w.P.visible = on; if (!on) continue;
           const k = st((t - 0.5 - w.i * 0.2) / 0.7), b = st((t - 5.0) / 1.3), z = w.dz + 0.85 * k;
-          w.P.position.set(X + w.dx - 0.3 * k, YT + SR * Math.max(0, 1 - z / RL), zF + z);
+          w.P.position.set(X + w.dx + (w.i ? 0.3 : -0.3) * k, YT + SR * Math.max(0, 1 - z / RL), zF + z);
           w.R.rotation.set(0.16 * k * (1 - b) - 0.11 * b, Math.PI, 0.02 * k * (1 - b) * Math.sin(t * 33 + w.i * 2));
         }
       } });
@@ -3809,6 +3810,8 @@
     ctx.shared.flyPoints.throne = { pos: [X + THDX, Y + 8, kZ1 - 3.5 + THDZ], target: [X + THDX, Y + 3, kZ0 + 9.5 + THDZ] };   // 1.0.1-L (the user: the ascent is shown "מבחוץ ולא מבפנים"): inside the hall
     ctx.shared.flyPoints.throneHall = { pos: [208, 18, 640], target: [166, -4, 585] };   // 1.0.1-L ("בכל האולמות התצוגה צריכה להיות יותר מרוחקת"): the hall as a whole   // the whole throne in the frame (1.0.1-K: [X, Y + 6.5, kZ1 - 4.5] -> [X, Y + 4.5, kZ0 + 4.5])
     ctx.shared.flyPoints.throneSteps = { pos: [X + 2.2 + THDX, Y + 4.4, kZ1 - 5.5 + THDZ], target: [X + THDX, Y + 4.8, kZ0 + 9 + THDZ] };   // HERALD_VIEW_702 (סריקה, D-015): העין מביטה מעט גבוה יותר (עד כאן 3.6) - שלט הכרוז שמעל הכסא עמד מאחורי הסרגל ופס ההדגמה, ולא נקרא
+    // WIT_VIEW_702 (סריקה, D-018): עדי השקר - מאחורי שני העדים, והמלך על כסאו ביניהם
+    ctx.shared.flyPoints.throneWitness = { pos: [X + 0.8 + THDX, Y + 4.7, kZ1 - 1.9 + THDZ], target: [X - 1.48 + THDX, Y + 2.3, kZ0 + 8.1 + THDZ] };
     // inside the dining hall, toward the king's table (1.0.1-L, L.33: the house stayed where it was - the camera and its ray stand)
     ctx.shared.flyPoints.kingsHouse = { pos: [91.5, Y + 6, 392.5], target: [69, Y + 3, 384.5] };
     // 1.0.1-L (FIXES L.22, L.33): the garden in the king's court, from high over the lane before its south gate, along the way between the
