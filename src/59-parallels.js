@@ -1388,7 +1388,7 @@
         {
           const blowA = smooth(clamp((t - T.pour0 + 0.4) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.pour1) / 0.5, 0, 1)));
           const RT = ctx.shared.rampTables, MB = RT ? RT.marble : AW(ACX - 15.4, 13.6), B = BOWL();
-          for (const [f, dz2] of [[D2.t3, -0.38], [D2.t4, 0.38]]) {
+          for (const [f, dz2] of [[D2.t3, -0.5], [D2.t4, 0.5]]) {   // TABLE_TWO_702 (סריקת הדמויות): אמה ביניהם (עד כאן 0.76, וכתפיהם נגעו זו בזו)
             f.g.visible = true;
             f.g.position.set(MB[0], AZ + (RT ? RT.top : 1.5) + 0.01, MB[1] + dz2);
             f.g.rotation.y = Math.atan2(B[0] - MB[0], B[1] - (MB[1] + dz2));

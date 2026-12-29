@@ -2039,7 +2039,7 @@
         {
           const blowA = smooth(clamp((t - T.pour0 + 0.4) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.pour1) / 0.5, 0, 1)));
           const RT = SH.rampTables, yo = SH.altarMeasures && SH.altarMeasures.mode === "yose", MBx = (RT ? RT.marble[0] : 40) + (yo ? 2 : 0), MBz = (RT ? RT.marble[1] : 16) + (yo ? -4 : 0);
-          for (const [f, dz2] of [[D2.t3, -0.38], [D2.t4, 0.38]]) {
+          for (const [f, dz2] of [[D2.t3, -0.5], [D2.t4, 0.5]]) {   // TABLE_TWO_702 (סריקת הדמויות): אמה ביניהם (עד כאן 0.76, וכתפיהם נגעו זו בזו)
             const [x, z] = [MBx, MBz + dz2 + altDz()];
             f.g.visible = true;
             f.g.position.set(x, LV.KOH + (RT ? RT.top : 1.5) + 0.01, z);
