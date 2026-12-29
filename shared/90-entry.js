@@ -5290,7 +5290,7 @@
   // DEMO_WARM_700 (55-tamid.js, יוני 21.12.2026: ״עבודת בוקר עדיין נתקע ממש״): every material's program (the hidden ones too) and the
   // shadow pass's depth programs, compiled now for the lights that are in the scene now - in parallel where the browser can
   // (KHR_parallel_shader_compile), as at the loading; resolves when they are ready (at most 25 s). The heavy quality's passes too, when on
-  ctx.shared.warmShaders = () => {
+  ctx.shared.warmShaders = (opts) => {
     try {
       const ds = ent_depthScene(), rt = new WebGLRenderTarget(4, 4);
       if (typeof renderer.compileAsync !== "function") {
@@ -5300,6 +5300,8 @@
         return Promise.resolve(true);
       }
       const ps = [renderer.compileAsync(scene, camera)];
+      // PERF_800: הדגמה שמדליקה אורות משלה (opts.hi) עולה אל המדרגה הגבוהה של מאגר האורות - גם התוכניות של המדרגה הזאת מוכנות לפני שהיא מתחילה
+      if (opts && opts.hi) ps.push(ent_lp.withTier(ent_lp.TIERS[ent_lp.TIERS.length - 1], () => renderer.compileAsync(scene, camera)));
       renderer.setRenderTarget(rt);
       ps.push(renderer.compileAsync(ds.tiny, camera));
       renderer.setRenderTarget(null);

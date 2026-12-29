@@ -5941,7 +5941,7 @@
         if (one) { const cm = new PerspectiveCamera(); one.getWorldPosition(cm.position); cm.updateMatrixWorld(true); one.update(cm); }
       } catch (_) {}
       let p = null;
-      try { p = SH.warmShaders(); } catch (_) { p = null; }
+      try { p = SH.warmShaders({ hi: RIG.pairs.length > 0 }); } catch (_) { p = null; }   // PERF_800: גם המדרגה הגבוהה של האורות (האבוקות והפנסים)
       if (p && fnc(p.then)) p.then(done, done); else done();
     };
     const leaveWorld = () => {
