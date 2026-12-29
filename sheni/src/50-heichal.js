@@ -1240,6 +1240,14 @@
       im(P.south, beamsS, M2.cedar);
       im(P.grp, doors, dark);
       im(P.south, doorsS, dark);
+      // CELL_DOOR_702 (סריקה, D-012): לפתחים שבין התאים - מזוזות ומשקוף, ולפתח שבין תא לתא שעל גביו - שפה, משני צדיו. עד כאן נראו כמרובעים שחורים על הקיר ועל הרצפה. צורתם - בחירת מודל
+      const frames = (D) => { const R = []; for (const M of D) { const e = M.elements, x = e[12], y = e[13], z = e[14], sx = e[0], sy = e[5], sz = e[10];
+        if (sy > 2) { const al = Math.abs(sz - 1.6) < 0.01, t = (al ? sx : sz) + 0.16;   // al - רחבו לאורך z
+          for (const q of [-0.89, 0.89]) if (al) inst(R, x, y, z + q, t, sy, 0.18); else inst(R, x + q, y, z, 0.18, sy, t);
+          if (al) inst(R, x, y + sy / 2 + 0.11, z, t, 0.22, 1.96); else inst(R, x, y + sy / 2 + 0.11, z, 1.96, 0.22, t);
+        } else for (const u of [-1, 1]) { const h = y + u * (sy / 2 + 0.01); for (const q of [-1, 1]) { inst(R, x, h, z + q * (sz / 2 + 0.07), sx + 0.28, 0.1, 0.14); inst(R, x + q * (sx / 2 + 0.07), h, z, 0.14, 0.1, sz); } } } return R; };
+      im(P.grp, frames(doors), M2.marble);
+      im(P.south, frames(doorsS), M2.marble);
       // the house's outer faces (Herod) and the cutaway: at the first build into the lists below; later straight into the live ones
       for (const m of outer) if (m) (ctx2.herodAdd ? ctx2.herodAdd(m) : outerWalls.push(m));
       if (Array.isArray(ctx2.cutaway) && ctx2.cutawayReady) { P.south.visible = ctx2.cutaway.length ? ctx2.cutaway[0].visible !== false : true; if (!ctx2.cutaway.includes(P.south)) ctx2.cutaway.push(P.south); } else if (!cutS.includes(P.south)) cutS.push(P.south);   // CELLS_LOW_502: built again - once
@@ -4518,12 +4526,13 @@
             [2.6, [6.8, YW, -18.6], [1.6, F + 2.8, -19]],
             [3.0, [3.0, YW, -19], [-3.5, F + 3, -19]],
             // PISH_EYE_G12 (the user, 24.11.2026: "הכהן עדיין נעלם בשיטת חכמים"): the eye stood in the hole of the front wall (3 wide, z -20.5..-17.5) and looked on
-            // at the priest turning south in the cell (x -6.5) - the hole's south jamb stood between them, and for two seconds only a wall was seen. Now the eye passes
-            // beside him (z -20) into the cell's north-west corner and sees him turn at the door's mouth, then goes behind him, down the passage
-            // PISH_EYE_702 (סריקת ההדגמות, M-065): בגובה פניו, אמה וחצי ממנו, ראשו מילא שליש מן התמונה - עכשיו היא עוברת מעט מעליו
-            [3.7, [-3.4, YW + 0.7, -20.0], [-6.3, F + 2.7, -19.0]],
-            [4.3, [-7.9, YW + 1.9, -20.3], [-6.3, F + 2.4, -17.8]],
-            [5.3, [-6.6, YW + 1.0, -20.2], [-6.5, F + 2.7, -15]],
+            // at the priest turning south in the cell (x -6.5) - the hole's south jamb stood between them, and for two seconds only a wall was seen.
+            // PISH_CELL_702 (סריקה, D-012): העין עברה מעל ראשו, אמה וחצי ממנו, והמצנפת ושערו מילאו את פינת התמונה. עכשיו היא מלווה אותו בפשפש, ומשם - חיתוך אל תוך התא: מצדו המערבי רואים אותו נכנס,
+            // פונה ויוצא בפתח שאל ההיכל, והיא הולכת אחריו
+            [3.25, [1.9, YW, -19], [-4.2, F + 2.9, -18.9]], [3.3, [1.9, YW, -19], [-4.2, F + 2.9, -18.9]],
+            [3.35, [-12.2, F + 3.7, -20.3], [-5.2, F + 2.2, -18.9]], [3.4, [-12.2, F + 3.7, -20.3], [-5.2, F + 2.2, -18.9]],
+            [4.4, [-11.8, F + 3.7, -20.2], [-6.3, F + 2.2, -17.9]],
+            [5.1, [-8.6, F + 3.6, -20.1], [-6.5, F + 2.6, -15.4]],
             [5.8, [-6.5, YW, -18.4], [-6.5, F + 3, -9]],        // (WALK_SOFT_204: the eye's line as it was - the door stands right by the wall he comes through; the turn itself is slow, by angle)
             [7.8, [-6.5, YW, -12.2], [-6.5, F + 3, -3]],
             [8.3, [-6.5, YW, -9.7], [-8.6, F + 3.2, -1.5]],     // WALK_SOFT_204: out of the door in its middle (the curve cut its jamb)
@@ -4561,9 +4570,11 @@
         const pwEnd = () => PW_END + (pwOt() ? PW_OD : pwY() ? PWY_OD : 0);
         const pwStretch = (t) => t + PWY_OD * Math.min(1, Math.max(0, (t - PWY_A) / PWY_L));   // (a time on the walk's absolute clock)
         const pwRise = (x, z) => { const tr = ctx2.shared.__tunRise; return Math.max(otemRise(x, z), tr ? tr(x, z) : 0); };
+        // PISH_CELL_702: העין שבתוך התא - חצי אמה לפחות מתחת לתקרתו (בשיטת הגבהים הנמוכה התא של הפשפש נמוך ממנה)
+        const underCeil = (K) => K.map((q) => { if (!(q[0] >= 3.35 && q[0] <= 5.1)) return q; const e = q[1], sh = ctx2.shared.sightHit, b = F + 1.6, h = typeof sh === "function" ? sh([e[0], b, e[2]], [e[0], b + 5, e[2]]) : null; return h == null ? q : [q[0], [e[0], Math.min(e[1], b + h - 0.5), e[2]], q[2]]; });
         const pwKeys = () => {
-          if (pwOt()) return PWALK0.rabbanan.filter((q) => q[0] <= 7.8).concat(PWALK_OT);
-          if (!pwY()) return PWALK0[D.mode];
+          if (pwOt()) return underCeil(PWALK0.rabbanan.filter((q) => q[0] <= 7.8)).concat(PWALK_OT);
+          if (!pwY()) return D.mode === "yehuda" ? PWALK0.yehuda : underCeil(PWALK0.rabbanan);
           const sh = LT - 0.8;   // the keys' own seconds -> the walk's (shiftK below)
           return PWALK0.yehuda.map(([t, e2, l2]) => [pwStretch(t + sh) - sh, [e2[0], e2[1] + pwRise(e2[0], e2[2]), e2[2]], [l2[0], l2[1] + pwRise(l2[0], l2[2]), l2[2]]]);
         };
