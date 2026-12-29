@@ -78,3 +78,52 @@
     const L = []; for (let i = 0; i < (N || 7); i++) { const s = new Sprite(new SpriteMaterial({ map: tm_puffTex(), color: 0xb4aea3, transparent: true, opacity: 0, depthWrite: false, rotation: i * 1.9 })); s.userData.noPick = true; s.visible = false; par.add(s); L.push(s); }
     return { L, set: (u, x, y, z, H) => { const n = L.length; L.forEach((s, i) => { const b = i / n * 0.45, k = (u - b) / (1 - b); s.visible = k > 0 && k < 1; if (!s.visible) return; const a = Math.sin(Math.PI * Math.min(1, k * 1.15)), w = 0.5 + 2.6 * k; s.position.set(x + Math.sin(i * 2.4) * 0.22 * (0.4 + k), y + 0.2 + k * (H || 6), z + Math.cos(i * 2.4) * 0.22 * (0.4 + k)); s.scale.set(w, w, 1); s.material.opacity = 0.6 * Math.max(0, a); s.material.rotation = i * 1.9 + k * 0.5; }); } };
   };
+  // WICKS_800 (יוני, 29.12.2026: ״תוסיף פקיע גם לשיטה השניה״): הפקיע לפי הירושלמי (שקלים ה, א): ״בן בבי על הפקיע. שהיה מזויג את הפתילות״ - קרבן העדה: ״שגדלן וקלען״; פני משה: ״בתקופת טבת
+  // היה עושה אותן דקות ובתקופת תמוז עבות״. והן ״מבלאי מכנסי כהנים״ (סוכה ה, ג), ורש״י (נא.): ״קורעין לעשות פתילות״. מכנסי בד בלויים שרגלם נקרעה לרצועות, שתי רצועות, שבע פתילות עבות ושבע
+  // דקות, קלועות. צורת המכנסיים, מספר הפתילות (כמספר הנרות) ומידותיהן - בחירת מודל
+  function tm_plaitG(L, r, seed) {   // קליעה של שלושה חוטים לאורך z
+    const G = [], n = Math.max(30, Math.round(L / r * 1.7)), w = 6.2832 / (r * 9.5), s = (seed || 1) * 1.7;
+    for (let k = 0; k < 3; k++) { const P = [], ph = k * 2.0944; for (let i = 0; i <= n; i++) { const u = i / n - 0.5, z = u * L, t = z * w + ph, e = Math.min(1, (0.5 - Math.abs(u)) * 11 + 0.42), b = 0.035 * Math.sin(u * 5.2 + s) * L; P.push(new Vector3(r * 0.92 * e * Math.sin(t) + b, r * (1 + 0.46 * e * Math.sin(2 * t)), z)); }
+      G.push(new TubeGeometry(new CatmullRomCurve3(P), n, r * 0.54, 6, false)); }
+    for (const q of [-1, 1]) for (let j = 0; j < 7; j++) { const a = j * 0.9 + s, h = tm_strapG(r * (2.2 + 1.3 * hash(j + s)), r * 0.16, r * 0.1, 0.5, j + 1); h.rotateX(q * Math.PI / 2).rotateY(0.34 * Math.sin(a * 2.1)).translate(r * 0.5 * Math.cos(a), r * (0.75 + 0.4 * Math.sin(a)), q * L * 0.49); G.push(h); }   // חוטים שנפרמו בקצה
+    return tm_mgN(G);
+  }
+  // סרט רך המונח על השולחן: C - נקודות [x, z] של קו האמצע; w0, w1 - רוחבו בתחילה ובסוף; t - עוביו; הוא מתרומם מעט פה ושם
+  function tm_ribbonG(C, w0, w1, t, seed) {
+    const c = new CatmullRomCurve3(C.map(([x, z]) => new Vector3(x, 0, z))), N = 30, P = [], I = [], s = (seed || 1) * 1.9, q = new Vector3();
+    for (let i = 0; i <= N; i++) { const u = i / N; c.getPoint(u, q); const x = q.x, z = q.z; c.getTangent(u, q); const l = Math.hypot(q.x, q.z) || 1, nx = -q.z / l, nz = q.x / l, k = (w0 + (w1 - w0) * u) / 2, y = 0.012 * (1 + Math.sin(u * 9 + s)) * Math.min(1, u * 5) * Math.min(1, (1 - u) * 4 + 0.15), r = 0.16 * k * Math.sin(u * 12 + s);
+      for (const [a, b] of [[-k, t], [k, t], [k, 0], [-k, 0]]) P.push(x + nx * a, y + b + r * Math.sign(a) + Math.abs(r), z + nz * a); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) { const a = i * 4 + j, b = i * 4 + (j + 1) % 4; I.push(a, a + 4, b, b, a + 4, b + 4); } const e = N * 4; I.push(0, 1, 2, 0, 2, 3, e, e + 2, e + 1, e, e + 3, e + 2);
+    const g = new BufferGeometry(), uv = []; for (let i = 0; i < P.length; i += 3) uv.push(P[i] * 0.9, P[i + 2] * 0.9); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(I); const o = g.toNonIndexed(); o.computeVertexNormals(); return o;
+  }
+  // הפקיע לפי הבבלי, מונח על השולחן: קת, רצועה, ובראשה רצועות דקות - ״מפסקת בראשה לרצועות דקות״ (רש״י יומא כג.)
+  function tm_whipLaid(wood, strap) {
+    const G = new Group(), put = (g, m) => { const o = new Mesh(g, m); o.castShadow = o.receiveShadow = true; G.add(o); return o; };
+    const h = put(new CylinderGeometry(0.034, 0.03, 0.46, 14).rotateZ(Math.PI / 2).translate(0.23, 0.034, 0), wood); void h;
+    put(new CylinderGeometry(0.0385, 0.0385, 0.05, 14).rotateZ(Math.PI / 2).translate(0.02, 0.0375, 0), strap);   // הרצועה כרוכה על ראש הקת
+    put(tm_ribbonG([[0.03, 0], [-0.12, 0.012], [-0.3, 0.075], [-0.48, 0.07], [-0.62, -0.01]], 0.052, 0.046, 0.011, 2), strap);
+    [[-0.018, -0.23, 0.33], [-0.006, -0.1, 0.36], [0.007, 0.05, 0.35], [0.019, 0.19, 0.31]].forEach(([z, d, L], i) => put(tm_ribbonG([[-0.6, -0.002 + z * 0.9], [-0.68, -0.05 + z * 1.6], [-0.62 - L * 0.62, -0.06 + d * 0.55 + 0.03 * Math.sin(i * 2)], [-0.6 - L, -0.05 + d]], 0.0125, 0.006, 0.007, i + 3), strap));
+    return G;
+  }
+  function tm_wornBreechesG() {   // פרוסים על השולחן: רשת בד שנגזרה לפי הצורה; הרגל הימנית קרועה לרצועות
+    const N = 130, W = 0.86, H = 1.06, V = [], U = [], I = [], id = new Map(), use = new Map(), at = (i, j) => { const k = j * (N + 1) + i; let q = id.get(k); if (q !== undefined) return q; const x = (i / N - 0.5) * W, z = j / N * H; q = V.length / 3; id.set(k, q);
+      const fold = 0.016 * (1 + Math.sin(x * 27 + 2.6 * Math.sin(z * 8))) + 0.012 * (1 + Math.sin(z * 21 + x * 13)) * (z > 0.1 ? 1 : 0.4) + (z < 0.07 ? 0.02 : 0); V.push(x, 0.006 + fold, z); U.push(i / N * 0.8, j / N * 0.8); return q; };
+    // חגורה, אגן ושתי רגליים עד הברך; השמאלית שלמה, והימנית נקרעה לאורכה לארבע רצועות צרות, זו ארוכה מזו
+    const inside = (x, z) => { const a = Math.abs(x); if (z < 0.075) return a < 0.265; const out = 0.265 + 0.085 * Math.min(1, (z - 0.075) / 0.3) + 0.03 * Math.max(0, z - 0.375); if (a > out) return false; if (z < 0.36) return true; const inn = 0.012 + 0.1 * (z - 0.36); if (a < inn) return false; const rag = 0.03 * (hash(Math.floor((x + 3) * 90)) - 0.5); if (x < 0) return z < 0.97 + rag * 0.4; const u = ((a - inn) / (out - inn)) * 4, k = Math.min(3, Math.floor(u)); return z < 0.5 + 0.07 * hash(k * 1.3 + 2) ? true : u - k > 0.1 && z < [0.99, 0.83, 1.01, 0.92][k] + rag; };
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (inside(((i + 0.5) / N - 0.5) * W, (j + 0.5) / N * H)) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); I.push(a, d, b, b, d, c); for (const q of [a, b, c, d]) use.set(q, (use.get(q) || 0) + 1); }
+    // השפה: קודקוד שאינו מוקף בד נמשך אל שכניו, שלא תיראה כמדרגות; ומעט רעד, כשפת בד בלוי
+    const nb = new Map(); for (let t = 0; t < I.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const p = I[t + a], q = I[t + b]; (nb.get(p) || nb.set(p, new Set()).get(p)).add(q); (nb.get(q) || nb.set(q, new Set()).get(q)).add(p); }
+    for (let k = 0; k < 2; k++) { const M = []; for (const [q, n] of use) if (n < 4) { let x = 0, z = 0, m = 0; for (const o of nb.get(q)) if (use.get(o) < 4) { x += V[o * 3]; z += V[o * 3 + 2]; m++; } if (m) M.push([q, x / m, z / m]); } for (const [q, x, z] of M) { V[q * 3] = V[q * 3] * 0.45 + x * 0.55; V[q * 3 + 2] = V[q * 3 + 2] * 0.45 + z * 0.55; } }
+    for (const [q, n] of use) if (n < 4) { V[q * 3] += 0.0035 * (hash(q * 1.7) - 0.5); V[q * 3 + 2] += 0.0035 * (hash(q * 2.9) - 0.5); V[q * 3 + 1] *= 0.55; }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(V, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
+  function tm_wicksSet() {
+    const G = new Group(), lin = new MeshStandardMaterial({ color: 0xdacdb2, roughness: 0.96, side: DoubleSide, map: tm_clothTex() }), thr = new MeshStandardMaterial({ color: 0xe0d3b6, roughness: 1 });
+    const put = (g, m, x, y, z, r) => { const o = new Mesh(g, m); o.position.set(x, y, z); o.rotation.y = r || 0; o.castShadow = o.receiveShadow = true; G.add(o); return o; };
+    put(tm_wornBreechesG(), lin, 0, 0, -0.52); put(tm_ribbonG([[-0.05, -0.47], [-0.09, -0.36], [-0.04, -0.27], [-0.1, -0.17]], 0.014, 0.012, 0.007, 4), lin, 0, 0.05, 0); put(tm_ribbonG([[0.02, -0.47], [0.05, -0.38], [0.01, -0.29], [0.06, -0.2]], 0.014, 0.012, 0.007, 7), lin, 0, 0.05, 0);   // ושרוך החגורה
+    put(tm_ribbonG([[0.47, -0.36], [0.5, -0.14], [0.465, 0.08], [0.5, 0.3]], 0.066, 0.06, 0.004, 3), lin, 0, 0.004, 0); put(tm_ribbonG([[0.59, -0.33], [0.62, -0.1], [0.585, 0.1], [0.625, 0.34]], 0.062, 0.055, 0.004, 6), lin, 0, 0.004, 0);   // רצועות שנקרעו
+    const T = [1, 2, 3].map((k) => tm_plaitG(0.58, 0.027, k)), D = [4, 5, 6].map((k) => tm_plaitG(0.58, 0.0135, k));
+    for (let i = 0; i < 7; i++) put(T[i % 3], thr, 0.77 + i * 0.098, 0, 0.012 * Math.sin(i * 2.3), 0.022 * Math.sin(i * 1.9) + (i % 2 ? Math.PI : 0));
+    for (let i = 0; i < 7; i++) put(D[i % 3], thr, 1.55 + i * 0.062, 0, 0.012 * Math.sin(i * 1.7 + 1), 0.024 * Math.sin(i * 2.7) + (i % 2 ? Math.PI : 0));
+    G.name = "pakiaWicks"; return G;
+  }

@@ -70,16 +70,16 @@
   // HQ_302: the light toggles (hq.js); made before any material is compiled, since it adds its lines to every lit material
   // NATURE_702 (shared/frag/nature.js): איפה הרצפה ואיפה הכתלים הגדולים, במספרי העולם (אחרי ההזזה), כפי שנמדדו: העזרה מבחוץ x ‎-98.5 עד 238.5, z ‎±72.5;
   // מבפנים: העזרה x ‎±93.5, עזרת נשים 98.5 עד 233.5, z ‎±67.5; ההיכל: האולם x 1.5 עד 17.5, z ‎±50, והבית x ‎-82.5 עד 1.5, z ‎±35
-  var ent_natGround = `
+  // GROUND_BAKE_800 (יוני, 29.12.2026: ״הוא תקע כל הזמן״): עד כאן כל הנוסחה הייתה בתוכנית של כל חומר, והכפילה כמעט את זמן ההכנה שלה (נמדד במחשב שלו: 105 אלפיות השנייה לכל תוכנית). עכשיו
+  // מה שתלוי רק במקום שעל הרצפה (tmFloor: כמה היא קרובה לכותל, וכמה שמים הוא מסתיר) נאפה פעם אחת בטעינה אל תמונה קטנה, באותה נוסחה (85-hq.js), והתוכניות רק קוראות אותה.
+  // height - הגובה מעל הרצפה; floor - בתוך העזרות; out - סביבן, על הר הבית: [מרכז, חצי מידות, גובה הכתלים]; rect - התחום הנאפה (x0, z0, x1, z1)
+  var ent_natGround = { rect: [-97, -71, 237, 71], out: [70.0, 0.0, 168.5, 72.5, 40.0],
+    height: `float inZ = step( abs( w.z ), 70.0 ), az = inZ * step( abs( w.x ), 96.0 ), ez = inZ * step( 96.0, w.x ) * step( w.x, 236.0 );
+	float h = w.y - mix( 6.0 * ez, mix( 16.0, 13.5, step( 82.5, w.x ) ), az );`,
+    floor: `
 float tmLoss( float d, float hh ) { d = max( d, 0.0 ); return 0.5 - 0.5 * d / sqrt( d * d + hh * hh ); }
-vec2 tmGround( vec3 w, float up ) {
-	float inZ = step( abs( w.z ), 70.0 ), az = inZ * step( abs( w.x ), 96.0 ), ez = inZ * step( 96.0, w.x ) * step( w.x, 236.0 );
-	float h = w.y - mix( 6.0 * ez, mix( 16.0, 13.5, step( 82.5, w.x ) ), az );
-	if ( h < -0.6 || h > 9.0 ) return vec2( 0.0 );
-	if ( up < 0.5 ) return vec2( exp( -max( h, 0.0 ) * 0.62 ) * ( 1.0 - up ), 0.0 );
-	if ( abs( h ) > 0.45 ) return vec2( 0.0 );
-	vec2 p = w.xz;
-	float d, L;
+vec2 tmFloor( vec2 p, float az, float ez ) {
+	float d = 0.0, L = 0.0;
 	if ( az > 0.5 ) {
 		d = min( 67.5 - abs( p.y ), 93.5 - abs( p.x ) );
 		vec2 q1 = max( abs( p - vec2( 9.5, 0.0 ) ) - vec2( 8.0, 50.0 ), 0.0 ), q2 = max( abs( p - vec2( -40.5, 0.0 ) ) - vec2( 42.0, 35.0 ), 0.0 );
@@ -89,12 +89,9 @@ vec2 tmGround( vec3 w, float up ) {
 	} else if ( ez > 0.5 ) {
 		d = min( 67.5 - abs( p.y ), 67.5 - abs( p.x - 166.0 ) );
 		L = tmLoss( 67.5 - abs( p.y ), 34.0 ) + tmLoss( 67.5 - abs( p.x - 166.0 ), 34.0 ) * 0.7;
-	} else {
-		d = length( max( abs( p - vec2( 70.0, 0.0 ) ) - vec2( 168.5, 72.5 ), 0.0 ) );
-		L = tmLoss( d, 40.0 );
 	}
-	return vec2( exp( -max( d, 0.0 ) * 0.9 ) * 0.8, min( 0.6, L ) );
-}`;
+	return vec2( exp( -max( d, 0.0 ) * 0.9 ), min( 0.6, L ) );
+}` };
   // עצי הזית - רק מזרחה, מחצי הר הזיתים ומעלה (NATURE_SOURCES_702). rect - הר הבית; keep - מה שנשאר פנוי: מזרחה, כבש הפרה וקו הראייה מראש הר המשחה (z ‎±48) וראש ההר עצמו; דרומה, הכבשים והדרך אל השילוח; מערבה, הכבש שלפני השער
   var ent_natGrove = { rect: [CO.harW, CO.harE, CO.harN, CO.harS], C: [103, 82], n: 900, seed: 7021, wild: (x, z) => x > 800 + 60 * Math.sin(z * 0.0061) + 25 * Math.sin(z * 0.023), keep: [[340, 1240, -48, 48], [1085, 1215, -70, 70], [-290, 215, 320, 660], [-290, -140, -56, 56], [108, 372, -300, -196]] };
 //@@end after-camera-note

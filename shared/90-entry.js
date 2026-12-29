@@ -138,7 +138,7 @@
   scene.add(sun);
   //@@slot after-sc
   var shc = { scene: scene, force: true, again: 0, skip: false, n: -1, h: 0, sec: "", frames: 0, draws: 0, pendList: [], pend0: 0, pendAt: 0, eps: 0, soft: 0, nowT: 0,
-    objectValues: new Float64Array(7), lightValues: new Float64Array(9), state: { n: 0, h: 0, dirty: false, soft: false, move: 0 } };
+    objectValues: new Float64Array(7), lightValues: new Float64Array(9), state: { n: 0, h: 0, dirty: false, soft: false, move: 0, near: false } };
   // SHADOW_MOVE_701 (דיווחים על איטיות, 21.12.2026): מחזיר 0 - לא השתנה; 2 - השתנה (צורה, חומר, שכבה, עותקים, או מטיל חדש); 1 - רק זז
   // או הסתובב, ואז st.move הוא חסם עליון לדרך שעברה נקודה כלשהי שלו מאז שמפת הצל צוירה. c[0..15] - המטריצה בתמונה הקודמת;
   // c[16..22] - שאר הערכים; c[23..34] - המטריצה (בלי השורה האחרונה) כשהמפה צוירה; c[35] - 1 כשהוא ממתין לציור
@@ -171,6 +171,12 @@
       if (f > 0 && g) { if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (_) {} } const bs = g.boundingSphere; if (bs && bs.radius >= 0) R = bs.radius + bs.center.length(); else R = 1e3; }
       const mv = Math.sqrt(dx * dx + dy * dy + dz * dz) + R * Math.sqrt(f);
       if (mv > st.move) st.move = mv;
+      // NEAR_ONLY_800 (יוני, 29.12.2026: ״עדכנתי את מה ששמרת לי והוא תקע כל הזמן״): המפה הקרובה מצוירת שוב רק כשמה שזז מטיל אל תוך האזור שלה. עד כאן גם אדם שהלך בצד השני
+      // של הר הבית גרם לציור שלה בכל תמונה שנייה
+      if (!st.near && ent_near.on) {
+        const N = ent_near, bs = g && g.boundingSphere, rr = N.r + 2 + (bs && bs.radius >= 0 ? (bs.radius + bs.center.length()) * Math.max(1, Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2])) : 8), x = e[12] - N.c.x, y = e[13] - N.c.y, z = e[14] - N.c.z;
+        if (Math.abs(x * N.U.x + y * N.U.y + z * N.U.z) < rr && Math.abs(x * N.V.x + y * N.V.y + z * N.V.z) < rr) st.near = true;
+      }
       if (!c[35]) { c[35] = 1; shc.pendList.push(o); }
     }
     if (ch) { c[36] = shc.nowT; if (ch === 1) c[37] = shc.nowT; o.__spk = undefined; if (o.__sp) shp_drop(o.__sp, "changed", o); }   // SHADOW_PROXY_701
@@ -306,7 +312,7 @@
   // בה היא 3 עד 17 מאיות אמה, במקום כחצי אמה - וצל של אדם נראה כצל של אדם. ההצללה - 85-hq.js (tmSunShadow). היא מצוירת רק כשהאזור התחלף, או כשדבר זז
   // בתוכו (לכל היותר בכל תמונה שנייה); ובזמן הזה המפה הגדולה מצוירת פחות, כי הצללים הקרובים אינם נקראים ממנה. window.__tmNoNearShadow = true - בלי
   var ent_near = (() => {
-    const N = { on: false, k: 0, r: 0, c: new Vector3(), light: null, want: false, tick: 0, last: 0, draws: 0, size: 1536 }, STEPS = [25, 36, 52, 74, 104, 130];
+    const N = { on: false, k: 0, r: 0, c: new Vector3(), light: null, want: false, at: 0, last: 0, draws: 0, size: 1536, U: new Vector3(1, 0, 0), V: new Vector3(0, 1, 0) }, STEPS = [25, 36, 52, 74, 104, 130];
     const d = new Vector3(), t = new Vector3(), f = new Vector3(), u = new Vector3(), v = new Vector3();
     // לאיזה אזור: בהליכה - לפני ההולך; אחרת - סביב נקודת המבט, קצת אל הצד של העין. רחוק מדי - אין (0)
     const region = () => {
@@ -331,10 +337,11 @@
         }
       }
       N.on = true; N.k = Math.min(1, N.k + dt / 300);
-      if (!draw && soft) { if (++N.tick & 1) draw = true; else N.want = true; } else if (!draw && N.want) draw = true;
+      // NEAR_ONLY_800: לכל היותר עשרים פעם בשנייה, ובמחשב איטי - פעם בשתיים־שלוש תמונות (עד רבע שנייה, כמו ב־7.0.1)
+      if (!draw && (soft || N.want)) { if (T - N.at >= Math.max(48, Math.min(250, 2.4 * dt)) || T < N.at) draw = true; else N.want = true; }
       const L = N.light || (N.light = (() => { const q = new DirectionalLight(0xffffff, 1); q.castShadow = true; q.shadow.mapSize.set(N.size, N.size); q.shadow.bias = 0; q.shadow.normalBias = 0; q.name = "tmNearSun"; return q; })());
       if (draw) {
-        N.want = false; N.draws++; d.copy(sun.position).sub(sun.target.position).normalize();
+        N.want = false; N.at = T; N.U.copy(u); N.V.copy(v); N.draws++; d.copy(sun.position).sub(sun.target.position).normalize();
         L.position.copy(N.c).addScaledVector(d, 420); L.target.position.copy(N.c); L.updateMatrixWorld(); L.target.updateMatrixWorld();
         const cm = L.shadow.camera; if (cm.right !== N.r) { cm.left = cm.bottom = -N.r; cm.right = cm.top = N.r; cm.near = 1; cm.far = 900; cm.updateProjectionMatrix(); }
       }
@@ -352,7 +359,7 @@
     if (shc.skip) return;   // HQ_302: the light toggles' prepass draws the scene again - the map stays as it is
     shc.frames++;
     const st = shc.state;
-    st.n = 0; st.h = 0; st.dirty = false; st.soft = false; st.move = 0;
+    st.n = 0; st.h = 0; st.dirty = false; st.soft = false; st.move = 0; st.near = false;
     shc.nowT = performance.now();
     shc_walk(scn, st);
     let dirty = st.dirty || st.n !== shc.n || st.h !== shc.h;
@@ -385,7 +392,7 @@
       const q = ent_near.on ? 5 : 1;   // NEAR_SHADOW_702: הצללים הקרובים נקראים מן המפה הקרובה, ולכן הגדולה יכולה להמתין יותר
       if (st.move > shc.eps * q || e0 > 250 * q || e0 < 0 || (!st.soft && (e1 > 125 || e1 < 0))) { dirty = true; shc.soft++; }
     }
-    const near = ent_near.step(dirty || shc.force, st.soft);
+    const near = ent_near.step(dirty || shc.force, st.near);
     if (!dirty && !shc.force) { if (near) { shp_draw(this, [ent_near.light], scn, cam); ent_near.done(); } return; }
     shc.force = false;
     for (const q of shc.pendList) { const c = q.__shc; if (c) c[35] = 0; }
@@ -453,7 +460,7 @@
   // נקודה בתמונה, ולכן המראה זהה. המספר מושלם באורות ריקים (עוצמה 0) למדרגה קבועה, והמפתח משתנה רק במעבר בין מדרגות; כל מדרגה מהודרת פעם אחת
   // (three.js שומר לכל חומר את תוכניותיו). אור מושמט ב־layers שלו ולא ב־visible, שהקוד של המודל אינו רואה שינוי. window.__tmNoLightPool = true - בלי
   var ent_lp = (() => {
-    const L = { on: true, lights: [], pads: [], K: 0, n: 0, force: 0, TIERS: [6, 12], holdAt: 0, switches: 0 };
+    const L = { on: true, lights: [], pads: [], K: 0, n: 0, force: 0, TIERS: [16], holdAt: 0, switches: 0 };
     const fr = new Frustum(), pm = new Matrix4(), sp = new Sphere();
     const upd = PointLight.prototype.updateMatrixWorld;
     // כל אור נקודתי נרשם בעדכון המטריצה הראשון שלו (three.js מעדכן את כל העץ לפני כל ציור, גם את מה שמוסתר)
@@ -474,8 +481,10 @@
       if (L.force) { if (L.force > K) K = L.force; }   // (הידור מראש של מדרגה: אינו משנה את המדרגה של הציור)
       else { const T = performance.now(); if (K >= L.K) { if (K > L.TIERS[0]) L.holdAt = T; } else if (T - L.holdAt < 10000 && T >= L.holdAt) K = L.K; if (K !== L.K) { L.K = K; L.switches++; } }
       const need = K - n; L.n = n;
-      while (L.pads.length < need) { const d = new PointLight(0, 0, 1, 2); d.userData.tmPad = d.userData.noPick = d.userData.noWarp = true; d.name = "tmPadLight"; d.castShadow = false; d.matrixAutoUpdate = false; d.visible = false; scene.add(d); L.pads.push(d); }
+      while (L.pads.length < need) { const d = new PointLight(0, 0, 1, -1); d.userData.tmPad = d.userData.noPick = d.userData.noWarp = true; d.name = "tmPadLight"; d.castShadow = false; d.matrixAutoUpdate = false; d.visible = false; scene.add(d); L.pads.push(d); }
       for (let i = 0; i < L.pads.length; i++) L.pads[i].visible = i < need;
+      // LIGHTS_LOOP_800: הלולאה שבתוכניות נעצרת באור הריק הראשון, ולכן הריקים תמיד אחרונים בסצנה (מודול שהוסיף דבר אחריהם - הם חוזרים לסוף)
+      const ch = scene.children, N = L.pads.length; if (N && ch[ch.length - 1] !== L.pads[N - 1]) { for (const d of L.pads) { const i = ch.indexOf(d); if (i >= 0) ch.splice(i, 1); } for (const d of L.pads) ch.push(d); }
     };
     const lastE = new Vector3(1e9, 0, 0), lastQ = new Quaternion();
     scene.onBeforeRender = function (r, s, cam) { L.select(cam); if (cam === camera && (lastE.distanceToSquared(cam.position) > 1e-8 || Math.abs(1 - Math.abs(lastQ.dot(cam.quaternion))) > 1e-10)) { lastE.copy(cam.position); lastQ.copy(cam.quaternion); L.movedAt = performance.now(); if (typeof ent_warm !== "undefined") ent_warm.movedAt = L.movedAt; } };
@@ -1328,6 +1337,7 @@
     W[a] = Math.min(now + 900, Math.max(W[a], now) + ENT_LIFT_TAP * (amt > 0 ? amt : 1));
     if (flyAnim) cam_flyStop();
   }
+  var ent_keyFree = () => true;   // האם המקש שייך למודל (ולא לכפתור, לשדה כתיבה או לרשימה שבמיקוד)
   (function liftKeys() {
     const KEYS = { ArrowUp: 1, PageUp: 1, ArrowDown: -1, PageDown: -1 };
     //@@slot free
@@ -1340,6 +1350,7 @@
     }, true);
     window.addEventListener("keyup", (e) => { const f = WK[e.key]; if (f) ent_walk[f] = false; }, true);
     //@@slot free-2
+    ent_keyFree = free;   // WALK_TURN_800: גם למקשי הסיבוב שבהליכה
     // ARROWS_441 (the user 25.11.2026: "חץ ללא כטרל גורר עם כטרל מסובב (לכל הכיונים)"; "חץ למעלה ולמטה מקרב ומרחיק (כמו שהיה) עולה ויורד
     // בלחיצה על שיפט"): ArrowLeft / ArrowRight move the eye and the target together sideways (the walk's side step, ent_walkStep - until
     // now they turned the view, which is now Ctrl + arrows, 70-ui.js); ArrowUp / ArrowDown walk forward and back as before; Shift + ArrowUp /
@@ -1390,7 +1401,7 @@
   // the Second House); he climbs a step of up to 1.2 amot, a higher face is a wall (he walks along it - ent_walkWall), and he goes down to
   // any floor below. He starts on the floor under the point the view looks at, facing away from the eye. Two views (the button by the small
   // picture, or V): FROM BEHIND AND ABOVE - the walker seen, and in the corner a small picture of what he sees; and THROUGH HIS EYES. The
-  // arrows / W S walk, ← → / A D step aside, Ctrl + ← → / Q E turn; the mouse (or a finger) dragged turns him and lifts or lowers his look;
+  // arrows / W S walk, ← → / Q E turn, Ctrl + ← → / A D step aside (WALK_TURN_800); the mouse (or a finger) dragged turns him and lifts or lowers his look;
   // the wheel walks; Shift runs. No pointer lock (it took the cursor from the menus - the user's recording). Until now (CAM_219 (4),
   // WALK_FLOOR_A2) the eye kept whatever height over the floor it had when a walk began, and began on the floor under the EYE - from the
   // first view, on the desert by the mount's wall. The walker's place, floor, eye and heading (ent_wm) are what a VR session stands on.
@@ -2975,14 +2986,23 @@
     el.addEventListener("pointerup", end, true);
     el.addEventListener("pointercancel", end, true);
     window.addEventListener("pointerup", end, true);
-    // turning (Ctrl + ← →, Q E), running (Shift), the view (V)
+    // turning (← →, Q E), a side step (Ctrl + ← →, A D), running (Shift), the view (V)
     const TURN = { q: "turnL", e: "turnR", Q: "turnL", E: "turnR", "/": "turnL", "ק": "turnR" };
     window.addEventListener("keydown", (e) => {
       if (!ent_wm.on || e.altKey || e.metaKey) return;
       const t = e.target;
       if (t && t.nodeType === 1 && (/^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName || "") || t.isContentEditable)) return;
       ent_wm.run = !!e.shiftKey;
-      if (e.ctrlKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { ent_wm[e.key === "ArrowLeft" ? "turnL" : "turnR"] = true; e.preventDefault(); e.stopImmediatePropagation(); return; }
+      // WALK_TURN_800 (יוני, 29.12.2026: ״תוכל להגדיר שרק במצב הליכה בשביל להסתובב ימינה או שמאלה לא יצטרכו את הכטרל?״): בהליכה חץ ימינה או שמאלה לבדו מסובב, ועם Ctrl -
+      // צעד הצידה. מחוץ להליכה - כמו שקבע ב־25.11.2026 (ARROWS_441): חץ לבדו גורר, ועם Ctrl מסובב
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const cf = document.getElementById("tm-confirm");
+        if (e.defaultPrevented || ent_load.loading || !ent_keyFree(document.activeElement) || !ent_keyFree(t) || (cf && cf.style.display === "flex")) return;
+        const l = e.key === "ArrowLeft"; if (flyAnim) cam_flyStop();
+        if (e.ctrlKey) { ent_walk[l ? "left" : "right"] = true; ent_wm.turnL = ent_wm.turnR = false; }
+        else { ent_wm[l ? "turnL" : "turnR"] = true; ent_wm[l ? "turnR" : "turnL"] = false; }
+        e.preventDefault(); e.stopImmediatePropagation(); return;
+      }
       if (e.ctrlKey) return;
       if (TURN[e.key]) { ent_wm[TURN[e.key]] = true; e.preventDefault(); return; }
       if (e.key === "v" || e.key === "V" || e.key === "ה") { ent_walkerView(ent_wm.view === "third" ? "first" : "third"); e.preventDefault(); return; }
@@ -2994,7 +3014,7 @@
       if (e.key === "ArrowLeft") ent_wm.turnL = false;
       if (e.key === "ArrowRight") ent_wm.turnR = false;
       if (TURN[e.key]) ent_wm[TURN[e.key]] = false;
-      if (e.key === "Control") ent_wm.turnL = ent_wm.turnR = false;
+      if (e.key === "Control") ent_walk.left = ent_walk.right = false;   // WALK_TURN_800
     }, true);
     window.addEventListener("resize", () => { if (ent_wm.on) { ent_walkerPipSize(); ent_walkerPadPlace(); } });
   }
@@ -6294,6 +6314,7 @@
   window.__ent360.walkProbeNew = ent_walkProbe; window.__ent360.walkProbeRun = ent_walkProbeRun; window.__ent360.walkProbeStep = ent_walkProbeStep; window.__ent360.walkNearSet = (B) => { ent_wb.list = ent_walkNear(ent_solids("floor"), B); };
   window.__ent360.walkProbe = (x, z, y, far, all) => { const P = ent_walkProbe(x, z, y, far); while (P.open === undefined) ent_walkProbeRun(P, 1000); return all ? P : { open: P.open, n: P.n }; };   // WALK_EDGE_702: לבדיקות
   window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
+  //@@include speed-test
   window.__renderer = renderer;
   window.__shp = shp;   // SHADOW_PROXY_701: QA
   window.__near = ent_near;   // NEAR_SHADOW_702: QA

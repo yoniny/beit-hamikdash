@@ -9,7 +9,7 @@
   // tmGround (של כל בית) מחזירה: x - צל המגע (0 עד 1); y - כמה מן השמים מוסתר לרצפה שליד כותל גבוה (0 עד 0.6), והוא מחליש רק את אור הסביבה
   const NAT_FRAG = `
 	float tmSkyL = 0.0;
-	if ( tmNat.x + tmNat.y > 0.0 ) {
+	{   // (בלי תנאי על tmNat: כשהחוזק אפס כל הכפלים הם 1, ואותה תמונה; והתוכנית נכונה מהר יותר - FAST_800)
 		vec3 tmN3 = cross( dFdx( vTmW ), dFdy( vTmW ) ); tmN3 /= length( tmN3 ) + 1e-9;
 		float tmUp = abs( tmN3.y );
 		float tmA = sin( vTmW.x * 0.071 + 1.9 * sin( vTmW.y * 0.113 + 0.7 ) + vTmW.z * 0.053 ) * sin( vTmW.z * 0.067 - 1.7 * sin( vTmW.x * 0.047 + 2.1 ) + vTmW.y * 0.09 );

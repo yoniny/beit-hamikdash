@@ -1,4 +1,5 @@
   //@@include light188
+//@@include lights-loop
   // plugin/js/core.js
   //@@include terrain-raycast
   // webgpu round: THE ENVIRONMENT LIGHT AS IN THREE.JS 160 - 160 applied a material's envMapIntensity to the scene's environment map too;

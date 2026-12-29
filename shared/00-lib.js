@@ -37889,7 +37889,8 @@ var OtzariaPlugin = (() => {
         decodeVideoTexture: HAS_MAP && material.map.isVideoTexture === true && ColorManagement.getTransfer(material.map.colorSpace) === SRGBTransfer,
         decodeVideoTextureEmissive: HAS_EMISSIVEMAP && material.emissiveMap.isVideoTexture === true && ColorManagement.getTransfer(material.emissiveMap.colorSpace) === SRGBTransfer,
         premultipliedAlpha: material.premultipliedAlpha,
-        doubleSided: material.side === DoubleSide,
+        // PERF_800 (טלאי): לחומר שמצייר רק את הפנים (FrontSide) אותה תוכנית כמו לדו־צדדי: כשהצד האחורי אינו מצויר, gl_FrontFacing תמיד אמת, והכפל ב־1 אינו משנה דבר. חוסך כל תוכנית שנייה כזאת
+        doubleSided: material.side !== BackSide,
         flipSided: material.side === BackSide,
         useDepthPacking: material.depthPacking >= 0,
         depthPacking: material.depthPacking || 0,

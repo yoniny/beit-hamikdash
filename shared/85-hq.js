@@ -554,7 +554,7 @@
     const S = { ao: false, gi: false, giWarm: 0, w: 0, h: 0, frames: 0, error: "" };
     const tex1 = (r, g, b) => { const t = new DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
     const WHITE = tex1(255, 255, 255), BLACK = tex1(0, 0, 0);
-    const U = { tmHQOn: { value: 0 }, tmAOTex: { value: WHITE }, tmAOMask: { value: new Vector4(1, 0, 0, 0) }, tmGITex: { value: BLACK }, tmHQInvRes: { value: new Vector2(1, 1) },
+    const U = { tmHQOn: { value: 0 }, tmAOTex: { value: WHITE }, tmAOMask: { value: new Vector4(1, 0, 0, 0) }, tmGITex: { value: BLACK }, tmHQInvRes: { value: new Vector2(1, 1) }, tmGndT: { value: null },
       tmNearMap: { value: null }, tmNearMat: { value: new Matrix4() }, tmNearP: { value: new Vector4(0, 0.05, 1536, 1) } };   // NEAR_SHADOW_702: [כמה, היסט, גודל המפה, רדיוס הריכוך]
     const DECL = "uniform float tmHQOn;\nuniform sampler2D tmAOTex;\nuniform vec4 tmAOMask;\nuniform sampler2D tmGITex;\nuniform vec2 tmHQInvRes;\n";
     const BLOCK = [
@@ -570,7 +570,27 @@
       "}"
     ].join("\n");
     // NATURE_702 (shared/frag/nature.js): tmGround - הפונקציה של הבית (hooks.ground); tmNat - החוזק של החומר הזה (this הוא החומר)
-    const NAT_DECL = "varying vec3 vTmW;\nuniform vec4 tmNat;\n" + (hooks.ground || "vec2 tmGround( vec3 w, float up ) { return vec2( 0.0 ); }") + "\n";
+    // GROUND_BAKE_800: מה שתלוי רק במקום שעל הרצפה - נקרא מתמונה שנאפתה פעם אחת (bakeGround, למטה), ולא מחושב בכל נקודה ובכל תוכנית (90-entry.slots.js של כל בית: ent_natGround)
+    const GR = hooks.ground, gN = (x) => (Number.isInteger(+x) ? (+x).toFixed(1) : String(x));
+    const NAT_DECL = "varying vec3 vTmW;\nuniform vec4 tmNat;\n" + (GR ? `uniform sampler2D tmGndT;
+vec2 tmGround( vec3 w, float up ) {
+	${GR.height}
+	vec2 p = w.xz;
+	float o = length( max( abs( p - vec2( ${gN(GR.out[0])}, ${gN(GR.out[1])} ) ) - vec2( ${gN(GR.out[2])}, ${gN(GR.out[3])} ), 0.0 ) );
+	vec2 f = az + ez > 0.5 ? textureLod( tmGndT, ( p - vec2( ${gN(GR.rect[0])}, ${gN(GR.rect[1])} ) ) / vec2( ${gN(GR.rect[2] - GR.rect[0])}, ${gN(GR.rect[3] - GR.rect[1])} ), 0.0 ).rg : vec2( exp( - o * 0.9 ), 0.5 - 0.5 * o / sqrt( o * o + ${gN(GR.out[4] * GR.out[4])} ) );
+	return ( up < 0.5 ? vec2( exp( - max( h, 0.0 ) * 0.62 ) * ( 1.0 - up ), 0.0 ) : f * vec2( 0.8, 1.0 ) * step( abs( h ), 0.45 ) ) * step( - 0.6, h ) * step( h, 9.0 );
+}` : "vec2 tmGround( vec3 w, float up ) { return vec2( 0.0 ); }") + "\n";
+    // ארבע נקודות לאמה, חצי־דיוק (או שמונה סיביות, כשהכרטיס אינו מצייר לחצי־דיוק); ושוב אחרי שההקשר הגרפי אבד וחזר
+    let gndRT = null;
+    const bakeGround = () => {
+      if (!GR) return; const W = (GR.rect[2] - GR.rect[0]) * 4, H = (GR.rect[3] - GR.rect[1]) * 4, gl = renderer.getContext();
+      if (!gndRT) { const hf = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float")); gndRT = new WebGLRenderTarget(W, H, { type: hf ? HalfFloatType : UnsignedByteType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false }); gndRT.texture.name = "tmGround"; U.tmGndT.value = gndRT.texture; }
+      const m = new ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, vertexShader: "varying vec2 vP; void main() { vP = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }",
+        fragmentShader: `varying vec2 vP;\n${GR.floor}\nvoid main() { vec3 w = vec3( mix( vec2( ${gN(GR.rect[0])}, ${gN(GR.rect[1])} ), vec2( ${gN(GR.rect[2])}, ${gN(GR.rect[3])} ), vP ), 0.0 ).xzy;\n\t${GR.height}\n\tgl_FragColor = vec4( tmFloor( w.xz, az, ez ), 0.0, 1.0 ); }` });
+      const q = new Mesh(new PlaneGeometry(2, 2), m), sc = new Scene(), cm = new OrthographicCamera(-1, 1, 1, -1, 0, 1), old = renderer.getRenderTarget(), xr = renderer.xr && renderer.xr.enabled; q.frustumCulled = false; sc.add(q);
+      try { if (renderer.xr) renderer.xr.enabled = false; renderer.setRenderTarget(gndRT); renderer.render(sc, cm); } finally { renderer.setRenderTarget(old); if (renderer.xr) renderer.xr.enabled = xr; q.geometry.dispose(); m.dispose(); }
+    };
+    renderer.domElement.addEventListener("webglcontextrestored", () => setTimeout(bakeGround, 0));
     // NEAR_SHADOW_702 (יוני, 27.12.2026: ״אפשר להוסיף שיפורי מנוע?״): מפת צל שנייה, קטנה וחדה, סביב המקום שמסתכלים עליו (90-entry.js, ent_near). בתוכה הצל נקרא
     // ממנה, מחוצה לה - מן המפה הגדולה, ובשוליים - מעבר הדרגתי. המפה הגדולה מכסה 960 אמה, ונקודה אחת בה היא כחצי אמה: צל של אדם היה כתם
     const NEAR_FN = `
@@ -580,17 +600,19 @@ uniform sampler2DShadow tmNearMap;
 uniform mat4 tmNearMat;
 uniform vec4 tmNearP;
 vec3 tmNearW;
+// SHADOW_TAPS_800: עד כאן getShadow של three.js נכתבה כאן שלוש פעמים (הקרובה, הגדולה, והגדולה שבמעבר), וכל אחת חישבה מחדש את אותן חמש נקודות דגימה. עכשיו הן מחושבות פעם אחת, וכל מפה נקראת פעם אחת.
+// הערכים - אותם ערכים בדיוק
+float tmPcf( sampler2DShadow m, vec3 c, vec2 r, vec2 o[ 5 ] ) { return ( textureLod( m, vec3( c.xy + o[ 0 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 1 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 2 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 3 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 4 ] * r, c.z ), 0.0 ) ) * 0.2; }
 float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float rad, vec4 coord ) {
-	if ( tmNearP.x > 0.001 ) {
-		vec3 q = ( tmNearMat * vec4( tmNearW, 1.0 ) ).xyz;
-		vec2 e = abs( q.xy - 0.5 ) * 2.0;
-		float w = ( 1.0 - smoothstep( 0.84, 0.98, max( e.x, e.y ) ) ) * tmNearP.x;
-		if ( w > 0.0 && q.z > 0.0 && q.z < 1.0 ) {
-			float n = getShadow( tmNearMap, vec2( tmNearP.z ), inten, -0.00012, tmNearP.w, vec4( q, 1.0 ) );
-			return w > 0.999 ? n : mix( getShadow( m, sz, inten, bias, rad, coord ), n, w );
-		}
-	}
-	return getShadow( m, sz, inten, bias, rad, coord );
+	float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+	vec2 o[ 5 ]; o[ 0 ] = vogelDiskSample( 0, 5, phi ); o[ 1 ] = vogelDiskSample( 1, 5, phi ); o[ 2 ] = vogelDiskSample( 2, 5, phi ); o[ 3 ] = vogelDiskSample( 3, 5, phi ); o[ 4 ] = vogelDiskSample( 4, 5, phi );
+	vec3 q = ( tmNearMat * vec4( tmNearW, 1.0 ) ).xyz, c = coord.xyz / coord.w; c.z += bias;
+	vec2 e = abs( q.xy - 0.5 ) * 2.0, f = abs( c.xy - 0.5 );
+	float w = tmNearP.x > 0.001 && q.z > 0.0 && q.z < 1.0 ? ( 1.0 - smoothstep( 0.84, 0.98, max( e.x, e.y ) ) ) * tmNearP.x : 0.0;
+	float n = 1.0, s = 1.0;
+	if ( w > 0.0 ) n = tmPcf( tmNearMap, vec3( q.xy, q.z - 0.00012 ), vec2( tmNearP.w / tmNearP.z ), o );
+	if ( w < 1.0 && max( f.x, f.y ) <= 0.5 && c.z <= 1.0 ) s = tmPcf( m, c, rad / sz, o );
+	return mix( 1.0, mix( s, n, w ), inten );
 }
 #else
 #define tmSunShadow getShadow
@@ -1065,6 +1087,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
       renderer.render(quad, qcam);
       renderer.setRenderTarget(rt);
     }
+    bakeGround();   // GROUND_BAKE_800
     return { S, U, frame, set, warmScene, show, mats: () => ({ gtaoM, pdM, giM, gdM }), get on() { return S.ao || S.gi; }, get freed() { return freed; } };
   }
   //@@slot after-HQ_make-note

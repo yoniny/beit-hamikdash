@@ -1,4 +1,5 @@
   //@@include light188
+//@@include lights-loop
   // LIB187_302 (three.js 160 -> 187; the user, 18.11.2026: "תעדכן ספריה"): THE ENVIRONMENT LIGHT AS IN THREE.JS 160 - 160 applied a
   // material's envMapIntensity to the scene's environment map too; since 163 only to the material's own envMap (else
   // scene.environmentIntensity, 1). The materials here tune it (stone and paving 0.5-0.7, gold and bronze 1.1-1.3): a standard material
