@@ -3614,11 +3614,12 @@
             }
           };
           (ctx.animated = ctx.animated || []).push(() => {
-            const cam = ctx.camera, ax = typeof ctx.shared.arkX === "number" ? ctx.shared.arkX : ARK_X;
-            let on = !!ctx.shared.arkInside.on && Math.hypot(cam.position.x - ax, cam.position.y - ay, cam.position.z) < 20;
+            // (המקום - מקומה בפועל של האבן שתחת הארון: כשהרצפה משופעת קודש הקדשים גבוה יותר, וההצצה אל הגובה הכתוב נעצרה ברצפה - והתוויות לא הופיעו)
+            const cam = ctx.camera; rock.getWorldPosition(pv); const ax = pv.x, ayW = pv.y + ROCK_H;
+            let on = !!ctx.shared.arkInside.on && Math.hypot(cam.position.x - ax, cam.position.y - ayW, cam.position.z) < 20;
             if (on && typeof ctx.shared.seenFromEye === "function") {
               const nw = performance.now();
-              if (nw - TG.at > 200) { TG.at = nw; TG.seen = ctx.shared.seenFromEye(ax, ay + ARK_H + 0.3, 0, 1.7); }
+              if (nw - TG.at > 200) { TG.at = nw; TG.seen = ctx.shared.seenFromEye(ax, ayW + ARK_H + 0.3, 0, 1.7); }
               on = TG.seen;
             } else TG.at = -1e9;
             if (!on) { for (const e of els) hide(e); return; }
