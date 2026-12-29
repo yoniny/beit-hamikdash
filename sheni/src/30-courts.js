@@ -85,7 +85,7 @@
       if (!positions.length) return;
       const batch = new InstancedMesh(railPostGeo, railMat, positions.length), mm = new Matrix4();
       positions.forEach((p, i) => batch.setMatrixAt(i, mm.makeTranslation(p[0], p[1], p[2])));
-      batch.computeBoundingSphere();
+      batch.computeBoundingSphere(); batch.userData.walkBarrier = true;   // RAIL_BAR_702 (יוני, 29.12.2026, 07:16): המאחז והעמודים הם גדר ולא מדרך: עד כאן טיפס ההולך על המאחז, וירד ממנו אל מחוץ למעלות
       parent.add(batch);
     };
     // RAIL_WALL_702 (C-017, הסריקה הכללית): בין מוט המעקה ובין המדרגות - לוח סמוי, לקרניים של מצב ההליכה בלבד (אינו מצויר). עד כאן עלו אל גרם המדרגות מן הצד, מתחת למוט, וירדו ממנו
@@ -112,7 +112,7 @@
         }
         const x0 = 0.12, x1 = L - 0.12, y0 = hAt(x0) + HH, y1 = hAt(x1) + HH;
         const len = Math.hypot(x1 - x0, y1 - y0);
-        const rail = new Mesh(new BoxGeometry(len, 0.11, 0.13), railMat);
+        const rail = new Mesh(new BoxGeometry(len, 0.11, 0.13), railMat); rail.userData.walkBarrier = true;   // RAIL_BAR_702
         rail.position.set((x0 + x1) / 2, (y0 + y1) / 2, zz);
         rail.rotation.z = Math.atan2(y1 - y0, x1 - x0);
         gS.add(rail);
@@ -405,7 +405,7 @@
           if (parent === g) railPostsG.add(k);
           positions.push([px, y + HH / 2, pz]);
         }
-        const r = new Mesh(new BoxGeometry(ax === "x" ? len : 0.13, 0.11, ax === "x" ? 0.13 : len), railMat);
+        const r = new Mesh(new BoxGeometry(ax === "x" ? len : 0.13, 0.11, ax === "x" ? 0.13 : len), railMat); r.userData.walkBarrier = true;   // RAIL_BAR_702
         r.position.set(ax === "x" ? (a0 + a1) / 2 : fixed, y + HH, ax === "x" ? fixed : (a0 + a1) / 2);
         railWall(r, [[-1, -HH], [1, -HH], [1, 0], [-1, 0]].map(([k, yy]) => (ax === "x" ? [k * len / 2, yy, 0] : [0, yy, k * len / 2])));   // RAIL_WALL_702
         parent.add(r);
@@ -480,10 +480,10 @@
       const zr = s > 0 ? zlo + RAMP_W - 0.12 : zlo + 0.12, HH = 1.35;   // the outer edge's rail
       for (let i = 0, n = Math.round(Lr / 3); i <= n; i++) {
         const x = xa + dx * (0.12 + (Lr - 0.24) * i / n), y = top * (1 - Math.abs(x - xa) / Lr);
-        const post = new Mesh(new BoxGeometry(0.1, HH, 0.1), railMat); post.position.set(x, y + HH / 2, zr); rampG.add(post);
+        const post = new Mesh(new BoxGeometry(0.1, HH, 0.1), railMat); post.position.set(x, y + HH / 2, zr); post.userData.walkBarrier = true; rampG.add(post);   // RAIL_BAR_702
       }
       const ya = top + HH, yb = HH, len = Math.hypot(Lr, top);
-      const rail = new Mesh(new BoxGeometry(len, 0.11, 0.13), railMat);
+      const rail = new Mesh(new BoxGeometry(len, 0.11, 0.13), railMat); rail.userData.walkBarrier = true;   // RAIL_BAR_702
       rail.position.set(xa + dx * Lr / 2, (ya + yb) / 2, zr); rail.rotation.z = Math.atan2(ya - yb, Lr) * (dx > 0 ? -1 : 1);
       rampG.add(rail);
       ctx2.shared.beastRampGeo = { xTop: xa, xFoot: xa + dx * Lr, zIn: zlo, zOut: zlo + RAMP_W, top };   // BIKKURIM_WAY_420: for the firstfruits' way (57-add208.js)

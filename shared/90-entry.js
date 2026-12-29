@@ -2173,8 +2173,25 @@
     }
     return null;
   }
+  // EDGE_SUM_702 (יוני, 29.12.2026, 07:16; נמצא בבדיקת כל העליות שבשני הבתים, asc.js): שתי ירידות, כל אחת של פחות משתי אמות, זו אחר זו בתוך צעד אחד - נפילה של שלוש אמות וחצי
+  // (מן המעלות, על המעקה, אל הקרקע). עכשיו נמדד הסכום: הרצפה הגבוהה ביותר בתשע עשיריות האמה האחרונות של דרכו. ירידה גדולה ממדרגה (WALK_UP) שמגיעה ליותר מ־WALK_DROP מתחתיה היא שפה,
+  // וכן ירידה כזאת אל מדף צר שמעברו תהום. מעלות, גם התלולות (המסיבה, הלולין), אינן נפגעות: כל אחת מהן נמוכה מ־WALK_UP. הדרך נמדדת מחדש אחרי העברה, טיפוס או דילוג
+  var WALK_SUM = 0.9;
+  function ent_walkerTrail() {   // הנקודות האחרונות בדרכו: [x, z, y, האם הגיע אליה בירידה גדולה]
+    const W = ent_wm, T = W.trail, e = T && T[T.length - 1];
+    return e && Math.hypot(e[0] - W.x, e[1] - W.z) < 0.02 && Math.abs(e[2] - W.fy) < 0.05 ? T : (W.trail = [[W.x, W.z, W.fy, false]]);
+  }
+  function ent_walkerTread(T, x, z, y, big) { T.push([x, z, y, big]); while (T.length > 1 && (T.length > 24 || Math.hypot(T[0][0] - x, T[0][1] - z) > WALK_SUM + 0.1)) T.shift(); }
+  function ent_walkerDeep(T, x, z, y, fy, ux, uz) {
+    if (!(y < fy - 0.3)) return false;
+    const big = fy - y > WALK_UP + 0.05; let top = fy, any = big;
+    for (const p of T) if (Math.hypot(p[0] - x, p[1] - z) <= WALK_SUM) { if (p[2] > top) top = p[2]; if (p[3]) any = true; }
+    if (any && top - y > WALK_DROP + 0.05) return true;
+    if (big) for (const e of [0.25, 0.5, 0.75]) if (!(ent_wbFloor(x + ux * e, z + uz * e, y) >= fy - WALK_DROP - 0.05)) return true;
+    return false;
+  }
   // לאורך השפה: הכיוון הקרוב ביותר לדרכו שבו הרצפה נמשכת (גם קצת מעבר לצעד הזה), ואין בו קיר. צד הפנייה האחרון קודם, שלא ירצד
-  function ent_walkerAlong(x, z, fy, d, done) {
+  function ent_walkerAlong(x, z, fy, d, done, T) {
     const W = ent_wm, L = d.length(), rest = L - done;
     if (!(rest > L * 0.25)) return null;
     const ux = d.x / L, uz = d.z / L, okY = (px, pz) => { const y = ent_wbFloor(px, pz, fy); return y <= fy + WALK_UP + 0.05 ? y : NaN; };
@@ -2182,7 +2199,7 @@
       const c = Math.cos(a0), s = Math.sin(a0) * sg, vx = ux * c + uz * s, vz = uz * c - ux * s, l = Math.max(rest * c, 0.02);
       const nx = x + vx * l, nz = z + vz * l, y = okY(nx, nz);
       if (!Number.isFinite(y) || !Number.isFinite(okY(x + vx * (l + 0.22), z + vz * (l + 0.22)))) continue;
-      if (ent_walkerSide(x, z, fy, W.eye, vx, vz, l, true) || !ent_walkerClear(nx, nz, y) || ent_walkerBarrier(nx, nz, y)) continue;
+      if (ent_walkerSide(x, z, fy, W.eye, vx, vz, l, true) || !ent_walkerClear(nx, nz, y) || ent_walkerBarrier(nx, nz, y) || ent_walkerDeep(T, nx, nz, y, fy, vx, vz)) continue;
       ent_we.side = sg;
       return { x: nx, z: nz, y };
     }
@@ -2375,6 +2392,7 @@
     let onBar = ent_walkerBarrier(x, z, fy);   // WALK_BARRIER_483: already on one - he may walk on it and off it
     W.floorStop = null;   // WALK_HOP_212: what stopped him in the floor (a kerb, a rim) - for the push's measuring (ent_walkerHop)
     W.edgeStop = null;   // WALK_EDGE_702
+    const T = ent_walkerTrail(), dl = d.length(), ux = dl > 1e-6 ? d.x / dl : 0, uz = dl > 1e-6 ? d.z / dl : 0;   // EDGE_SUM_702
     for (let i = 1; i <= n; i++) {
       const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n;
       // WALK_BIG_212: a table's top or a rim in his body's space there (where he already stands in one - a start inside a stair - he may walk out)
@@ -2384,22 +2402,23 @@
       if (ch || (Number.isFinite(y) && y > fy + WALK_UP + 0.05)) {
         const ry = ch ? ch.point.y : y, bar = ch ? !!(ch.object && ch.object.userData && ch.object.userData.walkBarrier) : ent_walkerBarrier(sx, sz, y);   // WALK_BARRIER_483: a fence is no kerb
         const r = ry <= fy + WALK_RIM && !bar ? ent_walkerRim(sx, sz, fy, d) : null;
-        if (r) { moved += Math.hypot(r.x - x, r.z - z); x = r.x; z = r.z; fy = r.y; break; }   // WALK_RIM_212: over a kerb
-        W.floorStop = { x: sx, z: sz, y: ry };   // (for the push's measuring, ent_walkerHop)
+        if (r) { moved += Math.hypot(r.x - x, r.z - z); x = r.x; z = r.z; fy = r.y; ent_walkerTread(T, x, z, fy, false); break; }   // WALK_RIM_212: over a kerb
+        W.floorStop = { x: sx, z: sz, y: ry, bar };   // (for the push's measuring, ent_walkerHop)
         break;
       }
-      if (!(y >= fy - WALK_DROP)) {   // WALK_EDGE_702: שפה (או אין רצפה כלל) - סדק צר עוברים מעליו, ולפני שפה עוצרים
+      if (!(y >= fy - WALK_DROP) || ent_walkerDeep(T, sx, sz, y, fy, ux, uz)) {   // WALK_EDGE_702: שפה (או אין רצפה כלל) - סדק צר עוברים מעליו, ולפני שפה עוצרים
         const c = ent_walkerCrack(x, z, sx, sz, fy, d);
-        if (c) { moved += Math.hypot(c.x - x, c.z - z); x = c.x; z = c.z; fy = c.y; break; }
+        if (c) { moved += Math.hypot(c.x - x, c.z - z); x = c.x; z = c.z; fy = c.y; ent_walkerTread(T, x, z, fy, false); break; }
         W.edgeStop = { x: sx, z: sz, y };
         break;
       }
       { const bar = ent_walkerBarrier(sx, sz, y);   // WALK_BARRIER_483: a fence's or a roof's top is no floor - from below, level or above
-        if (bar && !onBar) { W.floorStop = { x: sx, z: sz, y }; break; }
+        if (bar && !onBar) { W.floorStop = { x: sx, z: sz, y, bar }; break; }
         onBar = bar; }
-      moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
+      moved += Math.hypot(sx - x, sz - z); ent_walkerTread(T, sx, sz, y, fy - y > WALK_UP + 0.05); x = sx; z = sz; fy = y;
     }
-    if (W.edgeStop) { const g = ent_walkerAlong(x, z, fy, d, moved); if (g) { moved += Math.hypot(g.x - x, g.z - z); x = g.x; z = g.z; fy = g.y; } }   // WALK_EDGE_702: לאורך השפה
+    // WALK_EDGE_702: לאורך השפה; EDGE_SUM_702: ולאורך מעקה שליד המעלות (עד כאן נעצר מי שנגע בו באלכסון)
+    if (W.edgeStop || (W.floorStop && W.floorStop.bar)) { const g = ent_walkerAlong(x, z, fy, d, moved, T); if (g) { moved += Math.hypot(g.x - x, g.z - z); ent_walkerTread(T, g.x, g.z, g.y, fy - g.y > WALK_UP + 0.05); x = g.x; z = g.z; fy = g.y; } }
     W.x = x; W.z = z; W.fy = fy;
     return moved;
   }
