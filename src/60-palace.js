@@ -2647,11 +2647,11 @@
           const tex = new CanvasTexture(cv);
           tex.colorSpace = SRGBColorSpace;
           const board = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-          board.scale.set(8, 1.56, 1);
+          board.scale.set(6.6, 1.29, 1);   // HERALD_VIEW_702 (סריקה, D-015): בין הכרטיס לתפריט, מתחת לפס ההדגמה (עד כאן 8 אמות, וקצהו מאחורי הכרטיס)
           // HERALD_STILL_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 12: המצלמה קבועה, והשלט קפץ בכל מעלה למקום אחר - ימינה, שמאלה, ונחתך
           // מתחת לכרטיס): כל ששת השלטים במקום אחד - מעל אמצע המעלות, בגובה המעלה העליונה
           const h1 = handAt(1), h6 = handAt(6);
-          board.position.set(X, h6[1] + 3.1, (h1[2] + h6[2]) / 2);
+          board.position.set(X + 1.3, h6[1] + 2.88, (h1[2] + h6[2]) / 2);   // HERALD_VIEW_702: X + 1.3 - מעל גב הכסא, כפי שהעין רואה אותו
           board.renderOrder = 30;
           board.userData.noPick = true;
           board.visible = false;
@@ -2670,9 +2670,9 @@
           c2.fillText("דע לפני מי אתה יושב", 640, 104);
           const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace;
           const board = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-          board.scale.set(10, 1.56, 1);
+          board.scale.set(8.3, 1.29, 1);
           const hp = handAt(6);
-          board.position.set(X, hp[1] + 4.4, hp[2]);   // SIT_DOWN_702: מעל ראשו (עד כאן הסתיר את פניו)
+          board.position.set(X + 1.1, hp[1] + 3.94, hp[2]);   // SIT_DOWN_702: מעל ראשו (עד כאן הסתיר את פניו)
           board.renderOrder = 30; board.userData.noPick = true; board.visible = false; board.name = "throneHerald";
           grp.add(board);
           tr.push({ a: tTop, b: tTop + 4.4, f: (u) => { board.visible = u > 0 && u < 1; } }); }
@@ -3808,7 +3808,7 @@
     // standing on the floor: the lions and eagles, the pairs lying on the steps, the seat, the sceptre with the dove and the crown
     ctx.shared.flyPoints.throne = { pos: [X + THDX, Y + 8, kZ1 - 3.5 + THDZ], target: [X + THDX, Y + 3, kZ0 + 9.5 + THDZ] };   // 1.0.1-L (the user: the ascent is shown "מבחוץ ולא מבפנים"): inside the hall
     ctx.shared.flyPoints.throneHall = { pos: [208, 18, 640], target: [166, -4, 585] };   // 1.0.1-L ("בכל האולמות התצוגה צריכה להיות יותר מרוחקת"): the hall as a whole   // the whole throne in the frame (1.0.1-K: [X, Y + 6.5, kZ1 - 4.5] -> [X, Y + 4.5, kZ0 + 4.5])
-    ctx.shared.flyPoints.throneSteps = { pos: [X + 2.2 + THDX, Y + 4.4, kZ1 - 5.5 + THDZ], target: [X + THDX, Y + 3.6, kZ0 + 9 + THDZ] };
+    ctx.shared.flyPoints.throneSteps = { pos: [X + 2.2 + THDX, Y + 4.4, kZ1 - 5.5 + THDZ], target: [X + THDX, Y + 4.8, kZ0 + 9 + THDZ] };   // HERALD_VIEW_702 (סריקה, D-015): העין מביטה מעט גבוה יותר (עד כאן 3.6) - שלט הכרוז שמעל הכסא עמד מאחורי הסרגל ופס ההדגמה, ולא נקרא
     // inside the dining hall, toward the king's table (1.0.1-L, L.33: the house stayed where it was - the camera and its ray stand)
     ctx.shared.flyPoints.kingsHouse = { pos: [91.5, Y + 6, 392.5], target: [69, Y + 3, 384.5] };
     // 1.0.1-L (FIXES L.22, L.33): the garden in the king's court, from high over the lane before its south gate, along the way between the
