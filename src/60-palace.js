@@ -3996,7 +3996,7 @@
       ctx.shared.modelButtons.push({
         id: "palaceThroneAscent", label: "הצג את עליית המלך לכסא", labelOn: "עצור את העלייה", maxDist: 150, layer: "palace",
         title: "מציג את עליית המלך לכסא (המלך בלבוש מלכות) לפי המדרש שנבחר בתפריט, תחת ״שיטות ומחלוקות״: בכל מעלה חוזר גלגל המנגנון — ״חוזר הגלגל בתוך המגנון״ (מדרש אבא גוריון) — והארי פושט את ידו והנשר את כנפו לקראת העולה, ״והארי, פושט את ידו של ימין, והנשר גפו של שמאל... והנשר פושט גפו של ימין, והארי ידו של שמאל״ (אבא גוריון; אסתר רבה א, יב ״עלה במעלה הראשונה והארי פושט לו יד, ובשניה נשר פושט לו יד״); ובסוף יונת הזהב פותחת את הארון ומביאה את ספר התורה אל ידו של המלך. לתרגום שני: בכל מעלה שתי החיות שבה פושטות לו יד (בראשונה השור והארי), הנשרים מושיבים אותו, הנשר הגדול מניח את הכתר, והאריות מזלפים בשמים. בסוף הכל חוזר למנוחה.",
-        anchor: () => (thrAPI.throneVersion.current === "pesukim" ? null : A1()),
+        anchor: () => (thrAPI.throneVersion.current === "pesukim" || thrAPI.witnesses.running ? null : thrAPI.ascent.running ? thrSide(-1, -1.7, thrA1) : A1()),   // THR_PILLS_702 (29.12.2026): בזמן העלייה - מתחת לשלט הכרוז (עד כאן כיסה את קצהו), והכפתור של ההדגמה האחרת מוסתר, ככל הכפתורים שאינם של ההדגמה
         get: () => thrAPI.ascent.running,
         set: (on) => { if (on) { if (thrAPI.ascent.start()) thrFly("throneSteps"); } else thrAPI.ascent.reset(); }
       });
@@ -4010,7 +4010,7 @@
       ctx.shared.modelButtons.push({
         id: "palaceThroneWitnesses", label: "עדי שקר — הכסא מרעיש", labelOn: "עצור את הרעש", maxDist: 150, layer: "palace",
         title: "כשעולים עדים להעיד לפני המלך, גלגלי המנגנון מסתובבים וכל החיות שבכסא נוהמות ומנפנפות — ״וכד הוון עלין סהדיא דיסהדון קדם מלכא שלמה הוו מנגניא פקעין גלגילא חזרין תורין געיין אריותא נהמין... למחטף לבהון דסהדיא דלא יסהדון סהדותא דשיקרא״ (תרגום שני לאסתר א, ב). כמה שניות, ואז הכל חוזר למנוחה.",
-        anchor: () => (thrAPI.throneVersion.current === "pesukim" ? null : A2()),
+        anchor: () => (thrAPI.throneVersion.current === "pesukim" || thrAPI.ascent.running ? null : A2()),   // THR_PILLS_702
         get: () => thrAPI.witnesses.running,
         set: (on) => { if (on) { thrAPI.witnesses.start(); } else thrAPI.witnesses.reset(); }   // 1.0.1-L (the user): the view stays where it is
       });
