@@ -157,7 +157,7 @@
       D.ramRope = rod(0.016, ropeM); D.ramRope2 = rod(0.016, ropeM);
       D.stick = new Group(); G.add(D.stick);
       { const s = mk(new CylinderGeometry(0.025, 0.031, 1.5, 9), woodW, D.stick); s.position.y = 0.75; const tg = mk(tm_tangleG(0.17, 22, 4), leafM, D.stick); tg.position.y = 1.5;   /* PROPS_702: ״מקל ומסבך״ (פרה ג, ג) - סבך זרדים, ולא כדור */ D.stickAsh = mk(new SphereGeometry(0.1, 8, 6), ashM, D.stick); D.stickAsh.position.y = 1.56; }
-      D.ashFall = [0, 1, 2, 3, 4, 5].map(() => mk(new SphereGeometry(0.035, 5, 4), ashM));
+      D.ashFall = [0, 1, 2, 3, 4, 5].map((k) => mk(tm_dustG(22, 0.075, k + 3), ashM));   // LUMP_702: פירורים (עד כאן כדורים)
       // ---- THE MOUNT OF ANOINTING: the pit (גת), the pyre, the ladder, the house of immersion
       D.olv = new Group(); G.add(D.olv);
       // the pyre (3:8 "כמין מגדל... חלונות... וחזיתה מערבה"): logs in courses, each course two logs crossing the one under it, wide below
@@ -249,9 +249,9 @@
       D.bone = mk(new CylinderGeometry(0.06, 0.07, 0.5, 6), std(0xd8d0bc, { roughness: 0.9 }), D.olv); D.bone.rotation.z = Math.PI / 2;
       D.beaters = [0, 1].map(() => { const g2 = new Group(); G.add(g2); const st = mk(new CylinderGeometry(0.04, 0.05, 1.6, 10), woodW, g2); st.position.y = 0.6; const hd = mk(tm_vkBox(0.23, 0.23, 0.05, [[0.035, -0.18], [0.005, -0.15], [0, -0.09], [0.014, 0], [0, 0.09], [0.005, 0.15], [0.035, 0.18]], { top: true, bot: true, k: 3 }).rotateZ(Math.PI / 2), stoneDk, g2); hd.position.y = 0.78; const hs = mk(new CylinderGeometry(0.035, 0.035, 0.8, 10), woodW, g2); hs.position.y = 0.28; return { g: g2, st, hd, hs }; });   // MALLET_HELD_603 (דיווח משתמש, 15.12.2026: ״בחביטת אפר הפרה לרבי ישמעאל - בזמן החביטה המקבות נראים חתוכים״): הקת בתוך הידיים והראש בקצה - עד כה הקת התחילה כשמונה עשיריות אמה מעל הידיים, והראש ירד אל תוך הרצפה
       D.sieve = new Group(); G.add(D.sieve);
-      { D.sieveW = mk(new CylinderGeometry(0.45, 0.45, 0.14, 20, 1, true), std(0x9a7a50, { roughness: 0.9, side: DoubleSide }), D.sieve);
-        D.sieveS = mk(new CylinderGeometry(0.48, 0.42, 0.14, 20), stoneM, D.sieve);
-        D.sieveMesh = mk(new CircleGeometry(0.44, 20), std(0x6a5a3a, { roughness: 1, side: DoubleSide }), D.sieve); D.sieveMesh.rotation.x = -Math.PI / 2; D.sieveMesh.position.y = -0.05; }
+      { const sv = tm_sieveG(0.45, 0.15);   // SIEVE_702: (עד כאן גליל, ועיגול חלק וסתום במקום רשת)
+        D.sieveW = mk(sv.wood, woodW, D.sieve); D.sieveMesh = mk(sv.net, std(0xb79a6a, { roughness: 1, side: DoubleSide }), D.sieve);
+        D.sieveS = mk(tm_sieveStoneG(0.46, 0.13), stoneM, D.sieve); for (const m of [D.sieveW, D.sieveMesh, D.sieveS]) m.position.y = -0.07; }
       D.jars = [0, 1, 2].map(() => { const g2 = new Group(); D.olv.add(g2); mk(jarG, stoneDk, g2).scale.setScalar(0.8); const a = mk(new CylinderGeometry(0.23, 0.23, 0.02, 12), ashM, g2); a.position.y = 1.04; return g2; });
       D.small = new Group(); D.olv.add(D.small);
       for (let k = 0; k < 24; k++) { const j = mk(jarG, stoneM, D.small); j.scale.setScalar(0.34); j.position.set((k % 12) * 0.38 - 2.1, 0, Math.floor(k / 12) * 0.42); }
@@ -655,8 +655,7 @@
           stand(K, X0 - 2.6, fl(X0 - 2.6, Z0 + 3.4, 160, 260), Z0 + 3.4, Math.PI * 0.85, 0.2);   // PIT_FLOOR_701: על שיפוע ההר
           const ish = SH.parahBeat.mode === "yishmael", u = t - T.beat0, shake = Math.sin(u * 9) * 0.08;
           reach(K, RH, _p.set(X0 - 2.6 + 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip"); reach(K, LH, _q.set(X0 - 2.6 - 0.45 + shake, Y + 1.35, Z0 + 2.55), "grip");   // ARMS_SIDE_701: פניו צפונה - ימינו במזרח (עד כאן שתי הזרועות היו מוצלבות)
-          D.sieve.visible = true; D.sieve.position.set(X0 - 2.6 + shake, Y + 1.3, Z0 + 2.45); D.sieveW.visible = !ish; D.sieveS.visible = ish;
-          D.sieveMesh.material.color.setHex(ish ? 0x8e877a : 0x6a5a3a);
+          D.sieve.visible = true; D.sieve.position.set(X0 - 2.6 + shake, Y + 1.3, Z0 + 2.45); D.sieveW.visible = D.sieveMesh.visible = !ish; D.sieveS.visible = ish;
           D.ashFall.forEach((a, i) => { const k = (u * 1.6 + i / 6) % 1; a.position.set(X0 - 2.6 + (i - 2.5) * 0.12, Y + 1.2 - k * 0.9, Z0 + 2.4 + (i % 2) * 0.1); a.visible = true; });
         } else {
           // the three parts (MODEL CHOICE: the vessels): one carried away to the chel, one set by the house of immersion, one in the watches'

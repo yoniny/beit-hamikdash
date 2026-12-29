@@ -3,6 +3,7 @@
   //   tm_ramHorns()            קרני האיל המסולסלות (Group במסגרת הראש של הכבש) - של האשם (55-tamid.js), ועכשיו גם של זכר הרחלים שבפרה
   //   tm_hyssopG(n, m, H, s)   אגודת אזוב: n קלחים, m גבעולים לכל קלח, עלים קטנים זוגות זוגות ותפרחת בראשם. הצבע שבקודקודים. ראשיתה למטה, על ציר y
   //   tm_tangleG(r, n, s)      סבך של זרדים, במרכזו
+  //   tm_sieveG(r, h), tm_sieveStoneG(r, h)  כברה: עץ ורשת, או אבן מנוקבת;   tm_lumpG(r, s) גרגיר לבונה;   tm_dustG(n, R, s) פירורי אפר
   //   tm_linkG(hw, hh, r)      חוליה של שלשלת
   //   tm_woolG(R, y0, y1, k)   חוט של צמר כרוך k פעמים סביב ציר y;   tm_woolTailG(L)  לשון של צמר שזור, תלויה מן 0 ולמטה
   const tm_propM = (o) => new MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.9, side: DoubleSide }, o || {}));
@@ -32,6 +33,48 @@
     }
     const th = [0.62, 0.52, 0.36], ring = (y) => { const p = []; for (let i = 0; i <= 10; i++) { const t = i / 10 * Math.PI * 2; p.push([Math.cos(t) * 0.026, y + 0.002 * Math.sin(t), Math.sin(t) * 0.026]); } B.tube(p, 0.0045, 0.0045, th, th, 4); }; ring(H * 0.12); ring(H * 0.14); ring(H * 0.158);
     return B.done();
+  }
+  // SIEVE_702: כברה. wood - חישוק עץ כפוף, ועליו חישוק נמוך שמהדק את הרשת, ושני קשרים; net - רשת קלועה שתי וערב; stone - ״אבנים המנקבים נקבים דקים ככברה״ (ברטנורא פרה ג, יא): לוח אבן עגול
+  // ומנוקב, ושפה סביבו. r - המחוגה, h - גובה הדופן; הרשת (או הלוח) בתחתית. המידות ומספר החוטים והנקבים - בחירת מודל
+  function tm_sieveG(r, h) {
+    const V = (L) => L.map((q) => new Vector2(q[0], q[1])), ni = (g) => (g.index ? g.toNonIndexed() : g), mg = (L) => mergeGeometries(L.map(ni));
+    const rim = new LatheGeometry(V([[r - 0.016, 0], [r, 0], [r + 0.003, h * 0.5], [r, h], [r - 0.004, h + 0.005], [r - 0.012, h + 0.005], [r - 0.016, h], [r - 0.013, h * 0.5], [r - 0.016, 0]]), 44);
+    const band = new LatheGeometry(V([[r, -0.012], [r + 0.013, -0.012], [r + 0.015, h * 0.2], [r + 0.013, h * 0.42], [r, h * 0.42]]), 44);
+    const knot = [0.4, 3.5].map((a) => new CylinderGeometry(0.007, 0.007, h * 0.62, 6).translate(0, h * 0.24, 0).rotateZ(0.5).translate(r + 0.018, 0, 0).rotateY(a));
+    const N = 23, net = [];
+    for (let d = 0; d < 2; d++) for (let i = 0; i < N; i++) {
+      const x = ((i + 0.5) / N * 2 - 1) * (r - 0.012), L = 2 * Math.sqrt(Math.max(0, (r - 0.01) ** 2 - x * x)); if (L < 0.06) continue;
+      const b = new BoxGeometry(0.0075, 0.005, L, 1, 1, 6), P = b.attributes.position; for (let k = 0; k < P.count; k++) { const z = P.getZ(k); P.setY(k, P.getY(k) + 0.0035 * Math.cos(Math.PI * (z / (2 * r / N) + i + d))); }
+      b.translate(x, 0.004, 0); if (d) b.rotateY(Math.PI / 2); net.push(b);
+    }
+    const nt = mg(net); nt.computeVertexNormals();
+    return { wood: mg([rim, band, ...knot]), net: nt };
+  }
+  function tm_sieveStoneG(r, h) {
+    const sh = new Shape(); sh.absarc(0, 0, r - 0.03, 0, Math.PI * 2, false);
+    for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) { const x = (i + (j & 1) * 0.5) * 0.058, y = j * 0.05; if (Math.hypot(x, y) > r - 0.07) continue; const p = new Path(); p.absarc(x, y, 0.0135, 0, Math.PI * 2, true); sh.holes.push(p); }
+    const pl = new ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2);
+    const rim = new LatheGeometry([[r - 0.05, 0], [r - 0.012, 0.004], [r, 0.03], [r, h - 0.02], [r - 0.012, h], [r - 0.032, h - 0.004], [r - 0.036, h * 0.5], [r - 0.045, 0.034]].map((q) => new Vector2(q[0], q[1])), 40);
+    const g = mergeGeometries([pl, rim.toNonIndexed()]); g.computeVertexNormals(); return g;
+  }
+  // LUMP_702: גרגיר לבונה - גוש קטן לא אחיד, בפאות (עד כאן כדור);  tm_dustG(n, R, s) - n פירורי אפר מפוזרים בכדור של R
+  function tm_lumpG(r, seed) {
+    const g = new IcosahedronGeometry(r, 0), P = g.attributes.position, rn = tm_rnd(seed || 3), M = new Map(), sx = 0.8 + 0.4 * rn(), sy = 0.7 + 0.35 * rn();
+    for (let i = 0; i < P.count; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 1e5)).join(); if (!M.has(k)) M.set(k, 0.78 + 0.4 * rn()); const f = M.get(k); P.setXYZ(i, P.getX(i) * f * sx, P.getY(i) * f * sy, P.getZ(i) * f); }
+    g.computeVertexNormals(); return g;
+  }
+  function tm_dustG(n, R, seed) {
+    const rn = tm_rnd(seed || 7), L = [];
+    for (let i = 0; i < n; i++) { const r = 0.004 + 0.008 * rn() * rn(), g = new TetrahedronGeometry(r, 0); g.rotateX(rn() * 6).rotateY(rn() * 6); const a = rn() * 6.28, z = rn() * 2 - 1, q = Math.sqrt(1 - z * z) * R * Math.sqrt(rn()); g.translate(Math.cos(a) * q, z * R, Math.sin(a) * q); L.push(g); }
+    return mergeGeometries(L);
+  }
+  // tm_fillG(r1, r0, s) - סולת או בלילה שבתוך כלי: דיסקה בגובה אחד סביב 0 (נמתחת בגובהה, כגליל שהייתה), ופניה גבשושיים וגבוהים מעט באמצע
+  function tm_fillG(r1, r0, seed) {
+    const rn = tm_rnd(seed || 4), N = 28, R = [0, 0.3, 0.55, 0.78, 0.93, 1], P = [], I = [], ph = [rn() * 6, rn() * 6, rn() * 6];
+    R.forEach((q, i) => { for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2, b = 0.3 * (1 - q * q) + (i === R.length - 1 ? 0 : 0.09 * (Math.sin(3 * a + ph[0]) * q + Math.sin(5 * a + ph[1]) * q * 0.7 + Math.cos(2 * a + ph[2]) * (1 - q)) + 0.06 * (rn() - 0.5)); P.push(Math.cos(a) * q * r1, 0.5 + b, Math.sin(a) * q * r1); } });
+    for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2; P.push(Math.cos(a) * r0, -0.5, Math.sin(a) * r0); }
+    for (let i = 0; i < R.length; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N; I.push(a, b, c, b, d, c); }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
   }
   function tm_tangleG(r, n, seed) {
     const B = tm_propB(), rn = tm_rnd(seed || 9), dir = () => { const z = rn() * 2 - 1, t = rn() * Math.PI * 2, s = Math.sqrt(1 - z * z); return [Math.cos(t) * s, z, Math.sin(t) * s]; };

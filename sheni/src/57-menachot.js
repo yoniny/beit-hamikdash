@@ -116,29 +116,30 @@
         const c = mk(new CylinderGeometry(0.46, 0.46, 0.06, 18), coalM, D.oven); c.position.y = 0.06; }
       // הכלים: סל הסלת של כסף (״קלתות של כסף״), כד השמן (לוג), כד המים, קערת הבלילה, כלי השרת (זהב), מחתת הלבונה, הכלי של הקמץ
       const fillOf = (r, m) => { const f = mk(new CylinderGeometry(r, r * 0.8, 1, 24), m); f.visible = false; return f; };
-      D.basket = mk(bowlG(R_BSK, 0.17), silverM); D.basketFill = mk(new CylinderGeometry(0.2, 0.15, 1, 24), flourM, D.basket); D.basketFill.visible = false;
+      D.basket = mk(bowlG(R_BSK, 0.17), silverM); D.basketFill = mk(tm_fillG(0.2, 0.15, 2), flourM, D.basket);   /* LUMP_702: פנים גבשושיים (עד כאן דסקה חלקה) */ D.basketFill.visible = false;
       const jug = (m) => { const g = new Group(); G.add(g); mk(lathe([[0, 0], [0.07, 0], [0.1, 0.09], [0.09, 0.17], [0.045, 0.22], [0.05, JUG_MOUTH], [0.042, JUG_MOUTH], [0.036, 0.22], [0, 0.22]]), m, g); return g; };
       D.jug = jug(copperM); D.wjug = jug(clayM);
-      D.mixer = mk(bowlG(R_MIX, 0.15), copperM); D.mixFill = mk(new CylinderGeometry(0.21, 0.15, 1, 24), flourM, D.mixer); D.mixFill.visible = false;
+      D.mixer = mk(bowlG(R_MIX, 0.15), copperM); D.mixFill = mk(tm_fillG(0.21, 0.15, 5), flourM, D.mixer); D.mixFill.visible = false;
+      const frG = [1, 2, 3, 4].map((k) => tm_lumpG(0.0185, k * 5)), crG = [1, 2, 3].map((k) => tm_lumpG(0.027, k * 7).scale(1, 0.5, 0.8)), crM = std(0xd8b46c, { roughness: 0.85 });   // LUMP_702: לבונה, ופתיתים
       D.kli = []; D.kliFill = []; D.pieces = []; D.frank = [];
       for (let i = 0; i < 5; i++) {
         const k = mk(bowlG(R_KLI, 0.12), goldM); D.kli.push(k);
-        const f = mk(new CylinderGeometry(0.16, 0.12, 1, 24), i === 0 ? mixM : doughM, k); f.visible = false; D.kliFill.push(f);
+        const f = mk(tm_fillG(0.16, 0.12, i + 7), i === 0 ? mixM : doughM, k); f.visible = false; D.kliFill.push(f);
         const P = new Group(); k.add(P); D.pieces.push(P);
-        for (let j = 0; j < 24; j++) { const q = mk(new BoxGeometry(0.04, 0.018, 0.032), std(0xd8b46c, { roughness: 0.85 }), P); const a = j * 2.39996, r = 0.02 + 0.12 * Math.sqrt((j + 0.5) / 24); q.position.set(Math.cos(a) * r, 0.03 + (j % 3) * 0.012, Math.sin(a) * r); q.rotation.y = a; }
+        for (let j = 0; j < 24; j++) { const q = mk(crG[j % 3], crM, P); const a = j * 2.39996, r = 0.02 + 0.12 * Math.sqrt((j + 0.5) / 24); q.position.set(Math.cos(a) * r, 0.03 + (j % 3) * 0.012, Math.sin(a) * r); q.rotation.y = a; }
         P.visible = false;
         const Fr = new Group(); Fr.position.y = 0.1; k.add(Fr); D.frank.push(Fr);
-        for (let j = 0; j < 9; j++) { const q = mk(new SphereGeometry(0.018, 6, 4), frankM, Fr); q.position.set((j % 3 - 1) * 0.022, 0.012 + Math.floor(j / 3) * 0.012, (Math.floor(j / 3) - 1) * 0.02); }
+        for (let j = 0; j < 9; j++) { const q = mk(frG[j % 4], frankM, Fr); q.rotation.set(j * 1.3, j * 2.1, j * 0.7); q.position.set((j % 3 - 1) * 0.022, 0.012 + Math.floor(j / 3) * 0.012, (Math.floor(j / 3) - 1) * 0.02); }
         Fr.visible = false;
       }
       D.frankCup = mk(bowlG(0.09, 0.06), goldM);
-      for (let j = 0; j < 12; j++) { const q = mk(new SphereGeometry(0.016, 6, 4), frankM, D.frankCup); q.position.set(((j * 37) % 7 - 3) * 0.011, 0.03 + (j % 4) * 0.01, ((j * 53) % 7 - 3) * 0.011); }
+      for (let j = 0; j < 12; j++) { const q = mk(frG[(j + 1) % 4], frankM, D.frankCup); q.rotation.set(j * 1.1, j * 1.9, j); q.position.set(((j * 37) % 7 - 3) * 0.011, 0.03 + (j % 4) * 0.01, ((j * 53) % 7 - 3) * 0.011); }
       D.pinch = mk(new SphereGeometry(0.022, 6, 5), frankM); D.pinch.visible = false;   // (הלבונה, או המלח, בין האצבעות)
       D.handful = mk(new SphereGeometry(1, 10, 8).scale(0.05, 0.035, 0.045), std(0xeadfa6, { roughness: 0.8 })); D.handful.visible = false;   // הקמץ: סלת ושמן
       D.cup = mk(bowlG(0.13, 0.08), goldM);   // כלי השרת של הקמץ
-      D.cupFill = mk(new CylinderGeometry(0.1, 0.08, 0.04, 18), std(0xeadfa6, { roughness: 0.8 }), D.cup); D.cupFill.position.y = 0.045; D.cupFill.visible = false;
+      D.cupFill = mk(tm_fillG(0.1, 0.08, 9).scale(1, 0.04, 1), std(0xeadfa6, { roughness: 0.8 }), D.cup); D.cupFill.position.y = 0.045; D.cupFill.visible = false;
       D.cupFrank = new Group(); D.cup.add(D.cupFrank);
-      for (let j = 0; j < 8; j++) { const q = mk(new SphereGeometry(0.016, 6, 4), frankM, D.cupFrank); q.position.set((j % 3 - 1) * 0.02, 0.075 + Math.floor(j / 3) * 0.01, ((j * 3) % 3 - 1) * 0.02); }
+      for (let j = 0; j < 8; j++) { const q = mk(frG[(j + 2) % 4], frankM, D.cupFrank); q.rotation.set(j * 1.7, j, j * 2.3); q.position.set((j % 3 - 1) * 0.02, 0.075 + Math.floor(j / 3) * 0.01, ((j * 3) % 3 - 1) * 0.02); }
       D.cupFrank.visible = false;
       D.salt = mk(new SphereGeometry(0.03, 6, 5), std(0xffffff, { roughness: 0.4 })); D.salt.visible = false;
       // הבצק, החלות (עשר לעשרון - יג, י), הרקיקין
