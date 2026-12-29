@@ -65,20 +65,28 @@
     const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return (tm_hairTex.T = t);
   }
   function tm_longHairG(HY, seed) {
-    const rn = tm_rnd(seed || 5), HR = [0.128, 0.16, 0.14], LW = 0.17, R = Array.from({ length: 64 }, () => rn()), P = [], U = [], I = [], cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => { v = cl(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
-    const at = (a0, u) => {   // a0 - הזווית מן העורף; u - לאורך השערה, 0 תחת הכיפה, 1 הקצה
-      const k = Math.round(a0 / LW), t = cl((u - 0.4) / 0.6), a = mix(a0, k * LW, 0.62 * t * t * t), l = R[(k + 32) & 63], front = Math.abs(a0) > 1.4, sd = a0 < 0 ? -1 : 1, dx = Math.sin(a), dz = -Math.cos(a);
-      const rg = 0.0065 * Math.cos((a0 - k * LW) / LW * Math.PI) + 0.003 * Math.sin(a0 * 47 + l * 6), th = 0.9 + 1.0 * cl(u / 0.4), q = 1.055 + 0.1 * cl(u / 0.4) + rg * 6, x0 = HR[0] * q * Math.sin(th) * dx, y0 = HY + HR[1] * q * Math.cos(th), z0 = HR[2] * q * Math.sin(th) * dz;
+    const rn = tm_rnd(seed || 5), HR = [0.128, 0.16, 0.14], P = [], U = [], I = [], cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => { v = cl(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
+    const at = (a, u, l, fr, up) => {   // a - הזווית מן העורף; u - לאורך הקווצה, 0 תחת הכיפה, 1 הקצה; l - מספר של הקווצה; up - כמה היא מוגבהת מעל שכנותיה
+      const t = cl((u - 0.36) / 0.64), sd = a < 0 ? -1 : 1, dx = Math.sin(a), dz = -Math.cos(a), th = 0.9 + 1.0 * cl(u / 0.36), q = 1.05 + 0.1 * cl(u / 0.36) + up * 6, x0 = HR[0] * q * Math.sin(th) * dx, y0 = HY + HR[1] * q * Math.cos(th), z0 = HR[2] * q * Math.sin(th) * dz;
       if (!t) return [x0, y0, z0];
-      const len = front ? 0.25 + 0.07 * l : 0.44 - 0.05 * Math.abs(a0) + 0.06 * l, yE = HY - 0.31 - len, y = mix(y0, yE, t), s = sm((y0 - y) / (y0 - (HY - 0.29))), w = 0.011 * Math.sin(8.5 * t + l * 6.3 + a0 * 1.7) * t, lo = cl((HY - 0.31 - y) / 0.4);
-      const x1 = front ? sd * (0.118 + 0.085 * cl((2.2 - Math.abs(a0)) / 0.8)) : dx * (0.172 + 0.02 * lo), z1 = front ? 0.146 + 0.008 * lo : -0.172 - 0.028 * Math.cos(a) - 0.022 * lo;
-      return [mix(x0, x1, s) + w, y, mix(z0, z1, s) + (front ? 1 : -1) * (rg * 1.3 + 0.004 * Math.sin(t * 11 + l * 9) * t)];
+      const len = fr ? 0.25 + 0.07 * l : 0.42 - 0.05 * Math.abs(a) + 0.09 * l, y = mix(y0, HY - 0.31 - len, t), s = sm((y0 - y) / (y0 - (HY - 0.29))), w = (0.012 * Math.sin(7 * t + l * 6.3) + 0.007 * Math.sin(15 * t + l * 21)) * t, lo = cl((HY - 0.31 - y) / 0.4);
+      const x1 = fr ? sd * (0.118 + 0.085 * cl((2.2 - Math.abs(a)) / 0.8)) : dx * (0.172 + 0.02 * lo), z1 = fr ? 0.146 + 0.008 * lo : -0.172 - 0.028 * Math.cos(a) - 0.022 * lo;
+      return [mix(x0, x1, s) + w, y, mix(z0, z1, s) + (fr ? 1 : -1) * (up + 0.004 * Math.sin(t * 9 + l * 9) * t)];
     };
-    const sheet = (a0, a1, n, m) => { const b = P.length / 3; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const a = mix(a0, a1, i / n), u = j / m; P.push(...at(a, u)); U.push(a * 1.15, u * 0.9); if (i < n && j < m) { const c = b + j * (n + 1) + i, d = c + n + 1; I.push(c, d, c + 1, c + 1, d, d + 1); } } };
-    sheet(-1.4, 1.4, 66, 18); sheet(1.4001, 2.2, 20, 16); sheet(-2.2, -1.4001, 20, 16);
+    // הנורמל - של המעטה כולו, ורק מעט של הקווצה: כך האור נופל על השיער ברצף, והקווצות נראות בסיבים ולא בקפלים
+    const NR = [], sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], crs = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, dt = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    const prox = (a, u, fr) => { const e = 0.03, u1 = Math.min(1, u + e), u0 = u1 - 2 * e, q = sm((u - 0.3) / 0.3), sd = a < 0 ? -1 : 1, n = nrm(crs(sub(at(a + e, u, 0.5, fr, 0), at(a - e, u, 0.5, fr, 0)), sub(at(a, u1, 0.5, fr, 0), at(a, u0, 0.5, fr, 0)))), out = [mix(Math.sin(a), sd * 0.35, q), 0.1, mix(-Math.cos(a), fr ? 1 : -1, q)]; return dt(n, out) < 0 ? [-n[0], -n[1], -n[2]] : n; };
+    // כל קווצה - רצועה קמורה, רחבה מעט מן המרווח שלה, שוליה תחת שכנותיה, ומתחדדת אל הקצה; שתי שכבות זו על זו
+    const lock = (a0, hw, fr, lay) => {
+      const l = rn(), M = 24, N = 4, b = P.length / 3, u0 = rn(), pt = (i, j) => { const u = j / M, t = cl((u - 0.5) / 0.5), k = hw * (1 - 0.86 * t * t * t) * (1 + 0.08 * Math.sin(u * 7 + l * 6)), s = i / N * 2 - 1; return [at(a0 + s * k, u, l, fr, lay + (0.0095 * (1 - s * s) - 0.006 * s * s * s * s) * (1 - 0.5 * t)), a0 + s * k, u, s]; };
+      const c0 = pt(1, 12)[0], fl = dt(crs(sub(pt(1, 13)[0], c0), sub(pt(2, 12)[0], c0)), prox(a0, 0.5, fr)) < 0;
+      for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const [p, a, u, s] = pt(i, j), n = prox(a, u, fr), sl = 0.22 * s, tg = nrm(sub(at(a + 0.02, u, l, fr, lay), at(a - 0.02, u, l, fr, lay))), n2 = nrm([n[0] + tg[0] * sl, n[1] + tg[1] * sl, n[2] + tg[2] * sl]); P.push(...p); NR.push(...n2); U.push(u0 + s * hw * 0.55, u * 0.8); if (i < N && j < M) { const c = b + j * (N + 1) + i, d = c + N + 1; if (fl) I.push(c, c + 1, d, c + 1, d + 1, d); else I.push(c, d, c + 1, c + 1, d, d + 1); } }
+    };
+    for (let k = 0; k < 17; k++) { const a = -1.36 + 2.72 * k / 16; lock(a, 0.125, false, 0); } for (let k = 0; k < 16; k++) lock(-1.28 + 2.56 * (k + 0.5) / 16 + 0.04 * (rn() - 0.5), 0.105, false, 0.009);
+    for (const s of [-1, 1]) { for (let k = 0; k < 5; k++) lock(s * (1.5 + 0.165 * k), 0.125, true, 0); for (let k = 0; k < 4; k++) lock(s * (1.6 + 0.165 * k), 0.1, true, 0.009); }
     // שערות בודדות בשוליים: סרטים דקים
-    for (let i = 0; i < 70; i++) { const a = (rn() * 2 - 1) * 2.18, w = 0.0022 + 0.0016 * rn(), of = 0.006 + 0.012 * rn(), ph = rn() * 6, b = P.length / 3; for (let j = 0; j <= 9; j++) { const u = 0.3 + 0.76 * j / 9, p = at(a, Math.min(1, u)), o = of * (0.3 + j / 9), c = Math.cos(a), sn = Math.sin(a), y = p[1] - Math.max(0, u - 1) * 0.5; const X = p[0] + sn * o + 0.008 * Math.sin(j * 0.9 + ph), Z = p[2] - c * o * (Math.abs(a) > 1.4 ? -1 : 1); P.push(X - c * w, y, Z - sn * w, X + c * w, y, Z + sn * w); U.push(i * 0.13, u, i * 0.13 + 0.01, u); if (j < 9) { const e = b + 2 * j; I.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); } } }
-    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+    for (let i = 0; i < 60; i++) { const a = (rn() * 2 - 1) * 2.12, fr = Math.abs(a) > 1.43, l = rn(), w = 0.0016 + 0.0012 * rn(), of = 0.012 + 0.012 * rn(), ph = rn() * 6, b = P.length / 3; for (let j = 0; j <= 10; j++) { const u = 0.36 + 0.7 * j / 10, n = prox(a, Math.min(1, u), fr), p = at(a, Math.min(1, u), l, fr, 0.012), o = of * (0.3 + j / 10), c = Math.cos(a), sn = Math.sin(a), y = p[1] - Math.max(0, u - 1) * 0.5, X = p[0] + sn * o + 0.007 * Math.sin(j * 0.8 + ph), Z = p[2] - c * o * (fr ? -1 : 1); P.push(X - c * w, y, Z - sn * w, X + c * w, y, Z + sn * w); NR.push(...n, ...n); U.push(i * 0.13, u, i * 0.13 + 0.01, u); if (j < 10) { const e = b + 2 * j; I.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); } } }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("normal", new Float32BufferAttribute(NR, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
   }
   // LUMP_702: גרגיר לבונה - גוש קטן לא אחיד, בפאות (עד כאן כדור);  tm_dustG(n, R, s) - n פירורי אפר מפוזרים בכדור של R
   function tm_lumpG(r, seed) {

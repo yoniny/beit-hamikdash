@@ -23,4 +23,19 @@
     const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(11, 15); t.anisotropy = 4;
     return (tm_clothTex.T = t);
   }
+  // SHOULDER_702 (29.12.2026): כתף רכה. שני גופים שנפגשים (הגוף והשרוול) - כל נקודה של האחד שקרובה אל האחר, עד K, יוצאת מעט החוצה, והנורמל שלה נע אל זה של האחר: מתקבל עיקול אחד, בלי
+  // קו ובלי כדור על המפרק. המילוי עצמו - בעיקר מלמעלה, בין הצוואר לכתף (בצדדים הוא מנפח את הכתף); הנורמל - בכל מקום. dist(x, y, z, o) - המרחק מן הגוף האחר, וב־o הנורמל שלו; on(x, y) - כמה זה חל בנקודה (0 - כלל לא)
+  function tm_softUnion(g, dist, on, K) {
+    const P = g.attributes.position, N = g.attributes.normal, o = [0, 0, 0];
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = on(x, y); if (f <= 0) continue; const b = Math.max(0, dist(x, y, z, o)); if (b >= K) continue;
+      const w = (K - b) / K * Math.min(1, f), m = 0.5 * w, nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i), d = K * w * w / 4 * (0.3 + 0.7 * Math.max(0, Math.min(1, (0.272 - Math.abs(x)) / 0.05)) * Math.max(0, Math.min(1, ny * 1.6))), X = nx * (1 - m) + o[0] * m, Y = ny * (1 - m) + o[1] * m, Z = nz * (1 - m) + o[2] * m, l = Math.hypot(X, Y, Z) || 1;
+      P.setXYZ(i, x + nx * d, y + ny * d, z + nz * d); N.setXYZ(i, X / l, Y / l, Z / l);
+    }
+    return g;
+  }
+  // tm_torsoD - המרחק (בקירוב) מן הגוף שחצאי רוחבו ועומקו בגובה y הם bx(y), bz(y); yo - הזזת הגובה (יושב)
+  function tm_torsoD(bx, bz, yo) {
+    const e = 0.004; return (x, y0, z, o) => { const y = Math.max(0.9, Math.min(1.895, y0 - (yo || 0))), a = bx(y), b = bz(y), da = (bx(y + e) - bx(y - e)) / (2 * e), db = (bz(y + e) - bz(y - e)) / (2 * e), q = Math.hypot(x / a, z / b) || 1e-6, X = x / (a * a * q), Z = z / (b * b * q), Y = -(x * x * da / (a * a * a) + z * z * db / (b * b * b)) / q, l = Math.hypot(X, Y, Z) || 1e-6; o[0] = X / l; o[1] = Y / l; o[2] = Z / l; return (q - 1) / l; };
+  }
   // ===== CLOTH_702 END

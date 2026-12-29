@@ -220,13 +220,14 @@
     const bX = BODY.map((r) => [r[0], r[1]]), bZ = BODY.map((r) => [r[0], r[2]]);
     // CLOTH_702: קפלי הבד - shared/frag/cloth-kit.js (tm_clothF). עד כאן - גליל כמעט חלק
     const NU = 64, clothF = tm_clothF;
-    // הכתף: בד שמכסה את ראש השרוול, מן הצוואר והחוצה (עד כאן ראש השרוול בלט בצד הגוף ככדור). חלק מן הגוף - אינו זז עם הזרוע; המקום - SH_X, SH_Y שלמטה. סגורה מלמטה בעיגול סביב הציר, ברדיוס של
-    // ראש השרוול: כשהזרוע מושטת אין שפה פתוחה שנראית כשרוול קצר, ואין כדור שבולט ממנו
-    const shCap = (sd) => surf(18, 16, (u, v, o) => {
-      const a = u * TAU, cy = 1.728, f = (v - 0.5) * Math.PI, sn = Math.sin(f), up = Math.max(0, sn), s = Math.max(0, Math.min(1, (sn + 0.35) / 0.9)), q = s * s * (3 - 2 * s), r = 0.0694 * Math.cos(f), dx = Math.cos(a), y = cy + 0.0705 * sn;
-      o.x = sd * (0.252 + (dx > 0 ? r : r + 0.075 * q * Math.sqrt(Math.max(0, 1 - up * up * 0.6)) * Math.min(1, Math.cos(f) * 3)) * dx); o.y = y; o.z = -sd * r * Math.sin(a);
-      o.c = 0.9 + 0.08 * Math.min(1, Math.max(0, sn + 0.6) * 2); o.tv = (y - 0.1) / 1.8;
-    });
+    // SHOULDER_702 (29.12.2026): הכתף - ראש עגול סביב הציר (SH_X, SH_Y שלמטה), ברדיוס של ראש השרוול, והגוף עולה אליו בעיקול רך (cloth-kit.js, tm_softUnion): חלק מן הגוף, אינו זז עם הזרוע, והשרוול
+    // יוצא ממנו ברצף לכל צד שהזרוע פונה (עד כאן מכסה נפרד, שקו החיבור שלו נראה בבגד כהה כשרוול קצר)
+    const shD = (sd) => (x, y, z, o) => { const X = x - sd * 0.252, Y = y - 1.728, l = Math.hypot(X, Y, z) || 1e-6; o[0] = X / l; o[1] = Y / l; o[2] = z / l; return l - 0.0705; }, torD = tm_torsoD((y) => spl(bX, y), (y) => spl(bZ, y));
+    const shOn = (sd) => (x, y) => (x * sd > 0 ? (y - 1.5) / 0.12 : 0), softSh = (q) => { for (const sd of [1, -1]) tm_softUnion(q, shD(sd), shOn(sd), 0.115); return q; };
+    const shCap = (sd) => tm_softUnion(surf(28, 18, (u, v, o) => {
+      const a = u * TAU, f = (v - 0.5) * Math.PI, r = 0.0705 * Math.cos(f), y = 1.728 + 0.0705 * Math.sin(f);
+      o.x = sd * (0.252 + r * Math.cos(a)); o.y = y; o.z = -sd * r * Math.sin(a); o.c = 0.985; o.tv = (y - 0.1) / 1.8;
+    }), torD, (x, y) => (y - 1.5) / 0.12, 0.115);
     const gRobeBody0 = surf(NU, 38, (u, v, o) => {
       const y = v < 0.6 ? 0.1 + 2 * v : 1.3 + (v - 0.6) * 1.5, a = u * TAU + Math.PI, F = clothF(a, y);
       o.x = spl(bX, y) * F[0] * Math.sin(a);
@@ -235,7 +236,7 @@
       o.c = F[1];
       o.tv = (y - 0.1) / 1.8;
     });
-    const gRobeBody = mergeGeometries([gRobeBody0, shCap(1), shCap(-1)]);
+    const gRobeBody = mergeGeometries([softSh(gRobeBody0), shCap(1), shCap(-1)]);
     //@@slot top-note
     const WAIST = 1.0;
     const robeBand = (y0, y1, rows, grow) => surf(NU, rows, (u, v, o) => {
@@ -247,7 +248,7 @@
       o.tv = (y - 0.1) / 1.8;
     });
     //@@slot ROWS
-    const gRobeAll = robeBand(0.1, 1.9, ROWS, 1);
+    const gRobeAll = softSh(robeBand(0.1, 1.9, ROWS, 1));
     const part = (j0, j1) => {
       const q = new BufferGeometry();
       for (const k of ["position", "uv", "color", "normal"]) q.setAttribute(k, gRobeAll.attributes[k]);
