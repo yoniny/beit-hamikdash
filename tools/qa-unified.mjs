@@ -16,7 +16,8 @@ const shots = opt('--shots');
 const standalone = opt('--standalone');
 if (shots) fs.mkdirSync(shots, { recursive: true });
 // the houses' versions, from the shell's configuration
-const CFG = JSON.parse(/var CFG = (\{[\s\S]*?\});\n/.exec(fs.readFileSync(path.join(plugin, 'index.html'), 'utf8'))[1]);
+// (מ־7.0.2 המעטפת נארזת בלי הערות ודחוסה: ״CFG={standalone:…״, בלי גרשיים - לכן קוראים את העצם עד הסוגר שלו, ולא כ־JSON)
+const CFG = (() => { const h = fs.readFileSync(path.join(plugin, 'index.html'), 'utf8'), i = h.indexOf('{', h.search(/\bCFG ?= ?\{/)); let d = 0, j = i, q = ''; for (; j < h.length; j++) { const c = h[j]; if (q) { if (c === '\\') j++; else if (c === q) q = ''; } else if (c === '"' || c === "'" || c === '`') q = c; else if (c === '{') d++; else if (c === '}' && --d === 0) break; } return Function('return (' + h.slice(i, j + 1) + ')')(); })();
 const fs_manifest_r = JSON.stringify({ version: CFG.houses.rishon.version });
 const fs_manifest_s = JSON.stringify({ version: CFG.houses.sheni.version });
 const results = [];

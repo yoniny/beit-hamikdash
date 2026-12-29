@@ -332,6 +332,8 @@ if (!argv.includes('--no-pack')) {
   const upd = inlineScript(await cleanJs(read(path.join(U, 'update-check.js')).split('__PLUGIN_VERSION__').join(version)));
   const page = await cleanHtml(shell(true, parts));
   if (page.split('</body>').length !== 2) throw new Error('shell.html: one </body> expected');
+  // הסימן של lib.js: פעם אחת בדף של כל בית, ופעם אחת בקוד שמכניס את הספרייה במקומו (29.12.2026: הסרת ההערות מחקה אותו מן הקוד, ושני הבתים בקובץ היחיד לא עלו)
+  if (page.split('/*__TM_LIB__*/').length !== 4) throw new Error('standalone: the mark of lib.js is expected three times (each house once, and the choice screen), found ' + (page.split('/*__TM_LIB__*/').length - 1));
   fs.writeFileSync(file, page.replace('</body>', () => upd + '\n</body>'), 'utf8');
   log('standalone: ' + file + ' (' + fs.statSync(file).size + ' bytes)');
 }

@@ -8,12 +8,22 @@ const require = createRequire(import.meta.url), acorn = require('acorn');
 const CSS = /\/\*[\s\S]*?\*\//g;
 export function cleanLiterals(code) {
   const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script' }), cut = [];
+  // סימן: מחרוזת שכולה הערה אחת (למשל "/*__TM_LIB__*/" - המקום שבו מסך הבחירה של הקובץ היחיד מכניס את lib.js) אינה הערה, ונשארת - היא, וכל מקום שהיא כתובה בו.
+  // (29.12.2026: בלי זה נמחק הסימן מן הקוד שמחפש אותו, והספרייה נכנסה לראש הדף - שני הבתים בקובץ היחיד לא עלו)
+  const marks = new Set();
+  (function find(n) {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { n.forEach(find); return; }
+    const v = n.type === 'Literal' && typeof n.value === 'string' ? n.value : n.type === 'TemplateElement' ? n.value.cooked : null;
+    if (v && /^\s*\/\*(?:(?!\*\/)[\s\S])*\*\/\s*$/.test(v)) marks.add(v.trim());
+    for (const k in n) if (k !== 'type' && n[k] && typeof n[k] === 'object') find(n[k]);
+  })(ast);
   (function walk(n) {
     if (!n || typeof n !== 'object') return;
     if (Array.isArray(n)) { n.forEach(walk); return; }
     if (n.type === 'TemplateElement' || (n.type === 'Literal' && typeof n.value === 'string')) {
       const t = code.slice(n.start, n.end);
-      if (t.includes('/*')) for (const m of t.matchAll(CSS)) cut.push([n.start + m.index, n.start + m.index + m[0].length]);
+      if (t.includes('/*')) for (const m of t.matchAll(CSS)) if (!marks.has(m[0])) cut.push([n.start + m.index, n.start + m.index + m[0].length]);
     }
     for (const k in n) if (k !== 'type' && n[k] && typeof n[k] === 'object') walk(n[k]);
   })(ast);
