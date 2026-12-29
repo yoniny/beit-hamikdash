@@ -3793,6 +3793,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // their own, "הדגמות" (ui_demosList, the house's own list) - at the end of the subjects (MENU_ORDER_488; until 4.8.7 at the head). Each starts as its own button does - a place's
       // (the same item: its camera and its card) or the pill's on the model (its own flight; the card is the pill's tooltip) - and has
       // no slide of its own in the presentation (noTour: each already has its place there)
+      const tmDemoT = new Set();   // PERF_800: שמות ההדגמות (גם במקומן בתפריט הנושא)
       try {
         const list = typeof ui_demosList === "function" ? ui_demosList() : [];
         const pillOf = (id) => (ctx.shared.modelButtons || []).find((x) => x && x.id === id) || null;
@@ -3832,6 +3833,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           delete it.noButton;
           D.push(it);
         }
+        for (const q of D) tmDemoT.add(q.t);   // PERF_800
         if (D.length) PLACES.push(["הדגמות", D]);   // MENU_ORDER_488 (the user, 8.12.2026 20:18: "והדגמות בסוף") - after the subjects, before "שיטות ומחלוקות"
       } catch (_) {}
       for (const [gname, items] of PLACES) {
@@ -3855,7 +3857,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           pb.type = "button";
           pb.textContent = ui_stripSrc(it.t);   // 1.1.0: no sources in the tree
           if (pb.textContent !== it.t) pb.title = it.t;
-          pb.addEventListener("click", () => {
+          const tmRun = () => {
             try {
               // 1.3.5 / 1.9.3 (the full scan: the zone, the roof or the section of the place before stayed over this place's view for the
               // rest of its 15 seconds): what a place or a row switched on or opened for a while goes back first
@@ -3896,6 +3898,25 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             for (const o of btns) o.classList.remove("on");
             for (const o of placeBtns) o.classList.remove("on");
             pb.classList.add("on");
+          };
+          // PERF_800 (יוני, 29.12.2026: ״עבודת הבוקר נתקע בערך 20 שני׳ מהלחיצה ועד שהוא הביא את הכתובית מכין את ההדגמה - עד אז לא קרה כלום!״):
+          // בלחיצה על הדגמה הכתובית מוצגת מיד, ורק אחרי שהדפדפן צייר אותה (תמונה אחת) ההדגמה נבנית. window.__tmNoDemoDefer = true - בלי
+          pb.addEventListener("click", () => {
+            const demo = gname === "הדגמות" || tmDemoT.has(it.t) || (typeof it.action === "function" && /הדגמה/.test(String(it.t || "")));
+            if (!demo || window.__tmNoDemoDefer === true || document.hidden || typeof requestAnimationFrame !== "function") { tmRun(); return; }
+            if (pb.__tmWait) return; pb.__tmWait = true;
+            const MSG = "מכין את ההדגמה…", toast = document.getElementById("toast");
+            if (toast) { toast.textContent = MSG; toast.classList.add("show"); }
+            let ran = false;
+            const go = () => {
+              if (ran) return; ran = true; pb.__tmWait = false;
+              try { tmRun(); } finally {
+                // (הדגמה שמחזיקה את הציור עד שתוכניותיה מוכנות - סדר עבודת הבוקר - מסירה את הכתובית בעצמה)
+                const off = () => { if (!toast || toast.textContent !== MSG) return; if (ctx.shared.renderHoldUntil && performance.now() < ctx.shared.renderHoldUntil) { setTimeout(off, 300); return; } toast.classList.remove("show"); };
+                setTimeout(off, 600);
+              }
+            };
+            requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 250);
           });
           // DEMOS_SUB_501 (יוני: תפריט ההדגמות לפי מעגל השנה - יום חול, שבת, חגים, קרבנות, שאר; ״הדגמות — שיטות״ בסוף): a demonstration
           // with a sub-group goes into it - a group inside "הדגמות", as "הדגמות — שיטות", in the order the house's list gives them

@@ -6169,6 +6169,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const Bg = new Group(); Bg.name = "shukButchers"; SK.add(Bg); flush(Bu, Bg, false);
         const Wg = new Group(); Wg.name = "shukWool"; SK.add(Wg); flush(Wo, Wg, false);
         const Ag = new Group(); Ag.name = "shukLaunderers"; SK.add(Ag); flush(Wa, Ag, false);
+        // PERF_800 (יוני, 29.12.2026: ״במצב הליכה לא יכנס לתוך ברכות המים של הכובסים״): מעל כל שוקת גוף שאינו נראה, להליכה בלבד - מחסום (walkBarrier), כמו גדר: אין
+        // מטפסים עליו ואין קופצים מעליו. הוא בקבוצת הכובסים, ולכן קיים רק כשהשקתות מוצגות
+        { const cl = ctx2.camera && ctx2.camera.layers, bm = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide });
+          for (let k = 0; k < 3; k++) { const tx0 = UX0 + 6 + k * 12, q = new Mesh(new BoxGeometry(4, 1.6, 2.4), bm); q.position.set(tx0 + 2, UY + 0.8, -232.8); q.name = "shukTroughSolid"; q.userData.noPick = q.userData.walkFloor = q.userData.walkBarrier = true; q.castShadow = q.receiveShadow = false; q.layers = new Layers(); q.layers.test = (l) => l !== cl; Ag.add(q); } }
         parts = { butch: Bg, wool: Wg, wash: Ag };
         // SHUK_SIGN_503 (יוני: ״תעשה שילוט בכניסה לכל רחוב ואולי גם באמצעו, כמו שילוט רחוב של היום, או כל רעיון אחר לשלט״): על עמוד
         // עץ בשולי הרחוב, לוח אבן ושם השוק חקוק בו משני צדיו, ניצב לרחוב, כשלט רחוב של היום - בכניסה לכל שוק ובאמצעו. שמות שבמקורות:
