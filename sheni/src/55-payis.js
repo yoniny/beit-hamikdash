@@ -147,16 +147,11 @@
     const WATCH = figure(mRobe, true, 3);            // "הרואה"
     const ELDER = new Group();                       // "וזקן יושב במערבה" - seated, in the unconsecrated half
     {
-      const b = new Mesh(new CylinderGeometry(0.24, 0.36, 1.05, 10), mElder);
-      b.position.y = 0.95;
-      ELDER.add(b);
-      const st = new Mesh(new BoxGeometry(0.8, 0.42, 0.8), M2.cedar);
-      st.position.y = 0.21;
+      // ELDER_702 (29.12.2026): הזקן - איש של ממש, יושב על שרפרף, בגלימה ובסודר כשאר הזקנים (עד כאן גליל ועליו ראש, על קוביית עץ). הלבוש והשרפרף - בחירת מודל
+      const SEAT = 1 / FS, st = new Mesh(tm_stoolG(0.86, SEAT), M2.cedar);
+      st.castShadow = st.receiveShadow = true;
       ELDER.add(st);
-      tefOn(headOn(ELDER, 1.645, mBeardOld));   // TEFILLIN_A2 (an elder of the priests)
-      const cap = new Mesh(gCap, mElder);
-      cap.position.y = 1.645;
-      ELDER.add(cap);
+      tm_people(ctx2).crowd(ELDER, [[0, 0, 0]], { y: SEAT, s: 1, pose: "bench", seat: SEAT, kind: "judge", tone: () => 0, exact: true, shadow: true, fwd: 0.2, tef: true, name: "payisElder" });
       ELDER.position.set(ctx2.shared.payisDz != null ? 82.7 : 83.05, FYG, -67 + (ctx2.shared.payisDz || 0));   // PAYIS_HOLY_603: הזקן בחצי המערבי (החול), ממערב לפס, מול עיגול הפייס - ״פייס במזרחה, וזקן יושב במערבה״. מקומו המדויק - בחירת מודל (עד עכשיו על המיתר, שש אמות וחצי מצפון לעיגול; התלמידים שישבו כאן אינם מוצגים בשעת הפייס, 30-courts.js)   // GAZIT_GAP_603: הזקן נשאר שש אמות וחצי מעיגול הפייס (z ‎-80.5), כדי שתמונת ההדגמה לא תשתנה; אמצע המיתר זז שתי אמות צפונה ממנו (‎-82.5)   // GAZIT_FULL_603: אמצע המיתר כפי שהלשכה נותנת אותו (30-courts.js)   // GAZIT_NORTH_503: באמצע המיתר, לפני שורות התלמידים (הלשכה ארוכה צפונה, ואמצע חצי הגורן ב־z -73.5)   // NORTH_CHAMBERS_N2: the hall is x 76..91 now - the elder sits by the half oval's chord (x 83.5)
       // GAZIT_TY_603: מקום הזקן לפי שיטת החלוקה שבמתג (30-courts.js, gazitReading): בתפארת ישראל - בחצי הצפוני, בצפון־מערב, מול העיגול
       { const GR = ctx2.shared.gazitReading;
@@ -821,10 +816,9 @@
     };
     // ---------- PAYIS_GATES (the user, 12.11.2026: "למה בכלל השערים פתוחים?"): while it is night every gate the model draws with leaves
     // (10-core.js doors - tagged userData.tmDoors) is shut. The house of the hearth's gate to the chel is opened for the appointed
-    // one ("והם פתחו לו", Tamid 1:2), and a wicket opens in the east leaf of its gate to the court ("ופתח את הפשפש, ונכנס מבית
-    // המוקד לעזרה", 1:3; R. Yehuda, Middot 1:7 - the model's own wicket stands half under the court's floor, so the night draws
-    // its own at the floor). With the day, and when it stops, every leaf is as it was.
-    const GT = { saved: null, chel: null, court: null, wk: null }, gv = new Vector3();
+    // one ("והם פתחו לו", Tamid 1:2). With the day, and when it stops, every leaf is as it was. (The wicket in the gate to the
+    // court, Middot 1:7 - 30-courts.js, WICKET_702.)
+    const GT = { saved: null, chel: null, court: null }, gv = new Vector3();
     // GATES_WARP_501 (יוני, 9.12.2026: ״הם נכנסים בתוך הדלת - במקום שהיא תיפתח!״; ״הם יוצאים שוב דרך הקיר של הפשפש, והדלת של הפשפש לא
     // נפתחת״): השערים מוזזים (WARP_487 - בית המוקד שתיים וחצי אמות צפונה), והחיפוש היה במספרי הבית - שני השערים לא נמצאו (2.5 מהם,
     // והחיפוש עד 2.5), לא נפתחו, והפשפש לא נוצר. עכשיו החיפוש במקום המוצג
@@ -848,31 +842,7 @@
       g.children[0].rotation.y = -a * inw;
       g.children[1].rotation.y = Math.PI + a * inw;
     };
-    const wicket = (on) => {
-      if (!on) {
-        if (GT.wk) { GT.wk.hole.visible = false; GT.wk.piv.visible = false; if (GT.wk.wm) GT.wk.wm.visible = true; }
-        return;
-      }
-      const leaf = GT.court && GT.court.children[1];
-      if (!leaf) return;
-      if (!GT.wk || GT.wk.leaf !== leaf) {
-        const wm = leaf.children.find((c) => c.isMesh && c.geometry && c.geometry.parameters && Math.abs(c.geometry.parameters.width - 1.8) < 0.01 && Math.abs(c.geometry.parameters.height - 3.8) < 0.01) || null;
-        const hole = new Mesh(new BoxGeometry(1.8, 3.8, 0.56), new MeshBasicMaterial({ color: 0x06070b }));
-        hole.position.set(2.45, 4.25, 0);
-        const piv = new Group();
-        piv.position.set(3.35, 2.35, 0);
-        const dg = new BoxGeometry(1.8, 3.8, 0.1);
-        dg.translate(-0.9, 1.9, 0);
-        piv.add(new Mesh(dg, wm ? wm.material : mat(0x8a6420, { metalness: 0.6, roughness: 0.4 })));
-        leaf.add(hole);
-        leaf.add(piv);
-        GT.wk = { leaf, wm, hole, piv };
-      }
-      if (GT.wk.wm) GT.wk.wm.visible = false;
-      GT.wk.hole.visible = false;
-      GT.wk.piv.visible = true;
-      GT.wk.piv.rotation.y = 0;
-    };
+    // WICKET_702 (29.12.2026): הפשפש שבכנף השער אל העזרה נשאר במקומו גם בהדגמה (30-courts.js; עד כאן עמד בלילה לוח אחר במקומו, שתי אמות מעליו)
     const gatesNight = (on) => {
       if (on === !!GT.saved) return;
       if (on) {
@@ -885,12 +855,10 @@
         });
         GT.chel = SH.mokedGates && SH.mokedGates.mode === "adjacent" ? doorsOf(-2.5, -73.3) : doorsOf(-18, -77);   // PAYIS_STAIRS_212: the Rosh's gate is in the east wall at x -2.5 since MOKED_WIDE_211 (-6.5 before - not found, the gate stayed shut)
         GT.court = doorsOf(-18, -58);
-        wicket(true);
       } else {
         for (const [o, a, b] of GT.saved) { o.children[0].rotation.y = a; o.children[1].rotation.y = b; }
         GT.saved = null;
         GT.chel = GT.court = null;
-        wicket(false);
       }
     };
     const gatesStep = (S, t) => {
@@ -899,7 +867,6 @@
       if (!night) return;
       const cl = (u) => Math.max(0, Math.min(1, u));
       setOpen(GT.chel, 1.5 * ease(cl((t - S.knock) / 0.9)));   // MOKED_LEAVES_IN_441: they open inward now - all the way, flat by the passage's walls, not half-way into the hall
-      if (GT.wk) { const u = ease(cl((t - S.wicketAt) / 0.7)); GT.wk.hole.visible = u > 0.02; GT.wk.piv.rotation.y = -1.7 * u; }
     };
     const roofsBtn = () => (Array.isArray(SH.modelButtons) ? SH.modelButtons.find((b) => b && b.id === "crt-lishkot-roofs") : null);
     const labelsObj = () => ctx2.scene.getObjectByName("labels");

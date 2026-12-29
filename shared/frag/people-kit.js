@@ -567,10 +567,20 @@
     // CLOTH_702: הגוף של הקרובים אל העין: אותה צורה, 48 סביב, בקפלים של cloth-kit; השרוול - צינור אחד מן הכתף ועד פס היד, מתעקל במרפק ובו קמטים
     const robeHi = (seated) => { const y0 = seated ? 0.98 : 0.1, n = seated ? 26 : 44, yo = seated ? -OFF : 0; return surf(48, n, (u, v, o) => { const y = y0 + (1.9 - y0) * v, a = u * TAU + Math.PI, F = tm_clothF(a, y); o.x = spl(bX, y) * F[0] * Math.sin(a); o.y = y + yo; o.z = spl(bZ, y) * F[0] * Math.cos(a); o.c = F[1]; o.tv = (y - 0.1) / 1.8; }); };
     const armHi = (S, E, W) => {
-      const m = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], l1 = Math.hypot(E[0] - S[0], E[1] - S[1], E[2] - S[2]), l2 = Math.hypot(W[0] - E[0], W[1] - E[1], W[2] - E[2]), ue = l1 / (l1 + l2), sd = S[0] < 0 ? -1 : 1;
+      const m = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], l1 = Math.hypot(E[0] - S[0], E[1] - S[1], E[2] - S[2]), l2 = Math.hypot(W[0] - E[0], W[1] - E[1], W[2] - E[2]), ue = l1 / (l1 + l2);
       const q = tm_vkTube([S, m(S, E, 0.5), m(S, E, 0.86), m(E, W, 0.14), m(E, W, 0.55), W], (u) => { const d = (u - ue) * (l1 + l2), t = u < ue ? 0.071 - 0.011 * (u / ue) : 0.06 - 0.012 * ((u - ue) / (1 - ue)); return t + 0.0034 * Math.exp(-Math.pow(d / 0.085, 2)) * Math.cos(d * 150) + (u > 0.985 ? 0.0015 : 0); }, { seg: 34, rad: 14 });
       const uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.3, uv.getY(i) * 0.36);
-      return [shade(at(sph(0.098, 0.0735, 0.078, 18, 12), S[0] - sd * 0.022, S[1] + 0.001, S[2]), 1), shade(q, 0.97)];
+      return [shade(at(sph(0.0725, 0.0725, 0.0725, 24, 16), S[0], S[1], S[2]), 1), shade(q, 0.985)];
+    };
+    // SHOULDER_702 (29.12.2026): הכתף - הגוף והשרוול נפגשים בעיקול רך (עד כאן ראו כדור על מפרק הכתף): כל נקודה של האחד שקרובה אל האחר יוצאת מעט החוצה, והנורמל שלה בין שניהם
+    const bodyHi = (seated, AR) => {
+      const K = 0.115, yo = seated ? -OFF : 0, B = robeHi(seated), R = 0.0725, dX = (y) => (spl(bX, y + 0.004) - spl(bX, y - 0.004)) / 0.008, dZ = (y) => (spl(bZ, y + 0.004) - spl(bZ, y - 0.004)) / 0.008;
+      const cap = (S, E, x, y, z, o) => { const ex = E[0] - S[0], ey = E[1] - S[1], ez = E[2] - S[2], t = Math.max(0, Math.min(1, ((x - S[0]) * ex + (y - S[1]) * ey + (z - S[2]) * ez) / (ex * ex + ey * ey + ez * ez))), X = x - S[0] - ex * t, Y = y - S[1] - ey * t, Z = z - S[2] - ez * t, l = Math.hypot(X, Y, Z) || 1e-6; o[0] = X / l; o[1] = Y / l; o[2] = Z / l; return l - (R - 0.011 * t); };
+      const tor = (x, y0, z, o) => { const y = Math.max(0.9, Math.min(1.895, y0 - yo)), bx = spl(bX, y), bz = spl(bZ, y), q = Math.hypot(x / bx, z / bz) || 1e-6; let X = x / (bx * bx * q), Z = z / (bz * bz * q), Y = -(x * x * dX(y) / (bx * bx * bx) + z * z * dZ(y) / (bz * bz * bz)) / q; const l = Math.hypot(X, Y, Z) || 1e-6; o[0] = X / l; o[1] = Y / l; o[2] = Z / l; return (q - 1) / l; };
+      const soft = (g, dist, on) => { const P = g.attributes.position, N = g.attributes.normal, o = [0, 0, 0]; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const f = on(x, y); if (f <= 0) continue; const b = Math.max(0, dist(x, y, z, o)); if (b >= K) continue; const w = (K - b) / K * Math.min(1, f), d = K * w * w / 4, m = 0.5 * w, nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i); P.setXYZ(i, x + nx * d, y + ny * d, z + nz * d); const X = nx * (1 - m) + o[0] * m, Y = ny * (1 - m) + o[1] * m, Z = nz * (1 - m) + o[2] * m, l = Math.hypot(X, Y, Z) || 1; N.setXYZ(i, X / l, Y / l, Z / l); } return g; };
+      const arms = AR.map((q) => armHi(...q));
+      AR.forEach(([S, E], j) => { const lo = S[1] - 0.24; soft(B, (x, y, z, o) => cap(S, E, x, y, z, o), (x, y) => x * S[0] > 0 ? (y - lo) / 0.14 : 0); for (const g of arms[j]) soft(g, tor, (x, y) => (y - lo) / 0.14); });
+      return [B].concat(...arms);
     };
     const armLo = (S, E, W) => [shade(at(sph(0.074, 0.074, 0.074, 6, 4), S[0], S[1], S[2]), 1), shade(limb(S, E, 0.072, 0.06, 6), 0.95), shade(at(sph(0.06, 0.06, 0.06, 6, 3), E[0], E[1], E[2]), 0.95), shade(limb(E, W, 0.058, 0.048, 6), 0.9)];
     // a hand lying flat: the palm, the fingers a little bent, the thumb at the inner side (sd: the arm's side; dir: its way, from +z).
@@ -755,7 +765,7 @@
       const rgba = (q) => { const c = q.attributes.color, a = new Float32Array(c.count * 4); for (let i = 0; i < c.count; i++) { a[i * 4] = c.getX(i); a[i * 4 + 1] = c.getY(i); a[i * 4 + 2] = c.getZ(i); a[i * 4 + 3] = 1; } q.setAttribute("color", new Float32BufferAttribute(a, 4)); return q; };   // (face.js's hair has an alpha)
       const hairOf = (d) => beards.map(([b, len, w2]) => mergeGeometries([F2(FACE.hair({ d, len, w2, beard: b }))].concat(kind === "student" ? peyot().map((q) => rgba(headT(q))) : kind === "gentile" ? [rgba(headT(capHair(16, 6)))] : [])));
       let closeG = null;   // (the full face is made only when one of the crowd first comes near the eye)
-      const head = F2(FACE.head("lo")), hair = hairOf("lo"), close = { HY, geo: () => closeG || (closeG = { head: F2(FACE.head("hi")), eyes: F2(FACE.eyes()), hair: hairOf("hi"), cloth: mergeGeometries([robeHi(seated)].concat(...ARH.map((q) => armHi(...q)), cloth.filter((g) => !LOW.has(g)))) }) };
+      const head = F2(FACE.head("lo")), hair = hairOf("lo"), close = { HY, geo: () => closeG || (closeG = { head: F2(FACE.head("hi")), eyes: F2(FACE.eyes()), hair: hairOf("hi"), cloth: mergeGeometries(bodyHi(seated, ARH).concat(cloth.filter((g) => !LOW.has(g)))) }) };
       // PEOPLE_KIT_205 - the plain figure (from ~22 amot): the same body in a few faces - the robe, the lap, the arms, the kippah; the
       // head with its painted face; the beard (or a young man's hair and peyot) in its own colour
       const mc = [], ms = [], mh = [];

@@ -57,6 +57,29 @@
     const rim = new LatheGeometry([[r - 0.05, 0], [r - 0.012, 0.004], [r, 0.03], [r, h - 0.02], [r - 0.012, h], [r - 0.032, h - 0.004], [r - 0.036, h * 0.5], [r - 0.045, 0.034]].map((q) => new Vector2(q[0], q[1])), 40);
     return mergeGeometries([pl, rim.toNonIndexed()]);   // (הנורמלים של שניהם כמות שהם: השפה חלקה, ואינה מצולעת)
   }
+  // LONG_HAIR_702 (29.12.2026): שיער ארוך ופזור של ממש - מעטה אחד שיורד מתחת לכיפה, חלק ממנו מאחורי הכתפיים וחלק לפניהן, בקווצות שמתחדדות אל הקצה, וסיבים עליו (עד כאן שתים עשרה צינורות
+  // עבים לכל צד, שנראו כחבלים). HY - מרכז הראש (פניו אל ‎+z), במידות הערכה; האורך והצורה - בחירת מודל
+  function tm_hairTex() {
+    if (tm_hairTex.T) return tm_hairTex.T; const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), rn = tm_rnd(77); x.fillStyle = "#b9b9b9"; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1100; i++) { const X = rn() * 256, v = rn() < 0.5 ? 40 + rn() * 70 : 190 + rn() * 65, w = 6 * (rn() - 0.5); x.strokeStyle = `rgba(${v | 0},${v | 0},${v | 0},${(0.16 + rn() * 0.3).toFixed(2)})`; x.lineWidth = 0.6 + rn() * 1.1; for (const o of [-256, 0, 256]) { x.beginPath(); x.moveTo(X + o, 0); x.bezierCurveTo(X + o + w, 80, X + o - w, 176, X + o, 256); x.stroke(); } }
+    const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return (tm_hairTex.T = t);
+  }
+  function tm_longHairG(HY, seed) {
+    const rn = tm_rnd(seed || 5), HR = [0.128, 0.16, 0.14], LW = 0.17, R = Array.from({ length: 64 }, () => rn()), P = [], U = [], I = [], cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => { v = cl(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
+    const at = (a0, u) => {   // a0 - הזווית מן העורף; u - לאורך השערה, 0 תחת הכיפה, 1 הקצה
+      const k = Math.round(a0 / LW), t = cl((u - 0.4) / 0.6), a = mix(a0, k * LW, 0.62 * t * t * t), l = R[(k + 32) & 63], front = Math.abs(a0) > 1.4, sd = a0 < 0 ? -1 : 1, dx = Math.sin(a), dz = -Math.cos(a);
+      const rg = 0.0065 * Math.cos((a0 - k * LW) / LW * Math.PI) + 0.003 * Math.sin(a0 * 47 + l * 6), th = 0.9 + 1.0 * cl(u / 0.4), q = 1.055 + 0.1 * cl(u / 0.4) + rg * 6, x0 = HR[0] * q * Math.sin(th) * dx, y0 = HY + HR[1] * q * Math.cos(th), z0 = HR[2] * q * Math.sin(th) * dz;
+      if (!t) return [x0, y0, z0];
+      const len = front ? 0.25 + 0.07 * l : 0.44 - 0.05 * Math.abs(a0) + 0.06 * l, yE = HY - 0.31 - len, y = mix(y0, yE, t), s = sm((y0 - y) / (y0 - (HY - 0.29))), w = 0.011 * Math.sin(8.5 * t + l * 6.3 + a0 * 1.7) * t, lo = cl((HY - 0.31 - y) / 0.4);
+      const x1 = front ? sd * (0.118 + 0.085 * cl((2.2 - Math.abs(a0)) / 0.8)) : dx * (0.172 + 0.02 * lo), z1 = front ? 0.146 + 0.008 * lo : -0.172 - 0.028 * Math.cos(a) - 0.022 * lo;
+      return [mix(x0, x1, s) + w, y, mix(z0, z1, s) + (front ? 1 : -1) * (rg * 1.3 + 0.004 * Math.sin(t * 11 + l * 9) * t)];
+    };
+    const sheet = (a0, a1, n, m) => { const b = P.length / 3; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const a = mix(a0, a1, i / n), u = j / m; P.push(...at(a, u)); U.push(a * 1.15, u * 0.9); if (i < n && j < m) { const c = b + j * (n + 1) + i, d = c + n + 1; I.push(c, d, c + 1, c + 1, d, d + 1); } } };
+    sheet(-1.4, 1.4, 66, 18); sheet(1.4001, 2.2, 20, 16); sheet(-2.2, -1.4001, 20, 16);
+    // שערות בודדות בשוליים: סרטים דקים
+    for (let i = 0; i < 70; i++) { const a = (rn() * 2 - 1) * 2.18, w = 0.0022 + 0.0016 * rn(), of = 0.006 + 0.012 * rn(), ph = rn() * 6, b = P.length / 3; for (let j = 0; j <= 9; j++) { const u = 0.3 + 0.76 * j / 9, p = at(a, Math.min(1, u)), o = of * (0.3 + j / 9), c = Math.cos(a), sn = Math.sin(a), y = p[1] - Math.max(0, u - 1) * 0.5; const X = p[0] + sn * o + 0.008 * Math.sin(j * 0.9 + ph), Z = p[2] - c * o * (Math.abs(a) > 1.4 ? -1 : 1); P.push(X - c * w, y, Z - sn * w, X + c * w, y, Z + sn * w); U.push(i * 0.13, u, i * 0.13 + 0.01, u); if (j < 9) { const e = b + 2 * j; I.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); } } }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
   // LUMP_702: גרגיר לבונה - גוש קטן לא אחיד, בפאות (עד כאן כדור);  tm_dustG(n, R, s) - n פירורי אפר מפוזרים בכדור של R
   function tm_lumpG(r, seed) {
     const g = new IcosahedronGeometry(r, 0), P = g.attributes.position, rn = tm_rnd(seed || 3), M = new Map(), sx = 0.8 + 0.4 * rn(), sy = 0.7 + 0.35 * rn();

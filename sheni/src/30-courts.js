@@ -1201,7 +1201,9 @@
           PN.crowd(g, [[sx, sz, ys]], { y: 7.0, s: 1.4, pose: "bench", seat: 1.0, kind: "worker", robe: ROBES[0], tone: () => 3, shadow: true, fwd: 0.3, name: "nazir-seated", exact: true });
           const bx = sx - Math.sin(ys) * 1.05, bz = sz - Math.cos(ys) * 1.05;
           PN.crowd(g, [[bx, bz, ys]], { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[1], tone: () => 2, shadow: true, armsDown: false, name: "nazir-barber" });
-          { const rz = H2.box(g, 0.1, 0.03, 0.42, M2.bronze, bx + Math.sin(ys) * 0.5 + Math.cos(ys) * 0.12, 8.02, bz + Math.cos(ys) * 0.5 - Math.sin(ys) * 0.12); rz.rotation.y = ys; }   // the razor, in his hand
+          // RAZOR_702 (29.12.2026): התער - להב דק וידית עץ, אחוז בכף ימינו (עד כאן קרש קטן של נחושת, מונח על אצבעותיו)
+          { const kn = tm_vkKnife(0.15, 0.046, 0.006, 0.16, 0.62), rz = new Group(), hd = new Group(); rz.position.set(bx, 6, bz); rz.rotation.y = ys; rz.scale.setScalar(1.4); hd.position.set(-0.052, 1.452, 0.432); hd.rotation.set(0.06, 0.3, 0, "YXZ"); rz.add(hd); g.add(rz);
+            for (const [q, m] of [[kn.steel, tm_knifeSteel()], [kn.wood, M2.cedar]]) { const o = new Mesh(q.rotateX(-HP).rotateZ(Math.PI), m); o.castShadow = true; hd.add(o); } }
           const by = [[cx - 2.7, cz + 0.6], [cx + 0.4, cz - 2.8]];
           PN.crowd(g, by.map(([x, z]) => [x, z, toFire(x, z)]), { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: ROBES[2], tone: (i) => 2 + i, shadow: true, armsDown: false, name: "nazir-pot", exact: true });
           // NAZIR_LOCKS_211 (the user, 15.11.2026 08:25: "הנזיר צריך להיות עם ממש הרבה שיער, כמו רסטות"): THE NAZIRITES' HAIR, uncut all the
@@ -1209,74 +1211,13 @@
           // and over the shoulders: the one seated before the razor and the two by the pot. Their number, length and form - model choices.
           // One merged mesh a man (his own frame: the head at HY, the face to +z), seen within 70 amot.
           {
-            const HR = [0.128, 0.16, 0.14];
-            let seed = 7321;
-            const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-            const cr = (P, u) => {   // Catmull-Rom through the control points, u 0..1
-              const n = P.length - 1, f = Math.min(n - 1e-6, Math.max(0, u * n)), i = Math.floor(f), t = f - i;
-              const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n, i + 2)], t2 = t * t, t3 = t2 * t;
-              return [0, 1, 2].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));
-            };
-            const tube = (P, r0, ph) => {   // a lock: rings of 6 along the curve, its thickness knotted and thinning to the end
-              const N = 15, M = 6, pos = [], idx = [];
-              let prevN = null;
-              for (let i = 0; i <= N; i++) {
-                const u = i / N, c = cr(P, u), c2 = cr(P, Math.min(1, u + 0.02)), c1 = cr(P, Math.max(0, u - 0.02));
-                let tx = c2[0] - c1[0], ty = c2[1] - c1[1], tz = c2[2] - c1[2];
-                const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
-                let ax = prevN ? prevN[0] : 1, ay = prevN ? prevN[1] : 0, az = prevN ? prevN[2] : 0;
-                const dt = ax * tx + ay * ty + az * tz; ax -= dt * tx; ay -= dt * ty; az -= dt * tz;
-                let al = Math.hypot(ax, ay, az);
-                if (al < 1e-3) { ax = 0; ay = 0; az = 1; const d2 = az * tz; ax -= d2 * tx; ay -= d2 * ty; az -= d2 * tz; al = Math.hypot(ax, ay, az) || 1; }
-                ax /= al; ay /= al; az /= al;
-                prevN = [ax, ay, az];
-                const bx = ty * az - tz * ay, by2 = tz * ax - tx * az, bz = tx * ay - ty * ax;
-                const r = (r0 * (1 + 0.05 * Math.sin(9 * u + ph)) * (1 - 0.45 * u) + 0.004) * (i === N ? 0.45 : 1);   // NAZIR_HAIR_603: חלק, מתדלדל אל הקצה (עד 6.0.2 קשרים קשרים, כרסטות)
-                for (let k = 0; k < M; k++) { const a = (k / M) * Math.PI * 2, ca = Math.cos(a) * r, sa = Math.sin(a) * r; pos.push(c[0] + ax * ca + bx * sa, c[1] + ay * ca + by2 * sa, c[2] + az * ca + bz * sa); }
-                if (i > 0) for (let k = 0; k < M; k++) { const a0 = (i - 1) * M + k, a1 = (i - 1) * M + (k + 1) % M, b0 = i * M + k, b1 = i * M + (k + 1) % M; idx.push(a0, b0, a1, a1, b0, b1); }
-              }
-              const geo = new BufferGeometry();
-              geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
-              geo.setIndex(idx);
-              geo.computeVertexNormals();
-              return geo;
-            };
-            const locksGeo = (HY) => {
-              const parts = [];
-              const row = (th, n, from, to) => { for (let i = 0; i < n; i++) { const ph = from + (to - from) * ((i + 0.5) / n) + (rr() - 0.5) * 0.08; parts.push([th + (rr() - 0.5) * 0.06, ph]); parts.push([th, -ph]); } };
-              // NAZIR_HAIR_603 (יוני, 14.12.2026: ״את השיער של הנזירים תעשה גם יותר אנושי, הוא נראה מוגזם... שיער הרגיל... לא אמיתי שיש שיער
-              // בצבע אפור ומעליו שיער חום קשור כמויות״): שיער ארוך רגיל, בצבע השיער של אותו האיש, יורד חלק עד מתחת לכתפיים - פחות קווצות ועבות
-              // יותר (עד 6.0.2: 20 קווצות לכל צד, קשורות, בצבע חום אחד לכולם)
-              row(1.08, 6, 0.85, Math.PI);           // under the kippah's rim, from the temples round the back
-              row(1.38, 4, 1.3, Math.PI);            // the second row, lower
-              row(1.72, 2, 2.0, Math.PI);            // the nape
-              const out = [];
-              for (const [th, ph] of parts) {
-                const dx = Math.sin(th) * Math.sin(ph), dy = Math.cos(th), dz = Math.sin(th) * Math.cos(ph), q = 1.04;
-                const R = [HR[0] * q * dx, HY + HR[1] * q * dy, HR[2] * q * dz];
-                const P1 = [R[0] + dx * 0.04, R[1] + dy * 0.03 - 0.015, R[2] + dz * 0.04];
-                const aph = Math.abs(ph), sd = Math.sign(Math.sin(ph)) || 1;
-                let xh, zh, L;
-                if (aph >= 1.95) { xh = Math.sin(ph) * 0.17; zh = -0.19 - 0.03 * Math.abs(Math.cos(ph)); L = 0.42 + rr() * 0.06; }        // down the back (NAZIR_HAIR_603: עד מתחת לכתפיים)
-                else if (aph >= 1.3) { xh = sd * (0.205 + rr() * 0.02); zh = -0.165; L = 0.34 + rr() * 0.05; }                            // behind the shoulder
-                else { xh = sd * (0.18 + rr() * 0.025); zh = 0.12 + rr() * 0.02; L = 0.24 + rr() * 0.05; }                                 // over the shoulder
-                const P2 = [P1[0] + (xh - P1[0]) * 0.55, HY - 0.16, P1[2] + (zh - P1[2]) * 0.65];
-                const P3 = [xh, HY - 0.31, zh];
-                const w = rr() * 6;
-                const P4 = [xh * 1.06 + 0.012 * Math.sin(w), HY - 0.31 - L * 0.45, zh + (zh < 0 ? -0.012 : 0.01)];
-                const P5 = [xh * 1.12 + 0.015 * Math.sin(w + 2), HY - 0.31 - L * 0.8, zh + (zh < 0 ? -0.02 : 0.016)];
-                const P6 = [xh * 1.14 + 0.012 * Math.sin(w + 4), HY - 0.31 - L, zh + (zh < 0 ? -0.024 : 0.02)];
-                out.push(tube([R, P1, P2, P3, P4, P5, P6], 0.05 + rr() * 0.01, rr() * 6));
-              }
-              return mergeGeometries(out);
-            };
             const LK = new Group();
             LK.name = "nazirLocks";
             g.add(LK);
             // NAZIR_HAIR_603: צבע השיער של האיש עצמו, כפי ״tone״ שלו בערכת הדמויות (0 לבן, 1 אפור, 2 שחור־חום, 3 בהיר): היושב 3, שליד הדוד 2 ו־3
             const TONEC = [0xd8d4cc, 0x8d8a84, 0x2e231a, 0x9a7444], TONE_OF = [3, 2, 3];
             const put = (x, y, z, yaw, seated, k) => {
-              const m = new Mesh(locksGeo(2.075 - (seated ? 0.96 : 0)), new MeshStandardMaterial({ color: TONEC[TONE_OF[k % TONE_OF.length]], roughness: 0.8, metalness: 0 }));
+              const m = new Mesh(tm_longHairG(2.075 - (seated ? 0.96 : 0), 11 + k * 7), new MeshStandardMaterial({ color: new Color(TONEC[TONE_OF[k % TONE_OF.length]]).multiplyScalar(1.35), map: tm_hairTex(), bumpMap: tm_hairTex(), bumpScale: 0.5, roughness: 0.62, metalness: 0, side: DoubleSide }));   // LONG_HAIR_702
               m.position.set(x, y, z);
               m.rotation.y = yaw;
               m.scale.setScalar(1.4);
@@ -1301,7 +1242,7 @@
             for (let i = 0; i < 10; i++) at(tm_waferG(0.235, i + 1), wafer, tx + 0.64 + Math.sin(i * 2.4) * 0.018, 7.02 + i * 0.0165, tz + 0.1 + Math.cos(i * 1.9) * 0.02, 0.012 * Math.sin(i), i * 1.7, 0.012 * Math.cos(i)); }
           lbl("סל המצות — חלות ורקיקים (במדבר ו, טו)", tx, 8.7, tz, 1.1);
           // the logs for the fire, by the south wall
-          for (let i = 0; i < 9; i++) { const row = i < 4 ? 0 : i < 7 ? 1 : 2, k = i < 4 ? i : i < 7 ? i - 4 : i - 7; const lg = H2.cyl(g, 0.17, 0.17, 2.4, M2.cedar, cx + 4.6 + (k + row * 0.5) * 0.36, 6.17 + row * 0.3, cz + 7.5, 8); lg.rotation.x = HP; }
+          for (let i = 0; i < 9; i++) { const row = i < 4 ? 0 : i < 7 ? 1 : 2, k = i < 4 ? i : i < 7 ? i - 4 : i - 7; const lg = H2.cyl(g, 0.17, 0.17, 2.4, M2.cedar, cx + 4.6 + (k + row * 0.5) * 0.36, 6.17 + row * 0.3, cz + 7.5, 16); lg.rotation.x = HP; }
         }
       } else if (c.prop === "wood") {
         // 1.9.3 (the user, of the kuntres, point 14: "כן"): THE FLOOR-STONE UNLIKE ITS FELLOWS - Mishnah Shekalim 6:2 "מעשה בכהן אחד שהיה
@@ -2297,7 +2238,8 @@
         woolW: new MeshStandardMaterial({ map: wool("#e6dcc4", "rgba(150,130,100,0.35)"), bumpMap: null, roughness: 1, side: DoubleSide }),
         woolB: new MeshStandardMaterial({ map: wool("#7a5232", "rgba(40,24,12,0.45)"), roughness: 1, side: DoubleSide }),
         flesh: new MeshStandardMaterial({ map: flesh, roughness: 0.8, side: DoubleSide }),
-        salt: new MeshStandardMaterial({ map: salt, bumpMap: salt, bumpScale: 1.5, roughness: 1 })
+        salt: new MeshStandardMaterial({ map: salt, bumpMap: salt, bumpScale: 1.5, roughness: 1 }),
+        saltH: new MeshStandardMaterial({ map: salt, bumpMap: salt, bumpScale: 0.9, roughness: 0.7, emissive: 0x1a1d20 })
       };
       // עור: רוחב W, אורך L; דף גלי מעט (wv), שתי פאות: למעלה chosen (שער או בשר), ולמטה השנייה
       const hide = (W, L, top, bottom, wv) => {
@@ -2460,7 +2402,7 @@
     const F_MELACH = (cx0, cz, y, roof) => {   // "שם היו נותנים מלח לקרבן" (5:3) - a heap of salt and sacks
       // 1.9.1 (the user: "לשכת המלח - תוסיף ערמת מלח"): the heap was white on the white marble floor and hardly showed - now a large heap
       // of coarse, slightly grey salt with a glint, and a smaller one beside it
-      const saltMat = new MeshStandardMaterial({ color: 0xe3e7ea, roughness: 0.45, metalness: 0.05, emissive: 0x1a1d20 });
+      const saltMat = HR.M.saltH;   // SALT_HEAP_702: גרגרים (עד כאן צבע חלק)
       // SALT_HEAP_700 (יוני, 18.12.2026, ממצא 22 בסריקה: ״כן״ - מראה אמיתי): ערמה של ממש - ראש מעוגל, שיפוע לא שווה ושוליים מפוזרים,
       // בגובה משתנה מעט בכל זווית (רשת קוטבית, כמו ערמת הקטורת KETORET_REAL_700); לא חרוט חד. צורתה - בחירת מודל
       const cone = new Mesh(ct_saltHeap(2.2, 2.0, 7031), saltMat); cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
@@ -2472,7 +2414,10 @@
       // where the limbs were salted ("הלכו ונתנום מחצי הכבש ולמטה במערבו, ומלחום", Tamid 4:3)
       {
         const yw = Math.atan2(-0.15, 3.0), [bx, bz] = ahead211(cx0 - 0.3, cz - 1.4, yw, 0.5);
-        const bowl = (x, yy, z) => [H2.cyl(g, 0.3, 0.2, 0.16, M2.bronze, x, yy, z, 14), H2.cyl(g, 0.24, 0.24, 0.04, saltMat, x, yy + 0.14, z, 14)];
+        // SALT_BOWL_702: קערת נחושת עגולה, על רגל נמוכה ובשפה, ובה מלח גבוה באמצעו (עד כאן גליל של ארבע עשרה פאות ודיסקה); והכף - עץ חרוט
+        const bowlG = tm_vkSpin([[0.001, 0.012], [0.11, 0.012], [0.128, 0], [0.142, 0.008], [0.138, 0.026], [0.2, 0.05], [0.262, 0.1], [0.292, 0.156], [0.304, 0.17], [0.296, 0.176], [0.278, 0.156], [0.246, 0.108], [0.18, 0.066], [0.001, 0.05]], 44, 3), saltG = ct_saltHeap(0.262, 0.085, 77);
+        const bowlOf = () => { const q = new Group(); for (const [ge, m, yy] of [[bowlG, M2.bronze, 0], [saltG, saltMat, 0.118]]) { const o = new Mesh(ge, m); o.position.y = yy; o.castShadow = o.receiveShadow = true; q.add(o); } return q; };
+        const bowl = (x, yy, z) => { const q = bowlOf(); q.position.set(x, yy, z); g.add(q); return [q]; };
         const still = bowl(bx, y + 1.2, bz);
         // CHAMBER_HANDS_441: he gathers salt from the heap into the bowl ("שם היו נותנים מלח לקרבן", Middot 5:3) - the bowl in his left
         // hand, a wooden scoop in his right: he bows, thrusts it into the heap, lifts it full and pours it into the bowl, again and again
@@ -2487,15 +2432,13 @@
         });
         W.still = still;
         {
-          const bw = new Group(); bw.add(new Mesh(new CylinderGeometry(0.3, 0.2, 0.16, 14).translate(0, 0.08, 0), M2.bronze)); bw.add(new Mesh(new CylinderGeometry(0.24, 0.24, 0.04, 14).translate(0, 0.16, 0), saltMat));
-          bw.children[0].position.z = 0.22; bw.children[1].position.z = 0.22;   // held at its rim, before the hand
+          const bw = new Group(), bq = bowlOf(); bq.position.z = 0.22; bw.add(bq);   // held at its rim, before the hand
           W.held.L = bw;
           // the scoop: built along +y (the handle from the hand up to the cup at its end), then laid along the closed hand's ring (gripAx)
           const sc = new Group(), sci = new Group(), wood = M2.cedar; sc.add(sci);
-          sci.add(new Mesh(new CylinderGeometry(0.028, 0.03, 0.42, 6).translate(0, 0.12, 0), wood));
-          sci.add(new Mesh(new CylinderGeometry(0.14, 0.1, 0.13, 12, 1, true).rotateZ(HP).translate(0, 0.4, 0.07), wood));   // the cup, open toward the palm's front
-          sci.add(new Mesh(new CircleGeometry(0.1, 12).rotateY(HP).translate(-0.065, 0.4, 0.07), wood));
-          sci.add(new Mesh(new CylinderGeometry(0.115, 0.115, 0.04, 12).rotateZ(HP).translate(0, 0.4, 0.09), saltMat));   // the salt in it
+          sci.add(new Mesh(tm_vkSpin([[0.001, -0.1], [0.026, -0.094], [0.034, -0.07], [0.026, -0.04], [0.027, 0.1], [0.024, 0.2], [0.03, 0.3], [0.001, 0.32]], 16, 3), wood));
+          sci.add(new Mesh(tm_vkSpin([[0.001, -0.075], [0.06, -0.07], [0.108, -0.045], [0.133, 0.005], [0.142, 0.06], [0.137, 0.066], [0.126, 0.058], [0.114, 0.008], [0.09, -0.03], [0.001, -0.045]], 28, 3).rotateZ(-HP).translate(0, 0.4, 0.07), wood));   // the cup, open toward the palm's front
+          sci.add(new Mesh(ct_saltHeap(0.118, 0.05, 31).rotateZ(-HP).translate(0.028, 0.4, 0.07), saltMat));   // the salt in it
           const gr = new Mesh(new CylinderGeometry(0.035, 0.06, 0.45, 8).translate(0, -0.22, 0), saltMat); gr.position.set(0.06, 0.4, 0.07); gr.visible = false; sci.add(gr); W.grain = gr;   // the salt poured out (it falls, whatever the hand's turn: set upright each frame)
           W.held.R = sc;
           W.onBuild = (w) => {
@@ -3111,9 +3054,16 @@
       const courtGate = H2.doors(g, { axis: "x", cx: X, cz: Z + D / 2 - 0.5, y: FL, width: 10, height: 20, inward: 1, mat: M2.gateGold, open: 1.0, inset: 0.6 });    // to the court
       H2.doors(mokedDef, { axis: "x", cx: X, cz: ZN + 0.5, y: 13.5, width: 10, height: 20, inward: 1, mat: M2.gateGold, open: 0.25, inset: 0.6 }); // to the chel (the default reading) - MOKED_LEAVES_IN_441 (the user 26.11.2026, of the lots' demonstration: "תראה מה קורה" - opened, the leaves, twenty amot high, swung out over the landing and the way up to it): they open into the hall, over its inner steps
       {   // R. Yehuda's wicket "בתוך דלת הגדול של השער" (Tiferet Yisrael): a small door in one leaf of the court gate, 1.8 x 3.8 (model choice)
-        const wk = new MeshStandardMaterial({ color: 0x8a6420, metalness: 0.6, roughness: 0.4 });
+// WICKET_702 (29.12.2026): הפשפש - דלת קטנה של ממש בתוך הכנף: משקוף ומזוזות בולטים, לוחות במסגרת, טבעת וצירים, באותו הזהב (עד כאן - לוח חום חלק, מונח על פני הכנף)
         const leaf = courtGate.children[1];
-        if (leaf) { const wm = new Mesh(new BoxGeometry(1.8, 3.8, 0.52), wk); wm.position.set(2.45, 2.1, 0); wm.castShadow = true; leaf.add(wm); }
+        if (leaf) {
+          const wk = new Group(); wk.name = "mokedWicket"; wk.position.set(2.45, 0.1, 0);
+          const add = (q, x, y, z) => { const m = new Mesh(q, M2.gateGold); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; wk.add(m); };
+          add(new BoxGeometry(1.8, 3.8, 0.56), 0, 1.9, 0); add(tm_metalDoor(1.8, 3.8, 0.56).body, -0.9, 0, 0);
+          for (const sd of [-1, 1]) { add(new BoxGeometry(0.17, 4.0, 1.04), sd * 0.985, 2.0, 0); for (const y of [0.75, 3.05]) add(new CylinderGeometry(0.055, 0.055, 0.34, 14), 0.885, y, sd * 0.5); }
+          add(new BoxGeometry(2.3, 0.2, 1.12), 0, 3.98, 0);
+          leaf.add(wk);
+        }
         lbl("פשפש קטן — רבי יהודה (מידות א, ז)", X + 4, 22.1, Z + D / 2 + 3, 0.9);
       }
       // PISPASIN_A2 (the user's decisions 57, 64): "וראשי פספסין מבדילין בין קדש לחל" (Middot 1:6) - a switch,
@@ -3557,8 +3507,8 @@
           for (const y0 of NY0) {
             H2.box(rR, NDEP, NH, NZ1 - NZ0, M2.stoneLight, wallX + sx * NDEP / 2, y0, zc);                  // the niche filled back (the Rosh's reading)
             H2.box(rM, 1.1, 0.7, 1.4, M2.stoneSmooth, at(1.1), y0 - 1.2, zc);                               // the stone that stands out of the wall, under the bed
-            H2.box(rM, 0.62, 0.2, NZ1 - NZ0 - 0.1, clothM, wallX + sx * (NDEP / 2 + 0.02), y0, zc);        // the mattress, in the niche
-            H2.box(rM, 0.3, 0.14, 0.7, pillowM, wallX + sx * 0.3, y0 + 0.2, zc + 0.6);                       // the pillow
+            tm_put(rM, tm_pillowG(0.66, 0.24, NZ1 - NZ0 - 0.06, 3 + y0), clothM, wallX + sx * (NDEP / 2 + 0.02), y0, zc);        // the mattress, in the niche   // BED_702: מזרן וכר ממולאים (עד כאן תיבות)
+            tm_put(rM, tm_pillowG(0.42, 0.18, 0.72, 5 + y0), pillowM, wallX + sx * 0.32, y0 + 0.19, zc + 0.6);                       // the pillow
           }
           H2.box(rM, 1.9, 0.8, 1.4, M2.stoneSmooth, at(1.9), FL, zc);                                       // the stone to go up by from the floor
         }
@@ -4839,7 +4789,7 @@
         uv.needsUpdate = true;
       }
       {
-        const saltMat = new MeshStandardMaterial({ color: 0xe3e7ea, roughness: 0.45, metalness: 0.05, emissive: 0x1a1d20 });
+        const saltMat = HR.M.saltH;   // SALT_HEAP_702: גרגרים (עד כאן צבע חלק)
         const cone = new Mesh(ct_saltHeap(2.5, 2.4, 9157), saltMat);   // SALT_HEAP_700
         cone.position.set(74.5, 9.5, 60.5);
         cone.castShadow = cone.receiveShadow = true;
@@ -5810,14 +5760,16 @@
   }
 
 
-// SALT_HEAP_700: ערמת מלח של ממש (ראש מעוגל, שיפוע לא שווה) - 30-courts.js, לשכת המלח והמחילה
+// SALT_HEAP_700, SALT_HEAP_702 (29.12.2026): ערמת מלח של ממש - ראש מעוגל, שיפוע טבעי שמתרחב אל הרצפה, גבשושיות קלות וקו חיצון לא שווה (עד כאן הערמה הייתה מקופלת כמפית, מן הראש ולמטה)
   function ct_saltHeap(R, H, seed) {
-    const NR = 14, NA = 36, pos = [], idx = []; let sd = seed; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    const wob = []; for (let k = 0; k < NA; k++) wob.push(0.86 + 0.26 * rr());
-    const sm = (k) => (wob[(k + NA - 1) % NA] + 2 * wob[k] + wob[(k + 1) % NA]) / 4;
-    pos.push(0, H, 0);
-    for (let i = 1; i <= NR; i++) { const u = i / NR; for (let k = 0; k < NA; k++) { const a = k / NA * Math.PI * 2, r = R * u * sm(k), h = H * (1 - Math.pow(u, 1.6)) * (0.92 + 0.1 * rr()) * Math.pow(sm(k), 0.5); pos.push(Math.cos(a) * r, Math.max(0, h) + (i === NR ? 0 : 0.01 * rr()), Math.sin(a) * r); } }
-    for (let k = 0; k < NA; k++) idx.push(0, 1 + (k + 1) % NA, 1 + k);
-    for (let i = 1; i < NR; i++) for (let k = 0; k < NA; k++) { const a = 1 + (i - 1) * NA + k, b = 1 + (i - 1) * NA + (k + 1) % NA, c = 1 + i * NA + k, d = 1 + i * NA + (k + 1) % NA; idx.push(a, b, c, b, d, c); }
-    const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(pos, 3)); gg.setIndex(idx); gg.computeVertexNormals(); return gg;
+    const rn = tm_rnd(seed), NR = R > 0.8 ? 30 : 16, NA = R > 0.8 ? 72 : 36, P = [0, H, 0], U = [0, 0], I = [], A = [], W = [], cl = (v) => Math.max(0, Math.min(1, v)), E = 0.13, top = Math.sqrt(1 + E * E) - E;
+    for (let k = 2; k < 7; k++) A.push([k, rn() * 6.28, 0.075 / k * 2]);
+    for (let k = 0; k < 16; k++) { const f = 3 + k * 1.3, t = rn() * 6.28; W.push([Math.cos(t) * f, Math.sin(t) * f, rn() * 6.28, 0.034 / (1 + k * 0.34)]); }
+    const lump = (x, z) => { let v = 0; for (const [a, b, c, w] of W) v += w * Math.sin(a * x + b * z + c); return v; };
+    P[1] = H * (1 + lump(0, 0));
+    for (let i = 1; i <= NR; i++) { const u = i / NR; for (let k = 0; k < NA; k++) { const a = (k + (i & 1) * 0.5) / NA * Math.PI * 2; let o = 1; for (const [n, f, w] of A) o += w * Math.cos(n * a + f) * u; const x = Math.cos(a) * u * o, z = Math.sin(a) * u * o, c = 1 - (Math.sqrt(u * u + E * E) - E) / top;
+      P.push(x * R, i === NR ? 0 : Math.max(0, H * (Math.pow(cl(c), 1.12) + lump(x, z) * cl((1 - u) * 5))), z * R); U.push(x * R / 1.1, z * R / 1.1); } }
+    for (let k = 0; k < NA; k++) I.push(0, 1 + (k + 1) % NA, 1 + k);
+    for (let i = 1; i < NR; i++) for (let k = 0; k < NA; k++) { const a = 1 + (i - 1) * NA + k, b = 1 + (i - 1) * NA + (k + 1) % NA, c = a + NA, d = b + NA; if (i & 1) I.push(a, b, d, a, d, c); else I.push(a, b, c, b, d, c); }
+    const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(P, 3)); gg.setAttribute("uv", new Float32BufferAttribute(U, 2)); gg.setIndex(I); gg.computeVertexNormals(); return gg;
   }
