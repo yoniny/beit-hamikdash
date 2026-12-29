@@ -176,7 +176,7 @@
       // long as the rolls' parchment (0.82, 0.02 up - the roller's own); until now a piece apart, short of the rolls, its edges in the air
       D.sheet = mk(new PlaneGeometry(1, 0.82), sheetM, D.scroll); D.sheet.rotation.y = Math.PI / 2;
       // ---- the trumpets (silver)
-      D.trumpets = [0, 1].map(() => { const g = new Group(); G.add(g); const t = mk(new CylinderGeometry(0.03, 0.03, 1.7, 8), silverM, g); t.rotation.x = Math.PI / 2; t.position.z = 0.85; const b = mk(new ConeGeometry(0.16, 0.3, 14, 1, true), silverM, g); b.rotation.x = -Math.PI / 2; b.position.z = 1.8; g.rotation.order = "YXZ"; return g; });
+      D.trumpets = [0, 1].map(() => { const g = new Group(); G.add(g); mk(tm_trumpetG(1.9).rotateX(Math.PI / 2), tm_silver({ side: DoubleSide }), g); g.rotation.order = "YXZ"; return g; });   // (לאורך ‎+z, מן הפייה; TRUMPET_REAL_441 - אותה חצוצרה של ניסוך המים, ולא מוט ומשפך)
       // ---- THE PEOPLE: men and boys in the women's court round the bimah (as the rejoicing's, 57-add208.js), more on the Mount east of it;
       // the women on the balconies (57-add208.js - shown with the planks)
       D.crowd = new Group(); G.add(D.crowd);
@@ -225,10 +225,13 @@
     // ===== THE TIMES and the figures' places (on the bimah's floor: x from its west edge, the king's place)
     // HAKHEL_READ_702 (M-025, הסריקה הכללית; הכלל של יוני: ״שנייה ל־3 מילים״): חמש כתוביות, 135 מילים, התחלפו בעשרים וחמש השניות הראשונות. עכשיו ההתחלה (התקיעות והתקהלות
     // העם) ארוכה בארבע שניות כתובות, וכל מה שאחריה מתאחר באותה מידה; ושתי כתוביות קוצרו (הלשון המלאה - בכרטיס)
-    const T = { tr0: 0, bim: 13, pass0: 21, pD: 3.6, recv: 35.4, layT: 38.2, sit: 37.6, slide0: 37.9, slide1: 38.7, layS: 39.1, bless0: 41, read0: 45, rD: 5, close: 80, bless1: 81, end: 100 };
+    const T = { tr0: 0, bim: 13, pass0: 21, pD: 3.6, recv: 35.4, layT: 38.6, sit: 38.8, slide0: 39.0, slide1: 39.8, layS: 40.1, bless0: 41, read0: 45, rD: 5, close: 80, bless1: 81, end: 100 };
+    // HAKHEL_STEPS_702 (מעבר על כל ההדגמות, 29.12.2026): כל מי שזז על הבימה הולך. עד כאן ארבעת מוסרי הספר החליקו לאחור אל המעקה, זה דרך דרכו של זה ושל המלך; כל אחד התהפך ברגע אחד ממקבל לנותן;
+    // שני התוקעים נעלמו באמצע המבט; המלך רץ אל הכיסא, קפץ מעמידה לישיבה, והכיסא החליק אל השולחן לבדו. עכשיו: הפנייה הדרגתית; התוקעים יורדים במעלות המזרחיות ועומדים לרגליהן; ראש הכנסת עובר אל מאחורי
+    // הכיסא ודוחף אותו בשתי ידיו; המלך הולך ומתיישב; והאחרים הולכים אל המעקה אחריו, זה אחר זה. הסדר, הדרכים ומי דוחף את הכיסא - בחירת מודל
     // the five in a row along the bimah's north side, from the table westward: the chazan takes the scroll from the table, and it goes
     // from hand to hand to the king; he brings it back to the table (MODEL CHOICE)
-    const POS = () => { const y = Y0 + BH, z = -2.9; return { y, chz: [CX + 1.5, z], rosh: [CX + 0.25, z], seg: [CX - 1.0, z], hp: [CX - 2.25, z], king: [CX - 3.5, z] }; };
+    const POS = () => { const y = Y0 + BH, z = -3.2; return { y, chz: [CX + 1.5, z], rosh: [CX + 0.25, z], seg: [CX - 1.0, z], hp: [CX - 2.25, z], king: [CX - 3.5, z] }; };
     // the high priest's arms (hp-kit.js's: shoulder and elbow groups): a hand to a point of his frame (+z his face)
     const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _e = new Vector3(), _w2 = new Vector3(), qI = new Quaternion();
     const hpArm = (F, side, P) => {
@@ -289,39 +292,75 @@
       hideAll();
       const P = POS(), y = P.y, sit = SH.hakhelKing.mode !== "stand";
       // ---- the trumpets (the Rambam 3:4 "תוקעין בחצוצרות בכל ירושלים כדי להקהיל את העם"): two priests on the bimah, at its two east corners
-      if (t < T.pass0) {
+      const la = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;   // מזווית לזווית, בדרך הקצרה
+      // הולך בדרך P מן הרגע t0, v אמות בשנייה: פונה אליה לפני שהוא יוצא, פוסע, ובסופה פונה אל yaw1. yf - גובה הרצפה בכל נקודה
+      const goTo = (K, P, t0, v, yaw0, yaw1, yf) => {
+        const s = clamp((t - t0) * v, 0, P.len), mv = s > 0 && s < P.len, a = mv ? Math.min(1, s / 0.5, (P.len - s) / 0.5) : 0, q = FK.along(P, s), t1 = t0 + P.len / v, ph = s * Math.PI / 0.95;
+        let yw = la(yaw0, FK.yawAt(P, s, 0.55), win(t, t0 - 0.45, t0 + 0.1)); if (t > t1 - 0.25) yw = la(yw, yaw1, win(t, t1 - 0.25, t1 + 0.6));
+        stand(K, q[0], (yf ? yf(q[0]) : y) + Math.abs(Math.sin(ph)) * 0.035 * a, q[1], yw, 0); FK.stroll(K, ph, a);
+        return mv;
+      };
+      // TRUMPET_MOUTH_702: החצוצרה בשתי ידיו, במנוחה - זקופה לפני החזה, ובתקיעה - פייתה בפיו (עד כאן התחילה מידו הימנית, והפה תקע באוויר). bw: 0 במנוחה, 1 תוקע
+      const trHold = (K, i, bw) => {
+        const M = new Vector3(lerp(-0.05, 0, bw), lerp(1.5, (KK.HEAD_Y - 0.075) * KF.FS, bw), lerp(0.37, 0.235, bw)), a = lerp(1.38, 0.1, bw), dir = new Vector3(0, Math.sin(a), Math.cos(a));
+        for (const [sd, d] of [[RH, 0.28], [LH, 0.63]]) { const C = M.clone().addScaledVector(dir, d); FK.holdAt(K, sd, C, dir, K.arms[sd].S0.clone().sub(C), "grip"); }
+        const tr = D.trumpets[i]; tr.position.copy(toW(K, M, _p)); tr.rotation.set(-a, K.st.yaw, 0); tr.visible = true;
+      };
+      {
         D.tr.forEach((K, i) => {
           const z = i ? 3.6 : -3.6, x = CX + 3.6, yaw = Math.atan2(1, i ? 0.6 : -0.6);
+          // HAKHEL_STEPS_702: אחרי התקיעה האחרונה - אל המעלות המזרחיות, במורדן, ואל רגליהן, פניהם אל הבימה
+          const WT = D.trW || (D.trW = [-1, 1].map((g) => FK.way([[CX + 3.6, 3.6 * g], [CX + 4.2, 1.5 * g], [CX + 5.0, 0.95 * g], [CX + 9.2, 0.95 * g], [CX + 10.6, 1.9 * g]])));
+          if (t > T.bim + 2.2) {
+            goTo(K, WT[i], T.bim + 2.5, 2.2, yaw, -Math.PI / 2, (px) => y - 0.5 * clamp((px - CX - 5.3) / 0.6, 0, 6)); trHold(K, i, 0);
+            return;
+          }
           // TRUMPET_REST_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 14): בין תקיעה לתקיעה החצוצרה הורדה בבת אחת כלפי מטה, וקצה נכנס ברצפת הבימה
           // ובמעקה; וכל מעבר בין תקיעה למנוחה היה קפיצה. עכשיו במנוחה היא אחוזה זקופה (הפעמון למעלה), והמעבר אליה וממנה הדרגתי
           // (שליש שנייה). זמני התקיעות לא שונו
           const ph = t % 4, bw = t < T.bim + 2 ? win(ph, 0, 0.35) * (1 - win(ph, 2.6, 2.95)) * (1 - win(t, T.bim + 1.65, T.bim + 2)) : 0;
-          stand(K, x, y, z, yaw, 0);
-          reachL(K, RH, lerp(-0.15, -0.06, bw), lerp(KF.sy - 0.6, KF.sy + 0.1, bw), lerp(0.3, 0.38, bw), "grip");
-          if (bw > 0.02) reachL(K, LH, lerp(0.2, 0.05, bw), lerp(KF.sy - 0.5, KF.sy + 0.12, bw), lerp(0.3, 0.7, bw), "grip"); else rest(K, LH);
-          const tr = D.trumpets[i]; handW(K, RH, _p); tr.position.copy(_p); tr.rotation.set(lerp(-1.25, -0.25, bw), yaw, 0); tr.visible = true;
+          stand(K, x, y, z, yaw, 0); trHold(K, i, bw);
         });
       }
       // ---- the five on the bimah (from the scroll's taking to the reading); the high priest in his eight
       const chz = P.chz, rosh = P.rosh, seg = P.seg, hp = P.hp, kg = P.king, yawE = Math.PI / 2, yawW = -Math.PI / 2;
       // each faces the one he receives from (east) until it comes to him, then the one he gives to (west); the chazan turns to the table
-      const kk = t < T.pass0 ? -1 : Math.floor((t - T.pass0) / T.pD), face = (i) => (kk >= i ? yawW : yawE);
-      stand(D.chz, chz[0], y, chz[1], t < T.pass0 ? Math.PI - 0.5 : face(0), 0); stand(D.rosh, rosh[0], y, rosh[1], face(1), 0); stand(D.seg, seg[0], y, seg[1], face(2), 0);
+      const face = (i) => lerp(yawE, yawW, win(t, T.pass0 + i * T.pD, T.pass0 + i * T.pD + 1.0));   // (הפנייה - דרך אמצע הבימה)
+      stand(D.chz, chz[0], y, chz[1], t < T.pass0 ? Math.PI - 0.5 : yawW, 0); stand(D.rosh, rosh[0], y, rosh[1], face(1), 0); stand(D.seg, seg[0], y, seg[1], face(2), 0);
       rest(D.chz); rest(D.rosh); rest(D.seg);
       if (D.hp) { hpStand(D.hp, hp[0], y, hp[1], face(3)); hpRest(D.hp); }
       // after the king receives: the four step back to the west rail, by the steps; he brings the scroll to the table and lays it on it
-      const back = win(t, T.recv + 1.5, T.recv + 3.2), BACK = [[CX - 4.0, -3.7], [CX - 4.0, -2.4], [CX - 4.0, 2.4], [CX - 4.0, 3.7]];
-      if (back > 0) [D.chz, D.rosh, D.seg].forEach((K, i) => { const a = [chz, rosh, seg][i]; stand(K, lerp(a[0], BACK[i][0], back), y, lerp(a[1], BACK[i][1], back), yawE, 0); });
-      if (back > 0 && D.hp) hpStand(D.hp, lerp(hp[0], BACK[3][0], back), y, lerp(hp[1], BACK[3][1], back), yawE);
       // the king: from his place to the table (to read standing), or to his seat, back from the table (to read sitting); then the seat is
       // brought to the table with him (MODEL CHOICE)
-      const KW = sit ? [[kg[0], kg[1]], [CX - 0.75, -1.3], [CX - 0.75, 0]] : [[kg[0], kg[1]], [CX - 0.8, -1.3], [CX - 0.76, 0]], kw = win(t, T.recv + 1.0, (sit ? T.sit : T.layT) - 0.3);
-      const kpos = kw < 0.5 ? [lerp(KW[0][0], KW[1][0], kw * 2), lerp(KW[0][1], KW[1][1], kw * 2)] : [lerp(KW[1][0], KW[2][0], kw * 2 - 1), lerp(KW[1][1], KW[2][1], kw * 2 - 1)];
       const sx = sit ? lerp(SEAT_BACK, SEAT_SIT, win(t, T.slide0, T.slide1)) : SEAT_BACK;
       D.seat.position.x = sx;
+      // HAKHEL_STEPS_702: הדרכים. ראש הכנסת - אל מאחורי הכיסא לפני שהמלך מקבל, ואחרי שהכיסא במקומו - אל המעקה; הכהן הגדול, הסגן והחזן - אחרי שהמלך עבר, זה אחר זה
+      const WB = D.wayB || (D.wayB = { hp: FK.way([hp, [CX - 3.4, -1.9], [CX - 4.05, -0.6], [CX - 4.05, 1.6], [CX - 4.0, 3.7]]), seg: FK.way([seg, [CX - 2.8, -2.5], [CX - 4.0, -1.2], [CX - 4.05, 0.8], [CX - 4.0, 2.4]]),
+        chz: FK.way([chz, [CX - 0.6, -3.35], [CX - 4.0, -3.7]]), rosh: FK.way([rosh, [CX - 2.2, -2.75], [CX - 4.0, -2.4]]),
+        push: FK.way([rosh, [CX - 0.15, -1.75], [CX - 1.5, -1.32], [CX - 2.6, -0.95], [CX + SEAT_BACK - 1.3, 0]]), off: FK.way([[CX + SEAT_SIT - 1.3, 0], [CX - 2.7, -1.0], [CX - 4.0, -2.4]]) });
+      const B0 = sit ? T.slide1 - 0.1 : T.layT - 0.6;   // (ליושב - אחרי שהתיישב, שלא יעברו בינו לבין העין)
+      if (t > B0 - 0.5) { goTo(D.seg, WB.seg, B0 + 0.45, 2.6, yawW, yawE); goTo(D.chz, WB.chz, B0 + 1.1, 2.6, yawW, yawE); }
+      if (D.hp && t > B0 - 0.5) { const P = WB.hp, s = clamp((t - B0) * 2.6, 0, P.len), q = FK.along(P, s), t1 = B0 + P.len / 2.6; hpStand(D.hp, q[0], y + (s > 0 && s < P.len ? Math.abs(Math.sin(s * 3.3)) * 0.035 : 0), q[1], la(la(yawW, FK.yawAt(P, s, 0.55), win(t, B0 - 0.45, B0 + 0.1)), yawE, win(t, t1 - 0.25, t1 + 0.6))); }
+      if (!sit) { if (t > B0) goTo(D.rosh, WB.rosh, B0 + 0.75, 2.6, yawW, yawE); }
+      else if (t > T.slide1 + 0.3) goTo(D.rosh, WB.off, T.slide1 + 1.7, 2.2, yawE, yawE);
+      else if (t > T.recv - 3.1) {   // מאחורי הכיסא: ידיו על גבו, ודוחף
+        const at = goTo(D.rosh, WB.push, T.recv - 2.6, 2.2, yawW, yawE), g = win(t, T.recv + 0.3, T.recv + 1.0), mv = t > T.slide0 && t < T.slide1;
+        if (!at && t > T.recv + 0.25) { stand(D.rosh, CX + sx - 1.3, y, 0, yawE, 0.1 * g); FK.stroll(D.rosh, (sx - SEAT_BACK) * Math.PI / 0.6, mv ? 0.7 : 0);
+          for (const [sd, hz] of [[RH, 0.53], [LH, -0.53]]) {   // בשתי שפות הגב של הכיסא
+            const C = FK.toL(D.rosh, new Vector3(CX + sx - 0.57, y + 1.95, hz));
+            if (g > 0.98) FK.holdAt(D.rosh, sd, C, _q.set(0, 1, 0), new Vector3(sd * 0.3, -0.15, -1), "grip"); else { C.z -= 0.1; const h = FK.hangW(D.rosh.arms[sd]).lerp(C, g); reachL(D.rosh, sd, h.x, h.y, h.z, g > 0.7 ? "grip" : "rest"); }
+          } }
+      }
+      const KW = D.kingW || (D.kingW = FK.way([kg, [CX - 3.1, -2.0], [CX - 1.9, -1.55], [CX - 0.8, -1.2], [CX - 0.75, 0]]));
+      const kT = [T.recv + 0.65, (sit ? T.sit - 0.65 : T.layT) - 0.2], ks = KW.len * ((u) => (u < 0.15 ? u * u / 0.255 : u > 0.85 ? 1 - (1 - u) * (1 - u) / 0.255 : (u - 0.075) / 0.85))(clamp((t - kT[0]) / (kT[1] - kT[0]), 0, 1)), kq = FK.along(KW, ks), kpos = [kq[0], kq[1]], kMv = ks > 0.01 && ks < KW.len - 0.01;
+      const kYaw = la(la(yawE, FK.yawAt(KW, ks, 0.5), win(t, kT[0] - 0.1, kT[0] + 0.3)), yawE, win(t, kT[1] - 0.35, kT[1] + 0.05));
       const opn = t > T.bless0 - 0.8 && t < T.close + 0.8;   // the scroll open on the table (for the reading)
-      const kingStanding = !sit || t < T.sit, KS = t < T.layS ? D.kingSitH : opn ? D.kingSitTo : D.kingSitTc;
-      if (kingStanding) { stand(D.king, kpos[0], y + (kw > 0.01 && kw < 0.99 ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0), kpos[1], yawE, 0); rest(D.king); }
+      const kingStanding = !sit || t < T.sit, KS = t < T.layS - 0.3 ? D.kingSitH : opn ? D.kingSitTo : D.kingSitTc;
+      if (kingStanding) {
+        const sb = sit ? win(t, T.sit - 0.7, T.sit) : 0, ph = ks * Math.PI / 0.95;   // sb: מתיישב - מתכופף, והברכיים נכפפות
+        stand(D.king, kpos[0] - 0.13 * sb, y + (kMv ? Math.abs(Math.sin(ph)) * 0.035 : 0), kpos[1], kYaw, 0); FK.stroll(D.king, ph, kMv ? 1 : 0); rest(D.king);
+        if (sb > 0) FK.stoop(D.king, 0.3 * Math.sin(Math.PI * sb) + 0.08 * sb, 0.45 * sb);
+      }
       else { KS.visible = true; KS.position.set(CX + sx, y, CZ); KS.rotation.y = yawE; }
       // the seated king's hand (figure units: his face to +z, his left at +x) in the house's numbers - from his place and his turn, as
       // the kit's toW (HAKHEL_SIT_488: not from the drawn matrices - in a walk the warp has moved those already, and the scroll would be
@@ -334,6 +373,15 @@
         if (H === D.hp) { hpArm(D.hp, -1, new Vector3(-0.16, D.hp.A.sy - 0.4, 0.45)); hpArm(D.hp, 1, new Vector3(0.16, D.hp.A.sy - 0.4, 0.45)); return [hpW(D.hp, new Vector3(-0.16, D.hp.A.sy - 0.4, 0.5)), hpW(D.hp, new Vector3(0.16, D.hp.A.sy - 0.4, 0.5))]; }
         holdF(H, 0); return [handW(H, RH, new Vector3()), handW(H, LH, new Vector3())];
       };
+      // שתי ידיו לפניו, z אמות מחזהו; f: 0 - לצדי הגוף, 1 - שם. מחזירה את מקום הידיים (HAND_OVER_702)
+      const front = (H, z, f) => {
+        if (H === D.hp) {
+          const A = H.A; for (const sd of [-1, 1]) hpArm(H, sd, new Vector3(sd * (A.sx + 0.07), A.sy - (A.up + A.fo) * 0.98, 0.1).lerp(new Vector3(sd * 0.16, KF.sy - 0.45, z - 0.04), f));
+          return [hpW(H, new Vector3(-0.16, KF.sy - 0.45, z)), hpW(H, new Vector3(0.16, KF.sy - 0.45, z))];
+        }
+        for (const sd of [RH, LH]) { const h = FK.hangW(H.arms[sd]).lerp(new Vector3(sd * 0.2, KF.sy - 0.45, z), f); reachL(H, sd, h.x, h.y, h.z, f > 0.5 ? "grip" : "rest"); }
+        return [handW(H, RH, new Vector3()), handW(H, LH, new Vector3())];
+      };
       const TT = D.tblTop;
       // HAKHEL_WAIST_702: שתי ידיים אל עצי החיים של הספר המונח (hz - המרחק מן האמצע). f: 0 - אל השולחן, 1 - לפני החזה; g: 0 - עוד לצד הגוף; mn - הכפיפה הקטנה ביותר, במותניים.
       // scrollOf - הספר עצמו, בין שכיבה לאורך השולחן (0) לבין זקוף בידיו (1)
@@ -345,35 +393,36 @@
       const scrollOf = (K, f) => { const ax = new Vector3(Math.cos(TT.tilt), Math.sin(TT.tilt), 0).lerp(axisOf(K), f).normalize(); scrollAt(handW(K, RH, new Vector3()), handW(K, LH, new Vector3()), false, ax, lerp(0.7, 0.56, f)); };
       // HAKHEL_TAKE_488: the chazan goes round to the table's reader's side (the west), takes the scroll by its lower handles, lifts it
       // upright, and brings it to his place (until now he reached for it from his place, his back to the table)
-      const TK = { go0: T.bim + 4, go1: T.bim + 5.4, lift: T.bim + 6.3, up: T.bim + 6.8, back1: T.pass0 - 0.15 }, CHW = [[chz[0], chz[1]], [CX - 0.6, CZ - 2.1], [CX - 0.6, CZ]];
-      const walkP = (K, pts, u, yawEnd) => { const P = FK.way(pts), q = FK.along(P, u * P.len), mv = u > 0.001 && u < 0.999; stand(K, q[0], y + (mv ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0), q[1], mv || yawEnd == null ? q[2] : yawEnd, 0); };
+      const TK = { go0: T.bim + 2.4, go1: T.bim + 4.6, lift: T.bim + 5.2, up: T.bim + 6.0, back1: T.pass0 - 0.1 }, CHW = [[chz[0], chz[1]], [CX + 1.2, CZ - 2.2], [CX - 0.5, CZ - 2.15], [CX - 0.6, CZ]];
+      // HAKHEL_STEPS_702: בקצב של הליכה (עד כאן - ריצה), בלי לעבור דרך ראש הכנסת, ובפניות הדרגתיות. ta, tb - כמה לפני היציאה ואחרי ההגעה הוא פונה
+      const walkP = (K, P, t0, t1, yawA, yawB, ta, tb) => { const u = clamp((t - t0) / (t1 - t0), 0, 1), d = u * P.len, a = Math.min(1, d / 0.5, (P.len - d) / 0.5), q = FK.along(P, d), ph = d * Math.PI / 0.95;
+        stand(K, q[0], y + Math.abs(Math.sin(ph)) * 0.035 * a, q[1], la(la(yawA, FK.yawAt(P, d, 0.5), win(t, t0 - ta, t0 + 0.4)), yawB, win(t, t1 - 0.3, t1 + tb)), 0); FK.stroll(K, ph, a); };
+      const CHP = D.chP || (D.chP = [FK.way(CHW), FK.way(CHW.slice().reverse())]);
       if (t < TK.lift) scrollLie(false);
-      if (t >= TK.go0 && t < T.pass0) {
-        if (t < TK.go1) { walkP(D.chz, CHW, win(t, TK.go0, TK.go1), yawE); rest(D.chz); }
+      if (t >= TK.go0 - 0.4 && t < T.pass0) {
+        if (t < TK.go1) walkP(D.chz, CHP[0], TK.go0, TK.go1, Math.PI - 0.5, yawE, 0.4, 0.4);
         else if (t < TK.up) {
-          stand(D.chz, CX - 0.6, y, CZ, yawE, 0);
+          walkP(D.chz, CHP[0], TK.go0, TK.go1, Math.PI - 0.5, yawE, 0.4, 0.4);
           // facing east his right hand is at +z: each hand to the lower handle on its side; lifted, to before his chest
           const f = win(t, TK.lift, TK.up); handsTo(D.chz, 0.135, f, win(t, TK.go1, TK.go1 + 0.5), 0.2);
           if (t >= TK.lift) scrollOf(D.chz, f);
-        } else { walkP(D.chz, [CHW[2], CHW[1], CHW[0]], win(t, TK.up, TK.back1), yawW); holdF(D.chz, 0); scrollAt(handW(D.chz, RH, new Vector3()), handW(D.chz, LH, new Vector3()), false, axisOf(D.chz)); }
+        } else { walkP(D.chz, CHP[1], TK.up, TK.back1, yawE, yawW, 0, 0.1); holdF(D.chz, 0); scrollAt(handW(D.chz, RH, new Vector3()), handW(D.chz, LH, new Vector3()), false, axisOf(D.chz)); }
       } else if (t >= T.pass0 && t < T.recv + 0.6) {
         // from hand to hand: the giver holds it out, the receiver's hands come to it; "המלך עומד ומקבל". The receiver faces east: his
         // right hand at +z (HAKHEL_HANDS_488 - until now each hand went to the other side, the arms crossed)
-        const g = holders[k], r = holders[Math.min(4, k + 1)];
-        const gh = grip(g), mid = gh[0].clone().add(gh[1]).multiplyScalar(0.5);
-        if (u > 0.45 && r !== g) {
-          const f = win(u, 0.45, 0.8), tgt = mid.clone();
-          if (r === D.hp) { hpArm(D.hp, -1, new Vector3(-0.2, D.hp.A.sy - 0.35, 0.55 + 0.2 * f)); hpArm(D.hp, 1, new Vector3(0.2, D.hp.A.sy - 0.35, 0.55 + 0.2 * f)); }
-          else { reach(r, RH, tgt.clone().add(new Vector3(0, 0, 0.2)), "grip"); reach(r, LH, tgt.clone().add(new Vector3(0, 0, -0.2)), "grip"); }
-        }
-        const hand = u > 0.85 && r !== g ? grip(r) : gh;
-        scrollAt(hand[0], hand[1], false, axisOf(u > 0.85 && r !== g ? r : g));
-      } else if (t >= T.recv + 0.6 && kingStanding && t < T.layT) {
+        // HAND_OVER_702 (מעבר על כל ההדגמות, 29.12.2026): הנותן מושיט, ידי המקבל עולות אליו, ורק כשהן על עצי החיים הנותן מרפה והמקבל מקרב את הספר אל חזהו. עד כאן קפצו ידיו אל הספר, והספר קפץ
+        // כשתי חמישיות אמה מן האחד אל האחר
+        const g = holders[k], r = holders[Math.min(4, k + 1)], last = r === g, got = !last && u >= 0.74;
+        let hand = got ? front(g, 0.62, 1 - win(u, 0.76, 1)) : front(g, 0.42 + (last ? 0 : 0.2 * win(u, 0.3, 0.56)), 1);
+        if (!last && u > 0.4) { const q = front(r, got ? 0.62 - 0.2 * win(u, 0.76, 1) : 0.62, win(u, 0.4, 0.68)); if (got) hand = q; }
+        scrollAt(hand[0], hand[1], false, axisOf(got ? r : g));
+      } else if (t >= T.recv + 0.6 && kingStanding && (sit || t < T.layT)) {
         // the king carries it to the table (standing), or to his seat
-        const gh = grip(D.king); scrollAt(gh[0], gh[1], false, axisOf(D.king));
+        holdF(D.king, sit ? 0.39 * win(t, T.sit - 0.7, T.sit) : 0); scrollAt(handW(D.king, RH, new Vector3()), handW(D.king, LH, new Vector3()), false, axisOf(D.king));
       } else if (!kingStanding && t < T.layS) {
         // seated, the scroll upright between his hands
         scrollAt(sitHand(-0.15, 0.65, 0.31, new Vector3()), sitHand(0.15, 0.65, 0.31, new Vector3()), false);   // (his hands on its lower handles)
+        const f = win(t, T.layS - 0.7, T.layS); if (f > 0) { const p0 = D.scroll.position.clone(), q0 = D.scroll.quaternion.clone(); scrollLie(false); const p1 = D.scroll.position.clone(), q1 = D.scroll.quaternion.clone(); D.scroll.position.lerpVectors(p0, p1, f); D.scroll.quaternion.copy(q0.slerp(q1, f)); }   // HAND_OVER_702: מונח על השולחן בהדרגה
       } else if (t >= T.recv + 0.6) {
         // on the table: laid down along it, opened; the king reads standing before it, his hands at the lower handles (facing east his
         // right hand is at +z), or sitting on his seat, his forearms on the table (the switch)
@@ -390,7 +439,7 @@
         const top = D.crown ? D.crown.position.y + 0.32 : 3.2;
         const put = (sp, x, yy, z, up, stem) => { sp.position.set(x, yy, z); sp.visible = true; if (stem) { stem.visible = up > 0.3; stem.position.set(x, yy - up + 0.06, z); stem.scale.set(0.035, up - 0.04, 1); } };
         // (each a little higher than his neighbour, so that the tags of the five standing side by side do not cover one another)
-        [[D.chz, D.tags.chz, back > 0.5 ? 1.1 : 0] /* TAGS_BACK_700 (ממצא 11): כשהארבעה עומדים אצל המעקה המערבי, מאחורי המלך הקורא, שלט החזן עולה מעל שלט ראש הכנסת - במבט הקריאה הוא נגע בשלט ״המלך״ */, [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], [D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z, up, sp === D.tags.chz ? D.stems.chz : sp === D.tags.rosh ? D.stems.rosh : null); });
+        [[D.chz, D.tags.chz, t > B0 + 2 ? 1.1 : 0] /* TAGS_BACK_700 (ממצא 11): כשהארבעה עומדים אצל המעקה המערבי, מאחורי המלך הקורא, שלט החזן עולה מעל שלט ראש הכנסת - במבט הקריאה הוא נגע בשלט ״המלך״ */, [D.rosh, D.tags.rosh, 0.55], [D.seg, D.tags.seg, 0], [D.king, D.tags.king, 0.3], ...(t < T.bim + 2.2 ? [[D.tr[0], D.tags.tr[0], 0], [D.tr[1], D.tags.tr[1], 0]] : [])].forEach(([K, sp, up]) => { if (K.G.visible && K.st) put(sp, K.st.x, K.st.y + top + up, K.st.z, up, sp === D.tags.chz ? D.stems.chz : sp === D.tags.rosh ? D.stems.rosh : null); });
         if (D.hp && D.hp.g.visible && D.hp.st) put(D.tags.hp, D.hp.st.x, D.hp.st.y + top + 0.95, D.hp.st.z, 0.95, D.stems.hp);
         for (const KS of [D.kingSitH, D.kingSitTo, D.kingSitTc]) if (KS.visible) put(D.tags.king, KS.position.x + Math.sin(KS.rotation.y) * 0.42, KS.position.y + (KS.userData.top || 3) + 0.18, KS.position.z + Math.cos(KS.rotation.y) * 0.42);
       }
@@ -425,6 +474,8 @@
       const wide = [[CX - 49, Y0 + 30, CZ - 42], [CX + 7, Y0 + 2, CZ]], wide2 = [[CX - 43, Y0 + 24, CZ + 30], [CX + 4, Y0 + 3, CZ]], bim = [[CX - (o.bimBack || 14), y + 6, CZ - 13], [CX, y + 1, CZ]];   // LESSER_FULL_603: o.bimBack - כמה ממערב לבימה עומדת העין הזאת (בבית שני: לשכת הסנהדרין המוגדלת מגיעה עד שם)
       const take = [[CX - 4.5, y + 4.0, CZ - 8.0], [CX + 0.2, y + 1.6, CZ - 0.5]];   // the chazan takes the scroll from the table (HAKHEL_TAKE_488)
       const pass = [[CX - 1, y + 3.4, -10.5], [CX - 1, y + 1.9, -2.9]], recv = [[CX - 2.0, y + 3.2, -9.5], [CX - 2.6, y + 2.0, -2.4]];
+      // HAKHEL_STEPS_702: מצפון־מערב רואים את המלך הולך אל הכיסא ומתיישב, ואת ראש הכנסת דוחף (ממול הסתירו אותם הכהן הגדול והסגן); ומשם העין סובבת בצפון הבימה, מחוצה לה, אל מבט הקריאה
+      const sitV = [[CX - 9, y + 4.2, -7.6], [CX - 1.3, y + 1.7, -0.6]], round = [[CX + 1, y + 4.6, -10.4], [CX - 0.8, y + 1.8, -0.3]];
       const read = [[CX + 9.5, y + 4.0, 3.5], [CX - 0.6, y + 1.9, 0]], read2 = [[CX + 8, y + 5.5, -7], [CX - 0.4, y + 1.8, 0]], end = [[CX - 51, Y0 + 36, CZ + 24], [CX + 7, Y0, CZ]];
       // HAKHEL_READ_700 (בדיקת ההדגמות, סבב 7.0.0, ממצא 4: בזמן קריאת המלך המבט עמד פעמיים - כ־17 וכ־13 שניות כתובות - והדמויות עומדות,
       // כך שרק הכתובית התחלפה): בכל אחד משני המבטים של הקריאה העין נעה לאט, בקשת קצרה סביב השולחן. הזמנים והכתוביות לא שונו, ואין פעולה חדשה של הדמויות
@@ -434,8 +485,8 @@
       // HAKHEL_OPEN_702 (סריקת ההדגמות, M-036): o.open - שני מבטי הפתיחה, כשבבית הזה עומד בניין בין העין הרגילה לבין הבימה (בבית ראשון - גג לשכת הסנהדרין שעל פתח העזרה מילא את תחתית התמונה)
       const op0 = o.open ? [o.open[0], wide[1]] : wide, op1 = o.open ? [o.open[1], wide2[1]] : wide2;
       return [
-        [0, ...op0], [T.bim - 1, ...op1], [T.bim + 3, ...bim], [T.bim + 4.6, ...take], [T.pass0 - 0.4, ...take], [T.pass0 + 1.5, ...pass], [T.pass0 + 3 * T.pD, ...passB], [T.recv, ...recv], [T.sit + 1, ...recv],
-        [T.bless0 + 2, ...read], [T.read0 + 3 * T.rD, ...readB], [T.read0 + 4.5 * T.rD, ...read2], [T.close + 1, ...read2B], [T.bless1 + 9, ...read], [T.end - 6, ...wide2], [T.end, ...end]
+        [0, ...op0], [T.bim - 1, ...op1], [T.bim + 3, ...bim], [T.bim + 4.6, ...take], [T.pass0 - 0.4, ...take], [T.pass0 + 1.5, ...pass], [T.pass0 + 3 * T.pD, ...passB], [T.recv, ...recv], [T.recv + 0.4, ...recv], [T.recv + 1.9, ...sitV], [T.sit + 1.5, ...sitV], [T.bless0 + 1, ...round],
+        [T.bless0 + 2.9, ...read], [T.read0 + 3 * T.rD, ...readB], [T.read0 + 4.5 * T.rD, ...read2], [T.close + 1, ...read2B], [T.bless1 + 9, ...read], [T.end - 6, ...wide2], [T.end, ...end]
       ];
     };
     // ===== START, STOP

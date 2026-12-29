@@ -224,6 +224,7 @@
     // a lul of the upper storey into the Holy of Holies (shared/frag/omanin.js; Middot 4:5 is this house's own mishnah). The demonstration's
     // lul stands near the east end of the north wall (model choice); the storey's three lulin over the middle (50-heichal.js) stay as they are
     omaninSetup(ctx2, { x: -48.2, floor: LV.HEI, devirHeight: false,
+      kit: (G) => (typeof tm_figKit === "function" && ctx2.shared.priestKit ? tm_figKit(ctx2, ctx2.shared.priestKit, G) : null),   // OMANIN_HANDS_702
       lastCap: "״ויבאו הכהנים לפנימה בית ה׳ לטהר ויוציאו את כל הטומאה״ (דברי הימים ב כט, טז) — הפסוק שמביאה התוספתא",
       fig: () => {
         const f = figure(mRobe, true, 6);

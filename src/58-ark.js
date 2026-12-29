@@ -241,6 +241,21 @@
   // front of its leg as low as it reached.
   // HAND_A2: an arm's hand (ark_priestFig without a waist) closed round the staff, or at rest
   const _ahq = new Quaternion(), _ahq2 = new Quaternion(), _ahp = new Vector3(), _ahX = new Vector3(1, 0, 0), _ahY = new Vector3(0, 1, 0);
+  // MECH_TAP_702: כמו ark_staffFit, למוט בכל מקום ובכל כיוון - תנוחת הזרוע שבה היד הסגורה אוחזת מוט העובר בנקודה T בכיוון Ax (במערכת lean של הדמות) -> { v, psi, beta, miss }
+  function ark_gripFit(side, T, Ax) {
+    const key = side + "|" + [T.x, T.y, T.z, Ax.x, Ax.y, Ax.z].map((v) => v.toFixed(2)).join(","), C = ark_gripFit.c || (ark_gripFit.c = {});
+    if (C[key]) return C[key];
+    const K = ark_kit(), P = ark_kitArms().P, G = K.handAt(side, "gripW"), AXv = K.handAt(side, "gripWAx"), mS = new Matrix4(), mE = new Matrix4(), mH = new Matrix4(), mB = new Matrix4(), eu = new Euler(), c = new Vector3(), a = new Vector3();
+    const err = (x) => {
+      mS.makeRotationFromEuler(eu.set(x[0], 0, side * x[1])).setPosition(side * P.sx, P.sy, 0); mE.makeRotationX(x[2]).setPosition(0, -P.up, 0);
+      mH.makeRotationY(x[3]).setPosition(0, -P.fo, 0).multiply(mB.makeRotationX(x[4])); const m = mS.multiply(mE).multiply(mH);
+      c.copy(G).applyMatrix4(m); a.copy(AXv).transformDirection(m); const d = a.dot(Ax);
+      return c.distanceToSquared(T) * 4000 + (1 - d * d) * 30 + 0.05 * ((x[0] + 0.7) ** 2 + (x[1] - 0.05) ** 2 + (x[2] + 0.7) ** 2) + 0.1 * x[3] * x[3] + 40 * Math.max(0, x[2]) ** 2 + 40 * Math.max(0, -x[2] - 2.4) ** 2 + 60 * Math.max(0, Math.abs(x[4]) - 0.8) ** 2 + 60 * Math.max(0, Math.abs(x[3]) - 1.9) ** 2;
+    };
+    const solve = (x0) => { let x = x0.slice(), e = err(x); for (const st of [0.4, 0.2, 0.1, 0.05, 0.02, 0.01, 0.004]) for (let it = 0; it < 60; it++) { let mv = false; for (let k = 0; k < 5; k++) for (const sg of [1, -1]) { const y = x.slice(); y[k] += sg * st; const ey = err(y); if (ey < e) { x = y; e = ey; mv = true; } } if (!mv) break; } return { x, e }; };
+    let best = null; for (const s0 of [[-0.6, 0.1, -0.6], [-0.2, 0.3, -1.2], [-1.0, 0, -0.3]]) for (const p0 of [0, 0.9, -0.9, 1.7, -1.7]) for (const b0 of [0, 0.5, -0.5]) { const r = solve([...s0, p0, b0]); if (!best || r.e < best.e) best = r; }
+    err(best.x); return (C[key] = { v: best.x.slice(0, 3), psi: best.x[3], beta: best.x[4], miss: c.distanceTo(T), tilt: Math.acos(Math.min(1, Math.abs(a.dot(Ax)))) });
+  }
   function ark_staffHand(A2, on, fit) {
     const KG = ark_kitArms();
     if (!A2 || !A2.hand || !KG.gripP) return;
@@ -698,6 +713,10 @@
         g.add(p.g);
         P.push(p);
       }
+      // ARK_SET_DOWN_702 (מעבר על כל ההדגמות, 29.12.2026): הם מורידים את הארון אל האבן בידיהם. עד כאן הרפו מן הבדים ברגע שהתחיל לרדת, והוא ירד לבדו. מן הרגע הזה - אותם ארבעה בדמויות שמתכופפות
+      // מן המותניים (fig-kit): שתי הידיים בבד עד שהארון על האבן, ואז מרפים, מזדקפים ויוצאים לאחוריהם. עמידתם ואחיזתם - בחירת מודל
+      D.FK = typeof tm_figKit === "function" ? tm_figKit(ctx, ark_kit(), g) : null;
+      if (D.FK) P.forEach((p, i) => { p.K = D.FK.kohen([3, 1, 6, 4][i % 4], "arkPriest", null, { waist: true }); });
       // the extending staffs: in the house's sloping group, as the model's own (the same shear) - they grow to them
       const slope = ctx.shared.houseSlope && ctx.shared.houseSlope.group;
       const ext = [-1, 1].map((s) => { const m = new Mesh(sg, A.staffMat); m.position.set(0, A.y0 + A.h / 2, s * A.staffZ); m.visible = false; m.castShadow = true; (slope || g).add(m); return m; });
@@ -842,10 +861,28 @@
       p.fr.position.z = -0.17 * sw;
       void FS;
     };
+    const setDown = (p, t, sy, LET) => {   // ARK_SET_DOWN_702: כהן אחד, מן הרגע שהארון במקומו; sy - גובה הבד
+      const FK = D.FK, K = p.K, sd = p.side, WEST = -Math.PI / 2, u = t - T.lower1 - LET;
+      if (u <= 0) {
+        const x = AX + (p.front ? -1.6 : 1.6), z = p.s * 1.1, up = ease((t - T.lower1) / LET), on = ease((t - T.enter1) / 0.4), H = [[sd, new Vector3(x - 0.42, sy, p.s * A.staffZ)], [-sd, new Vector3(x - 0.72, sy, p.s * A.staffZ)]];
+        FK.stand(K, x, floorAt(x), z, WEST, 0); FK.stoopFor(K, on < 1 ? H.slice(0, 1) : H, 1 - up);
+        for (const [h, P] of H) {
+          const w = (h === sd ? 1 : on) * (1 - up), C = FK.toL(K, P);
+          if (w > 0.97) FK.holdAt(K, h, C, new Vector3(0, 0, 1).applyAxisAngle(new Vector3(1, 0, 0), -(K.bw ? K.bw.th : 0)), K.arms[h].S0.clone().sub(C), "gripW");
+          else { const q = FK.hangW(K.arms[h]).lerp(C, w); FK.reachL(K, h, q.x, q.y, q.z, w > 0.6 ? "gripW" : "rest"); }
+        }
+        return;
+      }
+      const d = p.v * (u < 1 ? (u * u) / 2 : u - 0.5), [px, pz, , done] = pathAt(p, d);
+      FK.stand(K, px, floorAt(px) + (done ? 0 : Math.abs(Math.sin(d * Math.PI / 0.95)) * 0.03), pz, WEST, 0);   // EXIT_BACK_304: פניו אל הקודש, ומהלך לאחוריו
+      FK.stroll(K, -d * Math.PI / 0.95 + (p.front ? 0 : Math.PI), done ? 0 : Math.min(1, u / 0.3));
+    };
     D.apply = (t) => {
       if (!D.built) return;
       // the ark
-      const ax = arkX(t), moving = (t > 0.05 && t < T.walk1 - 0.05) || (t > T.open1 + 0.05 && t < T.enter1 - 0.05) ? 1 : 0;
+      // DOORS_PRESS_702 (מעבר על כל ההדגמות, 29.12.2026): ב״דבקו שערים״ הם דוחקים בשערים - ראשי הבדים נוגעים בהם, והשערים נעים בכל דחיפה ואינם נפתחים (עד כאן רעדו השערים לבדם, מהר, ואיש לא נגע בהם)
+      const press = t > 19.8 && t < 23.4 ? Math.abs(Math.sin((t - 19.8) * Math.PI * 1.667)) * Math.min(1, (t - 19.8) / 0.4, (23.4 - t) / 0.4) : 0;
+      const ax = arkX(t) - 0.08 * press, moving = (t > 0.05 && t < T.walk1 - 0.05) || (t > T.open1 + 0.05 && t < T.enter1 - 0.05) ? 1 : 0;
       const dist = X0 - ax, ph = (dist * Math.PI) / 0.85;
       const bob = Math.abs(Math.cos(ph)) * 0.035 * moving;
       const carryY = floorAt(ax) + SH - A.h / 2 + bob;
@@ -861,10 +898,13 @@
       for (const m of D.ext) { m.visible = ex; m.position.x = (x0 + x1) / 2; m.scale.x = x1 - x0; }
       // the doors
       const c01 = t < T.open0 ? 1 : 1 - ease((t - T.open0) / (T.open1 - T.open0));
-      const sh = t > 19.8 && t < 23.4 ? 0.022 * Math.abs(Math.sin(t * 2 * Math.PI * 2.6)) * Math.min(1, (t - 19.8) / 0.4, (23.4 - t) / 0.4) : 0;
+      const sh = 0.02 * press;
       doors(c01, sh);
       // the priests
+      const LET = 0.6, late = !!D.FK && t > T.enter1;   // ARK_SET_DOWN_702: LET - ההרפיה וההזדקפות
       for (const p of D.P) {
+        p.g.visible = !late; if (p.K) p.K.G.visible = late;
+        if (late) { setDown(p, t, (set ? endY : ay) + A.h / 2, LET); continue; }
         if (t <= T.lower1) {
           const px = ax + (p.front ? -1.6 : 1.6), pz = p.s * 1.1;
           p.g.position.set(px, floorAt(px), pz);
@@ -908,7 +948,7 @@
     const mkKeys = () => {
       const keys = [[0, [36, 17.5, 3.5], [13, 15.2, 0]], [3.5, [26, 16.8, 2.4], [7, 14.8, 0]]];
       for (const tk of [6, 8.5, 11, 13.5, 16, 18.4]) { const ax = arkX(tk); keys.push([tk, E(ax + 9.5, 6.8, 1.6), E(ax - 7, 3.4, 0)]); }
-      const DOORV = [E(-33.5, 4.6, 4.2), E(-44.4, 7.5, -0.8)];
+      const DOORV = [E(-31.6, 5.0, 4.6), E(-44.4, 4.6, -0.7)];   // ARK_SET_DOWN_702: מעט רחוק ונמוך יותר - הכהנים והארון מעל הכתובית (עד כאן היא כיסתה אותם)
       const KX = ARK_KIYOR.x, KY = ark_kiyorY(LV) + 3;   // KIYOR_RALBAG_208: the king kneels on the platform's top
       keys.push([T.walk1, DOORV[0], DOORV[1]], [23.5, DOORV[0], DOORV[1]],
         [24.6, [-14, F + 9.5, 0.6], [10, F + 10, 0]], [25.6, [6, 22.5, 0.4], [40, 22, 3]], [26.6, [30, 26, 4], [62, 20, 6]],
@@ -917,7 +957,7 @@
         [35.5, [KX - 1, KY + 3.6, 9.5], [KX, KY + 1.4, 0]], [38.8, [KX + 6.5, KY + 4, 8], [KX, KY + 1.4, 0]],
         [42.0, [KX + 7, KY + 3.5, 2.5], [60, KY + 3, 0]], [47.6, [KX + 7, KY + 3.9, 1.0], [55, KY + 3.5, 0]],
         [49.4, [99, 33, 6], [60, 20, 0]], [50.5, [70, 30, 8], [40, 21, 3]], [51.6, [38, 26, 3], [8, 20, 0]], [52.7, [8, 21.5, 0.4], [-20, 19, 0]],
-        [T.open0, E(-33.5, 4.6, 4.2), E(-44.4, 7.5, -0.8)], [57.5, E(-33.5, 7.8, 1.6), E(-50, 5, 0)], [61.5, E(-37, 7.4, 1.8), E(-57, 4.2, 0)],
+        [T.open0, ...DOORV], [57.5, E(-33.5, 7.8, 1.6), E(-50, 5, 0)], [61.5, E(-37, 7.4, 1.8), E(-57, 4.2, 0)],
         [T.lower1, E(-37, 7.4, 1.8), E(-57.5, 3.5, 0)], [66.0, E(-34, 7.6, 4.8), E(-52, 3.8, 0)], [69.0, E(-29, 8.4, 5.6), E(-50, 3.6, 0)],
         [70.5, E(-24, 9.2, 5.0), E(-46, 4.5, 0)], [T.cloud0, [-9, F + 11, 1.5], [-34, F + 8, 0]], [74.5, [6, 22.5, 0.5], [-30, 18, 0]],
         [76.5, [22, 18.6, 0.2], [-20, 17.6, 0]], [T.end, [22, 18.6, 0.2], [-20, 17.6, 0]]);
@@ -1042,6 +1082,7 @@
     Object.assign(ctx.shared.arkGates, { demo, stop, T, at: (t) => { build(); if (!D.saved) { D.wantOff = !(ctx.ui && typeof ctx.ui.cloudOn === "function" && ctx.ui.cloudOn()); D.cloudWas = !D.wantOff; enter(); } D.apply(t); }, leave: () => leave(), isRunning: () => D.run });
     // OMANIN_461: the craftsmen's demonstration (shared/frag/omanin.js)
     omaninSetup(ctx, { x: -47.2, floor: LV.HEI, devirHeight: true,
+      kit: (G) => (typeof tm_figKit === "function" && typeof ark_kit === "function" ? tm_figKit(ctx, ark_kit(), G) : null),   // OMANIN_HANDS_702
       lastCap: "וכן בבית ראשון: ״ויבאו הכהנים לפנימה בית ה׳ לטהר״ (דברי הימים ב כט, טז) — הפסוק שמביאה התוספתא",
       fig: () => { const P = ark_priestFig(7, false); return { g: P.g, work: (on, t) => { const ph = t * 5.2;
         ark_setArm(P.L, on ? [-1.25 + 0.18 * Math.sin(ph), 0.12, -0.55 + 0.25 * Math.sin(ph * 0.5)] : [0.05, 0.08, -0.15], 1);

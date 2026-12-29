@@ -1362,27 +1362,22 @@
         }
         // a Levite with a lyre at the spring (p. 12: "ושרים כהללים כל מעיני בך")
         const lev = new Group(); DG.add(lev); lev.visible = false;
-        PP.crowd(lev, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "shiloachLevite" });
-        {
-          const wood = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), str = new MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.4 });
-          const L = new Group(); L.position.set(0.0, 1.95, 0.72); L.rotation.x = -0.35; L.scale.setScalar(1.8); lev.add(L);   /* LEVI_LYRE_503 (יוני, 13.12.2026, על בית ראשון: ״אין לו כינור וגם אינו נראה כלוי״ - כאן כמותו): הכינור לפני החזה, גדול פי 1.8; עד עכשיו בגובה המותניים, בתוך הגלימה */
-          const arm = (sx) => { const c = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(sx * 0.12, 0, 0), new Vector3(sx * 0.2, 0.25, 0), new Vector3(sx * 0.16, 0.5, 0)]), 8, 0.02, 5, false), wood); L.add(c); };
-          arm(-1); arm(1);
-          const bar = new Mesh(new CylinderGeometry(0.018, 0.018, 0.4, 6).rotateZ(Math.PI / 2), wood); bar.position.y = 0.5; L.add(bar);
-          const box = new Mesh(new BoxGeometry(0.3, 0.1, 0.06), wood); L.add(box);
-          for (let k = -3; k <= 3; k++) { const sm = new Mesh(new CylinderGeometry(0.003, 0.003, 0.46, 3), str); sm.position.set(k * 0.03, 0.26, 0.02); L.add(sm); }
-        }
+        // LEVI_HANDS_702 (מעבר על כל ההדגמות, 29.12.2026): הכינור בידיו - השמאלית בזרוע הכינור, והימנית על המיתרים (עד כאן צף לפני החזה, והידיים בתנוחת עמידה). LEVI_LYRE_503 (יוני, 13.12.2026, על בית
+        // ראשון: ״אין לו כינור וגם אינו נראה כלוי״): הכינור גדול מעט מן הרגיל, שייראה
+        const musOf = (g, pts, y, kind, tone, name, k) => {
+          const cr = PP.crowd(g, pts, { y, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone, exact: true, arms: false, name }), cw = cr && cr.userData ? cr.userData.crowd : null;
+          musOf.kit = musOf.kit || tm_musicKit(ctx2, new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), tm_silver());
+          return musOf.kit.set(g, pts.map((p, i) => ({ x: p[0], y, z: p[1], yaw: p[2], kind, cw, ci: i, skin: tone(i), k })), 0xe9e3d3);
+        };
+        const levMus = musOf(lev, [[0, 0, 0]], 0, "lyre", () => 2, "shiloachLevite", 1.35);
         // the Levites on the duchan with the song of the day, flutes among them (Arachin 2:3, 84:9: "ובשנים עשר יום בשנה החליל מכה לפני המזבח... ובשמונת ימי
         // החג, ולא היה מכה באבוב של נחשת אלא באבוב של קנה"; Tamid 7:3 "ודברו הלוים בשיר"); their places as the morning's singers', south of the middle
         const duch = new Group(); DG.add(duch); duch.visible = false;
         const LZ = [3.6, 6.0, 8.4, 10.8, 13.2, 15.6, 18.0], flutes = [1, 3, 5];   // CHAMBERS_EAST_N2: z 20.4 (the eighth) stood where the chavitin makers' chamber is now (z 19.5..28.5)
         const yD = groundY(86.3, 6, 20);
-        PP.crowd(duch, LZ.map((z) => [86.3, z, -Math.PI / 2]), { y: isFinite(yD) ? yD : 15.5, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "shiloachDuchan" });
-        const reed = new MeshStandardMaterial({ color: 0xc8b07a, roughness: 0.6 });
-        for (const i of flutes) {
-          const fm = new Mesh(new CylinderGeometry(0.026, 0.034, 0.62, 8), reed);   // from his mouth forward and down (he faces west, -x)
-          fm.position.set(86.3 - 0.17 - 0.19, (isFinite(yD) ? yD : 15.5) + 1.86 - 0.25, LZ[i]); fm.rotation.z = -0.64; fm.castShadow = true; fm.userData.noPick = true; duch.add(fm);
-        }
+        PP.crowd(duch, LZ.filter((_, i) => !flutes.includes(i)).map((z) => [86.3, z, -Math.PI / 2]), { y: isFinite(yD) ? yD : 15.5, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "shiloachDuchan" });
+        // LEVI_HANDS_702: החליל בידי המחללים, מפיהם (עד כאן בגובה המותניים, במידות הדמות הישנה, ואיש אינו נוגע בו)
+        const flMus = musOf(duch, flutes.map((i) => [86.3, LZ[i], -Math.PI / 2]), isFinite(yD) ? yD : 15.5, "flute", (i) => 1 + i, "shiloachFlute");
         // LIB_TAGS_501 (המשתמש: "תוסיף מעליהם שלט... מנסך היין ומנסך המים"): שלט מעל כל אחד משני הכהנים, כשלטי הביכורים
         const libTag = (text) => {
           const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
@@ -1397,7 +1392,7 @@
           return sp;
         };
         const tagWater = libTag("מנסך המים"), tagWine = libTag("מנסך היין");
-        Object.assign(D2, { w, wjug, wwine, sg, sud, shit, watch, fol, lev, duch, tagWater, tagWine });
+        Object.assign(D2, { w, wjug, wwine, sg, sud, shit, watch, fol, lev, duch, levMus, flMus, tagWater, tagWine });
       };
       const buildDemo = () => {
         if (SHL.D) return SHL.D;
@@ -1424,20 +1419,13 @@
         DG.add(fwater);
         // the silver trumpets (Numbers 10:2), one for each of the two, from his mouth forward and up
         const silver = tm_silver({ side: DoubleSide });   // SILVER_SEEN_702
-        const tm_trumpetGeo = (L) => {   // TRUMPET_REAL_441: along +y, from the mouthpiece (0) to the bell's rim (L)
-          const P = [], at = (r, y) => P.push(new Vector2(r, y * L));
-          at(0.004, 0); at(0.028, 0.0); at(0.03, 0.012); at(0.018, 0.03); at(0.012, 0.045);   // the mouthpiece's cup and throat
-          for (const k of [0.33, 0.6]) { at(0.012, k - 0.02); at(0.024, k - 0.01); at(0.026, k); at(0.024, k + 0.01); at(0.012, k + 0.02); }   // the two knobs
-          for (let i = 0; i <= 10; i++) { const u = i / 10, y = 0.78 + u * 0.22; at(0.013 + 0.1 * Math.pow(u, 3.2), y); }   // the bell, flaring at the end
-          return new LatheGeometry(P, 18);
-        };
         for (const f of [t1, t2, t3, t4, t5, t6]) {
           const tr = new Group();
           // TRUMPET_REAL_441 (the user 25.11.2026: "החצוצרות לא חצוצרות"): a trumpet as the silver trumpets were drawn (the Arch of Titus;
           // Numbers 10:2 "מקשה תעשה אותם"): a long straight thin tube, the mouthpiece's small cup at the lips, two knobs along it, and a bell
           // flaring out at its end - one hollow piece (a lathe). Until now a rod and a wide funnel (it read as a ladle or a mace). Its
           // proportions - model choices
-          tr.add(new Mesh(tm_trumpetGeo(1.5), silver));
+          tr.add(new Mesh(tm_trumpetG(1.5), silver));
           tr.position.set(0, K.HEAD_Y * K.FS - 0.17, 0.14);
           tr.rotation.x = 1.25;
           tr.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.noPick = true; } });
@@ -2098,7 +2086,7 @@
         // the Levite with the lyre, by the spring
         const SP = SHL.SP;
         D2.lev.visible = SP.gy != null;
-        if (SP.gy != null) { const lx = SP.x - 2.6, lz = SP.zT - 3.6; if (SHL.levY == null) SHL.levY = FLOOR(lx, lz, SP.gy); D2.lev.position.set(lx, SHL.levY, lz); D2.lev.rotation.y = 0.9; }
+        if (SP.gy != null) { const lx = SP.x - 2.6, lz = SP.zT - 3.6; if (SHL.levY == null) SHL.levY = FLOOR(lx, lz, SP.gy); D2.lev.position.set(lx, SHL.levY, lz); D2.lev.rotation.y = 0.9; D2.levMus.play(performance.now() / 260, 1); }   // LEVI_HANDS_702
         // the libation (Chalamish pp. 27-28): the priest of the wine waits at the ramp's foot and goes up with him, to the eastern bowl
         const w2 = D2.w;
         w2.g.visible = true;
@@ -2152,6 +2140,7 @@
         }
         // the Levites on the duchan; the streams to the shitin while they pour
         D2.duch.visible = true;
+        D2.flMus.play(performance.now() / 200, smooth(clamp((t - T.top1) / 1.2, 0, 1)) * (1 - smooth(clamp((t - T.end + 1.2) / 1.2, 0, 1))));   // LEVI_HANDS_702: מנגנים בשעת הניסוך; לפני כן - החליל לפני החזה
         const pourOn = t >= T.pour0 + 0.3 && t < T.pour1 + 0.3;
         D2.shit.visible = pourOn;
         if (pourOn) for (const st2 of D2.shit.children) { const q = AW(st2.userData.bx, 9.4); st2.position.set(q[0], LV.KOH + 1.55, q[1]); }   // (YOSE_ALTAR_701: ובמזבח הראשון של רבי יוסי - מתחת לספלים שלו; עד כאן ירדו שם באוויר, ליד המזבח)
@@ -2505,147 +2494,7 @@
       // is 0.714; the face to +z, the left at +x). Until 2.0.13 the Levites and the flutes stood still, their instruments standing
       // before them, and the priests' trumpets moved before their mouths without hands. The instruments' forms and the motions -
       // model choices.
-      const MUS = (() => {
-        const UA = 0.32, FA = 0.29, HL = 0.075;   // the upper arm, the forearm (to the wrist), the wrist to the middle of the fingers
-        const SHL = new Vector3(0.25, 1.718, 0), SHR = new Vector3(-0.25, 1.718, 0);
-        const cyl = (r0, r1, a, b, n = 6) => {   // a tube from a to b
-          const d = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length();
-          const q = new CylinderGeometry(r1, r0, L, n);
-          q.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.normalize()));
-          q.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
-          return q;
-        };
-        // the lyre (כנור): a sound-box below, two arms out and up, the yoke across them, seven strings - in its own plane (x, y) (fix-b2,
-        // 22.11.2026: seven, "כנור של מקדש של שבעה נימין היה" - Arachin 13b; five until now)
-        const G = {
-          lyre: (() => { const K7 = tm_kinor(), f = (g) => g.clone().scale(0.51, 0.54, 0.6); return [f(K7.wood), f(K7.str)]; })(),   // SHIR_702: אותם כלי שיר שעל הדוכן, בגודלם כאן (עד כאן תיבות וגלילים)
-          // the harp (נבל): its pillar, the neck over it, the sound-box along its foot, ten strings (fix-b2, 22.11.2026 - the user's
-          // decision 66: "בנבל עשור" (Psalms 33:2), ten in every place; seven until now)
-          harp: (() => { const K7 = tm_nevel(0.56, 0.33, 0, 10); return [K7.wood, K7.str]; })(),
-          cym: [tm_vkLathe([[0.002, 0.034], [0.026, 0.032], [0.04, 0.02], [0.05, 0.01], [0.1, 0.006], [0.128, 0], [0.131, -0.002], [0.128, -0.005], [0.1, 0], [0.05, 0.004], [0.036, 0.015], [0.002, 0.026]], 22).rotateZ(Math.PI / 2)],   // a cymbal: its face across x (the two meet)
-          // a trumpet (חצוצרה): from the mouthpiece (the origin) forward along +z, the bell at its end
-          tru: [tm_vkLathe([[0.006, 0.002], [0.019, 0], [0.022, 0.008], [0.013, 0.05], [0.0145, 0.4], [0.021, 0.402], [0.021, 0.418], [0.0155, 0.42], [0.018, 0.74], [0.026, 0.87], [0.045, 0.97], [0.074, 1.03], [0.1, 1.058], [0.101, 1.062], [0.094, 1.056], [0.06, 1.0], [0.03, 0.9], [0.012, 0.8]], 18).rotateX(Math.PI / 2)],
-          flute: [tm_vkLathe([[0.005, 0], [0.011, 0.002], [0.013, 0.045], [0.02, 0.05], [0.02, 0.066], [0.016, 0.071], [0.0175, 0.36], [0.022, 0.363], [0.022, 0.378], [0.018, 0.381], [0.02, 0.62], [0.027, 0.672], [0.028, 0.68], [0.02, 0.678]], 14).rotateX(Math.PI / 2)]   // the flute (חליל): from the mouth forward
-        };
-        G.koh = G.tru;
-        const strM = new MeshStandardMaterial({ color: 0xe9dfc6, roughness: 0.55 });
-        const bronzeM = new MeshStandardMaterial({ color: 0xc8963e, metalness: 0.75, roughness: 0.32 });   // (M2.bronze is dark in the night)
-        const MAT = { lyre: [wood, strM], harp: [wood, strM], cym: [bronzeM], tru: [silver], koh: [silver], flute: [wood] };
-        const ss01 = (x) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
-        const lerp = (a, b, u) => a + (b - a) * u;
-        const V = new Vector3(), Q = new Quaternion(), E3 = new Euler(), ONE = new Vector3(1, 1, 1);
-        const P1 = new Vector3(), P2 = new Vector3(), T1 = new Vector3(), T2 = new Vector3();
-        const place = (out, x, y, z, rx, ry, rz) => out.compose(V.set(x, y, z), Q.setFromEuler(E3.set(rx, ry, rz, "YXZ")), ONE);
-        const pt = (m, x, y, z, out) => out.set(x, y, z).applyMatrix4(m);
-        const wristTo = (S, P, out) => { T1.subVectors(P, S); const d = T1.length() || 1e-6; out.copy(P).addScaledVector(T1, -HL / d); };   // the fingers at P
-        // the elbow of the arm from the shoulder S to the wrist W (W is pulled in when it is beyond the arm's length): down, out and back
-        const elbow = (S, W, side, out) => {
-          T1.subVectors(W, S);
-          let d = T1.length();
-          T1.multiplyScalar(1 / (d || 1e-6));
-          if (d > UA + FA - 1e-3) { d = UA + FA - 1e-3; W.copy(S).addScaledVector(T1, d); }
-          const ca = Math.max(-1, Math.min(1, (UA * UA + d * d - FA * FA) / (2 * UA * Math.max(d, 1e-4)))), sa = Math.sqrt(Math.max(0, 1 - ca * ca));
-          T2.set(side * 0.55, -1, -0.3);
-          T2.addScaledVector(T1, -T2.dot(T1)).normalize();
-          out.copy(S).addScaledVector(T1, UA * ca).addScaledVector(T2, UA * sa);
-        };
-        // every instrument at a moment: e8 - the music's eighth (fractional), v - 0 at rest .. 1 playing; sets f.IM (and f.IM2), f.WL, f.WR
-        const HANDS = {
-          lyre(f, e8, v) {   // before the chest, a little to the left, its top out and to the left; the left hand on its left arm, the right across the strings
-            place(f.IM, 0.07, 1.2, 0.3, 0.28, 0.12, -0.22);
-            pt(f.IM, 0.155, 0.2, -0.02, P1);
-            const sw = v * 0.075 * Math.sin(Math.PI * e8 + f.ph);   // a stroke every eighth
-            pt(f.IM, sw - 0.02 * (1 - v), 0.19, 0.045 + 0.035 * (1 - v), P2);
-            wristTo(SHL, P1, f.WL); wristTo(SHR, P2, f.WR);
-          },
-          harp(f, e8, v) {   // at the hip before him, its pillar to his right; both hands on the strings, by turns
-            place(f.IM, -0.17, 0.98, 0.3, 0.12, 0.25, 0.05);
-            const a = v * Math.sin(Math.PI * e8 * 0.5 + f.ph), b = v * Math.sin(Math.PI * e8 * 0.5 + f.ph + Math.PI);
-            pt(f.IM, 0.23 + 0.03 * a, 0.3 + 0.05 * a, 0.04 + 0.03 * (1 - v), P1);
-            pt(f.IM, 0.09 + 0.03 * b, 0.36 + 0.05 * b, 0.04 + 0.03 * (1 - v), P2);
-            wristTo(SHL, P1, f.WL); wristTo(SHR, P2, f.WR);
-          },
-          cym(f, e8, v) {   // a cymbal in each hand; they meet at the head of every phrase (the loop's clash, 92-sounds)
-            const u = ((e8 / 16) % 1 + 1) % 1;
-            let gap = 0.15;
-            if (u > 0.86) gap = 0.035 + 0.115 * (1 - ss01((u - 0.86) / 0.14));
-            else if (u < 0.22) gap = 0.035 + 0.115 * ss01((u - 0.04) / 0.18);
-            gap = 0.15 + (gap - 0.15) * v;
-            const y = 1.3 + 0.14 * v, z = 0.28 + 0.04 * v;
-            place(f.IM, gap, y, z, 0, 0, 0);
-            place(f.IM2, -gap, y, z, 0, 0, 0);
-            P1.set(gap + 0.03, y - 0.01, z - 0.01); P2.set(-gap - 0.03, y - 0.01, z - 0.01);
-            wristTo(SHL, P1, f.WL); wristTo(SHR, P2, f.WR);
-          },
-          tru(f, e8, v) {   // across the chest at rest; at the call (the loop's trumpets: the head of the first and the third phrase) to the mouth
-            const u = ((e8 % 32) + 32) % 32;
-            let up = 0;
-            if (u >= 29.5) up = ss01((u - 29.5) / 2.5); else if (u < 4.2) up = 1; else if (u < 6) up = 1 - ss01((u - 4.2) / 1.8);
-            HANDS.koh(f, up * v);
-          },
-          koh(f, up) {   // the trumpet in both hands: the right by the mouthpiece, the left further; up 0 - before him, a little down; 1 - at the mouth, its bell a little up
-            place(f.IM, lerp(-0.08, 0, up), lerp(1.36, 1.985, up), lerp(0.24, 0.135, up), lerp(0.38, -0.14, up), lerp(0.32, 0, up), 0);
-            pt(f.IM, 0, -0.03, 0.2, P2); pt(f.IM, 0, -0.03, 0.34, P1);
-            wristTo(SHR, P2, f.WR); wristTo(SHL, P1, f.WL);
-          },
-          flute(f, e8, v) {   // at the mouth, down and forward; the left hand above, the right below it, the fingers at work
-            const b = v * 0.012 * Math.sin(Math.PI * e8 * 0.5 + f.ph);
-            place(f.IM, lerp(0.02, 0, v), lerp(1.4, 1.98, v), lerp(0.22, 0.13, v), lerp(1.15, 0.55, v), lerp(-0.2, 0, v), 0);
-            pt(f.IM, 0, -0.025 + b, 0.2, P1); pt(f.IM, 0, -0.025 - b, 0.42, P2);
-            wristTo(SHL, P1, f.WL); wristTo(SHR, P2, f.WR);
-          }
-        };
-        const qB = new Quaternion(), eB = new Euler(), vB = new Vector3(), vS = new Vector3(), mW = new Matrix4();
-        // a set: figs [{ x, y, z, yaw, kind, cw (the crowd's handle), ci (its index there), skin }] in `parent`, their sleeves `robe`
-        const set = (parent, figs, robe) => {
-          const PP = tm_people(ctx2);
-          const rig = PP.rig(parent, figs.length, { robe, skin: (i) => figs[i].skin });
-          const count = {}, inst = {}, all = [];
-          figs.forEach((f, i) => {
-            f.ri = i; f.ii = count[f.kind] = (count[f.kind] || 0);
-            count[f.kind]++;
-            f.IM = new Matrix4(); f.IM2 = new Matrix4(); f.M = new Matrix4();
-            f.WL = new Vector3(); f.WR = new Vector3(); f.EL = new Vector3(); f.ER = new Vector3();
-            f.ph = ((i * 0.618) % 1) * 0.9; f.up = 0;
-          });
-          for (const k in count) {
-            const n = count[k] * (k === "cym" ? 2 : 1);
-            inst[k] = G[k].map((geo, j) => {
-              const im = new InstancedMesh(geo, MAT[k][j], n);
-              im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; im.userData.noPick = true; im.name = "simchaInstr";
-              parent.add(im); all.push(im);
-              return im;
-            });
-          }
-          const crowds = [...new Set(figs.map((f) => f.cw).filter(Boolean))];
-          return {
-            g: parent, figs,
-            // e8 - the music's eighth; v - how much they play (0 .. 1); the body's sway and the hands at their work. Every frame, near
-            // or far (a few tens of thousands of triangles in all): a pause, or a flight to them in it, finds them set
-            play(e8, v) {
-              for (const f of figs) {
-                const sw = v * Math.sin(Math.PI * 2 * e8 / 16 + f.ph * 7), nd = v * Math.sin(Math.PI * 2 * e8 / 8 + f.ph * 9);
-                qB.setFromEuler(eB.set(0.03 * nd, f.yaw + 0.05 * sw, 0.025 * sw, "YXZ"));
-                f.M.compose(vB.set(f.x, f.y, f.z), qB, vS.set(1.4, 1.4, 1.4));
-                if (f.cw) f.cw.pose(f.ci, f.M);
-                if (f.kind === "koh") HANDS.koh(f, f.up); else HANDS[f.kind](f, e8, v);
-                elbow(SHL, f.WL, 1, f.EL);
-                elbow(SHR, f.WR, -1, f.ER);
-                rig.arm(f.ri, 1, f.M, SHL, f.EL, f.WL);
-                rig.arm(f.ri, -1, f.M, SHR, f.ER, f.WR);
-                const two = f.kind === "cym";
-                mW.multiplyMatrices(f.M, f.IM);
-                for (const im of inst[f.kind]) im.setMatrixAt(two ? 2 * f.ii : f.ii, mW);
-                if (two) { mW.multiplyMatrices(f.M, f.IM2); for (const im of inst[f.kind]) im.setMatrixAt(2 * f.ii + 1, mW); }
-              }
-              for (const c of crowds) c.done();
-              rig.done();
-              for (const im of all) im.instanceMatrix.needsUpdate = true;
-            }
-          };
-        };
-        return { set };
-      })();
+      const MUS = tm_musicKit(ctx2, wood, silver);   // MUSIC_KIT_702: shared/frag/music-kit.js
       let B = null;
       const build = () => {
         if (B) return B;
@@ -2780,7 +2629,11 @@
             c = Math.cos(b); sn = Math.sin(b); [y, z] = [y * c - z * sn, y * sn + z * c]; return out.set(out.x * KS, y * KS, z * KS); };
           const tor = [];
           for (let k = 0; k < 8; k++) { const t = torch(k % 2 === 0, 1.9); G.add(t); tor.push(t); }
-          B.rsbg = { G, Tl, tor, AK: AKr, arms, KU, KA1, KB1, KS, kdPatch, kdAt };
+          // RSBG_BOWL_702: קערת נחושת נמוכה, ובה חול
+          const bowl = new Group(); bowl.name = "simchaTorchBowl"; bowl.visible = false; bowl.position.set(CXc + 1.6, Y0, -3.5); DG.add(bowl);
+          bowl.add(noP(new Mesh(new LatheGeometry([[0, 0], [0.42, 0], [0.46, 0.05], [0.62, 0.22], [0.76, 0.42], [0.82, 0.46], [0.8, 0.5], [0.72, 0.46], [0.6, 0.3], [0, 0.26]].map(([x, y]) => new Vector2(x, y)), 36), M2.bronze)));
+          bowl.add(noP(new Mesh(new LatheGeometry([[0, 0.43], [0.3, 0.425], [0.55, 0.41], [0.72, 0.4]].map(([x, y]) => new Vector2(x, y)), 28), new MeshStandardMaterial({ color: 0xc2a878, roughness: 1, side: DoubleSide }))));
+          B.rsbg = { G, Tl, tor, bowl, AK: AKr, arms, KU, KA1, KB1, KS, kdPatch, kdAt };
         }
         // ---- the two priests with the trumpets (white garments, the hat and the sash) - MUSICIANS_305: "ושתי חצוצרות בידיהן" (5:4):
         // the trumpet in both hands, to the mouth while they blow (MUS above; each priest a set of one, in his own group)
@@ -2964,14 +2817,15 @@
         for (let i = 0; i + 1 < pts.length; i++) if (t <= pts[i + 1][0]) { const a = pts[i], b = pts[i + 1], u = (t - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; }
         return pts[pts.length - 1][1];
       };
-      const juggle = (tor, t, H, rate, side0) => {   // each torch up from its hand and down to the other, turning (a cascade)
-        const n = tor.length;
-        tor.forEach((tg, k) => {
-          const u = (((t * rate + k / n) % 1) + 1) % 1, s = ((Math.floor(t * rate + k / n) + k) % 2 ? 1 : -1) * side0;
-          tg.position.set(s * (0.42 - 0.84 * u), 2.0 + 4 * H * u * (1 - u), 0.42);
-          tg.rotation.set(Math.PI * 2 * u * 1.5, 0, s * 0.3);
-        });
+      // JUGGLE_702 (מעבר על כל ההדגמות, 29.12.2026): (א) כל אבוקה מסתובבת סיבוב שלם אחד בין יד ליד, ונוחתת זקופה - עד כאן סיבוב וחצי: היא הגיעה ליד הפוכה, והתהפכה בתמונה אחת. (ב) ph - המופע המצטבר, ולא
+      // הזמן כפול הקצב: כשהקצב השתנה (תחילת הריקוד, וקריאת הגבר) הסתחררו האבוקות שלושים סיבובים בשנייה. (ג) הזריקה מעט לפניו, שהאש לא תעבור מול פניו
+      const juggleAt = (tg, k, n, ph, H, side0) => {
+        const q = ph + k / n, u = q - Math.floor(q), s = ((Math.floor(q) + k) % 2 ? 1 : -1) * side0;
+        tg.position.set(s * (0.42 - 0.84 * u), 2.0 + 4 * H * u * (1 - u), 0.42 + 2.8 * u * (1 - u));
+        tg.rotation.set(Math.PI * 2 * u, 0, s * 0.3 * (1 - 2 * u));
       };
+      const juggle = (tor, ph, H, side0) => tor.forEach((tg, k) => juggleAt(tg, k, tor.length, ph, H, side0));   // each torch up from its hand and down to the other, turning (a cascade)
+      const iss = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return (b - a) * (u * u * u - u * u * u * u / 2) + Math.max(0, x - b); };   // האינטגרל של ss
       const apply = (t) => {
         const b = B;
         if (!b) return;
@@ -2982,7 +2836,7 @@
         // the dancers: standing in their ring until DZ, then round it; wider round Rabban Shimon; at the cock's crow off the way
         const go = ss(DZ, DZ + 2, t) * (1 - ss(TD - 0.2, TD + 1.6, t)), R = DR + 2.6 * ss(RS - 1, RS + 1.5, t);
         const tt = Math.min(t, TD), ang = tt < DZ ? 0 : tt < DZ + 2 ? 0.3 * (tt - DZ) * (tt - DZ) / 4 : 0.3 * (tt - DZ - 1);   // the speed rises 0 .. 0.3 in two seconds
-        const aside = ss(TD - 0.2, TD + 2.2, t);
+        const aside = ss(TD - 0.2, TD + 2.2, t), jPh = 0.95 * (0.35 * t + 0.65 * (iss(DZ, DZ + 2, t) - iss(TD - 0.2, TD + 1.6, t)));   // JUGGLE_702
         b.dancers.forEach((d, i) => {
           const a = d.ph + ang;
           let x = CXc + R * Math.cos(a), z = R * Math.sin(a);
@@ -2992,11 +2846,10 @@
           // the face: to the middle while they stand (-a - PI/2), along the ring as they go round (-a), a little inward, swaying
           d.G.rotation.y = -a - (Math.PI / 2) * (1 - go) - 0.35 * go + 0.45 * go * Math.sin(1.7 * t + d.hop);
           if (b.jug.includes(d)) {
-            juggle(d.tor, t, 1.25, 0.95 * (0.35 + 0.65 * go), i % 2 ? 1 : -1);
+            juggle(d.tor, jPh, 1.5, i % 2 ? 1 : -1);
             if (d.rig) {   // TORCH_HAND_503: הידיים בזריקה ובקבלה (הלהטוט: x +-0.42, y 2.0, z 0.42 ביחידות הקבוצה), כל אחת למעלה כשהיא זורקת
-              const rate = 0.95 * (0.35 + 0.65 * go);
               for (const sd of [1, -1]) {
-                const jp = Math.sin(2 * Math.PI * t * rate + (sd > 0 ? 0 : Math.PI));
+                const jp = Math.sin(2 * Math.PI * jPh + (sd > 0 ? 0 : Math.PI));
                 const W = new Vector3(sd * 0.3, 1.43 + 0.06 * jp, 0.3), E = new Vector3(sd * 0.33, 1.2, 0.08), S = new Vector3(sd * 0.245, 1.718, 0);
                 d.rig.arm(0, sd, d.M, S, E, W);
               }
@@ -3006,14 +2859,31 @@
         });
         // Rabban Shimon ben Gamliel: in the middle; his eight torches (56-61.5), then they are put down; the kidah (62-65.5)
         {
-          const r = b.rsbg, jug = ss(RS - 0.4, RS + 0.4, t) * (1 - ss(RS + 5.2, RS + 5.8, t));
+          const r = b.rsbg, jug = ss(RS - 0.4, RS + 0.4, t) * (1 - ss(RS + 5.0, RS + 5.6, t));
           r.G.position.set(CXc, Y0, -5.6 * ss(TD - 0.2, TD + 2.2, t));
           // KIDAH_WEST_305 (the user, 22:22: "בודאי כל ההשתחויות בבהמ"ק היו להיכל ולא חלילה ההיפך כמו שאמרו... אחוריהם אל ההיכל
           // ופניהם קדמה"): before the kidah he turns to the west, his face to the heichal, and after it back (until 2.0.13 - to the east)
           const wst = ss(RS + 5.4, RS + 6.2, t) * (1 - ss(RS + 9.9, RS + 10.6, t));
-          r.G.rotation.y = (Math.PI / 2 + 0.9 * Math.sin(0.5 * t) * (t > RS && t < RS + 5.5 ? 1 : 0.25)) * (1 - wst) - (Math.PI / 2) * wst;
-          for (const tg of r.tor) tg.visible = jug > 0.02;
-          if (jug > 0.02) { juggle(r.tor, t, 2.4, 0.9, 1); for (const tg of r.tor) tg.scale.setScalar(jug); }
+          const rsY = (x) => Math.PI / 2 + 0.9 * Math.sin(0.5 * x) * (0.25 + 0.75 * ss(RS - 0.6, RS + 0.4, x) * (1 - ss(RS + 4.4, RS + 5.6, x)));   // (עד כאן קפץ כיוון פניו חצי רדיאן בתחילת הלהטוט ובסופו)
+          r.G.rotation.y = rsY(t) * (1 - wst) - (Math.PI / 2) * wst;
+          // RSBG_BOWL_702 (מעבר על כל ההדגמות, 29.12.2026): לפני הקידה הוא זורק את שמונה האבוקות, זו אחר זו - כל אחת כשהיא מגיעה לידו - אל קערה של חול שלצדו, והן עומדות בה ודולקות (עד כאן התכווצו באוויר
+          // ונעלמו). הקערה ומקומה - בחירת מודל: צפונית־מזרחית לו, מחוץ לדרך שני הכהנים
+          const J0 = RS + 3.8, up = ss(RS - 0.4, RS + 0.4, t), c0 = Math.cos, s0 = Math.sin;
+          r.bowl.visible = t >= RS - 2;
+          r.tor.forEach((tg, k) => {
+            const n = Math.ceil(0.9 * J0 + k / 8), tk = (n - k / 8) / 0.9, w = Math.max(0, Math.min(1, (t - tk) / 0.75)), on = t >= RS - 0.4;
+            tg.visible = on;
+            if (!on) return;
+            const home = w > 0 ? r.bowl : r.G;
+            if (tg.parent !== home) home.add(tg);
+            tg.scale.setScalar(w > 0 ? 1 : up);
+            if (w <= 0) { juggleAt(tg, k, 8, 0.9 * t, 2.4, 1); return; }
+            const s = (n + k) % 2 ? 1 : -1, y = rsY(tk), ax = s * 0.42, az = 0.42, wx = CXc + ax * c0(y) + az * s0(y) - r.bowl.position.x, wz = -ax * s0(y) + az * c0(y) - r.bowl.position.z;   // היד, ביחס לקערה
+            const a = k * Math.PI / 4 + 0.2, tx = 0.5 * s0(a), tz = 0.5 * c0(a), fx = tx - wx, fz = tz - wz, fl = Math.hypot(fx, fz) || 1;
+            tg.position.set(wx + fx * w, 2.0 - 1.8 * w + 4 * 1.9 * w * (1 - w), wz + fz * w);
+            tg.quaternion.setFromEuler(new Euler(0, y, s * 0.3, "YXZ")).slerp(new Quaternion().setFromEuler(new Euler(0.2 * c0(a), 0, -0.2 * s0(a))), w)
+              .premultiply(new Quaternion().setFromAxisAngle(new Vector3(fz / fl, 0, -fx / fl), Math.PI * 2 * w));   // סיבוב שלם אחד בדרך, ונעיצה זקופה בחול
+          });
           const kd = ss(RS + 6.3, RS + 7.6, t) * (1 - ss(RS + 8.5, RS + 9.8, t));   // KIDAH_501: the bend (KD_BEND), not the whole figure tilted
           r.KU.kdA.value = r.KA1 * kd; r.KU.kdB.value = r.KB1 * kd;
           if (kd > 0.001) r.kdPatch(r.Tl);   // (a near face made since)
@@ -3367,6 +3237,9 @@
           mk("kohen", 0xf1ede2, AR.walkers.priests, 14, "aravahPriest", false);
           mk("worker", [0x6b5a3e, 0x4a4f5a, 0x5c4a3a, 0x3e4a5e, 0x7a6a50], AR.walkers.all, 18, "aravahIsraelite", true);
         } catch (e) { console.warn("[aravah] walkers", e && e.message); }   // FOUR_K: said, not swallowed
+        // ARAVAH_TRUMPETS_702 (מעבר על כל ההדגמות, 29.12.2026): הכתובית אומרת ״תקעו והריעו ותקעו״ (סוכה ד, ה), ואיש לא תקע. שני כהנים עומדים לצד המזבח במזרח, בינו לבין דרך המקיפים, ותוקעים
+        // כשהכתובית עולה. מקומם לא נתפרש - בחירת מודל
+        try { AR.tr = tm_trumpetPair(ctx2, AG, "aravahTrumpet"); AR.tr.up(0); } catch (e) { console.warn("[aravah] trumpets", e && e.message); }
       };
       // the labels are pushed at once (the labels' layer is drawn once, at the start), and follow the altar's place
       for (const [text, x, y, z, size] of [
@@ -3394,6 +3267,14 @@
       // the floor under him (round them the way climbs a step or two of the ulam's steps; until now every walker at the court's floor); made
       // again when the laver's layout or the altar's place changes
       let PATH = null, pathKey = "";
+      const benchX = (x) => {   // ARAVAH_ROW_701 (להלן, mkPath): ראש שורת האיצטבא הקרובה
+        try {
+          const B = SH.benches, L = B && B.on && typeof B.rects === "function" ? B.rects() : [];
+          let best = x, bd = 0.9;
+          for (const r of L) { if (r[1] - r[0] > 1.2) continue; const c = (r[0] + r[1]) / 2, d = Math.abs(c - x); if (d < bd) { bd = d; best = c; } }
+          return best;
+        } catch (_) { return x; }
+      };
       const mkPath = () => {
         // ARAVAH_FLOOR_603 (יוני, 16.12.2026: ״המסלול יהיה על רצפת העזרה בלבד״; המדידה של 16.12.2026): הצלע המערבית עוברת ברצועת הרצפה שבין רגל
         // מעלות האולם למזבח, לפי שיטת המעלות שנבחרה (רגל המעלות: ברטנורא 36.5, תפארת ישראל 38.5, הרמב״ם 23.5) - עד עכשיו עמדה תמיד ב־36.7, ובשיטת
@@ -3403,14 +3284,7 @@
         // ARAVAH_ROW_701 (הסריקה של 7.0.1, לפי ההוראה ״ששום דבר אינו מרחף״; נמדד 23.12.2026): בצלע המזרחית (x 74.5) ובעקיפה שבדרום־מזרח (x 68.8)
         // המקיפים הלכו לאורך הרווח שבין שתי שורות של האיצטבאות, בגובה ראשן - כאמה מעל רצפת הרווח, ושום שורה תחת כף הרגל (ההגבהה של
         // 58-warp.js נשארת גבוהה גם מעל רווח צר, כדי שמי שחוצה את השורות לא יקפץ). מעתה הצלעות שלאורך השורות עוברות על ראש השורה הקרובה
-        const rowX = (x) => {
-          try {
-            const B = SH.benches, L = B && B.on && typeof B.rects === "function" ? B.rects() : [];
-            let best = x, bd = 0.9;
-            for (const r of L) { if (r[1] - r[0] > 1.2) continue; const c = (r[0] + r[1]) / 2, d = Math.abs(c - x); if (d < bd) { bd = d; best = c; } }
-            return best;
-          } catch (_) { return x; }
-        };
+        const rowX = benchX;
         const X0 = kTyt ? 36.7 : Math.max(36.7, Math.min(38.85, uft + 0.5)), X1 = rowX(74.5), Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
         const dz = altDz(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
         const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
@@ -3464,6 +3338,7 @@
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
         const gap = pathNow().len / list.length;
+        if (AR.tr) { const [u, n] = tm_aravahBlow(t, pathNow().len / sp); AR.tr.up(u); if (n >= 0 && n !== AR.blown && AR.pausedAt == null) { AR.blown = n; if (typeof SH.sfx === "function") { try { SH.sfx("trumpets"); } catch (_) {} } } }   // ARAVAH_TRUMPETS_702
         list.forEach((G, i) => {
           const [x, z, yaw, fy] = at(-t * sp + i * gap);
           // ARAVAH_SMOOTH_603 (בדיקת ההערות מול 6.0.2, ב 22: ״הולכים ולא קופצים״; נמדד 16.12.2026: מקיף עלה אמה שלמה בחמישים אלפיות שנייה, אל
@@ -3480,6 +3355,7 @@
       const sync = () => {
         const dz = altDz(), W = curW();
         AG.position.z = dz; moveLabels(dz);
+        if (AR.tr) { const x = benchX(72.3); AR.tr.at([[x, F, -7, 2.45], [x, F, -9.3, 2.45]]); }   // ARAVAH_TRUMPETS_702: פניהם לצפון־מזרח, אל המקיפים; על ראש שורת האיצטבא הקרובה, כמו המקיפים
         const WGr = willows(W);
         for (const k in WG) WG[k].visible = WG[k] === WGr;
       };
@@ -3526,7 +3402,7 @@
       };
       SH.features = SH.features || {};
       SH.features.aravah = { key: "aravah", timed: false, isOn: () => AG.visible,
-        on: () => { build(); sync(); AR.t0 = performance.now(); AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
+        on: () => { build(); sync(); AR.t0 = performance.now(); AR.blown = -1; AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
         off: () => { AG.visible = false; AR.pausedAt = null; tefOn(false); } };
       // DEMO_STOP_G (the user, 23.11.2026 01:18: "הדגמת הערבה לא נעצרה, למרות שאני בכרכוב בכלל"): the circuit is a demonstration like the others -
       // any switch, place or view (90-entry.js: the click that calls stopDemos) ends it and takes its figures away; its own place and row turn

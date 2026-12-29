@@ -630,6 +630,9 @@
           mk("kohen", 0xf1ede2, AR.walkers.priests, 14, "aravahPriest", false);
           mk("worker", [0x6b5a3e, 0x4a4f5a, 0x5c4a3a, 0x3e4a5e, 0x7a6a50], AR.walkers.all, 18, "aravahIsraelite", true);
         } catch (e) { console.warn("[parallels] aravah walkers", e && e.message); }
+        // ARAVAH_TRUMPETS_702 (מעבר על כל ההדגמות, 29.12.2026): הכתובית אומרת ״תקעו והריעו ותקעו״ (סוכה ד, ה), ואיש לא תקע. שני כהנים עומדים לצד המזבח במזרח, בינו לבין דרך המקיפים, ותוקעים
+        // כשהכתובית עולה. מקומם לא נתפרש - בחירת מודל
+        try { AR.tr = tm_trumpetPair(ctx, AG, "aravahTrumpet"); AR.tr.up(0); } catch (e) { console.warn("[parallels] aravah trumpets", e && e.message); }
       };
       // the labels follow the altar's place (pushed now: the labels are made once)
       const LB = [];
@@ -661,6 +664,7 @@
       };
       const pose = () => {
         const t = (performance.now() - AR.t0) / 1000, sp = AR_SP;
+        if (AR.tr && PATH) { const [u, n] = tm_aravahBlow(t, PATH.len / sp); AR.tr.up(u); if (n >= 0 && n !== AR.blown) { AR.blown = n; if (typeof ctx.shared.sfx === "function") { try { ctx.shared.sfx("trumpets"); } catch (_) {} } } }   // ARAVAH_TRUMPETS_702
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
         if (!list.length || !PATH) return;
@@ -678,6 +682,7 @@
         if (key !== pathKey) { PATH = pathOf(); pathKey = key; }
         const W = willows(key);
         for (const k in WG) WG[k].visible = WG[k] === W;
+        if (AR.tr) { const x = base().x1 + 1.6; AR.tr.at([[x, AZ, -3, 2.45], [x, AZ, -5.3, 2.45]]); }   // ARAVAH_TRUMPETS_702: פניהם לצפון־מזרח, אל המקיפים
         for (const [l, z] of LB) if (Math.abs(l.z - (z + dz)) > 1e-6) par_moveLabel(ctx, l, l.x, l.y, z + dz);
       };
       const tefOn = (on) => { const TO = ctx.shared.tefOff || (ctx.shared.tefOff = new Set()); if (on) TO.add("aravah"); else TO.delete("aravah"); };
@@ -697,7 +702,7 @@
         show() { const F2 = ctx.shared.features.aravah; if (F2 && !F2.isOn()) F2.on(); }
       };
       ctx.shared.features.aravah = { key: "aravah", timed: false, isOn: () => AG.visible,
-        on: () => { build(); sync(); AR.t0 = performance.now(); AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
+        on: () => { build(); sync(); AR.t0 = performance.now(); AR.blown = -1; AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
         off: () => { AG.visible = false; AR.pausedAt = null; tefOn(false); } };
       // DEMO_STOP_G (the user, 23.11.2026 01:18): any switch, place or view ends the circuit and takes its figures away (as every demonstration).
       // DEMO_PAUSE_ARAVAH_420: and the bar of the demonstrations - "השהה" holds the circuit where it is (the figures stay), "המשך" goes on from
@@ -719,15 +724,17 @@
         [0, "״מצות ערבה כיצד, מקום היה למטה מירושלים, ונקרא מוצא... ובאין וזוקפין אותן בצדי המזבח, וראשיהן כפופין על גבי המזבח״ (סוכה ד, ה)"],
         [0.34, "״תקעו והריעו ותקעו. בכל יום מקיפין את המזבח פעם אחת, ואומרים, אנא ה׳ הושיעה נא, אנא ה׳ הצליחה נא״ (סוכה ד, ה)"],
         [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
-      let aSaid = "", camT0 = -1;
+      let aSaid = "", camT0 = -1, camLb = null;
+      // ARAVAH_LABELS_702: כל זמן המבט של ההדגמה השמות והשלטים שבאוויר מוסתרים, כבבית שני - הם חזרו על לשון הכתובית, מעל המזבח; נגיעה במודל או סוף ההדגמה - וחוזרים
+      const lbBack = () => { if (camLb) { camLb[0].visible = camLb[1]; camLb = null; } };
       const aSay = (txt) => { const Wk = ctx.shared.walk; if (txt === aSaid || !Wk || typeof Wk.say !== "function") return; aSaid = txt; Wk.say(txt); };
       // (העין נמוכה ורחוקה די כדי שהמקיפים ייראו מעל הכתובית: מצפון 44 אמות, במזרח 34 - עד כותל החצר - ונמוכה יותר)
       const arcAt = (u) => { const a = -1.8 + 1.3 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), dz = altarDz(), n = Math.sin(a); return { pos: [ACX + 0.5 + 34 * Math.cos(a), AZ + 8 + 6 * Math.abs(n), dz + 1.5 + 44 * n], target: [ACX, AZ + 1.5, dz + 3 * Math.max(0, n)] }; };
-      ctx.shared.aravah.tour = () => { camT0 = performance.now(); };
+      ctx.shared.aravah.tour = () => { camT0 = performance.now(); if (!camLb) { let lg = null; try { lg = ctx.root.getObjectByName("labels"); } catch (_) {} if (lg) { camLb = [lg, lg.visible]; lg.visible = false; } } };
       ctx.shared.aravah.view = () => arcAt(0);   // מבט המקום (70-ui.slots.js) - תחילת הקשת, שלא תהיה קפיצה
-      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, () => { camT0 = -1; }, true);
+      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, () => { camT0 = -1; lbBack(); }, true);
       ctx.animated.push(() => {
-        if (!AG.visible) { aSay(""); camT0 = -1; return; }
+        if (!AG.visible) { aSay(""); camT0 = -1; lbBack(); return; }
         const now = performance.now();
         if (AR.pausedAt !== null) { if (camT0 >= 0) camT0 += now - (AR.camAt || now); AR.camAt = now; return; }
         AR.camAt = now; sync(); pose();
@@ -1011,8 +1018,10 @@
         DG.userData.noFire = true;   // TORCH_LIVE_702 (M-033): האבוקות שביד אינן מדורות של מנוע הלילה - הזוהר הגדול שלו נגרר אחרי ההולכים, במקום שאין בו אדם (כבבית שני, TORCH_GLARE_702)
         DG.visible = false;
         ctx.root.add(DG);
-        const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6);
-        for (const f of [p, t1, t2]) DG.add(f.g);
+        // SHIL_PAIRS_702 (מעבר על כל ההדגמות, 29.12.2026): שלושה זוגות תוקעים, כבבית שני - בשער המזרחי, בשער המים, ועל שולחן החלבים - וכל זוג במקומו מתחילת ההדגמה. עד כאן היה זוג אחד, שנעלם
+        // משער המים והופיע על השולחן; וגם הסגן, כהן היין והלויים הופיעו בבת אחת כשהעין כבר הביטה למקומם. והחצוצרה - אותה חצוצרה של בית שני (TRUMPET_REAL_441), ולא מוט ומשפך
+        const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6), t3 = mkPriest(12), t4 = mkPriest(14), t5 = mkPriest(16), t6 = mkPriest(18);
+        for (const f of [p, t1, t2, t3, t4, t5, t6]) DG.add(f.g);
         const gold = tm_vgold(ctx.M && ctx.M.gold);   // SILVER_SEEN_702
         const jugGeo = () => tm_goldFlaskG();   // a golden jug with a handle and a lip, as Chalamish draws it (the Second Temple's); FLASK_702
         const flask = new Mesh(jugGeo(), gold);
@@ -1024,11 +1033,9 @@
         const cascade = new Group(); cascade.visible = false; DG.add(cascade);
         const cascM = tm_water(new MeshStandardMaterial({ color: 0x8fcaf2, transparent: true, opacity: 0.75, roughness: 0.08, metalness: 0.0, depthWrite: false }), { mode: "fall", scale: 0.5 });   // WATER_420
         const silver = tm_silver({ side: DoubleSide });   // SILVER_SEEN_702
-        for (const f of [t1, t2]) {   // the silver trumpets (Numbers 10:2), from the mouth forward and up
+        for (const f of [t1, t2, t3, t4, t5, t6]) {   // the silver trumpets (Numbers 10:2), from the mouth forward and up
           const tr = new Group();
-          const tube = new Mesh(new CylinderGeometry(0.022, 0.026, 1.25, 10), silver); tube.position.y = 0.625;
-          const bell = new Mesh(new CylinderGeometry(0.16, 0.03, 0.26, 16, 1, true), silver); bell.position.y = 1.36;
-          tr.add(tube, bell);
+          tr.add(new Mesh(tm_trumpetG(1.5), silver));
           tr.position.set(0, K.HEAD_Y * K.FS - 0.17, 0.14);
           tr.rotation.x = 1.25;
           tr.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.noPick = true; } });
@@ -1036,7 +1043,7 @@
           f.tr = tr;
           wristOn(f);   // TRUMPET_HANDS_N11
         }
-        const D2 = SHL.D = { DG, p, t1, t2, flask, fwater, cascade, cascM, ys: new Map() };
+        const D2 = SHL.D = { DG, p, t1, t2, t3, t4, t5, t6, flask, fwater, cascade, cascM, ys: new Map() };
         // the rest of the people (the Second Temple's buildExtra): the wine's priest, the deputy with the sudar, the streams, the watchers,
         // the procession with torches, the Levite with the lyre at the spring, the Levites east of the altar
         try {
@@ -1108,24 +1115,23 @@
           }
           // a Levite with a lyre at the spring
           const lev = new Group(); DG.add(lev); lev.visible = false;
-          PP.crowd(lev, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "shiloachLevite1" });
-          {
-            const wood = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), str = new MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.4 });
-            const LY = new Group(); LY.position.set(0.0, 1.95, 0.72); LY.rotation.x = -0.35; LY.scale.setScalar(1.8); lev.add(LY);   /* LEVI_LYRE_503 (יוני, 13.12.2026: ״אין לו כינור וגם אינו נראה כלוי״): הכינור היה בגובה המותניים ובתוך הגלימה - נסתר; עכשיו לפני החזה, גדול פי 1.8 */
-{ const K7 = tm_kinor(), a7 = new Mesh(K7.wood, wood), b7 = new Mesh(K7.str, str); for (const q of [a7, b7]) { q.scale.set(0.62, 0.8, 0.7); q.position.y = -0.05; q.castShadow = true; LY.add(q); } }   // SHIR_702: שבעה מיתרים (Arachin 13b)
-          }
+          // LEVI_HANDS_702 (מעבר על כל ההדגמות, 29.12.2026): הכינור בידיו - השמאלית בזרוע הכינור, והימנית על המיתרים (עד כאן צף לפני החזה, והידיים בתנוחת עמידה). LEVI_LYRE_503 (יוני, 13.12.2026: ״אין לו
+          // כינור וגם אינו נראה כלוי״): הכינור גדול מעט מן הרגיל, שייראה
+          const musOf = (g, pts, y, kind, tone, name, k) => {
+            const cr = PP.crowd(g, pts, { y, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone, exact: true, arms: false, name }), cw = cr && cr.userData ? cr.userData.crowd : null;
+            musOf.kit = musOf.kit || tm_musicKit(ctx, new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), silver);
+            return musOf.kit.set(g, pts.map((p, i) => ({ x: p[0], y, z: p[1], yaw: p[2], kind, cw, ci: i, skin: tone(i), k })), 0xe9e3d3);
+          };
+          const levMus = musOf(lev, [[0, 0, 0]], 0, "lyre", () => 2, "shiloachLevite1", 1.35);
           // the Levites with the song east of the altar - "עמדים מזרח למזבח" (II Chr 5:12; 40-altar.js, the place of the singers), flutes among
           // them (Arachin 2:3 "ובשמונת ימי החג... החליל מכה לפני המזבח"); their faces to the people, east (the user's decision 99). In the altar's group
           const duch = new Group(); duch.visible = false;
           const agd = altarG(); (agd || DG).add(duch);
           const LZ = [-8.4, -6.0, -3.6, -1.2, 1.2, 3.6, 6.0, 8.4], flutes = [1, 3, 5], LX = ACX + 17;   // x 72 (the place: x 69..77)
-          PP.crowd(duch, LZ.map((z) => [LX, z, Math.PI / 2]), { y: AZ, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "shiloachLevites1" });
-          const reed = new MeshStandardMaterial({ color: 0xc8b07a, roughness: 0.6 });
-          for (const i of flutes) {
-            const fm = new Mesh(new CylinderGeometry(0.026, 0.034, 0.62, 8), reed);   // from the mouth forward and down (he faces east, +x)
-            fm.position.set(LX + 0.17 + 0.19, AZ + 1.86 - 0.25, LZ[i]); fm.rotation.z = 0.64; fm.castShadow = true; fm.userData.noPick = true; duch.add(fm);
-          }
-          Object.assign(D2, { w, wjug, wwine, sg, sud, watch, fol, lts, lev, duch });
+          PP.crowd(duch, LZ.filter((_, i) => !flutes.includes(i)).map((z) => [LX, z, Math.PI / 2]), { y: AZ, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "shiloachLevites1" });
+          // LEVI_HANDS_702: החליל בידי המחללים, מפיהם (עד כאן בגובה המותניים, במידות הדמות הישנה, ואיש אינו נוגע בו)
+          const flMus = musOf(duch, flutes.map((i) => [LX, LZ[i], Math.PI / 2]), AZ, "flute", (i) => 1 + i, "shiloachFlute1");
+          Object.assign(D2, { w, wjug, wwine, sg, sud, watch, fol, lts, lev, duch, levMus, flMus });
         } catch (e) { console.warn("[parallels] shiloach people", e && e.message); }
         try { SHL.offF = measure(D2, ARM.fill, FILL_LEAN, 0); SHL.offP = measure(D2, ARM.pour, POUR_LEAN, TILT); } catch (e) { console.warn("[parallels] shiloach measure", e && e.message); }
         return D2;
@@ -1284,10 +1290,18 @@
         if (w.steps) { const [a, b] = w.steps; return yAt(D2, q[0], q[1], (q[1] >= a[0] ? a[1] : q[1] <= b[0] ? b[1] : lerp(a[1], b[1], (a[0] - q[1]) / (a[0] - b[0]))) + 1); }
         return yAt(D2, q[0], q[1], w.terrain ? 60 : w.ramp ? 20 : w.near);
       };
-      const placeOn = (D2, f, w, t, carry) => {
+      // TURN_SOFT_702 (מעבר על כל ההדגמות, 29.12.2026): הפנייה נמשכת כשליש שנייה לכל צד. עד כאן סבו בתמונה אחת - ובפרט ב״הפכו פניהם ממזרח למערב״ (סוכה ה, ד), חצי סיבוב. raw(q) - הכיוון לפי הדרך; הממוצע על פני
+      // h לכל צד של q, בלי דילוג של סיבוב שלם
+      const softYaw = (raw, q, h, n = 24) => {
+        let a = raw(q - h), y = a, s = a;
+        for (let i = 1; i <= n; i++) { const b = raw(q - h + (2 * h * i) / n); let d = (b - a) % 6.283185307; if (d > 3.1416) d -= 6.283185307; else if (d < -3.1415) d += 6.283185307; y += d; a = b; s += y; }
+        return s / (n + 1);
+      };
+      const rawYaw = (WS) => (t) => { const w = wayAt(WS, Math.max(t, WS[0].t[0])), u = (t - w.t[0]) / Math.max(1e-3, w.t[1] - w.t[0]); return u >= 1 && w.endYaw != null ? w.endYaw : along(w.pts, u)[2]; };
+      const placeOn = (D2, f, WS, w, t, carry, now) => {   // t - הזמן על הדרך w (לא אחרי סופה); now - הזמן עצמו, לפנייה
         const u = (t - w.t[0]) / Math.max(1e-3, w.t[1] - w.t[0]), q = along(w.pts, u);
         f.g.position.set(q[0], wayY(D2, w, q, u), q[1]);
-        f.g.rotation.y = u >= 1 && w.endYaw != null ? w.endYaw : q[2];
+        f.g.rotation.y = softYaw(rawYaw(WS), now, 0.35);
         const walking = u > 0 && u < 1, ph = t * 9;
         f.fl.position.z = walking ? 0.17 * Math.sin(ph) : 0;
         f.fr.position.z = walking ? -0.17 * Math.sin(ph) : 0;
@@ -1301,7 +1315,7 @@
         const D2 = buildDemo(), WS = WAYS(), p = D2.p, S = SP1();
         const cur = wayAt(WS, t);
         p.g.visible = !!cur && t < T.end;
-        if (cur) placeOn(D2, p, cur, Math.min(t, cur.t[1]), true);
+        if (cur) placeOn(D2, p, WS, cur, Math.min(t, cur.t[1]), true, t);
         const yaw = p.g.rotation.y;
         p.lean.rotation.x = 0;
         let fillK = 0, pourK = 0;
@@ -1353,24 +1367,22 @@
           }
         }
         // the opening (Sukkah 5:4): the two with trumpets in the inner court's east gate, their walk blowing to the outer court's east gate
-        const tOpen = t < T.decl1 + 0.3;
-        if (tOpen) {
+        {
           for (const [f, sd] of [[D2.t1, -1], [D2.t2, 1]]) {
-            const z = sd * 3.0, wy = t < T.walk0 ? { pts: [[94.4, z], [94.5, z]], t: [0, 0.1], near: 7, endYaw: Math.PI / 2 }
-              : { pts: [[94.4, z], [98.4, z], [106, z], [227.6, z]], t: [T.walk0, T.out1], near: 7, endYaw: -Math.PI / 2 };
+            const z = sd * 3.0, WT = [{ pts: [[94.4, z], [94.5, z]], t: [0, 0.1], near: 7, endYaw: Math.PI / 2 },
+              { pts: [[94.4, z], [98.4, z], [106, z], [227.6, z]], t: [T.walk0, T.out1], near: 7, endYaw: -Math.PI / 2 }], wy = WT[t < T.walk0 ? 0 : 1];
             f.g.visible = true;
-            placeOn(D2, f, wy, Math.min(t, wy.t[1]), false);
+            placeOn(D2, f, WT, wy, Math.min(t, wy.t[1]), false, t);
             const blowK = t < T.walk0 ? smooth(clamp((t - 0.6) / 0.5, 0, 1)) * (1 - smooth(clamp((t - 3.4) / 0.4, 0, 1)))
               : t < T.out1 ? 1 - smooth(clamp((t - T.out1 + 0.4) / 0.4, 0, 1)) : 0;
             TRUH.hold(f, blowK);   // TRUMPET_HANDS_N11: both hands on the trumpet, walking too
           }
         }
-        // at the altar the same two stand ON THE TABLE OF THE FATS (Tamid 7:3; the user's decision 102) - the marble table (ctx.shared.rampTables)
-        const tAlt = t >= T.top1 - 1.2 && t < T.end;
-        if (tAlt) {
+        // at the altar two more stand ON THE TABLE OF THE FATS (Tamid 7:3; the user's decision 102) - the marble table (ctx.shared.rampTables)
+        {
           const blowA = smooth(clamp((t - T.pour0 + 0.4) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.pour1) / 0.5, 0, 1)));
           const RT = ctx.shared.rampTables, MB = RT ? RT.marble : AW(ACX - 15.4, 13.6), B = BOWL();
-          for (const [f, dz2] of [[D2.t1, -0.38], [D2.t2, 0.38]]) {
+          for (const [f, dz2] of [[D2.t3, -0.38], [D2.t4, 0.38]]) {
             f.g.visible = true;
             f.g.position.set(MB[0], AZ + (RT ? RT.top : 1.5) + 0.01, MB[1] + dz2);
             f.g.rotation.y = Math.atan2(B[0] - MB[0], B[1] - (MB[1] + dz2));
@@ -1378,10 +1390,8 @@
           }
         }
         // the two at the gate that stands for the Water Gate: on its steps' head, either side of the way in
-        const tOn = t >= T.wg0 && t < T.in1 + 1;
-        for (const [f, x] of [[D2.t1, 36.4], [D2.t2, 43.6]]) {
-          if (!tAlt && !tOpen) f.g.visible = tOn;
-          if (!tOn) continue;
+        for (const [f, x] of [[D2.t5, 36.4], [D2.t6, 43.6]]) {
+          f.g.visible = true;
           f.g.position.set(x, AZ, 73.4);
           f.g.rotation.y = x < 40 ? 0.35 : -0.35;   // their faces out, to the south, a little toward the way in
           const up = smooth(clamp((t - T.blow0 + 0.6) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.blow1) / 0.5, 0, 1)));
@@ -1414,6 +1424,8 @@
         // eye at his west side
         const atK = S ? smooth(clamp((t - (T.path1 - 0.6)) / 1.8, 0, 1)) * (1 - smooth(clamp((t - T.back0) / 1.0, 0, 1))) : 0;
         const pwI = pw ? WS.indexOf(pw) : -1;
+        const onWay = (q) => !!q && (q.proc || q.stairs || q.terrain);
+        const dirS = (i, q, L) => (q < 0 && onWay(WS[i - 1]) ? along(WS[i - 1].pts, 1)[2] : q > L && onWay(WS[i + 1]) ? along(WS[i + 1].pts, 0)[2] : along(WS[i].pts, L > 0 ? q / L : 0)[2]);   // הכיוון במרחק q על הדרך ה־i, גם מעבר לקצותיה
         const Sp = !pw || t < pw.t[0] ? 0 : pw === wp ? clamp((t - pw.t[0]) / Math.max(1e-3, pw.t[1] - pw.t[0]), 0, 1) * plen(pw.pts) : plen(pw.pts);
         D2.fol.forEach((F, i) => {
           F.G.visible = !!pw;
@@ -1423,7 +1435,7 @@
           const wt = w === W0 ? smooth(clamp((S2 - F.w0) / 9, 0, 1)) : 1;   // TORCH_WAIT_702: 0 - עוד ממתין, 1 - הולך בשורתו
           if (w === W0) S2 = Math.max(S2, F.w0);
           S2 = clamp(S2, 0, Math.max(0, L - 1.6 - F.rank));
-          const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), yaw = qq[2], sd = F.wait ? F.side : lerp(F.ws, F.side, wt);
+          const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), wi = WS.indexOf(w), yaw = softYaw((q) => dirS(wi, q, L), S2, 1.6, 8), sd = F.wait ? F.side : lerp(F.ws, F.side, wt);   // TURN_SOFT_702: גם השורה סובבת בפינה בקשת (עד כאן קפץ כל אחד לצדו השני של הציר)
           let x = qq[0] + Math.cos(yaw) * sd, z = qq[1] - Math.sin(yaw) * sd;
           if (wt < 1 && F.wait) { x = lerp(F.wait[0], x, wt); z = lerp(F.wait[1], z, wt); }
           // LIB_RAIL_503 (יוני, הערה 51 ו־13.12.2026: ״עוברות במעקה״): על הכבש שלפני השער המערבי של הר הבית (רחבו 14, ציר z 0, x -233.5..-149.5)
@@ -1449,9 +1461,9 @@
         // the Levite with the lyre at the spring: on its east, by the pool's corner, his face to the priest (seen behind him from the eye)
         const lvOn = !!S && t >= T.path1 - 1 && t < T.back0 + 1.6;
         D2.lev.visible = lvOn;
-        if (lvOn) { const lp = S.Wl ? S.Wl(-3.0, -2.6) : [sf[0] - 2.1, sf[1] - 2.1]; D2.lev.position.set(lp[0], yAt(D2, lp[0], lp[1], 60), lp[1]); D2.lev.rotation.y = Math.atan2(sf[0] - lp[0], sf[1] - lp[1]); }
+        if (lvOn) { const lp = S.Wl ? S.Wl(-3.0, -2.6) : [sf[0] - 2.1, sf[1] - 2.1]; D2.lev.position.set(lp[0], yAt(D2, lp[0], lp[1], 60), lp[1]); D2.lev.rotation.y = Math.atan2(sf[0] - lp[0], sf[1] - lp[1]); D2.levMus.play(performance.now() / 260, 1); }   // LEVI_HANDS_702
         // the libation: the wine's priest with him up the ramp, to the eastern bowl; the deputy on the south-west horn
-        const w2 = D2.w, wOn = t >= T.in1 - 1.2 && t < T.end;
+        const w2 = D2.w, wOn = t >= T.back1 && t < T.end;   // SHIL_PAIRS_702: הוא כבר עומד לרגל הכבש כשהעין באה (וכן הסגן והלויים)
         w2.g.visible = wOn;
         if (wOn) {
           const B = BOWL(), o = SHL.offP || { x: 0, z: 0.9 }, sw = [B[0] + 0.9 - o.x, B[1] - o.z], zt = yose() ? 15.5 : 13.5;
@@ -1459,14 +1471,14 @@
             { pts: [AW(58.6, 46.6), AW(58.6, zt)], t: [T.in1 + 0.5, T.ramp1 + 0.5], ramp: true },   // (מן המקום שבו הוא עומד; עד כאן קפץ שתי אמות)
             { pts: [AW(58.6, zt), AW(58.0, zt - 3.8), AW(52.5, zt - 4.4), AW(49.4, zt - 5.0), sw], t: [T.ramp1 + 0.5, T.top1 + 0.5], near: 18, endYaw: 0 }];
           let cw = WW[0]; for (const q2 of WW) if (t >= q2.t[0] - 0.01) cw = q2;
-          placeOn(D2, w2, cw, Math.min(t, cw.t[1]), true);
+          placeOn(D2, w2, WW, cw, Math.min(t, cw.t[1]), true, t);
           const pk = smooth(clamp((t - T.pour0) / 0.6, 0, 1)) * (1 - smooth(clamp((t - T.pour1) / 0.6, 0, 1)));
           if (pk > 0) { setArm(w2.R, ARM.carry.map((v, i) => lerp(v, ARM.pour[i], pk)), -1); w2.lean.rotation.x = POUR_LEAN * pk; } else w2.lean.rotation.x = 0;
           setJug(w2, D2.wjug, TILT * pk, w2.g.rotation.y);
           D2.wwine.visible = false;
           if (pk > 0.92) { const mm = D2.wjug.localToWorld(V1.copy(MOUTH)), by = bowlY(), h = Math.max(0.05, mm.y - by); D2.wwine.visible = true; D2.wwine.position.set(mm.x, by + h / 2, mm.z); D2.wwine.scale.y = h; }
         }
-        const sOn = t >= T.top1 - 1.0 && t < T.end;
+        const sOn = t >= T.back1 && t < T.end;
         D2.sg.g.visible = sOn;
         if (sOn) {
           const [hx, hz] = yose() ? AW(ACX - 11.5, 11.5) : AW(ACX - 9.5, 9.5);   // the south-west horn (40-altar.js: 1 x 1 x 1 on the top's corner)
@@ -1495,7 +1507,8 @@
           S3.fl.position.z = S3.fr.position.z = 0; S3.lean.position.y = 0; S3.lean.rotation.x = 0;
           if (D2.sud && D2.sud.userData.tick) D2.sud.userData.tick(t, wave);
         }
-        D2.duch.visible = t >= T.in1 - 1 && t < T.end;
+        D2.duch.visible = t >= T.back1 && t < T.end;
+        if (D2.duch.visible) D2.flMus.play(performance.now() / 200, smooth(clamp((t - T.top1) / 1.2, 0, 1)) * (1 - smooth(clamp((t - T.end + 1.2) / 1.2, 0, 1))));   // LEVI_HANDS_702: מנגנים בשעת הניסוך; לפני כן - החליל לפני החזה
       };
       // ---- the eye (keys [t, eye, look], demo seconds) and the words
       const pAt = (t) => {   // where he is at demo second t (for the eye)

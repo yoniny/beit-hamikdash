@@ -1408,7 +1408,10 @@
         let dcap = "";
         const doorSay = (txt) => { const Wk = ctx.shared.walk; if (txt === dcap || !Wk || typeof Wk.say !== "function") return; dcap = txt; Wk.say(txt); };
         const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * u));
-        const pose = (t) => { for (const [h, s2] of heiHinges) h.rotation.y = (s2 < 0 ? Math.PI / 2 : -Math.PI / 2) * (1 - ease(t)); };   // 0 shut, 1 open
+        const poseK = (k) => { for (const [h, s2] of heiHinges) h.rotation.y = (s2 < 0 ? Math.PI / 2 : -Math.PI / 2) * (1 - k); };
+        const pose = (t) => poseK(ease(t));   // 0 shut, 1 open
+        // DOORS_COAST_702 (מעבר על כל ההדגמות, 29.12.2026): הדלתות מאיצות כל זמן שהכהן דוחף (עד 4.2), ומשם נעות בתנופה, ומאטות עד שהן נעצרות. עד כאן המשיכו להאיץ גם אחרי שהרפה מהן, כאילו נפתחו מעצמן
+        const openK = (e) => { const u = Math.max(0, Math.min(1, (e - 2.2) / 2)), v = Math.max(0, Math.min(1, (e - 4.2) / 3.5556)); return v > 0 ? 1 - 0.64 * (1 - v) * (1 - v) : 0.36 * u * u; };
         // DOORS_PRIEST_302 (the user, 18.11.2026: "תעשה כהן שלם"; from 1.3.4 only his hand was seen, a fist on the key's bow and a sleeve,
         // floating - it is gone): a whole priest opens the doors, the priest of the other demonstrations (58-ark.js ark_priestFig: the
         // kutonet, the avnet, the migba'at, barefoot). He stands in the ulam before the north leaf and turns the key in its lock with his right
@@ -1438,7 +1441,7 @@
           B: [-4.6, -0.3], C: [-5.6, -9.0] };   // the hands' height over the floor and their distance from the pivots; the way in: B, C (x, z)
         const sm01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
         const mix3 = (p, q, u) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u];
-        const leafAng = (s, e) => (s < 0 ? 1 : -1) * (Math.PI / 2) * (1 - ease((e - 2.2) / 4.8));   // as pose() below
+        const leafAng = (s, e) => (s < 0 ? 1 : -1) * (Math.PI / 2) * (1 - openK(e));   // as poseK() below
         const leafPt = (s, e, r, y) => {   // a point on the leaf's face toward the ulam (when it is shut), r from its pivot, y over the floor
           const ps = leafAng(s, e), x = -r, z = -s * (T / 2 + 0.03);
           return [HX + x * Math.cos(ps) + z * Math.sin(ps), F + y, s * DZ - x * Math.sin(ps) + z * Math.cos(ps)];
@@ -1528,8 +1531,9 @@
           if (heiKey && heiKey.userData.turn) heiKey.userData.turn.rotation.z = keyOn ? (Math.PI / 2) * ease((e - 1.0) / 0.8) : 0;
           // KEY_OUT_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 6: כשהדלת הצפונית נפתחה פנימה, המפתח הבולט מן המנעול נכנס לגופו של הכהן): אחרי
           // הסיבוב הוא נוטל את המפתח מן המנעול (0.15 שנייה לפני שידו עוברת אל הדלת), והמפתח שב למקומו בסוף ההדגמה
-          if (heiKey) heiKey.visible = keyOn && e < 1.95;
-          pose((e - 2.2) / 4.8);
+          // KEY_DRAWN_702 (מעבר על כל ההדגמות, 29.12.2026): רואים אותו שולף את המפתח, ולוחית המנעול נשארת על הדלת (עד כאן נעלמו שניהם בבת אחת, בלי תנועה, כשידו עוד עליו)
+          if (heiKey) { heiKey.visible = keyOn; const tg = heiKey.userData.turn; if (tg) { tg.position.z = 0.5 * ease((e - 1.8) / 0.24); tg.visible = e < 2.1; } }
+          poseK(openK(e));   // DOORS_COAST_702
           try { priestAt(e, keyOn && !!heiKey); } catch (_) {}   // DOORS_PRIEST_302 (after pose(): the leaves where they are now)
           doorSay(e < 3.4 && keyOn ? DCAP[0] : e < 8.4 ? DCAP[1] : "");   // DOORS_CAPS_702 (הראשונה נשארת עד שתיקרא - הדלתות כבר מתחילות להיפתח)
         };
@@ -1543,7 +1547,7 @@
             const keyOn = !ctx.shared.potot || ctx.shared.potot.current === "rashi";
             const SL = (ctx.shared && ctx.shared.demoSlow) || 1.5;   // 1.3.4 (the user: "כל ההדגמות יותר איטיות"): the motion, the captions and the sound
             if (keyOn) SFX.click(1.1 * SL);
-            SFX.door(2.2 * SL, 4.8 * SL);
+            SFX.door(2.2 * SL, 5.5 * SL);
             if (flyToo && ctx.ui && typeof ctx.ui.fly === "function") {
               // 1.3.4: first close to the key and the hand that turns it, then back to see both doors open. DOORS_PRIEST_302: the close view
               // from the north-east - the priest stands a little south of the key, his right arm reaching to it, seen from his right
@@ -1597,7 +1601,7 @@
           stop() {
             SFX.stop();   // SFX_STOP_205
             this.pausedAt = null; this.__fly = false;
-            clearTimeout(this.__wide); clearTimeout(this.__mid); this.t0 = -1; pose(1); if (heiKey && heiKey.userData.turn) heiKey.userData.turn.rotation.z = 0; if (heiKey) heiKey.visible = !ctx.shared.potot || ctx.shared.potot.current === "rashi"; if (PR.w) PR.w.g.visible = false; doorSay(""); }
+            clearTimeout(this.__wide); clearTimeout(this.__mid); this.t0 = -1; pose(1); if (heiKey && heiKey.userData.turn) { const tg = heiKey.userData.turn; tg.rotation.z = 0; tg.position.z = 0; tg.visible = true; } if (heiKey) heiKey.visible = !ctx.shared.potot || ctx.shared.potot.current === "rashi"; if (PR.w) PR.w.g.visible = false; doorSay(""); }
         };
         (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "int-doors-demo", running: () => D.t0 >= 0, stop: () => D.stop(),
           pause: () => D.pause(), resume: () => D.resume(), paused: () => D.pausedAt !== null, restart: () => { D.stop(); D.demo(true); },   // 1.3.4: any switch stops it
@@ -1609,7 +1613,7 @@
             SFX.stop();
             const keyOn = !ctx.shared.potot || ctx.shared.potot.current === "rashi";
             if (keyOn && e < 1.1) SFX.click((1.1 - e) * SLr);
-            if (e < 6.6) { const s0 = Math.max(e, 2.2); SFX.door((s0 - e) * SLr, (7.0 - s0) * SLr); }
+            if (e < 7.2) { const s0 = Math.max(e, 2.2); SFX.door((s0 - e) * SLr, (7.7 - s0) * SLr); }
           } });
         ctx.animated.push(() => {
           if (D.t0 < 0 || D.pausedAt !== null) return;
