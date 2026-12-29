@@ -3908,6 +3908,12 @@
           for (let i = 0; i < pts.length; i += 3) { const dx = pts[i] - AX[0], dz = pts[i + 2] - AX[1], r = Math.hypot(dx, dz), a2 = Math.atan2(dx, dz);
             const iy = Math.min(NY - 1, Math.max(0, Math.round((pts[i + 1] - y0) / DY))), ia = ((Math.round(a2 / (Math.PI * 2) * NB) % NB) + NB) % NB;
             if (r > R[iy * NB + ia]) R[iy * NB + ia] = r; }
+          // RAZOR_THROAT_800 (דיווח על 7.0.1, 29.12.2026: ״המגלח מכניס את הסכין גם בגרונו״; נמדד: בשנייה האחרונה הלהב נכנס 0.35 אמה): בגובה סוף הזקן, בצדדים, אין שער - ושם נחשב המרחק
+          // כאפס, והתער הלך אל תוך הצוואר. עכשיו נמדדים גם פני הגוף עצמו (העור והבגד), והתער מחוץ לשניהם
+          const Bd = new Float32Array(NY * NB);
+          H.G.traverse((o) => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || F.hair.lo === o || F.hair.hi === o) return; for (let q = o; q && q !== H.G; q = q.parent) if (!q.visible) return; const p2 = o.geometry.attributes.position, m2 = o.matrixWorld;
+            for (let i = 0; i < p2.count; i++) { v.fromBufferAttribute(p2, i).applyMatrix4(m2); const iy = Math.round((v.y - y0) / DY); if (iy < 0 || iy >= NY) continue; const dx = v.x - AX[0], dz = v.z - AX[1], r = Math.hypot(dx, dz), ia = ((Math.round(Math.atan2(dx, dz) / (Math.PI * 2) * NB) % NB) + NB) % NB; if (r < 0.75 && r > Bd[iy * NB + ia]) Bd[iy * NB + ia] = r; } });
+          for (let i = 0; i < Bd.length; i++) if (Bd[i] > R[i]) R[i] = Bd[i];
           SH7.prof = { y0, y1, NY, NB, DY, R, AX,
             r(y, a2) { const iy = Math.round((y - y0) / DY), ia = Math.round(a2 / (Math.PI * 2) * NB); let m = 0.06;
               for (let dy = -2; dy <= 2; dy++) for (let da = -1; da <= 1; da++) { const jy = iy + dy; if (jy < 0 || jy >= NY) continue; m = Math.max(m, R[jy * NB + (((ia + da) % NB) + NB) % NB]); }
@@ -3917,9 +3923,11 @@
         SH7.plane.constant = t < 1.0 ? 1e4 : c + 0.02;
         // הכהן: לימין המצורע (המצורע פונה מזרחה; ימינו בדרום, z גדול), קרוב; התער על הראש, נע סביבו הלוך ושוב ויורד
         FKm.stand(P, SHV.x + 0.25, fy, SHV.z + 1.02, Math.PI + 0.25, 0.04);
-        const ph = Math.sin((t - 1.0) * 3.3), ang = 0.35 + 0.95 * ph;   // סביב הראש, בצד הפונה אל הכהן
         // RAZOR_OUT_700: הגובה - לא מתחת לסוף הזקן; המרחק מן הציר - פני השער שם, ועוד מעט (עובי הלהב)
-        const yR = Math.max(PF ? PF.y0 + 0.02 : yBot, (t < 1 ? yTop : c) - 0.02), rr = PF ? PF.r(yR, ang) + 0.025 : 0.2;
+        const yR = Math.max(PF ? PF.y0 + 0.02 : yBot, (t < 1 ? yTop : c) - 0.02);
+        // RAZOR_THROAT_800: ככל שהוא יורד אל הזקן - מתרכז בפנים שלפניו, במקום שבו הזקן, ולא מאחורי הלסת
+        const lowK = PF ? sm7((PF.y0 + 0.46 - yR) / 0.24) : 0, ph = Math.sin((t - 1.0) * 3.3), ang = 0.35 + 0.85 * lowK + (0.95 - 0.55 * lowK) * ph;   // סביב הראש, בצד הפונה אל הכהן
+        const rr = PF ? PF.r(yR, ang) + 0.04 : 0.2;
         const hx = SHV.x + 0.02, hz = SHV.z, tgt = _sv.set(hx + Math.sin(ang) * rr, yR, hz + Math.cos(ang) * rr);
         // היד (טבעת האגרוף) מעט מחוץ לראש, והלהב פונה אליו: ציר התער מן היד אל הראש
         const out = _sv2.set(Math.sin(ang), 0.25, Math.cos(ang)).normalize();

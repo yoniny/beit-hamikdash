@@ -9,7 +9,7 @@
   // של המפה. הרשת הדלילה נעשית לבדה מן המפורטת, בזמן פנוי ובמנות קטנות: קודקודים שקרובים זה לזה פחות מנקודה מתאחדים אל החיצון שבהם (שהמתאר לא יתכווץ, ושלא ייפתח סדק בין פאות). לא נוגע
   // בלחיצות, בהליכה ובגוף עצמו - רק בציור. גוף שהשטח שלו משתנה כשמדללים אותו (עלים, דשא, סבכה), גוף שקוף וגוף שהרשת שלו משתנה - אינם מדוללים. window.__tmNoLod = true - בלי
   var ent_alod = (() => {
-    const F = [1.7, 3.2, 6.5, 13, 26], FS = [0.03, 0.06, 0.12, 0.25, 0.5], A = { on: true, q: [], sw: [], made: 0, swapped: 0, saved: 0, tiny: 0, px: 0, busy: false, sh: 0, fr: null, tx: 0, movedAt: -1e9, Q: 0.95, QS: 0.8 }, R = new WeakMap(), v = new Vector3(), last = new Vector3(1e9, 0, 0); let job = null;
+    const F = [1.7, 3.2, 6.5, 13, 26], FS = [0.03, 0.06, 0.12, 0.25, 0.5], A = { on: true, q: [], sw: [], made: 0, swapped: 0, saved: 0, tiny: 0, px: 0, busy: false, sh: 0, fr: null, tx: 0, movedAt: -1e9, Q: 0.95, QS: 0.8, tn: 0.42 }, R = new WeakMap(), v = new Vector3(), last = new Vector3(1e9, 0, 0); let job = null;
     const recOf = (g, sh) => {   // הרשומה של הרשת: מידת הפירוט, ודרגות הדילול. C - גודל התא בכל דרגה: ברשת רגילה לפי הפירוט שלה; בגוש של מפת הצל (כתלים וכלים יחד) - מידות קבועות
       let r = R.get(g); if (r !== undefined) return r;
       const p = g.attributes.position, ix = g.index, n = (ix ? ix.count : p ? p.count : 0) / 3; r = null;
@@ -70,8 +70,10 @@
     };
     A.begin = () => {
       A.swapped = A.saved = A.tiny = 0; A.sh = 0; const h = renderer.domElement.height || 900; A.px = A.on && window.__tmNoLod !== true && camera.isPerspectiveCamera ? 2 / (camera.projectionMatrix.elements[5] * h) : 0; A.E = camera.position;
-      if (last.distanceToSquared(A.E) > 1e-6) { last.copy(A.E); A.movedAt = performance.now(); }
+      if (last.distanceToSquared(A.E) > 1e-6) { last.copy(A.E); A.movedAt = performance.now(); } A.tn = 0.42;
     };
+    // PIP_CULL_800: אותו חשבון לעין אחרת ולתמונה קטנה - גודל הנקודה לפי גובה התמונה ההיא (h, בנקודות המסך). גוף שכולו קטן משתי נקודות שלה אינו מצויר בה
+    A.second = (cam, h) => { A.back(); A.sh = 0; A.px = A.on && window.__tmNoLod !== true ? 2 / (cam.projectionMatrix.elements[5] * Math.max(60, h)) : 0; A.E = cam.position; A.tn = 0.9; };
     // במפת הצל: גודל נקודה של המפה, לפי האור שמצייר עכשיו (השמש, או המפה הקרובה)
     A.shadow = () => { A.back(); A.sh = A.px > 0 ? 1 : 0; A.fr = null; };
     const texel = (fr2) => { A.fr = fr2; A.tx = 0; for (const L of [sun, ent_near.light]) if (L && L.shadow && L.shadow._frustum === fr2 && L.shadow.camera.isOrthographicCamera) A.tx = Math.abs(L.shadow.camera.right - L.shadow.camera.left) / L.shadow.mapSize.x; };
@@ -85,7 +87,7 @@
         if (fr2 !== A.fr) texel(fr2); if (!A.tx) return true; if (rd < A.tx * 0.3) { A.tiny++; return false; } c = A.tx * A.QS;
         if (o.__sg) { if (g !== o.__sg) { A.sw.push(o, g); o.geometry = o.__sg; } return true; }
       } else {
-        v.copy(b.center).applyMatrix4(o.matrixWorld); const d = v.distanceTo(A.E); if (rd < d * A.px * 0.42 || o.__md > 0 && d - rd > o.__md) { A.tiny++; return false; }
+        v.copy(b.center).applyMatrix4(o.matrixWorld); const d = v.distanceTo(A.E); if (rd < d * A.px * A.tn || o.__md > 0 && d - rd > o.__md) { A.tiny++; return false; }
         if (d - rd < 6) return true; c = (d - rd) * A.px * A.Q;
       }
       let a = o.__al; if (a === null) return true; if (a === undefined) { a = join(o); if (!a) return true; } const r = a.r;
@@ -103,7 +105,7 @@
   var ent_occ = (() => {
     const gl = renderer.getContext(), TG = gl.ANY_SAMPLES_PASSED_CONSERVATIVE, OK = typeof gl.createQuery === "function" && !!TG;
     const S = { ok: OK, pass: false, cells: new Map(), list: [], queue: [], later: [], laterAt: 0, frame: 0, hid: 0, asked: 0, moved: 0, skipped: 0, lastEye: new Vector3(1e9, 0, 0), lastQ: new Quaternion(), lastFov: 0 };
-    if (!OK) return Object.assign(S, { begin() {}, shadowStart() {}, shadowEnd() {}, end() {} });
+    if (!OK) return Object.assign(S, { begin() {}, shadowStart() {}, shadowEnd() {}, end() {}, second() {}, secondEnd() {} });
     const CELL = 26, CY = 22, BIG = 34, HUGE = 620, G = new Group(), geo = new BoxGeometry(1, 1, 1), mat = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide, fog: false, toneMapped: false });
     mat.name = "tmOccBox"; G.name = "tmOccBoxes"; G.visible = false; G.matrixAutoUpdate = false; G.userData.noWarp = G.userData.noPick = true; scene.add(G);
     const b = new Box3(), v = new Vector3(), sz = new Vector3(), fr = new Frustum(), pm = new Matrix4();
@@ -130,37 +132,66 @@
     // המסתירים הגדולים (WALL_OCC_702): לכל כותל, תקרה או רצפה גדולים - המלבנים האטומים שבהם (בלי הפתחים). תא שכולו בצל של מלבן כזה, מן העין של התמונה הזאת, אינו
     // מצויר. זה חשבון מדויק, בלי שאלה לכרטיס המסך ובלי איחור של תמונה, ולכן הוא טוב גם בהליכה ובתעופה. כותל שנעשה שקוף או הוסתר אינו נחשב
     const OC = S.walls = [], AX = ["x", "y", "z"];
-    const addWall = (o) => {
-      const m = o.material, g = o.geometry; if (o.isSprite || o.isInstancedMesh || !m || Array.isArray(m) || !m.depthWrite || m.alphaTest > 0 || !g.attributes.position.array || g.attributes.position.count > 60000) return;
-      const lo = [b.min.x, b.min.y, b.min.z], hi = [b.max.x, b.max.y, b.max.z], d = [0, 1, 2].map((i) => hi[i] - lo[i]), a = d.indexOf(Math.min(...d)), U = (a + 1) % 3, V = (a + 2) % 3; if (d[a] > 9 || d[U] < 9 || d[V] < 9 || d[U] * d[V] < 150 || Math.max(d[U], d[V]) > 520) return;
-      const st = Math.max(d[U], d[V]) > 200 ? 2 : 1, nu = Math.floor(d[U] / st), nv = Math.floor(d[V] / st), F = new Uint8Array(nu * nv), p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, T = [new Vector3(), new Vector3(), new Vector3()];
-      for (let i = 0; i + 2 < n; i += 3) {   // המשולשים שעל פני הכותל, אל רשת
-        for (let k = 0; k < 3; k++) T[k].fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(o.matrixWorld);
-        const P = T.map((t) => t.toArray()), e = Math.abs(P[0][a] - P[1][a]) + Math.abs(P[0][a] - P[2][a]); if (e > 0.02) continue;
-        const [A, B, C] = P.map((t) => [(t[U] - lo[U]) / st, (t[V] - lo[V]) / st]), ar = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(ar) < 1e-6) continue;
-        const u0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]))), u1 = Math.min(nu - 1, Math.ceil(Math.max(A[0], B[0], C[0]))), v0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]))), v1 = Math.min(nv - 1, Math.ceil(Math.max(A[1], B[1], C[1])));
-        for (let u = u0; u <= u1; u++) for (let v2 = v0; v2 <= v1; v2++) { const x = u + 0.5, y = v2 + 0.5, w0 = ((B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0])) / ar, w1 = ((C[0] - B[0]) * (y - B[1]) - (C[1] - B[1]) * (x - B[0])) / ar, w2 = 1 - w0 - w1; if (w0 >= -1e-6 && w1 >= -1e-6 && w2 >= -1e-6) F[v2 * nu + u] = 1; }
-      }
-      for (let k = 0; k < 6; k++) {   // המלבן האטום הגדול ביותר, ושוב על מה שנשאר
+    const rects = (o, F, nu, nv, st, a, U, V, lo, p, h, sg, most) => {   // המלבן האטום הגדול ביותר שברשת, ושוב על מה שנשאר
+      const F0 = F.slice(), full = (u0, u1, v0, v1) => { if (u0 < 0 || v0 < 0 || u1 > nu || v1 > nv) return false; for (let v2 = v0; v2 < v1; v2++) for (let u = u0; u < u1; u++) if (!F0[v2 * nu + u]) return false; return true; };
+      for (let k = 0; k < most; k++) {
         const H = new Int32Array(nu); let best = 0, R = null;
-        for (let v2 = 0; v2 < nv; v2++) { for (let u = 0; u < nu; u++) H[u] = F[v2 * nu + u] ? H[u] + 1 : 0; const stk = []; for (let u = 0; u <= nu; u++) { const h = u < nu ? H[u] : 0; let from = u; while (stk.length && stk[stk.length - 1][1] >= h) { const [f, q] = stk.pop(), ar = q * (u - f); if (ar > best) { best = ar; R = [f, u, v2 - q + 1, v2 + 1]; } from = f; } stk.push([from, h]); } }
-        if (!R || best * st * st < 110 || Math.min(R[1] - R[0], R[3] - R[2]) * st < 6) break;
+        for (let v2 = 0; v2 < nv; v2++) { for (let u = 0; u < nu; u++) H[u] = F[v2 * nu + u] ? H[u] + 1 : 0; const stk = []; for (let u = 0; u <= nu; u++) { const h2 = u < nu ? H[u] : 0; let from = u; while (stk.length && stk[stk.length - 1][1] >= h2) { const [f, q] = stk.pop(), ar = q * (u - f); if (ar > best) { best = ar; R = [f, u, v2 - q + 1, v2 + 1]; } from = f; } stk.push([from, h2]); } }
+        if (!R || best * st * st < 45 || Math.min(R[1] - R[0], R[3] - R[2]) * st < 3) break;
         for (let u = R[0]; u < R[1]; u++) for (let v2 = R[2]; v2 < R[3]; v2++) F[v2 * nu + u] = 0;
-        const e = 0.55 * st; OC.push({ o, k: mark(o), a, U, V, p: (lo[a] + hi[a]) / 2, h: d[a] / 2, u0: lo[U] + R[0] * st + e, u1: lo[U] + R[1] * st - e, v0: lo[V] + R[2] * st + e, v1: lo[V] + R[3] * st - e, on: false });
+        // השוליים: ליד פתח או קצה - חצי משבצת פנימה; ליד מלבן אחר של אותו כותל - חצי משבצת אל תוכו, שלא יישאר ביניהם חריץ (SOFT_OCC_800)
+        const e = 0.55 * st, i = -0.5 * st, m0 = full(R[0] - 1, R[0], R[2], R[3]) ? i : e, m1 = full(R[1], R[1] + 1, R[2], R[3]) ? i : e, n0 = full(R[0], R[1], R[2] - 1, R[2]) ? i : e, n1 = full(R[0], R[1], R[3], R[3] + 1) ? i : e;
+        OC.push({ o, k: mark(o), a, U, V, p, h, sg, big: best * st * st >= 110 && Math.min(R[1] - R[0], R[3] - R[2]) * st >= 6, u0: lo[U] + R[0] * st + m0, u1: lo[U] + R[1] * st - m1, v0: lo[V] + R[2] * st + n0, v1: lo[V] + R[3] * st - n1, on: false });
       }
     };
-    const act = [];
-    const wallsNow = (E) => {   // מי מהם אטום ונראה עכשיו, החזקים תחילה
-      act.length = 0; if (typeof ent_sec !== "undefined" && ent_sec && ent_sec.on) return;
+    const fill = (F, nu, nv, st, lo, U, V, P) => {   // משולש שעל פני הכותל, אל הרשת
+      const [A, B, C] = P.map((t) => [(t[U] - lo[U]) / st, (t[V] - lo[V]) / st]), ar = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(ar) < 1e-6) return;
+      const u0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]))), u1 = Math.min(nu - 1, Math.ceil(Math.max(A[0], B[0], C[0]))), v0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]))), v1 = Math.min(nv - 1, Math.ceil(Math.max(A[1], B[1], C[1])));
+      for (let u = u0; u <= u1; u++) for (let v2 = v0; v2 <= v1; v2++) { const x = u + 0.5, y = v2 + 0.5, w0 = ((B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0])) / ar, w1 = ((C[0] - B[0]) * (y - B[1]) - (C[1] - B[1]) * (x - B[0])) / ar, w2 = 1 - w0 - w1; if (w0 >= -1e-6 && w1 >= -1e-6 && w2 >= -1e-6) F[v2 * nu + u] = 1; }
+    };
+    const _T = [new Vector3(), new Vector3(), new Vector3()], _wM = new Matrix4(), _wB = new Box3();
+    // גוף אחד, או עותק אחד של גוף שמצויר בעותקים (WALL_INST_800: כתלי ההיכל עשויים מהם); bb - תיבתו בעולם, M - מקומו
+    const addWall = (o) => {
+      const m = o.material, g = o.geometry; if (o.isSprite || !m || Array.isArray(m) || !m.depthWrite || m.alphaTest > 0 || !g.attributes.position.array || g.attributes.position.count > 60000) return;
+      if (!o.isInstancedMesh) { wallOf(o, b, o.matrixWorld); return; }
+      if (o.count > 64 || g.attributes.position.count > 400) return; if (!g.boundingBox) g.computeBoundingBox();
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _wM); _wM.premultiply(o.matrixWorld); _wB.copy(g.boundingBox).applyMatrix4(_wM); wallOf(o, _wB, _wM); }
+    };
+    const wallOf = (o, bb, M) => {
+      const g = o.geometry, lo = [bb.min.x, bb.min.y, bb.min.z], hi = [bb.max.x, bb.max.y, bb.max.z], d = [0, 1, 2].map((i) => hi[i] - lo[i]), a = d.indexOf(Math.min(...d)), U = (a + 1) % 3, V = (a + 2) % 3; if (d[U] < 6 || d[V] < 6 || d[U] * d[V] < 70 || Math.max(d[U], d[V]) > 520) return;
+      const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, tri = (i) => { for (let k = 0; k < 3; k++) _T[k].fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(M); return _T.map((t) => t.toArray()); };
+      if (d[a] <= 9) {
+        const st = Math.max(d[U], d[V]) > 200 ? 2 : 1, nu = Math.floor(d[U] / st), nv = Math.floor(d[V] / st), F = new Uint8Array(nu * nv);
+        for (let i = 0; i + 2 < n; i += 3) { const P = tri(i); if (Math.abs(P[0][a] - P[1][a]) + Math.abs(P[0][a] - P[2][a]) > 0.02) continue; fill(F, nu, nv, st, lo, U, V, P); }
+        rects(o, F, nu, nv, st, a, U, V, lo, (lo[a] + hi[a]) / 2, d[a] / 2, 0, 12); return;
+      }
+      // WALL_FACE_800: גוף עבה (גוש, או כמה כתלים ברשת אחת): כל פאה גדולה לעצמה, ורק למי שרואה את פניה
+      if (n > 36000 || o.material.side === BackSide) return; const L = new Map(), flip = M.determinant() < 0 ? -1 : 1;
+      for (let i = 0; i + 2 < n; i += 3) {
+        const P = tri(i); let x = -1; for (let k = 0; k < 3; k++) if (Math.abs(P[0][k] - P[1][k]) + Math.abs(P[0][k] - P[2][k]) < 0.02) x = k; if (x < 0) continue; const u = (x + 1) % 3, v2 = (x + 2) % 3;
+        const ar = (P[1][u] - P[0][u]) * (P[2][v2] - P[0][v2]) - (P[1][v2] - P[0][v2]) * (P[2][u] - P[0][u]); if (Math.abs(ar) < 3) continue;   // (שטח של אמה וחצי ומעלה)
+        const sg = o.material.side === DoubleSide ? 0 : ar > 0 ? flip : -flip, k = x + "|" + sg + "|" + Math.round(P[0][x] * 20); let q = L.get(k); if (!q) L.set(k, q = { x, u, v2, sg, p: P[0][x], T: [], s: 0 }); q.T.push(P); q.s += Math.abs(ar) / 2;
+      }
+      for (const q of L.values()) { if (q.s < 45) continue; const st = Math.max(d[q.u], d[q.v2]) > 200 ? 2 : 1, nu = Math.floor(d[q.u] / st), nv = Math.floor(d[q.v2] / st), F = new Uint8Array(nu * nv); if (nu < 4 / st || nv < 4 / st) continue; for (const P of q.T) fill(F, nu, nv, st, lo, q.u, q.v2, P); rects(o, F, nu, nv, st, q.x, q.u, q.v2, lo, q.p, 0, q.sg, 10); }
+    };
+    const act = [], ok = [], far = [];
+    const wallsOk = () => {   // מי מהם אטום ונראה עכשיו (פעם אחת בתמונה)
+      ok.length = 0; if (typeof ent_sec !== "undefined" && ent_sec && ent_sec.on) return;
       for (let i = OC.length - 1; i >= 0; i--) {
         const w = OC[i], m = w.o.material; if (!w.o.parent || w.k !== mark(w.o)) { OC.splice(i, 1); continue; }
-        if (!m || m.transparent || !(m.opacity >= 1) || !m.visible || !m.depthWrite || !m.colorWrite) continue;
+        if (!m || m.transparent || !m.visible || !m.depthWrite || !m.colorWrite) continue;   // (חומר שאינו שקוף מצויר אטום גם כש־opacity קצת פחות מאחת - שארית של כותל שנעשה שקוף וחזר: 0.996)
         let vis = true; for (let q = w.o; q; q = q.parent) if (q.visible === false) { vis = false; break; } if (!vis || !w.o.layers.test(camera.layers)) continue;
-        const h = Math.abs(E[AX[w.a]] - w.p); if (h < w.h + 1.2) continue;   // (קרוב מדי: המצלמה חותכת את הכותל, ורואים דרכו)
-        const du = E[AX[w.U]] - (w.u0 + w.u1) / 2, dv = E[AX[w.V]] - (w.v0 + w.v1) / 2;
-        w.s = ((w.u1 - w.u0) * (w.v1 - w.v0) * h) / Math.pow(h * h + du * du + dv * dv, 1.5); if (w.s > 0.02) act.push(w);
+        ok.push(w);
       }
-      act.sort((x, y) => y.s - x.s); if (act.length > 28) act.length = 28;
+    };
+    const wallsNow = (E) => {   // מן העין E: act - החזקים (28), far - כל השאר שתופסים משהו מן התמונה (SOFT_OCC_800)
+      act.length = 0; far.length = 0;
+      for (const w of ok) {
+        const h0 = E[AX[w.a]] - w.p, h = Math.abs(h0); if (h < w.h + 0.08 || h0 * w.sg < 0) continue;   // (קרוב מדי: המצלמה חותכת את הכותל, ורואים דרכו; sg - פאה שרואים רק מצד אחד)
+        const du = E[AX[w.U]] - (w.u0 + w.u1) / 2, dv = E[AX[w.V]] - (w.v0 + w.v1) / 2;
+        w.s = ((w.u1 - w.u0) * (w.v1 - w.v0) * h) / Math.pow(h * h + du * du + dv * dv, 1.5); if (w.s > 0.02 && w.big && h >= w.h + 1.2) act.push(w); if (w.s > 0.0004) far.push(w);
+      }
+      act.sort((x, y) => y.s - x.s); if (act.length > 28) act.length = 28; if (far.length > 420) { far.sort((x, y) => y.s - x.s); far.length = 420; }
     };
     const behind = (B, E) => {
       for (let i = 0; i < act.length; i++) {
@@ -171,6 +202,50 @@
         return true;
       }
       return false;
+    };
+    // SOFT_OCC_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״; נמדד: בעזרה מי שעומד מצייר 246 גופים, ומי שהולך - 1,256, כי התשובה של כרטיס המסך מאחרת בתמונה, ובתנועה אין סומכים עליה):
+    // מפת עומק קטנה, שמחושבת במעבד לכל תמונה מן העין שלה עצמה - כל הכתלים האטומים יחד. גוף שכל המקום שהוא תופס במפה מכוסה בכותל קרוב ממנו אינו מצויר. בלי שאלה ובלי איחור,
+    // ולכן היא טובה גם בהליכה, בתעופה ובחלונית שבהליכה. שמרני: משבצת נחשבת מכוסה רק כשכולה בתוך הכותל, ובעומק הרחוק שלה; והגוף - לפי התיבה שלו, ובעומק הקרוב. __tmNoSoft - בלי
+    const SO = (() => {
+      const W = 320, H = 180, D = new Float32Array(W * H), e = new Float32Array(16), PX = new Float32Array(8), PY = new Float32Array(8), PQ = new Float32Array(8), C = new Float32Array(12), X = { on: false, W, H, D, hid: 0, ms: 0 }, pt = [0, 0, 0]; let nr = 0.5;
+      const wall = (w) => {
+        const cut = nr + w.h + 0.3; let n = 0;
+        for (let k = 0; k < 4; k++) { pt[w.a] = w.p; pt[w.U] = k === 0 || k === 3 ? w.u0 : w.u1; pt[w.V] = k < 2 ? w.v0 : w.v1; const x = pt[0], y = pt[1], z = pt[2]; C[k * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; C[k * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; C[k * 3 + 2] = e[3] * x + e[7] * y + e[11] * z + e[15]; }
+        const put = (x, y, q) => { PX[n] = (x / q * 0.5 + 0.5) * W; PY[n] = (y / q * 0.5 + 0.5) * H; PQ[n++] = 1 / q; };
+        for (let k = 0; k < 4; k++) { const i = k * 3, j = ((k + 1) & 3) * 3, a = C[i + 2], b = C[j + 2]; if (a >= cut) put(C[i], C[i + 1], a); if ((a >= cut) !== (b >= cut)) { const t = (cut - a) / (b - a); put(C[i] + (C[j] - C[i]) * t, C[i + 1] + (C[j + 1] - C[i + 1]) * t, cut); } }
+        if (n < 3) return; let y0 = 1e9, y1 = -1e9, bj = 0, bk = 0, ba = 0;
+        for (let k = 0; k < n; k++) { if (PY[k] < y0) y0 = PY[k]; if (PY[k] > y1) y1 = PY[k]; for (let j = 1; j < k; j++) { const ar = (PX[j] - PX[0]) * (PY[k] - PY[0]) - (PY[j] - PY[0]) * (PX[k] - PX[0]); if (Math.abs(ar) > Math.abs(ba)) { ba = ar; bj = j; bk = k; } } }
+        if (Math.abs(ba) < 2) return; const r0 = Math.max(0, Math.ceil(y0)), r1 = Math.min(H, Math.floor(y1)); if (r1 <= r0) return;
+        const dx1 = PX[bj] - PX[0], dy1 = PY[bj] - PY[0], dq1 = PQ[bj] - PQ[0], dx2 = PX[bk] - PX[0], dy2 = PY[bk] - PY[0], dq2 = PQ[bk] - PQ[0], A = (dq1 * dy2 - dq2 * dy1) / ba, B = (dq2 * dx1 - dq1 * dx2) / ba, K = PQ[0] - A * PX[0] - B * PY[0] + Math.min(0, A) + Math.min(0, B);
+        let l = 0, r = 0; const line = (y) => { l = 1e9; r = -1e9; for (let k = 0, j = n - 1; k < n; j = k++) { const a = PY[j], b = PY[k]; if (a === b || (y < a && y < b) || (y > a && y > b)) continue; const x = PX[j] + (y - a) * (PX[k] - PX[j]) / (b - a); if (x < l) l = x; if (x > r) r = x; } };
+        line(r0); for (let y = r0; y < r1; y++) { const l0 = l, q0 = r; line(y + 1); const i0 = Math.max(0, Math.ceil(Math.max(l0, l))), i1 = Math.min(W, Math.floor(Math.min(q0, r))); let q = A * i0 + B * y + K; for (let i = y * W + i0, t = y * W + i1; i < t; i++, q += A) if (q > D[i]) D[i] = q; }
+      };
+      X.begin = (cam, L) => {
+        X.hid = 0; X.on = window.__tmNoSoft !== true && cam.isPerspectiveCamera && L.length > 0; if (!X.on) return; const t = performance.now();
+        pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); e.set(pm.elements); nr = cam.near; D.fill(0); for (let i = 0; i < L.length; i++) wall(L[i]); X.ms = performance.now() - t;
+      };
+      // האם כל מה שהתיבה תופסת בתמונה מכוסה בכתלים שלפניה
+      X.hidden = (x0, y0, z0, x1, y1, z1) => {
+        let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9, m = 1e9;
+        for (let k = 0; k < 8; k++) { const x = k & 1 ? x1 : x0, y = k & 2 ? y1 : y0, z = k & 4 ? z1 : z0, q = e[3] * x + e[7] * y + e[11] * z + e[15]; if (q <= nr) return false; const sx = ((e[0] * x + e[4] * y + e[8] * z + e[12]) / q * 0.5 + 0.5) * W, sy = ((e[1] * x + e[5] * y + e[9] * z + e[13]) / q * 0.5 + 0.5) * H; if (sx < a0) a0 = sx; if (sx > a1) a1 = sx; if (sy < b0) b0 = sy; if (sy > b1) b1 = sy; if (q < m) m = q; }
+        const i0 = Math.max(0, Math.floor(a0)), i1 = Math.min(W - 1, Math.floor(a1)), j0 = Math.max(0, Math.floor(b0)), j1 = Math.min(H - 1, Math.floor(b1)); if (i1 < i0 || j1 < j0) return false;
+        const q = 1.001 / m; if (D[((j0 + j1) >> 1) * W + ((i0 + i1) >> 1)] < q) return false;
+        for (let j = j0; j <= j1; j++) for (let i = j * W + i0, t = j * W + i1; i <= t; i++) if (D[i] < q) return false;
+        return true;
+      };
+      return X;
+    })();
+    const covered = (c, E) => behind(c.box, E) || SO.on && SO.hidden(c.box.min.x, c.box.min.y, c.box.min.z, c.box.max.x, c.box.max.y, c.box.max.z);
+    const _sv = new Vector3();
+    // גוף אחד (שאינו בתא, או שהתא שלו גדול ממנו): הכדור שסביבו, מול אותה מפה
+    const softBody = (o) => {
+      const m = o.material, g = o.geometry, k = o.isInstancedMesh ? o.boundingSphere : g && g.boundingSphere; if (!k || !m || (Array.isArray(m) ? m.some((x) => !x || x.depthTest === false) : m.depthTest === false)) return false;
+      const M = o.matrixWorld.elements, r = k.radius * Math.sqrt(Math.max(M[0] * M[0] + M[1] * M[1] + M[2] * M[2], M[4] * M[4] + M[5] * M[5] + M[6] * M[6], M[8] * M[8] + M[9] * M[9] + M[10] * M[10])); if (!(r < 60)) return false;
+      _sv.copy(k.center).applyMatrix4(o.matrixWorld); return SO.hidden(_sv.x - r, _sv.y - r, _sv.z - r, _sv.x + r, _sv.y + r, _sv.z + r);
+    };
+    const softSprite = (o) => {
+      const m = o.material; if (!m || m.depthTest === false || m.sizeAttenuation === false) return false; const M = o.matrixWorld.elements, r = 0.75 * Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6])) + 0.1; if (!(r < 30)) return false;
+      return SO.hidden(M[12] - r, M[13] - r, M[14] - r, M[12] + r, M[13] + r, M[14] + r);
     };
     // הסימן שלפיו יודעים שגוף זז: מספר אחד מן המטריצה שלו בעולם; בעותקים - גם גרסת העותקים ומספרם; בתווית ובלהבה - המקום, בסטייה של עד חצי אמה (הגודל שלהן משתנה תמיד)
     const mark = (o) => {
@@ -184,10 +259,13 @@
       C.prototype.intersectsFrustum = function (fr2) {
         if (S.pass) {
           const c = this.__oc;
-          if (c) { if ((c.hid || c.ana) && this.__ocv === mark(this)) { S.skipped++; return false; } }
+          if (c) { if ((S.two ? c.an2 : c.hid || c.ana) && this.__ocv === mark(this)) { S.skipped++; return false; } }
           else if (c === undefined) { this.__oc = null; S.queue.push(this); }
         }
-        const r = f.call(this, fr2); return r && !this.isSprite && (S.pass || ent_alod.sh) ? ent_alod.pick(this, S.pass ? null : fr2) : r;   // AUTO_LOD_702, TINY_702
+        const r = f.call(this, fr2); if (r && this.isSprite && S.pass && SO.on && softSprite(this)) { SO.hid++; S.skipped++; return false; }   // (עננים ותוויות שמאחורי כותל)
+        if (!r || this.isSprite || !(S.pass || ent_alod.sh)) return r;   // AUTO_LOD_702, TINY_702
+        if (S.pass && SO.on && softBody(this)) { SO.hid++; S.skipped++; return false; }   // SOFT_OCC_800
+        return ent_alod.pick(this, S.pass ? null : fr2);
       };
     }
     S.begin = () => {   // לפני הציור הראשי
@@ -203,11 +281,11 @@
       if (!S.queue.length && S.later.length && (T - S.laterAt > 1000 || T < S.laterAt)) { const q = S.queue; S.queue = S.later; S.later = q; S.laterAt = T; }
       for (let n = 0; n < 400 && S.queue.length; n++) { const o = S.queue.pop(), k = mark(o); if (o.__ocT === undefined || o.__ocT !== k) { o.__ocT = k; if (o.parent) S.later.push(o); continue; } const c = classify(o); o.__oc = c; if (c) o.__ocv = k; }
       camera.updateMatrixWorld(); fr.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      S.hid = S.ana = 0; S.asked = 0; let any = false; wallsNow(E);
+      S.hid = S.ana = 0; S.asked = 0; let any = false; wallsOk(); wallsNow(E); SO.begin(camera, far);
       for (const c of S.list) {
         c.q.visible = false;
         if (c.wait && gl.getQueryParameter(c.qo, gl.QUERY_RESULT_AVAILABLE)) { c.wait = false; if (gl.getQueryParameter(c.qo, gl.QUERY_RESULT)) { c.miss = 0; c.hid = false; } else if (++c.miss >= 2) c.hid = true; }
-        c.ana = behind(c.box, E); if (c.ana) { S.ana += c.L.length; c.hid = false; c.miss = 0; c.inF = false; continue; }
+        c.ana = covered(c, E); if (c.ana) { S.ana += c.L.length; c.hid = false; c.miss = 0; c.inF = false; continue; }
         if (c.w < 2) continue;
         const D = c.box.distanceToPoint(E); b.copy(c.box).expandByScalar(1 + Math.min(18, mv * (4 + D / 5)));
         if (fast || D < 2.5 || !fr.intersectsBox(b)) { c.hid = false; c.miss = 0; c.inF = false; continue; }
@@ -223,7 +301,11 @@
       }
       G.visible = any; S.pass = S.pass2 = true; ent_alod.begin();
     };
-    S.act = act; S.behind = behind;   // לבדיקות
+    S.act = act; S.behind = behind; S.soft = SO; S.far = far;   // לבדיקות
+    // PIP_CULL_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״; נמדד: בהליכה בהר הבית התמונה הראשית - 402 ציורים, והחלונית הקטנה שבפינה - 2,773): ציור נוסף מעין אחרת. מה שמאחורי
+    // הכתלים מן העין ההיא אינו נשלח (החשבון המדויק, בלי שאלות לכרטיס המסך), וכל השאר - ברשת דלילה לפי גודל התמונה הקטנה. מה שרואים בה - אותו דבר
+    S.second = (cam, h) => { if (window.__tmNoOcc === true || ent_xr.on || camera.userData.planCut) return; const E = cam.position; wallsNow(E); SO.begin(cam, far); for (const c of S.list) c.an2 = covered(c, E); G.visible = false; S.pass2 = false; S.pass = S.two = true; ent_alod.second(cam, h); };
+    S.secondEnd = () => { S.pass = S.two = false; ent_alod.back(); };
     S.shadowStart = () => { S.pass = false; ent_alod.shadow(); }; S.shadowEnd = () => { ent_alod.back(); ent_alod.sh = 0; };   // מפת הצל מצוירת אחרי שנקבע מה בשדה הראייה: שם אין הסתרה
     S.end = () => { S.pass = S.pass2 = false; G.visible = false; ent_alod.back(); ent_alod.sh = 0; };
     S.off = () => { for (const c of S.list) { c.hid = false; c.miss = 0; } };

@@ -1096,7 +1096,7 @@
     ent_lift.pending = Math.max(-2 * sp, Math.min(2 * sp, ent_lift.pending - px / 100 * ENT_LIFT_NOTCH * sp));
   }
   function ent_liftStep() {
-    const L = ent_lift, p = camera.position, q = controls.target, now = performance.now(), dt = Math.min(50, ent_view.dt);
+    const L = ent_lift, p = camera.position, q = controls.target, now = performance.now(), dt = Math.min(200, ent_view.dt);   // WALK_SLOW_800 (50 עד כאן)
     if (flyAnim || ent_load.loading || cam_drag) {
       L.v = 0;
       L.pending = 0;
@@ -1219,7 +1219,7 @@
     return out;
   }
   function ent_walkStep() {
-    const W = ent_walk, now = performance.now(), dt = Math.min(50, ent_view.dt);
+    const W = ent_walk, now = performance.now(), dt = Math.min(200, ent_view.dt);   // WALK_SLOW_800 (50 עד כאן)
     if (flyAnim || ent_load.loading || cam_drag) { W.v = 0; return; }
     const dir = (W.fwd || now < W.fwdTo ? 1 : 0) - (W.back || now < W.backTo ? 1 : 0);
     //@@slot ent_walkStep.sd
@@ -1712,7 +1712,9 @@
       el = ent_wm.pipEl = document.createElement("div");
       el.id = "tm-walk-pip";
       el.style.cssText = "position:fixed;left:12px;top:56px;z-index:30;border:2px solid rgba(255,210,90,.9);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;box-sizing:border-box";
-      const cap = document.createElement("div");
+      // PIP_RATE_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״): התמונה הקטנה נשמרת במשטח משלה, ולכן אין צורך לצייר אותה בכל תמונה (ent_walkerPipDraw)
+      const cv = ent_wm.pipCv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border-radius:6px;display:block"; el.appendChild(cv);
+      const cap = ent_wm.pipCap = document.createElement("div");
       cap.textContent = "מה שהוא רואה";
       cap.style.cssText = "position:absolute;right:6px;top:4px;font:600 12px/1.2 sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:5px;direction:rtl";
       el.appendChild(cap);
@@ -1789,7 +1791,8 @@
     const first = ent_wm.view === "first" || !!ent_wm.tight;   // WALK_UNDER_470: while tight, as in the view through his eyes
     el.style.width = (first ? 150 : w) + "px"; el.style.height = (first ? 44 : h) + "px";
     el.style.borderColor = first ? "transparent" : "rgba(255,210,90,.9)"; el.style.boxShadow = first ? "none" : "0 2px 10px rgba(0,0,0,.45)";
-    if (el.firstChild) el.firstChild.style.display = first ? "none" : "block";
+    if (ent_wm.pipCap) ent_wm.pipCap.style.display = ent_wm.pipCv.style.display = first ? "none" : "block";
+    if (first) ent_wm.pipAt = 0;   // PIP_RATE_800
     const bt = el.querySelector("#tm-walk-view");
     if (bt) bt.textContent = ent_wm.view === "first" ? "מבט מבחוץ — הדמות והתמונה הקטנה" : "מבט מן העיניים";
     return { x: 12, y: 56, w, h, W, H };   // (under the top bar)
@@ -2629,7 +2632,8 @@
   // frames a second (a large model, the small picture drawn too) he walked slower than his pace, and at 8 frames at 40% of it. Now up
   // to 150 ms (the step is walked a third of an amah at a time all the same, ent_walkerMove): his pace in amot a second holds down to
   // about 7 frames a second; the eye behind him follows by the time passed, not by the frame
-  var WALK_DT_MAX = 150;
+  // WALK_SLOW_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית, אני רוצה את הקצב שהיה ב־7.0.1״; באוצריא נמדדו אצלו חמש תמונות בשנייה): עד 400 אלפיות - הקצב נשמר גם בשתיים־שלוש תמונות בשנייה
+  var WALK_DT_MAX = 400;
   // KOHEN_ZONE_603: איזו דמות מוצגת. הבית נותן את התחום (ctx.shared.kohenZone: מלבנים [x0, x1, z0, z1] במספרי העולם, או פונקציה שמחזירה
   // אותם). כדי שלא תתחלף הלוך ושוב בתוך שער - ההחלפה רק אמה וחצי אחרי הקו, לכל כיוון. בלי תחום - הדמות הלבנה תמיד, כמו עד 6.0.2
   function ent_walkerZone() {
@@ -5988,6 +5992,8 @@
       if (hideP) return; }
     const R = ent_walkerPipSize();
     if (!R) return;
+    // PIP_RATE_800: במחשב שאינו עומד בקצב התמונה הקטנה מצוירת בכל תמונה שלישית, ובינתיים נשארת כמו שהייתה; במחשב מהיר - בכל תמונה, כמו עד כאן
+    { const T = performance.now(), dt = ent_view.dt || 16, at = ent_wm.pipAt || 0; if (at && T > at && ent_wm.pipW === R.w && ent_wm.pipH === R.h && T - at < (dt < 24 ? 0 : Math.min(420, 2.4 * dt))) return; ent_wm.pipAt = T; ent_wm.pipW = R.w; ent_wm.pipH = R.h; }
     let pc = ent_wm.pipCam;
     if (!pc) pc = ent_wm.pipCam = new PerspectiveCamera(60, R.w / R.h, 0.2, camera.far || 4000);
     pc.aspect = R.w / R.h; pc.fov = 62; pc.far = camera.far || 4000; pc.updateProjectionMatrix();
@@ -6009,15 +6015,18 @@
     const au = scene.matrixWorldAutoUpdate, sk = shc.skip;
     scene.matrixWorldAutoUpdate = false;
     shc.skip = true;
+    ent_occ.second(pc, R.h * pr); ent_gate.begin();   // PIP_CULL_800; ושער התוכניות גם כאן - חומר שנראה רק בחלונית לא יעצור את ההליכה
     try { renderer.render(scene, pc); } finally {
-      shc.skip = sk;
+      ent_gate.end(); ent_occ.secondEnd(); shc.skip = sk;
       scene.matrixWorldAutoUpdate = au;
       renderer.autoClear = old;
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, R.W, R.H);
       if (fig) fig.visible = vis;
     }
-    void pr;
+    { const cv = ent_wm.pipCv, b = 2, w = Math.max(1, Math.round((R.w - 2 * b) * pr)), h = Math.max(1, Math.round((R.h - 2 * b) * pr));   // (b - עובי המסגרת)
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const g = cv.getContext("2d", { alpha: false }); if (g) g.drawImage(renderer.domElement, Math.round((R.x + b) * pr), Math.round((R.y + b) * pr), w, h, 0, 0, w, h); }
   }
   // TAG_NEAR_702 (סריקת ההדגמות, C-026, C-042, C-046: כשהמצלמה מתקרבת, השלט שמעל הדמות גדל עמה, ומכסה את המעשה): בזמן הדגמה גובהו של שלט בתמונה הוא לכל היותר אחד מעשרים מגובה
   // התמונה (לשלט של שתי שורות - כפליים). מרחוק - כמו שהיה. גודל שהקוד של ההדגמה משנה בעצמו נשמר כמקור
