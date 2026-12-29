@@ -1407,7 +1407,10 @@
       const aH = inM ? aimB(K, R, BH.in, mx(V(-0.22, 1.82, 0.5), V(-0.1, 2.0, 0.6), arr), V(0.5, 0, 0.85), V(0.04, 0.97, -0.22)) : aimB(K, R, BH.out, mx(V(0.2, 1.82, 0.5), V(0.1, 1.98, 0.62), arr), V(0.5, 0, 0.85), V(0, -1, 0.05));
       const mz = win(t, T.mitz0 - 0.6, T.mitz0 + 0.5) * (1 - win(t, T.hk1 - 0.4, T.kn2 + 0.4)), cx = win(t, T.cr0 - 1.0, T.cr0 - 0.3) * (1 - win(t, T.cr1 + 0.05, T.cr1 + 0.6)) + win(t, T.sh0 - 0.7, T.sh0);
       const cupP = mx(mx(V(0.2, 1.9, 0.52), V(0.1, 2.0, 0.62), cx), V(0.34, 1.32, 0.62), win(t, T.p0 + 0.2, T.p0 + 1.2) * (1 - win(t, T.p1 - 0.75, T.p1))), cupF = mx(V(-0.35, 0.12, 0.93), V(-0.45, 0.12, 0.88), cx);
-      let aC = aimB(K, R, BH.cup, cupP, cupF, V(0.05, 0.97, -0.2));
+      // KNEEL_HANDS_702 (סריקת ההדגמות, M-076: בקימתו מן המיצוי ידיו והעוף עברו אל מאחורי גבו): המקום שלפני החזה נמדד בעמידה, וכשהוא כורע ונוטה - החזה לפנים, והמקום הזה מאחוריו. LN - אותו מקום,
+      // נוטה עמו
+      const LN = (v) => (knL7 > 1e-3 ? v.applyAxisAngle(_bx, knL7) : v);
+      let aC = aimB(K, R, BH.cup, LN(cupP), LN(cupF), LN(V(0.05, 0.97, -0.2)));
       if (mz > 0) aC = aimMix(aC, aimB(K, R, BH.cup, UW(KN.wall + 0.014, wallY + 0.08, wz - 0.28), V(0, -0.72, -0.69), V(0, 0.69, -0.72), cutC), mz);
       const c0 = win(t, T.tk0 - 0.6, T.tk0 + 0.3), aRb = aimB(K, R, BH.in, V(-0.16, 2.0, 0.56), V(0.5, 0, 0.85), V(0.04, 0.97, -0.22)), g0 = win(t, T.tr0 - 0.5, T.tr0 + 0.1);
       if (t < T.tk0) {
@@ -1442,7 +1445,7 @@
       if (!sepd) homeUp(b);
       else if (t < T.ht0) {
         const hs = win(t, T.hs0 + 0.6, T.hs0 + 1.3) * (1 - win(t, T.hs1 - 1.3, T.hs1 - 0.6)), wd = win(t, T.hs1 - 0.2, T.ht0), hd = K.arms[RH].hd;
-        let aR = aimAt(K, RH, V(-0.24, 1.95, 0.5), V(0.35, 0.1, 0.93), V(0, 0.98, -0.15), pinO);
+        let aR = aimAt(K, RH, LN(V(-0.24, 1.95, 0.5)), LN(V(0.35, 0.1, 0.93)), LN(V(0, 0.98, -0.15)), pinO);
         if (mz > 0) aR = aimMix(aR, aimAt(K, RH, UW(KN.wall + 0.014, wallY + 0.06, wz + 0.3), V(0, -1, -0.1), V(0, 0.12, -0.99), pinO), mz);
         if (hs > 0) aR = aimMix(aR, aimAt(K, RH, UW(heapTop.x + 0.02 * Math.sin(t * 6), heapTop.y + 0.16, heapTop.z - 0.1 + 0.04 * Math.cos(t * 6)), V(0.2, -0.45, 0.87), V(0, -0.9, -0.43), pinO), hs);
         if (wd > 0) aR = aimMix(aR, aimAt(K, RH, V(-0.45, 2.62, -0.1), V(0.1, 0.8, -0.55), V(0, 0.55, 0.83), pinO), wd);
@@ -1556,7 +1559,7 @@
       const saltV = [V(P.salt[0] + 4.7, F + 11.0, P.step[1] + 1.3), V(P.salt[0] + 1.15, F + 9.35, P.step[1])], saltB = [V(P.salt[0] + 3.7, F + 11.0, P.step[1] - 1.9), V(P.salt[0] + 1.0, F + 9.45, P.step[1] + 0.05)];   // SALT_EYE_702 (C-045 ג): ממזרח לו ומעט מעליו - הוא על הסובב, ידו עולה אל ערמת המלח שבראש המזבח (עד כאן ישר מלמעלה: מצנפת וערמה).   // MELIKA_702: מעל המזבח, מולו - ידו והמלח (עד כאן מאחוריו, וזרועו הסתירה)   // from the north-east, above: his arm and the heap
       // MELIKA_702: העוף עתה בגודלו - ולכן העין קרובה: Y(x, y, z) - נקודה במסגרת של הכהן העומד בקרן (פניו לדרום־מזרח): x לשמאלו, z לפניו
       const Y = (x, y, z) => V(P.c[0] + (x + z) * Math.SQRT1_2, yS + y, P.c[1] + (z - x) * Math.SQRT1_2);
-      const holdV = [Y(0.03, 2.25, 1.2), Y(-0.07, 1.87, 0.65)], neckV = MK.mode !== "out" ? [Y(-0.61, 2.16, 0.52), Y(-0.11, 1.92, 0.64)] : [Y(-0.11, 2.12, 1.17), Y(-0.07, 1.92, 0.64)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
+      const holdV = [Y(0.03, 2.25, 1.2), Y(-0.07, 1.87, 0.65)], neckV = MK.mode !== "out" ? [Y(-0.61, 2.16, 0.52), Y(-0.11, 1.85, 0.64)] : [Y(-0.11, 2.12, 1.17), Y(-0.07, 1.86, 0.64)],   /* (C-045 ד: נמוך מעט - התווית ״האגודל״ מעל הכתובית) */ partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
       const below = [V(P.knee.wall + 3.5, F + 7.3, P.knee.z + 2.9), V(P.knee.wall - 0.1, F + 5.75, P.knee.z - 0.15)];   // SCAN_702 (A-041): רחוק וגבוה יותר - גם ראשו וכתפיו בתמונה
       // outside, from the south-east: he bent over the edge, his hands under the sovev, the wall down to the ledge
       const fire = [V(P.pyre[0] + 8, F + 15.5, P.pyre[1] + 9.5), V(P.pyre[0] + 2.5, F + 10.5, P.pyre[1] + 3.5)];
