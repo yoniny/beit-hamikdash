@@ -241,6 +241,21 @@
   // front of its leg as low as it reached.
   // HAND_A2: an arm's hand (ark_priestFig without a waist) closed round the staff, or at rest
   const _ahq = new Quaternion(), _ahq2 = new Quaternion(), _ahp = new Vector3(), _ahX = new Vector3(1, 0, 0), _ahY = new Vector3(0, 1, 0);
+  // MECH_TAP_702: כמו ark_staffFit, למוט בכל מקום ובכל כיוון - תנוחת הזרוע שבה היד הסגורה אוחזת מוט העובר בנקודה T בכיוון Ax (במערכת lean של הדמות) -> { v, psi, beta, miss }
+  function ark_gripFit(side, T, Ax) {
+    const key = side + "|" + [T.x, T.y, T.z, Ax.x, Ax.y, Ax.z].map((v) => v.toFixed(2)).join(","), C = ark_gripFit.c || (ark_gripFit.c = {});
+    if (C[key]) return C[key];
+    const K = ark_kit(), P = ark_kitArms().P, G = K.handAt(side, "gripW"), AXv = K.handAt(side, "gripWAx"), mS = new Matrix4(), mE = new Matrix4(), mH = new Matrix4(), mB = new Matrix4(), eu = new Euler(), c = new Vector3(), a = new Vector3();
+    const err = (x) => {
+      mS.makeRotationFromEuler(eu.set(x[0], 0, side * x[1])).setPosition(side * P.sx, P.sy, 0); mE.makeRotationX(x[2]).setPosition(0, -P.up, 0);
+      mH.makeRotationY(x[3]).setPosition(0, -P.fo, 0).multiply(mB.makeRotationX(x[4])); const m = mS.multiply(mE).multiply(mH);
+      c.copy(G).applyMatrix4(m); a.copy(AXv).transformDirection(m); const d = a.dot(Ax);
+      return c.distanceToSquared(T) * 4000 + (1 - d * d) * 30 + 0.05 * ((x[0] + 0.7) ** 2 + (x[1] - 0.05) ** 2 + (x[2] + 0.7) ** 2) + 0.1 * x[3] * x[3] + 40 * Math.max(0, x[2]) ** 2 + 40 * Math.max(0, -x[2] - 2.4) ** 2 + 60 * Math.max(0, Math.abs(x[4]) - 0.8) ** 2 + 60 * Math.max(0, Math.abs(x[3]) - 1.9) ** 2;
+    };
+    const solve = (x0) => { let x = x0.slice(), e = err(x); for (const st of [0.4, 0.2, 0.1, 0.05, 0.02, 0.01, 0.004]) for (let it = 0; it < 60; it++) { let mv = false; for (let k = 0; k < 5; k++) for (const sg of [1, -1]) { const y = x.slice(); y[k] += sg * st; const ey = err(y); if (ey < e) { x = y; e = ey; mv = true; } } if (!mv) break; } return { x, e }; };
+    let best = null; for (const s0 of [[-0.6, 0.1, -0.6], [-0.2, 0.3, -1.2], [-1.0, 0, -0.3]]) for (const p0 of [0, 0.9, -0.9, 1.7, -1.7]) for (const b0 of [0, 0.5, -0.5]) { const r = solve([...s0, p0, b0]); if (!best || r.e < best.e) best = r; }
+    err(best.x); return (C[key] = { v: best.x.slice(0, 3), psi: best.x[3], beta: best.x[4], miss: c.distanceTo(T), tilt: Math.acos(Math.min(1, Math.abs(a.dot(Ax)))) });
+  }
   function ark_staffHand(A2, on, fit) {
     const KG = ark_kitArms();
     if (!A2 || !A2.hand || !KG.gripP) return;
