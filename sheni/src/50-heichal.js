@@ -3333,7 +3333,7 @@
         const CRk = ctx2.shared.cellsReading, S = CRk && CRk.mode === "rambam" ? HT_RM[rmKey()].h : HT_ST[htKey()];
         let top = F + 6;
         for (let k = 0; k < 3; k++) { const y0 = k === 0 ? S[0] : S[k] - 1, y1 = k < 2 ? S[k + 1] - 1 : S[3] - 1; if (y0 <= F + 0.01 && y1 >= F + 3.5) top = Math.min(F + 6, y1 - 0.25); }
-        B.y1 = top; planes[3].constant = -top; box.max.y = top;
+        B.y1 = top; planes[3].constant = -(top - 0.012); box.max.y = top;   // LINTEL_CLEAN_702 (סריקת ההדגמות, M-066): גבול החיתוך היה בדיוק על תחתית המשקוף, וחצי מנקודותיו נעלמו - רצועה מקווקוות לבנה מעל הכהן
       };
       const find = () => {
         meshes = [];
