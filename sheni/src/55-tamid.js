@@ -6281,7 +6281,9 @@
         // צלע הבהמה. עכשיו הוא עומד לצדה, ממזרח לראש ופניו למערב, כפוף אליה; ושתי כפות ידיו פתוחות, זו לצד זו, מונחות על ראשה בין הקרניים (גובה הראש נמדד מן הדגם)
         const yaw = -HP, hd = headAt(lx, lz, yaw), K7 = TM.ram ? 1.12 : 1, os = [hd[0] + 0.55 * K7, hd[2] + 0.72 * K7], oy = -HP - 0.55;
         a.lamb(lx, lz, yaw, 0, "stand");
-        a.go("own", os, 0, 3.0, { from: ownFrom, yaw: oy });
+        // WAY_DIRECT_702 (הסריקה, M-094): הבעלים והכהן הולכים ישר אל הבהמה. עד כאן הלכו בדרכי העזרה, שתחילתן ליד האיצטבאות שלפני האולם: בעולה, באשם ובחטאת שניהם התרחקו מן הבהמה שלושים
+        // אמה וחזרו אליה, במקום ארבע ושבע אמות. והמזרק ביד הכהן מתחילת ההדגמה (עד כאן הופיע בידו אחרי שנייה)
+        a.walk("own", [ownFrom, os], 0, 3.0, { yaw: oy });
         const pz = (TM.ram ? 0.74 : 0.71) * K7, fw7 = [Math.sin(oy), Math.cos(oy)], rt7 = [-Math.cos(oy), Math.sin(oy)], hy7 = floorAt(lx, lz) + 1.3 * K7 + 0.034;   // HORNS_APART_700: באיל - לפני שורשי הקרניים הגדולות
         const palm = (sd) => { const k = -sd * 0.066, P = [lx - pz + rt7[0] * k, hy7, lz + rt7[1] * k], t = sd * 0.16, c = Math.cos(t), q = Math.sin(t);   // (האצבעות נוטות מעט זו אל זו)
           return { P, F: [fw7[0] * c + rt7[0] * q, -0.17, fw7[1] * c + rt7[1] * q], N: [0, -1, 0] }; };
@@ -6302,8 +6304,8 @@
         if (a.tau >= 9.8 && a.tau < 12.6) N.knAim = knf(a.tau);
         a.work("own", (tau) => ({ R: knf(tau).h, L: [th[0] + 0.08, thY + 0.2, th[1] + 0.33], lean: 0, stoop: 1, top: 1.12 }), 9.8, 12.6);
         a.tag("own", "הבעלים — שוחט", 9.8, 12.6);
-        a.go("s2", [th[0] - 1.6, th[1] + 1.4], 0, 6.0, { from: priFrom, yaw: Math.PI * 0.82 });
-        a.hold("s2", "mizrak", "R", 1.0);
+        a.walk("s2", [priFrom, [th[0] - 1.6, th[1] + 1.4]], 0, 4.4, { hold: true, end: "hold", yaw: Math.PI * 0.82 });   // WAY_DIRECT_702
+        a.hold("s2", "mizrak", "R", 0);
         a.walk("s2", [[th[0] - 1.6, th[1] + 1.4], [th[0] + SB.mx, th[1] + SB.mz]], 8.7, 9.65, { hold: true, yaw: HP });   // STAND_BENT_700: אל מקום הקבלה
         a.at("s2", th[0] + SB.mx, th[1] + SB.mz, HP, 9.65, { pose: "hold" });
         a.work("s2", () => ({ R: [th[0] + SB.hx, thY + SB.hy, th[1] + SB.hz], lean: 0, stoop: 1 }), 9.7, 13.0);
