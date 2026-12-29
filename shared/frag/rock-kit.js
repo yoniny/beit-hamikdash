@@ -55,6 +55,19 @@
     const walk = () => { const w = 18, h = 8, Q = [], I = []; for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) { const p = at((i % w) / w * 6.28318, j / h); Q.push(p[0], p[1], p[2]); if (j && i) { const d = j * (w + 1) + i, c = d - 1, b = d - w - 1, a = b - 1; I.push(a, c, b, b, c, d); } } const t = new BufferGeometry(); t.setAttribute("position", new Float32BufferAttribute(Q, 3)); t.setIndex(I); t.computeVertexNormals(); return t; };
     return { geo: g, at, walk };
   }
+  // HEAP_702 (29.12.2026): ערמה של דבר גרגרי (מלח, תבואה): ראש מעוגל, שיפוע שמתרחב אל הרצפה, גבשושיות קלות וקו חיצון לא שווה. R - רדיוס, H - גובה; התחתית ב־y 0; המרקם - אמה ועשירית לאריח
+  function tm_heapG(R, H, seed) {
+    let q0 = (seed || 1) * 7919 + 13; const rn = () => (q0 = (q0 * 16807) % 2147483647) / 2147483647, NR = R > 0.8 ? 30 : 16, NA = R > 0.8 ? 72 : 36, P = [0, H, 0], U = [0, 0], I = [], A = [], W = [], cl = (v) => Math.max(0, Math.min(1, v)), E = 0.13, top = Math.sqrt(1 + E * E) - E;
+    for (let k = 2; k < 7; k++) A.push([k, rn() * 6.28, 0.075 / k * 2]);
+    for (let k = 0; k < 16; k++) { const f = 3 + k * 1.3, t = rn() * 6.28; W.push([Math.cos(t) * f, Math.sin(t) * f, rn() * 6.28, 0.034 / (1 + k * 0.34)]); }
+    const lump = (x, z) => { let v = 0; for (const [a, b, c, w] of W) v += w * Math.sin(a * x + b * z + c); return v; };
+    P[1] = H * (1 + lump(0, 0));
+    for (let i = 1; i <= NR; i++) { const u = i / NR; for (let k = 0; k < NA; k++) { const a = (k + (i & 1) * 0.5) / NA * Math.PI * 2; let o = 1; for (const [n, f, w] of A) o += w * Math.cos(n * a + f) * u; const x = Math.cos(a) * u * o, z = Math.sin(a) * u * o, c = 1 - (Math.sqrt(u * u + E * E) - E) / top;
+      P.push(x * R, i === NR ? 0 : Math.max(0, H * (Math.pow(cl(c), 1.12) + lump(x, z) * cl((1 - u) * 5))), z * R); U.push(x * R / 1.1, z * R / 1.1); } }
+    for (let k = 0; k < NA; k++) I.push(0, 1 + (k + 1) % NA, 1 + k);
+    for (let i = 1; i < NR; i++) for (let k = 0; k < NA; k++) { const a = 1 + (i - 1) * NA + k, b = 1 + (i - 1) * NA + (k + 1) % NA, c = a + NA, d = b + NA; if (i & 1) I.push(a, b, d, a, d, c); else I.push(a, b, c, b, d, c); }
+    const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(P, 3)); gg.setAttribute("uv", new Float32BufferAttribute(U, 2)); gg.setIndex(I); gg.computeVertexNormals(); return gg;
+  }
   function tm_rockMat(c, o) { const T = tm_rockTex(); return new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.96, metalness: 0, map: T.map, bumpMap: T.bump, bumpScale: 2.6 }, o || {})); }
   // PLANT_702 (יוני, 28.12.2026, 11:27: ״לא מספיק - לא השיח ולא האבנים״): צמחים של מעיין בהרי ירושלים, בגוני ירוק טבעיים. לכל עלה שתי פאות באותו נורמל, כלפי מעלה - עלה דק מעביר
   // אור, ולכן הצד התחתון אינו שחור. שיח: כמה אונות של אשכולות עלים (nat_leaves, nature.js), כהות מלמטה ומבפנים. שרך: כף מצוירת, עלעל אחרי עלעל. סוף ועשב: להבים דקים שנכפפים

@@ -1332,7 +1332,7 @@
           H2.wall(g, { axis: "z", length: HS * 2 - T * 2, height: HH, thickness: T, mat: M2.stoneLight, cx: px + (HS - T / 2), cz: pz, y: Y0, openings: [{ center: 0, width: 1.8, height: 5 }] });
           const lf = H2.box(g, 0.14, 4.9, 1.7, M2.cedar, 0, Y0, 0), hx = px + HS - T - 0.08, hz = pz - 0.9, a = 1.0;   // the leaf, hinged at the north jamb
           lf.position.x = hx - Math.sin(a) * 0.85; lf.position.z = hz + Math.cos(a) * 0.85; lf.rotation.y = -a;   ctx2.lishkotCut.push(lf);   // LEAF_CUT_420: with the roofs open the leaf is lifted too (seen from above it hid the floor)
-          lf.userData.walkDoor = true;   // WALK_DOOR_480
+          lf.userData.walkDoor = true; tm_leafPlanks(lf, 1);   // WALK_DOOR_480   // PLANK_DOOR_702
           // SHAVED_METZORA_603 (יוני, 14.12.2026: ״המצורעים תוסיף מצורע מגולח. כל האלמנטים שקשורים״): ״והיה ביום השביעי יגלח את־כל־שערו
           // את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח וכבס את־בגדיו ורחץ את־בשרו במים וטהר״ (ויקרא יד, ט; 3:389) - אדם מגולח, בבגד
           // לבן (״וכבס את־בגדיו״), עומד לפני בית הטבילה, פניו אליו. מקומו ולבושו - בחירת מודל
@@ -2167,7 +2167,7 @@
           if (opts && opts.noLeaf) return;
           const leafGeo = H2.uvWorldBox(new BoxGeometry(nx ? 0.25 : DW * 0.92, DH - 0.2, nx ? DW * 0.92 : 0.25), nx ? 0.25 : DW * 0.92, DH - 0.2, nx ? DW * 0.92 : 0.25);
           leafGeo.translate(nx ? 0 : DW * 0.46, (DH - 0.2) / 2, nx ? DW * 0.46 : 0);   // hinged at one jamb
-          const leaf = new Mesh(leafGeo, cedarDark);
+          const leaf = tm_leafPlanks(new Mesh(leafGeo, cedarDark), 1);   // PLANK_DOOR_702
           leaf.position.set(wx - nx * (T / 2 + 0.15) - (nx ? 0 : DW / 2) + (nx ? 0 : dof), y0 + 0.3, wz - nz * (T / 2 + 0.15) - (nx ? DW / 2 : 0) + (nx ? dof : 0));
           leaf.rotation.y = (nx ? -nx : nz) * 0.6;   // ajar, into the room
           leaf.castShadow = leaf.receiveShadow = true;
@@ -2407,8 +2407,8 @@
       const saltMat = HR.M.saltH;   // SALT_HEAP_702: גרגרים (עד כאן צבע חלק)
       // SALT_HEAP_700 (יוני, 18.12.2026, ממצא 22 בסריקה: ״כן״ - מראה אמיתי): ערמה של ממש - ראש מעוגל, שיפוע לא שווה ושוליים מפוזרים,
       // בגובה משתנה מעט בכל זווית (רשת קוטבית, כמו ערמת הקטורת KETORET_REAL_700); לא חרוט חד. צורתה - בחירת מודל
-      const cone = new Mesh(ct_saltHeap(2.2, 2.0, 7031), saltMat); cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
-      const cone2 = new Mesh(ct_saltHeap(1.0, 0.85, 4417), saltMat); cone2.position.set(cx0 + 2.05, y, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
+      const cone = new Mesh(tm_heapG(2.2, 2.0, 7031), saltMat); cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
+      const cone2 = new Mesh(tm_heapG(1.0, 0.85, 4417), saltMat); cone2.position.set(cx0 + 2.05, y, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
       for (const [dx, dz, r] of [[2.35, -2.9, 0.3], [2.3, -1.4, -0.2], [2.4, 0.2, 0.5]]) sack(g, cx0 + dx, y, cz + dz, 0.62, 1.5, r);   // GOODS_702: שק של ממש (עד כאן קוביה)
       tm_put(g, tm_stoolG(1.1, 0.8), M2.cedar, cx0 - 2.4, y, cz);   // 1.8.0   // FURN_702: שרפרף (עד כאן תיבה)
       lbl("ערמת המלח — ״שם היו נותנים מלח לקרבן״", cx0, y + 5.4, cz, 1.5);
@@ -2417,7 +2417,7 @@
       {
         const yw = Math.atan2(-0.15, 3.0), [bx, bz] = ahead211(cx0 - 0.3, cz - 0.95, yw, 0.5);
         // SALT_BOWL_702: קערת נחושת עגולה, על רגל נמוכה ובשפה, ובה מלח גבוה באמצעו (עד כאן גליל של ארבע עשרה פאות ודיסקה); והכף - עץ חרוט
-        const bowlG = tm_vkSpin([[0.001, 0.012], [0.11, 0.012], [0.128, 0], [0.142, 0.008], [0.138, 0.026], [0.2, 0.05], [0.262, 0.1], [0.292, 0.156], [0.304, 0.17], [0.296, 0.176], [0.278, 0.156], [0.246, 0.108], [0.18, 0.066], [0.001, 0.05]], 44, 3), saltG = ct_saltHeap(0.262, 0.085, 77);
+        const bowlG = tm_vkSpin([[0.001, 0.012], [0.11, 0.012], [0.128, 0], [0.142, 0.008], [0.138, 0.026], [0.2, 0.05], [0.262, 0.1], [0.292, 0.156], [0.304, 0.17], [0.296, 0.176], [0.278, 0.156], [0.246, 0.108], [0.18, 0.066], [0.001, 0.05]], 44, 3), saltG = tm_heapG(0.262, 0.085, 77);
         const bowlOf = () => { const q = new Group(); for (const [ge, m, yy] of [[bowlG, M2.bronze, 0], [saltG, saltMat, 0.118]]) { const o = new Mesh(ge, m); o.position.y = yy; o.castShadow = o.receiveShadow = true; q.add(o); } return q; };
         const bowl = (x, yy, z) => { const q = bowlOf(); q.position.set(x, yy, z); g.add(q); return [q]; };
         const still = bowl(bx, y + 1.2, bz);
@@ -2442,7 +2442,7 @@
           const sc = new Group(), sci = new Group(), wood = M2.cedar; sc.add(sci);
           sci.add(new Mesh(tm_vkSpin([[0.001, -0.12], [0.026, -0.114], [0.034, -0.09], [0.026, -0.05], [0.027, 0.1], [0.024, 0.2], [0.03, 0.31], [0.001, 0.33]], 16, 3), wood));
           sci.add(new Mesh(tm_vkSpin([[0.001, -0.075], [0.06, -0.07], [0.108, -0.045], [0.133, 0.005], [0.142, 0.06], [0.137, 0.066], [0.126, 0.058], [0.114, 0.008], [0.09, -0.03], [0.001, -0.045]], 28, 3).rotateZ(-HP).translate(0, 0.44, 0), wood));
-          const sl = new Mesh(ct_saltHeap(0.118, 0.05, 31).rotateZ(-HP).translate(0.028, 0, 0), saltMat); sl.position.y = 0.44; sci.add(sl);   // the salt in it
+          const sl = new Mesh(tm_heapG(0.118, 0.05, 31).rotateZ(-HP).translate(0.028, 0, 0), saltMat); sl.position.y = 0.44; sci.add(sl);   // the salt in it
           for (const m of sci.children) m.castShadow = true;
           const gr = new Mesh(tm_pourG(0.03, 0.06, 5), saltMat); gr.visible = false;   // the salt poured out
           W.held.R = sc;
@@ -2474,7 +2474,7 @@
       {
         // HIDES_REAL_603: העור פרוש על האמבט, צד הבשר למעלה ועליו גרגרי מלח; ערמה קטנה של מלח עליו, שממנה הכהן לוקח
         { const sp = HR.hide(1.95, 2.85, HR.M.flesh, HR.M.woolW, 0.015); sp.rotation.x = -Math.PI / 2; sp.position.set(cx + 0.95, y + 0.94, cz + 1.85); g.add(sp);
-          const hp = new Mesh(ct_saltHeap(0.34, 0.13, 9127), HR.M.salt); hp.position.set(cx + 0.85, y + 0.95, cz + 1.7); hp.castShadow = true; g.add(hp); }
+          const hp = new Mesh(tm_heapG(0.34, 0.13, 9127), HR.M.salt); hp.position.set(cx + 0.85, y + 0.95, cz + 1.7); hp.castShadow = true; g.add(hp); }
         // CHAMBER_HANDS_441: he salts the hide ("שם היו מולחין עורות קדשים", Middot 5:3) - bowed over the tub, his left hand holds the hide
         // flat, his right takes salt from the heap on it and rubs it into the hide, to and fro
         worker(cx - 0.45, cz + 1.7, Math.PI / 2, y, "parvahPriest", 2, (w, sec) => {   // (his toes clear of the tub: 0.3 until the scan of 4.5.0)
@@ -3198,7 +3198,7 @@
           H2.wall(par, { axis: "x", length: wl, height: CHH, thickness: 0.4, mat: M2.stoneSmooth, cx: wc, cz: wz, y: FL, openings: [{ center: xd - wc, width: 1.8, height: 4 }] });
           H2.box(par, 0.4, CHH, 2 * RZ, M2.stoneSmooth, cx + dx - sx * (RMX + 0.2), FL, cz);
           if (dx) H2.box(par, 0.4, CHH, 2 * RZ, M2.stoneSmooth, cx + dx + sx * (RMX + 0.2), FL, cz);   // moved off the east wall: a wall of its own there
-          H2.box(par, 0.12, 3.9, 1.7, M2.cedar, xd - sx * 0.96, FL, wz - sz * 1.05).userData.walkDoor = true;   // its door, standing open into the hall (WALK_DOOR_480)
+          tm_leafPlanks(H2.box(par, 0.12, 3.9, 1.7, M2.cedar, xd - sx * 0.96, FL, wz - sz * 1.05), -sz).userData.walkDoor = true;   // its door, standing open into the hall (WALK_DOOR_480)
           const cl = H2.occ(H2.box(par, 2 * RMX + 0.8, 0.3, 2 * RZ + 0.6, M2.cedar, cx + dx, FL + CHH, cz - sz * 0.1));
           ctx2.lishkotCut.push(cl);
           chCeil.push(cl);
@@ -4557,7 +4557,7 @@
       const leaf = (w, x, y, z, rot) => {   // a door leaf ajar in a wall along x, hinged at its west jamb (as the other chambers')
         const geo = H2.uvWorldBox(new BoxGeometry(w, DH - 0.2, 0.25), w, DH - 0.2, 0.25);
         geo.translate(w / 2, (DH - 0.2) / 2, 0);
-        const m = new Mesh(geo, cedarDark);
+        const m = tm_leafPlanks(new Mesh(geo, cedarDark), 1);   // PLANK_DOOR_702
         m.position.set(x, y, z); m.rotation.y = rot; m.castShadow = m.receiveShadow = true; g.add(m); ctx2.lishkotCut.push(m);   // LEAF_CUT_420
         m.userData.walkDoor = true;   // WALK_DOOR_480
       };
@@ -4801,7 +4801,7 @@
       }
       {
         const saltMat = HR.M.saltH;   // SALT_HEAP_702: גרגרים (עד כאן צבע חלק)
-        const cone = new Mesh(ct_saltHeap(2.5, 2.4, 9157), saltMat);   // SALT_HEAP_700
+        const cone = new Mesh(tm_heapG(2.5, 2.4, 9157), saltMat);   // SALT_HEAP_700
         cone.position.set(74.5, 9.5, 60.5);
         cone.castShadow = cone.receiveShadow = true;
         tunG.add(cone);
@@ -5768,19 +5768,4 @@
         for (const G of [gH, gA]) { if (!G.visible) continue; G.userData.fill.opacity = 0.36 + 0.2 * s; G.userData.edge.opacity = 0.6 + 0.4 * s; }
       });
     }
-  }
-
-
-// SALT_HEAP_700, SALT_HEAP_702 (29.12.2026): ערמת מלח של ממש - ראש מעוגל, שיפוע טבעי שמתרחב אל הרצפה, גבשושיות קלות וקו חיצון לא שווה (עד כאן הערמה הייתה מקופלת כמפית, מן הראש ולמטה)
-  function ct_saltHeap(R, H, seed) {
-    const rn = tm_rnd(seed), NR = R > 0.8 ? 30 : 16, NA = R > 0.8 ? 72 : 36, P = [0, H, 0], U = [0, 0], I = [], A = [], W = [], cl = (v) => Math.max(0, Math.min(1, v)), E = 0.13, top = Math.sqrt(1 + E * E) - E;
-    for (let k = 2; k < 7; k++) A.push([k, rn() * 6.28, 0.075 / k * 2]);
-    for (let k = 0; k < 16; k++) { const f = 3 + k * 1.3, t = rn() * 6.28; W.push([Math.cos(t) * f, Math.sin(t) * f, rn() * 6.28, 0.034 / (1 + k * 0.34)]); }
-    const lump = (x, z) => { let v = 0; for (const [a, b, c, w] of W) v += w * Math.sin(a * x + b * z + c); return v; };
-    P[1] = H * (1 + lump(0, 0));
-    for (let i = 1; i <= NR; i++) { const u = i / NR; for (let k = 0; k < NA; k++) { const a = (k + (i & 1) * 0.5) / NA * Math.PI * 2; let o = 1; for (const [n, f, w] of A) o += w * Math.cos(n * a + f) * u; const x = Math.cos(a) * u * o, z = Math.sin(a) * u * o, c = 1 - (Math.sqrt(u * u + E * E) - E) / top;
-      P.push(x * R, i === NR ? 0 : Math.max(0, H * (Math.pow(cl(c), 1.12) + lump(x, z) * cl((1 - u) * 5))), z * R); U.push(x * R / 1.1, z * R / 1.1); } }
-    for (let k = 0; k < NA; k++) I.push(0, 1 + (k + 1) % NA, 1 + k);
-    for (let i = 1; i < NR; i++) for (let k = 0; k < NA; k++) { const a = 1 + (i - 1) * NA + k, b = 1 + (i - 1) * NA + (k + 1) % NA, c = a + NA, d = b + NA; if (i & 1) I.push(a, b, d, a, d, c); else I.push(a, b, c, b, d, c); }
-    const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(P, 3)); gg.setAttribute("uv", new Float32BufferAttribute(U, 2)); gg.setIndex(I); gg.computeVertexNormals(); return gg;
   }

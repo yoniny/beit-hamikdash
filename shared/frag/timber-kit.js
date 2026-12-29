@@ -58,4 +58,24 @@
     }
     const fix = (A) => (A.length ? tm_mgI(A) : null); return { body: fix(B), trim: fix(T) };
   }
+  // PLANK_DOOR_702 (29.12.2026): דלת של לשכה או של בית - קרשים עומדים, שלושה בדים לרוחב בכל צד, מסמרים, צירי ברזל ארוכים וטבעת (עד כאן לוח חלק). מידות הכנף - כמו שהיו בכל מקום; הפרטים - בחירת מודל.
+  // tm_plankDoor(w, h, t): x - מן הציר (0) אל השפה (w), y - מן הסף, z - עובייה סביב 0 ← { body: עץ, trim: מתכת }
+  function tm_plankDoor(w, h, t) {
+    const B = [tm_plank(w - 0.03, h - 0.03, t * 0.3).translate(w / 2, h / 2, 0)], T = [], nb = Math.max(3, Math.round(w / 0.4)), bw = w / nb, zb = t * 0.31, th = Math.max(0.035, t * 0.28), bh = Math.min(0.42, 0.075 * h), Y = (h > 7 ? [0.1, 0.37, 0.64, 0.9] : [0.13, 0.5, 0.87]).map((f) => f * h);
+    for (let i = 0; i < nb; i++) B.push(tm_plank(bw - 0.02, h - 0.012 * (i % 2), 2 * zb + 0.012 * (i % 2)).translate((i + 0.5) * bw, h / 2, 0));
+    for (const sd of [-1, 1]) {
+      const zf = sd * (zb + th), rz = (g) => g.rotateX(sd * Math.PI / 2);
+      for (const y of Y) { B.push(tm_plank(w - 0.1, bh, th + 0.02).translate(w / 2, y, sd * (zb + th / 2 - 0.01))); for (let i = 0; i < nb; i++) for (const q of nb > 5 ? [0] : [-0.24, 0.24]) T.push(rz(new ConeGeometry(0.032, 0.02, 7)).translate((i + 0.5) * bw + q * bw, y + bh * 0.26 * (q < 0 ? 1 : -1), zf + sd * 0.008)); }
+      for (const y of [Y[0], Y[Y.length - 1]]) { const L = w * 0.72, hs = bh * 0.42; T.push(new BoxGeometry(L, hs, 0.02).translate(L / 2, y, zf + sd * 0.008), rz(new CylinderGeometry(hs * 0.86, hs * 0.86, 0.02, 14)).translate(L, y, zf + sd * 0.008)); }
+      const hx = w - Math.min(0.28, w * 0.16), hy = Math.min(2.35, h * 0.52); T.push(rz(new CylinderGeometry(0.075, 0.085, 0.03, 16)).translate(hx, hy, sd * (zb + 0.015)), new SphereGeometry(0.03, 9, 6).translate(hx, hy, sd * (zb + 0.045)), new TorusGeometry(0.095, 0.0145, 8, 24).rotateX(-sd * 0.16).translate(hx, hy - 0.085, sd * (zb + 0.052)));
+    }
+    for (const y of [Y[0], Y[Y.length - 1]]) T.push(new CylinderGeometry(0.045, 0.045, bh * 0.9, 12).translate(0, y, 0));
+    return { body: tm_mgI(B), trim: tm_mgI(T) };
+  }
+  // כנף קיימת (Mesh של תיבה שמרכזה ב־0) נעשית דלת של קרשים באותן מידות. sd - באיזה קצה הציר: 1 - הקצה הנמוך (x או z), ‎-1 - הגבוה
+  function tm_leafPlanks(m, sd, metal) {
+    const P = m.geometry.parameters, Z = P.depth > P.width, W = Z ? P.depth : P.width, D = tm_plankDoor(W, P.height, Z ? P.width : P.depth), c = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox), o = [(c.min.x + c.max.x) / 2, (c.min.y + c.max.y) / 2, (c.min.z + c.max.z) / 2];
+    for (const q of [D.body, D.trim]) { q.translate(-W / 2, -P.height / 2, 0); if (sd < 0) q.rotateY(Math.PI); if (Z) q.rotateY(-Math.PI / 2); q.translate(o[0], o[1], o[2]); }
+    m.geometry = D.body; const r = new Mesh(D.trim, metal || tm_chestMetal()); r.castShadow = false; r.receiveShadow = true; r.userData.noPick = true; m.add(r); return m;
+  }
   // ===== TIMBER_702 END

@@ -225,7 +225,8 @@ const tm_weldN = (g) => {
     let q9 = (seed || 5) * 7919; const rn = () => (q9 = (q9 * 16807) % 2147483647) / 2147483647, N = 44, K = 15, P = [], C = [], I = [], A = [1, 1, 1], B = [0.5, 0.4, 0.26], ring = (rf, y, k) => { const b = P.length / 3; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = rf(a); P.push(Math.cos(a) * r, y, Math.sin(a) * r); for (let c = 0; c < 3; c++) C.push(A[c] + (B[c] - A[c]) * k); } return b; }, link = (a, b) => { for (let i = 0; i < N; i++) I.push(a + i, b + i, a + i + 1, a + i + 1, b + i, b + i + 1); };
     const out = (a) => R * (1 - 0.035 * (a / (Math.PI * 2)));   // סליל: השפה החיצונה בולטת בעובי היריעה
     const cap = (s) => { let last = null; const y0 = s * L / 2; for (let k = 0; k <= K; k++) { const u = 0.13 + 0.87 * k / K, u2 = Math.min(1, u + 0.87 / K * 0.62), d = k === K ? 0 : (rn() - 0.62) * R * 0.11, f = (q) => (a) => out(a) * q; if (k === 0) last = ring(f(u), y0 - s * R * 0.5, 1); const e = ring(f(u), y0 + s * d, 0.12), g = ring(f(k === K ? 1 : u2), y0 + s * d, 0), h = k === K ? null : ring(f(u2), y0 - s * R * 0.09, 0.95); for (const [p, q] of h == null ? [[last, e]] : [[last, e], [e, g], [g, h]]) s > 0 ? link(q, p) : link(p, q); last = h == null ? e : h; } return last; };
-    const top = cap(1), bot = cap(-1); link(top, bot);
+    const top = cap(1), bot = cap(-1); link(bot, top);   // (הדופן - פניה החוצה; עד 29.12.2026 פנו פנימה)
+    
     const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("color", new Float32BufferAttribute(C, 3)); g.setIndex(I); const q = g.toNonIndexed(); q.computeVertexNormals();
     const M = q.attributes.normal, S = q.attributes.position; for (let i = 0; i < S.count; i++) { const x = S.getX(i), z = S.getZ(i), r = Math.hypot(x, z); if (Math.abs(M.getY(i)) < 0.3 && r > R * 0.9) M.setXYZ(i, x / r, 0, z / r); } return q;   // (הצד - חלק)
   }

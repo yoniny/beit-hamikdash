@@ -597,7 +597,7 @@
         leaf.userData.walkDoor = true;   // WALK_DOOR_480
         const pw = w / 2 - 0.06;
         leaf.position.set(dx + s * w / 2, AZ, dz);
-        H2.box(leaf, pw, 8.8, 0.25, M2.cedar, -s * (pw / 2 + 0.03), 0, 0);
+        tm_leafPlanks(H2.box(leaf, pw, 8.8, 0.25, M2.cedar, -s * (pw / 2 + 0.03), 0, 0), -s);   // PLANK_DOOR_702
         leaf.rotation.y = s * 0.5 * inward;
         g.add(leaf);
       }
