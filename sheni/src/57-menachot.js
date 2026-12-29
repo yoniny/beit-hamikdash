@@ -102,8 +102,7 @@
           const ft = mk(new CylinderGeometry(0.05, 0.055, 0.03, 10), copperM, D.brazier); ft.position.set(B0.x, 0.015, B0.z);
         }
         { const yr = 0.45, rr = 0.42 - 0.18 * (yr - 0.02) / (by + 0.01), rg = mk(new TorusGeometry(rr, 0.014, 6, 30), copperM, D.brazier); rg.rotation.x = Math.PI / 2; rg.position.y = yr; }
-        const coalBlk = std(0x1c1714, { roughness: 0.95 });
-        for (let k = 0; k < 34; k++) { const a = k * 2.39996, r = 0.34 * Math.sqrt((k + 0.5) / 34), q = mk(new DodecahedronGeometry(0.045 + (k % 3) * 0.01, 0), k % 3 === 0 ? coalM : coalBlk, D.brazier); q.position.set(Math.cos(a) * r, by + 0.1 + (k % 4) * 0.012, Math.sin(a) * r); q.rotation.set(k, k * 0.7, 0); q.castShadow = false; } }
+        { const q = mk(tm_emberRound(0.355, 44, 0.05, 71, 0.052), tm_emberMat(), D.brazier); q.position.y = by + 0.095; } }   // COALS_ROUND_702: גחלים לוחשות, כבשאר המדורות (עד כאן אבנים שחורות וכתומות)
       // מחבת: שטוחה, בלי שפה; מרחשת: עמוקה, ״יש לה שפה״ - שתיהן רחבות מפי הכירה ויושבות עליה
       D.machavat = mk(lathe([[0, 0], [0.5, 0], [0.51, 0.025], [0, 0.025]]), ironM, D.brazier); D.machavat.position.y = PAN_Y;
       D.marcheshet = mk(lathe([[0, 0], [0.42, 0], [0.5, 0.16], [0.515, 0.16], [0.43, 0.015], [0, 0.015]]), ironM, D.brazier); D.marcheshet.material = ironM.clone(); D.marcheshet.material.side = DoubleSide; D.marcheshet.position.y = PAN_Y;
@@ -113,7 +112,7 @@
         mk(lathe([[0.56, 0], [0.55, 0.27 * H], [0.48, 0.63 * H], [0.36, 0.92 * H], [0.3, H], [0.27, H], [0.33, 0.91 * H], [0.45, 0.63 * H], [0.52, 0.27 * H], [0.53, 0]], 30), om, D.oven);
         const r = mk(new TorusGeometry(0.285, 0.025, 8, 24), om, D.oven); r.rotation.x = Math.PI / 2; r.position.y = H;
         const door = mk(new PlaneGeometry(0.24, 0.2), std(0x110b08, { roughness: 1, emissive: 0xff5a10, emissiveIntensity: 0.55 }), D.oven); door.position.set(0, 0.16, 0.565); door.rotation.x = -0.03;
-        const c = mk(new CylinderGeometry(0.46, 0.46, 0.06, 18), coalM, D.oven); c.position.y = 0.06; }
+        const c = mk(tm_emberRound(0.45, 46, 0.06, 73, 0.06), tm_emberMat(), D.oven); c.position.y = 0.05; }
       // הכלים: סל הסלת של כסף (״קלתות של כסף״), כד השמן (לוג), כד המים, קערת הבלילה, כלי השרת (זהב), מחתת הלבונה, הכלי של הקמץ
       const fillOf = (r, m) => { const f = mk(new CylinderGeometry(r, r * 0.8, 1, 24), m); f.visible = false; return f; };
       D.basket = mk(bowlG(R_BSK, 0.17), silverM); D.basketFill = mk(tm_fillG(0.2, 0.15, 2), flourM, D.basket);   /* LUMP_702: פנים גבשושיים (עד כאן דסקה חלקה) */ D.basketFill.visible = false;
