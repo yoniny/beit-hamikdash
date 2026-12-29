@@ -4251,7 +4251,7 @@
       const mzTime = (t) => { let tt = t - PRE; if (tt > 0) tt += MZ_CUT; return SH.metzoraMode === "yehuda" && tt > MZ_FROM ? tt + MZ_SKIP : tt; };   // IDLE_CUT_700
       ctx2.animated.push(() => { if (!MZ.run || !G) return; const W = SH.walk; const t = W && W.on ? W.now() : -1; if (t >= 0) { shave(t); place(Math.max(0, mzTime(t))); } });
       const back = () => { MZ.run = false; if (G) G.visible = false; if (MZ.st) MZ.st.visible = true; if (SH7.clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; SH7.clipOn = false; }
-        const sv = MZ.saved; MZ.saved = null; if (sv) { if (sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } };
+        const sv = MZ.saved; MZ.saved = null; if (sv) { if (sv.lg) sv.lg.visible = sv.labels; if (sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (sv.camLow0 === undefined) delete SH.camLow; else SH.camLow = sv.camLow0; } };
       const stop = () => { if (!MZ.run) return; back(); const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); };
       // SHAVE_700: התמונה המקדימה - כתובית ומבט משלה, וכל השאר שבע שניות אחריה
       const SHAVE_CAP = "״והיה ביום השביעי יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח״ (ויקרא יד, ט). ״בא לגלח את המצרע, העביר תער על כל בשרו״ (נגעים יד, ב). ״ביום השביעי מגלח תגלחת שניה כתגלחת הראשונה״ (נגעים יד, ג). ״ואינו מגלחו אלא כהן״ (רמב״ם, טומאת צרעת יא, ג)";
@@ -4262,7 +4262,11 @@
         build(); if (!FKm) return false;
         // SHAVE_700: התמונה המקדימה למטה, מחוץ להר הבית - העין מותרת לרדת לשם (כמו בהליכת עולה הרגל), ובסוף חוזר הגבול. בלי זה העין נעצרה
         // בגובה ההר, והדמויות נראו מלמעלה כנקודות
-        if (!MZ.saved) MZ.saved = { camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null };
+        // METZORA_LBL_702 (סריקת ההדגמות, M-075): גגות הלשכות נפתחים כאן, ולכן עלו מעל הכתלים השלטים הממוספרים של לשכות בית המוקד, זה על זה, ושמות המקומות עברו על המצורע. בזמן ההדגמה הם
+        // מוסתרים, כמו בהדגמות האחרות
+        let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
+        if (!MZ.saved) MZ.saved = { camLow0: SH.camLow, view: SH.viewLimits ? SH.viewLimits.get() : null, lg, labels: lg ? lg.visible : true };
+        if (lg) lg.visible = false;
         { const lo = SH7.fy - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; if (SH.viewLimits) SH.viewLimits.include([SHV.x, SH7.fy - 2, SHV.z]); }
         G.visible = true; MZ.run = true; MZ.keys = null; shave(0); place(0);
 
