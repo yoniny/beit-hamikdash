@@ -770,7 +770,7 @@
         m42.compose(p, q, s);
         inst.setMatrixAt(i, m42);
       });
-      inst.castShadow = inst.receiveShadow = true;
+      inst.castShadow = inst.receiveShadow = true; inst.userData.walkBarrier = true;   // RAIL_BAR_702: ההולך על המזבח אינו דורך על העצים ואינו מטפס עליהם
       g.add(inst);
       return inst;
     };

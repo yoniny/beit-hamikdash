@@ -1084,7 +1084,7 @@
       rmv(hei_boxMesh(yaG, L.nR.concat(L.wR), M.stone, "yatzia-rambam-roof"));
       hei_boxMesh(yaG, L.nP.concat(L.wP), M.stoneSmooth, "yatzia-rambam-partitions");
       hei_boxMesh(yaG, L.gal, M.stone, "yatzia-rambam-galleries");
-      hei_boxMesh(yaG, L.rail, M.stoneSmooth, "yatzia-rambam-parapets");
+      hei_boxMesh(yaG, L.rail, M.stoneSmooth, "yatzia-rambam-parapets").userData.walkBarrier = true;   // RAIL_BAR_702
       hei_inst(yaG, unit, dark, doors, false);
       for (const [grp, half] of [[yaS, "w"], [yaSE, "e"]]) {
         const sfx = half === "w" ? "-s" : "-se";
@@ -1094,7 +1094,7 @@
           rmv(hei_boxMesh(grp, splitX(L.sR)[half], M.stone, "yatzia-rambam-roof" + sfx)),
           hei_boxMesh(grp, splitX(L.sP)[half], M.stoneSmooth, "yatzia-rambam-partitions" + sfx),
           hei_boxMesh(grp, splitX(L.galS)[half], M.stone, "yatzia-rambam-galleries" + sfx),
-          hei_boxMesh(grp, splitX(L.railS)[half], M.stoneSmooth, "yatzia-rambam-parapets" + sfx)
+          ((m) => { m.userData.walkBarrier = true; return m; })(hei_boxMesh(grp, splitX(L.railS)[half], M.stoneSmooth, "yatzia-rambam-parapets" + sfx))
         );
       }
       cut.push(hei_inst(yaS, unit, dark, doorsS, false));   // (the south doors are all west of the cut)
@@ -1438,8 +1438,8 @@
         const tread = o.tread || 0.75, n = o.steps, rise = o.totalRise / n, L = n * tread, HH = 1.35, hAt = (x) => Math.min(n, Math.floor(x / tread) + 1) * rise;
         for (const zs of sides) {
           const zz = zs * (o.width / 2 - 0.12), np = Math.max(2, Math.round(L / 2) + 1);
-          for (let i = 0; i < np; i++) { const x = 0.12 + (L - 0.24) * i / (np - 1), b = hAt(x), p = new Mesh(new BoxGeometry(0.1, HH, 0.1), mat); p.position.set(x, b + HH / 2, zz); gS.add(p); }
-          const x0 = 0.12, x1 = L - 0.12, y0 = hAt(x0) + HH, y1 = hAt(x1) + HH, r = new Mesh(new BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.11, 0.13), mat);
+          for (let i = 0; i < np; i++) { const x = 0.12 + (L - 0.24) * i / (np - 1), b = hAt(x), p = new Mesh(new BoxGeometry(0.1, HH, 0.1), mat); p.position.set(x, b + HH / 2, zz); p.userData.walkBarrier = true; gS.add(p); }
+          const x0 = 0.12, x1 = L - 0.12, y0 = hAt(x0) + HH, y1 = hAt(x1) + HH, r = new Mesh(new BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.11, 0.13), mat); r.userData.walkBarrier = true;   // RAIL_BAR_702 (יוני, 29.12.2026, 07:16): המאחז והעמודים הם גדר ולא מדרך: עד כאן טיפס ההולך על המאחז, וירד ממנו אל מחוץ למעלות
           r.position.set((x0 + x1) / 2, (y0 + y1) / 2, zz); r.rotation.z = Math.atan2(y1 - y0, x1 - x0); gS.add(r);
         }
         return gS;

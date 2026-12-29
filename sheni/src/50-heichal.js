@@ -1082,14 +1082,14 @@
         for (let k = 0; k < 3; k++) {
           const w = GW[k], y = SO[k];
           if (k > 0) boxXZ(s, XWE - w, GX1, y - 1, y, ...Zg(0, w));         // the רובד: the slab of 6, of 7
-          boxXZ(s, XWE - w, GX1, y, y + 1.2, ...Zg(w - 0.3, w), rail);       // the railing on its edge
+          { const m7 = boxXZ(s, XWE - w, GX1, y, y + 1.2, ...Zg(w - 0.3, w), rail); if (m7) m7.userData.walkBarrier = true; }       // the railing on its edge (RAIL_BAR_702)
         }
       }
       if (SO[0] > 16.01) boxXZ(-1, XWE - GW[0], XWE, 16, SO[0], -GO, GO);    // the west galleries (the north and south ones reach round the corners)
       for (let k = 0; k < 3; k++) {
         const w = GW[k], y = SO[k];
         if (k > 0) boxXZ(-1, XWE - w, XWE, y - 1, y, -GO, GO);
-        boxXZ(-1, XWE - w, XWE - w + 0.3, y, y + 1.2, -(GO + w), GO + w, rail);
+        { const m7 = boxXZ(-1, XWE - w, XWE - w + 0.3, y, y + 1.2, -(GO + w), GO + w, rail); if (m7) m7.userData.walkBarrier = true; }   // RAIL_BAR_702
       }
     };
     await tm_yield();   // LOAD_SLICE_R10
@@ -3402,8 +3402,8 @@
         const tread = o.tread || 0.75, n = o.steps, rise = o.totalRise / n, L = n * tread, HH = 1.35, hAt = (x) => Math.min(n, Math.floor(x / tread) + 1) * rise;
         for (const zs of sides) {
           const zz = zs * (o.width / 2 - 0.12), np = Math.max(2, Math.round(L / 2) + 1);
-          for (let i = 0; i < np; i++) { const x = 0.12 + (L - 0.24) * i / (np - 1), b = hAt(x), p = new Mesh(new BoxGeometry(0.1, HH, 0.1), mat); p.position.set(x, b + HH / 2, zz); gS.add(p); }
-          const x0 = 0.12, x1 = L - 0.12, y0 = hAt(x0) + HH, y1 = hAt(x1) + HH, r = new Mesh(new BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.11, 0.13), mat);
+          for (let i = 0; i < np; i++) { const x = 0.12 + (L - 0.24) * i / (np - 1), b = hAt(x), p = new Mesh(new BoxGeometry(0.1, HH, 0.1), mat); p.position.set(x, b + HH / 2, zz); p.userData.walkBarrier = true; gS.add(p); }
+          const x0 = 0.12, x1 = L - 0.12, y0 = hAt(x0) + HH, y1 = hAt(x1) + HH, r = new Mesh(new BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.11, 0.13), mat); r.userData.walkBarrier = true;   // RAIL_BAR_702 (יוני, 29.12.2026, 07:16): המאחז והעמודים הם גדר ולא מדרך: עד כאן טיפס ההולך על המאחז, וירד ממנו אל מחוץ למעלות
           r.position.set((x0 + x1) / 2, (y0 + y1) / 2, zz); r.rotation.z = Math.atan2(y1 - y0, x1 - x0); gS.add(r);
         }
         return gS;
@@ -3426,6 +3426,7 @@
         const so = { width: 3, totalRise: top - 16, steps: n, dir: "S", x, y: 16, z: z0, tread: 0.5 }, fl = railFlight(H2.stairs(g, so), so, [1], M2.bronze);
         const ld = H2.box(g, 3, top - 16, 4.2, M2.stoneSmooth, x, 16, 0), th = H2.box(g, 0.8, 0.06, 4, M2.marble, B.x0 + 0.1, top - 0.05, 0);
         const rl = [[0.1, 4.2, B.x0 - 2.94, 0], [3, 0.1, x, 2.05]].map(([w, d, rx, rz]) => H2.box(g, w, 1.35, d, M2.bronze, rx, top, rz));   // מעקה המשטח, במערב ובדרום
+        for (const o of rl) o.userData.walkBarrier = true;   // RAIL_BAR_702
         for (const o of [fl, ld, th, ...rl]) { o.userData.warpAt = [B.x0, 0]; o.userData.noHole = true; o.visible = false; outP.slope.push(o); }
         fl.traverse((m) => { if (m.isMesh) m.userData.noHole = true; });
         // (LUL_SHIFT_701: כשהקומה העליונה בולטת - המעלות שתי אמות מערבה, והמשטח ארוך יותר, כדי שהעולה לא ייתקע בקורות)
