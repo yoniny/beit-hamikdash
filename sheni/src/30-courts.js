@@ -5124,7 +5124,7 @@
         // בית הטבילה שעל גג הפרוה וחדר המסיבה - מוקפים כתלים, ״לא היה לו פתח לעזרה משום צניעות״; הגובה - בחירת מודל
         const WH = 5.0;
         for (const [x0, x1, z0, z1] of [[EX0, 82.5, EZ0, EZ0 + ET], [EX0, EX0 + ET, EZ0, EZ1], [EX0, 77, EZ1 - ET, EZ1], [77, 77 + ET, EZ1, 65], [77, 82.5, 65 - ET, 65], [82.5 - ET, 82.5, EZ0, 65]]) {
-          const m = H2.box(g, x1 - x0, WH, z1 - z0, encM, (x0 + x1) / 2, 16, (z0 + z1) / 2); m.castShadow = m.receiveShadow = true; SOUTH_FRONT.push(m); }
+          const m = H2.box(g, x1 - x0, WH, z1 - z0, encM, (x0 + x1) / 2, 16, (z0 + z1) / 2); m.castShadow = m.receiveShadow = m.userData.walkBarrier = true; SOUTH_FRONT.push(m); }   // (walkBarrier, M-092: מי שעלה במעלות הטבילה עלה מהן אל ראש הכותל, וירד ממנו חמש אמות)
       });
     }
     // החלפת השיטה: הקבוצות, הקופסאות שנחתכו, המסיבות במצב הליכה, והמערה המקורה (רק לבועז ותפארת ישראל)
