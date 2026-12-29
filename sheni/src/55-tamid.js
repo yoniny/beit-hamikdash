@@ -1499,7 +1499,8 @@
           return { W: W2, g, b };
         };
         const fleeceM = LKt.mat.clone(); fleeceM.clippingPlanes = [cut]; fleeceM.clipShadows = true;
-        const meat = mk(null, 1), fleece = mk(fleeceM, 1); return { H, cut, meat, fleece, len: 1.75, skirt: tm_hideSkirt(fleece.b.body) };
+        const meat = mk(null, 1), fleece = mk(fleeceM, 1), horns = tm_ramHorns(); horns.visible = false; try { meat.b.head.add(horns); } catch (_) {}   // RAM_HUNG_702 (M-114): גם כשהאיל תלוי - קרניו עליו, ובמידתו (עד כאן נעלמו, והוא קטן, ברגע שנתלה)
+        return { H, cut, meat, fleece, horns, len: 1.75, skirt: tm_hideSkirt(fleece.b.body) };
       })();
       // ---- the vessels and the other things: each a prop, in the world or held at a figure's grip
       const props = {};
@@ -3574,7 +3575,7 @@
     // מקום הבהמה וכיוונה בדרך מן הזרועות (s.hk 0) אל האונקלי (1): אמצע הגוף עובר ביושר אל האונקלי, בגובה החזה, והגוף מתהפך סביבו. C - אמצע הגוף
     const _hgM = new Matrix4(), _hgP = new Vector3(), _hgQ = new Quaternion(), _hgS = new Vector3(), _hgE = new Euler();
     const hangXf = (s) => {
-      const Hg = W.hung, h = HOOK(), g7 = Hg.fleece.g, k = s.hk || 0, K = TM.ram ? 1.12 : 1; Hg.H.position.set(h[0], h[1], h[2]); Hg.H.rotation.set(-0.33, Math.PI, 0); Hg.H.updateMatrix(); Hg.fleece.W.updateMatrix(); g7.updateMatrix();
+      const Hg = W.hung, h = HOOK(), g7 = Hg.fleece.g, k = s.hk || 0, K = TM.ram ? 1.12 : 1; Hg.H.position.set(h[0], h[1], h[2]); Hg.H.rotation.set(-0.33, Math.PI, 0); Hg.H.scale.setScalar(K); Hg.H.updateMatrix(); Hg.fleece.W.updateMatrix(); g7.updateMatrix();
       _hgM.copy(Hg.H.matrix).multiply(Hg.fleece.W.matrix).multiply(g7.matrix).decompose(_hgP, _hgQ, _hgS);
       const cen = (u) => { const fi = -HP * (1 - u); return new Vector3(-0.83 * Math.sin(fi) - 0.3 * (1 - u), 0.83 * Math.cos(fi) + 0.32 * (1 - u), 0).multiplyScalar(K); };   // (אמצע הגוף במסגרת הבהמה - 10-core.js, "hang")
       const Q = new Quaternion().setFromEuler(_hgE.set(0, s.yaw, 0)), C = cen(0).applyQuaternion(Q).add(new Vector3(s.x, s.y, s.z)).lerp(cen(1).applyQuaternion(_hgQ).add(_hgP), k); C.y += 0.12 * Math.sin(Math.PI * k); Q.slerp(_hgQ, k);
@@ -5141,11 +5142,11 @@
       { const P6 = W.props.p6 && W.props.p6.o; if (P6 && P6.userData.kr6) { P6.userData.kr6.visible = N.p6k > 0.5; P6.userData.kr6.position.y = N.p6i > 0.5 ? 0.17 : 0.055; P6.userData.in6.visible = N.p6i > 0.5; } }   // SHANKS_702
       L.H.visible = N.hung > 0.5;
       if (!L.H.visible) { if (clipOn && ctx2.renderer) { ctx2.renderer.localClippingEnabled = false; clipOn = false; } return; }
-      const h = HOOK(); L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(-0.33, Math.PI, 0);   // CARCASS_702: גבו נשען על קצה האונקלי שמתחתיו (0.17 עד כאן - והוא עבר בתוך הגוף)
+      const h = HOOK(); L.H.position.set(h[0], h[1], h[2]); L.H.rotation.set(-0.33, Math.PI, 0); L.H.scale.setScalar(TM.ram ? 1.12 : 1); L.horns.visible = !!TM.ram;   // RAM_HUNG_702   // CARCASS_702: גבו נשען על קצה האונקלי שמתחתיו (0.17 עד כאן - והוא עבר בתוך הגוף)
       if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) { ctx2.renderer.localClippingEnabled = true; clipOn = true; }
       L.H.updateWorldMatrix(true, false);
-      const top = _hgV.setFromMatrixPosition(L.H.matrixWorld).y + 0.32;
-      L.cut.constant = N.flay <= 0 ? 1e4 : top - N.flay * L.len;
+      const rs = TM.ram ? 1.12 : 1, top = _hgV.setFromMatrixPosition(L.H.matrixWorld).y + 0.32 * rs;
+      L.cut.constant = N.flay <= 0 ? 1e4 : top - N.flay * L.len * rs;
       L.fleece.W.visible = N.flay < 0.995;   // (בסוף ההפשט אין עוד עור)
       if (N.flay > 0 && N.flay < 0.995) { L.fleece.b.body.updateWorldMatrix(true, false); L.skirt.at(L.cut.constant); } else L.skirt.m.visible = false;
       for (const q of [L.meat.b, L.fleece.b]) { q.head.visible = !(N.hHead > 0.5); q.legs[0].visible = q.legs[1].visible = !(N.hFore > 0.5); q.legs[3].visible = !(N.hRH > 0.5); }
