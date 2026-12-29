@@ -91,10 +91,10 @@
         G.upFloor = up != null && up > G.ceil - 0.05 && up < G.ceil + 6 ? up : G.ceil + 0.35;
       };
       const workY = () => G.floor + 3.2;   // the box's floor at the breach (model choice)
+      const boxY = (t) => { const top = (G.upFloor || G.ceil + 0.35) + 0.01, low = workY(); return t < T.down0 ? top : t < T.down1 ? top + (low - top) * ease((t - T.down0) / (T.down1 - T.down0)) : t < T.up0 ? low : t < T.up1 ? low + (top - low) * ease((t - T.up0) / (T.up1 - T.up0)) : top; };
       const apply = (t) => {
         if (!OM.built) return;
-        const top = (G.upFloor || G.ceil + 0.35) + 0.01, low = workY();
-        const y = t < T.down0 ? top : t < T.down1 ? top + (low - top) * ease((t - T.down0) / (T.down1 - T.down0)) : t < T.up0 ? low : t < T.up1 ? low + (top - low) * ease((t - T.up0) / (T.up1 - T.up0)) : top;
+        const top = (G.upFloor || G.ceil + 0.35) + 0.01, low = workY(), y = boxY(t);
         OM.box.position.set(XL, y, ZB);
         const ry = OM.box.position.y + 3.89, wy = (G.upFloor || G.ceil + 0.35) + 4.8;
         for (const r of OM.ropes) { r.position.y = (ry + wy) / 2; r.position.z = ZB; r.position.x = XL + Math.sign(r.position.x - XL || r.position.x) * (BW / 2 - 0.15); r.scale.y = Math.max(0.05, wy - ry); }
@@ -128,10 +128,12 @@
         // הוצגה): המבט מתקרב אל הלול בפתיחה, ומתרחק ממנו בסוף - אין שנייה שבה התמונה עומדת
         return [[0, [XL - 7.5, UF + 5, 8.5], [XL, UF + 1.5, ZB]], [T.down0 - 0.5, [XL - 5, UF + 4, 6], [XL, UF + 1.5, ZB]],
           [tc - 0.1, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]], [tc - 0.05, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]],   // (כל צד של קפיצה כפול: העקומה לא ממשיכה דרך הלוח)
-          [tc, [XL - 4, lw + 4, -1], [XL, lw + 2.2, ZB]], [tc + 0.05, [XL - 4, lw + 4, -1], [XL, lw + 2.2, ZB]],
-          [T.down1, [XL - 4, lw + 4, -1], [XL, lw + 2.2, ZB]], [T.work0 + 3, [XL - 3, lw + 3, -2.5], [XL, lw + 2.6, ZB]],
-          [T.work1, [XL - 3, lw + 3, -2.5], [XL, lw + 2.6, ZB]], [T.up0 + 3, [XL - 6, lw + 6, 13], [XL, lw + 6, ZB]],
-          [tu - 0.1, [XL - 6, lw + 6, 13], [XL, lw + 7, ZB]], [tu - 0.05, [XL - 6, lw + 6, 13], [XL, lw + 7, ZB]],
+          // OMANIN_SEEN_702 (סריקת ההדגמות, M-069): אחרי הקפיצה למטה המבט היה על מקום העבודה, והתיבה עוד גבוה מעליו - כארבע שניות וחצי בלי התיבה; ובזמן העבודה הכתובית הארוכה כיסתה
+          // את חציה. עכשיו הוא מלווה אותה בירידתה ובתחילת עלייתה, ובזמן העבודה היא מעל הכתובית
+          [tc, [XL - 4, lw + 4, -1], [XL, boxY(tc) + 1.4, ZB]], [tc + 0.05, [XL - 4, lw + 4, -1], [XL, boxY(tc) + 1.4, ZB]], ...[0.6, 0.75, 0.88].map((u) => { const t9 = T.down0 + (T.down1 - T.down0) * u; return [t9, [XL - 4, lw + 4, -1], [XL, boxY(t9) + 1.2, ZB]]; }),
+          [T.down1, [XL - 4, lw + 4, -1], [XL, lw + 1.1, ZB]], [T.work0 + 3, [XL - 3, lw + 3.2, -2.3], [XL, lw + 1.2, ZB]],
+          [T.work1, [XL - 3, lw + 3.2, -2.3], [XL, lw + 1.2, ZB]], [T.up0 + 3, [XL - 6, lw + 6, 13], [XL, lw + 5, ZB]],
+          [tu - 0.1, [XL - 6, lw + 6, 13], [XL, lw + 10.5, ZB]], [tu - 0.05, [XL - 6, lw + 6, 13], [XL, lw + 10.5, ZB]],
           [tu, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]], [tu + 0.05, [XL - 2.5, UF + 5, ZB + 3], [XL, UF - 2, ZB]],
           [T.up1, [XL - 5, UF + 4, 6], [XL, UF + 1.5, ZB]], [T.end, [XL - 7.5, UF + 5, 8.5], [XL, UF + 1.5, ZB]]];   // OMANIN_GLIDE_700
       };
