@@ -1700,7 +1700,7 @@
             [TL.wash[0] - 1.0, "בין האולם למזבח, ליד הכבש — קידוש ידיים ורגליים: ״ורחצו אהרן ובניו ממנו את ידיהם ואת רגליהם״ (שמות ל, יט)"],
             [TL.wash[1] + 0.8, "ומשם אל שולחנות השיש שבבית המטבחים — ״שעליהן מדיחין את הקרבים״ (שקלים ו, ד)"],
             [TL.pour[0] - 1.2, "״וקרבו וכרעיו ירחץ במים״ (ויקרא א, ט); ״מן מימי הכיור ידיחו קרבי העולה״ (רש״י דברי הימים ב ד, ו)"],
-            [TL.pour[1] + 2.5, "והמכונה חוזרת למקומה. המסלול והתחנות — בחירת מודל"]
+            [TL.pour[1] + 2.5, "והמכונה חוזרת למקומה. המסלול, התחנות ושני הכהנים המוליכים אותה — בחירת מודל"]
           ], TL.total, (ctx.shared && ctx.shared.demoSlow) || 1.5);
         }
         for (const [t, x] of mechC.L) if (st.tau >= t) s = x;
@@ -1817,6 +1817,7 @@
         st.dirty = true;
       },
       get running() { return st.running; },
+      get tau() { return st.tau; },   // MECHONA_MEN_702 (61-hakhel.js)
       get home() { return !st.running && !st.homing && Math.abs(pose.x - HX) < 1e-9 && Math.abs(pose.z - HZ) < 1e-9; },
       get path() { return WP; },
       get duration() { return TL.total; },
