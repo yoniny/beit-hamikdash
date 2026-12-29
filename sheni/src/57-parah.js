@@ -820,7 +820,8 @@
       const out1 = [[E - 31, 8.4, -4.6], [E - 12, 1.2, 0]],   // SCAN_702 (A-030): מאחוריהם ומלמעלה, והם הולכים אל השער הפתוח (עד כאן העין עמדה לפניהם, והתמונה הייתה ריקה עד שכהן אחד עבר בקצה שלה)
         out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
       const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 0.7, TZ - 6.5]], lay = [[TX - 6.2, Y + 3.9, TZ - 9.2], [TX + 1.4, Y + 1.2, TZ - 5.4]];   // SCAN_702 (A-033): ממערב ומעט מצפון, אל פתח בית הטבילה - הסמיכה, הכניסה לטבילה והיציאה ממנה (עד כאן נראה כותל הבית מן הצד, והפתח לא)
-      const pyreW = [[X0 + 13, Y + 7.5, Z0 + 13], [X0, Y + 2.8, Z0]], lift = [[X0 + 12, Y + 5.5, Z0 + 8], [X0 + 1, Y + 3.2, Z0 + 0.5]];
+      const pyreW = [[X0 + 13, Y + 7.5, Z0 + 13], [X0, Y + 2.8, Z0]], lift = [[X0 + 12, Y + 5.5, Z0 + 8], [X0 + 1, Y + 3.2, Z0 + 0.5]],
+        climb = [[X0 + 13.6, Y + 6.8, Z0 + 9], [X0 + 1, Y + 5.1, Z0 + 0.5]];   // CLIMB_EYE_702 (סריקה, M-121): העין עולה עם הכהן אל ראש המערכה (עד כאן עמד ראשו מאחורי הסרגל העליון)
       // PARAH_CUT_501: the slaughter and the receiving (until 5.0.1 from the south-west, low; until then over his back - now: PARAH_THROAT_502 below);
       // WIPE_501: the wiping from the north-east, by her flank (he stands south-east of her)
       // PARAH_THROAT_502: ממערב, מעט מצפון ולמעלה - הכהן מול המצלמה, הסכין, החתך וכף היד שתחתיו (הגרון כ־X0 - 0.76, dk + 0.75, Z0 + 1.33)
@@ -838,7 +839,7 @@
         [0, ...beIn], [T.shl0 - 0.6, ...beIn], ...cut(T.shl0, beIn, pool), [T.fill0 - 0.5, ...pool], [T.fill0 + 1.5, ...pool2], [SH.parahYose.mode === "yose" ? T.shlGo - 0.2 : T.fill1 + 1, ...pool2], [T.mt0 - 0.6, ...pool],
         ...cut(T.mt0, pool, mt), [T.urn0 - 0.6, ...mt], ...cut(T.urn0, mt, urn), [T.thr - 0.3, ...urn], [T.hit + 0.5, ...urn2], [T.take + 3, ...urn2], [T.spr0 - 0.6, ...urn],
         ...cut(T.spr0, urn, beOut), [T.out0 - 0.6, ...beOut], ...cut(T.out0, beOut, out1), [T.out0 + 3.5, ...out1], ...cut(T.out0 + 3.6, out1, gateOut), [T.out0 + 8, ...gateOut], ...follow,
-        ...cut(T.olv0, out3, olv), [T.lay - 0.5, ...olv], [T.lay + 0.6, ...lay], [T.tev1 - 0.5, ...lay], [T.pyre0, ...pyreW], [T.lift0 - 0.5, ...pyreW], [T.lift0 + 0.8, ...lift], [T.climb0 + 2.5, ...lift],
+        ...cut(T.olv0, out3, olv), [T.lay - 0.5, ...olv], [T.lay + 0.6, ...lay], [T.tev1 - 0.5, ...lay], [T.pyre0, ...pyreW], [T.lift0 - 0.5, ...pyreW], [T.lift0 + 0.8, ...lift], [T.climb0 + 0.2, ...lift], [T.climb0 + 1.7, ...climb], [T.climb0 + 2.6, ...climb],
         [T.slay0 + 0.4, ...slay], [T.sp0 - 0.3, ...slay], [T.sp0 + 1.2, ...spr], [T.sp0 + 3 * T.spD, ...spr], [T.sp0 + 4.5 * T.spD, ...sprFar], [T.sp0 + 6.2 * T.spD, ...sprFar], [T.sp0 + 7 * T.spD + 0.1, ...wipe], [T.wipe1 + 0.4, ...wipe], [T.desc0 + 2.5, ...lift],
         [T.light0 + 3.5, ...light], [T.ins + 1.5, ...light], [T.out1 + 1.5, [X0 - 16.5, Y + 6.6, Z0 - 1.5], [X0 - 1, Y + 1.8, Z0]], [T.out1 + 3.1, [X0 - 10, Y + 7.6, Z0 - 14], [X0, Y + 2.6, Z0]], [T.out1 + 5.8, ...fire],   /* SCAN_702 (M-062): מסביב למערכה, מצפון - הדרך הישרה עברה מעליה, וגוף הפרה מילא את התמונה */
         [T.burst - 1, ...fire], [T.burst + 2, ...decl], [T.thr2 + 2, ...decl], [T.ashT - 0.6, ...fire],
