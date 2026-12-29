@@ -1288,10 +1288,10 @@
         const pw = w / 2 - 0.08;
         if (axis === "x") {
           leaf2.position.set(gx + s * w / 2, y, gz);
-          H.box(leaf2, pw, h, 0.3, mat, -s * (pw / 2 + 0.04), 0, 0);
+          tm_leafPlanks(H.box(leaf2, pw, h, 0.3, mat, -s * (pw / 2 + 0.04), 0, 0), -s);   // PLANK_DOOR_702
         } else {
           leaf2.position.set(gx, y, gz + s * w / 2);
-          H.box(leaf2, 0.3, h, pw, mat, 0, 0, -s * (pw / 2 + 0.04));
+          tm_leafPlanks(H.box(leaf2, 0.3, h, pw, mat, 0, 0, -s * (pw / 2 + 0.04)), -s);
         }
         leaf2.rotation.y = s * ajar * swing;
         parent.add(leaf2);
