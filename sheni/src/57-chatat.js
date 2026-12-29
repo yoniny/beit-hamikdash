@@ -303,8 +303,10 @@
           for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + 1, c = a + NV + 1, d = c + 1; idx.push(a, b, c, b, d, c); }   // (the faces up)
           const gq = new BufferGeometry(); gq.setAttribute("position", new Float32BufferAttribute(pos, 3)); gq.setIndex(idx); gq.computeVertexNormals(); return gq;
         };
-        [[-82.2, -70.6, 0], [-78.6, -70.6, 1], [-75.0, -70.6, 2]].forEach(([x, z, i]) => {
-          const sg = new Group(), sl = tm_sleeper(KKs, { seed: 3 + i, cover: i, fold: true }); sg.position.set(x, FLR, z); sl.rotation.y = -HPI; sg.add(sl); NS.add(sg);   // SLEEPER_702: ראשו אל ‎x-
+        // NITZ_DOOR_702 (סריקת ההדגמות, M-070; נמדד): שלושתם שכבו בשורה לאורך הכותל הצפוני, שבו הדלת: האמצעי שכב לפני הפתח, והכנף הפתוחה עברה בתוך כסותו; והראשון - בתוך קצה הספסל
+        // המערבי. עכשיו אחד בין הספסל המערבי לבין מהלך הדלת, ושניים ממזרח לדלת, ראשיהם אל הכותל. מקומם - בחירת מודל (כמו קודם)
+        [[-81.35, -69.35, 0, 0], [-74.5, -68.65, 1, HPI], [-74.5, -70.5, 2, HPI]].forEach(([x, z, i, ry]) => {
+          const sg = new Group(), sl = tm_sleeper(KKs, { seed: 3 + i, cover: i, fold: true }); sg.position.set(x, FLR, z); sl.rotation.y = ry; sg.add(sl); NS.add(sg);   // SLEEPER_702: ראשו אל ‎z+ במסגרת שלו
           asleep.push([sl.userData.cover, 311 + i * 97]);
         });
         if (SH.nitzGuardMode) SH.nitzGuardMode.set(SH.nitzGuardMode.mode);
@@ -623,6 +625,9 @@
             }
             for (const A of pool) if (A.P) guard(A, dt);
           }
+          // GUARD_GLARE_702 (סריקת ההדגמות, M-068): פניו של השומר הקרוב אל העין, היושב ליד הפנס, נשרפו באורו. מקומו נמסר לאורות הלילה (90-entry.js, soft7); הדגמה שמסרה מקום משלה - קודמת
+          { let g7 = null, d7 = 30; for (const A of L7.concat(K7)) if (A.P && A.K.G.visible) { const q = A.K.G.position, d = Math.hypot(q.x - E[0], q.y + 2 - E[1], q.z - E[2]); if (d < d7) { d7 = d; g7 = q; } }
+            const G0 = SH.glareAt; if (g7 && (!G0 || G0[6] || now - G0[3] > 700)) SH.glareAt = [g7.x, g7.y + 2.8, g7.z, now, 1.5, 3.4, true]; }
           if (vis || ngV) stepPatrol(dt, L.length && L[0][0] < 46 && !L[0][1].ng && !L[0][1].priest ? L[0][1] : null);
         };
         return { step, L7, K7, R7, PT, ACT, wayOf, rovim };

@@ -5001,7 +5001,10 @@
           // last of the three fires' lights (their shaders are ready), so the first night of a demonstration does not stop to compile
           // FIG_GLARE_702 (סריקת ההדגמות, C-041): מי שעובר סמוך לנר או לאבוקה נשרף באורם (העוצמה כאחד חלקי המרחק בריבוע), וכן באור ההדגמה כשהמבט על פניו. הדגמה שמסרה את מקום האיש
           // (ctx.shared.glareAt - [x, y, z, מתי]) - כל אחד מן האורות מוגבל, כך שמה שמגיע ממנו אל האיש אינו עובר מידה אחת. הקיר, הרצפה והלהבה עצמה - כמו שהיו
-          const soft7 = () => { const ga = ctx.shared.glareAt; if (!ga || now - ga[3] > 500) return; const dx = L.position.x - ga[0], dy = L.position.y - ga[1], dz = L.position.z - ga[2]; L.intensity = Math.min(L.intensity, (ga[4] || 1.3) * Math.max(0.25, dx * dx + dy * dy + dz * dz)); };
+          const soft7 = () => { const ga = ctx.shared.glareAt; if (!ga || now - ga[3] > 500) return; let dx = L.position.x - ga[0], dz = L.position.z - ga[2]; const dy = L.position.y - ga[1];
+            // GUARD_GLARE_702 (M-068): ga[5] - מי שעומד או יושב ליד פנס בקביעות (שומרי הלילה): האור עצמו מתרחק ממנו מעט, לצד שבו הפנס עומד, וכך הקיר שלידו נשאר מואר ופניו אינם נשרפים
+            const h7 = Math.hypot(dx, dz), m7 = ga[5] || 0; if (m7 && h7 > 0.2 && dx * dx + dy * dy + dz * dz < m7 * m7) { const q7 = Math.sqrt(Math.max(0.04, m7 * m7 - dy * dy)) / h7; dx *= q7; dz *= q7; L.position.x = ga[0] + dx; L.position.z = ga[2] + dz; }
+            L.intensity = Math.min(L.intensity, (ga[4] || 1.3) * Math.max(0.25, dx * dx + dy * dy + dz * dz)); };
           if (lamp && i === F.lights.length - 1) { L.position.copy(lamp.p); L.distance = lamp.d; L.intensity = k * lamp.i; soft7(); return; }
           const G = near[i];
           if (!G) { L.intensity = 0; return; }

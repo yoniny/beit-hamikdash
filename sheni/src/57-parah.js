@@ -477,7 +477,7 @@
         D.olv.visible = true; D.olv.position.set(X0, Y, Z0);
         const COWP = () => way([[X0 - 34, Z0 - 6], [X0 - 16, Z0 - 9], [X0 + 2, Z0 - 9.5], [X0 + 6.8, Z0 - 6], [X0 + 6.6, Z0 + 2.2]]);
         D.tev.position.set(TX - X0, fl(TX, TZ, 160, 260) - Y, TZ - Z0);
-        if (t < T.div0 + 4) for (const K of D.eld) { const [ex, ez, ey] = K.eld, x = X0 + ex, z = Z0 + ez; stand(K, x, fl(x, z, 160, 260), z, ey, 0); }
+        for (const K of D.eld) { const [ex, ez, ey] = K.eld, x = X0 + ex, z = Z0 + ez; stand(K, x, fl(x, z, 160, 260), z, ey, 0); }
         const ashed = t >= T.ashT;
         D.pyre.visible = !ashed; D.ladder.visible = !ashed && t < T.light0 + 2;
         // the fire's strength: lit at its face, the courses, the top; it bursts; it dies down
@@ -510,9 +510,16 @@
         for (const l of D.logs) l.scale.set(1 - 0.3 * burnt, 1, 1 - 0.3 * burnt);
         // SCAN_702 (A-034): בסוף השריפה העצים קורסים, והערמה עולה במקומם (עד כאן התחלפו בבת אחת)
         D.pyre.position.y = -1.2 * win(t, T.thr2 + 1, T.ashT - 2.2) - (D.deckY - 0.6) * fall;
+        // SCAN_702 (M-063): שלושת הכדים והכדים הקטנים עומדים במקומם מתחילת עשיית האפר, והאפר עולה בהם בשעת החלוקה (עד כאן הופיעו מלאים בבת אחת, והקטנים - כמה שניות אחריהם)
+        if (ashed) {
+          const f9 = win(t, T.div0 + 0.6, T.div0 + 5);
+          D.jars.forEach((j, i) => { j.visible = true; j.position.set(-1.35 + i * 1.5, fl(X0 - 1.35 + i * 1.5, Z0 + 3.4, 160, 260) - Y + 0.03, 3.4); j.rotation.y = 0; const a = j.children[1]; if (a) { a.visible = f9 > 0; a.position.y = lerp(0.25, 1.04, f9); } });
+          D.jars[1].position.set(TX - X0 + 2.6, D.tev.position.y, TZ - Z0 - 3.6);
+          D.small.visible = true; D.small.position.set(0.3, fl(X0 + 0.3, Z0 + 5.4, 160, 260) - Y, 5.25);   // (מחוץ לשפת הגת)
+        }
         // ---- the priest
         const K = D.P, pe = [X0 + 1.45, Z0 + 0.6];
-        const SVW = way([[X0 + 6.3, Z0 - 2.4], [X0 + 6.4, Z0 + 5.9], [X0 - 2.6, Z0 + 5.9], [X0 - 2.6, Z0 + 3.4]]), SVV = 3.9, SV0 = T.thr2 + 1.75, SV1 = SV0 + SVW.len / SVV;
+        const SVW = way([[X0 + 6.3, Z0 - 2.4], [X0 + 6.6, Z0 + 6.3], [X0 - 2.6, Z0 + 6.3], [X0 - 2.6, Z0 + 3.4]]), SVV = 3.9, SV0 = T.thr2 + 1.75, SV1 = SV0 + SVW.len / SVV;
         if (t < T.lay + 0.5) {
           // he comes up from the ramp's way to the elders by the house of immersion
           const P = way([[X0 - 30, Z0 + 1.8], [X0 - 22, Z0 + 3.2], [TX + 1.2, TZ - 6.2]]); walkK(K, P, t, T.olv0, 1.9, 160, 0); rest(K);
@@ -640,9 +647,6 @@
           const u = t - T.div0;
           walkK(K, way([[X0 - 2.6, Z0 + 3.4], [X0 - 2.6, Z0 + 6.3], [X0 + 3.3, Z0 + 6.3], [X0 + 3.2, Z0 + 2.6]]), t, T.div0 + 0.2, 3.2, 160, t < T.div0 + 0.2 ? Math.PI * 0.85 : -Math.PI / 2 - 0.4);   // PARAH_WALKS_701: מחוץ לגת, מדרום לכדים
           { const r = rimUp(K.st.x, K.st.z); K.st.y += r; K.G.position.y += r; } rest(K);
-          D.jars.forEach((j, i) => { j.visible = true; j.position.set(-1.8 + i * 1.6, fl(X0 - 1.8 + i * 1.6, Z0 + 3.4, 160, 260) - Y + 0.03, 3.4); j.rotation.y = 0; });
-          D.jars[1].position.set(TX - X0 + 2.6, D.tev.position.y, TZ - Z0 - 3.6);
-          D.small.visible = u > 4.5; D.small.position.set(0.3, fl(X0 + 0.3, Z0 + 5.5, 160, 260) - Y, 5.35);   // (מחוץ לשפת הגת, אחרי שהכהן עבר שם)
         }
         // ---- the helpers: lead the heifer up; bind and lift her; hand him the bundles; beat the ash; carry the jar
         if (t < T.lift1 + 0.5) {
@@ -666,11 +670,11 @@
               if (i) { stand(H, X0 + dx + 4, fl(X0 + dx + 4, Z0 + dz - 1, 160, 260), Z0 + dz - 1, yaw, 0); rest(H); return; }
               // PARAH_WALKS_701: העוזר הולך סביב הערמה אל הכד הראשון, אוחז בו בשפתו בשתי ידיו, מרים אותו, מסתובב ונושא אותו לפניו (עד כאן קפץ לשם, והכד ריחף
               // לצדו). מקומו, הזמנים והאחיזה - בחירת מודל
-              const J = [X0 - 1.8, Z0 + 3.4], S0 = [J[0] - 0.62, J[1]], W0 = way([[X0 + dx, Z0 + dz], [X0 + 0.7, Z0 - 3.3], [X0 - 3.2, Z0 - 3.0], [X0 - 3.95, Z0 + 1.6], [X0 - 3.6, Z0 + 3.4], S0]), a0 = T.div0 + 1.6;
+              const J = [X0 - 1.35, Z0 + 3.4], S0 = [J[0] - 0.62, J[1]], W0 = way([[X0 + dx, Z0 + dz], [X0 + 0.7, Z0 - 3.3], [X0 - 3.2, Z0 - 3.0], [X0 - 3.95, Z0 + 1.6], [X0 - 3.6, Z0 + 3.4], S0]), a0 = T.div0 + 1.6;
               const up = sm((t - T.carry) / 0.8), tn = sm((t - T.carry - 0.8) / 0.7), go = T.carry + 1.5, kn = sm((t - T.carry + 0.7) / 0.7);
               if (t <= T.carry) walkK(H, W0, t, a0, 3.1, 160, t < a0 ? yaw : Math.PI / 2);
-              else if (t < go) stand(H, S0[0], fl(S0[0], S0[1], 160, 260), S0[1], Math.PI / 2 + tn * (2 * Math.PI + Math.atan2(-4.58, -0.4) - Math.PI / 2), 0);
-              else { walkK(H, way([S0, [X0 - 7, Z0 + 3.0], [X0 - 40, Z0 + 2]]), t, go, 1.9, 160); const r = rimUp(H.st.x, H.st.z); H.st.y += r; H.G.position.y += r; }
+              else if (t < go) stand(H, S0[0], fl(S0[0], S0[1], 160, 260), S0[1], Math.PI / 2 + tn * (Math.atan2(-3.43, 2) - Math.PI / 2), 0);
+              else { walkK(H, way([S0, [X0 - 5.4, Z0 + 5.4], [X0 - 14, Z0 + 6], [X0 - 40, Z0 + 2]]), t, go, 1.9, 160); const r = rimUp(H.st.x, H.st.z); H.st.y += r; H.G.position.y += r; }
               if (kn <= 0) { rest(H); return; }
               // שתי ידיו על שפת הכד (1.03 מעל תחתיתו); הוא מתכופף אליו, והכד עולה עם ידיו
               const f0 = Math.sin(H.st.yaw), f1 = Math.cos(H.st.yaw), hy = H.st.y + lerp(1.03, KF.sy - 0.75, up), jar = D.jars[0];
@@ -760,18 +764,18 @@
       const A = P0, be = A.be, [cx, cz] = be.c, [dx, dz] = be.d, by = be.y, px = -dz, pz = dx;   // (px, pz): across the door
       const [qx, qz] = A.POOL, sy = A.shlY, RP = A.RP, zs = RP.zf - 14, ry = typeof RP.yAt === "function" ? RP.yAt(zs) : -20, GX = A.GX, uy = A.urnY;
       const [X0, Z0] = A.pyre, Y = A.top, dk = Y + D.deckY, [TX, TZ] = A.tev, E = A.harE;
-      const beIn = [[cx + dx * 4.4 + px * 1.2, by + 3.3, cz + dz * 4.4 + pz * 1.2], [cx - dx * 1.5, by + 2.3, cz - dz * 1.5]];
+      const beIn = [[cx + dx * 4.4 + px * 1.2, by + 3.3, cz + dz * 4.4 + pz * 1.2], [cx - dx * 1.5, by + 0.95, cz - dz * 1.5]];   // SCAN_702 (M-060): המבט נמוך יותר - הכתוביות כאן בנות שלוש וארבע שורות, ומי שמדובר בו עומד מעליהן
       const beOut = [[cx + dx * 10.5 + px * 4.5, by + 4.2, cz + dz * 10.5 + pz * 4.5], [cx + dx * 5, by + 2.2, cz + dz * 5]];
       const pool = [[qx + 9, sy + 6.5, qz - 15], [qx + 0.5, sy + 1.2, qz - 3]], pool2 = [[qx + 4.5, sy + 4.2, qz - 12.5], [qx, sy + 1.5, qz - 4]];
-      const mt = [[2.5, ry + 6.5, zs + 12], [0, ry + 2.5, zs - 3]], urn = [[GX + 9.5, uy + 4.2, -4.5], [GX + 2.0, uy + 1.4, 3.2]], urn2 = [[GX + 10.4, uy + 5.0, -2.2], [GX + 2.6, uy - 2.6, 3.6]];   // SCAN_702 (A-029): גם הזכר בתמונה כשהוא נרתע לאחוריו, והכול מעל הכתובית
+      const mt = [[2.5, ry + 6.5, zs + 12], [0, ry + 0.2, zs - 3]], urn = [[GX + 9.5, uy + 4.2, -4.5], [GX + 2.0, uy - 0.1, 3.2]], urn2 = [[GX + 10.4, uy + 5.0, -2.2], [GX + 2.6, uy - 2.6, 3.6]];   // SCAN_702 (A-029): גם הזכר בתמונה כשהוא נרתע לאחוריו, והכול מעל הכתובית
       const out1 = [[E - 31, 8.4, -4.6], [E - 12, 1.2, 0]],   // SCAN_702 (A-030): מאחוריהם ומלמעלה, והם הולכים אל השער הפתוח (עד כאן העין עמדה לפניהם, והתמונה הייתה ריקה עד שכהן אחד עבר בקצה שלה)
         out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
-      const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 2.2, TZ - 6.5]], lay = [[TX - 6.2, Y + 3.9, TZ - 9.2], [TX + 1.4, Y + 1.2, TZ - 5.4]];   // SCAN_702 (A-033): ממערב ומעט מצפון, אל פתח בית הטבילה - הסמיכה, הכניסה לטבילה והיציאה ממנה (עד כאן נראה כותל הבית מן הצד, והפתח לא)
+      const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 0.7, TZ - 6.5]], lay = [[TX - 6.2, Y + 3.9, TZ - 9.2], [TX + 1.4, Y + 1.2, TZ - 5.4]];   // SCAN_702 (A-033): ממערב ומעט מצפון, אל פתח בית הטבילה - הסמיכה, הכניסה לטבילה והיציאה ממנה (עד כאן נראה כותל הבית מן הצד, והפתח לא)
       const pyreW = [[X0 + 13, Y + 7.5, Z0 + 13], [X0, Y + 2.8, Z0]], lift = [[X0 + 12, Y + 5.5, Z0 + 8], [X0 + 1, Y + 3.2, Z0 + 0.5]];
       // PARAH_CUT_501: the slaughter and the receiving (until 5.0.1 from the south-west, low; until then over his back - now: PARAH_THROAT_502 below);
       // WIPE_501: the wiping from the north-east, by her flank (he stands south-east of her)
       // PARAH_THROAT_502: ממערב, מעט מצפון ולמעלה - הכהן מול המצלמה, הסכין, החתך וכף היד שתחתיו (הגרון כ־X0 - 0.76, dk + 0.75, Z0 + 1.33)
-      const slay = [[X0 - 2.5, dk + 2.05, Z0 + 0.85], [X0 - 0.65, dk + 0.95, Z0 + 1.4]], wipe = [[X0 + 2.8, dk + 2.4, Z0 - 2.9], [X0 + 0.6, dk + 0.85, Z0 - 0.1]], spr = [[X0 + 5.5, dk + 4.4, Z0 + 2.2], [X0 - 30, dk - 4, Z0 - 0.5]], sprFar = [[X0 + 9, dk + 8, Z0 + 9], [X0 - 300, dk - 30, Z0]];
+      const slay = [[X0 - 2.5, dk + 2.05, Z0 + 0.85], [X0 - 0.65, dk + 0.95, Z0 + 1.4]], wipe = [[X0 + 4.3, dk + 3.0, Z0 - 4.2], [X0 + 0.7, dk + 0.9, Z0 + 0.1]], spr = [[X0 + 6.2, dk + 4.8, Z0 + 2.4], [X0 - 30, dk - 9, Z0 - 0.5]], sprFar = [[X0 + 12.5, dk + 6.4, Z0 + 3.2], [X0 - 60, dk - 18, Z0 - 2]];   // SCAN_702 (M-061): העין עמדה תשע אמות מדרום לו ופנתה מערבה, והוא היה מחוץ לתמונה באמצע שבע ההזאות
       const light = [[X0 - 11, Y + 4.5, Z0 + 7], [X0 - 3, Y + 1.2, Z0 + 1]], fire = [[X0 + 16, Y + 8, Z0 - 12], [X0, Y + 4, Z0]], decl = [[X0 + 13, Y + 4.6, Z0 - 8.5], [X0 + 5.5, Y + 2.6, Z0 - 2]];
       const beat = [[X0 + 7, Y + 5, Z0 + 7], [X0, Y + 0.6, Z0 + 0.8]], div = [[X0 + 9, Y + 6, Z0 + 11], [X0 - 1, Y + 1, Z0 + 3]], end = [[X0 + 22, Y + 14, Z0 + 16], [X0 - 60, Y - 12, Z0]];
       const cut = (t, a, b) => [[t - 0.05, ...a], [t, ...b]];   // a cut between far places: the eye stays, and is at once at the next
@@ -787,7 +791,8 @@
         ...cut(T.spr0, urn, beOut), [T.out0 - 0.6, ...beOut], ...cut(T.out0, beOut, out1), [T.out0 + 3.5, ...out1], ...cut(T.out0 + 3.6, out1, gateOut), [T.out0 + 8, ...gateOut], ...follow,
         ...cut(T.olv0, out3, olv), [T.lay - 0.5, ...olv], [T.lay + 0.6, ...lay], [T.tev1 - 0.5, ...lay], [T.pyre0, ...pyreW], [T.lift0 - 0.5, ...pyreW], [T.lift0 + 0.8, ...lift], [T.climb0 + 2.5, ...lift],
         [T.slay0 + 0.4, ...slay], [T.sp0 - 0.3, ...slay], [T.sp0 + 1.2, ...spr], [T.sp0 + 3 * T.spD, ...spr], [T.sp0 + 4.5 * T.spD, ...sprFar], [T.sp0 + 6.2 * T.spD, ...sprFar], [T.sp0 + 7 * T.spD + 0.1, ...wipe], [T.wipe1 + 0.4, ...wipe], [T.desc0 + 2.5, ...lift],
-        [T.light0 + 3.5, ...light], [T.ins + 1.5, ...light], [T.out1 + 3, ...fire], [T.burst - 1, ...fire], [T.burst + 2, ...decl], [T.thr2 + 2, ...decl], [T.ashT - 0.6, ...fire],
+        [T.light0 + 3.5, ...light], [T.ins + 1.5, ...light], [T.out1 + 1.5, [X0 - 16.5, Y + 6.6, Z0 - 1.5], [X0 - 1, Y + 1.8, Z0]], [T.out1 + 3.1, [X0 - 10, Y + 7.6, Z0 - 14], [X0, Y + 2.6, Z0]], [T.out1 + 5.8, ...fire],   /* SCAN_702 (M-062): מסביב למערכה, מצפון - הדרך הישרה עברה מעליה, וגוף הפרה מילא את התמונה */
+        [T.burst - 1, ...fire], [T.burst + 2, ...decl], [T.thr2 + 2, ...decl], [T.ashT - 0.6, ...fire],
         [T.beat0 + 1, ...beat], [T.div0 - 0.5, ...beat], [T.div0 + 2, ...div], [T.end - 4, ...div], [T.end, ...end]
       ];
     };

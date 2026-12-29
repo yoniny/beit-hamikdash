@@ -34,6 +34,7 @@
     };
     return tm_hakhel(ctx2, {
       house: "sheni", KK: SH.priestKit, hpKit: SH.hpKit, CX: 161, CZ: 0, Y0: 6, floorFrom: 20,
+      open: [[206, 36, -50], [184, 30, -40]],   // HAKHEL_OPEN_702 (M-053): גם כאן גג לשכת הסנהדרין הקטנה מילא את אמצע התמונה והסתיר את הבימה; מצפון־מזרח רואים את הקהל ואת הבימה
       bimBack: 11.4,   // LESSER_FULL_603: העין שמול הבימה - ב־x 149.6 (147 עד עכשיו): לשכת הסנהדרין שעל פתח העזרה מגיעה עכשיו עד x 147.9, והעין הייתה בתוכה
       // the women's court between its walls (10-core.js: 97.5 .. 224.6, z -63.6 .. 63.6 inside), without its four corner chambers, the lesser
       // Sanhedrin by its entrance, the fifteen steps, the golden lamps' stands and the roof's columns (the roofing "in the name of Rav Chaim
