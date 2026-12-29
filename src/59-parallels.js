@@ -1397,6 +1397,7 @@
           const up = smooth(clamp((t - T.blow0 + 0.6) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.blow1) / 0.5, 0, 1)));
           TRUH.hold(f, up);   // TRUMPET_HANDS_N11
         }
+        gateStep(t);
         try { extraApply(D2, WS, t); } catch (e) { if (!SHL.warned) { SHL.warned = true; console.warn("[parallels] shiloach extra", e && e.message); } }
       };
       const extraApply = (D2, WS, t) => {
@@ -1589,11 +1590,20 @@
       const wideGate = (on) => {
         if (on) {
           if (WG.saved) return;
+          try { const NGt = ctx.shared.nightGates; if (NGt && typeof NGt.demoPose === "function") NGt.demoPose(1); } catch (_) {}   // (כמו gatesWide: בלילה הכנפיים סגורות, ואין כיוון לפתוח אליו)
           WG.saved = [];
           const v = new Vector3();
-          ctx.root.traverse((o) => { if (!o.userData || !o.userData.tmLeaf || !o.userData.walkDoor) return; o.getWorldPosition(v); if (v.x < -140 && v.x > -156 && Math.abs(v.z) < 8) { WG.saved.push([o, o.rotation.y]); o.rotation.y = (o.rotation.y < 0 ? -1 : 1) * 1.45; } });
+          // LIB_GATE_702 (M-109, מעבר על כל ההדגמות, 29.12.2026): וכך בשאר השערים שבדרך - השער המזרחי של החצר הפנימית ושל החיצונה, ושער המים: הרווח שבין הכנפיים שם היה 0.84 אמה, והכהן, התוקעים והמלווים עברו
+          // דרכן. שער המים נפתח לפניו אחרי התקיעה (gateStep)
+          ctx.root.traverse((o) => {
+            if (!o.userData || !o.userData.tmLeaf || !o.userData.walkDoor) return;
+            o.getWorldPosition(v); const water = Math.abs(v.x - 40) < 7 && v.z > 60 && v.z < 76;
+            if (!water && !(Math.abs(v.z) < 8 && ((v.x < -140 && v.x > -156) || (v.x > 88 && v.x < 99) || (v.x > 220 && v.x < 236)))) return;
+            WG.saved.push([o, o.rotation.y, water]); if (!water) o.rotation.y = (o.rotation.y < 0 ? -1 : 1) * 1.45;
+          });
         } else if (WG.saved) { for (const [o, r] of WG.saved) o.rotation.y = r; WG.saved = null; }
       };
+      const gateStep = (t) => { if (!WG.saved) return; const k = smooth(clamp((t - T.blow1 + 0.2) / 1.1, 0, 1)); for (const [o, r, water] of WG.saved) if (water) o.rotation.y = lerp(r, (r < 0 ? -1 : 1) * 1.45, k); };
       const start = () => {
         const T00 = performance.now();
         const Wk = ctx.shared.walk, S = SP1() || buildSpring();
