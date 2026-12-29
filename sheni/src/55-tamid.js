@@ -4736,7 +4736,11 @@
         const nowL = performance.now(), dtL = nowL - (f.luT || 0), ddx = f.luX == null ? 0 : s.x - f.luX, ddz = f.luX == null ? 0 : s.z - f.luZ, dd = Math.hypot(ddx, ddz);
         const jump = f.luX == null || dd > 1.5 || !(dtL >= 0 && dtL < 500), sp = !jump && dtL > 0 ? dd / (dtL / 1000) : 0, moving = sp >= 0.12;
         let tgt = up;
-        if (up > 0 && up < top - 1e-3 && !(benchUp(s.x - 0.55, yb, s.z) >= top - 0.02 && benchUp(s.x + 0.55, yb, s.z) >= top - 0.02)) {
+        const part = up > 0 && up < top - 1e-3, gap7 = part && benchUp(s.x - 0.55, yb, s.z) >= top - 0.02 && benchUp(s.x + 0.55, yb, s.z) >= top - 0.02;
+        // GAP_ALONG_702 (M-093, סריקת הרגליים; כמו BIK_GAP_702): ברווח הצר שבין שתי שורות נשאר מוגבה רק מי שחוצה אותן. ההולך לאורך הרווח, והעומד בו - על רצפת העזרה (עד כאן ריחפו בו אמה:
+        // הכהן הבא לקבל את הדם, בתחילת העולה, האשם, החטאת והשלמים)
+        if (gap7) { if (!moving || Math.abs(ddz) > 1.7 * Math.abs(ddx)) tgt = 0; }
+        else if (part) {
           let cross = false;
           if (moving) {   // חוצה את שפת השורה: התנועה בכיוון שבו ההגבהה משתנה (ולא לאורך השורה)
             const gx = benchUp(s.x + 0.15, yb, s.z) - benchUp(s.x - 0.15, yb, s.z), gz = benchUp(s.x, yb, s.z + 0.15) - benchUp(s.x, yb, s.z - 0.15), gl = Math.hypot(gx, gz);
