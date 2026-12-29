@@ -888,7 +888,7 @@
     g.add(eznEHigh); g.add(eznELow);
     eznELow.visible = false;
     H2.wall(eznEHigh, { axis: "z", length: 135, height: 34, thickness: 5, mat: M2.stone, cx: 228.5, cz: 0, y: 6, openings: [{ center: 0, width: 10, height: 20 }] });   // 1.1.0: rectangular + stone lintel (Middot 2:3 "שקופות")
-    H2.occ(H2.box(eznEHigh, 5.4, 0.9, 137, M2.stoneLight, 228.5, 40, 0));
+    H2.occ(H2.box(eznEHigh, 5.4, 0.93, 137, M2.stoneLight, 228.5, 40, 0));   // CORNER_800
     H2.crenellate(eznEHigh, { x1: 228.5, z1: -64, x2: 228.5, z2: 64, y: 40.9, mat: M2.stoneLight });
     for (const [z0, z1, h, gate] of [[-67.5, -10, 10, false], [10, 67.5, 10, false], [-10, 10, 23, true]]) {
       const len = z1 - z0, cz = (z0 + z1) / 2;
@@ -1018,28 +1018,28 @@
     eznRJ.visible = eznRC.visible = false;
     // STAIRS_WALK_503 (יוני, 14.12.2026: ״תעשה מצב הליכה לכל המדרגות״): הפתח השני של לשכת השמנים, אל החיל (OIL_DOORS_B2, למטה), היה מצויר על שני
     // פני הכותל בלבד - והמעלות מן החיל עלו אל כותל אטום. עכשיו הוא פתוח באמת (4.5 על 9, כפתח שבצפונה); כשהלשכה מבפנים אינה מוצגת - אבן ממלאת אותו
-    const OIL_SOUTH_DOOR = { center: 123.25 - 160.75, width: 4.5, height: 9 };   // (x 123.25 - OILX, למטה)
+    const OIL_SOUTH_DOOR = { center: 123.25 - 160.8, width: 4.5, height: 9 };   // (x 123.25 - OILX, למטה)
     for (const s of [-1, 1]) {
       H2.wall(eznJW, {   // Josephus: with a gate in the middle of each long wall
         axis: "x",
-        length: 139.5,
+        length: 139.4,   // CORNER_800 (139.5, 160.75 עד כאן)
         height: 34,
         thickness: 5,
         mat: M2.stone,
-        cx: 160.75,
+        cx: 160.8,
         cz: 67.5 * s,
         y: 6,
-        openings: [{ center: 0.25, width: 10, height: 20 }].concat(s > 0 ? [OIL_SOUTH_DOOR] : [])   // 1.1.0: rectangular + stone lintel (Middot 2:3)
+        openings: [{ center: 0.2, width: 10, height: 20 }].concat(s > 0 ? [OIL_SOUTH_DOOR] : [])   // 1.1.0: rectangular + stone lintel (Middot 2:3)
       });
-      H2.wall(eznCW, { axis: "x", length: 139.5, height: 34, thickness: 5, mat: M2.stone, cx: 160.75, cz: 67.5 * s, y: 6, openings: s > 0 ? [OIL_SOUTH_DOOR] : [] });   // Chazal: closed
+      H2.wall(eznCW, { axis: "x", length: 139.4, height: 34, thickness: 5, mat: M2.stone, cx: 160.8, cz: 67.5 * s, y: 6, openings: s > 0 ? [OIL_SOUTH_DOOR] : [] });   // Chazal: closed
       H2.wall(eznRJ, { axis: "x", length: 60, height: 34, thickness: 5, mat: M2.stone, cx: 161, cz: 67.5 * s, y: 6, openings: [{ center: 0, width: 10, height: 20 }] });
       H2.wall(eznRC, { axis: "x", length: 60, height: 34, thickness: 5, mat: M2.stone, cx: 161, cz: 67.5 * s, y: 6, openings: [] });
     }
     // 1.1.0: the stone lintels (shkufot) of the Ezrat Nashim gates, 20 amot above their threshold (y 6)
     H2.occ(H2.box(g, 6.2, 1.8, 13.6, M2.stoneLight, 228.5, 26, 0));
     for (const s of [-1, 1]) H2.occ(H2.box(eznJ, 13.6, 1.8, 6.2, M2.stoneLight, 161, 26, 67.5 * s));
-    H2.occ(H2.box(eznTopDef, 141, 0.9, 5.4, M2.stoneLight, 160.75, 40, -67.5));   // 1.3.0: the long walls are high (top y 40, Middot 2:4)
-    H2.occ(H2.box(eznTopDef, 141, 0.9, 5.4, M2.stoneLight, 160.75, 40, 67.5));
+    H2.occ(H2.box(eznTopDef, 140.9, 0.9, 5.4, M2.stoneLight, 160.8, 40, -67.5));   // 1.3.0: the long walls are high (top y 40, Middot 2:4)
+    H2.occ(H2.box(eznTopDef, 140.9, 0.9, 5.4, M2.stoneLight, 160.8, 40, 67.5));
     H2.crenellate(eznTopDef, { x1: 95, z1: -67.5, x2: 229, z2: -67.5, y: 40.9, mat: M2.stoneLight });
     H2.crenellate(eznTopDef, { x1: 95, z1: 67.5, x2: 229, z2: 67.5, y: 40.9, mat: M2.stoneLight });
     lbl("שער עזרת נשים", 233, 29.5, 0, 3.5);   // 1.1.0: was "השער העליון" (no source for that name here)
@@ -1853,8 +1853,8 @@
     H2.occ(H2.box(g, 97 - 91, 0.9, 6.5, M2.stoneLight, (91 + 97) / 2, 40, -67.5));
     for (const xw of [MW0 - 0.5, MW1 + 0.5]) H2.box(g, 1, 2.5, 5, M2.stone, xw, 37.5, -67.5);   // ROVDIN_NICHES_N2: the court wall now ends at the hall's outer face - closes the gap over the hall's end walls (37.5..40)
     H2.occ(H2.box(g, 194, 0.9, 6.5, M2.stoneLight, 0, 40, 67.5));
-    H2.occ(H2.box(g, 6.5, 0.9, 137, M2.stoneLight, -93.5, 40, 0));
-    H2.occ(H2.box(g, 6.5, 0.9, 137, M2.stoneLight, 93.5, 40, 0));
+    H2.occ(H2.box(g, 6.5, 0.93, 137, M2.stoneLight, -93.5, 40, 0));   // CORNER_800 (יוני, 29.12.2026, 21:50, עם תמונה: ״החלק הזה מהבהב - ברקאי״): בפינות נפגשו שני כתלים וראשיהם באותו גובה ובאותו מישור בדיוק. הכובע של הכותל המזרחי והמערבי גבוה בשלוש מאיות אמה, והכותל הארוך מתחיל עשירית אמה פנימה
+    H2.occ(H2.box(g, 6.5, 0.93, 137, M2.stoneLight, 93.5, 40, 0));
     // NITZ_MERLON_503 (הבדיקה בעין, 13.12.2026): שיני החומה עמדו בתוך עליית שער הניצוץ (x -85..-71), כקוביות בהירות על רצפתה - עכשיו נקטעות סביבה
     H2.crenellate(g, { x1: -94, z1: -67.5, x2: -85.3, z2: -67.5, y: 40.9, mat: M2.stoneLight });
     H2.crenellate(g, { x1: -66.7, z1: -67.5, x2: MW0 - 0.5, z2: -67.5, y: 40.9, mat: M2.stoneLight });

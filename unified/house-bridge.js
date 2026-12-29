@@ -97,7 +97,8 @@
     }
   }
   try {
-    new MutationObserver(function () { if (wantPause && !paused && ready()) setPaused(true); })
+    var readySent = false;   // FIRST_RUN_800: הודעה אחת אל מסך הבחירה - הבית נטען עד הסוף (הוא מסיר אז את ההודעה של ההפעלה הראשונה)
+    new MutationObserver(function () { if (!readySent && ready()) { readySent = true; post({ tm: "ready" }); } if (wantPause && !paused && ready()) setPaused(true); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   } catch (_) {}
 

@@ -278,6 +278,15 @@
   iframe.house-frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;z-index:1;
     background:var(--tm-body);visibility:hidden;opacity:0;transition:opacity .25s}
   iframe.house-frame.on{visibility:visible;opacity:1;z-index:4}
+  /* FIRST_RUN_800 (יוני, 29.12.2026, 21:58: ״אתה חייב לכתוב את זה עוד לפני שהוא מתחיל להציג איזושהי תצוגה - אבל לפעם אחת בלבד, ולא כחלק מהמה חדש״): מעל מסך הטעינה של הבית, מתחת לסרגל ההתקדמות */
+  #first-run{position:fixed;left:0;right:0;bottom:max(6vh,24px);z-index:6;display:flex;justify-content:center;padding:0 16px;pointer-events:none;opacity:1;transition:opacity .5s}
+  #first-run[hidden]{display:none}
+  #first-run.out{opacity:0}
+  #first-run .fr{direction:rtl;display:flex;gap:16px;align-items:center;max-width:620px;background:var(--tm-bar);color:var(--tm-bar-ink);border:1px solid var(--tm-bar-gold);border-radius:var(--radius-lg);padding:18px 22px;font-family:var(--font-ui);text-align:start}
+  #first-run .fr svg{flex:none;width:40px;height:40px;color:var(--tm-bar-gold)}
+  #first-run .fr b{display:block;font-size:1.16rem;color:var(--tm-bar-gold);margin-bottom:5px}
+  #first-run .fr p{margin:0;font-size:1rem;line-height:1.65}
+  #first-run .fr p+p{margin-top:4px;font-weight:600}
 </style>
 <script>
 // the theme before the first paint (the same cache the houses use), then the real one from plugin.boot / theme.changed
@@ -368,6 +377,7 @@ __BACKGROUND_SVG__
   </footer>
 </div>
 <!--__HOUSE_SOURCES__-->
+<div id="first-run" role="status" aria-live="polite" hidden><div class="fr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 6.8V12l3.4 2.1"/></svg><div><b>הפעלה ראשונה אחרי ההתקנה</b><p>הפעם ההכנה ארוכה יותר, עד כדקה, כי כרטיס המסך לומד את הגרסה החדשה.</p><p>זה קורה פעם אחת בלבד. מן הפעם הבאה המודל עולה מהר.</p></div></div></div>
 <script>/*__WORDS_INDEX__*/</script>
 <script>
 (function () {
@@ -819,6 +829,8 @@ __BACKGROUND_SVG__
       if (typeof d.words === "string" && d.words && CFG.houses[d.to]) sendWords(d.to, d.words);   // 2.0.2: the other house, the same words
       else if (typeof d.place === "string" && d.place && CFG.houses[d.to]) sendPlace(d.to, d.place, !!d.find, false);   // SAME_PLACE_B2: the other house, at a place (DEEP_PLACE_486: or a name it may hold)
       else show(d.to);
+    } else if (d.tm === "ready") {
+      firstRun.ready(h);   // FIRST_RUN_800: הבית נטען עד הסוף
     } else if (d.tm === "hello") {
       send(h, { tm: "visible", visible: current === h });
       helloed[h] = true;
@@ -828,6 +840,38 @@ __BACKGROUND_SVG__
   });
 
   // ---------- showing a house / the choice screen ----------
+  // FIRST_RUN_800: ההפעלה הראשונה של כל גרסה, לכל בית לחוד: כרטיס המסך מהדר את התוכניות של הגרסה, והטעינה ארוכה פי שניים ויותר. ההודעה מצוירת לפני שהמסגרת של הבית נפתחת, ונשארת
+  // על מסך הטעינה עד שהבית מוכן (ההודעה "ready" של הגשר). רק אז נרשם שנראתה - באחסון של אוצריא וב־localStorage; מספיק שאחד מהם יודע
+  var firstRun = (function () {
+    var VER = "__PLUGIN_VERSION__", box = document.getElementById("first-run"), seen = {}, asked = {}, now = null;
+    var key = function (h) { return "tm.first." + h; };
+    HOUSES.forEach(function (h) {
+      try { if (localStorage.getItem(key(h)) === VER) seen[h] = true; } catch (_) {}
+      asked[h] = !OTZ || !!seen[h] ? Promise.resolve() : Promise.race([
+        new Promise(function (r) { try { Promise.resolve(window.Otzaria.call("storage.get", { key: key(h) })).then(function (a) { if (a && a.success !== false && a.data === VER) seen[h] = true; r(); }, r); } catch (_) { r(); } }),
+        new Promise(function (r) { setTimeout(r, 900); })]);
+    });
+    var hide = function () { if (!box || box.hidden) return; box.classList.add("out"); setTimeout(function () { box.hidden = true; box.classList.remove("out"); }, 500); };
+    return {
+      // then - פתיחת המסגרת: מיד כשכבר נראתה; ואם לא - אחרי שההודעה צוירה
+      before: function (h, then) {
+        if (!box || seen[h]) { then(); return; }
+        asked[h].then(function () {
+          if (seen[h]) { then(); return; }
+          now = h; box.classList.remove("out"); box.hidden = current !== h;
+          var go = false, run = function () { if (go) return; go = true; then(); };
+          requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(run, 30); }); }); setTimeout(run, 400);
+        });
+      },
+      show: function (to) { if (box && now) box.hidden = to !== now; },
+      ready: function (h) {
+        if (now === h) { now = null; hide(); }
+        if (seen[h]) return; seen[h] = true;
+        try { localStorage.setItem(key(h), VER); } catch (_) {}
+        if (OTZ) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: key(h), value: VER })).catch(function () {}); } catch (_) {} }
+      }
+    };
+  })();
   function frameFor(h) {
     if (frames[h]) return frames[h];
     var f = document.createElement("iframe");
@@ -859,16 +903,20 @@ __BACKGROUND_SVG__
       if (noteMaybe) noteMaybe();
       if (newsMaybe) setTimeout(newsMaybe, 400);
     } else {
-      frameFor(to);
+      if (!frames[to]) firstRun.before(to, function () { frameFor(to); settle(); });   // FIRST_RUN_800
       lastHouse = to;
       home.classList.add("off");
       var btn = document.getElementById("pick-" + to);
       if (btn) btn.classList.add("visited");
     }
+    firstRun.show(to);
+    settle();
+  }
+  function settle() {   // המסגרת של הבית הנוכחי מוצגת, והשנייה נחה
     HOUSES.forEach(function (h) {
       var f = frames[h];
       if (!f) return;
-      var on = h === to;
+      var on = h === current;
       f.classList.toggle("on", on);
       send(h, { tm: "visible", visible: on });
       if (on) { try { f.focus(); } catch (_) {} }
