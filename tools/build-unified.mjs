@@ -82,6 +82,9 @@ if (!src.sheni) throw new Error('--sheni <the built plugin folder of בית שנ
 const out = path.resolve(opt('--out', path.join(root, 'dist-unified')));
 const manifest = JSON.parse(read(path.join(U, 'manifest.json')));
 if (opt('--version')) manifest.version = opt('--version');
+// --trial (יוני, 29.12.2026, 22:05: ״לגרסת הניסיון של אוצריא תקרא שם אחר, שלא יתפס לי ההורדה מהחנות״): מזהה ושם אחרים - גרסת הניסיון מותקנת לצד התוסף שבחנות, ואינה מחליפה אותו
+const TRIAL = argv.includes('--trial');
+if (TRIAL) { manifest.id = 'com.beit-hamikdash.trial'; manifest.name = 'המקדש - ניסיון'; if (manifest.contributes && manifest.contributes.toolTab) { manifest.contributes.toolTab.title = manifest.name; manifest.contributes.toolTab.order = 51; } }
 const version = manifest.version;
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('bad version ' + version);
 
@@ -302,7 +305,7 @@ log('plugin folder: ' + P);
 
 // ---------- the .otzplugin ----------
 if (!argv.includes('--no-pack')) {
-  const zip = path.join(out, 'בית-המקדש-' + version + '.otzplugin');
+  const zip = path.join(out, 'בית-המקדש-' + (TRIAL ? 'ניסיון-' : '') + version + '.otzplugin');
   if (fs.existsSync(zip)) fs.unlinkSync(zip);
   execFileSync('zip', ['-r', '-X', '-9', '-q', zip, 'manifest.json', 'index.html', 'house-bridge.js', 'lib.js', 'icon', 'rishon', 'sheni', 'DEV_NOTES.md'], { cwd: P, stdio: 'inherit' });   // NOTES_PRIVATE_485: DEV_NOTES.md - the two lines
   log('packed: ' + zip + ' (' + fs.statSync(zip).size + ' bytes)');
@@ -326,7 +329,7 @@ if (!argv.includes('--no-pack')) {
   }
   parts += '<textarea id="src-lib" hidden aria-hidden="true">' + esc(houses.rishon.lib.replace(/<\/script/gi, '<\\/script')) + '</textarea>\n';
   // 2.0.10 (the user, 14.11.2026: "תוסיף לשם הHTML את שם הגרסה")
-  const file = path.join(out, 'בית המקדש - לצפייה בלי אוצריא - גרסה ' + version + '.html');
+  const file = path.join(out, TRIAL ? 'בית המקדש - גרסת ניסיון ' + version + ' - בלי אוצריא.html' : 'בית המקדש - לצפייה בלי אוצריא - גרסה ' + version + '.html');
   // 2.0.18 (the user: "במקום זה יהיה גם כפתור בדיקת העדכונים ולא כמו שהוא עכשיו בתוך התפריט"): unified/update-check.js goes into the
   // CHOICE SCREEN of this file (its bar), no longer into each house's page
   const upd = inlineScript(await cleanJs(read(path.join(U, 'update-check.js')).split('__PLUGIN_VERSION__').join(version)));

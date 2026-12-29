@@ -1877,7 +1877,7 @@
             mCloak.color.copy(cloakCol).lerp(charCol, clamp(cf * 1.4, 0, 1) * 0.7);   // the cloth blackens as it burns
             for (const c of cloakCloth) c.visible = !(N.cloakCloth < 0.5);   // CLOAK_S2: the fire alone at the hem of the cloak he wears
             kiyorL.intensity = N.kiyorLit > 0 ? 34 * N.kiyorLit : N.gazitLit > 0 ? 46 * N.gazitLit : 0;   // KIYOR_LIGHT_S2; GAZIT_LIGHT_702: ואותו אור רך מעל העיגול שבלשכת הגזית, בפייס השני, שהוא לפני עלות השחר (עד כאן כמעט לא נראו הפנים והאצבעות)
-            if (N.gazitLit > 0 && !(N.kiyorLit > 0)) kiyorL.position.set(86.25, 13.5 + (SH.israelLift ? SH.israelLift() : 0) + 7.4, -67 + (SH.payisDz != null ? SH.payisDz : 0) - 1.5);
+            if (N.gazitLit > 0 && !(N.kiyorLit > 0)) kiyorL.position.set(GZX + GZSH[0], 13.5 + (SH.israelLift ? SH.israelLift() : 0) + 7.4, GZZ + GZSH[1] - 1.5);
             if (N.kiyorLit > 0) { const L = KLAY(); if (L) kiyorL.position.set((L.B[0] + L.P[0] + L.C[0]) / 3, Math.max(L.hB, L.hP) + 9.5, (L.B[1] + L.P[1] + L.C[1]) / 3 + 3); }   // KIYOR_PLACE_470
           }
         };
@@ -2744,7 +2744,7 @@
         lanterns: 0, lantA: 0, joltN: 0, joltP: 0, cloakFire: 0, ltorchOut: 0, bzSalt: 0, saltR: 0 });   // NIGHT_WATCH_305 //   // NIGHT_COALS_304: night
       N.lamps.fill(1);
       N.cloakCloth = 1;   // CLOAK_S2
-      N.kiyorLit = 0; N.gazitLit = 0;   // KIYOR_LIGHT_S2, GAZIT_LIGHT_702
+      N.kiyorLit = 0; N.gazitLit = 0; N.noSanh = 0;   // KIYOR_LIGHT_S2, GAZIT_LIGHT_702, SANH_HOUR_800
       resetHung();
     };
     const resetHung = () => Object.assign(N, { hung: 0, flay: 0, hHead: 0, hFore: 0, hRH: 0, hShk: 0, hOpen: 0, hBrs: 0, hFlR: 0, hNck: 0, hFlL: 0, p6k: 1, p6i: 1, pv: {} });   // TAMID_HEFSHET_488; pv - PASS_LIMB_702
@@ -2912,14 +2912,18 @@
     // העיגול המוארך שלהם קצר יותר - 12.6 לאורך (14.8 עד עכשיו), כדי שלא יעבור את קו הכותל הצפוני ולא ייכנס בכותל הדרומי
     const GZB = ctx2.shared.payisDz != null ? 6.3 : 7.4;
     const GZX = 86.25, GZZ = -67 + GZD;   // PAYIS_PLACE_603   // GAZIT_PLACE_211: the middle of the hall's east half (60, -63.3 until 2.0.1 - where the hall stood before 1.9.5)
+    const GZSH = (() => { const q = MKW(GZX, GZZ); return [q[0] - GZX, q[1] - GZZ]; })();   // GAZIT_SHOWN_800
     const gather = (a, ids, t0, t1) => {   // all into the hall of hewn stone, its holy half ("מקום הפייס"), round the officer (model choice: an
       // ellipse, the officer in its gap at the door's side)
-      for (const [k, x, z, yaw] of ringSpots(ids, GZX, GZZ, 2.25, GZB, HP, 0.42)) {   // RING_NARROW_603 (יוני, 16.12.2026, 11: ״א״): חצי אמה צר יותר (2.5 עד עכשיו) - הכהנים המערביים עברו את הפס בשליש אמה אל צד החול; עכשיו כל העיגול ממזרח לפס, במרכז החלק שבקודש
+      a.set("noSanh", 1, 0);   // SANH_HOUR_800
+      // GAZIT_SHOWN_800 (יוני, 29.12.2026, 21:49: ״יש כהנים בקיר״): לשכת הגזית מוצגת עם כותל העזרה, שתי אמות וחצי צפונה מן המספרים שלה (WARP), והעיגול עמד במספרים עצמם:
+      // הממונה ושניים שלידו מדרום לכותל, ועוד שניים בתוכו. מעתה כל העיגול מוזז כמו הלשכה, והמרחק מן הכותל הדרומי - שבע עשיריות האמה, כמו שנקבע
+      for (const [k, x0, z0, yaw] of ringSpots(ids, GZX, GZZ, 2.25, GZB, HP, 0.42)) { const x = x0 + GZSH[0], z = z0 + GZSH[1];   // RING_NARROW_603 (יוני, 16.12.2026, 11: ״א״): חצי אמה צר יותר (2.5 עד עכשיו) - הכהנים המערביים עברו את הפס בשליש אמה אל צד החול; עכשיו כל העיגול ממזרח לפס, במרכז החלק שבקודש
           // PAYIS_HOLY_603: GZB (7.4 עד עכשיו)   // GAZIT_PLACE_211: the east half is ten by twenty-two, long north-south
         if (a.seen(k)) a.go(k, [x, z], t0, t1, { yaw });
         else a.at(k, x, z, yaw, t0);
       }
-      if (a.seen("mem")) a.go("mem", [GZX, GZZ + GZB - 0.4], t0, t1, { yaw: Math.PI }); else a.at("mem", GZX, GZZ + GZB - 0.4, Math.PI, t0);
+      { const mx = GZX + GZSH[0], mz = GZZ + GZB - 0.4 + GZSH[1]; if (a.seen("mem")) a.go("mem", [mx, mz], t0, t1, { yaw: Math.PI }); else a.at("mem", mx, mz, Math.PI, t0); }
     };
     // the lamps by the reading (45-vessels.js: index 0..6 along the row - north-south: 0 the southern, 3 the middle, 6 the northern;
     // east-west: 0 the western, 6 the eastern)
@@ -5870,6 +5874,7 @@
       // BARKAI_ROOF_701: שלב שצריך את גגות הלשכות במקומם (הרואה עומד על גג לשכת הגזית) סוגר את מה שההדגמה פתחה - בעצמו ולכל משכו: הפתיחה
       // של שלב קודם נשארת בתוקף גם בשלבים שאחריו (כל שלב שעבר מחושב שוב בסופו), והשעון של הפתיחה אינו סוגר בזמן ההדגמה (המצגת מחזיקה כל
       // פתיחה עד סוף השקף: shared/90-entry.js, __autoHold). לשכות שהמשתמש פתח בעצמו (בלי שעון) נשארות פתוחות. בשלב שאחריו הן נפתחות שוב
+      if (N.noSanh > 0.5 && fnc(SH.sanhedrinRest)) SH.sanhedrinRest(1500);   // SANH_HOUR_800
       if (N.roofsShut) {
         try {
           const id = "crt-lishkot-roofs", b = (SH.modelButtons || []).find((q) => q && q.id === id), TT = SH.__pillT;

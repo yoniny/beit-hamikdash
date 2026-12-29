@@ -4405,16 +4405,22 @@
       // למלכי בית דוד בלבד״): הדיינים שבקצה הדרומי של חצי הגורן, בחלק שבתוך העזרה, ישבו על הפס עצמו, וגופם עבר אל צד הקודש (נמדד: עד 0.35
       // אמה ממזרח לפס). עכשיו שני קצות השורה מקוצרים מעט (SANH_D0), וכל דיין יושב כולו ממערב לפס. הדיינים מעט צפופים יותר
       const SANH_D0 = 0.2;
+      // SANH_HOUR_800 (יוני, 29.12.2026, 21:49, על הפייס השני שבסדר עבודת הבוקר: ״לא צריך את הסנהדרין בשעה זו אם הם מפריעים״; סנהדרין פח: (125:3449): ״ששם יושבין מתמיד של
+      // שחר עד תמיד של בין הערבים״): הדיינים, התלמידים והסופרים (ותוויותיהם) בקבוצה אחת בכל שיטה, ושלבי הפייסות שבלשכה מסתירים אותה כל זמן שהם רצים
+      // (sanhedrinRest, 55-tamid.js). הלשכה, הספסלים והפס נשארים. מבט הלשכה והדגמת הפייסות הנפרדת - כמו שהיו
+      const gzJudM = new Group(), gzJudT = new Group(); gzMeiri.add(gzJudM); gzTY.add(gzJudT); ctx2.layers.gazitSeatM = gzJudM; ctx2.layers.gazitSeatT = gzJudT;
+      ctx2.shared.sanhedrinRest = (() => { let until = 0, off = false; const put = (v) => { off = !v; gzJudM.visible = gzJudT.visible = v; };
+        ctx2.animated.push(() => { if (off && performance.now() > until) put(true); }); return (ms) => { until = performance.now() + (ms || 1500); if (!off) put(false); }; })();
       // MEIRI_ON_BENCH_700 (יוני, 17.12.2026: ״לשכת הגזית למאירי, תראה שיש שם עדיין סנהדרין מחוץ לספסל״): הדיינים ישבו 0.42 לפנים מקו
       // הספסל - על שפתו הפנימית (הספסל מ־0.56 לפנים עד 0.35 לאחור), ומלמעלה ומרחוק נראו לפניו. עכשיו 0.12 - באמצע רוחבו
-      PPG.crowd(gzMeiri, PPG.facing(ovalIn(EA, EB, 0.12, 71, SANH_D0), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
+      PPG.crowd(gzJudM, PPG.facing(ovalIn(EA, EB, 0.12, 71, SANH_D0), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
       const fi = 71;
       const stRound = new Group(), stStraight = new Group();
       stStraight.visible = false;
       // PAYIS_HOLY_603 (הכרעת יוני, 16.12.2026: בשעת הפייס אין ישיבת סנהדרין, והכהנים עומדים גם במקום התלמידים - ״תוכל להעלים את חלקם״): שלוש
       // שורות התלמידים ושני הסופרים בקבוצה אחת (gzSit). [ההסתרה שלהלן בוטלה, ראה SANH_CHOL_603] עד עכשיו לא הוצגה כל זמן שהדגמת הפייסות או סדר עבודת הבוקר רצים, וחוזרת כשהם נגמרים. הסופר
       // הדרומי עומד בחצי המזרחי, במקום שהכהנים מתקבצים בו. הדיינים נשארים במקומם
-      const gzSit = new Group(); gzMeiri.add(gzSit);   // GAZIT_TY_603: בשיטת המאירי בלבד
+      const gzSit = new Group(); gzJudM.add(gzSit);   // GAZIT_TY_603: בשיטת המאירי בלבד
       gzSit.add(stRound); gzSit.add(stStraight);
       // SANH_CHOL_603 (יוני, 16.12.2026: ״וא״כ אתה יכול להחזיר את שורות התלמידים, ולהעביר את העיגול כולו לקודש במרכוז״): כל היושבים בלשכה -
       // ממערב לפס (בחול), ועיגול הפייס כולו ממזרח לו (בקודש), במרכז החלק שבתוך העזרה. לכן התלמידים והסופרים אינם מוסתרים עוד בזמן הפייס
@@ -4432,11 +4438,11 @@
       // SCRIBES_WEST_603 (יוני, 16.12.2026: ״מערב״): הסופרים עומדים ממערב לפס (עד עכשיו חצי אמה ממזרח לו, בצד הקודש)
       PPG.crowd(gzSit, [-(EA - 8.12), EA - 8.12].map((sx) => [CX - 0.55, CZ + sx, -Math.PI / 2]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });   // GAZIT_FULL_603: 1.4, ולפני קצות השורות כמו שהיו   // GAZIT_NORTH_503: לפני שני קצות השורות (על המיתר - התלמידים ממלאים את האמצע)   // PEOPLE_KIT_204: their faces to the judges, a tablet in the hand ("וכותבין")   // GAZIT_GAP_603: הסופרים באותו מרחק מקצות המיתר כמו שהיו (8.12), ולא לפי אורכו - הסופר הדרומי נשאר במקומו, רחוק מן הכהנים שבמקום הפייס
       // GAZIT_TY_603: התוויות של כל שיטה בשכבה שלה
-      const lblL = (text, x, y, z, size, layer) => ctx2.labels.push({ text, x, y, z, size, layer });
-      lblL("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8, "gazitMeiri");
-      lblL("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1, "gazitMeiri");
-      lblL("סופרי הדיינין", CX - 0.55, 19.6, CZ + EA - 8.12, 1, "gazitMeiri");
-      lblL("שלוש שורות של תלמידי חכמים", CX - 3.3, 18.4, CZ + 3.4, 1, "gazitMeiri");
+      const lblL = (text, x, y, z, size, layer, seat) => ctx2.labels.push(seat ? { text, x, y, z, size, layers: [layer, seat] } : { text, x, y, z, size, layer });
+      lblL("הסנהדרין הגדולה — שבעים ואחד בשורה אחת, כחצי גורן", CX - 2.8, 22.5, CZ, 1.8, "gazitMeiri", "gazitSeatM");
+      lblL("הנשיא", CX - EB - 0.2, 19.2, CZ, 1.1, "gazitMeiri", "gazitSeatM");
+      lblL("סופרי הדיינין", CX - 0.55, 19.6, CZ + EA - 8.12, 1, "gazitMeiri", "gazitSeatM");
+      lblL("שלוש שורות של תלמידי חכמים", CX - 3.3, 18.4, CZ + 3.4, 1, "gazitMeiri", "gazitSeatM");
       lblL("חצי החול — במערב (המאירי)", 80.5, 17.4, HZS - 3.4, 1.2, "gazitMeiri");
       lblL("חצי הקודש — במזרח (המאירי)", 86.3, 17.4, HZS - 3.4, 1.2, "gazitMeiri");
       lblL("החצי שבחול — בצפון", 80.5, 17.4, -72.5, 1.2, "gazitTY");   // GAZIT_NS_603: מצפון לפס (עד עכשיו ״חצי החול — במערב״, בקצה הדרומי)      // GAZIT_MEIRI_195 (one label "גבול קודש | חול" on the old east-west line before)
@@ -4476,7 +4482,7 @@
         }
         return out;
       };
-      PPG.crowd(gzTY, PPG.facing(tyU(TA, TL, 0.3 * PS, 71), [TX, TZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
+      PPG.crowd(gzJudT, PPG.facing(tyU(TA, TL, 0.3 * PS, 71), [TX, TZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
       // שלוש השורות: באותה צורת U, זו בתוך זו - רוחבן 2.6, 1.6 ו־0.6 מן הציר - עשרים ושלושה בכל שורה. TY_NORTH_603 (יוני: ״התלמידים, פניהם
       // לצפון״; תפארת ישראל: ״פניהן לצפון ואחוריהן לדרום״): כל התלמידים פונים לצפון, אל הנשיא
       // TY_STRAIGHT_700 (יוני, 21.12.2026 00:39: ״בשיטת התפא״י לא רואים את ההבדל בים כעגולה לשורה פשוטה״; 01:03, על ההצעה ב׳ - ״כך״): גם בשיטה
@@ -4492,16 +4498,16 @@
         }
         return out;
       };
-      const tyRowsR = new Group(), tyRowsS = new Group(); tyRowsS.visible = false; gzTY.add(tyRowsR, tyRowsS);
+      const tyRowsR = new Group(), tyRowsS = new Group(); tyRowsS.visible = false; gzJudT.add(tyRowsR, tyRowsS);
       const tyRows = [2.6, 1.6, 0.6].map((a) => tyU(a, TL, 0, 23, 0.02, 0.98)), tyRowsQ = [2.6, 1.6, 0.6].map((a) => tyUsq(a, TL, 23, 0.02, 0.98));
       PPG.crowd(tyRowsR, tyRows.flat().map((p) => [p[0], p[1], Math.PI]), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       PPG.crowd(tyRowsS, tyRowsQ.flat().map((p) => [p[0], p[1], Math.PI]), { y: FY, s: PS, pose: "ground", kind: "student", shadow: true });
       // ״וב' סופרי הדיינין עומדים א' בראש העגול מזה, וא׳ מזה״ - בשני קצות חצי הגורן, פניהם לצפון
-      PPG.crowd(gzTY, [TX - TA + 0.6, TX + TA - 0.6].map((sx) => [sx, TZ + 1.1, Math.PI]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
-      lblL("הסנהדרין הגדולה — שבעים ואחד, כחצי גורן, פניהם לדרום (תפארת ישראל)", TX, 22.5, TZ - TB * 0.55, 1.8, "gazitTY");
-      lblL("הנשיא", TX, 19.2, TZ - TB - 0.6, 1.1, "gazitTY");
-      lblL("סופרי הדיינין", TX + TA - 0.6, 19.6, TZ + 1.1, 1, "gazitTY");
-      lblL("שלוש שורות של תלמידי חכמים", TX, 18.4, TZ - 12, 1, "gazitTY");
+      PPG.crowd(gzJudT, [TX - TA + 0.6, TX + TA - 0.6].map((sx) => [sx, TZ + 1.1, Math.PI]), { y: FY, s: PS, pose: "stand", kind: "scribe", tone: () => 1, shadow: true });
+      lblL("הסנהדרין הגדולה — שבעים ואחד, כחצי גורן, פניהם לדרום (תפארת ישראל)", TX, 22.5, TZ - TB * 0.55, 1.8, "gazitTY", "gazitSeatT");
+      lblL("הנשיא", TX, 19.2, TZ - TB - 0.6, 1.1, "gazitTY", "gazitSeatT");
+      lblL("סופרי הדיינין", TX + TA - 0.6, 19.6, TZ + 1.1, 1, "gazitTY", "gazitSeatT");
+      lblL("שלוש שורות של תלמידי חכמים", TX, 18.4, TZ - 12, 1, "gazitTY", "gazitSeatT");
       ctx2.shared.gazitReading = {
         mode: "meiri", fns: [],
         set(m) { this.mode = m === "ty" ? "ty" : "meiri"; gzTY.visible = this.mode === "ty"; gzMeiri.visible = !gzTY.visible; for (const f of this.fns) { try { f(this.mode); } catch (_) {} } return this.mode; },
@@ -4521,10 +4527,10 @@
         const ft = tyRows[0][22], fq = tyRowsQ[0][22];
         ringAt(tyRowsR, ft[0], ft[1]); ringAt(tyRowsS, fq[0], fq[1]);   // TY_STRAIGHT_700
         ctx2.layers.gazitRowsRound = stRound; ctx2.layers.gazitRowsStraight = stStraight;
-        ctx2.labels.push({ text: "הראשון לסמיכה", x: fr[0], y: FY + 3.3, z: fr[1], size: 0.9, layers: ["gazitMeiri", "gazitRowsRound"] });
-        ctx2.labels.push({ text: "הראשון לסמיכה", x: CX - 2.64, y: FY + 3.3, z: CZ + 13.2, size: 0.9, layers: ["gazitMeiri", "gazitRowsStraight"] });
-        ctx2.labels.push({ text: "הראשון לסמיכה", x: ft[0], y: FY + 3.3, z: ft[1], size: 0.9, layers: ["gazitTY", "gazitRowsRound"] });   // TY_STRAIGHT_700
-        ctx2.labels.push({ text: "הראשון לסמיכה", x: fq[0], y: FY + 3.3, z: fq[1], size: 0.9, layers: ["gazitTY", "gazitRowsStraight"] });
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: fr[0], y: FY + 3.3, z: fr[1], size: 0.9, layers: ["gazitMeiri", "gazitSeatM", "gazitRowsRound"] });
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: CX - 2.64, y: FY + 3.3, z: CZ + 13.2, size: 0.9, layers: ["gazitMeiri", "gazitSeatM", "gazitRowsStraight"] });
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: ft[0], y: FY + 3.3, z: ft[1], size: 0.9, layers: ["gazitTY", "gazitSeatT", "gazitRowsRound"] });   // TY_STRAIGHT_700
+        ctx2.labels.push({ text: "הראשון לסמיכה", x: fq[0], y: FY + 3.3, z: fq[1], size: 0.9, layers: ["gazitTY", "gazitSeatT", "gazitRowsStraight"] });
         ctx2.shared.sanhedrinRows.tyR = tyRowsR; ctx2.shared.sanhedrinRows.tyS = tyRowsS; ctx2.shared.sanhedrinRows.set(ctx2.shared.sanhedrinRows.mode);
       }
       ctx2.shared.sanhedrin = { seats: fi };
