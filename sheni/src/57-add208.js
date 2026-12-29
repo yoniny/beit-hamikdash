@@ -4326,7 +4326,7 @@
         kit: (G) => (typeof tm_figKit === "function" && SH.priestKit ? tm_figKit(ctx2, SH.priestKit, G) : null),
         y: (x, z) => { const N = SH.mountRamps; return z > ctx2.CO.harS ? RPw.yAt(z) : N && z < N.N.z ? LV.HAR - Math.min(N.run, N.N.z - z) / 3 : LV.HAR; },
         gate: (x, z) => Math.min(Math.abs(z - ctx2.CO.harS), Math.abs(z - ctx2.CO.harN)), floor: LV.HAR, running: () => PW.run,
-        wide: (x, z) => (z > ctx2.CO.harS - 8 || z < ctx2.CO.harN + 8 ? 0.9 : 1.15 - (x > 285 ? 0.42 * Math.max(0, Math.min(1, 2 - Math.abs(z + 17) / 12)) : 0)),   // (לצד בית הדין שעל פתח הר הבית, x עד 293 - צרים יותר)
+        wide: (x, z) => (z < ctx2.CO.harN + 8 ? 0.77 : z > ctx2.CO.harS - 8 ? 0.9 : 1.15 - (x > 285 ? 0.42 * Math.max(0, Math.min(1, 2 - Math.abs(z + 17) / 12)) : 0)),   // (לצד בית הדין שעל פתח הר הבית, x עד 293 - צרים יותר; ובכבש הצפוני, הצר, 0.77 - M-083: אחד מהם עבר דרך המעקה)
         groups: () => [[40, 238, 4], [90, 236, 3], [160, 234, 4], [220, 226, 3], [276, 186, 3], [276, 120, 4], [276, 60, 3], [280, -84, 3], [250, -104, 3], [200, -106, 4], [150, -106, 3], [100, -112, 4]], tail: [55, ctx2.CO.harN - 150], meet: (pts, S) => S[pts.findIndex((p) => p[1] < -100)] + 10
       });
       const KEYS30 = () => KEYS.map((k) => ({ 17: [17, [0, Y, 290], [0, Y, 262]], 20: [20, [14, Y, 252], [80, Y, 250]], 27: [27, [140, Y, 250], [220, Y, 248]], 33: [33, [262, Y, 240], [298, Y, 196]] }[k[0]] || k));
