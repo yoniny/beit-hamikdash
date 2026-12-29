@@ -681,16 +681,20 @@
               work[S.kind](S, t);
             } catch (e) { S.bad = true; if (S.K) S.K.G.visible = false; S.stat.visible = true; console.warn("[stations]", e && e.message); }
           }
-          // CRANK_702: המסובב את ידית המוכני, בהדגמת המוכני (40-altar.js): שתי ידיו בידית בכל הסיבוב, והגב מתכופף ומתיישר עמה. בלילה, כשהבור מכוסה - אינו שם
-          { const M = SH.mukhni, on = !CR.bad && M && M.t0 >= 0 && typeof M.crankAt === "function" && M.ph !== "night";
-            if (!on) { if (CR.K && CR.K.G.visible) CR.K.G.visible = false; }
+          // CRANK_702: המסובב את ידית המוכני, בהדגמת המוכני (40-altar.js): שתי ידיו בידית בכל הסיבוב, והגב מתכופף ומתיישר עמה. CRANK_NIGHT_702 (M-113): בלילה, כשהבור
+          // מכוסה, הוא מרפה ממנה ועומד לידה, ובבוקר חוזר ואוחז בה (עד כאן נעלם לעיני הצופה, וחזר)
+          { const M = SH.mukhni, on = !CR.bad && M && M.t0 >= 0 && typeof M.crankAt === "function";
+            if (!on) { CR.w = 1; CR.t = 0; if (CR.K && CR.K.G.visible) CR.K.G.visible = false; }
             else try {
               if (!CR.K) CR.K = FKS.kohen(53, "mukhniKohen", null, { waist: true });
               const q = M.crankSpot(), h = M.crankAt(M.now), K = CR.K;
+              const dt7 = CR.t ? Math.min(0.1, t - CR.t) : 0; CR.t = t; CR.w = Math.max(0, Math.min(1, (CR.w == null ? 1 : CR.w) + (M.ph === "night" ? -dt7 : dt7) / 0.7)); const w7 = s7(CR.w);
               FKS.stand(K, q[0], q[1], q[2], Math.PI / 2, 0);
               PR.set(h[0], h[1], h[2] + 0.1); PL.set(h[0], h[1], h[2] - 0.1);
-              FKS.stoopFor(K, [[FKS.RH, PR], [FKS.LH, PL]], 1, { min: 0.05, top: 0.7, dmax: 0.02, R: (FKS.KF.up + FKS.KF.fo) * 0.97 + 0.08 });
-              for (const [sd, P] of [[FKS.RH, PR], [FKS.LH, PL]]) FKS.holdAt(K, sd, FKS.toL(K, P, C), dirL(K, 1, 0, 0, ax), dirL(K, 0, 0.25, -1, wd), "grip");
+              FKS.stoopFor(K, [[FKS.RH, PR], [FKS.LH, PL]], w7, { min: 0.05, top: 0.7, dmax: 0.02, R: (FKS.KF.up + FKS.KF.fo) * 0.97 + 0.08 });
+              for (const [sd, P] of [[FKS.RH, PR], [FKS.LH, PL]]) { FKS.toL(K, P, C);
+                if (w7 > 0.98) FKS.holdAt(K, sd, C, dirL(K, 1, 0, 0, ax), dirL(K, 0, 0.25, -1, wd), "grip");
+                else { const A = K.arms[sd]; FKS.armTo(A, FKS.hangW(A).lerp(C, w7), null, w7 > 0.6 ? "grip" : "rest", w7 > 0.5 ? FKS.POLE_HOLD[sd] : FKS.POLE_HANG[sd]); } }
             } catch (e) { CR.bad = true; if (CR.K) CR.K.G.visible = false; console.warn("[mukhni]", e && e.message); } }
         };
         return { step, L: L0, FKS };

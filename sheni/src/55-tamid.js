@@ -2723,7 +2723,9 @@
         cloak(k, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.cloak = true; },   // NIGHT_SIT_305: wrapped in his cloak
         part(id, v, t) { if (tau >= t) N.pv[id] = v; },   // PASS_LIMB_702: "p4L" - החלק שביד שמאל של הזוג הרביעי
         alt(p, side, f, hand, t0, t1, both) { if (tau >= t0) { const st = P(p).st; st.alt = Object.assign({}, st.alt, { [side]: tau < t1 ? [f, hand, both] : null }); } },
-        hold(k, p, hand, t, o) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: k, hand, split: !!(o && o.split), two: (o && o.two) || null, turn: (o && o.turn) || 0 }); },   // HANDS_LIMBS_503: split - כל חלק בידו; two - בשתי הידיים; turn - HAND_TO_HAND_702
+        hold(k, p, hand, t, o) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: k, hand, belt: false, split: !!(o && o.split), two: (o && o.two) || null, turn: (o && o.turn) || 0 }); },
+        // KNIFE_BELT_702 (M-113): מי שידיו נצרכות לדבר אחר תוחב את הסכין בחגורתו, ושולף אותה משם (עד כאן נעלמה מידו והופיעה בה). מקומה - בחירת מודל
+        belt(k, p, t) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: k, hand: "R", belt: true, split: false, two: null, turn: 0 }); },   // HANDS_LIMBS_503: split - כל חלק בידו; two - בשתי הידיים; turn - HAND_TO_HAND_702
         // SET_DOWN_702 (הבדיקה של המסירה, 27.12.2026: הבזך והאימורים נפלו אמה וחצי ברגע אחד מן הידיים אל הכבש, וחזרו אליהן): מי שמניח דבר מתכופף, מוריד אותו בשתי ידיו עד
         // המקום ומרפה; ומי שנוטל - יורד אליו בידיים ריקות, אוחז ומרים. spot [x, y, z] - מקום תחתית הדבר; t - רגע ההרפיה (או האחיזה). המשכים - בחירת מודל
         setDown(k, id, spot, t, o = {}) { a.lower(k, id, spot, t - 1.05, t, true, o); a.lower(k, id, spot, t, t + 0.55, false, Object.assign({ rel: true }, o)); },
@@ -5476,6 +5478,7 @@
         if (s.fig) {
           const f = W.figs[s.fig];
           if (!f.st.vis) { o.visible = false; continue; }
+          if (s.belt && f.bend) { if (o.parent !== f.bend) f.bend.add(o); o.position.set(0.225, 1.72 - SH.priestKit.WAIST * SH.priestKit.FS, 0.19); o.rotation.set(0.05, -0.6, 0.06); o.visible = true; continue; }   // KNIFE_BELT_702
           if (/^tru[12]$/.test(id) && trHold(f, p)) { o.visible = true; continue; }   // TRUMPET_HANDS_N11: both hands
           if (p.rod && rodHold(s.fig, f, p)) { o.visible = true; continue; }   // TOOL_GRIP_700
           if ((TWO[id] || s.two) && twoHold(s.fig, f, p, id, s.two)) { o.visible = true; continue; }   // TWO_HANDS_502
@@ -6290,14 +6293,17 @@
         const pR = palm(-1), pL = palm(1);
         a.work("own", () => ({ R: pR.P, L: pL.P, palm: { R: pR, L: pL }, lean: 0, stoop: 1, bend: 0.3 }), 3.2, 8.2);
         a.tag("own", "הבעלים — סומך שתי ידיו בין שתי קרניו", 3.2, 8.2);
+        // SLAY_CUT_702 (M-113, סריקת ההופעות, 29.12.2026): מן הסמיכה אל השחיטה המבט מתחלף (slayEyes, 8.4), והבהמה כבר מוטלת וצווארה בטבעת, הכהן עומד לקבל, והבעלים בא
+        // עם הסכין. עד כאן הפכה הבהמה מעומדת לשוכבת, וממקום למקום, ברגע אחד ולעיני הצופה; והסכין הופיעה בידו באמצע הדרך
         a.lamb(lx, lz, 0, 8.4, "bound");
         const th = [lx + W.lamb.thL.x, lz + W.lamb.thL.z];
         // KORBAN_SLAY_502 (יוני, 10.12.2026: ״הבעלים לא באמת שוחט (לא רואים את פעולת השחיטה)״): עד כאן עמד אמה וחצי מן הגרון, זקוף, וזרועו
         // ישרה באוויר. עכשיו ממזרח לצוואר, כפוף מעליו: הסכין בימינו על הגרון, בהולכה והובאה; שמאלו על הראש, אוחז אותו. מקומו ותנועתו - בחירות מודל
         const SB = SBV(), ow = [th[0] + SB.sx, th[1] + SB.sz],   /* STAND_BENT_700: עומד ממזרח לצוואר, וכפוף אליו */ thY = floorAt(th[0], th[1]) + (W.lamb.thL ? W.lamb.thL.y : 0.32);
-        a.walk("own", [os, [lx + 0.25, lz + 1.72 * K7], [lx + 1.45, lz + 1.78 * K7], ow], 8.4, 9.6, { yaw: SB.sy });   // SEMICHA_PALMS_702: סביב ראש הבהמה, ולא מעליה
-        a.at("own", ow[0], ow[1], SB.sy, 9.6);
-        a.hold("own", "knife", "R", 9.4);
+        a.at("own", ow[0] + 1.1, ow[1] + 0.8, SB.sy, 8.4);
+        a.walk("own", [[ow[0] + 1.1, ow[1] + 0.8], ow], 8.4, 9.4, { yaw: SB.sy });   // SLAY_CUT_702
+        a.at("own", ow[0], ow[1], SB.sy, 9.4);
+        a.hold("own", "knife", "R", 8.4);
         // KNIFE_ON_NECK_700: הלהב לרוחב הגרון (הטלה: ראשו לדרום, גופו לצפון - הצוואר לאורך z; השוחט ממזרח), ממזרח למערב; ידו על הידית.
         // בהולכה והובאה הלהב נע לאורכו, ויורד אל החתך. אחרי השחיטה (11.0) הוא מרים אותה מעט
         const knf = (tau) => onThroat(th, thY, tau >= 10.0 && tau < 11.0 ? Math.sin((tau - 10.0) * 9) * 0.07 : 0, clamp((tau - 10.2) / 0.7, 0, 1), Math.max(1 - smooth(clamp((tau - 9.95) / 0.25, 0, 1)), smooth(clamp((tau - 11.1) / 0.5, 0, 1))));   // KNIFE_THROAT_701
@@ -6306,8 +6312,7 @@
         a.tag("own", "הבעלים — שוחט", 9.8, 12.6);
         a.walk("s2", [priFrom, [th[0] - 1.6, th[1] + 1.4]], 0, 4.4, { hold: true, end: "hold", yaw: Math.PI * 0.82 });   // WAY_DIRECT_702
         a.hold("s2", "mizrak", "R", 0);
-        a.walk("s2", [[th[0] - 1.6, th[1] + 1.4], [th[0] + SB.mx, th[1] + SB.mz]], 8.7, 9.65, { hold: true, yaw: HP });   // STAND_BENT_700: אל מקום הקבלה
-        a.at("s2", th[0] + SB.mx, th[1] + SB.mz, HP, 9.65, { pose: "hold" });
+        a.at("s2", th[0] + SB.mx, th[1] + SB.mz, HP, 8.4, { pose: "hold" });   // STAND_BENT_700: מקום הקבלה; SLAY_CUT_702
         a.work("s2", () => ({ R: [th[0] + SB.hx, thY + SB.hy, th[1] + SB.hz], lean: 0, stoop: 1 }), 9.7, 13.0);
         a.tag("s2", "כהן — מקבל את הדם במזרק", 9.8, 13.4);
         a.ramp("mzTilt", 0, 1, 9.6, 10.05);
@@ -6374,7 +6379,7 @@
         a.lamb(lx, lz, 0, 0, "bound");
         // הבעלים: מרים את הבהמה הקשורה, נושא אותה על זרועותיו אל האונקלי ותולה אותה
         a.walk("own", [a.from("own", OWN_AT()), pick], 4.0, 4.9, { yaw: -HP });
-        a.gone("knife", 4.85);   // (הסכין אינה בידו כשהוא נושא; היא חוזרת בהפשט)
+        a.belt("own", "knife", 4.4);   // KNIFE_BELT_702 (עד כאן נעלמה, וחזרה בהפשט)
         const put = liftCarry(a, "own", lx, lz, 4.9, 6.7, T.hang + FL_ADD);   // LAMB_CARRY_701
         a.walk("own", CARRY_WAY(pick, at), 6.75, T.hang + FL_ADD, { carry: true, yaw: yF });
         put();
@@ -6391,7 +6396,7 @@
         a.work("own", (tau) => hands(F + yTop - yL * clamp((tau - 8.0) / 7.0, 0, 1), tau), 8.0, T.skin);
         a.tag("own", limbs ? "הבעלים — מפשיט ומנתח" : "הבעלים — מפשיט ומוציא את האימורין", 8.0, T.skin);
         // העור - לכהן מאנשי המשמר
-        a.gone("knife", T.skin); a.hold("own", "knife", "R", T.cut0); a.gone("knife", T.cut1);
+        a.belt("own", "knife", T.skin); a.hold("own", "knife", "R", T.cut0); a.belt("own", "knife", T.cut1);
         a.hold("own", "hide", "R", T.skin, { turn: Math.PI });
         a.pose("own", "carry", T.skin, T.give);
         a.face("own", toYaw(at, to), T.skin + 0.1);
@@ -6506,7 +6511,7 @@
         const [lx, lz] = SS(), h = HOOK(), hx = h[0], hz = h[2], at = FLAY_AT(hx, hz), yF = Math.atan2(-0.85, -0.75), pick = CARRY_AT(lx, lz), hd = [hx + 2.35, hz + 0.75], yH = Math.atan2(hd[0] - at[0], hd[1] - at[1]);
         a.lamb(lx, lz, 0, 0, "bound");
         a.walk("own", [a.from("own", [lx + 1.9, lz + 1.0]), pick], 0.3, 1.1, { yaw: -HP });
-        a.gone("knife", 1.05);
+        a.belt("own", "knife", 0.6);   // KNIFE_BELT_702
         const put = liftCarry(a, "own", lx, lz, 1.1, 2.9, 14.0);
         a.walk("own", SHL_TO(), 2.95, 14.0, { carry: true, yaw: yF });
         put();
@@ -6519,7 +6524,7 @@
         a.work("own", (tau) => hands(F + yTop - yL * clamp((tau - 14.2) / 6.8, 0, 1), tau), 14.2, 21.1);
         a.tag("own", "הבעלים — מפשיט", 14.2, 21.1);
         // העור מקופל, ומונח על הרצפה לצדו
-        a.gone("knife", 21.1);
+        a.belt("own", "knife", 21.1);
         a.hold("own", "hide", "R", 21.1); a.pose("own", "carry", 21.1, 21.8); a.face("own", yH, 21.15);
         { const gy = floorAt(hd[0], hd[1]) + 0.08, hh = twoDim("hide"), sn = Math.sin(yH), c = Math.cos(yH), y0 = floorAt(at[0], at[1]) + W.figs.own.A.sy - 0.72, r0 = hh.fw + 0.24, r1 = Math.hypot(hd[0] - at[0], hd[1] - at[1]);
           a.work("own", (tau) => { const u = smooth(clamp((tau - 21.85) / 1.0, 0, 1)), rr = lerp(r0, r1, u), y = lerp(y0, gy + hh.hy, u), x = at[0] + sn * rr, z = at[1] + c * rr; return { R: [x - c * hh.half, y, z + sn * hh.half], L: [x + c * hh.half, y, z - sn * hh.half], lean: 0, stoop: 1, in1: true, tOut: 0.6 }; }, 21.8, 23.6);
@@ -6530,7 +6535,7 @@
         a.work("own", (tau) => hands(F + 1.95 + 0.45 * Math.sin((tau - 23.9) * 1.3), tau), 23.9, 27.4);
         a.set("hRH", 1, 26.4);
         a.tag("own", "הבעלים — מוציא את האימורים, ומפריש את החזה ושוק הימין", 23.9, 27.4);
-        a.gone("knife", 27.4);
+        a.belt("own", "knife", 27.4);
         a.hold("own", "tnf", "R", 27.4); a.pose("own", "carry", 27.4);
         a.at("s2", ...YS(13.9), Math.PI, 0);
       };
@@ -6995,7 +7000,7 @@
       stg("chtF", "חטאת — הפשט והוצאת האימורים", 24.8 + FL_X + FL_ADD, [[0.2, "״ומפשיטה ומפריש האימורים ומולחן וזורקן על גבי האשים״ (רמב״ם, מעשה הקרבנות ז, א). " + KC.zarF], [15.2 + FL_ADD, KC.or], [20.2 + FL_X + FL_ADD, "האימורים — אל המזבח"]]);
       SC.chtF = (a) => {
         dayAltar(a);
-        { const o = OWN_AT(); a.at("own", o[0], o[1], -HP, 0); a.at("s2", ...YS(13.9), Math.PI, 0); }   // (אחרי הדגמת הדם: כל אחד במקומו)
+        { const o = OWN_AT(); a.at("own", o[0], o[1], -HP, 0); a.belt("own", "knife", 0); a.at("s2", ...YS(13.9), Math.PI, 0); }   // (אחרי הדגמת הדם: כל אחד במקומו)
         a.lambSet("pluck", 1, 1, 0, 0.01); a.lambSet("cut", 1, 1, 0, 0.01); a.lambSet("sep", 1, 1, 0, 0.01);
         eimOff(a, flayGive(a, false));
       };
@@ -7068,14 +7073,14 @@
         return K.map(([u, e, l]) => [t0 + (t1 - t0) * u, e, l]);
       };
       // SCAN_702 (A-001, A-003): (א) הפתיחה הביטה מדרום־מזרח, על הבהמה לבדה, ובדרך אל מבט הסמיכה עברה העין מעל הבהמה - ונראו רק רגליים ושולי גלימה. עכשיו היא פותחת
-      // באותו צד, מרחוק: הבעלים והכהן באים אל הבהמה, והיא מתקרבת (wide). (ב) מן הסמיכה אל השחיטה היא עברה דרך הבעלים; עכשיו - סביבם, ממערב (arc). (ג) מבט השחיטה
+      // באותו צד, מרחוק: הבעלים והכהן באים אל הבהמה, והיא מתקרבת (wide). (ב) מן הסמיכה אל השחיטה היא עברה דרך הבעלים; עכשיו המבט מתחלף (SLAY_CUT_702). (ג) מבט השחיטה
       // הקרוב (יוני, 25: ״תקריב יותר רק שלא יחתך האדם״) נקבע לשני הכפופים; לפני שהתכופפו ואחרי שהזדקפו נחתכו ראשיהם. far - אותו מבט, רחוק וגבוה יותר, כל עוד הם זקופים
-      const slayEyes = (C2, end) => [[0, ...C2.wide], [2.2, ...C2.wide], [3.4, ...C2.side], [8.2, ...C2.side], [8.95, ...C2.arc], [9.7, ...C2.far], [10.3, ...C2.slay], [11.8, ...C2.slay], [12.5, ...C2.far], [13.3, ...C2.far], [14, ...end]];
+      const slayEyes = (C2, end) => [[0, ...C2.wide], [2.2, ...C2.wide], [3.4, ...C2.side], [8.37, ...C2.side], [8.42, ...C2.far], [9.7, ...C2.far],   /* SLAY_CUT_702 */ [10.3, ...C2.slay], [11.8, ...C2.slay], [12.5, ...C2.far], [13.3, ...C2.far], [14, ...end]];
       const lsCam = (lx, lz) => { const hd = headAt(lx, lz, -HP), tl = (W && W.lamb && W.lamb.thL) || { x: 0.74, z: 0.75 }, th = [lx + tl.x, lz + tl.z], fy = floorAt(lx, lz);
         // SEMICHA_VIEW_700 (יוני, 19.12.2026, על גיליון הסמיכה: ״צריך לראות את הבעלים עצמו! (מבט מרוחק יותר)״): מבט הסמיכה מרוחק - הבעלים כולו,
         // הבהמה כולה, ושתי ידיו על ראשה. הכיוון נבחר בחישוב: קרן מן העין אל כל אחת משתי הידיים מול משולשי הקרניים, הבהמה וגוף הבעלים -
         // מצפון־מערב ובזווית של כשלושים מעלות שתיהן גלויות (מן הצד, כמו שהיה, הקרן הקרובה הסתירה אותן). המרחק - בחירת מודל
-        return { wide: [[hd[0] - 4.6, fy + 5.4, hd[2] - 7.4], [hd[0] + 0.9, fy + 1.1, hd[2] + 1.4]], arc: [[lx - 5.6, fy + 4.0, lz + 1.6], [lx + 0.3, fy + 1.5, lz + 0.8]], far: [[th[0] + 0.25, fy + 2.0, th[1] + 6.4], [th[0] - 0.05, fy + 1.72, th[1] - 0.1]],   // SCAN_702 (A-001, A-003)
+        return { wide: [[hd[0] - 4.6, fy + 5.4, hd[2] - 7.4], [hd[0] + 0.9, fy + 1.1, hd[2] + 1.4]], far: [[th[0] + 0.25, fy + 2.0, th[1] + 6.4], [th[0] - 0.05, fy + 1.72, th[1] - 0.1]],   // SCAN_702 (A-001, A-003)
           side: [[hd[0] - 1.97, fy + 3.68, hd[2] - 3.47], [hd[0] + 0.45, fy + 1.3, hd[2] + 0.1]], slay: ((q) => [[th[0] + q[0], fy + q[1], th[1] + q[2]], [th[0] + q[3], fy + q[4], th[1] + q[5]]])(SBV().cam) }; };   // STAND_BENT_700: מן הדרום (מצד ראש הבהמה) - שני העומדים הכפופים מן הצד, והצוואר ביניהם (עד כאן מקרוב, מדרום־מזרח: השוחט העומד הסתיר)
       Object.assign(CAMK, {
         olahS: () => { const [lx, lz] = LAMB_AT(); return slayEyes(lsCam(lx, lz), [RK(47, F + 6, -24), RK(42, F + 1, -29.5)]); },   // (המפתח האחרון - המבט שבו נפתח השלב הבא: עד כאן קפצה העין ביניהם כחמש אמות)

@@ -106,7 +106,7 @@
       D = {};
       // ---- the burning priest, two helpers (priests), two elders who lay their hands on him, two children
       D.P = kohen(0, "parahKohen", null, { waist: true });   // STAND_BENT_700: מותניים - עומד וכפוף אל הצוואר בשחיטה
-      D.H1 = kohen(2, "parahHelper1", null, { waist: true });   /* PARAH_WALKS_701: מתכופף אל הכד */ D.H2 = kohen(4, "parahHelper2", null);
+      D.H1 = kohen(2, "parahHelper1", null, { waist: true });   /* PARAH_WALKS_701: מתכופף אל הכד */ D.H2 = kohen(4, "parahHelper2", null, { waist: true });   /* LADDER_OFF_702: מתכופף אל הסולם */
       D.E1 = kohen(5, "parahElder1", 0x26262c); D.E2 = kohen(7, "parahElder2", 0x2e2a26);
       D.C1 = kohen(1, "parahChild1", 0xd6ccb4, { beard: "none", sc: 0.6 }); D.C2 = kohen(3, "parahChild2", 0xbcc6cf, { beard: "none", sc: 0.6 });
       // ---- the heifer (57-add208.js SH.oxBuild: a red hide, plain horns) and the two oxen with doors on their backs
@@ -351,6 +351,12 @@
     // a cup held in the left hand, its water and (when given) the ash on it
     const cupIn = (K, cup, ash) => { handW(K, LH, _p); cup.position.set(_p.x, _p.y - 0.05, _p.z); cup.visible = true; if (ash != null) { D.cupW.position.set(_p.x, _p.y + 0.13, _p.z); D.cupW.visible = true; D.cupAsh.position.set(_p.x, _p.y + 0.14, _p.z); D.cupAsh.visible = ash; } };
     const holdCup = (K) => reachL(K, LH, 0.16, KF.sy - 0.55, 0.36, "flat");
+    // RIDERS_HOP_702 (M-111, סריקת ההופעות, 29.12.2026; יוני: ״כשהם יורדים הם פתאום משתנים״): הילד קם מישיבתו על הדלת ויורד בקפיצה קלה אל צד השור (v: 0 על הדלת, 1 על הקרקע); והעלייה - אותה דרך, בחזרה
+    const _hop = new Vector3();
+    const hopOff = (K, X, q, yg, ya, yb, v) => {
+      X.o.G.updateMatrixWorld(true); _hop.set(0, 0, 0).applyMatrix4(X.rc.matrixWorld); const a = sm(v / 0.35), h = clamp((v - 0.35) / 0.65, 0, 1), hs = sm(h);
+      stand(K, lerp(_hop.x, q[0], hs), lerp(_hop.y - 0.75 * (1 - a), yg, Math.pow(h, 2.4)) + 0.5 * Math.sin(Math.PI * h), lerp(_hop.z, q[1], hs), lerpA(ya, yb, sm(v)), 0);
+    };
     // PARAH_WALKS_701 (הסריקה הכללית, 23.12.2026 - בדיקת קפיצות המקום): בשריפת הפרה, הכהן ושני העוזרים קפצו לעין ממקום למקום - שלוש עד עשר אמות - בכל פעם
     // שמעשה אחד נגמר ואחר התחיל (וגם כשהפרה פנתה בדרכה: המוליך והמחמר זזים עמה). עכשיו מי שמקומו התחלף פוסע אליו (3.5 עד 8 אמות בשנייה), ופוסע מעל שפת
     // הגת כשהיא בדרכו. קפיצה בזמן (הזזת הסרגל), או מעבר למקום אחר (יותר מ־14 אמות) - מיד, כמקודם
@@ -402,7 +408,7 @@
       }
       // ---------- ב. THE SHILOACH (13 - 35): the oxen at the pool; the children go down and fill, or let down the cups from their places
       else if (t < T.mt0) {
-        const [px, pz] = A.POOL;
+        const [px, pz] = A.POOL, HD = 0.85;   // RIDERS_HOP_702: משך הירידה מן השור, והעלייה עליו
         D.oxen.forEach((X, i) => {
           seat(X, yose); const [ox, oz, oy, wx, wz] = (yose ? A.oxY : A.ox)[i], ry0 = T.fill0 + 3.5, ry1 = T.shlGo - 0.8, go = t > T.shlGo, P = way([[ox, oz], [ox + (i ? 2 : 0.5), oz - 6], [px + 8, pz - 18]]), s = go ? (t - T.shlGo) * 1.4 : 0, q = go ? along(P, s) : [ox, oz, oy];
           oxPose(X.o, q[0], q[1], go ? lerpA(oy, q[2], clamp(s / 2, 0, 1)) : oy, go, t, 40);
@@ -413,9 +419,10 @@
             // SHILOACH_501 (יוני, 9.12.2026: ״הם פונים ימינה במקום שמאלה לכיוון השילוח״): the oxen stand with their backs to the pool - he goes
             // down by his ox's outer side and back to the water's edge (until now forward, away from it)
             const side = fwd(ox, oz, oy, -0.2, i ? -1.6 : 1.6), edge = [lerp(px, ox, 0.42), lerp(pz, oz, 0.42)], P2 = way([side, edge]);
-            const u = t - T.fill0, mid = (T.fill1 - T.fill0) / 2, s2 = u < mid - 1.2 ? u * 1.3 : u < mid + 1.2 ? P2.len : P2.len - (u - mid - 1.2) * 1.3;
+            const u = t - T.fill0, mid = (T.fill1 - T.fill0) / 2, v2 = Math.max(1.3, P2.len / (mid - 1.2 - HD)), s2 = clamp(u < mid ? (u - HD) * v2 : P2.len - (u - mid - 1.2) * v2, 0, P2.len), hv = u < HD ? u / HD : u > 2 * mid - HD ? (2 * mid - u) / HD : 1;
             const q2 = along(P2, s2), at = s2 >= P2.len - 0.01, yy = fl(q2[0], q2[1], 40, 160);
-            stand(K, q2[0], yy + (at ? 0 : Math.abs(Math.sin(t * 8)) * 0.03), q2[1], at ? oy : u < mid ? q2[2] : q2[2] + Math.PI, at ? 0.35 : 0);
+            if (hv < 1) hopOff(K, X, q2, yy, oy, u < mid ? q2[2] : q2[2] + Math.PI, hv);
+            else stand(K, q2[0], yy + (at ? 0 : Math.abs(Math.sin(t * 8)) * 0.03), q2[1], at ? oy : u < mid ? q2[2] : q2[2] + Math.PI, at ? 0.35 : 0);
             if (at) reachL(K, LH, 0.12, KF.sy - 1.35, 0.55, "flat"); else holdCup(K);
             rest(K, RH);
             cupIn(K, cup, null);
@@ -437,7 +444,7 @@
           const x = i ? 1.6 : -1.6, s = clamp(T.mt0 + 1.5 - t, 0, 1.5) * 1.3, mv = t < T.mt0 + 1.5;
           seat(X, false); oxPose(X.o, x, zs + s, Math.PI, mv, t, 10);
           const off = t > T.mtWalk; X.rc.visible = !off; X.cup.visible = !off;
-          if (off) { const K = i ? D.C2 : D.C1, P = way([[x + (i ? 1.4 : -1.4), zs], [x * 0.6, zs - 9]]); walkK(K, P, t, T.mtWalk + 0.4, 1.3, 10, Math.PI); holdCup(K); rest(K, RH); cupIn(K, i ? D.cup2 : D.cup1, null); }
+          if (off) { const K = i ? D.C2 : D.C1, P = way([[x + (i ? 1.4 : -1.4), zs], [x * 0.6, zs - 9]]); if (t < T.mtWalk + 0.85) { const q = along(P, 0); hopOff(K, X, q, fl(q[0], q[1], 10, 120), Math.PI, q[2], (t - T.mtWalk) / 0.85); } else walkK(K, P, t, T.mtWalk + 0.95, 1.3, 10, Math.PI); holdCup(K); rest(K, RH); cupIn(K, i ? D.cup2 : D.cup1, null); }
         });
       }
       // ---------- ג. THE URN AND THE RAM at the gate of the women's court (45 - 65)
@@ -496,7 +503,15 @@
         D.tev.position.set(TX - X0, fl(TX, TZ, 160, 260) - Y, TZ - Z0);
         for (const K of D.eld) { const [ex, ez, ey] = K.eld, x = X0 + ex, z = Z0 + ez; stand(K, x, fl(x, z, 160, 260), z, ey, 0); }
         const ashed = t >= T.ashT;
-        D.pyre.visible = !ashed; D.ladder.visible = !ashed && t < T.light0 + 2;
+        D.pyre.visible = !ashed; D.ladder.visible = true;
+        // LADDER_OFF_702 (M-113): אחרי שהכהן ירד מן הסולם, שני המסייעים נוטלים אותו משני צדיו, נושאים אותו זקוף אל מחוץ לגת, ומשכיבים אותו על הארץ במזרח (עד כאן נעלם לעינינו שתי שניות
+        // אחרי הירידה). מי שנוטל אותו, הדרך, המקום והזמנים - בחירת מודל. x - מקום הרגל, th - הנטייה מן האנך מזרחה, s - מקום האחיזה לאורך השלב
+        const LA0 = Math.atan2(1.2, D.deckY + 0.6), LL = Math.hypot(1.2, D.deckY + 0.6), LT = T.light0 + 4.0, LDT = 6.6, LD = (() => {
+          const u = clamp((t - LT) / LDT, 0, 1), up = sm(u / 0.13), go = sm((u - 0.12) / 0.5), dn = sm((u - 0.6) / 0.4), x = lerp(3.55, 9.0, go);
+          const gy = (q) => fl(X0 + q, Z0, 160, 260) - Y, th = lerp(lerp(-LA0, 0.06, up), Math.PI / 2 - (dn > 0 ? Math.atan2(gy(9.0 + LL) - gy(9.0), LL) : 0) - 0.02, dn), s = Math.min(1.62 / Math.max(0.05, Math.cos(th)), 4.7);
+          const y = u > 0 ? lerp(0, gy(x), go) + rimUp(X0 + x + s * Math.sin(th) - 0.05, Z0) * up + 0.28 * up * (1 - sm((u - 0.58) / 0.06)) : 0;   // (מעל שפת הגת - עולה עם הנושאים)
+          return { u, dn, x, y, th, s, P: (z, ds, o) => o.set(X0 + x + (s + ds) * Math.sin(th), Y + y + (s + ds) * Math.cos(th), Z0 + z) }; })();
+        { const f = -LD.th - LA0; D.ladder.rotation.z = f; D.ladder.position.set(LD.x - 3.55 * Math.cos(f), LD.y - 3.55 * Math.sin(f), 0); }
         // the fire's strength: lit at its face, the courses, the top; it bursts; it dies down
         const fire = t < T.ins ? 0 : ashed ? 0 : Math.min(win(t, T.ins, T.ins + 8), 1 - 0.75 * win(t, T.thr2 + 2, T.ashT));
         const lvl = [win(t, T.ins, T.ins + 2), win(t, T.ins + 1.5, T.ins + 6), win(t, T.ins + 4, T.ins + 10), win(t, T.ins + 8, T.burst - 1)];
@@ -545,8 +560,10 @@
         } else if (t < T.tev1) {
           // he goes down into the house of immersion (unseen there), comes up and dries himself
           const u = t - T.tev0;
-          if (u < 1.6) { walkK(K, way([[TX + 1.2, TZ - 6.2], [TX + 0.2, TZ - 2.2]]), t, T.tev0, 2.5, 160); rest(K); }
-          else if (u > 3.9) { walkK(K, way([[TX + 0.2, TZ - 2.2], [TX + 0.6, TZ - 5.2]]), t, T.tev0 + 3.9, 2.0, 160, Math.PI); rest(K); }
+          // PARAH_TEVILA_702 (M-111, סריקת ההופעות, 29.12.2026): הוא נכנס פנימה אל צד הבית, ונסתר מאחורי הכותל, וחוזר משם (עד כאן נעלם בפתח, מול העין, והופיע בו)
+          const IN = [[TX + 0.2, TZ - 2.6], [TX - 0.3, TZ - 1.5], [TX - 2.0, TZ - 0.8]];
+          if (u < 3.2) { walkK(K, way([[TX + 1.2, TZ - 6.2], ...IN]), t, T.tev0, 2.6, 160); rest(K); }
+          else { walkK(K, way([...IN.slice().reverse(), [TX + 0.6, TZ - 5.2]]), t, T.tev0 + 3.2, 2.5, 160, Math.PI); rest(K); }
         } else if (t < T.climb0) {
           const P = way([[TX + 0.6, TZ - 5.2], [X0 + 5.6, Z0 - 6.5], [X0 + 5.6, Z0 - 1.2]]); walkK(K, P, t, T.tev1, 1.9, 160, -Math.PI / 2); rest(K);
         } else if (t < T.slay0) {
@@ -677,6 +694,21 @@
         } else if (t < T.ashT) {
           stand(D.H1, X0 + 6.2, fl(X0 + 6.2, Z0 + 1.2, 160, 260), Z0 + 1.2, -Math.PI / 2, 0); rest(D.H1);
           stand(D.H2, X0 + 7.9, fl(X0 + 7.9, Z0 - 1, 160, 260), Z0 - 1, -Math.PI / 2 - 0.1, 0); rest(D.H2);   // (M-089: כאן, והדרך אל הכבירה מסביבם - הכהן אינו עובר בתוך אחד מהם)
+          // LADDER_OFF_702: הולכים אל הסולם, אוחזים בו משני צדיו, ונושאים אותו; ובסוף מתכופפים, מניחים אותו וחוזרים למקומם
+          if (t > T.light0 + 1.3 && t < LT + 13) [[D.H1, 1, [6.2, 1.2], T.light0 + 2.0, 2.2, LH], [D.H2, -1, [7.9, -1], T.light0 + 1.3, 2.5, RH]].forEach(([H, sd, P0h, ta, v, near]) => {
+            const lift7 = () => { const r = rimUp(H.st.x, H.st.z); H.st.y += r; H.G.position.y += r; }, z7 = sd * 0.81, home = sd > 0 ? -Math.PI / 2 : -Math.PI / 2 - 0.1;
+            const at7 = LD.P(sd * 0.45, 0, _r).x - 0.05 - 0.55 * LD.dn;   // (בסוף הסולם לפניו, והוא מתכופף אליו)
+            if (t < LT - 0.55) { if (t > ta) { walkK(H, way([[X0 + P0h[0], Z0 + P0h[1]], [X0 + 4.9, Z0 + sd], [X0 + 3.22, Z0 + z7]]), t, ta, v, 160, -Math.PI / 2); lift7(); rest(H); } return; }
+            if (t < LT + LDT + 0.6) {
+              const w = sm((t - LT + 0.55) / 0.5), off = sm((t - LT - LDT) / 0.5);
+              stand(H, at7, fl(at7, Z0 + z7, 160, 260), Z0 + z7, -Math.PI / 2 - sd * Math.PI * w, 0); lift7();
+              const A7 = LD.P(sd * 0.45, 0, _p), B7 = LD.P(sd * 0.45, 0.4, _q), k = Math.min(w, 1 - off);
+              FK.stoopFor(H, [[near, A7], [-near, B7]], k);
+              if (w > 0.6 && off < 0.4) { reach(H, near, A7, "grip"); reach(H, -near, B7, "grip"); } else rest(H);
+              return;
+            }
+            const xe = X0 + 9.0 + 4.7 * Math.sin(LD.th) - 0.6; walkK(H, way([[xe, Z0 + z7], [X0 + P0h[0], Z0 + P0h[1]]]), t, LT + LDT + 0.6, 2.2, 160, home); rest(H);
+          });
           if (t > T.desc0 && t < T.light0 + 0.6) { reachL(D.H1, RH, -0.15, KF.sy - 0.3, 0.5, "grip"); handW(D.H1, RH, _p); D.lite.position.copy(_p); D.lite.rotation.set(0.2, D.H1.st.yaw, 0); D.lite.visible = true; D.liteA.visible = SH.parahFire.mode !== "chariot"; D.liteC.visible = SH.parahFire.mode === "chariot"; }
           if (t > T.burst + 1 && t < T.bundle) { stand(D.H2, X0 + 7.0, fl(X0 + 7.0, Z0 - 2.6, 160, 260), Z0 - 2.6, -Math.PI / 2 - 0.3, 0); reachL(D.H2, RH, -0.15, KF.sy - 0.3, 0.5, "grip"); handW(D.H2, RH, _p); D.bundle.position.copy(_p); D.bundle.rotation.set(0.3, D.H2.st.yaw, 0.2); D.bundle.visible = true; D.tongue.visible = true; }
         } else {
@@ -711,9 +743,10 @@
           });
         }
         // the two elders who lay their hands on him (3:8)
-        if (t >= T.olv0 && t < T.tev0 + 1.8) {
-          const lay = t > T.lay && t < T.tev0 + 0.6;
-          stand(D.E1, TX + 0.45, fl(TX + 0.45, TZ - 7.35, 160, 260), TZ - 7.35, 0.3, 0.06); stand(D.E2, TX + 1.95, fl(TX + 1.95, TZ - 7.35, 160, 260), TZ - 7.35, -0.3, 0.06);
+        if (t >= T.olv0 && t < T.pyre0) {   // PARAH_TEVILA_702: אחרי הסמיכה הם פונים הצידה ומחכים לו, עד שהעין עוברת אל המערכה (עד כאן נעלמו מול העין)
+          const lay = t > T.lay && t < T.tev0 + 0.6, go = T.tev0 + 0.75;
+          if (t < go) { stand(D.E1, TX + 0.45, fl(TX + 0.45, TZ - 7.35, 160, 260), TZ - 7.35, 0.3, 0.06); stand(D.E2, TX + 1.95, fl(TX + 1.95, TZ - 7.35, 160, 260), TZ - 7.35, -0.3, 0.06); }
+          else { walkK(D.E1, way([[TX + 0.45, TZ - 7.35], [TX - 1.7, TZ - 8.2]]), t, go, 1.5, 160, 0.35); walkK(D.E2, way([[TX + 1.95, TZ - 7.35], [TX + 0.6, TZ - 8.8], [TX - 0.6, TZ - 9.2]]), t, go + 0.2, 1.7, 160, 0.2); }
           // (he faces south: his left shoulder is to the east - the eastern elder's; his right to the western one's)
           if (lay) { const sL = toW(K, new Vector3(0.2, KF.sy + 0.02, -0.08)), sR = toW(K, new Vector3(-0.2, KF.sy + 0.02, -0.08)); reach(D.E1, LH, sR, "flat"); reach(D.E1, RH, _p.set(sR.x - 0.05, sR.y - 0.3, sR.z - 0.12), "flat"); reach(D.E2, RH, sL, "flat"); reach(D.E2, LH, _q.set(sL.x + 0.05, sL.y - 0.3, sL.z - 0.12), "flat"); }
           else { rest(D.E1); rest(D.E2); }
