@@ -125,6 +125,12 @@
       return f;
     };
     const face = (f, x, z) => { f.rotation.y = Math.atan2(x - f.position.x, z - f.position.z); };
+    // PAYIS_LEAVE_702 (M-112): הפנייה נמשכת (חצי סיבוב - כחצי שנייה), כמו בעבודת הבוקר (55-tamid.js, softYaw); בקפיצה אל רגע אחר - מיד
+    const turnTo = (f, y) => {
+      const n7 = performance.now(), dt = n7 - (f.userData.tyT || -1e9); f.userData.tyT = n7; if (!(dt >= 0 && dt < 400)) { f.rotation.y = y; return; }
+      let d = (y - f.rotation.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
+      const l = 0.0085 * dt; f.rotation.y += Math.abs(d) < 2e-3 ? d : Math.max(-l, Math.min(l, d * (1 - Math.exp(-dt / 100))));
+    };
     const torch = () => {
       const t = new Group();
       t.add(new Mesh(gStick, M2.cedar));
@@ -470,6 +476,15 @@
           track(f, [[t0, from[0] + (i % 3 - 1) * 0.5, from[1], from[2] + (i % 2) * 0.4], [s, from[0] + (i % 3 - 1) * 0.5, from[1], from[2] + (i % 2) * 0.4], [s + d * 0.5, p[0], p[1], p[2]]], [R.x, R.z]);
         });
       };
+      // PAYIS_LEAVE_702 (M-112, סריקת ההופעות, 29.12.2026): והיוצאים - כל אחד ממקומו במעגל אל הפתח, זה אחר זה (עד כאן נעלמו כולם ברגע אחד, מול העין)
+      const leaveRing = (R, to, n, t0, d) => {
+        K.forEach((f, i) => {
+          if (i >= n) return;
+          const p = ringAt(R, i, n), s = t0 + ((n - 1 - i) / n) * d * 0.5, D = [to[0] + (i % 3 - 1) * 0.5, to[1], to[2] + (i % 2) * 0.4];
+          track(f, [[t0, p[0], p[1], p[2]], [s, p[0], p[1], p[2]], [s + d * 0.5, D[0], D[1], D[2]]]);
+          ev(s + d * 0.5, () => { f.visible = false; });
+        });
+      };
       // one lottery in the ring R of n priests: the mitznefet of the one at `start`, the fingers, the count of `num`, the winner(s)
       // [t0 .. t0 + 21 + extra]; returns the time it took
       const lottery = (R, n, start, num, t0, texts, winners) => {
@@ -639,7 +654,10 @@
       // the pyres, "צאו וראו" and "ברקאי", and the passage of the garments and the avnet - all shown now in the morning's service (55-tamid.js,
       // its stages patrol, terumah, maarachah, barkai; the avnet - its row and its card) - are left out of the lotteries' demonstration
       // (4:13 until now); between the lotteries a line of the caption says what was there. The lotteries themselves are as they were
-      ev(-0.01, () => { for (const f of K) f.visible = false; MEM.visible = false; T1.visible = T2.visible = false; });
+      ev(1.6, () => {   // PAYIS_LEAVE_702: כשהעין כבר בדרך (עד כאן נעלמו כולם לפני שזזה); ובלשכת הגזית עומדים כבר נושאי האבוקות והזקן
+        for (const f of K) f.visible = false; MEM.visible = false; T1.visible = T2.visible = false;
+        T3.visible = T4.visible = true; T3.userData.light.intensity = T4.userData.light.intensity = 20; CAR[2].position.set(88.2, FYG, -72.4 + GZD); CAR[3].position.set(88.2, FYG, -60.2 + GZD); face(CAR[2], 83.5, -66.3 + GZD); face(CAR[3], 83.5, -66.3 + GZD); syncCar(); ELDER.visible = true;
+      });
       cam(2.2, camGazit[0], camGazit[1], 2.2);
       cap(0, reading === "tamid" ? "בינתיים: פתיחת הפשפש, בדיקת העזרה בשתי כתות, תרומת הדשן והמערכות — בהדגמת ״סדר עבודת הבוקר״"
         : "בינתיים: בדיקת העזרה בשתי כתות — בהדגמת ״סדר עבודת הבוקר״");
@@ -655,9 +673,9 @@
       cam(3, camGazit[0], camGazit[1]);
       if (reading !== "tamid") cap(0, "רמב״ם (תמידין ו, א): ״ויבואו ויעמדו בלשכת הגזית. ויפיסו פיס ראשון ושני״");
       else cap(0, "״אמר להם הממנה, באו והפיסו״ (תמיד ג, א) — בלשכת הגזית");
-      enterRing(GZ, [88.25, FYG, -57.6], N, 0.5, 4.4);
-      track(MEM, [[0.5, 88.25, FYG, -57.4], [4.6, GZ.x, GZ.y, GZ.z]]);
-      ev(0.5, () => { MEM.visible = true; });
+      enterRing(GZ, [88.25, FYG, -55], N, 0.3, 4.8);   // PAYIS_LEAVE_702: באים מחוץ לפתח, מעבר לקצה התמונה (עד כאן הופיעו בו)
+      track(MEM, [[0.3, 88.25, FYG, -54.8], [4.6, GZ.x, GZ.y, GZ.z]]);
+      ev(0.3, () => { MEM.visible = true; });
       t += 5.6;
       cap(0, "״לשכת הגזית… פייס במזרחה, וזקן יושב במערבה״ (יומא כה.)");
       t += 3.6;
@@ -680,7 +698,8 @@
       }
 
       // PAYIS_SHORT_501: "צאו וראו" and "ברקאי" - in the morning's service; the sky goes on to the morning, and the hour to 05:20
-      ev(0, () => { for (const f of K) f.visible = false; MEM.visible = false; T3.visible = T4.visible = false; });
+      leaveRing(GZ, [88.25, FYG, -55], N, 0.1, 4.1); track(MEM, [[2.2, GZ.x, GZ.y, GZ.z], [4.4, 88.25, FYG, -55]]);
+      ev(4.4, () => { for (const f of K) f.visible = false; MEM.visible = false; T3.visible = T4.visible = false; });   // PAYIS_LEAVE_702: היום האיר, והאבוקות יוצאות אחריהם
       cap(0, reading === "tamid" ? "בינתיים: ״צאו וראו אם הגיע זמן השחיטה״, ו״ברקאי״ — בהדגמת ״סדר עבודת הבוקר״"
         : "בינתיים: תרומת הדשן, ״צאו וראו אם הגיע זמן השחיטה״, ו״ברקאי״ — בהדגמת ״סדר עבודת הבוקר״");
       sky(0, "alot", "heir");
@@ -693,9 +712,9 @@
       sky(4.5, "morning");
       cam(3.2, camGazit[0], camGazit[1]);
       ev(0.2, () => { WATCH.visible = false; ELDER.visible = true; });
-      ev(1.2, () => { MEM.visible = true; });   // PAYIS_SHORT_501 (its check): at the door when his way in begins
-      enterRing(GZ, [88.25, FYG, -57.6], NEW, 1.2, 3.6);
-      track(MEM, [[1.2, 88.25, FYG, -57.4], [4.6, GZ.x, GZ.y, GZ.z]]);
+      ev(0.6, () => { MEM.visible = true; });   // PAYIS_SHORT_501 (its check): at the door when his way in begins
+      enterRing(GZ, [88.25, FYG, -55], NEW, 0.6, 4.4);
+      track(MEM, [[0.6, 88.25, FYG, -54.8], [4.6, GZ.x, GZ.y, GZ.z]]);
       t += 5.4;
       // PAYIS_SHORT_501: the passage of the garments and the avnet (PAYIS_GARMENTS, PAYIS_AVNET_PASS, 20.5 s) - out; the avnet of the reading
       // chosen stays on the priests
@@ -721,7 +740,7 @@
       K.forEach((f, i) => {
         if (i < NEW) return;
         if (i >= N) { ev(0.2, () => { f.visible = false; }); return; }
-        const p = ringAt(GZ, i, N), s0 = 0.2 + (i / N) * 3.8 * 0.5, D = [88.25 + (i % 3 - 1) * 0.5, FYG, -57.6 + (i % 2) * 0.4];
+        const p = ringAt(GZ, i, N), s0 = 0.2 + (i / N) * 3.8 * 0.5, D = [88.25 + (i % 3 - 1) * 0.5, FYG, -55 + (i % 2) * 0.4];
         ev(0.2, () => { f.visible = true; f.userData.hand.visible = false; f.userData.body.material = f.userData.robe; f.userData.hat.position.set(0, HAT_Y, 0); });
         track(f, [[0.2, D[0], D[1], D[2]], [s0, D[0], D[1], D[2]], [s0 + 1.9, p[0], p[1], p[2]]], [GZ.x, GZ.z]);
       });
@@ -954,9 +973,10 @@
       // the events up to now, in their order
       while (R.evI < S.ev.length && S.ev[R.evI][0] <= t) { const e = S.ev[R.evI++]; try { e[1](); } catch (_) {} if (!RUN) return; }
       // the tracks
+      const lastT = new Map(); for (const tr of S.tracks) if (!tr.local && t >= tr.keys[0][0]) lastT.set(tr.o, tr);   // PAYIS_LEAVE_702: לכל דמות - רק הדרך האחרונה שהתחילה
       for (const tr of S.tracks) {
         const k = tr.keys;
-        if (t < k[0][0]) continue;
+        if (t < k[0][0] || (!tr.local && lastT.get(tr.o) !== tr)) continue;
         let i = 0;
         while (i < k.length - 2 && t > k[i + 1][0]) i++;
         const a = k[i], b = k[Math.min(k.length - 1, i + 1)];
@@ -966,8 +986,9 @@
         to.position.set(x, y, z);
         if (tr.local) continue;
         const moving = u < 1 && (Math.abs(b[1] - a[1]) + Math.abs(b[3] - a[3]) > 0.05);
-        if (moving) to.rotation.y = Math.atan2(b[1] - a[1], b[3] - a[3]);
-        else if (tr.faceTo && t >= k[k.length - 1][0]) face(to, tr.faceTo[0], tr.faceTo[1]);
+        if (moving) turnTo(to, Math.atan2(b[1] - a[1], b[3] - a[3]));
+        else if (tr.faceTo && t >= k[k.length - 1][0]) turnTo(to, Math.atan2(tr.faceTo[0] - x, tr.faceTo[1] - z));
+        else turnTo(to, to.rotation.y);
       }
       syncCar();
       // SOUNDS_300 (the user's item 16, 18.11.2026): soft barefoot steps (a "steps" loop at 0.7) while a priest walks - a figure (the
