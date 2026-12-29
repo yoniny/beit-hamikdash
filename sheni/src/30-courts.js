@@ -71,7 +71,7 @@
       const T = (c, srgb) => { const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; if (srgb) t.colorSpace = SRGBColorSpace; return t; };
       return new MeshStandardMaterial({ color: 0xffffff, map: T(cl, true), emissive: 0xffffff, emissiveMap: T(em, true), emissiveIntensity: 1.0, roughness: 0.9 });
     })();
-    const charLog = tm_charLog;   // CHAR_LOG_603: עצי המדורה (shared/frag/char-log.js)
+    const charLog = tm_charLog;   // CHAR_LOG_603: עצי המדורה (shared/frag/char-log.js). (הגליל נבנה בחומר שאינו עץ: בעץ H2.cyl מסובב את הסיבים, והקליפה נראתה כטבעות)
     // EMBERS_REAL_603: פני הגחלים ממופים ישר מלמעלה (חתיכה של פחם בגודל קבוע, כשתי אמות לאריח), ולא לפי היקף הגליל
     const emberUV = (m) => { const g0 = m && m.geometry; if (!g0 || !g0.attributes.uv) return m; const pa = g0.attributes.position, na = g0.attributes.normal, uv = g0.attributes.uv;
       for (let i = 0; i < pa.count; i++) if (Math.abs(na.getY(i)) > 0.5) uv.setXY(i, pa.getX(i) / 2, pa.getZ(i) / 2);
@@ -1116,8 +1116,8 @@
         // (Numbers 6:18). A hearth (a stone ring, embers, logs and the altar's live flames - 40-altar.js, ctx2.shared.nazirFire), the pot
         // standing over it on three stones, locks of hair on the embers, and by the wall a stool with a razor. Sizes - model choices.
         H2.ring(g, 1.5, 0.32, M2.stoneSmooth, cx, 6.25, cz);
-        emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz)); coalsOn(g, 1.27, 190, 0.1, 31, 0.068, cx, 6.24, cz);
-        for (let i = 0; i < 5; i++) { const lg = charLog(H2.cyl(g, 0.16, 0.16, 2.2, M2.cedar, cx, 4.98 + (i % 2) * 0.32, cz)); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
+        emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz)); coalsOn(g, 1.28, 250, 0.12, 31, 0.072, cx, 6.24, cz);
+        for (let i = 0; i < 5; i++) { const lg = charLog(H2.cyl(g, 0.16, 0.16, 2.2, M2.stone, cx, 4.98 + (i % 2) * 0.32, cz)); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
         for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, st7 = new Mesh(tm_hewnG(0.62, 1.35, 0.56, 4 + i * 3), M2.stoneSmooth); st7.position.set(cx + Math.cos(a) * 1.25, 6 + 0.675, cz + Math.sin(a) * 1.25); st7.rotation.y = -a; st7.castShadow = st7.receiveShadow = true; g.add(st7); }   // PROP_702: אבני שפיתה (עד כאן קוביות)
         H2.lathe(g, [[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]], M2.bronze, cx, 7.35, cz);   // the pot
         H2.cyl(g, 0.86, 0.86, 0.06, new MeshStandardMaterial({ color: 0x8f6a3e, roughness: 0.35, emissive: 0x2a1606, emissiveIntensity: 0.4 }), cx, 8.75, cz);   // the broth
@@ -3647,8 +3647,8 @@
         // כל עץ הוזז לבדו, ובהדגמת הפייסות נראו העצים בצד המדורה
         const hearth = new Group(); hearth.name = "mokedHearth"; g.add(hearth);
         H2.ring(hearth, 2.4, 0.35, M2.stoneSmooth, X, FL + 0.25, Z);
-        emberUV(H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z)); coalsOn(hearth, 2.05, 330, 0.14, 47, 0.08, X, FL + 0.4, Z);
-        for (let i = 0; i < 6; i++) { const lg = charLog(H2.cyl(hearth, 0.22, 0.22, 3, M2.cedar, X, FL - 0.95 + (i % 2) * 0.45, Z)); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
+        emberUV(H2.cyl(hearth, 2.1, 2.1, 0.3, ember, X, FL + 0.1, Z)); coalsOn(hearth, 2.07, 520, 0.18, 47, 0.085, X, FL + 0.4, Z);
+        for (let i = 0; i < 6; i++) { const lg = charLog(H2.cyl(hearth, 0.22, 0.22, 3, M2.stone, X, FL - 0.95 + (i % 2) * 0.45, Z)); lg.rotation.z = HP; lg.rotation.y = i * 0.52; }
         // 1.9.1 (the user: "בבית המוקד כדאי לעשות אש אמיתית"): the two cones are gone - the hearth burns with the altar's live flames (the
         // shader of 40-altar.js, made there for this place: ctx2.shared.mokedFire = { x, y, z }); the light flickers as before
         ctx2.shared.mokedFire = { x: X, y: FL + 0.4, z: Z };
@@ -4213,7 +4213,7 @@
         const ox = bx + 2.6, oz = bz + 1.1, OY = FL + 0.3;
         H2.cyl(LG, 2.0, 2.05, 0.3, M2.stoneSmooth, ox, FL, oz, 28);
         H2.lathe(LG, [[1.85, 0], [1.62, 2.3], [1.42, 2.3], [1.5, 0.45], [0, 0.45]], metal, ox, OY, oz, 32);
-        emberUV(H2.cyl(LG, 1.45, 1.45, 0.08, ember, ox, OY + 0.46, oz, 24)); coalsOn(LG, 1.42, 210, 0.1, 59, 0.07, ox, OY + 0.54, oz);
+        emberUV(H2.cyl(LG, 1.45, 1.45, 0.08, ember, ox, OY + 0.46, oz, 24)); coalsOn(LG, 1.43, 260, 0.12, 59, 0.074, ox, OY + 0.54, oz);
         { const hole = new Mesh(new BoxGeometry(0.12, 0.5, 0.62), darkMat); hole.position.set(ox - 1.78, OY + 0.32, oz); LG.add(hole); }
         ctx2.shared.ovenFire = { x: ox, y: OY + 0.5, z: oz };
         for (const s of [-1, 1]) { mould(LG, pierced, ox + s * 0.5, OY + 1.25, oz, 0); loaf(LG, crust, ox + s * 0.5, OY + 1.25, oz, 0); }

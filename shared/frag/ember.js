@@ -38,7 +38,7 @@
   }
   // עיגול של גחלים (מדורה, תנור): R - חצי הרוחב, n - כמה, h - גובה הערמה באמצעה, r0 - גודל הגחלת
   function tm_emberRound(R, n, h, seed, r0) {
-    let q = seed || 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [], F = [], K = 9; r0 = r0 || R * 0.09;
+    let q = seed || 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [], F = [], K = 25; r0 = r0 || R * 0.09;
     for (let i = 0; i < n; i++) { const r = r0 * (0.72 + 0.6 * rn()), a = rn() * 6.283, d = Math.sqrt(rn()) * (R - r * 1.15); L.push([Math.cos(a) * d, r * 0.42 + rn() * h * (1 - (d / R) * (d / R)), Math.sin(a) * d, r, rn()]); }
     for (let i = 0; i < K; i++) { const z0 = -R + 2 * R * i / K, z1 = z0 + 2 * R / K, m = Math.max(Math.abs(z0), Math.abs(z1)) * 0.96, w = Math.sqrt(Math.max(0.0001, R * R - m * m)); F.push([-w, z0, w, z1]); }
     return tm_emberG(L, F);
@@ -101,7 +101,10 @@ float kNs( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2
       const EMI = `
 	{ float kE = kHot * kWv; totalEmissiveRadiance = ( mix( vec3( 0.62, 0.045, 0.004 ), vec3( 1.0, 0.27, 0.03 ), smoothstep( 0.12, 0.62, kE ) ) + vec3( 0.3, 0.42, 0.12 ) * smoothstep( 0.55, 1.0, kE ) ) * kE * mix( 2.3, 1.7, kFl ); }
 `;
-      sh.fragmentShader = FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + (big ? COL.replace("smoothstep( 0.44, 0.7, 0.62 * k1 + 0.4 * k2 + 0.16 * kUp )", "smoothstep( 0.42, 1.0, 0.5 * kUp + 0.22 * k1 + 0.26 * k2 + 0.2 * k3 )").replace("vec3( 0.40, 0.375, 0.345 )", "vec3( 0.2, 0.185, 0.17 )") : COL)).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + NRM).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + EMI);
+      sh.fragmentShader = FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + (big ? COL.replace("smoothstep( 0.44, 0.7, 0.62 * k1 + 0.4 * k2 + 0.16 * kUp )", "smoothstep( 0.42, 1.0, 0.5 * kUp + 0.22 * k1 + 0.26 * k2 + 0.2 * k3 )").replace("vec3( 0.40, 0.375, 0.345 )", "vec3( 0.2, 0.185, 0.17 )")
+        // BED_BIG_702 (29.12.2026): מצע המדורה - אפר ורמץ כהה, ואש רק בסדקיו (עד כאן משטח לוהט אחד, שנראה כלבה)
+        .replace("clamp( 0.95 * k4 + 0.55 * k1 - 0.28, 0.02, 0.86 )", "clamp( ( 1.0 - smoothstep( 0.0, 0.085, abs( kNs( kq * 8.5 + 2.7 ) - 0.5 ) ) ) * ( 0.22 + 0.62 * k4 ) + 0.30 * smoothstep( 0.60, 0.86, k4 ) * k1, 0.0, 0.74 )")
+        .replace("kAs * 0.85 * ( 1.0 - kFl ) );", "kAs * 0.85 * ( 1.0 - kFl ) );\n\tkAl = mix( kAl, mix( vec3( 0.022, 0.018, 0.016 ), vec3( 0.19, 0.175, 0.16 ), smoothstep( 0.32, 0.78, 0.6 * kNs( kq * 24.0 ) + 0.4 * k2 ) ), kFl );") : COL)).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + NRM).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + EMI);
       const pf = Object.getPrototypeOf(this).onBeforeCompile; if (typeof pf === "function") pf.call(this, sh);   // הצל, הבליעה והאור המוחזר של המנוע (85-hq.js)
     };
     m.customProgramCacheKey = () => (bed ? "tmEmberBed" : big ? "tmEmberBig" : "tmEmber");
