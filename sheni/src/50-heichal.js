@@ -2133,19 +2133,27 @@
     const CEIL_R = ["rambam", "bart", "yachin"], CEIL_G = { rambam: [], bart: [], yachin: [] };
     {
       const tex = (draw, rep) => { const cv = document.createElement("canvas"); cv.width = cv.height = 256; draw(cv.getContext("2d")); const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 4; return t; };
-      const carved = tex((c) => { c.fillStyle = "#c9a54a"; c.fillRect(0, 0, 256, 256); c.strokeStyle = "#7a5a1c"; c.lineWidth = 6;   // carving: a rosette in a square, a border of leaves
-        c.strokeRect(14, 14, 228, 228); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.ellipse(128 + Math.cos(a) * 46, 128 + Math.sin(a) * 46, 40, 16, a, 0, Math.PI * 2); c.stroke(); }
-        c.beginPath(); c.arc(128, 128, 22, 0, Math.PI * 2); c.stroke(); for (let x = 30; x < 240; x += 26) { c.beginPath(); c.arc(x, 14, 8, 0, Math.PI); c.stroke(); c.beginPath(); c.arc(x, 242, 8, Math.PI, 0); c.stroke(); } }, [12, 4]);
+      // CEIL_GOLD_702 (29.12.2026, מעבר על כל ההדגמות): מתוך ההיכל ומתוך קודש הקדשים נראתה התקרה כריבוע שחור (מתכת הפונה למטה, שאין מה שישתקף בה) - גם כשהכתובית אומרת ״עד שמגיע לשמי קורה״.
+      // עכשיו רואים את הכיור: ריבועים שקועים במסגרת מדורגת, ובכל אחד שושן פתוח, בזהב עמום מן הכתלים. ״פיתוח וההחפירות״ - כהסבר הרמב״ם שלמעלה; ציור הפיתוח - בחירת מודל
+      const carved = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 512; const c = cv.getContext("2d"), G = (k) => `rgb(${Math.min(255, Math.round(232 * k))},${Math.min(255, Math.round(184 * k))},${Math.min(255, Math.round(88 * k))})`;
+        const poly = (k, P) => { c.fillStyle = G(k); c.beginPath(); P.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
+        const bev = (o, d, lit, sh) => { const m = 512 - o, i = o + d, n = m - d; poly(lit, [[o, o], [m, o], [n, i], [i, i]]); poly((lit + sh) / 2 + 0.06, [[o, o], [i, i], [i, n], [o, m]]); poly(sh, [[o, m], [i, n], [n, n], [m, m]]); poly((lit + sh) / 2 - 0.06, [[m, o], [m, m], [n, n], [n, i]]); };
+        c.fillStyle = G(0.8); c.fillRect(0, 0, 512, 512); bev(0, 10, 1.05, 0.5); bev(30, 20, 0.46, 1.04); poly(0.66, [[50, 50], [462, 50], [462, 462], [50, 462]]); bev(58, 9, 1.02, 0.48); bev(74, 12, 0.44, 0.98); poly(0.54, [[86, 86], [426, 86], [426, 426], [86, 426]]);
+        const leaf = (x, y, a, L, W, k) => { c.save(); c.translate(x, y); c.rotate(a); const g = c.createLinearGradient(0, -W, 0, W); g.addColorStop(0, G(k * 1.12)); g.addColorStop(0.46, G(k)); g.addColorStop(0.54, G(k * 0.7)); g.addColorStop(1, G(k * 0.52)); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(L * 0.25, -W, L * 0.72, -W, L, 0); c.bezierCurveTo(L * 0.72, W, L * 0.25, W, 0, 0); c.fill(); c.strokeStyle = G(0.28); c.lineWidth = 2.5; c.stroke(); c.restore(); };
+        for (let k = 0; k < 8; k++) leaf(256, 256, k * Math.PI / 4 + Math.PI / 8, 158, 30, 0.78); for (let k = 0; k < 8; k++) leaf(256, 256, k * Math.PI / 4, 142, 40, 1.0);
+        { const g = c.createRadialGradient(246, 244, 3, 256, 256, 36); g.addColorStop(0, G(1.2)); g.addColorStop(0.7, G(0.85)); g.addColorStop(1, G(0.42)); c.fillStyle = g; c.beginPath(); c.arc(256, 256, 34, 0, Math.PI * 2); c.fill(); }
+        for (const [x, y, a] of [[92, 92, Math.PI / 4], [420, 92, Math.PI * 3 / 4], [420, 420, -Math.PI * 3 / 4], [92, 420, -Math.PI / 4]]) for (const d of [-0.62, 0, 0.62]) leaf(x, y, a + d, d ? 54 : 68, d ? 11 : 15, 0.9);
+        const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(12, 4); t.anisotropy = 8; return t; })();
       const painted = tex((c) => { c.fillStyle = "#d4af4c"; c.fillRect(0, 0, 256, 256); c.fillStyle = "#8c2a22"; c.fillRect(0, 100, 256, 56);   // gold, a painted band of palms and flowers
         c.fillStyle = "#2f5a3a"; for (let x = 16; x < 256; x += 48) { c.beginPath(); c.moveTo(x, 150); c.quadraticCurveTo(x + 12, 104, x + 24, 150); c.fill(); }
         c.fillStyle = "#e9d48a"; for (let x = 40; x < 256; x += 48) { c.beginPath(); c.arc(x, 128, 9, 0, Math.PI * 2); c.fill(); } }, [1, 1]);
       const plaster = tex((c) => { c.fillStyle = "#cfc6b4"; c.fillRect(0, 0, 256, 256); let q = 5; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
         for (let k = 0; k < 4000; k++) { c.fillStyle = rn() > 0.5 ? "rgba(120,110,95,0.35)" : "rgba(240,232,215,0.35)"; c.fillRect(rn() * 256, rn() * 256, 1 + rn() * 2, 1 + rn() * 2); }
         for (let k = 0; k < 40; k++) { c.fillStyle = "rgba(150,140,125,0.6)"; c.beginPath(); c.arc(rn() * 256, rn() * 256, 4 + rn() * 9, 0, Math.PI * 2); c.fill(); } }, [8, 3]);
-      const mCarved = new MeshStandardMaterial({ map: carved, bumpMap: carved, bumpScale: 1.2, metalness: 0.75, roughness: 0.35, color: 0xffffff });
-      const mPainted = new MeshStandardMaterial({ map: painted, metalness: 0.4, roughness: 0.45, color: 0xffffff });
+      const mCarved = new MeshStandardMaterial({ map: carved, metalness: 0.35, roughness: 0.45, color: 0xffffff, emissive: 0xffffff, emissiveMap: carved, emissiveIntensity: 0.34 });
+      const mPainted = new MeshStandardMaterial({ map: painted, metalness: 0.25, roughness: 0.5, color: 0xffffff, emissive: 0xffffff, emissiveMap: painted, emissiveIntensity: 0.34 });
       const mPlaster = new MeshStandardMaterial({ map: plaster, bumpMap: plaster, bumpScale: 0.6, roughness: 1, color: 0xffffff });
-      const mGyps = new MeshStandardMaterial({ color: 0xe8c25a, metalness: 0.6, roughness: 0.4 });
+      const mGyps = new MeshStandardMaterial({ color: 0xe8c25a, metalness: 0.4, roughness: 0.45, emissive: 0x8a6a28, emissiveIntensity: 0.45 }), mUnder = M2.gold.clone(); mUnder.emissive.setHex(0x9a7430); mUnder.emissiveIntensity = 0.55;   // CEIL_GOLD_702
       const X0 = -65.5, X1 = -4.5, XL = X1 - X0, XC = (X0 + X1) / 2, ZW = 10;
       const sets = [];
       const layerBoxes = (G, y0) => {   // returns a function that adds a box per half (north into G.n, south into G.s)
@@ -2184,7 +2192,7 @@
             B(XL, 2, XC, y0 + 1, ZW - 1.0, 2.0, M2.cedar); B(XL, 2, XC, y0 + 1, -ZW + 1.0, 2.0, M2.cedar);   // בית דלפה - wide beams lying along the walls round, as a frame
             B(2.0, 2, X0 + 1.0, y0 + 1, 0, 2 * ZW - 4, M2.cedar); B(2.0, 2, X1 - 1.0, y0 + 1, 0, 2 * ZW - 4, M2.cedar);
             for (let x = X0; x < X1 - 0.1; x += 1.25) B(Math.min(1.15, X1 - x), 1, x + Math.min(1.15, X1 - x) / 2, y0 + 3, 0, 2 * ZW, M2.cedar);   // תקרה - the boards on the frame
-            B(XL, 0.08, XC, y0 + 2.92, 0, 2 * ZW - 4, M2.gold);        // their gilded undersides (the house plated)
+            B(XL, 0.08, XC, y0 + 2.92, 0, 2 * ZW - 4, mUnder);        // their gilded undersides (the house plated)
             B(XL, 1, XC, y0 + 4, 0, 2 * ZW, mPlaster);                 // מעזיבה
           }
           sets.push({ r, y0, G });

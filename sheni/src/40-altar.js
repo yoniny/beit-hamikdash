@@ -2250,7 +2250,11 @@
     const ropeT = tm_vkRopeTex(), ropeMatOf = (L7) => { const t7 = ropeT.clone(); t7.repeat.set(1, L7 * 5.5); t7.needsUpdate = true; return new MeshStandardMaterial({ color: 0xffffff, map: t7, bumpMap: t7, bumpScale: 0.8, roughness: 1 }); };
     const coilM = ropeMatOf(1), wood7 = (w, h, d, x, y, z, par) => { const c = Math.min(0.05, w * 0.12, d * 0.12), m7 = new Mesh(tm_vkBox(w, d, c, [[c * 0.7, 0], [0, c * 0.7], [0, h - c * 0.8], [c * 0.7, h]], { grain: true, top: true, bot: true, k: 2 }), M2.cedar); m7.position.set(x, y, z); m7.castShadow = m7.receiveShadow = true; par.add(m7); return m7; };
     const crankM = new MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.8 });
-    const WYR = 2.7, PZ = 0.55;   // the windlass's axle (along z) over the machine's footing; the posts at +-PZ
+    const WYR = 2.15, PZ = 0.55;   // the windlass's axle (along z) over the machine's footing; the posts at +-PZ
+    // CRANK_702 (29.12.2026, מעבר על כל ההדגמות): הידית הסתובבה לבדה, ובעבודת הבוקר עמד הכהן במרחק שתי אמות ממנה וידיו באוויר. עכשיו כהן עומד על בסיס המכונה, שתי ידיו בידית, והוא מסובב אותה
+    // בגופו. CRR - חצי הקוטר של סיבוב הידית (היה 0.68: יותר מכפי זרועו), WYR - גובה הציר, מול חזהו (היה 2.7: מעל כתפיו), CRK - סיבוב הידית לפי אורך החבל, בקצב של אדם. הגובה, מידת הידית
+    // ומקום העומד - בחירת מודל
+    const CRR = 0.42, CRK = 0.5;
     const craneG = new Group(); craneG.name = "kiyorCrane"; g.add(craneG);
     let armG = null, wheelG = null, tongue = null;
     const buildCrane = (Lc) => {
@@ -2292,8 +2296,8 @@
         wheelG.add(ti);
         // the crank (north, outside the post): its arm and handle
         const CZ = -PZ - 0.36;
-        const ca = new Mesh(tm_vkBox(0.12, 0.1, 0.03, [[0.02, -0.4], [0, -0.38], [0.012, -0.2], [0.012, 0.18], [0, 0.35], [0.02, 0.375]], { grain: true, top: true, bot: true, k: 3 }), M2.cedar); ca.position.set(0, -0.33, CZ); wheelG.add(ca);
-        const ch = new Mesh(tm_vkLathe([[0.04, -0.21], [0.05, -0.2], [0.05, -0.17], [0.04, -0.155], [0.05, -0.08], [0.057, 0], [0.05, 0.08], [0.042, 0.13], [0.052, 0.165], [0.056, 0.19], [0.046, 0.21]], 18, { top: true, bot: true }), crankM); ch.rotation.x = Math.PI / 2; ch.position.set(0, -0.68, CZ - 0.2); wheelG.add(ch);
+        const ca = new Mesh(tm_vkBox(0.12, 0.1, 0.03, [[0.02, -0.27], [0, -0.25], [0.012, -0.12], [0.012, 0.12], [0, 0.24], [0.02, 0.26]], { grain: true, top: true, bot: true, k: 3 }), M2.cedar); ca.position.set(0, -0.21, CZ); wheelG.add(ca);
+        const ch = new Mesh(tm_vkLathe([[0.04, -0.27], [0.05, -0.26], [0.05, -0.23], [0.04, -0.215], [0.046, -0.1], [0.05, 0], [0.046, 0.1], [0.04, 0.2], [0.052, 0.225], [0.056, 0.25], [0.046, 0.27]], 18, { top: true, bot: true }), crankM); ch.rotation.x = Math.PI / 2; ch.position.set(0, -CRR, CZ - 0.27); wheelG.add(ch);
       }
       tongue = new Group(); tongue.position.set(0, WYR + 1.08, PZ + 0.38); craneG.add(tongue);   // pivoted on the post over the toothed wheel; its tip rides the teeth
       { const t = new Mesh(new BoxGeometry(0.1, 0.42, 0.12), M2.cedar); t.position.y = -0.17; t.rotation.z = 0.25; tongue.add(t); const pv = new Mesh(new BoxGeometry(0.16, 0.16, 0.3), M2.cedar); pv.position.z = -0.12; tongue.add(pv); }
@@ -2488,13 +2492,19 @@
       else { const v = (u - 0.45) / 0.55; K.th = L.thK + L.dTh; K.foot = base + LIFT + (sunk - base - LIFT) * v; }
       place();
       // the wheel winds by the rope's length; the tongue knocks on each tooth
-      const ang = (K.foot - base) / 0.34;
+      const ang = (K.foot - base) / 0.34 * CRK;
       if (wheelG) wheelG.rotation.z = ang;
       if (tongue) tongue.rotation.z = -0.16 * (((Math.abs(ang) * 20) / (Math.PI * 2)) % 1);
       // the lid stands up on its hinge while the laver goes down or comes up (LID_NIGHT_701: closed over it when it is in the well)
       const lo = Math.min(1, u / 0.06, (END - Math.min(d, END)) / LID);
       lidPiv.rotation.x = -1.85 * (0.5 - 0.5 * Math.cos(Math.PI * lo));
     };
+    // CRANK_702: מקום הידית בעולם כשהכיור ירד d (כחשבון של setDrop), ומקומו של המסובב - על בסיס המכונה, ממערב לידית, ופניו למזרח
+    const crankAt = (d) => {
+      const u = Math.max(0, Math.min(1, d / DROP)), base = L.hB + KEN_H - 0.15, ft = u <= 0.15 ? base + L.lift * (u / 0.15) : u <= 0.45 ? base + L.lift : base + L.lift + (sunkAt() - base - L.lift) * ((u - 0.45) / 0.55), a = (ft - base) / 0.34 * CRK;
+      return [L.C[0] + CRR * Math.sin(a), L.hC + WYR - CRR * Math.cos(a), L.C[1] - PZ - 0.36 - 0.27];
+    };
+    const crankSpot = () => [L.C[0] - 0.86, L.hC + 0.2, L.C[1] - 1.08];
     // (relayout's helpers: the pill's anchor, the labels of the laver and its machine, and the key of what lays it out)
     const kAnc = [KX, F + 11.8, KZK];
     let kLbls = null;
@@ -2522,15 +2532,32 @@
     ctx2.labels.push({ text: "המוכני לרמב״ם — כלי סביב הכיור, ובו המים (בית הבחירה ג, יח)", x: KX - 1, y: F + 6.2, z: KZK, size: 1.0, layer: "mochaniRambam" });
     kLbls = ctx2.labels.slice(kL0, kL0 + 7);
     const T_DOWN = 7000, T_NIGHT = 2500, T_UP = 7000, T_PRE = 1500, T_LID = 1300;   // LID_NIGHT_701: סגירת המכסה על הכיור השקוע, ופתיחתו
+    // MUKHNI_CAP_702 (29.12.2026): ההסבר היה שלט אחד ארוך באוויר, על המזבח ועל שמות אחרים, ואי אפשר היה לקרוא אותו. עכשיו הוא בפס הכתוביות, בחלקים, ושמות המקומות מוסתרים בזמן ההדגמה
+    const T_AM0 = T_PRE + T_DOWN + T_LID, MCAPS = [[0, "בערב: כהן מסובב את הידית, והזרוע מרימה את הכיור מן הכן"], [T_PRE + 0.45 * T_DOWN, "ומשקיעה אותו בבור — ״שלא יהיו מימיו נפסלין בלינה״ (יומא ג, י) — ומכסים את הבור"],
+      [T_AM0, "בלילה: הבור מכוסה, ומי הכיור מחוברים במי הבור"], [T_AM0 + T_NIGHT, "בבוקר: ״קול העץ שעשה בן קטין מוכני לכיור, והן אומרים הגיע עת״ (תמיד א, ד) — הכיור עולה וחוזר אל הכן"]];
+    let mCap = null, mTxt = "", mLab = null;
+    const mukCap = (e) => {
+      if (e == null) { if (mCap) mCap.style.display = "none"; mTxt = ""; if (mLab) { mLab.g.visible = mLab.v; mLab = null; } return; }
+      if (!mCap) {
+        mCap = document.createElement("div"); mCap.id = "tm-mukhni-cap"; mCap.setAttribute("dir", "rtl");
+        Object.assign(mCap.style, { position: "fixed", left: "50%", bottom: "64px", transform: "translateX(-50%)", maxWidth: "min(820px, 78vw)", background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
+          borderRadius: "10px", zIndex: "40", pointerEvents: "none", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)", display: "none" });
+        document.body.appendChild(mCap);
+      }
+      if (!mLab) { let lg = null; try { lg = (ctx2.root || ctx2.scene).getObjectByName("labels"); } catch (_) {} if (lg) { mLab = { g: lg, v: lg.visible }; lg.visible = false; } }
+      let c = MCAPS[0][1]; for (const q of MCAPS) if (e >= q[0]) c = q[1];
+      if (c !== mTxt) { mTxt = c; mCap.textContent = tm_en(c); mCap.style.display = ""; }
+    };
     const M = ctx2.shared.mukhni = {
-      t0: -1, drop: 0, held: -1, END,
-      demo() { this.held = -1; this.t0 = performance.now(); },
+      t0: -1, drop: 0, held: -1, END, crankAt, crankSpot,   // CRANK_702
+      get now() { return K.d; },
+      demo() { this.held = -1; this.t0 = performance.now(); mukCap(0); },
       // MUKHNI_PAUSE_G16: the demonstration pauses, resumes from the same second and restarts (the pause bar, shared/90-entry.js, shows only for an entry that has pause())
       pause() { if (this.t0 >= 0 && this.held < 0) this.held = performance.now(); },
       resume() { if (this.t0 >= 0 && this.held >= 0) { this.t0 += performance.now() - this.held; this.held = -1; } },
       paused() { return this.held >= 0; },
-      stop() { this.held = -1; this.t0 = -1; setDrop(0); this.drop = 0; for (const k of Object.keys(capG)) capG[k].visible = false; },
-      pose(d, ph) { this.held = -1; this.t0 = -1; setDrop(d); this.drop = d; for (const k of Object.keys(capG)) capG[k].visible = k === ph; }   // a still frame (checks, the tour)
+      stop() { this.held = -1; this.t0 = -1; setDrop(0); this.drop = 0; mukCap(null); for (const k of Object.keys(capG)) capG[k].visible = false; },
+      pose(d, ph) { if (this.t0 >= 0) mukCap(null); this.held = -1; this.t0 = -1; setDrop(d); this.drop = d; for (const k of Object.keys(capG)) capG[k].visible = k === ph; }   // a still frame (checks, the tour)
     };
     // MUKHNI_EXEDRA_452 (the user 26.11.2026, a picture: "הדגמה המוכני נתקע באכסדרה"): in the Bartenura's reading of the court's exedras
     // (columns and a covering) the covering passes between the demonstration's eye and the laver - while it runs, the exedras are put out
@@ -2543,7 +2570,8 @@
      
       pause: () => M.pause(), resume: () => M.resume(), paused: () => M.paused(), restart: () => M.demo(),   // 1.9.2; MUKHNI_PAUSE_G16
       // DEMO_FRAC_503 (הערות יוני 12.2026, ב2 43: ״פס ההדגמות לא התעדכן בהדגמת המוכני״): חלק ההדגמה שעבר, לפס
-      frac: () => { if (M.t0 < 0) return -1; const e = ((M.held >= 0 ? M.held : performance.now()) - M.t0) / (ctx2.shared.demoSlow || 1.5); return Math.max(0, Math.min(1, e / (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000))); }, total: () => (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000) * (ctx2.shared.demoSlow || 1.5) });   // DEMO_SCRUB_702: total
+      frac: () => { if (M.t0 < 0) return -1; const e = ((M.held >= 0 ? M.held : performance.now()) - M.t0) / (ctx2.shared.demoSlow || 1.5); return Math.max(0, Math.min(1, e / (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000))); }, total: () => (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000) * (ctx2.shared.demoSlow || 1.5),   // DEMO_SCRUB_702: total
+      marks: () => MCAPS.map((q) => [q[0] / (T_PRE + T_DOWN + T_NIGHT + 2 * T_LID + T_UP + 3000), q[1]]) });
     ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
     // KIYOR_VIEW_S2 (the user: "מבט לא נכון. לדעתי צריך מהכיוון השני, לראות גם את הכיור וגם את המוכני"): from the south-west - the toothed
     // wheel (on the windlass's south side), the well and the laver all seen; until now from the north-east, the wheel behind the laver
@@ -2639,7 +2667,7 @@
           if ((M.drop < wetD && d >= wetD) || (M.drop > wetD && d <= wetD)) SH.sfx("water", { dur: 1.2 });
         }
       } catch (_) {}
-      M.drop = d;
+      M.drop = d; M.ph = ph; mukCap(e);
       setDrop(d);
       for (const k of Object.keys(capG)) capG[k].visible = k === ph;
     });

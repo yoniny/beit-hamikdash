@@ -36,6 +36,13 @@
     for (let i = 0; i < n; i++) { const r = Math.max(0.026, m * (0.07 + 0.045 * rn())), x = (rn() - 0.5) * (w - r * 2.2), z = (rn() - 0.5) * (d - r * 2.2), e = 1 - Math.pow(Math.max(Math.abs(x) / (w / 2), Math.abs(z) / (d / 2)), 2); L.push([x, r * 0.45 + rn() * h * e, z, r, rn()]); }
     return tm_emberG(L, [[-w / 2 + 0.004, -d / 2 + 0.004, w / 2 - 0.004, d / 2 - 0.004]]);
   }
+  // עיגול של גחלים (מדורה, תנור): R - חצי הרוחב, n - כמה, h - גובה הערמה באמצעה, r0 - גודל הגחלת
+  function tm_emberRound(R, n, h, seed, r0) {
+    let q = seed || 11; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [], F = [], K = 9; r0 = r0 || R * 0.09;
+    for (let i = 0; i < n; i++) { const r = r0 * (0.72 + 0.6 * rn()), a = rn() * 6.283, d = Math.sqrt(rn()) * (R - r * 1.15); L.push([Math.cos(a) * d, r * 0.42 + rn() * h * (1 - (d / R) * (d / R)), Math.sin(a) * d, r, rn()]); }
+    for (let i = 0; i < K; i++) { const z0 = -R + 2 * R * i / K, z1 = z0 + 2 * R / K, m = Math.max(Math.abs(z0), Math.abs(z1)) * 0.96, w = Math.sqrt(Math.max(0.0001, R * R - m * m)); F.push([-w, z0, w, z1]); }
+    return tm_emberG(L, F);
+  }
   function tm_ketoretG(W, hn, seed, side) {
     let q = seed || 23; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [], E = W / 2 - 0.022, hi = W / 2 - hn - 0.004, s = 0.083, dz = s * 0.866, nz = Math.ceil(E / dz) + 1, nx = Math.ceil(E / s) + 1;
     for (let j = -nz; j <= nz; j++) for (let i = -nx; i <= nx; i++) {

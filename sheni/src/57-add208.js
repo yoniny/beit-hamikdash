@@ -1324,7 +1324,7 @@
         // but the children, a glow round each flame and a light in six of them (more lights would slow the drawing). Colours - model choices
         // ROUTE_CROWD_B2 (the coordinator, 22.11.2026: "תהלוכת השילוח — מאה איש לפחות, והמון לאורך הדרך"): 104 - thirty ahead of him, the rest
         // after him, denser; five small children; still six lights
-        const COL = [0x2f6b3a, 0x5b3a8a, 0x2e5d9a, 0xc9a227, 0x9a3030, 0x2a8a80, 0xb86a2a, 0x6b7a2e, 0x8a3a6a, 0x3a4a8a, 0xa8552e, 0x40706a];
+        const COL = [0x55683f, 0x5f4a68, 0x48607f, 0xb0904a, 0x8e4a3c, 0x4a7570, 0xa06a40, 0x70703f, 0x7c4a5e, 0x46547c, 0x96583a, 0x52706a];   // DYES_702 (29.12.2026): אותם צבעים, בגוני צמר ופשתן צבועים (פואה, איסטיס, רכפה, קליפות אגוז) - עד כאן צבעים בוהקים
         const glowTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c2 = cv.getContext("2d"); const gr = c2.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(255,190,90,0.85)"); gr.addColorStop(0.4, "rgba(255,140,40,0.35)"); gr.addColorStop(1, "rgba(255,120,20,0)"); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); return new CanvasTexture(cv); })();
         const glowM = new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.4 });   // TORCH_GLARE_702: מאה זהרים זה על זה היו לבן מלא
         const fol = [], LANES = [-2.0, -0.9, 0.9, 2.0];
@@ -1907,7 +1907,7 @@
       // court - from beyond the soreg across the mount and down the path to the spring (not in the stoa, the gate, on the ramp or where the
       // procession waits) - in small knots, their faces to the way; built when the demonstration starts, in pieces of about fifty amot (each its
       // own level of detail). Their number and places - model choices
-      const ROUTE_COL = [0x2f6b3a, 0x5b3a8a, 0x2e5d9a, 0xc9a227, 0x9a3030, 0x2a8a80, 0xb86a2a, 0x6b7a2e, 0x8a3a6a, 0x3a4a8a];
+      const ROUTE_COL = [0x55683f, 0x5f4a68, 0x48607f, 0xb0904a, 0x8e4a3c, 0x4a7570, 0xa06a40, 0x70703f, 0x7c4a5e, 0x46547c];   // DYES_702 (29.12.2026): אותם צבעים, בגוני צמר ופשתן צבועים (פואה, איסטיס, רכפה, קליפות אגוז) - עד כאן צבעים בוהקים
       const buildRoute = (D2, L) => {
         if (D2.route) return D2.route;
         const RG = new Group(); RG.name = "shiloachRoute"; RG.visible = false; D2.DG.add(RG); D2.route = RG;
