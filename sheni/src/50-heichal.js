@@ -2143,10 +2143,10 @@
         for (let k = 0; k < 8; k++) leaf(256, 256, k * Math.PI / 4 + Math.PI / 8, 158, 30, 0.78); for (let k = 0; k < 8; k++) leaf(256, 256, k * Math.PI / 4, 142, 40, 1.0);
         { const g = c.createRadialGradient(246, 244, 3, 256, 256, 36); g.addColorStop(0, G(1.2)); g.addColorStop(0.7, G(0.85)); g.addColorStop(1, G(0.42)); c.fillStyle = g; c.beginPath(); c.arc(256, 256, 34, 0, Math.PI * 2); c.fill(); }
         for (const [x, y, a] of [[92, 92, Math.PI / 4], [420, 92, Math.PI * 3 / 4], [420, 420, -Math.PI * 3 / 4], [92, 420, -Math.PI / 4]]) for (const d of [-0.62, 0, 0.62]) leaf(x, y, a + d, d ? 54 : 68, d ? 11 : 15, 0.9);
-        const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(12, 4); t.anisotropy = 8; return t; })();
+        const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(12 / 61, 0.2); t.anisotropy = 8; return t; })();   // (ריבוע של חמש אמות: המרקם נמדד באמות)
       const painted = tex((c) => { c.fillStyle = "#d4af4c"; c.fillRect(0, 0, 256, 256); c.fillStyle = "#8c2a22"; c.fillRect(0, 100, 256, 56);   // gold, a painted band of palms and flowers
         c.fillStyle = "#2f5a3a"; for (let x = 16; x < 256; x += 48) { c.beginPath(); c.moveTo(x, 150); c.quadraticCurveTo(x + 12, 104, x + 24, 150); c.fill(); }
-        c.fillStyle = "#e9d48a"; for (let x = 40; x < 256; x += 48) { c.beginPath(); c.arc(x, 128, 9, 0, Math.PI * 2); c.fill(); } }, [1, 1]);
+        c.fillStyle = "#e9d48a"; for (let x = 40; x < 256; x += 48) { c.beginPath(); c.arc(x, 128, 9, 0, Math.PI * 2); c.fill(); } }, [1 / 2.9, 1 / 2.9]);
       const plaster = tex((c) => { c.fillStyle = "#cfc6b4"; c.fillRect(0, 0, 256, 256); let q = 5; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
         for (let k = 0; k < 4000; k++) { c.fillStyle = rn() > 0.5 ? "rgba(120,110,95,0.35)" : "rgba(240,232,215,0.35)"; c.fillRect(rn() * 256, rn() * 256, 1 + rn() * 2, 1 + rn() * 2); }
         for (let k = 0; k < 40; k++) { c.fillStyle = "rgba(150,140,125,0.6)"; c.beginPath(); c.arc(rn() * 256, rn() * 256, 4 + rn() * 9, 0, Math.PI * 2); c.fill(); } }, [8, 3]);
