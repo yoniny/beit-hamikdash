@@ -6416,7 +6416,7 @@
         const yTop = 2.97, yL = 1.75, ux = at[0] - hx, uz = at[1] - hz, ul = Math.hypot(ux, uz) || 1, U = [ux / ul, uz / ul], Vv = [-U[1], U[0]];
         const hands = (y, tau) => { const w = Math.sin(tau * 5.5) * 0.05; return { R: [hx + U[0] * 0.22 - Vv[0] * (0.1 + w), y - 0.02, hz + U[1] * 0.22 - Vv[1] * (0.1 + w)], L: [hx + U[0] * 0.27 + Vv[0] * 0.18, y + 0.12, hz + U[1] * 0.27 + Vv[1] * 0.18], lean: 0, stoop: 1 }; };   // ARMS_SIDE_701, FLAY_STAND_701
         a.work("own", (tau) => Object.assign(hands(F + yTop - yL * clamp((tau - 8.0) / 7.0, 0, 1), tau), { in1: true }), 8.0, T.skin);   // (LAMB_HANG_702: מן התלייה, בלי להוריד את הידיים)
-        a.tag("own", limbs ? "הבעלים — מפשיט ומנתח" : "הבעלים — מפשיט ומוציא את האימורין", 8.0, T.skin);
+        a.tag("own", limbs ? "הבעלים — מפשיט ומנתח" : "הבעלים — מפשיט ומוציא את האימורים", 8.0, T.skin);
         // העור - לכהן מאנשי המשמר
         a.belt("own", "knife", T.skin); a.hold("own", "knife", "R", T.cut0); a.belt("own", "knife", T.cut1);
         a.hold("own", "hide", "R", T.skin, { turn: Math.PI });
@@ -6433,7 +6433,7 @@
         a.work("own", (tau) => hands(F + (limbs ? 1.75 + 0.75 * Math.sin((tau - T.cut0) * 1.5) : 1.95), tau), T.cut0, T.cut1);
         if (limbs) { a.set("hShk", 1, T.cut0 + 0.3); a.set("hFore", 1, T.cut0 + 0.7); a.set("hRH", 1, T.cut0 + 1.0); a.set("hOpen", 1, T.cut0 + 1.25); a.set("hBrs", 1, T.cut0 + 1.45); a.set("hFlR", 1, T.cut0 + 1.65); a.set("hNck", 1, T.cut0 + 1.85); a.set("hFlL", 1, T.cut0 + 2.05); a.set("hung", 0, T.cut1); }   // CARCASS_702
         else a.set("hOpen", 1, T.cut0 + 0.5);
-        a.tag("own", limbs ? "הבעלים — מנתח" : "הבעלים — מוציא את האימורין", T.cut0, T.take);
+        a.tag("own", limbs ? "הבעלים — מנתח" : "הבעלים — מוציא את האימורים", T.cut0, T.take);
         const load = limbs ? "bzk" : "eim";
         a.hold("own", load, "R", T.cut1, { turn: Math.PI }); a.pose("own", "carry", T.cut1, T.take); a.face("own", toYaw(at, to), T.cut1 + 0.1);
         // הכהן שזרק: מן הדרום, אחרי שפיכת השיריים, במערב המזבח ובין הטבעות (OLAH_ROUND_701, BACK_WALK_701), ממתין, ומקבל את האיברים
@@ -6649,7 +6649,7 @@
       // ASHAM_FLAY_700 (יוני, 19.12.2026: ״למה אין הפשט וניתוח באשם ובעולה?״): שלב ההפשט באשם, בין הזריקה לאימורים: האיל תלוי
       // באונקלי, הכהן מפשיט את עורו ומוציא את האימורין, והולך בהם אל הכבש - ״ומפשיט ומוציא האימורין ומולחן וזורקן על גב האשים״ (רמב״ם,
       // מעשה הקרבנות ט, א; 341:148). אין כאן ניתוח לנתחים כבעולה (הרמב״ם אינו מזכיר ניתוח באשם). המקום, הדרך והזמנים - בחירת מודל
-      stg("ashF", "אשם — הפשט והוצאת האימורין", 24.8 + FL_X + FL_ADD, [[0.2, "״ומפשיט ומוציא האימורין ומולחן וזורקן על גב האשים״ (רמב״ם, מעשה הקרבנות ט, א). " + KC.zarF], [7.4 + FL_ADD, KA.kind], [15.2 + FL_ADD, KC.or], [20.2 + FL_X + FL_ADD, "האימורין — אל המזבח"]]);
+      stg("ashF", "אשם — הפשט והוצאת האימורים", 24.8 + FL_X + FL_ADD, [[0.2, "״ומפשיט ומוציא האימורין ומולחן וזורקן על גב האשים״ (רמב״ם, מעשה הקרבנות ט, א). " + KC.zarF], [7.4 + FL_ADD, KA.kind], [15.2 + FL_ADD, KC.or], [20.2 + FL_X + FL_ADD, "האימורים — אל המזבח"]]);
       const eimOff = (a0, r) => {   // מן האונקלי אל הכבש, והאימורים בידיו
         const a = a0.later(FL_ADD);   // CARRY_PACE_701
         a.walk("s2", [r.to, ...roundNW(), [38.4, -10], A(38.3, 13.0), YS(14.6)], 20.5 + FL_X, 24.6 + FL_X, { carry: true, yaw: Math.PI });
