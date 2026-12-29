@@ -1746,7 +1746,7 @@
       let on = false;
       MB.push({
         id: "hei-mesibah", label: "פתח את המסבה", labelOn: "סגור את המסבה", removal: true, maxDist: 260, layer: "nonRambamCells",
-        title: "מסיר את הכותל החיצוני של המסיבה שבצפון הבית, כדי לראות את המעבר העולה מקרן מזרחית־צפונית אל גג התאים (מידות ד, ה). כלי צפייה בלבד.",
+        title: "מסיר את הכותל החיצוני של המסבה שבצפון הבית, כדי לראות את המעבר העולה מקרן מזרחית־צפונית אל גג התאים (מידות ד, ה). כלי צפייה בלבד.",
         anchor: () => (ctx2.camera && ctx2.camera.position.z < -20 ? [-40, 45, -35.5] : null),
         scope: (c) => !!c && /מס(?:י)?בה/.test(c.title),   // PILL_SCOPE_N8: only for the place of the mesibah (not over other views and demonstrations)
         get: () => on,
