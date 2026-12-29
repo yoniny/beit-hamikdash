@@ -1605,7 +1605,9 @@
       const UPV = new Vector3(0, 1, 0), dv = new Vector3(), seg = (m, a, b) => { dv.subVectors(b, a); const n = dv.length() || 1e-6; m.position.copy(a); m.quaternion.setFromUnitVectors(UPV, dv.multiplyScalar(1 / n)); m.scale.set(1, n, 1); };
       const n = rinseW.arc.length, vis = Math.ceil(fl * n - 1e-6); let pv = A.clone();
       for (let i = 1; i <= n; i++) { const t = i / n, nx = new Vector3(A.x + (H.x - A.x) * t, A.y - (A.y - H.y) * t * t, A.z + (H.z - A.z) * t), m = rinseW.arc[i - 1]; seg(m, pv, nx); m.visible = end ? i > n - vis : i <= vis; pv = nx; }
-      if (fl > 0.9) rinseW.drop.forEach((m, i) => { const a = i * 2.4, s = 0.05 + 0.035 * i; m.visible = true; seg(m, new Vector3(H.x + s * Math.cos(a), H.y - 0.15 - 0.02 * i, H.z + s * Math.sin(a)), new Vector3(H.x + 1.25 * s * Math.cos(a), F + 0.02, H.z + 1.25 * s * Math.sin(a))); });
+      // RINSE_DROP_702 (M-115): הטיפות יורדות מן הקרביים אל הרצפה כשהמים נפתחים, וכלות מלמעלה כשהם נסגרים (עד כאן הופיעו ונעלמו ברגע אחד)
+      if (fl > 0.4) rinseW.drop.forEach((m, i) => { const a = i * 2.4, s = 0.05 + 0.035 * i, g = Math.min(1, (fl - 0.4) / 0.6), hi = H.y - 0.15 - 0.02 * i, lo = F + 0.02, y1 = end ? lo + (hi - lo) * g : hi, y0 = end ? lo : hi - (hi - lo) * g * g; if (y1 - y0 < 0.02) return;
+        const at = (y) => { const w = 1 + 0.25 * (hi - y) / (hi - lo); return new Vector3(H.x + w * s * Math.cos(a), y, H.z + w * s * Math.sin(a)); }; m.visible = true; seg(m, at(y1), at(y0)); });
     };
     const walkStep = (act, wOn) => {
       const w = kidd.w, h = kidd.h, q = kidd.p;
