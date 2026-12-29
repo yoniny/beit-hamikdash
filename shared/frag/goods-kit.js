@@ -14,6 +14,11 @@
     for (let i = 0; i < 128; i += 4) for (let j = 0; j < 128; j += 4) { const up = ((i + j) / 4) % 2, l = (up ? 24 : -22) + (r() - 0.5) * 34; x.fillStyle = "rgba(" + (l > 0 ? "255,240,205," : "60,40,16,") + (Math.abs(l) / 110).toFixed(3) + ")"; if (up) x.fillRect(i, j + 0.5, 4.4, 3); else x.fillRect(i + 0.5, j, 3, 4.4); }
     const mk = (srgb) => { const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t; }; return new MeshStandardMaterial(Object.assign({ map: mk(true), bumpMap: mk(false), bumpScale: 1.4, roughness: 1, side: DoubleSide }, o || {}));
   }
+  // OPEN_SACK_702 (29.12.2026): שק פתוח: כרס ששוקעת, קמטים רכים, ושפה מקופלת החוצה. r - רדיוס, h - גובה; פיו ברדיוס ‎0.84r (לסולת, לתבואה)
+  function tm_openSackG(seed, r, h) {
+    const s = seed * 2.9, k = [[0.02, 0], [0.55, 0], [0.8, 0.012], [0.93, 0.06], [0.99, 0.16], [1.01, 0.3], [0.99, 0.46], [0.95, 0.62], [0.9, 0.76], [0.875, 0.84], [0.93, 0.835], [0.975, 0.85], [0.985, 0.9], [0.97, 0.955], [0.93, 0.99], [0.885, 0.985], [0.86, 0.94], [0.84, 0.82], [0.82, 0.7]].map(([a, b]) => [a * r, b * h]);
+    return tm_ringBody(k, 56, (a, u, i) => 1 + (0.035 * Math.sin(2 * a + s) + 0.022 * Math.sin(3 * a + s * 1.7)) * tm_sm(0, 0.2, u) + 0.02 * Math.cos(9 * a + 1.2 * Math.sin(2 * a + s)) * tm_sm(0.12, 0.45, u) + (i > 9 && i < 15 ? 0.014 * Math.sin(13 * a + s) : 0), (p, a, u) => { if (u > 0.4) p[1] += h * 0.02 * Math.sin(3 * a + s) * tm_sm(0.4, 0.7, u); }, [4, 3]);
+  }
   // צרור של בד: ארבע הכנפות נאספות לקשר בראשו
   function tm_bundleG(seed, r) {
     const s = seed * 3.1, k = [[0.02, 0.01], [0.66, 0], [0.93, 0.1], [1.03, 0.34], [0.95, 0.62], [0.68, 0.86], [0.32, 1.0], [0.17, 1.05], [0.15, 1.1], [0.24, 1.17], [0.36, 1.24], [0.3, 1.27], [0.03, 1.2]].map(([a, b]) => [a * r, b * r * 0.95]);

@@ -2788,14 +2788,11 @@
         { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe(tm_vkCurve([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]]), clayD, 32); bw.position.set(cx - 1.0, y + 1.5, cz - 1.15); g.add(bw);
           const dg = new Mesh(tm_moundG(0.25, 11, 0, true), doughMat); dg.scale.set(1, 0.6, 1); dg.position.set(cx - 1.0, y + 1.56, cz - 1.15); g.add(dg); }
         // the oil jar (two handles) and the sack of fine flour, open, the flour heaped in its mouth
-        { const jar = lathe([[0.001, 0], [0.2, 0], [0.38, 0.25], [0.45, 0.6], [0.4, 0.95], [0.2, 1.12], [0.16, 1.28], [0.2, 1.32], [0.13, 1.33], [0.001, 1.3]], ovClay, 22); jar.position.set(cx - 2.9, y, cz + 1.35); g.add(jar);
+        { const jar = lathe(tm_vkCurve([[0.001, 0], [0.2, 0], [0.38, 0.25], [0.45, 0.6], [0.4, 0.95], [0.2, 1.12], [0.155, 1.22], [0.17, 1.29], [0.21, 1.32], [0.2, 1.35], [0.14, 1.34], [0.12, 1.2], [0.001, 1.1]], 4), ovClay, 40); jar.position.set(cx - 2.9, y, cz + 1.35); g.add(jar);
           const jc = jar.geometry.attributes.position, jcol = new Float32Array(jc.count * 3).fill(0.92); jar.geometry.setAttribute("color", new BufferAttribute(jcol, 3));
           for (const sd of [-1, 1]) { const hd = new Mesh(new TorusGeometry(0.16, 0.035, 6, 12, Math.PI), ovClay); hd.geometry.setAttribute("color", new BufferAttribute(new Float32Array(hd.geometry.attributes.position.count * 3).fill(0.92), 3)); hd.position.set(cx - 2.9 + sd * 0.3, y + 1.02, cz + 1.35); hd.rotation.set(0, 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); g.add(hd); }
-          const sackT = tex(128, 128, (x, W0, H0) => { x.fillStyle = "#b79a6a"; x.fillRect(0, 0, W0, H0); for (let yy = 0; yy < H0; yy += 3) { x.fillStyle = yy % 6 ? "rgba(120,96,60,0.35)" : "rgba(220,200,160,0.25)"; x.fillRect(0, yy, W0, 1); } for (let xx = 0; xx < W0; xx += 3) { x.fillStyle = "rgba(110,88,56,0.2)"; x.fillRect(xx, 0, 1, H0); } }, [3, 2]);
-          const sackM = new MeshStandardMaterial({ color: 0xffffff, map: sackT, roughness: 1, side: DoubleSide });
-          const sk = lathe(tm_vkCurve([[0.001, 0], [0.5, 0], [0.62, 0.15], [0.66, 0.5], [0.6, 0.85], [0.52, 1.05], [0.6, 1.12], [0.66, 1.1]]), sackM, 18); sk.position.set(cx - 1.6, y, cz + 1.2); g.add(sk);
-          const pa2 = sk.geometry.attributes.position; for (let i = 0; i < pa2.count; i++) { const xx = pa2.getX(i), zz = pa2.getZ(i), a0 = Math.atan2(zz, xx), yy = pa2.getY(i), k = 1 + 0.06 * Math.sin(a0 * 7 + yy * 3) * Math.min(1, yy * 2); pa2.setXYZ(i, xx * k, yy, zz * k); } sk.geometry.computeVertexNormals();
-          const fl2 = new Mesh(tm_moundG(0.57, 17, 16, true), new MeshStandardMaterial({ color: 0xf4efe2, roughness: 1 })); fl2.scale.set(1, 0.42, 1); fl2.position.set(cx - 1.6, y + 1.0, cz + 1.2); g.add(fl2); }
+          const sk = new Mesh(tm_openSackG(3, 0.68, 1.16), tm_burlap({ side: DoubleSide })); sk.position.set(cx - 1.6, y, cz + 1.2); sk.castShadow = sk.receiveShadow = true; g.add(sk);   // OPEN_SACK_702
+          const fl2 = new Mesh(tm_heapG(0.6, 0.24, 17), new MeshStandardMaterial({ color: 0xf4efe2, roughness: 1 })); fl2.position.set(cx - 1.6, y + 0.98, cz + 1.2); fl2.receiveShadow = true; g.add(fl2); }
       }
       lbl("חביתי כהן גדול — שתים עשרה חלות על מחבת", cx, y + 13, cz, 1.2);   // CHAVITIN_211: 13 over the floor (9 until 2.0.1) - over the eye of the views inside
       ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (finding 5): as the windows' caption in לשכת פנחס המלביש - not from afar (ten views)

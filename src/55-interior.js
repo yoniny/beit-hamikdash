@@ -577,35 +577,6 @@
     }), 2, 2);
     return int_texCache[key];
   }
-  // ROCK_PLAIN_501: the foundation stone's own surface - an unhewn rock (Yoma 5:2 "אבן היתה שם"), not ashlar: soft mottling, a fine grain
-  // and a few pits, drawn again across the tile's edges (seamless); the bump follows the same marks. 256 px = 2 amot (the rock is ~2 x 3).
-  function int_rockTex() {
-    if (int_texCache.rock) return int_texCache.rock;
-    const marks = [];
-    for (let i = 0; i < 70; i++) marks.push({ x: hash(i * 1.71 + 3) * 256, y: hash(i * 2.93 + 7) * 256, r: 18 + hash(i * 4.13) * 46, a: 0.05 + hash(i * 5.7) * 0.08, l: hash(i * 6.31) > 0.5 });
-    for (let i = 0; i < 40; i++) marks.push({ x: hash(i * 7.17 + 1) * 256, y: hash(i * 8.41 + 2) * 256, r: 1.6 + hash(i * 9.3) * 2.6, a: 0.22 + hash(i * 3.9) * 0.18, l: false, pit: true });
-    const wrap = (c, w, h, fn) => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) fn(ox, oy); };
-    const paint = (c, w, h, grey) => {
-      c.fillStyle = grey ? "#808080" : "#b9a58c";
-      c.fillRect(0, 0, w, h);
-      for (const m of marks) wrap(c, w, h, (ox, oy) => {
-        if (m.x + ox + m.r < 0 || m.x + ox - m.r > w || m.y + oy + m.r < 0 || m.y + oy - m.r > h) return;
-        const g = c.createRadialGradient(m.x + ox, m.y + oy, 0, m.x + ox, m.y + oy, m.r);
-        const col = grey ? (m.pit ? "40,40,40" : m.l ? "170,170,170" : "95,95,95") : (m.pit ? "92,78,60" : m.l ? "226,212,186" : "132,114,90");
-        g.addColorStop(0, "rgba(" + col + "," + (m.pit ? m.a : m.a * 1.4) + ")");
-        g.addColorStop(1, "rgba(" + col + ",0)");
-        c.fillStyle = g;
-        c.beginPath(); c.arc(m.x + ox, m.y + oy, m.r, 0, Math.PI * 2); c.fill();
-      });
-      for (let i = 0; i < 1600; i++) {                                     // the grain of the rock
-        const x = hash(i * 2.37 + 11) * w, y = hash(i * 3.61 + 13) * h, r = 0.5 + hash(i * 5.03) * 0.9;
-        c.fillStyle = hash(i * 7.7) > 0.5 ? (grey ? "rgba(60,60,60,0.18)" : "rgba(104,90,70,0.16)") : (grey ? "rgba(200,200,200,0.16)" : "rgba(236,226,206,0.16)");
-        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
-      }
-    };
-    int_texCache.rock = int_rep(int_canvasTex(256, 256, (c, w, h) => paint(c, w, h, false), (c, w, h) => paint(c, w, h, true)), 0.5, 0.5);
-    return int_texCache.rock;
-  }
   // 1.0.1-L (L.14): the hewn stone of the house's wall and floor as the wall-layers exhibit shows it (6:7 "והבית בהבנתו אבן שלמה מסע נבנה"):
   // a grey ashlar - courses 1 amah high, blocks 2 long, staggered (model choice) - in a colour of its own, clearly apart from the red-brown
   // cedar and the gold (the house's own stone, 50-heichal.js, is so light that in the closed house it read near the pale cedar). 256 x 128
@@ -1243,8 +1214,8 @@
     // ROCK_PLAIN_501 (a reviewer, 30.11.2026: a clear cross "שתי וערב" on the even shetiya): the stone was a clone of M.stone, the ASHLAR texture - its
     // mortar joints crossed the small rock as a plus sign. The foundation stone is a natural, unhewn rock (Yoma 5:2 "אבן היתה שם"): a plain
     // speckled surface of its own, no courses and no joints, the same tan (0xB9A58C as before).
-    const rockMat = std(int_rockTex(), { roughness: 0.9, bumpScale: 1.2 });
-    rockMat.color = new Color(0xBEB093);   // ROCK_TONE_470 (the scan: the plain rock came out much lighter, #c4b8a7 against #927e5f): tinted as the ashlar's own warm grain tinted it before
+    // SHETIYA_702 (29.12.2026): סלע גיר טבעי מן הערכה (rock-kit), כבשאר הסלעים - בלי נדבכים ובלי חיבורים
+    const rockMat = tm_rockMat(0xc8b795, { bumpScale: 2.2 });
 
     // ---- ulam interior: no gold (Rashi, Metzudot, Ralbag on II Chr 3:4 "ולא האולם"; Malbim: the ulam gilded too - DEV note) ----
     // The hall's own side walls (z +-10..+-16) carry their cedar courses after I Kings 7:12 "ולאלם הבית" (3 stone courses + 1 cedar course)

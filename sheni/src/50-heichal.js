@@ -3371,6 +3371,7 @@
       const B = { x0: -82.7, x1: -64.75, y0: F, y1: F + 8, z0: -2, z1: 2 };   // LUL_INNER_603: עד פני הכותל שבתוך קודש הקודשים (‎-64.88, נמדד; ‎-65.3 עד עכשיו - והפנים הפנימיים נשארו שלמים: מבפנים נראה קיר, וההולך לא יצא)
       const planes = [new Plane(new Vector3(-1, 0, 0), B.x0), new Plane(new Vector3(1, 0, 0), -B.x1), new Plane(new Vector3(0, -1, 0), B.y0),
         new Plane(new Vector3(0, 1, 0), -B.y1), new Plane(new Vector3(0, 0, -1), B.z0), new Plane(new Vector3(0, 0, 1), -B.z1)];
+      const planesD = planes.slice(); planesD[2] = new Plane(new Vector3(0, -1, 0), B.y0);   // LUL_SEAM_702: הלוחות הכהים של הפתחים שברצפת התאים נחתכים מעט נמוך יותר (עד כאן נראה סביבם ברצפה קו שחור דק ומקוטע)
       const box = new Box3(new Vector3(B.x0, B.y0, B.z0), new Vector3(B.x1, B.y1, B.z1));
       const clones = new Map();
       let meshes = null, built = false;
@@ -3453,7 +3454,7 @@
         // LUL_FLICKER_701 (דיווח, 22.12.2026: ״למה הריצפה מתחת הדמות מהבהבת?״): החיתוך התחיל בדיוק בגובה רצפת התא שהלול עובר בו (22),
         // והרצפה נחתכה ולא נחתכה לסירוגין בכל תנועה של המבט. עכשיו הוא מתחיל מעט מעליה (ומתחת ללוח הפתח שבה, 22.02, שהבהב כמותה), והסף שבעובי הכתלים מעט מעליו
         B.y0 = win ? w0 : y0; B.y1 = win ? w1 : y1; B.z0 = -hz; B.z1 = hz;
-        planes[2].constant = win ? w0 : y0 + 0.0008; planes[3].constant = -B.y1; planes[4].constant = planes[5].constant = -hz; box.min.y = B.y0; box.max.y = B.y1; box.min.z = -hz; box.max.z = hz;
+        planes[2].constant = win ? w0 : y0 + 0.0008; planesD[2].constant = win ? w0 : y0 - 0.05; planes[3].constant = -B.y1; planes[4].constant = planes[5].constant = -hz; box.min.y = B.y0; box.max.y = B.y1; box.min.z = -hz; box.max.z = hz;
         const h = y1 - y0 + 0.04;
         for (const m of sides) { m.scale.y = h / 8.04; m.position.y = y0 - 0.02 + h / 2; }
         for (const m of sills) m.position.y = y0 + 0.005;   // LUL_FLICKER_701: ראשו 0.025 מעל הרצפה
@@ -3506,10 +3507,10 @@
           const m = o.material;
           if (!m || m.isShaderMaterial || m.isSpriteMaterial || (m.userData && m.userData.__lul)) continue;
           let c = clones.get(m);
-          if (!c) { c = m.clone(); c.clippingPlanes = planes; c.clipIntersection = true; c.userData = Object.assign({}, m.userData, { __lul: true }); clones.set(m, c); }
+          if (!c) { c = m.clone(); c.clippingPlanes = m === dark ? planesD : planes; c.clipIntersection = true; c.userData = Object.assign({}, m.userData, { __lul: true }); clones.set(m, c); }
           o.material = c;
         }
-        for (const c of clones.values()) if (c.clippingPlanes !== planes) { c.clippingPlanes = planes; c.clipIntersection = true; c.needsUpdate = true; }   // after a section
+        for (const [m0, c] of clones) { const pl = m0 === dark ? planesD : planes; if (c.clippingPlanes !== pl) { c.clippingPlanes = pl; c.clipIntersection = true; c.needsUpdate = true; } }   // after a section
         if (ctx2.renderer && !ctx2.renderer.localClippingEnabled) ctx2.renderer.localClippingEnabled = true;
       });
       ctx2.shared.lulKind = { get mode() { return kind; }, keys: ["door", "window"], set(m) {
@@ -6307,29 +6308,11 @@
     // EVEN_PLAIN_700 (יוני, 18.12.2026, על צילום של אבן השתייה: ״אבן השתייה שיש בה צלב״): עד כאן האבן הייתה העתק של חומר אבני
     // הגזית (M2.stone), וקווי החיבור שבין הנדבכים חצו את הלוח כשתי וערב. האבן היא סלע טבעי ולא גזית (״אבן היתה שם״, יומא ה, ב) - ולכן
     // משטח משלה: כתמים רכים, גרגור דק ומעט גומות, בלי נדבכים ובלי חיבורים - כמו בבית ראשון (ROCK_PLAIN_501, src/55-interior.js).
-    const rockMat = new MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
-    {
-      const hh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-      const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d");
-      c.fillStyle = "#b9a58c"; c.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 110; i++) {
-        const pit = i >= 70, x = hh(i * 1.71 + 3) * 256, y = hh(i * 2.93 + 7) * 256, r = pit ? 1.6 + hh(i * 9.3) * 2.6 : 18 + hh(i * 4.13) * 46;
-        const a = pit ? 0.22 + hh(i * 3.9) * 0.18 : (0.05 + hh(i * 5.7) * 0.08) * 1.4, col = pit ? "92,78,60" : hh(i * 6.31) > 0.5 ? "226,212,186" : "132,114,90";
-        for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {   // גם מעבר לשולי האריח - בלי תפר
-          const g = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
-          g.addColorStop(0, "rgba(" + col + "," + a + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
-          c.fillStyle = g; c.beginPath(); c.arc(x + ox, y + oy, r, 0, Math.PI * 2); c.fill();
-        }
-      }
-      for (let i = 0; i < 1600; i++) { c.fillStyle = hh(i * 7.7) > 0.5 ? "rgba(104,90,70,0.16)" : "rgba(236,226,206,0.16)"; c.beginPath(); c.arc(hh(i * 2.37 + 11) * 256, hh(i * 3.61 + 13) * 256, 0.5 + hh(i * 5.03) * 0.9, 0, Math.PI * 2); c.fill(); }
-      const tx = new CanvasTexture(cv); tx.wrapS = tx.wrapT = RepeatWrapping; tx.colorSpace = SRGBColorSpace; tx.repeat.set(0.5, 0.5); tx.anisotropy = 4;
-      rockMat.map = tx; rockMat.color = new Color(0xBEB093);
-    }
+    const rockMat = tm_rockMat(0xc8b795, { bumpScale: 2.2 });   // SHETIYA_702 (29.12.2026): סלע גיר טבעי מן הערכה (rock-kit), כבשאר הסלעים
     // EVEN_AS_RISHON_603 (יוני, 14.12.2026: ״אין כל מקור לצורה זו לאבן השתיה ולכאורה ציורה כבית ראשון״; 26: כמו בבית ראשון): לוח
     // שטוח כבבית ראשון (src/55-interior.js) - שתי אמות ממזרח למערב ושלוש מצפון לדרום, וקו המתאר שלו; גבוה שלוש אצבעות (״גבוהה מן
     // הארץ שלש אצבעות״, יומא ה, ב). עד 6.0.2 - גוף בעל שתים עשרה פאות, שטוח וגבשושי, בלי מקור. הגודל וקו המתאר - בחירת מודל, כשם
     const rockGeo = tm_shetiyaG([[-0.75, -1.5], [0.8, -1.5], [1, -1.2], [1, 1.3], [0.7, 1.5], [-0.8, 1.5], [-1, 1.1], [-1, -1.25]], 0.125);   // SHETIYA_702: סלע ששפתו שחוקה (rock-kit), כבבית ראשון
-    rockMat.bumpMap = tm_rockTex().bump; rockMat.bumpScale = 1.4;
     const rock = new Mesh(rockGeo, rockMat);
     rock.position.set(-61.5, F + houseRise(-61.5), 0);   // 1.3.0: in the WEST of the room (Rambam 4:1 "במערבו"; the room x -65.5..-45.5); until 1.2.0 at its middle (-55.5)
     rock.castShadow = rock.receiveShadow = true;
