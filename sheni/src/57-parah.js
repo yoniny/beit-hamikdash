@@ -66,10 +66,10 @@
     const stoneM = std(0xb8b0a0, { roughness: 0.85 }), stoneDk = std(0x8e877a, { roughness: 0.9 }), ashM = std(0x6f6a66, { roughness: 1 }), charM = std(0x1d1916, { roughness: 1 });
     //@@include blood-kit
     //@@include ash-kit
-    const BKr = tm_bloodKit(G), bloodM = BKr.mat, waterM = std(0x7fa9c4, { roughness: 0.1, metalness: 0.1 }), boardM = std(0x8a6a44, { roughness: 0.85 });
-    const ropeM = std(0xb69a62, { roughness: 0.95 }), hyssopM = std(0x6f8a3c, { roughness: 0.8 }), scarletM = std(0xb0182a, { roughness: 0.85 }), cedarM = std(0x9a4e2c, { roughness: 0.7 });
-    const bladeM = std(0xd8dde2, { metalness: 0.8, roughness: 0.25 });
+    const BKr = tm_bloodKit(G), bloodM = BKr.mat, waterM = std(0x7fa9c4, { roughness: 0.1, metalness: 0.1 });
+    const ropeM = std(0xb69a62, { roughness: 0.95 }), cedarM = std(0x9a4e2c, { roughness: 0.7 });
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
+    const woodW = ctx2.M.cedar.clone(), leafM = tm_propM(); woodW.color.set(0xe2c39a);   // PROPS_702 (shared/frag/props-kit.js): עץ בהיר בסיביו; וגופים שצבעם בקודקודיהם
     const lathe = (pts, seg) => new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), seg || 18);
     const jarG = lathe([[0.001, 0], [0.26, 0], [0.36, 0.25], [0.4, 0.6], [0.36, 0.95], [0.26, 1.12], [0.24, 1.22], [0.29, 1.28], [0.27, 1.32]]);
     const cupG = lathe([[0.001, 0], [0.07, 0], [0.085, 0.04], [0.1, 0.2], [0.09, 0.21], [0.075, 0.06], [0.001, 0.06]], 14);
@@ -80,6 +80,7 @@
     const rodSet = (o, A, B) => { _w.subVectors(B, A); const L = _w.length() || 1e-4; o.position.copy(A).addScaledVector(_w, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), _w.multiplyScalar(1 / L)); o.visible = true; };
     // ROPE_HEAD_702 (סריקת ההדגמות, M-082): החבל שבו מוליכים את הפרה - מן היד אל שורש הקרן שבצד המסייע. עד כאן נמדד קצהו מן הקרקע אבל הוצב במסגרת של הצוואר, וריחף באוויר מעל ראשה
     const leadRope = (K, sd) => { const HG = D.cow.HG; HG.updateMatrixWorld(true); handW(K, sd, _p); const e = HG.worldToLocal(_q.copy(_p)).x > 0 ? 1 : -1; _q.set(0.2 * e, 0.17, 0.86).applyMatrix4(HG.matrixWorld); rodSet(D.ramRope, _p, _q); };
+    const RAM_K = 1.14;   // PROPS_702: איל - גדול מעט מן הכבש (באשם 1.12)
     let D = null;
     // ===== THE PLACES (house numbers): Beit HaEven by the switch sh7; the Shiloach (57-add208.js SH.shiloach.POOL); the western Chulda
     // gate's ramp (SH.chuldaRamp); the women's court's eastern gate (x 228.5 - 10-core.js eznE); the eastern gate of the Mount (harE 353)
@@ -107,8 +108,8 @@
         D.oxen = [0, 1].map((i) => {
           const o = SH.oxBuild({ parent: G, name: "parahOx" + i, plain: true });
           const bed = new Group(); o.P.add(bed);   // PARAH_ROPE_702: הדלת ומי שעליה - יחד
-          const door = mk(new BoxGeometry(2.1, 0.12, 3.0), boardM, bed); door.position.set(0, 2.78, -0.2);
-          for (const dz of [-1.1, 0, 1.1]) { const b = mk(new BoxGeometry(2.14, 0.06, 0.18), stoneDk, bed); b.position.set(0, 2.86, -0.2 + dz); b.material = boardM; }
+          // PROPS_702: ״דלתות״ - חמישה קרשים, ושלוש קורות חוצות (עד כאן תיבה אחת)
+          { const L = []; for (let k = 0; k < 5; k++) L.push(tm_plank(0.41, 0.1, 3.0).translate((k - 2) * 0.42, -0.01, 0)); for (const dz of [-1.1, 0, 1.1]) L.push(tm_plank(2.14, 0.06, 0.18).translate(0, 0.08, dz)); const door = mk(tm_mgI(L), woodW, bed); door.position.set(0, 2.78, -0.2); door.receiveShadow = true; }
           // the child sitting on the door (the people's kit, cross-legged), a stone cup in his hands
           const rc = new Group(); rc.position.set(0, 2.84, -0.25); bed.add(rc);
           // RIDERS_501 (יוני: ״כשהם יורדים הם פתאום משתנים - לא אותן דמויות״): the rider in the robe's colour of the child who walks (D.C1 / D.C2)
@@ -119,7 +120,7 @@
       }
       // ---- the stone vessels of Beit HaEven (placed by the switch when shown)
       D.beV = new Group();
-      { const bench = mk(new BoxGeometry(4.2, 1.1, 1.2), stoneM, D.beV); bench.position.set(0, 0.55, 0);
+      { mk(tm_vkTop(4.2, 0.24, 1.2), stoneM, D.beV).position.set(0, 0.86, 0); for (const x of [-1.55, 0, 1.55]) mk(tm_vkBox(0.42, 0.98, 0.05, [[0, 0], [0, 0.1], [0.04, 0.15], [0.04, 0.74], [0, 0.79], [0, 0.87]], { k: 2 }), stoneM, D.beV).position.set(x, 0, 0);   // (PROPS_702: לוח אבן על שלושה עמודים)
         const j = mk(jarG, stoneDk, D.beV); j.position.set(-1.4, 1.1, 0); j.scale.setScalar(0.9);
         const bs = mk(basinG, stoneDk, D.beV); bs.position.set(0.3, 1.1, 0);
         for (const x of [1.25, 1.7]) mk(cupG, stoneM, D.beV).position.set(x, 1.1, 0.1);
@@ -128,7 +129,7 @@
       D.cup1 = mk(cupG, stoneM); D.cup2 = mk(cupG, stoneM);
       D.cupW = mk(new CylinderGeometry(0.085, 0.085, 0.01, 14), waterM); D.cupAsh = mk(new CylinderGeometry(0.05, 0.06, 0.012, 10), ashM);
       D.hyssop = new Group(); G.add(D.hyssop);
-      for (let k = 0; k < 7; k++) { const s = mk(new CylinderGeometry(0.012, 0.016, 0.6, 5), hyssopM, D.hyssop); s.position.set(Math.cos(k) * 0.03, 0.3, Math.sin(k) * 0.03); s.rotation.set(Math.cos(k * 2) * 0.12, 0, Math.sin(k * 2) * 0.12); }
+      mk(tm_hyssopG(3, 3, 0.62, 3), leafM, D.hyssop);   // PROPS_702: ״שלשה קלחים ובהם שלשה גבעולים״ (פרה יא, ט)
       D.drops = [0, 1, 2, 3, 4].map(() => mk(new SphereGeometry(0.03, 6, 4), waterM));
       // ---- the ropes from the riders' hands to the water (Rabbi Yose)
       D.ropes = [0, 1, 2, 3].map(() => rod(0.02, ropeM));   // (לכל ילד שניים: מידו אל קצה הדלת, ומשם אל המים)
@@ -137,19 +138,17 @@
       D.urn = new Group(); G.add(D.urn);
       { const j = mk(jarG, stoneDk, D.urn); j.scale.set(1.25, 1.25, 1.25);
         const a = mk(new CylinderGeometry(0.3, 0.3, 0.02, 14), ashM, D.urn); a.position.y = 1.55;
-        const back = mk(new BoxGeometry(1.6, 2.6, 0.3), stoneDk, D.urn); back.position.set(0, 1.3, 0.75); }
+        // PROPS_702: גומחה רדודה בכותל השער (z ‏5), והקלל לפניה על אבן: גב כהה, שתי מזוזות ומשקוף (עד כאן לוח אבן שעמד בצד השני - בין הקלל לשער, והסתיר אותו מן המסתכל)
+        const nz = -0.69; mk(new BoxGeometry(1.5, 2.5, 0.05), stoneDk, D.urn).position.set(0, 1.3, nz); for (const x of [-0.86, 0.86]) mk(tm_vkBox(0.24, 0.26, 0.04, [[-0.03, 0.05], [-0.03, 0.2], [0, 0.24], [0, 2.4], [-0.03, 2.44], [-0.03, 2.56]], { top: true, k: 2 }), stoneM, D.urn).position.set(x, 0, nz + 0.09);
+        mk(new BoxGeometry(2.1, 0.24, 0.3), stoneM, D.urn).position.set(0, 2.66, nz + 0.1); mk(tm_vkTop(1.7, 0.1, 1.24), stoneM, D.urn).position.set(0, -0.04, 0.02); }
       D.ram = new Group(); G.add(D.ram);
-      { const wool = std(0xe9e2d0, { roughness: 0.97 }), skin = std(0x3e342c, { roughness: 0.8 }), horn = std(0x9a8462, { roughness: 0.6 });
-        const at = (geo, m, x, y, z) => { const o = mk(geo, m, D.ram); o.position.set(x, y, z); return o; };
-        at(new SphereGeometry(1, 16, 12).scale(0.42, 0.4, 0.75), wool, 0, 1.15, 0);
-        at(new SphereGeometry(1, 12, 10).scale(0.22, 0.26, 0.3), wool, 0, 1.36, 0.62);
-        at(new SphereGeometry(1, 12, 10).scale(0.15, 0.17, 0.27), skin, 0, 1.45, 0.88);
-        for (const [x, z] of [[0.2, 0.45], [-0.2, 0.45], [0.2, -0.45], [-0.2, -0.45]]) at(new CylinderGeometry(0.06, 0.05, 0.82, 8), skin, x, 0.42, z);
-        for (const sd of [1, -1]) { const h = at(new TorusGeometry(0.12, 0.04, 6, 14, Math.PI * 1.5), horn, sd * 0.15, 1.58, 0.82); h.rotation.set(0, sd * Math.PI / 2, 0.4); at(new SphereGeometry(1, 8, 6).scale(0.09, 0.03, 0.05), skin, sd * 0.17, 1.5, 0.95); }
-        const tie = at(new CylinderGeometry(0.018, 0.018, 0.34, 6), ropeM, 0, 1.6, 0.82); tie.rotation.z = Math.PI / 2; }
+      // PROPS_702: האיל של ערכת הבהמות (10-core.js lambKit), עם קרניו המסולסלות של איל האשם; והחבל קשור בין קרניו (עד כאן כדורים וגלילים)
+      { const L = ctx2.H.lambKit().build(); L.set({}); L.head.add(tm_ramHorns()); L.g.scale.setScalar(RAM_K); D.ram.add(L.g); D.ramL = L; L.g.updateMatrixWorld(true);
+        const tie = mk(new CylinderGeometry(0.02, 0.02, 0.2, 7).rotateZ(Math.PI / 2), ropeM, L.head); tie.position.set(0, 0.128, -0.07); mk(new SphereGeometry(0.034, 9, 7).scale(1.2, 1, 1), ropeM, L.head).position.set(0, 0.15, -0.062);
+        D.ram.updateMatrixWorld(true); D.ramTie = D.ram.worldToLocal(L.head.localToWorld(new Vector3(0, 0.17, -0.062))); D.ram.traverse((o) => { o.userData.noPick = true; }); }
       D.ramRope = rod(0.016, ropeM);
       D.stick = new Group(); G.add(D.stick);
-      { const s = mk(new CylinderGeometry(0.025, 0.03, 1.5, 6), boardM, D.stick); s.position.y = 0.75; const tg = mk(new SphereGeometry(0.12, 8, 6).scale(1, 1.3, 1), std(0x5a4a34, { roughness: 1 }), D.stick); tg.position.y = 1.5; D.stickAsh = mk(new SphereGeometry(0.1, 8, 6), ashM, D.stick); D.stickAsh.position.y = 1.56; }
+      { const s = mk(new CylinderGeometry(0.025, 0.031, 1.5, 9), woodW, D.stick); s.position.y = 0.75; const tg = mk(tm_tangleG(0.17, 22, 4), leafM, D.stick); tg.position.y = 1.5;   /* PROPS_702: ״מקל ומסבך״ (פרה ג, ג) - סבך זרדים, ולא כדור */ D.stickAsh = mk(new SphereGeometry(0.1, 8, 6), ashM, D.stick); D.stickAsh.position.y = 1.56; }
       D.ashFall = [0, 1, 2, 3, 4, 5].map(() => mk(new SphereGeometry(0.035, 5, 4), ashM));
       // ---- THE MOUNT OF ANOINTING: the pit (גת), the pyre, the ladder, the house of immersion
       D.olv = new Group(); G.add(D.olv);
@@ -185,8 +184,8 @@
       // the ladder on the pyre's east side
       D.ladder = new Group(); D.olv.add(D.ladder);
       { const x0 = 3.55, x1 = 2.35, H = D.deckY;
-        for (const z of [-0.45, 0.45]) { const r = rod(0.06, boardM, D.ladder); rodSet(r, new Vector3(x0, 0, z), new Vector3(x1, H + 0.6, z)); r.castShadow = true; }
-        for (let y = 0.45; y < H; y += 0.6) { const u = y / (H + 0.6), r = mk(new CylinderGeometry(0.04, 0.04, 0.9, 6), boardM, D.ladder); r.rotation.x = Math.PI / 2; r.position.set(lerp(x0, x1, u), y, 0); } }
+        for (const z of [-0.45, 0.45]) { const r = rod(0.06, woodW, D.ladder); rodSet(r, new Vector3(x0, 0, z), new Vector3(x1, H + 0.6, z)); r.castShadow = true; }
+        for (let y = 0.45; y < H; y += 0.6) { const u = y / (H + 0.6), r = mk(new CylinderGeometry(0.04, 0.04, 0.9, 6), woodW, D.ladder); r.rotation.x = Math.PI / 2; r.position.set(lerp(x0, x1, u), y, 0); } }
       // the house of immersion (3:7 "ובית טבילה היה שם"): a small house of stone, its door north (MODEL CHOICE: its size, place and door)
       D.tev = new Group(); D.olv.add(D.tev);
       { const W2 = 3.5, L2 = 3, H = 5.5;
@@ -200,7 +199,7 @@
         const K = kohen(9 + i, "parahElder" + (i + 3), [0x23232a, 0x2c2a28, 0x262a30][i % 3]); K.eld = [x, z, yaw]; return K; });
       // ---- the knife, the blood in his palm, the drops of the sprinkling
       D.knife = new Group(); G.add(D.knife);
-      { const b = mk(new BoxGeometry(0.03, 0.42, 0.06), bladeM, D.knife); b.position.y = 0.3; const h = mk(new CylinderGeometry(0.03, 0.03, 0.16, 8), boardM, D.knife); h.position.y = 0.02; }
+      { const kn = tm_vkKnife(0.42, 0.064, 0.012, 0.17, 1); for (const [g, m] of [[kn.steel, tm_knifeSteel()], [kn.wood, woodW]]) mk(g.rotateX(Math.PI).translate(0, 0.1, 0), m, D.knife); }   // KNIVES_702: (עד כאן תיבה וגליל) החוד אל הצוואר, ‎-z
       D.palm = mk(new SphereGeometry(0.075, 10, 6).scale(1, 0.25, 1), bloodM);
       D.bdrops = [0, 1, 2, 3, 4].map(() => mk(new SphereGeometry(0.028, 6, 4), bloodM));
       D.flow = mk(new CylinderGeometry(0.02, 0.012, 1, 6), bloodM); D.fdrops = BKr.drops(24);   // BLOOD_KIT_501: (the flow into the palm - drops)
@@ -216,9 +215,9 @@
       D.liteF = ctx2.shared.liveFlame ? ctx2.shared.liveFlame(D.lite, 0, 0.55, 0, 0.14, 0.5, 0.9) : null;
       D.bundle = new Group(); G.add(D.bundle);
       { const c = mk(new CylinderGeometry(0.035, 0.04, 0.9, 7), cedarM, D.bundle); c.position.y = 0.45;
-        for (let k = 0; k < 5; k++) { const h = mk(new CylinderGeometry(0.01, 0.014, 0.42, 5), hyssopM, D.bundle); h.position.set(Math.cos(k * 1.3) * 0.06, 0.55, Math.sin(k * 1.3) * 0.06); }
-        for (const y of [0.35, 0.5, 0.65]) { const w = mk(new TorusGeometry(0.07, 0.022, 6, 12), scarletM, D.bundle); w.position.y = y; w.rotation.x = Math.PI / 2; }
-        D.tongue = mk(new BoxGeometry(0.05, 0.5, 0.02), scarletM, D.bundle); D.tongue.position.set(0.06, 0.15, 0); }
+        mk(tm_hyssopG(3, 3, 0.66, 8), leafM, D.bundle).position.set(0.045, 0.2, 0.02);   // PROPS_702: האזוב, והצמר כרוך סביבם (עד כאן מקלות וטבעות)
+        mk(tm_woolG(0.066, 0.34, 0.62, 6.5), leafM, D.bundle);
+        D.tongue = mk(tm_woolTailG(0.46), leafM, D.bundle); D.tongue.position.set(0.066, 0.36, 0); }
       // ---- the fire: the altar's live flames (40-altar.js ctx2.shared.liveFlame) in the pyre - its face, its courses, its top; the smoke
       D.fl = [];
       if (ctx2.shared.liveFlame) {
@@ -240,7 +239,7 @@
       D.coals = [];
       for (let k = 0; k < 14; k++) { const c = mk(charG[k % 4], charM, D.olv); c.rotation.set(k, k * 2, k * 3); D.coals.push(c); }
       D.bone = mk(new CylinderGeometry(0.06, 0.07, 0.5, 6), std(0xd8d0bc, { roughness: 0.9 }), D.olv); D.bone.rotation.z = Math.PI / 2;
-      D.beaters = [0, 1].map(() => { const g2 = new Group(); G.add(g2); const st = mk(new CylinderGeometry(0.04, 0.05, 1.6, 6), boardM, g2); st.position.y = 0.6; const hd = mk(new BoxGeometry(0.34, 0.22, 0.22), stoneDk, g2); hd.position.y = 0.78; const hs = mk(new CylinderGeometry(0.035, 0.035, 0.8, 6), boardM, g2); hs.position.y = 0.28; return { g: g2, st, hd, hs }; });   // MALLET_HELD_603 (דיווח משתמש, 15.12.2026: ״בחביטת אפר הפרה לרבי ישמעאל - בזמן החביטה המקבות נראים חתוכים״): הקת בתוך הידיים והראש בקצה - עד כה הקת התחילה כשמונה עשיריות אמה מעל הידיים, והראש ירד אל תוך הרצפה
+      D.beaters = [0, 1].map(() => { const g2 = new Group(); G.add(g2); const st = mk(new CylinderGeometry(0.04, 0.05, 1.6, 10), woodW, g2); st.position.y = 0.6; const hd = mk(tm_vkBox(0.23, 0.23, 0.05, [[0.035, -0.18], [0.005, -0.15], [0, -0.09], [0.014, 0], [0, 0.09], [0.005, 0.15], [0.035, 0.18]], { top: true, bot: true, k: 3 }).rotateZ(Math.PI / 2), stoneDk, g2); hd.position.y = 0.78; const hs = mk(new CylinderGeometry(0.035, 0.035, 0.8, 10), woodW, g2); hs.position.y = 0.28; return { g: g2, st, hd, hs }; });   // MALLET_HELD_603 (דיווח משתמש, 15.12.2026: ״בחביטת אפר הפרה לרבי ישמעאל - בזמן החביטה המקבות נראים חתוכים״): הקת בתוך הידיים והראש בקצה - עד כה הקת התחילה כשמונה עשיריות אמה מעל הידיים, והראש ירד אל תוך הרצפה
       D.sieve = new Group(); G.add(D.sieve);
       { D.sieveW = mk(new CylinderGeometry(0.45, 0.45, 0.14, 20, 1, true), std(0x9a7a50, { roughness: 0.9, side: DoubleSide }), D.sieve);
         D.sieveS = mk(new CylinderGeometry(0.48, 0.42, 0.14, 20), stoneM, D.sieve);
@@ -444,8 +443,8 @@
         if (!yTake) {
           // the ram east of the urn, the rope between its horns to the stick
           const back = win(t, T.hit + 0.15, T.hit + 2.8) * 1.6, rx = GX + 4.6 + back, rz = 4.6;
-          D.ram.visible = true; D.ram.position.set(rx, fl(rx, rz, 20), rz); D.ram.rotation.y = -Math.PI / 2;
-          const horn = _q.set(rx - 0.82, D.ram.position.y + 1.6, rz);
+          D.ram.visible = true; D.ram.position.set(rx, fl(rx, rz, 20), rz); D.ram.rotation.y = -Math.PI / 2; { const mv = back > 0.01 && back < 1.59; D.ramL.set(mv ? { pose: "walk", ph: -back * 9 } : {}); }
+          const horn = _q.set(rx - D.ramTie.z, D.ram.position.y + D.ramTie.y, rz + D.ramTie.x);
           let tip;
           if (t < T.thr) { handW(K, RH, _p); D.stick.position.copy(_p); D.stick.rotation.set(0, 0, 0.9); reachL(K, RH, -0.2, KF.sy - 0.2, 0.3, "grip"); }
           else if (t < T.hit + 0.15) {
@@ -777,7 +776,7 @@
       const beIn = [[cx + dx * 4.4 + px * 1.2, by + 3.3, cz + dz * 4.4 + pz * 1.2], [cx - dx * 1.5, by + 0.95, cz - dz * 1.5]];   // SCAN_702 (M-060): המבט נמוך יותר - הכתוביות כאן בנות שלוש וארבע שורות, ומי שמדובר בו עומד מעליהן
       const beOut = [[cx + dx * 10.5 + px * 4.5, by + 4.2, cz + dz * 10.5 + pz * 4.5], [cx + dx * 5, by + 2.2, cz + dz * 5]];
       const pool = [[qx + 9, sy + 6.5, qz - 15], [qx + 0.5, sy + 1.2, qz - 3]], pool2 = SH.parahYose.mode === "yose" ? [[qx + 6.7, sy + 3.6, qz - 3.4], [qx + 1.0, sy + 1.4, qz - 2.8]] : [[qx + 4.5, sy + 4.2, qz - 12.5], [qx, sy + 1.5, qz - 4]];   // PARAH_ROPE_702: לרבי יוסי - מן הצד, והחבלים נראים
-      const mt = [[2.5, ry + 6.5, zs + 12], [0, ry + 0.2, zs - 3]], urn = [[GX + 9.5, uy + 4.2, -4.5], [GX + 2.0, uy - 0.1, 3.2]], urn2 = [[GX + 10.4, uy + 5.0, -2.2], [GX + 2.6, uy - 2.6, 3.6]];   // SCAN_702 (A-029): גם הזכר בתמונה כשהוא נרתע לאחוריו, והכול מעל הכתובית
+      const mt = [[2.5, ry + 6.5, zs + 12], [0, ry + 0.2, zs - 3]], urn = [[GX + 8.3, uy + 3.7, -3.7], [GX + 2.0, uy - 0.55, 3.4]], urn2 = [[GX + 9.0, uy + 4.4, -2.0], [GX + 2.8, uy - 2.7, 3.7]];   // SCAN_702 (A-029): גם הזכר בתמונה כשהוא נרתע לאחוריו, והכול מעל הכתובית
       const out1 = [[E - 31, 8.4, -4.6], [E - 12, 1.2, 0]],   // SCAN_702 (A-030): מאחוריהם ומלמעלה, והם הולכים אל השער הפתוח (עד כאן העין עמדה לפניהם, והתמונה הייתה ריקה עד שכהן אחד עבר בקצה שלה)
         out2 = [[E + 4, 5.2, -9], [E + 30, 1.5, 0]], out3 = [[E + 42, 9, 12], [E + 20, 1.2, 0]];
       const olv = [[TX + 9, Y + 5.5, TZ - 15], [TX - 2, Y + 0.7, TZ - 6.5]], lay = [[TX - 6.2, Y + 3.9, TZ - 9.2], [TX + 1.4, Y + 1.2, TZ - 5.4]];   // SCAN_702 (A-033): ממערב ומעט מצפון, אל פתח בית הטבילה - הסמיכה, הכניסה לטבילה והיציאה ממנה (עד כאן נראה כותל הבית מן הצד, והפתח לא)

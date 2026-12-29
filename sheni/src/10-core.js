@@ -523,6 +523,7 @@
   //@@include column-kit
   //@@include goods-kit
   //@@include window-chest
+  //@@include props-kit
   //@@include sleeper-kit
   //@@include vine-kit
   //@@include inn-house

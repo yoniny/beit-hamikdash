@@ -2542,6 +2542,9 @@
     ent_wm.resume = false;   // WALK_PLACE_471: a walk set on or off by hand - no flight's walk after it
     if (on === ent_wm.on) return;
     ent_wm.on = on;
+    // WALK_AFTER_DEMO_702 (בדיקת ההליכה מכל המקומות שבתפריט, 29.12.2026): מי שלחץ על ״מצב הליכה״ בזמן הדגמה - ההדגמה נעצרה, אבל ״רצה הדגמה״ נזכר עוד ארבע עשיריות שנייה (ent_idleStride),
+    // וההליכה שזה עתה נדלקה נכבתה מיד, וצריך היה ללחוץ שוב. עכשיו זה נבדק מחדש ברגע ההדלקה
+    if (on) { try { ent_idle.busyAt = -1e9; ent_idle.busy = false; } catch (_) {} }
     try { ent_walkLeavesBack(); } catch (_) {}   // WALK_LEAF_701
     const p = camera.position, q = controls.target;
     // nothing of a move begun before (or kept while he walked) goes on after: the wheel's zoom, a lift, the arrows' glide, the controls' own

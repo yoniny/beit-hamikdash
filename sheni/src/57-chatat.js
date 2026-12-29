@@ -1276,9 +1276,8 @@
       // (14 א: the salt - the altar's own heap on its top, by the south-east horn: 40-altar.js SALT_SE_501)
       DO.saltHeap = new Group(); GO.add(DO.saltHeap);
       // הסכין (12 ב, ברטנורא): להב ונצב; צורתה וגודלה - בחירת מודל
-      { const kn = new Group(), steel = new MeshStandardMaterial({ color: 0xc9ccd2, metalness: 0.85, roughness: 0.3 }), wood = std(0x6b4a2b, { roughness: 0.8 });
-        const bl = mkO(new BoxGeometry(0.035, 0.006, 0.22).translate(0, 0, 0.13), steel, kn); bl.castShadow = false;
-        mkO(new CylinderGeometry(0.018, 0.018, 0.12, 8).rotateX(Math.PI / 2).translate(0, 0, -0.03), wood, kn);
+      { const kn = new Group(), kq = tm_vkKnife(0.22, 0.036, 0.007, 0.125, 0.7), R7 = new Matrix4().makeBasis(new Vector3(0, -1, 0), new Vector3(0, 0, -1), new Vector3(1, 0, 0));   // KNIVES_702: (עד כאן תיבה וגליל)
+        const bl = mkO(kq.steel.applyMatrix4(R7).translate(0, 0, 0.02), tm_knifeSteel(), kn); bl.castShadow = false; mkO(kq.wood.applyMatrix4(R7).translate(0, 0, 0.02), std(0x6b4a2b, { roughness: 0.8 }), kn);
         kn.visible = false; GO.add(kn); DO.knife = kn; }
       // בית הדשן: ערמה קטנה של דשן במקום (כמו בהדגמת התמיד - ״צבר את הגחלים... מקום שנותנין מראות העוף״); גודלה - בחירת מודל
       DO.ash = mkO(new SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.55, 0.3, 0.55), std(0x77716a, { roughness: 1 }));

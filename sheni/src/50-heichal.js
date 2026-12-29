@@ -297,13 +297,25 @@
     // עכשיו הם פתחים של ממש: בשמונה האמות התחתונות של בית החליפות נפתח בקרן מעבר באלכסון, חמש אמות אל תוך הבניין, ואורו פוחת והולך; רצפה, תקרה,
     // מזוזות ודלת עץ פתוחה. האגף עצמו אטום כמו שהיה (בשיטה זו). הרוחב, עומק המעבר והדלת - בחירת מודל; הגובה והמקום - כמו שהיו
     const WK = { w: 2, h: 8, d: 5, x0: 1.5, x1: 12.5, zi: 35, zo: 50 };
+    // KNIVES_702: חלונות הסכינים - שקעים של ממש ״בעובי כותלי התאים״ (רש״י סוכה נו:); עד כאן מסגרות אבן שבלטו מן הכותל, ובתוכן לוח כהה. הכותל נבנה סביב שדה החלונות, והשדה
+    // עצמו - tm_knifeNiches (shared/frag/window-chest.js). [x] של העמודה הראשונה, הרווח בין עמודה לעמודה, גובה מרכז השורה התחתונה; לרמב״ם מתחיל השדה מעבר לפשפש שבקרן (עד כאן עמדה העמודה הראשונה לפני פתחו)
+    const KNF = { m: [2.6, 1.25], t: [2.6, 1.25], r: [4.12, 1.1], y: 2.4, py: 1.3, dn: 0.55, up: 0.85, cols: 8, rows: 3 };
+    // הכותל סביב השדה: מסגרת של פני שיש בלבד (מ־x0 עד x1, מן הרצפה עד H, ב־zFace); th - גם שאר הכותל שמאחוריה, בעובי הזה, בלי פניו. בלי פאות צד בתפר: פאה נסתרת שמתחילה
+    // בדיוק על פני הכותל נראתה כקו כהה דק. faces - משאיר בקופסה רק את הפאות האלה (0 מזרח, 1 מערב, 2 למעלה, 3 למטה, 4 דרום, 5 צפון)
+    const faces = (m, keep) => { const ix = m.geometry.index, A = ix.array; m.geometry.groups.forEach((gr, i) => { if (!keep.includes(i)) A.fill(A[gr.start], gr.start, gr.start + gr.count); }); ix.needsUpdate = true; return m; };
+    const knWall = (par, k, x0, x1, H, zFace, th) => {
+      const fx0 = KNF[k][0] - KNF[k][1] / 2, fx1 = fx0 + KNF.cols * KNF[k][1], fy0 = KNF.y - KNF.dn, fy1 = KNF.y + (KNF.rows - 1) * KNF.py + KNF.up, P = [], U = [];
+      for (const [a, c, b, d] of [[x0, x1, 0, fy0], [x0, x1, fy1, H], [x0, fx0, fy0, fy1], [fx1, x1, fy0, fy1]]) for (const [x, y] of [[a, b], [c, b], [c, d], [a, b], [c, d], [a, d]]) { P.push(x, F + y, zFace); U.push(x - KNF[k][0], y - KNF.y); }
+      const g7 = new BufferGeometry(); g7.setAttribute("position", new BufferAttribute(new Float32Array(P), 3)); g7.setAttribute("normal", new BufferAttribute(new Float32Array(P.map((_, i) => (i % 3 === 2 ? 1 : 0))), 3)); g7.setAttribute("uv", new BufferAttribute(new Float32Array(U), 2));
+      const m = new Mesh(g7, M2.marble); m.name = "knifeWallFrame"; m.castShadow = m.receiveShadow = true; par.add(m); return th ? [m, faces(H2.box(par, x1 - x0, H, th, M2.marble, (x0 + x1) / 2, F, zFace - th / 2), [0, 1, 2, 3, 5])] : [m];
+    };
     const wkIn = M2.marble.clone(); wkIn.vertexColors = true;
     const wkWing = (sg) => {
-      const list = [H2.box(ulamM, 11, 90 - WK.h, 15, M2.marble, 7, F + WK.h, 42.5 * sg)], inn = [];
+      const list = [faces(H2.box(ulamM, 11, 90 - WK.h, 15, M2.marble, 7, F + WK.h, 42.5 * sg), [0, 1, 2, 4, 5])], inn = [];
       // פני הגוש שמתחת, מארבעת צדדיו - לוחות (קופסאות, שעורקי השיש שלהן ממשיכים את של שכניהן: ent_uniformStone, 90-entry.js); ובקרן - הפתח
-      const TH = 0.12, PH = WK.h + 0.03;   // (3 מאיות מעל הקו - שלא ייראה חריץ בין הלוחות לגוש שמעליהם)
-      list.push(H2.box(ulamM, TH, PH, 15 - WK.w, M2.marble, WK.x0 + TH / 2, F, sg * (WK.zi + (15 - WK.w) / 2)), H2.box(ulamM, 11 - WK.w, PH, TH, M2.marble, WK.x0 + WK.w + (11 - WK.w) / 2, F, sg * (WK.zo - TH / 2)),
-        H2.box(ulamM, 11, PH, TH, M2.marble, 7, F, sg * (WK.zi + TH / 2)), H2.box(ulamM, TH, PH, 15, M2.marble, WK.x1 - TH / 2, F, sg * 42.5));
+      const TH = 0.12, zN = sg < 0 ? 5 : 4;   // (zN - הפאה שפונה החוצה, בצפון או בדרום). רק הפאות החיצוניות, ובלי תחתית לגוש שמעליהן: כך אין בתפרים קו כהה
+      list.push(faces(H2.box(ulamM, TH, WK.h, 15 - WK.w, M2.marble, WK.x0 + TH / 2, F, sg * (WK.zi + (15 - WK.w) / 2)), [1]), faces(H2.box(ulamM, 11 - WK.w, WK.h, TH, M2.marble, WK.x0 + WK.w + (11 - WK.w) / 2, F, sg * (WK.zo - TH / 2)), [zN]),
+        ...(sg < 0 ? knWall(ulamM, "m", WK.x0, WK.x1, WK.h, -WK.zi) : [faces(H2.box(ulamM, 11, WK.h, TH, M2.marble, 7, F, sg * (WK.zi + TH / 2)), [5])]), faces(H2.box(ulamM, TH, WK.h, 15, M2.marble, WK.x1 - TH / 2, F, sg * 42.5), [0]));
       const P = (x, z) => [x, sg * z];
       const quad = (to, pts, n, uv, col) => {   // pts: ארבע נקודות [x, y, z] לפי הסדר; n: כלפי חוץ
         const e1 = [0, 1, 2].map((k) => pts[1][k] - pts[0][k]), e2 = [0, 1, 2].map((k) => pts[3][k] - pts[0][k]);
@@ -365,8 +377,8 @@
     ctx2.ulamOpenCut.push(H2.box(ulamM, 11, 0.4, 70, M2.cedar, 7, 63.9, 0), H2.box(ulamM, 11, 46.2, 70, M2.marble, 7, 64.3, 0));
     cut.push(...ctx2.ulamOpenCut);
     // 1.9.3: the side walls with the wicket's part at their west end (x 1.5..3.5, eight high) - see the wickets below
-    H2.box(ulamR, 9, 90, 5, M2.marble, 8, F, -47.5);   // the ulam's own wall north (z 45..50), x 3.5..12.5
-    H2.box(ulamR, 2, 82, 5, M2.marble, 2.5, F + 8, -47.5);
+    faces(knWall(ulamR, "r", 3.5, 12.5, 90, -45, 5)[1], [0, 2, 3, 5]);   // the ulam's own wall north (z 45..50), x 3.5..12.5 (KNIVES_702: ובו שדה החלונות)
+    faces(H2.box(ulamR, 2, 82, 5, M2.marble, 2.5, F + 8, -47.5), [1, 2, 3, 4, 5]); faces(H2.box(ulamR, 0.1, 8, 5, M2.marble, 3.55, F, -47.5), [1]);   // (מעל הפשפש; ומזוזתו)
     cut.push(H2.box(ulamR, 9, 90, 5, M2.marble, 8, F, 47.5), H2.box(ulamR, 2, 82, 5, M2.marble, 2.5, F + 8, 47.5));
     { const a = H2.box(ulamR, 11, 0.4, 90, M2.cedar, 7, 63.9, 0), b = H2.box(ulamR, 11, 46.2, 90, M2.marble, 7, 64.3, 0); ctx2.ulamOpenCut.push(a, b); cut.push(a, b); }
     // 1.9.3 (the wickets - "כן תמיד"; "קרן זווית"): in the Rambam's reading the hall is 90 wide, so the ulam's excess over the house (z 35..45)
@@ -520,7 +532,7 @@
       const roofs = [H2.box(ulamT, 11, 0.4, 70, M2.cedar, 7, 63.9, 0), H2.box(ulamT, 11, 46.2, 70, MW, 7, 64.3, 0)];
       for (const sg of [-1, 1]) {
         const keep = [];
-        keep.push(H2.box(ulamT, 12, 90, 5, MW, 6.5, F, 47.5 * sg));                             // the ulam's own wall (z 45..50), to the western wall's line
+        keep.push(...(sg < 0 ? knWall(ulamT, "t", 0.5, 12.5, 90, -45, 5) : [H2.box(ulamT, 12, 90, 5, MW, 6.5, F, 47.5 * sg)]));   // the ulam's own wall (z 45..50), to the western wall's line
         keep.push(H2.box(ulamT, 3.5, RH, 1, MW, 3.25, F, 35 * sg), H2.box(ulamT, 3.5, RH, 1, MW, 10.75, F, 35 * sg), H2.box(ulamT, 4, RH - 8, 1, MW, 7, F + 8, 35 * sg));   // the partition, its door at x 5..9
         keep.push(H2.box(ulamT, 1, 90, 4.5, MW, 1, F, 37.75 * sg), H2.box(ulamT, 1, 90, 1, MW, 1, F, 44.5 * sg), H2.box(ulamT, 1, 90 - 8, 4, MW, 1, F + 8, 42 * sg));   // the western wall, its door at z 40..44
         const above = H2.box(ulamT, 11, 90 - RH, 10.5, MW, 7, F + RH, 39.75 * sg);                // over the room, up to the ulam's top
@@ -541,11 +553,7 @@
     // north wall, z -45 (its partition has the door); the Rambam's: the hall's north end, z -45). Three rows of eight; their size, height and places, and
     // the order of the windows (WINDOW_NAMES_H: the order of the watches in I Chronicles 24 - the user's decision 197 a) - model choices.
     {
-      const nDark = new MeshBasicMaterial({ color: 0x3a2d20 });   // KNIVES_N16: lighter than before (0x17110b), so the knives read against it
-      const bladeM = new MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.85, roughness: 0.3 });
-      const handleM = new MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.8 });
-      const sheathM = new MeshStandardMaterial({ color: 0x2b1d12, roughness: 0.7 });   // KNIVES_N16: a sheath (nadan) of dark leather
-      const plugM = M2.stoneSmooth;
+      const plugM = M2.stoneSmooth.clone(); plugM.color.set(0xd8bf92);   // (אבני הסתימה - גוון אבן, שיובדלו מן השיש)
       // WINDOW_NAMES_H (fix-h, 23.11.2026 - the user: "השמות של המשמרות"): each window's watch written on a small stone plate over it, in
       // the three readings. The names - ctx2.shared.watches24 (30-courts.js: I Chronicles 24:7-18, the order of the lots). THE ORDER OF THE
       // WINDOWS - this one array, WIN_WALL: the wall as one sees it standing before it (the rows from the top, each from the left to the
@@ -582,44 +590,19 @@
         if (dir < 0) q.rotateY(Math.PI);
         return q.translate(x, y, z);
       };
-      const windows = (parent, zFace, dir) => {   // dir: +1 the niches face +z (their back toward -z)
-        const tmp = new Group(), plates = [];
-        let k = 0, bilgaAt = null;
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++, k++) {
-          const x = 2.6 + c * 1.25, y = F + 2.4 + r * 1.3, z = zFace + dir * 0.02;
-          const wi = watchAt(r, c);
-          if (plateM) plates.push(plateGeo(wi, x, y + PL_DY, zFace + dir * 0.03, dir));
-          const bilga = W24N ? W24N[wi] === "בלגה" : k === 15;   // WINDOW_NAMES_H: Bilga's by its name (until now the 16th - a model choice)
-          if (bilga) bilgaAt = [x, y];
-          if (bilga) { const p = new Mesh(new BoxGeometry(0.85, 0.85, 0.12), plugM); p.position.set(x, y, zFace + dir * 0.06); tmp.add(p); continue; }
-          const d = new Mesh(new PlaneGeometry(0.8, 0.8), nDark); d.position.set(x, y, z); d.rotation.y = dir > 0 ? 0 : Math.PI; tmp.add(d);
-          // KNIVES_N16 (the user: "הוסף סכיני שחיטה בכל חלון"): the frame is a reveal 0.3 deep; inside it two shelves, and on each shelf slaughtering knives
-          // (straight, long metal blade, a handle; some in a dark sheath) lying side by side. Their length (0.5 blade + 0.16 handle), number (3 and 2) and
-          // layout - model choices. Bilga's window (above) is shut and has none: "וחלונה סתומה".
-          for (const [fx, fy, fw, fh, fd, fz] of [[0, 0.46, 1.0, 0.12, 0.3, 0.15], [0, -0.46, 1.0, 0.12, 0.3, 0.15], [-0.46, 0, 0.12, 0.8, 0.3, 0.15], [0.46, 0, 0.12, 0.8, 0.3, 0.15], [0, -0.07, 0.8, 0.035, 0.24, 0.13], [0, -0.30, 0.8, 0.035, 0.24, 0.13]]) {
-            const f = new Mesh(new BoxGeometry(fw, fh, fd), plugM); f.position.set(x + fx, y + fy, zFace + dir * fz); tmp.add(f);
-          }
-          for (const [sy, n] of [[-0.07, 2], [-0.30, 3]]) for (let q = 0; q < n; q++) {
-            const kz = zFace + dir * (0.05 + (n === 3 ? 0.05 + q * 0.055 : 0.07 + q * 0.09));
-            const ky = y + sy + 0.0175, sx0 = x - 0.36 + ((k + q) % 2) * 0.04, sheath = (k + q) % 3 === 0;
-            const bl = new Mesh(new BoxGeometry(0.5, 0.05, 0.012), sheath ? sheathM : bladeM); bl.position.set(sx0 + 0.25, ky + 0.025, kz); tmp.add(bl);
-            const tip = new Mesh(new BoxGeometry(0.06, 0.03, 0.012), sheath ? sheathM : bladeM); tip.position.set(sx0 + 0.53, ky + 0.015, kz); tmp.add(tip);
-            if (!sheath) { const sp = new Mesh(new BoxGeometry(0.5, 0.012, 0.012), bladeM); sp.position.set(sx0 + 0.25, ky + 0.056, kz); tmp.add(sp); }   // the spine
-            const h = new Mesh(new BoxGeometry(0.17, 0.04, 0.03), handleM); h.position.set(sx0 - 0.085, ky + 0.02, kz); tmp.add(h);
-          }
-        }
-        tmp.updateMatrixWorld(true);
-        const byMat = new Map();
-        tmp.traverse((o) => { if (o.isMesh) { if (!byMat.has(o.material)) byMat.set(o.material, []); byMat.get(o.material).push(o.geometry.clone().applyMatrix4(o.matrixWorld)); } });
-        for (const [mat, list] of byMat) { const m = new Mesh(mergeGeometries(list), mat); m.userData.noPick = true; m.receiveShadow = true; parent.add(m); }
+      const windows = (parent, zFace, k) => {   // k: השיטה (KNF)
+        const [x0, px] = KNF[k], plates = [], bil = W24N ? W24N.indexOf("בלגה") : -1;   // WINDOW_NAMES_H: Bilga's by its name
+        const N = tm_knifeNiches({ cols: KNF.cols, rows: KNF.rows, px, py: KNF.py, dn: KNF.dn, up: KNF.up, names: watchAt, shut: bil >= 0 ? bil : watchAt(1, 7), marble: M2.marble, cedar: M2.cedar, stone: plugM });
+        N.G.position.set(x0, F + KNF.y, zFace + 0.012); parent.add(N.G); const bilgaAt = N.shutAt ? [x0 + N.shutAt[0], F + KNF.y + N.shutAt[1]] : null, dir = 1;
+        for (let r = 0; r < KNF.rows; r++) for (let c = 0; c < KNF.cols; c++) if (plateM) plates.push(plateGeo(watchAt(r, c), x0 + c * px, F + KNF.y + r * KNF.py + PL_DY, zFace + 0.035, dir));
         if (plateM && plates.length) { const pm = new Mesh(mergeGeometries(plates), plateM); pm.userData.noPick = true; parent.add(pm); }   // WINDOW_NAMES_H
         ctx2.labels.push({ text: "בית החליפות — ״ששם גונזים את הסכינים״ (מידות ד, ז): כ״ד חלונות, אחד לכל משמר", x: 7, y: F + 7.2, z: zFace + dir * 1.5, size: 0.9, layer: parent === ulamM ? "ulamMishnah" : parent === ulamT ? "ulamTiferet" : "ulamRambam" });
         // WINDOW_NAMES_H: on Bilga's shut stone (its plate over it says "בלגה"); until now over the windows above it, and crowding them
         ctx2.labels.push({ text: "״וחלונה סתומה״ — בלי סכינים, כי סתום", x: bilgaAt ? bilgaAt[0] : 2.6 + 7 * 1.25, y: bilgaAt ? bilgaAt[1] : F + 2.4 + 1.3, z: zFace + dir * 0.35, size: 0.3, layer: parent === ulamM ? "ulamMishnah" : parent === ulamT ? "ulamTiferet" : "ulamRambam" });
       };
-      windows(ulamM, -35, 1);          // the Mishnah's reading: on the north block's face toward the ulam
-      windows(ulamT, -45, 1);          // the Tiferet Yisrael's: in the room, on its north wall (the partition has its door)
-      windows(ulamR, -45, 1);          // the Rambam's: on the hall's north end
+      windows(ulamM, -35, "m");        // the Mishnah's reading: on the north block's face toward the ulam
+      windows(ulamT, -45, "t");        // the Tiferet Yisrael's: in the room, on its north wall (the partition has its door)
+      windows(ulamR, -45, "r");        // the Rambam's: on the hall's north end
     }
     await tm_yield();   // LOAD_SLICE_R10
     ctx2.shared.ulamWidth = { mode: "mishnah", set(m) { this.mode = m === "rambam" || m === "tiferet" ? m : "mishnah"; ulamM.visible = this.mode === "mishnah"; ulamR.visible = this.mode === "rambam"; ulamT.visible = this.mode === "tiferet"; } };
@@ -4999,10 +4982,8 @@
     // לטפס בהם. מספרן, מקומן וגודל החוליות - בחירות מודל
     {
       const LINK = 0.36, TOP = 64, BOT = 25, n = Math.round((TOP - BOT) / LINK);
-      const linkG = new TorusGeometry(0.15, 0.035, 6, 14); linkG.scale(1, 1.55, 1);
-      const mats = [];
-      for (const z of [-25, -21, 21, 25]) for (let k = 0; k < n; k++) mats.push(m4(7, TOP - (k + 0.5) * LINK, z, 0, k % 2 ? Math.PI / 2 : 0, 0));
-      const chV = instMesh(g, linkG, M2.gold, mats, false);
+      const linkG = tm_linkG(0.14, LINK / 2 + 0.036, 0.036), chV = new Group(); g.add(chV);   // PROPS_702 (shared/frag/props-kit.js): חוליות מאורכות וחלקות, אחוזות זו בזו (עד כאן טבעות בנות ארבע־עשרה צלעות). שלשלת לעצמה - פירוטה לפי מרחקה שלה
+      for (const z of [-25, -21, 21, 25]) { const mats = []; for (let k = 0; k < n; k++) mats.push(m4(7, TOP - (k + 0.5) * LINK, z, 0, k % 2 ? Math.PI / 2 : 0, 0)); instMesh(chV, linkG, M2.gold, mats, false); }
       // CHAINS_RID_502 (יוני, 10.12.2026 20:17, 319.3: ״א״): in the Tosafot RID's ulam (no ceiling - ulamCeiling "none") the chains hang from the
       // ceiling of the ulam's doorway - Tosafot RID, Yoma 52a: ״ומאי דתנן התם ושרשראות של זהב היו קבועות בתקרת האולם... נ״ל על תקרת הפתח של
       // אולם הוא אומר״: from the doorway's head (F + 40, Middot 3:7 ״גבהו ארבעים אמה״) in the front wall's thickness (x 12.5..17.5) down to a
