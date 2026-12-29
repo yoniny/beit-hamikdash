@@ -9,6 +9,7 @@
   //@@include demo-seg
   //@@include hakhel
   //@@include walk-aside
+  //@@include pilgrims
   async function buildHakhel(ctx) {
     if (typeof ark_kit !== "function") return;
     const LK = typeof MNT_LISHKA === "object" ? MNT_LISHKA : { L: 12, D: 10, X: [104.5, 221.5] }, AM = typeof MNT_AMUD === "object" ? MNT_AMUD : { x: 106, z: 8, r: 2 };

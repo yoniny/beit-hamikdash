@@ -838,7 +838,10 @@
         // 1.4.9 (3.0.0; the user, 18.11.2026: "כל ההדגמה בורחת מעבר לסיבוב"): round the column's south side, over its lowest steps, to
         // the foot of the stair, inside the chamber (until 1.4.8 the eye went on east through the stair and out of the chamber, to 4.6
         // beyond the cut, and only rose there while the light went round the column)
-        [6.2, [LUL_X, F + 3.2, LUL_Z + 1.7], [LUL_X + 1.45, F + 1.6, LUL_Z]]
+        // LUL_HEAD_702 (M-052, הסריקה הכללית): גם כאן המבט בגובה ראשו (היה F + 1.6, גובה המותניים, מפחות משתי אמות: עוד שנייה של גוף בלי ראש),
+        // והעין עוברת סביבו, שתי אמות ממנו, ולא בקו ישר - פחות מאמה מפניו
+        [5.9, [LUL_X, F + 3.2, LUL_Z + 1.7], [LUL_X + 1.45, F + 2.75, LUL_Z]],
+        [6.65, [LUL_X + 2.5, F + 3.2, LUL_Z + 1.9], [LUL_X + 1.45, F + 2.75, LUL_Z]]
       ];
       // the climb IN the built stair (sec. 4: step s at s * 30 degrees round the column, its top stepTop(s); the light on the ring r 1.45):
       // the eye on the ring RE (inside the stair's 2.3), LAG steps behind the light and EYE over its own step, looking down at the light - it
