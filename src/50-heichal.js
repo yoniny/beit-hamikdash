@@ -768,8 +768,9 @@
         read: tm_capRead,
         run(keys, caps, onEnd, events) {
           stop();
-          caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702
           keys = tm_capHold(keys, caps, SLOW);   // CAP_LAST_702
+          caps = tm_capRead(caps, keys[keys.length - 1][0] + 0.4, SLOW);   // CAP_READ_702
+          keys = tm_capHold(keys, caps, SLOW);
           const cam = ctx.camera, c = ctx.controls;
           const k0 = [0, cam ? cam.position.toArray() : keys[0][1], c && c.target ? c.target.toArray() : keys[0][2]];
           if (cam && cam.isPerspectiveCamera) { fov0 = cam.fov; setFov(66); }

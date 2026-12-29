@@ -889,7 +889,7 @@
     const V_DOWN = 4.6;
     // the times now: the way down is as long as the reading makes it (round the sovev in Rashi's) - the pouring and the bird after it
     const times = () => {
-      const A = AL(), PDn = hw(A, ways(A).down), need = PDn.len / V_DOWN + 0.6, off = Math.max(0, need - (T.pour0 - T.down0));
+      const A = AL(), PDn = hw(A, ways(A).down), need = Math.max(9.5, PDn.len / V_DOWN + 0.6), off = need - (T.pour0 - T.down0);   // POUR_WAIT_702 (M-080): גם כשהדרך קצרה (לתוספות) - שופך כשהוא מגיע; עד כאן עמד שם עשרים שניות בלי לעשות דבר. 9.5 - זמן לקרוא את שתי הכתוביות
       const T2 = Object.assign({}, T); for (const k of ["pour0", "pour1", "bird0", "st0", "st1", "melika0", "melika1", "haza0", "haza1", "mitz0", "mitz1", "end"]) T2[k] = T[k] + off;
       T2.hits = T.hits.map((v) => v + off);
       if (MK.mode === "out") { for (const k of ["haza0", "haza1", "mitz0", "mitz1", "end"]) T2[k] += 1.5; T2.hits = T2.hits.map((v) => v + 1.5); }   // MELIKA_702: בלשון השנייה - והעוף עובר ליד ימין
@@ -1057,6 +1057,7 @@
         K1.G.visible = false; d.tag1.visible = false; if (d.mz) d.mz.visible = false; d.pool.visible = false;
         for (const k of ORDER) for (const m of d.marks[k]) m.visible = false;
       }
+      if (CH.beastOnly) { K2.G.visible = false; d.bird.b.g.visible = false; CALLS.hide(); }   // BEAST_ONLY_702 (M-077): בהדגמת חטאת הבהמה אין כהן שני ואין עוף
       d.tag2.visible = K2.G.visible && t < T.bird0 + 0.9; d.tag2.position.set(K2.st.x, K2.st.y + top1, K2.st.z);   // (BIRD_SEEN_501: לא במבט הקרוב, שבו השלט מסתיר)
     };
     // ===== THE CAPTIONS and THE EYE
@@ -1080,7 +1081,9 @@
       [T.horn[0], "״וטובל אצבעו הימנית הסמוכה לגודל בדם. וסומך באצבעו הגדולה מכאן ובגודל מכאן ומחטא ויורד כנגד חדה של קרן עד שיכלה כל הדם שבאצבעו״ (רמב״ם, מעשה הקרבנות ה, ז) — ״מחצי מזבח ולמעלה״"],
       [T.horn[0] + T.gift - 0.4, "״וכשגומר הנתינה על הקרן מקנח אצבעו בשפת המזרק. ואחר כך טובל פעם שניה״ (ה, ח) — ומהלך על הסובב לקרן הבאה"],
       [T.horn[1], "הקרן השנייה — מזרחית צפונית"], [T.horn[2], "הקרן השלישית — צפונית מערבית"], [T.horn[3], "הקרן הרביעית — מערבית דרומית"],
-      [T.down0, PV7("chatat-down", "״ועל יסוד אותה הקרן שהשלים בה המתנות הוא שופך שירי הדם... זה יסוד דרומי״ (ה, י); ״שירי הדם היה שופך על יסוד דרומי״ (זבחים ה, ג)" + (SH.ramps && SH.ramps.tosafot ?  " — יורד בכבש שבמערב: ״לירידה, שבו יורדין מן המזבח להוליך בו שירים ליסוד דרומי״ (לחם שמים, בית הבחירה ב, יד)" : " — לרש״י (זבחים סד.) ״יש לו כבש קטן במזרח לפנות הימנו לסובב״, ובמערב אין; ולכן כשהגיע לקרן מערבית דרומית ״היה צריך לחזור על עקיבו״ (תוספות שם, על דברי רש״י) — חוזר סביב הסובב אל הכבש הקטן שבמזרח"))],
+      // POUR_CAP_702 (סריקת ההדגמות, M-079): הדרך לחוד, והשפיכה לחוד - בזמן שהוא שופך. עד כאן עמדו שתיהן בכתובית אחת, שבע שורות, וכיסו חצי מן התמונה בשעת השפיכה
+      [T.down0, SH.ramps && SH.ramps.tosafot ? "יורד בכבש שבמערב: ״לירידה, שבו יורדין מן המזבח להוליך בו שירים ליסוד דרומי״ (לחם שמים, בית הבחירה ב, יד)" : "לרש״י (זבחים סד.) ״יש לו כבש קטן במזרח לפנות הימנו לסובב״, ובמערב אין; ולכן כשהגיע לקרן מערבית דרומית ״היה צריך לחזור על עקיבו״ (תוספות שם, על דברי רש״י) — חוזר סביב הסובב אל הכבש הקטן שבמזרח"],
+      [T.pour0 - 4.6, PV7("chatat-down", "״ועל יסוד אותה הקרן שהשלים בה המתנות הוא שופך שירי הדם... זה יסוד דרומי״ (ה, י); ״שירי הדם היה שופך על יסוד דרומי״ (זבחים ה, ג)")],
       [T.bird0, "״חטאת העוף נעשית למטה, וחטאת בהמה למעלה. עולת העוף נעשית למעלה, ועולת הבהמה למטה״ (קינים א, א)"],
       // MELIKA_702: כל נקודת אחיזה בלשון המקור - לפי השיטה שבמתג
       [T.bird0 + 1.6, inM ? "״כיצד מולקין חטאת העוף? אוחז גפיו בשתי אצבעות ושתי רגלים בשתי אצבעות״ (זבחים סד:). רש״י: ״גוף העוף על כפו מבפנים ומכניס שני רגליה בין אצבע קטנה זרת לקמיצה ושני גפיה בין אמה לאצבע״"
@@ -1114,7 +1117,7 @@
       for (const a of B) { if (a - c > D7) c = a - D7; else if (c - a > D7) c = a + D7; C.push(c); }
       return (q, rest) => { const i = clamp((P.len - rest) / P.len * n, 0, n), w = 28; let s = 0, m = 0; for (let k = -w; k <= w; k += 4) { const j = clamp(Math.round(i + k), 0, n); s += C[j]; m++; } const a = s / m; return [Math.cos(a) * r, h, Math.min(Math.sin(a) * r, 59 - q[1])]; };
     };
-    const keys = () => {
+    const keys = (ofBird) => {
       const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = times();
       // at each horn the eye stands out beside him, on his right (the hand that gives), a little above: his arm, the horn and its edge seen
       const WY = ways(A), side = (k) => { const c = WY.corner[k], h = A.horns[k], th = Math.atan2(h[0] - c[0], h[1] - c[1]), rx = -Math.cos(th), rz = Math.sin(th), o = A.out[k];
@@ -1124,6 +1127,8 @@
       const nearH = (k) => { const c = WY.corner[k], h = A.horns[k], th = Math.atan2(h[0] - c[0], h[1] - c[1]), rx = -Math.cos(th), rz = Math.sin(th), o = A.out[k]; return [V(c[0] + rx * 2.5 + o[0] * 0.95, F + 9.9, c[1] + rz * 2.5 + o[1] * 0.95), V(h[0] + o[0] * 0.5, F + 9.15, h[1] + o[1] * 0.5)]; };
       const horn = (i, k, wide) => [[T.horn[i] - (i ? 0.8 : 0.6), ...wide], [T.horn[i] + 0.12 * T.gift, ...wide], [T.horn[i] + 0.34 * T.gift, ...nearH(k)], [T.horn[i] + 0.93 * T.gift, ...nearH(k)]];
       const low = [V(A.x0 - 8.2, F + 6.4, A.z1 + 1.6), V(A.x0 + 1.4, F - 0.6, A.z1 - 0.8)];   // (the bird's blood below the red line, the sovev over it)
+      // POUR_NEAR_702 (M-079): השפיכה אל היסוד - קרוב יותר: הכהן, פי המזרק, הדם והיסוד. בהדגמת הבהמה לבדה - קרוב עוד; כאן גם הכהן השני, המחכה, בתמונה
+      const pourV = CH.beastOnly ? [V(A.x0 - 4.6, F + 3.9, A.z1 + 0.9), V(A.x0 + 1.6, F + 1.5, A.z1 + 0.1)] : [V(A.x0 - 5.4, F + 4.7, A.z1 + 1.7), V(A.x0 + 1.4, F + 0.6, A.z1 - 0.5)];
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
       // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
       // והציפורן), והעוף מעט מעל אמצע התמונה - הכתובית למטה; wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
@@ -1136,21 +1141,23 @@
       // (בין קרן לקרן העין מלווה אותו מחוץ למזבח; עד כאן היא חתכה דרך המזבח, והוא נעלם מאחורי הפינה)
       const PR = [0, 1, 2].map((i) => hw(A, WY.round[i])), rnd = (i) => { const a = T.horn[i] + T.gift, vR = Math.max(V_ROUND, PR[i].len / (T.horn[i + 1] - T.horn[i] - T.gift - 0.1)); return follow7(PR[i], a, vR, a + 1.1, T.horn[i + 1] - 1.7, (q) => oD(q), -0.4); };
       const dn0 = follow7(PD, T.down0, V_DOWN, T.down0 + 1.2, T.pour0 - 2.0, (q, rest) => { const a = oD(q), w = sm((26 - rest) / 7); return [lerp(a[0], 1.0, w), lerp(a[1], 5.2, w), lerp(a[2], 9.5, w)]; }, -0.5), dnE = dn0[dn0.length - 1];
-      const dnK = dn0.concat([[T.pour0 - 1.55, dnE[1], dnE[2]], [T.pour0 - 1.5, ...low]]);
+      const dnK = dn0.concat([[T.pour0 - 1.55, dnE[1], dnE[2]], [T.pour0 - 1.5, ...pourV]]);
       return [...upK, ...horn(0, "se", se), ...rnd(0), ...horn(1, "ne", ne), ...rnd(1), ...horn(2, "nw", nw), ...rnd(2), ...horn(3, "sw", sw),
-        ...dnK, [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
+        ...dnK, [T.pour0 - 0.2, ...pourV], [T.bird0 - 0.2, ...(ofBird ? low : pourV)], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
     };
     // ===== START, STOP
     const W = () => SH.walk;
     const leave = () => {
       if (!CH.saved) return;
-      const sv = CH.saved; CH.saved = null; CALLS.hide();
+      const sv = CH.saved; CH.saved = null; CH.beastOnly = false; CALLS.hide();
       G.visible = false;
       if (sv.lg) sv.lg.visible = sv.labels;
       if (SH.demoHour) SH.demoHour.clear();
     };
     const finish = () => { CH.run = false; leave(); };
-    const start = () => {
+    // BEAST_ONLY_702 (סריקת ההדגמות, M-077): בתוך הדגמת חטאת הבהמה (55-tamid.js) נגמר החלק הזה לפני חטאת העוף, ולכן ההליכה, כתוביותיה וציר הזמן שלה - רק של הבהמה. עד כאן
+    // עמד בו ליד הקרן גם ״כהן — חטאת העוף״, הופיעה בסופו לשנייה אחת הכתובית ״חטאת העוף נעשית למטה...״, וציר הזמן הראה גם את שלבי העוף - שאינם מוצגים שם
+    const start = (beast) => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("chatatDemo");
@@ -1160,8 +1167,9 @@
       if (lg) lg.visible = false;
       G.visible = true;
       CH.run = true;
+      const only = CH.beastOnly = beast === true, tb = times().bird0, cut = (L) => (only ? L.filter((q) => q[0] < tb) : L);
       apply(0);
-      Wk.run(keys(), caps(), finish);
+      Wk.run(cut(keys()), cut(caps()), finish);
       return true;
     };
     const stop = () => { if (!CH.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
@@ -1594,7 +1602,7 @@
     const okeysOC = () => {
       const X = ctimesOC(), A = AL(), V = (x, y, lz) => H(A, x, y, lz), sh = X.cs - X.c0;
       const wide = [V(60.5, F + 26, A.z1 + 27), V(60.5, F + 3, A.z1 - 4)];   // the altar's south, high over the big ramp (it stands between the two corners): both corners
-      const ck = keys().filter((k) => k[0] >= X.c0 - 1e-6).map((k) => [k[0] + sh, k[1], k[2]]);
+      const ck = keys(true).filter((k) => k[0] >= X.c0 - 1e-6).map((k) => [k[0] + sh, k[1], k[2]]);
       return okeys().concat([[X.T.end + 1.4, ...wide], [X.cs - 0.6, ...wide]], ck, [[X.ce + 1.4, ...wide], [X.end, ...wide]]);
     };
     const ocapsOC = () => {

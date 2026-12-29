@@ -7104,6 +7104,15 @@
       const total = (k) => ORD[k].reduce((s2, id) => s2 + DATA.stages[id].dur, 0);
       const stageAt = (k, sec) => { let t = sec; const L = ORD[k]; for (let i = 0; i < L.length; i++) { const d = DATA.stages[L[i]].dur; if (t <= d || i === L.length - 1) return [i, clamp(t, 0, d)]; t -= d; } return [0, 0]; };
       const slowK = () => SH.demoSlow || 1;
+      // CAP_KB_702 (סריקת ההדגמות, M-078): כתוביות ההדגמה כולה ברשימה אחת, וזמן לקרוא כל אחת (shared/frag/cap-read.js) - הגבולות שביניהן זזים, והזמן והמעשה כשהיו. עד כאן עמדה
+      // הכתובית הראשונה, עם הפסוק (ארבעים מילים), ארבע שניות וחצי
+      const capLine = () => {
+        if (KB.capL) return KB.capL;
+        const o = []; let t = 0;
+        for (const id of ORD[KB.run]) { for (const q of capsOf(id)) o.push([t + q[0], q[1]]); t += DATA.stages[id].dur; }
+        const R = SH.walk && SH.walk.read;
+        return (KB.capL = fnc(R) ? R(o, t, slowK()) : o.sort((x, y) => x[0] - y[0]));
+      };
       const capK = () => {
         if (KB.cap) return KB.cap;
         const d = document.createElement("div");
@@ -7133,6 +7142,8 @@
         enterWorld();
         if (k !== "chtE") KB.whole = k;   // SCAN_501 (3): the demonstration as a whole - the chatat's last part is of "cht"
         KB.run = k; KB.t0 = performance.now(); KB.pausedAt = null; KB.last = ""; KB.seatDone = false; TM.ashOn = k === "ash"; TM.ram = k === "ash" && TM.ashKind !== "keves";   // ASHAM_700; ASH_KIND_700: כבש באשם נזיר ובאשם מצורע
+        KB.capL = null;
+        { const c0 = capLine()[0]; KB.last = c0 ? c0[1] : ""; capK().textContent = tm_en(KB.last); }   // M-077: הכתובית הראשונה מיד (עד כאן נראתה לרגע הכתובית האחרונה של החלק הקודם)
         capK().style.display = "";
         // DUMP_GROUND_700: שפך הדשן למטה, מחוץ להר הבית - העין מותרת לרדת לשם בזמן ההדגמה (כמו בהליכת עולה הרגל), ובסופה חוזר הגבול
         if (/^dsh/.test(k)) { try { const [qx, qz] = fnc(SH.deshenDumpAt) ? SH.deshenDumpAt() : (SH.deshenDump || [118, -540]), gy = fnc(SH.deshenGround) ? SH.deshenGround(qx, qz) : -30;   // DESHEN_SPOT_700
@@ -7163,12 +7174,12 @@
         if (KB.run === "cht" && sec >= Dk) {
           const C2 = SH.chatatDemo;
           stopK(true);
-          if (C2 && fnc(C2.start) && C2.start()) { KB.chain = "chtE"; KB.chainT = performance.now(); KB.chainLast = 0; }
+          if (C2 && fnc(C2.start) && C2.start(true)) { KB.chain = "chtE"; KB.chainT = performance.now(); KB.chainLast = 0; }
           return;
         }
-        const caps = capsOf(ORD[KB.run][i]);
+        const caps = capLine();
         let c = caps.length ? caps[0][1] : "";
-        for (const q of caps) if (q[0] <= s2) c = q[1];
+        for (const q of caps) if (q[0] <= sec) c = q[1];
         if (c !== KB.last) { KB.last = c; capK().textContent = tm_en(c); }   // ENGLISH_702
         if (sec > Dk + 4) stopK();
       });
@@ -7183,7 +7194,7 @@
         // DEMO_SCRUB_702: ציר הזמן - החלק שעבר, קפיצה, וכיתובי השלבים (החטאת: כל חלק והציר שלו; הדם שבאמצע - הליכה, והציר שלה)
         frac: () => { if (!KB.run) return -1; const now = KB.pausedAt != null ? KB.pausedAt : performance.now(); return clamp((now - KB.t0) / 1000 / slowK() / total(KB.run), 0, 1); },
         seek: (f) => { if (KB.run) KB.t0 = (KB.pausedAt != null ? KB.pausedAt : performance.now()) - f * total(KB.run) * 1000 * slowK(); },
-        marks: () => { if (!KB.run) return []; const Dk = total(KB.run), o = []; let t = 0; for (const id of ORD[KB.run]) { for (const q of capsOf(id)) o.push([(t + q[0]) / Dk, q[1]]); t += DATA.stages[id].dur; } return o; } });
+        marks: () => { if (!KB.run) return []; const Dk = total(KB.run); return capLine().map((q) => [q[0] / Dk, q[1]]); } });
       const api = (k) => ({ start: () => startK(k), stop: stopK, get on() { return KB.run === k; }, dur: () => total(k),
         seek(t) { if (KB.run === k) KB.t0 = (KB.pausedAt != null ? KB.pausedAt : performance.now()) - t * 1000 * slowK(); } });
       SH.olahDemo = api("olah");
