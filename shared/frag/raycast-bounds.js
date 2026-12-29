@@ -169,9 +169,29 @@
     // only once their conservative entry distance exceeds the nearest exact hit.
     // Tied hits retain the input object's order, exactly as Raycaster's stable sort.
     const entry = new Vector3();
+    // DOWN_GRID_800 (יוני, 29.12.2026: ״תוקע״; נמדד: בניית מעיין השילוח שאלה את הקרקע כארבעת אלפים פעם, וכל פעם את כל הגופים - שש שניות): בזמן hold, כשיוצאות
+    // קרניים רבות ישר למטה על אותה רשימה, הגופים מתחלקים פעם אחת למשבצות של שש עשרה אמות, וכל קרן שואלת רק את מי שתיבתו במשבצת שלה. אותן פגיעות, ואותו סדר
+    let dg = null; const DG = 16, dgKey = (a, c) => a * 65536 + c;
+    const downGrid = (objects) => {
+      if (!heldAt || objects.length < 200 || intersect.down === false) return null;
+      if (!dg || dg.held !== heldAt || dg.src !== objects || dg.n !== objects.length) dg = { held: heldAt, src: objects, n: objects.length, rays: 0, cells: null, wide: null };
+      if (++dg.rays < 6) return null;
+      if (!dg.cells) {
+        const C = dg.cells = new Map(), W = dg.wide = [];
+        for (let i = 0; i < objects.length; i++) {
+          const b = bounds(objects[i]); if (!b) { W.push(i); continue; }
+          const a0 = Math.floor(b.min.x / DG), a1 = Math.floor(b.max.x / DG), c0 = Math.floor(b.min.z / DG), c1 = Math.floor(b.max.z / DG);
+          if ((a1 - a0 + 1) * (c1 - c0 + 1) > 64) { W.push(i); continue; }
+          for (let a = a0; a <= a1; a++) for (let c = c0; c <= c1; c++) { const k = dgKey(a, c), L = C.get(k); if (L) L.push(i); else C.set(k, [i]); }
+        }
+      }
+      return dg;
+    };
     const first = (ray, objects, accept, recursive) => {
-      const candidates = [];
-      for (let i = 0; i < objects.length; i++) {
+      const candidates = [], rd = ray.ray.direction, D = !recursive && rd.x === 0 && rd.z === 0 ? downGrid(objects) : null;
+      const near = D ? D.cells.get(dgKey(Math.floor(ray.ray.origin.x / DG), Math.floor(ray.ray.origin.z / DG))) || [] : null, wide = D ? D.wide : null;
+      for (let j = 0, nj = D ? wide.length + near.length : objects.length; j < nj; j++) {
+        const i = D ? (j < wide.length ? wide[j] : near[j - wide.length]) : j;
         const o = objects[i], descend = !!(recursive && recursive.has(o)), box = descend ? null : bounds(o);
         let distance = -Infinity;   // no conservative bound: this object must be tested
         if (box) {

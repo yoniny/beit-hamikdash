@@ -21,6 +21,7 @@ order.forEach((f, i) => {
 });
 verifyHouse('rishon');   // every file of shared/ and src/slots/ was read
 out += '})();\n/**\n * @license\n * Copyright 2010-2023 Three.js Authors\n * SPDX-License-Identifier: MIT\n */\n';
+{ const { addSlices } = await import('./slices.mjs'); const r = addSlices(out); out = r.code; console.log('slices: ' + r.fns + ' builders, ' + r.yields + ' stops'); }   // PERF_800 (tools/slices.mjs)
 // optional argument: another output file (parallel work must not overwrite each other's plugin/bundle.js)
 const outFile = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'plugin', 'bundle.js');
 fs.writeFileSync(outFile, out, 'utf8');

@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { safeLines } from './safe-lines.mjs';
 import { houseText, verifyHouse } from './house-slots.mjs';
 import { houseLibPart, libText } from './lib-split.mjs';
+import { addSlices } from './slices.mjs';   // PERF_800: בנאים שנבנים במנות
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SRC = path.join(root, 'sheni', 'src');
@@ -67,7 +68,8 @@ export const joinParts = (parts) => parts.map((p) => p.text).join('') + TAIL;
 // the readable bundle: { parts, plain (joined, without the line ends " //"), code (the bundle) }
 export function assemble(dir = SRC) {
   const parts = readParts(dir);
-  const plain = joinParts(parts);
+  const sliced = addSlices(joinParts(parts)), plain = sliced.code;   // PERF_800
+  if (sliced.fns) console.log('[sheni] slices: ' + sliced.fns + ' builders, ' + sliced.yields + ' stops');
   return { parts, plain, code: safeLines(plain).code };
 }
 

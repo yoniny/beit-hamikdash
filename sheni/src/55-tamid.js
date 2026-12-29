@@ -530,9 +530,9 @@
     let W = null;
     // PERF_800: buildWorld הוא מחולל. ensure() בונה עד הסוף (כמו תמיד); TM.prepStep(ms) בונה מנה של עד ms אלפיות, ← true כשהעולם בנוי. מנה שהתחילה
     // נמשכת מאותו מקום, גם כש־ensure() נקראת באמצע
-    let Wgen = null;
+    let Wgen = null, Wn = 0;
     const ensure = () => { if (!W) { if (!Wgen) Wgen = buildWorld(); let r = Wgen.next(); while (!r.done) r = Wgen.next(); W = r.value; Wgen = null; applyGarb(); } return W; };
-    const ensureStep = (ms) => { if (W) return true; if (!Wgen) Wgen = buildWorld(); const t0 = performance.now(); for (;;) { const r = Wgen.next(); if (r.done) { W = r.value; Wgen = null; applyGarb(); return true; } if (performance.now() - t0 > (ms || 12)) return false; } };
+    const ensureStep = (ms) => { if (W) return true; if (!Wgen) Wgen = buildWorld(); const t0 = performance.now(); let t1 = t0; for (;;) { const r = Wgen.next(), n1 = performance.now(); if (n1 - t1 > 25 && window.__tmSliceLog) window.__tmSliceLog.push(["tamid", Wn, Wn + 1, Math.round(n1 - t1)]); t1 = n1; Wn++; if (r.done) { W = r.value; Wgen = null; applyGarb(); return true; } if (performance.now() - t0 > (ms || 12)) return false; } };
     TM.prepStep = ensureStep; SH.demoPrep = ensureStep;   // PERF_800: 70-ui.js (לפני הדגמה) ו־90-entry.js (בזמן פנוי אחרי הטעינה)
     // SPECIAL_ITEMS_503 (יוני, 14.12.2026: ״נעשה תפריט שמכיל את כל הפריטים שיש בה תמיד בעבודת הבוקר... דברים מיוחדים. תעשה להם תפריט.
     // ולראות אותם מקרוב, מבט אחד. כמו מה שעשית כלי המקדש בב1״): עמדת תצוגה - העתקים של כלי ההדגמה (מן העולם שלה, W.props) על שולחן אבן
@@ -1360,8 +1360,8 @@
         return f;
       };
       yield;   // PERF_800
-      for (const id of FIG_IDS) makeFig(id, "K");
-      for (const id of LEV_IDS) makeFig(id, "L");
+      for (const id of FIG_IDS) { makeFig(id, "K"); yield; }   // PERF_800: עצירה אחרי כל דמות
+      for (const id of LEV_IDS) { makeFig(id, "L"); yield; }
       // DESHEN_OUT_700 (יוני, 18.12.2026 02:26, על הוצאת הדשן: ״כן שיראו קצת בלויים״): הכהן שמוציא את הדשן - ״ופשט את בגדיו ולבש
       // בגדים אחרים והוציא את הדשן״ (ויקרא ו, ד); רש״י: ״לכך ולבש בגדים אחרים פחותין מהם״. אותה דמות של כהן, ובגדיו אפורים מעט, ובהם
       // כתמים של אפר ופיח ושוליים משופשפים. הגוון והכתמים - בחירת מודל
@@ -1427,6 +1427,7 @@
       // נקראין" (Arachin 2:6; 84:12). Three boys, a Levite's figure at 0.72, without beard (their hair a plain cap of hair) and without
       // tefillin; their age and size - model choices
       for (const id of LEV_KIDS) {
+        yield;   // PERF_800
         const f = makeFig(id, "L");
         f.g.scale.setScalar(0.72);
         f.kid = true;
@@ -1443,11 +1444,12 @@
       // officers' "not said"), four Levite guards, and Ben Bavi and Gevini - priests ("בן בביי, שם כהן", Rabbeinu Elyakim on Yoma 23a;
       // "כהן ששמו גביני", the Bartenura on Tamid 3:8), in the priests' garments without the avnet: "לפיכך לובשם ביום עבודתו ואפילו
       // שלא בשעת עבודה, חוץ מן האבנט מפני שהוא שעטנז" (the Rambam, Klei HaMikdash 8:11)
-      for (const id of ["bbv", "gev"]) { const f = makeFig(id, "K"); if (f.belt) f.belt.visible = false; }
-      for (const id of ["ihb", "gk", "gn", "gc", "gp"]) makeFig(id, "L");
+      for (const id of ["bbv", "gev"]) { const f = makeFig(id, "K"); if (f.belt) f.belt.visible = false; yield; }   // PERF_800: עצירה אחרי כל דמות
+      for (const id of ["ihb", "gk", "gn", "gc", "gp"]) { makeFig(id, "L"); yield; }
       if (KG) { const mI = KG.mLev.clone(); mI.color.setHex(0x56606e); figs.ihb.g.traverse((o) => { if (o.isMesh && o.material === KG.mLev) o.material = mI; }); }
       // INN_HOUSE_702: בעל האושפיזא (יומא יב.), בבגד בצבע אחר מן הבעלים. הצבע והמראה - בחירת מודל
       makeFig("inn", "L");
+      yield;   // PERF_800
       if (KG) { const mI = KG.mLev.clone(), mC = KG.mLevCap.clone(); mI.color.setHex(0x8a6a48); mC.color.setHex(0x4a3a2c); figs.inn.g.traverse((o) => { if (o.isMesh && o.material === KG.mLev) o.material = mI; else if (o.isMesh && o.material === KG.mLevCap) o.material = mC; }); }
       // ---- the high priest in his eight (Rambam, Klei HaMikdash 9 - 10; 10:3 "לובש המעיל. ועל המעיל האפוד והחשן וחוגר בחשב האפוד על
       // המעיל מתחת החשן... ואחר כך צונף במצנפת וקושר הציץ למעלה מן המצנפת ושערו היה נראה בין ציץ למצנפת ושם היה מניח תפלין"):

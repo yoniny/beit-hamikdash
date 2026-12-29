@@ -18,7 +18,9 @@
   //   lake: { dx, dz, rx, rz } - the natural pool the fall drops into (default { 2.0, -1.9, 3.2, 2.3 }); false - the small basin instead;
   // -> { G, mouth: {x, y, z}, basinY, pool: { y0, rim, wl, water } | null, lake: { cx, cz, rx, rz, y, center } | null, standFor(off), setBottom(y), setLit(k), roar(), tick(t), swirlMat(),
   //      clump(x, y, z, s), boulder(x, y, z, s), bush(x, y, z, s) (world coordinates), lights }
-  function tm_shiloach(ctx, o) {
+  // SLICED_800: מחולל (tm_shiloachG), כדי שאפשר יהיה לבנות את המעיין במנות (frag/sliced.js); tm_shiloach - בבת אחת, כמו תמיד
+  function tm_shiloach(ctx, o) { const it = tm_shiloachG(ctx, o); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
+  var tm_shiloachG = /*@slices*/ function* (ctx, o) {
     const tmW_ = typeof tm_water === "function" ? tm_water : (m) => m;   // WATER_420 (shared/frag/water.js; a test that loads this piece alone has none)
     const G = new Group(); G.name = o.name || "shiloachKit"; (o.parent || ctx.root).add(G);
     const yaw = o.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), S = o.scale || 1;
@@ -51,12 +53,12 @@
       const m = new Mesh(K.geo, rockM); m.castShadow = m.receiveShadow = true; G.add(noPick(m));
       return { cx, cz, rx, rz, base, top, at: K.at };
     };
-    const SPIRES = [
-      spire(0.1 * S, 2.7 * S, 2.6 * S, 2.75 * S, MY - gL(0.1 * S, 2.7 * S) + 1.7 * S, 3.3, 1, 1),   // הסלע שבו הפתח
-      spire(0.6 * S, 4.3 * S, 4.6 * S, 4.0 * S, 8.2 * S, 1.1, 1), spire(-5.2 * S, 5.0 * S, 4.2 * S, 3.7 * S, 6.4 * S, 2.7, 1), spire(6.6 * S, 5.6 * S, 4.4 * S, 3.9 * S, 7.0 * S, 4.2, 1),
-      spire(1.8 * S, 9.4 * S, 7.0 * S, 5.0 * S, 10.6 * S, 5.6, 1), spire(-10.6 * S, 7.6 * S, 4.8 * S, 4.0 * S, 4.6 * S, 6.9), spire(12.2 * S, 8.6 * S, 4.9 * S, 4.2 * S, 5.0 * S, 8.3),
-      spire(-15.6 * S, 11 * S, 4.6 * S, 4.2 * S, 3.1 * S, 9.1), spire(17.2 * S, 12 * S, 4.6 * S, 4.2 * S, 3.4 * S, 10.4)
-    ];
+    const SPIRES = []; for (const q9 of [
+      [0.1 * S, 2.7 * S, 2.6 * S, 2.75 * S, MY - gL(0.1 * S, 2.7 * S) + 1.7 * S, 3.3, 1, 1],   // הסלע שבו הפתח
+      [0.6 * S, 4.3 * S, 4.6 * S, 4.0 * S, 8.2 * S, 1.1, 1], [-5.2 * S, 5.0 * S, 4.2 * S, 3.7 * S, 6.4 * S, 2.7, 1], [6.6 * S, 5.6 * S, 4.4 * S, 3.9 * S, 7.0 * S, 4.2, 1],
+      [1.8 * S, 9.4 * S, 7.0 * S, 5.0 * S, 10.6 * S, 5.6, 1], [-10.6 * S, 7.6 * S, 4.8 * S, 4.0 * S, 4.6 * S, 6.9], [12.2 * S, 8.6 * S, 4.9 * S, 4.2 * S, 5.0 * S, 8.3],
+      [-15.6 * S, 11 * S, 4.6 * S, 4.2 * S, 3.1 * S, 9.1], [17.2 * S, 12 * S, 4.6 * S, 4.2 * S, 3.4 * S, 10.4]
+    ]) SPIRES.push(spire(...q9));   // (SLICED_800: סלע סלע)
     // ---- the small opening: a dark hollow with a lip of rock
     // ROCK_702: פתח של ממש בתוך הסלע - צינור קצר וכהה שנכנס פנימה, וסביבו שפה של סלע (עד כאן - עיגול שחור לפני הכותל)
     { const tubeG = new LatheGeometry([[0.001, 1.7], [0.16, 1.62], [0.24, 1.3], [0.28, 0.9], [0.36, 0.5]].map(([a, b]) => new Vector2(a * S, b * S)), 22).rotateX(Math.PI / 2), tp = tubeG.attributes.position, tc = []; for (let i = 0; i < tp.count; i++) { const k = 0.055 * Math.pow(Math.max(0, 1 - (tp.getZ(i) / S - 0.3) / 0.9), 1.6) + 0.004; tc.push(k, k * 0.84, k * 0.66); } tubeG.setAttribute("color", new Float32BufferAttribute(tc, 3));
@@ -245,4 +247,4 @@
     // mouth from the figure in the figure's own frame (facing +z) - { x, z } -> { x, z, yaw } in the world
     const standFor = (off) => { const ox = (off && off.x) || 0, oz = (off && off.z) || 0.9; if (!LK) { const [x, z] = W(-ox, FZ - oz); return { x, z, yaw }; } const [x, z] = W(-oz, FZ + ox); return { x, z, yaw: yaw + Math.PI / 2 }; };
     return { G, mouth: { x: mx, y: MY, z: mz }, basinY: BY, pool: POOL, lake: LAKE, standFor, setBottom, setLit, roar, tick, swirlMat, batchPlants, clump: toL(clumpL), boulder: toL(boulderL), bush: toL(bushL), lights: { torch, moon } };
-  }
+  };

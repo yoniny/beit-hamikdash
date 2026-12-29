@@ -695,6 +695,7 @@
   var cam = { mode: "orbit", inside: true, lookLock: false, roofed: false, floorY: -Infinity, decideAt: 0, ray: null, n: new Vector3(), tmp: new Vector3(), s: new Spherical(), dirs: [new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1)], up: new Vector3(0, 1, 0) };
   var ent_look = cam;   // (the name the roofed test below uses for its ray and directions)
   var ent_sol = { t: -1e9, all: [], roof: [], floor: [], door: [], walkOnly: [], doorBox: null };
+  //@@include sliced
   //@@include ray-tree
   //@@include raycast-bounds
   // NEAR_LIST_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״): בכל צעד של ההולך יוצאות כעשרים קרניים, וכל אחת שאלה שוב את כל הגופים שבבית (כאלף). בזמן הצעד (ent_solN) הרשימה היא רק של מי שתיבתו במרחק 48
@@ -5155,8 +5156,8 @@
         // PERF_800: אורות הלילה מעלים את מספר האורות אל המדרגה הגבוהה של מאגר האורות (ent_lp). התוכניות של המדרגה הזאת מהודרות בתור הרקע (ent_warm), לא בבת אחת;
         // עד שהן מוכנות - הלילה בלי שלושת האורות האלה, כמו שהיה בזמן ההידור גם עד כאן. (תוכניות העומק של הצל אינן תלויות עוד במספר האורות)
         const HI = ent_lp.TIERS[ent_lp.TIERS.length - 1];
-        ent_warm.all(HI, false, () => { F.ready = true; F.compiling = false; });
-        ent_warm.all(HI, true);
+        if (HI === ent_lp.TIERS[0]) { F.ready = true; F.compiling = false; }   // (מדרגה אחת: אותן תוכניות ביום ובלילה)
+        else { ent_warm.all(HI, false, () => { F.ready = true; F.compiling = false; }); ent_warm.all(HI, true); }
       } catch (e) { console.warn("[daytime] fire lights:", e && e.message); F.ready = true; F.compiling = false; }
       return false;
     };
@@ -5861,12 +5862,18 @@
     }
     // PERF_800: עולם ההדגמות של הבית (ctx.shared.demoPrep; בבית שני - הדמויות והכלים של סדר העבודה, שגם עמדת הכלים והקרבנות משתמשים בהם) נבנה בזמן פנוי
     // אחרי הטעינה, במנות של 8 אלפיות כשהמצלמה נחה - כך שהלחיצה הראשונה על הדגמה או על כלי אינה בונה אותו בבת אחת. window.__tmNoIdlePrep = true - בלי
-    { const idle = () => {
-        const f = ctx.shared.demoPrep; if (typeof f !== "function" || window.__tmNoIdlePrep === true) return;
-        const T = performance.now();
+    // SLICED_800: ואחריו כל הבנאים שנבנים במנות (tm_sliced: שווקים, מעיין, שמחת בית השואבה...), לפי הסדר (pri)
+    { let world = false; const idle = () => {
+        if (window.__tmNoIdlePrep === true) return;
+        const T = performance.now(), f = ctx.shared.demoPrep;
         if (document.hidden || T - ent_warm.movedAt < 400 || (ctx.shared.isFlying && ctx.shared.isFlying()) || (ctx.shared.renderHoldUntil && T < ctx.shared.renderHoldUntil)) { setTimeout(idle, 500); return; }
-        let done = true; try { done = f(8) !== false; } catch (_) { done = true; }
-        if (!done) setTimeout(idle, 50); else { ent_mark("demonstrations' world built in idle time", performance.now() - T0i, ""); try { ent_warm.all(ent_lp.TIERS[0], false); } catch (_) {} }   // (התוכניות של החומרים שלו - בתור הרקע, לא בבת אחת)
+        const next = (what) => { ent_mark(what + " built in idle time", performance.now() - T0i, ""); try { ent_warm.all(ent_lp.TIERS[0], false); } catch (_) {} setTimeout(idle, 200); };   // (התוכניות של החומרים שלו - בתור הרקע, לא בבת אחת)
+        if (!world) {
+          let done = true; if (typeof f === "function") { try { done = f(8) !== false; } catch (_) { done = true; } }
+          if (!done) { setTimeout(idle, 40); return; } world = true; if (typeof f === "function") { next("demonstrations' world"); return; }
+        }
+        const L = (tm_sliced.list || []).filter((g) => !g.done && g.pri >= 0).sort((p, q) => q.pri - p.pri)[0]; if (!L) return;
+        if (L.step(8)) next(L.id); else setTimeout(idle, 40);
       }, T0i = performance.now();
       setTimeout(idle, 6000); }
     // CLIP_WARM_LATER_700: ההידור עם החיתוך המקומי - עכשיו, ברקע: כשהדף גלוי, ואין תעופה. אותן קריאות כמו בטעינה
@@ -5878,8 +5885,7 @@
         // PERF_800: בתור הרקע (ent_warm) - עד שתי תוכניות בכל רגע, ולא כולן בבת אחת; ואחריהן המדרגה הגבוהה של האורות (אורות הלילה וההדגמות)
         const tw = performance.now(), HI = ent_lp.TIERS[ent_lp.TIERS.length - 1];
         ent_warm.all(ent_lp.TIERS[0], true, () => ent_mark("clip variants (after the overlay)", performance.now() - tw, ((renderer.info && renderer.info.programs) || []).length + " programs"));
-        ent_warm.all(HI, false, () => ent_mark("high light tier (after the overlay)", performance.now() - tw, ((renderer.info && renderer.info.programs) || []).length + " programs"));
-        ent_warm.all(HI, true);
+        if (HI !== ent_lp.TIERS[0]) { ent_warm.all(HI, false, () => ent_mark("high light tier (after the overlay)", performance.now() - tw, ((renderer.info && renderer.info.programs) || []).length + " programs")); ent_warm.all(HI, true); }
       };
       setTimeout(go, 1500);
     }

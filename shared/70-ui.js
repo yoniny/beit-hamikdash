@@ -3903,9 +3903,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // בלחיצה על הדגמה הכתובית מוצגת מיד, ורק אחרי שהדפדפן צייר אותה (תמונה אחת) ההדגמה נבנית. window.__tmNoDemoDefer = true - בלי
           pb.addEventListener("click", () => {
             const demo = gname === "הדגמות" || tmDemoT.has(it.t) || (typeof it.action === "function" && /הדגמה/.test(String(it.t || "")));
-            if (!demo || window.__tmNoDemoDefer === true || document.hidden || typeof requestAnimationFrame !== "function") { tmRun(); return; }
+            const needs = (tm_sliced.list || []).filter((f) => !f.done && f.need && f.need(String(it.t || "")));   // SLICED_800: מה שהמקום הזה צריך, ועוד לא נבנה
+            if (!(demo || needs.length) || window.__tmNoDemoDefer === true || document.hidden || typeof requestAnimationFrame !== "function") { tmRun(); return; }
             if (pb.__tmWait) return; pb.__tmWait = true;
-            const MSG = "מכין את ההדגמה…", toast = document.getElementById("toast");
+            const MSG = demo ? "מכין את ההדגמה…" : "מכין את המקום…", toast = document.getElementById("toast");
             if (toast) { toast.textContent = MSG; toast.classList.add("show"); }
             let ran = false;
             const go = () => {
@@ -3920,7 +3921,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             // שהבנייה לא תתארך. אחר כך ההדגמה עצמה
             const prep = () => {
               const f = ctx.shared.demoPrep; let done = true;
-              if (typeof f === "function") { try { done = f(30) !== false; } catch (_) { done = true; } }
+              if (demo && typeof f === "function") { try { done = f(30) !== false; } catch (_) { done = true; } }
+              if (done) { const g = needs.find((q) => !q.done); if (g) done = g.step(30) && !needs.some((q) => !q.done); }
               if (done) { if (held) ctx.shared.renderHoldUntil = 0; go(); } else { if (!held) { held = true; } ctx.shared.renderHoldUntil = performance.now() + 4000; setTimeout(prep, 0); }
             };
             let held = false;

@@ -1076,8 +1076,11 @@
       const RP = SH.chuldaRamp || { z0: 335, zf: 364.5, yf: -28, yAt: (z) => -28 * Math.min(1, Math.max(0, (z - 335) / 29.5)) };
       const PATH = [[0, RP.zf + 1], [-5, RP.zf + 5], [-18, RP.zf + 9]].concat([[-6, 440], [-26, 468], [-58, 492], [-92, 512], [-122, 526], [-138.5, 531.5]].filter((q) => q[1] > RP.zf + 12));   // CHULDA_LONG_420: the ramp (an amah in three) ends at z 498 now - a gentle turn at its foot (the curve swung 8 amot off the ramp's side, into the air)   // SHILOACH_WEST_B2: from the southern ramp's foot south and south-west, down the valley, to the spring
       const streamTo = (yb) => { const SP = SHL.SP; if (SHL.kit) { SHL.kit.setBottom(yb); return; } if (!SP.st) return; const h = Math.max(0.05, SP.y - yb); SP.st.position.set(SP.x, yb + h / 2, SP.zT); SP.st.scale.y = h; };   // SHILOACH_KIT_B2: the kit's fall
-      const buildPool = () => {
-        if (built) return;
+      // SLICED_800: נבנה במנות, בזמן פנוי אחרי הטעינה (frag/sliced.js), ואינו מוצג עד שהעין מתקרבת או שההדגמה מתחילה (SG.visible, seen) - בדיוק כמו קודם; גבול המצלמה יורד
+      // אל העמק רק אז. בנייה בבת אחת, כשהעין התקרבה, הקפיאה את החלון עד ארבע שניות: כל נקודה של הסלע שואלת את גובה הקרקע (DOWN_GRID_800, raycast-bounds.js)
+      let seen = false; const seePool = () => { if (seen) return; buildPool(); seen = true; SG.visible = true; if (!(typeof SH.camLow === "number" && SH.camLow <= Y0 - 3)) SH.camLow = Y0 - 3; };   // SHILOACH_WEST_B2: the eye (and the walk mode) may go down into the valley, to the spring
+      SG.visible = false;
+      const buildPool = tm_sliced("shiloach", /*@slices*/ function* () {
         built = true;
         try { const D0 = buildDemo(); SHL.offF = measure(D0, ARM.fill, FILL_LEAN, 0); SHL.offP = measure(D0, ARM.pour, POUR_LEAN, TILT); } catch (e) { console.warn("[shiloach]", e && e.message); }
         // the spring's mouth (the user, 01:56, over the picture of the pouring: "הוא לא מוזג לתוך הספל למה" - and a flask held over a pool
@@ -1091,7 +1094,7 @@
         // cliff, the small opening, the fall, the basin, the great pool, the green, the lights and the roar - one build for both houses
         // (tm_shiloach). Until now here: the pool's walls and water, a block of stone with a spout, a stone basin and a thin stream, a
         // hillside of rough rocks with a cave of churning water over the opening (SPRING_CAVE_B2), boulders, ferns and the rill
-        SHL.kit = tm_shiloach(ctx2, { x: SP.x, z: SP.z, mouthY: SP.y, yaw: 0, ground: (x, z) => groundY(x, z, 20), parent: SG, seed: 5507, name: "shiloachSpring",
+        SHL.kit = yield* tm_shiloachG(ctx2, { x: SP.x, z: SP.z, mouthY: SP.y, yaw: 0, ground: (x, z) => groundY(x, z, 20), parent: SG, seed: 5507, name: "shiloachSpring",
           basinY: SP.base, meetY: gy + offF.y, basinDz: 0.55, fallZ: SP.z - SP.zT, pool: null, lake: { dx: SHL.POOL[0] - SP.x, dz: SHL.POOL[1] - SP.z, rx: 3.2, rz: 2.3 },   // NATURAL_POOL_B2 (decision 122 b): the fall drops into a natural pool; the walled pool of before - gone
           lights: { torch: 46, moon: 20 }, sfx: (n, op) => { if (typeof SH.sfx === "function") SH.sfx(n, op); }, roar: { name: "water", dur: 4.5, gain: 3.2 } });
         SHL.kit.batchPlants();
@@ -1102,7 +1105,6 @@
         try { (SH.flyPoints = SH.flyPoints || {}).shiloachSpring = { pos: [-150, -26, 500], target: [-131, -51.5, 540], walk: [SP.x + 2, SP.z - 8, Math.atan2(-1.5, 8.3)] }; } catch (_) {}
         Y0 = SHL.kit.pool ? SHL.kit.pool.y0 : gy;
         SP.base = SHL.kit.basinY;
-        if (!(typeof SH.camLow === "number" && SH.camLow <= Y0 - 3)) SH.camLow = Y0 - 3;   // SHILOACH_WEST_B2: the eye (and the walk mode) may go down into the valley, to the spring
         SHL.springLight = SHL.kit.lights.torch;
         streamTo(SP.base);
         { const KT = SHL.kit, cam = ctx2.camera, V3 = new Vector3(SP.x, SP.y, SP.z);
@@ -1124,12 +1126,12 @@
         pm.receiveShadow = true; SH.shiloachPath = pm;   // IR_SHENI_702: כשבתי ירושלים מוצגים - השדרה המרוצפת במקומו
         SG.add(pm);
         SG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
-      };
+      }, { ctx: ctx2, hold: true, need: (t) => /השילוח|שערי חולדה|ירושלים — הבתים/.test(t) });
       // LAZY_SPRING_B2 (release, 22.11.2026 - check.sh: the Second Temple's loading slower): the spring, its pool and path, and the demonstration's
       // figures (measured for the arm's reach; 104 in the procession now) are built when the eye comes within 300 amot of the spring, or when
       // the demonstration starts - not on the first frame
       const nearSpring = () => { const c = ctx2.camera; if (!c) return false; const dx = c.position.x - SHL.SP.x, dz = c.position.z - SHL.SP.z; return dx * dx + dz * dz < 300 * 300; };
-      if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (!built && fnc(SH.floorY) && nearSpring()) { try { buildPool(); } catch (e) { console.warn("[shiloach]", e && e.message); built = true; } } });
+      if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (!seen && fnc(SH.floorY) && nearSpring()) { try { seePool(); } catch (e) { console.warn("[shiloach]", e && e.message); seen = built = true; } } });
       (ctx2.labels = ctx2.labels || []).push({ text: "מעיין השילוח", x: SHL.POOL[0], y: -45, z: SHL.POOL[1], size: 4 });
       // ---- the demonstration's people: the priest of the water and two with trumpets (the kit's priest; his arms and feet move)
       const FIG = (() => {
@@ -2168,7 +2170,7 @@
       ];
       // the legs, the timeline and the floor tables (built once the spring is there; again if the altar's place moved)
       const prime = () => {
-        buildPool();
+        seePool();
         const key = altDz() + "," + (SH.altarMeasures ? SH.altarMeasures.mode : "") + "," + (SHL.offP ? SHL.offP.x : 0);
         if (!SHL.L || SHL.Lkey !== key) {
           SHL.L = mkLegs(); SHL.Lkey = key;
@@ -2193,7 +2195,7 @@
         const sv = SHL.saved;
         if (sv && sv.lg) sv.lg.visible = sv.labels;
         if (sv && sv.view && SH.viewLimits) SH.viewLimits.back(sv.view);   // the view's limits as they were
-        if (SHL.kit) SH.camLow = Y0 - 3; else delete SH.camLow;   // SHILOACH_WEST_B2: the valley stays open to the eye once the spring is built
+        if (seen) SH.camLow = Y0 - 3; else delete SH.camLow;   // SHILOACH_WEST_B2: the valley stays open to the eye once the spring is built
         SHL.saved = null;
       };
       // EZN_GATE_G: the women's court's eastern gate - "הגיעו לשער היוצא ממזרח" (Sukkah 5:4). If its two gold leaves stand less than 1.1 radian
@@ -5878,7 +5880,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const tmSrgb = (t) => { t.colorSpace = SRGBColorSpace; return t; };   // (מרקמי בד הציור ב־sRGB, כמו של המודל עצמו: בלעדיו הצבעים דהויים)
       const SK = new Group(); SK.name = "shukYerushalayim"; SK.visible = false; SK.userData.noWarp = true; ctx2.root.add(SK);   // (מחוץ להר: ההזזה (WARP) של העזרות אינה שלהם - 58-warp.js)
       ctx2.layers = ctx2.layers || {}; ctx2.layers.shukYerushalayim = SK;
-      const SKO = SH.shukOpt = { ptm: "butchers", elyon: "wash", built: false, set(k, v) { this[k] = v; apply(); return v; }, spots: {} };
+      const SKO = SH.shukOpt = { ptm: "butchers", elyon: "wash", get built() { return build.done; }, set(k, v) { this[k] = v; apply(); return v; }, spots: {} };
       const LBLS = [
         ["all", "שווקי ירושלים", 250, -232, 4.2, 12],
         ["rok", "הרקחים", 185, -244, 2.4, 9],
@@ -5895,8 +5897,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         parts.wash.visible = SKO.elyon !== "quiet";
         if (ctx2.requestRender) ctx2.requestRender();
       };
-      const build = () => {
-        SKO.built = true;
+      // SLICED_800: נבנה במנות, בזמן פנוי אחרי הטעינה, או בלחיצה עם כתובית (frag/sliced.js) - בבת אחת הוא הקפיא את החלון עד שש שניות
+      const build = tm_sliced("shuk", /*@slices*/ function* () {
         const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o || {}));
         const mStone = (M2 && M2.stone) || std(0xc2b08e), mStoneD = (M2 && M2.stoneLight) || std(0xa8977a), mWood = (M2 && M2.cedar) || std(0x7a5a3a), mWoodD = std(0x4e3826), mRoof = (M2 && M2.cedar) || std(0x9c8a6c), mDark = std(0x231c17, { roughness: 1 });   // SHUK_REAL_503: אבן הגזית והארז של המודל עצמו (מרקמיהם לפי אמות העולם)
         const mClay = std(0x9b5a3a), mBronze = std(0x8c6a32, { metalness: 0.7, roughness: 0.4 }), mGold = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
@@ -5906,7 +5908,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const mSpice = [0xb5462a, 0xd9a520, 0x6b4a2a, 0x5f7a3a].map((c) => std(c));
         const mGlow = new MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff6a10, emissiveIntensity: 1.2 });
         // כל גובה מן הקרקע המוצגת (רשת השטח עצמה), נקרא לפני שדבר מן השוק עומד
-        const gAt = (x, z) => { const y = groundAt(x, z, 40, NaN); return isFinite(y) ? y : -28; };
+        const triG = tm_terrainTri(ctx2, 220), gAt = (x, z) => { const y = triG(x, z); return isFinite(y) ? y : -28; };   // SLICED_800: משולשי הרשת עצמם, בלי קרניים (נבדק: אותם גבהים)
         const solid = {}, goods = {};
         const addTo = (bag, m, q) => { (bag.get(m) || bag.set(m, []).get(m)).push(q); };
         const S = new Map(), Gd = new Map(), Bu = new Map(), Wo = new Map(), Wa = new Map();
@@ -5982,7 +5984,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           return mergeGeometries(out);
         })();
         const hank = (bag, x, y, z, k, hanging) => { const q = hankG.clone(); if (!hanging) q.rotateZ(Math.PI / 2).translate(0.31, 0.04, 0); q.rotateY((k % 3) * 0.2 - 0.2); addTo(bag, mHank[k % 4], q.translate(x, y, z)); };
-        const flush = (bag, par, pick) => { for (const [m, qs] of bag) { const o = new Mesh(tm_mgS(qs), m); o.castShadow = true; o.receiveShadow = true; if (!pick) o.userData.noPick = true; par.add(o); } };
+        const flush = function* (bag, par, pick) { for (const [m, qs] of bag) { const o = new Mesh(tm_mgS(qs), m); o.castShadow = true; o.receiveShadow = true; if (!pick) o.userData.noPick = true; par.add(o); yield; } };
         // ---- הריצוף: רצפת אבן שהולכת אחרי הקרקע (כל קודקוד 0.2 מעליה), ושפתה אבן שפה נמוכה
         // (שני חלקים: הרחוב ושתי שורות החנויות שבו, ושוק הבהמות בקצהו המזרחי - שנוסף אחרון: הגבהים שלמטה
         // נקראים מן הקרקע, לא ממנו)
@@ -6165,10 +6167,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         { const mHay = std(0xc9a85a, { roughness: 1 }); SKO.hay = [[358.5, -288.5], [359.5, -269.5], [338.6, -255.8]]; for (const [hx, hz] of SKO.hay) addTo(Gd, tm_strawM(), tm_ringBody([[1.25, 0], [1.12, 0.1], [0.92, 0.28], [0.62, 0.42], [0.3, 0.5], [0.02, 0.52]], 26, (a, u) => 1 + 0.1 * Math.sin(3 * a + hx) + 0.06 * Math.sin(7 * a + hz + u * 5), (p) => { p[2] *= 0.8; }, [2.6, 1]).translate(hx, gAt(hx, hz) + 0.05, hz)); }   // GOODS_702
         box(S, mStone, 353, 361, gAt(357, -257) - 0.6, gAt(357, -257) + 0.8, -257.6, -256.6); box(S, mWater, 353.2, 360.8, gAt(357, -257) + 0.7, gAt(357, -257) + 0.74, -257.45, -256.75);
         box(S, mWater, 340.2, 347.8, gAt(344, -283) + 0.7, gAt(344, -283) + 0.74, -284.3, -283.2);
-        flush(S, SK, true); flush(Gd, SK, false);
-        const Bg = new Group(); Bg.name = "shukButchers"; SK.add(Bg); flush(Bu, Bg, false);
-        const Wg = new Group(); Wg.name = "shukWool"; SK.add(Wg); flush(Wo, Wg, false);
-        const Ag = new Group(); Ag.name = "shukLaunderers"; SK.add(Ag); flush(Wa, Ag, false);
+        yield* flush(S, SK, true); yield* flush(Gd, SK, false);
+        const Bg = new Group(); Bg.name = "shukButchers"; SK.add(Bg); yield* flush(Bu, Bg, false);
+        const Wg = new Group(); Wg.name = "shukWool"; SK.add(Wg); yield* flush(Wo, Wg, false);
+        const Ag = new Group(); Ag.name = "shukLaunderers"; SK.add(Ag); yield* flush(Wa, Ag, false);
         // PERF_800 (יוני, 29.12.2026: ״במצב הליכה לא יכנס לתוך ברכות המים של הכובסים״): מעל כל שוקת גוף שאינו נראה, להליכה בלבד - מחסום (walkBarrier), כמו גדר: אין
         // מטפסים עליו ואין קופצים מעליו. הוא בקבוצת הכובסים, ולכן קיים רק כשהשקתות מוצגות
         { const cl = ctx2.camera && ctx2.camera.layers, bm = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide });
@@ -6305,8 +6307,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         SKO.spots.upperY = UY; SKO.spots.groundY = gAt(250, -232);
         for (const o of SKO.pave) SK.add(o);
         apply();
-      };
-      SKO.build = () => { if (!SKO.built) { try { build(); } catch (e) { console.warn("[shuk] build", e && e.message); } } };
+      }, { ctx: ctx2, need: (t) => /^שווקי ירושלים/.test(t) });
+      SKO.build = () => { build(); };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (SK.visible && !SKO.built) SKO.build(); });
       // המתג (כפתור במודל) סמוך לפינה הצפונית־מזרחית של ההר
       SH.modelButtons = SH.modelButtons || [];
