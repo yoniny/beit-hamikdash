@@ -6120,7 +6120,7 @@
         const SMK_T = [0, 2.6, 5.0, 7.6], SMK_TOP = F + 38.4, smokeC = smokeM.clone();
         { let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
           const onWall = () => { const q = rnd() * 4, v = rnd(); return q < 1 ? [-63.8, -8.6 + v * 17.2] : q < 2 ? [-47, -8.6 + v * 17.2] : [-63.8 + v * 16.8, q < 3 ? -8.6 : 8.6]; };
-          const put = (n, f) => { for (let i = 0; i < n; i++) { const o = f(i, n), m = new Sprite(o.k === 0 ? smokeC : smokeM); m.raycast = () => {}; m.userData.noPick = true; m.renderOrder = 8; m.visible = false; KKG.add(m); SMK.push(Object.assign({ m }, o)); } };
+          const put = (n, f) => { for (let i = 0; i < n; i++) { const o = f(i, n), m = new Sprite((o.k === 0 ? smokeC : smokeM).clone()); m.raycast = () => {}; m.userData.noPick = true; m.renderOrder = 8; m.visible = false; KKG.add(m); SMK.push(Object.assign({ m }, o)); } };
           put(56, (i, n) => ({ k: 0, d: i / n, r: 0.9 + rnd() * 0.5, a: rnd() * 6.28 }));
           put(36, () => ({ k: 1, d: rnd() * 0.9, r: 2.6 + rnd() * 1.8, to: [-64 + rnd() * 17.2, SMK_TOP - rnd() * 2.6, -8.8 + rnd() * 17.6] }));
           put(44, (i, n) => { const w = onWall(); return { k: 2, d: rnd() * 0.8, r: 2.4 + rnd() * 1.4, w, y: SMK_TOP - 1.5 - (SMK_TOP - F - 3) * Math.pow((i + rnd()) / n, 0.8) }; });
@@ -6174,7 +6174,8 @@
             [I.hp1 + 2.6, IC[0], [-58.5, E(-58.5, 35), -es * 1.5]], [I.hp1 + 5.0, IC[0], [-59, E(-59, 34), -es * 2]], [I.hp1 + 8.0, IC[0], IC[1]]].concat(
             // EYE_FOLLOW_OUT_700 (הסריקה: 5.5 שניות בלי תנועה - הוא יוצא מן התמונה בדרכו אל הפרוכת, והמבט נשאר על האבן): משעה שהוא מגיע
             // אל הפרוכת העין פונה אחריו, אל המקום שבו הוא יוצא, עד שהיא יוצאת אחריו
-            (I.out[1] && tc - I.out[1][0] > 1 && I.out[1][0] > I.hp1 + 2.5) ? [[I.out[1][0], IC[0], IC[1]], [tc, IC[0], [E0[0] - 0.3, E(E0[0], 1.8), E0[1]]]] : [[tc, IC[0], IC[1]]],
+            // KK_VEIL_702: העין הולכת אחריו משעה שהוא פונה לצאת
+            (() => { const R = [[I.wt1 - 0.4, IC[0], [KKX.stand, E(KKX.stand, 1.9), 0]]]; for (let q = I.wt1; q < tc - 0.2; q += 0.45) { const z = at(I.out, q); R.push([q, IC[0], [z[1], E(z[1], 1.9), z[2]]]); } const z = at(I.out, tc); R.push([tc, IC[0], [z[1], E(z[1], 1.9), z[2]]]); return R; })(),
             [[tc + 0.05, HK[1], HK[2]]]);
           const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
           void IA; KEYS[k] = K.filter((q) => q[0] < (gap ? 13.4 : tCut - 0.1)).concat(FK7, inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
@@ -6185,7 +6186,7 @@
         const corr7 = (o) => o;
         const kkUI = () => ctx2.ui || null;
         const kkReset = () => {
-          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; smokeM.opacity = 0; if (SMK.length) SMK[0].m.material.opacity = 0; for (const m of POW) m.visible = false; for (const G of GRAINS) G.m.visible = false; handful.scale.set(1, 0.6, 1);
+          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; for (const P of SMK) { P.m.visible = false; P.m.material.opacity = 0; } for (const m of POW) m.visible = false; for (const G of GRAINS) G.m.visible = false; handful.scale.set(1, 0.6, 1);
           if (props) { props.r.visible = true; props.l.visible = true; if (props.heap) props.heap.visible = true; }
           if (Y.cloudOff) { Y.cloudOff = false; const U = kkUI(); if (U && typeof U.setCloud === "function") U.setCloud(true); }
         };
@@ -6203,9 +6204,22 @@
           const hfOn = t >= I.pl1 + 2.0 && t < I.pour + I.pd;   // POWDER_700: until the last of it has run out
           handful.visible = hfOn;
           const s = t - (I.hp1 - 1.3), s0 = Math.max(s, Math.min(0.3, (t - I.pour - 0.6) * 0.15)), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];   // (s0 - בשעת הצבירה: עשן דק, נמוך)
-          smokeC.opacity = smokeM.opacity = s0 > 0 ? 0.95 * Math.min(1, s0 / 0.6) : 0;
+          const op0 = s0 > 0 ? 0.95 * Math.min(1, s0 / 0.6) : 0;
           // (כשהעין בתוך קודש הקדשים - בלי בדיקת עומק: הכתלים חתכו את הפתיתים שאצלם בקו ישר; מבחוץ - עם בדיקה, שלא ייראו דרך הפרוכת)
-          { const cx = ctx2.camera ? ctx2.camera.position.x : 0, inn = cx < -46 && cx > -65; if (smokeM.depthTest === inn) { smokeM.depthTest = !inn; smokeM.needsUpdate = true; } }
+          const cam7 = ctx2.camera ? ctx2.camera.position : null, inn = !!cam7 && cam7.x < -46 && cam7.x > -65;
+          // KK_VEIL_702 (סריקה, D-013): כשהבית מלא עשן נראו עשרים שניות של לובן בלבד - לא הכהן, לא המחתה ולא ההליכה לאחור. עכשיו העשן שבין העין לבינו דק, ומאחוריו הוא מלא כמו שהיה (לכל פתית
+          // האטימות שלו), והעין הולכת אחריו עד הפרוכת. מידת הדקות - בחירת מודל
+          const veil = inn ? Math.min(1, Math.max(0, (t - (I.hp1 + 6.6)) / 1.6)) : 0, vP = t >= I.wt1 ? at(I.out, t) : [0, ST, 0], vx = cam7 ? vP[1] - cam7.x : 0, vy = cam7 ? FY(vP[1], vP[2]) + 1.7 - cam7.y : 0, vz = cam7 ? vP[2] - cam7.z : 0, vL = Math.hypot(vx, vy, vz) || 1;
+          const thin = (m, z2) => {
+            let q = 1, back = false;
+            if (veil > 0) {
+              const dx = m.position.x - cam7.x, dy = m.position.y - cam7.y, dz = m.position.z - cam7.z, al = (dx * vx + dy * vy + dz * vz) / vL, la = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - al * al));
+              const nr = Math.min(1, Math.max(0, (vL + 0.9 - al) / 0.9)), sd = Math.min(1, Math.max(0, (0.4 * z2 + 1.1 - la) / 2.0));   // לפניו; ובקו שבינו לבין העין
+              back = nr <= 0 && sd > 0; q = 1 - 0.84 * veil * nr * nr * (3 - 2 * nr) * sd * sd * (3 - 2 * sd);
+            }
+            m.material.opacity = op0 * q;
+            const dt = !inn || back; if (m.material.depthTest !== dt) m.material.depthTest = dt;   // (מה שמאחוריו - אינו נצבע עליו)
+          };
           // SMOKE_STAFF_701
           const RISE = 2.6, ez3 = (u) => u * u * (3 - 2 * u), cl1 = (u) => Math.min(1, Math.max(0, u));
           for (const P of SMK) {
@@ -6213,7 +6227,7 @@
             if (P.k === 0) {   // העמוד: ראשו עולה עד התקרה, והפתיתים שבו עולים ואינם פוסקים
               const f = (((s / RISE + P.d) % 1) + 1) % 1, top = cl1(s0 / RISE);
               P.m.visible = s0 > 0 && f <= top;
-              if (P.m.visible) { const w = 0.1 + 0.28 * f, z2 = 0.7 + P.r * 1.5 * f + 0.3; P.m.position.set(ho[0] + Math.sin(P.a + s * 1.3) * w, ho[1] + (SMK_TOP - ho[1]) * f, ho[2] + Math.cos(P.a + s * 1.1) * w); P.m.scale.set(z2, z2 * 1.5, 1); }
+              if (P.m.visible) { const w = 0.1 + 0.28 * f, z2 = 0.7 + P.r * 1.5 * f + 0.3; P.m.position.set(ho[0] + Math.sin(P.a + s * 1.3) * w, ho[1] + (SMK_TOP - ho[1]) * f, ho[2] + Math.cos(P.a + s * 1.1) * w); P.m.scale.set(z2, z2 * 1.5, 1); thin(P.m, z2); }
               continue;
             }
             const u = s1 > 0 ? cl1((s1 - P.d) / (P.k === 1 ? 2.2 : P.k === 2 ? 3.0 : 2.6)) : 0, e = ez3(u);
@@ -6223,7 +6237,7 @@
             if (P.k === 1) P.m.position.set(ho[0] + (P.to[0] - ho[0]) * e, SMK_TOP + (P.to[1] - SMK_TOP) * e, ho[2] + (P.to[2] - ho[2]) * e);
             else if (P.k === 2) P.m.position.set(P.w[0], SMK_TOP + (P.y - SMK_TOP) * e, P.w[1]);
             else P.m.position.set(P.w[0] + (P.to[0] - P.w[0]) * e, P.to[1], P.w[1] + (P.to[2] - P.w[1]) * e);
-            P.m.scale.set(z2, z2 * 0.82, 1);
+            P.m.scale.set(z2, z2 * 0.82, 1); thin(P.m, z2);
           }
           // he
           if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }
