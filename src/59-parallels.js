@@ -1235,7 +1235,7 @@
         return [
           { pts: [[91.6, 0], [91.7, 0]], t: [0, 0.1], near: 7, endYaw: Math.PI / 2 },   // in the gate, behind the two with trumpets
           { pts: [[91.7, 0], [98, 0], [106, 0], [226.5, 0]], t: [T.walk0 + 0.5, T.out1 + 0.5], near: 7, endYaw: -Math.PI / 2 },   // his face to the west there
-          { pts: [[226.5, 0], [229.5, 0], [240.5, 0], [243, 74], [160, 97], [-90, 97], [-104, 80], [-112, 40], [-140, 4], [-149.5, 0]], t: [T.decl1 + 0.2, T.east1], near: 4, proc: true },   // round the outer court and the inner one, to the west gate (RAMP13_420: down the outer gate's ramp to its foot, x 238.5, before turning; south of the inner gates' ramps' feet, z 90.5, and round the inner court's corner)
+          { pts: [[226.5, 0], [229.5, 0], [240.5, 0], [243, 74], [160, 97], [-90, 97], [-104, 80], [-112, 40], [-132, 1.4], [-149.5, 0]], t: [T.decl1 + 0.2, T.east1], near: 4, proc: true },   /* LIB_FLOW_702 (M-117): אל השער המערבי ישר, דרך אמצעו (עד כאן באלכסון, והמלווים נדחקו אל פתחו ברגע אחד) */   // round the outer court and the inner one, to the west gate (RAMP13_420: down the outer gate's ramp to its foot, x 238.5, before turning; south of the inner gates' ramps' feet, z 90.5, and round the inner court's corner)
           { pts: [[-149.5, 0], [-233.5, 0]], t: [T.east1, T.steps1], stairs: [0, -28], proc: true },   // RAMP13_420: down the ramp (was 28 amot of stairs)
           { pts: V, t: [T.steps1, T.path1], terrain: true, proc: true },
           { pts: [V[V.length - 1], standF()], t: [T.path1, T.rim1], terrain: true, endYaw: standYaw() },   // his face to the fall
@@ -1243,7 +1243,7 @@
           { pts: [[-233.5, 0], [-149.5, 0]], t: [T.backS, T.back1], stairs: [-28, 0], proc: true },
           // RAMP13_420: round the inner court's south-western corner (its podium x -98.5..98.5, z -72.5..72.5 - until now the way cut across it)
           // and along z 97, south of the feet of the south gates' ramps (18 amot out, to z 90.5 - 30-courts.js), to the foot of the eastern one
-          { pts: [[-149.5, 0], [-140, 4], [-112, 40], [-104, 80], [-90, 97], [36, 97], [40, 94]], t: [T.back1 + 0.1, T.wg0], near: 4, proc: true },   // the procession with him, south of the inner court
+          { pts: [[-149.5, 0], [-132, 1.4], [-112, 40], [-104, 80], [-90, 97], [36, 97], [40, 94]], t: [T.back1 + 0.1, T.wg0], near: 4, proc: true },   // the procession with him, south of the inner court
           { pts: [[40, 94], [40, 90.5], [40, 72.5], [40, 71]], t: [T.wg0, T.wg1], steps: [[90.5, 0], [72.5, 6]], endYaw: Math.PI },   // up the gate's ramp, his face into the court
           { pts: [[40, 71], [40, 66], [46, 60], AW(57.0, 44.5)], t: [T.blow1, T.in1], near: 7 },
           { pts: [AW(57.0, 44.5), AW(57.0, yose() ? 15.5 : 13.5)], t: [T.in1, T.ramp1], ramp: true },
@@ -1428,14 +1428,19 @@
         const onWay = (q) => !!q && (q.proc || q.stairs || q.terrain);
         const dirS = (i, q, L) => (q < 0 && onWay(WS[i - 1]) ? along(WS[i - 1].pts, 1)[2] : q > L && onWay(WS[i + 1]) ? along(WS[i + 1].pts, 0)[2] : along(WS[i].pts, L > 0 ? q / L : 0)[2]);   // הכיוון במרחק q על הדרך ה־i, גם מעבר לקצותיה
         const Sp = !pw || t < pw.t[0] ? 0 : pw === wp ? clamp((t - pw.t[0]) / Math.max(1e-3, pw.t[1] - pw.t[0]), 0, 1) * plen(pw.pts) : plen(pw.pts);
+        const lerpA = (a, b, u) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI; return a + d * u; };   // LIB_FLOW_702
         D2.fol.forEach((F, i) => {
           F.G.visible = !!pw;
           if (!pw) return;
           let w = pw, L = plen(w.pts), S2 = Sp - F.d;
           if (S2 < 0 && pwI > 0) { const pv = WS[pwI - 1]; if (pv.proc || pv.stairs || pv.terrain) { w = pv; L = plen(w.pts); S2 = Math.max(0, L + S2); } }
-          const wt = w === W0 ? smooth(clamp((S2 - F.w0) / 9, 0, 1)) : 1;   // TORCH_WAIT_702: 0 - עוד ממתין, 1 - הולך בשורתו
+          // LIB_FLOW_702 (M-117, סריקת ההופעות, 29.12.2026): מי שהולך לפני הכהן ממשיך אל הדרך הבאה כשהוא מגיע לסוף הדרך הזאת. עד כאן המתין שם, וכשהכהן עבר לדרך הבאה - דילגו כשלושים איש
+          // עשרים אמה קדימה, חמש פעמים בהליכה
+          const flow = (q) => { const nq = WS[WS.indexOf(q) + 1]; return onWay(nq) && nq.t[0] - q.t[1] < 0.2 ? nq : null; };
+          if (S2 > L && flow(w)) { S2 -= L; w = flow(w); L = plen(w.pts); }
+          const wt = w === W0 ? smooth(clamp((S2 - F.w0) / 24, 0, 1)) : 1;   // TORCH_WAIT_702: 0 - עוד ממתין, 1 - הולך בשורתו
           if (w === W0) S2 = Math.max(S2, F.w0);
-          S2 = clamp(S2, 0, Math.max(0, L - 1.6 - F.rank));
+          S2 = clamp(S2, 0, flow(w) ? L : Math.max(0, L - 1.6 - F.rank));
           const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), wi = WS.indexOf(w), yaw = softYaw((q) => dirS(wi, q, L), S2, 1.6, 8), sd = F.wait ? F.side : lerp(F.ws, F.side, wt);   // TURN_SOFT_702: גם השורה סובבת בפינה בקשת (עד כאן קפץ כל אחד לצדו השני של הציר)
           let x = qq[0] + Math.cos(yaw) * sd, z = qq[1] - Math.sin(yaw) * sd;
           if (wt < 1 && F.wait) { x = lerp(F.wait[0], x, wt); z = lerp(F.wait[1], z, wt); }
@@ -1450,9 +1455,9 @@
             const row = i % 8, k = Math.floor(i / 8), ph = (-45 + 50 * (k + 0.5 * (row % 2)) / 13.5) * Math.PI / 180, r = 5.5 + row * 1.1;   // six rows, before the cliff, clear of the pool and of the eye across it
             const lx = Math.sin(ph) * r, lz = -Math.cos(ph) * r, ax = sf[0] + lx * sc + lz * sn, az = sf[1] - lx * sn + lz * sc;
             x = lerp(x, ax, atK); z = lerp(z, az, atK); near = 60;
-            if (atK > 0.5) ry = Math.atan2(sf[0] - x, sf[1] - z);
+            ry = lerpA(ry, Math.atan2(sf[0] - ax, sf[1] - az), smooth(clamp((atK - 0.2) / 0.6, 0, 1)));   // LIB_FLOW_702: פונים אל המעיין וממנו בהדרגה (עד כאן סבו כולם חצי סיבוב ברגע אחד)
           }
-          if (wt === 0) ry = Math.atan2(228 - x, -z);   // TORCH_WAIT_702: פניו אל השער
+          if (wt < 1) ry = lerpA(Math.atan2(228 - x, -z), ry, smooth(clamp(wt * 1.6, 0, 1)));   // TORCH_WAIT_702: פניו אל השער; LIB_FLOW_702: ופונה אל הדרך בהדרגה
           F.G.position.set(x, yAt(D2, x, z, near) + (wt > 0 && u > 0 && u < 0.999 && atK < 0.99 ? Math.abs(Math.sin(t * 8 + F.lag)) * 0.04 : 0), z);
           F.G.rotation.y = ry;
           if (F.fl) F.fl.scale.set(fl, 0.9 + 0.2 * Math.sin(t * 23 + F.lag * 3), fl);
@@ -1529,7 +1534,7 @@
           // SCAN_702 (M-019): מאחוריהם, ממזרח ומלמעלה, לאורך הדרך. עד כאן מדרום - ובית הכנסת שבהר הבית (x 150, z 115) עמד בין העין לבינם, וארבע שניות נראה גגו בלבד
           off(T.decl1 + 0.8, [15, 16, 24]),   // מול פניו, כשהוא מקיף את החצר ממזרח (עד כאן הביטה העין אל הכותל, כי הדרך מתעגלת)
           off(T.decl1 + 1.6, [32, 20, 6]), off(T.decl1 + 3.2, [32, 22, 5]), off(T.decl1 + 4.8, [30, 23, 8]), off(T.east1 - 1.4, [20, 27, 25]),
-          [T.east1, [-128, 26, 24], [-152, 3, 0]], [T.east1 + 1.4, [-178, 12, 38], [-195, -15, 0]], [T.steps1, [-256, -12, 26], [-234, -27, 2]],   // out by the west gate, over its wall (20), down its ramp (RAMP13_420: 84 amot)
+          [T.east1, [-128, 34, 25], [-152, 3, 0]], [T.east1 + 0.7, [-152, 36, 31], [-174, -5, 0]], [T.east1 + 1.4, [-180, 18, 38], [-196, -15, 0]],   /* LIB_FLOW_702: גבוה מן הכותל (עד כאן עברה העין צמוד לראשו, ונראו רק אבניו) */ [T.steps1, [-256, -12, 26], [-234, -27, 2]],   // out by the west gate, over its wall (20), down its ramp (RAMP13_420: 84 amot)
           // VALLEY_CORNER_702 (M-046): הדרך מקיפה את פינת הר הבית (‎-165, 345), ובין שני מפתחות רחוקים העין הביטה בקו ישר, אל פינת הכותל, והם נדחקו אל שולי התמונה. מפתח בכל פנייה, הלוך וחזור
           ...[3, 3.9, 4.6, 5.4, 6.2, 7, 7.8, 8.5, 9.2].map((q) => off(T.steps1 + q, [-22, 18, 30])), off(T.steps1 + 10, [-24, 16, 26]),   // southward, west of the terrace and the city, before them
           // the spring (as the Second Temple's: the cliff, the opening and the pool at a man's height; the filling closer, from the side)
