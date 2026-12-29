@@ -2615,7 +2615,7 @@
     H2.wall(gateWallS, { axis: "z", length: 20, height: 85, thickness: 4, mat: M2.gold, occlude: false, cx: -0.5, cz: 0, y: F,
       openings: [{ center: 0, width: 10, height: 20, y0: OT_H }, ...GWIN_Z.map((z) => ({ center: -z, width: 3, height: 2.5, y0: GWIN_Y - F }))] });
     const otemG = new Group(); otemG.visible = false; otemG.name = "otem-shemaya"; g.add(otemG);
-    H2.box(otemG, 6, OT_H, 10, M2.marble, -1.5, F, 0);   // the threshold, x -4.5..1.5
+    H2.box(otemG, 6.03, OT_H + 0.015, 10, M2.marble, -1.5, F, 0);   // the threshold, x -4.5..1.5. OTEM_CLEAN_702 (סריקת ההדגמות, M-072): מאית וחצי מעל כותל הזהב שתחת הפתח - שניהם היו באותו מקום בדיוק, ורצפת המפתן הבהבה בין שיש לזהב
     // STAIRS_MARBLE_502 (יוני, 10.12.2026: ״מדרגות בשיש״): of the threshold's marble (until now the default grey stone)
     H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "W", x: 7.5, y: F, z: 0, tread: 0.5, mat: M2.marble });     // in the ulam, up westward to it
     H2.stairs(otemG, { width: 10, totalRise: OT_H, steps: 12, dir: "E", x: -10.5, y: F, z: 0, tread: 0.5, mat: M2.marble });   // in the heichal, from it down westward
