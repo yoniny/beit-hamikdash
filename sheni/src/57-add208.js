@@ -3227,6 +3227,9 @@
           mk("kohen", 0xf1ede2, AR.walkers.priests, 14, "aravahPriest", false);
           mk("worker", [0x6b5a3e, 0x4a4f5a, 0x5c4a3a, 0x3e4a5e, 0x7a6a50], AR.walkers.all, 18, "aravahIsraelite", true);
         } catch (e) { console.warn("[aravah] walkers", e && e.message); }   // FOUR_K: said, not swallowed
+        // ARAVAH_TRUMPETS_702 (מעבר על כל ההדגמות, 29.12.2026): הכתובית אומרת ״תקעו והריעו ותקעו״ (סוכה ד, ה), ואיש לא תקע. שני כהנים עומדים לצד המזבח במזרח, בינו לבין דרך המקיפים, ותוקעים
+        // כשהכתובית עולה. מקומם לא נתפרש - בחירת מודל
+        try { AR.tr = tm_trumpetPair(ctx2, AG, "aravahTrumpet"); AR.tr.up(0); } catch (e) { console.warn("[aravah] trumpets", e && e.message); }
       };
       // the labels are pushed at once (the labels' layer is drawn once, at the start), and follow the altar's place
       for (const [text, x, y, z, size] of [
@@ -3254,6 +3257,14 @@
       // the floor under him (round them the way climbs a step or two of the ulam's steps; until now every walker at the court's floor); made
       // again when the laver's layout or the altar's place changes
       let PATH = null, pathKey = "";
+      const benchX = (x) => {   // ARAVAH_ROW_701 (להלן, mkPath): ראש שורת האיצטבא הקרובה
+        try {
+          const B = SH.benches, L = B && B.on && typeof B.rects === "function" ? B.rects() : [];
+          let best = x, bd = 0.9;
+          for (const r of L) { if (r[1] - r[0] > 1.2) continue; const c = (r[0] + r[1]) / 2, d = Math.abs(c - x); if (d < bd) { bd = d; best = c; } }
+          return best;
+        } catch (_) { return x; }
+      };
       const mkPath = () => {
         // ARAVAH_FLOOR_603 (יוני, 16.12.2026: ״המסלול יהיה על רצפת העזרה בלבד״; המדידה של 16.12.2026): הצלע המערבית עוברת ברצועת הרצפה שבין רגל
         // מעלות האולם למזבח, לפי שיטת המעלות שנבחרה (רגל המעלות: ברטנורא 36.5, תפארת ישראל 38.5, הרמב״ם 23.5) - עד עכשיו עמדה תמיד ב־36.7, ובשיטת
@@ -3263,14 +3274,7 @@
         // ARAVAH_ROW_701 (הסריקה של 7.0.1, לפי ההוראה ״ששום דבר אינו מרחף״; נמדד 23.12.2026): בצלע המזרחית (x 74.5) ובעקיפה שבדרום־מזרח (x 68.8)
         // המקיפים הלכו לאורך הרווח שבין שתי שורות של האיצטבאות, בגובה ראשן - כאמה מעל רצפת הרווח, ושום שורה תחת כף הרגל (ההגבהה של
         // 58-warp.js נשארת גבוהה גם מעל רווח צר, כדי שמי שחוצה את השורות לא יקפץ). מעתה הצלעות שלאורך השורות עוברות על ראש השורה הקרובה
-        const rowX = (x) => {
-          try {
-            const B = SH.benches, L = B && B.on && typeof B.rects === "function" ? B.rects() : [];
-            let best = x, bd = 0.9;
-            for (const r of L) { if (r[1] - r[0] > 1.2) continue; const c = (r[0] + r[1]) / 2, d = Math.abs(c - x); if (d < bd) { bd = d; best = c; } }
-            return best;
-          } catch (_) { return x; }
-        };
+        const rowX = benchX;
         const X0 = kTyt ? 36.7 : Math.max(36.7, Math.min(38.85, uft + 0.5)), X1 = rowX(74.5), Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
         const dz = altDz(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
         const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
@@ -3324,6 +3328,7 @@
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
         const gap = pathNow().len / list.length;
+        if (AR.tr) { const [u, n] = tm_aravahBlow(t, pathNow().len / sp); AR.tr.up(u); if (n >= 0 && n !== AR.blown && AR.pausedAt == null) { AR.blown = n; if (typeof SH.sfx === "function") { try { SH.sfx("trumpets"); } catch (_) {} } } }   // ARAVAH_TRUMPETS_702
         list.forEach((G, i) => {
           const [x, z, yaw, fy] = at(-t * sp + i * gap);
           // ARAVAH_SMOOTH_603 (בדיקת ההערות מול 6.0.2, ב 22: ״הולכים ולא קופצים״; נמדד 16.12.2026: מקיף עלה אמה שלמה בחמישים אלפיות שנייה, אל
@@ -3340,6 +3345,7 @@
       const sync = () => {
         const dz = altDz(), W = curW();
         AG.position.z = dz; moveLabels(dz);
+        if (AR.tr) { const x = benchX(72.3); AR.tr.at([[x, F, -7, 2.45], [x, F, -9.3, 2.45]]); }   // ARAVAH_TRUMPETS_702: פניהם לצפון־מזרח, אל המקיפים; על ראש שורת האיצטבא הקרובה, כמו המקיפים
         const WGr = willows(W);
         for (const k in WG) WG[k].visible = WG[k] === WGr;
       };
@@ -3386,7 +3392,7 @@
       };
       SH.features = SH.features || {};
       SH.features.aravah = { key: "aravah", timed: false, isOn: () => AG.visible,
-        on: () => { build(); sync(); AR.t0 = performance.now(); AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
+        on: () => { build(); sync(); AR.t0 = performance.now(); AR.blown = -1; AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
         off: () => { AG.visible = false; AR.pausedAt = null; tefOn(false); } };
       // DEMO_STOP_G (the user, 23.11.2026 01:18: "הדגמת הערבה לא נעצרה, למרות שאני בכרכוב בכלל"): the circuit is a demonstration like the others -
       // any switch, place or view (90-entry.js: the click that calls stopDemos) ends it and takes its figures away; its own place and row turn

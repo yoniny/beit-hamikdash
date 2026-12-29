@@ -630,6 +630,9 @@
           mk("kohen", 0xf1ede2, AR.walkers.priests, 14, "aravahPriest", false);
           mk("worker", [0x6b5a3e, 0x4a4f5a, 0x5c4a3a, 0x3e4a5e, 0x7a6a50], AR.walkers.all, 18, "aravahIsraelite", true);
         } catch (e) { console.warn("[parallels] aravah walkers", e && e.message); }
+        // ARAVAH_TRUMPETS_702 (מעבר על כל ההדגמות, 29.12.2026): הכתובית אומרת ״תקעו והריעו ותקעו״ (סוכה ד, ה), ואיש לא תקע. שני כהנים עומדים לצד המזבח במזרח, בינו לבין דרך המקיפים, ותוקעים
+        // כשהכתובית עולה. מקומם לא נתפרש - בחירת מודל
+        try { AR.tr = tm_trumpetPair(ctx, AG, "aravahTrumpet"); AR.tr.up(0); } catch (e) { console.warn("[parallels] aravah trumpets", e && e.message); }
       };
       // the labels follow the altar's place (pushed now: the labels are made once)
       const LB = [];
@@ -661,6 +664,7 @@
       };
       const pose = () => {
         const t = (performance.now() - AR.t0) / 1000, sp = AR_SP;
+        if (AR.tr && PATH) { const [u, n] = tm_aravahBlow(t, PATH.len / sp); AR.tr.up(u); if (n >= 0 && n !== AR.blown) { AR.blown = n; if (typeof ctx.shared.sfx === "function") { try { ctx.shared.sfx("trumpets"); } catch (_) {} } } }   // ARAVAH_TRUMPETS_702
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
         if (!list.length || !PATH) return;
@@ -678,6 +682,7 @@
         if (key !== pathKey) { PATH = pathOf(); pathKey = key; }
         const W = willows(key);
         for (const k in WG) WG[k].visible = WG[k] === W;
+        if (AR.tr) { const x = base().x1 + 1.6; AR.tr.at([[x, AZ, -3, 2.45], [x, AZ, -5.3, 2.45]]); }   // ARAVAH_TRUMPETS_702: פניהם לצפון־מזרח, אל המקיפים
         for (const [l, z] of LB) if (Math.abs(l.z - (z + dz)) > 1e-6) par_moveLabel(ctx, l, l.x, l.y, z + dz);
       };
       const tefOn = (on) => { const TO = ctx.shared.tefOff || (ctx.shared.tefOff = new Set()); if (on) TO.add("aravah"); else TO.delete("aravah"); };
@@ -697,7 +702,7 @@
         show() { const F2 = ctx.shared.features.aravah; if (F2 && !F2.isOn()) F2.on(); }
       };
       ctx.shared.features.aravah = { key: "aravah", timed: false, isOn: () => AG.visible,
-        on: () => { build(); sync(); AR.t0 = performance.now(); AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
+        on: () => { build(); sync(); AR.t0 = performance.now(); AR.blown = -1; AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
         off: () => { AG.visible = false; AR.pausedAt = null; tefOn(false); } };
       // DEMO_STOP_G (the user, 23.11.2026 01:18): any switch, place or view ends the circuit and takes its figures away (as every demonstration).
       // DEMO_PAUSE_ARAVAH_420: and the bar of the demonstrations - "השהה" holds the circuit where it is (the figures stay), "המשך" goes on from
