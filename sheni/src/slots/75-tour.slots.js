@@ -372,7 +372,10 @@
           tip: "רש״י (שמות כח, ו): ״רחבו כמדת רחב גבו של אדם ויותר״; (כח, כו): ״ונקפל הסינר לפני הכהן על מתניו״. הרמב״ם (כלי המקדש ט, ט): ״רחבו כרחב גבו של אדם מכתף לכתף״." },
         // MAGREFA_TWO_503: המגריפה בשתי הלשונות שבערכין יא.
         { k: "magr", lab: "מגריפה", o: [["braita", "הברייתא"], ["shmuel", "שמואל"]], row: /^המגריפה/, set: "setMagr",
-          tip: "ערכין יא.: שמואל: ״עשרה נקבים היו בה, כל אחד ואחד מוציא עשרה מיני זמר, נמצאת כולה מוציאה מאה מיני זמר״; רש״י: ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״. הברייתא: ״היא אמה וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר, נמצאת כולה מוציאה אלף מיני זמר״. רב נחמן בר יצחק: ״וסימניך מתניתא גוזמא״." }
+          tip: "ערכין יא.: שמואל: ״עשרה נקבים היו בה, כל אחד ואחד מוציא עשרה מיני זמר, נמצאת כולה מוציאה מאה מיני זמר״; רש״י: ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״. הברייתא: ״היא אמה וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר, נמצאת כולה מוציאה אלף מיני זמר״. רב נחמן בר יצחק: ״וסימניך מתניתא גוזמא״." },
+        // CHAVITIN_TRAY_702 (יוני, 29.12.2026: ״ג״): כמה מן החביתין קרבו בבוקר
+        { k: "chav", lab: "חביתין", o: [["rambam", "הרמב״ם"], ["raavad", "הראב״ד"]], row: /^החביתין/, set: "setChav",
+          tip: "מה קרב מן החביתין בבוקר. הרמב״ם (מעשה הקרבנות יג, ד): ״חולק כל חלה וחלה לשנים באמד... ולוקח החציים וכופל כל אחד מהן לשנים״ — שנים עשר חצאים, כל אחד מקופל. הראב״ד (שם): ״לשש חלות בשחרית ושש בין הערבים״ — שש חלות שלמות." },
 
       ];
       const renderOpts = (s) => {
@@ -401,7 +404,7 @@
               // orders part to the last; the High Priest's garments - with him offering
               setTimeout(() => { try {
                 const TT = ctx.shared.tour, SL = (TT && TT.slides) || slides;
-                let ids = { lamps: ["lamps5", "lamps2"], belt: ["kiyor12"], hp: ["birkat", "haalaah"], kidd: ["kiyor", "kiyor12"], mitz: ["birkat", "haalaah"], ephod: ["birkat", "haalaah"], magr: ["magrefa"] }[g.k] || null;
+                let ids = { lamps: ["lamps5", "lamps2"], belt: ["kiyor12"], hp: ["birkat", "haalaah"], kidd: ["kiyor", "kiyor12"], mitz: ["birkat", "haalaah"], ephod: ["birkat", "haalaah"], magr: ["magrefa"], chav: ["mincha"] }[g.k] || null;
                 if (g.k === "order" && fnc(T.list)) {
                   // ORDER_PARTS_420: only the parts where the two orders differ (until now from the first difference to the last - 32 of the 39
                   // stages, nearly the whole presentation): the stages common to both in the same sequence (their longest common sequence) are

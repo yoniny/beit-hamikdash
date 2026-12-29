@@ -32,7 +32,7 @@ export const SRC = path.join(root, 'sheni', 'src');
 // comments use for the Second House's files ("55-tamid.js", "57-add208.js"...); the marks inside are esbuild's ("plugin/js/tamid.js")
 export const ORDER = [
   'header.txt',        // the header comment (the DEV NOTES of the bundle)
-  '00-lib.js',         // the IIFE's opening, esbuild's two helpers and three.js 187 (plugin/lib/*)
+  '00-lib.js',         // the IIFE's opening, esbuild's two helpers and three.js 188 (plugin/lib/*)
   '10-core.js', '20-mount.js', '30-courts.js', '40-altar.js', '45-vessels.js', '50-heichal.js',
   '55-payis.js', '56-tamid-data.js', '55-tamid.js', '57-add208.js', '57-lechem.js', '57-pesach.js', '57-parah.js', '57-hakhel.js', '57-chatat.js', '57-menachot.js', '58-warp.js',
   '70-ui.js', '72-words.js', '75-tour.js', '85-hq.js', '90-entry.js'

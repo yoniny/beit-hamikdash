@@ -1,12 +1,12 @@
 // tools/lib-split.mjs - LIB_SHARED_486 (the user, 6.12.2026: "4. לא יזיק לתוסף? אם לא תאחד"): ONE COPY OF THREE.JS FOR BOTH HOUSES.
-// Until 4.8.5 each house's bundle.js held its own copy of three.js 187 and its addons (shared/00-lib.js from "plugin/lib/three.module.js"
+// Until 4.8.5 each house's bundle.js held its own copy of three.js 188 and its addons (shared/00-lib.js from "plugin/lib/three.module.js"
 // on: about 780 KB of the 2.7 / 3.6 MB of each minified bundle), so the plugin's package and the one-file HTML carried it twice. Now:
 //
-//   lib.js       var __TM_LIB_187 = function (performance, __export) { <three.js and its addons, as in 00-lib.js> return { <every
+//   lib.js       var __TM_LIB_188 = function (performance, __export) { <three.js and its addons, as in 00-lib.js> return { <every
 //                top-level name> }; };  - the same file for both houses (byte for byte: build-unified.mjs checks it and keeps one,
 //                at the plugin's root; the one-file HTML holds it once and puts it into each house's page when the page is made)
 //   bundle.js    00-lib.js's first part as it was (the IIFE's opening, the plugin's clock tm_clock and its `performance`, tm_yield,
-//                esbuild's two helpers), then  var { <the library's names this house's code mentions> } = __TM_LIB_187(performance,
+//                esbuild's two helpers), then  var { <the library's names this house's code mentions> } = __TM_LIB_188(performance,
 //                __export);  then the house's modules as before
 //
 // Each house still runs in its own frame, so each frame runs lib.js for itself: nothing is shared between the houses' objects (a class
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const LIB_FN = '__TM_LIB_187';
+export const LIB_FN = '__TM_LIB_188';
 const MARK = '  // plugin/lib/three.module.js';
 const LICENSE = '/**\n * @license\n * Copyright 2010-2023 Three.js Authors\n * SPDX-License-Identifier: MIT\n */\n';
 // the browser's globals three.js and its addons read (tools/lib-split.mjs fails on any other free name: a name of the plugin's own)
@@ -118,7 +118,7 @@ export function libParts() {
 // lib.js, readable (build.mjs and build-sheni.mjs minify it with the bundle's own options)
 export function libText() {
   const { body, names } = libParts();
-  return '// lib.js - three.js 187 and its addons for both houses of "בית המקדש" (LIB_SHARED_486, tools/lib-split.mjs): each house\'s page\n' +
+  return '// lib.js - three.js 188 and its addons for both houses of "בית המקדש" (LIB_SHARED_486, tools/lib-split.mjs): each house\'s page\n' +
     '// runs it before its bundle.js, which takes from it the names it uses\n' +
     'var ' + LIB_FN + ' = function (' + PARAMS.join(', ') + ') {\n' + body + (body.endsWith('\n') ? '' : '\n') +
     '  return { ' + names.map((x) => x + ': ' + x).join(', ') + ' };\n};\n' + LICENSE;

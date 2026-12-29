@@ -245,7 +245,9 @@
   // 1.1.0 (the user: "תסיר מקורות מעץ התפריט - שישארו רק בכרטיסים"): a label for the tree - the source brackets out (ui_srcRuns), the
   // dashes and spaces that led to them tidied; the full title stays on the item (the card, the presentation, the search)
   // 2.0.2 (the user: "הדגש דברים עיקריים במה חדש"): a line of "מה חדש" - plain text, and what stands between ** and ** in bold
-  function ui_newsFill(el, text) {   // -> false: the line is not for this build ("@מאוחד ...": only inside the unified plugin "בית המקדש")
+  // NEWS_GO_702 (יוני, 29.12.2026, 18:49: ״קופץ לי רעיון, אפשר לעשות קישורים בתוך המה חדש למבטים?״): [[שם המקום]] או [[שם המקום|כיתוב]] בסוף השורה - כפתור קטן מתחתיה. go(שם) מחזיר מה לעשות
+  // בלחיצה (לסגור את החלון, ולפתוח את המבט, ההדגמה, ההגדרות או ההליכה), או null כשאין מקום כזה - ואז אין כפתור
+  function ui_newsFill(el, text, go) {   // -> false: the line is not for this build ("@מאוחד ...": only inside the unified plugin "בית המקדש")
     let s0 = String(text == null ? "" : text);
     if (s0.indexOf("@מאוחד ") === 0) {
       if (!/^tm-house:/.test(window.name || "")) return false;
@@ -259,6 +261,8 @@
       el.className = "v";
       s0 = s0.slice("@כותרת ".length);
     }
+    const gos = [];
+    s0 = s0.replace(/\s*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, t, l) => { gos.push([t, l || t]); return ""; });
     el.textContent = "";
     s0.split("**").forEach((t, i) => {
       if (!t) return;
@@ -273,6 +277,11 @@
     if (f0 && f0.nodeName === "B" && n0 && n0.nodeType === 3 && /^\s*—\s*/.test(n0.nodeValue)) {
       f0.className = "h";
       n0.nodeValue = n0.nodeValue.replace(/^\s*—\s*/, "");
+    }
+    if (go && gos.length) {   // NEWS_GO_702
+      const w = document.createElement("span"); w.className = "go";
+      for (const [t, l] of gos) { const f = go(t); if (!f) continue; const b = document.createElement("button"); b.type = "button"; b.textContent = l; b.dataset.go = t; b.addEventListener("click", f); w.appendChild(b); }
+      if (w.firstChild) el.appendChild(w);
     }
     return true;
   }
@@ -1097,6 +1106,10 @@ html,body{user-select:none;-webkit-user-select:none}
 #tm-news li b.h{display:block;margin-bottom:1px}
 #tm-news li.v{margin:16px 0 4px;font-size:1.08em;border-top:1px solid rgba(201,168,76,.28);padding-top:10px}
 #tm-news li.v:first-child{border-top:0;padding-top:0;margin-top:4px}
+#tm-news li .go{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:5px 0 2px}
+#tm-news li .go button{display:inline-flex;align-items:center;gap:6px;padding:2px 11px;border-radius:999px;border:1px solid rgba(201,168,76,.5);background:rgba(201,168,76,.07);color:var(--tm-ui-title);font:inherit;font-size:.93em;line-height:1.55;cursor:pointer;transition:background .15s,border-color .15s}
+#tm-news li .go button::after{content:"";border:solid transparent;border-width:4px 6px 4px 0;border-right-color:currentColor;opacity:.85}
+#tm-news li .go button:hover,#tm-news li .go button:focus-visible{background:rgba(224,184,79,.24);border-color:var(--tm-ui-title);outline:none}
 #tm-print{display:none}
 @media print{
   @page{size:A4 landscape;margin:10mm}
@@ -7689,6 +7702,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // NEWS_DATES_700 (יוני, 19.12.2026: ״תוסיף ליד כל גרסה את התאריך שהיא פורסמה״): ליד מספר הגרסה - תאריך הפרסום שלה (UI_NEWS_DATES בכל בית)
           const dOf = (v) => { try { const D = typeof UI_NEWS_DATES === "object" && UI_NEWS_DATES ? UI_NEWS_DATES : {}; return v && D[v[0]] ? " (פורסמה ב" + D[v[0]] + ")" : ""; } catch (_) { return ""; } };   // HEB_DATE_700: תאריך עברי - ״פורסמה בי״א בטבת תשפ״ז״
           t.textContent = vers.length > 1 ? "מה חדש מאז הגרסה שהייתה מותקנת" : "מה חדש בגרסה " + lab(vers[0]) + dOf(vers[0]);
+          // NEWS_GO_702: @הגדרות - חלון ההגדרות; @הליכה - מצב ההליכה; וכל שם אחר - הכפתור של המקום או של ההדגמה שבתפריט
+          const goTo = (t) => {
+            const b = t === "@הגדרות" ? document.getElementById("tm-settings-btn") : t === "@הליכה" ? document.getElementById("tm-nav-walk") : ctx.ui && ctx.ui.placeButton ? ctx.ui.placeButton(t) : null;
+            return b ? () => { dlg.remove(); setTimeout(() => { if (t === "@הליכה" && ctx.shared.walkMode && ctx.shared.walkMode.on) return; b.click(); }, 60); } : null;
+          };
           const ul = document.createElement("ul");
           for (const vEnt of vers) {
             const its = vEnt[1];
@@ -7700,7 +7718,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             }
             for (const s2 of its) {
               const li = document.createElement("li");
-              if (!ui_newsFill(li, s2)) continue;   // 2.0.2: plain text, and **...** in bold (the main things); a line of the unified plugin only there
+              if (!ui_newsFill(li, s2, goTo)) continue;   // 2.0.2: plain text, and **...** in bold (the main things); a line of the unified plugin only there
               ul.appendChild(li);
             }
           }

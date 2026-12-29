@@ -129,7 +129,7 @@
     const TM = SH.tamid = {
       order: "abba", lamps: "rambam", belt: "kilayim", mitz: "rashi", ephod: "rashi", shalom: "mishna", kidd: "tk", hp: "off", active: false, stage: -1, sec: 0, qa: null,
       dbgW: () => W,   // (בדיקות: העולם של ההדגמה - הדמויות, הטלה, הכלים)
-      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp, magr: TM.magr || "braita" }),
+      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp, magr: TM.magr || "braita", chav: tm_chavLoaves(SH).mode }),
       // HP_TAMID_A2 (the user's decision 70 a): the high priest in his eight garments - Tamid 7:1, 7:3 (88:38, 40) - "בזמן שכהן גדול
       // נכנס להשתחוות" and "בזמן שכהן גדול רוצה להקטיר": in the stages of the blessing and of the limbs, when chosen
       setHp: (m) => { TM.hp = m === "on" ? "on" : "off"; retour(); return TM.hp; },
@@ -156,6 +156,7 @@
       setBegadim: (m) => { TM.begadim = m === "rl" ? "rl" : "ry"; if (TM.garbDx) TM.garbDx(); if (fnc(TM.begadimAgain)) TM.begadimAgain(); return TM.begadim; },
       setAsh: (m) => { TM.ashKind = m === "keves" ? "keves" : "ayil"; if (TM.ram != null && TM.ashOn) TM.ram = TM.ashKind === "ayil"; },   // ASH_KIND_700
       exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
+      setChav: (m) => tm_chavLoaves(SH).set(m),   // CHAVITIN_TRAY_702
       setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; EXH.sync(); return TM.magr; },
       // the opinions table's row "סדר עבודת הבוקר": while the presentation runs, it is built again in the new order at the same stage
       setOrder: (m) => {
@@ -217,7 +218,8 @@
       return m.ew ? [[M.x + 4.6, m.FL + 4, M.z - 5.6], [M.x, m.FL + 2.5, M.z]] : [[M.x + 5.2, m.FL + 3.7, M.z - 2.6], [M.x, m.FL + 2.4, M.z]];
     };
     // LAMPS_IN_702: הכהן שעל האבן כולו בתמונה, מן המצנפת עד בסיס המנורה (עד כאן נחתך ראשו)
-    const menWhole = () => { const [e, t] = menView(), m = SH.menorah, y = m ? m.FL : LV.HEI, k = 1.25; return [[t[0] + (e[0] - t[0]) * k, y + 3.9, t[2] + (e[2] - t[2]) * k], [t[0], y + 2.95, t[2]]]; };
+    // MEN_EW_702 (29.12.2026): כשהמנורה ממזרח למערב - ממזרח, לאורכה: פניו מן הצד, ימינו שעל הנר והכוז שבשמאלו (עד כאן מצפון־מזרח, וגבו הסתיר את הנרות)
+    const menWhole = () => { const [e, t] = menView(), m = SH.menorah, y = m ? m.FL : LV.HEI, k = 1.25; if (m && m.ew) return [[m.MEN.x + 5.7, y + 4.5, m.MEN.z + 1.4], [m.MEN.x - 0.1, y + 3.0, m.MEN.z - 0.5]]; return [[t[0] + (e[0] - t[0]) * k, y + 3.9, t[2] + (e[2] - t[2]) * k], [t[0], y + 2.95, t[2]]]; };
     // SCAN_702 (A-049, M-017): עין שהולכת עם דמות (goEye). בשלבים שבהם מישהו הולך דרך ארוכה עמדה העין במקומה, והתמונה הייתה ריקה או שהוא נראה בה כנקודה: השוחט - אחת עשרה שניות של
     // לשכה ריקה; הזוכה במחתה - עשר שניות; השניים שמוציאים את דישון המזבח הפנימי והמנורה - כל השלב, מן המבט הכללי על המקדש כולו (לשלב לא היה מבט משלו); הטלה בדרכו לבית
     // המטבחיים; והיחיד שהולך אל הכיור. GO_EYE - לכל שלב: עד איזו שנייה, אחרי מי (המפתח של הדמות), ומקום העין ביחס אליו לפי מקומו (g) או לפי השנייה. המקומות נבחרו כך שאין
@@ -324,7 +326,8 @@
       inner: () => { const E1 = [-28.3, 26.4, 3.7], T1 = [-31.45, 23.45, 0.3]; return [[0, [-20, 27.6, 7], [-32.25, 24.4, 0]], [3, [-22, 27.4, 6], [-32.25, 24.4, 0]], [5.2, E1, T1], [11.4, E1, T1], [13.6, [-25.4, 27.2, 5.6], [-30.2, 23.5, 0.1]], [16, [-25.0, 27.2, 5.6], [-29.4, 23.5, 0.1]]]; },
       // LAMPS_IN_702: שני שלבי הנרות - אל המנורה, אחרי שנכנסו עם הכהן; והוצאת הטני - מן המזבח ומזרחה, עם מי שמשתחוה ופוסע לאחוריו (עד כאן יצא מן התמונה, ונשאר היכל בלי איש)
       lamps5: () => { const v = menWhole(); return [[0, v[0], v[1]], [40, v[0], v[1]]]; },
-      lamps2: () => { const v = menWhole(); return [[0, v[0], v[1]], [40, v[0], v[1]]]; },
+      // BACK_MEN_702: אחרי שלקח את הכוז - אל מקום ההשתחוויה, מדרום־מזרח, והמנורה משמאל; ואחר כך אחורה, עם הפוסע לאחוריו (עד כאן עמדה העין במקומה, והוא נעצר מולה ומגבעתו מילאה את התמונה)
+      lamps2: () => { const v = menWhole(), B = [[-27.0, 27.4, 5.4], [-38.4, 23.0, 3.6]], C = [[-20.4, 27.6, 5.6], [-32.6, 23.2, 3.2]]; return [[0, v[0], v[1]], [14.3, v[0], v[1]], [15.7, ...B], [18.4, ...B], [21.2, ...C], [40, ...C]]; },
       teni: () => [[0, [-21.6, 27.2, 6.0], [-30.0, 23.8, 0]], [6.0, [-21.6, 27.2, 6.0], [-30.0, 23.8, 0]], [7.6, [-14.6, 27.4, 5.6], [-26.0, 23.0, -0.3]], [10.3, [-14.6, 27.4, 5.6], [-26.0, 23.0, -0.3]], [13.6, [-7.8, 27.6, 5.2], [-19.0, 23.4, -0.3]], [16, [-7.8, 27.6, 5.2], [-19.0, 23.4, -0.3]]],
       // השיר: ״ופניהם אל העם״ (הכרעת יוני 99) - ממזרח, מעזרת ישראל, אל פני הלויים; עד כאן מעל המזבח, ורובה של התמונה - ראש המזבח
       // SHIR_GATE_702 (C-039): העין באמצע פתח ניקנור, והיא פונה לאורך השורה (עד כאן נעה מצד אל צד, וכנף השער כיסתה את רוב התמונה בשליש הראשון ובשליש האחרון)
@@ -551,7 +554,7 @@
       { k: "cup", name: "הכוס של זהב", ids: ["cup"], text: "״נכנסו ללשכת הכלים, והוציאו משם תשעים ושלשה כלי כסף וכלי זהב. השקו את התמיד בכוס של זהב״ (תמיד ג, ד).", refs: [["משנה תמיד ג, ד", { book: 88, index: 16 }]] },
       { k: "machta", name: "מחתת הכסף ומחתת הזהב", ids: ["machtaS", "machtaG"], text: "״מי שזכה במחתה, נטל מחתת הכסף, ועלה לראש המזבח, ופנה את הגחלים הילך והילך וחתה. ירד וערן לתוך של זהב״ (תמיד ה, ה).", refs: [["משנה תמיד ה, ה", { book: 88, index: 31 }], ["משנה תמיד ו, ב", { book: 88, index: 35 }]] },
       { k: "kaf", name: "הכף והבזך", ids: ["kaf", "bazach"], text: "״מי שזכה בקטרת, היה נוטל את הכף. והכף דומה לתרקב גדול של זהב, מחזיק שלשת קבים, והבזך היה בתוכו, מלא וגדוש קטרת. וכסוי היה לו, וכמין מטוטלת היה עליו מלמעלן״ (תמיד ה, ד). ״היה נוטל את הבזך מתוך הכף ונותנו לאוהבו או לקרובו״ (ו, ג). כאן שניהם זה לצד זה, שייראו.", refs: [["משנה תמיד ה, ד", { book: 88, index: 30 }], ["משנה תמיד ו, ג", { book: 88, index: 36 }]] },
-      { k: "magrefa", name: "המגריפה", ids: ["magrefa"], rot: -0.85 /* MAGREFA_HANDLE_700 (סריקת 18.12.2026, ממצא 26: קת המגריפה אינה נראית בתצוגת הכלים): ב־-0.55 הקת הוסתרה מאחורי התיבה; ב־-0.85 הנקבים עדיין אל המבט, והקת יוצאת מאחוריה לצד */,   /* MAGREFA_FACE_700 (יוני, 18.12.2026 00:48: ״תסתכל, איך נראית מגרפה בהדגמת הבוקר ותתאים לפי זה״): כבהדגמה - עשרת הנקבים פונים אל המבט (עד כאן -1.1: הנקבים הצידה, ונראתה קופסה ריקה), והקת נראית מן הצד */ text: "״הגיעו בין האולם ולמזבח, נטל אחד את המגרפה וזורקה בין האולם ולמזבח. אין אדם שומע קול חברו בירושלים מקול המגרפה״ (תמיד ה, ו). צורתה — שתי הלשונות שבערכין יא. (שמואל והברייתא), במתג ״המגריפה״.", refs: [["משנה תמיד ה, ו", { book: 88, index: 32 }], ["ערכין י: — יא.", { book: 134, index: 342 }], ["רש״י ערכין יא.", { book: 2190, index: 390 }]] },
+      { k: "magrefa", name: "המגריפה", ids: ["magrefa"], rot: -0.85 /* MAGREFA_HANDLE_700 (סריקת 18.12.2026, ממצא 26: קת המגריפה אינה נראית בתצוגת הכלים): ב־-0.55 הקת הוסתרה מאחורי התיבה; ב־-0.85 הנקבים עדיין אל המבט, והקת יוצאת מאחוריה לצד */,   /* MAGREFA_FACE_700 (יוני, 18.12.2026 00:48: ״תסתכל, איך נראית מגרפה בהדגמת הבוקר ותתאים לפי זה״): כבהדגמה - עשרת הנקבים פונים אל המבט (עד כאן -1.1: הנקבים הצידה, ונראתה קופסה ריקה), והקת נראית מן הצד */ text: "״הגיעו בין האולם ולמזבח, נטל אחד את המגרפה וזורקה בין האולם ולמזבח. אין אדם שומע קול חברו בירושלים מקול המגרפה״ (תמיד ה, ו). צורתה — שתי הלשונות שבערכין יא. (שמואל והברייתא), במתג ״המגריפה״.", refs: [["משנה תמיד ה, ו", { book: 88, index: 32 }], ["ערכין יא.", { book: 134, index: 342 }], ["רש״י ערכין יא.", { book: 2190, index: 390 }]] },
       { k: "tru", name: "שתי החצוצרות", ids: ["tru1", "tru2"], rot: Math.PI / 2, stack: 0.5, text: "״ושני כהנים עומדים על שלחן החלבים ושתי חצוצרות של כסף בידם, תקעו והריעו ותקעו״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
       { k: "flags", name: "הסודרים", ids: ["flags"], flat: true, text: "״הסגן עומד על הקרן והסודרים בידו״; ״שחה לנסך, והניף הסגן בסודרין״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
       { k: "cym", name: "הצלצל", ids: ["cymL", "cymR"], rot: Math.PI / 2, hold: "rack", text: "״והקיש בן ארזא בצלצל, ודברו הלוים בשיר״ (תמיד ז, ג).", refs: [["משנה תמיד ז, ג", { book: 88, index: 40 }]] },
@@ -1975,7 +1978,7 @@
         let o;
         if (i === 7) o = (() => { const g = new Group(); g.add(mesh(tm_vkLathe([[0.17, 0], [0.22, 0.004], [0.226, 0.026], [0.214, 0.04], [0.236, 0.075], [0.272, 0.15], [0.294, 0.23], [0.302, 0.252], [0.302, 0.264], [0.292, 0.268], [0.28, 0.25], [0.26, 0.16]], 40, { bot: true, top: true }), MAT.silver));
           const fl7 = new SphereGeometry(0.276, 36, 10, 0, Math.PI * 2, 0, HP).scale(1, 0.26, 1), P7 = fl7.attributes.position; for (let k = 0; k < P7.count; k++) P7.setY(k, P7.getY(k) * (1 + 0.1 * Math.sin(P7.getX(k) * 21 + 1) * Math.cos(P7.getZ(k) * 17))); fl7.computeVertexNormals(); g.add(mesh(fl7, MAT.flour, 0, 0.236, 0)); return g; })();   // VESSEL_KIT_702: ״מלא וגדוש״ - הסולת עולה מעל השפה
-        else if (i === 8) o = (() => { const g = new Group(); g.add(mesh(tm_vkLathe([[0.2, -0.03], [0.26, -0.028], [0.31, -0.01], [0.342, 0.03], [0.346, 0.04], [0.338, 0.043], [0.318, 0.028], [0.29, 0.02]], 44, { bot: true, top: true }), MAT.silver)); for (let k = 0; k < 5; k++) g.add(mesh(tm_vkLathe([[0.085, -0.026], [0.108, -0.02], [0.119, -0.004], [0.116, 0.012], [0.098, 0.024], [0.05, 0.028], [0.0008, 0.026]], 26, { bot: true }), MAT.cake, Math.cos(k * 1.26) * 0.18, 0.06, Math.sin(k * 1.26) * 0.18)); return g; })();
+        else if (i === 8) o = tm_chavitinBowl(MAT.silver, SH);   // CHAVITIN_TRAY_702 (shared/frag/bread-kit.js)
         else if (i === 9) o = (() => { const g = new Group(); g.add(mesh(tm_vkLathe([[0.09, 0], [0.13, 0.003], [0.135, 0.018], [0.12, 0.032], [0.145, 0.06], [0.178, 0.12], [0.19, 0.185], [0.182, 0.25], [0.155, 0.32], [0.118, 0.38], [0.098, 0.42], [0.098, 0.45], [0.108, 0.48], [0.124, 0.498], [0.124, 0.508], [0.114, 0.51], [0.094, 0.48], [0.084, 0.44], [0.1, 0.38], [0.15, 0.3], [0.17, 0.18], [0.1, 0.04]], 40, { bot: true, top: true }), MAT.gold)); return g; })();
         else o = LIMB[i]();
         prop("p" + i, o, i === 9 ? { p: [0, 0.02, 0], r: [0, 0, 0] } : { p: [0, -0.16, 0.24], r: [0, 0, 0] });   // JUG_IN_HAND_451 (the user 26.11.2026, a picture of the wine: the jug hung in the air before his hand): the jug by its neck in the hand; the limbs and the trays before the hands, as they were
@@ -3835,7 +3838,7 @@
       NINE.forEach((k, i) => {
         const row = ROW9(i), hz = HOOK()[2], c5 = i >= 5;
         a.walk(k, [a.from(k, row), row], 0, 1.8, { yaw: Math.PI, carry: c5, hang: !c5 });   // ROW_EAST_702: עומדים בשורה, ואז הולכים בזה אחר זה
-        a.hold(k, "p" + (i + 1), "R", 0.4, i < 5 ? { split: true } : i < 8 ? { two: "rim" } : null);   // HANDS_LIMBS_503: הבזך, הסולת והחלות בשתי הידיים
+        a.hold(k, "p" + (i + 1), "R", 0.4, i < 5 ? { split: true } : i < 8 ? { two: "rim" } : { two: "side" });   // HANDS_LIMBS_503: הבזך, הסולת והחלות בשתי הידיים; WINE_HANDS_702 (יוני, 29.12.2026, 18:58): וגם כד היין, לפניו (עד כאן עמד על כף ידו האחת, ליד כתפו)
         if (c5) a.pose(k, "carry", 1.8);
         const s = onRamp(i);
         // TABLES_215: west of the two tables by the altar's south-west corner (x 39.4..40.6, z 28..31.2) - until 2.0.14 the way cut over
@@ -3973,8 +3976,13 @@
       a.tag("s4", L.light ? "מתקן את הנר שמצפון לאמצעי — האמצעי, הנר המערבי, נשאר דולק" : TM.lamps === "rashiMen" ? "מדשן את המזרחי שבשניים — המערבי, הקיצוני שבמערב, נשאר דולק" : "מדשן את המזרחי — המערבי, השני מן המזרח, נשאר דולק", 6, 16);
       a.walk("s4", [w.stand, w.ap], 12.6, 13.2);
       a.hold("s4", "kuz", "L", 14); a.pickUp("s4", "kuz", [w.kuz[0], w.kuzY, w.kuz[1]], 14);   // RIGHT_LAMP_702
-      a.face("s4", -HP, 14.7); a.bow("s4", 14.8, 18.0, [["kuz", "L"]]);   // PROSTRATE_WEST_209: toward the devir (he stood at the menorah)
-      a.walk("s4", [w.ap, [w.ap[0] + 7.5, lerp(w.ap[1], 3, 0.6)]], 18.2, 21.6, { hold: true, back: true, yaw: -HP });   // BACK_OUT_702; היציאה - בראש השלב הבא
+      // BACK_MEN_702 (הבדיקה של הבנייה הסופית, 29.12.2026): הוא פסע לאחוריו מן המקום שבין המנורה לפרוכת בקו ישר, דרך קצה הקנים והאבן, ונעצר מול עין הצופה. עכשיו הוא יוצא צפונה מן המקום הזה, משתחווה, ופוסע לאחוריו בצד המנורה
+      const bq = SH.menorah && !SH.menorah.ew ? [w.ap[0], w.ap[1] - 3.1] : w.ap;
+      if (bq !== w.ap) a.walk("s4", [w.ap, bq], 14.5, 15.35, { hold: true, yaw: -HP, end: "hold" });
+      else a.face("s4", -HP, 14.7);
+      a.bow("s4", 15.4, 18.4, [["kuz", "L"]]);   // PROSTRATE_WEST_209: toward the devir (he stood at the menorah)
+      a.pose("s4", "hold", 18.4);   // הכוז לפניו (ביד שמוטה הוא תלוי מאחורי ירכו)
+      a.walk("s4", [bq, [bq[0] + 7.5, Math.min(bq[1] - 0.2, 3.4)]], 18.6, 21.7, { hold: true, back: true, yaw: -HP, end: "hold" });   // BACK_OUT_702; היציאה - בראש השלב הבא
     };
     SC.gechalim = (a) => {
       // KETORET_702 (יוני, 28.12.2026, 22:38: ״לא נראה גחלים... חפש מקורות״): ״צובר את הגחלים על גבי המזבח הפנימי ומרדדן בשולי המחתה״ (רמב״ם, תמידין ומוספין ג, ז; 344:38). המחתה נוטה
@@ -4230,12 +4238,12 @@
         { p: [[tb[0] - 1.3, tb[1] + 1.45], [tb[0] - 1.3, tb[1] + 2.25]], yaw: HP }];   // (והאחרון - ממערב לשולחן הכסף)
       return C7[0].p.every(off7) ? C7[0] : C7.slice(1).find((c) => c.p.every((q) => off7(q) && !kBlocked(q[0], q[1], 2))) || C7[0];
     };
-    const SFALIM_POUR = [44.15, 8.3];   // POUR_JUG_501: קרוב יותר (היה 44.4, 7.45), כדי שפי הכד הנוטה יהיה מעל הספל   // SFALIM_303: where the priest of the libations stands to pour into the wine's bowl (40-altar.js: x 43.95, z 9.4) - the jug in his right hand, west of him and 1.95 before him, over its middle
+    const SFALIM_POUR = [44.08, 8.43];   // WINE_HANDS_702: בשתי ידיים - צעד קטן קרוב יותר (היה 44.15, 8.3), כדי שפי הכד יגיע אל מעל אמצע הספל   // POUR_JUG_501: קרוב יותר (היה 44.4, 7.45), כדי שפי הכד הנוטה יהיה מעל הספל   // SFALIM_303: where the priest of the libations stands to pour into the wine's bowl (40-altar.js: x 43.95, z 9.4) - the jug in his right hand, west of him and 1.95 before him, over its middle
     SC.nesachim = (a) => {
       // the wine at the south-west horn (the libation bowls there); the deputy on the horn with the flags; two priests with silver
       // trumpets on the marble table (the table of the fats, Rambam 2:15), then beside Ben Arza at the duchan (model choice: its middle)
       a.go("s13", [RX0(), onRamp(8)[1] + 0.6], 0, 2.6, { yaw: -HP });
-      a.hold("s13", "p9", "R", 2.8);
+      a.hold("s13", "p9", "R", 2.8, { two: "side" });   // WINE_HANDS_702
       a.walk("s13", [[RX0(), onRamp(8)[1] + 0.6], A(59.6, (onRamp(8)[1] + 0.6 - D + 12.2) / 2), A(59.4, 12.0), A(50.8, 9.8), A(46.6, 8.6), A(45.0, 8.05), A(SFALIM_POUR[0], SFALIM_POUR[1])], 3, 7, { carry: true, yaw: 0 });   // EAST_UP_211: up the east side, and at the top to his left, to the south-west horn; SFALIM_303: north of the bowls, to the wine's, facing it
       a.hold("sg", "flags", "R", 0);
       // SUDAR_A2: "הסגן עומד על הקרן" - up onto the south-west horn itself (its top: 40-altar.js, the hollow horns - he stands on its rim,
@@ -4267,9 +4275,9 @@
       a.at("ba", ba[0], ba[1], HP, 0);   // LEVITES_EAST_A2: Ben Arza, a Levite - his face to the people too
       a.walk("tr1", [[tb[0], tb[1] - 0.38], ...route(sw1, [ba[0] - 0.2, ba[1] - 1.8])], 10.4, 20.4, { hold: true, yaw: -HP });   // PACE_215: to 13.8 until 2.0.14 (they blow there at 21)
       a.walk("tr2", [[tb[0], tb[1] + 0.38], ...route(sw2, [ba[0] - 0.2, ba[1] + 1.8])], 10.4, 20.4, { hold: true, yaw: -HP });
-      // POUR_JUG_501: יד ימין עם הכד מעל ספל היין, קרוב לגופו; הכד נוטה, ופיו מעל הספל; הזרם יורד ממנו אל הספל
-      { const wb0 = A(43.95, 9.4);
-        a.work("s13", () => ({ R: [wb0[0] + 0.02, TOP0 + 1.42, wb0[1] - 0.47], lean: 0.2 }), 12.8, 17.2); }
+      // POUR_JUG_501: הכד מעל ספל היין, קרוב לגופו; הוא נוטה, ופיו מעל הספל; הזרם יורד ממנו אל הספל. WINE_HANDS_702: בשתי ידיו, והכד נוטה ביניהן (עד כאן - על כף ימינו לבדה)
+      { const wb0 = A(43.95, 9.4), h7 = twoDim("p9").half;
+        a.work("s13", () => ({ R: [wb0[0] - h7, TOP0 + 1.36, wb0[1] - 0.29], L: [wb0[0] + h7, TOP0 + 1.36, wb0[1] - 0.29], lean: 0.27 }), 12.8, 17.2); }
       a.ramp("jugTilt", 0, 1, 13.3, 13.85);
       a.ramp("jugTilt", 1, 0, 16.55, 17.0);
       a.fx("pour", 13.3);   // SOUND_211: the wine
@@ -4304,6 +4312,9 @@
     };
     SC.sof = () => {};
     // ---------------------------------------------------------------- applying the state to the scene
+    // VESSEL_BENT_702 (יוני, 29.12.2026, 18:47, על הטני שבגיליון 532: ״הטני בתוך הגוף״): מי שעומד ובידו הטני או הכוז - זרועו כפופה, והכלי לפניו, כמו בהליכה. עד כאן נשמטה זרועו כשעצר, והכלי, שרחבו שני שלישי
+    // אמה, נכנס לתוך בגדו (נמדד: רבע אמה)
+    const VESSEL_BENT = { teni: 1, kuz: 1 };
     const POSES = {   // [right shoulder x, abduct, elbow], [left ...], lean - the arm hangs down; a negative x lifts it forward
       stand: [[0.05, 0.08, -0.15], [0.05, 0.08, -0.15], 0], hold: [[-0.55, 0.05, -1.0], [0.05, 0.08, -0.15], 0], carry: [[-0.5, -0.12, -1.15], [-0.5, -0.12, -1.15], 0], hang: [[-0.22, 0.3, -0.95], [-0.22, 0.3, -0.95], 0],   // HANDS_LIMBS_503: אבר תלוי מכל יד, הידיים מרוחקות, האמות קדימה
       fingers: [[-1.25, 0.05, -0.45], [0.05, 0.08, -0.15], 0], knock: [[-1.4, 0.05, -1.3], [0.05, 0.08, -0.15], 0.05], wash: [[-0.95, -0.12, -0.55], [-0.95, -0.12, -0.55], 0.18],
@@ -4815,6 +4826,7 @@
         const P0 = POSES[p] || POSES.stand, t = s.t || 0;
         R = P0[0]; Lv = P0[1]; lean = P0[2];
         if (p === "hold" && f.hL && !f.hR) { R = P0[1]; Lv = P0[0]; }   // HOLD_LEFT_702
+        if (p === "stand" || p === "trim" || p === "point") { if (f.vR && p === "stand") R = POSES.hold[0]; if (f.vL) Lv = POSES.hold[0]; }   // VESSEL_BENT_702
         if (p === "throw") { const u = clamp(t / 0.7, 0, 1); R = [lerp(0.7, -1.5, u), 0.05, lerp(-0.6, -0.2, u)]; }
         else if (p === "wave") R = [-2.6, 0.35 + 0.35 * Math.sin(t * 9), -0.2];
         else if (p === "cymbal") { const u = Math.abs(Math.sin(t * 5)); R = Lv = [-1.0, 0.15 + 0.5 * u, -1.25]; }
@@ -5384,7 +5396,8 @@
         if (o.parent !== W.group) W.group.add(o);
         const A = gripWorld(k, "R"), B = gripWorld(k, "L"), of = s.wk.off || [0, 0];   // HAND_TO_HAND_702: off - הידיים אוחזות בצדו הקרוב, ואמצעו לפניהן
         _2v.set((A[0] + B[0]) / 2 + of[0], (A[1] + B[1]) / 2, (A[2] + B[2]) / 2 + of[1]); W.group.worldToLocal(_2v);
-        o.position.set(_2v.x, _2v.y - d.hy, _2v.z); o.rotation.set(0, s.yaw + trn, 0);
+        const jt = id === "p9" && N.jugTilt > 0 ? N.jugTilt * 1.92 : 0, y7 = s.yaw + trn;   // WINE_HANDS_702: הכד נוטה סביב הקו שבין שתי ידיו, פיו קדימה ולמטה (עד 110 מעלות)
+        o.position.set(_2v.x - Math.sin(y7) * Math.sin(jt) * d.hy, _2v.y - Math.cos(jt) * d.hy, _2v.z - Math.cos(y7) * Math.sin(jt) * d.hy); o.rotation.set(jt, y7, 0, "YXZ");
         return true;
       }
       if (o.parent !== f.lean) f.lean.add(o);
@@ -6101,8 +6114,8 @@
       }
       if (fnc(TM.qa)) { try { TM.qa(API(1e9, "qa", null)); } catch (e) { console.warn("[tamid] qa:", e && e.message); } }
       if (TM.garbDx && W.garbWas !== TM.begadim) { W.garbWas = TM.begadim; TM.garbDx(); }   // BEGADIM_702
-      for (const id in W.figs) { const f7 = W.figs[id]; f7.two7 = ""; f7.hL = f7.hR = false; }
-      for (const id in W.props) { const q = W.props[id].st; if (q.vis && q.fig && W.figs[q.fig]) { if (q.hand === "L") W.figs[q.fig].hL = true; else W.figs[q.fig].hR = true; } }   // HOLD_LEFT_702
+      for (const id in W.figs) { const f7 = W.figs[id]; f7.two7 = ""; f7.hL = f7.hR = f7.vL = f7.vR = false; }
+      for (const id in W.props) { const q = W.props[id].st; if (q.vis && q.fig && W.figs[q.fig]) { if (q.hand === "L") W.figs[q.fig].hL = true; else W.figs[q.fig].hR = true; if (VESSEL_BENT[id] && !q.belt) W.figs[q.fig][q.hand === "L" ? "vL" : "vR"] = true; } }   // HOLD_LEFT_702, VESSEL_BENT_702
       for (const id in W.props) { const q = W.props[id].st; if (q.vis && q.fig && W.figs[q.fig] && (TWO[id] || q.two)) W.figs[q.fig].two7 = "2"; }   // POSE_SOFT_702: מי שנושא בשתי ידיו - ומי שהדבר יצא מידיו
       spread(list[i]);   // SPREAD_702
       for (const id in W.figs) applyFig(W.figs[id]);

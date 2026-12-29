@@ -2785,7 +2785,16 @@
         // LOAF_PILES_700 (יוני, 20.12.2026, אותה תמונה: ״ולמה זה תקוע?״): הקערה עמדה בתוך החלות האחרונות, וחציה מחוץ לשולחן; והחלות
         // (קוטר 0.53) נכנסו זו בזו. עכשיו שתי ערמות של שש, כיכר על כיכר (עובי 0.095), בצד המערבי של השולחן, והקערה בצד המזרחי -
         // כולה על השולחן, עשירית אמה מן הערמה. הסידור - בחירת מודל
-        for (let i = 0; i < 12; i++) { const p0 = Math.floor(i / 6), k = i % 6; loaf(bakedMat, cx - 2.28 + p0 * 0.6 + (cr() - 0.5) * 0.03, y + 1.5 + k * 0.095 * 0.95, cz - 1.15 + (cr() - 0.5) * 0.03, 0.95, (cr() - 0.5) * 0.03, cr() * 6); }
+        // CHAVITIN_TRAY_702 (יוני, 29.12.2026: ״ג״): שתי הערמות מעט אל הכותל, ולפניהן כלי הכסף ובו מה שקרב בבוקר. לרמב״ם - כל חלה נחלקה: שנים עשר חצאים בכלי, ושנים עשר בשתי הערמות, לערב; לראב״ד - שש בכלי ושש בערמה אחת
+        { const half = new LatheGeometry(tm_vkCurve([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]]).map(([r0, y0]) => new Vector2(r0, y0)), 22, HP, Math.PI);
+          const cutS = new Shape([[-0.22, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [-0.16, 0.095], [-0.25, 0.075], [-0.28, 0.045], [-0.27, 0.02]].map(([u, v]) => new Vector2(u, v))), cutG = new ShapeGeometry(cutS), crumb = new MeshStandardMaterial({ color: 0xffecc4, emissive: 0x3a2e18, roughness: 0.95, side: DoubleSide });
+          const hv = new Group(), wh = [new Group(), new Group()]; g.add(hv, wh[0], wh[1]);
+          for (let i = 0; i < 12; i++) {
+            const p0 = Math.floor(i / 6), k = i % 6, X = cx - 2.28 + p0 * 0.6 + (cr() - 0.5) * 0.03, Y = y + 1.5 + k * 0.095 * 0.95, Z = cz - 1.44 + (cr() - 0.5) * 0.03, q = loaf(bakedMat, X, Y, Z, 0.95, (cr() - 0.5) * 0.03, cr() * 6); wh[p0].add(q);
+            const h = new Group(), a = new Mesh(half, bakedMat), c = new Mesh(cutG, crumb); a.castShadow = true; h.add(a, c); h.position.set(X, Y, Z); h.scale.setScalar(0.95); h.rotation.y = 0.14 * Math.sin(i * 2.7); hv.add(h);   // פני החיתוך אל החדר
+          }
+          const bowl = tm_chavitinBowl(M2.silver || tm_silver(), ctx2.shared); bowl.position.set(cx - 1.98, y + 1.5, cz - 0.83); g.add(bowl);
+          tm_chavLoaves(ctx2.shared).add((v) => { const rb = v !== "raavad"; hv.visible = rb; wh[0].visible = !rb; wh[1].visible = false; }); }
         // BOWL_SIDES_700 (יוני, 20.12.2026: ״אני התכוונתי גם לכלי שעל החלות״ - ״מחורר״): הדופן הפנימית של הקערה נראתה רק מבחוץ, ומלמעלה
         // ראו דרכה את השולחן. עכשיו שני צדי הדופן מצוירים
         { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe(tm_vkCurve([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]]), clayD, 32); bw.position.set(cx - 1.0, y + 1.5, cz - 1.15); g.add(bw);
