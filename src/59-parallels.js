@@ -735,8 +735,8 @@
         let c = ACAPS[0]; for (const q of ACAPS) if (k >= q[0]) c = q; aSay(c[1]);
         if (camT0 < 0 || !ctx.camera || !ctx.controls) return;
         if (typeof ctx.camFlying === "function" && ctx.camFlying()) { camT0 = now; return; }   // אחרי טיסת המקום
-        const u = (now - camT0) / 1000 / 78; if (u >= 1) { camT0 = -1; return; }
-        const v = arcAt(u); ctx.camera.position.set(...v.pos); ctx.controls.target.set(...v.target);
+        const v = arcAt(k);   // ARAVAH_LOOP_702 (29.12.2026): הקשת לפי שעון ההקפה, כמו הכתוביות, וחוזרת חלילה כל זמן שההדגמה פועלת (עד כאן נעצרה אחרי סיבוב אחד, והכתוביות חזרו מתחילתן)
+         ctx.camera.position.set(...v.pos); ctx.controls.target.set(...v.target);
       });
     }
 
