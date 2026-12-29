@@ -5376,6 +5376,7 @@
       return true;
     };
     // HAND_TO_HAND_702: הידיים של המוסר ושל המקבל סגורות על הדבר ממש (הזרועות נפתרות אל מקומן, כמו בנשיאה), והאצבעות לאורך שפתו
+    const _gbq = new Quaternion();
     const grabHands = (f) => {
       const s = f.st, g = s.wk && s.pose === "work" && s.wk.grab; if (!g || !f.A || !f.R.wr || !f.L.wr || !W.ring || !W.ring.grip || !f.lean) return;
       const u = s.wkU == null ? 1 : s.wkU; if (u < 0.02) return;
@@ -5383,12 +5384,14 @@
       f.lean.updateWorldMatrix(true, false);
       for (const [A2, side, q] of [[f.R, -1, s.wk.R], [f.L, 1, s.wk.L]]) {
         const T = _2w.set(q[0], q[1], q[2]); W.group.localToWorld(T); f.lean.worldToLocal(T);
+        const bq = f.bend && (f.bend.rotation.x || f.bend.rotation.z) ? _gbq.copy(f.bend.quaternion).invert() : null;   // CRANK_702: גוף כפוף - הנקודה והציר במסגרת הגוף העליון (הזרועות מסתובבות עמו; עד כאן החטיאה היד את הדבר ככל שהוא כפוף יותר)
+        if (bq) { T.sub(f.bend.position).applyQuaternion(bq); T.y += f.bend.position.y; }
         const AX = W.ring.grip.ax[side], G = W.ring.grip.at[side], r0 = [A2.sh.rotation.x, A2.sh.rotation.z, A2.el.rotation.x]; ikStart(f, A2, side, T);
         for (let pass = 0; pass < 2; pass++) {
           trSolve(f, A2, side, T, pass ? 4 : 6);
           _te.set(A2.sh.rotation.x, 0, A2.sh.rotation.z, "XYZ"); _tq.setFromEuler(_te);
           _te.set(A2.el.rotation.x, 0, 0, "XYZ"); _tq2.setFromEuler(_te); _tq.multiply(_tq2).invert();
-          const ax = _tv[3].set(side * g[0], 0, g[1]).applyQuaternion(_tq);
+          const ax = _tv[3].set(side * g[0], 0, g[1]); if (bq) ax.applyQuaternion(bq); ax.applyQuaternion(_tq);
           A2.wr.quaternion.setFromUnitVectors(AX, ax);
           A2.grip.position.set(G.x, G.y, G.z).applyQuaternion(A2.wr.quaternion);
           A2.grip.position.y -= f.A.fo;
