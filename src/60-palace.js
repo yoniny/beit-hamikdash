@@ -2230,15 +2230,19 @@
         // KING_LEAN_211: the standing king leans (v 0 -> 1) or straightens (1 -> 0); before he is built nothing to do
         lean(a, b, up) { return { a, b, f: (u) => { const L = silStand.children[0] && silStand.children[0].userData.lean; if (L) L.set(up ? u : 1 - u); } }; },
         tablet(fig, a, b, up) { return { a, b, f: (u) => fig.tablet.set(up ? u : 1 - u) }; },
-        silOn(a, b) { return { a, b, f: (u) => { sil.visible = u > 0 && u < 1; if (sil.visible) kingEnsure(); } }; },
+        silOn(a, b) { return { a, b, f: (u) => { sil.visible = u > 0 && u < 1; if (sil.visible) kingEnsure(); if (!(u > 0)) silStand.rotation.y = silStand.position.y = silSeat.position.y = 0; } }; },
+        // SIT_DOWN_702 (M-116): לפני שהוא מתיישב הוא מסתובב, גבו אל הכסא ופניו אל האולם (עד כאן עמד ופניו אל הכסא, וברגע אחד ישב ופניו אל האולם)
+        turnKing(a, b) { return { a, b, f: (u) => { silStand.rotation.y = Math.PI * u * u * (3 - 2 * u); } }; },
         // from the front of the seat onto it: f(0) leaves the position to the climb's moves
-        sit(a, b) { return { a, b, f: (u) => { silSeat.visible = u > 0; silStand.visible = !(u > 0); if (u > 0) sil.position.set(silFront[0] + (silSeated[0] - silFront[0]) * u, silFront[1] + (silSeated[1] - silFront[1]) * u, silFront[2] + (silSeated[2] - silFront[2]) * u); } }; },
+        sit(a, b) { return { a, b, f: (u) => { T.sitMix(u > 0 ? u : 0); if (u > 0) sil.position.set(silFront[0] + (silSeated[0] - silFront[0]) * u, silFront[1] + (silSeated[1] - silFront[1]) * u, silFront[2] + (silSeated[2] - silFront[2]) * u); } }; },
         spray(sp, a, b) { return { a, b, f: (u, t) => { if (u > 0 && u < 1) { sp.pts.visible = true; sp.tick(t); } else sp.pts.visible = false; } }; },
         // THRONE_SEAT2_137 - 1.3.7: he is set down on the seat from p0 (where the one that bore him holds him): the seated figure from the first moment
         // 1.3.7 (the user, 11.11.2026 19:03: "תנועה במנוחה חייבת להיות מפני אימת המלך"): at rest the figures stand still; a figure of the step
         // on which the king stands that stretches no limb BOWS a little and trembles while he is there, and stands again (amp: the bow)
         bow(obj, a, b, amp = 0.13) { return { a, b, f: (u, t) => { const on = u > 0 && u < 1; obj.rotation.z = on ? -amp * Math.sin(Math.PI * u) : 0; obj.rotation.x = on ? 0.012 * Math.sin(t * 37) : 0; } }; },
-        sitFrom(p0, a, b) { return { a, b, f: (u) => { silSeat.visible = u > 0; silStand.visible = !(u > 0); if (u > 0) sil.position.set(p0[0] + (silSeated[0] - p0[0]) * u, p0[1] + (silSeated[1] - p0[1]) * u + 0.6 * u * (1 - u), p0[2] + (silSeated[2] - p0[2]) * u); } }; }
+        // SIT_DOWN_702 (M-116, סריקת ההופעות, 29.12.2026): הוא מתיישב - גופו העליון יורד ברציפות מן העמידה אל הישיבה (עד כאן התחלפה הדמות העומדת ביושבת ברגע אחד, וראשו ירד אמה ושני שלישים). הקצב - בחירת מודל
+        sitMix(u) { const q = Math.min(1, u / 0.75), v = q * q * (3 - 2 * q), up = v < 0.5, H = PAL_KING.SH_S - PAL_KING.SH_H; silStand.visible = up; silSeat.visible = !up; silStand.position.y = up ? -H * v : 0; silSeat.position.y = up ? 0 : H * (1 - v); },
+        sitFrom(p0, a, b) { return { a, b, f: (u) => { T.sitMix(u > 0 ? u : 0); if (u > 0) sil.position.set(p0[0] + (silSeated[0] - p0[0]) * u, p0[1] + (silSeated[1] - p0[1]) * u + 0.6 * u * (1 - u), p0[2] + (silSeated[2] - p0[2]) * u); } }; }
       };
       // the dove brings the scroll: from its place to over the ark, the lid opens, it comes down, carries the scroll to the seat and flies back;
       // at the script's end the scroll returns to the ark and the lid closes (the times: t0 start, the whole about 10 s; tEnd the closing)
@@ -2285,7 +2289,7 @@
       };
       const witScene = () => ({ a: 0, b: WD, f: (u, t) => {
         const on = u > 0 && u < 1, st = (q) => { const v = Math.max(0, Math.min(1, q)); return v * v * (3 - 2 * v); };
-        sil.visible = on; silSeat.visible = on; silStand.visible = !on;
+        sil.visible = on; silSeat.visible = on; silStand.visible = !on; silSeat.position.y = silStand.position.y = 0;   // SIT_DOWN_702
         { const q = on ? silSeated : silStart; if (on) kingEnsure(); sil.position.set(q[0], q[1], q[2]); }   // (ובסוף - חזרה לתחתית המעלות: העלייה מתחילה משם, ובלי זה היא נפתחה כשהמלך כבר למעלה)
         for (const w of on ? witFigs() : WIT.list || []) {
           w.P.visible = on; if (!on) continue;
@@ -2514,6 +2518,7 @@
         const HOV = [X, top + DH + 1.0, zHead + 0.55];            // standing, held over the front of the seat
         const HOVS = [X, HOV[1] + SH_S - SH_H, HOV[2]];           // the same moment seated: the shoulders at the same height
         const seatedW = [X - SH_X, silSeated[1] + SH_H, silSeated[2]], seatedE = [X + SH_X, silSeated[1] + SH_H, silSeated[2]];
+        tr.push(T.turnKing(tC + 0.3, tC + 1.75));
         tr.push({ a: tC, b: tSeat, f: (u) => {                    // "ומסקין ומותבין יתיה על ריש כורסייה": he and the two eagles as one
           const seated = u > 0.58;
           silSeat.visible = seated; silStand.visible = !seated;
@@ -2667,7 +2672,7 @@
           const board = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
           board.scale.set(10, 1.56, 1);
           const hp = handAt(6);
-          board.position.set(X, hp[1] + 3.1, hp[2]);
+          board.position.set(X, hp[1] + 4.4, hp[2]);   // SIT_DOWN_702: מעל ראשו (עד כאן הסתיר את פניו)
           board.renderOrder = 30; board.userData.noPick = true; board.visible = false; board.name = "throneHerald";
           grp.add(board);
           tr.push({ a: tTop, b: tTop + 4.4, f: (u) => { board.visible = u > 0 && u < 1; } }); }
@@ -2683,7 +2688,7 @@
         const tS = tTop + 4.6;   // he sits
         tr.push(T.move(pk, pkHome, pkAt6, tTop, tTop + 1.1, 0.15), T.move(sil, p6, on6, tTop + 0.7, tTop + 1.3, 0.25),
           T.turn(pk, -HP, HP, tTop + 1.1, tTop + 1.6), T.move(pk, pkAt6, pkSeat, tTop + 1.6, tTop + 3.3), T.move(sil, on6, onSeat, tTop + 1.6, tTop + 3.3),
-          T.sitFrom(onSeat, tTop + 3.4, tS), T.turn(pk, HP, -HP, tS + 0.3, tS + 0.9), T.move(pk, pkSeat, pkHome, tS + 0.5, tS + 1.8, 0.15));
+          T.turnKing(tTop + 2.0, tTop + 3.3), T.sitFrom(onSeat, tTop + 3.4, tS), T.turn(pk, HP, -HP, tS + 0.3, tS + 0.9), T.move(pk, pkSeat, pkHome, tS + 0.5, tS + 1.8, 0.15));
         tr.push(T.spray(sprW, 0.5, tTop + 0.5), T.spray(sprE, 0.5, tTop + 0.5));   // "שהיו זולפים בשמים, כשהיה המלך שלמה עולה"
         // "הנשרים פורשים גפיהם, ועולים במנגנין, והיו מכסין למעלה על ראשו של מלך": all the twelve, wing tip to wing tip over the seat (A27)
         const up = d.eagles, slots = canopy([-0.85, 0, 0.85], sTop + 3.15);
@@ -2771,7 +2776,7 @@
         tr.push(T.move(whl, wIn, wUp, tTop, tTop + 0.7), T.move(sil, p6, kUp, tTop + 0.2, tTop + 0.7),
           T.move(whl, wUp, wSeat, tTop + 0.9, tTop + 2.7, 0.4), T.move(sil, kUp, kSeat, tTop + 0.9, tTop + 2.7, 0.4),
           { a: tTop + 0.2, b: tTop + 3.6, f: (u) => { whl.rotation.z = u * 3 * 2 * Math.PI; } },
-          T.sitFrom(kSeat, tTop + 2.8, tTop + 3.6), T.move(whl, wSeat, wIn, tTop + 3.8, tTop + 5),
+          T.turnKing(tTop + 1.4, tTop + 2.7), T.sitFrom(kSeat, tTop + 2.8, tTop + 3.6), T.move(whl, wSeat, wIn, tTop + 3.8, tTop + 5),
           T.rock(dragon, "z", 0.22, 20, tTop, tTop + 3.6), T.spin(dragonGear, tTop, tTop + 3.6, 4));   // "תנין של כסף היה טוען גלגל של כסא וכופין למלך שלמה ומושיבין אותו על הכסא"
         // "ומיד פושטין הנשרים את כנפיהם ועולין בגלגל של כסא, והיו מוסבין למעלה מראשו": the twelve eagles, wing tip to wing tip over the seat (A27)
         const tE = tTop + 3.8, slots = canopy([-0.85, 0, 0.85], sTop + 3.15);
