@@ -455,6 +455,17 @@
     const MK = { x: -18, z: -61.6, r: 2.7, y: LV.KOH };   // HEARTH_RING_503 (יוני, 13.12.2026: ״יש כהן בתוך המדורה״): r 2.7 - הצפוניים שבעיגול עמדו על שפת המדורה (-64.6; שפתה ב־-64.75), עכשיו חצי אמה ממנה; והדרומיים חצי אמה מן הכותל
       // FLOOR_211: clear of the hearth, whose southern half now stands on the one floor (z -62.6, r 3.3 until 2.0.1)                 // the ring in Beit HaMoked's holy half (the Tiferet Yisrael)
     const ringAt = (R, i, n) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [R.x + R.r * Math.cos(a), R.y, R.z + R.r * Math.sin(a)]; };
+    // TAGS_FIT_702 (סריקה, D-010): שמות שלושה עשר הזוכים שבפייס השני, כל אחד ליד בעליו: [אותיות בשורה, [[מרחק ממרכז המעגל, גובה, גודל האות], …]]. המקומות חושבו למצלמת השמות
+    // (camGazitTags): אין שם נוגע בחברו, בכהן, בחץ, בכתובית או בסרגלים, וכולם נראים באותו גודל. TAG_UP - כיוון ״למעלה״ שבתמונה, לשם שנכתב בשתי שורות ובשלוש
+    const TAG13 = {
+      he: [8, [[2.6, 4.65, 0.64], [3.84, 4.22, 0.66], [5.06, 4.65, 0.62], [4.86, 3.92, 0.61], [4.61, 3.9, 0.58], [5.1, 4.47, 0.52], [4.73, 4.52, 0.5], [3.41, 0.75, 0.67], [4.94, 4.67, 0.49], [4.34, 4.99, 0.5], [3.48, 4.21, 0.57], [3.64, 4.26, 0.59], [3.33, 4.1, 0.62]]],
+      heN: [8, [[3.62, 4.32, 0.64], [3.25, 4.51, 0.61], [4.6, 4.82, 0.59], [4.69, 4.42, 0.57], [4.42, 4.5, 0.53], [4.65, 4.69, 0.5], [4.69, 4.3, 0.49], [4.45, 3.67, 0.51], [4.94, 5, 0.45], [4.3, 4.97, 0.48], [3.45, 4.22, 0.54], [3.49, 4.65, 0.55], [3.29, 4.12, 0.59]]],   // חלון צר
+      en: [11, [[2.6, 4.51, 0.43], [5.4, 3.21, 0.48], [5.22, 3.69, 0.44], [4.76, 4.15, 0.41], [4.82, 4.62, 0.37], [4.01, 2.89, 0.4], [5.67, 5, 0.31], [3.61, 1.28, 0.43], [4.68, 5, 0.32], [4.36, 4.21, 0.36], [3.6, 4.64, 0.37], [3.48, 4.5, 0.39], [3.6, 4.03, 0.42]]]
+    }, TAG_UP = [0.064, 0.491, -0.868];
+    const tagLines = (t, n) => t.split(" ").reduce((a, w) => { const z = a.length - 1; if (z >= 0 && a[z].length + 1 + w.length <= n) a[z] += " " + w; else a.push(w); return a; }, []);
+    // מקום כפי שהוא מוצג (WARP: החצרות נמדדות מכותל לכותל), ובחזרה אל מספרי הבית
+    const shownAt = (q) => (typeof WARP !== "undefined" && WARP.p ? WARP.p(q) : q);
+    const houseAt = (p) => { const q = p.slice(); for (let i = 0; i < 40; i++) { const w = shownAt(q); q[0] += (p[0] - w[0]) * 0.35; q[2] += (p[2] - w[2]) * 0.35; } return q; };
     const ROLES = ["שוחט", "זורק", "מדשן מזבח הפנימי", "מדשן את המנורה", "הראש והרגל", "שתי הידים", "העקץ והרגל", "החזה והגרה", "שתי הדפנות", "הקרבים", "הסלת", "החבתין", "היין"];
     // ---------- the script: built for the reading, in seconds. Parts: cams [t, eye, look, move?] (t = the second the camera ARRIVES; it
     // rests on the pose before and moves in the last three seconds, or `move`), caps [t, text],
@@ -511,8 +522,14 @@
           ev(e0 + j * 0.55, () => {
             K[idx].userData.arrow.visible = true;
             if (role) {
-              const s2 = tag(role, winners.length > 1 ? 0.42 : 0.6);
-              if (s2) { const p = ringAt(R, idx, n), out = winners.length > 1 ? 1.25 + (j % 2) * 1.5 : 0; s2.position.set(p[0] + (p[0] - R.x) / R.r * out, R.y + (winners.length > 1 ? 4.25 + (j % 2) * 0.5 : 6.1), p[2] + (p[2] - R.z) / R.r * out); s2.visible = true; }
+              if (winners.length === 13) {   // TAGS_FIT_702 (עד כאן בסדר אחיד ובשורה אחת: שניים נדבקו זה לזה, ואחד עמד מאחורי הכתובית)
+                const tr = tm_en(role), [nl, T] = tr !== role ? TAG13.en : ctx2.camera && ctx2.camera.aspect < 1.3 ? TAG13.heN : TAG13.he, ln = tagLines(tr, nl), [r, h, sz] = T[j];
+                const c = shownAt([R.x, R.y, R.z]), a = -Math.PI / 2 + idx * 2 * Math.PI / n;
+                ln.forEach((tx, k) => {
+                  const s2 = tag(tx, sz), o = ((ln.length - 1) / 2 - k) * sz * 1.02; if (!s2) return;
+                  s2.position.set(...houseAt([c[0] + r * Math.cos(a) + o * TAG_UP[0], R.y + h + o * TAG_UP[1], c[2] + r * Math.sin(a) + o * TAG_UP[2]])); s2.visible = true;
+                });
+              } else { const p = ringAt(R, idx, n), s2 = tag(role, winners.length > 1 ? 0.42 : 0.5); if (s2) { s2.position.set(p[0], R.y + (winners.length > 1 ? 4.25 + (j % 2) * 0.5 : 5.7), p[2]); s2.visible = true; } }
             }
           });
         });
@@ -540,7 +557,7 @@
       const camCourt = [[30, 230, 170], [30, 16, 35]], fovCourt = 38;       // the court from high in the south: the way behind the house and by the south, and the way by the north-east and the east
       const camMeet = [[62, 52, -20], [81, 17, 18]];
       const gzCam = (e, l) => [[e[0], e[1], e[2] + GZD], [l[0], l[1], l[2] + GZD]];   // PAYIS_PLACE_603
-      const camGazit = gzCam([84.5, 28, -59.2], [85.3, 13.5, -70.4]), camGazitNear = gzCam([86.2, 26, -60], [86.3, 15.2, -67.9]), camGazit13 = gzCam([86.2, 26.5, -59.8], [86.3, 15.2, -67.8]), camGazitTags = gzCam([86.3, 28.6, -58.4], [86.3, 14.2, -66.2]);   // TAGS_EYE_702 (29.12.2026): מתחת לרצפת בית האבן שעל הלשכה (עד כאן בגובה 32, מעליה - ובמשך שתים עשרה שנייה נראו השמות על רצפה ריקה)
+      const camGazit = gzCam([84.5, 28, -59.2], [85.3, 13.5, -70.4]), camGazitNear = gzCam([86.2, 26, -60], [86.3, 15.2, -67.9]), camGazit13 = gzCam([86.2, 26.5, -59.8], [86.3, 15.2, -67.8]), camGazitTags = gzCam([86.3, 28.6, -58.4], [86.9, 14.2, -66.5]);   // TAGS_EYE_702 (29.12.2026): מתחת לרצפת בית האבן שעל הלשכה (עד כאן בגובה 32, מעליה - ובמשך שתים עשרה שנייה נראו השמות על רצפה ריקה)
         // the ring; the winners' tags above the caption
       // the altar where the rows "מקום המזבח" and "מידות המזבח" now put it (40-altar.js): the ramp's middle line and its shift
       const PL = SH.altarPlace, adz = PL && PL.dz && typeof PL.dz[PL.current] === "number" ? PL.dz[PL.current] : 0;
@@ -688,7 +705,7 @@
       }
       {
         cam(2.8, camGazit13[0], camGazit13[1], 2.2);
-        cam(27.8, camGazitTags[0], camGazitTags[1], 1.8);
+        cam(27.8, camGazitTags[0], camGazitTags[1], 1.8, 57);   // TAGS_FIT_702: זווית רחבה - מקום לשמות סביב המעגל
         const d2 = lottery(GZ, N, 11, 100, 0.4, { ring: "הפייס השני: ״מי שוחט, מי זורק, מי מדשן מזבח הפנימי, מי מדשן את המנורה, מי מעלה אברים לכבש…״ (תמיד ג, א)", hat: T_HAT, fingers: T_FING, num: numTxt("מאה"),
           count: "מונה והולך: ", win: "רמב״ם (תמידין ד, ו): ״הפיס השני זוכין בו שלשה עשר על סדר עמידתן״" }, ROLES);
         t += d2 + 0.4;
