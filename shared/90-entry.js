@@ -472,7 +472,7 @@
       for (let i = L.lights.length - 1; i >= 0; i--) {
         const o = L.lights[i]; let vis = true, top = o; for (let q = o; q; q = q.parent) { if (q.visible === false) vis = false; top = q; }
         if (top !== scene) { o.layers.mask = o.__lpM; o.__lp = undefined; L.lights.splice(i, 1); continue; }   // (יצא מן הסצנה: יירשם שוב כשיחזור)
-        let act = vis && o.intensity > 0;
+        let act = vis && o.intensity > 0 && L.none !== true;
         if (act && o.distance > 0) { const e = o.matrixWorld.elements; sp.center.set(e[12], e[13], e[14]); sp.radius = o.distance * 1.02 + 0.5; act = fr.intersectsSphere(sp); }
         o.layers.mask = act ? o.__lpM : 0; if (act) n++;
       }
@@ -6060,7 +6060,7 @@
         ent_occ.begin();   // OCCLUDE_702
         ent_gate.begin();   // PERF_800: שער התוכניות
         try { renderer.render(scene, camera); } finally { ent_gate.end(); ent_occ.end(); }
-        if (ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
+        if (ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on && !ent_wm.pipOff) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
       } else {
         const t0 = performance.now();
         renderer.render(scene, camera);

@@ -216,7 +216,7 @@ function programNodes(p) {
 }
 
 // ---------- the shell ----------
-const bridge = await cleanJs(read(path.join(U, 'house-bridge.js')));
+const bridge = (argv.includes('--diag') ? 'window.__tmDiagKey=true;\n' : '') + await cleanJs(read(path.join(U, 'house-bridge.js')));   // --diag: גרסת מדידה - Ctrl+Shift+B מודד מה עולה כל דבר לכרטיס המסך (S.diag, shared/frag/speed-test.js)
 const bg = read(path.join(U, 'background.svg')).replace(/<\?xml[^>]*>\s*/, '').trim();
 function shell(standalone, sourcesHtml) {
   const cfg = { standalone, item: UNI_ID, houses: {}, common: BOOKS.common };   // ONE_BUTTON_700: the one button's id

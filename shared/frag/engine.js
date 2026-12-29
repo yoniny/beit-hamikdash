@@ -174,6 +174,17 @@
       }
       for (const q of L.values()) { if (q.s < 45) continue; const st = Math.max(d[q.u], d[q.v2]) > 200 ? 2 : 1, nu = Math.floor(d[q.u] / st), nv = Math.floor(d[q.v2] / st), F = new Uint8Array(nu * nv); if (nu < 4 / st || nv < 4 / st) continue; for (const P of q.T) fill(F, nu, nv, st, lo, q.u, q.v2, P); rects(o, F, nu, nv, st, q.x, q.u, q.v2, lo, q.p, 0, q.sg, 10); }
     };
+    // WALL_CUT_800: פתח שנחתך בכותל במישורים (הלול שאחורי בית הכפורת, הדלת הצפונית־מזרחית של התאים) אינו ברשת של הכותל, ולכן נחשב הכותל שלם - ומה שנראה דרך הפתח הוסתר.
+    // הכותל מתחלק לארבעת המלבנים שסביב הפתח; וגוף שנחתך בצורה אחרת אינו נחשב כמסתיר
+    const cutOf = (m) => {
+      const P = m.clippingPlanes; if (!P || !P.length) return null; if (!m.clipIntersection) return 0; const B = [-1e9, -1e9, -1e9, 1e9, 1e9, 1e9];
+      for (const q of P) { const n = q.normal, a = Math.abs(n.x) > 0.999 ? 0 : Math.abs(n.y) > 0.999 ? 1 : Math.abs(n.z) > 0.999 ? 2 : -1; if (a < 0) return 0; if ((a === 0 ? n.x : a === 1 ? n.y : n.z) < 0) B[a] = Math.max(B[a], q.constant - 0.06); else B[a + 3] = Math.min(B[a + 3], 0.06 - q.constant); }
+      return B;
+    };
+    const split = (w, B) => {
+      const L = [], add = (u0, u1, v0, v1) => { if (u1 - u0 > 0.5 && v1 - v0 > 0.5) L.push(Object.assign({}, w, { u0, u1, v0, v1, cut: null, big: (u1 - u0) * (v1 - v0) >= 110 && Math.min(u1 - u0, v1 - v0) >= 6 })); };
+      const a0 = Math.max(w.u0, B[w.U]), a1 = Math.min(w.u1, B[w.U + 3]); add(w.u0, a0, w.v0, w.v1); add(a1, w.u1, w.v0, w.v1); add(a0, a1, w.v0, Math.max(w.v0, B[w.V])); add(a0, a1, Math.min(w.v1, B[w.V + 3]), w.v1); return L;
+    };
     const act = [], ok = [], far = [];
     const wallsOk = () => {   // מי מהם אטום ונראה עכשיו (פעם אחת בתמונה)
       ok.length = 0; if (typeof ent_sec !== "undefined" && ent_sec && ent_sec.on) return;
@@ -181,6 +192,8 @@
         const w = OC[i], m = w.o.material; if (!w.o.parent || w.k !== mark(w.o)) { OC.splice(i, 1); continue; }
         if (!m || m.transparent || !m.visible || !m.depthWrite || !m.colorWrite) continue;   // (חומר שאינו שקוף מצויר אטום גם כש־opacity קצת פחות מאחת - שארית של כותל שנעשה שקוף וחזר: 0.996)
         let vis = true; for (let q = w.o; q; q = q.parent) if (q.visible === false) { vis = false; break; } if (!vis || !w.o.layers.test(camera.layers)) continue;
+        const K = cutOf(m); if (K === 0) continue;
+        if (K && K[w.a] < w.p + w.h + 0.05 && K[w.a + 3] > w.p - w.h - 0.05 && K[w.U] < w.u1 && K[w.U + 3] > w.u0 && K[w.V] < w.v1 && K[w.V + 3] > w.v0) { const id = K.join(); if (w.cutK !== id) { w.cutK = id; w.cut = split(w, K); } for (const q of w.cut) ok.push(q); continue; }
         ok.push(w);
       }
     };

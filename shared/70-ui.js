@@ -1132,18 +1132,51 @@ html,body{user-select:none;-webkit-user-select:none}
   #tm-print .rs a{color:#000}
   #tm-print .rs{margin-top:2mm;font-size:9.5pt;color:#333}
 }
-#tm-report .box{background:var(--tm-ui-box);border:1px solid var(--tm-ui-edge);border-radius:10px;padding:12px 14px;width:min(340px,90vw);box-sizing:border-box;color:var(--tm-ui-ink);font:12.5px/1.5 'Segoe UI',Arial,sans-serif;text-align:right}
-#tm-report .t{font-weight:700;color:var(--tm-ui-title);margin-bottom:6px;font-size:13.5px}
-#tm-report .ty{display:flex;gap:5px;margin-bottom:7px}
-#tm-report .ty button,#tm-report .b button{flex:1;padding:5px 6px;border-radius:7px;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);cursor:pointer;font:12px 'Segoe UI',Arial,sans-serif}
-#tm-report .ty button{white-space:nowrap;flex:1 1 auto;padding-inline:4px}
-#tm-report .ty button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
-#tm-report textarea{width:100%;box-sizing:border-box;height:110px;resize:vertical;padding:6px 8px;border-radius:7px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-field-rgb),.9);color:var(--tm-ui-title);font:12.5px/1.5 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}
-#tm-report textarea:focus{border-color:var(--tm-ui-title)}
-#tm-report .n{font-size:10.5px;color:var(--tm-ui-dim);margin:4px 0 0}
-#tm-report .b{display:flex;gap:8px;margin-top:9px}
-#tm-report .b button.y{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
-#tm-report .b button:disabled{opacity:.5;cursor:default}
+/* REPORT_MAIL_800: הטופס החדש - כותרת עם ציור, ארבעה כרטיסים לסוג, הבית בשלושה חלקים, שדות עם כותרת והערה משלהם, ותחתית קבועה */
+#tm-report .box{display:flex;flex-direction:column;width:min(480px,94vw);max-height:min(92vh,760px);box-sizing:border-box;margin:0;background:var(--tm-ui-box);border:1px solid var(--tm-ui-edge);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;color:var(--tm-ui-ink);font:13.5px/1.5 'Segoe UI',Arial,sans-serif;text-align:right}
+#tm-report svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tm-report .hd{display:flex;align-items:center;gap:12px;padding:15px 18px 13px;background:var(--tm-ui-strip);border-bottom:1px solid var(--tm-ui-line)}
+#tm-report .hd>div{flex:1;min-width:0}
+#tm-report .hd .ic{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--tm-ui-btn);color:var(--tm-ui-title)}
+#tm-report .hd .ic svg{width:20px;height:20px}
+#tm-report .t{font-weight:700;color:var(--tm-ui-title);font-size:17px;line-height:1.25}
+#tm-report .hd .s{color:var(--tm-ui-dim);font-size:12.5px}
+#tm-report .x{flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--tm-ui-dim);font:14px/1 'Segoe UI',Arial,sans-serif;cursor:pointer}
+#tm-report .x:hover{background:var(--tm-ui-btn);color:var(--tm-ui-ink)}
+#tm-report .bd{display:flex;flex-direction:column;gap:14px;padding:16px 18px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.5) transparent}
+#tm-report .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#tm-report .kinds button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 4px 9px;border-radius:12px;border:1px solid var(--tm-ui-line);background:transparent;color:var(--tm-ui-dim);font:600 12.5px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#tm-report .kinds svg{width:22px;height:22px}
+#tm-report .kinds button:hover{border-color:var(--tm-ui-edge);color:var(--tm-ui-ink)}
+#tm-report .kinds button.on{border-color:var(--tm-ui-on);background:var(--tm-ui-btn);color:var(--tm-ui-title);box-shadow:inset 0 0 0 1px var(--tm-ui-on)}
+#tm-report .f{display:flex;flex-direction:column;gap:6px}
+#tm-report .lb{font-weight:600;font-size:13px;color:var(--tm-ui-ink)}
+#tm-report .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:11px;background:rgba(var(--tm-ui-field-rgb),.9);border:1px solid var(--tm-ui-line)}
+#tm-report .seg button{padding:7px 4px;border:0;border-radius:8px;background:transparent;color:var(--tm-ui-dim);font:600 13px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+#tm-report .seg button:hover{color:var(--tm-ui-ink)}
+#tm-report .seg button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink)}
+#tm-report textarea,#tm-report .ml{width:100%;box-sizing:border-box;border-radius:11px;border:1px solid var(--tm-ui-line);background:rgba(var(--tm-ui-field-rgb),.9);color:var(--tm-ui-ink);transition:border-color .15s,box-shadow .15s}
+#tm-report textarea{min-height:112px;max-height:34vh;resize:vertical;padding:10px 12px;font:14px/1.55 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}
+#tm-report ::placeholder{color:var(--tm-ui-dim);opacity:.75}
+#tm-report .ml{display:flex;align-items:center;gap:9px;padding:0 12px;direction:ltr}
+#tm-report .ml svg{flex:0 0 auto;width:18px;height:18px;color:var(--tm-ui-dim)}
+#tm-report input{flex:1;min-width:0;height:40px;padding:0;border:0;background:transparent;color:var(--tm-ui-ink);font:14px/1 'Segoe UI',Arial,sans-serif;outline:none}
+#tm-report textarea:focus,#tm-report .ml:focus-within{border-color:var(--tm-ui-on);box-shadow:0 0 0 3px var(--tm-ui-btn)}
+#tm-report button:focus-visible{outline:2px solid var(--tm-ui-title);outline-offset:2px}
+#tm-report .hp{font-size:12px;color:var(--tm-ui-dim)}
+#tm-report .er{display:none;font-size:12.5px;font-weight:600;color:#ffb19d}
+#tm-report .bad .er{display:block}
+#tm-report .bad .hp{display:none}
+#tm-report .bad textarea,#tm-report .bad .ml,#tm-report .bad .seg{border-color:#ff9a82}
+#tm-report .at summary{width:max-content;color:var(--tm-ui-dim);font-size:12.5px;cursor:pointer}
+#tm-report .at summary:hover{color:var(--tm-ui-ink)}
+#tm-report .ctx{margin-top:7px;padding:9px 12px;border-radius:10px;border:1px solid var(--tm-ui-line);color:var(--tm-ui-dim);font-size:12px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+#tm-report .b{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--tm-ui-line);background:var(--tm-ui-strip)}
+#tm-report .b button{height:40px;padding:0 18px;border-radius:11px;border:1px solid var(--tm-ui-line);background:transparent;color:var(--tm-ui-ink);font:600 14px/1 'Segoe UI',Arial,sans-serif;cursor:pointer}
+#tm-report .b button.y{flex:1;border-color:var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink)}
+#tm-report .b button:hover{filter:brightness(1.08)}
+#tm-report .b button:disabled{opacity:.55;cursor:default}
+@media(max-width:420px){#tm-report .kinds{grid-template-columns:repeat(2,1fr)}#tm-report .bd,#tm-report .hd,#tm-report .b{padding-inline:14px}}
 #tm-panel,#tm-card .b,#tm-xcard .b,#tm-xcard .r,#tm-tour-box .body,#tm-tour-box .bub{scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.5) transparent}
 /* PANEL_FIT_N8 (BAR_480): where the compass or the tools lie under the panel's column (barPlace, 70-ui.js: html.tm-navfit), the panel ends 8 px above them */
 html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - var(--tm-nav-gap, 58px))}
@@ -5184,7 +5217,13 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       if (typeof window.Otzaria !== "undefined" && window.Otzaria && typeof window.Otzaria.call === "function") {
         // THANKS_501 (יוני, 9.12.2026 21:08: ״תוסיף גם בדיווח וגם במשוב אפשרות לכתוב תודה!״): ״תודה״ - באוצריא אין סוג כזה, ולכן הוא
         // נשלח כ״other״, ובראש הפרטים ״[תודה]״
-        const RT = [["content", "טעות במקור"], ["bug", "תקלה"], ["other", "הצעה"], ["thanks", "תודה"]];
+        // REPORT_MAIL_800 (יוני, 29.12.2026, 23:06: ״נמאס לי מהדיווחים ללא מייל ואז אני לא יכול להגיב. תוסיף שא"א לשלוח דיווח בלי להוסיף את כתובת המייל - בכל סוגי הדיווחים -
+        // ועל הדרך תעצב מחדש את כל הטופס הזה״): שדה חובה של מייל בכל ארבעת הסוגים; הכתובת נבדקת, נזכרת אצל המדווח לפעם הבאה, ונכתבת בראש הדיווח. הטופס: הסוג בארבעה כרטיסים עם
+        // ציור, הבית בשלושה חלקים, רמז לכתיבה לפי הסוג, ״מה מצורף״ שנפתח ונסגר, והערה ליד השדה החסר עצמו (עד כאן הודעה חולפת בתחתית המסך)
+        const RT = [["content", "טעות במקור", "מה לא נכון, ומה המקור? כתבו גם איפה זה במודל.", '<path d="M4 5.5C6.5 4 9.5 4 12 5.8 14.5 4 17.5 4 20 5.5V19c-2.500-1.400-5.500-1.400-8 .4-2.500-1.800-5.500-1.800-8-.4z"/><path d="M12 5.800V19.400"/>'],
+          ["bug", "תקלה", "מה קרה, ומה עשיתם רגע לפני זה?", '<path d="M12 3.500 21.500 20h-19z"/><path d="M12 10v4.500"/><path d="M12 17.200v.1"/>'],
+          ["other", "הצעה", "מה כדאי להוסיף או לשנות?", '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.700 10.700c.6.5 1 1.300 1 2.300h5.400c0-1 .4-1.800 1-2.300A6 6 0 0 0 12 3z"/>'],
+          ["thanks", "תודה", "כמה מילים, אם תרצו.", '<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>']];
         const link = document.createElement("button");
         link.type = "button";
         link.id = "tm-report-link";
@@ -5194,74 +5233,38 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const dlg = document.createElement("div");
         dlg.id = "tm-report";
         dlg.setAttribute("role", "dialog");
-        dlg.setAttribute("aria-label", "דיווח למפתח");
-        const box = document.createElement("div");
-        box.className = "box";
-        const hd = document.createElement("div");
-        hd.className = "t";
-        hd.textContent = "דיווח למפתח";   // (THANKS_501: עכשיו גם הצעה ותודה, ולא רק טעות או תקלה)
-        const ty = document.createElement("div");
-        ty.className = "ty";
-        let kind = "content";
-        const tyBtns = RT.map(([k, label]) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = label;
-          b.addEventListener("click", () => { kind = k; for (const o of tyBtns) o.classList.toggle("on", o === b); });
-          ty.appendChild(b);
-          return b;
-        });
-        tyBtns[0].classList.add("on");
+        dlg.setAttribute("aria-modal", "true");
+        dlg.setAttribute("aria-labelledby", "tm-report-t");
+        const HOUSES = [["b1", "בית ראשון"], ["b2", "בית שני"], ["both", "שני הבתים"]];
+        const ic = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
+        dlg.innerHTML = '<form class="box" novalidate>' +
+          '<div class="hd"><span class="ic">' + ic(ui_ICONS.report.join("")) + '</span><div><div class="t" id="tm-report-t">דיווח למפתח</div><div class="s">כל דיווח נקרא. אם צריך תשובה, היא תבוא במייל.</div></div><button type="button" class="x" title="סגירה" aria-label="סגירה">✕</button></div>' +
+          '<div class="bd"><div class="kinds" role="radiogroup" aria-label="סוג הדיווח">' + RT.map(([k, l, , d]) => '<button type="button" role="radio" data-k="' + k + '">' + ic(d) + "<span>" + l + "</span></button>").join("") + "</div>" +
+          '<div class="f" data-f="house"><span class="lb">על איזה בית?</span><div class="seg" role="radiogroup" aria-label="על איזה בית הדיווח">' + HOUSES.map(([k, l]) => '<button type="button" role="radio" aria-checked="false" data-h="' + k + '">' + l + "</button>").join("") + '</div><span class="er" role="alert"></span></div>' +
+          '<label class="f" data-f="text"><span class="lb">מה תרצו לכתוב?</span><textarea maxlength="3500" aria-label="תוכן הדיווח"></textarea><span class="er" role="alert"></span></label>' +
+          '<label class="f" data-f="mail"><span class="lb">המייל שלכם</span><span class="ml">' + ic('<path d="M3.500 6h17v12h-17z"/><path d="m4 6.500 8 6.500 8-6.500"/>') + '<input type="email" inputmode="email" autocomplete="email" spellcheck="false" dir="ltr" maxlength="120" placeholder="name@gmail.com" aria-label="כתובת המייל שלכם, חובה"></span><span class="hp">חובה, כדי שיהיה אפשר לענות. התוסף יזכור אותה לפעם הבאה.</span><span class="er" role="alert"></span></label>' +
+          '<details class="at"><summary>מה מצורף לדיווח</summary><div class="ctx"></div></details></div>' +
+          '<div class="b"><button type="button" class="c">ביטול</button><button type="submit" class="y">שליחת הדיווח</button></div></form>';
+        const box = dlg.firstChild, q$ = (x) => dlg.querySelector(x), ta = q$("textarea"), mail = q$("input"), send = q$(".y"), cancel = q$(".c"), at = q$(".at");
+        let kind = "content", house = null;
+        const tyBtns = Array.from(dlg.querySelectorAll(".kinds button")), hBtns = Array.from(dlg.querySelectorAll(".seg button"));
+        const er = (f, t) => { const w = q$('[data-f="' + f + '"]'); w.classList.toggle("bad", !!t); w.querySelector(".er").textContent = t || ""; };
+        const setKind = (k) => { kind = k; for (const o of tyBtns) { const on = o.dataset.k === k; o.classList.toggle("on", on); o.setAttribute("aria-checked", on ? "true" : "false"); } ta.placeholder = RT.find((r) => r[0] === k)[2]; };
+        for (const b of tyBtns) b.addEventListener("click", () => setKind(b.dataset.k));
+        setKind("content");
         // which house the report is about - required, none marked at first (the user: "וללא אפשרות דיווח כלשהו בלי סימון")
-        const HOUSES = [["b1", "בית ראשון"], ["b2", "בית שני"], ["both", "שני בתי המקדש"]];
-        const hq = document.createElement("div");
-        hq.className = "n";
-        hq.textContent = "על איזה בית הדיווח? (חובה)";
-        const hs = document.createElement("div");
-        hs.className = "ty";
-        hs.setAttribute("role", "radiogroup");
-        hs.setAttribute("aria-label", "על איזה בית הדיווח");
-        let house = null;
-        const hBtns = HOUSES.map(([k, label]) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = label;
-          b.setAttribute("role", "radio");
-          b.setAttribute("aria-checked", "false");
-          b.addEventListener("click", () => {
-            house = k;
-            for (const o of hBtns) { o.classList.toggle("on", o === b); o.setAttribute("aria-checked", o === b ? "true" : "false"); }
-          });
-          hs.appendChild(b);
-          return b;
-        });
-        const clearHouse = () => { house = null; for (const o of hBtns) { o.classList.remove("on"); o.setAttribute("aria-checked", "false"); } };
-        const ta = document.createElement("textarea");
-        ta.maxLength = 3500;
-        ta.placeholder = "מה לא נכון, ואיפה? (למשל: המקור, המידה או הכפתור)";
-        ta.setAttribute("aria-label", "תוכן הדיווח");
-        const note = document.createElement("div");
-        note.className = "n";
-        note.textContent = "יצורפו: גרסת התוסף, המבט או ההסבר הפתוח, השיטות ששינית מברירת המחדל, ושם כרטיס המסך.";   // (REPORT_CHANGED_2612; until 4.8.0 "והשיטות שנבחרו")
-        const bb = document.createElement("div");
-        bb.className = "b";
-        const send = document.createElement("button");
-        send.type = "button";
-        send.className = "y";
-        send.textContent = "שלח";
-        const cancel = document.createElement("button");
-        cancel.type = "button";
-        cancel.textContent = "ביטול";
-        bb.appendChild(send);
-        bb.appendChild(cancel);
-        box.appendChild(hd);
-        box.appendChild(hq);
-        box.appendChild(hs);
-        box.appendChild(ty);
-        box.appendChild(ta);
-        box.appendChild(note);
-        box.appendChild(bb);
-        dlg.appendChild(box);
+        const setHouse = (k) => { house = k; for (const o of hBtns) { const on = o.dataset.h === k; o.classList.toggle("on", on); o.setAttribute("aria-checked", on ? "true" : "false"); } if (k) er("house", ""); };
+        for (const b of hBtns) b.addEventListener("click", () => setHouse(b.dataset.h));
+        const clearHouse = () => setHouse(null);
+        ta.addEventListener("input", () => { if (ta.value.trim()) er("text", ""); });
+        // הכתובת: נזכרת במחשב של המדווח (גם באחסון התוסף שבאוצריא), ואינה נשלחת לשום מקום חוץ מן הדיווח עצמו
+        const MAIL_KEY = "tm.report.mail", mailOk = () => /^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[^\s@<>"',;:.]{2,}$/.test(mail.value.trim());
+        try { mail.value = window.localStorage.getItem(MAIL_KEY) || ""; } catch (_) {}
+        try { Promise.resolve(window.Otzaria.call("storage.get", { key: MAIL_KEY })).then((r) => { const v = r && r.success !== false && typeof r.data === "string" ? r.data : typeof r === "string" ? r : ""; if (v && !mail.value) mail.value = v; }, () => {}); } catch (_) {}
+        const mailKeep = (v) => { try { window.localStorage.setItem(MAIL_KEY, v); } catch (_) {} try { Promise.resolve(window.Otzaria.call("storage.set", { key: MAIL_KEY, value: v })).catch(() => {}); } catch (_) {} };
+        mail.addEventListener("input", () => { if (mailOk()) er("mail", ""); });
+        mail.addEventListener("blur", () => { if (mail.value.trim() && !mailOk()) er("mail", "הכתובת אינה שלמה. לדוגמה: name@gmail.com"); });
+        at.addEventListener("toggle", () => { if (at.open) q$(".ctx").textContent = context(); });
         document.body.appendChild(dlg);
         const closeDlg = () => {
           dlg.style.display = "none";
@@ -5269,10 +5272,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         };
         link.addEventListener("click", () => {
           dlg.style.display = "flex";
-          send.disabled = false;
+          send.disabled = false; at.open = false;
+          for (const f of ["house", "text", "mail"]) er(f, "");
           try { ta.focus(); } catch (_) {}
         });
         cancel.addEventListener("click", closeDlg);
+        q$(".x").addEventListener("click", closeDlg);
         dlg.addEventListener("click", (e) => { if (e.target === dlg) closeDlg(); });
         // typing in the form never turns the model (the arrow keys, + / -) and never reaches the presentation's keys; Esc closes it
         dlg.addEventListener("keydown", (e) => {
@@ -5304,22 +5309,18 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           try { const GP = ctx.shared.gpu; if (GP) { const f = GP.rate(); L.push("כרטיס מסך: " + (GP.kind === "soft" ? "אין (המעבד מצייר לבדו)" : (GP.name || "לא ידוע") + (GP.kind === "built" ? " (בתוך המעבד)" : "")) + (f ? " · בתנועה: " + f + " תמונות בשנייה" : "") + " · חלון " + window.innerWidth + "×" + window.innerHeight); } } catch (_) {}
           return L.join("\n");
         };
-        send.addEventListener("click", async () => {
-          const text = ta.value.trim();
-          if (!house) {
-            tmToast("סמנו על איזה בית הדיווח");
-            try { hBtns[0].focus(); } catch (_) {}
-            return;
-          }
-          if (!text) {
-            tmToast("כתבו מה לדווח");
-            try { ta.focus(); } catch (_) {}
-            return;
-          }
+        box.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (send.disabled) return;
+          const text = ta.value.trim(), adr = mail.value.trim();
+          er("house", house ? "" : "סמנו על איזה בית הדיווח"); er("text", text ? "" : "כתבו מה לדווח"); er("mail", mailOk() ? "" : adr ? "הכתובת אינה שלמה. לדוגמה: name@gmail.com" : "אי אפשר לשלוח בלי כתובת מייל");
+          const miss = !house ? hBtns[0] : !text ? ta : !mailOk() ? mail : null;
+          if (miss) { try { miss.focus(); } catch (_) {} return; }
+          mailKeep(adr);
           send.disabled = true;
           const hName = (HOUSES.find((h) => h[0] === house) || [null, ""])[1];
           const rType = kind === "thanks" ? "other" : kind;   // (THANKS_501)
-          const details = ((kind === "thanks" ? "[תודה]\n" : "") + "הבית: " + hName + "\n\n" + text + "\n\n---\n" + context()).slice(0, 5000);
+          const details = ((kind === "thanks" ? "[תודה]\n" : "") + "מייל לתשובה: " + adr + "\nהבית: " + hName + "\n\n" + text + "\n\n---\n" + context()).slice(0, 5000);   // REPORT_MAIL_800
           let res = null;
           try {
             res = await window.Otzaria.call("feedback.report", { details, reportType: rType });

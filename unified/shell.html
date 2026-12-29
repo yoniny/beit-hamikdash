@@ -24,7 +24,7 @@
     --topbar-h:56px;
     /* the choice screen's own colours: an evening picture (palette ב), and what stands on it. They are variables, as the store's design
        check asks (DESIGN_GUIDE.md: no literal colours in the rules; 11.11.2026 - the store refused the update because of them). */
-    --tm-night:#160f0a;--tm-title:#f8e6bc;--tm-gold:#f2d48a;
+    --tm-night:#160f0a;--tm-title:#f8e6bc;--tm-gold:#f2d48a;--tm-warn:#ffb19d;
     --tm-ink:#f0e4c8;--tm-ink-soft:#e0d0ae;--tm-ink-dim:#c4b28c;--tm-ink-note:#f0e4c8;
     --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-solid:rgb(42,32,22);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
     --tm-shade-title:rgba(0,0,0,.8);--tm-shade-card:rgba(8,5,2,.5);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(8,5,2,.5);
@@ -135,27 +135,44 @@
     background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s}
   header.topbar #tm-fb:hover,header.topbar #tm-fb:focus-visible,header.topbar #tm-fb[aria-expanded="true"]{background:var(--color-primary);color:var(--color-on-primary);outline:none}
   header.topbar #tm-fb svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  header.topbar #tm-fb-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:min(26em,calc(100vw - 16px));box-sizing:border-box;
-    display:flex;flex-direction:column;gap:9px;padding:10px 14px 12px;
-    background:var(--tm-card-solid);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
-    color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default}
+  header.topbar #tm-fb-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:min(28em,calc(100vw - 16px));max-height:calc(100vh - 90px);box-sizing:border-box;
+    display:flex;flex-direction:column;overflow:hidden;direction:rtl;text-align:right;font:13px/1.5 var(--font-ui);color:var(--tm-ink);
+    background:var(--tm-card-solid);border:1px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 10px 28px var(--tm-shade-note)}
   header.topbar #tm-fb-pop[hidden]{display:none}
-  header.topbar #tm-fb-pop .hd{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13.5px;color:var(--tm-gold)}
-  header.topbar #tm-fb-pop .x{width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--color-primary);
-    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:11px var(--font-ui);line-height:1;cursor:pointer}
-  header.topbar #tm-fb-pop .kinds{display:flex;gap:6px;flex-wrap:wrap}
-  header.topbar #tm-fb-pop .kinds button{height:26px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--tm-bar-edge);
-    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:600 12px var(--font-ui);cursor:pointer}
-  header.topbar #tm-fb-pop .kinds button.on{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
-  header.topbar #tm-fb-pop textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:6.5em;max-height:40vh;padding:7px 9px;
-    border-radius:var(--radius-md);border:1px solid var(--tm-bar-edge);background:var(--color-surface-container);color:var(--tm-ink);font:13px/1.5 var(--font-ui)}
-  header.topbar #tm-fb-pop textarea:focus{outline:2px solid var(--color-primary);outline-offset:0}
-  header.topbar #tm-fb-pop textarea::placeholder{color:var(--tm-ink-dim)}
-  header.topbar #tm-fb-pop .ft{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  header.topbar #tm-fb-pop .st{font-size:11.5px;color:var(--tm-ink-dim)}
-  header.topbar #tm-fb-pop .go{flex:0 0 auto;height:28px;padding:0 18px;border-radius:var(--radius-pill);border:0;background:var(--color-primary);color:var(--color-on-primary);
-    font:600 12.5px var(--font-ui);cursor:pointer}
-  header.topbar #tm-fb-pop .x:hover,header.topbar #tm-fb-pop .x:focus-visible,header.topbar #tm-fb-pop .kinds button:hover,
+  /* REPORT_MAIL_800 (יוני, 29.12.2026: ״שא"א לשלוח דיווח בלי להוסיף את כתובת המייל - בכל סוגי הדיווחים - ועל הדרך תעצב מחדש את כל הטופס הזה״): אותו עיצוב כטופס הדיווח שבבתים */
+  header.topbar #tm-fb-pop svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  header.topbar #tm-fb-pop .hd{display:flex;align-items:center;gap:11px;padding:13px 16px 12px;background:var(--color-surface-container);border-bottom:1px solid var(--color-outline)}
+  header.topbar #tm-fb-pop .hd .ic{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--radius-md);border:1px solid var(--color-outline);color:var(--tm-gold)}
+  header.topbar #tm-fb-pop .hd .ic svg{width:18px;height:18px}
+  header.topbar #tm-fb-pop .hd .tt{flex:1;min-width:0}
+  header.topbar #tm-fb-pop .hd b{display:block;font-size:16px;line-height:1.25;color:var(--tm-gold)}
+  header.topbar #tm-fb-pop .hd small{font-size:12px;color:var(--tm-ink-dim)}
+  header.topbar #tm-fb-pop .x{flex:0 0 auto;width:28px;height:28px;padding:0;border:0;border-radius:var(--radius-md);background:transparent;color:var(--tm-ink-dim);font:13px/1 var(--font-ui);cursor:pointer}
+  header.topbar #tm-fb-pop .bd{display:flex;flex-direction:column;gap:13px;padding:14px 16px;overflow-y:auto}
+  header.topbar #tm-fb-pop .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  header.topbar #tm-fb-pop .kinds button{display:flex;flex-direction:column;align-items:center;gap:5px;height:auto;padding:9px 3px 8px;border-radius:var(--radius-md);border:1px solid var(--color-outline);
+    background:transparent;color:var(--tm-ink-dim);font:600 12px/1.2 var(--font-ui);cursor:pointer}
+  header.topbar #tm-fb-pop .kinds svg{width:20px;height:20px}
+  header.topbar #tm-fb-pop .kinds button.on{border-color:var(--color-primary);background:var(--color-surface-container);color:var(--tm-gold);box-shadow:inset 0 0 0 1px var(--color-primary)}
+  header.topbar #tm-fb-pop .f{display:flex;flex-direction:column;gap:5px}
+  header.topbar #tm-fb-pop .lb{font-weight:600;font-size:12.5px}
+  header.topbar #tm-fb-pop textarea,header.topbar #tm-fb-pop .ml{width:100%;box-sizing:border-box;border-radius:var(--radius-md);border:1px solid var(--color-outline);background:var(--color-surface);color:var(--tm-ink)}
+  header.topbar #tm-fb-pop textarea{min-height:92px;max-height:34vh;resize:vertical;padding:9px 11px;font:13.5px/1.55 var(--font-ui);outline:none}
+  header.topbar #tm-fb-pop ::placeholder{color:var(--tm-ink-dim);opacity:0.8}
+  header.topbar #tm-fb-pop .ml{display:flex;align-items:center;gap:9px;padding:0 11px;direction:ltr}
+  header.topbar #tm-fb-pop .ml svg{flex:0 0 auto;width:17px;height:17px;color:var(--tm-ink-dim)}
+  header.topbar #tm-fb-pop input{flex:1;min-width:0;height:36px;padding:0;border:0;background:transparent;color:var(--tm-ink);font:13.5px/1 var(--font-ui);outline:none}
+  header.topbar #tm-fb-pop textarea:focus,header.topbar #tm-fb-pop .ml:focus-within{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-outline)}
+  header.topbar #tm-fb-pop .hp{font-size:11.5px;color:var(--tm-ink-dim)}
+  header.topbar #tm-fb-pop .er{display:none;font-size:12px;font-weight:600;color:var(--tm-warn)}
+  header.topbar #tm-fb-pop .bad .er{display:block}
+  header.topbar #tm-fb-pop .bad .hp{display:none}
+  header.topbar #tm-fb-pop .bad textarea,header.topbar #tm-fb-pop .bad .ml{border-color:var(--tm-warn)}
+  header.topbar #tm-fb-pop .ft{display:flex;flex-direction:column;gap:7px;padding:11px 16px 12px;border-top:1px solid var(--color-outline);background:var(--color-surface-container)}
+  header.topbar #tm-fb-pop .st{font-size:11.5px;color:var(--tm-ink-dim);text-align:center}
+  header.topbar #tm-fb-pop .go{height:36px;padding:0 18px;border-radius:var(--radius-md);border:0;background:var(--color-primary);color:var(--color-on-primary);font:700 13.5px/1 var(--font-ui);cursor:pointer}
+  header.topbar #tm-fb-pop .x:hover,header.topbar #tm-fb-pop .x:focus-visible,header.topbar #tm-fb-pop .kinds button:hover{color:var(--tm-ink);outline:none}
+  header.topbar #tm-fb-pop .kinds button:focus-visible{outline:2px solid var(--color-primary);outline-offset:1px}
   header.topbar #tm-fb-pop .go:hover,header.topbar #tm-fb-pop .go:focus-visible{filter:brightness(1.12);outline:none}
   header.topbar #tm-fb-pop .go[disabled]{opacity:0.6;cursor:default}
   @media(max-width:720px){header.topbar #tm-fb .lbl{display:none}header.topbar #tm-fb{padding:0 9px}}
@@ -318,11 +335,14 @@
     </div>
     <div class="grp" id="uni-bar-fb" hidden>
       <button type="button" id="tm-fb" aria-haspopup="dialog" aria-controls="tm-fb-pop" title="שליחת הערה למפתח התוסף, דרך אוצריא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span class="lbl">משוב</span></button>
-      <div id="tm-fb-pop" role="dialog" aria-label="משוב למפתח" hidden>
-        <div class="hd">משוב למפתח<button type="button" class="x" title="סגירה" aria-label="סגירה">✕</button></div>
-        <div class="kinds" role="radiogroup" aria-label="סוג ההערה"><button type="button" role="radio" data-k="content" aria-checked="false">טעות במקור</button><button type="button" role="radio" data-k="bug" aria-checked="false">תקלה</button><button type="button" role="radio" data-k="other" aria-checked="true" class="on">הצעה</button><button type="button" role="radio" data-k="thanks" aria-checked="false">תודה</button></div>
-        <textarea rows="5" maxlength="4500" placeholder="מה רצית לומר? אם זו טעות — באיזה מקום במודל, ומה המקור."></textarea>
-        <div class="ft"><span class="st" aria-live="polite">אוצריא תציג את ההודעה לאישור לפני השליחה.</span><button type="button" class="go">שליחה</button></div>
+      <div id="tm-fb-pop" role="dialog" aria-labelledby="tm-fb-t" hidden>
+        <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span><div class="tt"><b id="tm-fb-t">משוב למפתח</b><small>כל דיווח נקרא. אם צריך תשובה, היא תבוא במייל.</small></div><button type="button" class="x" title="סגירה" aria-label="סגירה">✕</button></div>
+        <div class="bd">
+          <div class="kinds" role="radiogroup" aria-label="סוג ההערה"><button type="button" role="radio" data-k="content" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 5.8 14.5 4 17.5 4 20 5.5V19c-2.5-1.4-5.5-1.4-8 .4-2.5-1.8-5.5-1.8-8-.4z"/><path d="M12 5.8V19.4"/></svg><span>טעות במקור</span></button><button type="button" role="radio" data-k="bug" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5"/><path d="M12 17.2v.1"/></svg><span>תקלה</span></button><button type="button" role="radio" data-k="other" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.700c.6.5 1 1.300 1 2.300h5.400c0-1 .4-1.800 1-2.300A6 6 0 0 0 12 3z"/></svg><span>הצעה</span></button><button type="button" role="radio" data-k="thanks" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></svg><span>תודה</span></button></div>
+          <label class="f" data-f="text"><span class="lb">מה תרצו לכתוב?</span><textarea rows="4" maxlength="4300" placeholder="אם זו טעות: באיזה מקום במודל, ומה המקור."></textarea><span class="er" role="alert"></span></label>
+          <label class="f" data-f="mail"><span class="lb">המייל שלכם</span><span class="ml"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12h-17z"/><path d="m4 6.5 8 6.5 8-6.5"/></svg><input type="email" inputmode="email" autocomplete="email" spellcheck="false" dir="ltr" maxlength="120" placeholder="name@gmail.com" aria-label="כתובת המייל שלכם, חובה"></span><span class="hp">חובה, כדי שיהיה אפשר לענות. התוסף יזכור אותה לפעם הבאה.</span><span class="er" role="alert"></span></label>
+        </div>
+        <div class="ft"><button type="button" class="go">שליחה</button><span class="st" aria-live="polite">אוצריא תציג את ההודעה לאישור לפני השליחה.</span></div>
       </div>
     </div>
     <div class="grp" id="uni-bar-web" hidden></div>
@@ -1060,6 +1080,15 @@ __BACKGROUND_SVG__
     if (!btn || !pop) return;
     var ta = pop.querySelector("textarea"), go = pop.querySelector(".go"), st = pop.querySelector(".st"), x = pop.querySelector(".x");
     var kinds = pop.querySelectorAll(".kinds button"), kind = "other", hint = st.textContent;
+    // REPORT_MAIL_800: בלי כתובת מייל תקינה אין שליחה; הכתובת נזכרת לפעם הבאה, ומשותפת עם טופס הדיווח שבכל בית (אותו מפתח)
+    var mail = pop.querySelector("input"), MAIL_KEY = "tm.report.mail";
+    function say(t) { st.textContent = t; }
+    function er(f, t) { var w = pop.querySelector('[data-f="' + f + '"]'); w.classList.toggle("bad", !!t); w.querySelector(".er").textContent = t || ""; }
+    function mailOk() { return /^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[^\s@<>"',;:.]{2,}$/.test(mail.value.trim()); }
+    try { mail.value = localStorage.getItem(MAIL_KEY) || ""; } catch (_) {}
+    try { Promise.resolve(window.Otzaria.call("storage.get", { key: MAIL_KEY })).then(function (r) { var v = r && r.success !== false && typeof r.data === "string" ? r.data : ""; if (v && !mail.value) mail.value = v; }, function () {}); } catch (_) {}
+    mail.addEventListener("input", function () { if (mailOk()) er("mail", ""); });
+    mail.addEventListener("blur", function () { if (mail.value.trim() && !mailOk()) er("mail", "הכתובת אינה שלמה. לדוגמה: name@gmail.com"); });
     Array.prototype.forEach.call(kinds, function (k) {
       k.addEventListener("click", function () {
         kind = k.getAttribute("data-k");
@@ -1069,19 +1098,23 @@ __BACKGROUND_SVG__
     function open(on) {
       pop.hidden = !on;
       btn.setAttribute("aria-expanded", on ? "true" : "false");
-      if (on) { st.textContent = hint; try { ta.focus(); } catch (_) {} }
+      if (on) { say(hint); er("text", ""); er("mail", ""); try { ta.focus(); } catch (_) {} }
     }
     btn.addEventListener("click", function () { open(pop.hidden); });
-    ta.addEventListener("input", function () { if (st.textContent !== hint && !go.disabled) st.textContent = hint; });
+    ta.addEventListener("input", function () { if (ta.value.trim()) er("text", ""); if (st.textContent !== hint && !go.disabled) say(hint); });
     x.addEventListener("click", function () { open(false); });
     pop.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); open(false); try { btn.focus(); } catch (_) {} } });
     go.addEventListener("click", function () {
       var text = ta.value.trim();
-      if (!text) { st.textContent = "כתבו קודם מה לומר."; try { ta.focus(); } catch (_) {} return; }
+      var adr = mail.value.trim(), okM = mailOk();
+      er("text", text ? "" : "כתבו מה לדווח"); er("mail", okM ? "" : adr ? "הכתובת אינה שלמה. לדוגמה: name@gmail.com" : "אי אפשר לשלוח בלי כתובת מייל");
+      if (!text || !okM) { try { (text ? mail : ta).focus(); } catch (_) {} return; }
+      try { localStorage.setItem(MAIL_KEY, adr); } catch (_) {}
+      try { Promise.resolve(window.Otzaria.call("storage.set", { key: MAIL_KEY, value: adr })).catch(function () {}); } catch (_) {}
       var ver = "__PLUGIN_VERSION__", H = CFG.houses;
-      var details = ((kind === "thanks" ? "[תודה]\n" : "") + "[מסך הבחירה, תוסף " + ver + "]\n\n" + text + "\n\n---\nבית ראשון " + H.rishon.version + " · בית שני " + H.sheni.version).slice(0, 5000);
+      var details = ((kind === "thanks" ? "[תודה]\n" : "") + "[מסך הבחירה, תוסף " + ver + "]\nמייל לתשובה: " + adr + "\n\n" + text + "\n\n---\nבית ראשון " + H.rishon.version + " · בית שני " + H.sheni.version).slice(0, 5000);
       go.disabled = true;
-      st.textContent = "ממתין לאישור באוצריא...";
+      say("ממתין לאישור באוצריא...");
       var done = function (res) {
         go.disabled = false;
         var r = typeof res === "string" ? res : res && typeof res.data === "string" ? res.data : null;
@@ -1090,7 +1123,7 @@ __BACKGROUND_SVG__
           open(false);
           message(r === "sent" ? "ההערה נשלחה. תודה!" : "אין כרגע חיבור. ההערה תישלח מעצמה כשיחזור החיבור.");
         } else if (r === "cancelled") {
-          st.textContent = "השליחה בוטלה. הטקסט נשאר כאן.";
+          say("השליחה בוטלה. הטקסט נשאר כאן.");
         } else {
           var code = res && res.error ? res.error.code || res.error.message || "" : "";
           if (code) console.warn("[shell] feedback.report: " + code);

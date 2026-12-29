@@ -604,6 +604,7 @@ vec3 tmNearW;
 // הערכים - אותם ערכים בדיוק
 float tmPcf( sampler2DShadow m, vec3 c, vec2 r, vec2 o[ 5 ] ) { return ( textureLod( m, vec3( c.xy + o[ 0 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 1 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 2 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 3 ] * r, c.z ), 0.0 ) + textureLod( m, vec3( c.xy + o[ 4 ] * r, c.z ), 0.0 ) ) * 0.2; }
 float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float rad, vec4 coord ) {
+	if ( inten < 0.001 ) return 1.0;
 	float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
 	vec2 o[ 5 ]; o[ 0 ] = vogelDiskSample( 0, 5, phi ); o[ 1 ] = vogelDiskSample( 1, 5, phi ); o[ 2 ] = vogelDiskSample( 2, 5, phi ); o[ 3 ] = vogelDiskSample( 3, 5, phi ); o[ 4 ] = vogelDiskSample( 4, 5, phi );
 	vec3 q = ( tmNearMat * vec4( tmNearW, 1.0 ) ).xyz, c = coord.xyz / coord.w; c.z += bias;

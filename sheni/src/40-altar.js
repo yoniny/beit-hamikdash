@@ -753,6 +753,10 @@
       // (0.1), their place on the pyre and the space between them - model choices.
       for (const dz of [-1, 1]) H2.box(mv, 0.94, 0.1, 0.94, M2.cedar, GEZ_X, TOP + LAY * R * 2, GP.cz + dz);
     }
+    // PYRE_LAID_800 (יוני, 29.12.2026, 21:46: ״לא רואים את העצים בחלק שמסדרים את המערכה מחדש, יש כמה שניות שלא רואים את העצים עד שזה נערם כערימה״): סדר הגזרים ברשימה הוא סדר הנחתם בהדגמה
+    // (55-tamid.js, SC.maarachah): בכל שורה שממזרח למערב - ארבעה יחד, אחד לכל אח (בכל שתי אמות), ואחריהם ארבעת האחרים; ובשורה שמצפון לדרום - אחד אחד. הצורה לא השתנתה
+    { const rows = [], R0 = GP.R; for (const L of logs) { const r = Math.round((L.y - TOP - R0) / (2 * R0)); (rows[r] || (rows[r] = [])).push(L); } logs.length = 0; rows.forEach((r, l) => { for (const i of r.length === 8 ? [0, 2, 4, 6, 1, 3, 5, 7] : l === 3 && r.length === 4 ? [3, 2, 1, 0] : r.map((_, j) => j)) logs.push(r[i]); }); }
+    const GP_N = logs.length;   // גזרי המערכה הגדולה; אחריהם - של השנייה
     addPyre(46, 5, 1.5, 0.09, 4);                   // the second pyre, for the incense (Yoma 45a); 1.8.0: (45.2, 6) -> (46, 5), inside the Ra'avad's table
     // 1.4.0 (the user, the reviewer's note 3): the NUMBER of pyres - Mishnah Yoma 4:6: R. Meir four every day and five on Yom Kippur;
     // R. Yose three and four; R. Yehuda two and three. The Rambam (Temidin uMusafin 2:4) rules like R. Yose - the default. The third
@@ -778,6 +782,17 @@
       inst.castShadow = inst.receiveShadow = true; inst.userData.walkBarrier = true;   // RAIL_BAR_702: ההולך על המזבח אינו דורך על העצים ואינו מטפס עליהם
       mv.add(inst);
       return inst;
+    };
+    // PYRE_LAID_800: lay - { f: חלק מן המערכה הגדולה שכבר מונח (0..1), air: [[מספר הגזר, dx, dy, dz], ...] - שבידי המניחים, b: חלק מן השנייה }; בלי lay - הכול במקומו
+    const layLogs = (im, GN, lay) => {
+      const U = im.userData; if (!U.fin) { im.computeBoundingSphere(); im.computeBoundingBox(); U.fin = im.instanceMatrix.array.slice(); }
+      if (!lay && !U.laid) return; U.laid = !!lay; const M0 = U.fin, A = im.instanceMatrix.array, T = M0.length / 16; A.set(M0);
+      if (lay) {
+        const n1 = Math.round(lay.f * GN), n2 = GN + Math.round((lay.b || 0) * (T - GN));
+        for (let i = 0; i < T; i++) if (i < GN ? i >= n1 : i >= n2) for (let j = 0; j < 11; j++) A[i * 16 + j] = 0;
+        if (GN === GP_N && im === pyreLogsK) for (const [i, x, y, z] of lay.air || []) { for (let j = 0; j < 12; j++) A[i * 16 + j] = M0[i * 16 + j]; A[i * 16 + 12] = M0[i * 16 + 12] + x; A[i * 16 + 13] = M0[i * 16 + 13] + y; A[i * 16 + 14] = M0[i * 16 + 14] + z; }
+      }
+      im.instanceMatrix.needsUpdate = true;
     };
     const pyreLogsK = instLogs(logs);   // NIGHT_COALS_304: kept - not seen in the night of the morning's service
     const pyre3 = instLogs(logs3), pyre4 = instLogs(logs4), pyreYK = instLogs(logsYK);
@@ -1728,25 +1743,27 @@
       const flat = (H, k) => { const sc = Math.max(0.05, k); H.visible = k > 0.01; H.scale.y = sc; H.position.y = TOP * (1 - sc); };
       let B = null;   // the reading's fire as it is when the night begins (tapuach.set gives each reading its own)
       ctx2.shared.altarNight = {
-        k: 0,
-        set(k) {
-          k = Math.max(0, Math.min(1, +k || 0));
-          if (Math.abs(k - this.k) < 1e-4) return;
+        k: 0, lay: null,
+        set(k, lay) {   // lay - PYRE_LAID_800
+          k = Math.max(0, Math.min(1, +k || 0)); if (lay && lay.f >= 1 && lay.b >= 1) lay = null; lay = lay || null;
+          const same = Math.abs(k - this.k) < 1e-4; if (same && !lay && !this.lay) return;
+          this.lay = lay; const full = !lay || lay.f >= 1;
           const T = ctx2.shared.tapuach, RS = ctx2.shared.__pyresR;
           if (!B) B = { rv: !!(T && T.mode === "raavad" && RS && RS.night), top: FXP.top, gy: glow.position.y, op: glow.material.opacity, sx: glow.scale.x, sy: glow.scale.y, fl: fireLight.position.y };
           this.k = k;
           const night = k > 0.5, R = B.rv ? RS.night : null;
           if (R) {
-            R.logs.visible = !night;
-            R.coals.visible = !night;
-            for (const g of R.gez) g.visible = !night;
+            R.logs.visible = lay ? lay.f > 0 : !night; layLogs(R.logs, R.n, lay);
+            R.coals.visible = full && !night;
+            if (!lay) for (const g of R.gez) g.visible = !night;
             flat(heapsR(RS), k);
           } else {
-            pyreLogsK.visible = !night;
-            coals.visible = !night;   // the plane between the gezirin, on the pyre's top
-            if (ctx2.shared.__coals3d) ctx2.shared.__coals3d.visible = !night;
+            pyreLogsK.visible = lay ? lay.f > 0 || (lay.air || []).length > 0 : !night; layLogs(pyreLogsK, GP_N, lay);
+            coals.visible = full && !night;   // the plane between the gezirin, on the pyre's top
+            if (ctx2.shared.__coals3d) ctx2.shared.__coals3d.visible = full && !night;
             flat(NH, k);
           }
+          if (same) { if (k < 1e-4) B = null; return; }
           for (const f of R ? R.fl : GPF) {
             const u = f.userData;
             if (u.ny0 == null) { u.ny0 = f.position.y; u.nh0 = u.h; }
@@ -1956,6 +1973,7 @@
         toTop(true, pyresR);
         const lR = [], l3 = [], l4 = [], lYK = [];
         const gTop = pile(lR, XE, GP.cz, GP.hz, 3, 0.32);   // TAPUACH_211: three layers (two read as a single thin line)
+        const lRn = lR.length;   // PYRE_LAID_800
         pile(lR, XW, 5, 0.75, 2, 0.16);                        // the second pyre, for the incense
         pile(l3, XW, -11, 1.2, 2, 0.22);                       // the third, keeping the fire (R. Yose)
         pile(l4, XE, -9.5, 0.7, 2, 0.16);                      // R. Meir's fourth
@@ -1984,7 +2002,7 @@
         const f3 = addFlame(XW, TOP + 0.4, -11, 0.95, 2.4, 16742942, 0.8);
         const f4 = pairFlame(XE, -9.5, TOP + 0.2), fYK = pairFlame(XE, -12, TOP + 0.2);   // YK_FIRE_701
         toTop(false);
-        ctx2.shared.__pyresR = { p3, f3, p4, f4, pYK, fYK, top: gTop - TOP, xe: XE, xw: XW, night: { logs: pRK, gez: gzR, coals: coalsR, fl: fR } };
+        ctx2.shared.__pyresR = { p3, f3, p4, f4, pYK, fYK, top: gTop - TOP, xe: XE, xw: XW, night: { logs: pRK, n: lRn, gez: gzR, coals: coalsR, fl: fR } };
       }
       ctx2.shared.tapuach = {
         mode: "kri",
