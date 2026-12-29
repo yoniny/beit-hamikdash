@@ -139,7 +139,8 @@
         if (!busyNow) {
           const left = () => (dl && typeof dl.timeRemaining === "function" ? dl.timeRemaining() : 0);
           let n = 0;
-          do { if (Zw.bi == null) build(Zw); if (stepBuild(Zw, 8)) { Zw.want = false; break; } n += 8; } while (left() > 3 && n < 400);
+          do { if (Zw.bi == null) build(Zw); if ((ctx.shared.rayHold || ((f) => f()))(() => stepBuild(Zw, 8))) {   // NEAR_LIST_800
+          Zw.want = false; break; } n += 8; } while (left() > 3 && n < 400);
           if (!dl) { /* (בלי requestIdleCallback: מנה אחת קטנה בכל פעם) */ }
         }
         idleAsk();

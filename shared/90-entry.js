@@ -692,8 +692,22 @@
   var cam = { mode: "orbit", inside: true, lookLock: false, roofed: false, floorY: -Infinity, decideAt: 0, ray: null, n: new Vector3(), tmp: new Vector3(), s: new Spherical(), dirs: [new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1)], up: new Vector3(0, 1, 0) };
   var ent_look = cam;   // (the name the roofed test below uses for its ray and directions)
   var ent_sol = { t: -1e9, all: [], roof: [], floor: [], door: [], walkOnly: [], doorBox: null };
+  //@@include ray-tree
   //@@include raycast-bounds
-  function ent_solids(withCut) {
+  // NEAR_LIST_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״): בכל צעד של ההולך יוצאות כעשרים קרניים, וכל אחת שאלה שוב את כל הגופים שבבית (כאלף). בזמן הצעד (ent_solN) הרשימה היא רק של מי שתיבתו במרחק 48
+  // אמות מן ההולך, לכל הגובה: אין בצעד קרן ארוכה מזה. מי שמחפש רחוק (ent_walkProbe) שואל את הרשימה השלמה - ent_solidsAll
+  var ent_solN = null;
+  function ent_solids(k) {
+    const L = ent_solidsAll(k), N = ent_solN; if (!N) return L;
+    let r = N.m.get(k); if (!r || r[0] !== L) N.m.set(k, (r = [L, ent_intersect.near(L, N.box)])); return r[1];
+  }
+  var ent_solBox = null;
+  function ent_solHold(on) {
+    if (!on) { ent_solN = null; return; }
+    const B = ent_solBox || (ent_solBox = { m: new Map(), box: new Box3() }); B.m.clear(); B.box.min.set(ent_wm.x - 48, -1e5, ent_wm.z - 48); B.box.max.set(ent_wm.x + 48, 1e5, ent_wm.z + 48);
+    ent_solN = Number.isFinite(ent_wm.x + ent_wm.z) ? B : null;
+  }
+  function ent_solidsAll(withCut) {
     const now = performance.now();
     if (now - ent_sol.t > 1000) {
       ent_sol.t = now;
@@ -2025,7 +2039,7 @@
     const R = len + 2 * WALK_BODY + WALK_HOP_D + 2, B = ent_wb.B;
     B.min.set(x - R, fy - WALK_DROP - 0.3, z - R);   // WALK_EDGE_702: עד עומק השפה (קודם WALK_UP + 0.6)
     B.max.set(x + R, fy + WALK_HOP_H + 4.4, z + R);
-    ent_wb.list = ent_walkNear(ent_solids("floor"), B);
+    ent_wb.list = ent_walkNear(ent_solidsAll("floor"), B);
   }
   // WALK_EDGE_702: הרצפה תחת (x, z) מתוך הרשימה הקרובה בלבד - כמו ent_walkerFloor(x, z, fy + WALK_UP), ועד עומק WALK_DROP; NaN - שפה
   function ent_wbFloor(x, z, fy) { const h = ent_wbCast(x, fy + WALK_UP + 0.3, z, 0, -1, 0, WALK_UP + 0.3 + WALK_DROP); return h ? h.point.y : NaN; }
@@ -2395,7 +2409,7 @@
       if (Math.hypot(i, j) * st >= P.far || ++P.n > (P.max || 1500)) { P.open = true; break; }
       const x = P.x + i * st, z = P.z + j * st;
       B.min.set(x - 2.2, y - WALK_DROP - 0.2, z - 2.2); B.max.set(x + 2.2, y + WALK_CLIMB + 4.2, z + 2.2);
-      ent_wb.list = ent_walkNear(ent_solids("floor"), B);
+      ent_wb.list = ent_walkNear(ent_solidsAll("floor"), B);
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const y2 = ent_walkProbeStep(x, z, y, x + a * st, z + b * st);
         if (!Number.isFinite(y2)) continue;
@@ -4001,6 +4015,7 @@
   if (ctx.shared.walkMode) ctx.shared.walkMode.turnPulse = ent_walkTurnPulse;   // TURN_DIR_NZR: 70-ui.js orbitBy, in walk mode
   ctx.shared.demoWalker = { set: ent_pwSet, get on() { return ent_pw.on; }, dbg: () => ent_pw };   // PILGRIM_FIG_488: the pilgrim's walk (both houses)
   // ZOOM_EASE_NZR: 70-ui.js zoomHold (the + / − buttons and keys) and zoomBy; held - for the tests
+  ctx.shared.rayHold = (f) => { ent_intersect.hold(true); try { return f(); } finally { ent_intersect.hold(false); } };   // NEAR_LIST_800: כמה קרניים ברצף שביניהן דבר אינו זז - התיבות נשאלות פעם אחת
   ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
@@ -6183,7 +6198,7 @@
     ent_zoomStep();
     ent_zbStep();   // ZOOM_EASE_NZR: the + / − buttons and keys
     ent_liftStep();   // 1.0.2 (M): the eye's height (the keys, Shift + wheel)
-    if (ent_wm.on) { ent_intersect.hold(true); try { ent_walkerStep(); } finally { ent_intersect.hold(false); } }   // WALKER_470: walk mode - the walker sets the eye himself (no controls); BOUNDS_HOLD_483: nothing moves while he steps - the solids' boxes are taken once for all his rays
+    if (ent_wm.on) { ent_intersect.hold(true); ent_solHold(true); try { ent_walkerStep(); } finally { ent_intersect.hold(false); ent_solHold(false); } }   // WALKER_470: walk mode - the walker sets the eye himself (no controls); BOUNDS_HOLD_483: nothing moves while he steps - the solids' boxes are taken once for all his rays
     else {
       ent_walkStep();   // 1.2.2: the arrows walk
       cam_update();   // 1.2.0: controls.update(), "סיבוב איטי" in place in mode "look"
@@ -6294,7 +6309,7 @@
     wm: ent_wm, sol: ent_sol, walkerFloor: ent_walkerFloor, walkerStep: ent_walkerStep, view: ent_view };   // 1.2.0: for the headless tests (WALK_DOOR_480: the walker, his lists, his frame's step)
   window.__ent360.walkHop = () => ({ x: ent_wm.x, z: ent_wm.z, fy: ent_wm.fy, hop: !!ent_wm.hop, wallStop: !!ent_wm.wallStop });   // WALK_HOP_212: for the headless tests
   window.__ent360.walkOn = () => !!ent_wm.on;   // GAP_GUARD_603
-  window.__ent360.walkProbeNew = ent_walkProbe; window.__ent360.walkProbeRun = ent_walkProbeRun; window.__ent360.walkProbeStep = ent_walkProbeStep; window.__ent360.walkNearSet = (B) => { ent_wb.list = ent_walkNear(ent_solids("floor"), B); };
+  window.__ent360.walkProbeNew = ent_walkProbe; window.__ent360.walkProbeRun = ent_walkProbeRun; window.__ent360.walkProbeStep = ent_walkProbeStep; window.__ent360.walkNearSet = (B) => { ent_wb.list = ent_walkNear(ent_solidsAll("floor"), B); };
   window.__ent360.walkProbe = (x, z, y, far, all) => { const P = ent_walkProbe(x, z, y, far); while (P.open === undefined) ent_walkProbeRun(P, 1000); return all ? P : { open: P.open, n: P.n }; };   // WALK_EDGE_702: לבדיקות
   window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
   //@@include speed-test
