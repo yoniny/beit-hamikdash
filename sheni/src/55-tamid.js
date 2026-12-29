@@ -6937,7 +6937,7 @@
         a.tag("dx", TM.begadim === "rl" ? "כתונת ומכנסים — ממלא מן הדשן" : "כהן בבגדים אחרים — ממלא מן הדשן", 3.2, 9.5);
         a.tag("dx", "ויוצא", 9.6, 17.4);
       };
-      stg("dshW", "הוצאת הדשן — אל שפך הדשן, חוץ לירושלים", 15, [[0.2, KD.where], [6.4, KD.gently], [12.0, KD.lazy]]);
+      stg("dshW", "הוצאת הדשן — אל שפך הדשן, חוץ לירושלים", 19, [[0.2, KD.where], [6.4, KD.gently], [12.0, KD.lazy]]);
       SH.deshenGround = groundRay;
       SC.dshW = (a) => {
         a.set("dump", 1, 0);
@@ -6966,7 +6966,7 @@
           return { R: lerp3(R0, R, u), L: lerp3(L0, L, u), lean: 0.05, bend: 0.2 * u, stoop: true };
         }, 7.0, 10.4);
         a.pose("dx", "carry", 10.4);
-        a.walk("dx", [GH(st[0], st[1]), GH(dx0 + 0.6, dz0 + 27)], 11.0, 15.0, { carry: true });   // DUMP_END_702 (29.12.2026): הולך כדרך הליכתו, והעין אחריו עד הסוף (עד כאן רץ מעבר לעין, ושמונה שניות נראה התל לבדו)
+        a.walk("dx", [GH(st[0], st[1]), GH(dx0 + 0.6, dz0 + 27), GH(dx0, dz0 + 44)], 11.0, 19.0, { carry: true });   // DUMP_END_702 (29.12.2026): הולך כדרך הליכתו, והעין אחריו עד הסוף (עד כאן רץ מעבר לעין, ושמונה שניות נראה התל לבדו; ואחר כך עמד בשדה שש שניות - סריקה, D-016)
         a.tag("dx", "אל שפך הדשן — ההליכה מוצגת מהר", 0.2, 6.8);
         a.tag("dx", "מניח את הדשן בנחת", 7.0, 10.4);
       };
@@ -6999,8 +6999,9 @@
         const W7 = [[x - 8, z + 120], [x - 6, z + 95], [x - 3, z + 70], [x, z + 45], [x + 0.6, z + 25], [x + 1.0, z + 10.2]], L7 = [0]; for (let i = 1; i < W7.length; i++) L7.push(L7[i - 1] + Math.hypot(W7[i][0] - W7[i - 1][0], W7[i][1] - W7[i - 1][1]));
         const on7 = (d) => { let i = 1; while (i < W7.length - 1 && L7[i] < d) i++; const u = clamp((d - L7[i - 1]) / (L7[i] - L7[i - 1]), 0, 1.4); return [lerp(W7[i - 1][0], W7[i][0], u), lerp(W7[i - 1][1], W7[i][1], u)]; };
         const go7 = []; for (let i = 0; i <= 9; i++) { const u = i / 9, p = on7(L7[5] * lerp(u, smooth(u), 0.35)), gy = groundRay(p[0], p[1]), n7 = smooth(clamp(u / 0.4, 0, 1)), ex = p[0] + lerp(5.5, 4.4, n7), ez = p[1] + lerp(17, 8.2, n7); go7.push([0.1 + 6.7 * u, [ex, Math.max(gy, groundRay(ex, ez)) + lerp(7.5, 3.9, n7), ez], [p[0] - 0.6, gy + 1.7, p[1] - lerp(7, 3.4, n7)]]); }
+        const end7 = [15, 16, 17, 18, 19].map((t) => { const u = (t - 11) / 8, d = 33.8 * lerp(u, smooth(u), 0.35), px = x + 1 - d / 33.8, pz = z + 10.2 + d, gy = groundRay(px, pz), ex = px + 6, ez = pz - 17.2; return [t, [ex, Math.max(gy, groundRay(ex, ez)) + 4.6, ez], [px, gy + 1.5, pz - 0.8]]; });
         const K = [[0, ...go7[0].slice(1)], ...go7,
-          [7.6, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [10.2, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [11.0, [sx2 + 3.4, gs + 2.6, sz2 + 1.2], [sx2 - 0.1, gs + 1.0, sz2 + 0.4]], [12.6, [x + 7.4, y + 4.0, z + 8.6], [x + 0.9, y + 1.5, z + 15.4]], [15, [x + 6.6, y + 4.6, z + 9.6], [x + 0.6, y + 1.5, z + 26]]];   // DUMP_END_702
+          [7.6, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [10.2, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [11.0, [sx2 + 3.4, gs + 2.6, sz2 + 1.2], [sx2 - 0.1, gs + 1.0, sz2 + 0.4]], [12.6, [x + 7.4, y + 4.0, z + 8.6], [x + 0.9, y + 1.5, z + 15.4]], ...end7];   // DUMP_END_702
         return K.map((k) => [k[0], un(k[1]), un(k[2])]); };
       VIEW.dshT = () => [V3(70, TOP + 8, 22), V3(56, TOP + 1, -3)];
       // ---- the beast's chatat, whole (38: "הסמיכה והשחיטה לפני הדם, והאימורים והאכילה אחריו"): the leaning, the slaughter in the north
@@ -7214,7 +7215,7 @@
         let c = caps.length ? caps[0][1] : "";
         for (const q of caps) if (q[0] <= sec) c = q[1];
         if (c !== KB.last) { KB.last = c; capK().textContent = tm_en(c); }   // ENGLISH_702
-        if (sec > Dk + 4) stopK();
+        if (sec > Dk + (/^dsh/.test(KB.run) ? 0.1 : 4)) stopK();   // DUMP_END_702: בהוצאת הדשן הוא הולך עד הסוף, ואין המתנה על תמונה עומדת
       });
       // SCAN_501 (2, 3): while the chain runs the chatat's blood (its own demonstration, its own entry) - its pause is that entry's (this
       // one stood "running and not paused", so the button paused again and never resumed); "again" - the whole demonstration from its start
