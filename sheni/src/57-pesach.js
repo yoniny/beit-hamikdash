@@ -445,8 +445,9 @@
       const jlamb = () => { const L = LK.build(); L.g.visible = false; L.g.traverse((o) => { o.userData.noPick = true; }); G.add(L.g); return L; };
       { const L0 = LK.build(); L0.set({ pose: "bound" }); D.throatL = L0.throatL(new Vector3()); }
       // the knife (its form - a model choice): a blade and a handle, its edge down
-      { const kg = new Group(), blade = new Mesh(new BoxGeometry(0.4, 0.05, 0.008).translate(0.2, 0, 0), new MeshStandardMaterial({ color: 0xcfd3d6, metalness: 0.85, roughness: 0.25 }));
-        kg.add(blade); const hd = new Mesh(new CylinderGeometry(0.022, 0.024, 0.16, 8).rotateZ(Math.PI / 2).translate(-0.08, 0, 0), woodM); kg.add(hd);
+      // KNIVES_702: סכין של ממש (tm_vkKnife, shared/frag/window-chest.js) - גב עבה, חוד דק, וידית עץ במסמרים; האורך, הרוחב והאחיזה - כמו שהיו
+      { const kg = new Group(), kn = tm_vkKnife(0.4, 0.052, 0.01, 0.16, 0.86), R7 = new Matrix4().makeBasis(new Vector3(0, 0, 1), new Vector3(-1, 0, 0), new Vector3(0, -1, 0));
+        kg.add(new Mesh(kn.steel.applyMatrix4(R7), tm_knifeSteel()), new Mesh(kn.wood.applyMatrix4(R7), woodM));
         kg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); kg.visible = false; D.knives = [kg]; for (let k = 1; k < 4; k++) D.knives.push(kg.clone()); for (const k of D.knives) G.add(k); }
       // a tuft of the plucked wool in his hand; the blood from the cut to the bowl
       { const tg2 = new SphereGeometry(0.045, 8, 6), tm = new MeshStandardMaterial({ color: 0xf0e9da, roughness: 1 }); D.tufts = [0, 1, 2, 3].map(() => { const m = new Mesh(tg2, tm); m.visible = false; m.userData.noPick = true; G.add(m); return m; }); }
@@ -576,7 +577,7 @@
       { const cg = new Group(), pr = [[0.0, -0.13], [0.06, -0.128], [0.066, -0.118], [0.09, -0.06], [0.104, 0.04], [0.108, 0.12], [0.1, 0.12], [0.096, 0.04], [0.082, -0.055], [0, -0.075]].map(([x, y]) => new Vector2(x, y)), cm = new Mesh(new LatheGeometry(pr, 26), silverM);
         cm.castShadow = true; cg.add(cm); const bd = new Mesh(new CircleGeometry(0.098, 24).rotateX(-Math.PI / 2), bloodM); bd.position.y = 0.075; cg.add(bd); cg.userData.blood = bd; cg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); cg.visible = false; G.add(cg); D.cup = cg; }
       D.roast = buildRoast();
-      D.smoke = new Mesh(new SphereGeometry(0.6, 10, 8), std(0xd8d8d8, { transparent: true, opacity: 0, depthWrite: false })); D.smoke.userData.noPick = true; D.smoke.visible = false; G.add(D.smoke);
+      D.smoke = tm_puffs(G, 8);   // PROPS_702: תפיחות של עשן (עד כאן כדור חלק)
       // the Levites on the duchan (Arachin 2:3; "קראו את ההלל" - 5:7, the Rambam 1:11 "קוראים הלויים את ההלל")
       D.lev = new Group(); G.add(D.lev);
       { const yD = fl(83.8, 10); PP.crowd(D.lev, LEV_Z.map((z) => [83.8, z, -Math.PI / 2]), { y: yD, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "pesachLevites" }); }
@@ -1215,8 +1216,7 @@
         } else if (d.saltK.G.visible) { d.saltK.G.visible = d.saltBox.visible = false; for (const m of d.salt) m.visible = false; }
         if (!on && (d.fly[0].visible || !d.bits[0].visible)) { d.fly.forEach((m) => { m.visible = false; }); d.bits.forEach((m) => { m.visible = true; }); }
         const su = c && c.emu0 > 0 ? (t - (c.emu0 + 7.3 + SALT_P)) / 4 : -1;
-        d.smoke.visible = su > 0 && su < 1;
-        if (d.smoke.visible) { const FP = altP(61.6, 3.0), y0 = F + 9 + 3.4; d.smoke.position.set(FP[0], y0 + su * 6, FP[1]); d.smoke.scale.setScalar(1 + su * 3); d.smoke.material.opacity = 0.55 * (1 - su); }
+        if (su > 0 && su < 1) { const FP = altP(61.6, 3.0); d.smoke.set(su, FP[0], F + 9 + 3.0, FP[1], 6); d.smokeOn = true; } else if (d.smokeOn) { d.smoke.set(2, 0, 0, 0, 1); d.smokeOn = false; }
       }
       // the Levites: on the duchan through the groups
       d.lev.visible = !!c && t < T.wash0;

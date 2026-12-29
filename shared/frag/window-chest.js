@@ -55,3 +55,41 @@
     return { G, all: (v) => { all = !!v; }, pose: (i, v) => { if (v == null) { delete HOLD[i]; return; } HOLD[i] = v; if (B[i] !== v) { B[i] = v; A[i] = v; put(i); } }, at: (i) => A[i] };
   }
   // ===== WINDOWS96_702 END
+  // ===== KNIVES_702 (29.12.2026; יוני, 28.12.2026, 11:13: ״לא לשכוח גם את הר הבית, העזרה, ובי המקדש״) - סכינים של ממש, וחלונות הסכינים שבבית החליפות.
+  // tm_vkKnife(L, w, t, hL, hs, lo) -> { steel, wood }: הלהב מן 0 כלפי מטה (‎-y; גבו לצד ‎-z וחודו לצד ‎+z), והידית מן 0 כלפי מעלה, hL אורכה. אותה צורה של סכין התמיד (KNIFE_A2: להב ישר,
+  // בלי חוד בקצהו, וידית עץ), ועד כאן היו שאר הסכינים (פסח, פרה, עולת העוף, החלונות) תיבה וגליל
+  function tm_vkKnife(L, w, t, hL, hs, lo) {
+    hs = hs || 1; const Y = (y) => (y + 0.085) / 0.209 * hL - 0.004, all = [[0.012, -0.085], [0.002, -0.072], [0.006, -0.03], [0.003, 0.03], [0.006, 0.08], [-0.001, 0.106], [0.006, 0.12], [0.018, 0.124]], P = lo ? [0, 1, 3, 5, 7].map((i) => all[i]) : all;
+    const S = [tm_vkBlade(L, w, t).translate(0, 0.006, 0.004 * hs)]; for (const y of [-0.05, 0.02, 0.085]) S.push(new CylinderGeometry(0.0055 * hs, 0.0055 * hs, 0.054 * hs, lo ? 6 : 10).rotateZ(Math.PI / 2).translate(0, Y(y), 0));
+    return { steel: tm_mgI(S), wood: tm_vkBox(0.05 * hs, 0.06 * hs, 0.021 * hs, P.map((p) => [p[0] * hs, Y(p[1])]), { grain: true, top: true, bot: true, k: lo ? 2 : 4 }) };
+  }
+  const tm_knifeSteel = () => new MeshStandardMaterial({ color: 0xd3d8de, metalness: 0.5, roughness: 0.24, emissive: 0x3a4046, emissiveIntensity: 0.35 });
+  // חלונות הסכינים: ״ששם גונזים את הסכינים״ (מידות ד, ז); ״חלונות היו בבית החליפות בעובי כותלי התאים״ (רש״י סוכה נו:). שקעים בעובי הכותל, מצופים עץ ומשקוף עץ סביבם; בכל אחד קורה ויתדות,
+  // והסכינים תלויות בהן בלולאה של עור - מקצתן בנדן. החלון שנסתם - אבנים. o: { cols, rows, px, py, names(שורה מלמטה, עמודה) -> מספר המשמר, shut(מספר), marble, cedar, stone } ; ראשיתו - מרכז החלון
+  // השמאלי התחתון, על פני הכותל; פניו אל ‎+z. מספר הסכינים (חמש), הקורה והלולאות - בחירת מודל
+  const KN_S = 0.8, KN_D = 0.42;
+  function tm_knifeNiches(o) {
+    const G = new Group(), a = KN_S / 2, D = KN_D, { cols, rows, px, py } = o, E = 0.02, X0 = -px / 2 - E, X1 = (cols - 0.5) * px + E, Y0 = -o.dn - E, Y1 = (rows - 1) * py + o.up + E, W = [], F = [];   // (E - השדה עודף מעט על הכותל שסביבו, ובולט ממנו במאית: שלא ייראה ביניהם חריץ)
+    const slab = (x0, x1, y0, y1, z0, z1) => { const w = x1 - x0, h = y1 - y0, d = z1 - z0, g = uvWorldBox(new BoxGeometry(w, h, d), w, h, d).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, Math.abs(N.getX(i)) > 0.5 ? P.getZ(i) : P.getX(i), Math.abs(N.getY(i)) > 0.5 ? P.getZ(i) : P.getY(i)); return g; };
+    for (let r = 0; r <= rows; r++) F.push(slab(X0, X1, r ? (r - 1) * py + a : Y0, r < rows ? r * py - a : Y1, -D, 0));
+    for (let r = 0; r < rows; r++) for (let c = 0; c <= cols; c++) F.push(slab(c ? (c - 1) * px + a : X0, c < cols ? c * px - a : X1, r * py - a, r * py + a, -D, 0));
+    const plug = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = o.names(r, c), x = c * px, y = r * py; if (i !== o.shut) { W.push([x, y, i]); continue; }
+      F.push(slab(x - a, x + a, y - a, y + a, -D, -0.085)); for (const [x0, x1, y0, y1, z] of [[-a, a, -a, -0.14, -0.03], [-a, -0.03, -0.128, 0.13, -0.045], [-0.018, a, -0.128, 0.13, -0.026], [-a, 0.12, 0.142, a, -0.04], [0.132, a, 0.142, a, -0.03]]) plug.push(slab(x + x0 + 0.006, x + x1 - 0.006, y + y0 + 0.006, y + y1 - 0.004, -0.2, z)); }
+    const add = (g, m) => { const q = new Mesh(g, m); q.castShadow = false; q.receiveShadow = true; q.userData.noPick = true; G.add(q); return q; };
+    add(tm_mgI(F), o.marble).name = "knifeWall"; if (plug.length) add(tm_mgI(plug), o.stone);
+    // הציפוי, המשקוף, הקורה והיתדות: גוף אחד לכל החלונות. הצבע שבקודקודים - צל, כהה והולך פנימה
+    const col = (g, f) => { const P = g.attributes.position, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const k = f(P.getX(i), P.getY(i), P.getZ(i)); C[3 * i] = k; C[3 * i + 1] = k * 0.985; C[3 * i + 2] = k * 0.95; } g.setAttribute("color", new BufferAttribute(C, 3)); return g; };
+    const dk = (x, y, z) => { const u = Math.max(0, Math.min(1, -z / D)); return (1 - 0.6 * u) * (y > 0.1 ? 1 - 0.22 * u : 1); }, T = 0.035, L = [];
+    L.push(col(tm_plank(KN_S, KN_S, 0.02).translate(0, 0, -D + 0.012), (x, y) => 0.42 - 0.12 * Math.max(0, y / a)));
+    for (const s of [-1, 1]) L.push(col(tm_plank(T, KN_S, D).translate(s * (a - T / 2), 0, -D / 2), dk), col(tm_plank(KN_S - 2 * T, T, D).translate(0, s * (a - T / 2), -D / 2), dk), col(tm_plank(0.075, KN_S + 0.15, 0.05).translate(s * (a + 0.012), 0, 0.012), () => 0.95), col(tm_plank(KN_S - 0.05, 0.075, 0.046).translate(0, s * (a + 0.012), 0.012), () => 0.95));
+    L.push(col(tm_plank(KN_S - 2 * T, 0.07, 0.04).translate(0, 0.27, -D + 0.05), () => 0.8)); const PEG = [-0.28, -0.14, 0, 0.14, 0.28]; for (const x of PEG) L.push(col(new CylinderGeometry(0.011, 0.014, 0.13, 7).rotateX(Math.PI / 2 - 0.12).translate(x, 0.277, -D + 0.125), () => 0.9));
+    const mWood = o.cedar.clone(); mWood.vertexColors = true; const inst = (g, m, A) => { const q = new InstancedMesh(g, m, A.length); A.forEach((M, i) => q.setMatrixAt(i, M)); q.receiveShadow = true; q.userData.noPick = true; q.computeBoundingSphere(); G.add(q); return q; };
+    inst(tm_mgI(L), mWood, W.map((w) => new Matrix4().makeTranslation(w[0], w[1], 0)));
+    // הסכינים: תלויות ביתדות, רחבן אל המסתכל; נטייה קטנה, וחודה של אחת לימין ושל אחרת לשמאל
+    const HL = 0.15, kn = tm_vkKnife(0.4, 0.062, 0.011, HL, 0.82, true), leather = new MeshStandardMaterial({ color: 0x5b3a21, roughness: 0.82 }), wood = new MeshStandardMaterial({ color: 0x6d4627, roughness: 0.7 }), loop = new TorusGeometry(0.024, 0.0045, 4, 10).rotateY(Math.PI / 2).translate(0, HL + 0.014, 0), sheath = tm_vkBox(0.03, 0.082, 0.013, [[0.01, -0.432], [0.001, -0.42], [0, -0.3], [0, -0.035], [-0.004, -0.03], [-0.004, -0.008], [0.004, -0.002]], { grain: true, top: true, bot: true, k: 2 });
+    const A = [], B = [], C = [], R = new Matrix4(), Ry = new Matrix4(), Sc = new Matrix4(), rnd = (n) => hash(n * 1.37 + 0.5);
+    for (const [x, y, i] of W) PEG.forEach((p, q) => { const n = i * 5 + q, k = 0.9 + 0.12 * rnd(n), M = new Matrix4().makeTranslation(x + p, y + 0.292, -D + 0.12 + 0.02 * rnd(n + 9)).multiply(R.makeRotationZ((rnd(n + 31) - 0.5) * 0.09)).multiply(Ry.makeRotationY(rnd(n + 77) > 0.5 ? Math.PI / 2 : -Math.PI / 2)).multiply(Sc.makeScale(k, k, k)).multiply(new Matrix4().makeTranslation(0, -(HL + 0.036), 0)); A.push(M); (n % 3 === 0 ? C : B).push(M); });
+    inst(kn.wood, wood, A); inst(kn.steel, tm_knifeSteel(), B); inst(sheath, leather, C); inst(loop, leather, A);
+    return { G, shutAt: (() => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (o.names(r, c) === o.shut) return [c * px, r * py]; return null; })() };
+  }
+  // ===== KNIVES_702 END

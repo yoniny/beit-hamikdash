@@ -48,7 +48,7 @@
     const F = LV.KOH, TOP = F + 9;
     const goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
     const silverM = tm_silver({ side: DoubleSide }), copperM = std(0xa0643a, { metalness: 0.6, roughness: 0.45 });
-    const ironM = std(0x3a3a3e, { metalness: 0.6, roughness: 0.5 }), woodM = std(0x7a5634, { roughness: 0.85 }), clayM = std(0xb98457, { roughness: 0.9 });
+    const ironM = std(0x3a3a3e, { metalness: 0.6, roughness: 0.5 }), clayM = std(0xb98457, { roughness: 0.9 });
     const flourM = std(0xf3efe4, { roughness: 0.95 }), oilM = std(0xd9b43c, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 });
     const waterM = std(0xbfd8e6, { roughness: 0.1, transparent: true, opacity: 0.6 }), mixM = std(0xeadba0, { roughness: 0.9 });
     const doughM = std(0xe9dcbc, { roughness: 0.9 }), frankM = std(0xf7f4ea, { roughness: 0.5 }), coalM = std(0xff6a1a, { emissive: 0xff4a10, emissiveIntensity: 0.9 });
@@ -88,9 +88,7 @@
       D.priest = kohen(14, "minchaPriest", undefined, { waist: true });   // STAND_BENT_700: מותניים - כפוף אל ערמת המלח
       // השולחן
       D.table = new Group(); G.add(D.table);
-      { const top = mk(new BoxGeometry(TW, 0.08, TD), woodM, D.table); top.position.y = TT - 0.04;
-        for (const [x, z] of [[-TW / 2 + 0.1, -TD / 2 + 0.08], [TW / 2 - 0.1, -TD / 2 + 0.08], [-TW / 2 + 0.1, TD / 2 - 0.08], [TW / 2 - 0.1, TD / 2 - 0.08]]) { const l = mk(new BoxGeometry(0.08, TT - 0.08, 0.08), woodM, D.table); l.position.set(x, (TT - 0.08) / 2, z); }
-        for (const z of [-TD / 2 + 0.08, TD / 2 - 0.08]) { const b = mk(new BoxGeometry(TW - 0.2, 0.06, 0.04), woodM, D.table); b.position.set(0, 0.35, z); } }
+      mk(tm_tableG(TW, TD, TT), ctx2.M.cedar, D.table);   // PROPS_702: שולחן של ערכת הרהיטים (עד כאן תיבות)
       // הכירה: קערת נחושת רחבה על שלוש רגליים, הגחלים בתוכה; המחבת והמרחשת על שפתה (PAN_Y)
       D.brazier = new Group(); G.add(D.brazier);
       { const bm = copperM.clone(), by = PAN_Y - 0.25; bm.side = DoubleSide;

@@ -1472,27 +1472,7 @@
         // ASHAM_700: קרני האיל (אשם - איל; רמב״ם מעשה הקרבנות א, יד: ״איל... הזכרים בני שנתים״) - שתי קרניים מסולסלות משני צדי הראש:
         // יוצאות מלמעלה, נכרכות לאחור, למטה ולפנים סביב האוזן, עבות בבסיסן ודקות בקצה, ובהן טבעות־צמיחה. נראות רק באשם (TM.ram), והאיל
         // גדול מן הכבש. צורתן, גודלן וצבען - בחירת מודל
-        const horns = new Group(); horns.visible = false; horns.name = "ramHorns";
-        {
-          const hcv = document.createElement("canvas"); hcv.width = 64; hcv.height = 256; const hc = hcv.getContext("2d");
-          const gr = hc.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#8a7656"); gr.addColorStop(1, "#d8c9a6"); hc.fillStyle = gr; hc.fillRect(0, 0, 64, 256);
-          for (let y = 0; y < 256; y += 5) { hc.fillStyle = "rgba(70,55,35," + (0.25 + 0.2 * Math.sin(y * 1.7)) + ")"; hc.fillRect(0, y, 64, 1.6); }   // the growth rings
-          const htx = new CanvasTexture(hcv); htx.colorSpace = SRGBColorSpace; htx.wrapS = htx.wrapT = RepeatWrapping;
-          const hm = new MeshStandardMaterial({ map: htx, roughness: 0.7, bumpMap: htx, bumpScale: 0.4 });
-          for (const sd of [-1, 1]) {
-            const pts = [];
-            // HORNS_APART_700 (יוני, 19.12.2026, על האשם: ״לא רואים את הבעלים סומך״): שורשי הקרניים בצדי הקודקוד (0.09 מן האמצע, 0.05 עד כאן -
-            // שני השורשים נגעו זה בזה באמצע הראש, והתחילו רבע אמה מעל הראש, במקום שבו מונחות הידיים), והסלסול נמוך יותר, סביב האוזן. כך
-            // נשאר בין שתי הקרניים מקום לשתי הידיים, והן נראות. המידות - בחירת מודל
-            for (let i = 0; i <= 24; i++) { const t = i / 24, th = t * Math.PI * 1.75, r = 0.125 * (1 - 0.3 * t); pts.push(new Vector3(sd * (0.09 + 0.16 * Math.pow(t, 1.2)), 0.01 + r * Math.cos(th), -0.07 - r * Math.sin(th))); }
-            const cur = new CatmullRomCurve3(pts), tg = new TubeGeometry(cur, 48, 0.05, 10, false);
-            const P = tg.attributes.position, NN = 48 + 1, RS = 10 + 1;   // taper the tube from its root to its tip
-            for (let i = 0; i < NN; i++) { const t = i / 48, c = cur.getPointAt(t), k = 1 - 0.68 * t; for (let j = 0; j < RS; j++) { const q = i * RS + j; P.setXYZ(q, c.x + (P.getX(q) - c.x) * k, c.y + (P.getY(q) - c.y) * k, c.z + (P.getZ(q) - c.z) * k); } }
-            tg.computeVertexNormals();
-            const hmesh = new Mesh(tg, hm); hmesh.castShadow = true; hmesh.userData.noPick = true; horns.add(hmesh);
-          }
-          try { L.head.add(horns); } catch (_) {}
-        }
+        const horns = tm_ramHorns(); horns.visible = false; try { L.head.add(horns); } catch (_) {}   // PROPS_702: shared/frag/props-kit.js
         // ASHAM_700: the head's and the throat's places scale with the beast (the ram is bigger) - the hands and the knife find them
         const scl = (v) => { const k = TM.ram ? 1.12 : 1; return { x: v.x * k, y: v.y * k, z: v.z * k }; };
         return { g: L.g, body: L.body, legs: L.legs, head: L.head, set: L.set, throatL: L.throatL, get thL() { return scl(thL); }, get hdL() { return scl(hdL); }, st: null, horns };

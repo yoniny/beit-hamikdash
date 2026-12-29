@@ -4002,8 +4002,7 @@
         SH7.plane = new Plane(new Vector3(0, -1, 0), 1e4);
         const steel = new MeshStandardMaterial({ color: 0xc9ccd2, metalness: 0.9, roughness: 0.25 }), wood = new MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.8 });
         const rz = new Group();   // התער: להב דק ורחב, וידית; הציר לאורך y (היד סוגרת על הידית)
-        { const bl = new Mesh(new BoxGeometry(0.008, 0.2, 0.05), steel); bl.position.set(0, 0.2, 0.012); rz.add(bl);
-          const hd = new Mesh(new CylinderGeometry(0.02, 0.022, 0.2, 8), wood); rz.add(hd); }
+        { const kn = tm_vkKnife(0.2, 0.052, 0.008, 0.2, 0.72); rz.add(new Mesh(kn.steel.rotateX(Math.PI).translate(0, 0.1, 0.012), steel), new Mesh(kn.wood.rotateX(Math.PI).translate(0, 0.1, 0), wood)); }   // KNIVES_702 (shared/frag/window-chest.js)
         rz.visible = false; G.add(rz); SH7.razor = rz;
         const tm = new MeshStandardMaterial({ color: 0x6f6a62, roughness: 1 });
         let q = 17; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
