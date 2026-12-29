@@ -753,9 +753,10 @@
       // (0.1), their place on the pyre and the space between them - model choices.
       for (const dz of [-1, 1]) H2.box(mv, 0.94, 0.1, 0.94, M2.cedar, GEZ_X, TOP + LAY * R * 2, GP.cz + dz);
     }
-    // PYRE_LAID_800 (יוני, 29.12.2026, 21:46: ״לא רואים את העצים בחלק שמסדרים את המערכה מחדש, יש כמה שניות שלא רואים את העצים עד שזה נערם כערימה״): סדר הגזרים ברשימה הוא סדר הנחתם בהדגמה
-    // (55-tamid.js, SC.maarachah): בכל שורה שממזרח למערב - ארבעה יחד, אחד לכל אח (בכל שתי אמות), ואחריהם ארבעת האחרים; ובשורה שמצפון לדרום - אחד אחד. הצורה לא השתנתה
-    { const rows = [], R0 = GP.R; for (const L of logs) { const r = Math.round((L.y - TOP - R0) / (2 * R0)); (rows[r] || (rows[r] = [])).push(L); } logs.length = 0; rows.forEach((r, l) => { for (const i of r.length === 8 ? [0, 2, 4, 6, 1, 3, 5, 7] : l === 3 && r.length === 4 ? [3, 2, 1, 0] : r.map((_, j) => j)) logs.push(r[i]); }); }
+    // PYRE_LAID_800 (יוני, 29.12.2026, 21:46: ״לא רואים את העצים בחלק שמסדרים את המערכה מחדש, יש כמה שניות שלא רואים את העצים עד שזה נערם כערימה״; 23:53, ״א״: רק הזוכה מניח, ואחיו מגישים
+    // לידיו - תפארת ישראל, יכין תמיד ב: ״אותו שזכה בתרומת הדשן מסדר המערכה הגדולה״): סדר הגזרים ברשימה הוא סדר ההנחה בהדגמה (55-tamid.js, PY9): בשורה הראשונה מדרום לצפון, בשלישית
+    // ובחמישית מצפון לדרום, זוג אחר זוג; ובשורות שמצפון לדרום - ממערב למזרח. הצורה לא השתנתה
+    { const rows = [], R0 = GP.R; for (const L of logs) { const r = Math.round((L.y - TOP - R0) / (2 * R0)); (rows[r] || (rows[r] = [])).push(L); } logs.length = 0; rows.forEach((r, l) => { for (const i of l === 0 && r.length === 8 ? [6, 7, 4, 5, 2, 3, 0, 1] : r.map((_, j) => j)) logs.push(r[i]); }); }
     const GP_N = logs.length;   // גזרי המערכה הגדולה; אחריהם - של השנייה
     addPyre(46, 5, 1.5, 0.09, 4);                   // the second pyre, for the incense (Yoma 45a); 1.8.0: (45.2, 6) -> (46, 5), inside the Ra'avad's table
     // 1.4.0 (the user, the reviewer's note 3): the NUMBER of pyres - Mishnah Yoma 4:6: R. Meir four every day and five on Yom Kippur;
@@ -783,13 +784,15 @@
       mv.add(inst);
       return inst;
     };
-    // PYRE_LAID_800: lay - { f: חלק מן המערכה הגדולה שכבר מונח (0..1), air: [[מספר הגזר, dx, dy, dz], ...] - שבידי המניחים, b: חלק מן השנייה }; בלי lay - הכול במקומו
+    // PYRE_LAID_800: lay - { f: חלק מן המערכה הגדולה שכבר מונח (0..1), air: [[מספר הגזר, dx, dy, dz], ...] - שבידי המניח, at(i) - איפה שוכב גזר שעוד לא הונח (או null), b: חלק מן השנייה }; בלי lay - הכול במקומו
     const layLogs = (im, GN, lay) => {
       const U = im.userData; if (!U.fin) { im.computeBoundingSphere(); im.computeBoundingBox(); U.fin = im.instanceMatrix.array.slice(); }
-      if (!lay && !U.laid) return; U.laid = !!lay; const M0 = U.fin, A = im.instanceMatrix.array, T = M0.length / 16; A.set(M0);
+      if (!lay && !U.laid) return; U.laid = !!lay; const M0 = U.fin, A = im.instanceMatrix.array, T = M0.length / 16, great = GN === GP_N && im === pyreLogsK, at = great && lay && lay.at; A.set(M0);
+      // (הגזרים שעוד לא הונחו שוכבים סביב מקום המערכה: התיבה שלפיה יודעים אם הגוף בשדה הראייה גדלה עמם)
+      if (great) { if (!U.bb) U.bb = im.boundingBox.clone(); im.boundingBox.copy(U.bb); if (at) { im.boundingBox.min.x -= 2; im.boundingBox.min.z -= 12; im.boundingBox.max.x += 7; im.boundingBox.max.z += 12; } im.boundingBox.getBoundingSphere(im.boundingSphere); }
       if (lay) {
         const n1 = Math.round(lay.f * GN), n2 = GN + Math.round((lay.b || 0) * (T - GN));
-        for (let i = 0; i < T; i++) if (i < GN ? i >= n1 : i >= n2) for (let j = 0; j < 11; j++) A[i * 16 + j] = 0;
+        for (let i = 0; i < T; i++) if (i < GN ? i >= n1 : i >= n2) { const o = at && i < GN ? at(i) : null; if (o) { A[i * 16 + 12] += o[0]; A[i * 16 + 13] += o[1]; A[i * 16 + 14] += o[2]; } else for (let j = 0; j < 11; j++) A[i * 16 + j] = 0; }
         if (GN === GP_N && im === pyreLogsK) for (const [i, x, y, z] of lay.air || []) { for (let j = 0; j < 12; j++) A[i * 16 + j] = M0[i * 16 + j]; A[i * 16 + 12] = M0[i * 16 + 12] + x; A[i * 16 + 13] = M0[i * 16 + 13] + y; A[i * 16 + 14] = M0[i * 16 + 14] + z; }
       }
       im.instanceMatrix.needsUpdate = true;

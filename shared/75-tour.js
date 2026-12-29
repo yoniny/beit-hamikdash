@@ -41,6 +41,17 @@
 #tm-tour-box .src a:hover{background:rgba(201,168,76,.3)}
 #tm-tour-box .o{flex:none;max-height:30%;overflow-y:auto;margin:6px 12px 0;padding-top:4px;border-top:1px solid var(--tm-ui-line,rgba(201,168,76,.28));font-size:.6875rem;line-height:1.5;color:var(--tm-ui-dim,#c4b28c)}
 #tm-tour-box .o .g{display:block}
+/* METHODS_FOLD_800: כפתור ״שיטות״ */
+#tm-tour-box .om{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:26px;padding:0 10px 0 7px;border-radius:13px;border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));background:var(--tm-ui-btn,rgba(201,168,76,.13));color:var(--tm-ui-title,#f2d48a);font:600 12px/1 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background .15s}
+#tm-tour-box .om:hover,#tm-tour-box .om[aria-expanded="true"]{background:rgba(201,168,76,.3)}
+#tm-tour-box .om svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tm-tour-box .om i{font-style:normal;min-width:18px;padding:2px 5px;box-sizing:border-box;border-radius:9px;background:var(--tm-ui-on,#c9a84c);color:var(--tm-ui-on-ink,#1a1200);font-size:11px;text-align:center}
+#tm-tour-box .om .ar{width:13px;height:13px;transition:transform .15s}
+#tm-tour-box .om[aria-expanded="true"] .ar{transform:rotate(180deg)}
+#tm-tour-box .o.many .g{display:none}
+#tm-tour-box .o.many.open .g{display:block}
+#tm-tour-box .o.many{border-top:0;padding-top:0}
+#tm-tour-box .o.many.open{max-height:46%}
 #tm-tour-box .o .k{margin-left:3px}
 #tm-tour-box .o a{display:inline-block;color:var(--tm-ui-ink,#f0e4c8);margin:2px 0 2px 5px;padding:2px 7px;border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));border-radius:6px;background:var(--tm-ui-btn,rgba(201,168,76,.13));text-decoration:none;cursor:pointer}
 #tm-tour-box .o a:hover{background:rgba(201,168,76,.3)}
@@ -904,10 +915,21 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         if (s.kind === "view") return call(C.of, { view: s.key });
         return null;
       };
+      // METHODS_FOLD_800 (יוני, 29.12.2026, 21:47, על עשר שורות השיטות שבכרטיס של עבודת הבוקר: ״בסוף בגלל זה לא רואים את הכרטיס, הוא נורא קטן... כדאי לצמצם, אולי לעשות מתג שפותח שיטות, ודווקא את
+      // הכרטיס יותר להגדיל כי הוא יותר חשוב״): כשיש יותר משתי שורות - כפתור אחד, ״שיטות״ ומספרן, סגור כברירת מחדל. מי שפתח - פתוח גם בשקופיות הבאות
+      let opsOpen = false;
+      const opsHead = (el, n, again) => {
+        const b = mk("button", "om", null, null); b.type = "button"; b.setAttribute("aria-expanded", opsOpen ? "true" : "false");
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg><span></span><i></i><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        b.querySelector("span").textContent = "שיטות"; b.querySelector("i").textContent = String(n); tip(b, opsOpen ? "סגירת השיטות" : "כל השיטות שאפשר להחליף ביניהן כאן");
+        b.addEventListener("click", (e) => { e.stopPropagation(); opsOpen = !opsOpen; again(); }); b.addEventListener("mousedown", (e) => e.preventDefault());
+        el.insertBefore(b, el.firstChild); return b;
+      };
       const renderOps = (s) => {
         const C = U.chips, ids = running && s ? chipsOf(s) : null;
-        elOps.textContent = "";
-        if (!ids || !ids.length || !C || !fnc(C.render) || !call(C.render, elOps, ids, null, () => true)) elOps.style.display = "none";
+        elOps.textContent = ""; elOps.classList.remove("many", "open");
+        if (!ids || !ids.length || !C || !fnc(C.render) || !call(C.render, elOps, ids, null, () => true)) { elOps.style.display = "none"; return; }
+        const n = elOps.querySelectorAll(".g").length; if (n > 2) { elOps.classList.add("many"); elOps.classList.toggle("open", opsOpen); opsHead(elOps, n, () => renderOps(slides[idx])); }
       };
       if (U.chips && fnc(U.chips.hook)) call(U.chips.hook, () => { if (running && slides[idx]) renderOps(slides[idx]); });
       // 1.0.1-L: elCaps = the captions of a timeline (the king's ascent, the witnesses), added one by one at their times

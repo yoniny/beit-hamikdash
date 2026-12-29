@@ -104,11 +104,14 @@
 //@@begin tour_CSS
 #tm-tour-box .opts{display:none;flex-wrap:wrap;gap:4px 9px;padding:6px 12px 1px;flex:none;font-size:11px;color:var(--tm-ui-dim,#c4b28c)}
 #tm-tour-box .opts.on{display:flex}
+#tm-tour-box .opts.many{flex-direction:column;flex-wrap:nowrap;gap:6px;padding-top:7px}
+#tm-tour-box .opts.many.open{max-height:46%;overflow-y:auto;padding-bottom:6px;border-bottom:1px solid var(--tm-ui-line,rgba(201,168,76,.28))}
+#tm-tour-box .opts.many>*{flex:none}
 #tm-tour-box .opts .og{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;white-space:nowrap}   /* CHIP_WRAP_480 (the scan: at 800x600 "ר׳ יוסי בר״י" was cut at the box's edge): a group's chips wrap */
 #tm-tour-box .opts .og b{font-weight:600;color:var(--tm-ui-accent,#ddb965);margin-left:2px}
-#tm-tour-box .opts button{background:var(--tm-ui-btn,rgba(201,168,76,.13));border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));color:var(--tm-ui-ink,#f0e4c8);border-radius:6px;padding:1px 7px;font:inherit;line-height:1.5;cursor:pointer}
-#tm-tour-box .opts button:hover{background:rgba(201,168,76,.3)}
-#tm-tour-box .opts button.on{background:var(--tm-ui-on,#c9a84c);color:var(--tm-ui-on-ink,#1a1200);border-color:var(--tm-ui-on,#c9a84c);cursor:default}
+#tm-tour-box .opts .og button{background:var(--tm-ui-btn,rgba(201,168,76,.13));border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));color:var(--tm-ui-ink,#f0e4c8);border-radius:6px;padding:1px 7px;font:inherit;line-height:1.5;cursor:pointer}
+#tm-tour-box .opts .og button:hover{background:rgba(201,168,76,.3)}
+#tm-tour-box .opts .og button.on{background:var(--tm-ui-on,#c9a84c);color:var(--tm-ui-on-ink,#1a1200);border-color:var(--tm-ui-on,#c9a84c);cursor:default}
 //@@end tour_CSS
 //@@begin tour_CSS-2
 #tm-tour-box .vs .vl{display:block;color:var(--tm-ui-accent,#ddb965);font:600 12px 'Segoe UI',Arial,sans-serif;margin:6px 0 1px}
@@ -356,25 +359,25 @@
         // the high priest and his garments together. Until now: order, lamps, belt, high priest, laver, mitre, ephod
         { k: "order", lab: "סדר", o: [["abba", "אביי"], ["rambam", "הרמב״ם"]], row: /^סדר עבודת הבוקר/, set: "setOrder",
           tip: "סדר אביי (יומא לג.) או סדר הרמב״ם (תמידין ומוספין ו). ההדגמה ממשיכה מאותו שלב." },
-        { k: "shalom", lab: "״שלום עליך״", o: [["mishna", "איש הר הבית"], ["gemara", "השומר"]], row: /^״שלום עליך״/, set: "setShalom",
+        { k: "shalom", at: ["ihb"], lab: "״שלום עליך״", o: [["mishna", "איש הר הבית"], ["gemara", "השומר"]], row: /^״שלום עליך״/, set: "setShalom",
           tip: "מי אומר ״שלום עליך״. המשנה (מידות א, ב): ״וכל משמר שאינו עומד, אומר לו איש הר הבית, שלום עליך״. הגמרא (תמיד כז:–כח.) והרמב״ם (בית הבחירה ח, י): ״וכל משמר שאינו עומד ואומר לו איש הר הבית שלום עליך״ — השומר אומר." },
-        { k: "kidd", lab: "קידוש ידים ורגלים", o: [["tk", "תנא קמא והרמב״ם"], ["ryose", "ר׳ יוסי בר״י"]], set: "setKidd",
+        { k: "kidd", at: ["kiyor", "kiyor12"], lab: "קידוש ידים ורגלים", o: [["tk", "תנא קמא והרמב״ם"], ["ryose", "ר׳ יוסי בר״י"]], set: "setKidd",
           tip: "זבחים יט: ״מניח ידו הימנית על גבי רגלו הימנית, וידו השמאלית על גבי רגלו השמאלית, ומקדש. רבי יוסי ברבי יהודה אומר: מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״ — ״וחבירו מסייעו״. הרמב״ם (ביאת מקדש ה, טז) כתנא קמא: ״ושוחה ומקדש״." },
-        { k: "lamps", lab: "נרות", o: [["rambam", "הרמב״ם"], ["rashi", "רש״י"], ["rashiMen", "רש״י במנחות"]], row: /^המנורה והנרות בבוקר/, set: "setLamps",   // LAMP_WEST_700: o2
+        { k: "lamps", at: ["lamps5", "lamps2"], lab: "נרות", o: [["rambam", "הרמב״ם"], ["rashi", "רש״י"], ["rashiMen", "רש״י במנחות"]], row: /^המנורה והנרות בבוקר/, set: "setLamps",   // LAMP_WEST_700: o2
           tip: "הרמב״ם: המנורה בין צפון לדרום, ומדליק נר שכבה. רש״י, הראב״ד והברטנורא: המנורה בין מזרח למערב, והנרות נשארים כבויים עד הערב. רש״י במנחות: הנר המערבי הוא הקיצוני שבמערב, ובבוקר דולקים שני המערביים." },
         { k: "belt", lab: "אבנט כהן הדיוט", o: [["kilayim", "כלאים"], ["white", "לבן"]], row: /^אבנטו של כהן הדיוט/, set: "setBelt",
           tip: "יומא יב: ״לא נחלקו אלא באבנטו של כהן הדיוט... שרבי אומר: של כלאים, ורבי אלעזר ברבי שמעון אומר: של בוץ״. הרמב״ם (כלי המקדש ח, א) כרבי. אבנט כהן גדול תמיד של כלאים." },
-        { k: "hp", lab: "הכהן הגדול", o: [["off", "אינו מקריב"], ["on", "מקריב"]], set: "setHp",
+        { k: "hp", at: ["birkat"], lab: "הכהן הגדול", o: [["off", "אינו מקריב"], ["on", "מקריב"]], set: "setHp",
           tip: "תמיד ז, א: ״בזמן שכהן גדול נכנס להשתחוות, שלשה אוחזין בו״; ז, ג: ״בזמן שכהן גדול רוצה להקטיר, היה עולה בכבש והסגן בימינו״. בשמונה בגדיו." },
         { k: "mitz", lab: "מצנפת כהן גדול", o: [["rashi", "רש״י"], ["ramban", "רמב״ן"]], row: /^מצנפת הכהן הגדול/, set: "setMitz",   // CHIP_KEEPS_DEMO_T: + its row
           tip: "רש״י (שמות כח, ד): ״כמין כפת כובע״; (כח, לז): ״למעלה בגבה הראש״. הרמב״ן (כח, לא): ״כעין צניף שצונף בו את ראשו״." },
         { k: "ephod", lab: "אפוד", o: [["rashi", "רש״י"], ["rambam", "הרמב״ם"]], row: /^אפוד הכהן הגדול/, set: "setEphod",   // CHIP_KEEPS_DEMO_T: + its row
           tip: "רש״י (שמות כח, ו): ״רחבו כמדת רחב גבו של אדם ויותר״; (כח, כו): ״ונקפל הסינר לפני הכהן על מתניו״. הרמב״ם (כלי המקדש ט, ט): ״רחבו כרחב גבו של אדם מכתף לכתף״." },
         // MAGREFA_TWO_503: המגריפה בשתי הלשונות שבערכין יא.
-        { k: "magr", lab: "מגריפה", o: [["braita", "הברייתא"], ["shmuel", "שמואל"]], row: /^המגריפה/, set: "setMagr",
+        { k: "magr", at: ["magrefa"], lab: "מגריפה", o: [["braita", "הברייתא"], ["shmuel", "שמואל"]], row: /^המגריפה/, set: "setMagr",
           tip: "ערכין יא.: שמואל: ״עשרה נקבים היו בה, כל אחד ואחד מוציא עשרה מיני זמר, נמצאת כולה מוציאה מאה מיני זמר״; רש״י: ״ובכל נקב היה קנה אחד ובכל קנה וקנה היו בו י׳ נקבים״. הברייתא: ״היא אמה וגבוה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה, כל אחד מוציא מאה מיני זמר, נמצאת כולה מוציאה אלף מיני זמר״. רב נחמן בר יצחק: ״וסימניך מתניתא גוזמא״." },
         // CHAVITIN_TRAY_702 (יוני, 29.12.2026: ״ג״): כמה מן החביתין קרבו בבוקר
-        { k: "chav", lab: "חביתין", o: [["rambam", "הרמב״ם"], ["raavad", "הראב״ד"]], row: /^החביתין/, set: "setChav",
+        { k: "chav", at: ["mincha"], lab: "חביתין", o: [["rambam", "הרמב״ם"], ["raavad", "הראב״ד"]], row: /^החביתין/, set: "setChav",
           tip: "מה קרב מן החביתין בבוקר. הרמב״ם (מעשה הקרבנות יג, ד): ״חולק כל חלה וחלה לשנים באמד... ולוקח החציים וכופל כל אחד מהן לשנים״ — שנים עשר חצאים, כל אחד מקופל. הראב״ד (שם): ״לשש חלות בשחרית ושש בין הערבים״ — שש חלות שלמות." },
 
       ];
@@ -385,7 +388,12 @@
         if (!on) return;
         const cur = call(T.readings) || {};
         elOpts.textContent = "";
-        for (const g of TAMID_OPTS.filter((q) => !ctx.shared.__kiddOnly || q.k === "kidd")) {   // KIDD_DEMO_430: in the kiddush's own run - its readings only
+        // METHODS_FOLD_800: סגור - רק השורה ששייכת לשלב שמוצג עכשיו (אם יש), והשאר בכפתור ״שיטות״
+        const LG = TAMID_OPTS.filter((q) => !ctx.shared.__kiddOnly || q.k === "kidd"), many = LG.length > 2;   // KIDD_DEMO_430: in the kiddush's own run - its readings only
+        elOpts.classList.toggle("many", many); elOpts.classList.toggle("open", many && opsOpen);
+        if (many) opsHead(elOpts, LG.length, () => renderOpts(slides[idx] || s));
+        for (const g of LG) {
+          if (many && !opsOpen && !(g.at || []).includes(s.id)) continue;
           const w = mk("span", "og", null, elOpts);
           tip(mk("b", null, g.lab + ":", w), g.tip);
           g.o.forEach(([v, lab], j) => {

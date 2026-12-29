@@ -1927,7 +1927,7 @@
       for (const k of ["tool5", "tool6", "tool7"]) prop(k, toolS(), null, false);   // (הוצאת הדשן: מגרפות לכל הגורפים)
       for (const k of ["tool1", "tool2", "tool3", "tool4", "tool5", "tool6", "tool7"]) { props[k].handle = { at: [0, 0.03, -0.3], dir: [0, 0, 1] }; props[k].rod = { zR: -0.3, y: 0.03 }; }
       const logGeo = new CylinderGeometry(0.22, 0.22, 3.6, 16).rotateZ(HP);
-      for (let i = 1; i <= 4; i++) prop("carry" + i, tm_freshLog(mesh(logGeo, MAT.woodNew), MAT.logNew), { p: [0, -0.15, 0.25], r: [0, HP, 0] }, false);
+      { const g35 = new CylinderGeometry(0.22, 0.22, 3.5, 16).rotateZ(HP), GR = { p: [0, 0.1, 0.2], r: [1.17, HP, 0] }; for (let i = 1; i <= 4; i++) for (const s9 of ["R", "L"]) prop("carry" + s9 + i, tm_freshLog(mesh(g35, MAT.woodNew), MAT.logNew), GR, false); }   // PYRE_LAID_800: גזר בכל יד, לאורך ההליכה
       // PYRE_LAID_800: ערמת הגזרים לרגלי הכבש, שממנה כל אח נוטל את שלו (המקום ומספר הגזרים - בחירת מודל)
       { const G8 = new Group(); for (const [y, n] of [[0.22, 4], [0.62, 1]]) for (let i = 0; i < n; i++) { const q = tm_freshLog(mesh(logGeo, MAT.woodNew, 0.05 * ((i * 7 + n) % 3 - 1), y, (i - (n - 1) / 2) * 0.47), MAT.logNew); G8.add(q); } prop("woodF", G8, null, false); }
       // האגודות של המערכה השנייה: גזרים קטנים כגזריה (1.5 אמה)
@@ -2786,7 +2786,7 @@
         at(k, x, z, yaw, t = 0, o = {}) {
           if (tau < t) return;
           const f = fig(k);
-          Object.assign(f.st, { vis: true, x, z, y: o.y != null ? o.y : floorAt(x, z, o.h), pose: o.pose || "stand", yFix: o.y != null });   // KNEEL_FIX_700: גובה שניתן במפורש (כריעה) - כמות שהוא
+          Object.assign(f.st, { vis: true, x, z, y: o.y != null ? o.y : floorAt(x, z, o.h), pose: o.pose || "stand", yFix: o.y != null }); if (o.ph != null) f.st.ph = o.ph;   // KNEEL_FIX_700: גובה שניתן במפורש (כריעה) - כמות שהוא
           if (yaw != null) f.st.yaw = yaw;
         },
         pose(k, p, t0, t1 = 1e9) { if (tau >= t0 && tau < t1) { const f = fig(k); f.st.pose = p; f.st.t = tau - t0; f.st.tl = t1 - tau; } },
@@ -3457,76 +3457,122 @@
     // shown - Temidin 6:1 (344:87) "ואחר כך מסדר מערכה גדולה. ואחר כך מסדר מערכה שניה" - the winner steps over to it.
     // The spots and the times: model choices. Every ascent on the ramp's east side (EAST_UP_211).
     const T_PYRE = () => A(61.9, 7.0), BRO = [[59.3, 8.6], [60.9, 9.0], [62.9, 9.0], [64.5, 8.6]];
-    // PYRE_LAID_800 (יוני, 29.12.2026, 21:46: ״לא רואים את העצים בחלק שמסדרים את המערכה מחדש, יש כמה שניות שלא רואים את העצים עד שזה נערם כערימה״): עד כאן נעלמו הגזרים מן הידיים
-    // בשנייה 10.6, והמערכה הופיעה בבת אחת בשנייה 13.5. עכשיו העצים נראים כל הזמן: מונחים לרגלי הכבש, בידי האחים כל הדרך, ונערמים גזר אחר גזר, מן השורה התחתונה ולמעלה. ארבעת האחים
-    // ממזרח למערכה מניחים את הגזרים שממזרח למערב, כל אחד את שלפניו; והזוכה בתרומת הדשן, מדרום, את אלה שמצפון לדרום. המקומות, הסדר והקצב - בחירת מודל
-    const PYR8 = (() => { const acts = []; let t = 0, i = 0; for (let l = 0; l < 6; l++) { const b = l % 2 === 0, R = b ? 2 : 4, d = b ? 0.62 : 0.46; for (let r = 0; r < R; r++) { acts.push({ who: b ? "b" : "t", t, d, n: b ? 4 : 1, i, l, r }); i += b ? 4 : 1; t += d + (r === R - 1 ? 0.04 : b ? 0.38 : 0.2); } } return { acts, end: t, bz: [-2, 0, 2, 4], bx: 64.74, tz: 5.66 }; })();
-    // המצב בשנייה s מתחילת הסידור: כמה מונחים, מה בידיים, ואיפה הידיים (במסגרת המזבח: x, גובה מעל ראשו, z)
-    const pyreAt = (s) => {
-      let f = 0; const air = [], H = { b: null, t: null };
-      for (const who of ["b", "t"]) {
-        let c = null, p = null; for (const a1 of PYR8.acts) if (a1.who === who) { if (s >= a1.t + a1.d) p = a1; else { c = a1; break; } }
-        const xt = (a1) => 60.5 + 1.05 * (a1.l === 3 ? 3 - a1.r : a1.r), pos = (a1, u) => {   // u - 0 הגזר בידיים, 1 מונח במקומו
-          const e1 = smooth(clamp(u / 0.8, 0, 1)), e2 = smooth(clamp((u - 0.15) / 0.85, 0, 1)), y1 = 0.25 + 0.5 * a1.l, up = Math.max(1.35, y1 + 0.5) - y1, own = a1 === PYR8.acts[0];   // own - הגזר שהביא עמו: מן המקום שבו הוא בידו
-          return who === "b" ? { d: [(1 - e1) * (own ? 2.5 : 1.3), (1 - e2) * up, 0], hy: y1 + (1 - e2) * up, s: lerp(own ? -0.35 : 0.72, 1.78, e1) } : { d: [0, (1 - e2) * up, (1 - e1) * 1.3], hy: y1 + (1 - e2) * up, s: lerp(2.55, 3.68, e1) };
-        };
-        const ready = p ? p.t + p.d + 0.2 : who === "b" ? 0 : 0.6, hand = (a1, u) => { const q = pos(a1, u);
-          return who === "b" ? PYR8.bz.map((_, k) => { const z = -2.5 + 2 * k + a1.r, x = 61.95 + q.d[0] + q.s; return { R: [x, q.hy + 0.1, z - 0.13], L: [x - 0.2, q.hy + 0.1, z + 0.13] }; }) : [{ R: [xt(a1) + 0.16, q.hy + 0.1, 1 + q.d[2] + q.s], L: [xt(a1) - 0.16, q.hy + 0.1, 1 + q.d[2] + q.s - 0.1] }]; };
-        if (c && s >= ready) { const u = clamp((s - c.t) / c.d, 0, 1), q = pos(c, u); for (let k = 0; k < c.n; k++) air.push([c.i + k, q.d[0], q.d[1], q.d[2]]); H[who] = hand(c, u); }
-        else if (p) { const v = smooth(clamp((s - p.t - p.d) / 0.2, 0, 1)), A0 = hand(p, 1), B0 = c ? hand(c, 0) : A0.map((h) => ({ R: [h.R[0] + 0.3, h.R[1] + 0.5, h.R[2]], L: [h.L[0] + 0.3, h.L[1] + 0.5, h.L[2]] })), mx = (q, w) => q.map((x, n) => lerp(x, w[n], v)); H[who] = A0.map((h, k) => ({ R: mx(h.R, B0[k].R), L: mx(h.L, B0[k].L) })); }
+    // PYRE_LAID_800 (יוני, 29.12.2026, 21:46: ״לא רואים את העצים בחלק שמסדרים את המערכה מחדש, יש כמה שניות שלא רואים את העצים עד שזה נערם כערימה״; 23:53, על השאלה מי מסדר - ״א״: רק
+    // הזוכה, ואחיו מגישים לידיו): עד כאן נעלמו הגזרים מן הידיים בשנייה 10.6, והמערכה הופיעה בבת אחת בשנייה 13.5. עכשיו כל העצים נראים כל הזמן. תפארת ישראל (יכין תמיד ב, 818:179): ״דאחר
+    // שהעלו כל העצים הנ"ל למזבח... אותו שזכה בתרומת הדשן מסדר המערכה הגדולה״ - לכן העצים כבר שוכבים בראש המזבח סביב מקום המערכה (המזרחיים, הצפוניים והדרומיים), והוא לבדו מניח: שורה
+    // ממזרח, שורה מצפון, וחוזר חלילה; את השורה החמישית מגישים לו ארבעת אחיו, שהעלו כל אחד שני גזרים, ובשישית שניים דוחפים אליו את הארוכים מדרום. המקומות, הסדר והקצב - בחירת מודל
+    const PYZ = [-2, 0, 2, 4];
+    const PY9 = (() => {
+      const acts = [], E = 64.62, N = -3.78, S = 5.4; let t = 7.2, i = 0;
+      const add = (o, gap) => { o.t = t; o.i = i; acts.push(o); i += o.n; t += o.d + gap; };
+      const rowE = (l, zs, d, end) => zs.forEach((z, k) => add({ l, side: "E", p: [E, z], c: z, n: 2, d }, k === zs.length - 1 ? end : 0.04)), rowN = (l, end) => [61.025, 63.125].forEach((x, k) => add({ l, side: "N", p: [x, N], c: x, n: 2, d: 0.66 }, k ? end : 0.08));
+      rowE(0, [4, 2, 0, -2], 0.56, 0.36); rowN(1, 0.3); rowE(2, [-2, 0, 2, 4], 0.56, 0.85); rowN(3, 0.34);
+      const tB = t; rowE(4, [-2, 0, 2, 4], 0.8, 0.5); const tL = t; for (let j = 0; j < 4; j++) add({ l: 5, side: "S", p: [59.9 + 1.05 * j, S], c: 60.5 + 1.05 * j, n: 1, d: 1.45, j }, 0.08);
+      for (const q of acts) { q.go = q.t + q.d * (q.l < 4 ? 0.62 : q.l === 4 ? 0.8 : 0.95); }
+      acts.forEach((q, k) => { const p = acts[k - 1]; q.on = !p ? q.t : p.side === q.side ? q.t + q.d * (q.l < 4 ? 0.2 : 0.08) : q.t + 0.03; });
+      return { acts, tB, tL, end: t, E, N, S, hang: { dx: -0.64, y: 1.91, z: 0.49 }, by: 67.2 };
+    })();
+    const PY_VIA = { EN: [[64.74, -3.7]], NE: [[64.74, -3.7]], ES: [[64.74, 5.35]] };
+    // איפה שוכב גזר מספר i לפני שהונח: [dx, dy, dz] מן המקום הסופי שלו; null - הוא בידי האחים
+    const pyMat = (i) => { const l = i < 8 ? 0 : i < 12 ? 1 : i < 20 ? 2 : i < 24 ? 3 : i < 32 ? 4 : 5, dy = -0.5 * l; return l === 0 ? [5.25, dy, 0] : l === 2 ? [5.25, dy, 0.5] : l === 1 ? [0, dy, -9.55] : l === 3 ? [0.52, dy, -9.55] : l === 4 ? null : [0, dy, 8.6]; };
+    // המעשה q בשנייה T: כמה הגזר (או הזוג) רחוק ממקומו, והידיים
+    const pyLog = (q, T) => {
+      const u = clamp((T - q.t) / q.d, 0, 1), e = (a, b) => smooth(clamp((u - a) / (b - a), 0, 1)), y1 = 0.25 + 0.5 * q.l, m = pyMat(q.i);
+      if (q.l === 4) { const H = PY9.hang, a1 = e(0.2, 0.88), up = 2.8, y = u < 0.58 ? lerp(H.y, up, e(0.18, 0.58)) : lerp(up, y1, e(0.78, 1)); return { u, dx: (PY9.by + H.dx - 61.95) * (1 - a1), dy: y - y1, dz: 0, sp: (H.z - 0.5) * (1 - a1) }; }
+      if (q.l === 5) { const y = u < 0.7 ? lerp(0.25, 3.08, e(0.1, 0.34)) : lerp(3.08, y1, e(0.88, 1)); return { u, dx: 0, dy: y - y1, dz: 8.6 * (1 - e(0.24, 0.92)), sp: 0 }; }
+      const yc = Math.max(1.25, y1 + 0.42), y = u < 0.62 ? lerp(0.25, yc, e(0.2, 0.46)) : lerp(yc, y1, e(0.8, 1)), k = 1 - e(0.24, 0.9); return { u, dx: m[0] * k, dy: y - y1, dz: m[2] * k, sp: 0 };
+    };
+    const pyreAt = (T) => {
+      const AC = PY9.acts, air = [], out = { lay: { f: 0, air, at: pyMat, b: 0 }, W: null, B: {}, P: {} }; let cur = null, m = 0;
+      for (const q of AC) { if (T >= q.t + q.d) out.lay.f = (q.i + q.n) / 36; else if (T >= q.t && !cur) cur = q; }
+      AC.forEach((q, k) => { if (T >= q.on) m = k; });
+      // הזוכה: המקום, הפנים והרגליים
+      const q = AC[m], nx = AC[m + 1], FY9 = { E: -HP, N: 0, S: HP }; let x = q.p[0], z = q.p[1], yaw = FY9[q.side], ph = null, walk = false;
+      if (nx && T > q.go) {
+        const same = nx.side === q.side, u0 = clamp((T - q.go) / Math.max(0.01, nx.on - q.go), 0, 1), P = [q.p, ...(PY_VIA[q.side + nx.side] || []), nx.p], L = []; let S9 = 0; for (let k = 1; k < P.length; k++) { const d = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); L.push(d); S9 += d; }
+        let d = (same ? u0 : lerp(u0, smooth(u0), 0.5)) * S9; ph = d * 3.6; let k = 0; while (k < L.length - 1 && d > L[k]) { d -= L[k]; k++; } const v = clamp(d / Math.max(1e-6, L[k]), 0, 1); x = lerp(P[k][0], P[k + 1][0], v); z = lerp(P[k][1], P[k + 1][1], v);
+        if (!same) { walk = true; const y0 = Math.atan2(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), y1 = u0 < 0.14 ? FY9[q.side] : u0 > 0.86 ? FY9[nx.side] : y0, tr = (a, b, w) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * w; yaw = u0 < 0.14 ? tr(FY9[q.side], y0, smooth(u0 / 0.14)) : u0 > 0.86 ? tr(y0, FY9[nx.side], smooth((u0 - 0.86) / 0.14)) : y1; }
       }
-      for (const a1 of PYR8.acts) if (s >= a1.t + a1.d) f = a1.i + a1.n;
-      // מקומו של הזוכה: מול הגזר שהוא מניח, ובין גזר לגזר - צעד הצידה
-      const L = PYR8.acts.filter((a1) => a1.who === "t"), X = (a1) => 60.5 + 1.05 * (a1.l === 3 ? 3 - a1.r : a1.r); let k0 = null; for (const a1 of L) if (s >= a1.t - 0.2) k0 = a1; const kp = k0 && L[L.indexOf(k0) - 1];
-      const tx = !k0 ? X(L[0]) : kp ? lerp(X(kp), X(k0), smooth(clamp((s - k0.t + 0.2) / 0.26, 0, 1))) : X(k0);
-      return { lay: { f: f / 36, air, b: 0 }, H, tx: tx + 0.52 };   // (עומד בצד הגזר, והגזר לצדו)
+      out.W = { x, z, yaw, ph, walk, H: null };
+      const handsAt = (cur, T) => {
+        const g = pyLog(cur, T), yH = 0.25 + 0.5 * cur.l + g.dy + 0.2, c = cur.c, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+        if (cur.side === "E") { const cx = 61.95 + g.dx, hf = cur.l === 4 ? 1.65 : 2.12, hx = cl(PY9.E - 0.36, cx - hf, cx + hf), w = 0.5 + g.sp; return { R: [hx, yH, c - w + g.dz], L: [hx, yH, c + w + g.dz] }; }
+        if (cur.side === "N") { const cz = 1 + g.dz, hz = cl(PY9.N + 0.36, cz - 3.88, cz + 3.88); return { R: [c - 0.525 + g.dx, yH, hz], L: [c + 0.525 + g.dx, yH, hz] }; }
+        const cz = 1 + g.dz, hz = (v) => Math.max(4.5, cl(v, cz - 2.88, cz + 2.88)); const yS = Math.max(yH, 1.25); return { R: [c - 0.04, yS, hz(5.7)], L: [c - 0.04, yS, hz(5.15)] };   // (הוא אוחז בגזר משעה שהורם)
+      };
+      { const kc = AC.findIndex((r) => T < r.t + r.d), c9 = AC[kc], p9 = AC[kc - 1]; if (c9) { const T9 = Math.max(T, c9.t), h1 = handsAt(c9, T9), same = p9 && p9.side === c9.side, t0 = same ? p9.t + p9.d : c9.t, v = smooth(clamp((T - t0) / Math.max(0.01, c9.t + c9.d * 0.2 - t0), 0, 1)); if (T >= t0) { if (same && v < 1) { const h0 = handsAt(p9, p9.t + p9.d), mx = (a, b) => a.map((q9, n) => lerp(q9, b[n], v)); out.W.H = { R: mx(h0.R, h1.R), L: mx(h0.L, h1.L) }; for (const h of ["R", "L"]) out.W.H[h][1] += 0.35 * Math.sin(Math.PI * v); } else out.W.H = h1; } let r0 = kc; while (r0 > 0 && AC[r0 - 1].side === c9.side) r0--; out.W.from = AC[r0].t; } }
+      if (cur) {
+        const g = pyLog(cur, T), y = 0.25 + 0.5 * cur.l + g.dy, c = cur.c;
+        for (let k = 0; k < cur.n; k++) air.push([cur.i + k, g.dx, g.dy, g.dz + (cur.n === 2 && cur.l === 4 ? (k ? 1 : -1) * g.sp : 0)]);
+        if (cur.l === 4) { const k = PY9.acts.indexOf(cur) - PY9.acts.findIndex((q9) => q9.l === 4), cx = 61.95 + g.dx, bx = Math.max(65.95, Math.min(PY9.by, cx + 0.36)), hx = Math.max(cx, bx - 0.95), w = 0.5 + g.sp; out.B[k] = { x: bx, H: cx + 1.6 >= hx ? { R: [hx, y + 0.12, c - w], L: [hx, y + 0.12, c + w] } : null }; }
+        if (cur.l === 5) { const cz = 1 + g.dz, zq = Math.max(6.35, cz + 3.55), hz = Math.max(zq - 0.75, cz + 2.7); out.P = { j: cur.j, z: zq, H: cz + 2.95 >= zq - 1.25 ? { R: [c + 0.13, y + 0.1, Math.min(hz, cz + 2.95)], L: [c - 0.13, y + 0.1, Math.min(hz, cz + 2.95)] } : null }; }
+      }
+      return out;
     };
     SC.maarachah = (a) => {
       // SALT_A2 (the user's decision 51): before the wood goes up - "בוזקין מלח על גבי כבש בשביל שלא יחליקו" (Eruvin 104a, 105:3801), "בהולכת
       // עצים למערכה" (3807); the salt strewn on the ramp is the altar's own (40-altar.js SALT_A2) - here it is said
       a.tag("t", "״בוזקין מלח על גבי כבש בשביל שלא יחליקו״ — בהולכת עצים למערכה", 0.2, 3.6);
-      const RV = !!(SH.tapuach && SH.tapuach.mode === "raavad"), tp = T_PYRE(), t0 = a.from("t", A(64.6, 33.95)), TS = RV ? tp : A(61.02, PYR8.tz), S0T = 12.5, SE = S0T + PYR8.end;   // S0T - תחילת הסידור
+      const RV = !!(SH.tapuach && SH.tapuach.mode === "raavad"), tp = T_PYRE(), t0 = a.from("t", A(64.6, 33.95)), SE = PY9.end, S0R = 12.5, T = a.tau;
       a.walk("t", [t0, A(64.6, 42.3), A(60.9, 41.9)], 0.3, 2.0, { yaw: -HP });
       a.hold("t", "carryT", "R", 2.1);
-      a.walk("t", [A(60.9, 41.9), A(60.9, 12.2), TS], 2.3, 6.0, { carry: true, yaw: Math.PI });
-      a.putA("carryT", 64.8, 7.3, 6.3, 0, TOP + 0.06);   // the two boards wait beside him on the altar's top (the spot: model choice)
-      a.putA("woodF", 56.6, 44.35, 0); a.putA("fagot1", 68.2, 6.6, 0, HP, TOP + 0.02); a.putA("fagot2", 68.2, 5.0, 0, HP, TOP + 0.02);
+      if (RV) { a.walk("t", [A(60.9, 41.9), A(60.9, 12.2), tp], 2.3, 6.0, { carry: true, yaw: Math.PI }); a.putA("carryT", 58.2, 8.6, 6.3, 0, TOP + 0.06); }
+      else {   // עולה בצד המערבי של הכבש, מניח את שני הגזרים בראש המזבח, ועובר אל מזרח המערכה
+        a.walk("t", [A(60.9, 41.9), A(58.6, 27), A(58.6, 11.2)], 2.3, 5.1, { carry: true, yaw: Math.PI });
+        { const q = A(57.3, 10.7); a.setDown("t", "carryT", [q[0], TOP + 0.02, q[1]], 5.9); a.put("carryT", q[0], TOP + 0.06, q[1], 5.9, 0); }
+        a.walk("t", [A(58.6, 11.2), A(59.2, 6.6), A(60.4, 5.45), A(64.5, 5.3), A(PY9.E, 4)], 6.35, 7.15, { yaw: -HP });
+      }
+      a.putA("woodF", 56.6, 44.35, 0); a.putA("fagot1", 68.7, 7.4, 0, HP, TOP + 0.02); a.putA("fagot2", 68.7, 9.2, 0, HP, TOP + 0.02);
+      const W3 = (p) => { const q = A(p[0], p[2]); return [q[0], TOP + p[1], q[1]]; }, Q = T >= PY9.acts[0].t && !RV ? pyreAt(Math.min(T, PY9.end)) : null;
       B4.forEach((k, i) => {
         a.gone("tool" + (i + 1), 0);
-        const c = a.from(k, tapAt(i)), tk = 4.6 + i * 0.42, id = "carry" + (i + 1), P0 = A(56.5, 43.15), W0 = A(56.6, 44.35), LP = [W0[0], floorAt(W0[0], W0[1]) + (i < 2 ? 1.02 : 0.62), W0[1] + [-0.24, 0.24, -0.47, 0.47][i]];   // LP - מקום הגזר שלו בערמה
+        const c = a.from(k, tapAt(i)), tk = 4.6 + i * 0.42, ids = ["carryR" + (i + 1), "carryL" + (i + 1)], P0 = A(56.5, 43.15), W0 = A(56.6, 44.35), LP = (s9) => [W0[0], floorAt(W0[0], W0[1]) + (i < 2 ? 1.02 : 0.62), W0[1] + [-0.24, 0.24, -0.47, 0.47][i] + s9 * 0.12];
         a.walk(k, [c, A(50.8 + i * 0.7, 12.2), A(50.4 + i * 0.7, 41.2), A(52.2, 43.1), P0], 0.2 + i * 0.36, tk - 0.05, { yaw: HP });
-        a.put(id, LP[0], LP[1], LP[2], 0, 0); a.pose(k, "place", tk - 0.05, tk + 0.32);
-        // נוטל את הגזר מראש הערמה: כשתי עשיריות שנייה הוא נמשך אל היד
-        if (a.tau >= tk && a.tau < tk + 0.3) { const g = gripWorld(k, "R"), u = smooth((a.tau - tk) / 0.3); a.put(id, lerp(LP[0], g[0] + 0.25, u), lerp(LP[1], g[1] - 0.15, u), lerp(LP[2], g[2], u), tk, 0); }
-        a.hold(k, id, "R", tk + 0.3);
-        const E1 = RV ? A(BRO[i][0], BRO[i][1]) : A(PYR8.bx, PYR8.bz[i]);
-        a.walk(k, RV ? [P0, A(59.2, 43.0), A(60.4, 41.4), A(60.2, 12.2), E1] : [P0, A(59.2, 43.0), A(60.6, 41.4), A(60.6, 12.4), A(66.9, 8.9), A(67.0, PYR8.bz[i]), E1], tk + 0.35, 10.9 + i * 0.36, { carry: true, yaw: RV ? Math.PI : -HP });
+        a.pose(k, "place", tk - 0.05, tk + 0.32);
+        ids.forEach((id, n) => { const L = LP(n ? 1 : -1); a.put(id, L[0], L[1], L[2], 0, HP); if (T >= tk && T < tk + 0.3) { const g = gripWorld(k, n ? "L" : "R"), u = smooth((T - tk) / 0.3); a.put(id, lerp(L[0], g[0], u), lerp(L[1], g[1] + 0.1, u), lerp(L[2], g[2], u), tk, HP); } a.hold(k, id, n ? "L" : "R", tk + 0.3); });
+        const E1 = RV ? A(BRO[i][0], BRO[i][1]) : A(PY9.by, PYZ[i]), t1 = RV ? 10.9 + i * 0.36 : 12.7 + i * 0.32;
+        a.walk(k, RV ? [P0, A(59.2, 43.0), A(60.4, 41.4), A(60.2, 12.2), E1] : [P0, A(57.4, 41.4), A(57.4, 12.4), A(58.6, 7.0), A(60.6, 5.75), A(65.2, 5.75), A(PY9.by, 4.6), E1], tk + 0.35, t1, { hang: true, yaw: RV ? Math.PI : -HP });
+        const act = PY9.acts.filter((q) => q.l === 4)[i], te = RV ? S0R + 0.35 * i : act.t;
+        a.pose(k, "hang", t1, te); for (const id of ids) a.gone(id, te);
+        if (RV || T < act.t) return;
+        const b = Q && Q.B[i], bx = b ? b.x : lerp(65.95, PY9.by, smooth(clamp((T - act.t - act.d) / 0.6, 0, 1))), p = A(bx, PYZ[i]); a.at(k, p[0], p[1], -HP, act.t);
+        if (b && b.H) a.work(k, () => ({ R: W3(b.H.R), L: W3(b.H.L), lean: 0, stoop: 1, high: 1, tIn: 0.12, ph: Math.abs(bx - PY9.by) * 3.6 }), act.t, act.t + act.d);
+      });
+      // שני הכהנים שמדרום: עומדים אצל הגזרים הארוכים, ודוחפים אותם אל הזוכה, זה אחר זה
+      if (!RV) ["s9", "s10"].forEach((k, n) => {
+        const mine = PY9.acts.filter((q) => q.l === 5 && q.j % 2 === n), home = [A(59.1, 7.7), A(58.6, 9.1)][n], T9 = Math.max(1.4, 0); a.at(k, home[0], home[1], HP, T9);
+        mine.forEach((q, m) => {
+          const sp = A(q.c, 13.15), en = A(q.c, 6.35), bk = m ? A(mine[m - 1].c, 6.35) : home, ts = m ? mine[m - 1].t + q.d + 0.05 : q.t - 1.5;
+          a.walk(k, m ? [bk, A(mine[m - 1].c - 0.6, 7.6), A(mine[m - 1].c - 0.6, 14.1), A(q.c, 14.1), sp] : [bk, A(59.3, 13.4), A(q.c, 13.9), sp], ts, q.t - 0.03, { yaw: Math.PI });
+          if (T >= q.t && T < q.t + q.d + 0.05) { const g = Q && Q.P && Q.P.j === q.j ? Q.P : { z: 6.35, H: null }, p = A(q.c, g.z); a.at(k, p[0], p[1], Math.PI, q.t); if (g.H) a.work(k, () => ({ R: W3(g.H.R), L: W3(g.H.L), lean: 0, stoop: 1, high: 1, tIn: 0.12, ph: (13.15 - g.z) * 3 }), q.t, q.t + q.d); }
+          if (T >= q.t + q.d + 0.05) a.at(k, en[0], en[1], Math.PI, q.t + q.d + 0.05);
+          if (m === mine.length - 1) a.walk(k, [en, A(q.c - 0.6, 8.6)], q.t + q.d + 0.2, q.t + q.d + 1.1, { yaw: Math.PI });
+        });
       });
       if (RV) {   // לראב״ד הגזרים קצרים, ובאמה שבצד השולחן: העומדים במקומם, והערמה גדלה גזר אחר גזר
-        a.pose("t", "place", S0T - 0.6, SE);
-        B4.forEach((k, i) => { a.pose(k, "place", S0T - 0.6, SE); a.gone("carry" + (i + 1), S0T + 0.35 * i); });
-        if (a.tau >= S0T) a.set("lay", { f: clamp((a.tau - S0T) / PYR8.end, 0, 1), air: [], b: 0 }, S0T);
-      } else if (a.tau >= S0T) {
-        const Q = pyreAt(a.tau - S0T), W3 = (p) => { const q = A(p[0], p[2]); return [q[0], TOP + p[1], q[1]]; };
-        a.set("lay", Q.lay, S0T);
-        B4.forEach((k, i) => { a.gone("carry" + (i + 1), S0T); if (Q.H.b) a.work(k, () => ({ R: W3(Q.H.b[i].R), L: W3(Q.H.b[i].L), lean: 0, stoop: 1, high: 1, tIn: 0.25 }), S0T, SE); });
-        { const q = A(Q.tx, PYR8.tz); a.at("t", q[0], q[1], Math.PI, S0T); if (Q.H.t) a.work("t", () => ({ R: W3(Q.H.t[0].R), L: W3(Q.H.t[0].L), lean: 0, stoop: 1, high: 1, tIn: 0.25 }), S0T, SE); }
+        a.pose("t", "place", S0R - 0.6, SE); B4.forEach((k) => a.pose(k, "place", S0R - 0.6, SE));
+        a.set("lay", { f: clamp((T - S0R) / (SE - S0R), 0, 1), air: [], b: 0 }, 0);
+      } else {
+        a.set("lay", { f: 0, air: [], at: pyMat, b: 0 }, 0);
+        if (Q) {
+          const w = Q.W, p = A(w.x, w.z); a.set("lay", Q.lay, 0); a.at("t", p[0], p[1], w.yaw, PY9.acts[0].t, w.walk ? { pose: "walk", ph: w.ph } : {});
+          if (w.H && !w.walk) a.work("t", () => ({ R: W3(w.H.R), L: W3(w.H.L), lean: 0, stoop: 1, high: 1, tIn: 0.14, ph: w.ph }), w.from, SE);
+        }
       }
-      else a.set("lay", { f: 0, air: [], b: 0 }, 0);
-      if (a.tau >= SE) a.set("lay", { f: 1, air: [], b: 0 }, SE);
+      if (T >= SE) a.set("lay", { f: 1, air: [], b: 0 }, SE);
       a.ramp("l1", 0, 4, SE - 0.6, SE + 0.9);
-      a.ramp("night", 1, 0, S0T + 1.2, SE);   // NIGHT_COALS_304: the great pyre laid - its logs come, the night's heap goes
-      a.fx("wood", S0T + 0.5); a.fx("wood", S0T + 3.6); a.fx("wood", S0T + 6.8);   // SOUND_211
+      a.ramp("night", 1, 0, RV ? S0R + 1.2 : 8.4, RV ? SE : 15);   // NIGHT_COALS_304: the great pyre laid - its logs come, the night's heap goes
+      for (const q of PY9.acts) if (!RV && (q.l < 5 ? q === PY9.acts.find((r) => r.l === q.l) : true)) a.fx("wood", q.t + q.d * 0.8);   // SOUND_211
       a.tag("b1", "אחיו הכהנים מעלים את העצים — ״החלו מעלין בגזרין״", 5.4, 11.6);
-      a.tag("b3", "אחיו מגישים לו את הגזרים", 12.8, SE - 1);
-      a.tag("t", "הזוכה בתרומת הדשן מסדר את המערכה הגדולה", 6.4, SE + 0.8);
+      if (!RV) a.tag("b3", "אחיו מגישים לו את הגזרים", PY9.tB - 1, SE - 0.6);
+      a.tag("t", "הזוכה בתרומת הדשן מסדר את המערכה הגדולה", 7, SE + 0.8);
     };
-    { const L = DATA.stages && DATA.stages.maarachah; if (L && !L.add800) { L.add800 = 1; L.dur = Math.max(L.dur, 12.5 + PYR8.end + 1.6); } }
+    { const L = DATA.stages && DATA.stages.maarachah; if (L && !L.add800) { L.add800 = 1; L.dur = Math.max(L.dur, PY9.end + 1.5); } }
     SC.maarachah2 = (a) => {
       // PYRE_LAID_800: כל אחד מהם נוטל אגודה של גזרים קטנים, נושא אותה בשתי ידיו, מניחה ליד מקום המערכה השנייה, והיא נערמת גזר אחר גזר
-      const RV = !!(SH.tapuach && SH.tapuach.mode === "raavad"), FG = [[68.2, 6.6], [68.2, 5.0]], EX = RV ? [] : [A(66.9, 1.2)];
+      const RV = !!(SH.tapuach && SH.tapuach.mode === "raavad"), FG = [[68.7, 7.4], [68.7, 9.2]], EX = RV ? [] : [A(67.2, 4.4)];
       ["b1", "b2"].forEach((k, i) => {
-        const id = "fagot" + (i + 1), sp = A(FG[i][0], FG[i][1]), P1 = A(FG[i][0] - 1.15, FG[i][1]), Q1 = A(47.9, 5.75 - 1.35 * i), D1 = A(46.85, 6.15 - 2.2 * i), y = TOP + 0.02;
+        const id = "fagot" + (i + 1), sp = A(FG[i][0], FG[i][1]), P1 = A(FG[i][0] - 1.15, FG[i][1]), Q1 = A(47.9, 5.75 - 1.35 * i), D1 = A(47.25, 6.35 - 2.6 * i), y = TOP + 0.02;
         a.put(id, sp[0], y, sp[1], 0, HP);
         a.walk(k, [a.from(k, A(BRO[i][0], BRO[i][1])), ...EX, P1], 0.2 + 0.25 * i, 1.7 + 0.25 * i, { yaw: HP });
         a.pickUp(k, id, [sp[0], y, sp[1]], 2.4 + 0.25 * i);
@@ -3605,7 +3651,8 @@
       a.walk("tr1", [a.from("tr1", [87.8, -58.4]), [88.0, -51], [87.75, -46], [87.75, -7.2], [91.4, -2.2]], 0.8, 8.2, { hold: true, yaw: HP });
       a.walk("tr2", [a.from("tr2", [87.4, -57.6]), [88.0, -51], [87.75, -46], [87.75, -6.2], [89.6, 0.4], [91.4, 2.2]], 1.3, 8.6, { hold: true, yaw: HP });
       a.hold("tr1", "tru1", "R", 0); a.hold("tr2", "tru2", "R", 0);   // (28.12.2026: החצוצרות בידיהם כל הדרך; עד כאן הופיעו בידיהם ברגע אחד, כשעמדו בשער)
-      for (const [t0, t1, fx] of [[9.6, 11.0, "tekia"], [11.3, 12.5, "tekiaShort"], [12.8, 14.2, "tekia"]]) { a.pose("tr1", "trumpet", t0, t1); a.pose("tr2", "trumpet", t0, t1); a.fx(fx, t0 + 0.1); }
+      a.pose("tr1", "trumpet", 9.5, 14.9); a.pose("tr2", "trumpet", 9.5, 14.9);   // TRUMPET_800: החצוצרות ליד הפה מתחילת התקיעה הראשונה ועד סוף האחרונה
+      for (const [t, fx] of [[9.95, "tekiaOne"], [11.45, "teruaOne"], [12.95, "tekiaOne"]]) a.fx(fx, t);
       a.tag("tr1", "שלש לפתיחת שערים — ״כשפותחים שערי העזרה היו תוקעים תקיעה תרועה תקיעה״", 9.4, 15.6);
     };
     SC.lamb = (a) => {
@@ -4418,7 +4465,7 @@
       a.at("tr2", tb[0], tb[1] + 0.38, ywB([tb[0], tb[1] + 0.38]), 5.85, { y: TTOP });
       a.hold("tr1", "tru1", "R", 0); a.hold("tr2", "tru2", "R", 0);
       a.pose("tr1", "trumpet", 6, 10); a.pose("tr2", "trumpet", 6, 10);
-      a.fx("tekia", 6.2);
+      a.fx("tekia", 6.42);
       const ba = [83.6, 0.6];   // DUCHAN_GAP_A2 (86.6 until then)
       a.at("ba", ba[0], ba[1], HP, 0);   // LEVITES_EAST_A2: Ben Arza, a Levite - his face to the people too
       a.walk("tr1", [[tb[0], tb[1] - 0.38], ...route(sw1, [ba[0] - 0.2, ba[1] - 1.8])], 10.4, 20.4, { hold: true, yaw: -HP });   // PACE_215: to 13.8 until 2.0.14 (they blow there at 21)
@@ -4440,7 +4487,7 @@
       // שבשיר. שכל שיר של יום חלקוהו לג' חלקים, שמפסיקין שם בין פרק לפרק" (Yachin, Tamid 7, 818:712); the song again after each
       for (const [t0, t1] of [[14.6, 21], [23.2, 26], [28.2, 30]]) { LEV_PLAY.forEach((k) => a.pose(k, "play", t0, t1)); LEV_SING.concat(LEV_KIDS).forEach((k) => a.pose(k, "sing", t0, t1)); }   // TZOARIM_A2: and the little ones
       a.fx("song", 23.2); a.fx("song", 28.2);
-      for (const t of [21, 26]) { a.pose("tr1", "trumpet", t, t + 2); a.pose("tr2", "trumpet", t, t + 2); a.fx("tekiaShort", t + 0.1); }
+      for (const t of [21, 26]) { a.pose("tr1", "trumpet", t, t + 2); a.pose("tr2", "trumpet", t, t + 2); a.fx("tekiaShort", t + 0.42); }
       // PROSTRATE_WEST_209 (the user, 13.11.2026 02:57: "בעבודת הבוקר יש כמה פאדיחות עם ההשתחוויות יוצא שכאילו הוא משתחוה על המזבח"):
       // "הגיעו לפרק, תקעו, והשתחוו העם" (Tamid 7:3) - TOWARD THE HOUSE. The priests on the ulam's steps stood facing the people for the
       // blessing (east, to the altar): they turn west first. The three at their service on the altar's top and its ramp (the limbs,
@@ -5422,9 +5469,13 @@
     // IK_START_702 (הבדיקה של המסירה מיד ליד, 27.12.2026): החיפוש התחיל תמיד מן הזווית הקודמת של הזרוע, ואחרי תנועה רחבה נתקע לפעמים בפתרון עקום (המרפק למעלה, היד מאחור).
     // עכשיו הוא מתחיל מן הפתרון הישיר של שתי העצמות (reach) - מרפק למטה - ורק מדייק אותו; וכך גם אותו רגע נראה תמיד אותו דבר
     const ikStart = (f, A2, side, T) => { A2.ik = reach([side * f.A.sx, f.A.sy, 0], [T.x, T.y, T.z], f.A.up, f.A.fo + gripDown(), side); };
+    // TRUMPET_800 (יוני, 29.12.2026, 21:50: ״קריאה ממשיכה למרות שהידיים שלהם לא תופסות את החצוצרות בפה״): כל ״תקיעה״ השמיעה את כל הסדר (תקיעה, תרועה ותקיעה), וכך נשמעו שלושה סדרים זה על זה,
+    // עוד ארבע שניות אחרי שהחצוצרות ירדו. עכשיו כל קול לעצמו, והקול עובר רק כשהחצוצרה ליד הפה - בכל מהירות של ההדגמה, גם בהשהיה
+    const TRK = { k: 0, g: null, on: null };
     const trHold = (f, p) => {
       if (!f.A || !f.L.wr || !W.ring || !W.ring.grip || !SH.priestKit) return false;
       const o = p.o, s = f.st, k = s.pose === "trumpet" ? smooth(clamp((s.t || 0) / 0.4, 0, 1)) * smooth(clamp((s.tl == null ? 9 : s.tl) / 0.3, 0, 1)) : 0;
+      TRK.k = Math.max(TRK.k, k);   // TRUMPET_800
       if (o.parent !== f.lean) f.lean.add(o);
       // the trumpet (its tube along +z, from the mouthpiece at z -0.1): its mouthpiece at the mouth, or before his chest
       const my = SH.priestKit.HEAD_Y * SH.priestKit.FS - 0.17, dy = lerp(0.62, 0.32, k), dz = Math.sqrt(1 - dy * dy);
@@ -6173,10 +6224,10 @@
     const fv = new Vector3(), fw = new Vector3(), fq = new Vector3();
     // LEV_COME_702 (סריקת ההדגמות, C-031): מן הכתובית ״ובן לוי שהוא שומע את קולה״ - שני מבטים אל הלויים: ממערב, מצפון למזבח, כשהם נכנסים בשער ניקנור אל הדוכן; ואחר כך משער ניקנור, אל
     // פניהם ואל הצוערים שלפניהם (עד כאן ישר מלמעלה: ראשים ותווית). [מתי, עין, יעד, עין בסוף, יעד בסוף, עד מתי]; בחירת מודל
-    const FOL_CUT = { magrefa: [[9.9, [74.5, 24.4, -13.8], [88, 16.2, -7], [75.6, 22.8, -10.6], [87, 15.9, -4.5], 14.3], [14.3, [92.9, 19.6, -0.8], [84.4, 15.3, 3.4], [92.9, 19, 0.6], [84.6, 15.2, 5], 17]] };
+    const FOL_CUT = { maarachah: [[9.2, [73, 34.4, 17], [62.6, 26, 0.6], [71.5, 33.6, 18.5], [62.2, 26.4, 2.4], 26, 1]], magrefa: [[9.9, [74.5, 24.4, -13.8], [88, 16.2, -7], [75.6, 22.8, -10.6], [87, 15.9, -4.5], 14.3], [14.3, [92.9, 19.6, -0.8], [84.4, 15.3, 3.4], [92.9, 19, 0.6], [84.6, 15.2, 5], 17]] };
     const followCam = (id, o, sec) => {
       { const c7 = (FOL_CUT[id] || []).filter((c) => sec >= c[0]).pop();
-        if (c7) { const u = smooth(clamp((sec - c7[0]) / (c7[5] - c7[0]), 0, 1)), p7 = WARP.p(c7[1].map((v, i) => lerp(v, c7[3][i], u))), t7 = WARP.p(c7[2].map((v, i) => lerp(v, c7[4][i], u)));
+        if (c7) { const u = smooth(clamp((sec - c7[0]) / (c7[5] - c7[0]), 0, 1)), wp7 = (q) => { if (!c7[6]) return WARP.p(q); const w = A(q[0], q[2]); return [w[0], q[1], w[1]]; }, p7 = wp7(c7[1].map((v, i) => lerp(v, c7[3][i], u))), t7 = wp7(c7[2].map((v, i) => lerp(v, c7[4][i], u)));   // c7[6] - במסגרת המזבח
           ctx2.camera.position.set(p7[0], p7[1], p7[2]); ctx2.controls.target.set(t7[0], t7[1], t7[2]); ctx2.camera.lookAt(t7[0], t7[1], t7[2]); FOL.key = ""; return; } }
       const key = id + "|" + o;
       let jump = Math.abs(sec - FOL.sec) > 0.9;
@@ -6308,6 +6359,8 @@
         const cur = list[i];
         for (const [sid, name, t] of N.fx) if (sid === cur && t > lastSec && t <= sec) sound(name);
       }
+      if (AC && TRK.g) { const on = TRK.k > 0.8 && sec > lastSec - 1e-6; if (on !== TRK.on) { TRK.on = on; try { TRK.g.gain.cancelScheduledValues(AC.currentTime); TRK.g.gain.setTargetAtTime(on ? 1 : 0, AC.currentTime, on ? 0.012 : 0.03); } catch (_) {} } }
+      TRK.k = 0;
       lastI = i; lastSec = sec; lastO = o;
       TM.stage = i; TM.sec = sec;
       // LEAP_TWICE_702 (28.12.2026): בקפיצה לרגע אחר - מה שיוצא מיד של מישהו (איבר שנזרק) חושב לפי המקום שבו עמד קודם. מחשבים פעם שנייה, מן המקום שבו הוא עומד עכשיו - שגם בהדגמה עצורה התמונה תהיה נכונה
@@ -6352,11 +6405,11 @@
       const lp = a.createBiquadFilter();
       lp.type = "lowpass"; lp.Q.value = 2;
       lp.frequency.setValueAtTime(600, t); lp.frequency.linearRampToValueAtTime(2600, t + 0.12);
-      lp.connect(master);
-      osc(a, "sawtooth", f, t, dur, 0.16, lp, 0.05, 0.12);
-      osc(a, "sawtooth", f * 1.004, t, dur, 0.12, lp, 0.05, 0.12);
-      osc(a, "square", f / 2, t, dur, 0.04, lp, 0.05, 0.12);
+      if (!TRK.g || TRK.g.context !== a) { TRK.g = a.createGain(); TRK.g.gain.value = TRK.on ? 1 : 0; TRK.g.connect(master); }   // TRUMPET_800
+      lp.connect(TRK.g);
+      for (const o of [osc(a, "sawtooth", f, t, dur, 0.16, lp, 0.05, 0.12), osc(a, "sawtooth", f * 1.004, t, dur, 0.12, lp, 0.05, 0.12), osc(a, "square", f / 2, t, dur, 0.04, lp, 0.05, 0.12)]) brs.add(o);
     };
+    const brs = new Set(), brassOff = () => { for (const n of brs) { try { n.stop(); } catch (_) {} live.delete(n); } brs.clear(); };   // קול חדש - הקודם נפסק
     // SOUNDS_300 (the user's item 18, 18.11.2026: "רעש האש בעבודת הבוקר הוא גבוה מדי ומציק"): the fire's sounds - the coals, the
     // torch, the hiss of what is put on the fire, the piles' kindling - at FIRE_LOW of their peaks before it (the others as they were).
     // 55-payis.js sounds its torches by this synthesizer too (SH.sfx.play)
@@ -6398,8 +6451,10 @@
         else if (name === "torch") { noise(a, t, 3.0, 0.07 * FIRE_LOW, "lowpass", 500, 0.7, 1.0); for (let i = 0; i < 14; i++) noise(a, t + Math.random() * 3.2, 0.012, 0.3 * FIRE_LOW, "highpass", 2600, 0.8, 0.05); }   // SOUNDS_300: FIRE_LOW
         else if (name === "barkai") osc(a, "sine", 660, t, 0.6, 0.05, null, 0.2, 0.8);
         else if (name === "strike") { noise(a, t, 0.06, 0.45, "lowpass", 900, 0.8, 0.08); osc(a, "sine", 120, t, 0.05, 0.22, null, 0.003, 0.1); }   // NIGHT_WATCH_305: a soft blow
-        else if (name === "tekia") { brass(a, t, 1.4); for (let i = 0; i < 9; i++) brass(a, t + 1.75 + i * 0.2, 0.13); brass(a, t + 3.75, 1.4); }   // TERUAH_305: the nine each heard
-        else if (name === "tekiaShort") brass(a, t, 1.3);
+        else if (name === "tekia") { brassOff(); brass(a, t, 1.4); for (let i = 0; i < 9; i++) brass(a, t + 1.75 + i * 0.2, 0.13); brass(a, t + 3.75, 1.4); }   // TERUAH_305: the nine each heard
+        else if (name === "tekiaOne") { brassOff(); brass(a, t, 1.75); }   // TRUMPET_800: תקיעה אחת
+        else if (name === "teruaOne") { brassOff(); for (let i = 0; i < 9; i++) brass(a, t + i * 0.2, 0.13); }   // תרועה אחת
+        else if (name === "tekiaShort") { brassOff(); brass(a, t, 1.3); }
         else if (name === "cymbal") { noise(a, t, 0.05, 0.7, "highpass", 4000, 0.6, 1.8); for (const f of [3150, 4470, 5560, 7230]) osc(a, "square", f, t, 0.02, 0.025, null, 0.001, 1.2); }
         else if (name === "song" || name === "blessing") {   // a quiet choir of four voices (and for the song a lyre) - model choice
           const base = name === "blessing" ? 196 : 220, chord = [1, 5 / 4, 3 / 2, 2];
