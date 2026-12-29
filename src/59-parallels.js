@@ -1018,8 +1018,10 @@
         DG.userData.noFire = true;   // TORCH_LIVE_702 (M-033): האבוקות שביד אינן מדורות של מנוע הלילה - הזוהר הגדול שלו נגרר אחרי ההולכים, במקום שאין בו אדם (כבבית שני, TORCH_GLARE_702)
         DG.visible = false;
         ctx.root.add(DG);
-        const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6);
-        for (const f of [p, t1, t2]) DG.add(f.g);
+        // SHIL_PAIRS_702 (מעבר על כל ההדגמות, 29.12.2026): שלושה זוגות תוקעים, כבבית שני - בשער המזרחי, בשער המים, ועל שולחן החלבים - וכל זוג במקומו מתחילת ההדגמה. עד כאן היה זוג אחד, שנעלם
+        // משער המים והופיע על השולחן; וגם הסגן, כהן היין והלויים הופיעו בבת אחת כשהעין כבר הביטה למקומם. והחצוצרה - אותה חצוצרה של בית שני (TRUMPET_REAL_441), ולא מוט ומשפך
+        const p = mkPriest(2), t1 = mkPriest(4), t2 = mkPriest(6), t3 = mkPriest(12), t4 = mkPriest(14), t5 = mkPriest(16), t6 = mkPriest(18);
+        for (const f of [p, t1, t2, t3, t4, t5, t6]) DG.add(f.g);
         const gold = tm_vgold(ctx.M && ctx.M.gold);   // SILVER_SEEN_702
         const jugGeo = () => tm_goldFlaskG();   // a golden jug with a handle and a lip, as Chalamish draws it (the Second Temple's); FLASK_702
         const flask = new Mesh(jugGeo(), gold);
@@ -1031,11 +1033,9 @@
         const cascade = new Group(); cascade.visible = false; DG.add(cascade);
         const cascM = tm_water(new MeshStandardMaterial({ color: 0x8fcaf2, transparent: true, opacity: 0.75, roughness: 0.08, metalness: 0.0, depthWrite: false }), { mode: "fall", scale: 0.5 });   // WATER_420
         const silver = tm_silver({ side: DoubleSide });   // SILVER_SEEN_702
-        for (const f of [t1, t2]) {   // the silver trumpets (Numbers 10:2), from the mouth forward and up
+        for (const f of [t1, t2, t3, t4, t5, t6]) {   // the silver trumpets (Numbers 10:2), from the mouth forward and up
           const tr = new Group();
-          const tube = new Mesh(new CylinderGeometry(0.022, 0.026, 1.25, 10), silver); tube.position.y = 0.625;
-          const bell = new Mesh(new CylinderGeometry(0.16, 0.03, 0.26, 16, 1, true), silver); bell.position.y = 1.36;
-          tr.add(tube, bell);
+          tr.add(new Mesh(tm_trumpetG(1.5), silver));
           tr.position.set(0, K.HEAD_Y * K.FS - 0.17, 0.14);
           tr.rotation.x = 1.25;
           tr.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.noPick = true; } });
@@ -1043,7 +1043,7 @@
           f.tr = tr;
           wristOn(f);   // TRUMPET_HANDS_N11
         }
-        const D2 = SHL.D = { DG, p, t1, t2, flask, fwater, cascade, cascM, ys: new Map() };
+        const D2 = SHL.D = { DG, p, t1, t2, t3, t4, t5, t6, flask, fwater, cascade, cascM, ys: new Map() };
         // the rest of the people (the Second Temple's buildExtra): the wine's priest, the deputy with the sudar, the streams, the watchers,
         // the procession with torches, the Levite with the lyre at the spring, the Levites east of the altar
         try {
@@ -1359,8 +1359,7 @@
           }
         }
         // the opening (Sukkah 5:4): the two with trumpets in the inner court's east gate, their walk blowing to the outer court's east gate
-        const tOpen = t < T.decl1 + 0.3;
-        if (tOpen) {
+        {
           for (const [f, sd] of [[D2.t1, -1], [D2.t2, 1]]) {
             const z = sd * 3.0, wy = t < T.walk0 ? { pts: [[94.4, z], [94.5, z]], t: [0, 0.1], near: 7, endYaw: Math.PI / 2 }
               : { pts: [[94.4, z], [98.4, z], [106, z], [227.6, z]], t: [T.walk0, T.out1], near: 7, endYaw: -Math.PI / 2 };
@@ -1371,12 +1370,11 @@
             TRUH.hold(f, blowK);   // TRUMPET_HANDS_N11: both hands on the trumpet, walking too
           }
         }
-        // at the altar the same two stand ON THE TABLE OF THE FATS (Tamid 7:3; the user's decision 102) - the marble table (ctx.shared.rampTables)
-        const tAlt = t >= T.top1 - 1.2 && t < T.end;
-        if (tAlt) {
+        // at the altar two more stand ON THE TABLE OF THE FATS (Tamid 7:3; the user's decision 102) - the marble table (ctx.shared.rampTables)
+        {
           const blowA = smooth(clamp((t - T.pour0 + 0.4) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.pour1) / 0.5, 0, 1)));
           const RT = ctx.shared.rampTables, MB = RT ? RT.marble : AW(ACX - 15.4, 13.6), B = BOWL();
-          for (const [f, dz2] of [[D2.t1, -0.38], [D2.t2, 0.38]]) {
+          for (const [f, dz2] of [[D2.t3, -0.38], [D2.t4, 0.38]]) {
             f.g.visible = true;
             f.g.position.set(MB[0], AZ + (RT ? RT.top : 1.5) + 0.01, MB[1] + dz2);
             f.g.rotation.y = Math.atan2(B[0] - MB[0], B[1] - (MB[1] + dz2));
@@ -1384,10 +1382,8 @@
           }
         }
         // the two at the gate that stands for the Water Gate: on its steps' head, either side of the way in
-        const tOn = t >= T.wg0 && t < T.in1 + 1;
-        for (const [f, x] of [[D2.t1, 36.4], [D2.t2, 43.6]]) {
-          if (!tAlt && !tOpen) f.g.visible = tOn;
-          if (!tOn) continue;
+        for (const [f, x] of [[D2.t5, 36.4], [D2.t6, 43.6]]) {
+          f.g.visible = true;
           f.g.position.set(x, AZ, 73.4);
           f.g.rotation.y = x < 40 ? 0.35 : -0.35;   // their faces out, to the south, a little toward the way in
           const up = smooth(clamp((t - T.blow0 + 0.6) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.blow1) / 0.5, 0, 1)));
@@ -1457,7 +1453,7 @@
         D2.lev.visible = lvOn;
         if (lvOn) { const lp = S.Wl ? S.Wl(-3.0, -2.6) : [sf[0] - 2.1, sf[1] - 2.1]; D2.lev.position.set(lp[0], yAt(D2, lp[0], lp[1], 60), lp[1]); D2.lev.rotation.y = Math.atan2(sf[0] - lp[0], sf[1] - lp[1]); D2.levMus.play(performance.now() / 260, 1); }   // LEVI_HANDS_702
         // the libation: the wine's priest with him up the ramp, to the eastern bowl; the deputy on the south-west horn
-        const w2 = D2.w, wOn = t >= T.in1 - 1.2 && t < T.end;
+        const w2 = D2.w, wOn = t >= T.back1 && t < T.end;   // SHIL_PAIRS_702: הוא כבר עומד לרגל הכבש כשהעין באה (וכן הסגן והלויים)
         w2.g.visible = wOn;
         if (wOn) {
           const B = BOWL(), o = SHL.offP || { x: 0, z: 0.9 }, sw = [B[0] + 0.9 - o.x, B[1] - o.z], zt = yose() ? 15.5 : 13.5;
@@ -1472,7 +1468,7 @@
           D2.wwine.visible = false;
           if (pk > 0.92) { const mm = D2.wjug.localToWorld(V1.copy(MOUTH)), by = bowlY(), h = Math.max(0.05, mm.y - by); D2.wwine.visible = true; D2.wwine.position.set(mm.x, by + h / 2, mm.z); D2.wwine.scale.y = h; }
         }
-        const sOn = t >= T.top1 - 1.0 && t < T.end;
+        const sOn = t >= T.back1 && t < T.end;
         D2.sg.g.visible = sOn;
         if (sOn) {
           const [hx, hz] = yose() ? AW(ACX - 11.5, 11.5) : AW(ACX - 9.5, 9.5);   // the south-west horn (40-altar.js: 1 x 1 x 1 on the top's corner)
