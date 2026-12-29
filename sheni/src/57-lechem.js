@@ -161,7 +161,7 @@
       const white = new MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.95 });
       const spoon = () => {
         const g = new Group();
-        const cup = new Mesh(new LatheGeometry([[0, 0], [0.062, 0], [0.07, 0.02], [0.058, 0.08], [0.07, 0.14], [0.066, 0.15], [0.058, 0.15], [0.052, 0.03], [0, 0.03]].map((q) => new Vector2(q[0], q[1])), 14), gold);
+        const cup = new Mesh(new LatheGeometry(tm_vkCurve([[0, 0], [0.062, 0], [0.07, 0.02], [0.058, 0.08], [0.07, 0.14], [0.066, 0.15], [0.058, 0.15], [0.052, 0.03], [0, 0.03]]).map((q) => new Vector2(q[0], q[1])), 26), gold);
         const mound = new Mesh(new SphereGeometry(0.052, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), white); mound.scale.set(1, 0.55, 1); mound.position.y = 0.13;
         for (const o of [cup, mound]) { o.castShadow = true; o.userData.noPick = true; g.add(o); }
         g.userData.mound = mound;

@@ -1849,7 +1849,7 @@
       // (rod): המוט עובר בשתי הידיים, והכף בקצהו - במקום שהתסריט נותן לה (applyProps, rodHold)
       for (const k of ["tool5", "tool6", "tool7"]) prop(k, toolS(), null, false);   // (הוצאת הדשן: מגרפות לכל הגורפים)
       for (const k of ["tool1", "tool2", "tool3", "tool4", "tool5", "tool6", "tool7"]) { props[k].handle = { at: [0, 0.03, -0.3], dir: [0, 0, 1] }; props[k].rod = { zR: -0.3, y: 0.03 }; }
-      const logGeo = new CylinderGeometry(0.22, 0.22, 3.2, 8).rotateZ(HP);
+      const logGeo = new CylinderGeometry(0.22, 0.22, 3.2, 16).rotateZ(HP);
       for (let i = 1; i <= 4; i++) prop("carry" + i, tm_freshLog(mesh(logGeo, MAT.woodNew), MAT.logNew), { p: [0, -0.15, 0.25], r: [0, HP, 0] }, false);
       // ONE_KOHEN_211 (the refuter, R-04): the two gezirin of the morning in the hands of the one who won the terumah (below, SC.maarachah)
       // - two flat boards an amah by an amah, as the model's own (40-altar.js GEZIRIN_DEFAULT_195: Zevachim 62b "אורכן אמה, ורוחבן אמה")
@@ -1859,8 +1859,8 @@
       // second pyre at (46, 5), 1.5 x 1, its top TOP + 0.7 (addPyre)
       const L1 = [], L2 = [];
       const GPZ = ACZ + 4.5;
-      for (const dz of [-3.4, -2.4, 2.4, 3.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.22, 0.22, 4.3, 8).rotateZ(HP), MAT.woodNew, 61.95, TOP0 + 3.22, GPZ + dz), MAT.logNew); altarG.add(m); L1.push(m); }
-      for (const z of [4.6, 5.0, 5.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.1, 0.1, 1.4, 7).rotateZ(HP), MAT.woodNew, 46, TOP0 + 0.8, z), MAT.logNew); altarG.add(m); L2.push(m); }
+      for (const dz of [-3.4, -2.4, 2.4, 3.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.22, 0.22, 4.3, 16).rotateZ(HP), MAT.woodNew, 61.95, TOP0 + 3.22, GPZ + dz), MAT.logNew); altarG.add(m); L1.push(m); }
+      for (const z of [4.6, 5.0, 5.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.1, 0.1, 1.4, 12).rotateZ(HP), MAT.woodNew, 46, TOP0 + 0.8, z), MAT.logNew); altarG.add(m); L2.push(m); }
       // the model's own gezirin (40-altar.js): hidden until the stage that lays them. GEZ_FIND_211: since 1.9.5 they are two boards
       // 0.94 x 0.1 x 0.94 (GEZIRIN_DEFAULT_195), and this search still looked for the old beams 4.5 x 1 x 1 - it found nothing, so the two
       // boards lay on the pyre from the demonstration's first second. Both sizes are looked for now.

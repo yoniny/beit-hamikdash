@@ -73,10 +73,11 @@
     const rn = tm_rnd(seed || 4), N = 40, K = 11, P = [], I = [], W = [];
     for (let i = 0; i < 7; i++) W.push([(rn() - 0.5) * 9, (rn() - 0.5) * 9, rn() * 6.28, 0.5 + 0.5 * rn()]);   // גלים של ממש במישור: בלי קמט במרכז
     const wav = (x, z) => { let v = 0; for (const [a, b, c, w] of W) v += w * Math.sin(a * x + b * z + c); return v / 4; };
-    for (let i = 0; i <= K; i++) for (let j = 0; j < N; j++) { const q = i / K, a = (j + (i & 1) * 0.5) / N * Math.PI * 2, x = Math.cos(a) * q, z = Math.sin(a) * q, e = 1 - Math.pow(q, 6); P.push(x * r1, 0.5 + 0.5 * (1 - q * q) + e * (0.34 * wav(x, z) + (i ? 0.1 * (rn() - 0.5) : 0)), z * r1); }
+    for (let i = 0; i <= K; i++) for (let j = 0; j < N; j++) { const q = i / K, a = (j + (i & 1) * 0.5) / N * Math.PI * 2, x = Math.cos(a) * q, z = Math.sin(a) * q, e = 1 - Math.pow(q, 6); P.push(x * r1, 0.5 + 0.5 * (1 - q * q) + e * (0.34 * wav(x, z) + (i ? 0.1 * (rn() - 0.5) * Math.min(1, Math.max(0, q - 0.16) * 2.2) : 0)), z * r1); }
     for (let j = 0; j < N; j++) { const a = (j + (K & 1) * 0.5) / N * Math.PI * 2; P.push(Math.cos(a) * r0, -0.5, Math.sin(a) * r0); }
     for (let i = 0; i <= K; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N; if (i & 1) I.push(a, b, d, a, d, c); else I.push(a, b, c, b, d, c); }
     const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    { const M = g.attributes.normal; let x = 0, y = 0, z = 0; for (let j = 0; j < N; j++) { x += M.getX(j); y += M.getY(j); z += M.getZ(j); } const d = Math.hypot(x, y, z) || 1; for (let j = 0; j < N; j++) M.setXYZ(j, x / d, y / d, z / d); }   // (קודקודי האמצע - נורמל אחד: בלי כוכב של קמטים במרכז)
     const L = [g.toNonIndexed()]; L[0].deleteAttribute("uv");
     for (let i = 0; i < 16; i++) { const a = rn() * 6.28, q = 0.9 * Math.sqrt(rn()), x = Math.cos(a) * q, z = Math.sin(a) * q, k = tm_lumpG(r1 * (0.018 + 0.03 * rn()), i + 11); k.deleteAttribute("uv"); k.scale(1, 6, 1).translate(x * r1, 0.5 + 0.5 * (1 - q * q) + 0.34 * wav(x, z), z * r1); L.push(k); }
     return mergeGeometries(L);

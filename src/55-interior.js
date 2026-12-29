@@ -2002,7 +2002,7 @@
         }
       }
       for (const sx of [-1, 1]) {                                                               // the two spoons in the air between the stacks
-        const cup = new LatheGeometry([[0, 0], [0.062, 0], [0.07, 0.02], [0.058, 0.08], [0.07, 0.14], [0.066, 0.15], [0.058, 0.15], [0.052, 0.03], [0, 0.03]].map((q) => new Vector2(q[0], q[1])), 14);
+        const cup = new LatheGeometry(tm_vkCurve([[0, 0], [0.062, 0], [0.07, 0.02], [0.058, 0.08], [0.07, 0.14], [0.066, 0.15], [0.058, 0.15], [0.052, 0.03], [0, 0.03]]).map((q) => new Vector2(q[0], q[1])), 26);
         cup.translate(sx * 0.08, TBL_TOP, 0);
         spoons.push(cup);
         const ladle = new CylinderGeometry(0.008, 0.008, 0.24, 6);
@@ -3560,7 +3560,7 @@
         }
         // the jar of manna, Rashi Ex 16:33 "צלוחית של חרס", its lid and foot gold as the book draws them
         const clayPale = new MeshStandardMaterial({ color: 0xD9D2C2, roughness: 0.6, emissive: 0x2c2a24, emissiveIntensity: 0.4 });
-        const jar = new Mesh(new LatheGeometry([[0, 0], [0.13, 0], [0.16, 0.05], [0.17, 0.16], [0.16, 0.27], [0, 0.27]].map((q) => new Vector2(q[0], q[1])), 28), clayPale);
+        const jar = new Mesh(new LatheGeometry(tm_vkCurve([[0, 0], [0.13, 0], [0.16, 0.05], [0.17, 0.16], [0.16, 0.27], [0, 0.27]]).map((q) => new Vector2(q[0], q[1])), 28), clayPale);
         jar.position.set(-57.1, FL + 0.03, 0.02);
         jar.name = "ark-manna-jar";
         open.add(jar);

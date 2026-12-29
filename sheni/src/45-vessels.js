@@ -703,7 +703,7 @@
         }
       }
       for (const sx of [-1, 1]) {                                                               // the two spoons in the air between the stacks
-        const cup = new LatheGeometry([[0, 0], [0.062, 0], [0.07, 0.02], [0.058, 0.08], [0.07, 0.14], [0.066, 0.15], [0.058, 0.15], [0.052, 0.03], [0, 0.03]].map((q) => new Vector2(q[0], q[1])), 14);
+        const cup = new LatheGeometry(tm_vkCurve([[0, 0], [0.062, 0], [0.07, 0.02], [0.058, 0.08], [0.07, 0.14], [0.066, 0.15], [0.058, 0.15], [0.052, 0.03], [0, 0.03]]).map((q) => new Vector2(q[0], q[1])), 26);
         cup.translate(sx * 0.08, TBL_TOP, 0);
         spoons.push(cup);
         const ladle = new CylinderGeometry(0.008, 0.008, 0.24, 6);
