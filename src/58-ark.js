@@ -1042,6 +1042,7 @@
     Object.assign(ctx.shared.arkGates, { demo, stop, T, at: (t) => { build(); if (!D.saved) { D.wantOff = !(ctx.ui && typeof ctx.ui.cloudOn === "function" && ctx.ui.cloudOn()); D.cloudWas = !D.wantOff; enter(); } D.apply(t); }, leave: () => leave(), isRunning: () => D.run });
     // OMANIN_461: the craftsmen's demonstration (shared/frag/omanin.js)
     omaninSetup(ctx, { x: -47.2, floor: LV.HEI, devirHeight: true,
+      kit: (G) => (typeof tm_figKit === "function" && typeof ark_kit === "function" ? tm_figKit(ctx, ark_kit(), G) : null),   // OMANIN_HANDS_702
       lastCap: "וכן בבית ראשון: ״ויבאו הכהנים לפנימה בית ה׳ לטהר״ (דברי הימים ב כט, טז) — הפסוק שמביאה התוספתא",
       fig: () => { const P = ark_priestFig(7, false); return { g: P.g, work: (on, t) => { const ph = t * 5.2;
         ark_setArm(P.L, on ? [-1.25 + 0.18 * Math.sin(ph), 0.12, -0.55 + 0.25 * Math.sin(ph * 0.5)] : [0.05, 0.08, -0.15], 1);
