@@ -460,7 +460,7 @@
   // נקודה בתמונה, ולכן המראה זהה. המספר מושלם באורות ריקים (עוצמה 0) למדרגה קבועה, והמפתח משתנה רק במעבר בין מדרגות; כל מדרגה מהודרת פעם אחת
   // (three.js שומר לכל חומר את תוכניותיו). אור מושמט ב־layers שלו ולא ב־visible, שהקוד של המודל אינו רואה שינוי. window.__tmNoLightPool = true - בלי
   var ent_lp = (() => {
-    const L = { on: true, lights: [], pads: [], K: 0, n: 0, force: 0, TIERS: [6, 12], holdAt: 0, switches: 0 };
+    const L = { on: true, lights: [], pads: [], K: 0, n: 0, force: 0, TIERS: [16], holdAt: 0, switches: 0 };
     const fr = new Frustum(), pm = new Matrix4(), sp = new Sphere();
     const upd = PointLight.prototype.updateMatrixWorld;
     // כל אור נקודתי נרשם בעדכון המטריצה הראשון שלו (three.js מעדכן את כל העץ לפני כל ציור, גם את מה שמוסתר)
@@ -481,8 +481,10 @@
       if (L.force) { if (L.force > K) K = L.force; }   // (הידור מראש של מדרגה: אינו משנה את המדרגה של הציור)
       else { const T = performance.now(); if (K >= L.K) { if (K > L.TIERS[0]) L.holdAt = T; } else if (T - L.holdAt < 10000 && T >= L.holdAt) K = L.K; if (K !== L.K) { L.K = K; L.switches++; } }
       const need = K - n; L.n = n;
-      while (L.pads.length < need) { const d = new PointLight(0, 0, 1, 2); d.userData.tmPad = d.userData.noPick = d.userData.noWarp = true; d.name = "tmPadLight"; d.castShadow = false; d.matrixAutoUpdate = false; d.visible = false; scene.add(d); L.pads.push(d); }
+      while (L.pads.length < need) { const d = new PointLight(0, 0, 1, -1); d.userData.tmPad = d.userData.noPick = d.userData.noWarp = true; d.name = "tmPadLight"; d.castShadow = false; d.matrixAutoUpdate = false; d.visible = false; scene.add(d); L.pads.push(d); }
       for (let i = 0; i < L.pads.length; i++) L.pads[i].visible = i < need;
+      // LIGHTS_LOOP_800: הלולאה שבתוכניות נעצרת באור הריק הראשון, ולכן הריקים תמיד אחרונים בסצנה (מודול שהוסיף דבר אחריהם - הם חוזרים לסוף)
+      const ch = scene.children, N = L.pads.length; if (N && ch[ch.length - 1] !== L.pads[N - 1]) { for (const d of L.pads) { const i = ch.indexOf(d); if (i >= 0) ch.splice(i, 1); } for (const d of L.pads) ch.push(d); }
     };
     const lastE = new Vector3(1e9, 0, 0), lastQ = new Quaternion();
     scene.onBeforeRender = function (r, s, cam) { L.select(cam); if (cam === camera && (lastE.distanceToSquared(cam.position) > 1e-8 || Math.abs(1 - Math.abs(lastQ.dot(cam.quaternion))) > 1e-10)) { lastE.copy(cam.position); lastQ.copy(cam.quaternion); L.movedAt = performance.now(); if (typeof ent_warm !== "undefined") ent_warm.movedAt = L.movedAt; } };
@@ -5301,7 +5303,7 @@
       }
       const ps = [renderer.compileAsync(scene, camera)];
       // PERF_800: הדגמה שמדליקה אורות משלה (opts.hi) עולה אל המדרגה הגבוהה של מאגר האורות - גם התוכניות של המדרגה הזאת מוכנות לפני שהיא מתחילה
-      if (opts && opts.hi) ps.push(ent_lp.withTier(ent_lp.TIERS[ent_lp.TIERS.length - 1], () => renderer.compileAsync(scene, camera)));
+      if (opts && opts.hi && ent_lp.TIERS.length > 1) ps.push(ent_lp.withTier(ent_lp.TIERS[ent_lp.TIERS.length - 1], () => renderer.compileAsync(scene, camera)));
       renderer.setRenderTarget(rt);
       ps.push(renderer.compileAsync(ds.tiny, camera));
       renderer.setRenderTarget(null);

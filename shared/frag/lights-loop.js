@@ -30,10 +30,9 @@
 			PointLight pointLight = pointLights[ i - NUM_DIR_LIGHTS ];
 			if ( pointLight.decay < 0.0 ) break;
 			getPointLightInfo( pointLight, geometryPosition, directLight );
-			if ( ! directLight.visible ) continue;
 		}
 		#endif
-		${re[0]}
+		if ( directLight.visible ) { ${re[0]} }
 	}
 #endif`;
     C.lights_fragment_begin = s.replace(pt, "").replace(dr, one); }
