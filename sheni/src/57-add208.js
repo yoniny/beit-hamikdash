@@ -2770,7 +2770,11 @@
             c = Math.cos(b); sn = Math.sin(b); [y, z] = [y * c - z * sn, y * sn + z * c]; return out.set(out.x * KS, y * KS, z * KS); };
           const tor = [];
           for (let k = 0; k < 8; k++) { const t = torch(k % 2 === 0, 1.9); G.add(t); tor.push(t); }
-          B.rsbg = { G, Tl, tor, AK: AKr, arms, KU, KA1, KB1, KS, kdPatch, kdAt };
+          // RSBG_BOWL_702: קערת נחושת נמוכה, ובה חול
+          const bowl = new Group(); bowl.name = "simchaTorchBowl"; bowl.visible = false; bowl.position.set(CXc + 1.6, Y0, -3.5); DG.add(bowl);
+          bowl.add(noP(new Mesh(new LatheGeometry([[0, 0], [0.42, 0], [0.46, 0.05], [0.62, 0.22], [0.76, 0.42], [0.82, 0.46], [0.8, 0.5], [0.72, 0.46], [0.6, 0.3], [0, 0.26]].map(([x, y]) => new Vector2(x, y)), 36), M2.bronze)));
+          bowl.add(noP(new Mesh(new LatheGeometry([[0, 0.43], [0.3, 0.425], [0.55, 0.41], [0.72, 0.4]].map(([x, y]) => new Vector2(x, y)), 28), new MeshStandardMaterial({ color: 0xc2a878, roughness: 1, side: DoubleSide }))));
+          B.rsbg = { G, Tl, tor, bowl, AK: AKr, arms, KU, KA1, KB1, KS, kdPatch, kdAt };
         }
         // ---- the two priests with the trumpets (white garments, the hat and the sash) - MUSICIANS_305: "ושתי חצוצרות בידיהן" (5:4):
         // the trumpet in both hands, to the mouth while they blow (MUS above; each priest a set of one, in his own group)
@@ -2954,14 +2958,15 @@
         for (let i = 0; i + 1 < pts.length; i++) if (t <= pts[i + 1][0]) { const a = pts[i], b = pts[i + 1], u = (t - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; }
         return pts[pts.length - 1][1];
       };
-      const juggle = (tor, t, H, rate, side0) => {   // each torch up from its hand and down to the other, turning (a cascade)
-        const n = tor.length;
-        tor.forEach((tg, k) => {
-          const u = (((t * rate + k / n) % 1) + 1) % 1, s = ((Math.floor(t * rate + k / n) + k) % 2 ? 1 : -1) * side0;
-          tg.position.set(s * (0.42 - 0.84 * u), 2.0 + 4 * H * u * (1 - u), 0.42);
-          tg.rotation.set(Math.PI * 2 * u * 1.5, 0, s * 0.3);
-        });
+      // JUGGLE_702 (מעבר על כל ההדגמות, 29.12.2026): (א) כל אבוקה מסתובבת סיבוב שלם אחד בין יד ליד, ונוחתת זקופה - עד כאן סיבוב וחצי: היא הגיעה ליד הפוכה, והתהפכה בתמונה אחת. (ב) ph - המופע המצטבר, ולא
+      // הזמן כפול הקצב: כשהקצב השתנה (תחילת הריקוד, וקריאת הגבר) הסתחררו האבוקות שלושים סיבובים בשנייה. (ג) הזריקה מעט לפניו, שהאש לא תעבור מול פניו
+      const juggleAt = (tg, k, n, ph, H, side0) => {
+        const q = ph + k / n, u = q - Math.floor(q), s = ((Math.floor(q) + k) % 2 ? 1 : -1) * side0;
+        tg.position.set(s * (0.42 - 0.84 * u), 2.0 + 4 * H * u * (1 - u), 0.42 + 2.8 * u * (1 - u));
+        tg.rotation.set(Math.PI * 2 * u, 0, s * 0.3 * (1 - 2 * u));
       };
+      const juggle = (tor, ph, H, side0) => tor.forEach((tg, k) => juggleAt(tg, k, tor.length, ph, H, side0));   // each torch up from its hand and down to the other, turning (a cascade)
+      const iss = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return (b - a) * (u * u * u - u * u * u * u / 2) + Math.max(0, x - b); };   // האינטגרל של ss
       const apply = (t) => {
         const b = B;
         if (!b) return;
@@ -2972,7 +2977,7 @@
         // the dancers: standing in their ring until DZ, then round it; wider round Rabban Shimon; at the cock's crow off the way
         const go = ss(DZ, DZ + 2, t) * (1 - ss(TD - 0.2, TD + 1.6, t)), R = DR + 2.6 * ss(RS - 1, RS + 1.5, t);
         const tt = Math.min(t, TD), ang = tt < DZ ? 0 : tt < DZ + 2 ? 0.3 * (tt - DZ) * (tt - DZ) / 4 : 0.3 * (tt - DZ - 1);   // the speed rises 0 .. 0.3 in two seconds
-        const aside = ss(TD - 0.2, TD + 2.2, t);
+        const aside = ss(TD - 0.2, TD + 2.2, t), jPh = 0.95 * (0.35 * t + 0.65 * (iss(DZ, DZ + 2, t) - iss(TD - 0.2, TD + 1.6, t)));   // JUGGLE_702
         b.dancers.forEach((d, i) => {
           const a = d.ph + ang;
           let x = CXc + R * Math.cos(a), z = R * Math.sin(a);
@@ -2982,11 +2987,10 @@
           // the face: to the middle while they stand (-a - PI/2), along the ring as they go round (-a), a little inward, swaying
           d.G.rotation.y = -a - (Math.PI / 2) * (1 - go) - 0.35 * go + 0.45 * go * Math.sin(1.7 * t + d.hop);
           if (b.jug.includes(d)) {
-            juggle(d.tor, t, 1.25, 0.95 * (0.35 + 0.65 * go), i % 2 ? 1 : -1);
+            juggle(d.tor, jPh, 1.5, i % 2 ? 1 : -1);
             if (d.rig) {   // TORCH_HAND_503: הידיים בזריקה ובקבלה (הלהטוט: x +-0.42, y 2.0, z 0.42 ביחידות הקבוצה), כל אחת למעלה כשהיא זורקת
-              const rate = 0.95 * (0.35 + 0.65 * go);
               for (const sd of [1, -1]) {
-                const jp = Math.sin(2 * Math.PI * t * rate + (sd > 0 ? 0 : Math.PI));
+                const jp = Math.sin(2 * Math.PI * jPh + (sd > 0 ? 0 : Math.PI));
                 const W = new Vector3(sd * 0.3, 1.43 + 0.06 * jp, 0.3), E = new Vector3(sd * 0.33, 1.2, 0.08), S = new Vector3(sd * 0.245, 1.718, 0);
                 d.rig.arm(0, sd, d.M, S, E, W);
               }
@@ -2996,14 +3000,31 @@
         });
         // Rabban Shimon ben Gamliel: in the middle; his eight torches (56-61.5), then they are put down; the kidah (62-65.5)
         {
-          const r = b.rsbg, jug = ss(RS - 0.4, RS + 0.4, t) * (1 - ss(RS + 5.2, RS + 5.8, t));
+          const r = b.rsbg, jug = ss(RS - 0.4, RS + 0.4, t) * (1 - ss(RS + 5.0, RS + 5.6, t));
           r.G.position.set(CXc, Y0, -5.6 * ss(TD - 0.2, TD + 2.2, t));
           // KIDAH_WEST_305 (the user, 22:22: "בודאי כל ההשתחויות בבהמ"ק היו להיכל ולא חלילה ההיפך כמו שאמרו... אחוריהם אל ההיכל
           // ופניהם קדמה"): before the kidah he turns to the west, his face to the heichal, and after it back (until 2.0.13 - to the east)
           const wst = ss(RS + 5.4, RS + 6.2, t) * (1 - ss(RS + 9.9, RS + 10.6, t));
-          r.G.rotation.y = (Math.PI / 2 + 0.9 * Math.sin(0.5 * t) * (t > RS && t < RS + 5.5 ? 1 : 0.25)) * (1 - wst) - (Math.PI / 2) * wst;
-          for (const tg of r.tor) tg.visible = jug > 0.02;
-          if (jug > 0.02) { juggle(r.tor, t, 2.4, 0.9, 1); for (const tg of r.tor) tg.scale.setScalar(jug); }
+          const rsY = (x) => Math.PI / 2 + 0.9 * Math.sin(0.5 * x) * (0.25 + 0.75 * ss(RS - 0.6, RS + 0.4, x) * (1 - ss(RS + 4.4, RS + 5.6, x)));   // (עד כאן קפץ כיוון פניו חצי רדיאן בתחילת הלהטוט ובסופו)
+          r.G.rotation.y = rsY(t) * (1 - wst) - (Math.PI / 2) * wst;
+          // RSBG_BOWL_702 (מעבר על כל ההדגמות, 29.12.2026): לפני הקידה הוא זורק את שמונה האבוקות, זו אחר זו - כל אחת כשהיא מגיעה לידו - אל קערה של חול שלצדו, והן עומדות בה ודולקות (עד כאן התכווצו באוויר
+          // ונעלמו). הקערה ומקומה - בחירת מודל: צפונית־מזרחית לו, מחוץ לדרך שני הכהנים
+          const J0 = RS + 3.8, up = ss(RS - 0.4, RS + 0.4, t), c0 = Math.cos, s0 = Math.sin;
+          r.bowl.visible = t >= RS - 2;
+          r.tor.forEach((tg, k) => {
+            const n = Math.ceil(0.9 * J0 + k / 8), tk = (n - k / 8) / 0.9, w = Math.max(0, Math.min(1, (t - tk) / 0.75)), on = t >= RS - 0.4;
+            tg.visible = on;
+            if (!on) return;
+            const home = w > 0 ? r.bowl : r.G;
+            if (tg.parent !== home) home.add(tg);
+            tg.scale.setScalar(w > 0 ? 1 : up);
+            if (w <= 0) { juggleAt(tg, k, 8, 0.9 * t, 2.4, 1); return; }
+            const s = (n + k) % 2 ? 1 : -1, y = rsY(tk), ax = s * 0.42, az = 0.42, wx = CXc + ax * c0(y) + az * s0(y) - r.bowl.position.x, wz = -ax * s0(y) + az * c0(y) - r.bowl.position.z;   // היד, ביחס לקערה
+            const a = k * Math.PI / 4 + 0.2, tx = 0.5 * s0(a), tz = 0.5 * c0(a), fx = tx - wx, fz = tz - wz, fl = Math.hypot(fx, fz) || 1;
+            tg.position.set(wx + fx * w, 2.0 - 1.8 * w + 4 * 1.9 * w * (1 - w), wz + fz * w);
+            tg.quaternion.setFromEuler(new Euler(0, y, s * 0.3, "YXZ")).slerp(new Quaternion().setFromEuler(new Euler(0.2 * c0(a), 0, -0.2 * s0(a))), w)
+              .premultiply(new Quaternion().setFromAxisAngle(new Vector3(fz / fl, 0, -fx / fl), Math.PI * 2 * w));   // סיבוב שלם אחד בדרך, ונעיצה זקופה בחול
+          });
           const kd = ss(RS + 6.3, RS + 7.6, t) * (1 - ss(RS + 8.5, RS + 9.8, t));   // KIDAH_501: the bend (KD_BEND), not the whole figure tilted
           r.KU.kdA.value = r.KA1 * kd; r.KU.kdB.value = r.KB1 * kd;
           if (kd > 0.001) r.kdPatch(r.Tl);   // (a near face made since)
