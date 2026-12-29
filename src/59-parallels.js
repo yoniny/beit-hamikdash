@@ -1075,7 +1075,7 @@
           const torchM = new MeshStandardMaterial({ color: 0x5b3a1e, roughness: 0.8 });
           const flameM = new MeshStandardMaterial({ color: 0xffb13a, emissive: 0xff7a10, emissiveIntensity: 2.2, transparent: true, opacity: 0.92 });
           const stickG = new CylinderGeometry(0.025, 0.035, 1.1, 6).translate(0, 0.55, 0), flameG = new ConeGeometry(0.11, 0.36, 8).translate(0, 0.18, 0);
-          const COL = [0x2f6b3a, 0x5b3a8a, 0x2e5d9a, 0xc9a227, 0x9a3030, 0x2a8a80, 0xb86a2a, 0x6b7a2e, 0x8a3a6a, 0x3a4a8a, 0xa8552e, 0x40706a];
+          const COL = [0x55683f, 0x5f4a68, 0x48607f, 0xb0904a, 0x8e4a3c, 0x4a7570, 0xa06a40, 0x70703f, 0x7c4a5e, 0x46547c, 0x96583a, 0x52706a];   // DYES_702 (29.12.2026): אותם צבעים, בגוני צמר ופשתן צבועים (פואה, איסטיס, רכפה, קליפות אגוז) - עד כאן צבעים בוהקים
           const glowTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c2 = cv.getContext("2d"); const gr = c2.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(255,190,90,0.85)"); gr.addColorStop(0.4, "rgba(255,140,40,0.35)"); gr.addColorStop(1, "rgba(255,120,20,0)"); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); return new CanvasTexture(cv); })();
           const glowM = new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.4 });   // TORCH_LIVE_702: מאה זהרים זה על זה היו לבן מלא
           const fol = [], LANES = [-2.0, -0.9, 0.9, 2.0], lts = [];
@@ -1247,7 +1247,7 @@
       // ROUTE_CROWD (as the Second Temple's ROUTE_CROWD_B2; the coordinator: "והמון לאורך הדרך"): men and boys standing on both sides of the
       // way outside the mount - down the valley to the spring - in small knots, their faces to the way; built when the demonstration starts
       // (the ground under each knot - one ray), in pieces of about fifty amot (each its own level of detail). Number and places - model choices
-      const ROUTE_COL = [0x2f6b3a, 0x5b3a8a, 0x2e5d9a, 0xc9a227, 0x9a3030, 0x2a8a80, 0xb86a2a, 0x6b7a2e, 0x8a3a6a, 0x3a4a8a];
+      const ROUTE_COL = [0x55683f, 0x5f4a68, 0x48607f, 0xb0904a, 0x8e4a3c, 0x4a7570, 0xa06a40, 0x70703f, 0x7c4a5e, 0x46547c];   // DYES_702 (29.12.2026): אותם צבעים, בגוני צמר ופשתן צבועים (פואה, איסטיס, רכפה, קליפות אגוז) - עד כאן צבעים בוהקים
       const buildRoute = (D2) => {
         if (D2.route) return D2.route;
         const RG = new Group(); RG.name = "shiloachRoute1"; RG.visible = false; D2.DG.add(RG); D2.route = RG;

@@ -3204,7 +3204,9 @@
     SC.kiyor = (a) => {
       { const P7 = panAt(); a.put("machtaS", P7.at[0], null, P7.at[1], 0, P7.ry); }   // "והרי המחתה נתונה במקצוע בין הכבש למזבח, במערבו של כבש"
       const WHEEL_SPOT = wheelSpot();
-      a.go("t", WHEEL_SPOT, 0, 9.4, { yaw: HP });   // PACE_215: round the house and the altar
+      const CRK7 = SH.mukhni && fnc(SH.mukhni.crankSpot) && KLAY() ? SH.mukhni.crankSpot() : null;
+      a.go("t", WHEEL_SPOT, 0, CRK7 ? 9.0 : 9.4, { yaw: HP });   // PACE_215: round the house and the altar
+      if (CRK7) { a.walk("t", [kSpot(WHEEL_SPOT), WHEEL_SPOT], 9.0, 9.4, { raw: true, yaw: HP }); a.at("t", CRK7[0], CRK7[2], HP, 9.4, { y: CRK7[1] }); }   // CRANK_702: צעד אחד, אל בסיס המכונה (kSpot מרחיק ממנה כל מקום עמידה)
       a.ramp("mukhni", 1, 0, 9.8, 14);
       // CRANK_702: שתי ידיו בידית, והיא מוליכה אותן (עד כאן עמד במרחק שתי אמות ממנה, וידיו באוויר)
       if (SH.mukhni && fnc(SH.mukhni.crankAt)) a.work("t", () => { const h = SH.mukhni.crankAt((SH.mukhni.END || 5.6) * N.mukhni); return { R: [h[0], h[1], h[2] + 0.1], L: [h[0], h[1], h[2] - 0.1], stoop: true, top: 0.7, bend: 0.05, grab: [1, 0], tIn: 0.3 }; }, 9.5, 14.3); else a.pose("t", "carry", 9.6, 14.2);
