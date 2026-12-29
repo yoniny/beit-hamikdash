@@ -5359,12 +5359,12 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // כתפו השמאלית - ״על כתפו״ סתם, והצד בחירת מודל - ופניו נראים; גם בדרך, שבה העין ממזרח לו. SHS: 1 - שמאל, -1 - ימין
       // BASKET_BODY_702 (יוני, 29.12.2026, 07:10, תמונה: ״נראלי שהסל נכנס בתוך הגוף״): נמדד - הסל, רחב שמונה עשיריות האמה, עמד 0.3 מאמצע הגוף, וחדר 0.25 אל הכתף ו־0.21 אל הראש. עכשיו הוא יושב על
       // שפת הכתף, מעט לאחור, מחוץ לראש; הראש מוטה מעט ממנו, והיד אוחזת בשפתו מלפנים ומבחוץ. SHB - מקום תחתית הסל, SHA - סיבוב מקום היד סביב הסל, SHT - הטיית הראש. בחירת מודל
-      const SHS = 1, SHB = [0.56, 2.5, -0.17], SHA = -0.75, SHT = 0.14, kUp = new Vector3(0, 1, 0);
+      const SHS = 1, SHB = [0.56, 2.545, -0.17], SHA = -0.75, SHT = 0.14, kUp = new Vector3(0, 1, 0);
       const basketL = (t, H) => {   // the basket's foot in the bringer's frame, and the waving's offset (its envelope at the ends)
         const sm = (a, b2) => sm2(clamp2((t - a) / (b2 - a), 0, 1));
         const k = clamp2((t - T.wave0) / (T.wave1 - T.wave0), 0, 1), env = t < T.wave1 ? sm(T.wave0 + 0.7, T.wave0 + 1.2) * (1 - sm(T.wave1 - 0.5, T.wave1)) : 0;
         const u = clamp2((t - (T.wave0 - 0.4)) / 0.7, 0, 1), cu = (v) => sm2(clamp2(v, 0, 1));
-        return new Vector3(SHS * lerp2(SHB[0], 0, cu((u - 0.42) / 0.58)) + SHS * 0.12 * Math.sin(Math.PI * Math.min(1, u / 0.8)),
+        return new Vector3(SHS * lerp2(SHB[0], 0, cu((u - 0.42) / 0.58)) + SHS * 0.03 * Math.sin(Math.PI * Math.min(1, u / 0.8)),
           lerp2(SHB[1], H.B0.y, cu((u - 0.25) / 0.75)) + 0.12 * Math.sin(k * Math.PI * 4) * env,
           lerp2(SHB[2], H.B0.z, cu(u / 0.6)) + 0.12 * Math.sin(k * Math.PI * 8) * env);   // (forward and back 0.12 - it was 0.18: the basket then came into the men)
       };

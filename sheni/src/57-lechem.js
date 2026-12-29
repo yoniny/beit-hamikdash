@@ -399,7 +399,7 @@
           hands(F, [1, -1].map((sd) => { const l = FK.toL(F, m.position, new Vector3()); return [sd, FK.toW(F, new Vector3(l.x + sd * 0.4, l.y + 0.02, Math.max(0.3, l.z - 0.2))), Q_SIDE[sd], "flat"]; }), a, { stoop: true });
           continue;
         }
-        if (i === 3 && t >= T.fri2 && t < T.dawn) continue;   // kanim
+        if ((i === 3 || (i === 4 && onTbl())) && t >= T.fri2 && t < T.dawn) continue;   // kanim
         if (t >= T.eve && t < CUTD && i < 2) { const q = along(R.eve[i], t); putFig(F, q[0], q[1], q[2] != null ? q[2] : Math.PI, 40); step(F, R.eve[i], t, false); holdAt(D.logs[i], F, 0.55, 1.82); hands(F, [1, -1].map((sd) => [sd, at3(F, sd * 0.3, 1.64, 0.4), Q_UP[sd], "flat"]), 1); continue; }
         if (t >= CUTD && t <= T.end + 1 && i < 3 && GATE_TK()) {   // המשמר הנכנס מגיף את דלתות ההיכל מבפנים: כל אחד משני הכהנים מאחורי הכנף שלו, וידיו עליה; השלישי עומד ומביט
           if (i === 2) { putFig(F, -12.5, 4.6, Math.PI / 2 + 0.25, 30); continue; }
@@ -430,7 +430,7 @@
       if (!D.canes || !TK) return;
       const boat = !!(SH.breadShape && SH.breadShape.mode === "boat"), at = boat ? D.caneAt.boat : D.caneAt.box, HL = boat ? 0.51 : 0.585, FLR = TK.FL, F = D.extra[3];
       const TB = onTbl(), TH = TB ? 0 : Math.PI / 2;   // KANIM_SIDE_702: על השלחן - חמישה בשורה, שש שורות, מצפון לדרום, באוויר שני הטפחים שבין המערכות
-      const pile = (n, o) => TB ? o.set(TBL.x + ((n % 5) - 2) * 0.0612, FLR + TK.TOP + 0.032 + Math.floor(n / 5) * 0.056, TBL.z + (((n * 7) % 5) - 2) * 0.006)
+      const pile = (n, o) => TB ? o.set(TBL.x + (n < 25 ? (n % 5) - 2 : n - 26) * 0.0612, FLR + TK.TOP + 0.032 + Math.floor(n / 5) * 0.056, TBL.z + (((n * 7) % 5) - 2) * 0.006)
         : o.set(TBL.x + (n % 2 ? 0.6 : -0.6), FLR + 0.035 + Math.floor(n / 10) * 0.052, TBL.z + 0.56 + (Math.floor(n / 2) % 5) * 0.062 + (Math.floor(n / 10) % 2) * 0.03);
       const home = (n, o) => o.set(TBL.x + at[n][0], FLR + at[n][1], TBL.z);
       const setC = (n, p, th) => { _cq.setFromAxisAngle(UPY, th); D.canes.setMatrixAt(n, _cm.compose(p, _cq, _cs)); };
@@ -439,6 +439,11 @@
       if (t >= T.fri2 && t < T.dawn) {
         const c = clamp(Math.floor((t - T.fri2 - 0.3) / KC7), 0, 2), q = t - T.fri2 - 0.3 - c * KC7, n = KN0 + c, h = home(n, new Vector3()), g = pile(n, new Vector3());
         for (let m = KN0; m < n; m++) setC(m, pile(m, _pa), TH);
+        if (TB) {   // הבזיכים שעל הקנים: כהן אחר אוחז בהם עד שהקנים מונחים
+          const FX = D.extra[4]; putFig(FX, TBL.x + 1.75, TBL.z + 1.0, -1.9, 30);
+          for (const [k, sd] of [[0, 1], [1, -1]]) { const o = D.sp.old[k]; o.visible = true; o.position.copy(at3(FX, sd * 0.2, SP_Y, SP_D)); o.rotation.set(0, FX.st.yaw, 0); }
+          hands(FX, [1, -1].map((sd) => [sd, at3(FX, sd * 0.2, SP_Y - 0.05, SP_D - 0.17), Q_UP[sd], "flat"]), 1);
+        }
         if (TB) {   // KANIM_SIDE_702: שומט את הקנה אליו, עובר אל האוויר שבין המערכות, ומכניסו לשם מן הדרום - בלי לסובבו
           const nx = c < 2 ? TBL.x + at[n + 1][0] - 0.3 : g.x - 0.3, x = h.x - 0.3 + (g.x - h.x) * win(q, 1.2, 1.85) + (nx - g.x + 0.3) * win(q, 2.65, KC7);
           const z = TBL.z + 1.24 + 0.86 * win(q, 0.45, 1.25) - 0.86 * win(q, 1.85, 2.45);
@@ -508,7 +513,9 @@
       const K0 = LV.KOH, still = (t, a, b) => [t, P(a), P(b)];
       shot(T.fri, [still(T.fri, [-11.6, K0 + 5.6, -64.3], [-6.4, K0 + 1.9, -60.9]), still(T.fri + 6.2, [-10.6, K0 + 4.7, -63.7], [-6.0, K0 + 2.2, -60.8])]);
       shot(T.fri + 6.3, [still(T.fri + 6.3, [-4.0, K0 + 4.9, -63.6], [-10.6, K0 + 1.9, -61.3]), still(T.fri2 - 0.1, [-4.6, K0 + 4.6, -63.2], [-10.8, K0 + 2.0, -61.2])]);
-      shot(T.fri2, [still(T.fri2, [tx + 5.4, ty + 2.5, tz + 3.9], [tx + 0.1, ty + 0.1, tz + 0.9]), still(T.dawn - 0.1, [tx + 4.6, ty + 2.2, tz + 3.7], [tx + 0.1, ty - 0.1, tz + 0.9])]);
+      // (KANIM_SIDE_702: כשהקנים מונחים בין המערכות - מצפון ומלמעלה, אל תוך הרווח; מן הצד הן מסתירות אותו)
+      if (onTbl()) shot(T.fri2, [still(T.fri2, [tx + 0.12, ty + 5.0, tz - 1.95], [tx + 0.1, ty - 0.1, tz + 0.6]), still(T.dawn - 0.1, [tx + 0.06, ty + 4.5, tz - 1.8], [tx + 0.05, ty - 0.05, tz + 0.5])]);
+      else shot(T.fri2, [still(T.fri2, [tx + 5.4, ty + 2.5, tz + 3.9], [tx + 0.1, ty + 0.1, tz + 0.9]), still(T.dawn - 0.1, [tx + 4.6, ty + 2.2, tz + 3.7], [tx + 0.1, ty - 0.1, tz + 0.9])]);
       shot(T.dawn, [still(T.dawn, [90.2, 20.8, 2.4], [78, 17.6, 0]), still(T.gazit - 0.1, [88.6, 20.2, 1.2], [78, 17.6, 0])]);
       shot(T.gazit, [still(T.gazit, [86.2, 24.4, -60.7 + GZD], [86.3, 14.9, -67.6 + GZD]), still(T.win - 0.1, [85.4, 23.4, -61 + GZD], [86.3, 15.1, -67.4 + GZD])]);
       shot(T.win, [still(T.win, [84.8, 21.6, -24.95], [90.3, 21.4, -24.95]), still(T.win + WIN_CUT - 0.1, [85.6, 21.6, -24.7], [90.3, 21.5, -24.6])]);

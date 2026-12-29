@@ -2154,8 +2154,10 @@
   //     מעברו, הוא פוסע מעליו (עד כאן נפל לתוכו).
   // (ב) ירידה מרצון: עומד בשפה, עוזב את המקש, לוחץ שוב ומחזיק (WALK_EDGE_HOLD) - הוא יורד; ורק כשמן המקום שלמטה יש דרך הלאה (ent_walkProbe).
   // (ג) חילוץ: נדחק שנייה וחצי במקום שסגור מכל צדדיו - מועבר אל המקום הפתוח הקרוב.
+  // (ד) EDGE_STAIR_702 (יוני, 29.12.2026, 07:16: ״שההולך לא יפול, כגון במסיבה... אל תוסיף גדר - תבדוק אם זה עדיין יכול לקרות״): במעלות, בכבשים ובראשם אין ירידה מן הצד כלל, גם לא מרצון - מי
+  //     שלחץ שוב והחזיק (כמי שפוסע בלחיצות קצרות) ירד מן המסיבה לתהום. הדרך למטה היא המעלות עצמן. ובשאר השפות - צריך להחזיק יותר (550 -> 900)
   // הגבהים, הזמנים והמרחקים - בחירת מודל
-  var WALK_DROP = 2, WALK_EDGE_HOLD = 550, ent_we = { edge: null, pocket: null, side: 1, told: -1e9 };
+  var WALK_DROP = 2, WALK_EDGE_HOLD = 900, ent_we = { edge: null, pocket: null, side: 1, told: -1e9 };
   // סדק: הרצפה שלו נמשכת מעבר ל־(sx, sz), עד תשע עשיריות אמה, ואין ביניהם קיר
   function ent_walkerCrack(x, z, sx, sz, fy, d) {
     const L = d.length();
@@ -2244,6 +2246,16 @@
     }
     return null;
   }
+  // EDGE_STAIR_702: האם הוא עומד במעלות או בכבש, או עד שתי אמות וחצי מהם: יש סביבו רצפה שעולה או יורדת בהדרגה
+  function ent_walkerAscent() {
+    const W = ent_wm; let n = 0;
+    for (let k = 0; k < 16; k++) {
+      const s = Math.sin(k * Math.PI / 8), c = Math.cos(k * Math.PI / 8); let y = W.fy;
+      for (const r of [0.5, 1, 1.5, 2, 2.5]) { const y2 = ent_walkerFloor(W.x + s * r, W.z + c * r, y + WALK_UP); if (!(y2 >= y - 1.1 && y2 <= y + WALK_UP)) break; y = y2; }
+      if (Math.abs(y - W.fy) > 0.25 && ++n >= 2) return true;
+    }
+    return false;
+  }
   // בכל תמונה, אחרי הצעד: held - נדחק ואינו זז; (ux, uz) - לאן הוא נדחק; pressed - מקש לחוץ. מחזיר true כשהתחילה ירידה או חילוץ
   function ent_walkerEdge(held, ux, uz, pressed, ms) {
     const W = ent_wm, E0 = ent_we, now = performance.now();
@@ -2253,7 +2265,7 @@
     if (!held) return false;
     if (W.edgeStop) {
       if (!E) E = E0.edge = { x: W.x, z: W.z, armed: false, hold: 0, land: undefined, probe: null };
-      if (E.land === undefined || E.ux * ux + E.uz * uz < 0.9) { E.ux = ux; E.uz = uz; E.land = ent_walkerLanding(ux, uz); E.probe = E.land ? ent_walkProbe(E.land.x, E.land.z, E.land.y) : null; E.hold = 0; }
+      if (E.land === undefined || E.ux * ux + E.uz * uz < 0.9) { E.ux = ux; E.uz = uz; E.land = ent_walkerLanding(ux, uz); if (E.land && ent_walkerAscent()) E.land = null; /* EDGE_STAIR_702 */ E.probe = E.land ? ent_walkProbe(E.land.x, E.land.z, E.land.y) : null; E.hold = 0; }
       if (E.probe && ent_walkProbeRun(E.probe, 5) === true) {
         if (!E.armed) {
           if (now - E0.told > 12000) { E0.told = now; try { showToast("כאן שפה גבוהה. לירידה ממנה: עזוב את המקש, לחץ שוב והחזק", 4200); } catch (_) {} }
