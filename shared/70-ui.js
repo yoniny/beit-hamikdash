@@ -4680,6 +4680,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           "החצים: [[↑]] קדימה, [[↓]] אחורה, [[←]] שמאלה, [[→]] ימינה (ראו בציור).",
           "לעלות ולרדת: [[Shift]] + [[↑]] ו־[[Shift]] + [[↓]] (או [[PageUp]] ו־[[PageDown]]).",
           "לפנות ולהטות את הראש: [[Ctrl]] + החצים.",
+          "במצב הליכה: [[→]] ו־[[←]] לבדם מסובבים, ועם [[Ctrl]] — צעד הצידה.",   // WALK_TURN_800
           "להתקרב ולהתרחק: [[+]] ו־[[−]]. לסגור כרטיס הסבר: [[Esc]]."
         ]);
         pic(keysSvg);
@@ -5870,7 +5871,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // stand over the walker himself, who is seen from behind in the lower middle of the view (model choice: 8 s, or a click on it)
       const hint = document.createElement("div");
       hint.className = "tm-hint";
-      hint.textContent = "מצב הליכה: החצים מזיזים את ההולך, והעכבר מסובב את המבט. לחיצה נוספת על ״הליכה״ — סיום.";
+      hint.textContent = "מצב הליכה: ↑ ↓ — ללכת, → ← — להסתובב. גם גרירה בעכבר מסובבת את המבט. לחיצה נוספת על ״הליכה״ — סיום.";
       bar.appendChild(hint);
       let hintT = 0;
       const walkHint = (on) => {
@@ -5896,7 +5897,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const wb = document.createElement("button");
           wb.type = "button";
           wb.id = "tm-nav-walk";
-          tip(wb, "מצב הליכה: דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם — תמיד על הרצפה, עולה במדרגות ויורדת מהן. החצים (או W S) — הליכה; חץ ימינה או שמאלה (או A D) — צעד הצידה; Ctrl עם חץ ימינה או שמאלה (או Q E) — סיבוב; גרירה בעכבר — סיבוב והרמת המבט; Shift — ריצה; הגלגלת — הליכה. V או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. Home או כפתור העין שבלוח הכפתורים — ישור המבט, ישר לפנים. Esc או לחיצה נוספת — יציאה.");   // WALKER_470; WALK_LEVEL_480: Home
+          tip(wb, "מצב הליכה: דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם — תמיד על הרצפה, עולה במדרגות ויורדת מהן. החצים למעלה ולמטה (או W S) — הליכה; חץ ימינה או שמאלה (או Q E) — סיבוב; Ctrl עם חץ ימינה או שמאלה (או A D) — צעד הצידה; גרירה בעכבר — סיבוב והרמת המבט; Shift — ריצה; הגלגלת — הליכה. V או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. Home או כפתור העין שבלוח הכפתורים — ישור המבט, ישר לפנים. Esc או לחיצה נוספת — יציאה.");   // WALKER_470; WALK_LEVEL_480: Home
           wb.addEventListener("click", () => { const w = ctx.shared.walkMode; if (!w) return; w.set(!w.on); wb.classList.toggle("on", !!w.on); pillsFrame(); });
           nav.appendChild(wb);
           // VR_470: the headset's button - only when the choice screen's switch allows VR and the browser offers it (90-entry.js ctx.shared.vr)

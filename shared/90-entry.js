@@ -1176,6 +1176,7 @@
     W[a] = Math.min(now + 900, Math.max(W[a], now) + ENT_LIFT_TAP * (amt > 0 ? amt : 1));
     if (flyAnim) cam_flyStop();
   }
+  var ent_keyFree = () => true;   // האם המקש שייך למודל (ולא לכפתור, לשדה כתיבה או לרשימה שבמיקוד)
   (function liftKeys() {
     const KEYS = { ArrowUp: 1, PageUp: 1, ArrowDown: -1, PageDown: -1 };
     //@@slot free
@@ -1188,6 +1189,7 @@
     }, true);
     window.addEventListener("keyup", (e) => { const f = WK[e.key]; if (f) ent_walk[f] = false; }, true);
     //@@slot free-2
+    ent_keyFree = free;   // WALK_TURN_800: גם למקשי הסיבוב שבהליכה
     // ARROWS_441 (the user 25.11.2026: "חץ ללא כטרל גורר עם כטרל מסובב (לכל הכיונים)"; "חץ למעלה ולמטה מקרב ומרחיק (כמו שהיה) עולה ויורד
     // בלחיצה על שיפט"): ArrowLeft / ArrowRight move the eye and the target together sideways (the walk's side step, ent_walkStep - until
     // now they turned the view, which is now Ctrl + arrows, 70-ui.js); ArrowUp / ArrowDown walk forward and back as before; Shift + ArrowUp /
@@ -1238,7 +1240,7 @@
   // the Second House); he climbs a step of up to 1.2 amot, a higher face is a wall (he walks along it - ent_walkWall), and he goes down to
   // any floor below. He starts on the floor under the point the view looks at, facing away from the eye. Two views (the button by the small
   // picture, or V): FROM BEHIND AND ABOVE - the walker seen, and in the corner a small picture of what he sees; and THROUGH HIS EYES. The
-  // arrows / W S walk, ← → / A D step aside, Ctrl + ← → / Q E turn; the mouse (or a finger) dragged turns him and lifts or lowers his look;
+  // arrows / W S walk, ← → / Q E turn, Ctrl + ← → / A D step aside (WALK_TURN_800); the mouse (or a finger) dragged turns him and lifts or lowers his look;
   // the wheel walks; Shift runs. No pointer lock (it took the cursor from the menus - the user's recording). Until now (CAM_219 (4),
   // WALK_FLOOR_A2) the eye kept whatever height over the floor it had when a walk began, and began on the floor under the EYE - from the
   // first view, on the desert by the mount's wall. The walker's place, floor, eye and heading (ent_wm) are what a VR session stands on.
@@ -2823,14 +2825,23 @@
     el.addEventListener("pointerup", end, true);
     el.addEventListener("pointercancel", end, true);
     window.addEventListener("pointerup", end, true);
-    // turning (Ctrl + ← →, Q E), running (Shift), the view (V)
+    // turning (← →, Q E), a side step (Ctrl + ← →, A D), running (Shift), the view (V)
     const TURN = { q: "turnL", e: "turnR", Q: "turnL", E: "turnR", "/": "turnL", "ק": "turnR" };
     window.addEventListener("keydown", (e) => {
       if (!ent_wm.on || e.altKey || e.metaKey) return;
       const t = e.target;
       if (t && t.nodeType === 1 && (/^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName || "") || t.isContentEditable)) return;
       ent_wm.run = !!e.shiftKey;
-      if (e.ctrlKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { ent_wm[e.key === "ArrowLeft" ? "turnL" : "turnR"] = true; e.preventDefault(); e.stopImmediatePropagation(); return; }
+      // WALK_TURN_800 (יוני, 29.12.2026: ״תוכל להגדיר שרק במצב הליכה בשביל להסתובב ימינה או שמאלה לא יצטרכו את הכטרל?״): בהליכה חץ ימינה או שמאלה לבדו מסובב, ועם Ctrl -
+      // צעד הצידה. מחוץ להליכה - כמו שקבע ב־25.11.2026 (ARROWS_441): חץ לבדו גורר, ועם Ctrl מסובב
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const cf = document.getElementById("tm-confirm");
+        if (e.defaultPrevented || ent_load.loading || !ent_keyFree(document.activeElement) || !ent_keyFree(t) || (cf && cf.style.display === "flex")) return;
+        const l = e.key === "ArrowLeft"; if (flyAnim) cam_flyStop();
+        if (e.ctrlKey) { ent_walk[l ? "left" : "right"] = true; ent_wm.turnL = ent_wm.turnR = false; }
+        else { ent_wm[l ? "turnL" : "turnR"] = true; ent_wm[l ? "turnR" : "turnL"] = false; }
+        e.preventDefault(); e.stopImmediatePropagation(); return;
+      }
       if (e.ctrlKey) return;
       if (TURN[e.key]) { ent_wm[TURN[e.key]] = true; e.preventDefault(); return; }
       if (e.key === "v" || e.key === "V" || e.key === "ה") { ent_walkerView(ent_wm.view === "third" ? "first" : "third"); e.preventDefault(); return; }
@@ -2842,7 +2853,7 @@
       if (e.key === "ArrowLeft") ent_wm.turnL = false;
       if (e.key === "ArrowRight") ent_wm.turnR = false;
       if (TURN[e.key]) ent_wm[TURN[e.key]] = false;
-      if (e.key === "Control") ent_wm.turnL = ent_wm.turnR = false;
+      if (e.key === "Control") ent_walk.left = ent_walk.right = false;   // WALK_TURN_800
     }, true);
     window.addEventListener("resize", () => { if (ent_wm.on) { ent_walkerPipSize(); ent_walkerPadPlace(); } });
   }
@@ -6159,6 +6170,7 @@
   window.__ent360.walkProbeNew = ent_walkProbe; window.__ent360.walkProbeRun = ent_walkProbeRun; window.__ent360.walkProbeStep = ent_walkProbeStep; window.__ent360.walkNearSet = (B) => { ent_wb.list = ent_walkNear(ent_solids("floor"), B); };
   window.__ent360.walkProbe = (x, z, y, far, all) => { const P = ent_walkProbe(x, z, y, far); while (P.open === undefined) ent_walkProbeRun(P, 1000); return all ? P : { open: P.open, n: P.n }; };   // WALK_EDGE_702: לבדיקות
   window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
+  //@@include speed-test
   window.__renderer = renderer;
   window.__shp = shp;   // SHADOW_PROXY_701: QA
   window.__near = ent_near;   // NEAR_SHADOW_702: QA

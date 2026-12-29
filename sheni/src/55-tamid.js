@@ -129,7 +129,7 @@
     const TM = SH.tamid = {
       order: "abba", lamps: "rambam", belt: "kilayim", mitz: "rashi", ephod: "rashi", shalom: "mishna", kidd: "tk", hp: "off", active: false, stage: -1, sec: 0, qa: null,
       dbgW: () => W,   // (בדיקות: העולם של ההדגמה - הדמויות, הטלה, הכלים)
-      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp, magr: TM.magr || "braita", chav: tm_chavLoaves(SH).mode }),
+      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp, magr: TM.magr || "braita", pakia: TM.pakia || "bavli", chav: tm_chavLoaves(SH).mode }),
       // HP_TAMID_A2 (the user's decision 70 a): the high priest in his eight garments - Tamid 7:1, 7:3 (88:38, 40) - "בזמן שכהן גדול
       // נכנס להשתחוות" and "בזמן שכהן גדול רוצה להקטיר": in the stages of the blessing and of the limbs, when chosen
       setHp: (m) => { TM.hp = m === "on" ? "on" : "off"; retour(); return TM.hp; },
@@ -157,6 +157,7 @@
       setAsh: (m) => { TM.ashKind = m === "keves" ? "keves" : "ayil"; if (TM.ram != null && TM.ashOn) TM.ram = TM.ashKind === "ayil"; },   // ASH_KIND_700
       exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
       setChav: (m) => tm_chavLoaves(SH).set(m),   // CHAVITIN_TRAY_702
+      setPakia: (m) => { TM.pakia = m === "yerushalmi" ? "yerushalmi" : "bavli"; EXH.sync(); if (ctx2.requestRender) ctx2.requestRender(); return TM.pakia; },   // PAKIA_TWO_800
       setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; EXH.sync(); return TM.magr; },
       // the opinions table's row "סדר עבודת הבוקר": while the presentation runs, it is built again in the new order at the same stage
       setOrder: (m) => {
@@ -543,7 +544,8 @@
       // בשמו במסכת תמיד - כסדר השימוש בהם; כלי של הדגמה אחרת (בזיכי הפסח, צלוחית הניסוך, הקלתות והסל) - make: אותה הצורה שבהדגמה שלו
       { k: "stick", name: "מקלו של איש הר הבית", ids: ["stick"], lay: true, text: "״איש הר הבית היה מחזר על כל משמר ומשמר, ואבוקות דולקין לפניו... נכר שהוא ישן, חובטו במקלו״ (מידות א, ב).", refs: [["משנה מדות א, ב", { book: 89, index: 3 }]] },
       // (יוני, 14.12.2026: ״תכניס את הפקיע אם יש משהו כזה״ - בהדגמה ביד בן בבי; כפירושו הראשון של הברטנורא - רצועה להלקות)
-      { k: "pakia", name: "הפקיע", ids: ["pakia"], lay: true, text: "״בן בבי על הפקיע״ (שקלים ה, א). הברטנורא: ״להלקות הכהנים והלוים שנמצאו ישנים על משמרותיהם, שהיו שומרים את המקדש בלילה״; ״ובירושלמי מפרש, הפקיע, הפתילות של מנורה ושל בית השואבה״. במודל — כפירוש הראשון: רצועות במקל. צורתו — בחירת מודל.", refs: [["משנה שקלים ה, א", { book: 54, index: 31 }], ["ברטנורא שקלים ה, א", { book: 593, index: 182 }]] },
+      // PAKIA_TWO_800 (יוני, 29.12.2026: ״תוסיף פקיע גם לשיטה השניה״): alt - הפתילות, לפי הירושלמי; TM.pakia (setPakia; השורה sh_pakia שבתפריט ובכרטיס)
+      { k: "pakia", name: "הפקיע", make: "whip", alt: () => [tm_wicksSet()], text: "״בן בבי על הפקיע״ (שקלים ה, א). הברטנורא מביא שני פירושים. האחד, כבבלי: ״להלקות הכהנים והלוים שנמצאו ישנים על משמרותיהם, שהיו שומרים את המקדש בלילה״. והשני: ״ובירושלמי מפרש, הפקיע, הפתילות של מנורה ושל בית השואבה״.\nבמודל — שניהם, לפי המתג.", refs: [["משנה שקלים ה, א", { book: 54, index: 31 }], ["ברטנורא שקלים ה, א", { book: 593, index: 182 }], ["יומא כג.", { book: 107, index: 523 }], ["רש״י יומא כג.", { book: 2157, index: 800 }], ["ירושלמי שקלים ה, א", { book: 154, index: 148 }], ["קרבן העדה שקלים ה, א", { book: 1446, index: 868 }], ["פני משה שקלים ה, א", { book: 1807, index: 546 }]] },
       { k: "tools", name: "המגרפות והצנורות", ids: ["tool1", "tool2"], kit: "tools", text: "״נטלו את המגרפות ואת הצנורות ועלו לראש המזבח״ (תמיד ב, א). צורתם — כרש״י (שמות כז, ג): ״מגרפות שנוטלים בהם הדשן, והן כמין כסוי הקדרה של מתכת דק ולו בית יד״; ״ומזלגתיו. כמין אנקליות כפופים... ובלשון חכמים צנוריות״.", refs: [["משנה תמיד ב, א", { book: 88, index: 7 }], ["רש״י שמות כז, ג — ״ויעיו״", { book: 3692, index: 1904 }], ["רש״י שמות כז, ג — ״ומזלגתיו״", { book: 3692, index: 1906 }]] },
       { k: "knife", name: "הסכין", ids: ["knife"], lay: true, text: "״נטל את הסכין והפריש את הראה מן הכבד, ואצבע הכבד מן הכבד״ (תמיד ד, ג). צורתה — בחירת מודל.", refs: [["משנה תמיד ד, ג", { book: 88, index: 25 }]] },
       { k: "mizrak", name: "המזרק", ids: ["mizrak"], hold: "ring", text: "בו קיבל את הדם: ״שחט השוחט, וקבל המקבל. בא לו לקרן מזרחית צפונית, ונותן מזרחה צפונה״ (תמיד ד, א). רש״י (שמות כז, ג): ״ומזרקתיו. לקבל בהם דם הזבחים״.", refs: [["משנה תמיד ד, א", { book: 88, index: 23 }], ["רש״י שמות כז, ג", { book: 3692, index: 1905 }]] },
@@ -590,7 +592,8 @@
       // הכלי הבא, ובכלי האחרון 7.5, מחוץ לתמונה
       fly(k) { const f = this.flyShown(k); return { pos: exhUn(f.pos), target: exhUn(f.target) }; },
       flyShown(k) {
-        const C = this.centers[k];
+        const C = this.centers[k === "pakia" && TM.pakia === "yerushalmi" ? "pakiaAlt" : k];
+        if (C && k === "pakia") return { pos: [C.x, C.top + 2.75, C.z + 2.7], target: [C.x, C.y, C.z + 0.1] };   // PAKIA_TWO_800
         if (C && C.h < 0.75) return { pos: [C.x, C.top + 3.7, C.z + 3.5], target: [C.x, C.y, C.z + 0.1] };   // EXH_LOW_702: כלי שמונח שטוח (המקל, הפקיע, המפתחות, הסכין) - המבט מלמעלה ומקרוב, אחרת רואים רק את צדו הדק
         if (C) return { pos: [C.x, C.top + 2.2, C.z + 6.0], target: [C.x, C.y, C.z] };   // (EXH_APART_700: קרוב יותר - הכלים עד 3.6 לרוחב, לא 4.4)
         // (before the stand is built - not built here, it builds the whole morning world: the same WARP shift as build())
@@ -600,7 +603,7 @@
         const i = Math.max(0, EXH_LIST.findIndex((e) => e.k === k)), p = exhPos(i);
         return { pos: [p[0] + o.x, p[1] + 3.4, p[2] + o.z + 7.6], target: [p[0] + o.x, p[1] + 1.3, p[2] + o.z] };
       },
-      sync() { if (!this.g) return; this.g.traverse((o) => { if (o.name === "magrefaReeds") o.visible = TM.magr === "shmuel"; }); },
+      sync() { if (!this.g) return; const y = TM.pakia === "yerushalmi"; this.g.traverse((o) => { if (o.name === "magrefaReeds") o.visible = TM.magr === "shmuel"; if (o.name === "exhPakia") o.visible = !y; if (o.name === "exhPakiaAlt") o.visible = y; }); },
       build() {
         if (this.g) return this.g;
         const w = ensure(), g = new Group(); g.name = "tamidExhibit"; g.visible = false; g.userData.noWarp = true;
@@ -622,6 +625,7 @@
           const silverM = tm_silver(), goldM = tm_vgold(ctx2.M && ctx2.M.gold);   // SILVER_SEEN_702
           // make: כלי של הדגמה אחרת - אותן הצורות שבה (57-add208.js: jugGeo של ״צלוחית של זהב״; basketG ושפת הסל LIP של הביכורים, וחומרי WMt)
           const made = () => {
+            if (e.make === "whip") { const q = w.props.pakia.o.children; const st = q[1].material.clone(); st.color.setHex(0x9c6b42); return [tm_whipLaid(q[0].material, st)]; }   // PAKIA_TWO_800: מונח על השולחן (עד כאן נטתה הרצועה למעלה, באוויר)
             if (e.make === "tzlochit") return [new Mesh(tm_goldFlaskG(), tm_vgold(ctx2.M && ctx2.M.gold))];
             // KALTOT_WEAVE_503 (יוני: ״מזה?״ - בלי פירות נראו כקערות): קלוע - צלעות עומדות ושלוש חגורות סביב (״קפות מצפות כסף וזהב״ - הברטנורא;
             // ״סלי נצרים של ערבה קלופה״), ובתוכם ערמת פירות משבעת המינים: ענבים, תאנים ורמונים. הקליעה והפירות - בחירות מודל
@@ -644,7 +648,8 @@
             if (e.kit === "tools") { const a = new Group(), z = new Group(); kel_yaa(a, cu); kel_mazleg(z, cu); return [a, z]; }
             return [];
           };
-          const objs = e.kit ? kitOf() : e.make ? made() : e.ids.map((id) => { const P0 = w.props[id]; return P0 && P0.o ? P0.o.clone(true) : null; });
+          const objs0 = e.kit ? kitOf() : e.make ? made() : e.ids.map((id) => { const P0 = w.props[id]; return P0 && P0.o ? P0.o.clone(true) : null; });
+          for (const [objs, alt] of e.alt ? [[objs0, false], [e.alt(), true]] : [[objs0, false]]) {   // PAKIA_TWO_800: שתי צורות באותו מקום, ורק אחת מהן נראית (sync)
           // EXH_BIG_603: כל כלי מוגדל, כבעמדה של בית ראשון - כל הכלים שבמקום אחד יחד, עד EXH_W (עכשיו 3.6) לרוחב ו־3.2 לגובה, ולא פחות
           // מגודלם (עד 6.0.2 בגודלם בהדגמה, על שולחן גבוה - קטנים מאוד מן המבט). ההגדלה - בחירת מודל: ״להמחשה בלבד״
           const ig = new Group(), bb = new Box3();
@@ -656,7 +661,7 @@
             o.traverse((q) => { if (q.isMesh && q.material && !Array.isArray(q.material) && q.material.side !== DoubleSide) { q.material = q.material.clone(); q.material.side = DoubleSide; } });
             // rot: סיבוב סביב האנך, שיראו את הכלי מן המבט; flat: שוכב (הסודר); lay: מונח לאורכו (הסכין); stack: זה מאחורי זה (החצוצרות)
             o.visible = true; o.position.set(0, 0, 0); o.scale.set(1, 1, 1);
-            o.rotation.set(e.flat ? -Math.PI / 2 : 0, e.rot || 0, e.lay ? Math.PI / 2 : 0, "YXZ");
+            o.rotation.set(e.flat ? -Math.PI / 2 : 0, e.rot || 0, e.lay && !alt ? Math.PI / 2 : 0, "YXZ");
             o.updateMatrixWorld(true);
             b.setFromObject(o); b.getCenter(c);
             const sz = b.max.clone().sub(b.min), gap = 0.12 * Math.max(sz.x, sz.z);
@@ -681,7 +686,8 @@
               const hy = lo.y + (hi.y - lo.y) * 0.34, yw = v.set(0, hy, 0).applyMatrix4(ig.matrixWorld).y; let R = 0; for (let k = 0; k < 6; k++) { rc.set(new Vector3(tip.x, yw, tip.z), new Vector3(Math.cos(k * 1.047), 0, Math.sin(k * 1.047))); rc.far = 3; const h = rc.intersectObject(o, true); if (h.length) R = Math.max(R, h[h.length - 1].distance); } R /= s; if (!(R > 0.005)) continue;
               const t0 = tip.clone().applyMatrix4(inv), tb = (hi.y - lo.y) * 0.014, G3 = [new TorusGeometry(R + tb * 1.1, tb, 9, 40).rotateX(Math.PI / 2).translate(0, hy, 0)]; for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.5, c3 = Math.cos(a), s3 = Math.sin(a), q = (r, y) => [c3 * r, y, s3 * r]; G3.push(tm_vkTube([q(R + tb, hy), q(R + tb * 5, hy * 0.72 + lo.y * 0.28), q(R + tb * 3.4, hy * 0.35 + lo.y * 0.65), q(R + tb * 6.4, lo.y + tb)], () => tb * 0.85, { rad: 8, seg: 16 }), new SphereGeometry(tb * 1.5, 10, 7).scale(1, 0.6, 1).translate(c3 * (R + tb * 6.4), lo.y + tb * 0.9, s3 * (R + tb * 6.4))); }
               const st = new Mesh(tm_mgN(G3), br); st.position.set(t0.x, 0, t0.z); st.castShadow = true; ig.add(st); } }
-          { g.updateMatrixWorld(true); const wb = new Box3().setFromObject(ig), wc = wb.getCenter(new Vector3()); this.centers[e.k] = { x: wc.x, y: wc.y, z: wc.z, top: wb.max.y, h: wb.max.y - wb.min.y }; }   // EXH_FLY_700
+          { g.updateMatrixWorld(true); const wb = new Box3().setFromObject(ig), wc = wb.getCenter(new Vector3()); this.centers[alt ? e.k + "Alt" : e.k] = { x: wc.x, y: wc.y, z: wc.z, top: wb.max.y, h: wb.max.y - wb.min.y }; if (e.alt) ig.name = alt ? "exhPakiaAlt" : "exhPakia"; }   // EXH_FLY_700
+          }
         });
         ctx2.scene.add(g); this.g = g; this.sync(); return g;
       },
