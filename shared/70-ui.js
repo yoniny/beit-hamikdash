@@ -4524,7 +4524,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const KIND = { strong: "כרטיס מסך נפרד.", built: "רכיב שבנוי בתוך המעבד.", unknown: "" };
         const b1 = document.createElement("b"); b1.textContent = "כרטיס המסך: "; row.appendChild(b1);
         if (GP.kind === "soft") row.appendChild(document.createTextNode("לא נמצא. המעבד מצייר לבדו, ולכן התנועה איטית מאוד."));
-        else { const nm = document.createElement("bdi"); nm.dir = "ltr"; nm.textContent = GP.name || "לא ידוע"; row.appendChild(nm); row.appendChild(document.createTextNode(". " + (GP.maker ? "היצרן: " + GP.maker + ". " : "") + (KIND[GP.kind] || ""))); }
+        else { const nm = document.createElement("bdi"); nm.dir = "ltr"; nm.textContent = GP.name || "לא ידוע"; row.appendChild(nm); row.appendChild(document.createTextNode(". " + (GP.maker ? tm_en("היצרן:") + " " + tm_en(GP.maker) + ". " : "") + tm_en(KIND[GP.kind] || ""))); }
         setRows.appendChild(row);
         // והקצב שנמדד בתנועה האחרונה - מתעדכן כשפותחים את החלון
         { const f1 = document.createElement("div"); row.appendChild(f1); const upd = () => { const f = GP.rate(); f1.textContent = f ? "הקצב בתנועה: " + f + " תמונות בשנייה." : ""; }; try { new MutationObserver(upd).observe(setPop, { attributes: true, attributeFilter: ["style", "class"] }); } catch (_) {} upd(); }
