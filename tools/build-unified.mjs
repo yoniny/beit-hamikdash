@@ -217,14 +217,14 @@ function programNodes(p) {
 
 // ---------- the shell ----------
 const bridge = (argv.includes('--diag') ? 'window.__tmDiagKey=true;\n' : '') + await cleanJs(read(path.join(U, 'house-bridge.js')));   // --diag: גרסת מדידה - Ctrl+Shift+B מודד מה עולה כל דבר לכרטיס המסך (S.diag, shared/frag/speed-test.js)
-const bg = read(path.join(U, 'background.svg')).replace(/<\?xml[^>]*>\s*/, '').trim();
+const homePic = (h) => 'data:image/webp;base64,' + fs.readFileSync(path.join(U, 'home-' + h + '.webp')).toString('base64');   // HOME_800: שתי התמונות של מסך הבחירה - צילומים מן המודל
 function shell(standalone, sourcesHtml) {
   const cfg = { standalone, item: UNI_ID, houses: {}, common: BOOKS.common };   // ONE_BUTTON_700: the one button's id
   for (const h of ['rishon', 'sheni']) cfg.houses[h] = houses[h].cfg;
   let s = read(path.join(U, 'shell.html'));
   s = s.replace(/\/\*__CONFIG__\*\/[\s\S]*?\/\*__END_CONFIG__\*\//, () => JSON.stringify(cfg));
   s = s.split('__PLUGIN_VERSION__').join(version);
-  s = s.replace('__BACKGROUND_SVG__', () => bg);
+  s = s.replace('__HOME_RISHON__', () => homePic('rishon')).replace('__HOME_SHENI__', () => homePic('sheni'));
   // the license dialog of the choice screen: LICENSE.md (the repository's root) as it is - its words unchanged, only its markdown
   // made HTML (headings, paragraphs, numbered lists, bold, the rule) - the user: "שהבאנר יוביל לרישיון במלל שלו" (22.11.2026)
   s = s.replace('__LICENSE_HTML__', () => licenseHtml(read(path.join(root, 'LICENSE.md'))));

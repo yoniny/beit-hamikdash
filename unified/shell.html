@@ -24,10 +24,13 @@
     --topbar-h:56px;
     /* the choice screen's own colours: an evening picture (palette ב), and what stands on it. They are variables, as the store's design
        check asks (DESIGN_GUIDE.md: no literal colours in the rules; 11.11.2026 - the store refused the update because of them). */
-    --tm-night:#160f0a;--tm-title:#f8e6bc;--tm-gold:#f2d48a;--tm-warn:#ffb19d;
+    --tm-night:#120c08;--tm-title:#f8e6bc;--tm-gold:#f2d48a;--tm-warn:#ffb19d;
     --tm-ink:#f0e4c8;--tm-ink-soft:#e0d0ae;--tm-ink-dim:#c4b28c;--tm-ink-note:#f0e4c8;
     --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-solid:rgb(42,32,22);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
     --tm-shade-title:rgba(0,0,0,.8);--tm-shade-card:rgba(8,5,2,.5);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(8,5,2,.5);
+    /* HOME_800: האור שנשפך מן הפתח, קווי הזהב והצל שעל התמונה */
+    --hm-n0:rgba(18,12,8,0);--hm-n3:rgba(18,12,8,.3);--hm-n5:rgba(18,12,8,.55);--hm-edge:rgba(201,168,76,.7);--hm-line:rgba(201,168,76,.34);
+    --hm-l0:rgba(248,222,160,0);--hm-l05:rgba(248,222,160,.055);--hm-l1:rgba(248,222,160,.11);--hm-l2:rgba(248,222,160,.2);--hm-l3:rgba(248,222,160,.3);--hm-focus:#fff3cf;--hm-r1:4px;--hm-r2:2px;
     --tm-sel:rgba(128,128,128,.4);   /* SELECT_501: צבע הסימון - אפור כמו בוורד, ולא הכחול של הדפדפן */
   }
   html,body{user-select:none;-webkit-user-select:none}
@@ -36,106 +39,115 @@
   html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-main);font-size:var(--font-size-base);line-height:var(--line-height);direction:rtl}
   html,body{background:var(--tm-body);color:var(--tm-bar-ink)}
 
-  /* the choice screen: its own bar (as the houses' bar), the picture of the house, two big buttons */
-  #home{position:fixed;inset:0;z-index:2;transition:opacity .25s}
-  #home.off{opacity:0;pointer-events:none}
-  /* NEWS_OVER_UPD_701: הסרגל מעל החלונות ("מה חדש" והרישיון, 6), כדי שתשובת בדיקת העדכון וחלונית המשוב הנפתחות ממנו לא ייעלמו מאחוריהם.
-     והרקע של שתיהן אטום (--tm-card-solid): על רקע שקוף מעט נראו מילות החלון שמאחור בין המילים שלהן */
-  header.topbar{
-    position:absolute;top:0;left:0;right:0;z-index:7;height:var(--topbar-h);
-    background:var(--tm-bar);border-bottom:1px solid var(--tm-bar-line);
-    box-shadow:0 1px 0 var(--tm-bar-btn);
-    padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    font-family:var(--font-ui);user-select:none
-  }
-  header.topbar .title{min-width:0;font-size:16px;font-weight:600;color:var(--tm-bar-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  header.topbar #version{font-size:12px;color:var(--tm-bar-dim);white-space:nowrap;opacity:.9}
-  #scene{position:absolute;top:var(--topbar-h);left:0;right:0;bottom:0;overflow:hidden;background:var(--tm-night)}
-  #scene > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #pick{
-    position:absolute;left:0;right:0;bottom:6%;z-index:2;
-    display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 16px
-  }
-  /* PICK_FIT_472 (the scan of 4.7.1: in a window of 800 x 600 with Otzaria's reading size 36 the heading "בית המקדש" rose under the top
-     bar - the block grows upward from its foot): its letters follow the reading size, but none is larger than a share of the window's
-     height (vh) - at the usual sizes nothing changes, in a short window with big letters the block fits under the bar */
-  #pick h1{
-    font-family:var(--font-main);font-weight:700;font-size:min(2.1rem,7vh);line-height:1.2;color:var(--tm-title);
-    text-shadow:0 2px 14px var(--tm-shade-title)
-  }
-  #pick .row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
-  .house{
-    width:300px;max-width:42vw;min-height:116px;padding:18px 20px;border-radius:var(--radius-lg);cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
-    background:var(--tm-card);border:1.5px solid var(--color-primary);color:var(--tm-ink);
-    box-shadow:0 10px 30px var(--tm-shade-card);backdrop-filter:blur(3px);
-    font-family:var(--font-main);transition:background .15s,transform .15s,box-shadow .15s
-  }
-  .house:hover,.house:focus-visible{background:var(--tm-card-hover);transform:translateY(-2px);box-shadow:0 14px 34px var(--tm-shade-hover);outline:none}
-  .house .name{font-size:min(1.65rem,5.2vh);font-weight:700;color:var(--tm-gold);line-height:1.15}
-  .house .sub{font-size:min(1rem,3.4vh);color:var(--tm-ink-soft);line-height:1.35}
-  .house .back{font-family:var(--font-ui);font-size:min(0.78rem,2.6vh);color:var(--tm-ink-dim);opacity:0;transition:opacity .2s}
-  .house.visited .back{opacity:1}
-  #rights{margin:2px 0 0;padding:8px 18px;border-radius:var(--radius-lg);font-family:var(--font-main);font-size:min(1.12rem,3.6vh);line-height:1.4;color:var(--tm-ink);background:var(--tm-card);border:1.5px solid var(--color-primary);text-align:center;box-shadow:0 6px 20px var(--tm-shade-card)}
-  #rights b{font-size:min(1.45rem,4.6vh);font-weight:800;color:var(--tm-gold);margin-inline-end:6px}
-  @media(max-width:640px){#rights{font-size:min(.98rem,3.6vh)}#rights b{font-size:min(1.2rem,4.6vh)}}
-  #rights{cursor:pointer}
-  #rights:hover,#rights:focus-visible{background:var(--tm-card-hover);outline:none}
+  /* HOME_800 (יוני, 29–30.12.2026: ״עיצוב מחדש של מסך הבחירה כולל כל המתגים״; ״שיהיה המילה האחרונה, שיגרה להיכנס לשם״; ״יש מספיק אנשים שלא נכנסים להגדרות״; 537: ״דוגמא 2 אבל תשדרג
+     קצת את מתגי ההגדרות שיהיו יותר ברורים, וגם את כל הזכויות שמורות… יותר גדול״; העיצוב - פייבל): אולם חשוך, ובו פתח אחד גדול שדרכו רואים את הבית; שמות הבתים באותיות גדולות, וקו זהב מוביל
+     מן השם אל הפתח; בלחיצה הפתח גדל, ונכנסים דרכו. ההגדרות אינן בחלון: הן עומדות תמיד על המסך. כל המידות לפי גודל החלון (em של ‎#home), וגודל הקריאה של אוצריא רק מגביל אותן */
+  #home{position:fixed;inset:0;z-index:2;overflow:hidden;background:var(--tm-night);color:var(--tm-ink);font-family:var(--font-ui);font-size:clamp(.42rem,min(2.2vh,1.34vw),1.3rem);line-height:1.5;
+    transition:opacity .25s,visibility 0s;--pt:9vh;--pb:10.5vh;--px:5.6vw;--cx:5vw;--pw:min(46vw,82vh);--cw:min(36vw,30em);--lead:0px}
+  #home.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+  #home button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+  #home svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  #home :focus{outline:none}
+  #home :focus-visible{outline:2px solid var(--hm-focus);outline-offset:3px}
+  #home .wall{position:absolute;inset:0;background:radial-gradient(ellipse 60% 75% at 28% 58%,var(--hm-l1) 0,var(--hm-l05) 45%,var(--hm-l0) 100%);transition:opacity .3s}
+  /* הפתח */
+  #portal{position:absolute;left:var(--px);top:var(--pt);bottom:var(--pb);width:var(--pw);transform-origin:0 0;will-change:transform}
+  #portal .frame{position:absolute;inset:-11px -11px 0 -11px;border:1px solid var(--hm-line);border-bottom:0;transition:opacity .2s}
+  #portal .pane{position:absolute;inset:0;overflow:hidden;background:var(--tm-night);border:1px solid var(--hm-edge);border-bottom:0}
+  #portal .pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transform-origin:50% 55%;opacity:0;transition:opacity .7s ease,transform 7s cubic-bezier(.2,.6,.2,1)}
+  #portal .pane img.on{opacity:1;transform:scale(1.06)}
+  #portal .pane::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,var(--hm-n5),var(--hm-n0) 16%,var(--hm-n0) 82%,var(--hm-n3))}
+  #portal .sill{position:absolute;left:-30px;right:-30px;bottom:-1px;height:2px;background:var(--tm-gold);transition:opacity .2s}
+  #portal .spill{position:absolute;left:-64px;right:-64px;top:100%;height:var(--pb);pointer-events:none;transition:opacity .2s;background:linear-gradient(to bottom,var(--hm-l3),var(--hm-l1) 50%,var(--hm-l0));
+    clip-path:polygon(64px 0,calc(100% - 64px) 0,100% 100%,0 100%)}
+  /* הטור */
+  #pick{position:absolute;top:0;bottom:0;inset-inline-start:var(--cx);width:var(--cw);display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--pt) - .5em) 0 calc(var(--pb) - 2.6em);transition:opacity .25s}
+  #pick h1{display:flex;align-items:center;gap:.6em;font-family:var(--font-main);font-weight:700;font-size:1.8em;line-height:1.2;color:var(--tm-gold);margin:.3em 0 .35em}
+  #pick h1::after{content:"";flex:1;height:1px;background:var(--hm-line)}
+  /* הבתים: שורה של אותיות, עמוד זהב בצידה, וקו שמוביל אל הפתח */
+  #home .house{position:relative;display:block;width:100%;padding:.85em 1.3em .85em 0;border-bottom:1px solid var(--color-outline)}
+  .house::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--tm-gold);transform:scaleY(0);transform-origin:50% 0;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+  .house::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--hm-l2),var(--hm-l05) 55%,var(--hm-l0));opacity:0;transition:opacity .4s}
+  .house>*{position:relative;z-index:1}
+  .house .name{display:block;width:max-content;font-family:var(--font-main);font-weight:700;font-size:3.7em;line-height:1.08;color:var(--tm-title);opacity:.46;transform:scale(.86);transform-origin:100% 60%;transition:opacity .35s,transform .4s cubic-bezier(.2,.7,.2,1)}
+  .house .sub{display:block;font-family:var(--font-main);font-size:1.12em;line-height:1.35;color:var(--tm-ink-soft);opacity:.62;transition:opacity .35s}
+  .house .back{display:none;margin-top:.15em;font-size:.8em;color:var(--tm-gold)}
+  .house.visited .back{display:block}
+  .house .back::before{content:"";display:inline-block;width:.42em;height:.42em;background:var(--color-primary);margin-inline-end:.5em;vertical-align:.1em}
+  #home .house .enter{position:absolute;inset-inline-end:.3em;top:.85em;height:4em;display:flex;align-items:center;gap:.55em;font-size:.95em;font-weight:600;color:var(--tm-gold);opacity:0;transform:translateX(10px);transition:opacity .3s,transform .3s}
+  #home .house .lead{position:absolute;inset-inline-start:100%;top:2.8em;width:var(--lead);height:1px;background:var(--tm-gold);transform:scaleX(0);transform-origin:100% 50%;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+  .house.sel::before,.house.sel .lead{transform:none!important}
+  .house.sel::after,.house.sel .name,.house.sel .sub,#home .house.sel .enter{opacity:1}
+  .house.sel .name,#home .house.sel .enter{transform:none}
+  #home .house:focus-visible{outline-offset:-2px}
+  /* ההגדרות: שם, הסבר קצר ומתג. כל השורה לחיצה */
+  #prefs{position:relative;margin-top:.9em}
+  #prefs[hidden],#prefs [hidden]{display:none!important}
+  #prefs h2{display:flex;align-items:center;gap:.7em;font-family:var(--font-main);font-size:1.14em;font-weight:700;line-height:1.25;color:var(--tm-gold)}
+  #prefs h2::after{content:"";flex:1;height:1px;background:var(--hm-line)}
+  .pref{position:relative;display:flex;align-items:center;gap:.8em;min-height:2.8em;padding:.22em .7em;border-bottom:1px solid var(--color-outline)}
+  #uni-bar-web.pref{border-bottom:0}
+  label.pref{cursor:pointer}
+  label.pref:hover,label.pref:focus-within{background:linear-gradient(to right,var(--hm-l1),var(--hm-l05))}
+  label.pref.na{cursor:default}
+  label.pref.na:hover{background:none}
+  .pref input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .pref .t{flex:1;min-width:0;line-height:1.28}
+  .pref .t b{display:block;font-size:1em;font-weight:600}
+  .pref .t em{font-style:normal;font-weight:400;font-size:.78em;color:var(--tm-gold);margin-inline-start:.35em}
+  .pref .t small{display:block;font-size:.82em;color:var(--tm-ink-dim)}
+  .pref .st{flex:0 0 auto;display:inline-flex;align-items:center;gap:.4em;font-size:.9em;font-weight:600;color:var(--tm-ink-dim);white-space:nowrap}
+  .pref .st i{font-style:normal}
+  .pref .st .a,.pref .st .x,.pref input:checked~.st .z,.pref.na .st .z{display:none}
+  .pref input:checked~.st .a{display:inline;color:var(--tm-gold)}
+  .pref.na .st .x{display:inline-flex;align-items:center;gap:.4em}
+  .pref.na .st .a{display:none!important}
+  .pref.na .t b{color:var(--tm-ink-dim)}
+  .pref .sw{position:relative;flex:0 0 auto;width:2.9em;height:1.5em;border:1.5px solid var(--hm-edge);border-radius:var(--hm-r1);background:var(--hm-n5);transition:background .2s,border-color .2s}
+  .pref .sw::after{content:"";position:absolute;top:3px;bottom:3px;inset-inline-start:3px;width:1.05em;border-radius:var(--hm-r2);background:var(--tm-ink-dim);transition:transform .2s cubic-bezier(.3,.7,.2,1),background .2s}
+  .pref.na .sw{display:none}
+  label.pref:hover .sw{border-color:var(--tm-gold)}
+  .pref input:checked~.sw{background:var(--color-primary);border-color:var(--tm-gold)}
+  .pref input:checked~.sw::after{background:var(--color-on-primary);transform:translateX(calc(-1.85em + 9px))}
+  .pref input:focus-visible~.sw{outline:2px solid var(--hm-focus);outline-offset:2px}
+  /* בדיקת העדכונים (unified/update-check.js): הכפתור בשורת הגרסה, והתשובה בפס שמעליה */
+  #home #tm-upd,#home #tm-upd-get{display:inline-flex;align-items:center;gap:.5em;padding:.25em .85em;border:1px solid var(--hm-edge);border-radius:var(--hm-r2);font-size:.9em;font-weight:600;color:var(--tm-gold);white-space:nowrap}
+  #home #tm-upd:hover,#home #tm-upd:focus-visible{background:var(--hm-l1);border-color:var(--tm-gold)}
+  #home #tm-upd[disabled],#home #tm-upd-get[disabled]{opacity:.6;cursor:default}
+  #tm-upd svg{width:1em;height:1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #tm-upd-pop{position:absolute;inset-inline:0;bottom:calc(100% + .2em);z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:.5em .9em;padding:.7em .9em;padding-inline-end:2.8em;background:var(--tm-card-solid);border:1px solid var(--color-primary);
+    border-radius:var(--hm-r1);box-shadow:0 10px 28px var(--tm-shade-note);color:var(--tm-ink-note);font-size:.92em;line-height:1.5;user-select:text}
+  #tm-upd-pop[hidden]{display:none}
+  #tm-upd-pop .out a{color:var(--tm-gold)}
+  #home #tm-upd-pop .x{position:absolute;top:.5em;inset-inline-end:.6em;width:1.6em;height:1.6em;text-align:center;line-height:1.6;color:var(--tm-ink-dim)}
+  #home #tm-upd-pop .x:hover{color:var(--tm-ink)}
+  #home #tm-upd-get{background:var(--color-primary);color:var(--color-on-primary)}
+  /* פס אור אחד שעובר על ההגדרות, פעם אחת בלבד, כשהעכבר נח */
+  #prefs .shine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  #prefs .shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;opacity:0;transform:translateX(-110%);background:linear-gradient(to right,var(--hm-l0),var(--hm-l3),var(--hm-l0))}
+  #prefs.glint .shine::after{opacity:1;transform:translateX(300%);transition:transform 1.4s cubic-bezier(.4,.1,.5,1),opacity .2s}
+  /* שורת הזכויות: גדולה, בין שני קווי זהב. לחיצה פותחת את הרישיון */
+  #home #rights{display:flex;align-items:baseline;flex-wrap:wrap;gap:.1em .8em;width:100%;margin-top:.8em;padding:.45em .7em;border-top:1px solid var(--hm-edge);border-bottom:1px solid var(--hm-edge);background:linear-gradient(to right,var(--hm-l05),var(--hm-l1));color:var(--tm-ink);transition:background .2s}
+  #home #rights:hover{background:var(--hm-l2)}
+  #rights b{font-family:var(--font-main);font-size:1.42em;font-weight:700;line-height:1.2;color:var(--tm-title)}
+  #rights u{text-underline-offset:.2em;font-weight:600;color:var(--tm-gold)}
+  /* הכניסה: הפתח גדל עד שהוא ממלא את המסך; הבית נטען כבר מן הלחיצה, ונגלה אחרי שליש שנייה */
+  html.tm-enter #home.off{transition:opacity .22s .34s,visibility 0s .56s}
+  html.tm-enter iframe.house-frame{transition:opacity .22s .34s}
+  html.tm-enter #portal{transition:transform .42s cubic-bezier(.55,0,.85,.5)}
+  html.tm-enter #pick,html.tm-enter #home .wall,html.tm-enter #portal .frame,html.tm-enter #portal .sill,html.tm-enter #portal .spill{opacity:0}
+  /* הכלים שבראש הטור: ״מה חדש״ ו״משוב״ - מילה וקו */
+  header.topbar{position:relative;z-index:7;display:flex;align-items:center;gap:1.5em;min-height:2em;font-family:var(--font-ui);user-select:none}
+  header.topbar .grp[hidden]{display:none}
+  #home .word{position:relative;display:inline-flex;align-items:center;gap:.45em;padding:.3em 0;font-size:.95em;font-weight:600;color:var(--tm-ink-soft)}
+  .word::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--tm-gold);transform:scaleX(0);transform-origin:100% 50%;transition:transform .3s}
+  .word:hover::after,.word:focus-visible::after,.word.new::after,.word[aria-expanded="true"]::after{transform:none}
+  #home .word.new{color:var(--tm-gold)}
+  .word.new::before{content:"";width:.45em;height:.45em;background:var(--color-primary)}
   #lic{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-main);font-size:min(0.95rem,3.2vh,4vw);line-height:1.65}
   #lic[hidden]{display:none}
-  /* BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the switch of the VR and, in the one-file
-     HTML, the update check stand in this bar, at its left beside "מה חדש" and the version - always in sight (until 4.7.1: in the bar at
-     the foot of the screen). The bar keeps one line of a fixed size, as the houses' bar (DESIGN_GUIDE.md: px only in a top bar's
-     selector): Otzaria's reading size does not grow it (the button "מה חדש" grows with it up to 15 px). A narrower window gets shorter
-     labels, then signs only (their full names stay in their titles). */
-  header.topbar .tb-l{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-  header.topbar .tb-l .grp{display:flex;align-items:center}
-  header.topbar .tb-l .grp[hidden]{display:none}
-  header.topbar #news-btn{font-family:var(--font-ui);font-size:min(0.82rem,15px);font-weight:600;padding:4px 14px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
-  header.topbar #news-btn:hover,header.topbar #news-btn:focus-visible{filter:brightness(1.12);outline:none}
-  header.topbar .ls,header.topbar .lm{display:none}
-  /* the two are pills, as the houses' bar buttons (index.html header.topbar .tm-topbtn) */
-  header.topbar label.sw,header.topbar #tm-upd{
-    display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
-    background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);
-    font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s
-  }
-  header.topbar label.sw{position:relative;padding:0 12px 0 10px}
-  header.topbar label.sw:hover{background:var(--tm-card-hover)}
-  header.topbar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-  header.topbar label.sw .knob{position:relative;flex:0 0 auto;width:30px;height:17px;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
-  header.topbar label.sw .knob::after{content:"";position:absolute;top:2.5px;inset-inline-start:2.5px;width:12px;height:12px;border-radius:50%;
-    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
-  header.topbar label.sw input:checked + .knob{background:var(--color-primary)}
-  header.topbar label.sw input:checked + .knob::after{inset-inline-start:15.5px;background:var(--color-on-primary)}
-  header.topbar label.sw input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
-  header.topbar label.sw small{font-size:11px;font-weight:400;color:var(--tm-bar-dim)}
-  header.topbar label.sw.na{cursor:default;opacity:0.55}
-  header.topbar label.sw.na:hover{background:var(--tm-bar-btn)}
-  header.topbar #tm-upd:hover,header.topbar #tm-upd:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
-  header.topbar #tm-upd[disabled]{opacity:0.6;cursor:default}
-  header.topbar #tm-upd svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  /* the update check's answer (unified/update-check.js): a small window under the bar, at its left end - the bar keeps its one line */
-  header.topbar #tm-upd-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:max-content;max-width:min(30em,calc(100vw - 16px));
-    display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 14px 10px 40px;box-sizing:border-box;
-    background:var(--tm-card-solid);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
-    color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default;user-select:text}
-  header.topbar #tm-upd-pop[hidden]{display:none}
-  header.topbar #tm-upd-pop .out a{color:var(--tm-gold)}
-  header.topbar #tm-upd-pop .x{position:absolute;top:7px;left:9px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--color-primary);
-    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:11px var(--font-ui);line-height:1;cursor:pointer}
-  header.topbar #tm-upd-pop .x:hover,header.topbar #tm-upd-pop .x:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
-  header.topbar #tm-upd-get{height:28px;padding:0 14px;border-radius:var(--radius-pill);border:0;background:var(--color-primary);color:var(--color-on-primary);
-    font:600 12.5px var(--font-ui);cursor:pointer;white-space:nowrap}
-  header.topbar #tm-upd-get:hover,header.topbar #tm-upd-get:focus-visible{filter:brightness(1.12);outline:none}
-  header.topbar #tm-upd-get[disabled]{opacity:0.6;cursor:default}
-  /* FEEDBACK_BAR_501 (יוני, 9.12.2026: ״יש מקום לכפתור משוב בסרגל השקיח?״ - ״כמו דיווח שמגיע אלי, למייל דרך ספרית אוצריא״): באוצריא
-     בלבד. כפתור כמו של בדיקת העדכונים, ומתחת לסרגל טופס קטן: הסוג, הטקסט, ״שליחה״ (feedback.report של אוצריא) */
-  header.topbar #tm-fb{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
-    background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s}
-  header.topbar #tm-fb:hover,header.topbar #tm-fb:focus-visible,header.topbar #tm-fb[aria-expanded="true"]{background:var(--color-primary);color:var(--color-on-primary);outline:none}
-  header.topbar #tm-fb svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  header.topbar #tm-fb-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:min(28em,calc(100vw - 16px));max-height:calc(100vh - 90px);box-sizing:border-box;
+  /* FEEDBACK_BAR_501 (יוני, 9.12.2026: ״כמו דיווח שמגיע אלי, למייל דרך ספרית אוצריא״): באוצריא בלבד. מתחת לכפתור ״משוב״ - טופס קטן: הסוג, הטקסט, ״שליחה״ (feedback.report של אוצריא) */
+  header.topbar #tm-fb-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:7;width:min(28em,calc(100vw - 16px));max-height:calc(91vh - 50px);box-sizing:border-box;
     display:flex;flex-direction:column;overflow:hidden;direction:rtl;text-align:right;font:13px/1.5 var(--font-ui);color:var(--tm-ink);
     background:var(--tm-card-solid);border:1px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 10px 28px var(--tm-shade-note)}
   header.topbar #tm-fb-pop[hidden]{display:none}
@@ -170,23 +182,11 @@
   header.topbar #tm-fb-pop .bad textarea,header.topbar #tm-fb-pop .bad .ml{border-color:var(--tm-warn)}
   header.topbar #tm-fb-pop .ft{display:flex;flex-direction:column;gap:7px;padding:11px 16px 12px;border-top:1px solid var(--color-outline);background:var(--color-surface-container)}
   header.topbar #tm-fb-pop .st{font-size:11.5px;color:var(--tm-ink-dim);text-align:center}
-  header.topbar #tm-fb-pop .go{height:36px;padding:0 18px;border-radius:var(--radius-md);border:0;background:var(--color-primary);color:var(--color-on-primary);font:700 13.5px/1 var(--font-ui);cursor:pointer}
+  header.topbar #tm-fb-pop .go{height:36px;padding:0 18px;border-radius:var(--radius-md);border:0;background:var(--color-primary);color:var(--color-on-primary);font:700 13.5px/1 var(--font-ui);text-align:center;cursor:pointer}
   header.topbar #tm-fb-pop .x:hover,header.topbar #tm-fb-pop .x:focus-visible,header.topbar #tm-fb-pop .kinds button:hover{color:var(--tm-ink);outline:none}
   header.topbar #tm-fb-pop .kinds button:focus-visible{outline:2px solid var(--color-primary);outline-offset:1px}
   header.topbar #tm-fb-pop .go:hover,header.topbar #tm-fb-pop .go:focus-visible{filter:brightness(1.12);outline:none}
   header.topbar #tm-fb-pop .go[disabled]{opacity:0.6;cursor:default}
-  @media(max-width:720px){header.topbar #tm-fb .lbl{display:none}header.topbar #tm-fb{padding:0 9px}}
-  @media(max-width:900px){header.topbar label.sw .lf{display:none}header.topbar label.sw .lm{display:inline}}
-  @media(max-width:720px){header.topbar label.sw small{display:none}header.topbar #tm-upd .lbl{display:none}header.topbar #tm-upd{padding:0 9px}}
-  @media(max-width:600px){
-    header.topbar{padding:0 10px;gap:8px}
-    header.topbar .title{font-size:14px}
-    header.topbar .tb-l{gap:7px}
-    header.topbar #news-btn{padding:4px 11px}
-    header.topbar #news-btn .lf{display:none}
-    header.topbar #news-btn .ls{display:inline}
-    header.topbar label.sw,header.topbar #tm-upd{height:30px}
-  }
   #news{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-ui);font-size:min(0.9rem,3.1vh,3.9vw);line-height:1.6}
   #news[hidden]{display:none}
   #news > h2{flex:0 0 auto;font-family:var(--font-main);font-size:1.55em;line-height:1.3;color:var(--tm-gold);margin:0 0 8px}
@@ -220,77 +220,28 @@
   #lic .foot span{font-size:0.8em;color:var(--tm-ink-dim)}
   #lic button{font-family:var(--font-ui);font-size:0.9em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
   #lic button:hover,#lic button:focus-visible{filter:brightness(1.12);outline:none}
-  @media(max-width:640px){
-    #pick h1{font-size:min(1.6rem,7vh)}
-    #pick .row{flex-direction:column;align-items:center;gap:12px}
-    .house{width:min(320px,86vw);max-width:none;min-height:92px;padding:12px 16px}
-    .house .name{font-size:min(1.35rem,5.2vh)}
-  }
-  @media(max-height:520px){#pick{bottom:3%;gap:10px}#pick h1{font-size:min(1.4rem,7vh)}.house{min-height:80px;padding:10px 14px}}
-
-  /* 2.0.2: the one-time note about the unified plugin (the user: "במסך הבחירה באופן חד פעמי! הסבר על האיחוד של התוסף").
-     Its text follows the reader's font size (--font-size-base: Otzaria hands 16-36, 25 by default; DESIGN_GUIDE.md), but never grows
-     beyond what the window can hold (the vh and vw limits); everything inside is in em of that size, the width too, so the lines break
-     in the same places at every size. The list scrolls inside if it still does not fit, and the button stays in sight. */
-  #uni-note{
-    position:absolute;z-index:5;top:18px;left:50%;transform:translateX(-50%);width:min(47em,calc(100% - 28px));
-    max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;
-    background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);
-    box-shadow:0 14px 40px var(--tm-shade-note);padding:16px 20px 14px;color:var(--tm-ink-note);font-family:var(--font-ui);
-    font-size:min(0.8rem,3vh,3.8vw);line-height:1.6
-  }
-  #uni-note[hidden]{display:none}
-  #uni-note h2{flex:0 0 auto;font-family:var(--font-main);font-size:1.55em;line-height:1.3;color:var(--tm-gold);margin-bottom:8px}
-  #uni-note ul{flex:1 1 auto;min-height:0;overflow:auto;list-style:disc;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
-  #uni-note li{flex:0 0 auto}
-  #uni-note b{color:var(--tm-gold)}
-  #uni-note .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
-  #uni-note .foot span{font-size:0.87em;color:var(--tm-ink-dim)}
-  #uni-note button{
-    font-family:var(--font-ui);font-size:0.97em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;
-    background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap
-  }
-  #uni-note button:hover,#uni-note button:focus-visible{filter:brightness(1.12);outline:none}
-  @media(max-width:640px){#uni-note{top:8px;max-height:calc(100% - 16px);padding:12px 14px;font-size:min(0.75rem,3vh,3.8vw)}#uni-note h2{font-size:1.45em}}
   /* a short message at the bottom of the choice screen (the search field's button pressed with no words) */
   #uni-msg{position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(560px,calc(100% - 28px));
     background:var(--tm-card-msg);border:1px solid var(--color-primary);border-radius:var(--radius-md);padding:8px 14px;
     color:var(--tm-ink-note);font-family:var(--font-ui);font-size:min(0.75rem,3vh,3.8vw);line-height:1.5;text-align:center}
   #uni-msg[hidden]{display:none}
 
-  /* 2.0.18 (the user, 17.11.2026: "כל הוספ[ות] כפתורים... שקיימים כבר תן למשתמש אפשרות לביטול שלהם מתוך התוסף. מקום השליטה יהיה במסך
-     הבחירה סרגל קשיח משלו... במקום זה יהיה גם כפתור בדיקת העדכונים ולא כמו שהוא עכשיו בתוך התפריט"; "אני מתכוון להגדרות בתוך
-     אוצריא, כמו הוספת פקדים"; "בהגדרות יש 'כפתורים באוצריא' — אפשר להסתיר כל כפתור שהתוסף מוסיף לאוצריא בנפרד, בלי לבטל הרשאה"):
-     THE CHOICE SCREEN'S OWN BAR, at its foot. In Otzaria - "כפתורים באוצריא": a switch for each button the plugin puts into
-     Otzaria (the switch writes the plugin's storage; the button's `when` in the manifest reads it, and Otzaria hides or shows it at once,
-     the plugin open or not - no permission is touched). In the one-file HTML - "בדיקת עדכונים" (unified/update-check.js; until 2.0.17 at
-     the end of each house's menu). Elsewhere (the plugin's page in a browser) - no bar. */
-  :root{--uni-bar-h:2.05rem}   /* BAR_NARROW_460 (the user 26.11.2026: "תצר קצת את הסרגל - לא נשאר מקום לסרגל הבחירה"): was 2.9rem */
-  /* BAR_TOP_472: the VR's switch and the update check went up to the top bar; this bar holds "כפתורים באוצריא" (in Otzaria only), and
-     hides where it is empty (the script below) */
-  #uni-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;min-height:var(--uni-bar-h);
-    background:var(--tm-bar);border-top:1px solid var(--tm-bar-line);box-shadow:0 -1px 0 var(--tm-bar-btn);
-    color:var(--tm-bar-ink);font-family:var(--font-ui);font-size:min(0.64rem,2.1vh,2.7vw);line-height:1.25;
-    display:flex;align-items:center;justify-content:center;gap:0.5em 1.4em;flex-wrap:wrap;padding:0.18em 0.8em;user-select:none}
-  #uni-bar[hidden],#uni-bar .grp[hidden]{display:none}
-  #uni-bar .grp{display:flex;align-items:center;gap:0.4em 1.2em;flex-wrap:wrap;justify-content:center}
-  #uni-bar .lbl{font-weight:600;color:var(--tm-bar-dim)}
-  #uni-bar label.sw{position:relative;display:inline-flex;align-items:center;gap:0.5em;cursor:pointer}
-  #uni-bar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-  #uni-bar .knob{position:relative;flex:0 0 auto;width:2.3em;height:1.25em;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
-  #uni-bar .knob::after{content:"";position:absolute;top:0.17em;inset-inline-start:0.17em;width:0.91em;height:0.91em;border-radius:50%;
-    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
-  #uni-bar input:checked + .knob{background:var(--color-primary)}
-  #uni-bar input:checked + .knob::after{inset-inline-start:1.22em;background:var(--color-on-primary)}
-  #uni-bar input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
-  #uni-bar label.sw.na{cursor:default;opacity:0.55}
-  #uni-bar small{font-size:0.9em;color:var(--tm-bar-dim)}
-  html.uni-bar-on #pick{bottom:calc(6% + var(--uni-bar-h))}
-  html.uni-bar-on #uni-msg{bottom:calc(14px + var(--uni-bar-h))}
-  html.uni-bar-on #uni-note{max-height:calc(100% - 36px - var(--uni-bar-h))}
-  /* a small window with a big reading font: the title of the screen is in the bar above it, the houses come down */
-  @media(max-width:640px) and (max-height:700px){html.uni-bar-on #pick{bottom:calc(2% + var(--uni-bar-h))}html.uni-bar-on #pick h1{display:none}}
-
+  /* חלון נמוך: נשארים שם ההגדרה והמתג */
+  @media(max-height:560px){.pref .t small{display:none}.pref{min-height:2.3em}}
+  /* חלון צר (טלפון): הפתח למעלה, והטור מתחתיו */
+  @media(max-width:640px){
+    #home{font-size:clamp(.45rem,min(1.88vh,3.9vw),1.2rem);--px:5vw;--cx:5vw;--pt:3.4em;--pb:0px}
+    #portal{right:var(--px);width:auto;bottom:auto;height:25vh}
+    #portal .spill{height:3em;left:-20px;right:-20px;clip-path:polygon(20px 0,calc(100% - 20px) 0,100% 100%,0 100%)}
+    #portal .sill{left:-10px;right:-10px}
+    #pick{inset-inline-end:var(--cx);width:auto;padding:.8em 0 1em;justify-content:flex-start}
+    #pick h1{margin-top:calc(25vh + 1.4em)}
+    #home .house .name{font-size:2.6em}
+    #home .house .enter{height:2.9em}
+    .house .lead{display:none}
+    #rights{margin-top:auto}
+  }
+  @media(prefers-reduced-motion:reduce){#home *,#home *::before,#home *::after{transition-duration:.01s!important;transition-delay:0s!important}#portal .pane img.on{transform:none}#prefs.glint .shine::after{opacity:0}}
   /* the houses: each in its own frame, both kept alive while the plugin is open */
   iframe.house-frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;z-index:1;
     background:var(--tm-body);visibility:hidden;opacity:0;transition:opacity .25s}
@@ -329,12 +280,23 @@
 </head>
 <body>
 <div id="home">
-  <header class="topbar"><div class="title">בית המקדש</div><div class="tb-l">
-    <div class="grp" id="uni-bar-vr" hidden>
-      <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בסרגל הכלים שבתחתית כל בית הכפתור ״משקפת״. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr" aria-label="מציאות מדומה — VR (ניסיוני)"><span class="knob" aria-hidden="true"></span><span><span class="lf">מציאות מדומה — VR</span><span class="lm">VR</span> <small>(ניסיוני)</small></span></label>
+  <div class="wall"></div>
+  <div id="portal" aria-hidden="true"><span class="frame"></span><span class="spill"></span><div class="pane"><img data-h="rishon" alt="" src="__HOME_RISHON__"><img data-h="sheni" alt="" src="__HOME_SHENI__"></div><span class="sill"></span></div>
+    <div id="news" role="dialog" aria-modal="true" aria-label="מה חדש בגרסה __PLUGIN_VERSION__" hidden>
+      <h2>מה חדש בגרסה __PLUGIN_VERSION__</h2>
+      <div class="body">__UNIFIED_NEWS_HTML__</div>
+      <div class="foot"><span>אפשר לפתוח שוב בכפתור ״מה חדש״ שבראש המסך הזה.</span><button type="button" id="news-close">סגירה</button></div>
     </div>
-    <div class="grp" id="uni-bar-fb" hidden>
-      <button type="button" id="tm-fb" aria-haspopup="dialog" aria-controls="tm-fb-pop" title="שליחת הערה למפתח התוסף, דרך אוצריא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span class="lbl">משוב</span></button>
+    <div id="lic" role="dialog" aria-modal="true" aria-label="רישיון ותנאי שימוש" hidden>
+      <div class="body">__LICENSE_HTML__</div>
+      <div class="foot"><span>הרישיון המלא נמצא גם במאגר: github.com/yoniny/beit-hamikdash</span><button type="button" id="lic-close">סגירה</button></div>
+    </div>
+    <div id="uni-msg" role="status" hidden></div>
+  <main id="pick">
+    <header class="topbar">
+      <button type="button" id="news-btn" class="word new" aria-haspopup="dialog" aria-controls="news">מה חדש</button>
+      <div class="grp" id="uni-bar-fb" hidden>
+        <button type="button" id="tm-fb" class="word" aria-haspopup="dialog" aria-controls="tm-fb-pop" title="שליחת הערה למפתח התוסף, דרך אוצריא">משוב</button>
       <div id="tm-fb-pop" role="dialog" aria-labelledby="tm-fb-t" hidden>
         <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span><div class="tt"><b id="tm-fb-t">משוב למפתח</b><small>כל דיווח נקרא. אם צריך תשובה, היא תבוא במייל.</small></div><button type="button" class="x" title="סגירה" aria-label="סגירה">✕</button></div>
         <div class="bd">
@@ -344,57 +306,29 @@
         </div>
         <div class="ft"><button type="button" class="go">שליחה</button><span class="st" aria-live="polite">אוצריא תציג את ההודעה לאישור לפני השליחה.</span></div>
       </div>
-    </div>
-    <div class="grp" id="uni-bar-web" hidden></div>
-    <button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news"><span class="lf">מה חדש בגרסה __PLUGIN_VERSION__</span><span class="ls">מה חדש</span></button><span id="version">v__PLUGIN_VERSION__</span>
-  </div></header>
-  <div id="scene">
-__BACKGROUND_SVG__
-    <div id="uni-note" role="dialog" aria-labelledby="uni-note-t" hidden>
-      <h2 id="uni-note-t">התוסף אוחד: שני בתי המקדש בתוסף אחד</h2>
-      <ul>
-        <li><b>בית ראשון ובית שני — בתוסף אחד.</b> בוחרים בית במסך הזה. בסרגל העליון של כל בית יש כפתור מעבר לבית האחר וכפתור חזרה למסך הזה, וכל בית נשאר במקום שבו עזבתם.</li>
-        <li><b>חיפוש לפי מילים</b> — בסוף התפריט של כל בית: כותבים מילה מן הפסוק (מלכים א, דברי הימים ב) או מן המשנה ומן הרמב״ם (מידות, הלכות בית הבחירה), ומגיעים אל מקומה במודל.</li>
-        <li class="otz"><b>כפתור בחיפוש של אוצריא</b> — כותבים מילה בשדה החיפוש של אוצריא, לוחצים על כפתור ״בית המקדש״ שבתוך השדה, והתוסף נפתח במקומות שהמילה מדברת בהם.</li>
-        <li class="otz"><b>כפתור בעוד ספרים</b> — לא רק במלכים, בדברי הימים, במידות וברמב״ם: גם במפרשיהם, ביומא, בזבחים, במנחות, בתמיד ובעשרות ספרים נוספים. הכפתור פותח את הבית במקום שהשורה שלפניכם מקושרת אליו.</li>
-        <li>שאר החידושים — בחלון <b>״מה חדש״</b> שנפתח בכל בית.</li>
-      </ul>
-      <div class="foot"><span>ההודעה הזאת מוצגת פעם אחת.</span><button type="button" id="uni-note-ok">הבנתי</button></div>
-    </div>
-    <div id="news" role="dialog" aria-modal="true" aria-label="מה חדש בגרסה __PLUGIN_VERSION__" hidden>
-      <h2>מה חדש בגרסה __PLUGIN_VERSION__</h2>
-      <div class="body">__UNIFIED_NEWS_HTML__</div>
-      <div class="foot"><span>אפשר לפתוח שוב בכפתור ״מה חדש״ שבסרגל העליון.</span><button type="button" id="news-close">סגירה</button></div>
-    </div>
-    <div id="lic" role="dialog" aria-modal="true" aria-label="רישיון ותנאי שימוש" hidden>
-      <div class="body">__LICENSE_HTML__</div>
-      <div class="foot"><span>הרישיון המלא נמצא גם במאגר: github.com/yoniny/beit-hamikdash</span><button type="button" id="lic-close">סגירה</button></div>
-    </div>
-    <div id="uni-msg" role="status" hidden></div>
-    <div id="pick">
-      <h1>בית המקדש</h1>
-      <div class="row">
-        <button type="button" class="house" id="pick-rishon" data-house="rishon">
-          <span class="name">בית ראשון</span>
-          <span class="sub">כפירוש רש״י על ספר מלכים</span>
-          <span class="back">חוזר למקום שבו עזבת</span>
-        </button>
-        <button type="button" class="house" id="pick-sheni" data-house="sheni">
-          <span class="name">בית שני</span>
-          <span class="sub">לפי מסכת מידות והרמב״ם</span>
-          <span class="back">חוזר למקום שבו עזבת</span>
-        </button>
       </div>
-      <button type="button" id="rights" aria-haspopup="dialog" aria-controls="lic" title="פתיחת הרישיון"><b>כל הזכויות שמורות.</b> אין לשנות את התוסף. לפרטים: לחץ</button>
+    </header>
+    <div>
+      <h1>בית המקדש</h1>
+      <div role="group" aria-label="בחירת בית">
+        <button type="button" class="house" id="pick-rishon" data-house="rishon"><span class="name">בית ראשון</span><span class="sub">כפירוש רש״י על ספר מלכים</span><span class="back">חוזר למקום שבו עזבת</span><span class="enter">כניסה<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></span><span class="lead"></span></button>
+        <button type="button" class="house" id="pick-sheni" data-house="sheni"><span class="name">בית שני</span><span class="sub">לפי מסכת מידות והרמב״ם</span><span class="back">חוזר למקום שבו עזבת</span><span class="enter">כניסה<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></span><span class="lead"></span></button>
+      </div>
     </div>
-  </div>
-  <footer id="uni-bar" hidden>
-    <div class="grp" id="uni-bar-otz" hidden>
-      <span class="lbl">כפתורים באוצריא:</span>
-      <label class="sw" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="knob" aria-hidden="true"></span><span>בסרגל הספר</span></label>
-      <label class="sw na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש <small>(מאוצריא 0.9.99)</small></span></label>
-    </div>
-  </footer>
+    <section id="prefs" aria-label="הגדרות" hidden>
+      <span class="shine"></span>
+      <h2>הגדרות</h2>
+      <div class="grp" id="uni-bar-otz" hidden>
+        <label class="pref" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="t"><b>כפתור בסרגל הספר</b><small>מן השורה שלומדים — אל המקום במודל</small></span><span class="st"><i class="a">פועל</i><i class="z">כבוי</i></span><span class="sw" aria-hidden="true"></span></label>
+        <label class="pref na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="t"><b>כפתור בשדה החיפוש</b><small>מחפש את המילה במודל</small></span><span class="st"><i class="x"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>אחרי אוצריא 0.9.99</i></span></label>
+      </div>
+      <div class="grp" id="uni-bar-vr" hidden>
+        <label class="pref" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בסרגל הכלים שבתחתית כל בית הכפתור ״משקפת״. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr"><span class="t"><b>מציאות מדומה <em>ניסיוני</em></b><small>עם משקפת — עומדים בתוך המודל</small></span><span class="st"><i class="a">פועל</i><i class="z">כבוי</i><i class="x"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg><span id="set-vr-na">הדפדפן אינו תומך</span></i></span><span class="sw" aria-hidden="true"></span></label>
+      </div>
+      <div class="pref" id="uni-bar-web" hidden><span class="t"><b id="version">גרסה __PLUGIN_VERSION__</b></span></div>
+    </section>
+    <button type="button" id="rights" aria-haspopup="dialog" aria-controls="lic" title="פתיחת הרישיון"><b>© כל הזכויות שמורות</b><span>אין לשנות את התוסף. לפרטים: <u>לחץ</u></span></button>
+  </main>
 </div>
 <!--__HOUSE_SOURCES__-->
 <div id="first-run" role="status" aria-live="polite" hidden><div class="fr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 6.8V12l3.4 2.1"/></svg><div><b>הפעלה ראשונה אחרי ההתקנה</b><p>הפעם ההכנה ארוכה יותר, עד כדקה, כי כרטיס המסך לומד את הגרסה החדשה.</p><p>זה קורה פעם אחת בלבד. מן הפעם הבאה המודל עולה מהר.</p></div></div></div>
@@ -421,7 +355,6 @@ __BACKGROUND_SVG__
   var subs = { rishon: {}, sheni: {} };    // house -> {event: true}
   var queued = { rishon: [], sheni: [] };  // routed events waiting for the house to subscribe
   var boot = null;
-  var noteMaybe = null;       // 2.0.2: the one-time note's "show if not seen yet" (set below)
 
   function send(h, msg) {
     var f = frames[h];
@@ -910,6 +843,7 @@ __BACKGROUND_SVG__
       f.src = CFG.houses[h].page;
     }
     document.body.appendChild(f);
+    void f.offsetWidth;   // HOME_800: הסגנון ההתחלתי נקבע, כדי שהגילוי של הבית יבוא אחרי שהפתח גדל
     return f;
   }
   function show(to) {
@@ -917,10 +851,10 @@ __BACKGROUND_SVG__
     if (to === current) return;
     current = to;
     if (to === "home") {
+      pick.reset();
       home.classList.remove("off");
-      var b = document.getElementById("pick-" + (HOUSES.filter(function (h) { return frames[h]; })[0] || "rishon"));
+      var b = document.getElementById("pick-" + (lastHouse || HOUSES.filter(function (h) { return frames[h]; })[0] || "rishon"));
       try { b && b.focus({ preventScroll: true }); } catch (_) {}
-      if (noteMaybe) noteMaybe();
       if (newsMaybe) setTimeout(newsMaybe, 400);
     } else {
       if (!frames[to]) firstRun.before(to, function () { frameFor(to); settle(); });   // FIRST_RUN_800
@@ -942,10 +876,43 @@ __BACKGROUND_SVG__
       if (on) { try { f.focus(); } catch (_) {} }
     });
   }
-  var noteClosedAt = 0;   // 2.0.2: when the one-time note was closed by its own button (a double click there must not open the house under it)
-  Array.prototype.forEach.call(document.querySelectorAll(".house"), function (b) {
-    b.addEventListener("click", function () { if (Date.now() - noteClosedAt < 500) return; show(b.getAttribute("data-house")); });
-  });
+  // HOME_800: מסך הבחירה - הבית שעוברים עליו מואר, והתמונה שבפתח מתחלפת; בלחיצה הבית נטען מיד, ובינתיים הפתח גדל עד שהוא ממלא את המסך
+  var pick = (function () {
+    var root = document.documentElement, portal = document.getElementById("portal"), col = document.getElementById("pick"), KEY = "tm.home.last", busy = 0;
+    var each = function (a, f) { Array.prototype.forEach.call(a, f); }, btns = home.querySelectorAll(".house"), imgs = portal.querySelectorAll("img");
+    var on = function (h) { each(btns, function (b) { b.classList.toggle("sel", b.getAttribute("data-house") === h); }); each(imgs, function (m) { m.classList.toggle("on", m.getAttribute("data-h") === h); }); };
+    var lead = function () { var p = portal.getBoundingClientRect(), c = col.getBoundingClientRect(), d = Math.round(c.left - p.right - 11); home.style.setProperty("--lead", (d > 24 ? d : 0) + "px"); };   // הקו שמן השם אל הפתח
+    var reset = function () { busy = 0; root.classList.remove("tm-enter"); portal.style.transform = ""; };
+    var enter = function (h) {
+      if (busy) return;
+      on(h);
+      try { localStorage.setItem(KEY, h); } catch (_) {}
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches) { show(h); return; }
+      var r = portal.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = Math.max(W / r.width, H / r.height) * 1.04;
+      busy = setTimeout(reset, 1000);
+      root.classList.add("tm-enter");
+      portal.style.transform = "translate(" + ((W - r.width * k) / 2 - r.left) + "px," + ((H - r.height * k) / 2 - r.top) + "px) scale(" + k + ")";
+      setTimeout(function () { show(h); }, 34);   // תמונה אחת: שהתנועה תתחיל לפני שהדפדפן נטרד בטעינת הבית
+    };
+    each(btns, function (b, i) {
+      var h = b.getAttribute("data-house");
+      b.addEventListener("mouseenter", function () { if (!busy) on(h); });
+      b.addEventListener("focus", function () { if (!busy) on(h); });
+      b.addEventListener("click", function () { enter(h); });
+      b.addEventListener("keydown", function (e) { var d = e.key === "ArrowDown" || e.key === "ArrowLeft" ? 1 : e.key === "ArrowUp" || e.key === "ArrowRight" ? -1 : 0; if (d) { e.preventDefault(); btns[(i + d + btns.length) % btns.length].focus(); } });
+    });
+    var last = null; try { last = localStorage.getItem(KEY); } catch (_) {}
+    on(last === "sheni" ? "sheni" : "rishon");
+    window.addEventListener("resize", lead); lead(); setTimeout(lead, 300);
+    // פעם אחת בלבד: כשהעכבר נח שתי שניות, פס אור עובר על ההגדרות - שיידעו שהן שם
+    (function () {
+      var K2 = "tm.prefs.seen", pr = document.getElementById("prefs"), t = 0, seen = function () { try { return !!localStorage.getItem(K2); } catch (_) { return true; } };
+      if (!pr || seen()) return;
+      var arm = function () { clearTimeout(t); t = setTimeout(function () { if (seen() || current !== "home" || busy || pr.hidden || !document.getElementById("news").hidden) return; try { localStorage.setItem(K2, "1"); } catch (_) {} document.removeEventListener("mousemove", arm); pr.classList.add("glint"); setTimeout(function () { pr.classList.remove("glint"); }, 1700); }, 2000); };
+      document.addEventListener("mousemove", arm); arm();
+    })();
+    return { enter: enter, reset: reset, on: on };
+  })();
   // SELECT_501: במסך הבחירה Ctrl+A אינו מסמן כלום (רק בשדה כתיבה הוא פועל כרגיל)
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === "a" || e.key === "A" || e.code === "KeyA")) {
@@ -955,8 +922,11 @@ __BACKGROUND_SVG__
   }, true);
   document.addEventListener("keydown", function (e) {
     if (current !== "home") return;
-    if (e.key === "1") show("rishon");
-    else if (e.key === "2") show("sheni");
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && ae.type !== "checkbox"))) return;   // (בטופס המשוב כותבים גם ספרות)
+    if (e.key === "1") pick.enter("rishon");
+    else if (e.key === "2") pick.enter("sheni");
+    else if (/^Arrow/.test(e.key) && (!ae || ae === document.body)) { e.preventDefault(); var b = home.querySelector(".house.sel"); if (b) b.focus(); }
   });
   // ---------- the license: the banner "כל הזכויות שמורות" opens LICENSE.md's own text (the user, 22.11.2026: "שהבאנר יוביל לרישיון במלל שלו") ----------
   (function () {
@@ -1002,10 +972,9 @@ __BACKGROUND_SVG__
     Array.prototype.forEach.call(document.querySelectorAll(".house"), function (b) { b.addEventListener("click", close); });
     var allowed = false;
     newsMaybe = function () {
-      var note = document.getElementById("uni-note");
       // NEWS_SHARED_441 (the user 25.11.2026: "מה חדש במסך הבחירה מוצג רק כשיש חדש במשהו משותף לשתי הבתים"): by itself only when this
       // version's news has a part for both houses (tools/build-unified.mjs: "### בשני הבתים"); a house's own news opens in that house
-      if (!__UNIFIED_NEWS_SHARED__ || !allowed || seenLs() || current !== "home" || !dlg.hidden || (note && !note.hidden)) return;
+      if (!__UNIFIED_NEWS_SHARED__ || !allowed || seenLs() || current !== "home" || !dlg.hidden) return;
       show(true);
     };
     if (seenLs()) return;
@@ -1018,49 +987,6 @@ __BACKGROUND_SVG__
     } catch (_) { decide(lsV); }
     setTimeout(function () { decide(lsV); }, 1200);
   })();
-  // ---------- 2.0.2: the one-time note about the unified plugin ----------
-  // Shown on the choice screen until it is closed ("הבנתי") or a house is chosen while it shows; remembered in Otzaria's plugin
-  // storage (storage.get / storage.set) and in localStorage (the only store outside Otzaria) - either one saying "seen" is enough.
-  (function () {
-    var KEY = "tm.unified.note", note = document.getElementById("uni-note"), okBtn = document.getElementById("uni-note-ok");
-    // NOTE_OFF_420 (the user, 24.11.2026: "זה מיותר, בגרסה הסופית להסיר"): the note is no longer shown
-    if (note) note.hidden = true;
-    if (true) return;
-    if (!note || !okBtn) return;
-    if (!OTZ) Array.prototype.forEach.call(note.querySelectorAll("li.otz"), function (li) { li.style.display = "none"; });
-    var ls = function () { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
-    var seen = function () {
-      try { localStorage.setItem(KEY, "1"); } catch (_) {}
-      if (OTZ) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: KEY, value: "1" })).catch(function () {}); } catch (_) {} }
-    };
-    var allowed = false;   // set once the stores were asked and none says "seen"
-    var close = function () {
-      if (note.hidden) return;
-      note.hidden = true;
-      seen();
-    };
-    var open = function () {
-      if (!allowed || !note.hidden || ls() || current !== "home") return;
-      note.hidden = false;
-      try { okBtn.focus({ preventScroll: true }); } catch (_) {}
-    };
-    noteMaybe = open;   // the plugin may open straight into a house (a book's button): the note waits for the choice screen
-    var dismiss = function () { if (note.hidden) return; noteClosedAt = Date.now(); close(); if (newsMaybe) setTimeout(newsMaybe, 300); };
-    okBtn.addEventListener("click", dismiss);
-    note.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Esc" || e.key === "Enter") { e.stopPropagation(); dismiss(); } });
-    Array.prototype.forEach.call(document.querySelectorAll(".house"), function (b) { b.addEventListener("click", close); });
-    if (ls()) return;
-    if (!OTZ) { allowed = true; open(); return; }
-    var done = false;
-    var decide = function (v) { if (done) return; done = true; if (v) { try { localStorage.setItem(KEY, "1"); } catch (_) {} } else { allowed = true; open(); } };
-    try {
-      Promise.resolve(window.Otzaria.call("storage.get", { key: KEY })).then(function (r) {
-        decide(!!(r && r.success !== false && r.data));
-      }, function () { decide(false); });
-    } catch (_) { decide(false); }
-    setTimeout(function () { decide(false); }, 1200);   // no answer: the note shows (localStorage alone decides the next time)
-  })();
-
   // ---------- 2.0.18: the choice screen's own bar ----------
   // In Otzaria - a switch for each button the plugin puts into Otzaria. A switch writes the plugin's storage (storage.set, the baseline
   // permission); the button's `when` in the manifest ({"storage": {"key": ..., "notEquals": false}} - tools/build-unified.mjs) reads it,
@@ -1137,7 +1063,7 @@ __BACKGROUND_SVG__
   }
   var BAR_KEYS = { reader: "tm.ui.readerButton" };   // SEARCH_WHEN_601 (יוני, 14.12.2026, צילום מסך: ״שגיאה בהתקנת התוסף מהחנות: contributes.startup.searchFieldActions לא תקין: unknown search field action field״): ב־6.0.0 נוסף `when` לכפתור שבשדה החיפוש (SEARCH_SW_503), ואוצריא סירבה להתקין את התוסף בגללו. הוחזר המצב של 5.0.2: הכפתור בלי `when`, והמתג שלו מושבת. לא להוסיף `when` לכפתור הזה לפני שנבדק באוצריא עצמה שהיא מקבלת אותו
   (function () {
-    var bar = document.getElementById("uni-bar"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");
+    var bar = document.getElementById("prefs"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");   // HOME_800: ההגדרות עומדות תמיד על המסך
     if (!bar || !otz || !web) return;
     if (OTZ) otz.hidden = false;
     // UPDATE_OTZ_486 (the user, 7.12.2026: "בתוסף באוצריא אני רוצה שיהיה את אותו הכפתור של בדיקת עדכונים כמו בHTML, ורק שיוריד את
@@ -1152,7 +1078,7 @@ __BACKGROUND_SVG__
       var hasXR = !!(navigator.xr && typeof navigator.xr.isSessionSupported === "function");
       try { vrCb.checked = localStorage.getItem("tm.vr.allow") === "1"; } catch (_) {}
       if (!hasXR) {
-        vrCb.checked = false; vrCb.disabled = true; if (vrL) { vrL.classList.add("na"); vrL.title = OTZ ? "מציאות מדומה (ניסיוני): החלון של אוצריא אינו תומך במשקפת מציאות מדומה. אפשר להשתמש בה בקובץ ה־HTML ״לצפייה בלי אוצריא״, בדפדפן שתומך ב־WebXR." : "מציאות מדומה (ניסיוני): הדפדפן הזה אינו תומך במשקפת מציאות מדומה (WebXR)."; }
+        vrCb.checked = false; vrCb.disabled = true; { var na = document.getElementById("set-vr-na"); if (na) na.textContent = OTZ ? "לא נתמך באוצריא" : "הדפדפן אינו תומך"; } if (vrL) { vrL.classList.add("na"); vrL.title = OTZ ? "מציאות מדומה (ניסיוני): החלון של אוצריא אינו תומך במשקפת מציאות מדומה. אפשר להשתמש בה בקובץ ה־HTML ״לצפייה בלי אוצריא״, בדפדפן שתומך ב־WebXR." : "מציאות מדומה (ניסיוני): הדפדפן הזה אינו תומך במשקפת מציאות מדומה (WebXR)."; }
       } else {
         navigator.xr.isSessionSupported("immersive-vr").then(function (ok) { if (!ok && vrL) vrL.title += " — לא נמצאה כאן משקפת מציאות מדומה."; }, function () {});
       }
@@ -1160,13 +1086,7 @@ __BACKGROUND_SVG__
     }
     var fbG = document.getElementById("uni-bar-fb");
     if (fbG && OTZ && typeof window.Otzaria.call === "function") { fbG.hidden = false; feedbackForm(); }
-    bar.hidden = !Array.prototype.some.call(bar.querySelectorAll(".grp"), function (g) { return !g.hidden; });
-    var root = document.documentElement;
-    root.classList.toggle("uni-bar-on", !bar.hidden);
-    var fit = function () { if (!bar.hidden && bar.offsetHeight) root.style.setProperty("--uni-bar-h", bar.offsetHeight + "px"); };
-    window.addEventListener("resize", fit);
-    setTimeout(fit, 0);
-    setTimeout(fit, 800);
+    bar.hidden = !(OTZ || CFG.standalone);
     if (!OTZ) return;
     [{ id: "set-reader", key: BAR_KEYS.reader }].forEach(function (s) {
       var cb = document.getElementById(s.id);

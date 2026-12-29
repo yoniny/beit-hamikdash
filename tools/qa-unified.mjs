@@ -154,7 +154,7 @@ async function assertDrawing(page, frame, name, before) {
 async function dismissWelcome(page) {
   // The shell now has its own first-visit note/news, above the house buttons.
   // Use their real controls; a coordinate click on a covered picker never enters a house.
-  for (const [dialog, button] of [['#uni-note', '#uni-note-ok'], ['#news', '#news-close']]) {
+  for (const [dialog, button] of [['#news', '#news-close']]) {
     if (await page.$eval(dialog, e => !e.hidden)) { await page.click(button); await sleep(650); }
   }
 }

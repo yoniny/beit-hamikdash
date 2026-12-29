@@ -466,7 +466,23 @@
     // מקום כפי שהוא מוצג (WARP: החצרות נמדדות מכותל לכותל), ובחזרה אל מספרי הבית
     const shownAt = (q) => (typeof WARP !== "undefined" && WARP.p ? WARP.p(q) : q);
     const houseAt = (p) => { const q = p.slice(); for (let i = 0; i < 40; i++) { const w = shownAt(q); q[0] += (p[0] - w[0]) * 0.35; q[2] += (p[2] - w[2]) * 0.35; } return q; };
-    const ROLES = ["שוחט", "זורק", "מדשן מזבח הפנימי", "מדשן את המנורה", "הראש והרגל", "שתי הידים", "העקץ והרגל", "החזה והגרה", "שתי הדפנות", "הקרבים", "הסלת", "החבתין", "היין"];
+    const ROLES0 = ["שוחט", "זורק", "מדשן מזבח הפנימי", "מדשן את המנורה", "הראש והרגל", "שתי הידים", "העקץ והרגל", "החזה והגרה", "שתי הדפנות", "הקרבים", "הסלת", "החבתין", "היין"];
+    // LIMBS_ORDER_800: חמשת הראשונים שבמעלי האיברים - לפי השיטה שנבחרה (55-tamid.js setLimb; יומא כה:)
+    const rolesNow = () => { const T = SH.tamid, q = T && typeof T.limbPerm === "function" ? T.limbPerm() : null; return q ? [...ROLES0.slice(0, 4), ...q.map((i) => ROLES0[i]), ...ROLES0.slice(9)] : ROLES0; };
+    // NUM_TAGS_800 (יוני, 29.12.2026, 21:50: ״אולי אפילו עם מספור, כדי שיהיה ברור הסדר״): עיגול זהב ובו מספר הזוכה, במקום החץ שמעל ראשו
+    const numOn = (f, n) => {
+      const U = f.userData, M = U.nums || (U.nums = new Map()); let q = M.get(n);
+      if (!q) {
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = cv.height = 96;
+        const g7 = c.createLinearGradient(0, 4, 0, 92); g7.addColorStop(0, "#ffeab4"); g7.addColorStop(1, "#d3a43e");
+        c.beginPath(); c.arc(48, 48, 44, 0, Math.PI * 2); c.fillStyle = g7; c.fill(); c.lineWidth = 6; c.strokeStyle = "rgba(42,32,22,0.95)"; c.stroke();
+        c.font = "700 " + (n > 9 ? 52 : 60) + "px 'Segoe UI', Arial, sans-serif"; c.fillStyle = "#2a2016"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(n), 48, 52);
+        const t7 = new CanvasTexture(cv); t7.colorSpace = SRGBColorSpace;
+        q = new Sprite(new SpriteMaterial({ map: t7, depthTest: false, transparent: true })); q.renderOrder = 21; q.scale.set(0.54, 0.54, 1); q.position.y = ARROW_Y + 0.05; f.add(q); M.set(n, q);
+      }
+      U.arrow.visible = false; q.visible = true;
+    };
+    const numsOff = (f) => { if (f.userData.nums) for (const q of f.userData.nums.values()) q.visible = false; };
     // ---------- the script: built for the reading, in seconds. Parts: cams [t, eye, look, move?] (t = the second the camera ARRIVES; it
     // rests on the pose before and moves in the last three seconds, or `move`), caps [t, text],
     // sky [t, phase a, phase b] (k runs to the next key), tracks { o, keys [t, x, y, z], faceTo? }, ev [t, fn], counts
@@ -521,6 +537,7 @@
           const idx = (w0 + j) % n;
           ev(e0 + j * 0.55, () => {
             K[idx].userData.arrow.visible = true;
+            if (winners.length === 13) numOn(K[idx], j + 1);
             if (role) {
               if (winners.length === 13) {   // TAGS_FIT_702 (עד כאן בסדר אחיד ובשורה אחת: שניים נדבקו זה לזה, ואחד עמד מאחורי הכתובית)
                 const tr = tm_en(role), [nl, T] = tr !== role ? TAG13.en : ctx2.camera && ctx2.camera.aspect < 1.3 ? TAG13.heN : TAG13.he, ln = tagLines(tr, nl), [r, h, sz] = T[j];
@@ -537,7 +554,7 @@
         ev(t0 + total, () => { for (let i = 0; i < n; i++) K[i].userData.hand.visible = false; MARK.visible = false; });
         return total;
       };
-      const clearWins = (dt) => ev(dt, () => { for (const f of K) { f.userData.body.material = f.userData.robe; f.userData.arrow.visible = false; } for (const s2 of tags) s2.visible = false; });
+      const clearWins = (dt) => ev(dt, () => { for (const f of K) { f.userData.body.material = f.userData.robe; f.userData.arrow.visible = false; numsOff(f); } for (const s2 of tags) s2.visible = false; });
       const T_HAT = "״והממונה בא ונוטל מצנפת מראשו של אחד מהן, ויודעין שממנו פייס מתחיל״ (יומא כה.)";
       const T_FING = "״הממנה אומר להם הצביעו. ומה הן מוציאין, אחת או שתים, ואין מוציאין אגדל במקדש״ (יומא ב, א)";
       const T_RING = "״והכהנים מוקפין ועומדין כמין (ב)כוליאר״ (יומא כה.) — רש״י: ״עגול״";
@@ -707,7 +724,7 @@
         cam(2.8, camGazit13[0], camGazit13[1], 2.2);
         cam(27.8, camGazitTags[0], camGazitTags[1], 1.8, 57);   // TAGS_FIT_702: זווית רחבה - מקום לשמות סביב המעגל
         const d2 = lottery(GZ, N, 11, 100, 0.4, { ring: "הפייס השני: ״מי שוחט, מי זורק, מי מדשן מזבח הפנימי, מי מדשן את המנורה, מי מעלה אברים לכבש…״ (תמיד ג, א)", hat: T_HAT, fingers: T_FING, num: numTxt("מאה"),
-          count: "מונה והולך: ", win: "רמב״ם (תמידין ד, ו): ״הפיס השני זוכין בו שלשה עשר על סדר עמידתן״" }, ROLES);
+          count: "מונה והולך: ", win: "רמב״ם (תמידין ד, ו): ״הפיס השני זוכין בו שלשה עשר על סדר עמידתן״" }, rolesNow());
         t += d2 + 0.4;
         cap(0, "״שלשה עשר כהנים זכו בו״ (יומא ב, ג)");
         t += 4.2;
@@ -793,6 +810,7 @@
       garments(ms) { garmentsOn(ms || 30000); },
       get garmentsOn() { return !!GAR; },
       setReading(m) { this.reading = m === "tamid" ? "tamid" : "rambam"; if (RUN) stop(); return this.reading; },
+      relimb() { if (!RUN) return; const sec = this.now(); stop(); start(); if (sec > 0) this.seek(sec); },   // LIMBS_ORDER_800: הסדר הוחלף באמצע - ממשיכים מאותה שנייה
       get on() { return !!RUN; },
       get _torches() { return { T: [T1, T2, T3, T4], CAR }; },   // TORCHES_HELD_N3: for the checks
       start() { start(); },
@@ -807,7 +825,7 @@
       timeline() { const S = RUN ? RUN.S : build(this.reading); return { dur: S.dur, caps: S.caps.map((c) => [Math.round(c[0] * 10) / 10, c[1]]), cams: S.cams.map((c) => [Math.round(c[0] * 10) / 10, c[1], c[2]]), sky: S.sky.map((c) => [Math.round(c[0] * 10) / 10, c[1], c[2] || ""]) }; }
     };
     const resetFigures = () => {
-      for (const f of K) { f.visible = false; f.userData.hand.visible = false; f.userData.robe = mRobe; f.userData.body.material = mRobe; f.userData.arrow.visible = false; f.userData.hat.position.set(0, HAT_Y, 0); }
+      for (const f of K) { f.visible = false; f.userData.hand.visible = false; f.userData.robe = mRobe; f.userData.body.material = mRobe; f.userData.arrow.visible = false; numsOff(f); f.userData.hat.position.set(0, HAT_Y, 0); }
       stripes(P.avnet !== "butz");
       MEM.visible = WATCH.visible = ELDER.visible = false;
       MARK.visible = false;
@@ -967,6 +985,7 @@
     function step() {
       const R = RUN;
       if (!R) return;
+      if (typeof SH.sanhedrinRest === "function") SH.sanhedrinRest(1500);   // SANH_HOUR_800: גם כאן הסנהדרין עוד לא ישבה בלשכה
       const S = R.S, t = R.hold >= 0 ? R.hold : (performance.now() - R.t0) / 1000 * PACE;
       // DEMO_HOUR_487 (the user, 8.12.2026 06:16: "376. מאושר"): the appointee knocks at 04:15, "ברקאי" at 05:20 (the day's list) - model choices
       if (SH.demoHour) {

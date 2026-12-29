@@ -363,6 +363,9 @@
           tip: "מי אומר ״שלום עליך״. המשנה (מידות א, ב): ״וכל משמר שאינו עומד, אומר לו איש הר הבית, שלום עליך״. הגמרא (תמיד כז:–כח.) והרמב״ם (בית הבחירה ח, י): ״וכל משמר שאינו עומד ואומר לו איש הר הבית שלום עליך״ — השומר אומר." },
         { k: "kidd", at: ["kiyor", "kiyor12"], lab: "קידוש ידים ורגלים", o: [["tk", "תנא קמא והרמב״ם"], ["ryose", "ר׳ יוסי בר״י"]], set: "setKidd",
           tip: "זבחים יט: ״מניח ידו הימנית על גבי רגלו הימנית, וידו השמאלית על גבי רגלו השמאלית, ומקדש. רבי יוסי ברבי יהודה אומר: מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״ — ״וחבירו מסייעו״. הרמב״ם (ביאת מקדש ה, טז) כתנא קמא: ״ושוחה ומקדש״." },
+        // LIMBS_ORDER_800 (יוני, 29.12.2026, 21:53: ״יש בכך מח׳״; 469 א): חמש שיטות בסדר חמשת האברים הראשונים
+        { k: "limb", at: (s) => s.id === "lot2" || s.id === "evarim" || s.id === "haalaah" || (s.id === "lot1" && s.order === "rambam"), lab: "סדר האברים", o: [["tk", "תנא קמא"], ["azzai", "בן עזאי"], ["yose", "רבי יוסי"], ["akiva", "רבי עקיבא"], ["glili", "ר׳ יוסי הגלילי"]], row: /^סדר הקרבת אברי התמיד/, set: "setLimb",
+          tip: "יומא כה.–כה: המשנה: הטוב והיפה קודם (ברטנורא). בן עזאי: ״דרך הלוכו״. רבי יוסי: ״דרך הפשטו״. רבי עקיבא: ״דרך ניתוחו״. רבי יוסי הגלילי: ״דרך עילויו״. לכולם הראש והרגל ראשונים. המספרים שבפייס וסדר ההעלאה משתנים לפי הבחירה." },
         { k: "lamps", at: ["lamps5", "lamps2"], lab: "נרות", o: [["rambam", "הרמב״ם"], ["rashi", "רש״י"], ["rashiMen", "רש״י במנחות"]], row: /^המנורה והנרות בבוקר/, set: "setLamps",   // LAMP_WEST_700: o2
           tip: "הרמב״ם: המנורה בין צפון לדרום, ומדליק נר שכבה. רש״י, הראב״ד והברטנורא: המנורה בין מזרח למערב, והנרות נשארים כבויים עד הערב. רש״י במנחות: הנר המערבי הוא הקיצוני שבמערב, ובבוקר דולקים שני המערביים." },
         { k: "belt", lab: "אבנט כהן הדיוט", o: [["kilayim", "כלאים"], ["white", "לבן"]], row: /^אבנטו של כהן הדיוט/, set: "setBelt",
@@ -393,7 +396,7 @@
         elOpts.classList.toggle("many", many); elOpts.classList.toggle("open", many && opsOpen);
         if (many) opsHead(elOpts, LG.length, () => renderOpts(slides[idx] || s));
         for (const g of LG) {
-          if (many && !opsOpen && !(g.at || []).includes(s.id)) continue;
+          if (many && !opsOpen && !(typeof g.at === "function" ? g.at(s) : (g.at || []).includes(s.id))) continue;
           const w = mk("span", "og", null, elOpts);
           tip(mk("b", null, g.lab + ":", w), g.tip);
           g.o.forEach(([v, lab], j) => {
@@ -412,7 +415,7 @@
               // orders part to the last; the High Priest's garments - with him offering
               setTimeout(() => { try {
                 const TT = ctx.shared.tour, SL = (TT && TT.slides) || slides;
-                let ids = { lamps: ["lamps5", "lamps2"], belt: ["kiyor12"], hp: ["birkat", "haalaah"], kidd: ["kiyor", "kiyor12"], mitz: ["birkat", "haalaah"], ephod: ["birkat", "haalaah"], magr: ["magrefa"], chav: ["mincha"] }[g.k] || null;
+                let ids = { lamps: ["lamps5", "lamps2"], belt: ["kiyor12"], hp: ["birkat", "haalaah"], kidd: ["kiyor", "kiyor12"], mitz: ["birkat", "haalaah"], ephod: ["birkat", "haalaah"], magr: ["magrefa"], chav: ["mincha"], limb: [(call(T.readings) || {}).order === "rambam" ? "lot1" : "lot2", "evarim", "haalaah"] }[g.k] || null;
                 if (g.k === "order" && fnc(T.list)) {
                   // ORDER_PARTS_420: only the parts where the two orders differ (until now from the first difference to the last - 32 of the 39
                   // stages, nearly the whole presentation): the stages common to both in the same sequence (their longest common sequence) are

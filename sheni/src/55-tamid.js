@@ -129,7 +129,7 @@
     const TM = SH.tamid = {
       order: "abba", lamps: "rambam", belt: "kilayim", mitz: "rashi", ephod: "rashi", shalom: "mishna", kidd: "tk", hp: "off", active: false, stage: -1, sec: 0, qa: null,
       dbgW: () => W,   // (בדיקות: העולם של ההדגמה - הדמויות, הטלה, הכלים)
-      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp, magr: TM.magr || "braita", pakia: TM.pakia || "bavli", chav: tm_chavLoaves(SH).mode }),
+      readings: () => ({ order: TM.order, lamps: TM.lamps, belt: TM.belt, mitz: TM.mitz, ephod: TM.ephod, shalom: TM.shalom, kidd: TM.kidd, hp: TM.hp, magr: TM.magr || "braita", pakia: TM.pakia || "bavli", chav: tm_chavLoaves(SH).mode, limb: TM.limb || "tk" }),
       // HP_TAMID_A2 (the user's decision 70 a): the high priest in his eight garments - Tamid 7:1, 7:3 (88:38, 40) - "בזמן שכהן גדול
       // נכנס להשתחוות" and "בזמן שכהן גדול רוצה להקטיר": in the stages of the blessing and of the limbs, when chosen
       setHp: (m) => { TM.hp = m === "on" ? "on" : "off"; retour(); return TM.hp; },
@@ -157,6 +157,8 @@
       setAsh: (m) => { TM.ashKind = m === "keves" ? "keves" : "ayil"; if (TM.ram != null && TM.ashOn) TM.ram = TM.ashKind === "ayil"; },   // ASH_KIND_700
       exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
       setChav: (m) => tm_chavLoaves(SH).set(m),   // CHAVITIN_TRAY_702
+      setLimb: (m) => { TM.limb = LIMB_ORD[m] ? m : "tk"; retour(); if (SH.payis && fnc(SH.payis.relimb)) SH.payis.relimb(); return TM.limb; },   // LIMBS_ORDER_800
+      limbPerm: () => LIMB_ORD[TM.limb || "tk"].map((n) => n - 1),   // (הדגמת הפייסות: מקום כל אחד מחמשת הראשונים ברשימת שלושה עשר)
       setPakia: (m) => { TM.pakia = m === "yerushalmi" ? "yerushalmi" : "bavli"; EXH.sync(); if (ctx2.requestRender) ctx2.requestRender(); return TM.pakia; },   // PAKIA_TWO_800
       setMagr: (m) => { TM.magr = m === "shmuel" ? "shmuel" : "braita"; const P0 = W && W.props && W.props.magrefa; if (P0 && P0.o.userData.reeds) P0.o.userData.reeds.visible = TM.magr === "shmuel"; EXH.sync(); return TM.magr; },
       // the opinions table's row "סדר עבודת הבוקר": while the presentation runs, it is built again in the new order at the same stage
@@ -180,7 +182,7 @@
         ensure(); applyGarb(); TM.active = true; W.group.visible = true; enterWorld(); play(TM.order, 0, 0); rigOn(); warmDemo(); return true; },   // DEMO_WARM_700
       end: () => { if (!TM.active) return; TM.active = false; leaveWorld(); },
       seek: (i, sec, o) => { if (TM.active) play(o || TM.order, i, sec); },
-      duration: (i, o) => { const st = DATA.stages[TM.list(o)[i]]; return st ? st.dur : 0; },
+      duration: (i, o) => { const st = DATA.stages[TM.list(o)[i]]; return st ? durOf(st, o) : 0; },
       camAt: (i, sec, o) => { const ck = CAMK[TM.list(o)[i]]; return ck ? camKey(ck(o || TM.order), sec) : null; },   // (tests: the moving eye)
       figAt: (k) => (W && W.figs[k] ? Object.assign({}, W.figs[k].st) : null),   // (tests: where a figure stands)
       figKeys: () => (W ? Object.keys(W.figs) : []),   // (tests: the figures' names - the path check against the table and the walls)
@@ -314,6 +316,7 @@
     const BKP = () => { const u = SH.beitEven && SH.beitEven.mode !== "tosafot" && SH.beitEvenUpper; return u ? [90.0, u.y + 9.6, -63.2] : [88.5, Number.isFinite(SH.gazitRoofY) ? SH.gazitRoofY : 30.4, -63.2]; };
     const KT0 = 14.9;   // KETORET_702: הרגע שבו ״אוהבו או קרובו״ יצא מן ההיכל, והתמונה עוברת אל העזרה (״פרשו העם״)
     const CAMK = {
+      lot1: (o) => { const v = VIEW.lot1(o); if (o !== "rambam") return [[0, v[0], v[1]], [60, v[0], v[1]]]; const A7 = gzEye(8.6, 7.8, -1.2, 1.1), B7 = gzEye(4.8, 7.4, -0.7, 0.9), C7 = gzEye(6.2, 7.2, -1.2, 1.3); return [[0, ...A7], [3.4, ...A7], [6.4, ...B7], [10.4, ...B7], [12.4, ...C7], [26, ...C7]]; },   // NUM_TAGS_800: לסדר הרמב״ם (שני הפייסות יחד בלשכת הגזית) - אל העיגול ושמות שלושה עשר הזוכים, כמו בפייס השני
       lot2: () => { const A7 = gzEye(8.6, 7.8, -1.2, 1.1), B7 = gzEye(4.8, 7.4, -0.7, 0.9), C7 = gzEye(6.2, 7.2, -1.2, 1.3); return [[0, ...A7], [6, ...A7], [9.4, ...B7], [15, ...B7], [17, ...C7], [26, ...C7]]; },
       shema: () => [[0, ...gzEye(8.6, 7.8, -1.2, 1.1)], [5, ...gzEye(8.6, 7.8, -1.2, 1.1)], [9.5, ...gzEye(5.2, 6.6, -1.6, 1.4)], [19, ...gzEye(4.6, 6.4, 0.8, 1.4)]],
       lot34: () => [[0, ...gzEye(4.6, 6.4, 0.8, 1.4)], [2.4, ...gzEye(4.8, 7.4, -0.7, 0.9)], [16, ...gzEye(5.8, 7.0, -1.2, 1.2)]],
@@ -507,6 +510,14 @@
       return { pos: v[0].slice(), target: v[1].slice() };
     };
     const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+    const durOf = (st, o) => ((o || TM.order) === "rambam" && st.durR) || st.dur;   // NUM_TAGS_800
+    // LIMBS_ORDER_800: לשון כל שיטה, אות באות (המשנה יומא ב, ג - 107:586; הברייתא שם כה: - 107:600–601)
+    const LIMB_CAP = {
+      tk: "״הראש והרגל, ושתי הידים, העוקץ והרגל, והחזה והגרה, ושתי הדפנות״ (יומא ב, ג)",
+      azzai: "בן עזאי: ״דרך הלוכו״ — ״הראש והרגל, החזה והגרה, ושתי ידים, ושתי דפנות, העוקץ והרגל״ (יומא כה:)",
+      yose: "רבי יוסי: ״דרך הפשטו״ — ״הראש והרגל, העוקץ והרגל, ושתי דפנות, ושתי הידים, החזה והגרה״ (יומא כה:)",
+      akiva: "רבי עקיבא: ״דרך ניתוחו״ — ״הראש והרגל, ושתי ידים, החזה והגרה, ושתי דפנות, והעוקץ והרגל״ (יומא כה:)",
+      glili: "רבי יוסי הגלילי: ״דרך עילויו״ — ״הראש והרגל, החזה והגרה, ושתי הדפנות, והעוקץ והרגל, ושתי הידים״ (יומא כה:)" };
     const slideOf = (id, i, o) => {
       const st = DATA.stages[id], R = o === "rambam", n = TM.list(o).length;
       const verses = st.v.map((x) => [0, x.w, x.lbl]);
@@ -523,8 +534,13 @@
       // LAMP_WEST_700: ברש״י שבמנחות - גרסת הגמרא (תמיד לג., 138 שורה 206) בראש השלב
       if ((id === "lamps5" || id === "lamps2") && TM.lamps === "rashiMen" && caps.length) { caps[0].t = Math.max(caps[0].t, 3.6); caps.unshift({ t: 0, text: "כגרסת הגמרא (תמיד לג.): ״נכנס ומצא שתי נרות מערביים דולקין״" }); }
       if (id === "lamps2" && TM.lamps === "rambam" && caps.length) { caps[0].t = Math.max(caps[0].t, 3.6); caps.unshift({ t: 0, text: "כרמב״ם: בהטבה הראשונה הדליק את החמישה, ולכן כל השבעה דולקים" }); }
+      { const q = TM.limb || "tk", put = (t, w) => { caps.push({ t, text: w }); caps.sort((x, y) => x.t - y.t); };   // LIMBS_ORDER_800
+        if (id === "lot2") { for (const c of caps) if (c.t === 20) c.t = 25.2; put(17.4, LIMB_CAP[q]); }
+        else if (q !== "tk" && id === "evarim") put(4.2, LIMB_CAP[q]);
+        else if (q !== "tk" && id === "haalaah") put(5.2, LIMB_CAP[q]);
+        else if (R && id === "lot1") put(13, LIMB_CAP[q]); }
       return { kind: "tamid", part: 0, id, order: o, title: st.title, sub: (R ? "סדר הרמב״ם" : "סדר אביי") + " · שלב " + (i + 1) + " מתוך " + n,
-        text, refs: st.refs, verses, go: [viewOf(id, o)], anim: "tamid", stage: i, caps, dur: st.dur };
+        text, refs: st.refs, verses, go: [viewOf(id, o)], anim: "tamid", stage: i, caps, dur: durOf(st, o) };
     };
     // ---------------------------------------------------------------- the world (built on its first use)
     let W = null;
@@ -2275,6 +2291,31 @@
         tagCache.set(key, v);
         return v;
       };
+      // NUM_TAGS_800: מספר בעיגול זהב, ולצידו (side 1 - לימין המסך, ‎-1 - לשמאלו) לוח עם השם. cx - מרכז העיגול, חלקיק מן הרוחב
+      const numMat = (n, text, side) => {
+        const key = "#" + n + "|" + side + "|" + text;
+        if (tagCache.has(key)) return tagCache.get(key);
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), H = 84, R = H / 2, f1 = "600 48px 'Segoe UI', Arial, sans-serif";
+        c.font = f1;
+        const tw = text ? Math.ceil(c.measureText(text).width) : 0, w = text ? H + 14 + tw + 24 : H;
+        cv.width = w; cv.height = H;
+        const X = (x) => (side > 0 ? x : w - x);
+        if (text) {
+          const y0 = 9, y1 = H - 9, r = 16;
+          c.fillStyle = "rgba(42,32,22,0.88)";
+          c.beginPath(); c.moveTo(X(R), y0); c.lineTo(X(w - r), y0); c.quadraticCurveTo(X(w), y0, X(w), y0 + r); c.lineTo(X(w), y1 - r); c.quadraticCurveTo(X(w), y1, X(w - r), y1); c.lineTo(X(R), y1); c.closePath(); c.fill();
+          c.font = f1; c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl";
+          c.fillText(text, X(H + 10 + tw / 2), R + 2);
+        }
+        const cx = X(R), g7 = c.createLinearGradient(0, 4, 0, H - 4); g7.addColorStop(0, "#ffeab4"); g7.addColorStop(1, "#d3a43e");
+        c.beginPath(); c.arc(cx, R, R - 3, 0, Math.PI * 2); c.fillStyle = g7; c.fill(); c.lineWidth = 5; c.strokeStyle = "rgba(42,32,22,0.95)"; c.stroke();
+        c.font = "700 " + (n > 9 ? 46 : 54) + "px 'Segoe UI', Arial, sans-serif"; c.fillStyle = "#2a2016"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "ltr"; c.fillText(String(n), cx, R + 3);
+        const t = new CanvasTexture(cv);
+        t.colorSpace = SRGBColorSpace;
+        const v = { m: new SpriteMaterial({ map: t, depthTest: false, transparent: true }), aspect: w / H, cx: cx / w };
+        tagCache.set(key, v);
+        return v;
+      };
       yield;   // PERF_800
       // DESHEN_OUT_700: שפך הדשן, לצפון ירושלים מחוץ לחומה (זבחים קו.; רש״י ויקרא ד, יב): תל אפר גדול ונמוך, ולידו תלים קטנים ישנים,
       // אפר פזור על הקרקע, וסלעים סביב. נראה רק בהדגמה (N.dump). גודלו וצורתו - בחירת מודל
@@ -2286,7 +2327,7 @@
         let q = 61; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
         for (let k = 0; k < 22; k++) { const a2 = rn() * Math.PI * 2, r = 15 + rn() * 5, m = new Mesh(rg, rk); m.position.set(Math.cos(a2) * r, 0.1, Math.sin(a2) * r); m.scale.set(0.5 + rn() * 0.9, 0.3 + rn() * 0.5, 0.5 + rn() * 0.8); m.rotation.set(rn(), rn() * 3, rn()); m.castShadow = true; dump.add(m); }
         dump.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); }
-      return { group, dump, altarG, MAT, G, figs, hp: hpGarb, piles, lamb, hung, props, sleepers, L1, L2, modelGez, blood, tagMat, paths: new Map(), routes: new Map(), night: NW,   // NIGHT_WATCH_305
+      return { group, dump, altarG, MAT, G, figs, hp: hpGarb, piles, lamb, hung, props, sleepers, L1, L2, modelGez, blood, tagMat, numMat, paths: new Map(), routes: new Map(), night: NW,   // NIGHT_WATCH_305
         hands: KG ? KG.hands : null, gripAt: KG ? KG.gripAt : null, ring: KG ? KG.ring : null,   // HAND_A2; HAND_GRIP_A2
         handMid: KG && SH.priestKit && SH.priestKit.handWr ? (() => { const m = {}; return (kind, side) => m[kind + side] || (m[kind + side] = SH.priestKit.handWr(side, kind, true)); })() : null };
     }
@@ -2307,11 +2348,15 @@
     const LEV_PLAY = LEV_IDS.slice(0, 11);
     const LEV_KIDS = ["y1", "y2", "y3"];   // TZOARIM_A2
     const KID_HAIR = new MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.95, metalness: 0 });
-    const R13 = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13"];
+    // LIMBS_ORDER_800 (יוני, 29.12.2026: 21:50 ״צריך שיהיה כל ה־13, אולי אפילו עם מספור, כדי שיהיה ברור הסדר״; 21:53 ״יש בכך מח׳״; 21:56 ״469. א״): סדר חמשת הראשונים שבמעלי האיברים -
+    // חמש שיטות (יומא כה.–כה:, 107:586–601). s5 הראש והרגל, s6 שתי הידים, s7 העוקץ והרגל, s8 החזה והגרה, s9 שתי הדפנות; אחריהם לכל השיטות: הקרבים, הסולת, החביתין והיין.
+    // הניתוח עצמו (שלב ההפשט) - כסדר המשנה בתמיד, לכולם: ״וכולן עומדים שם עד שיקבלו שם כולן והולכין ומוליכין אותן לכבש זה אחר זה ובסדר הולכתן פליגי הני תנאי״ (רש״י יומא כה:, 2157:920)
+    const LIMB_ORD = { tk: [5, 6, 7, 8, 9], azzai: [5, 8, 6, 9, 7], yose: [5, 7, 9, 6, 8], akiva: [5, 6, 8, 9, 7], glili: [5, 8, 9, 7, 6] };
+    const R13 = () => ["s1", "s2", "s3", "s4", ...LIMB_ORD[TM.limb || "tk"].map((n) => "s" + n), "s10", "s11", "s12", "s13"], NINE = () => R13().slice(4), pOf = (k) => "p" + (+k.slice(1) - 4);
     const ROLE = { s1: "השוחט", s2: "הזורק", s3: "מדשן מזבח הפנימי", s4: "מדשן המנורה", s5: "הראש והרגל", s6: "שתי הידים", s7: "העוקץ והרגל", s8: "החזה והגרה",
       s9: "שתי הדפנות", s10: "הקרבים", s11: "הסולת", s12: "החביתין", s13: "היין" };
     const LOT1 = ["t", "b1", "b2", "b3", "b4", "s1", "s5", "s6", "s7", "s8"];   // those who woke in Beit HaMoked (model choice: ten)
-    const ALLP = ["t", "mc", "b1", "b2", "b3", "b4", ...R13, "k", "f", "e", "sg", "tr1", "tr2"];   // the priests of the hall of hewn stone
+    const ALLP = () => ["t", "mc", "b1", "b2", "b3", "b4", ...R13(), "k", "f", "e", "sg", "tr1", "tr2"];   // the priests of the hall of hewn stone
     const REST = ["t", "b1", "b2", "b3", "s1", "s2", "s5", "s6", "s7", "s8", "s9", "s10"];   // the priests who have no vessel in the stages of the heichal
     let W_sleeperSpot = null, sleepersNow = () => {};   // SLEEPERS_N3 (set when the sleepers are built)
     // SLEEPERS_N3: where the elder i stands up (the first four, by the chosen reading of the rovdin): on the top terrace where he lay, or on the floor before his niche
@@ -2735,7 +2780,7 @@
       for (const id in W.figs) {
         const f = W.figs[id];
         if (!f.st) f.st = {};
-        Object.assign(f.st, { vis: false, x: 0, y: 0, z: 0, yaw: 0, pose: "stand", ph: 0, t: 0, tag: "", cloak: false, yFix: false });   // NIGHT_SIT_305: cloak
+        Object.assign(f.st, { vis: false, x: 0, y: 0, z: 0, yaw: 0, pose: "stand", ph: 0, t: 0, tag: "", num: null, cloak: false, yFix: false });   // NIGHT_SIT_305: cloak
         if (!S0[id]) S0[id] = { vis: false, x: 0, z: 0, yaw: 0 };
       }
       W.lamb.st = { vis: false, x: 0, y: 0, z: 0, yaw: 0, pose: "stand", ph: 0 };
@@ -2816,6 +2861,7 @@
         // תמיד ז, א added there for the three that were only in a tag); the 24 tags' words kept, their brackets taken out - where a bracket
         // also named the reading (״ואחרים מסדרין״ - the Tiferet Yisrael's; the third pile - Rabbi Yose's), the name stays in the words
         tag(k, text, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.tag = text; },
+        num(k, n, text, t0, side, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.num = [n, text, side, tau - t0]; },   // NUM_TAGS_800
         cloak(k, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.cloak = true; },   // NIGHT_SIT_305: wrapped in his cloak
         part(id, v, t) { if (tau >= t) N.pv[id] = v; },   // PASS_LIMB_702: "p4L" - החלק שביד שמאל של הזוג הרביעי
         alt(p, side, f, hand, t0, t1, both) { if (tau >= t0) { const st = P(p).st; st.alt = Object.assign({}, st.alt, { [side]: tau < t1 ? [f, hand, both] : null }); } },
@@ -3172,11 +3218,12 @@
         a.tag("t", "זכה בתרומת הדשן", 13);
         return;
       }
-      gather(a, ALLP, 0, 6.5);
-      for (const k of ALLP) a.pose(k, "fingers", 7, 11);
+      a.set("gazitLit", 1, 0); a.set("gazitLit", 0, durOf(DATA.stages.lot1, "rambam") + 0.5);   // NUM_TAGS_800
+      gather(a, ALLP(), 0, 6.5);
+      for (const k of ALLP()) a.pose(k, "fingers", 7, 11);
       a.pose("mem", "point", 7.5, 11);
       a.tag("t", "זכה בתרומת הדשן", 11.5);
-      R13.forEach((k, i) => a.tag(k, ROLE[k], 12 + i * 0.4));
+      R13().forEach((k, i) => a.num(k, i + 1, ROLE[k], 12 + i * 0.45, i < 6 ? 1 : -1));
     };
     // the search with torches (1:3): the officer opens the wicket, all come out after him, two groups go round the court - one by the east,
     // one by the west (behind the house and along the south) - and meet at the chamber of the chavitin's makers by the Nikanor gate (model
@@ -3619,12 +3666,15 @@
       a.fx("ignite", 10);
       a.tag("b3", "״הציתו שתי המערכות באש״", 9.8, 13.6);   // MAARACHOT_211: Tamid 2:5 (88:11), as a caption
     };
+    { const L = DATA.stages && DATA.stages.lot2, L1 = DATA.stages && DATA.stages.lot1; if (L && !L.add800) { L.add800 = 1; L.dur += 5;
+        L.text += " והמספר שמעל ראשו — סדר הזכייה. בסדר חמשת האברים הראשונים נחלקו חמישה תנאים (יומא כה.–כה:); בוחרים ביניהם בכרטיס, בשורה ״סדר האברים״."; L.refs = (L.refs || []).concat([["יומא כה:", { book: 107, index: 600 }], ["רש״י יומא כה:", { book: 2157, index: 920 }]]); } if (L1 && !L1.durR) L1.durR = 24; }   // (durR - לסדר הרמב״ם: שם שני הפייסות יחד)
     SC.lot2 = (a) => {
-      a.roofs(); a.set("gazitLit", 1, 0); a.set("gazitLit", 0, 26.5);
-      gather(a, ALLP, 0, 9);
-      for (const k of ALLP) a.pose(k, "fingers", 10, 15);
+      a.roofs(); a.set("gazitLit", 1, 0); a.set("gazitLit", 0, DATA.stages.lot2.dur + 0.5);
+      gather(a, ALLP(), 0, 9);
+      for (const k of ALLP()) a.pose(k, "fingers", 10, 15);
       a.pose("mem", "point", 10.5, 15);
-      R13.forEach((k, i) => a.tag(k, ROLE[k], 15.4 + i * 0.66, i > 10 ? 1e9 : 15.4 + i * 0.66 + 2.7));   // SCAN_702 (סקר השלבים): שלושה עשר שלטים יחד כיסו את כל העיגול; עכשיו - זה אחר זה
+      // NUM_TAGS_800: כל שלושה עשר השמות, עם המספר מעל הראש, ונשארים עד סוף השלב (עד כאן: זה אחר זה, ובסוף רק ״החביתין״ ו״היין״)
+      R13().forEach((k, i) => a.num(k, i + 1, ROLE[k], 15.4 + i * 0.66, i < 6 ? 1 : -1));
     };
     SC.barkai = (a) => {
       for (const k of ["gk", "gn", "gc", "gp"]) a.hide(k, 0);   // NIGHT_WATCH_305: the watch ends with the light
@@ -4015,7 +4065,6 @@
     // עכשיו היא ממזרח להם, אמה מן השולחנות (SLAUGHTER_TABLES_701)
     const ROW9 = (i) => [53.2 + i * 1.3, HOOK()[2] + 5.55];
     // the nine in a row with the limbs (4:3), to the lower half of the ramp, its west side, and salt (Rambam 6:3)
-    const NINE = ["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13"];
     const onRamp = (i) => A(48.25, 30.2 + i * 1.25), RX0 = () => onRamp(0)[0] + 0.65;   // (RX0 - מקום העומד מול האברים: ממזרח להם)
     // SHULCHAN_210: the two tables west of the ramp (40-altar.js: ctx2.shared.rampTables, in mv's frame; R. Yose's first altar moves them
     // with the ramps, 2 east and 4 north)
@@ -4026,24 +4075,26 @@
     };
     const tableAt = (k) => { const p = tableLocal(k); return A0(p[0], p[1]); };
     const tableTop = () => (SH.rampTables && SH.rampTables.top) || 1.5;
+    { const L = DATA.stages && DATA.stages.evarim; if (L && !L.add800) { L.add800 = 1; L.dur += 4; } }   // NUM_TAGS_800: זמן לקרוא את תשעת השמות
     SC.evarim = (a) => {
       a.lambGone(0.5);
       a.gone("mizrak", 0);
       a.gone("knife", 0);   // KNIFE_A2
-      NINE.forEach((k, i) => {
+      NINE().forEach((k, i) => {
         const row = ROW9(i), hz = HOOK()[2], c5 = i >= 5;
         a.walk(k, [a.from(k, row), row], 0, 1.8, { yaw: Math.PI, carry: c5, hang: !c5 });   // ROW_EAST_702: עומדים בשורה, ואז הולכים בזה אחר זה
-        a.hold(k, "p" + (i + 1), "R", 0.4, i < 5 ? { split: true } : i < 8 ? { two: "rim" } : { two: "side" });   // HANDS_LIMBS_503: הבזך, הסולת והחלות בשתי הידיים; WINE_HANDS_702 (יוני, 29.12.2026, 18:58): וגם כד היין, לפניו (עד כאן עמד על כף ידו האחת, ליד כתפו)
+        a.hold(k, pOf(k), "R", 0.4, i < 5 ? { split: true } : i < 8 ? { two: "rim" } : { two: "side" });   // HANDS_LIMBS_503: הבזך, הסולת והחלות בשתי הידיים; WINE_HANDS_702 (יוני, 29.12.2026, 18:58): וגם כד היין, לפניו (עד כאן עמד על כף ידו האחת, ליד כתפו)
         if (c5) a.pose(k, "carry", 1.8);
         const s = onRamp(i);
         // TABLES_215: west of the two tables by the altar's south-west corner (x 39.4..40.6, z 28..31.2) - until 2.0.14 the way cut over
         // the silver table's corner
         a.walk(k, [row, [51.75, hz + 5.9], [51.75, hz + 13.0], [39.4, hz + 14.0], ...roundNW(), [laneW(38.4), -10], [laneW(38.4), 26], [laneW(38.2), 33.6], A(41.6, 30), A(46.6, 41.9), A(48.9, 42.3), [RX0(), s[1]]], 2.4 + i * 0.3, 16.4 + i * 0.3, { carry: c5, hang: !c5, yaw: -HP });
-        a.put("p" + (i + 1), s[0], null, s[1], 17.4 + i * 0.3, HP);
+        a.put(pOf(k), s[0], null, s[1], 17.4 + i * 0.3, HP);
         a.pose(k, "place", 16.8 + i * 0.3, 18 + i * 0.3);
       });
       a.put("salt", onRamp(4)[0] + 0.05, null, onRamp(4)[1], 0.1);   // SALT_RAMP_441: the salt already on the ramp when they come
-      a.tag("s5", "האברים", 2, 18);   // SALT_STAGE_S2: the salt in the stage of its own (below; until now put here at 15 s)
+      NINE().forEach((k, i) => a.num(k, i + 1, ROLE[k], 17.6 + i * 0.32, 2));   // NUM_TAGS_800: ״הראשון, בראש וברגל… השביעי, בסלת. השמיני, בחבתין. התשיעי, ביין״ (תמיד ד, ג)
+      a.tag("s5", "האברים", 2, 17);   // SALT_STAGE_S2: the salt in the stage of its own (below; until now put here at 15 s)
     };
     // KIYOR_LIGHT_S2: the stage "kiyor" (its own script is not touched - the kiddush is agent H's, HANDS_K) lit while it is shown, and
     // not in the stages after it (they replay it at its end: the light off at its end)
@@ -4051,7 +4102,7 @@
     // SALT_STAGE_S2: "ומלחום" (Tamid 4:3) - each of the nine, on the ramp east of what he set down, his face to the west: a scoop of salt,
     // then over his part, twice; the grains seen on the parts
     SC.melach = (a) => {
-      NINE.forEach((k, i) => {
+      NINE().forEach((k, i) => {
         const s = onRamp(i);
         a.at(k, s[0] + 0.6, s[1], -HP, 0, { y: null });
         for (const r of [0, 3.6]) {
@@ -4067,12 +4118,12 @@
     };
     SC.shema = (a) => {
       a.roofs();
-      gather(a, ALLP, 0, 8.5);
+      gather(a, ALLP(), 0, 8.5);
     };
     SC.lot34 = (a) => {
       a.roofs();
-      gather(a, ALLP, 0, 0.1);
-      for (const k of ALLP) a.pose(k, "fingers", 2, 7);
+      gather(a, ALLP(), 0, 0.1);
+      for (const k of ALLP()) a.pose(k, "fingers", 2, 7);
       a.tag("k", "זכה בקטורת", 7.5);
       a.tag("e", "מעלה האברים מן הכבש למזבח", 10);
     };
@@ -4344,16 +4395,17 @@
     SC.haalaah = (a) => {
       a.go("e", [RX0(), onRamp(0)[1] + 0.6], 0, 5, { yaw: -HP });   // PACE_215: from the ulam's steps round the altar (3 s until 2.0.14)
       const hpOn = TM.hp === "on", RE = hpOn ? A(59.5, 13.5) : RTOP();   // (כשכהן גדול מקטיר - הוא בראש הכבש, והמושיט לשמאלו)
+      const PN = NINE().map(pOf);   // LIMBS_ORDER_800
       for (let i = 0; i < 3; i++) {
-        const t = 5 + i * HA_P + 1.4, at = [RX0(), onRamp(2 * i)[1] + 0.6];
-        { const g1 = onRamp(2 * i), g2 = onRamp(2 * i + 1); a.pickPair("e", ["p" + (2 * i + 1), "p" + (2 * i + 2)], layAt("p" + (2 * i + 1), g1), layAt("p" + (2 * i + 2), g2), t - 0.6); }   // PICK_PAIR_702
+        const t = 5 + i * HA_P + 1.4, at = [RX0(), onRamp(2 * i)[1] + 0.6], q1 = PN[2 * i], q2 = PN[2 * i + 1];
+        { const g1 = onRamp(2 * i), g2 = onRamp(2 * i + 1); a.pickPair("e", [q1, q2], layAt(q1, g1), layAt(q2, g2), t - 0.6); }   // PICK_PAIR_702
         a.walk("e", [at, A(59.4, (at[1] - D + 16) / 2), RE], t + 0.1, t + 2.2, { carry: true, yaw: hpOn ? HP : RT_YAW() });   // EAST_UP_211: the limbs lie on the ramp's west half (Tamid 4:3); he crosses to its east side as he climbs   // RAMP_THROW_701
-        if (hpOn) { a.hold("hp", "p" + (2 * i + 1), "R", t + 2.35); a.hold("hp", "p" + (2 * i + 2), "L", t + 2.35); }   // ״הושיט לו הראשון... וסמך עליהן וזרקן״
+        if (hpOn) { a.hold("hp", q1, "R", t + 2.35); a.hold("hp", q2, "L", t + 2.35); }   // ״הושיט לו הראשון... וסמך עליהן וזרקן״
         else a.pose("e", "throw", t + 2.4, t + 3.05);
         a.fx("hiss", t + 3.5);   // SOUND_211
-        a.fly("p" + (2 * i + 1), PYRE(2 * i), t + 2.55, t + 3.4, 2.0);
-        a.fly("p" + (2 * i + 2), PYRE(2 * i + 1), t + 2.68, t + 3.53, 2.0);
-        a.gone("p" + (2 * i + 1), 19 + HA_ADD + ARR_ALL); a.gone("p" + (2 * i + 2), 19 + HA_ADD + ARR_ALL);   // (הם נשארים על האש עד סוף השלב)
+        a.fly(q1, PYRE(2 * i), t + 2.55, t + 3.4, 2.0);
+        a.fly(q2, PYRE(2 * i + 1), t + 2.68, t + 3.53, 2.0);
+        a.gone(q1, 19 + HA_ADD + ARR_ALL); a.gone(q2, 19 + HA_ADD + ARR_ALL);   // (הם נשארים על האש עד סוף השלב)
         if (i < 2) a.walk("e", [RE, A(51.8, 15.5), [RX0(), onRamp(2 * i + 2)[1] + 0.6]], t + 3.45, t + 5.0, { yaw: -HP });
       }
       arrange(a, "e", 19.0 + HA_ADD, RE);
@@ -5194,6 +5246,10 @@
         f.tag.visible = true;
         f.tagHid = false;   // KID_CLEAR_470 (fitTag may hide it again in this frame)
       } else if (f.tag) { f.tag.visible = false; f.tagHid = false; }
+      if (s.num) {   // NUM_TAGS_800
+        if (!f.numS) { f.numS = new Sprite(W.numMat(s.num[0], s.num[1], s.num[2]).m); f.numS.renderOrder = 46; W.group.add(f.numS); }
+        f.numB = [s.x, s.y + 3.7, s.z]; f.numV = s.num; f.numS.visible = true;
+      } else if (f.numS && f.numS.visible) f.numS.visible = false;
     };
     // TAG_FIT_470 (the scan of 1.12.2026 - in the kiddush's close side view, KIDDUSH_VIEW_K, the tags stood out of the picture: the upper
     // spout's wider than it and under the places' panel, the others above it, under the top bar): a tag whose figure is in the picture is
@@ -5288,9 +5344,26 @@
       sp.scale.set(bw * k, bh * k, 1);
       return [ax + dx - w / 2, ay + dy, ax + dx + w / 2, ay + dy + h, true, sy];   // (its rectangle in the picture's -1..1, moved)
     };
+    // NUM_TAGS_800: שלושה עשר השלטים הממוספרים: העיגול על ראש בעליו, והשם אל מחוץ למעגל. גובה השלט - לפי הרווח הקטן שבין שני שכנים באותו צד, כדי ששום שלט לא יעלה על חברו
+    const layNums = (cam) => {
+      const L = []; for (const id in W.figs) { const f = W.figs[id]; if (f.numS && f.numS.visible) L.push(f); }
+      if (!L.length) return;
+      cam.updateMatrixWorld();
+      const R = tagFree(), hPx = (R && R.hPx) || 700, P = cam.projectionMatrix.elements; let mx = 0;
+      for (const f of L) { _fgP.set(f.numB[0], f.numB[1], f.numB[2]).applyMatrix4(cam.matrixWorldInverse); f.numD = -_fgP.z; _fgP.applyMatrix4(cam.projectionMatrix); f.numP = [_fgP.x, _fgP.y]; mx += _fgP.x / L.length; }
+      for (const f of L) { const d = f.numP[0] - mx; if (f.numSd == null || f.numV[3] < 0.05) f.numSd = f.numV[2]; if (Math.abs(f.numV[2]) === 2) f.numSd = f.numV[2] / 2; else if (Math.abs(d) > 0.08) f.numSd = d > 0 ? 1 : -1; }
+      let gap = 1e9; for (const sd of [1, -1]) { const Y = L.filter((f) => f.numSd === sd).map((f) => f.numP[1]).sort((a, b) => a - b); for (let i = 1; i < Y.length; i++) gap = Math.min(gap, Y[i] - Y[i - 1]); }
+      const px = clamp((gap * hPx) / 2 * 0.98, 17, 27);
+      for (const f of L) {
+        const m = W.numMat(f.numV[0], f.numV[1], f.numSd), sy = P[5] / Math.max(0.3, f.numD), h = (px * 2) / hPx / sy, u = clamp(f.numV[3] / 0.28, 0, 1), k = u < 1 ? 0.3 + 0.7 * u + 0.35 * Math.sin(u * Math.PI) : 1;
+        if (f.numS.material !== m.m) f.numS.material = m.m;
+        f.numS.center.set(m.cx, 0); f.numS.scale.set(h * m.aspect * k, h * k, 1); f.numS.position.set(f.numB[0], f.numB[1], f.numB[2]);
+      }
+    };
     const fitTags = () => {
       const cam = ctx2.camera;
       if (!W || !cam || !cam.isPerspectiveCamera) return;
+      layNums(cam);
       let R = null, cu = false;
       const rs = [];
       for (const id in W.figs) {
@@ -6038,7 +6111,7 @@
       list.forEach((id, k) => { if (HOUR_ANCHOR[id] != null && k > 0 && k < list.length - 1) pts.push([k, HOUR_ANCHOR[id]]); });
       pts.push([list.length - 1, 6.75]);
       pts.sort((a, b) => a[0] - b[0]);
-      const st = DATA.stages[list[i]] || { dur: 1 }, u = clamp(sec / Math.max(1, st.dur), 0, 1), x = i + u;
+      const st = DATA.stages[list[i]] || { dur: 1 }, u = clamp(sec / Math.max(1, durOf(st)), 0, 1), x = i + u;
       for (let k = 0; k + 1 < pts.length; k++) {
         const [a, ha] = pts[k], [b, hb] = pts[k + 1];
         const last = k + 2 === pts.length;
@@ -6050,7 +6123,7 @@
       if (TM.solo) return 3.0;   // KIDD_DAY_441 (the user 25.11.2026: "קידוש ידיים ורגלים - כהדגמה נפרדת חייב להיות באור יום ממש וללא העלאת המכונני"): the kiddush's own run in full day
       const kB = list.indexOf("barkai");
       if (kB < 0 || i < kB) return 0;
-      const st = DATA.stages[list[i]], u = clamp(sec / Math.max(1, st.dur), 0, 1);
+      const st = DATA.stages[list[i]], u = clamp(sec / Math.max(1, durOf(st)), 0, 1);
       // BARKAI_LIGHT_306 (a report sent on to the user: "כשהרואה אומר ברקאי לא רואים את האור"): the east lights while the watcher goes
       // up and looks - the night kit's "heir", whose glow is the first seen in the east, by 7.4 s (his call, 7.8 s: "אם הגיע, הרואה
       // אומר, ברקאי", Tamid 3:2) - and a little more by 11.8 s ("האיר פני כל המזרח", 12 s), the sun still under the horizon
@@ -6224,7 +6297,8 @@
     const fv = new Vector3(), fw = new Vector3(), fq = new Vector3();
     // LEV_COME_702 (סריקת ההדגמות, C-031): מן הכתובית ״ובן לוי שהוא שומע את קולה״ - שני מבטים אל הלויים: ממערב, מצפון למזבח, כשהם נכנסים בשער ניקנור אל הדוכן; ואחר כך משער ניקנור, אל
     // פניהם ואל הצוערים שלפניהם (עד כאן ישר מלמעלה: ראשים ותווית). [מתי, עין, יעד, עין בסוף, יעד בסוף, עד מתי]; בחירת מודל
-    const FOL_CUT = { maarachah: [[9.2, [73, 34.4, 17], [62.6, 26, 0.6], [71.5, 33.6, 18.5], [62.2, 26.4, 2.4], 26, 1]], magrefa: [[9.9, [74.5, 24.4, -13.8], [88, 16.2, -7], [75.6, 22.8, -10.6], [87, 15.9, -4.5], 14.3], [14.3, [92.9, 19.6, -0.8], [84.4, 15.3, 3.4], [92.9, 19, 0.6], [84.6, 15.2, 5], 17]] };
+    const FOL_CUT = { evarim: [[17.3, [41.15, 34.49, 39.97], [49.26, 21.8, 35.92], [41.64, 33.68, 39.67], [49.24, 21.8, 35.87], 26, 1]],   // NUM_TAGS_800: כל התשעה על הכבש, עם המספר והשם
+      maarachah: [[9.2, [73, 34.4, 17], [62.6, 26, 0.6], [71.5, 33.6, 18.5], [62.2, 26.4, 2.4], 26, 1]], magrefa: [[9.9, [74.5, 24.4, -13.8], [88, 16.2, -7], [75.6, 22.8, -10.6], [87, 15.9, -4.5], 14.3], [14.3, [92.9, 19.6, -0.8], [84.4, 15.3, 3.4], [92.9, 19, 0.6], [84.6, 15.2, 5], 17]] };
     const followCam = (id, o, sec) => {
       { const c7 = (FOL_CUT[id] || []).filter((c) => sec >= c[0]).pop();
         if (c7) { const u = smooth(clamp((sec - c7[0]) / (c7[5] - c7[0]), 0, 1)), wp7 = (q) => { if (!c7[6]) return WARP.p(q); const w = A(q[0], q[2]); return [w[0], q[1], w[1]]; }, p7 = wp7(c7[1].map((v, i) => lerp(v, c7[3][i], u))), t7 = wp7(c7[2].map((v, i) => lerp(v, c7[4][i], u)));   // c7[6] - במסגרת המזבח
@@ -6308,9 +6382,9 @@
       resetState();
       for (let k = 0; k <= i; k++) {
         const id = list[k], st = DATA.stages[id], fn = SC[id];
-        if (k === i) for (const f in W.figs) W.figs[f].st.tag = "";
+        if (k === i) for (const f in W.figs) { W.figs[f].st.tag = ""; W.figs[f].st.num = null; }
         snap();
-        const tau = k < i ? st.dur + 1 : clamp(sec, 0, st.dur);
+        const dK = durOf(st, o), tau = k < i ? dK + 1 : clamp(sec, 0, dK);
         if (fn) { try { fn(API(tau, id, k > 0 ? list[k - 1] : null)); } catch (e) { console.warn("[tamid] stage " + id + ":", e && e.message); } }
       }
       if (fnc(TM.qa)) { try { TM.qa(API(1e9, "qa", null)); } catch (e) { console.warn("[tamid] qa:", e && e.message); } }
