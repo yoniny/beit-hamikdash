@@ -522,6 +522,7 @@
   //@@include bread-kit
   //@@include column-kit
   //@@include goods-kit
+  //@@include window-chest
   //@@include sleeper-kit
   //@@include vine-kit
   //@@include inn-house

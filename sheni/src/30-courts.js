@@ -2659,60 +2659,23 @@
         ctx2.shared.watches24 = W24;   // WINDOW_NAMES_H: the one list of the watches' names (also the knives' windows, 50-heichal.js)
         const KINDS = ["מכנסים", "כתונת", "מצנפת", "אבנט"];
         // WINDOWS_ALL_487 (the user, 8.12.2026 00:29: "תוסיף לכל המשמרות את הבגדים, למה אל?"; on the answer - the Rambam's "וכלן סתומות" -
-        // 00:33, "344. ב"): the panel drawn twice - as the Rambam (the watch at work open, the rest closed), and with all the windows open,
-        // the garments in all of them, for the pill "פתח את כל החלונות" (a viewing tool only, fifteen seconds; ctx2.shared.pinchasWindows)
-        const drawWindows = (allOpen) => {
-        const cv = document.createElement("canvas"); cv.width = 1536; cv.height = 1024;
-        const c2 = cv.getContext("2d");
-        c2.fillStyle = "#cdbb98"; c2.fillRect(0, 0, 1536, 1024);
-        c2.direction = "rtl"; c2.textAlign = "center"; c2.textBaseline = "middle";
-        for (let i = 0; i < 24; i++) {
-          const col = 5 - (i % 6), row = Math.floor(i / 6), gx = col * 256, gy = row * 256;   // right to left, as the lots' order is read
-          c2.fillStyle = "#3a2a14"; c2.font = "bold 40px 'David','Frank Ruhl Libre','Times New Roman',serif";
-          c2.fillText(W24[i], gx + 128, gy + 32);
-          for (let k = 0; k < 4; k++) {
-            const dx = gx + 18 + (1 - (k % 2)) * 116, dy = gy + 62 + Math.floor(k / 2) * 94;
-            // WINDOWS_OPEN_211 (the review, S2-16; the user, 15.11.2026 18:12: "7. א"): the Rambam goes on (KH 8:8, 338:130) - "וכשיכנסו
-            // אנשי משמר לעבודה בשבת שלהן פותחין חלונותיהן כל ימי שבתן ונוטלין הכלים. וכשיצאו מחזירין הבגדים לחלונותיהן וסותמין": the four
-            // windows of ONE watch stand open - the first, Yehoyariv (which watch - a model choice): the hollow, the white garments in
-            // it, and its door swung aside
-            if (i === 0 || allOpen) {
-              c2.fillStyle = "#24160a"; c2.fillRect(dx, dy, 104, 84);                                   // the open window's hollow
-              c2.fillStyle = "#f3efe4"; c2.fillRect(dx + 14, dy + 42, 76, 34);                          // the folded garments in it
-              c2.strokeStyle = "#b9b19b"; c2.lineWidth = 2; c2.strokeRect(dx + 14, dy + 42, 76, 34);
-              c2.beginPath(); c2.moveTo(dx + 14, dy + 59); c2.lineTo(dx + 90, dy + 59); c2.stroke();
-              c2.fillStyle = "#8a5a34"; c2.fillRect(dx - 9, dy - 2, 11, 88);                            // its door, swung open - seen from its edge
-              c2.strokeStyle = "#2c1c0c"; c2.lineWidth = 4; c2.strokeRect(dx + 2, dy + 2, 100, 80);
-              c2.fillStyle = "#f0e2b4"; c2.font = "bold 24px 'David','Frank Ruhl Libre','Times New Roman',serif";
-              c2.fillText(KINDS[k], dx + 52, dy + 24);
-              continue;
-            }
-            c2.fillStyle = "#6b4426"; c2.fillRect(dx, dy, 104, 84);          // the closed window's door
-            c2.strokeStyle = "#2c1c0c"; c2.lineWidth = 4; c2.strokeRect(dx + 2, dy + 2, 100, 80);
-            c2.fillStyle = "#e8d8a8"; c2.font = "bold 24px 'David','Frank Ruhl Libre','Times New Roman',serif";
-            c2.fillText(KINDS[k], dx + 52, dy + 30);
-            c2.fillStyle = "#c9a23a"; c2.beginPath(); c2.arc(dx + 52, dy + 62, 6, 0, Math.PI * 2); c2.fill();   // the knob
-          }
-        }
-        const tx = new CanvasTexture(cv);
-        tx.colorSpace = SRGBColorSpace;
-        tx.anisotropy = 4;
-        return tx;
-        };
-        const tx = drawWindows(false);
-        let txAll = null;   // drawn on the first use
+        // 00:33, "344. ב"): as the Rambam - the watch at work open, the rest closed; and all of them open, the garments in all of them, for
+        // the pill "פתח את כל החלונות" (a viewing tool only, thirty seconds; ctx2.shared.pinchasWindows)
+        // WINDOWS_OPEN_211 (the review, S2-16; the user, 15.11.2026 18:12: "7. א"): the Rambam goes on (KH 8:8, 338:130) - "וכשיכנסו
+        // אנשי משמר לעבודה בשבת שלהן פותחין חלונותיהן כל ימי שבתן ונוטלין הכלים. וכשיצאו מחזירין הבגדים לחלונותיהן וסותמין": the four
+        // windows of ONE watch stand open - the first, Yehoyariv (which watch - a model choice)
+        // WINDOWS96_702 (shared/frag/window-chest.js): חלונות של ממש - שקע, דלת על ציריה, והבגד בתוכו (עד כאן תמונה שטוחה אחת)
         const pw = 5.6, ph = 4.0;   // (SMALL_ROOMS_487: 6.0 until 4.8.6)
-        const panel = new Mesh(new PlaneGeometry(pw, ph), new MeshStandardMaterial({ map: tx, roughness: 0.85 }));
-        panel.position.set(cx + 0.95, y + 5.9 + ph / 2, cz + 1.8);   // PINCHAS_VIEW_487: before the +z side's inner face (cz + 1.9) - the world's east - facing the room (-z)
+        const WN = tm_windows96(ctx2, { names: W24, kinds: KINDS, w: pw, h: ph, wood: cedarDark, metal: M2.bronze, linen: linenMat, belt: new MeshStandardMaterial({ color: 0x7c4a86, roughness: 0.9 }), open: 0 }), panel = WN.G;
+        panel.position.set(cx + 0.95, y + 5.9, cz + 1.89);   // PINCHAS_VIEW_487: before the +z side's inner face (cz + 1.9) - the world's east - facing the room (-z)
         panel.rotation.y = Math.PI;
-        panel.userData.noPick = true;
         g.add(panel);
         {
           let on = false;
-          const W = ctx2.shared.pinchasWindows = { t: 0, get: () => on, set(v) {   // open: fifteen seconds, then closed again by itself (the user's "ב")
+          const W = ctx2.shared.pinchasWindows = { t: 0, get: () => on, pose: WN.pose, at: WN.at, set(v) {   // open: thirty seconds, then closed again by itself (the user's "ב")
             v = !!v; if (W.t) { clearTimeout(W.t); W.t = 0; }
             if (v) W.t = setTimeout(() => { W.t = 0; W.set(false); }, 30000);
-            if (v === on) return on; on = v; if (on && !txAll) txAll = drawWindows(true); panel.material.map = on ? txAll : tx; panel.material.needsUpdate = true; return on; } };
+            if (v === on) return on; on = v; WN.all(on); if (ctx2.requestRender) ctx2.requestRender(); return on; } };
           (Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = [])).push({
             id: "crt-pinchas-windows", label: "פתח את כל החלונות", labelOn: "סגור את החלונות", removal: false, maxDist: 60,
             title: "כלי צפייה בלבד; לפי הרמב״ם כולן סתומות, חוץ מחלונות המשמר העובד (כלי המקדש ח, ח)",
@@ -2722,7 +2685,7 @@
             set: (v) => W.set(v)
           });
         }
-        H2.box(g, pw + 0.3, 0.18, 0.2, M2.cedar, cx + 0.95, y + 5.75, cz + 1.73);        // a ledge under the windows
+        H2.box(g, pw + 0.5, 0.16, 0.42, M2.cedar, cx + 0.95, y + 5.6, cz + 1.69);        // a ledge under the windows
         lbl("ששה ותשעים חלון — ארבעה לכל משמר (רמב״ם כלי המקדש ח, ח–ט)", cx + 0.95, y + 10.6, cz + 1.2, 0.8);   // NOTE 9: the window's edge cut its first words
         ctx2.labels[ctx2.labels.length - 1].far = 60;   // LABEL_PAIRS_S1 (scan 1, finding 5): a caption of the room's inside - not from afar, where it lay on the chamber's own name (ten views)
         // the table by the door (KLI_SHIR_211: the door west - the table east of the way in, under the windows), a white tunic folded on it

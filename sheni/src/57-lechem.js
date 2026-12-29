@@ -524,6 +524,7 @@
       LD.saved = null;
       G.visible = false;
       hideTable(false);
+      if (LD.wins) { LD.wins = false; const PWn = SH.pinchasWindows; if (PWn && PWn.pose) { PWn.pose(0, null); PWn.pose(1, null); } }   // WINDOWS96_702
       if (SH.demoHour) SH.demoHour.clear();
     };
     const finish = () => { LD.run = false; leave(); };
@@ -549,6 +550,8 @@
       apply(t); gates(t);
       if (t >= T.win && t < T.walk && !LD.front && SH.openFor) { LD.front = true; try { SH.openFor("crt-pinchas-front", (T.walk - T.win + 2) * 1000 * (SH.demoSlow || 1.5)); } catch (_) {} }   // Pinchas' chamber: its front wall off, the windows seen
       if (t < T.win) LD.front = false;
+      // WINDOWS96_702: ״וכשיצאו מחזירין הבגדים לחלונותיהן וסותמין״ - חלונות המשמר היוצא (יהויריב) נסגרים; ״וכשיכנסו... פותחין חלונותיהן״ - ושל הנכנס (ידעיה) נפתחים. איזה משמר - בחירת מודל
+      { const PWn = SH.pinchasWindows; if (PWn && PWn.pose) { const on = t >= T.win - 0.5 && t < T.div, u = (a) => { const q = Math.max(0, Math.min(1, (t - T.win - a) / 1.1)); return q * q * (3 - 2 * q); }; if (on) { PWn.pose(0, 1 - u(0.9)); PWn.pose(1, u(2.3)); LD.wins = true; } else if (LD.wins) { LD.wins = false; PWn.pose(0, null); PWn.pose(1, null); } } }
       if (SH.demoHour) { const h = hourAt(t); SH.demoHour.set(h[1], h[2], true); }
     });
     const walkEntry = () => (SH.demoStops || []).find((d) => d.id === "walk");

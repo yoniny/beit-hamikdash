@@ -696,7 +696,7 @@
     const win = (t, a, b) => sm((t - a) / Math.max(1e-3, b - a));
     const std = (c, o) => new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
     const F = LV.KOH;
-    const BKt = tm_bloodKit(G), bloodM = BKt.mat, goldM = (ctx2.M && ctx2.M.gold) || std(0xd2ab3e, { metalness: 0.85, roughness: 0.3 });
+    const BKt = tm_bloodKit(G), bloodM = BKt.mat;
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
     const _p = new Vector3(), _q = new Vector3(), _r = new Vector3(), _c = new Vector3(), _s = new Vector3();
     // NAIL_501: the hand turned so that its fingers go along F and its palm looks toward N, in the figure's own frame (as arm-k.js handQ:
@@ -838,11 +838,11 @@
     const build = () => {
       if (D) return D;
       D = {};
-      D.k1 = kohen(11, "chatatPriest");
+      D.k1 = kohen(5, "chatatPriest");   // SAME_KOHEN_702 (הבדיקה של כל ההדגמות, 29.12.2026): בחטאת המלאה הוא אותו כהן שקיבל את הדם (55-tamid.js, s2) - אותם פנים, ואותו מזרק של כסף (עד כאן התחלפו הכהן והמזרק באמצע הדרך)
       D.k2 = kohen(12, "chatatBirdPriest", null, { waist: true });
       D.nail = mkNail(D.k2, RH);   // NAIL_501 (יוני, 9.12.2026: ״הגדלת ציפורן לכהן המולק?״; ״ב, אצבע״; ושוב ב־28.12.2026) - ציפורן האצבע, ביד ימין
       // the mizrak (shared/frag/mizrak.js): its blood within. MIZRAK_ROD_501: נאחז בקצה הידית (at: "rod")
-      D.mz = tm_mizrak(goldM, { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 });
+      D.mz = tm_mizrak(std(0xe4e8ee, { metalness: 0.5, roughness: 0.22, emissive: 0x5a6068, emissiveIntensity: 0.55, side: DoubleSide }), { r: 0.15, at: "rod", bloodMat: bloodM, seg: 24 });
       D.mz.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
       G.add(D.mz);
       const bl = D.mz.userData.blood; if (bl) bl.visible = true;
