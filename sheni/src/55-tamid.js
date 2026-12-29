@@ -3570,14 +3570,33 @@
     // FLAY_STAND_701 (הבדיקה של הידיים, 23.12.2026): המפשיט עמד קרוב מדי (1.13 אמות מן האונקלי) ונטוי לפנים, וכשהעבודה ירדה נכנסו מרפקיו אל תוך גופו, והידיים לא הגיעו
     // אל הבהמה (עד 0.19 אמה). עכשיו 1.3 ממנו, זקוף, ומתכופף רק ככל שהעבודה יורדת (stoopFor) - זרועות כמעט ישרות. המרחק - בחירת מודל
     const FLAY_AT = (hx, hz) => [hx + 0.975, hz + 0.86];
+    const HANG_IN = 0.3;   // LAMB_HANG_702: כמה אחרי שהגיע אל האונקלי הבהמה כבר תלויה עליו (ובינתיים - מן הזרועות אליו)
+    // מקום הבהמה וכיוונה בדרך מן הזרועות (s.hk 0) אל האונקלי (1): אמצע הגוף עובר ביושר אל האונקלי, בגובה החזה, והגוף מתהפך סביבו. C - אמצע הגוף
+    const _hgM = new Matrix4(), _hgP = new Vector3(), _hgQ = new Quaternion(), _hgS = new Vector3(), _hgE = new Euler();
+    const hangXf = (s) => {
+      const Hg = W.hung, h = HOOK(), g7 = Hg.fleece.g, k = s.hk || 0, K = TM.ram ? 1.12 : 1; Hg.H.position.set(h[0], h[1], h[2]); Hg.H.rotation.set(-0.33, Math.PI, 0); Hg.H.updateMatrix(); Hg.fleece.W.updateMatrix(); g7.updateMatrix();
+      _hgM.copy(Hg.H.matrix).multiply(Hg.fleece.W.matrix).multiply(g7.matrix).decompose(_hgP, _hgQ, _hgS);
+      const cen = (u) => { const fi = -HP * (1 - u); return new Vector3(-0.83 * Math.sin(fi) - 0.3 * (1 - u), 0.83 * Math.cos(fi) + 0.32 * (1 - u), 0).multiplyScalar(K); };   // (אמצע הגוף במסגרת הבהמה - 10-core.js, "hang")
+      const Q = new Quaternion().setFromEuler(_hgE.set(0, s.yaw, 0)), C = cen(0).applyQuaternion(Q).add(new Vector3(s.x, s.y, s.z)).lerp(cen(1).applyQuaternion(_hgQ).add(_hgP), k); C.y += 0.12 * Math.sin(Math.PI * k); Q.slerp(_hgQ, k);
+      return { P: cen(k).applyQuaternion(Q).negate().add(C), Q, C };
+    };
     const liftCarry = (a, k, lx, lz, tB, tU, tG) => {   // tB: מתכופף; tU: הבהמה על זרועותיו; tG: נתלית
       const K = TM.ram ? 1.12 : 1, pk = CARRY_AT(lx, lz), fy = floorAt(lx, lz), u0 = tB + 0.75, up = (t) => smooth(clamp((t - u0) / (tU - u0), 0, 1));
       a.work(k, (tau) => { const u = up(tau), x = lerp(lx + 0.72 * K, pk[0] - 0.71, u), y = lerp(fy + 0.2, fy + 2.0, u); return { R: [x, y, pk[1] - 0.27], L: [x, y, pk[1] + 0.27], lean: 0, stoop: 1, tIn: 0.75, out1: true }; }, tB, tU);   // (עד אחרי tU: הידיים אינן יורדות ממנה לפני שהנשיאה מתחילה)
       a.pose(k, "carry", tU);
       return () => {   // (אחרי הדרך שלו - a.walk - שמקומו כבר ידוע)
-        if (a.tau < u0 || a.tau >= tG) return;
+        if (a.tau < u0 || a.tau >= tG + HANG_IN) return;
         const q = W.figs[k].st, u = up(a.tau), yw = softYaw(W.figs[k]), sn = Math.sin(yw), c = Math.cos(yw), fw = 0.21 + 1.05 * K, sd = 0.165 * K;   // TURN_SOFT_702: הבהמה פונה עם גופו
         Object.assign(W.lamb.st, { vis: true, pose: "bound", x: lerp(lx, q.x + sn * fw - c * sd, u), z: lerp(lz, q.z + c * fw + sn * sd, u), y: lerp(fy, q.y + 1.89, u), yaw: lerp(0, yw + HP, u) });
+        if (a.tau > tG - 0.45) {   // LAMB_HANG_702: ושתי ידיו עמה, אחת בכל קצה של גופה, עד שהיא תלויה - ומשם אל תחילת ההפשט, למעלה
+          const S = W.lamb.st; Object.assign(S, { pose: "hang", hk: smooth((a.tau - tG + 0.45) / (0.45 + HANG_IN)) }); if (!W.hung) return;
+          const X = hangXf(S), kk = S.hk, C = X.C, ax = new Vector3(0, 0, 1).applyQuaternion(X.Q), h = HOOK(), w = smooth(clamp((a.tau - tG + 0.1) / 0.2, 0, 1));
+          const to = new Vector3(q.x - C.x, q.y + 1.9 - C.y - 0.5 * (1 - kk), q.z - C.z); to.addScaledVector(ax, -to.dot(ax)).normalize();
+          const ul = Math.hypot(q.x - h[0], q.z - h[2]) || 1, U = [(q.x - h[0]) / ul, (q.z - h[2]) / ul];   // (hands של ההפשט, בתחילתו)
+          const at = (e) => { const p = C.clone().addScaledVector(ax, 0.24 * e - 0.25 * kk).addScaledVector(to, 0.2 * K), f = e < 0 ? [h[0] + U[0] * 0.22 + U[1] * 0.1, F + 2.95, h[2] + U[1] * 0.22 - U[0] * 0.1] : [h[0] + U[0] * 0.27 - U[1] * 0.18, F + 3.09, h[2] + U[1] * 0.27 + U[0] * 0.18];
+            return [lerp(p.x, f[0], w), lerp(p.y, f[1], w), lerp(p.z, f[2], w)]; };
+          a.work(k, () => ({ R: at(-1), L: at(1), lean: 0, bend: 0.2 * Math.sin(Math.PI * kk), in1: true, out1: true }), tG - 0.45, tG + HANG_IN);
+        }
       };
     };
     SC.akedah = (a) => {
@@ -3703,7 +3722,7 @@
       const [rx, rz] = RING2, h = HOOK(), hx = h[0], hz = h[2], at = FLAY_AT(hx, hz);   // (he stands by the lamb's side, east of it - it is seen)
       const [lx, lz] = LAMB_AT();
       a.lamb(lx, lz, 0, 0, "bound");
-      a.lambGone(3.1 + HEF_ADD);
+      a.lambGone(3.1 + HEF_ADD + HANG_IN);
       a.gone("mizrak", 0);
       // LAMB_CARRY_701: קודם מרים את הטלה על זרועותיו, ואז נושא אותו אל האונקלי; הסכין אינה בידו כשהוא נושא, והיא חוזרת בהפשט
       a.gone("knife", 0.3); a.hold("s1", "knife", "R", 3.2 + HEF_ADD);
@@ -3712,7 +3731,7 @@
         a.walk("s1", CARRY_WAY(pick, at), 2.15, 3.1 + HEF_ADD, { carry: true, yaw: Math.atan2(-0.85, -0.75) });   // ARMS_SIDE_701: פניו אל התלוי ממש (היה מוסט בעשר מעלות, ויד שמאל נשלחה לימינו)
         put(); }
       a = a.later(HEF_ADD);   // CARRY_PACE_701
-      a.set("hung", 1, 3.1);
+      a.set("hung", 1, 3.1 + HANG_IN);
       a.ramp("flay", 0, 0.62, 3.4, 10);
       a.set("hHead", 1, 10.6);
       a.ramp("flay", 0.62, 1, 14.8, 18.6);
@@ -3747,7 +3766,7 @@
           const y = F + knY(tau), q = Math.sin(tau * 5.5) * 0.05, w = clamp(tw / dY, 0, 1), pc = PASS.find(([tc]) => tau >= tc && tau < tc + 1.7), bowl = pc && (pc[3] === "k" || pc[3] === "i");
           // ARMS_SIDE_701 (יוני, 23.12.2026, על גיליון 425: ״תראה מה קרה ליד השמאלית שלו״): הימין על ימין הטלה כפי שהוא רואה אותו, והשמאל על שמאלו
           const R0 = [hx + U[0] * 0.22 - Vv[0] * (0.1 + q), y - 0.02, hz + U[1] * 0.22 - Vv[1] * (0.1 + q)], L0 = [hx + U[0] * 0.27 + Vv[0] * 0.18, y + 0.12, hz + U[1] * 0.27 + Vv[1] * 0.18];
-          return { R: polar(R0, [yT - 0.75, 0.52, F + 1.75], w), L: polar(L0, [yT + 0.05, bowl ? GAP - 0.72 : GAP / 2 - 0.03, bowl ? F + 2.2 : Mh], w), lean: 0, stoop: 1 };   // FLAY_STAND_701
+          return { R: polar(R0, [yT - 0.75, 0.52, F + 1.75], w), L: polar(L0, [yT + 0.05, bowl ? GAP - 0.72 : GAP / 2 - 0.03, bowl ? F + 2.2 : Mh], w), lean: 0, stoop: 1, in1: true };   // FLAY_STAND_701; in1 - LAMB_HANG_702
         }, 3.2, 43.4);
       }
       a.tag("s1", "מפשיט ומנתח", 3.2, 43.4);
@@ -5098,7 +5117,9 @@
       if (!s.vis) return;
       L.g.position.set(s.x, placeY(s.x, s.y, s.z), s.z);   // TAMID_BENCH_LIFT_603
       { const ram = !!TM.ram; if (L.horns) L.horns.visible = ram; L.g.scale.setScalar(ram ? 1.12 : 1); }   // ASHAM_700: האיל
-      L.g.rotation.y = s.yaw;
+      L.g.rotation.set(0, s.yaw, 0);
+      // LAMB_HANG_702 (M-114, סריקת ההופעות, 29.12.2026): התלייה נראית - הבהמה עולה מן הזרועות אל האונקלי ומתהפכת, רגליה למעלה (עד כאן דילגה לשם ברגע אחד). hk: 0 בזרועות, 1 תלויה
+      if (s.pose === "hang" && W.hung) { const X = hangXf(s); L.g.position.copy(X.P); L.g.quaternion.copy(X.Q); }
       // bound: on its side, the legs west, held together (model choice for "ופניו למערב"); LAMB_SHECHITA_488: the kit's set - the wool
       // plucked, the cut, the head parted, the blood (s.pluck, s.cut, s.sep, s.bleed)
       // MIZRAK_ALL_502 (10-core.js): כאן הדם תמיד מתקבל במזרק (התמיד, העולה והשלמים) - vessel; ובשעת הקבלה (המזרק נוטה תחת החתך) - פיו
@@ -5108,7 +5129,7 @@
         mz.updateWorldMatrix(true, false); L.g.updateMatrixWorld(true);
         into = mz.localToWorld(_lmI.copy(mz.userData.lip(0)).add(mz.userData.lip(Math.PI)).multiplyScalar(0.5)); into.y -= 0.03; L.g.worldToLocal(into);
       }
-      L.set({ pose: s.pose, ph: s.ph, pluck: s.pluck, cut: s.cut, sep: s.sep, bleed: s.bleed, tt: W.secNow || 0, vessel: true, into });   // LAMB_CUT_500: הזמן - לתנועת השפריץ
+      L.set({ pose: s.pose, k: s.hk, ph: s.ph, pluck: s.pluck, cut: s.cut, sep: s.sep, bleed: s.bleed, tt: W.secNow || 0, vessel: true, into });   // LAMB_CUT_500: הזמן - לתנועת השפריץ
     };
     // TAMID_HEFSHET_488: the hook - on the second of the western pillars (the Bartenura's layout, 40-altar.js colXs; which pillar - a
     // model choice), its place moving with the slaughter place (R. Yose's reading)
@@ -6385,15 +6406,15 @@
         put();
         a.at("s5", hx + 4.0, hz + 2.6, Math.PI + 0.9, 0);
         const a0 = a; a = a.later(FL_ADD);   // CARRY_PACE_701
-        a.lambGone(T.hang);
-        a.set("hung", 1, T.hang);
+        a.lambGone(T.hang + HANG_IN);
+        a.set("hung", 1, T.hang + HANG_IN);
         a.hold("own", "knife", "R", T.hang + 0.1);
         a.ramp("flay", 0, 0.62, 8.0, 11.8);
         if (limbs) a.set("hHead", 1, 12.2);
         a.ramp("flay", 0.62, 1, 12.6, 15.0);
         const yTop = 2.97, yL = 1.75, ux = at[0] - hx, uz = at[1] - hz, ul = Math.hypot(ux, uz) || 1, U = [ux / ul, uz / ul], Vv = [-U[1], U[0]];
         const hands = (y, tau) => { const w = Math.sin(tau * 5.5) * 0.05; return { R: [hx + U[0] * 0.22 - Vv[0] * (0.1 + w), y - 0.02, hz + U[1] * 0.22 - Vv[1] * (0.1 + w)], L: [hx + U[0] * 0.27 + Vv[0] * 0.18, y + 0.12, hz + U[1] * 0.27 + Vv[1] * 0.18], lean: 0, stoop: 1 }; };   // ARMS_SIDE_701, FLAY_STAND_701
-        a.work("own", (tau) => hands(F + yTop - yL * clamp((tau - 8.0) / 7.0, 0, 1), tau), 8.0, T.skin);
+        a.work("own", (tau) => Object.assign(hands(F + yTop - yL * clamp((tau - 8.0) / 7.0, 0, 1), tau), { in1: true }), 8.0, T.skin);   // (LAMB_HANG_702: מן התלייה, בלי להוריד את הידיים)
         a.tag("own", limbs ? "הבעלים — מפשיט ומנתח" : "הבעלים — מפשיט ומוציא את האימורין", 8.0, T.skin);
         // העור - לכהן מאנשי המשמר
         a.belt("own", "knife", T.skin); a.hold("own", "knife", "R", T.cut0); a.belt("own", "knife", T.cut1);
@@ -6515,13 +6536,13 @@
         const put = liftCarry(a, "own", lx, lz, 1.1, 2.9, 14.0);
         a.walk("own", SHL_TO(), 2.95, 14.0, { carry: true, yaw: yF });
         put();
-        a.lambGone(14.0);
-        a.set("hung", 1, 14.0);
+        a.lambGone(14.0 + HANG_IN);
+        a.set("hung", 1, 14.0 + HANG_IN);
         a.hold("own", "knife", "R", 14.1);
         a.ramp("flay", 0, 1, 14.2, 21.0);
         const yTop = 2.97, yL = 1.75, ux = at[0] - hx, uz = at[1] - hz, ul = Math.hypot(ux, uz) || 1, U = [ux / ul, uz / ul], Vv = [-U[1], U[0]];
         const hands = (y, tau) => { const w = Math.sin(tau * 5.5) * 0.05; return { R: [hx + U[0] * 0.22 - Vv[0] * (0.1 + w), y - 0.02, hz + U[1] * 0.22 - Vv[1] * (0.1 + w)], L: [hx + U[0] * 0.27 + Vv[0] * 0.18, y + 0.12, hz + U[1] * 0.27 + Vv[1] * 0.18], lean: 0, stoop: 1 }; };
-        a.work("own", (tau) => hands(F + yTop - yL * clamp((tau - 14.2) / 6.8, 0, 1), tau), 14.2, 21.1);
+        a.work("own", (tau) => Object.assign(hands(F + yTop - yL * clamp((tau - 14.2) / 6.8, 0, 1), tau), { in1: true }), 14.2, 21.1);   // LAMB_HANG_702
         a.tag("own", "הבעלים — מפשיט", 14.2, 21.1);
         // העור מקופל, ומונח על הרצפה לצדו
         a.belt("own", "knife", 21.1);

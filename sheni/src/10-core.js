@@ -1264,6 +1264,10 @@
       const set = (o = {}) => {
         const pose = o.pose || "stand";
         if (pose === "bound") { body.rotation.set(0, 0, -Math.PI / 2); body.position.set(-0.3, 0.32, 0); legs.forEach((lg, i) => { lg.rotation.x = i < 2 ? 0.58 : -0.58; }); head.rotation.set(-0.4, 0, 0); }   // (the forelegs back, the hind legs forward - the hooves together under the belly)
+        else if (pose === "hang") {   // LAMB_HANG_702 (M-114): מן הזרועות (k 0 - כמו bound) אל האונקלי (k 1 - כמו הבהמה התלויה, 55-tamid.js hung): הגוף מתיישר, הרגליים האחוריות נמתחות אל האונקלי והקדמיות אל הראש
+          const k = o.k || 0, m = (a, b) => a + (b - a) * k; body.rotation.set(0, 0, m(-Math.PI / 2, 0)); body.position.set(m(-0.3, 0), m(0.32, 0), 0);
+          legs.forEach((lg, i) => { lg.rotation.x = i < 2 ? m(0.58, 0.25 - Math.PI / 2) : m(-0.58, Math.PI / 2); }); head.rotation.set(m(-0.4, -0.35), 0, 0);
+        }
         else { body.rotation.set(0, 0, 0); body.position.set(0, 0, 0); const w = pose === "walk" ? Math.sin(o.ph || 0) * 0.45 : 0; legs.forEach((lg, i) => { lg.rotation.x = i === 0 || i === 3 ? w : -w; }); head.rotation.set(0, 0, 0); }
         const pl = o.pluck || 0, ct = o.cut || 0, sp = o.sep || 0, bl = o.bleed || 0, tt = o.tt != null ? o.tt : 0;
         showShare(strip, ct > 0.98 ? 0 : pl);
