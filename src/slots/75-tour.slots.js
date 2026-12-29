@@ -500,7 +500,9 @@
         // TOUR_SECTION_470 (the scan of 1.12.2026: the slides of "שיפוע רצפת הבית" and "קודש הקדשים — הדביר" showed the house closed - their
         // places open the live section, an untimed feature, and every untimed feature was skipped here): of the untimed ones the two
         // section views do what their button does, held while the slide shows (the slide's undo closes the section); the others as before
-        if (!F || !fnc(F.on) || !fnc(F.isOn) || (F.timed === false && !/^(houseSlopeView|devirSectionView)$/.test(String(F.key || "")))) return null;   // (an animation with its own end: the throne's slides)
+        // TOUR_FEAT_702 (הסריקה הכללית, M-049): מתג שאינו מתוזמן דולג כאן, חוץ משני מבטי החתך. לכן שלוש שקופיות שכל עניינן במתג הראו מקום ריק: מצות ערבה, חלקי יהודה ובנימין, ו״עולים במזרח
+        // ויורדים במערב״ (השאר נדלקים במצגת בשמם). עכשיו המתג נדלק בשקופית וכבה ביציאה ממנה, כמו בכפתור המקום; חוץ מעליית המלך לכסא (לה שקופיות משלה, לפי הגרסאות) ומתצוגת הכלים (נדלקת בשמה)
+        if (!F || !fnc(F.on) || !fnc(F.isOn) || /^(throne\.ascent|kelim)$/.test(String(F.key || ""))) return null;
 //@@end placeOwnFeat
 //@@begin placeSlide
           pf: placeOwnFeat(p), act: placeAct(p), actOnly: !!(placeAct(p) && !placeOwnCam(p)),   // 1.3.5 / 1.9.3
