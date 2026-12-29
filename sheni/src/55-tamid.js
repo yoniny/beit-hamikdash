@@ -6775,17 +6775,23 @@
         for (let i = 0; i < 4; i++) { const S = scoopN(a.tau, T_SC7(i), T1_T7, PER_T7); pr += S.poured; fu += S.full; }
         const tapNow = TAP_END7 + (TAP_MAX7 - TAP_END7) * pr / Math.max(1, fu);
         a.set("tap", tapNow, 0);
+        // DESHEN_FILE_702 (M-091, סריקת המפריך): ארבעתם הולכים זה אחר זה, באותה מהירות: הקרוב לדרך יוצא ראשון, והוא גם המרחיק ללכת סביב התפוח. עד כאן יצא הרחוק ראשון, וכולם
+        // הגיעו יחד - ומן הכיור עד רגל הכבש הלכו זה בתוך זה (0.01 עד 0.4 אמה), ונראו כאיש אחד
+        const RP7 = TAP_RP7 * KH7(), END7 = B4.map((_, i) => { const f = TAP_F7[i] * Math.PI; return [HC[0] + Math.cos(f) * RP7, HC[1] + Math.sin(f) * RP7]; });
+        const WAY7 = B4.map((_, i) => {
+          // the way: to the ramp's foot and up its east half (EAST_UP_211); from its head round the heap's south-west on a ring 7.3 from its
+          // middle, to his place (DESHEN_REAL_700 ב: until now straight from the ramp's head, through the heap)
+          const w = KID.flatSpot(BRO_SP[i]).p, f = TAP_F7[i] * Math.PI, hd = A(58.2 + i * 0.9, 12.2), arc = [], g0 = Math.atan2(hd[1] - HC[1], hd[0] - HC[0]);
+          for (let g = g0 + 0.3; g < f - 0.08; g += 0.3) arc.push([HC[0] + Math.cos(g) * 7.3 * KH7(), HC[1] + Math.sin(g) * 7.3 * KH7()]);
+          return avoidKiyor([w, ...route(w, A(58.0 + i * 0.9, 41.4)).slice(1), hd, ...arc, END7[i]]);
+        }), LEN7 = WAY7.map((p) => pathOf(p).len), ST7 = (i) => 2.3 + (3 - i) * 0.16, V7 = Math.max(...LEN7.map((l, i) => l / (T_SC7(i) - 0.1 - ST7(i))));
         B4.forEach((k, i) => {
           const q = KID.flatSpot(BRO_SP[i]), w = q.p;
           a.go(k, w, 0, 0.1, { yaw: q.yaw });   // (במקומו ליד הכיור - כמו בעבודת הבוקר: המקום כפי שהכיור מוצג)
           a.pose(k, "kiddush", 0.2, 2.1);
           a.hold(k, TOOL4[i], "R", 2.3);
-          const f = TAP_F7[i] * Math.PI, cs = Math.cos(f), sn = Math.sin(f), RP7 = TAP_RP7 * KH7(), c = [HC[0] + cs * RP7, HC[1] + sn * RP7], yw = Math.atan2(-cs, -sn);
-          // the way: to the ramp's foot and up its east half (EAST_UP_211); from its head round the heap's south-west on a ring 7.3 from its
-          // middle, to his place - each a little after the one before (DESHEN_REAL_700 ב: until now straight from the ramp's head, through the heap)
-          const hd = A(58.2 + i * 0.9, 12.2), arc = [], g0 = Math.atan2(hd[1] - HC[1], hd[0] - HC[0]);
-          for (let g = g0 + 0.3; g < f - 0.08; g += 0.3) arc.push([HC[0] + Math.cos(g) * 7.3 * KH7(), HC[1] + Math.sin(g) * 7.3 * KH7()]);
-          a.walk(k, avoidKiyor([w, ...route(w, A(58.0 + i * 0.9, 41.4)).slice(1), hd, ...arc, c]), 2.4 + i * 0.3, 9.1, { hold: true, yaw: yw });
+          const f = TAP_F7[i] * Math.PI, cs = Math.cos(f), sn = Math.sin(f), yw = Math.atan2(-cs, -sn);
+          a.walk(k, WAY7[i], ST7(i), ST7(i) + LEN7[i] / V7, { hold: true, yaw: yw });
           // SCOOP_700: the ash on the altar's top before him (ashP), up onto the heap's slope - the little heap smaller with each scoop
           const pp = [HC[0] + cs * 5.0 * KH7(), HC[1] + sn * 5.0 * KH7()], S = scoopN(a.tau, T_SC7(i), T1_T7, PER_T7), kk = 1 - 0.8 * S.took / Math.max(1, S.full);
           a.put("ashP" + i, pp[0], TOP, pp[1], 0, f); a.scale("ashP" + i, kk, 0); a.gone("ashP" + i, 21.45);
@@ -6921,8 +6927,10 @@
       };
       const DSH_TOP = () => [V3(44.5, TOP + 6.2, 9), V3(55.2, TOP + 1.3, -3.2)];   // SCAN_702 (M-012): בו נגמרת התרומה, וממנו מתחיל מילוי הפסכתר (עד כאן קפצה המצלמה ביניהם ארבע אמות)
       CAMK.dshT = () => { const q = KID.flatSpot(BRO_SP[1]).p, top = DSH_TOP();   // (מדרום־מערב, קרוב: התפוח והכהנים סביבו - מן המזרח המערכה מסתירה)   // DESHEN_REBUILD_700: המבט הולך עם הכהנים
-        return [[0, [q[0] + 8, F + 6.5, q[1] + 7], [q[0] + 0.4, F + 1.6, q[1] + 1.5]], [2.4, [q[0] + 8, F + 6.5, q[1] + 7], [q[0] + 0.4, F + 1.6, q[1] + 1.5]],
-          [5.0, V3(72, F + 9, 50), V3(59.5, F + 2.5, 40)], [7.2, V3(71, TOP + 5, 30), V3(59, TOP - 1, 16)], [9.4, ...top], [21.5, ...top]]; };
+        // DESHEN_FILE_702 (M-091): העין גבוהה מן הכבש, ואינו מסתיר את הכיור (עד כאן כיסה חצי מן התמונה); והיא הולכת לפני הכהנים, ממזרח לדרכם, ורחוק מכנפי השער הדרומי (עד כאן עברה כנף של זהב לפניה)
+        const e0 = [q[0] + 7.4, F + 9.4, q[1] + 7.2], g0 = [q[0] - 0.1, F + 1.5, q[1] + 1.5], m = V3(46.4, F + 1.6, 41);
+        return [[0, e0, g0], [2.3, e0, g0], [3.7, V3(56.5, F + 9.8, 43.6), [lerp(q[0], m[0], 0.6), F + 1.6, lerp(q[1], m[2], 0.55)]], [4.8, V3(65.5, F + 9.2, 47), V3(53, F + 1.6, 40.6)],
+          [6.0, V3(70, F + 11, 42), V3(59.6, F + 4.6, 31)], [7.4, V3(71, TOP + 5, 30), V3(59, TOP - 1, 16)], [9.4, ...top], [21.5, ...top]]; };
       CAMK.dshP = () => { const t = PSK_TOP(), h = PSK_HEAD(), f = PSK_FOOT();
         const nE = [t[0] - 4.4, TOP + 3.5, t[1] + 4.7], nT = [t[0] - 0.2, TOP + 1.0, t[1] - 0.9];   // DESHEN_REAL_700: קרוב בשעת המילוי - הכפות, הערמה והפסכתר
         return [[0, ...DSH_TOP()], [1.8, nE, nT], [8.3, nE, nT], [10.0, [t[0] - 7, TOP + 6, t[1] + 8], [t[0], TOP + 0.8, t[1] - 0.6]],
