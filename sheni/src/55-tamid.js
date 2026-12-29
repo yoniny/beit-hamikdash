@@ -3209,7 +3209,7 @@
       if (CRK7) { a.walk("t", [kSpot(WHEEL_SPOT), WHEEL_SPOT], 9.0, 9.4, { raw: true, yaw: HP }); a.at("t", CRK7[0], CRK7[2], HP, 9.4, { y: CRK7[1] }); }   // CRANK_702: צעד אחד, אל בסיס המכונה (kSpot מרחיק ממנה כל מקום עמידה)
       a.ramp("mukhni", 1, 0, 9.8, 14);
       // CRANK_702: שתי ידיו בידית, והיא מוליכה אותן (עד כאן עמד במרחק שתי אמות ממנה, וידיו באוויר)
-      if (SH.mukhni && fnc(SH.mukhni.crankAt)) a.work("t", () => { const h = SH.mukhni.crankAt((SH.mukhni.END || 5.6) * N.mukhni); return { R: [h[0], h[1], h[2] + 0.1], L: [h[0], h[1], h[2] - 0.1], stoop: true, top: 0.7, bend: 0.05, grab: [1, 0], tIn: 0.3 }; }, 9.5, 14.3); else a.pose("t", "carry", 9.6, 14.2);
+      if (SH.mukhni && fnc(SH.mukhni.crankAt)) a.work("t", () => { const h = SH.mukhni.crankAt((SH.mukhni.END || 5.6) * N.mukhni); return { R: [h[0], h[1], h[2] + 0.1], L: [h[0], h[1], h[2] - 0.1], stoop: true, fwd: -0.03, top: 0.75, bend: 0.05, grab: [1, 0], tIn: 0.3 }; }, 9.5, 14.3); else a.pose("t", "carry", 9.6, 14.2);
       a.fx("mukhni", 10.6);
       const W8 = KID.flatSpot(6);                   // the spout on the laver's west side (40-altar.js: spout 6 at 270 degrees) - KIDDUSH_FLAT_A2
       a.walk("t", avoidKiyor([WHEEL_SPOT, W8.p]), 14.4, 15.6, { yaw: W8.yaw });   // KIYOR_PLACE_470: round the base and the machine
@@ -4441,7 +4441,7 @@
     // שבו כל יד מגיעה אל מקומה (הזרוע עד 0.96 מאורכה); החשבון כמו ב־workArm. כמה - בחירת מודל
     const stoopFor = (f, s, wk, ln) => {
       const A = f.A, WY = f.bend.userData.y0 != null ? f.bend.userData.y0 : f.bend.position.y, c = Math.cos(s.yaw), sn = Math.sin(s.yaw), RR = (A.up + A.fo + gripDown()) * 0.96, cl = Math.cos(ln || 0), sl = Math.sin(ln || 0), pts = [];
-      for (const [side, q] of [[-1, wk.R], [1, wk.L]]) if (q) { const dx = q[0] - s.x, dz = q[2] - s.z, lz0 = dx * sn + dz * c, ly0 = q[1] - s.y; pts.push([dx * c - dz * sn - side * A.sx, ly0 * cl + lz0 * sl, -ly0 * sl + lz0 * cl - 0.12]); }
+      for (const [side, q] of [[-1, wk.R], [1, wk.L]]) if (q) { const dx = q[0] - s.x, dz = q[2] - s.z, lz0 = dx * sn + dz * c, ly0 = q[1] - s.y; pts.push([dx * c - dz * sn - side * A.sx, ly0 * cl + lz0 * sl, -ly0 * sl + lz0 * cl - (wk.fwd == null ? 0.12 : wk.fwd)]); }   // CRANK_702: fwd 0 - כשהכף אוחזת בדבר עצמו
       const far = (th, d) => { const cb = Math.cos(th), sb = Math.sin(th); let m = 0; for (const [x, y, z] of pts) { const yy = y - (WY - d), zz = z + 0.55 * d; m = Math.max(m, Math.hypot(x, yy * cb + zz * sb - (A.sy - WY), -yy * sb + zz * cb)); } return m; };
       // KNEES_702 (הסריקה של ההדגמות, A-002, C-030: שני הכפופים עמדו ברגליים ישרות וגב מאוזן, כשולחן, וראשיהם נגעו): עומד וכפוף כדרך בני אדם - הגב עד שבעים מעלות (wk.top - פחות),
       // והשאר בכיפוף הברכיים; ורק כשגם כך הידיים אינן מגיעות - עד שמונים. הזוויות - בחירת מודל
