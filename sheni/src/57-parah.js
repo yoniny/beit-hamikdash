@@ -80,6 +80,14 @@
     const rodSet = (o, A, B) => { _w.subVectors(B, A); const L = _w.length() || 1e-4; o.position.copy(A).addScaledVector(_w, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), _w.multiplyScalar(1 / L)); o.visible = true; };
     // ROPE_HEAD_702 (סריקת ההדגמות, M-082): החבל שבו מוליכים את הפרה - מן היד אל שורש הקרן שבצד המסייע. עד כאן נמדד קצהו מן הקרקע אבל הוצב במסגרת של הצוואר, וריחף באוויר מעל ראשה
     const leadRope = (K, sd) => { const HG = D.cow.HG; HG.updateMatrixWorld(true); handW(K, sd, _p); const e = HG.worldToLocal(_q.copy(_p)).x > 0 ? 1 : -1; _q.set(0.2 * e, 0.17, 0.86).applyMatrix4(HG.matrixWorld); rodSet(D.ramRope, _p, _q); };
+    // ROPE_STEP_702 (M-086): החבל שבין קרני הזכר למקל עובר על שפת המעלה העליונה, ומשם אל המקל. עד כאן נמתח בקו ישר, ונעלם בתוך המעלות
+    const _e = new Vector3();
+    const ropeOver = (A, B) => {
+      let k = 0, up = 0.02;
+      for (let i = 1; i < 30; i++) { const u = i / 30, h = fl(lerp(A.x, B.x, u), lerp(A.z, B.z, u), 20) + 0.05 - lerp(A.y, B.y, u); if (h > up) { up = h; k = u; } }
+      if (!k) return rodSet(D.ramRope, A, B);
+      _e.set(lerp(A.x, B.x, k), lerp(A.y, B.y, k) + up, lerp(A.z, B.z, k)); rodSet(D.ramRope, A, _e); rodSet(D.ramRope2, _e, B);
+    };
     const RAM_K = 1.14;   // PROPS_702: איל - גדול מעט מן הכבש (באשם 1.12)
     let D = null;
     // ===== THE PLACES (house numbers): Beit HaEven by the switch sh7; the Shiloach (57-add208.js SH.shiloach.POOL); the western Chulda
@@ -146,7 +154,7 @@
       { const L = ctx2.H.lambKit().build(); L.set({}); L.head.add(tm_ramHorns()); L.g.scale.setScalar(RAM_K); D.ram.add(L.g); D.ramL = L; L.g.updateMatrixWorld(true);
         const tie = mk(new CylinderGeometry(0.02, 0.02, 0.2, 7).rotateZ(Math.PI / 2), ropeM, L.head); tie.position.set(0, 0.128, -0.07); mk(new SphereGeometry(0.034, 9, 7).scale(1.2, 1, 1), ropeM, L.head).position.set(0, 0.15, -0.062);
         D.ram.updateMatrixWorld(true); D.ramTie = D.ram.worldToLocal(L.head.localToWorld(new Vector3(0, 0.17, -0.062))); D.ram.traverse((o) => { o.userData.noPick = true; }); }
-      D.ramRope = rod(0.016, ropeM);
+      D.ramRope = rod(0.016, ropeM); D.ramRope2 = rod(0.016, ropeM);
       D.stick = new Group(); G.add(D.stick);
       { const s = mk(new CylinderGeometry(0.025, 0.031, 1.5, 9), woodW, D.stick); s.position.y = 0.75; const tg = mk(tm_tangleG(0.17, 22, 4), leafM, D.stick); tg.position.y = 1.5;   /* PROPS_702: ״מקל ומסבך״ (פרה ג, ג) - סבך זרדים, ולא כדור */ D.stickAsh = mk(new SphereGeometry(0.1, 8, 6), ashM, D.stick); D.stickAsh.position.y = 1.56; }
       D.ashFall = [0, 1, 2, 3, 4, 5].map(() => mk(new SphereGeometry(0.035, 5, 4), ashM));
@@ -335,7 +343,7 @@
       for (const K of D.eld) K.G.visible = false;
       if (D.cow) D.cow.G.visible = false;
       for (const x of D.oxen || []) x.o.G.visible = false;
-      for (const k of ["beV", "cup1", "cup2", "cupW", "cupAsh", "hyssop", "urn", "ram", "ramRope", "stick", "olv", "knife", "palm", "flow", "lite", "bundle", "sight", "split", "sieve"]) if (D[k]) D[k].visible = false;
+      for (const k of ["beV", "cup1", "cup2", "cupW", "cupAsh", "hyssop", "urn", "ram", "ramRope", "ramRope2", "stick", "olv", "knife", "palm", "flow", "lite", "bundle", "sight", "split", "sieve"]) if (D[k]) D[k].visible = false;
       for (const a of [D.drops, D.ropes, D.ashFall, D.bdrops, D.beaters.map((b) => b.g), D.jars, D.spurt]) for (const o of a) o.visible = false;
       if (D.gash) D.gash.visible = false;
       D.small.visible = false;
@@ -460,7 +468,7 @@
           }
           D.stick.visible = true; D.stickAsh.visible = t > T.hit && t < T.take + 0.9;
           tip = new Vector3(-Math.sin(D.stick.rotation.z) * 1.5, Math.cos(D.stick.rotation.z) * 1.5, 0).add(D.stick.position);
-          if (t >= T.thr) rodSet(D.ramRope, horn, tip);
+          if (t >= T.thr) ropeOver(horn, tip);
         } else {
           // Rabbi Yose: he takes of the ash himself and puts it on the water
           const f = t < T.thr + 0.5 ? 0 : t < T.thr + 2.5 ? win(t, T.thr + 0.5, T.thr + 1.6) : 1 - win(t, T.thr + 3, T.thr + 4);
