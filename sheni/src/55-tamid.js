@@ -6467,7 +6467,7 @@
         { const sn = Math.sin(yT), c = Math.cos(yT), q = [RT[0] + c * 0.95 + sn * 0.3, RT[1] - sn * 0.95 + c * 0.3], qy = floorAt(q[0], q[1]); a.pose("s2", "carry", 20.4, 20.5); a.setDown("s2", "bzkE", [q[0], qy, q[1]], 21.5); a.put("bzkE", q[0], qy, q[1], 21.5); }   // SET_DOWN_702: לשמאלו (עד כאן הופיע שלוש אמות משם)
         arrange(a, "s2", 22.0);
         a.tag("s2", "חוזר ועורך אותם על האש", 22.4, 21.6 + ARR_ALL);
-        a.walk("s2", [ARG(), A(51.4, 12.2), A(51.2, 36)], 30.4, 34.3, { hold: true, yaw: -HP });
+        { const q9 = A(54.8, 8.4); a.walk("s2", [ARG(), q9], 30.4, 32.8, { hold: true, yaw: toYaw(q9, ARG()) }); }   // OLAH_END_702 (29.12.2026): נסוג מעט, ועומד מול המערכה עד סוף ההדגמה (עד כאן ירד, ושמונה השניות האחרונות הראו מזבח בלי איש)
       };
       // ---- the shelamim: in the south of the altar (answer ד), the waving east of it (ה)
       // SHL_EAST_502 (יוני, 10.12.2026: ״הבעלים מדלג על הכבש בניסיון לשוחטו (אולי תמצא מקום נקי בלי אלמנטים שיכולים לתקוע?)״; ״כשהם
