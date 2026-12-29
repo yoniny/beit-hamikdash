@@ -8,6 +8,7 @@
     if (!TM_EN.on || typeof s !== "string" || !/[א-ת]/.test(s)) return s; const t = s.trim(), D = TM_EN_D, g = (x) => D[tm_enKey(x)]; let r = g(t); if (r) return s.replace(t, r);
     const m = /^([^א-ת״"'׳(]*)([\s\S]*?)([\s\d.:…%✓✕▾▴▸◂]*)$/.exec(t); if (m && m[2] && (r = g(m[2].trim()))) return m[1] + r + m[3];
     if (/\d/.test(t) && (r = g(t.replace(/\d+/g, "#")))) { const N = t.match(/\d+/g); let i = 0; return s.replace(t, r.replace(/#/g, () => N[i++] ?? "")); }   // תבנית עם מספרים: ״ההדגמה — #% עברו״
+    const q = /^(.{2,60}?(?::| —| ·)) +([\s\S]+)$/.exec(t); if (q && (r = g(q[1]))) return s.replace(t, () => r + " " + tm_en(q[2]));   // כותרת קבועה ושם אחריה: ״אתה ליד: שער המזרח״
     if (window.__enMiss) window.__enMiss.add(t); return s;   // (לבדיקה: מה שאינו במילון)
   }
   // תקציר באנגלית לכרטיס (המפתח: "≡", אות הבית - r או s - ואחריה שם המקום)
