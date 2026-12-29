@@ -612,7 +612,7 @@
             if (e.make === "baskets") return [tm_silver({ side: DoubleSide }), tm_vgold(ctx2.M && ctx2.M.gold, { side: DoubleSide }), tm_wickerMat()].map((m, bi) => { const B = new Group(), FK = tm_fruits();
               m.vertexColors = true;
               B.add(new Mesh(tm_vkBasket([[0.22, 0], [0.3, 0.12], [0.34, 0.3], [0.36, 0.34]], { n: 28, rows: 11, k: 4, amp: 0.0105, rim: { R: 0.385, y: 0.335, r: 0.026 } }), m));
-              B.add(new Mesh(new SphereGeometry(0.3, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.22, 1).translate(0, 0.29, 0), new MeshStandardMaterial({ color: 0x3a2a26, roughness: 0.8 })));
+              B.add(new Mesh(tm_leafBedG(0.288), tm_leafBedM()));   // BASKET_BED_702
               const F7 = { pom: FK.pom(0.08, 0xb3262c), fig: FK.fig(1.05, 0x4a2147, 0x7c6a3e), figG: FK.fig(1, 0x6c7a34, 0x9aa858), gr: FK.grapes(0.0185, 7, 0x3a1c48, 11 + bi), grG: FK.grapes(0.018, 6, 0x9fae4c, 37 + bi) }, put = (k, x, y, z, rx, ry, rz) => { const f = new Mesh(F7[k], FK.mat); f.position.set(x, y, z); f.rotation.set(rx, ry, rz); B.add(f); };
               const V7 = new Group(); V7.rotation.y = bi * 1.9;
               for (const q of [["pom", 0.12, 0.37, 0.06, -0.15, 0.3, 0.3], ["pom", -0.06, 0.375, -0.11, 0.2, 1.1, -0.2], ["pom", -0.15, 0.35, 0.13, 0.4, 2, 0.1], ["fig", 0.17, 0.34, -0.12, 0.3, 0, 0.2], ["figG", -0.2, 0.34, -0.02, -0.3, 1, 0.3], ["fig", 0.02, 0.39, 0.04, -0.2, 2, 0.1], ["figG", 0.05, 0.35, 0.22, 0.5, 0.4, -0.2], ["gr", 0.05, 0.4, -0.16, 1.45, 0, 0.4], ["grG", -0.13, 0.385, 0.02, 1.5, 0.6, -0.9], ["gr", 0.2, 0.35, 0.02, 1.35, 0, 1.6]]) { put(...q); V7.add(B.children[B.children.length - 1]); }

@@ -3447,7 +3447,8 @@
         int_inst(open, shardGeo, sapphire, shards).name = "ark-broken-tablets";
         // the Torah scroll, lying across the ark in the two tefachim at the south end
         const parchment = new MeshStandardMaterial({ color: 0xEFE6CC, roughness: 0.75, emissive: 0x3a3424, emissiveIntensity: 0.35 });
-        const scroll = new Mesh(new CylinderGeometry(TF, TF, 6 * TF, 28), parchment);
+        parchment.vertexColors = true;   // SCROLL_702: ספר שנגלל מתחילתו לסופו (בבא בתרא יד.): כריכות הקלף נראות בראשיו, ושפתו החיצונה לאורכו (עד כאן גליל חלק)
+        const scroll = new Mesh(tm_scrollRollG(TF, 6 * TF, 5), parchment);
         scroll.rotation.z = Math.PI / 2;
         scroll.position.set(ARK_X, yf + TF, -zN - TF);
         scroll.name = "ark-torah-scroll";
@@ -3466,8 +3467,8 @@
           const amudim = new Group();
           amudim.name = "ark-amudim";
           for (const dz of [-0.45, 0.45]) {                                  // two silver pillars, in the tefach beside the tablets (the west side)
-            const a = new Mesh(new CylinderGeometry(0.055, 0.055, ARK_H - 2 * ARK_T - 0.1, 10), silver);
-            a.position.set(ARK_X - ARK_W / 2 + ARK_T + 0.12, yf + (ARK_H - 2 * ARK_T - 0.1) / 2, dz);
+            const h7 = ARK_H - 2 * ARK_T - 0.1, a = new Mesh(tm_vkLathe([[0.002, 0], [0.082, 0], [0.084, 0.02], [0.07, 0.034], [0.074, 0.05], [0.056, 0.075], [0.05, 0.095], [0.0475, h7 * 0.5], [0.0465, h7 - 0.11], [0.055, h7 - 0.1], [0.055, h7 - 0.088], [0.047, h7 - 0.08], [0.062, h7 - 0.045], [0.08, h7 - 0.028], [0.08, h7], [0.002, h7]], 26), silver);   // SCROLL_702: בסיס וכותרת
+            a.position.set(ARK_X - ARK_W / 2 + ARK_T + 0.12, yf, dz);
             amudim.add(a);
           }
           amudim.visible = false;
@@ -3476,11 +3477,11 @@
           const argaz = new Group();
           argaz.name = "ark-argaz";
           const chestMat = new MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.8 });
-          const cb = new Mesh(new BoxGeometry(0.9, 0.55, 0.6), chestMat);
-          cb.position.set(ARK_X - ARK_W / 2 - 0.62, F + ROCK_H + 0.275, 0);
-          cb.castShadow = cb.receiveShadow = true;
+          const cb = tm_chest({ w: 0.6, l: 0.9, h: 0.55, wood: chestMat, straps: 2 }); cb.rotation.y = Math.PI / 2;   // SCROLL_702: ארגז של קרשים, עם חישוקים
+          cb.position.set(ARK_X - ARK_W / 2 - 0.62, F + ROCK_H, 0);
+
           argaz.add(cb);
-          const sc2 = new Mesh(new CylinderGeometry(0.17, 0.17, 1.0, 24), parchment);   // the scroll, lying on the chest along z
+          const sc2 = new Mesh(tm_scrollRollG(0.17, 1.0, 9), parchment);   // the scroll, lying on the chest along z
           sc2.rotation.x = Math.PI / 2;
           sc2.position.set(ARK_X - ARK_W / 2 - 0.62, F + ROCK_H + 0.55 + 0.17, 0);
           argaz.add(sc2);

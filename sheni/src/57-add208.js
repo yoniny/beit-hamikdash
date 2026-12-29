@@ -2506,18 +2506,14 @@
         // the lyre (כנור): a sound-box below, two arms out and up, the yoke across them, seven strings - in its own plane (x, y) (fix-b2,
         // 22.11.2026: seven, "כנור של מקדש של שבעה נימין היה" - Arachin 13b; five until now)
         const G = {
-          lyre: [mergeGeometries([new BoxGeometry(0.27, 0.085, 0.06).translate(0, 0.0425, 0), cyl(0.016, 0.013, [0.1, 0.06, 0], [0.155, 0.37, 0]),
-            cyl(0.016, 0.013, [-0.1, 0.06, 0], [-0.155, 0.37, 0]), cyl(0.014, 0.014, [-0.18, 0.345, 0], [0.18, 0.345, 0])]),
-            mergeGeometries([-3, -2, -1, 0, 1, 2, 3].map((k) => cyl(0.0025, 0.0025, [k * 0.03, 0.085, 0.012], [k * 0.036, 0.335, 0.012], 3)))],
+          lyre: (() => { const K7 = tm_kinor(), f = (g) => g.clone().scale(0.51, 0.54, 0.6); return [f(K7.wood), f(K7.str)]; })(),   // SHIR_702: אותם כלי שיר שעל הדוכן, בגודלם כאן (עד כאן תיבות וגלילים)
           // the harp (נבל): its pillar, the neck over it, the sound-box along its foot, ten strings (fix-b2, 22.11.2026 - the user's
           // decision 66: "בנבל עשור" (Psalms 33:2), ten in every place; seven until now)
-          harp: [mergeGeometries([new BoxGeometry(0.045, 0.56, 0.055).translate(0, 0.28, 0), new BoxGeometry(0.33, 0.045, 0.05).translate(0.165, 0.545, 0),
-            new BoxGeometry(0.36, 0.09, 0.08).translate(0.18, 0.045, 0)]),
-            mergeGeometries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => cyl(0.0022, 0.0022, [k * 0.0305, 0.09, 0], [k * 0.0305, 0.52, 0], 3)))],
-          cym: [new CylinderGeometry(0.13, 0.13, 0.016, 16).rotateZ(Math.PI / 2)],   // a cymbal: its face across x (the two meet)
+          harp: (() => { const K7 = tm_nevel(0.56, 0.33, 0, 10); return [K7.wood, K7.str]; })(),
+          cym: [tm_vkLathe([[0.002, 0.034], [0.026, 0.032], [0.04, 0.02], [0.05, 0.01], [0.1, 0.006], [0.128, 0], [0.131, -0.002], [0.128, -0.005], [0.1, 0], [0.05, 0.004], [0.036, 0.015], [0.002, 0.026]], 22).rotateZ(Math.PI / 2)],   // a cymbal: its face across x (the two meet)
           // a trumpet (חצוצרה): from the mouthpiece (the origin) forward along +z, the bell at its end
-          tru: [mergeGeometries([cyl(0.017, 0.021, [0, 0, 0], [0, 0, 0.86], 8), new ConeGeometry(0.095, 0.2, 14, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 0.96)])],
-          flute: [cyl(0.019, 0.026, [0, 0, 0], [0, 0, 0.68], 8)]   // the flute (חליל): from the mouth forward
+          tru: [tm_vkLathe([[0.006, 0.002], [0.019, 0], [0.022, 0.008], [0.013, 0.05], [0.0145, 0.4], [0.021, 0.402], [0.021, 0.418], [0.0155, 0.42], [0.018, 0.74], [0.026, 0.87], [0.045, 0.97], [0.074, 1.03], [0.1, 1.058], [0.101, 1.062], [0.094, 1.056], [0.06, 1.0], [0.03, 0.9], [0.012, 0.8]], 18).rotateX(Math.PI / 2)],
+          flute: [tm_vkLathe([[0.005, 0], [0.011, 0.002], [0.013, 0.045], [0.02, 0.05], [0.02, 0.066], [0.016, 0.071], [0.0175, 0.36], [0.022, 0.363], [0.022, 0.378], [0.018, 0.381], [0.02, 0.62], [0.027, 0.672], [0.028, 0.68], [0.02, 0.678]], 14).rotateX(Math.PI / 2)]   // the flute (חליל): from the mouth forward
         };
         G.koh = G.tru;
         const strM = new MeshStandardMaterial({ color: 0xe9dfc6, roughness: 0.55 });
@@ -5207,7 +5203,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           ["grapes", 0, 0.06, 0.39, -0.14, 1.45, 0.4], ["grapes", 1, -0.17, 0.37, -0.04, 1.5, -0.9], ["grapes", 2, 0.02, 0.385, 0.16, 1.4, 2.2],
           ["fig", 0, 0.16, 0.34, -0.12, 0.3, 0.2], ["fig", 1, -0.03, 0.385, 0.03, -0.2, 0.1], ["fig", 2, 0.2, 0.33, 0.12, 0.25, -0.4], ["fig", 0, -0.21, 0.33, 0.12, -0.3, 0.3], ["fig", 1, 0.08, 0.36, 0.22, 0.4, 0.2]];
         const SMALL_AT = [["olive", 0.1, 0.395, -0.02, 7], ["olive", -0.06, 0.39, -0.2, 6], ["date", -0.2, 0.355, -0.16, 6], ["date", 0.22, 0.34, -0.02, 5]];
-        const heapG = new SphereGeometry(0.3, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.22, 1).translate(0, 0.3, 0), heapM = new MeshStandardMaterial({ color: 0x3a2a26, roughness: 0.8 });
+        const heapG = tm_leafBedG(0.298), heapM = tm_leafBedM();   // BASKET_BED_702: shared/frag/vine-kit.js
         // DOVES_702: העוף תלוי ברגליו בחבל שיורד משפת הסל. DS - קנה המידה (כשל עופות הקרבן); DOVE_AT - אמצע שני העופות, מאחורי הסל
         const DS = 0.0125 * ((KF && KF.FS) || 1.4) * 0.92, DTILT = 0.2, DOVE_FT = [0, 0.235, -0.432]; let doveStill = null, dovesG = null;
         const DOVE_AT = [0, DOVE_FT[1] - DS * (2.4 * Math.sin(DTILT) + 4.9 * Math.cos(DTILT)), DOVE_FT[2] - DS * (2.4 * Math.cos(DTILT) - 4.9 * Math.sin(DTILT))];
@@ -6158,9 +6154,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             if (shut) {   // המפתח, מונח בחלון שמעל הדלת
               const kg = new Group(); kg.position.set(cx, fl + 4.9, zf - f * 0.12); kg.rotation.y = 0.25; SKP.add(kg);
               const mKey = std(0xb38b42, { metalness: 0.75, roughness: 0.35, emissive: 0x2a1a06 });
-              const rg = new Mesh(new TorusGeometry(0.15, 0.04, 8, 18), mKey); rg.rotation.x = Math.PI / 2; rg.position.set(-0.33, 0.04, 0); kg.add(rg);
-              const sh2 = new Mesh(new CylinderGeometry(0.035, 0.035, 0.5, 8).rotateZ(Math.PI / 2), mKey); sh2.position.set(0.07, 0.04, 0); kg.add(sh2);
-              const bt = new Mesh(new BoxGeometry(0.1, 0.07, 0.2), mKey); bt.position.set(0.28, 0.04, 0.08); kg.add(bt);
+              { const kk = 0.86 / 0.27; kg.add(new Mesh(tm_keyG(0.27).scale(kk, kk, kk).rotateZ(Math.PI / 2).rotateX(Math.PI / 2).translate(-0.48, 0.045, 0), mKey)); }   // KEY_702
               for (const o of kg.children) { o.userData.noPick = true; o.castShadow = true; }
               SKO.spots.key = SKO.spots.key || [cx, fl + 4.95, zf - f * 0.2, f];
             }
@@ -6171,7 +6165,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             for (let k = 0; k < 3; k++) { const hx = x0 + 2.8 + k * 2.4; cyl(Bu, mIron, 0.012, 0.012, 0.3, hx, fl + 3.85, zi(4.6), 4); addTo(Bu, mLeg, new LatheGeometry(MEAT, 10).scale(0.55, 0.55, 0.42).translate(hx, fl + 3.7, zi(4.6))); }
             // שולחן הטבח: משטחו, רגליו, נתחי בשר עליו, שתי סכינים ומאזניים
             box(Bu, mWood, x0 + 4.2, x0 + 7.6, fl + 1.35, fl + 1.5, zi(7.4), zi(6.2)); for (const [a, b] of [[4.35, 7.25], [7.45, 7.25], [4.35, 6.35], [7.45, 6.35]]) box(Bu, mWoodD, x0 + a - 0.08, x0 + a + 0.08, fl, fl + 1.35, zi(b) - 0.08, zi(b) + 0.08);
-            for (let k = 0; k < 5; k++) { const cxk = x0 + 4.5 + k * 0.6, czk = (zi(7.0) + zi(6.6)) / 2; addTo(Bu, mRed, new SphereGeometry(1, 10, 6).scale(0.22, 0.11, 0.16).rotateY(k * 0.7).translate(cxk, fl + 1.56, czk)); addTo(Bu, mLeg, new SphereGeometry(1, 8, 5).scale(0.17, 0.05, 0.035).translate(cxk, fl + 1.57, czk + 0.14)); }
+            for (let k = 0; k < 5; k++) { const cxk = x0 + 4.5 + k * 0.6, czk = (zi(7.0) + zi(6.6)) / 2; addTo(Bu, mRed, tm_moundG(1, k + 3, 0).scale(0.22, 0.11, 0.16).rotateY(k * 0.7).translate(cxk, fl + 1.56, czk)); addTo(Bu, mLeg, new SphereGeometry(1, 8, 5).scale(0.17, 0.05, 0.035).translate(cxk, fl + 1.57, czk + 0.14)); }
             for (let k = 0; k < 2; k++) { box(Bu, mIron, x0 + 6.6 + k * 0.4, x0 + 6.62 + k * 0.4, fl + 1.5, fl + 1.52, zi(6.9), zi(6.5)); box(Bu, mWoodD, x0 + 6.58 + k * 0.4, x0 + 6.64 + k * 0.4, fl + 1.5, fl + 1.54, zi(6.5), zi(6.3)); }
             balance(Bu, x0 + 7.2, fl + 1.5, (zi(7.2) + zi(6.6)) / 2);
             cyl(Bu, mWood, 0.55, 0.6, 1.1, x0 + 2.2, fl + 0.55, zi(6.5), 14);
@@ -6193,7 +6187,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               for (let k = 0; k < 3; k++) carcass(Bu, x0 + 2.6 + k * 2.2, gM + 3.72, zo, 0.95, (f > 0 ? Math.PI : 0) + (k % 2 ? 0.3 : -0.25));
               { const tz = zf + f * 1.35, tg = gAt(cx + 2.6, tz); box(Bu, mWood, cx + 1.9, cx + 3.3, tg + 1.25, tg + 1.37, Math.min(tz - 0.45, tz + 0.45), Math.max(tz - 0.45, tz + 0.45));
                 for (const [a, b2] of [[2.0, -0.35], [3.2, -0.35], [2.0, 0.35], [3.2, 0.35]]) box(Bu, mWoodD, cx + a - 0.05, cx + a + 0.05, tg, tg + 1.25, tz + b2 - 0.05, tz + b2 + 0.05);
-                for (let k = 0; k < 3; k++) addTo(Bu, mRed, new SphereGeometry(1, 10, 6).scale(0.2, 0.1, 0.15).rotateY(k * 0.9).translate(cx + 2.2 + k * 0.42, tg + 1.43, tz)); }
+                for (let k = 0; k < 3; k++) addTo(Bu, mRed, tm_moundG(1, k + 13, 0).scale(0.2, 0.1, 0.15).rotateY(k * 0.9).translate(cx + 2.2 + k * 0.42, tg + 1.43, tz)); }
               box(Wo, mWoodD, x0 + 1.0, x1 - 1.0, gM + 3.3, gM + 3.42, zo - 0.07, zo + 0.07);
               for (let k = 0; k < 7; k++) hank(Wo, x0 + 1.6 + k * 0.95, gM + 3.28, zo, k + 5, true);
               for (let k = 0; k < 2; k++) { const bx = cx + 1.9 + k * 1.3, bz = zf + f * 1.3; addTo(Wo, mSack, SACKG.clone().scale(0.75, 0.7, 0.75).translate(bx, gAt(bx, bz), bz)); }
@@ -6209,10 +6203,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
             for (let k = 0; k < 6; k++) addTo(Gd, k % 2 ? mGlassG : mGlassB, FLASKG.clone().translate(x0 + 2.75 + k * 0.28, top, czm + f * 0.25));
             balance(Gd, x0 + 5.6, top, czm);
             box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + 4.6, fl + 4.7, zi(D - 1.1), zi(D - 0.5)); for (let k = 0; k < 9; k++) jar(Gd, k % 2 ? mClay : mStoneD, 0.5, x0 + 1.2 + k * 0.95, fl + 4.7, zi(D - 0.8));
-            for (let k = 0; k < 3; k++) { const sx = x0 + 1.4 + k * 1.3, sz = zi(5.6); addTo(Gd, mSack, SACKG.clone().scale(0.6, 0.55, 0.6).translate(sx, fl, sz)); addTo(Gd, mSpice[(k + 1) % 4], new ConeGeometry(0.26, 0.2, 12).translate(sx, fl + 0.72, sz)); }
+            for (let k = 0; k < 3; k++) { const sx = x0 + 1.4 + k * 1.3, sz = zi(5.6); addTo(Gd, mSack, SACKG.clone().scale(0.6, 0.55, 0.6).translate(sx, fl, sz)); addTo(Gd, mSpice[(k + 1) % 4], tm_moundG(1, k + 21, 26, true).scale(0.29, 0.2, 0.29).translate(sx, fl + 0.63, sz)); }
             for (let k = 0; k < 3; k++) jar(Gd, mClay, 0.85 + (k % 2) * 0.2, x0 + 1.4 + k * 0.9, top, czm);
             cyl(Gd, mStoneD, 0.32, 0.26, 0.3, x0 + 4.6, top + 0.15, czm, 14); cyl(Gd, mWoodD, 0.05, 0.06, 0.55, x0 + 4.65, top + 0.45, czm, 6, 0, 0.4);
-            for (let k = 0; k < 4; k++) { const bx = x0 + 1.4 + k * 1.6, bz = zf + f * 1.0, by = gAt(bx, bz) + 0.2; basket(Gd, 1.0, bx, by, bz); addTo(Gd, mSpice[k], new ConeGeometry(0.46, 0.38, 14).translate(bx, by + 0.5, bz)); }
+            for (let k = 0; k < 4; k++) { const bx = x0 + 1.4 + k * 1.6, bz = zf + f * 1.0, by = gAt(bx, bz) + 0.2; basket(Gd, 1.0, bx, by, bz); addTo(Gd, mSpice[k], tm_moundG(1, k + 31, 40, true).scale(0.46, 0.3, 0.46).translate(bx, by + 0.36, bz)); }
             for (const sy of [2.2, 3.4]) { box(Gd, mWoodD, x0 + 0.8, x1 - 0.8, fl + sy, fl + sy + 0.1, zi(D - 1.1), zi(D - 0.5)); for (let k = 0; k < 9; k++) jar(Gd, k % 3 ? mClay : mStoneD, 0.5, x0 + 1.2 + k * 0.95, fl + sy + 0.1, zi(D - 0.8)); }
           } else if (kind === "tzor") {
             cyl(Gd, mClay, 0.6, 0.7, 1.2, x1 - 1.6, fl + 0.6, zi(D - 1.5), 14); cyl(Gd, mGlow, 0.5, 0.5, 0.06, x1 - 1.6, fl + 1.22, zi(D - 1.5), 14);

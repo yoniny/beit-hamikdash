@@ -2964,9 +2964,7 @@
           const keyM = new MeshStandardMaterial({ color: 0xd9b24a, roughness: 0.3, metalness: 0.9, transparent: true });
           const key = new Group();
           key.visible = false;
-          { const s1 = new Mesh(new CylinderGeometry(0.028, 0.028, KEYL, 8), keyM); s1.rotation.z = Math.PI / 2; s1.position.x = KEYL / 2; key.add(s1);
-            const bit = new Mesh(new BoxGeometry(0.08, 0.13, 0.035), keyM); bit.position.set(KEYL - 0.05, -0.065, 0); key.add(bit);
-            const bow = new Mesh(new TorusGeometry(0.075, 0.024, 8, 18), keyM); bow.position.x = -0.05; key.add(bow);
+          { const kk = (KEYL + 0.13) / 0.27; key.add(new Mesh(tm_keyG(0.27).scale(kk, kk, kk).rotateZ(Math.PI / 2).rotateX(Math.PI).translate(-0.13, 0, 0), keyM));   // KEY_702: טבעת, צווארון, קנה חרוט ושיניים (עד כאן - גליל, קובייה וטבעת)
             for (const m of key.children) { m.castShadow = true; m.userData.noPick = true; } }
           g.add(key);
           A = { g0, lean, B, U, low, body, WY, bw: null, L, R, fl, fr, key, sash, K, white: false, props: null, mats: [mRobeX, mSkinX, keyM], P: { sx, sy, up, fo, gd: -gAt(1).y }, gHands, ph: 0, wk: 0, yaw: 0, yawT: null, last: null, xray: false };
@@ -3621,9 +3619,7 @@
       const keyMat = gold.clone();
       keyMat.transparent = true;
       { // the shaft along +x (into the lock), the bow at its back end, the bit at its tip
-        const sh = new Mesh(new CylinderGeometry(0.05, 0.05, 0.9, 10), keyMat); sh.rotation.z = Math.PI / 2; sh.position.x = 0.45; key.add(sh);
-        const bow = new Mesh(new TorusGeometry(0.2, 0.05, 8, 24), keyMat); bow.position.x = -0.2; key.add(bow);   // in one plane with the bit
-        const bit = new Mesh(new BoxGeometry(0.16, 0.22, 0.06), keyMat); bit.position.set(0.82, -0.12, 0); key.add(bit);
+        const kk = 1.24 / 0.27; key.add(new Mesh(tm_keyG(0.27).scale(kk, kk, kk).rotateZ(Math.PI / 2).rotateX(Math.PI).translate(-0.34, 0, 0), keyMat));   // KEY_702
         for (const m of key.children) m.castShadow = true;
       }
       // 1.9.2 (the user: "לא מספיק ברור איך היתה נדחפת היד כדי לפתוח"): the priest's hand holds the key by its bow and pushes it into the
@@ -4296,9 +4292,7 @@
           const segs = [0, 1, 2].map(() => { const m = new Mesh(new CylinderGeometry(0.13, 0.15, 1, 12), linen); m.castShadow = true; arm.add(m); return m; });
           const fist = new Mesh(new SphereGeometry(0.16, 14, 10), skin); fist.scale.set(1.1, 0.95, 1.05); arm.add(fist);
           const key = new Group(); arm.add(key);
-          { const sh = new Mesh(new CylinderGeometry(0.035, 0.035, 0.62, 8), keyM); sh.rotation.z = Math.PI / 2; sh.position.x = 0.31; key.add(sh);
-            const bit = new Mesh(new BoxGeometry(0.1, 0.16, 0.04), keyM); bit.position.set(0.56, -0.08, 0); key.add(bit);
-            const bow = new Mesh(new TorusGeometry(0.1, 0.03, 8, 18), keyM); bow.position.x = -0.06; key.add(bow); }
+          { const kk = 0.8 / 0.27; key.add(new Mesh(tm_keyG(0.27).scale(kk, kk, kk).rotateZ(Math.PI / 2).rotateX(Math.PI).translate(-0.18, 0, 0), keyM)); }   // KEY_702
           const allM = [skin, linen, keyM];
           const UP = new Vector3(0, 1, 0), X1 = new Vector3(1, 0, 0), va = new Vector3(), vb = new Vector3();
           const setSeg = (m, a2, b2) => {
@@ -5851,7 +5845,7 @@
           { const vg = tm_vgold(M2.gold);   // VESSEL_KIT_702: כף שיש לה בית יד עגול, ראש, וקערה עמוקה
             part(l, mergeGeometries([tm_vkTube([[0, 0, -0.1], [0, 0, 0.06], [0, 0, 0.2], [0, -0.004, 0.265]], (u) => 0.02 * (1 - 0.18 * u), { seg: 12, rad: 12 }), new SphereGeometry(0.027, 14, 10).translate(0, 0, -0.112)]), vg, 0, 0, 0);
             part(l, tm_vkDish(0.146, 0.085, 0.085), vg, 0, -0.045, 0.38); }
-          const heap = part(l, new SphereGeometry(0.11, 12, 8), incM, 0, 0.045, 0.38);
+          const heap = part(l, tm_moundG(0.11, 3, 34), incM, 0, 0.045, 0.38);   // MOUND_702: ערמה של קטורת (עד כאן כדור חלק)
           heap.scale.set(1, 0.55, 1);
           return { r, l, heap };
         };
@@ -6001,7 +5995,7 @@
           part(spoonPut, mergeGeometries([tm_vkTube([[0, 0.02, -0.3], [0, 0.026, -0.2], [0, 0.035, -0.1], [0, 0.04, -0.03]], (u) => 0.02 * (1 - 0.18 * u), { seg: 12, rad: 12 }), new SphereGeometry(0.027, 14, 10).translate(0, 0.02, -0.31)]), vg, 0, 0.006, 0);
           part(spoonPut, tm_vkDish(0.146, 0.085, 0.085), vg, 0, 0, 0.08); }
         spoonPut.rotation.y = Math.PI / 2; spoonPut.position.set(KKX.stone + 0.4, KK_TOP, 0.62);
-        const heapOn = part(KKG, new SphereGeometry(0.11, 12, 8), incM, KKX.stone + 0.36, KK_TOP + 0.08, 0);   // "לפנים במחתה" - on its far side
+        const heapOn = part(KKG, tm_moundG(0.11, 4, 34), incM, KKX.stone + 0.36, KK_TOP + 0.08, 0);   // "לפנים במחתה" - on its far side
         // POWDER_700 (דיווח משתמש באוצריא, 18.12.2026, שהעביר יוני: ״הנחת הקטורת נעשית בזריקה על הגחלים, צריך להדגים איך הוא מפזר את
         // הקטורת... בהדרגה על הגחלים מבחוץ פנימה״): יומא נב: (107:1350–1353): ״תני חדא: צוברה פנימה שהיא חוצה לו... ואמר אביי: מסתברא
         // כמאן דאמר פנימה שהיא חוצה לו — דתנן, מלמדין אותו: הזהר שלא תתחיל מפניך, שמא תכוה״; רש״י (2157:1987): ״מתחיל לצוברה בראש המחתה
@@ -6010,9 +6004,9 @@
         heapOn.visible = false; heapOn.scale.set(0.001, 0.001, 0.001);
         const POW_FAR = KKX.stone + 0.5 - 0.2, POW_NEAR = KKX.stone + 0.5 + 0.17, POW = [], GRAINS = [];
         { let sd = 11; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-          for (let i = 0; i < 14; i++) { const m = part(KKG, new SphereGeometry(0.05, 8, 6), incM, POW_FAR + (POW_NEAR - POW_FAR) * i / 13, KK_TOP + 0.075, (rr() - 0.5) * 0.14); m.scale.set(1.2, 0.42, 1.2); m.visible = false; POW.push(m); }
-          const gG = new SphereGeometry(0.014, 5, 4); for (let i = 0; i < 26; i++) { const m = part(KKG, gG, incM, 0, 0, 0); m.visible = false; GRAINS.push({ m, ph: rr(), dz: (rr() - 0.5) * 0.1 }); } }
-        const handful = part(KKG, new SphereGeometry(0.1, 12, 8), incM, 0, 0, 0); handful.scale.set(1, 0.6, 1);
+          for (let i = 0; i < 14; i++) { const m = part(KKG, tm_moundG(0.05, i + 2, 9), incM, POW_FAR + (POW_NEAR - POW_FAR) * i / 13, KK_TOP + 0.075, (rr() - 0.5) * 0.14); m.scale.set(1.2, 0.42, 1.2); m.visible = false; POW.push(m); }
+          const gG = tm_lumpG(0.014, 5); for (let i = 0; i < 26; i++) { const m = part(KKG, gG, incM, 0, 0, 0); m.visible = false; GRAINS.push({ m, ph: rr(), dz: (rr() - 0.5) * 0.1 }); } }
+        const handful = part(KKG, tm_moundG(0.1, 8, 30), incM, 0, 0, 0); handful.scale.set(1, 0.6, 1);
         const smokeM = (() => {   // soft puffs (as the Holy of Holies' cloud, KK_CLOUD_488)
           const cv = document.createElement("canvas"); cv.width = cv.height = 128;
           const c = cv.getContext("2d");

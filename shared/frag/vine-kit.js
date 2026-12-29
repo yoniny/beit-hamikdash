@@ -9,6 +9,15 @@
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; I.push(0, 1 + i, 1 + j); for (let q = 0; q < R.length - 1; q++) { const a = 1 + q * n + i, b = 1 + q * n + j, c = a + n, d = b + n; I.push(a, c, b, b, c, d); } }
     const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return (tm_vineLeafG.G = g);
   }
+  // BASKET_BED_702 (הרמב״ם, ביכורים ג, ז: עלים וכדומה מפסיקים בין מין למין): מצע של עלים בתוך סל, על כיפה נמוכה שבסיסה בגובה y0 (עד כאן כיפה חומה וחלקה)
+  function tm_leafBedG(y0) {
+    const L = [], put = (g, c) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, C = new Float32Array(n * 3), k = new Color(c); for (let i = 0; i < n; i++) C.set([k.r, k.g, k.b], i * 3); q.setAttribute("color", new BufferAttribute(C, 3)); L.push(q); };
+    put(new SphereGeometry(0.3, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.2, 1).translate(0, y0, 0), 0x27331a);
+    let q7 = 907; const r7 = () => (q7 = (q7 * 16807) % 2147483647) / 2147483647, GR = [0x5f7a34, 0x6f8b3c, 0x4e6a2c, 0x7d9446, 0x587433];
+    for (let i = 0; i < 30; i++) { const a = i * 2.39996 + r7() * 0.4, d = 0.27 * Math.sqrt((i + 0.6) / 30), k = 0.115 + 0.05 * r7(), y = y0 + 0.06 * Math.sqrt(Math.max(0, 1 - (d / 0.3) * (d / 0.3))); put(tm_vineLeafG().clone().scale(k, k, k).rotateX(-Math.PI / 2 + 0.25 * (r7() - 0.5)).rotateY(r7() * 6.28).rotateZ(-0.5 * d).rotateY(-a).translate(Math.cos(a) * d, y + 0.006 + 0.008 * r7(), Math.sin(a) * d), GR[i % 5]); }
+    return mergeGeometries(L);
+  }
+  function tm_leafBedM() { return tm_leafBedM.M || (tm_leafBedM.M = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.75, side: DoubleSide })); }
   // o: { x, zp: מרחק הכלונסות מן האמצע, y0: הרצפה, yr: גובה הקורה, clusters: [[z, y, גודל]], mat }
   function tm_goldVine(par, o) {
     const { x, zp, y0, yr } = o, two = o.mat.clone(), T = [], LF = [], GR = []; two.side = DoubleSide; const h = (i) => hash(i * 1.618 + 7.7), leaf = (px, py, pz, s, q) => LF.push([px, py, pz, s, q]);

@@ -81,6 +81,17 @@
     for (let i = 0; i < 16; i++) { const a = rn() * 6.28, q = 0.9 * Math.sqrt(rn()), x = Math.cos(a) * q, z = Math.sin(a) * q, k = tm_lumpG(r1 * (0.018 + 0.03 * rn()), i + 11); k.deleteAttribute("uv"); k.scale(1, 6, 1).translate(x * r1, 0.5 + 0.5 * (1 - q * q) + 0.34 * wav(x, z), z * r1); L.push(k); }
     return mergeGeometries(L);
   }
+  // tm_moundG(r, seed, n, half) - ערמה קטנה (קטורת, תבלין, מלח, קמח) במקום כדור חלק, באותן מידות: פנים גבשושיים, ו־n פירורים בחציה העליון. half - חצי כדור (בסיסו ב־y 0)
+  function tm_moundG(r, seed, n, half) {
+    const rn = tm_rnd(seed || 6), g = half ? new SphereGeometry(r, 30, 12, 0, Math.PI * 2, 0, Math.PI / 2) : new SphereGeometry(r, 30, 18), P = g.attributes.position, W = [];
+    for (let i = 0; i < 9; i++) W.push([(rn() - 0.5) * 13, (rn() - 0.5) * 13, (rn() - 0.5) * 13, rn() * 6.28]);
+    const f = (x, y, z) => { let v = 0; for (const [a, b, c, d] of W) v += Math.sin((a * x + b * y + c * z) / r + d); return 1 + 0.028 * v; };
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = half && y < r * 0.02 ? 1 : f(x, y, z); P.setXYZ(i, x * k, y * k, z * k); }
+    g.computeVertexNormals(); { const N = g.attributes.normal, S = 31, Q = half ? 13 : 19; for (let j = 0; j < Q; j++) { const a = j * S, b = a + 30, nx = N.getX(a) + N.getX(b), ny = N.getY(a) + N.getY(b), nz = N.getZ(a) + N.getZ(b), l = Math.hypot(nx, ny, nz) || 1; for (const q of [a, b]) N.setXYZ(q, nx / l, ny / l, nz / l); } }   // (בלי תפר)
+    const L = [g.toNonIndexed()];
+    for (let i = 0; i < (n == null ? 20 : n); i++) { const a = rn() * 6.28, u = 0.12 + 0.88 * rn(), q = Math.sqrt(1 - u * u) * r, x = Math.cos(a) * q, y = u * r, z = Math.sin(a) * q, k = f(x, y, z) * 0.99; L.push(tm_lumpG(r * (0.045 + 0.075 * rn()), i * 3 + 5).translate(x * k, y * k, z * k)); }
+    return mergeGeometries(L);
+  }
   // tm_pourG(r0, r1, s) - סולת שנשפכת: זרם דק ולא אחיד שמתרחב כלפי מטה, וגרגירים סביבו; אורכו 1 (מ־0 עד 1-), ונמתח
   function tm_pourG(r0, r1, seed) {
     const rn = tm_rnd(seed || 5), N = 9, M = 14, P = [], I = [];

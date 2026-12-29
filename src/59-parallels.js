@@ -345,7 +345,9 @@
       // the windows on the wing room's west face (x XF), facing east: for one standing before them, the left is the south (c 0, z -18.2)
       // UNIFORM_STONE_700: מה שעל כותל הבית עצמו (z ±16..±27: ארבעת החלונות הראשונים בכל שורה, וטורי הכותל שם) - בקבוצה נפרדת, שנעלמת
       // עם כותל הבית בחתך ממזרח (ctx.sectionCut, ״פתח את העליות״) - עד כאן החלונות האלה ריחפו שם בלי כותל; מ־z ±27 - כותל האולם, שנשאר
-      const tmpE = new Group(), platesE = [];
+      const tmpE = new Group(), platesE = [], KNL = new Map();
+      const KN7 = [tm_vkBlade(0.5, 0.052, 0.011).translate(0, 0.006, 0.004), tm_vkBox(0.026, 0.062, 0.011, [[0.01, -0.53], [0.001, -0.515], [0, -0.35], [0, -0.04], [-0.003, -0.034], [-0.003, -0.01], [0.004, -0.003]], { grain: true, top: true, bot: true, k: 3 }),
+        tm_vkBox(0.036, 0.046, 0.016, [[0.009, -0.004], [0.002, 0.006], [0.005, 0.045], [0.002, 0.09], [0.005, 0.13], [-0.001, 0.152], [0.005, 0.163], [0.014, 0.167]], { grain: true, top: true, bot: true, k: 3 })].map((g) => g.rotateX(Math.PI / 2));
       for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
         const z = -18.2 - c * 2.3, y = F + 2.4 + r * 1.3, k = r * 8 + c;
         const wi = WIN_WALL[2 - r][c] - 1;
@@ -361,12 +363,10 @@
         for (const [sy, n] of [[-0.07, 2], [-0.30, 3]]) for (let q = 0; q < n; q++) {   // the knives lie along the wall, side by side
           const kx = XF + (0.05 + (n === 3 ? 0.05 + q * 0.055 : 0.07 + q * 0.09));
           const ky = y + sy + 0.0175, sz0 = z + 0.36 - ((k + q) % 2) * 0.04, sheath = (k + q) % 3 === 0;
-          const bl = new Mesh(new BoxGeometry(0.012, 0.05, 0.5), sheath ? sheathM : bladeM); bl.position.set(kx, ky + 0.025, sz0 - 0.25); T.add(bl);
-          const tip = new Mesh(new BoxGeometry(0.012, 0.03, 0.06), sheath ? sheathM : bladeM); tip.position.set(kx, ky + 0.015, sz0 - 0.53); T.add(tip);
-          if (!sheath) { const sp = new Mesh(new BoxGeometry(0.012, 0.012, 0.5), bladeM); sp.position.set(kx, ky + 0.056, sz0 - 0.25); T.add(sp); }
-          const h = new Mesh(new BoxGeometry(0.03, 0.04, 0.17), handleM); h.position.set(kx, ky + 0.02, sz0 + 0.085); T.add(h);
+          (KNL.get(T) || KNL.set(T, [[], [], []]).get(T)).forEach((L, i) => { if (i === 0 && sheath || i === 1 && !sheath) return; L.push(KN7[i].clone().translate(kx, ky + 0.028, sz0)); });   // KNIFE_702: סכין של ממש - להב, ידית עץ ומסמריה, או נדן (עד כאן ארבע תיבות)
         }
       }
+      for (const [T, LL] of KNL) LL.forEach((L, i) => { if (L.length) { const q = new Mesh(mergeGeometries(L), [bladeM, sheathM, handleM][i]); q.castShadow = false; T.add(q); } });
       { const pm = new Mesh(mergeGeometries(plates), plateM); pm.userData.noPick = true; tmp.add(pm); }
       { const pm = new Mesh(mergeGeometries(platesE), plateM); pm.userData.noPick = true; tmpE.add(pm); }
       // CHALIFOT_BANDS_503 (יוני, 13.12.2026: ״תעשה את כולו כרותות ארזים — נראה לי שהוא מוגדר כחלק מן האולם״): הכותל שבו החלונות
