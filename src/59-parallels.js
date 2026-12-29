@@ -1110,24 +1110,23 @@
           }
           // a Levite with a lyre at the spring
           const lev = new Group(); DG.add(lev); lev.visible = false;
-          PP.crowd(lev, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "shiloachLevite1" });
-          {
-            const wood = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), str = new MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.4 });
-            const LY = new Group(); LY.position.set(0.0, 1.95, 0.72); LY.rotation.x = -0.35; LY.scale.setScalar(1.8); lev.add(LY);   /* LEVI_LYRE_503 (יוני, 13.12.2026: ״אין לו כינור וגם אינו נראה כלוי״): הכינור היה בגובה המותניים ובתוך הגלימה - נסתר; עכשיו לפני החזה, גדול פי 1.8 */
-{ const K7 = tm_kinor(), a7 = new Mesh(K7.wood, wood), b7 = new Mesh(K7.str, str); for (const q of [a7, b7]) { q.scale.set(0.62, 0.8, 0.7); q.position.y = -0.05; q.castShadow = true; LY.add(q); } }   // SHIR_702: שבעה מיתרים (Arachin 13b)
-          }
+          // LEVI_HANDS_702 (מעבר על כל ההדגמות, 29.12.2026): הכינור בידיו - השמאלית בזרוע הכינור, והימנית על המיתרים (עד כאן צף לפני החזה, והידיים בתנוחת עמידה). LEVI_LYRE_503 (יוני, 13.12.2026: ״אין לו
+          // כינור וגם אינו נראה כלוי״): הכינור גדול מעט מן הרגיל, שייראה
+          const musOf = (g, pts, y, kind, tone, name, k) => {
+            const cr = PP.crowd(g, pts, { y, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone, exact: true, arms: false, name }), cw = cr && cr.userData ? cr.userData.crowd : null;
+            musOf.kit = musOf.kit || tm_musicKit(ctx, new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 }), silver);
+            return musOf.kit.set(g, pts.map((p, i) => ({ x: p[0], y, z: p[1], yaw: p[2], kind, cw, ci: i, skin: tone(i), k })), 0xe9e3d3);
+          };
+          const levMus = musOf(lev, [[0, 0, 0]], 0, "lyre", () => 2, "shiloachLevite1", 1.35);
           // the Levites with the song east of the altar - "עמדים מזרח למזבח" (II Chr 5:12; 40-altar.js, the place of the singers), flutes among
           // them (Arachin 2:3 "ובשמונת ימי החג... החליל מכה לפני המזבח"); their faces to the people, east (the user's decision 99). In the altar's group
           const duch = new Group(); duch.visible = false;
           const agd = altarG(); (agd || DG).add(duch);
           const LZ = [-8.4, -6.0, -3.6, -1.2, 1.2, 3.6, 6.0, 8.4], flutes = [1, 3, 5], LX = ACX + 17;   // x 72 (the place: x 69..77)
-          PP.crowd(duch, LZ.map((z) => [LX, z, Math.PI / 2]), { y: AZ, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "shiloachLevites1" });
-          const reed = new MeshStandardMaterial({ color: 0xc8b07a, roughness: 0.6 });
-          for (const i of flutes) {
-            const fm = new Mesh(new CylinderGeometry(0.026, 0.034, 0.62, 8), reed);   // from the mouth forward and down (he faces east, +x)
-            fm.position.set(LX + 0.17 + 0.19, AZ + 1.86 - 0.25, LZ[i]); fm.rotation.z = 0.64; fm.castShadow = true; fm.userData.noPick = true; duch.add(fm);
-          }
-          Object.assign(D2, { w, wjug, wwine, sg, sud, watch, fol, lts, lev, duch });
+          PP.crowd(duch, LZ.filter((_, i) => !flutes.includes(i)).map((z) => [LX, z, Math.PI / 2]), { y: AZ, s: 1.4, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: (i) => i % 4, name: "shiloachLevites1" });
+          // LEVI_HANDS_702: החליל בידי המחללים, מפיהם (עד כאן בגובה המותניים, במידות הדמות הישנה, ואיש אינו נוגע בו)
+          const flMus = musOf(duch, flutes.map((i) => [LX, LZ[i], Math.PI / 2]), AZ, "flute", (i) => 1 + i, "shiloachFlute1");
+          Object.assign(D2, { w, wjug, wwine, sg, sud, watch, fol, lts, lev, duch, levMus, flMus });
         } catch (e) { console.warn("[parallels] shiloach people", e && e.message); }
         try { SHL.offF = measure(D2, ARM.fill, FILL_LEAN, 0); SHL.offP = measure(D2, ARM.pour, POUR_LEAN, TILT); } catch (e) { console.warn("[parallels] shiloach measure", e && e.message); }
         return D2;
@@ -1451,7 +1450,7 @@
         // the Levite with the lyre at the spring: on its east, by the pool's corner, his face to the priest (seen behind him from the eye)
         const lvOn = !!S && t >= T.path1 - 1 && t < T.back0 + 1.6;
         D2.lev.visible = lvOn;
-        if (lvOn) { const lp = S.Wl ? S.Wl(-3.0, -2.6) : [sf[0] - 2.1, sf[1] - 2.1]; D2.lev.position.set(lp[0], yAt(D2, lp[0], lp[1], 60), lp[1]); D2.lev.rotation.y = Math.atan2(sf[0] - lp[0], sf[1] - lp[1]); }
+        if (lvOn) { const lp = S.Wl ? S.Wl(-3.0, -2.6) : [sf[0] - 2.1, sf[1] - 2.1]; D2.lev.position.set(lp[0], yAt(D2, lp[0], lp[1], 60), lp[1]); D2.lev.rotation.y = Math.atan2(sf[0] - lp[0], sf[1] - lp[1]); D2.levMus.play(performance.now() / 260, 1); }   // LEVI_HANDS_702
         // the libation: the wine's priest with him up the ramp, to the eastern bowl; the deputy on the south-west horn
         const w2 = D2.w, wOn = t >= T.in1 - 1.2 && t < T.end;
         w2.g.visible = wOn;
@@ -1497,7 +1496,8 @@
           S3.fl.position.z = S3.fr.position.z = 0; S3.lean.position.y = 0; S3.lean.rotation.x = 0;
           if (D2.sud && D2.sud.userData.tick) D2.sud.userData.tick(t, wave);
         }
-        D2.duch.visible = t >= T.in1 - 1 && t < T.end;
+        D2.duch.visible = t >= T.back1 && t < T.end;
+        if (D2.duch.visible) D2.flMus.play(performance.now() / 200, smooth(clamp((t - T.top1) / 1.2, 0, 1)) * (1 - smooth(clamp((t - T.end + 1.2) / 1.2, 0, 1))));   // LEVI_HANDS_702: מנגנים בשעת הניסוך; לפני כן - החליל לפני החזה
       };
       // ---- the eye (keys [t, eye, look], demo seconds) and the words
       const pAt = (t) => {   // where he is at demo second t (for the eye)

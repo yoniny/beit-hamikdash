@@ -510,6 +510,7 @@
   //@@include pit-kit
   //@@include copper
   //@@include vessel-kit
+  //@@include music-kit
   //@@include cloth-kit
   //@@include kine
   //@@include city-kit
