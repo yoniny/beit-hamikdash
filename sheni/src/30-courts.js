@@ -3207,7 +3207,9 @@
           H2.wall(par, { axis: "x", length: wl, height: CHH, thickness: 0.4, mat: M2.stoneSmooth, cx: wc, cz: wz, y: FL, openings: [{ center: xd - wc, width: 1.8, height: 4 }] });
           H2.box(par, 0.4, CHH, 2 * RZ, M2.stoneSmooth, cx + dx - sx * (RMX + 0.2), FL, cz);
           if (dx) H2.box(par, 0.4, CHH, 2 * RZ, M2.stoneSmooth, cx + dx + sx * (RMX + 0.2), FL, cz);   // moved off the east wall: a wall of its own there
-          tm_leafPlanks(H2.box(par, 0.12, 3.9, 1.7, M2.cedar, xd - sx * 0.96, FL, wz - sz * 1.05), -sz).userData.walkDoor = true;   // its door, standing open into the hall (WALK_DOOR_480)
+          // LEAF_WALL_800 (יוני, 29.12.2026, 21:10 ו־21:51, עם תמונות: ״אחד הוא חוצה את הדלת״; ״טלה נכנס בדלת״): הכנף עמדה פתוחה ברבע סיבוב, לרוחב המעבר שבין שתי הלשכות. שתי כנפיים זו מול זו
+          // השאירו רווח של שמונה עשיריות אמה, והכהנים שירדו מן הרובדין, והכהן והטלה, עברו בתוכן. עכשיו היא פתוחה עד הסוף, שעונה על כותל הלשכה, בצד הרחוק מן המעבר
+          tm_leafPlanks(H2.box(par, 1.7, 3.9, 0.12, M2.cedar, xd + sx * 1.8, FL, wz - sz * 0.29), -sz).userData.walkDoor = true;   // its door (WALK_DOOR_480)
           const cl = H2.occ(H2.box(par, 2 * RMX + 0.8, 0.3, 2 * RZ + 0.6, M2.cedar, cx + dx, FL + CHH, cz - sz * 0.1));
           ctx2.lishkotCut.push(cl);
           chCeil.push(cl);

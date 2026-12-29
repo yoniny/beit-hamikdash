@@ -2413,7 +2413,9 @@
       if (Math.hypot(i, j) * st >= P.far || ++P.n > (P.max || 1500)) { P.open = true; break; }
       const x = P.x + i * st, z = P.z + j * st;
       B.min.set(x - 2.2, y - WALK_DROP - 0.2, z - 2.2); B.max.set(x + 2.2, y + WALK_CLIMB + 4.2, z + 2.2);
-      ent_wb.list = ent_walkNear(ent_solidsAll("floor"), B);
+      // WALK_ENTER_800: הבדיקה אינה יוצאת מתחום של far אמות מן ההתחלה - קודם רק הגופים שבתחום הזה (פעם ברבע שנייה), ומהם - של המשבצת
+      { const L0 = ent_solidsAll("floor"), n0 = performance.now(); if (P.src !== L0 || n0 - P.srcT > 250) { const R = P.far + 6, Q = P.box || (P.box = new Box3()); Q.min.set(P.x - R, -1e5, P.z - R); Q.max.set(P.x + R, 1e5, P.z + R); P.src = L0; P.srcT = n0; P.around = ent_intersect.near(L0, Q); } }
+      ent_wb.list = ent_walkNear(P.around, B);
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const y2 = ent_walkProbeStep(x, z, y, x + a * st, z + b * st);
         if (!Number.isFinite(y2)) continue;
@@ -2747,7 +2749,10 @@
     }
     return null;
   }
-  function ent_walkModeSet(on) {
+  // WALK_ENTER_800 (יוני, 29.12.2026: ״תקע... במעבר למצב הליכה״): חיפוש המקום שבו עומד ההולך שולח מאות קרניים, ובזמן הזה דבר אינו זז - תיבות הגופים נשאלות פעם אחת (hold), וקרני הרצפה
+  // שואלות רק את מי שבמשבצת שלהן (DOWN_GRID_800). אותו מקום, בפחות זמן
+  function ent_walkModeSet(on) { ent_intersect.hold(true); try { ent_walkModeSet0(on); } finally { ent_intersect.hold(false); } }
+  function ent_walkModeSet0(on) {
     on = !!on;
     ent_wm.resume = false;   // WALK_PLACE_471: a walk set on or off by hand - no flight's walk after it
     if (on === ent_wm.on) return;
@@ -4019,6 +4024,7 @@
   if (ctx.shared.walkMode) ctx.shared.walkMode.turnPulse = ent_walkTurnPulse;   // TURN_DIR_NZR: 70-ui.js orbitBy, in walk mode
   ctx.shared.demoWalker = { set: ent_pwSet, get on() { return ent_pw.on; }, dbg: () => ent_pw };   // PILGRIM_FIG_488: the pilgrim's walk (both houses)
   // ZOOM_EASE_NZR: 70-ui.js zoomHold (the + / − buttons and keys) and zoomBy; held - for the tests
+  ctx.shared.rayFirst = (ray, list, accept) => ent_intersect.first(ray, list, accept);   // CHEL_FAST_800: הפגיעה הראשונה ברשימה
   ctx.shared.rayHold = (f) => { ent_intersect.hold(true); try { return f(); } finally { ent_intersect.hold(false); } };   // NEAR_LIST_800: כמה קרניים ברצף שביניהן דבר אינו זז - התיבות נשאלות פעם אחת
   ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470

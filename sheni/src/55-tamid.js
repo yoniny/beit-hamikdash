@@ -2942,6 +2942,7 @@
     const RING2 = { get 0() { return ring2()[0]; }, get 1() { return ring2()[1]; }, *[Symbol.iterator]() { yield this[0]; yield this[1]; } };
     const ring2 = () => { const RL = SH.ringsLayout; if (!RL || typeof RL.spots !== "function") return [42, -30];
       const sp = RL.spots(), x0 = Math.min(...sp.map((q) => q[0])), col = sp.filter((q) => Math.abs(q[0] - x0) < 0.01).sort((p, q) => p[1] - q[1]); return col[1] || col[0]; };
+    const toRing = (p) => Math.atan2(RING2[0] - p[0], RING2[1] - p[1]);   // NINE_FACE_800: אל הטבעת שבה שוחטים, במקומה בשיטה שנבחרה
     const RING2_OLD = [42, -30];   // Rambam 1:11 "על קרן צפונית מערבית של בית המטבחים על טבעת שניה" - model choice: the second ring of the western
     // column from that corner (40-altar.js: the rings at 42 + 4i, -18 - 6j; the north is -z)
     // ---------------------------------------------------------------- THE STAGES (each its own words in TAMID_DATA, by its id)
@@ -2972,17 +2973,28 @@
       chMemo.set(key, y);
       return y;
     };
+    // CHEL_FAST_800 (יוני, 29.12.2026: ״עבודת הבוקר נתקע בערך 20 שני׳ מהלחיצה״): שלוש מאות הקרניים האלה עברו על כל המודל, קרן קרן - שניות. עכשיו: רשימה אחת של מה שמוצג, וכל קרן
+    // שואלת רק את מי שבמשבצת שלה (SH.rayHold, SH.rayFirst - DOWN_GRID_800). אותם גבהים
+    const chSeen = { t: -1e9, L: null }, hold = (f) => (fnc(SH.rayHold) ? SH.rayHold(f) : f());
+    const chList = () => {
+      const now = performance.now(); if (chSeen.L && now - chSeen.t < 3000) return chSeen.L;
+      const L = [], walk = (o) => { if (o.visible === false || (W && o === W.group)) return; if (o.isMesh) L.push(o); for (const c of o.children) walk(c); };
+      for (const c of ctx2.root.children) walk(c); chSeen.L = L; chSeen.t = now; return L;
+    };
     const CHY0 = (x, z) => {
       try {
         chRay.set(chO.set(x, 20, z), chD); chRay.near = 0; chRay.far = 30; chRay.camera = ctx2.camera;
+        if (fnc(SH.rayFirst)) { const h = SH.rayFirst(chRay, chList(), (q) => q.point.y < 19); if (h) return h.point.y; }
+        else {
         const hs = chRay.intersectObjects(ctx2.root.children, true);
         for (const h of hs) { let o = h.object, ok = o.visible && !o.isSprite && !o.isLine && !o.isPoints; for (let q = o; ok && q; q = q.parent) if (q.visible === false || (W && q === W.group)) ok = false; if (ok && h.point.y < 19) return h.point.y; }
+        }
       } catch (_) {}
       const y = fnc(SH.floorYH) ? SH.floorYH(x, 20, z) : NaN; return isFinite(y) ? y : 3.1;
     };
     SH.__chelY = CHY;
     // INNER_FLIGHT_603: נקודה כל חצי אמה - ההולך דורך על כל מדרגה; עד עכשיו רק בנקודות שנכתבו, וביניהן עלה וירד באלכסון, באוויר
-    const ON_CHEL = (pts) => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[i + 1]; out.push([a[0], a[1], 1000 + CHY(a[0], a[1])]); if (!b) break; const n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5); for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; out.push([x, z, 1000 + CHY(x, z)]); } } return out; };
+    const ON_CHEL = (pts) => hold(() => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[i + 1]; out.push([a[0], a[1], 1000 + CHY(a[0], a[1])]); if (!b) break; const n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5); for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; out.push([x, z, 1000 + CHY(x, z)]); } } return out; });
     // WEST_GUARD_700 (יוני, 21.12.2026: ״דופק על הקיר?!״ - בן בבי): השומר שאחורי בית הכפורת ישב בתוך הבסיס שבמערב העזרה - פני
     // הבסיס כאן ב־x -98.5, והוא ב־97.7- - ולא נראה; ובן בבי, שעמד מחוץ לבסיס, הכה בקיר. עכשיו השומר בחיל, שמונה וחצי עשיריות אמה
     // מפני הבסיס (x -99.35), ובן בבי ממערב לו
@@ -3120,7 +3132,9 @@
       for (const k of ["ihb", "bbv"]) a.hide(k, 0);
       for (const pr of ["cloakN", "stick", "pakia", "ltorch"]) a.gone(pr, 0);
       a.set("lantA", 3, 0);
-      a.walk("mem", [[8, -88.65], [1.5, -88.65], [-12, -88.65], [-13.2, -89.4], [-18, -89.4, 13.5]].map(MKP), 1, 9.2, { yaw: 0 });   // MOKED_SHOWN_700   // MOKED_NORTH_503   // NIGHT_WATCH_305: 2..12 until 3.0.4 (CAMK.moked) //   // MOKED_KNOCK_215: on the landing, clear of the leaf ajar   // CHEL_211: across the chel and up the flight along the house's north face
+      // SOREG_IN_800 (יוני, 29.12.2026, 21:10, עם תמונה: ״מדלג מעל הסורג״): הוא התחיל ב־x 8 - בדיוק על צלעו המזרחית של הסורג שסביב בית המוקד, וירד מראשו. עכשיו הוא בא מבחוץ ונכנס בפתח
+      // הסורג שכנגד המעלות (x 3.5, 20-mount.js MOKED_NORTH_503), ומשם אל המעלות
+      a.walk("mem", [[3.5, -101.2], [3.5, -93.5], [1.8, -88.9], [-12, -88.65], [-13.2, -89.4], [-18, -89.4, 13.5]].map(MKP), 0.4, 9.6, { yaw: 0 });   // MOKED_SHOWN_700   // MOKED_NORTH_503   // NIGHT_WATCH_305: 2..12 until 3.0.4 (CAMK.moked) //   // MOKED_KNOCK_215: on the landing, clear of the leaf ajar   // CHEL_211: across the chel and up the flight along the house's north face
     };
     // the first lot: Abaye's order - in Beit HaMoked round the hearth; the Rambam's - the first and the second together, in the hall of
     // hewn stone, after the search (6:1)
@@ -3567,8 +3581,9 @@
       // sanctified (kiyor12) they no longer stand at its spouts all through this stage, as if waiting to sanctify - they go on to their
       // places: the six to the place of slaughter north of the altar and the two after them (where SC.tobeit sets them; until now they
       // walked there only in the next stage), the two of the keys to the hall's steps (SC.keys). Model choice
-      ["s5", "s6", "s7", "s8", "s9", "s10"].forEach((k, i) => a.go(k, [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4], 1.5 + i * 0.4, 13 + i * 0.4, { yaw: Math.PI * 0.85 }));
-      ["s11", "s12"].forEach((k, i) => a.go(k, [45.2 + i * 1.4, -40.2], 4 + i * 0.4, 15.5 + i * 0.4, { yaw: Math.PI * 0.85 }));
+      // NINE_FACE_800 (יוני, 29.12.2026, 21:52, עם תמונה: ״הם לא אמורים להיות לכיוון השוחט? למה הם הפוכים?״): פניהם צפונה וגבם אל מקום השחיטה. עכשיו כל אחד פונה אל הטבעת (toRing)
+      ["s5", "s6", "s7", "s8", "s9", "s10"].forEach((k, i) => { const p = [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4]; a.go(k, p, 1.5 + i * 0.4, 13 + i * 0.4, { yaw: toRing(p) }); });
+      ["s11", "s12"].forEach((k, i) => { const p = [45.2 + i * 1.4, -40.2]; a.go(k, p, 4 + i * 0.4, 15.5 + i * 0.4, { yaw: toRing(p) }); });
       a.go("s3", [11.6, -1.6], 2, 12, { yaw: -HP }); a.go("s4", [11.6, 1.6], 2.4, 12.4, { yaw: -HP });
     };
     SC.tobeit = (a) => {
@@ -3577,10 +3592,10 @@
       const way = [lamb0, [8, -52.4], [18.6, -52.4], [34.4, -51.0], [36, -47.8], [40.9, RING2[1] - 4.6], [42, RING2[1] - 1.1]];   // ALTAR_NORTH_701: אל הטבעת השנייה במקומה בסידור ובשיטה שנבחרו   // PLATFORM_215: round the ulam's corner and its steps' corner
       a.lambWalk(way, 0.6, 9, 0);
       a.walk("s1", [a.from("s1", [-19.2, -50.2]), [8, -53.8], [18.6, -53.8], [34.6, -52.4], [36, -49.2], [43.4, RING2[1] - 5.4], [43.5, RING2[1] - 2.4]], 0.4, 9, { yaw: -HP });
-      ["s5", "s6", "s7", "s8", "s9", "s10"].forEach((k, i) => a.go(k, [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4], 1 + i * 0.3, 11 + i * 0.3, { yaw: Math.PI * 0.85 }));
+      ["s5", "s6", "s7", "s8", "s9", "s10"].forEach((k, i) => { const p = [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4]; a.go(k, p, 1 + i * 0.3, 11 + i * 0.3, { yaw: toRing(p) }); });   // NINE_FACE_800
       // NINE_215: the meal, the cakes and the wine (Tamid 4:3 - the nine who carry to the ramp) come out of the hall after them, and wait
       // behind them (model choice); until 2.0.14 they stayed in the hall and were set by the row of the nine at once, 50 amot away
-      ["s11", "s12", "s13"].forEach((k, i) => a.go(k, [45.2 + i * 1.4, -40.2], 2.8 + i * 0.3, 13 + i * 0.3, { yaw: Math.PI * 0.85 }));
+      ["s11", "s12", "s13"].forEach((k, i) => { const p = [45.2 + i * 1.4, -40.2]; a.go(k, p, 2.8 + i * 0.3, 13 + i * 0.3, { yaw: toRing(p) }); });
       a.tag("s1", "השוחט", 1.5);
     };
     SC.keys = (a) => {
@@ -3720,7 +3735,8 @@
     // מצוות הולכה, אחת מארבע עבודות״): שבעים אמה סביב המזבח, בשלוש שניות וחצי - הכהן רץ, והעין קיצרה את דרכה דרך הרצפה. עכשיו ההליכה ארוכה בשלוש שניות, והעין הולכת
     // עמו: מחוץ למזבח, מעט אחריו ומעליו, ופניה אליו כל הדרך. ובמקום שמשהו מסתיר אותו - העין עולה. וכן בתמיד של עבודת הבוקר. המרחק, הגובה והקצב - בחירת מודל
     const HOL_ADD = 3, HOL_PTS = () => [A(72.4, -20.4), A(71.6, -21.4), A(38.2, -21.2), A(38.2, 13.6)], holMemo = new Map();
-    const holEye = (t0, T0, name, ptsF) => {   // name, ptsF: דרך אחרת (ההולכה הראשונה, מן הבהמה אל הקרן המזרחית־צפונית)
+    const holEye = (t0, T0, name, ptsF) => hold(() => holEye0(t0, T0, name, ptsF));   // CHEL_FAST_800
+    const holEye0 = (t0, T0, name, ptsF) => {   // name, ptsF: דרך אחרת (ההולכה הראשונה, מן הבהמה אל הקרן המזרחית־צפונית)
       if (!W) return [];
       const L = SH.kiyorLayout, key = [D, isYose(), !!(SH.ramps && SH.ramps.tosafot), (L && L.key) || "", name || "", name ? SH.slaughterZ || 0 : ""].join("|");
       let K = holMemo.get(key);
@@ -7355,9 +7371,9 @@
       SC.kiddSolo = (a) => {
         SC.kiyor12(a);
         const at = (k) => KID.flatSpot(+k.slice(1) - 1).p, q0 = KID.flatSpot(0);   // (from - ממקומו ליד הדד; בלעדיו היו מדלגים אל סוף הדרך)
-        ["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s1", "s2"].forEach((k, i) => a.go(k, [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4], 15.8 + i * 0.12, 38 + i * 0.12, { from: at(k), yaw: Math.PI * 0.85 }));   // (בהליכה, ולא בריצה; ההדגמה נגמרת כשהם יוצאים מן התמונה)
+        ["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s1", "s2"].forEach((k, i) => { const p = [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4]; a.go(k, p, 15.8 + i * 0.12, 38 + i * 0.12, { from: at(k), yaw: toRing(p) }); });   // (בהליכה, ולא בריצה; ההדגמה נגמרת כשהם יוצאים מן התמונה)
         a.go("s3", [11.6, -1.6], 16.1, 30, { from: at("s3"), yaw: -HP }); a.go("s4", [11.6, 1.6], 16.4, 30.4, { from: at("s4"), yaw: -HP });
-        if (TM.kidd === "ryose") a.go("b1", [46.6, -41.4], 16.2, 38.6, { from: [q0.p[0] - Math.cos(q0.yaw) * 0.7 + Math.sin(q0.yaw) * 0.15, q0.p[1] + Math.sin(q0.yaw) * 0.7 + Math.cos(q0.yaw) * 0.15], yaw: Math.PI * 0.85 });
+        if (TM.kidd === "ryose") a.go("b1", [46.6, -41.4], 16.2, 38.6, { from: [q0.p[0] - Math.cos(q0.yaw) * 0.7 + Math.sin(q0.yaw) * 0.15, q0.p[1] + Math.sin(q0.yaw) * 0.7 + Math.cos(q0.yaw) * 0.15], yaw: toRing([46.6, -41.4]) });
       };
       VIEW.kiddSolo = VIEW.kiyor12;
       CAMK.kiddSolo = () => {
