@@ -2401,13 +2401,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // Open by bookUid+index (1.0.10 of the Second Temple plugin opened by numeric id and got data:false); the identifier
       // that worked is cached per book. Fallback: library.getBookMetadata gives the bookUid.
       const bookIdf = {};
+      // MARK_702 (יוני, 29.12.2026: ״שכל פתיחה של מקורות תדגיש את המקטע״): markSection - אוצריא צובעת את רקע המקטע בצהוב, וגוללת אליו גם כשהספר כבר פתוח
+      // (docs/plugin-sdk/API_REFERENCE.md של אוצריא, reader.openBook). אוצריא ישנה מתעלמת מן השדה ופותחת בלי הדגשה. בקישור: ‎&mark
       const openAt = async (book, index) => {
         const tries = [];
         if (bookIdf[book]) tries.push(bookIdf[book]);
         tries.push({ bookUid: "id:" + book }, { id: book, type: "text" }, { id: book, source: "library" });
         let last = "";
         for (const idf of tries) {
-          const res = await callT("reader.openBook", Object.assign({}, idf, { index }));
+          const res = await callT("reader.openBook", Object.assign({}, idf, { index, markSection: true }));
           if (okRes(res)) {
             bookIdf[book] = idf;
             return "";
@@ -2418,7 +2420,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const d = md && md.data;
         if (d && (d.bookUid || d.bookId)) {
           const idf = d.bookUid ? { bookUid: d.bookUid } : { bookId: d.bookId };
-          const res = await callT("reader.openBook", Object.assign({}, idf, { index }));
+          const res = await callT("reader.openBook", Object.assign({}, idf, { index, markSection: true }));
           if (okRes(res)) {
             bookIdf[book] = idf;
             return "";
@@ -2445,7 +2447,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             tmToast("פותח באוצריא: " + label + " (רק כשאוצריא מותקנת במחשב)");
             try {
               const go = document.createElement("a");
-              go.href = "otzaria://open/book/" + encodeURIComponent(target.book) + "?index=" + encodeURIComponent(target.index);
+              go.href = "otzaria://open/book/" + encodeURIComponent(target.book) + "?index=" + encodeURIComponent(target.index) + "&mark";
               go.style.display = "none";
               document.body.appendChild(go);
               go.click();
@@ -4809,7 +4811,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               as.forEach((a, k) => {
                 const r = a.__ref, l = document.createElement("a");
                 l.textContent = String(a.textContent).trim();
-                if (r && r.book != null && r.index != null) l.href = "otzaria://open/book/" + r.book + "?index=" + r.index;
+                if (r && r.book != null && r.index != null) l.href = "otzaria://open/book/" + r.book + "?index=" + r.index + "&mark";
                 if (k) rs.appendChild(document.createTextNode(" · "));
                 rs.appendChild(l);
               });
