@@ -31,6 +31,10 @@
     SH.lechemWho = SH.lechemWho || { mode: "rashi", set(m) { this.mode = m === "shmuel" ? "shmuel" : "rashi"; if (LD.built) paintTags(); return this.mode; } };
     // ORDER_LIVE_503 (הערות יוני 12.2026, ב2 47; הסריקה 49: בזמן ההדגמה הבחירה ברבי יוסי לא שינתה דבר - הדרכים חושבו פעם אחת): הדרכים מחושבות מחדש
     SH.lechemOrder = SH.lechemOrder || { mode: "tk", set(m) { this.mode = m === "yose" ? "yose" : "tk"; try { if (LD.built && typeof routes === "function") { routes(); if (typeof FLC !== "undefined" && FLC.clear) FLC.clear(); } } catch (_) {} return this.mode; } };
+    // KANIM_SIDE_702 (יוני, 29.12.2026, 07:05: ״315. מתג״): היכן נתן הכהן את הקנים בערב שבת, ״לארכו של שלחן״ (מנחות יא, ו): על הרצפה, לאורך השלחן - תוספות ורבנו גרשום (צז.), וזו
+    // ברירת המחדל; או על השלחן עצמו, מצפון לדרום, באוויר שבין שתי המערכות - תוספות יום טוב ויכין. נקרא בזמן ההדגמה (kanim), וגם הבזיכים וגובה המערכות לפיו
+    SH.lechemKanim = SH.lechemKanim || { mode: "floor", set(m) { this.mode = m === "table" ? "table" : "floor"; return this.mode; } };
+    const onTbl = () => !!(D.canes && SH.lechemKanim && SH.lechemKanim.mode === "table"), PILE_H = 0.342;   // PILE_H - גובה ערימת הקנים שעל השלחן
     const G = new Group();
     G.name = "lechemDemo";
     G.visible = false;
@@ -205,6 +209,9 @@
       return { zN: D - 19.5, tight: D - 19.5 < -12, X: (x) => x + (yo ? 2 : 0), Z: (z) => z + D - 12.5 - (yo ? 4 : 0) };
     };
     const timed = (L) => { let i = 0; while (i < L.length - 1) { let j = i + 1; while (L[j][0] == null) j++; if (j > i + 1) { const d = [0]; for (let k = i + 1; k <= j; k++) d.push(d[d.length - 1] + Math.hypot(L[k][1] - L[k - 1][1], L[k][2] - L[k - 1][2])); for (let k = i + 1; k < j; k++) L[k][0] = L[i][0] + (L[j][0] - L[i][0]) * d[k - i] / Math.max(1e-6, d[j - i]); } i = j; } return L; };
+    // SPOONS_FIRST_702 (29.12.2026): הבזיכים הישנים ניטלים לפני שהמערכות נמשכות - עד כאן נמשכה המערכה המזרחית לאורך השלחן דרך שני הבזיכים, שעמדו עוד בין המערכות. איזה מהם קודם - לא
+    // מצאנו מקור; בחירת מודל. והבזך עובר בין המערכות באוויר שביניהן (SPO), ולא דרך החלות
+    const SPK0 = T.at - 2.8, SPK1 = T.at - 1.1;
     const UZ = 1.02, SPZ = 0.88;   // כמה רחוק מאמצע השלחן עומד הנושא: באולם; ונותן הבזיכים בהיכל (שידו תגיע אל בין המערכות)
     const routes = () => {
       const AL = AM();
@@ -219,8 +226,8 @@
       // the new spoons' bearers: after them, then into the middle
       for (const [i, sx] of [[2, -1], [3, 1]]) R[i] = timed([[T.walk, N0[0] + 2.4, N0[1] - 1.5 + (i - 2) * 1.2], [_, 38.4, -13.2 + (i - 2) * 1.2], [_, 17, -6.2 + (i - 2) * 1.2], [_, 8, -11.2], [T.marble, 4 + sx * 0.7, uM - 1.5], [T.lift, 4 + sx * 0.7, uM - 1.5], [_, 6.6 + (i - 2) * 0.9, uM - 1.5], [_, 7.2 + (i - 2) * 0.9, -6.6], [_, 0, i === 2 ? -4.2 : -3.3], ...inDoor.map(([x, z]) => [_, x, z - 0.9 - (3 - i) * 0.9]), [_, -24.6, -9.0], [T.at, tx + sx * 0.75, nN2], [T.ex1 + 0.4, tx + sx * 0.75, nN2], [T.spx, tx + sx * 0.3, tz - SPZ], [T.spx1 + 0.4, tx + sx * 0.3, tz - SPZ], [T.out + 0.6, tx + sx * 0.75, nN2], [_, -14, -3.3 - (i - 2) * 0.9], [_, -2, -3.3 - (i - 2) * 0.9], [_, 12, -6 - (i - 2) * 1.2], [T.gold1, 26, -5 - (i - 2) * 1.2]]);
       // those who take the old: before them, to the south side; out through the gate, then round the gold table's west side, one after the other
-      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = timed([[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [_, 38.4, -10.6 + (i - 4) * 1.2], [_, 17, -3.6 + (i - 4) * 1.2], [_, 6, -4], [_, -2, 1 + (i - 4)], [_, -8, 1.5 + (i - 4)], [T.walk + 30, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS], [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1.2, tx + sx * SX - EW, nS], [T.out - 1, tx + sx * SX - EW, nS2], [_, -14, 1.5 + (i - 4) * 0.9], [_, -4, 1.5 + (i - 4) * 0.9], [_, 2.6, 1.5 + (i - 4) * 0.9], [_, 5.9 + (i - 4) * 0.9, 6], [_, 5.9 + (i - 4) * 0.9, uG + 0.3], [T.gold - 1.2, 4 + sx * SX, uG], [T.gold1 + 0.6, 4 + sx * SX, uG]]);
-      for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = timed([[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [_, 38.4, -8.2 + (i - 6) * 1.2], [_, 17, -1.2 + (i - 6) * 1.2], [_, 6, -1.8], [_, -2, 3 + (i - 6)], [_, -8, 3.5 + (i - 6)], [T.walk + 30, tx + sx * 0.75, nS2], [T.ex1 + 0.4, tx + sx * 0.75, nS2], [T.spx, tx + sx * 0.3, tz + SPZ], [T.spx1, tx + sx * 0.3, tz + SPZ], [T.out, tx + sx * 0.75, nS2], [_, -14, 3.3 + (i - 6) * 0.9], [_, -4, 3.3 + (i - 6) * 0.9], [_, 2.6, 2.6 + (i - 6) * 0.9], [T.gold - 1.6, 4 + sx * 0.45, ULAM.gold[1] - SPZ - 0.9], [T.gold - 0.4, 4 + sx * 0.3, ULAM.gold[1] - SPZ], [T.gold1 + 0.6, 4 + sx * 0.3, ULAM.gold[1] - SPZ]]);
+      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = timed([[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [_, 38.4, -10.6 + (i - 4) * 1.2], [_, 17, -3.6 + (i - 4) * 1.2], [_, 6, -4], [_, -2, 1 + (i - 4)], [_, -8, 1.5 + (i - 4)], [T.walk + 30.6, tx + sx * 1.46, nS + 0.12], [SPK1 + 0.8, tx + sx * 1.46, nS + 0.12], [T.ex - 1.45, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS], [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1.2, tx + sx * SX - EW, nS], [T.out - 1, tx + sx * SX - EW, nS2], [_, -14, 1.5 + (i - 4) * 0.9], [_, -4, 1.5 + (i - 4) * 0.9], [_, 2.6, 1.5 + (i - 4) * 0.9], [_, 5.9 + (i - 4) * 0.9, 6], [_, 5.9 + (i - 4) * 0.9, uG + 0.3], [T.gold - 1.2, 4 + sx * SX, uG], [T.gold1 + 0.6, 4 + sx * SX, uG]]);
+      for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = timed([[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [_, 38.4, -8.2 + (i - 6) * 1.2], [_, 17, -1.2 + (i - 6) * 1.2], [_, 6, -1.8], [_, -2, 3 + (i - 6)], [_, -8, 3.5 + (i - 6)], [T.walk + 29, tx + sx * 0.3, tz + SPZ], [SPK1 + 0.1, tx + sx * 0.3, tz + SPZ], [SPK1 + 1.1, tx + sx * 0.75, nS2], [T.out, tx + sx * 0.75, nS2], [_, -14, 3.3 + (i - 6) * 0.9], [_, -4, 3.3 + (i - 6) * 0.9], [_, 2.6, 2.6 + (i - 6) * 0.9], [T.gold - 1.6, 4 + sx * 0.45, ULAM.gold[1] - SPZ - 0.9], [T.gold - 0.4, 4 + sx * 0.3, ULAM.gold[1] - SPZ], [T.gold1 + 0.6, 4 + sx * 0.3, ULAM.gold[1] - SPZ]]);
       // the musaf's priest with the two spoons: from the ramp's foot up to the altar's top (the Second House's ramp: x 47.5 .. 63.5, its foot at 58)
       R.musaf = timed([[T.musaf, 55.5, 58], [_, 55.5, 26], [_, 57.6, 22.4], [T.musaf1 - 1.9, 61.3, 19.9], [T.div, 61.3, 19.9]]).map(([t, x, z]) => [t, AL.X(x), AL.Z(z)]);   // LECHEM_ALIVE_702: עד המערכה הגדולה (עד כאן עמד בראש הכבש, עשרים אמה מן האש)   // LECHEM_ALTAR_701
       // the dividing: the incoming north of the altar - east of the rings, clear of the benches (seen from above) - the outgoing south of it
@@ -298,6 +305,8 @@
       const top = tTop(), uTop = ULAM.top(), tx = TBL.x, tz = TBL.z;
       const yose = rY(), exA = T.ex, exB = yose ? T.ex + 3.5 : T.ex1, inA = yose ? T.ex + 4.5 : T.ex, inB = T.ex1, sld = (a, b) => sm((t - a) / (b - a));
       const newX = (k) => tx + (k ? SX : -SX) + EW * (1 - sld(inA, inB)), oldX = (k) => tx + (k ? SX : -SX) - EW * sld(exA, exB);
+      // KANIM_SIDE_702: כשהקנים על השלחן, בין המערכות - המערכות מורמות מעליהן כשהן עוברות (rUp), והבזיכים עומדים עליהם (sUp). בחירת מודל
+      const TB = onTbl(), sUp = TB ? PILE_H : 0, rUp = TB ? (PILE_H + 0.03) * win(t, exA - 0.75, exA) * (1 - win(t, inB, inB + 0.7)) : 0, relN = inB + (TB ? 0.75 : 0.1);
       // לאן פניו: ליד השלחן ובשלחנות האולם - אל השלחן; בצאתו מן ההיכל - אל הקודש, והוא מהלך לאחוריו (רמב״ם בית הבחירה ז, ד, כמו בעבודת הבוקר); ובשאר הדרך - אל הליכתו
       const faceOf = (i, q) => {
         const pts = R[i], p = along(pts, q);
@@ -308,7 +317,7 @@
         for (let j = pts.length - 1; j > 0; j--) if (pts[j][0] <= q && Math.hypot(pts[j][1] - pts[j - 1][1], pts[j][2] - pts[j - 1][2]) > 0.05) return Math.atan2(pts[j][1] - pts[j - 1][1], pts[j][2] - pts[j - 1][2]) + out;
         return Math.atan2(pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]);
       };
-      const has = (i, q) => (i < 2 ? q < T.marble + 0.6 || (q > T.lift - 1 && q < T.ex1 + 0.6) : i < 4 ? q < T.spx1 + 0.4 : i < 6 ? q > T.ex - 1.4 && q < T.gold + 1.6 : q > T.spx - 0.4 && q < T.gold + 1.4);   // ידיו עסוקות
+      const has = (i, q) => (i < 2 ? q < T.marble + 0.6 || (q > T.lift - 1 && q < T.ex1 + 0.6) : i < 4 ? q < T.spx1 + 0.4 : i < 6 ? q > T.ex - 1.4 && q < T.gold + 1.6 : q > SPK0 - 0.4 && q < T.gold + 1.4);   // ידיו עסוקות
       // the eight
       for (let i = 0; i < 8; i++) {
         const F = D.f[i], pts = R[i];
@@ -333,29 +342,32 @@
             mixAt(nw, _pa.copy(nw.position), mTbl, u, uTop); nw.rotation.y = 0; handsRow(bearer, nw, sm(u), a);
           } else if (t < inA - 1.1) handsRow(bearer, nw, 0, 1);
           else if (t < inB) {   // LECHEM_EW_502: pushed in from the east end, along the table, "טפחו של זה כנגד טפחו של זה"
-            const u = clamp((t - (inA - 1.1)) / 1, 0, 1); mixAt(nw, _pa.copy(nw.position), _pb.set(newX(k), top, tz), u, top); nw.rotation.y = 0; handsRow(bearer, nw, sm(u), 1, brd);
-          } else { lieAt(nw, tx + sx * SX, top, tz); handsRow(bearer, nw, 1, 1 - win(t, inB + 0.1, inB + 0.8), brd); }
+            const u = clamp((t - (inA - 1.1)) / 1, 0, 1); mixAt(nw, _pa.copy(nw.position), _pb.set(newX(k), top + rUp, tz), u, top); nw.rotation.y = 0; handsRow(bearer, nw, sm(u), 1, brd);
+          } else { lieAt(nw, tx + sx * SX, top + rUp, tz); handsRow(bearer, nw, 1, 1 - win(t, relN, relN + 0.7), brd); }
         }
         // the old
-        if (t < exB) { lieAt(od, oldX(k), top, tz); if (t > exA - 1.4) handsRow(taker, od, 1, win(t, exA - 1.4, exA - 0.5), brd); }   // LECHEM_EW_502: drawn west along the table, off its west end, into the takers' hands
-        else if (t < T.gold) { holdAt(od, taker, CAR_D, CAR_Y); const u = 1 - clamp((t - exB) / 1, 0, 1); if (u > 0) { mixAt(od, _pa.copy(od.position), _pb.set(tx + sx * SX - EW, top, tz), u); } handsRow(taker, od, sm(u), 1); }
+        if (t < exB) { lieAt(od, oldX(k), top + rUp, tz); if (t > exA - 1.4) handsRow(taker, od, 1, win(t, exA - 1.4, exA - 0.5), brd); }   // LECHEM_EW_502: drawn west along the table, off its west end, into the takers' hands
+        else if (t < T.gold) { holdAt(od, taker, CAR_D, CAR_Y); const u = 1 - clamp((t - exB) / 1, 0, 1); if (u > 0) { mixAt(od, _pa.copy(od.position), _pb.set(tx + sx * SX - EW, top + rUp, tz), u); } handsRow(taker, od, sm(u), 1); }
         else if (t >= T.musaf && t < T.div) lieAt(od, 4 + sx * SX, uTop, ULAM.gold[1]);
         else if (t < T.div) { const u = clamp((t - T.gold) / 1.3, 0, 1); holdAt(od, taker, CAR_D, CAR_Y); mixAt(od, _pa.copy(od.position), _pb.set(4 + sx * SX, uTop, ULAM.gold[1]), u, uTop); od.rotation.y = Math.PI; if (u >= 1) od.position.copy(_pb); handsRow(taker, od, sm(u), 1 - win(t, T.gold + 1.4, T.gold + 2)); }
         else if (t >= T.div1 + 2) od.visible = false;
       }
       // the spoons: the new carried by 2 and 3, set between the rows; the old taken by 6 and 7, on the golden table, then to the altar. ביד אחת - זו שלצד אמצע השלחן
-      const spA = yose ? T.spx + 3 : T.spx, spB = T.spx1, oA = T.spx, oB = yose ? T.spx + 2.5 : T.spx1;
+      // SPO - פי האוויר שבין המערכות, מעט חוץ מן הסניפין: משם ועד אמצע השלחן הבזך הולך ביניהן, ומשם - אל ידי הנושא
+      const spB = T.spx1 - 1.6, spG = (S, sx) => new Vector3(tx + sx * 0.055, top + sUp + 0.46, tz + S * 0.66), spL = (sx) => new Vector3(tx + sx * SPX, top + sUp, tz);
+      const spAt = (o, S, sx, p, w) => { const a = spL(sx).lerp(spG(S, sx), sm(p)); a.y += 0.1 * Math.sin(Math.PI * clamp(p, 0, 1)); o.position.lerpVectors(a, _pa.copy(o.position), sm(w)); };
       for (let k = 0; k < 2; k++) {
         const nw = D.sp.nw[k], od = D.sp.old[k], sx = k === 0 ? -1 : 1, br = D.f[2 + k], tk = D.f[6 + k], hN = k === 0 ? 1 : -1, hO = -hN;
         if (t < T.walk) nw.visible = false;
         else {
-          holdAt(nw, br, SP_D, SP_Y); const u = win(t, spA, spB); if (t > spA) { mixAt(nw, _pa.copy(nw.position), _pb.set(tx + sx * SPX, top, tz), clamp((t - spA) / (spB - spA), 0, 1), top); nw.rotation.y = 0; }
-          if (u < 0.15) handsCup(br, nw, 1); else handsCup(br, nw, 1 - win(t, spB + 0.1, spB + 0.7), hN);
+          holdAt(nw, br, SP_D, SP_Y); const p = 1 - clamp((t - T.spx - 0.15) / (spB - T.spx - 0.15), 0, 1); if (t > T.spx - 0.6) { spAt(nw, -1, sx, p, 1 - (t - T.spx + 0.6) / 0.75); nw.rotation.y = 0; }
+          if (t < T.spx - 0.3) handsCup(br, nw, 1); else handsCup(br, nw, 1 - win(t, spB + 0.1, spB + 0.8), hN);
         }
         if (t < T.gold + 0.4) {
-          holdAt(od, tk, SP_D, SP_Y); const u = 1 - clamp((t - oA) / (oB - oA), 0, 1);
-          if (t < oA) { lieAt(od, tx + sx * SPX, top, tz); if (t > oA - 0.4) handsCup(tk, od, win(t, oA - 0.4, oA), hO); }
-          else { if (u > 0) mixAt(od, _pa.copy(od.position), _pb.set(tx + sx * SPX, top, tz), u, top); if (u > 0.15) handsCup(tk, od, 1, hO); else handsCup(tk, od, 1); }
+          holdAt(od, tk, SP_D, SP_Y);
+          if (t < SPK0) { lieAt(od, tx + sx * SPX, top + sUp, tz); if (t > SPK0 - 0.6) handsCup(tk, od, win(t, SPK0 - 0.6, SPK0), hO); }
+          else if (t < SPK1 + 1.05) { spAt(od, 1, sx, (t - SPK0) / (SPK1 - SPK0), (t - SPK1 - 0.1) / 0.95); handsCup(tk, od, 1, hO); }
+          else handsCup(tk, od, 1);
         }
         else if (t < T.musaf) { holdAt(od, tk, SP_D, SP_Y); const u = clamp((t - T.gold - 0.4) / 1, 0, 1); mixAt(od, _pa.copy(od.position), _pb.set(4 + sx * SPX, uTop, ULAM.gold[1]), u, uTop); handsCup(tk, od, 1 - win(t, T.gold + 1.5, T.gold + 2.1), hN); }
         else if (t >= T.musaf1 - 1.5) od.visible = false;
@@ -417,14 +429,28 @@
     const kanim = (t) => {
       if (!D.canes || !TK) return;
       const boat = !!(SH.breadShape && SH.breadShape.mode === "boat"), at = boat ? D.caneAt.boat : D.caneAt.box, HL = boat ? 0.51 : 0.585, FLR = TK.FL, F = D.extra[3];
-      const pile = (n, o) => o.set(TBL.x + (n % 2 ? 0.6 : -0.6), FLR + 0.035 + Math.floor(n / 10) * 0.052, TBL.z + 0.56 + (Math.floor(n / 2) % 5) * 0.062 + (Math.floor(n / 10) % 2) * 0.03);
+      const TB = onTbl(), TH = TB ? 0 : Math.PI / 2;   // KANIM_SIDE_702: על השלחן - חמישה בשורה, שש שורות, מצפון לדרום, באוויר שני הטפחים שבין המערכות
+      const pile = (n, o) => TB ? o.set(TBL.x + ((n % 5) - 2) * 0.0612, FLR + TK.TOP + 0.032 + Math.floor(n / 5) * 0.056, TBL.z + (((n * 7) % 5) - 2) * 0.006)
+        : o.set(TBL.x + (n % 2 ? 0.6 : -0.6), FLR + 0.035 + Math.floor(n / 10) * 0.052, TBL.z + 0.56 + (Math.floor(n / 2) % 5) * 0.062 + (Math.floor(n / 10) % 2) * 0.03);
       const home = (n, o) => o.set(TBL.x + at[n][0], FLR + at[n][1], TBL.z);
       const setC = (n, p, th) => { _cq.setFromAxisAngle(UPY, th); D.canes.setMatrixAt(n, _cm.compose(p, _cq, _cs)); };
       D.posts.visible = D.canes.visible = true;
-      for (let n = 0; n < 28; n++) if (n < KN0 || t >= T.dawn) setC(n, pile(n, _pa), Math.PI / 2); else setC(n, home(n, _pa), 0);
+      for (let n = 0; n < 28; n++) if (n < KN0 || t >= T.dawn) setC(n, pile(n, _pa), TH); else setC(n, home(n, _pa), 0);
       if (t >= T.fri2 && t < T.dawn) {
         const c = clamp(Math.floor((t - T.fri2 - 0.3) / KC7), 0, 2), q = t - T.fri2 - 0.3 - c * KC7, n = KN0 + c, h = home(n, new Vector3()), g = pile(n, new Vector3());
-        for (let m = KN0; m < n; m++) setC(m, pile(m, _pa), Math.PI / 2);
+        for (let m = KN0; m < n; m++) setC(m, pile(m, _pa), TH);
+        if (TB) {   // KANIM_SIDE_702: שומט את הקנה אליו, עובר אל האוויר שבין המערכות, ומכניסו לשם מן הדרום - בלי לסובבו
+          const nx = c < 2 ? TBL.x + at[n + 1][0] - 0.3 : g.x - 0.3, x = h.x - 0.3 + (g.x - h.x) * win(q, 1.2, 1.85) + (nx - g.x + 0.3) * win(q, 2.65, KC7);
+          const z = TBL.z + 1.24 + 0.86 * win(q, 0.45, 1.25) - 0.86 * win(q, 1.85, 2.45);
+          putFig(F, x, z, Math.PI, 30); legs(F, (z + x) * Math.PI / 0.9, (q > 0.45 && q < 2.45) || q > 2.65 ? 1 : 0);
+          const out = (HL + 0.58) * (win(q, 0.45, 1.25) - win(q, 1.85, 2.45)), k2 = win(q, 1.2, 1.85), C = new Vector3(h.x + (g.x - h.x) * k2, h.y + (g.y - h.y) * k2, h.z + (g.z - h.z) * k2 + out), d = new Vector3(0, 0, 1);
+          setC(n, C, 0);
+          const PR = C.clone().addScaledVector(d, HL - 0.07), PL = C.clone().addScaledVector(d, HL - 0.44), aR = win(q, 0, 0.45) * (1 - win(q, 2.5, 2.8)), aL = win(q, 0.9, 1.25) * (1 - win(q, 1.8, 2.1));
+          if (q > 1.2) FK.stoopFor(F, [[-1, PR]], win(q, 1.2, 1.85) * (1 - win(q, 2.5, 2.95)), { top: 1.22 });
+          fist(F, -1, PR, d.clone().negate(), aR); fist(F, 1, PL, d, aL);
+          D.canes.instanceMatrix.needsUpdate = true;
+          return;
+        }
         const nx = c < 2 ? TBL.x + at[n + 1][0] - 0.3 : g.x, x = h.x - 0.3 + (g.x - h.x + 0.3) * win(q, 1.2, 1.9) + (nx - g.x) * win(q, 2.6, KC7);
         const z = TBL.z + 1.24 + 0.86 * win(q, 0.45, 1.25) - 0.7 * win(q, 1.3, 1.95) - 0.16 * win(q, 2.6, KC7);
         putFig(F, x, z, Math.PI, 30); { const ph = (z + x) * Math.PI / 0.9, mv = (q > 0.45 && q < 1.25) || (q > 1.3 && q < 1.95) || q > 2.6 ? 1 : 0; legs(F, ph, mv); }
@@ -451,12 +477,13 @@
     // ---- the captions and the eye
     const caps = () => [
       [T.fri, "ערב שבת. ״דרומית מזרחית, היא היתה לשכת עושי לחם הפנים״ (מידות א, ו); ״לישתן ועריכתן בחוץ, ואפיתן בפנים״ (מנחות יא, ב); ״נאפה בערב שבת, ונאכל בשבת״ (מנחות יא, ט)"],
-      [T.fri2, "״לא סדור קנים ולא נטילתן דוחה את השבת, אלא נכנס מערב שבת ושומטן ונותנן לארכו של שלחן״ (מנחות יא, ו) — ״על הרצפה היה מניחו לאורך השולחן״ (תוספות מנחות צז.)"],
+      [T.fri2, "״לא סדור קנים ולא נטילתן דוחה את השבת, אלא נכנס מערב שבת ושומטן ונותנן לארכו של שלחן״ (מנחות יא, ו) — " + (onTbl() ? "״ובמקום הפנוי שבין שתי המערכות״, מצפון לדרום (תוספות יום טוב מנחות יא, ו)" : "״על הרצפה היה מניחו לאורך השולחן״ (תוספות מנחות צז.)")],
       [T.dawn, "שבת בשחר. ״משמרה היוצאת עושה תמיד של שחר ומוספין, משמרה הנכנסת עושה תמיד של בין הערבים ובזיכין״ (סוכה נו:); ״בשבת היו אומרים מזמור שיר ליום השבת״ (תמיד ז, ד)"],
       [T.gazit, "בלשכת הגזית: ״ובשבת מוסיפין ברכה אחת למשמר היוצא... משמר היוצא אומר למשמר הנכנס: מי ששכן את שמו בבית הזה, הוא ישכין ביניכם אהבה ואחוה ושלום וריעות״ (ברכות יב.)"],
       [T.win, "בלשכת פנחס המלביש: ״וכשיכנסו אנשי משמר לעבודה בשבת שלהן פותחין חלונותיהן... וכשיצאו מחזירין הבגדים לחלונותיהן וסותמין״ (רמב״ם כלי המקדש ח, ח)"],
       [T.walk, "״ארבעה כהנים נכנסין, שנים בידם שני סדרים, ושנים בידם שני בזיכים. וארבעה מקדימין לפניהם, שנים לטל שני סדרים, ושנים לטל שני בזיכים״ (מנחות יא, ז)" + (SH.lechemWho && SH.lechemWho.mode === "shmuel" ? " — לתנא דבי שמואל: ״שנים ממשמרה זו, ושנים ממשמרה זו״ (סוכה נו:)" : " — לרש״י: המשמר הנכנס ״מסלקין ומסדרין לחם הפנים״ (סוכה נו:)")],
       [T.marble, "״על של שיש נותנים לחם הפנים בכניסתו״ (מנחות יא, ז) — ברטנורא: ״להראות שמעלין בקדש״; יכין: ״כדי שיתקררו מחום הטבעי של האפייה״"],
+      [T.at - 7, "״ושנים לטל שני בזיכים״ (מנחות יא, ז). בהדגמה הבזיכים הישנים ניטלים לפני המערכות — הסדר בחירת מודל"],   // SPOONS_FIRST_702
       [T.at, rY() ? "רבי יוסי: ״אפלו אלו נוטלין ואלו מניחין, אף זו היתה תמיד״ (מנחות יא, ז); ״אפילו סילק את הישנה שחרית וסידר את החדשה ערבית — אין בכך כלום״ (מנחות צט:)" : "״המכניסים עומדים בצפון, ופניהם לדרום. המוציאין עומדים בדרום, ופניהם לצפון. אלו מושכין ואלו מניחין, וטפחו של זה כנגד טפחו של זה, שנאמר לפני תמיד״ (מנחות יא, ז); ברטנורא: ״ועד שלא יגביהו מן השלחן אלו מניחין״"],
       [T.spx, "ושני הבזיכים: ״ושנים בידם שני בזיכים״ (מנחות יא, ז). מקום עמידתם ליד השלחן — בחירת מודל"],
       [T.out, "״יצאו ונתנו על השלחן של זהב שהיה באולם״ (מנחות יא, ז) — ברטנורא: ״עד שיקטרו בזיכים״"],
@@ -527,8 +554,9 @@
       if (LD.wins) { LD.wins = false; const PWn = SH.pinchasWindows; if (PWn && PWn.pose) { PWn.pose(0, null); PWn.pose(1, null); } }   // WINDOWS96_702
       if (SH.demoHour) SH.demoHour.clear();
     };
-    const finish = () => { LD.run = false; leave(); };
-    const start = () => {
+    const finish = () => { LD.run = false; LD.until = null; leave(); };
+    // from, until (לא חובה): קטע בלבד - המתג ״היכן מונחים הקנים״ מריץ את ערב שבת שליד השלחן (KANIM_SIDE_702)
+    const start = (from, until) => {
       const Wk = W();
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("lechemDemo");
@@ -541,12 +569,15 @@
       LD.run = true;
       apply(0);
       Wk.run(keys(), caps(), finish);
+      if (from > 0 && typeof Wk.seek === "function") Wk.seek(from);
+      LD.until = typeof until === "number" ? until : null;
       return true;
     };
     const stop = () => { if (!LD.run) return; const Wk = W(); if (Wk && Wk.on) Wk.stop(); else finish(); };
     ctx2.animated.push(() => {
       if (!LD.run) return;
       const Wk = W(); const t = Math.max(0, Wk && typeof Wk.now === "function" ? Wk.now() : 0);
+      if (LD.until != null && t > LD.until) { LD.until = null; stop(); return; }   // KANIM_SIDE_702: הקטע לבדו
       apply(t); gates(t);
       if (t >= T.win && t < T.walk && !LD.front && SH.openFor) { LD.front = true; try { SH.openFor("crt-pinchas-front", (T.walk - T.win + 2) * 1000 * (SH.demoSlow || 1.5)); } catch (_) {} }   // Pinchas' chamber: its front wall off, the windows seen
       if (t < T.win) LD.front = false;
@@ -560,7 +591,7 @@
       pause: () => { const w = walkEntry(); if (w) w.pause(); },
       resume: () => { const w = walkEntry(); if (w) w.resume(); },
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
-      restart: () => { stop(); start(); }
+      restart: () => { const seg = LD.until != null; stop(); if (seg) start(T.fri2 - 0.05, T.dawn - 0.2); else start(); }
     });
     // DEMO_HOUR_487 (the user, 8.12.2026 06:16: "376. מאושר, למצות ערבה תעשה בערך ב8:00 בבוקר (היה לאחר התפילה שהיתה בנץ) הכהן גדול
     // בקטורת צריך להיות ב10:00"): the demonstrations of one hour, and the laver's three parts (the evening 18:00, the night 23:00, the morning
@@ -584,5 +615,5 @@
     // rule, 22.11.2026: none on Shabbat, a festival, its middle days, nor by night): the priests' tefillin hidden while this Sabbath's
     // demonstration is shown (SH.tefOff - 55-payis.js hides the kit's; the people kit's tefOK). It was built without it
     ctx2.animated.push(() => { const TO = SH.tefOff || (SH.tefOff = new Set()); if (LD.run || G.visible) TO.add("lechem"); else TO.delete("lechem"); });
-    SH.lechemDemo = { start, stop, T, D, at: (t) => { build(); routes(); FLC.clear(); G.visible = true; hideTable(true); apply(t); }, done: () => { G.visible = false; hideTable(false); } };
+    SH.lechemDemo = { start: () => start(), stop, focus: () => { stop(); return start(T.fri2 - 0.05, T.dawn - 0.2); }, T, D, at: (t) => { build(); routes(); FLC.clear(); G.visible = true; hideTable(true); apply(t); }, done: () => { G.visible = false; hideTable(false); } };
   }

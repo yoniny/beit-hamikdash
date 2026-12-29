@@ -221,7 +221,10 @@ body.tm-measuring #tm-tour-box{bottom:96px}
             if (mode.key === "continuous" && fnc(d.seek) && Array.isArray(d.pourAt)) d.seek(d.pourAt[0] - 2);
             d.start();
           };
-          return { on: () => !!d.running, set: (v) => (v ? on() : off()), off };
+          // TOUR_NEAR_702 (יוני, 29.12.2026, 07:08: ״במצגת של בית ראשון לפי מלכים ההדגמה של המכונה נוסעת היא מאוד מרחוק, למה לא לתת את ההדגמה האמיתית שזה כן מקרוב?״): העין הולכת אחרי
+          // המכונה, כמו כשמפעילים אותה בכפתור שעליה (45-vessels.js follow); עד כאן - מבט אחד עומד מעל כל המסלול, מגובה שמונים ושמונה
+          const lead = () => { const M = ctx.shared.mechona, f = M && M.follow; return !!(f && fnc(f.start) && f.start()); };
+          return { on: () => !!d.running, set: (v) => (v ? on() : off()), off, lead };
         },
         // 8:10-11: the cloud is put back over the devir and LEFT there (no undo): the UI itself returns it whenever the camera leaves the
         // devir, and switching it off again would reset that return (setCloud(false) clears its "seen near" state)
@@ -397,6 +400,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const pick = (list) => {
         for (const c of Array.isArray(list) ? list : []) {
           if (c.f && !hasFeature(c.f)) continue;   // a candidate tied to a feature the model does not have
+          if (c.own && c.f) return { c, cam: { pos: null, target: null, layer: null } };   // TOUR_NEAR_702: הדגמה שמובילה את העין בעצמה (lead, למטה)
           const cam = camOf(c);
           if (cam) return { c, cam };
           // 1.3.5 / 1.9.3: a place shown by its action alone (a walk that leads the eye itself) has no camera of its own
@@ -615,7 +619,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const baseSlides = (group) => {
         const out = [];
         for (const [id, feat, go, lay, what] of [
-          ["mechonaDemo", "mechonaDemo", [{ pos: [70, 88, -8], target: [34, 8, -8], f: "mechonaDemo" }, { fp: "mechonaDemo", f: "mechonaDemo" }, { fp: "mechonaClose", f: "mechonaDemo" }, { fp: "mechonot" }], null, "המכונה בפעולה"],
+          ["mechonaDemo", "mechonaDemo", [{ f: "mechonaDemo", own: true }, { fp: "mechonaDemo", f: "mechonaDemo" }, { fp: "mechonaClose", f: "mechonaDemo" }, { fp: "mechonot" }], null, "המכונה בפעולה"],
           ["mechonaExplode", "mechonaExplode", [{ fp: "mechonaParts", f: "mechonaExplode", lay: "mechonaParts" }, { fp: "mechonaClose", f: "mechonaExplode", lay: "mechonaParts" }, { fp: "mechonot" }], null, "המכונה לחלקיה"]
         ]) {
           const b = mbList().find((x) => x && x.id === id);
@@ -1334,6 +1338,10 @@ body.tm-measuring #tm-tour-box{bottom:96px}
             }
             if (res.c.f === "mechonaExplode") parkBase(rt);   // 1.0.1-K review (vessels-2 / tour-4): taken apart in its place
             if (res.c.f) rt.feat = featureOn(rt, res.c.f);
+            if (res.c.own) {   // TOUR_NEAR_702
+              const FL = rt.feat ? featureOf(res.c.f) : null;
+              if (FL && fnc(FL.lead) && call(FL.lead)) rt.actOnly = true; else res = pick(s.go.filter((c) => !c.own)) || pick([{ fp: "__general" }]);
+            }
             if (rt.feat && s.xf) total = slideMs(s);
             if (res.c.lay) layerNeed(rt, res.c.lay);
             if (res.cam.layer) layerNeed(rt, res.cam.layer);

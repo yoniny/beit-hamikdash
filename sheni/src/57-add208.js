@@ -5047,10 +5047,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         add(S, KF.neckG, KK.mSkin);
         const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
         hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
-        if (priest) { add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
-        else { add(S, KF.kipB || KF.kipG, KF.kipM); if (KK.tefOn) KK.tefOn(hg); }   // TEF_YAD_701: מביא הביכורים - תפילין של ראש ושל יד
+        let cap = null;
+        if (priest) { add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); cap = add(S, KK.gHat, KK.mHat); cap.position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
+        else { cap = add(S, KF.kipB || KF.kipG, KF.kipM); if (KK.tefOn) KK.tefOn(hg); }   // TEF_YAD_701: מביא הביכורים - תפילין של ראש ושל יד
+        // BASKET_BODY_702: הטיית הראש לצד (a > 0 - אל ימינו), סביב הצוואר: מי שסל על כתפו מטה את ראשו ממנו
+        const tl = [hg, cap].map((o) => [o, o.position.clone(), o.quaternion.clone()]), tlP = new Vector3(0, 1.86, 0), tlQ = new Quaternion(), tlZ = new Vector3(0, 0, 1); let tlA = 0;
+        const tilt = (a) => { if (Math.abs(a - tlA) < 1e-4) return; tlA = a; tlQ.setFromAxisAngle(tlZ, a); for (const [o, p0, q0] of tl) { o.position.copy(p0).sub(tlP).applyQuaternion(tlQ).add(tlP); o.quaternion.copy(tlQ).multiply(q0); } };
         const fl = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
-        const F = { G: g, L: lean, arms: { 1: kArm(AR, 1, robeM), "-1": kArm(AR, -1, robeM) }, B, WY, low, fl, fr, bowed: false };
+        const F = { G: g, L: lean, arms: { 1: kArm(AR, 1, robeM), "-1": kArm(AR, -1, robeM) }, B, WY, low, fl, fr, bowed: false, tilt };
         if (!priest && KK.tefArm) { const A = F.arms[1]; KK.tefArm(A.up, A.fo, KF.up, KF.fo, 0.07 * KF.FS, 0.056 * KF.FS, robeM, A.hd, 1); }   // TEF_YAD_701
         for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]);
         return F;
@@ -5251,7 +5255,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const kPose = (F, sd, W, pose) => { if (F && F.arms && F.arms[sd]) armTo(F.arms[sd], W, null, pose || "grip", POLE_HOLD[sd]); };
         const kOr = (kind, robe, s2, name, tone) => { if (!KF) return fig(kind, robe, s2, name, tone); const F = kFig(kind, robe, 4 + (tone || 0) * 3 + name.length, name); if (s2 && s2 < 1.3) F.G.scale.setScalar(s2 / 1.4); return F; };
         const comps = [0x3e5a7a, 0x6a3e3e, 0x4a6a3e, 0x5a4a6a].map((c, i) => { const f = kOr("worker", c, i === 3 ? 1.05 : 1.4, "bikkurimCompanion", i % 3); const b2 = basket(true);   /* the user's decision 123: "הגוזלות שעל גבי הסלים" (ג, ה) on every basket */
-          if (f.arms) { b2.position.set(-0.36, 2.5, -0.06); kPose(f, -1, new Vector3(-0.42, 2.36, 0.16), "grip"); } else { b2.position.set(-0.3, i === 3 ? 1.85 : 2.45, -0.05); b2.scale.setScalar(i === 3 ? 0.75 : 1); }
+          if (f.arms) {   // BASKET_BODY_702: כמו המביא, בצד ימין
+            b2.position.set(-SHB[0], SHB[1], SHB[2]); const H = kHoldOf("a"), aS = -SHA; f.tilt(-SHT);
+            armTo(f.arms[-1], b2.position.clone().add(H.WO[-1].clone().sub(H.B0).applyAxisAngle(kUp, aS)), new Quaternion().setFromAxisAngle(kUp, aS).multiply(H.qO[-1]), H.pO[-1], POLE_HOLD[-1]);
+          } else { b2.position.set(-0.3, i === 3 ? 1.85 : 2.45, -0.05); b2.scale.setScalar(i === 3 ? 0.75 : 1); }
           f.L.add(b2); return f; });
         const flute = kOr("worker", 0x2e4a5a, 1.4, "bikkurimFlute", 2);
         { const pm = new Mesh(new CylinderGeometry(0.02, 0.028, 0.5, 8), new MeshStandardMaterial({ color: 0xc8b07a, roughness: 0.6 })); pm.rotation.x = 1.15; pm.position.set(0, flute.arms ? 2.62 : 2.05, flute.arms ? 0.3 : 0.32); flute.L.add(pm);
@@ -5350,14 +5357,16 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       const setWave = (m) => { const w2 = m === "b" ? "b" : "a"; if (w2 !== KW.way) { KW.from = KW.way; KW.way = w2; KW.t0 = BK.run ? performance.now() : -1e9; } return KW.way; };
       // BIK_FACE_702 (הסריקה הכללית, M-054): הסל היה על כתפו הימנית, ומאז BIK_PLUS_487 העין עומדת מימינו (משמאלו - מכונת הכיור): כל זמן הקריאה (״עודהו הסל על כתפו, קורא״) הסתיר הסל את פניו. עכשיו הוא על
       // כתפו השמאלית - ״על כתפו״ סתם, והצד בחירת מודל - ופניו נראים; גם בדרך, שבה העין ממזרח לו. SHS: 1 - שמאל, -1 - ימין
-      const SHS = 1;
+      // BASKET_BODY_702 (יוני, 29.12.2026, 07:10, תמונה: ״נראלי שהסל נכנס בתוך הגוף״): נמדד - הסל, רחב שמונה עשיריות האמה, עמד 0.3 מאמצע הגוף, וחדר 0.25 אל הכתף ו־0.21 אל הראש. עכשיו הוא יושב על
+      // שפת הכתף, מעט לאחור, מחוץ לראש; הראש מוטה מעט ממנו, והיד אוחזת בשפתו מלפנים ומבחוץ. SHB - מקום תחתית הסל, SHA - סיבוב מקום היד סביב הסל, SHT - הטיית הראש. בחירת מודל
+      const SHS = 1, SHB = [0.56, 2.5, -0.17], SHA = -0.75, SHT = 0.14, kUp = new Vector3(0, 1, 0);
       const basketL = (t, H) => {   // the basket's foot in the bringer's frame, and the waving's offset (its envelope at the ends)
         const sm = (a, b2) => sm2(clamp2((t - a) / (b2 - a), 0, 1));
         const k = clamp2((t - T.wave0) / (T.wave1 - T.wave0), 0, 1), env = t < T.wave1 ? sm(T.wave0 + 0.7, T.wave0 + 1.2) * (1 - sm(T.wave1 - 0.5, T.wave1)) : 0;
         const u = clamp2((t - (T.wave0 - 0.4)) / 0.7, 0, 1), cu = (v) => sm2(clamp2(v, 0, 1));
-        return new Vector3(SHS * lerp2(0.3, 0, cu((u - 0.35) / 0.65)) + SHS * 0.16 * Math.sin(Math.PI * Math.min(1, u / 0.8)),
-          lerp2(2.45, H.B0.y, cu((u - 0.25) / 0.75)) + 0.12 * Math.sin(k * Math.PI * 4) * env,
-          lerp2(-0.05, H.B0.z, cu(u / 0.6)) + 0.12 * Math.sin(k * Math.PI * 8) * env);   // (forward and back 0.12 - it was 0.18: the basket then came into the men)
+        return new Vector3(SHS * lerp2(SHB[0], 0, cu((u - 0.42) / 0.58)) + SHS * 0.12 * Math.sin(Math.PI * Math.min(1, u / 0.8)),
+          lerp2(SHB[1], H.B0.y, cu((u - 0.25) / 0.75)) + 0.12 * Math.sin(k * Math.PI * 4) * env,
+          lerp2(SHB[2], H.B0.z, cu(u / 0.6)) + 0.12 * Math.sin(k * Math.PI * 8) * env);   // (forward and back 0.12 - it was 0.18: the basket then came into the men)
       };
       const kApply = (d, b, t) => {
         const H = holdNow(), BR = d.bringer, PR = d.priest, MB = d.myBasket, dz = altDzB();
@@ -5384,10 +5393,12 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const offP = t >= T.put ? BR.G.worldToLocal(MB.position.clone()).sub(basketL(T.put - 0.001, H)) : null;
         for (const sd of [1, -1]) {
           const s = (sd === SHS ? sm(TKA + 0.15, TKB) : sm(T.wave0 - 0.15, T.wave0 + 0.3)) * rel;   // (היד שבצד הסל - מן הנטילה; השנייה - מן ההורדה)
-          const W = (t < T.put ? BL : basketL(T.put - 0.001, H)).clone().add(kV.copy(H.WO[sd]).sub(B0));
+          const aS = sd === SHS ? SHS * SHA * (1 - sm2(clamp2((t - (T.wave0 - 0.4)) / 0.7, 0, 1))) : 0;   // BASKET_BODY_702: על הכתף - השפה שמלפנים ומבחוץ
+          const W = (t < T.put ? BL : basketL(T.put - 0.001, H)).clone().add(kV.copy(H.WO[sd]).sub(B0).applyAxisAngle(kUp, aS));
           if (offP) W.add(offP);
-          blendArm(BR.arms[sd], s, W, H.qO[sd], POLE_HOLD[sd], H.pO[sd]);
+          blendArm(BR.arms[sd], s, W, aS ? kQ.setFromAxisAngle(kUp, aS).multiply(H.qO[sd]).clone() : H.qO[sd], POLE_HOLD[sd], H.pO[sd]);
         }
+        if (BR.tilt) BR.tilt(SHS * SHT * uT * (1 - sm(T.wave0 - 0.35, T.wave0 + 0.2)));   // BASKET_BODY_702
         // the priest: waiting at the corner; to before him for the waving (from 1.6 s before it); back after he sets it down
         const on = t >= T.nik - 1; PR.G.visible = on;   // BIK_END_702 (M-059): עד סוף ההדגמה (עד כאן הוא והסל נעלמו ב־T.end, והכתובית נמשכה עוד כשלוש שניות)
         if (!on) return;

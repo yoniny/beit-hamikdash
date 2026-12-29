@@ -734,7 +734,7 @@
       Object.assign(UI_OPS_P, {
         "שמחת בית השואבה — הדגמה": ["sh60", "sh70"],   // the blowing on the way to the east gate; the lamps
         "קרבן פסח — הדגמה": ["sh105", "sh106", "sh_phol", "sh_pcup", "sh107"], "עולת העוף / חטאת העוף — הדגמה": ["sh_mlk", "sh115"], "שריפת הפרה — הדגמה": ["sh7", "sh90", "sh108", "sh109", "sh110", "sh111"], "הקהל — הדגמה": ["sh113"], "המנחות — חמשת הסוגים (הדגמה)": ["sh114"], "דם החטאת — הדגמה": ["sh25", "sh17", "sh_mlk"],   // PESACH_487: a weekday or Shabbat; throwing or pouring; PESACH_ROAST_488: the legs and the entrails in the roasting
-        "לחם הפנים וחילוף המשמרות בשבת — הדגמה": ["sh102", "sh103", "sh46"],   // LECHEM_487: who are the eight; the order at the table; LECHEM_SHAPE_488 (447): the loaf's form - every loaf of the demonstration follows it (the chamber's, the rows', the tables')
+        "לחם הפנים וחילוף המשמרות בשבת — הדגמה": ["sh_kanim", "sh102", "sh103", "sh46"],   // LECHEM_487: who are the eight; the order at the table; LECHEM_SHAPE_488 (447): the loaf's form - every loaf of the demonstration follows it (the chamber's, the rows', the tables')
         "סדר עבודת הבוקר — הדגמה (מסכת תמיד)": ["sh22", "sh61", "sh43", "sh13", "sh80", "sh69"],   // the order, "שלום עליך" (TAMID_OPTS_ORDER_501), the lamps, the avnet, the mitre, the ephod
         "לשכת העצים": ["sh5", "sh97w"]   // WOOD_ONLY_G10
       });
@@ -762,6 +762,8 @@
         sh116: (row, key) => { const S = ctx.shared, on = ui_runs("hei-mesibah-demo"); row.onPick(key); if (on && typeof S.mesibahStop === "function" && typeof S.mesibahDemo === "function") { S.mesibahStop(); S.mesibahDemo(); } },
         // CUP_702: הקטע של הכוס משנה את לוח הזמנים - ההדגמה מתחילה מחדש (רבי יהודה - בקטע שלו)
         sh_pcup: (row, key) => { const P = ctx.shared.pesachDemo, on = ui_runs("pesachDemo"); row.onPick(key); if (on && P) { if (key === "o1" && typeof P.focus === "function") P.focus("cup"); else P.start(); } },
+        // KANIM_SIDE_702: מקום הקנים - רק ערב שבת שליד השלחן
+        sh_kanim: (row, key) => { const L = ctx.shared.lechemDemo; row.onPick(key); if (L && typeof L.focus === "function") L.focus(); },
         // the parochot: the High Priest's way between them is chosen at its start (ykEntry.start: Y.mode) - again from its start
         sh47: (row, key) => { const Y = ctx.shared.ykEntry, on = ui_runs("hei-yk-entry"); row.onPick(key); if (on && Y && typeof Y.start === "function") Y.start(); }
       };
@@ -2031,6 +2033,16 @@
           current: "o0",
           onPick: (k) => { const S = ctx.shared.lechemOrder; if (S && typeof S.set === "function") S.set(k === "o1" ? "yose" : "tk"); },
           fly: () => { fly([-29, 29, 3], [-37, 23, -7]); }
+        });
+        opRow({   // KANIM_SIDE_702 (יוני, 29.12.2026, 07:05: ״315. מתג״): הקנים שנשמטו בערב שבת - על הרצפה לאורך השלחן, או על השלחן, בין שתי המערכות
+          id: "sh_kanim", short: "לחם הפנים — היכן מונחים הקנים בשבת", cardFly: true,
+          cap: "לחם הפנים — היכן מונחים הקנים בשבת",
+          refs: [["מנחות יא, ו", { book: 81, index: 85 }], ["תוספות מנחות צז.", { book: 1933, index: 1152 }], ["רבנו גרשום מנחות צז.", { book: 2097, index: 1517 }], ["תוספות יום טוב מנחות יא, ו", { book: 950, index: 389 }], ["יכין מנחות יא, מא", { book: 814, index: 1153 }]],
+          options: [["o0", "תוספות ורבנו גרשום — על הרצפה, לאורך השלחן", "לשון המשנה (מנחות יא, ו): ״נכנס מערב שבת ושומטן ונותנן לארכו של שלחן״.\n**תוספות** (מנחות צז.): ״על הרצפה היה מניחו לאורך השולחן דעל השולחן לא היה מקום פנוי למדוד הקנים לאורכן״.\n**רבנו גרשום** (שם): ״ונותן לארכו של שלחן על גבי הרצפה מפני שכל הכלים שהיו במקדש על גבי הארץ ארכן לארכו של בית״.\n**יכין**, בדעת התוספות: ״מניח הקנים ברצפת ההיכל סמוך לשולחן. לאורך הבית ממש. ולא לרוחב הבית. כדי שלא יכשלו בהן רגלי הכהנים״."],
+            ["o1", "תוספות יום טוב ותפארת ישראל — על השלחן, בין שתי המערכות", "**תוספות יום טוב** (מנחות יא, ו): ״לאו למימרא שהיו מונחין ממזרח למערב על אורך השלחן״ — ״אלא מצפון לדרום היו מונחין ובמקום הפנוי שבין שתי המערכות״.\n**יכין** (שם, אות מא): ״ונותנן לארכו של שלחן בהרווח שבין ב' הסדרים״.\nבהדגמה: הבזיכים עומדים על הקנים, והמערכות מורמות מעט מעליהם כשמחליפים אותן. זו בחירת מודל."]],
+          current: "o0",
+          onPick: (k) => { const S = ctx.shared.lechemKanim; if (S && typeof S.set === "function") S.set(k === "o1" ? "table" : "floor"); },
+          fly: () => { const L = ctx.shared.lechemDemo; if (L && typeof L.focus === "function") L.focus(); else fly([-29, 29, 3], [-37, 23, -7]); }
         });
         opRow({   // PESACH_487 (the user, 8.12.2026 06:21: "396. מתג")
           id: "sh105", short: "קרבן פסח — ערב פסח בחול או בשבת", cardFly: true,
@@ -3324,7 +3336,7 @@
           ["בניין ההיכל, התאים והעלייה", ["sh34", "sh75", "sh33", "sh35", "sh36", "sh99", "sh37", "sh38", "sh119", "sh118", "sh120", "sh121", "sh_lul", "sh39", "sh40", "sh41", "sh92", "sh_sota", "sh_ceil", "sh112", "sh116", "sh117"]],   // DEMO_SEG_501: sh112 (העטרות) - לא הדגמה   // MENU_ORDER_482: sh92 (the floor's slope) - it stood under "הפרוכות"
           ["כלי ההיכל", ["sh42", "sh43", "sh44", "sh45", "sh57", "sh46", "sh48"]],
           ["הפרוכות", ["sh47", "sh56", "sh49", "sh59"]],
-          ["סדר העבודה ובגדי הכהנים", ["sh12", "sh22", "sh13", "sh68", "sh69", "sh80", "sh64", "sh102", "sh103", "sh105", "sh106", "sh_phol", "sh_pcup", "sh107", "sh_deshen", "sh_dshb", "sh_mlk", "sh_magr", "sh115"]]
+          ["סדר העבודה ובגדי הכהנים", ["sh12", "sh22", "sh13", "sh68", "sh69", "sh80", "sh64", "sh_kanim", "sh102", "sh103", "sh105", "sh106", "sh_phol", "sh_pcup", "sh107", "sh_deshen", "sh_dshb", "sh_mlk", "sh_magr", "sh115"]]
 //@@end buildUI.after-GROUPS
 //@@begin buildUI.after-note-code
         // 1.0.1-L: the pills of this round; what a PLACE switches on goes off by itself (L.27), what a pill switches on stays
