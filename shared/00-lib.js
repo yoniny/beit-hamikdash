@@ -37670,6 +37670,7 @@ var OtzariaPlugin = (() => {
       return `uv${value}`;
     }
     function getParameters(material, lights, shadows, scene, object, lightProbeGrids) {
+      const tmLit = !!(material.isMeshLambertMaterial || material.isMeshToonMaterial || material.isMeshPhongMaterial || material.isMeshStandardMaterial || material.isShadowMaterial || material.isShaderMaterial && material.lights === true);   // PERF_800
       const fog = scene.fog;
       const geometry = object.geometry;
       const environment = material.isMeshStandardMaterial || material.isMeshLambertMaterial || material.isMeshPhongMaterial ? scene.environment : null;
@@ -37864,18 +37865,20 @@ var OtzariaPlugin = (() => {
         morphColors: geometry.morphAttributes.color !== void 0,
         morphTargetsCount,
         morphTextureStride,
-        numSunLights: lights.sun.length,
-        numDirLights: lights.directional.length,
-        numPointLights: lights.point.length,
-        numSpotLights: lights.spot.length,
-        numSpotLightMaps: lights.spotLightMap.length,
-        numRectAreaLights: lights.rectArea.length,
-        numHemiLights: lights.hemi.length,
-        numSunLightShadows: lights.sunShadowMap.length,
-        numDirLightShadows: lights.directionalShadowMap.length,
-        numPointLightShadows: lights.pointShadowMap.length,
-        numSpotLightShadows: lights.spotShadowMap.length,
-        numSpotLightShadowsWithMaps: lights.numSpotLightShadowsWithMaps,
+        // PERF_800 (טלאי של התוסף ב־three.js; לשמור אותו בכל עדכון של הספרייה): חומר שאינו מואר (Basic, Depth, Sprite, Points, Line, Normal,
+        // ShaderMaterial בלי lights) אינו כולל את קטעי האורות, ולכן מספר האורות אינו במפתח התוכנית שלו - שינוי במספר האורות אינו מהדר אותו מחדש
+        numSunLights: tmLit ? lights.sun.length : 0,
+        numDirLights: tmLit ? lights.directional.length : 0,
+        numPointLights: tmLit ? lights.point.length : 0,
+        numSpotLights: tmLit ? lights.spot.length : 0,
+        numSpotLightMaps: tmLit ? lights.spotLightMap.length : 0,
+        numRectAreaLights: tmLit ? lights.rectArea.length : 0,
+        numHemiLights: tmLit ? lights.hemi.length : 0,
+        numSunLightShadows: tmLit ? lights.sunShadowMap.length : 0,
+        numDirLightShadows: tmLit ? lights.directionalShadowMap.length : 0,
+        numPointLightShadows: tmLit ? lights.pointShadowMap.length : 0,
+        numSpotLightShadows: tmLit ? lights.spotShadowMap.length : 0,
+        numSpotLightShadowsWithMaps: tmLit ? lights.numSpotLightShadowsWithMaps : 0,
         numLightProbeGrids: lightProbeGrids.filter((grid) => grid.texture !== null).length,
         numClippingPlanes: clipping.numPlanes,
         numClipIntersection: clipping.numIntersection,
@@ -43471,6 +43474,9 @@ void main() {
         if (scene === null) scene = _emptyScene;
         const frontFaceCW = object.isMesh && object.matrixWorld.determinantAffine() < 0;
         const program = setProgram(camera, scene, geometry, material, object);
+        // PERF_800 - שער התוכניות (setProgram): התוכנית עוד מתהדרת. הגוף מצויר מיד בחומר תחליפי פשוט שתוכניתו מוכנה (G.sub: אותו צבע, אותה צורה); כשאין
+        // תחליף - בחומר שלו עצמו, בהמתנה, כמו בלי השער
+        if (program === null) { const G = _this.programGate; G.on = false; try { const sub = typeof G.sub === "function" ? G.sub(material, object) : null; if (sub) G.subbed++; _this.renderBufferDirect(camera, scene, geometry, sub || material, object, group); } finally { G.on = true; } return; }
         state.setMaterial(material, frontFaceCW);
         let index = geometry.index;
         let rangeFactor = 1;
@@ -44154,6 +44160,9 @@ void main() {
         let refreshProgram = false;
         let refreshMaterial = false;
         let refreshLights = false;
+        // PERF_800 (טלאי של התוסף ב־three.js; לשמור אותו בכל עדכון של הספרייה) - שער התוכניות: כשהשער דלוק (renderer.programGate.on, רק סביב הציור של
+        // הלולאה הראשית) ותוכנית עוד לא גמרה להתהדר (COMPLETION_STATUS_KHR, שאלה שאינה חוסמת) - הגוף מצויר בתמונה הזאת בחומר תחליפי (renderBufferDirect), במקום שהחוט יחכה להידור
+        { const G = _this.programGate; if (G !== void 0 && G.on === true && program.__tmReady !== true) { if (program.__tmAsk !== G.frame) { program.__tmAsk = G.frame; program.__tmReady = program.isReady(); } if (program.__tmReady !== true) { G.pending.add(program); return null; } } }
         const p_uniforms = program.getUniforms(), m_uniforms = materialProperties.uniforms;
         if (state.useProgram(program.program)) {
           refreshProgram = true;
