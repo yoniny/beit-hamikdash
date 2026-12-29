@@ -78,6 +78,8 @@
     const _w = new Vector3();
     const rod = (r, m, par) => { const o = mk(new CylinderGeometry(r, r, 1, 6), m, par); o.castShadow = false; return o; };
     const rodSet = (o, A, B) => { _w.subVectors(B, A); const L = _w.length() || 1e-4; o.position.copy(A).addScaledVector(_w, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), _w.multiplyScalar(1 / L)); o.visible = true; };
+    // ROPE_HEAD_702 (סריקת ההדגמות, M-082): החבל שבו מוליכים את הפרה - מן היד אל שורש הקרן שבצד המסייע. עד כאן נמדד קצהו מן הקרקע אבל הוצב במסגרת של הצוואר, וריחף באוויר מעל ראשה
+    const leadRope = (K, sd) => { const HG = D.cow.HG; HG.updateMatrixWorld(true); handW(K, sd, _p); const e = HG.worldToLocal(_q.copy(_p)).x > 0 ? 1 : -1; _q.set(0.2 * e, 0.17, 0.86).applyMatrix4(HG.matrixWorld); rodSet(D.ramRope, _p, _q); };
     let D = null;
     // ===== THE PLACES (house numbers): Beit HaEven by the switch sh7; the Shiloach (57-add208.js SH.shiloach.POOL); the western Chulda
     // gate's ramp (SH.chuldaRamp); the women's court's eastern gate (x 228.5 - 10-core.js eznE); the eastern gate of the Mount (harE 353)
@@ -471,12 +473,13 @@
       else if (t >= T.out0 && t < T.olv0) {
         const x0 = A.harE - 20, P = way([[x0, 0], [A.harE + 60, 0]]), v = 2.1, u = t - T.out0 - 1;
         const at = (dx, dz) => { const q = along(P, u * v + dx); return [q[0], dz]; };
-        const c = at(4.2, -0.6); oxPose(D.cow, c[0], c[1], Math.PI / 2, u > 0, t, 5);
-        const h1 = at(4.6, -2.3); walkK(D.H1, way([[h1[0] - 0.01, h1[1]], [h1[0], h1[1]]]), 1, 0, 0, 5); D.H1.G.position.y += u > 0 ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0; stand(D.H1, D.H1.st.x, D.H1.G.position.y, h1[1], Math.PI / 2, 0); reachL(D.H1, LH, 0.25, KF.sy - 0.6, 0.45, "grip"); rest(D.H1, RH);
+        // GATE_LANE_702 (סריקת ההדגמות, M-081): דלתות השער המזרחי פתוחות לתוכו, וביניהן שלוש אמות ושני שלישים - כולם עוברים שם. עד כאן עבר המסייע המוליך את הפרה דרך כנף הדלת
+        const c = at(4.2, 0.35); oxPose(D.cow, c[0], c[1], Math.PI / 2, u > 0, t, 5);
+        const h1 = at(7.1, -1.15); walkK(D.H1, way([[h1[0] - 0.01, h1[1]], [h1[0], h1[1]]]), 1, 0, 0, 5); D.H1.G.position.y += u > 0 ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0; stand(D.H1, D.H1.st.x, D.H1.G.position.y, h1[1], Math.PI / 2, 0); reachL(D.H1, RH, -0.3, KF.sy - 0.6, 0.3, "grip"); rest(D.H1, LH);   // (ביד שלצד הפרה)
         const p = at(0.4, 0.3); stand(D.P, p[0], fl(p[0], p[1], 5) + (u > 0 ? Math.abs(Math.sin(t * 7.5 + 1)) * 0.04 : 0), p[1], Math.PI / 2, 0); rest(D.P);
-        const h2 = at(-1.8, 1.6); stand(D.H2, h2[0], fl(h2[0], h2[1], 5) + (u > 0 ? Math.abs(Math.sin(t * 7.5 + 2)) * 0.04 : 0), h2[1], Math.PI / 2, 0); rest(D.H2);
+        const h2 = at(-1.8, 1.05); stand(D.H2, h2[0], fl(h2[0], h2[1], 5) + (u > 0 ? Math.abs(Math.sin(t * 7.5 + 2)) * 0.04 : 0), h2[1], Math.PI / 2, 0); rest(D.H2);
         // the rope from the helper's hand to the heifer's head
-        D.cow.HG.updateMatrixWorld(true); _q.set(0, 1.72, 2.3).applyMatrix4(D.cow.HG.matrixWorld); handW(D.H1, LH, _p); rodSet(D.ramRope, _p, _q);
+        leadRope(D.H1, RH);
       }
       // ---------- ו. ON THE MOUNT OF ANOINTING (98 - 238)
       else if (t >= T.olv0) {
@@ -663,7 +666,7 @@
             const [cx, cz, cy, mv] = D.cowQ, a = fwd(cx, cz, cy, 3.4, -1.3), b = fwd(cx, cz, cy, -3.6, 0.4), bob = mv ? Math.abs(Math.sin(t * 7.5)) * 0.04 : 0;
             stand(D.H1, a[0], fl(a[0], a[1], 160, 260) + bob, a[1], cy, 0); reachL(D.H1, LH, 0.25, KF.sy - 0.6, 0.45, "grip"); rest(D.H1, RH);
             stand(D.H2, b[0], fl(b[0], b[1], 160, 260) + bob, b[1], cy, 0); rest(D.H2);
-            D.cow.HG.updateMatrixWorld(true); _q.set(0, 1.72, 2.3).applyMatrix4(D.cow.HG.matrixWorld); handW(D.H1, LH, _p); rodSet(D.ramRope, _p, _q);
+            leadRope(D.H1, LH);
           }
         } else if (t < T.ashT) {
           stand(D.H1, X0 + 6.2, fl(X0 + 6.2, Z0 + 1.2, 160, 260), Z0 + 1.2, -Math.PI / 2, 0); rest(D.H1);
@@ -790,8 +793,8 @@
       // ramp, ahead of her and to the side, looking back at her (the place of the going out, below: x = E - 20 + 4.2 + 2.1 (t - out0 - 1)); until now it stood
       // ahead of her on the empty ramp
       const cowX = (t) => E - 20 + 4.2 + 2.1 * Math.max(0, t - T.out0 - 1), follow = [];
-      const gateOut = [[E + 12, 6.2, -5.8], [E - 3, 1.8, 0]];   // (on the ramp, outside the gate, looking back at it as she comes out)
-      for (let t = T.out0 + 9.5; t <= T.olv0 - 0.6 + 1e-6; t += 2) follow.push([t, [cowX(t) + 9, 6.2, -5.8], [cowX(t) - 0.5, 1.7, 0.3]]);   // (ahead of her, looking back: behind her the gate's walls)
+      const gateOut = [[E + 12.6, 6.4, -6.0], [E - 2, 0.9, -0.2]];   // (on the ramp, outside the gate, looking back at it as she comes out)
+      for (let t = T.out0 + 9.5; t <= T.olv0 - 0.6 + 1e-6; t += 2) follow.push([t, [cowX(t) + 10.5, 6.4, -6.0], [cowX(t) + 0.8, 0.6, 0]]);   // (ahead of her, looking back: behind her the gate's walls; נמוך - גם המסייע המוליך אותה כולו מעל הכתובית)
       return [
         [0, ...beIn], [T.shl0 - 0.6, ...beIn], ...cut(T.shl0, beIn, pool), [T.fill0 - 0.5, ...pool], [T.fill0 + 1.5, ...pool2], [SH.parahYose.mode === "yose" ? T.shlGo - 0.2 : T.fill1 + 1, ...pool2], [T.mt0 - 0.6, ...pool],
         ...cut(T.mt0, pool, mt), [T.urn0 - 0.6, ...mt], ...cut(T.urn0, mt, urn), [T.thr - 0.3, ...urn], [T.hit + 0.5, ...urn2], [T.take + 3, ...urn2], [T.spr0 - 0.6, ...urn],
