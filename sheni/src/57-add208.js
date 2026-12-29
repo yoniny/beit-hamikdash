@@ -973,7 +973,10 @@
       const reset = () => { caps(-1); D.t0 = -1; if (S) resetSet(S); };
       // SIMCHA_STOP_211 (the function review, F1-06 / F1-07; U-50): stop / pause / resume / restart, an entry in demoStops, and the two
       // flights fired by the demonstration's own clock. SIMCHA_LAMPS_B2: the first flight goes to the first lamp of the set shown
-      const FLY = [[8.5, () => { const C = cur(), [x0, z0] = SPOT[C.at][0], T = FORM[C.form].TOPY; return [[x0 + 11, T + 3, z0 + 13], [x0, T - 4, z0]]; }], [15.8, () => [[218, 60, 80], [164, 30, 0]]]];   // LESSER_FULL_603: ארבע המנורות - שלוש אמות מזרחה
+      // LAMPS_START_702: ההדגמה פותחת את המבט שלה בעצמה (עד כאן - רק מן הכפתור שבתפריט; ומי שהפעיל אותה ממקום אחר ראה בשמונה השניות הראשונות את מה שהיה לפניו), והעין עולה עם פרחי הכהונה
+      // לאורך הסולמות (עד כאן נראה הטיפוס רק מרחוק). במרכז העזרה - מצפון־מזרח למנורה: מדרום לה עומד בניין הסנהדרין שעל פתח העזרה
+      const lampEye = (y, ty) => () => { const C = cur(), [x0, z0] = SPOT[C.at][0], T = FORM[C.form].TOPY, o = C.at === "mid" ? [15, -10] : [11, 13]; return [[x0 + o[0], y == null ? T + 3 : y, z0 + o[1]], [x0, ty == null ? T - 4 : ty, z0]]; };
+      const FLY = [[0, () => [[218, 60, 80], [164, 30, 0]]], [1.9, lampEye(18, 16)], [5.2, lampEye(39, 36)], [8.2, lampEye()], [15.8, () => [[218, 60, 80], [164, 30, 0]]]];   // LESSER_FULL_603: ארבע המנורות - שלוש אמות מזרחה
       SH.simchaDemo = {
         start() { if (!MG.visible) MG.visible = true; cur(); reset(); D.held = -1; D.fl = 0; D.t0 = performance.now() / 1000; },
         running() { return D.t0 >= 0; },
@@ -3957,7 +3960,7 @@
         const SIDE = [[91.9, 17.0, -3.9], [90.45, 14.95, 2.2]], NEAR = [[91.6, 16.4, -2.5], [90.6, 15.0, 2.2]], MID = [[94.3, 16.6, 0.2], [89.9, 15.2, 1.9]], POUR = [[KX + 1.65, 16.3, -0.5], [KX, 15.6, 1.0]];
         // SCAN_702 (M-020): שני חיתוכים (CUT_SOFT_702, 50-heichal.js) - מן התגלחת אל הלשכה, ומן הלשכה אל השער ברגע שהם עומדים בו (6.2). עד כאן טסה העין שלוש שניות דרך הכתלים, ובתמונה
         // לא היה איש. ובלשכה - בית הטבילה והמצורע שלפניו, שניהם בתוך התמונה (עד כאן הוא עמד בשוליה)
-        const BATH = [[117.8, 9.4, -43.5], [114.5, 5.2, -48.0]];
+        const BATH = [[121.1, 9.0, -41.3], [115.9, 7.4, -47.5]];   // METZORA_OUT_702: הוא יוצא מבית הטבילה
         return [K(0, BATH), K(3.05, BATH), K(6.1, BATH), K(6.15, BATH), K(6.2, SIDE), K(6.25, SIDE), K(8.5, SIDE), K(yeh ? 10.7 : 10.5, SIDE),
           ...(yeh ? [K(11.2, EAR(tb[0])), K(11.85, EAR(tb[0])), K(12.3, HAND(tb[1])), K(12.95, HAND(tb[1])), K(13.4, FOOT(tb[2])), K(14.05, FOOT(tb[2])), K(15, SIDE)]
             : [K(10.95, EAR(tb[0])), K(11.8, EAR(tb[0])), K(12.7, NEAR), K(14.1, NEAR), K(14.8, HAND(tb[1])), K(15.8, HAND(tb[1])), K(16.7, NEAR), K(18.1, NEAR), K(18.8, FOOT(tb[2])), K(19.9, FOOT(tb[2])), K(20.9, NEAR), K(21.2, NEAR)]),
@@ -4185,6 +4188,13 @@
         mzA.visible = false;   // (הטבילה - בכתובית ובמבט על בית הטבילה, והמצורע המגולח שעומד שם; דמות שנייה בבור לא ישבה בו נכון)
         const atGate = t >= 6.2; mzB.visible = k1.G.visible = k2.G.visible = atGate;
         poseMz(t, yeh); mzB.visible = line.visible = atGate;   // METZORA_IN_702 (LEAN_IN_700 לפניו: נטייה של הגוף כולו)
+        // METZORA_OUT_702 (הבדיקה של כל ההדגמות, 29.12.2026): בזמן שהכתובית אומרת ״והמצרע טבל בלשכת המצרעים״ נראתה דמות שעומדת ואינה זזה ליד בית הטבילה. עכשיו הוא יוצא ממנו, אחרי טבילתו,
+        // לבוש (״וכבס את־בגדיו... ורחץ את־בשרו במים״, ויקרא יד, ט), והולך; והדמות העומדת מוסתרת כל זמן ההדגמה
+        if (!MZ.st) MZ.st = ctx2.root.getObjectByName("metzoraShavedG") || null;
+        if (MZ.st && MZ.st.visible) MZ.st.visible = false;
+        if (!atGate) { const Pw = MZ.way || (MZ.way = FKm.way([[114.95, -46.88], [116.0, -47.1], [117.2, -47.12], [118.7, -46.55]])), sw = Pw.len * Math.max(0, Math.min(1, (t - 3.05) / 3.1)), q = FKm.along(Pw, sw), ph = sw * Math.PI / 0.9;
+          FKm.stand(mz, q[0], 6 + Math.abs(Math.cos(ph)) * 0.02, q[1], FKm.yawAt(Pw, sw, 0.5), 0); FKm.stroll(mz, ph, 1); }
+        else if (mz.strolled) { FKm.stroll(mz, 0, 0); poseMz(t, yeh); }
         const tb = TB(yeh);
         for (let i = 0; i < 3; i++) MZ.bl[i].visible = atGate && t >= tb[i];   // (מקומם קבוע - נקבע בבנייה)
         for (let i = 0; i < 4; i++) MZ.ol[i].visible = atGate && t >= TO[i];

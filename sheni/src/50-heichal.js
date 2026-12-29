@@ -3137,7 +3137,10 @@
         return {
           roof: [
             [17.0, [WX, RW, 25.0], [WX, RW - 0.6, 45]],   // ROOF_WALK_603
-            [18.0, [-73.5, RW, 28.5], [xm, yS(xm) - 0.6, 28.5]],
+            // PATH_AHEAD_702: הפנייה אל הגשר בשלוש נקודות קרובות (העקומה סטתה כאמה דרומה, והכהן עבר מחוץ למעקה הגשר)
+            [17.5, [WX + 0.2, RW, 27.1], [WX + 5.2, RW - 0.5, 32.4]],
+            [18.0, [-73.2, RW + 0.05, 28.35], [xm, yS(xm) - 0.6, 29.2]],
+            [18.0 + (t1 - 18.0) * 0.16, [-73.2 + (xm + 73.2) * 0.16, yS(-73.2 + (xm + 73.2) * 0.16), 28.5], [xm, yS(xm) - 0.6, 28.5]],
             [18.0 + (t1 - 18.0) * 0.4, [-73.5 + (xm + 73.5) * 0.4, yS(-73.5 + (xm + 73.5) * 0.4), 28.5], [xm + 6, yS(xm + 6) - 0.6, 28.5]],   // (על הקו: העקומה סטתה דרומה, אל מעקה המדרגות)
             [t1, [xm, yS(xm), 28.5], [xt, yS(xt) - 0.4, 28.5]],
             [t2, [xt, yS(xt), 28.5], [xt + 14, yT - 0.1, 28.5]],
@@ -6073,11 +6076,12 @@
           const IA = [[-47.6, E(-47.6, 4.6), ez], [-55, E(-55, 1.6), -es]], IB = [[-55.6, E(-55.6, 3.9), es * 3.8], [-60.4, E(-60.4, 1.0), -es * 0.2]], IC = [[-47.6, E(-47.6, 5.6), ez], [-56, E(-56, 2.0), -es * 0.5]];
           const tc = Math.min(I.tOpen, I.b0t) - 0.3;
           // YK_EYE_702 (סריקת ההדגמות, C-047: ״בין שתי הפרוכות - תשע שניות של שני בדים מקרוב, והכהן הגדול אינו נראה״): בין הפרוכות העין הולכת אחריו, שלוש אמות מאחוריו ומעט מעליו; וברגע שהוא נכנס
-          // לקודש הקדשים היא כבר שם - אצל הכותל המערבי, מולו - ורואה אותו נכנס, מהלך עם הפרוכת ובא אל אבן השתייה (עד כאן - הפרוכות לבדן, או הפתח הריק, עד שלוש־עשרה שניות)
+          // לקודש הקדשים היא כבר שם - ממערב לו, מולו - ורואה אותו נכנס, מהלך עם הפרוכת ובא אל אבן השתייה (עד כאן - הפרוכות לבדן, או הפתח הריק, עד שלוש־עשרה שניות)
           const spot = (t) => { const Q = t <= s0 ? P : I.tin; if (t <= Q[0][0]) return [Q[0][1], Q[0][2]]; for (let i = 1; i < Q.length; i++) if (t <= Q[i][0]) { const u = (t - Q[i - 1][0]) / Math.max(1e-6, Q[i][0] - Q[i - 1][0]); return [Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * u, Q[i - 1][2] + (Q[i][2] - Q[i - 1][2]) * u]; } const z = Q[Q.length - 1]; return [z[1], z[2]]; };
+          I.tCloud = (P.find((q) => q[1] < -45.15) || P[P.length - 1])[0] - 2.4;
           const gap = k === "two" || k === "rashba", sN = k === "rashba" ? -1 : 1, tCut = (P.find((q) => q[1] < -45.15) || P[P.length - 1])[0] - 0.12, FK7 = [];
           if (gap) for (let t = 13.6; t < tCut - 0.02; t += 0.55) { const q = spot(t), b = Math.min(3, 1.9 + (t - 13.2) * 1.1); FK7.push([t, [-44.98, E(-45, 3.4), Math.max(-8.9, Math.min(8.9, q[1] + sN * b))], [-45.05, E(-45, 2.15), q[1] - sN * 0.8]]); }
-          const IE = [-62.9, E(-62.9, 4.4), -(sg || 1) * 6.7], seeIn = (t) => { const q = spot(t); return [t, [IE[0], IE[1] - 0.5 * Math.min(1, Math.max(0, (t - tCut) / 5)), IE[2]], [q[0], E(q[0], 1.9), q[1]]]; };
+          const sd = -(sg || 1), seeIn = (t) => { const q = spot(t), v = Math.min(1, Math.max(0, (t - tCut) / Math.max(0.1, I.tArr - tCut))), w = v * v * (3 - 2 * v), x = -52.3 - 5.4 * w; return [t, [x, E(x, 4.0 + 0.2 * w), sd * (-0.6 + 6.8 * w)], [q[0], E(q[0], 1.95), q[1]]]; };
           const lastK = FK7[FK7.length - 1] || K.filter((q) => q[0] < tCut - 0.1).pop(), inA = [[tCut - 0.05, lastK[1], lastK[2]]]; for (let t = tCut; t < I.tArr - 0.35; t += 0.6) inA.push(seeIn(t)); { const z = inA[inA.length - 1]; inA.push([I.tArr - 0.25, z[1], z[2]]); }
           const inK = [...inA, [I.tArr - 0.2, IB[0], IB[1]], [I.hp1 - 0.3, IB[0], IB[1]],
             // SMOKE_STAFF_701: העין עולה עם ראש העמוד אל התקרה, עומדת עד שהעשן מתפשט שם, ויורדת עמו לאורך הכתלים
@@ -6272,6 +6276,7 @@
                 const dk = new Quaternion().slerp(dq, wA7); g.quaternion.copy(pq.invert().multiply(dk.multiply(wq))); }
             }
             hp = [p[1], p[2]];
+            if (!Y.cloudOff && INS[Y.mode] && t > INS[Y.mode].tCloud) { const U = kkUI(); if (U && typeof U.setCloud === "function") { U.setCloud(false); Y.cloudOff = true; } }   // YK_EYE_702: הענן שבקודש הקדשים מתחיל להימוג עוד כשהעין בין הפרוכות
           } else if (t < B[0][0]) hp = insidePose(t);   // YK_KK_488 (until now: hidden)
           else { const p = at(B, t); KOH.pose(corr7({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: p[3] == null ? B[0][3] : p[3], white: true })); hp = [p[1], p[2]]; }
           // PAROCHET_217: in the Rid's reading the corner by him opens to him - and to the eye that goes after him - and closes behind

@@ -515,12 +515,16 @@
       const ROBES = [0x5a4632, 0x3e4a5a, 0x4a5a3e, 0x6a3e3e, 0x584a6a, 0x46586a];
       D.co = ROBES.map((c, i) => {
         const g = new Group(); G.add(g); g.visible = false; g.name = "pesachCompany";
-        const pts = []; for (let r = 0; r < 5; r++) for (const sx of [-0.65, 0.65]) pts.push([sx, -r * 1.05, 0]);
-        PP.crowd(g, pts, { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: c, tone: (j) => (i + j) % 3, name: "pesachCompany" + i, tef: true });   // TEF_YAD_701: ערב פסח - יום חול
+        // COMPANY_702 (C-049 ג): לא שורות ישרות ולא בגד אחד לכולם - כל אחד עומד מעט אחרת, גבהים שונים, והבגדים מגוונים (צבע החבורה הוא של רובם, כדי שיכירו אותה)
+        const h7 = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7 + i * 74.7) * 43758.5453; return q - Math.floor(q); };
+        const pts = []; for (let r = 0; r < 5; r++) for (const sx of [-0.65, 0.65]) pts.push([sx + (h7(r, sx) - 0.5) * 0.2, -r * 1.05 + (h7(sx, r + 9) - 0.5) * 0.24, (h7(r + 3, sx * 2) - 0.5) * 0.44]);
+        const WOOL = [0x6b5a42, 0x7a6a4c, 0x8a7a5e, 0x4c4236, 0x56504a, 0x3f4a56, 0x5a5e4a, 0x6e4a3a, 0x94866c], c0 = new Color(c), tw = new Color();
+        const tint = (j) => (h7(j, 5) < 0.56 ? tw.copy(c0).multiplyScalar(0.8 + 0.55 * h7(j, 1)).getHex() : WOOL[Math.floor(h7(j, 2) * WOOL.length)]);
+        const near7 = PP.crowd(g, pts, { y: 0, s: 1.4, pose: "stand", kind: "worker", robe: c, tint, vary: 0.07, tone: (j) => (i + j) % 3, name: "pesachCompany" + i, tef: true });   // TEF_YAD_701: ערב פסח - יום חול
         // PESACH_OUT_488: the eastern two's lamb in its skin on the back of the first of them, as they go out (65b "ומפשיל לאחוריו")
         // FLAYED_BACK_603: שחוט ומופשט בתוך עורו, תלוי לאורך הגב והראש למטה - כמו אצל הבעלים (backOn)
         const back = flayedBack(); back.position.set(-0.65, 1.9, -0.5); back.rotateY(Math.PI); back.rotateX(Math.PI / 2 - 0.08); back.scale.setScalar(0.9); g.add(back);
-        return { g, lamb: lamb(), jl: jlamb(), back, y: null };
+        const cw = near7 && near7.userData.crowd; return { g, lamb: lamb(), jl: jlamb(), back, y: null, cw, M0: cw ? pts.map((_, j) => cw.at(j).clone()) : null, ph: pts.map((_, j) => h7(j, 7) * 6.28), mv: 0 };
       });
       // PESACH_HANG_488: the four owners (the kit's Israelites, in their companies' colours) and their lambs - carried, hung, flayed
       D.own = [0, 1, 2, 3].map((i) => {
@@ -743,10 +747,17 @@
     // באותה דרך אל מקום כתו, ויוצא אחריה. הדרך והקצב - בחירת מודל
     const CROWD_IN = (i) => { const W0 = OWN_WAY(i), zA = W0[2][1] - 0.5, tg = TARGET(i); return [[tg[0] - 1.3, tg[1]], [64.4, zA], [W0[0][0], zA], W0[0]]; };
     const crowdU = (i, t, c) => { const a = c.enter1 - 1.65 + i * 0.35, b = c.bind + i * 0.4 - 0.8; return (t - a) / (b - a); };   // 0 - יוצא מכתו; 1 - ליד מקום הטלה
+    const _cM = new Matrix4(), _cE = new Euler();
     const coPut = (c, i, x, z, yaw, walking, t) => {
       const yF = fl(x, z);
       c.y = c.y == null || !walking ? yF : c.y + (yF - c.y) * 0.25;   // (eased over a step's height - the duchan's steps, the court's)
-      c.g.position.set(x, c.y + (walking ? Math.abs(Math.sin(t * 8 + i)) * 0.03 : 0), z); c.g.rotation.y = yaw; c.g.visible = true;
+      c.g.position.set(x, c.y + (walking && !c.cw ? Math.abs(Math.sin(t * 8 + i)) * 0.03 : 0), z); c.g.rotation.y = yaw; c.g.visible = true;
+      // COMPANY_702: כל אחד פוסע לעצמו - עולה ויורד מעט, נוטה מצד לצד ומקדים או מאחר (עד כאן כל החבורה נעה כגוש אחד)
+      if (c.cw && (walking || c.mv)) {
+        c.mv = walking ? 1 : 0;
+        c.M0.forEach((m0, j) => { if (!walking) { c.cw.pose(j, m0); return; } const a = t * 6.4 + c.ph[j], s = Math.sin(a); _cE.set(0.03, 0.05 * s, 0.045 * s, "YXZ"); _cM.makeRotationFromEuler(_cE).premultiply(m0); _cM.elements[12] += 0.035 * s; _cM.elements[13] += 0.05 * Math.abs(Math.cos(a)); _cM.elements[14] += 0.12 * Math.sin(t * 0.9 + c.ph[j] * 2); c.cw.pose(j, _cM); });
+        c.cw.done();
+      }
     };
     // ===== PESACH_PASS_488: THE BOWLS FROM HAND TO HAND
     // MIZRAK_ROD_501 (יוני, 9.12.2026: ״המזרק יוצא מהידים... למה הוא לא מחזיק את המזרק בידית? בשביל מה היא נועדה? תקן בכל ההדגמות
@@ -1434,7 +1445,8 @@
         [c0.slay + 2.6, ...head], [c0.slay + RCV + SW * 1.2, ...head],
         [c0.slay + RCV + SW * 3.2, ...mid1], [c0.slay + RCV + SW * 4.6, ...mid1],
         [c0.slay + RCV + SW * 6.2, ...mid2], [c0.slay + RCV + SW * 7.4, ...mid2],
-        [thr0 - 0.4, ...altarEnd], [thr0 + THR + 0.6, ...altarEnd], [thr0 + THR + 2.2, ...altarWide], [c0.hang0 + 0.2, ...altarWide],
+        // ALTAR_CUT_702 (C-049 א): חיתוך אל סוף השורה (עד כאן העין ירדה דרך האיצטבאות, ושתי שניות נראו הן לבדן)
+        [thr0 - 1.26, ...mid2], [thr0 - 1.2, ...altarEnd], [thr0 + THR + 0.6, ...altarEnd], [thr0 + THR + 2.2, ...altarWide], [c0.hang0 + 0.2, ...altarWide],
         [c0.hang0 + 2.0, ...hooksWide], [c0.hang0 + OWN.walk1 - 0.4, ...hooksWide],
         [c0.hang0 + OWN.walk1 + 0.6, ...hooks], [c0.hang0 + OWN.hang1 + 3.2, ...hooks],
         [c0.hang0 + OWN.hang1 + 4.2, ...sticks], [c0.hang0 + OWN.flay1 - 0.6, ...sticks],
