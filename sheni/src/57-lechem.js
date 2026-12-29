@@ -431,7 +431,8 @@
       const boat = !!(SH.breadShape && SH.breadShape.mode === "boat"), at = boat ? D.caneAt.boat : D.caneAt.box, HL = boat ? 0.51 : 0.585, FLR = TK.FL, F = D.extra[3];
       const TB = onTbl(), TH = TB ? 0 : Math.PI / 2;   // KANIM_SIDE_702: על השלחן - חמישה בשורה, שש שורות, מצפון לדרום, באוויר שני הטפחים שבין המערכות
       const pile = (n, o) => TB ? o.set(TBL.x + (n < 25 ? (n % 5) - 2 : n - 26) * 0.0612, FLR + TK.TOP + 0.032 + Math.floor(n / 5) * 0.056, TBL.z + (((n * 7) % 5) - 2) * 0.006)
-        : o.set(TBL.x + (n % 2 ? 0.6 : -0.6), FLR + 0.035 + Math.floor(n / 10) * 0.052, TBL.z + 0.56 + (Math.floor(n / 2) % 5) * 0.062 + (Math.floor(n / 10) % 2) * 0.03);
+        : n < 20 ? o.set(TBL.x + (n % 2 ? 0.6 : -0.6), FLR + 0.035 + Math.floor(n / 10) * 0.052, TBL.z + 0.56 + (Math.floor(n / 2) % 5) * 0.062 + (Math.floor(n / 10) % 2) * 0.03)
+        : o.set(TBL.x + (n === 21 || n > 24 ? 0.6 : -0.6), FLR + 0.139, TBL.z + 0.56 + (n === 21 ? 0 : n > 24 ? n - 24 : n === 20 ? 0 : n - 21) * 0.062);
       const home = (n, o) => o.set(TBL.x + at[n][0], FLR + at[n][1], TBL.z);
       const setC = (n, p, th) => { _cq.setFromAxisAngle(UPY, th); D.canes.setMatrixAt(n, _cm.compose(p, _cq, _cs)); };
       D.posts.visible = D.canes.visible = true;
@@ -456,13 +457,17 @@
           D.canes.instanceMatrix.needsUpdate = true;
           return;
         }
-        const nx = c < 2 ? TBL.x + at[n + 1][0] - 0.3 : g.x, x = h.x - 0.3 + (g.x - h.x + 0.3) * win(q, 1.2, 1.9) + (nx - g.x) * win(q, 2.6, KC7);
-        const z = TBL.z + 1.24 + 0.86 * win(q, 0.45, 1.25) - 0.7 * win(q, 1.3, 1.95) - 0.16 * win(q, 2.6, KC7);
-        putFig(F, x, z, Math.PI, 30); { const ph = (z + x) * Math.PI / 0.9, mv = (q > 0.45 && q < 1.25) || (q > 1.3 && q < 1.95) || q > 2.6 ? 1 : 0; legs(F, ph, mv); }
-        const th = (Math.PI / 2) * win(q, 1.2, 1.9), d = new Vector3(Math.sin(th), 0, Math.cos(th)), k2 = win(q, 1.2, 1.9), k3 = win(q, 1.9, 2.4);
-        const C = h.clone(); C.z += (HL + 0.58) * win(q, 0.45, 1.25); C.lerp(new Vector3(x, FLR + 1.55, z - 0.6), k2); C.lerp(g, k3); if (k3 > 0 && k3 < 1) C.y += 0.1 * Math.sin(Math.PI * k3);
-        setC(n, C, th);
-        const aR = win(q, 0, 0.45) * (1 - win(q, 2.45, 2.75)), aL = win(q, 1.25, 1.8) * (1 - win(q, 2.45, 2.75)), PR = C.clone().addScaledVector(d, HL - 0.07 - (HL - 0.37) * k2), PL = C.clone().addScaledVector(d, -0.3);
+        // FLOOR_HEAD_702 (29.12.2026): עד כאן הניח אותם כשפניו אל השלחן, וכשהתכופף אל הרצפה עבר ראשו דרך הסניף והחלות. עכשיו הוא נסוג ממזרח לשלחן, פונה מערבה לאורכו, ומניח את הקנה
+        // לפניו - ראשו לצד השלחן, ולא בתוכו
+        const PX = TBL.x + 2.05, PZ = TBL.z + 0.95, w1 = win(q, 1.25, 1.95), w2 = win(q, 2.5, KC7), mx = (a, b, u) => a + (b - a) * u, last = c === 2;
+        const x = mx(mx(h.x - 0.3, PX, w1), last ? PX : TBL.x + at[n + 1][0] - 0.3, w2), z = mx(mx(TBL.z + 1.24 + 0.86 * win(q, 0.45, 1.25), PZ, w1), last ? PZ : TBL.z + 1.24, w2), yaw = Math.PI * (1 + 0.5 * (w1 - (last ? 0 : w2)));
+        putFig(F, x, z, yaw, 30); legs(F, (z - x) * Math.PI / 0.9, (q > 0.45 && q < 1.95) || (q > 2.5 && !last) ? 1 : 0);
+        const fx = Math.sin(yaw), fz = Math.cos(yaw), k3 = win(q, 1.95, 2.4), C = h.clone(), d = new Vector3(-fx, 0, -fz);
+        if (q <= 1.25) C.z += (HL + 0.58) * win(q, 0.45, 1.25);
+        else { const f = mx(1.24 + 0.86 - (HL + 0.58), 1.02, w1), l = mx(0.3, PZ - g.z, w1); C.set(x + fx * f - fz * l, mx(h.y, FLR + 1.6, w1), z + fz * f + fx * l); if (k3 > 0) { const cy = C.y; C.lerp(g, k3); C.y = mx(cy, g.y, k3) + 0.06 * Math.sin(Math.PI * k3); } }
+        if (q > 2.4) C.copy(g);
+        setC(n, C, q > 2.4 ? Math.PI / 2 : yaw);
+        const aR = win(q, 0, 0.45) * (1 - win(q, 2.42, 2.7)), aL = win(q, 1.0, 1.4) * (1 - win(q, 2.42, 2.7)), PR = C.clone().addScaledVector(d, HL - 0.07), PL = C.clone().addScaledVector(d, HL - 0.42);
         if (q > 1.9) FK.stoopFor(F, [[-1, PR], [1, PL]], k3 * (1 - win(q, 2.45, 2.95)), { top: 1.22 });
         fist(F, -1, PR, d.clone().negate(), aR); fist(F, 1, PL, d, aL);
       } else if (t < T.fri2) F.G.visible = false;
@@ -515,7 +520,7 @@
       shot(T.fri + 6.3, [still(T.fri + 6.3, [-4.0, K0 + 4.9, -63.6], [-10.6, K0 + 1.9, -61.3]), still(T.fri2 - 0.1, [-4.6, K0 + 4.6, -63.2], [-10.8, K0 + 2.0, -61.2])]);
       // (KANIM_SIDE_702: כשהקנים מונחים בין המערכות - מצפון ומלמעלה, אל תוך הרווח; מן הצד הן מסתירות אותו)
       if (onTbl()) shot(T.fri2, [still(T.fri2, [tx + 0.12, ty + 6.0, tz - 2.15], [tx + 0.1, ty - 0.2, tz - 0.05]), still(T.dawn - 0.1, [tx + 0.06, ty + 5.3, tz - 2.05], [tx + 0.05, ty - 0.2, tz - 0.02])]);
-      else shot(T.fri2, [still(T.fri2, [tx + 5.4, ty + 2.5, tz + 3.9], [tx + 0.1, ty + 0.1, tz + 0.9]), still(T.dawn - 0.1, [tx + 4.6, ty + 2.2, tz + 3.7], [tx + 0.1, ty - 0.1, tz + 0.9])]);
+      else shot(T.fri2, [still(T.fri2, [tx + 5.6, ty + 3.2, tz + 5.2], [tx + 0.6, ty - 0.2, tz + 0.7]), still(T.dawn - 0.1, [tx + 5.0, ty + 2.9, tz + 4.8], [tx + 0.7, ty - 0.4, tz + 0.7])]);
       shot(T.dawn, [still(T.dawn, [90.2, 20.8, 2.4], [78, 17.6, 0]), still(T.gazit - 0.1, [88.6, 20.2, 1.2], [78, 17.6, 0])]);
       shot(T.gazit, [still(T.gazit, [86.2, 24.4, -60.7 + GZD], [86.3, 14.9, -67.6 + GZD]), still(T.win - 0.1, [85.4, 23.4, -61 + GZD], [86.3, 15.1, -67.4 + GZD])]);
       shot(T.win, [still(T.win, [84.8, 21.6, -24.95], [90.3, 21.4, -24.95]), still(T.win + WIN_CUT - 0.1, [85.6, 21.6, -24.7], [90.3, 21.5, -24.6])]);
