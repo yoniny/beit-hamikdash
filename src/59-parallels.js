@@ -719,15 +719,17 @@
         [0, "״מצות ערבה כיצד, מקום היה למטה מירושלים, ונקרא מוצא... ובאין וזוקפין אותן בצדי המזבח, וראשיהן כפופין על גבי המזבח״ (סוכה ד, ה)"],
         [0.34, "״תקעו והריעו ותקעו. בכל יום מקיפין את המזבח פעם אחת, ואומרים, אנא ה׳ הושיעה נא, אנא ה׳ הצליחה נא״ (סוכה ד, ה)"],
         [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
-      let aSaid = "", camT0 = -1;
+      let aSaid = "", camT0 = -1, camLb = null;
+      // ARAVAH_LABELS_702: כל זמן המבט של ההדגמה השמות והשלטים שבאוויר מוסתרים, כבבית שני - הם חזרו על לשון הכתובית, מעל המזבח; נגיעה במודל או סוף ההדגמה - וחוזרים
+      const lbBack = () => { if (camLb) { camLb[0].visible = camLb[1]; camLb = null; } };
       const aSay = (txt) => { const Wk = ctx.shared.walk; if (txt === aSaid || !Wk || typeof Wk.say !== "function") return; aSaid = txt; Wk.say(txt); };
       // (העין נמוכה ורחוקה די כדי שהמקיפים ייראו מעל הכתובית: מצפון 44 אמות, במזרח 34 - עד כותל החצר - ונמוכה יותר)
       const arcAt = (u) => { const a = -1.8 + 1.3 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), dz = altarDz(), n = Math.sin(a); return { pos: [ACX + 0.5 + 34 * Math.cos(a), AZ + 8 + 6 * Math.abs(n), dz + 1.5 + 44 * n], target: [ACX, AZ + 1.5, dz + 3 * Math.max(0, n)] }; };
-      ctx.shared.aravah.tour = () => { camT0 = performance.now(); };
+      ctx.shared.aravah.tour = () => { camT0 = performance.now(); if (!camLb) { let lg = null; try { lg = ctx.root.getObjectByName("labels"); } catch (_) {} if (lg) { camLb = [lg, lg.visible]; lg.visible = false; } } };
       ctx.shared.aravah.view = () => arcAt(0);   // מבט המקום (70-ui.slots.js) - תחילת הקשת, שלא תהיה קפיצה
-      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, () => { camT0 = -1; }, true);
+      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, () => { camT0 = -1; lbBack(); }, true);
       ctx.animated.push(() => {
-        if (!AG.visible) { aSay(""); camT0 = -1; return; }
+        if (!AG.visible) { aSay(""); camT0 = -1; lbBack(); return; }
         const now = performance.now();
         if (AR.pausedAt !== null) { if (camT0 >= 0) camT0 += now - (AR.camAt || now); AR.camAt = now; return; }
         AR.camAt = now; sync(); pose();
