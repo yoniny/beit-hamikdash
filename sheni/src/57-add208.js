@@ -7,6 +7,7 @@
   // Every quotation in the cards (tools/cards_208.py, tools/rows_208.py) read in his library. Sizes, materials and exact places that the
   // sources do not give - model choices, said so in the cards.
   //@@include shiloach
+  //@@include pilgrims
   async function buildAdd208(ctx2) {
     const { H: H2, M: M2, LV } = ctx2;
     const SH = ctx2.shared;
@@ -4290,7 +4291,7 @@
         // PILGRIM_GATES_700: העין יוצאת אחריו בשער, אל ראש המדרגות שמחוץ לחומה (z 170- פני החומה החיצוניים), כמו בבית ראשון. עד עכשיו ההליכה
         // נגמרה שבע אמות לפני השער, מול כנפיו. נקודת המבט בתוך גבול המבט הרגיל (90-entry.slots.js: 290 מציר ההר, z 207.5-) - אחרי ההליכה
         // הגבול חוזר, ונקודה שמעבר לו משכה את העין לאחור שבע אמות וחצי, אל תוך השער
-        [76, [55, Y, -175], [55, Y - 4, -200]]
+        [76, [55, Y + 1.2, -172], [55, Y - 9.5, -200]], [79, [55, Y + 1.2, -172], [55, Y - 11, -206]]   // PILGRIM_LOOK_702: בסוף העין נעצרת בראש הכבש, וההולכים יורדים לפניה ונראים (עד כאן ההולך יצא מתחתית התמונה, והכבש נשאר ריק)
       ];
       const CAPS = [
         [0, "״כל הנכנסין להר הבית נכנסין דרך ימין ומקיפין ויוצאין דרך שמאל״ (מידות ב, ב)"],
@@ -4302,6 +4303,18 @@
         [66, "ויוצאים בשער הטדי — דרך שמאל; המסלול בין העזרות לחומות והקצב — בחירת מודל"]
       ];
       const PW = { run: false };
+      // PILGRIM_LIFE_702 (סריקת ההדגמות, M-058): גם כאן ההולך היה לבדו בהר הבית הריק, וכשהכתובית דיברה על האבל המקיף לשמאל לא נראה איש. עולי הרגלים והאבל - shared/frag/pilgrims.js,
+      // כמו בבית ראשון. PATH30_702: כשמוצגות שלושים הלשכות (המתג בהר הבית) הדרך עברה בתוך השורה הדרומית שלהן (z 263..273) - במצב הזה היא עוברת לפניהן, מצפונן
+      const LIFE = tm_pilgrims(ctx2, {
+        kit: (G) => (typeof tm_figKit === "function" && SH.priestKit ? tm_figKit(ctx2, SH.priestKit, G) : null),
+        y: (x, z) => { const N = SH.mountRamps; return z > ctx2.CO.harS ? RPw.yAt(z) : N && z < N.N.z ? LV.HAR - Math.min(N.run, N.N.z - z) / 3 : LV.HAR; },
+        gate: (x, z) => Math.min(Math.abs(z - ctx2.CO.harS), Math.abs(z - ctx2.CO.harN)), floor: LV.HAR, running: () => PW.run,
+        wide: (x, z) => (z > ctx2.CO.harS - 8 || z < ctx2.CO.harN + 8 ? 0.9 : 1.15 - (x > 285 ? 0.42 * Math.max(0, Math.min(1, 2 - Math.abs(z + 17) / 12)) : 0)),   // (לצד בית הדין שעל פתח הר הבית, x עד 293 - צרים יותר)
+        groups: () => [[40, 238, 4], [90, 236, 3], [160, 234, 4], [220, 226, 3], [276, 186, 3], [276, 120, 4], [276, 60, 3], [280, -84, 3], [250, -104, 3], [200, -106, 4], [150, -106, 3], [100, -112, 4]], tail: [55, ctx2.CO.harN - 150], meet: (pts, S) => S[pts.findIndex((p) => p[1] < -100)] + 10
+      });
+      // PILGRIM_LOOK_702: המבט נמוך מעט מקו האופק (כחמש מעלות): ההולך ורגליו נראים מעל הכתובית, והשמים אינם חצי התמונה
+      const PLOW = (K) => K.map(([t, e, l]) => [t, e, [l[0], l[1] - 0.09 * Math.hypot(l[0] - e[0], l[2] - e[2]), l[2]]]);
+      const KEYS30 = () => KEYS.map((k) => ({ 17: [17, [0, Y, 290], [0, Y, 262]], 20: [20, [14, Y, 252], [80, Y, 250]], 27: [27, [140, Y, 250], [220, Y, 248]], 33: [33, [262, Y, 240], [298, Y, 196]] }[k[0]] || k));
       // TADI_OPEN_700 (יוני, 20.12.2026: ״עולה רגל — ...הוא נתקע בדלת במקום שהיא תפתח״): ההליכה יוצאת בשער הטדי (כברטנורא, 643:64, הכרעות
       // 19 ו־29), אבל כנפיו עומדות כמעט סגורות (״טדי מן הצפון, לא היה משמש כלום״, מידות א, ג - פתוחות 0.3 בלבד), ואינן בשערים שהשעה פותחת
       // בזמן הדגמה (tmDoors). לכן ההולך נעצר לפניהן. עכשיו בזמן ההליכה הכנפיים פתוחות לרווחה פנימה, אל הר הבית, ובסוף חוזרות למקומן
@@ -4330,7 +4343,7 @@
           });
         } else if (PW.chulda) { for (const [o, a0, a1] of PW.chulda) { o.children[0].rotation.y = a0; o.children[1].rotation.y = a1; } PW.chulda = null; }
       };
-      const finish = () => { PW.run = false; tadiOpen(false); chuldaWide(false); if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
+      const finish = () => { PW.run = false; LIFE.off(); tadiOpen(false); chuldaWide(false); if (SH.demoWalker) SH.demoWalker.set(false); const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.back(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
       const start = () => {
         const Wk = SH.walk;
         if (!Wk) return false;
@@ -4348,7 +4361,8 @@
         tadiOpen(true);   // TADI_OPEN_700
         if (SH.viewLimits) SH.viewLimits.include([55, Y, -175]);   // PILGRIM_GATES_700: הנקודה שמחוץ לשער הטדי
         if (SH.demoWalker) SH.demoWalker.set(true, { ahead: 11 });   // PILGRIM_AHEAD_603 (יוני, 14.12.2026: ״הולך הרגל הישראל לא נמצא כלל״ - העין גבוהה כשש אמות מעל הכבש, ובשש אמות לפניה הוא היה מתחת לתמונה; עכשיו אחת עשרה). PILGRIM_FIG_488; WALKER_SEEN_502 (יוני, 10.12.2026, בית ראשון: ״שם לא מוצג הולך כלל״): 6 לפני העין (3.8 עד כאן) - בשדה הראייה (48 מעלות) ראשו היה בשולי התמונה התחתונים, ובבית ראשון מתחתם
-        Wk.run(KEYS, CAPS, finish);
+        const K = PLOW(SH.harChambers && SH.harChambers.on ? KEYS30() : KEYS); LIFE.on(K);   // PATH30_702, PILGRIM_LIFE_702
+        Wk.run(K, CAPS, finish);
         return true;
       };
       const stop = () => { if (!PW.run) return; const Wk = SH.walk; if (Wk && Wk.on) Wk.stop(); else finish(); };
@@ -4531,7 +4545,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // priest takes the poor man's basket with its fruits, or the rich man's fruits out of his kalat, and the kalat goes back to him (the
       // Bartenura: "סלי עניים נתנים לכהנים, וקלתות של עשירים מחזירים להן"); then he goes out (until now at once after the bow). T.dove - the
       // doves taken off his basket in the court (3:5)
-      const mkT = (r) => { const T0 = T0R(), C = T0.corner, o = Object.assign({}, T0, r === "rj" ? { wave0: C + 2.4, wave1: C + 7.2, put: C + 9.2, bow0: C + 9.8, bow1: C + 11.2 } : { wave0: C + 4.0, wave1: C + 8.8, put: C + 10.0, bow0: C + 10.6, bow1: C + 12.0 });
+      const mkT = (r) => { const T0 = T0R(), C = T0.corner, o = Object.assign({}, T0, r === "rj" ? { wave0: C + 2.4, wave1: C + 7.2, put: C + 9.2 } : { wave0: C + 4.0, wave1: C + 8.8, put: C + 10.0 });
+        Object.assign(o, { bw0: o.put + 0.95, bow0: o.put + 2.6, bow1: o.put + 6.5 });   // BIK_BOW_702: אחרי שהניח הוא פוסע אל המקום הפנוי, משתחווה וקם (עד כאן - שנייה וארבע עשיריות של נטייה)
         const E = o.bow1 + 0.2; return Object.assign(o, { epi: E, lift0: E + 1.3, lift1: E + 2.1, ret0: E + 2.4, ret1: E + 3.2, exit0: E + 3.6, end: E + 6.8, dove: o.walk0 + 6.0 }); };
       BK.reading = "tk";
       let T = mkT(BK.reading);
@@ -4554,15 +4569,36 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         this.found = true; return this; } };
       // KIYOR_FIT_470 (the laver's new place, by the altar's south-west corner - the user: "לא לשכוח לעדכן את כל ההדגמות!"): his ways on the
       // court's floor go round the laver's base and its machine (55-tamid.js SH.kiyorAvoid - until now along x 38.3 straight through them)
+      // BIK_BOW_702 (סריקת ההדגמות, M-057): ״ומניחו בצד המזבח... וישתחוה ויצא״ - ההשתחוויה היא פישוט ידים ורגלים, וצריך לה שלוש אמות ושלושה רבעים של רצפה פנויה לפניו (נמדד: עד קצות אצבעותיו 3.73, וידיו פשוטות 0.92 לכל צד). המקום - סמוך לקרן, ופניו
+      // למערב, אל ההיכל; הראשון שפנוי מבין אלה (נמדדו בכל שיטות המזבח, הכבש, הכיור ומעלות האולם): בלי מעלות האולם, השולחנות, המכונה, הסל והכהן. אין מקום - הוא כורע במקומו, בלי
+      // להשתטח. [ממזרח למקומו, מדרום לו, כיוון פניו במעלות]
+      const BOWC = [[0, 0, -90], [1.05, -0.85, -90], [2, -1, -90], [2, -1.25, -90], [0, 2.2, -90], [0, -2, -90], [1, 2.2, -90], [2.6, 3.75, -45], [1.75, 5.5, -90], [2.2, 5.5, -90]];
+      const bowSpot = () => {
+        if (!KF || typeof SH.floorY !== "function" || !(SH.priestKit && SH.priestKit.bowDown)) return null;
+        const cr = BKC(), dz = altDzB(), x0 = cr.bx, z0 = cr.bz + dz, FY = LV.KOH, memo = new Map();
+        const y = (x, z) => { const k = Math.round(x * 8) + "," + Math.round(z * 8); if (memo.has(k)) return memo.get(k); const q = typeof WARP !== "undefined" && WARP.h ? WARP.h(x, z) : [x, z], v = SH.floorY(q[0], FY + 2.4, q[1]) - FY; memo.set(k, v); return v; };
+        for (const [ox, oz, yd] of BOWC) {
+          const a = yd * Math.PI / 180, fx = Math.sin(a), fz = Math.cos(a), x = x0 + ox, z = z0 + oz; let ok = true;
+          for (const [px, pz, r] of [[cr.px, cr.pz + dz, 0.9], [cr.kx, cr.kz + dz, 0.8]]) { const uu = (px - x) * fx + (pz - z) * fz, u = Math.max(0, Math.min(3.75, uu)); if (Math.hypot(px - x - fx * u, pz - z - fz * u) < r + (uu > 2.4 ? 0.42 : 0)) ok = false; }
+          for (let f = 0.1; ok && f <= 3.76; f += 0.33) for (const l of f < 2.5 ? [-0.48, 0, 0.48] : [-0.92, -0.45, 0, 0.45, 0.92]) if (!(Math.abs(y(x + fx * f + fz * l, z + fz * f - fx * l)) < 0.13)) { ok = false; break; }
+          for (let q = 1; ok && q < 6; q++) { const wx = x0 + ox * q / 6, wz = z0 + oz * q / 6; if (!(Math.abs(y(wx, wz)) < 0.45) || Math.hypot(wx - cr.px, wz - cr.pz - dz) < 0.75 || Math.hypot(wx - cr.kx, wz - cr.kz - dz) < 0.75) ok = false; }   // (והדרך אליו)
+          if (ok) return [x, z, a];
+        }
+        return null;
+      };
+      let bowOK = false;
       let swMemo = null, swT = null, swK = "";
       const SW = () => {
-        const k = altDzB() + "|" + tyt() + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + BKW.geo().gx + "|" + BKC().bx + "," + BKC().bz;
+        const k = altDzB() + "|" + tyt() + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + BKW.geo().gx + "|" + BKC().bx + "," + BKC().bz + "|" + (SH.ulamSteps ? SH.ulamSteps.mode : "") + "|" + BK.wealth;
         if (swMemo && swT === T && swK === k) return swMemo;
         const W0 = SW0(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
         swMemo = AV ? W0.map((w) => (w[3] === "floor" && Array.isArray(w[0]) && w[0].length > 1 ? [AV(w[0])].concat(w.slice(1)) : w)) : W0; swT = T; swK = k;
         return swMemo;
       };
-      const SW0 = () => { const dz = altDzB(), A = (x, z) => [x, z + dz], { gx: g, xb } = BKW.geo(), cr = BKC(), CN = (cr.zn ? [A(cr.lane, cr.zn)] : []);
+      const SW0 = () => { const dz = altDzB(), A = (x, z) => [x, z + dz], { gx: g, xb } = BKW.geo(), cr = BKC(), CN = (cr.zn ? [A(cr.lane, cr.zn)] : []), BW = bowSpot(), KT = [cr.kx - 0.55, cr.kz + dz + 1.05];
+        bowOK = !!BW;
+        // BIK_LANE_702 (M-055): ההקפה של הכיור (SH.kiyorAvoid) התחילה כבר בנקודה הקודמת, אחת עשרה אמות לפניו, והדרך חצתה באלכסון את שורת האיצטבאות. עכשיו הוא הולך ישר, במעבר שבין השורות, עד סמוך לכיור
+        const KLb = SH.kiyorLayout, LN = (() => { if (!KLb || !KLb.B || !(KLb.D > 0) || Math.abs(KLb.B[0] - 38.3) > KLb.D / 2 + 1.7) return []; const z = KLb.B[1] + KLb.D / 2 + 3.3; return z < 51 && z > cr.zs + dz + 1 ? [[38.3, z]] : []; })();
         return [
           [[[0, RPb.zf + 5], [0, 336]], 0.4, T.gate, "ramp"],
           [[[0, 336], [0, 333.5]], T.gate, T.take, "floor", 0],
@@ -4581,8 +4617,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // BACK_FORTH_430 (the user 25.11.2026: "המביא, בתחילת הגעתו לעזרה עושה הלוך וחזור כמה פעמים"): since the Bechorot gate moved east (x 30)
           // the lane's points (made for the gate at x -48: east 8 amot from the gate, then to x 30) took him east to 39.3, back west to 30 and
           // east again - now straight on from the gate toward the corner
-          [(tyt() ? [[g + 1.3, 59.2]].concat(g > 40 ? [[39.4, 58.6], [38.3, 58.4], [38.3, 57.5]] : [[38, 57.5]]) : g + 9.3 < 30 ? [[g + 1.3, 64], [g + 9.3, 61.5], [30, 61.5], [38, 57.5]] : g + 3.3 < 38 ? [[g + 1.3, 64], [g + 1.3, 60.6], [38, 57.5]]   /* DOOR_LEAF_441: straight on north past the open leaves (the east one's free edge at g+2.6, z 61), then to the corner - until now across the leaf */  : [[g + 1.3, 64], [g + 0.8, 60.6], [39.4, 58.6], [38.3, 58.4], [38.3, 57.5]])   /* SOUTH_SMALL_430: the gate east of x 38 - straight west, south of the ramp's foot and of the benches' ends (z 58), then into the gap between two rows (x 37.95..38.7) */.concat([[38.3, 52], A(cr.lane, cr.zs), ...CN, A(cr.bx, cr.bz)]), T.nik, T.corner,   /* SOUTH_SMALL_430: x 38.3 - the middle of the gap between the rows (37.95..38.7); at 38 his shoulder was in the row */ "floor", 2.62],
-          [[A(cr.bx, cr.bz), ...CN, A(cr.lane, cr.zs + 0.8), A(38.3, 39.5)].concat(g > 40 ? [[38.3, 57.5], [40, 58.6], [44, 59.4]] : [[38, 57.5], [34, 61.5]]), T.exit0, T.end, "floor"]   /* DALK_TYT_440: north of the ox's stand (38.5, 60.3) */   // SOUTH_SMALL_430: out of the rows, toward his gate (east of x 38)
+          [(tyt() ? [[g + 1.3, 59.2]].concat(g > 40 ? [[39.4, 58.6], [38.3, 58.4], [38.3, 57.5]] : [[38, 57.5]]) : g + 9.3 < 30 ? [[g + 1.3, 64], [g + 9.3, 61.5], [30, 61.5], [38, 57.5]] : g + 3.3 < 38 ? [[g + 1.3, 64], [g + 1.3, 60.6], [38, 57.5]]   /* DOOR_LEAF_441: straight on north past the open leaves (the east one's free edge at g+2.6, z 61), then to the corner - until now across the leaf */  : [[g + 1.3, 64], [g + 0.8, 60.6], [39.4, 58.6], [38.3, 58.4], [38.3, 57.5]])   /* SOUTH_SMALL_430: the gate east of x 38 - straight west, south of the ramp's foot and of the benches' ends (z 58), then into the gap between two rows (x 37.95..38.7) */.concat([[38.3, 52], ...LN, A(cr.lane, cr.zs), ...CN, A(cr.bx, cr.bz)]), T.nik, T.corner,   /* SOUTH_SMALL_430: x 38.3 - the middle of the gap between the rows (37.95..38.7); at 38 his shoulder was in the row */ "floor", 2.62],
+          BW ? [[A(cr.bx, cr.bz), [BW[0], BW[1]]], T.bw0, T.bow0 - 0.15, "floor", BW[2]] : [[A(cr.bx, cr.bz), A(cr.bx, cr.bz)], T.bw0, T.bw0 + 0.01, "floor", -Math.PI / 2],   // BIK_BOW_702 (אין מקום להשתטח - הוא פונה במקומו אל ההיכל, וכורע)
+          ...(BK.wealth === "rich" ? [[[BW ? [BW[0], BW[1]] : A(cr.bx, cr.bz), KT], T.bow1, T.ret0 - 0.5, "floor", Math.atan2(cr.kx - KT[0], cr.kz + dz - KT[1])]] : []),   // KALAT_702: אל הקלת, לקחתה
+          [[BK.wealth === "rich" ? KT : BW ? [BW[0], BW[1]] : A(cr.bx, cr.bz), ...CN, A(cr.lane, cr.zs + 0.8), ...LN, A(38.3, 39.5)].concat(g > 40 ? [[38.3, 57.5], [40, 58.6], [44, 59.4]] : [[38, 57.5], [34, 61.5]]), T.exit0, T.exit0 + 9, "floor"]   /* BIK_END_702: בהליכה, ולא בריצה (עד כאן - שלושים וחמש אמות בשלוש שניות) */   /* DALK_TYT_440: north of the ox's stand (38.5, 60.3) */   // SOUTH_SMALL_430: out of the rows, toward his gate (east of x 38)
         ]; };
       const hCache = new Map();
       // STEPS_TYT_420 (the user: "את הדגמת הביכורים בשיטת התפאי - שיעלו על המדרגות, מה הבעיה?"): in Tiferet Yisrael's reading of the chel's twelve
@@ -4984,21 +5022,44 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
       };
       // a figure of the kit: kind "kohen" (his four garments, the head's tefillin) or an Israelite in his robe's colour, with a kippah
-      const kFig = (kind, robe, n, name) => {
-        const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); BG.add(g); g.visible = false; g.name = name || "";
+      // BIK_BOW_702 (הסריקה הכללית, M-057): waist - דמות שהכתונת שלה בשני חלקים, וכל מה שמעל המותניים בקבוצה שמסתובבת שם (B): כדי שהמביא ישתחווה ממש (bowDown של הערכה)
+      const kFig = (kind, robe, n, name, waist) => {
+        const g = new Group(), lean = new Group(), S0 = new Group(); g.add(lean); S0.scale.setScalar(KF.FS); lean.add(S0); BG.add(g); g.visible = false; g.name = name || "";
+        const ws = !!(waist && KK.gRobeLow && KK.gRobeUp && KK.WAIST && KK.bowDown && KK.bowSet), WY = ws ? KK.WAIST * KF.FS : 0; let S = S0, B = null, AR = lean, low = null;
+        if (ws) { B = new Group(); B.position.y = WY; lean.add(B); S = new Group(); S.scale.setScalar(KF.FS); S.position.y = -WY; B.add(S); AR = new Group(); AR.position.y = -WY; B.add(AR); }
         const add = (par, geo, m) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
         const priest = kind === "kohen", robeM = priest ? KK.mRobe : KK.clothMat(robe);
-        add(S, KK.gRobeBody, robeM);
+        if (ws) { low = add(S0, KK.gRobeLow, robeM); add(S, KK.gRobeUp, robeM); } else add(S, KK.gRobeBody, robeM);
         add(S, KF.neckG, KK.mSkin);
         const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
         hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
         if (priest) { add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg); }
         else { add(S, KF.kipB || KF.kipG, KF.kipM); if (KK.tefOn) KK.tefOn(hg); }   // TEF_YAD_701: מביא הביכורים - תפילין של ראש ושל יד
         const fl = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
-        const F = { G: g, L: lean, arms: { 1: kArm(lean, 1, robeM), "-1": kArm(lean, -1, robeM) } };
+        const F = { G: g, L: lean, arms: { 1: kArm(AR, 1, robeM), "-1": kArm(AR, -1, robeM) }, B, WY, low, fl, fr, bowed: false };
         if (!priest && KK.tefArm) { const A = F.arms[1]; KK.tefArm(A.up, A.fo, KF.up, KF.fo, 0.07 * KF.FS, 0.056 * KF.FS, robeM, A.hd, 1); }   // TEF_YAD_701
         for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]);
         return F;
+      };
+      // BIK_BOW_702: ״וישתחוה״ - ״השתחואה - זו פישוט ידים ורגלים״ (מגילה כב:): הוא יורד על ברכיו, נותן את כפות ידיו על הרצפה, משתטח וקם. v: 0 עומד .. 1 שטוח. נקראת אחרי שהידיים הונחו (armTo)
+      const _be = new Euler(), _bq = new Quaternion(), _bq2 = new Quaternion(), _bx = new Vector3(1, 0, 0), _by = new Vector3(0, 1, 0);
+      const bowF = (F, v) => {
+        if (!F.B) return;
+        if (!(v > 2e-3)) {
+          if (!F.bowed) return; F.bowed = false; F.B.position.set(0, F.WY, 0); F.B.rotation.set(0, 0, 0); if (F.low.userData.bowOrig) F.low.geometry = F.low.userData.bowOrig;
+          for (const sd of [1, -1]) { const m = sd > 0 ? F.fl : F.fr; m.position.set(sd * 0.1 * KF.FS, 0, 0); m.rotation.set(0, 0, 0); }
+          return;
+        }
+        const Q = KK.bowDown(v), w0 = sm2(clamp2(v / 0.12, 0, 1)); F.bowed = true;
+        KK.bowSet({ bend: F.B, body: F.low, neck: null, fl: F.fl, fr: F.fr }, Q);
+        for (const sd of [1, -1]) {   // (הזרועות של הערכה כאן הן שלושה גופים, ולא קבוצות: הכתף, המרפק ופרק היד מחושבים)
+          const A = F.arms[sd], r = Q.arm(sd); _be.set(r[0], 0, sd * r[1]); _bq.setFromEuler(_be); A.up.quaternion.slerp(_bq, w0);
+          A.E.set(0, -KF.up, 0).applyQuaternion(A.up.quaternion).add(A.S0); A.fo.position.copy(A.E);
+          _bq2.copy(A.up.quaternion).multiply(_bq.setFromAxisAngle(_bx, r[2])); A.fo.quaternion.slerp(_bq2, w0);
+          A.W.set(0, -KF.fo, 0).applyQuaternion(A.fo.quaternion).add(A.E); A.hd.position.copy(A.W);
+          A.hd.quaternion.copy(A.fo.quaternion); if (Q.palm > 0) A.hd.quaternion.multiply(_bq.setFromAxisAngle(_bx, Q.wrist)).multiply(_bq2.setFromAxisAngle(_by, -sd * 0.95 * Q.palm));
+          const ps = v > 0.3 ? "flat" : "rest"; if (A.pose !== ps) { A.hd.geometry = KK.handWr(sd, ps); A.pose = ps; if (KK.tefHand) KK.tefHand(A.hd, ps); }
+        }
       };
       // the basket's rim: a rolled lip round its mouth (LIP: its circle's radius and height, the roll's radius - in the basket's frame; the
       // roll a little thinner than the closed hand's ring, hand.js "grip": 0.028 amah - the fingers on it, the palm's pads not in it)
@@ -5166,7 +5227,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           B.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
           return B;
         };
-        const bringer = KF ? kFig("worker", 0x7a5a2e, 3, "bikkurimBringer") : fig("worker", 0x7a5a2e, 1.4, "bikkurimBringer", 1);   // HANDS_K: the kit's figure, his arms moving
+        const bringer = KF ? kFig("worker", 0x7a5a2e, 3, "bikkurimBringer", true) : fig("worker", 0x7a5a2e, 1.4, "bikkurimBringer", 1);   // HANDS_K: the kit's figure, his arms moving
         // BASKET_WARP_501 (יוני, 9.12.2026: ״מפה ועד הכניסה הסל לא נמצא בידים שלו - בורח״): מקום הסל נקבע מן המקום המוצג של הדמויות
         // (matrixWorld, שכבר מוזז ב־WARP), ועד עכשיו הוזז הסל שוב כיחידה של ההזזה - שתיים וחצי אמות דרומה, מן ההר ועד הכניסה לעזרה
         const myBasket = basket(true); myBasket.userData.noWarp = true; BG.add(myBasket);
@@ -5231,6 +5292,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       };
       // CHULDA_SILL_701: אבן הסף של השער (20-mount.js: רוחבה 11.8, עוביה 0.18, מפני הכבש 5.7 אמות פנימה)
       const sillY = (x, z) => { const z0 = Number.isFinite(RPb.z0) ? RPb.z0 : 335; return z < z0 && z > z0 - 5.7 && Math.abs(x) < 5.9 ? 0.18 : 0; };
+      let bikNow = 0;
       const placeF = (F, P, t0, t1, kind, t, endYaw, dx, dzz) => {
         const u = clamp2((t - t0) / Math.max(1e-3, t1 - t0), 0, 1), q2 = at2(P, u);
         const yaw = u >= 1 && endYaw != null ? endYaw : q2[2], ox = Math.cos(yaw) * (dx || 0) + Math.sin(yaw) * (dzz || 0), oz = -Math.sin(yaw) * (dx || 0) + Math.cos(yaw) * (dzz || 0);
@@ -5241,8 +5303,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // BIK_SMOOTH_603 (בדיקת סעיף 51, 16.12.2026: מביא הביכורים עלה אמה שלמה בעשירית שנייה, פעמיים, בדרך אל העזרה, והסל שעל כתפו עמו):
         // הגובה עוקב אחרי הרצפה בהדרגה (קבוע זמן של 0.18 שנייה), כמו ב־ARAVAH_SMOOTH_603; בקפיצה בזמן (התחלה מחדש, דילוג) או במקום (יותר מאמה וחצי) - מיד
         const ys = bikEaseY(F.G.userData, x, y, z, t);   // BIK_SLOPE_701
-        F.G.position.set(x, ys + (u > 0 && u < 1 ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yaw; F.G.visible = kind !== "hide";
-        return { x, y: ys, z, yaw };
+        // BIK_TURN_702 (סריקת ההדגמות): בפינות הדרך הוא התהפך אל הכיוון החדש בפריים אחד; עכשיו הוא פונה בהדרגה (חצי סיבוב בכחצי שנייה)
+        const ud = F.G.userData, tw = bikNow; let yw = yaw; if (Number.isFinite(ud.ywT) && tw >= ud.ywT && tw - ud.ywT < 0.5) { const d7 = Math.atan2(Math.sin(yaw - ud.yw7), Math.cos(yaw - ud.yw7)), m7 = 6.5 * (tw - ud.ywT); yw = ud.yw7 + Math.max(-m7, Math.min(m7, d7)); } ud.yw7 = yw; ud.ywT = tw;   // (bikNow - השעון עצמו: t נעצר בסוף הדרך)
+        F.G.position.set(x, ys + (u > 0 && u < 1 ? Math.abs(Math.sin(t * 9)) * 0.035 : 0), z); F.G.rotation.y = yw; F.G.visible = kind !== "hide";
+        return { x, y: ys, z, yaw: yw };
       };
       // HANDS_K: the basket from the gate to the corner and the four hands. In the bringer's frame (BL - the basket's foot): on his right
       // shoulder, his right hand under its rim (from when he takes it, T.take); "מוריד הסל מעל כתפו" - out and forward, then down before
@@ -5270,11 +5334,14 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         return H;
       };
       const setWave = (m) => { const w2 = m === "b" ? "b" : "a"; if (w2 !== KW.way) { KW.from = KW.way; KW.way = w2; KW.t0 = BK.run ? performance.now() : -1e9; } return KW.way; };
+      // BIK_FACE_702 (הסריקה הכללית, M-054): הסל היה על כתפו הימנית, ומאז BIK_PLUS_487 העין עומדת מימינו (משמאלו - מכונת הכיור): כל זמן הקריאה (״עודהו הסל על כתפו, קורא״) הסתיר הסל את פניו. עכשיו הוא על
+      // כתפו השמאלית - ״על כתפו״ סתם, והצד בחירת מודל - ופניו נראים; גם בדרך, שבה העין ממזרח לו. SHS: 1 - שמאל, -1 - ימין
+      const SHS = 1;
       const basketL = (t, H) => {   // the basket's foot in the bringer's frame, and the waving's offset (its envelope at the ends)
         const sm = (a, b2) => sm2(clamp2((t - a) / (b2 - a), 0, 1));
         const k = clamp2((t - T.wave0) / (T.wave1 - T.wave0), 0, 1), env = t < T.wave1 ? sm(T.wave0 + 0.7, T.wave0 + 1.2) * (1 - sm(T.wave1 - 0.5, T.wave1)) : 0;
         const u = clamp2((t - (T.wave0 - 0.4)) / 0.7, 0, 1), cu = (v) => sm2(clamp2(v, 0, 1));
-        return new Vector3(lerp2(-0.3, 0, cu((u - 0.35) / 0.65)) - 0.16 * Math.sin(Math.PI * Math.min(1, u / 0.8)),
+        return new Vector3(SHS * lerp2(0.3, 0, cu((u - 0.35) / 0.65)) + SHS * 0.16 * Math.sin(Math.PI * Math.min(1, u / 0.8)),
           lerp2(2.45, H.B0.y, cu((u - 0.25) / 0.75)) + 0.12 * Math.sin(k * Math.PI * 4) * env,
           lerp2(-0.05, H.B0.z, cu(u / 0.6)) + 0.12 * Math.sin(k * Math.PI * 8) * env);   // (forward and back 0.12 - it was 0.18: the basket then came into the men)
       };
@@ -5296,21 +5363,22 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         if (t >= T.take && t < T.take + 0.2) { const dyw = Math.atan2(Math.sin(b.yaw - Math.PI), Math.cos(b.yaw - Math.PI)), yS = Math.PI + dyw * sm(T.take, T.take + 0.18) - b.yaw; pB.sub(BR.G.position).applyAxisAngle(new Vector3(0, 1, 0), yS).add(BR.G.position); }
         if (t < TKB) { MB.position.lerpVectors(pC, pB, uT); MB.position.y += 0.3 * Math.sin(Math.PI * uT); MB.rotation.y = c0.rotation.y + Math.atan2(Math.sin(b.yaw - c0.rotation.y), Math.cos(b.yaw - c0.rotation.y)) * uT; MB.visible = uT > 0 ? true : c0.visible; }
         else if (t < T.put) { MB.position.copy(pB); MB.rotation.y = b.yaw; MB.visible = BR.G.visible; }
-        else { MB.position.lerpVectors(pB, pF, uP); MB.rotation.y = b.yaw; MB.visible = t < T.end + 5; }
+        else { MB.position.lerpVectors(pB, pF, uP); MB.rotation.y = 2.62; MB.visible = true; }
         // the bringer's hands: the right to the rim as the basket comes (on the shoulder too), the left from the lowering; both go down
         // with it at T.put and let go as it passes out of their reach
         const rel = 1 - sm(T.put + 0.3, T.put + 0.75);
         const offP = t >= T.put ? BR.G.worldToLocal(MB.position.clone()).sub(basketL(T.put - 0.001, H)) : null;
         for (const sd of [1, -1]) {
-          const s = (sd < 0 ? sm(TKA + 0.15, TKB) : sm(T.wave0 - 0.15, T.wave0 + 0.3)) * rel;
+          const s = (sd === SHS ? sm(TKA + 0.15, TKB) : sm(T.wave0 - 0.15, T.wave0 + 0.3)) * rel;   // (היד שבצד הסל - מן הנטילה; השנייה - מן ההורדה)
           const W = (t < T.put ? BL : basketL(T.put - 0.001, H)).clone().add(kV.copy(H.WO[sd]).sub(B0));
           if (offP) W.add(offP);
           blendArm(BR.arms[sd], s, W, H.qO[sd], POLE_HOLD[sd], H.pO[sd]);
         }
         // the priest: waiting at the corner; to before him for the waving (from 1.6 s before it); back after he sets it down
-        const on = t >= T.nik - 1 && t < T.end; PR.G.visible = on;
+        const on = t >= T.nik - 1; PR.G.visible = on;   // BIK_END_702 (M-059): עד סוף ההדגמה (עד כאן הוא והסל נעלמו ב־T.end, והכתובית נמשכה עוד כשלוש שניות)
         if (!on) return;
-        const wait = [BKC().px, BKC().pz + dz, 0.35], fx = Math.sin(b.yaw), fz = Math.cos(b.yaw), there = [b.x + fx * H.d, b.z + fz * H.d, b.yaw + Math.PI];
+        const b0 = t >= T.put ? { x: BKC().bx, z: BKC().bz + dz, yaw: 2.62 } : b;   // BIK_BOW_702
+        const wait = [BKC().px, BKC().pz + dz, 0.35], fx = Math.sin(b0.yaw), fz = Math.cos(b0.yaw), there = [b0.x + fx * H.d, b0.z + fz * H.d, b0.yaw + Math.PI];
         const go = sm(T.wave0 - 1.6, T.wave0 - 0.4) * (1 - sm(T.put + 0.2, T.put + 1.4)), mv = go > 0 && go < 1;
         let dy = there[2] - wait[2]; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         // BIKKURIM_N1: to the waving past the cover slab's west side (it lies at x 38.5-39.5, z 25.3-26.3 in the court's frame) - not across it
@@ -5401,9 +5469,9 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           else {
             // BIK_PLUS_487: he comes up behind him (the doves hang at the basket's back) and walks after him a moment, takes them, and
             // stands with them as he goes on; till then he waited at the lane's side
-            const fw = [Math.sin(b.yaw), Math.cos(b.yaw)], sd = [-Math.cos(b.yaw), Math.sin(b.yaw)];   // his forward and his frame's -x (the basket's side)
+            const fw = [Math.sin(b.yaw), Math.cos(b.yaw)], sd = [SHS * Math.cos(b.yaw), -SHS * Math.sin(b.yaw)];   // his forward and the basket's side (BIK_FACE_702)
             const W2 = wayNow(td - 1.6), q0 = W2 ? at2(W2[0], clamp2((td - 1.6 - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [b.x, b.z, b.yaw];
-            const wait = [q0[0] - Math.cos(q0[2]) * 2.6, q0[1] + Math.sin(q0[2]) * 2.6];   // at the basket's side of the lane, where he will pass
+            const wait = [q0[0] + SHS * Math.cos(q0[2]) * 2.6, q0[1] - SHS * Math.sin(q0[2]) * 2.6];   // at the basket's side of the lane, where he will pass
             const behind = (bx, bz) => [bx - fw[0] * 1.05 + sd[0] * 0.3, bz - fw[1] * 1.05 + sd[1] * 0.3];
             let x, z, yw, walking;
             if (t < td - 1.6) { x = wait[0]; z = wait[1]; yw = Math.atan2(q0[0] - x, q0[1] - z); walking = false; }
@@ -5435,7 +5503,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         {
           const PR = d.priest, FR = MB.userData.fruits, rich = BK.wealth === "rich";
           if (FR) { FR.position.set(0, 0, 0); FR.visible = true; }
-          if (t >= T.epi && t < T.end && PR.G.visible !== undefined) {
+          if (t >= T.epi && PR.G.visible !== undefined) {
             const cr = BKC(), pF = new Vector3(cr.kx, hAt(cr.kx, cr.kz + dz, 30), cr.kz + dz);
             const w0 = [cr.px, cr.pz + dz], st = [pF.x - 0.95, pF.z - 0.55], go = sm(T.epi, T.lift0 - 0.2);
             const x = lerp2(w0[0], st[0], go), z = lerp2(w0[1], st[1], go);
@@ -5449,18 +5517,20 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               MB.position.copy(pF); MB.visible = true;
               if (FR) { MB.updateMatrixWorld(true); const w = MB.localToWorld(new Vector3(0, 0, 0)).lerp(hold.clone().sub(new Vector3(0, 0.3, 0)), up); FR.position.copy(MB.worldToLocal(w)); }
               // the kalat to him: up from the floor into his left hand at his side, and so out
-              const kk = sm(T.ret0, T.ret1);
-              if (kk > 0) {
+              // KALAT_702 (סריקת ההדגמות, M-057): הוא חוזר אל הקלת, מתכופף אליה, אוחז בשפתה ומרים אותה (עד כאן היא עלתה מן הרצפה אל ידו מעצמה)
+              const kk = sm(T.ret0, T.ret1), kd = sm(T.ret0 - 0.6, T.ret0);
+              if (kd > 0) {
+                const st7 = kd * (1 - sm(T.ret0 + 0.1, T.ret1)); if (BR.B) { BR.B.rotation.x = 1.12 * st7; BR.B.position.set(0, BR.WY - 0.12 * st7, -0.16 * st7); }
                 BR.G.updateMatrixWorld(true);
-                const sideW = BR.G.localToWorld(new Vector3(0.42, 1.05, 0.12));
-                MB.position.copy(pF).lerp(sideW, kk); MB.position.y += 0.35 * Math.sin(Math.PI * kk); MB.rotation.y = BR.G.rotation.y;
+                const sideW = BR.G.localToWorld(new Vector3(0.42, 1.05, 0.12)), to = new Vector3(BR.G.position.x - pF.x, 0, BR.G.position.z - pF.z).normalize().multiplyScalar(LIP.R);
+                if (kk > 0) { MB.position.copy(pF).lerp(sideW, kk); MB.position.y += 0.2 * Math.sin(Math.PI * kk); MB.rotation.y = angLerp(2.62, BR.G.rotation.y, kk); }
                 if (FR) { MB.updateMatrixWorld(true); FR.position.copy(MB.worldToLocal(hold.clone().sub(new Vector3(0, 0.3, 0)))); }
-                if (BR.arms) blendArm(BR.arms[1], kk, new Vector3(0.42, 1.05 + LIP.y, 0.12), hangOf(BR.arms[1]).q, POLE_HANG[1], "rest");
-              }
+                if (BR.arms) { const A = BR.arms[1], h = BR.G.localToWorld(new Vector3(0.42, 1.05 + LIP.y, 0.12)); h.lerp(MB.position.clone().add(to).setY(MB.position.y + LIP.y), 1 - kk); blendArm(A, kd, A.up.parent.worldToLocal(h), hangOf(A).q, POLE_HANG[1], "grip"); }
+              } else if (BR.B && !BR.bowed) { BR.B.rotation.x = 0; BR.B.position.set(0, BR.WY, 0); }
             }
           }
-          // BIK_END_603 (סעיף 51): הסל של העני ניתן לכהן (ביכורים ג, ח) - בסוף הוא נעלם עם הכהן, ולא נופל מידיו לרצפה
-          if (t >= T.end) { if (FR) FR.visible = !rich; if (!rich) MB.visible = false; }
+          // BIK_END_603 (סעיף 51): הסל של העני ניתן לכהן (ביכורים ג, ח) - הוא נשאר בידיו עד סוף ההדגמה (BIK_END_702), ולא נופל לרצפה
+
         }
       };
       // BIK_OX_701 (דיווח משתמש, 23.12.2026: ״בהדגמת הבאת ביכורים, בכניסה לעזרה המביא עובר דרך השור״; נמדד: ברחבה שלפני השער, ובשיטת תפארת ישראל בראש
@@ -5497,7 +5567,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const f = clamp2((t - bkT.a0) / bkT.dt, 0, bkT.n), i = Math.min(bkT.n - 1, Math.floor(f)); return bkT.Q[i] + (bkT.Q[i + 1] - bkT.Q[i]) * (f - i);
       };
       const apply = (t) => {
-        const d = build(), W = SW(), tB = bringT(t), cur = wayNow(tB) || W[0];
+        bikNow = t; const d = build(), W = SW(), tB = bringT(t), cur = wayNow(tB) || W[0];
         const b = placeF(d.bringer, cur[0], cur[1], cur[2], cur[3], Math.min(tB, cur[2]), cur[4], 0, 0);
         d.bringer.L.rotation.x = 0;
         // the companions: behind him on the ramp and through the women's court; in Israel's court they stand
@@ -5535,7 +5605,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         else if (t < T.wave0) {
           // BASKET_503 (הסריקה 12.2026, ב2 27: הסל שעל הכתף חפף לראשו של המביא; הערות יוני, ב2 51: ״הסל והפירות כאילו קופצים לכיוון הדמויות״):
           // על כתפו השמאלית, מעל הכתף ומעט החוצה; ובשנייה הראשונה הוא עובר מידי חברו אל כתפו (לא בקפיצה)
-          const sh = new Vector3(-0.5, 2.72, -0.08); d.bringer.G.updateMatrixWorld(true); const pS = sh.applyMatrix4(d.bringer.G.matrixWorld);
+          const sh = new Vector3(SHS * 0.5, 2.72, -0.08); d.bringer.G.updateMatrixWorld(true); const pS = sh.applyMatrix4(d.bringer.G.matrixWorld);
           const u = clamp2((t - T.take) / 1.0, 0, 1);
           if (u < 1) { c0.updateMatrixWorld(true); const pC = new Vector3(0.0, 1.55, 0.42).applyMatrix4(c0.matrixWorld), e = u * u * (3 - 2 * u); MB.position.copy(pC.lerp(pS, e)); MB.position.y += Math.sin(Math.PI * u) * 0.25; }
           else MB.position.copy(pS);
@@ -5546,10 +5616,10 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           const hv = new Vector3(0, 1.62 + 0.12 * w4, 0.55 + 0.18 * w8); d.bringer.G.updateMatrixWorld(true); MB.position.copy(hv.applyMatrix4(d.bringer.G.matrixWorld)); MB.rotation.y = b.yaw; MB.visible = true;
         } else { const [px, pz] = [BKC().kx, BKC().kz + altDzB()]; MB.position.set(px, hAt(px, pz, 30), pz); MB.visible = t < T.end + 5; }
         // he bows
-        if (t >= T.bow0 && t < T.bow1) d.bringer.L.rotation.x = 0.55 * Math.sin(Math.PI * clamp2((t - T.bow0) / (T.bow1 - T.bow0), 0, 1));
-        if (d.bringer.arms && KF) { kApply(d, b, t); d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1; plus(d, b, t); return; }   // HANDS_K: the basket, the hands, the priest
+        const bowV = t > T.bow0 && t < T.bow1 ? Math.min(clamp2((t - T.bow0) / 1.6, 0, 1), clamp2((T.bow1 - t) / 1.4, 0, 1)) * (bowOK ? 1 : 0.5) : 0;   // BIK_BOW_702
+        if (d.bringer.arms && KF) { if (!d.bringer.B) d.bringer.L.rotation.x = 0.55 * bowV; kApply(d, b, t); d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1; plus(d, b, t); bowF(d.bringer, bowV); return; }   // HANDS_K: the basket, the hands, the priest
         // the priest: waiting at the corner, then before him for the waving
-        { const dz = altDzB(), on = t >= T.nik - 1 && t < T.end; d.priest.G.visible = on;
+        { const dz = altDzB(), on = t >= T.nik - 1; d.priest.G.visible = on;
           if (on) { const wv = t >= T.wave0 - 0.4 && t < T.put, px = wv ? b.x + Math.sin(b.yaw) * 1.05 : BKC().px, pz = wv ? b.z + Math.cos(b.yaw) * 1.05 : BKC().pz + dz;
             d.priest.G.position.set(px, hAt(px, pz, 30), pz); d.priest.G.rotation.y = wv ? b.yaw + Math.PI : 0.35; } }
         d.lev.visible = t >= T.nik - 0.8 && t < T.corner + 1;
@@ -5559,10 +5629,11 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         // SCAN_702 (A-037): העין שמדרום לקרן עמדה בתוך הכיור עצמו, ושפת הנחושת שלו חצתה את התמונה כקו אדום. עכשיו, כשהכיור שם, היא
         // עומדת לפניו (מצפונו), מעט נמוך יותר, באותה זווית; ובדרך אליה היא עוברת ממזרח לו
         const KL = SH.kiyorLayout, kr = KL && KL.B && KL.D ? KL.D / 2 + 1.2 : 0, inK = kr > 0 && Math.hypot(C[0] - 0.4 - KL.B[0], C[1] + 8.7 - KL.B[1]) < kr;
-        const soX = C[0] + (inK ? 0.3 : -0.4), soD = inK ? Math.max(5, KL.B[1] - kr - C[1]) : 8.7, SO = [[soX, 17.4 + 5.1 * soD / 8.7 + (inK ? 0.3 : 0), C[1] + soD], [C[0] - 0.4, 17.4, C[1] + 0.2]];   // (SO - the corner from the south)
+        const soX = C[0] + (inK ? 0.3 : -0.4), soD = inK ? Math.max(5, KL.B[1] - kr - C[1]) : 8.7, SO = [[soX, 17.4 + 5.1 * soD / 8.7 + (inK ? 0.3 : 0), C[1] + soD], [C[0] - 0.4, 16.8, C[1] + 0.2]];   // (SO - the corner from the south)
         return [
-          [0, [22, RPb.yf + 5, RPb.zf + 18], [0, RPb.yf + 1.5, RPb.zf + 2]], [2.2, [20, RPb.yAt(RPb.zf - 12) + 5, RPb.zf - 4], [0, RPb.yAt(RPb.zf - 18) + 1.5, RPb.zf - 18]], [3.4, [20, RPb.yAt(RPb.zf - 28) + 5, RPb.zf - 22], [0, RPb.yAt(RPb.zf - 34) + 1.5, RPb.zf - 36]], [T.gate - 0.4, [12, 6, 352], [0, 2, 338]],
-          [T.take + 0.2, [4, 5, 343], [0, 3, 333]],   // (MOUNT_SEEN_430: nearer the gate's middle - the eye goes in through the opening after them, not through the wall beside it)
+          // SCAN_702 (M-056): המבט נמוך יותר - האנשים נראים מעל הכתובית
+          [0, [22, RPb.yf + 5.6, RPb.zf + 18], [0, RPb.yf - 1.8, RPb.zf + 2]], [2.2, [20, RPb.yAt(RPb.zf - 12) + 5.6, RPb.zf - 4], [0, RPb.yAt(RPb.zf - 18) - 1.4, RPb.zf - 18]], [3.4, [20, RPb.yAt(RPb.zf - 28) + 5.6, RPb.zf - 22], [0, RPb.yAt(RPb.zf - 34) - 1.4, RPb.zf - 36]], [T.gate - 0.4, [12, 6.4, 352], [0, 0.2, 338]],
+          [T.take + 0.2, [4, 5.4, 343], [0, 1.4, 333]],   // (MOUNT_SEEN_430: nearer the gate's middle - the eye goes in through the opening after them, not through the wall beside it)
           // BIKKURIM_N9: the soreg's opening and the ramp (from the south, at the mount's level), the climb, the landing, the gate; then over the south wall onto the lane
           // (every x from the gate's: BKW.gx)
           ...(() => { const { gx: g, xb } = BKW.geo(), x0 = g + 1.3, x1 = 38, bx = (f) => x0 + (x1 - x0) * f;
@@ -5577,19 +5648,25 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
               ...(tyt() ? [[T.ezn0, [g + 26, 14, 122], [g + 1, 3, 92]], [T.ezn0 + 1.5, [g + 20, 14, 100], [g + 1, 4, 78]], [T.ezn0 + 5, [g + 16, 20, 100], [g + 1, 6, 74]]]
                 : (() => { const { ex, rf } = BKW.geo(), { xT, xf } = rf;   // BIKKURIM_WAY_420: the soreg's opening, along the chel, the ramp's foot, up the ramp
                   const d = ex > xf ? -1 : 1;   // DALK_TYT_440: ahead of him - west when the Delek is east of the foot
-                  return [[T.ezn0, [ex + d * 12, 14, 112], [ex, 3, 88]], [T.ezn0 + 1.5, [ex + d * 22, 16, 104], [ex + d * 6, 3, 80]], [T.ezn0 + 5, [xf - d * 2, 18, 104], [xf - d * 8, 3, 79]], [T.ezn0 + 9, [xf + 12, 22, 104], [xf + 4, 4, 77]], [T.ezn0 + 13, [xf + 34, 24, 104], [xf + 30, 9, 76]], [T.ezn1 - 4, [xT + 4, 26, 102], [xT - 4, 13, 75]]]; })()),
-              [T.ezn1 - 2, [g + 18, 26, 102], [g + 5, 12, 75]], [T.ezn1, [g + 14, 24, 96], [g + 2, 14, 72]],
+                  // BIK_CLIMB_702 (סריקת ההדגמות, M-056): בכל העלייה בכבש העין עמדה שלושים אמה מהם, והכתובית מדברת על הגוזלות שמאחורי הסל. עכשיו היא מלווה אותו מדרום ומעט מאחוריו
+                  const by = (t, dx, dy, dz) => { const tb = bringT(t), W2 = wayNow(tb), q = W2 ? at2(W2[0], clamp2((tb - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [xf, 77, 0], y = hAt(q[0], q[1], 30); return [t, [q[0] + dx, y + dy, q[1] + dz], [q[0] + 0.8 * Math.sign(xT - xf), y + 0.4, q[1] - 0.2]]; }, sx = -3.6 * Math.sign(xT - xf), F9 = [];
+                  for (let t = T.ezn0 + 4.6; t < T.ezn1 - 2.4; t += 2) F9.push(by(t, sx, 5, 9.4));
+                  return [[T.ezn0, [ex + d * 12, 14, 112], [ex, 0.6, 88]], [T.ezn0 + 1.5, [ex + d * 14, 11, 100], [ex + d * 4, 0.4, 80]], ...F9]; })()),
+              ...(tyt() ? [[T.ezn1 - 2, [g + 18, 26, 102], [g + 5, 12, 75]], [T.ezn1, [g + 14, 24, 96], [g + 2, 14, 72]]] : [[T.ezn1 - 0.6, [g - 1.5, 21.5, 85], [g + 1.6, 13.6, 73]]]),
               // BIK_IN_488 (the user, 8.12.2026 13:46, a recording: "צריך טיפול של המבט אחרי הכניסה לעזרה, המבט עצמו לא נכנס"): the eye goes in
               // after them - behind them at the gate's mouth, through the gate at a man's height, and into the court along the south lane,
               // a little above them (until now it stayed outside, high over the south wall, and the gate's building stood between)
-              [T.steps1 - 0.6, [g + 6, 21, 80], [g + 1.3, 16.5, 70]], [T.steps1 + 0.6, [g + 1.3, 18.9, 74.6], [g + 1.3, 17.2, 64]],
-              [T.nik - 0.2, [g + 1.3, 19.4, 68.4], [g + 3.6, 17.2, 59.5]], [T.nik + 1.0, [x0 - 3.2, 21.2, 63.6], [x0 + 3.6, 17, 59]],
-              [T.nik + 2.6, [bx(0.3) - 4.5, 21.4, 64], [bx(0.3) + 2.5, 17, 59.6]], [T.nik + 5.2, [bx(0.62) - 4.5, 21.6, 64], [bx(0.62) + 2.5, 17, 59]]].concat((() => {   // BIK_PLUS_487: then to where the doves are taken (378 ד)
+              [T.steps1 - 0.6, [g + (tyt() ? 6 : 2), 21, 80], [g + 1.3, 16.2, 70]], [T.steps1 + 0.6, [g + 1.3, 18.9, 74.6], [g + 1.3, 17.2, 64]],
+              [T.nik - 0.2, [g + 1.3, 19.4, 68.4], [g + 3.6, 17.2, 59.5]],
+              // BIK_OX_EYE_702 (M-055): העין נכנסת אחריו ועומדת ברחבה שממערב, לפני כנף הדלת: השור העומד והמביא הפונה אל המעבר נראים שניהם (עד כאן הכנף הפתוחה עמדה בינה לבין השור)
+              ...(g + 3.3 < 38 && g + 9.3 >= 30 ? [[T.nik + 1.0, [g + 1.1, 21.0, 63.2], [g + 4.2, 16.6, 57.5]], [T.nik + 2.2, [g - 0.4, 21.6, 58.0], [g + 5.4, 16.2, 58.2]],
+                [T.nik + 3.8, [g - 1.6, 21.8, 54.4], [g + 5.3, 16.0, 57.0]], [T.nik + 4.9, [g - 0.4, 21.6, 53.0], [g + 5.6, 16.6, 51.0]]]
+              : [[T.nik + 1.0, [x0 - 3.2, 21.2, 63.6], [x0 + 3.6, 17, 59]], [T.nik + 2.6, [bx(0.3) - 4.5, 21.4, 64], [bx(0.3) + 2.5, 17, 59.6]], [T.nik + 5.2, [bx(0.62) - 4.5, 21.6, 64], [bx(0.62) + 2.5, 17, 59]]])].concat((() => {   // BIK_PLUS_487: then to where the doves are taken (378 ד)
                 const W2 = wayNow(T.dove), q = W2 ? at2(W2[0], clamp2((T.dove - W2[1]) / Math.max(1e-3, W2[2] - W2[1]), 0, 1)) : [38.3, 45, Math.PI], y = hAt(q[0], q[1], 30);
                 const E = [q[0] + 4.2, y + 3.6, q[1] + 4.8], L = [q[0] + 0.2, y + 2.1, q[1] + 0.3];   // (nearer: the doves were too small to see)
-                return [[T.dove - 0.5, E, L], [T.dove + 1.7, E, L]]; })()); })(),
-          ...(inK ? [[T.corner - 0.95, [KL.B[0] + kr + 1.2, 21, KL.B[1] + 0.6], [C[0] + 0.4, 17.8, C[1] + 1.5]]] : []),
-          [T.corner - 0.5, SO[0], SO[1]],   // BIK_PLUS_487: from the south, clear of the laver's machine (until now from the south-west, through it)
+                return [[T.dove - 0.5, E, L], [T.dove + 1.3, E, L]]; })()); })(),
+          ...(inK ? [[T.corner - 0.7, [KL.B[0] + kr + 1.2, 21, KL.B[1] + 0.6], [C[0] + 0.4, 17.8, C[1] + 1.5]]] : []),
+          [T.corner + 0.3, SO[0], SO[1]],   // BIK_PLUS_487: from the south, clear of the laver's machine (until now from the south-west, through it)
           // HANDS_K: the waving from his left side, at the hands' height - the four hands under the basket, the two men whole to the waist
           ...(KF ? (() => { const yE = 2.62, fx = Math.sin(yE), fz = Math.cos(yE), lx = Math.cos(yE), lz = -Math.sin(yE), bx = cr.bx + fx * 0.78, bz = cr.bz + dz + fz * 0.78, y0 = hAt(cr.bx, cr.bz + dz, 30);
             // BIK_PLUS_487: from his RIGHT side (the left one was in the laver's machine); the putting down and the bowing from the south
@@ -5619,8 +5696,8 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // the demonstration's negative seconds (apply(t < 0)); a run from a later moment (a chip, the reading's switch) has none (BK.pre 0)
       const BIK_PRE = 12.5;
       const introKeys = () => { const yf = RPb.yf, zf = RPb.zf;
-        return [[0, [16, yf + 7, zf + 22], [0, yf + 1.6, zf + 4]], [3.2, [16, yf + 7, zf + 22], [0, yf + 1.6, zf + 4]],
-          [6.4, [4.5, yf + 4.0, zf + 10], [0, yf + 2.2, zf + 5.2]], [8.4, [13, yf + 6.5, zf + 16], [-2.5, yf + 2.4, zf - 2]], [BIK_PRE - 0.3, [13, yf + 6.5, zf + 16], [-2, yf + 2, zf + 1]]]; };
+        return [[0, [16, yf + 7, zf + 22], [0, yf - 1.6, zf + 4]], [3.2, [16, yf + 7, zf + 22], [0, yf - 1.6, zf + 4]],   // SCAN_702 (M-056): המבט נמוך יותר
+          [6.4, [4.8, yf + 4.6, zf + 10.6], [0, yf + 0.7, zf + 5.2]], [8.4, [13, yf + 6.5, zf + 16], [-2.5, yf - 1.2, zf - 2]], [BIK_PRE - 0.3, [13, yf + 6.5, zf + 16], [-2, yf - 1.6, zf + 1]]]; };
       const introCaps = () => [
         [0, "״ולמשכים היה הממונה אומר, קומו ונעלה ציון אל בית ה׳ אלהינו״ (ביכורים ג, ב)"],
         [3.4, "״הגיעו קרוב לירושלים, שלחו לפניהם ועטרו את בכוריהם״ (ביכורים ג, ג). ״רבי שמעון בן ננס אומר, מעטרין את הבכורים חוץ משבעת המינים. רבי עקיבא אומר, אין מעטרין את הבכורים אלא משבעת המינים״ (ג, ט); הברטנורא: ״והלכה כרבי עקיבא״. צורת העיטור — בחירת מודל"],
