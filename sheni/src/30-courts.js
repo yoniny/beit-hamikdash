@@ -54,7 +54,7 @@
     // EMBERS_REAL_603 (חלק ד, מראה מציאותי): הגחלים (בית המוקד, מדורת לשכת הנזירים, התנור) היו משטח כתום אחיד. עכשיו גחלים: חתיכות
     // פחם כהות, שקצותיהן לוחשים, ובין החתיכות זוהר כתום־צהוב. הצורות והצבעים - בחירת מודל
     // COALS_ROUND_702 (29.12.2026): על המשטח הלוהט - גחלים של ממש, זו ליד זו, שחור ואפר על גבן ואש בסדקיהן. במדורות של בית המוקד ושל הנזירים, בתנור לחם הפנים ובתנור החביתין
-    const coalsOn = (par, R, n, h, seed, r0, x, y, z) => { const m = new Mesh(tm_emberRound(R, n, h, seed, r0), tm_emberMat()); m.position.set(x, y, z); par.add(m); return m; };
+    const coalsOn = (par, R, n, h, seed, r0, x, y, z) => { const m = new Mesh(tm_emberRound(R, n, h, seed, r0), tm_emberMat(false, true)); m.position.set(x, y, z); par.add(m); return m; };
     const ember = (() => {
       const S = 256, mk = () => { const c = document.createElement("canvas"); c.width = c.height = S; return c; };
       const em = mk(), e = em.getContext("2d"), cl = mk(), x = cl.getContext("2d"); let q = 9131; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -2769,7 +2769,7 @@
         H2.box(g, 1.15, STH, 1.1, brickM, sx, y, sz);                                            // the stove
         H2.box(g, 0.06, 0.42, 0.62, darkMat, sx - 0.56, y + 0.26, sz);                           // its fire's mouth, to the room
         // CHAV_STOVE_702 (29.12.2026): בפי הכיריים גחלים של ממש, בולי עץ חרוכים ביניהן, ולהבות חיות כבשאר המדורות (עד כאן קופסה כתומה ושלושה חרוטים)
-        { const eb = new Mesh(tm_vkCoals(0.3, 0.56, 0.1, 34, 5), tm_emberMat()); eb.position.set(sx - 0.66, y + 0.02, sz); g.add(eb);
+        { const eb = new Mesh(tm_vkCoals(0.3, 0.56, 0.1, 34, 5), tm_emberMat(false, true)); eb.position.set(sx - 0.66, y + 0.02, sz); g.add(eb);
           for (const [dz, a0] of [[-0.12, 0.25], [0.13, -0.2]]) { const lg = tm_charLog(new Mesh(new CylinderGeometry(0.045, 0.052, 0.62, 10), darkMat)); lg.rotation.set(0, a0, HP - 0.18); lg.position.set(sx - 0.68, y + 0.16, sz + dz); g.add(lg); }
           ctx2.shared.chavStoveFire = { g, x: sx - 0.66, y: y + 0.1, z: sz }; }
         const panM = M2.bronze || darkMat, PY = y + STH;

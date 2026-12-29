@@ -57,8 +57,9 @@
     const HP = (i) => { const l = K[i]; let k = (Math.floor(l[4] * 1e6) + 5) % 2147483647; const r2 = () => (k = (k * 16807) % 2147483647) / 2147483647; for (let t = 0; t < 3; t++) r2(); const rr = 0.27 * W * Math.sqrt(r2()), a = r2() * 6.283, x = rr * Math.cos(a), z = rr * Math.sin(a), y = 0.32 * (1 - rr / (0.29 * W)) * Math.sqrt(r2()) * W; return [x - l[0], y, z - l[2]]; };   // המקום בערמה (לפני הרידוד)
     return tm_emberG(K, F, HP);
   }
-  function tm_emberMat(bed) {
-    if (!bed && tm_emberMat.M) return tm_emberMat.M;
+  // big - גחלים של מדורה ותנור, שנראות מלמעלה ובאור היום: האפר שעל גבן דק ואפור (הגוון של גחלי המזבח נבחר לאורו העמום של ההיכל, ובאור היום נראה כנמרים לבנים)
+  function tm_emberMat(bed, big) {
+    if (!bed && tm_emberMat[big ? "B" : "M"]) return tm_emberMat[big ? "B" : "M"];
     const m = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0 }), U = { value: new Vector4(1, 1, 1, bed ? 1 : 0) };
     m.onBeforeCompile = function (sh) {
       sh.uniforms.uKet = U; sh.uniforms.uTmT = tm_waterU.uTmT;
@@ -100,11 +101,11 @@ float kNs( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2
       const EMI = `
 	{ float kE = kHot * kWv; totalEmissiveRadiance = ( mix( vec3( 0.62, 0.045, 0.004 ), vec3( 1.0, 0.27, 0.03 ), smoothstep( 0.12, 0.62, kE ) ) + vec3( 0.3, 0.42, 0.12 ) * smoothstep( 0.55, 1.0, kE ) ) * kE * mix( 2.3, 1.7, kFl ); }
 `;
-      sh.fragmentShader = FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + COL).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + NRM).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + EMI);
+      sh.fragmentShader = FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + (big ? COL.replace("smoothstep( 0.44, 0.7, 0.62 * k1 + 0.4 * k2 + 0.16 * kUp )", "smoothstep( 0.42, 1.0, 0.5 * kUp + 0.22 * k1 + 0.26 * k2 + 0.2 * k3 )").replace("vec3( 0.40, 0.375, 0.345 )", "vec3( 0.2, 0.185, 0.17 )") : COL)).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + NRM).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + EMI);
       const pf = Object.getPrototypeOf(this).onBeforeCompile; if (typeof pf === "function") pf.call(this, sh);   // הצל, הבליעה והאור המוחזר של המנוע (85-hq.js)
     };
-    m.customProgramCacheKey = () => (bed ? "tmEmberBed" : "tmEmber");
-    if (bed) return { mat: m, U: U.value }; return (tm_emberMat.M = m);
+    m.customProgramCacheKey = () => (bed ? "tmEmberBed" : big ? "tmEmberBig" : "tmEmber");
+    if (bed) return { mat: m, U: U.value }; return (tm_emberMat[big ? "B" : "M"] = m);
   }
   // הקטורת עצמה - ביד, בבזך, בכף ובמחתה: אבקה (״דקה מן הדקה״ - כריתות ו:) בגווני הסממנים. KETORET_REAL_700, מן הבזך שבעבודת הבוקר. הגוונים - בחירת מודל
   function tm_ketoretM() {
