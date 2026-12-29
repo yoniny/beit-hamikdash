@@ -479,8 +479,11 @@
       sh.moveTo(xa, 0); sh.lineTo(xa + dx * Lr, 0); sh.lineTo(xa, top); sh.closePath();
       const geo = new ExtrudeGeometry(sh, { depth: RAMP_W, bevelEnabled: false });
       geo.translate(0, 0, zlo);
-      const m = new Mesh(geo, M2.stoneSmooth); m.castShadow = m.receiveShadow = true; rampG.add(m);
+      // BEAST_RAMP_702 (סריקה, D-019): פני הכבש מרוצפים, ושפת אבן נמוכה לאורך המעקה (עד כאן פניו וצדו באותן אבנים ובלי שפה ביניהם, ורגלי השור שעל הכבש נראו כתלויות לפני קיר)
+      const cut = (gr) => { const q = new BufferGeometry(); for (const k of ["position", "normal", "uv"]) { const t = geo.attributes[k]; q.setAttribute(k, new Float32BufferAttribute(t.array.slice(gr.start * t.itemSize, (gr.start + gr.count) * t.itemSize), t.itemSize)); } return q; };
+      for (const gr of geo.groups) { const m = new Mesh(cut(gr), gr.materialIndex ? M2.pave : M2.stoneSmooth); m.castShadow = m.receiveShadow = true; rampG.add(m); }
       const zr = s > 0 ? zlo + RAMP_W - 0.12 : zlo + 0.12, HH = 1.35;   // the outer edge's rail
+      { const cb = H2.box(rampG, Math.hypot(Lr, top), 0.22, 0.24, M2.stoneLight, 0, 0, 0); cb.position.set(xa + dx * Lr / 2, top / 2 + 0.08, zr); cb.rotation.z = Math.atan2(top, Lr) * (dx > 0 ? -1 : 1); cb.name = "beastRampCurb"; }
       for (let i = 0, n = Math.round(Lr / 3); i <= n; i++) {
         const x = xa + dx * (0.12 + (Lr - 0.24) * i / n), y = top * (1 - Math.abs(x - xa) / Lr);
         const post = new Mesh(new BoxGeometry(0.1, HH, 0.1), railMat); post.position.set(x, y + HH / 2, zr); post.userData.walkBarrier = true; rampG.add(post);   // RAIL_BAR_702
