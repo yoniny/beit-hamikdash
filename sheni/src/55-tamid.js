@@ -527,7 +527,12 @@
     };
     // ---------------------------------------------------------------- the world (built on its first use)
     let W = null;
-    const ensure = () => { if (!W) { W = buildWorld(); applyGarb(); } return W; };
+    // PERF_800: buildWorld הוא מחולל. ensure() בונה עד הסוף (כמו תמיד); TM.prepStep(ms) בונה מנה של עד ms אלפיות, ← true כשהעולם בנוי. מנה שהתחילה
+    // נמשכת מאותו מקום, גם כש־ensure() נקראת באמצע
+    let Wgen = null;
+    const ensure = () => { if (!W) { if (!Wgen) Wgen = buildWorld(); let r = Wgen.next(); while (!r.done) r = Wgen.next(); W = r.value; Wgen = null; applyGarb(); } return W; };
+    const ensureStep = (ms) => { if (W) return true; if (!Wgen) Wgen = buildWorld(); const t0 = performance.now(); for (;;) { const r = Wgen.next(); if (r.done) { W = r.value; Wgen = null; applyGarb(); return true; } if (performance.now() - t0 > (ms || 12)) return false; } };
+    TM.prepStep = ensureStep; SH.demoPrep = ensureStep;   // PERF_800: 70-ui.js (לפני הדגמה) ו־90-entry.js (בזמן פנוי אחרי הטעינה)
     // SPECIAL_ITEMS_503 (יוני, 14.12.2026: ״נעשה תפריט שמכיל את כל הפריטים שיש בה תמיד בעבודת הבוקר... דברים מיוחדים. תעשה להם תפריט.
     // ולראות אותם מקרוב, מבט אחד. כמו מה שעשית כלי המקדש בב1״): עמדת תצוגה - העתקים של כלי ההדגמה (מן העולם שלה, W.props) על שולחן אבן
     // בהר הבית, דרומית לעזרות; כל כלי - מקום בתפריט (70-ui.slots.js, ״כלי עבודת הבוקר — אחד אחד״) ומבט מקרוב. מקום העמדה, השולחן, סדר
@@ -698,7 +703,7 @@
       const e = W.hp && W.hp.ephod;
       if (e) { e.rashi.visible = TM.ephod !== "rambam"; e.rambam.visible = TM.ephod === "rambam"; }
     };
-    function buildWorld() {
+    function* buildWorld() {   // PERF_800: מחולל - הבנייה נעצרת בין החלקים (yield), כדי שאפשר יהיה לבנות במנות בלי להקפיא את החלון (ensureStep)
       const group = new Group();
       group.name = "tamid-world";
       group.visible = false;
@@ -724,6 +729,7 @@
         tx.anisotropy = 4;
         return tx;
       })();
+      yield;   // PERF_800
       const MAT = {
         fig: std(0xffffff, { vertexColors: true, roughness: 0.9, map: weave }),
         skin: std(0xc4946c, { roughness: 0.8 }), cap: std(0x2a2520, { roughness: 1 }),
@@ -738,6 +744,7 @@
         blanket: [std(0x5b4637), std(0x46505e), std(0x5e5440), std(0x4b3c3c)], incense: std(0x6a3f22, { roughness: 1 }),
         ember: new MeshBasicMaterial({ color: 0xff7a26 }), blood: new MeshBasicMaterial({ color: 0x6e0b0b, transparent: true, opacity: 0, depthWrite: false })
       };
+      yield;   // PERF_800
       // ---- the figures: one body of merged pieces coloured by vertex (the tunic, the belt, the head, the beard, the hat), the arms in two
       // pieces each and the feet; one material for all - 7 draws a figure. The garments by the Rambam, Klei HaMikdash 8 - 10: the tunic
       // "משבצת היתה שהיא בתים בתים באריגתה כמו בית הכוסות" (8:16: the weave below, a fine check, white in white) "עד למעלה מן העקב", its
@@ -754,6 +761,7 @@
         geo.setAttribute("color", new BufferAttribute(a, 3));
         return geo;
       };
+      yield;   // PERF_800
       // the weave's texture coordinates: the woven linen scaled to the cells; what is not of it takes a point inside a cell (plain)
       const plain = (geo) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.12, 0.12); return geo; };
       const uvScale = (geo, fu, fv) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * fu, uv.getY(i) * fv); return geo; };
@@ -767,6 +775,7 @@
       const robeR = (y) => { for (let i = 2; i < TUNIC.length; i++) { const a = TUNIC[i - 1], b = TUNIC[i]; if (y <= b.y) return lerp(a.x, b.x, clamp((y - a.y) / Math.max(1e-6, b.y - a.y), 0, 1)); } return 0.08; };
       const COL = { linen: 0xf2eee3, hat: 0xf7f4ec, hat2: 0xe9e4d6, shesh: 0xf1ebdc, techelet: 0x2f58a6, argaman: 0x8e1f24, tolaat: 0xc23a30, beltW: 0xe6e0cf,
         skin: 0xc9a07c, beard: 0x35261b, beardW: 0xf4f2ee, beardG: 0xdcd8d0, beardD: 0xbcb6ac, hair: 0xdedad2, levite: 0xd8cfb7, levCap: 0x2a2520 };
+      yield;   // PERF_800
       // a fabric of twined threads (the user: "חוט מכל מין יחד שזורים... בעצם יוצר עירוב צבעים"; "האבנט לא מספיק שזור"): the threads
       // across (th pixels each), every thread twined of the kinds - its plies seen as short slanting strokes, each of one kind - the
       // kinds coming in patches along it (the site's picture 194, "אבנט משש חוטים"; model choice). kinds: [colour, weight]
@@ -796,6 +805,7 @@
         c.putImageData(img, 0, 0);
         return cv;
       };
+      yield;   // PERF_800
       const texOf = (cv) => { const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
       // the belt (the user: "יותר מדי הארגמן בולט"; then "לא תיקנת את הצבע... של האבנט"): the techelet the most of it, the white, the two
       // reds (the Rambam 8:13: argaman "הצמר הצבוע אדום", tola'at shani "הצבוע בתולעת") - as the site's 194
@@ -817,6 +827,7 @@
         prof.push(V2(r0 - 0.012, BELT_Y + BELT_H));
         return uvLathe(new LatheGeometry(prof, 56), 9, 1 / BELT_H).scale(1, 1, ZS);
       })();
+      yield;   // PERF_800
       // the hat (the user, 12.11.2026: "המגבעת לא מגבעת"; the site's picture 194, "מגבעת שיטה ב", worn in its picture 498): the cloth wound
       // round the head and on up in slanting turns, each lying over the last, to a tall rounded top - as an egg ("קושר בה כל ראשו ומעלה
       // הכפלים עליו כעין מגבעת", the Ramban 28:31); set a little back on the head, its front edge above the forehead
@@ -845,6 +856,7 @@
         g.computeVertexNormals();
         return [g.rotateX(-0.17).translate(0, 3.08, HZ - 0.012)];
       };
+      yield;   // PERF_800
       // kind: "K" a priest (the belt of wool and linen), "W" a priest (the belt of linen), "H" the high priest (his hair seen; his
       // mitznefet apart), "L" a Levite (his own clothes)
       // folds of hanging cloth on a garment round the y axis: its radius waved round, by the height (amp(y))
@@ -859,6 +871,7 @@
         geo.computeVertexNormals();
         return geo;
       };
+      yield;   // PERF_800
       // a geometry mirrored to the other side (x), its faces turned back out
       const mirrorX = (g) => {
         const p = g.attributes.position, n = g.attributes.normal;
@@ -873,6 +886,7 @@
       // in, the jaw narrowing (model choice). headDef: a point of the unit sphere to the head's, both in its units; headAt: a point on it
       // (th round from before, +x the left; ys up) and `off` out from it - the beard and the hair lie on it
       const HD = { a: 0.158, b: 0.232, c: 0.185, y: 3.0 }, HZ = 0.06;   // HZ: the head's middle before the body's
+      yield;   // PERF_800
       const headDef = (x, y, z) => {
         if (z > 0) {
           z += 0.15 * gs(x, y + 0.14, 0.07 + 0.09 * clamp(-(y + 0.02) / 0.3, 0, 1), 0.13) * clamp(1 + (y + 0.3) * 7, 0, 1);   // the nose
@@ -886,6 +900,7 @@
         if (z < 0 && y < -0.3) z *= 1 - 0.38 * smooth(clamp((-0.3 - y) / 0.6, 0, 1));   // the nape, drawn in to the neck
         return [x, y, z];
       };
+      yield;   // PERF_800
       const headAt = (th, ys, off) => {
         const rho = Math.sqrt(Math.max(0, 1 - ys * ys)), [x, y, z] = headDef(rho * Math.sin(th), ys, rho * Math.cos(th));
         const n = new Vector3(x / HD.a, y / HD.b, z / HD.c).normalize();
@@ -903,6 +918,7 @@
         geo.computeVertexNormals();
         return geo;
       };
+      yield;   // PERF_800
       const bodyGeo = (kind) => {
         const lev = kind === "L", parts = [];
         // the tunic, its cloth falling in folds below the belt (the user: "משהו לא חי") - model choice; flat before and behind (ZS)
@@ -916,6 +932,7 @@
         else parts.push(...migbaat());
         return mergeGeometries(parts);
       };
+      yield;   // PERF_800
       // the arm: the sleeve from the shoulder (its top round) to the elbow; the forearm, the sleeve's end at the wrist ("עד פס ידו", 8:17)
       const sleeve = (lev) => mergeGeometries([new CylinderGeometry(0.086, 0.077, 0.62, 16, 1, true).translate(0, -0.31, 0), new SphereGeometry(0.092, 16, 8, 0, Math.PI * 2, 0, HP).scale(1, 0.5, 1)]
         .map((g) => tint(lev ? plain(g) : uvScale(g, 2, 2), lev ? COL.levite : COL.linen)));
@@ -940,6 +957,7 @@
         const g = mergeGeometries(parts.map((q) => tint(plain(q), COL.skin)));
         return side > 0 ? g : mirrorX(g);
       };
+      yield;   // PERF_800
       const fore = (lev, side) => mergeGeometries([
         tint(lev ? plain(new CylinderGeometry(0.079, 0.064, 0.56, 16, 1, true)) : uvScale(new CylinderGeometry(0.079, 0.064, 0.56, 16, 1, true), 2, 2), lev ? COL.levite : COL.linen).translate(0, -0.28, 0),
         tint(lev ? plain(new SphereGeometry(0.08, 14, 8)) : uvScale(new SphereGeometry(0.08, 14, 8), 2, 2), lev ? COL.levite : COL.linen),   // the elbow
@@ -954,6 +972,7 @@
         g.computeVertexNormals();
         return g;
       })();
+      yield;   // PERF_800
       // the face painted (projected from before; the back of the head plain skin): the eyes with their lids, the brows' hairs, the
       // nose's shades, the mouth - the lower lip seen under the moustache (the user: "אין פה")
       MAT.face = std(0xffffff, { roughness: 0.72, map: (() => {
@@ -1007,6 +1026,7 @@
         tx.anisotropy = 8;
         return tx;
       })() });
+      yield;   // PERF_800
       // the beard (the user: "הזקן... לא מחובר לאוזניים, יצוק מדי... אין פה"): of hairs, not a cast - from before the ears (joined there
       // to the hair) and from under the cheekbones, over the jaw and the chin, from below the lower lip (the mouth seen), hanging to the
       // upper chest and lying on what is there (env: the least depth before the body at x, y); the moustache over the upper lip; the
@@ -1022,6 +1042,7 @@
         g.computeVertexNormals();
         return g;
       };
+      yield;   // PERF_800
       const beardG = (env) => {
         const geos = [], TH = 1.62, NT = 44, NS = 12, NK = 18;
         const lock = (th, u) => 0.0055 * Math.sin(th * 21 + 1.7 * Math.sin(th * 6)) * (0.35 + u);
@@ -1083,6 +1104,7 @@
         }
         return mergeGeometries(geos);
       };
+      yield;   // PERF_800
       // what the beard lies on: the tunic; the high priest's - the robe, and the breastplate on it (in his torso, scaled ZS)
       const MEIL = [[0.3, 0.456], [0.55, 0.45], [1.3, 0.4], [1.85, 0.36], [2.3, 0.39], [2.52, 0.405], [2.62, 0.395], [2.68, 0.37], [2.74, 0.31], [2.83, 0.155]];
       const meilR = (y) => { for (let i = 1; i < MEIL.length; i++) if (y <= MEIL[i][0]) return lerp(MEIL[i - 1][1], MEIL[i][1], clamp((y - MEIL[i - 1][0]) / (MEIL[i][0] - MEIL[i - 1][0]), 0, 1)); return 0; };
@@ -1110,6 +1132,7 @@
         tx.anisotropy = 8;
         return tx;
       })();
+      yield;   // PERF_800
       MAT.beard = [COL.beardW, COL.beardG, COL.beardD].map((col) => std(col, { map: beardTex, alphaTest: 0.42, side: DoubleSide, roughness: 0.92, bumpMap: beardTex, bumpScale: 0.6 }));
       // the feet, bare (Zevachim 24a: nothing between the feet and the floor): a man's foot in its length, the toes, the ankle up into the
       // hem; the left foot (its great toe within, -x), the right mirrored
@@ -1128,6 +1151,7 @@
         [[-0.042, 0.315, 0.016], [-0.02, 0.33, 0.013], [0.0, 0.333, 0.012], [0.019, 0.327, 0.0115], [0.037, 0.315, 0.011]].forEach(([x, z, r]) => parts.push(new SphereGeometry(r, 8, 6).scale(1, 0.8, 1.3).translate(x, 0.022, z)));   // the toes
         return mergeGeometries(parts);
       })();
+      yield;   // PERF_800
       // the garments by the sleepers' heads (Tamid 1:1 "פושטין ומקפלין ומניחין אותן"; the Gemara 27a: "כנגד ראשיהן", not under them - "תיפוק
       // ליה משום איסורא דכלאים"): the folded linen and the hat; the belt rolled on them (its own mesh, roll)
       const pileGeo = () => mergeGeometries([
@@ -1140,6 +1164,7 @@
         upperP: sleeve(false), upperL: sleeve(true), foreP: { 1: fore(false, 1), "-1": fore(false, -1) }, foreL: { 1: fore(true, 1), "-1": fore(true, -1) },
         foot: { 1: footG, "-1": mirrorX(footG.clone()) }
       };
+      yield;   // PERF_800
       const figs = {};
       // TAMID_FIG_207 (the user, 12.11.2026 19:28: "שים לב להתאים את הדמויות לאלו שעשית בשרשור הזה"): the priests and the Levites are
       // the lotteries' priest (55-payis.js PAYIS_FIGURE4; his parts in SH.priestKit, shared) on this skeleton - g, lean, the two arms (sh,
@@ -1176,6 +1201,7 @@
           ring: K.handAt ? Object.fromEntries(["grip", "fist"].map((k) => [k, { at: { 1: K.handAt(1, k), "-1": K.handAt(-1, k) }, ax: { 1: K.handAt(1, k + "Ax"), "-1": K.handAt(-1, k + "Ax") } }])) : null
         };
       })() : null;
+      yield;   // PERF_800
       const makeFigKit = (id, kind) => {
         const K = KIT, FS = K.FS, lev = kind === "L", hp = kind === "H", n = Object.keys(figs).length;
         // HP_KIT_A2: the high priest - the one construction of both houses (SH.hpKit, shared/frag/hp-kit.js: his body, his eight
@@ -1287,6 +1313,7 @@
         figs[id] = f;
         return f;
       };
+      yield;   // PERF_800
       const makeFig = (id, kind) => {
         if (KIT) return makeFigKit(id, kind);   // TAMID_FIG_207
         const lev = kind === "L", g = new Group(), lean = new Group();
@@ -1326,6 +1353,7 @@
         figs[id] = f;
         return f;
       };
+      yield;   // PERF_800
       for (const id of FIG_IDS) makeFig(id, "K");
       for (const id of LEV_IDS) makeFig(id, "L");
       // DESHEN_OUT_700 (יוני, 18.12.2026 02:26, על הוצאת הדשן: ״כן שיראו קצת בלויים״): הכהן שמוציא את הדשן - ״ופשט את בגדיו ולבש
@@ -1345,6 +1373,7 @@
         // (הסריקה של 18.12: הגלימה של ערכת הכהנים היא K.mRobe ולא MAT.fig - לכן ההחלפה לא חלה. עכשיו כל חומר לבן שבדמות - הגלימה, השרוולים,
         // המכנסיים והמגבעת - מוחלף בעותק אפור מעט, ובו הכתמים)
         const worn = new Map(), CLOTH7 = new Set([MAT.fig, KIT && KIT.mRobe, KIT && KIT.mHat].filter(Boolean));
+        yield;   // PERF_800
         fw.g.traverse((o) => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m0 = o.material;
           if (m0 === MAT.fig) { o.material = wm; return; }
           // WORN_CLOTH_700 (יוני, 19.12.2026: ״פני כהן לא אמורים להיות בלויים״; ״בגדים כן, כהן עצמו לא״; ״מעט דהויים, בלי קרעים״): רק הבגדים -
@@ -1381,9 +1410,11 @@
             G7.add(new Mesh(eg, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide })));
             G7.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return G7;
           };
+          yield;   // PERF_800
           let rG = null;
           TM.garbDx = () => { const two = TM.begadim === "rl"; if (two && !rG && hat) { rG = reed(); rG.position.copy(hat.position); rG.rotation.y = hat.rotation.y; hat.parent.add(rG); } if (hat) hat.visible = !two; if (rG) rG.visible = two; if (fw.belt) fw.belt.visible = !two; };
         } }
+      yield;   // PERF_800
       makeFig("own", "L");   // KORBAN_501: the owner of an individual's offering (a model choice: the Levites' plain robe, not a priest's)
       // TZOARIM_A2 (the user's decision 69): the Levites' little ones - "אין קטן נכנס לעזרה לעבודה אלא בשעה שהלוים עומדים בשיר... רבי
       // אליעזר בן יעקב אומר, אין עולין למנין, ואין עומדים על הדוכן, אלא בארץ היו עומדין, וראשיהן מבין רגלי הלוים, וצוערי הלוים היו
@@ -1401,6 +1432,7 @@
         if (KIT && KIT.mTef) f.g.traverse((o) => { if (o.isMesh && o.name === "tefillin-bulge") arm.push(o); else if (o.isMesh && o.material === KIT.mTef) arm.push(o.parent && o.parent.isGroup && o.parent.children.every((c) => c.material === KIT.mTef) ? o.parent : o); });
         for (const o of new Set(arm)) o.removeFromParent();
       }
+      yield;   // PERF_800
       // NIGHT_WATCH_305: the night's watch - Ish Har HaBayit (his tribe is not said: plain clothes in a colour of his own, as the
       // officers' "not said"), four Levite guards, and Ben Bavi and Gevini - priests ("בן בביי, שם כהן", Rabbeinu Elyakim on Yoma 23a;
       // "כהן ששמו גביני", the Bartenura on Tamid 3:8), in the priests' garments without the avnet: "לפיכך לובשם ביום עבודתו ואפילו
@@ -1430,6 +1462,7 @@
       // HP_KIT_A2: his eight garments - buildHP, its stones and its textures - are now in shared/frag/hp-kit.js (SH.hpKit), one
       // construction for both houses; the readings as before (TM.ephod, TM.mitz - applyGarb)
       const hpGarb = makeFig("hp", "H").garb || null;
+      yield;   // PERF_800
       // ---- the sleepers of Beit HaMoked (Tamid 1:1): the elders on the stone benches ("רובדין של אבן", 30-courts.js - MOKED_WIDE_211,
       // FLOOR_211: the lower step x -33..-31 top 17, the upper -33..-32 top 18, z -69.5..-65.5, and the same on the east; the floor
       // 16), the young on the floor by the hearth, each
@@ -1459,6 +1492,7 @@
           s.rotation.y = yaw;
           if (i < 4) { const sN = mk(true); eld.push({ i, s, sN }); }
         });
+        yield;   // PERF_800
         // where the elder i lies: [x, y, z, yaw] on the top terrace, or in his niche - the walkers' hint (hintY below) and the rising (RISEn) use these too
         const sleeperSpot = (i, mef) => {
           const g = GEO(), west = i < 2, sx = west ? 1 : -1, wallX = west ? g.wxW : g.wxE, k = i % 2;
@@ -1472,9 +1506,11 @@
           const mef = !!(SH.rovdin && SH.rovdin.mode === "mefaresh");
           for (const e of eld) { const p = sleeperSpot(e.i, mef); e.s.visible = !mef; e.sN.visible = mef; const t = mef ? e.sN : e.s; t.position.set(p[0], p[1], p[2]); t.rotation.y = p[3]; }
         };
+        yield;   // PERF_800
         sleepersNow();
         SH.sleepersNow = () => sleepersNow();   // SLEEPERS_N3: called by the rovdin switch (30-courts.js)
       }
+      yield;   // PERF_800
       // ---- the lamb (Tamid 3:3): faces +z; legs that swing; bound = on its side, the legs together (4:1 "ראשו לדרום ופניו למערב")
       // LAMB_211 (the user, 14.11.2026: "את הטלאים עשית ציוריים מדי, אני רוצה אותם ממש אמיתיים"): the kit's lamb (10-core.js
       // lambKit: the animal's own build, with its joints) - the same lamb as in its chamber. Until 2.0.1: a ball, a tube and sticks.
@@ -1494,6 +1530,7 @@
         const scl = (v) => { const k = TM.ram ? 1.12 : 1; return { x: v.x * k, y: v.y * k, z: v.z * k }; };
         return { g: L.g, body: L.body, legs: L.legs, head: L.head, set: L.set, throatL: L.throatL, get thL() { return scl(thL); }, get hdL() { return scl(hdL); }, st: null, horns };
       })();
+      yield;   // PERF_800
       // TAMID_HEFSHET_488: the lamb hung by its hocks on a hook of the pillars (as the Passover's, 57-pesach.js PESACH_HANG_488) - the
       // fleece over the flesh, cut away from above as he flays (a plane in the world, the renderer's own clipping); the head, the forelegs
       // and the right hind leg hidden as each is cut off and given
@@ -1519,6 +1556,7 @@
         const meat = mk(null, 1), fleece = mk(fleeceM, 1), horns = tm_ramHorns(); horns.visible = false; try { meat.b.head.add(horns); } catch (_) {}   // RAM_HUNG_702 (M-114): גם כשהאיל תלוי - קרניו עליו, ובמידתו (עד כאן נעלמו, והוא קטן, ברגע שנתלה)
         return { H, cut, meat, fleece, horns, len: 1.75, skirt: tm_hideSkirt(fleece.b.body) };
       })();
+      yield;   // PERF_800
       // ---- the vessels and the other things: each a prop, in the world or held at a figure's grip
       const props = {};
       const prop = (id, o, grip, upright = true) => { const p = { id, o, grip: grip || { p: [0, 0, 0], r: [0, 0, 0] }, upright, st: null }; o.visible = false; group.add(o); props[id] = p; return p; };
@@ -1537,6 +1575,7 @@
         g.userData.coals = coals;
         return g;
       };
+      yield;   // PERF_800
       // DESHEN_OUT_700: THE PESACHTER - ״ופסכתר היתה כלי גדול מחזקת לתך, ושתי שרשרות היו בה, אחת שהוא מושך בה ויורד, ואחת שהוא אוחז בה
       // מלמעלן בשביל שלא תתגלגל... ומורידין בה את הדשן מעל גבי המזבח״ (תמיד ה, ה; 88:31); הברטנורא (634:188, 190): ״כלי אחד גדול. תרגום
       // סירותיו, פסכתרוותיה״, ״אחת מצד זה ואחת מצד זה... היה כהן אחד לפניו שמושכו בשרשרת וכהן אחד היה למעלה מן הפסכתר ותופס בשרשרת שלפניו
@@ -1549,6 +1588,7 @@
       const ASHM = tm_ashMat({ base: "#232120", spots: ["#1a1918", "#3a3734", "#55514c", "#9a958c"] });
       MAT.ash = ASHM;
       const ashMound = tm_ashMound;   // ASH_ROUND_700; ASH_KIT_702: ערמה עגולה ולא אחידה (shared/frag/ash-kit.js)
+      yield;   // PERF_800
       prop("psk", (() => {
         const g = new Group(), cu = tm_copper(0xb7823e, 0.4, { metalness: 0.8 });   // VESSEL_KIT_702: הנחושת של כל הבית (עד כאן חום כהה)
         const prof = [[0.001, 0], [0.5, 0], [0.66, 0.08], [0.74, 0.3], [0.76, 0.62], [0.8, 0.7], [0.78, 0.72], [0.72, 0.66], [0.7, 0.3], [0.62, 0.11], [0.001, 0.06]].map(([x, y]) => new Vector2(x, y));
@@ -1564,6 +1604,7 @@
         g.userData.fill = fill;
         return g;
       })(), null);
+      yield;   // PERF_800
       prop("kup", (() => {   // the vessel he carries the ash out in - a deep basket of palm leaves (a model choice: no source names it)
         const g = new Group(), cv = document.createElement("canvas"); cv.width = 128; cv.height = 64; const c = cv.getContext("2d");
         c.fillStyle = "#9c7a4a"; c.fillRect(0, 0, 128, 64); for (let y = 0; y < 64; y += 6) for (let x = 0; x < 128; x += 8) { c.fillStyle = ((x / 8 + y / 6) % 2) ? "#7d5f36" : "#b38f5b"; c.fillRect(x, y, 7, 5); }
@@ -1577,6 +1618,7 @@
         for (const sd of [-1, 1]) g.add(mesh(new TorusGeometry(0.09, 0.02, 6, 12, Math.PI).rotateY(HP), bm, sd * 0.3, 0.3, 0));
         return g;
       })(), { p: [0, -0.32, 0.1], r: [0, 0, 0] }).handle = { at: [-0.3, 0.39, 0], atL: [0.3, 0.39, 0], dir: [0, 0, 1] };
+      yield;   // PERF_800
       prop("ashBit", mesh(ashMound(0.42, 0.2, 8, 19), ASHM), null).o.userData.scalable = true;   // the ash as it falls from the basket (ASH_ROUND_700: עגולה, וגדלה כשהאפר יוצא מן הסל)
       // SCOOP_700: האפר שעל ראש המזבח סביב התפוח, שממנו מעלים על גביו (״החלו מעלין באפר על גבי התפוח״) - ארבע ערמות קטנות, אחת לפני כל
       // כהן; קטנות בכל גריפה. מקומן וגודלן - בחירת מודל
@@ -1595,6 +1637,7 @@
         g.userData.ash = ash;
         return g;
       })(), { p: [0, -0.32, 0.22], r: [0, 0, 0] }).handle = { at: [-0.32, 0.39, 0], atL: [0.32, 0.39, 0], dir: [0, 0, 1] };   // HANDS_LIMBS_503: בידיתו (עד עכשיו לפני היד, 0.23 ממנה), תלוי החוצה
+      yield;   // PERF_800
       prop("kuz", (() => {   // "והכוז דומה לקיתון גדול של זהב" (3:6): a pitcher with a handle
         const g = new Group();
         // VESSEL_KIT_702: בטן עגולה, צוואר, שפה ובסיס; האוזן יוצאת מן הבטן אל השפה, ועוברת במקום שבו היד אוחזת (0, 0.4, ‎-0.32)
@@ -1617,6 +1660,7 @@
         g.userData.lid = lid;
         return g;
       })(), { p: [0, -0.3, 0.25], r: [0, 0, 0] }).handle = { at: [0, 0.36, -0.34], dir: [1, 0, 0], dirL: [-1, 0, 0] };   // HAND_GRIP_A2: by the lip, the vessel hanging outward
+      yield;   // PERF_800
       prop("bazach", (() => {   // the dish of incense, "מלא וגדוש"
         const g = new Group();
         g.add(mesh(tm_vkLathe([[0.09, 0], [0.118, 0.002], [0.122, 0.014], [0.112, 0.022], [0.148, 0.04], [0.182, 0.07], [0.2, 0.098], [0.201, 0.104], [0.194, 0.106], [0.18, 0.09]], 40, { bot: true, top: true }), MAT.gold));   // VESSEL_KIT_702
@@ -1640,6 +1684,7 @@
         }
         return g;
       })(), { p: [0, -0.06, 0.12], r: [0, 0, 0] }).handle = { at: [0, 0.09, -0.19], dir: [1, 0, 0] };   // HANDS_LIMBS_503: בשפתו (עד עכשיו 0.12 מן היד)
+      yield;   // PERF_800
       // MAGREFA_ERCHIN_A2 (the user's decision 62): the magrefa that is thrown (Tamid 5:6) as the Gemara, Arachin 11a (134:342) "היא אמה
       // וגבוהה אמה, וקתא יוצא הימנה, ועשרה נקבים היו בה" - a box of an amah, an amah high, a handle out of it, ten holes. Its breadth
       // (half an amah), its metal and the holes' places - model choices. Until now a broad blade on a handle.
@@ -1656,6 +1701,7 @@
         g.add(mesh(new CylinderGeometry(0.028, 0.028, 0.95, 8).rotateX(HP), MAT.wood, 0, 0, 0.5));   // HAND_GRIP_A2: as thick as the hand's ring (0.04 until now)
         return g;
       })(), { p: [0, 0, 0], r: [1.0, 0, 0] }, false).handle = { at: [0, 0, 0.1], dir: [0, 0, 1] };   // held by its handle's end, along the hand's ring
+      yield;   // PERF_800
       props.magrefa.upright = true;   // HAND_GRIP_A2: held level, the box before him (not up in the air when the arm is bent); thrown - as it was
       prop("mizrak", (() => {   // the bowl of the blood
         // MIZRAK_SILVER_A2 (the user, on picture 37: black, as a funnel - "כלי שרת — מתכת: כסף או זהב, עם ברק"): silver that shines in the
@@ -1669,6 +1715,7 @@
         bm.opacity = 0.95;
         return tm_mizrak(mzM, { r: 0.17, at: "rod", handleYaw: 1.92, bloodMat: bm });
       })(), { p: [0, 0, 0.02], r: [0, 0, 0] });   // MIZRAK_A2: the rod's end in the hand
+      yield;   // PERF_800
       // HAND_GRIP_A2: the thin rod (0.0085) in the closed fist (its ring 0.006 x 1.4), a little in from its end; the rod's way from its end
       // to the cone (mizrak.js: up at atan 0.42, turned by handleYaw)
       { const p = props.mizrak, a = Math.atan2(0.42, 1), hy = 1.92, d = [-Math.cos(a) * Math.cos(hy), -Math.sin(a), Math.cos(a) * Math.sin(hy)];
@@ -1684,6 +1731,7 @@
         g.add(mesh(tm_vkBlade(0.5, 0.075, 0.012), kM, 0, -0.08, 0.004));
         return g;
       })(), { p: [0, 0.02, 0.0], r: [0, 0, 0] }, false);
+      yield;   // PERF_800
       prop("cup", mesh(tm_vkLathe([[0.07, 0], [0.1, 0.004], [0.104, 0.02], [0.092, 0.032], [0.083, 0.07], [0.086, 0.115], [0.104, 0.19], [0.128, 0.262], [0.132, 0.27], [0.126, 0.274], [0.119, 0.262], [0.094, 0.19], [0.076, 0.115], [0.07, 0.07], [0.05, 0.05]], 36, { bot: true, top: true }), (() => { const m = MAT.gold.clone(); m.side = 2; if (m.metalness != null) m.metalness = Math.min(m.metalness, 0.55); if (m.roughness != null) m.roughness = Math.max(m.roughness, 0.35); if (m.emissive) m.emissive.setHex(0x3a2806); return m;   /* CUP_BOTH_451: seen as gold at night too, inside and out */ })()), { p: [0, -0.12, 0.1], r: [0, 0, 0] });   // LAMB_CUP_451: larger (0.2 tall, 0.09 wide until now), and closed at its lip
       const torch = (k) => {   // "ושתי אבוקות של אור בידם" (1:3)
         const g = new Group();
@@ -1697,6 +1745,7 @@
         g.userData.light = li;
         return prop("torch" + k, g, { p: [0, -0.1, 0.1], r: [-0.25, 0, 0] }, false);
       };
+      yield;   // PERF_800
       torch(1); torch(2);
       // ---- NIGHT_WATCH_305 (the user, 19.11.2026 21:24 "5. להוסיף את איש הר הבית, כולל שומר ישן וכו'"; 23:26 "2. כתפא"י", "3. ב") - the
       // night's watch on the chel (SC.ihb, SC.gevini): the guards' lanterns - "משמע שהאבוקות עומדות במקומן בפנסין סביב, שלא יתכבו ברוח"
@@ -1825,6 +1874,7 @@
           }
         };
       })();
+      yield;   // PERF_800
       // TOOLS_RASHI_A2 (the user's decision 63): "נטלו את המגרפות ואת הצנורות ועלו לראש המזבח" (Tamid 2:1) - as Rashi on the vessels of
       // the Mishkan's altar (Shemot 27:3, 3692:1904, 1906): the shovel (toolS) "מגרפות שנוטלים בהם הדשן, והן כמין כסוי הקדרה של מתכת דק ולו
       // בית יד" - a thin round metal dish, like a pot's lid, on a handle; the fork (toolF) "כמין אונקליות כפופים" - bent hooks. Until now a
@@ -1850,6 +1900,7 @@
         g.add(mesh(new SphereGeometry(0.03, 8, 6), MAT.bronze, 0, 0.055, -0.5));
         return g;
       };
+      yield;   // PERF_800
       const toolF = () => {
         const g = new Group();
         for (const x of [-0.075, 0, 0.075]) {
@@ -1876,6 +1927,7 @@
       // gezirin on it (TOP + 3..4, z GP.cz +- 1, the gap between them left open: "ורוח היה בין הגזרין") - the new logs lie beside them; the
       // second pyre at (46, 5), 1.5 x 1, its top TOP + 0.7 (addPyre)
       const L1 = [], L2 = [];
+      yield;   // PERF_800
       const GPZ = ACZ + 4.5;
       for (const dz of [-3.4, -2.4, 2.4, 3.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.22, 0.22, 4.3, 16).rotateZ(HP), MAT.woodNew, 61.95, TOP0 + 3.22, GPZ + dz), MAT.logNew); altarG.add(m); L1.push(m); }
       for (const z of [4.6, 5.0, 5.4]) { const m = tm_freshLog(mesh(new CylinderGeometry(0.1, 0.1, 1.4, 12).rotateZ(HP), MAT.woodNew, 46, TOP0 + 0.8, z), MAT.logNew); altarG.add(m); L2.push(m); }
@@ -1893,6 +1945,7 @@
         for (const [dx, rz, ry, L] of [[-0.035, -0.17, 0.5, 0.27], [0.002, 0.02, -0.25, 0.285], [0.037, 0.2, 0.15, 0.262]]) { const k = mesh(tm_keyG(L), MAT.bronze); k.position.set(dx, -Math.sqrt(0.0036 - dx * dx) + 0.008, 0); k.rotation.set(0, ry, rz); g.add(k); }
         return g;
       })(), { p: [0, -0.06, 0.06], r: [0, 0, 0] }, false);
+      yield;   // PERF_800
       // the heap of the morning's ash east of the ramp (1:4), the golden altar's ash, the portions, the salt
       const mAsh8 = tm_ashMat({ base: "#8f8a83", spots: ["#aaa59c", "#78746e", "#c6c0b5", "#504c48"], char: 70 });
       prop("ashHeap", mesh(tm_ashMound(0.55, 0.36, 9, 71), mAsh8));   // PROP_702: ערמת אפר, ולא חרוט
@@ -1974,6 +2027,7 @@
             return g0; }
         };
       })();
+      yield;   // PERF_800
       for (let i = 1; i <= 9; i++) {
         let o;
         if (i === 7) o = (() => { const g = new Group(); g.add(mesh(tm_vkLathe([[0.17, 0], [0.22, 0.004], [0.226, 0.026], [0.214, 0.04], [0.236, 0.075], [0.272, 0.15], [0.294, 0.23], [0.302, 0.252], [0.302, 0.264], [0.292, 0.268], [0.28, 0.25], [0.26, 0.16]], 40, { bot: true, top: true }), MAT.silver));
@@ -2000,6 +2054,7 @@
             const g = mesh(new SphereGeometry(0.014 + rn() * 0.01, 5, 4), gM, h.point.x, h.point.y + 0.008, h.point.z); g.userData.noPick = true; coat.add(g); }
           coat.userData.noBB = true; bz.add(coat); bz.userData.coat = coat; }
         prop("bzk", bz, { p: [0, -0.16, 0.44], r: [0, 0, 0] });
+        yield;   // PERF_800
         prop("bzkE", dish(0.5), { p: [0, -0.16, 0.44], r: [0, 0, 0] });
         // SALT_CLEAR_502: המלח היורד מן היד אל הבזך - גרגרים בטור, נופלים (applyProps, לפי זמן השלב)
         prop("saltRain", (() => { const g = new Group(); let q = 31; const rn = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
@@ -2014,6 +2069,7 @@
           for (let k = 0; k < 120 && coat.children.length < 36; k++) { const a = rn() * 6.283, d = Math.sqrt(rn()) * 0.26, x = Math.cos(a) * d, z = Math.sin(a) * d; rc.set(new Vector3(x, 2, z), dn); const h = rc.intersectObjects(lm, true)[0]; if (!h) continue;
             const g = mesh(new SphereGeometry(0.011 + rn() * 0.008, 5, 4), MAT.salt, h.point.x, h.point.y + 0.006, h.point.z); g.userData.noPick = true; coat.add(g); }
           coat.userData.noBB = true; em.add(coat); em.userData.coat = coat; }
+        yield;   // PERF_800
         prop("eim", em, { p: [0, -0.16, 0.24], r: [0, 0, 0] });
         // HIDE_701 (הכרעת יוני, 23.12.2026: ״81. א״): העור שהופשט, מקופל: הצמר כלפי חוץ, ובין הקפלים נראה צדו הפנימי. צורתו וקיפולו - בחירת מודל
         prop("hide", (() => {
@@ -2030,6 +2086,7 @@
           fold(wool, 0.4, 0.075, 0.27, 0.03, 0.12, 1.3); fold(skin, 0.385, 0.03, 0.262, 0.085, 0.11, 2.1); fold(wool, 0.37, 0.07, 0.25, 0.14, 0.09, 4.4); fold(skin, 0.352, 0.028, 0.243, 0.195, 0.08, 5.2); fold(wool, 0.335, 0.065, 0.228, 0.245, 0.07, 7.9);
           return g; })(), { p: [0, -0.1, 0.3], r: [0, 0, 0] });
       }
+      yield;   // PERF_800
       // SALT_RAMP_441 (the user 25.11.2026: "זה לא מליחה... האבר באוויר והמלח כדור, המלח צריך להיות על הכבש ומערים בתוכו את האברים"):
       // the salt lies spread ON THE RAMP, on its lower half, on its west side - Tamid 4:3 "ונתנום מחצי הכבש ולמטה במערבו, ומלחום"; Middot
       // 5:3 (the salt chamber) "שם היו נותנין מלח לקרבן" - a layer along the nine places (onRamp: 1.25 apart, the ramp falling 0.282 to the
@@ -2050,6 +2107,7 @@
         }
         for (let k = 0; k < 40; k++) { const z = (rn() - 0.5) * 11.5, x = (rn() - 0.4) * 1.4; g.add(mesh(new SphereGeometry(0.025 + rn() * 0.02, 5, 3), mS, x, -SL * z + 0.02, z)); }
         return g; })());
+      yield;   // PERF_800
       // LIBATION_441 (the user 25.11.2026: "אין ניסוך אמיתי"): the wine seen poured - a dark red stream from the jug into the eastern bowl,
       // and (Rashi's reading: "חוטם אחד בספל... ויורדין דרך החוטמין על גב המזבח") a thin stream from its spout down into the hole in the top
       { const mW = std(0x5e0b16, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.9 });
@@ -2063,6 +2121,7 @@
       const charMat = new MeshStandardMaterial({ color: 0x3a2116, roughness: 1, emissive: 0x2a0a02, emissiveIntensity: 0.6 });
       // PROP_702: אברים שרופים בצורתם (הירך, היד והצוואר - shared/frag/carcass.js), ולא שני כדורים; והאליתא - זרדים ואש חיה
       { const CK = tm_carcass(); [["legH", 0.8, 0.09, [0.2, 0.6, HP]], ["legF", 0.8, 0.08, [-0.1, -0.5, HP]], ["legH", 0.72, 0.09, [0.1, 2.2, HP]]].forEach(([k, sc, y, r], i) => { const o = new Group(), m = mesh(CK.limb[k], charMat, 0, 0, 0); m.scale.setScalar(sc); m.rotation.set(r[0], r[1], r[2]); o.add(m); o.updateMatrixWorld(true); const b = new Box3().setFromObject(m), c = b.getCenter(new Vector3()); m.position.set(-c.x, -b.min.y + 0.01, -c.z); prop("old" + (i + 1), o, null, false); void y; }); }
+      yield;   // PERF_800
       for (let i = 1; i <= 3; i++) prop("kindle" + i, (() => {
         const o = new Group(); for (let k = 0; k < 5; k++) { const t = mesh(tm_staffG(0.55 + 0.1 * (k % 3), 0.022, k + i), MAT.wood, 0.03 * (k - 2), 0.05 + 0.02 * (k % 2), 0); t.rotation.set(HP, 0, (k - 2) * 0.35 + i); o.add(t); }
         if (fnc(SH.liveFlame)) SH.liveFlame(o, 0, 0.03, 0, 0.15, 0.62, 0.95); else o.add(mesh(new ConeGeometry(0.16, 0.55, 8).translate(0, 0.27, 0), new MeshBasicMaterial({ color: 0xffb347 }))); return o; })(), null, false);
@@ -2102,6 +2161,7 @@
         const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
         return t;
       };
+      yield;   // PERF_800
       const bmark = (key, w, h, x, y, z, ry, kind = "wall", seed = 1) => {
         const m = new Mesh(new PlaneGeometry(w, h), new MeshStandardMaterial({ map: stainTex(seed, kind), color: 0xffffff, emissive: 0x2a0204, transparent: true, opacity: 0, depthWrite: false, roughness: 0.22, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }));
         m.position.set(x, y, z); m.rotation.y = ry; m.renderOrder = 3; m.visible = false; m.userData.kind = kind; altarG.add(m); (blood[key] = blood[key] || []).push(m);
@@ -2119,6 +2179,7 @@
         for (let i = 0; i < 8; i++) { const q = new CylinderGeometry(1, 1, 1, 7, 1, true); q.translate(0, 0.5, 0); const m = new Mesh(q, bm); m.visible = false; m.userData.noPick = true; group.add(m); pour.push(m); }
         blood.fx = { drops, pour };
       }
+      yield;   // PERF_800
       // the trumpets, the cymbals, the flags, the lyres
       const trumpet = () => {   // TRUMPET_REAL_441 (the user: "החצוצרות לא חצוצרות"): the long straight tube, the mouthpiece, two knobs, the flared bell - along +z
         const P = [], L = 1.6, at = (r, y) => P.push(V2(r, y * L));
@@ -2141,6 +2202,7 @@
         strap.position.set(-sd * 0.07, 0, 0); g.add(strap);
         return g;
       };
+      yield;   // PERF_800
       prop("cymL", cym(1), { p: [0, -0.05, 0.05], r: [0, 0, 0] }, false);
       prop("cymR", cym(-1), { p: [0, -0.05, 0.05], r: [0, 0, 0] }, false);
       prop("flags", SH.makeSudar(), null, false);   // SUDAR_A2: the flag (SH.makeSudar, below); until now a pole with a white cloth
@@ -2154,6 +2216,7 @@
         { const K7 = tm_kinor(); g.add(mesh(K7.wood, MAT.wood), mesh(K7.str, MAT.salt)); }   // SHIR_702: כינור שנבנה, shared/frag/vessel-kit.js
         prop("lyre" + i, g, { p: [0, 0.1, 0.05], r: [0, 0, 0] });   // MUSICIANS_305: upright (false until 2.0.13), on the hand (0.2 above it)
       }
+      yield;   // PERF_800
       for (let i = 1; i <= 2; i++) {   // LEVITES_211: two harps (נבלים) - a tall frame with a resonator below and more strings; the form - model choice
         const g = new Group();
         // NEVEL10_A2 (the user's decision 66): ten strings - "בנבל עשור" (Psalms 33:2, in Arachin 13b 134:440), "של עשר נימין" (Rashi
@@ -2178,6 +2241,7 @@
         }
         return best < 0 ? [text] : [text.slice(0, best), text.slice(best + 1)];
       };
+      yield;   // PERF_800
       const tagCache = new Map();
       const tagMat = (text, two) => {
         const key = two ? text + "\n" : text;
@@ -2199,6 +2263,7 @@
         tagCache.set(key, v);
         return v;
       };
+      yield;   // PERF_800
       // DESHEN_OUT_700: שפך הדשן, לצפון ירושלים מחוץ לחומה (זבחים קו.; רש״י ויקרא ד, יב): תל אפר גדול ונמוך, ולידו תלים קטנים ישנים,
       // אפר פזור על הקרקע, וסלעים סביב. נראה רק בהדגמה (N.dump). גודלו וצורתו - בחירת מודל
       const dump = new Group(); dump.name = "deshenDump"; dump.visible = false; group.add(dump);

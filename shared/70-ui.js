@@ -3916,7 +3916,15 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
                 setTimeout(off, 600);
               }
             };
-            requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 250);
+            // עולם ההדגמות (ctx.shared.demoPrep, אם הבית נותן): נבנה כאן במנות של כ־30 אלפיות, והחלון אינו קופא; בינתיים אין ציור (התמונה האחרונה נשארת), כדי
+            // שהבנייה לא תתארך. אחר כך ההדגמה עצמה
+            const prep = () => {
+              const f = ctx.shared.demoPrep; let done = true;
+              if (typeof f === "function") { try { done = f(30) !== false; } catch (_) { done = true; } }
+              if (done) { if (held) ctx.shared.renderHoldUntil = 0; go(); } else { if (!held) { held = true; } ctx.shared.renderHoldUntil = performance.now() + 4000; setTimeout(prep, 0); }
+            };
+            let held = false;
+            requestAnimationFrame(() => setTimeout(prep, 0)); setTimeout(() => { if (!ran && !held) prep(); }, 250);
           });
           // DEMOS_SUB_501 (יוני: תפריט ההדגמות לפי מעגל השנה - יום חול, שבת, חגים, קרבנות, שאר; ״הדגמות — שיטות״ בסוף): a demonstration
           // with a sub-group goes into it - a group inside "הדגמות", as "הדגמות — שיטות", in the order the house's list gives them

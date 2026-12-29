@@ -591,6 +591,9 @@
       if (job.i >= job.objs.length) { W.q.shift(); W.passes++; if (job.done) W.after.push(job.done); }
       W.timer = setTimeout(tick, W.flight.size ? 40 : 0);
     };
+    // הגופים שנוספו לסצנה מאז הפעם הקודמת (הדגמה שנבנתה), והידור החומרים שלהם במצב של הסצנה עכשיו (K - במדרגת אורות כפויה). ← החומרים
+    W.fresh = () => { const L = []; scene.traverse((o) => { if (!drawn(o) || W.seen.has(o)) return; W.seen.add(o); L.push(o); }); return L; };
+    W.compile = (L, K) => { if (!L.length) return new Set(); const fake = { traverse: (f) => { for (const o of L) f(o); }, traverseVisible: () => {} }; return K ? ent_lp.withTier(K, () => renderer.compile(fake, camera, scene)) : renderer.compile(fake, camera, scene); };
     // כל החומרים שבסצנה (גם של מה שמוסתר), במדרגת האורות K ועם או בלי החיתוך המקומי; done - כשכל התוכניות מוכנות
     W.all = (K, clip, done) => { W.q.push({ K, clip, done, objs: null, i: 0 }); if (!W.timer) W.timer = setTimeout(tick, 200); };
     window.__warm = W; return W;
@@ -5281,9 +5284,13 @@
         rt.dispose();
         return Promise.resolve(true);
       }
-      const ps = [renderer.compileAsync(scene, camera)];
-      // PERF_800: הדגמה שמדליקה אורות משלה (opts.hi) עולה אל המדרגה הגבוהה של מאגר האורות - גם התוכניות של המדרגה הזאת מוכנות לפני שהיא מתחילה
-      if (opts && opts.hi) ps.push(ent_lp.withTier(ent_lp.TIERS[ent_lp.TIERS.length - 1], () => renderer.compileAsync(scene, camera)));
+      // PERF_800: עד כאן הודרה כאן כל הסצנה מחדש (מעבר על כתשעת אלפים גופים בתוך הלחיצה, כשנייה ויותר של קפיאה). עכשיו: רק הגופים שנוספו מאז (ההדגמה
+      // שנבנתה) מהודרים וממתינים להם; ושאר הסצנה, במצב שההדגמה קבעה, עוברת בתור הרקע (ent_warm), שרובו כבר מוכן.
+      // הדגמה שמדליקה אורות משלה (opts.hi) עולה אל המדרגה הגבוהה של מאגר האורות - גם התוכניות של המדרגה הזאת מוכנות לפני שהיא מתחילה
+      const HI = ent_lp.TIERS[ent_lp.TIERS.length - 1], LO = ent_lp.TIERS[0], fresh = ent_warm.fresh(), fm = ent_warm.compile(fresh, 0);
+      if (opts && opts.hi && HI !== LO) for (const m of ent_warm.compile(fresh, HI)) fm.add(m);
+      const ps = [new Promise((res) => { const w = () => { if (ent_gate.matsReady(fm)) res(true); else setTimeout(w, 20); }; w(); })];
+      ent_warm.all(opts && opts.hi ? HI : LO, renderer.localClippingEnabled);
       renderer.setRenderTarget(rt);
       ps.push(renderer.compileAsync(ds.tiny, camera));
       renderer.setRenderTarget(null);
@@ -5817,6 +5824,16 @@
       };
       setTimeout(go, 2000);
     }
+    // PERF_800: עולם ההדגמות של הבית (ctx.shared.demoPrep; בבית שני - הדמויות והכלים של סדר העבודה, שגם עמדת הכלים והקרבנות משתמשים בהם) נבנה בזמן פנוי
+    // אחרי הטעינה, במנות של 8 אלפיות כשהמצלמה נחה - כך שהלחיצה הראשונה על הדגמה או על כלי אינה בונה אותו בבת אחת. window.__tmNoIdlePrep = true - בלי
+    { const idle = () => {
+        const f = ctx.shared.demoPrep; if (typeof f !== "function" || window.__tmNoIdlePrep === true) return;
+        const T = performance.now();
+        if (document.hidden || T - ent_warm.movedAt < 400 || (ctx.shared.isFlying && ctx.shared.isFlying()) || (ctx.shared.renderHoldUntil && T < ctx.shared.renderHoldUntil)) { setTimeout(idle, 500); return; }
+        let done = true; try { done = f(8) !== false; } catch (_) { done = true; }
+        if (!done) setTimeout(idle, 50); else { ent_mark("demonstrations' world built in idle time", performance.now() - T0i, ""); try { ent_warm.all(ent_lp.TIERS[0], false); } catch (_) {} }   // (התוכניות של החומרים שלו - בתור הרקע, לא בבת אחת)
+      }, T0i = performance.now();
+      setTimeout(idle, 6000); }
     // CLIP_WARM_LATER_700: ההידור עם החיתוך המקומי - עכשיו, ברקע: כשהדף גלוי, ואין תעופה. אותן קריאות כמו בטעינה
     if (ent_clipWarmLater) {
       const W = ent_clipWarmLater;
