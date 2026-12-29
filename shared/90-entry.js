@@ -3086,8 +3086,55 @@
   // every fourth frame, and at once when something marked a change - a wall's material swapped by the fade (70-ui.js hideStart:
   // ctx.shared.sectionDirty) or a module's ctx.requestRender(); until now every frame (30,000 objects)
   var ent_secN = 0;
+  // SECTION_WARM_702 (הבדיקה של כל המקומות, 29.12.2026: פתיחת ״התאים״ - חתך ראשון - עצרה את התמונה; כך גם ב־7.0.1): החתך מחליף לכל החומרים שבתמונה את תוכנית הציור (נמדד בבית שני: 95 תוכניות
+  // חדשות), והן נבנו זו אחר זו באמצע התמונה הראשונה - שניות ארוכות שבהן הכול עומד. עכשיו, בפתיחה הראשונה בלבד: העתקי החומרים, עם המישור, נבנים ברקע ובמקביל (compileAsync, כמו בטעינה);
+  // עד שהם מוכנים - עד שתים עשרה שניות - הבית מוצג שלם, והמודל ממשיך לזוז; ואז החתך מופיע בבת אחת. החומרים שאינם בתמונה - אחר כך, ברקע. ההעתקים נשמרים (warmKeep), שלא ייזרקו התוכניות
+  function ent_sectionWarm() {
+    if (ent_sec.warm) return ent_sec.warm === 2;
+    if (typeof renderer.compileAsync !== "function") { ent_sec.warm = 2; return true; }
+    ent_sec.warm = 1;
+    const P = ent_sec.plane, twins = new Map(), seen = new Set(), shown = [], rest = [], keep = ent_sec.warmKeep = [];
+    const twin = (m, lid) => {
+      const k = m.uuid + (lid ? "|lid" : ""); let c = twins.get(k); if (c) return c;
+      const ud = m.userData; m.userData = {}; try { c = m.clone(); } finally { m.userData = ud; } c.userData = ud;   // (מפתח התוכנית של המתכות נקרא מ־userData - 85-hq.js)
+      c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.side = DoubleSide; c.clippingPlanes = [P]; c.clipIntersection = false; c.clipShadows = true;
+      if (lid) c.vertexColors = false;
+      twins.set(k, c); keep.push(c); return c;
+    };
+    const lidG = new BufferGeometry(); for (const [k, n] of [["position", 3], ["normal", 3], ["uv", 2]]) lidG.setAttribute(k, new BufferAttribute(new Float32Array(3 * n), n));
+    const add = (o, L) => {
+      const g = o.geometry, at = g && g.attributes; if (!at || !at.position || (o.userData && o.userData.__secCap)) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!m || m.isShaderMaterial || m.isSpriteMaterial) continue;
+        const k = m.uuid + "|" + (o.isInstancedMesh ? (o.instanceColor ? 2 : 1) : 0) + (o.isBatchedMesh ? "b" : "") + (o.isSkinnedMesh ? "k" : "") + (o.receiveShadow ? "s" : "") + "|" + Object.keys(at).join() + (at.color ? at.color.itemSize : "") + "|" + (g.morphAttributes ? Object.keys(g.morphAttributes).join() : "");
+        if (seen.has(k)) continue; seen.add(k);
+        L.push(Object.create(o, { material: { value: twin(m, false) } }));
+        if (o.isMesh && !m.transparent && (m.vertexColors || o.isInstancedMesh) && !seen.has(m.uuid + "|lid")) { seen.add(m.uuid + "|lid"); const q = new Mesh(lidG, twin(m, true)); q.receiveShadow = true; L.push(q); }   // (המכסים שעל קו החתך)
+      }
+    };
+    const fake = (L) => ({ traverse: (f) => L.forEach(f), traverseVisible() {} });
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const done = () => {
+      if (ent_sec.warm === 2) return; ent_sec.warm = 2; ent_sec.dirty = true;
+      if (ent_sec.on) { ent_sectionApply(true); try { ctx.requestRender(); } catch (_) {} }
+      wait(900).then(() => { try { if (rest.length) return renderer.compileAsync(fake(rest), camera, scene); } catch (_) {} });
+    };
+    try {
+      ctx.root.traverseVisible((o) => { if (o.isMesh || o.isLine || o.isPoints) add(o, shown); });
+      ctx.root.traverse((o) => { if (o.isMesh || o.isLine || o.isPoints) add(o, rest); });
+      const ps = [renderer.compileAsync(fake(shown), camera, scene)], ds = ent_depthScene(), rt = new WebGLRenderTarget(4, 4), dk = new Set();
+      for (const q of ds.tiny.children.slice()) { const m = q.material; if (!m) continue; const k = (q.isInstancedMesh ? (q.instanceColor ? 2 : 1) : 0) + "|" + !!m.map + "|" + !!m.alphaMap + "|" + m.wireframe; if (dk.has(k)) { ds.tiny.remove(q); continue; } dk.add(k); m.side = DoubleSide; m.clippingPlanes = [P]; m.clipIntersection = false; m.clipShadows = true; keep.push(m); }
+      const tg = renderer.getRenderTarget(); renderer.setRenderTarget(rt); try { ps.push(renderer.compileAsync(ds.tiny, camera)); } finally { renderer.setRenderTarget(tg); }
+      const T = document.getElementById("toast"), txt = "מכין את החתך…"; let said = "";
+      const note = setTimeout(() => { if (ent_sec.warm !== 1 || !ent_sec.on || !T) return; T.textContent = said = typeof tm_en === "function" ? tm_en(txt) || txt : txt; T.classList.add("show"); }, 700);
+      const end = () => { clearTimeout(note); if (said && T.textContent === said) T.classList.remove("show"); try { rt.dispose(); } catch (_) {} done(); };
+      Promise.race([Promise.all(ps), wait(12e3)]).then(end, end);
+    } catch (e) { console.warn("[section]", e && e.message); ent_sec.warm = 2; return true; }
+    return false;
+  }
   function ent_sectionApply(force) {
     if (!ent_sec.on || !ctx || !ctx.root) return;
+    if (!ent_sectionWarm()) return;   // SECTION_WARM_702
     if (!force && !ent_sec.dirty && (++ent_secN & 3)) return;
     ent_sec.dirty = false;
     ctx.root.traverse(ent_sectionObject);
