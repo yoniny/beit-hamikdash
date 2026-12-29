@@ -1117,6 +1117,7 @@
       for (const a of B) { if (a - c > D7) c = a - D7; else if (c - a > D7) c = a + D7; C.push(c); }
       return (q, rest) => { const i = clamp((P.len - rest) / P.len * n, 0, n), w = 28; let s = 0, m = 0; for (let k = -w; k <= w; k += 4) { const j = clamp(Math.round(i + k), 0, n); s += C[j]; m++; } const a = s / m; return [Math.cos(a) * r, h, Math.min(Math.sin(a) * r, 59 - q[1])]; };
     };
+    const pourNear = (A) => [H(A, A.x0 - 4.6, F + 3.9, A.z1 + 0.9), H(A, A.x0 + 1.6, F + 1.5, A.z1 + 0.1)];
     const keys = (ofBird) => {
       const A = AL(), V = (x, y, lz) => H(A, x, y, lz), T = times();
       // at each horn the eye stands out beside him, on his right (the hand that gives), a little above: his arm, the horn and its edge seen
@@ -1128,7 +1129,7 @@
       const horn = (i, k, wide) => [[T.horn[i] - (i ? 0.8 : 0.6), ...wide], [T.horn[i] + 0.12 * T.gift, ...wide], [T.horn[i] + 0.34 * T.gift, ...nearH(k)], [T.horn[i] + 0.93 * T.gift, ...nearH(k)]];
       const low = [V(A.x0 - 8.2, F + 6.4, A.z1 + 1.6), V(A.x0 + 1.4, F - 0.6, A.z1 - 0.8)];   // (the bird's blood below the red line, the sovev over it)
       // POUR_NEAR_702 (M-079): השפיכה אל היסוד - קרוב יותר: הכהן, פי המזרק, הדם והיסוד. בהדגמת הבהמה לבדה - קרוב עוד; כאן גם הכהן השני, המחכה, בתמונה
-      const pourV = CH.beastOnly ? [V(A.x0 - 4.6, F + 3.9, A.z1 + 0.9), V(A.x0 + 1.6, F + 1.5, A.z1 + 0.1)] : [V(A.x0 - 5.4, F + 4.7, A.z1 + 1.7), V(A.x0 + 1.4, F + 0.6, A.z1 - 0.5)];
+      const pourV = CH.beastOnly ? pourNear(A) : [V(A.x0 - 5.4, F + 4.7, A.z1 + 1.7), V(A.x0 + 1.4, F + 0.6, A.z1 - 0.5)];
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
       // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
       // והציפורן), והעוף מעט מעל אמצע התמונה - הכתובית למטה; wallV - מימינו, הקיר והיסוד (ההזאה והמיצוי)
@@ -1187,7 +1188,7 @@
       paused: () => { const w = walkEntry(); return !!(w && w.paused()); },
       restart: () => { stop(); start(); }
     });
-    SH.chatatDemo = { start, stop, get T() { return times(); }, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
+    SH.chatatDemo = { start, stop, pourEye: () => pourNear(AL()), get T() { return times(); }, at: (t) => { build(); FLC.clear(); G.visible = true; apply(t); return keys(); }, D: () => D };
 
     // ===== OLAT_OF_501 (יוני, 9.12.2026: ״לא הדגמת את עולת העוף״): עולת העוף - כולה למעלה, בקרן דרומית מזרחית =====
     // המקורות, כפי שנקראו בספרייה שלו: משנה זבחים ו, ה (80:40); הרמב״ם מעשה הקרבנות ו, כ–כג (341:108–111); ברטנורא שם (639:242–250);
