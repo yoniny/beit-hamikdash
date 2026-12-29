@@ -351,6 +351,12 @@
     // a cup held in the left hand, its water and (when given) the ash on it
     const cupIn = (K, cup, ash) => { handW(K, LH, _p); cup.position.set(_p.x, _p.y - 0.05, _p.z); cup.visible = true; if (ash != null) { D.cupW.position.set(_p.x, _p.y + 0.13, _p.z); D.cupW.visible = true; D.cupAsh.position.set(_p.x, _p.y + 0.14, _p.z); D.cupAsh.visible = ash; } };
     const holdCup = (K) => reachL(K, LH, 0.16, KF.sy - 0.55, 0.36, "flat");
+    // RIDERS_HOP_702 (M-111, סריקת ההופעות, 29.12.2026; יוני: ״כשהם יורדים הם פתאום משתנים״): הילד קם מישיבתו על הדלת ויורד בקפיצה קלה אל צד השור (v: 0 על הדלת, 1 על הקרקע); והעלייה - אותה דרך, בחזרה
+    const _hop = new Vector3();
+    const hopOff = (K, X, q, yg, ya, yb, v) => {
+      X.o.G.updateMatrixWorld(true); _hop.set(0, 0, 0).applyMatrix4(X.rc.matrixWorld); const a = sm(v / 0.35), h = clamp((v - 0.35) / 0.65, 0, 1), hs = sm(h);
+      stand(K, lerp(_hop.x, q[0], hs), lerp(_hop.y - 0.75 * (1 - a), yg, Math.pow(h, 2.4)) + 0.5 * Math.sin(Math.PI * h), lerp(_hop.z, q[1], hs), lerpA(ya, yb, sm(v)), 0);
+    };
     // PARAH_WALKS_701 (הסריקה הכללית, 23.12.2026 - בדיקת קפיצות המקום): בשריפת הפרה, הכהן ושני העוזרים קפצו לעין ממקום למקום - שלוש עד עשר אמות - בכל פעם
     // שמעשה אחד נגמר ואחר התחיל (וגם כשהפרה פנתה בדרכה: המוליך והמחמר זזים עמה). עכשיו מי שמקומו התחלף פוסע אליו (3.5 עד 8 אמות בשנייה), ופוסע מעל שפת
     // הגת כשהיא בדרכו. קפיצה בזמן (הזזת הסרגל), או מעבר למקום אחר (יותר מ־14 אמות) - מיד, כמקודם
@@ -402,7 +408,7 @@
       }
       // ---------- ב. THE SHILOACH (13 - 35): the oxen at the pool; the children go down and fill, or let down the cups from their places
       else if (t < T.mt0) {
-        const [px, pz] = A.POOL;
+        const [px, pz] = A.POOL, HD = 0.85;   // RIDERS_HOP_702: משך הירידה מן השור, והעלייה עליו
         D.oxen.forEach((X, i) => {
           seat(X, yose); const [ox, oz, oy, wx, wz] = (yose ? A.oxY : A.ox)[i], ry0 = T.fill0 + 3.5, ry1 = T.shlGo - 0.8, go = t > T.shlGo, P = way([[ox, oz], [ox + (i ? 2 : 0.5), oz - 6], [px + 8, pz - 18]]), s = go ? (t - T.shlGo) * 1.4 : 0, q = go ? along(P, s) : [ox, oz, oy];
           oxPose(X.o, q[0], q[1], go ? lerpA(oy, q[2], clamp(s / 2, 0, 1)) : oy, go, t, 40);
@@ -413,9 +419,10 @@
             // SHILOACH_501 (יוני, 9.12.2026: ״הם פונים ימינה במקום שמאלה לכיוון השילוח״): the oxen stand with their backs to the pool - he goes
             // down by his ox's outer side and back to the water's edge (until now forward, away from it)
             const side = fwd(ox, oz, oy, -0.2, i ? -1.6 : 1.6), edge = [lerp(px, ox, 0.42), lerp(pz, oz, 0.42)], P2 = way([side, edge]);
-            const u = t - T.fill0, mid = (T.fill1 - T.fill0) / 2, s2 = u < mid - 1.2 ? u * 1.3 : u < mid + 1.2 ? P2.len : P2.len - (u - mid - 1.2) * 1.3;
+            const u = t - T.fill0, mid = (T.fill1 - T.fill0) / 2, v2 = Math.max(1.3, P2.len / (mid - 1.2 - HD)), s2 = clamp(u < mid ? (u - HD) * v2 : P2.len - (u - mid - 1.2) * v2, 0, P2.len), hv = u < HD ? u / HD : u > 2 * mid - HD ? (2 * mid - u) / HD : 1;
             const q2 = along(P2, s2), at = s2 >= P2.len - 0.01, yy = fl(q2[0], q2[1], 40, 160);
-            stand(K, q2[0], yy + (at ? 0 : Math.abs(Math.sin(t * 8)) * 0.03), q2[1], at ? oy : u < mid ? q2[2] : q2[2] + Math.PI, at ? 0.35 : 0);
+            if (hv < 1) hopOff(K, X, q2, yy, oy, u < mid ? q2[2] : q2[2] + Math.PI, hv);
+            else stand(K, q2[0], yy + (at ? 0 : Math.abs(Math.sin(t * 8)) * 0.03), q2[1], at ? oy : u < mid ? q2[2] : q2[2] + Math.PI, at ? 0.35 : 0);
             if (at) reachL(K, LH, 0.12, KF.sy - 1.35, 0.55, "flat"); else holdCup(K);
             rest(K, RH);
             cupIn(K, cup, null);
@@ -437,7 +444,7 @@
           const x = i ? 1.6 : -1.6, s = clamp(T.mt0 + 1.5 - t, 0, 1.5) * 1.3, mv = t < T.mt0 + 1.5;
           seat(X, false); oxPose(X.o, x, zs + s, Math.PI, mv, t, 10);
           const off = t > T.mtWalk; X.rc.visible = !off; X.cup.visible = !off;
-          if (off) { const K = i ? D.C2 : D.C1, P = way([[x + (i ? 1.4 : -1.4), zs], [x * 0.6, zs - 9]]); walkK(K, P, t, T.mtWalk + 0.4, 1.3, 10, Math.PI); holdCup(K); rest(K, RH); cupIn(K, i ? D.cup2 : D.cup1, null); }
+          if (off) { const K = i ? D.C2 : D.C1, P = way([[x + (i ? 1.4 : -1.4), zs], [x * 0.6, zs - 9]]); if (t < T.mtWalk + 0.85) { const q = along(P, 0); hopOff(K, X, q, fl(q[0], q[1], 10, 120), Math.PI, q[2], (t - T.mtWalk) / 0.85); } else walkK(K, P, t, T.mtWalk + 0.95, 1.3, 10, Math.PI); holdCup(K); rest(K, RH); cupIn(K, i ? D.cup2 : D.cup1, null); }
         });
       }
       // ---------- ג. THE URN AND THE RAM at the gate of the women's court (45 - 65)
@@ -545,8 +552,10 @@
         } else if (t < T.tev1) {
           // he goes down into the house of immersion (unseen there), comes up and dries himself
           const u = t - T.tev0;
-          if (u < 1.6) { walkK(K, way([[TX + 1.2, TZ - 6.2], [TX + 0.2, TZ - 2.2]]), t, T.tev0, 2.5, 160); rest(K); }
-          else if (u > 3.9) { walkK(K, way([[TX + 0.2, TZ - 2.2], [TX + 0.6, TZ - 5.2]]), t, T.tev0 + 3.9, 2.0, 160, Math.PI); rest(K); }
+          // PARAH_TEVILA_702 (M-111, סריקת ההופעות, 29.12.2026): הוא נכנס פנימה אל צד הבית, ונסתר מאחורי הכותל, וחוזר משם (עד כאן נעלם בפתח, מול העין, והופיע בו)
+          const IN = [[TX + 0.2, TZ - 2.6], [TX - 0.3, TZ - 1.5], [TX - 2.0, TZ - 0.8]];
+          if (u < 3.2) { walkK(K, way([[TX + 1.2, TZ - 6.2], ...IN]), t, T.tev0, 2.6, 160); rest(K); }
+          else { walkK(K, way([...IN.slice().reverse(), [TX + 0.6, TZ - 5.2]]), t, T.tev0 + 3.2, 2.5, 160, Math.PI); rest(K); }
         } else if (t < T.climb0) {
           const P = way([[TX + 0.6, TZ - 5.2], [X0 + 5.6, Z0 - 6.5], [X0 + 5.6, Z0 - 1.2]]); walkK(K, P, t, T.tev1, 1.9, 160, -Math.PI / 2); rest(K);
         } else if (t < T.slay0) {
@@ -711,9 +720,10 @@
           });
         }
         // the two elders who lay their hands on him (3:8)
-        if (t >= T.olv0 && t < T.tev0 + 1.8) {
-          const lay = t > T.lay && t < T.tev0 + 0.6;
-          stand(D.E1, TX + 0.45, fl(TX + 0.45, TZ - 7.35, 160, 260), TZ - 7.35, 0.3, 0.06); stand(D.E2, TX + 1.95, fl(TX + 1.95, TZ - 7.35, 160, 260), TZ - 7.35, -0.3, 0.06);
+        if (t >= T.olv0 && t < T.pyre0) {   // PARAH_TEVILA_702: אחרי הסמיכה הם פונים הצידה ומחכים לו, עד שהעין עוברת אל המערכה (עד כאן נעלמו מול העין)
+          const lay = t > T.lay && t < T.tev0 + 0.6, go = T.tev0 + 0.75;
+          if (t < go) { stand(D.E1, TX + 0.45, fl(TX + 0.45, TZ - 7.35, 160, 260), TZ - 7.35, 0.3, 0.06); stand(D.E2, TX + 1.95, fl(TX + 1.95, TZ - 7.35, 160, 260), TZ - 7.35, -0.3, 0.06); }
+          else { walkK(D.E1, way([[TX + 0.45, TZ - 7.35], [TX - 1.7, TZ - 8.2]]), t, go, 1.5, 160, 0.35); walkK(D.E2, way([[TX + 1.95, TZ - 7.35], [TX + 0.6, TZ - 8.8], [TX - 0.6, TZ - 9.2]]), t, go + 0.2, 1.7, 160, 0.2); }
           // (he faces south: his left shoulder is to the east - the eastern elder's; his right to the western one's)
           if (lay) { const sL = toW(K, new Vector3(0.2, KF.sy + 0.02, -0.08)), sR = toW(K, new Vector3(-0.2, KF.sy + 0.02, -0.08)); reach(D.E1, LH, sR, "flat"); reach(D.E1, RH, _p.set(sR.x - 0.05, sR.y - 0.3, sR.z - 0.12), "flat"); reach(D.E2, RH, sL, "flat"); reach(D.E2, LH, _q.set(sL.x + 0.05, sL.y - 0.3, sL.z - 0.12), "flat"); }
           else { rest(D.E1); rest(D.E2); }
