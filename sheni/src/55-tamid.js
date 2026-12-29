@@ -7246,9 +7246,32 @@
     // the morning's (SC.kiyor12), played by the same engine (play) on an order of one stage ("kidd"). The reading - the row "קידוש ידיים
     // ורגליים" (TM.kidd) or the two chips under the caption; a change starts it again
     {
-      DATA.orders.kidd = ["kiyor12"];
+      // KIDD_GO_702 (סריקה, D-011): להדגמה שלב משלה: קידוש השנים עשר (kiyor12), ואחריו הם הולכים איש לעבודתו, כמו בסדר הבוקר (LAVER_LEAVE_451), והכתובית אומרת זאת. עד כאן עמדו זקופים סביב הכיור
+      // כעשר שניות, והכתובית עדיין ״שוחה ומקדש״. והעין מקיפה את הכיור בדרכה אל הכהן ובחזרה (עד כאן עברה צמוד לגופו, והוא מילא חצי תמונה)
+      const K12 = DATA.stages.kiyor12;
+      DATA.stages.kiddSolo = Object.assign({}, K12, { id: "kiddSolo", dur: 19.6, caps: K12.caps.concat([[15.9, "סיימו לקדש ידיהם ורגליהם, והולכים איש לעבודתו"]]) });
+      DATA.orders.kidd = ["kiddSolo"];
+      SC.kiddSolo = (a) => {
+        SC.kiyor12(a);
+        const at = (k) => KID.flatSpot(+k.slice(1) - 1).p, q0 = KID.flatSpot(0);   // (from - ממקומו ליד הדד; בלעדיו היו מדלגים אל סוף הדרך)
+        ["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s1", "s2"].forEach((k, i) => a.go(k, [45.2 + (i % 3) * 1.4, -37.2 - Math.floor(i / 3) * 1.4], 15.8 + i * 0.12, 38 + i * 0.12, { from: at(k), yaw: Math.PI * 0.85 }));   // (בהליכה, ולא בריצה; ההדגמה נגמרת כשהם יוצאים מן התמונה)
+        a.go("s3", [11.6, -1.6], 16.1, 30, { from: at("s3"), yaw: -HP }); a.go("s4", [11.6, 1.6], 16.4, 30.4, { from: at("s4"), yaw: -HP });
+        if (TM.kidd === "ryose") a.go("b1", [46.6, -41.4], 16.2, 38.6, { from: [q0.p[0] - Math.cos(q0.yaw) * 0.7 + Math.sin(q0.yaw) * 0.15, q0.p[1] + Math.sin(q0.yaw) * 0.7 + Math.cos(q0.yaw) * 0.15], yaw: Math.PI * 0.85 });
+      };
+      VIEW.kiddSolo = VIEW.kiyor12;
+      CAMK.kiddSolo = () => {
+        const v = VIEW.kiyor12(), L = KLAY(), K1 = kidSide(TM.kidd === "ryose" ? 0 : 6, 8.2, 15.8, [[0, v[0], v[1]], [30, v[0], v[1]]]), hit = K1.find((k) => Math.abs(k[0] - 9) < 1e-6);
+        if (!L || !hit) return K1;
+        const E = hit[1], T = hit[2], pol = (P) => [Math.hypot(P[0] - L.B[0], P[2] - L.B[1]), Math.atan2(P[2] - L.B[1], P[0] - L.B[0])], p = pol(v[0]), q = pol(E);
+        let d = q[1] - p[1];
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        const arc = (u) => { const an = p[1] + d * u, r = p[0] + (q[0] - p[0]) * u * u; return [[L.B[0] + Math.cos(an) * r, v[0][1] + (E[1] - v[0][1]) * u * u * u * u, L.B[1] + Math.sin(an) * r], v[1].map((w, j) => w + (T[j] - w) * u)]; };
+        const row = (t0, t1, back) => { const R = []; for (let j = 0; j <= 10; j++) { const w = j / 10, u = 0.5 - 0.5 * Math.cos(Math.PI * w), k = arc(back ? 1 - u : u); R.push([t0 + (t1 - t0) * w, k[0], k[1]]); } return R; };
+        return [[0, v[0], v[1]], ...row(6.9, 8.9), ...row(15.1, 17.1, true), [30, v[0], v[1]]];
+      };
       const KD = { run: false, t0: 0, pausedAt: null, cap: null, txt: null, chips: null, last: "" };
-      const dur = () => (DATA.stages.kiyor12 && DATA.stages.kiyor12.dur) || 20;
+      const dur = () => DATA.stages.kiddSolo.dur, FROM = 5;   // FROM: השנייה בשלב שממנה ההדגמה מתחילה
       const slow = () => SH.demoSlow || 1;
       const capEl = () => {
         if (KD.cap) return KD.cap;
@@ -7291,7 +7314,7 @@
         ensure(); applyGarb();
         TM.solo = true; TM.active = true; W.group.visible = true;
         enterWorld();
-        KD.t0 = performance.now() - 5000 * slow(); KD.pausedAt = null; KD.run = true; KD.last = "";   // from the stage's fifth second: the twelve are by then at their spouts (their walk there, from wherever the morning's service has them, is the service's)
+        KD.t0 = performance.now() - FROM * 1000 * slow(); KD.pausedAt = null; KD.run = true; KD.last = "";   // from the stage's fifth second: the twelve are by then at their spouts (their walk there, from wherever the morning's service has them, is the service's)
         capEl().style.display = "";
         paintChips();
         play("kidd", 0, 5);
@@ -7300,20 +7323,20 @@
         if (!KD.run) return;
         const now = KD.pausedAt != null ? KD.pausedAt : performance.now(), sec = (now - KD.t0) / 1000 / slow(), D = dur();
         play("kidd", 0, Math.min(sec, D));
-        const caps = (DATA.stages.kiyor12 && DATA.stages.kiyor12.caps) || [];
+        const caps = DATA.stages.kiddSolo.caps;
         let c = caps.length ? caps[0][1] : "";
         for (const q of caps) if (q[0] <= sec) c = q[1];
         if (c !== KD.last) { KD.last = c; if (KD.txt) KD.txt.textContent = tm_en(c); }
-        if (sec > D + 4) stop();   // the last picture a while, then the model as it was
+        if (sec > D + 0.5) stop();   // then the model as it was (KIDD_GO_702: עד כאן ארבע שניות של תמונה עומדת)
       });
       (SH.demoStops || (SH.demoStops = [])).push({ id: "kiddush-demo", running: () => KD.run, stop,
         pause: () => { if (KD.run && KD.pausedAt == null) KD.pausedAt = performance.now(); },
         resume: () => { if (KD.pausedAt == null) return; KD.t0 += performance.now() - KD.pausedAt; KD.pausedAt = null; },
         paused: () => KD.pausedAt != null,
         restart: () => start(),
-        frac: () => (KD.run ? clamp(((KD.pausedAt != null ? KD.pausedAt : performance.now()) - KD.t0) / 1000 / slow() / dur(), 0, 1) : -1),   // DEMO_SCRUB_702
-        seek: (f) => SH.kiddushDemo.seek(f * dur()),
-        marks: () => ((DATA.stages.kiyor12 && DATA.stages.kiyor12.caps) || []).map((q) => [q[0] / dur(), q[1]]) });
+        frac: () => (KD.run ? clamp((((KD.pausedAt != null ? KD.pausedAt : performance.now()) - KD.t0) / 1000 / slow() - FROM) / (dur() - FROM), 0, 1) : -1),   // DEMO_SCRUB_702 (KIDD_GO_702: מתחילת ההדגמה; עד כאן התחיל הסרגל בשליש)
+        seek: (f) => SH.kiddushDemo.seek(FROM + f * (dur() - FROM)),
+        marks: () => DATA.stages.kiddSolo.caps.map((q) => [Math.max(0, q[0] - FROM) / (dur() - FROM), q[1]]) });
       SH.kiddushDemo = { start, stop, get on() { return KD.run; }, seek(t) { if (KD.run) KD.t0 = (KD.pausedAt != null ? KD.pausedAt : performance.now()) - t * 1000 * slow(); } };
     }
     // ---------------------------------------------------------------- the button on the model (over the altar), as the other demonstrations
