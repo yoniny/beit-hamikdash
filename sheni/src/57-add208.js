@@ -283,7 +283,17 @@
         // בזמן ההדגמה הקבוע מוסתר (57-parah.js). בקבוצה פנימית משלו: החיצונית מוסתרת עם גגות הלשכות
         const solo = new Group(); hold.add(solo); (SH.beitEvenSolo || (SH.beitEvenSolo = [])).push(solo);
         try { tm_people(ctx2).crowd(solo, [[86.5, zz + 1.2, -Math.PI / 2]], { y: yy, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => 1, exact: true, armsDown: true, name: "beitEvenKohen", feet: "bare" }); } catch (_) {}
-        { const bn = new Mesh(tm_benchG(2.4, 1.0, 0.8), M2.cedar); bn.position.set(89.2, yy, zz); bn.castShadow = bn.receiveShadow = true; bn.name = "beitEvenBench"; grp2.add(bn); }   // ספסל ליד הכותל   // GOODS_702
+        // BEIT_EVEN_KELIM_702 (29.12.2026): ״שכל מעשיה בכלי גללים, בכלי אבנים, ובכלי אדמה״ (יומא ב.); ״שכל כליה כלי אבנים שאין מקבלין טמאה״ (רמב״ם, פרה אדומה ב, א) - ספסל, שולחן וכלים של אבן,
+        // וכד של אדמה (עד כאן עמד שם ספסל של עץ בלבד). הצורות והמקום - בחירת מודל
+        { const chalk = M2.stoneSmooth.clone(); chalk.color = new Color(0xefe9db); const earth = new MeshStandardMaterial({ color: 0x9a7f60, roughness: 1 });
+          const put = (geo, m, x, y, z, ry) => { const o = new Mesh(geo, m); o.position.set(x, yy + y, zz + z); if (ry) o.rotation.y = ry; o.castShadow = o.receiveShadow = true; o.name = "beitEvenKeli"; grp2.add(o); return o; };
+          put(tm_vkTop(1.0, 0.17, 2.4), M2.stoneSmooth, 89.2, 0.63, 0); for (const q of [-0.8, 0.8]) put(tm_vkBox(0.74, 0.26, 0.04, [[0.03, 0], [0, 0.04], [0, 0.6], [0.02, 0.64]], { top: true }), M2.stoneSmooth, 89.2, 0, q);   // הספסל
+          put(tm_vkTop(1.05, 0.14, 1.9), M2.stoneSmooth, 88.9, 1.4, -2.9); put(tm_vkStone(0.3, 0.22, 1.41), M2.stoneSmooth, 88.9, 0, -2.9);   // שולחן על רגל אחת
+          const mug = tm_mgI([tm_vkSpin([[0.002, 0], [0.12, 0], [0.128, 0.018], [0.138, 0.2], [0.14, 0.3], [0.128, 0.306], [0.116, 0.29], [0.11, 0.06], [0.002, 0.045]], 30, 3), new TorusGeometry(0.075, 0.021, 8, 18, Math.PI).rotateZ(-Math.PI / 2).translate(0.13, 0.155, 0)]);
+          put(mug, chalk, 88.8, 1.54, -3.45, 0.7); put(mug, chalk, 89.05, 1.54, -3.15, 2.2);
+          put(tm_vkSpin([[0.002, 0], [0.15, 0], [0.23, 0.045], [0.3, 0.13], [0.318, 0.205], [0.305, 0.215], [0.288, 0.2], [0.265, 0.13], [0.2, 0.065], [0.002, 0.05]], 40, 4), chalk, 88.85, 1.54, -2.45);
+          put(tm_vkSpin([[0.002, 0], [0.3, 0], [0.325, 0.04], [0.25, 0.14], [0.31, 0.3], [0.44, 0.62], [0.475, 1.0], [0.455, 1.32], [0.495, 1.38], [0.5, 1.45], [0.47, 1.475], [0.415, 1.45], [0.4, 1.0], [0.3, 0.55], [0.002, 0.45]], 44, 4), chalk, 89.75, 0, 2.2);   // כד גדול של אבן
+          put(tm_vkSpin([[0.002, 0], [0.2, 0.005], [0.31, 0.16], [0.36, 0.42], [0.32, 0.7], [0.2, 0.88], [0.15, 0.96], [0.165, 1.03], [0.19, 1.05], [0.165, 1.05], [0.125, 0.95], [0.002, 0.8]], 40, 4), earth, 89.8, 0, 3.35); }
       }
       // FLOAT_KOHEN_603 (יוני, 14.12.2026: ״הכהן באויר לשכת האבן״, ״נשאר כך גם במבט לשכת הגזית״): העלייה מוסתרת עם גגות הלשכות
       // (ctx2.lishkotCut), אבל הכהן והספסל נוספו אליה אחרי שהועברו חלקיה לרשימה - ולכן נשארו תלויים באוויר מעל הגג הפתוח. עכשיו גם הם
@@ -4430,7 +4440,7 @@
       let q5 = 106;
       const r5 = () => (q5 = (q5 * 1664525 + 1013904223) >>> 0) / 4294967296;
       const lump = (n) => { const g3 = new IcosahedronGeometry(1, 1), ps = g3.attributes.position; for (let k = 0; k < ps.count; k++) { const x = ps.getX(k), y = ps.getY(k), z = ps.getZ(k), f = 1 + 0.28 * Math.sin(x * 4.1 + n) * Math.cos(z * 3.3 + n * 2) + 0.15 * Math.sin(y * 6 + n); ps.setXYZ(k, x * f, y * f * 0.6, z * f); } return tm_weldN(g3); };   // WELD_702
-      const bowlG = new LatheGeometry([[0.001, 0], [0.18, 0], [0.26, 0.05], [0.31, 0.12], [0.3, 0.13], [0.24, 0.07], [0.001, 0.04]].map(([r, y]) => new Vector2(r, y)), 22);
+      const bowlG = new LatheGeometry(tm_vkCurve([[0.001, 0], [0.18, 0], [0.26, 0.05], [0.31, 0.12], [0.3, 0.13], [0.24, 0.07], [0.001, 0.04]]).map(([r, y]) => new Vector2(r, y)), 26);
       seats.forEach(([sx, sz2], si) => {
         const dx = CX - sx, dz = CZ - sz2, L = Math.hypot(dx, dz) || 1, px = sx + dx / L * (Math.abs(dx) > 0.1 ? 1.12 : 1.02), pz = sz2 + dz / L * (Math.abs(dz) > 0.1 ? 1.12 : 1.02);
         mesh(SG2, bowlG, silverM, px, TY, pz);

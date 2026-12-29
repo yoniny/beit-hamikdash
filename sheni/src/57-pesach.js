@@ -555,14 +555,14 @@
       });
       // the lambs on the hooks of the eastern... (none: the four hooks' lambs are the owners')
       // the parts' bowl (5:10 "נתנו במגיס" - the Bartenura: "בקערה") and its priest
-      { const bg = new Group(), bw = new Mesh(new LatheGeometry([[0.001, 0], [0.22, 0], [0.32, 0.06], [0.36, 0.16], [0.34, 0.17], [0.3, 0.08], [0.2, 0.03], [0.001, 0.03]].map(([r, y]) => new Vector2(r, y)), 20), silverM);
+      { const bg = new Group(), bw = new Mesh(new LatheGeometry(tm_vkCurve([[0.001, 0], [0.22, 0], [0.32, 0.06], [0.36, 0.16], [0.34, 0.17], [0.3, 0.08], [0.2, 0.03], [0.001, 0.03]]).map(([r, y]) => new Vector2(r, y)), 26), silverM);
         bg.add(bw); 
         // EIM_REAL_702 (יוני, 27.12.2026: ״אני רוצה שיכלול תיקון ושיפור אלמנטים״): עד כאן היו האימורים כדורים אדומים ולבנים. עכשיו - חלבים, אליה, שתי כליות ויותרת הכבד (כמו באימורי העולה והשלמים, 55-tamid.js). צורתם - בחירת מודל
         { const fatM = std(0xefe2c8, { roughness: 0.45 }), kidM = std(0x6a2320, { roughness: 0.38 });
           const wavy = (g, a) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const f = 1 + a * Math.sin(P.getX(i) * 47 + P.getZ(i) * 31) * Math.cos(P.getZ(i) * 53); P.setXYZ(i, P.getX(i) * f, P.getY(i), P.getZ(i) * f); } g.computeVertexNormals(); return g; };
           const add7 = (g, m, x, y, z, ry, rx) => { const o = new Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, 0); o.castShadow = true; bg.add(o); };
           add7(wavy(new SphereGeometry(0.13, 18, 9).scale(1.35, 0.3, 1), 0.1), fatM, -0.1, 0.085, 0.05, 0.4); add7(wavy(new SphereGeometry(0.12, 18, 9).scale(1.3, 0.32, 1), 0.12), fatM, 0.12, 0.09, 0.06, -0.6, 0.1); add7(wavy(new SphereGeometry(0.11, 18, 9).scale(1.5, 0.3, 0.9), 0.1), fatM, 0.02, 0.1, -0.13, 0.1);
-          const tl = new LatheGeometry([[0, -0.02], [0.08, 0.01], [0.115, 0.08], [0.105, 0.17], [0.07, 0.24], [0.03, 0.28], [0, 0.3]].map(([r7, y7]) => new Vector2(r7, y7)), 16).rotateX(Math.PI / 2).scale(1.05, 0.45, 1); add7(tl, fatM, -0.02, 0.15, -0.08, 0.5, 0.06);
+          const tl = new LatheGeometry(tm_vkCurve([[0, -0.02], [0.08, 0.01], [0.115, 0.08], [0.105, 0.17], [0.07, 0.24], [0.03, 0.28], [0, 0.3]]).map(([r7, y7]) => new Vector2(r7, y7)), 26).rotateX(Math.PI / 2).scale(1.05, 0.45, 1); add7(tl, fatM, -0.02, 0.15, -0.08, 0.5, 0.06);
           const kd = new SphereGeometry(0.05, 14, 10).scale(1.4, 0.78, 0.95); add7(kd, kidM, -0.12, 0.155, 0.08, 0.5); add7(kd, kidM, 0.11, 0.155, -0.02, -0.5); add7(new SphereGeometry(0.075, 14, 9).scale(1.3, 0.3, 0.9), kidM, 0.05, 0.15, 0.12, 0.8, 0.1); }
         bg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); bg.visible = false; G.add(bg); D.bowl = bg;
         D.bits = bg.children.slice(1); D.fly = D.bits.map((p) => { const m = new Mesh(p.geometry, p.material); m.userData.noPick = true; m.visible = false; G.add(m); return m; }); }   // RAMP_THROW_701: האימורים בזריקה

@@ -1119,7 +1119,7 @@
         emberUV(H2.cyl(g, 1.3, 1.3, 0.22, ember, cx, 6.02, cz)); coalsOn(g, 1.28, 250, 0.12, 31, 0.072, cx, 6.24, cz);
         for (let i = 0; i < 5; i++) { const lg = charLog(H2.cyl(g, 0.16, 0.16, 2.2, M2.stone, cx, 4.98 + (i % 2) * 0.32, cz)); lg.rotation.z = HP; lg.rotation.y = i * 0.63; }
         for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, st7 = new Mesh(tm_hewnG(0.62, 1.35, 0.56, 4 + i * 3), M2.stoneSmooth); st7.position.set(cx + Math.cos(a) * 1.25, 6 + 0.675, cz + Math.sin(a) * 1.25); st7.rotation.y = -a; st7.castShadow = st7.receiveShadow = true; g.add(st7); }   // PROP_702: אבני שפיתה (עד כאן קוביות)
-        H2.lathe(g, [[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]], M2.bronze, cx, 7.35, cz);   // the pot
+        H2.lathe(g, tm_vkCurve([[0, 0], [0.75, 0.05], [1.1, 0.45], [1.18, 1.0], [1.05, 1.45], [0.9, 1.55], [1.0, 1.62]]), M2.bronze, cx, 7.35, cz);   // the pot
         H2.cyl(g, 0.86, 0.86, 0.06, new MeshStandardMaterial({ color: 0x8f6a3e, roughness: 0.35, emissive: 0x2a1606, emissiveIntensity: 0.4 }), cx, 8.75, cz);   // the broth
         // NAZIR_MEAT_603 (יוני, 14.12.2026: ״תוסיף לדוד שמבשל את השלמים בלשכת הנזירים בשר ממש״): נתחי בשר מבושל בולטים מן המרק - איל
         // השלמים (במדבר ו, יח); ביניהם הזרוע עם עצמה, ״ולקח הכהן את־הזרע בשלה מן־האיל״ (שם ו, יט; 4:244). הצורות והמספר - בחירת מודל
@@ -1537,7 +1537,7 @@
           const H = 1.97, TOP = 6 + H + 0.08;
           H2.box(g, 0.9, H, 2.2, stoneM, DX, 6, cz);
           H2.box(g, 1.0, 0.08, 2.3, stoneM, DX, 6 + H, cz);
-          const jug = new LatheGeometry([[0, 0], [0.13, 0.02], [0.19, 0.2], [0.19, 0.36], [0.12, 0.5], [0.07, 0.58], [0.09, 0.64]].map((p) => new Vector2(p[0], p[1])), 16);
+          const jug = new LatheGeometry(tm_vkCurve([[0, 0], [0.13, 0.02], [0.19, 0.2], [0.19, 0.36], [0.12, 0.5], [0.07, 0.58], [0.09, 0.64]]).map((p) => new Vector2(p[0], p[1])), 26);
           const jugM = new MeshStandardMaterial({ color: 0xb48660, roughness: 0.85, side: DoubleSide });   // JAR_INSIDE_603: פי הכד פתוח, ובלי זה ראו דרכו.
           for (const dz of [-0.82, -0.42]) { const j = new Mesh(jug, jugM); j.position.set(DX + 0.1, TOP, cz + dz); j.castShadow = j.receiveShadow = true; g.add(j); }
           [0.13, 0.11, 0.09, 0.075, 0.06].forEach((r, i) => H2.measureCup(g, r, r * 1.4, DX - 0.05, TOP, cz + 0.05 + i * 0.24));
@@ -2757,7 +2757,7 @@
             x.fillStyle = g2; x.fillRect(cx0 - rr, yy - rr, rr * 2, rr * 2); }
           for (let i = 0; i < 70; i++) { x.fillStyle = "rgba(250,240,215,0.28)"; x.fillRect(cr() * W0, cr() * H0 * 0.6, 1, 1); } });
         const bakedMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(false), roughness: 0.8 }), doughMat = new MeshStandardMaterial({ color: 0xffffff, map: loafTex(true), roughness: 0.9 });
-        const loafG = new LatheGeometry([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]].map(([r0, y0]) => new Vector2(r0, y0)), 40);   // BREAD_702: ארבעים צלעות (היו עשרים)
+        const loafG = new LatheGeometry(tm_vkCurve([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]]).map(([r0, y0]) => new Vector2(r0, y0)), 40);   // BREAD_702: ארבעים צלעות (היו עשרים)
         const loaf = (mat, x0, y0, z0, s0 = 1, rx = 0, ry = 0) => { const m = new Mesh(loafG, mat); m.position.set(x0, y0, z0); m.scale.setScalar(s0); m.rotation.set(rx, ry, 0, "YXZ"); m.castShadow = true; g.add(m); return m; };
         // two loaves stuck to the oven's inner wall, high - seen over the lip ("אופה")
         for (const [a0, h0] of [[Math.atan2(0.35, -0.94), 1.4], [Math.atan2(-0.8, -0.3), 1.25]]) { const rr = 0.86 - (h0 - 1.2) * 0.25; loaf(bakedMat, ovX + Math.sin(a0) * rr, y + h0, ovZ + Math.cos(a0) * rr, 0.9, -Math.PI / 2 + 0.12, a0 + Math.PI); }
@@ -2831,7 +2831,7 @@
         for (let i = 0; i < 12; i++) { const p0 = Math.floor(i / 6), k = i % 6; loaf(bakedMat, cx - 2.28 + p0 * 0.6 + (cr() - 0.5) * 0.03, y + 1.5 + k * 0.095 * 0.95, cz - 1.15 + (cr() - 0.5) * 0.03, 0.95, (cr() - 0.5) * 0.03, cr() * 6); }
         // BOWL_SIDES_700 (יוני, 20.12.2026: ״אני התכוונתי גם לכלי שעל החלות״ - ״מחורר״): הדופן הפנימית של הקערה נראתה רק מבחוץ, ומלמעלה
         // ראו דרכה את השולחן. עכשיו שני צדי הדופן מצוירים
-        { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]], clayD, 32); bw.position.set(cx - 1.0, y + 1.5, cz - 1.15); g.add(bw);
+        { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe(tm_vkCurve([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]]), clayD, 32); bw.position.set(cx - 1.0, y + 1.5, cz - 1.15); g.add(bw);
           const dg = new Mesh(tm_moundG(0.25, 11, 0, true), doughMat); dg.scale.set(1, 0.6, 1); dg.position.set(cx - 1.0, y + 1.56, cz - 1.15); g.add(dg); }
         // the oil jar (two handles) and the sack of fine flour, open, the flour heaped in its mouth
         { const jar = lathe([[0.001, 0], [0.2, 0], [0.38, 0.25], [0.45, 0.6], [0.4, 0.95], [0.2, 1.12], [0.16, 1.28], [0.2, 1.32], [0.13, 1.33], [0.001, 1.3]], ovClay, 22); jar.position.set(cx - 2.9, y, cz + 1.35); g.add(jar);
@@ -2839,7 +2839,7 @@
           for (const sd of [-1, 1]) { const hd = new Mesh(new TorusGeometry(0.16, 0.035, 6, 12, Math.PI), ovClay); hd.geometry.setAttribute("color", new BufferAttribute(new Float32Array(hd.geometry.attributes.position.count * 3).fill(0.92), 3)); hd.position.set(cx - 2.9 + sd * 0.3, y + 1.02, cz + 1.35); hd.rotation.set(0, 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); g.add(hd); }
           const sackT = tex(128, 128, (x, W0, H0) => { x.fillStyle = "#b79a6a"; x.fillRect(0, 0, W0, H0); for (let yy = 0; yy < H0; yy += 3) { x.fillStyle = yy % 6 ? "rgba(120,96,60,0.35)" : "rgba(220,200,160,0.25)"; x.fillRect(0, yy, W0, 1); } for (let xx = 0; xx < W0; xx += 3) { x.fillStyle = "rgba(110,88,56,0.2)"; x.fillRect(xx, 0, 1, H0); } }, [3, 2]);
           const sackM = new MeshStandardMaterial({ color: 0xffffff, map: sackT, roughness: 1, side: DoubleSide });
-          const sk = lathe([[0.001, 0], [0.5, 0], [0.62, 0.15], [0.66, 0.5], [0.6, 0.85], [0.52, 1.05], [0.6, 1.12], [0.66, 1.1]], sackM, 18); sk.position.set(cx - 1.6, y, cz + 1.2); g.add(sk);
+          const sk = lathe(tm_vkCurve([[0.001, 0], [0.5, 0], [0.62, 0.15], [0.66, 0.5], [0.6, 0.85], [0.52, 1.05], [0.6, 1.12], [0.66, 1.1]]), sackM, 18); sk.position.set(cx - 1.6, y, cz + 1.2); g.add(sk);
           const pa2 = sk.geometry.attributes.position; for (let i = 0; i < pa2.count; i++) { const xx = pa2.getX(i), zz = pa2.getZ(i), a0 = Math.atan2(zz, xx), yy = pa2.getY(i), k = 1 + 0.06 * Math.sin(a0 * 7 + yy * 3) * Math.min(1, yy * 2); pa2.setXYZ(i, xx * k, yy, zz * k); } sk.geometry.computeVertexNormals();
           const fl2 = new Mesh(tm_moundG(0.57, 17, 16, true), new MeshStandardMaterial({ color: 0xf4efe2, roughness: 1 })); fl2.scale.set(1, 0.42, 1); fl2.position.set(cx - 1.6, y + 1.0, cz + 1.2); g.add(fl2); }
       }
@@ -4259,7 +4259,7 @@
             PPK.crowd(stat, [[kx + 1.15, kz, -HP]], { y: FL, s: 1.5, pose: "stand", kind: "levi", robe: ROBE, tone: () => 2, name: "lechemKneader" });
             (ctx2.shared.stations || (ctx2.shared.stations = [])).push({ kind: "knead", name: "lechemKneaderLive", x: kx + 0.98, y: FL, z: kz, yaw: -HP, stat, tool: dg, robe: ROBE, rosh: true, sc: 1.5 / 1.4, n: 48 }); }
           for (const [jx, jz, top] of [[bx - 2.5, bz + 1.5, flour], [bx - 1.6, bz + 2.0, null]]) {   // a jar of fine flour, a jar of warm water
-            H2.lathe(KN, [[0.22, 0], [0.4, 0.45], [0.42, 0.9], [0.3, 1.2], [0.33, 1.3]], clay, jx, FL, jz, 36);
+            H2.lathe(KN, tm_vkCurve([[0.22, 0], [0.4, 0.45], [0.42, 0.9], [0.3, 1.2], [0.33, 1.3]]), clay, jx, FL, jz, 36);
             if (top) H2.cyl(KN, 0.3, 0.3, 0.05, top, jx, FL + 1.18, jz, 14);
           }
           const ring1 = new TorusGeometry(0.4, 0.035, 6, 20), net = new MeshStandardMaterial({ color: 0xcdbb94, roughness: 1, transparent: true, opacity: 0.55, side: DoubleSide });

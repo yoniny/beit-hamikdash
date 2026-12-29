@@ -75,7 +75,7 @@
     const yawTo = (x, z, px, pz) => Math.atan2(px - x, pz - z);
     // ---- the vessels (a profile turned round the vertical: [radius, height] from the bottom)
     const lathe = (pts, seg) => new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), seg || 28);
-    const bowlG = (r, h) => lathe([[0, 0], [r * 0.55, 0], [r * 0.62, 0.012], [r * 0.9, h * 0.55], [r, h], [r * 0.97, h], [r * 0.86, h * 0.55], [r * 0.5, 0.025], [0, 0.025]]);
+    const bowlG = (r, h) => tm_vkSpin([[0.002, 0], [r * 0.5, 0], [r * 0.6, 0.009], [r * 0.78, h * 0.27], [r * 0.91, h * 0.58], [r * 0.985, h * 0.94], [r * 0.995, h * 0.995], [r * 0.978, h], [r * 0.955, h * 0.94], [r * 0.875, h * 0.58], [r * 0.73, h * 0.29], [r * 0.5, 0.025], [0.002, 0.025]], 44, 4);   // JUG_702: קערות מעוגלות
     // ---- המידות: השולחן (גובה הדף, אורכו ורחבו), הכירה, התנור, הכלים
     const TT = 1.6, TW = 3.2, TD = 1.1, PAN_Y = 1.45, OVEN_H = 1.5;
     const R_KLI = 0.2, R_MIX = 0.26, R_BSK = 0.24;
@@ -92,7 +92,7 @@
       // הכירה: קערת נחושת רחבה על שלוש רגליים, הגחלים בתוכה; המחבת והמרחשת על שפתה (PAN_Y)
       D.brazier = new Group(); G.add(D.brazier);
       { const bm = copperM.clone(), by = PAN_Y - 0.25; bm.side = DoubleSide;
-        const b = mk(lathe([[0, 0], [0.22, 0], [0.4, 0.12], [0.46, 0.24], [0.48, 0.25], [0.45, 0.25], [0.38, 0.13], [0.21, 0.02], [0, 0.02]], 28), bm, D.brazier); b.position.y = by;
+        const b = mk(lathe(tm_vkCurve([[0, 0], [0.22, 0], [0.4, 0.12], [0.46, 0.24], [0.48, 0.25], [0.45, 0.25], [0.38, 0.13], [0.21, 0.02], [0, 0.02]]), 28), bm, D.brazier); b.position.y = by;
         // (כל רגל מתחת לקרקעית הקערה - r 0.24, ראשה בתוך הדופן - אל הרצפה, r 0.42; כף קטנה תחתיה; טבעת ביניהן)
         const top = (a) => new Vector3(Math.cos(a) * 0.24, by + 0.03, Math.sin(a) * 0.24), bot = (a) => new Vector3(Math.cos(a) * 0.42, 0.02, Math.sin(a) * 0.42);
         for (let k = 0; k < 3; k++) {
@@ -116,7 +116,7 @@
       // הכלים: סל הסלת של כסף (״קלתות של כסף״), כד השמן (לוג), כד המים, קערת הבלילה, כלי השרת (זהב), מחתת הלבונה, הכלי של הקמץ
       const fillOf = (r, m) => { const f = mk(new CylinderGeometry(r, r * 0.8, 1, 24), m); f.visible = false; return f; };
       D.basket = mk(bowlG(R_BSK, 0.17), silverM); D.basketFill = mk(tm_fillG(0.2, 0.15, 2), flourM, D.basket);   /* LUMP_702: פנים גבשושיים (עד כאן דסקה חלקה) */ D.basketFill.visible = false;
-      const jug = (m) => { const g = new Group(); G.add(g); mk(lathe([[0, 0], [0.07, 0], [0.1, 0.09], [0.09, 0.17], [0.045, 0.22], [0.05, JUG_MOUTH], [0.042, JUG_MOUTH], [0.036, 0.22], [0, 0.22]]), m, g); return g; };
+      const jug = (m) => { const g = new Group(); G.add(g); mk(tm_vkSpin([[0.002, 0], [0.062, 0.001], [0.074, 0.012], [0.092, 0.05], [0.1, 0.095], [0.094, 0.14], [0.072, 0.18], [0.049, 0.208], [0.044, 0.23], [0.048, JUG_MOUTH - 0.012], [0.054, JUG_MOUTH - 0.002], [0.05, JUG_MOUTH], [0.042, JUG_MOUTH - 0.01], [0.037, 0.225], [0.002, 0.215]], 40, 4), m, g); return g; };   // JUG_702: כרס וצוואר מעוגלים (עד כאן שבירות, והכד נראה מצולע)
       D.jug = jug(copperM); D.wjug = jug(clayM);
       D.mixer = mk(bowlG(R_MIX, 0.15), copperM); D.mixFill = mk(tm_fillG(0.21, 0.15, 5), flourM, D.mixer); D.mixFill.visible = false;
       const frG = [1, 2, 3, 4].map((k) => tm_lumpG(0.0185, k * 5)), crG = [1, 2, 3].map((k) => tm_lumpG(0.027, k * 7).scale(1, 0.5, 0.8)), crM = std(0xd8b46c, { roughness: 0.85 });   // LUMP_702: לבונה, ופתיתים

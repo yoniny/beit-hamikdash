@@ -358,7 +358,7 @@
     for (const y of Q) for (const t of T) { const e = Math.min(t, Math.PI - t) * 0.8, d = Math.min(e, y, 3 - y), rim = 0.048 * sm(0, 0.025, d) * (1 - sm(0.12, 0.155, d)), rib = 0.05 * (1 - sm(0.03, 0.1, Math.abs(t - Math.PI / 2))) * sm(0.15, 0.2, d), r = 0.8 + rim + rib; P.push(r * Math.sin(t), y * (1 - 0.055 * Math.pow(Math.cos(t), 4)), r * Math.cos(t)); }
     for (let j = 0; j < Q.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + n; I.push(a, a + 1, b, a + 1, b + 1, b); }
     const shell = new BufferGeometry(); shell.setAttribute("position", new Float32BufferAttribute(P, 3)); shell.setAttribute("uv", new Float32BufferAttribute(P.filter((_, k) => k % 3 !== 0).map((v) => v / 2), 2)); shell.setIndex(I); shell.computeVertexNormals();
-    const boss = new LatheGeometry([[0.24, 0], [0.245, 0.03], [0.2, 0.05], [0.17, 0.045], [0.1, 0.14], [0.03, 0.2], [0.001, 0.205]].map(([r, y]) => new Vector2(r, y)), 16); boss.rotateZ(-Math.PI / 2); boss.translate(0.845, 1.75, 0);
+    const boss = new LatheGeometry(tm_vkCurve([[0.24, 0], [0.245, 0.03], [0.2, 0.05], [0.17, 0.045], [0.1, 0.14], [0.03, 0.2], [0.001, 0.205]]).map(([r, y]) => new Vector2(r, y)), 26); boss.rotateZ(-Math.PI / 2); boss.translate(0.845, 1.75, 0);
     return mergeGeometries([shell, boss]);
   }
   // Gold vessels (10:21 "וכל כלי בית יער הלבנון זהב סגור"; "וכל כלי משקה המלך שלמה זהב"): a jug, a goblet, a bowl and a plate (lathe
@@ -896,7 +896,7 @@
     const cup = (h) => lathe([[0, 0], [0.026, 0], [0.026, h * 0.3], [0.042, h * 0.6], [0.068, h * 0.92], [0.076, h], [0.06, h], [0.034, h * 0.7], [0.018, h * 0.42], [0, h * 0.4]], 10);
     const knob = (h, r) => { const g = new SphereGeometry(1, 10, 7); g.scale(r * O, h / 2, r * O); g.translate(0, h / 2, 0); return g; };
     const flower = (h, sc = 1) => {
-      const g = lathe([[0, 0], [0.04 * sc, 0], [0.042 * sc, h * 0.4], [0.082 * sc, h * 0.8], [0.105 * sc, h], [0.09 * sc, h], [0.062 * sc, h * 0.78], [0.044 * sc, h * 0.5], [0, h * 0.48]], 18);
+      const g = lathe(tm_vkCurve([[0, 0], [0.04 * sc, 0], [0.042 * sc, h * 0.4], [0.082 * sc, h * 0.8], [0.105 * sc, h], [0.09 * sc, h], [0.062 * sc, h * 0.78], [0.044 * sc, h * 0.5], [0, h * 0.48]]), 26);
       const p = g.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = Math.min(1, Math.max(0, (y / h - 0.35) / 0.65)), c = Math.cos(6 * Math.atan2(x, z));

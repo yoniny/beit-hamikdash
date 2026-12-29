@@ -48,10 +48,9 @@
     return tm_vkLoft((r) => U.map((c) => [c[0] * r, c[1] * r, c[0], c[1]]), (r) => r, prof, o);
   }
   // SPIN_702: כלי עגול שקו הכרס, הצוואר והשפה שלו מעוגל ברצף (עד כאן - שמונה או תשע שבירות, ועשרים צלעות סביב שנראו מקרוב)
-  function tm_vkSpin(prof, seg, n) {
-    const c = new CatmullRomCurve3(prof.map((p) => new Vector3(p[0], p[1], 0)), false, "centripetal"), P = c.getPoints((n || 4) * (prof.length - 1)).map((v) => new Vector2(Math.max(0, v.x), v.y));
-    return new LatheGeometry(P, seg || 40);
-  }
+  // tm_vkCurve - אותו קו מעוגל, כרשימת [רדיוס, גובה] (לכלי שנבנה ב־lathe של המודל)
+  function tm_vkCurve(prof, n) { return new CatmullRomCurve3(prof.map((p) => new Vector3(p[0], p[1], 0)), false, "centripetal").getPoints((n || 4) * (prof.length - 1)).map((v) => [Math.max(0, v.x), v.y]); }
+  function tm_vkSpin(prof, seg, n) { return new LatheGeometry(tm_vkCurve(prof, n).map((q) => new Vector2(q[0], q[1])), seg || 40); }
   // אחרי עיוות של גוף עגול: נורמלים מחושבים מחדש, בלי קו במקום שבו הגוף נסגר על עצמו
   function tm_spinNormals(g) {
     g.computeVertexNormals(); const S = g.parameters && g.parameters.segments, n = g.parameters && g.parameters.points.length, N = g.attributes.normal; if (!S) return g;

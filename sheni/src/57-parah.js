@@ -71,9 +71,9 @@
     const mk = (geo, m, par) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; (par || G).add(o); return o; };
     const woodW = ctx2.M.cedar.clone(), leafM = tm_propM(); woodW.color.set(0xe2c39a);   // PROPS_702 (shared/frag/props-kit.js): עץ בהיר בסיביו; וגופים שצבעם בקודקודיהם
     const lathe = (pts, seg) => new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), seg || 18);
-    const jarG = lathe([[0.001, 0], [0.26, 0], [0.36, 0.25], [0.4, 0.6], [0.36, 0.95], [0.26, 1.12], [0.24, 1.22], [0.29, 1.28], [0.27, 1.32]]);
-    const cupG = lathe([[0.001, 0], [0.07, 0], [0.085, 0.04], [0.1, 0.2], [0.09, 0.21], [0.075, 0.06], [0.001, 0.06]], 14);
-    const basinG = lathe([[0.001, 0], [0.3, 0], [0.42, 0.1], [0.5, 0.32], [0.46, 0.33], [0.36, 0.12], [0.001, 0.12]], 18);
+    const jarG = lathe(tm_vkCurve([[0.001, 0], [0.26, 0], [0.36, 0.25], [0.4, 0.6], [0.36, 0.95], [0.26, 1.12], [0.24, 1.22], [0.29, 1.28], [0.27, 1.32]]));
+    const cupG = lathe(tm_vkCurve([[0.001, 0], [0.07, 0], [0.085, 0.04], [0.1, 0.2], [0.09, 0.21], [0.075, 0.06], [0.001, 0.06]]), 26);
+    const basinG = lathe(tm_vkCurve([[0.001, 0], [0.3, 0], [0.42, 0.1], [0.5, 0.32], [0.46, 0.33], [0.36, 0.12], [0.001, 0.12]]), 26);
     // a thin rod from A to B (a rope, a stick, a line)
     const _w = new Vector3();
     const rod = (r, m, par) => { const o = mk(new CylinderGeometry(r, r, 1, 6), m, par); o.castShadow = false; return o; };
