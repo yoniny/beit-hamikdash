@@ -109,9 +109,9 @@
       // התנור: ״ותנור של מקדש של מתכת היה״ - רחב למטה וצר למעלה, פתוח מלמעלה, פתח קטן לאש בתחתיתו
       D.oven = new Group(); G.add(D.oven);
       { const om = std(0x5b4636, { metalness: 0.55, roughness: 0.55 }); om.side = DoubleSide; const H = OVEN_H;
-        mk(lathe([[0.56, 0], [0.55, 0.27 * H], [0.48, 0.63 * H], [0.36, 0.92 * H], [0.3, H], [0.27, H], [0.33, 0.91 * H], [0.45, 0.63 * H], [0.52, 0.27 * H], [0.53, 0]], 30), om, D.oven);
+        mk(lathe(tm_vkCurve([[0.56, 0], [0.558, 0.1 * H], [0.55, 0.27 * H], [0.48, 0.63 * H], [0.36, 0.92 * H], [0.3, H]], 5).concat(tm_vkCurve([[0.27, H], [0.33, 0.91 * H], [0.45, 0.63 * H], [0.52, 0.27 * H], [0.53, 0]], 4)), 56), om, D.oven);
         const r = mk(new TorusGeometry(0.285, 0.025, 8, 24), om, D.oven); r.rotation.x = Math.PI / 2; r.position.y = H;
-        const door = mk(new PlaneGeometry(0.24, 0.2), std(0x110b08, { roughness: 1, emissive: 0xff5a10, emissiveIntensity: 0.55 }), D.oven); door.position.set(0, 0.16, 0.565); door.rotation.x = -0.03;
+const door = tm_ovenMouth(0.556, 0.27, 0.27, om); door.position.set(0, 0.05, 0.554); D.oven.add(door);   // MOUTH_702
         const c = mk(tm_emberRound(0.45, 46, 0.06, 73, 0.06), tm_emberMat(false, true), D.oven); c.position.y = 0.05; }
       // הכלים: סל הסלת של כסף (״קלתות של כסף״), כד השמן (לוג), כד המים, קערת הבלילה, כלי השרת (זהב), מחתת הלבונה, הכלי של הקמץ
       const fillOf = (r, m) => { const f = mk(new CylinderGeometry(r, r * 0.8, 1, 24), m); f.visible = false; return f; };

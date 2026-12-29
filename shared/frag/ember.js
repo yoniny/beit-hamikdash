@@ -126,4 +126,19 @@ float kNs( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2
     const C = []; for (let i = 0; i < p.count; i++) { const y = Y[n - Math.floor(i / 2)], b = tm_sm(0.6, 4.2, y); C.push(0.60 + 0.38 * b, 0.64 + 0.34 * b, 0.71 + 0.28 * b); } g.setAttribute("color", new Float32BufferAttribute(C, 3));
     p.needsUpdate = u.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); return g;
   }
+  // MOUTH_702 (29.12.2026): פתח ההסקה של תנור או של כיריים - קשת בדופן, שפה סביבה, ובפנים גחלים ואפר, כהה למעלה (עד כאן ריבוע כתום או תיבה שחורה). R - רדיוס הדופן במקום הפתח (0 - ישרה), w, h - הפתח,
+  // clay - חומר השפה ← Group: ראשיתו באמצע סף הפתח, על פני הדופן, והוא פונה אל ‎+z
+  function tm_ovenMouth(R, w, h, clay) {
+    if (!tm_ovenMouth.M) {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d"); let q = 4711; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; const gr = x.createLinearGradient(0, 128, 0, 0); for (const [t, c] of [[0, "#d9702a"], [0.16, "#a83a10"], [0.4, "#4a1808"], [0.72, "#1a0a06"], [1, "#0c0605"]]) gr.addColorStop(t, c); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 70; i++) { const u = r(), X = r() * 128, Y = 126 - u * u * 46, a = 4 + r() * 7, b = 3 + r() * 4; x.fillStyle = r() < 0.4 ? "#ffb35c" : "#ff7a26"; x.beginPath(); x.ellipse(X, Y + 1.6, a + 1, b + 1, r() * 3, 0, 6.3); x.fill(); x.fillStyle = ["#2b1a14", "#5c4a42", "#8d827a", "#3a221a"][Math.floor(r() * 4)]; x.beginPath(); x.ellipse(X, Y, a, b * 0.86, r() * 3, 0, 6.3); x.fill(); }
+      const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; tm_ovenMouth.M = new MeshStandardMaterial({ color: 0x9a9a9a, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.75, roughness: 1 });
+    }
+    const G = new Group(), at = (x, y, d) => { if (!R) return [x, y, d]; const a = x / R; return [Math.sin(a) * (R + d), y, Math.cos(a) * (R + d) - R]; }, hw = w / 2, top = (x) => h - hw + Math.sqrt(Math.max(0, hw * hw - x * x)), P = [], U = [], I = [], N = 14;
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= 8; j++) { const x = -hw * Math.cos(i / N * Math.PI), y = j / 8 * top(x); P.push(...at(x, y, Math.min(0.012, w * 0.03))); U.push(x / w + 0.5, y / h); if (i < N && j < 8) { const a = i * 9 + j, b = a + 9; I.push(a, b, a + 1, a + 1, b, b + 1); } }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); G.add(new Mesh(g, tm_ovenMouth.M));
+    const L = [], rr = w * 0.085; L.push([-hw - rr * 0.4, 0], [-hw - rr * 0.4, (h - hw) * 0.55]); for (let i = 0; i <= 8; i++) { const a = Math.PI * (1 - i / 8); L.push([Math.cos(a) * (hw + rr * 0.4), h - hw + Math.sin(a) * (hw + rr * 0.4)]); } L.push([hw + rr * 0.4, (h - hw) * 0.55], [hw + rr * 0.4, 0]);
+    const rim = new Mesh(tm_vkTube(L.map(([x, y]) => at(x, y, rr * 0.25)), rr, { seg: 40, rad: 10 }), clay), sill = new Mesh(tm_vkTube([-1, -0.5, 0, 0.5, 1].map((u) => at(u * (hw + rr), 0, rr * 0.35)), rr * 0.8, { seg: 12, rad: 8 }), clay); if (clay.vertexColors) for (const m of [rim, sill]) m.geometry.setAttribute("color", new Float32BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 3).fill(0.82), 3));
+    for (const m of [rim, sill]) { m.castShadow = m.receiveShadow = true; G.add(m); } return G;
+  }
   // ===== EMBER_702 END

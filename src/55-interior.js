@@ -3173,12 +3173,7 @@
       // עליה היו מקטירין קטרת שלפני לפנים"; Yoma 54b "ושתיה היתה נקראת. תנא: שממנה הושתת העולם"; the Gemara 53b on "משניטל": "רבי יהודה
       // (בן לקיש) אומר: ארון במקומו נגנז" (Rambam 4:1: Josiah hid it in the place Solomon had built). So the model keeps the ark ON the stone
       // (its height three fingers = 0.125, ROCK_H 0.12), and the stone is not bared while the ark stands (no incense on it).
-      const rockShape = new Shape();
-      [[-0.75, -1.5], [0.8, -1.5], [1, -1.2], [1, 1.3], [0.7, 1.5], [-0.8, 1.5], [-1, 1.1], [-1, -1.25]]
-        .forEach(([px, pz], i) => i ? rockShape.lineTo(px, -pz) : rockShape.moveTo(px, -pz));   // shape y = -z (as the devir posts below)
-      rockShape.closePath();
-      const rockGeo = new ExtrudeGeometry(rockShape, { depth: ROCK_H, bevelEnabled: false });
-      rockGeo.rotateX(-Math.PI / 2);     // extrusion -> +y (0..ROCK_H)
+      const rockGeo = tm_shetiyaG([[-0.75, -1.5], [0.8, -1.5], [1, -1.2], [1, 1.3], [0.7, 1.5], [-0.8, 1.5], [-1, 1.1], [-1, -1.25]], ROCK_H);   // SHETIYA_702: סלע ששפתו שחוקה (rock-kit)
       // ARK_PLACE_D (fix-d, 22.11.2026 - the user's decisions 131 ג and 137): THE ARK'S PLACE IN THE DEVIR - two readings, the row "מקום
       // הארון בקודש הקדשים" (ctx.shared.arkPlace.set("middle" | "west")). "middle" (the default) - the Yerushalmi, Bava Batra 6:2 (book 172
       // line 187): "ארון עומד באמצע וחולק הבית עשר אמות לכל רוח"; Rashi Yoma 21a (2157 line 711): "כשניתן באמצע בית הכפורת". "west" - the

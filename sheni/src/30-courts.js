@@ -2693,7 +2693,7 @@
           ov.geometry.setAttribute("color", new BufferAttribute(col, 3));
           ov.position.set(ovX, y, ovZ); g.add(ov);
           // the vent at its foot, toward the room, glowing (the draught of the fire)
-          const vy = Math.atan2(cx - ovX, cz - ovZ), vent = new Mesh(new BoxGeometry(0.42, 0.3, 0.12), darkMat); vent.position.set(ovX + Math.sin(vy) * 1.05, y + 0.16, ovZ + Math.cos(vy) * 1.05); vent.rotation.y = vy; g.add(vent);
+          const vy = Math.atan2(cx - ovX, cz - ovZ), vent = tm_ovenMouth(1.07, 0.5, 0.46, ovClay); vent.position.set(ovX + Math.sin(vy) * 1.055, y + 0.03, ovZ + Math.cos(vy) * 1.055); vent.rotation.y = vy; g.add(vent);   // MOUTH_702
           const vg = new Mesh(new BoxGeometry(0.3, 0.18, 0.04), ember); vg.position.set(ovX + Math.sin(vy) * 1.115, y + 0.15, ovZ + Math.cos(vy) * 1.115); vg.rotation.y = vy; g.add(vg);
           coalsOn(g, 0.8, 100, 0.12, 23, 0.062, ovX, y + 0.07, ovZ);   // COALS_ROUND_702: גחלים לוחשות, כבשאר המדורות (עד כאן אבנים אדומות על עיגול ורוד)
         }
@@ -2722,7 +2722,7 @@
         const brickM = new MeshStandardMaterial({ color: 0xffffff, map: brickTex, roughness: 0.95 });
         const sx = cx + 0.9, sz = cz + 1.3, STH = 1.45;
         H2.box(g, 1.15, STH, 1.1, brickM, sx, y, sz);                                            // the stove
-        H2.box(g, 0.06, 0.42, 0.62, darkMat, sx - 0.56, y + 0.26, sz);                           // its fire's mouth, to the room
+        { const mo = tm_ovenMouth(0, 0.66, 0.6, brickM); mo.position.set(sx - 0.576, y + 0.13, sz); mo.rotation.y = -HP; g.add(mo); }                           // its fire's mouth, to the room   // MOUTH_702
         // CHAV_STOVE_702 (29.12.2026): בפי הכיריים גחלים של ממש, בולי עץ חרוכים ביניהן, ולהבות חיות כבשאר המדורות (עד כאן קופסה כתומה ושלושה חרוטים)
         { const eb = new Mesh(tm_vkCoals(0.3, 0.56, 0.1, 34, 5), tm_emberMat(false, true)); eb.position.set(sx - 0.66, y + 0.02, sz); g.add(eb);
           for (const [dz, a0] of [[-0.12, 0.25], [0.13, -0.2]]) { const lg = tm_charLog(new Mesh(new CylinderGeometry(0.045, 0.052, 0.62, 10), darkMat)); lg.rotation.set(0, a0, HP - 0.18); lg.position.set(sx - 0.68, y + 0.16, sz + dz); g.add(lg); }
@@ -4173,9 +4173,9 @@
         // hole at its foot, and the two loaves in their pierced moulds side by side in its mouth
         const ox = bx + 2.6, oz = bz + 1.1, OY = FL + 0.3;
         H2.cyl(LG, 2.0, 2.05, 0.3, M2.stoneSmooth, ox, FL, oz, 28);
-        H2.lathe(LG, [[1.85, 0], [1.62, 2.3], [1.42, 2.3], [1.5, 0.45], [0, 0.45]], metal, ox, OY, oz, 32);
+        H2.lathe(LG, [[1.84, 0], [1.88, 0.05], [1.85, 0.12], [1.82, 0.5], [1.75, 1.1], [1.66, 1.8], [1.62, 2.18], [1.67, 2.24], [1.66, 2.32], [1.58, 2.36], [1.46, 2.34], [1.42, 2.26], [1.44, 1.6], [1.5, 0.45], [0, 0.45]], metal, ox, OY, oz, 60);   // MOUTH_702: דופן ושפה מעוגלות
         emberUV(H2.cyl(LG, 1.45, 1.45, 0.08, ember, ox, OY + 0.46, oz, 24)); coalsOn(LG, 1.43, 260, 0.12, 59, 0.074, ox, OY + 0.54, oz);
-        { const hole = new Mesh(new BoxGeometry(0.12, 0.5, 0.62), darkMat); hole.position.set(ox - 1.78, OY + 0.32, oz); LG.add(hole); }
+        { const mo = tm_ovenMouth(1.83, 0.7, 0.66, metal); mo.position.set(ox - 1.835, OY + 0.05, oz); mo.rotation.set(0, -HP, -0.1, "YXZ"); LG.add(mo); }   // MOUTH_702
         ctx2.shared.ovenFire = { x: ox, y: OY + 0.5, z: oz };
         for (const s of [-1, 1]) { mould(LG, pierced, ox + s * 0.5, OY + 1.25, oz, 0); loaf(LG, crust, ox + s * 0.5, OY + 1.25, oz, 0); }
         // the table by the north wall: the first mould, the loaf in it still dough, and the third, with the loaf drawn out

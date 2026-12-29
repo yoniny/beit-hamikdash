@@ -693,7 +693,7 @@
       };
       // a full sack: its belly sags a little, tied at the neck with a cord, the mouth gathered above it
       const sack = (x, y, z, k, rot) => {
-        const G2 = new LatheGeometry([[0, 0], [0.34, 0.02], [0.46, 0.18], [0.48, 0.5], [0.42, 0.85], [0.26, 1.05], [0.12, 1.12], [0.1, 1.16], [0.18, 1.3], [0.08, 1.34], [0, 1.33]].map(([r, h]) => new Vector2(r * k, h * k)), 18);
+        const G2 = new LatheGeometry(tm_vkCurve([[0, 0], [0.34, 0.02], [0.46, 0.18], [0.48, 0.5], [0.42, 0.85], [0.26, 1.05], [0.12, 1.12], [0.1, 1.16], [0.18, 1.3], [0.08, 1.34], [0, 1.33]].map(([r, h]) => [r * k, h * k]), 4).map(([r, h]) => new Vector2(r, h)), 36);
         const P = G2.attributes.position; for (let i = 0; i < P.count; i++) { const px = P.getX(i), py = P.getY(i), pz = P.getZ(i), f = 1 + 0.06 * lkNoise(px * 3, py * 2, pz * 3) * Math.min(1, py / (0.3 * k)); P.setXYZ(i, px * f, py, pz * f * 0.85); } G2.computeVertexNormals();
         const m = new Mesh(G2, LM2.sack); m.position.set(x, y, z); m.rotation.y = rot || 0; m.castShadow = m.receiveShadow = true; g.add(m);
         const tie = new Mesh(new TorusGeometry(0.11 * k, 0.022 * k, 6, 16), LM2.rope); tie.rotation.x = Math.PI / 2; tie.position.set(x, y + 1.15 * k, z); g.add(tie);
@@ -749,7 +749,7 @@
             tm_put(par, tm_benchG(2.7, 1.26, 0.5), M2.cedar, 0, 0, 0); tm_put(par, tm_pillowG(1.16, 0.26, 2.6, 3), LMAT.wool, 0, 0.49, 0); tm_put(par, tm_pillowG(0.86, 0.24, 0.52, 7), LMAT.wool, 0, 0.7, 0.98);
             const bl = new MeshStandardMaterial({ color: 0x7a5a44, roughness: 1, map: tm_clothTex() }); tm_put(par, tm_foldG(1.02, 0.24, 0.6, 4, 5), bl, 0, 0.72, -0.9);
           }
-          benchAt(cx - 1.4, zM + s * 1.6, 2.4, 0.5, yF);
+          tm_put(g, tm_benchG(2.4, 0.5, 0.95), M2.cedar, cx - 4.6, yF, zM - s * 0.5);   // הספסל לאורך הקיר המערבי (עד כאן נכנס אל התיבות)
         } else {   // terumah and ma'aser: jars of oil and wine, full sacks, a heap of grain
           for (let i = 0; i < 9; i++) jar(cx - 4.3 + i * 1.05, yF, zB - s * 0.6, 0.9 + 0.08 * Math.sin(i * 2.3));
           for (let i = 0; i < 5; i++) sack(cx - 3.8 + i * 0.95, yF, zM + s * 0.4, 0.95 + 0.06 * Math.cos(i * 1.7), i * 0.7);

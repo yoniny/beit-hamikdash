@@ -68,6 +68,16 @@
     for (let i = 1; i < NR; i++) for (let k = 0; k < NA; k++) { const a = 1 + (i - 1) * NA + k, b = 1 + (i - 1) * NA + (k + 1) % NA, c = a + NA, d = b + NA; if (i & 1) I.push(a, b, d, a, d, c); else I.push(a, b, c, b, d, c); }
     const gg = new BufferGeometry(); gg.setAttribute("position", new Float32BufferAttribute(P, 3)); gg.setAttribute("uv", new Float32BufferAttribute(U, 2)); gg.setIndex(I); gg.computeVertexNormals(); return gg;
   }
+  // SHETIYA_702 (29.12.2026): אבן השתייה - סלע טבעי נמוך. אותו קו מתאר ואותו גובה (״גבוהה מן הארץ שלש אצבעות״, יומא ה, ב), אבל שפתו שחוקה, מעוגלת ולא ישרה, ופניו גליים מעט סביב האמצע (עד כאן לוח בעל שמונה צלעות חדות).
+  // P - נקודות המתאר [x, z], H - הגובה. באמצע (מקום הארון או המחתה) פניו בגובה H בדיוק
+  function tm_shetiyaG(P, H) {
+    const n = P.length, N = 120, rad = (a) => { const dx = Math.cos(a), dz = Math.sin(a); let r = 9; for (let i = 0; i < n; i++) { const A = P[i], B = P[(i + 1) % n], ex = B[0] - A[0], ez = B[1] - A[1], den = dx * ez - dz * ex; if (Math.abs(den) < 1e-6) continue; const t = (A[0] * ez - A[1] * ex) / den, u = (A[0] * dz - A[1] * dx) / den; if (t > 0 && u >= -1e-4 && u <= 1.0001) r = Math.min(r, t); } return r; };
+    const R0 = [], R = []; for (let i = 0; i < N; i++) R0.push(rad(i / N * Math.PI * 2)); for (let i = 0; i < N; i++) { let s = 0; for (let k = -4; k <= 4; k++) s += R0[(i + k + N) % N]; const a = i / N * Math.PI * 2; R.push(s / 9 * (1 + 0.022 * Math.sin(a * 5 + 1.3) * Math.cos(a * 3 + 0.4) + 0.014 * Math.sin(a * 17 + 2.1 * Math.sin(a * 4)))); }
+    const pos = [], uv = [], idx = [], L = [[1.012, 0], [1, 0.22], [0.985, 0.5], [0.955, 0.74], [0.9, 0.9], [0.82, 0.97], [0.68, 1], [0.45, 1], [0.2, 1]];
+    L.forEach(([t, h], j) => { for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, c = Math.cos(a), z0 = Math.sin(a), nn = tm_rockN(c * 4.3, j * 0.5, z0 * 4.3), edge = j > 0 && j < 6, r = R[i] * (edge ? 1 - (1 - t) * (0.75 + 0.55 * nn) : t), y = H * (edge ? Math.min(1, h * (0.94 + 0.16 * nn)) : h); pos.push(c * r, y, z0 * r); uv.push(c * r, -z0 * r); } });
+    const M = L.length; for (let j = 0; j < M - 1; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + (i + 1) % N, c = a + N, d = b + N; idx.push(a, c, b, b, c, d); } const k = pos.length / 3; pos.push(0, H, 0); uv.push(0, 0); for (let i = 0; i < N; i++) idx.push((M - 1) * N + i, k, (M - 1) * N + (i + 1) % N);
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
   function tm_rockMat(c, o) { const T = tm_rockTex(); return new MeshStandardMaterial(Object.assign({ color: c, roughness: 0.96, metalness: 0, map: T.map, bumpMap: T.bump, bumpScale: 2.6 }, o || {})); }
   // PLANT_702 (יוני, 28.12.2026, 11:27: ״לא מספיק - לא השיח ולא האבנים״): צמחים של מעיין בהרי ירושלים, בגוני ירוק טבעיים. לכל עלה שתי פאות באותו נורמל, כלפי מעלה - עלה דק מעביר
   // אור, ולכן הצד התחתון אינו שחור. שיח: כמה אונות של אשכולות עלים (nat_leaves, nature.js), כהות מלמטה ומבפנים. שרך: כף מצוירת, עלעל אחרי עלעל. סוף ועשב: להבים דקים שנכפפים
