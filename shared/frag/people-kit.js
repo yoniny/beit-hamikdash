@@ -832,6 +832,8 @@
       const near = new Group(), mid = new Group(), far = new Group(), anchor = new Group();
       const mk = (g, m, c) => { const im = new InstancedMesh(g, m, c || n); im.castShadow = false; im.receiveShadow = true; im.userData.noPick = true; if (o.name) im.name = o.name; return im; };   // (PEOPLE_KIT_205: no figure casts a shadow)
       const cloth = mk(G.cloth, mCl0), skin = G.skin ? mk(G.skin, mSkin) : null, head = mk(G.head, mSkin), hairs = G.hair.map((g) => mk(g, mHairA)), cnt = hairs.map(() => 0), fm = mk(G.far, mFar);   // FACE_E: head (and the hair's texture)
+      // CLOTH_TINT_702 (סריקת ההדגמות, C-049: ״כל שורה בצבע בגד אחד - נראה כמו מסדר ולא כמו קהל״): o.tint(i) - צבע הבגד של הדמות ה־i (כפל הצבע שבחומר); o.vary - כמה הגבהים שונים זה מזה
+      const tC = typeof o.tint === "function" ? (() => { const b = new Color(o.robe); return pts.map((_, i) => { const a = new Color(o.tint(i)); return new Color(a.r / Math.max(b.r, 0.004), a.g / Math.max(b.g, 0.004), a.b / Math.max(b.b, 0.004)); }); })() : null;
       const mCl = mk(G.mid.cloth, mCl0), mSk = mk(G.mid.skin, mSkin), mHr = mk(G.mid.hair, mHair);
       // SHAVED_603 (יוני: ״המצורעים תוסיף מצורע מגולח״; ״יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו״, ויקרא יד, ט): o.shaved - בלי
       // שיער הראש, הזקן והגבות (כל השיער של הדמות הוא גוף אחד, והוא אינו מוצג)
@@ -853,11 +855,12 @@
       const slots = [];   // MUSICIANS_305: each figure's hair - its mesh and place there
       const M = [], SC = [], CS = [], CH = [];   // FACE_E: each figure's matrix, scale, skin's and hair's colours
       pts.forEach(([x, z, yaw, py], i) => {   // (ROUTE_CROWD_B2: an optional 4th - the figure's own height, for a crowd on sloping ground)
-        const big = o.big === i, j0 = big ? 0 : rnd(), s = o.s * (big ? 1.08 : o.exact ? 1 : 0.97 + j0 * 0.06), fw = o.fwd || 0;   // NAZIR_LOCKS_211: o.exact - the size and the turn as given
+        const big = o.big === i, j0 = big ? 0 : rnd(), s = o.s * (big ? 1.08 : o.exact ? 1 : o.vary ? 1 - o.vary + j0 * o.vary * 1.4 : 0.97 + j0 * 0.06), fw = o.fwd || 0;   // NAZIR_LOCKS_211: o.exact - the size and the turn as given
         const jy = (rnd() - 0.5) * (o.pose === "bench" ? 0.16 : 0.3);
         qt.setFromAxisAngle(up, yaw + (o.exact ? 0 : jy));
         m4.compose(ps.set(x + Math.sin(yaw) * fw, py != null ? py : o.y, z + Math.cos(yaw) * fw), qt, sc.set(s, s, s));
         for (const im of [cloth, skin, head, fm, mCl, mSk, mHr]) if (im) im.setMatrixAt(i, m4);
+        if (tC) for (const im of [cloth, mCl, fm]) im.setColorAt(i, tC[i]);   // CLOTH_TINT_702
         M[i] = m4.clone(); SC[i] = s;   // FACE_E: each figure's place, for `close`
         if (avN) { avN.setMatrixAt(i, m4); avD.setMatrixAt(i, m4); }   // AVNET_305
         if (tef) tef.setMatrixAt(i, m4);   // TEFILLIN_A2
@@ -947,7 +950,7 @@
         hk.setMatrixAt(hj, M[i]); hk.setColorAt(hj, CH[i]);
         sel.set(i, [j, sl[0], hj]);
         head.setMatrixAt(i, Z0); hairs[sl[0]].setMatrixAt(sl[1], Z0);
-        CL.cloth.setMatrixAt(j, M[i]); cloth.setMatrixAt(i, Z0);   // CLOTH_702
+        CL.cloth.setMatrixAt(j, M[i]); cloth.setMatrixAt(i, Z0); if (tC) CL.cloth.setColorAt(j, tC[i]);   // CLOTH_702, CLOTH_TINT_702
       };
       const flagAll = () => { for (const im of clAll.concat([head, cloth], hairs)) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } };
       const close = {
@@ -984,7 +987,7 @@
       const lodE = LOD[LOD.length - 1], allIm = [cloth, skin, fm, mCl, mSk, mHr].concat(avN ? [avN, avD] : [], tef ? [tef] : []).filter(Boolean);   // AVNET_305, TEFILLIN_A2
       let disposed = false;
       near.userData.crowd = {
-        lod: lodE,
+        lod: lodE, at: (i) => M[i], n,   // CLOTH_TINT_702: מקומה של דמות (להליכה של כל אחד לעצמו)
         // Removing scene children alone leaves their LOD entry (and sash-material subscription) alive. Release only this
         // crowd's instance buffers: its geometry, face textures and ordinary materials belong to the shared people cache.
         dispose() {

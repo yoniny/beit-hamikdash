@@ -708,7 +708,8 @@
       // on the ramp: ahead of him and to the east, looking back at his face; at the top - the salt and the fire
       const q = (tt) => TRK.priest(tt), rampAt = (tt, ahead, side, up) => { const p = q(tt), y = FL(p.x, p.z); return [V(p.x + side, y + up, p.z - ahead), V(p.x, y + 1.5, p.z)]; };
       const sd2 = [P.SALT[0] - P.SALTP[0], P.SALT[1] - P.SALTP[1]], sn = Math.hypot(...sd2), su = [sd2[0] / sn, sd2[1] / sn];
-      const salt = [V(P.SALT[0] + su[0] * 1.6 - su[1] * 1.2, TOP + 2.7, P.SALT[1] + su[1] * 1.6 + su[0] * 1.2), V(P.SALTP[0], TOP + 1.3, P.SALTP[1])];   // (beyond the heap: his face, his hand in it)
+      // SALT_SIDE_702 (סריקת ההדגמות, C-026): מן הצד, מצפון - הוא כפוף במותניים, ידו בערמה, והכלי בידו האחרת (עד כאן ממולו: גבו וכובעו בלבד, כמי ששוכב)
+      const salt = [V(P.SALTP[0] + su[0] * 0.2 + su[1] * 3.5 - su[0] * 0.5, TOP + 2.5, P.SALTP[1] + su[1] * 0.2 - su[0] * 3.5), V(P.SALTP[0] + su[0] * 0.5, TOP + 1.15, P.SALTP[1] + su[1] * 0.5)];
       const fire = [V(P.FIREP[0] - 1.2, TOP + 6.2, P.FIREP[1] + 6.4), V(P.FIREP[0] - 0.2, TOP + 1.1, P.FIREP[1] + 1.4)];   // (high, from the south: over the heap of ash - his way, the pyre, the throw)   // (from the south: his way from the salt to the pyre, his side and the throw)   // (south of him: his side, the pyre, the throw)
       const mx = (P.SALTP[0] + P.FIREP[0]) / 2, mz = (P.SALTP[1] + P.FIREP[1]) / 2, fireA = [V(mx - 1.2, TOP + 6.2, mz + 6.4), V(mx - 0.2, TOP + 1.1, mz + 1.4)];   // (the same eye, over his way's middle)
       const K = [], key = (tt, A) => K.push([tt, A[0], A[1]]);

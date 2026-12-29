@@ -5109,7 +5109,8 @@
     };
     const busy = () => {
       try {
-        if ((ctx.shared.demoStops || []).some((d) => d && !d.continuous && typeof d.running === "function" && d.running())) return true;
+        // ARAVAH_DAY_702: גם מצות ערבה (continuous) נחשבת הדגמה: היא בשמונה בבוקר. עד כאן, למי שהמודל אצלו לפי שעת המחשב, בלילה היא הוצגה בחושך ובשערים נעולים
+        if ((ctx.shared.demoStops || []).some((d) => d && typeof d.running === "function" && d.running())) return true;
         const T = ctx.shared.tour;
         return !!(T && typeof T.state === "function" && T.state().running);
       } catch (_) { return false; }

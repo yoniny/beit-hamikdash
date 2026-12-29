@@ -131,6 +131,9 @@
     // 1.9.1 (the user: "לשכת המצורעין אני רוצה לראות בור מים 40 סאה"): the podium and the pave have a hole for the pit in the lepers'
     // chamber (PIT, below); boxHole = a box with a rectangular shaft through it (four boxes around the shaft)
     const PIT = { x: 113.5, z: -47.5, w: 1.6 };
+    // PIT_HOLE_702 (הבדיקה של כל ההדגמות, 29.12.2026): לשכת המצורעים כולה, ובית הטבילה שבה, מוצגים שתי אמות וחצי צפונה (WARP.ROOMS), ורצפת עזרת הנשים אינה זזה שם. לכן הפתח שברצפה נשאר שתי אמות
+    // וחצי מדרום לבור - חור מרובע לפני בית הטבילה - והבור עצמו היה מכוסה באבני הרצפה, ומימיו לא נראו. הפתח נחתך עכשיו במקום שבו הבור מוצג
+    const PITF = (() => { const a = WARP.d(PIT.x, PIT.z), b = WARP.d(PIT.x, PIT.z, null, false, true); return { x: PIT.x + a[0] - b[0], z: PIT.z + a[1] - b[1] }; })();
     // FLOOR_SEAM_701 (יוני, 23.12.2026, על הכבש: ״לא נראה אחיד״; כך גם ברצפה): הרצפה בנויה מרצועות, ובקו שבין רצועה לרצועה הציצו הדפנות שלהן - שורות של
     // נקודות כהות מקיר אל קיר. עכשיו נבנה מכל דופן רק מה שבאמת נראה (trimBox): מה שפונה אל פתח. ומתחת לכל קו - רצועה צרה של אותה אבן, 0.003 אמה מתחת לפני
     // הרצפה (seamStrips), כדי שלא ייראה דבר גם אם נשאר סדק דק מן הדק. lines: { x, z0, z1 } - קו לאורך z; { z, x0, x1 } - קו לאורך x
@@ -218,7 +221,7 @@
       return made;
     };
     const boxHole = (parent, w, h, d, mat, cx, y, cz, hx, hz, hw, hd) => boxHoles(parent, w, h, d, mat, cx, y, cz, [{ x: hx, z: hz, w: hw, d: hd }]);
-    boxHole(g, 137.5, LV.EZN - 0.15, 140, M2.stone, (CO.eznW + CO.eznE + 2.5) / 2, 0, 0, PIT.x, PIT.z, PIT.w, PIT.w);   // CHEL_211: to the walls' outer faces (z ±70; 155 until 2.0.1)
+    boxHole(g, 137.5, LV.EZN - 0.15, 140, M2.stone, (CO.eznW + CO.eznE + 2.5) / 2, 0, 0, PITF.x, PITF.z, PIT.w, PIT.w);   // CHEL_211: to the walls' outer faces (z ±70; 155 until 2.0.1)
     ctx2.shared.boxHoles = boxHoles;   // KIYOR_PLACE_470: the ulam's steps cut round the laver's well (50-heichal.js)
     // CHAMBERS_EAST_N2 (fix-n2, 23.11.2026 - the user's decision, on the Rambam, Beit HaBechirah 5:17, book 337 line 92: "שמונה לשכות היו בעזרת
     // ישראל. שלש בצפון. ושלש בדרום"): the three chambers of the south - the salt, the Parvah, the Madichin - and the two of the Nikanor
@@ -302,7 +305,7 @@
     H2.box(g, 2.5, 0.15, 135, M2.pave, -94.75, 13.35, 0);
     H2.box(g, 135, 0.15, 2.5, M2.paveFine, 161, 5.85, -68.75);
     H2.box(g, 135, 0.15, 2.5, M2.paveFine, 161, 5.85, 68.75);
-    boxHole(g, 135, 0.15, 135, M2.paveFine, 161, 5.85, 0, PIT.x, PIT.z, PIT.w, PIT.w);
+    boxHole(g, 135, 0.15, 135, M2.paveFine, 161, 5.85, 0, PITF.x, PITF.z, PIT.w, PIT.w);
     // 1.9.5 (the user, 11.11.2026: "להסיר את שיטת הקירות, ולהעביר לרצפה"): the pieces of THE AZARAH'S FLOOR - the court of Israel's strip
     // and the priests' court's slab - are kept in ctx2.herodFloor: the reading "שיש בשלושה גוונים ברצפת העזרה" of the row "בניין הורדוס"
     // gives them its marble (50-heichal.js, ctx2.shared.herod). Their top faces are mapped by their place in the court (u = x, v = z),
@@ -1388,7 +1391,8 @@
           // SHAVED_METZORA_603 (יוני, 14.12.2026: ״המצורעים תוסיף מצורע מגולח. כל האלמנטים שקשורים״): ״והיה ביום השביעי יגלח את־כל־שערו
           // את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח וכבס את־בגדיו ורחץ את־בשרו במים וטהר״ (ויקרא יד, ט; 3:389) - אדם מגולח, בבגד
           // לבן (״וכבס את־בגדיו״), עומד לפני בית הטבילה, פניו אליו. מקומו ולבושו - בחירת מודל
-          try { tm_people(ctx2).crowd(g, [[px + HS + 1.6, pz + 0.6, -HP]], { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: 0xeeeae0, tone: () => 2, shaved: true, armsDown: true, exact: true, shadow: true, name: "metzoraShaved" }); } catch (_) {}
+          const shG = new Group(); shG.name = "metzoraShavedG"; g.add(shG);   // METZORA_OUT_702: קבוצה משלה - הדגמת טהרת המצורע מסתירה אותה כולה (57-add208.js)
+          try { tm_people(ctx2).crowd(shG, [[px + HS + 1.6, pz + 0.6, -HP]], { y: 6, s: 1.4, pose: "stand", kind: "worker", robe: 0xeeeae0, tone: () => 2, shaved: true, armsDown: true, exact: true, shadow: true, name: "metzoraShaved" }); } catch (_) {}
           lbl("מצורע מגולח — ״יגלח את־כל־שערו את־ראשו ואת־זקנו ואת גבת עיניו״ (ויקרא יד, ט)", px + HS + 1.6, 9.4, pz + 0.6, 0.9);
           const rf = H2.box(g, HS * 2 + 0.6, 0.45, HS * 2 + 0.6, M2.stoneSmooth, px, Y0 + HH, pz);   // the roof
           ctx2.lishkotCut.push(rf);
