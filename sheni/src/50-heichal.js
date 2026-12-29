@@ -3376,15 +3376,16 @@
       const doorP = [], winP = [], wSides = [], wSills = [], wHeads = [], midP = [], outP = { flat: [], slope: [] };   // midP - כשבגובה החלון עומדת המחיצה שבין שני התאים העליונים
       // the openings' reveals (the walls are hollow boxes): thin plates just outside the box, in the two walls' thickness
       const sides = [], sills = [], heads = [];
-      for (const [xc, len] of [[-68.5, 6], [-80, 5], [-65.1, 0.8]]) {   // LUL_INNER_603: ועוד קטע - חיפוי הכותל שבתוך קודש הקודשים
-        for (const m of [H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, -2.03), H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, 2.03)]) { m.userData.noHole = true; sides.push(m); }
+      // LUL_SEAM_702: פני הלוחות שתי אלפיות אמה בתוך החיתוך (עד כאן מאית מחוץ לו - ובסדק הזה נראה קו שחור מקוטע לאורך המזוזות), והקטע הפנימי נגמר בפני הזהב ולא לפניהם
+      for (const [xc, len] of [[-68.5, 6], [-80, 5], [-65.19, 0.624]]) {   // LUL_INNER_603: ועוד קטע - חיפוי הכותל שבתוך קודש הקודשים
+        for (const m of [H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, -2.018), H2.box(g, len, 8.04, 0.04, M2.marble, xc, B.y0 - 0.02, 2.018)]) { m.userData.noHole = true; sides.push(m); }
         const sl = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y0 - 0.05, 0), hd = H2.box(g, len, 0.04, 4.1, M2.marble, xc, B.y1 + 0.01, 0);
         sl.userData.noHole = hd.userData.noHole = true; sills.push(sl); heads.push(hd);
       }
       doorP.push(...sides, ...sills, ...heads);
       for (const m of doorP) m.userData.noSlope = true;   // LUL_SLOPE_701: לוחות הלול מקבלים את גובהם מן הלול עצמו (fit), ולא מן הקבוצה שעולה עם הרצפה - עד עכשיו הסף הפנימי עלה פעמיים, ועמד באמצע הפתח
-      for (const [xc, len] of [[-68.5, 6], [-80, 5], [-65.1, 0.8], [-74.5, 6]]) {   // (האחרון - המחיצה)
-        const q = [H2.box(g, len, WIN + 0.04, 0.04, M2.marble, xc, F, -WIN / 2 - 0.03), H2.box(g, len, WIN + 0.04, 0.04, M2.marble, xc, F, WIN / 2 + 0.03),
+      for (const [xc, len] of [[-68.5, 6], [-80, 5], [-65.19, 0.624], [-74.5, 6]]) {   // (האחרון - המחיצה)
+        const q = [H2.box(g, len, WIN + 0.04, 0.04, M2.marble, xc, F, -WIN / 2 - 0.018), H2.box(g, len, WIN + 0.04, 0.04, M2.marble, xc, F, WIN / 2 + 0.018),
           H2.box(g, len, 0.04, WIN + 0.1, M2.marble, xc, F, 0), H2.box(g, len, 0.04, WIN + 0.1, M2.marble, xc, F, 0)];
         for (const m of q) { m.userData.noHole = m.userData.noSlope = true; m.visible = false; }
         wSides.push(q[0], q[1]); wSills.push(q[2]); wHeads.push(q[3]); (xc === -74.5 ? midP : winP).push(...q);
@@ -3392,8 +3393,8 @@
       // LUL_SHIFT_701 (הסריקה האחרונה, 24.12.2026): בשיטת רבי יצחק ב״ר מרדכי הקומה העליונה של התאים בולטת אמה מערבה, וראשי הקורות שתחתיה - שתי אמות. החיתוך נעצר
       // לפניהן, והלול נראה מבחוץ סתום בחציו העליון. עכשיו הוא נמשך עד סופן, ולוחות גם בעובי הזה
       const shP = [];   // [לוח, סוג]: hs - צדי הקורות, ws - צדי הכותל, wh - ראש הפתח, n* - סביב החלון
-      for (const [kd, w, d, x, z] of [["hs", 2, 0.04, -83.5, -2.03], ["hs", 2, 0.04, -83.5, 2.03], ["ws", 1, 0.04, -83, -2.03], ["ws", 1, 0.04, -83, 2.03], ["wh", 1, 4.1, -83, 0],
-        ["ns", 1, 0.04, -83, -WIN / 2 - 0.03], ["ns", 1, 0.04, -83, WIN / 2 + 0.03], ["nl", 1, WIN + 0.1, -83, 0], ["nh", 1, WIN + 0.1, -83, 0]]) {
+      for (const [kd, w, d, x, z] of [["hs", 2, 0.04, -83.5, -2.018], ["hs", 2, 0.04, -83.5, 2.018], ["ws", 1, 0.04, -83, -2.018], ["ws", 1, 0.04, -83, 2.018], ["wh", 1, 4.1, -83, 0],
+        ["ns", 1, 0.04, -83, -WIN / 2 - 0.018], ["ns", 1, 0.04, -83, WIN / 2 + 0.018], ["nl", 1, WIN + 0.1, -83, 0], ["nh", 1, WIN + 0.1, -83, 0]]) {
         const m = H2.box(g, w, kd === "wh" || kd === "nl" || kd === "nh" ? 0.04 : 1, d, M2.marble, x, F, z); m.userData.noHole = m.userData.noSlope = true; m.visible = false; shP.push([m, kd]);
       }
       // LUL_RAIL_603 (יוני, 16.12.2026: ״הוסף מעקה״): מעקה לגרם - עמודים כל כשתי אמות ומאחז משופע, גובה אמה ושליש (כמעקות שאר המעלות); sides - צדי הגרם שבהם המעקה
@@ -3449,11 +3450,11 @@
         const h = y1 - y0 + 0.04;
         for (const m of sides) { m.scale.y = h / 8.04; m.position.y = y0 - 0.02 + h / 2; }
         for (const m of sills) m.position.y = y0 + 0.005;   // LUL_FLICKER_701: ראשו 0.025 מעל הרצפה
-        for (const m of heads) m.position.y = y1 + 0.01 + 0.02;
+        for (const m of heads) m.position.y = y1 + 0.018;
         // LUL_KIND_701: לוחות החלון בגובהם, ומה מוצג בכל צורה
         for (const m of wSides) m.position.y = w0 - 0.02 + (WIN + 0.04) / 2;
-        for (const m of wSills) m.position.y = w0 - 0.02;
-        for (const m of wHeads) m.position.y = w1 + 0.02;
+        for (const m of wSills) m.position.y = w0 - 0.018;
+        for (const m of wHeads) m.position.y = w1 + 0.018;
         const FL = CRk && CRk.mode === "rambam" ? HT_RM[rmKey()].o : ST_NOW(), slope = HOUSE_SLOPE.on;
         // LUL_SHIFT_701
         const sh = !!(CRk && CRk.mode === "rybm"), yH = FL[2] - 2, yW = FL[2] - 1;   // yH - ראשי הקורות (אמה), yW - מכאן ולמעלה הכותל הבולט

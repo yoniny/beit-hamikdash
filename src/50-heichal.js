@@ -1407,23 +1407,23 @@
       const doorPlates = (y0, y1) => {
         for (const [xa, xb] of [[hw, CO.xDevirW], [YW, cw]]) {
           const len = xb - xa, xc = (xa + xb) / 2;
-          plate(len, y1 - y0 + 0.04, 0.04, M.stone, xc, y0 - 0.02, -2.03);
-          plate(len, y1 - y0 + 0.04, 0.04, M.stone, xc, y0 - 0.02, 2.03);
-          plate(len, 0.04, 4.1, M.stone, xc, y0 - 0.05, 0);
-          plate(len, 0.04, 4.1, M.stone, xc, y1 + 0.01, 0);
+          plate(len, y1 - y0 + 0.04, 0.04, M.stone, xc, y0 - 0.02, -2.018);   // LUL_SEAM_702: פני הלוח מעט בתוך החיתוך (עד כאן מאית אמה מחוץ לו, ובסדק נראה קו שחור מקוטע)
+          plate(len, y1 - y0 + 0.04, 0.04, M.stone, xc, y0 - 0.02, 2.018);
+          plate(len, 0.04, 4.1, M.stone, xc, y0 - 0.038, 0);
+          plate(len, 0.04, 4.1, M.stone, xc, y1 - 0.002, 0);
         }
         // the first story's wall is an amah thicker (the ledge): its part of the reveal, under the ledge
-        for (const sz of [-2.03, 2.03]) plate(WT[0] - WT[1], ST[0] - y0 + 0.02, 0.04, M.stone, hw - (WT[0] - WT[1]) / 2, y0 - 0.02, sz);
-        plate(WT[0] - WT[1], 0.04, 4.1, M.stone, hw - (WT[0] - WT[1]) / 2, y0 - 0.05, 0);
-        for (const by of [ST[0], ST[1]]) if (by < y1) for (const sz of [-2.03, 2.03]) plate(hw - cw, 1, 0.04, M.cedar, (hw + cw) / 2, by, sz);   // the beams 17..18 and 23..24
+        for (const sz of [-2.018, 2.018]) plate(WT[0] - WT[1], ST[0] - y0 + 0.02, 0.04, M.stone, hw - (WT[0] - WT[1]) / 2, y0 - 0.02, sz);
+        plate(WT[0] - WT[1], 0.04, 4.1, M.stone, hw - (WT[0] - WT[1]) / 2, y0 - 0.038, 0);
+        for (const by of [ST[0], ST[1]]) if (by < y1) for (const sz of [-2.018, 2.018]) plate(hw - cw, 1, 0.04, M.cedar, (hw + cw) / 2, by, sz);   // the beams 17..18 and 23..24
       };
       const winPlates = (y0) => {
-        const y1 = y0 + WIN, k = y0 >= ST[0] ? 1 : 0, zz = WIN / 2 + 0.03;   // הקומה שהחלון בה, ועובי כותל הבית שם
+        const y1 = y0 + WIN, k = y0 >= ST[0] ? 1 : 0, zz = WIN / 2 + 0.018;   // הקומה שהחלון בה, ועובי כותל הבית שם
         for (const [xa, xb] of [[CO.xDevirW - WT[k], CO.xDevirW], [YW, cw]]) {
           const len = xb - xa, xc = (xa + xb) / 2;
           for (const sz of [-zz, zz]) plate(len, WIN + 0.04, 0.04, M.stone, xc, y0 - 0.02, sz);
-          plate(len, 0.04, WIN + 0.1, M.stone, xc, y0 - 0.04, 0);
-          plate(len, 0.04, WIN + 0.1, M.stone, xc, y1, 0);
+          plate(len, 0.04, WIN + 0.1, M.stone, xc, y0 - 0.038, 0);
+          plate(len, 0.04, WIN + 0.1, M.stone, xc, y1 - 0.002, 0);
         }
       };
       const DY = 4;   // כמה הרצפה המשופעת עולה עד הדביר (LB בנוי לפיה)
