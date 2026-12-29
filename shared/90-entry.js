@@ -138,7 +138,7 @@
   scene.add(sun);
   //@@slot after-sc
   var shc = { scene: scene, force: true, again: 0, skip: false, n: -1, h: 0, sec: "", frames: 0, draws: 0, pendList: [], pend0: 0, pendAt: 0, eps: 0, soft: 0, nowT: 0,
-    objectValues: new Float64Array(7), lightValues: new Float64Array(9), state: { n: 0, h: 0, dirty: false, soft: false, move: 0 } };
+    objectValues: new Float64Array(7), lightValues: new Float64Array(9), state: { n: 0, h: 0, dirty: false, soft: false, move: 0, near: false } };
   // SHADOW_MOVE_701 (דיווחים על איטיות, 21.12.2026): מחזיר 0 - לא השתנה; 2 - השתנה (צורה, חומר, שכבה, עותקים, או מטיל חדש); 1 - רק זז
   // או הסתובב, ואז st.move הוא חסם עליון לדרך שעברה נקודה כלשהי שלו מאז שמפת הצל צוירה. c[0..15] - המטריצה בתמונה הקודמת;
   // c[16..22] - שאר הערכים; c[23..34] - המטריצה (בלי השורה האחרונה) כשהמפה צוירה; c[35] - 1 כשהוא ממתין לציור
@@ -171,6 +171,12 @@
       if (f > 0 && g) { if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (_) {} } const bs = g.boundingSphere; if (bs && bs.radius >= 0) R = bs.radius + bs.center.length(); else R = 1e3; }
       const mv = Math.sqrt(dx * dx + dy * dy + dz * dz) + R * Math.sqrt(f);
       if (mv > st.move) st.move = mv;
+      // NEAR_ONLY_800 (יוני, 29.12.2026: ״עדכנתי את מה ששמרת לי והוא תקע כל הזמן״): המפה הקרובה מצוירת שוב רק כשמה שזז מטיל אל תוך האזור שלה. עד כאן גם אדם שהלך בצד השני
+      // של הר הבית גרם לציור שלה בכל תמונה שנייה
+      if (!st.near && ent_near.on) {
+        const N = ent_near, bs = g && g.boundingSphere, rr = N.r + 2 + (bs && bs.radius >= 0 ? (bs.radius + bs.center.length()) * Math.max(1, Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2])) : 8), x = e[12] - N.c.x, y = e[13] - N.c.y, z = e[14] - N.c.z;
+        if (Math.abs(x * N.U.x + y * N.U.y + z * N.U.z) < rr && Math.abs(x * N.V.x + y * N.V.y + z * N.V.z) < rr) st.near = true;
+      }
       if (!c[35]) { c[35] = 1; shc.pendList.push(o); }
     }
     if (ch) { c[36] = shc.nowT; if (ch === 1) c[37] = shc.nowT; o.__spk = undefined; if (o.__sp) shp_drop(o.__sp, "changed", o); }   // SHADOW_PROXY_701
@@ -306,7 +312,7 @@
   // בה היא 3 עד 17 מאיות אמה, במקום כחצי אמה - וצל של אדם נראה כצל של אדם. ההצללה - 85-hq.js (tmSunShadow). היא מצוירת רק כשהאזור התחלף, או כשדבר זז
   // בתוכו (לכל היותר בכל תמונה שנייה); ובזמן הזה המפה הגדולה מצוירת פחות, כי הצללים הקרובים אינם נקראים ממנה. window.__tmNoNearShadow = true - בלי
   var ent_near = (() => {
-    const N = { on: false, k: 0, r: 0, c: new Vector3(), light: null, want: false, tick: 0, last: 0, draws: 0, size: 1536 }, STEPS = [25, 36, 52, 74, 104, 130];
+    const N = { on: false, k: 0, r: 0, c: new Vector3(), light: null, want: false, at: 0, last: 0, draws: 0, size: 1536, U: new Vector3(1, 0, 0), V: new Vector3(0, 1, 0) }, STEPS = [25, 36, 52, 74, 104, 130];
     const d = new Vector3(), t = new Vector3(), f = new Vector3(), u = new Vector3(), v = new Vector3();
     // לאיזה אזור: בהליכה - לפני ההולך; אחרת - סביב נקודת המבט, קצת אל הצד של העין. רחוק מדי - אין (0)
     const region = () => {
@@ -331,10 +337,11 @@
         }
       }
       N.on = true; N.k = Math.min(1, N.k + dt / 300);
-      if (!draw && soft) { if (++N.tick & 1) draw = true; else N.want = true; } else if (!draw && N.want) draw = true;
+      // NEAR_ONLY_800: לכל היותר עשרים פעם בשנייה, ובמחשב איטי - פעם בשתיים־שלוש תמונות (עד רבע שנייה, כמו ב־7.0.1)
+      if (!draw && (soft || N.want)) { if (T - N.at >= Math.max(48, Math.min(250, 2.4 * dt)) || T < N.at) draw = true; else N.want = true; }
       const L = N.light || (N.light = (() => { const q = new DirectionalLight(0xffffff, 1); q.castShadow = true; q.shadow.mapSize.set(N.size, N.size); q.shadow.bias = 0; q.shadow.normalBias = 0; q.name = "tmNearSun"; return q; })());
       if (draw) {
-        N.want = false; N.draws++; d.copy(sun.position).sub(sun.target.position).normalize();
+        N.want = false; N.at = T; N.U.copy(u); N.V.copy(v); N.draws++; d.copy(sun.position).sub(sun.target.position).normalize();
         L.position.copy(N.c).addScaledVector(d, 420); L.target.position.copy(N.c); L.updateMatrixWorld(); L.target.updateMatrixWorld();
         const cm = L.shadow.camera; if (cm.right !== N.r) { cm.left = cm.bottom = -N.r; cm.right = cm.top = N.r; cm.near = 1; cm.far = 900; cm.updateProjectionMatrix(); }
       }
@@ -352,7 +359,7 @@
     if (shc.skip) return;   // HQ_302: the light toggles' prepass draws the scene again - the map stays as it is
     shc.frames++;
     const st = shc.state;
-    st.n = 0; st.h = 0; st.dirty = false; st.soft = false; st.move = 0;
+    st.n = 0; st.h = 0; st.dirty = false; st.soft = false; st.move = 0; st.near = false;
     shc.nowT = performance.now();
     shc_walk(scn, st);
     let dirty = st.dirty || st.n !== shc.n || st.h !== shc.h;
@@ -385,7 +392,7 @@
       const q = ent_near.on ? 5 : 1;   // NEAR_SHADOW_702: הצללים הקרובים נקראים מן המפה הקרובה, ולכן הגדולה יכולה להמתין יותר
       if (st.move > shc.eps * q || e0 > 250 * q || e0 < 0 || (!st.soft && (e1 > 125 || e1 < 0))) { dirty = true; shc.soft++; }
     }
-    const near = ent_near.step(dirty || shc.force, st.soft);
+    const near = ent_near.step(dirty || shc.force, st.near);
     if (!dirty && !shc.force) { if (near) { shp_draw(this, [ent_near.light], scn, cam); ent_near.done(); } return; }
     shc.force = false;
     for (const q of shc.pendList) { const c = q.__shc; if (c) c[35] = 0; }
