@@ -1290,10 +1290,18 @@
         if (w.steps) { const [a, b] = w.steps; return yAt(D2, q[0], q[1], (q[1] >= a[0] ? a[1] : q[1] <= b[0] ? b[1] : lerp(a[1], b[1], (a[0] - q[1]) / (a[0] - b[0]))) + 1); }
         return yAt(D2, q[0], q[1], w.terrain ? 60 : w.ramp ? 20 : w.near);
       };
-      const placeOn = (D2, f, w, t, carry) => {
+      // TURN_SOFT_702 (מעבר על כל ההדגמות, 29.12.2026): הפנייה נמשכת כשליש שנייה לכל צד. עד כאן סבו בתמונה אחת - ובפרט ב״הפכו פניהם ממזרח למערב״ (סוכה ה, ד), חצי סיבוב. raw(q) - הכיוון לפי הדרך; הממוצע על פני
+      // h לכל צד של q, בלי דילוג של סיבוב שלם
+      const softYaw = (raw, q, h, n = 24) => {
+        let a = raw(q - h), y = a, s = a;
+        for (let i = 1; i <= n; i++) { const b = raw(q - h + (2 * h * i) / n); let d = (b - a) % 6.283185307; if (d > 3.1416) d -= 6.283185307; else if (d < -3.1415) d += 6.283185307; y += d; a = b; s += y; }
+        return s / (n + 1);
+      };
+      const rawYaw = (WS) => (t) => { const w = wayAt(WS, Math.max(t, WS[0].t[0])), u = (t - w.t[0]) / Math.max(1e-3, w.t[1] - w.t[0]); return u >= 1 && w.endYaw != null ? w.endYaw : along(w.pts, u)[2]; };
+      const placeOn = (D2, f, WS, w, t, carry, now) => {   // t - הזמן על הדרך w (לא אחרי סופה); now - הזמן עצמו, לפנייה
         const u = (t - w.t[0]) / Math.max(1e-3, w.t[1] - w.t[0]), q = along(w.pts, u);
         f.g.position.set(q[0], wayY(D2, w, q, u), q[1]);
-        f.g.rotation.y = u >= 1 && w.endYaw != null ? w.endYaw : q[2];
+        f.g.rotation.y = softYaw(rawYaw(WS), now, 0.35);
         const walking = u > 0 && u < 1, ph = t * 9;
         f.fl.position.z = walking ? 0.17 * Math.sin(ph) : 0;
         f.fr.position.z = walking ? -0.17 * Math.sin(ph) : 0;
@@ -1307,7 +1315,7 @@
         const D2 = buildDemo(), WS = WAYS(), p = D2.p, S = SP1();
         const cur = wayAt(WS, t);
         p.g.visible = !!cur && t < T.end;
-        if (cur) placeOn(D2, p, cur, Math.min(t, cur.t[1]), true);
+        if (cur) placeOn(D2, p, WS, cur, Math.min(t, cur.t[1]), true, t);
         const yaw = p.g.rotation.y;
         p.lean.rotation.x = 0;
         let fillK = 0, pourK = 0;
@@ -1361,10 +1369,10 @@
         // the opening (Sukkah 5:4): the two with trumpets in the inner court's east gate, their walk blowing to the outer court's east gate
         {
           for (const [f, sd] of [[D2.t1, -1], [D2.t2, 1]]) {
-            const z = sd * 3.0, wy = t < T.walk0 ? { pts: [[94.4, z], [94.5, z]], t: [0, 0.1], near: 7, endYaw: Math.PI / 2 }
-              : { pts: [[94.4, z], [98.4, z], [106, z], [227.6, z]], t: [T.walk0, T.out1], near: 7, endYaw: -Math.PI / 2 };
+            const z = sd * 3.0, WT = [{ pts: [[94.4, z], [94.5, z]], t: [0, 0.1], near: 7, endYaw: Math.PI / 2 },
+              { pts: [[94.4, z], [98.4, z], [106, z], [227.6, z]], t: [T.walk0, T.out1], near: 7, endYaw: -Math.PI / 2 }], wy = WT[t < T.walk0 ? 0 : 1];
             f.g.visible = true;
-            placeOn(D2, f, wy, Math.min(t, wy.t[1]), false);
+            placeOn(D2, f, WT, wy, Math.min(t, wy.t[1]), false, t);
             const blowK = t < T.walk0 ? smooth(clamp((t - 0.6) / 0.5, 0, 1)) * (1 - smooth(clamp((t - 3.4) / 0.4, 0, 1)))
               : t < T.out1 ? 1 - smooth(clamp((t - T.out1 + 0.4) / 0.4, 0, 1)) : 0;
             TRUH.hold(f, blowK);   // TRUMPET_HANDS_N11: both hands on the trumpet, walking too
@@ -1416,6 +1424,8 @@
         // eye at his west side
         const atK = S ? smooth(clamp((t - (T.path1 - 0.6)) / 1.8, 0, 1)) * (1 - smooth(clamp((t - T.back0) / 1.0, 0, 1))) : 0;
         const pwI = pw ? WS.indexOf(pw) : -1;
+        const onWay = (q) => !!q && (q.proc || q.stairs || q.terrain);
+        const dirS = (i, q, L) => (q < 0 && onWay(WS[i - 1]) ? along(WS[i - 1].pts, 1)[2] : q > L && onWay(WS[i + 1]) ? along(WS[i + 1].pts, 0)[2] : along(WS[i].pts, L > 0 ? q / L : 0)[2]);   // הכיוון במרחק q על הדרך ה־i, גם מעבר לקצותיה
         const Sp = !pw || t < pw.t[0] ? 0 : pw === wp ? clamp((t - pw.t[0]) / Math.max(1e-3, pw.t[1] - pw.t[0]), 0, 1) * plen(pw.pts) : plen(pw.pts);
         D2.fol.forEach((F, i) => {
           F.G.visible = !!pw;
@@ -1425,7 +1435,7 @@
           const wt = w === W0 ? smooth(clamp((S2 - F.w0) / 9, 0, 1)) : 1;   // TORCH_WAIT_702: 0 - עוד ממתין, 1 - הולך בשורתו
           if (w === W0) S2 = Math.max(S2, F.w0);
           S2 = clamp(S2, 0, Math.max(0, L - 1.6 - F.rank));
-          const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), yaw = qq[2], sd = F.wait ? F.side : lerp(F.ws, F.side, wt);
+          const u = L > 0 ? S2 / L : 0, qq = along(w.pts, u), wi = WS.indexOf(w), yaw = softYaw((q) => dirS(wi, q, L), S2, 1.6, 8), sd = F.wait ? F.side : lerp(F.ws, F.side, wt);   // TURN_SOFT_702: גם השורה סובבת בפינה בקשת (עד כאן קפץ כל אחד לצדו השני של הציר)
           let x = qq[0] + Math.cos(yaw) * sd, z = qq[1] - Math.sin(yaw) * sd;
           if (wt < 1 && F.wait) { x = lerp(F.wait[0], x, wt); z = lerp(F.wait[1], z, wt); }
           // LIB_RAIL_503 (יוני, הערה 51 ו־13.12.2026: ״עוברות במעקה״): על הכבש שלפני השער המערבי של הר הבית (רחבו 14, ציר z 0, x -233.5..-149.5)
@@ -1461,7 +1471,7 @@
             { pts: [AW(58.6, 46.6), AW(58.6, zt)], t: [T.in1 + 0.5, T.ramp1 + 0.5], ramp: true },   // (מן המקום שבו הוא עומד; עד כאן קפץ שתי אמות)
             { pts: [AW(58.6, zt), AW(58.0, zt - 3.8), AW(52.5, zt - 4.4), AW(49.4, zt - 5.0), sw], t: [T.ramp1 + 0.5, T.top1 + 0.5], near: 18, endYaw: 0 }];
           let cw = WW[0]; for (const q2 of WW) if (t >= q2.t[0] - 0.01) cw = q2;
-          placeOn(D2, w2, cw, Math.min(t, cw.t[1]), true);
+          placeOn(D2, w2, WW, cw, Math.min(t, cw.t[1]), true, t);
           const pk = smooth(clamp((t - T.pour0) / 0.6, 0, 1)) * (1 - smooth(clamp((t - T.pour1) / 0.6, 0, 1)));
           if (pk > 0) { setArm(w2.R, ARM.carry.map((v, i) => lerp(v, ARM.pour[i], pk)), -1); w2.lean.rotation.x = POUR_LEAN * pk; } else w2.lean.rotation.x = 0;
           setJug(w2, D2.wjug, TILT * pk, w2.g.rotation.y);
