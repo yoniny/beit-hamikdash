@@ -1373,7 +1373,7 @@
     const SIDE = { ArrowLeft: "left", ArrowRight: "right" };
     window.addEventListener("keydown", (e) => {
       const f = SIDE[e.key];
-      if (!f || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || ent_load.loading) return;
+      if (!f || ent_wm.on || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || ent_load.loading) return;   // WALK_TURN_800: בהליכה - מקשי הסיבוב שלה (ent_walkModeSet). (29.12.2026, 22:28, יוני: ״לא תיקנת את הסיבוב״: הטיפול הזה רץ ראשון, וחסם אותם)
       if (!free(document.activeElement) || !free(e.target)) return;
       const cf = document.getElementById("tm-confirm");
       if (cf && cf.style.display === "flex") return;
@@ -3036,6 +3036,7 @@
       if (TURN[e.key]) ent_wm[TURN[e.key]] = false;
       if (e.key === "Control") ent_walk.left = ent_walk.right = false;   // WALK_TURN_800
     }, true);
+    window.addEventListener("blur", () => { ent_wm.turnL = ent_wm.turnR = false; });   // WALK_TURN_800: החלון איבד את המקלדת כשהמקש לחוץ - לא ממשיכים להסתובב
     window.addEventListener("resize", () => { if (ent_wm.on) { ent_walkerPipSize(); ent_walkerPadPlace(); } });
   }
   //@@slot after-ent_walkModeSet-note
