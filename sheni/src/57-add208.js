@@ -3537,22 +3537,38 @@
         [0.34, "״תקעו והריעו ותקעו. בכל יום מקיפין את המזבח פעם אחת, ואומרים, אנא ה׳ הושיעה נא, אנא ה׳ הצליחה נא״ (סוכה ד, ה)"],
         [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
       const aFrac = () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? (((t % per) + per) % per) / per : 0; };
-      let camT0 = -1;
-      SH.aravah.tour = () => { camT0 = performance.now(); };   // בהתחלת המקום והכרטיס (70-ui.slots.js): סיבוב איטי אחד של המבט
+      let camT0 = -1, camLb = null;
+      const lbBack = () => { if (camLb) { camLb[0].visible = camLb[1]; camLb = null; } };
+      SH.aravah.tour = () => { camT0 = performance.now(); if (!camLb) { let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {} if (lg) { camLb = [lg, lg.visible]; lg.visible = false; } } };   // בהתחלת המקום והכרטיס (70-ui.slots.js): סיבוב איטי אחד של המבט
       const camStep = () => {
         if (camT0 < 0) return;
         const C = ctx2.camera, CT = ctx2.controls;
         if (!C || !CT) return;
         if (typeof ctx2.camFlying === "function" && ctx2.camFlying()) { camT0 = performance.now(); return; }   // אחרי טיסת המקום
         const u = (performance.now() - camT0) / 1000 / 70;   // שבעים שניות לסיבוב
-        if (u >= 1) { camT0 = -1; return; }
-        // קשת המבט: מצפון־מזרח, דרך המזרח, לדרום־מזרח ובחזרה (אף פעם לא ממערב למזבח - שם עומדים האולם והבית)
-        const dz = altDz(), cx = 55.5, cz = -3.5 + dz, a = -1.75 + 3.5 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)), R = 31;
-        const p = SH.warpP ? SH.warpP([cx + R * Math.cos(a), F + 26, cz + R * Math.sin(a)]) : [cx + R * Math.cos(a), F + 26, cz + R * Math.sin(a)];
-        const q = SH.warpP ? SH.warpP([cx, F + 6, cz]) : [cx, F + 6, cz];
+        if (u >= 1) { camT0 = -1; lbBack(); return; }
+        // ARAVAH_EYE_702 (סריקת ההדגמות, C-043: ״המקיפים הם נקודות לבנות זעירות לאורך כל ההדגמה״): שלושה מבטים, אחד לכל כתובית. (א) הערבות מקרוב, מצפון - זקופות על היסוד וכפופות על ראש
+        // המזבח; (ב) אחד המקיפים, מן המזרח אל הצפון, שמונה אמות מחוץ לדרכו ובגובה קומתו ומחצה, והערבות מאחוריו; (ג) המבט הרחב - המזבח כולו והמקיפים סביבו (עד כאן היה זה המבט היחיד)
+        const dz = altDz(), cx = 55.5, cz = -3.5 + dz, e7 = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }; let P7, Q7;
+        const P0 = pathNow(), t7 = (performance.now() - AR.t0) / 1000;
+        if (u < 0.33) { const k = u / 0.33; P7 = [38.5 + 27 * e7(k), F + 11.5 - 1.5 * k, dz - 45.5 + 3 * Math.sin(Math.PI * k)]; Q7 = [47.5 + 12 * e7(k), F + 6.2, dz - 21]; }
+        else if (u < 0.69) {
+          if (camI < 0 || camU > u) {   // המקיף שעכשיו באמצע הצד המזרחי, מהלך צפונה
+            const n = (AR.circuit === "all" ? AR.walkers.priests.length + AR.walkers.all.length : AR.walkers.priests.length), gap = P0.len / n; let b = 1e9; camI = 0;
+            for (let i = 0; i < n; i++) { const q = at(-t7 * AR_SP + i * gap), d = Math.abs(q[1] - 2) + (q[0] > 70 ? 0 : 500); if (d < b) { b = d; camI = i; } } camGap = gap;
+          }
+          const sOf = (t) => -t * AR_SP + camI * camGap; let nx = 0, nz = 0, fx = 0, fz = 0; const q0 = at(sOf(t7));
+          for (let j = -6; j <= 6; j++) { const a = at(sOf(t7 + j * 0.4)), b = at(sOf(t7 + j * 0.4 + 0.1)), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / L, dzz = (b[1] - a[1]) / L; fx += dx; fz += dzz; nx += -dzz; nz += dx; }
+          { const c = [55.5, -3.5], sgn = (q0[0] - c[0]) * nx + (q0[1] - c[1]) * nz < 0 ? -1 : 1, L = Math.hypot(nx, nz) || 1, M = Math.hypot(fx, fz) || 1; nx *= sgn / L; nz *= sgn / L; fx /= M; fz /= M; }
+          P7 = [q0[0] + nx * 8.2 + fx * 3.4, F + 5.6, q0[1] + dz + nz * 8.2 + fz * 3.4]; Q7 = [q0[0] - nx * 1.6, F + 3.4, q0[1] + dz - nz * 1.6];
+        } else { const k = e7((u - 0.69) / 0.31), a = -1.75 + 1.5 * k, R = 31; P7 = [cx + R * Math.cos(a), F + 22 + 3 * k, cz + R * Math.sin(a)]; Q7 = [cx, F + 5, cz]; camI = -1; }
+        // קשת המבט הרחב: מצפון אל צפון־מזרח (אף פעם לא ממערב למזבח - שם עומדים האולם והבית)
+        camU = u;
+        const p = SH.warpP ? SH.warpP(P7) : P7, q = SH.warpP ? SH.warpP(Q7) : Q7;
         C.position.set(p[0], p[1], p[2]); CT.target.set(q[0], q[1], q[2]);
       };
-      const stopCam = () => { camT0 = -1; };
+      let camI = -1, camU = 2, camGap = 0;
+      const stopCam = () => { camT0 = -1; lbBack(); };
       for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, stopCam, true);   // המשתמש לוקח את המבט
       (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => { stopCam(); if (acap) acap.style.display = "none"; SH.features.aravah.off(); },
         frac: () => (AG.visible ? aFrac() : -1), total: () => pathNow().len / AR_SP * 1000,   // DEMO_SCRUB_702: הקפה אחת
@@ -3562,7 +3578,7 @@
         paused: () => AR.pausedAt != null,
         restart: () => { SH.features.aravah.off(); SH.features.aravah.on(); } });
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
-        if (!AG.visible) { if (acap && acap.style.display !== "none") acap.style.display = "none"; camT0 = -1; return; }
+        if (!AG.visible) { if (acap && acap.style.display !== "none") acap.style.display = "none"; camT0 = -1; lbBack(); return; }
         sync();
         pose();
         { const f = aFrac(); let txt = ""; for (const [t0, tx] of ACAPS) if (f >= t0) txt = tx; txt = tm_en(txt); const el = acapEl(); if (el.textContent !== txt) el.textContent = txt; if (el.style.display !== "block") el.style.display = "block"; }   // ARAVAH_CAP_503
@@ -3935,12 +3951,12 @@
         // KAF_IN_VIEW_700 (סריקת פייבל, 20.12.2026: בבהן היד ובבהן הרגל המבט הקרוב היה על הבהן בלבד, והכף שבשמאל הכהן - שבה האצבע טובלת לפני
         // כל נתינה - מחוץ לתמונה; יוני 07:12: ״רואים גם את 2 הפעולות מקרוב״): העין אל האמצע שבין הבהן לכף, ורחוקה יותר באותו כיוון
         const CLM = (k, t, e, d) => { const q = SPW(k, t, yeh), m = [q[0] + d[0], q[1] + d[1], q[2] + d[2]]; return [[m[0] + e[0], m[1] + e[1], m[2] + e[2]], m]; };
-        const EAR = (t) => CLK(0, t, [0.75, 0.35, -1.7]), HAND = (t) => CLM(1, t, [0.7, 0.75, -1.75], [-0.3, 0.1, -0.2]), FOOT = (t) => CLM(2, t, [0.5, 0.75, -2.5], [-0.33, 0.6, -0.3]), HEAD = (t) => CLK(3, t, [0.8, 0.6, -1.6]);
+        const EAR = (t) => CLK(0, t, [0.75, 0.35, -1.7]), HAND = (t) => CLM(1, t, [0.7, 0.75, -1.75], [-0.3, 0.1, -0.2]), FOOT = (t) => CLM(2, t, [0.75, 1.15, -3.35], [-0.33, 0.85, -0.3]), HEAD = (t) => CLK(3, t, [0.8, 0.6, -1.6]);
         // SIDE - מצפון, לאורך הקו: רואים את כולו, ומה ממנו בפנים; MID - ממזרח, אל ההזאות; POUR - היציקה מן הלוג לכף חברו, מקרוב
         const SIDE = [[91.9, 17.0, -3.9], [90.45, 14.95, 2.2]], NEAR = [[91.6, 16.4, -2.5], [90.6, 15.0, 2.2]], MID = [[94.3, 16.6, 0.2], [89.9, 15.2, 1.9]], POUR = [[KX + 1.65, 16.3, -0.5], [KX, 15.6, 1.0]];
         // SCAN_702 (M-020): שני חיתוכים (CUT_SOFT_702, 50-heichal.js) - מן התגלחת אל הלשכה, ומן הלשכה אל השער ברגע שהם עומדים בו (6.2). עד כאן טסה העין שלוש שניות דרך הכתלים, ובתמונה
         // לא היה איש. ובלשכה - בית הטבילה והמצורע שלפניו, שניהם בתוך התמונה (עד כאן הוא עמד בשוליה)
-        const BATH = [[119.0, 10.9, -41.9], [114.4, 5.3, -48.2]];
+        const BATH = [[117.8, 9.4, -43.5], [114.5, 5.2, -48.0]];
         return [K(0, BATH), K(3.05, BATH), K(6.1, BATH), K(6.15, BATH), K(6.2, SIDE), K(6.25, SIDE), K(8.5, SIDE), K(yeh ? 10.7 : 10.5, SIDE),
           ...(yeh ? [K(11.2, EAR(tb[0])), K(11.85, EAR(tb[0])), K(12.3, HAND(tb[1])), K(12.95, HAND(tb[1])), K(13.4, FOOT(tb[2])), K(14.05, FOOT(tb[2])), K(15, SIDE)]
             : [K(10.95, EAR(tb[0])), K(11.8, EAR(tb[0])), K(12.7, NEAR), K(14.1, NEAR), K(14.8, HAND(tb[1])), K(15.8, HAND(tb[1])), K(16.7, NEAR), K(18.1, NEAR), K(18.8, FOOT(tb[2])), K(19.9, FOOT(tb[2])), K(20.9, NEAR), K(21.2, NEAR)]),

@@ -64,68 +64,51 @@
       FLC.set(k, y);
       return y;
     };
-    // ---- the figures: the kit's priest (the robe, the face, hand.js's hands), the arms solved to where the hands must be (as the first
-    // fruits' bringer and priest, 57-add208.js HANDS_K)
+    // ---- הדמויות. LECHEM_ALIVE_702 (יוני, 28.12.2026: ״בדקת את כל ההדגמות? ואת כל הדברים בעקיפין?״; סריקת ההדגמות, C-034, C-035): עד כאן היו לדמויות שבהדגמה גוף אחד בלי מותניים,
+    // הן החליקו בלי צעדים, קפצו מכיוון לכיוון, והלחם עבר מן היד אל השלחן ברגע אחד - וזרועותיהן עברו דרך הלחם. עכשיו: ערכת הדמות המשותפת (shared/frag/fig-kit.js) - פוסעים,
+    // פונים בהדרגה, מתכופפים; המערכה נישאת על שתי כפות משני צדיה, ומורדת אל השלחן ומורמת ממנו בידיים
     const KK = SH.priestKit;
-    if (!KK || !KK.handWr) { console.warn("[lechem] no priest kit"); return; }
-    const KF = (() => {
-      const FS = KK.FS, sc = (q, s) => q.scale(s, s, s), W1 = (q) => KK.white(q);
-      return { FS, up: KK.UP * FS, fo: KK.FORE * FS, sx: KK.SH_X * FS, sy: KK.SH_Y * FS,
-        upG: sc(KK.sleeveUp(KK.UP).clone(), FS),
-        foG: sc(KK.sleeveFo(KK.FORE).clone(), FS),
-        footG: { 1: sc(KK.footGeo(1).translate(-0.1, 0, 0), FS), "-1": sc(KK.footGeo(-1).translate(0.1, 0, 0), FS) },
-        neckG: KK.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0) };
-    })();
-    const DOWN = new Vector3(0, -1, 0), _a = new Vector3(), _n = new Vector3(), _w = new Vector3();
-    const arm = (lean, sd, m) => {
-      const up = new Mesh(KF.upG, m), fo = new Mesh(KF.foG, m), hd = new Mesh(KK.handWr(sd, "rest"), KK.mHand);
-      for (const o of [up, fo, hd]) { o.castShadow = true; o.userData.noPick = true; lean.add(o); }
-      const S0 = new Vector3(sd * KF.sx, KF.sy, 0); up.position.copy(S0);
-      return { sd, S0, up, fo, hd, pose: "rest", E: new Vector3(), W: new Vector3() };
-    };
-    const armTo = (A, W, q, pose, pole) => {
-      if (pose && A.pose !== pose) { A.hd.geometry = KK.handWr(A.sd, pose); A.pose = pose; }
-      const a = KF.up, b = KF.fo;
-      _a.subVectors(W, A.S0); const D = _a.length() || 1e-6; _a.multiplyScalar(1 / D);
-      const Dc = Math.min(D, a + b - 1e-4), ca = clamp((a * a + Dc * Dc - b * b) / (2 * a * Dc), -1, 1);
-      _n.copy(pole).addScaledVector(_a, -pole.dot(_a)).normalize();
-      A.E.copy(A.S0).addScaledVector(_a, a * ca).addScaledVector(_n, a * Math.sqrt(Math.max(0, 1 - ca * ca)));
-      A.W.copy(A.S0).addScaledVector(_a, Dc);
-      A.up.quaternion.setFromUnitVectors(DOWN, _w.subVectors(A.E, A.S0).normalize());
-      A.fo.position.copy(A.E);
-      A.fo.quaternion.setFromUnitVectors(DOWN, _w.subVectors(A.W, A.E).normalize());
-      A.hd.position.copy(A.W);
-      if (q) A.hd.quaternion.copy(q); else A.hd.quaternion.copy(A.fo.quaternion);
-    };
-    const POLE_HANG = { 1: new Vector3(0.25, 0, -1).normalize(), "-1": new Vector3(-0.25, 0, -1).normalize() };
-    const POLE_HOLD = { 1: new Vector3(0.45, -1, -0.25).normalize(), "-1": new Vector3(-0.45, -1, -0.25).normalize() };
-    const hangW = (A) => A.S0.clone().add(new Vector3(A.sd * 0.07, -(KF.up + KF.fo) * 0.985, 0.1));
+    if (!KK || !KK.handWr || typeof tm_figKit !== "function") { console.warn("[lechem] no priest kit"); return; }
+    const FK = tm_figKit(ctx2, KK, G), KF = FK.KF;
+    const _v1 = new Vector3(), _w = new Vector3(), _q1 = new Quaternion(), _q2 = new Quaternion();
     const handQ = (sd, F, N) => {
       const Fh = new Vector3(0, -1, 0), Nh = new Vector3(-sd * Math.sin(0.95), 0, -Math.cos(0.95)), Bh = new Vector3().crossVectors(Fh, Nh);
       const Fn = F.clone().normalize(), Nt = N.clone().addScaledVector(Fn, -N.dot(Fn)).normalize(), Bt = new Vector3().crossVectors(Fn, Nt);
       return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(Fn, Nt, Bt).multiply(new Matrix4().makeBasis(Fh, Nh, Bh).transpose()));
     };
-    const Q_UP = { 1: handQ(1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)), "-1": handQ(-1, new Vector3(0, 0, 1), new Vector3(0, 1, 0)) };   // palms up, fingers forward
-    const Q_PUSH = { 1: handQ(1, new Vector3(0, 1, 0.12), new Vector3(0, 0, 1)), "-1": handQ(-1, new Vector3(0, 1, 0.12), new Vector3(0, 0, 1)) };   // LECHEM_SEEN_702: כפות הידיים על הדלת, האצבעות למעלה
-    const fig = (n, name) => {
-      const g = new Group(), lean = new Group(), S = new Group(); g.add(lean); S.scale.setScalar(KF.FS); lean.add(S); G.add(g); g.name = name || "";
-      const add = (par, geo, m) => { const o = new Mesh(geo, m); o.castShadow = true; o.userData.noPick = true; par.add(o); return o; };
-      add(S, KK.gRobeBody, KK.mRobe);
-      add(S, KF.neckG, KK.mSkin);
-      const hg = KK.headOn(S, KK.HEAD_Y, KK.mBeards[n % KK.mBeards.length], n);
-      hg.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
-      add(S, KK.gSash, (SH.tamid && SH.tamid.belt === "white") ? KK.mSashWhite : KK.mSashDyed); add(S, KK.gHat, KK.mHat).position.y = KK.HAT_Y; if (KK.tefOn) KK.tefOn(hg);
-      const fl = add(g, KF.footG[1], KK.mSkin), fr = add(g, KF.footG[-1], KK.mSkin); fl.position.x = 0.1 * KF.FS; fr.position.x = -0.1 * KF.FS;
-      const F = { G: g, L: lean, arms: { 1: arm(lean, 1, KK.mRobe), "-1": arm(lean, -1, KK.mRobe) }, hold: null };
-      for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]);
-      return F;
+    const two = (f) => ({ 1: f(1), "-1": f(-1) });
+    const Q_UP = two((sd) => handQ(sd, new Vector3(0, 0, 1), new Vector3(0, 1, 0)));   // palms up, fingers forward
+    const Q_PUSH = two((sd) => handQ(sd, new Vector3(0, 1, 0.12), new Vector3(0, 0, 1)));   // LECHEM_SEEN_702: כפות הידיים על הדלת, האצבעות למעלה
+    const Q_SIDE = two((sd) => handQ(sd, new Vector3(-sd * 0.72, 0, 0.69), new Vector3(0, 1, 0)));   // הכף תחת שפת המערכה, מן הצד
+    const Q_PRESS = two((sd) => handQ(sd, new Vector3(0, -0.12, 1), new Vector3(-sd, 0, 0)));   // הכף על צד המערכה, האצבעות לפניו
+    const fig = (n, name) => FK.kohen(n, name || "", null, { waist: true });
+    // הידיים: L - [[יד (1 - שמאל, 1- - ימין), מקום פרק היד בעולם, סיבוב במסגרת שלו, צורת הכף], ...]; a - 0 תלויות, 1 במקומן; o.stoop - מתכופף כמה שצריך כדי להגיע
+    const hands = (F, L, a, o) => {
+      if (!(a > 0.003)) return;
+      if (o && o.stoop) FK.stoopFor(F, L.map(([sd, P]) => [sd, P]), a, { top: 1.22 });
+      for (const [sd, P, q, pose] of L) {
+        const A = F.arms[sd], w = FK.toL(F, P, _v1); if (a < 1) w.lerpVectors(FK.hangW(A), _w.copy(w), a);
+        FK.armTo(A, w, null, a > 0.5 ? pose : "rest", a > 0.5 ? FK.POLE_HOLD[sd] : FK.POLE_HANG[sd]);
+        if (q) A.hd.quaternion.slerp(FK.qArm(F, q, _q1), a);
+      }
     };
-    // the hands: hanging, or under a thing held before him (half-width w, its bottom at height y, d before him)
-    const handsRest = (F) => { if (F.hold === "rest") return; F.hold = "rest"; for (const sd of [1, -1]) armTo(F.arms[sd], hangW(F.arms[sd]), null, "rest", POLE_HANG[sd]); };
-    const handsUnder = (F, w, y, d) => { const k = w + ":" + y + ":" + d; if (F.hold === k) return; F.hold = k; for (const sd of [1, -1]) armTo(F.arms[sd], new Vector3(sd * w, y - 0.03, d), Q_UP[sd], "flat", POLE_HOLD[sd]); };
-    // LECHEM_SEEN_702: שתי הידיים שטוחות על הדלת שלפניו; ומי שאומר את הברכה - ידו הימנית לפניו, כפה למעלה
-    const handsPush = (F) => { if (F.hold === "push") return; F.hold = "push"; for (const sd of [1, -1]) armTo(F.arms[sd], new Vector3(sd * 0.27, 2.15, 0.52), Q_PUSH[sd], "flat", POLE_HOLD[sd]); };
-    const handsSay = (F) => { if (F.hold === "say") return; F.hold = "say"; armTo(F.arms[1], hangW(F.arms[1]), null, "rest", POLE_HANG[1]); armTo(F.arms[-1], new Vector3(-0.42, 1.95, 0.62), Q_UP[-1], "flat", POLE_HOLD[-1]); };
+    // נקודה בעולם לפי המסגרת הזקופה שלו: x לשמאלו, y מעל רצפתו, z לפניו
+    const at3 = (F, x, y, z) => { const q = F.st, c = Math.cos(q.yaw), sn = Math.sin(q.yaw); return new Vector3(q.x + c * x + sn * z, q.y + y, q.z - sn * x + c * z); };
+    const handsPush = (F) => hands(F, [1, -1].map((sd) => [sd, at3(F, sd * 0.27, 2.15, 0.52), Q_PUSH[sd], "flat"]), 1);
+    const handsSay = (F, a) => hands(F, [[-1, at3(F, -0.42, 1.95, 0.62), Q_UP[-1], "flat"]], a == null ? 1 : a);
+    // הבזך: שתי הכפות תחתיו
+    const handsCup = (F, o, a, only) => { if (only) { const lo = a * clamp((SP_Y + F.st.y - o.position.y) / 0.36, 0, 1); FK.stoop(F, 0.13 * lo, 0.5 * lo); } hands(F, (only ? [only] : [1, -1]).map((sd) => { const l = FK.toL(F, o.position, new Vector3()), z = Math.max(0.25, l.z - 0.17); return [sd, FK.toW(F, new Vector3(l.x + (only ? 0 : sd * 0.075), l.y - 0.05, z)), Q_UP[sd], "flat"]; }), a); };
+    // המערכה (שש חלות, זו על זו): רוחבה חמישה טפחים ואורכה, לפניו, שישה. ביד - הכפות תחת שפתה משני הצדדים; על השלחן (m = 1) - על שני צדיה. brd(x) - כמה היד מול לוח של סניף
+    // (0-1): שם הכף שטוחה על הלוח מבחוץ, ואינה עוברת בו
+    const LW = 2.5 / 6, CAR_D = 0.92, CAR_Y = 1.72;
+    const handsRow = (F, o, m, a, brd) => {
+      const l = FK.toL(F, o.position, new Vector3()), f = F.st, c = Math.cos(f.yaw), sn = Math.sin(f.yaw), dx = o.position.x - f.x, dz = o.position.z - f.z, side = c * dx - sn * dz, fw = sn * dx + c * dz, up = o.position.y - f.y; void l;
+      hands(F, [1, -1].map((sd) => {
+        const X = side + sd * (LW + 0.125 + (0.075 - 0.125) * m), Y = up - 0.05 + 0.2 * m, Z = fw - 0.38 - 0.25 * m, P = at3(F, X, Y, Z), k = brd ? brd(P.x) * m : 0;
+        const q = _q2.copy(Q_SIDE[sd]).slerp(Q_PRESS[sd], m).clone(); if (k > 0) { q.slerp(Q_PUSH[sd], k); P.y += 0.16 * k; }
+        return [sd, P, q, "flat"];
+      }), a, { stoop: true });
+    };
     // ---- the tags over the figures: "משמר נכנס" / "משמר יוצא" - of one size on the screen, near or far (about 100 x 25 pixels), hidden
     // behind a wall like the figure under it
     const tagTex = (text, bg) => {
@@ -184,8 +167,17 @@
       // LECHEM_SEEN_702: שני גזרי העצים של תמיד של בין הערבים - אמה כל אחד, ועציהם כעצי המערכה שבעבודת הבוקר
       { const lm = tm_freshLogMat(0x000000); D.logs = [0, 1].map(() => { const m = new Mesh(new CylinderGeometry(0.11, 0.125, 1, 12).rotateZ(Math.PI / 2), lm); m.castShadow = true; m.userData.noPick = true; m.visible = false; G.add(m); return m; }); }
       // the smoke of the frankincense on the altar
-      D.smoke = new Mesh(new SphereGeometry(0.6, 12, 8), new MeshBasicMaterial({ color: 0xdcd6cc, transparent: true, opacity: 0, depthWrite: false }));
-      D.smoke.userData.noPick = true; G.add(D.smoke);
+      D.smoke = tm_puffs(G, 8);   // LECHEM_ALIVE_702: תפיחות של עשן (עד כאן כדור חלק)
+      // שני בגדים מקופלים, בלשכת פנחס המלביש: היוצאים מחזירים והנכנסים נוטלים
+      D.cloth = [0, 1].map((i) => { const m = new Mesh(tm_foldG(0.82, 0.24, 0.6, 4, 11 + i), new MeshStandardMaterial({ color: 0xf2ecdc, roughness: 0.9, emissive: 0x302b22 })); m.castShadow = true; m.userData.noPick = true; m.visible = false; G.add(m); return m; });
+      // KANIM_FRIDAY_702: הסניפים לבדם, ועשרים ושמונה הקנים - שבערב שבת הכהן שומט אותם מבין הלחמים (עד כאן נראה השלחן לבדו, והקנים נשארו בו כל השבת)
+      if (TK && TK.parts) {
+        const Pt = TK.parts(), GM = TK.rig.material;
+        D.posts = new Mesh(Pt.box.posts, GM); D.posts.position.set(TBL.x, TK.FL, TBL.z); D.posts.castShadow = true; D.posts.userData.noPick = true; G.add(D.posts); if (SH.breadShape && SH.breadShape.shaped) SH.breadShape.shaped(D.posts, Pt.box.posts, Pt.boat.posts);
+        D.canes = new InstancedMesh(Pt.box.tube, GM.clone(), 28); D.canes.material.side = DoubleSide; D.canes.frustumCulled = false; D.canes.castShadow = true; D.canes.userData.noPick = true; G.add(D.canes); if (SH.breadShape && SH.breadShape.shaped) SH.breadShape.shaped(D.canes, Pt.box.tube, Pt.boat.tube);
+        // הסדר: שלושת האחרונים - הקנים שתחת החלה הרביעית במערכה המזרחית, בגובה כתפיו; כל השאר כבר מונחים
+        const last = (q) => q[0] > 0 && Math.abs(q[2] - 2) < 0.1 ? 1 : 0; D.caneAt = { box: Pt.box.at.slice().sort((a, b) => last(a) - last(b)), boat: Pt.boat.at.slice().sort((a, b) => last(a) - last(b)) };
+      }
       paintTags();
     };
     // ---- the places (the model's numbers; the house, the ulam and the court here are not moved by WARP_487)
@@ -195,7 +187,7 @@
     const ULAM = { marble: [4, -6.9], gold: [4, 6.9],   // ULAM_NEAR_503 (הערות יוני 12.2026, ב2 27: ״שלחנות האולם הצמד אותם קצת יותר לפתח״): z ±8 -> ±6.9, ועמם עמידת הנושאים
       top: () => (floorAt(4, -9.6, 40) || 22) + 1.74 };
     // ---- the timeline (the written seconds; the screen's are SH.demoSlow times longer)
-    const T = { fri: 0, fri2: 11, dawn: 21, gazit: 31, win: 40, walk: 49, marble: 66, lift: 72, inh: 75, at: 88, ex: 90, ex1: 98, spx: 99, spx1: 105, out: 106, gold: 116, gold1: 120, musaf: 121, musaf1: 137, div: 138, div1: 152, eve: 153, doors: 160, end: 168 };
+    const T = { fri: 0, fri2: 11, dawn: 21, gazit: 31, win: 40, walk: 49, marble: 66, lift: 72, inh: 75, at: 88, ex: 90, ex1: 98, spx: 99, spx1: 105, out: 106, gold: 121, gold1: 125, musaf: 126, musaf1: 142, div: 145, div1: 159, eve: 160, doors: 167, end: 175 };   // LECHEM_ALIVE_702: חמש שניות נוספו ליציאה - עד כאן רצו עם הלחם (שמונה אמות לשנייה)
     const rY = () => SH.lechemOrder && SH.lechemOrder.mode === "yose";
     // the routes: [[t, x, z], ...] - each figure walks from point to point between the times; faces where it goes (or `face` when it stands)
     const N0 = [44, -14];
@@ -212,6 +204,8 @@
       const AP = SH.altarPlace, D = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5, yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose");
       return { zN: D - 19.5, tight: D - 19.5 < -12, X: (x) => x + (yo ? 2 : 0), Z: (z) => z + D - 12.5 - (yo ? 4 : 0) };
     };
+    const timed = (L) => { let i = 0; while (i < L.length - 1) { let j = i + 1; while (L[j][0] == null) j++; if (j > i + 1) { const d = [0]; for (let k = i + 1; k <= j; k++) d.push(d[d.length - 1] + Math.hypot(L[k][1] - L[k - 1][1], L[k][2] - L[k - 1][2])); for (let k = i + 1; k < j; k++) L[k][0] = L[i][0] + (L[j][0] - L[i][0]) * d[k - i] / Math.max(1e-6, d[j - i]); } i = j; } return L; };
+    const UZ = 1.02, SPZ = 0.88;   // כמה רחוק מאמצע השלחן עומד הנושא: באולם; ונותן הבזיכים בהיכל (שידו תגיע אל בין המערכות)
     const routes = () => {
       const AL = AM();
       const tz = TBL.z, tx = TBL.x, nN = tz - 0.5 - 0.62, nS = tz + 0.5 + 0.62, nN2 = nN - 0.9, nS2 = nS + 0.9;
@@ -220,14 +214,15 @@
       // east end of the tables in the ulam (their west end is a step from the house's face) (until now: through the altar's corner, the opening's side, the marble table and the gate's posts)
       const inDoor = [[-2, -2.4], [-8, -2.6]];
       // the new rows' bearers
-      for (const [i, sx] of [[0, -1], [1, 1]]) R[i] = [[T.walk, N0[0] + i * 1.2, N0[1] - 1.5], [T.walk + 3, 38.4, -15.6 + i * 1.2], [T.walk + 11, 17, -8.6 + i * 1.2], [T.walk + 15, 8, -10.2], [T.marble, 4 + sx * SX, -8.45], [T.lift, 4 + sx * SX, -8.45], [T.lift + 1, 5.9 + i * 0.9, -8.45], [T.lift + 2, 5.9 + i * 0.9, -6], [T.lift + 3, 0, i === 0 ? -2.4 : -1.5], ...inDoor.map(([x, z], k) => [T.lift + 4 + k * 1.6, x, z + (i === 0 ? 0 : 0.9)]), [T.inh + 5, -24, -7.8], [T.at - 1, tx + sx * SX + EW, nN], [T.ex - 0.1 + (rY() ? 4.6 : 0), tx + sx * SX + EW, nN], [T.ex1, tx + sx * SX, nN], [T.ex1 + 1, tx + sx * SX, nN], [T.out, tx + sx * SX, nN2], [T.out + 4, -14, -1.5 - i * 0.9], [T.out + 8, -2, -1.5 - i * 0.9], [T.out + 12, 12, -4 - i * 1.2], [T.gold1, 36, -10 - i * 1.2]];
+      const uM = ULAM.marble[1] - UZ, uG = ULAM.gold[1] + UZ, _ = null, yo = rY() ? 4.6 : 0;
+      for (const [i, sx] of [[0, -1], [1, 1]]) R[i] = timed([[T.walk, N0[0] + i * 1.2, N0[1] - 1.5], [_, 38.4, -15.6 + i * 1.2], [_, 17, -8.6 + i * 1.2], [_, 8, -10.2], [T.marble, 4 + sx * SX, uM], [T.lift, 4 + sx * SX, uM], [_, 5.9 + i * 0.9, uM - 0.3], [_, 5.9 + i * 0.9, -6], [_, 0, i === 0 ? -2.4 : -1.5], ...inDoor.map(([x, z]) => [_, x, z + (i === 0 ? 0 : 0.9)]), [_, -24, -7.8], [T.at - 1, tx + sx * SX + EW, nN], [T.ex - 0.1 + yo, tx + sx * SX + EW, nN], [T.ex1, tx + sx * SX, nN], [T.ex1 + 1, tx + sx * SX, nN], [T.out, tx + sx * SX, nN2], [_, -14, -1.5 - i * 0.9], [_, -2, -1.5 - i * 0.9], [_, 12, -4 - i * 1.2], [T.gold1, 26, -9 - i * 1.2]]);
       // the new spoons' bearers: after them, then into the middle
-      for (const [i, sx] of [[2, -1], [3, 1]]) R[i] = [[T.walk, N0[0] + 2.4, N0[1] - 1.5 + (i - 2) * 1.2], [T.walk + 4, 38.4, -13.2 + (i - 2) * 1.2], [T.walk + 12, 17, -6.2 + (i - 2) * 1.2], [T.walk + 16, 8, -11.2], [T.marble, 4 + sx * 0.7, -9.6], [T.lift, 4 + sx * 0.7, -9.6], [T.lift + 1.5, 6.6 + (i - 2) * 0.9, -9.6], [T.lift + 2.6, 7.2 + (i - 2) * 0.9, -6.6], [T.lift + 3.5, 0, i === 2 ? -4.2 : -3.3], ...inDoor.map(([x, z], k) => [T.lift + 4.5 + k * 1.6, x, z - 0.9 - (3 - i) * 0.9]), [T.inh + 6, -24.6, -9.0], [T.at, tx + sx * 0.75, nN2], [T.ex1 + 0.6, tx + sx * 0.75, nN2], [T.spx, tx + sx * 0.32, nN], [T.spx1, tx + sx * 0.32, nN], [T.out, tx + sx * 0.75, nN2], [T.out + 4, -14, -3.3 - (i - 2) * 0.9], [T.out + 8, -2, -3.3 - (i - 2) * 0.9], [T.out + 12, 12, -6 - (i - 2) * 1.2], [T.gold1, 36, -6 - (i - 2) * 1.2]];
+      for (const [i, sx] of [[2, -1], [3, 1]]) R[i] = timed([[T.walk, N0[0] + 2.4, N0[1] - 1.5 + (i - 2) * 1.2], [_, 38.4, -13.2 + (i - 2) * 1.2], [_, 17, -6.2 + (i - 2) * 1.2], [_, 8, -11.2], [T.marble, 4 + sx * 0.7, uM - 1.5], [T.lift, 4 + sx * 0.7, uM - 1.5], [_, 6.6 + (i - 2) * 0.9, uM - 1.5], [_, 7.2 + (i - 2) * 0.9, -6.6], [_, 0, i === 2 ? -4.2 : -3.3], ...inDoor.map(([x, z]) => [_, x, z - 0.9 - (3 - i) * 0.9]), [_, -24.6, -9.0], [T.at, tx + sx * 0.75, nN2], [T.ex1 + 0.4, tx + sx * 0.75, nN2], [T.spx, tx + sx * 0.3, tz - SPZ], [T.spx1 + 0.4, tx + sx * 0.3, tz - SPZ], [T.out + 0.6, tx + sx * 0.75, nN2], [_, -14, -3.3 - (i - 2) * 0.9], [_, -2, -3.3 - (i - 2) * 0.9], [_, 12, -6 - (i - 2) * 1.2], [T.gold1, 26, -5 - (i - 2) * 1.2]]);
       // those who take the old: before them, to the south side; out through the gate, then round the gold table's west side, one after the other
-      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = [[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [T.walk + 3, 38.4, -10.6 + (i - 4) * 1.2], [T.walk + 10, 17, -3.6 + (i - 4) * 1.2], [T.walk + 14, 6, -4], [T.walk + 16, -2, 1 + (i - 4)], [T.walk + 18, -8, 1.5 + (i - 4)], [T.walk + 26, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS], [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1, tx + sx * SX - EW, nS], [T.out, tx + sx * SX - EW, nS2], [T.out + 3.2, -14, 1.5 + (i - 4) * 0.9], [T.out + 5, -4, 1.5 + (i - 4) * 0.9], [T.out + 6, 2.6, 1.5 + (i - 4) * 0.9], [T.out + 7, 5.9 + (i - 4) * 0.9, 6], [T.out + 8, 5.9 + (i - 4) * 0.9, 8.45], [T.gold - 1, 4 + sx * SX, 8.45], [T.gold1, 4 + sx * SX, 8.45]];
-      for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = [[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [T.walk + 3.5, 38.4, -8.2 + (i - 6) * 1.2], [T.walk + 10.5, 17, -1.2 + (i - 6) * 1.2], [T.walk + 14.5, 6, -1.8], [T.walk + 16.5, -2, 3 + (i - 6)], [T.walk + 18.5, -8, 3.5 + (i - 6)], [T.walk + 26, tx + sx * 0.75, nS2], [T.ex1 + 0.6, tx + sx * 0.75, nS2], [T.spx, tx + sx * 0.32, nS], [T.spx1, tx + sx * 0.32, nS], [T.out, tx + sx * 0.75, nS2], [T.out + 3.2, -14, 3.3 + (i - 6) * 0.9], [T.out + 5, -4, 3.3 + (i - 6) * 0.9], [T.out + 6, 2.6, 3.3 + (i - 6) * 0.9], [T.out + 7, 7.7 + (i - 6) * 0.9, 6], [T.out + 8, 7.7 + (i - 6) * 0.9, 9.6], [T.gold - 1, 4 + sx * 0.7, 9.6], [T.gold1, 4 + sx * 0.7, 9.6]];
+      for (const [i, sx] of [[4, -1], [5, 1]]) R[i] = timed([[T.walk, N0[0] + 3.6, N0[1] + (i - 4) * 1.2], [_, 38.4, -10.6 + (i - 4) * 1.2], [_, 17, -3.6 + (i - 4) * 1.2], [_, 6, -4], [_, -2, 1 + (i - 4)], [_, -8, 1.5 + (i - 4)], [T.walk + 30, tx + sx * SX, nS], [T.ex, tx + sx * SX, nS], [rY() ? T.ex + 3.5 : T.ex1, tx + sx * SX - EW, nS], [T.ex1 + 1.2, tx + sx * SX - EW, nS], [T.out - 1, tx + sx * SX - EW, nS2], [_, -14, 1.5 + (i - 4) * 0.9], [_, -4, 1.5 + (i - 4) * 0.9], [_, 2.6, 1.5 + (i - 4) * 0.9], [_, 5.9 + (i - 4) * 0.9, 6], [_, 5.9 + (i - 4) * 0.9, uG + 0.3], [T.gold - 1.2, 4 + sx * SX, uG], [T.gold1 + 0.6, 4 + sx * SX, uG]]);
+      for (const [i, sx] of [[6, -1], [7, 1]]) R[i] = timed([[T.walk, N0[0] + 4.8, N0[1] + (i - 6) * 1.2], [_, 38.4, -8.2 + (i - 6) * 1.2], [_, 17, -1.2 + (i - 6) * 1.2], [_, 6, -1.8], [_, -2, 3 + (i - 6)], [_, -8, 3.5 + (i - 6)], [T.walk + 30, tx + sx * 0.75, nS2], [T.ex1 + 0.4, tx + sx * 0.75, nS2], [T.spx, tx + sx * 0.3, tz + SPZ], [T.spx1, tx + sx * 0.3, tz + SPZ], [T.out, tx + sx * 0.75, nS2], [_, -14, 3.3 + (i - 6) * 0.9], [_, -4, 3.3 + (i - 6) * 0.9], [_, 2.6, 2.6 + (i - 6) * 0.9], [T.gold - 1.6, 4 + sx * 0.45, ULAM.gold[1] - SPZ - 0.9], [T.gold - 0.4, 4 + sx * 0.3, ULAM.gold[1] - SPZ], [T.gold1 + 0.6, 4 + sx * 0.3, ULAM.gold[1] - SPZ]]);
       // the musaf's priest with the two spoons: from the ramp's foot up to the altar's top (the Second House's ramp: x 47.5 .. 63.5, its foot at 58)
-      R.musaf = [[T.musaf, 55.5, 61], [T.musaf + 3, 55.5, 57], [T.musaf + 12, 55.5, 27.5], [T.musaf1, 55.5, 24.5]].map(([t, x, z]) => [t, AL.X(x), AL.Z(z)]);   // LECHEM_ALTAR_701
+      R.musaf = timed([[T.musaf, 55.5, 58], [_, 55.5, 26], [_, 57.6, 22.4], [T.musaf1 - 1.9, 61.3, 19.9], [T.div, 61.3, 19.9]]).map(([t, x, z]) => [t, AL.X(x), AL.Z(z)]);   // LECHEM_ALIVE_702: עד המערכה הגדולה (עד כאן עמד בראש הכבש, עשרים אמה מן האש)   // LECHEM_ALTAR_701
       // the dividing: the incoming north of the altar - east of the rings, clear of the benches (seen from above) - the outgoing south of it
       // (east of the ramp) - two rows each
       // LECHEM_BENCH_701: מי שעומד בתוך שדה האיצטבאות עומד על ראש שורה, ולא מעל הרווח שבין שתי שורות - המקום מוזז אל אמצע השורה הקרובה
@@ -263,14 +258,16 @@
       }
       const z = pts[pts.length - 1]; return [z[1], z[2], null, false];
     };
+    const gone = (pts, t) => { let d = 0; for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b[1] - a[1], b[2] - a[2]); if (t >= b[0]) { d += l; continue; } if (t > a[0]) d += l * (t - a[0]) / (b[0] - a[0]); break; } return d; };
+    const legs = (F, ph, a) => { const s = Math.sin(ph) * a; for (const sd of [1, -1]) { const q = F.feet[sd]; q.position.z = -sd * s * 0.26; q.position.y = a > 0 ? Math.max(0, -sd * Math.cos(ph)) * 0.08 * a : 0; } };
     const putFig = (F, x, z, yaw, from) => {
       // LINTEL_701 (הסריקה הכללית, 23.12.2026): בהיכל, באולם ובמעלותיו (x עד 36; רצפתם 22 ומטה) הקרן יורדת מגובה 30 ולא מ־40: בפתח ההיכל היא
       // פגעה במה שמעל הפתח, בגובה 38.4, ואחד הכהנים נראה שם לעשירית שנייה מעל הפתח
       const y = floorAt(x, z, from || (x < 36 ? 30 : 40));
-      F.G.position.set(x, y != null ? y : LV.KOH, z);
-      if (yaw != null) F.G.rotation.y = yaw;
-      F.G.visible = true;
+      FK.stand(F, x, y != null ? y : LV.KOH, z, yaw != null ? yaw : F.st.yaw, 0); FK.rest(F); legs(F, 0, 0);
     };
+    // הליכה: ידיים מתנדנדות (free) או נושאות; כל פסיעה תשע עשיריות האמה
+    const step = (F, pts, t, free, back) => { const mv = along(pts, t)[3], ph = gone(pts, t) * Math.PI / 0.9 * (back ? -1 : 1); if (!mv) return; if (free) FK.stroll(F, ph, 1); legs(F, ph, 1); F.G.position.y += Math.abs(Math.cos(ph)) * 0.03; };
     // the incoming face south (+z) at the table and the outgoing north; at the tables of the ulam, the bearers face the table
     const FACE = { n: 0, s: Math.PI };
     const paintTags = () => {
@@ -284,103 +281,161 @@
       for (const F of [...D.f, ...D.extra, D.musaf]) F.tag.material.needsUpdate = true;
     };
     // ---- a thing held before a figure (its frame) or lying at a place
-    const holdAt = (obj, F, d, y) => { obj.visible = true; _w.set(0, y, d).applyEuler(F.G.rotation); obj.position.set(F.G.position.x + _w.x, F.G.position.y + y, F.G.position.z + _w.z); obj.rotation.set(0, F.G.rotation.y, 0); };
+    const holdAt = (obj, F, d, y) => { obj.visible = true; obj.position.copy(at3(F, 0, y, d)); obj.rotation.set(0, F.st.yaw, 0); };
     const lieAt = (obj, x, y, z) => { obj.visible = true; obj.position.set(x, y, z); obj.rotation.set(0, 0, 0); };
-    const HOLD_Y = 1.62, HOLD_D = 0.62;
+    const HOLD_Y = 1.62, HOLD_D = 0.62, SP_Y = 1.86, SP_D = 0.6;
+    const _pa = new Vector3(), _pb = new Vector3();
+    const mixAt = (obj, a, b, u, minY) => { obj.position.lerpVectors(a, b, sm(u)); if (minY != null) obj.position.y = Math.max(obj.position.y, minY); };
+    const win = (t, a, b) => sm((t - a) / (b - a));
     // ---- the frame: everything by the clock
     const hideTable = (on) => {   // the table's own loaves and spoons (45-vessels.js), and the loaves on the marble table of the ulam
       if (!TK) return;
-      for (const m of [TK.bread, TK.spoons, TK.incense]) if (m) m.visible = !on;
+      for (const m of [TK.bread, TK.spoons, TK.incense, ...(D.canes ? [TK.rig, TK.ends] : [])]) if (m) m.visible = !on;
       const ub = ctx2.root.getObjectByName("ulam-table-bread"); if (ub) ub.visible = !on;
     };
     const apply = (t) => {
       if (!LD.built) return;
       const top = tTop(), uTop = ULAM.top(), tx = TBL.x, tz = TBL.z;
+      const yose = rY(), exA = T.ex, exB = yose ? T.ex + 3.5 : T.ex1, inA = yose ? T.ex + 4.5 : T.ex, inB = T.ex1, sld = (a, b) => sm((t - a) / (b - a));
+      const newX = (k) => tx + (k ? SX : -SX) + EW * (1 - sld(inA, inB)), oldX = (k) => tx + (k ? SX : -SX) - EW * sld(exA, exB);
+      // לאן פניו: ליד השלחן ובשלחנות האולם - אל השלחן; בצאתו מן ההיכל - אל הקודש, והוא מהלך לאחוריו (רמב״ם בית הבחירה ז, ד, כמו בעבודת הבוקר); ובשאר הדרך - אל הליכתו
+      const faceOf = (i, q) => {
+        const pts = R[i], p = along(pts, q);
+        if (Math.abs(p[0] - tx) < 3.6 && Math.abs(p[1] - tz) < 2.6 && q > T.at - 4 && q < T.out + 0.8) return p[1] < tz ? FACE.n : FACE.s;
+        if (!p[3] && Math.abs(p[0] - 4) < 2.4 && Math.abs(Math.abs(p[1]) - 8) < 3.4) return p[1] < (p[1] < 0 ? ULAM.marble[1] : ULAM.gold[1]) ? FACE.n : FACE.s;
+        const out = q > T.out - 1 && p[0] < -4 ? Math.PI : 0;
+        if (p[2] != null) return p[2] + out;
+        for (let j = pts.length - 1; j > 0; j--) if (pts[j][0] <= q && Math.hypot(pts[j][1] - pts[j - 1][1], pts[j][2] - pts[j - 1][2]) > 0.05) return Math.atan2(pts[j][1] - pts[j - 1][1], pts[j][2] - pts[j - 1][2]) + out;
+        return Math.atan2(pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]);
+      };
+      const has = (i, q) => (i < 2 ? q < T.marble + 0.6 || (q > T.lift - 1 && q < T.ex1 + 0.6) : i < 4 ? q < T.spx1 + 0.4 : i < 6 ? q > T.ex - 1.4 && q < T.gold + 1.6 : q > T.spx - 0.4 && q < T.gold + 1.4);   // ידיו עסוקות
       // the eight
       for (let i = 0; i < 8; i++) {
         const F = D.f[i], pts = R[i];
-        if (t < T.walk || t > T.div) { F.G.visible = false; continue; }
-        const p = along(pts, t);
-        let yaw = p[2];
-        // standing: by the table in the heichal (the incoming south, the outgoing north), at the tables of the ulam (toward the table)
-        if (!p[3]) {
-          const atTbl = Math.abs(p[0] - tx) < 3.6 && Math.abs(p[1] - tz) < 3.2, atU = Math.abs(p[0] - 4) < 2 && Math.abs(Math.abs(p[1]) - 8) < 3.4;
-          if (atTbl) yaw = p[1] < tz ? FACE.n : FACE.s;
-          else if (atU) yaw = p[1] < 0 ? FACE.n : FACE.s;
-          else if (yaw == null) yaw = F.G.rotation.y;
-        }
-        putFig(F, p[0], p[1], yaw);
+        if (t < T.walk || t > T.musaf) { F.G.visible = false; continue; }
+        const p = along(pts, t); let x = p[0];
+        if (i < 2 && t > inA - 0.1 && t < inB) x = newX(i); if ((i === 4 || i === 5) && t > exA && t < exB) x = oldX(i - 4);
+        putFig(F, x, p[1], FK.softYaw((q) => faceOf(i, q), t, 0.36));
+        step(F, pts, t, !has(i, t), t > T.out - 1 && p[0] < -4);
       }
-      // the rows: the new - carried by 0 and 1, on the marble table while it cools, on the table in the heichal; the old - on the table,
-      // taken by 4 and 5, on the golden table of the ulam, then to the dividing
-      const yose = rY(), exA = T.ex, exB = yose ? T.ex + 3.5 : T.ex1, inA = yose ? T.ex + 4.5 : T.ex, inB = T.ex1;
+      // המערכות: החדשות - בידי 0 ו־1; על שלחן השיש (יורדות אליו בידיים ומורמות ממנו); ועל השלחן שבהיכל - נדחפות לאורכו ממזרח. הישנות - נמשכות למערב אל ידי 4 ו־5, ועל שלחן הזהב
+      const brd = (X) => 1 - clamp((Math.abs(Math.abs(X - tx) - SX) - LW) / 0.09, 0, 1);
       for (let k = 0; k < 2; k++) {
         const nw = D.rows.nw[k], od = D.rows.old[k], sx = k === 0 ? -1 : 1, bearer = D.f[k], taker = D.f[4 + k];
         // the new
         if (t < T.walk) nw.visible = false;
-        else if (t < T.marble) { holdAt(nw, bearer, HOLD_D, HOLD_Y); handsUnder(bearer, 0.36, HOLD_Y, HOLD_D); }
-        else if (t < T.lift) { lieAt(nw, 4 + sx * SX, uTop, ULAM.marble[1]); handsRest(bearer); }
-        else if (t < inA) { holdAt(nw, bearer, HOLD_D, HOLD_Y); handsUnder(bearer, 0.36, HOLD_Y, HOLD_D); }
-        else if (t < inB) {   // LECHEM_EW_502: pushed in from the east end, along the table, "טפחו של זה כנגד טפחו של זה"
-          const u = sm((t - inA) / (inB - inA)), y0 = bearer.G.position.y + HOLD_Y;
-          lieAt(nw, tx + sx * SX + EW * (1 - u), y0 + (top - y0) * Math.min(1, u * 4), tz);
-          handsUnder(bearer, 0.36, nw.position.y - bearer.G.position.y, Math.max(0.3, Math.abs(nw.position.z - bearer.G.position.z) - 0.35));
-        } else { lieAt(nw, tx + sx * SX, top, tz); handsRest(bearer); }
+        else {
+          const mTbl = _pb.set(4 + sx * SX, uTop, ULAM.marble[1]);
+          holdAt(nw, bearer, CAR_D, CAR_Y);
+          if (t < T.marble) handsRow(bearer, nw, 0, 1);
+          else if (t < T.lift) {
+            const u = Math.min(1, (t - T.marble) / 1.3) - Math.max(0, (t - (T.lift - 1.1)) / 1.1), a = t < T.marble + 1.3 ? 1 : t < T.lift - 1.7 ? 1 - win(t, T.marble + 1.4, T.marble + 2) : win(t, T.lift - 1.7, T.lift - 1.1);
+            mixAt(nw, _pa.copy(nw.position), mTbl, u, uTop); nw.rotation.y = 0; handsRow(bearer, nw, sm(u), a);
+          } else if (t < inA - 1.1) handsRow(bearer, nw, 0, 1);
+          else if (t < inB) {   // LECHEM_EW_502: pushed in from the east end, along the table, "טפחו של זה כנגד טפחו של זה"
+            const u = clamp((t - (inA - 1.1)) / 1, 0, 1); mixAt(nw, _pa.copy(nw.position), _pb.set(newX(k), top, tz), u, top); nw.rotation.y = 0; handsRow(bearer, nw, sm(u), 1, brd);
+          } else { lieAt(nw, tx + sx * SX, top, tz); handsRow(bearer, nw, 1, 1 - win(t, inB + 0.1, inB + 0.8), brd); }
+        }
         // the old
-        if (t < exA) lieAt(od, tx + sx * SX, top, tz);
-        else if (t < exB) {   // LECHEM_EW_502: drawn west along the table, off its west end, into the takers' hands
-          const u = sm((t - exA) / (exB - exA)), y1 = taker.G.position.y + HOLD_Y;
-          lieAt(od, tx + sx * SX - EW * u, top + (y1 - top) * Math.max(0, u * 2.2 - 1.2), tz + 1.05 * Math.max(0, u * 2.2 - 1.2));
-          od.rotation.y = Math.PI; handsUnder(taker, 0.36, od.position.y - taker.G.position.y, Math.max(0.3, Math.abs(od.position.z - taker.G.position.z) - 0.35));
-        } else if (t < T.gold) { holdAt(od, taker, HOLD_D, HOLD_Y); handsUnder(taker, 0.36, HOLD_Y, HOLD_D); }
-        else if (t < T.div) { lieAt(od, 4 + sx * SX, uTop, ULAM.gold[1]); handsRest(taker); }
-        else if (t < T.div1 + 2) { const W = k === 0 ? D.extra[0] : D.extra[3]; holdAt(od, W, HOLD_D, HOLD_Y); handsUnder(W, 0.36, HOLD_Y, HOLD_D); }
-        else od.visible = false;
-        if (t > T.div1 + 2 || t < T.walk) { if (t >= T.div) { /* gone with the watches */ } }
+        if (t < exB) { lieAt(od, oldX(k), top, tz); if (t > exA - 1.4) handsRow(taker, od, 1, win(t, exA - 1.4, exA - 0.5), brd); }   // LECHEM_EW_502: drawn west along the table, off its west end, into the takers' hands
+        else if (t < T.gold) { holdAt(od, taker, CAR_D, CAR_Y); const u = 1 - clamp((t - exB) / 1, 0, 1); if (u > 0) { mixAt(od, _pa.copy(od.position), _pb.set(tx + sx * SX - EW, top, tz), u); } handsRow(taker, od, sm(u), 1); }
+        else if (t >= T.musaf && t < T.div) lieAt(od, 4 + sx * SX, uTop, ULAM.gold[1]);
+        else if (t < T.div) { const u = clamp((t - T.gold) / 1.3, 0, 1); holdAt(od, taker, CAR_D, CAR_Y); mixAt(od, _pa.copy(od.position), _pb.set(4 + sx * SX, uTop, ULAM.gold[1]), u, uTop); od.rotation.y = Math.PI; if (u >= 1) od.position.copy(_pb); handsRow(taker, od, sm(u), 1 - win(t, T.gold + 1.4, T.gold + 2)); }
+        else if (t >= T.div1 + 2) od.visible = false;
       }
-      // the spoons: the new carried by 2 and 3, set between the rows; the old taken by 6 and 7, on the golden table, then to the altar
-      const spA = yose ? T.spx + 3 : T.spx, spB = T.spx1;
+      // the spoons: the new carried by 2 and 3, set between the rows; the old taken by 6 and 7, on the golden table, then to the altar. ביד אחת - זו שלצד אמצע השלחן
+      const spA = yose ? T.spx + 3 : T.spx, spB = T.spx1, oA = T.spx, oB = yose ? T.spx + 2.5 : T.spx1;
       for (let k = 0; k < 2; k++) {
-        const nw = D.sp.nw[k], od = D.sp.old[k], sx = k === 0 ? -1 : 1, br = D.f[2 + k], tk = D.f[6 + k];
+        const nw = D.sp.nw[k], od = D.sp.old[k], sx = k === 0 ? -1 : 1, br = D.f[2 + k], tk = D.f[6 + k], hN = k === 0 ? 1 : -1, hO = -hN;
         if (t < T.walk) nw.visible = false;
-        else if (t < spA) { holdAt(nw, br, 0.5, HOLD_Y - 0.05); handsUnder(br, 0.09, HOLD_Y - 0.05, 0.5); }
-        else if (t < spB) { const u = sm((t - spA) / (spB - spA)), y0 = br.G.position.y + HOLD_Y - 0.05; lieAt(nw, tx + sx * SPX, y0 + (top - y0) * u, tz - 0.55 * (1 - u)); if (u > 0.9) handsRest(br); else handsUnder(br, 0.09, nw.position.y - br.G.position.y, Math.max(0.3, nw.position.z - br.G.position.z)); }
-        else { lieAt(nw, tx + sx * SPX, top, tz); handsRest(br); }
-        const oA = T.spx, oB = yose ? T.spx + 2.5 : T.spx1;
-        if (t < oA) lieAt(od, tx + sx * SPX, top, tz);
-        else if (t < oB) { const u = sm((t - oA) / (oB - oA)), y1 = tk.G.position.y + HOLD_Y - 0.05; lieAt(od, tx + sx * SPX, top + (y1 - top) * u, tz + 0.55 * u); handsUnder(tk, 0.09, od.position.y - tk.G.position.y, Math.max(0.3, tk.G.position.z - od.position.z)); }
-        else if (t < T.gold) { holdAt(od, tk, 0.5, HOLD_Y - 0.05); handsUnder(tk, 0.09, HOLD_Y - 0.05, 0.5); }
-        else if (t < T.musaf) { lieAt(od, 4 + sx * SPX, uTop, ULAM.gold[1]); handsRest(tk); }
-        else if (t < T.musaf1 - 1.5) { holdAt(od, D.musaf, 0.5, HOLD_Y - 0.05); od.position.x += sx * 0.12; handsUnder(D.musaf, 0.2, HOLD_Y - 0.05, 0.5); }
-        else { od.visible = false; }
+        else {
+          holdAt(nw, br, SP_D, SP_Y); const u = win(t, spA, spB); if (t > spA) { mixAt(nw, _pa.copy(nw.position), _pb.set(tx + sx * SPX, top, tz), clamp((t - spA) / (spB - spA), 0, 1), top); nw.rotation.y = 0; }
+          if (u < 0.15) handsCup(br, nw, 1); else handsCup(br, nw, 1 - win(t, spB + 0.1, spB + 0.7), hN);
+        }
+        if (t < T.gold + 0.4) {
+          holdAt(od, tk, SP_D, SP_Y); const u = 1 - clamp((t - oA) / (oB - oA), 0, 1);
+          if (t < oA) { lieAt(od, tx + sx * SPX, top, tz); if (t > oA - 0.4) handsCup(tk, od, win(t, oA - 0.4, oA), hO); }
+          else { if (u > 0) mixAt(od, _pa.copy(od.position), _pb.set(tx + sx * SPX, top, tz), u, top); if (u > 0.15) handsCup(tk, od, 1, hO); else handsCup(tk, od, 1); }
+        }
+        else if (t < T.musaf) { holdAt(od, tk, SP_D, SP_Y); const u = clamp((t - T.gold - 0.4) / 1, 0, 1); mixAt(od, _pa.copy(od.position), _pb.set(4 + sx * SPX, uTop, ULAM.gold[1]), u, uTop); handsCup(tk, od, 1 - win(t, T.gold + 1.5, T.gold + 2.1), hN); }
+        else if (t >= T.musaf1 - 1.5) od.visible = false;
         od.userData.mound.visible = t < T.musaf1 - 1.5;
       }
-      // the musaf's priest
-      if (t >= T.musaf && t < T.musaf1 + 2) { const p = along(R.musaf, t); putFig(D.musaf, p[0], p[1], p[2] != null ? p[2] : Math.PI, 40); if (t >= T.musaf1 - 1.5) handsRest(D.musaf); }
-      else D.musaf.G.visible = false;
+      // the musaf's priest: שני הבזיכים, אחד בכל יד
+      if (t >= T.musaf && t < T.musaf1 + 2) {
+        const p = along(R.musaf, t), F = D.musaf; putFig(F, p[0], p[1], FK.softYaw((q) => { const r = along(R.musaf, q); return r[2] != null ? r[2] : Math.PI; }, t, 0.3), 40); step(F, R.musaf, t, false);
+        const g = t - (T.musaf1 - 1.5), th = g > -0.9 ? Math.sin(Math.PI * clamp((g + 0.9) / 1.7, 0, 1)) : 0;   // ומטיל את הלבונה על האש
+        for (const [k, sd] of [[0, 1], [1, -1]]) { const od = D.sp.old[k]; if (g < 0) { od.visible = true; od.position.copy(at3(F, sd * 0.2, SP_Y + 0.22 * th, SP_D + 0.2 * th)); od.rotation.set(0.9 * th, F.st.yaw, 0); } hands(F, [[sd, at3(F, sd * 0.2, SP_Y - 0.05 + 0.22 * th, SP_D - 0.17 + 0.2 * th), Q_UP[sd], "flat"]], g < 0.3 ? 1 : 1 - win(g, 0.3, 1)); }
+      } else D.musaf.G.visible = false;
       // the smoke of the frankincense
-      { const u = (t - (T.musaf1 - 1.5)) / 4, s = D.smoke;
-        if (u > 0 && u < 1) { s.visible = true; s.material.opacity = 0.55 * (1 - u); const AL = AM(), y0 = (floorAt(AL.X(55.5), AL.Z(15), 40) || 25) + 0.8; s.position.set(AL.X(55.5), y0 + u * 6, AL.Z(15)); s.scale.setScalar(1 + u * 3); } else s.visible = false; }
+      { const u = (t - (T.musaf1 - 1.5)) / 5, AL = AM(); if (u > 0 && u < 1) D.smoke.set(u, AL.X(61.5), (floorAt(AL.X(61.3), AL.Z(19.9), 40) || 25) + 3.0, AL.Z(17.2), 6); else D.smoke.set(2, 0, 0, 0, 1); }
       // the watches at the dividing
       for (const m of D.logs) m.visible = false;   // LECHEM_SEEN_702
+      for (const m of D.cloth) m.visible = false;
+      kanim(t);
       for (let i = 0; i < 6; i++) {
         const F = D.extra[i];
         const inc = i < 3, j = i % 3;   // LECHEM_SEEN_702
-        if (t >= T.dawn && t < T.gazit) { const q = (inc ? R.dawnIn : R.dawnOut)[j]; putFig(F, q[0], q[1], inc ? 0 : Math.PI, 30); handsRest(F); continue; }
-        if (t >= T.gazit && t < T.win) { const q = (inc ? R.gzIn : R.gzOut)[j]; putFig(F, q[0], q[1], inc ? Math.PI : 0, 24); if (i === 3 && t > T.gazit + 0.8 && t < T.win - 1) handsSay(F); else handsRest(F); continue; }
-        if (t >= T.eve && t < CUTD && i < 2) { const q = along(R.eve[i], t); putFig(F, q[0], q[1], q[2] != null ? q[2] : Math.PI, 40); holdAt(D.logs[i], F, HOLD_D, HOLD_Y - 0.1); handsUnder(F, 0.3, HOLD_Y - 0.22, HOLD_D); continue; }
+        if (t >= T.dawn && t < T.gazit) { const q = (inc ? R.dawnIn : R.dawnOut)[j]; putFig(F, q[0], q[1], inc ? 0 : Math.PI, 30); continue; }
+        if (t >= T.gazit && t < T.win) { const q = (inc ? R.gzIn : R.gzOut)[j]; putFig(F, q[0], q[1], inc ? Math.PI : 0, 24); if (i === 3) handsSay(F, win(t, T.gazit + 0.6, T.gazit + 1.4) * (1 - win(t, T.win - 1.6, T.win - 0.9))); continue; }
+        if (t >= T.win && t < T.walk) {   // LECHEM_ALIVE_702: אצל השולחן שתחת החלונות - איש המשמר היוצא מניח את בגדו המקופל, ואיש המשמר הנכנס נוטל את שלו (עד כאן - החלונות לבדם, תשע שניות)
+          if (i !== 0 && i !== 3) { F.G.visible = false; continue; }
+          const t0 = T.win + WIN_CUT, m = D.cloth[i ? 1 : 0]; putFig(F, 88.5, i ? -22.55 : -24.15, Math.PI / 2, 18);
+          const tab = _pb.set(89.48, 15.29 + (i ? 0.3 : 0), i ? -23.1 : -23.75), u = i ? 1 - win(t, t0 + 0.8, t0 + 2.2) : win(t, t0 + 1.9, t0 + 3.2);   // 1 - בידיו
+          m.visible = true; m.rotation.set(0, F.st.yaw, 0); m.position.copy(at3(F, 0, 1.72, 0.66)); m.position.lerpVectors(tab, m.position, u); m.position.y += 0.18 * Math.sin(Math.PI * u);
+          const a = i ? 1 - win(t, t0 + 2.4, t0 + 3) : win(t, t0 + 1.2, t0 + 1.9);
+          hands(F, [1, -1].map((sd) => { const l = FK.toL(F, m.position, new Vector3()); return [sd, FK.toW(F, new Vector3(l.x + sd * 0.4, l.y + 0.02, Math.max(0.3, l.z - 0.2))), Q_SIDE[sd], "flat"]; }), a, { stoop: true });
+          continue;
+        }
+        if (i === 3 && t >= T.fri2 && t < T.dawn) continue;   // kanim
+        if (t >= T.eve && t < CUTD && i < 2) { const q = along(R.eve[i], t); putFig(F, q[0], q[1], q[2] != null ? q[2] : Math.PI, 40); step(F, R.eve[i], t, false); holdAt(D.logs[i], F, 0.55, 1.82); hands(F, [1, -1].map((sd) => [sd, at3(F, sd * 0.3, 1.64, 0.4), Q_UP[sd], "flat"]), 1); continue; }
         if (t >= CUTD && t <= T.end + 1 && i < 3 && GATE_TK()) {   // המשמר הנכנס מגיף את דלתות ההיכל מבפנים: כל אחד משני הכהנים מאחורי הכנף שלו, וידיו עליה; השלישי עומד ומביט
-          if (i === 2) { putFig(F, -12.5, 4.6, Math.PI / 2 + 0.25, 30); handsRest(F); continue; }
+          if (i === 2) { putFig(F, -12.5, 4.6, Math.PI / 2 + 0.25, 30); continue; }
           const s = i === 0 ? -1 : 1, a = leafA(t), r = 3.5, mx = Math.cos(a), mz = -s * Math.sin(a), px = -4.5 - r * Math.sin(a), pz = s * (5 - r * Math.cos(a));
           putFig(F, px - 0.82 * mx, pz - 0.82 * mz, Math.atan2(mx, mz), 30);
-          if (t < T.doors + 5.2) handsPush(F); else handsRest(F);
+          if (a > 0.02 && t > T.doors) legs(F, (leafA(T.doors) - a) * r * Math.PI / 0.9, 1);
+          if (t < T.doors + 5.2) handsPush(F);
           continue;
         }
         if (t < T.div || t > T.eve) { F.G.visible = false; continue; }
-        const [x, z] = (i < 3 ? R.divIn : R.divOut)[i % 3 + (i < 3 ? 0 : 0)];
+        const [x, z] = (i < 3 ? R.divIn : R.divOut)[j];
         putFig(F, x, z, i < 3 ? Math.PI : 0);
-        if (i !== 0 && i !== 3) handsRest(F);
+        if (j === 0) { const od = D.rows.old[i ? 1 : 0]; if (t < T.div1 + 2) { holdAt(od, F, CAR_D, CAR_Y); handsRow(F, od, 0, 1); } }
       }
+    };
+    const WIN_CUT = 4.4;
+    // KANIM_FRIDAY_702: ״אלא נכנס מערב שבת ושומטן ונותנן לארכו של שלחן״ (מנחות יא, ו): עשרים וחמישה קנים כבר מונחים, והכהן שומט את שלושת האחרונים - אוחז בקצה הקנה, מושך אותו מבין החלות
+    // אליו, מפנה אותו לאורך השלחן ומניחו אצל חבריו. מקומם: ״על גבי הרצפה״, לאורך השלחן (רבנו גרשום, מנחות צז.; תוספות שם, ד״ה לאורכו). יש אומרים: על השלחן, בין שתי המערכות (תוספות יום טוב שם)
+    const dirL = (F, v) => { const c = Math.cos(F.st.yaw), sn = Math.sin(F.st.yaw), x = c * v.x - sn * v.z, z = sn * v.x + c * v.z, b = F.bw; return b ? new Vector3(x, v.y * b.c + z * b.s, -v.y * b.s + z * b.c) : new Vector3(x, v.y, z); };
+    const fist = (F, sd, P, ax, a) => {
+      if (!(a > 0.003)) return; const A = F.arms[sd], S0 = FK.toW(F, A.S0, new Vector3());
+      FK.holdAt(F, sd, FK.toL(F, P, new Vector3()), dirL(F, ax), dirL(F, S0.sub(P)), a > 0.4 ? "fist" : "rest");
+      if (a < 1) { const W1 = A.W.clone(), q1 = A.hd.quaternion.clone(), ps = A.pose; FK.armTo(A, W1.lerpVectors(FK.hangW(A), W1, a), null, ps, FK.POLE_HANG[sd]); A.hd.quaternion.slerp(q1, a); }
+    };
+    const _cm = new Matrix4(), _cq = new Quaternion(), _cs = new Vector3(1, 1, 1), UPY = new Vector3(0, 1, 0);
+    const KC7 = 3.05, KN0 = 25;
+    const kanim = (t) => {
+      if (!D.canes || !TK) return;
+      const boat = !!(SH.breadShape && SH.breadShape.mode === "boat"), at = boat ? D.caneAt.boat : D.caneAt.box, HL = boat ? 0.51 : 0.585, FLR = TK.FL, F = D.extra[3];
+      const pile = (n, o) => o.set(TBL.x + (n % 2 ? 0.6 : -0.6), FLR + 0.035 + Math.floor(n / 10) * 0.052, TBL.z + 0.56 + (Math.floor(n / 2) % 5) * 0.062 + (Math.floor(n / 10) % 2) * 0.03);
+      const home = (n, o) => o.set(TBL.x + at[n][0], FLR + at[n][1], TBL.z);
+      const setC = (n, p, th) => { _cq.setFromAxisAngle(UPY, th); D.canes.setMatrixAt(n, _cm.compose(p, _cq, _cs)); };
+      D.posts.visible = D.canes.visible = true;
+      for (let n = 0; n < 28; n++) if (n < KN0 || t >= T.dawn) setC(n, pile(n, _pa), Math.PI / 2); else setC(n, home(n, _pa), 0);
+      if (t >= T.fri2 && t < T.dawn) {
+        const c = clamp(Math.floor((t - T.fri2 - 0.3) / KC7), 0, 2), q = t - T.fri2 - 0.3 - c * KC7, n = KN0 + c, h = home(n, new Vector3()), g = pile(n, new Vector3());
+        for (let m = KN0; m < n; m++) setC(m, pile(m, _pa), Math.PI / 2);
+        const nx = c < 2 ? TBL.x + at[n + 1][0] - 0.3 : g.x, x = h.x - 0.3 + (g.x - h.x + 0.3) * win(q, 1.2, 1.9) + (nx - g.x) * win(q, 2.6, KC7);
+        const z = TBL.z + 1.24 + 0.86 * win(q, 0.45, 1.25) - 0.7 * win(q, 1.3, 1.95) - 0.16 * win(q, 2.6, KC7);
+        putFig(F, x, z, Math.PI, 30); { const ph = (z + x) * Math.PI / 0.9, mv = (q > 0.45 && q < 1.25) || (q > 1.3 && q < 1.95) || q > 2.6 ? 1 : 0; legs(F, ph, mv); }
+        const th = (Math.PI / 2) * win(q, 1.2, 1.9), d = new Vector3(Math.sin(th), 0, Math.cos(th)), k2 = win(q, 1.2, 1.9), k3 = win(q, 1.9, 2.4);
+        const C = h.clone(); C.z += (HL + 0.58) * win(q, 0.45, 1.25); C.lerp(new Vector3(x, FLR + 1.55, z - 0.6), k2); C.lerp(g, k3); if (k3 > 0 && k3 < 1) C.y += 0.1 * Math.sin(Math.PI * k3);
+        setC(n, C, th);
+        const aR = win(q, 0, 0.45) * (1 - win(q, 2.45, 2.75)), aL = win(q, 1.25, 1.8) * (1 - win(q, 2.45, 2.75)), PR = C.clone().addScaledVector(d, HL - 0.07 - (HL - 0.37) * k2), PL = C.clone().addScaledVector(d, -0.3);
+        if (q > 1.9) FK.stoopFor(F, [[-1, PR], [1, PL]], k3 * (1 - win(q, 2.45, 2.95)), { top: 1.22 });
+        fist(F, -1, PR, d.clone().negate(), aR); fist(F, 1, PL, d, aL);
+      } else if (t < T.fri2) F.G.visible = false;
+      D.canes.instanceMatrix.needsUpdate = true;
     };
     // ---- the gates at the end: the incoming watch shuts them (Rashi, Sukkah 56b) - through the gates of the hour (90-entry.js), held
     // LECHEM_SEEN_702: העין בתוך ההיכל, מול השער הגדול, מ־CUTD; הכנפיים הפנימיות כבר אינן צמודות לכותל (מאה מעלות), ונסגרות בארבע שניות. leafA - זווית הכנף הפנימית (0 - סגורה)
@@ -396,7 +451,7 @@
     // ---- the captions and the eye
     const caps = () => [
       [T.fri, "ערב שבת. ״דרומית מזרחית, היא היתה לשכת עושי לחם הפנים״ (מידות א, ו); ״לישתן ועריכתן בחוץ, ואפיתן בפנים״ (מנחות יא, ב); ״נאפה בערב שבת, ונאכל בשבת״ (מנחות יא, ט)"],
-      [T.fri2, "״לא סדור קנים ולא נטילתן דוחה את השבת, אלא נכנס מערב שבת ושומטן ונותנן לארכו של שלחן״ (מנחות יא, ו)"],
+      [T.fri2, "״לא סדור קנים ולא נטילתן דוחה את השבת, אלא נכנס מערב שבת ושומטן ונותנן לארכו של שלחן״ (מנחות יא, ו) — ״על הרצפה היה מניחו לאורך השולחן״ (תוספות מנחות צז.)"],
       [T.dawn, "שבת בשחר. ״משמרה היוצאת עושה תמיד של שחר ומוספין, משמרה הנכנסת עושה תמיד של בין הערבים ובזיכין״ (סוכה נו:); ״בשבת היו אומרים מזמור שיר ליום השבת״ (תמיד ז, ד)"],
       [T.gazit, "בלשכת הגזית: ״ובשבת מוסיפין ברכה אחת למשמר היוצא... משמר היוצא אומר למשמר הנכנס: מי ששכן את שמו בבית הזה, הוא ישכין ביניכם אהבה ואחוה ושלום וריעות״ (ברכות יב.)"],
       [T.win, "בלשכת פנחס המלביש: ״וכשיכנסו אנשי משמר לעבודה בשבת שלהן פותחין חלונותיהן... וכשיצאו מחזירין הבגדים לחלונותיהן וסותמין״ (רמב״ם כלי המקדש ח, ח)"],
@@ -416,42 +471,48 @@
       const AL = AM(), X = AL.X, Z = AL.Z, zD = Math.min(-28, AL.zN - 3), far = zD < -28;   // LECHEM_ALTAR_701
       const GZD = SH.payisDz != null ? SH.payisDz : 0;
       const cut = (t, a, b) => [[t - 0.1, P(a[0]), P(a[1])], [t - 0.05, P(a[0]), P(a[1])], [t, P(b[0]), P(b[1])], [t + 0.05, P(b[0]), P(b[1])]];   // LECHEM_SEEN_702: חיתוך בין שני מבטים
+      const eveV = (t) => { const a = along(R.eve[0], t), b = along(R.eve[1], t), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, y = floorAt(x, z, 40) || 17; return [[x + 7.2, y + 4.6, z + 6.0], [x, y + 1.8, z - 0.6]]; };   // אחריהם ולצדם, מקרוב
       const fM = (z) => floorAt(X(55.5), Z(z), 40) || 17, fD = (x, z) => floorAt(x, z, 40) || 16.5;   // the ramp's floor under the musaf's priest; the court's
-      return [
-        // the bakers' chamber (its roof off): the oven, the baker, the shelves of the loaves (seen in a picture)
-        [T.fri, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.5, P([1, 30, -50]), P([-7, 18.5, -62.5])],
-        // LECHEM_EYE_503 (הסריקה 12.2026, ב2 22: ״המצלמה בתוך קיר/עמוד״): הקפיצה אל תוך הבית - חלק עשרים של שנייה, ולא חצי שנייה דרך כתליו
-        [T.fri2 - 0.47, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.42, P([1, 30, -50]), P([-7, 18.5, -62.5])], [T.fri2 - 0.37, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])], [T.fri2, P([tx + 6, ty + 3.5, tz + 6]), P([tx, ty, tz])],
-        // LECHEM_SEEN_702: בשחר - שתי המשמרות ממזרח למזבח, והוא וההיכל מאחוריהן (עד כאן המבט הכללי מן המזרח, מאה אמה מהן); בלשכת הגזית - מתוך הלשכה, כמו בסדר הבוקר (עד כאן ממרומים, תשעים
-        // אמה מעליה); והמעברים - חיתוך של חלק עשרים של שנייה ולא חצי שנייה דרך הכתלים
-        ...cut(T.dawn, [[tx + 6, ty + 3.5, tz + 6], [tx, ty, tz]], [[90.2, 20.8, 2.4], [78, 17.6, 0]]),
-        ...cut(T.gazit, [[89.2, 20.6, 1.6], [78, 17.8, 0]], [[86.2, 24.4, -60.7 + GZD], [86.3, 14.9, -67.6 + GZD]]),
-        // (עד כאן: עין [83.5, 104.4, -42.1], מטרה [83.5, 15, -82.5] - GAZIT_GAP_603, GAZIT_FULL_603)
-        ...cut(T.win, [[85.4, 23.4, -61 + GZD], [86.3, 15.1, -67.4 + GZD]], [[84.8, 21.6, -24.95], [90.3, 21.4, -24.95]]),
-        [T.walk - 0.1, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])], [T.walk - 0.05, P([84.8, 21.6, -24.95]), P([90.3, 21.4, -24.95])],
-        // LECHEM_EYE_503 (031: הנושאים מוסתרים מאחורי כותל האולם): המבט על קו הפתח (|z| < 9.4), ומביט פנימה
-        AL.tight ? [T.walk, P([37.5, 29, -33]), P([38, 17.5, -14])] : [T.walk, P([58, 30, -30]), P([42, 17, -13])], [T.walk + 8, P([38, 28, -8]), P([18, 19, -8])],
-        [T.marble - 1, P([10, 26, -15]), P([4, 23.5, -6.9])], [T.lift + 1, P([10, 26, -15]), P([4, 23.5, -6.9])],
-        // LECHEM_GATE_488 (the user, 8.12.2026 13:25, a recording: "נתקע בקיר" - from the marble table into the house the eye went through
-        // the house's front wall north of the great gate): onto the gate's line in the ulam, in through the gate (|z| < 4.4, x 1.7 .. -6.5)
-        // at a man's eye, after the bearers, and then to the table
-        [T.inh - 0.6, P([8.5, LV.HEI + 3.6, -0.8]), P([-6, LV.HEI + 2.6, -2.2])], [T.inh + 2.2, P([-3.5, LV.HEI + 3.5, -0.9]), P([-18, LV.HEI + 2.4, -4])],
-        [T.inh + 5.5, P([-14, LV.HEI + 3.8, -1.6]), P([tx, ty, tz])],
-        [T.at - 3, P([tx + 7, ty + 3.2, tz + 4]), P([tx, ty, tz])], [T.spx1 + 1, P([tx + 6, ty + 3, tz + 1.5]), P([tx, ty - 0.3, tz])],
-        // LECHEM_EYE_503 (055: המבט דרך כנף השער): יוצא בדרך שנכנס - דרך אמצע השער הגדול, בגובה עיני אדם
-        [T.out + 1.2, P([-3.5, LV.HEI + 3.5, -0.9]), P([8.5, LV.HEI + 2.6, 0])], [T.out + 2.6, P([8.5, LV.HEI + 3.6, 0]), P([12, LV.HEI + 2, 6])],
-        [T.out + 4, P([12, 26, 15]), P([4, 23.5, 6.9])], [T.gold1 + 0.5, P([12, 26, 15]), P([4, 23.5, 6.9])],
+      // LECHEM_ALIVE_702 (סריקת ההדגמות, C-035): צילומים שנחתכים זה אל זה, וכל אחד מלווה את העושים: בלשכה - מתוכה, אל התנור ואל המדפים (עד כאן מבחוץ, מבעד לקיר שקוף וכנף שער); בערב שבת -
+      // הכהן והקנים; הנושאים - מקרוב; באולם ובהיכל - מולם, כשהם נכנסים וכשהם יוצאים (עד כאן קיר זהב, ותשע שניות בלי אדם)
+      const HE = LV.HEI, mid = (L, t) => { let x = 0, z = 0; for (const i of L) { const q = along(R[i], t); x += q[0]; z += q[1]; } return [x / L.length, z / L.length]; };
+      const trk = (t0, t1, f) => { const out = [], n = Math.max(1, Math.ceil((t1 - t0) / 0.8)); for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; const [a, b] = f(t); out.push([t, P(a), P(b)]); } return out; };
+      const shots = [], shot = (t0, L) => { if (shots.length) { const z = shots[shots.length - 1]; shots.push([t0 - 0.06, z[1], z[2]]); } const f = L[0]; shots.push([t0, f[1], f[2]]); for (const k of L) if (k[0] > t0 + 1e-4) shots.push(k); };
+      const K0 = LV.KOH, still = (t, a, b) => [t, P(a), P(b)];
+      shot(T.fri, [still(T.fri, [-11.6, K0 + 5.6, -64.3], [-6.4, K0 + 1.9, -60.9]), still(T.fri + 6.2, [-10.6, K0 + 4.7, -63.7], [-6.0, K0 + 2.2, -60.8])]);
+      shot(T.fri + 6.3, [still(T.fri + 6.3, [-4.0, K0 + 4.9, -63.6], [-10.6, K0 + 1.9, -61.3]), still(T.fri2 - 0.1, [-4.6, K0 + 4.6, -63.2], [-10.8, K0 + 2.0, -61.2])]);
+      shot(T.fri2, [still(T.fri2, [tx + 5.4, ty + 2.5, tz + 3.9], [tx + 0.1, ty + 0.1, tz + 0.9]), still(T.dawn - 0.1, [tx + 4.6, ty + 2.2, tz + 3.7], [tx + 0.1, ty - 0.1, tz + 0.9])]);
+      shot(T.dawn, [still(T.dawn, [90.2, 20.8, 2.4], [78, 17.6, 0]), still(T.gazit - 0.1, [88.6, 20.2, 1.2], [78, 17.6, 0])]);
+      shot(T.gazit, [still(T.gazit, [86.2, 24.4, -60.7 + GZD], [86.3, 14.9, -67.6 + GZD]), still(T.win - 0.1, [85.4, 23.4, -61 + GZD], [86.3, 15.1, -67.4 + GZD])]);
+      shot(T.win, [still(T.win, [84.8, 21.6, -24.95], [90.3, 21.4, -24.95]), still(T.win + WIN_CUT - 0.1, [85.6, 21.6, -24.7], [90.3, 21.5, -24.6])]);
+      shot(T.win + WIN_CUT, [still(T.win + WIN_CUT, [86.75, 18.5, -25.95], [89.5, 16.1, -23.3]), still(T.walk - 0.1, [86.85, 18.3, -25.8], [89.5, 16.2, -23.3])]);
+      // הנושאים בעזרה: מצפון־מערב, לפניהם; ואחר כך מתוך האולם, כשהם נכנסים בפתחו
+      const WC = T.walk + 9.6;
+      shot(T.walk, trk(T.walk, WC - 0.1, (t) => { const c = mid([0, 1, 2, 3], t), y = fD(c[0], c[1]), u = (t - T.walk) / (WC - T.walk); return AL.tight ? [[c[0] - 1, y + 9, c[1] - 9.5], [c[0], y + 1.8, c[1]]] : [[c[0] - 9.5 + 5 * u, y + 4.6 + u, c[1] - 6.4 - 2.4 * u], [c[0], y + 1.7, c[1] + 0.4]]; }));
+      shot(WC, trk(WC, T.marble - 0.4, (t) => { const c = mid([0, 1], t), u = (t - WC) / (T.marble - 0.4 - WC); return [[3.2 + 0.6 * u, HE + 4.4, 5.6 - 0.6 * u], [c[0], HE + 1.7 - 0.3 * (1 - u), c[1]]]; }));
+      shot(T.marble - 0.3, [still(T.marble - 0.3, [9.6, HE + 4.3, -9.7], [4.2, HE + 1.9, -7.3]), still(T.lift + 0.8, [9.1, HE + 4.1, -9.9], [4.3, HE + 1.9, -7.4])]);
+      // LECHEM_GATE_488 (the user, 8.12.2026 13:25, a recording: "נתקע בקיר"): אין מעבר דרך הקיר - חיתוך אל תוך ההיכל, והם נכנסים בשער הגדול
+      shot(T.lift + 2.6, trk(T.lift + 2.6, T.at - 3.2, (t) => { const c = mid([0, 1], t), u = (t - T.lift - 2.6) / (T.at - 5.8 - T.lift); return [[-17.5 - 9.5 * u, HE + 3.4 + 0.6 * u, 2.6 - 1.2 * u], [c[0], HE + 1.9, c[1]]]; }));
+      shot(T.at - 3.1, [still(T.at - 3.1, [tx + 7.0, ty + 3.6, tz + 3.4], [tx + 0.4, ty + 0.5, tz]), still(T.ex - 0.5, [tx + 6.6, ty + 3.7, tz + 2.9], [tx + 0.2, ty + 0.6, tz]), still(T.ex1 + 0.6, [tx + 6.0, ty + 3.9, tz + 2.5], [tx - 0.7, ty + 0.5, tz])]);
+      shot(T.spx - 0.2, [still(T.spx - 0.2, [tx + 1.5, ty + 6.3, tz + 2.7], [tx, ty + 0.2, tz]), still(T.spx1 + 0.3, [tx + 1.1, ty + 5.6, tz + 2.3], [tx, ty + 0.2, tz])]);
+      // LECHEM_EYE_503 (055: המבט דרך כנף השער): יוצאים - מן ההיכל, ואחר כך מתוך האולם, מולם
+      const XG = (() => { for (let t = T.out; t < T.gold; t += 0.1) if (along(R[4], t)[0] > -5.5) return t; return T.out + 5; })();
+      shot(T.out - 0.6, trk(T.out - 0.6, XG - 0.1, (t) => { const c = mid([4, 5], t), u = (t - T.out + 0.6) / (XG - T.out + 0.6); return [[tx + 11 + 16 * u, HE + 6.4, -9.0 + 3.2 * u], [c[0], HE + 1.7, c[1]]]; }));
+      shot(XG, trk(XG, T.gold - 0.4, (t) => { const c = mid([4, 5], t), u = (t - XG) / (T.gold - 0.4 - XG); return [[10.2, HE + 4.2, -5.2 + 11.6 * sm(u)], [Math.max(-1, c[0]), HE + 1.8, c[1]]]; }).concat([still(T.gold1 + 0.9, [9.8, HE + 4.1, 6.2], [4.1, HE + 1.9, 7.0])]));
+      const SH0 = shots.slice(), lastS = SH0[SH0.length - 1];
+      return [...SH0, [T.musaf - 0.06, lastS[1], lastS[2]],
         // the musaf's priest followed up the ramp (the eye beside him and behind, its look on him), then the frankincense on the fire
         // LECHEM_EYE_503 (062-063: המבט בעובי הכותל הדרומי, z 72 / 68): מדרום־מערב, בעזרה
-        [T.musaf, P([X(39), fM(61) + 8, Z(63)]), P([X(55.5), fM(61) + 1.5, Z(61)])], [T.musaf + 3, P([X(40), fM(57) + 8, Z(60)]), P([X(55.5), fM(57) + 1.5, Z(57)])],
-        [T.musaf + 12, P([X(67), fM(27.5) + 8, Z(39)]), P([X(55.5), fM(27.5) + 1.5, Z(27.5)])], [T.musaf1, P([X(67), fM(24.5) + 9, Z(34)]), P([X(55.5), fM(15) + 1, Z(16)])],
+        // LECHEM_ALIVE_702: מקרוב - ממזרח לו ומעט מעליו, לכל אורך הכבש; ובראש המזבח - הוא, האש ועשן הלבונה
+        ...trk(T.musaf, T.musaf1 - 2.4, (t) => { const q = along(R.musaf, t), y = floorAt(q[0], q[1], 40) || 17, u = (t - T.musaf) / (T.musaf1 - 2.4 - T.musaf); return [[q[0] + 6.4, y + 4.3 + 0.8 * u, q[1] + 5.6 + 1.2 * u], [q[0], y + 1.8, q[1] - 0.8 - 2 * u]]; }),
+        [T.musaf1 - 1.7, P([X(66.9), fM(21) + 4.7, Z(25.8)]), P([X(61.2), fM(21) + 2.0, Z(18.6)])], [T.div - 0.12, P([X(66.2), fM(21) + 4.5, Z(25.3)]), P([X(61.2), fM(21) + 2.6, Z(18.2)])],
         // the dividing: the incoming north of the altar, then the outgoing south of it
         // SOUTH_SEEN_503 (הערות יוני 12.2026, ב2 46; הסריקה 21: ״לא רואים את היציאה לדרום״): הצפון 5 שניות, והדרום - קרוב יותר (12 עד כאן) וארוך יותר (8 שניות)
-        ...[T.div, T.div + 5].map((t) => [t, P(far ? [82, fD(71, zD - 0.8) + 8.5, zD - 6] : [71, fD(71, zD - 0.8) + 10, -46]), P([71, fD(71, zD - 0.8) + 1.5, zD - 0.8])]),
-        [T.div + 6.5, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])], [T.div1, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
+        ...[T.div, T.div + 5.6].map((t) => [t, P(far ? [82, fD(71, zD - 0.8) + 8.5, zD - 6] : [75.6 - (t - T.div) * 0.3, fD(71, zD - 0.8) + 5.4, zD - 9.4]), P([71, fD(71, zD - 0.8) + 1.7, zD - 0.6])]),
+        [T.div + 5.66, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])], [T.div1, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
         // LECHEM_SEEN_702: בין הערבים - אחרי שני הכהנים העולים בכבש; ובהגפת הדלתות - מתוך ההיכל, מול השער הגדול (עד כאן המבט הכללי מן המזרח, חמש עשרה שניות)
-        ...cut(T.eve, [[79.5, fD(73, 31.8) + 6.5, 41.5], [72.5, fD(72.5, 31.8) + 1.5, 31.8]], [[X(68), fM(60) + 7, Z(61)], [X(55.5), fM(59) + 2, Z(59)]]),
-        ...cut(CUTD, [[X(68), fM(36) + 7, Z(45)], [X(55.5), fM(36) + 2, Z(35.5)]], GATE_TK() ? [[-19.5, LV.HEI + 5.4, 0.8], [-4.5, LV.HEI + 3.6, 0]] : [[-21, LV.HEI + 11, 6], [-2, LV.HEI + 9, 0]]),
+        [T.eve - 0.06, P([79.5, fD(73, 31.8) + 6.5, 41.5]), P([72.5, fD(72.5, 31.8) + 1.5, 31.8])],
+        ...trk(T.eve, CUTD - 0.16, eveV), ...cut(CUTD, eveV(CUTD), GATE_TK() ? [[-19.5, LV.HEI + 5.4, 0.8], [-4.5, LV.HEI + 3.6, 0]] : [[-21, LV.HEI + 11, 6], [-2, LV.HEI + 9, 0]]),
         [T.end, P(GATE_TK() ? [-23, LV.HEI + 6.6, 0.8] : [-21, LV.HEI + 11, 6]), P(GATE_TK() ? [-4.5, LV.HEI + 4.2, 0] : [-2, LV.HEI + 9, 0])]
       ];
     };
@@ -459,6 +520,7 @@
     const W = () => SH.walk;
     const leave = () => {
       if (!LD.saved) return;
+      if (LD.saved.lg) LD.saved.lg.visible = LD.saved.labels;
       LD.saved = null;
       G.visible = false;
       hideTable(false);
@@ -470,7 +532,8 @@
       if (!Wk) return false;
       if (typeof SH.stopDemos === "function") SH.stopDemos("lechemDemo");
       build(); FLC.clear(); routes(); paintTags();
-      LD.saved = { at: Date.now() };
+      let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}   // LECHEM_ALIVE_702 (C-035 ד): שמות המקומות עלו זה על זה מעל הכהנים - מוסתרים בזמן ההדגמה, כמו בהדגמות האחרות
+      LD.saved = { at: Date.now(), lg, labels: lg ? lg.visible : true }; if (lg) lg.visible = false;
       if (SH.openFor) { try { SH.openFor("crt-lishkot-roofs", (T.walk + 2) * 1000 * (SH.demoSlow || 1.5)); } catch (_) {} }   // the bread's chamber, the Gazit and Pinchas' roofs
       hideTable(true);
       G.visible = true;

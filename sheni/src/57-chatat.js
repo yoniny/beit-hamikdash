@@ -1115,6 +1115,9 @@
       const WY = ways(A), side = (k) => { const c = WY.corner[k], h = A.horns[k], th = Math.atan2(h[0] - c[0], h[1] - c[1]), rx = -Math.cos(th), rz = Math.sin(th), o = A.out[k];
         return [V(c[0] + rx * 5.2 + o[0] * 1.6, F + 10.6, c[1] + rz * 5.2 + o[1] * 1.6), V(h[0] + o[0] * 0.3, F + 9.0, h[1] + o[1] * 0.3)]; };
       const se = side("se"), ne = side("ne"), nw = side("nw"), sw = side("sw");
+      // HORN_NEAR_702 (סריקת ההדגמות, C-046: ״נתינת הדם באצבע על הקרן עצמה אינה נראית מקרוב״): אחרי שהגיע אל הקרן העין מתקרבת אל חודה - האצבע, הדם והקרן - ונשארת עד סוף הנתינה
+      const nearH = (k) => { const c = WY.corner[k], h = A.horns[k], th = Math.atan2(h[0] - c[0], h[1] - c[1]), rx = -Math.cos(th), rz = Math.sin(th), o = A.out[k]; return [V(c[0] + rx * 2.5 + o[0] * 0.95, F + 9.9, c[1] + rz * 2.5 + o[1] * 0.95), V(h[0] + o[0] * 0.5, F + 9.15, h[1] + o[1] * 0.5)]; };
+      const horn = (i, k, wide) => [[T.horn[i] - (i ? 0.8 : 0.6), ...wide], [T.horn[i] + 0.12 * T.gift, ...wide], [T.horn[i] + 0.34 * T.gift, ...nearH(k)], [T.horn[i] + 0.93 * T.gift, ...nearH(k)]];
       const low = [V(A.x0 - 8.2, F + 6.4, A.z1 + 1.6), V(A.x0 + 1.4, F - 0.6, A.z1 - 0.8)];   // (the bird's blood below the red line, the sovev over it)
       // BIRD_SEEN_501: מקרוב, מצפון־מערב ומעט מלמעלה - העוף ביד שמאל של הכהן, המליקה, ההזאה על הקיר והמיצוי אל היסוד
       // MELIKA_702: העוף עתה בגודלו, ולכן העין קרובה: holdV - מלפניו ומשמאלו (גב האצבעות: הכנפיים והרגליים שביניהן); neckV - מלפניו ומימינו, מלמעלה (הצוואר על האגודל, העורף
@@ -1125,10 +1128,11 @@
       const PU = hw(A, WY.up), PD = hw(A, WY.down), vUp = Math.max(V_UP, PU.len / (T.horn[0] - T.up0 - 0.2));
       const oD = outOf(A, 9.5, 5.4), upK = follow7(PU, T.up0, vUp, 0, T.horn[0] - 2.6, upOff7);
       // בסוף, בדרך ליסוד שליד הכבש, העין מאחוריו מדרום - ממערב עומדת המכונה של הכיור; ומשם בחיתוך אל המבט הקרוב, ממערב
+      // (בין קרן לקרן העין מלווה אותו מחוץ למזבח; עד כאן היא חתכה דרך המזבח, והוא נעלם מאחורי הפינה)
+      const PR = [0, 1, 2].map((i) => hw(A, WY.round[i])), rnd = (i) => { const a = T.horn[i] + T.gift, vR = Math.max(V_ROUND, PR[i].len / (T.horn[i + 1] - T.horn[i] - T.gift - 0.1)); return follow7(PR[i], a, vR, a + 1.1, T.horn[i + 1] - 1.7, (q) => oD(q), -0.4); };
       const dn0 = follow7(PD, T.down0, V_DOWN, T.down0 + 1.2, T.pour0 - 2.0, (q, rest) => { const a = oD(q), w = sm((26 - rest) / 7); return [lerp(a[0], 1.0, w), lerp(a[1], 5.2, w), lerp(a[2], 9.5, w)]; }, -0.5), dnE = dn0[dn0.length - 1];
       const dnK = dn0.concat([[T.pour0 - 1.55, dnE[1], dnE[2]], [T.pour0 - 1.5, ...low]]);
-      return [...upK, [T.horn[0] - 0.6, ...se], [T.horn[0] + T.gift, ...se],
-        [T.horn[1] - 0.8, ...ne], [T.horn[1] + T.gift, ...ne], [T.horn[2] - 0.8, ...nw], [T.horn[2] + T.gift, ...nw], [T.horn[3] - 0.8, ...sw], [T.horn[3] + T.gift, ...sw],
+      return [...upK, ...horn(0, "se", se), ...rnd(0), ...horn(1, "ne", ne), ...rnd(1), ...horn(2, "nw", nw), ...rnd(2), ...horn(3, "sw", sw),
         ...dnK, [T.pour0 - 0.2, ...low], [T.bird0 - 0.2, ...low], [T.bird0 + 1.5, ...holdV], [T.bird0 + 4.6, ...holdV], [T.st0 - 0.6, ...neckV], [T.melika1 + 0.5, ...neckV], [T.haza0 + 0.4, ...wallV], [T.haza1, ...wallV], [T.mitz0 + 1.6, ...wallL], [T.end, ...wallL]];
     };
     // ===== START, STOP
@@ -1544,7 +1548,7 @@
       const OW = oways(A), upK = follow7(hw(A, ways(A).up), T.up0, V_UP, 0, T.at - 1.5, upOff7), over7 = (P) => lazy7(A, P, 11, 12.5),
         dnK = follow7(hw(A, OW.down), T.d0, VF, T.d0 + 1.0, T.d1 - 1.1, over7(hw(A, OW.down))), bkK = follow7(hw(A, OW.up), T.u0, VF, T.u0 + 1.0, T.u1 - 1.1, over7(hw(A, OW.up)));
       const close = [V(P.c[0] + 2.1, yS + 2.75, P.c[1] + 2.5), V(P.c[0] + 0.3, yS + 1.95, P.c[1] + 0.3)];   // before him, outside the corner, a little above: his face, his hands, the bird
-      const saltV = [V(P.salt[0] - 0.35, F + 10.75, P.step[1] + 0.95), V(P.salt[0] + 0.33, F + 9.5, P.step[1] - 0.02)];   // MELIKA_702: מעל המזבח, מולו - ידו והמלח (עד כאן מאחוריו, וזרועו הסתירה)   // from the north-east, above: his arm and the heap
+      const saltV = [V(P.salt[0] + 4.7, F + 11.0, P.step[1] + 1.3), V(P.salt[0] + 1.15, F + 9.35, P.step[1])], saltB = [V(P.salt[0] + 3.7, F + 11.0, P.step[1] - 1.9), V(P.salt[0] + 1.0, F + 9.45, P.step[1] + 0.05)];   // SALT_EYE_702 (C-045 ג): ממזרח לו ומעט מעליו - הוא על הסובב, ידו עולה אל ערמת המלח שבראש המזבח (עד כאן ישר מלמעלה: מצנפת וערמה).   // MELIKA_702: מעל המזבח, מולו - ידו והמלח (עד כאן מאחוריו, וזרועו הסתירה)   // from the north-east, above: his arm and the heap
       // MELIKA_702: העוף עתה בגודלו - ולכן העין קרובה: Y(x, y, z) - נקודה במסגרת של הכהן העומד בקרן (פניו לדרום־מזרח): x לשמאלו, z לפניו
       const Y = (x, y, z) => V(P.c[0] + (x + z) * Math.SQRT1_2, yS + y, P.c[1] + (z - x) * Math.SQRT1_2);
       const holdV = [Y(0.03, 2.25, 1.2), Y(-0.07, 1.87, 0.65)], neckV = MK.mode !== "out" ? [Y(-0.61, 2.16, 0.52), Y(-0.11, 1.92, 0.64)] : [Y(-0.11, 2.12, 1.17), Y(-0.07, 1.92, 0.64)], partV = [Y(-0.12, 2.72, 1.75), Y(-0.04, 1.98, 0.58)], cropV = [Y(-0.35, 2.75, 1.32), Y(-0.02, 2.0, 0.6)];
@@ -1556,9 +1560,9 @@
       // (מן הכריעה אל המלח, ומן השסיעה אל המלח - דרך מבט גבוה מחוץ לקרן: בדרך הישרה העין עברה דרך הכהן)
       return [...upK, [T.at + 0.2, ...holdV], [T.st0 - 0.9, ...holdV], [T.st0 + 0.1, ...neckV], [T.sep + 0.4, ...neckV], [T.tk0 + 0.4, ...partV], [T.kn0 + 0.1, ...partV], [T.kn0 + 0.9, ...below], [T.kn1, ...below],   // (הכריעה נראית מבחוץ: מלמעלה, בתחילתה, הכהן נראה כשוכב)
         [T.hk1 + 0.6, ...below],
-        [T.kn3 + 0.1, ...high], [T.hs0 + 0.6, ...saltV], [T.hs1 - 0.3, ...saltV], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.4, ...cropV], [T.cr1 + 0.2, ...cropV],
+        [T.kn3 + 0.1, ...high], [T.hs0 + 0.3, ...saltV], [T.hs1 - 0.3, ...saltB], [T.ht0 - 0.2, ...close], [T.ht0 + 0.3, ...fire], [T.ht1 + 0.7, ...fire], [T.cr0 - 0.4, ...cropV], [T.cr1 + 0.2, ...cropV],
         ...dnK, [T.p0 - 0.2, ...desh], [T.p1, ...desh], ...bkK,
-        [T.sh0 - 0.6, ...cropV], [T.tr1, ...cropV], [T.bs0 + 0.2, ...high], [T.bs0 + 0.9, ...saltV], [T.bs1 - 0.3, ...saltV], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
+        [T.sh0 - 0.6, ...cropV], [T.tr1, ...cropV], [T.bs0 + 0.2, ...high], [T.bs0 + 0.6, ...saltV], [T.bs1 - 0.3, ...saltB], [T.bt0 - 0.2, ...close], [T.bt0 + 0.3, ...fire], [T.end, ...fire]];
     };
     // ===== OF_CHATAT_502 (יוני, 10.12.2026: ״צריך גם הדגמה לחטאת העוף. תכניס את זה, עולת העוף, חטאת העוף, בסלש כזה, באותה הדגמה, שיראו
     // שם את ההבדל... אפילו עם שלטים, וזה ברור מאוד״): after the olat ha'of, in the same demonstration, the chatat ha'of - the bird's part of

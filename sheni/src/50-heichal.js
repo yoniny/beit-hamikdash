@@ -2855,7 +2855,7 @@
           S = { t0: performance.now(), onEnd, soft, keys: K, camFn: opt && typeof opt.camFn === "function" ? opt.camFn : null,
             caps: (caps || []).map(([t, txt]) => [wp(t + LEAD), txt]),
             events: (events || []).map(([t, fn]) => [wp(t + LEAD), fn]).sort((a, b) => a[0] - b[0]) };
-          S.evAll = S.events.slice();
+          S.evAll = S.events.slice(); S.cnt = opt && opt.count != null ? Math.min(S.keys.length - 1, opt.count) : 0;   // PATH_AHEAD_702
         },
         // DEMO_SKIP_N1 (the user, 23.11.2026: "קדימה / אחורה" in every demonstration): the milliseconds (of the demonstration clock) to the start of the
         // next stage - a stage is a caption - or, backward, to the start of this one (to the one before it when this one began less than 1.5 written
@@ -2882,6 +2882,14 @@
         // the walk's written second now, from its own start (after the lead-in)
         now() { if (!S) return -1; const t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW; return (S.soft ? pw(S.soft.ts, S.soft.src, t) : t) - LEAD; },   // DEMO_PAUSE_207: stands while paused
         stop,
+        // PATH_AHEAD_702 (סריקת ההדגמות, C-044: במסבה, כשהעין פנתה, הכהן שלפניה ״נזרק״ אל מחוץ לגשר, ורגליו באוויר): הנקודה שבמסלול ההליכה, d אמות לפני העין - ולא לפי הכיוון שהעין מביטה בו.
+        // [x, y, z של העין שם, הכיוון שם], או null כשנשארו פחות משתי אמות עד סוף ההליכה
+        ahead(d) {
+          if (!S) return null; const K7 = S.keys, end = K7[Math.min(K7.length - 1, S.cnt || K7.length - 1)][0]; let t = ((S.pausedAt != null ? S.pausedAt : performance.now()) - S.t0) / 1000 / SLOW, a = at(K7, t, 1), L = 0;
+          if (t < LEAD) return null;
+          while (t < end) { const t2 = Math.min(end, t + 0.08), b = at(K7, t2, 1), q = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (L + q >= d) { const u = (d - L) / Math.max(1e-6, q), p = a.map((v, i) => v + (b[i] - v) * u), c = at(K7, Math.min(end, t2 + 0.25), 1), e = at(K7, Math.max(0, t - 0.25), 1); return [p[0], p[1], p[2], Math.atan2(c[0] - e[0], c[2] - e[2])]; } L += q; a = b; t = t2; }
+          return L > 2 ? [a[0], a[1], a[2], null] : null;
+        },
         seek(t) { if (S && !S.soft) S.t0 = (S.pausedAt != null ? S.pausedAt : performance.now()) - (t + LEAD) * 1000 * SLOW; },   // (the checks' way to a moment: SEEK_488)
         get on() { return !!S; }
       };
@@ -3274,13 +3282,13 @@
           const sN = Math.min(Math.round((curRoof() - 22) * 2), t / 0.25 + 2.5), th = sN * Math.PI / 6;
           return [-6 + Math.cos(th), 22 + sN * 0.5, -28.5 + Math.sin(th), Math.atan2(-Math.sin(th), Math.cos(th))];
         } });
-        else if (W5) W5.set(true, { ahead: 3.4, kind: "kohen" });
+        else if (W5) W5.set(true, { ahead: 3.4, kind: "kohen", path: true });
         // (the spiral: its three amot are closed all round - the mesibah's outer wall is opened while the eye goes round, so one sees out)
         if (!rb && MM === "spiral" && ctx2.shared.openFor) ctx2.shared.openFor("hei-mesibah", Math.round((curRoof() - 22) * 2) * 250 + 2500);
         const evX = [];   // WALKER_ALWAYS_503
-        if (!rb && MM === "spiral") evX.push([tSp + 0.2, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
+        if (!rb && MM === "spiral") evX.push([tSp + 0.2, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen", path: true }); }]);
         if (!rb && MM === "gra") evX.push([MW.gra.tE - 1.5, () => { if (mOn && W5) W5.set(false); }]);   // GRA_MESIBAH_603: בטיפוס בכלונסות - העין לבדה (ההולך לא יטפס לפניה)
-        if (rb) evX.push([9.2, () => { if (mOn && W5) W5.set(false); }], [12.6, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen" }); }]);
+        if (rb) evX.push([9.2, () => { if (mOn && W5) W5.set(false); }], [12.6, () => { if (mOn && W5) W5.set(true, { ahead: 3.4, kind: "kohen", path: true }); }]);
         DW.run(keys.concat(DOOR_OUT), caps, () => stopM(true, done), [...evX, [keys[keys.length - 1][0], () => { if (ctx2.shared.demoWalker) ctx2.shared.demoWalker.set(false); }], [DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
           { soft: true, count: keys.length,
             // MES_ORBIT_603: בשיטת המסבה הלולית - העין מחוץ למסבה (כותלה החיצון פתוח בזמן הזה), תשע אמות ממזרח לעמוד, ומעט מעל הכהן:
@@ -4699,12 +4707,12 @@
         T.s1 = T.a1;
         T.s2 = T.s1 + 3.6;
         const SPD = 1.3 * 180 / Math.PI / RW;   // degrees a second on the stair
-        const t4 = T.s2 + 185 / SPD, tB = t4 + B.len / 1.35;
+        const t4 = T.s2 + 105 / SPD, tB = t4 + B.len / 1.35;
         const LEGS = [
           [0, T.a0, () => ({ p: A.at(0), yaw: 2.0 })],
           [T.a0, T.a1, (t) => ({ p: A.at((t - T.a0) * 1.35), yaw: A.yaw((t - T.a0) * 1.35) })],
           [T.s1, T.s2, (t) => ({ p: sp(-15 - (t - T.s1) * SPD), yaw: spYaw(-15 - (t - T.s1) * SPD) })],
-          [T.s2, t4, (t) => ({ p: sp(-1150 - (t - T.s2) * SPD), yaw: spYaw(-1150 - (t - T.s2) * SPD) })],
+          [T.s2, t4, (t) => ({ p: sp(-1230 - (t - T.s2) * SPD), yaw: spYaw(-1230 - (t - T.s2) * SPD) })],   // TEVILA_EYE_702 (C-041): מכאן הוא כבר גלוי מתחת לתקרת המחילה (עד כאן שנייה וחצי של תקרה ריקה)
           [t4, tB, (t) => ({ p: B.at((t - t4) * 1.35), yaw: B.yaw((t - t4) * 1.35) })]
         ];
         // the end of the tunnel, the toilet's door, the bath
@@ -4753,10 +4761,11 @@
         };
         const WEST = [-30.5, F0 + 5.2, -64.9];   // the hall's west end, over the bench: his place, his brothers, the chamber's door (EYE_ROVDIN_441, the scan of 4.5.0: the eye stood inside the stone rovdin along the west wall - 2 amot east, 0.2 lower; it was -32.5, F0 + 5.4)
         const sC = 18.47;                          // (on his way B: where he is round the corner, in the tunnel west)
-        const tC = t4 + 15.0 / 1.35;               // the cut from the tunnel south to the tunnel west
+        const tC = t4 + 15.8 / 1.35;               // the cut from the tunnel south to the tunnel west
         // TEVILA_SEEN_702 (M-023): משנכנס בפתח הלשכה הצפונית־מערבית הסתיר אותו כותלה כשתי שניות. עכשיו, כשהוא בפתח, העין כבר בתוך הלשכה, בצפונה: הוא
         // נכנס, בא אל פי המסיבה ויורד במעלה הראשונה, ומשם העין יורדת אחריו כמקודם (TEVILA_CAM_N8)
         const tI = T.a0 + 3.0 / 1.35, tJ = T.a1 + 0.25;
+        const tG7 = tT4 + 2.0;   // TEVILA_EYE_702: אל המדורה - כשהוא כבר בפתח (עד כאן שתי שניות של פתח ריק)
         const SHOTS = [
           [0, tI, keys([[0, WEST], [tI, [-30.2, F0 + 5.1, -65.3]]]), null],
           [tI, tJ, keys([[tI, [-31.4, F0 + 4.7, -79.6]], [tJ, [-31.2, F0 + 4.5, -78.8]]]), (t, o) => head(o, 1.7)],
@@ -4767,8 +4776,8 @@
           // half-breadth is 1.75, the steps and the pillar - 0.35 - are not in its way), 2.7 over his feet. The cut at T.s2 is his: he skips the
           // stair's middle turns there, and the eye with him.
           [tJ, T.s2, (t) => {
-            const th = -15 - Math.max(0, t - T.s1) * SPD, ph = (th + 55) * Math.PI / 180;
-            const st = [M.MX + 1.5 * Math.sin(ph), M.FL - M.RISE * (-th / 30) - 0.25 + 2.7, M.MZ + 1.5 * Math.cos(ph)];
+            const th = -15 - Math.max(0, t - T.s1) * SPD, ph = (th + 72) * Math.PI / 180;   // TEVILA_EYE_702 (C-041): מעט מאחוריו ומעליו - עד כאן גבו מילא את כל התמונה
+            const st = [M.MX + 1.42 * Math.sin(ph), M.FL - M.RISE * (-th / 30) - 0.25 + 3.75, M.MZ + 1.42 * Math.cos(ph)];
             return lerp3([-25.3, F0 + 4.9, -71.0], st, sm((t - (T.a1 - 1.2)) / 1.5));
           }, null],
           [T.s2, t4 + 1.2, keys([[T.s2, [M.MX + 0.3, M.YF + 2.7, -69.9]], [t4, [M.MX + 0.15, M.YF + 2.8, -69.4]], [t4 + 1.2, [M.MX, M.YF + 3.0, -68.0]]]), null],
@@ -4778,9 +4787,9 @@
           [tC, tB, (t) => { const s = (t - t4) * 1.35, x = s < sC ? -34.6 : Math.min(-34.6, -28.85 - (s - sC) - 5.75); return [x, M.YF + 3.6, -58.0]; },
             (t, o) => ((t - t4) * 1.35 < 17.4 ? [M.MX - 0.4, M.YF + 2.4, -55.8] : head(o, 2.45))],
           [tE0, tE2 + 1.0, keys([[tE0, [-98.6, M.YF + 3.55, -58.0]], [tE2, [-98.6, M.YF + 3.55, -58.0]], [tE2 + 1.0, [-99.2, M.YF + 3.8, -59.6]]]), null],
-          [tE2 + 1.0, tT4, keys([[tE2 + 1.0, [-103.6, M.YF + 4.0, -55.4]], [tP1, [-103.4, M.YF + 3.7, -55.8]], [tP3, [-103.5, M.YF + 3.9, -55.5]], [tT4, [-103.3, M.YF + 4.0, -55.6]]]),
+          [tE2 + 1.0, tG7, keys([[tE2 + 1.0, [-103.6, M.YF + 4.0, -55.4]], [tP1, [-103.4, M.YF + 3.7, -55.8]], [tP3, [-103.5, M.YF + 3.9, -55.5]], [tG7, [-103.3, M.YF + 4.0, -55.6]]]),
             (t, o) => (t >= tD0 - 0.4 && t <= tD1 + 0.6 ? [xP, M.WATER - 0.4, -58.0] : head(o, 2.2))],
-          [tT4, tF2, keys([[tT4, [-94.4, M.YF + 3.4, -58.8]], [tF2, [-94.6, M.YF + 3.45, -58.85]]]), (t, o) => (t > tF1 - 0.5 ? [M.FIRE.x, M.YF + 1.2, M.FIRE.z] : head(o, 2.2))],
+          [tG7, tF2, keys([[tG7, [-94.4, M.YF + 3.4, -58.8]], [tF2, [-94.6, M.YF + 3.45, -58.85]]]), (t, o) => (t > tF1 - 0.5 ? [M.FIRE.x, M.YF + 1.2, M.FIRE.z] : head(o, 2.2))],
           [tF2, tEnd, keys([[tF2, WEST], [tEnd, [-30.3, F0 + 5.0, -65.3]]]), (t, o) => (t < tU1 + 0.3 ? [-25.0, F0 + 1.8, -69.8] : head(o, 2.3))]
         ];
         const CAPS = [[0, "״ארע קרי לאחד מהן, יוצא והולך לו במסבה ההולכת תחת הבירה״ (תמיד א, א)"],
@@ -4928,6 +4937,7 @@
         const S = B.SHOTS[si], cut = si !== D.shot;
         D.shot = si;
         const wq = typeof ctx2.shared.warpP === "function" ? ctx2.shared.warpP : (a) => a;   // WARP_FLOOR_487: the house's numbers - the eye where they are shown
+        { const g7 = wq(o.p); ctx2.shared.glareAt = [g7[0], g7[1] + 2.1, g7[2], performance.now()]; }   // FIG_GLARE_702: הנרות אינם שורפים את פניו כשהוא עובר לידם
         const e = wq(S[2](t)), want = wq(S[3] ? S[3](t, o) : [o.p[0], o.p[1] + 2.45, o.p[2]]);
         const nowMs = performance.now(), dt = D.lastMs ? Math.min(0.25, (nowMs - D.lastMs) / 1000) : 0;
         D.lastMs = nowMs;
@@ -6055,7 +6065,14 @@
           const ez = sg > 0 ? -6.8 : 6.8, es = Math.sign(ez);
           const IA = [[-47.6, E(-47.6, 4.6), ez], [-55, E(-55, 1.6), -es]], IB = [[-55.6, E(-55.6, 3.9), es * 3.8], [-60.4, E(-60.4, 1.0), -es * 0.2]], IC = [[-47.6, E(-47.6, 5.6), ez], [-56, E(-56, 2.0), -es * 0.5]];
           const tc = Math.min(I.tOpen, I.b0t) - 0.3;
-          const inK = [[hf + 0.5, HK[1], HK[2]], [hf + 0.55, IA[0], IA[1]], [I.tArr - 0.6, IB[0], IB[1]], [I.hp1 - 0.3, IB[0], IB[1]],
+          // YK_EYE_702 (סריקת ההדגמות, C-047: ״בין שתי הפרוכות - תשע שניות של שני בדים מקרוב, והכהן הגדול אינו נראה״): בין הפרוכות העין הולכת אחריו, שלוש אמות מאחוריו ומעט מעליו; וברגע שהוא נכנס
+          // לקודש הקדשים היא כבר שם - אצל הכותל המערבי, מולו - ורואה אותו נכנס, מהלך עם הפרוכת ובא אל אבן השתייה (עד כאן - הפרוכות לבדן, או הפתח הריק, עד שלוש־עשרה שניות)
+          const spot = (t) => { const Q = t <= s0 ? P : I.tin; if (t <= Q[0][0]) return [Q[0][1], Q[0][2]]; for (let i = 1; i < Q.length; i++) if (t <= Q[i][0]) { const u = (t - Q[i - 1][0]) / Math.max(1e-6, Q[i][0] - Q[i - 1][0]); return [Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * u, Q[i - 1][2] + (Q[i][2] - Q[i - 1][2]) * u]; } const z = Q[Q.length - 1]; return [z[1], z[2]]; };
+          const gap = k === "two" || k === "rashba", sN = k === "rashba" ? -1 : 1, tCut = (P.find((q) => q[1] < -45.15) || P[P.length - 1])[0] - 0.12, FK7 = [];
+          if (gap) for (let t = 13.6; t < tCut - 0.02; t += 0.55) { const q = spot(t), b = Math.min(3, 1.9 + (t - 13.2) * 1.1); FK7.push([t, [-44.98, E(-45, 3.4), Math.max(-8.9, Math.min(8.9, q[1] + sN * b))], [-45.05, E(-45, 2.15), q[1] - sN * 0.8]]); }
+          const IE = [-62.9, E(-62.9, 4.4), -(sg || 1) * 6.7], seeIn = (t) => { const q = spot(t); return [t, [IE[0], IE[1] - 0.5 * Math.min(1, Math.max(0, (t - tCut) / 5)), IE[2]], [q[0], E(q[0], 1.9), q[1]]]; };
+          const lastK = FK7[FK7.length - 1] || K.filter((q) => q[0] < tCut - 0.1).pop(), inA = [[tCut - 0.05, lastK[1], lastK[2]]]; for (let t = tCut; t < I.tArr - 0.35; t += 0.6) inA.push(seeIn(t)); { const z = inA[inA.length - 1]; inA.push([I.tArr - 0.25, z[1], z[2]]); }
+          const inK = [...inA, [I.tArr - 0.2, IB[0], IB[1]], [I.hp1 - 0.3, IB[0], IB[1]],
             // SMOKE_STAFF_701: העין עולה עם ראש העמוד אל התקרה, עומדת עד שהעשן מתפשט שם, ויורדת עמו לאורך הכתלים
             [I.hp1 + 2.6, IC[0], [-58.5, E(-58.5, 35), -es * 1.5]], [I.hp1 + 5.0, IC[0], [-59, E(-59, 34), -es * 2]], [I.hp1 + 8.0, IC[0], IC[1]]].concat(
             // EYE_FOLLOW_OUT_700 (הסריקה: 5.5 שניות בלי תנועה - הוא יוצא מן התמונה בדרכו אל הפרוכת, והמבט נשאר על האבן): משעה שהוא מגיע
@@ -6063,7 +6080,7 @@
             (I.out[1] && tc - I.out[1][0] > 1 && I.out[1][0] > I.hp1 + 2.5) ? [[I.out[1][0], IC[0], IC[1]], [tc, IC[0], [E0[0] - 0.3, E(E0[0], 1.8), E0[1]]]] : [[tc, IC[0], IC[1]]],
             [[tc + 0.05, HK[1], HK[2]]]);
           const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
-          KEYS[k] = K.slice(0, iH + 1).concat(inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
+          void IA; KEYS[k] = K.filter((q) => q[0] < (gap ? 13.4 : tCut - 0.1)).concat(FK7, inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
           { const L = KEYS[k][KEYS[k].length - 1]; KEYS[k].push([L[0] + 6, L[1], L[2]]); }   // (his short prayer, with its caption)
           CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.hp0 + 2.5, C_HEAP], [I.pour + 4.3, C_HEAP2], [I.hp1 + 0.3, C_UP], [I.hp1 + 4.6, C_DOWN], [I.hp1 + 8.6, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
         }

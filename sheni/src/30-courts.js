@@ -3887,7 +3887,9 @@
           water.position.set((POOL.x0 + POOL.x1) / 2, YF - 0.15, (POOL.z0 + POOL.z1) / 2);
           water.renderOrder = 3;
           root.add(water);
-          const ripple = new Mesh(new RingGeometry(0.16, 0.24, 28).rotateX(-HP), new MeshBasicMaterial({ color: 0xcfe6ee, transparent: true, opacity: 0, depthWrite: false }));
+          const ripTex = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), g = x.createRadialGradient(128, 128, 0, 128, 128, 128), S7 = [[0, 0], [0.3, 0.04], [0.42, 0.42], [0.5, 0.06], [0.6, 0.6], [0.68, 0.08], [0.79, 0.4], [0.87, 0.05], [0.94, 0.16], [1, 0]]; for (const [p7, a7] of S7) g.addColorStop(p7, "rgba(255,255,255," + a7 + ")"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new CanvasTexture(c); };
+          // TEVILA_EYE_702: אדוות רכות זו בתוך זו (עד כאן טבעת אחת שטוחה וחדה)
+          const ripple = new Mesh(new PlaneGeometry(0.62, 0.62).rotateX(-HP), new MeshBasicMaterial({ color: 0xcfe6ee, map: ripTex(), transparent: true, opacity: 0, depthWrite: false }));
           ripple.position.set(POOL.x0 + 0.75, YF - 0.14, (POOL.z0 + POOL.z1) / 2);
           ripple.visible = false;
           ripple.renderOrder = 4;
@@ -4011,8 +4013,11 @@
           towel.position.set(-100.9, YF + 2.3, -61.17);
           root.add(towel);
           {
-            const peg = new Mesh(new CylinderGeometry(0.025, 0.025, 0.14, 6).rotateX(HP), new MeshBasicMaterial({ color: 0x5a3e24 }));
-            peg.position.set(-100.9, YF + 2.32, -61.13);
+            // TEVILA_EYE_702 (C-041 ד: ״בגד לבן תלוי באוויר״): מוט עץ על שתי יתדות שבקיר, והמגבת עליו (עד כאן יתד אחת קטנה, שהמגבת כיסתה)
+            const wd = new MeshStandardMaterial({ color: 0x7a4c28, roughness: 0.75, emissive: 0x2a180a }), pegG = [new CylinderGeometry(0.032, 0.032, 0.92, 10).rotateZ(HP)];
+            for (const sx of [-1, 1]) pegG.push(new CylinderGeometry(0.03, 0.036, 0.17, 8).rotateX(HP).translate(sx * 0.4, 0, -0.06), new SphereGeometry(0.046, 10, 8).translate(sx * 0.46, 0, 0));
+            const peg = new Mesh(mergeGeometries(pegG.map((q) => q.toNonIndexed())), wd);
+            peg.position.set(-100.9, YF + 2.335, -61.155);
             root.add(peg);
           }
           const towelProp = new Mesh(clothGeo(0.45, 1.15, 0.03, 3), towelM);

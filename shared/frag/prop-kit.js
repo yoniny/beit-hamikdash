@@ -60,3 +60,15 @@
   }
   // קורט מלח: גרגרים זה על זה, n גרגרים ברדיוס r
   function tm_pinchG(r, n, seed) { const G = []; let q = (seed || 1) * 7919 + 3; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const a = rn() * 6.2832, d = r * Math.sqrt(rn()), k = r * (0.13 + 0.14 * rn()); G.push(new BoxGeometry(k, k * 0.9, k * 1.1).rotateX(rn() * 3).rotateY(rn() * 3).translate(Math.cos(a) * d, k * 0.4 + r * 0.75 * (1 - d / r) * rn(), Math.sin(a) * d)); } return tm_mgI(G); }
+  // עשן קצר (קטורת או לבונה שניתנה על האש): כמה תפיחות רכות שעולות, מתרחבות ונמוגות. set(u, x, y, z, H) - u מ־0 עד 1; H - כמה אמות הוא עולה. הצורה - בחירת מודל
+  const tm_puffTex = () => {
+    if (tm_puffTex.t) return tm_puffTex.t;
+    const n = 128, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), I = x.createImageData(n, n);
+    const h = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); }, vn = (a, b) => { const i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, s = (q) => q * q * (3 - 2 * q), m = (p, q, r) => p + (q - p) * r; return m(m(h(i, j), h(i + 1, j), s(f)), m(h(i, j + 1), h(i + 1, j + 1), s(f)), s(g)); };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1, v = (j + 0.5) / n * 2 - 1, r = Math.hypot(u, v), k = 0.55 * vn(i / 17, j / 17) + 0.3 * vn(i / 8 + 9, j / 8) + 0.15 * vn(i / 4, j / 4 + 5), e = Math.max(0, 1 - r / (0.62 + 0.36 * k)), q = (j * n + i) * 4, g = 200 + 45 * k; I.data[q] = I.data[q + 1] = I.data[q + 2] = g; I.data[q + 3] = 255 * Math.min(1, e * 1.7) * (0.45 + 0.55 * k); }
+    x.putImageData(I, 0, 0); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return (tm_puffTex.t = t);
+  };
+  const tm_puffs = (par, N) => {
+    const L = []; for (let i = 0; i < (N || 7); i++) { const s = new Sprite(new SpriteMaterial({ map: tm_puffTex(), color: 0xb4aea3, transparent: true, opacity: 0, depthWrite: false, rotation: i * 1.9 })); s.userData.noPick = true; s.visible = false; par.add(s); L.push(s); }
+    return { L, set: (u, x, y, z, H) => { const n = L.length; L.forEach((s, i) => { const b = i / n * 0.45, k = (u - b) / (1 - b); s.visible = k > 0 && k < 1; if (!s.visible) return; const a = Math.sin(Math.PI * Math.min(1, k * 1.15)), w = 0.5 + 2.6 * k; s.position.set(x + Math.sin(i * 2.4) * 0.22 * (0.4 + k), y + 0.2 + k * (H || 6), z + Math.cos(i * 2.4) * 0.22 * (0.4 + k)); s.scale.set(w, w, 1); s.material.opacity = 0.6 * Math.max(0, a); s.material.rotation = i * 1.9 + k * 0.5; }); } };
+  };

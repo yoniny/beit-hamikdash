@@ -1296,9 +1296,11 @@
     if (!(L > 1e-6)) return;
     dx /= L; dz /= L;
     const now = performance.now();
+    // PATH_AHEAD_702: במסלול ההליכה עצמו, ולא לפי כיוון המבט - בפנייה הוא נשאר על הדרך
+    let pa = null, py = p.y; if (ent_pw.path) { try { pa = ctx.shared.walk.ahead(ent_pw.ahead); } catch (_) {} if (!pa) { g.visible = false; ent_pw.last = null; return; } py = pa[1]; if (pa[3] != null) ent_pw.yaw = pa[3]; const yw = Number.isFinite(ent_pw.yaw) ? ent_pw.yaw : Math.atan2(dx, dz); dx = Math.sin(yw); dz = Math.cos(yw); }
     // (its check: at a wall or a gate's pier before the eye he stood inside it) a wall between the eye and his place - he stands before
     // it, and where it is at the eye he is not shown; the ray an amah under the eye (over the steps of a stair ahead)
-    if (now - ent_pw.wallAt > 60) {
+    if (!pa && now - ent_pw.wallAt > 60) {
       ent_pw.wallAt = now;
       const ray = ent_pw.ray || (ent_pw.ray = new Raycaster()), o = ent_pw.o || (ent_pw.o = new Vector3()), u = ent_pw.u || (ent_pw.u = new Vector3());
       // PILGRIM_UP_501: the ray a little under the eye (not an amah under it) - on a steep stair or ramp ahead its steps rose into the low
@@ -1309,9 +1311,9 @@
       let h = null; try { h = ent_intersect.first(ray, ent_solids("floor")); } catch (_) {}
       ent_pw.wallD = h ? h.distance : Infinity; ent_pw.wallObj = h ? h.object : null;
     }
-    const ah = Math.min(ent_pw.ahead, ent_pw.wallD - 0.7);
+    const ah = pa ? ent_pw.ahead : Math.min(ent_pw.ahead, ent_pw.wallD - 0.7);
     if (ah < 1.2) { g.visible = false; ent_pw.last = null; return; }
-    const x = p.x + dx * ah, z = p.z + dz * ah;
+    const x = pa ? pa[0] : p.x + dx * ah, z = pa ? pa[2] : p.z + dz * ah;
     // PILGRIM_SMOOTH_501 (״הקפיצות בהליכה״): the floor under him - the mean of three points along his way (half an amah behind, under him,
     // half an amah ahead: a stair's steps read as its slope), and he follows it smoothly every frame (a time constant of a sixth of a
     // second), not by half-steps every 60 ms; and no hop of his own as he walks - the sway only
@@ -1326,19 +1328,19 @@
       // האחרונה) - כשהרצפה שנמצאה מעל רגליו ביותר משתי אמות וחצי, היא נחפשת שוב מאמה וחצי מעל רגליו: מדרגה או כבש הוא עולה, קומה שמעל ראשו - לא
       const live = Number.isFinite(ent_pw.fy) && now - (ent_pw.seenAt || -1e9) < 500;
       for (const f of [-0.5, 0, 0.5]) {
-        const pt = { x: x + dx * f, y: p.y + 0.5, z: z + dz * f };
+        const pt = { x: x + dx * f, y: py + 0.5, z: z + dz * f };
         let y = cam_floorY(pt, ent_solids("floor"));
         if (live && Number.isFinite(y) && y > ent_pw.fy + 2.5) { const y2 = cam_floorY({ x: pt.x, y: ent_pw.fy + 1.5, z: pt.z }, ent_solids("floor")); if (Number.isFinite(y2) && y2 > ent_pw.fy - 1.5) y = y2; }
         // PILGRIM_LAG_603: מדרגות תלולות מאוד (העלייה אל פתח העלייה לרבנו שמעיה: יותר מאמה לאמה) - המדרגה שלפניו גבוהה מן העין,
         // והקרן שיורדת מגובה העין מתחילה מתחתיה ומוצאת את הגג שלמטה: הוא שקע במדרגות ונעלם. כשהוא כבר הולך והרצפה שנמצאה היא ירידה
         // (או שלא נמצאה), היא נחפשת שוב משתי אמות וחצי מעל רגליו; רצפה שנמצאת שם, ואינה ירידה, היא רצפתו
         if (live && !(Number.isFinite(y) && y >= ent_pw.fy - 0.8)) { const y3 = cam_floorY({ x: pt.x, y: ent_pw.fy + 2.5, z: pt.z }, ent_solids("floor")); if (Number.isFinite(y3) && y3 >= ent_pw.fy - 0.8 && !(y3 <= y)) y = y3; }
-        if (Number.isFinite(y) && y > p.y - 40) { sum += y; n++; if (f < 0) yb = y; else if (f > 0) ya = y; }
+        if (Number.isFinite(y) && y > py - 40) { sum += y; n++; if (f < 0) yb = y; else if (f > 0) ya = y; }
       }
       { const s7 = Number.isFinite(ya) && Number.isFinite(yb) ? Math.min(1, Math.abs(ya - yb)) : 0; ent_pw.sl = Number.isFinite(ent_pw.sl) ? ent_pw.sl + (s7 - ent_pw.sl) * 0.35 : s7; }   // PILGRIM_SINK_701: השיפוע תחת רגליו
       // MES_JUMP_603: בהליכות הכהן (המסיבה) - רצפה שנמצאה יותר משבע אמות וחצי מתחת לעין אינה רצפתו: הקומה שהעין הולכת בה חתוכה או
       // פתוחה, והקרן ירדה עד הקומה שלמטה (בשיטת הלולים ירד עד רצפת ההיכל, וכעבור שתי שניות ״קפץ״ חזרה). אז אינו מוצג, ולא נופל
-      if (n && ent_pw.kind === "kohen" && sum / n < p.y - 7.5) n = 0;
+      if (n && ent_pw.kind === "kohen" && sum / n < py - 7.5) n = 0;
       ent_pw.noFloor = !n;
       if (n) ent_pw.fyT = sum / n;
       else { ent_pw.fyT = NaN; ent_pw.fy = NaN; }   // (הערות יוני, א 49: ״תחילת הצגתו כאילו יורד מן השמיים״ - הוא התחיל בגובה ״העין פחות 4.6״ וירד משם אל הרצפה; עכשיו מופיע ישר עליה)
@@ -1376,7 +1378,7 @@
     ent_pw.on = !!on; ent_pw.fy = NaN; ent_pw.fyT = NaN; ent_pw.tf = 0; ent_pw.fyT0 = NaN; ent_pw.vy = 0; ent_pw.sl = NaN; ent_pw.sx = NaN; ent_pw.sz = NaN; ent_pw.last = null; ent_pw.seenAt = -1e9; ent_pw.dropAt = 0;   // (MES_JUMP_603: הליכה חדשה - בלי זכר מן הקודמת)
     if (o && Number.isFinite(o.ahead)) ent_pw.ahead = o.ahead;
     if (on) ent_pw.kind = o && o.kind === "kohen" ? "kohen" : "pilgrim";   // WALKER_KOHEN_501
-    ent_pw.at = on && o && typeof o.at === "function" ? o.at : null;
+    ent_pw.at = on && o && typeof o.at === "function" ? o.at : null; ent_pw.path = !!(on && o && o.path && ctx.shared.walk && ctx.shared.walk.ahead); ent_pw.yaw = NaN;   // PATH_AHEAD_702
     for (const k in (ent_pw.figs || {})) if (!on || k !== ent_pw.kind) ent_pw.figs[k].visible = false;
     if (!on && ent_pw.g) ent_pw.g.visible = false;
   }
@@ -4997,7 +4999,10 @@
         F.lights.forEach((L, i) => {
           // NIGHT_DEMO_487: a night demonstration's place lit round where the eye looks (a warm light, as of torches); no new light - the
           // last of the three fires' lights (their shaders are ready), so the first night of a demonstration does not stop to compile
-          if (lamp && i === F.lights.length - 1) { L.position.copy(lamp.p); L.distance = lamp.d; L.intensity = k * lamp.i; return; }
+          // FIG_GLARE_702 (סריקת ההדגמות, C-041): מי שעובר סמוך לנר או לאבוקה נשרף באורם (העוצמה כאחד חלקי המרחק בריבוע), וכן באור ההדגמה כשהמבט על פניו. הדגמה שמסרה את מקום האיש
+          // (ctx.shared.glareAt - [x, y, z, מתי]) - כל אחד מן האורות מוגבל, כך שמה שמגיע ממנו אל האיש אינו עובר מידה אחת. הקיר, הרצפה והלהבה עצמה - כמו שהיו
+          const soft7 = () => { const ga = ctx.shared.glareAt; if (!ga || now - ga[3] > 500) return; const dx = L.position.x - ga[0], dy = L.position.y - ga[1], dz = L.position.z - ga[2]; L.intensity = Math.min(L.intensity, (ga[4] || 1.3) * Math.max(0.25, dx * dx + dy * dy + dz * dz)); };
+          if (lamp && i === F.lights.length - 1) { L.position.copy(lamp.p); L.distance = lamp.d; L.intensity = k * lamp.i; soft7(); return; }
           const G = near[i];
           if (!G) { L.intensity = 0; return; }
           L.position.copy(G.w);
@@ -5005,6 +5010,7 @@
           const big = Math.min(1, (G.n + G.ext) / 14);
           L.distance = 22 + 50 * big;
           L.intensity = k * (14 + 110 * big) * G.fl;
+          soft7();   // FIG_GLARE_702
         });
       } else lightsIn(F.hold && F.useLights && F.lights.length > 0);
     };
@@ -5736,6 +5742,19 @@
     }
     void pr;
   }
+  // TAG_NEAR_702 (סריקת ההדגמות, C-026, C-042, C-046: כשהמצלמה מתקרבת, השלט שמעל הדמות גדל עמה, ומכסה את המעשה): בזמן הדגמה גובהו של שלט בתמונה הוא לכל היותר אחד מעשרים מגובה
+  // התמונה (לשלט של שתי שורות - כפליים). מרחוק - כמו שהיה. גודל שהקוד של ההדגמה משנה בעצמו נשמר כמקור
+  const ent_tagN = { at: -1e9, L: [], v: new Vector3() };
+  const ent_tagNear = () => {
+    const now = performance.now(), T = ent_tagN;
+    if (now - T.at > 800) { T.at = now; T.L.length = 0; let on = false; try { on = (ctx.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } }) || !!(ctx.shared.tamid && ctx.shared.tamid.active); } catch (_) {}
+      if (on) scene.traverse((o) => { if (o.isSprite && (o.renderOrder === 45 || o.renderOrder === 46) && o.material && o.material.sizeAttenuation !== false) T.L.push(o); }); }
+    if (!T.L.length) return; const tn = 2 * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1);
+    for (const o of T.L) {
+      if (!o.visible || !(o.scale.y > 1e-6)) continue; const u = o.userData; if (u.tn7 !== o.scale.y) u.tn0 = o.scale.y;
+      o.getWorldPosition(T.v); const cap = 0.05 * Math.max(1, u.tn0 / 0.62) * Math.max(0.5, T.v.distanceTo(camera.position)) * tn, s = Math.min(u.tn0, cap); if (Math.abs(s - o.scale.y) > 1e-5) { o.scale.x *= s / o.scale.y; o.scale.y = s; o.updateMatrixWorld(true); } u.tn7 = o.scale.y;
+    }
+  };
   function ent_renderFrame() {
     // DEMO_WARM_700: while a demonstration's programs compile (ctx.shared.renderHoldUntil, 55-tamid.js warmDemo) nothing is drawn - a
     // drawing would wait for each program in turn; the last picture stays on the screen. At most 30 s
@@ -5751,6 +5770,7 @@
       }
       if (!ent_xr.on) ent_hq.frame();   // VR_470: the plain drawing in the headset
       if (ent_load.printed) {
+        try { ent_tagNear(); } catch (_) {}   // TAG_NEAR_702
         ent_occ.begin();   // OCCLUDE_702
         try { renderer.render(scene, camera); } finally { ent_occ.end(); }
         if (ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner

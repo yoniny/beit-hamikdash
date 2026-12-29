@@ -717,7 +717,12 @@
       }
       const M2 = (a) => mergeGeometries(a);
       return { body: M2(body), crown: M2(crown), rig: M2(rig), ends: M2(ends), bread: M2(bread), spoons: M2(spoons), incense: M2(incense),
-        breadB: M2(breadB), rigB: M2(rigB), endsB: M2(endsB) };   // SHOWBREAD_SHAPE_211
+        breadB: M2(breadB), rigB: M2(rigB), endsB: M2(endsB),   // SHOWBREAD_SHAPE_211
+        // KANIM_FRIDAY_702: הסניפים לבדם, קנה אחד, ומקומות עשרים ושמונה הקנים - [x, y, המדף] (להדגמת לחם הפנים: בערב שבת הקנים נשמטים). נבנה רק כשהיא נפתחת
+        parts: () => {
+          const one = (A, B, zz, tube, yy) => { const L = [], T7 = []; for (const sx of [-1, 1]) { const xc = sx * STACK_X; for (const sz of [-1, 1]) put(L, sz > 0 ? A : B, xc, 0, sz * zz); for (let k = 0; k < 5; k++) for (const dx of k < 4 ? [-0.27, 0, 0.27] : [-0.17, 0.17]) T7.push([xc + dx, yy(k), k]); } return { posts: M2(L), tube, at: T7 }; };
+          return { box: one(postG, postGb, POST_Z, tubeG, yK), boat: one(postBG, postBGb, POST_ZB, tubeBG, (k) => TBL_TOP + (k + 1) * LOAF_H) };
+        } };
     })();
     // SHOWBREAD_SHAPE_211: ctx2.shared.breadShape.set("boat" | "box") - every loaf, post and reed of every table changes its geometry
     // (R. Yochanan's boat, the default; R. Chanina's open box, with the posts on the floor). breadShape.shaped(im, box, boat) - one more
@@ -828,7 +833,7 @@
     breadMat.side = DoubleSide;   // SHOWBREAD_SHAPE_211: the boat loaf is a shell
     ctx2.shared.breadKit = { geo: tableGeo.bread, geoB: tableGeo.breadB, mat: breadMat, top: TBL_TOP };   // BREAD_205: the same loaves go on the ulam's marble table (50-heichal.js)
     const tblIncense = int_inst(g, tableGeo.incense, incenseMat, tM, false);
-    ctx2.shared.tableKit = { TBL, FL, TOP: TBL_TOP, bread: tblBread, spoons: tblSpoons, incense: tblIncense };   // LECHEM_487: the demonstration of the showbread (57-lechem.js) hides these while its own loaves are shown
+    ctx2.shared.tableKit = { TBL, FL, TOP: TBL_TOP, bread: tblBread, spoons: tblSpoons, incense: tblIncense, rig: tblRig, ends: tblEnds, parts: tableGeo.parts };   // LECHEM_487: the demonstration of the showbread (57-lechem.js) hides these while its own loaves are shown
     // the menorah, its stone and its flames
     const menBody = int_inst(g, menorahGeo.body, METALS.gold.men, [int_part(MEN.x, FL, MEN.z, MEN.rot, 0, 0, 0)]);
     const menStone = int_inst(g, menorahGeo.steps, MM.marble, [int_part(MEN.x, FL, MEN.z, MEN.rot, 0, 0, 0)]);
