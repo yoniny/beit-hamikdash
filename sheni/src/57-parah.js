@@ -536,7 +536,7 @@
         }
         // ---- the priest
         const K = D.P, pe = [X0 + 1.45, Z0 + 0.6];
-        const SVW = way([[X0 + 6.3, Z0 - 2.4], [X0 + 6.6, Z0 + 6.3], [X0 - 2.6, Z0 + 6.3], [X0 - 2.6, Z0 + 3.4]]), SVV = 3.9, SV0 = T.thr2 + 1.75, SV1 = SV0 + SVW.len / SVV;
+        const SVW = way([[X0 + 6.3, Z0 - 2.4], [X0 + 7.0, Z0 - 0.2], [X0 + 7.3, Z0 + 1.6], [X0 + 6.6, Z0 + 6.3], [X0 - 2.6, Z0 + 6.3], [X0 - 2.6, Z0 + 3.4]]), SVV = 3.9, SV0 = T.thr2 + 1.75, SV1 = SV0 + SVW.len / SVV;
         if (t < T.lay + 0.5) {
           // he comes up from the ramp's way to the elders by the house of immersion
           const P = way([[X0 - 30, Z0 + 1.8], [X0 - 22, Z0 + 3.2], [TX + 1.2, TZ - 6.2]]); walkK(K, P, t, T.olv0, 1.9, 160, 0); rest(K);
@@ -677,7 +677,7 @@
           }
         } else if (t < T.ashT) {
           stand(D.H1, X0 + 6.2, fl(X0 + 6.2, Z0 + 1.2, 160, 260), Z0 + 1.2, -Math.PI / 2, 0); rest(D.H1);
-          stand(D.H2, X0 + 7.6, fl(X0 + 7.6, Z0 - 3.4, 160, 260), Z0 - 3.4, -Math.PI / 2 - 0.3, 0); rest(D.H2);
+          stand(D.H2, X0 + 7.9, fl(X0 + 7.9, Z0 - 1, 160, 260), Z0 - 1, -Math.PI / 2 - 0.1, 0); rest(D.H2);   // (M-089: כאן, והדרך אל הכבירה מסביבם - הכהן אינו עובר בתוך אחד מהם)
           if (t > T.desc0 && t < T.light0 + 0.6) { reachL(D.H1, RH, -0.15, KF.sy - 0.3, 0.5, "grip"); handW(D.H1, RH, _p); D.lite.position.copy(_p); D.lite.rotation.set(0.2, D.H1.st.yaw, 0); D.lite.visible = true; D.liteA.visible = SH.parahFire.mode !== "chariot"; D.liteC.visible = SH.parahFire.mode === "chariot"; }
           if (t > T.burst + 1 && t < T.bundle) { stand(D.H2, X0 + 7.0, fl(X0 + 7.0, Z0 - 2.6, 160, 260), Z0 - 2.6, -Math.PI / 2 - 0.3, 0); reachL(D.H2, RH, -0.15, KF.sy - 0.3, 0.5, "grip"); handW(D.H2, RH, _p); D.bundle.position.copy(_p); D.bundle.rotation.set(0.3, D.H2.st.yaw, 0.2); D.bundle.visible = true; D.tongue.visible = true; }
         } else {

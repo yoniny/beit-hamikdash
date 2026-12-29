@@ -712,7 +712,7 @@
     // לשולחנות, זו אחר זו מצפון לדרום ופניהן למערב, אל השורות. הבעלים יוצא מכתו אל טלהו שבראש השורה, כמו תמיד. המקומות - בחירת מודל
     const CROWD = () => { const AP = SH.altarPlace; return !!(AP && (AP.current === "north" || AP.current === "middle")); };
     const HEAD = (i) => [ROWS[i].x, Z_HEAD - (CROWD() ? 0.6 : 2.6), 0];   // ראש השורה - שם הטלה והבעלים (בצפופה - ממש לפני השולחנות)
-    const TARGET = (i) => i < 4 ? (CROWD() ? [66, Z_HEAD + 3 - i * 2.2, -Math.PI / 2] : HEAD(i)) : i === 4 ? [80, -22, Math.PI / 2 + 0.6] : [80, 22, Math.PI / 2 - 0.6];
+    const TARGET = (i) => i < 4 ? (CROWD() ? [66, Z_HEAD + 3 - i * 2.2, -Math.PI / 2] : HEAD(i)) : i === 4 ? [80, -22, 0] : [80, 22, Math.PI];   // COLUMN_702: שתי הכתות שבמזרח פונות אל אמצע העזרה (עד כאן - אל המזרח, וגבן אל המזבח)
     // RING_NECK_501 (יוני, 9.12.2026: ״הטלה לא נכנס בטבעת, זה אותה בעיה גם בקורבן פסח״): הטלה העקוד של כל שורה שוכב כשצווארו בתוך
     // הטבעת הקרובה (ממערב לראש השורה, בין עמודות הטבעות) - כמו התמיד (55-tamid.js RING_NECK_501): הטבעת עומדת, הצוואר עובר בה מצפון
     // לדרום, הראש מעבר לה. ברטנורא (מידות ג, ה): ״שמכניסים בהן צוואר הבהמה בשעת שחיטה״. שתי הכתות שבמזרח - בלי טבעות, כמו עד כאן
@@ -725,9 +725,7 @@
       else for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) put(42 + a * 4, -18 - b * 6);
       return best;
     };
-    const LAMB_P = (i) => { const tg = i < 4 ? HEAD(i) : TARGET(i); if (i >= 4) return [tg[0], tg[1] + 1.0]; const r = RING_NEAR(tg[0] - 2, tg[1] + 1.0); return [r[0] - 0.75, r[1] - 0.48]; };
-    const WAY = (i) => { const tg = TARGET(i), g = [GATE[0], GATE[1] + (i % 2 ? 1.4 : -1.4)], d = [81, g[1]];   // over the duchan between the Levites
-      return i < 4 ? [g, d, [77.6, -19], [74, Z_HEAD - 4.5 - i * 0.4], [tg[0], tg[1]]] : [g, d, [tg[0], tg[1]]]; };   // (PESACH_BENCH_488: east of the benches' last rows, x 72..75.7, and round their south end, -17.4)
+    const LAMB_P = (i) => { const tg = i < 4 ? HEAD(i) : TARGET(i); if (i >= 4) return [tg[0], tg[1] + (i === 4 ? 1.0 : -1.0)]; const r = RING_NEAR(tg[0] - 2, tg[1] + 1.0); return [r[0] - 0.75, r[1] - 0.48]; };
     const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
     const along = (P, u) => {   // [x, z, yaw] at a share u of the way P
       let L = 0; const sg = []; for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); sg.push(l); L += l; }
@@ -748,17 +746,63 @@
     // באותה דרך אל מקום כתו, ויוצא אחריה. הדרך והקצב - בחירת מודל
     const CROWD_IN = (i) => { const W0 = OWN_WAY(i), zA = W0[2][1] - 0.5, tg = TARGET(i); return [[tg[0] - 1.3, tg[1]], [64.4, zA], [W0[0][0], zA], W0[0]]; };
     const crowdU = (i, t, c) => { const a = c.enter1 - 1.65 + i * 0.35, b = c.bind + i * 0.4 - 0.8; return (t - a) / (b - a); };   // 0 - יוצא מכתו; 1 - ליד מקום הטלה
-    const _cM = new Matrix4(), _cE = new Euler();
-    const coPut = (c, i, x, z, yaw, walking, t) => {
-      const yF = fl(x, z);
-      c.y = c.y == null || !walking ? yF : c.y + (yF - c.y) * 0.25;   // (eased over a step's height - the duchan's steps, the court's)
-      c.g.position.set(x, c.y + (walking && !c.cw ? Math.abs(Math.sin(t * 8 + i)) * 0.03 : 0), z); c.g.rotation.y = yaw; c.g.visible = true;
-      // COMPANY_702: כל אחד פוסע לעצמו - עולה ויורד מעט, נוטה מצד לצד ומקדים או מאחר (עד כאן כל החבורה נעה כגוש אחד)
-      if (c.cw && (walking || c.mv)) {
-        c.mv = walking ? 1 : 0;
-        c.M0.forEach((m0, j) => { if (!walking) { c.cw.pose(j, m0); return; } const a = t * 6.4 + c.ph[j], s = Math.sin(a); _cE.set(0.03, 0.05 * s, 0.045 * s, "YXZ"); _cM.makeRotationFromEuler(_cE).premultiply(m0); _cM.elements[12] += 0.035 * s; _cM.elements[13] += 0.05 * Math.abs(Math.cos(a)); _cM.elements[14] += 0.12 * Math.sin(t * 0.9 + c.ph[j] * 2); c.cw.pose(j, _cM); });
-        c.cw.done();
+    // COLUMN_702 (M-090, סריקת המפריך, 29.12.2026): הכתות נכנסות ויוצאות בטור. עד כאן כל חבורה נעה והסתובבה כגוש אחד, ובת אחת; וביציאה המערבית יצאה ראשונה, דרך השלוש
+    // שעמדו ממזרח לה - אנשים עברו זה בתוך זה (0.01 עד 0.05 אמה), וגם הבעלים. עכשיו כל אחד הולך אחר חברו: בכניסה הבעלים והטלה בראש, והראשונים מגיעים אל המקום הרחוק; ביציאה כל
+    // אחד פונה במקומו, האחרון בשורה יוצא ראשון, החבורה הקרובה לשער יוצאת לפני זו שממערב לה, והבעלים, והפסח על גבו, אחרי חבורתו. הדרך, הסדר והקצב - בחירת מודל
+    const GATE_X = 96.8;   // בתוך מעבר השער; ממנו והלאה אינם נראים
+    const bendP = (P, R) => {   // הדרך בפינות מעוגלות (קשת ברדיוס R), כדי ששניים ההולכים זה לצד זה לא ייכנסו זה בזה בפנייה
+      const o = [P[0]];
+      for (let i = 1; i < P.length - 1; i++) {
+        const a = P[i - 1], b = P[i], c = P[i + 1], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), ux = (b[0] - a[0]) / l1, uz = (b[1] - a[1]) / l1, vx = (c[0] - b[0]) / l2, vz = (c[1] - b[1]) / l2;
+        const fi = Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz), h = Math.tan(Math.abs(fi) / 2);
+        if (h < 0.02) { o.push(b); continue; }
+        const d = Math.min(R * h, l1 * 0.48, l2 * 0.48), r = d / h * Math.sign(fi), px = b[0] - ux * d, pz = b[1] - uz * d, cx = px - uz * r, cz = pz + ux * r, n = Math.max(2, Math.ceil(Math.abs(fi) / 0.2));
+        for (let k = 0; k <= n; k++) { const g = fi * k / n, co = Math.cos(g), si = Math.sin(g); o.push([cx + (px - cx) * co - (pz - cz) * si, cz + (px - cx) * si + (pz - cz) * co]); }
       }
+      o.push(P[P.length - 1]); return o;
+    };
+    // הדרך מן השער אל מקומו של הראשון בחבורה (in), וממנו אל השער (out). ארבע הכתות שבראשי השורות באות מצפון להן, בין הטבעות לשולחנות, כך שהקטע האחרון הוא בכיוון עמידתן
+    const COLS = [];
+    const COL = (i) => { const tg = TARGET(i), cr = CROWD(), k = tg[0] + "|" + tg[1] + "|" + cr; if (COLS[i] && COLS[i].k === k) return COLS[i];
+      const z = GATE[1] + (i % 2 ? 1.4 : -1.4), A = [[GATE_X, z], [81, z]], T0 = [tg[0], tg[1]];
+      const P = bendP(i >= 4 ? A.concat([[80.2, i === 4 ? -13 : 13], T0]) : cr ? A.concat([[77.6, -19], [tg[0] + 8.6, tg[1]], T0]) : A.concat([[77.6, -19], [72, tg[1] + 1.4], [tg[0] + 6, tg[1] - 6.5], [tg[0], tg[1] - 6.6], T0]), 2.2);
+      return (COLS[i] = { k, in: P, out: P.slice().reverse(), L: pathLen(P) }); };
+    const _pa = [0, 0], _pb = [0, 0], _pm = [0, 0], _cq = [0, 0, 0], _cg = [0, 0, 0], _ow = [0, 0, 0];
+    const polyAt = (P, s, o) => { for (let i = 1; ; i++) { const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s <= l || i === P.length - 1) { o[0] = a[0] + (b[0] - a[0]) * s / l; o[1] = a[1] + (b[1] - a[1]) * s / l; return o; } s -= l; } };   // (לפני ההתחלה ואחרי הסוף - בהמשך ישר)
+    const colAt = (P, s, lat, ro, o) => {   // הנקודה במרחק s על הדרך, lat לצדה; ro - עיגול הפינות
+      polyAt(P, s - ro, _pa); polyAt(P, s + ro, _pb); polyAt(P, s, _pm);
+      const yw = Math.atan2(_pb[0] - _pa[0], _pb[1] - _pa[1]);
+      o[0] = (_pa[0] + _pb[0] + 2 * _pm[0]) / 4 + Math.cos(yw) * lat; o[1] = (_pa[1] + _pb[1] + 2 * _pm[1]) / 4 - Math.sin(yw) * lat; o[2] = yw; return o;
+    };
+    const colY = (P, s) => { let y = 0; for (const q of [-0.5, 0, 0.5]) { polyAt(P, s + q, _pm); y += fl(_pm[0], _pm[1]); } return y / 3; };   // מדרגה - עולים בה, ולא קופצים
+    const colFull = (c) => c.enter1 - c.t0 > 6, EA = 0.6;   // EA - זמן ההאטה בסוף, והתחלת ההליכה ביציאה
+    // כמה הלך האחרון שבטור בכניסה, או הראשון (לפי הסדר). המסלול הדרומי בשער ארוך ב־2.8, ולכן ההולכים בו יוצאים מעט קודם: שבע אמות בין כת לכת
+    const colV = (c) => (colFull(c) ? 14 : 17.5), colSt = (i, c) => Math.min(i, 4) * (colFull(c) ? 0.5 : 0.42) - (i === 1 || i === 3 ? 2.8 / colV(c) : 0);
+    const colIn = (i, t, c) => { const V = colV(c), L = COL(i).L + (i >= 4 ? 4.5 : 0), x = t - c.t0 - colSt(i, c), T1 = L / V - EA / 2, D = x <= 0 ? 0 : x < T1 ? V * x : x < T1 + EA ? L - V * EA / 2 * (1 - (x - T1) / EA) ** 2 : L; return i >= 4 ? D - 4.5 : D; };
+    const colArr = (i, t, c) => t - c.t0 - colSt(i, c) - (COL(i).L + (i >= 4 ? 4.5 : 0)) / colV(c) - EA / 2;   // כמה זמן עבר מאז שהגיעו
+    const outAt = (t, c, stays3) => t - (stays3 ? T.end0 + 6 : c.exit0);
+    const colOut = (i, x) => { x -= i >= 4 ? 0 : CROWD() ? 0.25 * i : [0.7, 0.35, 0.35, 0][i]; return x <= 0 ? 0 : x < EA ? 16 * x * x / (2 * EA) : 16 * (x - EA / 2); };
+    const ownWalk = (K, W, u, yA, yB, t) => { const L = pathLen(W), D = L * sm(u), q = colAt(W, D, 0, Math.min(0.6, D, L - D) + 0.03, _ow); putK(K, q[0], q[1], lerpA(lerpA(yA, q[2], sm(clamp(u / 0.12, 0, 1))), yB, sm(clamp((u - 0.88) / 0.12, 0, 1))), true, t); };   // הבעלים בדרכו: פונה בהדרגה
+    const _cM = new Matrix4(), _cR = new Matrix4(), _cE = new Euler();
+    const coStand = (c, tg) => {
+      c.g.position.set(tg[0], fl(tg[0], tg[1]), tg[1]); c.g.rotation.y = tg[2]; c.g.visible = true;
+      if (c.cw && c.mv) { c.mv = 0; c.M0.forEach((m0, j) => c.cw.pose(j, m0)); c.cw.done(); }
+    };
+    // P - הדרך; D - כמה הלכו; rev - האחרון שבשורה הולך ראשון; yaw(כיוון הדרך, כמה עבר על פי הפרש קטן בין איש לאיש) - לאן הוא פונה; am - כמה מן ההליכה (0 - עומד)
+    const coCol = (c, P, D, L, rev, yawOf, am, t) => {
+      const ro = 0.05 + 0.35 * clamp(Math.min(D, L - D) / 1.2, 0, 1), g0 = colAt(P, D, 0, ro, _cg), gx = g0[0], gz = g0[1], yg = yawOf(g0[2], 0.5), gy = colY(P, D), cs = Math.cos(yg), sn = Math.sin(yg);
+      c.g.position.set(gx, gy, gz); c.g.rotation.y = yg; c.g.visible = true;
+      if (!c.cw) return;
+      c.mv = 1;
+      c.M0.forEach((m0, j) => {   // COMPANY_702: כל אחד פוסע לעצמו - עולה ויורד מעט, ונוטה מצד לצד
+        const e = m0.elements, px = e[12], bk = -e[14], s = rev ? D + bk : D - bk, q = colAt(P, s, rev ? -px : px, ro, _cq), a = t * 6.4 + c.ph[j], w = Math.sin(a) * am, dx = q[0] - gx, dz = q[1] - gz;
+        if (q[0] > GATE_X - 0.05) { _cM.makeScale(0, 0, 0); if (!j) c.b0 = null; c.cw.pose(j, _cM); return; }
+        const yj = yawOf(q[2], c.ph[j] / 6.28) - yg, X = dx * cs - dz * sn + 0.035 * w, Z = dx * sn + dz * cs, Y = e[13] + colY(P, s) - gy;
+        _cE.set(0.03 * am, yj + 0.05 * w, 0.045 * w, "YXZ"); _cM.makeRotationFromEuler(_cE).multiply(_cR.copy(m0).setPosition(0, 0, 0)).setPosition(X, Y + 0.05 * am * Math.abs(Math.cos(a)), Z);
+        if (!j) c.b0 = [X, Y, Z, yj];
+        c.cw.pose(j, _cM);
+      });
+      c.cw.done();
     };
     // ===== PESACH_PASS_488: THE BOWLS FROM HAND TO HAND
     // MIZRAK_ROD_501 (יוני, 9.12.2026: ״המזרק יוצא מהידים... למה הוא לא מחזיק את המזרק בידית? בשביל מה היא נועדה? תקן בכל ההדגמות
@@ -1047,22 +1091,27 @@
       d.co.forEach((co, i) => {
         co.back.visible = false; co.jl.g.visible = false;
         if (!c || t >= T.end && !stays3) { co.g.visible = false; co.lamb.visible = false; return; }
-        const P = WAY(i), tg = TARGET(i);
-        const inU = (t - (c.t0 + i * 0.35)) / ((c.enter1 - c.t0) - 1.75);
-        let x, z, yaw, walking = false;
-        const leaving = t >= c.exit0 && !(stays3 && t < T.end0 + 6);
-        const outU = leaving ? (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / 4.5 : 0;
-        if (leaving) { if (outU >= 1) { co.g.visible = false; co.lamb.visible = false; return; } const q = along(P, 1 - clamp(outU, 0, 1)); x = q[0]; z = q[1]; yaw = q[2] + Math.PI; walking = outU > 0; if (outU <= 0) { x = tg[0]; z = tg[1]; yaw = tg[2]; } }
-        else if (inU < 1) { if (inU <= 0) { co.g.visible = false; co.lamb.visible = false; return; } const q = along(P, inU); x = q[0]; z = q[1]; yaw = q[2]; walking = true; }
-        else { x = tg[0]; z = tg[1]; yaw = tg[2]; }
-        coPut(co, i, x, z, yaw, walking, t);
+        const W7 = COL(i), P = W7.in, LP7 = W7.L, tg = TARGET(i), leaving = t >= c.exit0 && !(stays3 && t < T.end0 + 6), DI = colIn(i, t, c), arr = colArr(i, t, c);   // COLUMN_702
+        const gone = () => { co.g.visible = false; co.lamb.visible = false; };
+        if (leaving) {   // ארבע הכתות פונות לאחור, והאחרון שבשורה יוצא ראשון; שתי הכתות שבמזרח - ישר לפניהן
+          const xo = outAt(t, c, stays3), D = colOut(i, xo); if (D >= LP7) return gone();
+          coCol(co, W7.out, D, 1e9, i < 4, i < 4 ? (y, r) => lerpA(tg[2], y, sm(clamp((xo - 0.22 * r) / 0.45, 0, 1))) : (y) => y, clamp(D / 2, 0, 1), t);
+        } else if (arr < (i < 4 ? 0 : 0.8)) {
+          if (DI <= (i < 4 ? 0 : -4.5)) return gone();
+          coCol(co, P, DI, LP7, i >= 4, i < 4 ? (y) => y : (y, r) => lerpA(y, tg[2], sm(clamp((arr + 0.1 - 0.22 * r) / 0.45, 0, 1))), clamp((LP7 - DI) / 3, 0, 1), t);
+        } else coStand(co, tg);
         // the lamb: before the first man while they walk and stand; the four at the rows' heads slain (lying) until the owner takes it
-        const L = co.lamb, J = co.jl, fx = Math.sin(yaw), fz = Math.cos(yaw), dt = i * 0.4;
+        const L = co.lamb, J = co.jl, dt = i * 0.4;
         const bound = t >= c.bind + dt;
         const taken = i < 4 ? t >= c.hang0 + i * 0.5 + OWN.take : t >= c.hang0 + 0.8;
-        if (!bound) {
-          L.geometry = d.lambG.stand; L.position.set(x + fx * 1.4, co.y, z + fz * 1.4); L.rotation.set(0, yaw, 0); L.visible = true;
-          if (i < 4 && CROWD()) { const u = crowdU(i, t, c); if (u > 0) { const q = along(CROWD_IN(i), sm(clamp(u, 0, 1))), lp = LAMB_P(i), k = sm(clamp((u - 0.8) / 0.2, 0, 1)), lx = lerp(q[0] + Math.sin(q[2]) * 1.3, lp[0], k), lz = lerp(q[1] + Math.cos(q[2]) * 1.3, lp[1], k); L.position.set(lx, fl(lx, lz), lz); L.rotation.y = q[2]; } }   // PESACH_CROWD_701
+        if (!bound) {   // COLUMN_702: בראש הטור, ליד הבעלים, ומשם אל המקום שבו הוא נעקד (עד כאן קפץ לשם)
+          L.geometry = d.lambG.stand;
+          const q = colAt(P, i < 4 ? DI + 1.4 : DI - 1.4, i < 4 ? -0.5 : 0, 0.4, _cq), lp = LAMB_P(i); let x = q[0], z = q[1], yw = q[2], w = 0;   // (שתי הכתות שבמזרח - הטלה אחריהן: כשהן פונות, הוא לפניהן)
+          if (i >= 4) w = sm(clamp((t - (c.bind + dt - 0.9)) / 0.8, 0, 1));
+          else if (!CROWD()) w = sm(clamp((DI - LP7 + 5) / 5, 0, 1));
+          else { const u = crowdU(i, t, c); if (u > 0) { const W = CROWD_IN(i), r = colAt(W, pathLen(W) * sm(clamp(u, 0, 1)) + 1.3, 0, 0.6, _ow), k = sm(clamp(u / 0.15, 0, 1)); x = lerp(x, r[0], k); z = lerp(z, r[1], k); yw = lerpA(yw, r[2], k); w = sm(clamp((u - 0.8) / 0.2, 0, 1)); } }   // PESACH_CROWD_701
+          x = lerp(x, lp[0], w); z = lerp(z, lp[1], w);
+          L.position.set(x, fl(x, z), z); L.rotation.set(0, lerpA(yw, 0, w), 0); L.visible = x < GATE_X - 0.05;
         }
         else if (!taken) {
           // PESACH_SHECHITA_488: bound on its side before the row's head priest (its neck to him, who receives the blood); the wool plucked
@@ -1076,7 +1125,7 @@
           J.set(J.lastSet);   // (LAMB_CUT_500: tt - the spurt's motion)
         } else L.visible = false;
         // the eastern two: their lamb in its skin on a back as they go out (the stick's two carry it until then)
-        if (i >= 4 && leaving) co.back.visible = true;
+        if (i >= 4 && leaving && co.b0) { const b = co.b0; co.back.visible = true; co.back.position.set(b[0] - 0.5 * Math.sin(b[3]), 1.9 + b[1], b[2] - 0.5 * Math.cos(b[3])); co.back.rotation.set(0, 0, 0); co.back.rotateY(b[3] + Math.PI); co.back.rotateX(Math.PI / 2 - 0.08); }   // (על גבו של הראשון בחבורה, גם כשהוא פונה)
       });
       // the owners (PESACH_HANG_488): each takes his slain lamb, carries it to his pillar, hangs it on the hook, flays it, takes out the
       // parts, puts it in its skin on his back and goes back to his company - and goes out behind it
@@ -1086,40 +1135,37 @@
         if (!c) { K.G.visible = false; return; }
         const s0 = c.hang0 + i * 0.5, s = t - s0, Pw = OWN_WAY(i), h = hookAt(i), tg = TARGET(i);
         const leaving = t >= c.exit0 && !(stays3 && t < T.end0 + 6);
-        if (leaving && CROWD()) {   // PESACH_CROWD_701: מראש השורה אל מקום כתו, ומשם אחריה
-          const R = CROWD_IN(i).reverse().concat(WAY(i).reverse()), u = (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / (4.5 + 27.9 / pathLen(WAY(i)));
-          if (u >= 1) { K.G.visible = false; return; }
-          const q = along(R, clamp(u, 0, 1)); putK(K, q[0], q[1], u <= 0 ? 0 : q[2], u > 0, t); handsRest(K);
-          o.back.visible = true; backOn(o.back, K);
-          return;
-        }
-        if (leaving) {   // behind his company, on its way out, the lamb on his back
-          const P = WAY(i), Lw = pathLen(P), outU = (t - (stays3 ? T.end0 + 6 : c.exit0) - i * 0.3) / 4.5 - 6.2 / Lw;
-          if (outU >= 1) { K.G.visible = false; return; }
-          const q = along(P, 1 - clamp(outU, 0, 1)), first = outU <= 0, bl = sm(clamp(outU / 0.04, 0, 1));
-          const qx = first ? Pw[0][0] : lerp(Pw[0][0], q[0], bl), qz = first ? Pw[0][1] : lerp(Pw[0][1], q[1], bl);
-          putK(K, qx, qz, first ? 0 : q[2] + Math.PI, !first, t); handsRest(K);
+        if (leaving) {   // COLUMN_702: אחרי חבורתו, והפסח על גבו. PESACH_CROWD_701: בסידור הצפוף - מראש השורה אל מקום כתו, ומשם אחריה
+          const R = COL(i).out, xo = outAt(t, c, stays3); let q, yw, mv;
+          if (CROWD()) { const W = CROWD_IN(i).reverse().concat(R), D = colOut(4, xo - [0.35, 0.5, 0.25, 0.35][i]) * 1.06; if (D >= pathLen(W) - 0.05) { K.G.visible = false; return; } q = colAt(W, D, 0, Math.min(0.6, D) + 0.03, _ow); mv = D; }
+          else { const D = colOut(i, xo), w = sm(clamp((D - 0.6) / 3.4, 0, 1)); q = colAt(R, D - 2, 0, 0.4, _ow); mv = D - 0.6; if (q[0] > GATE_X - 0.05) { K.G.visible = false; return; } q[0] = lerp(Pw[0][0], q[0], w); q[1] = lerp(Pw[0][1], q[1], w); }
+          yw = lerpA(0, q[2], sm(clamp(mv / 1.2, 0, 1)));
+          putK(K, q[0], q[1], yw, mv > 0, t); handsRest(K);
           o.back.visible = true; backOn(o.back, K);
           return;
         }
         d.knives[i].visible = false; d.tufts[i].visible = false;
         if (s < 0) {   // beside his company's front from when it stands in its place
-          if (CROWD()) {   // PESACH_CROWD_701
-            const u = crowdU(i, t, c);
-            if (u <= 0) { K.G.visible = false; return; }
-            if (u < 1) { const q = along(CROWD_IN(i), sm(u)); putK(K, q[0], q[1], q[2], true, t); handsRest(K); return; }
-          } else if (t < c.enter1 + i * 0.35 + 0.4) { K.G.visible = false; return; }
+          // COLUMN_702: בראש הטור, והטלה לידו (עד כאן הופיע פתאום ליד מקומו); PESACH_CROWD_701: בסידור הצפוף - משם אל ראש השורה
+          const W7 = COL(i), P = W7.in, LP7 = W7.L, DI = colIn(i, t, c), u = CROWD() ? crowdU(i, t, c) : 0;
+          if (DI < LP7 || (CROWD() && u < 1)) {
+            const q = colAt(P, DI + 1.3, 0.45, 0.4, _ow); let x = q[0], z = q[1], yw = q[2], mv = DI < LP7;
+            if (DI <= 0 || x > GATE_X - 0.05) { K.G.visible = false; return; }
+            if (!CROWD()) { const w = sm(clamp((DI - LP7 + 5) / 5, 0, 1)); x = lerp(x, Pw[0][0], w); z = lerp(z, Pw[0][1], w); yw = lerpA(yw, 0, w); }
+            else if (u > 0) { const W = CROWD_IN(i), r = colAt(W, pathLen(W) * sm(u), 0, Math.min(0.6, pathLen(W) * sm(u)) + 0.03, _cq), k = sm(clamp(u / 0.15, 0, 1)); x = lerp(x, r[0], k); z = lerp(z, r[1], k); yw = lerpA(lerpA(yw, r[2], k), 0, sm(clamp((u - 0.9) / 0.1, 0, 1))); mv = true; }
+            putK(K, x, z, yw, mv, t); handsRest(K); return;
+          }
           if (t >= c.bind + i * 0.4 - 0.8 && t < c.slay + i * 0.4 + 0.9) { ownerSlay(K, i, t, c); return; }   // PESACH_SHECHITA_488
-          putK(K, Pw[0][0], Pw[0][1], 0, false, t); handsRest(K); return;
+          { const w = 1 - sm(clamp((t - c.slay - i * 0.4 - 0.9) / 0.5, 0, 1)), th = w > 0 && t > c.slay ? throatAt(i, _th, t) : null; putK(K, th ? lerp(Pw[0][0], th.x + 0.8, w) : Pw[0][0], th ? lerp(Pw[0][1], th.z - 0.15, w) : Pw[0][1], th ? -Math.PI / 2 * w : 0, false, t); }   // (חוזר ומזדקף בהדרגה)
+          handsRest(K); return;
         }
         if (s < OWN.take) {   // from before his company to his lamb, and he lifts it
           const w = sm(s / OWN.take), bend = Math.sin(Math.PI * w);
-          putK(K, Pw[0][0], Pw[0][1], -Math.PI / 2, false, t); K.st.lean = 0.3 * bend; K.L.rotation.x = K.st.lean;
+          putK(K, Pw[0][0], Pw[0][1], -Math.PI / 2 * sm(clamp(s / 0.35, 0, 1)), false, t); K.st.lean = 0.3 * bend; K.L.rotation.x = K.st.lean;
           for (const sd of [1, -1]) armTo(K.arms[sd], _l.set(sd * 0.22, lerp(1.58, 1.05, bend), lerp(0.52, 0.75, bend)), Q_UP[sd], "flat", POLE_HOLD[sd]);
           o.carry.visible = w > 0.4; carryOn(o.carry, K);
         } else if (s < OWN.walk1) {   // he carries it in his arms to his pillar
-          const q = along(Pw, sm((s - OWN.take) / (OWN.walk1 - OWN.take)));
-          putK(K, q[0], q[1], q[2], true, t); handsCarry(K);
+          ownWalk(K, Pw, (s - OWN.take) / (OWN.walk1 - OWN.take), -Math.PI / 2, Math.PI, t); handsCarry(K);
           o.carry.visible = true; carryOn(o.carry, K);
         } else if (s < OWN.hang1) {   // he lifts it to the hook - by its hocks
           const w = sm((s - OWN.walk1) / (OWN.hang1 - OWN.walk1));
@@ -1142,9 +1188,7 @@
           else { o.back.visible = true; backOn(o.back, K); }
           for (const sd of [1, -1]) armTo(K.arms[sd], _l.set(sd * 0.22, lerp(2.0, 2.45, w), lerp(0.6, -0.05, w)), Q_UP[sd], "flat", POLE_HOLD[sd]);
         } else {   // and back to his company with it on his back ("ומפשיל לאחוריו")
-          const q = along(Pw, 1 - sm(clamp((s - OWN.wrap1) / (OWN.back1 - OWN.wrap1), 0, 1)));
-          const done = s >= OWN.back1;
-          putK(K, done ? Pw[0][0] : q[0], done ? Pw[0][1] : q[1], done ? 0 : q[2] + Math.PI, !done, t);
+          if (s >= OWN.back1) putK(K, Pw[0][0], Pw[0][1], 0, false, t); else ownWalk(K, Pw.slice().reverse(), (s - OWN.wrap1) / (OWN.back1 - OWN.wrap1), Math.PI, 0, t);
           handsRest(K); o.back.visible = true; backOn(o.back, K);
         }
       });
@@ -1345,7 +1389,7 @@
     };
     const ownerSlay = (K, i, t, c) => {
       const dt = i * 0.4, th = throatAt(i, _th, t), b0 = c.bind + dt, p0 = c.pluck0 + dt, p1 = c.pluck1 + dt, k0 = c.cut0 + dt, sl = c.slay + dt;
-      putK(K, th.x + 0.8, th.z - 0.15, -Math.PI / 2, false, t);
+      { const w = sm(clamp((t - b0 + 0.8) / 0.5, 0, 1)), W = OWN_WAY(i)[0]; putK(K, lerp(W[0], th.x + 0.8, w), lerp(W[1], th.z - 0.15, w), -Math.PI / 2 * w, false, t); }   // (פונה אל הטלה בהדרגה)
       const bend = sm(clamp((t - (b0 - 0.8)) / 0.6, 0, 1)) * (1 - sm(clamp((t - sl - 0.2) / 0.6, 0, 1)));
       const kn = D.knives[i], tf = D.tufts[i], shab = SH.pesachDay.mode === "shabbat";
       if (t < p0 || (shab && t < k0)) {   // binding it, the hands at its legs and its neck
