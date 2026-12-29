@@ -4925,7 +4925,7 @@
       // בגובה המעלה - תחת המעלות הגבוהות עוברים
       for (let i = 2; i <= N - 3; i++) { const a = A0 + i * Math.PI * 2 / PER, cx2 = SX + Math.cos(a) * 2.62, cz2 = SZ - Math.sin(a) * 2.62; walkBar(cx2 - 0.68, cx2 + 0.68, cz2 - 0.03, cz2 + 0.03, Y0 + (i + 1) * RISE, a + Math.PI / 2); }
       H2.instancify(stairG);
-      lbl("מסיבה לגג בית הפרוה", SX, YT + 3, SZ - 1, 1.3);
+      lbl("מסבה לגג בית הפרוה", SX, YT + 3, SZ - 1, 1.3);
     };
     ctx2.shared.mesibahFoot = { x0: SX - 2.75, x1: SX + 4.25, z0: SZ - 2.75, z1: 55 };
     // WALK_DRIVE_503: רווח בריצוף העזרה, x 79.5..82.5, z 55..57.5 (כפי שנראה): הרצועה שלפני הלשכות נגמרת ב־55, והריצוף שתחת הפרוה זז עם

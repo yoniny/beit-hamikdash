@@ -355,7 +355,7 @@
         // demonstration - the order of the service; the watch at night (״שלום עליך״, added here), the laver, the lamps; then the garments,
         // the high priest and his garments together. Until now: order, lamps, belt, high priest, laver, mitre, ephod
         { k: "order", lab: "סדר", o: [["abba", "אביי"], ["rambam", "הרמב״ם"]], row: /^סדר עבודת הבוקר/, set: "setOrder",
-          tip: "סדר אביי (יומא לג.) או סדר הרמב״ם (תמידים ומוספין ו). ההדגמה ממשיכה מאותו שלב." },
+          tip: "סדר אביי (יומא לג.) או סדר הרמב״ם (תמידין ומוספין ו). ההדגמה ממשיכה מאותו שלב." },
         { k: "shalom", lab: "״שלום עליך״", o: [["mishna", "איש הר הבית"], ["gemara", "השומר"]], row: /^״שלום עליך״/, set: "setShalom",
           tip: "מי אומר ״שלום עליך״. המשנה (מידות א, ב): ״וכל משמר שאינו עומד, אומר לו איש הר הבית, שלום עליך״. הגמרא (תמיד כז:–כח.) והרמב״ם (בית הבחירה ח, י): ״וכל משמר שאינו עומד ואומר לו איש הר הבית שלום עליך״ — השומר אומר." },
         { k: "kidd", lab: "קידוש ידים ורגלים", o: [["tk", "תנא קמא והרמב״ם"], ["ryose", "ר׳ יוסי בר״י"]], set: "setKidd",

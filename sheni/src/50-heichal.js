@@ -1746,7 +1746,7 @@
       let on = false;
       MB.push({
         id: "hei-mesibah", label: "פתח את המסבה", labelOn: "סגור את המסבה", removal: true, maxDist: 260, layer: "nonRambamCells",
-        title: "מסיר את הכותל החיצוני של המסיבה שבצפון הבית, כדי לראות את המעבר העולה מקרן מזרחית־צפונית אל גג התאים (מידות ד, ה). כלי צפייה בלבד.",
+        title: "מסיר את הכותל החיצוני של המסבה שבצפון הבית, כדי לראות את המעבר העולה מקרן מזרחית־צפונית אל גג התאים (מידות ד, ה). כלי צפייה בלבד.",
         anchor: () => (ctx2.camera && ctx2.camera.position.z < -20 ? [-40, 45, -35.5] : null),
         scope: (c) => !!c && /מס(?:י)?בה/.test(c.title),   // PILL_SCOPE_N8: only for the place of the mesibah (not over other views and demonstrations)
         get: () => on,
@@ -3609,18 +3609,23 @@
         }
       };
       // the bar (נגר) and its brackets, and the key of gold
-      const cedarBar = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.8, transparent: true, opacity: 1 });
-      const bar = new Mesh(new BoxGeometry(0.4, 0.4, 11.4), cedarBar);
+      const cedarBar = new MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.8 });   // BAR_FLOOR_702: אינו נמוג עוד (עד כאן - שקוף)
+      const bar = new Mesh(new BoxGeometry(0.4, 0.4, 9.8), cedarBar);   // BAR_FLOOR_702: ״בריח שמבריח מקצה הדלת לקצה הדלת״ (ברטנורא תמיד ג, ז); עד כאן 11.4, ויצא אל הכותל משני צדי הפתח
       bar.castShadow = true;
       bar.name = "great-gate-bar";
       gateG.add(bar);
-      const brackets = { tk: new Group(), yehuda: new Group() };
+      // BAR_FLOOR_702: הכנים של תנא קמא קבועים בשתי הכנפיים הפנימיות עצמן, ופונים עמן. עד כאן היו קבועים בכותל שבצדי הפתח - במקום שהכנפיים הפתוחות נשכבות עליו - ובלטו מתוך הדלתות
+      const tkHooks = TK.inner.map(([h]) => { const q = new Group(); h.add(q); return q; });
+      const brackets = { tk: { get visible() { return tkHooks[0].visible; }, set visible(v) { for (const q of tkHooks) q.visible = v; } }, yehuda: new Group() };
       const BAR_Y = 3.3;
-      for (const k of ["tk", "yehuda"]) { brackets[k].visible = false; gateG.add(brackets[k]); }
+      gateG.add(brackets.yehuda);
+      for (const k of ["tk", "yehuda"]) brackets[k].visible = false;
       for (const s of [-1, 1]) {
         // KOHEN_ACTOR_211: the bar at a man's reach, BAR_Y over the floor (until 2.0.1 it lay 8.4 up - no man could lift it out)
-        H2.box(brackets.tk, 0.5, 0.12, 0.6, gold, -4.75, F + BAR_Y - 0.2, s * 5.6);   // on the inner face, beside the opening
-        H2.box(brackets.tk, 0.12, 0.5, 0.6, gold, -5.0, F + BAR_Y - 0.2, s * 5.6);
+        for (const w of [0.75, 3.4]) {   // on the inner leaf's house face, 4.25 and 1.6 from the doorway's middle (the leaf's own frame)
+          H2.box(tkHooks[s < 0 ? 0 : 1], 0.5, 0.12, 0.5, gold, -0.25, BAR_Y - 0.2, -s * w);
+          H2.box(tkHooks[s < 0 ? 0 : 1], 0.12, 0.26, 0.5, gold, -0.5, BAR_Y - 0.2, -s * w);   // (0.26; עד כאן 0.5, והנגר המורם עבר דרכו)
+        }
         H2.box(brackets.yehuda, 0.6, 0.12, 0.25, gold, 0.75, F + BAR_Y - 0.2, s * 4.88);   // on the reveals, inside the doorway
       }
       const key = new Group();
@@ -3660,7 +3665,8 @@
       const plates = { tk: plate(tkLockLeaf, 1.8), yehuda: plate(ryLockLeaf, 0.55) };
       // where the lock and the bar are, per reading: the key comes from the west (x0 -> x1) at the north leaf's free edge
       const LOCK = { tk: { x0: -8.6, x1: -6.5, y: F + 2.2, z: -0.7 }, yehuda: { x0: -2.6, x1: -0.98, y: F + 2.2, z: -0.7 } };   // the key 2.2 long: its tip at the plate
-      const BAR = { tk: { x: -4.75, y: F + BAR_Y, z: 0, dx: -1.6 }, yehuda: { x: 0.75, y: F + BAR_Y, z: 0, dx: -1.6 } };
+      const BAR = { tk: { x: -4.75, y: F + BAR_Y, z: 0 }, yehuda: { x: 0.75, y: F + BAR_Y, z: 0 } };
+      const barHome = () => { const B = BAR[G.mode]; bar.position.set(B.x, B.y, B.z); bar.rotation.x = 0; };   // BAR_FLOOR_702: על כניו
       // the captions (layers greatGateCap0..3), over the doorway, in the north half (the section keeps it)
       const capG = [new Group(), new Group(), new Group(), new Group()];
       capG.forEach((c, i) => { c.visible = false; g.add(c); ctx2.layers["greatGateCap" + i] = c; });
@@ -3707,7 +3713,7 @@
         tk: [
           [0.0, [-15, YE, 1.0], [-4.5, F + 3.0, -0.3]],
           [1.2, [-8.2, YE - 0.2, 3.4], [-5.3, F + 2.2, -0.8]],     // KOHEN_ACTOR_211: the whole priest at the lock (until 2.0.1: a hand and a great key)
-          [3.8, [-8.4, YE - 0.2, 3.4], [-5.3, F + 2.4, -0.8]],
+          [3.45, [-8.4, YE - 0.2, 3.4], [-5.3, F + 2.4, -0.8]],   // BAR_FLOOR_702 (עד כאן 3.8, ובשאר השיטות)
           // GATE_EYE_G12 (the user, 24.11.2026: "הכהן עדיין נעלם בשיטת חכמים"): from F + 27 the priest, a white figure on the white floor, was a speck - the eye
           // now stands lower and nearer (he is seen whole, at the doors, as they open round him)
           [4.8, [-13, F + 12, 8.5], [-6.2, F + 4.5, -1.2]],
@@ -3728,9 +3734,9 @@
         yehuda: [
           [0.0, [-3.4, YE, 1.0], [1.0, F + 3.0, -0.3]],
           [1.2, [-2.9, YE - 0.2, 3.1], [0.2, F + 2.2, -0.8]],      // KOHEN_ACTOR_211
-          [3.8, [-3.0, YE - 0.2, 3.1], [0.1, F + 2.4, -0.8]],
+          [3.45, [-3.0, YE - 0.2, 3.1], [0.1, F + 2.4, -0.8]],
           [4.8, [-3.0, F + 11, 4.0], [0.2, F + 2.6, -1.3]],     // GATE_EYE_G12: lower and nearer, the priest seen whole between the doors
-          [8.6, [-3.0, F + 11, 4.0], [0.2, F + 2.6, -1.3]],
+          [5.4, [-3.0, F + 11, 4.0], [0.2, F + 2.6, -1.3]],   // BAR_FLOOR_702 (עד כאן 8.6): מכאן - הנגר, barEye
           [9.7, [4.4, F + 9.2, 2.0], [-3.2, F + 3.2, -0.6]],   // GATE_OPEN_702: מן האולם, דרך הדלתות החיצונות שכבר נפתחו: הפנימיות מתקפלות אליו לשניים, וההיכל נגלה ביניהן
           ...tCut(11.0, [[4.4, F + 9.0, 1.9], [-3.2, F + 3.2, -0.6]], planV(-1.9, 0)), [11.4, ...planV(-1.9, 0)], [14.4, ...planV(-1.9, 0)],   // GATE_PLAN_702
           ...tCut(14.9, planV(-1.9, 0), [[-1.5, YE + 0.6, 3.6], [-1.5, F + 4.0, -5.6]]),
@@ -3747,7 +3753,7 @@
         tk: [
           [0.0, [-15, F + 7.0, 1.0], [-4.8, F + 8.4, -0.3]],
           [1.2, [-8.2, F + 8.0, 3.4], [-5.3, F + 8.2, -0.8]],
-          [3.8, [-8.4, F + 8.0, 3.4], [-5.3, F + 8.4, -0.8]],
+          [3.45, [-8.4, F + 8.0, 3.4], [-5.3, F + 8.4, -0.8]],
           [4.8, [-13, F + 16, 8.5], [-6.2, F + 8.0, -1.2]],
           [8.4, [-13, F + 16, 8.0], [-6.0, F + 8.0, -1.2]],
           [9.4, [-12.2, F + 14.2, 3.2], [-1.3, F + 8.6, -0.7]],   // GATE_OPEN_702
@@ -3760,9 +3766,9 @@
         yehuda: [
           [0.0, [-3.4, F + 9.2, 1.0], [1.0, F + 9.0, -0.3]],
           [1.2, [-2.9, F + 9.0, 3.1], [0.2, F + 8.2, -0.8]],
-          [3.8, [-3.0, F + 9.0, 3.1], [0.1, F + 8.4, -0.8]],
+          [3.45, [-3.0, F + 9.0, 3.1], [0.1, F + 8.4, -0.8]],
           [4.8, [-3.0, F + 17, 4.0], [0.2, F + 8.6, -1.3]],
-          [8.6, [-3.0, F + 17, 4.0], [0.2, F + 8.6, -1.3]],
+          [5.4, [-3.0, F + 17, 4.0], [0.2, F + 8.6, -1.3]],
           [9.7, [4.4, F + 15.0, 2.0], [-3.2, F + 9.2, -0.6]],   // GATE_OPEN_702
           ...tCut(11.0, [[4.4, F + 14.8, 1.9], [-3.2, F + 9.2, -0.6]], planV(-1.9, 6)), [11.4, ...planV(-1.9, 6)], [14.4, ...planV(-1.9, 6)],   // GATE_PLAN_702
           ...tCut(14.9, planV(-1.9, 6), [[-1.5, F + 9.8, 3.6], [-1.5, F + 10.0, -5.6]]),
@@ -3772,7 +3778,25 @@
           [21.6, [-3.8, F + 9.2, 0.3], [-15, F + 4.5, 0]]
         ]
       };
-      const GEND = () => (OTK.on ? 21.6 : 19.6);   // GATE_TOP_702 (עד כאן 19.6 ו־17.6)
+      // BAR_FLOOR_702 (הכרעת יוני, 29.12.2026: ״ב״; סריקה, M-118): הנגר אינו נמוג בידי הכהן. הוא מרים אותו ממקומו, נסוג עמו, מניח אותו על הרצפה במקום שהכנפיים אינן מגיעות אליו, חוזר אל הדלתות - ורק
+      // אז הן נפתחות. תנא קמא: הפנימיות פונות אל תוך הבית חמש אמות (עד x -9.5), והנגר מונח מאחוריהן (x -10.1); באוטם של רבנו שמעיה - על אחת המעלות, נמוך מן הכנפיים. רבי יהודה: בין שני השערים אין מקום
+      // כזה לנגר שארכו כרחב הפתח (החיצונות מכסות את עביו של כתל עד אמצעו, והפנימיות - מאמצעו). לכן הוא מניח אותו תחילה לפני השער הפנימי, שהחיצונות אינן מגיעות אליו; ואחרי שנפתחו הוא מוציא אותו אל
+      // האולם - מוטה, שבין הכנפיים המקופלות הפתח צר מארכו - מניח אותו שם, וחוזר אל הפנימיות. שעון הדלתות עומד בזמן הזה (BAR_HOLD: מתי, וכמה), וכל מה שנכתב לפיו נשאר כמו שהיה. gateE - מן השעון של
+      // ההדגמה אל שעון הדלתות, gateT - בחזרה. המקומות, הדרך והזמנים - בחירת מודל
+      const BAR_HOLD = { tk: [[4.0, 3.3]], yehuda: [[4.0, 2.1], [8.7, 3.0]] };
+      const gateE = (e, k) => { for (const [at, d] of BAR_HOLD[k]) { if (e <= at) return e; if (e < at + d) return at; e -= d; } return e; };
+      const gateT = (t, k) => t + BAR_HOLD[k].reduce((q, [at, d]) => q + (t > at + 1e-6 ? d : 0), 0);
+      // העין בזמן הזה (בשעון ההדגמה): נסוגה לפני הכהן, ורואה אותו מניח את הנגר וחוזר; אצל רבי יהודה - מלמעלה, בין השערים, ואחריו אל האולם. yO - באוטם של רבנו שמעיה (על המפתן)
+      const barEye = (k) => {
+        const yO = OTK.on ? OT_H : 0;
+        if (k === "tk") return OTK.on
+          ? [[4.65, [-14.2, F + 10.6, 6.4], [-6.9, F + 6.8, -0.2]], [5.4, [-14.6, F + 9.6, 6.2], [-7.8, F + 4.6, -0.2]], [6.4, [-14.4, F + 9.8, 6.0], [-7.6, F + 4.6, -0.2]]]
+          : [[4.65, [-13.9, F + 5.6, 5.4], [-7.8, F + 2.0, -0.3]], [5.4, [-14.7, F + 5.6, 4.9], [-9.9, F + 1.5, -0.3]], [6.4, [-14.7, F + 5.8, 4.8], [-9.6, F + 1.4, -0.3]]];
+        return [[4.3, [-3.4, F + yO + 7.8, 4.1], [-1.0, F + yO + 1.9, -0.4]], [5.4, [-3.5, F + yO + 8.6, 4.2], [-1.7, F + yO + 1.0, -0.3]],
+          [8.7, [-3.4, F + yO + 10, 4.2], [-2.2, F + yO + 1.2, -0.3]], [10.2, [-3.5, F + yO + 10.4, 4.0], [-1.8, F + yO + 2.0, -0.3]],
+          [11.7, [-3.6, F + yO + 10, 3.6], [0.6, F + yO + 1.6, -0.3]], [12.8, [-3.6, F + yO + 9.6, 3.4], [0.8, F + yO + 1.2, -0.3]]];
+      };
+      const GEND = (k) => gateT(OTK.on ? 21.6 : 19.6, k);   // GATE_TOP_702 (עד כאן 19.6 ו־17.6); BAR_FLOOR_702: ועוד הזמן של הנגר
       const WALKC = {
         tk: [[0, "״הגיע לשער הגדול, העביר את הנגר ואת הפותחות ופתחו״ (תמיד ג, ז)"], [4.2, "״והפנימיות נפתחות לתוך הבית לכסות אחר הדלתות״ (מידות ד, א)"],
              [9.0, "״החיצונות נפתחות לתוך הפתח לכסות עביו של כתל״ (מידות ד, א)"], [15.2, "״מיריחו היו שומעין קול שער הגדול שנפתח״ (תמיד ג, ח)"]],
@@ -3816,6 +3840,10 @@
             // the thud as it comes to rest
             const th = a.createOscillator(); th.type = "sine"; th.frequency.setValueAtTime(58, t + dur); th.frequency.exponentialRampToValueAtTime(32, t + dur + 0.35);
             th.connect(env(a, t + dur, 0.8, 0.01, 0.5)); th.start(t + dur); th.stop(t + dur + 0.6); },
+          // BAR_FLOOR_702: עץ כבד המונח על שיש - נקישה עמומה
+          knock(at) { const a = A(); if (!a) return; const t = a.currentTime + (at || 0);
+            const o = a.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.16); o.connect(env(a, t, 0.45, 0.006, 0.2)); o.start(t); o.stop(t + 0.3);
+            const s2 = a.createBufferSource(); s2.buffer = noise(a, 0.12); const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700; s2.connect(lp); lp.connect(env(a, t, 0.3, 0.004, 0.08)); s2.start(t); },
           stop() { try { if (ac) quiet(ac.close()); } catch (_) {} ac = null; },
           suspend() { try { if (ac && ac.state === "running") quiet(ac.suspend()); } catch (_) {} },   // DEMO_PAUSE_207
           resume() { try { if (ac && ac.state === "suspended") quiet(ac.resume()); } catch (_) {} }
@@ -3838,16 +3866,14 @@
           plates.tk.visible = k === "tk"; plates.yehuda.visible = k === "yehuda";
           for (const kk of ["tk", "yehuda"]) modeG[kk].visible = !!cut && kk === k;
           this.pose(0);
-          bar.scale.z = k === "yehuda" ? 10.2 / 11.4 : 1;   // inside the doorway it rests on ledges at the reveals, between them
           bar.visible = true;
-          bar.position.set(BAR[k].x, BAR[k].y, BAR[k].z);
-          cedarBar.opacity = 1;
+          barHome();
           const S = ctx2.shared.section;
           if (cut && S && typeof S.set === "function" && !(S.on && S.axis === "z" && S.v === 0.2)) { S.set(true, "z", 0.2); if (ctx2.shared.sectionPaint) ctx2.shared.sectionPaint(); this.cut = true; }
           else if (!cut && S && S.on && typeof S.set === "function") { S.set(false); if (ctx2.shared.sectionPaint) ctx2.shared.sectionPaint(); }
         },
-        walkKeys: (k) => (OTK.on ? WALKK_OT : WALKK)[k === "yehuda" ? "yehuda" : "tk"],   // OTEM_501
-        walkCaps: (k) => WALKC[k === "yehuda" ? "yehuda" : "tk"],
+        walkKeys: (k) => { const q = k === "yehuda" ? "yehuda" : "tk"; return (OTK.on ? WALKK_OT : WALKK)[q].map(([t, a, b]) => [gateT(t, q), a, b]).concat(barEye(q)).sort((a, b) => a[0] - b[0]); },   // OTEM_501; BAR_FLOOR_702
+        walkCaps: (k) => { const q = k === "yehuda" ? "yehuda" : "tk"; return WALKC[q].map(([t, x]) => [gateT(t, q), x]); },
         // 1.9.2 (the user: "ההדגמה מציגה בכל פעם רק את א' מן השיטות ורק במעבר למתג השיטה השניה מוצגת ההדגמה הרלוונטית לו (כמו בכסא
         // שלמה)"): the reading now chosen only; a chip of the row chooses and runs. `walk` false: the doors alone (the pishpesh's walk leads in)
         demo(m, walk) {
@@ -3858,11 +3884,12 @@
           // lead-in flight (DW.LEAD) from wherever the camera was, so the demonstration's clock starts after it (until now the doors moved
           // 1.4 s before the eye came to them); `walk` false (the pishpesh's walk calls it at the right moment): at once
           const lead = walk !== false ? DW.LEAD * SLOW : 0;
-          if (walk !== false) DW.run(this.walkKeys(this.mode), WALKC[this.mode]);   // OTEM_501: the keys of the reading of the threshold
+          if (walk !== false) DW.run(this.walkKeys(this.mode), this.walkCaps(this.mode));   // OTEM_501: the keys of the reading of the threshold
           this.t0 = performance.now() + lead * 1000;
           this.play = true;
           // the sound, scheduled from the click (a user gesture): the key, the bar, then the two pairs
-          SFX.click(lead + 2.35 * SLOW); SFX.scrape(lead + 2.95 * SLOW, 1.0 * SLOW);
+          SFX.click(lead + 2.35 * SLOW); SFX.scrape(lead + 3.45 * SLOW, 0.4 * SLOW);
+          for (const T of barTrips(this.mode)) SFX.knock(lead + T.lay[1] * SLOW);   // BAR_FLOOR_702: הנגר על הרצפה
           // SOUNDS_300 (the user's item 12, 18.11.2026): the doors' sound is now the great gate's own of 90-entry.js ("bigGate"), sounded
           // on the demonstration's clock as each pair begins to open (the animation below) - before it SFX.door here, at 4.2 and 9.0
           this.sndE = null;
@@ -3879,7 +3906,7 @@
           SFX.stop();   // SFX_STOP_205 (the user, 12.11.2026: "אחרי הדגמה של הפשפש שלא הסתיימה (עצרתי בכח) הקול של הדלתות נשאר אפי' אם אני במקום אחר"): the sounds are timed ahead when a demonstration starts - a stop silences those not yet heard too
           this.seq = null;
           this.t0 = -1; this.play = false;
-          key.visible = false; bar.visible = false;
+          key.visible = false; bar.visible = false; barHome();   // BAR_FLOOR_702: ההדגמה נגמרה - הנגר חוזר למקומו (והשער עומד פתוח, בלעדיו)
           brackets.tk.visible = brackets.yehuda.visible = false;
           plates.tk.visible = plates.yehuda.visible = false;
           capG.forEach((c) => (c.visible = false));
@@ -3905,8 +3932,50 @@
         } });
       // GATE_TOP_702: הזוג השני נפתח מ־9.0; כל זמן שהכהן מושך בו (עד 10.7) - כמו שהיה, ומכאן לאט יותר, עד 14.2 (עד כאן 13.0): את הכנף הנשכבת על הכותל רואים מלמעלה
       const secondPair = (e) => Math.min(1, Math.max(0, e < 10.7 ? (e - 9.0) / 4.0 : 0.425 + 0.575 * (e - 10.7) / 3.5));
+      // BAR_FLOOR_702: דרכו של הנגר בידי הכהן, בשעון ההדגמה. from - מתי הוא הולך לפיה; come - בא אל הנגר המונח; s - ידיו אליו; up - הרמה; go - ההליכה עמו; lay - ההנחה; rise - הזדקפות; back - החזרה
+      // אל הדלתות; x1 - היכן הנגר מונח; to - היכן הכהן עומד בסוף; h - הגובה שהוא נושא אותו בו; tilt - הטייתו בפתח שבין הכנפיים המקופלות (רחב הפתח שם תשע אמות, והנגר ארוך ממנו)
+      const barTrips = (k) => (k === "tk"
+        ? [{ from: 3.4, s: 3.2, up: [3.5, 3.8], go: [3.8, 5.4], lay: [4.95, 5.95], rise: 6.25, back: [6.2, 7.55], x1: OTK.on ? -8.25 : -10.1, to: -5.35, h: 2.0 }]
+        : [{ from: 3.4, s: 3.2, up: [3.5, 3.8], go: [3.8, 4.65], lay: [4.35, 5.25], rise: 5.55, back: [5.5, 6.4], x1: -2.2, to: 0.2, h: 2.0 },
+           { from: 7.45, come: [7.45, 8.5], s: 8.7, up: [9.15, 10.1], go: [10.35, 11.65], lay: [11.4, 12.35], rise: 12.65, back: [12.6, 14.1], x1: 1.7, to: -3.2, h: 2.75, tilt: 0.54 }]);
+      const part = (e, q) => Math.min(1, Math.max(0, (e - q[0]) / (q[1] - q[0])));
+      const evenly = (u, r) => (u < r ? u * u / (2 * r) : u > 1 - r ? 1 - r - (1 - u) * (1 - u) / (2 * r) : u - r / 2) / (1 - r);   // הליכה אחידה, שמתחילה ונגמרת ברכות
+      const lvl = (x) => F + houseRise(x) + otemRise(x, 0);
+      // פני הרצפה תחת רגליו; על מעלות האוטם - לפי קצה הרגל (dir 1 - פניו למזרח), והרגל עולה מעט לפני המעלה (עד כאן קפץ חצי אמה בכל מעלה)
+      const stepY = (x, z, dir) => {
+        if (!OTK.on || Math.abs(z) > 5) return F + houseRise(x);
+        const q = x + (dir > 0 ? 0.28 : 0);
+        if (q >= -4.5 || q < -11) return F + houseRise(x) + otemRise(q, z);
+        const n = (q + 10.5) / 0.5, j = Math.floor(n + 1e-6), u = Math.max(0, (n - j - 0.6) / 0.4), L = (i) => Math.min(OT_H, (i + 1) * 0.5);
+        return F + houseRise(x) + L(j) + (L(j + 1) - L(j)) * u * u * (3 - 2 * u);
+      };
+      // היכן הנגר ברגע e, והיכן הכהן הנושא אותו: x, y (בעולם), tilt; laid - מונח על הרצפה; w - ידיו עליו; gy - היכן הן אוחזות בו (מלמטה בנשיאה, מלמעלה בהנחה); lean - כיפוף; man - מקומו (null - לפי KT)
+      const barAt = (e, k) => {
+        const B = BAR[k], R = { x: B.x, y: B.y + (OTK.on ? OT_H : 0), tilt: 0, laid: false, man: null, w: 0, gy: 0, lean: 0 };
+        for (const T of barTrips(k)) {
+          if (e < Math.min(T.s, T.from)) break;
+          const x0 = R.x, y0 = R.y, was = R.laid, g = evenly(part(e, T.go), 0.2), d0 = was ? 0.75 : 0.5, up = ease(part(e, T.up)), dn = ease(part(e, T.lay)), stand = T.x1 - 0.75;
+          R.x = x0 + (T.x1 - x0) * g;
+          R.man = null;
+          if (e >= T.from && e < T.back[1]) {
+            if (T.come && e < T.come[1]) R.man = { x: 0.2 + (x0 - d0 - 0.2) * evenly(part(e, T.come), 0.2), east: false };
+            else if (e < T.back[0]) R.man = { x: R.x - d0 - (0.75 - d0) * g, east: true };
+            else R.man = { x: stand + (T.to - stand) * evenly(part(e, T.back), 0.12), east: T.to > stand };
+          }
+          const my = stepY(R.man ? R.man.x : x0 - d0, 0, 1) + T.h, yE = lvl(T.x1) + 0.2;
+          let y = y0 + ((was ? my : y0 + 0.3) - y0) * up;
+          if (!was) y += (my - y) * ease(part(e, [T.go[0], T.go[0] + 0.55 * (T.go[1] - T.go[0])]));
+          R.y = y + (yE - y) * dn;
+          R.tilt = T.tilt ? Math.min(T.tilt * up * (1 - ease(part(e, [T.go[1] - 0.25, T.go[1] + 0.25]))), Math.asin(Math.min(1, Math.max(0, (R.y - lvl(R.x) - 0.2) / 4.9)))) : 0;
+          R.laid = e >= T.lay[1] || (was && e < T.up[0]);
+          R.w = Math.min(part(e, [T.s, T.s + 0.3]), 1 - part(e, [T.lay[1], T.lay[1] + 0.22]));
+          R.gy = was ? 0.12 - 0.28 * up + 0.28 * dn : -0.16 + 0.28 * dn;
+          R.lean = 0.3 * ease(part(e, was ? [T.s, T.s + 0.35] : [T.lay[0] - 0.2, T.lay[0]])) * (1 - ease(part(e, [T.lay[1], T.rise])));   // (אין כיפוף כל זמן שהנגר מעל כתפיו)
+        }
+        return R;
+      };
       function apply(e) {
-        const k = G.mode, L = LOCK[k], B = BAR[k];
+        const k = G.mode, E = gateE(e, k), L = LOCK[k];
         const clamp = (u) => Math.min(1, Math.max(0, u));
         // the key: in (1.5-2.3 s), turns (2.3-2.9), out and gone (2.9-3.6)
         const kohOn = !!KOH.dims();   // KOHEN_ACTOR_211: the whole priest does it - the great key and its hand are not drawn
@@ -3916,18 +3985,17 @@
         key.rotation.x = (Math.PI / 2) * ease(clamp((e - 2.3) / 0.6));
         keyMat.opacity = 1 - kout;
         for (const am of armMats) am.opacity = 1 - kout;
-        // the bar: in its brackets, lifted (2.95-3.35), drawn back (3.35-4.0), gone
-        bar.visible = e < 4.1;
-        // (with the priest: his two hands come to it first - up out of the brackets 3.2-3.5, a step back with it 3.5-4.0, and it is put by)
-        const lift = kohOn ? ease(clamp((e - 3.2) / 0.3)) : ease(clamp((e - 2.95) / 0.4)), back = kohOn ? ease(clamp((e - 3.5) / 0.5)) : ease(clamp((e - 3.35) / 0.65));
-        bar.position.set(B.x + (kohOn ? -0.6 : B.dx) * back, B.y + (kohOn ? 0.35 : 0.5) * lift, B.z);
-        cedarBar.opacity = 1 - clamp((e - (kohOn ? 3.78 : 3.7)) / (kohOn ? 0.3 : 0.4));
-        // the doors: the first pair 4.2-8.7, the second 9.0-13.0 (tk: inner then outer; yehuda: outer then inner)
-        const p1 = clamp((e - 4.2) / 4.5), p2 = secondPair(e);
+        // the bar: in its brackets, lifted out, carried and laid on the floor (BAR_FLOOR_702: barAt; until now it was drawn back 0.6 amah and faded in his hands)
+        const R = barAt(e, k);
+        bar.visible = true;
+        bar.position.set(R.x, R.y - (OTK.on ? OT_H : 0), 0);
+        bar.rotation.x = R.tilt;
+        // the doors, by their own clock (gateE): the first pair 4.2-8.7, the second 9.0-13.0 (tk: inner then outer; yehuda: outer then inner)
+        const p1 = clamp((E - 4.2) / 4.5), p2 = secondPair(E);
         if (k === "tk") poseTK(p1, p2); else poseRY(p2, p1);
-        const stage = e < 4.0 ? 0 : e < 8.9 ? 1 : e < 15.2 ? 2 : 3;
+        const stage = E <= 4.0 ? 0 : E < 8.9 ? 1 : E < 15.2 ? 2 : 3;
         capG.forEach((c, i) => (c.visible = i === stage));
-        if (kohOn) kohGate(e, k);
+        if (kohOn) kohGate(e, E, k, R);
       }
       // KOHEN_ACTOR_211: THE PRIEST AT THE GREAT GATE (the demonstration's seconds). He stands at the lock, the key in his right hand: in,
       // turned, out; both hands lift the bar out of its brackets and he steps back with it; he takes the two leaves by their meeting edges
@@ -3935,9 +4003,9 @@
       // doorway to the outer pair; R. Yehuda, between the two gates: the outer pair, a turn, the inner pair); and he walks on into the
       // heichal. The leaves turn at their own pace - where he stands at each moment is clear of them. Model choices: all of it.
       const KT = {
-        tk: [[0, -5.6, -1.05], [2.95, -5.6, -1.05], [3.15, -5.4, -1.05], [3.5, -5.4, -1.05], [4.0, -6.0, -0.5], [4.25, -5.35, 0], [4.8, -5.9, 0], [5.1, -6.6, 0], [5.25, -6.9, 0], [5.6, -7.4, 0],
+        tk: [[0, -5.6, -1.05], [2.95, -5.6, -1.05], [3.4, -5.25, 0], [4.25, -5.35, 0], [4.8, -5.9, 0], [5.1, -6.6, 0], [5.25, -6.9, 0], [5.6, -7.4, 0],
              [6.6, -7.4, 0], [8.6, -0.55, 0], [9.0, -0.55, 0], [10.0, -1.5, 0], [10.3, -2.1, 0], [10.7, -2.6, 0], [15.0, -2.6, 0], [16.6, -5.7, -0.8], [18.2, -5.7, -5.0], [19.6, -5.4, -8.6]],
-        yehuda: [[0, -0.1, -1.05], [2.95, -0.1, -1.05], [3.15, 0.05, -1.05], [3.5, 0.05, -1.05], [4.0, -0.55, -0.5], [4.3, 0.2, 0], [5.0, 0.2, 0], [5.6, -0.3, 0], [8.2, -0.3, 0], [9.0, -3.2, 0],
+        yehuda: [[0, -0.1, -1.05], [2.95, -0.1, -1.05], [3.4, 0.25, 0], [4.3, 0.2, 0], [5.35, 0.2, 0], [9.0, -3.2, 0],
                  [9.9, -3.2, 0], [10.5, -2.6, 0], [15.0, -2.6, 0], [16.6, -5.7, -0.8], [18.2, -5.7, -5.0], [19.6, -5.4, -8.6]]
       };
       // KOH_EXIT_302 (the user, 18.11.2026: "בהדגמת הפשפש הכהן נעלם פתאום"; checked: in the regular engine too, at the end - until now he
@@ -3947,9 +4015,10 @@
       // there (kohGate). His way - a model choice, as before.
       // OTEM_501: in R. Shemaya's reading - from the threshold down the heichal's steps, and north beside them (out of the eye's frame)
       const KT_OT = {};
-      // (the Tanna Kamma's: on the step under the doors he comes nearer to the bar - it is half an amah higher over his feet than on the floor)
-      for (const k of ["tk", "yehuda"]) KT_OT[k] = KT[k].filter((q) => q[0] < 13.0).map((q) => (k === "tk" && (q[0] === 3.15 || q[0] === 3.5) ? [q[0], -5.15, q[2]] : q))
+      for (const k of ["tk", "yehuda"]) KT_OT[k] = KT[k].filter((q) => q[0] < 13.0)
         .concat([[15.0, -2.6, 0], [15.6, -4.2, -0.3], [19.2, -10.9, -0.8], [20.4, -11.6, -4.6], [21.6, -10.9, -8.6]]);
+      // BAR_FLOOR_702: המסלולים כתובים בשעון הדלתות; מכאן - בשעון ההדגמה (ובזמן הנגר הוא הולך לפי barAt)
+      for (const T of [KT, KT_OT]) for (const k of ["tk", "yehuda"]) T[k] = T[k].map(([t, x, z]) => [gateT(t, k), x, z]);
       const ktrk = (pts, t) => {
         if (t <= pts[0][0]) return [pts[0][1], pts[0][2]];
         for (let i = 0; i + 1 < pts.length; i++) if (t <= pts[i + 1][0]) { const u = (t - pts[i][0]) / Math.max(1e-6, pts[i + 1][0] - pts[i][0]); return [pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * u]; }
@@ -3965,36 +4034,38 @@
         R[2].updateWorldMatrix(true, false);
         return R[2].localToWorld(kvv.set(R[6].position.x, 2.3, -s * 2.4)).toArray();
       };
-      function kohGate(e, k) {
+      function kohGate(e, E, k, R) {   // e - שעון ההדגמה, E - שעון הדלתות, R - הנגר (BAR_FLOOR_702)
         const clamp = (u) => Math.min(1, Math.max(0, u));
-        const TR = (OTK.on ? KT_OT : KT)[k], Lk = LOCK[k], yk = k === "yehuda", p = ktrk(TR, e), east = Math.PI / 2, west = -Math.PI / 2;
-        let yaw = yk ? (e < 8.2 ? east : west) : (e < 15.0 ? east : west);
-        if (e > 15.0) {   // KOH_EXIT_302: on his way in, his face along it (as far as the track turns; at its end he keeps the last)
-          const a2 = ktrk(TR, Math.min(e, GEND() - 0.1) - 0.25), b2 = ktrk(TR, Math.min(e, GEND() - 0.1) + 0.25);
+        const TR = (OTK.on ? KT_OT : KT)[k], Lk = LOCK[k], yk = k === "yehuda", p = R.man ? [R.man.x, 0] : ktrk(TR, e), east = Math.PI / 2, west = -Math.PI / 2;
+        let yaw = R.man ? (R.man.east ? east : west) : yk ? (E < 8.2 ? east : west) : (E < 15.0 ? east : west);
+        if (E > 15.0) {   // KOH_EXIT_302: on his way in, his face along it (as far as the track turns; at its end he keeps the last)
+          const eM = Math.min(e, GEND(k) - 0.1), a2 = ktrk(TR, eM - 0.25), b2 = ktrk(TR, eM + 0.25);
           if (Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) > 1e-3) yaw = Math.atan2(b2[0] - a2[0], b2[1] - a2[1]);
         }
         // OTEM_501: in R. Shemaya's reading he stands on the threshold or on its steps (otemRise); the lock and the bar rose with the doors
         // (their numbers - the doors' frame)
         const dY = OTK.on ? OT_H : 0;
-        const o = { x: p[0], y: F + otemRise(p[0], p[1]), z: p[1], yaw, base: e < 3.0 ? "hold" : "rest", key: e < 1.0 ? true : null };
-        // the key: toward the lock, in (1.5-2.3), turned (2.3-2.9), out and away
-        const px = (yk ? 0.955 : -4.545) - KOH.KEYL - 0.02;
-        if (e >= 1.0 && e < 3.15) {
-          const w = Math.min(clamp((e - 1.0) / 0.4), 1 - clamp((e - 2.95) / 0.2)), kin = ease(clamp((e - 1.5) / 0.8)), kout = ease(clamp((e - 2.9) / 0.15));
-          o.armR = { p: [px - 0.3 * (1 - kin + kout), Lk.y + dY + 0.04 * (1 - kin), Lk.z], w };
-          o.key = { dir: [1, 0, 0], turn: (Math.PI / 2) * ease(clamp((e - 2.3) / 0.6)) };
+        const o = { x: p[0], y: stepY(p[0], p[1], yaw === west || E > 15.0 ? -1 : 1), z: p[1], yaw, base: e < 3.0 ? "hold" : "rest", key: e < 1.0 ? true : null };
+        // BAR_FLOOR_702: הנגר מונח בדרכו - הוא פוסע מעליו
+        if (R.laid) { const w0 = p[0] > R.x ? 0.95 : 0.72, u = clamp((w0 - Math.abs(p[0] - R.x)) / (w0 - 0.42)), h = u * u * (3 - 2 * u); if (h > 0) { o.y += Math.max(0, R.y + 0.2 - o.y) * h; o.stride = 1 - 0.7 * h; } }
+        // the key: toward the lock, in (1.5-2.3), turned (2.3-2.9), out - and put by in his girdle (BAR_FLOOR_702; until now it was gone from his hand)
+        const px = (yk ? 0.955 : -4.545) - KOH.KEYL - 0.02, belt = [p[0] + 0.27, o.y + 1.45, p[1] + 0.13], mix = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+        if (e >= 1.0 && e < 3.5) {
+          const kin = ease(clamp((e - 1.5) / 0.8)), kout = ease(clamp((e - 2.9) / 0.15)), put = ease(clamp((e - 2.98) / 0.22));
+          o.armR = { p: mix([px - 0.3 * (1 - kin + kout), Lk.y + dY + 0.04 * (1 - kin), Lk.z], belt, put), w: clamp((e - 1.0) / 0.4) };
+          if (e < 3.2) o.key = { dir: [1 - 0.9 * put, -put, 0], turn: (Math.PI / 2) * ease(clamp((e - 2.3) / 0.6)) };
         }
-        // the bar: both hands to it, up and back with it, until it is put by
-        if (e >= 2.98 && e < 4.2) {
-          const w = Math.min(clamp((e - 2.98) / 0.22), 1 - clamp((e - 3.95) / 0.22)), bx = bar.position.x - 0.22, by = bar.position.y - 0.04 + dY;
-          o.armR = { p: [bx, by, p[1] + 0.3], w };
-          o.armL = { p: [bx, by, p[1] - 0.3], w };
-          o.key = null;
+        // the bar: both hands on it from the brackets until it lies on the floor
+        if (R.w > 0 || R.lean > 0) {
+          const c = Math.cos(R.tilt), sn = Math.sin(R.tilt), at = (s2) => [R.x - 0.24, R.y + R.gy * c - s2 * sn, R.gy * sn + s2 * c], u = e < 3.5 ? ease(clamp((e - 3.2) / 0.3)) : 1;
+          o.armR = { p: u < 1 ? mix(belt, at(0.42), u) : at(0.42), w: u < 1 ? 1 : R.w };
+          o.armL = { p: at(-0.42), w: R.w };
+          o.lean = R.lean;
         }
-        // a pair of doors: his hands on the two meeting edges from t0 to t1
+        // a pair of doors: his hands on the two meeting edges from t0 to t1 (the doors' clock)
         const pull = (pair, t0, t1) => {
-          if (!(e >= t0 - 0.25 && e < t1 + 0.3)) return;
-          const w = Math.min(clamp((e - (t0 - 0.25)) / 0.25), 1 - clamp((e - t1) / 0.3)), n = tipOf(k, pair, 0), s2 = tipOf(k, pair, 1), fe = yaw === east;
+          if (!(E > t0 - 0.25 && E < t1 + 0.3)) return;
+          const w = Math.min(clamp((E - (t0 - 0.25)) / 0.25), 1 - clamp((E - t1) / 0.3)), n = tipOf(k, pair, 0), s2 = tipOf(k, pair, 1), fe = yaw === east;
           o.armL = { p: fe ? n : s2, w };
           o.armR = { p: fe ? s2 : n, w };
         };
@@ -4013,12 +4084,12 @@
         // sound ("bigGate") as each pair of doors begins to open (4.2 and 9.0: apply()), in its own demonstration and after the wicket's
         // walk alike; once a run - this clock stands while paused (above), so the resume brings none twice
         try {
-          const e0 = G.sndE, SH = ctx2.shared;
-          G.sndE = e;
-          if (e0 != null && e > e0 && e - e0 < 1 && typeof SH.sfx === "function") for (const s of [4.2, 9.0]) if (e0 < s && e >= s) SH.sfx("bigGate");
+          const e0 = G.sndE, SH = ctx2.shared, E = gateE(e, G.mode);   // BAR_FLOOR_702: שעון הדלתות
+          G.sndE = E;
+          if (e0 != null && E > e0 && E - e0 < 1 && typeof SH.sfx === "function") for (const s of [4.2, 9.0]) if (e0 < s && E >= s) SH.sfx("bigGate");
         } catch (_) {}
         const q = G.seq;
-        if (e > GEND()) { G.stop(); if (q && q.back) G.set(q.back); }   // OTEM_501: GEND
+        if (e > GEND(G.mode)) { G.stop(); if (q && q.back) G.set(q.back); }   // OTEM_501: GEND
       });
       // GATE_DEMO_OFF_603 (יוני, 14.12.2026, על סריקת הקוד: ״ודאי!״): בלי כפתור ההדגמה על המודל. ההדגמה רצה רק מן השקף ״פתחו של היכל ודלתותיו״
       ctx2.shared.flyPoints = ctx2.shared.flyPoints || {};
