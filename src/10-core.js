@@ -503,6 +503,7 @@
   //@@include copper
   //@@include vessel-kit
   //@@include music-kit
+  //@@include arava-kit
   //@@include guts-kit
   //@@include cloth-kit
   //@@include kine

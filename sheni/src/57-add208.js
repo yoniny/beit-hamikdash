@@ -3164,7 +3164,7 @@
             const bend = u < 0.72 ? 0.1 * u : 0.072 + Math.pow((u - 0.72) / 0.28, 1.5) * reach;   // the head bends over the altar
             pts.push(new Vector3(fx + ix * bend + px * sw * u, y, fz + iz * bend + pz * sw * u));
           }
-          const main = tubeOf(pts, 0.17 + rr() * 0.05, 0.035, 16);   // "וכנראה היו לערבות גזעים עבים"
+          const ext = [H, sw], main = tubeOf(pts, 0.17 + rr() * 0.05, 0.035, 16);   // "וכנראה היו לערבות גזעים עבים"
           leafAlong(main, 0.38, 60, 0.3);
           const nb = 3 + Math.floor(rr() * 3);
           for (let b = 0; b < nb; b++) {
@@ -3173,20 +3173,16 @@
             const bc = tubeOf([P(0, 0), P(0.45, len * 0.5), P(0.85, len * 0.85), P(1.2, len * 0.9 - 0.5)], 0.05, 0.015, 8);
             leafAlong(bc, 0.25, 32, 0.22);
           }
+          return ext;
         };
-        for (let x = x0 + 0.5, k = 0; x < 71.2; x += 0.95 + (rr() - 0.5) * 0.35, k++) willow(x, k % 2 ? -18.85 : -19.2, 0, 1);       // along the north, on the yesod
+        // ARAVA_SEE_702: חמש מן הערבות שבצפון - כל אחת לבדה, כדי שיזקפו אותן (tm_aravaRaise)
+        const RX = [46.4, 50.6, 54.8, 59, 63.2], up1 = WGr.userData.raise = [];
+        for (let x = x0 + 0.5, k = 0; x < 71.2; x += 0.95 + (rr() - 0.5) * 0.35, k++) {   // along the north, on the yesod
+          const z = k % 2 ? -18.85 : -19.2, n0 = trunks.length, m0 = leaves.length, [H, sw] = willow(x, z, 0, 1);
+          if (RX.length && x >= RX[0]) { RX.shift(); const g1 = new Group(); g1.position.set(x, YT, z); WGr.add(g1); tm_willowMesh(g1, trunks.splice(n0), leaves.splice(m0), trunkM, leafIM, [x, YT, z]); up1.push({ g: g1, H, sw }); }
+        }
         for (let z = -18.2, k = 0; z < z1 - 0.5; z += 0.95 + (rr() - 0.5) * 0.35, k++) willow(k % 2 ? x0 + 0.65 : x0 + 0.3, z, 1, 0);   // along the west
-        const tm = new Mesh(mergeGeometries(trunks), trunkM); tm.castShadow = true; tm.userData.noPick = true; WGr.add(tm);
-        const lg = new PlaneGeometry(0.075, 0.46).translate(0, -0.23, 0);   // a narrow leaf, hanging from its stalk
-        const im = new InstancedMesh(lg, leafIM, leaves.length);
-        const mm = new Matrix4(), qq = new Quaternion(), e = new Euler(), vp = new Vector3(), vs = new Vector3(1, 1, 1), col = new Color();
-        leaves.forEach(([x, y, z, a, t, c], i) => {
-          qq.setFromEuler(e.set(t, a, 0, "YXZ")); mm.compose(vp.set(x, y, z), qq, vs); im.setMatrixAt(i, mm);
-          im.setColorAt(i, col.setHSL(0.23 + c * 0.06, 0.34 + c * 0.16, 0.24 + c * 0.12));   // willow's grey-green, lighter and darker leaves
-        });
-        if (im.instanceColor) im.instanceColor.needsUpdate = true;
-        im.castShadow = true;
-        im.instanceMatrix.needsUpdate = true; im.userData.noPick = true; WGr.add(im);
+        tm_willowMesh(WGr, trunks, leaves, trunkM, leafIM);
         WGr.userData.x0 = x0;
         return WGr;
       };
@@ -3234,8 +3230,14 @@
               list.push(G);
             }
           };
-          mk("kohen", 0xf1ede2, AR.walkers.priests, 14, "aravahPriest", false);
+          mk("kohen", 0xf1ede2, AR.walkers.priests, 24, "aravahPriest", false);   // ARAVA_SEE_702: טור של ממש (עד כאן ארבעה עשר, חמש עשרה אמה בין איש לאיש)
           mk("worker", [0x6b5a3e, 0x4a4f5a, 0x5c4a3a, 0x3e4a5e, 0x7a6a50], AR.walkers.all, 18, "aravahIsraelite", true);
+          if (AK) AR.raiser = (WGr) => {   // ARAVA_SEE_702: הזוקפים, לערבות של המידה הנוכחית
+            if (WGr.userData.raiser) return WGr.userData.raiser;
+            const mat = sleeveOf[0xf1ede2] || (sleeveOf[0xf1ede2] = new MeshStandardMaterial({ color: 0xf1ede2, vertexColors: true, roughness: 0.9 }));
+            const fig = (i) => { const G = new Group(); G.name = "aravahRaiser"; WGr.add(G); PP.crowd(G, [[0, 0, 0]], { y: 0, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, tone: () => (i + 1) % 4, exact: true, armsDown: false, arms: false, maxLv: 0, name: "aravahRaiser" }); return G; };
+            return (WGr.userData.raiser = tm_aravaRaise(AK, fig, mat, WGr.userData.raise, F));
+          };
         } catch (e) { console.warn("[aravah] walkers", e && e.message); }   // FOUR_K: said, not swallowed
         // ARAVAH_TRUMPETS_702 (מעבר על כל ההדגמות, 29.12.2026): הכתובית אומרת ״תקעו והריעו ותקעו״ (סוכה ד, ה), ואיש לא תקע. שני כהנים עומדים לצד המזבח במזרח, בינו לבין דרך המקיפים, ותוקעים
         // כשהכתובית עולה. מקומם לא נתפרש - בחירת מודל
@@ -3337,7 +3339,8 @@
         const t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000, sp = AR_SP;   // ARAVAH_PAUSE_470: held while paused
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
-        const gap = pathNow().len / list.length;
+        const gap = pathNow().len / list.length, per = pathNow().len / sp, tu = ((t % per) + per) % per, first = AR.story && tu < 0.335 * per;   // ARAVA_SEE_702: בזמן הזקיפה עוד אין מקיפים
+        { const W1 = willows(curW()), rk = (first || W1.userData.raiser) && AR.raiser ? AR.raiser(W1) : null; if (rk) rk.set(AR.story && tu < TM_ARAVA_U[0] * per ? tu : null, TM_ARAVA_U[0] * per); }
         if (AR.tr) { const [u, n] = tm_aravahBlow(t, pathNow().len / sp); AR.tr.up(u); if (n >= 0 && n !== AR.blown && AR.pausedAt == null) { AR.blown = n; if (typeof SH.sfx === "function") { try { SH.sfx("trumpets"); } catch (_) {} } } }   // ARAVAH_TRUMPETS_702
         list.forEach((G, i) => {
           const [x, z, yaw, fy] = at(-t * sp + i * gap);
@@ -3346,7 +3349,7 @@
           const ud = G.userData, nowS = t; let gy = fy;
           if (Number.isFinite(ud.arFy) && Number.isFinite(ud.arT) && nowS > ud.arT && nowS - ud.arT < 1) gy = ud.arFy + (fy - ud.arFy) * (1 - Math.exp(-(nowS - ud.arT) / 0.25));
           ud.arFy = gy; ud.arT = nowS;
-          G.position.set(x, gy + Math.abs(Math.sin(t * 4.2 + i * 1.3)) * 0.05, z); G.rotation.y = yaw; G.visible = true;   // KIYOR_FIT_470: on the floor under him
+          G.position.set(x, gy + Math.abs(Math.sin(t * 4.2 + i * 1.3)) * 0.05, z); G.rotation.y = yaw; G.visible = !first;   // KIYOR_FIT_470: on the floor under him
           { const hs = G.userData.holds, want = AR.circuit === "all" ? "four" : "aravah";   // ARAVAH_209_K: the priest's - by the reading
             if (hs && G.userData.holdK !== want) { for (const o of hs[G.userData.holdK].parts) o.visible = false; for (const o of hs[want].parts) o.visible = true; G.userData.hold = hs[want]; G.userData.holdK = want; } }
           if (G.userData.hold && G.userData.hold.tick) G.userData.hold.tick(t + i * 0.37);   // FOUR_K: the willow shaken
@@ -3403,7 +3406,7 @@
       SH.features = SH.features || {};
       SH.features.aravah = { key: "aravah", timed: false, isOn: () => AG.visible,
         on: () => { build(); sync(); AR.t0 = performance.now(); AR.blown = -1; AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
-        off: () => { AG.visible = false; AR.pausedAt = null; tefOn(false); } };
+        off: () => { AG.visible = false; AR.pausedAt = null; AR.story = false; tefOn(false); } };
       // DEMO_STOP_G (the user, 23.11.2026 01:18: "הדגמת הערבה לא נעצרה, למרות שאני בכרכוב בכלל"): the circuit is a demonstration like the others -
       // any switch, place or view (90-entry.js: the click that calls stopDemos) ends it and takes its figures away; its own place and row turn
       // it on again after that click
@@ -3423,41 +3426,24 @@
           borderRadius: "10px", zIndex: "40", pointerEvents: "none", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)", display: "none" });
         document.body.appendChild(acap); return acap;
       };
-      const ACAPS = [
-        [0, "״מצות ערבה כיצד, מקום היה למטה מירושלים, ונקרא מוצא... ובאין וזוקפין אותן בצדי המזבח, וראשיהן כפופין על גבי המזבח״ (סוכה ד, ה)"],
-        [0.34, "״תקעו והריעו ותקעו. בכל יום מקיפין את המזבח פעם אחת, ואומרים, אנא ה׳ הושיעה נא, אנא ה׳ הצליחה נא״ (סוכה ד, ה)"],
-        [0.67, "״ואותו היום מקיפין את המזבח שבע פעמים״ (סוכה ד, ה)"]];
+      const ACAPS = TM_ARAVA_CAPS;
       const aFrac = () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? (((t % per) + per) % per) / per : 0; };
       let camT0 = -1, camLb = null;
       const lbBack = () => { if (camLb) { camLb[0].visible = camLb[1]; camLb = null; } };
-      SH.aravah.tour = () => { camT0 = performance.now(); if (!camLb) { let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {} if (lg) { camLb = [lg, lg.visible]; lg.visible = false; } } };   // בהתחלת המקום והכרטיס (70-ui.slots.js): סיבוב איטי אחד של המבט
+      SH.aravah.tour = () => { camT0 = performance.now(); AR.story = true; if (!camLb) { let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {} if (lg) { camLb = [lg, lg.visible]; lg.visible = false; } } };   // בהתחלת המקום והכרטיס (70-ui.slots.js): סיבוב איטי אחד של המבט
       const camStep = () => {
         if (camT0 < 0) return;
         const C = ctx2.camera, CT = ctx2.controls;
         if (!C || !CT) return;
         if (typeof ctx2.camFlying === "function" && ctx2.camFlying()) { camT0 = performance.now(); return; }   // אחרי טיסת המקום
         const u = aFrac();   // ARAVAH_LOOP_702 (29.12.2026): המבט לפי שעון ההקפה, כמו הכתוביות - שלושה מבטים לשלוש כתוביות, וחוזר חלילה כל זמן שההדגמה פועלת (עד כאן נשאר המבט הרחב לבדו, והכתוביות חזרו מתחילתן)
-        // ARAVAH_EYE_702 (סריקת ההדגמות, C-043: ״המקיפים הם נקודות לבנות זעירות לאורך כל ההדגמה״): שלושה מבטים, אחד לכל כתובית. (א) הערבות מקרוב, מצפון - זקופות על היסוד וכפופות על ראש
-        // המזבח; (ב) אחד המקיפים, מן המזרח אל הצפון, שמונה אמות מחוץ לדרכו ובגובה קומתו ומחצה, והערבות מאחוריו; (ג) המבט הרחב - המזבח כולו והמקיפים סביבו (עד כאן היה זה המבט היחיד)
-        const dz = altDz(), cx = 55.5, cz = -3.5 + dz, e7 = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }; let P7, Q7;
-        const P0 = pathNow(), t7 = (performance.now() - AR.t0) / 1000;
-        if (u < 0.34) { const k = u / 0.34; P7 = [38.5 + 27 * e7(k), F + 11.5 - 1.5 * k, dz - 45.5 + 3 * Math.sin(Math.PI * k)]; Q7 = [47.5 + 12 * e7(k), F + 6.2, dz - 21]; }
-        else if (u < 0.67) {
-          if (camI < 0 || camU > u) {   // המקיף שעכשיו באמצע הצד המזרחי, מהלך צפונה
-            const n = (AR.circuit === "all" ? AR.walkers.priests.length + AR.walkers.all.length : AR.walkers.priests.length), gap = P0.len / n; let b = 1e9; camI = 0;
-            for (let i = 0; i < n; i++) { const q = at(-t7 * AR_SP + i * gap), d = Math.abs(q[1] - 2) + (q[0] > 70 ? 0 : 500); if (d < b) { b = d; camI = i; } } camGap = gap;
-          }
-          const sOf = (t) => -t * AR_SP + camI * camGap; let nx = 0, nz = 0, fx = 0, fz = 0; const q0 = at(sOf(t7));
-          for (let j = -6; j <= 6; j++) { const a = at(sOf(t7 + j * 0.4)), b = at(sOf(t7 + j * 0.4 + 0.1)), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / L, dzz = (b[1] - a[1]) / L; fx += dx; fz += dzz; nx += -dzz; nz += dx; }
-          { const c = [55.5, -3.5], sgn = (q0[0] - c[0]) * nx + (q0[1] - c[1]) * nz < 0 ? -1 : 1, L = Math.hypot(nx, nz) || 1, M = Math.hypot(fx, fz) || 1; nx *= sgn / L; nz *= sgn / L; fx /= M; fz /= M; }
-          P7 = [q0[0] + nx * 8.2 + fx * 3.4, F + 5.6, q0[1] + dz + nz * 8.2 + fz * 3.4]; Q7 = [q0[0] - nx * 1.6, F + 3.4, q0[1] + dz - nz * 1.6];
-        } else { const k = e7((u - 0.67) / 0.33), a = -1.75 + 1.5 * k, R = 31; P7 = [cx + R * Math.cos(a), F + 22 + 3 * k, cz + R * Math.sin(a)]; Q7 = [cx, F + 5, cz]; camI = -1; }
-        // קשת המבט הרחב: מצפון אל צפון־מזרח (אף פעם לא ממערב למזבח - שם עומדים האולם והבית)
-        camU = u;
+        // ARAVA_SEE_702: ארבעה מבטים, אחד לכל כתובית (shared/frag/arava-kit.js); עד כאן שלושה, ובהם נראה כהן אחד בלבד
+        const dz = altDz(), P0 = pathNow(), n = AR.circuit === "all" ? AR.walkers.priests.length + AR.walkers.all.length : AR.walkers.priests.length;
+        const [P7, Q7] = tm_aravaEye(u, { F, cx: 55.5, cz: -3.5 + dz, dz, zN: -19.5, xs: [46.4, 63.2], tr: [benchX(72.3), -8.15], at, len: P0.len, n, sp: AR_SP, t: ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000, pz: 0, R: [40, 62, 30], A: [-0.75, -1.15], st: camS });
         const p = SH.warpP ? SH.warpP(P7) : P7, q = SH.warpP ? SH.warpP(Q7) : Q7;
         C.position.set(p[0], p[1], p[2]); CT.target.set(q[0], q[1], q[2]);
       };
-      let camI = -1, camU = 2, camGap = 0;
+      const camS = { i: -1, u: 2, gap: 0 };
       const stopCam = () => { camT0 = -1; lbBack(); };
       for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) window.addEventListener(ev, stopCam, true);   // המשתמש לוקח את המבט
       (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => { stopCam(); if (acap) acap.style.display = "none"; SH.features.aravah.off(); },
@@ -3466,7 +3452,7 @@
         pause: () => { if (AG.visible && AR.pausedAt == null) AR.pausedAt = performance.now(); },
         resume: () => { if (AR.pausedAt == null) return; AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; },
         paused: () => AR.pausedAt != null,
-        restart: () => { SH.features.aravah.off(); SH.features.aravah.on(); } });
+        restart: () => { const st = AR.story; SH.features.aravah.off(); SH.features.aravah.on(); AR.story = st; } });
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
         if (!AG.visible) { if (acap && acap.style.display !== "none") acap.style.display = "none"; camT0 = -1; lbBack(); return; }
         sync();
