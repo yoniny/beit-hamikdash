@@ -15,6 +15,7 @@
     const LK = typeof MNT_LISHKA === "object" ? MNT_LISHKA : { L: 12, D: 10, X: [104.5, 221.5] }, AM = typeof MNT_AMUD === "object" ? MNT_AMUD : { x: 106, z: 8, r: 2 };
     const AR = typeof MNT_ARON === "object" ? MNT_ARON : { x: 224, z: 7 }, Y0 = (ctx.LV && ctx.LV.HAR || 0) + (typeof MNT_WC_Y === "number" ? MNT_WC_Y : 3);
     try { rishonWalkers(ctx); } catch (e) { console.warn("[walkers]", e && e.message); }   // WALKERS_R_700 (למטה)
+    try { rishonMechonaMen(ctx); } catch (e) { console.warn("[mechona men]", e && e.message); }   // MECHONA_MEN_702 (למטה)
     return tm_hakhel(ctx, {
       house: "rishon", KK: ark_kit(), hpKit: ark_hpKit, CX: 163, CZ: 0, Y0, floorFrom: 20,
       // inside the low wall (2 thick) and east of the inner court's podium (x 98.5), without the chambers, the steps up to the inner court's
@@ -34,6 +35,53 @@
       womenRect: [204, 226, -52, 52],
       open: [[152, Y0 + 30, -57], [146, Y0 + 23, -44]]   // HAKHEL_OPEN_702: מצפון־מזרח ללשכת הסנהדרין שעל פתח העזרה (x 104.5..133.2, z ‎-27.2..-7.9)
     });
+  }
+
+  // MECHONA_MEN_702 (29.12.2026, ההרצה של כל ההדגמות): שני כהנים מוליכים את המכונה בהדגמה שלה - ״למען יוכל להוליכם אל אשר יהיה הרוח והרצון להוליכם״ (רש״י מלכים א ז, לז).
+  // עד כאן נסעה המכונה מעצמה. בדרך צפונה הם לפניה ומושכים אותה בקורת התחתית, בפינה הם עוברים אל צדה המערבי ודוחפים אותה אל השולחנות, בחזרה מושכים, ולבסוף דוחפים אותה מצפון אל
+  // מקומה בשורה (שם אין רווח משני צדיה). בתחנות הם עומדים וידיהם לצדם. מספרם, מקומם ואחיזתם - בחירת מודל
+  function rishonMechonaMen(ctx) {
+    const M = ctx.shared.mechona; if (!M || !M.group || !M.group.parent || !M.demo || !M.poseAt || !M.timeline) return;
+    const mv = M.timeline.filter((s) => s.type === "move"); if (mv.length !== 5) return;
+    const G = new Group(); G.name = "mechonaMen"; G.userData.noPickTree = true; M.group.parent.add(G);
+    let FK = null, men = null;
+    const make = () => { if (!men) { FK = tm_figKit(ctx, ark_kit(), G); men = FK ? [0, 1].map((i) => FK.kohen(6 + i * 3, "mechonaMan" + (i + 1), null)) : []; } return men; };
+    const cl = (v) => Math.max(0, Math.min(1, v)), sm = (k) => { k = cl(k); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+    const HF = 2.0, PL = 2.66, PS = 2.86, S1 = 1.0, end = (m) => m.t0 + m.dur;   // חצי רוחב המכונה; מקום המושך ומקום הדוחף ממרכזה; כל אחד לצדו
+    const C1 = [end(mv[1]) - 0.5, mv[2].t0 + 0.35], T3 = [mv[3].t0 - 1.1, mv[3].t0 - 0.2], C2 = [end(mv[3]) - 0.3, mv[4].t0 + 0.35];
+    const HOLD = [[mv[0].t0 - 0.7, end(mv[0]) + 0.4], [mv[1].t0 - 0.6, C1[0] + 0.1], [C1[1] - 0.2, end(mv[2]) + 0.4], [mv[3].t0 - 0.25, C2[0] + 0.1], [C2[1] - 0.2, end(mv[4]) + 0.5]];
+    const W1 = [[[-S1, -PL], [-2.95, -2.95], [-2.95, 0], [-PS, S1]], [[S1, -PL], [-1.6, -2.95], [-2.95, -2.6], [-PS, -S1]]], W2 = [[[-PL, S1], [-2.95, 0], [-2.8, -2.8], [-S1, -PS]], [[-PL, -S1], [-2.9, -2.9], [-0.6, -3.0], [S1, -PS]]];
+    const at = (i, tau) => {   // מקומו ביחס למרכז המכונה, כיוונו, ומה הוא עושה: 1 מושך, 2 דוחף, 0 עובר
+      if (tau < C1[0]) return [i ? S1 : -S1, -PL, Math.PI, 1];
+      if (tau < C1[1]) { const P = FK.way(W1[i]), k = sm((tau - C1[0]) / (C1[1] - C1[0])), q = FK.along(P, k * P.len); return [q[0], q[1], turn(k < 0.5 ? turn(Math.PI, FK.yawAt(P, k * P.len, 0.9), cl(k * 5)) : FK.yawAt(P, k * P.len, 0.9), Math.PI / 2, sm((k - 0.72) / 0.28)), 0]; }
+      if (tau < T3[1]) { const k = sm((tau - T3[0]) / (T3[1] - T3[0])); return [mix(-PS, -PL, k), i ? -S1 : S1, Math.PI / 2 + (i ? 1 : -1) * Math.PI * k, k > 0 ? 0 : 2]; }
+      if (tau < C2[0]) return [-PL, i ? -S1 : S1, -Math.PI / 2, 1];
+      if (tau < C2[1]) { const P = FK.way(W2[i]), k = sm((tau - C2[0]) / (C2[1] - C2[0])), q = FK.along(P, k * P.len); return [q[0], q[1], turn(turn(-Math.PI / 2, FK.yawAt(P, k * P.len, 0.9), cl(k * 5)), 0, sm((k - 0.72) / 0.28)), 0]; }
+      return [i ? S1 : -S1, -PS, 0, 2];
+    };
+    const V = [new Vector3(), new Vector3(), new Vector3(), new Vector3()], AX = new Vector3(), WD = new Vector3();
+    let was = false, gone = [0, 0], lastT = -1, lp = [null, null];
+    const step = () => {
+      const on = !M.demo.home; if (!on) { if (was) { was = false; lastT = -1; for (const K of men || []) K.G.visible = false; } return; }
+      if (!make().length) return; was = true;
+      const tau = M.demo.tau, p = M.group.position, hold = HOLD.reduce((m, h) => Math.max(m, Math.min(cl((tau - h[0]) / 0.4), cl((h[1] - tau) / 0.35))), 0);
+      for (let i = 0; i < 2; i++) {
+        const K = men[i], q = at(i, tau), x = p.x + q[0], z = p.z + q[1], b0 = M.poseAt(Math.max(0, tau - 0.06)), b1 = M.poseAt(Math.min(end(mv[4]), tau + 0.06)), q0 = at(i, Math.max(0, tau - 0.06)), q1 = at(i, tau + 0.06);
+        const v = Math.hypot(b1.x + q1[0] - b0.x - q0[0], b1.z + q1[1] - b0.z - q0[1]) / 0.12, a = cl(v / 1.4);
+        if (!lp[i] || lastT < 0 || Math.abs(tau - lastT) > 0.5) { lp[i] = [x, z]; } gone[i] += Math.min(1.2, Math.hypot(x - lp[i][0], z - lp[i][1])); lp[i] = [x, z];
+        const ph = Math.PI * gone[i] / 1.75, w = q[3] ? hold : 0;
+        FK.stand(K, x, p.y + Math.abs(Math.sin(ph)) * 0.035 * a, z, q[2], w * (q[3] === 2 ? 0.15 : 0.11)); FK.stroll(K, ph, a);
+        if (w > 0) for (const sd of q[3] === 2 ? [1, -1] : [i ? 1 : -1]) {
+          const A = K.arms[sd], f0 = V[0].copy(A.W), hw = q[3] === 2 ? FK.fwd(x, z, q[2], PS - HF - 0.05, sd * 0.31) : FK.fwd(x, z, q[2], -(PL - HF - 0.05), sd * 0.24);
+          FK.toL(K, V[1].set(hw[0], p.y + (q[3] === 2 ? 2.52 : 1.6), hw[1]), V[2]);
+          FK.holdAt(K, sd, V[2], AX.set(-sd, 0, 0), q[3] === 2 ? WD.set(0, 0.42, -0.9) : WD.set(0, 0.72, 0.7), "fist", V[3]);
+          if (w < 0.999) { const u = sm(w); f0.lerp(A.W, u); FK.armTo(A, f0, null, u > 0.6 ? "fist" : "rest", u > 0.5 ? FK.POLE_HOLD[sd] : FK.POLE_HANG[sd]); }
+        }
+      }
+      lastT = tau;
+    };
+    (ctx.animated || (ctx.animated = [])).push(step);
+    ctx.shared.mechonaMen = { get men() { return men; }, at: (i, t) => { make(); return at(i, t); }, hold: HOLD };   // לבדיקות
   }
 
   // WALKERS_R_700 (יוני, 17.12.2026: ״תוסיף אנשים הולכים בבית ראשון - לפי הכללים״; ״במבט קרוב, ישנם אנשים שהולכים כהנים בעזרה ורגילים

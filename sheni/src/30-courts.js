@@ -54,7 +54,7 @@
     // EMBERS_REAL_603 (חלק ד, מראה מציאותי): הגחלים (בית המוקד, מדורת לשכת הנזירים, התנור) היו משטח כתום אחיד. עכשיו גחלים: חתיכות
     // פחם כהות, שקצותיהן לוחשים, ובין החתיכות זוהר כתום־צהוב. הצורות והצבעים - בחירת מודל
     // COALS_ROUND_702 (29.12.2026): על המשטח הלוהט - גחלים של ממש, זו ליד זו, שחור ואפר על גבן ואש בסדקיהן. במדורות של בית המוקד ושל הנזירים, בתנור לחם הפנים ובתנור החביתין
-    const coalsOn = (par, R, n, h, seed, r0, x, y, z) => { const m = new Mesh(tm_emberRound(R, n, h, seed, r0), tm_emberMat()); m.position.set(x, y, z); par.add(m); return m; };
+    const coalsOn = (par, R, n, h, seed, r0, x, y, z) => { const m = new Mesh(tm_emberRound(R, n, h, seed, r0), tm_emberMat(false, true)); m.position.set(x, y, z); par.add(m); return m; };
     const ember = (() => {
       const S = 256, mk = () => { const c = document.createElement("canvas"); c.width = c.height = S; return c; };
       const em = mk(), e = em.getContext("2d"), cl = mk(), x = cl.getContext("2d"); let q = 9131; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -1145,7 +1145,7 @@
               const f = 1 + 0.07 * Math.sin(n.x * 4.1 + seed) * Math.cos(n.y * 3.3 - seed * 0.7) + 0.035 * Math.sin(n.z * 7.7 + seed * 1.9) + 0.015 * Math.sin((n.x + n.y) * 11 + seed);
               v.multiplyScalar(f); P.setXYZ(q, v.x, v.y, v.z);
             }
-            gg.computeVertexNormals(); return gg;
+            return tm_weldN(gg);   // WELD_702: עד כאן נראו הנתחים כאבנים מפואות
           };
           const chunk = (x, y, z, sx2, sy2, sz2, ry, seed, withFat) => {
             const o = new Group(); o.position.set(cx + x, y, cz + z); o.rotation.set(0.25 * Math.sin(seed), ry, 0.2 * Math.cos(seed)); g.add(o);
@@ -1169,11 +1169,12 @@
         }
         // 1.9.1: the locks were under the pot and did not show - now larger and lighter, between the three stones at the hearth's edge (in
         // the fire, "תחת הדוד"), and a few more on the floor by the stool, where they shave
-        const hairMat = new MeshStandardMaterial({ color: 0x5c3b22, roughness: 0.95, emissive: 0x1a0d05 });
+        const hairMat = new MeshStandardMaterial({ color: 0x4d3019, roughness: 0.7, emissive: 0x120903 });
         // HAIR_702: תלתלים של ממש - קווצות דקות שמתעקלות זו על זו (עד כאן - גושים עגולים)
-        hairMat.side = DoubleSide; const tuftG = (sd) => { let q = sd * 7919 + 13; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, P = [], X = []; for (let i = 0; i < 64; i++) { const a0 = r() * 6.283, R0 = 0.1 + 0.26 * r(), ox = (r() - 0.5) * 0.62, oz = (r() - 0.5) * 0.34, sw = (r() < 0.5 ? -1 : 1) * (2.2 + 2.6 * r()), h0 = 0.02 + 0.13 * r() * (1 - 1.4 * Math.abs(ox)), W = 0.011 + 0.008 * r(), b = P.length / 3, m = 9; for (let k = 0; k <= m; k++) { const t = k / m, a = a0 + sw * t, R = R0 * (1 - 0.35 * t), x = ox + R * Math.cos(a), z = oz + R * 0.75 * Math.sin(a), y = 0.012 + h0 * Math.sin(Math.PI * (0.15 + 0.8 * t)), w = W * (1 - 0.7 * t * t); P.push(x + w * Math.cos(a), y, z + w * Math.sin(a), x - w * Math.cos(a), y + w * 0.7, z - w * Math.sin(a)); if (k < m) { const c = b + 2 * k; X.push(c, c + 1, c + 2, c + 1, c + 3, c + 2); } } } const g3 = new BufferGeometry(); g3.setAttribute("position", new Float32BufferAttribute(P, 3)); g3.setIndex(X); g3.computeVertexNormals(); return g3; }, TG = [tuftG(3), tuftG(11), tuftG(29)];
+        // HAIR_702ב (29.12.2026): קווצות ארוכות וגליות השוכבות זו ליד זו, דקות מאוד (עד כאן חצאי טבעות עומדים, ונראו כתיל של מתכת)
+        hairMat.side = DoubleSide; const tuftG = (sd) => { let q = sd * 7919 + 13; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, P = [], X = []; for (let L = 0; L < 9; L++) { const a0 = (r() - 0.5) * 0.9, len = 0.62 + 0.42 * r(), ox = (r() - 0.5) * 0.26, oz = (r() - 0.5) * 0.3, fq = 1.5 + 1.3 * r(), ph = r() * 6.28, bend = (r() - 0.5) * 1.5, h0 = 0.015 + 0.05 * r(); for (let i = 0; i < 15; i++) { const sp = (r() - 0.5) * 0.1, hh = 0.035 * r(), dl = 0.8 + 0.2 * r(), p2 = ph + (r() - 0.5) * 0.7, W = 0.0045 + 0.003 * r(), b = P.length / 3, m = 12, st = len * dl / m; let x = ox - len / 2 * Math.cos(a0), z = oz - len / 2 * Math.sin(a0); for (let k = 0; k <= m; k++) { const t = k / m, a = a0 + bend * (t - 0.5) + 0.62 * Math.cos(6.283 * fq * t + p2), c = Math.cos(a), s = Math.sin(a), of = sp * (1 - 0.75 * t), w = W * (1 - 0.6 * t * t), y = 0.008 + h0 * Math.sin(Math.PI * (0.1 + 0.85 * t)) + hh * (1 - t); P.push(x - s * (of + w), y, z + c * (of + w), x - s * (of - w), y + w * 0.8, z + c * (of - w)); if (k < m) { const e = b + 2 * k; X.push(e, e + 1, e + 2, e + 1, e + 3, e + 2); } x += st * c; z += st * s; } } } const g3 = new BufferGeometry(); g3.setAttribute("position", new Float32BufferAttribute(P, 3)); g3.setIndex(X); g3.computeVertexNormals(); return g3; }, TG = [tuftG(3), tuftG(11), tuftG(29)];
         let tN = 0; const tuftAt = (x, y, z, r, k) => { const tuft = new Mesh(TG[tN++ % 3], hairMat); tuft.scale.setScalar(1.25 * k); tuft.position.set(x, y - 0.07, z); tuft.rotation.y = r; tuft.castShadow = true; g.add(tuft); };
-        for (const [a, rr, r] of [[Math.PI / 3, 1.45, 0.3], [Math.PI, 1.5, -0.5], [5 * Math.PI / 3, 1.45, 1.1], [0.5, 1.7, 0.7], [3.6, 1.65, -1.2]]) tuftAt(cx + Math.cos(a) * rr, 6.32, cz + Math.sin(a) * rr, r, 1);
+        for (const [a, rr, r] of [[Math.PI / 3, 0.84, 0.1], [Math.PI, 0.86, -0.15], [5 * Math.PI / 3, 0.84, 0.2], [Math.PI / 3 + 0.42, 0.72, -0.3], [Math.PI / 3 - 0.36, 0.9, 0.25]]) tuftAt(cx + Math.cos(a) * rr, 6.41, cz + Math.sin(a) * rr, -a + HP + r, 0.72);   // (על הגחלים, בין אבני השפיתה - ״על האש אשר תחת זבח השלמים״; עד כאן על שפת האבן ומחוצה לה)
         for (const [dx, dz, r] of [[5.1, -4.1, 0.4], [6.8, -4.0, -0.8], [6.0, -3.6, 1.3]]) tuftAt(cx + dx, 6.08, cz + dz, r, 0.9);
         ctx2.shared.nazirFire = { x: cx, y: 6.25, z: cz };
         const fl = new PointLight(16748608, 9, 24, 2);
@@ -2769,7 +2770,7 @@
         H2.box(g, 1.15, STH, 1.1, brickM, sx, y, sz);                                            // the stove
         H2.box(g, 0.06, 0.42, 0.62, darkMat, sx - 0.56, y + 0.26, sz);                           // its fire's mouth, to the room
         // CHAV_STOVE_702 (29.12.2026): בפי הכיריים גחלים של ממש, בולי עץ חרוכים ביניהן, ולהבות חיות כבשאר המדורות (עד כאן קופסה כתומה ושלושה חרוטים)
-        { const eb = new Mesh(tm_vkCoals(0.3, 0.56, 0.1, 34, 5), tm_emberMat()); eb.position.set(sx - 0.66, y + 0.02, sz); g.add(eb);
+        { const eb = new Mesh(tm_vkCoals(0.3, 0.56, 0.1, 34, 5), tm_emberMat(false, true)); eb.position.set(sx - 0.66, y + 0.02, sz); g.add(eb);
           for (const [dz, a0] of [[-0.12, 0.25], [0.13, -0.2]]) { const lg = tm_charLog(new Mesh(new CylinderGeometry(0.045, 0.052, 0.62, 10), darkMat)); lg.rotation.set(0, a0, HP - 0.18); lg.position.set(sx - 0.68, y + 0.16, sz + dz); g.add(lg); }
           ctx2.shared.chavStoveFire = { g, x: sx - 0.66, y: y + 0.1, z: sz }; }
         const panM = M2.bronze || darkMat, PY = y + STH;

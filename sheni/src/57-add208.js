@@ -4429,7 +4429,7 @@
       for (const sz of [-1, 1]) seats.push([CX, CZ + sz * (TL / 2 + 0.75), sz < 0 ? 0 : Math.PI]);
       let q5 = 106;
       const r5 = () => (q5 = (q5 * 1664525 + 1013904223) >>> 0) / 4294967296;
-      const lump = (n) => { const g3 = new IcosahedronGeometry(1, 1), ps = g3.attributes.position; for (let k = 0; k < ps.count; k++) { const x = ps.getX(k), y = ps.getY(k), z = ps.getZ(k), f = 1 + 0.28 * Math.sin(x * 4.1 + n) * Math.cos(z * 3.3 + n * 2) + 0.15 * Math.sin(y * 6 + n); ps.setXYZ(k, x * f, y * f * 0.6, z * f); } g3.computeVertexNormals(); return g3; };
+      const lump = (n) => { const g3 = new IcosahedronGeometry(1, 1), ps = g3.attributes.position; for (let k = 0; k < ps.count; k++) { const x = ps.getX(k), y = ps.getY(k), z = ps.getZ(k), f = 1 + 0.28 * Math.sin(x * 4.1 + n) * Math.cos(z * 3.3 + n * 2) + 0.15 * Math.sin(y * 6 + n); ps.setXYZ(k, x * f, y * f * 0.6, z * f); } return tm_weldN(g3); };   // WELD_702
       const bowlG = new LatheGeometry([[0.001, 0], [0.18, 0], [0.26, 0.05], [0.31, 0.12], [0.3, 0.13], [0.24, 0.07], [0.001, 0.04]].map(([r, y]) => new Vector2(r, y)), 22);
       seats.forEach(([sx, sz2], si) => {
         const dx = CX - sx, dz = CZ - sz2, L = Math.hypot(dx, dz) || 1, px = sx + dx / L * (Math.abs(dx) > 0.1 ? 1.12 : 1.02), pz = sz2 + dz / L * (Math.abs(dz) > 0.1 ? 1.12 : 1.02);
@@ -4459,7 +4459,7 @@
           const pole = new Vector3(sd * 1, -0.6, -0.2), n = pole.sub(u.clone().multiplyScalar(pole.dot(u))).normalize();
           return { E: S.clone().add(u.clone().multiplyScalar(a)).add(n.multiplyScalar(h)), W: S.clone().add(u.multiplyScalar(D)) };
         };
-        const foodG = [new IcosahedronGeometry(0.045, 1), new CylinderGeometry(0.06, 0.06, 0.008, 12)], foodM = [meatM, matzaM];
+        const foodG = [tm_weldN(new IcosahedronGeometry(0.045, 1)), new CylinderGeometry(0.06, 0.06, 0.008, 12)], foodM = [meatM, matzaM];
         const EATERS = seats.map(([sx, sz2, yaw], i) => {
           const G = new Group(); G.position.set(sx + Math.sin(yaw) * FW, F + SEAT, sz2 + Math.cos(yaw) * FW); G.rotation.y = yaw; G.scale.setScalar(SC); SG2.add(G);
           const mk = (geo, m) => { const o2 = new Mesh(geo, m); o2.castShadow = true; o2.userData.noPick = true; G.add(o2); return o2; };

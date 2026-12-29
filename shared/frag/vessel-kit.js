@@ -200,6 +200,13 @@
   }
   // CLAY_LAMP_702: נר של חרס כבימי הבית השני - גוף עגול ונמוך, פתח מילוי בראשו, חוטם מתרחב לפתילה, וידית קטנה מאחור. החוטם אל ‎+z. col - גוון החרס; הצל אפוי בקודקודים
   // (לחומר שאינו מואר). ← גאומטריה; הפתילה ב־[0, 0.062, 0.128]
+// WELD_702 (29.12.2026): נורמלים חלקים לגוף שקודקודיו כפולים (עשרימון) - נתחי בשר ומאכל נראים עגלגלים, ולא אבנים מסותתות
+const tm_weldN = (g) => {
+  g.computeVertexNormals(); const P = g.attributes.position, N = g.attributes.normal, M = new Map(), key = (i) => Math.round(P.getX(i) * 5e3) + "," + Math.round(P.getY(i) * 5e3) + "," + Math.round(P.getZ(i) * 5e3);
+  for (let i = 0; i < P.count; i++) { const k = key(i), v = M.get(k) || [0, 0, 0]; v[0] += N.getX(i); v[1] += N.getY(i); v[2] += N.getZ(i); M.set(k, v); }
+  for (let i = 0; i < P.count; i++) { const v = M.get(key(i)), L = Math.hypot(v[0], v[1], v[2]) || 1; N.setXYZ(i, v[0] / L, v[1] / L, v[2] / L); }
+  N.needsUpdate = true; return g;
+};
   function tm_clayLampG(col) {
     const L = [tm_vkLathe([[0.002, 0], [0.05, 0], [0.054, 0.006], [0.08, 0.022], [0.093, 0.04], [0.09, 0.055], [0.072, 0.066], [0.05, 0.071], [0.044, 0.076], [0.034, 0.076], [0.03, 0.07], [0.027, 0.045], [0.002, 0.044]], 26),
       tm_vkTube([[0, 0.036, 0.062], [0, 0.04, 0.095], [0, 0.047, 0.125], [0, 0.053, 0.146]], (u) => 0.03 + 0.008 * u * u, { seg: 10, rad: 14 }), new TorusGeometry(0.022, 0.0075, 7, 16, Math.PI * 1.25).rotateZ(-0.35).rotateY(Math.PI / 2).translate(0, 0.045, -0.092),

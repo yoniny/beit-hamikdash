@@ -2358,19 +2358,38 @@
         // GATES_ORBIT_441 (the user 25.11.2026, 6.4: "הדגמה 'סיבוב הקפי' בין כל השערים לכל השיטות, ולא ריצה מצד לצד"): after the choice of the
         // court's gates, the eye goes once round the court - an ellipse over the chel, at the height of the walls' tops, looking in at the
         // court - so every gate of the reading shown (the thirteen with their dots, or the Rambam's seven with their discs) passes before it in
-        // turn. It starts where the eye is, takes 32 s, and stops at once when the user drags, scrolls or presses a key, or another flight starts.
+        // turn. It starts where the eye is, takes 42 s, and stops at once when the user drags, scrolls or presses a key, or another flight starts.
         // Its measures and pace - model choices
         const gatesOrbit = (() => {
           let on = false, pend = false, pz = -1, t0 = 0, a0 = 0, last = 0, hooked = false;
-          const C = [-4, 0], RX = 150, RZ = 118, Y = 64, TY = 18, DUR = 32000;
-          const end = () => { on = false; pend = false; pz = -1; };
+          const C = [-4, 0], RX = 150, RZ = 118, Y = 64, TY = 18, DUR = 42000;   // GATES_CAP_702: ארבעים ושתיים שניות (עד כאן שלושים ושתיים) - זמן קריאה לכל כתובית
+          // GATES_CAP_702 (29.12.2026): כתובית לכל צד - אילו שערים עוברים לפני העין, בלשון המשנה או הרמב״ם, לפי השיטה שנבחרה ב״שער העליון״ (עד כאן סבבה העין בלי הסבר)
+          const GCAP = { thirteen: { o: "״ושלש עשרה השתחויות היו שם. אבא יוסי בן חנן אומר, כנגד שלשה עשר שערים״ (מידות ב, ו)", s: "בדרום: ״שער העליון, שער הדלק, שער הבכורות, שער המים״ (מידות ב, ו)",
+              w: "״ושנים במערב, לא היה להם שם״ (מידות ב, ו)", n: "בצפון: ״שער יכניה, שער הקרבן, שער הנשים, שער השיר״ (מידות ב, ו)", e: "במזרח: ״שער נקנור. ושני פשפשים היו לו, אחד מימינו ואחד משמאלו״ (מידות ב, ו)" },
+            nikanor: { o: "״שבעה שערים היו בעזרה, שלשה בצפון ושלשה בדרום ואחד במזרח״ (מידות א, ד)", s: "״שבדרום, שער הדלק. שני לו, שער הבכורות. שלישי לו, שער המים״ (מידות א, ד)",
+              w: "״שלשה מן הצפון הסמוכין למערב. ושלשה מן הדרום סמוכין למערב. ואחד במזרח״ (רמב״ם, בית הבחירה ה, ד)", n: "״ושבצפון, שער הניצוץ... שני לו, שער הקרבן. שלישי לו, בית המוקד״ (מידות א, ה)", e: "״שבמזרח, שער נקנור״ (מידות א, ד)" } };
+          let gCap = null, gTxt = "";
+          const gHide = () => { if (gTxt) { gTxt = ""; if (gCap) gCap.style.display = "none"; } };
+          const gShow = (u, a) => {
+            if (!gCap) {
+              gCap = document.createElement("div"); gCap.id = "tm-gates-cap"; gCap.setAttribute("dir", "rtl");
+              Object.assign(gCap.style, { position: "fixed", left: "50%", bottom: "64px", transform: "translateX(-50%)", maxWidth: "min(820px, 78vw)", background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
+                borderRadius: "10px", zIndex: "40", pointerEvents: "none", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)", display: "none" });
+              document.body.appendChild(gCap);
+            }
+            const G = ctx.shared.gates13, T = GCAP[G && (G.mode === "nikanor" || G.mode === "seven") ? "nikanor" : "thirteen"], q = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4);
+            const c = T[u < 0.12 ? "o" : q < 1 || q >= 7 ? "e" : q < 3 ? "s" : q < 5 ? "w" : "n"];
+            if (c !== gTxt) { gTxt = c; gCap.textContent = tm_en(c); gCap.style.display = ""; }
+          };
+          const end = () => { on = false; pend = false; pz = -1; gHide(); };
           // GATES_DEMO_451: only a drag, a scroll or a press on the model itself (or a key) stops it - not a press on the demonstration bar
           const stop = (e) => { if (e && e.type !== "keydown" && !(e.target && e.target.tagName === "CANVAS")) return; if (pz < 0) end(); };
           const hook = () => {
             if (hooked) return; hooked = true;
             for (const ev of ["pointerdown", "wheel", "keydown"]) window.addEventListener(ev, stop, { capture: true, passive: true });
             if (Array.isArray(ctx.animated)) ctx.animated.push(() => {
-              if (!on || pz >= 0) return;
+              if (!on) { gHide(); return; }
+              if (pz >= 0) return;
               const now = performance.now(), cam = ctx.camera, c = ctx.controls;
               if (!cam || !c) return;
               if (typeof ctx.camFlying === "function" && ctx.camFlying()) { if (now - last > 400) { on = false; } return; }   // another flight took the eye
@@ -2379,9 +2398,9 @@
               cam.position.set(cam.position.x + (x - cam.position.x) * (ease < 1 ? 0.08 : 1), cam.position.y + (Y - cam.position.y) * (ease < 1 ? 0.08 : 1), cam.position.z + (z - cam.position.z) * (ease < 1 ? 0.08 : 1));
               c.target.set(C[0] + Math.cos(a) * RX * 0.35, TY, C[1] + Math.sin(a) * RZ * 0.35);
               cam.lookAt(c.target);
-              last = now;
+              last = now; gShow(u, a);
               if (typeof ctx.requestRender === "function") ctx.requestRender();
-              if (u >= 1) on = false;
+              if (u >= 1) { on = false; gHide(); }
             });
           };
           return { start(delay) { hook(); on = false; pz = -1; pend = true; let tries = 0; const go = () => { const cam = ctx.camera; if (!cam) return; if (typeof ctx.camFlying === "function" && ctx.camFlying() && tries++ < 25) { setTimeout(go, 300); return; } a0 = Math.atan2((cam.position.z - C[1]) / RZ, (cam.position.x - C[0]) / RX); t0 = performance.now(); last = t0; pend = false; on = true; }; if (delay) setTimeout(go, delay); else go(); }, stop: end, get on() { return on; }, running: () => on || pend, pause() { if (on && pz < 0) pz = performance.now(); }, resume() { if (pz >= 0) { t0 += performance.now() - pz; last = performance.now(); pz = -1; } }, paused: () => pz >= 0,
