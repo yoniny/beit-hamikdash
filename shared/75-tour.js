@@ -405,6 +405,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           const target = f ? f.target : fnc(it.tg) ? call(it.tg) : it.tg;
           return fin3(pos) && fin3(target) ? { pos: pos.slice(0, 3), target: target.slice(0, 3), layer: it.layer || null } : null;
         }
+        if (c.arr) { const q = (ctx.shared[c.arr[0]] || [])[c.arr[1]]; return q && fin3(q.pos) && fin3(q.target) ? { pos: q.pos.slice(0, 3), target: q.target.slice(0, 3), layer: c.lay || null } : null; }   // PRES_800: מבט אחד מתוך רשימת מבטים של המודל (הציורים שעל המכונה)
         if (c.views && fnc(ctx.shared[c.views])) { const q = call(ctx.shared[c.views]); if (q && fin3(q.cam) && fin3(q.tg)) return { pos: q.cam.slice(0, 3), target: q.tg.slice(0, 3), layer: null }; }   // TOUR_701: מבט שמחושב במודל (פתח הדביר - לפי שיפוע הרצפה)
         return fin3(c.pos) && fin3(c.target) ? { pos: c.pos.slice(0, 3), target: c.target.slice(0, 3), layer: null } : null;
       };
@@ -1431,7 +1432,12 @@ body.tm-measuring #tm-tour-box{bottom:96px}
               rt.thenOff = off;
               rt.undo.push(off);
             }
-            if (c2.act) { const A = placeAct(p2); if (A) call(A); }
+            if (c2.act) {
+              const A = placeAct(p2);
+              if (A) call(A);
+              if (A && demoRunning()) rt.undo.push(() => call(ctx.shared.stopDemos));   // PRES_800: תחנה שהיא הדגמה (האומנין, הירידה לבית הטבילה) - נעצרת כשעוזבים את השקופית
+            }
+            if (r2.cam && !r2.cam.pos) return;   // PRES_800: ההדגמה מוליכה את העין בעצמה
           }
         } catch (_) {}
         // 1.0.1-L (L.88): a stop may switch its feature on, for the rest of the slide; the slide's added sentence comes with it

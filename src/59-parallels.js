@@ -1021,6 +1021,7 @@
         if (SHL.D) return SHL.D;
         const DG = new Group();
         DG.name = "shiloachDemo1";
+        DG.userData.noPickTree = true;   // OWN_FLOOR_800 (סריקת ההולכים, 30.12.2026): הדמויות אינן רצפה - בפנייה לשער המים שני מלווים נעמדו באוויר, בגובה חברם שעבר תחתם כשנמדד הגובה
         DG.userData.noFire = true;   // TORCH_LIVE_702 (M-033): האבוקות שביד אינן מדורות של מנוע הלילה - הזוהר הגדול שלו נגרר אחרי ההולכים, במקום שאין בו אדם (כבבית שני, TORCH_GLARE_702)
         DG.visible = false;
         ctx.root.add(DG);

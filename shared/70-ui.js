@@ -3893,7 +3893,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           }
           if (d.layer) it.layer = d.layer;
           if (d.sub) it.sub = d.sub;   // DEMOS_SUB_501: its sub-group in "הדגמות"
-          it.noTour = true;
+          if (!d.tour) it.noTour = true;   // PRES_800: d.tour - הדגמה שאין לה מקום אחר במצגת, ולכן היא שקופית
           delete it.noButton;
           D.push(it);
         }
@@ -7773,7 +7773,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           t.textContent = vers.length > 1 ? "מה חדש מאז הגרסה שהייתה מותקנת" : "מה חדש בגרסה " + lab(vers[0]) + dOf(vers[0]);
           // NEWS_GO_702: @הגדרות - חלון ההגדרות; @הליכה - מצב ההליכה; וכל שם אחר - הכפתור של המקום או של ההדגמה שבתפריט
           const goTo = (t) => {
-            const b = t === "@הגדרות" ? document.getElementById("tm-settings-btn") : t === "@הליכה" ? document.getElementById("tm-nav-walk") : ctx.ui && ctx.ui.placeButton ? ctx.ui.placeButton(t) : null;
+            const b = t === "@הגדרות" ? document.getElementById("tm-settings-btn") : t === "@הליכה" ? document.getElementById("tm-nav-walk") : t === "@מצגת" ? document.getElementById("tm-tour-btn") : ctx.ui && ctx.ui.placeButton ? ctx.ui.placeButton(t) : null;
             return b ? () => { dlg.remove(); setTimeout(() => { if (t === "@הליכה" && ctx.shared.walkMode && ctx.shared.walkMode.on) return; b.click(); }, 60); } : null;
           };
           const ul = document.createElement("ul");
