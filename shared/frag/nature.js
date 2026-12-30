@@ -250,7 +250,8 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
   // ROUND_LAND_800: הקרקע מרובעת, ופינותיה (עד 3677 מן האמצע) נראו באופק כמצולע אפור מתחת לשמים, כי הטבעת שסביבה כבר נמוגה שם. עכשיו קצה הקרקע עגול: משולשים שכולם מעבר ל־R יוצאים, והטבעת ממשיכה משם
   function nat_roundEdge(geo, CX, CZ, R) {
     const I = geo.index.array, p = geo.attributes.position, far = (i) => Math.hypot(p.getX(i) - CX, p.getZ(i) - CZ) > (R || 2575), out = [];
-    for (let i = 0; i < I.length; i += 3) if (!(far(I[i]) && far(I[i + 1]) && far(I[i + 2]))) out.push(I[i], I[i + 1], I[i + 2]);
+    // LAND_CELLS_801 (31.12.2026): מסירים תאים שלמים בלבד (שני משולשים). חצי תא שבר את מפת התאים של ההולך (terrain-raycast.js), וכל קרן שלו עברה על כל שבעים וחמישה אלף המשולשים של הקרקע
+    for (let i = 0; i + 5 < I.length; i += 6) { let all = true; for (let k = 0; k < 6 && all; k++) all = far(I[i + k]); if (!all) for (let k = 0; k < 6; k++) out.push(I[i + k]); }
     geo.setIndex(new BufferAttribute(I instanceof Uint32Array ? new Uint32Array(out) : new Uint16Array(out), 1));
   }
   // הטבעת שמעבר לקרקע (HORIZON_503) נמוגה אל השמים שבאופק: ציור השמים ממשיך גם מתחת לאופק באותו גוון, ולכן אין קו ביניהם
