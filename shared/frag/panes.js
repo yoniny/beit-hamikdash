@@ -146,8 +146,8 @@ html.tm-or .tm-edge.r,html.tm-ol .tm-edge.l{opacity:0;pointer-events:none}
     const apply = () => { if (P.want && !E.isPhone() && !shownPanel()) E.burger.click(); P.sync(); if (E.place) E.place(); P.sync(); if (E.bar) E.bar(); for (const f of P.listeners) { try { f(P.want); } catch (_) {} } };
     P.hide = (s, on) => { const r = s === "r" ? on : P.hid("r"), l = s === "l" ? on : P.hid("l"); P.set(r && l ? "auto" : r ? "auto-r" : l ? "auto-l" : ""); };   // צד אחד, והשני נשאר כמו שהוא
     const other = () => { const v = rd(); if (v !== P.want) { P.want = v; apply(); } };
-    // בפתיחה הראשונה, כשאיש עוד לא בחר: התפריט נראה ארבע שניות ונכנס ללשונית שלו - כדי שיֵדעו איפה הוא
-    setTimeout(() => { try { if (raw() != null || !P.hid("r") || !shownPanel() || localStorage.getItem("tm.panes.seen") === "1") return; localStorage.setItem("tm.panes.seen", "1"); set("r", true); T.r = setTimeout(() => { T.r = 0; if (!over("r", P.at)) set("r", false); }, 4000); } catch (_) {} }, 1200);
+    // בפתיחה הראשונה, כשאיש עוד לא בחר: התפריט נראה ארבע שניות ונכנס ללשונית שלו - כדי שיֵדעו איפה הוא. חלון ״מה חדש״ פתוח - אחרי שנסגר
+    const hello = () => { try { if (raw() != null || !P.hid("r") || !shownPanel() || localStorage.getItem("tm.panes.seen") === "1") return; const nw = document.getElementById("tm-news"); if (nw && nw.getClientRects().length) { setTimeout(hello, 500); return; } localStorage.setItem("tm.panes.seen", "1"); set("r", true); T.r = setTimeout(() => { T.r = 0; if (!over("r", P.at)) set("r", false); }, 4000); } catch (_) {} }; setTimeout(hello, 1800);
     window.addEventListener("storage", (e) => { if (!e || e.key == null || e.key === KEY) other(); }); window.addEventListener("focus", other); document.addEventListener("visibilitychange", other);
     window.addEventListener("resize", () => P.sync()); setInterval(() => { if (!document.hidden && P.want) P.sync(); }, 400);
     // ציור קטן של המסך לכל בחירה: הסרגל, התמונה והטורים. בריחוף הציור זז ומראה מה קורה
