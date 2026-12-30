@@ -5207,6 +5207,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         setBody.addEventListener("scroll", placeSw, { passive: true });
         window.addEventListener("resize", () => { if (!setPop.hidden) { setPlace(); placeSw(); } });
         apply(lsGet(TH_KEY) || "");
+        // THEME_HOME_800: הערכה שנבחרה במסך הבחירה (או בבית השני) - מיד גם כאן
+        window.addEventListener("storage", (e) => { if (e && e.key === TH_KEY) apply(e.newValue || ""); });
+        window.addEventListener("message", (e) => { if (e.source === window.parent && e.data && typeof e.data === "object" && typeof e.data.tmTheme === "string") apply(e.data.tmTheme); });
         if (inOtzT && lsGet(TH_KEY) == null) {
           Promise.resolve().then(() => window.Otzaria.call("storage.get", { key: TH_KEY })).then((r) => {
             if (r && r.success !== false && typeof r.data === "string" && known(r.data) && lsGet(TH_KEY) == null) apply(r.data);

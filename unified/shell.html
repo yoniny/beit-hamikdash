@@ -49,7 +49,7 @@
   #home svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
   #home :focus{outline:none}
   #home :focus-visible{outline:2px solid var(--hm-focus);outline-offset:3px}
-  #home .wall{position:absolute;inset:0;background:radial-gradient(ellipse 60% 75% at 28% 58%,var(--hm-l1) 0,var(--hm-l05) 45%,var(--hm-l0) 100%);transition:opacity .3s}
+  #home .wall{position:absolute;inset:0;background:radial-gradient(ellipse 60% 75% at 28% 58%,var(--hm-l1) 0,var(--hm-l05) 45%,var(--hm-l0) 100%),var(--tm-night);transition:opacity .3s}
   /* הפתח */
   #portal{position:absolute;left:var(--px);top:var(--pt);bottom:var(--pb);width:var(--pw);transform-origin:0 0;will-change:transform}
   #portal .frame{position:absolute;inset:-11px -11px 0 -11px;border:1px solid var(--hm-line);border-bottom:0;transition:opacity .2s}
@@ -110,6 +110,11 @@
   .pref input:checked~.sw{background:var(--color-primary);border-color:var(--tm-gold)}
   .pref input:checked~.sw::after{background:var(--color-on-primary);transform:translateX(calc(-1.85em + 9px))}
   .pref input:focus-visible~.sw{outline:2px solid var(--hm-focus);outline-offset:2px}
+  /* THEME_HOME_800 (יוני, 30.12.2026, 01:34: ״במסך הרקע אני גם יכול לבחור ערכת צבעים? במסך הבחירה שעשית עכשיו״): עיגול לכל ערכה, בצבעי הרקע והכתב שלה. לחיצה - והצבעים מתחלפים מיד, כאן ובשני הבתים */
+  #th-row{border-bottom-color:var(--tm-sel)}   /* (קו אפור: השורה עצמה אינה מסוננת) */
+  #th-row .dots{flex:0 0 auto;display:inline-flex;align-items:center;gap:.62em;padding:.2em 0}
+  #home #th-row .dots button{position:relative;width:1.75em;height:1.75em;padding:0;border-radius:50%;transition:transform .16s}
+  #home #th-row .dots button:hover{transform:scale(1.14)}
   /* בדיקת העדכונים (unified/update-check.js): הכפתור בשורת הגרסה, והתשובה בפס שמעליה */
   #home #tm-upd,#home #tm-upd-get{display:inline-flex;align-items:center;gap:.5em;padding:.25em .85em;border:1px solid var(--hm-edge);border-radius:var(--hm-r2);font-size:.9em;font-weight:600;color:var(--tm-gold);white-space:nowrap}
   #home #tm-upd:hover,#home #tm-upd:focus-visible{background:var(--hm-l1);border-color:var(--tm-gold)}
@@ -318,6 +323,7 @@
     <section id="prefs" aria-label="הגדרות" hidden>
       <span class="shine"></span>
       <h2>הגדרות</h2>
+      <div class="pref" id="th-row"><span class="t"><b id="th-t">צבעים</b><small id="th-name">חום כהה (רגיל)</small></span><span class="dots" role="radiogroup" aria-labelledby="th-t"></span></div>
       <div class="grp" id="uni-bar-otz" hidden>
         <label class="pref" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="t"><b>כפתור בסרגל הספר</b><small>מן השורה שלומדים — אל המקום במודל</small></span><span class="st"><i class="a">פועל</i><i class="z">כבוי</i></span><span class="sw" aria-hidden="true"></span></label>
         <label class="pref na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="t"><b>כפתור בשדה החיפוש</b><small>מחפש את המילה במודל</small></span><span class="st"><i class="x"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>אחרי אוצריא 0.9.99</i></span></label>
@@ -1112,15 +1118,40 @@
 })();
 </script>
 <script>
-/* THEME_INV_700 (יוני, 19.12.2026): ״נראות״ - ערכת הצבעים שנבחרה בסרגל של אחד הבתים חלה גם על מסך הבחירה (אירוע storage). אותם מסננים כמו ב־70-ui.js */
+/* THEME_INV_700 (יוני, 19.12.2026): ״נראות״ - ערכת הצבעים שנבחרה באחד הבתים חלה גם על מסך הבחירה (אירוע storage). אותם מסננים כמו ב־70-ui.js.
+   THEME_HOME_800: והבחירה - גם כאן. המסנן חל על כל חלק של המסך לחוד, כדי שהעיגולים (‎.dots) והתמונה שבפתח (‎.pane) יישארו בצבעיהם האמיתיים בכל ערכה, גם באפור */
 (function () {
   var K = "tm.ui.theme", T = { inv: ["invert(1) hue-rotate(180deg)", "hue-rotate(180deg) invert(1)"], blue: ["hue-rotate(180deg)", "hue-rotate(180deg)"], lblue: ["invert(1)", "invert(1)"], gray: ["grayscale(1)", ""], white: ["grayscale(1) invert(1) contrast(1.4)", "contrast(0.715) invert(1)"] };
-  var css = "";
-  for (var k in T) { var s = 'html[data-tm-theme="' + k + '"]'; css += s + " body>:not(iframe):not(script):not(style){filter:" + T[k][0] + "}" + (T[k][1] ? s + " body>:not(iframe) img{filter:" + T[k][1] + "}" : ""); }
+  var L = [["", "חום כהה (רגיל)", "#2a2016", "#f0e4c8"], ["inv", "חום בהיר", "#e6dcd2", "#261a00"], ["blue", "כחול כהה", "#19232d", "#d9e5ff"], ["lblue", "כחול בהיר", "#d5dfe9", "#0f1b37"], ["gray", "אפור", "#2e2e2e", "#e6e6e6"], ["white", "לבן, כתב שחור", "#ffffff", "#000000"]];
+  var P = ["body>:not(iframe):not(script):not(style):not(#home)", "#home>:not(#pick):not(#portal)", "#portal>:not(.pane)", "#pick>:not(#prefs)", "#prefs>:not(#th-row)", "#th-row>:not(.dots)"], css = "";
+  for (var k in T) { var s = 'html[data-tm-theme="' + k + '"] '; css += P.map(function (q) { return s + q; }).join(",") + "{filter:" + T[k][0] + "}" + (T[k][1] ? s + "body>:not(iframe):not(#home) img," + s + "#pick img{filter:" + T[k][1] + "}" : ""); }
+  css += "html[data-tm-theme] #portal .pane{border-color:var(--tm-sel)}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  var OTZ = typeof window.Otzaria !== "undefined" && !!window.Otzaria && typeof window.Otzaria.call === "function";
   var get = function () { try { return window.localStorage ? window.localStorage.getItem(K) : null; } catch (_) { return null; } };
-  var apply = function (v) { if (v && T[v]) document.documentElement.setAttribute("data-tm-theme", v); else document.documentElement.removeAttribute("data-tm-theme"); };
+  var row = document.getElementById("th-row"), box = row && row.querySelector(".dots"), nm = document.getElementById("th-name"), cur = "", dots = [];
+  var of = function (v) { for (var i = 0; i < L.length; i++) if (L[i][0] === v) return L[i]; return L[0]; };
+  var apply = function (v) {
+    cur = v && T[v] ? v : ""; var c = of(cur);
+    if (cur) document.documentElement.setAttribute("data-tm-theme", cur); else document.documentElement.removeAttribute("data-tm-theme");
+    dots.forEach(function (b) { var on = b.getAttribute("data-k") === cur; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; b.style.boxShadow = on ? "0 0 0 .16em " + c[2] + ", 0 0 0 .3em " + c[3] : "0 0 0 1px " + c[3]; });
+    if (nm) nm.textContent = c[1];
+  };
+  var pick = function (v) {
+    apply(v); try { window.localStorage.setItem(K, cur); } catch (_) {}
+    if (OTZ) { try { Promise.resolve(window.Otzaria.call("storage.set", { key: K, value: cur })).catch(function () {}); } catch (_) {} }
+    Array.prototype.forEach.call(document.querySelectorAll("iframe"), function (f) { try { f.contentWindow.postMessage({ tmTheme: cur }, "*"); } catch (_) {} });   // הבתים שכבר נפתחו
+  };
+  if (box) L.forEach(function (t, i) {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("data-k", t[0]); b.title = t[1]; b.setAttribute("aria-label", t[1]);
+    b.style.background = "linear-gradient(135deg," + t[2] + " 50%," + t[3] + " 50%)";
+    b.addEventListener("click", function () { pick(t[0]); });
+    b.addEventListener("mouseenter", function () { if (nm) nm.textContent = t[1]; }); b.addEventListener("mouseleave", function () { if (nm) nm.textContent = of(cur)[1]; });
+    b.addEventListener("keydown", function (e) { var d = e.key === "ArrowLeft" || e.key === "ArrowDown" ? 1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? -1 : 0; if (!d) return; e.preventDefault(); var q = dots[(i + d + L.length) % L.length]; q.focus(); q.click(); });
+    box.appendChild(b); dots.push(b);
+  });
   apply(get());
+  if (OTZ && get() == null) { try { Promise.resolve(window.Otzaria.call("storage.get", { key: K })).then(function (r) { if (r && r.success !== false && typeof r.data === "string" && get() == null) apply(r.data); }, function () {}); } catch (_) {} }
   window.addEventListener("storage", function (e) { if (e && e.key === K) apply(e.newValue); });
 })();
 </script>
