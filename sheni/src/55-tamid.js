@@ -5998,8 +5998,10 @@
       W.L2.forEach((m, i) => { m.visible = N.l2 > i + 0.5; });
       for (const m of W.modelGez) m.visible = N.gz > 0.5;
       if (SH.altarNight && fnc(SH.altarNight.set)) SH.altarNight.set(N.night, N.lay);   // NIGHT_COALS_304; PYRE_LAID_800
-      W.MAT.woodNew.emissiveIntensity = 0.55 * N.glow;
-      if (W.MAT.logNew) for (const lm of W.MAT.logNew) lm.emissiveIntensity = 0.55 * N.glow;   // FRESH_LOG_603
+      W.MAT.woodNew.emissiveIntensity = 0.4 * N.glow;
+      if (W.MAT.logNew) for (const lm of W.MAT.logNew) lm.emissiveIntensity = 0.4 * N.glow;   // FRESH_LOG_603
+      // LOG_BURNT_800 (30.12.2026, עם LOG_COLD_800): גם ארבעת העצים העליונים שעל המערכה זהרו כתום אחיד כל הבוקר. עכשיו הם זוהרים מעט כשהם נדלקים, ומשנדלקו - חרוכים, וגחלת בקצותיהם, כשאר עצי המערכה
+      { const bn = N.glow > 0.6; if (W.burnt8 !== bn) { W.burnt8 = bn; const q8 = bn ? tm_charLogMat() : W.MAT.logNew; for (const m of W.L1.concat(W.L2)) m.material = q8; } }
       { const P1 = W.props.psk, P2 = W.props.kup; for (const [P0, v] of [[P1, N.pskFill], [P2, N.kupFill]]) { const fl = P0 && P0.o.userData.fill; if (!fl) continue; if (fl.userData.y0 == null) fl.userData.y0 = fl.position.y;   // (יוני, 06:22: ״רואים שם ממש לקחו אפר?״ - האפר עולה בכלי בהדרגה, כשהתפוח קטן)
           fl.visible = v > 0.02; fl.scale.set(0.55 + 0.45 * Math.min(1, v), Math.max(0.05, Math.min(1, v)), 0.55 + 0.45 * Math.min(1, v)); fl.position.y = fl.userData.y0 - 0.32 * (1 - Math.min(1, v)); }   // DESHEN_OUT_700
         // INN_HOUSE_702, IR_SHENI_702: בשלב של האכסניה מוצגים רחובות ירושלים (shared/frag/ir-sheni.js), ואחריו הם חוזרים למצבם
