@@ -1943,11 +1943,14 @@
       for (const k of ["tool5", "tool6", "tool7"]) prop(k, toolS(), null, false);   // (הוצאת הדשן: מגרפות לכל הגורפים)
       for (const k of ["tool1", "tool2", "tool3", "tool4", "tool5", "tool6", "tool7"]) { props[k].handle = { at: [0, 0.03, -0.3], dir: [0, 0, 1] }; props[k].rod = { zR: -0.3, y: 0.03 }; }
       const logGeo = new CylinderGeometry(0.22, 0.22, 3.6, 16).rotateZ(HP);
-      { const g35 = new CylinderGeometry(0.22, 0.22, 3.5, 16).rotateZ(HP), GR = { p: [0, 0.1, 0.2], r: [1.17, HP, 0] }; for (let i = 1; i <= 4; i++) for (const s9 of ["R", "L"]) prop("carry" + s9 + i, tm_freshLog(mesh(g35, MAT.woodNew), MAT.logNew), GR, false); }   // PYRE_LAID_800: גזר בכל יד, לאורך ההליכה
+      // LOG_COLD_800 (יוני, 30.12.2026, 21:56, על ערמה כתומה שלרגלי הכבש: ״מה זה הכתום הזה?״): העצים שעל המערכה זוהרים כשהם נדלקים (glow, woodNew / logNew), ומה שבידי הכהנים ושלרגלי הכבש היה מאותו
+      // חומר - והערמה זהרה למטה, כאילו גם היא בוערת, כל הבוקר. להם חומר משלהם, בלי זוהר; והערמה מסולקת אחרי שהמערכה מסודרת (SC.gezirin)
+      MAT.logCold = MAT.logNew.map((m) => { const c = m.clone(); if (c.emissive) c.emissive.setHex(0); c.emissiveIntensity = 0; return c; }); MAT.woodCold = MAT.woodNew.clone(); MAT.woodCold.emissive.setHex(0); MAT.woodCold.emissiveIntensity = 0;
+      { const g35 = new CylinderGeometry(0.22, 0.22, 3.5, 16).rotateZ(HP), GR = { p: [0, 0.1, 0.2], r: [1.17, HP, 0] }; for (let i = 1; i <= 4; i++) for (const s9 of ["R", "L"]) prop("carry" + s9 + i, tm_freshLog(mesh(g35, MAT.woodCold), MAT.logCold), GR, false); }   // PYRE_LAID_800: גזר בכל יד, לאורך ההליכה
       // PYRE_LAID_800: ערמת הגזרים לרגלי הכבש, שממנה כל אח נוטל את שלו (המקום ומספר הגזרים - בחירת מודל)
-      { const G8 = new Group(); for (const [y, n] of [[0.22, 4], [0.62, 1]]) for (let i = 0; i < n; i++) { const q = tm_freshLog(mesh(logGeo, MAT.woodNew, 0.05 * ((i * 7 + n) % 3 - 1), y, (i - (n - 1) / 2) * 0.47), MAT.logNew); G8.add(q); } prop("woodF", G8, null, false); }
+      { const G8 = new Group(); for (const [y, n] of [[0.22, 4], [0.62, 1]]) for (let i = 0; i < n; i++) { const q = tm_freshLog(mesh(logGeo, MAT.woodCold, 0.05 * ((i * 7 + n) % 3 - 1), y, (i - (n - 1) / 2) * 0.47), MAT.logCold); G8.add(q); } prop("woodF", G8, null, false); }
       // האגודות של המערכה השנייה: גזרים קטנים כגזריה (1.5 אמה)
-      for (let i = 1; i <= 2; i++) { const G8 = new Group(), g8 = new CylinderGeometry(0.09, 0.09, 1.5, 10).rotateZ(HP); for (const [z, y] of [[-0.19, 0.09], [0, 0.09], [0.19, 0.09], [-0.095, 0.25], [0.095, 0.25], [0, 0.41]]) G8.add(tm_freshLog(mesh(g8, MAT.woodNew, 0.03 * ((i + z * 20) % 2), y, z), MAT.logNew)); G8.userData.two = { half: 0.42, hy: 0.1, fw: 0.28 }; prop("fagot" + i, G8, null, false); }
+      for (let i = 1; i <= 2; i++) { const G8 = new Group(), g8 = new CylinderGeometry(0.09, 0.09, 1.5, 10).rotateZ(HP); for (const [z, y] of [[-0.19, 0.09], [0, 0.09], [0.19, 0.09], [-0.095, 0.25], [0.095, 0.25], [0, 0.41]]) G8.add(tm_freshLog(mesh(g8, MAT.woodCold, 0.03 * ((i + z * 20) % 2), y, z), MAT.logCold)); G8.userData.two = { half: 0.42, hy: 0.1, fw: 0.28 }; prop("fagot" + i, G8, null, false); }
       // ONE_KOHEN_211 (the refuter, R-04): the two gezirin of the morning in the hands of the one who won the terumah (below, SC.maarachah)
       // - two flat boards an amah by an amah, as the model's own (40-altar.js GEZIRIN_DEFAULT_195: Zevachim 62b "אורכן אמה, ורוחבן אמה")
       { const g2 = new Group(); for (const [i, dy] of [0, 0.115].entries()) { const q = mesh(tm_PK.gzG || (tm_PK.gzG = tm_gezirG(0.94, 0.1, 0.94)), tm_gezirM(), 0.012 * i, dy, -0.01 * i); q.rotation.y = i * 0.05; g2.add(q); } prop("carryT", g2, { p: [0, -0.2, 0.42], r: [0, 0, 0] }, false); }
@@ -3664,6 +3667,7 @@
     };
     SC.gezirin = (a) => {
       const tp = T_PYRE();
+      a.gone("woodF", 0);   // LOG_COLD_800: המערכה מסודרת, והערמה שלרגלי הכבש כלתה
       a.walk("t", [a.from("t", A(49.9, 6.6)), A(51.4, 8.8), A(57.4, 9.6), tp], 0.2, 2.0, { yaw: Math.PI });
       a.pose("t", "place", 2.3, 5);
       a.gone("carryT", 3.9);
