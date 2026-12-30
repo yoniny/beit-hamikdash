@@ -109,6 +109,8 @@
     const CELL = 26, CY = 22, BIG = 34, HUGE = 620, G = new Group(), geo = new BoxGeometry(1, 1, 1), mat = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide, fog: false, toneMapped: false });
     mat.name = "tmOccBox"; G.name = "tmOccBoxes"; G.visible = false; G.matrixAutoUpdate = false; G.userData.noWarp = G.userData.noPick = true; scene.add(G);
     const b = new Box3(), v = new Vector3(), sz = new Vector3(), fr = new Frustum(), pm = new Matrix4();
+    // OCC_RESTORE_800 (סריקה, E-001): הקשר גרפי שאבד וחזר - השאלות הישנות אינן שייכות לו עוד, ותשובה עליהן לא תבוא. תא שהוסתר אז היה נשאר מוסתר. עכשיו: שאלה חדשה לכל תא, והכול מצויר עד שתבוא תשובה
+    renderer.domElement.addEventListener("webglcontextrestored", () => { for (const c of S.list) { try { c.qo = gl.createQuery(); } catch (_) {} c.wait = false; c.hid = false; c.miss = 0; c.inF = false; } });
     const classify = (o) => {   // ← תא, או null: מצויר תמיד
       const m = o.material, g = o.geometry; let k;
       if (!m || !(o.isMesh || o.isSprite) || !o.frustumCulled || o.matrixWorldAutoUpdate === false || o.isSkinnedMesh || o.isBatchedMesh || o.isMesh && (!g || !g.attributes || !g.attributes.position)) return null;

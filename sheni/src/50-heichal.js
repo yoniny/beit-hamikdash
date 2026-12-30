@@ -6578,7 +6578,7 @@
     Object.assign(ctx2.shared.flyPoints, {
       heichalFront: { pos: [112, 118, 112], target: [-22, 52, 0] },   // 1.2.0: from the south-east above (the whole house, its south face free for the pill "פתח את ההיכל")
       heichalInside: { pos: [9, 32, 0], target: [-30, 30, 0] },       // 1.5.0 (the user: "ההיכל - למה מציג מבחוץ?"): from the ulam, through the great gate, into the Kodesh
-      ulam: { pos: [9, 165, 28], target: [7, 30, 0] },                 // 1.9.2 (the user: "האולם שיהיה תצוגה מלמעלה"): over the ulam, the ceiling opened (the place); from
+      ulam: { pos: [9, 165, 28], target: [7, 30, 0], walk: [7, 0, -Math.PI / 2, 27] },   /* סריקה (E-007): ההליכה מכאן מתחילה באולם עצמו, ופניו אל פתח ההיכל (עד כאן - ליד הכותל הדרומי של העזרה) */                 // 1.9.2 (the user: "האולם שיהיה תצוגה מלמעלה"): over the ulam, the ceiling opened (the place); from
                                                                           // the east the front (to 115) hid the inside - here the eye looks down through the open roof
       kodesh: { pos: [-6, 38, 0], target: [-30, 27, 0] },
       kodeshHakodashim: { pos: [-47, 34, 6], target: [-61.5, 23.5, -1] }

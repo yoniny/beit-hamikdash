@@ -3749,7 +3749,7 @@
       parochetDevir: { pos: [-53.5, 18.5, 0.01], target: [-44, 18, 0] },  // 1.0.1-K: its lions, from inside the devir (between the open doors)
       // the stepped window in the north wall and the floor before it - 1.0.1-L (L.14): FRONTALLY, from 0.5 inside the south skin: the whole
       // window (y 12..26) and the floor's staircase (z -10..-5.2) fill the height of the view (vertical field 48 deg, 90-entry.js)
-      wallLayers: { pos: [WL.x0 + WL.w / 2, 20.4, HW - SKIN - 0.5], target: [WL.x0 + WL.w / 2, 17.86, -HW] }
+      wallLayers: { pos: [WL.x0 + WL.w / 2, 20.4, HW - SKIN - 0.5], target: [WL.x0 + WL.w / 2, 17.86, -HW], walk: [WL.x0 + WL.w / 2, -HW + 5, Math.PI, 15] }   /* סריקה (E-010): על רצפת ההיכל, חמש אמות לפני הכותל, ופניו אליו (עד כאן - על החתך של שכבות הקיר, ארבע אמות מעל הרצפה) */
     });
     // 1.3.5 (the user, 10.11.2026 22:12: "פשפשים וכו להוסיף"; as in the Second Temple's model): THE SLAB OF THE SOTAH'S DUST - Sotah 2:2
     // (book 67, line 13) "נכנס להיכל ופנה לימינו, ומקום היה שם אמה על אמה, וטבלא של שיש, וטבעת היתה קבועה בה"; Rashi, Sotah 15b (book
