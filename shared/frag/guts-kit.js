@@ -46,7 +46,7 @@
     // ---- הקרום (המסנטריום): מניפה שתלויה מתחת לכרס; שפתה גלית, ועליה הדקין
     const SP = 4.3, root = (s) => [(s - 0.5) * 0.07, -0.088, 0], edge = (s) => { const a = (s - 0.5) * SP, c = Math.pow(0.5 + 0.5 * Math.cos(a), 0.6); const w = 1 + 0.04 * Math.sin(s * 21 + 2.6) * Math.sin(s * PI); return [Math.sin(a) * 0.106 * w, -0.088 - 0.14 * c * w, 0.03 * Math.sin(a * 1.3) + 0.026 * Math.sin(s * 23.5) * Math.sin(s * PI)]; };
     const LOOPS = 9, phi = (s) => LOOPS * 2 * PI * s + 3.2 * n3(s * 8, 1.5, 0), amp = (s) => 0.019 * (0.6 + 0.8 * n3(s * 13, 7.5, 2)), zof = (s) => 0.014 * Math.sin(phi(s) / 2 + 0.7) + 0.012 * (n3(s * 23, 3, 3) - 0.5);
-    const frame = (s) => { const E = edge(s), R = root(s), E2 = edge(s + 0.002), E1 = edge(s - 0.002); let tx = E2[0] - E1[0], ty = E2[1] - E1[1], l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; let rx = E[0] - R[0], ry = E[1] - R[1]; l = Math.hypot(rx, ry) || 1; rx /= l; ry = ry / l - 0.35; l = Math.hypot(rx, ry) || 1; return { E, R, tx, ty, rx: rx / l, ry: ry / l }; };
+    const frame = (s) => { const E = edge(s), R = root(s), E2 = edge(s + 0.002), E1 = edge(s - 0.002); let tx = E2[0] - E1[0], ty = E2[1] - E1[1], l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; let rx = E[0] - R[0], ry = E[1] - R[1]; l = Math.hypot(rx, ry) || 1; const sg = ty * rx - tx * ry < 0 ? -1 : 1; return { E, R, tx, ty, rx: ty * sg, ry: -tx * sg }; };   // הלולאות יוצאות בניצב לשפה (כלפי חוץ), שלא יתקפלו על עצמן בצדדים
     { const NS = LOOPS * 8, NR = 8, P = [], U = [], I = [];
       for (let j = 0; j <= NR; j++) for (let i = 0; i <= NS; i++) { const s = i / NS, r = j / NR, F = frame(s), w = Math.pow(r, 2.5), o = amp(s) * Math.sin(phi(s)) * 0.5 * w, z = zof(s) * 0.75 * w;
         P.push(mix(F.R[0], F.E[0], r) + F.rx * o, mix(F.R[1], F.E[1], r) + F.ry * o, F.E[2] * r + z); U.push(s, r); }
@@ -67,7 +67,7 @@
     const add = (p, r, c) => K.push({ p: new Vector3(p[0], p[1], p[2]), r, c: c.clone() });
     add([0.08, -0.074, 0.092], 0.018, cAb); add([0.052, -0.086, 0.104], 0.034, cAb); add([0.014, -0.094, 0.108], 0.033, cAb); add([-0.028, -0.098, 0.098], 0.024, cAb); add([-0.062, -0.104, 0.072], 0.0145, cAb);   // הקיבה
     add([-0.085, -0.114, 0.04], 0.0105, cS0); add([-0.096, -0.13, 0.014], 0.008, cS0);   // ראש הדקין
-    const lap = (sc, zo, ph, rev) => { const n = Math.round(LOOPS * 12 * (0.3 + 0.7 * sc)); for (let i = 0; i <= n; i++) { const s = rev ? 1 - i / n : i / n, F = frame(s), f = phi(s) * (0.25 + 0.75 * sc) + ph, o = amp(s) * Math.sin(f) + 0.006, t = -0.0046 * Math.sin(2 * f), sg = Math.pow(0.5 + 0.5 * Math.cos((s - 0.5) * SP), 2);
+    const lap = (sc, zo, ph, rev) => { const n = Math.round(LOOPS * 12 * (0.3 + 0.7 * sc)); for (let i = 0; i <= n; i++) { const s = rev ? 1 - i / n : i / n, F = frame(s), f = phi(s) * (0.25 + 0.75 * sc) + ph, o = amp(s) * Math.sin(f) + 0.006, t = -0.003 * Math.sin(2 * f), sg = Math.pow(0.5 + 0.5 * Math.cos((s - 0.5) * SP), 2);
         ct.copy(cS0).lerp(cS1, sst(0.35, 0.75, n3(s * 16, 0.5 + ph, 9))).lerp(cS2, 0.8 * sst(0.5, 0.85, n3(s * 27, 4.5 + ph, 1)));
         add([mix(F.R[0], F.E[0], sc) + F.rx * o + F.tx * t, mix(F.R[1], F.E[1], sc) + F.ry * o + F.ty * t - 0.005 * sg * (1 + Math.sin(f)), F.E[2] * sc + zo + (ph ? 0.012 * Math.sin(f / 2 + 2) : zof(s))], 0.008 * (0.9 + 0.22 * n3(s * 60, 2 + ph, 5)), ct); } };
     lap(1, 0, 0, false); lap(0.68, 0.03, 2.4, true);   // הדקין: לולאות אומגה צפופות לאורך שפת הקרום, לסירוגין לפנים ולאחור; ובחזרה, בשורה שנייה לפניו
