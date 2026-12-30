@@ -1916,7 +1916,7 @@
             const SH1 = ctx.shared.shiloach1, C = SH1 && SH1.place;
             if (C) {
               const yw = C.yaw || 0, cs = Math.cos(yw), sn = Math.sin(yw), Wl = (lx, lz) => [C.x + lx * cs + lz * sn, C.z - lx * sn + lz * cs];
-              const gy = () => { const S = ctx.shared.shiloachSpring1; return S ? S.gy : -52; };
+              const gy = () => { const S = ctx.shared.shiloachSpring1; if (S) return S.gy; const H = ctx.shared.terrainH, q = Wl(0, -0.9), h = typeof H === "function" ? H(q[0], q[1]) : NaN; return isFinite(h) ? h : -24; };   // SPRING_EARLY_801 (31.12.2026): המעיין נבנה ברקע אחרי שהמודל נפתח; מי שלחץ עליו לפני כן - הגיע אל מתחת לקרקע
               // WALK_SPRING_483: walk mode from the spring's view started under the point the view looks at - the opening, inside the
               // cliff: the walker stood in the rock and the eye against its face (and now that the cliff is a wall for him, he began shut
               // in it). The view itself says where its walk starts (90-entry.js WALK_VIEW_472: ctx.shared.flyPoints[k].walk, while the
