@@ -155,7 +155,7 @@
       // אם הקטע מוצג עכשיו - הוא מתחיל מחדש, בבגדים שנבחרו
       setBegadim: (m) => { TM.begadim = m === "rl" ? "rl" : "ry"; if (TM.garbDx) TM.garbDx(); if (fnc(TM.begadimAgain)) TM.begadimAgain(); return TM.begadim; },
       setAsh: (m) => { TM.ashKind = m === "keves" ? "keves" : "ayil"; if (TM.ram != null && TM.ashOn) TM.ram = TM.ashKind === "ayil"; },   // ASH_KIND_700
-      exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
+      exhibit: { list: () => EXH_LIST, fly: (k) => EXH.fly(k), ready: () => { EXH.build(); }, set: (v) => EXH.set(v), on: () => EXH.on },   // SPECIAL_ITEMS_503
       setChav: (m) => tm_chavLoaves(SH).set(m),   // CHAVITIN_TRAY_702
       setLimb: (m) => { TM.limb = LIMB_ORD[m] ? m : "tk"; retour(); if (SH.payis && fnc(SH.payis.relimb)) SH.payis.relimb(); return TM.limb; },   // LIMBS_ORDER_800
       limbPerm: () => LIMB_ORD[TM.limb || "tk"].map((n) => n - 1),   // (הדגמת הפייסות: מקום כל אחד מחמשת הראשונים ברשימת שלושה עשר)

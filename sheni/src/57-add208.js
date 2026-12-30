@@ -5788,6 +5788,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           // המקראות נראה לי שהוא מעיין מי נפתוח״. צורת הסלע והבריכה - בחירת מודל
           { const sx = w0[0] - 5, sg = groundAt(sx, EZ, 80, w0[1] - 0.85);
             R.spring = tm_springHead(AQ, { x: sx + 1.2, z: EZ, y: sg, to: [w0[0] + 0.1, w0[1] + 0.2, EZ], seed: 9, ground: (gx, gz) => groundAt(gx, gz, 80, sg) });   // ROCK_702: סלע מדורג, סדק, נפילת מים ובריכה טבעית (עד כאן כדורים של אבן וגליל כחול)
+            piece([sx + 2.95, R.spring.water - 0.25, EZ], [w0[0], w0[1] - 0.05, EZ], 1.3, 0.5, stoneM, null);   // EITAM_JOIN_800: האמה מתחילה בשפת הבריכה (עד כאן כיסה העפר את שתי האמות הראשונות, והמים נראו מתחילים משום מקום)
             const cv2 = document.createElement("canvas"); cv2.width = 768; cv2.height = 288; const c3 = cv2.getContext("2d");
             c3.fillStyle = "#efe4c8"; c3.fillRect(0, 0, 768, 288); c3.strokeStyle = "#6b4a24"; c3.lineWidth = 8; c3.strokeRect(4, 4, 760, 280);
             c3.fillStyle = "#3a2a14"; c3.direction = "rtl"; c3.textAlign = "center";

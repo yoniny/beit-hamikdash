@@ -210,6 +210,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const inDevir = (p) => fin3(p) && p[0] > -66 && p[0] < KK_E && p[2] > -12 && p[2] < 12 && p[1] > 14 && p[1] < 44;
       // ---- model features a slide switches on for itself (each undone when the slide is left); a missing one is skipped ----
       const onOff = (o) => (o && fnc(o.set) ? { on: () => !!o.on, set: (v) => o.set(!!v) } : null);
+      let arkStill = false;   // PRES_800
       const FEATURES = {
         yatziaSection: () => onOff(ctx.shared.yatziaSection),
         wallLayers: () => onOff(ctx.shared.wallLayers),
@@ -248,6 +249,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         // TOUR_701: כיור הנחושת שעמד עליו שלמה (בית ראשון, 58-ark.js) - מוצג כל זמן השקופית; והמלוא כמו שהוא אחרי שלמה (מלכים א ט, כד)
         kiyorShlomo: () => { const K = ctx.shared.kiyorPlace; return K && fnc(K.show) ? { on: () => !!(K.g && K.g.visible), set: (v) => K.show(!!v, true) } : null; },
         milloAfter: () => { const M = ctx.shared.millo; return M && fnc(M.setTime) ? { on: () => M.time === "after", set: (v) => M.setTime(v ? "after" : "before") } : null; },
+        // PRES_800: ״והענן מלא את בית ה׳״ (מלכים א ח, י) - הענן שבסוף ההדגמה ״דבקו שערים״ (58-ark.js) ממלא את ההיכל כל זמן השקופית (עד כאן נראה בה היכל בלי ענן)
+        arkCloud: () => { const A = ctx.shared.arkGates; return A && A.T && fnc(A.at) && fnc(A.leave) ? { on: () => arkStill, set: (v) => { arkStill = !!v; if (v) A.at(A.T.end - 1); else A.leave(); } } : null; },
         // 1.2.2: the section along the length (70-ui.js setSection: the house's south wall off, the ceilings kept) with the aliyot opened
         houseSection: () => {
           const ao = ctx.shared.aliyotOpen;
@@ -1411,10 +1414,13 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         return true;
       };
       // the slide's further cameras (8:1-5: from the south up to the house; 1.0.1-L: a list, each at its part of the slide)
+      // THEN_REST_800 (מעבר על כל השקופיות, 30.12.2026): לכל מבט יש זמן לנוח בו. תחנה שנקבעה לקראת סוף השקופית (״הכיורות ומקום הים״: 0.75 של שלושה מבטים) התחילה כשנשאר רק זמן התעופה,
+      // והעין הגיעה אליה והשקופית התחלפה. עכשיו כל תחנה מתחילה לפחות מבט שלם לפני הבאה אחריה, והאחרונה - לפני הסוף
+      const thenAt = (th, i) => { const w = Math.min(tour_VIEW_MS * 0.97, total / (th.length + 1)); let t = total; for (let j = th.length - 1; j >= i; j--) t = Math.min(total * th[j].at, t - w); return t; };
       const thenStep = (rt) => {
         const th = rt.s.then;
         // TOUR_DEMO_HOLD_206: after a demonstration the further views that waited for it have times of their own (rt.thenAbs)
-        if (!th || rt.thenI >= th.length || elapsed < (rt.thenAbs ? rt.thenAbs[rt.thenI] : total * th[rt.thenI].at)) return;
+        if (!th || rt.thenI >= th.length || elapsed < (rt.thenAbs ? rt.thenAbs[rt.thenI] : thenAt(th, rt.thenI))) return;
         const t = th[rt.thenI++];
         const r2 = pick(t.go);
         if (!r2) return;
@@ -1434,8 +1440,13 @@ body.tm-measuring #tm-tour-box{bottom:96px}
             }
             if (c2.act) {
               const A = placeAct(p2);
-              if (A) call(A);
-              if (A && demoRunning()) rt.undo.push(() => call(ctx.shared.stopDemos));   // PRES_800: תחנה שהיא הדגמה (האומנין, הירידה לבית הטבילה) - נעצרת כשעוזבים את השקופית
+              // PRES_800: תחנה שהיא הדגמה (האומנין, הירידה לבית הטבילה) נעצרת כשעוזבים את השקופית - גם זו שהתחילה רק אחרי התשובה בחלון הענן (בעת הלחיצה היא עוד אינה רצה,
+              // ולכן המשיכה על השקופית הבאה). ב״רציפה״, ולמי שכבר ענה ״ביטול״ במצגת הזאת, אין שואלים: התחנה נשארת במבט שלפניה
+              if (A) {
+                rt.undo.push(() => call(ctx.shared.stopDemos));
+                call(A);
+                if (confirmOpen() && (mode.key === "continuous" || cloudDenied)) cancelConfirm();
+              }
             }
             if (r2.cam && !r2.cam.pos) return;   // PRES_800: ההדגמה מוליכה את העין בעצמה
           }
@@ -1914,6 +1925,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         if (U.card && fnc(U.card.isOpen) && U.card.isOpen() && (!paused || narrow())) closeXCard();
         if (!hold && !scDrag) elapsed += dt;
         scrubber(rt);
+        if (arkStill) ctx.shared.arkGates.at(ctx.shared.arkGates.T.end - 1);   // PRES_800: הענן נע לאט
         if (rt) animStep(rt);   // 1.0.1-L: (held too: the timeline stays at the same moment)
         if (hold) return;
         if (rt) {
