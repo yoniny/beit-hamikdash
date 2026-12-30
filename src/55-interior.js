@@ -1141,30 +1141,9 @@
     // differs). Off the load path: the PMREM is made once, the first time the camera comes near the house (the south skins are seen only
     // from inside it), by a check in ctx.animated (no allocation per frame); the same size and blur as the scene's (90-entry.js), so the
     // shader program stays the same. Without a renderer (tests) they keep the scene's environment.
-    const southMats = [];
-    let envMirrorTried = false;
-    const southFaced = (mat) => { const m = mat.clone(); southMats.push(m); return m; };
-    const mirrorEnv = () => {
-      envMirrorTried = true;
-      try {
-        if (!(ctx.renderer && typeof PMREMGenerator === "function" && typeof RoomEnvironment === "function")) return;
-        const room = new RoomEnvironment();
-        room.position.y = 0;   // LIB187_302: as the scene's (90-entry.js) - three.js 187 lowers the room by 3.5 and lights it at 900
-        room.traverse((o) => { if (o.isPointLight) o.intensity = 5; });
-        room.scale.z = -1;
-        room.updateMatrixWorld(true);
-        const pm = new PMREMGenerator(ctx.renderer);
-        const envMirrorNS = pm.fromScene(room, 0.04).texture;
-        pm.dispose();
-        room.dispose();
-        for (const m of southMats) m.envMap = envMirrorNS;
-      } catch (e) { console.warn("[interior] mirrored environment", e); }
-    };
-    ctx.animated.push(() => {
-      if (envMirrorTried) return;
-      const c = ctx.camera && ctx.camera.position;
-      if (c && c.x > XDW - 12 && c.x < CO.xHouseE + 15 && Math.abs(c.z) < 25 && c.y < F + KH + 25) mirrorEnv();
-    });
+    // SAME_ENV_800 (30.12.2026): המפה ההפוכה הזאת (PMREM שני) חדלה לפעול עם הספרייה החדשה, והקיר הדרומי נעשה כהה מאוד (62,28,3 מול 172,109,41 בצפוני). עכשיו ההיפוך נעשה בהצללה עצמה,
+    // על מפת הסביבה של הסצנה (userData.tmSame, shared/85-hq.js): אותה תוצאה, בלי מפה נוספת, וגם כשאור הסביבה משתנה עם השעה
+    const southFaced = (mat) => { const m = mat.clone(); m.userData.tmSame = -1; return m; };
     const goldCarvedSouth = southFaced(goldCarved);                    // the south skins of the kodesh and the devir
     // 1.0.1-L (A20, the user: "להשוות"): the east wall and the traksin's face stand twice as far from the hall's one ceiling light as the side walls and read darker; the same gold, brighter
     const goldCarvedEnd = goldCarved.clone();

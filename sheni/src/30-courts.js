@@ -2776,7 +2776,7 @@
             const p0 = Math.floor(i / 6), k = i % 6, [fx, fa] = FAN[k], X = cx - 2.3 + fx, Y = y + 1.535, Z = cz - 1.36 + p0 * 0.5, h = new Group(), a = new Mesh(half, bakedMat), c = new Mesh(cutG, crumb); a.castShadow = true; h.add(a, c); h.position.set(X, Y + 0.265 * Math.sin(fa), Z + 0.012 * Math.sin(i * 2.7)); h.scale.setScalar(0.97); h.rotation.z = -fa; hv.add(h);   // פני החיתוך אל החדר
             if (!p0) { const q = loaf(bakedMat, X, Y + 0.265 * Math.sin(fa), cz - 1.24, 0.97, 0, 0); const w = new Group(); w.position.copy(q.position); w.rotation.z = -fa; q.position.set(0, 0, 0); q.rotation.set(0, i * 1.7, 0); w.add(q); wh[0].add(w); }
           }
-          ctx2.labels.push({ text: "מה שנשאר לערב", x: cx - 1.2, y: y + 2.3, z: cz - 1.62, size: 0.26, box: true, rim: "#c98a3c", info: "חצי מן החלות קרב בבוקר, וחציין נשאר לערב. לרמב״ם כל חלה נחלקה, וכאן שנים עשר החצאים של הערב; לראב״ד - שש חלות שלמות (המתג בכרטיס הלשכה)." });
+          ctx2.labels.push({ text: "מה שנשאר לערב", x: cx - 1.2, y: y + 2.3, z: cz - 1.24, size: 0.26, box: true, rim: "#c98a3c", info: "חצי מן החלות קרב בבוקר, וחציין נשאר לערב. לרמב״ם כל חלה נחלקה, וכאן שנים עשר החצאים של הערב; לראב״ד - שש חלות שלמות (המתג בכרטיס הלשכה)." });
           const bowl = tm_chavitinBowl(M2.silver || tm_silver(), ctx2.shared); bowl.position.set(cx - 0.98, y + 1.5, cz - 0.81); g.add(bowl);
           tm_chavLoaves(ctx2.shared).add((v) => { const rb = v !== "raavad"; hv.visible = rb; wh[0].visible = !rb; wh[1].visible = false; }); }
         // BOWL_SIDES_700 (יוני, 20.12.2026: ״אני התכוונתי גם לכלי שעל החלות״ - ״מחורר״): הדופן הפנימית של הקערה נראתה רק מבחוץ, ומלמעלה

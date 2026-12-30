@@ -2582,7 +2582,7 @@
     // 1.4.0: the gold liners of the room are the CARVED gold (Yoma 54a "כרובים דצורתא"; I Kings 6:29 - cherubim, palms, open flowers), the
     // First Temple plugin's canvas carving (45-vessels.js int_carvedMat); plain gold if that fails
     let lineMat = M2.gold;
-    try { lineMat = int_carvedMat(5, 10); ctx2.labels.push({ text: "כרובים דצורתא — פיתוחי הקירות (יומא נד.)", x: -25, y: 50, z: -9.3, size: 1.3 }); } catch (e) { console.warn("[heichal] carvings skipped:", e && e.message); }
+    try { lineMat = int_carvedMat(5, 10); lineMat.userData.tmSame = 1; /* SAME_ENV_800: שני הקירות שווים */ ctx2.labels.push({ text: "כרובים דצורתא — פיתוחי הקירות (יומא נד.)", x: -25, y: 50, z: -9.3, size: 1.3 }); } catch (e) { console.warn("[heichal] carvings skipped:", e && e.message); }
     // PISH_DOORS_420: the north liner with the cell's door at x -7.6..-5.4 (the way from the cell into the house)
     H2.box(g, 57.9, 40, 0.6, lineMat, -36.55, F, -9.68); H2.box(g, 0.9, 40, 0.6, lineMat, -4.95, F, -9.68); H2.box(g, 2.2, 33.8, 0.6, lineMat, -6.5, F + 6.2, -9.68);
     const lineS = H2.box(g, 61, 40, 0.6, lineMat, -35, F, 9.68);
@@ -5207,7 +5207,7 @@
       const G = new Group();
       G.position.set(x, PAR_Y, 0);
       g.add(G);
-      G.userData.walkDoor = true;   // DEVIR_WALK_603 (יוני, 15.12.2026, 36 א: ההולך נכנס לקודש הקודשים ככל מקום): הפרוכת אינה קיר להולך, כפרוכות הפתחים (WALK_DOOR_480)
+      G.userData.walkDoor = G.userData.walkKeep = true;   // DEVIR_WALK_603 (יוני, 15.12.2026, 36 א: ההולך נכנס לקודש הקודשים ככל מקום): הפרוכת אינה קיר להולך, כפרוכות הפתחים (WALK_DOOR_480)
       const zw = open * PAR_W / 2, zi = zw - open * PAR_FOLD;   // the wall's edge; the fold's foot
       const cloth = (parent, pts) => {
         const m = new Mesh(parSlab(pts), M2.parochet);
@@ -5373,8 +5373,11 @@
       }
     };
     parFold.set("rashi");
-    // WALK_PAROCHET_800: ההולך עובר רק בין הפרוכות (shared/frag/walk-parochet.js). מקום הכניסה - סמוך לכותל, במקום שהפינה המקופלת גבוהה מראשו; ולתוספות רי״ד הפינה נפתחת לפניו
-    (ctx2.shared.walkPass = ctx2.shared.walkPass || []).push(tm_walkParochet({ y: PAR_Y, hz: PAR_W / 2, list: () => PARS.filter((p) => p.G.visible).map((p) => ({ x: p.G.position.x, z: p.open * 8.66 })), near: (q) => { if (parFold.mode === "rid" && !(ctx2.shared.demoStops || []).some((s) => { try { return s.running(); } catch (_) { return false; } })) parFold.near(q ? [q] : null); } }));
+    // WALK_PAROCHET_800: ההולך עובר רק בין הפרוכות (shared/frag/walk-parochet.js). מקום הכניסה - סמוך לכותל, במקום שהפינה המקופלת גבוהה מראשו; ולתוספות רי״ד הפינה נפתחת לפניו.
+    // אחרי הפרוכת: פנימה - מערבה, אל אמצע הבית; החוצה - בין הפרוכת למנורה, ואל אמצע ההיכל
+    { const GH = PARS.map((p) => tm_ghostly(p.G)); (ctx2.shared.walkRail = ctx2.shared.walkRail || []).push(tm_walkParochet({ y: PAR_Y, hz: PAR_W / 2, list: () => PARS.map((p, i) => ({ p, i })).filter((q) => q.p.G.visible).map((q) => ({ x: q.p.G.position.x, z: q.p.open * 8.66, i: q.i })),
+      near: (q) => { if (parFold.mode === "rid" && !(ctx2.shared.demoStops || []).some((s) => { try { return s.running(); } catch (_) { return false; } })) parFold.near(q ? [q] : null); }, ghost: (i, k) => GH[i](k), cloud: (thin) => { ctx2.shared.kkCloudThin = thin; },
+      out: (dir, x, z) => (dir < 0 ? [[x - 1.6, z], [x - 5.4, z * 0.5]] : z > 0 ? [[x + 1.1, z - 0.3], [x + 1.9, 5], [x + 5.4, 2]] : [[x + 1.1, z + 0.3], [x + 1.9, -5], [x + 5.4, -2]]) })); }
     ctx2.animated.push((t) => {
       const dt = parFold.t ? Math.min(0.1, Math.max(0, (t - parFold.t) / 1000)) : 0;
       parFold.t = t;

@@ -3429,19 +3429,10 @@
 //@@end buildUI.after-note-code
 //@@begin buildUI.secLay
       // ===== layers =====
-      const secLay = document.createElement("div");
-      secLay.className = "sec";
-      secLay.textContent = "שכבות";
-      panel.appendChild(secLay);
-      {
-        const g = ctx.layers.palace;
-        // the row starts as the layer does: 1.0.1 (FIXES E.1 / F.3) 60-palace.js builds the palace VISIBLE, so "בית שלמה" starts checked
-        layerRows.palace = toggleRow("בית שלמה", !!(g && g.visible), (on) => setLayer("palace", on),
-          { disabled: !g, src: [["מלכים א ז, א", V(10, 7, 1)], ["ז, יב", V(10, 7, 12)], ["י, ה", V(10, 10, 5)], ["ירמיהו כו, י", V(13, 26, 10)]], srcLabel: "מלכים א ז, א–יב; מקומו: " });
-      }
-      // PARALLELS_C (fix-c, 22.11.2026 - the user's decision 153 א): the City of David, a simple layer, off (59-parallels.js, section 12)
-      if (ctx.layers.irDavid && ctx.shared.irDavid) layerRows.irDavid = toggleRow("ירושלים — עיר דוד והמלוא", false, (on) => { ctx.shared.irDavid.set(on); setLayer("irDavid", on); },
-        { src: [["שמואל ב ה, ט", { book: 9, index: 124 }], ["מלכים א ט, כד", { book: 10, index: 367 }], ["מלכים א יא, כז", { book: 10, index: 429 }]], srcLabel: "שמואל ב ה, ט" });
+      // SHOW_ROW_800: ״מה מוצג במודל״ (עד 30.12.2026 - ״שכבות״). בית שלמה מוצג מלכתחילה (60-palace.js, 1.0.1); עיר דוד - כבויה (PARALLELS_C, fix-c, 22.11.2026 - the user's decision 153 א)
+      showHead();
+      { const g = ctx.layers.palace; layerRows.palace = showRow(!!(g && g.visible), (on) => setLayer("palace", on), { n: "בית שלמה", d: "בית המלך, בית יער הלבנון ואולם הכיסא", w: ["מוצג", "מוסתר"], disabled: !g, ic: '<path d="M3 20.5h18M4 18h16M4 8.5h16M12 3 3.5 8.5h17z"/><path d="M6 8.5V18M10 8.5V18M14 8.5V18M18 8.5V18"/>' }); }
+      if (ctx.layers.irDavid && ctx.shared.irDavid) layerRows.irDavid = showRow(!!ctx.layers.irDavid.visible, (on) => { ctx.shared.irDavid.set(on); setLayer("irDavid", on); }, { n: "עיר דוד והמלוא", d: "הבתים והרחובות של ירושלים", w: ["מוצגת", "מוסתרת"], ic: '<path d="M3 20.5V11h6v9.5M9 14.5h6.5v6M15.5 20.5V8.5H21v12"/><path d="M2.4 11h7.2M14.9 8.5h6.7M2 20.5h20"/><path d="M5 20.5v-3.6h2v3.6M17.4 12h1.8M17.4 15.2h1.8M11.2 17h2"/>' });
       const units = document.createElement("div");
       units.id = "tm-units";
       units.textContent = "המידות באמות: יחידה במודל = אמה. לחיצה על כפתור פותחת כרטיס — הסבר ומקורות (✕ או Esc סוגר). מה שאינו בפסוקים מסומן בכרטיס: ״השלמה״ או ״בחירת מודל״.";   // PANEL_END_482: shorter   // MENU_ORDER_482: the board "השלמות" is long gone (1.1.0) - its entries are in their places' cards

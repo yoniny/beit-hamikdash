@@ -97,13 +97,16 @@
       else if (!on && vl) { VL.set(vl); vl = null; if (SH.camLow === LOW) { if (low0 === undefined) delete SH.camLow; else SH.camLow = low0; } }
     } catch (_) {} };
     ctx2.animated.push((ms) => { if (!!vl !== (IR.visible && held == null)) limits(IR.visible && held == null); if (SH.shiloachPath && SH.shiloachPath.visible === IR.visible) SH.shiloachPath.visible = !IR.visible; if (!IR.visible) return; if (!O.built) O.build(); tm_cityFrame(ctx2, ms); });
-    (SH.modelButtons || (SH.modelButtons = [])).push({ id: "ir-yerushalayim", label: "הצג את בתי ירושלים", labelOn: "הסתר את בתי ירושלים", maxDist: 460,
+    (SH.modelButtons || (SH.modelButtons = [])).push({ id: "ir-yerushalayim", label: "הצג את בתי ירושלים", labelOn: "הסתר את בתי ירושלים", get maxDist() { return IR.visible ? 120 : 460; },
       title: "רחובות ובתים בירושלים, מדרום להר הבית, לרגלי שערי חולדה. אפשר להיכנס לבתים במצב הליכה. מקומם, מספרם וצורתם - בחירת מודל.",
-      anchor: () => [52, -42, 512], get: () => IR.visible, set: (on) => { if (ctx2.ui && typeof ctx2.ui.setLayer === "function") ctx2.ui.setLayer("irYerushalayim", !!on); else IR.visible = !!on; if (on) O.build(); if (ctx2.requestRender) ctx2.requestRender(); } });
+      anchor: () => [52, -42, 512], get: () => IR.visible, set: (on) => SH.cityToggle.set(on) });
     // נקודת ההתחלה של ההליכה מן המקום שבתפריט (אותם tg ו־cam שם): בכיכר שלרגלי הכבש המערבי, מול הכבש
     try { (SH.flyPoints = SH.flyPoints || {}).irYerushalayim = { pos: [-47, -20, 566], target: [4, -46, 496], walk: [-9, 512, Math.atan2(9, -20)] }; } catch (_) {}
     // CITY_SWITCH_702 (יוני, 28.12.2026, 09:32: ״תשאיר את הבתים האלו גם כמתג - ירושלים + מצב הליכה״): המתג שבתפריט (70-ui.slots.js) ושבתיבת ההליכה (shared/90-entry.js)
-    SH.cityToggle = { label: "ירושלים — בתים ורחובות", title: "הבתים והרחובות של ירושלים, מדרום להר הבית", get: () => IR.visible, free: (x, z) => (IR.visible ? tm_cityFree(O.houses().concat(O.innRec || []), x, z) : null), set: (on) => { if (on) O.build(); if (ctx2.ui && typeof ctx2.ui.setLayer === "function") ctx2.ui.setLayer("irYerushalayim", !!on); else IR.visible = !!on; if (ctx2.requestRender) ctx2.requestRender(); } };
+    // CITY_ON_800 (יוני, 30.12.2026, 14:00: ״אתה בטוח שזה מאט?״; 14:12, על ״שיהיו מוצגים מלכתחילה?״ - ״650. א״). נמדד: הבתים אינם מוסיפים דבר במבט הכללי, בהיכל ובמזבח, ארבעה אחוזים בהר
+    // הבית, ועד שלושים ושניים מעל שערי חולדה. לכן הם מוצגים; ומי שכיבה אותם - זה נזכר לפעם הבאה (tm.city.off)
+    SH.cityToggle = { label: "בתי ירושלים", title: "הבתים והרחובות של ירושלים, מדרום להר הבית", get: () => IR.visible, free: (x, z) => (IR.visible ? tm_cityFree(O.houses().concat(O.innRec || []), x, z) : null), set: (on) => { if (on) O.build(); if (ctx2.ui && typeof ctx2.ui.setLayer === "function") ctx2.ui.setLayer("irYerushalayim", !!on); else IR.visible = !!on; try { if (on) localStorage.removeItem("tm.city.off"); else localStorage.setItem("tm.city.off", "1"); } catch (_) {} if (ctx2.requestRender) ctx2.requestRender(); } };
+    { let off = false; try { off = localStorage.getItem("tm.city.off") === "1"; } catch (_) {} if (!off) { O.build(); IR.visible = true; } }   // CITY_ON_800
     ctx2.labels.push({ text: "ירושלים — בתים ורחובות, מדרום להר הבית", x: 52, y: -36, z: 512, size: 3.4, layer: "irYerushalayim", far: 700 });
     return O;
   }

@@ -630,6 +630,12 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
     const NEAR_BEGIN = "#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( SHADOWMAP_TYPE_PCF )\n\ttmNearW = vTmW + inverseTransformDirection( nonPerturbedNormal, viewMatrix ) * tmNearP.y;\n#endif\n" +
       ShaderChunk.lights_fragment_begin.replace("getShadow( directionalShadowMap[ i ]", "tmSunShadow( directionalShadowMap[ i ]");
     const NEAR_OK = NEAR_BEGIN.indexOf("tmSunShadow(") >= 0;
+    // SAME_ENV_800 (יוני, 30.12.2026, 13:55: ״יש שינוי בצבע בין הקיר הימני לשמאלי בהיכל, אולי גם בב1״). נמדד: אור השמים שסביב המודל בא מן הדרום, ולכן קיר הזהב הצפוני, שפונה אליו, היה בהיר
+    // פי שניים מן הדרומי (162,122,41 מול 78,50,7). אבל בתוך הבית אין דרום וצפון - יש קירוי. חומר שמסומן userData.tmSame רואה את אותם השמים כשהכיוון צפון־דרום מהופך: 1 - שני הצדדים כצד
+    // הבהיר (קירות ההיכל בבית שני, חומר אחד לשניהם); ‎-1 - היפוך גמור (בבית ראשון: 55-interior.js southFaced, חומר נפרד לקיר הדרומי). מספר אחד לכל חומר (tmEnvZ), והתוכנית אותה תוכנית
+    const SAME_ENV = "uniform float tmEnvZ;\nvec3 tmEnvDir( vec3 d ) { d.z = tmEnvZ > 0.5 ? abs( d.z ) : tmEnvZ < -0.5 ? - d.z : d.z; return d; }\n" + ShaderChunk.envmap_physical_pars_fragment
+      .split("vec3 worldNormal = transformNormalByInverseViewMatrix( normal, viewMatrix );").join("vec3 worldNormal = tmEnvDir( transformNormalByInverseViewMatrix( normal, viewMatrix ) );")
+      .split("reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );").join("reflectVec = tmEnvDir( transformDirectionByInverseViewMatrix( reflectVec, viewMatrix ) );");
     function patch(shader) {
       for (const k in U) shader.uniforms[k] = U[k];
       const nat = (this && this.userData && this.userData.tmNat) || [0, 0, 0];
@@ -640,6 +646,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
         if (nat[2] > 0) shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>" + METAL_FRAG);
         if (NEAR_OK) shader.fragmentShader = shader.fragmentShader.replace("#include <shadowmap_pars_fragment>", "#include <shadowmap_pars_fragment>\n" + NEAR_FN).replace("#include <lights_fragment_begin>", NEAR_BEGIN);
       }
+      if (shader.fragmentShader.indexOf("#include <envmap_physical_pars_fragment>") >= 0) { shader.uniforms.tmEnvZ = { value: (this && this.userData && this.userData.tmSame) || 0 }; shader.fragmentShader = shader.fragmentShader.replace("#include <envmap_physical_pars_fragment>", SAME_ENV); }   // SAME_ENV_800
       if (shader.fragmentShader.indexOf("#include <aomap_fragment>") < 0) return;
       const sky = shader.fragmentShader.indexOf("float tmSkyL") >= 0 ? "reflectedLight.indirectDiffuse *= ( 1.0 - tmSkyL ) * mix( vec3( 1.0 ), vec3( 1.16, 1.21, 1.32 ), tmNat.w );\n" : "";   // NATURE_702: האבן שבצל מוארת באור השמים הכחלחל
       shader.fragmentShader = DECL + shader.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + sky + BLOCK);

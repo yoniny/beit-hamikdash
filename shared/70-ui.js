@@ -787,6 +787,19 @@ details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);bor
 #tm-panel label.row{display:flex;align-items:center;gap:7px;margin:5px 0;cursor:pointer;user-select:none;flex-wrap:wrap}
 #tm-panel label.row input{accent-color:#c9a84c;margin:0}
 #tm-panel label.row input:disabled+span{color:#7d7560}
+#tm-panel label.vrow{display:flex;align-items:center;gap:9px;margin:6px 0;padding:8px 9px;border:1px solid var(--tm-ui-line);border-radius:10px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
+#tm-panel label.vrow:hover{background:var(--tm-ui-btn)}
+#tm-panel label.vrow:has(input:checked){border-color:var(--tm-ui-edge);background:var(--tm-ui-btn)}
+#tm-panel .vrow .ic{flex:none;width:28px;height:28px;color:var(--tm-ui-dim)}
+#tm-panel .vrow:has(input:checked) .ic{color:var(--tm-ui-on)}
+#tm-panel .vrow .ic svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+#tm-panel .vrow .tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px}
+#tm-panel .vrow .n{color:var(--tm-ui-ink);font-weight:600;line-height:1.3}
+#tm-panel .vrow .d{font-size:11.5px;line-height:1.35;color:var(--tm-ui-dim)}
+#tm-panel .vrow .st{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px}
+#tm-panel .vrow .w{font-size:10.5px;line-height:1.1;color:var(--tm-ui-dim)}
+#tm-panel .vrow .w.on,#tm-panel .vrow input:checked~.w.off{display:none}
+#tm-panel .vrow input:checked~.w.on{display:block;color:var(--tm-ui-title)}
 #tm-panel label.row .tm-src{font-size:10px;color:var(--tm-ui-dim);flex-basis:100%;margin-right:19px;line-height:1.4}
 /* PANEL_END_482 (the user, 3.12.2026 00:50, with a picture of the panel's end: "תיישר את זה ותוריד מילים מיותרות"): the notes of the
    panel's end in one size, all from the right - the units' line, the navigation line and the news line stood 10.5 / 10 / 10 px,
@@ -1069,12 +1082,12 @@ html,body{user-select:none;-webkit-user-select:none}
 #tm-settings .tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
 #tm-settings .tx .n{color:var(--tm-ui-ink)}
 #tm-settings .tx .d{font-size:11.5px;line-height:1.4;color:var(--tm-ui-dim)}
-#tm-settings input.sw{flex:none;position:relative;width:38px;height:22px;margin:0;border-radius:11px;border:1px solid var(--tm-ui-edge);background:rgba(240,228,200,.14);-webkit-appearance:none;appearance:none;cursor:pointer;transition:background .15s}
-#tm-settings input.sw::before{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:var(--tm-ui-dim);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:right .15s,background .15s}
-#tm-settings input.sw:checked{background:var(--tm-ui-on);border-color:var(--tm-ui-on)}
-#tm-settings input.sw:checked::before{right:19px;background:#fff8e8}
-#tm-settings input.sw:focus-visible{outline:2px solid var(--tm-ui-accent);outline-offset:2px}
-#tm-settings input.sw:disabled{opacity:.45;cursor:default}
+#tm-settings input.sw,#tm-panel input.sw{flex:none;position:relative;width:38px;height:22px;margin:0;border-radius:11px;border:1px solid var(--tm-ui-edge);background:rgba(240,228,200,.14);-webkit-appearance:none;appearance:none;cursor:pointer;transition:background .15s}
+#tm-settings input.sw::before,#tm-panel input.sw::before{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:var(--tm-ui-dim);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:right .15s,background .15s}
+#tm-settings input.sw:checked,#tm-panel input.sw:checked{background:var(--tm-ui-on);border-color:var(--tm-ui-on)}
+#tm-settings input.sw:checked::before,#tm-panel input.sw:checked::before{right:19px;background:#fff8e8}
+#tm-settings input.sw:focus-visible,#tm-panel input.sw:focus-visible{outline:2px solid var(--tm-ui-accent);outline-offset:2px}
+#tm-settings input.sw:disabled,#tm-panel input.sw:disabled{opacity:.45;cursor:default}
 #tm-settings .ft{flex:none;padding:10px 16px 14px;border-top:1px solid var(--tm-ui-line)}
 #tm-settings .nw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px 12px;border:1px solid var(--tm-ui-edge);border-radius:999px;background:var(--tm-ui-btn);color:var(--tm-ui-title);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 #tm-settings .nw:hover,#tm-settings .nw:focus-visible{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);outline:none}
@@ -1758,6 +1771,19 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // SETTINGS_700: כש־rowInto מוגדר, השורה נבנית לתוך חלון ״הגדרות״: מתג (role=switch) בסוף השורה, ומתחת לשם - הסבר קצר
       // (rowInto.tmDesc[השם]). בלי rowInto - שורה רגילה בתפריט, כמקודם
       let rowInto = null;
+      // SHOW_ROW_800 (יוני, 30.12.2026, 13:54, על שורת ״שכבות״: ״למה זה מופיע? הסבר״; 14:00: ״אולי תבנה זוג מתג אחר ולא כך״): מה שאפשר להציג במודל או להסתיר ממנו - שורה שמסבירה את עצמה: ציור
+      // קטן, שם, משפט אחד, ומתג ומתחתיו מילה (מוצג / מוסתר). לוחצים בכל מקום בשורה. o: { n, d, ic (קווי הציור), w: [מוצג, מוסתר], title, disabled }
+      const showRow = function(checked, onChange, o) {
+        const el = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
+        const lab = el("label", "vrow", panel); if (o.title) lab.title = o.title;
+        el("span", "ic", lab).innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + o.ic + "</svg>";
+        const tx = el("span", "tx", lab); el("span", "n", tx, o.n); el("span", "d", tx, o.d);
+        const st = el("span", "st", lab), inp = el("input", "sw", st); inp.type = "checkbox"; inp.setAttribute("role", "switch"); inp.setAttribute("aria-label", o.n); inp.checked = !!checked; inp.disabled = !!o.disabled;
+        el("span", "w on", st, o.w[0]); el("span", "w off", st, o.w[1]);
+        inp.addEventListener("change", () => { try { onChange(inp.checked); } catch (_) {} });
+        return inp;
+      };
+      const showHead = () => { const s = document.createElement("div"); s.className = "sec"; s.textContent = "מה מוצג במודל"; panel.appendChild(s); };
       const toggleRow = function(text, checked, onChange, opts) {
         const lab = document.createElement("label");
         lab.className = rowInto ? "srow" : "row";
@@ -3215,7 +3241,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             const b = pf.userData.base, ph = pf.userData.ph;
             pf.position.set(b.x + Math.sin(k + ph) * 0.7, b.y + Math.cos(k * 0.8 + ph) * 0.5, b.z + Math.sin(k * 0.6 + ph * 1.3) * 0.7);
           });
-          if (Math.abs(cloudMat.opacity - cloudTarget) > 4e-3) cloudMat.opacity += (cloudTarget - cloudMat.opacity) * 0.08;
+          const thin7 = ctx.shared.kkCloudThin === true && cloudOn, goal7 = thin7 ? 0.04 : cloudTarget;   // WALK_PAROCHET_800: מי שיוצא בין הפרוכות - העין מאחוריו, בתוך הענן, ומביטה החוצה
+          if (Math.abs(cloudMat.opacity - goal7) > 4e-3) cloudMat.opacity += (goal7 - cloudMat.opacity) * (thin7 || cloudMat.opacity < 0.5 && cloudOn ? 0.2 : 0.08);
           if (!cloudOn && cloudMat.opacity < 0.03) cloud.visible = false;
           if (!cloudOn) {
             if (dist < 50) cloudSeenNear = true;
@@ -4424,7 +4451,6 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         "הכותל המערבי — הדגשה בצבע צף": "מדליקים, והכותל המערבי נצבע לשלושים שניות בצבע בולט, לפי השיטה שנבחרה בתפריט. כך רואים מיד היכן הוא.\nאחר כך הצבע נכבה מעצמו. אפשר גם לכבות מיד.",
         "גוון אבן עתיקה": "דלוק: החומות והלשכות בגוון חם, כאבן ישנה. האולם, ההיכל וקודש הקדשים נשארים בהירים.\nכבוי: כל האבנים בהירות.\nזהו צבע בלבד. המידות והצורה אינן משתנות.",
         "קולות בהדגמות": "דלוק: שומעים את קולות ההדגמות: תקיעות, מים, שערים וצעדים. וכן את הקולות שב״יום ולילה״.\nכבוי: הכול בשקט.",
-        "ירושלים — בתים ורחובות": "דלוק: רואים את בתי ירושלים ואת רחובותיה, ובמצב הליכה נכנסים אליהם.\nכבוי: בלי הבתים, והתנועה מהירה יותר.",
         "אור חם וקרני שמש": "דלוק: מחוץ לבית אור השמש חם ורך יותר, וסביב השמש נראות קרני אור.\nכבוי: אור יום רגיל.\nבתוך ההיכל האור אינו משתנה בשני המצבים.",
         "איכות גבוהה: צל רך בפינות": "דלוק: בכל פינה, חיבור ותחתית של קיר נוסף צל עדין, והתמונה עמוקה יותר.\nכבוי: בלי הצל הזה, והתנועה מהירה יותר.\nאם התנועה נעשית איטית, כדאי לכבות.",
         "אור חוזר מהקירות (כבד מאוד)": "דלוק: האור פוגע בקירות ובזהב, וחוזר אל מה שסביבם.\nכבוי: אור ישיר בלבד.\nזהו המתג הכבד ביותר. הוא מתאים רק למחשב עם כרטיס מסך חזק.",

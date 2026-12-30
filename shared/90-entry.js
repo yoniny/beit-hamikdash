@@ -1866,6 +1866,7 @@
     const eyeY = W.ey;
     e.set(W.x, eyeY, W.z);
     if (ent_walkerRoom(snap)) return;   // HOUSE_OPEN_800
+    if (W.rail && W.view !== "first") { ent_walkerRailCam(snap); return; }   // WALK_RAIL_800
     if (W.view === "first") {
       ent_walkerDir(f, W.pitch);
       p.copy(e);
@@ -1924,9 +1925,16 @@
           } catch (_) {}
         }
         q.set(W.x + f.x * 7, eyeY - 0.9 + W.pitch * 6, W.z + f.z * 7);
+        if (W.railQ) { const a = W.railQ; a.lerp(q, 1 - Math.exp(-Math.min(WALK_DT_MAX, ent_view.dt || 16.7) / 130)); if (a.distanceToSquared(q) < 0.03) W.railQ = null; else q.copy(a); }   // WALK_RAIL_800: יצא מן הדרך - המבט חוזר אל הרגיל בהדרגה
       }
     }
     camera.lookAt(q);
+  }
+  // WALK_RAIL_800: המבט בדרך הקבועה: מאחור ומלמעלה, תמיד אל כיוון המעבר (ולא אל פניו, שמסתובבים בכל פינה), וזז איתו לצדדים; בסוף הדרך (end) - קרב אליו ונכנס אחריו. המידות - בחירת מודל
+  function ent_walkerRailCam(snap) {
+    const W = ent_wm, r = W.rail, p = camera.position, q = controls.target, D = r.dir, e = r.end * r.end * (3 - 2 * r.end), k = snap ? 1 : 1 - Math.exp(-Math.min(WALK_DT_MAX, ent_view.dt || 16.7) / 170);
+    if (W.tight) { W.tight = false; ent_walkerPipSize(); } W.face = false; if (W.fig) W.fig.visible = true;
+    p.lerp(ent_wv.c.set(W.x - D * (9.4 - 4.7 * e), W.ey + 5.2 - 2.4 * e, Math.max(-6.8, Math.min(6.8, W.z))), k); q.lerp(ent_wv.d.set(W.x + D * (1.5 + 3.5 * e), W.ey - 1.4 + 0.4 * e, W.z * 0.95), k); W.railQ = q.clone(); camera.lookAt(q);
   }
   // WALK_FACE_701 (אותו דיווח, ״יש פתאום קיר, בפסיעה הבאה הוא נעלם״): הקו מראשו אל העין אינו די. כשהוא עובר בפתח, העין שמאחוריו מגיעה אל הכותל שסביב הפתח:
   // הקו עובר בפתח, והכותל, פחות משתי אמות מן העין, ממלא את רוב המסך לתמונה או לשתיים. לכן חמש קרניים קצרות מן העין אל המסך (אמצעו וארבע פינותיו): כששלוש
@@ -1966,7 +1974,7 @@
     if (!L.units || now - L.t > 6000 || now < L.t) {   // הכנפיים: כל ילד של קבוצת דלתות, או הכנף עצמה; התיבה - במסגרת של הכנף, ולכן נכונה בכל זווית
       L.t = now; const off = new Set(L.off.map((u) => u.o)), U = L.off.slice();
       scene.traverse((o) => {
-        if (!o.userData || !o.userData.walkDoor) return;
+        if (!o.userData || !o.userData.walkDoor || o.userData.walkKeep) return;   // (walkKeep: הפרוכת שלפני קודש הקדשים - עוברים בדרכה, WALK_PAROCHET_800, והיא אינה נעלמת)
         for (const c of o.isMesh ? [o] : o.children) {
           if (off.has(c)) continue;
           off.add(c); L.b.makeEmpty(); L.m.copy(c.matrixWorld).invert(); let n = 0;
@@ -2745,7 +2753,14 @@
     const pace = W.run ? WALK_RUN : WALK_PACE;
     let moved = 0;
     if (!(fwd || side)) { W.pushT = 0; if (!W.hop) ent_walkerEdge(false, 0, 0, false, 0); }   // WALK_CLIMB_472; WALK_EDGE_702
-    if (W.hop) moved = ent_walkerHopStep(dt);   // WALK_HOP_212: a hop under way carries him (the keys wait)
+    // WALK_RAIL_800: דרך קבועה שהבית נותן (ctx.shared.walkRail - בין שתי הפרוכות): כל עוד הוא בה, היא קובעת את מקומו ואת פניו, והמבט - ent_walkerRailCam
+    W.rail = null;
+    if (!W.hop && ctx.shared.walkRail) {
+      const f = ent_walkerDir(ent_wv.a, 0), sx = f.x * fwd - f.z * side, sz = f.z * fwd + f.x * side, l = Math.hypot(sx, sz) || 1;
+      for (const r7 of ctx.shared.walkRail) { W.rail = r7.step({ x: W.x, z: W.z, y: W.fy, ux: sx / l, uz: sz / l, fwd: fwd || (side && 1), turn: turn || W.drag, len: fwd || side ? pace * dt : 0, ms: dt * 1000, yaw: W.yaw, third: W.view === "third", cx: camera.position.x }); if (W.rail) break; }
+    }
+    if (W.rail) { const r7 = W.rail, y = (W.x = r7.x, W.z = r7.z, ent_walkerFloor(r7.x, r7.z, W.fy + WALK_UP)); if (Number.isFinite(y) && Math.abs(y - W.fy) < 1.5) W.fy = y; W.yaw = r7.yaw; W.pushT = 0; moved = r7.moved; }
+    else if (W.hop) moved = ent_walkerHopStep(dt);   // WALK_HOP_212: a hop under way carries him (the keys wait)
     else if (fwd || side) {
       const f = ent_walkerDir(ent_wv.a, 0), r = ent_wv.b.set(-f.z, 0, f.x);
       const d = ent_wv.c.set(f.x * fwd + r.x * side, 0, f.z * fwd + r.z * side);
@@ -2753,9 +2768,7 @@
       if (L > 1e-6) {
         const ux = d.x / L, uz = d.z / L, want = pace * dt;   // WALK_CLIMB_472: the way he presses, before the walls turn it
         d.multiplyScalar(want / L);
-        // WALK_PAROCHET_800: מעבר שהבית קובע את דרכו (שתי הפרוכות) - הצעד והפנים לפיו
-        let hp = null; for (const f7 of ctx.shared.walkPass || []) { const r7 = f7(W.x, W.z, W.fy, d, fwd || 1); if (r7 != null) { hp = r7; break; } }
-        const hd = hp != null ? hp : ent_walkSpiral(W.x, W.z, W.fy, d, dt * 1000);   // MESIBAH_WALK_488: on a winding stair, along it
+        const hd = ent_walkSpiral(W.x, W.z, W.fy, d, dt * 1000);   // MESIBAH_WALK_488: on a winding stair, along it
         moved = ent_walkerMove(d);
         if (Number.isFinite(hd) && Number.isFinite(W.yaw)) { const dy = Math.atan2(Math.sin(hd - W.yaw), Math.cos(hd - W.yaw)); W.yaw += dy * (1 - Math.exp(-dt * 1000 / 160)); }
         if (moved < want * 0.2) {   // held against a face
@@ -2858,6 +2871,7 @@
     // וההליכה שזה עתה נדלקה נכבתה מיד, וצריך היה ללחוץ שוב. עכשיו זה נבדק מחדש ברגע ההדלקה
     if (on) { try { ent_idle.busyAt = -1e9; ent_idle.busy = false; } catch (_) {} }
     try { ent_walkLeavesBack(); } catch (_) {}   // WALK_LEAF_701
+    ent_wm.rail = ent_wm.railQ = null; try { for (const r7 of (ctx && ctx.shared && ctx.shared.walkRail) || []) r7.off(); } catch (_) {}   // WALK_RAIL_800
     if (ctx && ctx.shared && !ctx.shared.walkerAt) ctx.shared.walkerAt = () => (ent_wm.on ? [ent_wm.x, ent_wm.fy, ent_wm.z] : null);   // WALK_DOORS_800
     const p = camera.position, q = controls.target;
     // nothing of a move begun before (or kept while he walked) goes on after: the wheel's zoom, a lift, the arrows' glide, the controls' own
