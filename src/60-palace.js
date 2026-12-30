@@ -3843,7 +3843,7 @@
     // ===== 12. shared data: fly points, the switch, buttons, anchors, notes =====
     ctx.shared.flyPoints = ctx.shared.flyPoints || {};
     // SPEC 8; 1.0.1-L: the target over the terrace's middle and over the roofs (it was [103, -5, 520], inside the forest house)
-    ctx.shared.flyPoints.palace = { pos: [400, 170, 760], target: [103, 25, TCZ], walk: [104, 574, Math.PI, 9] };   // סריקה (E-009): ההליכה מכאן מתחילה על קרקע החצר, מדרום לבית יער הלבנון, ופניו אליו (עד כאן - על גגו, בגובה 20.5)
+    ctx.shared.flyPoints.palace = { pos: [400, 170, 760], target: [103, 25, TCZ], walk: [158, TCZ, -Math.PI / 2, -4] };   // סריקה (E-009): ההליכה מכאן מתחילה על קרקע החצר, ממזרח לבית יער הלבנון, ופניו אליו (עד כאן - על גגו, בגובה 20.5)
     ctx.shared.palaceLabels = palLabels;     // the palace labels (text, x, y, z, size) for the UI, if it wants them
     ctx.shared.palaceBounds = { x0: TX0, x1: TX1, z0: TZ0, z1: TZ1, floorY: Y };
     // 1.0.1 (FIXES E.2): the basis of the placement, in Hebrew, for the UI (palace INFO / "השלמות"); the sources are in the header comment
