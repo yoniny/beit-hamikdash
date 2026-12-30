@@ -539,6 +539,8 @@
       }
     };
     sea.position.set(placement.rashi.x, F, placement.rashi.z);
+    // WALK_HULL_800: הבקר לארבעת הצדדים (7.17 מן האמצע, 2.12 לכל צד), והים שעליהם - גם מתחתיו, בין הבקר, אין עוברים
+    tm_walkHull(ctx, sea, [[-7.3, 7.3, -2.25, 2.25, 0, 4.6], [-2.25, 2.25, -7.3, 7.3, 0, 4.6], [-5.3, 5.3, -5.3, 5.3, 0, 4.6]], [sea]);
     ctx.shared.seaPlacement = placement;
     ctx.shared.flyPoints = ctx.shared.flyPoints || {};
     ctx.shared.flyPoints.yam = placement.flyPoint();
@@ -587,6 +589,7 @@
       g.add(taps);
     }
     // 1.0.1-L (L.74): the label 8.2 above the floor (was 5.5) - in the block's middle it stood behind the front row's lavers (to y 7)
+    tm_walkHull(ctx, g, [[KX - 2, KX + 2, KZ - 2, KZ + 2, F, 4.6]]);   // WALK_HULL_800
     ctx.labels.push({ text: "כיור משה", x: KX, y: F + 8.2, z: KZ, size: 2.2 });
     // 1.0.1-L (L.74): its fly point, from the east along the aisle between the two rows of bases, over the ramp's lower part (its surface y 7 at this z): the laver in the middle, the bases on
     // either hand (model choice; rays checked headless)
@@ -1138,10 +1141,11 @@
       });
     }
 
+    tm_walkHull(ctx, g, rest.map(([x, z]) => [x - 2.1, x + 2.1, z - 2.1, z + 2.1, F, 4.6]), g.children.filter((o) => /^mechonot-/.test(o.name)));   // WALK_HULL_800
     // --- the moving base: the same parts as separate objects in one Group (the body never turns: only the group moves) ---
     const mg = new Group();
     mg.name = "mechona-moving";
-    mg.position.set(HX, F, HZ);
+    mg.position.set(HX, F, HZ); tm_walkHull(ctx, mg, [[-2.1, 2.1, -2.1, 2.1, 0, 4.6]]);   // WALK_HULL_800
     g.add(mg);
     const mk = (geo, mat, name, shadow) => {
       const m = new Mesh(geo, mat);
@@ -1162,6 +1166,7 @@
     }
     wheels.name = "mechona-wheels";
     swivels.name = "mechona-swivels";
+    mg.traverse((o) => { if (o.isMesh) o.userData.walkBarrier = true; });   // WALK_HULL_800
 
     // --- the demonstration (1.0.1-L, FIXES L.40; the user: "מה היה תפקידה של המכונה? תחפש, ודאי שתפקידה לא היה ללכת ולחזור סתם").
     // What the sources say the base was for:

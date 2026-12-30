@@ -2072,7 +2072,7 @@
     const kiyorG = new Group();   // the laver, its water and its twelve spouts - lifted, swung and lowered together
     g.add(kiyorG);
     const bowlG = new Group();    // the laver in its own frame (its foot at 0), scaled by the size
-    kiyorG.add(bowlG);
+    bowlG.name = "kiyorLaver"; kiyorG.add(bowlG);
     // KIYOR_CHALAMISH_A2 (the user, on picture 15: "נראה לא טוב" - to be as the booklet draws it, A-11 / B-02 / B-11 / B-22): a great
     // copper barrel with FACES (twelve - one to each spout), not a round pot; a band of round ribs under the shoulder, a domed lid with a
     // knob and a ring (the rope takes it there), the row of taps round it; it stands on a tall ribbed base - "חבית על גבי חבית". The
@@ -2206,7 +2206,7 @@
     // the base (KIYOR_CHALAMISH_A2): tall, ribbed and faced like a barrel - "חבית על גבי חבית" - its top holding the laver's foot; scaled
     // with the laver in x and z
     const kenPl = new Group(); kenPl.name = "kiyorBaseBlock"; g.add(kenPl);   // KIYOR_PLACE_470: the stone block under the base (relayout)
-    const kenG = new Group();
+    const kenG = new Group(); kenG.name = "kiyorKen";   // WALK_VESSEL_800
     kenG.position.set(KX, F, KZK);   // (relayout moves it: KIYOR_PLACE_470)
     g.add(kenG);
     {
@@ -2792,7 +2792,8 @@
     slaughterG.name = "slaughter-place";
     g.add(slaughterG);
     const colXs = [43.5, 49, 54.5, 60];
-    const tbl2 = new Group();   // 1.9.2: the eight tables in two rows (the Ra'avyah's and the Gra's single row has its own, below)
+    const tbl2 = new Group(); tbl2.name = "slaughterTables";   // (WALK_VESSEL_800)
+    // 1.9.2: the eight tables in two rows (the Ra'avyah's and the Gra's single row has its own, below)
     slaughterG.add(tbl2);
     {
       const slab = tm_vkTop(2, 0.25, 1.5).translate(0, 0.75, 0), leg = tm_vkLeg(0.75, 0.115);   // VESSEL_KIT_702: שפה מכוירת ורגליים חרוטות; המידות - כמו שהיו
@@ -3049,7 +3050,7 @@
     {
       const silver = tm_silver();   // SILVER_SEEN_702: עד כאן שולחן הכסף נראה שחור (מראה של שמים כהים)
       const TW = 1.2, TD = 1.6, LEG = 1.25, TT = 0.25;
-      const tabG = new Group(); rampG.add(tabG);   // TABLES_TOS_441: the two tables in a group of their own (moved in Tosafot's reading, below)
+      const tabG = new Group(); tabG.name = "rampTables"; rampG.add(tabG);   // TABLES_TOS_441: the two tables in a group of their own (moved in Tosafot's reading, below)
       const mkTable = (mat, tx, tz) => {   // VESSEL_KIT_702
         const P7 = [tm_vkTop(TW, TT, TD).translate(0, LEG, 0)];
         for (const lx of [-1, 1]) for (const lz of [-1, 1]) P7.push(tm_vkLeg(LEG, 0.105).translate(lx * (TW / 2 - 0.16), 0, lz * (TD / 2 - 0.16)));

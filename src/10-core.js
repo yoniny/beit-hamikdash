@@ -511,6 +511,8 @@
   //@@include kine
   //@@include city-kit
   //@@include house-open
+  //@@include walk-hull
+  //@@include walk-curtain
   //@@include tent-kit
   //@@include rock-kit
   //@@include fall-kit

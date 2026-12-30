@@ -213,6 +213,7 @@
       // TIMBER_702 (shared/frag/timber-kit.js): דלת ארז - לוחות, צירים ומסמרים; דלת מצופה נחושת - טסים מרוקעים. ההופכי - סיבוב, ולא שיקוף (שני פני הכנף שווים)
       { const wd = !!(doorMat.userData && doorMat.userData.wood), DR = tm_doorDress(pw, doorH, lt, wd ? "wood" : "metal"); for (const [q, m] of [[DR.body, doorMat], [DR.trim, wd ? tm_chestMetal() : doorMat]]) if (q) { q.translate(0.05, 0, 0); if (axis === "x") { if (s > 0) q.rotateY(Math.PI); } else q.rotateY(s > 0 ? Math.PI / 2 : -Math.PI / 2); const e = new Mesh(q, m); e.castShadow = false; e.receiveShadow = true; e.userData.noPick = true; leaf.add(e); tr(e); } }
       leaf.rotation.y = s * ajar * inward;
+      tm_walkLeaf(leaf, 0, s * 1.5 * inward);   // WALK_DOORS_800
       leaf.userData.tmLeaf = true;   // GATES_HOUR_487: the hour shuts it (rotation 0) at night - 30-courts.js, 90-entry.js
       parent.add(leaf);
       leaves.push(leaf);
@@ -774,7 +775,7 @@
           leaf.userData.walkDoor = true;   // WALK_DOOR_480
           leaf.position.set(cx - LK.DOOR_W / 2 + 0.05, WC.y + 0.2, zFront);
           tm_leafPlanks(H2.box(leaf, LK.DOOR_W - 0.2, LK.DOOR_H - 0.3, 0.15, doorMat, (LK.DOOR_W - 0.2) / 2, 0, 0), 1);   // PLANK_DOOR_702
-          leaf.rotation.y = -s * 1.22;
+          leaf.rotation.y = -s * 1.22; tm_walkLeaf(leaf, 0, -s * 1.5);   // WALK_DOORS_800
           g.add(leaf);
           try { fillLishka((s < 0 ? "n" : "s") + (cx < (LK.X[0] + LK.X[1]) / 2 ? "w" : "e"), cx, s, WC.y + 0.01); } catch (e) { console.warn("[mount] lishka contents:", e && e.message); }   // LISHKOT_503
         }

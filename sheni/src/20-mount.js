@@ -277,7 +277,7 @@
           leaf.position.set(gx, 0, gz + s * 5);
           tr(H2.box(leaf, 0.4, doorH, pw, doorMat, 0, 0, -s * (pw / 2 + 0.05)));
         }
-        leaf.rotation.y = s * ajar * inward;
+        leaf.rotation.y = s * ajar * inward; tm_walkLeaf(leaf, 0, s * 1.5 * inward);   // WALK_DOORS_800
         g.add(leaf);
       }
     }
@@ -1142,7 +1142,7 @@
         const leaf = new Mesh(geo, M2.gateGold);
         leaf.position.set(sd * 5, 0.15, 2);
         leaf.rotation.y = sd < 0 ? -0.3 : Math.PI + 0.3;   // a little ajar into the Mount, so that their slanted heads are seen from outside ("טדי מן הצפון, לא היה משמש כלום", Middot 1:3); the other gates' leaves stand wide open
-        leaf.castShadow = leaf.receiveShadow = true;
+        leaf.castShadow = leaf.receiveShadow = true; tm_walkLeaf(leaf, sd < 0 ? 0 : Math.PI, sd < 0 ? -1.5 : Math.PI + 1.5);   // WALK_DOORS_800
         grp.add(leaf);
       }
       grp.position.set(55, 0, CO.harN);

@@ -2938,6 +2938,7 @@
         vg.add(flap);
         parts.curtain.push(flap);
         flap.userData.walkDoor = true;   // DEVIR_WALK_603
+        parts.walkCurtain = tm_walkCurtain(vg, { par, flap, mats: parochetMats, W: pent ? 6.9 : INT_DEVIR_CLEAR, H: PAR_BEND0, rise, run, x: XW + 0.06, y: F });   // WALK_CURTAIN_800
       }
       // 1.0.1-K (K.5): its weave from world positions (the heichal face u = -z, the devir face u = z, v = y - 12): the same for both readings,
       // symmetric about the doorway's middle, and continued by the swellings of the staffs (below)
@@ -2970,6 +2971,9 @@
       }
     };
     ctx.shared.devirDoor.set("pent");
+    (ctx.shared.walkSwing || (ctx.shared.walkSwing = [])).push({ x: XW + 0.06, z: 0, nx: 1, nz: 0, half: 3, R: 7, y0: F - 2, y1: F + 12, pose: (k) => { const P7 = ctx.shared.devirDoor.parts(); if (P7 && P7.walkCurtain) P7.walkCurtain.pose(k);
+      const up = k > 0.002, SW = ctx.shared.arkParts && ctx.shared.arkParts.swell || []; for (const b of SW) if (up !== !!b.userData.walkOff) { b.userData.walkOff = up; if (up) { b.userData.walkVis = b.visible; b.visible = false; } else b.visible = b.userData.walkVis !== false; } } });   // (בליטות הבדים - חלק מן הבד)
+      // WALK_CURTAIN_800
     // 1.3.3: "הפותות" (7:50) - Rashi's keys (the default) or the pivots / their sockets (the gold pivots, always built)
     ctx.shared.potot = {
       current: "rashi", keys: ["rashi", "pivots"],

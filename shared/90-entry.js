@@ -711,6 +711,7 @@
     const B = ent_solBox || (ent_solBox = { m: new Map(), box: new Box3() }); B.m.clear(); B.box.min.set(ent_wm.x - 48, -1e5, ent_wm.z - 48); B.box.max.set(ent_wm.x + 48, 1e5, ent_wm.z + 48);
     ent_solN = Number.isFinite(ent_wm.x + ent_wm.z) ? B : null;
   }
+  var WALK_VESSEL = /^(?:yam$|mechon|kiyor(?:BaseBlock|Crane|Ken|Laver)|slaughter(?:Layout|Tables|Pillars)|rampTables|ulamTable|ulam-table|sanhedrinSeat|woodPiles|sack$|salt(?:Heap|Sack)|kohenBed|(?:king|pharaoh)(?:Bed|Couch|Chest|Chair|Furniture)|throne)/;
   function ent_solidsAll(withCut) {
     const now = performance.now();
     if (now - ent_sol.t > 1000 || now < ent_sol.t) {   // CLOCK_BACK_800
@@ -720,7 +721,11 @@
         const list = ctx && ctx[k];
         if (Array.isArray(list)) for (const m of list) if (m) cut.add(m);
       }
-      const walk = (o, off, dr) => {
+      const walk = (o, off, dr, vs) => {
+        // WALK_VESSEL_800 (יוני, 30.12.2026, 02:12: ״במצב הליכה הוא מטפס מעל הים - צריך לחסום אותו לגמרי״): על כלי המקדש ועל רהיטים אין עולים ואין מדלגים מעליהם - הים, המכונות והכיורות, הכיור
+        // ומכונתו, שולחנות בית המטבחיים והננסין, השולחנות שבמערב הכבש ובאולם, כיסאות הסנהדרין, ערמות העצים, השקים, והמיטות. לפי שם הקבוצה או הגוף: כל מה שתחתיו - מחסום (walkBarrier)
+        if (!vs && o.name && WALK_VESSEL.test(o.name)) vs = true;
+        if (vs && o.isMesh && !o.userData.walkBarrier) o.userData.walkBarrier = true;
         if (o.name === "tm-kk-cloud" || o.name === "tm-measure") return;
         if (o.userData && o.userData.noPickTree) return;   // NOPICK_TREE_470: a demonstration's figures and props, all of them (Second Temple: the morning order's world)
         if (o.visible === false) {
@@ -740,7 +745,7 @@
         // userData.walkFloor stays out of every list but the walk's floor (ent_solids("floor")).
         if (o.isMesh && o.userData.noPick && o.userData.walkFloor && !off) {
           const m = Array.isArray(o.material) ? o.material[0] : o.material;
-          if (m && m.visible !== false) { floor.push(o); walkOnly.push(o); }   // WALK_EYE_484: walkOnly - these alone
+          if (m && m.visible !== false) { floor.push(o); if (!o.userData.walkHull) walkOnly.push(o); }   // WALK_EYE_484: walkOnly - these alone; WALK_HULL_800: גוף חוסם סביב כלי אינו עוצר את המצלמה
         }
         if (o.isMesh && !o.userData.noPick && !(o.geometry && o.geometry.type === "BoxGeometry" && o.scale.x > 1000)) {
           const m = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -760,9 +765,9 @@
             if (!off && (!thin || o.userData.tmPass || o.userData.fade)) (dr ? door : floor).push(o);   // WALK_DOOR_480
           }
         }
-        for (const c of o.children) walk(c, off, dr);
+        for (const c of o.children) walk(c, off, dr, vs);
       };
-      walk(scene, false, false);
+      walk(scene, false, false, false);
       ent_sol.all = all;
       ent_sol.roof = roof;
       ent_sol.floor = floor;
@@ -1948,7 +1953,7 @@
   var ent_wl = { units: null, t: -1e9, off: [], lx: NaN, lz: NaN, m: new Matrix4(), v: new Vector3(), b: new Box3() };
   var ent_wlSeen = (h) => !(h && h.object && h.object.userData && h.object.userData.wlOff);
   function ent_walkLeafShow(u, on) { u.o.visible = on; u.o.traverse((o) => { if (o.isMesh) o.userData.wlOff = !on; }); }
-  function ent_walkLeavesBack() { for (const u of ent_wl.off) ent_walkLeafShow(u, true); ent_wl.off.length = 0; ent_wl.units = null; ent_wl.t = -1e9; ent_wl.lx = ent_wl.lz = NaN; }
+  function ent_walkLeavesBack() { ent_walkDoorsBack(); for (const u of ent_wl.off) ent_walkLeafShow(u, true); ent_wl.off.length = 0; ent_wl.units = null; ent_wl.t = -1e9; ent_wl.lx = ent_wl.lz = NaN; }
   function ent_walkLeaves() {
     const L = ent_wl, W = ent_wm, now = performance.now();
     if (!L.units || now - L.t > 6000 || now < L.t) {   // הכנפיים: כל ילד של קבוצת דלתות, או הכנף עצמה; התיבה - במסגרת של הכנף, ולכן נכונה בכל זווית
@@ -1979,7 +1984,53 @@
     const ux = dx / d, uz = dz / d;
     for (const u of L.units) {
       if (u.o.visible === false || dist(u, W.x, W.z) > 2.2) continue;
-      for (const t of [0, 0.5, 1, 1.5]) if (dist(u, W.x + ux * t, W.z + uz * t) < 0.34) { ent_walkLeafShow(u, false); L.off.push(u); break; }
+      for (const t of u.o.userData.wd || u.o.parent && u.o.parent.userData.wd ? [0] : [0, 0.5, 1, 1.5]) if (dist(u, W.x + ux * t, W.z + uz * t) < 0.34) { ent_walkLeafShow(u, false); L.off.push(u); break; }
+    }
+  }
+  // ===== WALK_DOORS_800 (יוני, 30.12.2026, 01:15: ״מצב הליכה, כל דלת שהוא עובר שתיפתח״). עד כאן כנף שההולך הלך אליה נעלמה לרגע וחזרה (WALK_LEAF_701). עכשיו היא נפתחת לפניו על צירה עד
+  // הסוף, ונסגרת אל מקומה (סגורה, או פתוחה מעט - כפי שהמודל מציג אותה באותה שעה) אחרי שהוא, וגם העין שמאחוריו, עברו. הכנפיים: userData.wd (walk-hull.js tm_walkLeaf); מה שאינו כנף
+  // על ציר (השער הגדול, פרוכת): ctx.shared.walkSwing - [{ x, z, nx, nz, half, R, y0, y1, pose(k) }]. המרחקים והזמנים - בחירת מודל
+  var ent_wd = { L: null, t: -1e9, x: NaN, z: NaN };
+  function ent_walkDoorUnits() {
+    const out = [], v = new Vector3(), w = new Vector3(), b = new Box3(), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0);
+    for (const o of tm_walkLeaf.all) {
+      const d = o.userData && o.userData.wd; if (!d || !o.parent) continue;
+      b.makeEmpty(); o.updateWorldMatrix(true, true); m.copy(o.matrixWorld).invert();
+      o.traverse((c) => { if (c.isMesh && c.geometry && !c.isInstancedMesh) { if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); b.union(new Box3().copy(c.geometry.boundingBox).applyMatrix4(new Matrix4().multiplyMatrices(m, c.matrixWorld))); } });
+      if (b.isEmpty()) continue;
+      const h = d.h || [0, 0], ax = b.max.x - b.min.x >= b.max.z - b.min.z, lo = (ax ? b.min.x : b.min.z) - (ax ? h[0] : h[1]), hi = (ax ? b.max.x : b.max.z) - (ax ? h[0] : h[1]), dir = Math.abs(hi) >= Math.abs(lo) ? 1 : -1, len = Math.max(Math.abs(lo), Math.abs(hi));
+      const P = o.parent.matrixWorld; v.set(h[0], 0, h[1]).applyAxisAngle(up, o.rotation.y).add(o.position); const hp = [v.x, v.z]; v.set(h[0], 0, h[1]).applyMatrix4(o.matrixWorld);   // הציר: במספרי ההורה; ובעולם - כפי שהוא מוצג (גם אחרי ההזזה של 58-warp.js)
+      w.set(ax ? dir : 0, 0, ax ? 0 : dir).applyAxisAngle(up, d.s).transformDirection(P);
+      out.push({ o, d, h, hp, k: 0, base: 0, put: null, x: v.x, z: v.z, sx: w.x, sz: w.z, nx: -w.z, nz: w.x, len, wide: len, R: Math.max(4.6, len + 3), y0: v.y + b.min.y, y1: v.y + b.max.y });
+    }
+    // שתי כנפיים של פתח אחד: הציר האחד מול האחר - הפתח כולו שלהן
+    for (const u of out) for (const p of out) { if (p === u || u.wide > u.len || Math.abs(p.y0 - u.y0) > 1 || Math.abs(p.len - u.len) > 0.4) continue; const dx = p.x - u.x, dz = p.z - u.z, a = dx * u.sx + dz * u.sz; if (a > 1.6 * u.len && a < 2.5 * u.len && Math.abs(dx * u.nx + dz * u.nz) < 0.4 && u.sx * p.sx + u.sz * p.sz < -0.9) u.wide = a; }
+    for (const s of (ctx.shared && ctx.shared.walkSwing) || []) out.push({ sp: s, k: 0, x: s.x - s.nz * s.half, z: s.z + s.nx * s.half, sx: s.nz, sz: -s.nx, nx: s.nx, nz: s.nz, len: s.half, wide: 2 * s.half, R: s.R, y0: s.y0, y1: s.y1 });
+    return out;
+  }
+  function ent_walkDoorPose(u) {
+    const e = u.k * u.k * (3 - 2 * u.k);
+    if (u.sp) { u.sp.pose(e); return; }
+    const o = u.o; if (u.put === null || Math.abs(o.rotation.y - u.put) > 1e-6) u.base = o.rotation.y;   // הזווית שהמודל נתן (גם כשהשעה הזיזה את הכנף בינתיים)
+    const a = u.k > 0 ? u.base + (u.d.o - u.base) * e : u.base; o.rotation.y = a; u.put = u.k > 0 ? a : null;
+    if (u.d.h) { const c = Math.cos(a), s = Math.sin(a); o.position.x = u.hp[0] - (u.h[0] * c + u.h[1] * s); o.position.z = u.hp[1] - (-u.h[0] * s + u.h[1] * c); }
+  }
+  function ent_walkDoorsBack() { const D = ent_wd; for (const u of D.L || []) if (u.k > 0) { u.k = 0; try { ent_walkDoorPose(u); } catch (_) {} } D.L = null; D.t = -1e9; D.x = D.z = NaN; }
+  function ent_walkerDoors(dt) {
+    const D = ent_wd, W = ent_wm, now = performance.now(), cp = camera.position;
+    if (!D.L || Math.abs(now - D.t) > 9000 && !D.L.some((u) => u.k > 0)) { D.t = now; D.L = ent_walkDoorUnits(); }
+    let vx = W.x - D.x, vz = W.z - D.z; const vl = Math.hypot(vx, vz), mv = vl > 1e-4 && vl < 8; if (mv) { vx /= vl; vz /= vl; } D.x = W.x; D.z = W.z;
+    for (const u of D.L) {
+      const dx = W.x - u.x, dz = W.z - u.z; if (u.k === 0 && (dx * dx + dz * dz > (u.R + u.wide) * (u.R + u.wide) || !mv)) continue;
+      const a = dx * u.sx + dz * u.sz, b = dx * u.nx + dz * u.nz, ab = Math.abs(b), lv = W.fy > u.y0 - 2.4 && W.fy < u.y1 - 0.6; let want = 0;
+      if (lv && a > -0.9 && a < u.wide + 0.9 && (ab < 2.2 || ab < u.R && (u.k > 0 || (vx * u.nx + vz * u.nz) * (b > 0 ? -1 : 1) > 0.3))) want = 1;
+      else if (u.k > 0 && lv) {
+        if (ab < u.len + 0.6 && a > -2 && a < u.wide + 2) want = 1;
+        else if (W.view === "third") { const cx = cp.x - u.x, cz = cp.z - u.z, cb = cx * u.nx + cz * u.nz; if (cb * b < 0 || Math.abs(cb) < 1.2) { const ca = cx * u.sx + cz * u.sz, at = a + (ca - a) * (b / (b - cb || 1e-6)); if (at > -0.6 && at < u.wide + 0.6 && ab < 22) want = 1; } }   // העין עוד לא עברה
+      }
+      if (want && u.k === 0 && u.o) { let vis = true; for (let p = u.o; p; p = p.parent) if (p.visible === false) { vis = false; break; } if (!vis) continue; }
+      const k = want ? Math.min(1, u.k + dt / (W.run ? 0.32 : 0.52)) : Math.max(0, u.k - dt / 0.9);
+      if (k !== u.k) { u.k = k; ent_walkDoorPose(u); }
     }
   }
   function ent_walkerDir(out, pitch) { const cp = Math.cos(pitch || 0); return out.set(Math.sin(ent_wm.yaw) * cp, Math.sin(pitch || 0), Math.cos(ent_wm.yaw) * cp); }
@@ -2731,6 +2782,7 @@
       else g.rotation.z = sw * 0.04;   // WALKER_LEVI_471: one figure - a slight sway from side to side with each step
       W.cone.rotation.x = -W.pitch;
     }
+    try { ent_walkerDoors(dt); } catch (_) {}   // WALK_DOORS_800
     try { ent_walkLeaves(); } catch (_) {}   // WALK_LEAF_701
     ent_walkerCam(false);
     if (moved > 0 || turn) cam_decideSoon(400);
@@ -2798,6 +2850,7 @@
     // וההליכה שזה עתה נדלקה נכבתה מיד, וצריך היה ללחוץ שוב. עכשיו זה נבדק מחדש ברגע ההדלקה
     if (on) { try { ent_idle.busyAt = -1e9; ent_idle.busy = false; } catch (_) {} }
     try { ent_walkLeavesBack(); } catch (_) {}   // WALK_LEAF_701
+    if (ctx && ctx.shared && !ctx.shared.walkerAt) ctx.shared.walkerAt = () => (ent_wm.on ? [ent_wm.x, ent_wm.fy, ent_wm.z] : null);   // WALK_DOORS_800
     const p = camera.position, q = controls.target;
     // nothing of a move begun before (or kept while he walked) goes on after: the wheel's zoom, a lift, the arrows' glide, the controls' own
     try { ent_zoom.pending = 0; ent_zoom.held = false; } catch (_) {}

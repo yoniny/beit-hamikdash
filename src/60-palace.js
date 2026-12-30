@@ -1293,7 +1293,7 @@
           leaf2.position.set(gx, y, gz + s * w / 2);
           tm_leafPlanks(H.box(leaf2, 0.3, h, pw, mat, 0, 0, -s * (pw / 2 + 0.04)), -s);
         }
-        leaf2.rotation.y = s * ajar * swing;
+        leaf2.rotation.y = s * ajar * swing; tm_walkLeaf(leaf2, 0, s * 1.5 * swing);   // WALK_DOORS_800
         parent.add(leaf2);
       }
     };

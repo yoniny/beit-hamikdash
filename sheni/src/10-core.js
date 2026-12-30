@@ -518,6 +518,7 @@
   //@@include kine
   //@@include city-kit
   //@@include house-open
+  //@@include walk-hull
   //@@include walk-parochet
   //@@include rock-kit
   //@@include fall-kit
@@ -678,6 +679,7 @@
       leaf.position.set(s * width / 2, 0.06, inset * inward);
       leaf.rotation.y = s < 0 ? -open * inward : Math.PI + open * inward;   // the left leaf swings one way, the right the other, both inward
       leaf.castShadow = leaf.receiveShadow = true;
+      tm_walkLeaf(leaf, s < 0 ? 0 : Math.PI, s < 0 ? -1.5 * inward : Math.PI + 1.5 * inward);   // WALK_DOORS_800
       if (dress && trim) { const tr = new Mesh(trim, trimMat || mat); tr.castShadow = tr.receiveShadow = true; leaf.add(tr); }   // NIKANOR_702: פיתוחים מחומר משלהם. (פס הנחושת השטוח שהיה באמצע כל כנף ירד: מאז TIMBER_702 הלוחות המורמים כיסו אותו, ומה שנשאר ממנו נראה כפסים אדומים)
       grp.add(leaf);
     }

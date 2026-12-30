@@ -1502,7 +1502,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
           m.updateWorldMatrix(true, false); hangB.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
           const d = m.userData.hang; hangB.getCenter(hangP); hangB.getSize(hideSz); hangP.x += d[0] * (hideSz.x / 2 + 0.3); hangP.y += d[1] * (hideSz.y / 2 + 0.3); hangP.z += d[2] * (hideSz.z / 2 + 0.3);
-          for (const w of [...OCCL, ...hideList()]) { if (w === m || !w.geometry || !hideShown(w)) continue; if (!w.geometry.boundingBox) w.geometry.computeBoundingBox(); hangW.copy(w.geometry.boundingBox).applyMatrix4(w.matrixWorld).expandByScalar(0.12); if (hangW.containsPoint(hangP)) q.L.push(w); }
+          for (const w of [...OCCL, ...hideList()]) { if (w === m || !w.geometry || w.userData.hang) continue; if (!w.geometry.boundingBox) w.geometry.computeBoundingBox(); hangW.copy(w.geometry.boundingBox).applyMatrix4(w.matrixWorld).expandByScalar(0.12); if (hangW.containsPoint(hangP)) q.L.push(w); }
           return q.L;
         };
         const hideStart = (m) => {
@@ -1649,7 +1649,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               }
             }
             { const HG = ctx.shared.wallHang;   // HANG_800
-              if (HG && !fadeSkip && (blocked.size || hideBlocked.size)) for (const m of HG) if (hideShown(m) && hangWalls(m, t).some((w) => blocked.has(w) || hideBlocked.has(w))) hideBlocked.add(m); }
+              // וכשהכותל עצמו הוסר (מבט אל תוך הלשכה, או מתג) - גם מה שבולט ממנו מוסר איתו, וחוזר איתו
+              if (HG) for (const m of HG) { const L7 = hangWalls(m, t), off = L7.length > 0 && !L7.some(hideShown); if (off !== !!m.userData.hangOff) { m.userData.hangOff = off; m.visible = !off; } }
+              if (HG && !fadeSkip && (blocked.size || hideBlocked.size)) for (const m of HG) if (hideShown(m) && hangWalls(m, t).some((w) => hideShown(w) && (blocked.has(w) || hideBlocked.has(w)))) hideBlocked.add(m); }
             // HANG_800: ומה שמורכב על גוף שנעשה שקוף (קורות הרוחב, המסמרים והטבעת של דלת) - שקוף איתו. עד כאן הם נשארו באוויר לבדם (לשכת המלח)
             for (const S7 of [blocked, hideBlocked]) for (const m of [...S7]) if (m.children.length) m.traverse((c) => { if (c !== m && c.isMesh && c.material && !blocked.has(c)) hideBlocked.add(c); });
             for (const m of OCCL) m.userData.fade.tgt = blocked.has(m) ? UI_FADE_OPACITY : 1;
@@ -4415,6 +4417,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         "הכותל המערבי — הדגשה בצבע צף": "מדליקים, והכותל המערבי נצבע לשלושים שניות בצבע בולט, לפי השיטה שנבחרה בתפריט. כך רואים מיד היכן הוא.\nאחר כך הצבע נכבה מעצמו. אפשר גם לכבות מיד.",
         "גוון אבן עתיקה": "דלוק: החומות והלשכות בגוון חם, כאבן ישנה. האולם, ההיכל וקודש הקדשים נשארים בהירים.\nכבוי: כל האבנים בהירות.\nזהו צבע בלבד. המידות והצורה אינן משתנות.",
         "קולות בהדגמות": "דלוק: שומעים את קולות ההדגמות: תקיעות, מים, שערים וצעדים. וכן את הקולות שב״יום ולילה״.\nכבוי: הכול בשקט.",
+        "ירושלים — בתים ורחובות": "דלוק: רואים את בתי ירושלים ואת רחובותיה, ובמצב הליכה נכנסים אליהם.\nכבוי: בלי הבתים, והתנועה מהירה יותר.",
         "אור חם וקרני שמש": "דלוק: מחוץ לבית אור השמש חם ורך יותר, וסביב השמש נראות קרני אור.\nכבוי: אור יום רגיל.\nבתוך ההיכל האור אינו משתנה בשני המצבים.",
         "איכות גבוהה: צל רך בפינות": "דלוק: בכל פינה, חיבור ותחתית של קיר נוסף צל עדין, והתמונה עמוקה יותר.\nכבוי: בלי הצל הזה, והתנועה מהירה יותר.\nאם התנועה נעשית איטית, כדאי לכבות.",
         "אור חוזר מהקירות (כבד מאוד)": "דלוק: האור פוגע בקירות ובזהב, וחוזר אל מה שסביבם.\nכבוי: אור ישיר בלבד.\nזהו המתג הכבד ביותר. הוא מתאים רק למחשב עם כרטיס מסך חזק.",

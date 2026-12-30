@@ -598,7 +598,7 @@
         const pw = w / 2 - 0.06;
         leaf.position.set(dx + s * w / 2, AZ, dz);
         tm_leafPlanks(H2.box(leaf, pw, 8.8, 0.25, M2.cedar, -s * (pw / 2 + 0.03), 0, 0), -s);   // PLANK_DOOR_702
-        leaf.rotation.y = s * 0.5 * inward;
+        leaf.rotation.y = s * 0.5 * inward; tm_walkLeaf(leaf, 0, s * 1.5 * inward);   // WALK_DOORS_800
         g.add(leaf);
       }
       // the roof: a stone slab (y 28..29) around the lantern opening (x 53..65, z -70.75..-64.25 - over the line of the wall) with a

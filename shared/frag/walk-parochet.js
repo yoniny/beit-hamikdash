@@ -19,7 +19,7 @@
         return go(Math.max(-0.4, Math.min(0.4, (xm - x) * 3)), dz);
       }
       st.lead = 0; const p = x >= A.x ? A : B, dir = x >= p.x ? -1 : 1, gap = Math.abs(x - p.x);   // לפני הפרוכת, או אחריה
-      if (st.out && st.out.x === p.x && gap < 1.9 && d.x * dir < 0) return go(-dir, 0);   // יצא זה עתה: ממשיך ישר עד שפניו פונים עם הדרך
+      if (st.out && st.out.x === p.x && gap < 3.2 && d.x * dir < 0) return go(-dir, 0);   // יצא זה עתה: ממשיך ישר עד שפניו פונים עם הדרך
       st.out = null;
       if (st.to === p.x && gap < M + 0.35 && d.x * dir > -0.5 * len && (Math.abs(z - p.z) <= SLOT || d.z * (p.z - z) > -0.3 * len * Math.abs(p.z - z))) return cross(p, dir);   // כבר בדרך אל הפתח: ממשיך, גם כשפניו כבר פונים לאורך הפרוכת
       st.to = null;

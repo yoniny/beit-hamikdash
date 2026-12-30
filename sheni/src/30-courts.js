@@ -1335,7 +1335,7 @@
           H2.wall(g, { axis: "z", length: HS * 2 - T * 2, height: HH, thickness: T, mat: M2.stoneLight, cx: px + (HS - T / 2), cz: pz, y: Y0, openings: [{ center: 0, width: 1.8, height: 5 }] });
           const lf = H2.box(g, 0.14, 4.9, 1.7, M2.cedar, 0, Y0, 0), hx = px + HS - T - 0.08, hz = pz - 0.9, a = 1.0;   // the leaf, hinged at the north jamb
           lf.position.x = hx - Math.sin(a) * 0.85; lf.position.z = hz + Math.cos(a) * 0.85; lf.rotation.y = -a;   ctx2.lishkotCut.push(lf);   // LEAF_CUT_420: with the roofs open the leaf is lifted too (seen from above it hid the floor)
-          lf.userData.walkDoor = true; tm_leafPlanks(lf, 1);   // WALK_DOOR_480   // PLANK_DOOR_702
+          tm_walkLeaf(lf, 0, -1.5, [0, -0.85]); tm_leafPlanks(lf, 1);   // WALK_DOOR_480   // PLANK_DOOR_702
           // SHAVED_METZORA_603 (יוני, 14.12.2026: ״המצורעים תוסיף מצורע מגולח. כל האלמנטים שקשורים״): ״והיה ביום השביעי יגלח את־כל־שערו
           // את־ראשו ואת־זקנו ואת גבת עיניו ואת־כל־שערו יגלח וכבס את־בגדיו ורחץ את־בשרו במים וטהר״ (ויקרא יד, ט; 3:389) - אדם מגולח, בבגד
           // לבן (״וכבס את־בגדיו״), עומד לפני בית הטבילה, פניו אליו. מקומו ולבושו - בחירת מודל
@@ -2069,59 +2069,38 @@
     }
     const leafGeo = H2.uvWorldBox(new BoxGeometry(0.35, 19, 4.9), 0.35, 19, 4.9);
     leafGeo.translate(0, 9.5, 2.45);
-    const Lm = [];
-    const leaf = (x, y, z, a) => {
-      const m = new Matrix4().makeRotationY(a);
-      m.setPosition(x, y, z);
-      Lm.push(m);
-    };
     // 1.9.3: until now twelve more leaves stood here at x -40, 0 and 40 - where the court's gates were before 1.3.0 - buried in the
     // solid walls, and showed as ghost doors whenever a wall faded before the camera; they are gone. The four leaves of Josephus' side
     // gates of the women's court were in the walls too in Chazal's reading (the default): now they are in his layer (eznJ), below
     // GATE_K (fix-k, 23.11.2026; the coordinator, after the ox's walk of the first fruits: the two leaves stood 0.3 off shut - a gap of 0.64
     // amah between them, and every procession walked through them): open as the court's other gates (open 1.1), the way 5.6 amot wide
-    leaf(228.5, 6, -5, -1.1);
-    leaf(228.5, 6, 5, Math.PI + 1.1);
-    const goldLeaves = new InstancedMesh(leafGeo, goldDoor, Lm.length);
-    Lm.forEach((m, i) => goldLeaves.setMatrixAt(i, m));
-    goldLeaves.instanceMatrix.needsUpdate = true;
-    goldLeaves.castShadow = goldLeaves.receiveShadow = true;
-    goldLeaves.userData.walkDoor = true;   // WALK_DOOR_480
-    g.add(goldLeaves);
+    // WALK_DOORS_800: כל כנף גוף משלה (עד כאן עותקים בגוף אחד), כדי שתיפתח לבדה לפני ההולך. rows: [x, y, z, פתוחה, סגורה]
+    const swingLeaves = (rows, par) => rows.map(([x, y, z, ao, as]) => { const m = new Mesh(leafGeo, goldDoor); m.position.set(x, y, z); m.rotation.y = ao; m.castShadow = m.receiveShadow = true; par.add(m); return tm_walkLeaf(m, as, as + Math.sign(ao - as) * 1.5); });
+    const GOLD_ROWS = [[228.5, 6, -5, -1.1, 0], [228.5, 6, 5, Math.PI + 1.1, Math.PI]], goldLeaves = swingLeaves(GOLD_ROWS, g);
     let jLeaves = null;
     const J_ROWS = [[156, -67.5, HP - 0.35, HP], [166, -67.5, -HP + 0.35, -HP], [156, 67.5, HP + 0.35, HP], [166, 67.5, -HP - 0.35, -HP]];   // [x, z, open, shut]
-    {
-      const Jm = [];
-      for (const [x, z, a] of J_ROWS) { const m = new Matrix4().makeRotationY(a); m.setPosition(x, 6, z); Jm.push(m); }
-      jLeaves = new InstancedMesh(leafGeo, goldDoor, Jm.length);
-      Jm.forEach((m, i) => jLeaves.setMatrixAt(i, m));
-      jLeaves.instanceMatrix.needsUpdate = true;
-      jLeaves.castShadow = jLeaves.receiveShadow = true;
-      jLeaves.userData.walkDoor = true;   // WALK_DOOR_480
-      eznJ.add(jLeaves);
-    }
+    jLeaves = swingLeaves(J_ROWS.map(([x, z, ao, as]) => [x, 6, z, ao, as]), eznJ);
     // GATES_HOUR_487 (90-entry.js; the user's "מאושר", 8.12.2026 01:07): what the hour shuts in this house - every gate drawn with leaves
     // (10-core.js doors, userData.tmDoors - as the lotteries' night, 55-payis.js, finds them), the women's court's eastern gate and
     // Josephus' side gates (the instanced leaves above), and the great gate of the heichal (50-heichal.js greatGate.pose, while its own
     // demonstration does not run). Yachin on Tamid 1:1 (818:54): no gate before the great gate - it at 5:40 (the event "פתיחת השער
     // הגדול"), all the others at 5:42 (a model choice: two minutes after it).
     (ctx2.shared.gateCollectors || (ctx2.shared.gateCollectors = [])).push(() => {
-      const out = [], AT = 5.7, m4 = new Matrix4();
+      const out = [], AT = 5.7;
       ctx2.scene.traverse((o) => {
         if (!o.userData || !o.userData.tmDoors || o.children.length < 2) return;
         const a0 = o.children[0].rotation.y, a1 = o.children[1].rotation.y;
         out.push({ at: AT, pose: (t) => { o.children[0].rotation.y = a0 * t; o.children[1].rotation.y = Math.PI + (a1 - Math.PI) * t; } });
       });
-      const inst = (im, rows) => ({ at: AT, pose: (t) => {
-        rows.forEach(([x, y, z, ao, as], i) => { m4.makeRotationY(as + (ao - as) * t); m4.setPosition(x, y, z); im.setMatrixAt(i, m4); });
-        im.instanceMatrix.needsUpdate = true;
-      } });
-      out.push(inst(goldLeaves, [[228.5, 6, -5, -1.1, 0], [228.5, 6, 5, Math.PI + 1.1, Math.PI]]));
+      const inst = (im, rows) => ({ at: AT, pose: (t) => { rows.forEach(([, , , ao, as], i) => { im[i].rotation.y = as + (ao - as) * t; }); } });
+      out.push(inst(goldLeaves, GOLD_ROWS));
       if (jLeaves) out.push(inst(jLeaves, J_ROWS.map(([x, z, ao, as]) => [x, 6, z, ao, as])));
       const GG = ctx2.shared.greatGate;
       // PISH_SHUT_501 (found in checking R. Shemaya's threshold, 10.12.2026): nor while the wicket's walk keeps the four doors shut for
       // their own opening (walkHold) - at night the hour's release() opened them under the priest's feet as he came to open them
-      if (GG && typeof GG.pose === "function") out.push({ at: 5.666667, pose: (t) => { if (!(GG.t0 >= 0) && !GG.walkHold) GG.pose(t); } });
+      if (GG && typeof GG.pose === "function") out.push({ at: 5.666667, pose: (t) => { GG.hourT = t; if (!(GG.t0 >= 0) && !GG.walkHold) GG.pose(t); } });
+      // WALK_DOORS_800: השער הגדול - ארבע הדלתות נפתחות לפני ההולך גם כשהן נעולות בלילה
+      if (GG && typeof GG.pose === "function" && !GG.swing) { GG.swing = true; (ctx2.shared.walkSwing || (ctx2.shared.walkSwing = [])).push({ x: -1.5, z: 0, nx: 1, nz: 0, half: 5, R: 11, y0: LV.HEI, y1: LV.HEI + 20, pose: (k) => { if (!(GG.t0 >= 0) && !GG.walkHold) GG.pose(Math.max(GG.hourT == null ? 1 : GG.hourT, k)); } }); }
       return out;
     });
     const bz = (geo, x, z, a) => {
@@ -2174,7 +2153,7 @@
           leaf.position.set(wx - nx * (T / 2 + 0.15) - (nx ? 0 : DW / 2) + (nx ? 0 : dof), y0 + 0.3, wz - nz * (T / 2 + 0.15) - (nx ? DW / 2 : 0) + (nx ? dof : 0));
           leaf.rotation.y = (nx ? -nx : nz) * 0.6;   // ajar, into the room
           leaf.castShadow = leaf.receiveShadow = true;
-          leaf.userData.walkDoor = true;   // WALK_DOOR_480
+          tm_walkLeaf(leaf, 0, (nx ? -nx : nz) * 1.5);   // WALK_DOOR_480; WALK_DOORS_800
           g.add(leaf); ctx2.lishkotCut.push(leaf); if (opts && opts.frontCut && !opts.cutOnly) opts.frontCut.push(leaf);   // LEAF_CUT_420: the user (24.11.2026, the views from above): the leaf ajar covered the room
         } else {
           const sw = H2.box(g, nx ? T : along, h, nx ? along : T, M2.stoneLight, wx, y0, wz);
@@ -2410,8 +2389,8 @@
       const saltMat = HR.M.saltH;   // SALT_HEAP_702: גרגרים (עד כאן צבע חלק)
       // SALT_HEAP_700 (יוני, 18.12.2026, ממצא 22 בסריקה: ״כן״ - מראה אמיתי): ערמה של ממש - ראש מעוגל, שיפוע לא שווה ושוליים מפוזרים,
       // בגובה משתנה מעט בכל זווית (רשת קוטבית, כמו ערמת הקטורת KETORET_REAL_700); לא חרוט חד. צורתה - בחירת מודל
-      const cone = new Mesh(tm_heapG(2.2, 2.0, 7031), saltMat); cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
-      const cone2 = new Mesh(tm_heapG(1.0, 0.85, 4417), saltMat); cone2.position.set(cx0 + 2.05, y, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
+      const cone = new Mesh(tm_heapG(2.2, 2.0, 7031), saltMat); cone.name = "saltHeap"; cone.position.set(cx0 - 0.45, y, cz + 1.6); cone.castShadow = cone.receiveShadow = true; g.add(cone);
+      const cone2 = new Mesh(tm_heapG(1.0, 0.85, 4417), saltMat); cone2.name = "saltHeap"; cone2.position.set(cx0 + 2.05, y, cz + 2.6); cone2.castShadow = cone2.receiveShadow = true; g.add(cone2);
       for (const [dx, dz, r] of [[2.35, -2.9, 0.3], [2.3, -1.4, -0.2], [2.4, 0.2, 0.5]]) sack(g, cx0 + dx, y, cz + dz, 0.62, 1.5, r);   // GOODS_702: שק של ממש (עד כאן קוביה)
       tm_put(g, tm_stoolG(1.1, 0.8), M2.cedar, cx0 - 2.4, y, cz);   // 1.8.0   // FURN_702: שרפרף (עד כאן תיבה)
       lbl("ערמת המלח — ״שם היו נותנים מלח לקרבן״", cx0, y + 5.4, cz, 1.5);
@@ -2796,7 +2775,7 @@
             const p0 = Math.floor(i / 6), k = i % 6, [fx, fa] = FAN[k], X = cx - 2.3 + fx, Y = y + 1.535, Z = cz - 1.36 + p0 * 0.5, h = new Group(), a = new Mesh(half, bakedMat), c = new Mesh(cutG, crumb); a.castShadow = true; h.add(a, c); h.position.set(X, Y + 0.265 * Math.sin(fa), Z + 0.012 * Math.sin(i * 2.7)); h.scale.setScalar(0.97); h.rotation.z = -fa; hv.add(h);   // פני החיתוך אל החדר
             if (!p0) { const q = loaf(bakedMat, X, Y + 0.265 * Math.sin(fa), cz - 1.24, 0.97, 0, 0); const w = new Group(); w.position.copy(q.position); w.rotation.z = -fa; q.position.set(0, 0, 0); q.rotation.set(0, i * 1.7, 0); w.add(q); wh[0].add(w); }
           }
-          ctx2.labels.push({ text: "מה שנשאר לערב", x: cx - 1.95, y: y + 2.05, z: cz - 1.78, size: 0.3, box: true, rim: "#c98a3c", info: "חצי מן החלות קרב בבוקר, וחציין נשאר לערב. לרמב״ם כל חלה נחלקה, וכאן שנים עשר החצאים של הערב; לראב״ד - שש חלות שלמות (המתג בכרטיס הלשכה)." });
+          ctx2.labels.push({ text: "מה שנשאר לערב", x: cx - 1.2, y: y + 2.3, z: cz - 1.62, size: 0.26, box: true, rim: "#c98a3c", info: "חצי מן החלות קרב בבוקר, וחציין נשאר לערב. לרמב״ם כל חלה נחלקה, וכאן שנים עשר החצאים של הערב; לראב״ד - שש חלות שלמות (המתג בכרטיס הלשכה)." });
           const bowl = tm_chavitinBowl(M2.silver || tm_silver(), ctx2.shared); bowl.position.set(cx - 0.98, y + 1.5, cz - 0.81); g.add(bowl);
           tm_chavLoaves(ctx2.shared).add((v) => { const rb = v !== "raavad"; hv.visible = rb; wh[0].visible = !rb; wh[1].visible = false; }); }
         // BOWL_SIDES_700 (יוני, 20.12.2026: ״אני התכוונתי גם לכלי שעל החלות״ - ״מחורר״): הדופן הפנימית של הקערה נראתה רק מבחוץ, ומלמעלה
@@ -4571,12 +4550,12 @@
       const X0 = 70.8, X1 = 76, T = 1.2, TOP = 29.5, DH = 7, FYK = LV.KOH, ZS = -54;
       const ix0 = X0 + T, icx = (ix0 + X1) / 2;   // inside x 63..67
       const wb = (x0, x1, y0, y1, z0, z1, mat = M2.stoneLight) => H2.box(g, x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, y0, (z0 + z1) / 2);
-      const leaf = (w, x, y, z, rot) => {   // a door leaf ajar in a wall along x, hinged at its west jamb (as the other chambers')
+      const leaf = (w, x, y, z, rot, op) => {   // (op - הזווית הפתוחה, אל תוך החדר) a door leaf ajar in a wall along x, hinged at its west jamb (as the other chambers')
         const geo = H2.uvWorldBox(new BoxGeometry(w, DH - 0.2, 0.25), w, DH - 0.2, 0.25);
         geo.translate(w / 2, (DH - 0.2) / 2, 0);
         const m = tm_leafPlanks(new Mesh(geo, cedarDark), 1);   // PLANK_DOOR_702
         m.position.set(x, y, z); m.rotation.y = rot; m.castShadow = m.receiveShadow = true; g.add(m); ctx2.lishkotCut.push(m);   // LEAF_CUT_420
-        m.userData.walkDoor = true;   // WALK_DOOR_480
+        tm_walkLeaf(m, 0, op);   // WALK_DOOR_480; WALK_DOORS_800
       };
       // the two rooms are four amot wide and 13.5 high: with the roofs open (ctx2.lishkotCut - the chambers' pill and the places' views)
       // their walls are open too, above the doors' height, so that the floor is seen from above (the eye cannot stand at the zenith)
@@ -4591,7 +4570,7 @@
       // CLOSED_ROOMS_603 (יוני, 14.12.2026: ״לשכת הגולה ולשכת העץ לא צריכות להיות סגורות מכל הצדדים משום צניעות?״; ״איך הכהן ישן, בלשכה
       // פתוחה?״): שתי הלשכות סגורות מכל צדיהן ומקורות; עד עכשיו דלתותיהן עמדו פתוחות למחצה, ופנים הלשכה נראה מבחוץ. עכשיו סגורות. רואים
       // את פנימן רק בהסרת הגגות (״פתח את הלשכות״, ומבט המקום) - כלי צפייה
-      leaf(1.84, 73.5, FYK + 0.3, -64.85, 0);
+      leaf(1.84, 73.5, FYK + 0.3, -64.85, 0, -1.5);
       kohenBed(g, icx, FYK + 0.3, -61.3, Math.PI / 2).scale.set(0.91, 1, 0.92);   // the bed, along the south wall, הראש ב־‎-x   // FURN_702
       { const ch = tm_chest({ w: 1.0, l: 1.2, h: 1.6, wood: cedarDark, lock: 1, straps: 2 }); ch.position.set(ix0 + 0.7, FYK + 0.3, -64.4); ch.rotation.y = -Math.PI / 2; g.add(ch); }   // a chest
       tm_put(g, tm_stoolG(0.8, 0.8), M2.cedar, X1 - 0.6, FYK + 0.3, -63.2);        // a stool
@@ -4626,7 +4605,7 @@
       wb2(ix0, icx - 1.2, -55.2, ZS);                                        // south wall, with the door to the court
       wb2(icx + 1.2, X1, -55.2, ZS);
       ctx2.lishkotCut.push(wb(icx - 1.2, icx + 1.2, FYK + DH, TOP, -55.2, ZS));
-      leaf(2.2, icx - 1.2, FYK + 0.3, -55.35, 0);   // CLOSED_ROOMS_603
+      leaf(2.2, icx - 1.2, FYK + 0.3, -55.35, 0, 1.5);   // CLOSED_ROOMS_603
       F_GOLAH(icx, -57.2, FYK + 0.3, null, 0.62);
       lbl("לשכת הגולה ובור הגולה", icx, 31.8, -51.6, 2);   // before the room's door, for the same reason
       // CHAVIT_700 (יוני, 18.12.2026, סעיף 9 בדוח המעבר על המשניות; 15:49 ״1. כן״): משנה סוכה ד, י (56:49): ״אלא שהיה ממלא מערב שבת חבית של
@@ -4818,7 +4797,7 @@
       }
       {
         const saltMat = HR.M.saltH;   // SALT_HEAP_702: גרגרים (עד כאן צבע חלק)
-        const cone = new Mesh(tm_heapG(2.5, 2.4, 9157), saltMat);   // SALT_HEAP_700
+        const cone = new Mesh(tm_heapG(2.5, 2.4, 9157), saltMat); cone.name = "saltHeap";   // SALT_HEAP_700
         cone.position.set(74.5, 9.5, 60.5);
         cone.castShadow = cone.receiveShadow = true;
         tunG.add(cone);

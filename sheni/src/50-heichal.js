@@ -4205,7 +4205,7 @@
       // VESSEL_KIT_702: רגליים חרוטות, שפה מכוירת ומסגרת מעוגלת סביב הלוח; המידות - כמו שהיו
       const P7 = [tm_vkTop(2.4, 0.14, 1.2).translate(0, 1.6, 0), tm_vkBox(2.4, 1.2, 0.05, [[0.004, 0], [0, 0.02], [0, 0.095], [0.016, 0.12], [0.062, 0.12], [0.08, 0.1], [0.08, 0]], { k: 3 }).translate(0, 1.739, 0)];
       for (const dx of [-1, 1]) for (const dz of [-0.45, 0.45]) P7.push(tm_vkLeg(1.6, 0.115).translate(dx, 0, dz));
-      const m7 = new Mesh(mergeGeometries(P7), mat); m7.position.set(4, F, zz); m7.castShadow = m7.receiveShadow = true; g.add(m7);
+      const m7 = new Mesh(mergeGeometries(P7), mat); m7.name = "ulamTable"; m7.position.set(4, F, zz); m7.castShadow = m7.receiveShadow = true; g.add(m7);
     }
     {
       // BREAD_205 (the user: "הלחם בשולחנות האולם צריך להיות נאמן למקור"): the loaves of the table inside (45-vessels.js tableGeo.bread:
@@ -5651,11 +5651,13 @@
           return inside(along(SEE), SEE.y);
         };
         const demoOn = () => (ctx2.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } });
+        // WALK_DOORS_800: פרוכת של פתח עולה לפני ההולך, ויורדת אחרי שעבר, הוא והעין שמאחוריו. wk - [x, הרצפה, z]
+        const walkNear = (o, wk) => { const al = o.axis === "x" ? wk[0] : wk[2], ac = (o.axis === "x" ? wk[2] : wk[0]) - o.c; return Math.abs(ac) < 7 && Math.abs(al - o.m) < o.w / 2 + 1.5 && wk[1] > o.top - o.h - 2.5 && wk[1] < o.top; };
         let gcT = 0;
         ctx2.animated.push((t) => {
           const dt = gcT ? Math.min(0.1, Math.max(0, (t - gcT) / 1000)) : 0;
           gcT = t;
-          const up = GP.mode === "up", demo = !up && demoOn();
+          const up = GP.mode === "up", demo = !up && demoOn(), wk = !up && ctx2.shared.walkerAt ? ctx2.shared.walkerAt() : null;
           if (GP.pin) {
             const tg = ctx2.controls && ctx2.controls.target;
             if (!GP.pinT) GP.pinT = t;
@@ -5664,7 +5666,7 @@
             else if (GP.arrived || t - GP.pinT > 25000) GP.pin = null;
           }
           for (const o of GC) {
-            o.want = up || demo || (!GP.pin && sees(o)) ? 1 : 0;
+            o.want = up || demo || wk && walkNear(o, wk) || (!GP.pin && sees(o)) ? 1 : 0;
             const d = o.want - o.u;
             if (Math.abs(d) < 1e-4) continue;
             o.u = dt ? o.u + Math.max(-0.9 * dt, Math.min(0.9 * dt, d)) : o.want;
