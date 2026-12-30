@@ -22,14 +22,14 @@
       const [x, y, z] = dirOf(px / TW, py / TH), d = grv(x, y, z), lump = n3(x * 9 + 3, y * 9, z * 9) - 0.5 + 0.6 * (n3(x * 21, y * 21 + 5, z * 21) - 0.5);
       const fat = sst(0.3, 0.62, Math.exp(-d * d / 0.011) + 0.55 * lump) * 0.95 + 0.5 * sst(0.72, 0.9, n3(x * 3.1 + 9, y * 3.1, z * 3.1) + 0.25 * lump);   // חלב: רצועה גושית לאורך החריץ, וכתמים מעטים
       const a = n3(x * 2.3, y * 2.3 + 4, z * 2.3), b = n3(x * 4.5 + 8, y * 4.5, z * 4.5), m = n3(x * 30, y * 30, z * 30) - 0.5, f = Math.min(1, fat), k = (py * TW + px) * 4;
-      let r = mix(mix(200, 180, a), 208, b * 0.6), g = mix(mix(182, 176, a), 166, b * 0.6), bl = mix(mix(156, 128, a), 150, b * 0.6);   // בז' אפרפר, נוטה לירקרק־צהבהב ולוורדרד
+      let r = mix(mix(184, 160, a), 196, b * 0.65), g = mix(mix(163, 158, a), 146, b * 0.65), bl = mix(mix(134, 106, a), 132, b * 0.65);   // בז' אפרפר, נוטה לירקרק־צהבהב ולוורדרד
       r += m * 14; g += m * 13; bl += m * 12; r = mix(r, 244 + lump * 10, f); g = mix(g, 234 + lump * 12, f); bl = mix(bl, 200 + lump * 22, f);
       ic.data[k] = r; ic.data[k + 1] = g; ic.data[k + 2] = bl; ic.data[k + 3] = 255;
       const hgt = 110 + f * 95 + (n3(x * 13, y * 13, z * 13) - 0.5) * 60 + m * 26 + lump * f * 50; ib.data[k] = ib.data[k + 1] = ib.data[k + 2] = hgt; ib.data[k + 3] = 255;
     }
     xc.putImageData(ic, 0, 0); xb.putImageData(ib, 0, 0); xc.lineCap = "round";
     for (let i = 0; i < 26; i++) { const px = (i + rnd()) / 26 * TW; let by = 0, bd = 9; for (let py = 8; py < TH - 8; py += 2) { const [x, y, z] = dirOf(px / TW, py / TH), d = Math.abs(grv(x, y, z)); if (d < bd) { bd = d; by = py; } }   // כלי הדם יוצאים מן החריץ ומסתעפים על שני השקים
-      for (const s of [-1, 1]) twig(xc, px, by, s * (PI / 2 + (rnd() - 0.5) * 0.9), 0.8 + rnd() * 0.6, 16 + rnd() * 14 | 0, rnd() < 0.6 ? "150,92,118" : "170,104,104", 0.955); }
+      for (const s of [-1, 1]) twig(xc, px, by, s * (PI / 2 + (rnd() - 0.5) * 0.9), 1.0 + rnd() * 0.7, 16 + rnd() * 14 | 0, rnd() < 0.6 ? "126,62,98" : "150,70,78", 0.955); }
     const ct = new Color(), rumT = tex(cc, true), rumB = tex(cb, false), wet = (o) => new MeshPhysicalMaterial(Object.assign({ roughness: 0.34, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.22 }, o));
     const rumM = wet({ map: rumT, bumpMap: rumB, bumpScale: 1.6 });
     const sac = (W, H, shape, mat) => { const g = new SphereGeometry(1, W, H), A = g.attributes.position, v = [0, 0, 0]; for (let i = 0; i < A.count; i++) { shape(A.getX(i), A.getY(i), A.getZ(i), v); A.setXYZ(i, v[0], v[1], v[2]); }
@@ -41,7 +41,7 @@
       v[0] = x * k * 0.138 * (1 + 0.06 * dn); v[1] = y * k * (y > 0 ? 0.083 : 0.104) - 0.012 * (1 - x * x) * dn; v[2] = z * k * 0.106 * (1 + 0.07 * dn); }, rumM);
     // ---- בית הכוסות (קטן ועגול, בקצה הקדמי), המסס (כדור קטן ומוצק) - ומשם הקיבה, המוארכת כאגס, שהיא ראש המעי
     const ball = (p, R, sq, tint, seed) => { const mt = wet({ vertexColors: true, bumpMap: rumB, bumpScale: 0.8 }), me = sac(22, 14, (a, b, d, v) => { const k = R * (1 + 0.1 * (n3(a * 2 + seed, b * 2, d * 2) - 0.5)); v[0] = p[0] + a * k; v[1] = p[1] + b * k * sq; v[2] = p[2] + d * k; }, mt), A = me.geometry.attributes.position, C = []; for (let i = 0; i < A.count; i++) { const x = A.getX(i), y = A.getY(i), z = A.getZ(i); ct.set(tint).multiplyScalar(0.9 + 0.16 * n3(x * 30 + seed, y * 30, z * 30) + 0.06 * n3(x * 90, y * 90, z * 90)); C.push(ct.r, ct.g, ct.b); } me.geometry.setAttribute("color", new Float32BufferAttribute(C, 3)); };
-    ball([0.118, -0.03, 0.06], 0.047, 0.9, 0xcdbf9f, 3); ball([0.078, -0.078, 0.092], 0.033, 0.92, 0xc9ab94, 11);
+    ball([0.118, -0.03, 0.06], 0.047, 0.9, 0xbfae8c, 3); ball([0.078, -0.078, 0.092], 0.033, 0.92, 0xbd9882, 11);
 
     // ---- הקרום (המסנטריום): מניפה שתלויה מתחת לכרס; שפתה גלית, ועליה הדקין
     const SP = 4.3, root = (s) => [(s - 0.5) * 0.07, -0.088, 0], edge = (s) => { const a = (s - 0.5) * SP, c = Math.pow(0.5 + 0.5 * Math.cos(a), 0.6); const w = 1 + 0.04 * Math.sin(s * 21 + 2.6) * Math.sin(s * PI); return [Math.sin(a) * 0.106 * w, -0.088 - 0.14 * c * w, 0.03 * Math.sin(a * 1.3) + 0.026 * Math.sin(s * 23.5) * Math.sin(s * PI)]; };
@@ -53,7 +53,7 @@
       for (let j = 0; j < NR; j++) for (let i = 0; i < NS; i++) { const a = j * (NS + 1) + i, b = a + 1, c = a + NS + 1, d = c + 1; I.push(a, c, b, b, c, d); }
       const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
       const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const x = cv.getContext("2d"); x.lineCap = "round";   // u - לאורך השפה; v - מן השורש (תחתית הבד) אל השפה (ראשו)
-      x.fillStyle = "rgba(226,178,166,0.36)"; x.fillRect(0, 0, 512, 256);
+      x.fillStyle = "rgba(222,166,156,0.46)"; x.fillRect(0, 0, 512, 256);
       for (let i = 0; i < 60; i++) { x.fillStyle = "rgba(" + (rnd() < 0.5 ? "236,200,186" : "214,150,146") + "," + (0.1 + rnd() * 0.16).toFixed(2) + ")"; x.beginPath(); x.ellipse(rnd() * 512, rnd() * 256, 8 + rnd() * 22, 14 + rnd() * 40, (rnd() - 0.5) * 0.5, 0, 6.3); x.fill(); }
       const gr = x.createLinearGradient(0, 256, 0, 150); gr.addColorStop(0, "rgba(240,228,190,0.92)"); gr.addColorStop(1, "rgba(240,228,190,0)"); x.fillStyle = gr; x.fillRect(0, 150, 512, 106);   // חלב סביב השורש
       for (let i = 0; i < 15; i++) { let px = (i + 0.2 + rnd() * 0.6) / 15 * 512, py = 250; const pts = [[px, py]]; while (py > 26) { py -= 9; px += (rnd() - 0.5) * 7; pts.push([px, py]); }
@@ -63,7 +63,7 @@
       const mm = new MeshStandardMaterial({ map: tex(cv, true), transparent: true, side: DoubleSide, depthWrite: false, roughness: 0.3, metalness: 0 }); const m = new Mesh(g, mm); m.renderOrder = 1; G.add(m); }
 
     // ---- המעי: צינור אחד מן המסס ועד סופו. נקודות הבקרה: [מקום, רדיוס, גוון]
-    const K = [], cAb = new Color(0xd9b5a6), cS0 = new Color(0xe2bfae), cS1 = new Color(0xd3a497), cS2 = new Color(0xe8d2bd), cC0 = new Color(0xbdb3a2), cC1 = new Color(0xa9a592);
+    const K = [], cAb = new Color(0xcf9f90), cS0 = new Color(0xd9a898), cS1 = new Color(0xc68a80), cS2 = new Color(0xe2c2ae), cC0 = new Color(0xb0a593), cC1 = new Color(0x9a9882);
     const add = (p, r, c) => K.push({ p: new Vector3(p[0], p[1], p[2]), r, c: c.clone() });
     add([0.08, -0.074, 0.092], 0.018, cAb); add([0.052, -0.086, 0.104], 0.034, cAb); add([0.014, -0.094, 0.108], 0.033, cAb); add([-0.028, -0.098, 0.098], 0.024, cAb); add([-0.062, -0.104, 0.072], 0.0145, cAb);   // הקיבה
     add([-0.085, -0.114, 0.04], 0.0105, cS0); add([-0.096, -0.13, 0.014], 0.008, cS0);   // ראש הדקין
