@@ -272,6 +272,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         if (FEATURES[k]) return FEATURES[k]();
         const o = ctx.shared[k];
         if (!o || !fnc(o.set)) return null;
+        // PRES_800: ״כני הזהב שבהיכל״ - השם kanim הוא גם תכונה של המקום (להראות את הכנים), וגם הבורר ״אחד או שניים״ (ctx.shared.kanim.set). במצגת נקרא הבורר, והכנים לא נראו
+        { const f = (ctx.shared.features || {})[k]; if (f && fnc(f.isOn) && fnc(f.on) && !("on" in o) && !Array.isArray(o.keys)) return { on: () => !!f.isOn(), set: (v) => { if (v) f.on(); else if (fnc(f.off)) f.off(); } }; }
         if (Array.isArray(o.keys) && o.keys.length > 1) return { on: () => o.current !== o.keys[0], set: (v) => o.set(v ? o.keys[1] : o.keys[0]) };
         return onOff(o);
       };
@@ -1384,8 +1386,10 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           // TOUR_FLY_470 (the scan of 1.12.2026, V-A-15: a row with no fly left its slide in the view of the slide before - the scale figure
           // inside the closed house, the kiddush's slide on empty steps): a row may have a view for the presentation alone (tourFly), called in
           // place of its fly - a chip clicked by hand still leaves the view as it is
+          const xh = ctx.shared.tamid && ctx.shared.tamid.exhibit, xh0 = xh && fnc(xh.on) ? xh.on() : null;   // PRES_800: שולחן הכלים שנפתח בשביל השיטה (הפקיע, המגריפה) - נסגר כשעוזבים אותה
           if (fnc(s.row.tourFly)) slideCall(() => call(s.row.tourFly, s.key));
           else if (fnc(s.row.fly)) slideCall(() => call(s.row.fly, s.key));   // SLIDE_START_470
+          if (xh0 === false && xh.on() && fnc(xh.set)) rt.undo.push(() => call(xh.set, false));
           keepClosed(before);
           rt.lv = rt.lv.filter(([n, v]) => layerOn(n) !== v);   // (tour-5) only the layers this slide's own calls changed
           if (confirmOpen()) {

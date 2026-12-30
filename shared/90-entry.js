@@ -106,7 +106,8 @@
   ent_room.dispose();
   pmrem.dispose();
   ent_room = pmrem = null;
-  var sky = new Sky();
+  //@@include sky187
+  var sky = new tm_Sky();   // SKY_187_800
   // TWILIGHT_702 (סריקת ״מה עוד גס״, 28.12.2026: בשקיעה ובזריחה - פס צר בצד השמש, ומולו שמים כמעט שחורים, והארץ מוארת): כשהשמש נמוכה המעבד הזה מחשב כמעט חושך רחוק ממנה. נוספה לו כיפת דמדומים - כחול עמוק למעלה,
   // ורוד־סגול ליד האופק וכתום לצד השמש; היא נכנסת רק במקום שהשמים כהים, ורק כשהשמש בין שבע עשרה מעלות מעל האופק ובין אחת עשרה מתחתיו. ביום ובלילה - בלי שינוי
   sky.material.fragmentShader = sky.material.fragmentShader.replace("// Clouds", `{ float sy = vSunDirection.y, tw = smoothstep( -0.2, -0.05, sy ) * ( 1.0 - smoothstep( 0.05, 0.3, sy ) );
