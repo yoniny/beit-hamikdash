@@ -729,7 +729,7 @@
     OCC.push(m);
     return m;
   }
-  function wall(parent, { axis = "x", length, height, thickness = 4, mat = M.stone, cx = 0, cz = 0, y = 0, openings = [], occlude = true }) {
+  function wall(parent, { axis = "x", length, height, thickness = 4, mat = M.stone, cx = 0, cz = 0, y = 0, openings = [], occlude = true, joint = "" }) {
     const shape = new Shape();
     // WALL_NOTCH_420: a plain opening is a notch in the outline, not a hole whose bottom lies on the wall's bottom - such a hole left a face of
     // no thickness across the opening at the wall's foot (seen from below as a sheet, and found by the walkers' rays as a floor: in Tiferet
@@ -772,6 +772,16 @@
     }
     const geo = new ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 24 });
     geo.translate(0, 0, -thickness / 2);
+    // WALL_END_800 (30.12.2026, נראה בבדיקת ההבהוב בפינות החומה): בקצות הכותל ובמזוזות הפתחים עמדו האבנים על צידן, כי ExtrudeGeometry מותח בהן את המרקם לגובה. הנדבכים ממשיכים מעבר לפינה, באותו גובה
+    { const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, h = thickness / 2; for (let i = 0; i < P.count; i++) { const n = N.getX(i); if (Math.abs(n) > 0.9) U.setXY(i, n > 0 ? P.getX(i) + h - P.getZ(i) : P.getX(i) - h + P.getZ(i), P.getY(i)); }
+      // ומרקם אחד לכל הכתלים, לפי מקומם בעולם: שני כתלים שממשיכים זה את זה (כותל העזרה וכותל עזרת הנשים) - אותם נדבכים, בלי תפר
+      const du = axis === "z" ? -cz : cx; for (let i = 0; i < P.count; i++) U.setXY(i, U.getX(i) + du, U.getY(i) + (Math.abs(N.getY(i)) > 0.9 ? 0 : y)); }
+    // CORNER_CUT_800: joint - הקצה (l - במינוס, r - בפלוס) שצמוד לכותל אחר: בלי פאה בקצה (שפתה נראתה כקו בהיר על פני הפינה), ונכנס אל תוכו שתי מאיות האמה, שלא ייראה ביניהם חריץ
+    if (joint) {
+      const h = length / 2, K = [], P0 = geo.attributes.position, at = (i) => { const x = P0.getX(i); return x < -h + 1e-4 ? (joint.includes("l") ? -1 : 0) : x > h - 1e-4 && joint.includes("r") ? 1 : 0; };
+      for (let i = 0; i < P0.count; i += 3) { const a = at(i); if (!(a && at(i + 1) === a && at(i + 2) === a)) K.push(i, i + 1, i + 2); }
+      for (const k of Object.keys(geo.attributes)) { const A = geo.attributes[k], n = A.itemSize, B = new Float32Array(K.length * n); for (let i = 0; i < K.length; i++) for (let q = 0; q < n; q++) B[i * n + q] = A.array[K[i] * n + q] + (k === "position" && q === 0 ? 0.02 * at(K[i]) : 0); geo.setAttribute(k, new Float32BufferAttribute(B, n)); } geo.clearGroups();
+    }
     const m = new Mesh(geo, mat);
     if (axis === "z") m.rotation.y = Math.PI / 2;
     m.position.set(cx, y, cz);

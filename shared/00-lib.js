@@ -7201,6 +7201,8 @@ var OtzariaPlugin = (() => {
   var _childremovedEvent = { type: "childremoved", child: null };
   var _defaultMatrixAutoUpdate = true;
   var _defaultMatrixWorldAutoUpdate = true;
+  var _tmKeep = window.__tmMatKeep = { off: false, n: 0 };
+  try { Object.defineProperty(window, "__tmNoMatKeep", { get: () => _tmKeep.off, set: (v) => { _tmKeep.off = v === true; }, configurable: true }); } catch (_) {}
   var Object3D = class _Object3D extends EventDispatcher {
     /**
      * Constructs a new 3D object.
@@ -7593,6 +7595,7 @@ var OtzariaPlugin = (() => {
         object.removeFromParent();
         object.parent = this;
         this.children.push(object);
+        object.matrixWorldNeedsUpdate = true;   // MATRIX_KEEP_800
         object.dispatchEvent(_addedEvent);
         _childaddedEvent.child = object;
         this.dispatchEvent(_childaddedEvent);
@@ -7873,7 +7876,29 @@ var OtzariaPlugin = (() => {
      * when {@link Object3D#matrixWorldNeedsUpdate} is `false`.
      */
     updateMatrixWorld(force) {
-      if (this.matrixAutoUpdate) this.updateMatrix();
+      // MATRIX_KEEP_800 (טלאי של התוסף ב־three.js; לשמור אותו בכל עדכון של הספרייה. window.__tmNoMatKeep = true - בלי): three.js מחשב בכל תמונה מחדש את מקומו של כל גוף בסצנה, גם של מי שלא זז. כאן:
+      // גוף שמקומו, סיבובו, גודלו, ההורה שלו והמטריצה שלו כמו בתמונה הקודמת - אינו מחושב, וגם הבנים שלו לא (אלא אם זזו בעצמם). __mv - מספר שמתחלף בכל חישוב (raycast-bounds.js, מפת הצל).
+      // הרשומה (__mT) בצורה אחת לכל הגופים, שהקריאה ממנה תהיה מהירה: בסצנה יותר מעשרים אלף גופים
+      let R = this.__mT, hand = false;
+      if (_tmKeep.off) { if (this.matrixAutoUpdate) this.updateMatrix(); this.__mT = void 0; }
+      else {
+        if (R === void 0) { R = this.__mT = { a: new Float64Array(16), P: this.parent, p: this.position, q: this.quaternion, r: this.scale, e: this.matrix.elements, own: this.updateMatrix !== _tmUpdateMatrix || this.pivot !== null, st: 0 }; this.matrixWorldNeedsUpdate = true; }
+        else if (R.P !== this.parent) { R.P = this.parent; this.matrixWorldNeedsUpdate = true; }
+        if (this.matrixAutoUpdate) {
+          const c = R.a, e = R.e;
+          if (R.own === false) {
+            const p = R.p, q = R.q, r = R.r;
+            if (R.st !== 1 || c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q._x || c[4] !== q._y || c[5] !== q._z || c[6] !== q._w || c[7] !== r.x || c[8] !== r.y || c[9] !== r.z || c[10] !== e[12] || c[11] !== e[13] || c[12] !== e[14] || c[13] !== e[0] || c[14] !== e[5] || c[15] !== e[8]) {
+              this.updateMatrix(); R.st = 1;
+              c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = r.x; c[8] = r.y; c[9] = r.z; c[10] = e[12]; c[11] = e[13]; c[12] = e[14]; c[13] = e[0]; c[14] = e[5]; c[15] = e[8];
+            }
+          } else {   // חישוב משלו (58-warp.js): הוא נעשה תמיד, ומשווים את התוצאה
+            const need = this.matrixWorldNeedsUpdate; this.updateMatrix(); let same = R.st === 2;
+            for (let i = 0; i < 16; i++) if (c[i] !== e[i]) { same = false; c[i] = e[i]; }
+            R.st = 2; if (same) this.matrixWorldNeedsUpdate = need;
+          }
+        } else hand = true;
+      }
       if (this.matrixWorldNeedsUpdate || force) {
         if (this.matrixWorldAutoUpdate === true) {
           if (this.parent === null) {
@@ -7883,11 +7908,18 @@ var OtzariaPlugin = (() => {
           }
         }
         this.matrixWorldNeedsUpdate = false;
-        force = true;
+        force = true; this.__mv = (this.__mv | 0) + 1;
       }
-      const children = this.children;
-      for (let i = 0, l = children.length; i < l; i++) {
+      const children = this.children, l = children.length;
+      if (hand) {   // מטריצה שנכתבה ביד: הבנים הולכים אחריה, גם בלי שנאמר שהיא השתנתה
+        if (l) { const c = R.a, e = this.matrixWorld.elements; if (R.st !== 3) force = true; for (let i = 0; i < 16; i++) if (c[i] !== e[i]) { force = true; c[i] = e[i]; } }
+        R.st = 3;
+      }
+      // מה שמוסתר: בעדכון של התמונה (_tmKeep.n > 0) - אחת לארבע תמונות. כשהוא נראה שוב הוא מחושב מיד, ומה שהשתנה מעליו בינתיים נזכר
+      const n = _tmKeep.n;
+      for (let i = 0; i < l; i++) {
         const child = children[i];
+        if (n > 0 && child.visible === false && ((child.id + n) & 3)) { if (force) child.matrixWorldNeedsUpdate = true; continue; }
         child.updateMatrixWorld(force);
       }
     }
@@ -7916,7 +7948,7 @@ var OtzariaPlugin = (() => {
           }
         }
         this.matrixWorldNeedsUpdate = false;
-        force = true;
+        force = true; this.__mv = (this.__mv | 0) + 1;   // MATRIX_KEEP_800
       }
       if (updateChildren === true) {
         const children = this.children;
@@ -8200,6 +8232,7 @@ var OtzariaPlugin = (() => {
       _defaultMatrixWorldAutoUpdate = value;
     }
   };
+  var _tmUpdateMatrix = Object3D.prototype.updateMatrix;   // MATRIX_KEEP_800
   Object3D.DEFAULT_UP = /* @__PURE__ */ new Vector3(0, 1, 0);
   var Group = class extends Object3D {
     constructor() {

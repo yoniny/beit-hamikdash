@@ -4060,7 +4060,7 @@
           if (want === on) return this.current;
           const slope = g.getObjectByName("houseSlope"), S0 = slope ? slope.matrix.clone() : null;
           if (slope) { slope.matrix.identity(); slope.matrixWorldNeedsUpdate = true; }
-          ctx.root.updateMatrixWorld(true);
+          ctx.root.updateMatrixWorld();
           if (!want) {
             for (let i = undo.length - 1; i >= 0; i--) undo[i]();
             undo = null;
@@ -4213,7 +4213,7 @@
           on = want;
           this.map = fOf(on);
           if (slope) { slope.matrix.copy(S0); slope.matrixWorldNeedsUpdate = true; }
-          ctx.root.updateMatrixWorld(true);
+          ctx.root.updateMatrixWorld();
           // the ark, its labels, views and pill to its place by the map (absolute: the Yerushalmi's middle, or one amah from the west wall)
           const AP = ctx.shared.arkPlace;
           if (AP && (AP.current === "middle" || AP.current === "west")) AP.set(AP.current);

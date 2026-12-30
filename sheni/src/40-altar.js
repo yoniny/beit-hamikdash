@@ -173,7 +173,7 @@
           id: "shitinSlab", label: "פתח את הטבלא — יורדין לשית", labelOn: "סגור את הטבלא", maxDist: 45,
           show: () => { for (let o = sl; o; o = o.parent) if (o.visible === false) return false; return true; },   // (הסריקה של 18.12: שני מזבחות - 32 ו־28 - ולכל אחד כפתור; רק של המזבח המוצג)
           title: "״מקום היה שם אמה על אמה, וטבלא של שיש, וטבעת היתה קבועה בה, שבו יורדין לשית ומנקין אותו״ (מדות ג, ג).",
-          anchor: () => { const o = sl; o.updateMatrixWorld(true); const p = o.getWorldPosition(new Vector3()); return [p.x, p.y + 1.1, p.z]; },
+          anchor: () => { const o = sl; const p = o.getWorldPosition(new Vector3()); return [p.x, p.y + 1.1, p.z]; },
           get: () => !!ctx2.shared.shitinSlab.open,
           set: (on) => { const f = ctx2.shared.features && ctx2.shared.features.aqueductMouth; if (f) { if (on) f.on(); else f.off(); } else ctx2.shared.shitinSlab.set(on); }
         }); }
@@ -1030,7 +1030,7 @@
         const noRay = () => {};
         let on = false, paused = false, live = [];
         const setPlanes = () => {
-          ctx2.root.updateMatrixWorld(true);
+          ctx2.root.updateMatrixWorld();
           Cw.min.copy(sfG.localToWorld(tmp.set(C.x0, C.y0, C.z0)));
           Cw.max.copy(sfG.localToWorld(tmp.set(C.x1, C.y1, C.z1)));
           const n = [[-1, 0, 0, Cw.min.x], [1, 0, 0, -Cw.max.x], [0, -1, 0, Cw.min.y], [0, 1, 0, -Cw.max.y], [0, 0, -1, Cw.min.z], [0, 0, 1, -Cw.max.z]];

@@ -147,8 +147,8 @@
     let c = o.__shc, ch = 0;
     const e = o.matrixWorld.elements;
     if (!c) { c = o.__shc = new Float64Array(38); ch = 2; for (let i = 0; i < 16; i++) c[i] = e[i]; }   // c[36] - מתי השתנה לאחרונה; c[37] - מתי זז לאחרונה (SHADOW_PROXY_701)
-    else {
-      let m = false;
+    else if (o.__mv === undefined || o.__shv !== o.__mv) {   // MATRIX_KEEP_800: לא חושב מחדש (00-lib.js) - לא זז
+      o.__shv = o.__mv; let m = false;
       for (let i = 0; i < 16; i++) if (c[i] !== e[i]) { m = true; break; }
       if (m) {
         if (!c[35]) for (let k = 0; k < 12; k++) c[23 + k] = c[SHC_M[k]];   // לא המתין: כך עמד כשהמפה צוירה
@@ -170,13 +170,15 @@
       let R = 1;
       if (f > 0 && g) { if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (_) {} } const bs = g.boundingSphere; if (bs && bs.radius >= 0) R = bs.radius + bs.center.length(); else R = 1e3; }
       const mv = Math.sqrt(dx * dx + dy * dy + dz * dz) + R * Math.sqrt(f);
-      if (mv > st.move) st.move = mv;
+      let deep = false;   // FAR_ONLY_800: כולו בתוך האזור של המפה הקרובה - הצל שלו נקרא ממנה, ואין צורך לצייר בשבילו את הגדולה (עד כאן ההולך עצמו גרם לציור שלה כמעט בכל תמונה)
       // NEAR_ONLY_800 (יוני, 29.12.2026: ״עדכנתי את מה ששמרת לי והוא תקע כל הזמן״): המפה הקרובה מצוירת שוב רק כשמה שזז מטיל אל תוך האזור שלה. עד כאן גם אדם שהלך בצד השני
       // של הר הבית גרם לציור שלה בכל תמונה שנייה
-      if (!st.near && ent_near.on) {
+      if (ent_near.on) {
         const N = ent_near, bs = g && g.boundingSphere, rr = N.r + 2 + (bs && bs.radius >= 0 ? (bs.radius + bs.center.length()) * Math.max(1, Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2])) : 8), x = e[12] - N.c.x, y = e[13] - N.c.y, z = e[14] - N.c.z;
-        if (Math.abs(x * N.U.x + y * N.U.y + z * N.U.z) < rr && Math.abs(x * N.V.x + y * N.V.y + z * N.V.z) < rr) st.near = true;
+        const au = Math.abs(x * N.U.x + y * N.U.y + z * N.U.z), av = Math.abs(x * N.V.x + y * N.V.y + z * N.V.z); if (au < rr && av < rr) st.near = true;
+        const in7 = N.r * 0.9 - (rr - N.r - 2); deep = N.k > 0.99 && au < in7 && av < in7;
       }
+      if (!deep && mv > st.move) st.move = mv;
       if (!c[35]) { c[35] = 1; shc.pendList.push(o); }
     }
     if (ch) { c[36] = shc.nowT; if (ch === 1) c[37] = shc.nowT; o.__spk = undefined; if (o.__sp) shp_drop(o.__sp, "changed", o); }   // SHADOW_PROXY_701
@@ -607,7 +609,7 @@
     W.all = (K, clip, done) => { W.q.push({ K, clip, done, objs: null, i: 0 }); if (!W.timer) W.timer = setTimeout(tick, 200); };
     window.__warm = W; return W;
   })();
-  var ent_hq = HQ_make(renderer, scene, camera, { pre: (on) => { shc.skip = on; }, ground: ent_natGround });
+  var ent_hq = HQ_make(renderer, scene, camera, { pre: (on, gi) => { shc.skip = on; if (on) { if (!gi) ent_occ.pre(); } else ent_occ.secondEnd(); }, ground: ent_natGround });   // PRE_OCC_800
   // 1.0.1-H: the controls are built by a function so that they can be rebuilt (OrbitControls keeps its drag deltas in a closure: once a
   // NaN gets in - a drag while the canvas had no height - update() re-applies it forever; see the guard in the animation loop)
   var controls = null;
@@ -703,12 +705,13 @@
   var ent_solN = null;
   function ent_solids(k) {
     const L = ent_solidsAll(k), N = ent_solN; if (!N) return L;
-    let r = N.m.get(k); if (!r || r[0] !== L) N.m.set(k, (r = [L, ent_intersect.near(L, N.box)])); return r[1];
+    // (הרשימה נשמרת עד 400 אלפיות השנייה, או עד שההולך התרחק שמונה אמות: היא נלקחה בשוליים של שמונה אמות, ולכן אין בה חסר)
+    const T = performance.now(); let r = N.m.get(k); if (!r || r[0] !== L || Math.abs(r[2] - ent_wm.x) > 8 || Math.abs(r[3] - ent_wm.z) > 8 || !(T >= r[4] && T - r[4] < 400)) N.m.set(k, (r = [L, ent_intersect.near(L, N.box), ent_wm.x, ent_wm.z, T])); return r[1];
   }
   var ent_solBox = null;
   function ent_solHold(on) {
     if (!on) { ent_solN = null; return; }
-    const B = ent_solBox || (ent_solBox = { m: new Map(), box: new Box3() }); B.m.clear(); B.box.min.set(ent_wm.x - 48, -1e5, ent_wm.z - 48); B.box.max.set(ent_wm.x + 48, 1e5, ent_wm.z + 48);
+    const B = ent_solBox || (ent_solBox = { m: new Map(), box: new Box3() }); B.box.min.set(ent_wm.x - 56, -1e5, ent_wm.z - 56); B.box.max.set(ent_wm.x + 56, 1e5, ent_wm.z + 56);
     ent_solN = Number.isFinite(ent_wm.x + ent_wm.z) ? B : null;
   }
   var WALK_VESSEL = /^(?:yam$|mechon|kiyor(?:BaseBlock|Crane|Ken|Laver)|slaughter(?:Layout|Tables|Pillars)|rampTables|ulamTable|ulam-table|sanhedrinSeat|woodPiles|sack$|salt(?:Heap|Sack)|kohenBed|(?:king|pharaoh)(?:Bed|Couch|Chest|Chair|Furniture)|throne)/;
@@ -1838,7 +1841,7 @@
   function ent_walkerFov(v) { const R = ent_wr; if (v) { if (!R.fov) R.fov = camera.fov; } else if (!R.fov) return; const want = v || R.fov, d = want - camera.fov; if (Math.abs(d) < 0.05) { if (camera.fov !== want) { camera.fov = want; camera.updateProjectionMatrix(); } if (!v) R.fov = 0; return; } camera.fov += d * (1 - Math.exp(-Math.min(200, ent_view.dt || 16.7) / 110)); camera.updateProjectionMatrix(); }
   function ent_walkerRoom(snap) {
     const W = ent_wm, R = ent_wr, I = typeof tm_HO !== "undefined" && W.on ? tm_HO.info() : null, p = camera.position, q = controls.target, dt = Math.min(200, ent_view.dt || 16.7);
-    ent_walkerFov(I && W.view === "first" ? 70 : 0);
+    ent_walkerFov(I && W.view === "first" ? 70 : W.tight ? 68 : 0);   // ROOM_FOV_800: בחדר קטן של הבית, שאין בו מקום למצלמה שמאחורי ההולך (tight) - מעיניו, בזווית רחבה, שיראו את החדר ולא רק את הקיר שמולו
     if (!I || W.view === "first") {   // יצא: המבט חוזר אל הרגיל בהדרגה
       if (!R.on) return false; if (!R.out) R.out = performance.now(); const t = Math.abs(performance.now() - R.out); if (W.view === "first" || t > 420 || snap) { R.on = false; R.out = 0; R.q = null; return false; }
       ent_wr.on = false; try { ent_walkerCam(false); } finally { ent_wr.on = true; } R.q.lerp(q, 1 - Math.exp(-dt / 120)); q.copy(R.q); camera.lookAt(q); return true;
@@ -2846,6 +2849,7 @@
     ent_wm.resume = false;   // WALK_PLACE_471: a walk set on or off by hand - no flight's walk after it
     if (on === ent_wm.on) return;
     ent_wm.on = on;
+    if (!on && ent_wr.fov) { camera.fov = ent_wr.fov; ent_wr.fov = 0; camera.updateProjectionMatrix(); }   // ROOM_FOV_800: מי שיצא ממצב הליכה בתוך חדר - הזווית חוזרת לרגיל
     // WALK_AFTER_DEMO_702 (בדיקת ההליכה מכל המקומות שבתפריט, 29.12.2026): מי שלחץ על ״מצב הליכה״ בזמן הדגמה - ההדגמה נעצרה, אבל ״רצה הדגמה״ נזכר עוד ארבע עשיריות שנייה (ent_idleStride),
     // וההליכה שזה עתה נדלקה נכבתה מיד, וצריך היה ללחוץ שוב. עכשיו זה נבדק מחדש ברגע ההדלקה
     if (on) { try { ent_idle.busyAt = -1e9; ent_idle.busy = false; } catch (_) {} }
@@ -5638,7 +5642,7 @@
   // העוגן הקרוב אליה בשרשרת הנגיעות (ובשוויון - הגדול). רכיב של קופסאות בלבד - לפי הקופסה הגדולה שבו. רק מיפוי בקנה מידה של אמה (כפי
   // שהמודל בונה) מועבר הלאה; פני קופסה במיפוי אחר (מתוח) שנוגעים בכזה - מתוקנים גם הם. userData.noUniform - גוף שאין לגעת בו
   async function ent_uniformStone(root) {
-    root.updateMatrixWorld(true);
+    root.updateMatrixWorld();
     const use = new Map();
     root.traverse((o) => { if (o.isMesh && o.geometry) use.set(o.geometry, (use.get(o.geometry) || 0) + 1); });
     const meshes = [];
@@ -6099,12 +6103,12 @@
     renderer.clear(true, true, false);
     // WALK_FPS_472: the frame's own drawing has just brought the world's matrices and the sun's shadow up to date - the small picture
     // draws with them as they are (not the whole scene walked again for its matrices, and for the shadow's casters)
-    const au = scene.matrixWorldAutoUpdate, sk = shc.skip;
-    scene.matrixWorldAutoUpdate = false;
+    const au = scene.matrixWorldAutoUpdate, sk = shc.skip, ao7 = ent_hq.U.tmHQOn.value;
+    scene.matrixWorldAutoUpdate = false; ent_hq.U.tmHQOn.value = 0;   // AO_REUSE_800: הצללת הפינות היא של התמונה הגדולה, לא של החלונית
     shc.skip = true;
     ent_occ.second(pc, R.h * pr); ent_gate.begin();   // PIP_CULL_800; ושער התוכניות גם כאן - חומר שנראה רק בחלונית לא יעצור את ההליכה
     try { renderer.render(scene, pc); } finally {
-      ent_gate.end(); ent_occ.secondEnd(); shc.skip = sk;
+      ent_gate.end(); ent_occ.secondEnd(); shc.skip = sk; ent_hq.U.tmHQOn.value = ao7;
       scene.matrixWorldAutoUpdate = au;
       renderer.autoClear = old;
       renderer.setScissorTest(false);
@@ -6128,6 +6132,7 @@
       o.getWorldPosition(T.v); const cap = 0.05 * Math.max(1, u.tn0 / 0.62) * Math.max(0.5, T.v.distanceTo(camera.position)) * tn, s = Math.min(u.tn0, cap); if (Math.abs(s - o.scale.y) > 1e-5) { o.scale.x *= s / o.scale.y; o.scale.y = s; o.updateMatrixWorld(true); } u.tn7 = o.scale.y;
     }
   };
+  var ent_matN = 0;
   function ent_renderFrame() {
     // DEMO_WARM_700: while a demonstration's programs compile (ctx.shared.renderHoldUntil, 55-tamid.js warmDemo) nothing is drawn - a
     // drawing would wait for each program in turn; the last picture stays on the screen. At most 30 s
@@ -6137,8 +6142,8 @@
       // Model animations have finished before this call. HQ only swaps materials,
       // so its normal/lit passes and the beauty pass can share one world update.
       // Camera updates remain the renderer's responsibility for every pass.
-      if (ent_hq.on && autoWorld === true) {
-        scene.updateMatrixWorld();
+      if (autoWorld === true) {   // (מ־8.0.0 - תמיד: MATRIX_KEEP_800, מה שמוסתר מתעדכן אחת לארבע תמונות)
+        const K8 = window.__tmMatKeep; if (K8) K8.n = window.__tmNoMatHide === true ? 0 : (ent_matN = (ent_matN & 0xffff) + 1); try { scene.updateMatrixWorld(); } finally { if (K8) K8.n = 0; }
         scene.matrixWorldAutoUpdate = false;
       }
       if (!ent_xr.on) ent_hq.frame();   // VR_470: the plain drawing in the headset

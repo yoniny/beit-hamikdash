@@ -2569,7 +2569,7 @@
         (ctx2.shared.modelButtons || (ctx2.shared.modelButtons = [])).push({
           id: "sotahSlab", label: "הסר את הטבלא", labelOn: "החזר את הטבלא", maxDist: 45,
           title: "״וטבלא של שיש, וטבעת היתה קבועה בה. וכשהוא מגביהה, נוטל עפר מתחתיה״ (סוטה ב, ב).",
-          anchor: () => { g.updateMatrixWorld(true); _sp.set(sx, sy + 1.1, sz).applyMatrix4(g.matrixWorld); return [_sp.x, _sp.y, _sp.z]; },
+          anchor: () => { g.updateWorldMatrix(true, false); _sp.set(sx, sy + 1.1, sz).applyMatrix4(g.matrixWorld); return [_sp.x, _sp.y, _sp.z]; },
           get: () => !!ctx2.shared.sotahSlab.on,
           set: (on) => {
             ctx2.shared.sotahSlab.set(on); if (typeof ctx2.shared.opMark === "function") ctx2.shared.opMark("sh_sota", on ? "o1" : "o0");   // (והשורה שבכרטיס מסומנת כמותו)

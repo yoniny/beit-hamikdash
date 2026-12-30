@@ -554,12 +554,16 @@
     const S = { ao: false, gi: false, giWarm: 0, w: 0, h: 0, frames: 0, error: "" };
     const tex1 = (r, g, b) => { const t = new DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
     const WHITE = tex1(255, 255, 255), BLACK = tex1(0, 0, 0);
-    const U = { tmHQOn: { value: 0 }, tmAOTex: { value: WHITE }, tmAOMask: { value: new Vector4(1, 0, 0, 0) }, tmGITex: { value: BLACK }, tmHQInvRes: { value: new Vector2(1, 1) }, tmGndT: { value: null },
+    const U = { tmHQOn: { value: 0 }, tmAOTex: { value: WHITE }, tmAOMask: { value: new Vector4(1, 0, 0, 0) }, tmGITex: { value: BLACK }, tmHQInvRes: { value: new Vector2(1, 1) }, tmAOMat: { value: new Matrix4() }, tmGndT: { value: null },
       tmNearMap: { value: null }, tmNearMat: { value: new Matrix4() }, tmNearP: { value: new Vector4(0, 0.05, 1536, 1) } };   // NEAR_SHADOW_702: [כמה, היסט, גודל המפה, רדיוס הריכוך]
-    const DECL = "uniform float tmHQOn;\nuniform sampler2D tmAOTex;\nuniform vec4 tmAOMask;\nuniform sampler2D tmGITex;\nuniform vec2 tmHQInvRes;\n";
+    const DECL = "uniform float tmHQOn;\nuniform sampler2D tmAOTex;\nuniform vec4 tmAOMask;\nuniform sampler2D tmGITex;\nuniform vec2 tmHQInvRes;\nuniform mat4 tmAOMat;\n";
     const BLOCK = [
       "if ( tmHQOn > 0.5 ) {",
       "\tvec2 tmUv = gl_FragCoord.xy * tmHQInvRes;",
+      // AO_REUSE_800: ההצללה נקראת לפי המקום בעולם, במצלמה של התמונה שבה היא חושבה - ולכן אפשר להשתמש בה גם בתמונה הבאה, כשהמצלמה כבר זזה מעט
+      "\t#ifdef TM_AO_W",
+      "\t{ vec4 tmQ = tmAOMat * vec4( vTmW, 1.0 ); if ( tmQ.w > 0.0 ) tmUv = tmQ.xy / tmQ.w * 0.5 + 0.5; }",
+      "\t#endif",
       "\tfloat tmAO = dot( texture2D( tmAOTex, tmUv ), tmAOMask );",
       "\tvec3 tmGI = texture2D( tmGITex, tmUv ).rgb;",
       "\treflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * tmAO + tmGI * BRDF_Lambert( material.diffuseColor );",
@@ -632,7 +636,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
       shader.uniforms.tmNat = { value: new Vector4(nat[0] || 0, nat[1] || 0, nat[2] || 0, nat[3] != null ? nat[3] : nat[1] > 0 ? 1 : 0) };
       if (shader.vertexShader.indexOf("#include <project_vertex>") >= 0 && shader.fragmentShader.indexOf("#include <color_fragment>") >= 0) {
         shader.vertexShader = "varying vec3 vTmW;\n" + shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>" + NAT_VERT);
-        shader.fragmentShader = NAT_DECL + shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + NAT_FRAG);
+        shader.fragmentShader = "#define TM_AO_W\n" + NAT_DECL + shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + NAT_FRAG);
         if (nat[2] > 0) shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>" + METAL_FRAG);
         if (NEAR_OK) shader.fragmentShader = shader.fragmentShader.replace("#include <shadowmap_pars_fragment>", "#include <shadowmap_pars_fragment>\n" + NEAR_FN).replace("#include <lights_fragment_begin>", NEAR_BEGIN);
       }
@@ -667,6 +671,17 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
     const solid = (m) => !!m && m.visible !== false && !m.transparent && m.depthWrite !== false && m.colorWrite !== false &&
       !m.isShaderMaterial && !m.isSpriteMaterial && !m.isPointsMaterial && !m.isLineBasicMaterial;
     const lit = (m) => !!m && m.visible !== false && !m.transparent && !m.isSpriteMaterial && !m.isPointsMaterial && !m.isLineBasicMaterial;
+    // PRE_SMALL_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״; המדידה אצלו: מספר הגופים הוא הצוואר): בציור ההכנה - רק מה שיש לו משקל בהצללת הפינות. גוף שרדיוסו בתמונת ההכנה (חצי מן החדות) קטן
+    // מ־PSM.px נקודות - כף יד של כהן ממרחק ארבעים אמה, מסמר, טבעת - אינו מצויר בה: ההצללה שלו נמרחת בין כה וכה בריכוך. בציור עצמו הוא מצויר כרגיל
+    const PSM = { px: 4, k: 0, x: 0, y: 0, z: 0, n: 0, off: false };
+    const preSmall = (o) => {
+      if (PSM.k <= 0 || o.isSkinnedMesh || o.isBatchedMesh || o.frustumCulled === false) return false;
+      let q = null; if (o.isInstancedMesh) q = o.boundingSphere; else { const g = o.geometry; if (g) { if (g.boundingSphere === null) g.computeBoundingSphere(); q = g.boundingSphere; } }
+      if (!q || !(q.radius >= 0)) return false;
+      const e = o.matrixWorld.elements, c = q.center, x = e[0] * c.x + e[4] * c.y + e[8] * c.z + e[12] - PSM.x, y = e[1] * c.x + e[5] * c.y + e[9] * c.z + e[13] - PSM.y, z = e[2] * c.x + e[6] * c.y + e[10] * c.z + e[14] - PSM.z;
+      const s2 = Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]);
+      return q.radius * q.radius * s2 * PSM.k < x * x + y * y + z * z;
+    };
     const SW = [];
     // mode "n": each opaque object drawn by its normal material (the AO / GI prepass); mode "l": drawn as it is, the transparent ones,
     // lines, points and labels left out (the GI's lit prepass, as the WebGPU round's pass.transparent = false)
@@ -695,6 +710,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
               r = a;
             }
           } else if (solid(m)) r = nmOf(m);
+          if (r !== INVIS && preSmall(o)) { r = INVIS; PSM.n++; }   // PRE_SMALL_800
         }
         SW.push(o, m);
         o.material = r;
@@ -932,6 +948,20 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
     // HQ_FREE_R16 (issue #2 R16): when the effects have been off for 30 seconds, their four screen-size buffers (about 23 MB at 1920 x 1080)
     // are given back to the graphics card; switched on again, they are made anew at the first frame (their shaders stay compiled: no wait)
     let offSince = -1, freed = 0;
+    // AO_REUSE_800 (יוני, 29.12.2026, מדידת כרטיס המסך: הציור איטי ככל שיש יותר גופים, וציור ההכנה מצייר את כולם פעם שנייה): ההצללה אינה מחושבת בכל תמונה. כשהמצלמה עומדת - אחת משלוש; כשהיא זזה
+    // מעט - אחת משתיים (ההצללה נקראת לפי המקום בעולם, tmAOMat, ולכן היא יושבת במקומה); בסיבוב, בקפיצה, בשינוי גודל או אחרי רבע שנייה - מחושבת מיד
+    const AR = { ok: false, n: 0, t: 0, used: 0, e: new Float64Array(16), p: new Float64Array(4), w: 0, h: 0, off: false };
+    const aoReuse = () => {
+      if (!AR.ok || AR.off || window.__tmNoAOReuse === true || !S.ao || S.gi || !pre || U.tmHQOn.value !== 1) return false;
+      const now = performance.now(); if (!(now >= AR.t && now - AR.t < 240)) return false;
+      renderer.getDrawingBufferSize(VS); if (VS.x !== AR.w || VS.y !== AR.h) return false;
+      camera.updateMatrixWorld(); const e = camera.matrixWorld.elements, a = AR.e, q = camera.projectionMatrix.elements;
+      if (q[0] !== AR.p[0] || q[5] !== AR.p[1] || q[8] !== AR.p[2] || q[9] !== AR.p[3]) return false;
+      const f = e[8] * a[8] + e[9] * a[9] + e[10] * a[10], u = e[4] * a[4] + e[5] * a[5] + e[6] * a[6], m = (e[12] - a[12]) * (e[12] - a[12]) + (e[13] - a[13]) * (e[13] - a[13]) + (e[14] - a[14]) * (e[14] - a[14]);
+      const still = m < 1e-8 && f > 0.9999999 && u > 0.9999999; if (!still && (f < 0.99978 || u < 0.99978 || m > 0.81)) return false;
+      if (AR.n >= (still ? 2 : 1)) return false; AR.n++; AR.used++; return true;
+    };
+    const aoMade = () => { const e = camera.matrixWorld.elements, q = camera.projectionMatrix.elements; for (let i = 0; i < 16; i++) AR.e[i] = e[i]; AR.p[0] = q[0]; AR.p[1] = q[5]; AR.p[2] = q[8]; AR.p[3] = q[9]; AR.w = VS.x; AR.h = VS.y; AR.n = 0; AR.t = performance.now(); AR.ok = true; };
     const freeTargets = () => { for (const t of [pre, aoRT, pdRT, litRT]) if (t) try { t.dispose(); } catch (_) {} freed++; };
     function frame() {
       if (!S.ao && !S.gi) {
@@ -939,7 +969,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
         if (pre) { const now = performance.now(); if (offSince < 0) offSince = now; else if (offSince !== Infinity && now - offSince > 30000) { freeTargets(); offSince = Infinity; } }
         return;
       }
-      offSince = -1;
+      offSince = -1; if (aoReuse()) return;   // AO_REUSE_800
       // GI cannot consume the normal/depth prepass until its lit shaders finish compiling. With AO off, drawing that scene
       // meanwhile is entirely discarded. Keep the same unmodified lighting and start all GI passes on its first ready frame.
       if (!S.ao && S.giWarm !== 2) {
@@ -954,7 +984,8 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
       try {
         if (!pre) build();
         size();
-        if (hooks.pre) hooks.pre(true);
+        if (hooks.pre) hooks.pre(true, S.gi);
+        { const e = camera.matrixWorld.elements, k = camera.projectionMatrix.elements[5] * S.h * 0.5 / PSM.px; PSM.x = e[12]; PSM.y = e[13]; PSM.z = e[14]; PSM.n = 0; PSM.k = PSM.off || S.gi || window.__tmNoPreSmall === true ? 0 : k * k; }   // PRE_SMALL_800
         swapIn(scene, "n");
         swapped = true;
         const bg = scene.background;
@@ -965,7 +996,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
         renderer.render(scene, camera);
         scene.background = bg;
         swapOut();
-        swapped = false;
+        swapped = false; U.tmAOMat.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);   // AO_REUSE_800
         if (S.gi && S.giWarm === 2) {
           // the lit prepass (linear light: three.js tone-maps the canvas only), without the toggles' own light (no feedback)
           U.tmHQOn.value = 0;
@@ -1014,7 +1045,7 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
         renderer.setRenderTarget(pdRT);
         renderer.render(quad, qcam);
         U.tmAOTex.value = S.ao ? pdRT.texture : WHITE;
-        U.tmHQOn.value = 1;
+        U.tmHQOn.value = 1; aoMade();
         S.frames++;
       } catch (e) {
         if (swapped) swapOut();
@@ -1089,6 +1120,6 @@ float tmSunShadow( sampler2DShadow m, vec2 sz, float inten, float bias, float ra
       renderer.setRenderTarget(rt);
     }
     bakeGround();   // GROUND_BAKE_800
-    return { S, U, frame, set, warmScene, show, mats: () => ({ gtaoM, pdM, giM, gdM }), get on() { return S.ao || S.gi; }, get freed() { return freed; } };
+    return { S, U, PSM, AR, frame, set, warmScene, show, mats: () => ({ gtaoM, pdM, giM, gdM }), get on() { return S.ao || S.gi; }, get freed() { return freed; } };
   }
   //@@slot after-HQ_make-note

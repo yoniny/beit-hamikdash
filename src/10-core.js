@@ -659,6 +659,10 @@
     }
     const geo = new ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 24 });
     geo.translate(0, 0, -thickness / 2);
+    // WALL_END_800 (30.12.2026, נראה בבדיקת ההבהוב בפינות החומה): בקצות הכותל ובמזוזות הפתחים עמדו האבנים על צידן, כי ExtrudeGeometry מותח בהן את המרקם לגובה. הנדבכים ממשיכים מעבר לפינה, באותו גובה
+    { const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, h = thickness / 2; for (let i = 0; i < P.count; i++) { const n = N.getX(i); if (Math.abs(n) > 0.9) U.setXY(i, n > 0 ? P.getX(i) + h - P.getZ(i) : P.getX(i) - h + P.getZ(i), P.getY(i)); }
+      // ומרקם אחד לכל הכתלים, לפי מקומם בעולם: שני כתלים שממשיכים זה את זה (כותל העזרה וכותל עזרת הנשים) - אותם נדבכים, בלי תפר
+      const du = axis === "z" ? -cz : cx; for (let i = 0; i < P.count; i++) U.setXY(i, U.getX(i) + du, U.getY(i) + (Math.abs(N.getY(i)) > 0.9 ? 0 : y)); }
     const m = new Mesh(geo, mat);
     if (axis === "z") m.rotation.y = Math.PI / 2;
     m.position.set(cx, y, cz);

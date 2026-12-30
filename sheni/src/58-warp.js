@@ -106,7 +106,7 @@
       const small = !(o.isSprite || o.isLight) && Math.max(dx, dz) <= 3, fig = isG && small && dy >= 2 && dy <= 5 && Math.max(dx, dz) <= 2.6;   // BENCH_FEET_487
       ST.set(o, { e: [tv.x, tv.y, tv.z], p0: [o.position.x, o.position.y, o.position.z], moved: false, small, fig, ck: [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], dl: [0, 0, 0], uv: [0, 1, 0], lift: 0, lc: NaN, lt: -1e9, nr: !!(o.userData && o.userData.warpNoRooms) });   // CHAMBERS_3_503: nr - כרצפה שסביבו, בלי הזזת החדרים
       if (fig) FIGS.add(o);   // WALL_PASS_487: the checks' list of the figures (ctx2.shared.warp.figs)
-      o.updateMatrix = U;
+      o.updateMatrix = U; o.__mT = undefined;   // MATRIX_KEEP_800 (00-lib.js): החישוב הוא שלו
       o.updateMatrix();
     }
     // ---- a large mesh across a strip: its points moved - by the strips alone, or, when it stands wholly in a room, as that room. A

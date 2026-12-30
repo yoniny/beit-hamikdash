@@ -257,11 +257,11 @@
       };
       const jw = 1.8, jh = 21.8, jd = T + 1.6; // 1.0.19: jambs reach the top of the stone lintel
       if (axis === "x") {
-        for (const s of [-1, 1]) tr(H2.box(g, jw, jh, jd, M2.stoneLight, gx + s * 5.9, 0, gz));
+        for (const s of [-1, 1]) tr(H2.box(g, jw, jh, jd, M2.stoneLight, gx + s * 5.885, 0, gz));   // CORNER_CUT_800: פני המזוזה לא באותו מישור של עובי הכותל (5.9 עד כאן)
         if (arched) tr(H2.box(g, 13.6, 1.8, T + 1.2, M2.stoneLight, gx, 20, gz)); // flat stone lintel (shakuf) directly on the 20-amah opening
         tr(H2.box(g, 11.8, 0.18, T + 1.4 - (sillCut ? 0.7 : 0), M2.stoneSmooth, gx, 0, gz - sillCut * 0.35));   // CHULDA_LEAVES_G: sillCut - the sill ends at the wall's face on that side (a ramp begins there)
       } else {
-        for (const s of [-1, 1]) tr(H2.box(g, jd, jh, jw, M2.stoneLight, gx, 0, gz + s * 5.9));
+        for (const s of [-1, 1]) tr(H2.box(g, jd, jh, jw, M2.stoneLight, gx, 0, gz + s * 5.885));
         if (arched) tr(H2.box(g, T + 1.2, 1.8, 13.6, M2.stoneLight, gx, 20, gz)); // flat stone lintel (shakuf) directly on the 20-amah opening
         tr(H2.box(g, T + 1.4, 0.18, 11.8, M2.stoneSmooth, gx, 0, gz));
       }

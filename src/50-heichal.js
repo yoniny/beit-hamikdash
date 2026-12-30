@@ -1460,7 +1460,7 @@
       const find = () => {
         meshes = [];
         const bb = new Box3();
-        ctx.root.updateMatrixWorld(true);
+        ctx.root.updateMatrixWorld();
         ctx.root.traverse((o) => {
           if (!o.isMesh || !o.material || o.isSprite || o.userData.noHole) return;
           try {

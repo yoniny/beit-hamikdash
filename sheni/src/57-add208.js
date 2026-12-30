@@ -511,7 +511,7 @@
       const collect = () => {
         cands = [];
         const bb = new Box3();
-        ctx2.root.updateMatrixWorld(true);
+        ctx2.root.updateMatrixWorld();
         ctx2.root.traverse((o) => {
           if (!o.isMesh || o.isInstancedMesh || o.isSprite) return;
           for (let q = o; q; q = q.parent) if (q === NG) return;
@@ -637,7 +637,7 @@
       const collect = () => {
         cands = [];
         const bb = new Box3();
-        ctx2.root.updateMatrixWorld(true);
+        ctx2.root.updateMatrixWorld();
         ctx2.root.traverse((o) => {
           if (!o.isMesh || o.isInstancedMesh || o.isSprite) return;
           for (let q = o; q; q = q.parent) if (q === TG) return;
@@ -1670,7 +1670,7 @@
         const q0 = typeof WARP !== "undefined" && WARP.h ? WARP.h(x0, z0) : [x0, z0], x = q0[0], z = q0[1];   // WARP_FLOOR_487: where the point is shown
         if (!RS.list) {
           RS.list = [];
-          ctx2.root.updateMatrixWorld(true);
+          ctx2.root.updateMatrixWorld();
           const C = new Vector3();
           ctx2.root.traverse((o) => {
             if (!o.isMesh || o.userData.noPick || (SHL.D && o === SHL.D.DG)) return;
@@ -3289,7 +3289,10 @@
         // המקיפים הלכו לאורך הרווח שבין שתי שורות של האיצטבאות, בגובה ראשן - כאמה מעל רצפת הרווח, ושום שורה תחת כף הרגל (ההגבהה של
         // 58-warp.js נשארת גבוהה גם מעל רווח צר, כדי שמי שחוצה את השורות לא יקפץ). מעתה הצלעות שלאורך השורות עוברות על ראש השורה הקרובה
         const rowX = benchX;
-        const X0 = kTyt ? 36.7 : Math.max(36.7, Math.min(38.85, uft + 0.5)), X1 = rowX(74.5), Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
+        // AMAH_WALK_800 (יוני, 30.12.2026, 07:37: ״שאין הדגמות שנתקעות שם... אנשים שנופלים בתוך האמה?״; נמדד: הצלע הדרומית עברה שבע אמות לאורך התעלה הגלויה עצמה, שלוש שניות לכל איש): מדרום
+        // לתעלה, אמה ושליש משפתה; ואת הזרוע שיורדת אל הנקב חוצים בפסיעה אחת
+        let zA8 = 46.4; if (typeof SH.overAmah === "function" && SH.overAmah(42, zA8 + altDz(), 0.6)) zA8 += 1.5;
+        const X0 = kTyt ? 36.7 : Math.max(36.7, Math.min(38.85, uft + 0.5)), X1 = rowX(74.5), Z0 = -22.5, Z1 = zA8, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
         const dz = altDz(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
         const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
         arc(X1 - R, Z0 + R, -Math.PI / 2);
@@ -3479,7 +3482,7 @@
       const DEP = 4, YP = 19;
       const cands = [];
       {
-        ctx2.root.updateMatrixWorld(true);
+        ctx2.root.updateMatrixWorld();
         const bb = new Box3();
         ctx2.root.traverse((o) => {
           if (!o.isMesh || o.isInstancedMesh) return;
@@ -3537,7 +3540,7 @@
           if (i1 - i0 < 4) return;   // too short (SOUTH_SMALL_430: 4 - a gate's pier, 2.6 wide, has no stub of its own)
           const f = F[i0], a0 = S.a0 + i0 - 0.5, a1 = S.a0 + i1 - 1 + 0.5, L = a1 - a0, am = (a0 + a1) / 2;
           const T = Object.assign({}, S, { f });
-          const [cx, cz] = P(T, am, DEP / 2), Y = floorAt(cx, cz);
+          const [cx, cz] = P(T, am, DEP / 2), Y = floorAt(cx, cz) + (S.run === "z" ? 0.015 : 0);   // CORNER_CUT_800: בפינות נפגשות שתי אכסדרות באותו גובה בדיוק, וראשיהן הבהבו
           const W = S.run === "x" ? [L, DEP] : [DEP, L];
           nSeg++;
           // the Rambam: a stone overhang 9 amot over the floor, a moulded edge, and corbels every 3 amot
@@ -3608,7 +3611,7 @@
       const obstacles = (dzW) => {
         const list = [];
         try {
-          ctx2.root.updateMatrixWorld(true);
+          ctx2.root.updateMatrixWorld();
           ctx2.root.traverse((o) => {
             if (o === BG || (o.userData && o.userData.noPickTree)) return;   // the rows themselves; a demonstration's figures and props
             if (!o.isMesh || o.isSprite || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;

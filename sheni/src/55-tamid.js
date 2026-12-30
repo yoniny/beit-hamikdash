@@ -2147,8 +2147,9 @@
       // old fire until "סונקין אותם לצדדי המזבח" (Tamid 2:1) and "מחזירין אותן למערכה" (2:5); and the kindling lit in the gaps between the
       // new logs - "ורוח היה בין הגזרין, שהיו מציתין את האליתא משם" (2:4). Their number, form and places - model choices
       const charMat = new MeshStandardMaterial({ color: 0x3a2116, roughness: 1, emissive: 0x2a0a02, emissiveIntensity: 0.6 });
+      // OLD_LIMBS_800: שוכבים על צדם. צורת הירך כבר מונחת לאורך x, ועד כאן סובבו אותה שוב, והאיברים עמדו זקופים על המזבח כטיפות כהות
       // PROP_702: אברים שרופים בצורתם (הירך, היד והצוואר - shared/frag/carcass.js), ולא שני כדורים; והאליתא - זרדים ואש חיה
-      { const CK = tm_carcass(); [["legH", 0.8, 0.09, [0.2, 0.6, HP]], ["legF", 0.8, 0.08, [-0.1, -0.5, HP]], ["legH", 0.72, 0.09, [0.1, 2.2, HP]]].forEach(([k, sc, y, r], i) => { const o = new Group(), m = mesh(CK.limb[k], charMat, 0, 0, 0); m.scale.setScalar(sc); m.rotation.set(r[0], r[1], r[2]); o.add(m); o.updateMatrixWorld(true); const b = new Box3().setFromObject(m), c = b.getCenter(new Vector3()); m.position.set(-c.x, -b.min.y + 0.01, -c.z); prop("old" + (i + 1), o, null, false); void y; }); }
+      { const CK = tm_carcass(); [["legH", 0.8, 0.09, [0.15, 0.6, 0.06]], ["legF", 0.8, 0.08, [-0.1, -0.5, -0.05]], ["legH", 0.72, 0.09, [0.1, 2.2, 0.04]]].forEach(([k, sc, y, r], i) => { const o = new Group(), m = mesh(CK.limb[k], charMat, 0, 0, 0); m.scale.setScalar(sc); m.rotation.set(r[0], r[1], r[2]); o.add(m); o.updateMatrixWorld(true); const b = new Box3().setFromObject(m), c = b.getCenter(new Vector3()); m.position.set(-c.x, -b.min.y + 0.01, -c.z); prop("old" + (i + 1), o, null, false); void y; }); }
       yield;   // PERF_800
       for (let i = 1; i <= 3; i++) prop("kindle" + i, (() => {
         const o = new Group(); for (let k = 0; k < 5; k++) { const t = mesh(tm_staffG(0.55 + 0.1 * (k % 3), 0.022, k + i), MAT.wood, 0.03 * (k - 2), 0.05 + 0.02 * (k % 2), 0); t.rotation.set(HP, 0, (k - 2) * 0.35 + i); o.add(t); }
@@ -2434,6 +2435,7 @@
     const floorAt = (x, z, h) => {
       if (h != null && h >= 900) return h - 1000;   // CHEL_FLOOR_503: גובה מדויק (ON_CHEL - ברשימת הרצפות של ההליכה אין חיל)
       const hint = h != null ? h : hintY(x, z);
+      if (h == null && hint === TOP) return TOP;   // TOP_FLAT_800: ראש המזבח ישר. עד כאן נמדדה הרצפה בקרן, והיא פגעה בגזרים של המערכה - והעומד לידה הוגבה עליהם כשתי אמות
       const key = Math.round(x * 4) + "," + Math.round(z * 4) + "," + (hint == null ? "n" : Math.round(hint * 2));
       let y = floorCache.get(key);
       if (y !== undefined) return y;
@@ -2523,7 +2525,7 @@
     };
     const nodes0 = (xc, xb) => ({
       MN_OUT: MKP([-18, -88.65]), MN_IN: MKP([-18, -84.4]), /* MOKED_NORTH_503 */ MK_C: MKP([-18, -62.6]), MS_IN: MKP([-18, -59.6]), MS_OUT: MKP([-18, -55.3]),   /* MOKED_SHOWN_700 */
-      CN_W: [-15, -52.2], CN: [xc, -48.5], NL: [65.45, -49.6], GZ_OUT: [88.25, -51.4], GZ_IN: [88.25, -57.4], GZ_C: [86.2, -61.4],   // NORTH_CHAMBERS_N2: the hall's door, in its south wall at x 87..89.5 (it was still drawn at x 81, where the door stood until 22.11)
+      CN_W: [-15, -52.2], CN: [xc, -48.5], NL: [65.45, -49.6], GZ_OUT: [88.4, -51.4], GZ_IN: [88.4, -59.7], GZ_C: [86.2, -61.4],   /* WAYS_800: הכותל הוא מ־z ‎-58.5 עד ‎-56.5; עד כאן (‎-57.4) פנו מערבה בתוך עובי הפתח, ועברו דרך מזוזתו */   // NORTH_CHAMBERS_N2: the hall's door, in its south wall at x 87..89.5 (it was still drawn at x 81, where the door stood until 22.11)
       CNE: [74.5, -47], CE: [74.5, -12], CE2: [74.5, 32],   // CHAMBERS_EAST_N2: the lane x 74.5 (77.5 until now - the Parvah and the Madichin stand from x 77)
        CSE: A(68.4, 32.6), RF_E: A(64.8, 42.1), RF: A(55.5, 41.6), RT: A(55.5, 11.6),
       TOP_S: A(55.5, 8.4), RF_W: A(46.6, 42.1), RFW2: A(49.6, 41.9), RFE2: A(61.4, 41.9), CSW: A(41.6, 30), CSW_N: YS(14.4), STB_S: [xb, 48.6], STB_N: [xb, -12],
@@ -2709,9 +2711,18 @@
       const k = (r + 0.15) / Math.max(d, 1e-3);
       return [L.P[0] + (p[0] - L.P[0]) * k, L.P[1] + (p[1] - L.P[1]) * k];
     };
+    // PYRE_ROUND_800 (סריקת ההולכים, 30.12.2026): היורד מראש המזבח הלך בקו ישר אל ראש הכבש, ועבר בתוך גזרי המערכה הגדולה. עכשיו - סביב פינתה (לא מצפון־מערב: שם התפוח)
+    const pyreRound = (p, q) => {
+      const a = A(59.4, -2.9), b = A(64.5, 5.0), x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]), m = 0.95;
+      const ins = (t) => t[0] > x0 && t[0] < x1 && t[1] > z0 && t[1] < z1, hit = (u, v) => segBox(u, v, x0, x1, z0, z1);
+      if (ins(p) || ins(q) || !hit(p, q)) return [p, q];
+      const SE = [x1 + m, z1 + m], NE = [x1 + m, z0 - m], SW = [x0 - m, z1 + m]; let best = null, bl = Infinity;
+      for (const c of [[SE], [SW], [NE], [NE, SE], [SE, NE], [SE, SW], [SW, SE], [NE, SE, SW], [SW, SE, NE]]) { const P = [p, ...c, q]; let l = 0, ok = true; for (let i = 1; i < P.length && ok; i++) { if (hit(P[i - 1], P[i])) ok = false; l += dist(P[i - 1], P[i]); } if (ok && l < bl) { bl = l; best = P; } }
+      return best || [p, q];
+    };
     const route = (p, q) => {
       const rp = regionOf(p[0], p[1]), rq = regionOf(q[0], q[1]);
-      if (rp === rq && rp !== "courtN") return avoidKiyor([p, q]);
+      if (rp === rq && rp !== "courtN") return avoidKiyor(rp === "top" ? pyreRound(p, q) : [p, q]);
       const key = p[0].toFixed(1) + "," + p[1].toFixed(1) + ">" + q[0].toFixed(1) + "," + q[1].toFixed(1) + "@" + D + "@" + ((KLAY() || {}).key || "");
       const hit = W.routes.get(key);
       if (hit) return hit;
@@ -2738,6 +2749,7 @@
       const out = [p];
       if (best) { const chain = []; for (let n = best; n; n = prev[n]) chain.unshift(N[n]); for (const c of chain) if (dist(c, out[out.length - 1]) > 0.4) out.push(c); }
       if (dist(q, out[out.length - 1]) > 0.05) out.push(q);
+      for (let i = out.length - 1; i > 0; i--) if (regionOf(out[i][0], out[i][1]) === "top" && regionOf(out[i - 1][0], out[i - 1][1]) === "top") out.splice(i - 1, 2, ...pyreRound(out[i - 1], out[i]));   // PYRE_ROUND_800
       const out2 = avoidKiyor(out);   // KIYOR_PLACE_470
       W.routes.set(key, out2);
       return out2;
@@ -3302,10 +3314,10 @@
         }
         return res;
       };
-      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18 + side * 0.6, -59.6]), MKP([-18 + side * 0.6, -55.4]), ...lulRound(list.map(([x, z], j) => j === list.length - 1 ? [x - 0.2 * i * side, z - 1.2 * i] : [x + (i ? -0.9 * i * side : 0), z - 0.7 * i]), i)], t1, t2, { yaw: -side * HP });
+      const out = (k, i, list, t1, t2, side) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18 + side * 0.6, -59.6]), MKP([-18 + side * 0.6, -55.4]), [-18 + side * 0.6, -53.7],   /* WAYS_800: קודם אל מחוץ לשער, ורק אחר כך פונים - הפונים מערבה עברו דרך קצה הדלת הפתוחה */ ...lulRound(list.map(([x, z], j) => j === list.length - 1 ? [x - 0.2 * i * side, z - 1.2 * i] : [x + (i ? -0.9 * i * side : 0), z - 0.7 * i]), i)], t1, t2, { yaw: -side * HP });
       E.forEach((k, i) => out(k, i, EAST, t0 + 3 + i * 0.4, 24.6 + i * 0.4, 1));
       Wg.forEach((k, i) => out(k, i, WEST, t0 + 3.2 + i * 0.4, 27 + i * 0.4, -1));
-      stay.forEach((k, i) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18, -59.6]), MKP([-18, -55.4]), [-21.4 + i * 1.6, -51.8 + (i % 2) * 0.8]], t0 + 4 + i * 0.4, t0 + 7.5 + i * 0.4, { yaw: Math.PI }));   // MOKED_SHOWN_700
+      stay.forEach((k, i) => a.walk(k, [start[k], ...byHearth(start[k]), MKP([-18, -59.6]), MKP([-18, -55.4]), [-18.2, -53.6], [-21.4 + i * 1.6, -51.8 + (i % 2) * 0.8]], t0 + 4 + i * 0.4, t0 + 7.5 + i * 0.4, { yaw: Math.PI }));   // MOKED_SHOWN_700
       for (const k of [...E, ...Wg]) a.pose(k, "greet", 28.5, 31.5);
       // SHALOM_211 (stage ב, point 20; the user: "מוחשי יותר"): "הגיעו אלו ואלו, אמרו שלום, הכל שלום" (Tamid 1:3) - the words as captions
       a.tag("b1", "״שלום״", 28.6, 35);
@@ -3440,7 +3452,10 @@
       // the Tiferet Yisrael, 818:126 "עד י' אמות מתחלת תחתית הכבש"). Until 2.0.12 he went down straight from the coals, no circuit.
       const SC0 = A(59.0, 4.7);   // by the heap's south-west foot, his face to its heart
       { const up = [A(46.6, 41.9), A(49.6, 41.9), A(60.2, 41.7), A(60.0, 12.2), A(59.6, 8.0), SC0], n = P7.out.length;
-        a.walk("t", n ? [pan, ...P7.out.slice(0, n - 1), ...avoidKiyor([P7.out[n - 1], ...up], true)] : [pan, ...up], 4.8, 10.6, { hold: true, yaw: 2.6, raw: n > 0 }); }
+        // YESOD_WAY_800 (סריקת ההולכים, 30.12.2026): הזווית שבין הכבש למזבח סגורה בדרך ליסוד - כבש צר ונמוך, מצד הכבש הגדול אל היסוד - והוא קפץ מעליה. עכשיו הוא עולה עליה, הולך בה, ומגיע
+        // ממנה אל הכבש הגדול במקום שגובהן שווה; יורד במערבו אל רגלו, חוצה, ועולה במזרחו - כמו עד כאן (EAST_UP_211)
+        const yw = [A(44.4, 18.0), A(43.1, 19.8), A(46.9, 35.1), A(48.4, 36.9), A(48.9, 41.9), ...up.slice(2)];
+        a.walk("t", n ? [pan, ...P7.out.slice(0, n - 1), ...avoidKiyor([P7.out[n - 1], ...up], true)] : [pan, ...yw], 4.8, 10.6, { hold: true, yaw: 2.6, raw: true }); }
       a.pose("t", "scoop", 10.8, 14);
       a.fx("coals", 11.2);   // SOUND_211
       a.set("coalsS", 1, 13);
@@ -3589,11 +3604,12 @@
       if (!RV) ["s9", "s10"].forEach((k, n) => {
         const mine = PY9.acts.filter((q) => q.l === 5 && q.j % 2 === n), home = [A(59.1, 7.7), A(58.6, 9.1)][n], T9 = Math.max(1.4, 0); a.at(k, home[0], home[1], HP, T9);
         mine.forEach((q, m) => {
-          const sp = A(q.c, 13.15), en = A(q.c, 6.35), bk = m ? A(mine[m - 1].c, 6.35) : home, ts = m ? mine[m - 1].t + q.d + 0.05 : q.t - 1.5;
-          a.walk(k, m ? [bk, A(mine[m - 1].c - 0.6, 7.6), A(mine[m - 1].c - 0.6, 14.1), A(q.c, 14.1), sp] : [bk, A(59.3, 13.4), A(q.c, 13.9), sp], ts, q.t - 0.03, { yaw: Math.PI });
-          if (T >= q.t && T < q.t + q.d + 0.05) { const g = Q && Q.P && Q.P.j === q.j ? Q.P : { z: 6.35, H: null }, p = A(q.c, g.z); a.at(k, p[0], p[1], Math.PI, q.t); if (g.H) a.work(k, () => ({ R: W3(g.H.R), L: W3(g.H.L), lean: 0, stoop: 1, high: 1, tIn: 0.12, ph: (13.15 - g.z) * 3 }), q.t, q.t + q.d); }
+          const qx = Math.min(q.c, 62.95), mx = m ? Math.min(mine[m - 1].c, 62.95) : 0;   // RAMP_EDGE_800: ראש הכבש נגמר ב־x 63.5; הדוחף את הגזר הרביעי (63.65) עמד באוויר לידו, וצנח אל הרצפה
+          const sp = A(qx, 13.15), en = A(qx, 6.35), bk = m ? A(mx, 6.35) : home, ts = m ? mine[m - 1].t + q.d + 0.05 : q.t - 1.5;
+          a.walk(k, m ? [bk, A(mx - 0.6, 7.6), A(mx - 0.6, 14.1), A(qx, 14.1), sp] : [bk, A(59.3, 13.4), A(qx, 13.9), sp], ts, q.t - 0.03, { yaw: Math.PI });
+          if (T >= q.t && T < q.t + q.d + 0.05) { const g = Q && Q.P && Q.P.j === q.j ? Q.P : { z: 6.35, H: null }, p = A(qx, g.z); a.at(k, p[0], p[1], Math.PI, q.t); if (g.H) a.work(k, () => ({ R: W3(g.H.R), L: W3(g.H.L), lean: 0, stoop: 1, high: 1, tIn: 0.12, ph: (13.15 - g.z) * 3 }), q.t, q.t + q.d); }
           if (T >= q.t + q.d + 0.05) a.at(k, en[0], en[1], Math.PI, q.t + q.d + 0.05);
-          if (m === mine.length - 1) a.walk(k, [en, A(q.c - 0.6, 8.6)], q.t + q.d + 0.2, q.t + q.d + 1.1, { yaw: Math.PI });
+          if (m === mine.length - 1) a.walk(k, [en, A(qx - 0.6, 8.6)], q.t + q.d + 0.2, q.t + q.d + 1.1, { yaw: Math.PI });
         });
       });
       if (RV) {   // לראב״ד הגזרים קצרים, ובאמה שבצד השולחן: העומדים במקומם, והערמה גדלה גזר אחר גזר
@@ -4315,7 +4331,7 @@
       // "עמדו הראשונים לדרום אחיהם הכהנים, וחמשה כלים בידם: הטני ביד אחד, והכוז ביד אחד, והמחתה ביד אחד, והבזך ביד אחד, וכף וכסויה ביד אחד"
       [["s3", "teni"], ["s4", "kuz"], ["mc", "machtaG"], ["f", "bazach"], ["k", "kaf"]].forEach(([k, p], i) => {
         a.hold(k, p, "R", 0);
-        const p7 = a.from(k, null); if (p7 && p7[0] < 14) a.walk(k, [p7, [-6, 0.6], [15, 1.4], [18.6, 9.4 + i * 1.6], [20.9, 9.4 + i * 1.6]], 0, 6, { yaw: HP, hold: true }); else   // BACK_OUT_702: המקטיר עוד בדרכו החוצה
+        const p7 = a.from(k, null); if (p7 && p7[0] < 14) a.walk(k, [p7, [-6, 0.6], [15, 1.4], [18.4, 3 + i * 0.8], [18.8, 9.4 + i * 1.6], [20.9, 9.4 + i * 1.6]]   /* WAYS_800: יוצאים מפתח האולם, ורק אז פונים (עד כאן דרך מזוזתו) */, 0, 6, { yaw: HP, hold: true }); else   // BACK_OUT_702: המקטיר עוד בדרכו החוצה
         a.go(k, [20.9, 9.4 + i * 1.6], 0, 6, { yaw: HP, hold: true });   // STEP_EDGE_420 (the user 24.11.2026: the blessing priests stood in the air - x 21.6 was the top step's very edge, 21.62..21.75): 0.75 in
       });
       const others = [...REST, "b4", "e", "s11", "s12", "s13"];
@@ -4961,7 +4977,7 @@
     const benchUp = (x, y, z) => { const B = SH.benches; if (!B || !B.on || typeof B.liftAt !== "function" || y > F + 0.3 || y < F - 0.5) return 0; try { return B.liftAt(x, z, y) || 0; } catch (_) { return 0; } };
     // ועוד: מי שרגליו מתחת לרצפה כפי שהיא מוצגת (נמדד בשלמים: הכהן והבעלים במקום הסמיכה, שזז עם מקום המזבח, אמה ורבע וחצי אמה בתוך
     // הרצפה) - עולה אל הרצפה, אם היא עד אמה וחצי מעל רגליו (floorAt - מן הרצפה שהעין רואה, במטמון)
-    const groundUp = (x, y, z) => { let fl = NaN; try { fl = floorAt(x, z, y); } catch (_) { fl = NaN; } return isFinite(fl) && fl > y + 0.06 && fl - y < 1.6 ? fl : y; };
+    const groundUp = (x, y, z) => { if (y === TOP) return y;   /* TOP_FLAT_800 */ let fl = NaN; try { fl = floorAt(x, z, y); } catch (_) { fl = NaN; } return isFinite(fl) && fl > y + 0.06 && fl - y < 1.6 ? fl : y; };
     // ROW_BASE_701 (הסריקה הכללית, 23.12.2026 - בדיקת קפיצות הגובה): הגובה לאורך דרך נמדד בנקודות (עד 1.2 אמה זו מזו), וביניהן - בקו ישר. נקודה שנפלה
     // על שורת איצטבאות העלתה את כל הקטע שלפניה ושאחריה, ועל זה נוספה ההגבהה הרכה של השורה: החוצים את השורות לאט עלו עד 1.3 אמות, צנחו ושוב עלו. ליד שורה
     // (עד אמה וחצי) הבסיס הוא רצפת העזרה, וההגבהה - לפי המקום שבו הוא דורך עכשיו; מה שגבוה באמת (הכבש, הדרך ליסוד) נמדד תחתיו (groundUp)
@@ -5053,10 +5069,11 @@
         py = Math.max(yb + f.lu, groundUp(s.x, yb, s.z));   // ROW_BASE_701
       }
       // STAIR_SOFT_702 (הסריקה של התנועות, 28.12.2026): מי שעלה במדרגה הוגבה בבת אחת חצי אמה (העולה אל המנורה, היורד מן האבן שלפניה). עכשיו הגוף עולה ויורד
-      // בכחמישית שנייה. מדרון (הכבש) אינו מתעכב: רק מה ששיפועו גדול מ־0.45 נחשב מדרגה. המשך - בחירת מודל
+      // בכחמישית שנייה. מדרון (הכבש) וגרם מדרגות רציף אינם מתעכבים: רק קפיצה תלולה מ־1.15 נחשבת מדרגה
+      // (STAIR_LAG_800: עד כאן 0.45, ובמחשב איטי - שש עשרה תמונות בשנייה ומטה - גם העולה בגרם של חצי אמה על חצי אמה נחשב ״קופץ״, ורגליו פיגרו ושקעו במדרגות עד אמה). המשך - בחירת מודל
       { const n7 = performance.now(), dt7 = n7 - (f.syT || 0), h7 = f.syY == null ? 9 : Math.hypot(s.x - f.syX, s.z - f.syZ), d7 = f.syY == null ? 0 : py - f.syY;
-        if (N.leap || h7 > 1.5 || !(dt7 >= 0 && dt7 < 500) || Math.abs(d7) > 1.3) f.syO = 0;
-        else { f.syO = (f.syO || 0) * Math.exp(-dt7 / 105); if (Math.abs(d7) > 0.12 + 0.45 * h7) f.syO -= d7; if (Math.abs(f.syO) < 2e-3) f.syO = 0; }
+        if (N.leap || h7 > 1.5 || !(dt7 >= 0 && dt7 < 500) || Math.abs(d7) > 1.95) f.syO = 0;   /* (עד כאן 1.3: בעלי החצוצרות ירדו מן השולחן, ותורם הדשן מן הדרך ליסוד, בבת אחת) */
+        else { f.syO = (f.syO || 0) * Math.exp(-dt7 / 105); if (Math.abs(d7) > 0.12 + 1.15 * h7) f.syO -= d7; if (Math.abs(f.syO) < 2e-3) f.syO = 0; }
         f.syT = n7; f.syY = py; f.syX = s.x; f.syZ = s.z; py += f.syO; }
       f.g.position.set(s.x, py, s.z);
       f.g.rotation.y = s.yaw;

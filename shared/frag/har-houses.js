@@ -119,7 +119,7 @@
       const z = c.ax === "z", aw = z ? CD : c.L, ad = z ? c.L : CD, into = z ? -c.sx : -1;   // into - מן הכותל אל החדר
       if (z) bx(0.1, CHT, c.L, q.wd2, c.cx - into * (CD / 2 - 0.05), FL, c.cz); else bx(c.L, CHT, 0.1, q.wd2, c.cx, FL, c.cz + (CD / 2 - 0.05));
       for (const e of [-1, 1]) { if (z) bx(CD, CHT, 0.1, q.wd2, c.cx, FL, c.cz + e * (c.L / 2 - 0.05)); else bx(0.1, CHT, CD, q.wd2, c.cx + e * (c.L / 2 - 0.05), FL, c.cz); }
-      for (let k = 0; k <= 5; k++) bx(aw, 0.12, ad, q.wd, c.cx, FL + (k === 0 ? 0 : k === 5 ? CHT - 0.12 : 0.1 + k * SH - 0.06), c.cz);
+      for (let k = 0; k <= 5; k++) bx(z ? aw - 0.03 : aw - 0.2, 0.12, z ? ad - 0.2 : ad - 0.03, q.wd,   /* CORNER_CUT_800: המדף בין הדפנות, ולא בתוכן */ c.cx, FL + (k === 0 ? 0 : k === 5 ? CHT - 0.12 : 0.1 + k * SH - 0.06), c.cz);
       ge(tm_vkBox(aw + 0.2, ad + 0.16, 0.03, [[0.1, 0], [0.09, 0.05], [0.05, 0.09], [0.03, 0.14], [0, 0.18], [0, 0.24], [0.04, 0.27]], { top: true, bot: true }), q.wd2, c.cx, FL + CHT, c.cz); ge(tm_vkBox(aw + 0.1, ad + 0.08, 0.03, [[0, 0], [0, 0.1], [0.03, 0.14], [0.05, 0.16]], {}), q.wd2, c.cx, FL, c.cz);   // FURN_702: כרכוב ובסיס
       reg("bookcase", c.cx, c.cz, aw, ad, FL, FL + CHT);
       for (let k = 0; k < 5; k++) {

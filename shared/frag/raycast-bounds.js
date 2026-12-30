@@ -15,7 +15,13 @@
     // the burst is given again as it is. Outside a hold nothing changes.
     let heldAt = 0, holdN = 0;
     const bounds = (o) => {
-      if (heldAt) { const h = o.__tmB; if (h && h.held === heldAt) return h.heldBox; }   // (the record kept on the mesh itself: a plain field, not the map's search - 850 of them a ray)
+      { const h = o.__tmB;
+        if (h) {
+          if (heldAt && h.held === heldAt) return h.heldBox;
+          // MATRIX_KEEP_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״; נמדד: שש אלפיות השנייה בכל תמונה של הליכה): __mv מתחלף בכל פעם ש־three.js מחשב את מקומו של הגוף (00-lib.js). לא התחלף, והרשת והעותקים
+          // כמו שהיו - התיבה כמו שהייתה, בלי להשוות את כל המטריצה
+          const g = o.geometry, p = h.kp; if (h.mv !== undefined && h.mv === o.__mv && h.geometry === g && g.attributes.position === p && version(p) === h.kv && (!h.instances ? !o.isInstancedMesh : h.instances === o.instanceMatrix && version(h.instances) === h.version && h.count === o.count)) { h.held = heldAt; return h.heldBox; }
+        } }   // (the record kept on the mesh itself: a plain field, not the map's search - 850 of them a ray)
       const g = o.geometry, p = g && g.attributes && g.attributes.position;
       // A custom/deformed raycast may hit outside the ordinary vertex box. Let it run.
       if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !p || p.isGLBufferAttribute ||
@@ -59,7 +65,7 @@
       for (let i = 0; i < 16; i++) if (b.matrix[i] !== e[i]) { b.matrix[i] = e[i]; dirty = true; }
       if (dirty) b.world.copy(b.local).applyMatrix4(o.matrixWorld).expandByScalar(1e-7);
       const out = finite(b.world) ? b.world : null;
-      if (heldAt) { b.held = heldAt; b.heldBox = out; o.__tmB = b; }
+      b.held = heldAt; b.heldBox = out; o.__tmB = b; b.mv = o.__mv; b.kp = p; b.kv = pv;
       return out;
     };
     // INST_GRID_483 (the City of David in walk mode: its houses, roofs, terraces, steps and yards are instanced meshes of hundreds of
@@ -171,16 +177,19 @@
     const entry = new Vector3();
     // DOWN_GRID_800 (יוני, 29.12.2026: ״תוקע״; נמדד: בניית מעיין השילוח שאלה את הקרקע כארבעת אלפים פעם, וכל פעם את כל הגופים - שש שניות): בזמן hold, כשיוצאות
     // קרניים רבות ישר למטה על אותה רשימה, הגופים מתחלקים פעם אחת למשבצות של שש עשרה אמות, וכל קרן שואלת רק את מי שתיבתו במשבצת שלה. אותן פגיעות, ואותו סדר
-    let dg = null; const DG = 16, dgKey = (a, c) => a * 65536 + c;
+    // הרשת נשמרת חצי שנייה (בשעון האמיתי), והתיבות בה מוגדלות בארבע אמות לכל צד: היא רק בוחרת את מי לשאול, ותיבתו של מי שנשאל נלקחת כמו שהיא עכשיו. עד כאן היא נבנתה מחדש בכל תמונה, מכאלפיים גופים
+    let dg = null; const DG = 16, dgKey = (a, c) => a * 65536 + c, DGS = new WeakMap();
     const downGrid = (objects) => {
-      if (!heldAt || objects.length < 200 || intersect.down === false) return null;
-      if (!dg || dg.held !== heldAt || dg.src !== objects || dg.n !== objects.length) dg = { held: heldAt, src: objects, n: objects.length, rays: 0, cells: null, wide: null };
+      if (!heldAt || objects.length < 200 || intersect.down === false) return null; const T = window.performance.now(), old = DGS.get(objects);
+      if (old && old.n === objects.length && T >= old.t && T - old.t < 500) return old;
+      if (!dg || dg.held !== heldAt || dg.src !== objects || dg.n !== objects.length) dg = { held: heldAt, src: objects, n: objects.length, rays: 0, cells: null, wide: null, t: T };
       if (++dg.rays < 6) return null;
       if (!dg.cells) {
+        DGS.set(objects, dg);
         const C = dg.cells = new Map(), W = dg.wide = [];
         for (let i = 0; i < objects.length; i++) {
           const b = bounds(objects[i]); if (!b) { W.push(i); continue; }
-          const a0 = Math.floor(b.min.x / DG), a1 = Math.floor(b.max.x / DG), c0 = Math.floor(b.min.z / DG), c1 = Math.floor(b.max.z / DG);
+          const a0 = Math.floor((b.min.x - 4) / DG), a1 = Math.floor((b.max.x + 4) / DG), c0 = Math.floor((b.min.z - 4) / DG), c1 = Math.floor((b.max.z + 4) / DG);
           if ((a1 - a0 + 1) * (c1 - c0 + 1) > 64) { W.push(i); continue; }
           for (let a = a0; a <= a1; a++) for (let c = c0; c <= c1; c++) { const k = dgKey(a, c), L = C.get(k); if (L) L.push(i); else C.set(k, [i]); }
         }

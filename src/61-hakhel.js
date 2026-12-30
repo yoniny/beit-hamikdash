@@ -131,7 +131,7 @@
         // GATEKEEPERS_FACE_700: המרחק אל כותל חצר בכיוון (dx, dz), בגובה החזה
         const OCCW = ctx.H && Array.isArray(ctx.H.OCC) ? ctx.H.OCC.filter((o) => o && o.isMesh) : [];
         const rcG = new Raycaster(), oG = new Vector3(), dG = new Vector3();
-        try { ctx.root.updateMatrixWorld(true); } catch (_) {}
+        try { ctx.root.updateMatrixWorld(); } catch (_) {}
         const wallAt = (x, y, z, dx, dz, far) => {
           if (!OCCW.length) return Infinity;
           rcG.set(oG.set(x, y + 1.4, z), dG.set(dx, 0, dz)); rcG.near = 0; rcG.far = far;
