@@ -1281,17 +1281,27 @@
     // tap's spout (VSL_TAP_R 2.12 east of the axis, VSL_TAP_Y 4.05 up) to the floor, with a small spreading pool under it; as wide as
     // the nozzle (0.09 across), a strong blue so that it reads against the marble floor from the demonstration's view. In the moving
     // group, so it follows the base; hidden while the laver is raised (the explode). Scaled per frame, no allocation. ---
-    const WATS = tm_water(new MeshStandardMaterial({ color: 0x7db8ec, emissive: 0x15406a, emissiveIntensity: 0.5, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85, depthWrite: false }), { mode: "fall", scale: 0.4 });   // WATER_420
-    const WATP = tm_water(new MeshStandardMaterial({ color: 0x5f97cc, emissive: 0x0f3050, emissiveIntensity: 0.4, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.7, depthWrite: false }), { scale: 0.3 });   // WATER_420
-    const stream = new Mesh(new CylinderGeometry(0.045, 0.04, 1, 12, 1, true).translate(0, -0.5, 0), WATS);   // hangs 1 down from its top
-    stream.position.set(VSL_TAP_R, VSL_PIPE_Y, VSL_PIPE_DZ);   // TAP_212_K: from the low nozzle (until now the tap's own, 4.05 up)
-    stream.name = "mechona-stream";
-    stream.visible = false;
-    const pool = new Mesh(new CircleGeometry(0.5, 24).rotateX(-Math.PI / 2), WATP);
-    pool.position.set(VSL_TAP_R, 0.012, VSL_PIPE_DZ);
-    pool.name = "mechona-pool";
-    pool.visible = false;
-    mg.add(stream, pool);
+    // JET_801 (יוני, 30.12.2026: ״הכהן פותח את הברז, אז איפה הזרם?... לא רואים זרם רציף. ואגב, לא עדכנת את הזרם שם״): זרם אחד לכל ההדגמה - הערכה jet-kit: צינור מים רציף מפי הפייה הנמוכה,
+    // בפרבולה, אל מה שתחתיו: ידי המקדש (kiddAt), הקרביים (rinseAt), ובלעדיהם - הרצפה. ממנו זרמי משנה דקים (מן הידיים אל הרגליים, מן הקרביים אל הרצפה) ושלולית שמתפשטת. עד כאן - גליל ישר ועיגול תכלת,
+    // ובקידוש שרשרת של שמונה גלילים. במערכת של העזרה (g), כמו הכהנים
+    const JET = tm_jet({ r: 0.045 }), JPUD = tm_jetPuddle({ r: 0.66 }), JSUB = [0.028, 0.028, 0.017, 0.017, 0.017].map((r) => tm_jet({ r, drops: false, segs: 14 }));
+    JET.g.name = "mechona-stream"; JPUD.g.name = "mechona-pool";
+    for (const j of [JET, JPUD].concat(JSUB)) { j.g.visible = false; j.g.traverse((m) => { m.userData.noPick = true; }); g.add(j.g); }
+    const jetS = { from: new Vector3(), to: new Vector3(), open: 0, closing: false, t: 0, arc: 0 }, jetU = { from: new Vector3(), to: new Vector3(), open: 0, closing: false, t: 0, arc: 0 };
+    const jetAim = { on: false, to: new Vector3(), pud: new Vector3(), grow: 0, prev: 0 };
+    const jetBegin = (fl) => {   // לפני הכהנים: ברירת המחדל - אל הרצפה שלפני הפייה
+      jetS.closing = fl < jetAim.prev - 1e-6 ? true : fl > jetAim.prev + 1e-6 ? false : jetS.closing; jetAim.prev = fl;
+      jetS.from.set(pose.x + VSL_TAP_R, F + VSL_PIPE_Y, pose.z + VSL_PIPE_DZ + 0.01); jetS.to.set(pose.x + VSL_TAP_R, F + 0.02, pose.z + VSL_PIPE_DZ + 0.62);
+      jetAim.on = false; jetAim.grow = fl; jetAim.pud.set(jetS.to.x, F + 0.012, jetS.to.z + 0.1);
+      for (const j of JSUB) j.g.visible = false;
+    };
+    const jetSub = (i, a, b, open, arc) => { jetU.from.copy(a); jetU.to.copy(b); jetU.open = open; jetU.closing = jetS.closing; jetU.t = st.tau + i * 0.37; jetU.arc = arc; JSUB[i].set(jetU); };
+    const jetEnd = (fl) => {     // אחרי הכהנים: הזרם אל היעד שנקבע
+      if (fl <= 0.001) { JET.g.visible = false; JPUD.g.visible = false; for (const j of JSUB) j.g.visible = false; return; }
+      if (jetAim.on) jetS.to.copy(jetAim.to);
+      jetS.open = fl; jetS.t = st.tau; JET.set(jetS);
+      JPUD.set({ x: jetAim.pud.x, y: jetAim.pud.y, z: jetAim.pud.z, grow: jetAim.grow * Math.min(1, fl * 2.5), t: st.tau, rain: fl > 0.9 });
+    };
 
     // --- the parts' labels (layer "mechonaParts": shown by the UI with the exploded view), placed round the moving base and moved with
     // it; offsets in the base's frame, `ex` = how far the part rises when the base is taken apart ---
@@ -1380,14 +1390,52 @@
     // the jet passes through his left arm or the kutonet - measured over all sides and distances in both readings (2.0 out, 45 degrees:
     // its axis 0.059 / 0.051 from him). He faces north-east (YW82), south-east of the base, west of the pit and north of the ramp's
     // tables. Until now he faced north, the base at his left, his hands 0.9 east of the tap's mouth (4.05 up). Model choice
-    const YW82 = 3 * Math.PI / 4, JET_DX = 2.45;   // WHEEL_CLEAR_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 2: בכפיפה גבו ואגנו נגעו בגלגל הקדמי, 0.63 מן הבסיס): עוד 0.45 מן המכונה
-    const kidWater = { made: false, drip: [], film: [] };
+    // KID_NEAR_801 (יוני, 30.12.2026: ״הכהן פותח את הברז, אז איפה הזרם? משהו מוזר שם״): המקדש עמד 2.45 מן הפייה, והמים עפו אליו לרוחב, מעל הגלגל. עכשיו ידיו 0.8 מן הפייה, והמים נופלים עליהן
+    // בפרבולה אחת, משמאלו, אל בין שתי ידיו. הוא עומד לצד המכונה ופניו מזרחה (עד כאן צפון־מזרח): אגנו בין שני הגלגלים ולא מול הגלגל, וראשו וכתפיו רחוקים מן הזרם
+    const YW82 = Math.PI / 2, JET_DX = 0.8;   // WHEEL_CLEAR_503 (סריקת ההדגמות 12.2026, בית ראשון ממצא 2: בכפיפה גבו ואגנו נגעו בגלגל הקדמי, 0.63 מן הבסיס): עוד 0.45 מן המכונה
+    const kidV = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Vector3());
+    // HELPER_HOLD_801 (יוני, 30.12.2026: ״הכהן המסייע לא מסייע״; זבחים יט: ״וחבירו מסייעו״; רש״י: ״מחזיק בו שלא יפול״): חברו עומד צמוד לימינו, פניו אליו, רגליו מעט פשוקות, כפוף אליו במותניו,
+    // ואוחז בו ממש: כף אחת על גבו וכף אחת על צדו הקרוב. מקום כל כף נמצא בקרן אל גוף המקדש עצמו (פני הבגד), בחמש מדרגות של הכפיפה, והזרוע נפתרת אליו - כך שהכפות על גופו גם כשהוא מתכופף
+    // ומזדקף. עד כאן עמד מאחוריו, 0.85 ממנו, וידיו באוויר. מקומו ואחיזתו - בחירת מודל
+    const HLP = { sol: {}, miss: 0, D: 0.56, FW: 0.3, v: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Vector3()), rc: null };
+    const helpPlace = (w, h, k, a) => {
+      const rx = -Math.cos(YW82), rz = Math.sin(YW82), fx = Math.sin(YW82), fz = Math.cos(YW82), d = 0.78 + (HLP.D - 0.78) * a, f = HLP.FW * a, FS = ark_kit().FS;
+      h.g.position.set(w.g.position.x + rx * d + fx * f, F, w.g.position.z + rz * d + fz * f);
+      h.g.rotation.y = YW82 + Math.PI / 2 * a;
+      h.lean.rotation.x = 0.05 * a; h.bend.rotation.x = (0.1 + 0.8 * k) * a;
+      h.fl.position.set((0.1 + 0.08 * a) * FS, 0, 0.05 * a * FS); h.fr.position.set(-(0.1 + 0.08 * a) * FS, 0, -0.05 * a * FS); h.fl.rotation.set(0, 0, 0); h.fr.rotation.set(0, 0, 0);
+    };
+    const helpSolve = (w, h, i, md) => {   // מדרגה i (0..4) של הכפיפה: שתי הכפות על גופו
+      const V = HLP.v, rc = HLP.rc || (HLP.rc = new Raycaster()), k = i / 4;
+      ark_kiddush(w, k, md); w.g.updateMatrixWorld(true); helpPlace(w, h, k, 1); h.g.updateMatrixWorld(true);
+      const Pw = w.bend.getWorldPosition(V[0]), Ps = w.L.sh.getWorldPosition(V[1]).add(w.R.sh.getWorldPosition(V[2])).multiplyScalar(0.5), nb = V[2].set(0, 0, -1).transformDirection(w.bend.matrixWorld);
+      const ns = V[3].set(h.g.position.x - w.g.position.x, 0, h.g.position.z - w.g.position.z).normalize();
+      const hit = (t, n, sh) => { const o = new Vector3().lerpVectors(Pw, Ps, t).addScaledVector(ns, sh).addScaledVector(n, 0.9); rc.set(o, n.clone().negate()); rc.near = 0; rc.far = 1.4; rc.camera = ctx.camera;
+        for (const q of rc.intersectObject(w.g, true)) if (q.object.isMesh && q.object.visible) return q.point.clone().addScaledVector(n, 0.022); return o.addScaledVector(n, -0.75); };
+      const n2 = ns.clone().addScaledVector(nb, 2.2 * k).normalize(), T = [hit(0.8, nb, 0.07), hit(0.3, n2, 0.04)];   // הגב (בין השכמות, בצד הקרוב), והצד הקרוב מעל המותן - וככל שהוא מתכופף, גב המותן
+      const fit = (A, sd, tg) => { let best = null;
+        const err = (x) => { ark_setArm(A, x, sd); A.sh.updateMatrixWorld(true); return handW(h, A, V[4]).distanceToSquared(tg) + 0.0004 * ((x[0] + 0.6) ** 2 + x[1] * x[1] + (x[2] + 0.5) ** 2) + 4 * Math.max(0, x[2]) ** 2 + 4 * Math.max(0, -x[2] - 2.3) ** 2 + 4 * Math.max(0, Math.abs(x[1]) - 1.3) ** 2; };
+        for (const x0 of [[-0.6, 0.1, -0.5], [-1.0, 0.4, -0.3], [-0.3, -0.2, -1.0], [-1.2, -0.3, -0.6]]) { let x = x0.slice(), e = err(x); for (const stp of [0.3, 0.15, 0.07, 0.03, 0.012, 0.005]) for (let it = 0; it < 40; it++) { let mv = false; for (let c = 0; c < 3; c++) for (const sg of [1, -1]) { const y = x.slice(); y[c] += sg * stp; const ey = err(y); if (ey < e) { x = y; e = ey; mv = true; } } if (!mv) break; } if (!best || e < best.e) best = { x, e }; }
+        err(best.x); return { x: best.x, miss: handW(h, A, V[4]).distanceTo(tg) }; };
+      const a1 = [fit(h.L, 1, T[0]), fit(h.R, -1, T[1])], a2 = [fit(h.L, 1, T[1]), fit(h.R, -1, T[0])], pick = Math.max(a1[0].miss, a1[1].miss) <= Math.max(a2[0].miss, a2[1].miss) ? a1 : a2;
+      return { L: pick[0].x, R: pick[1].x, miss: Math.max(pick[0].miss, pick[1].miss) };
+    };
+    const helpAt = (w, h, k, lt, md) => {
+      const sm = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), a = sm(lt / 0.45) * sm((WASHT - 0.05 - lt) / 0.3), S = HLP.sol, st0 = ARK_POSE.stand;
+      const u = Math.max(0, Math.min(1, k)) * 4, i0 = Math.min(3, Math.floor(u)), fr = u - i0;
+      let redo = false; for (const i of [i0, i0 + 1]) if (!S[i]) { S[i] = helpSolve(w, h, i, md); redo = true; }
+      if (redo) { ark_kiddush(w, k, md); w.g.updateMatrixWorld(true); }
+      helpPlace(w, h, k, a);
+      const A = S[i0], B = S[i0 + 1]; HLP.miss = Math.max(A.miss, B.miss);
+      ark_setArm(h.L, [0, 1, 2].map((c) => st0[c] + (A.L[c] + (B.L[c] - A.L[c]) * fr - st0[c]) * a), 1); ark_setArm(h.R, [0, 1, 2].map((c) => st0[c] + (A.R[c] + (B.R[c] - A.R[c]) * fr - st0[c]) * a), -1);
+      const KG = ark_kitArms(); if (KG.handF) for (const [A2, sd] of [[h.L, 1], [h.R, -1]]) { const m = A2.wr && A2.wr.userData.hand, gq = a > 0.5 ? KG.handF[sd] : KG.handW[sd]; if (m && m.geometry !== gq) m.geometry = gq; }
+    };
     const handW = (w, A2, out) => { const KG = ark_kitArms(); return A2.wr ? A2.wr.localToWorld(out.set(0, -0.064 * ark_kit().FS, 0)) : A2.el.localToWorld(out.set(0, -(KG.P.fo + 0.064 * ark_kit().FS), 0.01)); };
     const kidInit = (w) => {   // where he stands: his hands (fully bowed) under the stream - found once (G15: also for the place his walk ends at, kidSpot below)
       ark_kiddush(w, 1);
       w.g.position.set(0, F, 0); w.g.rotation.y = YW82; w.g.updateMatrixWorld(true);
       const b = handW(w, w.L, new Vector3()).add(handW(w, w.R, new Vector3())).multiplyScalar(0.5);
-      w.off82 = [-b.x, JET_DX - b.z];   // TAP_212_K: his hands' middle JET_DX south of the low mouth, on its line (KIDDUSH_FLAT_A2: JET_DX east of the tap's)
+      w.off82 = [-b.x, (ctx.shared.jdx801 || JET_DX) - b.z];   // TAP_212_K: his hands' middle JET_DX south of the low mouth, on its line (KIDDUSH_FLAT_A2: JET_DX east of the tap's)
       ark_kiddush(w, 0);
     };
     const kiddAt = (lt) => {
@@ -1404,52 +1452,29 @@
       // right (east, away from the base), his face to him, his hands on his side and back (his place and hold - model choices)
       const md = ctx.shared.kidReading === "ryose" ? "ryose" : "tk";
       ark_kiddush(w, k, md);
+      w.g.updateMatrixWorld(true);
       if (kidd.h) {
         const on = md === "ryose";   // G15: with him all the time he is there (he walks in with him, below)
         kidd.h.g.visible = on;
         if (on) {
-          const rx = -Math.cos(YW82), rz = Math.sin(YW82), fx = Math.sin(YW82), fz = Math.cos(YW82);   // TAP_212_K: at his right, as he now stands
-          // HELPER_HOLD_420 (the user 24.11.2026: "במה כהן מסייעו? לא ברור" - he stood upright, his hands in the air at the height the
-          // other's back had before he bowed): nearer (0.62) and a little behind him, bowed with him (0.5), his hands down and forward on
-          // the bowed one's side and back
-          // HELPER_FACE_503 (סריקת ההדגמות 12.2026, ממצא 4; הערות יוני, א 47): נמדד - גבו היה אל חברו (כיוון פניו הפוך, מכפלה ־0.99), והוא נטה
-          // לאחור, 0.63 ממנו - בתוך גופו. בציר זה הפנים הן +z של הדמות, ונטייה קדימה היא rotation.x חיובי: עכשיו פניו אל חברו, נוטה אליו, 0.85 ממנו
-          kidd.h.g.position.set(w.g.position.x + rx * 0.85 - fx * 0.1, F, w.g.position.z + rz * 0.85 - fz * 0.1);
-          kidd.h.g.rotation.y = YW82 + Math.PI / 2;
-          kidd.h.lean.rotation.x = 0.4 * k;
-          ark_setArm(kidd.h.L, [-0.5 * k + 0.05 * (1 - k), -0.1, -0.3 * k - 0.15 * (1 - k)], 1); ark_setArm(kidd.h.R, [-0.42 * k + 0.05 * (1 - k), -0.2, -0.2 * k - 0.15 * (1 - k)], -1);
+          helpAt(w, kidd.h, k, lt, md);   // HELPER_HOLD_801
         }
       }
-      // the water on him: the stream ends at his hands; from each hand to its foot, and the wet on the hands and the feet
-      if (!kidWater.made) {
-        kidWater.made = true;
-        const M = tm_water(new MeshStandardMaterial({ color: 0x7db8ec, emissive: 0x15406a, emissiveIntensity: 0.5, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.8, depthWrite: false }), { mode: "fall", scale: 0.3 });   // WATER_420
-        for (let q = 0; q < 3; q++) { const c = new Mesh(q < 2 ? new CylinderGeometry(0.016, 0.02, 1, 7, 1, true).translate(0, 0.5, 0) : new CylinderGeometry(0.04, 0.045, 1, 10, 1, true).translate(0, 0.5, 0), M); c.renderOrder = 5; wash.add(c); kidWater.drip.push(c); }   // [2]: the jet from the tap to his left hand
-        kidWater.arc = [];   // KIDDUSH_FLAT_A2: the jet in eight pieces
-        for (let q = 0; q < 8; q++) { const c = new Mesh(new CylinderGeometry(0.03, 0.032, 1, 8, 1, true).translate(0, 0.5, 0), M); c.renderOrder = 5; wash.add(c); kidWater.arc.push(c); }
-        for (let q = 0; q < 4; q++) { const m = new Mesh(new SphereGeometry(1, 10, 6), M); m.scale.set(q < 2 ? 0.05 : 0.06, 0.012, q < 2 ? 0.065 : 0.09); m.renderOrder = 5; wash.add(m); kidWater.film.push(m); }   // KIDDUSH_FLAT_A2: thinner
-      }
-      const on = k > 0.6 && pose.flow > 0.001;
-      for (const m of [...kidWater.drip, ...kidWater.film]) m.visible = on && pose.flow > 0.9;
-      { const n8 = Math.ceil(pose.flow * kidWater.arc.length - 1e-6), end = lt > WASHT / 2; kidWater.arc.forEach((m, q) => { m.visible = on && (end ? q >= kidWater.arc.length - n8 : q < n8); }); }   // MECH_TAP_702: הסילון גדל מן הפייה אל הידיים, ובסגירה נפסק מן הפייה (עד כאן הופיע ונעלם שלם)
-      if (!on) return;
+      // KID_JET_801: הזרם (JET, למעלה) יורד מן הפייה אל ידיו. לתנא קמא - אל בין שתי הידיים, ושם הוא מתפצל אל כל יד, ומכל יד על הרגל שתחתיה ואל הרצפה; לרבי יוסי ברבי יהודה - על שתי הידיים
+      // שזו על גב זו, ומהן על שתי הרגליים. השלולית מתפשטת לאט סביב רגליו. עד כאן - שמונה גלילים, שני גלילים דקים וארבעה כדורים שטוחים
+      if (!(k > 0.6 && pose.flow > 0.001)) return;
       w.g.updateMatrixWorld(true);
-      const hR = handW(w, w.R, new Vector3()), hL = handW(w, w.L, new Vector3());
-      const FSk = ark_kit().FS, fR = w.fr.localToWorld(new Vector3(0, 0.03 * FSk, 0.2 * FSk)), fL = w.fl.localToWorld(new Vector3(0, 0.03 * FSk, 0.2 * FSk));   // KIDDUSH_FLAT_A2: the toes
-      stream.visible = false;   // (the base's own stream - straight down - gives way to the jet onto his hand)
-      pool.position.set((fR.x + fL.x) / 2 - mg.position.x, 0.012, (fR.z + fL.z) / 2 - mg.position.z);   // TAP_212_K: its pool under his feet (2.0 from the nozzle now)
-      const UPV = new Vector3(0, 1, 0), dv = new Vector3();
-      const seg = (m, a, b) => { dv.subVectors(b, a); const n = dv.length() || 1e-6; m.position.copy(a); m.quaternion.setFromUnitVectors(UPV, dv.multiplyScalar(1 / n)); m.scale.set(1, n, 1); };
-      seg(kidWater.drip[0], hR, fR); seg(kidWater.drip[1], hL, fL);
-      // KIDDUSH_FLAT_A2: out of the tap level and falling - on across, down as the square of the way - onto the backs of both hands
-      kidWater.drip[2].visible = false;
-      { const P0 = new Vector3(sx, F + VSL_PIPE_Y, sz), Hm = hR.clone().add(hL).multiplyScalar(0.5), n = kidWater.arc.length; Hm.y += 0.045;
-        let pv = P0.clone();
-        // WASH_ARC_503 (הסריקה, ממצא 3: ״קשת המים מן הכיור עוברת דרך חישורי הגלגל״): עד עכשיו הקשת התקדמה בשווה ונפלה כריבוע הדרך, ועברה בגובה
-        // הגלגל; עכשיו רוב הדרך לרוחב בגובה הברז (1 - (1 - t)^3), והנפילה בסופה (t^3) - הזרם עובר מעל הגלגל ויורד כמעט ישר על הידיים
-        for (let q = 1; q <= n; q++) { const t = q / n, h = 1 - Math.pow(1 - t, 3), nx = new Vector3(P0.x + (Hm.x - P0.x) * h, P0.y - (P0.y - Hm.y) * t * t * t, P0.z + (Hm.z - P0.z) * h); seg(kidWater.arc[q - 1], pv, nx); pv = nx; } }
-      kidWater.film[0].position.copy(hR); kidWater.film[1].position.copy(hL); kidWater.film[2].position.copy(fR); kidWater.film[3].position.copy(fL);
-      for (const m of kidWater.film) m.rotation.y = YW82;
+      const hR = handW(w, w.R, kidV[0]), hL = handW(w, w.L, kidV[1]);
+      const FSk = ark_kit().FS, fR = w.fr.localToWorld(kidV[2].set(0, 0.03 * FSk, 0.2 * FSk)), fL = w.fl.localToWorld(kidV[3].set(0, 0.03 * FSk, 0.2 * FSk));   // KIDDUSH_FLAT_A2: the toes
+      const one = hR.distanceTo(hL) < 0.1, top = kidV[4].addVectors(hR, hL).multiplyScalar(0.5); top.y = Math.max(hR.y, hL.y) + (one ? 0.035 : 0.1);
+      jetAim.on = true; jetAim.to.copy(top);
+      jetAim.pud.set((fR.x + fL.x) / 2, F + 0.012, (fR.z + fL.z) / 2); jetAim.grow = 0.3 + 0.7 * cl((lt - 1.5) / 4.2, 0, 1);
+      const so = cl((pose.flow - 0.85) / 0.15, 0, 1);
+      if (so > 0) {
+        hR.y += 0.02; hL.y += 0.02; fR.y = F + 0.015; fL.y = F + 0.015;
+        if (!one) { jetSub(0, top, hR, so, 0.25); jetSub(1, top, hL, so, 0.25); jetSub(2, hR, fR, so, 0.5); jetSub(3, hL, fL, so, 0.5); }
+        else { const ft = kidV[5].addVectors(fR, fL).multiplyScalar(0.5), d = kidV[6].subVectors(ft, top); d.y = 0; d.setLength(0.09); jetSub(2, top, kidV[7].copy(ft).add(d), so, 0.45); d.set(-d.z, 0, d.x); jetSub(3, top, ft.add(d), so, 0.45); }
+      }
     };
     try {
       // KIDDUSH_BEND_212 (the user, 16.11.2026 13:31: "כמה שיותר זקוף ורק היד שלו על הרגל (כיפוף ולא נפילה...)"): the legs upright,
@@ -1460,7 +1485,7 @@
       const w = ark_priestFig(3, true);
       ark_kiddush(w, 0);   // KIDDUSH_82_A2 (ark_kidPose and the raised foot until now); KIDDUSH_FLAT_A2: u 0 - standing
       wash.add(w.g); kidd.w = w;
-      { const h = ark_priestFig(6); h.g.visible = false; wash.add(h.g); kidd.h = h; }   // KIDDUSH_RYOSE_A2: his fellow ("וחבירו מסייעו")
+      { const h = ark_priestFig(6, true); h.g.visible = false; wash.add(h.g); kidd.h = h; }   /* HELPER_HOLD_801: מתכופף במותניו */   // KIDDUSH_RYOSE_A2: his fellow ("וחבירו מסייעו")
       const q = ark_priestFig(5, true);   // RINSE_CLEAR_702: מתכופף במותניו (עד כאן נטתה כל הדמות מן הרגליים, כקרש)
       // TAP_212_K: the innards lower (under the low nozzle, F + 1.15 - until now 1.5): he stands 1.0 from them, north of the stream, his face
       // to it, bowed a little more (0.45 - 0.32 until now), his arms down before him - his hands' middle on them (found by a search)
@@ -1607,24 +1632,14 @@
     };
     const POUR_HOLD = [-0.65, -0.08, -0.35];
     // RINSE_CLEAR_702: הסילון מן הפייה אל הקרביים (במקום הזרם הישר אל הרצפה), והמים הנוטפים מהם אל הרצפה
-    const rinseW = { on: false, arc: null, drop: null };
-    const rinseAt = (fl, og, end) => {
-      const on = fl > 0.001; if (!on && !rinseW.on) return; rinseW.on = on;
-      if (!rinseW.arc) {
-        const M = tm_water(new MeshStandardMaterial({ color: 0x7db8ec, emissive: 0x15406a, emissiveIntensity: 0.5, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.8, depthWrite: false }), { mode: "fall", scale: 0.3 });
-        const mk = (a, b) => { const c = new Mesh(new CylinderGeometry(a, b, 1, 9, 1, true).translate(0, 0.5, 0), M); c.renderOrder = 5; c.userData.noPick = true; c.visible = false; kg.add(c); return c; };
-        rinseW.arc = [0, 1, 2, 3, 4].map(() => mk(0.032, 0.034)); rinseW.drop = [0, 1, 2, 3, 4].map((i) => mk(0.011 + 0.004 * (i % 3), 0.008 + 0.003 * (i % 2)));
-      }
-      for (const m of rinseW.arc.concat(rinseW.drop)) m.visible = false;
-      if (!on) return;
-      stream.visible = false; pool.position.set(VSL_TAP_R, 0.012, 0.72);
-      const A = new Vector3(STOP[0] + VSL_TAP_R, F + VSL_PIPE_Y, STOP[1] + VSL_PIPE_DZ), H = og.position.clone(); H.y += 0.07;
-      const UPV = new Vector3(0, 1, 0), dv = new Vector3(), seg = (m, a, b) => { dv.subVectors(b, a); const n = dv.length() || 1e-6; m.position.copy(a); m.quaternion.setFromUnitVectors(UPV, dv.multiplyScalar(1 / n)); m.scale.set(1, n, 1); };
-      const n = rinseW.arc.length, vis = Math.ceil(fl * n - 1e-6); let pv = A.clone();
-      for (let i = 1; i <= n; i++) { const t = i / n, nx = new Vector3(A.x + (H.x - A.x) * t, A.y - (A.y - H.y) * t * t, A.z + (H.z - A.z) * t), m = rinseW.arc[i - 1]; seg(m, pv, nx); m.visible = end ? i > n - vis : i <= vis; pv = nx; }
-      // RINSE_DROP_702 (M-115): הטיפות יורדות מן הקרביים אל הרצפה כשהמים נפתחים, וכלות מלמעלה כשהם נסגרים (עד כאן הופיעו ונעלמו ברגע אחד)
-      if (fl > 0.4) rinseW.drop.forEach((m, i) => { const a = i * 2.4, s = 0.05 + 0.035 * i, g = Math.min(1, (fl - 0.4) / 0.6), hi = H.y - 0.15 - 0.02 * i, lo = F + 0.02, y1 = end ? lo + (hi - lo) * g : hi, y0 = end ? lo : hi - (hi - lo) * g * g; if (y1 - y0 < 0.02) return;
-        const at = (y) => { const w = 1 + 0.25 * (hi - y) / (hi - lo); return new Vector3(H.x + w * s * Math.cos(a), y, H.z + w * s * Math.sin(a)); }; m.visible = true; seg(m, at(y1), at(y0)); });
+    // RINSE_JET_801: אותו זרם (JET) מן הפייה אל הקרביים, ומהם שלושה זרמים דקים נוטפים אל הרצפה, ושלולית תחתיהם. עד כאן - חמישה גלילים וחמש טיפות־גליל
+    const rinseV = [0, 1, 2, 3, 4, 5].map(() => new Vector3());
+    const rinseAt = (fl, og, end, grow) => {
+      if (!(fl > 0.001)) return;
+      jetAim.on = true; jetAim.to.copy(og.position); jetAim.to.y += 0.1;
+      jetAim.pud.set(og.position.x + 0.05, F + 0.012, og.position.z); jetAim.grow = 0.25 + 0.75 * grow;
+      const so = Math.max(0, Math.min(1, (fl - 0.4) / 0.6));
+      if (so > 0) for (let i = 0; i < 3; i++) { const a = 0.6 + i * 2.2, r = 0.13 + 0.03 * i, A = rinseV[i * 2].set(og.position.x + r * Math.cos(a), og.position.y - 0.1, og.position.z + r * Math.sin(a)), B = rinseV[i * 2 + 1].set(A.x + 0.03 * Math.cos(a), F + 0.015, A.z + 0.03 * Math.sin(a)); jetSub(2 + i, A, B, so, 1); }
     };
     const walkStep = (act, wOn) => {
       const w = kidd.w, h = kidd.h, q = kidd.p;
@@ -1655,7 +1670,7 @@
           if (h.g.visible) {
             h.g.position.set(o.x - Math.cos(o.yaw) * 0.78, F, o.z + Math.sin(o.yaw) * 0.78);
             h.g.rotation.y = o.yaw;
-            h.lean.rotation.x = 0;
+            h.lean.rotation.x = 0; if (h.bend) h.bend.rotation.x = 0;
             wkPose(h, o.s, o.mode === 0 ? 0 : 1);
           }
         }
@@ -1685,7 +1700,7 @@
           wr.quaternion.slerp(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), fit.psi).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), fit.beta)), u);
         }
         { const gq = u > 0.75 ? KT.handWr(-1, "gripW") : ark_kitArms().handW[-1]; if (hm.geometry !== gq) hm.geometry = gq; }
-        rinseAt(o.mode === 2 ? pose.flow : 0, og, lt > dr / 2);
+        rinseAt(o.mode === 2 ? pose.flow : 0, og, lt > dr / 2, Math.max(0, Math.min(1, (lt - 0.9) / (dr * 0.7))));
       }
     };
     let sprites = null, spriteTries = 0;           // the UI's sprites of the part labels (sprite.userData.label), looked up a few times
@@ -1715,12 +1730,7 @@
       // 1.0.1-L (L.40): the water from the east tap while the base stands at a stop - the stream grows down from the spout as it
       // opens and the pool spreads under it; nothing while the laver is raised (the explode)
       const fl = s < 0.01 ? pose.flow : 0;
-      stream.visible = pool.visible = fl > 0.001;
-      pool.position.set(VSL_TAP_R, 0.012, VSL_PIPE_DZ);   // TAP_212_K: under the nozzle (kiddAt moves it under the washing priest's feet)
-      if (fl > 0.001) {
-        stream.scale.y = VSL_PIPE_Y * fl;   // TAP_212_K
-        pool.scale.set(0.35 + 0.65 * fl, 1, 0.35 + 0.65 * fl);
-      }
+      jetBegin(fl);   // JET_801
       // the purposes' labels: while the base stands at a stop in the demonstration (or is put there by seek), not while it drives
       const act = st.running || st.homing || pose.flow > 0;
       const pOn = act && st.tau > TL.pour[0] - 1.5 && st.tau < TL.pour[1] + 0.6;
@@ -1734,6 +1744,7 @@
       // scan of 4.2.0 had found the washing priest "in the wall" (mechona-frame / mechona-relief) when the layer's 1.5 s head start showed him before the base had
       // stopped: a priest never stands where the base still drives - he walks round the parked base and reaches his place as it stands
       walkStep(act, wOn);
+      jetEnd(fl);   // JET_801
       if (!sprites && spriteTries < 40) { spriteTries++; sprites = findSprites(); }
       for (let i = 0; i < PL.length; i++) {          // (a plain loop: no allocation per frame while the base moves)
         const p = PL[i], l = partLabels[i];
@@ -2001,10 +2012,10 @@
     // TAP_212_K (the coordinator, 23.11.2026: "בבית ראשון — מצלמה בגובה כחצי הדמות, מן הצד הפתוח ביותר"): he stands now south-east of the base
     // (the low nozzle's jet, 45-vessels.js kiddAt); the eye at his right (south-east of him, 4.5 out - the side whose lines to his head,
     // hips, hands and feet are clear from 3.5 to 5.5 out), 1.5 over the floor, on his middle. Until now [6.9, 4.2, 1.6] on [3.2, 0.7, 0]
-    const FOL_KID = { pos: [5.1, 1.5, 5.54], aim: [2.13, 0.8, 2.15] };   // from the wash stop: x, F + y, z
+    const FOL_KID = { pos: [5.3, 2.1, -0.4], aim: [2.15, 0.75, 0.7] };   /* KID_EYE_801: ממזרח, מול פניו - הפייה, הזרם, שתי ידיו ורגליו, והכהן הפותח לצדו. עד כאן מדרום־מזרח, אל מקומו הישן */   // from the wash stop: x, F + y, z
     // KID_HELPER_702 (M-048, הסריקה הכללית): לרבי יוסי בר׳ יהודה חברו מסייעו, והוא עומד מימינו - בדיוק בין העין לבינו, והמעשה כולו היה נסתר. בשיטה הזאת העין ממזרח (מלפניו ומימינו, צפונית לחברו),
     // בין המכונה לכבש: שניהם בקומתם, ידיו ורגליו שתחת המים, וידי חברו שעליו. בחירת מודל של המבט
-    const FOL_KIDY = { pos: [4.6, 1.9, -2.8], aim: [2.35, 1.25, 2.1] }, kidView = () => (ctx.shared.kidReading === "ryose" ? FOL_KIDY : FOL_KID);
+    const FOL_KIDY = { pos: [5.5, 2.25, -0.3], aim: [2.15, 0.85, 0.95] },   /* KID_EYE_801: ממזרח - הוא, הזרם וחברו האוחז בו */ kidView = () => (ctx.shared.kidReading === "ryose" ? FOL_KIDY : FOL_KID);
     // POUR_NEAR_702 (M-030, הסריקה הכללית: ״ההדחה נראית ממרחק עשרים וחמש אמות, והכהן נסתר מאחורי המכונה״): גם בתחנת ההדחה העין יורדת אל המעשה - מדרום־מזרח, מעל שולחנות השיש, מול פני
     // הכהן: ידיו, הקרביים והמים. (המבט הרחוק של התחנה ממילא מדרום־מזרח, ולכן הדרך אליו ישרה.) בחירת מודל של המבט
     const FOL_PR = { pos: [VSL_TAP_R + 1.7, 2.7, 5.9], aim: [VSL_TAP_R + 0.2, 1.3, 0.45] };   /* RINSE_CLEAR_702: מצדו השמאלי, מול ידיו והמים */   // מתחנת ההדחה: x, F + y, z
@@ -2243,7 +2254,7 @@
 
     ctx.shared.mechona = { demo, explode, follow, partLabels, group: mg, home: [HX, HZ], poseAt: (tau) => poseAt(tau, { x: 0, z: 0, alpha: 0, flow: 0 }), timeline: TL,
       purposeLabel: PURPOSE_TEXT, washLabel: WASH_TEXT, block: { cols: L.cols.slice(), rows: L.rows.slice(), laver: [L.laver.x, L.laver.z] },
-      kidd, get wash() { return WASH; }, folKid: FOL_KID,   // HANDS_K (tests: the priest at kiddush, the stop, the close view, and a line of sight)
+      kidd, get wash() { return WASH; }, folKid: FOL_KID, help801: () => HLP, jet801: JET, get wk801() { return wk; },   // HANDS_K (tests: the priest at kiddush, the stop, the close view, and a line of sight)
       qaHit: (e, t, skip) => { const o = new Vector3(...t), d = new Vector3(e[0] - t[0], e[1] - t[1], e[2] - t[2]), len = d.length(); const rc = new Raycaster(); rc.set(o, d.normalize()); rc.near = 0.25; rc.far = len; rc.camera = ctx.camera;
         const seen = (x) => { for (let q = x; q; q = q.parent) { if (!q.visible || q.name === "labels" || (skip && q === skip)) return false; } return true; };
         for (const h of rc.intersectObject(ctx.root, true)) { const m = h.object; if (!m.isMesh || !seen(m) || m.isSprite) continue; const mt = Array.isArray(m.material) ? m.material[0] : m.material; if (mt && mt.transparent && mt.opacity < 0.5) continue; return [m.name || (m.parent && m.parent.name) || "?", +h.point.x.toFixed(1), +h.point.y.toFixed(1), +h.point.z.toFixed(1)]; } return null; } };
