@@ -510,8 +510,10 @@
   //@@include cloth-kit
   //@@include kine
   //@@include city-kit
+  //@@include house-open
   //@@include tent-kit
   //@@include rock-kit
+  //@@include fall-kit
   //@@include chest-kit
   //@@include door-kit
   //@@include timber-kit

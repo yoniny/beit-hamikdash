@@ -648,7 +648,7 @@
       const g0 = m.userData.bowOrig || (m.userData.bowOrig = m.geometry), key = g0.uuid + "," + B.v.toFixed(4); m.userData.bowKey = "down";
       let e = BWG.find((q) => q.key === key); const now = performance.now();
       if (!e) {
-        e = BWG.find((q) => q.id === g0.uuid && now - q.at > 60);
+        e = BWG.find((q) => q.id === g0.uuid && Math.abs(now - q.at) > 60);
         if (!e) { const g = g0.clone(); e = { id: g0.uuid, g, base: Float32Array.from(g0.attributes.position.array) }; BWG.push(e); }
         e.key = key; const P = e.g.attributes.position, b0 = e.base, fold = B.a * (1 - B.b);
         for (let i = 0; i < P.count; i++) {

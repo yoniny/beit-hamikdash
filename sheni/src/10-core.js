@@ -517,7 +517,10 @@
   //@@include cloth-kit
   //@@include kine
   //@@include city-kit
+  //@@include house-open
+  //@@include walk-parochet
   //@@include rock-kit
+  //@@include fall-kit
   //@@include chest-kit
   //@@include door-kit
   //@@include timber-kit
@@ -539,6 +542,7 @@
   //@@include water
   //@@include ember
   //@@include prop-kit
+  //@@include chamber-kit
   // GATE_PANELS_603: מפת בליטה של זהב מרוקע (ציפוי של טסי זהב על העץ) - שקעים קטנים של פטיש, אריח של שתי אמות
   function hammeredTex() {
     const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");

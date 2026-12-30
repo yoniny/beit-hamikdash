@@ -5335,6 +5335,8 @@
       }
     };
     parFold.set("rashi");
+    // WALK_PAROCHET_800: ההולך עובר רק בין הפרוכות (shared/frag/walk-parochet.js). מקום הכניסה - סמוך לכותל, במקום שהפינה המקופלת גבוהה מראשו; ולתוספות רי״ד הפינה נפתחת לפניו
+    (ctx2.shared.walkPass = ctx2.shared.walkPass || []).push(tm_walkParochet({ y: PAR_Y, hz: PAR_W / 2, list: () => PARS.filter((p) => p.G.visible).map((p) => ({ x: p.G.position.x, z: p.open * 8.66 })), near: (q) => { if (parFold.mode === "rid" && !(ctx2.shared.demoStops || []).some((s) => { try { return s.running(); } catch (_) { return false; } })) parFold.near(q ? [q] : null); } }));
     ctx2.animated.push((t) => {
       const dt = parFold.t ? Math.min(0.1, Math.max(0, (t - parFold.t) / 1000)) : 0;
       parFold.t = t;

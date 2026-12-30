@@ -127,3 +127,9 @@
     for (let i = 0; i < 7; i++) put(D[i % 3], thr, 1.55 + i * 0.062, 0, 0.012 * Math.sin(i * 1.7 + 1), 0.024 * Math.sin(i * 2.7) + (i % 2 ? Math.PI : 0));
     G.name = "pakiaWicks"; return G;
   }
+  // HANG_800 (יוני, 30.12.2026: ״זה בגלל שהקיר משתקף - אולי צריך לשקף גם אותם״): תיבות שבולטות מכותל אחד - גוף אחד לכולן; dir - הכיוון אל הכותל. 70-ui.js עושה אותן שקופות יחד עם הכותל
+  function tm_hangBox(ctx2, parent, size, mat, at, dir) {
+    const m = new Mesh(mergeGeometries(at.map(([x, y, z]) => new BoxGeometry(size[0], size[1], size[2]).translate(x, y + size[1] / 2, z))), mat);
+    m.castShadow = m.receiveShadow = true; m.userData.hang = dir; parent.add(m);
+    (ctx2.shared.wallHang || (ctx2.shared.wallHang = [])).push(m); return m;
+  }

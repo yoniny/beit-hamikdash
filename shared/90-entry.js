@@ -713,7 +713,7 @@
   }
   function ent_solidsAll(withCut) {
     const now = performance.now();
-    if (now - ent_sol.t > 1000) {
+    if (now - ent_sol.t > 1000 || now < ent_sol.t) {   // CLOCK_BACK_800
       ent_sol.t = now;
       const all = [], roof = [], floor = [], door = [], walkOnly = [], cut = new Set();
       for (const k of ["cutaway", "yatziaCut", "ulamCut", "forestBoardsCut"]) {
@@ -1283,7 +1283,7 @@
       F.x = NaN;
     }
     const moved = Number.isFinite(F.x) ? Math.hypot(p.x - F.x, p.z - F.z) : 0;
-    if (standing ? moved > 0.01 : (now - F.rayAt >= 90 || moved > 0.3)) {
+    if (standing ? moved > 0.01 : (now - F.rayAt >= 90 || now < F.rayAt || moved > 0.3)) {
       F.rayAt = now;
       const ray = cam.ray || (cam.ray = new Raycaster());
       ray.camera = camera;
@@ -1458,6 +1458,10 @@
   }
   function ent_pwStep() {
     const g = ent_pwFig(ent_pw.kind), p = camera.position, q = controls.target;
+    // CLOCK_BACK_800 (יוני, 30.12.2026, 01:25 ו־01:34, עם תמונה, בהליכת עולה רגל: ״הוא קופץ מלמעלה... הוא פתאום נוחת מהשמיים״): ״אחורה״ וגרירת ציר הזמן מחזירות את שעון
+    // ההדגמות לאחור, וכל המדידות של ההולך (הרצפה תחתיו, הקיר שלפניו) היו רשומות בשעה שעוד לא הגיעה. עד שהשעון חזר אליה הוא נשאר בגובה הרצפה הקודמת - בכבש שלפני השער עד
+    // שש אמות מעליו - ואז נחת. עכשיו, כשהשעון חזר, הוא מתחיל מחדש: הרצפה נמדדת מיד, והוא מופיע עליה
+    { const n9 = performance.now(); if (n9 < (ent_pw.nowAt || -1e9) - 1) { ent_pw.fy = ent_pw.fyT = ent_pw.fyT0 = ent_pw.fyRef = ent_pw.sl = ent_pw.sx = ent_pw.sz = NaN; ent_pw.vy = ent_pw.tf = ent_pw.dropAt = 0; ent_pw.rayAt = ent_pw.wallAt = ent_pw.seenAt = -1e9; ent_pw.last = null; } ent_pw.nowAt = n9; }
     // WALKER_KOHEN_501: a walk that knows where he is (o.at: [x, y, z, yaw] or null) puts him there - the lulim's ring, where "ahead along
     // the look" falls inside the column
     if (ent_pw.at) {
@@ -1822,10 +1826,34 @@
     }
     cam_decideSoon(400);
   }
+  // HOUSE_OPEN_800 (יוני, 30.12.2026, 01:08, עם תמונה: ״מבט בתוך בית... פשוט הכל נחסם, לא רואים מה קורה בפנים״; shared/frag/house-open.js): כשההולך בתוך בית של העיר, העין עולה
+  // מעל החדר ומביטה אל תוכו מצדו של ההולך: כל החדר בתמונה, וההולך בו. העין נעה לשם ובחזרה בהדרגה (שלישית שנייה). בית שכן, הגבוה מן הקו - העין זקופה יותר. ״מבט מן
+  // העיניים״ - מעיניו, בזווית רחבה (70 מעלות), כי החדר קטן; היא חוזרת כשהוא יוצא. מחזירה אמת כשקבעה את העין
+  var ent_wr = { on: false, q: null, k: 0, fov: 0, pit: 0 };
+  function ent_walkerFov(v) { const R = ent_wr; if (v) { if (!R.fov) R.fov = camera.fov; } else if (!R.fov) return; const want = v || R.fov, d = want - camera.fov; if (Math.abs(d) < 0.05) { if (camera.fov !== want) { camera.fov = want; camera.updateProjectionMatrix(); } if (!v) R.fov = 0; return; } camera.fov += d * (1 - Math.exp(-Math.min(200, ent_view.dt || 16.7) / 110)); camera.updateProjectionMatrix(); }
+  function ent_walkerRoom(snap) {
+    const W = ent_wm, R = ent_wr, I = typeof tm_HO !== "undefined" && W.on ? tm_HO.info() : null, p = camera.position, q = controls.target, dt = Math.min(200, ent_view.dt || 16.7);
+    ent_walkerFov(I && W.view === "first" ? 70 : 0);
+    if (!I || W.view === "first") {   // יצא: המבט חוזר אל הרגיל בהדרגה
+      if (!R.on) return false; if (!R.out) R.out = performance.now(); const t = Math.abs(performance.now() - R.out); if (W.view === "first" || t > 420 || snap) { R.on = false; R.out = 0; R.q = null; return false; }
+      ent_wr.on = false; try { ent_walkerCam(false); } finally { ent_wr.on = true; } R.q.lerp(q, 1 - Math.exp(-dt / 120)); q.copy(R.q); camera.lookAt(q); return true;
+    }
+    R.out = 0; if (!R.q) R.q = q.clone(); if (W.tight) { W.tight = false; ent_walkerPipSize(); } W.face = false; if (W.fig) W.fig.visible = true;
+    const fx = Math.sin(W.yaw), fz = Math.cos(W.yaw), c = Math.cos(I.ry), n = Math.sin(I.ry), dx = W.x - I.x, dz = W.z - I.z, u = dx * c - dz * n, v = dx * n + dz * c;
+    // אמצע המבט: בין אמצע החדר להולך; בחדר גדול - קרוב להולך
+    const lim = (a, m) => Math.max(-m, Math.min(m, a)), cu = lim(u * 0.45, Math.max(0, I.iu - 1.2)) + (Math.abs(u) > 4 ? u - lim(u, 4) : 0) * 0.55, cv = lim(v * 0.45, Math.max(0, I.iv - 1.2)) + (Math.abs(v) > 4 ? v - lim(v, 4) : 0) * 0.55, X = I.x + cu * c + cv * n, Z = I.z - cu * n + cv * c, Y = I.y + 1.15;
+    const th = Math.tan((camera.fov || 50) * Math.PI / 360), asp = Math.min(1.25, camera.aspect || 1.6), ru = Math.min(5.2, I.w / 2 + 0.3), rv = Math.min(5.2, I.d / 2 + 0.3), need = Math.max(4.1, Math.hypot(ru, rv) * 0.94), D = Math.max(8.6, need / (th * Math.min(1, asp)) * 0.98 + 1.4);
+    const ray = cam.ray || (cam.ray = new Raycaster()), w = ent_solids("walkOnly"), own = (h) => { const m = h.object.userData.houseOf, H = m && h.instanceId != null ? m[h.instanceId] : null; return H !== I.H && ent_wlSeen(h); }, T = ent_wv.d.set(X, Y, Z), want = ent_wv.c, dir = ent_wv.e || (ent_wv.e = new Vector3());
+    let ang = 0.94 + W.pitch * -0.35, ok = false; ang = Math.max(0.6, Math.min(1.35, ang));
+    for (let k = 0; k < 4 && !ok; k++, ang = Math.min(1.5, ang + 0.17)) { dir.set(-fx * Math.cos(ang), Math.sin(ang), -fz * Math.cos(ang)); want.copy(T).addScaledVector(dir, D); ray.camera = camera; ray.set(want, dir.clone().negate()); ray.near = 0; ray.far = D - 1.6; let h = null; try { h = w.length ? ent_intersect.first(ray, w, own) : null; } catch (_) {} ok = !h; }
+    R.pit += (ang - R.pit) * (R.on ? 1 - Math.exp(-dt / 200) : 1); { const a = R.pit; dir.set(-fx * Math.cos(a), Math.sin(a), -fz * Math.cos(a)); want.copy(T).addScaledVector(dir, D); }
+    const s = snap || !Number.isFinite(p.x) ? 1 : 1 - Math.exp(-dt / 170); p.lerp(want, s); R.q.lerp(T, s); q.copy(R.q); camera.lookAt(q); R.on = true; return true;
+  }
   function ent_walkerCam(snap) {   // the eye: his own, or behind and above him (pulled in before a wall)
     const W = ent_wm, p = camera.position, q = controls.target, f = ent_wv.a, e = ent_wv.b;
     const eyeY = W.ey;
     e.set(W.x, eyeY, W.z);
+    if (ent_walkerRoom(snap)) return;   // HOUSE_OPEN_800
     if (W.view === "first") {
       ent_walkerDir(f, W.pitch);
       p.copy(e);
@@ -1923,7 +1951,7 @@
   function ent_walkLeavesBack() { for (const u of ent_wl.off) ent_walkLeafShow(u, true); ent_wl.off.length = 0; ent_wl.units = null; ent_wl.t = -1e9; ent_wl.lx = ent_wl.lz = NaN; }
   function ent_walkLeaves() {
     const L = ent_wl, W = ent_wm, now = performance.now();
-    if (!L.units || now - L.t > 6000) {   // הכנפיים: כל ילד של קבוצת דלתות, או הכנף עצמה; התיבה - במסגרת של הכנף, ולכן נכונה בכל זווית
+    if (!L.units || now - L.t > 6000 || now < L.t) {   // הכנפיים: כל ילד של קבוצת דלתות, או הכנף עצמה; התיבה - במסגרת של הכנף, ולכן נכונה בכל זווית
       L.t = now; const off = new Set(L.off.map((u) => u.o)), U = L.off.slice();
       scene.traverse((o) => {
         if (!o.userData || !o.userData.walkDoor) return;
@@ -2647,6 +2675,9 @@
     else if (!W.out && d > 1.5) W.out = true;
     W.figIn.visible = !W.out; W.figOut.visible = W.out;
   }
+  // WALK_HOLY_800 (יוני, 30.12.2026, 01:12: ״תחסום שלא יוכל במצב הליכה לדלג מעל מזבח הזהב״): בהיכל ובקודש הקדשים, בשני הבתים, אין עולים על כלי ואין מדלגים מעליו - לא על מזבח הזהב, לא על
+  // השולחן ולא על הארון. הוא נעצר לפניו, ומקיף אותו
+  function ent_walkerHoly() { const W = ent_wm; return W.x > -66 && W.x < -3 && Math.abs(W.z) < 10.4 && W.fy > 10 && W.fy < 32; }
   function ent_walkerStep() {   // every frame in walk mode (the animation loop, in place of ent_walkStep and the controls)
     const W = ent_wm, K = ent_walk, now = performance.now(), dt = Math.min(WALK_DT_MAX, ent_view.dt) / 1000;
     if (flyAnim || ent_load.loading) return;
@@ -2664,16 +2695,18 @@
       if (L > 1e-6) {
         const ux = d.x / L, uz = d.z / L, want = pace * dt;   // WALK_CLIMB_472: the way he presses, before the walls turn it
         d.multiplyScalar(want / L);
-        const hd = ent_walkSpiral(W.x, W.z, W.fy, d, dt * 1000);   // MESIBAH_WALK_488: on a winding stair, along it
+        // WALK_PAROCHET_800: מעבר שהבית קובע את דרכו (שתי הפרוכות) - הצעד והפנים לפיו
+        let hp = null; for (const f7 of ctx.shared.walkPass || []) { const r7 = f7(W.x, W.z, W.fy, d, fwd || 1); if (r7 != null) { hp = r7; break; } }
+        const hd = hp != null ? hp : ent_walkSpiral(W.x, W.z, W.fy, d, dt * 1000);   // MESIBAH_WALK_488: on a winding stair, along it
         moved = ent_walkerMove(d);
         if (Number.isFinite(hd) && Number.isFinite(W.yaw)) { const dy = Math.atan2(Math.sin(hd - W.yaw), Math.cos(hd - W.yaw)); W.yaw += dy * (1 - Math.exp(-dt * 1000 / 160)); }
         if (moved < want * 0.2) {   // held against a face
           W.pushT = (W.pushT || 0) + dt * 1000;
-          if (W.pushT >= 330 && (ent_walkerClimb(ux, uz) || ent_walkerHop(ux, uz))) { W.pushT = 0; moved = 0.45; }   // WALK_HOP_212: no ledge to climb - a small object is hopped over
+          if (W.pushT >= 330 && !ent_walkerHoly() && (ent_walkerClimb(ux, uz) || ent_walkerHop(ux, uz))) { W.pushT = 0; moved = 0.45; }   // WALK_HOP_212: no ledge to climb - a small object is hopped over
           else ent_walkerEdge(true, ux, uz, true, dt * 1000);   // WALK_EDGE_702
         } else { W.pushT = 0; ent_walkerEdge(false, ux, uz, true, dt * 1000); }
       }
-    } else if (now - (W.floorAt || 0) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
+    } else if (Math.abs(now - (W.floorAt || 0)) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
       W.floorAt = now;
       let y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP);
       // WALK_BURIED_603: ורצפה שמעל רגליו ומתחת לעיניו, באותו המקום - הוא בתוכה: עולה עליה (בבית המטבחיים ובבית המוקד ההולך עמד
@@ -2983,7 +3016,7 @@
         const L = d.length();
         if (L > 1e-6) ent_walkerMove(d.multiplyScalar((pace * dt) / L));
       }
-    } else if (now - (ent_wm.floorAt || 0) > 400) {
+    } else if (Math.abs(now - (ent_wm.floorAt || 0)) > 400) {
       ent_wm.floorAt = now;
       const y = ent_walkerFloor(ent_wm.x, ent_wm.z, ent_wm.fy + WALK_UP);
       if (Number.isFinite(y)) ent_wm.fy = y;
@@ -4024,6 +4057,7 @@
   };
   //@@slot after-root
   ctx.shared.batch = { stats: () => ent_batch.stats(), off: () => ent_batch.off(), list: () => ent_batch.B.batches.map((b) => b.mesh), undoAt: (i) => ent_batch.undo(ent_batch.B.batches[i]) };   // BATCH_R15 (list, undoAt - for the tests)
+  if (ctx.shared.walkMode) Object.defineProperties(ctx.shared.walkMode, { view: { configurable: true, get: () => ent_wm.view }, yaw: { configurable: true, get: () => ent_wm.yaw } });   // HOUSE_OPEN_800
   if (ctx.shared.walkMode) ctx.shared.walkMode.at = () => [ent_wm.x, ent_wm.fy, ent_wm.z];   // WALKERS_ASIDE_702: איפה עומד ההולך (ההולכים האחרים זזים מדרכו)
   if (ctx.shared.walkMode) ctx.shared.walkMode.nudge = ent_walkNudge;   // WALK_FLOOR_A2 (4): 70-ui.js zoomBy, in walk mode
   if (ctx.shared.walkMode) ctx.shared.walkMode.turnPulse = ent_walkTurnPulse;   // TURN_DIR_NZR: 70-ui.js orbitBy, in walk mode
@@ -4997,7 +5031,7 @@
     const EM = { at: -1e9, list: [], seen: new Set() };
     const emScan = () => {
       const now = performance.now();
-      if (now - EM.at < 2000) return;
+      if (now >= EM.at && now - EM.at < 2000) return;
       EM.at = now;
       scene.traverse((o) => {
         if (!o.isMesh) return;
@@ -5198,7 +5232,7 @@
       F.seen = 1;
       if (!sky2.parent) nightSky();
       const now = performance.now();
-      if (now - F.scanAt > 3500) scan();
+      if (Math.abs(now - F.scanAt) > 3500) scan();
       sky2.position.copy(camera.position);
       if (dome) { dome.visible = k > 0.01; dome.material.uniforms.k.value = k; }
       if (stars) {
@@ -6033,7 +6067,7 @@
   const ent_tagN = { at: -1e9, L: [], v: new Vector3() };
   const ent_tagNear = () => {
     const now = performance.now(), T = ent_tagN;
-    if (now - T.at > 800) { T.at = now; T.L.length = 0; let on = false; try { on = (ctx.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } }) || !!(ctx.shared.tamid && ctx.shared.tamid.active); } catch (_) {}
+    if (Math.abs(now - T.at) > 800) { T.at = now; T.L.length = 0; let on = false; try { on = (ctx.shared.demoStops || []).some((d) => { try { return !!(d && typeof d.running === "function" && d.running()); } catch (_) { return false; } }) || !!(ctx.shared.tamid && ctx.shared.tamid.active); } catch (_) {}
       if (on) scene.traverse((o) => { if (o.isSprite && (o.renderOrder === 45 || o.renderOrder === 46) && o.material && o.material.sizeAttenuation !== false) T.L.push(o); }); }
     if (!T.L.length) return; const tn = 2 * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1);
     for (const o of T.L) {
@@ -6172,7 +6206,7 @@
     }
     const W = ent_walk;
     if (flyAnim || cam_drag || W.v || W.vs || W.fwd || W.back || W.left || W.right) I.last = now;
-    if (now - I.busyAt > 400) {
+    if (Math.abs(now - I.busyAt) > 400) {
       I.busyAt = now;
       I.busy = false;
       try {

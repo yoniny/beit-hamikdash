@@ -18,7 +18,7 @@
     const NEAR = new Map(), HITS = [], _nc = new Vector3(); let SPH = null, sphGen = -1, sphT = 0;
     const nearBy = (X, Z) => {
       const now = performance.now();
-      if (!SPH || sphGen !== FLC.gen || now - sphT > 8000) {
+      if (!SPH || sphGen !== FLC.gen || Math.abs(now - sphT) > 8000) {
         sphGen = FLC.gen; sphT = now; NEAR.clear(); SPH = []; ctx2.root.updateMatrixWorld();
         ctx2.root.traverse((o) => {
           if (!o.isMesh || o.isSprite || !o.geometry || !o.geometry.attributes.position || (o.userData && o.userData.noFloor)) return;

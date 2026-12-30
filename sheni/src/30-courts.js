@@ -2487,8 +2487,7 @@
           w.armL = [-0.85, -0.04, -0.2, 0.9];
           w.hands.R = lift > 0.4 ? "grip" : "flat"; w.hands.L = "flat";
         });
-        H2.cyl(g, 0.4, 0.33, 0.65, M2.cedar, cx + 1.4, y, cz - 3.6, 12);
-        H2.cyl(g, 0.36, 0.36, 0.05, whiteMat, cx + 1.4, y + 0.63, cz - 3.6, 12);
+        { const T = tm_tubG(0.42, 0.34, 0.66), mv = (q) => q.translate(cx + 1.4, y, cz - 3.6), wd = new Mesh(mv(T.wood), M2.cedar), rp = new Mesh(mv(T.rope), tm_cymbalsOn.rp || (tm_cymbalsOn.rp = new MeshStandardMaterial({ color: 0x8a6a40, roughness: 1 }))), sl = new Mesh(tm_moundG(0.36, 5, 3, true).scale(1, 0.55, 1).translate(cx + 1.4, y + 0.56, cz - 3.6), whiteMat); for (const q of [wd, rp, sl]) { q.castShadow = q.receiveShadow = true; g.add(q); } }   // CHAMBER_800: גיגית של לוחות וחבלים, והמלח ערום בה
       }
       // the bath on the roof (Middot 5:3 "ועל גגה היה בית הטבילה לכהן גדול ביום הכפורים"). 1.9.1 (the user: "לשכת הפרוה... ובניית מקוה"):
       // a real bath - a stone tank built up on the roof, hollow, its water 3 amot deep ("אמה על אמה ברום שלש אמות", Eruvin 4b - the least;
@@ -2542,9 +2541,9 @@
         H2.box(g, 0.3, 0.25, MPIT.d, M2.stoneSmooth, px + s2 * (MPIT.w / 2 + 0.15), y, pz);
       }
       H2.box(g, iw, 1.7, id, water, px, bot, pz);
-      H2.cyl(g, 0.38, 0.3, 0.6, M2.bronze, cx + 1.2, y, cz + 3.5, 12);                  // the pail
+      tm_put(g, tm_pailG(0.38, 0.3, 0.6), M2.bronze, cx + 1.2, y, cz + 3.5, 0.5);                  // the pail (CHAMBER_800)
       H2.box(g, 0.12, 0.06, 1.2, M2.cedar, px + MPIT.w / 2 + 0.15, y + 0.28, pz + 0.7);   // the ladle's handle, on the rim
-      H2.cyl(g, 0.22, 0.18, 0.18, M2.bronze, px + MPIT.w / 2 + 0.15, y + 0.2, pz - 0.05, 10);
+      tm_put(g, tm_vkLathe([[0.13, 0], [0.17, 0.02], [0.215, 0.09], [0.23, 0.175], [0.222, 0.185], [0.205, 0.17], [0.19, 0.09], [0.1, 0.035], [0, 0.03]], 26, { bot: true }), M2.bronze, px + MPIT.w / 2 + 0.15, y + 0.2, pz - 0.05);   // CHAMBER_800: כף המצקת
       lbl("בור מים — מדיחין קרבי קדשים", px, y + 4.6, pz, 1.3);
       // MESIBAH_IN_503: לתפארת ישראל (צורת בית המקדש, 6029:76) - ״ולתוס׳ [יומא] מערה מקורה היה בהלשכה ששם הדיחו הקרביים״: הבור מקורה בלוח
       // אבן, ופתח צר בצפונו ובו מעלות יורדות (רק בשיטה זו - מתג לשכת המלח, ״חדר״). הלוח, הפתח והמעלות - בחירת מודל
@@ -2563,7 +2562,7 @@
       for (const [dx, dz, L] of [[1.05, -2.4, 2.2], [1.15, 1.55, 2.1]]) { const W = 1.0; H2.box(g, W, 0.25, L, M2.marble, cx + dx, y + 1.2, cz + dz); for (const lx of [-W / 2 + 0.15, W / 2 - 0.15]) for (const lz of [-L / 2 + 0.15, L / 2 - 0.15]) H2.box(g, 0.14, 1.2, 0.14, M2.stoneSmooth, cx + dx + lx, y, cz + dz + lz); }
       const bx = cx + 1.0, bz = cz + 3.6;
       H2.box(g, 1.6, 0.9, 1.1, M2.stoneSmooth, bx, y, bz); H2.box(g, 1.3, 0.05, 0.8, water, bx, y + 0.8, bz);
-      H2.cyl(g, 0.38, 0.3, 0.6, M2.bronze, cx + 1.6, y, cz - 4.0, 12);
+      tm_put(g, tm_pailG(0.38, 0.3, 0.6), M2.bronze, cx + 1.6, y, cz - 4.0, -0.4);   // CHAMBER_800
       washRumen(cx, cz, y, "madichinPriestT");   // WASH_RUMEN_701
       lbl("משם מסבה עולה לגג בית הפרוה", cx + 0.5, y + 5.2, cz - 5, 1.1);
     };
@@ -2737,7 +2736,7 @@
         const hX0 = sx - 0.56, hX1 = sx - 1.1;
         H2.box(g, hX0 - hX1, 0.05, 0.08, panM, (hX0 + hX1) / 2, PY + 0.1, sz);                  // the handle, toward the maker
         H2.box(g, 0.16, 0.06, 0.1, M2.cedar || darkMat, hX1 + 0.08, PY + 0.095, sz);            // (its wooden grip)
-        for (let i = 0; i < 6; i++) { const lg = new Mesh(new CylinderGeometry(0.075, 0.08, 0.9, 8), M2.cedar || darkMat); lg.rotation.set(0, 0.25 + (i % 3) * 0.05, Math.PI / 2); lg.position.set(cx + 3.25 - 0.02 * i, y + 0.08 + Math.floor(i / 3) * 0.15, cz + 1.05 + (i % 3) * 0.17 - (i >= 3 ? 0.08 : 0)); lg.castShadow = true; g.add(lg); }   // the wood
+        for (let i = 0; i < 6; i++) { const lg = tm_freshLog(new Mesh(new CylinderGeometry(0.075, 0.08, 0.9, 14), null), tm_chLogs()); lg.rotation.set(0, 0.25 + (i % 3) * 0.05, Math.PI / 2); lg.position.set(cx + 3.25 - 0.02 * i, y + 0.08 + Math.floor(i / 3) * 0.15, cz + 1.05 + (i % 3) * 0.17 - (i >= 3 ? 0.08 : 0)); lg.castShadow = true; g.add(lg); }   // the wood
         const chavBake = new Group(), chavFry = new Group();
         chavFry.visible = false;
         g.add(chavBake, chavFry);
@@ -2789,16 +2788,21 @@
         { const half = new LatheGeometry(tm_vkCurve([[0.001, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [0.001, 0.1]]).map(([r0, y0]) => new Vector2(r0, y0)), 22, HP, Math.PI);
           const cutS = new Shape([[-0.22, 0], [0.22, 0], [0.27, 0.02], [0.28, 0.045], [0.25, 0.075], [0.16, 0.095], [-0.16, 0.095], [-0.25, 0.075], [-0.28, 0.045], [-0.27, 0.02]].map(([u, v]) => new Vector2(u, v))), cutG = new ShapeGeometry(cutS), crumb = new MeshStandardMaterial({ color: 0xffecc4, emissive: 0x3a2e18, roughness: 0.95, side: DoubleSide });
           const hv = new Group(), wh = [new Group(), new Group()]; g.add(hv, wh[0], wh[1]);
+          // CHAVITIN_FAN_800 (יוני, 30.12.2026, 01:01, עם תמונה מלמעלה: ״הלחמים מכוסים במקצת, זה בכוונה?״): החצאים עמדו חצי על חצי, ומלמעלה נראה רק העליון שבכל ערמה. עכשיו כל שישה
+          // נשענים זה על זה כמניפה - הראשון שוכב, והאחרים מוטים עליו - וכל אחד נראה גם מלמעלה, ופני החיתוך הבהירים אל החדר. הקערות עברו לצד השני של השולחן. לראב״ד - שש החלות, כמניפה אחת
+          const FA = 0.7, FS2 = 0.098 / Math.sin(FA) + 0.002, FAN = Array.from({ length: 6 }, (_, i) => [i * FS2, FA]);   // [איפה, כמה מוטה]: כל כיכר נוגעת בקודמתה, ואינה נכנסת בה
+          for (const z0 of [cz - 1.49, cz - 0.99]) { const bd = new Mesh(tm_plank(1.3, 0.035, 0.42).translate(0, 0.0175, 0), M2.cedar), rs = new Mesh(tm_plank(0.04, 0.4, 0.3).translate(0, 0.2, 0).rotateZ(Math.PI / 2 - FA), M2.cedar); bd.position.set(cx - 1.95, y + 1.5, z0); rs.position.set(cx - 2.17, y + 1.53, z0); for (const q of [bd, rs]) { q.castShadow = q.receiveShadow = true; g.add(q); } }   // מגש עץ, ומשענת לראשון
           for (let i = 0; i < 12; i++) {
-            const p0 = Math.floor(i / 6), k = i % 6, X = cx - 2.28 + p0 * 0.6 + (cr() - 0.5) * 0.03, Y = y + 1.5 + k * 0.095 * 0.95, Z = cz - 1.44 + (cr() - 0.5) * 0.03, q = loaf(bakedMat, X, Y, Z, 0.95, (cr() - 0.5) * 0.03, cr() * 6); wh[p0].add(q);
-            const h = new Group(), a = new Mesh(half, bakedMat), c = new Mesh(cutG, crumb); a.castShadow = true; h.add(a, c); h.position.set(X, Y, Z); h.scale.setScalar(0.95); h.rotation.y = 0.14 * Math.sin(i * 2.7); hv.add(h);   // פני החיתוך אל החדר
+            const p0 = Math.floor(i / 6), k = i % 6, [fx, fa] = FAN[k], X = cx - 2.3 + fx, Y = y + 1.535, Z = cz - 1.36 + p0 * 0.5, h = new Group(), a = new Mesh(half, bakedMat), c = new Mesh(cutG, crumb); a.castShadow = true; h.add(a, c); h.position.set(X, Y + 0.265 * Math.sin(fa), Z + 0.012 * Math.sin(i * 2.7)); h.scale.setScalar(0.97); h.rotation.z = -fa; hv.add(h);   // פני החיתוך אל החדר
+            if (!p0) { const q = loaf(bakedMat, X, Y + 0.265 * Math.sin(fa), cz - 1.24, 0.97, 0, 0); const w = new Group(); w.position.copy(q.position); w.rotation.z = -fa; q.position.set(0, 0, 0); q.rotation.set(0, i * 1.7, 0); w.add(q); wh[0].add(w); }
           }
-          const bowl = tm_chavitinBowl(M2.silver || tm_silver(), ctx2.shared); bowl.position.set(cx - 1.98, y + 1.5, cz - 0.83); g.add(bowl);
+          ctx2.labels.push({ text: "מה שנשאר לערב", x: cx - 1.95, y: y + 2.05, z: cz - 1.78, size: 0.3, box: true, rim: "#c98a3c", info: "חצי מן החלות קרב בבוקר, וחציין נשאר לערב. לרמב״ם כל חלה נחלקה, וכאן שנים עשר החצאים של הערב; לראב״ד - שש חלות שלמות (המתג בכרטיס הלשכה)." });
+          const bowl = tm_chavitinBowl(M2.silver || tm_silver(), ctx2.shared); bowl.position.set(cx - 0.98, y + 1.5, cz - 0.81); g.add(bowl);
           tm_chavLoaves(ctx2.shared).add((v) => { const rb = v !== "raavad"; hv.visible = rb; wh[0].visible = !rb; wh[1].visible = false; }); }
         // BOWL_SIDES_700 (יוני, 20.12.2026: ״אני התכוונתי גם לכלי שעל החלות״ - ״מחורר״): הדופן הפנימית של הקערה נראתה רק מבחוץ, ומלמעלה
         // ראו דרכה את השולחן. עכשיו שני צדי הדופן מצוירים
-        { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe(tm_vkCurve([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]]), clayD, 32); bw.position.set(cx - 1.0, y + 1.5, cz - 1.15); g.add(bw);
-          const dg = new Mesh(tm_moundG(0.25, 11, 0, true), doughMat); dg.scale.set(1, 0.6, 1); dg.position.set(cx - 1.0, y + 1.56, cz - 1.15); g.add(dg); }
+        { const clayD = clay.clone(); clayD.side = DoubleSide; const bw = lathe(tm_vkCurve([[0.001, 0], [0.2, 0], [0.3, 0.08], [0.34, 0.2], [0.31, 0.2], [0.27, 0.09], [0.001, 0.03]]), clayD, 32); bw.position.set(cx - 0.98, y + 1.5, cz - 1.49); g.add(bw);
+          const dg = new Mesh(tm_moundG(0.25, 11, 0, true), doughMat); dg.scale.set(1, 0.6, 1); dg.position.set(cx - 0.98, y + 1.56, cz - 1.49); g.add(dg); }
         // the oil jar (two handles) and the sack of fine flour, open, the flour heaped in its mouth
         { const jar = lathe(tm_vkCurve([[0.001, 0], [0.2, 0], [0.38, 0.25], [0.45, 0.6], [0.4, 0.95], [0.2, 1.12], [0.155, 1.22], [0.17, 1.29], [0.21, 1.32], [0.2, 1.35], [0.14, 1.34], [0.12, 1.2], [0.001, 1.1]], 4), ovClay, 40); jar.position.set(cx - 2.9, y, cz + 1.35); g.add(jar);
           const jc = jar.geometry.attributes.position, jcol = new Float32Array(jc.count * 3).fill(0.92); jar.geometry.setAttribute("color", new BufferAttribute(jcol, 3));
@@ -2864,9 +2868,9 @@
       H2.box(g, 0.22, 0.22, 6.3, M2.cedar, xM2, y + 2.98, cz);
       for (let i = 0; i < 6; i++) { const z = cz - 2.125 + i * 0.85; H2.box(g, 0.05, 0.12, 0.05, M2.bronze, xM2, y + 2.86, z); const k = lyreG(); k.position.set(xM2, y + 1.7, z); k.rotation.z = 0.03; tmp.add(k); }
       for (const dx of [9.6, 12.2, 14.8, 17.2]) { const k = harpG(); k.position.set(xW + dx, y, inZ(2.3)); k.rotation.y = sg > 0 ? 0 : Math.PI; tmp.add(k); }
-      { const rX = xW + 11, rZ = inZ(-1.9), reedM = new MeshStandardMaterial({ color: 0xc8b47a, roughness: 0.7 });
+      { const rX = xW + 11, rZ = inZ(-1.9);
         tm_put(g, tm_tableG(3.2, 0.7, 1.2), M2.cedar, rX, y, rZ);   // FURN_702
-        for (let i = 0; i < 12; i++) { const f = new Mesh(new CylinderGeometry(0.035, 0.04, 0.85, 8), reedM); f.rotation.z = HP; f.position.set(rX, y + 1.2 + 0.04 * (i % 2), rZ - 0.28 + (i % 6) * 0.11); f.position.x += Math.floor(i / 6) * 0.95 - 0.47; tmp.add(f); }
+        tm_flutesOn(g, Array.from({ length: 12 }, (_, i) => [rX - 1.02 + Math.floor(i / 4) * 1.02 + 0.05 * Math.sin(i * 2.3), y + 1.2, rZ - 0.225 + (i % 4) * 0.15, HP + 0.09 * Math.sin(i * 3.7) + (i % 5 === 2 ? Math.PI : 0), 0.35 * Math.sin(i * 1.9)]), 0.85);   // CHAMBER_800 (יוני, 30.12.2026, 01:03: ״חלילין לשכת השיר לא אמתיים״): חלילי קנה של ממש, מונחים על השולחן. עד כאן מוטות חלקים, ומחציתם באוויר
         lbl("״אין פוחתין משני חלילין ולא מוסיפין על שנים עשר״ (ערכין ב, ג)", rX, y + 2.4, rZ, 0.7); }
       lbl("״אין פוחתין מתשעה כנורות, ומוסיפין עד לעולם״ (ערכין ב, ה)", xM2 + 0.6, y + 4.0, cz + 1.8, 0.7);
       // KLI_ALL_MISHMAROT_603 (יוני, 16.12.2026: ״ב (מנין המשנה הוא רק למשמר אחד, לא הגיוני שכך היו מספר הכלים באופן כולל)״): מניין ערכין
@@ -2878,20 +2882,16 @@
         H2.box(g, 6.0, 0.22, 0.22, M2.cedar, xW + 5.9, y + 2.98, zF);
         for (let i = 0; i < 8; i++) { const x = xW + 3.55 + i * 0.68; H2.box(g, 0.05, 0.12, 0.05, M2.bronze, x, y + 2.86, zF); const k = lyreG(); k.position.set(x, y + 1.7, zF); k.rotation.y = lyY; tmp.add(k); }
         for (const dx of [5.6, 8.2, 13.4, 16.0]) { const k = harpG(); k.position.set(xW + dx, y, inZ(0.9)); k.rotation.y = sg > 0 ? 0 : Math.PI; tmp.add(k); }
-        const sX = xW + 13.6, sZ = inZ(-1.95), reedM2 = new MeshStandardMaterial({ color: 0xc8b47a, roughness: 0.7 });
+        const sX = xW + 13.6, sZ = inZ(-1.95);
         tm_put(g, tm_shelfG(2.7, 0.45, [0.61, 1.31, 2.01], 2.3), M2.cedar, sX, y, sZ);   // FURN_702
-        for (let i = 0; i < 12; i++) { const f = new Mesh(new CylinderGeometry(0.035, 0.04, 0.85, 8), reedM2); f.rotation.z = HP; f.position.set(sX - 0.6 + Math.floor(i / 6) * 1.2, y + 1.31 + 0.04 * (i % 2), sZ - 0.15 + (i % 6) * 0.06); tmp.add(f); }
-        for (const [lx, hy] of [[-0.8, 0.58], [0, 0.58], [0.8, 0.58], [-0.6, 1.98], [0.6, 1.98]]) for (const dz of [-0.06, 0.06]) {
-          const c = new Mesh(new CylinderGeometry(0.2, 0.2, 0.03, 18), M2.bronze); c.position.set(sX + lx, y + hy + 0.05 + (dz > 0 ? 0.035 : 0), sZ + dz); tmp.add(c); }
+        { const pl = [[0, -1], [0, 0], [0, 1], [1, -0.5], [1, 0.5], [2, 0]]; tm_flutesOn(g, Array.from({ length: 12 }, (_, i) => { const [r, k] = pl[i % 6]; return [sX - 0.62 + Math.floor(i / 6) * 1.24 + 0.03 * Math.sin(i * 2.9), y + 1.312 + r * 0.047, sZ - 0.03 + k * 0.057, HP + 0.03 * Math.sin(i * 3.1) + (i % 4 === 1 ? Math.PI : 0), i]; }), 0.85); }   // CHAMBER_800: שתי ערמות, שלושה, שניים ואחד
+        tm_cymbalsOn(g, M2.bronze, [[-0.86, 0.612], [-0.02, 0.612], [0.82, 0.612], [-0.56, 2.012], [0.52, 2.012]].flatMap(([lx, hy], i) => [[sX + lx, y + hy, sZ, i * 1.3, 0], [sX + lx + 0.27, y + hy, sZ - 0.01, 0.12 * i, 0.42]]), 0.19);   // CHAMBER_800: זוג זוג - אחת שוכבת, וחברתה נשענת עליה
       }
       bake211(tmp, g, true);
       // a table with the cymbals - two pairs - by the opening
       const tX = xE - 2.9, tZ = inZ(-1.0);
       tm_put(g, tm_tableG(1.6, 1.0, 1.32), M2.cedar, tX, y, tZ);   // FURN_702
-      for (const [ox, oz] of [[-0.42, -0.18], [-0.1, 0.2], [0.3, -0.16], [0.5, 0.22]]) {
-        H2.cyl(g, 0.2, 0.2, 0.03, M2.bronze, tX + ox, y + 1.33, tZ + oz, 18);
-        const boss = new Mesh(new SphereGeometry(0.045, 8, 6), M2.bronze); boss.position.set(tX + ox, y + 1.37, tZ + oz); g.add(boss);
-      }
+      tm_cymbalsOn(g, M2.bronze, [[tX - 0.46, y + 1.32, tZ - 0.14, 0.4, 0], [tX - 0.22, y + 1.32, tZ - 0.1, 0.3, 0.4], [tX + 0.26, y + 1.32, tZ + 0.16, 2.2, 0], [tX + 0.5, y + 1.32, tZ + 0.1, -0.5, 0.4]], 0.2);   // CHAMBER_800
       fig211(xW + 1.7, inZ(0.4), -HP, y, "levi", 0x8f8468, 1.4, 1, "klishirLevite");   // facing the pegs
     };
     // 1.8.0 (the user: "בית המוקד — למה השער לא מצויר?"): THE TWO GATES of the house (Middot 1:7 "שנים שערים היו לבית המוקד, אחד פתוח
@@ -3096,7 +3096,7 @@
       {
         const pB = new Group(), pR = new Group();
         g.add(pB); g.add(pR); PIS.B.push(pB); PIS.R.push(pR); pR.visible = false;
-        for (const sx of [-1, 1]) for (const y of [17.5, 20, 22.5, 25, 28, 31]) H2.box(pB, 1.6, 0.45, 0.45, M2.cedar, X + sx * (W / 2 - 1.8), y, -65.2);   // ראשי פספסין
+        for (const sx of [-1, 1]) tm_hangBox(ctx2, pB, [1.9, 0.45, 0.45], M2.cedar, [17.5, 20, 22.5, 25, 28, 31].map((y) => [X + sx * (W / 2 - 1.65), y, -65.2]), [sx, 0, 0]);   // ראשי פספסין. HANG_800: נעוצים בכותל, ונעשים שקופים עמו
         const lat = (parent, x0, x1, z, y0, h) => {   // a low lattice along x at z: rails and a close row of slats, crossed
           const L = x1 - x0, cx = (x0 + x1) / 2;
           // PISPASIN_SEE_N3 (fix-n3, 24.11.2026 - the user: pressing "הרמב"ם — שבכה נמוכה ברצפה" showed nothing): the rails were 0.08 x 0.12 and the slats 0.05 thick
@@ -3125,14 +3125,14 @@
         {
           const iB = new Group(), iR = new Group();
           g.add(iB); g.add(iR); PIS.B.push(iB); PIS.R.push(iR); iR.visible = false;
-          for (const y of [18, 20.5, 23, 25.5, 28.5, 31.5]) H2.box(iB, 0.45, 0.45, 1.6, M2.cedar, 85, y, -54 + 0.8);
+          tm_hangBox(ctx2, iB, [0.45, 0.45, 1.9], M2.cedar, [18, 20.5, 23, 25.5, 28.5, 31.5].map((y) => [85, y, -54 + 0.65]), [0, 0, -1]);   // HANG_800
           // DALK_TYT_440 (the checks): in the south the line x 85 runs into לשכת המלח (x 82.5..91, z 55..65) - its beam-ends went through the
           // chamber's south wall into it, and the top one stood over its roof. In the reading of the room - out of its north face (z 55), as the
           // north's out of the hall of hewn stone's face, at heights clear of the exedras' overhang (22.5..23.6), corbels and the Bartenura's
           // roof; in the reading of the tunnel (no room there) - out of the court's wall as until now (ctx2.shared.saltChamber switches them)
           { const sR = new Group(), sT = new Group(); iB.add(sR); iB.add(sT); sT.visible = false;
-            for (const y of [17.5, 19.5, 26.5, 28.2]) H2.box(sR, 0.45, 0.45, 1.6, M2.cedar, 85, y, 55 - 0.8);
-            for (const y of [18, 20.5, 23, 25.5, 28.5, 31.5]) H2.box(sT, 0.45, 0.45, 1.6, M2.cedar, 85, y, 65 - 0.8);
+            tm_hangBox(ctx2, sR, [0.45, 0.45, 1.9], M2.cedar, [17.5, 19.5, 26.5, 28.2].map((y) => [85, y, 55 - 0.65]), [0, 0, 1]);
+            tm_hangBox(ctx2, sT, [0.45, 0.45, 1.9], M2.cedar, [18, 20.5, 23, 25.5, 28.5, 31.5].map((y) => [85, y, 65 - 0.65]), [0, 0, 1]);
             ctx2.shared.pisSouth = { room: sR, tunnel: sT }; }
           const sub = new Group(); sub.rotation.y = HP; sub.position.set(85.25, 0, 0); iR.add(sub);
           lat(sub, -65, 54, 0, 13.5, 0.8);   // local x -> the world's -z: z -54 .. 65
@@ -4201,7 +4201,7 @@
         }
         tm_put(LG, tm_shelfG(4.8, 1.2, [1.25, 2.45], 2.45), wood, sx0, FL, sz0, Math.PI / 2);   // FURN_702
         // the wood by the south wall
-        for (let i = 0; i < 6; i++) { const lg2 = H2.cyl(LG, 0.13, 0.13, 1.6, wood, bx - 1.0 + (i % 3) * 0.3, FL - 0.67 + Math.floor(i / 3) * 0.26, bz + 2.8, 8); lg2.rotation.z = HP; }
+        for (let i = 0; i < 6; i++) { const lg2 = tm_freshLog(new Mesh(new CylinderGeometry(0.125, 0.138, 1.6 - 0.12 * (i % 3), 16), null), tm_chLogs()); lg2.position.set(bx - 1.0 + 0.03 * Math.sin(i * 2.7), FL + 0.135 + Math.floor(i / 3) * 0.24 + (i === 5 ? 0.24 : 0), bz + 2.52 + (i % 3) * 0.28 + Math.floor(i / 3) * 0.14 - (i === 5 ? 0.42 : 0)); lg2.rotation.set(i * 1.3, 0, HP); lg2.rotation.order = "ZYX"; lg2.castShadow = lg2.receiveShadow = true; LG.add(lg2); }   // CHAMBER_800: גזרים, שלושה, שניים ואחד, זה על זה (עד כאן - ששה צילינדרים זה בתוך זה)
         // the baker at the oven, his face to it, drawing a loaf out on his peel ("כשהוא רודה")
         const PPK = tm_people(ctx2), ROBE = 0x8f8468;   // LECHEM_LEVI_211: the Levites' plain robe (the colour - a model choice)
         PPK.crowd(LG, [[ox - 3.0, oz, HP]], { y: FL, s: 1.5, pose: "stand", kind: "levi", robe: ROBE, tone: () => 1, name: "lechemBaker" });
@@ -5118,9 +5118,9 @@
     room(WATER_X - 4, 67.5, 8, 9, 8, 40.9, { dx: 1, dz: 0 }, "עליית בית אבטינס — מפטמי הקטורת", 51.5, (cx, cz, y) => {
       // STATIONS_701 (נמצא במעבר על הדמויות הקבועות, 24.12.2026): מפטם הקטורת עמד ליד המכתשת בידיים ריקות, והעלי נשען בה לבדו. עכשיו הוא אוחז בעלי בשתי ידיו
       // וכותש (הדמות החיה - 57-chatat.js; מרחוק - הדמות הפשוטה, במקומה). סממנים שחוקים בתוך המכתשת. מידות העלי והתנועה - בחירת מודל
-      H2.cyl(g, 0.7, 0.5, 0.9, M2.stoneSmooth, cx - 1.6, y, cz); H2.cyl(g, 0.57, 0.57, 0.012, new MeshStandardMaterial({ color: 0x6a4d2c, roughness: 1 }), cx - 1.6, y + 0.9, cz, 22);
-      const pst = H2.cyl(g, 0.055, 0.095, 1.75, M2.cedar, cx - 1.6, y + 0.72, cz - 0.12, 12); pst.name = "avtinasPestle";
-      for (const [dx, dz] of [[0.6, -2.7], [1.7, -2.3], [1.2, 2.5]]) H2.cyl(g, 0.45, 0.35, 1.1, clay, cx + dx, y, cz + dz);
+      tm_put(g, tm_mortarG(1), M2.stoneSmooth, cx - 1.6, y, cz); H2.cyl(g, 0.545, 0.545, 0.012, new MeshStandardMaterial({ color: 0x6a4d2c, roughness: 1 }), cx - 1.6, y + 0.9, cz, 22);
+      const pst = tm_put(g, tm_pestleG(1.75).translate(0, -0.875, 0), M2.cedar, cx - 1.6, y + 0.72 + 0.875, cz - 0.12); pst.name = "avtinasPestle";
+      for (const [dx, dz, k] of [[0.6, -2.7, 1], [1.7, -2.3, 0.88], [1.2, 2.5, 1.06]]) tm_put(g, tm_storeJarG(0.45 * k, 1.12 * k), clay, cx + dx, y, cz + dz, dx * 3);   // CHAMBER_800
       // FILL_211: one of the house of Avtinas at the mortar ("בית אבטינס על מעשה הקטרת", Shekalim 5:1; priests - "ומן בני הכהנים רקחי
       // המרקחת לבשמים", I Chr 9:30), and by the door the young guards - "בית אבטינס ובית הניצוץ היו עליות, והרובים שומרים שם" (Tamid
       // 1:1; the Rosh there: "ילדים... שלא הגיעו לעבודה והם זריזים לעלות בעליות")
@@ -5201,8 +5201,8 @@
       room(-78, -67.5, 14, 10, 7.5, 40.9, { dx: 0, dz: -1 }, null, 0, (cx, cz, y) => {   // DALK_TYT_440 (the checks): on the wall's cap (its top 40.9), as Avtinas' - until now from 40.5, its floor in the cap
         H2.box(g, 9, 0.65, 1.5, M2.cedar, cx, y, cz + 2.9);         // ספסל לאורך צד העזרה (NITZ_SIT_503: גובה 0.65, לשבת עליו; עד עכשיו 1)
         H2.box(g, 1.5, 0.65, 4.5, M2.cedar, cx - 4.9, y, cz - 0.4); // and one along the west wall
-        H2.cyl(g, 0.14, 0.24, 2.4, M2.cedar, cx + 4.6, y, cz + 2.6);   // a lamp stand
-        H2.cyl(g, 0.34, 0.2, 0.3, clay, cx + 4.6, y + 2.4, cz + 2.6);
+        tm_put(g, tm_lampStandG(2.4), M2.cedar, cx + 4.6, y, cz + 2.6);   // a lamp stand (CHAMBER_800)
+        { const lm = new Mesh(tm_clayLampG(0xb87a4c), tm_lampStandG.m || (tm_lampStandG.m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }))); lm.scale.setScalar(1.5); lm.position.set(cx + 4.6, y + 2.37, cz + 2.6); lm.rotation.y = -2.2; lm.castShadow = true; g.add(lm); }
       });
       // NITZ_TOWER_702 (דיווח על 7.0.1: מי שיוצא במצב הליכה מפתח העלייה אל החיל נפל שבע עשרה אמות; ובכרטיס כבר נכתב ״ופתח מן העלייה אל החיל עם מדרגות
       // לצדו״, ולא היו): תפארת ישראל, יכין מידות א, מא (819:84): ״שעלייה זו לא היתה פתוחה לעזרה, רק היה לו פתח ואצלו מדריגות שיורדין ממנו לחיל״. מגדל מדרגות

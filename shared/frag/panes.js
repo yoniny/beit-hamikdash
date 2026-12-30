@@ -62,7 +62,11 @@ html.tm-auto.tm-or .tm-edge.r,html.tm-auto.tm-ol .tm-edge.l{opacity:0;pointer-ev
 #tm-xcard .swr input:checked{background:var(--tm-ui-on);border-color:var(--tm-ui-on)}
 #tm-xcard .swr input:checked::before{right:17px;background:#fff8e8}
 #tm-xcard .swr input:focus-visible{outline:2px solid var(--tm-ui-accent);outline-offset:2px}
-#tm-xcard.min .swr{display:none}
+#tm-xcard.min .swr,#tm-xcard.min .vwr{display:none}
+#tm-xcard .vwr{display:flex;gap:6px;margin:0 0 7px}
+#tm-xcard .vwr button{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--tm-ui-edge);border-radius:9px;background:var(--tm-ui-btn);font:inherit;font-size:12.5px;font-weight:600;color:var(--tm-ui-title);cursor:pointer}
+#tm-xcard .vwr button.on{background:var(--tm-ui-on);border-color:var(--tm-ui-on);color:var(--tm-ui-on-ink)}
+#tm-xcard .vwr button:focus-visible{outline:2px solid var(--tm-ui-accent);outline-offset:2px}
 `;
   function tm_panes(ctx, E) {
     const H = document.documentElement, KEY = "tm.panes", rd = () => { try { const v = localStorage.getItem(KEY); return v === "beside" || v === "auto" ? v : ""; } catch (_) { return ""; } };

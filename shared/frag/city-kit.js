@@ -39,7 +39,7 @@
     const W = [], F = [], PAR = tm_CITY.PAR;
     for (const H of list) {
       const c = Math.cos(H.ry), n = Math.sin(H.ry), hw = H.w / 2, hd = H.d / 2, D = tm_cityDoor(H), top = H.y + H.h + (H.par == null ? PAR : H.par), T = D ? D.T : 0;
-      const at = (L, u, v, y0, su, sy, sv) => { if (su > 0.01 && sy > 0.01 && sv > 0.01) L.push([H.x + u * c + v * n, y0, H.z - u * n + v * c, su, sy, sv, H.ry]); };
+      const at = (L, u, v, y0, su, sy, sv) => { if (su > 0.01 && sy > 0.01 && sv > 0.01) L.push([H.x + u * c + v * n, y0, H.z - u * n + v * c, su, sy, sv, H.ry, H]); };
       if (!D) { at(W, 0, 0, H.base, H.w, top - H.base, H.d); continue; }
       const hh = D.yC - H.base; for (const sd of [-1, 1]) at(W, sd * (hw - T / 2), 0, H.base, T, hh, H.d); at(W, 0, -hd + T / 2, H.base, H.w, hh, T);
       at(W, (D.a - hw) / 2, hd - T / 2, H.base, D.a + hw, hh, T); at(W, (D.b + hw) / 2, hd - T / 2, H.base, hw - D.b, hh, T); at(W, (D.a + D.b) / 2, hd - T / 2, D.y1, D.b - D.a, D.yC - D.y1, T); at(W, 0, 0, D.yC, H.w, top - D.yC, H.d);
@@ -49,7 +49,7 @@
     const mk = (L, nm, up) => {
       if (!L.length) return null; const im = new InstancedMesh(new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }), L.length), m = new Matrix4(), q = new Quaternion(), e = new Euler(), v = new Vector3(), z = new Vector3();
       L.forEach((b, i) => { q.setFromEuler(e.set(0, b[6], 0)); im.setMatrixAt(i, m.compose(v.set(b[0], b[1], b[2]), q, z.set(b[3], b[4], b[5]))); });
-      im.name = nm; im.userData.noPick = true; im.userData.walkFloor = true; im.userData[up ? "walkTread" : "walkBarrier"] = true; im.castShadow = im.receiveShadow = false;
+      im.name = nm; im.userData.houseOf = L.map((b) => b[7]); im.userData.noPick = true; im.userData.walkFloor = true; im.userData[up ? "walkTread" : "walkBarrier"] = true; im.castShadow = im.receiveShadow = false;
       const cl = camera && camera.layers; im.layers = new Layers(); im.layers.test = (l) => l !== cl;   // לא לציור: רק לקרניים
       parent.add(im); return im;
     };
@@ -201,7 +201,8 @@
       for (const u of [0.33, 0.67]) face(B.wood, BX, f, r[0], r[1], r[2] + h * u - t, r[2] + h * u + t, 0.11, mul(wd, 0.92), 1);
       face(B.trim, BX, f, r[0] - 0.16, r[1] + 0.16, r[3], r[3] + 0.24, -0.006, mul(TR, 1.03), C.KT);   // משקוף
     }
-    const lathe = (X, s, e, y, k, col, prof) => { const m = 9; for (let i = 0; i < prof.length - 1; i++) for (let j = 0; j < m; j++) { const a = j / m * Math.PI * 2, b = (j + 1) / m * Math.PI * 2, pt = (t, p) => P(X, 0, s + Math.sin(t) * p[0] * k, y + p[1] * k, e - Math.cos(t) * p[0] * k), t = (a + b) / 2, dn = N(0), rt = N(1), dy = prof[i + 1][1] - prof[i][1], dr = prof[i + 1][0] - prof[i][0], l = Math.hypot(dy, dr) || 1; quad(B.plain, [pt(a, prof[i]), pt(b, prof[i]), pt(b, prof[i + 1]), pt(a, prof[i + 1])], [(dn[0] * Math.cos(t) + rt[0] * Math.sin(t)) * dy / l, -dr / l, (dn[2] * Math.cos(t) + rt[2] * Math.sin(t)) * dy / l], null, col, [0.86, 0.86, 1, 1]); } };
+    const lathe = (X, s, e, y, k, col, prof) => { const m = 16, dn = N(0), rt = N(1), sl = prof.slice(1).map((q, i) => { const dy = q[1] - prof[i][1], dr = q[0] - prof[i][0], l = Math.hypot(dy, dr) || 1; return [dy / l, -dr / l]; }), nn = prof.map((_, i) => { const a = sl[Math.max(0, i - 1)], b = sl[Math.min(sl.length - 1, i)], x = a[0] + b[0], z = a[1] + b[1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; });   // (חלק ועגול: נורמל לכל נקודה)
+      for (let i = 0; i < prof.length - 1; i++) for (let j = 0; j < m; j++) { const a = j / m * Math.PI * 2, b = (j + 1) / m * Math.PI * 2, pt = (t, p) => P(X, 0, s + Math.sin(t) * p[0] * k, y + p[1] * k, e - Math.cos(t) * p[0] * k), i0 = B.plain.nor.length; quad(B.plain, [pt(a, prof[i]), pt(b, prof[i]), pt(b, prof[i + 1]), pt(a, prof[i + 1])], [0, 1, 0], null, col, [0.86, 0.86, 1, 1]); [[a, i], [b, i], [b, i + 1], [a, i + 1]].forEach(([t, q], w) => { const o = i0 + w * 3, r = nn[q][0]; B.plain.nor[o] = (dn[0] * Math.cos(t) + rt[0] * Math.sin(t)) * r; B.plain.nor[o + 1] = nn[q][1]; B.plain.nor[o + 2] = (dn[2] * Math.cos(t) + rt[2] * Math.sin(t)) * r; }); } };
     const JAR = [[0.12, 0], [0.2, 0.1], [0.3, 0.36], [0.31, 0.56], [0.24, 0.78], [0.11, 0.92], [0.13, 1.04], [0.09, 1.05]], CLAY = [0.39, 0.13, 0.055];
     // ---- פנים הבית: קירות מטויחים (הפוכים - פונים אל החדר), רצפה, תקרה וקורות; מיטה, שולחן, נר וכדים - ככל שהחדר מכיל (tm_cityRoom)
     if (DR) {
@@ -242,7 +243,7 @@
     o = o || {}; const size = o.size || 58, dist = o.dist || 88, MT = tm_cityMats(M), G = new Group(), cells = new Map(); G.name = o.name || "cityHouses"; let tris = 0;
     for (const h of list) { const k = Math.floor(h.x / size) + "," + Math.floor(h.z / size); (cells.get(k) || cells.set(k, []).get(k)).push(h); }
     if (o.ground) for (const h of list) h.ground = o.ground;
-    const build = (hs, near, ox, oz) => { const B = { stone: tm_cityBuf(), trim: tm_cityBuf(), wood: tm_cityBuf(), plain: tm_cityBuf() }; for (const h of hs) tm_cityHouse(B, h, near); for (const k in B) { const p = B[k].pos; for (let i = 0; i < p.length; i += 3) { p[i] -= ox; p[i + 2] -= oz; } } return B; };
+    const build = (hs, near, ox, oz) => { const B = { stone: tm_cityBuf(), trim: tm_cityBuf(), wood: tm_cityBuf(), plain: tm_cityBuf() }; for (const h of hs) { const r0 = near ? [B.stone, B.trim, B.wood, B.plain].map((b) => b.idx.length) : null; tm_cityHouse(B, h, near); if (near) h.rng = { stone: [r0[0], B.stone.idx.length], trim: [r0[1], B.trim.idx.length], wood: [r0[2], B.wood.idx.length], plain: [r0[3], B.plain.idx.length] }; } for (const k in B) { const p = B[k].pos; for (let i = 0; i < p.length; i += 3) { p[i] -= ox; p[i + 2] -= oz; } } return B; };
     const mesh = (k, b) => { const m = new Mesh(tm_cityGeo(b), MT[k]); m.castShadow = k === "stone" || k === "plain"; m.receiveShadow = true; m.userData.noPick = true; m.userData.walkNot = true; m.name = G.name + "-" + k; return m; };
     const chunks = [];
     for (const hs of cells.values()) {
@@ -250,12 +251,12 @@
       const ox = (x0 + x1) / 2, oz = (z0 + z1) / 2, oy = hs[0].y, lod = new LOD(), F = new Group(), N1 = new Group(), R = Math.hypot(x1 - x0, z1 - z0) / 2; lod.position.set(ox, 0, oz);
       const lift = (q) => { q.position.y = -oy; return q; }; lod.position.y = oy; const fb = build(hs, false, ox, oz); for (const k in fb) if (fb[k].idx.length) { tris += fb[k].idx.length / 3; F.add(lift(mesh(k, fb[k]))); }
       // עד שהמפורט בנוי - בדרגה הקרובה עומדת הצורה הקלה
-      const st = { built: false, hs }, stand = F.children.map((m) => { const q = new Mesh(m.geometry, m.material); q.castShadow = m.castShadow; q.receiveShadow = true; q.userData.noPick = q.userData.walkNot = true; q.name = m.name; q.position.y = -oy; N1.add(q); return q; });
+      const st = { built: false, hs, G, mesh: {} }, stand = F.children.map((m) => { const q = new Mesh(m.geometry, m.material); q.castShadow = m.castShadow; q.receiveShadow = true; q.userData.noPick = q.userData.walkNot = true; q.name = m.name; q.position.y = -oy; N1.add(q); return q; });
       stand[0].onBeforeRender = () => { if (st.built || st.want) return; st.want = true; st.t = performance.now(); (tm_city.queue = tm_city.queue || []).push(st); };
-      st.run = () => { if (st.built) return; st.built = true; const nb = build(hs, true, ox, oz); for (const q of stand) N1.remove(q); for (const k in nb) if (nb[k].idx.length) { st.tris = (st.tris || 0) + nb[k].idx.length / 3; N1.add(lift(mesh(k, nb[k]))); }
+      st.run = () => { if (st.built) return; st.built = true; const nb = build(hs, true, ox, oz); for (const q of stand) N1.remove(q); for (const k in nb) if (nb[k].idx.length) { st.tris = (st.tris || 0) + nb[k].idx.length / 3; N1.add((st.mesh[k] = lift(mesh(k, nb[k])))); }   // HOUSE_OPEN_800: mesh, rng - איפה כל בית בתוך הגוש
         const ds = hs.filter((h) => h.dr); if (ds.length) { const im = new InstancedMesh(tm_CITY.leaf || (tm_CITY.leaf = tm_cityLeaf()), MT.wood, ds.length), col = new Color(); im.name = G.name + "-leaves"; im.castShadow = false; im.receiveShadow = true; im.userData.noPick = im.userData.walkNot = true; im.frustumCulled = false; im.position.set(-ox, -oy, -oz);
           ds.forEach((h, i) => { h.leaf = { im, i, a: h.open ? 1 : 0 }; const w = tm_CITY.WOOD[(h.seed + 1) % tm_CITY.WOOD.length]; im.setColorAt(i, col.setRGB(w[0], w[1], w[2])); tm_cityLeafAt(h); }); N1.add(im); } };
-      lod.addLevel(N1, 0); lod.addLevel(F, dist + R * 0.6, 0.06); G.add(lod); chunks.push(st);
+      lod.addLevel(N1, 0); lod.addLevel(F, dist + R * 0.6, 0.06); G.add(lod); chunks.push(st); for (const h of hs) h.chunk = st;
     }
     parent.add(G); const doors = list.filter((h) => tm_cityDoor(h)); (tm_city.doors = tm_city.doors || []).push({ G, doors }); if (o.solid !== false) tm_citySolid(G, list, G.name, o.camera); return { group: G, chunks, tris, doors, all: () => { for (const s of chunks) s.run(); } };
   }
@@ -294,7 +295,7 @@
   function tm_cityLeafAt(h) {   // מקום הכנף לפי מידת הפתיחה (0 סגורה, 1 פתוחה)
     const L = h.leaf, D = h.dr, T = tm_cityM; if (!L || !D) return; if (!T.m) { T.m = new Matrix4(); T.q = new Quaternion(); T.e = new Euler(); T.p = new Vector3(); T.s = new Vector3(); }
     const c = Math.cos(h.ry), n = Math.sin(h.ry), v = h.d / 2 - tm_CITY.E1, k = L.a * L.a * (3 - 2 * L.a); T.q.setFromEuler(T.e.set(0, h.ry + 1.72 * k, 0));
-    L.im.setMatrixAt(L.i, T.m.compose(T.p.set(h.x + D.a * c + v * n, h.y, h.z - D.a * n + v * c), T.q, T.s.set((D.b - D.a) / 1.5, (D.y1 - D.y0) / 3.64, 1))); L.im.instanceMatrix.needsUpdate = true;
+    L.im.setMatrixAt(L.i, T.m.compose(T.p.set(h.x + D.a * c + v * n, h.y, h.z - D.a * n + v * c), T.q, T.s.set((D.b - D.a) / 1.5, (D.y1 - D.y0) / 3.64 * (L.cut || 1), 1))); L.im.instanceMatrix.needsUpdate = true;
   }
   // הדלתות: נפתחות לפני ההולך (at - מקומו, או null כשאין הליכה) ונסגרות אחריו. מחזיר אמת כשמשהו זז
   function tm_cityDoors(at, dt) {
@@ -304,6 +305,6 @@
     return moved;
   }
   // בכל תמונה: לכל היותר גוש אחד נבנה, ולא יותר מאחד לשמינית שנייה - שלא תהיה קפיצה כשמתקרבים
-  function tm_cityFrame(ctx, ms) { const w = ctx.shared && ctx.shared.walkMode, t = ms / 1000, dt = Math.min(0.1, Math.max(0, t - (tm_city.t || t))); tm_city.t = t; const a = tm_cityTick(), b = tm_cityDoors(w && w.on && typeof w.at === "function" ? w.at() : null, dt); if ((a || b) && ctx.requestRender) ctx.requestRender(); }
-  function tm_cityTick() { const Q = tm_city.queue; if (!Q || !Q.length) return false; const t = performance.now(); if (t - (tm_city.last || 0) < 120) return false; const s = Q.shift(); s.run(); tm_city.last = performance.now(); return true; }
+  function tm_cityFrame(ctx, ms) { const w = ctx.shared && ctx.shared.walkMode, t = ms / 1000, dt = Math.min(0.1, Math.max(0, t - (tm_city.t || t))); tm_city.t = t; const a = tm_cityTick(), b = tm_cityDoors(w && w.on && typeof w.at === "function" ? w.at() : null, dt), d = tm_houseFrame(ctx, w, dt); if ((a || b || d) && ctx.requestRender) ctx.requestRender(); }   // HOUSE_OPEN_800
+  function tm_cityTick() { const Q = tm_city.queue; if (!Q || !Q.length) return false; const t = performance.now(); if (Math.abs(t - (tm_city.last || 0)) < 120) return false; const s = Q.shift(); s.run(); tm_city.last = performance.now(); return true; }
   // ===== CITY_KIT_702 END

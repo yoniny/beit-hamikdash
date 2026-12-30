@@ -1383,7 +1383,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         let ui_bigT = null, ui_bigAt = -1e9;
         const ui_bigPlain = () => {
           const now = performance.now();
-          if (ui_bigT && now - ui_bigAt < 4000) return ui_bigT;
+          if (ui_bigT && Math.abs(now - ui_bigAt) < 4000) return ui_bigT;   // CLOCK_BACK_800
           ui_bigAt = now;
           const out = [], sz = new Vector3();
           const walk = (o) => {
@@ -1404,7 +1404,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         let roofT = null, roofAt = -1e9;
         const roofList = () => {
           const now = performance.now();
-          if (roofT && now - roofAt < 4000) return roofT;
+          if (roofT && Math.abs(now - roofAt) < 4000) return roofT;
           roofAt = now;
           roofT = [];
           const sz = new Vector3();
@@ -1452,7 +1452,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         };
         const hideList = () => {
           const now = performance.now();
-          if (hideT && now - hideAt < 5000) return hideT;
+          if (hideT && Math.abs(now - hideAt) < 5000) return hideT;
           hideAt = now;
           const occS = new Set(OCCL), out = [], stems = new Map();
           hidePair.clear();
@@ -1493,6 +1493,18 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           for (let p = o; p; p = p.parent) if (p.visible === false) return false;
           return true;
         };
+        // HANG_800 (יוני, 30.12.2026, 01:03–01:04, על ראשי הפספסין: ״נראה כעומד באויר״, ״זה בגלל שהקיר משתקף - אולי צריך לשקף גם אותם״): חפץ שבולט מכותל או תלוי בו (tm_hang: userData.hang -
+        // הכיוון אל הכותל, במספרי העולם; ctx.shared.wallHang) נעשה שקוף יחד עם הכותל שלו. הכותל נמצא מאליו: מי שתיבתו מכילה את הנקודה שלושה עשיריות אמה מעבר לקצה החפץ
+        const hangMemo = new WeakMap(), hangB = new Box3(), hangW = new Box3(), hangP = new Vector3();
+        const hangWalls = (m, now) => {
+          let q = hangMemo.get(m); if (q && Math.abs(now - q.t) < 6000) return q.L;
+          q = { t: now, L: [] }; hangMemo.set(m, q);
+          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+          m.updateWorldMatrix(true, false); hangB.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+          const d = m.userData.hang; hangB.getCenter(hangP); hangB.getSize(hideSz); hangP.x += d[0] * (hideSz.x / 2 + 0.3); hangP.y += d[1] * (hideSz.y / 2 + 0.3); hangP.z += d[2] * (hideSz.z / 2 + 0.3);
+          for (const w of [...OCCL, ...hideList()]) { if (w === m || !w.geometry || !hideShown(w)) continue; if (!w.geometry.boundingBox) w.geometry.computeBoundingBox(); hangW.copy(w.geometry.boundingBox).applyMatrix4(w.matrixWorld).expandByScalar(0.12); if (hangW.containsPoint(hangP)) q.L.push(w); }
+          return q.L;
+        };
         const hideStart = (m) => {
           const ud = m.userData, orig = m.material;
           let clone = ud.tmHideClone;
@@ -1526,7 +1538,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         };
         let last = -1e9, fadeSig = "", fadeSame = 0, lastBlocked = new Set();
         ctx.animated.push(function(t) {
-          if (t - last > 140) {
+          if (t - last > 140 || t < last) {   // CLOCK_BACK_800
             last = t;
             // 1.2.2 (the user's recording: the eye left the heichal through its wall while orbiting the menorot): hideList() marks the
             // buildings' walls and ceilings userData.tmPass, and 90-entry.js's cam_keepInside holds the eye in the room by those marks -
@@ -1636,6 +1648,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
                 }
               }
             }
+            { const HG = ctx.shared.wallHang;   // HANG_800
+              if (HG && !fadeSkip && (blocked.size || hideBlocked.size)) for (const m of HG) if (hideShown(m) && hangWalls(m, t).some((w) => blocked.has(w) || hideBlocked.has(w))) hideBlocked.add(m); }
+            // HANG_800: ומה שמורכב על גוף שנעשה שקוף (קורות הרוחב, המסמרים והטבעת של דלת) - שקוף איתו. עד כאן הם נשארו באוויר לבדם (לשכת המלח)
+            for (const S7 of [blocked, hideBlocked]) for (const m of [...S7]) if (m.children.length) m.traverse((c) => { if (c !== m && c.isMesh && c.material && !blocked.has(c)) hideBlocked.add(c); });
             for (const m of OCCL) m.userData.fade.tgt = blocked.has(m) ? UI_FADE_OPACITY : 1;
             for (const m of OCCL) {
               const fw = m.userData.fadeWith;
@@ -2169,6 +2185,14 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           inp.addEventListener("change", () => { try { setOn(inp.checked); inp.checked = !!isOn(); } catch (_) {} }); lab.appendChild(nm); lab.appendChild(inp); xcard.insertBefore(lab, xOps);
         }
       };
+      // CARD_VIEWS_800 (יוני, 30.12.2026, 00:57, על עין עיטם: ״אולי לאחד, ושיהיה מבט גם למעיין בכרטיס״): כפתורי מבט בראש כרטיס - ctx.shared.cardViews[שם המקום] = [[שם, () => ..., הסבר]]
+      const renderViews = (title) => {
+        for (const e of xcard.querySelectorAll(".vwr")) e.remove();
+        const L = (ctx.shared.cardViews || {})[title]; if (!Array.isArray(L)) return;
+        const row = document.createElement("div"); row.className = "vwr"; row.setAttribute("role", "group"); row.setAttribute("aria-label", tm_en("מבטים"));
+        for (const [name, go, about] of L) { const b = document.createElement("button"); b.type = "button"; b.textContent = tm_en(name); if (about) { b.dataset.tipT = name; b.dataset.tip = about; } b.addEventListener("click", (ev) => { ev.stopPropagation(); try { go(); } catch (e) { console.warn("[view]", e && e.message); } for (const q of row.children) q.classList.toggle("on", q === b); }); row.appendChild(b); }
+        xcard.insertBefore(row, xOps);
+      };
       // the panel's card: a card opened from the table (xRow) shows the new reading's explanation, as the table's button does
       const xChipPicked = (row, key) => {
         if (xRow !== row) return;
@@ -2307,7 +2331,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         xRow = row || null;
         xDemo = false; xFeat = null;   // CHIP_KEEPS_DEMO_T (the place's button marks it again when its click started a demonstration)
         renderChips(xOps, xOpsIds, xChipPicked);
-        renderSw(title);   // CARD_SW_702
+        renderSw(title); renderViews(title);   // CARD_SW_702
         renderLinks(title);   // SAME_PLACE_B2 / ORDER_B2
         xAnchor = anchor || null;
         xSide = side || null;
@@ -3150,7 +3174,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // (ctx.shared.__bigPlain), and the nearest hit that counts only
           const fn = ctx.shared.__bigPlain;
           if (typeof fn === "function") cTargets = fn();
-          else if (!cTargets || now - cTargetsAt > 4000) {
+          else if (!cTargets || Math.abs(now - cTargetsAt) > 4000) {
             cTargets = [];
             cTargetsAt = now;
             const bb = new Box3(), sz = new Vector3();
@@ -7061,7 +7085,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const bigMeshes = () => {
           if (typeof ctx.shared.__bigPlain === "function") return ctx.shared.__bigPlain();   // LISTS_FAST_441: the list the cloud uses too
           const now = performance.now();
-          if (oTargets && now - oTargetsAt < 4000) return oTargets;
+          if (oTargets && Math.abs(now - oTargetsAt) < 4000) return oTargets;
           oTargetsAt = now;
           oTargets = [];
           const bb = new Box3(), sz = new Vector3();
