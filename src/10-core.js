@@ -507,6 +507,7 @@
   //@@include music-kit
   //@@include arava-kit
   //@@include guts-kit
+  //@@include jet-kit
   //@@include cloth-kit
   //@@include kine
   //@@include city-kit
