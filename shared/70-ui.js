@@ -2188,13 +2188,18 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         }
       };
       // CARD_VIEWS_800 (יוני, 30.12.2026, 00:57, על עין עיטם: ״אולי לאחד, ושיהיה מבט גם למעיין בכרטיס״): כפתורי מבט בראש כרטיס - ctx.shared.cardViews[שם המקום] = [[שם, () => ..., הסבר]]
+      let viewPick = -1, viewCur = null;
       const renderViews = (title) => {
+        const sel = viewPick; viewPick = -1; viewCur = null;
         for (const e of xcard.querySelectorAll(".vwr")) e.remove();
         const L = (ctx.shared.cardViews || {})[title]; if (!Array.isArray(L)) return;
         const row = document.createElement("div"); row.className = "vwr"; row.setAttribute("role", "group"); row.setAttribute("aria-label", tm_en("מבטים"));
-        for (const [name, go, about] of L) { const b = document.createElement("button"); b.type = "button"; b.textContent = tm_en(name); if (about) { b.dataset.tipT = name; b.dataset.tip = about; } b.addEventListener("click", (ev) => { ev.stopPropagation(); try { go(); } catch (e) { console.warn("[view]", e && e.message); } for (const q of row.children) q.classList.toggle("on", q === b); }); row.appendChild(b); }
-        xcard.insertBefore(row, xOps);
+        for (const [name, go, about, info] of L) { const b = document.createElement("button"), i7 = row.children.length; b.type = "button"; b.textContent = tm_en(name); if (sel === i7) b.classList.add("on"); if (about) { b.dataset.tipT = name; b.dataset.tip = about; } b.addEventListener("click", (ev) => { ev.stopPropagation(); try { go(); } catch (e) { console.warn("[view]", e && e.message); } if (info) { viewPick = i7; setInfo("__place", { text: info.text, refs: info.refs || [] }, { title, anchor: xAnchor, side: xSide }); return; } for (const q of row.children) q.classList.toggle("on", q === b); });   // MECHONA_PAINT_800: info - הכרטיס מראה רק את ההסבר של אותו כפתור
+          row.appendChild(b); }
+        xcard.insertBefore(row, xOps); viewCur = { title, row };
       };
+      // MECHONA_PAINT_800: לחיצה על מספר שעל החפץ (label.act) - כמו לחיצה על הכפתור שלו בכרטיס
+      ctx.shared.cardView = (title, i) => { const go = () => { if (viewCur && viewCur.title === title && viewCur.row.isConnected && viewCur.row.children[i]) { viewCur.row.children[i].click(); return true; } return false; }; if (!go()) { const b = placeBtnByT[title]; if (b) { b.click(); setTimeout(go, 60); } } };
       // the panel's card: a card opened from the table (xRow) shows the new reading's explanation, as the table's button does
       const xChipPicked = (row, key) => {
         if (xRow !== row) return;
@@ -4109,6 +4114,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         }
       };
       const openCard = (spr, t) => {
+        if (spr.userData.label && typeof spr.userData.label.act === "function") { try { spr.userData.label.act(); } catch (_) {} return; }   // MECHONA_PAINT_800
         xcardClose();   // 1.0.1-L (L.34): one card at a time
         cardSpr = spr;
         cardSide = 1;

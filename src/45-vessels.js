@@ -709,8 +709,9 @@
     const stamps = {};
     const stamp = (kind, w, h) => {
       const key = kind + ":" + w + "x" + h;
-      return stamps[key] || (stamps[key] = vsl_motif(kind, w, h));
+      return stamps[key] || (stamps[key] = vsl_motif(kind, w * ATS, h * ATS));   // MECHONA_PAINT_800: פי שניים, כדי שיהיו חדים גם מקרוב
     };
+    const ATS = 2;
     const GROUND = tm_copperCss("#a8733a"), BAND = tm_copperCss("#a37038"), EDGE = tm_copperCss("#cf9a5a"), LINE = tm_copperCss(VSL_RELIEF_LINE);   // COPPER_C: the book's copper (the bases were beige)
     // two bands twined round each other ("ליות... מחברין זה בזה"; "מקלעות" on the mouth): along x from x0 to x1 at the row yc
     const twine = (c, x0, x1, yc, amp, period, lw) => {   // yc: the row, or a function of x (the arch between the cherubim)
@@ -807,9 +808,10 @@
     // material exist from the start (no shader change later), and the drawings are painted on idle time after the build - a few ms of
     // canvas work off the load path (1.0.1-L: one canvas instead of two, no bump)
     const cv = document.createElement("canvas");
-    cv.width = W;
-    cv.height = HH;
+    cv.width = W * ATS;
+    cv.height = HH * ATS;
     const cctx = cv.getContext("2d");
+    cctx.scale(ATS, ATS);
     cctx.fillStyle = GROUND;
     cctx.fillRect(0, 0, W, HH);
     const map = new CanvasTexture(cv);
@@ -1320,6 +1322,16 @@
       ctx.labels.push(l);
       return l;
     });
+    // MECHONA_PAINT_800 (יוני, 29.12.2026, 22:00: ״המכונה יש מלא ציורים במסגרות, בכתפות, זה הכל פסוקים מפורשים, ויש לזה גם ראשונים, ואין על זה הסבר... אולי כדאי לעשות איזשהו מתג עם כרטיס רק
+    // על מה שמצויר על המכונה״): המקום ״מה מצויר על המכונה״ - חמישה מספרים על המכונה, וכפתור לכל אחד בראש הכרטיס; לחיצה - המקום מקרוב, והפסוק והראשונים שלו בלבד (הטקסטים: slots/70-ui.slots.js)
+    {
+      const pl = new Group(); pl.name = "mechonaPaint"; pl.visible = false; g.add(pl); ctx.layers.mechonaPaint = pl;
+      const P9 = [[0.613, 2.02, -2.08], [0, 1.72, -2.08], [-1.98, 2.24, -2.12], [1.72, 3.02, -1.55], [-0.98, 2.76, -0.78]];
+      P9.forEach(([dx, dy, dz], i) => ctx.labels.push({ text: String(i + 1), x: HX + dx, y: F + dy, z: HZ + dz, size: 0.32, layer: "mechonaPaint", box: true, rim: "#c98a3c", info: "הציורים שעל המכונה (מלכים א ז, כט–לו).", act: () => { if (ctx.shared.cardView) ctx.shared.cardView("מה מצויר על המכונה", i); } }));
+      const at = (p, t) => ({ pos: [HX + p[0], F + p[1], HZ + p[2]], target: [HX + t[0], F + t[1], HZ + t[2]] });
+      ctx.shared.flyPoints.mechonaPaint = at([2.2, 5.2, -8.4], [0.2, 2.3, -1]);
+      ctx.shared.mechonaPaint = [at([0.9, 2.5, -5.2], [0.25, 1.95, -2]), at([0.2, 2.0, -3.7], [0, 1.82, -2]), at([-1.0, 2.8, -4.0], [-0.9, 2.05, -2]), at([2.6, 4.4, -4.1], [1.25, 2.85, -1.45]), at([0.4, 3.2, -4.0], [0, 2.72, -0.9])];
+    }
     // 1.0.1-L (L.40 / L.64): the labels of the demonstration's two purposes at its two stops, each on its own hidden layer that the
     // demonstration shows while the base stands there (from 1.5 s before the water to 0.6 s after it), never a panel layer
     const mkLayer = (name) => {
