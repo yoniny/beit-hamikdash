@@ -2553,10 +2553,10 @@
     ctx.shared.kodeshOpinion.set("tk");
     // GOLD_FLOOR_801 (shared/frag/gold-floor.js): זהב של ממש, שמשתקף בו מה שבחדר
     {
-      let busyT = -1e9, busy = false; const flags = () => { let h = 0; const go = (o, d) => { for (const k of o.children) { h = (h * 31 + (k.visible ? k.id % 97 + 1 : 0)) | 0; if (d && k.visible && k.children.length && k.children.length < 80) go(k, d - 1); } }; go(g, 2); return h; };
+      let busyT = -1e9, busy = false, cloudO = null; const flags = () => { let h = 0; const go = (o, d) => { for (const k of o.children) { h = (h * 31 + (k.visible ? k.id % 97 + 1 : 0)) | 0; if (d && k.visible && k.children.length && k.children.length < 80) go(k, d - 1); } }; go(g, 2); return h; };
       const GF = tm_goldFloor(ctx, goldFloor, { split: (XW + XDE) / 2, rough: 0.18,
         rooms: [{ b: [XW, XE, F + 0.06, F + KH, -HW, HW], h: 9, nx: 14, nz: 8 }, { b: [XDW, XDE, F + 0.06, F + 20, -HW, HW], h: 12, nx: 6, nz: 6 }],
-        sig: () => { const D = ctx.shared.daytime, R = ctx.renderer; return [D && D.on ? Math.round(+(typeof D.hours === "function" ? D.hours() : D.hours) * 4) || 0 : -1, R ? R.toneMappingExposure.toFixed(2) : 0, ctx.scene.environmentIntensity == null ? 0 : ctx.scene.environmentIntensity.toFixed(2), flags()].join("|"); },
+        sig: () => { const D = ctx.shared.daytime, R = ctx.renderer; if (!cloudO) cloudO = ctx.scene.getObjectByName("tm-kk-cloud") || null; return [cloudO && cloudO.visible ? 1 : 0, D && D.on ? Math.round(+(typeof D.hours === "function" ? D.hours() : D.hours) * 4) || 0 : -1, R ? R.toneMappingExposure.toFixed(2) : 0, ctx.scene.environmentIntensity == null ? 0 : ctx.scene.environmentIntensity.toFixed(2), flags()].join("|"); },
         hide: () => [ctx.scene.getObjectByName("houseSlopeWedge")], dark: () => { const D = ctx.shared.daytime; return 1 - 0.72 * (D && typeof D.nightK === "function" ? Math.max(0, Math.min(1, +D.nightK() || 0)) : 0); },
         sky: (c) => { const D = ctx.shared.daytime, n = D && typeof D.nightK === "function" ? Math.max(0, Math.min(1, +D.nightK() || 0)) : 0; return c.setRGB(0.92 - 0.88 * n, 0.9 - 0.85 * n, 0.82 - 0.74 * n, SRGBColorSpace); },   // מה שנראה מבעד לפתח ההיכל הפתוח
         busy: () => { const n = performance.now(); if (Math.abs(n - busyT) > 240) { busyT = n; busy = !!(ctx.shared.walkMode && ctx.shared.walkMode.on) || (ctx.shared.demoStops || []).some((q) => { try { return q.running(); } catch (_) { return false; } }); } return busy; } });
