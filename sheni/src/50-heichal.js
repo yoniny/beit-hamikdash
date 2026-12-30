@@ -2928,9 +2928,9 @@
           const up = K.UP * FS, fo = K.FORE * FS, sx = K.SH_X * FS, sy = K.SH_Y * FS;
           const gUp = sc(K.sleeveUp(up / FS).clone());
           const gFo = sc(K.sleeveFo(fo / FS).clone());
-          const gHand = (side, pose) => sc(K.at(K.handRaw(side, pose), 0, -(fo / FS + 0.045), 0));
           // HAND_A2: the hand at rest, and closed round what he holds (o.props, o.key - setActor); the grip's place: the closed hand's middle
-          const gHands = { rest: { 1: gHand(1), "-1": gHand(-1) }, grip: { 1: gHand(1, "grip"), "-1": gHand(-1, "grip") } };
+          // KAF_HANDS_800 (30.12.2026, דיווחי המחתה והכף): כף היד על פרק משלה (wr), בסוף הזרוע - היא מסתובבת אל הכלי (o.hR, o.hL; fists). כשהפרק ישר - כמו שהיה
+          const gHands = new Proxy({}, { get: (_, ps) => ({ 1: K.handWr(1, ps), "-1": K.handWr(-1, ps) }) });
           const gAt = (side) => (K.handAt ? K.handAt(side, "grip") : new Vector3(0, -0.08, 0.03));
           const gFoot = (side) => sc(K.footGeo(side).translate(-side * 0.1, 0, 0));
           const g0 = new Group(), lean = new Group(), S = new Group();
@@ -2950,10 +2950,11 @@
           U.add(new Mesh(K.at(new CylinderGeometry(0.066, 0.072, 0.09, 12), 0, 1.925, 0), K.mSkin));   // the neck
           const sash = new Mesh(K.gSash, K.mSashDyed);   // KOH_CARRY_211: white in the reading "של בוץ", and for the High Priest on Yom Kippur (o.white)
           U.add(sash);
-          const hgA = K.headOn(U, K.HEAD_Y, K.mBeards[1 % K.mBeards.length], 1); if (K.tefOn) K.tefOn(hgA);   // TEFILLIN_A2 (fix-a2's request; the user's decision 67): the head's tefillin - gone by themselves on Yom Kippur (55-payis.js, ykEntry)
+          const NK = new Group(), NKY = 1.86; NK.position.y = NKY; U.add(NK);   // KAF_HANDS_800: הראש והמגבעת על הצוואר - נוטה אל מה שהוא עושה (o.nod)
+          const hgA = K.headOn(NK, K.HEAD_Y - NKY, K.mBeards[1 % K.mBeards.length], 1); if (K.tefOn) K.tefOn(hgA);   // TEFILLIN_A2 (fix-a2's request; the user's decision 67): the head's tefillin - gone by themselves on Yom Kippur (55-payis.js, ykEntry)
           const hat = new Mesh(K.gHat, K.mHat);
-          hat.position.y = K.HAT_Y;
-          U.add(hat);
+          hat.position.y = K.HAT_Y - NKY;
+          NK.add(hat);
           const mRobeX = K.mRobe.clone(), mSkinX = (K.mHand || K.mSkin).clone();   // the right arm's own materials (drawn over the stone inside a wall)
           mRobeX.transparent = mSkinX.transparent = true;
           const arm = (side, mR, mS) => {
@@ -2965,13 +2966,14 @@
             const el = new Group();
             el.position.y = -up;
             sh.add(el);
-            const m2 = new Mesh(gFo, mR), m3 = new Mesh(gHands.rest[side], mS);
-            el.add(m2, m3);
+            const m2 = new Mesh(gFo, mR), m3 = new Mesh(gHands.rest[side], mS), wr = new Group();
+            wr.position.y = -fo; wr.add(m3);   // KAF_HANDS_800
+            el.add(m2, wr);
             const grip = new Group(), G = gAt(side);
             grip.position.set(G.x, -fo + G.y, G.z);
             el.add(grip);
             for (const m of [m1, m2, m3]) m.castShadow = true;
-            return { sh, el, grip, meshes: [m1, m2, m3], hand: m3, side, q0: new Quaternion(), e0: new Quaternion() };
+            return { sh, el, wr, grip, G, meshes: [m1, m2, m3], hand: m3, side, q0: new Quaternion(), e0: new Quaternion() };
           };
           const L = arm(1, K.mRobe, K.mHand || K.mSkin), R = arm(-1, mRobeX, mSkinX);
           const fl = new Mesh(gFoot(1), K.mSkin), fr = new Mesh(gFoot(-1), K.mSkin);
@@ -2986,15 +2988,15 @@
           { const kk = (KEYL + 0.13) / 0.27; key.add(new Mesh(tm_keyG(0.27).scale(kk, kk, kk).rotateZ(Math.PI / 2).rotateX(Math.PI).translate(-0.13, 0, 0), keyM));   // KEY_702: טבעת, צווארון, קנה חרוט ושיניים (עד כאן - גליל, קובייה וטבעת)
             for (const m of key.children) { m.castShadow = true; m.userData.noPick = true; } }
           g.add(key);
-          A = { g0, lean, B, U, low, body, WY, bw: null, L, R, fl, fr, key, sash, K, white: false, props: null, mats: [mRobeX, mSkinX, keyM], P: { sx, sy, up, fo, gd: -gAt(1).y }, gHands, ph: 0, wk: 0, yaw: 0, yawT: null, last: null, xray: false };
+          A = { g0, lean, B, U, low, body, WY, bw: null, L, R, fl, fr, key, sash, K, white: false, props: null, mats: [mRobeX, mSkinX, keyM], P: { sx, sy, up, fo, gd: -gAt(1).y }, gHands, NK, ph: 0, wk: 0, yaw: 0, yawT: null, last: null, xray: false };
         } catch (_) { bad = true; A = null; }
         return A;
       };
       const setBase = (arm, v, side) => { arm.sh.rotation.set(v[0], 0, side * v[1]); arm.el.rotation.set(v[2], 0, 0); };
       // two bones to a point given in his own frame; w - how far from the base pose toward it
-      const reach = (a, arm, side, t, pole, w) => {
+      const reach = (a, arm, side, t, pole, w, L9) => {
         if (!(w > 0.001)) return;
-        const P = a.P, L1 = P.up, L2 = P.fo + (P.gd || 0.08);   // HAND_A2: to the closed hand's middle
+        const P = a.P, L1 = P.up, L2 = L9 || P.fo + (P.gd || 0.08);   // HAND_A2: to the closed hand's middle (KAF_HANDS_800: L9 - אל פרק היד)
         arm.q0.copy(arm.sh.quaternion);
         arm.e0.copy(arm.el.quaternion);
         tS.set(side * P.sx, P.sy, 0);
@@ -3023,15 +3025,29 @@
         return th ? out.set(dx * c - dz * sn, ly * Math.cos(th) + lz * Math.sin(th), -ly * Math.sin(th) + lz * Math.cos(th)) : out.set(dx * c - dz * sn, ly, lz);
       };
       // SCAN_702 (M-010): הכיפוף הקטן ביותר שבו שתי הידיים מגיעות אל מקומן - במותניים (עד 80 מעלות), ורק אז מן הברכיים (עד שלוש עשיריות); באותו חשבון של stoopFor (fig-kit.js)
-      const bowTo = (a, pts, k) => {   // k - כמה מן הכיפוף עכשיו, שלא יקפוץ אליו
+      const bowTo = (a, pts, k, d0) => {   // k - כמה מן הכיפוף עכשיו, שלא יקפוץ אליו; d0 - קודם מן הברכיים, במידה הזאת (KAF_STEPS_800), והמותניים - רק מה שחסר
         a.bw = null;
         const P = a.P, RR = (P.up + P.fo) * 0.97, SY = P.sy - a.WY, L = pts.filter((v) => v[1]).map(([sd, p]) => { const q = toLocal(a, p, new Vector3()); return [q.x - sd * P.sx, q.y, q.z]; });
         const far = (th, d) => { const c = Math.cos(th), sn = Math.sin(th); let m = 0; for (const [x, y, z] of L) { const yy = y - (a.WY - d), zz = z + 0.55 * d; m = Math.max(m, Math.hypot(x, yy * c + zz * sn - SY, -yy * sn + zz * c)); } return m; };
         const least = (fn, hi) => { if (fn(0)) return 0; if (!fn(hi)) return hi; let lo = 0, v = hi; for (let i = 0; i < 14; i++) { const m = (lo + v) / 2; if (fn(m)) v = m; else lo = m; } return v; };
-        let th = least((q) => far(q, 0) <= RR, 1.39), d = th >= 1.389 ? least((q) => far(1.39, q) <= RR, 0.3) : 0;
+        let th = least((q) => far(q, d0 || 0) <= RR, 1.39), d = th >= 1.389 ? Math.max(d0 || 0, least((q) => far(1.39, q) <= RR, 0.3)) : d0 || 0;
         th *= k; d *= k;
         a.bw = th > 1e-3 ? { th, d, c: Math.cos(th), s: Math.sin(th) } : null;
       };
+      // KAF_HANDS_800: כף היד מכוונת אל הכלי. hand(side, h) -> { W - פרק היד, q - סיבוב הכף, shape - תנוחתה }, בעולם: h = { C, ax, wd } - אגרוף סביב ידית (אמצעו; כיוון הידית, מצד הזרת אל האצבע; ומן
+      // האגרוף אל פרק היד), או { P, F, N } - כף פתוחה (אמצעה, כיוון האצבעות, ולאן פניה). mix - בין שתיים. בכל אלה - אותם מקומות כמו o.armR, בלי ההסטה של WARP
+      const HB = {}, YV = new Vector3(0, 1, 0), V3 = (v) => (v.isVector3 ? v.clone() : new Vector3(v[0], v[1], v[2])), mB = (x, y) => new Matrix4().makeBasis(x, y, new Vector3().crossVectors(x, y));
+      const fistOf = (side) => { if (HB[side]) return HB[side]; const K = ctx2.shared.priestKit, G = K.handAt(side, "grip"), Ax = K.handAt(side, "gripAx").normalize(), Wh = G.clone().negate(); Wh.addScaledVector(Ax, -Wh.dot(Ax)).normalize();
+        return (HB[side] = { G, Ax, B: mB(Ax, Wh).transpose(), P: mB(new Vector3(0, -1, 0), new Vector3(-side * Math.sin(0.95), 0, -Math.cos(0.95))).transpose() }); };
+      const hand = (side, h) => {
+        const f = fistOf(side);
+        if (h.C) { const x = V3(h.ax).normalize(), y = V3(h.wd); y.addScaledVector(x, -y.dot(x)).normalize(); const q = new Quaternion().setFromRotationMatrix(mB(x, y).multiply(f.B)); return { q, W: V3(h.C).sub(f.G.clone().applyQuaternion(q)), shape: h.shape || "grip" }; }
+        const x = V3(h.F).normalize(), y = V3(h.N); y.addScaledVector(x, -y.dot(x)).normalize();
+        return { q: new Quaternion().setFromRotationMatrix(mB(x, y).multiply(f.P)), W: V3(h.P).addScaledVector(x, -0.062 * ctx2.shared.priestKit.FS), shape: h.shape || "flat" };
+      };
+      const mixH = (h1, h2, u) => (u <= 0 ? h1 : u >= 1 ? h2 : { q: h1.q.clone().slerp(h2.q, u), W: h1.W.clone().lerp(h2.W, u), shape: u < 0.5 ? h1.shape : h2.shape });
+      const bodyQ = (a, out) => { out.setFromAxisAngle(YV, a.yaw); if (a.bw) out.multiply(qI.setFromAxisAngle(XV, a.bw.th)); return out; };
+      const toWorld = (a, v) => { const y1 = v.y - a.WY, b = a.bw || { c: 1, s: 0, d: 0 }, ly = y1 * b.c - v.z * b.s + a.WY - b.d, lz = y1 * b.s + v.z * b.c - 0.55 * b.d, c = Math.cos(a.yaw), sn = Math.sin(a.yaw), p = a.g0.position; return new Vector3(p.x + v.x * c + lz * sn, p.y + a.lean.position.y + ly, p.z - v.x * sn + lz * c); };
       const pose = (o) => {
         const a = A || build();
         if (!a) return false;
@@ -3055,7 +3071,7 @@
         a.lean.position.y = Math.abs(Math.cos(a.ph)) * 0.035 * wk;
         // YK_KK_488: a bow (forward); SCAN_702 (M-010): מן המותניים, כמה שהידיים צריכות
         a.lean.rotation.x = 0;
-        if (a.B) { if (o.lean > 0.001) bowTo(a, [[-1, o.armR && o.armR.p], [1, o.armL && o.armL.p]], Math.min(1, o.lean / 0.3)); else a.bw = null; const b = a.bw; a.B.rotation.x = b ? b.th : 0; a.K.kidBody({ bend: a.B, body: a.low, neck: null }, b ? { drop: b.d, back: 0.55 * b.d, th: b.th, lift: 0 } : null, b ? 1 : 0); }
+        if (a.B) { if (o.lean > 0.001) bowTo(a, [[-1, o.hR ? o.hR.W.toArray() : o.armR && o.armR.p], [1, o.hL ? o.hL.W.toArray() : o.armL && o.armL.p]], Math.min(1, o.lean / 0.3), o.drop); else a.bw = null; const b = a.bw; a.B.rotation.x = b ? b.th : 0; a.K.kidBody({ bend: a.B, body: a.low, neck: null }, b ? { drop: b.d, back: 0.55 * b.d, th: b.th, lift: 0 } : null, b ? 1 : 0); }
         else a.lean.rotation.x = o.lean || 0;
         const st7 = o.stride == null ? 1 : o.stride;   // PAN_CLEAR_700 (ה): פסיעה קצרה (בין שתי הפרוכות)
         a.fl.position.z = 0.17 * sw * wk * st7;
@@ -3063,12 +3079,22 @@
         const hold = o.base === "hold";
         const mix = (b, s2) => [b[0] + (-0.32 * s2 - b[0]) * wk, b[1] + (0.08 - b[1]) * wk, b[2] + (-0.25 - b[2]) * wk];
         const carry = o.base === "carry";   // KOH_CARRY_211: both arms bent, something in each hand (o.props = { r, l }: his own things, hung on the hands)
-        setBase(a.R, hold || carry ? BASE.hold : mix(BASE.rest, sw), -1);
-        setBase(a.L, carry ? BASE.hold : mix(BASE.rest, -sw), 1);
+        const hang = (v) => (a.bw ? [v[0] - a.bw.th * 0.92, v[1], v[2]] : v);   // KAF_HANDS_800: זרוע שאינה אוחזת - תלויה למטה גם כשהוא כפוף (עד כאן נשארה צמודה לגופו, מורמת לאחור)
+        setBase(a.R, hold || carry ? BASE.hold : hang(mix(BASE.rest, sw)), -1);
+        setBase(a.L, carry ? BASE.hold : hang(mix(BASE.rest, -sw)), 1);
         { const wh = !!o.white || !!(ctx2.shared.payis && ctx2.shared.payis.avnet === "butz"); if (a.white !== wh) { a.white = wh; a.sash.material = wh ? a.K.mSashWhite : a.K.mSashDyed; } }
         { const pr = o.props || null; if (a.props !== pr) { if (a.props) { if (a.props.r) a.R.grip.remove(a.props.r); if (a.props.l) a.L.grip.remove(a.props.l); } a.props = pr; if (pr) { if (pr.r) a.R.grip.add(pr.r); if (pr.l) a.L.grip.add(pr.l); } } }
         if (o.armR) reach(a, a.R, -1, toLocal(a, o.armR.p, tW), o.armR.pole, o.armR.w == null ? 1 : o.armR.w);
         if (o.armL) reach(a, a.L, 1, toLocal(a, o.armL.p, tW), o.armL.pole, o.armL.w == null ? 1 : o.armL.w);
+        a.NK.rotation.x = o.nod || 0;
+        for (const [arm, side, H] of [[a.R, -1, o.hR], [a.L, 1, o.hL]]) {   // KAF_HANDS_800
+          arm.wr.quaternion.identity(); arm.grip.position.set(arm.G.x, -a.P.fo + arm.G.y, arm.G.z); arm.short = 0;
+          if (!H) continue;
+          const w = H.w == null ? 1 : H.w;
+          toLocal(a, [H.W.x, H.W.y, H.W.z], tW); arm.short = Math.max(0, tE.set(side * a.P.sx, a.P.sy, 0).distanceTo(tW) - a.P.up - a.P.fo);   // (short - כמה חסר לזרוע; לבדיקות)
+          reach(a, arm, side, tW, H.pole, w, a.P.fo);
+          bodyQ(a, qS).invert().multiply(H.q); qE.copy(arm.sh.quaternion).multiply(arm.el.quaternion).invert().multiply(qS); arm.wr.quaternion.slerp(qE, Math.min(1, w));
+        }
         const xr = !!o.xray;
         if (xr !== a.xray) {
           a.xray = xr;
@@ -3078,7 +3104,7 @@
         }
         a.key.visible = !!o.key;
         // HAND_A2: a hand that holds something closes round it
-        if (a.gHands) for (const [A2, held] of [[a.R, !!(o.key || (a.props && a.props.r))], [a.L, !!(a.props && a.props.l)]]) { const gq = a.gHands[held ? "grip" : "rest"][A2.side]; if (A2.hand.geometry !== gq) A2.hand.geometry = gq; }
+        if (a.gHands) for (const [A2, held, H] of [[a.R, !!(o.key || (a.props && a.props.r)), o.hR], [a.L, !!(a.props && a.props.l), o.hL]]) { const gq = a.gHands[H && !(H.w < 0.5) ? H.shape : held ? "grip" : "rest"][A2.side]; if (A2.hand.geometry !== gq) A2.hand.geometry = gq; }
         if (o.key) {
           a.g0.updateMatrixWorld(true);
           a.R.grip.getWorldPosition(a.key.position);
@@ -3089,7 +3115,19 @@
         }
         return true;
       };
-      return { pose, KEYL, hide() { if (A) { A.g0.visible = false; A.key.visible = false; A.last = null; } }, dims() { const a = A || build(); return a ? a.P : null; },
+      // fists(pr, k): האגרוף מסתובב על פרק היד, במידת k, עד שבית היד של מה שהוא נושא (ציר z של pr.r, pr.l) עובר בתוכו - ולא מתחתיו. carry(side, at): אותו דבר, מחושב לעומד במקומו: הכף, והכלי שבה
+      const fistTo = (side, d, k, out) => out.identity().slerp(qE.setFromUnitVectors(fistOf(side).Ax, d), k);
+      const fists = (pr, k) => { const a = A; if (!a) return; for (const [arm, side, g7] of [[a.R, -1, pr && pr.r], [a.L, 1, pr && pr.l]]) { if (!g7 || g7.parent !== arm.grip) continue; fistTo(side, tD.set(0, 0, 1).applyQuaternion(g7.quaternion), k, arm.wr.quaternion); tW.copy(arm.G).applyQuaternion(arm.wr.quaternion); arm.grip.position.set(tW.x, tW.y - a.P.fo, tW.z); } };
+      const carry = (side, at, k) => {
+        const a = A || build(), P = a.P, X1 = new Vector3(1, 0, 0), qs = new Quaternion().setFromEuler(new Euler(BASE.hold[0], 0, side * BASE.hold[1])), qf = qs.clone().multiply(new Quaternion().setFromAxisAngle(X1, BASE.hold[2])), rq = new Quaternion().setFromAxisAngle(X1, 1.55);
+        const W = new Vector3(0, -P.fo, 0).applyQuaternion(qf).add(new Vector3(0, -P.up, 0).applyQuaternion(qs)).add(new Vector3(side * P.sx, P.sy, 0)), wq = fistTo(side, new Vector3(0, 0, 1).applyQuaternion(rq), k, new Quaternion());
+        const hq = qf.clone().multiply(wq), p = W.clone().add(fistOf(side).G.clone().applyQuaternion(hq)), y7 = new Quaternion().setFromAxisAngle(YV, at.yaw), T = (v) => v.applyQuaternion(y7).add(new Vector3(at.x, at.y, at.z));
+        return { hand: { W: T(W), q: y7.clone().multiply(hq), shape: "grip" }, p: T(p), q: y7.clone().multiply(qf).multiply(rq) };
+      };
+      // arms(): המרפקים ופרקי הידיים, בעולם, אחרי pose
+      const arms = () => { const a = A, o = {}; for (const [arm, k] of [[a.R, "R"], [a.L, "L"]]) { const e = new Vector3(0, -a.P.up, 0).applyQuaternion(arm.sh.quaternion).add(arm.sh.position), w = new Vector3(0, -a.P.fo, 0).applyQuaternion(tQ9.copy(arm.sh.quaternion).multiply(arm.el.quaternion)).add(e); o["E" + k] = toWorld(a, e); o["W" + k] = toWorld(a, w); } o.up = new Vector3(0, 1, 0).applyQuaternion(bodyQ(a, tQ9)); return o; };
+      const tQ9 = new Quaternion(), mouth = () => { const a = A, FS = ctx2.shared.priestKit.FS, y = a.NK.position.y; return toWorld(a, new Vector3(0, 1.984 - y, 0.142).multiplyScalar(FS).applyAxisAngle(XV, a.NK.rotation.x).add(new Vector3(0, y * FS, 0))); };   // mouth() - מקום פיו
+      return { pose, hand, mix: mixH, fists, carry, arms, mouth, KEYL, hide() { if (A) { A.g0.visible = false; A.key.visible = false; A.last = null; } }, dims() { const a = A || build(); return a ? a.P : null; },
         get shown() { return !!(A && A.g0.visible); }, get actor() { return A; } };
     })();
     await tm_yield();   // LOAD_SLICE_R10
@@ -5946,19 +5984,24 @@
       {
         const Y = { t0: -1, mode: "two" };
         let props = null;
+        // PAN_REST_800 (דיווח שהעביר יוני, 29.12.2026: ״המחתה נראית כאילו נופלת מידו... צריך שיניח אותה בנחת על הארץ״): המחתה שבידו והמחתה שעל האבן - אותה בנייה, והציר (0) - על בית היד, במקום האחיזה.
+        // בית היד עובר בתוך האגרוף (fists; עד כאן - עשירית אמה מתחתיו). PANZ - מן האחיזה אל אמצע המחתה
+        const PANZ = 0.66, PAN_H = 0.09;
+        const mkPan = () => { const r = new Group();   // VESSEL_KIT_702: ״והיום ארכה״, ״רך״, ״והיום היה לה ניאשתיק״
+          part(r, tm_vkPan(0.4, 0.13, PANZ, PAN_H, PANZ - 1.165, 0.022, { D: 0.46, T: 0.018, ring: true }), goldRed, 0, -PAN_H, 0);
+          part(r, tm_vkCoals(0.34, 0.4, 0.075, 84, 9), coalV, 0, 0.022 - PAN_H, PANZ); return r; };
+        // KAF_GRIP_700 (יוני, 19.12.2026: ״כהן בקטורת״ - היד אוחזת את הכף בפינה, בקצה האצבעות): בית היד של הכף עובר באמצע היד הסגורה. המידות - בחירת מודל. KAF_STEPS_800: בית היד ארוך מעט יותר
+        // מאחור - ראשו מגיע ״לבין אצילי ידיו״. KAFZ - מן האחיזה אל אמצע הקערה, KAF_END - אל ראש בית היד
+        const KAFZ = 0.38, KAF_END = -0.18, KAF_R = 0.146;
+        const mkKaf = () => { const l = new Group(), vg = tm_vgold(M2.gold);   // VESSEL_KIT_702: כף שיש לה בית יד עגול, ראש, וקערה עמוקה
+          part(l, mergeGeometries([tm_vkTube([[0, 0, KAF_END + 0.012], [0, 0, 0.04], [0, 0, 0.2], [0, -0.004, 0.265]], (u) => 0.02 * (1 - 0.18 * u), { seg: 12, rad: 12 }), new SphereGeometry(0.027, 14, 10).translate(0, 0, KAF_END)]), vg, 0, 0, 0);
+          part(l, tm_vkDish(KAF_R, 0.085, 0.085), vg, 0, -0.045, KAFZ);
+          const heap = part(l, tm_moundG(0.11, 3, 34), incM, 0, 0.045, KAFZ);   // MOUND_702: ערמה של קטורת (עד כאן כדור חלק)
+          heap.scale.set(1, 0.55, 1); l.userData.heap = heap; return l; };
         const mkProps = () => {
-          const r = new Group(), l = new Group();
+          const r = mkPan(), l = mkKaf();
           r.rotation.x = l.rotation.x = 1.55;   // (the forearm lies forward: the hand's frame back to his own)
-          part(r, tm_vkPan(0.4, 0.13, 0.66, 0.04, -0.505, 0.022, { D: 0.46, T: 0.018, ring: true }), goldRed, 0, -0.14, 0);   // VESSEL_KIT_702: ״והיום ארכה״, ״רך״, ״והיום היה לה ניאשתיק״
-          part(r, tm_vkCoals(0.34, 0.4, 0.075, 84, 9), coalV, 0, -0.118, 0.66);
-          // KAF_GRIP_700 (יוני, 19.12.2026: ״כהן בקטורת״ - היד אוחזת את הכף בפינה, בקצה האצבעות): בית היד של הכף עובר עכשיו באמצע היד הסגורה
-          // (עד כאן עבר 0.03 מתחת למרכז האחיזה, והיד הייתה 0.07 מקצהו - נמדד), ארוך ועבה מעט יותר, והיד באמצעו. המידות - בחירת מודל
-          { const vg = tm_vgold(M2.gold);   // VESSEL_KIT_702: כף שיש לה בית יד עגול, ראש, וקערה עמוקה
-            part(l, mergeGeometries([tm_vkTube([[0, 0, -0.1], [0, 0, 0.06], [0, 0, 0.2], [0, -0.004, 0.265]], (u) => 0.02 * (1 - 0.18 * u), { seg: 12, rad: 12 }), new SphereGeometry(0.027, 14, 10).translate(0, 0, -0.112)]), vg, 0, 0, 0);
-            part(l, tm_vkDish(0.146, 0.085, 0.085), vg, 0, -0.045, 0.38); }
-          const heap = part(l, tm_moundG(0.11, 3, 34), incM, 0, 0.045, 0.38);   // MOUND_702: ערמה של קטורת (עד כאן כדור חלק)
-          heap.scale.set(1, 0.55, 1);
-          return { r, l, heap };
+          return { r, l, heap: l.userData.heap };
         };
         const E = (x, h) => F + houseRise(Math.min(-4.5, x)) + h;
         const NORTH = Math.PI, WESTY = -Math.PI / 2;
@@ -6095,17 +6138,9 @@
         // שהוא מגיע לארון". The cloud goes as he comes in (and comes back at the end), the eye goes in after him, the smoke fills the room, and
         // he goes out backward the way he came in - until now he was hidden there. MODEL CHOICES: where he stands before the stone, where the
         // pan and the spoon lie on it, the smoke's look, the eye's places and the times.
-        const KKX = { stone: -61.5, stand: -59.0 }, KK_TOP = FY(KKX.stone) + 0.2;
+        const KKX = { stone: -61.5, stand: -59.0, near: -59.9 }, KK_TOP = FY(KKX.stone) + 0.2;   // near - קרוב יותר אל האבן, משעה שהניח את המחתה: משם ידיו מגיעות אל הגחלים (KAF_STEPS_800)
         const KKG = new Group(); KKG.name = "ykInside"; KKG.visible = false; g.add(KKG);
-        const panPut = new Group(); KKG.add(panPut);
-        part(panPut, tm_vkPan(0.4, 0.13, 0, 0.09, -1.175, 0.022, { D: 0.46, T: 0.018, ring: true }).rotateY(Math.PI), goldRed, 0, 0, 0);   // the long handle (toward him); VESSEL_KIT_702: אותה המחתה שבידו
-        part(panPut, tm_vkCoals(0.34, 0.4, 0.06, 84, 9), coalV, 0, 0.022, 0);
-        panPut.rotation.y = Math.PI / 2; panPut.position.set(KKX.stone + 0.5, KK_TOP, 0);
-        const spoonPut = new Group(); KKG.add(spoonPut);
-        { const vg = tm_vgold(M2.gold);   // VESSEL_KIT_702: אותה הכף
-          part(spoonPut, mergeGeometries([tm_vkTube([[0, 0.02, -0.3], [0, 0.026, -0.2], [0, 0.035, -0.1], [0, 0.04, -0.03]], (u) => 0.02 * (1 - 0.18 * u), { seg: 12, rad: 12 }), new SphereGeometry(0.027, 14, 10).translate(0, 0.02, -0.31)]), vg, 0, 0.006, 0);
-          part(spoonPut, tm_vkDish(0.146, 0.085, 0.085), vg, 0, 0, 0.08); }
-        spoonPut.rotation.y = Math.PI / 2; spoonPut.position.set(KKX.stone + 0.4, KK_TOP, 0.62);
+        const panPut = mkPan(), spoonPut = mkKaf(); KKG.add(panPut, spoonPut);   // PAN_REST_800, KAF_STEPS_800: המחתה והכף עצמן, משעה שהוא עומד לפני האבן - הן זזות, והידיים אחריהן
         const heapOn = part(KKG, tm_moundG(0.11, 4, 34), incM, KKX.stone + 0.36, KK_TOP + 0.08, 0);   // "לפנים במחתה" - on its far side
         // POWDER_700 (דיווח משתמש באוצריא, 18.12.2026, שהעביר יוני: ״הנחת הקטורת נעשית בזריקה על הגחלים, צריך להדגים איך הוא מפזר את
         // הקטורת... בהדרגה על הגחלים מבחוץ פנימה״): יומא נב: (107:1350–1353): ״תני חדא: צוברה פנימה שהיא חוצה לו... ואמר אביי: מסתברא
@@ -6115,8 +6150,9 @@
         heapOn.visible = false; heapOn.scale.set(0.001, 0.001, 0.001);
         const POW_FAR = KKX.stone + 0.5 - 0.2, POW_NEAR = KKX.stone + 0.5 + 0.17, POW = [], GRAINS = [];
         { let sd = 11; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-          for (let i = 0; i < 14; i++) { const m = part(KKG, tm_moundG(0.05, i + 2, 9), incM, POW_FAR + (POW_NEAR - POW_FAR) * i / 13, KK_TOP + 0.075, (rr() - 0.5) * 0.14); m.scale.set(1.2, 0.42, 1.2); m.visible = false; POW.push(m); }
-          const gG = tm_lumpG(0.014, 5); for (let i = 0; i < 26; i++) { const m = part(KKG, gG, incM, 0, 0, 0); m.visible = false; GRAINS.push({ m, ph: rr(), dz: (rr() - 0.5) * 0.1 }); } }
+          for (let i = 0; i < 14; i++) { const m = part(KKG, tm_moundG(0.05, i + 2, 9), incM, POW_FAR + (POW_NEAR - POW_FAR) * i / 13, KK_TOP + 0.1, (rr() - 0.5) * 0.14); m.scale.set(1.35, 0.6, 1.35); m.visible = false; POW.push(m); }
+          for (let i = 0; i < 110; i++) GRAINS.push({ ph: rr(), a: rr() * 6.283, r: Math.sqrt(rr()), z: 0.006 + 0.007 * rr() }); }
+        const GRM = new InstancedMesh(tm_lumpG(1, 5), incM, GRAINS.length); GRM.frustumCulled = false; GRM.visible = false; GRM.userData.noPick = true; GRM.raycast = () => {}; KKG.add(GRM);   // KAF_STEPS_800: הגרגרים הנופלים - גוף אחד (עד כאן 26 גופים)
         const handful = part(KKG, tm_moundG(0.1, 8, 30), incM, 0, 0, 0); handful.scale.set(1, 0.6, 1);
         const smokeM = (() => {   // soft puffs (as the Holy of Holies' cloud, KK_CLOUD_488)
           const cv = document.createElement("canvas"); cv.width = cv.height = 128;
@@ -6127,7 +6163,7 @@
           const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace;
           return new SpriteMaterial({ map: t, color: 0xd6d1c8, transparent: true, opacity: 0, depthWrite: false });
         })();
-        const SMK = [];
+        const SMK = [], LOWS = [];
         // SMOKE_STAFF_701 (דיווח, 21.12.2026: ״העשן מתפשט מיד בכל קוה״ק, ולא כך היה״; יוני, 22.12.2026: ״א״): יומא נג. (107:1363): ״היה מתמר ועולה
         // כמקל עד שמגיע לשמי קורה. כיון שהגיע לשמי קורה, ממשמש ויורד בכותלים עד שנתמלא הבית עשן״; רש״י (2157:2004): ״מתפשט למעלה תמיד עד
         // שמתמלא חלל הבית למעלה מכותל לכותל וכשאין לו עוד מקום ממשמש ויורד אצל הכתלים״. ארבעה מיני פתיתים: 0 - העמוד, עולה ישר ואינו פוסק;
@@ -6136,6 +6172,7 @@
         { let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
           const onWall = () => { const q = rnd() * 4, v = rnd(); return q < 1 ? [-63.8, -8.6 + v * 17.2] : q < 2 ? [-47, -8.6 + v * 17.2] : [-63.8 + v * 16.8, q < 3 ? -8.6 : 8.6]; };
           const put = (n, f) => { for (let i = 0; i < n; i++) { const o = f(i, n), m = new Sprite((o.k === 0 ? smokeC : smokeM).clone()); m.raycast = () => {}; m.userData.noPick = true; m.renderOrder = 8; m.visible = false; KKG.add(m); SMK.push(Object.assign({ m }, o)); } };
+          for (let i = 0; i < 12; i++) { const m = new Sprite(smokeM.clone()); m.raycast = () => {}; m.userData.noPick = true; m.renderOrder = 8; m.visible = false; KKG.add(m); LOWS.push({ m, d: i / 12, a: rnd() * 6.28, x: rnd() * 0.24, z: (rnd() - 0.5) * 0.12 }); }   // KAF_STEPS_800
           put(56, (i, n) => ({ k: 0, d: i / n, r: 0.9 + rnd() * 0.5, a: rnd() * 6.28 }));
           put(36, () => ({ k: 1, d: rnd() * 0.9, r: 2.6 + rnd() * 1.8, to: [-64 + rnd() * 17.2, SMK_TOP - rnd() * 2.6, -8.8 + rnd() * 17.6] }));
           put(44, (i, n) => { const w = onWall(); return { k: 2, d: rnd() * 0.8, r: 2.4 + rnd() * 1.4, w, y: SMK_TOP - 1.5 - (SMK_TOP - F - 3) * Math.pow((i + rnd()) / n, 0.8) }; });
@@ -6145,10 +6182,20 @@
         // SCAN_702 (B-034): שתי הכתוביות על הצבירה (מן הצד הפנימי של המחתה אל עצמו) הוצגו שנייה וחצי כל אחת, והצבירה עצמה עברה בשנייה ושבע עשיריות. עכשיו הוא צובר לאט:
         // חמש שניות כתובות יותר (HEAP_ADD), ורק עשן דק עולה מן הגחלים; אחריה עולה עמוד העשן, וכל מה שאחריו זז עמו
         const HEAP_ADD = 5;
+        // PAN_REST_800 (דיווח שהעביר יוני, 29.12.2026, 23:16: ״שבהדגמה הנחת המחתה על אבן השתיה נראה כאילו היא נופלת מידו צריך לסדר שהוא מניח אותה בנחת על הארץ״): הוא מתכופף, ידו על בית היד עד שהמחתה מונחת
+        // על האבן, ורק אז היא נפתחת והוא מזדקף. KAF_STEPS_800 (דיווח שהעביר יוני, 29.12.2026, 23:08; 518 א): הכף, שלב אחר שלב כרש״י (יומא מט:; 2157:1875): ״אוחז את ראש הבזך בראשי אצבעותיו לאחר שהניח את
+        // המחתה בארץ וידה של בזך כלפי בין זרועותיו ומעלה בשני גודליו ומושך את ידה בגודליו לצד גופו מעט מעט עד שמגיע ראש ידה לבין אצילי ידיו וראש הבזך מגיע לגובה פס ידו וחוזר ומחזירה דרך צדה לתוך חפניו וצוברה
+        // על הגחלים״; המאירי (מז.; 2199:422): ״ומטה את הכף מצדה מעט עד שתתערה כולה לתוך חפניו״; הריטב״א (מט:; 1940:762): ראש הידית בין המרפקים - ״לעכבו ולתפשו בין שניהם״. והמתג ״בשיניו״ (יש אומרים, שם; הרמב״ם
+        // ד, א; 342:32): שפת הכף בין שיניו, והוא מערה בגודליו לתוך חפניו. עד כאן המחתה נעלמה מידו והופיעה מעל האבן, הכף הופיעה על האבן מעצמה, והקטורת ריחפה לפני ידיו (הוא עמד רחוק מן האבן).
+        // KK_PUT, KK_KAF - משכם בשניות. המרחקים, מספר המשיכות, מקום הכף בשעת הצבירה (בין אמות ידיו) והנחתה אחר כך על האבן - בחירת מודל
+        const KK_PUT = 4.2, KK_KAF = 10.2;
         const C_PUT = "הרמב״ם: ״הגיע לארון נותן המחתה בין שני הבדים, ובבית שני שלא היה ארון היה מניחה על אבן השתיה״ (עבודת יום הכפורים ד, א)";
-        const C_SPOON = "״ואוחז שפת הכף בראשי אצבעותיו או בשניו, ומערה הקטרת בגודלו לתוך חפניו, עד שמחזירה למלא חפניו כשהיתה. וזו היא עבודה קשה שבמקדש״ (שם)";
+        const C_KAF1 = "רש״י: ״אוחז את ראש הבזך בראשי אצבעותיו... וידה של בזך כלפי בין זרועותיו... ומושך את ידה בגודליו לצד גופו מעט מעט, עד שמגיע ראש ידה לבין אצילי ידיו״ (יומא מט:)";
+        const C_KAF2 = "רש״י: ״וחוזר ומחזירה דרך צדה לתוך חפניו״; ״וזו היא עבודה קשה שבמקדש״ (יומא מט:)";
+        const C_TTH1 = "״אוחז את הבזך בראש אצבעותיו, ויש אומרים בשיניו״ (יומא מט:); הרמב״ם: ״ואוחז שפת הכף בראשי אצבעותיו או בשניו״";
+        const C_TTH2 = "״ומערה הקטרת בגודלו לתוך חפניו, עד שמחזירה למלא חפניו כשהיתה. וזו היא עבודה קשה שבמקדש״ (רמב״ם שם)";
         const C_HEAP = "״וצובר את הקטרת על גבי הגחלים בידו לפנים במחתה, כדי שתהיה הקטרת קרובה לארון ורחוקה מפניו, שלא יכוה״ (שם)";
-        const C_HEAP2 = "אביי: ״מסתברא כמאן דאמר פנימה שהיא חוצה לו — דתנן, מלמדין אותו: הזהר שלא תתחיל מפניך, שמא תכוה״ (יומא נב:–נג.); רש״י: ״מתחיל לצוברה בראש המחתה של צד פנים... והולך ומושך ידו אליו״";
+        const C_HEAP2 = "אביי: ״...מלמדין אותו: הזהר שלא תתחיל מפניך, שמא תכוה״ (יומא נב:–נג.); רש״י: ״מתחיל לצוברה בראש המחתה של צד פנים... והולך ומושך ידו אליו״";
         // SMOKE_STAFF_701: לשון הגמרא ורש״י בשעת העלייה, ההתפשטות והירידה
         const C_UP = "״היה מתמר ועולה כמקל עד שמגיע לשמי קורה״ (יומא נג.); רש״י: ״מתפשט למעלה תמיד עד שמתמלא חלל הבית למעלה מכותל לכותל״";
         const C_DOWN = "״כיון שהגיע לשמי קורה, ממשמש ויורד בכותלים עד שנתמלא הבית עשן, שנאמר: ״והבית ימלא עשן״״ (יומא נג.)";
@@ -6165,7 +6212,9 @@
             if (u >= 0 && u <= 1 && Math.hypot(a[0] + vx * u - b0[0], a[1] + vz * u - b0[1]) < 0.35) { wayOut.push(b0); break; }
             wayOut.push(b);
           }
-          const I = { s0, sg, tin, tArr, rel: tArr + 1.6, pl1: tArr + 3, hp0: tArr + 8, pour: tArr + 9.6, pd: 1.7 + HEAP_ADD, hp1: tArr + 11.5 + HEAP_ADD, wt1: tArr + 22.5 + HEAP_ADD };   // SMOKE_STAFF_701: ממתין חמש שניות וחצי יותר - עד שהבית מתמלא, שלב אחר שלב
+          const pl1 = tArr + KK_PUT, hp0 = pl1 + KK_KAF, hp1 = hp0 + 3.5 + HEAP_ADD;   // PAN_REST_800, KAF_STEPS_800
+          // sm0 - משעה שהוא מזדקף: עד אז רק עשן דק ונמוך, תחת פניו (״ורחוקה מפניו שלא יכוה״), ואז עולה העמוד
+          const sm0 = hp1 + 2.5, I = { s0, sg, tin, tArr, rel: tArr + 2.25, pl1, hp0, pour: hp0 + 1.6, pd: 1.7 + HEAP_ADD, hp1, sm0, wt1: sm0 + 12.3 };   // SMOKE_STAFF_701: ממתין חמש שניות וחצי יותר - עד שהבית מתמלא, שלב אחר שלב
           I.out = lin(wayOut, 1.6, I.wt1); I.b0t = I.out[I.out.length - 1][0];
           I.tOpen = (I.out.find((q) => q[1] > -46.0) || I.out[I.out.length - 1])[0];
           INS[k] = I;
@@ -6184,26 +6233,123 @@
           if (gap) for (let t = 13.6; t < tCut - 0.02; t += 0.55) { const q = spot(t), b = Math.min(3, 1.9 + (t - 13.2) * 1.1); FK7.push([t, [-44.98, E(-45, 3.4), Math.max(-8.9, Math.min(8.9, q[1] + sN * b))], [-45.05, E(-45, 2.15), q[1] - sN * 0.8]]); }
           const sd = -(sg || 1), seeIn = (t) => { const q = spot(t), v = Math.min(1, Math.max(0, (t - tCut) / Math.max(0.1, I.tArr - tCut))), w = v * v * (3 - 2 * v), x = -52.3 - 5.4 * w; return [t, [x, E(x, 4.0 + 0.2 * w), sd * (-0.6 + 6.8 * w)], [q[0], E(q[0], 1.95), q[1]]]; };
           const lastK = FK7[FK7.length - 1] || K.filter((q) => q[0] < tCut - 0.1).pop(), inA = [[tCut - 0.05, lastK[1], lastK[2]]]; for (let t = tCut; t < I.tArr - 0.35; t += 0.6) inA.push(seeIn(t)); { const z = inA[inA.length - 1]; inA.push([I.tArr - 0.25, z[1], z[2]]); }
-          const inK = [...inA, [I.tArr - 0.2, IB[0], IB[1]], [I.hp1 - 0.3, IB[0], IB[1]],
+          // KAF_EYE_800: העין מצדו ומלפניו - רחוקה מעט כשהוא מניח את המחתה, קרובה אל כפות ידיו בשעת הכף, ונמוכה (מתחת לראשו הכפוף) כשהוא צובר
+          const e8 = (x, h, z) => [x, E(x, h), z * sd], VP = [e8(-61.4, 2.5, 3.6), e8(-60.05, 0.82, 0)], VK = [e8(-61.45, 3.0, 1.15), e8(-60.55, 1.9, 0)], VH = [e8(-61.6, 1.9, 2.9), e8(-60.6, 0.95, 0)];
+          const inK = [...inA, [I.tArr + 0.5, VP[0], VP[1]], [I.pl1 - 0.2, VP[0], VP[1]], [I.pl1 + 1.5, VK[0], VK[1]], [I.hp0 - 0.2, VK[0], VK[1]], [I.hp0 + 1.3, VH[0], VH[1]], [I.sm0 + 0.5, VH[0], VH[1]],
             // SMOKE_STAFF_701: העין עולה עם ראש העמוד אל התקרה, עומדת עד שהעשן מתפשט שם, ויורדת עמו לאורך הכתלים
-            [I.hp1 + 2.6, IC[0], [-58.5, E(-58.5, 35), -es * 1.5]], [I.hp1 + 5.0, IC[0], [-59, E(-59, 34), -es * 2]], [I.hp1 + 8.0, IC[0], IC[1]]].concat(
+            [I.sm0 + 3.9, IC[0], [-58.5, E(-58.5, 35), -es * 1.5]], [I.sm0 + 6.3, IC[0], [-59, E(-59, 34), -es * 2]], [I.sm0 + 9.3, IC[0], IC[1]]].concat(
             // EYE_FOLLOW_OUT_700 (הסריקה: 5.5 שניות בלי תנועה - הוא יוצא מן התמונה בדרכו אל הפרוכת, והמבט נשאר על האבן): משעה שהוא מגיע
             // אל הפרוכת העין פונה אחריו, אל המקום שבו הוא יוצא, עד שהיא יוצאת אחריו
             // KK_VEIL_702: העין הולכת אחריו משעה שהוא פונה לצאת
             (() => { const R = [[I.wt1 - 0.4, IC[0], [KKX.stand, E(KKX.stand, 1.9), 0]]]; for (let q = I.wt1; q < tc - 0.2; q += 0.45) { const z = at(I.out, q); R.push([q, IC[0], [z[1], E(z[1], 1.9), z[2]]]); } const z = at(I.out, tc); R.push([tc, IC[0], [z[1], E(z[1], 1.9), z[2]]]); return R; })(),
             [[tc + 0.05, HK[1], HK[2]]]);
           const after = K.slice(iH + 2).map((q) => [q[0] + shf, q[1], q[2]]);
-          void IA; KEYS[k] = K.filter((q) => q[0] < (gap ? 13.4 : tCut - 0.1)).concat(FK7, inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
+          void IA; void IB; KEYS[k] = K.filter((q) => q[0] < (gap ? 13.4 : tCut - 0.1)).concat(FK7, inK, [[K[iH + 1][0] + shf, HK[1], HK[2]]], after);
           { const L = KEYS[k][KEYS[k].length - 1]; KEYS[k].push([L[0] + 6, L[1], L[2]]); }   // (his short prayer, with its caption)
-          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.rel + 1.6, C_SPOON], [I.hp0 + 0.2, C_IN], [I.hp0 + 2.5, C_HEAP], [I.pour + 4.3, C_HEAP2], [I.hp1 + 0.3, C_UP], [I.hp1 + 4.6, C_DOWN], [I.hp1 + 8.6, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
+          CAPS[k] = CAPS[k].filter((c) => c[1] !== C_IN && c[1] !== C_OUT).concat([[I.tArr + 0.2, C_PUT], [I.pl1 + 1.0, C_KAF1], [I.pl1 + 7.0, C_KAF2], [I.hp0 + 0.3, C_HEAP], [I.hp0 + 5.6, C_HEAP2], [I.sm0 + 0.6, C_UP], [I.sm0 + 5.9, C_DOWN], [I.sm0 + 9.9, C_WAIT], [I.b0t + 0.3, C_OUT], [I.b0t + 4.4, C_PRAY]]).sort((a, b) => a[0] - b[0]);
         }
         // AMAH_GAP_700 (יוני, 22 ב): בין שתי הפרוכות אמה שלמה, והוא הולך ביניהן ישר - גם בדרכו החוצה (בטיוטה, PAN_CLEAR_700 (ז), גופו הוסב לצד)
         const corr7 = (o) => o;
         const kkUI = () => ctx2.ui || null;
         const kkReset = () => {
-          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; for (const P of SMK) { P.m.visible = false; P.m.material.opacity = 0; } for (const m of POW) m.visible = false; for (const G of GRAINS) G.m.visible = false; handful.scale.set(1, 0.6, 1);
+          KKG.visible = false; panPut.visible = spoonPut.visible = heapOn.visible = handful.visible = false; for (const P of SMK.concat(LOWS)) { P.m.visible = false; P.m.material.opacity = 0; } for (const m of POW) m.visible = false; GRM.visible = false; handful.scale.set(1, 0.6, 1);
           if (props) { props.r.visible = true; props.l.visible = true; if (props.heap) props.heap.visible = true; }
           if (Y.cloudOff) { Y.cloudOff = false; const U = kkUI(); if (U && typeof U.setCloud === "function") U.setCloud(true); }
+        };
+        // ---------- PAN_REST_800, KAF_STEPS_800: מעשיו לפני האבן, מ־tArr ועד wt1. H(d, y, s) - נקודה לפי עמידתו: d לפניו (מערבה), y מעל הרצפה, s לשמאלו (דרומה)
+        const smo = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, lp = (a, b, u) => a + (b - a) * u, KK_FIST = 0.7, KNOB = 0.027 - KAF_END;
+        const lpV = (a, b, u) => a.clone().lerp(b, u), tQ7 = new Quaternion(), rollQ = (q, r) => q.multiply(tQ7.setFromAxisAngle(new Vector3(0, 0, 1), r));
+        const axQ = (z, y) => { const Z = z.clone().normalize(), Yy = y.clone(); Yy.addScaledVector(Z, -Yy.dot(Z)).normalize(); return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(Yy, Z), Yy, Z)); };   // z - לאורך הכלי, y - פתחו
+        const GM4 = new Matrix4(), kkActs = (t, I, still) => {
+          const ST = KKX.stand, S2 = KKX.near, y0 = FY(ST), WEST = -Math.PI / 2, T = t - I.tArr, s = t - I.pl1, h = t - I.hp0, q = t - I.hp1, sd = -(I.sg || 1), teeth = Y.kaf === "teeth";
+          const UP = new Vector3(0, 1, 0), FWD = new Vector3(-1, 0, 0), at0 = { x: ST, y: y0, z: 0, yaw: WEST };
+          if (!I.c0) I.c0 = { pan: KOH.carry(-1, at0, KK_FIST), kaf: KOH.carry(1, at0, KK_FIST) };
+          const c0 = I.c0, X = q > 3.0 ? lp(S2, ST, smo((q - 3.0) / 1.4)) : lp(ST, S2, smo(s / 1.35)), Hx = (x, d, y, z) => new Vector3(x - d, y0 + y, z), H = (d, y, z) => Hx(X, d, y, z), N = (d, y, z) => Hx(S2, d, y, z);
+          const o = { x: X, y: y0, z: 0, yaw: WEST, white: true, snap: true, base: "rest", lean: 1, nod: 0 };
+          const hand = (side, h9) => KOH.hand(side, h9), mix = KOH.mix, w1 = (h9, w, pole) => Object.assign({}, h9, { w, pole });
+          // ---- המחתה: מן היד אל האבן; ידו מחליקה על בית היד אל קצהו, ונפתחת רק כשהמחתה מונחת
+          const PH = 0.27, pAx = new Vector3(-Math.cos(PH), 0, Math.sin(PH)), pEnd = new Vector3(KKX.stone + 0.5 + PANZ * Math.cos(PH), KK_TOP + PAN_H, -PANZ * Math.sin(PH)), pQ1 = axQ(pAx, UP);
+          const uv = smo((T - 0.35) / 1.9), uh = smo((T - 0.35) / 1.45), a0 = c0.pan;
+          panPut.position.set(lp(a0.p.x, pEnd.x, uh), lp(a0.p.y, pEnd.y, uv), lp(a0.p.z, pEnd.z, uh)); panPut.quaternion.copy(a0.q).slerp(pQ1, uh);
+          const palms = (d, y, w, sp, tl, sh) => (side) => hand(side, { P: H(d, y, side * w), F: [-1, 0.05, -side * sp], N: [0, 1, -side * tl], shape: sh });
+          // ---- הכף
+          const U5 = Math.min(5, Math.max(0, (s - 2.5) / 0.8)), k5 = Math.floor(U5), f5 = U5 - k5, pull = (k5 + (k5 < 5 ? smo(f5 / 0.6) : 0)) / 5, dB = 1.02 - 0.16 * pull;   // חמש משיכות קטנות, ״מעט מעט״
+          const th = !teeth && s >= 2.1 && s < 6.9 ? "kaf" + (s < 2.5 || U5 >= 5 ? 0 : f5 < 0.6 ? Math.min(3, Math.floor(f5 / 0.15)) : Math.max(0, 3 - Math.floor((f5 - 0.6) / 0.1))) : "cup";
+          const kp = new Vector3(), kq = new Quaternion(), hp = { "1": null, "-1": null }; let own = null, load = 1, hf = 0, gr = null;   // own - הכף הולכת אחרי הגוף (מחושבת אחרי pose)
+          const holdN = palms(0.74, 1.93, 0.066, 0.1, 0.12, th), cupN = palms(0.8, 1.9, 0.062, 0.2, 0.35, "cup");
+          // ידו השמאלית נושאת את הכף מאוזנת בצדו גם כשהוא כפוף
+          const L1 = Hx(ST, 1.25, 1.25, 0.55), K0 = Hx(ST, 0.68, 1.97, 0.26);
+          if (T < KK_PUT) {
+            const u1 = smo(T / 2.0), u2 = smo((T - 2.5) / 1.7); kp.copy(lpV(lpV(c0.kaf.p, L1, u1), K0, u2)); kq.copy(c0.kaf.q).slerp(axQ(FWD, UP), smo(T / 0.8));
+            const kx = new Vector3(0, 0, 1).applyQuaternion(kq), gL = hand(1, { C: kp, ax: kx, wd: [0.3, 1, 0] }), pL = [0.05, -1, -0.6]; hp[1] = w1(mix(c0.kaf.hand, gL, smo(T / 0.8)), 1, pL);
+            const px = new Vector3(0, 0, 1).applyQuaternion(panPut.quaternion), C = panPut.position.clone().addScaledVector(px, -0.4 * uv), rl = smo((T - 2.35) / 0.5);
+            const gR = hand(-1, { C: C.addScaledVector(UP, 0.13 * rl).add(new Vector3(0.05 * rl, 0, 0)), ax: px, wd: [0.35 * uv, 1, 0], shape: rl > 0.2 ? "rest" : "grip" });
+            const nx = hand(-1, { P: Hx(ST, 0.64, 1.7, -0.4), F: [-1, -0.1, 0.1], N: [0, 0.9, 0.5], shape: "rest" });
+            hp[-1] = w1(mix(mix(a0.hand, gR, smo(T / 0.7)), nx, smo((T - 2.75) / 1.45)), 1, [-0.05, -1, -0.6]);
+            o.nod = 0.2 * smo(T / 1.0);
+          } else if (h < 0) {
+            o.lean = 0;
+            const u0 = smo(s / 1.25), outL = smo((s - (teeth ? 1.7 : 1.3)) / 0.45), inL = smo((s - (teeth ? 2.0 : 1.6)) / 0.6), pl = (side) => [side * lp(0.05, -0.12, u0), -1, lp(-0.6, -0.1, u0)];
+            const cp = palms(0.42, 2.42, 0.064, 0.15, 0.3, "cup"), under = teeth ? cp : holdN, w9 = smo((s - 6.9) / 0.7);
+            if (teeth) {
+              own = "teeth"; const g0 = lpV(H(0.68, 1.97, 0.26), H(0.664, 2.62, 0.293), smo((s - 0.1) / 1.3)); kp.copy(g0); kq.copy(axQ(FWD, UP)).slerp(axQ(new Vector3(0.82, 0.08, -0.57), UP), smo((s - 0.1) / 1.3)); o.nod = 0.32 * smo((s - 0.4) / 1.2);
+              load = 1 - Math.min(1, Math.max(0, (s - 3.0) / 5.6)); hf = 1 - load;
+            } else {
+              const pt = 0.3 * w9 + 0.0, kn = N(0, 0, 0), z0 = Math.cos(pt), z1 = Math.sin(pt), roll = 2.0 * smo((s - 7.1) / 1.4);
+              kn.copy(H(0.86 - KAFZ - KNOB, 2.0, 0)); const ax = new Vector3(-z0, z1, 0);
+              if (s < 6.9) { kp.copy(lpV(H(0.68, 1.97, 0.26), H(dB - KAFZ, 2.0, 0), u0)); if (s > 1.25) kp.copy(H(dB - KAFZ, 2.0, 0)); kq.copy(axQ(FWD, UP)); }
+              else { kp.copy(kn).addScaledVector(ax, KNOB); kp.z -= sd * 0.05 * smo((s - 7.1) / 0.6) * (1 - 0.6 * smo((s - 7.7) / 0.8)); rollQ(kq.copy(axQ(ax, UP)), -sd * roll); }
+              load = 1 - Math.min(1, Math.max(0, (s - 7.4) / 1.5)); hf = Math.min(1, Math.max(0, (s - 7.5) / 1.5)); o.nod = 0.3 * smo((s - 0.4) / 1.0);
+              if (s > 9.0) own = "arms";
+            }
+            const kx = new Vector3(0, 0, 1).applyQuaternion(kq), gL = hand(1, { C: kp, ax: kx, wd: [0.3, 1, 0] }), side7 = hand(1, { P: H(0.72, teeth ? 2.2 : 1.86, 0.34), F: [-1, 0, 0], N: [0, 1, -0.2], shape: "rest" });
+            const hold = (side) => mix(under(side), cupN(side), teeth ? smo((s - 9.1) / 1.0) : w9);
+            hp[1] = w1(mix(mix(gL, side7, outL), hold(1), inL), 1, pl(1)); if (outL > 0.12 && inL < 0.5) hp[1].shape = "rest";
+            const side8 = hand(-1, { P: H(0.72, teeth ? 2.1 : 1.84, -0.3), F: [-1, 0, 0.05], N: [0, 1, 0.2], shape: "rest" }), nx = hand(-1, { P: H(0.64, 1.7, -0.4), F: [-1, -0.1, 0.1], N: [0, 0.9, 0.5], shape: "rest" });
+            hp[-1] = w1(mix(mix(nx, side8, smo(s / 0.8)), hold(-1), smo((s - 0.7) / 0.9)), 1, pl(-1));
+          } else if (q < 0) {   // הצבירה: ידיו מעל המחתה, מן הקצה הרחוק (המערבי) אליו (POWDER_700)
+            const dn = smo(h / 1.5), sw = Math.min(1, Math.max(0, (t - I.pour) / I.pd)), op = smo((t - I.pour + 0.2) / 0.4); o.drop = 0.3 * dn;
+            const hx = lp(X - 0.8, POW_FAR + 0.02 + (POW_NEAR - POW_FAR) * sw, dn), hy = lp(y0 + 1.9, KK_TOP + 0.62, dn), wd = lp(0.062, 0.074, op);
+            for (const side of [1, -1]) hp[side] = w1(hand(side, { P: [hx, hy, side * wd], F: [-1, lp(0.05, -0.45, dn), -side * 0.2], N: [-0.25 * dn, lp(1, 0.6, op), -side * lp(0.35, 0.8, op)], shape: "cup" }), 1, [side * -0.12, -1, -0.1]);
+            own = teeth ? "teeth" : "arms"; load = 0; hf = 1 - sw; o.nod = teeth ? lp(0.32, -0.95, dn) : 0.3;
+            if (sw > 0 && sw < 1) gr = [new Vector3(hx, hy - 0.05, 0), new Vector3(hx, KK_TOP + 0.09, 0), 0.05];
+            for (let i = 0; i < POW.length; i++) POW[i].visible = sw > 0 && i / (POW.length - 1) <= sw + 0.02;
+          } else {   // בעודו כפוף: ידו השמאלית נוטלת את הכף הריקה ומניחה אותה על האבן, מצד המחתה; ואז הוא מזדקף, וחוזר למקום שבו עמד
+            load = 0; for (const m of POW) m.visible = true;
+            const kE = new Vector3(KKX.stone + 0.5 + KAFZ, KK_TOP + 0.045, 0.56), g1 = smo(q / 0.6), dn = smo((q - 0.5) / 0.95), up = smo((q - 1.7) / 1.1), rl = smo((q - 1.45) / 0.3), end = still || q > 2.9;
+            own = q < 0.5 ? (teeth ? "teeth" : "arms") : null; o.nod = lp(teeth ? lp(-0.95, 0.1, g1) : 0.3, 0, up); o.drop = 0.3 * (1 - up);
+            const k9 = I.k9 || (I.k9 = {}); if (own) k9.p = null; else if (!k9.p) { k9.p = (I.kp || N(1.1, 1.3, 0)).clone(); k9.q = (I.kq || axQ(FWD, UP)).clone(); }
+            if (!own) { kp.copy(lpV(k9.p, kE, dn)); kq.copy(k9.q).slerp(axQ(FWD, UP), smo((q - 0.5) / 0.7)); }
+            const src = own ? { p: I.kp || N(1.1, 1.3, 0), q: I.kq || axQ(FWD, UP) } : { p: kp, q: kq }, kx = new Vector3(0, 0, 1).applyQuaternion(src.q), C = src.p.clone().addScaledVector(UP, 0.13 * rl).add(new Vector3(0.05 * rl, 0, 0.04 * rl));
+            const cup = (side) => hand(side, { P: [POW_NEAR + 0.02, KK_TOP + 0.62, side * 0.074], F: [-1, -0.45, -side * 0.2], N: [-0.25, 0.6, -side * 0.8], shape: "cup" });
+            const gL = hand(1, { C, ax: kx, wd: [lp(0.8, 0.35, dn), lp(0.4, 1, dn), 0.3], shape: rl > 0.2 ? "rest" : "grip" });
+            o.lean = 0.3 * (1 - up);
+            hp[1] = w1(Object.assign({}, mix(cup(1), gL, g1), { shape: g1 < 0.93 ? "cup" : gL.shape }), 1 - up, [0.05, -1, lp(-0.1, -0.6, dn)]); hp[-1] = w1(cup(-1), 1 - smo((q - 0.2) / 0.9), [-0.05, -1, -0.3]);
+            if (end) { kp.copy(kE); kq.copy(axQ(FWD, UP)); own = null; hp[1] = null; hp[-1] = null; o.lean = 0; }
+          }
+          if (hp[1] && hp[1].w > 0.001) o.hL = hp[1]; if (hp[-1] && hp[-1].w > 0.001) o.hR = hp[-1];
+          if (!still) KOH.pose(o);
+          // ---- הכף שהולכת אחרי גופו: בית ידה בין אמות ידיו, סמוך למרפקים (״לעכבו ולתפשו בין שניהם״); או שפתה בין שיניו
+          if (own && !still) {
+            const p7 = new Vector3(), q7 = new Quaternion(); let u7 = 1;
+            if (own === "arms") {
+              const A = KOH.arms(), Em = lpV(A.ER, A.EL, 0.5), f = lpV(A.WR, A.WL, 0.5).sub(Em).normalize(), n = A.up.clone().addScaledVector(f, -A.up.dot(f)).normalize(), al = 0.98, ax = f.clone().multiplyScalar(Math.cos(al)).addScaledVector(n, Math.sin(al)), yy = n.clone().multiplyScalar(Math.cos(al)).addScaledVector(f, -Math.sin(al));
+              p7.copy(Em).addScaledVector(f, 0.14).addScaledVector(ax, 0.02); rollQ(q7.copy(axQ(ax, yy)), -sd * 1.1); u7 = h < 0 ? smo((s - 9.0) / 1.0) : 1;
+            } else { const dr = new Vector3(-0.82, -0.08, 0.57).normalize(), nz = axQ(dr.clone().negate(), UP), yy = new Vector3(0, 1, 0).applyQuaternion(nz); p7.copy(KOH.mouth()).addScaledVector(dr, KAF_R + KAFZ - 0.012).addScaledVector(yy, -0.045); q7.copy(nz); u7 = h < 0 ? smo((s - 0.2) / 1.3) : 1;
+              if (h < 0) rollQ(q7, sd * 0.5 * smo((s - 2.7) / 1.0) * (1 - smo((s - 8.7) / 0.8))); }
+            if (u7 < 1) { p7.copy(lpV(kp, p7, u7)); q7.copy(kq.clone().slerp(q7, u7)); }
+            kp.copy(p7); kq.copy(q7);
+          }
+          I.kp = (I.kp || new Vector3()).copy(kp); I.kq = (I.kq || new Quaternion()).copy(kq);
+          spoonPut.position.copy(kp); spoonPut.quaternion.copy(kq);
+          { const hh = spoonPut.userData.heap, k = Math.cbrt(Math.max(0, load)); hh.visible = load > 0.02; if (hh.visible) hh.scale.set(0.35 + 0.65 * k, 0.55 * Math.max(0.12, load), 0.35 + 0.65 * k); }
+          // ---- הקטורת: מן הכף אל חפניו, ומחפניו אל הגחלים
+          handful.visible = hf > 0.02 && !still;
+          if (handful.visible && o.hR && o.hL) { const F8 = 0.062 * ctx2.shared.priestKit.FS, m8 = (H8, sg) => new Vector3(0, -1, 0).applyQuaternion(H8.q).multiplyScalar(F8 * sg).add(H8.W), c8 = lpV(m8(o.hR, 1.25), m8(o.hL, 1.25), 0.5), k = Math.cbrt(hf); handful.position.copy(c8).addScaledVector(UP, 0.02); handful.scale.set(0.95 * k, 0.62 * k, 0.8 * k); }
+          if (h < 0 && load > 0 && load < 1 && handful.visible) { const rim = new Vector3(teeth ? sd * 0 : 0, 0.04, KAFZ).applyQuaternion(kq).add(kp), dw = new Vector3(0, -1, 0), ny = new Vector3(0, 1, 0).applyQuaternion(kq); dw.addScaledVector(ny, -dw.dot(ny)); if (dw.lengthSq() > 1e-4) dw.normalize(); rim.addScaledVector(dw, KAF_R * 0.96); gr = [rim, handful.position.clone(), 0.03]; }
+          GRM.visible = !!gr && !still;
+          if (GRM.visible) { GRAINS.forEach((G, i) => { const f = (t * 1.7 + G.ph) % 1, w = gr[2] * G.r * (0.35 + 0.65 * f); GM4.makeScale(G.z, G.z, G.z).setPosition(lp(gr[0].x, gr[1].x, f) + Math.cos(G.a) * w, gr[0].y + (gr[1].y - gr[0].y) * (0.35 * f + 0.65 * f * f), lp(gr[0].z, gr[1].z, f) + Math.sin(G.a) * w); GRM.setMatrixAt(i, GM4); }); GRM.instanceMatrix.needsUpdate = true; }
+          return [X, 0];
         };
         const insidePose = (t) => {
           const I = INS[Y.mode] || INS.two, ST = KKX.stand, y0 = FY(ST), WEST = -Math.PI / 2;
@@ -6211,20 +6357,18 @@
           KKG.visible = true;
           const pr = props, bell = (u) => Math.sin(Math.PI * Math.min(1, Math.max(0, u)));
           // the things: the pan on the stone, the incense in the spoon / in his hands / on the coals, the spoon by the pan, the smoke
-          panPut.visible = t >= I.rel; if (panPut.visible) panPut.position.y = KK_TOP + Math.max(0, 0.35 * (1 - (t - I.rel) / 0.4));
-          if (pr) { pr.r.visible = t < I.rel; pr.heap.visible = t < I.pl1 + 2.2; }
-          spoonPut.visible = t >= I.hp0 + 0.6;
+          panPut.visible = spoonPut.visible = t > I.tArr;   // PAN_REST_800, KAF_STEPS_800: מכאן הן עצמן, והידיים אחריהן (kkActs)
           heapOn.visible = false;   // POWDER_700: the heap is the row of powder (POW)
-          if (t >= I.hp1) for (const m of POW) m.visible = true; else if (t < I.pour) for (const m of POW) m.visible = false;
-          const hfOn = t >= I.pl1 + 2.0 && t < I.pour + I.pd;   // POWDER_700: until the last of it has run out
-          handful.visible = hfOn;
-          const s = t - (I.hp1 - 1.3), s0 = Math.max(s, Math.min(0.3, (t - I.pour - 0.6) * 0.15)), ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];   // (s0 - בשעת הצבירה: עשן דק, נמוך)
+          if (t < I.pour) for (const m of POW) m.visible = false;
+          const s = t - I.sm0, s0 = s, ho = [KKX.stone + 0.36, KK_TOP + 0.1, 0];
+          // בשעת הצבירה: עשן דק ונמוך, תחת פניו
+          { const on = t > I.pour + 0.5 && s < 1.2, k9 = Math.min(1, Math.max(0, (t - I.pour - 0.5) / 2)) * Math.min(1, Math.max(0, 1.2 - s)); for (const P of LOWS) { P.m.visible = on; if (!on) continue; const f = (t * 0.42 + P.d) % 1, z2 = 0.16 + 0.5 * f; P.m.position.set(POW_FAR + 0.02 + P.x + Math.sin(P.a + t) * 0.04 * f, KK_TOP + 0.1 + 0.95 * f, P.z + Math.cos(P.a + t * 0.8) * 0.04 * f); P.m.scale.set(z2, z2 * 1.4, 1); P.m.material.opacity = 0.5 * k9 * Math.min(1, f * 6) * (1 - f); } }
           const op0 = s0 > 0 ? 0.95 * Math.min(1, s0 / 0.6) : 0;
           // (כשהעין בתוך קודש הקדשים - בלי בדיקת עומק: הכתלים חתכו את הפתיתים שאצלם בקו ישר; מבחוץ - עם בדיקה, שלא ייראו דרך הפרוכת)
           const cam7 = ctx2.camera ? ctx2.camera.position : null, inn = !!cam7 && cam7.x < -46 && cam7.x > -65;
           // KK_VEIL_702 (סריקה, D-013): כשהבית מלא עשן נראו עשרים שניות של לובן בלבד - לא הכהן, לא המחתה ולא ההליכה לאחור. עכשיו העשן שבין העין לבינו דק, ומאחוריו הוא מלא כמו שהיה (לכל פתית
           // האטימות שלו), והעין הולכת אחריו עד הפרוכת. מידת הדקות - בחירת מודל
-          const veil = inn ? Math.min(1, Math.max(0, (t - (I.hp1 + 6.6)) / 1.6)) : 0, vP = t >= I.wt1 ? at(I.out, t) : [0, ST, 0], vx = cam7 ? vP[1] - cam7.x : 0, vy = cam7 ? FY(vP[1], vP[2]) + 1.7 - cam7.y : 0, vz = cam7 ? vP[2] - cam7.z : 0, vL = Math.hypot(vx, vy, vz) || 1;
+          const veil = inn ? Math.min(1, Math.max(0, (t - (I.sm0 + 7.9)) / 1.6)) : 0, vP = t >= I.wt1 ? at(I.out, t) : [0, ST, 0], vx = cam7 ? vP[1] - cam7.x : 0, vy = cam7 ? FY(vP[1], vP[2]) + 1.7 - cam7.y : 0, vz = cam7 ? vP[2] - cam7.z : 0, vL = Math.hypot(vx, vy, vz) || 1;
           const thin = (m, z2) => {
             let q = 1, back = false;
             if (veil > 0) {
@@ -6255,41 +6399,14 @@
             P.m.scale.set(z2, z2 * 0.82, 1); thin(P.m, z2);
           }
           // he
-          if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); return [p[1], p[2]]; }
+          if (t <= I.tArr) { const p = at(I.tin, t), q = at(I.tin, t + 0.05); KOH.pose({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4 ? Math.atan2(q[1] - p[1], q[2] - p[2]) : WEST, base: "carry", white: true, props: pr }); KOH.fists(pr, KK_FIST); handful.visible = false; return [p[1], p[2]]; }
           if (t >= I.wt1) {   // back, his face to the Holy of Holies
+            handful.visible = false; GRM.visible = false; kkActs(I.wt1 - 0.01, I, true);
             const p = at(I.out, t), q = at(I.out, t + 0.05), mv = Math.hypot(q[1] - p[1], q[2] - p[2]) > 1e-4;
             KOH.pose(corr7({ x: p[1], y: FY(p[1], p[2]), z: p[2], yaw: mv ? Math.atan2(p[1] - q[1], p[2] - q[2]) : WEST, white: true }));
             return [p[1], p[2]];
           }
-          const o = { x: ST, y: y0, z: 0, yaw: WEST, white: true, snap: true };
-          if (t < I.pl1) {   // he bends and sets the pan down on the stone
-            const b = bell((t - I.tArr) / 3);
-            o.lean = 0.62 * b; o.base = "carry"; o.props = { r: t < I.rel ? pr.r : null, l: pr.l };
-            o.armR = { p: [ST - 0.8 - 0.6 * b, y0 + 1.9 - 1.0 * b, -0.18], w: 1 };
-          } else if (t < I.hp0) {   // the spoon's rim in his fingertips: the incense into his hands
-            const u = (t - I.pl1) / 5;
-            o.lean = 0.08; o.base = "hold"; o.props = { r: null, l: pr.l };
-            o.armR = { p: [ST - 0.55, y0 + 1.82, -0.06], w: 1 }; o.armL = { p: [ST - 0.52, y0 + 1.97 - 0.08 * bell(u * 2), 0.13], w: 1 };
-            handful.position.set(ST - 0.62, y0 + 1.86, 0.03);
-            // POUR_SEEN_700 (יוני, 19.12.2026: ״שאין שניות פנויות שלא משתנה כלום״; הסריקה: 2.5 שניות בלי תנועה תחת הכתובית ״ומערה הקטרת
-            // בגודלו לתוך חפניו״ - מלוא החפניים הופיע בבת אחת): הקטורת נראית עוברת מן הכף אל חפניו לאורך הכתובית - גרגרים נופלים מן הכף,
-            // ומלוא החפניים גדל בהדרגה. אותה פעולה שבכתובית, בלי תוספת זמן
-            { const t0 = I.pl1 + 2.0, t1 = I.hp0 - 0.4, k = Math.max(0.15, Math.min(1, (t - t0) / (t1 - t0))), on = t >= t0 && t < t1;
-              handful.scale.set(k, 0.6 * k, k);
-              for (const G of GRAINS) { G.m.visible = on; if (on) { const f = ((t * 2.2 + G.ph) % 1); G.m.position.set(ST - 0.52 - 0.1 * f + (G.ph - 0.5) * 0.03, y0 + 1.95 - 0.1 * f, 0.11 - 0.08 * f); } } }
-          } else if (t < I.hp1 + 0.9) {   // POWDER_700: he bends over the pan, and from its far end toward himself lets the incense run from between his hands onto the coals
-            // SCAN_702 (M-010): ובסופה הוא מזדקף עם ידיו, תשע עשיריות שנייה (עד כאן - גופו הזדקף בעוד ידיו למטה)
-            const b = bell(Math.min(1, (t - I.hp0) / 1.17, (I.hp1 + 0.9 - t) / 0.9) / 2), sw = Math.min(1, Math.max(0, (t - I.pour) / I.pd));
-            o.lean = 0.6 * b; o.base = t < I.hp1 ? "hold" : "rest"; o.props = { r: null, l: t < I.hp0 + 0.6 ? pr.l : null };
-            const hx = ST - 0.7 - (ST - 0.7 - (POW_FAR + (POW_NEAR - POW_FAR) * sw)) * b, hy = y0 + 1.85 - (y0 + 1.85 - (KK_TOP + 0.42)) * b, hw = t < I.hp1 ? 1 : Math.min(1, b / 0.4);
-            o.armR = { p: [hx + 0.05, hy, -0.07], w: hw }; o.armL = { p: [hx + 0.05, hy + 0.05, 0.09], w: hw };
-            handful.position.set(hx, hy - 0.05, 0.01); { const k = Math.max(0.05, 1 - sw); handful.scale.set(k, 0.6 * k, k); }
-            for (let i = 0; i < POW.length; i++) POW[i].visible = sw > 0 && i / (POW.length - 1) <= sw + 0.02;
-            const pouring = t >= I.pour && sw < 1;
-            for (const G of GRAINS) { G.m.visible = pouring; if (pouring) { const f = ((t * 2.2 + G.ph) % 1); G.m.position.set(hx + (G.ph - 0.5) * 0.06, hy - 0.08 - f * (hy - 0.08 - KK_TOP - 0.08), G.dz); } }
-          } else { o.base = "rest"; for (const G of GRAINS) G.m.visible = false; }   // he waits until the house is full of smoke
-          KOH.pose(o);
-          return [ST, 0];
+          return kkActs(t, I);
         };
         // YK_SOLOMON_215 (the user, 16.11.2026 21:43: "אפשרות ב"): Solomon's ten vessels (the row "שולחנות שלמה ומנורותיו") are hidden
         // while he walks - his way stays as it is - and back at the end (45-vessels.js, solomonVessels.hold)
@@ -6330,12 +6447,14 @@
           kkReset();   // YK_KK_488
           // SCAN_501 (6): in R. Shemaya's reading the first eyes stand over the threshold's steps (x -5.6..-11) - up with them
           const otK = (K2) => (OTK.on ? K2.map((q) => [q[0], [q[1][0], q[1][1] + otemRise(q[1][0], q[1][2]), q[1][2]], [q[2][0], q[2][1] + otemRise(q[2][0], q[2][2]), q[2][2]]].concat(q.slice(3))) : K2);
-          DW.run(otK(KEYS[Y.mode]), CAPS[Y.mode], () => Y.stop(true));
+          DW.run(otK(KEYS[Y.mode]), CAPS[Y.mode].map((c) => (Y.kaf === "teeth" && (c[1] === C_KAF1 || c[1] === C_KAF2) ? [c[0], c[1] === C_KAF1 ? C_TTH1 : C_TTH2] : c)), () => Y.stop(true));
+          for (const k in INS) { INS[k].c0 = null; INS[k].k9 = null; }   // KAF_STEPS_800
           Y.t0 = performance.now();
           Y.sndT = null;   // SOUNDS_300 (item 8): the hiss at C_IN's second of this reading, once a run (the animation below)
-          Y.tIn = ((CAPS[Y.mode] || []).find((c) => c[1] === C_IN) || [1e9])[0];
+          Y.tIn = INS[Y.mode].pour + 0.1;   // KAF_STEPS_800: כשהקטורת נוגעת בגחלים
         };
         Object.defineProperty(Y, "on", { get: () => Y.t0 >= 0 });
+        Y.setKaf = (k) => { Y.kaf = k === "teeth" ? "teeth" : null; Y.start(); const I = INS[Y.mode] || INS.two; try { DW.seek(I.pl1 - 0.2); } catch (_) {} };   // KAF_STEPS_800: המתג - מן הרגע שבו הוא נוטל את הכף
         ctx2.shared.ykEntry = Y;
         Y.dbg = () => ({ props, KOH, INS, KKG });   // (לבדיקות: הכלים שבידיו והדמות)
         ctx2.animated.push(() => {
@@ -6390,6 +6509,7 @@
                 const ax = new Vector3(0, 0, 1).applyQuaternion(wq).normalize(), dq = new Quaternion().setFromUnitVectors(ax, new Vector3(Math.sin(yawT7), 0, Math.cos(yawT7)));
                 const dk = new Quaternion().slerp(dq, wA7); g.quaternion.copy(pq.invert().multiply(dk.multiply(wq))); }
             }
+            KOH.fists(props, KK_FIST * (1 - wA7));   // PAN_REST_800: בית היד בתוך האגרוף (בין הפרוכות - היד ישרה כמו שהייתה, והרווחים שנמדדו שם לא השתנו)
             hp = [p[1], p[2]];
             if (!Y.cloudOff && INS[Y.mode] && t > INS[Y.mode].tCloud) { const U = kkUI(); if (U && typeof U.setCloud === "function") { U.setCloud(false); Y.cloudOff = true; } }   // YK_EYE_702: הענן שבקודש הקדשים מתחיל להימוג עוד כשהעין בין הפרוכות
           } else if (t < B[0][0]) hp = insidePose(t);   // YK_KK_488 (until now: hidden)
