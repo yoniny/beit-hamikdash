@@ -1649,10 +1649,10 @@
     try {
       const ui = ctx && ctx.ui, FP = (ctx && ctx.shared && ctx.shared.flyPoints) || {};
       for (const p of (ui && typeof ui.places === "function" ? ui.places() : [])) {
-        if (!p || !p.title || /הדגמה|^מבט כללי/.test(p.title)) continue;
+        if (!p || !p.title || /הדגמה|^מבט כללי|מבט מלמעלה|מבחוץ|שיפוע|סיבוב/.test(p.title)) continue;   // (מבטים, ולא מקומות)
         let t = null;
         try { const it = p.item || {}; t = typeof it.tg === "function" ? it.tg() : it.tg; if (!t && p.fp) { const f = typeof p.fp === "string" ? FP[p.fp] : p.fp; t = f && f.target; } if (!t && p.view && FP[p.view]) t = FP[p.view].target; } catch (_) {}
-        if (Array.isArray(t) && t.length >= 3 && t.every((v) => Number.isFinite(+v))) out.push({ title: p.title, x: +t[0], z: +t[2] });
+        if (Array.isArray(t) && t.length >= 3 && t.every((v) => Number.isFinite(+v))) out.push({ title: p.title, x: +t[0], y: +t[1], z: +t[2] });
       }
     } catch (_) {}
     return (ent_wm.wherePl = out);
@@ -1708,7 +1708,9 @@
       const here = el.querySelector("#tm-walk-here"), P = ent_walkWherePlaces();
       if (ent_wm.cityPaint) ent_wm.cityPaint();   // CITY_SWITCH_702
       let best = null, bd = Infinity;
-      for (const p of P) { const d = Math.hypot(p.x - ent_wm.x, p.z - ent_wm.z); if (d < bd) { bd = d; best = p; } }
+      // WHERE_LEVEL_800: מקום שגבוה מראשו או נמוך מרגליו הרבה (התאים והעלייה שמעל ההיכל, כשהוא עומד ליד הפרוכת) - נחשב רחוק יותר
+      for (const p of P) { const d = Math.hypot(p.x - ent_wm.x, p.z - ent_wm.z, 1.5 * Math.max(0, Math.abs(p.y - ent_wm.fy) - 8)); if (d < bd) { bd = d; best = p; } }
+      if (best) bd = Math.hypot(best.x - ent_wm.x, best.z - ent_wm.z);
       if (here) here.textContent = best ? (bd <= 30 ? "אתה ליד: " : "בדרך אל: ") + best.title : "";
       // (יוני, 14.12.2026: ״אם התחלתי ללכת זה כן נעלם?... שלא יישאר כל הזמן״): בזמן ההליכה התיבה נעלמת, וחוזרת כשהוא עומד ארבע שניות
       { const now = performance.now(), mv = Math.hypot(ent_wm.x - (ent_wm.whereX == null ? ent_wm.x : ent_wm.whereX), ent_wm.z - (ent_wm.whereZ == null ? ent_wm.z : ent_wm.whereZ));
