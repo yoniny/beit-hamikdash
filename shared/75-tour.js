@@ -996,7 +996,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         if (rt.demoSeen && !rt.anim) {
           const b0 = rt.b0 || 0, D = rt.barD || 1, q = Math.max(0, Math.min(0.995, (f - b0) / Math.max(0.01, D - b0))), K = DS();
           if (rt.demoEnd == null) {
-            if (!K || demoFrac() < 0) return; K.seek(q, last); K.tip(q, progEl); elapsed = Math.min(elapsed, total * Math.max(b0, 0.5));
+            if (!K || demoFrac() < 0) return; K.seek(q, last); K.tip(q, progEl); rt.rounds = null; elapsed = Math.min(elapsed, total * Math.max(b0, 0.5));
             if (last && paused) setTimeout(() => { if (running && paused && cur === rt) call(ctx.shared.demoPause); }, 160);
             return;
           }
@@ -1961,7 +1961,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           try { if (fnc(ctx.shared.demoPaused) && ctx.shared.demoPaused() && fnc(ctx.shared.demoResume)) ctx.shared.demoResume(); } catch (_) {}
         }
         showWait();
-        if (tn - fitAt > 1000) {
+        if (tn - fitAt > 1000 || tn < fitAt) {
           fitAt = tn;
           fitBox();   // the nav row may change (e.g. "החזר הכל" appears when a removal is on)
         }
@@ -1981,8 +1981,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           // after the other, three seconds each; with none, its end rests two seconds.
           const demo = demoHolds(rt);
           if (demo && !rt.demoSeen) demoBegan(rt);   // PRES_BAR_801
+          if (demo && rt.wantF != null && demoFrac() >= 0) { const q = rt.wantF; rt.wantF = null; DS().seek(q, true); rt.rounds = null; }
           if (demo) rt.demoSeen = true;
-          if (rt.wantF != null && demo && demoFrac() >= 0) { const q = rt.wantF; rt.wantF = null; DS().seek(q, true); }
           else if (rt.demoSeen && rt.demoEnd == null) {
             rt.demoEnd = elapsed;
             const th = rt.s.then, n = th ? th.length - rt.thenI : 0;
@@ -1997,7 +1997,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
             if (!rt.demoSeen) orbitStep(rt);   // (after a demonstration the eye stays where it left it)
           }
         }
-        if (tn - progAt > 120 || elapsed >= total) {
+        if (tn - progAt > 120 || tn < progAt || elapsed >= total) {   // (tn < progAt - שעון ההדגמה חזר אחורה בגרירה)
           progAt = tn;
           if (!scDrag) barPaint(barPos(rt));
         }

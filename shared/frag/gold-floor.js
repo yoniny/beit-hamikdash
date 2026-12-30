@@ -68,7 +68,10 @@ vec3 tmGFloor(vec3 P, vec3 N, float rough){ vec3 V = normalize(cameraPosition - 
       q = q.replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n\tif (tmGOn > 0.) { vec3 tmNw = normalize((vec4(normal, 0.) * viewMatrix).xyz + tmTilt); radiance = tmGFloor(vTmW, tmNw, material.roughness); } else radiance = vec3(.66, .5, .19) * tmGK * (1. + 6. * (tmTilt.x + tmTilt.z));");
       sh.fragmentShader = q;
     };
-    mat.customProgramCacheKey = () => "goldFloor801";
+    mat.customProgramCacheKey = () => "goldFloor801"; mat.userData.tmGF = true;
+    // שיבוט של החומר (הרקע השקוף של הקיר והרצפה כשהם מסתירים, החלק הנבחר) - עם אותה הצללה; three אינו מעתיק את onBeforeCompile
+    mat.clone = function () { const c = proto.clone.call(this); c.onBeforeCompile = this.onBeforeCompile; c.customProgramCacheKey = this.customProgramCacheKey; c.clone = this.clone; return c; };
+    let own = null; const floors = () => { if (!own) { own = []; ctx2.root.traverse((o) => { const m = o.isMesh && (Array.isArray(o.material) ? o.material[0] : o.material); if (m && m.userData && m.userData.tmGF) own.push(o); }); } return own; };
     // ---- הצילום
     const rt = new WebGLRenderTarget(AW, AH, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, depthBuffer: true, samples: 0 }); rt.texture.colorSpace = SRGBColorSpace; rt.isXRRenderTarget = true; rt.texture.name = "goldFloorRoom"; rt.scissorTest = true;
     const cam2 = new OrthographicCamera(-1, 1, 1, -1, 0, 1), vp = new Vector4(), sc = new Vector4(), cc = new Color(), cs = new Color(), tp = new Vector3();
@@ -78,11 +81,11 @@ vec3 tmGFloor(vec3 P, vec3 N, float rough){ vec3 V = normalize(cameraPosition - 
       const root = ctx2.root; for (const k of scene.children) if (k !== root && k.visible && !k.isLight && !(k.children.length && k.children.some((q) => q.isLight))) { k.visible = false; hid.push(k); }   // השמים, הכוכבים וכדומה
       const L = scene.getObjectByName("labels"); if (L && L.visible) { L.visible = false; hid.push(L); }
       cam2.left = -c.w / 2; cam2.right = c.w / 2; cam2.top = c.h / 2; cam2.bottom = -c.h / 2; cam2.near = 0; cam2.far = c.far; cam2.updateProjectionMatrix(); cam2.position.copy(c.eye); cam2.up.copy(c.up); cam2.lookAt(tp.copy(c.eye).add(c.dir)); cam2.updateMatrixWorld(true);
-      for (const m of o.hide ? o.hide() : []) if (m && m.visible) { m.visible = false; hid.push(m); }   // מה שמתחת לרצפה
-      const vis = mat.visible; mat.visible = false; scene.background = null; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; if (c.slab) R.setClearColor(0x000000, 0); else R.setClearColor(o.sky ? o.sky(cs) : 0x000000, 1);
+      for (const m of floors().concat(o.hide ? o.hide() : [])) if (m && m.visible) { m.visible = false; hid.push(m); }   // מה שמתחת לרצפה
+      scene.background = null; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; if (c.slab) R.setClearColor(0x000000, 0); else R.setClearColor(o.sky ? o.sky(cs) : 0x000000, 1);
       rt.viewport.set(c.x, c.y, c.pw, c.ph); rt.scissor.set(c.x, c.y, c.pw, c.ph);
       try { R.setRenderTarget(rt); R.render(scene, cam2); } catch (e) { console.warn("[goldFloor]", e && e.message); }
-      R.setRenderTarget(was); R.setClearColor(cc, ca); R.autoClear = ac; R.shadowMap.autoUpdate = sh; R.shadowMap.needsUpdate = sn; scene.background = bg; mat.visible = vis; for (const k of hid) k.visible = true; st.n++;
+      R.setRenderTarget(was); R.setClearColor(cc, ca); R.autoClear = ac; R.shadowMap.autoUpdate = sh; R.shadowMap.needsUpdate = sn; scene.background = bg; for (const k of hid) k.visible = true; st.n++;
     };
     const all = (ri, slabs) => cells.filter((c) => c.ri === ri && (!slabs || c.slab));
     const tick = () => {
