@@ -753,7 +753,7 @@
           ["5 · פי הכותרת\nפרחים", "**על פי הכותרת: פרחים.**\n״וגם־על־פיה מקלעות״ (מלכים א ז, לא).\n״וגם על פיה מקלעות. צורת פרחים״ (רש״י).\n**פי הכותרת:** המחיצה העגולה שבראש המכונה, ובתוכה תחוב הכן. ״ובראש המכונה חצי האמה קומה עגל סביב״ (ז, לה).",
             [["מלכים א ז, לא", V(10, 7, 31)], ["ז, לה", V(10, 7, 35)], ["רש״י ז, לא", RS(418)], ["מצודת דוד ז, לא", MD(645)]]]
         ];
-        CV["מה מצויר על המכונה"] = TX.map(([nm, text, refs], i) => [nm, () => { const v = (ctx.shared.mechonaPaint || [])[i]; if (v && typeof ctx.flyTo === "function") ctx.flyTo(v.pos, v.target, 1100); }, null, { text, refs }]);
+        CV["מה מצויר על המכונה"] = TX.map(([nm, text, refs], i) => [nm, () => { const v = (ctx.shared.mechonaPaint || [])[i]; if (!v || typeof ctx.flyTo !== "function") return; const p = v.pos.slice(), q = v.target.slice(), W = window.innerWidth || 0, H = window.innerHeight || 0; if (W <= ui_PHONE_MAX && H > W) { const dy = 0.56 * Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * Math.tan((ctx.camera.fov || 45) * Math.PI / 360); p[1] -= dy; q[1] -= dy; } /* MECH_PHONE_801: בטלפון הכרטיס מכסה את תחתית המסך - הציור עולה אל חלקו העליון */ ctx.flyTo(p, q, 1100); }, null, { text, refs }]);
         for (const t of ["המכונות מקרוב", "עשר המכונות והכיורות"]) CV[t] = [["מה מצויר על המכונה?", () => { const b = placeBtnByT["מה מצויר על המכונה"]; if (b) b.click(); }, "חמישה מקומות מצוירים, ולכל אחד פסוק והסבר קצר"]];
       }
       // NOTE 13 (F2-08): how far the altar stands from its default place now (the row "מקום המזבח בעזרה", R. Tam's four amot too)
