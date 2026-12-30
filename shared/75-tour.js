@@ -209,7 +209,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const KK_E = typeof CO.xDevirE === "number" ? CO.xDevirE : -44.5;
       const inDevir = (p) => fin3(p) && p[0] > -66 && p[0] < KK_E && p[2] > -12 && p[2] < 12 && p[1] > 14 && p[1] < 44;
       // ---- model features a slide switches on for itself (each undone when the slide is left); a missing one is skipped ----
-      const onOff = (o) => (o && fnc(o.set) ? { on: () => !!o.on, set: (v) => o.set(!!v) } : null);
+      // PRES_800: מה שאין לו on ויש לו get() (קו ציר הבית, altarAxis) - מצבו נקרא משם. עד כאן נחשב תמיד כבוי, ולכן לא כובה ביציאה מן השקופית, והקו נשאר על השקופיות שאחריה
+      const onOff = (o) => (o && fnc(o.set) ? { on: () => ("on" in o ? !!o.on : fnc(o.get) ? !!o.get() : false), set: (v) => o.set(!!v) } : null);
       let arkStill = false;   // PRES_800
       const FEATURES = {
         yatziaSection: () => onOff(ctx.shared.yatziaSection),
@@ -616,7 +617,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         return L.map((t, i) => ({ go: [{ pos: t.cam, target: t.tg }], at: (i + 1) * share, dur: t.dur || tour_THEN_DUR }));
       };
       const placeSlide = (p, groupCam, prevPlace) => {
-        const f = placeFeat(p), k = camKey(p), go = f === "kelim" ? tour_KELIM_GO.slice() : [];   // 1.0.1-L (L.88): the panel's own camera there is for the card beside its panel
+        const f = placeFeat(p), k = camKey(p), go = f === "kelim" && !placeOwnCam(p) ? tour_KELIM_GO.slice() : [];   /* PRES_800: לכל כלי מבט משלו (״כלי הבית — אחד אחד״) - השקופית שלו מקרוב, ולא כל הכלים יחד */   // 1.0.1-L (L.88): the panel's own camera there is for the card beside its panel
         if (k) go.push(f ? { fp: k, f } : { fp: k });
         go.push(f ? { place: p.title, f } : { place: p.title });
         if (groupCam) go.push({ fp: groupCam });
