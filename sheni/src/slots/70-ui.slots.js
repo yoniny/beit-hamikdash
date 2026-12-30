@@ -2378,7 +2378,7 @@
         // turn. It starts where the eye is, takes 42 s, and stops at once when the user drags, scrolls or presses a key, or another flight starts.
         // Its measures and pace - model choices
         const gatesOrbit = (() => {
-          let on = false, pend = false, pz = -1, t0 = 0, a0 = 0, last = 0, hooked = false;
+          let on = false, pend = false, pz = -1, t0 = 0, a0 = 0, last = 0, hooked = false, gen = 0;   // ORBIT_PEND_800: gen - הסיבוב שממתין להתחיל; מי שעצר או עבר למקום אחר לפני שהתחיל - ביטל אותו
           const C = [-4, 0], RX = 150, RZ = 118, Y = 64, TY = 18, DUR = 42000;   // GATES_CAP_702: ארבעים ושתיים שניות (עד כאן שלושים ושתיים) - זמן קריאה לכל כתובית
           // GATES_CAP_702 (29.12.2026): כתובית לכל צד - אילו שערים עוברים לפני העין, בלשון המשנה או הרמב״ם, לפי השיטה שנבחרה ב״שער העליון״ (עד כאן סבבה העין בלי הסבר)
           const GCAP = { thirteen: { o: "״ושלש עשרה השתחויות היו שם. אבא יוסי בן חנן אומר, כנגד שלשה עשר שערים״ (מידות ב, ו)", s: "בדרום: ״שער העליון, שער הדלק, שער הבכורות, שער המים״ (מידות ב, ו)",
@@ -2398,7 +2398,7 @@
             const c = T[u < 0.12 ? "o" : q < 1 || q >= 7 ? "e" : q < 3 ? "s" : q < 5 ? "w" : "n"];
             if (c !== gTxt) { gTxt = c; gCap.textContent = tm_en(c); gCap.style.display = ""; }
           };
-          const end = () => { on = false; pend = false; pz = -1; gHide(); };
+          const end = () => { on = false; pend = false; gen++; pz = -1; gHide(); };
           // GATES_DEMO_451: only a drag, a scroll or a press on the model itself (or a key) stops it - not a press on the demonstration bar
           const stop = (e) => { if (e && e.type !== "keydown" && !(e.target && e.target.tagName === "CANVAS")) return; if (pz < 0) end(); };
           const hook = () => {
@@ -2420,7 +2420,7 @@
               if (u >= 1) { on = false; gHide(); }
             });
           };
-          return { start(delay) { hook(); on = false; pz = -1; pend = true; let tries = 0; const go = () => { const cam = ctx.camera; if (!cam) return; if (typeof ctx.camFlying === "function" && ctx.camFlying() && tries++ < 25) { setTimeout(go, 300); return; } a0 = Math.atan2((cam.position.z - C[1]) / RZ, (cam.position.x - C[0]) / RX); t0 = performance.now(); last = t0; pend = false; on = true; }; if (delay) setTimeout(go, delay); else go(); }, stop: end, get on() { return on; }, running: () => on || pend, pause() { if (on && pz < 0) pz = performance.now(); }, resume() { if (pz >= 0) { t0 += performance.now() - pz; last = performance.now(); pz = -1; } }, paused: () => pz >= 0,
+          return { start(delay) { hook(); on = false; pz = -1; pend = true; const my = ++gen; let tries = 0; const go = () => { const cam = ctx.camera; if (!cam || my !== gen) return; if (typeof ctx.camFlying === "function" && ctx.camFlying() && tries++ < 25) { setTimeout(go, 300); return; } a0 = Math.atan2((cam.position.z - C[1]) / RZ, (cam.position.x - C[0]) / RX); t0 = performance.now(); last = t0; pend = false; on = true; }; if (delay) setTimeout(go, delay); else go(); }, stop: end, get on() { return on; }, running: () => on || pend, pause() { if (on && pz < 0) pz = performance.now(); }, resume() { if (pz >= 0) { t0 += performance.now() - pz; last = performance.now(); pz = -1; } }, paused: () => pz >= 0,
             frac: () => (on ? Math.min(1, ((pz >= 0 ? pz : performance.now()) - t0) / DUR) : -1), seek(f) { if (on) { const nw = pz >= 0 ? pz : performance.now(); t0 = nw - f * DUR; last = nw; } } };   // DEMO_SCRUB_702
         })();
         ctx.shared.gatesOrbit = gatesOrbit;   // GATES_DEMO_451: the demonstration's place starts it
@@ -2693,7 +2693,7 @@
         opRow({   // LIMBS_ORDER_800 (יוני, 29.12.2026, 21:53: ״יש בכך מח׳״): ctx.shared.tamid.setLimb (55-tamid.js); אותו מתג שבכרטיס של עבודת הבוקר
           id: "sh_limbs", short: "סדר אברי התמיד — חמש שיטות", cardFly: true,
           cap: "סדר הקרבת אברי התמיד",
-          refs: [["משנה יומא ב, ג", { book: 107, index: 586 }], ["יומא כה:", { book: 107, index: 600 }], ["רש״י יומא כה:", { book: 2157, index: 917 }], ["ברטנורא יומא ב, ג", { book: 582, index: 72 }], ["רמב״ם תמידין ומוספין ד, ו", { book: 344, index: 60 }]],
+          refs: [["משנה יומא ב, ג", { book: 55, index: 13 }], ["יומא כה:", { book: 107, index: 600 }], ["רש״י יומא כה:", { book: 2157, index: 917 }], ["ברטנורא יומא ב, ג", { book: 582, index: 72 }], ["רמב״ם תמידין ומוספין ד, ו", { book: 344, index: 60 }]],
           options: [
             ["o0", "תנא קמא — הטוב והיפה קודם", "**המשנה** (יומא ב, ג): ״הראש והרגל, ושתי הידים, העוקץ והרגל, והחזה והגרה, ושתי הדפנות, והקרבים. והסלת, והחביתין, והיין. שלשה עשר כהנים זכו בו״.\n**הברטנורא** שם: ״תנא קמא סבר הטוב והיפה קרב תחלה״. וכסדר הזה כתב **הרמב״ם** (תמידין ומוספין ד, ו).\n\nבמודל (ברירת המחדל): בפייס השני עומד מעל כל זוכה מספרו, אחד עד שלושה עשר; ובסדר הזה הולכים אל הכבש, ובסדר הזה האברים עולים למזבח."],
             ["o1", "בן עזאי — דרך הלוכו", "**בן עזאי** (יומא כה.): ״דרך הלוכו היה קרב״. והברייתא (כה:): ״כיצד דרך הלוכו? הראש והרגל, החזה והגרה, ושתי ידים, ושתי דפנות, העוקץ והרגל״.\n**רש״י**: ״של צד הראש קודמין הקודם קודם״. **הברטנורא**: ״ואין הלכה כבן עזאי״."],
