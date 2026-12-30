@@ -41,16 +41,6 @@
     const lm = add(new InstancedMesh(tm_vineLeafG(), two, LF.length), "goldVineLeaves"); LF.forEach(([a, b, c, s, q], i) => { E.set((h(q + 1) - 0.5) * 0.9 - 0.15, Math.PI / 2 + (h(q + 2) - 0.5) * 1.5, (h(q + 3) - 0.5) * 1.5, "YXZ"); lm.setMatrixAt(i, M4.compose(V.set(a + 0.05, b, c), Q.setFromEuler(E), S.setScalar(s))); });
     const gm = add(new InstancedMesh(new SphereGeometry(1, 9, 7).scale(1, 1.18, 1), o.mat, GR.length), "goldVineGrapes"); Q.identity(); GR.forEach(([a, b, c, r], i) => gm.setMatrixAt(i, M4.compose(V.set(a, b, c), Q, S.setScalar(r)))); return { leaves: LF.length, grapes: GR.length };
   }
-  // ערמת אפר עגולה: רדיוס R, גובה H, כיפה כמו שהייתה (״תפוח״) - פניה אינן חלקות, ולרגליה אפר שגלש; ועליה רסיסי פחם. ← גאומטריה עם צבעי קודקודים
-  function tm_ashHeapG(R, H, seed, chips) {
-    const nA = 96, nR = 26, P = [], U = [], C = [], I = [], N3 = (x, y, z) => Math.sin(x * 1.9 + seed + 1.3 * Math.sin(z * 1.4)) * 0.5 + Math.sin(z * 2.7 + 1.1 * Math.sin(x * 2.2 + y)) * 0.3 + Math.sin(x * 5.3 + z * 4.1 + y * 3) * 0.14 + Math.sin(x * 9.7 - z * 8.3) * 0.07;
-    const at = (a, t) => { const p = Math.min(1, t) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), ex = Math.max(0, t - 1), r0 = R * Math.sin(p) + ex * R * (0.55 + 0.3 * Math.sin(a * 5 + seed) + 0.2 * Math.sin(a * 11)), y0 = H * Math.cos(p), k = N3(c * r0, y0, s * r0), w = Math.sin(p) * 0.6 + 0.4, d = 0.085 * k * w * (t > 1 ? 0.3 : 1); return [c * r0 * (1 + d / R), Math.max(0.012, y0 * (1 + 0.02 * k) + d * Math.cos(p) + (t > 1 ? 0.05 * (1 - ex * 5) : 0.05 * tm_sm(0.9, 1, t))), s * r0 * (1 + d / R), k]; };
-    for (let j = 0; j <= nR; j++) for (let i = 0; i <= nA; i++) { const t = 0.0001 + 1.18 * j / nR, a = i / nA * 6.28318, q = at(a, t); P.push(q[0], q[1], q[2]); U.push(i / nA, 1 - j / nR); const b = 0.92 + 0.3 * q[3] + (t > 1 ? 0.35 : 0); C.push(b, b, b); }
-    for (let j = 0; j < nR; j++) for (let i = 0; i < nA; i++) { const a = j * (nA + 1) + i, b = a + nA + 1; I.push(a, a + 1, b, a + 1, b + 1, b); }
-    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("uv", new Float32BufferAttribute(U, 2)); g.setAttribute("color", new Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const G = [g];
-    for (let i = 0; i < (chips || 0); i++) { const a = 6.283 * hash(seed + i * 1.7), t = 0.12 + 1.02 * Math.sqrt(hash(seed + i * 2.9)), q = at(a, t), s = 0.05 + 0.13 * Math.pow(hash(i * 3.7 + seed), 2), k = hash(i * 5.9) > 0.35, c = new BoxGeometry(s * (1 + 1.6 * hash(i * 4.4)), s * 0.7, s * (0.7 + 0.6 * hash(i * 6.6))).rotateX(3 * hash(i * 7.1)).rotateY(6 * hash(i * 8.3)).rotateZ(1.2 * hash(i * 9.2)).translate(q[0], q[1] + s * 0.18, q[2]), v = k ? 0.35 + 0.3 * hash(i) : 2.2 + 1.6 * hash(i * 2.2), cc = []; for (let j = 0; j < 24; j++) cc.push(v, v, v * 0.97); c.setAttribute("color", new Float32BufferAttribute(cc, 3)); G.push(c); }
-    return tm_mgI(G);
-  }
   // הנברשת של הילני כמנורה (רש״י, ברטנורא): שרשרת של טבעות, גוף חרוט ומצולע, חישוק מכויר, ושמונה קנים כפופים שבראשם בזיכי הנר (מספרם, הגודל והמקום - כמו שהיו)
   function tm_nivreshet(par, X, Y, Z, H, gold) {
     const G = [], L2 = (p, n) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n || 40); const cat = [];

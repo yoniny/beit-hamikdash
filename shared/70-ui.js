@@ -2280,7 +2280,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         }
         // PANES_702 (shared/frag/panes.js; עד 28.12.2026 - CARD_SIDE_702): ״ליד התמונה״ - הכרטיס הוא טור קבוע משמאל, מן הסרגל העליון ועד למטה; בטלפון, בהליכה ובמצגת - כמו שהיה
         const pm = PANES.mode(), sideOn = !lr && pm === "beside" && !xcard.classList.contains("min");
-        PANES.card = !lr && (pm === "auto" || sideOn);
+        const walk9 = !!(ctx.shared.walkMode && ctx.shared.walkMode.on);
+        PANES.wr = !(tr && tr.width) && walk9; PANES.card = !(tr && tr.width) && (PANES.hid("l") || sideOn);   // PANES_HALF_800: גם בהליכה הכרטיס נסתר לפי ההגדרה, ושם הוא בימין; במצגת - כרגיל
         xcard.classList.toggle("side", sideOn);
         const atLeft = !lr;   // 1.0.1-L: every card at the window's left edge, so that the subject in the middle stays clear; beside the panel only while the presentation's banner (or the walker) holds the left
         xcard.style.left = sideOn ? "0" : atLeft ? "12px" : "";
@@ -2339,7 +2340,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         // WALK_MENU_702 (סריקה C-014, 28.12.2026: בחלון של 900 פיקסלים הכרטיס עמד בהליכה באמצע התמונה, על מה שלפני ההולך): ההכרעה ״כרטיס חייב להיות פתוח במצב הליכה״ נשארת; בחלון צר התפריט נסגר בתחילת ההליכה, והכרטיס
         // עומד במקומו, בימין, והאמצע פנוי. ☰ פותח אותו; ובסוף ההליכה הוא חוזר מעצמו
         const narrowW = (window.innerWidth || 0) < 1180;
-        if (on && !isPhone() && narrowW && xOpen && panel.style.display !== "none" && PANES.mode() !== "auto") { ctx.shared.xcardWalk.menu = true; burger.click(); }
+        if (on && !isPhone() && narrowW && xOpen && panel.style.display !== "none" && !PANES.hid("r")) { ctx.shared.xcardWalk.menu = true; burger.click(); }
         else if (!on && ctx.shared.xcardWalk.menu) { ctx.shared.xcardWalk.menu = false; if (panel.style.display === "none") burger.click(); }
         ctx.shared.xcardPlace();
         // WALK_CARD_OPEN_603 (יוני, 14.12.2026: ״כרטיס חייב להיות פתוח במצב הליכה - ולפחות בבית המוקד היא לא. תבדוק רוחבית״): במחשב
@@ -2382,8 +2383,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         xBody.scrollTop = 0;
         xRefs.scrollTop = 0;
         placeXCard();
-        PANES.peek();   // PANES_702: כשהכרטיס נסתר בצד - כרטיס חדש מוצג חמש שניות
+        if (xAuto) PANES.mark(); else { PANES.peek(); if (ctx.shared.walkMode && ctx.shared.walkMode.on && typeof ctx.shared.walkerAt === "function") ctx.shared.walkCardHold = ctx.shared.walkerAt(); }   // PANES_702: כשהכרטיס נסתר בצד - כרטיס חדש מוצג חמש שניות; WALK_CARD_AUTO_800
       };
+      let xAuto = false;   // WALK_CARD_AUTO_800: הכרטיס נפתח מעצמו, לפי מקומו של ההולך
       xClose.addEventListener("click", (e) => {
         e.stopPropagation();
         xcardClose();
@@ -4054,6 +4056,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         det.appendChild(box);
         if (box.children.length) panel.appendChild(det);   // 1.1.0: a group whose buttons all merged elsewhere is not shown
       }
+      // WALK_CARD_AUTO_800 (יוני, 30.12.2026, 17:16: ״האם יש סיכוי שהכרטיס יתעדכן לפי המיקום שאני נמצא בו?״): הכרטיס של מקום, בלי לזוז אליו. לא באמצע הדגמה או מצגת, ולא כשכרטיס של תווית פתוח
+      ctx.shared.placeCard = (t) => {
+        const it = placeItemByT[t]; if (!it || !(it.more || it.key || it.info)) return false;
+        const tb = document.getElementById("tm-tour-box"); if (tb && tb.style.display !== "none" && tb.getBoundingClientRect().width) return false;
+        if ((xDemo && xOpen && xRuns()) || (card && card.style.display && card.style.display !== "none")) return false;
+        if (xOpen && xTitle.textContent === tm_en(it.t)) return true;
+        const mn = !xOpen && isPhone(); xAuto = true;
+        try { if (it.more) setInfo("__place", uiMergedCard(it), { title: it.t }); else if (it.key) setInfo(it.key, null, { title: it.t }); else setInfo("__place", { text: it.info || "", refs: it.refs || [] }, { title: it.t }); } catch (_) {}
+        xAuto = false; if (mn) setXMin(true); return true;
+      };
       for (const dt of Object.keys(UI_MERGE)) {   // 1.0.1-L (Part 7, U3): the old title leads to the kept button
         const d = placeItemByT[dt];
         if (d && d.mergeInto && placeBtnByT[d.mergeInto.t]) placeBtnByT[dt] = placeBtnByT[d.mergeInto.t];
@@ -4448,6 +4460,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         "הכותל המערבי — הדגשה בצבע צף": "הכותל נצבע לשלושים שניות, לפי השיטה שנבחרה, ונכבה מעצמו.",
         "גוון אבן עתיקה": "החומות והלשכות בגוון חם של אבן ישנה. בלי הסימון — אבן בהירה.",
         "קולות בהדגמות": "הקולות שבהדגמות, וגם ב״יום ולילה״.",
+        "הכרטיס מתחלף לפי המקום, בהליכה": "במצב הליכה: ההסבר של מה שאתה עומד לידו נפתח מעצמו.",
         "התאמה למחשב חלש": "בזמן תנועה, כשהמחשב מתקשה, החדות יורדת מעט. ברגע שעוצרים היא חוזרת במלואה.",
         "איכות גבוהה: צל רך בפינות": "צל רך בפינות, בחיבורים ובתחתית הקירות. במחשב חלש זה עלול להאט את התנועה.",
         "אור חוזר מהקירות (כבד מאוד)": "אור שחוזר מהקירות ומהזהב אל מה שסביבם. במחשב חלש התנועה תאט מאוד.",
@@ -4462,6 +4475,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         "אור חם וקרני שמש": "דלוק: מחוץ לבית אור השמש חם ורך יותר, וסביב השמש נראות קרני אור.\nכבוי: אור יום רגיל.\nבתוך ההיכל האור אינו משתנה בשני המצבים.",
         "איכות גבוהה: צל רך בפינות": "דלוק: בכל פינה, חיבור ותחתית של קיר נוסף צל עדין, והתמונה עמוקה יותר.\nכבוי: בלי הצל הזה, והתנועה מהירה יותר.\nאם התנועה נעשית איטית, כדאי לכבות.",
         "אור חוזר מהקירות (כבד מאוד)": "דלוק: האור פוגע בקירות ובזהב, וחוזר אל מה שסביבם.\nכבוי: אור ישיר בלבד.\nזהו המתג הכבד ביותר. הוא מתאים רק למחשב עם כרטיס מסך חזק.",
+        "הכרטיס מתחלף לפי המקום, בהליכה": "דלוק: במצב הליכה, כשעומדים ליד דבר שתי שניות, ההסבר שלו נפתח מעצמו. כשהכרטיס נסתר בצד, מתחלף רק השם שעל הלשונית.\nכבוי: הכרטיס מתחלף רק כשבוחרים מקום בתפריט או לוחצים על שם במודל.",
         "התאמה למחשב חלש": "דלוק: כשהתנועה נעשית איטית, החדות יורדת מעט כדי שהתנועה תהיה חלקה. ברגע שעוצרים, התמונה חוזרת לחדות מלאה.\nכבוי: חדות מלאה תמיד, גם אם התנועה איטית."
       };
       {
@@ -4665,6 +4679,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         window.addEventListener("focus", syncHQ);
         document.addEventListener("visibilitychange", syncHQ);
       }
+      { let off = false; try { off = localStorage.getItem("tm.walkcard.off") === "1"; } catch (_) {} ctx.shared.walkCardOff = off;   // WALK_CARD_AUTO_800
+        toggleRow("הכרטיס מתחלף לפי המקום, בהליכה", !off, (on) => { ctx.shared.walkCardOff = !on; try { localStorage.setItem("tm.walkcard.off", on ? "0" : "1"); } catch (_) {} }); }
       // ADAPT_702, GPU_702 (יוני, 27.12.2026): מתג ההתאמה למחשב חלש (דלוק; נשמר ב־"tm.adapt.off", מפתח אחד לשני הבתים), ושורה שאומרת איזה רכיב מצייר את התמונה
       if (ctx.shared.gpu) {
         const GP = ctx.shared.gpu; let off = false; try { off = localStorage.getItem("tm.adapt.off") === "1"; } catch (_) {}
@@ -6745,7 +6761,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (compass.style.transform !== sT) compass.style.transform = sT;
             if (bar.style.transform !== sT) bar.style.transform = sT;
             const pn = document.getElementById("tm-panel");
-            const pOn = !!(pn && pn.style.display !== "none" && getComputedStyle(pn).display !== "none") && PANES.mode() !== "auto";   // PANES_702: תפריט נסתר בצד - כאילו אינו
+            const pOn = !!(pn && pn.style.display !== "none" && getComputedStyle(pn).display !== "none") && !PANES.hid("r");   // PANES_702: תפריט נסתר בצד - כאילו אינו
             const pr = pOn ? pn.getBoundingClientRect() : null;
             const right = pr && pr.width > 0 ? pr.left - 10 : W - 10;
             const measuring = bar.classList.contains("measuring");
@@ -7773,8 +7789,6 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         };
         const markSeen = (ver) => {
           lsSet(NEWS_KEY, ver);
-          const nb0 = document.getElementById("tm-news-btn");   // 1.1.0 (the user): the bar's button goes once the news was seen
-          if (nb0 && ver === UI_NEWS.ver) nb0.remove();
           if (inOtz) {
             try {
               Promise.resolve(window.Otzaria.call("storage.set", { key: NEWS_KEY, value: ver })).then((r) => {
@@ -7918,20 +7932,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         };
         setTimeout(tick, 800);
         ctx.ui.news = { items: UI_NEWS.items.slice(), ver: UI_NEWS.ver, show: () => show(UI_NEWS.ver), showSince: (v) => { newsSince = v; show(UI_NEWS.ver); } };   // for the checks (NEWS_SINCE_501: showSince)
-        // 1.1.0: "מה חדש" in the top bar - until the news of this version was seen once (markSeen removes it; the user)
-        if (lsSeen() !== UI_NEWS.ver) {
-          const nb = document.createElement("button");
-          nb.type = "button";
-          nb.id = "tm-news-btn";
-          nb.title = "מה חדש בתוסף, לפי גרסאות";
-          topbarAdd(nb, 50, "news", "מה חדש");
-          nb.addEventListener("click", () => {
-            const open = document.getElementById("tm-news");
-            if (open) { open.remove(); return; }
-            newsSince = null;
-            show(UI_NEWS.ver);
-          });
-        }
+        // NEWS_SET_ONLY_800 (יוני, 30.12.2026, 16:54, על הכפתור ״מה חדש״ שבסרגל העליון: ״למה זה עדיין בסרגל ולא בהגדרות בלבד?״): יצא מן הסרגל. הוא נשאר שם מ־1.1.0, עד שהרשימה נראתה
+        // פעם אחת - ובאוצריא, כשרק האחסון שלה זכר שנראתה, לא נעלם כלל. הרשימה נפתחת מעצמה פעם אחת אחרי עדכון, ואחר כך - רק מן הכפתור שבחלון ״הגדרות״
       }
     } catch (e) {
       if (typeof console !== "undefined") console.error("[ui.js]", e);

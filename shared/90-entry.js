@@ -718,7 +718,7 @@
     const B = ent_solBox || (ent_solBox = { m: new Map(), box: new Box3() }); B.box.min.set(ent_wm.x - 56, -1e5, ent_wm.z - 56); B.box.max.set(ent_wm.x + 56, 1e5, ent_wm.z + 56);
     ent_solN = Number.isFinite(ent_wm.x + ent_wm.z) ? B : null;
   }
-  var WALK_VESSEL = /^(?:yam$|mechon|kiyor(?:BaseBlock|Crane|Ken|Laver)|slaughter(?:Layout|Tables|Pillars)|rampTables|ulamTable|ulam-table|sanhedrinSeat|woodPiles|sack$|salt(?:Heap|Sack)|kohenBed|(?:king|pharaoh)(?:Bed|Couch|Chest|Chair|Furniture)|throne)/;
+  var WALK_VESSEL = /^(?:yam$|mechon|kiyor(?:BaseBlock|Crane|Ken|Laver)|slaughter(?:Layout|Tables|Pillars)|rampTables|ulamTable|ulam-table|sanhedrinSeat|woodPiles|sack$|salt(?:Heap|Sack)|kohenBed|(?:king|pharaoh)(?:Bed|Couch|Chest|Chair|Furniture)|throne(?:Seats$|Back|Fittings|Dragon|Sceptre|Menorah|Ark|Pillar))/;   // THRONE_WALK_800: על הכסא עצמו - המעלות והמושב - עולים; על כסאות הזקנים, הגב והכלים - לא
   function ent_solidsAll(withCut) {
     const now = performance.now();
     if (now - ent_sol.t > 1000 || now < ent_sol.t) {   // CLOCK_BACK_800
@@ -1590,7 +1590,7 @@
     // KOHEN_ZONE_603 (יוני, 14.12.2026: ״יש סיכוי שהדמות תשתנה מכהן לאדם רגיל כשהיא יוצאת מן העזרה?״; ״שערי העזרה, ב1: חצר פנימית״):
     // שתי דמויות בתוך ההולך - בבגדים לבנים בתוך העזרה (בבית ראשון - החצר הפנימית), ואדם רגיל בבגד חום מחוצה לה. ההחלפה - ent_walkerZone
     const gK = new Group(), gP = new Group(); gK.name = "tm-walker-in"; gP.name = "tm-walker-out"; gP.visible = false; g.add(gK, gP);
-    try { if (typeof tm_people === "function") { tm_people(ctx).crowd(gK, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "tm-walker-levi", maxLv: 0 }); tm_people(ctx).crowd(gP, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 2, exact: true, armsDown: true, name: "tm-walker-man", maxLv: 0 }); levi = gK.children.length ? g : null; ent_wm.figIn = gK; ent_wm.figOut = gP; } } catch (e) { console.warn("[walk] the Levite figure:", e && e.message); levi = null; }
+    try { if (typeof tm_people === "function") { tm_people(ctx).crowd(gK, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, armsDown: true, name: "tm-walker-levi", maxLv: 0 }); tm_people(ctx).crowd(gP, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "worker", robe: 0x6e5034, tone: () => 2, exact: true, armsDown: true, name: "tm-walker-man", maxLv: 0 }); levi = gK.children.length ? g : null; ent_wm.figIn = gK; ent_wm.figOut = gP; ent_wm.gait = typeof tm_walkGait === "function" ? tm_walkGait([gK, gP]) : null; } } catch (e) { console.warn("[walk] the Levite figure:", e && e.message); levi = null; }
     if (levi) {
       const cone = new Mesh(new ConeGeometry(1.15, 4.2, 24, 1, true), new MeshBasicMaterial({ color: 0xffd25a, transparent: true, opacity: 0.16, depthWrite: false, side: DoubleSide }));
       cone.geometry.translate(0, -2.1, 0); cone.geometry.rotateX(-Math.PI / 2); cone.userData.noPick = true; cone.renderOrder = 6;
@@ -1649,13 +1649,29 @@
     try {
       const ui = ctx && ctx.ui, FP = (ctx && ctx.shared && ctx.shared.flyPoints) || {};
       for (const p of (ui && typeof ui.places === "function" ? ui.places() : [])) {
-        if (!p || !p.title || /הדגמה|^מבט כללי|מבט מלמעלה|מבחוץ|שיפוע|סיבוב/.test(p.title)) continue;   // (מבטים, ולא מקומות)
+        if (!p || !p.title || /הדגמה|הדגמת|^מבט כללי|מבט מלמעלה|מבחוץ|שיפוע|סיבוב|^מידות |מדידת/.test(p.title) || /^השלמות|^הדגמות/.test(String(p.group || ""))) continue;   // (מבטים, ולא מקומות)
         let t = null;
         try { const it = p.item || {}; t = typeof it.tg === "function" ? it.tg() : it.tg; if (!t && p.fp) { const f = typeof p.fp === "string" ? FP[p.fp] : p.fp; t = f && f.target; } if (!t && p.view && FP[p.view]) t = FP[p.view].target; } catch (_) {}
-        if (Array.isArray(t) && t.length >= 3 && t.every((v) => Number.isFinite(+v))) out.push({ title: p.title, x: +t[0], y: +t[1], z: +t[2] });
+        if (Array.isArray(t) && t.length >= 3 && t.every((v) => Number.isFinite(+v))) { const it = p.item || {}; out.push({ title: p.title, x: +t[0], y: +t[1], z: +t[2], card: !!(it.more || it.key || it.info) }); }
       }
     } catch (_) {}
     return (ent_wm.wherePl = out);
+  }
+  // WALK_CARD_AUTO_800 (יוני, 30.12.2026, 17:16: ״שבכל מקום... שאני נמצא, הוא יזהה את המיקום, יפתח את הכרטיס הרלוונטי, אפילו כל אלמנט, אם אני נמצא על הכבש, יפתח את הכרטיס על המזבח״; 17:18, על זמן ההתייצבות: ״2 שנ׳״):
+  // המקום הקרוב אליו (עד שלושים אמה, ובגובה שלו) שיש לו הסבר. שתי שניות אצל אותו מקום - והכרטיס שלו נפתח. כרטיס שהוא פתח בעצמו, או שהיה פתוח בתחילת ההליכה - נשאר עד שהתרחק עשר אמות.
+  // כבש, מזבח ושאר דברים רחבים: ctx.shared.walkZones של כל בית - [x0, x1, z0, z1, y0, y1, שם המקום, low]; low - רק כשאין שום מקום בתוך שלושים אמה. הראשון שמתאים - הוא
+  function ent_walkZone(low) {
+    const S = ctx.shared, W = ent_wm, wp = typeof S.warpP === "function" ? S.warpP : null;
+    for (const z of S.walkZones || []) { if (!!z[7] !== low) continue; const a = wp ? wp([z[0], 0, z[2]]) : [z[0], 0, z[2]], b = wp ? wp([z[1], 0, z[3]]) : [z[1], 0, z[3]]; if (W.x >= a[0] && W.x <= b[0] && W.z >= a[2] && W.z <= b[2] && W.fy >= z[4] && W.fy <= z[5]) return z[6]; }
+    return "";
+  }
+  const ent_wc = { t: "", at: 0 };
+  function ent_walkCard(Q) {
+    const S = ctx.shared, W = ent_wm, now = performance.now(), H = S.walkCardHold; if (S.walkCardOff || typeof S.placeCard !== "function") return;
+    if (H) { if (Math.hypot(W.x - H[0], W.z - H[2]) < 10 && Math.abs(W.fy - H[1]) < 6) { ent_wc.t = ""; return; } S.walkCardHold = null; }
+    let t = ent_walkZone(false); if (!t) { const q = Q.find((v) => v.h <= 30 && v.p.card); t = q ? q.p.title : ent_walkZone(true); }
+    if (t !== ent_wc.t) { ent_wc.t = t; ent_wc.at = now; return; }
+    if (t && now - ent_wc.at >= 2000) S.placeCard(t);
   }
   function ent_walkWhere(on) {
     let el = ent_wm.whereEl;
@@ -1707,11 +1723,17 @@
     const tick = () => {
       const here = el.querySelector("#tm-walk-here"), P = ent_walkWherePlaces();
       if (ent_wm.cityPaint) ent_wm.cityPaint();   // CITY_SWITCH_702
-      let best = null, bd = Infinity;
       // WHERE_LEVEL_800: מקום שגבוה מראשו או נמוך מרגליו הרבה (התאים והעלייה שמעל ההיכל, כשהוא עומד ליד הפרוכת) - נחשב רחוק יותר
-      for (const p of P) { const d = Math.hypot(p.x - ent_wm.x, p.z - ent_wm.z, 1.5 * Math.max(0, Math.abs(p.y - ent_wm.fy) - 8)); if (d < bd) { bd = d; best = p; } }
-      if (best) bd = Math.hypot(best.x - ent_wm.x, best.z - ent_wm.z);
-      if (here) here.textContent = best ? (bd <= 30 ? "אתה ליד: " : "בדרך אל: ") + best.title : "";
+      // WHERE_FACE_800 (יוני, 30.12.2026, 17:03, כשהלך מזרחה אל העצים והתיבה כתבה ״בדרך אל: אמת המים — היציאה״: ״בכלל לא מזהה את הכיוון שאתה נמצא בו״): ״בדרך אל״ - רק מה שלפניו (עד 35 מעלות מכיוון
+      // פניו), עם המרחק; ואם אין לפניו דבר - הקרוב אליו, ובאיזה צד הוא. ובראש הרשימה ״התחל ללכת מ…״ - חמשת המקומות הקרובים, כל אחד עם הצד והמרחק
+      const fx = Math.sin(ent_wm.yaw), fz = Math.cos(ent_wm.yaw), Q = P.map((p) => { const dx = p.x - ent_wm.x, dz = p.z - ent_wm.z, h = Math.hypot(dx, dz), c = h > 1e-3 ? (dx * fx + dz * fz) / h : 1, r = dz * fx - dx * fz; return { p, h, d: Math.hypot(h, 1.5 * Math.max(0, Math.abs(p.y - ent_wm.fy) - 8)), c, side: c > 0.7 ? "לפניך" : c < -0.7 ? "מאחוריך" : r > 0 ? "מימינך" : "משמאלך" }; }).sort((u, v) => u.d - v.d);
+      const T = (t) => tm_en(t), far = (q) => T("כ־") + Math.round(q.h / 10) * 10 + " " + T("אמה");
+      const near = Q[0] && Q[0].h <= 30 ? Q[0] : null, ahead = near ? null : Q.filter((q) => q.c > 0.82 && q.h < 1600).sort((u, v) => u.d * (1.6 - u.c * 0.6) - v.d * (1.6 - v.c * 0.6))[0];
+      try { ent_walkCard(Q); } catch (_) {}
+      if (here) { here.classList.add("tm-no-en"); const zt = ent_walkZone(false); here.textContent = zt || near ? T("אתה ליד:") + " " + T(zt || near.p.title) : ahead ? T("בדרך אל:") + " " + T(ahead.p.title) + " · " + far(ahead) : Q[0] ? T("הקרוב אליך:") + " " + T(Q[0].p.title) + " · " + T(Q[0].side) + ", " + far(Q[0]) : ""; }
+      { const sel = el.querySelector("#tm-walk-from"), k = Math.round(ent_wm.x / 12) + "," + Math.round(ent_wm.z / 12) + "," + Math.round(ent_wm.yaw / 0.4);
+        if (sel && document.activeElement !== sel && ent_wm.whereK !== k) { ent_wm.whereK = k; let g = sel.querySelector("optgroup.near"); if (!g) { g = document.createElement("optgroup"); g.className = "near tm-no-en"; g.label = T("הקרובים אליך"); sel.insertBefore(g, sel.options[0] ? sel.options[0].nextSibling : null); }
+          g.textContent = ""; const seen = new Set(); for (const q of Q) { if (g.children.length >= 5) break; if (seen.has(q.p.title)) continue; seen.add(q.p.title); const o = document.createElement("option"); o.value = q.p.title; o.textContent = T(q.p.title) + " — " + T(q.side) + ", " + far(q); g.appendChild(o); } sel.selectedIndex = 0; } }
       // (יוני, 14.12.2026: ״אם התחלתי ללכת זה כן נעלם?... שלא יישאר כל הזמן״): בזמן ההליכה התיבה נעלמת, וחוזרת כשהוא עומד ארבע שניות
       { const now = performance.now(), mv = Math.hypot(ent_wm.x - (ent_wm.whereX == null ? ent_wm.x : ent_wm.whereX), ent_wm.z - (ent_wm.whereZ == null ? ent_wm.z : ent_wm.whereZ));
         ent_wm.whereX = ent_wm.x; ent_wm.whereZ = ent_wm.z;
@@ -1722,6 +1744,7 @@
       el.style.top = ((r && r.height ? r.bottom : 56) + 6).toFixed(0) + "px";
     };
     ent_wm.whereMoved = 0; ent_wm.whereX = null; ent_wm.whereZ = null;
+    ent_wc.t = ""; ctx.shared.walkCardHold = [ent_wm.x, ent_wm.fy, ent_wm.z];   // WALK_CARD_AUTO_800
     tick(); ent_wm.whereT = setInterval(tick, 500);
   }
   function ent_walkerPip(on) {   // the small picture's frame and its button (the picture itself is drawn by ent_renderFrame)
@@ -1767,6 +1790,11 @@
       // WALK_LEVEL_480: the straightening button, in the pad's free corner (top, beside ▲): an eye over a level double arrow (no glyph
       // of a font - the same in every system); pressed (or Home) it is solid gold for a moment, as an "on" button of palette ב
       const lv = ent_wm.levelEl = mk("", 3, 1, "ישור המבט (Home)", () => { ent_walkerStraighten(); }, () => {});
+      // WALK_LEAP_800: ״דילוג״, בפינה הפנויה שמשמאל ל־▲
+      const lb = mk("", 1, 1, "דילוג (J): ריצה מהירה של עד שלוש מאות אמה, לכיוון שפניו אליו. הוא נעצר לפני קיר, בית או שפה. לחיצה נוספת ממשיכה הלאה.", () => { ent_walkLeap(); }, () => {});
+      lb.id = "tm-walk-leap"; lb.setAttribute("aria-label", "דילוג"); lb.style.padding = "0"; lb.style.display = "flex"; lb.style.flexDirection = "column"; lb.style.alignItems = "center"; lb.style.justifyContent = "center"; lb.style.gap = "1px";
+      lb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M6 12l6-6 6 6M6 19l6-6 6 6"/></svg>';
+      { const t = document.createElement("span"); t.textContent = "דילוג"; t.style.cssText = "font:600 10px/1 sans-serif;pointer-events:none"; lb.appendChild(t); }
       lv.id = "tm-walk-level";
       lv.setAttribute("aria-label", "ישור המבט");
       lv.style.padding = "0"; lv.style.display = "flex"; lv.style.alignItems = "center"; lv.style.justifyContent = "center";
@@ -2745,14 +2773,46 @@
   }
   // WALK_HOLY_800 (יוני, 30.12.2026, 01:12: ״תחסום שלא יוכל במצב הליכה לדלג מעל מזבח הזהב״): בהיכל ובקודש הקדשים, בשני הבתים, אין עולים על כלי ואין מדלגים מעליו - לא על מזבח הזהב, לא על
   // השולחן ולא על הארון. הוא נעצר לפניו, ומקיף אותו
+  // WALK_LEAP_800 (יוני, 30.12.2026, 17:03, מן העמק שממזרח להר הבית: ״אם אני פה, אני רוצה לדלג עד העצים. זה מצוי בעיקר במרחבים. אולי תעשה איזה כפתור דילוג של קפיצה של כמה מאות אמות״):
+  // הכפתור ״דילוג״ שליד החצים (או J): ריצה מהירה של עד שלוש מאות אמה לכיוון שפניו אליו - ולא העלמה מכאן והופעה שם, כדי שרואים לאן הגיעו. אותה בדיקה של קירות, שפות ומדרגות כמו בהליכה
+  // (ent_walkerMove), ולכן הוא נעצר לפני כותל, בית או תהום, וגם בכל שער. לחיצה נוספת באמצע מוסיפה עוד שלוש מאות; תחת גג - ארבעים. המידות והמהירות - בחירת מודל
+  var WALK_LEAP = 300, WALK_LEAP_V = 170, WALK_LEAP_A = 260;
+  function ent_walkLeapUnder() { const W = ent_wm, ray = W.lpRay || (W.lpRay = new Raycaster()); ray.camera = camera; ray.set(new Vector3(W.x, W.fy + W.eye + 0.4, W.z), new Vector3(0, 1, 0)); ray.near = 0; ray.far = 90; try { return !!ent_intersect.first(ray, ent_solids("floor")); } catch (_) { return false; } }   // תחת גג, או תחת שער
+  function ent_walkLeap() {
+    const W = ent_wm; if (!W.on || W.hop || W.rail || flyAnim || ent_load.loading) return;
+    const o = W.leap, inn = ent_walkLeapUnder(); W.leap = { left: Math.min(900, (o ? o.left : 0) + (inn ? 40 : WALK_LEAP)), v: o ? o.v : 0, inn }; ent_idleMark(); if (ctx && ctx.requestRender) ctx.requestRender();
+  }
+  // הצעד של תמונה אחת, בקטעים של עד שתי אמות וחצי. נעצר לפני כל קיר ושפה, ובכל שער ופתח (כשמגיע מן הפתוח אל תחת גג); רק אבן או עץ בודדים - עוקף מן הצד
+  function ent_walkLeapGo(lp, want) {
+    const W = ent_wm, f = ent_walkerDir(new Vector3(), 0); let sum = 0; W.pushT = 0;
+    const step = (dx, dz) => { const d = new Vector3(dx, 0, dz); for (const r7 of ctx.shared.walkRail || []) r7.wall(W.x, W.z, W.fy, d); return ent_walkerMove(d); };
+    for (let go = Math.min(want, lp.left), n = Math.max(1, Math.ceil(go / 2.5)), i = 0; i < n; i++) {
+      const l = go / n, m = step(f.x * l, f.z * l); sum += m; lp.left -= Math.max(m, 0.01);
+      if (m < l * 0.6 && !ent_walkLeapPass(lp, f, step)) { W.leap = null; break; }
+      if (lp.left <= 0.05 || (!lp.inn && ent_walkLeapUnder())) { W.leap = null; break; }
+    }
+    return sum;
+  }
+  function ent_walkLeapPass(lp, f, step) {   // האם מה שעצר אותו קטן (אבן, גזע) - ואז צעד הצדה, וקדימה
+    const W = ent_wm, ray = W.lpRay || (W.lpRay = new Raycaster()); let h = null;
+    try { ray.camera = camera; for (const y of [1.3, 0.8, 2.2]) for (const o of [0, 0.7, -0.7]) { ray.set(new Vector3(W.x - f.z * o, W.fy + y, W.z + f.x * o), f); ray.near = 0; ray.far = 3.5; h = h || ent_intersect.first(ray, ent_solids("floor")); } } catch (_) { return false; }
+    if (!h || !h.object) return false; const o = h.object, g = o.geometry; if (g && !g.boundingSphere) g.computeBoundingSphere();
+    if (!(o.isInstancedMesh || (g && g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < 7))) return false;
+    const x0 = W.x, z0 = W.z, y0 = W.fy;
+    for (const s of [2.2, -2.2, 4.5, -4.5]) { if (step(-f.z * s, f.x * s) > Math.abs(s) * 0.8 && step(f.x * 5, f.z * 5) > 4) { lp.v = Math.min(lp.v, 60); return true; } W.x = x0; W.z = z0; W.fy = y0; }
+    return false;
+  }
   function ent_walkerHoly() { const W = ent_wm; return W.x > -66 && W.x < -3 && Math.abs(W.z) < 10.4 && W.fy > 10 && W.fy < 32; }
   function ent_walkerStep() {   // every frame in walk mode (the animation loop, in place of ent_walkStep and the controls)
     const W = ent_wm, K = ent_walk, now = performance.now(), dt = Math.min(WALK_DT_MAX, ent_view.dt) / 1000;
     if (flyAnim || ent_load.loading) return;
     ent_walkerZone();
-    const fwd = (K.fwd || now < K.fwdTo ? 1 : 0) - (K.back || now < K.backTo ? 1 : 0), side = (K.right ? 1 : 0) - (K.left ? 1 : 0), turn = (W.turnR ? 1 : 0) - (W.turnL ? 1 : 0);
+    const side = (K.right ? 1 : 0) - (K.left ? 1 : 0), turn = (W.turnR ? 1 : 0) - (W.turnL ? 1 : 0);
+    if (W.leap && (K.back || now < K.backTo || side || W.hop || W.rail)) W.leap = null;   // WALK_LEAP_800: מקש אחר עוצר את הדילוג
+    const lp = W.leap, fwd = lp ? 1 : (K.fwd || now < K.fwdTo ? 1 : 0) - (K.back || now < K.backTo ? 1 : 0);
     if (turn) W.yaw -= turn * 1.9 * dt;
-    const pace = W.run ? WALK_RUN : WALK_PACE;
+    if (lp) { lp.v = Math.max(14, Math.min(lp.inn ? 50 : WALK_LEAP_V, lp.v + WALK_LEAP_A * dt, Math.sqrt(2 * WALK_LEAP_A * Math.max(0, lp.left)) + 5)); ent_idleMark(); }
+    const pace = lp ? Math.min(lp.v, lp.left / Math.max(dt, 1e-3) + 0.5) : W.run ? WALK_RUN : WALK_PACE;
     let moved = 0;
     if (!(fwd || side)) { W.pushT = 0; if (!W.hop) ent_walkerEdge(false, 0, 0, false, 0); }   // WALK_CLIMB_472; WALK_EDGE_702
     // WALK_RAIL_800: דרך קבועה שהבית נותן (ctx.shared.walkRail - בין שתי הפרוכות): כל עוד הוא בה, היא קובעת את מקומו ואת פניו, והמבט - ent_walkerRailCam
@@ -2763,6 +2823,7 @@
     }
     if (W.rail) { const r7 = W.rail, y = (W.x = r7.x, W.z = r7.z, ent_walkerFloor(r7.x, r7.z, W.fy + WALK_UP)); if (Number.isFinite(y) && Math.abs(y - W.fy) < 1.5) W.fy = y; W.yaw = r7.yaw; W.pushT = 0; moved = r7.moved; }
     else if (W.hop) moved = ent_walkerHopStep(dt);   // WALK_HOP_212: a hop under way carries him (the keys wait)
+    else if (lp) moved = ent_walkLeapGo(lp, pace * dt);   // WALK_LEAP_800
     else if (fwd || side) {
       const f = ent_walkerDir(ent_wv.a, 0), r = ent_wv.b.set(-f.z, 0, f.x);
       const d = ent_wv.c.set(f.x * fwd + r.x * side, 0, f.z * fwd + r.z * side);
@@ -2802,7 +2863,13 @@
       W.walked += moved;
       const sw = moved > 1e-5 ? Math.sin(W.walked * 2.6) * 0.5 : 0;
       if (W.legs && W.legs.length === 2) { W.legs[0].rotation.x = sw; W.legs[1].rotation.x = -sw; W.arms[0].rotation.x = -sw * 0.7; W.arms[1].rotation.x = sw * 0.7; g.rotation.z = 0; }
-      else g.rotation.z = sw * 0.04;   // WALKER_LEVI_471: one figure - a slight sway from side to side with each step
+      else if (W.gait) {   // WALK_GAIT_800: פוסע. פסיעה לכל 2.6 אמות (ובריצה יותר), ולא יותר משלוש וחצי בשנייה; כשעומד - הרגליים נעמדות; כשרק מסתובב - פסיעות קטנות במקום
+        const rn = Math.max(0, Math.min(1, (dt > 0 ? moved / dt : 0) / 7 - 1.45)), go = moved > 1e-5 ? 1 : turn ? 0.32 : 0, ms = dt * 1000;
+        W.gA = (W.gA || 0) + (go - (W.gA || 0)) * (1 - Math.exp(-ms / (go ? 80 : 120))); W.gR = (W.gR || 0) + (rn - (W.gR || 0)) * (1 - Math.exp(-ms / 160));
+        if (go) W.gP = ((W.gP || 0) + (fwd < 0 ? -1 : 1) * (moved > 1e-5 ? Math.min(Math.PI * moved / (2.6 + 1.4 * W.gR), dt * Math.PI * (3.5 + 0.9 * W.gR)) : dt * 7)) % (Math.PI * 2);
+        const ph = W.gP || 0; if (g.visible) W.gait.set(ph, go || W.gA > 0.02 ? W.gA : 0, W.gR);
+        g.position.y -= 0.07 * W.gA * Math.sin(ph) * Math.sin(ph); g.rotation.z = 0.022 * W.gA * Math.sin(ph);
+      } else g.rotation.z = sw * 0.04;   // WALKER_LEVI_471: one figure - a slight sway from side to side with each step
       W.cone.rotation.x = -W.pitch;
     }
     try { ent_walkerDoors(dt); } catch (_) {}   // WALK_DOORS_800
@@ -2835,6 +2902,8 @@
         return [a[0], a[2]].concat(w.walk.slice(2));
       }
     }
+    // THRONE_WALK_800: חדר שההליכה מתחילה בתוכו כשמביטים אליו (ctx.shared.walkRooms: box - x0, x1, z0, z1, y0, y1; at - x, z, כיוון, גובה)
+    for (const r of (ctx && ctx.shared && ctx.shared.walkRooms) || []) { const b = r.box; if (q.x > b[0] && q.x < b[1] && q.z > b[2] && q.z < b[3] && q.y > b[4] && q.y < b[5]) return r.at; }
     return null;
   }
   // WALK_START_483 (the City of David, now that its houses are the walker's - WALK_CITY_483, WALK_BARRIER_483): the walk began under the
@@ -2874,6 +2943,7 @@
     // וההליכה שזה עתה נדלקה נכבתה מיד, וצריך היה ללחוץ שוב. עכשיו זה נבדק מחדש ברגע ההדלקה
     if (on) { try { ent_idle.busyAt = -1e9; ent_idle.busy = false; } catch (_) {} }
     try { ent_walkLeavesBack(); } catch (_) {}   // WALK_LEAF_701
+    ent_wm.leap = null; ent_wm.gA = ent_wm.gR = 0; if (ent_wm.gait) ent_wm.gait.set(0, 0, 0);   // WALK_LEAP_800, WALK_GAIT_800
     ent_wm.rail = ent_wm.railQ = null; try { for (const r7 of (ctx && ctx.shared && ctx.shared.walkRail) || []) r7.off(); } catch (_) {}   // WALK_RAIL_800
     if (ctx && ctx.shared && !ctx.shared.walkerAt) ctx.shared.walkerAt = () => (ent_wm.on ? [ent_wm.x, ent_wm.fy, ent_wm.z] : null);   // WALK_DOORS_800
     const p = camera.position, q = controls.target;
@@ -3142,6 +3212,7 @@
       if (TURN[e.key]) { ent_wm[TURN[e.key]] = true; e.preventDefault(); return; }
       if (e.key === "v" || e.key === "V" || e.key === "ה") { ent_walkerView(ent_wm.view === "third" ? "first" : "third"); e.preventDefault(); return; }
       if (e.key === "Home") { ent_walkerStraighten(); e.preventDefault(); return; }   // WALK_LEVEL_480
+      if (e.key === "j" || e.key === "J" || e.key === "ח") { if (!e.repeat) ent_walkLeap(); e.preventDefault(); return; }   // WALK_LEAP_800
       if (e.key === "Escape") { ent_walkModeSet(false); e.preventDefault(); e.stopImmediatePropagation(); }   // (Esc ends walk mode, and nothing else)
     }, true);
     window.addEventListener("keyup", (e) => {

@@ -877,7 +877,7 @@
         head.setColorAt(i, c3);
         mSk.setColorAt(i, c3);
         CS[i] = c3.clone();
-        const pal = TONES[o.kind === "student" || o.young ? 3 : (o.tone ? o.tone(i) : 1)], k = big ? 0 : (i * 7 + 3) % hairs.length;
+        const pal = TONES[o.kind === "student" || o.young ? 3 : (o.tone ? o.tone(i) : 1)], k = big ? 0 : o.beard != null ? Math.min(o.beard, hairs.length - 1) : (i * 7 + 3) % hairs.length;   // (o.beard: אורך הזקן - 0 ארוך, 1 בינוני, 2 קצר)
         c3.setHex(big ? TONES[0][2] : pal[Math.floor(rnd() * pal.length)]);
         hairs[k].setMatrixAt(cnt[k], m4);
         hairs[k].setColorAt(cnt[k], c3);

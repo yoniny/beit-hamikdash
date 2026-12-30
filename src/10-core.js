@@ -512,6 +512,7 @@
   //@@include city-kit
   //@@include house-open
   //@@include walk-hull
+  //@@include walk-gait
   //@@include walk-curtain
   //@@include tent-kit
   //@@include rock-kit
@@ -525,6 +526,7 @@
   //@@include tree-kit
   //@@include king-garden
   //@@include char-log
+  //@@include ash-heap
   //@@include water
   //@@include ember
   var M = {

@@ -3086,6 +3086,14 @@
     // 1.9.1 (the user: "גם תצוגת המזבח לא תיקנת"): from the east and above, the whole altar and its ramp, over the court's east wall and
     // clear of the chambers on the south (the old view stood south of the court and the chambers hid the ramp); the place's shift is added below
     ctx2.shared.flyPoints.mizbeach = { pos: [108, 72, 45.5], target: [52, 17, 11.5] };
+    // WALK_CARD_AUTO_800 (90-entry.js, ent_walkZone): באיזה מקום הוא נמצא - לדברים הרחבים; הקטנים קודם. [x0, x1, z0, z1, y0, y1, שם המקום, low]
+    ctx2.shared.walkZones = [
+      [-70, -48, -10, 10, 21, 25, "קודש הקדשים ואבן השתייה"], [-48.5, -43.5, -10, 10, 21, 25, "שתי הפרוכות — בין הקודש לקודש הקדשים"], [-43.5, -33, 3, 10, 21, 25, "המנורה"], [-43.5, -33, -10, -3, 21, 25, "שלחן לחם הפנים"], [-36, -27, -3, 3, 21, 25, "מזבח הזהב"],
+      [-43.5, -5, -10, 10, 21, 25, "הקודש"], [-5, 1.5, -10, 10, 21, 25, "השער הגדול — ארבע הדלתות"], [1.5, 7, -4.5, 4.5, 21, 25, "שלחנות האולם — שיש וזהב"], [1.5, 15, -18, 18, 21, 25, "האולם"],
+      [33, 41.5, 26, 34, 15.5, 18, "הכיור"], [38, 73, -10, 58, 16.9, 40, "המזבח"], [15, 38, -20, 20, 15.5, 22.2, "בין האולם ולמזבח"], [40, 67, -39, -16, 15.5, 18, "הטבעות"], [38, 68, -62, -39, 15.5, 18, "בית המטבחים"],
+      [91, 100, -7, 7, 11, 16, "שער ניקנור"], [81, 86.4, -60, 60, 13, 17, "דוכן הלויים"], [86.4, 97, -60, 60, 12, 14.6, "עזרת ישראל"], [97, 112, -22, 22, 5, 14, "חמש עשרה המעלות — כחצי גורן"], [112, 226, -26, 26, 5, 7, "עזרת נשים"],
+      [-146, 354, -170, 330, -4, 8, "הר הבית", true]
+    ];
     // ===== 1.3.0 (the user, after the reviewer's note 4): THE PLACE OF THE ALTAR in the court's 135 amot north-south. The model follows the
     // measures of Middot 5:2 (and Rambam Beit HaBechirah 5:13-16): from the north wall 8 + 4 + 4 + 24 + 8 = 48 to the altar, the altar 32,
     // the ramp 32, and "the rest" 23 to the south wall - the body straddles the house's axis, 19.5 north of it and 12.5 south (ACZ -3.5).

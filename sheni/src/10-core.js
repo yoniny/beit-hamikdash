@@ -519,6 +519,7 @@
   //@@include city-kit
   //@@include house-open
   //@@include walk-hull
+  //@@include walk-gait
   //@@include walk-parochet
   //@@include rock-kit
   //@@include fall-kit
@@ -541,6 +542,7 @@
   //@@include carcass
   //@@include fruit-kit
   //@@include char-log
+  //@@include ash-heap
   //@@include water
   //@@include ember
   //@@include prop-kit

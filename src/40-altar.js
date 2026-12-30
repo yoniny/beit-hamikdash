@@ -998,10 +998,11 @@
         bump.repeat.set(5, 2);
         return new MeshStandardMaterial({ color: 0xffffff, map: tex, bumpMap: bump, bumpScale: 0.3, roughness: 1, metalness: 0 });
       })();
-      const geo = new SphereGeometry(2, 20, 14);
-      geo.scale(1, 0.4, 1);
-      const m = new Mesh(geo, ashMat);
-      m.position.set(ACX, TOP + 0.05, ACZ);
+      // ASH_HEAP_800 (יוני, 30.12.2026, 17:16: ״התפוח בבית ראשון לא עודכן״): אותה ערמה כבבית שני - כיפה של אפר שחור שפניה אינן חלקות, אפר שגלש לרגליה ורסיסי פחם (עד כאן כיפה חלקה ונמוכה, 2 על 0.8).
+      // הרדיוס - כדי שהמערכה הגדולה תיגע בה, כמקודם (״וראשי הגזרים הפנימיים היו נוגעין בדשן שבאמצע המזבח״); היחס בין הגובה לרוחב - כבבית שני
+      const geo = tm_ashHeapG(2.3, 1.55, 5.1, 120); ashMat.vertexColors = true; ashMat.map.repeat.set(3, 1.2); ashMat.bumpMap.repeat.set(3, 1.2); ashMat.bumpScale = 0.5;
+      const m = new Mesh(geo, ashMat); m.name = "ashHeap";
+      m.position.set(ACX, TOP, ACZ);
       m.castShadow = m.receiveShadow = true;
       g.add(m);
       // DESHEN_PLACE_503 (יוני, 13.12.2026, 15:25: ״לא יכול להיות ערמת דשן ליד הכבש כי הרי כתוב שהי נבלע הדשן תעשה רק ריבוע עם שלט מקום הדשן״ - בלי ערמה קבועה; קודם: ״תוסיף מודל דשן בשתי הבתים ותראה גם ריבוע שיציג את מקום הדשן״): מקום הדשן שבמזרח הכבש.
@@ -1038,6 +1039,14 @@
     );
     ctx.shared.flyPoints = ctx.shared.flyPoints || {};
     ctx.shared.flyPoints.mizbeach = { pos: [115, 52, 72], target: [ACX, TOP, ACZ] };
+    // WALK_CARD_AUTO_800 (90-entry.js, ent_walkZone): באיזה מקום הוא נמצא - לדברים הרחבים; הקטנים קודם. [x0, x1, z0, z1, y0, y1, שם המקום, low]
+    ctx.shared.walkZones = [
+      [-58, -48.5, -5, 5, 11, 17, "הארון ובדיו"], [-66, -45.5, -10, 10, 11, 17, "קודש הקדשים — הדביר"], [-45.5, -41.5, -10, 10, 11, 17, "הפרוכת"], [-41.5, -30, 2.5, 10, 11, 17, "מנורת משה ועשר המנורות"], [-41.5, -30, -10, -2.5, 11, 17, "שלחן משה ועשרה השלחנות"], [-31, -22, -4, 4, 11, 17, "מזבח הזהב"],
+      [-41.5, -3, -10, 10, 11, 17, "ההיכל"], [-3, 2, -10, 10, 11, 17, "פתח ההיכל ודלתותיו"], [2, 20, -12, 12, 11, 17, "האולם ובית החליפות"], [20, 34, -12, 12, 6.8, 12.2, "המעלות אל הבית (האוטם)"],
+      [ACX - 11.5, ACX + 11.5, ACZ - 11.5, ACZ + 45, F + 0.7, F + 14, "מזבח הנחושת"], [34, 43.5, -12, 20, 5.5, 7, "בין האולם ולמזבח"], [36, 78, -46, -27, 5.5, 8, "בית המטבחים"],
+      [157, 175, 561, 581, -12, 0, "כסא שלמה"], [141, 191, 536, 590, -12, 0, "אולם הכסא ואולם המשפט"], [77, 129, 470, 552, -12, 40, "בית יער הלבנון"],
+      [95, 228, -60, 60, 2, 5, "החצר החיצונה (החצר החדשה)", true], [-60, 260, 640, 1000, -60, 40, "עיר דוד", true], [-146, 354, -170, 330, -4, 8, "הר הבית והחצר הגדולה", true]
+    ];
     ctx.shared.flyPoints.mizbeachTop = { pos: [ACX + 0.5, TOP + 44, ACZ + 3], target: [ACX + 0.5, TOP, ACZ + 0.5] };   // 1.3.0: the top from above (the pyres' row); 1.3.2 (the list): straight down, the 28 of R. Yose in the frame too; moves with the altar (FPK below)
     // 1.3.3: the measures' frames (below) from the north-east, above: the north and east sides with their numbers, the top and the height line
     // MEASURES_211: from the side, out of the court, a man's height over the top - the steps' entries are seen (the view the user chose
