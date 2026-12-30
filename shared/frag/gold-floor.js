@@ -56,7 +56,8 @@ vec3 tmGFloor(vec3 P, vec3 N, float rough){ vec3 V = normalize(cameraPosition - 
 		if (P.x < ${f(o.split)}) { s += tmGW1(P, r, a * .8); if (k == 1 || k == 2) o += tmGS1(P, r, a * 1.1); } else { s += tmGW0(P, r, a * .8); if (k == 1 || k == 2) o += tmGS0(P, r, a * 1.1); } }
 	s *= .25; o *= .5; s = o.rgb + (1. - min(o.a, 1.)) * s; float L = dot(s, vec3(.2126, .7152, .0722));
 	vec3 w = textureLod(tmGT, (P.x < ${f(o.split)} ? vec2(${f(RN[1].x + RN[1].pw / 2)}, ${f(RN[1].y + RN[1].ph * 0.4)}) : vec2(${f(RN[0].x + RN[0].pw / 2)}, ${f(RN[0].y + RN[0].ph * 0.4)})) / vec2(${f(AW)}, ${f(AH)}), 6.).rgb;   // בהירות החדר כולו באותה שעה
-	return (.3 * clamp(dot(pow(w, vec3(2.2)), vec3(.2126, .7152, .0722)) / .3, .05, 1.1) + .95 * L) * vec3(1.1, 1., .55) + .4 * (s - vec3(L)); }
+	float f = .36 * clamp(dot(pow(w, vec3(2.2)), vec3(.2126, .7152, .0722)) / .3, .05, 1.1) + .85 * L;   // הבסיס לפי בהירות החדר, ועליו הדבר המשתקף; וככל שכהה יותר - חם יותר (ענבר, ולא זית)
+	return f * mix(vec3(1.26, 1., .42), vec3(1.1, 1., .55), smoothstep(.2, .7, f)) + .4 * (s - vec3(L)); }
 //</gf>
 `;
     const proto = MeshStandardMaterial.prototype;
