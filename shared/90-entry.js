@@ -2952,7 +2952,8 @@
     Object.assign(ent_lift, { up: false, down: false, upTo: 0, downTo: 0, v: 0, pending: 0 });
     Object.assign(ent_walk, { fwd: false, back: false, left: false, right: false, fwdTo: 0, backTo: 0, v: 0, vs: 0 });
     if (on) {
-      if (flyAnim) cam_flyStop();
+      // WALK_FLYEND_800: מי שלוחץ על ״הליכה״ בזמן שהמבט עוד טס אל המקום שבחר - ההליכה מתחילה במקום עצמו, ולא באמצע הדרך אליו
+      if (flyAnim) { camera.position.copy(flyAnim.p1); controls.target.copy(flyAnim.c1); ent_wm.wheeled = false; cam_flyStop(); }
       // where he stands: the floor under the point the view looks at (else under the eye); facing away from the eye
       const v = cam.tmp.copy(q).sub(p); v.y = 0;
       if (v.lengthSq() < 1e-6) v.set(1, 0, 0);

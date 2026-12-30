@@ -155,42 +155,46 @@
     // sparks round the chandelier (Rashi's lamp) or the fan (the Rambam's shamshit) - whichever the row shows - while the feature
     // heleneSparks is on (a place's 15 s). Their number, size and twinkle: model choices.
     {
-      const cv = document.createElement("canvas"); cv.width = cv.height = 64;
-      const c2 = cv.getContext("2d"), gr = c2.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gr.addColorStop(0, "rgba(255,255,235,1)"); gr.addColorStop(0.22, "rgba(255,226,120,0.9)"); gr.addColorStop(1, "rgba(255,190,60,0)");
-      c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64);
-      c2.fillStyle = "rgba(255,255,240,0.95)"; c2.fillRect(30, 2, 4, 60); c2.fillRect(2, 30, 60, 4);   // the star's cross
-      const tx = new CanvasTexture(cv);
-      tx.colorSpace = SRGBColorSpace;
-      const SP = [];
-      const sparks = (parent, cx, cy, cz, rx, ry, rz, n) => {
-        const sg = new Group();
-        sg.visible = false;
-        parent.add(sg);
-        for (let i = 0; i < n; i++) {
-          const m = new SpriteMaterial({ map: tx, color: 0xffffff, transparent: true, depthWrite: false, blending: AdditiveBlending });
-          const sp = new Sprite(m);
-          const a = i * 2.39996, r = 0.35 + 0.65 * ((i * 0.618) % 1);
-          sp.position.set(cx + Math.cos(a) * rx * r, cy + ry * (((i * 0.377) % 1) - 0.5), cz + Math.sin(a) * rz * r);
-          sp.userData = { noPick: true, ph: i * 1.7, f: 2.2 + (i % 5) * 0.55, s: 1.0 + 0.7 * ((i * 0.41) % 1) };
-          sp.renderOrder = 9;
-          sg.add(sp);
+      // SPARKS_800 (יוני, 30.12.2026, 17:07, על תמונת הנברשת: ״אפשר לדייק את הניצוצות?״): עד כאן - עשרים ושישה סימני ״ועוד״ עבים, שכולם מהבהבים יחד. עכשיו, כלשון רש״י ״זהרורית״: נצנוץ - נקודת אור קטנה על הזהב
+      // עצמו, וממנה קרניים דקיקות, באורכים שונים ובזוויות שונות. כל נצנוץ נדלק מהר, דועך לאט, ונדלק שוב במקום אחר על הנברשת. וניצוצות זעירים יוצאים ממנה (״ניצוצות יוצאין ממנה״), רובם מזרחה, אל השמש. מספרם וגודלם - בחירת מודל
+      const H8 = (n) => { const q = Math.sin(n * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); };
+      const mkTx = (N, draw) => { const cv = document.createElement("canvas"); cv.width = cv.height = N; draw(cv.getContext("2d"), N); const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; return tx; };
+      const halo = (c, N, r, st) => { const g8 = c.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, r); for (const [k, v] of st) g8.addColorStop(k, v); c.fillStyle = g8; c.fillRect(0, 0, N, N); };
+      const glint = [1, 2, 3, 4].map((sd) => mkTx(160, (c, N) => {
+        const C = N / 2; halo(c, N, 46, [[0, "rgba(255,252,240,1)"], [0.06, "rgba(255,243,204,0.95)"], [0.16, "rgba(255,214,126,0.36)"], [0.45, "rgba(255,186,84,0.08)"], [1, "rgba(255,170,60,0)"]]);
+        const n = 13; for (let i = 0; i < n; i++) {
+          const a8 = (i + 0.62 * (H8(sd * 31 + i) - 0.5) * 2) / n * Math.PI * 2 + sd * 0.7, big = i % 3 === 0, len = big ? 44 + 34 * H8(sd * 17 + i * 3) : 12 + 20 * H8(sd * 23 + i * 5), w = big ? 1.25 : 0.8, dx = Math.cos(a8), dy = Math.sin(a8);
+          const g8 = c.createLinearGradient(C, C, C + dx * len, C + dy * len); g8.addColorStop(0, "rgba(255,248,222,0.95)"); g8.addColorStop(0.35, "rgba(255,226,156,0.5)"); g8.addColorStop(1, "rgba(255,200,110,0)");
+          c.fillStyle = g8; c.beginPath(); c.moveTo(C - dy * w, C + dx * w); c.lineTo(C + dx * len, C + dy * len); c.lineTo(C + dy * w, C - dx * w); c.closePath(); c.fill();
         }
-        SP.push(sg);
-        return sg;
+      }));
+      const mote = mkTx(48, (c, N) => halo(c, N, N / 2, [[0, "rgba(255,252,236,1)"], [0.22, "rgba(255,226,150,0.85)"], [0.55, "rgba(255,176,76,0.22)"], [1, "rgba(255,150,50,0)"]]));
+      const glow8 = mkTx(96, (c, N) => halo(c, N, N / 2, [[0, "rgba(255,226,160,0.55)"], [0.4, "rgba(255,206,120,0.2)"], [1, "rgba(255,190,90,0)"]]));
+      const SP = [], AD = { transparent: true, depthWrite: false, blending: AdditiveBlending };
+      // spot(q1, q2, q3): נקודה על פני הזהב, מן המרכז; out: הכיוון החוצה ממנה
+      const sparks = (parent, cx, cy, cz, spot, nG, nM, glowS) => {
+        const sg = new Group(); sg.visible = false; parent.add(sg); sg.position.set(cx, cy, cz);
+        const add8 = (map, ud) => { const sp = new Sprite(new SpriteMaterial(Object.assign({ map, color: 0xffffff, opacity: 0 }, AD))); sp.userData = Object.assign({ noPick: true, c: -1 }, ud); sp.renderOrder = 9; sg.add(sp); return sp; };
+        const g8 = add8(glow8, { kind: 2, s: glowS }); g8.scale.setScalar(glowS); g8.renderOrder = 8;
+        for (let i = 0; i < nG; i++) add8(glint[i % 4], { kind: 0, i, P: 0.9 + 1.5 * H8(i * 3.3), o: 4 * H8(i * 7.9) });
+        for (let i = 0; i < nM; i++) add8(mote, { kind: 1, i, P: 1.1 + 1.3 * H8(i * 5.1 + 2), o: 5 * H8(i * 9.7 + 1) });
+        SP.push(sg); sg.userData.spot = spot; return sg;
       };
-      sparks(lampG, 4.6, 48.7, 0, 1.9, 1.3, 1.9, 26);
-      sparks(shamG, wallX + 0.6, 46.6 + 1.6, 0, 0.5, 3.0, 3.6, 30);
+      const ring8 = (R8, y8, q) => { const a8 = (q - 0.5) * 3.7; return [Math.cos(a8) * (R8 + 0.05) + 0.12, y8, Math.sin(a8) * (R8 + 0.05)]; };   // (בצד המזרחי: שם פוגעת בה החמה הזורחת, ומשם רואים אותה)
+      sparks(lampG, 4.6, 48.7, 0, (q1, q2, q3) => (q1 < 0.42 ? ring8(1.53, 0.26 + 0.05 * q3, q2) : q1 < 0.66 ? ring8(1.6, 0.5 + 0.14 * q3, (Math.round(q2 * 4) + 0.12) / 4.24) : q1 < 0.86 ? ring8(1.0, 0.33, q2) : ring8(0.55 + 0.42 * q3, -0.42 + 0.44 * q3, q2)), 26, 54, 6.5);
+      sparks(shamG, wallX + 0.6, 46.6, 0, (q1, q2) => { const a8 = q2 * Math.PI, r8 = 3.6 * Math.sqrt(0.15 + 0.85 * q1); return [0.24, Math.sin(a8) * r8, Math.cos(a8) * r8]; }, 32, 54, 9);
       SH.features = SH.features || {};
       SH.features.heleneSparks = { key: "heleneSparks", isOn: () => SP[0].visible, on: () => { for (const g2 of SP) g2.visible = true; }, off: () => { for (const g2 of SP) g2.visible = false; } };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
         if (!SP[0].visible) return;
         const t = performance.now() / 1000;
-        for (const g2 of SP) for (const sp of g2.children) {
-          const u = sp.userData, k = Math.max(0, Math.sin(t * u.f + u.ph));
-          sp.scale.setScalar(u.s * (0.25 + 1.1 * k * k));
-          sp.material.opacity = 0.25 + 0.75 * k;
-        }
+        for (const g2 of SP) { if (!g2.parent || !g2.parent.visible) continue; for (const sp of g2.children) {
+          const u = sp.userData, m = sp.material; if (u.kind === 2) { m.opacity = 0.5 + 0.12 * Math.sin(t * 1.7) + 0.08 * Math.sin(t * 4.3); continue; }
+          const q = (t + u.o) / u.P, c = Math.floor(q), w = q - c, k = u.i * 13.7 + c * 5.3 + u.kind * 101;
+          if (u.c !== c) { u.c = c; u.p = g2.userData.spot(H8(k), H8(k + 1), H8(k + 2)); if (u.kind === 0) { u.s = 0.55 + 1.35 * Math.pow(H8(k + 3), 1.5); m.rotation = H8(k + 4) * 6.283; sp.position.set(u.p[0], u.p[1], u.p[2]); } else { const l = Math.hypot(u.p[0], u.p[2]) || 1, d = 0.5 + 1.3 * H8(k + 5); u.v = [u.p[0] / l * d * 0.8 + 0.75 * H8(k + 6), 0.75 * (H8(k + 7) - 0.35), u.p[2] / l * d * 0.8 + 0.5 * (H8(k + 8) - 0.5)]; u.s = 0.075 + 0.085 * H8(k + 9); } }
+          if (u.kind === 0) { const e = w < 0.1 ? w / 0.1 : Math.exp(-(w - 0.1) * 5.2); m.opacity = Math.min(1, e * 1.15); sp.scale.setScalar(u.s * (0.55 + 0.6 * e)); m.rotation += 0.0016; }
+          else { const f8 = 1 - (1 - w) * (1 - w); sp.position.set(u.p[0] + u.v[0] * f8, u.p[1] + u.v[1] * f8 - 0.3 * w * w, u.p[2] + u.v[2] * f8); m.opacity = Math.min(1, w * 12) * Math.pow(1 - w, 1.4) * (0.75 + 0.25 * Math.sin(t * 23 + u.i)); sp.scale.setScalar(u.s * (1.1 - 0.5 * w)); }
+        } }
       });
       ctx2.layers = ctx2.layers || {};
       ctx2.layers.heleneSparks = SP[0];   // the label's layer: shown with the sparks (in either form)

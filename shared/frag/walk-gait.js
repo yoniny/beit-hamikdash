@@ -19,13 +19,13 @@
     let still = true;
     const set = (ph, a, k) => {
       if (!(a > 0.004)) { if (still) return; a = 0; still = true; } else still = false;
-      const s0 = Math.sin(ph), c0 = Math.cos(ph), A = (0.40 + 0.12 * k) * a, up = (0.13 + 0.07 * k) * a, arm = 0.075 * a * s0;
+      const s0 = Math.sin(ph), c0 = Math.cos(ph), A = (0.40 + 0.12 * k) * a, up = (0.13 + 0.015 * k) * a, arm = 0.075 * a * s0;
       for (const e of L) { if (!e.m.parent || !e.m.visible) { if (a > 0) continue; } const P = e.g.attributes.position.array, B = e.B, n = B.length;
         if (e.foot) for (let i = 0; i < n; i += 3) {
-          const x = B[i], y = B[i + 1], z = B[i + 2], s = x > 0 ? 1 : -1, sn = s * s0, cs = s * c0, th = a * (0.62 * Math.max(0, -sn) * (0.35 + 0.65 * Math.max(0, cs)) - 0.3 * Math.max(0, sn) * Math.max(0, cs)), c = Math.cos(th), q = Math.sin(th);   // הרגל שמאחור עומדת על הבהונות, והנוחתת - על העקב
+          const x = B[i], y = B[i + 1], z = B[i + 2], s = x > 0 ? 1 : -1, sn = s * s0, cs = s * c0, th = a * ((0.62 - 0.2 * k) * Math.max(0, -sn) * (0.35 + 0.65 * Math.max(0, cs)) - 0.3 * Math.max(0, sn) * Math.max(0, cs)), c = Math.cos(th), q = Math.sin(th);   // הרגל שמאחור עומדת על הבהונות, והנוחתת - על העקב
           P[i] = x; P[i + 1] = 0.06 + (y - 0.06) * c - (z - 0.1) * q + up * Math.max(0, cs) + (th > 0 ? 0 : 0.02 * -th); P[i + 2] = 0.1 + (z - 0.1) * c + (y - 0.06) * q + A * sn;
         } else if (e.cloth) { const N = e.Nb && e.g.attributes.normal.array;
-          const dz = (x, y, z) => { let d = 0; if (y < 1.15) { const w = Math.min(1, (1.15 - y) / 1.05), l = ss(-0.11, 0.11, x), kb = 0.15 * ss(1.1, 0.62, y) * ss(0.12, 0.5, y); for (const s of [1, -1]) { const r = s * A * s0 * w * 0.86 + kb * a * Math.max(0, s * c0), f = r > 0 ? 0.22 + 0.78 * ss(-0.12, 0.1, z) : 0.22 + 0.78 * ss(-0.12, 0.1, -z); d += (s > 0 ? l : 1 - l) * r * f; } } const ax = Math.abs(x); if (y > 0.8 && y < 1.68 && ax > 0.22) d -= (x > 0 ? 1 : -1) * arm * (1.68 - y) / 0.8 * ss(0.22, 0.29, ax); return d; };
+          const dz = (x, y, z) => { let d = 0; if (y < 1.15) { const w = Math.min(1, (1.15 - y) / 1.05), l = ss(-0.11, 0.11, x), kb = 0.15 * ss(1.1, 0.62, y) * ss(0.12, 0.5, y); for (const s of [1, -1]) { const r = s * A * s0 * w * (s * s0 < 0 ? 0.86 + 0.14 * k : 0.86) + kb * a * Math.max(0, s * c0), f = r > 0 ? 0.22 + 0.78 * ss(-0.12, 0.1, z) : 0.22 + 0.78 * ss(-0.12, 0.1, -z); d += (s > 0 ? l : 1 - l) * r * f; } } const ax = Math.abs(x); if (y > 0.8 && y < 1.68 && ax > 0.22) d -= (x > 0 ? 1 : -1) * arm * (1.68 - y) / 0.8 * ss(0.22, 0.29, ax); return d; };
           for (let i = 0; i < n; i += 3) { const x = B[i], y = B[i + 1], z = B[i + 2], d = dz(x, y, z); P[i] = x; P[i + 1] = y + (y < 1.15 ? 0.3 * d * d * Math.min(1, (1.15 - y) / 1.05) : 0); P[i + 2] = z + d;
             if (N) { const h = 0.02, fx = (dz(x + h, y, z) - d) / h, fy = (dz(x, y + h, z) - d) / h, fz = (dz(x, y, z + h) - d) / h, nz = e.Nb[i + 2] / Math.max(0.3, 1 + fz), nx = e.Nb[i] - fx * nz, ny = e.Nb[i + 1] - fy * nz, l = Math.hypot(nx, ny, nz) || 1; N[i] = nx / l; N[i + 1] = ny / l; N[i + 2] = nz / l; } }
           if (N) e.g.attributes.normal.needsUpdate = true;
