@@ -85,8 +85,8 @@ vec3 tmGFloor(vec3 P, vec3 N, float rough){ vec3 V = normalize(cameraPosition - 
       for (const m of floors().concat(o.hide ? o.hide() : [])) if (m && m.visible) { m.visible = false; hid.push(m); }   // מה שמתחת לרצפה
       scene.background = null; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; if (c.slab) R.setClearColor(0x000000, 0); else R.setClearColor(o.sky ? o.sky(cs) : 0x000000, 1);
       rt.viewport.set(c.x, c.y, c.pw, c.ph); rt.scissor.set(c.x, c.y, c.pw, c.ph);
-      try { R.setRenderTarget(rt); R.render(scene, cam2); } catch (e) { console.warn("[goldFloor]", e && e.message); }
-      R.setRenderTarget(was); R.setClearColor(cc, ca); R.autoClear = ac; R.shadowMap.autoUpdate = sh; R.shadowMap.needsUpdate = sn; scene.background = bg; for (const k of hid) k.visible = true; st.n++;
+      const f0 = R.info.render.frame; let ok = false; try { R.setRenderTarget(rt); R.render(scene, cam2); ok = R.info.render.frame !== f0; } catch (e) { console.warn("[goldFloor]", e && e.message); }   // ok - צויר באמת (ולא בזמן שהציור כבוי, או שכרטיס המסך התאפס)
+      R.setRenderTarget(was); R.setClearColor(cc, ca); R.autoClear = ac; R.shadowMap.autoUpdate = sh; R.shadowMap.needsUpdate = sn; scene.background = bg; for (const k of hid) k.visible = true; st.n++; return ok;
     };
     const all = (ri, slabs) => cells.filter((c) => c.ri === ri && (!slabs || c.slab));
     const tick = () => {
@@ -97,7 +97,7 @@ vec3 tmGFloor(vec3 P, vec3 N, float rough){ vec3 V = normalize(cameraPosition - 
       else if (Math.abs(now - st.t) > 450) { st.t = now; const s = o.sig(); if (s !== st.sig) { st.sig = s; st.q = all(ri).concat(all(1 - ri)); } }
       // פרוסה אחת בכל תמונה כשהולכים או כשרצה הדגמה, ובכל תמונה שנייה בשאר הזמן (הכהנים שבהיכל הולכים תמיד)
       st.fr ^= 1; if (!st.q.length && !far && (st.fr || o.busy())) { const L = all(ri, true); st.q.push(L[st.rot++ % L.length]); }
-      for (let i = 0; i < (far ? 1 : st.first ? 2 : 6) && st.q.length; i++) shoot(st.q.shift());
+      for (let i = 0; i < (far ? 1 : st.first ? 2 : 6) && st.q.length; i++) { const c = st.q.shift(); if (!shoot(c)) { if (!c.slab || !st.first) st.q.unshift(c); return; } }   // לא צויר - ממתינים, והרצפה נשארת זהב אחיד
       if (!st.first && !st.q.length) { st.first = true; U.tmGT.value = rt.texture; U.tmGOn.value = 1; }
     };
     try { ctx2.renderer.domElement.addEventListener("webglcontextrestored", () => { st.go = st.first = false; st.q = []; U.tmGOn.value = 0; }); } catch (_) {}   // כרטיס המסך התאושש: מצלמים מחדש
