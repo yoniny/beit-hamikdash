@@ -2317,7 +2317,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         if (atLeft && db && db.style.display !== "none") {
           const q = db.getBoundingClientRect();
           if (q.width > 0 && q.top >= barH - 2 && q.top < barH + 40) {   // (in its row under the top bar - not in the top bar itself)
-            const room = (shown ? panel.getBoundingClientRect().left : W) - 8;
+            const room = Math.min(W, shown ? panel.getBoundingClientRect().left : W) - 8;   // (PANES_HALF_800: תפריט נסתר עומד מחוץ למסך)
             if (12 + xcard.offsetWidth + 8 + q.width > room) below = q.bottom + 6;
           }
         }

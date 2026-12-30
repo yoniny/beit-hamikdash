@@ -121,6 +121,7 @@ html.tm-or .tm-edge.r,html.tm-ol .tm-edge.l{opacity:0;pointer-events:none}
       const t = (E.title() || "").trim(), s = eL.lastChild, x = t.length > 34 ? t.slice(0, 32) + "…" : t; if (x && s.textContent !== x) s.textContent = x;
     };
     P.mark = () => { if (!P.hid("l") || held() || open.l) return; edges(); eL.classList.remove("new"); void eL.offsetWidth; eL.classList.add("new"); };   // כרטיס שהתחלף מעצמו בהליכה: רק הלשונית מסמנת
+    P.shut = (s) => { stay(s); set(s, false); };   // סגירה לצד, מיד (תחילת מצגת)
     P.peek = (ms) => { if (!P.hid("l") || held()) return; set("l", true); T.l = setTimeout(() => { T.l = 0; if (!over("l", P.at)) set("l", false); }, ms || 5000); };   // כרטיס חדש: מוצג חמש שניות, ונסגר לצד
     const typing = (el) => { const a = document.activeElement; return !!(a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox"); };
     const over = (s, e) => { if (!e) return false; const el = s === "r" ? E.panel : E.xcard, r = el.getBoundingClientRect(); if (typing(el)) return true; return s === "r" || P.wr ? e.x > r.left - 26 && (s === "r" || e.x < r.right + 26) && e.y > r.top - 40 && e.y < r.bottom + 40 : e.x < r.right + 26 && e.y > r.top - 40 && e.y < r.bottom + 40; };

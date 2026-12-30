@@ -1106,7 +1106,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
             if (r && r.height > 0 && r.top > 0) dy = Math.round(Math.max(0, Math.min(0.3 * H, (H - r.top - 48) / 2)) / 24) * 24;
           } else {
             const p = panelOpen() && fnc(U.panel.getBoundingClientRect) ? U.panel.getBoundingClientRect() : null;
-            if (r && r.width > 0) dx = Math.round((r.right + (p && p.width > 0 ? p.left : W) - W) / 2);
+            if (r && r.width > 0) dx = Math.round((r.right + (p && p.width > 0 ? Math.min(W, p.left) : W) - W) / 2);   // (PANES_HALF_800: תפריט נסתר עומד מחוץ למסך)
           }
         }
         const k = dx || dy ? W + "x" + H + ":" + dx + ":" + dy : "";
@@ -1616,7 +1616,10 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         }
         // 1.0.1-L (L.93, the user: "אני רוצה שבזמן הצפיה התפריט מצד ימין יסגר לצד לגמרי כדי לתת מרחב יותר לתצוגה"): in every mode, as the burger closes it; the burger stays
         saved.panel = panelOpen();
-        if (saved.panel && U.burger && fnc(U.burger.click)) U.burger.click();
+        // PANES_HALF_800: תפריט נסתר בצד - הכפתור ☰ פותח אותו ואינו סוגר; לכן במצגת הוא נשאר בצדו, והלשונית שלו פותחת אותו כרגיל
+        const pn8 = ctx.shared.panes;
+        if (pn8 && fnc(pn8.hid) && pn8.hid("r")) pn8.shut("r");
+        else if (saved.panel && U.burger && fnc(U.burger.click)) U.burger.click();
         running = true;
         ended = false;
         paused = false;
