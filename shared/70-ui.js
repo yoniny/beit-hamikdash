@@ -5985,7 +5985,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       hint.addEventListener("click", () => walkHint(false));
       // WALK_SAY_800 (יוני, 30.12.2026, 15:05: ״איך אמור המשתמש לדעת מכך?״; 15:07: ״רק שם לא בכל מקום״): שורה קצרה בראש התמונה, רק במצב הליכה ורק סמוך לפרוכות - איך עוברים. הבית אומר מה כתוב בה
       // (ctx.shared.walkSay(מלים או null)), והיא נעלמת מעצמה כשמתרחקים. החצים שבתוכה - כמקשים
-      const say = document.createElement("div"); say.id = "tm-walksay"; say.setAttribute("role", "status"); document.body.appendChild(say);
+      const say = document.createElement("div"); say.id = "tm-walksay"; say.setAttribute("role", "status"); if (TM_EN.on) say.style.direction = "ltr"; document.body.appendChild(say);
       { let now0 = "", t0 = 0;
         ctx.shared.walkSay = (t) => { t = t || ""; if (t === now0) return; now0 = t; clearTimeout(t0);
           if (!t) { t0 = setTimeout(() => say.classList.remove("on"), 250); return; }
