@@ -1048,15 +1048,18 @@
   // of dates under it; the white linen round the trunk in folds, its hem waving, embroidered (pal_linenTex). The crown's parts are built
   // round the crown's foot (their origin), so that the crown can sway. All the forms and measures: model choices.
   var PAL_PALM_H = 4.4, PAL_PALM_LEAN = 0.22;
-  function pal_palmParts() {
-    const HT = PAL_PALM_H, lean = (y) => PAL_PALM_LEAN * (y / HT) * (y / HT);
+  // PALM_TALL_801 (יוני, 31.12.2026, 00:10: ״תגביה משמעותית את התמרים בכיסא המלך... זה תוקע את המצב הליכת המבט״): h - גובה הגזע. עד כאן 4.4, והכפות עמדו בגובה ראשו של ההולך ולפני העין
+  // שמאחוריו. התמרים שליד הכסא - PAL_PALM_THRONE: הכף התחתונה מעל שמונה אמות. העובי, הנטייה והבד גדלים עמם. הגובה - בחירת מודל
+  var PAL_PALM_THRONE = 10.6;
+  function pal_palmParts(h) {
+    const HT = h || PAL_PALM_H, KT = 1 + (HT / PAL_PALM_H - 1) * 0.42, LN = PAL_PALM_LEAN * (1 + (HT / PAL_PALM_H - 1) * 0.8), lean = (y) => LN * (y / HT) * (y / HT);
     const hs = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
-    const t = pal_fig(), N = 24;
+    const t = pal_fig(), N = Math.round(24 * HT / PAL_PALM_H / Math.sqrt(KT));
     for (let i = 0; i < N; i++) {
-      const y0 = HT * i / N, y1 = HT * (i + 1) / N, r = 0.2 - 0.075 * i / N;
+      const y0 = HT * i / N, y1 = HT * (i + 1) / N, r = (0.2 - 0.075 * i / N) * KT;
       t.rod(r * 0.84, r * 1.14, lean(y0), y0, 0, lean(y1), y1, 0, 10);   // every ring flares upward: the leaf bases' rim
     }
-    t.ell(0.2, 0.16, 0.2, lean(HT), HT + 0.02, 0, 0, 0, 0, 10, 6);        // the crown's heart
+    t.ell(0.2 * KT, 0.16 * KT, 0.2 * KT, lean(HT), HT + 0.02, 0, 0, 0, 0, 10, 6);        // the crown's heart
     // REAL_PALM_503 (הערות יוני 12.2026, 43: ״את עצי הדקל בהדגמת כסא שלמה בכל השיטות הרלוונטיות תעשה עצי דקל אמתיים!״): כל כף — שדרה
     // מקושתת, ולאורכה עשרות עלעלים צרים וארוכים משני צדיה, נטויים מעלה בצורת V, קצרים בראש הכף ובסופה, והקצה צונח; שלושים כפות בשלוש
     // קומות (העליונות זקופות, האמצעיות נטויות, התחתונות תלויות), כפי שנראה דקל תמר. עד כאן — להב שטוח משונן לכל כף
@@ -1102,9 +1105,9 @@
         dt.ell(0.045, 0.06, 0.045, 0.5 * ca + r * Math.cos(b), y, 0.5 * sa + r * Math.sin(b), 0, 0, 0, 6, 4);
       }
     }
-    const LP = [], LI = [], LU = [], SEG = 28, RINGS = 9, Y0 = 0.55, Y1 = 3.35;   // the linen: a pleated sleeve
+    const LP = [], LI = [], LU = [], SEG = 28, RINGS = h ? 20 : 9, Y0 = 0.55, Y1 = HT * 0.761;   // the linen: a pleated sleeve
     for (let j = 0; j <= RINGS; j++) {
-      const f = j / RINGS, y = Y0 + (Y1 - Y0) * f, R = 0.2 - 0.075 * y / HT + 0.075 + 0.05 * (1 - f) * (1 - f);
+      const f = j / RINGS, y = Y0 + (Y1 - Y0) * f, R = (0.2 - 0.075 * y / HT) * KT + 0.075 + 0.05 * (1 - f) * (1 - f);
       for (let i = 0; i <= SEG; i++) {
         const th = i / SEG * 2 * Math.PI, pl = 1 + 0.11 * Math.sin(7 * th + 1.4 * f) * (1 - 0.5 * f);
         LP.push(lean(y) + R * pl * Math.cos(th), y + (j === 0 ? 0.07 * Math.sin(7 * th) : 0), R * pl * Math.sin(th));
@@ -2073,7 +2076,7 @@
         for (const c of palmCrowns) { if (!c.parent.visible) continue; const p = c.userData.phase; c.rotation.z = 0.04 * Math.sin(u * 0.8 + p); c.rotation.x = 0.035 * Math.sin(u * 0.61 + p * 1.7); }
       });
       const palmsAt = (grp, d) => {
-        const pp = once("palm2", () => pal_palmParts());
+        const pp = once("palm2", () => pal_palmParts(PAL_PALM_THRONE));   // PALM_TALL_801
         const linenMat = once("palmLinenMat", () => new MeshStandardMaterial({ map: pal_linenTex(), roughness: 0.9, side: DoubleSide, emissive: 0x57524a, emissiveIntensity: 0.3 }));
         const barkMat = once("palmBarkMat", () => new MeshStandardMaterial({ color: 0x8C6A42, roughness: 0.95, emissive: 0x2a1c0c, emissiveIntensity: 0.5 }));
         const dateMat = once("palmDateMat", () => new MeshStandardMaterial({ color: 0xB8651C, roughness: 0.5, emissive: 0x3c1e06, emissiveIntensity: 0.6 }));
@@ -2091,6 +2094,7 @@
           crown.add(dates);
           crown.userData.phase = n * 1.37;
           palmCrowns.push(crown);
+          crown.userData.walkNot = dates.userData.walkNot = true;   // TREE_WALK_801: כפות ופירות אינם רצפה ואינם קיר
           d.peacocks.push(put(grp, beastGeo("peacock"), ivory, px + lx, YT + pp.top[1] + 0.25, pz, s > 0 ? Math.PI : 0, 1.25, "thronePeacock"));
           n++;
         }
@@ -3090,28 +3094,27 @@
     const rowZ = [fZ1 - 1.25, fZ1 - 33.75, fZ0 + 33.75, fZ0 + 1.25];   // 558.25, 525.75, 493.25, 460.75
     const pillarX = [];
     for (let k = 0; k < 15; k++) pillarX.push(pal_wx(65 + 5 / 3 + k * 10 / 3));         // 79.67 .. 126.33 (research X 66.67 .. 113.33), all 15 inside the clear 78..128
-    const DOOR_K = [3, 7, 11];                    // the three doorways of each short side sit on the pillar grid (model choice): each
-    // replaces three pillars, so the two END rows keep only 6 of their 15 pillars; Ralbag's 15 is seen in the two middle rows and in
-    // the 15 beams / 15 boards of every bay
-    const skip = new Set();
-    for (const k of DOOR_K) { skip.add(k - 1); skip.add(k); skip.add(k + 1); }
+    const DOOR_K = [3, 7, 11];                    // the three doorways of every row: on the axes of the 4th, 8th and 12th beams (model choice); Ralbag's 15 pillars stand in every row, and the 15 beams / 15 boards in every bay
+    // FOREST_PASS_801 (יוני, 31.12.2026, 00:08: ״בית יער הלבנון בשיטת המלבים והרלב"ג, אין אפשרות לעבור מחלק לחלק... לא הגיוני איך עוברים. זה בית״): המלבי״ם ז, ה (3394:337): ״וכן היה מחזה
+    // אל מחזה שהיו הפתחים והחלונות שעליהם מכוונים זה מול זה בטורי העמודים אשר בארך הבית ביושר, והיה שלש פעמים שהיה שלשה פתחים בכל טור״ - בכל טור, ולא רק בשני הקצוות. לכן גם בשני הטורים
+    // האמצעיים שלושה פתחים, מול פתחי הקצוות, ומעל כל אחד משקוף ושלושה חלונות זה על זה. 00:13, כשכתבתי ״במקום עמוד אחד מן החמישה עשר״: ״לא במקום, בנוסף!״ - כל חמישה עשר העמודים עומדים
+    // בטור (רלב״ג), והפתחים ביניהם: העמודים (37.5 מתוך 50) מקובצים 4, 4, 4, 3 (ובטור השני 3, 4, 4, 4), וכל פתח 2.8. הקיבוץ והרוחב - בחירת מודל.
+    // 00:21 (850. ״בקצוות״): כך גם בשני הקצוות - עד כאן עמד שם כל פתח, חמש אמות, במקום שלושה עמודים
+    const MID_W = 2.8, midX = (r) => {   // FOREST_PASS_801: מקומות חמישה עשר העמודים שבכל טור, משני צדי הפתחים
+      const E = [BX0].concat(DOOR_K.flatMap((k) => [pillarX[k] - MID_W / 2, pillarX[k] + MID_W / 2]), BX1), o = [];
+      (r % 2 ? [4, 4, 4, 3] : [3, 4, 4, 4]).forEach((n, i) => { const a = E[2 * i], b = E[2 * i + 1], g = (b - a - 2.5 * n) / (n - 1 + (i % 3 ? 0 : 0.5)), x0 = i === 0 ? b - 1.25 - (n - 1) * (2.5 + g) : a + 1.25; for (let j = 0; j < n; j++) o.push(x0 + j * (2.5 + g)); });
+      return o;
+    };
     const mP30 = [];
-    for (let r = 0; r < 4; r++) {
-      const end = r === 0 || r === 3;
-      for (let k = 0; k < 15; k++) {
-        if (end && skip.has(k)) continue;
-        mP30.push({ x: pillarX[k], y: Y + 15, z: rowZ[r] });
-      }
-    }
+    for (let r = 0; r < 4; r++) for (const x of midX(r)) mP30.push({ x, y: Y + 15, z: rowZ[r] });
     pal_instanced(forestMetzudot, pillarGeo(30), M.cedar, mP30).name = "metzudotPillars";
-    // the doorway panels of the short sides: a plastered infill panel 10.83 wide (three pillar pitches) between the cedar pillars,
-    // with the doorway 5 x 10, a straight lintel, square posts (Rashi, Radak, Metzudot on 7:5) and three small windows 2 x 2 stacked
-    // above it (Malbim on 7:4-5: "ארבעה משקופים" - the door's and three windows'); 1.2 thick, set back inside the 2.5 pillar row
-    const panelW = 3 * 10 / 3 + 10 / 3 - 2.5;     // 10.83
-    for (const r of [0, 3]) for (const k of DOOR_K) {
+    // the doorways of the rows: between two cedar pillars, 2.8 x 10, a straight lintel, square posts (Rashi, Radak, Metzudot on 7:5) and three
+    // small windows 2 x 2 stacked above it (Malbim on 7:4-5: "ארבעה משקופים" - the door's and three windows'); the panel over the doorway is
+    // 1.2 thick, set back inside the 2.5 pillar row
+    for (let r = 0; r < 4; r++) for (const k of DOOR_K) {
       pal_wall(ctx, forestMetzudot, {
-        axis: "x", length: panelW, height: 30, thickness: 1.2, mat: M.plaster, cx: pillarX[k], cz: rowZ[r], y: Y,
-        holes: [{ c: 0, b: 0, w: 5, h: 10 }, { c: 0, b: 12, w: 2, h: 2 }, { c: 0, b: 16, w: 2, h: 2 }, { c: 0, b: 20, w: 2, h: 2 }],
+        axis: "x", length: MID_W + 0.4, height: 30, thickness: 1.2, mat: M.plaster, cx: pillarX[k], cz: rowZ[r], y: Y,
+        holes: [{ c: 0, b: 0, w: MID_W, h: 10 }, { c: 0, b: 12, w: 2, h: 2 }, { c: 0, b: 16, w: 2, h: 2 }, { c: 0, b: 20, w: 2, h: 2 }],
         occlude: false
       });
     }
@@ -3136,7 +3139,7 @@
     boardsCut([fh.roof, fh.fasciaS, fh.fasciaN]);
     vlbl("forestMetzudot", "בית יער הלבנון (מלבי״ם ורלב״ג)", X, Y + 42, fCZ, 6);   // 1.0.1-L: was "(מצודות ומלבי״ם)"
     // shields of this reading (one storey): 300 מגנים in three rows on the inner faces of the two long walls (heights 5, 13.5, 21.5,
-    // between the window rows), 100 צינות standing along those walls and 100 along both faces of the two middle pillar rows (all
+    // between the window rows), 100 צינות standing along those walls and 100 along the pillar rows (FOREST_PASS_801: 72 by the middle rows, 28 inside the end rows; all
     // between the pillars' ends; model choice); 6 tables with 12 vessels, two in each bay
     {
       const rowCuts = rowZ.map((z) => [z - 1.6, z + 1.6]);
@@ -3145,7 +3148,10 @@
         for (const z of pal_spread(free, 50)) addTo(tzinot, forestMetzudot, { x: fx + dir * 0.05, y: Y, z, ry: dir > 0 ? 0 : Math.PI });
         for (const hh of [5, 13.5, 21.5]) for (const z of pal_spread(free, 50)) addTo(shields, forestMetzudot, { x: fx + dir * 0.02, y: Y + hh, z, ry: dir > 0 ? 0 : Math.PI });
       }
-      for (const r of [1, 2]) for (const s of [-1, 1]) for (const x of pal_spread([[BX0 + 2.2, BX1 - 2.2]], 25)) addTo(tzinot, forestMetzudot, { x, y: Y, z: rowZ[r] + s * 1.3, ry: s > 0 ? -HP : HP });
+      const doorFree = pal_subtract(BX0 + 2.2, BX1 - 2.2, DOOR_K.map((k) => [pillarX[k] - MID_W / 2 - 0.55, pillarX[k] + MID_W / 2 + 0.55]));   // FOREST_PASS_801: הצינות אינן עומדות לפני הפתחים
+      const tzRow = (r, s, n, fr) => { for (const x of pal_spread(fr, n)) addTo(tzinot, forestMetzudot, { x, y: Y, z: rowZ[r] + s * 1.3, ry: s > 0 ? -HP : HP }); };
+      for (const r of [1, 2]) for (const s of [-1, 1]) tzRow(r, s, 18, doorFree);   // מאה הצינות שליד הטורים: 72 ליד האמצעיים, ו־28 ליד הקצוות, מבפנים (הן רחבות 1.6, ואינן נכנסות זו בזו)
+      tzRow(0, -1, 14, doorFree); tzRow(3, 1, 14, doorFree);
       for (let b = 0; b < 3; b++) {
         const zc = (rowZ[b] + rowZ[b + 1]) / 2;
         for (const tx of [96, 110]) {
@@ -3682,6 +3688,8 @@
       const barkM = tm_barkMat();
       // CITY_TREES_503 (יוני, 14.12.2026: ״גם את העצים שבעיר דוד תעשה אמתיים״): אותם העצים גם בגן המלך שבעיר דוד (59-parallels.js, שנבנה
       // לפני הארמון: רושם את מקומות עציו ב־ctx.shared.cityTrees, והם נבנים כאן, באותה הדרך, בקבוצה שלו)
+      // TREE_WALK_801 (יוני, 31.12.2026, 00:05: ״מצב הליכה נתפס על העץ (בראש) ולא יורד - חסום״): על עץ אין מטפסים. הגזע, העלווה והפירות אינם רצפה ואינם קיר (walkNot), וסביב כל גזע - גוף חוסם שאינו נראה
+      const treeWalk = (par, its) => { const B = []; for (const k of KEYS) for (const t of its[k] || []) { const o = SP[k], s8 = t.s || 1, bx = (x, z, r) => { const c = Math.cos(t.ry || 0), n = Math.sin(t.ry || 0), X8 = t.x + (x * c + z * n) * s8, Z8 = t.z + (z * c - x * n) * s8; B.push([X8 - r, X8 + r, Z8 - r, Z8 + r, t.y - 0.3, 3.8]); }; if (o.arbor) for (const a of [-1.5, 1.5]) for (const b of [-1.5, 1.5]) bx(a, b, 0.2); else bx(0, 0, (o.stems > 1 ? 0.42 : 0.32) * s8); } if (B.length) tm_walkHull(ctx, par, B).name = "treeHull"; };
       const kinds = (par, its, tag) => { for (const k of KEYS) {
         if (!its[k]) continue;
         const G = spGeo(k), o = SP[k];
@@ -3696,7 +3704,7 @@
         pal_instanced(par, G.trunk, barkM, its[k]).name = tag + "Trunk_" + k;
         pal_instanced(par, G.crown, leafM, its[k]).name = tag + "Crown_" + k;
         if (G.fruit) pal_instanced(par, G.fruit, tm_fruitMat(), its[k]).name = tag + "Fruit_" + k;
-      } };
+      } for (const m of par.children) if (m.isInstancedMesh && m.name.startsWith(tag) && /(?:Trunk|Crown|Fruit)_/.test(m.name)) m.userData.walkNot = true; treeWalk(par, its); };
       // (עיר דוד נבנית לפעמים רק כשמציגים אותה - אחרי הארמון: אז היא קוראת לפונקציה הזו בעצמה, ctx.shared.cityTreesPlant)
       const plantCity = (CT) => {
         if (CT && CT.parent && Array.isArray(CT.spots) && CT.spots.length) {
@@ -3722,6 +3730,8 @@
         pal_instanced(g, G.crown, leafM, items[k]).name = "gardenCrown_" + k;
         if (G.fruit) pal_instanced(g, G.fruit, tm_fruitMat(), items[k]).name = "gardenFruit_" + k;
       }
+      for (const m of g.children) if (m.isInstancedMesh && /^garden(?:Trunk|Crown|Fruit)_/.test(m.name)) m.userData.walkNot = true;
+      treeWalk(g, items);   // TREE_WALK_801
       lbl("הגן (קהלת ב, ה)", X, Y + 6, GZC, 4);   // 1.0.1-L: was "הגן והבריכה (קהלת ב, ה–ו)" over the pool (z 429.5); now over the way between the beds
     }
     const KX0 = 63, KX1 = 143, KZ0 = pal_wz(300), KZ1 = pal_wz(270);   // the king's house (section 9): x 63..143, z 369.5..399.5
@@ -3935,6 +3945,12 @@
         mzd: { pos: [190, 6, 545], target: [MZ_AV_X + 4, Y + 11, fCZ] }                       // just before the עב, from the south-east
       }
     };
+    // FOREST_WALK_801 (יוני, 31.12.2026, 00:08: ״ועכשיו בשיטת מצודת דוד, בכלל מביא מבט... כזה״): ההליכה מן המקומות של בית יער הלבנון מתחילה בתוך הבית - מול הפתחים - ובמקומות של אולם העמודים והעב -
+    // שם; [x, z, כיוון, גובה]. עד כאן היא חיפשה מקום פתוח לכיוון העין, ולפי מצודת דוד מצאה אותו מחוץ לבית, ליד אולם הכסא
+    const FW_IN = { metzudot: [103, rowZ[0] - 5, Math.PI, Y + 3], mzd: [BX1 - 3.5, fCZ + 8, -HP, Y + 3] };
+    for (const k of ["forestInside", "forestRoof", "forestUpper"]) for (const v of ["metzudot", "mzd"]) FP_FOREST[k][v].walk = FW_IN[v];
+    FP_FOREST.forestAlam.rashi = Object.assign({}, FP_FOREST.forestAlam.rashi, { walk: [117, 569.5, -HP, Y + 3] }); FP_FOREST.forestAv.rashi = FP_FOREST.forestAlam.rashi; FP_FOREST.forestAlam.mzd = Object.assign({}, FP_FOREST.forestAlam.mzd, { walk: [MZ_HALL.x1 - 4, MZ_OPEN[2], -HP, Y + 3] }); FP_FOREST.forestAv.mzd.walk = [MZ_AV_X + 7, MZ_OPEN[2], -HP, Y + 3];
+    ctx.shared.forestWalkIn = () => FW_IN[forestHouse.current] || null;   // למקום ״בית יער הלבנון״ (70-ui.slots.js)
     for (const k of Object.keys(FP_FOREST)) ctx.shared.flyPoints[k] = { pos: FP_FOREST[k].rashi.pos.slice(), target: FP_FOREST[k].rashi.target.slice() };
     const forestGroups = { rashi: forestRashi, metzudot: forestMetzudot, mzd: forestMzd };
     const forestHouse = {
@@ -3952,6 +3968,7 @@
         const fp = ctx.shared.flyPoints[k], src = FP_FOREST[k][key];
         fp.pos = src.pos.slice();
         fp.target = src.target.slice();
+        if (src.walk) fp.walk = src.walk.slice(); else delete fp.walk;   // FOREST_WALK_801
       }
       return true;
     };
@@ -4077,7 +4094,7 @@
     }
     // what each variant shows and which numbers are model choices (Hebrew; the integrator puts it in the UI and in DEV_NOTES)
     // (1.0.1-K review, palace-courts-6: the windows now quote Metzudat David's own words on 7:4, "מכוונות זו מול זו")
-    ctx.shared.forestHouseNotes = "בית יער הלבנון (מלכים א ז, ב–ו) מוצג בשלוש שיטות, ועוברים ביניהן בתפריט, תחת ״שיטות ומחלוקות״.\nלשיטת רש״י (ברירת המחדל): ארבעה טורי עמודי ארזים צפופים לאורך הבית (״לארך הבית היה טור עמודים בקרקע, והכרותות מעמוד לעמוד״ — רש״י ז, ב), על כל טור כרותות מעמוד לעמוד, ועליהן רצפת הקומה העליונה. הקומה העליונה — ״ועמדים״: עמודים נוספים שמהם נארגו קירותיה, ״כלן פתחים וחלונות״ מרובעים ומחופים נסרים דקים (רש״י ז, ג; ז, ה; ז, ו); עליהם ארבעים וחמישה נסרי הספון, חמישה עשר לכל חלל, ארכם לרחב שבין טור לטור ורחבם לארך הבית. ומכיוון שלא כיסו את מאה האמות — בסוף הבית קירוי שני, והכל דק: ״קרוי של נסרים קטנים, נתונים על מרישין קטנים״ — מטור לטור, ״שלשה מרישין זה אצל (צריך לומר: לסוף) זה״ (מריש אחד לכל חלל, קצה מול קצה), ״ושקופין משני צדיהן״ (רש״י ז, ד), והנסרים מונחים עליהם (בחירת מודל). העב — באולם העמודים בלבד (״ועמדים ועב על פניהם״, ז, ו), ואינו נראה במודל. אולם העמודים — ״מבוא לבית״ נמוך לפני הבית, ו״אולם על פניהם״ — ״אולם גבוה עשה על כל הבית״ (רש״י ז, ו) — בניין גבוה לפני אולם העמודים (בחירת מודל).\nלשיטת מלבי״ם ורלב״ג: ״העמודים היו נתונים לרוחב הבית וחולקים את אורך הבית לג׳ חלקים״ (מלבי״ם ז, ב); ״משני צדדי האורך היה בנין של אבני גזית״ ובו שלושה טורי חלונות, ״חלונות של צד הארך מזה מכוונים נגד חלונות של צד הארך השני״ (מלבי״ם ז, ד); ״הפתחים היו בצד רוחב הבית״, שלושה בכל טור (מלבי״ם ז, ה); חמישה עשר נסרים לכל שליש (מלבי״ם ז, ג). לרלב״ג — חמישה עשר עמודים בטור, והארבעים וחמישה הם ״כרותות הארזים אשר על העמודים״ (רלב״ג ז, ג), ואולם העמודים ״גבהו כגבהם״ (רלב״ג ז, ו); ״לפני הבית והאולם היה עוד אולם ולפני האולם השני היו עמודים ועב על פניהם היינו מריש שהוא עץ עב״ (מלבי״ם ז, ו).\nלשיטת מצודת דוד: ״והשורות ההם עמדו לרוחב הבית... אבל לאורך הבית היה כתלים ממש, כדרך הבנין״ (ז, ב); על כל טור כרותה — ״השכיבו על העמודים ההם, לחברם יחד״ (ז, ב); ועליהם ״השכיבו צלעות ונסרים... ועל הצלעות ההם הניחו לוחות ארז, להיות לתקרה״ — ארבעים וחמישה לוחות, ״אורך כל לוח ל״ג אמות ושליש אמה... והיה רוחב כל לוח ג׳ אמות ושליש אמה״ (ז, ג); בכתלי האורך שלוש שורות חלונות ״זה למעלה מזה״, ״מכוונות זו מול זו״ (ז, ד); בכל כותל שלושה פתחים מרובעים — ״בכל חלק שבחלק העמודים, פתח אחד מזה, ופתח אחד מזה״ — ועל כל פתח ״חלון הקטן העשוי ממעל להפתח״ (ז, ה); אולם העמודים ״עומד על עמודי ארזים״, ״נסמך לבית היער לפני פתחים, וכדרך בית שער, ועמד ארכו לאורך הבית, להיות מול כל שלשת הפתחים״, ולפני פתחיו ״עמודים תקועים בארץ, וממעל להם עץ עב לחברם יחד״ (ז, ו).\nבכל השיטות: מאתיים צינה ושלוש מאות מגן זהב (מלכים א י, טז–יז; רש״י: ״צנה — מקפת את האדם משלשה רוחותיו״) וכלי זהב סגור (י, כא) על שולחנות.\nבחירות מודל בשיטת רש״י: 29 עמודים בטור (2 על 2), גובה הקומה התחתונה 10 והעליונה 18.5 (עם הכרותות והרצפה — 30), 48 קורות בכל קיר עליון, מקום הפתחים והחלונות ומידותיהם, רוחב הנסרים הגדולים 5 אמות (75 מתוך 100), ארבע שורות מרישין קטנים לרוחב הבית (שלושה בכל שורה, זה לסוף זה; רוחב 0.4, עובי 0.3), ועליהם הנסרים הדקים לאורך הבית, ממריש למריש — שלושה בכל טור, רוחב 2.5, בהירים — כרש״י ז, ד, כותלי האבן בקצוות (בחירת מודל), גובה אולם העמודים 12 ומידות האולם הגבוה (50 על 15, גובה 40).\nבחירות מודל בשיטת מלבי״ם ורלב״ג: עובי הכתלים 3, מקום החלונות והפתחים, לוח הגג מאבן, מידות האולם השני (50 על 10) ושורת העמודים.\nבחירות מודל בשיטת מצודת דוד: אולם העמודים בצד המזרחי, חמישה עשר עמודים בטור (עמוד תחת כל לוח), גובה העמודים 26 ומידות הכרותות והצלעות (הצלעות מטור לטור על העמודים), מקום הפתחים (באמצע ו־21 אמה לכל צד, כדי שיעמדו שלושתם מול האולם) ומידותיהם, 12 חלונות בכל שורה, גובה האולם 16.5 ושורת העמודים והעב (5 עמודים בגובה 10).\nצורת המגינים והכלים ומקומם — להמחשה. בכל השיטות אפשר להסיר את הנסרים והגג (כפתור על המבנה) ולראות את המרישים, העמודים והאולמות.";
+    ctx.shared.forestHouseNotes = "בית יער הלבנון (מלכים א ז, ב–ו) מוצג בשלוש שיטות, ועוברים ביניהן בתפריט, תחת ״שיטות ומחלוקות״.\nלשיטת רש״י (ברירת המחדל): ארבעה טורי עמודי ארזים צפופים לאורך הבית (״לארך הבית היה טור עמודים בקרקע, והכרותות מעמוד לעמוד״ — רש״י ז, ב), על כל טור כרותות מעמוד לעמוד, ועליהן רצפת הקומה העליונה. הקומה העליונה — ״ועמדים״: עמודים נוספים שמהם נארגו קירותיה, ״כלן פתחים וחלונות״ מרובעים ומחופים נסרים דקים (רש״י ז, ג; ז, ה; ז, ו); עליהם ארבעים וחמישה נסרי הספון, חמישה עשר לכל חלל, ארכם לרחב שבין טור לטור ורחבם לארך הבית. ומכיוון שלא כיסו את מאה האמות — בסוף הבית קירוי שני, והכל דק: ״קרוי של נסרים קטנים, נתונים על מרישין קטנים״ — מטור לטור, ״שלשה מרישין זה אצל (צריך לומר: לסוף) זה״ (מריש אחד לכל חלל, קצה מול קצה), ״ושקופין משני צדיהן״ (רש״י ז, ד), והנסרים מונחים עליהם (בחירת מודל). העב — באולם העמודים בלבד (״ועמדים ועב על פניהם״, ז, ו), ואינו נראה במודל. אולם העמודים — ״מבוא לבית״ נמוך לפני הבית, ו״אולם על פניהם״ — ״אולם גבוה עשה על כל הבית״ (רש״י ז, ו) — בניין גבוה לפני אולם העמודים (בחירת מודל).\nלשיטת מלבי״ם ורלב״ג: ״העמודים היו נתונים לרוחב הבית וחולקים את אורך הבית לג׳ חלקים״ (מלבי״ם ז, ב); ״משני צדדי האורך היה בנין של אבני גזית״ ובו שלושה טורי חלונות, ״חלונות של צד הארך מזה מכוונים נגד חלונות של צד הארך השני״ (מלבי״ם ז, ד); ״הפתחים היו בצד רוחב הבית״, ״שלשה פתחים בכל טור״, ״מכוונים זה מול זה״ (מלבי״ם ז, ה), ודרכם עוברים מחלק לחלק; חמישה עשר נסרים לכל שליש (מלבי״ם ז, ג). לרלב״ג — חמישה עשר עמודים בטור, והארבעים וחמישה הם ״כרותות הארזים אשר על העמודים״ (רלב״ג ז, ג), ואולם העמודים ״גבהו כגבהם״ (רלב״ג ז, ו); ״לפני הבית והאולם היה עוד אולם ולפני האולם השני היו עמודים ועב על פניהם היינו מריש שהוא עץ עב״ (מלבי״ם ז, ו).\nלשיטת מצודת דוד: ״והשורות ההם עמדו לרוחב הבית... אבל לאורך הבית היה כתלים ממש, כדרך הבנין״ (ז, ב); על כל טור כרותה — ״השכיבו על העמודים ההם, לחברם יחד״ (ז, ב); ועליהם ״השכיבו צלעות ונסרים... ועל הצלעות ההם הניחו לוחות ארז, להיות לתקרה״ — ארבעים וחמישה לוחות, ״אורך כל לוח ל״ג אמות ושליש אמה... והיה רוחב כל לוח ג׳ אמות ושליש אמה״ (ז, ג); בכתלי האורך שלוש שורות חלונות ״זה למעלה מזה״, ״מכוונות זו מול זו״ (ז, ד); בכל כותל שלושה פתחים מרובעים — ״בכל חלק שבחלק העמודים, פתח אחד מזה, ופתח אחד מזה״ — ועל כל פתח ״חלון הקטן העשוי ממעל להפתח״ (ז, ה); אולם העמודים ״עומד על עמודי ארזים״, ״נסמך לבית היער לפני פתחים, וכדרך בית שער, ועמד ארכו לאורך הבית, להיות מול כל שלשת הפתחים״, ולפני פתחיו ״עמודים תקועים בארץ, וממעל להם עץ עב לחברם יחד״ (ז, ו).\nבכל השיטות: מאתיים צינה ושלוש מאות מגן זהב (מלכים א י, טז–יז; רש״י: ״צנה — מקפת את האדם משלשה רוחותיו״) וכלי זהב סגור (י, כא) על שולחנות.\nבחירות מודל בשיטת רש״י: 29 עמודים בטור (2 על 2), גובה הקומה התחתונה 10 והעליונה 18.5 (עם הכרותות והרצפה — 30), 48 קורות בכל קיר עליון, מקום הפתחים והחלונות ומידותיהם, רוחב הנסרים הגדולים 5 אמות (75 מתוך 100), ארבע שורות מרישין קטנים לרוחב הבית (שלושה בכל שורה, זה לסוף זה; רוחב 0.4, עובי 0.3), ועליהם הנסרים הדקים לאורך הבית, ממריש למריש — שלושה בכל טור, רוחב 2.5, בהירים — כרש״י ז, ד, כותלי האבן בקצוות (בחירת מודל), גובה אולם העמודים 12 ומידות האולם הגבוה (50 על 15, גובה 40).\nבחירות מודל בשיטת מלבי״ם ורלב״ג: עובי הכתלים 3, מקום החלונות והפתחים (בכל טור חמישה עשר עמודים, ושלושת הפתחים ביניהם), לוח הגג מאבן, מידות האולם השני (50 על 10) ושורת העמודים.\nבחירות מודל בשיטת מצודת דוד: אולם העמודים בצד המזרחי, חמישה עשר עמודים בטור (עמוד תחת כל לוח), גובה העמודים 26 ומידות הכרותות והצלעות (הצלעות מטור לטור על העמודים), מקום הפתחים (באמצע ו־21 אמה לכל צד, כדי שיעמדו שלושתם מול האולם) ומידותיהם, 12 חלונות בכל שורה, גובה האולם 16.5 ושורת העמודים והעב (5 עמודים בגובה 10).\nצורת המגינים והכלים ומקומם — להמחשה. בכל השיטות אפשר להסיר את הנסרים והגג (כפתור על המבנה) ולראות את המרישים, העמודים והאולמות.";
     ctx.shared.palaceNotes = {
       kingsHouse: "בית המלך: ״וביתו אשר ישב שם חצר האחרת מבית לאולם״ (מלכים א ז, ח) — ״דירה גמורה, לאכל שם ולשכב שם״ (רש״י). הוא עומד בחצר משלו, החצר האחרת, ״לפנים מן אולם של בית יער הלבנון״ (רש״י) — ראו ׳החצר האחרת׳.\nבפסוקים: ״ומאכל שלחנו ומושב עבדיו ומעמד משרתו״ (י, ה; מלבי״ם: ״ומושב עבדיו הם האוכלים על שולחן המלך שהיה מושבם בסדר לפי מדרגתם״); ״וכל כלי משקה המלך שלמה זהב״ (י, כא); ״הנה מטתו שלשלמה״ (שיר השירים ג, ז). הדלת הצפונית אל המעלות — ״דרך מבוא שהכין מביתו לבית המקדש״ (רש״י י, ה).\nבחירות מודל: גודל הבית (80 על 30), ארבעת החדרים (חדר אוכל, אולם כניסה בעמודי ארז, חדר משכב, חדר ישיבה), הריהוט, השטיחים והמנורות, הרצפה והתקרה מארז (ז, ז; ז, יא).",
       // 1.0.1-L (FIXES L.33): the other court as the king's own walled court, and בית בת פרעה outside it (for the UI's places and texts)

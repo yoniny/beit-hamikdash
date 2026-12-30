@@ -769,7 +769,7 @@
             // the fade loop shows see-through is still there to stand on - walk mode's floor (ent_solids("floor")) keeps it. Until now
             // a faded mesh left the list, and the eye fell through what it stood on: the altar's top from its ramp (the eye sank into the
             // altar), the threshold of a gate in the wall of the Mount (the eye dropped into the Mount's fill), a court's floor.
-            if (!off && (!thin || o.userData.tmPass || o.userData.fade)) (dr ? door : floor).push(o);   // WALK_DOOR_480
+            if (!off && !o.userData.walkNot && (!thin || o.userData.tmPass || o.userData.fade)) (dr ? door : floor).push(o);   // WALK_DOOR_480; TREE_WALK_801: walkNot - עלווה וכדומה: לא רצפה ולא קיר
           }
         }
         for (const c of o.children) walk(c, off, dr, vs);
@@ -4564,12 +4564,14 @@
       if (last) resound();
     };
     const marksNow = () => { const W = ctx.shared.walk; if (W && W.on) return fnc(W.marks) ? W.marks() : []; for (const d of live()) if (fnc(d.marks)) { try { return d.marks() || []; } catch (_) {} } return []; };   // [[חלק, כיתוב]]
+    // PRES_BAR_801: אותה קפיצה, אותם שלבים ואותו כיתוב - גם לפס של המצגת (75-tour.js): שם סרגל ההדגמה מוסתר
+    ctx.shared.demoScrub = { frac: fracNow, seek: seekTo, marks: marksNow, tip: (f, box) => { if (!el) build(); scrubTip(f, box); lG.style.zIndex = "95"; }, untip: () => { if (lG) { lG.style.display = "none"; lG.style.zIndex = "62"; } } };
     const scrubAt = (e) => { const r = lT.getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (r.right - e.clientX) / r.width)) : 0; };
-    const scrubTip = (f) => {
+    const scrubTip = (f, box) => {   // box - PRES_BAR_801: הפס של המצגת (בלעדיו: הפס שבסרגל ההדגמה)
       const M = marksNow(); let cap = ""; for (const [q, x] of M) if (f >= q - 1e-4) cap = x;
       cap = tm_en(String(cap || "")).replace(/[*@]|<[^>]*>/g, ""); if (cap.length > 90) cap = cap.slice(0, cap.lastIndexOf(" ", 88)) + "…";
       lG.textContent = Math.round(f * 100) + "%" + (cap ? " — " + cap : ""); lG.style.display = "";
-      const r = lT.getBoundingClientRect(), w = lG.offsetWidth || 120, x = r.right - f * r.width, below = r.top < window.innerHeight / 2;
+      const r = (box || lT).getBoundingClientRect(), w = lG.offsetWidth || 120, x = r.right - (box ? box.__f : f) * r.width, below = r.top < window.innerHeight / 2;
       lG.style.left = Math.round(Math.max(6, Math.min(window.innerWidth - w - 6, x - w / 2))) + "px"; lG.style.top = below ? Math.round(r.bottom + 8) + "px" : Math.round(r.top - (lG.offsetHeight || 24) - 8) + "px";
     };
     const scrubPaint = (f) => { lP.style.width = (f * 100).toFixed(1) + "%"; lK.style.right = "calc(" + (f * 100).toFixed(1) + "% - 0.3rem)"; lT.setAttribute("aria-valuenow", String(Math.round(f * 100))); };

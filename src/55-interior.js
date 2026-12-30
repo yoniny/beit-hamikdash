@@ -1167,7 +1167,7 @@
     const goldCarvedDevirDoor = int_carvedMat(3 * INT_CARVE_U / 5, (INT_DEVIR_DOOR_H - 0.2) / 2, { roughness: 0.36 });
     const goldCarvedDevirDoorSouth = southFaced(goldCarvedDevirDoor);  // 1.0.1-L (verifier of L.47): the south leaf of the devir's doors - it read as dark as the south wall had
     // the house floor: gold over cypress boards whose joints show faintly (int_floorTex; 6:15, 6:30 - FIXES K.5.4)
-    const goldFloor = goldKind(goldStd(int_floorTex(false), { roughness: 0.36, bumpScale: 0.5 }), "parvayim");   // GOLD_KINDS_452: the house's floor (6:30)
+    const goldFloor = goldKind(new MeshStandardMaterial(Object.assign({}, GOLD_OPTS)), "parvayim"); goldFloor.name = "goldFloor";   // GOLD_KINDS_452: the house's floor (6:30); GOLD_FLOOR_801: החומר וההשתקפות - gold-floor.js (למטה)
     // 1.0.1-K (K.4): the materials of the rebuilt vessels, the parochet and the cherubim (gold = M.gold or goldStd, FIXES K 0.4)
     const breadMat = std(int_speckleTex("bread", "#a2612d", ["rgba(206,150,84,0.36)", "rgba(196,138,76,0.3)", "rgba(92,48,18,0.38)"], 170, 8), { roughness: 0.78 });   // the baked loaves (a darker crust, as the book draws them)
     breadMat.side = DoubleSide;   // SHOWBREAD_SHAPE_211: the boat loaf is a shell
@@ -2551,6 +2551,17 @@
     };
     ctx.shared.kodeshLayout.set("rabbi");
     ctx.shared.kodeshOpinion.set("tk");
+    // GOLD_FLOOR_801 (shared/frag/gold-floor.js): זהב של ממש, שמשתקף בו מה שבחדר
+    {
+      let busyT = -1e9, busy = false; const flags = () => { let h = 0; const go = (o, d) => { for (const k of o.children) { h = (h * 31 + (k.visible ? k.id % 97 + 1 : 0)) | 0; if (d && k.visible && k.children.length && k.children.length < 80) go(k, d - 1); } }; go(g, 2); return h; };
+      const GF = tm_goldFloor(ctx, goldFloor, { split: (XW + XDE) / 2, rough: 0.18,
+        rooms: [{ b: [XW, XE, F + 0.06, F + KH, -HW, HW], h: 9, nx: 14, nz: 8 }, { b: [XDW, XDE, F + 0.06, F + 20, -HW, HW], h: 12, nx: 6, nz: 6 }],
+        sig: () => { const D = ctx.shared.daytime, R = ctx.renderer; return [D && D.on ? Math.round(+(typeof D.hours === "function" ? D.hours() : D.hours) * 4) || 0 : -1, R ? R.toneMappingExposure.toFixed(2) : 0, ctx.scene.environmentIntensity == null ? 0 : ctx.scene.environmentIntensity.toFixed(2), flags()].join("|"); },
+        hide: () => [ctx.scene.getObjectByName("houseSlopeWedge")], dark: () => { const D = ctx.shared.daytime; return 1 - 0.72 * (D && typeof D.nightK === "function" ? Math.max(0, Math.min(1, +D.nightK() || 0)) : 0); },
+        sky: (c) => { const D = ctx.shared.daytime, n = D && typeof D.nightK === "function" ? Math.max(0, Math.min(1, +D.nightK() || 0)) : 0; return c.setRGB(0.92 - 0.88 * n, 0.9 - 0.85 * n, 0.82 - 0.74 * n, SRGBColorSpace); },   // מה שנראה מבעד לפתח ההיכל הפתוח
+        busy: () => { const n = performance.now(); if (Math.abs(n - busyT) > 240) { busyT = n; busy = !!(ctx.shared.walkMode && ctx.shared.walkMode.on) || (ctx.shared.demoStops || []).some((q) => { try { return q.running(); } catch (_) { return false; } }); } return busy; } });
+      ctx.shared.goldFloor = GF; if (Array.isArray(ctx.animated)) ctx.animated.push(GF.tick);
+    }
     {
       const sm = new Matrix4(), sp = new Vector3(), sq = new Quaternion(), se = new Euler(), ss = new Vector3();
       ctx.animated.push((t) => {

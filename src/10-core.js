@@ -514,6 +514,7 @@
   //@@include city-kit
   //@@include house-open
   //@@include walk-hull
+  //@@include gold-floor
   //@@include walk-gait
   //@@include walk-curtain
   //@@include tent-kit

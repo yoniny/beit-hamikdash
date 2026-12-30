@@ -969,14 +969,50 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         bar.style.width = Math.min(100, elapsed / total * 100).toFixed(1) + "%"; progEl.setAttribute("aria-valuenow", String(Math.round(elapsed / total * 100)));
         if (fnc(ctx.shared.sfxCut)) call(ctx.shared.sfxCut); if (fnc(ctx.requestRender)) ctx.requestRender();
       };
-      let scOn = false, scDrag = false;
-      progEl.setAttribute("role", "slider"); progEl.setAttribute("aria-label", "ציר הזמן של השלב"); progEl.setAttribute("aria-valuemin", "0"); progEl.setAttribute("aria-valuemax", "100");
+      // PRES_BAR_801 (יוני, 31.12.2026, 00:26: ״במצגות פס הרצף לא ניתן להזזה כמו בהדגמות״): הפס נגרר בכל שקופית, ולא רק בשתיים שיש להן ציר משלהן.
+      // שקופית שרצה בה הדגמה - הפס הוא ציר הזמן של ההדגמה: הוא מתקדם איתה, והגרירה מעבירה אותה לכל רגע, עם הכיתוב של אותו שלב (demoScrub, 90-entry: אותה קפיצה של סרגל ההדגמה). ההדגמה כבר
+      // נגמרה - השקופית מתחילה שוב, וההדגמה עוברת אל המקום שנבחר. שקופית בלי הדגמה - גוררים בתוך זמנה, קדימה ואחורה, והעין עוברת אל המבט של אותו רגע.
+      // rt.b0 - איפה עמד הפס כשההדגמה התחילה; rt.barD - איפה הוא עומד כשהיא נגמרת (כשיש אחריה עוד מבטים - לפני הסוף)
+      let scOn = false, scDrag = false, scF = 0, scAt0 = 0;
+      const DS = () => ctx.shared.demoScrub || null, cl01 = (v) => Math.max(0, Math.min(1, v));
+      const demoFrac = () => { const K = DS(); try { return K ? K.frac() : -1; } catch (_) { return -1; } };
+      const animOn = (rt) => !!(rt && rt.anim && (!rt.anim.done || rt.s.anim === "tamid"));
+      const demoBegan = (rt) => { const th = rt.s.then, n = Array.isArray(th) ? th.length - rt.thenI : 0; rt.b0 = Math.min(0.9, elapsed / total); rt.barD = n > 0 ? rt.b0 + (1 - rt.b0) * 0.85 : 1; };
+      const barPos = (rt) => {
+        const e = cl01(elapsed / total); if (!rt || rt.anim || !rt.demoSeen) return e; const b0 = rt.b0 || 0, D = rt.barD || 1;
+        if (rt.demoEnd == null) { const v = demoFrac(); if (v >= 0) rt.barL = b0 + (D - b0) * v; return Math.max(b0, rt.barL || 0); }
+        return D >= 1 ? 1 : D + (1 - D) * cl01((elapsed - rt.demoEnd) / Math.max(1, total - rt.demoEnd));
+      };
+      const barPaint = (f) => { bar.style.width = (cl01(f) * 100).toFixed(1) + "%"; progEl.__f = cl01(f); progEl.setAttribute("aria-valuenow", String(Math.round(cl01(f) * 100))); };
+      const stopsTo = (rt) => {   // המבט של אותו רגע, בשקופית שיש לה כמה מבטים
+        const th = rt.s.then; if (!Array.isArray(th) || !th.length) return; let n = 0; while (n < th.length && elapsed >= (rt.thenAbs && rt.thenAbs[n] != null ? rt.thenAbs[n] : thenAt(th, n))) n++;
+        if (n === rt.thenI) return; if (n > 0) { rt.thenI = n - 1; thenStep(rt); return; }
+        if (rt.thenOff) { try { rt.thenOff(); } catch (_) {} rt.thenOff = null; } rt.thenI = 0; if (rt.home) call(rt.home);
+      };
+      const barSeek = (f, last) => {
+        const rt = cur; if (!rt || !running || confirmOpen()) return; f = cl01(f); scF = f;
+        if (animOn(rt)) { animSeek(f); return; }
+        barPaint(f);
+        if (rt.demoSeen && !rt.anim) {
+          const b0 = rt.b0 || 0, D = rt.barD || 1, q = Math.max(0, Math.min(0.995, (f - b0) / Math.max(0.01, D - b0))), K = DS();
+          if (rt.demoEnd == null) {
+            if (!K || demoFrac() < 0) return; K.seek(q, last); K.tip(q, progEl); elapsed = Math.min(elapsed, total * Math.max(b0, 0.5));
+            if (last && paused) setTimeout(() => { if (running && paused && cur === rt) call(ctx.shared.demoPause); }, 160);
+            return;
+          }
+          if (f < D) { if (last) { const w = idx; go(w, 1); if (cur && idx === w) cur.wantF = q; } return; }
+          elapsed = rt.demoEnd + (f - D) / Math.max(0.01, 1 - D) * (total - rt.demoEnd);
+        } else elapsed = Math.min(0.985, f) * total;
+        stopsTo(rt); if (fnc(ctx.requestRender)) ctx.requestRender();
+      };
+      progEl.setAttribute("role", "slider"); progEl.setAttribute("aria-label", "ציר הזמן של השקופית"); progEl.setAttribute("aria-valuemin", "0"); progEl.setAttribute("aria-valuemax", "100");
       const scAt = (e) => { const r = progEl.getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (r.right - e.clientX) / r.width)) : 0; };
-      const scrubber = (rt) => { const on = !!(rt && rt.anim && (!rt.anim.done || rt.s.anim === "tamid")); if (on === scOn) return; scOn = on; progEl.classList.toggle("scr", on); if (on) { progEl.tabIndex = 0; progEl.title = "גוררים כדי לעבור לרגע אחר בשלב הזה"; } else { progEl.removeAttribute("tabindex"); progEl.title = ""; scDrag = false; } };
-      progEl.addEventListener("pointerdown", (e) => { if (!scOn) return; e.preventDefault(); e.stopPropagation(); scDrag = true; try { progEl.setPointerCapture(e.pointerId); } catch (_) {} animSeek(scAt(e)); });
-      progEl.addEventListener("pointermove", (e) => { if (scDrag) animSeek(scAt(e)); });
-      for (const ev of ["pointerup", "pointercancel"]) progEl.addEventListener(ev, () => { scDrag = false; });
-      progEl.addEventListener("keydown", (e) => { const d = { ArrowLeft: 0.02, ArrowUp: 0.02, ArrowRight: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key]; if (!scOn || d == null) return; e.preventDefault(); e.stopPropagation(); animSeek(elapsed / total + d); });
+      const scrubber = (rt) => { const on = !!rt; if (on === scOn) return; scOn = on; progEl.classList.toggle("scr", on); if (on) { progEl.tabIndex = 0; progEl.title = "גוררים כדי לעבור לרגע אחר בשקופית הזאת"; } else { progEl.removeAttribute("tabindex"); progEl.title = ""; scDrag = false; } };
+      const scEnd = () => { if (!scDrag) return; scDrag = false; barSeek(scF, true); const K = DS(); if (K) K.untip(); };
+      progEl.addEventListener("pointerdown", (e) => { if (!scOn || e.button > 0) return; e.preventDefault(); e.stopPropagation(); scDrag = true; try { progEl.setPointerCapture(e.pointerId); } catch (_) {} scAt0 = window.performance.now(); barSeek(scAt(e)); });
+      progEl.addEventListener("pointermove", (e) => { if (!scDrag) return; scF = scAt(e); if (!animOn(cur)) barPaint(scF); const n = window.performance.now(); if (animOn(cur) || n - scAt0 > 140) { scAt0 = n; barSeek(scF); } });   // (הדגמה: שבע קפיצות בשנייה לכל היותר, כמו בסרגל שלה)
+      for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) progEl.addEventListener(ev, scEnd);
+      progEl.addEventListener("keydown", (e) => { const d = { ArrowLeft: 0.02, ArrowUp: 0.02, ArrowRight: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key]; if (!scOn || d == null) return; e.preventDefault(); e.stopPropagation(); if (animOn(cur)) animSeek(elapsed / total + d); else { barSeek(barPos(cur) + d, true); const K = DS(); if (K) K.untip(); } });
       const ctl = mk("div", "ctl", null, box);
       const bPrev = mk("button", "prev", "→ הקודם", ctl), bPause = mk("button", "pause", "⏸ השהה", ctl);
       const bNext = mk("button", "next", "הבא ←", ctl), bStop = mk("button", "stop", "✕ סיום", ctl);
@@ -1411,6 +1447,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           runPlace(rt, s, res);   // 1.3.5 / 1.9.3: the place's own feature and action, as its button (before its flight, as there)
           if (res && !rt.actOnly) flyRes(res);
         }
+        rt.home = s.kind === "opinion" ? () => slideCall(() => call(fnc(s.row.tourFly) ? s.row.tourFly : s.row.fly, s.key)) : () => { if (res && !rt.actOnly) flyRes(res); };   // PRES_BAR_801: המבט שבו השקופית נפתחה
         if (s.anim) beginAnim(rt);
         if (mode.key === "continuous" && !rt.devirNav && !s.nofly && !rt.actOnly && !(Array.isArray(s.then) && s.then.length)) {   // TOUR_ENGINE_204B: its own cameras turn it
           rt.orbit = { start: 1800, amp: tour_ORBIT * orbitSide, applied: 0, begun: false, dead: false };
@@ -1667,7 +1704,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         bNext.disabled = true;
         bNext.style.display = "none";   // END_BTN_470 (the scan of 1.12.2026: the empty fourth button took a quarter of the row - "▶ התחל שוב" was cut); the three left share it
         bStop.textContent = "✕ סגור";
-        bar.style.width = "100%";
+        bar.style.width = "100%"; scrubber(null);
       };
       const finish = (close) => {
         if (!running) {
@@ -1943,7 +1980,9 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           // seconds). While it runs it leads the eye itself: no orbit, and the slide's further views wait; when it ends they come one
           // after the other, three seconds each; with none, its end rests two seconds.
           const demo = demoHolds(rt);
+          if (demo && !rt.demoSeen) demoBegan(rt);   // PRES_BAR_801
           if (demo) rt.demoSeen = true;
+          if (rt.wantF != null && demo && demoFrac() >= 0) { const q = rt.wantF; rt.wantF = null; DS().seek(q, true); }
           else if (rt.demoSeen && rt.demoEnd == null) {
             rt.demoEnd = elapsed;
             const th = rt.s.then, n = th ? th.length - rt.thenI : 0;
@@ -1960,9 +1999,9 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         }
         if (tn - progAt > 120 || elapsed >= total) {
           progAt = tn;
-          bar.style.width = Math.min(100, elapsed / total * 100).toFixed(1) + "%";
+          if (!scDrag) barPaint(barPos(rt));
         }
-        if (elapsed >= total) {
+        if (elapsed >= total && !scDrag) {
           // 1.3.5 / 1.9.3: a demonstration that the slide started runs to its end first (two minutes more at most)
           if (rt && elapsed < total + 120000 * speed && demoHolds(rt)) return;   // TOUR_DEMO_HOLD_206: any demonstration, not only a place's action
           if (onlyIx) { const n = onlyIx.find((q) => q > idx); if (n != null) go(n, 1); else { onlyIx = null; setPaused(true); } return; }   // SEG_ONLY_420
