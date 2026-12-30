@@ -2012,7 +2012,7 @@
     // TAP_212_K (the coordinator, 23.11.2026: "בבית ראשון — מצלמה בגובה כחצי הדמות, מן הצד הפתוח ביותר"): he stands now south-east of the base
     // (the low nozzle's jet, 45-vessels.js kiddAt); the eye at his right (south-east of him, 4.5 out - the side whose lines to his head,
     // hips, hands and feet are clear from 3.5 to 5.5 out), 1.5 over the floor, on his middle. Until now [6.9, 4.2, 1.6] on [3.2, 0.7, 0]
-    const FOL_KID = { pos: [5.5, 2.0, 2.5], aim: [2.2, 0.8, 0.5] };   /* KID_EYE_801: ממזרח־דרום־מזרח, מול פניו - הפייה, הזרם, שתי ידיו ורגליו, והכהן הפותח מאחוריו (מן המזרח ממש הפותח עמד בחזית התמונה). עד כאן מדרום־מזרח, אל מקומו הישן */   // from the wash stop: x, F + y, z
+    const FOL_KID = { pos: [5.3, 2.1, -0.4], aim: [2.15, 0.75, 0.7] };   /* KID_EYE_801: ממזרח, מול פניו - הפייה, הזרם, שתי ידיו ורגליו, והכהן הפותח לצדו. (ממזרח־דרום־מזרח נבדק ונפסל: שולחן הכבש מסתיר את המקדש.) עד כאן מדרום־מזרח, אל מקומו הישן */   // from the wash stop: x, F + y, z
     // KID_HELPER_702 (M-048, הסריקה הכללית): לרבי יוסי בר׳ יהודה חברו מסייעו, והוא עומד מימינו - בדיוק בין העין לבינו, והמעשה כולו היה נסתר. בשיטה הזאת העין ממזרח (מלפניו ומימינו, צפונית לחברו),
     // בין המכונה לכבש: שניהם בקומתם, ידיו ורגליו שתחת המים, וידי חברו שעליו. בחירת מודל של המבט
     const FOL_KIDY = { pos: [5.5, 2.25, -0.3], aim: [2.15, 0.85, 0.95] },   /* KID_EYE_801: ממזרח - הוא, הזרם וחברו האוחז בו */ kidView = () => (ctx.shared.kidReading === "ryose" ? FOL_KIDY : FOL_KID);
