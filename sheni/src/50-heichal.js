@@ -5375,8 +5375,15 @@
     parFold.set("rashi");
     // WALK_PAROCHET_800: ההולך עובר רק בין הפרוכות (shared/frag/walk-parochet.js). מקום הכניסה - סמוך לכותל, במקום שהפינה המקופלת גבוהה מראשו; ולתוספות רי״ד הפינה נפתחת לפניו.
     // אחרי הפרוכת: פנימה - מערבה, אל אמצע הבית; החוצה - בין הפרוכת למנורה, ואל אמצע ההיכל
-    { const GH = PARS.map((p) => tm_ghostly(p.G)); (ctx2.shared.walkRail = ctx2.shared.walkRail || []).push(tm_walkParochet({ y: PAR_Y, hz: PAR_W / 2, list: () => PARS.map((p, i) => ({ p, i })).filter((q) => q.p.G.visible).map((q) => ({ x: q.p.G.position.x, z: q.p.open * 8.66, i: q.i })),
+    { const GH = PARS.map((p) => tm_ghostly(p.G)); (ctx2.shared.walkRail = ctx2.shared.walkRail || []).push(tm_walkParochet({ y: PAR_Y, hz: PAR_W / 2, list: () => PARS.map((p, i) => ({ p, i })).filter((q) => q.p.G.visible).map((q) => ({ x: q.p.G.position.x, z: q.p.open * (q.p.G.scale.z || 1) * 8.66, i: q.i })),   // (scale.z: לרשב״א שתיהן מהופכות)
+     
       near: (q) => { if (parFold.mode === "rid" && !(ctx2.shared.demoStops || []).some((s) => { try { return s.running(); } catch (_) { return false; } })) parFold.near(q ? [q] : null); }, ghost: (i, k) => GH[i](k), cloud: (thin) => { ctx2.shared.kkCloudThin = thin; },
+      // WALK_SAY_800: לשון המשנה (יומא ה, א; 55:38) - כשהפתחים כמנהג המשנה: החיצונה מן הדרום (z חיובי) והפנימית מן הצפון. ולרשב״א הם מהופכים - ושם בלי לשון המשנה
+      say: (s) => { const W = ctx2.shared.walkSay; if (!W) return; if (!s) return W(null); const inn = s.dir < 0, mish = s.two && s.z > 0;
+        W(s.st === "stop" ? "↑ להמשיך, ↓ לחזור"
+          : s.st === "near" ? (inn ? (s.two ? "לקודש הקדשים עוברים בין שתי הפרוכות. להמשיך: ↑" : "לקודש הקדשים עוברים בקצה הפתוח של הפרוכת. להמשיך: ↑") : (s.two ? "אל ההיכל חוזרים בין שתי הפרוכות. להמשיך: ↑" : "אל ההיכל חוזרים בקצה הפתוח של הפרוכת. להמשיך: ↑"))
+          : inn ? (s.st === "to" ? (mish ? "אל הפתח: ״החיצונה היתה פרופה מן הדרום״ (יומא ה, א)" : "אל הפתח שבקצה הפרוכת") : mish ? "״מהלך ביניהן, עד שמגיע לצפון״ (יומא ה, א)" : s.two ? "בין שתי הפרוכות" : null)
+          : s.two ? "״יצא ובא לו בדרך בית כניסתו״ (יומא ה, א)" : "אל הפתח שבקצה הפרוכת"); },
       out: (dir, x, z) => (dir < 0 ? [[x - 1.6, z], [x - 5.4, z * 0.5]] : z > 0 ? [[x + 1.1, z - 0.3], [x + 1.9, 5], [x + 5.4, 2]] : [[x + 1.1, z + 0.3], [x + 1.9, -5], [x + 5.4, -2]]) })); }
     ctx2.animated.push((t) => {
       const dt = parFold.t ? Math.min(0.1, Math.max(0, (t - parFold.t) / 1000)) : 0;

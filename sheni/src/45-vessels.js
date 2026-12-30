@@ -1291,7 +1291,7 @@
       { text: "המנורה", x: MEN.x, y: FL + 4.6, z: MEN.z, size: 1.6 },
       { text: "אבן שלפני המנורה — שלוש מעלות", x: MEN.x - 1.9, y: FL + 1.6, z: MEN.z, size: 0.9, layer: "menNS" },
       { text: "אבן שלפני המנורה — שלוש מעלות", x: MEN.x, y: FL + 1.6, z: MEN.z - 1.9, size: 0.9, layer: "menEW" },   // MENORAH_DIR_195
-      { text: "שלחן לחם הפנים", x: TBL.x, y: FL + 3.6, z: TBL.z, size: 1.6 },
+      { text: "שלחן לחם הפנים", x: TBL.x, y: FL + 4.9, z: TBL.z, size: 1.6 },   // LABEL_WHOLE_800: מעל המערכות (עד כאן בתוכן, והקשוות הסתירו אותה)
       { text: "מזבח הזהב", x: ALT.x, y: FLA + 3.3, z: ALT.z, size: 1.6 }
     );
   }

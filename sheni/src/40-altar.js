@@ -386,7 +386,7 @@
       const hole = new Mesh(new BoxGeometry(0.7, 0.03, 0.7), new MeshStandardMaterial({ color: 0x120c08, roughness: 1 })); hole.position.y = 0.05; LG.add(hole);
       const lid = new Mesh(new BoxGeometry(0.66, 0.05, 0.66), M2.bronze); lid.position.set(0.12, 0.09, 0.08); lid.rotation.y = 0.18; lid.castShadow = true; LG.add(lid);   // the lid, a little aside
       const rg = new Mesh(new TorusGeometry(0.08, 0.018, 6, 12), M2.bronze); rg.rotation.x = Math.PI / 2; rg.position.set(0.12, 0.12, 0.08); LG.add(rg);
-      ctx2.labels.push({ text: "הלול הקטן — ״לול קטן היה בין כבש למזבח במערבו של כבש״ (סוכה מט.)", x: ACX - 8.6, y: F + 1.6, z: 13.4, size: 1.0, moveWithAltar: true,
+      ctx2.labels.push({ text: "הלול הקטן — בין הכבש למזבח (סוכה מט.)", x: ACX - 8.6, y: F + 2.3, z: 13.4, size: 1.0, moveWithAltar: true,
         info: "**הלול הקטן** (סוכה מט.): ״אמר רבי אלעזר בר צדוק: לול קטן היה בין כבש למזבח במערבו של כבש, ואחת לשבעים שנה פרחי כהונה יורדין לשם, ומלקטין משם יין קרוש״.\n**רש״י** (שם): ״ולול היה באותו אויר במערבו של כבש, בשמונה אמות מערבית של כבש... ואותו חלל שהנסכים יורדין לתוכו... ומוקף ארבע מחיצות עד קרקעיתו״.\nבמודל: פתח קטן ומכוסה ברצפה, צמוד ליסוד המזבח, במערב הכבש — במקום שנראה מן העזרה (לרש״י — באויר שבין הכבש למזבח, בחציו המערבי של הכבש). גודלו והמכסה — בחירת מודל.",
         refs: [["סוכה מט.", { book: 108, index: 1263 }], ["רש״י סוכה מט.", { book: 2163, index: 2318 }]] });
     }

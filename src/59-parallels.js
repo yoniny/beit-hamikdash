@@ -2019,8 +2019,7 @@
         return P;
       };
       ctx.animated.push(() => { if (ML.chTex && CHG && CHG.visible) ML.chTex.offset.x -= 0.0016; });   // the water going slowly ("ההלכים לאט")
-      const buildCity = () => {
-        if (ML.city) return;
+      const buildCity = tm_sliced("irDavid", /*@slices*/ function* () {   // CITY_ON_800: במנות (עד כאן בבת אחת - כשנייה שלמה)
         ML.city = true;
         const CG = new Group(); CG.name = "irDavidCity"; IR.add(CG);
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const [x, z] of POLY) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -2481,9 +2480,9 @@
         ML.cityParts = { wallG, breachFill, outer, towers, fortG, towerG, stairG, davidG, arkTent };
         try { buildChannel(); } catch (e) { console.warn("[parallels] channel", e && e.message); }
         applyMillo();
-      };
-      const ensure = () => { if (!IR.visible) return; if (!ML.parts && !ML.failed) { try { buildMillo(); applyMillo(); } catch (e) { console.warn("[parallels] millo", e && e.message); ML.err = String(e && e.stack || e).slice(0, 300); ML.parts = null; ML.failed = true; } } if (!ML.city) { try { const t0 = performance.now(); buildCity(); ML.buildMs = Math.round(performance.now() - t0); } catch (e) { console.warn("[parallels] ir david", e && e.message); ML.errC = String(e && e.stack || e).slice(0, 300); } } };
-      ctx.animated.push(() => { if (IR.visible && ((!ML.parts && !ML.failed) || !ML.city) && fnc(ctx.shared.floorY)) ensure(); });
+      }, { ctx, pri: -1 });
+      const ensure = () => { if (!IR.visible) return; if (!ML.parts && !ML.failed) { try { buildMillo(); applyMillo(); } catch (e) { console.warn("[parallels] millo", e && e.message); ML.err = String(e && e.stack || e).slice(0, 300); ML.parts = null; ML.failed = true; } } if (!buildCity.done) { try { const t0 = performance.now(); buildCity(); ML.buildMs = Math.round(performance.now() - t0); } catch (e) { console.warn("[parallels] ir david", e && e.message); ML.errC = String(e && e.stack || e).slice(0, 300); } } };
+      ctx.animated.push(() => { if (IR.visible && ((!ML.parts && !ML.failed) || !buildCity.done) && fnc(ctx.shared.floorY)) ensure(); });
       ctx.animated.push((ms) => { if (IR.visible) tm_cityFrame(ctx, ms); });
       const setLayer = (on) => {
         IR.visible = !!on;
@@ -2573,9 +2572,18 @@
           NAMEF.visible = !cp || Math.hypot(cp.x - 105, cp.y + 15, cp.z - 850) > 260;
         }); }
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
-      ctx.shared.cityToggle = { label: "ירושלים — עיר דוד והמלוא", title: "הבתים והרחובות של ירושלים: עיר דוד והמלוא", get: () => IR.visible, y: (x, z) => { const O = ctx.shared.irDavid; return O && fnc(O.drawnH) ? O.drawnH(x, z) : NaN; }, free: (x, z) => (IR.visible && ML.cityKit ? tm_cityFree(ctx.shared.irDavid.houses(), x, z) : null), set: (on) => { setLayer(on); if (ctx.ui && typeof ctx.ui.setLayer === "function") ctx.ui.setLayer("irDavid", !!on); if (ctx.requestRender) ctx.requestRender(); } };   // CITY_SWITCH_702: המתג שבתיבת ההליכה (shared/90-entry.js)
-      ctx.shared.modelButtons.push({ id: "par-irDavid", label: "הצג את עיר דוד והמלוא", labelOn: "הסתר את עיר דוד", title: "עיר דוד — אינה מוצגת עד שמדליקים אותה: הבתים, המלוא (ומקום החומה והמצודה — לפי המקורות)",
-        anchor: [105, 0, 700], maxDist: 320, get: () => IR.visible, set: (on) => { setLayer(on); } });
+      // CITY_ON_800 (יוני, 30.12.2026, 15:05, על עיר דוד: ״658. אם לא משפיע על המהירות תדליק״). נמדד: במבט הכללי, בהר הבית, בהיכל, במזבח ובבית המלך היא אינה מוסיפה דבר לציור. בנייתה - כשנייה, ולכן
+      // אינה בטעינה: היא נבנית במנות של שמונה אלפיות, בזמן פנוי אחריה, ואז מוצגת. מי שהלך אליה קודם - היא נשלמת שם מיד. מי שכיבה - זה נזכר לפעם הבאה (tm.city1.off)
+      const cityOff = (v) => { try { if (v === undefined) return localStorage.getItem("tm.city1.off") === "1"; if (v) localStorage.setItem("tm.city1.off", "1"); else localStorage.removeItem("tm.city1.off"); } catch (_) {} return !!v; };
+      IR.userData.keepOn = !cityOff();   // (מקום שהדליק אותה לפני שנבנתה - אינו מכבה אותה כשעוזבים אותו)
+      if (IR.userData.keepOn) tm_sliced("irDavidShow", function* () {
+        if (!ML.parts && !ML.failed) { try { const D1 = ctx.shared.shiloachDemo1; if (D1 && fnc(D1.spring)) D1.spring(); } catch (_) {} yield 1; try { buildMillo(); yield 2; applyMillo(); } catch (e) { console.warn("[parallels] millo", e && e.message); ML.parts = null; ML.failed = true; } yield 3; }
+        while (!buildCity.done) { buildCity.step(8); yield 4; }
+      }, { ctx, pri: 4, after: () => { if (!IR.visible && IR.userData.keepOn) cityShow(true); } });
+      const cityShow = (on) => { setLayer(on); if (ctx.ui && typeof ctx.ui.setLayer === "function") ctx.ui.setLayer("irDavid", !!on); if (ctx.requestRender) ctx.requestRender(); }, cityPick = (on) => { cityOff(!on); IR.userData.keepOn = !!on; cityShow(on); };   // cityPick - בחירת המשתמש
+      ctx.shared.cityToggle = { label: "עיר דוד והמלוא", title: "הבתים והרחובות של ירושלים: עיר דוד והמלוא", get: () => IR.visible, y: (x, z) => { const O = ctx.shared.irDavid; return O && fnc(O.drawnH) ? O.drawnH(x, z) : NaN; }, free: (x, z) => (IR.visible && ML.cityKit ? tm_cityFree(ctx.shared.irDavid.houses(), x, z) : null), set: cityPick };   // CITY_SWITCH_702: המתג שבתיבת ההליכה (shared/90-entry.js)
+      ctx.shared.modelButtons.push({ id: "par-irDavid", label: "הצג את עיר דוד והמלוא", labelOn: "הסתר את עיר דוד", title: "עיר דוד: הבתים, המלוא (ומקום החומה והמצודה — לפי המקורות)",
+        anchor: [105, 0, 700], get maxDist() { return IR.visible ? 120 : 320; }, get: () => IR.visible, set: cityPick });
     }
     ctx.shared.parallels = { watchers };
   }

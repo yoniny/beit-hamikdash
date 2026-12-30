@@ -2757,7 +2757,7 @@
     W.rail = null;
     if (!W.hop && ctx.shared.walkRail) {
       const f = ent_walkerDir(ent_wv.a, 0), sx = f.x * fwd - f.z * side, sz = f.z * fwd + f.x * side, l = Math.hypot(sx, sz) || 1;
-      for (const r7 of ctx.shared.walkRail) { W.rail = r7.step({ x: W.x, z: W.z, y: W.fy, ux: sx / l, uz: sz / l, fwd: fwd || (side && 1), turn: turn || W.drag, len: fwd || side ? pace * dt : 0, ms: dt * 1000, yaw: W.yaw, third: W.view === "third", cx: camera.position.x }); if (W.rail) break; }
+      for (const r7 of ctx.shared.walkRail) { const a7 = { x: W.x, z: W.z, y: W.fy, ux: sx / l, uz: sz / l, fwd: fwd || (side && 1), turn: turn || W.drag, len: fwd || side ? pace * dt : 0, ms: dt * 1000, yaw: W.yaw, third: W.view === "third", cx: camera.position.x }; W.rail = r7.step(a7); if (a7.off) W.yaw = a7.yaw; if (W.rail) break; }
     }
     if (W.rail) { const r7 = W.rail, y = (W.x = r7.x, W.z = r7.z, ent_walkerFloor(r7.x, r7.z, W.fy + WALK_UP)); if (Number.isFinite(y) && Math.abs(y - W.fy) < 1.5) W.fy = y; W.yaw = r7.yaw; W.pushT = 0; moved = r7.moved; }
     else if (W.hop) moved = ent_walkerHopStep(dt);   // WALK_HOP_212: a hop under way carries him (the keys wait)
@@ -2769,6 +2769,7 @@
         const ux = d.x / L, uz = d.z / L, want = pace * dt;   // WALK_CLIMB_472: the way he presses, before the walls turn it
         d.multiplyScalar(want / L);
         const hd = ent_walkSpiral(W.x, W.z, W.fy, d, dt * 1000);   // MESIBAH_WALK_488: on a winding stair, along it
+        for (const r7 of ctx.shared.walkRail || []) r7.wall(W.x, W.z, W.fy, d);   // WALK_PAROCHET_800: הפרוכת עצמה - קיר
         moved = ent_walkerMove(d);
         if (Number.isFinite(hd) && Number.isFinite(W.yaw)) { const dy = Math.atan2(Math.sin(hd - W.yaw), Math.cos(hd - W.yaw)); W.yaw += dy * (1 - Math.exp(-dt * 1000 / 160)); }
         if (moved < want * 0.2) {   // held against a face

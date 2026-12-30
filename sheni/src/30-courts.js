@@ -665,7 +665,7 @@
     lbl("החיל — עשר אמות", 161, 3.6, -75, 2.2);
     lbl("עזרת ישראל — י״א אמה", 88, 16.5, 12, 2.2);   // ISRAEL_LABEL_OUT_441: z 12 (25 until 4.5.0 - inside the chavitin chamber, over its oven, in the chamber's view)
     lbl("עזרת כהנים — י״א אמה", 77, 19, 25, 2.2);
-    lbl("בין האולם ולמזבח — כ״ב אמה", 28.5, 19.5, -30, 2.2);
+    lbl("בין האולם ולמזבח — כ״ב אמה", 28.5, 21.3, -30, 2.2);   // LABEL_WHOLE_800: מעל המעלות (חציה היה בתוכן)
     // (the label "דוכן הלויים", over the steps (x 82.5..85), is in the layer of the default reading - above, PISPASIN_COURTS_N2)
     {
       const guards = new Group();
@@ -1191,7 +1191,7 @@
         { const st = new Mesh(tm_stoolG(1.2, 1.0), M2.cedar); st.position.set(cx + 6, 6, cz - 5); st.castShadow = st.receiveShadow = true; g.add(st); }   // the stool (HAIR_702: שרפרף של עץ, עד כאן תיבת אבן)
         // (the razor: NEZIRIM_211 - in the hands of the one who cuts the hair, below; until 2.0.1 it lay on the stool)
         lbl("הדוד — ״מבשלין את שלמיהן״", cx, 11.5, cz, 1.3);
-        lbl("השיער — ״ומשלחים תחת הדוד״", cx + 1.5, 7.6, cz + 2.4, 1.1);
+        lbl("השיער — ״ומשלחים תחת הדוד״", cx - 0.6, 6.9, cz - 5, 1.1);   // LABEL_WHOLE_800: לפני האש, תחת הדוד (מאחורי הסיר היא הייתה מוסתרת)
         lbl("תער — ״ומגלחין את שערן״", cx + 6, 10.4, cz - 5, 1.1);
         // NEZIRIM_211 (the user, 15.11.2026: more of what was done in the Nazirites' chamber): MEN - a Nazirite seated on the stool, his
         // hair being cut, and the one who cuts it standing behind him ("ומגלחין את שערן"); two by the pot, their faces to the fire

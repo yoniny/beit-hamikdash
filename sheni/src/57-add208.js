@@ -532,9 +532,13 @@
         }
         return best > 0 ? best : Y;
       };
-      const mk = (color, op) => {
+      // NORTH_WORDS_800 (דיווח משתמש, 30.12.2026, 14:00: ״בהדגמה זה נראה שגם בצד ההיכל כשר לשחיטה״; הדין שכתב נכון, וכך המודל - אבל השטח האדום נראה לו כשטח כשר): הפסול - בפסים אדומים ולא
+      // בצבע מלא, ועל כל שטח כתוב ״כשר״ או ״פסול״. ולרבי יוסי ברבי יהודה ולרבי אלעזר ברבי שמעון - גם מה שפסול לשיטתם בצדי המזבח מסומן (רש״י יומא לו., 2157:1323: ״אבל שלא כנגד המזבח
+      // לצד מערב ולצד מזרח... אינו צפון לשחיטה״; 1324: ״אבל חלק צפוני שמן המזרח ולמזבח לא״)
+      const mk = (color, op, striped) => {
         const g2 = new Group();
         const pm = new MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false }), fm = new MeshBasicMaterial({ color });
+        if (striped) { pm.onBeforeCompile = (sh) => { sh.vertexShader = "varying vec2 vTmS;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n\tvTmS = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;"); sh.fragmentShader = "varying vec2 vTmS;\n" + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n\tdiffuseColor.a *= 0.3 + 2.6 * smoothstep( 0.0, 0.2, abs( mod( vTmS.x + vTmS.y, 5.0 ) - 2.5 ) - 1.4 );"); }; pm.customProgramCacheKey = () => "tmStripes"; }
         const unit = new BoxGeometry(1, 1, 1), pool = [];
         NG.add(g2);
         const piece = (i, mat) => { if (!pool[i]) { pool[i] = new Mesh(unit, mat); pool[i].userData.noPick = true; g2.add(pool[i]); } pool[i].visible = true; return pool[i]; };
@@ -566,17 +570,18 @@
           for (let i = n; i < pool.length; i++) pool[i].visible = false;
         } };
       };
-      const P1 = mk(0x37b24d, 0.38), P2 = mk(0x3a7cff, 0.34), P3 = mk(0xff9124, 0.34), PX = mk(0xe03131, 0.22);
-      const L1 = { text: "רבי יוסי ברבי יהודה — כנגד כל המזבח, מקירו הצפוני ועד כותל העזרה", x: 0, y: Y + 2.6, z: 0, size: 1.7, layer: "northZones" };
-      const L2 = { text: "רבי אלעזר ברבי שמעון מוסיף — בין האולם ולמזבח", x: 0, y: Y + 2.6, z: 0, size: 1.7, layer: "northZones" };
-      const L3 = { text: "רבי מוסיף — מקום דריסת רגלי הכהנים ומקום דריסת רגלי ישראל", x: 0, y: Y + 2.6, z: 0, size: 1.7, layer: "northZones" };
-      const LX = { text: "״מן החליפות ולפנים — הכל מודים שפסול״ (יומא לו.)", x: -10, y: Y + 3, z: -58.5, size: 1.6, layer: "northZones" };
+      const P1 = mk(0x37b24d, 0.38), P2 = mk(0x3a7cff, 0.34), P3 = mk(0xff9124, 0.34), PX = mk(0xe03131, 0.22, true), P2x = mk(0xe03131, 0.22, true), P3x = mk(0xe03131, 0.22, true);
+      const L1 = { text: "כשר — כנגד כל המזבח, עד כותל העזרה", x: 0, y: Y + 2.6, z: 0, size: 2.2, layer: "northZones" };
+      const L2 = { text: "כשר אף כאן — רבי אלעזר ברבי שמעון", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZones" };
+      const L3 = { text: "כשר אף כאן — רבי", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZones" };
+      const LX = { text: "פסול — ״מן החליפות ולפנים״ (יומא לו.)", x: -6, y: Y + 3, z: -58.5, size: 2.2, layer: "northZones" };
+      const L2x = { text: "פסול — לצד מערב", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZonesOff" }, L3x = { text: "פסול — לצד מזרח", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZonesOff" };
       // NORTH_LINE_211 (the user, 15.11.2026 13:35: "גבול הצפון לשתי השיטות כמתג"): the southern line of the two additions - Rashi's, the
       // middle of the court ("מחצי פתח ההיכל ולצפון", 2157:1322), or the Rambam's, the line of the altar's north wall ("מכתל צפוני של
       // עזרה עד כתל המזבח... כל המרבע הזה הוא הנקרא צפון", BHB 5:15-16, 337:90-91); its label by the line, east of the altar
       const L4 = { text: "הגבול הדרומי לרש״י — אמצע העזרה (״מחצי פתח ההיכל ולצפון״)", x: 0, y: Y + 2.0, z: 0, size: 1.2, layer: "northZones" };
       const L5 = { text: "הגבול הדרומי לרמב״ם — קו כותל המזבח (בית הבחירה ה, טו–טז)", x: 0, y: Y + 2.0, z: 0, size: 1.2, layer: "northZonesOff" };
-      ctx2.labels.push(L1, L2, L3, LX, L4, L5);
+      ctx2.labels.push(L1, L2, L3, LX, L4, L5, L2x, L3x);
       const moveL = (l, x, z) => {
         const ox = l.x, oz = l.z; l.x = x; l.z = z;
         let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
@@ -591,18 +596,20 @@
         P1.fit(ax0, ax1, ZN, aN);
         P2.fit(17.5, ax0, ZN, mid);
         P3.fit(ax1, 93.5, ZN, mid);
+        P2x.fit(17.5, ax0, ZN, mid); P3x.fit(ax1, 93.5, ZN, mid);
         PX.fit(-93.5, 17.5, ZN, -50, true);
         moveL(L1, (ax0 + ax1) / 2, (ZN + aN) / 2);
         moveL(L2, (17.5 + ax0) / 2, -24);
         moveL(L3, (ax1 + 93.5) / 2, -24);
+        moveL(L2x, (17.5 + ax0) / 2, -30); moveL(L3x, (ax1 + 93.5) / 2, -30);
         moveL(L4, (ax1 + 93.5) / 2, 1.6);
         moveL(L5, (ax1 + 93.5) / 2, aN + 1.6);
         const k = N.mode === "yose" ? 1 : N.mode === "elazar" ? 2 : 3;
-        P1.g.visible = true; P2.g.visible = k >= 2; P3.g.visible = k >= 3; PX.g.visible = true;
-        L2.layer = k >= 2 ? "northZones" : "northZonesOff"; L3.layer = k >= 3 ? "northZones" : "northZonesOff";
+        P1.g.visible = true; P2.g.visible = k >= 2; P3.g.visible = k >= 3; PX.g.visible = true; P2x.g.visible = k < 2; P3x.g.visible = k < 3;
+        L2.layer = k >= 2 ? "northZones" : "northZonesOff"; L3.layer = k >= 3 ? "northZones" : "northZonesOff"; L2x.layer = k < 2 ? "northZones" : "northZonesOff"; L3x.layer = k < 3 ? "northZones" : "northZonesOff";
         L4.layer = k >= 2 && N.line !== "rambam" ? "northZones" : "northZonesOff"; L5.layer = k >= 2 && N.line === "rambam" ? "northZones" : "northZonesOff";
         let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
-        if (lg) for (const spr of lg.children) { const l = spr.userData && spr.userData.label; if (l === L2 || l === L3 || l === L4 || l === L5) spr.userData.layers = [l.layer]; }
+        if (lg) for (const spr of lg.children) { const l = spr.userData && spr.userData.label; if (l === L2 || l === L3 || l === L4 || l === L5 || l === L2x || l === L3x) spr.userData.layers = [l.layer]; }
         NG.visible = N.on;
       };
       ctx2.layers.northZonesOff = (() => { const g0 = new Group(); g0.visible = false; return g0; })();

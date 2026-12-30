@@ -787,17 +787,17 @@ details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);bor
 #tm-panel label.row{display:flex;align-items:center;gap:7px;margin:5px 0;cursor:pointer;user-select:none;flex-wrap:wrap}
 #tm-panel label.row input{accent-color:#c9a84c;margin:0}
 #tm-panel label.row input:disabled+span{color:#7d7560}
-#tm-panel label.vrow{display:flex;align-items:center;gap:9px;margin:6px 0;padding:8px 9px;border:1px solid var(--tm-ui-line);border-radius:10px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
+#tm-panel label.vrow{display:grid;grid-template-columns:24px 1fr auto;column-gap:8px;row-gap:4px;align-items:center;margin:6px 0;padding:8px 9px 7px;border:1px solid var(--tm-ui-line);border-radius:10px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
 #tm-panel label.vrow:hover{background:var(--tm-ui-btn)}
 #tm-panel label.vrow:has(input:checked){border-color:var(--tm-ui-edge);background:var(--tm-ui-btn)}
-#tm-panel .vrow .ic{flex:none;width:28px;height:28px;color:var(--tm-ui-dim)}
+#tm-panel .vrow .ic{width:24px;height:24px;color:var(--tm-ui-dim)}
 #tm-panel .vrow:has(input:checked) .ic{color:var(--tm-ui-on)}
 #tm-panel .vrow .ic svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
-#tm-panel .vrow .tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px}
-#tm-panel .vrow .n{color:var(--tm-ui-ink);font-weight:600;line-height:1.3}
-#tm-panel .vrow .d{font-size:11.5px;line-height:1.35;color:var(--tm-ui-dim)}
-#tm-panel .vrow .st{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px}
-#tm-panel .vrow .w{font-size:10.5px;line-height:1.1;color:var(--tm-ui-dim)}
+#tm-panel .vrow .tx,#tm-panel .vrow .st{display:contents}
+#tm-panel .vrow .n{grid-area:1/2;min-width:0;color:var(--tm-ui-ink);font-weight:600;line-height:1.3}
+#tm-panel .vrow .d{grid-area:2/1/3/3;min-width:0;font-size:11.5px;line-height:1.35;color:var(--tm-ui-dim)}
+#tm-panel .vrow input.sw{grid-area:1/3;justify-self:center}
+#tm-panel .vrow .w{grid-area:2/3;align-self:start;min-width:44px;text-align:center;font-size:10.5px;line-height:1.35;color:var(--tm-ui-dim)}
 #tm-panel .vrow .w.on,#tm-panel .vrow input:checked~.w.off{display:none}
 #tm-panel .vrow input:checked~.w.on{display:block;color:var(--tm-ui-title)}
 #tm-panel label.row .tm-src{font-size:10px;color:var(--tm-ui-dim);flex-basis:100%;margin-right:19px;line-height:1.4}
@@ -948,6 +948,10 @@ details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);bor
 #tm-nav #tm-pop-time .dn-row .cls{margin-inline-start:auto}
 #tm-nav .tm-hint{padding:10px 14px;border-radius:14px;background:rgba(var(--tm-ui-rgb),.9);font-size:13px;line-height:1.5;text-align:center;cursor:pointer;backdrop-filter:blur(6px)}
 #tm-nav .tm-hint.open{display:block}
+#tm-walksay{position:fixed;left:50%;top:18px;transform:translate(-50%,-8px);z-index:32;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:9px 18px;border-radius:999px;background:rgba(28,23,14,.86);border:1px solid rgba(255,214,120,.55);color:#fff3d6;font-size:16px;font-weight:600;line-height:1.5;text-align:center;direction:rtl;pointer-events:none;opacity:0;transition:opacity .22s,transform .22s;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+#tm-walksay.on{opacity:1;transform:translate(-50%,0)}
+#tm-walksay span{white-space:pre-wrap}
+#tm-walksay kbd{display:inline-block;min-width:22px;margin:0 2px;padding:0 5px;border-radius:6px;border:1px solid rgba(255,214,120,.8);border-bottom-width:3px;background:rgba(255,214,120,.16);color:#ffe3a0;font:700 15px/20px sans-serif;text-align:center}
 .tm-pill{position:fixed;z-index:28;display:none;left:0;top:0;transform:translate(-50%,-50%);padding:4px 11px;border-radius:14px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-title);font:12px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap;direction:rtl;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
 .tm-pill:hover{background:linear-gradient(rgba(201,168,76,.3),rgba(201,168,76,.3)),rgba(var(--tm-ui-rgb),.92)}   /* HOVER_INK_480: the gold over the brown, not over the model - the light letters stay readable over a light wall */
 .tm-pill.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
@@ -1309,6 +1313,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       }
       uiGroup.add(labelGroup);
       for (const spr of labelGroup.children) spr.userData.base = spr.scale.clone();
+      // LABEL_WHOLE_800 (30.12.2026, נמצא בצילום לשכת עושי חביתין, ובסריקה של כל המקומות: tools/qa lblcut): תווית שעומדת צמוד לרצפה, למדרגה או לקיר נחתכה - חלקה היה בתוכם. עכשיו בבדיקת העומק
+      // כל תווית נחשבת קרובה יותר אל העין בשלושה וחצי אחוזים מן המרחק, ולא יותר מתשע עשיריות האמה: מה שהיא נוגעת בו אינו חותך אותה, ומה שעומד לפניה ממש - מסתיר אותה כמו שהיה
+      { const near8 = (sh) => { sh.vertexShader = sh.vertexShader.replace("gl_Position = projectionMatrix * mvPosition;", "gl_Position = projectionMatrix * mvPosition;\n\t{ vec4 tmq = projectionMatrix * vec4( 0.0, 0.0, mvPosition.z + min( 0.9, - mvPosition.z * 0.035 ), 1.0 ); gl_Position.z = tmq.z / tmq.w * gl_Position.w; }"); }, key8 = () => "tmLabel";
+        for (const spr of labelGroup.children) if (spr.material && spr.material.isSpriteMaterial) { spr.material.onBeforeCompile = near8; spr.material.customProgramCacheKey = key8; } }
       //@@slot buildUI.LBL_K
       ctx.animated.push(function() {
         if (!labelGroup.visible) return;   // all label state is refreshed before the first frame after re-enabling it
@@ -2421,7 +2429,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         if (leaveLayer && !keepL) { const g = ctx.layers && ctx.layers[leaveLayer]; if (g && g.visible) setLayer(leaveLayer, false); }
         //@@slot placeLeave
         leaveLayer = keepL; leaveFeat = keepF;
-        if (it.layer && !keepL) { const g = ctx.layers && ctx.layers[it.layer]; if (g && !g.visible) leaveLayer = it.layer; }
+        if (it.layer && !keepL) { const g = ctx.layers && ctx.layers[it.layer]; if (g && !g.visible && !(g.userData && g.userData.keepOn)) leaveLayer = it.layer; }   // (keepOn: שכבה שמוצגת תמיד, ועוד לא נבנתה - CITY_ON_800)
         const F = it.feature;
         if (!keepF && F && F.timed === false && typeof F.off === "function" && typeof F.isOn === "function") { try { if (!F.isOn()) leaveFeat = F; } catch (_) {} }
       };
@@ -5975,6 +5983,14 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         if (on) { barPlace(); hintT = setTimeout(() => walkHint(false), 8000); }
       };
       hint.addEventListener("click", () => walkHint(false));
+      // WALK_SAY_800 (יוני, 30.12.2026, 15:05: ״איך אמור המשתמש לדעת מכך?״; 15:07: ״רק שם לא בכל מקום״): שורה קצרה בראש התמונה, רק במצב הליכה ורק סמוך לפרוכות - איך עוברים. הבית אומר מה כתוב בה
+      // (ctx.shared.walkSay(מלים או null)), והיא נעלמת מעצמה כשמתרחקים. החצים שבתוכה - כמקשים
+      const say = document.createElement("div"); say.id = "tm-walksay"; say.setAttribute("role", "status"); document.body.appendChild(say);
+      { let now0 = "", t0 = 0;
+        ctx.shared.walkSay = (t) => { t = t || ""; if (t === now0) return; now0 = t; clearTimeout(t0);
+          if (!t) { t0 = setTimeout(() => say.classList.remove("on"), 250); return; }
+          say.textContent = ""; for (const q of t.split(/([↑↓])/)) if (q) { const n = /^[↑↓]$/.test(q) ? document.createElement("kbd") : document.createElement("span"); n.textContent = q; say.appendChild(n); }
+          say.classList.add("on"); }; }
       // ----- מד אמות: the tools step aside for the measuring strip (mOut, the measuring block above) -----
       bar.appendChild(mOut);
       {
@@ -6845,6 +6861,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (gap > 0) document.documentElement.style.setProperty("--tm-nav-gap", gap + "px");
             const toast = document.getElementById("toast");
             if (toast) { toast.style.bottom = Math.round(Hh - Math.min(br.top, cr.top) + 10) + "px"; toast.style.left = PANES.l || PANES.r ? Math.round((PANES.l + W - PANES.r) / 2) + "px" : ""; }
+            say.style.left = PANES.l || PANES.r ? Math.round((PANES.l + W - PANES.r) / 2) + "px" : "";   // WALK_SAY_800
             if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace();
             if (typeof ctx.shared.walkPadPlace === "function") ctx.shared.walkPadPlace();
           } catch (e) { console.warn("[bar] place:", e && e.message); }

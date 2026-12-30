@@ -322,7 +322,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const layerNeed = (rt, name) => {
         if (!name || !ctx.layers || !ctx.layers[name] || layerOn(name)) return;
         setLayer(name, true);
-        rt.undo.push(() => setLayer(name, false));
+        if (!(ctx.layers[name].userData && ctx.layers[name].userData.keepOn)) rt.undo.push(() => setLayer(name, false));   // CITY_ON_800
       };
       //@@slot buildTour.OWNED
       const OWN_FEAT = ["yatziaSection", "wallLayers", "altarLayers", "mechonaExplode", "kelim", "arkInside"];   // (1.0.1-L: kelim, arkInside: a press of their pills during the tour)
