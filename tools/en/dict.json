@@ -3815,7 +3815,7 @@
 "מוסתר": "Hidden",
 "מוצגת": "Shown",
 "מוסתרת": "Hidden",
-"בית המלך, בית יער הלבנון ואולם הכיסא": "The king's house, the House of the Forest of Lebanon and the throne hall",
+"בית המלך, בית יער הלבנון ואולם הכסא": "The king's house, the House of the Forest of Lebanon and the throne hall",
 "עיר דוד והמלוא": "The City of David and the Millo",
 "הבתים והרחובות של ירושלים": "The houses and streets of Jerusalem",
 "הלול הקטן — בין הכבש למזבח (סוכה מט.)": "The small opening — between the ramp and the altar (Sukkah 49a)",
@@ -3872,5 +3872,9 @@
 "גד הנביא": "The prophet Gad",
 "נתן הנביא": "The prophet Nathan",
 "החצרות": "The Courts",
-"החיל ועזרת נשים": "The Chel and the Women's Court"
+"החיל ועזרת נשים": "The Chel and the Women's Court",
+"התפריט נסתר בצד ימין, וההסבר — בצד שמאל, ולכל אחד לשונית קטנה. מקרבים אליה את העכבר, והוא נפתח. בהגדרות אפשר להשאיר אותם פתוחים.": "The menu is hidden on the right side and the explanation on the left, each with a small tab. Move the mouse to the tab and it opens. In the settings you can keep them open.",
+"במצב הליכה: [[J]] — דילוג למרחק, עד קיר, שער או שפה.": "In walk mode: [[J]] leaps ahead, up to a wall, a gate or an edge.",
+"להציג את בתי עיר דוד והמלוא": "Show the houses of the City of David and the Millo",
+"להציג את בתי ירושלים": "Show the houses of Jerusalem"
 }

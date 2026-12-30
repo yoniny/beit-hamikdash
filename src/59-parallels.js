@@ -2581,7 +2581,7 @@
         while (!buildCity.done) { buildCity.step(8); yield 4; }
       }, { ctx, pri: 4, after: () => { if (!IR.visible && IR.userData.keepOn) cityShow(true); } });
       const cityShow = (on) => { setLayer(on); if (ctx.ui && typeof ctx.ui.setLayer === "function") ctx.ui.setLayer("irDavid", !!on); if (ctx.requestRender) ctx.requestRender(); }, cityPick = (on) => { cityOff(!on); IR.userData.keepOn = !!on; cityShow(on); };   // cityPick - בחירת המשתמש
-      ctx.shared.cityToggle = { label: "עיר דוד והמלוא", title: "הבתים והרחובות של ירושלים: עיר דוד והמלוא", get: () => IR.visible, y: (x, z) => { const O = ctx.shared.irDavid; return O && fnc(O.drawnH) ? O.drawnH(x, z) : NaN; }, free: (x, z) => (IR.visible && ML.cityKit ? tm_cityFree(ctx.shared.irDavid.houses(), x, z) : null), set: cityPick };   // CITY_SWITCH_702: המתג שבתיבת ההליכה (shared/90-entry.js)
+      ctx.shared.cityToggle = { label: "עיר דוד והמלוא", walk: "להציג את בתי עיר דוד והמלוא", box: [-70, 290, 660, 1070], title: "הבתים והרחובות של ירושלים: עיר דוד והמלוא", get: () => IR.visible, y: (x, z) => { const O = ctx.shared.irDavid; return O && fnc(O.drawnH) ? O.drawnH(x, z) : NaN; }, free: (x, z) => (IR.visible && ML.cityKit ? tm_cityFree(ctx.shared.irDavid.houses(), x, z) : null), set: cityPick };   // CITY_SWITCH_702: המתג שבתיבת ההליכה (shared/90-entry.js)
       ctx.shared.modelButtons.push({ id: "par-irDavid", label: "הצג את עיר דוד והמלוא", labelOn: "הסתר את עיר דוד", title: "עיר דוד: הבתים, המלוא (ומקום החומה והמצודה — לפי המקורות)",
         anchor: [105, 0, 700], get maxDist() { return IR.visible ? 120 : 320; }, get: () => IR.visible, set: cityPick });
     }

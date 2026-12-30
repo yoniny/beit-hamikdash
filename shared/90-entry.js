@@ -1699,12 +1699,15 @@
       const CT = ctx && ctx.shared && ctx.shared.cityToggle;
       if (CT) {
         const lab = document.createElement("label"), inp = document.createElement("input"), kn = document.createElement("span"), tx = document.createElement("span");
-        lab.id = "tm-walk-city"; lab.title = CT.title || ""; lab.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer;user-select:none";
+        lab.id = "tm-walk-city"; lab.title = CT.title || ""; lab.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,210,90,.35);cursor:pointer;user-select:none";
         inp.type = "checkbox"; inp.setAttribute("role", "switch"); inp.style.cssText = "position:absolute;opacity:0;width:1px;height:1px";
         kn.style.cssText = "flex:none;position:relative;width:32px;height:18px;border-radius:9px;border:1px solid rgba(255,210,90,.8);box-sizing:border-box;transition:background .15s";
         const dot = document.createElement("span"); dot.style.cssText = "position:absolute;top:2px;width:12px;height:12px;border-radius:50%;transition:right .15s,background .15s"; kn.appendChild(dot);
-        tx.textContent = CT.label; lab.append(inp, kn, tx);
-        const paint = ent_wm.cityPaint = () => { const v = !!CT.get(); if (inp.checked !== v) inp.checked = v; kn.style.background = v ? "#c9a227" : "rgba(240,228,200,.14)"; dot.style.right = v ? "16px" : "2px"; dot.style.background = v ? "#fff8e8" : "#cdbb8a"; };
+        tx.textContent = CT.walk || CT.label; lab.append(inp, kn, tx);
+        const paint = ent_wm.cityPaint = () => { const v = !!CT.get(); if (inp.checked !== v) inp.checked = v; kn.style.background = v ? "#c9a227" : "rgba(240,228,200,.14)"; dot.style.right = v ? "16px" : "2px"; dot.style.background = v ? "#fff8e8" : "#cdbb8a";
+          // CITY_NEAR_800 (יוני, 30.12.2026, 21:15, על ההולך שבהיכל, כשמתחת ל״התחל ללכת מ…״ כתוב ״עיר דוד והמלוא״: ״מה הקשר? זה אפילו לא קרוב, אפילו לא אותו כיוון״): המתג מוצג רק ליד הבתים (עד שמונים אמה מן
+          // השטח שלהם - CT.box: x0, x1, z0, z1), ובו כתוב מה הוא עושה (CT.walk), וקו מפריד בינו לבין הרשימה. בתפריט הוא נשאר תמיד
+          const b = CT.box, W = ent_wm, dy = !b || Math.hypot(Math.max(b[0] - W.x, 0, W.x - b[1]), Math.max(b[2] - W.z, 0, W.z - b[3])) <= 80 ? "flex" : "none"; if (lab.style.display !== dy) lab.style.display = dy; };
         lab.addEventListener("pointerdown", (e) => e.stopPropagation());
         inp.addEventListener("change", (e) => { e.stopPropagation(); try { CT.set(inp.checked); ent_sol.t = -1e9; ent_walkCityFree(inp.checked); } catch (_) {} paint(); inp.blur(); if (ctx.requestRender) ctx.requestRender(); });
         el.appendChild(lab); paint();
@@ -6540,6 +6543,7 @@
     wm: ent_wm, sol: ent_sol, walkerFloor: ent_walkerFloor, walkerStep: ent_walkerStep, view: ent_view };   // 1.2.0: for the headless tests (WALK_DOOR_480: the walker, his lists, his frame's step)
   window.__ent360.walkHop = () => ({ x: ent_wm.x, z: ent_wm.z, fy: ent_wm.fy, hop: !!ent_wm.hop, wallStop: !!ent_wm.wallStop });   // WALK_HOP_212: for the headless tests
   window.__ent360.walkOn = () => !!ent_wm.on;   // GAP_GUARD_603
+  window.__ent360.walkSolid = () => !!(ent_wm.on && !ent_wm.rail && !ent_wr.on);   // WALK_SOLID_800: 70-ui.js, לולאת השקיפות
   window.__ent360.first = (r, l) => ent_intersect.first(r, l); window.__ent360.RC = Raycaster;   // CROSS_SCAN_800: לבדיקות - מי מן הדמויות עובר דרך כותל
   window.__ent360.walkProbeNew = ent_walkProbe; window.__ent360.walkProbeRun = ent_walkProbeRun; window.__ent360.walkProbeStep = ent_walkProbeStep; window.__ent360.walkNearSet = (B) => { ent_wb.list = ent_walkNear(ent_solidsAll("floor"), B); };
   window.__ent360.walkProbe = (x, z, y, far, all) => { const P = ent_walkProbe(x, z, y, far); while (P.open === undefined) ent_walkProbeRun(P, 1000); return all ? P : { open: P.open, n: P.n }; };   // WALK_EDGE_702: לבדיקות

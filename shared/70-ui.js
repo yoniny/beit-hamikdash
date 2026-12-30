@@ -1569,6 +1569,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             try { hideList(); } catch (_) {}
             //@@slot buildUI.fadeHeld
             try { fadeHeld = !!(ctx.shared.fadeHold && ctx.shared.fadeHold.held()); } catch (_) { fadeHeld = false; }
+            // WALK_SOLID_800: בהליכה שום קיר אינו נעשה שקוף. העין של ההולך עומדת תמיד לפני כל קיר שבינה ובינו (90-entry.js, ent_walkerCam), והקיר שלפניו אינו מסתיר דבר; ועד כאן הוא נעלם כשמתקרבים אליו (הכותל שמאחורי
+            // כסא שלמה, כשעולים במעלות; הלשכות והשערים של החיל). בדרך שבין הפרוכות ובתוך בית - כמקודם. כך כבר בהליכת עולה הרגל (WALK_SOLID_482)
+            if (!fadeHeld) try { const E8 = window.__ent360; fadeHeld = !!(E8 && E8.walkSolid && E8.walkSolid()); } catch (_) {}
             // FADE_STILL_R14 (issue #2 R14): the eye and its target where they were, the fade's settings the same - the rays of the last tick
             // stand (a wall that moves is seen within a second: every seventh tick they are cast anyway)
             let fadeSkip = false;
@@ -4832,10 +4835,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           "לעלות ולרדת: [[Shift]] + [[↑]] ו־[[Shift]] + [[↓]] (או [[PageUp]] ו־[[PageDown]]).",
           "לפנות ולהטות את הראש: [[Ctrl]] + החצים.",
           "במצב הליכה: [[→]] ו־[[←]] לבדם מסובבים, ועם [[Ctrl]] — צעד הצידה.",   // WALK_TURN_800
+          "במצב הליכה: [[J]] — דילוג למרחק, עד קיר, שער או שפה.",   // WALK_LEAP_800
           "להתקרב ולהתרחק: [[+]] ו־[[−]]. לסגור כרטיס הסבר: [[Esc]]."
         ]);
         pic(keysSvg);
         sec("התפריט שבצד", [
+          "התפריט נסתר בצד ימין, וההסבר — בצד שמאל, ולכל אחד לשונית קטנה. מקרבים אליה את העכבר, והוא נפתח. בהגדרות אפשר להשאיר אותם פתוחים.",   // PANES_HALF_800
           "בתפריט רשומים כל המקומות. לוחצים על שם — והמבט עובר אליו, ונפתח עליו הסבר.",
           "שורת החיפוש שבראש התפריט: כותבים מילה, ומופיעים המקומות שמתאימים לה.",
           "״שיטות ומחלוקות״: כאן בוחרים איך לצייר דבר שנחלקו בו. לוחצים על שיטה — והמודל משתנה מיד."
@@ -6861,6 +6866,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               let pw = Math.min(392 * P, aR - aL);
               if (pw < 320 * P) { aL = 8; foot = Math.min(foot, cr.top - 10); pw = Math.min(392 * P, aR - aL); }
               if (pw < 300 * P) pw = Math.min(392 * P, W - 16);
+              if (el === hint) {   // WALK_HINT_800: בטלפון ההסבר הקצר של ההליכה עמד תחת כפתורי ההליכה; עכשיו - לצדם
+                const wp = document.getElementById("tm-walk-pad"), q = wp && wp.style.display !== "none" ? wp.getBoundingClientRect() : null;
+                if (q && q.width > 0 && q.bottom > foot - 90 && q.top < foot && mid2 - pw / 2 < q.right + 8 && aR - q.right - 8 >= 190) { aL = q.right + 8; pw = Math.min(pw, aR - aL); }
+              }
               const x = Math.max(aL, Math.min(Math.max(aL, aR - pw), mid2 - pw / 2));
               el.style.width = Math.floor(pw / P) + "px";
               el.style.left = Math.round((Math.max(8, Math.min(W - 8 - pw, x)) - br.left) / S) + "px";
@@ -6889,7 +6898,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const placeCheck = () => {
           const pn = document.getElementById("tm-panel");
           const vr = document.getElementById("tm-nav-vr");
-          const k = [window.innerWidth, window.innerHeight, pn ? getComputedStyle(pn).display + Math.round(pn.getBoundingClientRect().left) : "", resetAllBtn.style.display, vr ? vr.style.display : "", bar.className, popOpen ? popOpen.el.id : "", hint.className, !!(ctx.shared.section || {}).on].join("|");
+          const k = [window.innerWidth, window.innerHeight, pn ? getComputedStyle(pn).display + Math.round(pn.getBoundingClientRect().left) : "", resetAllBtn.style.display, vr ? vr.style.display : "", bar.className, popOpen ? popOpen.el.id : "", hint.className, !!(ctx.shared.section || {}).on, ((e) => (e ? e.style.display + e.style.bottom : ""))(document.getElementById("tm-walk-pad"))].join("|");
           if (k !== placeKey) { placeKey = k; barPlace(); }
         };
         barPlace();
