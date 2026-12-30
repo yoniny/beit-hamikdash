@@ -83,6 +83,7 @@
       geo.setAttribute("color", new BufferAttribute(col, 3));
       geo.attributes.uv.array.forEach((v, i, arr) => arr[i] = v * SIZE);
       geo.computeVertexNormals();
+      nat_roundEdge(geo, CX, CZ);   // ROUND_LAND_800
       const tm = M2.ground.clone();
       tm.vertexColors = true;
       tm.color.set(15527123);

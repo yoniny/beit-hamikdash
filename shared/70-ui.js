@@ -948,7 +948,7 @@ details.tm-pl .tm-ops-in{grid-column:1/-1;border:1px solid var(--tm-ui-line);bor
 #tm-nav #tm-pop-time .dn-row .cls{margin-inline-start:auto}
 #tm-nav .tm-hint{padding:10px 14px;border-radius:14px;background:rgba(var(--tm-ui-rgb),.9);font-size:13px;line-height:1.5;text-align:center;cursor:pointer;backdrop-filter:blur(6px)}
 #tm-nav .tm-hint.open{display:block}
-#tm-walksay{position:fixed;left:50%;top:18px;transform:translate(-50%,-8px);z-index:32;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:9px 18px;border-radius:999px;background:rgba(28,23,14,.86);border:1px solid rgba(255,214,120,.55);color:#fff3d6;font-size:16px;font-weight:600;line-height:1.5;text-align:center;direction:rtl;pointer-events:none;opacity:0;transition:opacity .22s,transform .22s;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+#tm-walksay{font-family:'Segoe UI',Arial,sans-serif;position:fixed;left:50%;top:70px;transform:translate(-50%,-8px);z-index:32;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:9px 18px;border-radius:999px;background:rgba(28,23,14,.86);border:1px solid rgba(255,214,120,.55);color:#fff3d6;font-size:16px;font-weight:600;line-height:1.5;text-align:center;direction:rtl;pointer-events:none;opacity:0;transition:opacity .22s,transform .22s;box-shadow:0 6px 22px rgba(0,0,0,.35)}
 #tm-walksay.on{opacity:1;transform:translate(-50%,0)}
 #tm-walksay span{white-space:pre-wrap}
 #tm-walksay kbd{display:inline-block;min-width:22px;margin:0 2px;padding:0 5px;border-radius:6px;border:1px solid rgba(255,214,120,.8);border-bottom-width:3px;background:rgba(255,214,120,.16);color:#ffe3a0;font:700 15px/20px sans-serif;text-align:center}
@@ -6861,7 +6861,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             if (gap > 0) document.documentElement.style.setProperty("--tm-nav-gap", gap + "px");
             const toast = document.getElementById("toast");
             if (toast) { toast.style.bottom = Math.round(Hh - Math.min(br.top, cr.top) + 10) + "px"; toast.style.left = PANES.l || PANES.r ? Math.round((PANES.l + W - PANES.r) / 2) + "px" : ""; }
-            say.style.left = PANES.l || PANES.r ? Math.round((PANES.l + W - PANES.r) / 2) + "px" : "";   // WALK_SAY_800
+            say.style.top = Math.round(topH + 14) + "px"; say.style.left = PANES.l || PANES.r ? Math.round((PANES.l + W - PANES.r) / 2) + "px" : "";   // WALK_SAY_800
             if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace();
             if (typeof ctx.shared.walkPadPlace === "function") ctx.shared.walkPadPlace();
           } catch (e) { console.warn("[bar] place:", e && e.message); }

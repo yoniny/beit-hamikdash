@@ -247,6 +247,12 @@ float tmVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 
     for (let i = 0; i < 2600; i++) { const x = hash(i * 1.37 + 9) * s, y = hash(i * 2.71 + 9) * s, w = (0.8 + 3.4 * Math.pow(hash(i * 4.1), 3)) * g0, h = w * (0.55 + 0.4 * hash(i * 6.3)), t = 170 + 62 * hash(i * 8.9); wrap(x, y, w * 2, (X, Y) => { c.fillStyle = "rgba(70,56,34,0.34)"; c.fillRect(X - w * 0.7, Y - h * 0.3, w * 1.8, h * 1.5); c.fillStyle = `rgba(${t | 0},${t * 0.93 | 0},${t * 0.80 | 0},0.9)`; c.beginPath(); c.ellipse(X, Y, w, h, hash(i) * 3, 0, 7); c.fill(); }); }
     for (let i = 0; i < 520; i++) { const x = hash(i * 2.33 + 40) * s, y = hash(i * 5.17 + 40) * s, n = 4 + Math.floor(5 * hash(i * 3.9)), L = (3 + 6 * hash(i * 7.7)) * g0; wrap(x, y, L * 2, (X, Y) => { for (let k = 0; k < n; k++) { const a = hash(i * 11 + k) * 6.283; c.strokeStyle = hash(i + k * 3) > 0.4 ? "rgba(112,118,62,0.55)" : "rgba(168,154,88,0.6)"; c.lineWidth = 0.9 * g0; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + Math.cos(a) * L, Y + Math.sin(a) * L); c.stroke(); } }); }
   }
+  // ROUND_LAND_800: הקרקע מרובעת, ופינותיה (עד 3677 מן האמצע) נראו באופק כמצולע אפור מתחת לשמים, כי הטבעת שסביבה כבר נמוגה שם. עכשיו קצה הקרקע עגול: משולשים שכולם מעבר ל־R יוצאים, והטבעת ממשיכה משם
+  function nat_roundEdge(geo, CX, CZ, R) {
+    const I = geo.index.array, p = geo.attributes.position, far = (i) => Math.hypot(p.getX(i) - CX, p.getZ(i) - CZ) > (R || 2575), out = [];
+    for (let i = 0; i < I.length; i += 3) if (!(far(I[i]) && far(I[i + 1]) && far(I[i + 2]))) out.push(I[i], I[i + 1], I[i + 2]);
+    geo.setIndex(new BufferAttribute(I instanceof Uint32Array ? new Uint32Array(out) : new Uint16Array(out), 1));
+  }
   // הטבעת שמעבר לקרקע (HORIZON_503) נמוגה אל השמים שבאופק: ציור השמים ממשיך גם מתחת לאופק באותו גוון, ולכן אין קו ביניהם
   function nat_ringFade(ring) {
     const p = ring.geometry.attributes.position, c = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const q = Math.hypot(p.getX(i), p.getZ(i)); c[i * 4] = c[i * 4 + 1] = c[i * 4 + 2] = 1; c[i * 4 + 3] = q < 2600 ? 1 : Math.max(0, 1 - (q - 2600) / 2600); }

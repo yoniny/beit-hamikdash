@@ -1017,8 +1017,7 @@
       };
       const standYaw = () => { const S = SP1(); if (!S) return 0; if (S.kit && S.kit.lake && S.kit.standFor) return S.kit.standFor(SHL.offF || { x: 0, z: 0.9 }).yaw; return S.yaw || 0; };
       //@@include torch-body
-      const buildDemo = () => {
-        if (SHL.D) return SHL.D;
+      const buildDemo = tm_sliced("shiloachFigures1", /*@slices*/ function* () {   // CITY_ON_800: גם הדמויות במנות (המעיין מודד את גובהו לפי ידו של הכהן)
         const DG = new Group();
         DG.name = "shiloachDemo1";
         DG.userData.noPickTree = true;   // OWN_FLOOR_800 (סריקת ההולכים, 30.12.2026): הדמויות אינן רצפה - בפנייה לשער המים שני מלווים נעמדו באוויר, בגובה חברם שעבר תחתם כשנמדד הגובה
@@ -1142,7 +1141,7 @@
         } catch (e) { console.warn("[parallels] shiloach people", e && e.message); }
         try { SHL.offF = measure(D2, ARM.fill, FILL_LEAN, 0); SHL.offP = measure(D2, ARM.pour, POUR_LEAN, TILT); } catch (e) { console.warn("[parallels] shiloach measure", e && e.message); }
         return D2;
-      };
+      }, { ctx, pri: -1 });
       // ---------- 10. THE SPRING OF THE SHILOACH (item 10) - the shared build: tm_shiloach (B2's shared/frag/shiloach.js, brought in by
       // 20-mount.js; in the Second Temple SHILOACH_KIT_B2) - the cliff, the small opening, the white fall into the basin, the great pool,
       // the green, the torches' and the moon's light, the roar. ITS PLACE IN THIS HOUSE waits for the user (the coordinator's question
@@ -1166,7 +1165,7 @@
         springLabel = { text: "מעיין השילוח", x: SPRING_C.x, y: -36, z: SPRING_C.z, size: 4 };
         (ctx.labels = ctx.labels || []).push(springLabel);
       }
-      const mergeStatic = (G0) => {   // the kit's many fronds, boulders, leaves and spires - one mesh for each of their materials (few draw calls)
+      const mergeStatic = /*@slices*/ function* (G0) {   // the kit's many fronds, boulders, leaves and spires - one mesh for each of their materials (few draw calls)
         const by = new Map();
         for (const o of G0.children) if (o.isMesh && !o.isInstancedMesh && o.material && !o.material.transparent) { const l = by.get(o.material) || []; l.push(o); by.set(o.material, l); }
         for (const [mat, list] of by) {
@@ -1180,18 +1179,18 @@
           for (const o of list) G0.remove(o);
         }
       };
-      const buildSpring = () => {
-        if (SHL.spring !== undefined) return SHL.spring;
-        SHL.spring = null;
+      // CITY_ON_800: במנות (עד כאן בבת אחת - כשבע עשיריות השנייה), כי העיר נבנית עכשיו בזמן פנוי אחרי הטעינה, והמעיין לפניה. SHL.spring נקבע רק כשהכול בנוי
+      const buildSpring = tm_sliced("shiloachSpring1", /*@slices*/ function* () {
         if (!SPRING_C || typeof tm_shiloach !== "function" || !K) return null;
         try {
+          while (!buildDemo.step(8)) yield 0;
           const D2 = buildDemo();
           if (!SHL.offF) SHL.offF = measure(D2, ARM.fill, FILL_LEAN, 0);
           const C = SPRING_C, yaw = C.yaw || 0, c = Math.cos(yaw), n = Math.sin(yaw);
           const Wl = (lx, lz) => [C.x + lx * c + lz * n, C.z - lx * n + lz * c];   // the kit's frame -> the world (as tm_shiloach's own)
           const g0 = Wl(0, -0.9), gy = groundY(g0[0], g0[1], 60);
           const mouthY = gy + Math.max(1.15, SHL.offF.y + 0.6), basinY = gy + 0.36;   // STREAM_702: הפתח גבוה מפי הצלוחית בשש עשיריות אמה, והזרם עובר בדיוק בפיה (meetY)
-          const kit = tm_shiloach(ctx, { x: C.x, z: C.z, mouthY, yaw, ground: (x, z) => groundY(x, z, 60), parent: ctx.root, seed: 4706, name: "shiloachSpring1",
+          const kit = yield* tm_shiloachG(ctx, { x: C.x, z: C.z, mouthY, yaw, ground: (x, z) => groundY(x, z, 60), parent: ctx.root, seed: 4706, name: "shiloachSpring1",
             basinY, meetY: gy + SHL.offF.y, basinDz: 0.55, fallZ: 0.5, pool: C.pool || null, lake: C.lake, lights: { torch: 46, moon: 20 },   // NATURAL_POOL (122 b): the fall into a natural pool; the walled pool - the Shiloach's, within the city's wall
             sfx: (nm, op) => { if (fnc(ctx.shared.sfx)) ctx.shared.sfx(nm, op); }, roar: { name: "water", dur: 4.5, gain: 3.2 } });
           // the kit's rill from the fall to the great pool (one flat strip, 0x8fc3ec) runs here about 55 amot - across the slope and through the
@@ -1200,7 +1199,7 @@
           { const rm2 = []; kit.G.traverse((o) => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0x8fc3ec && o.geometry && o.geometry.type === "PlaneGeometry") rm2.push(o); }); for (const o of rm2) { if (o.parent) o.parent.remove(o); if (o.geometry) o.geometry.dispose(); } SHL.rillHidden = rm2.length; }
           { const CHANNEL_C = (ctx.shared.shiloach1 && ctx.shared.shiloach1.channel) || { x: 4.0, z0: -3.4, z1: -50.9 }; const rmC = []; kit.G.traverse((o) => { if (!o.isMesh || !o.geometry || o === kit.G) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const r = o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z); if (r > 2.2) return; const p = o.position; if (Math.abs(p.x - CHANNEL_C.x) < 1.5 && p.z < -2.4 && p.z > CHANNEL_C.z1 - 1.2) rmC.push(o); }); for (const o of rmC) if (o.parent) o.parent.remove(o); SHL.chCleared = rmC.length; }   // CHANNEL_189
           kit.batchPlants(true);
-          mergeStatic(kit.G);
+          yield* mergeStatic(kit.G);
           kit.setBottom(basinY);
           const fp = Wl(0, -0.5);   // where the fall comes down (fallZ: 0.5 before the face)
           SHL.spring = ctx.shared.shiloachSpring1 = {
@@ -1213,15 +1212,16 @@
           // target is lower - the valley)
           SHL.camLow = Math.min(-27.5, gy - 3);
           if (springLabel) { const lq = Wl(0, 3.5); par_moveLabel(ctx, springLabel, lq[0], gy + 18, lq[1]); }
-          ctx.shared.camLow = SHL.camLow;
           try { const IRD = ctx.shared.irDavid; if (IRD && fnc(IRD.buildChannel)) IRD.buildChannel(); } catch (e) { console.warn("[parallels] channel", e && e.message); }
         } catch (e) { console.warn("[parallels] shiloach spring", e && e.message); SHL.spring = null; }
         return SHL.spring;
-      };
+      }, { ctx, pri: -1 });
+      // גבול המצלמה יורד אל העמק רק כשהעין מתקרבת אליו, כמו קודם (ולא כשהמעיין נבנה מראש)
+      const seeSpring = () => { const s = buildSpring(); if (s && SHL.camLow != null && !SHL.seen) { SHL.seen = true; ctx.shared.camLow = SHL.camLow; } return s; };
       // built at the first frame (the floor's ray needs the whole scene), as the Second Temple's
       // built when the eye comes within 300 amot of it, or when the demonstration starts (as the Second Temple's, d6d17d1: not at the first
       // frame - the load time)
-      if (SPRING_C) { const VS = new Vector3(SPRING_C.x, -50, SPRING_C.z); ctx.animated.push(() => { if (SHL.spring === undefined && fnc(ctx.shared.floorY) && ctx.camera && ctx.camera.position.distanceTo(VS) < 300) buildSpring(); }); }
+      if (SPRING_C) { const VS = new Vector3(SPRING_C.x, -50, SPRING_C.z); ctx.animated.push(() => { if (!SHL.seen && !(buildSpring.done && !SHL.spring) && fnc(ctx.shared.floorY) && ctx.camera && ctx.camera.position.distanceTo(VS) < 300) seeSpring(); }); }
       // ---- the ways (each [x, z] in the world). Out: the inner court's east gate (x 93.5, its round steps to the outer court's floor),
       // the outer court's east gate (x 228.5) and its ramp, round the courts to the great court's west gate (x -147) and down its ramp (to
       // x -233.5, y -28; RAMP13_420: 84 amot at an amah in three); then to the spring. Back: up that ramp, across the great court south of
@@ -1618,7 +1618,7 @@
       const gateStep = (t) => { if (!WG.saved) return; const k = smooth(clamp((t - T.blow1 + 0.2) / 1.1, 0, 1)); for (const [o, r, water] of WG.saved) if (water) o.rotation.y = lerp(r, (r < 0 ? -1 : 1) * 1.45, k); };
       const start = () => {
         const T00 = performance.now();
-        const Wk = ctx.shared.walk, S = SP1() || buildSpring();
+        const Wk = ctx.shared.walk, S = seeSpring();
         if (!Wk || !K || !S) return false;
         const D2 = buildDemo();
         if (fnc(ctx.shared.stopDemos)) ctx.shared.stopDemos("shiloachDemo1");
@@ -1664,7 +1664,7 @@
       (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "shiloachDemo1", running: () => SHL.run, stop,
         pause: () => { const w = walkEntry(); if (w && w.pause) w.pause(); }, resume: () => { const w = walkEntry(); if (w && w.resume) w.resume(); },
         paused: () => { const w = walkEntry(); return !!(w && w.paused && w.paused()); }, restart: () => { stop(); start(); } });
-      ctx.shared.shiloachDemo1 = { start, stop, T, get on() { return SHL.run; }, at: (t) => { buildSpring(); const D2 = buildDemo(); D2.DG.visible = true; apply(t); }, D: () => SHL.D, ways: () => WAYS(), spring: () => buildSpring(), keys: () => keys(), stats: () => ({ route: SHL.D && SHL.D.route ? SHL.D.route.userData.count : 0, routeMs: SHL.routeMs, walkers: SHL.D && SHL.D.fol ? SHL.D.fol.length : 0, startMs: SHL.startMs }) };
+      ctx.shared.shiloachDemo1 = { start, stop, T, get on() { return SHL.run; }, at: (t) => { buildSpring(); const D2 = buildDemo(); D2.DG.visible = true; apply(t); }, D: () => SHL.D, ways: () => WAYS(), spring: () => buildSpring(), springStep: (ms) => buildSpring.step(ms), keys: () => keys(), stats: () => ({ route: SHL.D && SHL.D.route ? SHL.D.route.userData.count : 0, routeMs: SHL.routeMs, walkers: SHL.D && SHL.D.fol ? SHL.D.fol.length : 0, startMs: SHL.startMs }) };
     }
 
     // ---------- 11. THE THIRTEEN SHOFAROT (item 22; the user's decision 112 ג, 22.11.2026 12:09: a switch of its own, off) ----------
@@ -2577,7 +2577,7 @@
       const cityOff = (v) => { try { if (v === undefined) return localStorage.getItem("tm.city1.off") === "1"; if (v) localStorage.setItem("tm.city1.off", "1"); else localStorage.removeItem("tm.city1.off"); } catch (_) {} return !!v; };
       IR.userData.keepOn = !cityOff();   // (מקום שהדליק אותה לפני שנבנתה - אינו מכבה אותה כשעוזבים אותו)
       if (IR.userData.keepOn) tm_sliced("irDavidShow", function* () {
-        if (!ML.parts && !ML.failed) { try { const D1 = ctx.shared.shiloachDemo1; if (D1 && fnc(D1.spring)) D1.spring(); } catch (_) {} yield 1; try { buildMillo(); yield 2; applyMillo(); } catch (e) { console.warn("[parallels] millo", e && e.message); ML.parts = null; ML.failed = true; } yield 3; }
+        if (!ML.parts && !ML.failed) { const D1 = ctx.shared.shiloachDemo1; if (D1 && fnc(D1.springStep)) while (!D1.springStep(8)) yield 1; try { buildMillo(); yield 2; applyMillo(); } catch (e) { console.warn("[parallels] millo", e && e.message); ML.parts = null; ML.failed = true; } yield 3; }
         while (!buildCity.done) { buildCity.step(8); yield 4; }
       }, { ctx, pri: 4, after: () => { if (!IR.visible && IR.userData.keepOn) cityShow(true); } });
       const cityShow = (on) => { setLayer(on); if (ctx.ui && typeof ctx.ui.setLayer === "function") ctx.ui.setLayer("irDavid", !!on); if (ctx.requestRender) ctx.requestRender(); }, cityPick = (on) => { cityOff(!on); IR.userData.keepOn = !!on; cityShow(on); };   // cityPick - בחירת המשתמש

@@ -3812,12 +3812,6 @@
 "עיר דוד והמלוא": "The City of David and the Millo",
 "הבתים והרחובות של ירושלים": "The houses and streets of Jerusalem",
 "הלול הקטן — בין הכבש למזבח (סוכה מט.)": "The small opening — between the ramp and the altar (Sukkah 49a)",
-"כשר — כנגד כל המזבח, עד כותל העזרה": "Valid — facing the whole altar, up to the wall of the Azarah",
-"כשר אף כאן — רבי אלעזר ברבי שמעון": "Valid here too — Rabbi Elazar son of Rabbi Shimon",
-"כשר אף כאן — רבי": "Valid here too — Rabbi",
-"פסול — ״מן החליפות ולפנים״ (יומא לו.)": "Invalid — \"from the Chamber of Knives inward\" (Yoma 36a)",
-"פסול — לצד מערב": "Invalid — to the west",
-"פסול — לצד מזרח": "Invalid — to the east",
 "לקודש הקדשים עוברים בין שתי הפרוכות. להמשיך:": "The way into the Holy of Holies is between the two curtains. To go on:",
 "לקודש הקדשים עוברים בקצה הפתוח של הפרוכת. להמשיך:": "The way into the Holy of Holies is by the open end of the curtain. To go on:",
 "אל ההיכל חוזרים בין שתי הפרוכות. להמשיך:": "The way back to the Heichal is between the two curtains. To go on:",
@@ -3828,5 +3822,13 @@
 "אל הפתח שבקצה הפרוכת": "To the opening at the curtain's end",
 "״מהלך ביניהן, עד שמגיע לצפון״ (יומא ה, א)": "\"He walks between them until he reaches the north\" (Yoma 5:1)",
 "בין שתי הפרוכות": "Between the two curtains",
-"״יצא ובא לו בדרך בית כניסתו״ (יומא ה, א)": "\"He went out by the way he had come in\" (Yoma 5:1)"
+"״יצא ובא לו בדרך בית כניסתו״ (יומא ה, א)": "\"He went out by the way he had come in\" (Yoma 5:1)",
+"כשר": "Valid",
+"פסול": "Invalid",
+"כנגד המזבח": "Facing the altar",
+"תוספת רבי אלעזר ברבי שמעון": "Added by Rabbi Elazar son of Rabbi Shimon",
+"תוספת רבי": "Added by Rabbi",
+"לצד מערב": "To the west",
+"לצד מזרח": "To the east",
+"״מן החליפות ולפנים״": "\"From the Chamber of Knives inward\""
 }

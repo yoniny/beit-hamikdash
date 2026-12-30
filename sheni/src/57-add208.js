@@ -571,21 +571,26 @@
         } };
       };
       const P1 = mk(0x37b24d, 0.38), P2 = mk(0x3a7cff, 0.34), P3 = mk(0xff9124, 0.34), PX = mk(0xe03131, 0.22, true), P2x = mk(0xe03131, 0.22, true), P3x = mk(0xe03131, 0.22, true);
-      const L1 = { text: "כשר — כנגד כל המזבח, עד כותל העזרה", x: 0, y: Y + 2.6, z: 0, size: 2.2, layer: "northZones" };
-      const L2 = { text: "כשר אף כאן — רבי אלעזר ברבי שמעון", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZones" };
-      const L3 = { text: "כשר אף כאן — רבי", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZones" };
-      const LX = { text: "פסול — ״מן החליפות ולפנים״ (יומא לו.)", x: -6, y: Y + 3, z: -58.5, size: 2.2, layer: "northZones" };
-      const L2x = { text: "פסול — לצד מערב", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZonesOff" }, L3x = { text: "פסול — לצד מזרח", x: 0, y: Y + 2.6, z: 0, size: 2, layer: "northZonesOff" };
+      // המלה ״כשר״ או ״פסול״ - לוח ירוק או אדום על כל שטח, ותחתיה, באותו לוח: של מי, או מדוע. נראה גם מעבר לקיר
+      const word = (t, sub, css) => {
+        const cv = document.createElement("canvas"), c = cv.getContext("2d"), F1 = '700 82px "Segoe UI", Arial', F2 = '600 42px "Segoe UI", Arial', a = tm_en(t), b = tm_en(sub);
+        c.font = F1; let w = c.measureText(a).width; c.font = F2; w = Math.max(w, c.measureText(b).width); const W = Math.ceil(w + 76), H = 184; cv.width = W; cv.height = H;
+        c.fillStyle = css; c.strokeStyle = "rgba(255,255,255,.92)"; c.lineWidth = 7; c.beginPath(); c.roundRect(5, 5, W - 10, H - 10, 34); c.fill(); c.stroke();
+        c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = F1; c.fillText(a, W / 2, 66); c.font = F2; c.fillText(b, W / 2, 138);
+        const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 4;
+        const s = new Sprite(new SpriteMaterial({ map: tx, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(7.6 * W / H, 7.6, 1); s.renderOrder = 6; s.userData.noPick = true; NG.add(s); return s;
+      };
+      let WD = null;
       // NORTH_LINE_211 (the user, 15.11.2026 13:35: "גבול הצפון לשתי השיטות כמתג"): the southern line of the two additions - Rashi's, the
       // middle of the court ("מחצי פתח ההיכל ולצפון", 2157:1322), or the Rambam's, the line of the altar's north wall ("מכתל צפוני של
       // עזרה עד כתל המזבח... כל המרבע הזה הוא הנקרא צפון", BHB 5:15-16, 337:90-91); its label by the line, east of the altar
       const L4 = { text: "הגבול הדרומי לרש״י — אמצע העזרה (״מחצי פתח ההיכל ולצפון״)", x: 0, y: Y + 2.0, z: 0, size: 1.2, layer: "northZones" };
       const L5 = { text: "הגבול הדרומי לרמב״ם — קו כותל המזבח (בית הבחירה ה, טו–טז)", x: 0, y: Y + 2.0, z: 0, size: 1.2, layer: "northZonesOff" };
-      ctx2.labels.push(L1, L2, L3, LX, L4, L5, L2x, L3x);
+      ctx2.labels.push(L4, L5);
       const moveL = (l, x, z) => {
         const ox = l.x, oz = l.z; l.x = x; l.z = z;
         let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
-        if (lg) for (const spr of lg.children) if ((spr.userData && spr.userData.label === l) || (Math.abs(spr.position.x - ox) < 1e-3 && Math.abs(spr.position.z - oz) < 1e-3 && Math.abs(spr.position.y - l.y) < 1e-3)) { spr.position.set(l.x, l.y, l.z); break; }
+        if (lg) { const spr = lg.children.find((q) => q.userData && q.userData.label === l) || lg.children.find((q) => !(q.userData && q.userData.label) && Math.abs(q.position.x - ox) < 1e-3 && Math.abs(q.position.z - oz) < 1e-3 && Math.abs(q.position.y - l.y) < 1e-3); if (spr) spr.position.set(l.x, l.y, l.z); }   // (קודם לפי התווית עצמה: כמה תוויות התחילו באותה נקודה)
       };
       const N = { mode: "rebbi", line: "rashi", on: false };
       const apply = () => {
@@ -598,18 +603,16 @@
         P3.fit(ax1, 93.5, ZN, mid);
         P2x.fit(17.5, ax0, ZN, mid); P3x.fit(ax1, 93.5, ZN, mid);
         PX.fit(-93.5, 17.5, ZN, -50, true);
-        moveL(L1, (ax0 + ax1) / 2, (ZN + aN) / 2);
-        moveL(L2, (17.5 + ax0) / 2, -24);
-        moveL(L3, (ax1 + 93.5) / 2, -24);
-        moveL(L2x, (17.5 + ax0) / 2, -30); moveL(L3x, (ax1 + 93.5) / 2, -30);
+        const c1 = [(ax0 + ax1) / 2 - 1.5, (ZN + aN) / 2 - 2], c2 = [(17.5 + ax0) / 2 - 2, -39], c3 = [(ax1 + 93.5) / 2 - 2, -31], cx = [8.5, -58.8];
         moveL(L4, (ax1 + 93.5) / 2, 1.6);
         moveL(L5, (ax1 + 93.5) / 2, aN + 1.6);
         const k = N.mode === "yose" ? 1 : N.mode === "elazar" ? 2 : 3;
         P1.g.visible = true; P2.g.visible = k >= 2; P3.g.visible = k >= 3; PX.g.visible = true; P2x.g.visible = k < 2; P3x.g.visible = k < 3;
-        L2.layer = k >= 2 ? "northZones" : "northZonesOff"; L3.layer = k >= 3 ? "northZones" : "northZonesOff"; L2x.layer = k < 2 ? "northZones" : "northZonesOff"; L3x.layer = k < 3 ? "northZones" : "northZonesOff";
+        if (N.on) { const G9 = "rgba(28,128,58,.94)", R9 = "rgba(196,34,34,.94)"; if (!WD) WD = [["כשר", "כנגד המזבח", G9], ["כשר", "תוספת רבי אלעזר ברבי שמעון", G9], ["כשר", "תוספת רבי", G9], ["פסול", "לצד מערב", R9], ["פסול", "לצד מזרח", R9], ["פסול", "״מן החליפות ולפנים״", R9]].map((q) => ({ s: word(...q) }));
+          [c1, c2, c3, c2, c3, cx].forEach((c, i) => WD[i].s.position.set(c[0], Y + 6, c[1])); [true, k >= 2, k >= 3, k < 2, k < 3, true].forEach((v, i) => { WD[i].s.visible = v; }); }
         L4.layer = k >= 2 && N.line !== "rambam" ? "northZones" : "northZonesOff"; L5.layer = k >= 2 && N.line === "rambam" ? "northZones" : "northZonesOff";
         let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
-        if (lg) for (const spr of lg.children) { const l = spr.userData && spr.userData.label; if (l === L2 || l === L3 || l === L4 || l === L5 || l === L2x || l === L3x) spr.userData.layers = [l.layer]; }
+        if (lg) for (const spr of lg.children) { const l = spr.userData && spr.userData.label; if (l === L4 || l === L5) spr.userData.layers = [l.layer]; }
         NG.visible = N.on;
       };
       ctx2.layers.northZonesOff = (() => { const g0 = new Group(); g0.visible = false; return g0; })();
