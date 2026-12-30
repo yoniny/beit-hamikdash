@@ -1569,6 +1569,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             try { hideList(); } catch (_) {}
             //@@slot buildUI.fadeHeld
             try { fadeHeld = !!(ctx.shared.fadeHold && ctx.shared.fadeHold.held()); } catch (_) { fadeHeld = false; }
+            // WALK_SOLID_800: בהליכה שום קיר אינו נעשה שקוף. העין של ההולך עומדת תמיד לפני כל קיר שבינה ובינו (90-entry.js, ent_walkerCam), והקיר שלפניו אינו מסתיר דבר; ועד כאן הוא נעלם כשמתקרבים אליו (הכותל שמאחורי
+            // כסא שלמה, כשעולים במעלות; הלשכות והשערים של החיל). בדרך שבין הפרוכות ובתוך בית - כמקודם. כך כבר בהליכת עולה הרגל (WALK_SOLID_482)
+            if (!fadeHeld) try { const E8 = window.__ent360; fadeHeld = !!(E8 && E8.walkSolid && E8.walkSolid()); } catch (_) {}
             // FADE_STILL_R14 (issue #2 R14): the eye and its target where they were, the fade's settings the same - the rays of the last tick
             // stand (a wall that moves is seen within a second: every seventh tick they are cast anyway)
             let fadeSkip = false;
