@@ -1699,12 +1699,15 @@
       const CT = ctx && ctx.shared && ctx.shared.cityToggle;
       if (CT) {
         const lab = document.createElement("label"), inp = document.createElement("input"), kn = document.createElement("span"), tx = document.createElement("span");
-        lab.id = "tm-walk-city"; lab.title = CT.title || ""; lab.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer;user-select:none";
+        lab.id = "tm-walk-city"; lab.title = CT.title || ""; lab.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,210,90,.35);cursor:pointer;user-select:none";
         inp.type = "checkbox"; inp.setAttribute("role", "switch"); inp.style.cssText = "position:absolute;opacity:0;width:1px;height:1px";
         kn.style.cssText = "flex:none;position:relative;width:32px;height:18px;border-radius:9px;border:1px solid rgba(255,210,90,.8);box-sizing:border-box;transition:background .15s";
         const dot = document.createElement("span"); dot.style.cssText = "position:absolute;top:2px;width:12px;height:12px;border-radius:50%;transition:right .15s,background .15s"; kn.appendChild(dot);
-        tx.textContent = CT.label; lab.append(inp, kn, tx);
-        const paint = ent_wm.cityPaint = () => { const v = !!CT.get(); if (inp.checked !== v) inp.checked = v; kn.style.background = v ? "#c9a227" : "rgba(240,228,200,.14)"; dot.style.right = v ? "16px" : "2px"; dot.style.background = v ? "#fff8e8" : "#cdbb8a"; };
+        tx.textContent = CT.walk || CT.label; lab.append(inp, kn, tx);
+        const paint = ent_wm.cityPaint = () => { const v = !!CT.get(); if (inp.checked !== v) inp.checked = v; kn.style.background = v ? "#c9a227" : "rgba(240,228,200,.14)"; dot.style.right = v ? "16px" : "2px"; dot.style.background = v ? "#fff8e8" : "#cdbb8a";
+          // CITY_NEAR_800 (יוני, 30.12.2026, 21:15, על ההולך שבהיכל, כשמתחת ל״התחל ללכת מ…״ כתוב ״עיר דוד והמלוא״: ״מה הקשר? זה אפילו לא קרוב, אפילו לא אותו כיוון״): המתג מוצג רק ליד הבתים (עד שמונים אמה מן
+          // השטח שלהם - CT.box: x0, x1, z0, z1), ובו כתוב מה הוא עושה (CT.walk), וקו מפריד בינו לבין הרשימה. בתפריט הוא נשאר תמיד
+          const b = CT.box, W = ent_wm, dy = !b || Math.hypot(Math.max(b[0] - W.x, 0, W.x - b[1]), Math.max(b[2] - W.z, 0, W.z - b[3])) <= 80 ? "flex" : "none"; if (lab.style.display !== dy) lab.style.display = dy; };
         lab.addEventListener("pointerdown", (e) => e.stopPropagation());
         inp.addEventListener("change", (e) => { e.stopPropagation(); try { CT.set(inp.checked); ent_sol.t = -1e9; ent_walkCityFree(inp.checked); } catch (_) {} paint(); inp.blur(); if (ctx.requestRender) ctx.requestRender(); });
         el.appendChild(lab); paint();
