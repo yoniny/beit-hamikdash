@@ -426,11 +426,12 @@
           let nCut = 0; for (const v of cut) nCut += v;
           if (nCut) {
             // the terrain without the cut cells
-            const idx = geo.index.array, keep = [];
-            for (let iy = 0; iy < SEG; iy++) for (let ix = 0; ix < SEG; ix++) {
-              const ci = ix - ix0, cj = iy - iz0;
-              if (isCut(ci, cj)) continue;
-              const o = (iy * SEG + ix) * 6; for (let k = 0; k < 6; k++) keep.push(idx[o + k]);
+            // LAND_CUT_801 (31.12.2026): התא של כל משולש נקבע מן הקודקודים שלו, ולא ממקומו באינדקס. מאז ROUND_LAND_800 (קצה עגול) חסרים באינדקס תאי הפינות, ולכן נחתכו תאים אחרים:
+            // נשארו פסים לבנים בהרים שמדרום, והתאים הגסים של העמקים נשארו מתחת לעדינים
+            const idx = geo.index.array, keep = [], row = (v) => (v / W1) | 0;
+            for (let k = 0; k + 2 < idx.length; k += 3) {
+              const a = idx[k], b = idx[k + 1], c = idx[k + 2];
+              if (!isCut(Math.min(a % W1, b % W1, c % W1) - ix0, Math.min(row(a), row(b), row(c)) - iz0)) keep.push(a, b, c);
             }
             geo.setIndex(keep);
             // the small grid's vertices on an edge between a cut cell and one that was not: on the coarse edge's line
