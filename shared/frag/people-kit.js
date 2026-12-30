@@ -17,6 +17,7 @@
   // (and cast shadows) from 150 amot, under closed roofs too: +160,000 to +350,000 triangles in every view inside the courts.
   // Now THREE levels by the eye's distance from the crowd: full (within ~22 amot), plain (~300 triangles: the same robe, head, face,
   // beard and kippah - to ~120 amot), a peg beyond; no figure casts a shadow; the full figure itself has fewer faces.
+  var tm_yadDown = null;   // YAD_SLEEVE_801: מקום קציצת היד במי שידיו לצדיו - ההולך (walk-gait.js) מניע אותה עם זרועו
   function tm_people(ctx) {
     if (ctx.__tmPeople) return ctx.__tmPeople;
     const TAU = Math.PI * 2;
@@ -728,7 +729,8 @@
           if (!noArms) skin.push(hand(sd, sd > 0 ? [0.1, 1.395, 0.26] : [-0.09, 1.475, 0.27], -sd * 0.3));
         }
       }
-      if (yad) cloth.push(shade(at(sph(0.026, 0.034, 0.026, 8, 6), 0.215, SY - 0.17, 0.052), 1));   // TEF_YAD_701: הקציצה תחת השרוול, בזרוע שמאל, נוטה אל הגוף
+      // TEF_YAD_701: הקציצה תחת השרוול, בזרוע שמאל, נוטה אל הגוף. YAD_SLEEVE_801: מקומה נמדד מן הזרוע שבכל תנוחה, והיא בולטת מעט מן השרוול (עד כאן היה לה מקום קבוע, ובמי שידיו לצדיו היא ריחפה בין הזרוע לחזה)
+      if (yad) { const q8 = ARH.find((q) => q[0][0] > 0), y8 = SY - 0.17, t8 = q8 ? (q8[0][1] - y8) / Math.max(0.01, q8[0][1] - q8[1][1]) : 0, c8 = q8 ? [q8[0][0] + (q8[1][0] - q8[0][0]) * t8 - 0.03, y8, q8[0][2] + (q8[1][2] - q8[0][2]) * t8 + 0.036] : [0.215, y8, 0.052]; if (down) tm_yadDown = c8; cloth.push(shade(at(sph(0.03, 0.042, 0.03, 10, 8), c8[0], c8[1], c8[2]), 1)); }
       if (pose === "bench") cloth.push(lapBench(L, legOut));
       else if (pose === "ground") cloth.push(shade(at(sph(0.3, 0.115, 0.24, 10, 4), 0, 0.075, 0.17), 0.8));         // the robe over the crossed legs
       else if (kind === "scribe") {

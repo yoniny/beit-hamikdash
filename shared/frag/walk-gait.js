@@ -13,7 +13,7 @@
       const q = new BufferGeometry(); N.forEach((k, j) => q.setAttribute(k, new BufferAttribute(g.attributes[k].array instanceof Float32Array ? new Float32Array(A[j]) : g.attributes[k].array.constructor.from(A[j]), S[j], g.attributes[k].normalized))); q.setIndex(out); return q;
     };
     // קציצת היד שתחת השרוול (TEF_YAD_701, people-kit.js) - הולכת עם הזרוע. עד כאן נשארה במקומה, והשרוול שנע חשף אותה
-    const yadOf = (B) => { const L = []; for (let i = 0; i < B.length; i += 3) { const a = (B[i] - 0.215) / 0.026, b = (B[i + 1] - 1.558) / 0.034, c = (B[i + 2] - 0.052) / 0.026; if (Math.abs(a * a + b * b + c * c - 1) < 0.02) L.push(i); } return L.length > 30 && L.length < 200 ? L : null; };
+    const yadOf = (B) => { const L = [], Y = (typeof tm_yadDown !== "undefined" && tm_yadDown) || [0.2452, 1.558, 0.0209]; for (let i = 0; i < B.length; i += 3) { const a = (B[i] - Y[0]) / 0.03, b = (B[i + 1] - Y[1]) / 0.042, c = (B[i + 2] - Y[2]) / 0.03; if (Math.abs(a * a + b * b + c * c - 1) < 0.02) L.push(i); } return L.length > 30 && L.length < 200 ? L : null; };
     for (const G of groups) { const near = G && G.children[0]; if (!near) continue;
       const DN = (m) => m.isMesh && m.geometry && m.geometry.attributes.position.count > 1500, big = (m) => { if (!DN(m)) return false; m.geometry.computeBoundingBox(); return m.geometry.boundingBox.min.y < 0.3; }, hi8 = near.children.some(big);   // WALKER_CLOTH_800: יש בגד מפורט - הפשוט מקופל ואינו מחושב
       for (const m of near.children) { if (!m.isMesh || !m.geometry) continue; const g0 = m.geometry; g0.computeBoundingBox(); const b = g0.boundingBox, foot = b.max.y < 0.3, cloth = !foot && b.min.y < 0.3, hand = !foot && !cloth && b.min.y > 0.7 && b.max.y < 1.3 && b.max.x > 0.3;
