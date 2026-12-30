@@ -918,7 +918,7 @@
       // FACE_E: THE NEAREST FIGURES' FULL FACE - of a crowd seen near (its near level), the figures nearest the eye (up to CLOSE_N; nearer
       // than CLOSE_K amot for each amah of the figure's scale - as the priests' kit's LOD_FAR, 9 amot for its 1.4) have face.js's "hi"
       // head, eyes and hair; their own "lo" ones are folded away meanwhile. Chosen again as the eye moves (only when the set changes)
-      const CLOSE_N = Math.min(n, 6), CLOSE_K = 6.4, Z0 = new Matrix4().makeScale(0, 0, 0);
+      const CLOSE_N = Math.min(n, 6), CLOSE_K = o.closeK > 0 ? o.closeK : 6.4, Z0 = new Matrix4().makeScale(0, 0, 0);   // WALKER_CLOTH_800: closeK - דמות שהבגד המפורט שלה נשאר גם רחוק יותר (ההולך)
       let CL = null, clAll = [];
       const makeCL = () => {
         const C = G.close.geo();
@@ -933,6 +933,7 @@
         closeWarm = true;
         try { makeCL(); const wc = new Color(1, 1, 1); CL.head.setColorAt(0, wc); for (const im of CL.hair) im.setColorAt(0, wc); } catch (e) { console.warn("[people] close faces warm:", e && e.message); }
       }
+      if (o.closeK > 0 && !CL && !o.noClose) try { makeCL(); } catch (e) { console.warn("[people] close kept:", e && e.message); }   // WALKER_CLOTH_800: בנויה מראש, כדי שהצעידה (walk-gait.js) תזיז אותה
       const sel = new Map(), wInv = new Matrix4(), cL = new Vector3(), hp = new Vector3();
       const lastCamera = new Vector3(), lastParent = new Matrix4();
       let selKey = "", poseVersion = 0, lastPose = -1, lastFactor = 0;
