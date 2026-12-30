@@ -1737,7 +1737,7 @@
       { const sel = el.querySelector("#tm-walk-from"), k = Math.round(ent_wm.x / 12) + "," + Math.round(ent_wm.z / 12) + "," + Math.round(ent_wm.yaw / 0.4);
         if (sel && document.activeElement !== sel && ent_wm.whereK !== k) { ent_wm.whereK = k; let g = sel.querySelector("optgroup.near"); if (!g) { g = document.createElement("optgroup"); g.className = "near tm-no-en"; g.label = T("הקרובים אליך"); sel.insertBefore(g, sel.options[0] ? sel.options[0].nextSibling : null); }
           g.textContent = ""; const seen = new Set(), five = []; for (const q of Q) { if (five.length >= 5) break; if (seen.has(q.p.title)) continue; seen.add(q.p.title); five.push(q); }
-          five.sort((u, v) => u.h - v.h); for (const q of five) { const o = document.createElement("option"); o.value = q.p.title; o.textContent = T(q.p.title) + " — " + T(q.side) + ", " + far(q); g.appendChild(o); }   // (סריקה, E-019: לפי המרחק הכתוב) sel.selectedIndex = 0; } }
+          five.sort((u, v) => u.h - v.h); for (const q of five) { const o = document.createElement("option"); o.value = q.p.title; o.textContent = T(q.p.title) + " — " + T(q.side) + ", " + far(q); g.appendChild(o); } /* סריקה, E-019: לפי המרחק הכתוב */ sel.selectedIndex = 0; } }
       // (יוני, 14.12.2026: ״אם התחלתי ללכת זה כן נעלם?... שלא יישאר כל הזמן״): בזמן ההליכה התיבה נעלמת, וחוזרת כשהוא עומד ארבע שניות
       { const now = performance.now(), mv = Math.hypot(ent_wm.x - (ent_wm.whereX == null ? ent_wm.x : ent_wm.whereX), ent_wm.z - (ent_wm.whereZ == null ? ent_wm.z : ent_wm.whereZ));
         ent_wm.whereX = ent_wm.x; ent_wm.whereZ = ent_wm.z;

@@ -9,8 +9,14 @@
     const bark = mk((x) => { x.fillStyle = "#3e2c1e"; x.fillRect(0, 0, 128, 128);
       for (let i = 0; i < 90; i++) { x.strokeStyle = r() < 0.5 ? "rgba(20,12,6,0.7)" : "rgba(110,86,62,0.5)"; x.lineWidth = 1 + r() * 2.5; const X = r() * 128; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + (r() - 0.5) * 12, 40, X + (r() - 0.5) * 12, 90, X + (r() - 0.5) * 8, 128); x.stroke(); }
       for (let i = 0; i < 30; i++) { x.fillStyle = "rgba(12,8,6,0.75)"; x.fillRect(r() * 128, r() * 128, 4 + r() * 10, 2 + r() * 3); } });
-    const end = mk((x) => { const g = x.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "#120c0a"); g.addColorStop(0.75, "#1c120c"); g.addColorStop(0.88, "#a8380c"); g.addColorStop(1, "#ff8a2a"); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-      for (let i = 0; i < 12; i++) { x.strokeStyle = "rgba(60,40,30,0.8)"; x.lineWidth = 1; x.beginPath(); x.moveTo(64, 64); const a = r() * 6.28; x.lineTo(64 + Math.cos(a) * 50, 64 + Math.sin(a) * 50); x.stroke(); } });
+    // LOG_END_800 (סריקה, E-025: ״הגזרים נראים כצינורות חלולים״): עד כאן הקצה היה עיגול שחור ובשפתו טבעת גחלת שלמה. עכשיו עץ חרוך: טבעות העץ נראות בו, כתמי אפר, סדקים לוחשים מן הלב החוצה, וגחלת בשפה במקומות אחדים
+    const end = mk((x) => { const C2 = (a, q) => [64 + Math.cos(a) * q, 64 + Math.sin(a) * q]; x.fillStyle = "#33231a"; x.fillRect(0, 0, 128, 128);
+      for (let k = 1; k < 9; k++) { x.strokeStyle = k % 2 ? "rgba(104,76,56,0.6)" : "rgba(14,9,7,0.65)"; x.lineWidth = 1.4 + r() * 1.6; x.beginPath(); x.ellipse(64 + (r() - 0.5) * 4, 64 + (r() - 0.5) * 4, k * 7, k * 7 * (0.93 + r() * 0.12), 0, 0, 6.2832); x.stroke(); }
+      for (let i = 0; i < 26; i++) { const [X, Y] = C2(r() * 6.2832, r() * 54); x.fillStyle = r() < 0.6 ? "rgba(12,8,6,0.5)" : "rgba(156,144,132,0.24)"; x.beginPath(); x.ellipse(X, Y, 3 + r() * 8, 2 + r() * 5, r() * 3, 0, 6.2832); x.fill(); }
+      for (let i = 0; i < 6; i++) { let a = i * 1.05 + r() * 0.6, q = 6 + r() * 14; const E = 38 + r() * 20, P = [C2(a, q)]; while (q < E) { q += 7 + r() * 6; a += (r() - 0.5) * 0.32; P.push(C2(a, q)); }
+        for (const [w, c] of [[4.4, "rgba(150,40,8,0.5)"], [1.5, "#f07a26"]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); P.forEach((z, n) => (n ? x.lineTo(z[0], z[1]) : x.moveTo(z[0], z[1]))); x.stroke(); } }
+      x.strokeStyle = "#0d0908"; x.lineWidth = 7; x.beginPath(); x.arc(64, 64, 61, 0, 6.2832); x.stroke();
+      for (let i = 0; i < 4; i++) { const a = r() * 6.2832, w = 0.3 + r() * 0.55; x.strokeStyle = "rgba(196,62,12,0.85)"; x.lineWidth = 5; x.beginPath(); x.arc(64, 64, 59, a, a + w); x.stroke(); x.strokeStyle = "rgba(255,146,60,0.9)"; x.lineWidth = 2; x.beginPath(); x.arc(64, 64, 59, a + 0.07, a + w - 0.07); x.stroke(); } });
     const side = new MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 1.5, roughness: 0.95 });
     const tip = new MeshStandardMaterial({ map: end, emissive: 0xffffff, emissiveMap: end, emissiveIntensity: 0.7, roughness: 0.9 });
     TM_LOG_M = [side, tip, tip];
