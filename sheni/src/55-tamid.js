@@ -2329,7 +2329,7 @@
         const sp = new Mesh(ashMound(16, 0.08, 30, 53), MAT.ash); sp.position.y = -0.03; sp.receiveShadow = true; dump.add(sp);   // the thin spread round
         const rk = tm_rockMat(0xab9f88), rg = tm_rockGeo(57, 1);   // ROCK_702 (עד כאן שנים־עשר־פאון)
         let q = 61; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-        for (let k = 0; k < 22; k++) { const a2 = rn() * Math.PI * 2, r = 15 + rn() * 5, m = new Mesh(rg, rk); m.position.set(Math.cos(a2) * r, 0.1, Math.sin(a2) * r); m.scale.set(0.5 + rn() * 0.9, 0.3 + rn() * 0.5, 0.5 + rn() * 0.8); m.rotation.set(rn(), rn() * 3, rn()); m.castShadow = true; dump.add(m); }
+        for (let k = 0; k < 22; k++) { const a2 = rn() * Math.PI * 2, r = 15 + rn() * 5, m = new Mesh(rg, rk); m.position.set(Math.cos(a2) * r, 0.1, Math.sin(a2) * r); m.scale.set(0.5 + rn() * 0.9, 0.3 + rn() * 0.5, 0.5 + rn() * 0.8); m.rotation.set((rn() - 0.5) * 0.36, rn() * 3, (rn() - 0.5) * 0.36); m.position.y = -0.22 * m.scale.y;   /* ROCK_SIT_801: שוכבים על הקרקע ושקועים בה מעט (עד כאן נטו עד ששים מעלות, ונראו מרחפים) */ m.castShadow = true; dump.add(m); }
         dump.traverse((o) => { if (o.isMesh) o.userData.noPick = true; }); }
       return { group, dump, altarG, MAT, G, figs, hp: hpGarb, piles, lamb, hung, props, sleepers, L1, L2, modelGez, blood, tagMat, numMat, paths: new Map(), routes: new Map(), night: NW,   // NIGHT_WATCH_305
         hands: KG ? KG.hands : null, gripAt: KG ? KG.gripAt : null, ring: KG ? KG.ring : null,   // HAND_A2; HAND_GRIP_A2
@@ -7276,21 +7276,21 @@
         // (רמב״ם תמידים ב, טו: ״ולא יפזרנו שם שנאמר ושמו. שיניחנו בנחת״) - DESHEN_REAL_700 ה: הוא מתכופף ומניח את הסל על הקרקע לפניו
         // (7.0-7.5), מטה אותו לאט על שפתו הצפונית אל התל (7.6-8.9) - והאפר יוצא ממנו ונערם לפי פיו, ערמה עגולה שגדלה כשהסל מתרוקן;
         // מעמיד אותו (9.3-9.9), נוטל אותו והולך. עד כאן ידיו ירדו והאפר הופיע על הקרקע בבת אחת, והסל לא נטה
-        const B = [st[0], st[1] - 0.85], gB = groundRay(B[0], B[1]), tau = a.tau;
+        const B = [st[0], st[1] - 0.66], gB = groundRay(B[0], B[1]), tau = a.tau;   // DUMP_STAND_801: הסל קרוב לרגליו, וידיו על שתי אוזניו ואחר כך על שני צדיו - ימינו במזרח, כי פניו לצפון (עד כאן הוא נשען אמה וחצי לפניו אל שפת הסל, וירד עד שנראה שוכב על התל)
         const th = 1.75 * smooth(clamp((tau - 7.6) / 1.3, 0, 1)) * (1 - smooth(clamp((tau - 9.3) / 0.6, 0, 1))), sT = Math.sin(th), cT = Math.cos(th);
         const O = [B[0], gB + 0.22 * sT, B[1] - 0.22 + 0.22 * cT];   // (the basket's foot; it turns about its north edge, which stays on the ground)
         const out = smooth(clamp((tau - 7.8) / 1.4, 0, 1));
         a.set("kupFill", 1 - out, 0);
-        if (tau >= 7.45 && tau < 9.95) a.put("kup", O[0], O[1], O[2], 7.45, 0, -th);
+        if (tau >= 7.5 && tau < 9.95) a.put("kup", O[0], O[1], O[2], 7.5, 0, -th);
         a.hold("dx", "kup", "R", 9.95);
         const ab = [B[0], B[1] - 0.22 - 0.5];
         a.put("ashBit", ab[0], groundRay(ab[0], ab[1]) + 0.01, ab[1], 7.9); a.scale("ashBit", 0.12 + 0.88 * out, 0);
-        // his hands: on the basket's south rim (which rises as it turns) and on its side
+        // his hands: on the basket's two ears while he lowers it and lifts it, and down its two sides as it turns
         a.work("dx", (tt) => {
           const u = smooth(clamp((tt - 7.0) / 0.5, 0, 1)) * (1 - smooth(clamp((tt - 9.95) / 0.4, 0, 1)));
-          const R = [O[0] - 0.08, O[1] + 0.36 * cT + 0.3 * sT, O[2] - 0.36 * sT + 0.3 * cT], L = [O[0] + 0.3, O[1] + 0.36 * cT, O[2] - 0.36 * sT];
-          const R0 = [st[0] - 0.12, gB + 1.5, st[1] - 0.55], L0 = [st[0] + 0.2, gB + 1.42, st[1] - 0.5];
-          return { R: lerp3(R0, R, u), L: lerp3(L0, L, u), lean: 0.05, bend: 0.2 * u, stoop: true };
+          const k7 = th / 1.75, hy = 0.4 - 0.3 * k7, hx = 0.3 - 0.02 * k7, R = [O[0] + hx, O[1] + hy * cT + 0.04 * k7 * sT, O[2] - hy * sT + 0.04 * k7 * cT], L = [O[0] - hx, R[1], R[2]];
+          const R0 = [st[0] + 0.24, gB + 1.5, st[1] - 0.55], L0 = [st[0] - 0.24, gB + 1.46, st[1] - 0.52];
+          return { R: lerp3(R0, R, u), L: lerp3(L0, L, u), lean: 0, bend: 0.2 * u, stoop: true, in1: true, out1: true };   // (in1, out1: ידיו על האוזניים לפני כן ואחרי כן, ואינן עוברות דרך צדי הגוף)
         }, 7.0, 10.4);
         a.pose("dx", "carry", 10.4);
         a.walk("dx", [GH(st[0], st[1]), GH(dx0 + 0.6, dz0 + 27), GH(dx0, dz0 + 44)], 11.0, 19.0, { carry: true });   // DUMP_END_702 (29.12.2026): הולך כדרך הליכתו, והעין אחריו עד הסוף (עד כאן רץ מעבר לעין, ושמונה שניות נראה התל לבדו; ואחר כך עמד בשדה שש שניות - סריקה, D-016)
