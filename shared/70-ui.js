@@ -296,7 +296,7 @@
   // list (ui_demosList), and stands first as before.
   // The order was measured (scan482/tools/placesdump.mjs: each place's target and the jump from the place before it).
   function ui_menuOrder(PLACES, spec) {
-    const skip = new Set(spec.skip || []);
+    const skip = new Set((spec.skip || []).concat(spec.groups.filter((g) => g[1] === null).map((g) => g[0])));
     const take = (w) => {
       for (const pass of [0, 1]) for (const g of PLACES) {
         if (skip.has(g[0])) continue;
@@ -308,6 +308,7 @@
     const out = [], taken = new Map();
     for (const [name, titles] of spec.groups) {
       const items = [];
+      if (titles === null) { const g = PLACES.find((q) => q[0] === name); if (g && g[1].length) out.push([name, g[1].splice(0)]); continue; }   // MENU_NEAR_800: קבוצה שלמה, בסדר שלה, במקום הזה בתפריט (״כלי המקדש״)
       // MENU_TWICE_700 (יוני, 18.12.2026: ״5. בשתיהם״ - אמת המים בשתי קבוצות): מקום שנרשם בשתי קבוצות מופיע בשתיהן (בשנייה - העתק של הכפתור)
       for (const w of titles) { const it = take(w); if (it) { items.push(it); taken.set(w, it); } else if (taken.has(w)) items.push(Object.assign({}, taken.get(w), { twice: true }));   /* SCAN_702 (B-016): twice - במצגת שקופית אחת (75-tour.js placesOf) */ else console.warn("[ui.js] menu order: no place " + w); }
       out.push([name, items]);
@@ -4377,6 +4378,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const rest = OPS.filter((r) => r && !used.has(r));
         // DEMO_SEG_501 (יוני, 9.12.2026: ״הדגמות - שיטות (גם בית ראשון) ואולי כדאי שיהיה בתוך תת תפריט של ההדגמות״): השורות שאינן בשום
         // קבוצה הן השיטות שבתוך ההדגמות - כל אחת מריצה את הקטע שלה; שם הקבוצה ״הדגמות — שיטות״, והיא עומדת בסוף קבוצת ״הדגמות״ שבתפריט
+        // MENU_NEAR_800: כמו במקומות - ״בית שלמה״ ו״עיר דוד״ אחרי המקדש
+        for (const w of ["בית שלמה", "עיר דוד"]) { const k = lists.findIndex((q) => q[0] === w); if (k >= 0) lists.push(lists.splice(k, 1)[0]); }
         if (rest.length) lists.push(["הדגמות — שיטות", rest]);
         OPS.length = 0;
         for (const [name, rows] of lists) {
@@ -6944,7 +6947,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           get: () => !cloudOn,
           set: (on) => { if (on) askRemoveCloud(() => setCloud(false)); else setCloud(true); },
           show: () => cloudSeen.show, scale: () => cloudSeen.scale,
-          scope: (c) => inKKwalk() || !c || /הר הבית|עיר דוד/.test(c.group + " " + c.title)   // PILL_SCOPE_N8: not over the court, the house or the cells (KK_WALK_CLOUD_700: but always to the walker in the devir)
+          scope: (c) => inKKwalk() || !c || /הר הבית|החצרות|עזרת נשים|עיר דוד/.test(c.group + " " + c.title)   // PILL_SCOPE_N8: not over the court, the house or the cells (KK_WALK_CLOUD_700: but always to the walker in the devir)
         });
         // the house: its south wall, its roof and the interior pieces on that side (ctx.cutaway) - seen from the south or from above
         if (has(ctx.cutaway)) reg({
