@@ -14,10 +14,8 @@
     const T = { sp0: 0.8, sp1: 6.2, walk0: 4.2, grip0: 7.7, grip1: 8.4, up1: 9.1, out0: 9.6, out1: 10.9, dr0: 9.95, dr1: 17.2, end: 17.6 };
     const A = new Group(); A.name = "amahOpen"; A.visible = false; A.userData.noWarp = true; G.add(A); if (!FK) return { X, ZW, T, at() {}, view: (p) => p, hole: [X, HY, ZW] };
     // ---- הנקב: פתח כהה, ראשו קשת, וסביבו מסגרת של אבן מסותתת; והוו שבכותל
-    const arch = (a, h, S) => { S.moveTo(-a, 0); S.lineTo(a, 0); S.lineTo(a, h); S.absarc(0, h, a, 0, Math.PI, false); S.lineTo(-a, 0); return S; };
-    { const dark = new MeshStandardMaterial({ color: 0x080605, roughness: 1 }), h = new Mesh(new ShapeGeometry(arch(HR, HH, new Shape()), 18), dark); h.rotation.y = Math.PI; h.position.set(X, F + 0.01, ZW - 0.012); A.add(h);
-      const S = arch(HR + 0.2, HH + 0.02, new Shape()); const hp = new Path(); hp.moveTo(-HR, 0); hp.lineTo(-HR, HH); hp.absarc(0, HH, HR, Math.PI, 0, true); hp.lineTo(HR, 0); hp.lineTo(-HR, 0); S.holes.push(hp);
-      const f = new Mesh(new ExtrudeGeometry(S, { depth: 0.1, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: 2, curveSegments: 22 }), M2.stoneLight || M2.stone); f.position.set(X, F, ZW - 0.11); f.castShadow = true; A.add(f);
+    const arch = (a, h, S, lo) => { S.moveTo(-a, lo || 0); S.lineTo(a, lo || 0); S.lineTo(a, h); S.absarc(0, h, a, 0, Math.PI, false); S.lineTo(-a, lo || 0); return S; };   // (lo - עד תחתית התעלה)
+    {   // AMAH_COURT_800: הנקב עצמו ומסגרתו עומדים תמיד, בסוף אמת המים שבעזרה (amah-court.js); כאן - הוו בלבד
       const iron = new MeshStandardMaterial({ color: 0x4a4e55, roughness: 0.5, metalness: 0.5 }), k = new Mesh(new TorusGeometry(0.085, 0.02, 7, 16, Math.PI * 1.35), iron); k.rotation.set(0, Math.PI / 2, 0.55); k.position.set(HK.x, HK.y - 0.03, HK.z - 0.02); k.castShadow = true; A.add(k); }
     // ---- האיצטבא שליד הכותל: המשך של שורת האיצטבאות האחרונה, עד הכותל
     { const hb = ctx2.root.getObjectByName("highBenches"), bm = (hb && (hb.material || (hb.children[0] && hb.children[0].material))) || M2.stoneLight || M2.stone; for (const [y, h, w] of [[F, 0.88, 0.8], [F + 0.88, 0.12, 0.92]]) { const b = H2.box(A, w, h, 8.7, Array.isArray(bm) ? bm[0] : bm, BX, y, 62.0); b.castShadow = true; } }
@@ -33,15 +31,16 @@
     };
     const rP = mkRope(0.032), rM = mkRope(0.032), rE = mkRope(0.032);   // מן הפקק אל היד (או הוו); בין שתי הידיים; והקצה התלוי
     // ---- הפקק: לוחות עץ בצורת הנקב, עבים, כרוכים במטלית בשוליהם, ושני בריחים של ברזל וטבעת לחבל. ראשית הצירים - אמצעו; פניו אל הצפון (‎-z)
-    const wood = M2.cedar || new MeshStandardMaterial({ color: 0x8a5a32, roughness: 0.8 }), plug = new Group(), PH = 0.65; A.add(plug); { const ex = (a, h, d, m, z) => { const q = new Mesh(new ExtrudeGeometry(arch(a, h, new Shape()), { depth: d, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 20 }), m); q.position.set(0, -PH, z); q.castShadow = true; plug.add(q); return q; };
+    const wood = M2.cedar || new MeshStandardMaterial({ color: 0x8a5a32, roughness: 0.8 }), plug = new Group(), PH = 0.65, PLOW = tm_amahPlan.deep - 0.03; A.add(plug); { const ex = (a, h, d, m, z) => { const q = new Mesh(new ExtrudeGeometry(arch(a, h, new Shape(), -PLOW), { depth: d, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 20 }), m); q.position.set(0, -PH, z); q.castShadow = true; plug.add(q); return q; };
       ex(HR - 0.05, HH - 0.02, 0.34, wood, -0.14); ex(HR - 0.012, HH, 0.16, new MeshStandardMaterial({ color: 0xc9bd9e, roughness: 1 }), 0.0);
-      const iron = new MeshStandardMaterial({ color: 0x4f545c, roughness: 0.45, metalness: 0.55 }); for (const y of [0.34, 0.92]) { const q = new Mesh(new BoxGeometry(2 * HR - 0.16, 0.085, 0.03), iron); q.position.set(0, y - PH, -0.168); q.castShadow = true; plug.add(q); for (const x of [-0.3, 0.3]) { const n = new Mesh(new SphereGeometry(0.024, 8, 6), iron); n.position.set(x, y - PH, -0.186); plug.add(n); } }
-      for (const x of [-0.15, 0.15]) { const q = new Mesh(new BoxGeometry(0.012, 1.1, 0.006), new MeshStandardMaterial({ color: 0x3a2616, roughness: 1 })); q.position.set(x, 0.58 - PH, -0.153); plug.add(q); }
+      const iron = new MeshStandardMaterial({ color: 0x4f545c, roughness: 0.45, metalness: 0.55 }); for (const y of [-0.5, 0.34, 0.92]) { const q = new Mesh(new BoxGeometry(2 * HR - 0.16, 0.085, 0.03), iron); q.position.set(0, y - PH, -0.168); q.castShadow = true; plug.add(q); for (const x of [-0.3, 0.3]) { const n = new Mesh(new SphereGeometry(0.024, 8, 6), iron); n.position.set(x, y - PH, -0.186); plug.add(n); } }
+      for (const x of [-0.15, 0.15]) { const q = new Mesh(new BoxGeometry(0.012, 1.1 + PLOW, 0.006), new MeshStandardMaterial({ color: 0x3a2616, roughness: 1 })); q.position.set(x, 0.58 - PH - PLOW / 2, -0.153); plug.add(q); }
       const t = new Mesh(new TorusGeometry(0.1, 0.022, 7, 18), iron); t.rotation.y = Math.PI / 2; t.position.set(0, 1.12 - PH, -0.24); plug.add(t); }
     // ---- המערבולת והקצף לפני הנקב, והזרם הדק שלאורך הרצפה בסוף
     const foam = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"); c.translate(64, 64); c.lineCap = "round"; for (let k = 0; k < 28; k++) { const r = 5 + k * 2.05, a = k * 2.4; c.strokeStyle = "rgba(255,255,255," + (0.8 * (1 - k / 30)).toFixed(2) + ")"; c.lineWidth = 1.2 + (k % 3) * 0.9; c.beginPath(); c.arc(0, 0, r, a, a + 1.0 + (k % 4) * 0.4); c.stroke(); }
       const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; const m = new Mesh(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0xf0d8d2, map: t, transparent: true, opacity: 0, depthWrite: false, roughness: 0.4 })); m.renderOrder = 5; m.visible = false; A.add(m); return m; })();
-    const rill = tm_waterRibbon([[X - 0.5, 57.5], [X + 0.12, 61], [X - 0.1, 64.4], [X, ZW - 0.06]], { width: (u) => 0.5 - 0.18 * u, ground: () => F, lift: 0.024, edge: 0.7, speed: 2.4, scale: 0.35, color: 0x7d6a70, emissive: 0x201414, glow: 0.2, alpha: (u) => Math.min(1, u * 4) }); rill.renderOrder = 4; rill.visible = false; A.add(rill);
+    // הזרם העכור שבתעלה, אחרי שהרצפה התרוקנה (AMAH_COURT_800; עד כאן - פס על הרצפה)
+    const rill = tm_waterRibbon([[30, tm_amahPlan.Z], [42.6, tm_amahPlan.Z], [44.3, tm_amahPlan.Z], [X - 0.2, tm_amahPlan.Z + 0.06], [X - 0.02, tm_amahPlan.Z + 0.3], [X, 60.4], [X, 63], [X, ZW - 0.02]], { width: () => 0.5, ground: () => F - tm_amahPlan.water, lift: 0.018, edge: 1, speed: 2.4, scale: 0.35, color: 0x7d6a70, emissive: 0x201414, glow: 0.2, alpha: (u) => Math.min(1, u * 4) }); rill.renderOrder = 4; rill.visible = false; A.add(rill);
     const DR = new InstancedMesh(new SphereGeometry(0.032, 6, 5), new MeshStandardMaterial({ color: 0x9a6a68, roughness: 0.15, transparent: true, opacity: 0.9 }), 30); DR.frustumCulled = false; DR.visible = false; A.add(DR); const m4 = new Matrix4();
     // ---- הכהן: יחף, בבגדי לבן, על האיצטבא
     const K = FK.kohen(53, "amahPriest", null, { waist: true }); K.G.userData.noWarp = true;
@@ -50,7 +49,10 @@
     const grip = (sd, Cw, D, out) => { FK.toL(K, Cw, v0); FK.toL(K, v3.copy(Cw).add(D), v1).sub(v0).normalize(); v2.set(sd * 0.25, 0.4, -0.88); FK.holdAt(K, sd, v0.clone(), v1.clone(), v2.clone(), "fist", out); };
     const Z1 = 66.0, WAY = [58.4, Z1], YAW1 = Math.atan2(X - BX, ZW - 0.4 - Z1), PL0 = new Vector3(X, F + 0.012 + PH, ZW - 0.12);
     const feet = (ph, a) => { for (const sd of [1, -1]) { const f = K.feet[sd], s = Math.sin(ph) * a; f.position.z = sd * s * 0.2; f.position.y = a > 0 ? Math.max(0, sd * Math.cos(ph)) * 0.06 * a : 0; } };
+    let held = false;
     const at = (w, level, on) => {
+      // הנקב הוא בכותל (AMAH_COURT_800), ולכן בזמן שמביטים בו מקרוב הכותל הדרומי עומד אטום: הנעיצה מתחילה כשהמבט מגיע אליו, ומסתיימת כשהוא מתרחק
+      { const fh = ctx2.shared.fadeHold, want = !!on && w > 5.2 && w < T.end + 0.1 && ctx2.camera.position.z < 66; if (fh && want !== held) { held = want; if (want) fh.set(view([X - 0.6, F + 1.8, ZW - 0.7])); else fh.on = false; } }
       A.visible = !!on; K.G.visible = !!on && w > T.walk0 - 0.5; if (!on) return; const L = F + (level || 0), wLvl = clamp((level || 0) / 0.3, 0, 1);
       const o1 = win(w, T.out0, T.out0 + 0.4), o2 = win(w, T.out0 + 0.25, T.out1), lay = win(w, 12.6, 13.8);   // הפקק: יוצא מן הנקב; נופל על פניו וצף על המים, וכשהם יורדים - מונח על הרצפה; והכהן מניח את ידיו
       plug.position.copy(PL0); plug.rotation.set(0, 0, 0);
@@ -66,7 +68,7 @@
           a0.copy(ringAt).sub(up > 0.5 ? tL : tR).normalize();
           if (hasRope) grip(RH, tR, up > 0.5 ? a1.copy(tL).sub(tR).normalize() : a0, hR); else FK.reach(K, RH, tR, "rest");
           if (up > 0.45) grip(LH, tL, a0.copy(ringAt).sub(tL).normalize(), hL); else FK.rest(K, LH);
-          if (o1 > 0) { v0.set(X - 0.04, PL0.y + 0.04, ZW - 0.95); plug.position.copy(PL0).lerp(v0, o1); v1.set(X - 0.28, Math.max(F + 0.17, L + 0.02 + 0.03 * Math.sin(w * 3.1) * wLvl), ZW - 1.85); plug.position.lerp(v1, o2); plug.rotation.set(1.5 * o2 + 0.05 * Math.sin(w * 2.7) * o2 * wLvl, 0.28 * o2, 0.05 * Math.sin(w * 2.2) * o2 * wLvl); }
+          if (o1 > 0) { v0.set(X - 0.04, PL0.y + 0.04, ZW - 0.95); plug.position.copy(PL0).lerp(v0, o1); v1.set(X + 1.35, Math.max(F + 0.17, L + 0.02 + 0.03 * Math.sin(w * 3.1) * wLvl), ZW - 1.9);   /* AMAH_COURT_800: לצד התעלה, על הרצפה */  plug.position.lerp(v1, o2); plug.rotation.set(1.5 * o2 + 0.05 * Math.sin(w * 2.7) * o2 * wLvl, 0.28 * o2, 0.05 * Math.sin(w * 2.2) * o2 * wLvl); }
         }
       }
       // החבלים
@@ -78,7 +80,7 @@
         rM.visible = two; if (two) { a0.copy(hL); a1.copy(hR); c0.copy(a0).add(a1).multiplyScalar(0.5); rM.set(a0, c0, a1); } a0.copy(hR); a1.set(hR.x - 0.16, hR.y - 0.85, hR.z - 0.16); c0.set(hR.x - 0.12, hR.y - 0.05, hR.z - 0.14); rE.set(a0, c0, a1);
       }
       // הקצף לפני הנקב; הזרם הדק; הטיפות
-      const fo = win(w, T.out0 + 0.2, T.out0 + 0.7) * (1 - win(w, T.dr1 - 2.6, T.dr1 - 1.4)); foam.visible = fo > 0.01; if (foam.visible) { foam.material.opacity = 0.85 * fo; foam.position.set(X, L + 0.02, ZW - 0.95); foam.rotation.y = -w * 6.5; const s = 0.55 + 0.35 * fo; foam.scale.set(s, 1, s); }
+      const fo = win(w, T.out0 + 0.2, T.out0 + 0.7) * (1 - win(w, T.dr1 - 2.6, T.dr1 - 1.4)); foam.visible = fo > 0.01; if (foam.visible) { foam.material.opacity = 0.85 * fo; foam.position.set(X, lerp(F - tm_amahPlan.water + 0.03, L + 0.02, clamp((level || 0) / 0.06, 0, 1)), ZW - 0.95); foam.rotation.y = -w * 6.5; const s = (0.55 + 0.35 * fo) * lerp(0.62, 1, clamp((level || 0) / 0.06, 0, 1)); foam.scale.set(s, 1, s); }
       const ri = win(w, T.dr1 - 3.4, T.dr1 - 2.4) * (1 - win(w, T.end + 0.4, T.end + 1.6)); rill.visible = ri > 0.01; rill.material.opacity = 0.75 * ri;
       const dt = w - (T.out0 + 0.4); DR.visible = dt > 0 && dt < 1.6; if (DR.visible) { for (let i = 0; i < DR.count; i++) { const h1 = (i * 0.618) % 1, h2 = (i * 0.414) % 1, u = dt - h1 * 0.8, b = u > 0 && u < 0.6 ? 1 : 0; m4.makeScale(b, b * 1.5, b).setPosition(plug.position.x + (h2 - 0.5) * 0.6 + (h1 - 0.5) * u * 0.8, Math.max(L, plug.position.y - 0.3 - 4.2 * u * u), plug.position.z + (h1 - 0.5) * 0.5); DR.setMatrixAt(i, m4); } DR.instanceMatrix.needsUpdate = true; }
     };

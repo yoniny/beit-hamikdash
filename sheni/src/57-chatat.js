@@ -111,6 +111,8 @@
       };
       const finish = (Z) => {
         Z.ready = true; Z.W = [];
+        // AMAH_COURT_800: עוברים מעל התעלה הגלויה של אמת המים, אבל אין עוצרים עליה
+        { const oa = ctx2.shared.overAmah; if (typeof oa === "function") Z.free = Z.free.filter((c) => !oa(Z.x0 + (Math.floor(c / Z.nz) + 0.5) * CS, Z.z0 + (c % Z.nz + 0.5) * CS)); }
         if (Z.free.length < 6) return;
         let sd = 503 + Z.k.length * 17; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         Z.rnd = rnd;

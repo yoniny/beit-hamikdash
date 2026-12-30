@@ -1273,12 +1273,14 @@
       { d.water.visible = wOn && wSp > 0;
         if (d.water.visible) {
           const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5;
-          const mx = 40, mz = 24.55 - 12.5 + dz, hx = d.amah.hole[0], hz = d.amah.hole[2];   // the amah's mouth by the shitin; its hole in the south wall's foot
+          // AMAH_COURT_800: ״המים פושטין והולכין על גדותיה״ (רש״י פסחים סד.) - מן התעלה עצמה, לכל אורכה (עד כאן מפי האמה שליד השיתין), ובסוף הם נמשכים אליה ואל הנקב
+          const AQ8 = tm_amahPlan, CH8 = []; for (let x = 4; x < AQ8.X; x += 7) CH8.push([x, AQ8.Z, 0.7 + 0.3 * Math.sin(x)]); for (const z of [AQ8.Z, 62, 65]) CH8.push([AQ8.X, z, 1]); void dz;
           const cv = d.washCv, c = cv.getContext("2d"), W2 = cv.width, H2 = cv.height, px = (x) => (x - 12) / 64 * W2, py = (z) => (z + 56) / 123.4 * H2, sc = W2 / 64;
           // שפת המים אינה עיגול: לשונות שמקדימות ומפגרות, ושוליים רכים
           const blob = (x, z, R, wob) => { for (const [k, a] of [[1.0, 0.3], [0.975, 0.45], [0.95, 0.65], [0.925, 1]]) { c.globalAlpha = a; c.beginPath(); for (let i = 0; i <= 60; i++) { const b = i / 60 * Math.PI * 2, q = R * k * (1 + wob * (0.55 * Math.sin(b * 3 + 1.1) + 0.4 * Math.sin(b * 7 + 0.4 + w * 0.15) + 0.28 * Math.sin(b * 13 + 2.2))); const X = px(x) + Math.cos(b) * q * sc, Y = py(z) + Math.sin(b) * q * sc; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); } c.fill(); } c.globalAlpha = 1; };
           c.globalCompositeOperation = "source-over"; c.fillStyle = "#000"; c.fillRect(0, 0, W2, H2); c.fillStyle = "#fff";
-          if (wDr <= 0) blob(mx, mz, 3 + 132 * Math.pow(wSp, 1.25), 0.13); else blob(hx, hz, Math.max(0.5, 152 * (1 - sm(wDr))), 0.16);
+          const R8 = wDr <= 0 ? 0.6 + 134 * Math.pow(wSp, 1.45) : Math.max(0.3, 134 * (1 - sm(wDr)));
+          for (const q of R8 > 22 ? [CH8[0], CH8[3], CH8[CH8.length - 1]] : CH8) blob(q[0], q[1], R8 * (0.9 + 0.1 * q[2]), 0.13);
           d.washTx.needsUpdate = true;
           // the water over the blood mixes with it: from clear blue to a reddish brown as it covers the floor; so it goes out by the hole, clearer to its end
           const mix = sm(wSp), end = 1 - wLv, m = d.water.material; m.opacity = lerp(lerp(0.72, 0.94, mix), 0.62, end); m.roughness = lerp(0.34, 0.85, end);

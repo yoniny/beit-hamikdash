@@ -328,7 +328,8 @@
     // SALT_144_D: so too under the salt chamber's part in the priests' court (x 79.5..82.5, z 55..65; closed in the tunnel's reading)
     const SALTH = { x: 81, z: 60, w: 3, d: 10 };
     // (PODIUM_IN_702: גם דפנות הרצפה עצמה שני מאיות האמה פנימה מן הפנים הפנימיים של הכתלים, z ±67.5 ו־x ‎-93.5: כשהכותל נעשה שקוף, שני המישורים ריצדו זה בזה)
-    herodFloor.push(...boxHoles(g, 175.98, 2.65, 134.96, M2.pave, -5.49, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))) }));   // ONE_FLIGHT_420
+    herodFloor.push(...boxHoles(g, 175.98, 2.65, 134.96, M2.pave, -5.49, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(tm_amahCuts(), /* AMAH_COURT_800: אמת המים שבעזרה */ RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))), { filled: KREG.concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 }))) }));   // ONE_FLIGHT_420
+    tm_amahCourt(ctx2, g, LV.KOH);   // AMAH_COURT_800
     const ciPlug = H2.box(g, CIH.w, 2.65, CIH.d, M2.pave, CIH.x, 13.35, CIH.z);
     herodFloor.push(ciPlug);
     // FLOOR_SEAM_701: סביב מה שממלא את הפתחים שברצפה - לשכת הדוכן (הפקק), ושני האזורים שסביב באר הכיור

@@ -537,6 +537,7 @@
   //@@include inn-house
   //@@include ir-sheni
   //@@include amah-open
+  //@@include amah-court
   //@@include carcass
   //@@include fruit-kit
   //@@include char-log

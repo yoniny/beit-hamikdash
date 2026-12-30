@@ -5703,14 +5703,16 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const gX = groundAt(WALL_E + 2.5, EXZ, 20, -14), yX = gX + 0.7;
         const SP = [];   // the stream down the slope
         for (let k = 0; k <= 14; k++) { const x = WALL_E + 0.6 + k * 5, z = EXZ + Math.sin(k * 0.7) * 1.6, y = k ? groundAt(x, z, yX + 6, yX - k) : yX - 0.35; SP.push([x, y + 0.07, z]); }
-        const K1 = [[sx, F0 - 0.25, sz], [sx, F0 - 2.6, sz]];   // the shaft under the shitin
-        const K2 = [[sx, F0 - 2.6, sz], [sx + 1.5, F0 - 3.2, 57], [sx + 2, -2.6, 58.5], [sx + 3, -2.6, 76],   // AQ_BURIED_420 (the user: "זה לא מוסתר!"): down INSIDE the court (z 57..58.5), then out under the chel's floor - until now it went down slanting through the Water Gate's passage (z 66..76), seen where Tiferet Yisrael's reading opens it for the steps inside the gate
+        // AMAH_COURT_800 (amah-court.js): מן השיתין - צינור תחת הרצפה, אל הנקב שבדופן התעלה הגלויה (״ומתערבין באמה״); ומן הנקב שבכותל הדרומי - בתוך עוביו אל תחת החיל. עד כאן כל הדרך שבעזרה הייתה תחת הרצפה
+        const AP8 = tm_amahPlan, K1 = [[sx, F0 - 0.25, sz], [sx, F0 - 0.8, sz]], K0 = [[sx, F0 - 0.8, sz], [43.1, F0 - 0.95, AP8.Z - 0.6]];   // the shaft under the shitin
+        const K2 = [[AP8.X, F0 - 0.9, 65.3], [AP8.X, F0 - 1.1, 67.2], [AP8.X, -2.6, 67.3], [sx + 6, -2.6, 76],   // AQ_BURIED_420 (the user: "זה לא מוסתר!"): down INSIDE the court (z 57..58.5), then out under the chel's floor - until now it went down slanting through the Water Gate's passage (z 66..76), seen where Tiferet Yisrael's reading opens it for the steps inside the gate
            [150, -3.4, 140], [300, -4.6, 262], [WALL_E - 11, Math.max(-6, yX - 1), EXZ], [WALL_E - 1.0, yX - 0.05, EXZ]];   // KIDRON_VIEW_H: ends inside the wall (it stood out of its face, over the opening - a "pipe" on the wall)
         line(K1, 0.5, 0.5, capM, XRK);
         { const ring = new Mesh(new TorusGeometry(0.42, 0.07, 6, 18), stoneM); ring.rotation.x = Math.PI / 2; ring.position.set(sx, F0 - 0.08, sz); ring.userData.noPick = true; AQ.add(ring); ghost(ring, XRK); }   // MOUTH_N12: the amah's mouth under the shitin, a ring seen through the floor
+        line(K0, 0.5, 0.5, stoneM, XRK);
         nK1 = XRK.length;   // the first ghosts (the shaft and the ring) are the mouth's own; the rest of the way is the Kidron card's
         line(K2, 1.1, 0.9, stoneM, XRK);
-        R.shitin = [sx, F0, sz]; R.dz0 = dz; R.wallIn = K2[2].slice();   // AZARA_AQ_H: for the place "אמת המים — בעזרה" (the shaft under the shitin, and where it goes down in the court wall's foundation)
+        R.shitin = [sx, F0, sz]; R.dz0 = dz; R.wallIn = K2[1].slice();   // AZARA_AQ_H: for the place "אמת המים — בעזרה" (the shaft under the shitin, and where it goes down in the court wall's foundation)
         // AMAH_FLOW_420 (the user 25.11.2026 01:07: "בתיקון המים אתה צריך לקחת בחשבון את אמת המים בעזרה"): the water in it is ONE running
         // stream, from the shitin down through the court and under the mount to the Kidron, its ripples carried toward the Kidron - and so in
         // its ghost (the Kidron card's look through the ground); until now a still strip in seven straight pieces
@@ -5763,6 +5765,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const yW = OUT[OUT.length - 1][1];
         const E2 = [[WALL_W - 2, yW, EZ], [WALL_W + 7, Math.min(yW, -2.5), EZ], [RX - 3, -2.5, EZ], [RX, -2.5, EZ]];
         line(E2, 1.0, 0.8, stoneM, XRE);
+        line([[-93.5, -2.5, EZ], [-93.5, -2.5, AP8.Z], [-93.5, F0 - 0.7, AP8.Z], [-91.3, F0 - 0.7, AP8.Z]], 0.8, 0.8, stoneM, XRE);   // AMAH_COURT_800: והסעיף שממנה אל העזרה, בעובי הכותל המערבי
         // up INSIDE the court's wall (30-courts.js: centred on z 67.5, 5 thick, from 13.5 to 40) to the bath on the Water Gate - Rashi, Yoma 19a:
         // "בעובי החומה מתוקן בית טבילת חול ומעיין משוך שם באמה מעין עיטם"; seen only through it, and with it a pale slice of the wall's thickness
         // round it, so that it reads as within the wall (the user's correction of the first picture: "נראית כמו עמוד דק שעומד לפני שער המים")
@@ -5800,14 +5803,19 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
           if (SH.viewLimits && typeof SH.viewLimits.include === "function") SH.viewLimits.include([w0[0] - 6, yS - 2, EZ + 14]); }   // the eye may reach the sign
         R.wallW = [WALL_W - 2, yW, EZ];
         AQ.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
+        // AMAH_ROUTE_800: כל הדרך בקו אחד - הסוללה שמבחוץ, תחת ההר, עוביו של הכותל המערבי, התעלה שבעזרה, הנקב, תחת ההר אל החומה המזרחית, והזרם שבמורד
+        R.route = tm_amahRoute(ctx2, AQ, [...OUT.map((q) => [q[0], q[1], q[2]]), [WALL_W + 7, 0, EZ], [-93.5, F0, EZ], [-93.5, F0, AP8.Z], [AP8.X, F0, AP8.Z], [AP8.X, F0, 67.3], [sx + 6, 0, 76], [150, 0, 140], [300, 0, 262], [WALL_E - 11, 0, EXZ], ...SP.map((q) => [q[0], q[1], q[2]])],
+          [["מעין עיטם", OUT[0][0] + 26, OUT[0][1] + 10, EZ], ["התעלה שבעזרה", -42, 6, 118], ["הנקב שבדרום", 34, 6, 132], ["אל נחל קדרון", SP[SP.length - 1][0] - 20, 6, EXZ + 34]]);
+        syncR();
         { const lo = Math.min(yX, R.streamEnd[1], ...OUT.map((q) => q[1] - 0.85)) - 3; if (!(typeof SH.camLow === "number" && SH.camLow <= lo)) SH.camLow = lo; }   // the eye may go down to the exit, the stream and the sign
       };
-      const setK = (v) => { if (v) build(); seeK = !!v; for (const t of XRK) t.visible = seeK; };
+      const syncR = () => { if (R.route) R.route.show(seeK && seeE); };   // AMAH_ROUTE_800: שני החלקים מוצגים - גם הפס שלאורך כל הדרך
+      const setK = (v) => { if (v) build(); seeK = !!v; for (const t of XRK) t.visible = seeK; syncR(); };
       // SHITIN_OPEN_420 (the user: "הצורה המטופשת הזו מיותרת! תעשה שבכל לחיצה על מתג זה תפתח הטבלה ויראו מים!"): no ghost of the shaft and its ring -
       // the marble slab is lifted aside and the water is seen (40-altar.js ctx2.shared.shitinSlab)
       let seeM = false;
-      const setM = (v) => { seeM = !!v; seeK = false; for (let i = 0; i < XRK.length; i++) XRK[i].visible = false; if (SH.shitinSlab) SH.shitinSlab.set(seeM); };
-      const setE = (v) => { if (v) build(); seeE = !!v; for (const t of XRE) t.visible = seeE; };
+      const setM = (v) => { seeM = !!v; seeK = false; for (let i = 0; i < XRK.length; i++) XRK[i].visible = false; syncR(); if (SH.shitinSlab) SH.shitinSlab.set(seeM); };
+      const setE = (v) => { if (v) build(); seeE = !!v; for (const t of XRE) t.visible = seeE; syncR(); };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (built || typeof SH.floorY !== "function") return; const now = performance.now(); if (t0 < 0) t0 = now; if (now - t0 > 4000) { try { build(); } catch (e) { console.warn("[aqueducts]", e && e.message); built = true; } } });
       SH.features = SH.features || {};
       SH.features.aqueductKidron = { key: "aqueductKidron", timed: false, isOn: () => seeK, on: () => setK(true), off: () => setK(false) };
@@ -5816,13 +5824,19 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // AQ_ALL_603 (בדיקת ההערות מול 6.0.2, 65: ״מתג שמראה את כל מסלול אמת המים״): מתג אחד לכל הדרך - מעין עיטם, דרך העזרה והשיתין, עד הנחל
       SH.features.aqueductAll = { key: "aqueductAll", timed: false, isOn: () => seeK && seeE, on: () => { build(); setK(true); setE(true); }, off: () => { setK(false); setE(false); } };   // (״בעזרה״ - הפיר והטבעת - בתוך ״לנחל קדרון״)
       SH.aqueducts = { build, R, get built() { return built; } };
-      const INFO_K = "לשון המשנה (מדות ג, ב): ״ובקרן מערבית דרומית היו שני נקבים, כמין שני חטמין דקין, שהדמים הנתנין על יסוד מערבי ועל יסוד דרומי, יורדין בהן ומתערבין באמה, ויוצאין לנחל קדרון״.\n**ומים מנין לעזרה** — מאמת המים שמעין עיטם (ראו ״עין עיטם ואמת המים״); ״אמר אביי: שמע מיניה עין עיטם גבוה מקרקע עזרה עשרים ושלש אמות״ (יומא לא.).\n**במודל:** תעלה מקורה מתחת לרצפת העזרה — מן השיתין שבקרן המערבית־הדרומית של המזבח דרומה אל כותל העזרה, ויורדת ביסודו; משם בשיפוע מתחת להר הבית אל החומה המזרחית, ובתחתית החומה פתח גלוי, שממנו המים יוצאים בזרם קטן במורד אל נחל קדרון. התעלה שבעזרה נראית מבעד לרצפה במקום ״אמת המים — בעזרה, מן השיתין אל הכותל״. מסלול התעלה, צורתה ומקום היציאה — בחירת מודל: המשנה אומרת רק ״ויוצאין לנחל קדרון״.\n**בבית ראשון לא צוירה** — רש״י (זבחים סא:): ״ובימי שלמה היה כמין בור כרוי אצל המזבח באותה זוית לירד הנסכים בתוכו״.";
+      const INFO_K = "לשון המשנה (מדות ג, ב): ״ובקרן מערבית דרומית היו שני נקבים, כמין שני חטמין דקין, שהדמים הנתנין על יסוד מערבי ועל יסוד דרומי, יורדין בהן ומתערבין באמה, ויוצאין לנחל קדרון״.\n**ומים מנין לעזרה** — מאמת המים שמעין עיטם (ראו ״עין עיטם ואמת המים״); ״אמר אביי: שמע מיניה עין עיטם גבוה מקרקע עזרה עשרים ושלש אמות״ (יומא לא.).\n**במודל:** מן הנקב שבכותל הדרומי של העזרה (ראו ״אמת המים — בעזרה, מן המערב אל הנקב שבדרום״) האמה יורדת בתוך עובי הכותל, ומשם בשיפוע מתחת להר הבית אל החומה המזרחית. בתחתית החומה פתח גלוי, שממנו המים יוצאים בזרם קטן במורד אל נחל קדרון. המסלול שמתחת להר, צורתה ומקום היציאה — בחירת מודל: המשנה אומרת רק ״ויוצאין לנחל קדרון״.\n**בבית ראשון לא צוירה** — רש״י (זבחים סא:): ״ובימי שלמה היה כמין בור כרוי אצל המזבח באותה זוית לירד הנסכים בתוכו״.";
       const REFS_K = [["מדות ג, ב", { book: 89, index: 20 }], ["יומא לא.", { book: 107, index: 740 }], ["רש״י זבחים סא: — בימי שלמה", { book: 2191, index: 2950 }]];
       const INFO_E = "**מה היה עין עיטם?** מעיין גבוה, מחוץ לירושלים, שממנו באה אמת המים אל המקדש. ״אמר אביי: שמע מיניה עין עיטם גבוה מקרקע עזרה עשרים ושלש אמות״ (יומא לא.); ולכן יכלו המים להגיע עד בית הטבילה שעל שער המים, ״שאי אפשר למים לעלות להר שהוא גבוה ממקום שנובעין שם״ (רש״י שם).\n**למה שימשו המים?** לטבילה הראשונה של הכהן הגדול ביום הכיפורים, ״על גבי שער המים״ (שם); ולמוכני של הכיור: ״אמר רבי יהושע בן לוי. אמת המים היתה מושכת לו מעיטם״ (ירושלמי יומא ג, ח), ופירש הפני משה: ״מושכת לו להמוכני ממעין עיטם״.\n**בתחילה חשבו לבנות שם את בית המקדש:** ״סבור למבנייה בעין עיטם – דמדלי; אמרי: ניתתי ביה קליל, כדכתיב ׳ובין כתפיו שכן׳״ (זבחים נד:); רש״י: ״נעשה אותו נמוך מעט ונבנהו בירושלים שהיא למטה״.\n**איפה הוא?** **רש״י** (יומא לא.): ״עין עיטם - ממנו באה אמת המים לבית טבילת שער המים שעל החומה ולפי ענין המקראות נראה לי שהוא מעיין מי נפתוח האמור בספר יהושע (טו) שמשם הגבול משפע ויורד למזרח ולמערב״.\n**רש״י** (יומא יט.): ״התם על גב שער המים שהיא על גבה בעובי החומה מתוקן בית טבילת חול ומעיין משוך שם באמה מעין עיטם״.\n**הגמרא** (יומא לא.): ״חוץ מראשונה שהיתה בחול על גבי שער המים, ובצד לשכתו היתה״.\n**רש״י** (זבחים נד:): ״נראה בעיני שהוא מעין מי נפתוח האמור שם אחר עליית ההר אשר על פני גיא בן הינום״.\n**במודל:** תעלה שמגיעה ממערב — מחוץ להר על גבי סוללה נמוכה — נכנסת בחומה המערבית של הר הבית, עוברת מתחת לפני השטח, ועולה בתוך כותל העזרה אל בית הטבילה שעל גבי שער המים (כעשרים וארבע אמות מעל רצפת העזרה; ״עין עיטם גבוה מקרקע עזרה עשרים ושלש אמות״). בתוך ההר התעלה נראית מבעד לקרקע (כשהמקום נבחר). מחוץ להר הבית הסוללה גלויה; מחומת הר הבית ופנימה היא אינה גלויה כלל: מתחת לרצפת ההר ובתוך עובי כותל העזרה, ורואים אותה רק בשקיפות כשבוחרים את המקום. בקצה המצויר, במערב — המעיין: סלע, המים יוצאים ממנו לבריכה ומשם לאמה, ולוח ובו לשון אביי ורש״י. מקומו האמיתי רחוק יותר; הוא עומד בקצה האמה המצוירת כסימן. **התוואי — בחירת מודל, ואין לו מקור**; המקורות הם על עצם האמה ועל גובה עין עיטם בלבד. צורת התעלה, הסלע והבריכה — בחירת מודל.";
       const REFS_E = [["רש״י יומא לא.", { book: 2157, index: 1138 }], ["רש״י יומא יט.", { book: 2157, index: 606 }], ["יומא לא.", { book: 107, index: 740 }], ["זבחים נד:", { book: 130, index: 1886 }], ["רש״י זבחים נד:", { book: 2191, index: 2627 }], ["רש״י יומא לא. — גובה המים", { book: 2157, index: 1139 }], ["ירושלמי יומא ג, ח", { book: 155, index: 159 }], ["פני משה שם", { book: 1809, index: 659 }]];
       (SH.cardViews = SH.cardViews || {})["עין עיטם ואמת המים"] = [
         ["המעיין", () => { build(); const e = R.eitam; if (e) ctx2.flyTo([e[0] + 11, e[1] + 5.2, e[2] + 9.4], [e[0] + 1.1, e[1] + 1.0, e[2] - 0.7], 1500); }, "עין עיטם מקרוב: המים יוצאים מן הסלע אל הבריכה, ומשם אל האמה."],
         ["אמת המים", () => { build(); const w = R.wallW; if (w) ctx2.flyTo([w[0] - 2, w[1] + 18, w[2] + 42], [w[0] - 20, w[1], w[2]], 1500); }, "האמה על גבי הסוללה, במקום שהיא נכנסת בחומה המערבית של הר הבית."]];
+      // AMAH_COURT_800
+      const mouthAt = () => { build(); const s0 = R.shitin, AP = SH.altarPlace, dzN = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5, sh = s0 && typeof R.dz0 === "number" ? dzN - R.dz0 : 0; return s0 ? [s0[0], s0[1], s0[2] + sh] : [40, 14, 24.5]; };   // AQ_MOVE_503: אחר מקום המזבח
+      SH.cardViews["אמת המים — בעזרה, מן המערב אל הנקב שבדרום"] = [
+        ["התעלה", () => ctx2.flyTo([64, 31, 57], [24, 13, 58.5], 1500), "אמת המים שבעזרה: מן הכותל המערבי, לאורך הדרום, ועד הנקב שבכותל הדרומי."],
+        ["הנקב שבדרום", () => { const q = [44.4, 17.2, 61.6]; if (SH.fadeHold) SH.fadeHold.set(q); ctx2.flyTo([40.2, 19.8, 55.6], q, 1500); }, "מקום יציאתה מן העזרה, ברגלי הכותל הדרומי. אותו פוקקים כשמדיחים את העזרה.", { text: "״וכשהן רוצין להדיח העזרה פוקקין את נקב יציאתה״ (רש״י פסחים סד.). ובערב פסח: ״את נקב חומת העזרה שהדמים המתערבין באמה יוצאים בו לחוץ, והיו פוקקין אותו בכל ערבי פסחים״ (רש״י פסחים סה:). מקום הנקב לאורך הכותל, גודלו וצורתו — בחירת מודל.", refs: [["רש״י פסחים סד.", { book: 2162, index: 3014 }], ["רש״י פסחים סה:", { book: 2162, index: 3076 }]] }],
+        ["השיתין", () => { const m = mouthAt(); if (SH.features && SH.features.aqueductMouth) SH.features.aqueductMouth.on(); ctx2.flyTo([m[0] - 2.3, m[1] + 2.3, m[2] + 3.0], [m[0], m[1] - 0.9, m[2]], 1500); }, "הנקבים שבקרן המערבית־הדרומית של המזבח, והמים שתחתיהם. הטבלה מורמת."]];
       SH.aqueductInfo = { kidron: { info: INFO_K, refs: REFS_K }, eitam: { info: INFO_E, refs: REFS_E } };
       ctx2.labels.push({ text: "אמת המים — היציאה לנחל קדרון (מדות ג, ב)", x: WALL_E + 6, y: -19, z: EXZ, size: 2.2, info: INFO_K, refs: REFS_K },
         { text: "אמת המים מעין עיטם — אל בית הטבילה שעל שער המים", x: WALL_W - 14, y: -18, z: EZ, size: 2.2, info: INFO_E, refs: REFS_E });

@@ -6435,6 +6435,7 @@
     wm: ent_wm, sol: ent_sol, walkerFloor: ent_walkerFloor, walkerStep: ent_walkerStep, view: ent_view };   // 1.2.0: for the headless tests (WALK_DOOR_480: the walker, his lists, his frame's step)
   window.__ent360.walkHop = () => ({ x: ent_wm.x, z: ent_wm.z, fy: ent_wm.fy, hop: !!ent_wm.hop, wallStop: !!ent_wm.wallStop });   // WALK_HOP_212: for the headless tests
   window.__ent360.walkOn = () => !!ent_wm.on;   // GAP_GUARD_603
+  window.__ent360.first = (r, l) => ent_intersect.first(r, l); window.__ent360.RC = Raycaster;   // CROSS_SCAN_800: לבדיקות - מי מן הדמויות עובר דרך כותל
   window.__ent360.walkProbeNew = ent_walkProbe; window.__ent360.walkProbeRun = ent_walkProbeRun; window.__ent360.walkProbeStep = ent_walkProbeStep; window.__ent360.walkNearSet = (B) => { ent_wb.list = ent_walkNear(ent_solidsAll("floor"), B); };
   window.__ent360.walkProbe = (x, z, y, far, all) => { const P = ent_walkProbe(x, z, y, far); while (P.open === undefined) ent_walkProbeRun(P, 1000); return all ? P : { open: P.open, n: P.n }; };   // WALK_EDGE_702: לבדיקות
   window.__ent360.walkSet = (on) => ent_walkModeSet(!!on); window.__ent360.walkKeys = ent_walk; window.__ent360.solReset = () => { ent_sol.t = -1e9; };   // WALK_DRIVE_503: לבדיקות - הליכה ממשית בדפדפן הבדיקה
