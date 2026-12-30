@@ -4290,10 +4290,12 @@
       gzFlight.userData.chelFlight = true; gzStay.add(gzFlight);   // CHEL_211: down westwards along the wall, to the chel's floor - GAZIT_FLOOR_B2: 27 steps (32 until now) (five steps to the podium's ledge until 2.0.1); the Tosafot Yom Tov: "ובפתחה לחול מעלות"   // RING_MERGE_420: a chamber's steps merge with the chel's
       // south wall with the door to the Azara (between two pillars of the colonnade, in the court of the priests)
       const KD0 = 87.0, KD1 = 89.5;   // GAZIT_MEIRI_195: in the hall's EAST half; GAZIT_FLOOR_B2: over the court of Israel, at the new floor's height (79.75..82.25 - over the priests' podium - until now)
-      wb(HX0, KD0, 13.5, 29.5, HZS - 2, HZS);
-      wb(KD1, HX1, 13.5, 29.5, HZS - 2, HZS);
+      const gzSW = wb(HX0, KD0, 13.5, 29.5, HZS - 2, HZS), gzSE = wb(KD1, HX1, 13.5, 29.5, HZS - 2, HZS);
       wb(KD0, KD1, 13.5, FY, HZS - 2, HZS);
-      wb(KD0, KD1, 23.5, 29.5, HZS - 2, HZS);
+      const gzSL = wb(KD0, KD1, 23.5, 29.5, HZS - 2, HZS);
+      // LINTEL_WITH_800 (30.12.2026): כשהכותל הדרומי נעשה שקוף כדי לראות את הפייסות, המשקוף והקטע שבמזרח הפתח נעשים שקופים איתו. עד כאן הם נשארו באוויר לבדם, ורבע
+      // מן התמונה של שלושה עשר הזוכים היה פני אבן כהים
+      for (const m of [gzSE, gzSL]) { m.userData.hangOn = [gzSW]; (ctx2.shared.wallHang || (ctx2.shared.wallHang = [])).push(m); }
       // ONE LEVEL ROOF FOR THE THREE: Middot 5:4 (89, line 39) "וגג שלשתן שוה"; Rashi, Yoma 19a (2157, line 596): "קירוי אחד
       // לשלשתן"; the Yachin (819, line 681): "שאלו הג' לשכות לא היתה אחת גבוה מחבירתה". The hall's gable (until 1.9.4) is gone; this
       // slab and the two chambers' (below) are one level and one stone.

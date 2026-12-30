@@ -1497,6 +1497,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         // הכיוון אל הכותל, במספרי העולם; ctx.shared.wallHang) נעשה שקוף יחד עם הכותל שלו. הכותל נמצא מאליו: מי שתיבתו מכילה את הנקודה שלושה עשיריות אמה מעבר לקצה החפץ
         const hangMemo = new WeakMap(), hangB = new Box3(), hangW = new Box3(), hangP = new Vector3();
         const hangWalls = (m, now) => {
+          if (m.userData.hangOn) return m.userData.hangOn;   // LINTEL_WITH_800: הכותל שלו נאמר במפורש
           let q = hangMemo.get(m); if (q && Math.abs(now - q.t) < 6000) return q.L;
           q = { t: now, L: [] }; hangMemo.set(m, q);
           if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
