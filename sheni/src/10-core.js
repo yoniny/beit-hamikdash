@@ -544,6 +544,7 @@
   //@@include char-log
   //@@include ash-heap
   //@@include water
+  //@@include jet-kit
   //@@include ember
   //@@include prop-kit
   //@@include chamber-kit

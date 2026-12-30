@@ -4858,10 +4858,10 @@
       const blob = (sx, sy, sz) => { const m = new Mesh(new SphereGeometry(1, 10, 6), M); m.scale.set(sx, sy, sz); m.renderOrder = 5; g.add(m); return m; };
       g.userData.items = list.map((i) => ({
         i, fig: figs ? figs[list.indexOf(i)] : list.length > 1 ? "s" + (i + 1) : "t",
-        stream: [cyl(0.03, 0.029), cyl(0.029, 0.028), cyl(0.028, 0.027), cyl(0.027, 0.026), cyl(0.026, 0.027), cyl(0.027, 0.029), cyl(0.029, 0.031), cyl(0.031, 0.035)],   // KIDDUSH_FLAT_A2: eight pieces
+        stream: [], jet: null, pud: null, on: -1,   // JET_801 (יוני, 30.12.2026, 22:30: ״לא עדכנת את הזרם שם. זה נכון גם לגבי הכיור״): הזרם והשלולית מערכת jet-kit (נבנים כשהמים נפתחים); עד כאן שמונה גלילים ועיגול
         drip: [cyl(0.02, 0.016), cyl(0.02, 0.016), cyl(0.014, 0.012), cyl(0.014, 0.012)],
         film: [blob(0.05, 0.012, 0.065), blob(0.05, 0.012, 0.065), blob(0.06, 0.012, 0.09), blob(0.06, 0.012, 0.09)],   // KIDDUSH_FLAT_A2: thinner - the hands seen under the water
-        pool: (() => { const m = new Mesh(new CircleGeometry(0.34, 18).rotateX(-Math.PI / 2), M); g.add(m); return m; })()
+        pool: null
       }));
       W.group.add(g);
       return g;
@@ -4873,8 +4873,12 @@
       for (const it of g.userData.items || []) {
         const o = I.spouts[it.i], f = W.figs[it.fig];
         const show = !!(o && f && f.g.visible && f.st && f.st.pose === "kiddush");
-        for (const m of [...it.stream, ...it.drip, ...it.film, it.pool]) m.visible = show;
-        if (!show) continue;
+        for (const m of [...it.drip, ...it.film]) m.visible = show;
+        if (it.jet) it.jet.g.visible = it.pud.g.visible = show;
+        if (!show) { it.on = -1; continue; }
+        const T8 = tm_waterU.uTmT.value; if (it.on < 0 || T8 < it.on) it.on = T8;
+        if (!it.jet) { it.jet = tm_jet({ r: 0.036, drops: g.userData.items.length < 5 }); it.pud = tm_jetPuddle({ r: 0.5, seed: it.i * 1.7 }); g.add(it.jet.g, it.pud.g); }
+        const op8 = Math.min(1, (T8 - it.on) / 0.5);
         // KIDDUSH_FLAT_A2: the palms on the feet - the stream onto the backs of both hands between them, off the fingers onto the toes
         // and off the toes to the floor ("המים מהברז נופלים על גב היד, ומשם על הרגל, ושתיהן נשטפות יחד")
         const FSk = SH.priestKit ? SH.priestKit.FS : 1, flat = !!(f.R.wr && f.kidH);
@@ -4887,16 +4891,8 @@
         // the stream: out of the tap and down onto the hands (a quadratic curve in four pieces)
         const P0 = _kq[5].set(o.p[0], o.p[1], o.p[2]), sx = Math.sin(o.a), sz = Math.cos(o.a);
         const C = _kc.set(o.p[0] + sx * 0.3, o.p[1] - 0.05, o.p[2] + sz * 0.3);
-        let prev = v3a(P0);
-        const NS = it.stream.length;
-        for (let k = 1; k <= NS; k++) {
-          const t = k / NS, u = 1 - t;
-          // KIDDUSH_FLAT_A2: out of the mouth level and falling - straight on across, down as the square of the way (a jet's arc)
-          const q = flat ? [P0.x + (H.x - P0.x) * t, P0.y - (P0.y - H.y) * t * t, P0.z + (H.z - P0.z) * t]
-            : [u * u * P0.x + 2 * u * t * C.x + t * t * H.x, u * u * P0.y + 2 * u * t * C.y + t * t * H.y, u * u * P0.z + 2 * u * t * C.z + t * t * H.z];
-          seg(it.stream[k - 1], prev, q);
-          prev = q;
-        }
+        // KIDDUSH_FLAT_A2: out of the mouth level and falling - straight on across, down as the square of the way (a jet's arc); JET_801: צינור אחד רציף
+        it.jet.set({ from: P0, to: H, open: op8, closing: false, t: T8 });
         // off the hands onto the feet, and off the feet to the floor
         seg(it.drip[0], v3a(hR), v3a(fR)); seg(it.drip[1], v3a(hL), v3a(fL));
         const fy0 = (f.st && typeof f.st.y === "number" ? f.st.y : F) + 0.01;   // KIYOR_PLACE_470: his own floor (the steps)
@@ -4905,7 +4901,7 @@
         it.film[0].position.copy(hR); it.film[1].position.copy(hL);
         it.film[2].position.copy(fR); it.film[3].position.copy(fL);
         it.film[0].rotation.y = it.film[1].rotation.y = it.film[2].rotation.y = it.film[3].rotation.y = f.g.rotation.y;
-        it.pool.position.set((fR.x + fL.x) / 2, fy0 + 0.002, (fR.z + fL.z) / 2);
+        it.pud.set({ x: (fR.x + fL.x) / 2, y: fy0 + 0.002, z: (fR.z + fL.z) / 2, grow: Math.min(1, Math.max(0, (T8 - it.on - 0.6) / 3)), t: T8 });
       }
     };
     // SUDAR_A2 (the user: "הגבהת הסודר כמו בחלמיש — שייך גם להדגמת הבוקר"; B-04, B-05): THE DEPUTY'S SUDAR - "הסגן עומד על הקרן
@@ -7114,7 +7110,7 @@
       // על צדה - והאפר נופל אל dst (0.66-0.84), וחוזרת (0.84-1). src / dst - [x, y, z] בעולם ההדגמה (פני האפר שנוטלים ממנו, והמקום שהאפר
       // נופל עליו); hi - גובה הכף מעל dst בשעת השפיכה. side - לאיזה צד הכף נוטה
       const scoop = (a, k, t0, t1, per, src, dst, side, hi = 0.5) => a.work(k, (tau) => {
-        const f = W.figs[k].st, S = scoopN(tau, t0, t1, per), sn = Math.sin(f.yaw), c = Math.cos(f.yaw);
+        const f = W.figs[k].st, S = scoopN(tau, t0, t1, per); let sn = Math.sin(f.yaw), c = Math.cos(f.yaw);
         const n = Math.min(S.n, Math.max(0, S.full - 1)), P = src(n), Q = dst(n);
         const hov = [P[0] - sn * 0.15, P[1] + 0.45, P[2] - c * 0.15], up = [P[0] - sn * 0.25, P[1] + 0.32, P[2] - c * 0.25], over = [Q[0], Q[1] + hi, Q[2]];
         let D3 = hov, roll = 0, load = 0, fall = null, fallK = 1;
@@ -7127,6 +7123,8 @@
           const v = smooth((u - 0.66) / 0.18); D3 = over; roll = side * 2.0 * v; load = 1 - v;
           if (v > 0.2) { const w = clamp((v - 0.2) / 0.8, 0, 1); fall = [over[0], over[1] - 0.08 - (over[1] - 0.08 - Q[1]) * w * w, over[2]]; fallK = 1 - 0.45 * w; }
         } else { const v = smooth((u - 0.84) / 0.16); D3 = lerp3(over, hov, v); roll = side * 2.0 * (1 - v); }
+        // SCOOP_TURN_801 (סריקה, E-027): הגורף פונה עם הכף - אל התפוח כשהוא נוטל, ואל הפסכתר כשהוא שופך (עד 45 מעלות לכל צד). עד כאן עמד בזווית שביניהם, וידו נחצתה אל הצד השני עד שנראה שוכב
+        { let dy = Math.atan2(D3[0] - f.x, D3[2] - f.z) - f.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; f.yaw += clamp(dy, -0.8, 0.8); sn = Math.sin(f.yaw); c = Math.cos(f.yaw); }
         const H0 = [f.x + sn * 0.4 - c * 0.22, f.y + 1.7, f.z + c * 0.4 + sn * 0.22];
         const vx = D3[0] - H0[0], vy = D3[1] - H0[1], vz = D3[2] - H0[2], L = Math.hypot(vx, vy, vz) || 1, d = [vx / L, vy / L, vz / L];
         const drop = f.y + 1.1 - D3[1];
@@ -7205,7 +7203,7 @@
         a.walk("b1", [a.from("b1", p1), p1], 0, 2.2, { yaw: 0 });
         a.walk("b2", [a.from("b2", p2), [t0[0] - 3.2, t0[1] + 1.6], [t0[0], t0[1] + 2.1], [t0[0] + 1.8, t0[1] + 1.3], p2], 0, 3.0, { yaw: 0 });
         a.hold("b1", "tool1", "R", 0); a.hold("b2", "tool3", "R", 0);   // (שתי מגרפות - tool3: המגרפה השנייה)
-        const dipOf = (p) => (n) => { const R = heapR7(tapNow) - 0.35, g = Math.atan2(p[1] - HC[1], p[0] - HC[0]); return [HC[0] + Math.cos(g) * R, heapY7(R, tapNow) + 0.03, HC[1] + Math.sin(g) * R]; };
+        const dipOf = (p) => (n) => { const R = Math.max(heapR7(tapNow) - 0.35, Math.hypot(p[0] - HC[0], p[1] - HC[1]) - 1.7), g = Math.atan2(p[1] - HC[1], p[0] - HC[0]);   /* DIP_REACH_801 (סריקה, E-027): לא רחוק מ־1.7 אמה מן הגורף - כשהתפוח קטן גורפים מן האפר שבשוליו; עד כאן השני התכופף אליו עד שנראה שוכב */ return [HC[0] + Math.cos(g) * R, heapY7(R, tapNow) + 0.03, HC[1] + Math.sin(g) * R]; };
         const into = (sd) => () => [t0[0] + sd * 0.15, yTop + 0.55 - 0.32 * (1 - Math.min(1, fillNow)) + 0.06, t0[1]];
         const faceOf = (p) => { const q = dipOf(p)(0), m = [(q[0] + t0[0]) / 2, (q[2] + t0[1]) / 2]; return Math.atan2(m[0] - p[0], m[1] - p[1]); };
         a.face("b1", faceOf(p1), 2.2); a.face("b2", faceOf(p2), 3.0);
@@ -7330,7 +7328,8 @@
         const go7 = []; for (let i = 0; i <= 9; i++) { const u = i / 9, p = on7(L7[5] * lerp(u, smooth(u), 0.35)), gy = groundRay(p[0], p[1]), n7 = smooth(clamp(u / 0.4, 0, 1)), ex = p[0] + lerp(5.5, 4.4, n7), ez = p[1] + lerp(17, 8.2, n7); go7.push([0.1 + 6.7 * u, [ex, Math.max(gy, groundRay(ex, ez)) + lerp(7.5, 3.9, n7), ez], [p[0] - 0.6, gy + 1.7, p[1] - lerp(7, 3.4, n7)]]); }
         const end7 = [15, 16, 17, 18, 19].map((t) => { const u = (t - 11) / 8, d = 33.8 * lerp(u, smooth(u), 0.35), px = x + 1 - d / 33.8, pz = z + 10.2 + d, gy = groundRay(px, pz), ex = px + 6, ez = pz - 17.2; return [t, [ex, Math.max(gy, groundRay(ex, ez)) + 4.6, ez], [px, gy + 1.5, pz - 0.8]]; });
         const K = [[0, ...go7[0].slice(1)], ...go7,
-          [7.6, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [10.2, [sx2 + 3.0, gs + 2.3, sz2 + 2.0], [sx2 - 0.1, gs + 0.35, sz2 - 0.55]], [11.0, [sx2 + 3.4, gs + 2.6, sz2 + 1.2], [sx2 - 0.1, gs + 1.0, sz2 + 0.4]], [12.6, [x + 7.4, y + 4.0, z + 8.6], [x + 0.9, y + 1.5, z + 15.4]], ...end7];   // DUMP_END_702
+          [7.6, [sx2 + 4.6, gs + 3.0, sz2 + 3.4], [sx2 - 0.1, gs + 1.3, sz2 + 0.1]], [10.2, [sx2 + 4.6, gs + 3.0, sz2 + 3.4], [sx2 - 0.1, gs + 1.3, sz2 + 0.1]], [11.0, [sx2 + 4.8, gs + 3.1, sz2 + 2.8], [sx2 - 0.1, gs + 1.4, sz2 + 0.5]],   /* DUMP_WHOLE_801 (סריקה, E-028): הכהן כולו נראה, ולא רק מותניו והסל */
+          [12.6, [x + 7.4, y + 4.0, z + 8.6], [x + 0.9, y + 1.5, z + 15.4]], ...end7];   // DUMP_END_702
         return K.map((k) => [k[0], un(k[1]), un(k[2])]); };
       VIEW.dshT = () => [V3(70, TOP + 8, 22), V3(56, TOP + 1, -3)];
       // ---- the beast's chatat, whole (38: "הסמיכה והשחיטה לפני הדם, והאימורים והאכילה אחריו"): the leaning, the slaughter in the north
