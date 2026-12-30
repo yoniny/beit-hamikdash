@@ -29,7 +29,7 @@
     }
     xc.putImageData(ic, 0, 0); xb.putImageData(ib, 0, 0); xc.lineCap = "round";
     for (let i = 0; i < 26; i++) { const px = (i + rnd()) / 26 * TW; let by = 0, bd = 9; for (let py = 8; py < TH - 8; py += 2) { const [x, y, z] = dirOf(px / TW, py / TH), d = Math.abs(grv(x, y, z)); if (d < bd) { bd = d; by = py; } }   // כלי הדם יוצאים מן החריץ ומסתעפים על שני השקים
-      for (const s of [-1, 1]) twig(xc, px, by, s * (PI / 2 + (rnd() - 0.5) * 0.9), 1.15 + rnd() * 0.7, 16 + rnd() * 14 | 0, rnd() < 0.6 ? "150,92,118" : "170,104,104", 0.955); }
+      for (const s of [-1, 1]) twig(xc, px, by, s * (PI / 2 + (rnd() - 0.5) * 0.9), 0.8 + rnd() * 0.6, 16 + rnd() * 14 | 0, rnd() < 0.6 ? "150,92,118" : "170,104,104", 0.955); }
     const ct = new Color(), rumT = tex(cc, true), rumB = tex(cb, false), wet = (o) => new MeshPhysicalMaterial(Object.assign({ roughness: 0.34, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.22 }, o));
     const rumM = wet({ map: rumT, bumpMap: rumB, bumpScale: 1.6 });
     const sac = (W, H, shape, mat) => { const g = new SphereGeometry(1, W, H), A = g.attributes.position, v = [0, 0, 0]; for (let i = 0; i < A.count; i++) { shape(A.getX(i), A.getY(i), A.getZ(i), v); A.setXYZ(i, v[0], v[1], v[2]); }
@@ -44,8 +44,8 @@
     ball([0.118, -0.03, 0.06], 0.047, 0.9, 0xcdbf9f, 3); ball([0.078, -0.078, 0.092], 0.033, 0.92, 0xc9ab94, 11);
 
     // ---- הקרום (המסנטריום): מניפה שתלויה מתחת לכרס; שפתה גלית, ועליה הדקין
-    const SP = 4.3, root = (s) => [(s - 0.5) * 0.07, -0.08, 0], edge = (s) => { const a = (s - 0.5) * SP, c = Math.pow(0.5 + 0.5 * Math.cos(a), 0.6); const w = 1 + 0.04 * Math.sin(s * 21 + 2.6) * Math.sin(s * PI); return [Math.sin(a) * 0.094 * w, -0.08 - 0.265 * c * w, 0.03 * Math.sin(a * 1.3) + 0.026 * Math.sin(s * 23.5) * Math.sin(s * PI)]; };
-    const LOOPS = 14, phi = (s) => LOOPS * 2 * PI * s + 3.2 * n3(s * 8, 1.5, 0), amp = (s) => 0.019 * (0.6 + 0.8 * n3(s * 13, 7.5, 2)), zof = (s) => 0.014 * Math.sin(phi(s) / 2 + 0.7) + 0.012 * (n3(s * 23, 3, 3) - 0.5);
+    const SP = 4.3, root = (s) => [(s - 0.5) * 0.07, -0.088, 0], edge = (s) => { const a = (s - 0.5) * SP, c = Math.pow(0.5 + 0.5 * Math.cos(a), 0.6); const w = 1 + 0.04 * Math.sin(s * 21 + 2.6) * Math.sin(s * PI); return [Math.sin(a) * 0.106 * w, -0.088 - 0.14 * c * w, 0.03 * Math.sin(a * 1.3) + 0.026 * Math.sin(s * 23.5) * Math.sin(s * PI)]; };
+    const LOOPS = 11, phi = (s) => LOOPS * 2 * PI * s + 3.2 * n3(s * 8, 1.5, 0), amp = (s) => 0.019 * (0.6 + 0.8 * n3(s * 13, 7.5, 2)), zof = (s) => 0.014 * Math.sin(phi(s) / 2 + 0.7) + 0.012 * (n3(s * 23, 3, 3) - 0.5);
     const frame = (s) => { const E = edge(s), R = root(s), E2 = edge(s + 0.002), E1 = edge(s - 0.002); let tx = E2[0] - E1[0], ty = E2[1] - E1[1], l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; let rx = E[0] - R[0], ry = E[1] - R[1]; l = Math.hypot(rx, ry) || 1; rx /= l; ry = ry / l - 0.35; l = Math.hypot(rx, ry) || 1; return { E, R, tx, ty, rx: rx / l, ry: ry / l }; };
     { const NS = LOOPS * 8, NR = 8, P = [], U = [], I = [];
       for (let j = 0; j <= NR; j++) for (let i = 0; i <= NS; i++) { const s = i / NS, r = j / NR, F = frame(s), w = Math.pow(r, 2.5), o = amp(s) * Math.sin(phi(s)) * 0.5 * w, z = zof(s) * 0.75 * w;
@@ -65,14 +65,14 @@
     // ---- המעי: צינור אחד מן המסס ועד סופו. נקודות הבקרה: [מקום, רדיוס, גוון]
     const K = [], cAb = new Color(0xd9b5a6), cS0 = new Color(0xe2bfae), cS1 = new Color(0xd3a497), cS2 = new Color(0xe8d2bd), cC0 = new Color(0xbdb3a2), cC1 = new Color(0xa9a592);
     const add = (p, r, c) => K.push({ p: new Vector3(p[0], p[1], p[2]), r, c: c.clone() });
-    add([0.08, -0.078, 0.092], 0.016, cAb); add([0.05, -0.097, 0.1], 0.033, cAb); add([0.012, -0.11, 0.1], 0.037, cAb); add([-0.03, -0.117, 0.088], 0.03, cAb); add([-0.062, -0.116, 0.064], 0.019, cAb);   // הקיבה
-    add([-0.083, -0.12, 0.036], 0.0105, cS0); add([-0.094, -0.14, 0.014], 0.008, cS0);   // ראש הדקין
+    add([0.08, -0.074, 0.092], 0.016, cAb); add([0.05, -0.084, 0.104], 0.029, cAb); add([0.012, -0.092, 0.108], 0.032, cAb); add([-0.03, -0.098, 0.098], 0.026, cAb); add([-0.062, -0.104, 0.072], 0.017, cAb);   // הקיבה
+    add([-0.085, -0.114, 0.04], 0.0105, cS0); add([-0.096, -0.13, 0.014], 0.008, cS0);   // ראש הדקין
     const lap = (sc, zo, ph, rev) => { const n = Math.round(LOOPS * 10 * (0.4 + 0.6 * sc)); for (let i = 0; i <= n; i++) { const s = rev ? 1 - i / n : i / n, F = frame(s), f = phi(s) * (0.3 + 0.7 * sc) + ph, o = amp(s) * Math.sin(f) + 0.006, t = -0.0046 * Math.sin(2 * f), sg = Math.pow(0.5 + 0.5 * Math.cos((s - 0.5) * SP), 2);
         ct.copy(cS0).lerp(cS1, sst(0.35, 0.75, n3(s * 16, 0.5 + ph, 9))).lerp(cS2, 0.8 * sst(0.5, 0.85, n3(s * 27, 4.5 + ph, 1)));
         add([mix(F.R[0], F.E[0], sc) + F.rx * o + F.tx * t, mix(F.R[1], F.E[1], sc) + F.ry * o + F.ty * t - 0.005 * sg * (1 + Math.sin(f)), F.E[2] * sc + zo + (ph ? 0.012 * Math.sin(f / 2 + 2) : zof(s))], 0.0088 * (0.9 + 0.22 * n3(s * 60, 2 + ph, 5)), ct); } };
-    lap(1, 0, 0, false); lap(0.76, 0.03, 2.4, true);   // הדקין: לולאות אומגה צפופות לאורך שפת הקרום, לסירוגין לפנים ולאחור; ובחזרה, בשורה שנייה לפניו
-    { const C = [0.006, -0.2, 0.03], a0 = 2.45, TURNS = 1.9, n = 42; ct.copy(cS1).lerp(cC0, 0.5); add([-0.052, -0.148, 0.03], 0.0098, ct); add([-0.04, -0.15, 0.03], 0.013, cC0);   // המעבר אל המעי העבה
-      for (let i = 0; i <= n; i++) { const u = i / n, a = a0 + u * TURNS * 2 * PI, R = mix(0.056, 0.017, Math.pow(u, 0.9)) * (1 + 0.07 * Math.sin(a * 2 + 1)); ct.copy(cC0).lerp(cC1, sst(0.3, 0.8, n3(u * 9, 6.5, 4)));
+    lap(1, 0, 0, false); lap(0.68, 0.03, 2.4, true);   // הדקין: לולאות אומגה צפופות לאורך שפת הקרום, לסירוגין לפנים ולאחור; ובחזרה, בשורה שנייה לפניו
+    { const C = [0.006, -0.168, 0.032], a0 = 2.45, TURNS = 1.9, n = 42; ct.copy(cS1).lerp(cC0, 0.5); add([-0.058, -0.128, 0.03], 0.0098, ct); add([-0.044, -0.132, 0.032], 0.013, cC0);   // המעבר אל המעי העבה
+      for (let i = 0; i <= n; i++) { const u = i / n, a = a0 + u * TURNS * 2 * PI, R = mix(0.05, 0.016, Math.pow(u, 0.9)) * (1 + 0.07 * Math.sin(a * 2 + 1)); ct.copy(cC0).lerp(cC1, sst(0.3, 0.8, n3(u * 9, 6.5, 4)));
         add([C[0] + Math.cos(a) * R * 0.92, C[1] + Math.sin(a) * R, C[2] + 0.004 * Math.sin(a * 3) - (u > 0.93 ? (u - 0.93) * 0.22 : 0)], (u > 0.93 ? mix(0.0112, 0.004, (u - 0.93) / 0.07) : 0.0112) * (1 + 0.09 * Math.sin(i * 1.9)), ct); } }   // סליל שטוח; סופו שוקע אל הקרום
     { const n = K.length, N = (n - 1) * 3, RS = 6, cur = new CatmullRomCurve3(K.map((k) => k.p), false, "centripetal"), pts = cur.getPoints(N), P = [], Cc = [], I = [], T = new Vector3(), Nn = new Vector3(0, 0, 1), B = new Vector3();
       for (let i = 0; i <= N; i++) { const f = i / N * (n - 1), i0 = Math.min(n - 2, Math.floor(f)), t = f - i0, A = K[i0], Z = K[i0 + 1], r = mix(A.r, Z.r, t * t * (3 - 2 * t)); ct.copy(A.c).lerp(Z.c, t);
@@ -81,5 +81,5 @@
         if (i < N) for (let j = 0; j < RS; j++) { const a = i * RS + j, b = i * RS + (j + 1) % RS; I.push(a, b, a + RS, b, b + RS, a + RS); } }
       const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("color", new Float32BufferAttribute(Cc, 3)); g.setIndex(I); g.computeVertexNormals();
       const m = new Mesh(g, wet({ vertexColors: true, roughness: 0.3 })); m.castShadow = true; G.add(m); }
-    return G;
+    const O = new Group(); G.scale.setScalar(1.95); O.add(G); O.name = "guts801"; return O;   // המידות שלמעלה - בחצי הגודל; כאן המעטפת של ההדגמה (הכרס כחצי אמה, בין שתי הידיים)
   }
