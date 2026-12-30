@@ -4392,7 +4392,9 @@
       // (sanhedrinRest, 55-tamid.js). הלשכה, הספסלים והפס נשארים. מבט הלשכה והדגמת הפייסות הנפרדת - כמו שהיו
       const gzJudM = new Group(), gzJudT = new Group(); gzMeiri.add(gzJudM); gzTY.add(gzJudT); ctx2.layers.gazitSeatM = gzJudM; ctx2.layers.gazitSeatT = gzJudT;
       ctx2.shared.sanhedrinRest = (() => { let until = 0, off = false; const put = (v) => { off = !v; gzJudM.visible = gzJudT.visible = v; };
-        ctx2.animated.push(() => { if (off && performance.now() > until) put(true); }); return (ms) => { until = performance.now() + (ms || 1500); if (!off) put(false); }; })();
+        // SANH_GAP_800 (סריקת ההדגמות, 30.12.2026): בין קריאת שמע לפייס השלישי עוברות יותר משנייה וחצי, והם הופיעו לרגע ונעלמו שוב. כל זמן שהדגמה רצה הם חוזרים רק אחרי שמונה שניות
+        const busy8 = () => (ctx2.shared.demoStops || []).some((d) => { try { return d.running(); } catch (_) { return false; } });
+        ctx2.animated.push(() => { if (off && performance.now() > until && (performance.now() > until + 6500 || !busy8())) put(true); }); return (ms) => { until = performance.now() + (ms || 1500); if (!off) put(false); }; })();
       // MEIRI_ON_BENCH_700 (יוני, 17.12.2026: ״לשכת הגזית למאירי, תראה שיש שם עדיין סנהדרין מחוץ לספסל״): הדיינים ישבו 0.42 לפנים מקו
       // הספסל - על שפתו הפנימית (הספסל מ־0.56 לפנים עד 0.35 לאחור), ומלמעלה ומרחוק נראו לפניו. עכשיו 0.12 - באמצע רוחבו
       PPG.crowd(gzJudM, PPG.facing(ovalIn(EA, EB, 0.12, 71, SANH_D0), [CX, CZ], false), { y: FY + 0.64 * PS, s: PS, pose: "bench", seat: 0.64 * PS, kind: "judge", tone: PPG.age(71), big: 35, shadow: true });
