@@ -4293,6 +4293,7 @@
   {
     const CAPS = ["tm-walk-cap", "tm-mes-cap", "tm-kidd-cap", "tm-payis-cap", "tm-simcha-cap", "tm-korban-cap", "tm-aravah-cap", "tm-mukhni-cap", "tm-gates-cap"];   // (+ tm-korban-cap: הסריקה 12.2026, ב2 36 - כתובית הקרבנות ישבה על סרגל הכלים)
     setInterval(() => {
+      let cap8 = null;
       try {
         const W = window.innerWidth || 0, pn = document.getElementById("tm-panel");
         const pr = pn && pn.style.display !== "none" ? pn.getBoundingClientRect() : null;
@@ -4328,8 +4329,10 @@
             if (r.width > 0 && r.height > 0 && r.right > er.left && r.left < er.right) foot = Math.max(foot, Math.round(H - r.top + 10));
           }
           if (el.style.bottom !== foot + "px") el.style.bottom = foot + "px";
+          { const r8 = el.getBoundingClientRect(), v8 = renderer.domElement.getBoundingClientRect(); if (r8.width > 0 && v8.width > 0) cap8 = [(r8.left - v8.left) / v8.width * 2 - 1, (r8.right - v8.left) / v8.width * 2 - 1, 1 - (r8.bottom - v8.top) / v8.height * 2, 1 - (r8.top - v8.top) / v8.height * 2]; }
         }
       } catch (_) {}
+      ctx.shared.capRect = cap8;   // LABEL_CAP_800: 70-ui.js, לולאת התוויות
     }, 300);
   }
   ctx.shared.camUnder = (list) => {

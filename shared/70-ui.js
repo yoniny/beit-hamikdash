@@ -1319,6 +1319,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       { const near8 = (sh) => { sh.vertexShader = sh.vertexShader.replace("gl_Position = projectionMatrix * mvPosition;", "gl_Position = projectionMatrix * mvPosition;\n\t{ vec4 tmq = projectionMatrix * vec4( 0.0, 0.0, mvPosition.z + min( 0.9, - mvPosition.z * 0.035 ), 1.0 ); gl_Position.z = tmq.z / tmq.w * gl_Position.w; }"); }, key8 = () => "tmLabel";
         for (const spr of labelGroup.children) if (spr.material && spr.material.isSpriteMaterial) { spr.material.onBeforeCompile = near8; spr.material.customProgramCacheKey = key8; } }
       //@@slot buildUI.LBL_K
+      const lab8 = new Vector3();   // LABEL_CAP_800
       ctx.animated.push(function() {
         if (!labelGroup.visible) return;   // all label state is refreshed before the first frame after re-enabling it
         const cp = ctx.camera.position;
@@ -1350,6 +1351,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             }
           }
           //@@slot buildUI.HL
+          // LABEL_CAP_800 (סריקה, E-015): תווית שנופלת על תיבת הכתובית של ההדגמה התערבבה באותיות שלה. כל עוד הכתובית מוצגת, התווית שמתחתיה מוסתרת (ctx.shared.capRect: שמאל, ימין, למטה, למעלה - בין 1- ל־1)
+          const CR8 = vis ? ctx.shared.capRect : null;
+          if (CR8) { const q8 = lab8.copy(spr.position).project(ctx.camera), hy8 = (spr.scale.y * 0.5) / (d * tanHalf || 1), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && q8.x + hx8 > CR8[0] && q8.x - hx8 < CR8[1] && q8.y + hy8 > CR8[2] && q8.y - hy8 < CR8[3]) vis = false; }
           spr.visible = vis;
         }
       });
