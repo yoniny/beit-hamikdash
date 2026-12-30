@@ -137,7 +137,7 @@
   sun.shadow.normalBias = 0.35;
   scene.add(sun);
   //@@slot after-sc
-  var shc = { scene: scene, force: true, again: 0, skip: false, n: -1, h: 0, sec: "", frames: 0, draws: 0, pendList: [], pend0: 0, pendAt: 0, eps: 0, soft: 0, nowT: 0,
+  var shc = { scene: scene, force: true, again: 0, skip: false, n: -1, h: 0, sec: "", frames: 0, draws: 0, pendList: [], pend0: 0, pendAt: 0, farAt: 0, eps: 0, soft: 0, nowT: 0,
     objectValues: new Float64Array(7), lightValues: new Float64Array(9), state: { n: 0, h: 0, dirty: false, soft: false, move: 0, near: false } };
   // SHADOW_MOVE_701 (דיווחים על איטיות, 21.12.2026): מחזיר 0 - לא השתנה; 2 - השתנה (צורה, חומר, שכבה, עותקים, או מטיל חדש); 1 - רק זז
   // או הסתובב, ואז st.move הוא חסם עליון לדרך שעברה נקודה כלשהי שלו מאז שמפת הצל צוירה. c[0..15] - המטריצה בתמונה הקודמת;
@@ -392,14 +392,17 @@
     if (!dirty && shc.pendList.length) {
       const e0 = now - shc.pend0, e1 = now - shc.pendAt;
       const q = ent_near.on ? 5 : 1;   // NEAR_SHADOW_702: הצללים הקרובים נקראים מן המפה הקרובה, ולכן הגדולה יכולה להמתין יותר
-      if (st.move > shc.eps * q || e0 > 250 * q || e0 < 0 || (!st.soft && (e1 > 125 || e1 < 0))) { dirty = true; shc.soft++; }
+      // FAR_PACE_800 (מדידה, 30.12.2026: בחצר הכהנים צוירה המפה הגדולה ב־229 מ־300 תמונות, בגלל הידיים והרגליים של ההולכים): כשרק הולכים זזים - לכל היותר תשע פעמים בשנייה,
+      // וכשהמפה הקרובה דולקת (הצללים הקרובים נקראים ממנה) - חמש. אדם עובר בזמן הזה פחות מחצי נקודה של המפה. דבר שעבר ארבע נקודות (דלת, עגלה, מנוף) - מיד. window.__tmNoFarPace = true - בלי
+      const gap = now - shc.farAt, slow = window.__tmNoFarPace !== true && gap >= 0 && gap < (ent_near.on ? 200 : 110) && st.move < shc.eps * 16;
+      if ((st.move > shc.eps * q && !slow) || e0 > 250 * q || e0 < 0 || (!st.soft && (e1 > 125 || e1 < 0))) { dirty = true; shc.soft++; }
     }
     const near = ent_near.step(dirty || shc.force, st.near);
     if (!dirty && !shc.force) { if (near) { shp_draw(this, [ent_near.light], scn, cam); ent_near.done(); } return; }
     shc.force = false;
     for (const q of shc.pendList) { const c = q.__shc; if (c) c[35] = 0; }
     shc.pendList.length = 0; shc.pend0 = 0;
-    shc.draws++;
+    shc.draws++; shc.farAt = now;
     shp_draw(this, near ? lights.concat(ent_near.light) : lights, scn, cam);
     if (near) ent_near.done();
   };
@@ -5359,6 +5362,12 @@
       } else lightsIn(F.hold && F.useLights && F.lights.length > 0);
     };
     ctx.animated.push(fireStep);
+    // NIGHT_OWN_800: הדגמה שמביאה לילה משלה (עבודת הבוקר, הפייסות, ניסוך המים - ctx.shared.nightKit) כותבת את האור בכל תמונה. שעה שנבחרה ביד בזמן הזה (סרגל ״יום ולילה״) התערבבה בו -
+    // שמי צהריים והכתלים שחורים. עכשיו היא ממתינה, ומוצגת כשההדגמה מסתיימת
+    let wait = null, told = 0;
+    const ownNight = () => { const NK = ctx.shared.nightKit; return !!(NK && NK.on); };
+    const later = (h) => { wait = h; const t = Date.now(); if (t - told > 6000) { told = t; try { showToast("להדגמה הזאת שעה משלה. השעה שבחרת תוצג כשתסתיים", 4200); } catch (_) {} } };
+    ctx.animated.push(() => { if (wait === null || ownNight()) return; const h = wait; wait = null; if (h < 0) api.off(); else api.set(h); });
     // ----- the interface
     const api = {
       get on() { return S.on; },
@@ -5369,11 +5378,12 @@
       set(h) {
         h = ((+h % 24) + 24) % 24;
         if (!isFinite(h)) return;
+        if (ownNight()) { later(h); return; }
         S.h = h;
         S.on = true;
         apply();
       },
-      off() { if (!S.on) return; S.on = false; S.h = H0; restore(); },
+      off() { if (ownNight()) { later(-1); return; } if (!S.on) return; S.on = false; S.h = H0; restore(); },
       nightK,
       sunEl: (h) => { const d = dirAt(h, v1); return Math.asin(Math.max(-1, Math.min(1, d.y / d.length()))) / DEG; },
       listen(f) { if (typeof f === "function") S.listeners.push(f); },
