@@ -3513,11 +3513,6 @@
 "מה מצויר על המכונה?": "What is drawn on the laver stand?",
 "חמישה מקומות מצוירים, ולכל אחד פסוק והסבר קצר": "Five decorated places, each with its verse and a short explanation",
 "≡rמה מצויר על המכונה": "Five places on the stand are decorated, all of them named in the verses: lions, oxen and cherubim between the rungs; the wreaths beneath them; the ledges and the lower frame; the shoulders; and the mouth of the capital (I Kings 7:29–36). Press a number, here or on the stand, to see each one closely.",
-"1 · אריות ובקר": "1 · Lions and oxen",
-"2 · ליות": "2 · Wreaths",
-"3 · נסרים": "3 · Ledges",
-"4 · כתפות": "4 · Shoulders",
-"5 · פי הכותרת": "5 · The mouth of the capital",
 "מה מצויר על המכונה — חמישה מקומות": "What is drawn on the laver stand: five places",
 "הפקיע — רצועה או פתילות": "The pakia: a whip, or wicks",
 "הפקיע — על מה היה בן בבי ממונה": "The pakia: over what was Ben Bevai appointed?",
@@ -3876,5 +3871,14 @@
 "התפריט נסתר בצד ימין, וההסבר — בצד שמאל, ולכל אחד לשונית קטנה. מקרבים אליה את העכבר, והוא נפתח. בהגדרות אפשר להשאיר אותם פתוחים.": "The menu is hidden on the right side and the explanation on the left, each with a small tab. Move the mouse to the tab and it opens. In the settings you can keep them open.",
 "במצב הליכה: [[J]] — דילוג למרחק, עד קיר, שער או שפה.": "In walk mode: [[J]] leaps ahead, up to a wall, a gate or an edge.",
 "להציג את בתי עיר דוד והמלוא": "Show the houses of the City of David and the Millo",
-"להציג את בתי ירושלים": "Show the houses of Jerusalem"
+"להציג את בתי ירושלים": "Show the houses of Jerusalem",
+"1 · מסגרות": "1 · Panels",
+"אריות, בקר, כרובים": "Lions, oxen, cherubim",
+"2 · מתחתם": "2 · Beneath them",
+"ליות": "Loyot (joined figures)",
+"3 · נסרים": "3 · Boards",
+"כרובים, אריות, תמרים": "Cherubim, lions, palms",
+"4 · כתפות": "4 · Shoulders",
+"5 · פי הכותרת": "5 · Mouth of the capital",
+"פרחים": "Flowers"
 }

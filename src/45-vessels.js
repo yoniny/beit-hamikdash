@@ -711,7 +711,9 @@
       const key = kind + ":" + w + "x" + h;
       return stamps[key] || (stamps[key] = vsl_motif(kind, w * ATS, h * ATS));   // MECHONA_PAINT_800: פי שניים, כדי שיהיו חדים גם מקרוב
     };
-    const ATS = 2;
+    const ATS = 3;   // MECH_ART_801: פי שלושה (היה 2) - הציורים החדשים עשירים בפרטים, ורואים אותם מקרוב
+    const ART = { fill: tm_copperCss(VSL_RELIEF_PLATE), sh1: tm_copperCss("#b9834a"), sh2: tm_copperCss("#93602f"), hi: tm_copperCss("#edc48c"), line: tm_copperCss(VSL_RELIEF_LINE) };
+    const art = (kind, w, h) => { const key = "art:" + kind + ":" + w + "x" + h; return stamps[key] || (stamps[key] = tm_mechStamp(kind, w * ATS, h * ATS, ART)); };   // MECH_ART_801: אריה, בקר, תמר ופרחים בצורתם הטבעית (shared/frag/mech-art.js)
     const GROUND = tm_copperCss("#a8733a"), BAND = tm_copperCss("#a37038"), EDGE = tm_copperCss("#cf9a5a"), LINE = tm_copperCss(VSL_RELIEF_LINE);   // COPPER_C: the book's copper (the bases were beige)
     // two bands twined round each other ("ליות... מחברין זה בזה"; "מקלעות" on the mouth): along x from x0 to x1 at the row yc
     const twine = (c, x0, x1, yc, amp, period, lw) => {   // yc: the row, or a function of x (the arch between the cherubim)
@@ -741,8 +743,8 @@
         c.fillRect(0, y0 + 1, W, 2);
         c.fillRect(0, y1 - 3, W, 2);
         for (let i = 0; i < 16; i++) {
-          const kind = seq[(i + off) % seq.length], w = kind === "lion" ? 30 : 24, h = 23;
-          c.drawImage(stamp(kind, w, h), i * 64 + (64 - w) / 2, y0 + 4, w, h);
+          const kind = seq[(i + off) % seq.length], w = kind === "lion" ? 34 : kind === "palm" ? 29 : 24, h = 23;
+          c.drawImage(kind === "cherub" ? stamp(kind, w, h) : art(kind, w, h), i * 64 + (64 - w) / 2, y0 + 4, w, h);
         }
       }
       // S: the three panels between the rungs (L.61), flush with the body: a thin frame line near the edge (the מסגרת's rim); in the upper
@@ -751,7 +753,7 @@
       // arch, the user's "חבוקים זה בזה". The stamps' boxes are nearly square, so that the figures keep their shape
       const xs = [41, (-VSL_RUNG_S + 2) * 256, (VSL_RUNG_S + 2) * 256, 983];   // 41, 355, 669, 983: the posts' and rungs' lines
       const p0 = RW.panels[0], p1 = RW.panels[1];
-      const AW = 88, AH = 80, CW = 66;                                          // an animal's figure fills rows 18%..84% of its box, a cherub's 7%..95%
+      const CW = 66;                                                            // a cherub's figure fills rows 7%..95% of its box
       const flip = (img, x, y, w, h) => {                                       // a stamp facing the other way
         c.save();
         c.translate(x + w, y);
@@ -767,21 +769,19 @@
         c.lineWidth = 0.8;
         c.strokeStyle = LINE;
         c.strokeRect(x0 + 4.5, p0 + 7.5, x1 - x0 - 9, p1 - p0 - 15);
-        const ay = p0 - 3, cy = p1 - 7 - CW;                                    // the animals' feet at row 95, the cherubim from row 105 to 164
-        flip(stamp("ox", AW, AH), x0 + w4 - AW / 2, ay, AW, AH);
-        flip(stamp("lion", AW, AH), x1 - w4 - AW / 2, ay, AW, AH);
-        c.drawImage(stamp("cherub", CW, CW), x0 + w4 - CW / 2, cy, CW, CW);
-        c.drawImage(stamp("cherub", CW, CW), x1 - w4 - CW / 2, cy, CW, CW);
-        const ax0 = x0 + w4 + CW * 0.45, ax1 = x1 - w4 - CW * 0.45, ty = cy + CW * 0.07 + 2;   // from the inner wing tip of the one to that of the other
-        twine(c, ax0, ax1, (x) => ty - 3 * Math.sin(Math.PI * (x - ax0) / (ax1 - ax0)), 3.5, 24, 3.6);
+        const cy = p1 - 7 - CW, OW = 112, LW = 98, OH = 65, ab = p0 + 72;       // the cherubim from row 105 to 164. MECH_ART_801: השור והאריה - רגליהם על אותו קו (ab), מעל הכרובים
+        c.drawImage(art("ox", OW, OH), x0 + w4 - OW / 2, ab - OH, OW, OH);        // השור פניו אל האמצע, והאריה כנגדו
+        flip(art("lion", LW, OH), x1 - w4 - LW / 2, ab - OH, LW, OH);
+        // MECH_ART_801: הליות (״ומתחת לאריות ולבקר ליות״) - תחת כל אחד מהם שני כרובים חבוקים, בדמות הכרובים שבקודש הקדשים. עד כאן - כרוב תחת כל אחד, ופס קלוע ביניהם
+        for (const x of [x0 + w4, x1 - w4]) c.drawImage(art("pair", CW + 10, CW + 2), x - CW / 2 - 5, cy, CW + 10, CW + 2);
       }
       // M: the mouth - twined borders (seamless round the 1024 px: 32 px periods) and 16 flowers
       c.fillStyle = BAND;
       c.fillRect(0, RW.mouth[0], W, RW.mouth[1] - RW.mouth[0]);
       for (const yb of [RW.mouth[0] + 12, RW.mouth[1] - 12]) twine(c, 0, W, yb, 4.5, 32, 4.5);
       for (let i = 0; i < 16; i++) {
-        const lily = i % 2 === 1, w = lily ? 48 : 60, h = lily ? 70 : 60, yc = (RW.mouth[0] + RW.mouth[1]) / 2;
-        c.drawImage(stamp(lily ? "lily" : "rosette", w, h), i * 64 + (64 - w) / 2, yc - h / 2, w, h);
+        const lily = i % 2 === 1, w = lily ? 60 : 64, h = lily ? 74 : 64, yc = (RW.mouth[0] + RW.mouth[1]) / 2;
+        c.drawImage(art(lily ? "lily" : "flower", w, h), i * 64 + (64 - w) / 2, yc - h / 2, w, h);
       }
       // K: the shoulders - a board with eight cherubs, their heads toward the bar's upper end (the atlas' +x, vsl_baseParts)
       c.fillStyle = BAND;
@@ -793,7 +793,7 @@
         c.save();
         c.translate(30.7 + 962.6 * (i + 0.5) / 8, (RW.shoulders[0] + RW.shoulders[1]) / 2);
         c.rotate(Math.PI / 2);
-        c.drawImage(stamp("cherub", 50, 50), -25, -25, 50, 50);
+        c.drawImage(art("pair", 58, 58), -29, -29, 58, 58);   // MECH_ART_801: על הכתפות - ליות (רש״י ז, ל); עד כאן כרוב בודד
         c.restore();
       }
       // P: plain, a faint mottling

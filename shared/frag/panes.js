@@ -80,6 +80,9 @@ html.tm-or .tm-edge.r,html.tm-ol .tm-edge.l{opacity:0;pointer-events:none}
 #tm-xcard.min .swr,#tm-xcard.min .vwr{display:none}
 #tm-xcard .vwr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px}
 #tm-xcard .vwr button{flex:1 1 auto;min-width:0;padding:6px 8px;border:1px solid var(--tm-ui-edge);border-radius:9px;background:var(--tm-ui-btn);font:inherit;font-size:12.5px;font-weight:600;color:var(--tm-ui-title);cursor:pointer}
+#tm-xcard .vwr button.w2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:1 1 40%;padding:6px 6px 7px;line-height:1.25}
+#tm-xcard .vwr button.w2 small{font-size:11.5px;font-weight:500;opacity:.78}
+#tm-xcard .vwr button.w2 span{font-size:13px;font-weight:700}
 #tm-xcard .vwr button.on{background:var(--tm-ui-on);border-color:var(--tm-ui-on);color:var(--tm-ui-on-ink)}
 #tm-xcard .vwr button:focus-visible{outline:2px solid var(--tm-ui-accent);outline-offset:2px}
 `;
