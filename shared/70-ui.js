@@ -1334,6 +1334,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         if (!labelGroup.visible) return; const e = ctx.camera.matrixWorld.elements;
         for (const s of LS8.L) { const u = s.userData, p = at8(s), h = s.scale.x * 0.2, G = u.kd ? u.kd + 1 : 6.5; let n = 0; for (let k = -2; k <= 2; k++) if (gap(p.x + e[0] * h * k, p.y + e[1] * h * k, p.z + e[2] * h * k) > G) n++; u.mh = n >= 3; if (u.mh) { s.visible = false; u.op = 0; } }
       };
+      ctx.shared.labelDepth = (on) => { for (const s of LS8.L) s.material.depthTest = on && !(s.userData.label && s.userData.label.onTop); };   // לתמונה הקטנה שבמצב הליכה (90-entry.js)
       const seenStep = (cp) => {
         const L = LS8.L, N = L.length, n = performance.now(), dt = Math.max(0, Math.min(100, n - LS8.at)), Q = ctx.camera.quaternion, K = LS8.q, t0 = LS8.clk.now(); LS8.at = n;
         // mv - התנועה האחרונה, גם סיבוב במקום. תווית שנבדקה לפניה או באותה תמונה - נבדקת שוב, לפי הסדר: עד אלפית השנייה בתמונה (ובמחשב איטי - עד חמישה אחוזים ממנה). אחרי שכולן נבדקו - אחת בתמונה
@@ -1376,7 +1377,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           //@@slot buildUI.HL
           // LABEL_CAP_800 (סריקה, E-015): תווית שנופלת על תיבת הכתובית של ההדגמה התערבבה באותיות שלה. כל עוד הכתובית מוצגת, התווית שמתחתיה מוסתרת (ctx.shared.capRect: שמאל, ימין, למטה, למעלה - בין 1- ל־1)
           const CR8 = vis ? ctx.shared.capRect : null;
-          if (CR8) { const q8 = lab8.copy(spr.position).project(ctx.camera), hy8 = (spr.scale.y * 0.5) / (d * tanHalf || 1), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && q8.x + hx8 > CR8[0] && q8.x - hx8 < CR8[1] && q8.y + hy8 > CR8[2] && q8.y - hy8 < CR8[3]) vis = false; }
+          if (CR8) { const q8 = lab8.copy(at8(spr)).project(ctx.camera), hy8 = (spr.scale.y * 0.5) / (d * tanHalf || 1), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && q8.x + hx8 > CR8[0] && q8.x - hx8 < CR8[1] && q8.y + hy8 > CR8[2] && q8.y - hy8 < CR8[3]) vis = false; }
           // LABEL_SEEN_801: מי שאינה על המסך - אינה נבדקת ואינה מצוירת; כשתיכנס אליו - תיבדק מיד
           if (vis && seenF) { const q8 = lab8.copy(at8(spr)).project(ctx.camera), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && Math.abs(q8.x) < 1 + hx8 && Math.abs(q8.y) < 1.1) { spr.userData.edge = hx8 < 0.8 && Math.abs(q8.x) > 1 - 0.95 * hx8; LS8.L.push(spr); continue; } vis = false; }   // edge: שפת המסך חותכת אותה
           if (seenF) { spr.userData.seen = undefined; spr.userData.mh = false; }

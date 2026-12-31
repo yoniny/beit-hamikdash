@@ -4316,7 +4316,8 @@
     ray.camera = camera; ray.set(camera.position, v); ray.near = 0; ray.far = d - 0.9;
     if (camera.userData.planCut) { const m = camera.matrixWorld.elements; ray.near = camera.near / Math.max(0.2, -(v.x * m[8] + v.y * m[9] + v.z * m[10])); if (!(ray.near < ray.far)) return true; }   // מבט־על חתוך (GATE_PLAN_702): מה שמעל החתך אינו מצויר, ואינו מסתיר
     let h = null; try { h = ent_intersect.first(ray, Q.l, lblSolid); } catch (_) { return true; }
-    if (!h) return true; const gap = d - h.distance; if (top) return gap < top; if (gap > 6) return false; if (gap < 3) return true;
+    if (!h) return true; const gap = d - h.distance; if (top === 7 && h.face && Math.abs(w.copy(h.face.normal).transformDirection(h.object.matrixWorld).y) > 0.5) top = 0;   // שם של שער - רק דרך הכותל שלו, ולא דרך רצפה של עלייה שמעליו
+    if (top) return gap < top; if (gap > 6) return false; if (gap < 3) return true;
     ray.set(w.set(x, y, z), v.negate()); ray.near = 0; ray.far = gap + 0.05; try { return !ent_intersect.first(ray, Q.l, lblSolid); } catch (_) { return true; }
   };
   ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
@@ -6266,10 +6267,10 @@
     const au = scene.matrixWorldAutoUpdate, sk = shc.skip, ao7 = ent_hq.U.tmHQOn.value;
     scene.matrixWorldAutoUpdate = false; ent_hq.U.tmHQOn.value = 0;   // AO_REUSE_800: הצללת הפינות היא של התמונה הגדולה, לא של החלונית
     shc.skip = true;
-    const LG8 = ent_wm.lblG || (ent_wm.lblG = scene.getObjectByName("labels") || null), lv8 = !!(LG8 && LG8.visible); if (lv8) LG8.visible = false;   // LABEL_SEEN_801: התוויות נבדקות מן העין הגדולה, ולא מכאן
+    const lD8 = ctx.shared.labelDepth; if (lD8) lD8(true);   // LABEL_SEEN_801: הכלל של תווית שלמה נבדק מן העין הגדולה; כאן, מעיני ההולך, כרטיס המסך בודק אותן בעומק, כמו בכל הגרסאות
     ent_occ.second(pc, R.h * pr); ent_gate.begin();   // PIP_CULL_800; ושער התוכניות גם כאן - חומר שנראה רק בחלונית לא יעצור את ההליכה
     try { renderer.render(scene, pc); } finally {
-      ent_gate.end(); ent_occ.secondEnd(); shc.skip = sk; ent_hq.U.tmHQOn.value = ao7; if (lv8) LG8.visible = true;
+      ent_gate.end(); ent_occ.secondEnd(); shc.skip = sk; ent_hq.U.tmHQOn.value = ao7; if (lD8) lD8(false);
       scene.matrixWorldAutoUpdate = au;
       renderer.autoClear = old;
       renderer.setScissorTest(false);
