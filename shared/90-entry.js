@@ -4304,6 +4304,10 @@
     const b = at(1); if (a && b) return true; const c = at(-1); if (!a && !b && !c) return false;
     let n = (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0); if (at(0.5)) n++; if (n < 3 && at(-0.5)) n++; return n >= 3;
   };
+  // כותל שמוצג שקוף עכשיו (וכותל שהוסר מעיני ההולך) וגם הצד שחתך הסיר - אינם מסתירים תווית, אף שהם ברשימת המוצקים (tmPass)
+  const lblSolid = (h) => { const o = h.object, M = o.material, m = Array.isArray(M) ? M[h.face ? h.face.materialIndex : 0] : M; if (m && m.transparent && m.opacity < 0.5) return false;
+    const P = m && m.clippingPlanes; if (P && P.length) { let n = 0; for (const p of P) if (p.distanceToPoint(h.point) < 0) n++; if (m.clipIntersection ? n === P.length : n > 0) return false; }   // הצד שהחתך הסיר
+    return ent_wlSeen(h); };
   ctx.shared.labelSeen = (x, y, z, top) => {
     const S = ctx.shared.labelSeen, ray = S.ray || (S.ray = new Raycaster()), v = S.v || (S.v = new Vector3()), w = S.w || (S.w = new Vector3()), A = ent_solidsAll(false), O = ent_sol.walkOnly;
     // הרשימה: רק מה שצויר בתמונה האחרונה - גוף שלא צויר עומד מאחורי כותל או מחוץ לתמונה, ואינו מסתיר דבר. כשהמנגנון שיודע מה צויר אינו פועל (engine.js, ent_occ) - כל המוצקים
@@ -4311,9 +4315,9 @@
     const d = v.set(x, y, z).sub(camera.position).length(); if (!(d > 1.6)) return true; v.multiplyScalar(1 / d);
     ray.camera = camera; ray.set(camera.position, v); ray.near = 0; ray.far = d - 0.9;
     if (camera.userData.planCut) { const m = camera.matrixWorld.elements; ray.near = camera.near / Math.max(0.2, -(v.x * m[8] + v.y * m[9] + v.z * m[10])); if (!(ray.near < ray.far)) return true; }   // מבט־על חתוך (GATE_PLAN_702): מה שמעל החתך אינו מצויר, ואינו מסתיר
-    let h = null; try { h = ent_intersect.first(ray, Q.l); } catch (_) { return true; }
+    let h = null; try { h = ent_intersect.first(ray, Q.l, lblSolid); } catch (_) { return true; }
     if (!h) return true; const gap = d - h.distance; if (top) return gap < top; if (gap > 6) return false; if (gap < 3) return true;
-    ray.set(w.set(x, y, z), v.negate()); ray.near = 0; ray.far = gap + 0.05; try { return !ent_intersect.first(ray, Q.l); } catch (_) { return true; }
+    ray.set(w.set(x, y, z), v.negate()); ray.near = 0; ray.far = gap + 0.05; try { return !ent_intersect.first(ray, Q.l, lblSolid); } catch (_) { return true; }
   };
   ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's
