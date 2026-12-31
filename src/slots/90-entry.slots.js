@@ -39,7 +39,7 @@
   function makeLabelSprite2(text, size, l) {   // 1.3.3: l - the label's record; l.box draws the text on a dark plate (the altar's measures, as the Second Temple plugin)
 //@@end makeLabelSprite2
 //@@begin makeLabelSprite2-2
-    if (l && l.onTop) spr.renderOrder = 10;   // 1.3.5 (as the Second Temple plugin 1.9.1): l.onTop - drawn over the stone it names
+    spr.renderOrder = l && l.onTop ? 11 : 10;   // LABEL_SEEN_801: כל התוויות אחרי הדברים השקופים (כותל שמוצג שקוף לפני תווית דהה אותה). 1.3.5 (as the Second Temple plugin 1.9.1): l.onTop - drawn over the stone it names
 //@@end makeLabelSprite2-2
 //@@begin after-viewWH
   // LIB187_302: PCFSoftShadowMap was removed from three.js (it warns and falls back to PCFShadowMap). 187's PCFShadowMap is soft

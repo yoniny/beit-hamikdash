@@ -258,7 +258,8 @@
           ds.forEach((h, i) => { h.leaf = { im, i, a: h.open ? 1 : 0 }; const w = tm_CITY.WOOD[(h.seed + 1) % tm_CITY.WOOD.length]; im.setColorAt(i, col.setRGB(w[0], w[1], w[2])); tm_cityLeafAt(h); }); N1.add(im); } };
       lod.addLevel(N1, 0); lod.addLevel(F, dist + R * 0.6, 0.06); G.add(lod); chunks.push(st); for (const h of hs) h.chunk = st;
     }
-    parent.add(G); const doors = list.filter((h) => tm_cityDoor(h)); (tm_city.doors = tm_city.doors || []).push({ G, doors }); if (o.solid !== false) tm_citySolid(G, list, G.name, o.camera); return { group: G, chunks, tris, doors, all: () => { for (const s of chunks) s.run(); } };
+    parent.add(G); (tm_city.lists = tm_city.lists || []).push({ G, list });   // WALK_LEVEL_801: על איזה גג הוא עומד (90-entry.js)
+    const doors = list.filter((h) => tm_cityDoor(h)); (tm_city.doors = tm_city.doors || []).push({ G, doors }); if (o.solid !== false) tm_citySolid(G, list, G.name, o.camera); return { group: G, chunks, tris, doors, all: () => { for (const s of chunks) s.run(); } };
   }
   // הולכים לאורך רחוב: דמויות שלמות (fig-kit), הלוך וחזור, כל אחת בצד שלה; מפנות מקום למי שהולך במצב הליכה. o: { kit, G, pts, y(x, z), n, lanes, robes, R, center }
   function tm_cityWalkers(ctx, o) {

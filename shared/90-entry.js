@@ -1667,6 +1667,28 @@
     for (const z of S.walkZones || []) { if (!!z[7] !== low) continue; const a = wp ? wp([z[0], 0, z[2]]) : [z[0], 0, z[2]], b = wp ? wp([z[1], 0, z[3]]) : [z[1], 0, z[3]]; if (W.x >= a[0] && W.x <= b[0] && W.z >= a[2] && W.z <= b[2] && W.fy >= z[4] && W.fy <= z[5]) return z[6]; }
     return "";
   }
+  // WALK_LEVEL_801 (יוני, 31.12.2026, 02:05, אחרי שחיפש את מגיני הזהב בקומה התחתונה: ״תוסיף כתובית במצב הליכה, אתה בקומה שנייה, ראשונה. אין לי מושג איזה קומה הייתי״): שורה שנייה בתיבה ״אתה ליד…״ - באיזו
+  // קומה הוא עומד. ctx.shared.walkLevels של כל בית: { b: [x0, x1, z0, z1], no: מלבן שבתוך b ואינו בכלל, y: גבהי הרצפות מלמטה למעלה (או פונקציה), roof: האחרון שבהם הוא הגג, on: פונקציה, t: כיתוב
+  // אחד לכל y0..y1 (במקום קומות) }. עד 2.2 אמות מעל רצפה - עליה; יותר מזה - בדרך אל הבאה. ובתי העיר (tm_city.lists): על הגג
+  const ENT_LV = { n: ["הראשונה", "השנייה", "השלישית", "הרביעית"], of: ["", "", "שתיים", "שלוש", "ארבע"] };
+  function ent_walkLevel() {
+    const S = ctx.shared, W = ent_wm, wp = typeof S.warpP === "function" ? S.warpP : null, y = W.fy;
+    const inB = (q) => { const a = wp ? wp([q[0], 0, q[2]]) : [q[0], 0, q[2]], b = wp ? wp([q[1], 0, q[3]]) : [q[1], 0, q[3]]; return W.x >= a[0] && W.x <= b[0] && W.z >= a[2] && W.z <= b[2]; };
+    for (const L of S.walkLevels || []) {
+      if (L.on && !L.on()) continue; if (!inB(L.b) || (L.no && inB(L.no))) continue;
+      if (L.t) { if (y >= L.y0 && y <= L.y1) return L.t; continue; }
+      const Y = typeof L.y === "function" ? L.y() : L.y, N = Y.length - (L.roof ? 1 : 0); if (y < Y[0] - 1 || y > Y[Y.length - 1] + 3) continue;
+      let i = Y.length - 1; while (i > 0 && y < Y[i] - 0.7) i--;
+      if (i >= N) return "אתה על הגג";
+      if (y - Y[i] > 2.2 && i + 1 < Y.length) return i + 1 >= N ? "אתה בדרך אל הגג" : "אתה בדרך מן הקומה " + ENT_LV.n[i] + " אל הקומה " + ENT_LV.n[i + 1];
+      return "אתה בקומה " + ENT_LV.n[i] + (i === 0 ? ", התחתונה" : i === N - 1 ? ", העליונה" : ", התיכונה") + " (מתוך " + ENT_LV.of[N] + ")";
+    }
+    for (const q of (typeof tm_city === "function" && tm_city.lists) || []) {
+      let g = q.G, on = true; for (; g; g = g.parent) if (!g.visible) { on = false; break; } if (!on) continue;
+      for (const h of q.list) { const dx = W.x - h.x, dz = W.z - h.z; if (Math.abs(dx) + Math.abs(dz) > 40 || y < h.y + h.h - 0.7 || y > h.y + h.h + 5) continue; const c = Math.cos(h.ry), n = Math.sin(h.ry); if (Math.abs(dx * c - dz * n) <= h.w / 2 && Math.abs(dx * n + dz * c) <= h.d / 2) return "אתה על גג הבית"; }
+    }
+    return "";
+  }
   const ent_wc = { t: "", at: 0 };
   function ent_walkCard(Q) {
     const S = ctx.shared, W = ent_wm, now = performance.now(), H = S.walkCardHold; if (S.walkCardOff || typeof S.placeCard !== "function") return;
@@ -1682,6 +1704,7 @@
       el.id = "tm-walk-where";
       el.style.cssText = "position:fixed;left:12px;top:260px;z-index:30;direction:rtl;font:600 13px/1.35 sans-serif;color:#ffe9a8;background:rgba(30,24,12,.86);border:1px solid rgba(255,210,90,.9);border-radius:8px;padding:6px 8px;max-width:300px;box-shadow:0 2px 10px rgba(0,0,0,.45)";
       const here = document.createElement("div"); here.id = "tm-walk-here"; el.appendChild(here);
+      { const lv = document.createElement("div"); lv.id = "tm-walk-storey"; lv.className = "tm-no-en"; lv.style.cssText = "display:none;margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,210,90,.35);color:#fff3cf"; el.appendChild(lv); }   // WALK_LEVEL_801
       const sel = document.createElement("select"); sel.id = "tm-walk-from";
       sel.style.cssText = "margin-top:5px;width:100%;font:600 13px sans-serif;background:#1e180c;color:#ffe9a8;border:1px solid rgba(255,210,90,.7);border-radius:6px;padding:2px 4px;direction:rtl";
       sel.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -1736,6 +1759,8 @@
       const near = Q[0] && Q[0].h <= 30 ? Q[0] : null, ahead = near ? null : Q.filter((q) => q.c > 0.82 && q.h < 1600).sort((u, v) => u.d * (1.6 - u.c * 0.6) - v.d * (1.6 - v.c * 0.6))[0];
       try { ent_walkCard(Q); } catch (_) {}
       if (here) { here.classList.add("tm-no-en"); const zt = ent_walkZone(false); here.textContent = zt || near ? T("אתה ליד:") + " " + T(zt || near.p.title) : ahead ? T("בדרך אל:") + " " + T(ahead.p.title) + " · " + far(ahead) : Q[0] ? T("הקרוב אליך:") + " " + T(Q[0].p.title) + " · " + T(Q[0].side) + ", " + far(Q[0]) : ""; }
+      // WALK_LEVEL_801: כשהקומה מתחלפת - התיבה מוצגת ארבע שניות גם בזמן ההליכה
+      { const lv = el.querySelector("#tm-walk-storey"), t0 = ent_walkLevel(); if (lv && ent_wm.lvT !== t0) { ent_wm.lvT = t0; lv.textContent = t0 ? T(t0) : ""; lv.style.display = t0 ? "block" : "none"; if (t0) ent_wm.lvAt = performance.now(); } }
       { const sel = el.querySelector("#tm-walk-from"), k = Math.round(ent_wm.x / 12) + "," + Math.round(ent_wm.z / 12) + "," + Math.round(ent_wm.yaw / 0.4);
         if (sel && document.activeElement !== sel && ent_wm.whereK !== k) { ent_wm.whereK = k; let g = sel.querySelector("optgroup.near"); if (!g) { g = document.createElement("optgroup"); g.className = "near tm-no-en"; g.label = T("הקרובים אליך"); sel.insertBefore(g, sel.options[0] ? sel.options[0].nextSibling : null); }
           g.textContent = ""; const seen = new Set(), five = []; for (const q of Q) { if (five.length >= 5) break; if (seen.has(q.p.title)) continue; seen.add(q.p.title); five.push(q); }
@@ -1745,11 +1770,11 @@
         ent_wm.whereX = ent_wm.x; ent_wm.whereZ = ent_wm.z;
         if (mv > 0.2) ent_wm.whereMoved = now;
         const sel = el.querySelector("#tm-walk-from"), busy = sel && document.activeElement === sel;
-        el.style.display = busy || !ent_wm.whereMoved || now - ent_wm.whereMoved > 4000 ? "block" : "none"; }
+        el.style.display = busy || !ent_wm.whereMoved || now - ent_wm.whereMoved > 4000 || now - (ent_wm.lvAt || -1e9) < 4000 ? "block" : "none"; }
       const pip = ent_wm.pipEl, r = pip && pip.style.display !== "none" ? pip.getBoundingClientRect() : null;
       el.style.top = ((r && r.height ? r.bottom : 56) + 6).toFixed(0) + "px";
     };
-    ent_wm.whereMoved = 0; ent_wm.whereX = null; ent_wm.whereZ = null;
+    ent_wm.whereMoved = 0; ent_wm.whereX = null; ent_wm.whereZ = null; ent_wm.lvT = null; ent_wm.lvAt = 0;
     ent_wc.t = ""; ctx.shared.walkCardHold = [ent_wm.x, ent_wm.fy, ent_wm.z];   // WALK_CARD_AUTO_800
     tick(); ent_wm.whereT = setInterval(tick, 500);
   }
@@ -4270,6 +4295,25 @@
     ray.camera = camera; ray.set(camera.position, v.normalize()); ray.near = 0; ray.far = L;
     try { return !ent_intersect.first(ray, ent_solids(false)); } catch (_) { return true; }
   };
+  // LABEL_SEEN_801 (יוני, 31.12.2026, 02:00: ״התוויות של הגן עדיין נשארו״ - דרך קירות בית יער הלבנון; ״יש תוויות שנחתכות בבית ראשון״): האם תווית נראית מן העין. קרן אל אמצע התווית: אין דבר לפניה -
+  // נראית; התווית עומדת בתוך הקיר עצמו או סמוך לו (שם של שער, של משקוף; עד שלוש אמות מפניו, ועד שש כשאין דבר בינה ובין העין מבפנים) - נראית; קיר שעומד לפניה - אינה נראית. top - מספר: תווית שנקבעה מעל החפץ שהיא מתארת (l.onTop) או שם של שער: רק דבר שרחוק ממנה
+  // יותר מכך מסתיר אותה. מסתירים: כל המוצקים של המצלמה, וגם בתי העיר (walkOnly). לולאת התוויות (70-ui.js) מציגה תווית שנראית - שלמה, ואחרת - אינה מציגה אותה
+  // חמש נקודות לאורך התווית (האמצע, ושתיים לכל צד; half - שליש מרוחבה) - והרוב קובע: עמוד דק או קורות גג שעומדים בדיוק לפני האמצע או לפני הצדדים אינם מעלימים אותה. כשהאמצע והצד נראים - די בשתיים
+  ctx.shared.labelShown = (p, half, top) => {
+    const f = ctx.shared.labelSeen, e = camera.matrixWorld.elements, at = (k) => f(p.x + e[0] * half * k, p.y + e[1] * half * k, p.z + e[2] * half * k, top), a = at(0); if (!(half > 0.4)) return a;
+    const b = at(1); if (a && b) return true; const c = at(-1); if (!a && !b && !c) return false;
+    let n = (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0); if (at(0.5)) n++; if (n < 3 && at(-0.5)) n++; return n >= 3;
+  };
+  ctx.shared.labelSeen = (x, y, z, top) => {
+    const S = ctx.shared.labelSeen, ray = S.ray || (S.ray = new Raycaster()), v = S.v || (S.v = new Vector3()), w = S.w || (S.w = new Vector3()), A = ent_solidsAll(false), O = ent_sol.walkOnly;
+    // הרשימה: רק מה שצויר בתמונה האחרונה - גוף שלא צויר עומד מאחורי כותל או מחוץ לתמונה, ואינו מסתיר דבר. כשהמנגנון שיודע מה צויר אינו פועל (engine.js, ent_occ) - כל המוצקים
+    let Q = S.q; const F = ent_occ.frame, dr = F > 0 && ent_occ.mk === F; if (!Q || Q.a !== A || Q.o !== O || Q.f !== F || Q.dr !== dr) { let k = 0; const D = dr ? A.filter((o) => (o.__df === F ? ++k : !o.frustumCulled)) : A, L = dr && k > 2 ? D : A; Q = S.q = { a: A, o: O, f: F, dr, l: O.length ? L.concat(O) : L }; }
+    const d = v.set(x, y, z).sub(camera.position).length(); if (!(d > 1.6)) return true; v.multiplyScalar(1 / d);
+    ray.camera = camera; ray.set(camera.position, v); ray.near = 0; ray.far = d - 0.9;
+    let h = null; try { h = ent_intersect.first(ray, Q.l); } catch (_) { return true; }
+    if (!h) return true; const gap = d - h.distance; if (top) return gap < top; if (gap > 6) return false; if (gap < 3) return true;
+    ray.set(w.set(x, y, z), v.negate()); ray.far = gap + 0.05; try { return !ent_intersect.first(ray, Q.l); } catch (_) { return true; }
+  };
   ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's
   // solids: the demonstrations' figures and props are not among them); Beit Sheni's kiddush keeps its side view clear with it (55-tamid.js)
@@ -6217,9 +6261,10 @@
     const au = scene.matrixWorldAutoUpdate, sk = shc.skip, ao7 = ent_hq.U.tmHQOn.value;
     scene.matrixWorldAutoUpdate = false; ent_hq.U.tmHQOn.value = 0;   // AO_REUSE_800: הצללת הפינות היא של התמונה הגדולה, לא של החלונית
     shc.skip = true;
+    const LG8 = ent_wm.lblG || (ent_wm.lblG = scene.getObjectByName("labels") || null), lv8 = !!(LG8 && LG8.visible); if (lv8) LG8.visible = false;   // LABEL_SEEN_801: התוויות נבדקות מן העין הגדולה, ולא מכאן
     ent_occ.second(pc, R.h * pr); ent_gate.begin();   // PIP_CULL_800; ושער התוכניות גם כאן - חומר שנראה רק בחלונית לא יעצור את ההליכה
     try { renderer.render(scene, pc); } finally {
-      ent_gate.end(); ent_occ.secondEnd(); shc.skip = sk; ent_hq.U.tmHQOn.value = ao7;
+      ent_gate.end(); ent_occ.secondEnd(); shc.skip = sk; ent_hq.U.tmHQOn.value = ao7; if (lv8) LG8.visible = true;
       scene.matrixWorldAutoUpdate = au;
       renderer.autoClear = old;
       renderer.setScissorTest(false);

@@ -1378,6 +1378,10 @@
       setR(m) { const lv0 = hsLv(); HTS.rmode = HT_RM[m] && m !== "yr" ? m : "tyt"; ctx2.shared.cellsReading.apply(); hsStart(lv0); return HTS.rmode; },
       sync() { ctx2.shared.cellsReading.apply(); }
     };
+    // WALK_LEVEL_801 (יוני, 31.12.2026, 02:05; 90-entry.js, ent_walkLevel): שלוש קומות התאים - בגובהן לפי השיטה שמוצגת - וגגם; העלייה שמעל ההיכל, וגג ההיכל
+    (ctx2.shared.walkLevels = ctx2.shared.walkLevels || []).push(
+      { b: [-71.5, 1.5, -16, 16], t: "אתה בעלייה, הקומה שמעל ההיכל", y0: 60, y1: 104 }, { b: [-71.5, 20, -45, 45], t: "אתה על גג ההיכל", y0: 105, y1: 130 },
+      { b: [-82.5, -4.5, -35, 35], no: [-65.5, -4.5, -10, 10], y: () => (ctx2.shared.cellsReading.mode === "rambam" ? HT_RM[rmKey()].o : ST_NOW()), roof: true });
     ctx2.shared.cellsReading.apply();   // 1.9.3: the default (the others are built when first chosen); CELLS_MERGE_502: "ri"
     // ===== KELIM_211 (the user, 14.11.2026, of the place "לשכת הכלים": "מה הוא מציג?"; "אמורה להציג את מה שהיה בה"): until now the
     // place showed a label over the cells and the house cut across. Now: THE NINETY-THREE VESSELS - "נכנסו ללשכת הכלים, והוציאו משם

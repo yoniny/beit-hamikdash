@@ -332,6 +332,12 @@
     // -67.5), so the three floors are cut clean, the whole 3rd chamber - with the לולים and the outside door - stands behind the cut (the
     // book p04L draws the לולים in its section), and the camera has 26.5 amot of the opened segment in front of the cut (model choice)
     const X0 = -30.5;
+    // WALK_LEVEL_801 (יוני, 31.12.2026, 02:05: ״תוסיף כתובית במצב הליכה, אתה בקומה שנייה, ראשונה״; 90-entry.js, ent_walkLevel): שלוש קומות התאים שסביב הבית וגגם, העליות שמעל הדביר וההיכל, וגג הבית
+    (ctx.shared.walkLevels = ctx.shared.walkLevels || []).push(
+      { b: [DW, DE, -10, 10], t: "אתה בעלייה שמעל קודש הקדשים", y0: F + 19.5, y1: CEIL - 0.5, on: () => CO.DEVIR_H < HH },
+      { b: [YW, 20, -ZT, ZT], t: "אתה בעליות שמעל ההיכל", y0: CEIL, y1: 200, on: () => !!(ctx.layers.aliyot && ctx.layers.aliyot.visible) },
+      { b: [HW, 20, -17.5, 17.5], t: "אתה על גג ההיכל", y0: TOP - 1, y1: 200 },
+      { b: [YW, HE, -ZT, ZT], no: [DW, KE, -10, 10], y: [SY[0], SY[1], SY[2], YRT], roof: true });
     if (HW !== wx[0] || YW !== HW - CO.YATZIA_W[0] - TA || ZT !== zOut(0) + CO.YATZIA_W[0] + TA) {
       console.warn("[heichal] CO.xHouseW / xHeiW / zHouseS do not match CO.HOUSE_WALL, YATZIA_W and TA_WALL:", HW, YW, ZT);
     }

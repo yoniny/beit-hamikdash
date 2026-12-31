@@ -44,7 +44,7 @@
   function makeLabelSprite2(text, size, l) {   // 1.9.1: l - the label's record; l.box draws the text on a dark plate (the altar's measures)
 //@@end makeLabelSprite2
 //@@begin makeLabelSprite2-2
-    if (l && l.onTop) spr.renderOrder = 10;   // 1.9.1: drawn over the stone it names (the numbers of the altar's frames)
+    spr.renderOrder = l && l.onTop ? 11 : 10;   // LABEL_SEEN_801: כל התוויות אחרי הדברים השקופים (כותל שמוצג שקוף לפני תווית דהה אותה). 1.9.1: drawn over the stone it names (the numbers of the altar's frames)
 //@@end makeLabelSprite2-2
 //@@begin after-viewWH
   renderer.shadowMap.type = PCFShadowMap;   // webgpu round: three.js 187 removed PCFSoftShadowMap (WebGL and WebGPU warn, then use PCFShadowMap)

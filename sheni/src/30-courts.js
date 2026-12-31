@@ -1603,6 +1603,9 @@
     // 24 high); the strip over the hall (y 37.5..40), its cornice and battlements are pieces of their own in the chambers' pill
     // (ctx2.lishkotCut) - the place opens them with the roofs, and the hall is seen from above
     const MW0 = MOKED_X - 15, MW1 = MOKED_X + 15;   // MOKED_WIDE_211: the hall 30 wide (22 until 2.0.1)
+    // WALK_LEVEL_801 (יוני, 31.12.2026, 02:05; 90-entry.js, ent_walkLevel): העליות שמעל שער המים ושער הניצוץ (רצפתן ב־41.2), ומי שירד אל מתחת לרצפת הר הבית
+    (ctx2.shared.walkLevels = ctx2.shared.walkLevels || []).push({ b: [CO.gS.water - 9, CO.gS.water + 7, 60, 74], t: "אתה בעלייה שמעל שער המים", y0: 39.5, y1: 46 }, { b: [-86, -67, -74, -60], t: "אתה בעלייה שמעל שער הניצוץ", y0: 39.5, y1: 46 },
+      { b: [-71.75, -67, -72, -66], t: "אתה במדרגות העולות אל העלייה שמעל שער הניצוץ", y0: 17.5, y1: 39.5 }, { b: [-146, 354, -170, 330], t: "אתה מתחת לרצפת הר הבית", y0: -40, y1: -1.8 });
     const NTS = ctx2.shared.nitzShaft;   // NITZ_TOWER_702
     const wallPart = (grp, x0, x1, opsW) => H2.wall(grp, { axis: "x", length: x1 - x0, joint: x1 > 95.9 ? "r" : "", height: 26.5, thickness: 5, mat: M2.stone, cx: (x0 + x1) / 2, cz: -67.5, y: 13.5,
       openings: opsW.filter((o) => o.center > x0 && o.center < x1).map((o) => Object.assign({}, o, { center: o.center - (x0 + x1) / 2 })) });

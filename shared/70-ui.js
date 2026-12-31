@@ -1320,10 +1320,31 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         for (const spr of labelGroup.children) if (spr.material && spr.material.isSpriteMaterial) { spr.material.onBeforeCompile = near8; spr.material.customProgramCacheKey = key8; } }
       //@@slot buildUI.LBL_K
       const lab8 = new Vector3();   // LABEL_CAP_800
+      // LABEL_SEEN_801 (יוני, 31.12.2026, 02:00): תווית מוצגת שלמה כשרובה נראה מן העין, ואינה מוצגת כלל כשקיר עומד לפניה, או כששפת המסך חותכת אותה (edge). עד כאן בדק אותה כרטיס המסך נקודה נקודה: תווית שעמוד או מזוזה עמדו לפני
+      // חלקה נחתכה, ותווית שנקבעה ״מעל הכול״ נראתה גם דרך קירות. שתי בדיקות: (א) מפת העומק של הכתלים, שמחושבת בין כה וכה לכל תמונה מן העין שלה (SOFT_OCC_800, engine.js) - חמש נקודות לכל תווית, בלי
+      // עלות ובלי איחור: תווית שרובה הרחק מאחורי כותל (6.5 אמות; ותווית שנקבעה מעל חפץ גדול - 15) מוסתרת מיד; (ב) למה שנשאר - קרניים (ctx.shared.labelShown, 90-entry.js), מול העמודים, הכלים והבתים: תווית
+      // שנכנסה למסך - מיד, והשאר בתור (seenStep)
+      const LS8 = { L: [], i: 0, p: new Vector3(1e9, 0, 0), q: [0, 0, 0, 0], mv: 0, at: 0, clk: window.performance };
+      // kd - כמה אמות מותר שיהיו בין התווית ובין פני האבן שלפניה: תווית שנקבעה מעל חפץ גדול - ארבע עשרה; שם של שער - שבע (הוא עומד בעובי הכותל של השער עצמו, ונראה משני צדיו); והשאר - labelSeen
+      for (const spr of labelGroup.children) { const l = spr.userData.label; spr.userData.kd = l && l.onTop ? 14 : l && /^[״"]?ה?שער/.test(l.text) ? 7 : 0; if (spr.material && spr.material.isSpriteMaterial) spr.material.depthTest = false; }
+      const seen8 = (spr, n) => { const u = spr.userData; let r = true; try { r = ctx.shared.labelShown(spr.position, spr.scale.x * 0.33, u.kd); } catch (_) {} u.seen = r; u.sT = n; };
+      ctx.shared.labelMap = (gap) => {   // נקרא מתוך הציור, אחרי שהמפה חושבה
+        if (!labelGroup.visible) return; const e = ctx.camera.matrixWorld.elements;
+        for (const s of LS8.L) { const u = s.userData, p = s.position, h = s.scale.x * 0.2, G = u.kd ? u.kd + 1 : 6.5; let n = 0; for (let k = -2; k <= 2; k++) if (gap(p.x + e[0] * h * k, p.y + e[1] * h * k, p.z + e[2] * h * k) > G) n++; u.mh = n >= 3; if (u.mh) { s.visible = false; u.op = 0; } }
+      };
+      const seenStep = (cp) => {
+        const L = LS8.L, N = L.length, n = performance.now(), dt = Math.max(0, Math.min(100, n - LS8.at)), Q = ctx.camera.quaternion, K = LS8.q, t0 = LS8.clk.now(); LS8.at = n;
+        // mv - התנועה האחרונה, גם סיבוב במקום. תווית שנבדקה לפניה או באותה תמונה - נבדקת שוב, לפי הסדר: עד אלפית השנייה בתמונה (ובמחשב איטי - עד חמישה אחוזים ממנה). אחרי שכולן נבדקו - אחת בתמונה
+        if (LS8.p.distanceToSquared(cp) > 4e-4 || Math.abs(K[0] - Q.x) + Math.abs(K[1] - Q.y) + Math.abs(K[2] - Q.z) + Math.abs(K[3] - Q.w) > 2e-4) { LS8.mv = n; LS8.p.copy(cp); K[0] = Q.x; K[1] = Q.y; K[2] = Q.z; K[3] = Q.w; }
+        const mv = LS8.mv, bud = Math.max(1, Math.min(4, dt * 0.05)); let f = 0, b = 24, old = 1; for (const s of L) { const u = s.userData; if (u.mh) { u.seen = undefined; continue; } if (u.seen === undefined && f < 24 && LS8.clk.now() - t0 < 4) { seen8(s, n); u.op = u.seen && !u.edge ? 1 : 0; f++; b = 0; } }
+        for (let k = 0; k < N && b > 0; k++) { const s = L[LS8.i = (LS8.i + 1) % N], u = s.userData; if (u.mh || u.seen === undefined) continue; if (u.sT > mv && n >= u.sT) { if (n - u.sT < 1000 || old < 1) continue; old--; } seen8(s, n); b--; if (LS8.clk.now() - t0 > bud) break; }
+        for (const s of L) { const u = s.userData; if (u.mh || u.seen === undefined) { s.visible = false; continue; } const o = u.op = Math.max(0, Math.min(1, (u.op || 0) + (u.seen && !u.edge ? dt : -dt) / 140)); s.material.opacity = o; s.visible = o > 0.02; }
+      };
       ctx.animated.push(function() {
         if (!labelGroup.visible) return;   // all label state is refreshed before the first frame after re-enabling it
         const cp = ctx.camera.position;
         const tanHalf = Math.tan(((ctx.camera.fov || 50) * Math.PI) / 360);   // LABEL_CAP_S1
+        const seenF = typeof ctx.shared.labelShown === "function"; LS8.L.length = 0; if (seenF) ctx.camera.updateMatrixWorld();   // LABEL_SEEN_801
         for (const spr of labelGroup.children) {
           const d = cp.distanceTo(spr.position);
           const sz = spr.userData.base.y;
@@ -1354,8 +1375,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           // LABEL_CAP_800 (סריקה, E-015): תווית שנופלת על תיבת הכתובית של ההדגמה התערבבה באותיות שלה. כל עוד הכתובית מוצגת, התווית שמתחתיה מוסתרת (ctx.shared.capRect: שמאל, ימין, למטה, למעלה - בין 1- ל־1)
           const CR8 = vis ? ctx.shared.capRect : null;
           if (CR8) { const q8 = lab8.copy(spr.position).project(ctx.camera), hy8 = (spr.scale.y * 0.5) / (d * tanHalf || 1), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && q8.x + hx8 > CR8[0] && q8.x - hx8 < CR8[1] && q8.y + hy8 > CR8[2] && q8.y - hy8 < CR8[3]) vis = false; }
+          // LABEL_SEEN_801: מי שאינה על המסך - אינה נבדקת ואינה מצוירת; כשתיכנס אליו - תיבדק מיד
+          if (vis && seenF) { const q8 = lab8.copy(spr.position).project(ctx.camera), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && Math.abs(q8.x) < 1 + hx8 && Math.abs(q8.y) < 1.1) { spr.userData.edge = hx8 < 0.8 && Math.abs(q8.x) > 1 - 0.76 * hx8; LS8.L.push(spr); continue; } vis = false; }   // edge: שפת המסך חותכת אותה
+          if (seenF) { spr.userData.seen = undefined; spr.userData.mh = false; }
           spr.visible = vis;
         }
+        if (LS8.L.length) seenStep(cp);
       });
       // ===== occluder fade loop (1.0.19) =====
       // 1.0.1-K (Yossi: "שהחומות יהיו שקופות לא לגמרי, שיאחזו שיש חומה. להוסיף כפתור טשטוש וחסימת חומות. וכן להוסיף כפתור להגדיל את המרחק
@@ -4287,7 +4312,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const hits = lRay.intersectObjects(visibleLabels(), false);
           if (!hits.length) return null;
           const h = hits[0];
-          if (occlusion) {
+          if (occlusion && h.object.userData.seen !== true) {   // LABEL_SEEN_801: תווית שמוצגת - שלמה, ולוחצים עליה בכל מקום בה
             // 1.0.1-K (review UI-H2-5): the Holy of Holies' cloud hides the labels inside it while it is on (its puffs carry noPick)
             if (cloud.visible && cloudMat.opacity > 0.5) {
               const ch = lRay.intersectObjects(cloud.children, false);

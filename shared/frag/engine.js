@@ -286,8 +286,14 @@
         for (let j = j0; j <= j1; j++) for (let i = j * W + i0, t = j * W + i1; i <= t; i++) if (D[i] < q) return false;
         return true;
       };
+      // LABEL_SEEN_801: כמה אמות (לעומק התמונה) עומדת הנקודה מאחורי הכותל שלפניה; 0 - אין כותל לפניה, או שהיא מחוץ לתמונה
+      X.gap = (x, y, z) => {
+        const q = e[3] * x + e[7] * y + e[11] * z + e[15]; if (q <= nr) return 0; const i = Math.floor(((e[0] * x + e[4] * y + e[8] * z + e[12]) / q * 0.5 + 0.5) * W), j = Math.floor(((e[1] * x + e[5] * y + e[9] * z + e[13]) / q * 0.5 + 0.5) * H);
+        if (i < 0 || j < 0 || i >= W || j >= H) return 0; const d = D[j * W + i]; return d > 0 ? Math.max(0, q - 1 / d) : 0;
+      };
       return X;
     })();
+    const lblMap = () => { const f = SO.on && typeof ctx !== "undefined" && ctx && ctx.shared && ctx.shared.labelMap; if (f) try { f(SO.gap); } catch (_) {} };   // LABEL_SEEN_801 (70-ui.js): התוויות, מול המפה של התמונה הזאת עצמה
     const covered = (c, E) => behind(c.box, E) || SO.on && SO.hidden(c.box.min.x, c.box.min.y, c.box.min.z, c.box.max.x, c.box.max.y, c.box.max.z);
     const _sv = new Vector3(), _sB = new Box3(), _sC = new Box3(), _sM = new Matrix4(); let T0 = 0;
     // גוף אחד (שאינו בתא, או שהתא שלו גדול ממנו), מול אותה מפה: לפי תיבתו בעולם (WALL_EXACT_800; היא נשמרת כל עוד לא זז), ובעותקים רבים שזזים - לפי הכדור שסביבם
@@ -329,11 +335,12 @@
         const r = f.call(this, fr2); if (r && this.isSprite && S.pass && SO.on && softSprite(this)) { SO.hid++; S.skipped++; return false; }   // (עננים ותוויות שמאחורי כותל)
         if (!r || this.isSprite || !(S.pass || ent_alod.sh)) return r;   // AUTO_LOD_702, TINY_702
         if (S.pass && SO.on && softBody(this)) { SO.hid++; S.skipped++; return false; }   // SOFT_OCC_800
+        if (S.pass && !S.two) this.__df = S.frame;   // LABEL_SEEN_801: מה שצויר - רק הוא יכול להסתיר תווית (90-entry.js, labelSeen)
         return ent_alod.pick(this, S.pass ? null : fr2);
       };
     }
     S.begin = () => {   // לפני הציור הראשי
-      S.pass = S.pass2 = false; G.visible = false; S.skipped = 0;
+      S.pass = S.pass2 = false; G.visible = false; S.skipped = 0; S.mk = -1;   // mk - התמונה האחרונה שבה סומן מה צויר (LABEL_SEEN_801)
       if (window.__tmNoOcc === true || ent_xr.on || camera.userData.planCut) return;   // (planCut - מבט־על חתוך: מה שמעליו אינו מצויר, ואינו מסתיר; GATE_PLAN_702)
       // mv - כמה זזה העין מאז התמונה הקודמת; rot - כמה הסתובבה. התשובה על תא מגיעה תמונה אחת אחרי השאלה, ולכן: בתנועה מהירה (יותר משליש אמה לתמונה) נשאר רק
       // החשבון המדויק של הכתלים; בהליכה
@@ -345,7 +352,7 @@
       if (!S.queue.length && S.later.length && (T - S.laterAt > 1000 || T < S.laterAt)) { const q = S.queue; S.queue = S.later; S.later = q; S.laterAt = T; }
       for (let n = 0; n < 400 && S.queue.length; n++) { const o = S.queue.pop(), k = mark(o); if (o.__ocT === undefined || o.__ocT !== k) { o.__ocT = k; if (o.parent) S.later.push(o); continue; } const c = classify(o); o.__oc = c; if (c) o.__ocv = k; }
       camera.updateMatrixWorld(); fr.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      T0 = T; const did = S.did === S.frame; S.hid = S.ana = 0; S.asked = 0; let any = false; if (!did) { wallsOk(); wallsNow(E); SO.begin(camera, far); }   // (did - PRE_OCC_800: ציור ההכנה של התמונה הזאת כבר חישב אותם, מאותה עין)
+      T0 = T; const did = S.did === S.frame; S.hid = S.ana = 0; S.asked = 0; let any = false; if (!did) { wallsOk(); wallsNow(E); SO.begin(camera, far); lblMap(); }   // (did - PRE_OCC_800: ציור ההכנה של התמונה הזאת כבר חישב אותם, מאותה עין)
       for (const c of S.list) {
         c.q.visible = false;
         if (c.wait && gl.getQueryParameter(c.qo, gl.QUERY_RESULT_AVAILABLE)) { c.wait = false; if (gl.getQueryParameter(c.qo, gl.QUERY_RESULT)) { c.miss = 0; c.hid = false; } else if (++c.miss >= 2) c.hid = true; }
@@ -363,7 +370,7 @@
           b.getSize(sz); b.getCenter(v); c.q.matrix.makeScale(sz.x, sz.y, sz.z).setPosition(v); c.q.matrixWorld.copy(c.q.matrix); c.q.visible = true; S.asked++; any = true; }
         c.inF = true;
       }
-      G.visible = any; S.pass = S.pass2 = true; ent_alod.begin();
+      G.visible = any; S.pass = S.pass2 = true; S.mk = S.frame; ent_alod.begin();
     };
     S.act = act; S.behind = behind; S.soft = SO; S.far = far;   // לבדיקות
     // PIP_CULL_800 (יוני, 29.12.2026: ״בהליכה עצמה איטית״; נמדד: בהליכה בהר הבית התמונה הראשית - 402 ציורים, והחלונית הקטנה שבפינה - 2,773): ציור נוסף מעין אחרת. מה שמאחורי
@@ -374,7 +381,7 @@
     // מאותה עין ממש, ולכן מה שמוסתר בתמונה מוסתר גם בו, ואין לו משקל בהצללה (היא מחושבת רק ממה שנראה). החשבון נעשה פעם אחת, ומשמש גם את התמונה שאחריו. __tmNoPreOcc - בלי
     S.pre = () => {
       if (window.__tmNoPreOcc === true || window.__tmNoOcc === true || ent_xr.on || camera.userData.planCut) return; camera.updateMatrixWorld();
-      const E = camera.position, still = E.distanceTo(S.lastEye) < 0.002 && Math.abs(1 - Math.abs(S.lastQ.dot(camera.quaternion))) < 1e-9 && S.lastFov === camera.fov; wallsOk(); wallsNow(E); SO.begin(camera, far);
+      const E = camera.position, still = E.distanceTo(S.lastEye) < 0.002 && Math.abs(1 - Math.abs(S.lastQ.dot(camera.quaternion))) < 1e-9 && S.lastFov === camera.fov; wallsOk(); wallsNow(E); SO.begin(camera, far); lblMap();
       for (const c of S.list) { c.ana = covered(c, E); c.an2 = c.ana || still && c.hid; } S.did = S.frame + 1; G.visible = false; S.pass2 = false; S.pass = S.two = true;
       ent_alod.second(camera, renderer.domElement.height || 900); ent_alod.tn = 1.7; ent_alod.nj = true;
     };

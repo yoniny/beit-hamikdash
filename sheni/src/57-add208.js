@@ -268,6 +268,7 @@
       chamber(beIn, 81, 91, -67.5, -57.5, yU, "w", "לשכת בית האבן — לרש״י ולרמב״ם: בקרן המזרחית־צפונית. במודל: עלייה על בניין שלוש הלשכות (בחירת מודל)");
       if (Array.isArray(ctx2.lishkotCut)) for (const m of beIn.children.slice(n0)) ctx2.lishkotCut.push(m);
       SH.beitEvenUpper = { y: yU, at: [86, yU, -62.5] };
+      (SH.walkLevels = SH.walkLevels || []).push({ b: [66, 92, -68, -57], y: [16, yU], on: () => beIn.visible }, { b: [66, 92, -68, -57], t: "אתה על הגג", y0: yU - 1.2, y1: yU + 3 });   // WALK_LEVEL_801: שלוש הלשכות, ומעליהן בית האבן
       // BEIT_EVEN_OUT_700 (יוני, 17.12.2026: ״לשכת בית האבן לתוספות נמצאת על לשכת הגזית״): z -101..-91 היה בתוך לשכת הגזית
       // (CO.gazitN -113.6, מאז שהוארכה צפונה). עכשיו - מחוץ לסורג שסביב הלשכה (GZ_N, כ־10 אמות מצפון לה, 20-mount.js), על הר הבית
       // (״שעל פני הבירה... שחוץ לעזרה״), באותו קו מזרחי; הפתח לדרום. המרחק מן הסורג - בחירת מודל
@@ -2355,6 +2356,7 @@
         { ax: "z", w: WE, n: -1, a: -27.5, b: -7.2, part: "e" }, { ax: "z", w: WE, n: -1, a: 7.2, b: 27.5, part: "e" }
       ];
       const zizG = grp("eznZizim", true), plankG = grp("eznGezuztra", false);
+      (SH.walkLevels = SH.walkLevels || []).push({ b: [130, 227, -66, 66], t: "אתה על הגזוזטרא, מעל רצפת עזרת הנשים", y0: YB - 1, y1: YB + 2.5, on: () => plankG.visible });   // WALK_LEVEL_801
       const zizP = { k: new Group(), j: new Group(), e: new Group() }, plP = { k: new Group(), j: new Group(), e: new Group() };
       for (const k of ["k", "j", "e"]) { zizG.add(zizP[k]); plankG.add(plP[k]); }
       const zizGeo = (() => {   // the corbel's side: at the wall 1.5 high, out DEP - 0.2, its lower face rising to 0.45 under the top
