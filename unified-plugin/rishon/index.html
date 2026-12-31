@@ -8,11 +8,6 @@
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
-    /* PALETTE_B_472 (the user, 1.12.2026 20:23: "הכל עובר לדוגמא ב" - warm dark stone-brown with gold, "like a museum hall in the
-       evening"): the plugin's own colours, the same in every theme of Otzaria - the top bar too (until 4.7.1 it took the theme's colours;
-       the boxes over the model were navy - 70-ui.js). The theme's typography still applies (applyTheme, below: its fonts and its reading
-       size). Otzaria's names (--color-*) hold the same palette: the store's design check asks for them, and code that uses them
-       (90-entry.js: the demonstration's buttons in the top bar) gets the bar's colours. */
     --tm-bar:#2f241a;--tm-bar-ink:#f0e4c8;--tm-bar-dim:#c4b28c;--tm-bar-line:#4a3a29;--tm-bar-btn:rgba(201,168,76,.14);
     --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-bar-edge:rgba(201,168,76,.7);--tm-body:#1c150f;
     --tm-toast:rgba(42,32,22,.96);--tm-toast-line:rgba(201,168,76,.7);
@@ -25,23 +20,13 @@
     --color-primary-subtle:var(--tm-bar-btn);--color-secondary-subtle:rgba(160,152,128,.12);
     --font-main:'Frank Ruhl Libre','David',serif;--font-ui:'Segoe UI',Arial,sans-serif;--font-size-base:18px;--line-height:1.5;
     --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-pill:999px;
-    /* 1.0.2 (the Otzaria wiki, sdk.md "כותרת התוסף — בפס עליון"; DESIGN_GUIDE "סרגל כותרת התוסף"): the plugin's name in a fixed top bar,
-       surfaceContainerHigh, 56 px high (44 px in a narrow window), as Otzaria's AppTopBar over a book */
     --topbar-h:56px;
   }
   @media(max-width:600px){:root{--topbar-h:44px}}
-  /* 1.0.2: nothing is transparent at any stage - the page, the bar and the loading view are painted from the first frame, in the theme
-     cached by the last visit (the script below) or in the defaults above; the real theme replaces them at plugin.boot at once (no colour transition: the page is busy
-     building the model then, and a transition of 0.3 s ran on for seconds in the render sequence) */
   html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-main);font-size:var(--font-size-base);line-height:var(--line-height);direction:rtl}
   html,body{background:var(--tm-body);color:var(--tm-bar-ink)}
   #main{position:fixed;inset:0;z-index:0;background:var(--tm-body)}
   #main canvas{display:block;width:100%;height:100%}
-  /* the bar: fixed px sizes (the guide: the bar does not grow with the reading font, typography.fontSize); "topbar" in every selector
-     that sets a px font-size (the guide's validator allows px only there) */
-  /* 1.1.0: ONE bar, three zones in a flex row (RTL: start = right): [☰ + title] [the buttons: presentation, navigation help, print,
-     report, what's new] [version]. The buttons are children of #tm-topbtns (70-ui.js topbarAdd / 75-tour.js); nothing is position:fixed
-     over the bar any more, nothing is measured or polled. The version is always visible at the left end. */
   header.topbar{
     position:fixed;top:0;left:0;right:0;z-index:35;height:var(--topbar-h);flex-shrink:0;
     background:var(--tm-bar);
@@ -55,7 +40,6 @@
   header.topbar #tm-topbtns{display:flex;align-items:center;gap:6px;flex:0 0 auto;position:relative}
   header.topbar .tb-end{display:flex;align-items:center;flex:0 0 auto;min-width:0}
   header.topbar #version{font-size:12px;font-weight:400;color:var(--tm-bar-dim);white-space:nowrap;letter-spacing:.02em;opacity:.9}
-  /* the bar's buttons: one pill style for all of them (the presentation button is one of them); in a narrow window only their icons */
   header.topbar .tm-topbtn{
     display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
     background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);
@@ -75,9 +59,7 @@
     header.topbar #tm-topbtns{gap:4px}
   }
   @media(max-width:600px){header.topbar .tm-topbtn{height:30px}header.topbar #tm-burger{width:30px;height:30px}}
-  /* while the model loads the buttons are hidden: the loading view does not cover the bar (90-entry.js adds tm-ready when it goes) */
   html:not(.tm-ready) #tm-topbtns,html:not(.tm-ready) #tm-burger{visibility:hidden}
-  /* the loading view: below the bar, never over it */
   #loading{
     position:fixed;top:var(--topbar-h);left:0;right:0;bottom:0;z-index:999;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -97,49 +79,13 @@
   }
   .toast.show{opacity:1}
 </style>
-<script>
-// 1.0.2: the theme, before the first paint. Otzaria sends it only at plugin.boot (after the page's load event and its fonts' wait), so
-// 1.0.1 showed a transparent page with the bar for the first seconds. Now the colours of the last visit (localStorage; a page whose
-// storage is unavailable gets the defaults) are applied here, in <head>, and the real theme from plugin.boot / theme.changed replaces
-// them and is cached for the next time.
-// PALETTE_B_472 (the user, 1.12.2026: "הכל עובר לדוגמא ב"): of the theme only its typography is applied - the fonts and the reading size;
-// the colours are the plugin's own (palette ב, :root above), the same in every theme of Otzaria
-(function(){
-  var KEY='tm-theme-v1';
-  function applyTheme(theme){
-    if(!theme||typeof theme!=='object')return false;
-    var r=document.documentElement;
-    if(theme.typography){
-      var t=theme.typography;
-      if(t.fontFamily)r.style.setProperty('--font-main','\''+t.fontFamily+'\',\'David\',serif');
-      if(t.uiFontFamily)r.style.setProperty('--font-ui','\''+t.uiFontFamily+'\',\'Segoe UI\',Arial,sans-serif');
-      if(t.fontSize)r.style.setProperty('--font-size-base',t.fontSize+'px');
-    }
-    return true;
-  }
-  function remember(theme){
-    if(!theme||!theme.colorScheme)return;
-    try{
-      var t=theme.typography||{};
-      localStorage.setItem(KEY,JSON.stringify({mode:theme.mode,colorScheme:theme.colorScheme,typography:{fontFamily:t.fontFamily,uiFontFamily:t.uiFontFamily,fontSize:t.fontSize}}));
-    }catch(_){}
-  }
-  try{var c=localStorage.getItem(KEY);if(c)applyTheme(JSON.parse(c))}catch(_){}
-  function real(theme){if(applyTheme(theme)){document.documentElement.classList.add('themed');remember(theme)}}
-  if(typeof Otzaria!=='undefined'){
-    Otzaria.on('plugin.boot',function(p){real(p&&p.theme)});
-    Otzaria.on('theme.changed',real);
-  }else{
-    document.documentElement.classList.add('themed');
-  }
-})();
-</script>
+<script>(function(){var KEY="tm-theme-v1";function applyTheme(theme){if(!theme||typeof theme!=="object")return false;var r=document.documentElement;if(theme.typography){var t=theme.typography;if(t.fontFamily)r.style.setProperty("--font-main","'"+t.fontFamily+"','David',serif");if(t.uiFontFamily)r.style.setProperty("--font-ui","'"+t.uiFontFamily+"','Segoe UI',Arial,sans-serif");if(t.fontSize)r.style.setProperty("--font-size-base",t.fontSize+"px")}return true}function remember(theme){if(!theme||!theme.colorScheme)return;try{var t=theme.typography||{};localStorage.setItem(KEY,JSON.stringify({mode:theme.mode,colorScheme:theme.colorScheme,typography:{fontFamily:t.fontFamily,uiFontFamily:t.uiFontFamily,fontSize:t.fontSize}}))}catch(_){}}try{var c=localStorage.getItem(KEY);if(c)applyTheme(JSON.parse(c))}catch(_){}function real(theme){if(applyTheme(theme)){document.documentElement.classList.add("themed");remember(theme)}}if(typeof Otzaria!=="undefined"){Otzaria.on("plugin.boot",function(p){real(p&&p.theme)});Otzaria.on("theme.changed",real)}else{document.documentElement.classList.add("themed")}})();</script>
 </head>
 <body>
 <header class="topbar" id="tm-topbar">
   <div class="tb-start"><button type="button" id="tm-burger" title="הצג/הסתר לוח בקרה" aria-label="לוח בקרה">☰</button><div class="title">בית המקדש הראשון</div></div>
   <nav id="tm-topbtns" aria-label="פעולות"></nav>
-  <div class="tb-end"><span id="version">v4.0.1</span></div>
+  <div class="tb-end"><span id="version">v5.0.0</span></div>
 </header>
 <main id="main"></main>
 <div id="loading"><div class="spinner"></div><span id="loading-msg">טוען צבעים וחומרים...</span><div class="bar"><div id="fill"></div></div></div>
