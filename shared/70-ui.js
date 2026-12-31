@@ -1327,10 +1327,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const LS8 = { L: [], i: 0, p: new Vector3(1e9, 0, 0), q: [0, 0, 0, 0], mv: 0, at: 0, clk: window.performance };
       // kd - כמה אמות מותר שיהיו בין התווית ובין פני האבן שלפניה: תווית שנקבעה מעל חפץ גדול - ארבע עשרה; שם של שער - שבע (הוא עומד בעובי הכותל של השער עצמו, ונראה משני צדיו); והשאר - labelSeen
       for (const spr of labelGroup.children) { const l = spr.userData.label; spr.userData.kd = l && l.onTop ? 14 : l && /^[״"]?ה?שער/.test(l.text) ? 7 : 0; if (spr.material && spr.material.isSpriteMaterial) spr.material.depthTest = false; }
-      const seen8 = (spr, n) => { const u = spr.userData; let r = true; try { r = ctx.shared.labelShown(spr.position, spr.scale.x * 0.33, u.kd); } catch (_) {} u.seen = r; u.sT = n; };
+      // המקום שבו התווית מצוירת: בבית שני שליש מן התוויות מוזזות בעולם עם החדר שלהן (WARP; עד שמונה אמות), ו־spr.position אינו מקומן
+      const at8 = (spr) => { const e = spr.matrixWorld.elements, w = spr.userData.wp || (spr.userData.wp = new Vector3()); return e[12] || e[13] || e[14] ? w.set(e[12], e[13], e[14]) : w.copy(spr.position); };
+      const seen8 = (spr, n) => { const u = spr.userData; let r = true; try { r = ctx.shared.labelShown(at8(spr), spr.scale.x * 0.33, u.kd); } catch (_) {} u.seen = r; u.sT = n; };
       ctx.shared.labelMap = (gap) => {   // נקרא מתוך הציור, אחרי שהמפה חושבה
         if (!labelGroup.visible) return; const e = ctx.camera.matrixWorld.elements;
-        for (const s of LS8.L) { const u = s.userData, p = s.position, h = s.scale.x * 0.2, G = u.kd ? u.kd + 1 : 6.5; let n = 0; for (let k = -2; k <= 2; k++) if (gap(p.x + e[0] * h * k, p.y + e[1] * h * k, p.z + e[2] * h * k) > G) n++; u.mh = n >= 3; if (u.mh) { s.visible = false; u.op = 0; } }
+        for (const s of LS8.L) { const u = s.userData, p = at8(s), h = s.scale.x * 0.2, G = u.kd ? u.kd + 1 : 6.5; let n = 0; for (let k = -2; k <= 2; k++) if (gap(p.x + e[0] * h * k, p.y + e[1] * h * k, p.z + e[2] * h * k) > G) n++; u.mh = n >= 3; if (u.mh) { s.visible = false; u.op = 0; } }
       };
       const seenStep = (cp) => {
         const L = LS8.L, N = L.length, n = performance.now(), dt = Math.max(0, Math.min(100, n - LS8.at)), Q = ctx.camera.quaternion, K = LS8.q, t0 = LS8.clk.now(); LS8.at = n;
@@ -1344,7 +1346,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         if (!labelGroup.visible) return;   // all label state is refreshed before the first frame after re-enabling it
         const cp = ctx.camera.position;
         const tanHalf = Math.tan(((ctx.camera.fov || 50) * Math.PI) / 360);   // LABEL_CAP_S1
-        const seenF = typeof ctx.shared.labelShown === "function"; LS8.L.length = 0; if (seenF) ctx.camera.updateMatrixWorld();   // LABEL_SEEN_801
+        const seenF = typeof ctx.shared.labelShown === "function"; LS8.L.length = 0; if (seenF) { ctx.camera.updateMatrixWorld(); if (!LS8.mw) { LS8.mw = true; labelGroup.updateMatrixWorld(true); } }   // LABEL_SEEN_801
         for (const spr of labelGroup.children) {
           const d = cp.distanceTo(spr.position);
           const sz = spr.userData.base.y;
@@ -1376,7 +1378,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const CR8 = vis ? ctx.shared.capRect : null;
           if (CR8) { const q8 = lab8.copy(spr.position).project(ctx.camera), hy8 = (spr.scale.y * 0.5) / (d * tanHalf || 1), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && q8.x + hx8 > CR8[0] && q8.x - hx8 < CR8[1] && q8.y + hy8 > CR8[2] && q8.y - hy8 < CR8[3]) vis = false; }
           // LABEL_SEEN_801: מי שאינה על המסך - אינה נבדקת ואינה מצוירת; כשתיכנס אליו - תיבדק מיד
-          if (vis && seenF) { const q8 = lab8.copy(spr.position).project(ctx.camera), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && Math.abs(q8.x) < 1 + hx8 && Math.abs(q8.y) < 1.1) { spr.userData.edge = hx8 < 0.8 && Math.abs(q8.x) > 1 - 0.95 * hx8; LS8.L.push(spr); continue; } vis = false; }   // edge: שפת המסך חותכת אותה
+          if (vis && seenF) { const q8 = lab8.copy(at8(spr)).project(ctx.camera), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && Math.abs(q8.x) < 1 + hx8 && Math.abs(q8.y) < 1.1) { spr.userData.edge = hx8 < 0.8 && Math.abs(q8.x) > 1 - 0.95 * hx8; LS8.L.push(spr); continue; } vis = false; }   // edge: שפת המסך חותכת אותה
           if (seenF) { spr.userData.seen = undefined; spr.userData.mh = false; }
           spr.visible = vis;
         }
