@@ -4310,9 +4310,10 @@
     let Q = S.q; const F = ent_occ.frame, dr = F > 0 && ent_occ.mk === F; if (!Q || Q.a !== A || Q.o !== O || Q.f !== F || Q.dr !== dr) { let k = 0; const D = dr ? A.filter((o) => (o.__df === F ? ++k : !o.frustumCulled)) : A, L = dr && k > 2 ? D : A; Q = S.q = { a: A, o: O, f: F, dr, l: O.length ? L.concat(O) : L }; }
     const d = v.set(x, y, z).sub(camera.position).length(); if (!(d > 1.6)) return true; v.multiplyScalar(1 / d);
     ray.camera = camera; ray.set(camera.position, v); ray.near = 0; ray.far = d - 0.9;
+    if (camera.userData.planCut) { const m = camera.matrixWorld.elements; ray.near = camera.near / Math.max(0.2, -(v.x * m[8] + v.y * m[9] + v.z * m[10])); if (!(ray.near < ray.far)) return true; }   // מבט־על חתוך (GATE_PLAN_702): מה שמעל החתך אינו מצויר, ואינו מסתיר
     let h = null; try { h = ent_intersect.first(ray, Q.l); } catch (_) { return true; }
     if (!h) return true; const gap = d - h.distance; if (top) return gap < top; if (gap > 6) return false; if (gap < 3) return true;
-    ray.set(w.set(x, y, z), v.negate()); ray.far = gap + 0.05; try { return !ent_intersect.first(ray, Q.l); } catch (_) { return true; }
+    ray.set(w.set(x, y, z), v.negate()); ray.near = 0; ray.far = gap + 0.05; try { return !ent_intersect.first(ray, Q.l); } catch (_) { return true; }
   };
   ctx.shared.isFlying = () => !!flyAnim;   // WALKERS_EAGER_700: ההולכים אינם מופיעים לראשונה באמצע תעופה (sheni 57-chatat.js, src 61-hakhel.js)
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's

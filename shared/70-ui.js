@@ -1376,7 +1376,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const CR8 = vis ? ctx.shared.capRect : null;
           if (CR8) { const q8 = lab8.copy(spr.position).project(ctx.camera), hy8 = (spr.scale.y * 0.5) / (d * tanHalf || 1), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && q8.x + hx8 > CR8[0] && q8.x - hx8 < CR8[1] && q8.y + hy8 > CR8[2] && q8.y - hy8 < CR8[3]) vis = false; }
           // LABEL_SEEN_801: מי שאינה על המסך - אינה נבדקת ואינה מצוירת; כשתיכנס אליו - תיבדק מיד
-          if (vis && seenF) { const q8 = lab8.copy(spr.position).project(ctx.camera), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && Math.abs(q8.x) < 1 + hx8 && Math.abs(q8.y) < 1.1) { spr.userData.edge = hx8 < 0.8 && Math.abs(q8.x) > 1 - 0.76 * hx8; LS8.L.push(spr); continue; } vis = false; }   // edge: שפת המסך חותכת אותה
+          if (vis && seenF) { const q8 = lab8.copy(spr.position).project(ctx.camera), hx8 = (spr.scale.x * 0.5) / (d * tanHalf * (ctx.camera.aspect || 1.6) || 1); if (q8.z < 1 && Math.abs(q8.x) < 1 + hx8 && Math.abs(q8.y) < 1.1) { spr.userData.edge = hx8 < 0.8 && Math.abs(q8.x) > 1 - 0.95 * hx8; LS8.L.push(spr); continue; } vis = false; }   // edge: שפת המסך חותכת אותה
           if (seenF) { spr.userData.seen = undefined; spr.userData.mh = false; }
           spr.visible = vis;
         }
