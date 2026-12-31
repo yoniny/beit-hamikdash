@@ -1732,14 +1732,14 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               }
               continue;
             }
-            st.cur += (st.tgt - st.cur) * 0.2;
+            const c8 = st.cur; st.cur += (st.tgt - st.cur) * 0.2; if (c8 < 0.5 !== st.cur < 0.5) LS8.mv = performance.now();   // LABEL_SEEN_801: כותל נעשה שקוף או חזר - התוויות שמאחוריו נבדקות שוב מיד
             if (Array.isArray(st.clone)) for (let k = 0; k < st.clone.length; k++) st.clone[k].opacity = st.base[k] * st.cur;
             else st.clone.opacity = st.base * st.cur;
           }
           for (const m of OCCL) {
             const f = m.userData.fade;
             if (Math.abs(f.cur - f.tgt) < 4e-3) continue;
-            f.cur += (f.tgt - f.cur) * 0.2;
+            const c8 = f.cur; f.cur += (f.tgt - f.cur) * 0.2; if (c8 < 0.5 !== f.cur < 0.5) LS8.mv = performance.now();
             const mat = m.material, tr = f.cur < 0.99;
             if (mat.transparent !== tr) {
               mat.transparent = tr;
